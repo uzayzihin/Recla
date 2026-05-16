@@ -2120,6 +2120,14 @@ function el(tag, cls){
   #rc-tinfo .rc-tag.rc-sc-lo{background:#f0eadc;color:#888;border-color:#e3ddd0}
   #rc-tinfo .rc-tag.rc-sc-md{background:#fff5e6;color:#b16d2e;border-color:#f0d9b5}
   #rc-tinfo .rc-tag.rc-sc-hi{background:#d6e9d8;color:#2c8a4d;border-color:#a8d2af}
+  #rc-tact{display:flex;gap:6px;padding:0 0 10px;margin-top:2px}
+  #rc-tact[hidden]{display:none}
+  #rc-tact button{flex:1;padding:8px 10px;border-radius:9px;font:600 12px/1 'Inter',system-ui,sans-serif;cursor:pointer;border:1px solid #d8d2c5;background:#fff;color:#555;display:flex;align-items:center;justify-content:center;gap:6px;font-family:inherit}
+  #rc-tact button:hover{background:#f0eadc}
+  #rc-tact button.rc-on-won{background:#2c8a4d;border-color:#2c8a4d;color:#fff}
+  #rc-tact button.rc-on-won:hover{background:#247240}
+  #rc-tact button.rc-on-lost{background:#c0392b;border-color:#c0392b;color:#fff}
+  #rc-tact button.rc-on-lost:hover{background:#a23223}
   #rc-msgs{overflow-y:auto;flex:1;padding:8px 4px;display:flex;flex-direction:column;gap:8px}
   #rc-msgs .rc-msg{max-width:78%;padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.4;word-wrap:break-word;white-space:pre-wrap}
   #rc-msgs .rc-msg.rc-in{align-self:flex-start;background:#fff;color:#1a1a1a;border-bottom-left-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
@@ -2150,6 +2158,10 @@ function el(tag, cls){
     <div id="rc-list"></div>
     <div id="rc-thread" hidden>
       <div id="rc-tinfo" hidden></div>
+      <div id="rc-tact" hidden>
+        <button data-rc-status="won" type="button">✓ Anlaştık</button>
+        <button data-rc-status="lost" type="button">✗ Olumsuz</button>
+      </div>
       <div id="rc-msgs"></div>
       <div id="rc-comp">
         <textarea id="rc-reply" placeholder="Cevap yaz veya ✨ Claude ile drafted…" rows="3"></textarea>
@@ -2283,8 +2295,19 @@ function el(tag, cls){
       }
       info.innerHTML = parts.join('');
       info.hidden = parts.length === 0;
+
+      // Status action buttons (Won / Lost) — reflect current lead.status
+      const tact = $('rc-tact');
+      tact.hidden = false;
+      tact.querySelectorAll('button').forEach((b) => {
+        const isWon  = b.dataset.rcStatus === 'won'  && lead.status === 'won';
+        const isLost = b.dataset.rcStatus === 'lost' && lead.status === 'lost';
+        b.classList.toggle('rc-on-won',  isWon);
+        b.classList.toggle('rc-on-lost', isLost);
+      });
     } else {
       info.hidden = true;
+      $('rc-tact').hidden = true;
     }
 
     const { data: msgs } = await R.supabase
@@ -2430,9 +2453,31 @@ function el(tag, cls){
       .subscribe();
   }
 
+  async function setLeadStatus(target) {
+    if (!currentLeadId) return;
+    const R = window.RECLA;
+    const { data: cur } = await R.supabase
+      .from('leads').select('status').eq('id', currentLeadId).maybeSingle();
+    // Toggle behaviour: tapping the active button reverts to in_conversation.
+    const newStatus = cur?.status === target ? 'in_conversation' : target;
+    const labels = { won: 'Anlaştık ✓', lost: 'Olumsuz ✗', in_conversation: 'tekrar aktif' };
+    if (!confirm(`Lead'i "${labels[newStatus]}" olarak işaretle?`)) return;
+    try {
+      const { error } = await R.supabase
+        .from('leads').update({ status: newStatus })
+        .eq('id', currentLeadId).eq('owner_id', R.owner.id);
+      if (error) throw error;
+      await openThread(currentLeadId); // re-render with new status
+    } catch (e) {
+      console.error('[recla] set status', e);
+      alert(`Status güncellenemedi: ${e.message}`);
+    }
+  }
+
   // Wire up event handlers (once at load)
   document.querySelectorAll('[data-rc-close-cs]').forEach((el) => el.addEventListener('click', closeSheet));
   document.querySelectorAll('[data-rc-back-cs]').forEach((el) => el.addEventListener('click', backToList));
+  document.querySelectorAll('[data-rc-status]').forEach((el) => el.addEventListener('click', () => setLeadStatus(el.dataset.rcStatus)));
   $('rc-convos').addEventListener('click', openSheet);
   $('rc-claude').addEventListener('click', claudeDraftReply);
   $('rc-send').addEventListener('click', sendReply);
