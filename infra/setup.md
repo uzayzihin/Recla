@@ -147,17 +147,72 @@ Tunnel: `cloudflared tunnel --url http://localhost:5678` → halka açık URL al
 
 ---
 
-## 7. Frontend host (Gün 3)
+## 7. Frontend host + recla.app domain (Gün 3 — ŞİMDİ AKTİF)
 
-`outputs/reader_claud_app_v3.html` Vercel'e deploy:
+Repo kökünde şunlar hazır:
+- `index.html` (PWA shell — manifest + service worker bağlı)
+- `manifest.webmanifest` (display: standalone, theme #F5F0E8)
+- `sw.js` (shell cache + font stale-while-revalidate, API'ler bypass)
+- `icon.svg` (512×512 Rc monogram, mercan zemin)
+- `CNAME` (recla.app — GitHub Pages için)
+- `vercel.json` (cache header'ları + Permissions-Policy)
+
+### Seçenek A — Vercel (önerilen, en hızlı)
+
+1. https://vercel.com → "Add New… → Project" → repo'yu import et (`uzayzihin/Recla`)
+2. Branch: `claude/business-pwa-app-3Dvjt` (veya merge sonrası `main`)
+3. Framework: **Other**, build command: **boş**, output: **`.`** (kök)
+4. Deploy → `recla.vercel.app` URL alacaksın, hızlı test et
+5. Project → Settings → **Domains** → `recla.app` ekle
+6. Vercel sana iki DNS kaydı verir; domain registrar panelinde:
+   - **A record** `@` → `76.76.21.21`
+   - **CNAME** `www` → `cname.vercel-dns.com`
+7. DNS yayılması 5-30 dakika; sonra `https://recla.app` Let's Encrypt sertifikasıyla açılır.
+
+### Seçenek B — GitHub Pages (sıfır external account)
+
+1. Repo Settings → Pages → Source: **Deploy from a branch**
+2. Branch: `claude/business-pwa-app-3Dvjt`, folder: **`/ (root)`**
+3. Save → 1-2 dakika sonra `https://uzayzihin.github.io/Recla/` aktif
+4. Custom domain alanına `recla.app` yaz (zaten `CNAME` dosyası repo'da)
+5. Domain registrar:
+   - **A records** `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   - **CNAME** `www` → `uzayzihin.github.io`
+6. GitHub Pages'de "Enforce HTTPS" tikle (sertifika ~10 dakika)
+
+### Seçenek C — Cloudflare Pages
+
+1. Cloudflare Dashboard → Pages → "Connect to Git" → repo seç
+2. Branch: `claude/business-pwa-app-3Dvjt`, build command boş, output `/`
+3. Custom domain → `recla.app` (Cloudflare zaten DNS'i yönetiyorsa otomatik bağlanır)
+
+### DNS özet tablosu (registrar'da neyi nereye)
+
+| Host | Vercel | GitHub Pages | Cloudflare Pages |
+|---|---|---|---|
+| `@` (apex) | A → `76.76.21.21` | 4× A → `185.199.108.153`, `.109.153`, `.110.153`, `.111.153` | CNAME → `<proj>.pages.dev` (CF flatten otomatik) |
+| `www` | CNAME → `cname.vercel-dns.com` | CNAME → `uzayzihin.github.io` | CNAME → `<proj>.pages.dev` |
+
+### Doğrulama
 
 ```bash
-cd outputs
-vercel --prod
-# domain bağla: console → Domain → recla.app
+# DNS yayıldı mı
+dig +short recla.app
+# HTTPS açıldı mı
+curl -I https://recla.app
+# PWA manifest erişilebilir mi
+curl -s https://recla.app/manifest.webmanifest | head -3
+# Service worker servis ediliyor mu (Content-Type: application/javascript)
+curl -I https://recla.app/sw.js
 ```
 
-v3 prototip standalone çalışıyor (mock veriyle). v1'in canlı moduna geçmesi için bir sonraki turda HTML içine Supabase JS client + auth + realtime subscription ekleyeceğiz.
+### iPhone üzerinde test
+1. Safari'de `https://recla.app` aç
+2. Paylaş → "Ana Ekrana Ekle"
+3. İkona dokun → status bar siyah translucent, URL bar yok, tam ekran açılmalı
+4. Telefonu uçak moduna al, uygulamayı tekrar aç → service worker shell'i cache'ten getirir, uygulama yine açılır (online verilere ulaşmaz ama UI çalışır).
+
+> Not: v3 prototip içeriği şu an mock. v1'in canlı moduna geçmesi için bir sonraki turda HTML içine Supabase JS client + auth + realtime subscription ekleyeceğiz (Supabase URL + anon key'i verince).
 
 ---
 

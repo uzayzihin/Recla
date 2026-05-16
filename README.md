@@ -12,17 +12,24 @@ Recla, küçük işletme sahibinin elindeki — ona özel bir iPhone'da yaşayan
 
 ## Mevcut durum
 
-- **v3** — mock konsol prototipi (tek dosya HTML): [`outputs/reader_claud_app_v3.html`](./outputs/reader_claud_app_v3.html)
-- **v1 (canlı)** — backend scaffolding hazır (bu commit), kurulum: [`infra/setup.md`](./infra/setup.md)
+- **Canlı (yakında)** — [recla.app](https://recla.app) — PWA shell deploy edilebilir, DNS senin elinde
+- **v3** — mock konsol (içeriği): `index.html` (deploy edilen) + `outputs/reader_claud_app_v3.html` (snapshot)
+- **v1 backend** — scaffolding hazır (Supabase şema + Claude proxy + n8n flows). Kurulum: [`infra/setup.md`](./infra/setup.md)
 
 ## Repo yapısı
 
 ```
-outputs/                       v3 mock konsol (tek-dosya HTML, A2HS hazır)
+index.html                     deploy edilen PWA shell (manifest + sw bağlı)
+manifest.webmanifest           PWA manifest (theme #F5F0E8, standalone)
+sw.js                          service worker (shell cache + font SWR)
+icon.svg                       512×512 Rc monogram
+CNAME                          recla.app (GitHub Pages için)
+vercel.json                    cache headers + Permissions-Policy
+outputs/                       v3 single-file snapshot (file:// için)
 supabase/migrations/           multi-tenant Postgres şeması + RLS
 supabase/functions/claude-proxy/   Edge Function — draft + score + reply uçları
 n8n/workflows/                 lead-pipeline + batch-fire workflow'ları
-infra/setup.md                 v1 kurulum sırası (Supabase, n8n, 360dialog, Meta, Google)
+infra/setup.md                 v1 kurulum sırası (deploy, DNS, Supabase, n8n, 360dialog, Meta, Google)
 .env.example                   env şablonu
 ```
 
