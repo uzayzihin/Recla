@@ -1,6 +1,6 @@
 // Recla service worker — cache-first for shell, network-first for API.
 // Bump CACHE when you ship a new HTML.
-const CACHE = 'recla-shell-v3';
+const CACHE = 'recla-shell-v4';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -25,17 +25,21 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // API calls (Supabase + our edge functions) — always network, no cache.
+  // API calls (Supabase + edge functions + n8n) — always network, no cache.
   if (
     url.pathname.startsWith('/functions/') ||
     url.pathname.startsWith('/rest/') ||
     url.pathname.startsWith('/auth/') ||
-    url.hostname.endsWith('.supabase.co')
+    url.pathname.startsWith('/webhook/') ||
+    url.hostname.endsWith('.supabase.co') ||
+    url.hostname.endsWith('.trycloudflare.com') ||
+    url.hostname.endsWith('.ngrok.io') ||
+    url.hostname.endsWith('.ngrok-free.app')
   ) {
     return;
   }
 
-  // Supabase JS via esm.sh — let the browser cache normally, don't intercept.
+  // Supabase JS via esm.sh — let the browser handle caching, don't intercept.
   if (url.hostname === 'esm.sh') return;
 
   // Fonts (Google Fonts) — stale-while-revalidate.

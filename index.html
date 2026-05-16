@@ -1709,6 +1709,148 @@ function el(tag, cls){
 })();
 </script>
 
+<!-- =========================================================
+     Live UI bindings — fires on 'recla:hydrated'.
+     Mock UI stays untouched; these add live counters, realtime
+     reply ticks, "Yeni tarama" CTA, and a clickable LIVE badge.
+     ========================================================= -->
+<style>
+  #rc-scan{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:90;background:#C85A3A;color:#F5F0E8;border:0;border-radius:99px;padding:12px 18px;font:600 13px/1 'Inter',system-ui,sans-serif;letter-spacing:.2px;box-shadow:0 8px 24px rgba(200,90,58,.35);cursor:pointer;display:flex;align-items:center;gap:6px}
+  #rc-scan:hover{background:#b14c2e}
+  #rc-scan[disabled]{opacity:.7;cursor:default}
+  #rc-scan .rc-dot{width:6px;height:6px;border-radius:99px;background:currentColor;animation:rcPulse 1.4s infinite}
+  @keyframes rcPulse{0%,100%{opacity:.6}50%{opacity:1}}
+  #rc-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 16px;border-radius:99px;font:500 12px/1 'Inter',system-ui,sans-serif;z-index:95;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
+  #rc-toast.rc-show{opacity:.95}
+</style>
+<div id="rc-toast"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const counterTpl = (c) => `<b>${c.today_reached ?? 0}</b> ulaştı <span class="counter__dot">·</span> <b>${c.today_replies ?? 0}</b> cevap <span class="counter__dot">·</span> <b>${c.today_appointments ?? 0}</b> randevu`;
+  const toastEl = $('rc-toast');
+  let toastTimer;
+  const toast = (msg, ms = 2200) => {
+    toastEl.textContent = msg;
+    toastEl.classList.add('rc-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('rc-show'), ms);
+  };
+
+  async function refreshCounters() {
+    const R = window.RECLA;
+    if (!R?.live || !R.owner) return;
+    try {
+      const { data } = await R.supabase
+        .from('daily_counters')
+        .select('today_reached, today_replies')
+        .eq('owner_id', R.owner.id)
+        .maybeSingle();
+      const c = data || { today_reached: 0, today_replies: 0 };
+      c.today_appointments = c.today_appointments ?? 0;
+      window.CONFIG.LIVE_COUNTERS = c;
+      const el = $('counter');
+      if (el) el.innerHTML = counterTpl(c);
+    } catch (e) { console.warn('[recla] counters', e.message); }
+  }
+
+  function subscribeMessages() {
+    const R = window.RECLA;
+    if (!R?.live || !R.owner || R._sub) return;
+    R._sub = R.supabase
+      .channel('recla-msgs')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'messages',
+        filter: `owner_id=eq.${R.owner.id}`,
+      }, (payload) => {
+        refreshCounters();
+        if (payload.eventType === 'INSERT' && payload.new?.direction === 'in') {
+          toast('Yeni cevap geldi · Sohbet listesinde');
+        }
+      })
+      .subscribe();
+  }
+
+  function wireLiveBadge() {
+    const badge = $('rc-live');
+    if (!badge) return;
+    badge.style.pointerEvents = 'auto';
+    badge.style.cursor = 'pointer';
+    badge.title = 'Bağlantıyı yönet';
+    badge.onclick = () => { location.hash = '#/connect'; };
+  }
+
+  async function fireScan(query, city) {
+    const R = window.RECLA;
+    if (!R?.n8n) {
+      toast('Önce /#/connect → n8n Webhook Base ekle');
+      return;
+    }
+    const url = `${R.n8n.replace(/\/$/, '')}/webhook/lead-pipeline`;
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        owner_id: R.owner.id,
+        query,
+        city,
+        limit: 50,
+      }),
+    });
+    if (!resp.ok) throw new Error(`n8n HTTP ${resp.status}`);
+    return await resp.json().catch(() => ({}));
+  }
+
+  function addScanCTA() {
+    if ($('rc-scan')) return;
+    const btn = document.createElement('button');
+    btn.id = 'rc-scan';
+    btn.type = 'button';
+    btn.innerHTML = '<span class="rc-dot"></span>Yeni tarama';
+    btn.title = 'n8n lead-pipeline workflow\'unu tetikle';
+    btn.onclick = async () => {
+      const query = (prompt('Hangi segment? (Recla\'nın arayacağı işletme türü)', 'tavukçu') || '').trim();
+      if (!query) return;
+      const city = (prompt('Hangi şehir / ilçe?', 'İstanbul Kadıköy') || '').trim();
+      if (!city) return;
+      btn.disabled = true;
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<span class="rc-dot"></span>Tarıyor…';
+      try {
+        await fireScan(query, city);
+        btn.innerHTML = '✓ Başlatıldı';
+        toast(`Tarama başladı: "${query}" — ${city}`);
+        setTimeout(refreshCounters, 4000);
+      } catch (e) {
+        btn.innerHTML = '✗ Hata';
+        toast(`Hata: ${e.message}`, 4000);
+      } finally {
+        setTimeout(() => { btn.innerHTML = orig; btn.disabled = false; }, 3500);
+      }
+    };
+    document.body.appendChild(btn);
+  }
+
+  document.addEventListener('recla:hydrated', () => {
+    wireLiveBadge();
+    refreshCounters();
+    subscribeMessages();
+    addScanCTA();
+  });
+
+  // If hydrate ran before this script attached, RECLA.live is already set.
+  if (window.RECLA?.live) {
+    wireLiveBadge();
+    refreshCounters();
+    subscribeMessages();
+    addScanCTA();
+  }
+})();
+</script>
+
 <script>
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
