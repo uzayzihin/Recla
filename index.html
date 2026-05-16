@@ -37,6 +37,8 @@
   @keyframes rcSlide { from { transform: translateX(-50%) translateY(-32px); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }
   /* Hide install banner once installed (standalone mode) */
   html.rc-standalone #rc-install { display: none; }
+  /* Hide the dev jump bar when installed — the drawer is the real nav in standalone. */
+  html.rc-standalone #devbar { display: none; }
 </style>
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="icon" type="image/svg+xml" href="/icon.svg" />
@@ -2541,6 +2543,8 @@ function el(tag, cls){
   #rc-drawer .rc-d-nav button{display:flex;align-items:center;gap:12px;padding:11px 12px;background:none;border:0;cursor:pointer;border-radius:10px;color:var(--ink,#1a1a1a);font:500 14px/1 inherit;text-align:left;position:relative;font-family:inherit}
   #rc-drawer .rc-d-nav button:hover{background:rgba(0,0,0,.04)}
   #rc-drawer .rc-d-nav button:active{background:rgba(0,0,0,.08);transform:scale(.98)}
+  #rc-drawer .rc-d-nav button.rc-d-active{background:rgba(200,90,58,.1);color:var(--accent,#C85A3A)}
+  #rc-drawer .rc-d-nav button.rc-d-active svg{stroke:var(--accent,#C85A3A)}
   #rc-drawer .rc-d-nav svg{width:20px;height:20px;stroke:var(--ink,#1a1a1a);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
   #rc-drawer .rc-d-pill{margin-left:auto;background:var(--accent,#C85A3A);color:#F5F0E8;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;line-height:1.4}
   #rc-drawer .rc-d-section{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted,#888);font-weight:600;padding:16px 20px 6px}
@@ -2604,10 +2608,18 @@ function el(tag, cls){
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   let isOpen = false;
 
+  function updateActive() {
+    const active = document.querySelector('.screen.is-active')?.dataset.screen;
+    drawer.querySelectorAll('[data-rc-d-nav]').forEach((b) => {
+      b.classList.toggle('rc-d-active', b.dataset.rcDNav === active);
+    });
+  }
+
   function open() {
     drawer.hidden = false;
     requestAnimationFrame(() => drawer.classList.add('rc-d-open'));
     isOpen = true;
+    updateActive();
     populate();
   }
   function close() {
@@ -2738,6 +2750,33 @@ function el(tag, cls){
 
   // Refresh content if drawer is open when live mode hydrates
   document.addEventListener('recla:hydrated', () => { if (isOpen) populate(); });
+
+  // ===== PWA app shortcuts (manifest /?rc=scan, /?rc=convos) =====
+  // When user long-presses the home icon on Android and picks a shortcut, the
+  // app launches with ?rc=… in the URL. Trigger the matching action once the
+  // shell finishes hydrating, then clean the URL so a refresh doesn't repeat.
+  function handleAppShortcut() {
+    const params = new URLSearchParams(location.search);
+    const rc = params.get('rc');
+    if (!rc) return;
+    history.replaceState({}, '', location.pathname + location.hash);
+    setTimeout(() => {
+      if (rc === 'scan') {
+        const scanBtn = document.getElementById('rc-scan');
+        if (scanBtn) scanBtn.click();
+        else alert("Önce Recla'ya bağlan (/#/connect)");
+      } else if (rc === 'convos') {
+        if (window.RECLA?._openSheet) window.RECLA._openSheet();
+        else {
+          const sheet = document.getElementById('rc-cs');
+          if (sheet) sheet.hidden = false;
+        }
+      }
+    }, 800);
+  }
+  // Run on load + on hydration (some shortcuts only make sense in live mode)
+  if (document.readyState === 'complete') handleAppShortcut();
+  else window.addEventListener('load', handleAppShortcut);
 })();
 </script>
 
