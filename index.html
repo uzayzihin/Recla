@@ -11,6 +11,33 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Recla" />
 <meta name="theme-color" content="#F5F0E8" />
+<meta name="format-detection" content="telephone=no" />
+<meta name="color-scheme" content="light" />
+<style>
+  /* ===== PWA app-feel base ===== */
+  /* Native-app behaviours: no pull-to-refresh, no bounce, no tap highlight, no text selection on chrome. */
+  html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; background: #F5F0E8; }
+  html { height: 100%; }
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+  /* Re-enable selection inside content people copy from (chat bubbles, form inputs). */
+  input, textarea, .rc-msg, [data-rc-selectable] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  /* Subtle press feedback on tappable elements (only inside Recla's added panels, not the original mock chrome). */
+  #rc-modal button:active, #rc-cs button:active, #rc-scan:active, #rc-approve:active, #rc-convos:active, .rc-item:active, #rc-tact button:active { transform: scale(0.97); transition: transform 80ms ease; }
+
+  /* ===== Install hint banner (browser tab, mobile only) ===== */
+  #rc-install { position: fixed; top: calc(env(safe-area-inset-top,0px) + 8px); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); background: #1a1a1a; color: #F5F0E8; padding: 8px 6px 8px 14px; border-radius: 99px; font: 500 12px/1.3 'Inter', system-ui, -apple-system, sans-serif; display: flex; align-items: center; gap: 6px; z-index: 1000; box-shadow: 0 8px 28px rgba(0,0,0,.45); animation: rcSlide .35s cubic-bezier(.2,.8,.2,1) both; }
+  #rc-install[hidden] { display: none; }
+  #rc-install .rc-i-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70vw; }
+  #rc-install .rc-i-text strong { color: #ffb89c; font-weight: 700; }
+  #rc-install button { background: none; border: 0; color: inherit; padding: 4px 8px; font: inherit; cursor: pointer; border-radius: 99px; font-family: inherit; }
+  #rc-install .rc-i-go { background: #C85A3A; color: #F5F0E8; font-weight: 600; padding: 5px 11px; }
+  #rc-install .rc-i-go:hover { background: #b14c2e; }
+  #rc-install .rc-i-x { font-size: 18px; padding: 0 8px; opacity: .65; line-height: 1; }
+  #rc-install .rc-i-x:hover { opacity: 1; }
+  @keyframes rcSlide { from { transform: translateX(-50%) translateY(-32px); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }
+  /* Hide install banner once installed (standalone mode) */
+  html.rc-standalone #rc-install { display: none; }
+</style>
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="icon" type="image/svg+xml" href="/icon.svg" />
 <link rel="apple-touch-icon" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" rx="40" fill="%23C85A3A"/><text x="90" y="118" font-family="Georgia,serif" font-size="92" font-weight="500" fill="%23F5F0E8" text-anchor="middle">Rc</text></svg>' />
@@ -2494,6 +2521,60 @@ function el(tag, cls){
 </script>
 
 <script>
+  // ===== PWA install hint (browser-tab only, mobile only) =====
+  (() => {
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone) {
+      document.documentElement.classList.add('rc-standalone');
+      return;
+    }
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (!isMobile) return;
+    if (localStorage.getItem('recla.install_dismissed')) return;
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    let deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      // Re-render so the "Kur" button appears
+      const banner = document.getElementById('rc-install');
+      if (banner) { banner.remove(); show(); }
+    });
+
+    function show() {
+      if (document.getElementById('rc-install')) return;
+      const banner = document.createElement('div');
+      banner.id = 'rc-install';
+      const text = isIOS
+        ? `📱 <strong>Paylaş</strong> → <strong>Ana Ekrana Ekle</strong>`
+        : `📱 Recla'yı uygulamaya çevir`;
+      const goBtn = (!isIOS && deferredPrompt) ? `<button class="rc-i-go" type="button">Kur</button>` : '';
+      banner.innerHTML = `<span class="rc-i-text">${text}</span>${goBtn}<button class="rc-i-x" type="button" aria-label="Kapat">×</button>`;
+      document.body.appendChild(banner);
+
+      banner.querySelector('.rc-i-x').onclick = () => {
+        banner.remove();
+        localStorage.setItem('recla.install_dismissed', '1');
+      };
+      const installBtn = banner.querySelector('.rc-i-go');
+      if (installBtn) {
+        installBtn.onclick = async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') banner.remove();
+          deferredPrompt = null;
+        };
+      }
+    }
+
+    // Wait so banner doesn't flash before the app paints
+    setTimeout(show, 1200);
+  })();
+
+  // ===== Service worker =====
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   }

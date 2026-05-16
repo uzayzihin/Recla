@@ -6,15 +6,33 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
   "background_color": "#F5F0E8",
   "theme_color": "#F5F0E8",
+  "categories": ["business", "productivity"],
   "icons": [
     {
       "src": "/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Yeni tarama",
+      "short_name": "Tarama",
+      "description": "Recla yeni lead tarar",
+      "url": "/?rc=scan",
+      "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Sohbetler",
+      "short_name": "Sohbetler",
+      "description": "Tüm konuşmaları aç",
+      "url": "/?rc=convos",
+      "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
     }
   ]
 }
