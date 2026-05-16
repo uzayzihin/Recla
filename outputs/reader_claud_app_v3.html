@@ -1,0 +1,1530 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<title>Reader Claud</title>
+
+<!-- PWA / Add to Home Screen -->
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Reader Claud" />
+<meta name="theme-color" content="#F5F0E8" />
+<link rel="apple-touch-icon" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" rx="40" fill="%23C85A3A"/><text x="90" y="118" font-family="Georgia,serif" font-size="92" font-weight="500" fill="%23F5F0E8" text-anchor="middle">Rc</text></svg>' />
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+/* ---------- Design tokens ---------- */
+:root{
+  --bg:#F5F0E8;
+  --surface:#FBF8F2;
+  --surface-2:#EFEAE0;
+  --ink:#1F1B16;
+  --muted:#7A7268;
+  --faint:#A8A096;
+  --accent:#C85A3A;
+  --accent-soft:rgba(200,90,58,0.10);
+  --live:#22A06B;
+  --hairline:rgba(31,27,22,0.08);
+  --hairline-2:rgba(31,27,22,0.14);
+  --radius-msg:20px;
+  --radius-card:16px;
+  --radius-pill:999px;
+  --ease:cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast:200ms;
+  --t-med:320ms;
+  --t-slow:380ms;
+  --safe-top:env(safe-area-inset-top, 0px);
+  --safe-bottom:env(safe-area-inset-bottom, 0px);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:var(--bg)}
+body{
+  font-family:'Inter', system-ui, -apple-system, sans-serif;
+  font-size:15px;line-height:1.5;color:var(--ink);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overscroll-behavior:none;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,textarea{font:inherit;color:inherit}
+input{outline:none}
+
+/* ---------- Bezel (desktop) ---------- */
+.bezel-wrap{
+  min-height:100dvh;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bg);
+}
+.bezel{
+  width:100%;
+  height:100dvh;
+  position:relative;
+  background:var(--bg);
+  overflow:hidden;
+}
+.bezel__island,.bezel__btn{display:none}
+
+@media (min-width:768px){
+  .bezel-wrap{background:#0E0E10;padding:40px}
+  .bezel{
+    width:390px;height:844px;
+    border-radius:62px;
+    background:#0a0a0c;
+    padding:14px;
+    box-shadow:
+      0 0 0 2px #1c1c1f,
+      0 0 0 3px rgba(255,255,255,0.04),
+      0 40px 80px rgba(0,0,0,0.5),
+      inset 0 0 0 1px rgba(255,255,255,0.05);
+  }
+  .bezel::before{
+    content:"";position:absolute;inset:14px;border-radius:48px;
+    background:var(--bg);overflow:hidden;
+  }
+  .bezel__island{
+    display:block;position:absolute;
+    top:25px;left:50%;transform:translateX(-50%);
+    width:125px;height:35px;border-radius:18px;
+    background:#000;z-index:10;
+  }
+  .bezel__btn{
+    display:block;position:absolute;background:#0a0a0c;
+  }
+  .bezel__btn--mute{left:-2px;top:110px;width:4px;height:30px;border-radius:2px 0 0 2px}
+  .bezel__btn--vol-up{left:-2px;top:160px;width:4px;height:54px;border-radius:2px 0 0 2px}
+  .bezel__btn--vol-dn{left:-2px;top:228px;width:4px;height:54px;border-radius:2px 0 0 2px}
+  .bezel__btn--power{right:-2px;top:188px;width:4px;height:90px;border-radius:0 2px 2px 0}
+  #app{
+    position:absolute;inset:14px;border-radius:48px;overflow:hidden;
+    --safe-top:54px;--safe-bottom:32px;
+  }
+}
+
+/* ---------- App shell ---------- */
+#app{
+  position:relative;width:100%;height:100%;
+  background:var(--bg);overflow:hidden;
+  display:flex;flex-direction:column;
+}
+
+.screen{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  opacity:0;pointer-events:none;
+  transform:translateX(24px);
+  transition:opacity var(--t-med) var(--ease), transform var(--t-med) var(--ease);
+  padding-top:var(--safe-top);
+  padding-bottom:calc(24px + var(--safe-bottom));
+  overflow:hidden;
+}
+.screen.is-active{opacity:1;pointer-events:auto;transform:translateX(0)}
+.screen[data-screen="catalog"]{transform:translateX(-24px)}
+.screen[data-screen="catalog"].is-active{transform:translateX(0)}
+
+/* ---------- Onboarding ---------- */
+.onb{
+  display:flex;flex-direction:column;height:100%;
+  padding:20px 24px 16px;
+}
+.onb__topbar{display:flex;align-items:center;gap:10px;margin-top:8px}
+.onb__progress{flex:1;height:3px;background:var(--hairline);border-radius:2px;overflow:hidden}
+.onb__progress-fill{height:100%;background:var(--ink);width:25%;transition:width var(--t-med) var(--ease)}
+.onb__step{font-size:12px;color:var(--muted);letter-spacing:0.02em;font-weight:500}
+.onb__hero{margin-top:36px;flex:1;display:flex;flex-direction:column}
+.onb__eyebrow{font-size:12px;color:var(--accent);letter-spacing:0.08em;text-transform:uppercase;font-weight:600;margin-bottom:10px}
+.onb__title{
+  font-family:'Fraunces',Georgia,serif;font-weight:400;
+  font-size:28px;line-height:1.2;letter-spacing:-0.01em;
+  margin:0 0 8px;color:var(--ink);
+}
+.onb__subtitle{color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:28px}
+.onb__body{flex:1}
+.onb__cta-wrap{padding-top:16px}
+.onb__cta{
+  width:100%;padding:16px;border-radius:var(--radius-pill);
+  background:var(--ink);color:var(--bg);font-weight:600;
+  transition:opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.onb__cta:active{transform:scale(0.985)}
+.onb__cta[disabled]{opacity:0.32;cursor:not-allowed}
+.onb__hint{font-size:12px;color:var(--faint);text-align:center;margin-top:10px;height:14px}
+
+.chip-grid{display:flex;flex-wrap:wrap;gap:10px}
+.chip{
+  padding:11px 16px;border-radius:var(--radius-pill);
+  background:var(--surface);border:1px solid var(--hairline);
+  color:var(--ink);font-size:14px;font-weight:500;
+  display:inline-flex;align-items:center;gap:6px;
+  transition:all var(--t-fast) var(--ease);
+}
+.chip:active{transform:scale(0.97)}
+.chip.is-on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.is-on::before{content:"✓";font-size:13px;margin-right:2px}
+.chip--green.is-on{background:var(--live);border-color:var(--live)}
+.chip--ghost{background:transparent;border:1px dashed var(--hairline-2);color:var(--muted)}
+
+.field{
+  background:var(--surface);border:1px solid var(--hairline);
+  border-radius:14px;padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+  transition:border-color var(--t-fast) var(--ease);
+}
+.field:focus-within{border-color:var(--ink)}
+.field input{flex:1;border:0;background:transparent;font-size:15px}
+.field input::placeholder{color:var(--faint)}
+
+.chan-list{display:flex;flex-direction:column;gap:10px}
+.chan{
+  display:flex;align-items:center;gap:14px;
+  background:var(--surface);border:1px solid var(--hairline);
+  border-radius:14px;padding:14px 16px;
+}
+.chan__icon{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:16px}
+.chan--wa .chan__icon{background:#E8F5EC;color:#1E8E47}
+.chan--ig .chan__icon{background:linear-gradient(135deg,#FCE5D6,#F5D6E8);color:#B5377E}
+.chan--em .chan__icon{background:#EEEAFB;color:#5B4CB3}
+.chan__body{flex:1}
+.chan__title{font-weight:500;font-size:15px}
+.chan__meta{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* iOS-style toggle */
+.toggle{
+  --w:46px;--h:28px;
+  position:relative;width:var(--w);height:var(--h);
+  background:var(--hairline-2);border-radius:999px;
+  transition:background var(--t-fast) var(--ease);
+  flex-shrink:0;
+}
+.toggle::after{
+  content:"";position:absolute;top:2px;left:2px;
+  width:calc(var(--h) - 4px);height:calc(var(--h) - 4px);
+  border-radius:50%;background:#fff;
+  box-shadow:0 1px 2px rgba(0,0,0,0.18),0 2px 4px rgba(0,0,0,0.08);
+  transition:transform var(--t-fast) var(--ease);
+}
+.toggle.is-on{background:var(--live)}
+.toggle.is-on::after{transform:translateX(calc(var(--w) - var(--h)))}
+.toggle--accent.is-on{background:var(--accent)}
+
+/* ---------- Home ---------- */
+.home{display:flex;flex-direction:column;height:100%}
+.home__header{
+  padding:8px 16px 12px;display:flex;align-items:center;gap:8px;
+  background:var(--bg);
+  position:relative;z-index:3;
+}
+.iconbtn{
+  width:40px;height:40px;border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--surface);border:1px solid var(--hairline);
+  transition:transform var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+.iconbtn:active{transform:scale(0.94)}
+.iconbtn svg{width:18px;height:18px;stroke:var(--ink);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.home__title{flex:1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.home__title-name{font-family:'Fraunces',Georgia,serif;font-size:18px;font-weight:500;letter-spacing:-0.01em}
+.home__title-meta{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);font-weight:500}
+.home__title-meta::before{
+  content:"";width:6px;height:6px;border-radius:50%;background:var(--live);
+  box-shadow:0 0 0 3px rgba(34,160,107,0.18);
+}
+.home__title-meta.is-off::before{background:var(--faint);box-shadow:none}
+
+.counter{
+  margin:6px 16px 14px;padding:10px 14px;
+  background:var(--surface);border:1px solid var(--hairline);
+  border-radius:var(--radius-pill);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:12.5px;font-weight:500;letter-spacing:0.01em;
+}
+.counter b{font-weight:600;color:var(--accent)}
+.counter__dot{opacity:0.4}
+
+.chat{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  padding:8px 16px 16px;
+  display:flex;flex-direction:column;gap:10px;
+  scroll-behavior:smooth;
+}
+.chat::-webkit-scrollbar{width:0}
+
+.msg{
+  max-width:88%;padding:11px 15px;border-radius:var(--radius-msg);
+  font-size:14.5px;line-height:1.5;
+  animation:bubbleIn 320ms var(--ease) both;
+}
+.msg--bot{
+  background:var(--surface);align-self:flex-start;
+  border-bottom-left-radius:6px;
+}
+.msg--user{
+  background:var(--ink);color:var(--bg);align-self:flex-end;
+  border-bottom-right-radius:6px;
+}
+@keyframes bubbleIn{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.typing{
+  display:inline-flex;gap:4px;padding:14px 16px;
+  background:var(--surface);border-radius:var(--radius-msg);
+  align-self:flex-start;border-bottom-left-radius:6px;
+}
+.typing span{
+  width:6px;height:6px;border-radius:50%;background:var(--muted);
+  opacity:0.4;animation:dot 1.2s infinite ease-in-out;
+}
+.typing span:nth-child(2){animation-delay:0.15s}
+.typing span:nth-child(3){animation-delay:0.3s}
+@keyframes dot{
+  0%,80%,100%{opacity:0.3;transform:translateY(0)}
+  40%{opacity:1;transform:translateY(-3px)}
+}
+
+/* Cards */
+.card{
+  background:var(--surface);border:1px solid var(--hairline);
+  border-radius:var(--radius-card);padding:16px;
+  align-self:stretch;
+  animation:bubbleIn 360ms var(--ease) both;
+}
+.card__title{
+  font-family:'Fraunces',Georgia,serif;font-size:16px;font-weight:500;
+  letter-spacing:-0.005em;margin:0 0 4px;
+}
+.card__subtitle{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+
+.research__stats{display:flex;gap:0;margin:6px 0 14px;border-radius:12px;overflow:hidden;border:1px solid var(--hairline)}
+.research__stat{flex:1;padding:12px 10px;text-align:center;background:#fff}
+.research__stat + .research__stat{border-left:1px solid var(--hairline)}
+.research__stat-n{font-family:'Fraunces',Georgia,serif;font-size:22px;font-weight:500;line-height:1}
+.research__stat-l{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:0.02em}
+.research__sources{display:flex;flex-wrap:wrap;gap:6px}
+.source-chip{
+  font-size:11px;padding:5px 10px;border-radius:999px;
+  background:var(--surface-2);color:var(--muted);font-weight:500;
+}
+
+.tone__chips{display:flex;flex-wrap:wrap;gap:8px}
+.tone__chips .chip{padding:9px 14px;font-size:13px}
+.tone__chips .chip.is-on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.approval__deck{position:relative;height:148px;margin:4px 0 12px}
+.approval__card{
+  position:absolute;inset:0;
+  background:#fff;border:1px solid var(--hairline);
+  border-radius:14px;padding:14px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  cursor:grab;user-select:none;touch-action:pan-y;
+  transition:transform 220ms var(--ease), opacity 220ms var(--ease);
+}
+.approval__card:active{cursor:grabbing}
+.approval__card-name{font-weight:500;font-size:14.5px}
+.approval__card-meta{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45}
+.approval__card-foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px}
+.approval__card-tag{font-size:11px;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:500}
+.approval__hint{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);margin-bottom:4px;padding:0 2px}
+.approval__bulk{
+  width:100%;padding:11px;border-radius:12px;
+  background:var(--ink);color:var(--bg);font-weight:500;font-size:13.5px;
+}
+.approval__bulk:disabled{opacity:0.4}
+.swipe-hint{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-size:24px;opacity:0;pointer-events:none;
+  transition:opacity 120ms;
+}
+.swipe-hint--no{left:14px;color:#C13030}
+.swipe-hint--yes{right:14px;color:var(--live)}
+
+.ab__row{display:flex;gap:10px;margin:4px 0 12px}
+.ab__var{
+  flex:1;padding:12px;border-radius:12px;border:1px solid var(--hairline);
+  background:#fff;
+}
+.ab__var--win{border-color:var(--accent);background:var(--accent-soft)}
+.ab__var-name{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:0.04em}
+.ab__var-rate{font-family:'Fraunces',Georgia,serif;font-size:24px;font-weight:500;margin-top:2px}
+.ab__var-bar{height:4px;background:var(--hairline);border-radius:2px;margin-top:8px;overflow:hidden}
+.ab__var-bar i{display:block;height:100%;background:var(--ink);border-radius:2px;transform-origin:left;transform:scaleX(0);transition:transform 600ms var(--ease)}
+.ab__var--win .ab__var-bar i{background:var(--accent)}
+.ab__cta{
+  width:100%;padding:12px;border-radius:12px;
+  background:var(--ink);color:var(--bg);font-weight:500;font-size:13.5px;
+}
+
+.summary__grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.summary__cell{padding:11px 12px;border-radius:12px;background:#fff;border:1px solid var(--hairline)}
+.summary__cell-n{font-family:'Fraunces',Georgia,serif;font-size:22px;font-weight:500;line-height:1}
+.summary__cell-l{font-size:11px;color:var(--muted);margin-top:3px}
+
+.confirm-toast{
+  align-self:center;font-size:12px;color:var(--muted);
+  padding:6px 12px;background:transparent;
+  animation:fadeMute 1800ms var(--ease) both;
+}
+@keyframes fadeMute{
+  0%{opacity:0;transform:translateY(4px)}
+  10%{opacity:1;transform:translateY(0)}
+  80%{opacity:1}
+  100%{opacity:0.4}
+}
+
+/* Composer */
+.composer{
+  padding:8px 14px calc(10px + var(--safe-bottom));
+  background:linear-gradient(to top, var(--bg) 70%, rgba(245,240,232,0));
+}
+.composer__bar{
+  display:flex;align-items:center;gap:8px;
+  background:var(--surface);border:1px solid var(--hairline);
+  border-radius:var(--radius-pill);padding:6px 6px 6px 14px;
+}
+.composer__plus{
+  width:32px;height:32px;border-radius:50%;
+  display:grid;place-items:center;color:var(--muted);
+  font-size:20px;font-weight:300;
+}
+.composer__input{
+  flex:1;border:0;background:transparent;font-size:14.5px;
+  padding:8px 0;color:var(--ink);
+}
+.composer__input::placeholder{color:var(--faint)}
+.composer__send{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--accent);color:#fff;
+  display:grid;place-items:center;
+  transition:transform var(--t-fast) var(--ease);
+}
+.composer__send:active{transform:scale(0.92)}
+.composer__send svg{width:14px;height:14px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Catalog ---------- */
+.cat{display:flex;flex-direction:column;height:100%;padding:0 0 14px}
+.cat__header,.set__header{
+  padding:8px 16px 14px;display:flex;align-items:center;gap:10px;
+}
+.cat__title,.set__title{
+  flex:1;text-align:center;font-family:'Fraunces',Georgia,serif;
+  font-size:18px;font-weight:500;letter-spacing:-0.01em;
+}
+.cat__add{
+  padding:8px 12px;border-radius:999px;background:var(--surface);
+  border:1px dashed var(--hairline-2);color:var(--muted);
+  font-size:12px;font-weight:500;
+  margin:0 16px 12px;text-align:center;
+}
+.cat__grid{
+  flex:1;overflow-y:auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  padding:0 16px 16px;
+}
+.cat__grid::-webkit-scrollbar{width:0}
+.cat__cell{
+  background:var(--surface);border:1px solid var(--hairline);
+  border-radius:14px;padding:14px;
+  display:flex;flex-direction:column;gap:6px;
+  transition:transform var(--t-fast) var(--ease);
+}
+.cat__cell:active{transform:scale(0.98)}
+.cat__cell-cover{
+  width:48px;height:48px;border-radius:12px;
+  background:#fff;display:grid;place-items:center;
+  font-size:24px;border:1px solid var(--hairline);
+}
+.cat__cell-name{font-weight:500;font-size:14px;margin-top:6px}
+.cat__cell-foot{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-top:auto}
+.cat__cell-price{color:var(--ink);font-weight:600}
+
+/* ---------- Settings ---------- */
+.set{display:flex;flex-direction:column;height:100%}
+.set__list{flex:1;overflow-y:auto;padding:0 16px 24px}
+.set__list::-webkit-scrollbar{width:0}
+.set__group{
+  background:var(--surface);border:1px solid var(--hairline);
+  border-radius:14px;margin-bottom:14px;overflow:hidden;
+}
+.set__group-label{
+  font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+  font-weight:600;padding:0 4px 8px;
+}
+.set__row{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 16px;min-height:54px;
+}
+.set__row + .set__row{border-top:1px solid var(--hairline)}
+.set__row-icon{
+  width:30px;height:30px;border-radius:9px;
+  display:grid;place-items:center;font-size:14px;
+  background:var(--surface-2);color:var(--muted);
+  flex-shrink:0;
+}
+.set__row-body{flex:1;min-width:0}
+.set__row-title{font-size:14.5px;font-weight:500}
+.set__row-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.set__row-value{font-size:13px;color:var(--muted)}
+.set__row-input{
+  border:0;background:transparent;text-align:right;font-size:13px;color:var(--ink);width:140px;
+}
+
+/* ---------- Bottom sheet ---------- */
+.sheet-backdrop{
+  position:absolute;inset:0;background:rgba(15,12,8,0.32);
+  opacity:0;pointer-events:none;z-index:20;
+  transition:opacity var(--t-med) var(--ease);
+}
+.sheet-backdrop.is-open{opacity:1;pointer-events:auto}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;z-index:21;
+  background:var(--bg);
+  border-radius:24px 24px 0 0;
+  padding:10px 22px calc(26px + var(--safe-bottom));
+  transform:translateY(110%);
+  transition:transform var(--t-slow) var(--ease);
+  box-shadow:0 -20px 60px rgba(0,0,0,0.15);
+}
+.sheet.is-open{transform:translateY(0)}
+.sheet__grab{
+  width:36px;height:4px;border-radius:2px;background:var(--hairline-2);
+  margin:0 auto 16px;
+}
+.sheet__cover{
+  width:72px;height:72px;border-radius:18px;
+  background:#fff;border:1px solid var(--hairline);
+  display:grid;place-items:center;font-size:36px;
+  margin-bottom:14px;
+}
+.sheet__name{font-family:'Fraunces',Georgia,serif;font-size:22px;font-weight:500;letter-spacing:-0.01em}
+.sheet__price{display:flex;gap:10px;align-items:baseline;margin-top:6px}
+.sheet__price-n{font-family:'Fraunces',Georgia,serif;font-size:18px;font-weight:500;color:var(--accent)}
+.sheet__price-d{font-size:12px;color:var(--muted)}
+.sheet__desc{font-size:14px;color:var(--ink);line-height:1.55;margin-top:14px;opacity:0.85}
+.sheet__actions{display:flex;gap:10px;margin-top:22px}
+.sheet__btn{
+  flex:1;padding:13px;border-radius:14px;font-weight:500;font-size:14px;
+  border:1px solid var(--hairline);background:var(--surface);
+  transition:transform var(--t-fast) var(--ease);
+}
+.sheet__btn:active{transform:scale(0.98)}
+.sheet__btn--primary{
+  background:var(--accent);color:#fff;border-color:var(--accent);
+}
+
+/* ---------- Intro overlay (after onboarding) ---------- */
+.intro{
+  position:absolute;inset:0;z-index:30;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  opacity:0;pointer-events:none;
+  transition:opacity var(--t-med) var(--ease);
+}
+.intro.is-on{opacity:1;pointer-events:auto}
+.intro__logo{
+  width:72px;height:72px;border-radius:22px;background:var(--accent);
+  display:grid;place-items:center;
+  color:var(--bg);font-family:'Fraunces',serif;font-size:34px;font-weight:500;
+  animation:pulse 1200ms var(--ease) infinite;
+}
+@keyframes pulse{
+  0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(200,90,58,0.4)}
+  50%{transform:scale(1.04);box-shadow:0 0 0 14px rgba(200,90,58,0)}
+}
+.intro__msg{font-size:13px;color:var(--muted);letter-spacing:0.02em}
+
+/* ---------- Dev bar ---------- */
+#devbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:40;
+  display:flex;align-items:center;gap:0;
+  height:24px;padding:0 14px;
+  background:rgba(8,7,6,0.92);color:rgba(255,255,255,0.7);
+  font-size:10px;letter-spacing:0.04em;font-weight:500;
+  opacity:0.42;transition:opacity var(--t-fast) var(--ease);
+  border-top:1px solid var(--hairline);
+}
+#devbar:hover{opacity:1}
+#devbar button{
+  flex:1;height:100%;color:inherit;font-size:10px;letter-spacing:0.04em;
+}
+#devbar button.is-active{color:#fff}
+#devbar button + button{border-left:1px solid rgba(255,255,255,0.08)}
+#devbar .devbar__dot{
+  width:6px;height:6px;border-radius:50%;background:var(--accent);
+  margin-left:8px;cursor:pointer;flex:0 0 auto;
+  transition:transform 200ms var(--ease);
+}
+#devbar .devbar__dot.is-holding{transform:scale(1.4)}
+
+/* ---------- Utility ---------- */
+.spacer-sm{height:6px}
+.spacer-md{height:14px}
+.divider{height:1px;background:var(--hairline);margin:10px 0}
+.hidden{display:none !important}
+
+</style>
+</head>
+<body>
+<div class="bezel-wrap">
+  <div class="bezel">
+    <div class="bezel__island"></div>
+    <div class="bezel__btn bezel__btn--mute"></div>
+    <div class="bezel__btn bezel__btn--vol-up"></div>
+    <div class="bezel__btn bezel__btn--vol-dn"></div>
+    <div class="bezel__btn bezel__btn--power"></div>
+
+    <main id="app">
+
+      <!-- Onboarding -->
+      <section class="screen" data-screen="onboarding">
+        <div class="onb">
+          <div class="onb__topbar">
+            <div class="onb__progress"><div class="onb__progress-fill" id="onbProgress"></div></div>
+            <div class="onb__step" id="onbStepLabel">1 / 4</div>
+          </div>
+          <div class="onb__hero">
+            <div class="onb__eyebrow" id="onbEyebrow">Kuruluyor</div>
+            <h1 class="onb__title" id="onbTitle">Hangi hizmetleri sunuyorsun?</h1>
+            <p class="onb__subtitle" id="onbSub">En az 3 tane seç. Robot bunlarla tanışacak.</p>
+            <div class="onb__body" id="onbBody"></div>
+          </div>
+          <div class="onb__cta-wrap">
+            <button class="onb__cta" id="onbCta" disabled>Devam</button>
+            <div class="onb__hint" id="onbHint"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Home -->
+      <section class="screen" data-screen="home">
+        <div class="home">
+          <div class="home__header">
+            <button class="iconbtn" id="goCatalog" aria-label="Katalog">
+              <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg>
+            </button>
+            <div class="home__title">
+              <span class="home__title-name" id="assistantName">Reader Claud</span>
+              <span class="home__title-meta" id="onlineMeta">Online</span>
+            </div>
+            <button class="iconbtn" id="goSettings" aria-label="Ayarlar">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+          <div class="counter" id="counter"></div>
+          <div class="chat" id="chat"></div>
+          <div class="composer">
+            <div class="composer__bar">
+              <button class="composer__plus" aria-label="Ek">+</button>
+              <input class="composer__input" id="composerInput" placeholder="Dispatch any task" />
+              <button class="composer__send" id="composerSend" aria-label="Gönder">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Catalog -->
+      <section class="screen" data-screen="catalog">
+        <div class="cat">
+          <div class="cat__header">
+            <button class="iconbtn" data-back>
+              <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="cat__title" id="catTitle">Katalog</div>
+            <div style="width:40px"></div>
+          </div>
+          <button class="cat__add" id="catAdd">+ Hizmet ekle</button>
+          <div class="cat__grid" id="catGrid"></div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section class="screen" data-screen="settings">
+        <div class="set">
+          <div class="set__header">
+            <button class="iconbtn" data-back>
+              <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="set__title" id="setTitle">Ayarlar</div>
+            <div style="width:40px"></div>
+          </div>
+          <div class="set__list" id="setList"></div>
+        </div>
+      </section>
+
+      <!-- Intro overlay -->
+      <div class="intro" id="intro">
+        <div class="intro__logo">Rc</div>
+        <div class="intro__msg" id="introMsg">Kuruluyor…</div>
+      </div>
+
+      <!-- Bottom sheet -->
+      <div class="sheet-backdrop" id="sheetBackdrop"></div>
+      <div class="sheet" id="sheet">
+        <div class="sheet__grab"></div>
+        <div class="sheet__cover" id="sheetCover">💇‍♀️</div>
+        <div class="sheet__name" id="sheetName">—</div>
+        <div class="sheet__price">
+          <span class="sheet__price-n" id="sheetPrice">—</span>
+          <span class="sheet__price-d" id="sheetDuration">—</span>
+        </div>
+        <p class="sheet__desc" id="sheetDesc">—</p>
+        <div class="sheet__actions">
+          <button class="sheet__btn" id="sheetEdit">Düzenle</button>
+          <button class="sheet__btn sheet__btn--primary" id="sheetPromote">Robot'a tanıt</button>
+        </div>
+      </div>
+
+      <!-- Dev bar -->
+      <nav id="devbar">
+        <button data-jump="onboarding">Onboarding</button>
+        <button data-jump="home">Home</button>
+        <button data-jump="catalog">Katalog</button>
+        <button data-jump="settings">Ayarlar</button>
+        <div class="devbar__dot" id="resetDot" title="3sn basılı tut: onboarding sıfırla"></div>
+      </nav>
+
+    </main>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   Reader Claud — single-file prototype v3
+   - 4 screens: onboarding / home / catalog / settings
+   - white-label via window.CONFIG
+   - vanilla, no framework
+   ========================================================= */
+
+window.CONFIG = {
+  BUSINESS_NAME: "Reyhan Güzellik Salonu",
+  ASSISTANT_NAME: "Reader Claud",
+  CITY: "İstanbul Kadıköy",
+  LIVE_COUNTERS: { today_reached: 47, today_replies: 12, today_appointments: 3 },
+  WEEK_SUMMARY: { reached: 312, replies: 41, appointments: 8, sales: 2 },
+  CATALOG: [
+    { id:"haircut",   name:"Saç kesimi",        price:350,  duration:45,  emoji:"💇‍♀️", desc:"Yüz hatlarınıza uygun, kişiselleştirilmiş kesim. Yıkama ve fön dahil." },
+    { id:"color",     name:"Saç boyama",        price:850,  duration:120, emoji:"🎨",    desc:"Profesyonel boya markaları, dilediğiniz tonda. Saç sağlığını koruyan formül." },
+    { id:"ombre",     name:"Ombre",             price:1200, duration:180, emoji:"✨",    desc:"Doğal geçişli ombre uygulaması. Yumuşak tonlamalar, uzun süre kalıcı." },
+    { id:"keratin",   name:"Keratin bakım",     price:950,  duration:90,  emoji:"💧",    desc:"Saçların elektriklenmesini önler, parlaklık ve yumuşaklık katar. 3 ay etkili." },
+    { id:"blowdry",   name:"Fön",               price:200,  duration:30,  emoji:"💨",    desc:"Hızlı, taze, dağılmayan fön. Özel günler için ideal." },
+    { id:"manicure",  name:"Manikür",           price:280,  duration:45,  emoji:"💅",    desc:"Bakım, şekillendirme ve kalıcı oje. Renk seçenekleri geniş." },
+    { id:"brows",     name:"Kaş tasarımı",      price:180,  duration:20,  emoji:"👁️",   desc:"Yüz çizgilerinize uygun şekillendirme. İp veya ağda tekniği." },
+    { id:"mask",      name:"Saç bakım maskesi", price:320,  duration:40,  emoji:"🌿",    desc:"Yıpranmış saçlar için yoğun onarım. Doğal yağlar ve protein bazlı." },
+  ],
+  CHANNELS: { whatsapp: "connected", instagram: "pending", email: "disconnected" },
+  ROBOT_ACTIVE: true,
+  APPROVAL_QUEUE: true,
+};
+
+/* ---------- i18n ---------- */
+const i18n = {
+  tr: {
+    online:"Online", paused:"Duraklatıldı",
+    counter:(c)=>`<b>${c.today_reached}</b> ulaştı <span class="counter__dot">·</span> <b>${c.today_replies}</b> cevap <span class="counter__dot">·</span> <b>${c.today_appointments}</b> randevu`,
+    composerPh:"Dispatch any task",
+    catalogTitle:"Katalog", settingsTitle:"Ayarlar", catAdd:"+ Hizmet ekle",
+    onb:{
+      step:(i,n)=>`${i} / ${n}`,
+      eyebrow:["Kuruluyor","Kuruluyor","Kuruluyor","Son adım"],
+      titles:["Hangi hizmetleri sunuyorsun?","Kimi hedefliyoruz?","Hangi şehirde çalışıyorsun?","Robot hangi kanallardan ulaşsın?"],
+      subs:["En az 3 tane seç. Robot bunlarla tanışacak.","Bir cümleyle yaz ya da hazır seçeneklerden birini al.","Robot bu bölgedeki işletmelere ulaşacak.","Şimdi kapalı olanları sonradan ayarlardan açabilirsin."],
+      services:["Saç kesimi","Saç boyama","Fön","Manikür","Kaş tasarımı","Saç bakımı","Ombre","Keratin"],
+      audiencePh:"Örn: 25-45 yaş kadınlar",
+      audienceSugg:["25-45 yaş kadınlar","Çevredeki ofis çalışanları","Düğün/etkinlik öncesi"],
+      cityPh:"Şehir / ilçe",
+      channels:[{k:"whatsapp",t:"WhatsApp",m:"Mesaj ve randevu için"},{k:"instagram",t:"Instagram",m:"DM ile yumuşak temas"},{k:"email",t:"E-posta",m:"Toplu bültenler ve takip"}],
+      cta:["Devam","Devam","Devam","Reader Claud'u kur"],
+      hint:["","","",""],
+      pickMore:"En az 3 hizmet seç",
+      typeAudience:"Hedefini yazmaya başla",
+      cityNeeded:"Şehir gir",
+      pickChannel:"En az bir kanal aç",
+    },
+    chat:{
+      userQ:"Kadıköy'deki butik kuaförlere de yazalım mı?",
+      thinking:"Araştırıyorum…",
+      researchTitle:"Kadıköy kuaför taraması",
+      researchSub:"3 kaynak · 28 saniye",
+      stats:[{n:340,l:"İşletme"},{n:187,l:"Sitesi yok"},{n:23,l:"Web aradı"}],
+      sources:["Overpass / OSM","Bionluk","Instagram"],
+      toneAsk:"Tonu nasıl ayarlayalım?",
+      toneTitle:"Mesaj tonu",
+      toneSub:"Sonra arka planda promptu yeniden yazıyorum.",
+      tones:["samimi","profesyonel","ısrarcı değil","resmi"],
+      toneConfirm:(t)=>`Ton güncellendi: ${t}`,
+      approvalTitle:"İlk batch — 5 işletme",
+      approvalSub:"Sürükle: sağ onayla · sol at",
+      approvalBulk:"Hepsini onayla",
+      leads:[
+        {n:"Pera Salon",   m:"Caddebostan · 612 takipçi · site yok",    tag:"sıcak"},
+        {n:"Çift Makas",    m:"Moda · 4.8 ★ · son ay web aradı",         tag:"hot"},
+        {n:"Bahar Kuaför", m:"Fenerbahçe · 1.2k takipçi · site yok",     tag:"sıcak"},
+        {n:"Studio Mira",   m:"Suadiye · 3.2k takipçi · site yok",       tag:"premium"},
+        {n:"Mavi Atölye",   m:"Göztepe · 540 takipçi · son ay web aradı", tag:"hot"},
+      ],
+      abAsk:"İki varyantı 12 işletmede denedim — sonuçlar geldi.",
+      abTitle:"A / B sonuçları",
+      abSub:"Cevap oranı, ilk 24 saat",
+      abA:"A · Samimi açılış",
+      abB:"B · Çözüm önde",
+      abCta:"B'yi seç, kalan 175'e gönder",
+      weekTitle:"Bu hafta",
+      weekSub:"Robot çalışırken",
+      weekL:["Ulaşılan","Cevap","Randevu","Satış"],
+      fired:"Ateşleniyor… mesajlar gitmeye başladı.",
+    },
+    set:{
+      robot:{t:"Robot aktif",m:"Kapalıyken hiç mesaj gitmez"},
+      queue:{t:"Onay kuyruğu",m:"Açıkken her batch'i onaylıyorsun"},
+      channels:"Kanallar",
+      profile:"İşletme",
+      bizName:"İşletme adı",
+      city:"Şehir",
+      lang:"Dil",
+      langVal:{tr:"Türkçe",en:"English"},
+      channelStates:{connected:"bağlı",pending:"bekliyor",disconnected:"kapalı"},
+      groupRobot:"Robot",
+      groupChannels:"Kanallar",
+      groupProfile:"Profil",
+    },
+    sheet:{edit:"Düzenle",promote:"Robot'a tanıt",promoted:(n)=>`"${n}" robota eklendi.`},
+  },
+  en: {
+    online:"Online", paused:"Paused",
+    counter:(c)=>`<b>${c.today_reached}</b> reached <span class="counter__dot">·</span> <b>${c.today_replies}</b> replied <span class="counter__dot">·</span> <b>${c.today_appointments}</b> booked`,
+    composerPh:"Dispatch any task",
+    catalogTitle:"Catalog", settingsTitle:"Settings", catAdd:"+ Add service",
+    onb:{
+      step:(i,n)=>`${i} / ${n}`,
+      eyebrow:["Setup","Setup","Setup","Last step"],
+      titles:["What do you offer?","Who are we reaching?","Which city?","Which channels?"],
+      subs:["Pick at least 3. The robot learns from these.","One line or grab a suggestion.","Robot reaches businesses in this area.","Closed ones can be opened later in Settings."],
+      services:["Haircut","Hair color","Blow-dry","Manicure","Brow shaping","Hair care","Ombre","Keratin"],
+      audiencePh:"e.g. women 25-45",
+      audienceSugg:["Women 25-45","Nearby office workers","Pre-wedding & events"],
+      cityPh:"City / district",
+      channels:[{k:"whatsapp",t:"WhatsApp",m:"Messages and bookings"},{k:"instagram",t:"Instagram",m:"Gentle DM outreach"},{k:"email",t:"Email",m:"Newsletters and follow-ups"}],
+      cta:["Continue","Continue","Continue","Set up Reader Claud"],
+      hint:["","","",""],
+      pickMore:"Pick at least 3",
+      typeAudience:"Type a target",
+      cityNeeded:"Add a city",
+      pickChannel:"Enable one channel",
+    },
+    chat:{
+      userQ:"Should we write to boutique salons in Kadıköy too?",
+      thinking:"Researching…",
+      researchTitle:"Kadıköy salon scan",
+      researchSub:"3 sources · 28 seconds",
+      stats:[{n:340,l:"Found"},{n:187,l:"No site"},{n:23,l:"Searched web"}],
+      sources:["Overpass / OSM","Bionluk","Instagram"],
+      toneAsk:"How should we tune the tone?",
+      toneTitle:"Message tone",
+      toneSub:"I'll rewrite the prompt in the background.",
+      tones:["friendly","professional","gentle","formal"],
+      toneConfirm:(t)=>`Tone updated: ${t}`,
+      approvalTitle:"First batch — 5 leads",
+      approvalSub:"Swipe right to approve · left to skip",
+      approvalBulk:"Approve all",
+      leads:[
+        {n:"Pera Salon",   m:"Caddebostan · 612 followers · no site",        tag:"warm"},
+        {n:"Çift Makas",   m:"Moda · 4.8 ★ · searched for web recently",    tag:"hot"},
+        {n:"Bahar Kuaför", m:"Fenerbahçe · 1.2k followers · no site",       tag:"warm"},
+        {n:"Studio Mira",  m:"Suadiye · 3.2k followers · no site",           tag:"premium"},
+        {n:"Mavi Atölye",  m:"Göztepe · 540 followers · searched for web",  tag:"hot"},
+      ],
+      abAsk:"I tested two variants on 12 businesses — results in.",
+      abTitle:"A / B results",
+      abSub:"Reply rate, first 24h",
+      abA:"A · Friendly opener",
+      abB:"B · Solution first",
+      abCta:"Pick B, send to remaining 175",
+      weekTitle:"This week",
+      weekSub:"While robot was running",
+      weekL:["Reached","Replied","Booked","Sales"],
+      fired:"Firing… messages are going out.",
+    },
+    set:{
+      robot:{t:"Robot active",m:"No messages go out when off"},
+      queue:{t:"Approval queue",m:"You approve each batch when on"},
+      channels:"Channels",
+      profile:"Business",
+      bizName:"Business name",
+      city:"City",
+      lang:"Language",
+      langVal:{tr:"Türkçe",en:"English"},
+      channelStates:{connected:"connected",pending:"pending",disconnected:"off"},
+      groupRobot:"Robot",
+      groupChannels:"Channels",
+      groupProfile:"Profile",
+    },
+    sheet:{edit:"Edit",promote:"Promote in robot",promoted:(n)=>`"${n}" added to robot.`},
+  },
+};
+
+/* ---------- State ---------- */
+const STORE_KEY = "rc_state_v3";
+const defaultState = {
+  lang: "tr",
+  onboarded: false,
+  onbStep: 0,
+  onb: { services: [], audience: "", city: CONFIG.CITY, channels: { ...CONFIG.CHANNELS } },
+  robotActive: CONFIG.ROBOT_ACTIVE,
+  approvalQueue: CONFIG.APPROVAL_QUEUE,
+  channels: { ...CONFIG.CHANNELS },
+  bizName: CONFIG.BUSINESS_NAME,
+  city: CONFIG.CITY,
+  tone: "samimi",
+  chatProgress: 0,
+};
+let S = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return structuredClone(defaultState);
+    return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+  }catch(e){ return structuredClone(defaultState); }
+}
+function saveState(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){}
+}
+function resetState(){
+  localStorage.removeItem(STORE_KEY);
+  S = structuredClone(defaultState);
+}
+const t = () => i18n[S.lang];
+
+/* ---------- Screen routing ---------- */
+const screens = document.querySelectorAll(".screen");
+function showScreen(name){
+  screens.forEach(s => s.classList.toggle("is-active", s.dataset.screen === name));
+  document.querySelectorAll("#devbar [data-jump]").forEach(b => b.classList.toggle("is-active", b.dataset.jump === name));
+  if(name === "home"){ renderHome(); startChatFlow(); }
+  if(name === "catalog"){ renderCatalog(); }
+  if(name === "settings"){ renderSettings(); }
+  if(name === "onboarding"){ renderOnboardingStep(); }
+}
+
+/* ---------- Onboarding ---------- */
+const onbBody = document.getElementById("onbBody");
+const onbCta = document.getElementById("onbCta");
+const onbProgress = document.getElementById("onbProgress");
+const onbHint = document.getElementById("onbHint");
+const onbStepLabel = document.getElementById("onbStepLabel");
+const onbEyebrow = document.getElementById("onbEyebrow");
+const onbTitle = document.getElementById("onbTitle");
+const onbSub = document.getElementById("onbSub");
+
+function renderOnboardingStep(){
+  const lang = t();
+  const i = S.onbStep;
+  onbProgress.style.width = `${((i+1)/4)*100}%`;
+  onbStepLabel.textContent = lang.onb.step(i+1, 4);
+  onbEyebrow.textContent = lang.onb.eyebrow[i];
+  onbTitle.textContent = lang.onb.titles[i];
+  onbSub.textContent = lang.onb.subs[i];
+  onbCta.textContent = lang.onb.cta[i];
+  onbBody.innerHTML = "";
+  onbHint.textContent = "";
+
+  if(i === 0){
+    const grid = el("div", "chip-grid");
+    lang.onb.services.forEach((name, idx) => {
+      const c = el("button", "chip chip--green");
+      c.textContent = name;
+      if(S.onb.services.includes(idx)) c.classList.add("is-on");
+      c.onclick = () => {
+        const has = S.onb.services.includes(idx);
+        if(has) S.onb.services = S.onb.services.filter(x => x !== idx);
+        else S.onb.services.push(idx);
+        c.classList.toggle("is-on");
+        validateOnb();
+      };
+      grid.appendChild(c);
+    });
+    onbBody.appendChild(grid);
+  }
+  if(i === 1){
+    const field = el("div", "field");
+    const input = el("input"); input.placeholder = lang.onb.audiencePh; input.value = S.onb.audience;
+    input.oninput = () => { S.onb.audience = input.value; validateOnb(); };
+    field.appendChild(input);
+    onbBody.appendChild(field);
+    const sp = el("div"); sp.className = "spacer-md"; onbBody.appendChild(sp);
+    const grid = el("div", "chip-grid");
+    lang.onb.audienceSugg.forEach(text => {
+      const c = el("button", "chip chip--ghost");
+      c.textContent = text;
+      c.onclick = () => { input.value = text; S.onb.audience = text; validateOnb(); };
+      grid.appendChild(c);
+    });
+    onbBody.appendChild(grid);
+  }
+  if(i === 2){
+    const field = el("div", "field");
+    const input = el("input"); input.placeholder = lang.onb.cityPh; input.value = S.onb.city;
+    input.oninput = () => { S.onb.city = input.value; validateOnb(); };
+    field.appendChild(input);
+    onbBody.appendChild(field);
+  }
+  if(i === 3){
+    const list = el("div", "chan-list");
+    lang.onb.channels.forEach(ch => {
+      const row = el("div", `chan chan--${ch.k === "whatsapp" ? "wa" : ch.k === "instagram" ? "ig" : "em"}`);
+      const ic = el("div", "chan__icon"); ic.textContent = ch.k === "whatsapp" ? "✓" : ch.k === "instagram" ? "◎" : "✉";
+      const body = el("div", "chan__body");
+      const tt = el("div", "chan__title"); tt.textContent = ch.t;
+      const mm = el("div", "chan__meta"); mm.textContent = ch.m;
+      body.appendChild(tt); body.appendChild(mm);
+      const toggle = el("button", "toggle toggle--accent");
+      if(S.onb.channels[ch.k] === "connected") toggle.classList.add("is-on");
+      toggle.onclick = () => {
+        const on = toggle.classList.toggle("is-on");
+        S.onb.channels[ch.k] = on ? "connected" : "disconnected";
+        validateOnb();
+      };
+      row.append(ic, body, toggle);
+      list.appendChild(row);
+    });
+    onbBody.appendChild(list);
+  }
+  validateOnb();
+}
+
+function validateOnb(){
+  const lang = t();
+  const i = S.onbStep;
+  let ok = false, hint = "";
+  if(i === 0){ ok = S.onb.services.length >= 3; hint = ok ? "" : lang.onb.pickMore; }
+  if(i === 1){ ok = (S.onb.audience || "").trim().length >= 4; hint = ok ? "" : lang.onb.typeAudience; }
+  if(i === 2){ ok = (S.onb.city || "").trim().length >= 2; hint = ok ? "" : lang.onb.cityNeeded; }
+  if(i === 3){ ok = Object.values(S.onb.channels).some(v => v === "connected"); hint = ok ? "" : lang.onb.pickChannel; }
+  onbCta.disabled = !ok;
+  onbHint.textContent = hint;
+}
+
+onbCta.addEventListener("click", () => {
+  if(onbCta.disabled) return;
+  if(S.onbStep < 3){
+    S.onbStep++;
+    saveState();
+    renderOnboardingStep();
+  } else {
+    finishOnboarding();
+  }
+});
+
+function finishOnboarding(){
+  S.channels = { ...S.onb.channels };
+  S.city = S.onb.city;
+  S.onboarded = true;
+  saveState();
+  const intro = document.getElementById("intro");
+  document.getElementById("introMsg").textContent = S.lang === "tr" ? "Kuruluyor…" : "Setting up…";
+  intro.classList.add("is-on");
+  setTimeout(() => {
+    showScreen("home");
+    setTimeout(() => intro.classList.remove("is-on"), 200);
+  }, 1100);
+}
+
+/* ---------- Home ---------- */
+function renderHome(){
+  const lang = t();
+  document.getElementById("assistantName").textContent = CONFIG.ASSISTANT_NAME;
+  const onlineMeta = document.getElementById("onlineMeta");
+  onlineMeta.textContent = S.robotActive ? lang.online : lang.paused;
+  onlineMeta.classList.toggle("is-off", !S.robotActive);
+  document.getElementById("counter").innerHTML = lang.counter(CONFIG.LIVE_COUNTERS);
+  document.getElementById("composerInput").placeholder = lang.composerPh;
+}
+
+const chat = document.getElementById("chat");
+let chatStarted = false;
+
+function startChatFlow(){
+  if(chatStarted) return;
+  chatStarted = true;
+  chat.innerHTML = "";
+  const lang = t();
+
+  const userBubble = bubble("user", lang.chat.userQ);
+  chat.appendChild(userBubble);
+
+  setTimeout(() => {
+    const typ = typingDots();
+    chat.appendChild(typ); scrollChat();
+    setTimeout(() => {
+      typ.remove();
+      chat.appendChild(researchCard());
+      scrollChat();
+      setTimeout(() => {
+        chat.appendChild(bubble("bot", lang.chat.toneAsk));
+        chat.appendChild(toneCard());
+        scrollChat();
+      }, 700);
+    }, 1400);
+  }, 700);
+}
+
+function bubble(role, text){
+  const b = el("div", `msg msg--${role === "user" ? "user" : "bot"}`);
+  b.textContent = text;
+  return b;
+}
+function typingDots(){
+  const t = el("div", "typing");
+  t.append(el("span"), el("span"), el("span"));
+  return t;
+}
+function scrollChat(){
+  requestAnimationFrame(() => { chat.scrollTop = chat.scrollHeight; });
+}
+
+function researchCard(){
+  const lang = t();
+  const c = el("div", "card");
+  c.innerHTML = `
+    <div class="card__title">${lang.chat.researchTitle}</div>
+    <div class="card__subtitle">${lang.chat.researchSub}</div>
+    <div class="research__stats">
+      ${lang.chat.stats.map(s => `
+        <div class="research__stat">
+          <div class="research__stat-n">${s.n}</div>
+          <div class="research__stat-l">${s.l}</div>
+        </div>
+      `).join("")}
+    </div>
+    <div class="research__sources">
+      ${lang.chat.sources.map(s => `<span class="source-chip">${s}</span>`).join("")}
+    </div>
+  `;
+  return c;
+}
+
+function toneCard(){
+  const lang = t();
+  const c = el("div", "card");
+  c.innerHTML = `
+    <div class="card__title">${lang.chat.toneTitle}</div>
+    <div class="card__subtitle">${lang.chat.toneSub}</div>
+    <div class="tone__chips"></div>
+  `;
+  const wrap = c.querySelector(".tone__chips");
+  lang.chat.tones.forEach((tone, idx) => {
+    const chip = el("button", "chip");
+    chip.textContent = tone;
+    if((idx === 0 && !S.tone) || tone === S.tone) chip.classList.add("is-on");
+    chip.onclick = () => {
+      wrap.querySelectorAll(".chip").forEach(x => x.classList.remove("is-on"));
+      chip.classList.add("is-on");
+      S.tone = tone; saveState();
+      const toast = el("div", "confirm-toast");
+      toast.textContent = lang.chat.toneConfirm(tone);
+      chat.appendChild(toast);
+      scrollChat();
+      if(!c.dataset.advanced){
+        c.dataset.advanced = "1";
+        setTimeout(() => {
+          chat.appendChild(approvalCard());
+          scrollChat();
+        }, 600);
+      }
+    };
+    wrap.appendChild(chip);
+  });
+  return c;
+}
+
+function approvalCard(){
+  const lang = t();
+  const wrap = el("div", "card");
+  wrap.innerHTML = `
+    <div class="card__title">${lang.chat.approvalTitle}</div>
+    <div class="card__subtitle">${lang.chat.approvalSub}</div>
+    <div class="approval__hint"><span>‹ ${S.lang === "tr" ? "atla" : "skip"}</span><span>${S.lang === "tr" ? "onayla" : "approve"} ›</span></div>
+    <div class="approval__deck"></div>
+    <button class="approval__bulk">${lang.chat.approvalBulk}</button>
+  `;
+  const deck = wrap.querySelector(".approval__deck");
+  const bulk = wrap.querySelector(".approval__bulk");
+  const leads = [...lang.chat.leads];
+  let approved = 0;
+
+  function build(){
+    deck.innerHTML = "";
+    leads.slice(0,3).reverse().forEach((lead, idx) => {
+      const card = el("div", "approval__card");
+      const z = leads.slice(0,3).length - idx;
+      card.style.transform = `translateY(${(z-1)*-6}px) scale(${1 - (z-1)*0.04})`;
+      card.style.zIndex = String(z);
+      card.innerHTML = `
+        <div>
+          <div class="approval__card-name">${lead.n}</div>
+          <div class="approval__card-meta">${lead.m}</div>
+        </div>
+        <div class="approval__card-foot">
+          <span class="approval__card-tag">${lead.tag}</span>
+        </div>
+        <div class="swipe-hint swipe-hint--no">✕</div>
+        <div class="swipe-hint swipe-hint--yes">✓</div>
+      `;
+      if(idx === leads.slice(0,3).length - 1){ // top card
+        attachSwipe(card, (dir) => {
+          if(dir === "right") approved++;
+          leads.shift();
+          if(leads.length > 0) build();
+          else finish();
+        });
+      }
+      deck.appendChild(card);
+    });
+  }
+  function finish(){
+    deck.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:13px">${S.lang === "tr" ? `${approved} işletme onaylandı` : `${approved} approved`}</div>`;
+    bulk.disabled = true;
+    setTimeout(() => {
+      chat.appendChild(bubble("bot", lang.chat.abAsk));
+      chat.appendChild(abCard());
+      scrollChat();
+    }, 400);
+  }
+  bulk.onclick = () => {
+    approved += leads.length;
+    leads.length = 0;
+    finish();
+  };
+  build();
+  return wrap;
+}
+
+function attachSwipe(card, onDone){
+  let startX = 0, dx = 0, dragging = false;
+  const yesHint = card.querySelector(".swipe-hint--yes");
+  const noHint = card.querySelector(".swipe-hint--no");
+  function down(e){
+    dragging = true;
+    startX = (e.touches ? e.touches[0].clientX : e.clientX);
+    card.style.transition = "none";
+  }
+  function move(e){
+    if(!dragging) return;
+    const x = (e.touches ? e.touches[0].clientX : e.clientX);
+    dx = x - startX;
+    card.style.transform = `translateX(${dx}px) rotate(${dx*0.05}deg)`;
+    yesHint.style.opacity = Math.max(0, Math.min(1, dx/90));
+    noHint.style.opacity = Math.max(0, Math.min(1, -dx/90));
+  }
+  function up(){
+    if(!dragging) return;
+    dragging = false;
+    card.style.transition = "";
+    if(Math.abs(dx) > 90){
+      const dir = dx > 0 ? "right" : "left";
+      card.style.transform = `translateX(${dx>0?500:-500}px) rotate(${dx*0.05}deg)`;
+      card.style.opacity = "0";
+      setTimeout(() => onDone(dir), 220);
+    } else {
+      card.style.transform = "";
+      yesHint.style.opacity = 0;
+      noHint.style.opacity = 0;
+    }
+    dx = 0;
+  }
+  card.addEventListener("mousedown", down);
+  card.addEventListener("touchstart", down, {passive:true});
+  window.addEventListener("mousemove", move);
+  window.addEventListener("touchmove", move, {passive:true});
+  window.addEventListener("mouseup", up);
+  window.addEventListener("touchend", up);
+}
+
+function abCard(){
+  const lang = t();
+  const c = el("div", "card");
+  c.innerHTML = `
+    <div class="card__title">${lang.chat.abTitle}</div>
+    <div class="card__subtitle">${lang.chat.abSub}</div>
+    <div class="ab__row">
+      <div class="ab__var">
+        <div class="ab__var-name">${lang.chat.abA}</div>
+        <div class="ab__var-rate">14%</div>
+        <div class="ab__var-bar"><i style="transform:scaleX(0.45)"></i></div>
+      </div>
+      <div class="ab__var ab__var--win">
+        <div class="ab__var-name">${lang.chat.abB}</div>
+        <div class="ab__var-rate">22%</div>
+        <div class="ab__var-bar"><i style="transform:scaleX(0.72)"></i></div>
+      </div>
+    </div>
+    <button class="ab__cta">${lang.chat.abCta}</button>
+  `;
+  c.querySelector(".ab__cta").onclick = () => {
+    const toast = el("div", "confirm-toast");
+    toast.textContent = lang.chat.fired;
+    chat.appendChild(toast);
+    setTimeout(() => {
+      chat.appendChild(weeklyCard());
+      scrollChat();
+    }, 500);
+  };
+  return c;
+}
+
+function weeklyCard(){
+  const lang = t();
+  const c = el("div", "card");
+  const w = CONFIG.WEEK_SUMMARY;
+  const labels = lang.chat.weekL;
+  c.innerHTML = `
+    <div class="card__title">${lang.chat.weekTitle}</div>
+    <div class="card__subtitle">${lang.chat.weekSub}</div>
+    <div class="summary__grid">
+      <div class="summary__cell"><div class="summary__cell-n">${w.reached}</div><div class="summary__cell-l">${labels[0]}</div></div>
+      <div class="summary__cell"><div class="summary__cell-n">${w.replies}</div><div class="summary__cell-l">${labels[1]}</div></div>
+      <div class="summary__cell"><div class="summary__cell-n">${w.appointments}</div><div class="summary__cell-l">${labels[2]}</div></div>
+      <div class="summary__cell"><div class="summary__cell-n">${w.sales}</div><div class="summary__cell-l">${labels[3]}</div></div>
+    </div>
+  `;
+  return c;
+}
+
+/* ---------- Catalog ---------- */
+const catGrid = document.getElementById("catGrid");
+function renderCatalog(){
+  const lang = t();
+  document.getElementById("catTitle").textContent = lang.catalogTitle;
+  document.getElementById("catAdd").textContent = lang.catAdd;
+  catGrid.innerHTML = "";
+  CONFIG.CATALOG.forEach(item => {
+    const cell = el("button", "cat__cell");
+    cell.innerHTML = `
+      <div class="cat__cell-cover">${item.emoji}</div>
+      <div class="cat__cell-name">${item.name}</div>
+      <div class="cat__cell-foot">
+        <span class="cat__cell-price">₺${item.price}</span>
+        <span>·</span>
+        <span>${item.duration} dk</span>
+      </div>
+    `;
+    cell.onclick = () => openSheet(item);
+    catGrid.appendChild(cell);
+  });
+}
+
+/* ---------- Bottom sheet ---------- */
+const sheet = document.getElementById("sheet");
+const sheetBackdrop = document.getElementById("sheetBackdrop");
+function openSheet(item){
+  const lang = t();
+  document.getElementById("sheetCover").textContent = item.emoji;
+  document.getElementById("sheetName").textContent = item.name;
+  document.getElementById("sheetPrice").textContent = `₺${item.price}`;
+  document.getElementById("sheetDuration").textContent = `· ${item.duration} dk`;
+  document.getElementById("sheetDesc").textContent = item.desc;
+  document.getElementById("sheetEdit").textContent = lang.sheet.edit;
+  document.getElementById("sheetPromote").textContent = lang.sheet.promote;
+  document.getElementById("sheetPromote").onclick = () => {
+    closeSheet();
+    // Surface a confirmation via chat — visible if user goes home
+    chatStarted = true; // keep auto-flow from re-running
+    chat && chat.appendChild && (() => {
+      const t2 = el("div","confirm-toast");
+      t2.textContent = lang.sheet.promoted(item.name);
+      chat.appendChild(t2);
+      scrollChat();
+    })();
+  };
+  sheet.classList.add("is-open");
+  sheetBackdrop.classList.add("is-open");
+}
+function closeSheet(){
+  sheet.classList.remove("is-open");
+  sheetBackdrop.classList.remove("is-open");
+}
+sheetBackdrop.addEventListener("click", closeSheet);
+
+/* ---------- Settings ---------- */
+const setList = document.getElementById("setList");
+function renderSettings(){
+  const lang = t();
+  document.getElementById("setTitle").textContent = lang.settingsTitle;
+  setList.innerHTML = "";
+
+  setList.appendChild(group(lang.set.groupRobot, [
+    toggleRow("⏻", lang.set.robot.t, lang.set.robot.m, S.robotActive, v => { S.robotActive = v; saveState(); renderHome(); }),
+    toggleRow("✓", lang.set.queue.t, lang.set.queue.m, S.approvalQueue, v => { S.approvalQueue = v; saveState(); }),
+  ]));
+
+  setList.appendChild(group(lang.set.groupChannels, [
+    valueRow("💬", "WhatsApp", lang.set.channelStates[S.channels.whatsapp]),
+    valueRow("◎", "Instagram", lang.set.channelStates[S.channels.instagram]),
+    valueRow("✉", "Email", lang.set.channelStates[S.channels.email]),
+  ]));
+
+  setList.appendChild(group(lang.set.groupProfile, [
+    inputRow("⌂", lang.set.bizName, S.bizName, v => { S.bizName = v; saveState(); }),
+    inputRow("📍", lang.set.city, S.city, v => { S.city = v; saveState(); }),
+    selectRow("🌐", lang.set.lang, S.lang, lang.set.langVal, v => {
+      S.lang = v; saveState();
+      renderSettings(); renderHome();
+      // rerender chat content language without breaking flow
+      if(!chatStarted){ chat.innerHTML = ""; } else {
+        // soft refresh: clear and re-run
+        chatStarted = false; chat.innerHTML = ""; startChatFlow();
+      }
+    }),
+  ]));
+}
+
+function group(label, rows){
+  const wrap = el("div");
+  const l = el("div", "set__group-label"); l.textContent = label.toUpperCase();
+  wrap.appendChild(l);
+  const g = el("div", "set__group");
+  rows.forEach(r => g.appendChild(r));
+  wrap.appendChild(g);
+  return wrap;
+}
+function toggleRow(icon, title, meta, value, onChange){
+  const row = el("div", "set__row");
+  row.innerHTML = `
+    <div class="set__row-icon">${icon}</div>
+    <div class="set__row-body">
+      <div class="set__row-title">${title}</div>
+      <div class="set__row-meta">${meta}</div>
+    </div>
+  `;
+  const tg = el("button", "toggle");
+  if(value) tg.classList.add("is-on");
+  tg.onclick = () => {
+    const on = tg.classList.toggle("is-on");
+    onChange(on);
+  };
+  row.appendChild(tg);
+  return row;
+}
+function valueRow(icon, title, value){
+  const row = el("div", "set__row");
+  row.innerHTML = `
+    <div class="set__row-icon">${icon}</div>
+    <div class="set__row-body">
+      <div class="set__row-title">${title}</div>
+    </div>
+    <div class="set__row-value">${value}</div>
+  `;
+  return row;
+}
+function inputRow(icon, title, value, onChange){
+  const row = el("div", "set__row");
+  row.innerHTML = `
+    <div class="set__row-icon">${icon}</div>
+    <div class="set__row-body">
+      <div class="set__row-title">${title}</div>
+    </div>
+  `;
+  const inp = el("input", "set__row-input");
+  inp.value = value;
+  inp.oninput = () => onChange(inp.value);
+  row.appendChild(inp);
+  return row;
+}
+function selectRow(icon, title, value, options, onChange){
+  const row = el("div", "set__row");
+  row.innerHTML = `
+    <div class="set__row-icon">${icon}</div>
+    <div class="set__row-body">
+      <div class="set__row-title">${title}</div>
+    </div>
+  `;
+  const wrap = el("div");
+  Object.entries(options).forEach(([k, label]) => {
+    const b = el("button", "chip");
+    b.textContent = label;
+    b.style.padding = "5px 10px";
+    b.style.fontSize = "12px";
+    b.style.marginLeft = "6px";
+    if(k === value) b.classList.add("is-on");
+    b.onclick = () => onChange(k);
+    wrap.appendChild(b);
+  });
+  row.appendChild(wrap);
+  return row;
+}
+
+/* ---------- Composer ---------- */
+document.getElementById("composerSend").addEventListener("click", () => {
+  const inp = document.getElementById("composerInput");
+  const v = inp.value.trim();
+  if(!v) return;
+  chat.appendChild(bubble("user", v));
+  inp.value = "";
+  scrollChat();
+  setTimeout(() => {
+    chat.appendChild(bubble("bot", S.lang === "tr"
+      ? "Anladım — bunu da plana ekliyorum, sonuçları rapor ederim."
+      : "Got it — adding to the plan, I'll report back."));
+    scrollChat();
+  }, 800);
+});
+document.getElementById("composerInput").addEventListener("keydown", e => {
+  if(e.key === "Enter") document.getElementById("composerSend").click();
+});
+
+/* ---------- Header buttons ---------- */
+document.getElementById("goCatalog").addEventListener("click", () => showScreen("catalog"));
+document.getElementById("goSettings").addEventListener("click", () => showScreen("settings"));
+document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => showScreen("home")));
+
+/* ---------- Dev bar ---------- */
+document.querySelectorAll("#devbar [data-jump]").forEach(b => {
+  b.addEventListener("click", () => showScreen(b.dataset.jump));
+});
+
+/* Reset dot — long press 3s */
+const resetDot = document.getElementById("resetDot");
+let pressTimer = null;
+function startPress(){
+  resetDot.classList.add("is-holding");
+  pressTimer = setTimeout(() => {
+    resetState();
+    location.reload();
+  }, 3000);
+}
+function endPress(){
+  resetDot.classList.remove("is-holding");
+  if(pressTimer){ clearTimeout(pressTimer); pressTimer = null; }
+}
+resetDot.addEventListener("mousedown", startPress);
+resetDot.addEventListener("touchstart", startPress, {passive:true});
+resetDot.addEventListener("mouseup", endPress);
+resetDot.addEventListener("mouseleave", endPress);
+resetDot.addEventListener("touchend", endPress);
+
+/* ---------- Helpers ---------- */
+function el(tag, cls){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  return e;
+}
+
+/* ---------- Boot ---------- */
+(function boot(){
+  const params = new URLSearchParams(location.search);
+  const skip = params.get("skip") === "1";
+  const forced = params.get("screen");
+  if(forced){ showScreen(forced); return; }
+  if(skip || S.onboarded){ showScreen("home"); }
+  else { showScreen("onboarding"); }
+})();
+</script>
+</body>
+</html>
