@@ -1,0 +1,134 @@
+{
+  "name": "Recla — Lead Pipeline (Google Places → Supabase)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-pipeline",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "trigger-webhook",
+      "name": "Webhook (kick from app)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "webhookId": "recla-lead-pipeline"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            { "name": "owner_id", "value": "={{$json.body.owner_id}}" },
+            { "name": "query",    "value": "={{$json.body.query}}" },
+            { "name": "city",     "value": "={{$json.body.city || 'İstanbul'}}" },
+            { "name": "limit",    "value": "={{$json.body.limit || 60}}" }
+          ]
+        }
+      },
+      "id": "extract-params",
+      "name": "Extract params",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://places.googleapis.com/v1/places:searchText",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Goog-Api-Key",     "value": "={{$env.GOOGLE_PLACES_KEY}}" },
+            { "name": "X-Goog-FieldMask",   "value": "places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.websiteUri,places.types,places.rating,places.userRatingCount,places.location" }
+          ]
+        },
+        "sendBody": true,
+        "jsonBody": "={ \"textQuery\": \"{{$node['Extract params'].json.query}} {{$node['Extract params'].json.city}}\", \"maxResultCount\": 20, \"languageCode\": \"tr\" }",
+        "options": {}
+      },
+      "id": "places-search",
+      "name": "Google Places — Text Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [600, 300]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "places",
+        "options": {}
+      },
+      "id": "split-places",
+      "name": "Split each place",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [800, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.SUPABASE_URL}}/functions/v1/claude-proxy/score",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "=Bearer {{$env.SUPABASE_SERVICE_KEY}}" },
+            { "name": "x-recla-owner", "value": "={{$node['Extract params'].json.owner_id}}" }
+          ]
+        },
+        "sendBody": true,
+        "jsonBody": "={ \"place\": {{JSON.stringify($json)}} }",
+        "options": {}
+      },
+      "id": "claude-score",
+      "name": "Claude — Score lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/leads",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey",        "value": "={{$env.SUPABASE_SERVICE_KEY}}" },
+            { "name": "Authorization", "value": "=Bearer {{$env.SUPABASE_SERVICE_KEY}}" },
+            { "name": "Prefer",        "value": "resolution=merge-duplicates,return=representation" },
+            { "name": "Content-Type",  "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "jsonBody": "={\n  \"owner_id\": \"{{$node['Extract params'].json.owner_id}}\",\n  \"business_name\": \"{{$node['Split each place'].json.displayName.text}}\",\n  \"phone\": \"{{$node['Split each place'].json.nationalPhoneNumber}}\",\n  \"website\": \"{{$node['Split each place'].json.websiteUri}}\",\n  \"place_id\": \"{{$node['Split each place'].json.id}}\",\n  \"source\": \"google_places\",\n  \"district\": \"{{$node['Split each place'].json.formattedAddress}}\",\n  \"score\": {{$node['Claude — Score lead'].json.score || 0}},\n  \"score_reasoning\": \"{{$node['Claude — Score lead'].json.reasoning || ''}}\",\n  \"segment\": \"{{$node['Claude — Score lead'].json.segment || ''}}\",\n  \"raw\": {{JSON.stringify($node['Split each place'].json)}}\n}",
+        "options": {}
+      },
+      "id": "supabase-upsert",
+      "name": "Supabase — Insert lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1200, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"ok\": true,\n  \"inserted\": {{$runIndex + 1}}\n}"
+      },
+      "id": "respond",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1400, 300]
+    }
+  ],
+  "connections": {
+    "Webhook (kick from app)":      { "main": [[{ "node": "Extract params", "type": "main", "index": 0 }]] },
+    "Extract params":               { "main": [[{ "node": "Google Places — Text Search", "type": "main", "index": 0 }]] },
+    "Google Places — Text Search":  { "main": [[{ "node": "Split each place", "type": "main", "index": 0 }]] },
+    "Split each place":             { "main": [[{ "node": "Claude — Score lead", "type": "main", "index": 0 }]] },
+    "Claude — Score lead":          { "main": [[{ "node": "Supabase — Insert lead", "type": "main", "index": 0 }]] },
+    "Supabase — Insert lead":       { "main": [[{ "node": "Respond", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false,
+  "tags": ["recla", "v1"]
+}

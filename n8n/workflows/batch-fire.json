@@ -1,0 +1,135 @@
+{
+  "name": "Recla — Batch Fire (Approved batch → WhatsApp send)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "batch-fire",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "trigger",
+      "name": "Webhook (batch approved)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "webhookId": "recla-batch-fire"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            { "name": "batch_id", "value": "={{$json.body.batch_id}}" }
+          ]
+        }
+      },
+      "id": "extract",
+      "name": "Extract batch_id",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/messages?select=*,leads(*)&batch_id=eq.{{$node['Extract batch_id'].json.batch_id}}&direction=eq.out&status=eq.drafted",
+        "method": "GET",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey",        "value": "={{$env.SUPABASE_SERVICE_KEY}}" },
+            { "name": "Authorization", "value": "=Bearer {{$env.SUPABASE_SERVICE_KEY}}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fetch-msgs",
+      "name": "Fetch drafted messages",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [600, 300]
+    },
+    {
+      "parameters": { "options": {} },
+      "id": "split",
+      "name": "Split each message",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [800, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://waba.360dialog.io/v1/messages",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "D360-API-KEY", "value": "={{$env.DIALOG360_API_KEY}}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "jsonBody": "={\n  \"to\": \"{{$json.leads.whatsapp || $json.leads.phone}}\",\n  \"type\": \"text\",\n  \"text\": { \"body\": \"{{$json.content}}\" }\n}",
+        "options": { "timeout": 15000 }
+      },
+      "id": "send-wa",
+      "name": "360dialog — Send WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/messages?id=eq.{{$node['Split each message'].json.id}}",
+        "method": "PATCH",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey",        "value": "={{$env.SUPABASE_SERVICE_KEY}}" },
+            { "name": "Authorization", "value": "=Bearer {{$env.SUPABASE_SERVICE_KEY}}" },
+            { "name": "Content-Type",  "value": "application/json" },
+            { "name": "Prefer",        "value": "return=minimal" }
+          ]
+        },
+        "sendBody": true,
+        "jsonBody": "={\n  \"status\": \"sent\",\n  \"sent_at\": \"{{$now.toISOString()}}\",\n  \"provider_message_id\": \"{{$node['360dialog — Send WhatsApp'].json.messages?.[0]?.id}}\"\n}",
+        "options": {}
+      },
+      "id": "update-msg",
+      "name": "Supabase — Update message status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1200, 300]
+    },
+    {
+      "parameters": { "amount": 2, "unit": "seconds" },
+      "id": "rate-limit",
+      "name": "Rate limit (2s)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [1400, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"ok\": true,\n  \"sent\": {{$runIndex + 1}}\n}"
+      },
+      "id": "respond",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1600, 300]
+    }
+  ],
+  "connections": {
+    "Webhook (batch approved)":      { "main": [[{ "node": "Extract batch_id", "type": "main", "index": 0 }]] },
+    "Extract batch_id":              { "main": [[{ "node": "Fetch drafted messages", "type": "main", "index": 0 }]] },
+    "Fetch drafted messages":        { "main": [[{ "node": "Split each message", "type": "main", "index": 0 }]] },
+    "Split each message":            { "main": [[{ "node": "360dialog — Send WhatsApp", "type": "main", "index": 0 }]] },
+    "360dialog — Send WhatsApp":     { "main": [[{ "node": "Supabase — Update message status", "type": "main", "index": 0 }]] },
+    "Supabase — Update message status": { "main": [[{ "node": "Rate limit (2s)", "type": "main", "index": 0 }]] },
+    "Rate limit (2s)":               { "main": [[{ "node": "Respond", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false,
+  "tags": ["recla", "v1"]
+}
