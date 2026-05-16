@@ -1526,6 +1526,189 @@ function el(tag, cls){
   else { showScreen("onboarding"); }
 })();
 </script>
+<!-- =========================================================
+     Live wiring — Supabase auth + owner hydration.
+     Mock mode by default. localStorage.recla.supabase_url +
+     recla.supabase_anon_key + a signed-in session => live mode.
+     Open the connect dialog at /#/connect.
+     ========================================================= -->
+<style>
+  #rc-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;font-family:'Inter',system-ui,sans-serif}
+  #rc-modal[hidden]{display:none}
+  #rc-modal .rc-bd{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+  #rc-modal .rc-card{position:relative;background:#F5F0E8;width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto;border-radius:18px;padding:22px;box-shadow:0 24px 64px rgba(0,0,0,.35)}
+  #rc-modal h2{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:24px;margin:0 0 2px;color:#1a1a1a}
+  #rc-modal .rc-sub{color:#666;font-size:13px;margin:0 0 14px}
+  #rc-modal .rc-sec{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#888;margin:14px 0 4px;font-weight:600}
+  #rc-modal label{display:block;font-size:11px;color:#555;margin:8px 0 3px;letter-spacing:.2px}
+  #rc-modal input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d8d2c5;border-radius:9px;background:#fff;font-size:14px;font-family:inherit;color:#1a1a1a}
+  #rc-modal input:focus{outline:none;border-color:#C85A3A;box-shadow:0 0 0 3px rgba(200,90,58,.15)}
+  #rc-modal .rc-row{display:flex;gap:8px;margin-top:14px}
+  #rc-modal button{flex:1;padding:11px 14px;border-radius:10px;font-size:14px;font-weight:500;border:0;cursor:pointer;font-family:inherit}
+  #rc-modal .rc-pri{background:#C85A3A;color:#F5F0E8}
+  #rc-modal .rc-pri:hover{background:#b14c2e}
+  #rc-modal .rc-sec-btn{background:#fff;color:#1a1a1a;border:1px solid #d8d2c5}
+  #rc-modal .rc-err{color:#c0392b;font-size:12px;margin:10px 0 0;min-height:14px;font-style:italic}
+  #rc-modal .rc-close{position:absolute;top:8px;right:10px;background:none;border:0;font-size:24px;line-height:1;color:#888;cursor:pointer;padding:6px 10px}
+  #rc-live{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:10px;background:#2c8a4d;color:#fff;font-size:9px;padding:3px 7px;border-radius:99px;font-weight:700;letter-spacing:.6px;z-index:100;font-family:'Inter',sans-serif;pointer-events:none}
+  #rc-live[hidden]{display:none}
+</style>
+
+<div id="rc-modal" hidden role="dialog" aria-modal="true" aria-labelledby="rc-title">
+  <div class="rc-bd" data-rc-close></div>
+  <div class="rc-card">
+    <button class="rc-close" data-rc-close aria-label="Kapat">&times;</button>
+    <h2 id="rc-title">Recla'yı bağla</h2>
+    <p class="rc-sub">Supabase backend + sahip girişi. Bilgiler bu tarayıcıda kalır.</p>
+
+    <div class="rc-sec">Backend</div>
+    <label for="rc-supa-url">Supabase URL</label>
+    <input id="rc-supa-url" type="url" placeholder="https://xxx.supabase.co" autocomplete="off" autocapitalize="none" spellcheck="false" />
+    <label for="rc-supa-key">Supabase Anon Key</label>
+    <input id="rc-supa-key" type="text" placeholder="eyJhbGci..." autocomplete="off" autocapitalize="none" spellcheck="false" />
+    <label for="rc-n8n-url">n8n Webhook Base <span style="color:#aaa">(opsiyonel)</span></label>
+    <input id="rc-n8n-url" type="url" placeholder="https://xxx.trycloudflare.com" autocomplete="off" autocapitalize="none" spellcheck="false" />
+
+    <div class="rc-sec">Sahip girişi</div>
+    <label for="rc-email">Email</label>
+    <input id="rc-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" />
+    <label for="rc-pw">Şifre</label>
+    <input id="rc-pw" type="password" autocomplete="current-password" />
+
+    <div class="rc-row">
+      <button class="rc-pri" id="rc-signin" type="button">Giriş yap</button>
+      <button class="rc-sec-btn" id="rc-signup" type="button">Kayıt ol</button>
+    </div>
+    <p class="rc-err" id="rc-err"></p>
+  </div>
+</div>
+
+<div id="rc-live" hidden>● LIVE</div>
+
+<script>
+(() => {
+  const PREFIX = 'recla.';
+  const LS = {
+    get: (k) => localStorage.getItem(PREFIX + k),
+    set: (k, v) => v ? localStorage.setItem(PREFIX + k, v) : localStorage.removeItem(PREFIX + k),
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const modal = $('rc-modal');
+  const errBox = $('rc-err');
+  const showErr = (m) => { errBox.textContent = m || ''; };
+
+  function checkRoute() {
+    if (location.hash === '#/connect') {
+      $('rc-supa-url').value = LS.get('supabase_url') || '';
+      $('rc-supa-key').value = LS.get('supabase_anon_key') || '';
+      $('rc-n8n-url').value  = LS.get('n8n_webhook_base') || '';
+      $('rc-email').value    = LS.get('last_email') || '';
+      showErr('');
+      modal.hidden = false;
+    } else {
+      modal.hidden = true;
+    }
+  }
+  window.addEventListener('hashchange', checkRoute);
+  modal.querySelectorAll('[data-rc-close]').forEach(el => el.addEventListener('click', () => { location.hash = ''; }));
+
+  let supaMod = null;
+  async function loadSupabase() {
+    if (!supaMod) supaMod = await import('https://esm.sh/@supabase/supabase-js@2');
+    return supaMod;
+  }
+
+  async function doAuth(action) {
+    const url   = $('rc-supa-url').value.trim();
+    const key   = $('rc-supa-key').value.trim();
+    const n8n   = $('rc-n8n-url').value.trim();
+    const email = $('rc-email').value.trim();
+    const pw    = $('rc-pw').value;
+
+    if (!url || !key) return showErr('Supabase URL + anon key zorunlu');
+    if (!/^https:\/\/.+\.supabase\.co\/?$/.test(url)) return showErr('Supabase URL formatı: https://xxx.supabase.co');
+    if (!email || !pw) return showErr('Email + şifre zorunlu');
+
+    LS.set('supabase_url', url.replace(/\/$/, ''));
+    LS.set('supabase_anon_key', key);
+    LS.set('n8n_webhook_base', n8n.replace(/\/$/, ''));
+    LS.set('last_email', email);
+
+    showErr('Bağlanıyor…');
+    try {
+      const { createClient } = await loadSupabase();
+      const sb = createClient(LS.get('supabase_url'), key);
+      const { data, error } = action === 'signup'
+        ? await sb.auth.signUp({ email, password: pw })
+        : await sb.auth.signInWithPassword({ email, password: pw });
+      if (error) return showErr(error.message);
+      if (action === 'signup' && !data.session) {
+        return showErr('Onay e-postası gönderildi. E-postayı onayla, sonra giriş yap.');
+      }
+      location.hash = '';
+      location.reload();
+    } catch (e) {
+      showErr(String(e?.message || e));
+    }
+  }
+  $('rc-signin').onclick = () => doAuth('signin');
+  $('rc-signup').onclick = () => doAuth('signup');
+
+  async function hydrate() {
+    const url = LS.get('supabase_url');
+    const key = LS.get('supabase_anon_key');
+    if (!url || !key) return;
+    try {
+      const { createClient } = await loadSupabase();
+      const sb = createClient(url, key);
+      window.RECLA = Object.assign(window.RECLA || {}, {
+        supabase: sb,
+        n8n: LS.get('n8n_webhook_base'),
+        live: false,
+      });
+
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+
+      let { data: owner, error: ownerErr } = await sb
+        .from('owners').select('*')
+        .eq('auth_user_id', session.user.id)
+        .maybeSingle();
+      if (ownerErr) { console.warn('[recla] owner fetch', ownerErr.message); return; }
+
+      if (!owner) {
+        const seed = {
+          auth_user_id: session.user.id,
+          business_name: window.CONFIG.BUSINESS_NAME,
+          city: window.CONFIG.CITY,
+          icp: "İstanbul tavukçuları (lokanta, döner, ızgara, fast-food)",
+          package_summary: (window.CONFIG.CATALOG || []).map(c => c.name).join(' + '),
+          tone: 'samimi-profesyonel',
+          language: 'tr',
+        };
+        const { data: created, error: createErr } = await sb
+          .from('owners').insert(seed).select().single();
+        if (createErr) { console.warn('[recla] owner insert', createErr.message); return; }
+        owner = created;
+      }
+
+      window.CONFIG.BUSINESS_NAME = owner.business_name || window.CONFIG.BUSINESS_NAME;
+      if (owner.city) window.CONFIG.CITY = owner.city;
+      window.RECLA.owner = owner;
+      window.RECLA.live = true;
+      $('rc-live').hidden = false;
+      document.dispatchEvent(new CustomEvent('recla:hydrated', { detail: { owner } }));
+    } catch (e) {
+      console.warn('[recla] hydrate failed', e);
+    }
+  }
+
+  checkRoute();
+  setTimeout(hydrate, 60);
+})();
+</script>
+
 <script>
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});

@@ -13,8 +13,23 @@ Recla, küçük işletme sahibinin elindeki — ona özel bir iPhone'da yaşayan
 ## Mevcut durum
 
 - **Canlı (yakında)** — [recla.app](https://recla.app) — PWA shell deploy edilebilir, DNS senin elinde
-- **v3** — mock konsol (içeriği): `index.html` (deploy edilen) + `outputs/reader_claud_app_v3.html` (snapshot)
-- **v1 backend** — scaffolding hazır (Supabase şema + Claude proxy + n8n flows). Kurulum: [`infra/setup.md`](./infra/setup.md)
+- **v3** — konsol (içeriği): `index.html` (deploy edilen, Recla/tavukçu reality + live wiring) + `outputs/reader_claud_app_v3.html` (eski snapshot)
+- **v1 backend** — scaffolding hazır (Supabase şema + Claude proxy + n8n flows: lead-pipeline + batch-fire + wa-webhook). Kurulum: [`infra/setup.md`](./infra/setup.md)
+
+## Canlı moda geçiş (mock → live)
+
+App default'ta mock veriyle çalışır. Supabase'i bağlamak için:
+
+1. Supabase projeni aç (bkz. `infra/setup.md` §2), migration'ı uygula.
+2. recla.app'i tarayıcıda aç → URL'ye `#/connect` ekle (`https://recla.app/#/connect`)
+3. Açılan modal'a yapıştır:
+   - Supabase URL (`https://xxx.supabase.co`)
+   - Supabase Anon Key (Settings → API → `anon public`)
+   - n8n Webhook Base (opsiyonel, ileride lead-pipeline tetiklemek için)
+4. Email + şifre → "Kayıt ol" (ilk sefer) veya "Giriş yap"
+5. Sayfa reload → sağ üstte yeşil **● LIVE** badge görürsün, `owners` tablosuna kendi satırın açılmış olur, CONFIG.BUSINESS_NAME owner row'undan hidrate edilir.
+
+Kredensiyaller `localStorage`'da kalır; tarayıcıyı temizlersen ya da yanlış yapıştırırsan tekrar `#/connect` aç.
 
 ## Repo yapısı
 
