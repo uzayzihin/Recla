@@ -939,6 +939,8 @@ function showScreen(name){
   if(name === "settings"){ renderSettings(); }
   if(name === "onboarding"){ renderOnboardingStep(); }
 }
+// Expose so the drawer (separate IIFE later in the file) can route nav taps.
+window.showScreen = showScreen;
 
 /* ---------- Onboarding ---------- */
 const onbBody = document.getElementById("onbBody");
@@ -2517,6 +2519,225 @@ function el(tag, cls){
     refreshBadge();
     subscribe();
   }
+  // Expose for cross-IIFE access (drawer recents + drawer "Sohbetler" nav)
+  window.RECLA = Object.assign(window.RECLA || {}, { _openThread: openThread, _openSheet: openSheet });
+})();
+</script>
+
+<!-- =========================================================
+     Left drawer — primary navigation, recents, user, new scan.
+     Triggered by the existing ≡ icon (#goCatalog) via capture-phase
+     intercept; the Katalog screen is still reachable from inside.
+     ========================================================= -->
+<style>
+  #rc-drawer{position:fixed;inset:0;z-index:9990;display:flex;font-family:'Inter',system-ui,sans-serif;pointer-events:none}
+  #rc-drawer[hidden]{display:none}
+  #rc-drawer .rc-d-bd{position:absolute;inset:0;background:rgba(0,0,0,0);transition:background 220ms cubic-bezier(.2,.8,.2,1);pointer-events:auto}
+  #rc-drawer.rc-d-open .rc-d-bd{background:rgba(0,0,0,.45)}
+  #rc-drawer .rc-d-panel{position:relative;width:min(82vw,320px);height:100%;max-height:100dvh;background:var(--bg,#F5F0E8);box-shadow:0 0 60px rgba(0,0,0,.35);display:flex;flex-direction:column;transform:translateX(-100%);transition:transform 220ms cubic-bezier(.2,.8,.2,1);pointer-events:auto;overflow-y:auto;padding-top:env(safe-area-inset-top,0px)}
+  #rc-drawer.rc-d-open .rc-d-panel{transform:translateX(0)}
+  #rc-drawer .rc-d-head{padding:18px 20px 14px;font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:22px;letter-spacing:-0.01em;color:var(--ink,#1a1a1a)}
+  #rc-drawer .rc-d-nav{display:flex;flex-direction:column;padding:4px 8px;border-bottom:1px solid var(--hairline,#e3ddd0)}
+  #rc-drawer .rc-d-nav button{display:flex;align-items:center;gap:12px;padding:11px 12px;background:none;border:0;cursor:pointer;border-radius:10px;color:var(--ink,#1a1a1a);font:500 14px/1 inherit;text-align:left;position:relative;font-family:inherit}
+  #rc-drawer .rc-d-nav button:hover{background:rgba(0,0,0,.04)}
+  #rc-drawer .rc-d-nav button:active{background:rgba(0,0,0,.08);transform:scale(.98)}
+  #rc-drawer .rc-d-nav svg{width:20px;height:20px;stroke:var(--ink,#1a1a1a);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  #rc-drawer .rc-d-pill{margin-left:auto;background:var(--accent,#C85A3A);color:#F5F0E8;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;line-height:1.4}
+  #rc-drawer .rc-d-section{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted,#888);font-weight:600;padding:16px 20px 6px}
+  #rc-drawer .rc-d-section[hidden]{display:none}
+  #rc-drawer .rc-d-recents{display:flex;flex-direction:column;padding:0 8px;flex:1;min-height:0;overflow-y:auto}
+  #rc-drawer .rc-d-recents button{display:block;text-align:left;background:none;border:0;padding:10px 12px;font:500 13px/1.3 inherit;color:var(--ink,#1a1a1a);border-radius:9px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit;width:100%}
+  #rc-drawer .rc-d-recents button:hover{background:rgba(0,0,0,.04)}
+  #rc-drawer .rc-d-foot{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 16px);border-top:1px solid var(--hairline,#e3ddd0);display:flex;flex-direction:column;gap:10px;background:var(--bg,#F5F0E8)}
+  #rc-drawer .rc-d-user{display:flex;align-items:center;gap:10px;padding:8px;background:none;border:0;border-radius:10px;cursor:pointer;font-family:inherit;text-align:left;width:100%}
+  #rc-drawer .rc-d-user:hover{background:rgba(0,0,0,.04)}
+  #rc-drawer .rc-d-avatar{width:32px;height:32px;background:#1a1a1a;color:#F5F0E8;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0;font-family:'Inter',sans-serif}
+  #rc-drawer .rc-d-uinfo{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+  #rc-drawer .rc-d-uname{font-weight:600;font-size:13px;color:var(--ink,#1a1a1a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Inter',sans-serif}
+  #rc-drawer .rc-d-uemail{font-size:11px;color:var(--muted,#888);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Inter',sans-serif}
+  #rc-drawer .rc-d-newscan{background:var(--accent,#C85A3A);color:#F5F0E8;border:0;border-radius:99px;padding:12px 16px;font:600 13px/1 'Inter',system-ui,sans-serif;cursor:pointer;font-family:inherit}
+  #rc-drawer .rc-d-newscan:hover{background:#b14c2e}
+</style>
+
+<div id="rc-drawer" hidden role="dialog" aria-label="Menü">
+  <div class="rc-d-bd" data-rc-d-close></div>
+  <aside class="rc-d-panel">
+    <header class="rc-d-head">Recla</header>
+    <nav class="rc-d-nav">
+      <button data-rc-d-nav="home" type="button">
+        <svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
+        Anasayfa
+      </button>
+      <button data-rc-d-nav="convos" type="button">
+        <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        Sohbetler
+        <span id="rc-d-badge" class="rc-d-pill" hidden></span>
+      </button>
+      <button data-rc-d-nav="catalog" type="button">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Katalog
+      </button>
+      <button data-rc-d-nav="settings" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Ayarlar
+      </button>
+    </nav>
+    <div class="rc-d-section" id="rc-d-recents-head" hidden>Son sohbetler</div>
+    <div class="rc-d-recents" id="rc-d-recents"></div>
+    <footer class="rc-d-foot">
+      <button class="rc-d-user" id="rc-d-user" type="button">
+        <span class="rc-d-avatar" id="rc-d-avatar">U</span>
+        <span class="rc-d-uinfo">
+          <span class="rc-d-uname" id="rc-d-uname">Misafir</span>
+          <span class="rc-d-uemail" id="rc-d-uemail">Recla'ya bağlan →</span>
+        </span>
+      </button>
+      <button class="rc-d-newscan" id="rc-d-newscan" type="button">+ Yeni tarama</button>
+    </footer>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const drawer = document.getElementById('rc-drawer');
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  let isOpen = false;
+
+  function open() {
+    drawer.hidden = false;
+    requestAnimationFrame(() => drawer.classList.add('rc-d-open'));
+    isOpen = true;
+    populate();
+  }
+  function close() {
+    drawer.classList.remove('rc-d-open');
+    isOpen = false;
+    setTimeout(() => { if (!isOpen) drawer.hidden = true; }, 240);
+  }
+
+  // Intercept the existing ≡ button (originally jumps to Katalog) — capture-phase listener fires first and swallows the original handler.
+  const burger = document.getElementById('goCatalog');
+  if (burger) {
+    burger.addEventListener('click', (e) => {
+      e.stopImmediatePropagation();
+      open();
+    }, { capture: true });
+  }
+
+  // Scrim + ESC close
+  drawer.querySelectorAll('[data-rc-d-close]').forEach((el) => el.addEventListener('click', close));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen) close(); });
+
+  // Nav routing
+  drawer.querySelectorAll('[data-rc-d-nav]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.rcDNav;
+      close();
+      if (target === 'convos') {
+        if (window.RECLA?._openSheet) window.RECLA._openSheet();
+        else {
+          // Mock mode fallback: directly reveal the sheet container
+          const sheet = document.getElementById('rc-cs');
+          if (sheet) sheet.hidden = false;
+        }
+      } else if (typeof window.showScreen === 'function') {
+        window.showScreen(target);
+      } else {
+        // Final fallback: dispatch click on matching devbar entry
+        const jump = document.querySelector(`#devbar [data-jump="${target}"]`);
+        if (jump) jump.click();
+      }
+    });
+  });
+
+  // Footer user → /#/connect
+  $('rc-d-user').addEventListener('click', () => { close(); location.hash = '#/connect'; });
+
+  // + Yeni tarama → trigger existing rc-scan CTA
+  $('rc-d-newscan').addEventListener('click', () => {
+    close();
+    const scanBtn = document.getElementById('rc-scan');
+    if (scanBtn) scanBtn.click();
+    else alert("Yeni tarama için önce Recla'ya bağlan (Misafir modunda tarama yok).");
+  });
+
+  // Populate user info + recents + badge from Supabase (live mode only)
+  async function populate() {
+    const R = window.RECLA;
+    const uname = $('rc-d-uname');
+    const uemail = $('rc-d-uemail');
+    const avatar = $('rc-d-avatar');
+    const recentsHead = $('rc-d-recents-head');
+    const recentsList = $('rc-d-recents');
+    const badge = $('rc-d-badge');
+
+    if (!R?.live || !R.owner) {
+      uname.textContent = 'Misafir';
+      uemail.textContent = "Recla'ya bağlan →";
+      avatar.textContent = 'U';
+      recentsHead.hidden = true;
+      recentsList.innerHTML = '';
+      badge.hidden = true;
+      return;
+    }
+
+    try {
+      const { data: { user } } = await R.supabase.auth.getUser();
+      uname.textContent = R.owner.business_name || 'Sahip';
+      uemail.textContent = user?.email || '● LIVE';
+      avatar.textContent = (user?.email || R.owner.business_name || 'R')[0].toUpperCase();
+    } catch {}
+
+    // Unread inbound badge (last 7 days)
+    try {
+      const since = new Date(Date.now() - 7 * 86400000).toISOString();
+      const { count } = await R.supabase
+        .from('messages').select('id', { count: 'exact', head: true })
+        .eq('owner_id', R.owner.id).eq('direction', 'in').gte('created_at', since);
+      if (count > 0) { badge.textContent = String(count); badge.hidden = false; }
+      else badge.hidden = true;
+    } catch { badge.hidden = true; }
+
+    // Recents: last 5 distinct lead_ids
+    try {
+      const { data } = await R.supabase
+        .from('messages').select('lead_id, created_at, leads(business_name)')
+        .eq('owner_id', R.owner.id).not('lead_id', 'is', null)
+        .order('created_at', { ascending: false }).limit(50);
+      const seen = new Set();
+      const recents = [];
+      for (const m of (data || [])) {
+        if (seen.has(m.lead_id)) continue;
+        seen.add(m.lead_id);
+        recents.push(m);
+        if (recents.length === 5) break;
+      }
+      if (!recents.length) {
+        recentsHead.hidden = true;
+        recentsList.innerHTML = '';
+      } else {
+        recentsHead.hidden = false;
+        recentsList.innerHTML = recents.map((m) =>
+          `<button data-rc-d-recent="${esc(m.lead_id)}" type="button">${esc(m.leads?.business_name || 'Bilinmeyen')}</button>`
+        ).join('');
+        recentsList.querySelectorAll('[data-rc-d-recent]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const leadId = b.dataset.rcDRecent;
+            close();
+            if (window.RECLA?._openSheet) window.RECLA._openSheet();
+            setTimeout(() => window.RECLA?._openThread?.(leadId), 80);
+          });
+        });
+      }
+    } catch {
+      recentsHead.hidden = true;
+      recentsList.innerHTML = '';
+    }
+  }
+
+  // Refresh content if drawer is open when live mode hydrates
+  document.addEventListener('recla:hydrated', () => { if (isOpen) populate(); });
 })();
 </script>
 
