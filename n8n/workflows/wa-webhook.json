@@ -1,0 +1,179 @@
+{
+  "name": "Recla — WhatsApp Webhook (inbound + status from 360dialog)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "wa-webhook",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "trigger",
+      "name": "Webhook (360dialog)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [120, 320],
+      "webhookId": "recla-wa-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 360dialog / Meta WhatsApp Cloud format flatten.\n// Each change can carry messages[] (inbound) and/or statuses[] (delivery).\nconst out = { messages: [], statuses: [] };\nconst body = items[0].json.body || items[0].json;\nconst entries = body.entry || [];\nfor (const entry of entries) {\n  for (const change of (entry.changes || [])) {\n    const v = change.value || {};\n    const ownerPhoneId = v.metadata?.phone_number_id;\n    for (const m of (v.messages || [])) {\n      out.messages.push({\n        owner_phone_id: ownerPhoneId,\n        from: m.from,\n        provider_message_id: m.id,\n        type: m.type,\n        text: m.text?.body || m.button?.text || m.interactive?.button_reply?.title || '',\n        timestamp: m.timestamp,\n        contact_name: (v.contacts || []).find(c => c.wa_id === m.from)?.profile?.name || null,\n        raw: m,\n      });\n    }\n    for (const s of (v.statuses || [])) {\n      out.statuses.push({\n        provider_message_id: s.id,\n        status: s.status,\n        recipient: s.recipient_id,\n        timestamp: s.timestamp,\n        error: s.errors?.[0]?.title || null,\n      });\n    }\n  }\n}\nconst rows = [\n  ...out.messages.map(m => ({ json: { kind: 'message', ...m } })),\n  ...out.statuses.map(s => ({ json: { kind: 'status', ...s } })),\n];\nreturn rows.length ? rows : [{ json: { kind: 'noop' } }];"
+      },
+      "id": "parse",
+      "name": "Parse 360dialog payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [320, 320]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+                "combinator": "and",
+                "conditions": [
+                  { "id": "1", "leftValue": "={{$json.kind}}", "rightValue": "message", "operator": { "type": "string", "operation": "equals" } }
+                ]
+              },
+              "outputKey": "message"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+                "combinator": "and",
+                "conditions": [
+                  { "id": "2", "leftValue": "={{$json.kind}}", "rightValue": "status", "operator": { "type": "string", "operation": "equals" } }
+                ]
+              },
+              "outputKey": "status"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "switch",
+      "name": "Message vs Status",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [520, 320]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/leads?select=id&owner_id=eq.{{$env.RECLA_OWNER_ID}}&or=(phone.eq.%2B{{$json.from}},whatsapp.eq.%2B{{$json.from}})",
+        "method": "GET",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey",        "value": "={{$env.SUPABASE_SERVICE_KEY}}" },
+            { "name": "Authorization", "value": "=Bearer {{$env.SUPABASE_SERVICE_KEY}}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "lookup",
+      "name": "Lookup lead by phone",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 220]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/leads?on_conflict=owner_id,phone",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey",        "value": "={{$env.SUPABASE_SERVICE_KEY}}" },
+            { "name": "Authorization", "value": "=Bearer {{$env.SUPABASE_SERVICE_KEY}}" },
+            { "name": "Prefer",        "value": "resolution=merge-duplicates,return=representation" },
+            { "name": "Content-Type",  "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "jsonBody": "={\n  \"owner_id\": \"{{$env.RECLA_OWNER_ID}}\",\n  \"phone\": \"+{{$node['Parse 360dialog payload'].json.from}}\",\n  \"whatsapp\": \"+{{$node['Parse 360dialog payload'].json.from}}\",\n  \"business_name\": \"{{$node['Parse 360dialog payload'].json.contact_name || 'Bilinmeyen kişi'}}\",\n  \"source\": \"wa_inbound\",\n  \"status\": \"replied\"\n}",
+        "options": {}
+      },
+      "id": "upsert",
+      "name": "Upsert lead (idempotent)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 220]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/messages",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey",        "value": "={{$env.SUPABASE_SERVICE_KEY}}" },
+            { "name": "Authorization", "value": "=Bearer {{$env.SUPABASE_SERVICE_KEY}}" },
+            { "name": "Content-Type",  "value": "application/json" },
+            { "name": "Prefer",        "value": "return=minimal" }
+          ]
+        },
+        "sendBody": true,
+        "jsonBody": "={\n  \"owner_id\": \"{{$env.RECLA_OWNER_ID}}\",\n  \"lead_id\": \"{{$node['Upsert lead (idempotent)'].json[0].id}}\",\n  \"direction\": \"in\",\n  \"content\": {{JSON.stringify($node['Parse 360dialog payload'].json.text)}},\n  \"status\": \"delivered\",\n  \"provider_message_id\": \"{{$node['Parse 360dialog payload'].json.provider_message_id}}\",\n  \"meta\": {{JSON.stringify($node['Parse 360dialog payload'].json.raw)}}\n}",
+        "options": {}
+      },
+      "id": "insert-msg",
+      "name": "Supabase — Insert inbound message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1140, 220]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/messages?provider_message_id=eq.{{$json.provider_message_id}}",
+        "method": "PATCH",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey",        "value": "={{$env.SUPABASE_SERVICE_KEY}}" },
+            { "name": "Authorization", "value": "=Bearer {{$env.SUPABASE_SERVICE_KEY}}" },
+            { "name": "Content-Type",  "value": "application/json" },
+            { "name": "Prefer",        "value": "return=minimal" }
+          ]
+        },
+        "sendBody": true,
+        "jsonBody": "={\n  \"status\": \"{{$json.status === 'read' ? 'read' : ($json.status === 'delivered' ? 'delivered' : ($json.status === 'failed' ? 'failed' : 'sent'))}}\",\n  \"delivered_at\": \"{{ ['delivered','read'].includes($json.status) ? new Date(Number($json.timestamp)*1000).toISOString() : null }}\",\n  \"read_at\": \"{{ $json.status === 'read' ? new Date(Number($json.timestamp)*1000).toISOString() : null }}\",\n  \"error\": {{JSON.stringify($json.error)}}\n}",
+        "options": {}
+      },
+      "id": "update-status",
+      "name": "Supabase — Update status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 420]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"ok\": true\n}"
+      },
+      "id": "respond",
+      "name": "Respond 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1340, 320]
+    }
+  ],
+  "connections": {
+    "Webhook (360dialog)":              { "main": [[{ "node": "Parse 360dialog payload", "type": "main", "index": 0 }]] },
+    "Parse 360dialog payload":          { "main": [[{ "node": "Message vs Status", "type": "main", "index": 0 }]] },
+    "Message vs Status": {
+      "main": [
+        [{ "node": "Lookup lead by phone", "type": "main", "index": 0 }],
+        [{ "node": "Supabase — Update status", "type": "main", "index": 0 }]
+      ]
+    },
+    "Lookup lead by phone":             { "main": [[{ "node": "Upsert lead (idempotent)", "type": "main", "index": 0 }]] },
+    "Upsert lead (idempotent)":         { "main": [[{ "node": "Supabase — Insert inbound message", "type": "main", "index": 0 }]] },
+    "Supabase — Insert inbound message": { "main": [[{ "node": "Respond 200", "type": "main", "index": 0 }]] },
+    "Supabase — Update status":         { "main": [[{ "node": "Respond 200", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false,
+  "tags": ["recla", "v1"]
+}

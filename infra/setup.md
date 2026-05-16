@@ -70,14 +70,18 @@
 2. Yeni veya mevcut bir telefon numarası bağla (Türkiye GSM olabilir, mesaj göndermek için kullanılabilir bir hat)
 3. Meta Business Manager → 360dialog'u onayla (1-2 saat)
 4. **API key al** → `DIALOG360_API_KEY` env'e koy
-5. **Webhook URL'i n8n'e bağla**: 360dialog dashboard → Webhooks → `https://<n8n-url>/webhook/wa-inbound`
-6. Test mesajı (kendi numarana):
+5. **Inbound + status webhook'unu n8n'e bağla** (tek URL hem gelen mesajları hem teslim/okundu sinyallerini alır):
+   - 360dialog dashboard → Webhooks → `https://<n8n-tunnel>/webhook/wa-webhook`
+   - n8n'de `wa-webhook.json` workflow'u import edilmiş ve aktif olmalı (bkz. adım 5)
+   - n8n env: `RECLA_OWNER_ID` = Supabase'deki kendi `owners.id` UUID'in
+6. Test gönderim (kendi numarana):
    ```bash
    curl -X POST https://waba.360dialog.io/v1/messages \
      -H "D360-API-KEY: $DIALOG360_API_KEY" \
      -H "Content-Type: application/json" \
      -d '{"to":"+90...","type":"text","text":{"body":"Recla test"}}'
    ```
+7. Test inbound: kendi numarandan numaraya WhatsApp at → Supabase `messages` tablosunda `direction=in` satırı, `leads` tablosunda upsert görmelisin. Görmüyorsan: n8n executions log + 360dialog webhook delivery log'una bak.
 
 ---
 

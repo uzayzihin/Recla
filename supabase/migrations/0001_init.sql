@@ -76,6 +76,14 @@ create table leads (
 create index leads_owner_status_idx on leads (owner_id, status);
 create index leads_owner_score_idx  on leads (owner_id, score desc);
 
+-- inbound webhooks find the right lead by phone/whatsapp; one row per (owner, contact)
+create unique index leads_owner_phone_unique
+  on leads (owner_id, phone) where phone is not null;
+create unique index leads_owner_whatsapp_unique
+  on leads (owner_id, whatsapp) where whatsapp is not null;
+create unique index leads_owner_place_unique
+  on leads (owner_id, place_id) where place_id is not null;
+
 -- ---------------------------------------------------------------------------
 -- batches (a group of leads the owner approves for outreach)
 -- ---------------------------------------------------------------------------
