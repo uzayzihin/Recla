@@ -2012,6 +2012,335 @@ function el(tag, cls){
 })();
 </script>
 
+<!-- =========================================================
+     Conversations panel — list + thread + Claude reply + send.
+     Bottom-left "💬 Sohbetler" button; slide-up sheet.
+     ========================================================= -->
+<style>
+  #rc-convos{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:90;background:#1a1a1a;color:#F5F0E8;border:0;border-radius:99px;padding:12px 16px;font:600 13px/1 'Inter',system-ui,sans-serif;letter-spacing:.2px;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer;display:flex;align-items:center;gap:8px}
+  #rc-convos[hidden]{display:none}
+  #rc-convos:hover{background:#2a2a2a}
+  #rc-convos .rc-badge{background:#C85A3A;color:#F5F0E8;border-radius:99px;font-size:10px;padding:2px 7px;font-weight:700;line-height:1.4}
+  #rc-cs{position:fixed;inset:0;z-index:9998;display:flex;align-items:flex-end;justify-content:center;font-family:'Inter',system-ui,sans-serif}
+  #rc-cs[hidden]{display:none}
+  #rc-cs .rc-bd{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+  #rc-cs .rc-sheet{position:relative;background:#F5F0E8;width:min(640px,100vw);max-height:88vh;border-radius:18px 18px 0 0;padding:16px 18px calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;flex-direction:column;box-shadow:0 -24px 60px rgba(0,0,0,.4)}
+  #rc-cs header{display:flex;align-items:center;gap:6px;padding-bottom:12px;border-bottom:1px solid #e3ddd0;margin-bottom:10px}
+  #rc-cs h3{flex:1;font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:19px;margin:0;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #rc-cs .rc-close,#rc-cs .rc-back{background:none;border:0;font-size:22px;line-height:1;color:#888;cursor:pointer;padding:4px 10px}
+  #rc-cs .rc-close:hover,#rc-cs .rc-back:hover{color:#1a1a1a}
+  #rc-list{overflow-y:auto;flex:1;min-height:200px;margin:-4px}
+  #rc-list .rc-item{padding:12px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;gap:3px;transition:background .15s}
+  #rc-list .rc-item:hover{background:#ebe4d5}
+  #rc-list .rc-row1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  #rc-list .rc-name{font-weight:600;font-size:14px;color:#1a1a1a}
+  #rc-list .rc-time{font-size:11px;color:#888;flex-shrink:0}
+  #rc-list .rc-prev{font-size:13px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #rc-list .rc-prev .rc-din{color:#2c8a4d;font-weight:700;margin-right:5px}
+  #rc-list .rc-prev .rc-dout{color:#aaa;margin-right:5px}
+  #rc-list .rc-empty{padding:32px 12px;color:#888;text-align:center;font-size:14px}
+  #rc-thread{display:flex;flex-direction:column;flex:1;min-height:0;margin:-4px 0}
+  #rc-msgs{overflow-y:auto;flex:1;padding:8px 4px;display:flex;flex-direction:column;gap:8px}
+  #rc-msgs .rc-msg{max-width:78%;padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.4;word-wrap:break-word;white-space:pre-wrap}
+  #rc-msgs .rc-msg.rc-in{align-self:flex-start;background:#fff;color:#1a1a1a;border-bottom-left-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  #rc-msgs .rc-msg.rc-out{align-self:flex-end;background:#C85A3A;color:#F5F0E8;border-bottom-right-radius:4px}
+  #rc-msgs .rc-st{font-size:10px;opacity:.7;margin-top:5px;font-style:italic}
+  #rc-comp{padding-top:10px;border-top:1px solid #e3ddd0}
+  #rc-reply{width:100%;box-sizing:border-box;min-height:64px;padding:11px;border:1px solid #d8d2c5;border-radius:11px;background:#fff;font-family:inherit;font-size:14px;color:#1a1a1a;resize:vertical}
+  #rc-reply:focus{outline:none;border-color:#C85A3A;box-shadow:0 0 0 3px rgba(200,90,58,.12)}
+  #rc-acts{display:flex;gap:8px;margin-top:8px}
+  #rc-claude,#rc-send{flex:1;padding:11px 14px;border-radius:10px;font-size:14px;font-weight:600;border:0;cursor:pointer;font-family:inherit}
+  #rc-claude{background:#fff;color:#1a1a1a;border:1px solid #d8d2c5}
+  #rc-claude:hover{background:#f0eadc}
+  #rc-claude[disabled],#rc-send[disabled]{opacity:.5;cursor:default}
+  #rc-send{background:#C85A3A;color:#F5F0E8}
+  #rc-send:hover{background:#b14c2e}
+</style>
+
+<button id="rc-convos" hidden type="button" aria-label="Sohbetler"></button>
+
+<div id="rc-cs" hidden role="dialog" aria-modal="true" aria-labelledby="rc-stitle">
+  <div class="rc-bd" data-rc-close-cs></div>
+  <div class="rc-sheet">
+    <header>
+      <button class="rc-back" data-rc-back-cs hidden type="button" aria-label="Geri">‹</button>
+      <h3 id="rc-stitle">Sohbetler</h3>
+      <button class="rc-close" data-rc-close-cs type="button" aria-label="Kapat">&times;</button>
+    </header>
+    <div id="rc-list"></div>
+    <div id="rc-thread" hidden>
+      <div id="rc-msgs"></div>
+      <div id="rc-comp">
+        <textarea id="rc-reply" placeholder="Cevap yaz veya ✨ Claude ile drafted…" rows="3"></textarea>
+        <div id="rc-acts">
+          <button id="rc-claude" type="button">✨ Claude'a yazdır</button>
+          <button id="rc-send" type="button">Gönder →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const fmtTime = (iso) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const today = new Date();
+    const sameDay = d.toDateString() === today.toDateString();
+    return sameDay
+      ? d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+      : d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  };
+  const statusLabel = (s) => ({
+    drafted: '✏️ draft',
+    queued: '⏳ kuyrukta',
+    sent: '✓ gönderildi',
+    delivered: '✓✓ ulaştı',
+    read: '✓✓ okundu',
+    failed: '✗ hata',
+  }[s] || '');
+
+  let currentLeadId = null;
+  let sheetOpen = false;
+
+  async function fetchConvos() {
+    const R = window.RECLA;
+    if (!R?.live) return [];
+    const { data } = await R.supabase
+      .from('messages')
+      .select('lead_id, content, direction, created_at, leads(business_name, segment)')
+      .eq('owner_id', R.owner.id)
+      .not('lead_id', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(200);
+    const seen = new Set();
+    const convos = [];
+    for (const m of (data || [])) {
+      if (seen.has(m.lead_id)) continue;
+      seen.add(m.lead_id);
+      convos.push(m);
+    }
+    return convos.slice(0, 50);
+  }
+
+  async function refreshBadge() {
+    const R = window.RECLA;
+    const btn = $('rc-convos');
+    if (!R?.live) { btn.hidden = true; return; }
+    const since = new Date(Date.now() - 7 * 86400000).toISOString();
+    const { count: unread } = await R.supabase
+      .from('messages')
+      .select('id', { count: 'exact', head: true })
+      .eq('owner_id', R.owner.id)
+      .eq('direction', 'in')
+      .gte('created_at', since);
+    const { count: total } = await R.supabase
+      .from('messages')
+      .select('id', { count: 'exact', head: true })
+      .eq('owner_id', R.owner.id);
+    if ((total || 0) === 0 && !sheetOpen) { btn.hidden = true; return; }
+    btn.hidden = false;
+    btn.innerHTML = unread > 0
+      ? `💬 Sohbetler <span class="rc-badge">${unread}</span>`
+      : `💬 Sohbetler`;
+  }
+
+  async function renderList() {
+    const convos = await fetchConvos();
+    const list = $('rc-list');
+    if (!convos.length) {
+      list.innerHTML = '<div class="rc-empty">Henüz sohbet yok. Tarama + Onayla & gönder → ilk mesajlar gidince burada görünür.</div>';
+      return;
+    }
+    list.innerHTML = convos.map((c) => {
+      const name = c.leads?.business_name || 'Bilinmeyen';
+      const arrow = c.direction === 'in' ? '←' : '→';
+      const cls = c.direction === 'in' ? 'rc-din' : 'rc-dout';
+      const preview = (c.content || '').replace(/\s+/g, ' ').slice(0, 90);
+      return `<div class="rc-item" data-lead-id="${c.lead_id}">
+        <div class="rc-row1"><span class="rc-name">${esc(name)}</span><span class="rc-time">${esc(fmtTime(c.created_at))}</span></div>
+        <div class="rc-prev"><span class="${cls}">${arrow}</span>${esc(preview)}</div>
+      </div>`;
+    }).join('');
+    list.querySelectorAll('.rc-item').forEach((el) => {
+      el.onclick = () => openThread(el.dataset.leadId);
+    });
+  }
+
+  async function openThread(leadId) {
+    currentLeadId = leadId;
+    const R = window.RECLA;
+    const { data: lead } = await R.supabase
+      .from('leads').select('business_name, segment, score, phone')
+      .eq('id', leadId).maybeSingle();
+    $('rc-stitle').textContent = lead?.business_name || 'Sohbet';
+    $('rc-back').hidden = false;
+    $('rc-list').hidden = true;
+    $('rc-thread').hidden = false;
+    const { data: msgs } = await R.supabase
+      .from('messages').select('content, direction, created_at, status')
+      .eq('owner_id', R.owner.id).eq('lead_id', leadId)
+      .order('created_at', { ascending: true });
+    const msgsEl = $('rc-msgs');
+    msgsEl.innerHTML = (msgs || []).map((m) => {
+      const cls = m.direction === 'in' ? 'rc-in' : 'rc-out';
+      const st = statusLabel(m.status);
+      return `<div class="rc-msg ${cls}"><div>${esc(m.content)}</div>${st ? `<div class="rc-st">${st}</div>` : ''}</div>`;
+    }).join('');
+    requestAnimationFrame(() => { msgsEl.scrollTop = msgsEl.scrollHeight; });
+    $('rc-reply').value = '';
+  }
+
+  function backToList() {
+    currentLeadId = null;
+    $('rc-stitle').textContent = 'Sohbetler';
+    $('rc-back').hidden = true;
+    $('rc-thread').hidden = true;
+    $('rc-list').hidden = false;
+  }
+
+  function openSheet() {
+    sheetOpen = true;
+    $('rc-cs').hidden = false;
+    backToList();
+    renderList();
+  }
+
+  function closeSheet() {
+    sheetOpen = false;
+    currentLeadId = null;
+    $('rc-cs').hidden = true;
+    refreshBadge();
+  }
+
+  async function claudeDraftReply() {
+    if (!currentLeadId) return;
+    const R = window.RECLA;
+    const url = localStorage.getItem('recla.supabase_url');
+    const key = localStorage.getItem('recla.supabase_anon_key');
+    const { data: lastIn } = await R.supabase
+      .from('messages').select('content')
+      .eq('owner_id', R.owner.id).eq('lead_id', currentLeadId).eq('direction', 'in')
+      .order('created_at', { ascending: false }).limit(1).maybeSingle();
+    const incoming = lastIn?.content || '';
+    if (!incoming) {
+      $('rc-reply').placeholder = 'Önce lead\'den cevap gelmesi gerek (yoksa Claude neye yanıt verecek?)';
+      return;
+    }
+    const btn = $('rc-claude');
+    btn.disabled = true;
+    const orig = btn.innerHTML;
+    btn.innerHTML = '✨ Düşünüyor…';
+    try {
+      const { data: { session } } = await R.supabase.auth.getSession();
+      const resp = await fetch(`${url}/functions/v1/claude-proxy/reply`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${session.access_token}`, apikey: key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lead_id: currentLeadId, incoming_text: incoming }),
+      });
+      const body = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(body.error || `reply HTTP ${resp.status}`);
+      $('rc-reply').value = body.content || '';
+      if (body.handoff) $('rc-reply').value += '\n\n[Claude: karmaşık durum — kontrol et]';
+    } catch (e) {
+      console.error('[recla] reply draft', e);
+      $('rc-reply').placeholder = `Hata: ${e.message}`;
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = orig;
+    }
+  }
+
+  async function sendReply() {
+    if (!currentLeadId) return;
+    const content = $('rc-reply').value.trim();
+    if (!content) return;
+    const R = window.RECLA;
+    const btn = $('rc-send');
+    btn.disabled = true;
+    const orig = btn.innerHTML;
+    btn.innerHTML = 'Gönderiliyor…';
+    try {
+      const { data: batch, error: batchErr } = await R.supabase
+        .from('batches')
+        .insert({
+          owner_id: R.owner.id,
+          name: `Reply ${new Date().toLocaleString('tr-TR')}`,
+          status: 'approved',
+          approved_at: new Date().toISOString(),
+        })
+        .select().single();
+      if (batchErr) throw batchErr;
+
+      const linkRes = await R.supabase.from('batch_leads').insert({ batch_id: batch.id, lead_id: currentLeadId });
+      if (linkRes.error) throw linkRes.error;
+
+      const msgIns = await R.supabase.from('messages').insert({
+        owner_id: R.owner.id,
+        lead_id: currentLeadId,
+        batch_id: batch.id,
+        direction: 'out',
+        content,
+        status: 'drafted',
+      });
+      if (msgIns.error) throw msgIns.error;
+
+      await R.supabase.from('leads').update({ status: 'in_conversation' })
+        .eq('owner_id', R.owner.id).eq('id', currentLeadId);
+
+      if (R.n8n) {
+        const resp = await fetch(`${R.n8n.replace(/\/$/, '')}/webhook/batch-fire`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ batch_id: batch.id }),
+        });
+        if (!resp.ok) throw new Error(`batch-fire HTTP ${resp.status}`);
+      }
+      $('rc-reply').value = '';
+      await openThread(currentLeadId);
+    } catch (e) {
+      console.error('[recla] send reply', e);
+      $('rc-reply').placeholder = `Hata: ${e.message}`;
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = orig;
+    }
+  }
+
+  function subscribe() {
+    const R = window.RECLA;
+    if (!R?.live || R._subConvos) return;
+    R._subConvos = R.supabase
+      .channel('recla-convos-panel')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `owner_id=eq.${R.owner.id}` }, () => {
+        refreshBadge();
+        if (sheetOpen && currentLeadId) openThread(currentLeadId);
+        else if (sheetOpen) renderList();
+      })
+      .subscribe();
+  }
+
+  // Wire up event handlers (once at load)
+  document.querySelectorAll('[data-rc-close-cs]').forEach((el) => el.addEventListener('click', closeSheet));
+  document.querySelectorAll('[data-rc-back-cs]').forEach((el) => el.addEventListener('click', backToList));
+  $('rc-convos').addEventListener('click', openSheet);
+  $('rc-claude').addEventListener('click', claudeDraftReply);
+  $('rc-send').addEventListener('click', sendReply);
+
+  document.addEventListener('recla:hydrated', () => {
+    refreshBadge();
+    subscribe();
+  });
+  if (window.RECLA?.live) {
+    refreshBadge();
+    subscribe();
+  }
+})();
+</script>
+
 <script>
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
