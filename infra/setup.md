@@ -61,6 +61,48 @@
      'tr'
    );
    ```
+   > Not: recla.app'te `/#/connect` → "Kayıt ol" yaparsan owners satırı otomatik açılır (HTML hidrate'te seed eder), bu SQL'i manuel çalıştırmana gerek kalmaz.
+
+---
+
+## 2b. Google OAuth provider (recla.app'te "Google ile devam" çalışsın)
+
+Tek seferlik kurulum (~5 dk).
+
+### Google Cloud Console (recla.app `/#/connect`'teki yeşil Google butonunu yakalar)
+
+1. https://console.cloud.google.com → mevcut Google projeni seç (veya yeni proje: `recla-prod`)
+2. **APIs & Services → OAuth consent screen**:
+   - User Type: **External**
+   - App name: `Recla`
+   - User support email: senin Gmail'in
+   - Developer contact: senin Gmail'in
+   - Authorized domains: `supabase.co`
+   - Scopes: `openid`, `email`, `profile`
+   - Test users: kendi Google hesabını ekle (production'a almadan önce)
+   - Save & continue
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID**:
+   - Application type: **Web application**
+   - Name: `Recla Auth`
+   - Authorized JavaScript origins:
+     - `https://recla.app`
+     - `https://www.recla.app`
+   - Authorized redirect URIs:
+     - `https://<PROJECT_REF>.supabase.co/auth/v1/callback`
+   - Create → **Client ID** + **Client Secret** çıkar, kopyala
+
+### Supabase Dashboard
+
+4. Authentication → **Sign In / Providers → Google** → Enable
+5. Client ID + Client Secret yapıştır → Save
+
+### Test
+
+6. `https://recla.app/#/connect` → Supabase URL + Anon Key + (opsiyonel) n8n base yapıştır → **Google ile devam**
+7. Google ekranı → kendi hesabınla onay → recla.app'e döner → sağ üst ● LIVE rozeti yanar
+8. Supabase Authentication → Users sekmesinde Google hesabınla bir satır olmalı. owners tablonda otomatik bir satır açılmış olmalı (HTML hidrate seed eder).
+
+> Çıkış: `/#/connect` → modal'ın altındaki **"Oturumu kapat"** linkine bas.
 
 ---
 
