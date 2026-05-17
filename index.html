@@ -624,8 +624,53 @@ input{outline:none}
 .rc-home__top{padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:3}
 .rc-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:160px;transition:flex .3s ease,min-height .3s ease,padding .3s ease}
 .rc-hero.is-collapsed{flex:0;min-height:0;padding:6px 16px 8px;flex-direction:row;gap:8px;justify-content:flex-start;border-bottom:1px solid var(--hairline)}
-.rc-mark{font-size:34px;color:var(--accent);line-height:1;transition:font-size .3s ease;font-weight:300}
-.rc-hero.is-collapsed .rc-mark{font-size:18px}
+.rc-mark{width:80px;height:80px;display:block;transition:width .3s ease,height .3s ease}
+.rc-hero.is-collapsed .rc-mark{width:28px;height:28px}
+
+/* Recla glyph — A+B+D composite (outer ring + inner asterisk + center dot).
+   Monochrome, stroke-based, mood-aware via data-mode. */
+.recla-glyph{display:block;width:100%;height:100%;color:var(--ink,#0A0A0A)}
+.recla-glyph__ring,
+.recla-glyph__asterisk line,
+.recla-glyph__rcurve{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.recla-glyph__ring{stroke-width:1.2;opacity:.55;transform-origin:center;transform-box:fill-box}
+.recla-glyph__asterisk{transform-origin:center;transform-box:fill-box}
+.recla-glyph__asterisk line{stroke-width:1.4}
+.recla-glyph__rcurve{stroke-width:1.4;opacity:.85}
+.recla-glyph__dot{fill:currentColor}
+
+/* Idle: gentle pulse on ring + steady dot */
+@keyframes recla-pulse-ring{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:.85;transform:scale(1.04)}}
+@keyframes recla-pulse-dot{0%,100%{r:1.1}50%{r:1.6}}
+.recla-glyph[data-mode="idle"] .recla-glyph__ring{animation:recla-pulse-ring 3.2s ease-in-out infinite}
+.recla-glyph[data-mode="idle"] .recla-glyph__dot{animation:recla-pulse-dot 3.2s ease-in-out infinite}
+
+/* Thinking: slow rotate asterisk + faster ring pulse */
+@keyframes recla-rotate{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.recla-glyph[data-mode="thinking"] .recla-glyph__asterisk{animation:recla-rotate 4s linear infinite}
+.recla-glyph[data-mode="thinking"] .recla-glyph__ring{animation:recla-pulse-ring 1.8s ease-in-out infinite}
+
+/* Search: ring rotates (signals outward looking) */
+.recla-glyph[data-mode="search"] .recla-glyph__ring{animation:recla-rotate 2.2s linear infinite;stroke-dasharray:8 4;opacity:.8}
+
+/* Tool: quick micro-spin then settle */
+@keyframes recla-micro-spin{0%{transform:rotate(0)}60%{transform:rotate(220deg)}100%{transform:rotate(360deg)}}
+.recla-glyph[data-mode="tool"] .recla-glyph__asterisk{animation:recla-micro-spin 0.9s cubic-bezier(.2,.8,.2,1) infinite}
+
+/* Stress: tight, fast pulse */
+.recla-glyph[data-mode="stress"] .recla-glyph__ring{animation:recla-pulse-ring 0.9s ease-in-out infinite;stroke-width:1.5;opacity:.9}
+
+/* Error: stuttering dim */
+@keyframes recla-stutter{0%,40%,80%,100%{opacity:.35}20%,60%{opacity:.7}}
+.recla-glyph[data-mode="error"]{animation:recla-stutter 1.4s steps(4) infinite}
+
+/* Sleep: very faded */
+.recla-glyph[data-mode="sleep"]{opacity:.25}
+
+/* Composer-size variant (~20px), avatar variant (~24px) */
+.recla-glyph--composer,.recla-glyph--avatar{width:100%;height:100%}
+.recla-glyph--composer .recla-glyph__ring,
+.recla-glyph--avatar  .recla-glyph__ring{stroke-width:1.4}
 .rc-hero-name{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:22px;letter-spacing:-.01em;color:var(--ink);transition:font-size .3s ease}
 .rc-hero.is-collapsed .rc-hero-name{font-size:14px;font-weight:600}
 .rc-hero-sub{font-family:'Inter',system-ui,sans-serif;font-size:13px;color:var(--ink);opacity:.7;font-weight:500;letter-spacing:.01em;transition:font-size .3s ease}
@@ -710,7 +755,18 @@ input{outline:none}
             </button>
           </header>
           <div class="rc-hero" id="rc-hero">
-            <div class="rc-mark" aria-hidden="true">✱</div>
+            <div class="rc-mark" aria-hidden="true" id="rc-mark">
+              <svg class="recla-glyph" id="recla-glyph-hero" data-mode="idle" data-system="consultant" viewBox="0 0 24 24" role="img" aria-label="Recla">
+                <circle class="recla-glyph__ring" cx="12" cy="12" r="9.4"/>
+                <g class="recla-glyph__asterisk">
+                  <line x1="12" y1="5.5" x2="12" y2="18.5"/>
+                  <line x1="6.5" y1="8.7" x2="17.5" y2="15.3"/>
+                  <line x1="17.5" y1="8.7" x2="6.5" y2="15.3"/>
+                </g>
+                <path class="recla-glyph__rcurve" d="M 10 9 Q 13.5 9 13.5 11.4 Q 13.5 13.3 11 13.3"/>
+                <circle class="recla-glyph__dot" cx="12" cy="12" r="1.2"/>
+              </svg>
+            </div>
             <div class="rc-hero-name" id="rc-hero-name">Recla</div>
             <div class="rc-hero-sub">Reader Claud Satış Robotu</div>
             <div class="rc-hero-meta">Claude online</div>
@@ -1084,6 +1140,20 @@ function renderSystems(){
 // Apply persisted system on boot
 applySystem(currentSystem().id);
 window.applySystem = applySystem;
+
+/* ---------- Recla glyph mood controller ---------- */
+const RECLA_GLYPH_MODES = ["idle", "thinking", "search", "tool", "stress", "error", "sleep"];
+function setReclaGlyphMode(mode, opts){
+  if (!RECLA_GLYPH_MODES.includes(mode)) mode = "idle";
+  document.querySelectorAll(".recla-glyph").forEach(el => { el.dataset.mode = mode; });
+  // Auto-clear transient modes after a duration
+  const transient = { tool: 1200, search: 2200 };
+  if (transient[mode] && !(opts && opts.sticky)) {
+    clearTimeout(setReclaGlyphMode._t);
+    setReclaGlyphMode._t = setTimeout(() => setReclaGlyphMode("idle"), transient[mode]);
+  }
+}
+window.setReclaGlyphMode = setReclaGlyphMode;
 
 /* ---------- Onboarding ---------- */
 const onbBody = document.getElementById("onbBody");
@@ -3021,6 +3091,7 @@ function el(tag, cls){
     hero?.classList.add('is-collapsed');
     appendBubble('user', text);
     input.value = '';
+    window.setReclaGlyphMode?.('thinking', { sticky: true });
 
     const supaUrl = localStorage.getItem('recla.supabase_url');
     const supaKey = localStorage.getItem('recla.supabase_anon_key');
@@ -3074,6 +3145,7 @@ function el(tag, cls){
           switch (evtType) {
             case 'text_start':
               currentAssistantBub = appendBubble('assistant', '');
+              window.setReclaGlyphMode?.('idle');
               break;
             case 'text':
               if (!currentAssistantBub) currentAssistantBub = appendBubble('assistant', '');
@@ -3082,6 +3154,7 @@ function el(tag, cls){
               break;
             case 'thinking_start':
               thinkingEl = appendThinking();
+              window.setReclaGlyphMode?.('thinking', { sticky: true });
               break;
             case 'thinking':
               if (!thinkingEl) thinkingEl = appendThinking();
@@ -3093,6 +3166,8 @@ function el(tag, cls){
               {
                 const el = appendTool(data.name);
                 activeToolEls.set(data.id, el);
+                const searchish = /search/i.test(String(data.name || ''));
+                window.setReclaGlyphMode?.(searchish ? 'search' : 'tool', { sticky: true });
               }
               break;
             case 'tool_running':
@@ -3106,6 +3181,7 @@ function el(tag, cls){
                 }
                 // For next assistant text, start a fresh bubble
                 currentAssistantBub = null;
+                window.setReclaGlyphMode?.(data.is_error ? 'error' : 'idle');
               }
               break;
             case 'paused':
@@ -3114,9 +3190,12 @@ function el(tag, cls){
             case 'done':
               currentAssistantBub = null;
               thinkingEl = null;
+              window.setReclaGlyphMode?.('idle');
               break;
             case 'error':
               appendError(data.message || 'Bilinmeyen hata');
+              window.setReclaGlyphMode?.('error');
+              setTimeout(() => window.setReclaGlyphMode?.('idle'), 3500);
               break;
             case 'close':
               break;
