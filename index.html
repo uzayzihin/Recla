@@ -712,11 +712,32 @@ input{outline:none}
 .rc-stream .rc-bub.rc-u{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
 .rc-stream .rc-bub.rc-a{align-self:flex-start;background:var(--surface);color:var(--ink);border-bottom-left-radius:4px;border:1px solid var(--hairline)}
 .rc-stream .rc-tool{align-self:flex-start;font-size:12px;color:var(--muted);padding:5px 11px;background:rgba(0,0,0,.04);border-radius:99px;display:inline-flex;align-items:center;gap:6px;animation:rcBubIn .2s ease both}
-.rc-stream .rc-tool::before{content:"●";color:var(--accent);animation:rcPulse 1.2s infinite}
-.rc-stream .rc-tool.rc-tool-done::before{content:"✓";color:var(--live);animation:none}
+/* Static-CSS dot only applies to the legacy non-live tool indicator. */
+.rc-stream .rc-tool:not(.rc-tool--live)::before{content:"●";color:var(--accent);animation:rcPulse 1.2s infinite}
+.rc-stream .rc-tool.rc-tool-done:not(.rc-tool--live)::before{content:"✓";color:var(--live);animation:none}
 .rc-stream .rc-tool.rc-tool-err{color:#c0392b;background:rgba(192,57,43,.08)}
-.rc-stream .rc-tool.rc-tool-err::before{content:"✗";color:#c0392b;animation:none}
+.rc-stream .rc-tool.rc-tool-err:not(.rc-tool--live)::before{content:"✗";color:#c0392b;animation:none}
 .rc-stream .rc-thinking{align-self:flex-start;font-size:12px;color:var(--muted);font-style:italic;padding:6px 12px;opacity:.7;line-height:1.5;max-width:88%;white-space:pre-wrap}
+
+/* Live CLI-style indicator (Claude Code terminal vibe): braille spinner +
+   rotating Turkish gerund + (elapsed · tokens) meta. */
+.rc-stream .rc-thinking--live,
+.rc-stream .rc-tool--live{display:inline-flex;align-items:center;gap:8px;font-style:normal;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12.5px;opacity:1}
+.rc-stream .rc-tool--live{background:rgba(0,0,0,.04);padding:6px 13px;border-radius:99px}
+.rc-th__spin{display:inline-block;width:14px;text-align:center;color:var(--ink);font-weight:600;font-size:14px;line-height:1}
+.rc-stream .rc-tool.rc-tool-done .rc-th__spin{color:var(--ink);opacity:.5}
+.rc-stream .rc-tool.rc-tool-err .rc-th__spin{color:#c0392b}
+.rc-th__word{color:var(--ink);font-weight:500;letter-spacing:.01em}
+.rc-th__meta{color:var(--muted);font-size:11.5px;letter-spacing:.01em}
+.rc-tool__emoji{font-size:13px;line-height:1}
+.rc-tool__label{color:var(--ink);font-weight:500}
+.rc-stream .rc-tool.rc-tool-done .rc-tool__label,
+.rc-stream .rc-tool.rc-tool-done .rc-tool__emoji{opacity:.6}
+
+/* Hero idle pulsation — subtle "AI is alive" cue on the standing sub-line. */
+@keyframes rcSubBreathe{0%,100%{opacity:.55}50%{opacity:.85}}
+.rc-hero-sub{animation:rcSubBreathe 5s ease-in-out infinite}
+.rc-hero.is-collapsed .rc-hero-sub{animation:none}
 .rc-stream .rc-error{align-self:center;font-size:12px;color:#c0392b;padding:6px 12px;background:rgba(192,57,43,.08);border-radius:8px}
 @keyframes rcBubIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .rc-comp{padding:6px 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--bg);border-top:1px solid var(--hairline)}
@@ -3207,36 +3228,111 @@ function el(tag, cls){
     stream.scrollTop = stream.scrollHeight;
     return div;
   }
+  // Claude Code CLI-style live indicator: braille spinner + rotating Turkish
+  // gerund + (elapsed, tokens) counter. Easter-egg phrases kick in after 20s.
+  const SPINNER_FRAMES = ['⠋','⠙','⠹','⠸','⠼','⠴','⠦','⠧','⠇','⠏'];
+  const RC_GERUNDS = [
+    'Düşünüyor', 'Araştırıyor', 'Toparlıyor', 'Çatıyor',
+    'Tartıyor', 'Demlendiriyor', 'Eliyor', 'Yoğuruyor',
+    'Tartışıyor', 'Karıştırıyor', 'Çözüyor', 'Eşeliyor',
+    'Süzüyor', 'Dokuyor', 'Damıtıyor', 'İnceliyor',
+  ];
+  const RC_EASTER_EGGS = [
+    'Hocam beni zorlayan bir soru sordun…',
+    'Bir saniye daha, çözüyorum…',
+    'Hâlâ kazıyorum, sabret…',
+    'Dikkat istiyor bu, atlamayayım…',
+    'Az kaldı, son rötuş…',
+  ];
+
+  function startThinkingTicker(div) {
+    const startedAt = Date.now();
+    let tokens = 0;
+    let frame = 0;
+    let gerundIdx = Math.floor(Math.random() * RC_GERUNDS.length);
+    let easterIdx = -1;
+    const spinSpan = div.querySelector('.rc-th__spin');
+    const wordSpan = div.querySelector('.rc-th__word');
+    const metaSpan = div.querySelector('.rc-th__meta');
+
+    div._setTokens = (n) => { tokens = n; };
+    div._addTokens = (n) => { tokens += n; };
+
+    div._spinTimer = setInterval(() => {
+      if (!div.isConnected) { clearInterval(div._spinTimer); return; }
+      spinSpan.textContent = SPINNER_FRAMES[frame++ % SPINNER_FRAMES.length];
+      const elapsed = (Date.now() - startedAt) / 1000;
+      metaSpan.textContent = tokens > 0
+        ? ` (${elapsed.toFixed(1)}s · ${tokens} token)`
+        : ` (${elapsed.toFixed(1)}s)`;
+    }, 100);
+
+    div._wordTimer = setInterval(() => {
+      if (!div.isConnected) { clearInterval(div._wordTimer); return; }
+      const elapsed = (Date.now() - startedAt) / 1000;
+      if (elapsed >= 20) {
+        // Easter egg phase: rotate from the funny pool
+        easterIdx = (easterIdx + 1) % RC_EASTER_EGGS.length;
+        wordSpan.textContent = RC_EASTER_EGGS[easterIdx];
+      } else {
+        gerundIdx = (gerundIdx + 1) % RC_GERUNDS.length;
+        wordSpan.textContent = RC_GERUNDS[gerundIdx] + '…';
+      }
+    }, 2500);
+  }
+  function stopThinkingTicker(div) {
+    if (!div) return;
+    if (div._spinTimer) { clearInterval(div._spinTimer); div._spinTimer = null; }
+    if (div._wordTimer) { clearInterval(div._wordTimer); div._wordTimer = null; }
+  }
+
   function appendThinking() {
     const div = document.createElement('div');
-    div.className = 'rc-thinking';
-    div.textContent = '✱ Düşünüyor…';
+    div.className = 'rc-thinking rc-thinking--live';
+    div.innerHTML = '<span class="rc-th__spin">⠋</span><span class="rc-th__word">Düşünüyor…</span><span class="rc-th__meta"></span>';
     stream.appendChild(div);
     stream.scrollTop = stream.scrollHeight;
+    startThinkingTicker(div);
     return div;
   }
+
   function appendTool(name) {
     const friendly = ({
-      web_search: '🌐 internet araştırıyor',
-      recla_search_leads: '🔍 lead arıyor',
-      recla_get_leads: '📋 lead havuzundan çekiyor',
-      recla_get_lead_detail: '👁 lead detayına bakıyor',
-      recla_draft_reply: '✍️ cevap draft ediyor',
-      recla_send_batch: '📤 batch hazırlıyor (onay bekleyecek)',
-      recla_send_reply: '📤 mesaj hazırlıyor (onay bekleyecek)',
-      recla_approve_batch: '✓ batch onayını işliyor',
-      recla_get_pending: '📋 onay kuyruğuna bakıyor',
-      recla_mark_lead: '🏷 lead status güncelliyor',
-      recla_update_owner: '⚙️ profilini güncelliyor',
-      recla_get_stats: '📊 istatistikleri çekiyor',
-    })[name] || `${name} çalışıyor`;
+      web_search: { emoji: '🌐', label: 'İnternette arıyor' },
+      recla_search_leads: { emoji: '🔍', label: 'Lead tarıyor' },
+      recla_get_leads: { emoji: '📋', label: 'Lead havuzunu çekiyor' },
+      recla_get_lead_detail: { emoji: '👁', label: 'Lead detayına bakıyor' },
+      recla_draft_reply: { emoji: '✍️', label: 'Cevap taslıyor' },
+      recla_send_batch: { emoji: '📦', label: 'Mesaj kuyruğu hazırlıyor (onay bekleyecek)' },
+      recla_send_reply: { emoji: '📤', label: 'Mesaj hazırlıyor (onay bekleyecek)' },
+      recla_approve_batch: { emoji: '✅', label: 'Onayı işliyor' },
+      recla_get_pending: { emoji: '📋', label: 'Onay kuyruğuna bakıyor' },
+      recla_mark_lead: { emoji: '🏷', label: 'Lead durumunu güncelliyor' },
+      recla_update_owner: { emoji: '⚙️', label: 'Profilini güncelliyor' },
+      recla_get_stats: { emoji: '📊', label: 'Sayaçları getiriyor' },
+    })[name] || { emoji: '⚙️', label: `${name} çalışıyor` };
+
     const div = document.createElement('div');
-    div.className = 'rc-tool';
+    div.className = 'rc-tool rc-tool--live';
     div.dataset.toolName = name;
-    div.textContent = friendly;
+    div.innerHTML = `<span class="rc-th__spin">⠋</span><span class="rc-tool__emoji">${friendly.emoji}</span><span class="rc-tool__label">${friendly.label}…</span>`;
     stream.appendChild(div);
     stream.scrollTop = stream.scrollHeight;
+    // Reuse spinner ticker — independent loop
+    let frame = 0;
+    const spinSpan = div.querySelector('.rc-th__spin');
+    div._spinTimer = setInterval(() => {
+      if (!div.isConnected) { clearInterval(div._spinTimer); return; }
+      spinSpan.textContent = SPINNER_FRAMES[frame++ % SPINNER_FRAMES.length];
+    }, 100);
     return div;
+  }
+  function freezeTool(div, isError) {
+    if (!div) return;
+    if (div._spinTimer) { clearInterval(div._spinTimer); div._spinTimer = null; }
+    const spin = div.querySelector('.rc-th__spin');
+    if (spin) spin.textContent = isError ? '✗' : '✓';
+    div.classList.add(isError ? 'rc-tool-err' : 'rc-tool-done');
   }
   function appendError(msg) {
     const div = document.createElement('div');
@@ -3325,11 +3421,15 @@ function el(tag, cls){
           switch (evtType) {
             case 'text_start':
               currentAssistantBub = appendBubble('assistant', '');
+              // Live text streaming → drop spinner, glyph relaxes
+              if (thinkingEl) { stopThinkingTicker(thinkingEl); thinkingEl.remove(); thinkingEl = null; }
               window.setReclaGlyphMode?.('idle');
               break;
             case 'text':
               if (!currentAssistantBub) currentAssistantBub = appendBubble('assistant', '');
               currentAssistantBub.textContent += data.delta || '';
+              // Rough token estimate: ~4 chars/token. Feed the live ticker.
+              if (thinkingEl && thinkingEl._addTokens) thinkingEl._addTokens(Math.ceil((data.delta || '').length / 4));
               stream.scrollTop = stream.scrollHeight;
               break;
             case 'thinking_start':
@@ -3337,10 +3437,10 @@ function el(tag, cls){
               window.setReclaGlyphMode?.('thinking', { sticky: true });
               break;
             case 'thinking':
-              if (!thinkingEl) thinkingEl = appendThinking();
-              if (thinkingEl.textContent === '✱ Düşünüyor…') thinkingEl.textContent = '';
-              thinkingEl.textContent += data.delta || '';
-              stream.scrollTop = stream.scrollHeight;
+              // Server-side thinking content arrives — we already show the
+              // live ticker, so just keep the spinner running. (Hidden
+              // chain-of-thought stays out of the visible bubble.)
+              if (thinkingEl && thinkingEl._addTokens) thinkingEl._addTokens(Math.ceil((data.delta || '').length / 4));
               break;
             case 'tool_use_start':
               {
@@ -3351,28 +3451,24 @@ function el(tag, cls){
               }
               break;
             case 'tool_running':
-              // Already shown via tool_use_start
               break;
             case 'tool_result':
               {
                 const el = activeToolEls.get(data.id);
-                if (el) {
-                  el.classList.add(data.is_error ? 'rc-tool-err' : 'rc-tool-done');
-                }
-                // For next assistant text, start a fresh bubble
+                freezeTool(el, data.is_error);
                 currentAssistantBub = null;
                 window.setReclaGlyphMode?.(data.is_error ? 'error' : 'idle');
               }
               break;
             case 'paused':
-              // server-side tool resumed — visual hint optional
               break;
             case 'done':
+              if (thinkingEl) { stopThinkingTicker(thinkingEl); thinkingEl.remove(); thinkingEl = null; }
               currentAssistantBub = null;
-              thinkingEl = null;
               window.setReclaGlyphMode?.('idle');
               break;
             case 'error':
+              if (thinkingEl) { stopThinkingTicker(thinkingEl); thinkingEl.remove(); thinkingEl = null; }
               appendError(data.message || 'Bilinmeyen hata');
               window.setReclaGlyphMode?.('error');
               setTimeout(() => window.setReclaGlyphMode?.('idle'), 3500);
