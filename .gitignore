@@ -1,0 +1,7 @@
+supabase/.temp/
+supabase/.branches/
+supabase/config.toml
+node_modules/
+.env
+.env.local
+.DS_Store
