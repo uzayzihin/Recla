@@ -645,11 +645,30 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
 
   const n8nBase: string | null = (body?.n8n_base as string | undefined) ?? Deno.env.get("N8N_WEBHOOK_BASE") ?? null;
 
-  // Load last 30 chat messages, oldest first
+  // Resolve the active chat session. If the client didn't pass one,
+  // start a new session so cross-device sync (Recla → Chats list) works.
+  let sessionId: string | null = (body?.session_id as string | undefined) ?? null;
+  if (sessionId) {
+    const { data: existing } = await admin
+      .from("chat_sessions").select("id")
+      .eq("id", sessionId).eq("owner_id", owner.id).maybeSingle();
+    if (!existing) sessionId = null; // ignore invalid/foreign session_id
+  }
+  if (!sessionId) {
+    const initialTitle = userText.slice(0, 60).trim() || "Yeni sohbet";
+    const { data: created, error: sessErr } = await admin
+      .from("chat_sessions").insert({ owner_id: owner.id, title: initialTitle })
+      .select("id").single();
+    if (sessErr || !created) return err(`could not create session: ${sessErr?.message ?? "unknown"}`);
+    sessionId = created.id;
+  }
+
+  // Load last 30 messages for THIS session only, oldest first.
   const { data: history } = await admin
     .from("chat_messages")
     .select("role, content, tool_use, tool_results, created_at")
     .eq("owner_id", owner.id)
+    .eq("session_id", sessionId)
     .order("created_at", { ascending: false })
     .limit(30);
   const ordered = (history ?? []).slice().reverse();
@@ -685,6 +704,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
   // Persist the new user message
   await admin.from("chat_messages").insert({
     owner_id: owner.id,
+    session_id: sessionId,
     role: "user",
     content: userText,
   });
@@ -743,6 +763,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           const realToolUses = assistantBlocks.filter((b: any) => b.type === "tool_use");
           await admin.from("chat_messages").insert({
             owner_id: owner.id,
+            session_id: sessionId,
             role: "assistant",
             content: turnText || null,
             tool_use: realToolUses.length > 0
@@ -792,6 +813,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
               messages.push({ role: "user", content: toolResultsBlocks });
               await admin.from("chat_messages").insert({
                 owner_id: owner.id,
+                session_id: sessionId,
                 role: "tool",
                 tool_results: toolResultsForDb,
               });
@@ -819,13 +841,89 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
       "cache-control": "no-cache, no-transform",
       "connection": "keep-alive",
       "access-control-allow-origin": "*",
+      "access-control-expose-headers": "x-recla-session-id",
+      "x-recla-session-id": sessionId,
     },
   });
 }
 
+// ============================================================================
+// Sessions API — list / rename / delete
+// ============================================================================
+async function handleSessionsRoute(
+  req: Request,
+  segments: string[],
+  body: any,
+  authHeader: string,
+): Promise<Response> {
+  const token = authHeader.replace(/^Bearer\s+/i, "");
+  if (!token) return err("missing auth", 401);
+  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
+  if (userErr || !user) return err("invalid auth", 401);
+  const { data: owner } = await admin
+    .from("owners").select("id").eq("auth_user_id", user.id).single();
+  if (!owner) return err("owner not found", 404);
+
+  const sessionId = segments[2] ?? null; // /chat/sessions/<id>
+
+  // GET /chat/sessions → list (most-recent first, with last user message snippet)
+  if (req.method === "GET" && !sessionId) {
+    const { data: sessions, error } = await admin
+      .from("chat_sessions")
+      .select("id, title, created_at, updated_at")
+      .eq("owner_id", owner.id)
+      .order("updated_at", { ascending: false })
+      .limit(100);
+    if (error) return err(error.message, 500);
+    return json({ sessions: sessions ?? [] });
+  }
+
+  // GET /chat/sessions/<id> → full message history for a session
+  if (req.method === "GET" && sessionId) {
+    const { data: messages, error } = await admin
+      .from("chat_messages")
+      .select("id, role, content, tool_use, tool_results, thinking, created_at")
+      .eq("owner_id", owner.id).eq("session_id", sessionId)
+      .order("created_at", { ascending: true });
+    if (error) return err(error.message, 500);
+    return json({ session_id: sessionId, messages: messages ?? [] });
+  }
+
+  // PATCH /chat/sessions/<id> → rename
+  if (req.method === "PATCH" && sessionId) {
+    const title = (body?.title as string | undefined)?.trim();
+    if (!title) return err("title required");
+    const { error } = await admin
+      .from("chat_sessions").update({ title })
+      .eq("id", sessionId).eq("owner_id", owner.id);
+    if (error) return err(error.message, 500);
+    return json({ ok: true });
+  }
+
+  // DELETE /chat/sessions/<id> → delete (cascade to messages)
+  if (req.method === "DELETE" && sessionId) {
+    const { error } = await admin
+      .from("chat_sessions").delete()
+      .eq("id", sessionId).eq("owner_id", owner.id);
+    if (error) return err(error.message, 500);
+    return json({ ok: true });
+  }
+
+  return err(`unsupported: ${req.method} chat/sessions`, 405);
+}
+
 Deno.serve(async (req) => {
   const url = new URL(req.url);
-  const path = url.pathname.split("/").filter(Boolean).pop() ?? "";
+  // Strip the function-runtime prefix `/functions/v1/claude-proxy` and pick
+  // the meaningful segments. e.g. ".../chat/sessions/<id>" → ["chat","sessions","<id>"]
+  const allSegments = url.pathname.split("/").filter(Boolean);
+  const proxyIdx = allSegments.indexOf("claude-proxy");
+  const segments = proxyIdx >= 0 ? allSegments.slice(proxyIdx + 1) : allSegments;
+  const path = segments[0] ?? "";
 
   try {
     const body = req.method === "POST" ? await req.json() : {};
@@ -906,6 +1004,13 @@ Deno.serve(async (req) => {
 
     if (path === "chat") {
       return handleChat(req, body, authHeader);
+    }
+
+    // GET /chat/sessions → list sessions for this owner
+    // PATCH /chat/sessions/:id → rename
+    // DELETE /chat/sessions/:id → delete (cascades messages)
+    if (segments[0] === "chat" && segments[1] === "sessions") {
+      return handleSessionsRoute(req, segments, body, authHeader);
     }
 
     return err(`unknown path: ${path}`, 404);

@@ -485,6 +485,30 @@ input{outline:none}
 .set__list{flex:1;overflow-y:auto;padding:0 16px 24px}
 .set__list::-webkit-scrollbar{width:0}
 
+/* Chats screen (Recla → list of past sessions, Claude.ai iPhone pattern) */
+.ch{display:flex;flex-direction:column;height:100%;padding-top:env(safe-area-inset-top,0px)}
+.ch__top{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 4px;gap:8px}
+.ch__top .iconbtn{background:rgba(255,255,255,.65);border-radius:50%;width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--hairline)}
+.ch__top .iconbtn:disabled{opacity:.55;cursor:default}
+.ch__top .iconbtn svg{width:18px;height:18px;stroke:var(--ink);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ch__title{flex:1;text-align:center;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:18px;color:var(--ink);margin:0;letter-spacing:-.01em}
+.ch__list{flex:1;overflow-y:auto;padding:6px 16px 120px;display:flex;flex-direction:column}
+.ch__list::-webkit-scrollbar{width:0}
+.ch__empty{padding:32px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}
+.ch__row{display:flex;align-items:center;justify-content:space-between;padding:14px 4px;border-bottom:1px solid var(--hairline);cursor:pointer;background:transparent;border-left:0;border-right:0;border-top:0;text-align:left;font-family:inherit;width:100%}
+.ch__row:active{transform:scale(.99)}
+.ch__row-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.ch__row-title{font-family:'Fraunces',Georgia,serif;font-size:16px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch__row-time{font-size:12px;color:var(--muted);font-weight:500}
+.ch__row-arrow{width:18px;height:18px;stroke:var(--muted);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;margin-left:12px}
+.ch__new{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 68px);background:var(--ink);color:var(--bg);border:0;border-radius:99px;padding:13px 20px;font:600 14px/1 'Inter',system-ui,sans-serif;display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 8px 28px rgba(31,27,22,.28);z-index:5}
+.ch__new:active{transform:scale(.97)}
+.ch__new-plus{font-size:18px;font-weight:400;line-height:1}
+.ch__search{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);background:rgba(255,255,255,.75);border:1px solid var(--hairline);border-radius:99px;display:flex;align-items:center;padding:11px 16px;gap:10px}
+.ch__search-icon{width:16px;height:16px;stroke:var(--muted);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.ch__search-input{flex:1;border:0;background:transparent;font:500 14px/1 'Inter',system-ui,sans-serif;color:var(--ink);outline:none}
+.ch__search-input::placeholder{color:var(--muted)}
+
 /* Systems screen (Recla Reels / SEO / Web / Reklam / Consultant) */
 .sys{display:flex;flex-direction:column;height:100%}
 .sys__header{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 4px}
@@ -749,6 +773,31 @@ input{outline:none}
            IDs preserved for backward-compat (goCatalog → drawer, goSettings → settings,
            composerInput / composerSend → new chat send handler).
            ========================================================= -->
+      <!-- Chats (Recla) — Claude.ai iPhone Chats pattern -->
+      <section class="screen" data-screen="chats">
+        <div class="ch">
+          <header class="ch__top">
+            <button class="iconbtn" id="chatsMenuBtn" aria-label="Menü">
+              <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg>
+            </button>
+            <h2 class="ch__title">Chats</h2>
+            <button class="iconbtn" id="chatsFilterBtn" aria-label="Filtre" disabled>
+              <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.5 10 19 14 21 14 12.5 22 3"/></svg>
+            </button>
+          </header>
+          <div class="ch__list" id="chatsList">
+            <div class="ch__empty" id="chatsEmpty">Sohbet yok. Aşağıdan "+ Yeni sohbet" ile başla.</div>
+          </div>
+          <button class="ch__new" id="chatsNewBtn" type="button">
+            <span class="ch__new-plus">+</span> Yeni sohbet
+          </button>
+          <div class="ch__search">
+            <svg viewBox="0 0 24 24" class="ch__search-icon"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
+            <input class="ch__search-input" placeholder="Search" disabled />
+          </div>
+        </div>
+      </section>
+
       <section class="screen" data-screen="home">
         <div class="rc-home">
           <header class="rc-home__top">
@@ -1096,6 +1145,7 @@ function showScreen(name){
   screens.forEach(s => s.classList.toggle("is-active", s.dataset.screen === name));
   document.querySelectorAll("#devbar [data-jump]").forEach(b => b.classList.toggle("is-active", b.dataset.jump === name));
   if(name === "home"){ renderHome(); /* startChatFlow removed — live Claude chat takes over via rc-comp */ }
+  if(name === "chats"){ renderChats(); }
   if(name === "catalog"){ renderCatalog(); }
   if(name === "settings"){ renderSettings(); }
   if(name === "systems"){ renderSystems(); }
@@ -1157,6 +1207,140 @@ function renderSystems(){
 // Apply persisted system on boot
 applySystem(currentSystem().id);
 window.applySystem = applySystem;
+
+/* ---------- Chat sessions (Recla → Chats list) ---------- */
+function reclaSessionId(){ try { return localStorage.getItem("recla.session_id") || null; } catch { return null; } }
+function setReclaSessionId(id){
+  try {
+    if (id) localStorage.setItem("recla.session_id", id);
+    else localStorage.removeItem("recla.session_id");
+  } catch {}
+  window.RECLA = Object.assign(window.RECLA || {}, { currentSessionId: id || null });
+}
+
+function fmtRelativeTime(iso){
+  const d = new Date(iso);
+  const now = Date.now();
+  const diff = Math.max(0, now - d.getTime());
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return "şimdi";
+  if (m < 60) return `${m} dk önce`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} sa önce`;
+  const days = Math.floor(h / 24);
+  if (days < 7) return `${days} gün önce`;
+  return d.toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
+}
+
+async function reclaApi(path, opts = {}){
+  const R = window.RECLA;
+  if (!R?.supabase) throw new Error("Recla offline");
+  const { data: { session } } = await R.supabase.auth.getSession();
+  if (!session) throw new Error("Oturum yok");
+  const url = (localStorage.getItem("recla.supabase_url") || window.CONFIG?.BACKEND?.SUPABASE_URL || "").replace(/\/$/, "");
+  const key = localStorage.getItem("recla.supabase_anon_key") || window.CONFIG?.BACKEND?.SUPABASE_ANON_KEY;
+  const resp = await fetch(`${url}/functions/v1/claude-proxy${path}`, {
+    method: opts.method || "GET",
+    headers: {
+      "Authorization": `Bearer ${session.access_token}`,
+      "apikey": key,
+      "Content-Type": "application/json",
+      ...(opts.headers || {}),
+    },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${(await resp.text()).slice(0, 200)}`);
+  return resp.json();
+}
+
+async function renderChats(){
+  const list = document.getElementById("chatsList");
+  const empty = document.getElementById("chatsEmpty");
+  if (!list) return;
+  // Loading state
+  list.innerHTML = '<div class="ch__empty">Yükleniyor…</div>';
+  let sessions = [];
+  try {
+    const { sessions: s } = await reclaApi("/chat/sessions");
+    sessions = s || [];
+  } catch (e) {
+    list.innerHTML = `<div class="ch__empty">Sohbetler yüklenemedi: ${String(e.message || e)}</div>`;
+    return;
+  }
+  if (!sessions.length) {
+    list.innerHTML = '<div class="ch__empty">Sohbet yok. Aşağıdan "+ Yeni sohbet" ile başla.</div>';
+    return;
+  }
+  const activeId = reclaSessionId();
+  list.innerHTML = sessions.map(s => `
+    <button class="ch__row" data-session-id="${s.id}" type="button">
+      <span class="ch__row-body">
+        <span class="ch__row-title">${(s.title || "Yeni sohbet").replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</span>
+        <span class="ch__row-time">${fmtRelativeTime(s.updated_at || s.created_at)}</span>
+      </span>
+      <svg class="ch__row-arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  `).join("");
+  list.querySelectorAll("[data-session-id]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.sessionId;
+      setReclaSessionId(id);
+      await loadSessionIntoHome(id);
+      showScreen("home");
+    });
+  });
+}
+window.renderChats = renderChats;
+
+async function loadSessionIntoHome(sessionId){
+  const stream = document.getElementById("rc-stream");
+  const hero = document.getElementById("rc-hero");
+  if (!stream) return;
+  stream.innerHTML = "";
+  try {
+    const { messages } = await reclaApi(`/chat/sessions/${sessionId}`);
+    if (!messages || messages.length === 0) return;
+    hero?.classList.add("is-collapsed");
+    for (const m of messages) {
+      if (m.role === "user" && m.content) {
+        const b = document.createElement("div");
+        b.className = "rc-bub rc-u";
+        b.textContent = m.content;
+        stream.appendChild(b);
+      } else if (m.role === "assistant" && m.content) {
+        const b = document.createElement("div");
+        b.className = "rc-bub rc-a";
+        b.textContent = m.content;
+        stream.appendChild(b);
+      }
+      // tool/tool_results omitted from history view; still in DB
+    }
+    stream.scrollTop = stream.scrollHeight;
+  } catch (e) {
+    console.warn("[recla] loadSessionIntoHome failed", e);
+  }
+}
+window.loadSessionIntoHome = loadSessionIntoHome;
+
+// Hook chats screen buttons
+document.addEventListener("DOMContentLoaded", () => {
+  const menuBtn = document.getElementById("chatsMenuBtn");
+  if (menuBtn) menuBtn.addEventListener("click", () => {
+    // Open drawer (uses the same intercept as goCatalog)
+    const burger = document.getElementById("goCatalog");
+    if (burger) burger.click();
+  });
+  const newBtn = document.getElementById("chatsNewBtn");
+  if (newBtn) newBtn.addEventListener("click", () => {
+    // Fresh session: clear current id + clear stream + go home
+    setReclaSessionId(null);
+    const stream = document.getElementById("rc-stream");
+    if (stream) stream.innerHTML = "";
+    const hero = document.getElementById("rc-hero");
+    if (hero) hero.classList.remove("is-collapsed");
+    showScreen("home");
+  });
+});
 
 /* ---------- Recla glyph mood controller ---------- */
 const RECLA_GLYPH_MODES = ["idle", "thinking", "search", "tool", "stress", "error", "sleep"];
@@ -1303,6 +1487,14 @@ function renderHome(){
   const lang = t();
   const ci = document.getElementById("composerInput");
   if (ci) ci.placeholder = "Reader Claud'a yaz...";
+
+  // If a session is selected (drawer tap or localStorage), hydrate its
+  // history into the stream so the owner picks up where they left off.
+  const stream = document.getElementById("rc-stream");
+  const sid = (typeof reclaSessionId === "function") ? reclaSessionId() : null;
+  if (sid && stream && stream.childElementCount === 0 && typeof loadSessionIntoHome === "function") {
+    loadSessionIntoHome(sid);
+  }
 }
 
 const chat = document.getElementById("chat");
@@ -2844,6 +3036,10 @@ function el(tag, cls){
           const sheet = document.getElementById('rc-cs');
           if (sheet) sheet.hidden = false;
         }
+      } else if (target === 'home') {
+        // Drawer "Recla" → Chats list (Claude.ai iPhone pattern).
+        // Owner picks a past session or taps "+ Yeni sohbet" → home loads.
+        if (typeof window.showScreen === 'function') window.showScreen('chats');
       } else if (target === 'raporlar') {
         // Google Sheets reports — v1.5 scope, placeholder for now
         alert("Raporlar (Google Sheets) v1.5'te geliyor. Reader Claud'a 'bu haftaki performansı excel olarak ver' yazınca n8n Google Sheets API ile rapor üretip link döndürecek.");
@@ -3084,6 +3280,7 @@ function el(tag, cls){
       const { data: { session } } = await R.supabase.auth.getSession();
       if (!session) throw new Error('Oturum yok — tekrar giriş yap.');
 
+      const currentSessionId = (typeof reclaSessionId === 'function') ? reclaSessionId() : null;
       const resp = await fetch(`${supaUrl.replace(/\/$/, '')}/functions/v1/claude-proxy/chat`, {
         method: 'POST',
         headers: {
@@ -3092,8 +3289,12 @@ function el(tag, cls){
           'Content-Type': 'application/json',
           'Accept': 'text/event-stream',
         },
-        body: JSON.stringify({ content: text, n8n_base: n8nBase }),
+        body: JSON.stringify({ content: text, n8n_base: n8nBase, session_id: currentSessionId }),
       });
+      // Edge function echoes the (possibly new) session_id back in a custom
+      // header so cross-device sync stays consistent. Persist it.
+      const echoSession = resp.headers.get('x-recla-session-id');
+      if (echoSession && typeof setReclaSessionId === 'function') setReclaSessionId(echoSession);
       if (!resp.ok) {
         const errText = await resp.text();
         throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 200)}`);
