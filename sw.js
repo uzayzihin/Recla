@@ -1,6 +1,6 @@
 // Recla service worker — cache-first for shell, network-first for API.
 // Bump CACHE when you ship a new HTML.
-const CACHE = 'recla-shell-v15';
+const CACHE = 'recla-shell-v16';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
