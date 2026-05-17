@@ -607,6 +607,8 @@ input{outline:none}
 .rc-hero.is-collapsed .rc-mark{font-size:18px}
 .rc-hero-name{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:22px;letter-spacing:-.01em;color:var(--ink);transition:font-size .3s ease}
 .rc-hero.is-collapsed .rc-hero-name{font-size:14px;font-weight:600}
+.rc-hero-sub{font-family:'Inter',system-ui,sans-serif;font-size:13px;color:var(--ink);opacity:.7;font-weight:500;letter-spacing:.01em;transition:font-size .3s ease}
+.rc-hero.is-collapsed .rc-hero-sub{display:none}
 .rc-hero-meta{font-size:11px;color:var(--muted);font-weight:500}
 .rc-hero.is-collapsed .rc-hero-meta{display:none}
 .rc-stream{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
@@ -688,12 +690,13 @@ input{outline:none}
           </header>
           <div class="rc-hero" id="rc-hero">
             <div class="rc-mark" aria-hidden="true">✱</div>
-            <div class="rc-hero-name">Reader Claud</div>
+            <div class="rc-hero-name" id="rc-hero-name">Recla</div>
+            <div class="rc-hero-sub">Reader Claud Satış Robotu</div>
             <div class="rc-hero-meta">Claude online</div>
           </div>
           <div class="rc-stream" id="rc-stream"></div>
           <form class="rc-comp" id="rc-comp" autocomplete="off">
-            <input class="rc-msg" id="composerInput" placeholder="Chat with Recla" autocomplete="off" autocapitalize="sentences" spellcheck="false" />
+            <input class="rc-msg" id="composerInput" placeholder="Reader Claud'a yaz..." autocomplete="off" autocapitalize="sentences" spellcheck="false" />
             <div class="rc-comp-row">
               <button class="rc-plus" id="rc-plus" type="button" aria-label="Ekle">+</button>
               <span class="rc-model-pill">Opus 4.7 Adaptive</span>
@@ -1122,7 +1125,7 @@ function renderHome(){
   // guard against them so a stale theme/config doesn't crash the screen.
   const lang = t();
   const ci = document.getElementById("composerInput");
-  if (ci) ci.placeholder = (window.RECLA?.live ? "Chat with Recla" : "Chat with Recla");
+  if (ci) ci.placeholder = "Reader Claud'a yaz...";
 }
 
 const chat = document.getElementById("chat");
@@ -2617,25 +2620,26 @@ function el(tag, cls){
     <header class="rc-d-head">Recla</header>
     <nav class="rc-d-nav">
       <button data-rc-d-nav="home" type="button">
-        <svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
-        Anasayfa
+        <svg viewBox="0 0 24 24"><path d="M12 3l9 9-2 1v8h-5v-6h-4v6H5v-8l-2-1z"/></svg>
+        Recla
       </button>
-      <button data-rc-d-nav="convos" type="button">
-        <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-        Sohbetler
-        <span id="rc-d-badge" class="rc-d-pill" hidden></span>
+      <button data-rc-d-nav="robots" type="button">
+        <svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="2"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="2" y1="13" x2="4" y2="13"/><line x1="20" y1="13" x2="22" y2="13"/></svg>
+        Reader Claud
       </button>
       <button data-rc-d-nav="raporlar" type="button">
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/><line x1="15" y1="9" x2="15" y2="21"/></svg>
         Raporlar
       </button>
-      <button data-rc-d-nav="catalog" type="button">
-        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-        Katalog
+      <button data-rc-d-nav="systems" type="button">
+        <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Sistemler
+        <span class="rc-d-pill" id="rc-d-system-pill">Consultant</span>
       </button>
-      <button data-rc-d-nav="settings" type="button">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        Ayarlar
+      <button data-rc-d-nav="customers" type="button">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Müşteriler
+        <span id="rc-d-badge" class="rc-d-pill" hidden></span>
       </button>
     </nav>
     <div class="rc-d-section" id="rc-d-recents-head" hidden>Son sohbetler</div>
@@ -2648,7 +2652,7 @@ function el(tag, cls){
           <span class="rc-d-uemail" id="rc-d-uemail">Recla'ya bağlan →</span>
         </span>
       </button>
-      <button class="rc-d-newscan" id="rc-d-newscan" type="button">+ Yeni tarama</button>
+      <button class="rc-d-newscan" id="rc-d-newscan" type="button">+ Yeni iş</button>
     </footer>
   </aside>
 </div>
@@ -2708,6 +2712,15 @@ function el(tag, cls){
       } else if (target === 'raporlar') {
         // Google Sheets reports — v1.5 scope, placeholder for now
         alert("Raporlar (Google Sheets) v1.5'te geliyor. Reader Claud'a 'bu haftaki performansı excel olarak ver' yazınca n8n Google Sheets API ile rapor üretip link döndürecek.");
+      } else if (target === 'robots') {
+        // Active/passive Recla robots list — v1.5 scope
+        alert("Reader Claud robotları — v1.5'te aktif/pasif robot listesi gelecek. Her robot = bir kampanya/segment/iş. Şimdilik tek robot: ana Reader Claud sohbeti.");
+      } else if (target === 'systems') {
+        // System switcher — v1 scope but UI not built yet, coming next tur
+        alert("Sistemler — Reels / SEO / Web / Reklam / Consultant. Default: Recla Consultant. Sistem değiştirici UI sıradaki commit'te geliyor.");
+      } else if (target === 'customers') {
+        // Recla-buyer pipeline (Dispatch) — v1.5
+        alert("Müşteriler — Recla'yı satın almak isteyen lead pipeline'ı. v1.5'te Reader Claud'un sahibe getirdiği müşteriler burada listelenecek.");
       } else if (typeof window.showScreen === 'function') {
         window.showScreen(target);
       } else {
