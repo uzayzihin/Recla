@@ -39,6 +39,9 @@
   html.rc-standalone #rc-install { display: none; }
   /* Hide the dev jump bar when installed — the drawer is the real nav in standalone. */
   html.rc-standalone #devbar { display: none; }
+  /* Production: hide dev nav unless explicitly enabled via localStorage.recla.dev = "1" */
+  html:not(.rc-dev) #devbar { display: none; }
+  html:not(.rc-dev) #rc-scan { display: none; }
 </style>
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="icon" type="image/svg+xml" href="/icon.svg" />
@@ -878,6 +881,11 @@ input{outline:none}
    - vanilla, no framework
    ========================================================= */
 
+// Production / dev mode toggle. Devbar + floating CTAs only show when
+// localStorage.recla.dev === "1" — toggle in DevTools console:
+//   localStorage.setItem('recla.dev','1'); location.reload();
+try { if (localStorage.getItem('recla.dev') === '1') document.documentElement.classList.add('rc-dev'); } catch {}
+
 window.CONFIG = {
   // Recla backend — public anon key, RLS protects the DB. Safe to ship.
   BACKEND: {
@@ -1113,12 +1121,13 @@ function currentSystem(){
 function applySystem(id){
   const sys = RECLA_SYSTEMS.find(s => s.id === id) || RECLA_SYSTEMS[0];
   try { localStorage.setItem("recla:system", sys.id); } catch {}
-  // Hero top line: "Recla" or "Recla SEO"
+  // v1: hero top line is always "Recla" (Sistemler locked, system suffix won't show).
+  // v1.5+ will dynamically inject sys.suffix per active system.
   const heroName = document.getElementById("rc-hero-name");
-  if (heroName) heroName.textContent = sys.suffix ? `Recla ${sys.suffix}` : "Recla";
-  // Drawer pill
+  if (heroName) heroName.textContent = "Recla";
+  // Drawer pill — v1 shows lock; v1.5+ will surface sys.suffix.
   const pill = document.getElementById("rc-d-system-pill");
-  if (pill) pill.textContent = sys.suffix || "Consultant";
+  if (pill) pill.textContent = "🔒";
   // Expose for the rest of the app
   window.RECLA = Object.assign(window.RECLA || {}, { system: sys.id, systemName: sys.name });
 }
@@ -2844,6 +2853,9 @@ function el(tag, cls){
       } else if (target === 'customers') {
         // Recla-buyer pipeline (Dispatch) — v1.5
         alert("Müşteriler — Recla'yı satın almak isteyen lead pipeline'ı. v1.5'te Reader Claud'un sahibe getirdiği müşteriler burada listelenecek.");
+      } else if (target === 'systems') {
+        // v1: Sistemler locked. Sistem switcher v1.5+ scope.
+        alert("Sistemler 🔒 — v1.5'te açılıyor. Recla Reels / SEO / Web / Reklam / Consultant arası geçiş yapabileceksin.");
       } else if (typeof window.showScreen === 'function') {
         window.showScreen(target);
       } else {
