@@ -598,6 +598,43 @@ input{outline:none}
 .divider{height:1px;background:var(--hairline);margin:10px 0}
 .hidden{display:none !important}
 
+/* ---------- Claude-driven home (rc-*) ---------- */
+.rc-home{display:flex;flex-direction:column;height:100%;background:var(--bg)}
+.rc-home__top{padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:3}
+.rc-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:160px;transition:flex .3s ease,min-height .3s ease,padding .3s ease}
+.rc-hero.is-collapsed{flex:0;min-height:0;padding:6px 16px 8px;flex-direction:row;gap:8px;justify-content:flex-start;border-bottom:1px solid var(--hairline)}
+.rc-mark{font-size:34px;color:var(--accent);line-height:1;transition:font-size .3s ease;font-weight:300}
+.rc-hero.is-collapsed .rc-mark{font-size:18px}
+.rc-hero-name{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:22px;letter-spacing:-.01em;color:var(--ink);transition:font-size .3s ease}
+.rc-hero.is-collapsed .rc-hero-name{font-size:14px;font-weight:600}
+.rc-hero-meta{font-size:11px;color:var(--muted);font-weight:500}
+.rc-hero.is-collapsed .rc-hero-meta{display:none}
+.rc-stream{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.rc-stream:empty{padding:0}
+.rc-stream .rc-bub{max-width:88%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.5;word-wrap:break-word;white-space:pre-wrap;animation:rcBubIn .2s ease both}
+.rc-stream .rc-bub.rc-u{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
+.rc-stream .rc-bub.rc-a{align-self:flex-start;background:var(--surface);color:var(--ink);border-bottom-left-radius:4px;border:1px solid var(--hairline)}
+.rc-stream .rc-tool{align-self:flex-start;font-size:12px;color:var(--muted);padding:5px 11px;background:rgba(0,0,0,.04);border-radius:99px;display:inline-flex;align-items:center;gap:6px;animation:rcBubIn .2s ease both}
+.rc-stream .rc-tool::before{content:"●";color:var(--accent);animation:rcPulse 1.2s infinite}
+.rc-stream .rc-tool.rc-tool-done::before{content:"✓";color:var(--live);animation:none}
+.rc-stream .rc-tool.rc-tool-err{color:#c0392b;background:rgba(192,57,43,.08)}
+.rc-stream .rc-tool.rc-tool-err::before{content:"✗";color:#c0392b;animation:none}
+.rc-stream .rc-thinking{align-self:flex-start;font-size:12px;color:var(--muted);font-style:italic;padding:6px 12px;opacity:.7;line-height:1.5;max-width:88%;white-space:pre-wrap}
+.rc-stream .rc-error{align-self:center;font-size:12px;color:#c0392b;padding:6px 12px;background:rgba(192,57,43,.08);border-radius:8px}
+@keyframes rcBubIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.rc-comp{padding:6px 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--bg);border-top:1px solid var(--hairline)}
+.rc-msg{width:100%;box-sizing:border-box;padding:10px 4px;border:0;background:transparent;font-family:inherit;font-size:16px;color:var(--ink);outline:none}
+.rc-msg::placeholder{color:var(--muted)}
+.rc-comp-row{display:flex;align-items:center;gap:8px;padding:2px 0}
+.rc-plus,.rc-mic,.rc-send{border:0;cursor:pointer;padding:0;display:grid;place-items:center;border-radius:50%;color:var(--ink);font-family:inherit}
+.rc-plus{background:var(--surface);border:1px solid var(--hairline);width:30px;height:30px;font-size:20px;font-weight:300;line-height:1}
+.rc-mic{background:var(--surface);border:1px solid var(--hairline);width:30px;height:30px}
+.rc-mic svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rc-model-pill{flex:1;font-size:12px;color:var(--muted);padding:4px 12px;background:var(--surface);border:1px solid var(--hairline);border-radius:99px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-send{background:var(--ink);color:var(--bg);width:32px;height:32px}
+.rc-send svg{width:14px;height:14px;stroke:var(--bg);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rc-send[disabled]{opacity:.5;cursor:default}
+
 </style>
 </head>
 <body>
@@ -632,31 +669,42 @@ input{outline:none}
       </section>
 
       <!-- Home -->
+      <!-- =========================================================
+           HOME — Claude-driven minimal layout.
+           Hero collapses to a slim top strip once the conversation starts.
+           Composer streams text + tool events from /functions/v1/claude-proxy/chat.
+           IDs preserved for backward-compat (goCatalog → drawer, goSettings → settings,
+           composerInput / composerSend → new chat send handler).
+           ========================================================= -->
       <section class="screen" data-screen="home">
-        <div class="home">
-          <div class="home__header">
-            <button class="iconbtn" id="goCatalog" aria-label="Katalog">
+        <div class="rc-home">
+          <header class="rc-home__top">
+            <button class="iconbtn" id="goCatalog" aria-label="Menü">
               <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg>
             </button>
-            <div class="home__title">
-              <span class="home__title-name" id="assistantName">Reader Claud</span>
-              <span class="home__title-meta" id="onlineMeta">Online</span>
-            </div>
-            <button class="iconbtn" id="goSettings" aria-label="Ayarlar">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <button class="iconbtn" id="goSettings" aria-label="Geçici sohbet">
+              <svg viewBox="0 0 24 24"><path d="M9 21h6M8 17a4 4 0 0 1-4-4V8a8 8 0 0 1 16 0v5a4 4 0 0 1-4 4z"/><circle cx="9" cy="11" r="0.6" fill="currentColor"/><circle cx="15" cy="11" r="0.6" fill="currentColor"/></svg>
             </button>
+          </header>
+          <div class="rc-hero" id="rc-hero">
+            <div class="rc-mark" aria-hidden="true">✱</div>
+            <div class="rc-hero-name">Reader Claud</div>
+            <div class="rc-hero-meta">Claude online</div>
           </div>
-          <div class="counter" id="counter"></div>
-          <div class="chat" id="chat"></div>
-          <div class="composer">
-            <div class="composer__bar">
-              <button class="composer__plus" aria-label="Ek">+</button>
-              <input class="composer__input" id="composerInput" placeholder="Dispatch any task" />
-              <button class="composer__send" id="composerSend" aria-label="Gönder">
-                <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          <div class="rc-stream" id="rc-stream"></div>
+          <form class="rc-comp" id="rc-comp" autocomplete="off">
+            <input class="rc-msg" id="composerInput" placeholder="Chat with Recla" autocomplete="off" autocapitalize="sentences" spellcheck="false" />
+            <div class="rc-comp-row">
+              <button class="rc-plus" id="rc-plus" type="button" aria-label="Ekle">+</button>
+              <span class="rc-model-pill">Opus 4.7 Adaptive</span>
+              <button class="rc-mic" id="rc-mic" type="button" aria-label="Mikrofon">
+                <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3"/></svg>
+              </button>
+              <button class="rc-send" id="composerSend" type="submit" aria-label="Gönder">
+                <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="6" y2="9"/><line x1="3" y1="12" x2="6" y2="15"/><line x1="9" y1="9" x2="9" y2="15"/><line x1="13" y1="7" x2="13" y2="17"/><line x1="17" y1="9" x2="17" y2="15"/><line x1="21" y1="11" x2="21" y2="13"/></svg>
               </button>
             </div>
-          </div>
+          </form>
         </div>
       </section>
 
@@ -936,7 +984,7 @@ const screens = document.querySelectorAll(".screen");
 function showScreen(name){
   screens.forEach(s => s.classList.toggle("is-active", s.dataset.screen === name));
   document.querySelectorAll("#devbar [data-jump]").forEach(b => b.classList.toggle("is-active", b.dataset.jump === name));
-  if(name === "home"){ renderHome(); startChatFlow(); }
+  if(name === "home"){ renderHome(); /* startChatFlow removed — live Claude chat takes over via rc-comp */ }
   if(name === "catalog"){ renderCatalog(); }
   if(name === "settings"){ renderSettings(); }
   if(name === "onboarding"){ renderOnboardingStep(); }
@@ -1069,13 +1117,12 @@ function finishOnboarding(){
 
 /* ---------- Home ---------- */
 function renderHome(){
+  // Claude-driven home replaces the mock title bar + counter + composer.
+  // Legacy elements (#assistantName, #onlineMeta, #counter) no longer exist;
+  // guard against them so a stale theme/config doesn't crash the screen.
   const lang = t();
-  document.getElementById("assistantName").textContent = CONFIG.ASSISTANT_NAME;
-  const onlineMeta = document.getElementById("onlineMeta");
-  onlineMeta.textContent = S.robotActive ? lang.online : lang.paused;
-  onlineMeta.classList.toggle("is-off", !S.robotActive);
-  document.getElementById("counter").innerHTML = lang.counter(CONFIG.LIVE_COUNTERS);
-  document.getElementById("composerInput").placeholder = lang.composerPh;
+  const ci = document.getElementById("composerInput");
+  if (ci) ci.placeholder = (window.RECLA?.live ? "Chat with Recla" : "Chat with Recla");
 }
 
 const chat = document.getElementById("chat");
@@ -1553,8 +1600,9 @@ function el(tag, cls){
   const skip = params.get("skip") === "1";
   const forced = params.get("screen");
   if(forced){ showScreen(forced); return; }
-  if(skip || S.onboarded){ showScreen("home"); }
-  else { showScreen("onboarding"); }
+  // Onboarding wizard removed — Claude handles first-time setup conversationally
+  // via the recla_update_owner tool when the owner row has missing fields.
+  showScreen("home");
 })();
 </script>
 <!-- =========================================================
@@ -2577,6 +2625,10 @@ function el(tag, cls){
         Sohbetler
         <span id="rc-d-badge" class="rc-d-pill" hidden></span>
       </button>
+      <button data-rc-d-nav="raporlar" type="button">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/><line x1="15" y1="9" x2="15" y2="21"/></svg>
+        Raporlar
+      </button>
       <button data-rc-d-nav="catalog" type="button">
         <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
         Katalog
@@ -2653,6 +2705,9 @@ function el(tag, cls){
           const sheet = document.getElementById('rc-cs');
           if (sheet) sheet.hidden = false;
         }
+      } else if (target === 'raporlar') {
+        // Google Sheets reports — v1.5 scope, placeholder for now
+        alert("Raporlar (Google Sheets) v1.5'te geliyor. Reader Claud'a 'bu haftaki performansı excel olarak ver' yazınca n8n Google Sheets API ile rapor üretip link döndürecek.");
       } else if (typeof window.showScreen === 'function') {
         window.showScreen(target);
       } else {
@@ -2777,6 +2832,247 @@ function el(tag, cls){
   // Run on load + on hydration (some shortcuts only make sense in live mode)
   if (document.readyState === 'complete') handleAppShortcut();
   else window.addEventListener('load', handleAppShortcut);
+})();
+</script>
+
+<!-- =========================================================
+     Reader Claud chat — POST /functions/v1/claude-proxy/chat (SSE)
+     - Streams text + thinking + tool indicators into #rc-stream
+     - Persists history server-side (chat_messages table)
+     - Collapses hero on first user message
+     - Mock mode: friendly prompt to /#/connect
+     ========================================================= -->
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const form = $('rc-comp');
+  const input = $('composerInput');
+  const sendBtn = $('composerSend');
+  const stream = $('rc-stream');
+  const hero = $('rc-hero');
+  if (!form || !input || !stream) return;
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+  function appendBubble(role, text, opts = {}) {
+    const div = document.createElement('div');
+    div.className = `rc-bub rc-${role === 'user' ? 'u' : 'a'}`;
+    if (opts.placeholder) div.dataset.placeholder = '1';
+    div.textContent = text;
+    stream.appendChild(div);
+    stream.scrollTop = stream.scrollHeight;
+    return div;
+  }
+  function appendThinking() {
+    const div = document.createElement('div');
+    div.className = 'rc-thinking';
+    div.textContent = '✱ Düşünüyor…';
+    stream.appendChild(div);
+    stream.scrollTop = stream.scrollHeight;
+    return div;
+  }
+  function appendTool(name) {
+    const friendly = ({
+      web_search: '🌐 internet araştırıyor',
+      recla_search_leads: '🔍 lead arıyor',
+      recla_get_leads: '📋 lead havuzundan çekiyor',
+      recla_get_lead_detail: '👁 lead detayına bakıyor',
+      recla_draft_reply: '✍️ cevap draft ediyor',
+      recla_send_batch: '📤 batch hazırlıyor (onay bekleyecek)',
+      recla_send_reply: '📤 mesaj hazırlıyor (onay bekleyecek)',
+      recla_approve_batch: '✓ batch onayını işliyor',
+      recla_get_pending: '📋 onay kuyruğuna bakıyor',
+      recla_mark_lead: '🏷 lead status güncelliyor',
+      recla_update_owner: '⚙️ profilini güncelliyor',
+      recla_get_stats: '📊 istatistikleri çekiyor',
+    })[name] || `${name} çalışıyor`;
+    const div = document.createElement('div');
+    div.className = 'rc-tool';
+    div.dataset.toolName = name;
+    div.textContent = friendly;
+    stream.appendChild(div);
+    stream.scrollTop = stream.scrollHeight;
+    return div;
+  }
+  function appendError(msg) {
+    const div = document.createElement('div');
+    div.className = 'rc-error';
+    div.textContent = msg;
+    stream.appendChild(div);
+    stream.scrollTop = stream.scrollHeight;
+  }
+
+  let busy = false;
+
+  async function send(text) {
+    if (busy) return;
+    if (!text.trim()) return;
+    const R = window.RECLA;
+    if (!R?.live || !R.supabase) {
+      appendBubble('user', text);
+      appendError("Reader Claud canlı değil. Sağ üst köşeden veya /#/connect üzerinden Supabase'e bağlanmalısın.");
+      hero?.classList.add('is-collapsed');
+      input.value = '';
+      return;
+    }
+
+    busy = true;
+    sendBtn.disabled = true;
+    hero?.classList.add('is-collapsed');
+    appendBubble('user', text);
+    input.value = '';
+
+    const supaUrl = localStorage.getItem('recla.supabase_url');
+    const supaKey = localStorage.getItem('recla.supabase_anon_key');
+    const n8nBase = localStorage.getItem('recla.n8n_webhook_base') || undefined;
+
+    let currentAssistantBub = null;
+    let thinkingEl = null;
+    const activeToolEls = new Map();
+
+    try {
+      const { data: { session } } = await R.supabase.auth.getSession();
+      if (!session) throw new Error('Oturum yok — tekrar giriş yap.');
+
+      const resp = await fetch(`${supaUrl.replace(/\/$/, '')}/functions/v1/claude-proxy/chat`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'apikey': supaKey,
+          'Content-Type': 'application/json',
+          'Accept': 'text/event-stream',
+        },
+        body: JSON.stringify({ content: text, n8n_base: n8nBase }),
+      });
+      if (!resp.ok) {
+        const errText = await resp.text();
+        throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 200)}`);
+      }
+      if (!resp.body) throw new Error('SSE stream yok');
+
+      const reader = resp.body.getReader();
+      const dec = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += dec.decode(value, { stream: true });
+        const blocks = buffer.split('\n\n');
+        buffer = blocks.pop() ?? '';
+        for (const block of blocks) {
+          if (!block.trim()) continue;
+          let evtType = '', dataStr = '';
+          for (const line of block.split('\n')) {
+            if (line.startsWith('event: ')) evtType = line.slice(7).trim();
+            else if (line.startsWith('data: ')) dataStr += line.slice(6);
+          }
+          if (!evtType) continue;
+          let data = {};
+          try { data = dataStr ? JSON.parse(dataStr) : {}; } catch { data = { raw: dataStr }; }
+
+          switch (evtType) {
+            case 'text_start':
+              currentAssistantBub = appendBubble('assistant', '');
+              break;
+            case 'text':
+              if (!currentAssistantBub) currentAssistantBub = appendBubble('assistant', '');
+              currentAssistantBub.textContent += data.delta || '';
+              stream.scrollTop = stream.scrollHeight;
+              break;
+            case 'thinking_start':
+              thinkingEl = appendThinking();
+              break;
+            case 'thinking':
+              if (!thinkingEl) thinkingEl = appendThinking();
+              if (thinkingEl.textContent === '✱ Düşünüyor…') thinkingEl.textContent = '';
+              thinkingEl.textContent += data.delta || '';
+              stream.scrollTop = stream.scrollHeight;
+              break;
+            case 'tool_use_start':
+              {
+                const el = appendTool(data.name);
+                activeToolEls.set(data.id, el);
+              }
+              break;
+            case 'tool_running':
+              // Already shown via tool_use_start
+              break;
+            case 'tool_result':
+              {
+                const el = activeToolEls.get(data.id);
+                if (el) {
+                  el.classList.add(data.is_error ? 'rc-tool-err' : 'rc-tool-done');
+                }
+                // For next assistant text, start a fresh bubble
+                currentAssistantBub = null;
+              }
+              break;
+            case 'paused':
+              // server-side tool resumed — visual hint optional
+              break;
+            case 'done':
+              currentAssistantBub = null;
+              thinkingEl = null;
+              break;
+            case 'error':
+              appendError(data.message || 'Bilinmeyen hata');
+              break;
+            case 'close':
+              break;
+          }
+        }
+      }
+    } catch (e) {
+      appendError(String(e?.message || e));
+    } finally {
+      busy = false;
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    send(input.value);
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      send(input.value);
+    }
+  });
+
+  // Microphone — Web Speech API native dictation; falls back gracefully
+  const mic = $('rc-mic');
+  if (mic && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null, listening = false;
+    mic.addEventListener('click', () => {
+      if (listening) { rec?.stop(); return; }
+      rec = new SR();
+      rec.lang = 'tr-TR';
+      rec.interimResults = true;
+      rec.continuous = false;
+      listening = true;
+      mic.style.background = 'var(--accent)';
+      mic.style.color = '#fff';
+      rec.onresult = (e) => {
+        let txt = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) txt += e.results[i][0].transcript;
+        input.value = txt;
+      };
+      rec.onend = () => { listening = false; mic.style.background = ''; mic.style.color = ''; };
+      rec.start();
+    });
+  } else if (mic) {
+    mic.title = 'Web Speech API desteklenmiyor';
+  }
+
+  // Plus button — placeholder for "Add to chat" sheet (v1.5)
+  $('rc-plus')?.addEventListener('click', () => {
+    alert("'+' menüsü v1.5'te gelecek (dosya ekle, hızlı eylemler, web search toggle). Şu an sadece konuş — Claude tool'ları otomatik kullanır.");
+  });
 })();
 </script>
 

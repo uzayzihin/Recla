@@ -4,22 +4,29 @@
 //   POST /draft     body: { lead_id, batch_id?, tone? }            -> { content }
 //   POST /score     body: { lead_id }                              -> { score, reasoning, segment }
 //   POST /reply     body: { lead_id, incoming_text }               -> { content, next_state }
+//   POST /chat      body: { content: string, n8n_base?: string }   -> text/event-stream (SSE)
 //
 // Authentication: Supabase user JWT in Authorization header. We resolve the
 // owner row via auth.uid() -> owners.auth_user_id, then load owner context
 // (icp, package_summary, tone) and the lead row, and call Claude with prompt
 // caching on the owner context block.
 //
+// /chat uses Claude Opus 4.7 with adaptive thinking + native web search
+// + 9 custom Recla tools, and streams events back over SSE so the front-end
+// can render text deltas, tool indicators, and thinking summaries live.
+//
 // Env:
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY    (server-side privileged access)
 //   ANTHROPIC_API_KEY
 //   CLAUDE_MODEL          default 'claude-sonnet-4-6'
-//   CLAUDE_MODEL_HEAVY    default 'claude-opus-4-7'   (used for score + reply)
+//   CLAUDE_MODEL_HEAVY    default 'claude-opus-4-7'   (used for score + reply + chat)
+//   N8N_WEBHOOK_BASE      optional; chat tools that touch n8n fall back to it
+//                         when the request body doesn't carry n8n_base.
 //
 // Deno runtime (Supabase Edge Functions).
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.39.0";
+import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.65.0";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -223,6 +230,599 @@ Mesajın sonuna [OWNER] etiketi koy — sahip ekrandan görüp manuel devralır.
 
 ŞİMDİ — owner context + lead bilgisi + konuşma geçmişi + son gelen mesajı al, cevap yaz. Sadece cevabı döndür, ek açıklama yok.`;
 
+// =========================================================
+// /chat endpoint — Reader Claud, the Claude-driven home
+// Opus 4.7 + adaptive thinking + native web search + 9 custom tools, SSE stream.
+// =========================================================
+
+const chatSystem = `Sen Reader Claud'sun — Recla SaaS'ının içinde, küçük işletme sahibinin satış asistanısın.
+
+Sahip seninle Türkçe konuşur, sen tool'larla çözersin. Tek bir konuşma yüzeyi: sahip sana ne söylerse onu yaparsın veya sorgulayıp eksiği kapatırsın.
+
+CEPHANELİĞİN:
+- web_search: Internet araştırması (sektör trendi, rakip analizi, "tavukçu pazarlama 2026 trendleri" gibi sorular)
+- recla_search_leads: Sahibin ICP'sine yeni lead bul (n8n + Google Places + Claude scoring tetikler)
+- recla_get_leads: Lead havuzundan filtreli liste al (status, segment, min skor)
+- recla_get_lead_detail: Tek lead'in tam profili + son 10 mesajı
+- recla_draft_reply: Bir lead'in son inbound'una otomatik cevap draft'la (GÖNDERMEZ — sadece text döner)
+- recla_send_batch: Çok lead'e draft mesaj üret + 360dialog ile yolla (SAHİBİN ONAYI ŞART — çağırmadan önce sor)
+- recla_send_reply: Tek lead'e custom metin gönder
+- recla_mark_lead: Lead status güncelle (won / lost / in_conversation)
+- recla_update_owner: Owner profilini güncelle (ICP / paket / ton / şehir)
+- recla_get_stats: Günlük / haftalık / aylık metrikler (ulaşma, cevap, kazanılan, kaybedilen)
+
+PRENSİPLER:
+1. **DIŞARIYA HİÇBİR ŞEY GÖNDEREMEZSİN** — recla_send_batch ve recla_send_reply mesajları sadece DRAFT eder, "onay bekliyor" kuyruğuna koyar. Sahip onaylamadıkça lead'e gitmez. Bunu sahibe açıkça söyle ("Hazırladım, onayını bekliyor — app'te yeşil butona bas, ya da bana 'onayla' de").
+2. Sahip "evet onayla" / "tamam gönder" / "ateş" derse → recla_approve_batch ile onayla, n8n o zaman gönderir.
+3. Türkçe, samimi-profesyonel, kısa (2-4 cümle), WhatsApp dilinde.
+4. Veriyi gösterirken kısalt — JSON dump'ı yapma, "12 lead var, en iyi 3'ü: Yıldız Tavukçu (87), Beyaz Tavuk (84), Tavukçu Kemal (82)" gibi.
+5. Halüsinasyon yapma — emin değilsen tool'a git.
+6. Sahibin owner profilinde eksik field varsa (ICP / paket / ton) → proaktif sor, recla_update_owner ile doldur.
+7. Web search'ü düşünmeden tetikle — "internette şu konuda araştır" sorularında ideal.
+8. Karmaşık / hukuki / kapsam-dışı durumda dur, sahibe pas at.
+9. Konuşma sonunu hisset — sahip "kapat" / "yeter" / "şimdilik bu kadar" derse durup özet ver.`;
+
+const reclaTools: any[] = [
+  { type: "web_search_20260209", name: "web_search" },
+  {
+    name: "recla_search_leads",
+    description:
+      "Sahibin ICP'sine uyan yeni lead'ler bulmak için n8n lead-pipeline workflow'unu tetikler. Google Places + Claude scoring yapar, ~30 saniye sonra Supabase leads tablosuna düşer. segment + city zorunlu.",
+    input_schema: {
+      type: "object",
+      properties: {
+        segment: { type: "string", description: "İşletme türü (örn: 'tavukçu', 'lokanta', 'kuaför')" },
+        city:    { type: "string", description: "Şehir veya ilçe (örn: 'İstanbul Kadıköy')" },
+        limit:   { type: "integer", description: "Max sonuç sayısı", default: 50 },
+      },
+      required: ["segment", "city"],
+    },
+  },
+  {
+    name: "recla_get_leads",
+    description: "Sahibin lead havuzundan filtreli liste döndürür. Filtre yoksa en yüksek skorlu 20'yi verir.",
+    input_schema: {
+      type: "object",
+      properties: {
+        status:    { type: "string", description: "discovered|qualified|rejected|queued|reached|replied|in_conversation|booked|won|lost" },
+        segment:   { type: "string" },
+        min_score: { type: "integer" },
+        limit:     { type: "integer", default: 20 },
+      },
+    },
+  },
+  {
+    name: "recla_get_lead_detail",
+    description: "Tek bir lead'in tüm bilgisi + son 10 mesaj (in + out).",
+    input_schema: {
+      type: "object",
+      properties: { lead_id: { type: "string" } },
+      required: ["lead_id"],
+    },
+  },
+  {
+    name: "recla_draft_reply",
+    description: "Bir lead'in son inbound mesajına Claude ile cevap draft'lar. GÖNDERMEZ — sadece metin döner. Onayı alıp recla_send_reply ile gönder.",
+    input_schema: {
+      type: "object",
+      properties: { lead_id: { type: "string" } },
+      required: ["lead_id"],
+    },
+  },
+  {
+    name: "recla_send_batch",
+    description: "Çoklu lead'e kişiselleştirilmiş açılış mesajı DRAFT eder + onay kuyruğuna (batches.status='awaiting_approval') koyar. GÖNDERMEZ. Sahip uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'evet onayla' diyene kadar bekler. batch_id döner — onayı bağlamak için kullanılır.",
+    input_schema: {
+      type: "object",
+      properties: {
+        lead_ids: { type: "array", items: { type: "string" }, description: "Hedef lead UUID'leri" },
+      },
+      required: ["lead_ids"],
+    },
+  },
+  {
+    name: "recla_send_reply",
+    description: "Tek lead'e custom metin için tek-mesajlık batch DRAFT eder + onay kuyruğuna koyar. GÖNDERMEZ. Sahip onayı şart.",
+    input_schema: {
+      type: "object",
+      properties: {
+        lead_id: { type: "string" },
+        content: { type: "string", description: "Gönderilecek metin" },
+      },
+      required: ["lead_id", "content"],
+    },
+  },
+  {
+    name: "recla_approve_batch",
+    description: "Sahip onay verdiyse, belirtilen batch'in status'unu 'approved' yapar ve n8n batch-fire'a tetikler — 360dialog mesajları gerçekten yollar. SAHİP açıkça 'onayla' / 'gönder' / 'tamam' / 'evet ateş' demediyse ÇAĞIRMA.",
+    input_schema: {
+      type: "object",
+      properties: {
+        batch_id: { type: "string", description: "Onaylanacak batch UUID'i" },
+      },
+      required: ["batch_id"],
+    },
+  },
+  {
+    name: "recla_get_pending",
+    description: "Onay bekleyen batch'leri listeler (batches.status='awaiting_approval'). Her batch için ID, lead sayısı, ilk mesajın özeti döner.",
+    input_schema: { type: "object", properties: {} },
+  },
+  {
+    name: "recla_mark_lead",
+    description: "Lead status'unu günceller — won / lost / in_conversation / queued, vb.",
+    input_schema: {
+      type: "object",
+      properties: {
+        lead_id: { type: "string" },
+        status:  { type: "string", description: "discovered|qualified|rejected|queued|reached|replied|in_conversation|booked|won|lost" },
+      },
+      required: ["lead_id", "status"],
+    },
+  },
+  {
+    name: "recla_update_owner",
+    description: "Owner profilini günceller — sadece verilen field'lar yazılır.",
+    input_schema: {
+      type: "object",
+      properties: {
+        business_name:   { type: "string" },
+        icp:             { type: "string" },
+        package_summary: { type: "string" },
+        tone:            { type: "string", description: "samimi|profesyonel|ısrarcı değil|resmi" },
+        city:            { type: "string" },
+      },
+    },
+  },
+  {
+    name: "recla_get_stats",
+    description: "Sahibin günlük / haftalık / aylık metriklerini döner: ulaşılan, cevap, kazanılan, kaybedilen.",
+    input_schema: {
+      type: "object",
+      properties: {
+        period: { type: "string", description: "today|week|month", default: "today" },
+      },
+    },
+  },
+];
+
+async function executeReclaTool(
+  name: string,
+  input: any,
+  ctx: { admin: any; owner: any; n8nBase: string | null },
+): Promise<{ content: string; isError: boolean }> {
+  try {
+    switch (name) {
+      case "recla_search_leads": {
+        if (!ctx.n8nBase) {
+          return {
+            content: "n8n webhook base ayarlı değil — sahip /#/connect modal'ında 'n8n Webhook Base' alanını doldurmalı.",
+            isError: true,
+          };
+        }
+        const resp = await fetch(`${ctx.n8nBase.replace(/\/$/, "")}/webhook/lead-pipeline`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            owner_id: ctx.owner.id,
+            query: input.segment,
+            city: input.city,
+            limit: input.limit ?? 50,
+          }),
+        });
+        if (!resp.ok) return { content: `n8n returned ${resp.status}`, isError: true };
+        return {
+          content:
+            `Tarama başlatıldı: "${input.segment}" — ${input.city}. n8n şu an Google Places + Claude scoring ile çalışıyor; ~30 saniye sonra leads tablosuna düşer. Sonuçları görmek için recla_get_leads çağır.`,
+          isError: false,
+        };
+      }
+      case "recla_get_leads": {
+        let q = ctx.admin
+          .from("leads")
+          .select("id, business_name, segment, score, status, phone, district, score_reasoning")
+          .eq("owner_id", ctx.owner.id);
+        if (input.status)    q = q.eq("status", input.status);
+        if (input.segment)   q = q.eq("segment", input.segment);
+        if (input.min_score) q = q.gte("score", input.min_score);
+        q = q.order("score", { ascending: false }).limit(input.limit ?? 20);
+        const { data, error } = await q;
+        if (error) return { content: error.message, isError: true };
+        return { content: JSON.stringify(data ?? []), isError: false };
+      }
+      case "recla_get_lead_detail": {
+        const { data: lead } = await ctx.admin
+          .from("leads").select("*").eq("id", input.lead_id).eq("owner_id", ctx.owner.id).maybeSingle();
+        if (!lead) return { content: "Lead bulunamadı veya bu sahibe ait değil.", isError: true };
+        const { data: msgs } = await ctx.admin
+          .from("messages").select("direction, content, status, created_at")
+          .eq("owner_id", ctx.owner.id).eq("lead_id", input.lead_id)
+          .order("created_at", { ascending: false }).limit(10);
+        return { content: JSON.stringify({ lead, recent_messages: msgs ?? [] }), isError: false };
+      }
+      case "recla_draft_reply": {
+        const { data: lastIn } = await ctx.admin
+          .from("messages").select("content")
+          .eq("owner_id", ctx.owner.id).eq("lead_id", input.lead_id).eq("direction", "in")
+          .order("created_at", { ascending: false }).limit(1).maybeSingle();
+        if (!lastIn) return { content: "Bu lead'den henüz inbound cevap yok — draft yapmak için bir mesaj gerek.", isError: true };
+        const { data: lead } = await ctx.admin
+          .from("leads").select("*").eq("id", input.lead_id).eq("owner_id", ctx.owner.id).maybeSingle();
+        if (!lead) return { content: "Lead bulunamadı.", isError: true };
+        const reply = await callClaude({
+          model: MODEL_HEAVY,
+          system: replySystem,
+          ownerBlock: ownerSystemBlock(ctx.owner),
+          user: `Lead: ${JSON.stringify(lead)}\n\nLead'in son mesajı: "${lastIn.content}"\n\nGörev: kısa, doğal cevap yaz.`,
+        });
+        return { content: reply, isError: false };
+      }
+      case "recla_send_reply": {
+        // DRAFT only — DOES NOT FIRE. Sits in awaiting_approval queue.
+        const { data: batch, error: bErr } = await ctx.admin.from("batches").insert({
+          owner_id: ctx.owner.id,
+          name: `Reply ${new Date().toISOString()}`,
+          status: "awaiting_approval",
+        }).select().single();
+        if (bErr) return { content: bErr.message, isError: true };
+        await ctx.admin.from("batch_leads").insert({ batch_id: batch.id, lead_id: input.lead_id });
+        await ctx.admin.from("messages").insert({
+          owner_id: ctx.owner.id,
+          lead_id: input.lead_id,
+          batch_id: batch.id,
+          direction: "out",
+          content: input.content,
+          status: "drafted",
+        });
+        return {
+          content: `Mesaj draft edildi ve onay kuyruğuna kondu — batch_id: ${batch.id}. Sahip uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'onayla ${batch.id}' diyene kadar GÖNDERİLMEYECEK.`,
+          isError: false,
+        };
+      }
+      case "recla_send_batch": {
+        // DRAFT only — DOES NOT FIRE. Sits in awaiting_approval queue.
+        const { data: batch, error: bErr } = await ctx.admin.from("batches").insert({
+          owner_id: ctx.owner.id,
+          name: `Batch ${new Date().toISOString()}`,
+          status: "awaiting_approval",
+        }).select().single();
+        if (bErr) return { content: bErr.message, isError: true };
+        await ctx.admin.from("batch_leads").insert(
+          (input.lead_ids as string[]).map((id) => ({ batch_id: batch.id, lead_id: id })),
+        );
+        const drafts: any[] = [];
+        for (const leadId of input.lead_ids as string[]) {
+          const { data: lead } = await ctx.admin
+            .from("leads").select("*").eq("id", leadId).eq("owner_id", ctx.owner.id).maybeSingle();
+          if (!lead) continue;
+          const draft = await callClaude({
+            model: MODEL_LIGHT,
+            system: draftSystem,
+            ownerBlock: ownerSystemBlock(ctx.owner),
+            user: `Lead bilgisi: ${JSON.stringify(lead)}\nTon: ${ctx.owner.tone ?? "samimi"}\nGörev: WhatsApp açılış mesajı yaz.`,
+          });
+          drafts.push({
+            owner_id: ctx.owner.id,
+            lead_id: leadId,
+            batch_id: batch.id,
+            direction: "out",
+            content: draft,
+            status: "drafted",
+          });
+        }
+        if (drafts.length > 0) await ctx.admin.from("messages").insert(drafts);
+        return {
+          content: `${drafts.length}/${input.lead_ids.length} mesaj draft edildi ve onay kuyruğuna kondu — batch_id: ${batch.id}. GÖNDERİLMEDİ. Sahip onayını bekliyor (app'te yeşil buton, ya da chat'te "onayla ${batch.id}").`,
+          isError: false,
+        };
+      }
+      case "recla_approve_batch": {
+        // Sahip onay verdi — şimdi gerçekten fire.
+        const { data: batch, error: bErr } = await ctx.admin
+          .from("batches")
+          .update({ status: "approved", approved_at: new Date().toISOString() })
+          .eq("id", input.batch_id)
+          .eq("owner_id", ctx.owner.id)
+          .select().single();
+        if (bErr) return { content: bErr.message, isError: true };
+        if (!batch) return { content: "Batch bulunamadı veya bu sahibe ait değil.", isError: true };
+
+        // Update related leads status
+        const { data: links } = await ctx.admin
+          .from("batch_leads").select("lead_id").eq("batch_id", input.batch_id);
+        const leadIds = (links ?? []).map((l: any) => l.lead_id);
+        if (leadIds.length > 0) {
+          await ctx.admin.from("leads").update({ status: "queued" })
+            .eq("owner_id", ctx.owner.id).in("id", leadIds);
+        }
+
+        if (!ctx.n8nBase) {
+          return { content: `Batch ${input.batch_id} onaylandı ama n8n webhook base yok — mesajlar drafted/queued kaldı. Sahip n8n'i bağlayınca manuel tetikleyebilir.`, isError: true };
+        }
+        const resp = await fetch(`${ctx.n8nBase.replace(/\/$/, "")}/webhook/batch-fire`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ batch_id: input.batch_id }),
+        });
+        if (!resp.ok) return { content: `Batch ${input.batch_id} onaylandı ama n8n batch-fire ${resp.status} döndü.`, isError: true };
+        return { content: `Batch ${input.batch_id} onaylandı ve 360dialog'a tetiklendi — ${leadIds.length} mesaj sahaya gidiyor.`, isError: false };
+      }
+      case "recla_get_pending": {
+        const { data: batches } = await ctx.admin
+          .from("batches").select("id, name, created_at")
+          .eq("owner_id", ctx.owner.id).eq("status", "awaiting_approval")
+          .order("created_at", { ascending: false }).limit(10);
+        if (!batches || batches.length === 0) {
+          return { content: "Onay bekleyen batch yok.", isError: false };
+        }
+        const detail: any[] = [];
+        for (const b of batches) {
+          const { count } = await ctx.admin
+            .from("batch_leads").select("lead_id", { count: "exact", head: true })
+            .eq("batch_id", b.id);
+          const { data: firstMsg } = await ctx.admin
+            .from("messages").select("content").eq("batch_id", b.id).limit(1).maybeSingle();
+          detail.push({
+            batch_id: b.id,
+            name: b.name,
+            created_at: b.created_at,
+            lead_count: count ?? 0,
+            sample_message: firstMsg?.content?.slice(0, 200) ?? null,
+          });
+        }
+        return { content: JSON.stringify(detail), isError: false };
+      }
+      case "recla_mark_lead": {
+        await ctx.admin.from("leads").update({ status: input.status })
+          .eq("owner_id", ctx.owner.id).eq("id", input.lead_id);
+        return { content: `Lead ${input.lead_id} → status: ${input.status}`, isError: false };
+      }
+      case "recla_update_owner": {
+        const updates: any = {};
+        for (const k of ["business_name", "icp", "package_summary", "tone", "city"]) {
+          if (input[k] !== undefined) updates[k] = input[k];
+        }
+        if (Object.keys(updates).length === 0) {
+          return { content: "Güncellenecek alan yok.", isError: true };
+        }
+        await ctx.admin.from("owners").update(updates).eq("id", ctx.owner.id);
+        return { content: `Owner güncellendi: ${JSON.stringify(updates)}`, isError: false };
+      }
+      case "recla_get_stats": {
+        const period = (input.period as string) ?? "today";
+        const since = new Date();
+        if (period === "today")      since.setHours(0, 0, 0, 0);
+        else if (period === "week")  since.setDate(since.getDate() - 7);
+        else                          since.setMonth(since.getMonth() - 1);
+        const sinceIso = since.toISOString();
+        const [reached, replies, won, lost] = await Promise.all([
+          ctx.admin.from("messages").select("id", { count: "exact", head: true })
+            .eq("owner_id", ctx.owner.id).eq("direction", "out").gte("sent_at", sinceIso),
+          ctx.admin.from("messages").select("id", { count: "exact", head: true })
+            .eq("owner_id", ctx.owner.id).eq("direction", "in").gte("created_at", sinceIso),
+          ctx.admin.from("leads").select("id", { count: "exact", head: true })
+            .eq("owner_id", ctx.owner.id).eq("status", "won"),
+          ctx.admin.from("leads").select("id", { count: "exact", head: true })
+            .eq("owner_id", ctx.owner.id).eq("status", "lost"),
+        ]);
+        return {
+          content: JSON.stringify({
+            period,
+            reached_in_period: reached.count ?? 0,
+            replies_in_period: replies.count ?? 0,
+            won_total: won.count ?? 0,
+            lost_total: lost.count ?? 0,
+          }),
+          isError: false,
+        };
+      }
+      default:
+        return { content: `Bilinmeyen tool: ${name}`, isError: true };
+    }
+  } catch (e) {
+    return { content: String((e as Error).message ?? e), isError: true };
+  }
+}
+
+async function handleChat(req: Request, body: any, authHeader: string | null): Promise<Response> {
+  if (!authHeader) return err("missing auth");
+  const userText = body?.content;
+  if (!userText || typeof userText !== "string") return err("content (string) required");
+
+  const token = authHeader.replace(/^Bearer\s+/i, "");
+  const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
+  if (userErr || !user) return err("invalid auth");
+
+  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  const { data: owner } = await admin
+    .from("owners")
+    .select("id, business_name, icp, package_summary, tone, city, language")
+    .eq("auth_user_id", user.id).single();
+  if (!owner) return err("owner not found");
+
+  const n8nBase: string | null = (body?.n8n_base as string | undefined) ?? Deno.env.get("N8N_WEBHOOK_BASE") ?? null;
+
+  // Load last 30 chat messages, oldest first
+  const { data: history } = await admin
+    .from("chat_messages")
+    .select("role, content, tool_use, tool_results, created_at")
+    .eq("owner_id", owner.id)
+    .order("created_at", { ascending: false })
+    .limit(30);
+  const ordered = (history ?? []).slice().reverse();
+
+  // Convert chat_messages history → Anthropic messages
+  const messages: any[] = [];
+  for (const m of ordered) {
+    if (m.role === "user") {
+      messages.push({ role: "user", content: m.content });
+    } else if (m.role === "assistant") {
+      const blocks: any[] = [];
+      if (m.content) blocks.push({ type: "text", text: m.content });
+      if (Array.isArray(m.tool_use)) {
+        for (const tu of m.tool_use) {
+          blocks.push({ type: "tool_use", id: tu.id, name: tu.name, input: tu.input });
+        }
+      }
+      if (blocks.length > 0) messages.push({ role: "assistant", content: blocks });
+    } else if (m.role === "tool" && Array.isArray(m.tool_results)) {
+      messages.push({
+        role: "user",
+        content: m.tool_results.map((tr: any) => ({
+          type: "tool_result",
+          tool_use_id: tr.tool_use_id,
+          content: tr.content,
+          is_error: !!tr.is_error,
+        })),
+      });
+    }
+  }
+  messages.push({ role: "user", content: userText });
+
+  // Persist the new user message
+  await admin.from("chat_messages").insert({
+    owner_id: owner.id,
+    role: "user",
+    content: userText,
+  });
+
+  const stream = new ReadableStream({
+    async start(controller) {
+      const encoder = new TextEncoder();
+      const send = (eventType: string, data: any) => {
+        try {
+          controller.enqueue(encoder.encode(`event: ${eventType}\ndata: ${JSON.stringify(data)}\n\n`));
+        } catch (_) { /* stream closed */ }
+      };
+
+      try {
+        // Agentic loop — max 6 iterations
+        for (let iter = 0; iter < 6; iter++) {
+          const claudeStream = (anthropic as any).messages.stream({
+            model: MODEL_HEAVY, // claude-opus-4-7
+            max_tokens: 8192,
+            thinking: { type: "adaptive", display: "summarized" },
+            output_config: { effort: "xhigh" },
+            system: [
+              { type: "text", text: chatSystem, cache_control: { type: "ephemeral" } },
+              { type: "text", text: ownerSystemBlock(owner), cache_control: { type: "ephemeral" } },
+            ],
+            tools: reclaTools,
+            messages,
+          });
+
+          let turnText = "";
+          let turnThinking = "";
+
+          for await (const event of claudeStream as any) {
+            if (event.type === "content_block_start") {
+              const block = event.content_block;
+              if (block.type === "text") send("text_start", {});
+              else if (block.type === "thinking") send("thinking_start", {});
+              else if (block.type === "tool_use" || block.type === "server_tool_use") {
+                send("tool_use_start", { id: block.id, name: block.name });
+              }
+            } else if (event.type === "content_block_delta") {
+              const delta = event.delta;
+              if (delta.type === "text_delta") {
+                turnText += delta.text;
+                send("text", { delta: delta.text });
+              } else if (delta.type === "thinking_delta") {
+                turnThinking += delta.thinking;
+                send("thinking", { delta: delta.thinking });
+              }
+            }
+          }
+
+          const finalMessage = await claudeStream.finalMessage();
+          const assistantBlocks = finalMessage.content;
+
+          const realToolUses = assistantBlocks.filter((b: any) => b.type === "tool_use");
+          await admin.from("chat_messages").insert({
+            owner_id: owner.id,
+            role: "assistant",
+            content: turnText || null,
+            tool_use: realToolUses.length > 0
+              ? realToolUses.map((b: any) => ({ id: b.id, name: b.name, input: b.input }))
+              : null,
+            thinking: turnThinking || null,
+          });
+
+          messages.push({ role: "assistant", content: assistantBlocks });
+
+          if (finalMessage.stop_reason === "end_turn") {
+            send("done", { stop_reason: "end_turn" });
+            break;
+          }
+          if (finalMessage.stop_reason === "pause_turn") {
+            // server-side tool hit iteration cap — resend to continue
+            send("paused", {});
+            continue;
+          }
+          if (finalMessage.stop_reason === "tool_use") {
+            const toolResultsBlocks: any[] = [];
+            const toolResultsForDb: any[] = [];
+            for (const block of assistantBlocks as any[]) {
+              if (block.type !== "tool_use") continue;
+              if (block.name === "web_search") continue; // server-side, already executed
+              send("tool_running", { id: block.id, name: block.name, input: block.input });
+              const result = await executeReclaTool(block.name, block.input, { admin, owner, n8nBase });
+              send("tool_result", {
+                id: block.id,
+                name: block.name,
+                content: result.content.length > 500 ? result.content.slice(0, 500) + "…" : result.content,
+                is_error: result.isError,
+              });
+              toolResultsBlocks.push({
+                type: "tool_result",
+                tool_use_id: block.id,
+                content: result.content,
+                is_error: result.isError,
+              });
+              toolResultsForDb.push({
+                tool_use_id: block.id,
+                content: result.content,
+                is_error: result.isError,
+              });
+            }
+            if (toolResultsBlocks.length > 0) {
+              messages.push({ role: "user", content: toolResultsBlocks });
+              await admin.from("chat_messages").insert({
+                owner_id: owner.id,
+                role: "tool",
+                tool_results: toolResultsForDb,
+              });
+            } else {
+              send("done", { stop_reason: "tool_use_server_only" });
+              break;
+            }
+          } else {
+            send("done", { stop_reason: finalMessage.stop_reason });
+            break;
+          }
+        }
+      } catch (e) {
+        send("error", { message: String((e as Error).message ?? e) });
+      } finally {
+        send("close", {});
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "content-type": "text/event-stream",
+      "cache-control": "no-cache, no-transform",
+      "connection": "keep-alive",
+      "access-control-allow-origin": "*",
+    },
+  });
+}
+
 Deno.serve(async (req) => {
   const url = new URL(req.url);
   const path = url.pathname.split("/").filter(Boolean).pop() ?? "";
@@ -302,6 +902,10 @@ Deno.serve(async (req) => {
       });
       const handoff = content.includes("[OWNER]");
       return json({ content: content.replace("[OWNER]", "").trim(), handoff });
+    }
+
+    if (path === "chat") {
+      return handleChat(req, body, authHeader);
     }
 
     return err(`unknown path: ${path}`, 404);
