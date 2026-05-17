@@ -479,6 +479,27 @@ input{outline:none}
 .set{display:flex;flex-direction:column;height:100%}
 .set__list{flex:1;overflow-y:auto;padding:0 16px 24px}
 .set__list::-webkit-scrollbar{width:0}
+
+/* Systems screen (Recla Reels / SEO / Web / Reklam / Consultant) */
+.sys{display:flex;flex-direction:column;height:100%}
+.sys__header{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 4px}
+.sys__title{font-family:'Fraunces',Georgia,serif;font-size:20px;font-weight:500;letter-spacing:-.01em;color:var(--ink)}
+.sys__lede{font-size:13px;color:var(--muted);padding:4px 20px 16px;line-height:1.4}
+.sys__grid{flex:1;overflow-y:auto;padding:0 16px 24px;display:flex;flex-direction:column;gap:10px}
+.sys__grid::-webkit-scrollbar{width:0}
+.sys__card{display:flex;align-items:center;gap:14px;padding:16px;background:var(--surface);border:1px solid var(--hairline);border-radius:14px;cursor:pointer;transition:transform .15s ease,border-color .15s ease;text-align:left;width:100%;font-family:inherit}
+.sys__card:active{transform:scale(.98)}
+.sys__card.is-active{border-color:var(--accent,#C85A3A);background:rgba(200,90,58,.06)}
+.sys__card-icon{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--surface-2,#EFE9DD);color:var(--ink);flex-shrink:0}
+.sys__card.is-active .sys__card-icon{background:var(--accent,#C85A3A);color:#F5F0E8}
+.sys__card-icon svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sys__card-body{flex:1;min-width:0}
+.sys__card-name{font-weight:600;font-size:15px;color:var(--ink);margin-bottom:2px}
+.sys__card-desc{font-size:12px;color:var(--muted);line-height:1.35}
+.sys__card-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--hairline);flex-shrink:0;display:grid;place-items:center}
+.sys__card.is-active .sys__card-check{border-color:var(--accent,#C85A3A);background:var(--accent,#C85A3A);color:#F5F0E8}
+.sys__card-check svg{width:14px;height:14px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.sys__card.is-active .sys__card-check svg{opacity:1}
 .set__group{
   background:var(--surface);border:1px solid var(--hairline);
   border-radius:14px;margin-bottom:14px;overflow:hidden;
@@ -740,6 +761,21 @@ input{outline:none}
         </div>
       </section>
 
+      <!-- Systems (Recla Reels / SEO / Web / Reklam / Consultant) -->
+      <section class="screen" data-screen="systems">
+        <div class="sys">
+          <div class="sys__header">
+            <button class="iconbtn" data-back aria-label="Geri">
+              <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="sys__title">Sistemler</div>
+            <div style="width:40px"></div>
+          </div>
+          <div class="sys__lede">Reader Claud'un sahası — değiştir, hero ve robotlar otomatik uyarlanır.</div>
+          <div class="sys__grid" id="sysGrid"></div>
+        </div>
+      </section>
+
       <!-- Intro overlay -->
       <div class="intro" id="intro">
         <div class="intro__logo">Rc</div>
@@ -990,10 +1026,64 @@ function showScreen(name){
   if(name === "home"){ renderHome(); /* startChatFlow removed — live Claude chat takes over via rc-comp */ }
   if(name === "catalog"){ renderCatalog(); }
   if(name === "settings"){ renderSettings(); }
+  if(name === "systems"){ renderSystems(); }
   if(name === "onboarding"){ renderOnboardingStep(); }
 }
 // Expose so the drawer (separate IIFE later in the file) can route nav taps.
 window.showScreen = showScreen;
+
+/* ---------- Systems (Recla vertical switcher) ---------- */
+const RECLA_SYSTEMS = [
+  { id: "consultant", name: "Recla Consultant", suffix: "",         desc: "Sosyal medya yöneticisi — post, DM, comment, içerik takvimi.", icon: '<path d="M3 18v-2a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2"/><circle cx="12" cy="7" r="4"/>' },
+  { id: "reels",      name: "Recla Reels",      suffix: "Reels",    desc: "IG Reels / TikTok video içerik + planlama + yayın.",            icon: '<polygon points="6 4 20 12 6 20 6 4"/>' },
+  { id: "seo",        name: "Recla SEO",        suffix: "SEO",      desc: "Google SEO denetim + Search Console + içerik audit.",          icon: '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/>' },
+  { id: "web",        name: "Recla Web",        suffix: "Web",      desc: "Web sitesi kurulum + bakım (Framer/Webflow/Next.js).",          icon: '<rect x="3" y="4" width="18" height="14" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/>' },
+  { id: "reklam",     name: "Recla Reklam",     suffix: "Reklam",   desc: "Meta + Google Ads + bütçe optimize + A/B test.",                icon: '<path d="M3 11l18-7-2 16-6-3-3 6-2-6-5-6z"/>' },
+];
+
+function currentSystem(){
+  const id = (typeof localStorage !== "undefined" ? localStorage.getItem("recla:system") : null) || "consultant";
+  return RECLA_SYSTEMS.find(s => s.id === id) || RECLA_SYSTEMS[0];
+}
+
+function applySystem(id){
+  const sys = RECLA_SYSTEMS.find(s => s.id === id) || RECLA_SYSTEMS[0];
+  try { localStorage.setItem("recla:system", sys.id); } catch {}
+  // Hero top line: "Recla" or "Recla SEO"
+  const heroName = document.getElementById("rc-hero-name");
+  if (heroName) heroName.textContent = sys.suffix ? `Recla ${sys.suffix}` : "Recla";
+  // Drawer pill
+  const pill = document.getElementById("rc-d-system-pill");
+  if (pill) pill.textContent = sys.suffix || "Consultant";
+  // Expose for the rest of the app
+  window.RECLA = Object.assign(window.RECLA || {}, { system: sys.id, systemName: sys.name });
+}
+
+function renderSystems(){
+  const grid = document.getElementById("sysGrid");
+  if (!grid) return;
+  const active = currentSystem().id;
+  grid.innerHTML = RECLA_SYSTEMS.map(s => `
+    <button class="sys__card ${s.id === active ? "is-active" : ""}" data-sys="${s.id}" type="button">
+      <span class="sys__card-icon"><svg viewBox="0 0 24 24">${s.icon}</svg></span>
+      <span class="sys__card-body">
+        <span class="sys__card-name">${s.name}</span>
+        <span class="sys__card-desc">${s.desc}</span>
+      </span>
+      <span class="sys__card-check"><svg viewBox="0 0 24 24"><polyline points="5 12 10 17 19 8"/></svg></span>
+    </button>
+  `).join("");
+  grid.querySelectorAll("[data-sys]").forEach(b => {
+    b.addEventListener("click", () => {
+      applySystem(b.dataset.sys);
+      renderSystems();
+    });
+  });
+}
+
+// Apply persisted system on boot
+applySystem(currentSystem().id);
+window.applySystem = applySystem;
 
 /* ---------- Onboarding ---------- */
 const onbBody = document.getElementById("onbBody");
@@ -2715,9 +2805,6 @@ function el(tag, cls){
       } else if (target === 'robots') {
         // Active/passive Recla robots list — v1.5 scope
         alert("Reader Claud robotları — v1.5'te aktif/pasif robot listesi gelecek. Her robot = bir kampanya/segment/iş. Şimdilik tek robot: ana Reader Claud sohbeti.");
-      } else if (target === 'systems') {
-        // System switcher — v1 scope but UI not built yet, coming next tur
-        alert("Sistemler — Reels / SEO / Web / Reklam / Consultant. Default: Recla Consultant. Sistem değiştirici UI sıradaki commit'te geliyor.");
       } else if (target === 'customers') {
         // Recla-buyer pipeline (Dispatch) — v1.5
         alert("Müşteriler — Recla'yı satın almak isteyen lead pipeline'ı. v1.5'te Reader Claud'un sahibe getirdiği müşteriler burada listelenecek.");
