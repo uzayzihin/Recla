@@ -1064,18 +1064,26 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
           }
         }
 
-        // Final pass: parse the JSON code block out of the assistant text
-        const m = collected.match(/```json\s*([\s\S]*?)```/);
-        if (!m) {
-          send("error", { message: "Recla plan JSON üretemedi — tekrar dene." });
-          send("close", {});
-          controller.close();
-          return;
+        // Parse plan: tolerate ```json fences, plain ``` fences, or raw JSON.
+        // Reader Claud occasionally drops the language tag; previously the
+        // strict regex would orphan the plan and the owner saw "Recla plan
+        // JSON üretemedi" with no plan_ready event.
+        let plan: any = null;
+        const fenceJson = collected.match(/```json\s*([\s\S]*?)```/i);
+        const fenceAny  = collected.match(/```\s*([\s\S]*?)```/);
+        const candidates = [
+          fenceJson?.[1],
+          fenceAny?.[1],
+          // Last resort: the largest {...} blob in the message.
+          (collected.match(/\{[\s\S]*\}/) || [])[0],
+        ].filter(Boolean) as string[];
+        let parseErr: string | null = null;
+        for (const c of candidates) {
+          try { plan = JSON.parse(c.trim()); break; }
+          catch (e) { parseErr = String((e as Error).message); }
         }
-        let plan: any;
-        try { plan = JSON.parse(m[1].trim()); }
-        catch (e) {
-          send("error", { message: "Plan JSON parse hatası: " + String((e as Error).message) });
+        if (!plan) {
+          send("error", { message: `Plan JSON üretilemedi (${parseErr ?? "code block bulunamadı"}). Tekrar deneyin.` });
           send("close", {});
           controller.close();
           return;
@@ -1121,33 +1129,40 @@ async function handleOnboardApprove(req: Request, body: any, authHeader: string 
     .from("owners").select("id").eq("auth_user_id", user.id).single();
   if (!owner) return err("owner not found", 404);
 
-  // Persist the plan as Recla's "anayasa". owners columns mapped:
-  //   business_name ← business
-  //   icp           ← stringified ICP block (the existing schema is text)
-  //   tone          ← plan.tone
-  //   package_summary ← message_template snippet
-  //   meta (jsonb)  ← full plan
-  const icpStr = plan.icp
-    ? `${plan.icp.demographic || ""} · ${plan.icp.geographic || ""} · ${plan.icp.buying_trigger || ""}`.trim()
-    : null;
+  // Persist plan as Recla's "anayasa". The `owners.icp` column is also the
+  // setup-complete flag the frontend reads to decide /chat vs /onboard, so
+  // it MUST end up non-empty. We fall back to a synthesized line whenever
+  // Reader Claud returned a thin icp block — never leave it blank, otherwise
+  // the owner is stuck looping the onboarding screen forever.
+  const icpParts = plan.icp ? [
+    plan.icp.demographic,
+    plan.icp.geographic,
+    plan.icp.buying_trigger,
+  ].filter((s) => typeof s === "string" && s.trim().length > 0) : [];
+  const icpStr = icpParts.length > 0
+    ? icpParts.join(" · ")
+    : (business ? `${business} müşterileri` : "Recla müşterileri");
 
-  const update: Record<string, unknown> = {};
+  // Always write icp + tone + package_summary so the row is definitely
+  // marked "onboarded". Empty plan fields get safe defaults.
+  const update: Record<string, unknown> = {
+    icp: icpStr,
+    tone: plan.tone || "samimi-profesyonel",
+    package_summary: plan.message_template || (business ? `${business} satışı` : "Recla satışı"),
+  };
   if (business) update.business_name = business;
-  if (icpStr) update.icp = icpStr;
-  if (plan.tone) update.tone = plan.tone;
-  if (plan.message_template) update.package_summary = plan.message_template;
 
   const { error: upErr } = await admin
     .from("owners").update(update).eq("id", owner.id);
   if (upErr) return err(`owners update failed: ${upErr.message}`, 500);
 
   // Best-effort: tuck the full plan into a meta column if it exists; ignore
-  // failures so the approve still succeeds on the bare schema.
+  // failures so approve still succeeds on the bare schema.
   try {
     await admin.from("owners").update({ meta: { recla_plan: plan } }).eq("id", owner.id);
   } catch (_) { /* schema may not have meta yet — that's fine */ }
 
-  return json({ ok: true, owner_id: owner.id });
+  return json({ ok: true, owner_id: owner.id, icp: icpStr });
 }
 
 Deno.serve(async (req) => {

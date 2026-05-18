@@ -3434,10 +3434,14 @@ function el(tag, cls){
       btn.disabled = true;
       btn.textContent = 'Kuruluyor…';
       try {
-        await approveReclaPlan(plan, business);
-        // Mark owner.icp on the cached state so subsequent sends hit /chat
-        if (window.RECLA?.owner && plan.icp) {
-          window.RECLA.owner.icp = `${plan.icp.demographic || ''} · ${plan.icp.geographic || ''}`.trim();
+        const approveRes = await approveReclaPlan(plan, business);
+        // Server now always returns a non-empty icp (synthesizes one if the
+        // plan was thin). Mirror that to the cached owner so the next send()
+        // routes to /chat instead of looping back to /onboard.
+        if (window.RECLA?.owner) {
+          window.RECLA.owner.icp = (approveRes && approveRes.icp)
+            || (plan.icp && [plan.icp.demographic, plan.icp.geographic].filter(Boolean).join(' · '))
+            || (business ? business + ' müşterileri' : 'Recla müşterileri');
         }
         card.classList.add('rc-plan--done');
         btn.textContent = '✓ Recla kuruldu, satışa başla';
