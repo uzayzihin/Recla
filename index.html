@@ -1548,7 +1548,7 @@ function renderHome(){
     ? "Ne satıyorsun? (örn: atkı bere şal, tavukçu...)"
     : "Reader Claud'a yaz...";
   if (heroSub) heroSub.textContent = needsOnboarding
-    ? "Hocam, ne satıyorsun?"
+    ? "Usta, ne satıyorsun?"
     : "Reader Claud Satış Robotu";
   if (heroMeta) heroMeta.textContent = needsOnboarding
     ? "tek satır söyle — Recla'yı senin için kuracağım"
@@ -3283,7 +3283,7 @@ function el(tag, cls){
     'Süzüyor', 'Dokuyor', 'Damıtıyor', 'İnceliyor',
   ];
   const RC_EASTER_EGGS = [
-    'Hocam beni zorlayan bir soru sordun…',
+    'Usta beni zorlayan bir soru sordun…',
     'Bir saniye daha, çözüyorum…',
     'Hâlâ kazıyorum, sabret…',
     'Dikkat istiyor bu, atlamayayım…',
@@ -3428,7 +3428,7 @@ function el(tag, cls){
         card.classList.add('rc-plan--done');
         btn.textContent = '✓ Recla kuruldu, satışa başla';
         btn.disabled = true;
-        appendBubble("assistant", "Recla artık konumlu. Söz tuttuk hocam — şimdi lead aramaya geçelim. \"İlk 5 lead'i ara\" diyebilirsin.");
+        appendBubble("assistant", "Recla artık konumlu. Söz tuttuk usta — şimdi lead aramaya geçelim. \"İlk 5 lead'i ara\" diyebilirsin.");
       } catch (e) {
         btn.disabled = false;
         btn.textContent = 'Onayla & Çalıştır';
