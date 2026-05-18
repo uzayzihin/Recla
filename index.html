@@ -3444,9 +3444,12 @@ function el(tag, cls){
             || (business ? business + ' müşterileri' : 'Recla müşterileri');
         }
         card.classList.add('rc-plan--done');
-        btn.textContent = '✓ Recla kuruldu, satışa başla';
+        btn.textContent = '✓ Plan kaydedildi';
         btn.disabled = true;
-        appendBubble("assistant", "Recla kuruldu. Ürününüze uygun lead aramaya geçebiliriz — \"İlk 5 lead'i ara\" diyebilirsiniz.");
+        // Honest status — Recla isn't "live" yet, just configured. Whether
+        // it can actually search/send depends on GOOGLE_PLACES_API_KEY and
+        // (later) 360dialog. Tell the owner the real next step.
+        appendBubble("assistant", "Plan kaydedildi. Şimdi ne yapmak istersiniz? Lead aramaya hazır olmak için Google Places API key'i Supabase secrets'a eklenmiş olmalı — eklendiyse \"İlk 5 lead'i ara\" yazın, gerçek arama başlasın.");
       } catch (e) {
         btn.disabled = false;
         btn.textContent = 'Onayla & Çalıştır';

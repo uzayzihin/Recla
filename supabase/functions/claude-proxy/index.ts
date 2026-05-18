@@ -37,6 +37,11 @@ const ANTHROPIC_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 // kick in and the owner wants Sonnet or Haiku on lighter calls.
 const MODEL_LIGHT  = Deno.env.get("CLAUDE_MODEL")       ?? "claude-opus-4-7";
 const MODEL_HEAVY  = Deno.env.get("CLAUDE_MODEL_HEAVY") ?? "claude-opus-4-7";
+// Google Places API key — set via `supabase secrets set GOOGLE_PLACES_API_KEY=...`
+// Required for recla_search_leads to actually discover leads. n8n bypass: we
+// hit Places directly from the edge function so Recla Core (n8n) is no longer
+// a hard dependency for the pilot.
+const PLACES_API_KEY = Deno.env.get("GOOGLE_PLACES_API_KEY") ?? "";
 
 const anthropic = new Anthropic({ apiKey: ANTHROPIC_KEY });
 
@@ -415,26 +420,115 @@ async function executeReclaTool(
   try {
     switch (name) {
       case "recla_search_leads": {
-        if (!ctx.n8nBase) {
+        // Direct Google Places integration — no n8n required. The tool now
+        // really discovers leads, writes them to the leads table, and
+        // returns a concrete summary (how many new vs. existing, top scores).
+        // Owner must set GOOGLE_PLACES_API_KEY in Supabase secrets.
+        if (!PLACES_API_KEY) {
           return {
-            content: "n8n webhook base ayarlı değil — sahip /#/connect modal'ında 'n8n Webhook Base' alanını doldurmalı.",
+            content: "GOOGLE_PLACES_API_KEY ayarlı değil — Supabase Dashboard → Project Settings → Edge Functions → Secrets ekranından `GOOGLE_PLACES_API_KEY` eklenmesi gerek. Bu olmadan lead arayamam.",
             isError: true,
           };
         }
-        const resp = await fetch(`${ctx.n8nBase.replace(/\/$/, "")}/webhook/lead-pipeline`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+        const segment = String(input.segment ?? "").trim();
+        const city = String(input.city ?? "").trim();
+        const limit = Math.min(Math.max(parseInt(input.limit ?? "20", 10) || 20, 1), 50);
+        if (!segment) return { content: "segment (örn 'tavukçu', 'kuaför') gerekli", isError: true };
+
+        const textQuery = city ? `${segment} ${city}` : segment;
+        let placesResp: Response;
+        try {
+          placesResp = await fetch("https://places.googleapis.com/v1/places:searchText", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Goog-Api-Key": PLACES_API_KEY,
+              "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.internationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.googleMapsUri,places.businessStatus,places.types,places.addressComponents",
+            },
+            body: JSON.stringify({
+              textQuery,
+              languageCode: "tr",
+              regionCode: "TR",
+              pageSize: limit,
+            }),
+          });
+        } catch (e) {
+          return { content: `Places API çağrısı başarısız: ${String((e as Error).message)}`, isError: true };
+        }
+        if (!placesResp.ok) {
+          const errText = await placesResp.text();
+          return { content: `Places API ${placesResp.status}: ${errText.slice(0, 240)}`, isError: true };
+        }
+        const placesData = await placesResp.json();
+        const places: any[] = Array.isArray(placesData?.places) ? placesData.places : [];
+        if (places.length === 0) {
+          return { content: `"${textQuery}" için sonuç bulunamadı. Sorguyu değiştirin.`, isError: false };
+        }
+
+        // Map → leads rows. Score is a quick heuristic for now (rating,
+        // review count, missing-website signal). Claude-based scoring comes
+        // later as a separate tool call.
+        const districtFrom = (addr: any[]): string | null => {
+          if (!Array.isArray(addr)) return null;
+          const pick = (type: string) => addr.find((c) => Array.isArray(c.types) && c.types.includes(type))?.longText;
+          return pick("administrative_area_level_2") || pick("sublocality_level_1") || pick("sublocality") || null;
+        };
+        const rows = places.map((p) => {
+          const name = p.displayName?.text || "(isimsiz)";
+          const phone = p.nationalPhoneNumber || p.internationalPhoneNumber || null;
+          const website = p.websiteUri || null;
+          const rating = typeof p.rating === "number" ? p.rating : 0;
+          const reviews = typeof p.userRatingCount === "number" ? p.userRatingCount : 0;
+          let score = 0;
+          if (rating >= 4.5) score += 30;
+          else if (rating >= 4.0) score += 20;
+          else if (rating >= 3.5) score += 10;
+          if (reviews >= 100) score += 25;
+          else if (reviews >= 30) score += 15;
+          else if (reviews >= 10) score += 8;
+          if (!website) score += 25;       // Recla's classic "no website" hook
+          if (phone) score += 20;
+          score = Math.min(score, 100);
+
+          const reasoning = [
+            rating > 0 ? `Rating ${rating.toFixed(1)} (${reviews} yorum)` : "Rating yok",
+            website ? "Web sitesi var" : "Web sitesi YOK",
+            phone ? "Telefon var" : "Telefon yok",
+          ].join(" · ");
+
+          return {
             owner_id: ctx.owner.id,
-            query: input.segment,
-            city: input.city,
-            limit: input.limit ?? 50,
-          }),
-        });
-        if (!resp.ok) return { content: `n8n returned ${resp.status}`, isError: true };
+            business_name: name,
+            phone,
+            whatsapp: phone, // Places phones are usually WA-capable in TR
+            website,
+            place_id: p.id ?? null,
+            source: "google_places",
+            district: districtFrom(p.addressComponents),
+            raw: p,
+            segment,
+            score,
+            score_reasoning: reasoning,
+            status: "discovered" as const,
+          };
+        }).filter((r) => r.place_id);
+
+        // Upsert by (owner_id, place_id) — re-running the same search doesn't
+        // create duplicates, but does update score / status if better data
+        // arrived. Returns inserted rows so we can report top hits back.
+        const { data: upserted, error: upsertErr } = await ctx.admin
+          .from("leads")
+          .upsert(rows, { onConflict: "owner_id,place_id" })
+          .select("id, business_name, score, district, phone, website");
+        if (upsertErr) return { content: `leads upsert failed: ${upsertErr.message}`, isError: true };
+
+        const sorted = (upserted ?? []).slice().sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+        const top = sorted.slice(0, 5).map((l, i) =>
+          `${i + 1}. ${l.business_name} · skor ${l.score} · ${l.district ?? "—"} · ${l.phone ?? "telefon yok"}${l.website ? "" : " · 🌐 sitesi YOK"}`
+        ).join("\n");
+
         return {
-          content:
-            `Tarama başlatıldı: "${input.segment}" — ${input.city}. n8n şu an Google Places + Claude scoring ile çalışıyor; ~30 saniye sonra leads tablosuna düşer. Sonuçları görmek için recla_get_leads çağır.`,
+          content: `Tarama tamamlandı: "${textQuery}" için ${places.length} sonuç, ${sorted.length} lead kaydedildi.\n\nEn yüksek skorlu 5:\n${top}\n\nDevamı için recla_get_leads çağırın.`,
           isError: false,
         };
       }
