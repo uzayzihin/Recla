@@ -31,7 +31,11 @@ import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.65.0";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANTHROPIC_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
-const MODEL_LIGHT  = Deno.env.get("CLAUDE_MODEL")       ?? "claude-sonnet-4-6";
+// Owner's v1 stance: "Opus 4.7 every place — Recla should actually sell,
+// not save pennies." MODEL_LIGHT therefore defaults to Opus too; the env
+// var stays as the escape hatch when v2 plan tiers (Pro/BYOB/Business)
+// kick in and the owner wants Sonnet or Haiku on lighter calls.
+const MODEL_LIGHT  = Deno.env.get("CLAUDE_MODEL")       ?? "claude-opus-4-7";
 const MODEL_HEAVY  = Deno.env.get("CLAUDE_MODEL_HEAVY") ?? "claude-opus-4-7";
 
 const anthropic = new Anthropic({ apiKey: ANTHROPIC_KEY });
