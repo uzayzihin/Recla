@@ -1243,6 +1243,16 @@ Deno.serve(async (req) => {
       return json({ content: content.replace("[OWNER]", "").trim(), handoff });
     }
 
+    // GET /chat/sessions → list sessions for this owner
+    // GET /chat/sessions/:id → full message history
+    // PATCH /chat/sessions/:id → rename
+    // DELETE /chat/sessions/:id → delete (cascades messages)
+    // MUST be checked BEFORE the `path === "chat"` branch — otherwise
+    // /chat/sessions falls into handleChat and 400s on missing content.
+    if (segments[0] === "chat" && segments[1] === "sessions") {
+      return handleSessionsRoute(req, segments, body, authHeader);
+    }
+
     if (path === "chat") {
       return handleChat(req, body, authHeader);
     }
@@ -1251,20 +1261,13 @@ Deno.serve(async (req) => {
     // extended thinking + web_search and returns a structured plan
     // (sector, ICP, channels, tone, template, prices, budget, expectations).
     // Streamed via SSE so the CLI thinking ticker can drive the UI.
-    if (path === "onboard") {
-      return handleOnboard(req, body, authHeader);
-    }
-    // POST /onboard/approve → owner confirms the plan, we persist it
-    // onto the owners row so future chats inherit Recla's "anayasa".
+    // /onboard/approve must come BEFORE the bare /onboard for the same
+    // reason as /chat/sessions vs /chat.
     if (segments[0] === "onboard" && segments[1] === "approve") {
       return handleOnboardApprove(req, body, authHeader);
     }
-
-    // GET /chat/sessions → list sessions for this owner
-    // PATCH /chat/sessions/:id → rename
-    // DELETE /chat/sessions/:id → delete (cascades messages)
-    if (segments[0] === "chat" && segments[1] === "sessions") {
-      return handleSessionsRoute(req, segments, body, authHeader);
+    if (path === "onboard") {
+      return handleOnboard(req, body, authHeader);
     }
 
     return err(`unknown path: ${path}`, 404);
