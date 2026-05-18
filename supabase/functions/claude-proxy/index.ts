@@ -284,6 +284,7 @@ CEPHANELİĞİN:
 - recla_draft_reply: Bir lead'in son inbound'una otomatik cevap draft'la (GÖNDERMEZ — sadece text döner)
 - recla_send_batch: Çok lead'e draft mesaj üret + 360dialog ile yolla (SAHİBİN ONAYI ŞART — çağırmadan önce sor)
 - recla_send_reply: Tek lead'e custom metin gönder
+- recla_send_email: Tek lead'e Gmail API üstünden DOĞRUDAN email atar — sahibin Gmail Sent klasöründe görünür. Email kanalı bağlı + aktif olmalı. Sahibin açık onayı olmadan çağırma ("şu lead'e şu konuda email atayım mı, onaylıyor musunuz?" deyip cevap bekle).
 - recla_mark_lead: Lead status güncelle (won / lost / in_conversation)
 - recla_update_owner: Owner profilini güncelle (ICP / paket / ton / şehir)
 - recla_get_stats: Günlük / haftalık / aylık metrikler (ulaşma, cevap, kazanılan, kaybedilen)
@@ -367,6 +368,19 @@ const reclaTools: any[] = [
         content: { type: "string", description: "Gönderilecek metin" },
       },
       required: ["lead_id", "content"],
+    },
+  },
+  {
+    name: "recla_send_email",
+    description: "Bir lead'e DOĞRUDAN email gönderir (sahibin Gmail hesabından, Gmail API üstünden). Sahibin Gmail Sent klasöründe gözükür (şeffaflık prensibi). Email kanalı bağlı VE aktif olmalı, lead.email dolu olmalı. Sahibin açık onayı alındıysa çağır — bu tool draft değil, gerçekten gönderir. subject + body Türkçe ve kısa.",
+    input_schema: {
+      type: "object",
+      properties: {
+        lead_id: { type: "string", description: "Email atılacak lead UUID" },
+        subject: { type: "string", description: "Email konu satırı" },
+        body:    { type: "string", description: "Email gövdesi (düz metin)" },
+      },
+      required: ["lead_id", "subject", "body"],
     },
   },
   {
@@ -602,6 +616,87 @@ async function executeReclaTool(
         });
         return {
           content: `Mesaj draft edildi ve onay kuyruğuna kondu — batch_id: ${batch.id}. Sahip uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'onayla ${batch.id}' diyene kadar GÖNDERİLMEYECEK.`,
+          isError: false,
+        };
+      }
+      case "recla_send_email": {
+        // Direct Gmail API send using the owner's stored access_token. No
+        // refresh logic yet — when the 1-hour token expires Reader Claud asks
+        // the owner to re-bind from Settings. Owner's chat command is the
+        // approval; Reader Claud is instructed to ask before calling.
+        const { data: lead } = await ctx.admin
+          .from("leads").select("id, email, business_name, contact_name")
+          .eq("id", input.lead_id).eq("owner_id", ctx.owner.id).maybeSingle();
+        if (!lead) return { content: "Lead bulunamadı.", isError: true };
+        if (!lead.email) {
+          return {
+            content: `${lead.business_name ?? "Lead"} için email adresi yok (leads.email boş). Önce lead'e email ekleyin veya başka kanal seçin.`,
+            isError: true,
+          };
+        }
+
+        const { data: channel } = await ctx.admin
+          .from("channels")
+          .select("id, credentials, identifier, active, status")
+          .eq("owner_id", ctx.owner.id).eq("type", "email").maybeSingle();
+        if (!channel || channel.status !== "connected") {
+          return { content: "Email kanalı bağlı değil. Settings → Kanallar → Email → Bağla.", isError: true };
+        }
+        if (!channel.active) {
+          return { content: "Email kanalı bağlı ama şu an kapalı. Settings'ten açın.", isError: true };
+        }
+        const cred = (channel.credentials || {}) as any;
+        const accessToken: string = cred.access_token;
+        if (!accessToken) {
+          return { content: "Email kanalı tokeni eksik — yeniden bağlayın.", isError: true };
+        }
+
+        const subject = String(input.subject ?? "").trim();
+        const body = String(input.body ?? "").trim();
+        if (!subject || !body) return { content: "subject ve body gerekli", isError: true };
+
+        const fromAddr = channel.identifier || cred.user_email || "me";
+        const subjectEnc = `=?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`;
+        const raw = [
+          `To: ${lead.email}`,
+          `From: ${fromAddr}`,
+          `Subject: ${subjectEnc}`,
+          `MIME-Version: 1.0`,
+          `Content-Type: text/plain; charset=UTF-8`,
+          ``,
+          body,
+        ].join("\r\n");
+        const encoded = btoa(unescape(encodeURIComponent(raw)))
+          .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+        const resp = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ raw: encoded }),
+        });
+        if (resp.status === 401) {
+          return {
+            content: "Gmail access token süresi doldu (1 saatte bir). Sahibin Settings → Kanallar → Email → Bağla'ya tekrar basması gerek (refresh akışı henüz yok).",
+            isError: true,
+          };
+        }
+        if (!resp.ok) {
+          const txt = await resp.text();
+          return { content: `Gmail API ${resp.status}: ${txt.slice(0, 280)}`, isError: true };
+        }
+        const data = await resp.json();
+        await ctx.admin.from("messages").insert({
+          owner_id: ctx.owner.id,
+          lead_id: lead.id,
+          channel_id: channel.id,
+          direction: "out",
+          content: `Subject: ${subject}\n\n${body}`,
+          status: "sent",
+          provider_message_id: data.id,
+          sent_at: new Date().toISOString(),
+        });
+        return {
+          content: `Email gönderildi: ${lead.business_name ?? "Lead"} <${lead.email}>. Gmail Sent klasöründe görünür. (id: ${data.id})`,
           isError: false,
         };
       }

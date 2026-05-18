@@ -2084,14 +2084,42 @@ async function persistChannelActive(type, active){
   return true;
 }
 
-function connectChannel(type){
-  // Provider OAuth/signup flows wire here. Placeholders until each is built.
+async function connectChannel(type){
+  const sb = window.RECLA?.supabase;
+  if(!sb){
+    alert("Önce Google ile giriş yapın.");
+    return;
+  }
+  if(type === "email"){
+    return startEmailBinding(sb);
+  }
   const tip = ({
     whatsapp:  "WhatsApp bağlama: 360dialog kayıt akışı yakında.",
     instagram: "Instagram bağlama: Meta App Review onayından sonra açılır.",
-    email:     "Email bağlama: Google Gmail OAuth scope akışı yakında.",
   })[type] || "Yakında.";
   alert(tip);
+}
+
+async function startEmailBinding(sb){
+  // Re-trigger Google OAuth with gmail.send scope so the existing Supabase
+  // session is upgraded with a provider_token + provider_refresh_token that
+  // grant Gmail send access. The localStorage flag tells the auth state
+  // listener (in the hydrate IIFE) that this return should be saved into the
+  // owner's email channel row rather than treated as a fresh sign-in.
+  localStorage.setItem("recla.binding", "email");
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      scopes: "https://www.googleapis.com/auth/gmail.send",
+      queryParams: { access_type: "offline", prompt: "consent" },
+      redirectTo: location.origin + location.pathname,
+    },
+  });
+  if(error){
+    localStorage.removeItem("recla.binding");
+    alert("OAuth başlatılamadı: " + error.message);
+  }
+  // On success the browser navigates to Google; we never reach this point.
 }
 
 /* ---------- Composer ---------- */
@@ -2327,6 +2355,23 @@ function el(tag, cls){
         live: false,
       });
 
+      // Catch channel-binding OAuth returns (e.g., Email → gmail.send). The
+      // main script sets `recla.binding` before redirecting; when we sign back
+      // in we look at this flag and save the resulting provider tokens to the
+      // owner's channel row. Plain sign-ins (no flag) just fall through.
+      sb.auth.onAuthStateChange(async (event, sess) => {
+        if(event !== 'SIGNED_IN' || !sess) return;
+        const binding = localStorage.getItem('recla.binding');
+        if(!binding) return;
+        localStorage.removeItem('recla.binding');
+        try {
+          await applyChannelBinding(binding, sess, sb);
+        } catch (e) {
+          console.warn('[recla] channel binding apply failed', e);
+          alert('Bağlama kaydedilemedi: ' + (e?.message || e));
+        }
+      });
+
       const { data: { session } } = await sb.auth.getSession();
       if (!session) {
         // Production UX: no session → auto-open Google sign-in modal.
@@ -2377,6 +2422,42 @@ function el(tag, cls){
     } catch (e) {
       console.warn('[recla] hydrate failed', e);
     }
+  }
+
+  async function applyChannelBinding(type, session, sb){
+    // Wait briefly for hydrate() to populate window.RECLA.owner — auth state
+    // listener can fire before the owner row is fetched after a redirect.
+    let owner = window.RECLA?.owner;
+    for(let i = 0; i < 25 && !owner; i++){
+      await new Promise(r => setTimeout(r, 200));
+      owner = window.RECLA?.owner;
+    }
+    if(!owner) throw new Error('owner not loaded');
+    const credentials = {
+      access_token: session.provider_token || null,
+      refresh_token: session.provider_refresh_token || null,
+      user_email: session.user?.email || null,
+      granted_at: new Date().toISOString(),
+    };
+    const { error } = await sb.from('channels')
+      .update({
+        status: 'connected',
+        active: true,
+        identifier: session.user?.email || null,
+        credentials,
+      })
+      .eq('owner_id', owner.id)
+      .eq('type', type);
+    if(error) throw error;
+    if(window.S?.channels){
+      window.S.channels[type] = { status: 'connected', active: true };
+      if(typeof window.saveState === 'function') window.saveState();
+    }
+    if(typeof window.renderSettings === 'function'){
+      const settingsActive = document.querySelector('.screen[data-screen="settings"].is-active');
+      if(settingsActive) window.renderSettings();
+    }
+    alert((type === 'email' ? 'Email' : type) + ' bağlandı.');
   }
 
   checkRoute();
