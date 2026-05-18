@@ -739,6 +739,28 @@ input{outline:none}
 .rc-hero-sub{animation:rcSubBreathe 5s ease-in-out infinite}
 .rc-hero.is-collapsed .rc-hero-sub{animation:none}
 .rc-stream .rc-error{align-self:center;font-size:12px;color:#c0392b;padding:6px 12px;background:rgba(192,57,43,.08);border-radius:8px}
+
+/* Plan card — Reader Claud's onboarding output (atkı bere şal → plan).
+   Mono-styled, single "Onayla & Çalıştır" CTA. No edit affordance by
+   design: owner trusts Reader Claud's research, not their own guesswork. */
+.rc-plan{align-self:stretch;max-width:520px;margin:8px 0;background:var(--surface);border:1px solid var(--hairline);border-radius:18px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:14px;animation:rcBubIn .25s ease both}
+.rc-plan__head{display:flex;align-items:flex-start;gap:12px}
+.rc-plan__icon{font-size:22px;line-height:1;flex-shrink:0}
+.rc-plan__title-group{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.rc-plan__title{font-family:'Fraunces',Georgia,serif;font-size:17px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.rc-plan__sub{font-size:12px;color:var(--muted);text-transform:lowercase;letter-spacing:.02em}
+.rc-plan__body{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--hairline);padding-top:14px}
+.rc-plan__row{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.45}
+.rc-plan__k{flex-shrink:0;width:110px;color:var(--muted);font-weight:500}
+.rc-plan__v{flex:1;color:var(--ink);min-width:0}
+.rc-plan__v--quote{font-family:'Fraunces',Georgia,serif;font-style:italic;background:rgba(0,0,0,.03);padding:8px 12px;border-radius:8px;font-size:12.5px;line-height:1.5}
+.rc-plan__cta{background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:14px 18px;font:600 14px/1 'Inter',system-ui,sans-serif;cursor:pointer;letter-spacing:.01em;transition:background .15s ease,transform .1s ease}
+.rc-plan__cta:hover:not(:disabled){background:#0F0D0A}
+.rc-plan__cta:active{transform:scale(.98)}
+.rc-plan__cta:disabled{cursor:default;opacity:.85}
+.rc-plan.rc-plan--done .rc-plan__cta{background:var(--surface-2);color:var(--ink);border:1px solid var(--hairline)}
+.rc-plan__err{font-size:12px;color:#c0392b;background:rgba(192,57,43,.08);padding:8px 12px;border-radius:8px}
+.rc-plan__err[hidden]{display:none}
 @keyframes rcBubIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .rc-comp{padding:6px 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--bg);border-top:1px solid var(--hairline)}
 .rc-msg{width:100%;box-sizing:border-box;padding:10px 4px;border:0;background:transparent;font-family:inherit;font-size:16px;color:var(--ink);outline:none}
@@ -1229,6 +1251,14 @@ function renderSystems(){
 applySystem(currentSystem().id);
 window.applySystem = applySystem;
 
+// Hero/composer placeholders depend on whether the owner has been set up.
+// On boot the home renders before hydrate finishes, so re-render once the
+// owner row arrives.
+document.addEventListener('recla:hydrated', () => {
+  const homeActive = document.querySelector('.screen.is-active')?.dataset.screen === 'home';
+  if (homeActive && typeof renderHome === 'function') renderHome();
+});
+
 /* ---------- Chat sessions (Recla → Chats list) ---------- */
 function reclaSessionId(){ try { return localStorage.getItem("recla.session_id") || null; } catch { return null; } }
 function setReclaSessionId(id){
@@ -1507,7 +1537,22 @@ function renderHome(){
   // guard against them so a stale theme/config doesn't crash the screen.
   const lang = t();
   const ci = document.getElementById("composerInput");
-  if (ci) ci.placeholder = "Reader Claud'a yaz...";
+  const heroSub = document.querySelector(".rc-hero-sub");
+  const heroMeta = document.querySelector(".rc-hero-meta");
+
+  // Setup wizard mode: owner.icp empty → Reader Claud asks for the business
+  // line up front. Composer placeholder + hero sub-line shift to guide that.
+  const owner = window.RECLA?.owner;
+  const needsOnboarding = !!(owner && (!owner.icp || String(owner.icp).trim() === ''));
+  if (ci) ci.placeholder = needsOnboarding
+    ? "Ne satıyorsun? (örn: atkı bere şal, tavukçu...)"
+    : "Reader Claud'a yaz...";
+  if (heroSub) heroSub.textContent = needsOnboarding
+    ? "Hocam, ne satıyorsun?"
+    : "Reader Claud Satış Robotu";
+  if (heroMeta) heroMeta.textContent = needsOnboarding
+    ? "tek satır söyle — Recla'yı senin için kuracağım"
+    : "Claude online";
 
   // If a session is selected (drawer tap or localStorage), hydrate its
   // history into the stream so the owner picks up where they left off.
@@ -3334,6 +3379,86 @@ function el(tag, cls){
     if (spin) spin.textContent = isError ? '✗' : '✓';
     div.classList.add(isError ? 'rc-tool-err' : 'rc-tool-done');
   }
+  // Onboard plan card — single "Onayla & Çalıştır" action. Reader Claud's
+  // research output gets rendered as a structured card; no edit affordance
+  // (owner explicitly asked: "Ben sahibin Reader Claud'dan daha iyi
+  // kurabileceğine inanmıyorum").
+  function appendPlanCard(plan, business) {
+    if (!plan) return;
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const fmtRange = (r) => Array.isArray(r) && r.length === 2 ? `${r[0]}–${r[1]}` : esc(r);
+    const channels = (plan.channels || []).map(c => `${esc(c.name)}${c.priority ? ` (${c.priority})` : ''}`).join(' · ') || '—';
+    const card = document.createElement('div');
+    card.className = 'rc-plan';
+    card.innerHTML = `
+      <div class="rc-plan__head">
+        <div class="rc-plan__icon">📋</div>
+        <div class="rc-plan__title-group">
+          <div class="rc-plan__title">Recla Satış Robotu için plan çıkardım</div>
+          <div class="rc-plan__sub">${esc(business || '')}</div>
+        </div>
+      </div>
+      <div class="rc-plan__body">
+        ${plan.sector_summary ? `<div class="rc-plan__row"><span class="rc-plan__k">📊 Sektör</span><span class="rc-plan__v">${esc(plan.sector_summary)}</span></div>` : ''}
+        ${plan.icp ? `<div class="rc-plan__row"><span class="rc-plan__k">👥 ICP</span><span class="rc-plan__v">${esc(plan.icp.demographic || '')} · ${esc(plan.icp.geographic || '')} · ${esc(plan.icp.buying_trigger || '')}</span></div>` : ''}
+        <div class="rc-plan__row"><span class="rc-plan__k">📱 Kanallar</span><span class="rc-plan__v">${channels}</span></div>
+        ${plan.tone ? `<div class="rc-plan__row"><span class="rc-plan__k">💬 Ton</span><span class="rc-plan__v">${esc(plan.tone)}</span></div>` : ''}
+        ${plan.message_template ? `<div class="rc-plan__row"><span class="rc-plan__k">✉️ Mesaj</span><span class="rc-plan__v rc-plan__v--quote">${esc(plan.message_template)}</span></div>` : ''}
+        ${plan.price_range_tl ? `<div class="rc-plan__row"><span class="rc-plan__k">💰 Fiyat</span><span class="rc-plan__v">${fmtRange(plan.price_range_tl)} TL</span></div>` : ''}
+        ${plan.monthly_ad_budget_tl ? `<div class="rc-plan__row"><span class="rc-plan__k">📈 Bütçe</span><span class="rc-plan__v">${fmtRange(plan.monthly_ad_budget_tl)} TL/ay</span></div>` : ''}
+        ${plan.lead_segment ? `<div class="rc-plan__row"><span class="rc-plan__k">🎯 İlk segment</span><span class="rc-plan__v">${esc(plan.lead_segment)}</span></div>` : ''}
+        ${plan.expected_outcomes ? `<div class="rc-plan__row"><span class="rc-plan__k">🏁 İlk ay</span><span class="rc-plan__v">${fmtRange(plan.expected_outcomes.first_month_sales)} satış · ${fmtRange(plan.expected_outcomes.warm_leads)} sıcak fırsat${plan.expected_outcomes.notes ? ' · ' + esc(plan.expected_outcomes.notes) : ''}</span></div>` : ''}
+      </div>
+      <button class="rc-plan__cta" type="button">Onayla & Çalıştır</button>
+      <div class="rc-plan__err" hidden></div>
+    `;
+    stream.appendChild(card);
+    stream.scrollTop = stream.scrollHeight;
+    const btn = card.querySelector('.rc-plan__cta');
+    const errBox = card.querySelector('.rc-plan__err');
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      btn.textContent = 'Kuruluyor…';
+      try {
+        await approveReclaPlan(plan, business);
+        // Mark owner.icp on the cached state so subsequent sends hit /chat
+        if (window.RECLA?.owner && plan.icp) {
+          window.RECLA.owner.icp = `${plan.icp.demographic || ''} · ${plan.icp.geographic || ''}`.trim();
+        }
+        card.classList.add('rc-plan--done');
+        btn.textContent = '✓ Recla kuruldu, satışa başla';
+        btn.disabled = true;
+        appendBubble("assistant", "Recla artık konumlu. Söz tuttuk hocam — şimdi lead aramaya geçelim. \"İlk 5 lead'i ara\" diyebilirsin.");
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = 'Onayla & Çalıştır';
+        errBox.hidden = false;
+        errBox.textContent = String(e?.message || e);
+      }
+    });
+    return card;
+  }
+
+  async function approveReclaPlan(plan, business) {
+    const R = window.RECLA;
+    if (!R?.supabase) throw new Error('Recla offline');
+    const { data: { session } } = await R.supabase.auth.getSession();
+    if (!session) throw new Error('Oturum yok');
+    const url = (localStorage.getItem('recla.supabase_url') || window.CONFIG?.BACKEND?.SUPABASE_URL || '').replace(/\/$/, '');
+    const key = localStorage.getItem('recla.supabase_anon_key') || window.CONFIG?.BACKEND?.SUPABASE_ANON_KEY;
+    const resp = await fetch(`${url}/functions/v1/claude-proxy/onboard/approve`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${session.access_token}`,
+        'apikey': key,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ plan, business }),
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${(await resp.text()).slice(0, 200)}`);
+    return resp.json();
+  }
+
   function appendError(msg) {
     const div = document.createElement('div');
     div.className = 'rc-error';
@@ -3372,12 +3497,22 @@ function el(tag, cls){
     let thinkingEl = null;
     const activeToolEls = new Map();
 
+    // Setup wizard mode: if Recla hasn't been configured yet (owner.icp empty),
+    // owner's first line ("atkı bere şal") is the input to /onboard, not /chat.
+    // Reader Claud researches → returns a plan card. Owner taps Onayla → owner
+    // row gets the plan baked in, future chats become normal /chat traffic.
+    const needsOnboarding = !!(R.owner && (!R.owner.icp || String(R.owner.icp).trim() === ''));
+    const endpoint = needsOnboarding ? 'onboard' : 'chat';
+
     try {
       const { data: { session } } = await R.supabase.auth.getSession();
       if (!session) throw new Error('Oturum yok — tekrar giriş yap.');
 
       const currentSessionId = (typeof reclaSessionId === 'function') ? reclaSessionId() : null;
-      const resp = await fetch(`${supaUrl.replace(/\/$/, '')}/functions/v1/claude-proxy/chat`, {
+      const reqBody = needsOnboarding
+        ? { business: text }
+        : { content: text, n8n_base: n8nBase, session_id: currentSessionId };
+      const resp = await fetch(`${supaUrl.replace(/\/$/, '')}/functions/v1/claude-proxy/${endpoint}`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -3385,7 +3520,7 @@ function el(tag, cls){
           'Content-Type': 'application/json',
           'Accept': 'text/event-stream',
         },
-        body: JSON.stringify({ content: text, n8n_base: n8nBase, session_id: currentSessionId }),
+        body: JSON.stringify(reqBody),
       });
       // Edge function echoes the (possibly new) session_id back in a custom
       // header so cross-device sync stays consistent. Persist it.
@@ -3461,6 +3596,23 @@ function el(tag, cls){
               }
               break;
             case 'paused':
+              break;
+            case 'plan_ready':
+              // /onboard returned a structured plan. Render the approval card
+              // and stash the plan + business label for the approve POST.
+              if (thinkingEl) { stopThinkingTicker(thinkingEl); thinkingEl.remove(); thinkingEl = null; }
+              // Trim away any visible JSON that streamed before the plan_ready
+              // event (server prints the ```json block as part of text). Keep
+              // any human-readable intro Reader Claud wrote first.
+              if (currentAssistantBub) {
+                const t = currentAssistantBub.textContent || '';
+                const cut = t.indexOf('```');
+                currentAssistantBub.textContent = cut >= 0 ? t.slice(0, cut).trim() : t;
+                if (!currentAssistantBub.textContent) currentAssistantBub.remove();
+              }
+              appendPlanCard(data.plan, data.business);
+              currentAssistantBub = null;
+              window.setReclaGlyphMode?.('idle');
               break;
             case 'done':
               if (thinkingEl) { stopThinkingTicker(thinkingEl); thinkingEl.remove(); thinkingEl = null; }

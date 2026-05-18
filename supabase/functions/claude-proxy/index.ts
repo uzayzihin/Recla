@@ -916,6 +916,212 @@ async function handleSessionsRoute(
   return err(`unsupported: ${req.method} chat/sessions`, 405);
 }
 
+// ============================================================================
+// /onboard — Reader Claud setup wizard. Owner gives a single line ("atkı bere
+// şal", "tavukçuyum"); Recla researches with web_search + extended thinking
+// and returns a structured plan that becomes the bot's "anayasası".
+// ============================================================================
+
+const ONBOARD_SYSTEM = `Sen Reader Claud'sun — Recla Satış Robotu'nu kuran beyin.
+Sahip sana iş tanımını TEK CÜMLE/KELIME GRUBU olarak verir
+(örn: "atkı bere şal", "tavukçuyum", "kuaförüm Üsküdar").
+
+Görev: web search + derin düşünme ile o iş için en iyi satış stratejisini
+araştır ve **YAPILANDIRILMIŞ JSON PLAN** üret. Sahip senin alanında uzman
+değil; senin domain expertise'inden faydalanacak. Sahip planı düzeltmeyecek,
+sadece "Onayla & Çalıştır" diyecek — yani üretimin **kararnamesi** olmalı,
+"belki şöyle olabilir" değil, "şöyle olacak" diyen kesin bir plan.
+
+Karakterin (Reader Claud): kontrollü stresli müteahhit, "söz verdik tutacağız"
+hissi. Lafı uzatmaz, sayı odaklı, dürüst. Plan içeriğinde "muhtemelen",
+"belki", "olabilir" gibi kaçamak yok — net rakam, net kanal, net mesaj.
+
+SÜRECİN:
+1. Web search ile sektörün 2026 durumunu araştır (Türkiye odaklı)
+2. Rakip analizi yap, fiyat aralıklarını öğren
+3. Hedef ICP'yi belirle (kim, nerede, ne zaman alır)
+4. En iyi kanalı seç (Instagram, marketplace, B2B, WhatsApp vb)
+5. Mesaj tonu + somut Türkçe mesaj şablonu yaz
+6. Aylık reklam bütçesi öner
+7. İlk ay gerçekçi beklenti (konservatif sayılar)
+
+ÇIKTI: Son turunda **mutlaka tek bir code block** içinde
+\`\`\`json
+{ ... plan ... }
+\`\`\`
+formatında dön. Diğer turlarda serbest düşün, web search'le, ama final
+turda mutlaka JSON.
+
+ZORUNLU JSON ŞEMASI:
+{
+  "sector_summary": "1-2 cümle: pazar büyüklüğü/sezon/rekabet",
+  "icp": {
+    "demographic": "yaş aralığı + cinsiyet + gelir seviyesi",
+    "geographic": "şehir/bölge önceliği",
+    "buying_trigger": "ne zaman/neden alır"
+  },
+  "channels": [
+    { "name": "instagram", "priority": 1, "reason": "kısa gerekçe" },
+    { "name": "wa_outreach", "priority": 2, "reason": "..." }
+  ],
+  "tone": "samimi-zarif / profesyonel-pratik / esnaf-müteahhit vb (kısa)",
+  "message_template": "Gerçek Türkçe mesaj — placeholder ([İSİM] gibi) kullan",
+  "price_range_tl": [min, max],
+  "monthly_ad_budget_tl": [min, max],
+  "lead_segment": "İlk 2 hafta hangi şehir + segment'e yoğunlaşılacak (1-2 cümle)",
+  "expected_outcomes": {
+    "first_month_sales": [min, max],
+    "warm_leads": [min, max],
+    "notes": "1 cümle"
+  }
+}
+
+Bu JSON dışında hiçbir alan ekleme/çıkarma — frontend tam bu şemayı bekliyor.`;
+
+async function handleOnboard(req: Request, body: any, authHeader: string | null): Promise<Response> {
+  if (req.method !== "POST") return err("POST required", 405);
+  if (!authHeader) return err("missing auth", 401);
+  const business = (body?.business as string | undefined)?.trim();
+  if (!business || business.length < 2) return err("business (string, en az 2 karakter) required");
+
+  const token = authHeader.replace(/^Bearer\s+/i, "");
+  const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
+  if (userErr || !user) return err("invalid auth", 401);
+
+  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  const { data: owner } = await admin
+    .from("owners").select("id, business_name").eq("auth_user_id", user.id).single();
+  if (!owner) return err("owner not found", 404);
+
+  const stream = new ReadableStream({
+    async start(controller) {
+      const encoder = new TextEncoder();
+      const send = (eventType: string, data: any) => {
+        try {
+          controller.enqueue(encoder.encode(`event: ${eventType}\ndata: ${JSON.stringify(data)}\n\n`));
+        } catch (_) { /* closed */ }
+      };
+
+      try {
+        const claudeStream = (anthropic as any).messages.stream({
+          model: MODEL_HEAVY, // claude-opus-4-7
+          max_tokens: 8192,
+          thinking: { type: "adaptive", display: "summarized" },
+          output_config: { effort: "xhigh" },
+          system: [
+            { type: "text", text: ONBOARD_SYSTEM, cache_control: { type: "ephemeral" } },
+          ],
+          tools: [{ type: "web_search_20260209", name: "web_search" }],
+          messages: [{ role: "user", content: `İş tanımım: ${business}` }],
+        });
+
+        let collected = "";
+        for await (const event of claudeStream as any) {
+          if (event.type === "content_block_start") {
+            const b = event.content_block;
+            if (b.type === "text") send("text_start", {});
+            else if (b.type === "thinking") send("thinking_start", {});
+            else if (b.type === "server_tool_use" || b.type === "tool_use") {
+              send("tool_use_start", { id: b.id, name: b.name });
+            }
+          } else if (event.type === "content_block_delta") {
+            const d = event.delta;
+            if (d.type === "text_delta") { collected += d.text; send("text", { delta: d.text }); }
+            else if (d.type === "thinking_delta") send("thinking", { delta: d.thinking });
+          } else if (event.type === "content_block_stop") {
+            // implicit per-block close
+          }
+        }
+
+        // Final pass: parse the JSON code block out of the assistant text
+        const m = collected.match(/```json\s*([\s\S]*?)```/);
+        if (!m) {
+          send("error", { message: "Recla plan JSON üretemedi — tekrar dene." });
+          send("close", {});
+          controller.close();
+          return;
+        }
+        let plan: any;
+        try { plan = JSON.parse(m[1].trim()); }
+        catch (e) {
+          send("error", { message: "Plan JSON parse hatası: " + String((e as Error).message) });
+          send("close", {});
+          controller.close();
+          return;
+        }
+        send("plan_ready", { plan, business });
+        send("done", { stop_reason: "plan_ready" });
+        send("close", {});
+        controller.close();
+      } catch (e) {
+        send("error", { message: String((e as Error).message ?? e) });
+        send("close", {});
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "content-type": "text/event-stream",
+      "cache-control": "no-cache, no-transform",
+      "connection": "keep-alive",
+      "access-control-allow-origin": "*",
+    },
+  });
+}
+
+async function handleOnboardApprove(req: Request, body: any, authHeader: string | null): Promise<Response> {
+  if (req.method !== "POST") return err("POST required", 405);
+  if (!authHeader) return err("missing auth", 401);
+  const plan = body?.plan;
+  const business = (body?.business as string | undefined)?.trim();
+  if (!plan || typeof plan !== "object") return err("plan (object) required");
+
+  const token = authHeader.replace(/^Bearer\s+/i, "");
+  const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
+  if (userErr || !user) return err("invalid auth", 401);
+
+  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  const { data: owner } = await admin
+    .from("owners").select("id").eq("auth_user_id", user.id).single();
+  if (!owner) return err("owner not found", 404);
+
+  // Persist the plan as Recla's "anayasa". owners columns mapped:
+  //   business_name ← business
+  //   icp           ← stringified ICP block (the existing schema is text)
+  //   tone          ← plan.tone
+  //   package_summary ← message_template snippet
+  //   meta (jsonb)  ← full plan
+  const icpStr = plan.icp
+    ? `${plan.icp.demographic || ""} · ${plan.icp.geographic || ""} · ${plan.icp.buying_trigger || ""}`.trim()
+    : null;
+
+  const update: Record<string, unknown> = {};
+  if (business) update.business_name = business;
+  if (icpStr) update.icp = icpStr;
+  if (plan.tone) update.tone = plan.tone;
+  if (plan.message_template) update.package_summary = plan.message_template;
+
+  const { error: upErr } = await admin
+    .from("owners").update(update).eq("id", owner.id);
+  if (upErr) return err(`owners update failed: ${upErr.message}`, 500);
+
+  // Best-effort: tuck the full plan into a meta column if it exists; ignore
+  // failures so the approve still succeeds on the bare schema.
+  try {
+    await admin.from("owners").update({ meta: { recla_plan: plan } }).eq("id", owner.id);
+  } catch (_) { /* schema may not have meta yet — that's fine */ }
+
+  return json({ ok: true, owner_id: owner.id });
+}
+
 Deno.serve(async (req) => {
   const url = new URL(req.url);
   // Strip the function-runtime prefix `/functions/v1/claude-proxy` and pick
@@ -1004,6 +1210,19 @@ Deno.serve(async (req) => {
 
     if (path === "chat") {
       return handleChat(req, body, authHeader);
+    }
+
+    // POST /onboard → owner says "atkı bere şal"; Recla runs Opus 4.7 +
+    // extended thinking + web_search and returns a structured plan
+    // (sector, ICP, channels, tone, template, prices, budget, expectations).
+    // Streamed via SSE so the CLI thinking ticker can drive the UI.
+    if (path === "onboard") {
+      return handleOnboard(req, body, authHeader);
+    }
+    // POST /onboard/approve → owner confirms the plan, we persist it
+    // onto the owners row so future chats inherit Recla's "anayasa".
+    if (segments[0] === "onboard" && segments[1] === "approve") {
+      return handleOnboardApprove(req, body, authHeader);
     }
 
     // GET /chat/sessions → list sessions for this owner
