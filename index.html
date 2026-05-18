@@ -16,7 +16,7 @@
 <style>
   /* ===== PWA app-feel base ===== */
   /* Native-app behaviours: no pull-to-refresh, no bounce, no tap highlight, no text selection on chrome. */
-  html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; background: #F5F0E8; }
+  html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; background: var(--bg); }
   html { height: 100%; }
   body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
   /* Re-enable selection inside content people copy from (chat bubbles, form inputs). */
@@ -2199,7 +2199,7 @@ function el(tag, cls){
   #rc-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;font-family:'Inter',system-ui,sans-serif}
   #rc-modal[hidden]{display:none}
   #rc-modal .rc-bd{position:absolute;inset:0;background:rgba(0,0,0,.55)}
-  #rc-modal .rc-card{position:relative;background:#F5F0E8;width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto;border-radius:18px;padding:22px;box-shadow:0 24px 64px rgba(0,0,0,.35)}
+  #rc-modal .rc-card{position:relative;background:var(--bg);width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto;border-radius:18px;padding:22px;box-shadow:0 24px 64px rgba(0,0,0,.35)}
   #rc-modal h2{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:24px;margin:0 0 2px;color:#1a1a1a}
   #rc-modal .rc-sub{color:#666;font-size:13px;margin:0 0 14px}
   #rc-modal .rc-sec{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#888;margin:14px 0 4px;font-weight:600}
@@ -2218,7 +2218,7 @@ function el(tag, cls){
   #rc-modal .rc-google svg{flex-shrink:0;display:block}
   #rc-modal .rc-or{position:relative;text-align:center;margin:16px 0 6px;font-size:10px;color:#999;text-transform:uppercase;letter-spacing:1.5px}
   #rc-modal .rc-or::before{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:#d8d2c5;z-index:0}
-  #rc-modal .rc-or span{background:#F5F0E8;padding:0 12px;position:relative;z-index:1}
+  #rc-modal .rc-or span{background:var(--bg);padding:0 12px;position:relative;z-index:1}
   #rc-modal .rc-signout{display:block;background:none;border:0;color:#888;font-size:12px;margin:18px auto 0;padding:8px;text-decoration:underline;cursor:pointer;font-family:inherit}
   #rc-modal .rc-signout:hover{color:#c0392b}
   #rc-live{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:10px;background:#1F1B16;color:#fff;font-size:9px;padding:3px 7px;border-radius:99px;font-weight:700;letter-spacing:.6px;z-index:100;font-family:'Inter',sans-serif;pointer-events:none}
