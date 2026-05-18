@@ -40,10 +40,21 @@ const MODEL_HEAVY  = Deno.env.get("CLAUDE_MODEL_HEAVY") ?? "claude-opus-4-7";
 
 const anthropic = new Anthropic({ apiKey: ANTHROPIC_KEY });
 
+// CORS — same-origin in prod (recla.app) but PWA cache + custom headers
+// (Authorization, apikey, Content-Type) still trigger a preflight, so every
+// JSON response must echo the allow headers or the browser swallows it as
+// "Load Failed".
+const CORS_HEADERS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, POST, PATCH, DELETE, OPTIONS",
+  "access-control-allow-headers": "authorization, apikey, content-type, accept",
+  "access-control-expose-headers": "x-recla-session-id",
+};
+
 function json(body: unknown, init: ResponseInit = {}) {
   return new Response(JSON.stringify(body), {
     ...init,
-    headers: { "content-type": "application/json", ...(init.headers ?? {}) },
+    headers: { "content-type": "application/json", ...CORS_HEADERS, ...(init.headers ?? {}) },
   });
 }
 
@@ -1148,8 +1159,15 @@ Deno.serve(async (req) => {
   const segments = proxyIdx >= 0 ? allSegments.slice(proxyIdx + 1) : allSegments;
   const path = segments[0] ?? "";
 
+  // CORS preflight — browser sends OPTIONS before any GET/PATCH/DELETE that
+  // carries Authorization + apikey + Content-Type. Without this, Safari
+  // reports "Load Failed" and never even fires the real request.
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+
   try {
-    const body = req.method === "POST" ? await req.json() : {};
+    const body = req.method === "POST" || req.method === "PATCH" ? await req.json().catch(() => ({})) : {};
     const authHeader = req.headers.get("authorization");
 
     if (path === "draft") {
