@@ -96,12 +96,23 @@ async function getOwnerAndLead(authHeader: string | null, leadId: string) {
   return { admin, owner, lead };
 }
 
+function channelsLine(owner: any): string {
+  const ch = Array.isArray(owner?.channels) ? owner.channels : [];
+  const labelFor = (type: string) => {
+    const row = ch.find((c: any) => c.type === type);
+    if (!row || row.status !== "connected") return `${type}: bağlı değil`;
+    return row.active ? `${type}: aktif` : `${type}: bağlı ama kapalı`;
+  };
+  return [labelFor("whatsapp"), labelFor("email"), labelFor("instagram")].join(" · ");
+}
+
 function ownerSystemBlock(owner: any) {
   return `Sahibi: ${owner.business_name}
 Şehir: ${owner.city ?? "—"}
 ICP (hedef kitle): ${owner.icp ?? "—"}
 Sattığı paket: ${owner.package_summary ?? "—"}
 Tercih ettiği ton: ${owner.tone ?? "samimi"}
+Kanal durumu: ${channelsLine(owner)}
 Dil: ${owner.language ?? "tr"}`;
 }
 
@@ -754,7 +765,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
   const admin = createClient(SUPABASE_URL, SERVICE_KEY);
   const { data: owner } = await admin
     .from("owners")
-    .select("id, business_name, icp, package_summary, tone, city, language")
+    .select("id, business_name, icp, package_summary, tone, city, language, channels(type, status, active)")
     .eq("auth_user_id", user.id).single();
   if (!owner) return err("owner not found");
 

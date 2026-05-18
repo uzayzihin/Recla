@@ -1012,7 +1012,11 @@ window.CONFIG = {
     { id:"video",      name:"Reel / Video edit",         price:1800,  duration:7,  emoji:"🎬", desc:"5 adet kısa video. Çekim koordinasyonu + kurgu + altyazı." },
     { id:"sales-full", name:"Full-stack internet satış", price:12000, duration:30, emoji:"🚀", desc:"Site + reklam + IG + içerik + analitik — aylık komple paket." },
   ],
-  CHANNELS: { whatsapp: "connected", instagram: "pending", email: "disconnected" },
+  CHANNELS: {
+    whatsapp:  { status: "disconnected", active: false },
+    instagram: { status: "disconnected", active: false },
+    email:     { status: "disconnected", active: false },
+  },
   ROBOT_ACTIVE: true,
   APPROVAL_QUEUE: true,
 };
@@ -1180,12 +1184,32 @@ const defaultState = {
 };
 let S = loadState();
 
+function normalizeChannels(channels){
+  const out = {};
+  for(const k of ["whatsapp","instagram","email"]){
+    const v = channels?.[k];
+    if(typeof v === "string"){
+      out[k] = { status: v === "connected" || v === "pending" || v === "disconnected" ? v : "disconnected", active: v === "connected" };
+    } else if(v && typeof v === "object"){
+      out[k] = { status: v.status || "disconnected", active: !!v.active };
+    } else {
+      out[k] = { status: "disconnected", active: false };
+    }
+  }
+  return out;
+}
 function loadState(){
   try{
     const raw = localStorage.getItem(STORE_KEY);
-    if(!raw) return structuredClone(defaultState);
-    return { ...structuredClone(defaultState), ...JSON.parse(raw) };
-  }catch(e){ return structuredClone(defaultState); }
+    if(!raw){ const s = structuredClone(defaultState); s.channels = normalizeChannels(s.channels); return s; }
+    const merged = { ...structuredClone(defaultState), ...JSON.parse(raw) };
+    merged.channels = normalizeChannels(merged.channels);
+    return merged;
+  }catch(e){
+    const s = structuredClone(defaultState);
+    s.channels = normalizeChannels(s.channels);
+    return s;
+  }
 }
 function saveState(){
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){}
@@ -1210,6 +1234,9 @@ function showScreen(name){
 }
 // Expose so the drawer (separate IIFE later in the file) can route nav taps.
 window.showScreen = showScreen;
+window.S = S;
+window.saveState = saveState;
+window.renderSettings = renderSettings;
 
 /* ---------- Systems (Recla vertical switcher) ---------- */
 const RECLA_SYSTEMS = [
@@ -1895,9 +1922,9 @@ function renderSettings(){
   ]));
 
   setList.appendChild(group(lang.set.groupChannels, [
-    valueRow("💬", "WhatsApp", lang.set.channelStates[S.channels.whatsapp]),
-    valueRow("◎", "Instagram", lang.set.channelStates[S.channels.instagram]),
-    valueRow("✉", "Email", lang.set.channelStates[S.channels.email]),
+    channelRow("💬", "WhatsApp",  "whatsapp",  S.channels.whatsapp),
+    channelRow("◎", "Instagram", "instagram", S.channels.instagram),
+    channelRow("✉", "Email",     "email",     S.channels.email),
   ]));
 
   setList.appendChild(group(lang.set.groupProfile, [
@@ -1988,6 +2015,83 @@ function selectRow(icon, title, value, options, onChange){
   });
   row.appendChild(wrap);
   return row;
+}
+
+function channelRow(icon, title, type, state){
+  // Channel row: separates "connection exists" from "currently active".
+  // - disconnected → [Bağla] button (provider OAuth/signup; placeholder for now)
+  // - connected    → toggle (active on/off) without tearing down the binding
+  // - pending      → "Bekliyor" label (e.g. Meta App Review queue)
+  const row = el("div", "set__row");
+  row.innerHTML = `
+    <div class="set__row-icon">${icon}</div>
+    <div class="set__row-body">
+      <div class="set__row-title">${title}</div>
+      <div class="set__row-meta" data-meta></div>
+    </div>
+  `;
+  const meta = row.querySelector("[data-meta]");
+  const status = state?.status || "disconnected";
+  const active = !!state?.active;
+
+  if(status === "connected"){
+    const setMeta = (on) => { meta.textContent = on ? "Bağlı, aktif" : "Bağlı, kapalı"; };
+    setMeta(active);
+    const tg = el("button", "toggle");
+    if(active) tg.classList.add("is-on");
+    tg.onclick = async () => {
+      const next = !tg.classList.contains("is-on");
+      tg.classList.toggle("is-on", next);
+      setMeta(next);
+      const ok = await persistChannelActive(type, next);
+      if(!ok){
+        tg.classList.toggle("is-on", !next);
+        setMeta(!next);
+      }
+    };
+    row.appendChild(tg);
+  } else if(status === "pending"){
+    meta.textContent = "Bekliyor";
+  } else {
+    meta.textContent = "Bağlı değil";
+    const btn = el("button", "chip");
+    btn.textContent = "Bağla";
+    btn.style.padding = "5px 10px";
+    btn.style.fontSize = "12px";
+    btn.onclick = () => connectChannel(type);
+    row.appendChild(btn);
+  }
+  return row;
+}
+
+async function persistChannelActive(type, active){
+  // Optimistic local update first, then push to Supabase if live.
+  S.channels[type] = { ...(S.channels[type] || {}), active };
+  saveState();
+  const sb = window.RECLA?.supabase;
+  const owner = window.RECLA?.owner;
+  if(!sb || !owner) return true; // mock mode is fine, state already saved
+  const { error } = await sb.from("channels")
+    .update({ active })
+    .eq("owner_id", owner.id)
+    .eq("type", type);
+  if(error){
+    console.warn("[recla] channel toggle failed", type, error.message);
+    S.channels[type] = { ...(S.channels[type] || {}), active: !active };
+    saveState();
+    return false;
+  }
+  return true;
+}
+
+function connectChannel(type){
+  // Provider OAuth/signup flows wire here. Placeholders until each is built.
+  const tip = ({
+    whatsapp:  "WhatsApp bağlama: 360dialog kayıt akışı yakında.",
+    instagram: "Instagram bağlama: Meta App Review onayından sonra açılır.",
+    email:     "Email bağlama: Google Gmail OAuth scope akışı yakında.",
+  })[type] || "Yakında.";
+  alert(tip);
 }
 
 /* ---------- Composer ---------- */
@@ -2232,7 +2336,7 @@ function el(tag, cls){
       }
 
       let { data: owner, error: ownerErr } = await sb
-        .from('owners').select('*')
+        .from('owners').select('*, channels(type, status, active)')
         .eq('auth_user_id', session.user.id)
         .maybeSingle();
       if (ownerErr) { console.warn('[recla] owner fetch', ownerErr.message); return; }
@@ -2248,7 +2352,7 @@ function el(tag, cls){
           language: 'tr',
         };
         const { data: created, error: createErr } = await sb
-          .from('owners').insert(seed).select().single();
+          .from('owners').insert(seed).select('*, channels(type, status, active)').single();
         if (createErr) { console.warn('[recla] owner insert', createErr.message); return; }
         owner = created;
       }
@@ -2257,6 +2361,17 @@ function el(tag, cls){
       if (owner.city) window.CONFIG.CITY = owner.city;
       window.RECLA.owner = owner;
       window.RECLA.live = true;
+
+      // Mirror server channel state into the local S so Settings shows truth.
+      if (Array.isArray(owner.channels) && typeof window.S === 'object' && window.S?.channels){
+        for(const c of owner.channels){
+          window.S.channels[c.type] = { status: c.status, active: !!c.active };
+        }
+        if(typeof window.saveState === 'function') window.saveState();
+        // If Settings screen is currently open, re-render to reflect fresh state.
+        const settingsActive = document.querySelector('.screen[data-screen="settings"].is-active');
+        if(settingsActive && typeof window.renderSettings === 'function') window.renderSettings();
+      }
       $('rc-live').hidden = false;
       document.dispatchEvent(new CustomEvent('recla:hydrated', { detail: { owner } }));
     } catch (e) {
