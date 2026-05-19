@@ -1028,6 +1028,19 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-cust__chip.is-active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #rc-drawer-sheet .rc-cust__chip-n{font-variant-numeric:tabular-nums;font-weight:700;font-size:10.5px;opacity:.75}
 #rc-drawer-sheet .rc-cust__chip.is-active .rc-cust__chip-n{opacity:1}
+/* Selection bar + per-row checkbox */
+#rc-drawer-sheet .rc-cust__selbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;background:var(--ink);color:var(--bg);border-radius:10px;margin-bottom:10px;font:500 12.5px 'Inter',sans-serif}
+#rc-drawer-sheet .rc-cust__selbar-n b{font-weight:700;font-variant-numeric:tabular-nums}
+#rc-drawer-sheet .rc-cust__selbar-actions{display:flex;gap:6px}
+#rc-drawer-sheet .rc-cust__selbar-clear{background:transparent;border:1px solid rgba(255,255,255,.3);color:var(--bg);padding:5px 10px;border-radius:7px;font:500 11.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
+#rc-drawer-sheet .rc-cust__selbar-clear:hover{border-color:var(--bg)}
+#rc-drawer-sheet .rc-cust__selbar-batch{background:var(--bg);color:var(--ink);border:0;padding:5px 11px;border-radius:7px;font:600 11.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
+#rc-drawer-sheet .rc-cust__row{display:flex;gap:6px;align-items:stretch}
+#rc-drawer-sheet .rc-cust__row.is-selected .rc-cust__item{border-color:var(--ink)}
+#rc-drawer-sheet .rc-cust__check{flex-shrink:0;width:28px;background:var(--surface);border:1px solid var(--hairline-2);border-radius:9px;color:var(--ink);font-weight:700;font-family:inherit;cursor:pointer;font-size:14px}
+#rc-drawer-sheet .rc-cust__check:hover{border-color:var(--ink)}
+#rc-drawer-sheet .rc-cust__row.is-selected .rc-cust__check{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#rc-drawer-sheet .rc-cust__row .rc-cust__item{flex:1}
 
 /* Onay Kuyruğu (approval queue) — owner-facing batch review sheet. Each
    batch lists its outbound messages, owner taps Onayla & gönder which
@@ -2791,6 +2804,7 @@ async function showCustomersSheet(){
   // UI state persisted across re-renders within a single sheet session.
   let filterStatus = 'all';
   let filterQuery  = '';
+  const selected = new Set();
 
   async function renderList(){
     body.innerHTML = `<div class="rc-ds__loading">Yükleniyor…</div>`;
@@ -2824,16 +2838,19 @@ async function showCustomersSheet(){
     const listHtml = filtered.length > 0
       ? `<div class="rc-cust__list">
           ${filtered.map(l => `
-            <button class="rc-cust__item rc-cust__item--btn" data-lead="${l.id}" type="button">
-              <div class="rc-cust__head">
-                <span class="rc-cust__name">${(l.business_name || '—').replace(/[<>&]/g, '')}</span>
-                <span class="rc-cust__score">${l.score ?? 0}</span>
-              </div>
-              <div class="rc-cust__meta">${(statusLabel[l.status] || l.status)} · ${l.district || '—'} · ${l.phone || l.email || 'iletişim yok'}</div>
-            </button>
+            <div class="rc-cust__row${selected.has(l.id) ? ' is-selected' : ''}" data-row="${l.id}">
+              <button class="rc-cust__check" data-check="${l.id}" type="button" aria-label="Seç">${selected.has(l.id) ? '✓' : ''}</button>
+              <button class="rc-cust__item rc-cust__item--btn" data-lead="${l.id}" type="button">
+                <div class="rc-cust__head">
+                  <span class="rc-cust__name">${(l.business_name || '—').replace(/[<>&]/g, '')}</span>
+                  <span class="rc-cust__score">${l.score ?? 0}</span>
+                </div>
+                <div class="rc-cust__meta">${(statusLabel[l.status] || l.status)} · ${l.district || '—'} · ${l.phone || l.email || 'iletişim yok'}</div>
+              </button>
+            </div>
           `).join("")}
         </div>
-        <div class="rc-rep__foot">${filtered.length}/${(leads || []).length} lead. Bir lead'e dokununca detay + müşteri cevabı ekleyebilirsiniz.</div>`
+        <div class="rc-rep__foot">${filtered.length}/${(leads || []).length} lead. Sola dokun → seç (batch için). Sağa dokun → detay + cevap.</div>`
       : (leads || []).length === 0
         ? `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "${owner.icp ? owner.icp.split('·')[0]?.trim() || 'lead' : 'lead'} ara" yazın veya aşağıdan elle ekleyin.</div>`
         : `<div class="rc-rep__empty">Bu filtreyle eşleşen lead yok. Filtreyi değiştirin veya arama metnini silin.</div>`;
@@ -2843,6 +2860,15 @@ async function showCustomersSheet(){
         <input class="rc-cust__search" data-search type="search" placeholder="İşletme adı, segment, ilçe ara…" value="${(filterQuery || '').replace(/"/g, '&quot;')}" />
         <button class="rc-cust__csv" data-export type="button" title="CSV olarak indir">CSV</button>
       </div>
+      ${selected.size > 0 ? `
+        <div class="rc-cust__selbar">
+          <span class="rc-cust__selbar-n"><b>${selected.size}</b> lead seçildi</span>
+          <div class="rc-cust__selbar-actions">
+            <button class="rc-cust__selbar-clear" data-clear-sel type="button">Temizle</button>
+            <button class="rc-cust__selbar-batch" data-batch-sel type="button">🤖 Email Batch hazırla</button>
+          </div>
+        </div>
+      ` : ''}
       <div class="rc-cust__chips">${chipsHtml}</div>
       <button class="rc-cust__add" data-add>+ Yeni lead ekle (elle)</button>
       <div class="rc-cust__form" data-form hidden>
@@ -2872,6 +2898,42 @@ async function showCustomersSheet(){
         dt = setTimeout(() => { filterQuery = searchEl.value; renderList(); }, 250);
       });
     }
+    // Checkbox toggle — local Set, re-render to reflect selbar count.
+    body.querySelectorAll('[data-check]').forEach(b => {
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = b.dataset.check;
+        if (selected.has(id)) selected.delete(id);
+        else selected.add(id);
+        renderList();
+      });
+    });
+    body.querySelector('[data-clear-sel]')?.addEventListener('click', () => {
+      selected.clear();
+      renderList();
+    });
+    body.querySelector('[data-batch-sel]')?.addEventListener('click', () => {
+      // Build the names list for the prompt (max 5 shown, "+N more").
+      const ids = Array.from(selected);
+      const picked = (leads || []).filter(l => selected.has(l.id));
+      const namesShort = picked.slice(0, 5).map(l => `"${(l.business_name || '?').replace(/"/g,"'")}"`).join(', ');
+      const moreSuffix = picked.length > 5 ? ` ve ${picked.length - 5} kişi daha` : '';
+      const prompt = `Şu ${ids.length} lead'e email batch hazırla, onayıma bıraksın: ${namesShort}${moreSuffix}. Lead UUID listesi: ${ids.join(', ')}.`;
+
+      // Close the sheet, go home, drop the prompt into composer, submit.
+      const sheetEl = document.getElementById('rc-drawer-sheet');
+      if (sheetEl) sheetEl.remove();
+      if (typeof window.showScreen === 'function') window.showScreen('home');
+      const composer = document.getElementById('composerInput');
+      const form = document.getElementById('rc-comp');
+      if (composer && form) {
+        composer.value = prompt;
+        composer.focus();
+        setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 120);
+      }
+      // Reset for next session
+      selected.clear();
+    });
     // Export → build CSV from the *filtered* list.
     body.querySelector('[data-export]')?.addEventListener('click', () => {
       const head = ['business_name','segment','district','phone','email','status','score'];
