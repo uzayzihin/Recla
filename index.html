@@ -806,6 +806,11 @@ input{outline:none}
 .pricing__foot { padding: 0 20px 28px; font: 400 12px/1.5 'Inter',sans-serif; color: var(--muted); text-align: center; }
 .pricing__foot a { color: var(--ink); }
 
+/* In-flight onboard placeholder — Reader Claud arkaplanda çalışıyor */
+.rc-bub.rc-pending { font-style: italic; opacity: 0.75; }
+.rc-bub.rc-pending .rc-pending__word { color: var(--ink); font-weight: 500; }
+.rc-bub.rc-pending .rc-pending__meta { color: var(--muted); font-size: 11.5px; }
+
 /* Reader Claud welcome bubble — proaktif karşılama + suggestion chips */
 .rc-welcome { max-width: 86%; }
 .rc-welcome__hi { font-size: 14px; line-height: 1.4; color: var(--ink); margin-bottom: 12px; }
@@ -1733,14 +1738,14 @@ async function loadSessionIntoHome(sessionId){
       if (planPayload && planPayload.plan && typeof window._reclaAppendPlanCard === 'function') {
         try { window._reclaAppendPlanCard(planPayload.plan, planPayload.business || ''); } catch (_) {}
       }
-      // Plan üretimi devam etmedi (sahip tarayıcıyı kapattı, vs) — placeholder
-      // kaldı. Sahibe net göster: konuşma kayıp değil, sadece tamamlanmamış.
+      // Plan üretimi devam ediyor — Reader Claud arkaplanda Claude API'ye
+      // çalışıyor. Sahibin browser tab'ı kapansa bile edge function çalışır
+      // ve plan_ready geldiğinde bu mesaj UPDATE edilir → realtime subscribe
+      // yeniden render eder. Sahibe net mesaj: 'devam ediyor, bekleyin'.
       if (planTr && planTr.plan_pending && !planPayload) {
         const note = document.createElement("div");
-        note.className = "rc-bub rc-a";
-        note.style.fontStyle = "italic";
-        note.style.opacity = "0.7";
-        note.textContent = "Reader Claud cevabı tamamlanmadan oturum kesilmiş. Devam için aşağıdan tekrar yazın — yeni plan üretilir.";
+        note.className = "rc-bub rc-a rc-pending";
+        note.innerHTML = `<span class="rc-pending__word">Reader Claud düşünüyor…</span><span class="rc-pending__meta"> · arkaplanda devam ediyor</span>`;
         stream.appendChild(note);
       }
     }
@@ -3115,7 +3120,49 @@ document.addEventListener("click", (e) => {
             window._reclaAppendPlanCard(meta.draft_plan, meta.draft_business || '');
             hero?.classList.add('is-collapsed');
           }
-        } else if (owner.icp && !meta.draft_plan) {
+        } else if (!owner.icp) {
+          // No draft yet but maybe an in-flight onboard is still running on
+          // the server (placeholder asistan with tool_results.plan_pending).
+          // Auto-load that session into home and subscribe to its updates so
+          // the plan card pops in as soon as Reader Claud finishes — even if
+          // the user closed the tab mid-generation.
+          const { data: pendings } = await sb
+            .from('chat_messages')
+            .select('id, session_id, tool_results, created_at')
+            .eq('owner_id', owner.id)
+            .eq('role', 'assistant')
+            .order('created_at', { ascending: false })
+            .limit(10);
+          const inFlight = (pendings || []).find((m) => {
+            const tr = m.tool_results || {};
+            return tr.plan_pending && !tr.plan_ready;
+          });
+          if (inFlight && typeof window.loadSessionIntoHome === 'function') {
+            if (typeof window.setReclaSessionId === 'function') window.setReclaSessionId(inFlight.session_id);
+            await window.loadSessionIntoHome(inFlight.session_id);
+            document.getElementById('rc-hero')?.classList.add('is-collapsed');
+            // Subscribe: when the placeholder row gets updated (Claude
+            // finished, plan_ready written), reload the session so the
+            // plan card auto-renders. Idempotent — guard with a flag.
+            if (!window._reclaInFlightSub) {
+              window._reclaInFlightSub = sb
+                .channel('recla-inflight-' + inFlight.session_id)
+                .on('postgres_changes', {
+                  event: 'UPDATE',
+                  schema: 'public',
+                  table: 'chat_messages',
+                  filter: `id=eq.${inFlight.id}`,
+                }, async (payload) => {
+                  const tr = payload.new?.tool_results;
+                  if (tr?.plan_ready) {
+                    await window.loadSessionIntoHome(inFlight.session_id);
+                  }
+                })
+                .subscribe();
+            }
+          }
+        }
+        if (owner.icp && !meta.draft_plan) {
           // Onboarding tamamlandı, draft yok, ekran boş — Reader Claud
           // proaktif karşılama + suggestion chips göster. Tıklayınca chip
           // composer'ı doldurur, sahip Enter'a basana kadar Opus call yok.
