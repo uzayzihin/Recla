@@ -1396,7 +1396,20 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
           catch (e) { parseErr = String((e as Error).message); }
         }
         if (!plan) {
-          send("error", { message: `Plan JSON üretilemedi (${parseErr ?? "code block bulunamadı"}). Tekrar deneyin.` });
+          // Two distinct cases here:
+          //  1. Reader Claud responded conversationally (asked for a clearer
+          //     product description, etc.) — there's no JSON to parse and no
+          //     error to show. The text bubble already streamed, so we just
+          //     close the turn and let the owner reply again.
+          //  2. Reader Claud tried to emit a plan block but the JSON didn't
+          //     parse — that's a genuine error worth surfacing.
+          if (candidates.length === 0) {
+            send("done", { stop_reason: "conversational" });
+            send("close", {});
+            controller.close();
+            return;
+          }
+          send("error", { message: `Plan JSON üretilemedi (${parseErr ?? "parse failed"}). Tekrar deneyin.` });
           send("close", {});
           controller.close();
           return;
