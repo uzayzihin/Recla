@@ -1418,6 +1418,19 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
       // bind to it even before the plan finishes streaming.
       if (earlySessionId) send("session_ready", { session_id: earlySessionId });
 
+      // Hard 4-minute wall-clock cap on the onboard stream. Owner once saw
+      // a 35-minute "Hâlâ kazıyorum…" loop where Anthropic's extended
+      // thinking + web_search rounds never returned. After this timeout we
+      // bail and surface a recoverable error so the placeholder assistant
+      // row can be marked "timed_out" and the next attempt is unblocked.
+      const ONBOARD_MAX_MS = 4 * 60 * 1000;
+      let timedOut = false;
+      const ac = new AbortController();
+      const timer = setTimeout(() => {
+        timedOut = true;
+        try { ac.abort(); } catch (_) { /* ignore */ }
+      }, ONBOARD_MAX_MS);
+
       try {
         const claudeStream = (anthropic as any).messages.stream({
           model: MODEL_HEAVY, // claude-opus-4-7
@@ -1429,7 +1442,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
           ],
           tools: [{ type: "web_search_20260209", name: "web_search" }],
           messages: [{ role: "user", content: `İş tanımım: ${business}` }],
-        });
+        }, { signal: ac.signal });
 
         let collected = "";
         for await (const event of claudeStream as any) {
@@ -1448,6 +1461,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
             // implicit per-block close
           }
         }
+        clearTimeout(timer);
 
         // Parse plan: tolerate ```json fences, plain ``` fences, or raw JSON.
         // Reader Claud occasionally drops the language tag; previously the
@@ -1537,7 +1551,22 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
         send("close", {});
         controller.close();
       } catch (e) {
-        send("error", { message: String((e as Error).message ?? e) });
+        clearTimeout(timer);
+        // If the abort fired because of our wall-clock timeout, mark the
+        // placeholder row "timed_out" so /hydrate doesn't auto-resume a
+        // dead conversation forever.
+        if (timedOut && earlyAssistantId) {
+          try {
+            await admin.from("chat_messages").update({
+              tool_results: { plan_timeout: { business, at: new Date().toISOString() } },
+              content: "Plan üretimi 4 dakikayı aştı, sonlandırıldı. Yeniden başlatabilirsiniz.",
+            }).eq("id", earlyAssistantId);
+          } catch (_) { /* best-effort */ }
+        }
+        const msg = timedOut
+          ? "Plan üretimi 4 dakikayı aştı. İş tanımını biraz daha net yazıp tekrar deneyin."
+          : String((e as Error).message ?? e);
+        send("error", { message: msg });
         send("close", {});
         controller.close();
       }

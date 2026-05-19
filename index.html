@@ -828,14 +828,18 @@ input{outline:none}
 .rc-arm-left  { transform-origin: 2.5px 4px; transform-box: view-box; }
 .rc-arm-right { transform-origin: 4.5px 4px; transform-box: view-box; }
 
-@keyframes rc-arm-sway-l { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
-@keyframes rc-arm-sway-r { 0%, 100% { transform: rotate(5deg); } 50% { transform: rotate(-5deg); } }
-@keyframes rc-arm-fast-l { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
-@keyframes rc-arm-fast-r { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-8deg); } }
-@keyframes rc-arm-search-l { 0%, 100% { transform: rotate(-3deg) translateY(0); } 50% { transform: rotate(3deg) translateY(-0.3px); } }
-@keyframes rc-arm-search-r { 0%, 100% { transform: rotate(3deg) translateY(0); } 50% { transform: rotate(-3deg) translateY(-0.3px); } }
-@keyframes rc-arm-stress-l { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
-@keyframes rc-arm-stress-r { 0%, 100% { transform: rotate(10deg); } 50% { transform: rotate(-10deg); } }
+/* Working-mode arm sway — owner spec: clearly visible motion when Recla is
+   actively doing something. Subtle in thinking (8°), wider when invoking
+   tools (14°), urgent when stressed (18°). Direction alternates between
+   left/right arms so the silhouette reads "waving" not "wiggling". */
+@keyframes rc-arm-sway-l { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+@keyframes rc-arm-sway-r { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-8deg); } }
+@keyframes rc-arm-fast-l { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+@keyframes rc-arm-fast-r { 0%, 100% { transform: rotate(14deg); } 50% { transform: rotate(-14deg); } }
+@keyframes rc-arm-search-l { 0%, 100% { transform: rotate(-6deg) translateY(0); } 50% { transform: rotate(6deg) translateY(-0.3px); } }
+@keyframes rc-arm-search-r { 0%, 100% { transform: rotate(6deg) translateY(0); } 50% { transform: rotate(-6deg) translateY(-0.3px); } }
+@keyframes rc-arm-stress-l { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
+@keyframes rc-arm-stress-r { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(-18deg); } }
 
 /* Kollar görünür modlar */
 .recla-glyph[data-mode="thinking"] .rc-arms,
@@ -898,6 +902,9 @@ input{outline:none}
 .rc-progress__star{color:var(--ink);font-weight:700;font-size:13px;opacity:.85}
 .rc-progress__phase{color:var(--ink);font-weight:500;letter-spacing:.01em}
 .rc-progress__meta{color:var(--muted);font-size:11.5px;letter-spacing:.01em;margin-left:auto}
+.rc-progress__cancel{appearance:none;border:1px solid var(--hairline);background:transparent;color:var(--muted);font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:11px;padding:2px 9px;border-radius:99px;cursor:pointer;letter-spacing:.02em;transition:color .15s,border-color .15s;margin-left:4px}
+.rc-progress__cancel:hover{color:var(--ink);border-color:var(--ink)}
+.rc-progress__cancel:active{transform:scale(.96)}
 .rc-progress__bar{position:relative;height:6px;border-radius:99px;background:rgba(0,0,0,.06);overflow:hidden}
 .rc-progress__bar-fill{position:absolute;left:0;top:0;bottom:0;width:0%;background:var(--ink);border-radius:99px;transition:width .6s ease}
 .rc-progress__bar-pct{display:none}
@@ -1246,7 +1253,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
           <div class="pricing__lede">İşletmenizin büyüklüğüne göre seçin. Sıfır risk başlayın, müşteri arttıkça yükseltin.</div>
           <div class="pricing__grid">
             <div class="pricing__card" data-tier="free">
-              <div class="pricing__name">Free</div>
+              <div class="pricing__name">Classic</div>
               <div class="pricing__price">$0<span>/ay</span></div>
               <div class="pricing__channels">Email</div>
               <ul class="pricing__feats">
@@ -1262,9 +1269,9 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
               <div class="pricing__badge">EN POPÜLER</div>
               <div class="pricing__name">Pro</div>
               <div class="pricing__price">$19<span>/ay</span></div>
-              <div class="pricing__channels">Email + Instagram</div>
+              <div class="pricing__channels">Email + Instagram DM</div>
               <ul class="pricing__feats">
-                <li>Free'deki her şey</li>
+                <li>Classic'teki her şey</li>
                 <li>Instagram DM (Meta Business)</li>
                 <li>Görsel pazarda geniş erişim</li>
                 <li>Aynı plan, daha fazla kanal</li>
@@ -1275,10 +1282,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             <div class="pricing__card" data-tier="business">
               <div class="pricing__name">Business</div>
               <div class="pricing__price">$79<span>/ay</span></div>
-              <div class="pricing__channels">Email + Instagram + WhatsApp</div>
+              <div class="pricing__channels">Email + Instagram DM + WhatsApp Business</div>
               <ul class="pricing__feats">
                 <li>Pro'daki her şey</li>
-                <li>WhatsApp (360dialog dahil)</li>
+                <li>WhatsApp Business Messages (360dialog dahil)</li>
                 <li>Türkiye'nin %95 mesajlaşma kanalı</li>
                 <li>Esnafa direkt ulaşım</li>
                 <li>Premium öncelikli destek</li>
@@ -1287,7 +1294,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             </div>
           </div>
           <div class="pricing__foot">
-            <p>v1 pilot dönemi — Free ve Pro test kullanıcılarına açık. Business için <a href="mailto:uzayzihin@gmail.com">iletişime geçin</a>.</p>
+            <p>v1 pilot dönemi — Classic ve Pro test kullanıcılarına açık. Business için <a href="mailto:uzayzihin@gmail.com">iletişime geçin</a>.</p>
           </div>
         </div>
       </section>
@@ -2697,11 +2704,12 @@ function showUpgradeSheet(requiredTier, channelType){
 
   const ownerPlan = window.RECLA?.owner?.plan || "free";
   const tiers = [
-    { id: "free",     name: "Free",     price: "$0",     channels: ["Email"],                                 desc: "Sıfır risk başlangıç — sahibin kendi Gmail'i."  },
-    { id: "pro",      name: "Pro",      price: "$19/ay", channels: ["Email", "Instagram"],                    desc: "Görsel pazar — IG DM ile geniş erişim."          },
-    { id: "business", name: "Business", price: "$79/ay", channels: ["Email", "Instagram", "WhatsApp"],        desc: "Türkiye'nin %95 mesajlaşma kanalı, tam paket."   },
+    { id: "free",     name: "Classic",  price: "$0",     channels: ["Email"],                                              desc: "Sıfır risk başlangıç — sahibin kendi Gmail'i."  },
+    { id: "pro",      name: "Pro",      price: "$19/ay", channels: ["Email", "Instagram DM"],                              desc: "Görsel pazar — IG DM ile geniş erişim."          },
+    { id: "business", name: "Business", price: "$79/ay", channels: ["Email", "Instagram DM", "WhatsApp Business"],         desc: "Türkiye'nin %95 mesajlaşma kanalı, tam paket."   },
   ];
-  const channelLabel = ({ email: "Email", instagram: "Instagram", whatsapp: "WhatsApp" })[channelType] || channelType;
+  const planLabel = (id) => (tiers.find(t => t.id === id)?.name) || "Classic";
+  const channelLabel = ({ email: "Email", instagram: "Instagram DM", whatsapp: "WhatsApp Business" })[channelType] || channelType;
 
   const wrap = document.createElement("div");
   wrap.id = "rc-upgrade-sheet";
@@ -2711,7 +2719,7 @@ function showUpgradeSheet(requiredTier, channelType){
       <button class="rc-up__close" data-close aria-label="Kapat">×</button>
       <div class="rc-up__head">
         <div class="rc-up__title">${channelLabel} kanalı kilitli</div>
-        <div class="rc-up__sub">Şu an Free planındasınız. ${channelLabel} için ${requiredTier === "pro" ? "Pro" : "Business"} gerek.</div>
+        <div class="rc-up__sub">Şu an ${planLabel(ownerPlan)} planındasınız. ${channelLabel} için ${requiredTier === "pro" ? "Pro" : "Business"} gerek.</div>
       </div>
       <div class="rc-up__tiers">
         ${tiers.map(t => `
@@ -3160,9 +3168,10 @@ document.addEventListener("click", (e) => {
             .eq('role', 'assistant')
             .order('created_at', { ascending: false })
             .limit(10);
+          // plan_timeout marked rows are corpses, not in-flight — skip.
           const inFlight = (pendings || []).find((m) => {
             const tr = m.tool_results || {};
-            return tr.plan_pending && !tr.plan_ready;
+            return tr.plan_pending && !tr.plan_ready && !tr.plan_timeout;
           });
           if (inFlight && typeof window.loadSessionIntoHome === 'function') {
             if (typeof window.setReclaSessionId === 'function') window.setReclaSessionId(inFlight.session_id);
@@ -4430,6 +4439,7 @@ document.addEventListener("click", (e) => {
         <span class="rc-progress__star">✻</span>
         <span class="rc-progress__phase">Aiming leads…</span>
         <span class="rc-progress__meta">(0.0s)</span>
+        <button type="button" class="rc-progress__cancel" data-rc-cancel aria-label="İptal et">İptal</button>
       </div>
       <div class="rc-progress__bar"><div class="rc-progress__bar-fill"></div></div>
       <div class="rc-progress__tasks"></div>
@@ -4439,11 +4449,17 @@ document.addEventListener("click", (e) => {
     stream.scrollTop = stream.scrollHeight;
 
     const startedAt = Date.now();
-    const phaseEl  = div.querySelector('.rc-progress__phase');
-    const metaEl   = div.querySelector('.rc-progress__meta');
-    const fillEl   = div.querySelector('.rc-progress__bar-fill');
-    const tasksEl  = div.querySelector('.rc-progress__tasks');
-    const footerEl = div.querySelector('.rc-progress__footer');
+    const phaseEl   = div.querySelector('.rc-progress__phase');
+    const metaEl    = div.querySelector('.rc-progress__meta');
+    const fillEl    = div.querySelector('.rc-progress__bar-fill');
+    const tasksEl   = div.querySelector('.rc-progress__tasks');
+    const footerEl  = div.querySelector('.rc-progress__footer');
+    const cancelBtn = div.querySelector('[data-rc-cancel]');
+    if (cancelBtn) cancelBtn.addEventListener('click', () => {
+      try { window._reclaActiveAbort?.abort(); } catch (_) {}
+      phaseEl.textContent = 'İptal ediliyor…';
+      cancelBtn.disabled = true;
+    });
 
     let phaseIdx = Math.floor(Math.random() * RC_PHASES.length);
     let tokens   = 0;
@@ -4737,7 +4753,7 @@ document.addEventListener("click", (e) => {
         <div class="rc-plan__icon">✉</div>
         <div class="rc-plan__title-group">
           <div class="rc-plan__title">Email kanalını bağlayın</div>
-          <div class="rc-plan__sub">Free plan · Gmail OAuth, tek tık</div>
+          <div class="rc-plan__sub">Classic plan · Gmail OAuth, tek tık</div>
         </div>
       </div>
       <div class="rc-plan__body">
@@ -4836,12 +4852,10 @@ document.addEventListener("click", (e) => {
     const n8nBase = localStorage.getItem('recla.n8n_webhook_base') || undefined;
 
     let currentAssistantBub = null;
-    // (thinkingEl/activeToolEls removed — replaced by single rc-progress panel)
+    // AbortController binds the fetch to the panel's "İptal" button.
+    const ac = new AbortController();
+    window._reclaActiveAbort = ac;
 
-    // Setup wizard mode: if Recla hasn't been configured yet (owner.icp empty),
-    // owner's first line ("atkı bere şal") is the input to /onboard, not /chat.
-    // Reader Claud researches → returns a plan card. Owner taps Onayla → owner
-    // row gets the plan baked in, future chats become normal /chat traffic.
     const needsOnboarding = !!(R.owner && (!R.owner.icp || String(R.owner.icp).trim() === ''));
     const endpoint = needsOnboarding ? 'onboard' : 'chat';
 
@@ -4862,6 +4876,7 @@ document.addEventListener("click", (e) => {
           'Accept': 'text/event-stream',
         },
         body: JSON.stringify(reqBody),
+        signal: ac.signal,
       });
       // Edge function echoes the (possibly new) session_id back in a custom
       // header so cross-device sync stays consistent. Persist it.
@@ -4966,8 +4981,13 @@ document.addEventListener("click", (e) => {
       }
     } catch (e) {
       dropProgressPanel(false);
-      appendError(String(e?.message || e));
+      if (e?.name === 'AbortError') {
+        appendBubble('assistant', 'İptal edildi. İsterseniz yeniden başlatabilirsiniz.');
+      } else {
+        appendError(String(e?.message || e));
+      }
     } finally {
+      window._reclaActiveAbort = null;
       busy = false;
       sendBtn.disabled = false;
       input.focus();
