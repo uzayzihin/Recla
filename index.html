@@ -69,6 +69,10 @@
   --live:#1A1714;
   --hairline:rgba(26,23,20,0.06);
   --hairline-2:rgba(26,23,20,0.10);
+  /* 4th resmi renk: Recla Gold — sadece marka kelimeleri için
+     ("Recla" tüm yazılarda; "Reader Claud"da Re ve Cla harfleri).
+     Consultant + actual seller — sıcak, profesyonel altın. */
+  --gold:#B8893A;
   /* Geometry: rounder, softer — matches Claude iOS app */
   --radius-msg:22px;
   --radius-card:20px;
@@ -99,6 +103,7 @@ html.rc-terminal{
   --live:#86efac;
   --hairline:rgba(255,255,255,0.08);
   --hairline-2:rgba(255,255,255,0.14);
+  --gold:#D4A65A; /* dark mode için biraz daha açık */
   --radius-msg:6px;
   --radius-card:8px;
   --radius-pill:6px;
@@ -960,6 +965,12 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 .rc-stream .rc-error__retry{background:#c0392b;color:#fff;border:0;padding:5px 11px;border-radius:7px;font:600 11.5px 'Inter',system-ui,sans-serif;cursor:pointer;font-family:inherit;letter-spacing:.02em}
 .rc-stream .rc-error__retry:hover{background:#a8281f}
 .rc-stream .rc-error__retry:active{transform:scale(.97)}
+
+/* Recla Gold — 4. resmi marka rengi. Sadece yazılarda kullanılır
+   (UI paleti değişmez): "Recla" tüm geçişlerinde, "Reader Claud"da
+   "Re" ve "Cla" harflerinde. Karakter ağırlığı normal/inherit, sadece
+   color override. Hover/click davranışı yoktur — saf marka rengi. */
+.rc-gold{color:var(--gold)}
 
 /* Plan card — Reader Claud's onboarding output (atkı bere şal → plan).
    Mono-styled, single "Onayla & Çalıştır" CTA. No edit affordance by
@@ -3380,6 +3391,78 @@ async function showSettingsSheet(){
   });
 }
 
+// ─── Marka rengi (gold) helper ─────────────────────────────────────────
+// "Recla" → tam gold; "Reader Claud" → Re ve Cla gold (geri kalan ink).
+// HTML'e gömülecek metinlerde kullan. Input zaten escape edilmiş olmalı
+// (rcRenderMarkdown çıktısı vs); biz sadece marka kelimelerini sarıyoruz.
+// Kelime sınırı: harf/rakam dışı karakter veya string sınırı.
+function rcBrandHtml(input) {
+  if (!input) return '';
+  let s = String(input);
+  // Önce "Reader Claud" (daha spesifik) — "Re|ader Cla|ud"
+  s = s.replace(/(^|[^A-Za-zÇçĞğİıÖöŞşÜü])Reader(\s+)Claud(?![A-Za-zÇçĞğİıÖöŞşÜü])/g,
+    (_m, pre, ws) => `${pre}<span class="rc-gold">Re</span>ader${ws}<span class="rc-gold">Cla</span>ud`);
+  // Sonra geriye kalan "Recla" geçişleri — "Reader Claud"da geçmesin diye sıra önemli.
+  s = s.replace(/(^|[^A-Za-zÇçĞğİıÖöŞşÜü])Recla(?![A-Za-zÇçĞğİıÖöŞşÜü])/g,
+    (_m, pre) => `${pre}<span class="rc-gold">Recla</span>`);
+  return s;
+}
+window.rcBrandHtml = rcBrandHtml;
+
+// DOM walker — sayfadaki tüm görünür text node'larda Recla / Reader Claud
+// geçişlerini bul ve gold-spanle değiştir. Boot'ta + MutationObserver ile
+// dinamik eklenen content (drawer içeriği, sheet açılışı vs) için tekrar.
+function rcApplyBrandToTextNodes(root) {
+  const r = root || document.body;
+  if (!r) return;
+  const BRAND_RE = /(Reader\s+Claud|Recla)(?![A-Za-zÇçĞğİıÖöŞşÜü])/;
+  const walker = document.createTreeWalker(r, NodeFilter.SHOW_TEXT, {
+    acceptNode(n) {
+      if (!n.nodeValue || !BRAND_RE.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+      const p = n.parentNode;
+      if (!p || !(p instanceof Element)) return NodeFilter.FILTER_REJECT;
+      // Skip script/style/textarea/input + already-branded ancestors.
+      if (p.closest('script,style,textarea,input,code,pre,.rc-gold,[data-rc-skip-brand]')) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    },
+  });
+  const nodes = [];
+  let n;
+  while ((n = walker.nextNode())) nodes.push(n);
+  for (const node of nodes) {
+    const orig = node.nodeValue;
+    const esc = orig.replace(/[&<>]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;' }[c]));
+    const replaced = rcBrandHtml(esc);
+    if (replaced === esc) continue;
+    const wrap = document.createElement('span');
+    wrap.innerHTML = replaced;
+    node.parentNode.replaceChild(wrap, node);
+  }
+}
+window.rcApplyBrandToTextNodes = rcApplyBrandToTextNodes;
+
+// Boot pass + observe dynamic additions.
+document.addEventListener('DOMContentLoaded', () => {
+  rcApplyBrandToTextNodes(document.body);
+  // Re-pass on any subtree mutation. Throttled with rAF so rapid stream
+  // updates don't thrash; the cheap BRAND_RE check filters out most nodes.
+  let pending = false;
+  const mo = new MutationObserver((mutations) => {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      for (const m of mutations) {
+        for (const added of m.addedNodes) {
+          if (added.nodeType === 1) rcApplyBrandToTextNodes(added);
+          else if (added.nodeType === 3 && added.parentNode) rcApplyBrandToTextNodes(added.parentNode);
+        }
+      }
+    });
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+});
+
 // ─── Toast notifications ────────────────────────────────────────────────
 // Modal alert'lere ihtiyaç olmayan durumlarda yumuşak bir slide-in
 // banner: success / error / info. Sağ alt köşede yığılır, 3sn'de
@@ -5368,6 +5451,8 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     out = out.replace(/ IC(\d+) /g, (_, i) => inlineCodes[+i]);
     // Çift newline → paragraf değil, sadece <br> bırak (chat bubble compact)
     out = out.replace(/\n\n+/g, '<br><br>').replace(/\n/g, '<br>');
+    // Marka kelimelerini gold ile sar (escape edilmiş HTML üzerine son adım).
+    out = (typeof rcBrandHtml === 'function') ? rcBrandHtml(out) : out;
     return out;
   }
   window.rcRenderMarkdown = rcRenderMarkdown;
