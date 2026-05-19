@@ -1031,18 +1031,14 @@ input{outline:none}
           </header>
           <div class="rc-hero" id="rc-hero">
             <div class="rc-mark" aria-hidden="true" id="rc-mark">
-              <svg class="recla-glyph" id="recla-glyph-hero" data-mode="idle" data-system="consultant" viewBox="0 0 8 8" role="img" aria-label="Recla">
+              <svg class="recla-glyph" id="recla-glyph-hero" data-mode="idle" data-system="consultant" viewBox="0 0 7 5" role="img" aria-label="Recla">
                 <g class="rc-bot">
-                  <!-- 1 BIRIM = 1 dik açılı üçgen.
-                       Bu birimin spec'i:
-                         - 90° köşe (2,6)'da → sol-alt
-                         - Sol kenar dikey: (2,2) → (2,6), uzunluk 4
-                         - Alt kenar yatay: (2,6) → (6,6), uzunluk 4
-                         - Hipotenüs: (2,2) → (6,6), uzunluk 4√2
-                         - Alan: (1/2) × 4 × 4 = 8 birim²
-                         - Bu bir ◣ orientation (90° sol-alt köşede)
-                       Bundan sonra "1 birim" = bu üçgenin tamamı. -->
-                  <polygon points="2,2 2,6 6,6"/>
+                  <!-- RECLA'NIN GERÇEK FORMU = bu tek ikizkenar dik üçgen.
+                       Bacaklar 3 birim, ◣ orientation, 90° köşe sol-altta.
+                       Vertices (2,1) (2,4) (5,4).
+                       9 unit-üçgenden tile-able (animasyon hesabı için).
+                       Kollar ANIMASYON olarak çıkacak, statik formda yok. -->
+                  <polygon points="2,1 2,4 5,4"/>
                 </g>
               </svg>
             </div>
