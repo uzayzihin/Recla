@@ -1031,33 +1031,37 @@ input{outline:none}
           </header>
           <div class="rc-hero" id="rc-hero">
             <div class="rc-mark" aria-hidden="true" id="rc-mark">
-              <svg class="recla-glyph" id="recla-glyph-hero" data-mode="idle" data-system="consultant" viewBox="0 0 12 18" role="img" aria-label="Recla">
+              <svg class="recla-glyph" id="recla-glyph-hero" data-mode="idle" data-system="consultant" viewBox="0 0 12 20" role="img" aria-label="Recla">
                 <g class="rc-bot">
-                  <!-- HEAD: 3 kare + 3 üçgen, 1 birim = 1 SVG unit -->
-                  <!-- Top-left peak ◤ (yarım birim üçgen) -->
-                  <polygon points="3,1 5,1 5,-0.5"/>
-                  <!-- 3 kare ortada -->
-                  <rect x="3" y="1" width="2" height="2"/>
-                  <rect x="5" y="1" width="2" height="2"/>
-                  <rect x="7" y="1" width="2" height="2"/>
-                  <!-- Top-right peak ◥ (yarım birim üçgen) -->
-                  <polygon points="7,-0.5 9,1 7,1"/>
-                  <!-- Chin ▽ (yüzü temsil eden dik üçgen, 90° aşağıda) -->
-                  <polygon points="5,3 7,3 6,5"/>
+                  <!-- ROW 0 (y=0..2): 3 bitişik ▼ üçgen, dik köşeleri aşağıda.
+                       Her üçgen = 2×2 bounding box = kare ile aynı alan, yarı kütle.
+                       Üst kenar yatay (T1 ve T2 köşesini paylaşır, T2-T3 keza).
+                       Alt apex'ler 3 fang oluşturur. -->
+                  <polygon points="3,0 5,0 4,2"/>  <!-- T1 ▼ -->
+                  <polygon points="5,0 7,0 6,2"/>  <!-- T2 ▼ -->
+                  <polygon points="7,0 9,0 8,2"/>  <!-- T3 ▼ -->
+
+                  <!-- ROW 1 (y=2..4): 3 kare yan yana, başın gövdesi -->
+                  <rect x="3" y="2" width="2" height="2"/>
+                  <rect x="5" y="2" width="2" height="2"/>
+                  <rect x="7" y="2" width="2" height="2"/>
+
+                  <!-- Chin ▽ (yüzü temsil eden dik üçgen, 90° aşağı bakar) -->
+                  <polygon points="5,4 7,4 6,6"/>
 
                   <!-- SOL KOL: 4 kare, merdiven pattern, çeneden başlar -->
-                  <rect x="4" y="5"  width="2" height="2"/>
-                  <rect x="2" y="7"  width="2" height="2"/>
-                  <rect x="4" y="9"  width="2" height="2"/>
-                  <rect x="2" y="11" width="2" height="2"/>
+                  <rect x="4" y="6"  width="2" height="2"/>
+                  <rect x="2" y="8"  width="2" height="2"/>
+                  <rect x="4" y="10" width="2" height="2"/>
+                  <rect x="2" y="12" width="2" height="2"/>
 
                   <!-- SAĞ KOL: 5 kare + 1 üçgen, daha uzun, ucu sivri -->
-                  <rect x="6"  y="5"  width="2" height="2"/>
-                  <rect x="8"  y="7"  width="2" height="2"/>
-                  <rect x="6"  y="9"  width="2" height="2"/>
-                  <rect x="8"  y="11" width="2" height="2"/>
-                  <rect x="8"  y="13" width="2" height="2"/>
-                  <polygon points="8,15 10,15 8,17"/>
+                  <rect x="6"  y="6"  width="2" height="2"/>
+                  <rect x="8"  y="8"  width="2" height="2"/>
+                  <rect x="6"  y="10" width="2" height="2"/>
+                  <rect x="8"  y="12" width="2" height="2"/>
+                  <rect x="8"  y="14" width="2" height="2"/>
+                  <polygon points="8,16 10,16 8,18"/>
                 </g>
               </svg>
             </div>
