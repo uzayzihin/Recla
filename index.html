@@ -867,6 +867,16 @@ input{outline:none}
 .rc-hero.is-collapsed .rc-hero-meta{display:none}
 .rc-stream{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
 .rc-stream:empty{padding:0}
+/* Onay kuyruğu bildirim çubuğu — composer'ın hemen üstünde. Realtime-bound,
+   bekleyen batch geldikçe görünür, sahip tek tıkla sheet'i açar. */
+.rc-bell{appearance:none;background:var(--ink);color:var(--bg);border:0;margin:6px 12px 0;padding:11px 14px;border-radius:12px;display:flex;align-items:center;gap:10px;font-family:'Inter',system-ui,sans-serif;font:500 13px/1.2 inherit;cursor:pointer;box-shadow:0 6px 16px rgba(15,12,8,.16);animation:rcBellIn .25s ease both}
+.rc-bell:hover{filter:brightness(1.08)}
+.rc-bell:active{transform:translateY(1px)}
+.rc-bell__icon{font-size:15px;line-height:1}
+.rc-bell__text{flex:1;text-align:left}
+.rc-bell__text b{font-weight:700;font-variant-numeric:tabular-nums}
+.rc-bell__arrow{font-size:18px;line-height:1;opacity:.7}
+@keyframes rcBellIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .rc-stream .rc-bub{max-width:88%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.5;word-wrap:break-word;white-space:pre-wrap;animation:rcBubIn .2s ease both}
 .rc-stream .rc-bub.rc-u{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
 .rc-stream .rc-bub.rc-a{align-self:flex-start;background:var(--surface);color:var(--ink);border-bottom-left-radius:4px;border:1px solid var(--hairline)}
@@ -1249,6 +1259,13 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             <div class="rc-hero-meta">Claude online</div>
           </div>
           <div class="rc-stream" id="rc-stream"></div>
+          <!-- Approval bell — auto-shows when batches.status='awaiting_approval' > 0.
+               Tap → opens Onay Kuyruğu sheet directly. Realtime-bound. -->
+          <button type="button" class="rc-bell" id="rc-bell" hidden>
+            <span class="rc-bell__icon" aria-hidden="true">📤</span>
+            <span class="rc-bell__text"><b id="rc-bell-count">0</b> batch onay bekliyor</span>
+            <span class="rc-bell__arrow" aria-hidden="true">›</span>
+          </button>
           <form class="rc-comp" id="rc-comp" autocomplete="off">
             <div class="rc-comp-inner">
               <input class="rc-msg" id="composerInput" placeholder="Reader Claud'a yazın..." autocomplete="off" autocapitalize="sentences" spellcheck="false" />
@@ -3099,20 +3116,44 @@ async function showSettingsSheet(){
   });
 }
 
-// Drawer pill — pending count badge. Polled in hydrate.
+// Drawer pill + composer bell — both reflect the pending batch count.
+// Bell is the more visible cue (lives in the chat surface), pill is the
+// background indicator (visible only when drawer is open).
 async function _reclaUpdateApprovalsPill(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
   const pill = document.getElementById('rc-d-approvals-pill');
-  if (!sb || !owner || !pill) return;
+  const bell = document.getElementById('rc-bell');
+  const bellCount = document.getElementById('rc-bell-count');
+  if (!sb || !owner) return;
   const { count } = await sb.from('batches')
     .select('id', { count: 'exact', head: true })
     .eq('owner_id', owner.id)
     .eq('status', 'awaiting_approval');
-  if (count && count > 0) { pill.textContent = String(count); pill.hidden = false; }
-  else { pill.hidden = true; }
+  if (pill) {
+    if (count && count > 0) { pill.textContent = String(count); pill.hidden = false; }
+    else { pill.hidden = true; }
+  }
+  if (bell && bellCount) {
+    if (count && count > 0) {
+      bellCount.textContent = String(count);
+      bell.hidden = false;
+    } else {
+      bell.hidden = true;
+    }
+  }
 }
 window._reclaUpdateApprovalsPill = _reclaUpdateApprovalsPill;
+// Wire the bell tap once.
+document.addEventListener('DOMContentLoaded', () => {
+  const bell = document.getElementById('rc-bell');
+  if (bell && !bell._reclaBound) {
+    bell._reclaBound = true;
+    bell.addEventListener('click', () => {
+      if (typeof showApprovalsSheet === 'function') showApprovalsSheet();
+    });
+  }
+});
 
 async function showRobotsSheet(){
   const sb = window.RECLA?.supabase;
