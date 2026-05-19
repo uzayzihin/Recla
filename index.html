@@ -1044,6 +1044,22 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-upgrade-req .rc-upreq__err{margin-top:10px;color:#c0392b;font:400 12px 'Inter',sans-serif}
 #rc-upgrade-req .rc-upreq__ok{margin-top:10px;color:var(--ink);font:500 12.5px 'Inter',sans-serif;background:var(--surface);padding:8px 12px;border-radius:8px;border:1px solid var(--hairline)}
 
+/* Settings sheet */
+#rc-drawer-sheet .rc-set__group{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--hairline)}
+#rc-drawer-sheet .rc-set__group:last-of-type{border-bottom:0;padding-bottom:0}
+#rc-drawer-sheet .rc-set__group-title{font:600 11.5px/1.2 'Inter',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+#rc-drawer-sheet .rc-set__lbl{display:block;font:500 11.5px/1.2 'Inter',sans-serif;color:var(--ink);margin:10px 0 4px}
+#rc-drawer-sheet .rc-set__ta{min-height:60px;resize:vertical;font-family:inherit;line-height:1.45}
+#rc-drawer-sheet .rc-set__hint{font:400 11.5px/1.4 'Inter',sans-serif;color:var(--muted);margin-top:6px;font-style:italic}
+#rc-drawer-sheet .rc-set__photo-row{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+#rc-drawer-sheet .rc-set__photo{width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--hairline)}
+#rc-drawer-sheet .rc-set__file{margin-top:6px;font:400 12px 'Inter',sans-serif;color:var(--muted);font-family:inherit}
+#rc-drawer-sheet .rc-set__plan-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#rc-drawer-sheet .rc-set__plan-label{font:600 13.5px/1.3 'Inter',sans-serif;color:var(--ink)}
+#rc-drawer-sheet .rc-set__upgrade{font-size:12.5px}
+#rc-drawer-sheet .rc-set__danger{background:none;border:1px solid #c0392b;color:#c0392b;padding:9px 14px;border-radius:9px;font:500 13px 'Inter',sans-serif;cursor:pointer;font-family:inherit;width:100%}
+#rc-drawer-sheet .rc-set__danger:hover{background:rgba(192,57,43,0.06)}
+
 #rc-upgrade-sheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;animation:rcUpIn .25s ease}
 @keyframes rcUpIn{from{opacity:0}to{opacity:1}}
 #rc-upgrade-sheet .rc-up__backdrop{position:absolute;inset:0;background:rgba(15,12,8,0.55);cursor:pointer}
@@ -2944,6 +2960,145 @@ async function showApprovalsSheet(){
 
   await renderQueue();
 }
+// ─── Ayarlar sheet ──────────────────────────────────────────────────────
+// Sahip işletme bilgilerini, planını, ürün fotoğrafını yönetir.
+// Mascot tone, otomatik onay cap, gibi runtime ayarlar burada.
+async function showSettingsSheet(){
+  const sb = window.RECLA?.supabase;
+  const owner = window.RECLA?.owner;
+  if(!sb || !owner){ alert("Önce Google ile giriş yapın."); return; }
+  const sheet = _reclaOpenSheet("⚙️ Ayarlar", `<div class="rc-ds__loading">Yükleniyor…</div>`);
+  const body = sheet.querySelector(".rc-ds__body");
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+  // Re-fetch owner to get latest values (settings JSONB might have changed).
+  const { data: fresh } = await sb.from('owners')
+    .select('id, business_name, plan, icp, tone, product_photo_url, settings, meta')
+    .eq('id', owner.id).maybeSingle();
+  const o = fresh || owner;
+  const planLabel = ({ free: "Classic ($0)", pro: "Pro ($19/ay)", business: "Business ($79/ay)" })[o.plan] || o.plan;
+  const settings = o.settings || {};
+  const autoCap = settings.auto_approve_cap_tl ?? '';
+
+  body.innerHTML = `
+    <div class="rc-set__group">
+      <div class="rc-set__group-title">İşletme</div>
+      <label class="rc-set__lbl">İşletme adı</label>
+      <input class="rc-cust__input" data-f="business_name" value="${esc(o.business_name || '')}" />
+      <label class="rc-set__lbl">ICP (kime satıyorsunuz)</label>
+      <textarea class="rc-cust__input rc-set__ta" data-f="icp" placeholder="örn: 'İstanbul Avr. yakasında 10-30 yaş arası küçük esnaf · Instagram'da aktif · ayda 2-5K bütçeli'">${esc(o.icp || '')}</textarea>
+      <label class="rc-set__lbl">Mesaj tonu</label>
+      <select class="rc-cust__input" data-f="tone">
+        <option value="samimi" ${o.tone === 'samimi' ? 'selected' : ''}>Samimi (kahveci dili)</option>
+        <option value="profesyonel" ${o.tone === 'profesyonel' ? 'selected' : ''}>Profesyonel (kurumsal)</option>
+        <option value="kısa" ${o.tone === 'kısa' ? 'selected' : ''}>Kısa ve net</option>
+      </select>
+    </div>
+
+    <div class="rc-set__group">
+      <div class="rc-set__group-title">Ürün fotoğrafı</div>
+      ${o.product_photo_url ? `
+        <div class="rc-set__photo-row">
+          <img class="rc-set__photo" src="${esc(o.product_photo_url)}" alt="ürün">
+          <button class="rc-cust__cancel" data-photo-remove>Kaldır</button>
+        </div>
+      ` : `<div class="rc-set__hint">Henüz ürün fotoğrafı yok.</div>`}
+      <input type="file" accept="image/*" data-f="photo" class="rc-set__file" />
+    </div>
+
+    <div class="rc-set__group">
+      <div class="rc-set__group-title">Plan</div>
+      <div class="rc-set__plan-row">
+        <span class="rc-set__plan-label">${planLabel}</span>
+        ${o.plan !== 'business' ? `<button class="rc-cust__save rc-set__upgrade" data-upgrade>${o.plan === 'free' ? 'Pro / Business' : 'Business'}'a yükselt</button>` : ''}
+      </div>
+    </div>
+
+    <div class="rc-set__group">
+      <div class="rc-set__group-title">Otomasyon</div>
+      <label class="rc-set__lbl">Otomatik onay tavanı (TL — bu tutara kadar batch'leri sormadan gönderebilir; 0 = her zaman onay iste)</label>
+      <input class="rc-cust__input" data-f="auto_cap" type="number" min="0" step="100" value="${esc(autoCap)}" placeholder="0 (kapalı)" />
+      <div class="rc-set__hint">Tavsiye: pilot dönemde 0 bırakın, her batch'i kendiniz görün. Güvendikçe yükseltin.</div>
+    </div>
+
+    <div class="rc-set__group">
+      <div class="rc-set__group-title">Hesap</div>
+      <button class="rc-set__danger" data-signout>Çıkış yap</button>
+    </div>
+
+    <div class="rc-cust__form-err" data-err hidden></div>
+    <div class="rc-cust__form-row">
+      <button class="rc-cust__save" data-save>Kaydet</button>
+    </div>
+  `;
+
+  const get = (k) => body.querySelector(`[data-f="${k}"]`);
+  const errBox = body.querySelector('[data-err]');
+
+  body.querySelector('[data-photo-remove]')?.addEventListener('click', async () => {
+    if (!confirm('Ürün fotoğrafı kaldırılsın mı?')) return;
+    await sb.from('owners').update({ product_photo_url: null }).eq('id', o.id);
+    showSettingsSheet();
+  });
+
+  body.querySelector('[data-upgrade]')?.addEventListener('click', () => {
+    const target = o.plan === 'free' ? 'pro' : 'business';
+    sheet.remove();
+    window.openUpgradeRequestModal?.(target);
+  });
+
+  body.querySelector('[data-signout]').addEventListener('click', async () => {
+    if (!confirm('Çıkış yapmak istediğinize emin misiniz?')) return;
+    await sb.auth.signOut();
+    location.reload();
+  });
+
+  body.querySelector('[data-save]').addEventListener('click', async () => {
+    errBox.hidden = true;
+    const saveBtn = body.querySelector('[data-save]');
+    saveBtn.disabled = true; saveBtn.textContent = 'Kaydediliyor…';
+
+    // Upload product photo if changed
+    let photoUrl = o.product_photo_url;
+    const fileInput = get('photo');
+    if (fileInput?.files?.[0]) {
+      try {
+        const file = fileInput.files[0];
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+        const path = `${o.id}/product-${Date.now()}.${ext}`;
+        const up = await sb.storage.from('product-photos').upload(path, file, { upsert: true });
+        if (up.error) throw up.error;
+        photoUrl = sb.storage.from('product-photos').getPublicUrl(path).data.publicUrl;
+      } catch (e) {
+        errBox.textContent = 'Fotoğraf yüklenemedi: ' + (e.message || e);
+        errBox.hidden = false;
+        saveBtn.disabled = false; saveBtn.textContent = 'Kaydet';
+        return;
+      }
+    }
+
+    const newAutoCap = parseInt(get('auto_cap').value, 10);
+    const update = {
+      business_name: get('business_name').value.trim() || o.business_name,
+      icp: get('icp').value.trim(),
+      tone: get('tone').value,
+      product_photo_url: photoUrl,
+      settings: { ...settings, auto_approve_cap_tl: Number.isFinite(newAutoCap) ? newAutoCap : 0 },
+    };
+    const { error } = await sb.from('owners').update(update).eq('id', o.id);
+    if (error) {
+      errBox.textContent = error.message;
+      errBox.hidden = false;
+      saveBtn.disabled = false; saveBtn.textContent = 'Kaydet';
+      return;
+    }
+    // Re-hydrate so window.RECLA.owner gets the new values.
+    if (window.RECLA?.owner) Object.assign(window.RECLA.owner, update);
+    saveBtn.textContent = 'Kaydedildi ✓';
+    setTimeout(() => sheet.remove(), 700);
+  });
+}
+
 // Drawer pill — pending count badge. Polled in hydrate.
 async function _reclaUpdateApprovalsPill(){
   const sb = window.RECLA?.supabase;
@@ -4481,6 +4636,10 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         Onay Kuyruğu
         <span id="rc-d-approvals-pill" class="rc-d-pill" hidden></span>
       </button>
+      <button data-rc-d-nav="settings" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Ayarlar
+      </button>
     </nav>
     <div class="rc-d-section" id="rc-d-recents-head" hidden>Son sohbetler</div>
     <div class="rc-d-recents" id="rc-d-recents"></div>
@@ -4561,6 +4720,8 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         showCustomersSheet();
       } else if (target === 'approvals') {
         showApprovalsSheet();
+      } else if (target === 'settings') {
+        showSettingsSheet();
       } else if (target === 'systems') {
         // v1: Sistemler locked. Sistem switcher v1.5+ scope.
         alert("Sistemler 🔒 — v1.5'te açılıyor. Recla Reels / SEO / Web / Reklam / Consultant arası geçiş yapabileceksin.");
