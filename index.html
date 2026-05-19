@@ -1009,6 +1009,19 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-aq__status{margin-top:8px;padding:6px 10px;font:400 11.5px/1.3 'Inter',sans-serif;color:var(--muted);background:var(--surface);border-radius:6px;border:1px solid var(--hairline)}
 #rc-drawer-sheet .rc-aq__foot{font:400 11.5px/1.3 'Inter',sans-serif;color:var(--muted);text-align:center;margin-top:10px}
 
+/* Lead detail view inside Müşteriler sheet */
+#rc-drawer-sheet .rc-ld__back{background:none;border:0;color:var(--muted);padding:4px 0;font:500 12.5px 'Inter',sans-serif;cursor:pointer;margin-bottom:10px;font-family:inherit}
+#rc-drawer-sheet .rc-ld__back:hover{color:var(--ink)}
+#rc-drawer-sheet .rc-ld__head{padding:12px;background:var(--bg);border:1px solid var(--hairline);border-radius:11px;margin-bottom:12px}
+#rc-drawer-sheet .rc-ld__title{font:600 15px/1.3 'Inter',sans-serif;color:var(--ink);margin-bottom:4px}
+#rc-drawer-sheet .rc-ld__meta{font:400 12px/1.3 'Inter',sans-serif;color:var(--muted);margin-bottom:6px}
+#rc-drawer-sheet .rc-ld__contact{display:flex;flex-wrap:wrap;gap:10px;font:400 11.5px 'Inter',sans-serif;color:var(--muted)}
+#rc-drawer-sheet .rc-ld__section-title{font:600 11.5px/1.2 'Inter',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px}
+#rc-drawer-sheet .rc-ld__thread{display:flex;flex-direction:column;gap:8px}
+#rc-drawer-sheet .rc-ld__msg--inbound{border-left-color:var(--ink)}
+#rc-drawer-sheet .rc-ld__msg--outbound{border-left-color:var(--hairline-2)}
+#rc-drawer-sheet .rc-ld__textarea{min-height:80px;resize:vertical;font-family:inherit;line-height:1.45}
+
 #rc-upgrade-sheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;animation:rcUpIn .25s ease}
 @keyframes rcUpIn{from{opacity:0}to{opacity:1}}
 #rc-upgrade-sheet .rc-up__backdrop{position:absolute;inset:0;background:rgba(15,12,8,0.55);cursor:pointer}
@@ -2612,16 +2625,16 @@ async function showCustomersSheet(){
     const listHtml = (leads && leads.length > 0)
       ? `<div class="rc-cust__list">
           ${leads.map(l => `
-            <div class="rc-cust__item">
+            <button class="rc-cust__item rc-cust__item--btn" data-lead="${l.id}" type="button">
               <div class="rc-cust__head">
                 <span class="rc-cust__name">${(l.business_name || '—').replace(/[<>&]/g, '')}</span>
                 <span class="rc-cust__score">${l.score ?? 0}</span>
               </div>
               <div class="rc-cust__meta">${(statusLabel[l.status] || l.status)} · ${l.district || '—'} · ${l.phone || l.email || 'iletişim yok'}</div>
-            </div>
+            </button>
           `).join("")}
         </div>
-        <div class="rc-rep__foot">${leads.length} lead listede. Detay için Reader Claud chat'inde lead adını yazın.</div>`
+        <div class="rc-rep__foot">${leads.length} lead listede. Bir lead'e dokununca detay + müşteri cevabı ekleyebilirsiniz.</div>`
       : `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "${owner.icp ? owner.icp.split('·')[0]?.trim() || 'lead' : 'lead'} ara" yazın veya aşağıdan elle ekleyin.</div>`;
     body.innerHTML = `
       <button class="rc-cust__add" data-add>+ Yeni lead ekle (elle)</button>
@@ -2665,6 +2678,85 @@ async function showCustomersSheet(){
       saveBtn.disabled = false; saveBtn.textContent = 'Kaydet';
       if (error) { errBox.textContent = error.message; errBox.hidden = false; return; }
       await renderList();
+    });
+
+    // Tap a lead → detail view inside same body.
+    body.querySelectorAll('[data-lead]').forEach(card => {
+      card.addEventListener('click', () => renderLeadDetail(card.dataset.lead));
+    });
+  }
+
+  async function renderLeadDetail(leadId) {
+    body.innerHTML = `<div class="rc-ds__loading">Yükleniyor…</div>`;
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    const { data: lead } = await sb.from('leads')
+      .select('id, business_name, segment, score, status, phone, email, district, source, created_at')
+      .eq('id', leadId).eq('owner_id', owner.id).maybeSingle();
+    if (!lead) { body.innerHTML = `<div class="rc-rep__empty">Lead bulunamadı.</div>`; return; }
+    const { data: msgs } = await sb.from('messages')
+      .select('id, direction, body, created_at, channel_id, channels(name)')
+      .eq('lead_id', leadId).eq('owner_id', owner.id)
+      .order('created_at', { ascending: true });
+    const statusLabel = { discovered:'yeni', qualified:'sıcak', queued:'kuyruk', reached:'ulaşıldı', replied:'cevap geldi', in_conversation:'görüşüyor', booked:'randevu', won:'kazanıldı', lost:'kayıp' };
+    const threadHtml = (msgs || []).length === 0
+      ? `<div class="rc-aq__empty">Bu lead'le henüz mesajlaşma yok.</div>`
+      : (msgs || []).map(m => `
+          <div class="rc-aq__msg rc-ld__msg rc-ld__msg--${m.direction}">
+            <div class="rc-aq__msg-to">${m.direction === 'inbound' ? '← müşteri' : '→ sizden'} · ${esc(m.channels?.name || 'kanal')} · ${new Date(m.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</div>
+            <div class="rc-aq__msg-body">${esc(m.body || '')}</div>
+          </div>
+        `).join('');
+
+    body.innerHTML = `
+      <button class="rc-ld__back" data-back>← Geri</button>
+      <div class="rc-ld__head">
+        <div class="rc-ld__title">${esc(lead.business_name || '—')}</div>
+        <div class="rc-ld__meta">${esc(statusLabel[lead.status] || lead.status)} · ${esc(lead.segment || '—')} · score ${lead.score ?? 0}</div>
+        <div class="rc-ld__contact">
+          ${lead.email ? `<span>📧 ${esc(lead.email)}</span>` : ''}
+          ${lead.phone ? `<span>📞 ${esc(lead.phone)}</span>` : ''}
+          ${lead.district ? `<span>📍 ${esc(lead.district)}</span>` : ''}
+        </div>
+      </div>
+      <div class="rc-ld__section-title">Mesajlaşma</div>
+      <div class="rc-ld__thread">${threadHtml}</div>
+      <div class="rc-ld__section-title">Müşteri cevabı geldi mi? Elle ekleyin</div>
+      <textarea class="rc-cust__input rc-ld__textarea" data-inbound placeholder="Müşteri ne yazdı? (Email/WA/IG'den kopyalayabilirsiniz)"></textarea>
+      <div class="rc-cust__form-row">
+        <button class="rc-cust__save" data-save-inbound>Cevabı kaydet</button>
+      </div>
+      <div class="rc-cust__form-err" data-err hidden></div>
+    `;
+
+    body.querySelector('[data-back]').addEventListener('click', renderList);
+    body.querySelector('[data-save-inbound]').addEventListener('click', async () => {
+      const ta = body.querySelector('[data-inbound]');
+      const errBox = body.querySelector('[data-err]');
+      errBox.hidden = true;
+      const txt = ta.value.trim();
+      if (!txt) { errBox.textContent = 'Boş cevap kaydedilmez.'; errBox.hidden = false; return; }
+      // Pick the lead's most-recently-used channel if any; fall back to
+      // the first channel on the owner.
+      let channelId = null;
+      const lastChan = (msgs || []).slice().reverse().find(m => m.channel_id);
+      if (lastChan) channelId = lastChan.channel_id;
+      else {
+        const { data: anyChan } = await sb.from('channels').select('id').eq('owner_id', owner.id).limit(1).maybeSingle();
+        channelId = anyChan?.id || null;
+      }
+      const { error } = await sb.from('messages').insert({
+        owner_id: owner.id,
+        lead_id: leadId,
+        channel_id: channelId,
+        direction: 'inbound',
+        body: txt,
+        status: 'received',
+      });
+      if (error) { errBox.textContent = error.message; errBox.hidden = false; return; }
+      // Bump lead status so Reader Claud picks it up via "bekleyenleri göster".
+      await sb.from('leads').update({ status: 'replied' }).eq('id', leadId).eq('owner_id', owner.id);
+      ta.value = '';
+      renderLeadDetail(leadId);
     });
   }
 
