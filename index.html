@@ -814,10 +814,14 @@ input{outline:none}
 /* Reader Claud welcome bubble — proaktif karşılama + suggestion chips */
 .rc-welcome { max-width: 86%; }
 .rc-welcome__hi { font-size: 14px; line-height: 1.4; color: var(--ink); margin-bottom: 12px; }
-.rc-welcome__chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.rc-welcome__chip { background: var(--surface-2); color: var(--ink); border: 1px solid var(--hairline-2); border-radius: 10px; padding: 7px 11px; font: 500 12.5px/1.2 'Inter',sans-serif; cursor: pointer; transition: background .15s, transform .1s; }
+.rc-welcome__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.rc-welcome__chips:last-child { margin-bottom: 0; }
+.rc-welcome__group-title { font: 600 10.5px/1.2 'Inter',sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 8px 0 6px; }
+.rc-welcome__chip { background: var(--surface-2); color: var(--ink); border: 1px solid var(--hairline-2); border-radius: 10px; padding: 7px 11px; font: 500 12.5px/1.2 'Inter',sans-serif; font-family: inherit; cursor: pointer; transition: background .15s, transform .1s, border-color .15s; }
 .rc-welcome__chip:hover { background: var(--accent-soft); }
 .rc-welcome__chip:active { transform: scale(.97); }
+.rc-welcome__chip--action { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.rc-welcome__chip--action:hover { background: var(--ink); filter: brightness(1.08); }
 
 /* Kollar: idle'da görünmez, çalışırken (thinking/tool/search/stress)
    üçgenden çıkmış gibi opacity 0→1 + her bir kol kafa altından sallanır.
@@ -3799,6 +3803,14 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             const icpSnippet = (owner.icp || '').split('·')[0].trim();
             welcome.innerHTML = `
               <div class="rc-welcome__hi">Hoş geldiniz. <b>${biz.replace(/[<>&]/g,'')}</b> için bugün ne yapalım?</div>
+              <div class="rc-welcome__group-title">Hızlı aksiyon</div>
+              <div class="rc-welcome__chips">
+                <button class="rc-welcome__chip rc-welcome__chip--action" data-action="approvals">📤 Onay kuyruğu</button>
+                <button class="rc-welcome__chip rc-welcome__chip--action" data-action="customers">👥 Müşteriler</button>
+                <button class="rc-welcome__chip rc-welcome__chip--action" data-action="reports">📊 Raporlar</button>
+                <button class="rc-welcome__chip rc-welcome__chip--action" data-action="settings">⚙️ Ayarlar</button>
+              </div>
+              <div class="rc-welcome__group-title">Reader Claud'a sor</div>
               <div class="rc-welcome__chips">
                 <button class="rc-welcome__chip" data-prefill="Bekleyen lead'leri göster">📋 Bekleyenleri göster</button>
                 <button class="rc-welcome__chip" data-prefill="${icpSnippet ? icpSnippet.replace(/"/g,"'") + ' segmentinde 10 yeni lead ara' : 'Yeni lead ara'}">🔍 Yeni lead ara</button>
@@ -3811,6 +3823,15 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               b.addEventListener('click', () => {
                 composer.value = b.dataset.prefill;
                 composer.focus();
+              });
+            });
+            welcome.querySelectorAll('[data-action]').forEach(b => {
+              b.addEventListener('click', () => {
+                const act = b.dataset.action;
+                if (act === 'approvals' && typeof showApprovalsSheet === 'function') showApprovalsSheet();
+                else if (act === 'customers' && typeof showCustomersSheet === 'function') showCustomersSheet();
+                else if (act === 'reports' && typeof showReportsSheet === 'function') showReportsSheet();
+                else if (act === 'settings' && typeof showSettingsSheet === 'function') showSettingsSheet();
               });
             });
           }
