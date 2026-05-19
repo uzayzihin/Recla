@@ -987,6 +987,28 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-cust__save:disabled{opacity:.6;cursor:default}
 #rc-drawer-sheet .rc-cust__form-err{color:#c0392b;font-size:11.5px;margin-top:4px}
 
+/* Onay Kuyruğu (approval queue) — owner-facing batch review sheet. Each
+   batch lists its outbound messages, owner taps Onayla & gönder which
+   POSTs /claude-proxy/approve-batch and dispatcher fires per-channel. */
+#rc-drawer-sheet .rc-aq__lede{font:400 12.5px/1.45 'Inter',sans-serif;color:var(--muted);margin-bottom:12px;padding:10px 12px;background:var(--bg);border:1px solid var(--hairline);border-radius:10px}
+#rc-drawer-sheet .rc-aq__batch{background:var(--bg);border:1px solid var(--hairline);border-radius:12px;padding:12px;margin-bottom:10px}
+#rc-drawer-sheet .rc-aq__head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+#rc-drawer-sheet .rc-aq__title{font:600 13.5px/1.3 'Inter',sans-serif;color:var(--ink)}
+#rc-drawer-sheet .rc-aq__meta{font:400 11px/1 'Inter',sans-serif;color:var(--muted);letter-spacing:.01em}
+#rc-drawer-sheet .rc-aq__msgs{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+#rc-drawer-sheet .rc-aq__msg{padding:8px 10px;background:var(--surface);border-left:2px solid var(--hairline-2);border-radius:6px}
+#rc-drawer-sheet .rc-aq__msg-to{font:500 11px/1.2 'Inter',sans-serif;color:var(--muted);margin-bottom:3px}
+#rc-drawer-sheet .rc-aq__msg-body{font:400 12.5px/1.45 'Inter',sans-serif;color:var(--ink);white-space:pre-wrap;word-wrap:break-word}
+#rc-drawer-sheet .rc-aq__empty{padding:8px 10px;font-size:12px;color:var(--muted);font-style:italic}
+#rc-drawer-sheet .rc-aq__more{padding:4px 10px;font:400 11px/1 'Inter',sans-serif;color:var(--muted);font-style:italic}
+#rc-drawer-sheet .rc-aq__actions{display:flex;gap:6px;justify-content:flex-end}
+#rc-drawer-sheet .rc-aq__reject{background:none;border:1px solid var(--hairline-2);color:var(--muted);padding:8px 14px;border-radius:9px;font:500 12.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
+#rc-drawer-sheet .rc-aq__reject:hover{color:var(--ink);border-color:var(--ink)}
+#rc-drawer-sheet .rc-aq__approve{background:var(--ink);color:var(--bg);border:0;padding:8px 14px;border-radius:9px;font:600 12.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
+#rc-drawer-sheet .rc-aq__approve:disabled{opacity:.6;cursor:default}
+#rc-drawer-sheet .rc-aq__status{margin-top:8px;padding:6px 10px;font:400 11.5px/1.3 'Inter',sans-serif;color:var(--muted);background:var(--surface);border-radius:6px;border:1px solid var(--hairline)}
+#rc-drawer-sheet .rc-aq__foot{font:400 11.5px/1.3 'Inter',sans-serif;color:var(--muted);text-align:center;margin-top:10px}
+
 #rc-upgrade-sheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;animation:rcUpIn .25s ease}
 @keyframes rcUpIn{from{opacity:0}to{opacity:1}}
 #rc-upgrade-sheet .rc-up__backdrop{position:absolute;inset:0;background:rgba(15,12,8,0.55);cursor:pointer}
@@ -2649,6 +2671,132 @@ async function showCustomersSheet(){
   await renderList();
 }
 
+// ─── Onay Kuyruğu sheet ─────────────────────────────────────────────────
+// Robot recla_send_batch çalıştırınca batches.status='awaiting_approval'
+// olur — burada sahip her batch'i tek tek inceleyip "Onayla & gönder"
+// veya "İptal" yapar. handleApproveBatch backend dispatcher'ı kanala göre
+// (Gmail / 360dialog) sevkeder. Şeffaflık prensibi: sahip her mesajı
+// görmeden hiçbir şey lead'e gitmez.
+async function showApprovalsSheet(){
+  const sb = window.RECLA?.supabase;
+  const owner = window.RECLA?.owner;
+  if(!sb || !owner){ alert("Önce Google ile giriş yapın."); return; }
+  const sheet = _reclaOpenSheet("📤 Onay Kuyruğu", `<div class="rc-ds__loading">Yükleniyor…</div>`);
+  const body = sheet.querySelector(".rc-ds__body");
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+  async function renderQueue(){
+    body.innerHTML = `<div class="rc-ds__loading">Yükleniyor…</div>`;
+    const { data: batches, error } = await sb.from("batches")
+      .select("id, name, channel_id, created_at, channels(name)")
+      .eq("owner_id", owner.id)
+      .eq("status", "awaiting_approval")
+      .order("created_at", { ascending: false });
+    if (error) { body.innerHTML = `<div class="rc-rep__empty">Hata: ${esc(error.message)}</div>`; return; }
+
+    if (!batches || batches.length === 0) {
+      body.innerHTML = `<div class="rc-rep__empty">Onay bekleyen mesaj yok.<br><br>Reader Claud bir batch hazırlayınca burada listelenir. Sahibin onayı olmadan hiçbir mesaj lead'e gitmez (şeffaflık prensibi).</div>`;
+      return;
+    }
+
+    // Each batch → fetch its messages (first 3 for preview).
+    const batchHtml = await Promise.all(batches.map(async (b) => {
+      const { data: msgs } = await sb.from("messages")
+        .select("id, body, direction, leads(business_name)")
+        .eq("batch_id", b.id)
+        .eq("direction", "outbound")
+        .limit(50);
+      const total = msgs?.length || 0;
+      const preview = (msgs || []).slice(0, 3);
+      const channelName = b.channels?.name || b.channel_id || "kanal";
+      return `
+        <div class="rc-aq__batch" data-batch="${esc(b.id)}">
+          <div class="rc-aq__head">
+            <div class="rc-aq__title">${esc(b.name || 'Batch')}</div>
+            <div class="rc-aq__meta">${total} mesaj · ${esc(channelName)} · ${new Date(b.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</div>
+          </div>
+          <div class="rc-aq__msgs">
+            ${preview.map(m => `
+              <div class="rc-aq__msg">
+                <div class="rc-aq__msg-to">→ ${esc(m.leads?.business_name || 'lead')}</div>
+                <div class="rc-aq__msg-body">${esc((m.body || '').slice(0, 200))}${(m.body||'').length > 200 ? '…' : ''}</div>
+              </div>
+            `).join('') || '<div class="rc-aq__empty">Bu batch'te mesaj yok.</div>'}
+            ${total > 3 ? `<div class="rc-aq__more">+${total - 3} mesaj daha…</div>` : ''}
+          </div>
+          <div class="rc-aq__actions">
+            <button class="rc-aq__reject" data-reject="${esc(b.id)}">İptal</button>
+            <button class="rc-aq__approve" data-approve="${esc(b.id)}">Onayla &amp; gönder</button>
+          </div>
+          <div class="rc-aq__status" data-status hidden></div>
+        </div>
+      `;
+    }));
+    body.innerHTML = `
+      <div class="rc-aq__lede">Reader Claud hazırladı, gönderim için sizin onayınızı bekliyor. Her batch'i inceleyin, kanal ve mesajları doğrulayın, ardından gönderin.</div>
+      ${batchHtml.join('')}
+      <div class="rc-aq__foot">${batches.length} batch onay bekliyor.</div>
+    `;
+
+    // Wire up approve / reject buttons.
+    body.querySelectorAll('[data-approve]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const batchId = btn.dataset.approve;
+        const card = btn.closest('.rc-aq__batch');
+        const status = card.querySelector('[data-status]');
+        btn.disabled = true; btn.textContent = 'Gönderiliyor…';
+        status.hidden = false; status.textContent = 'Dispatcher kanala (Gmail / 360dialog) sevkediyor…';
+        try {
+          const { data: { session } } = await sb.auth.getSession();
+          const supaUrl = localStorage.getItem('recla.supabase_url');
+          const supaKey = localStorage.getItem('recla.supabase_anon_key');
+          const resp = await fetch(`${supaUrl.replace(/\/$/, '')}/functions/v1/claude-proxy/approve-batch`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${session.access_token}`,
+              'apikey': supaKey,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ batch_id: batchId }),
+          });
+          const result = await resp.json();
+          if (!resp.ok) throw new Error(result.error || `HTTP ${resp.status}`);
+          status.textContent = `Tamam. ${result.batches?.[0]?.sent_count || 0} mesaj gönderildi.`;
+          setTimeout(renderQueue, 1500);
+        } catch (e) {
+          status.textContent = `Hata: ${e.message}`;
+          btn.disabled = false; btn.textContent = 'Onayla & gönder';
+        }
+      });
+    });
+    body.querySelectorAll('[data-reject]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const batchId = btn.dataset.reject;
+        if (!confirm('Bu batch iptal edilsin mi? Mesajlar gönderilmeyecek.')) return;
+        const { error } = await sb.from('batches').update({ status: 'cancelled' }).eq('id', batchId).eq('owner_id', owner.id);
+        if (error) alert('İptal başarısız: ' + error.message);
+        else renderQueue();
+      });
+    });
+  }
+
+  await renderQueue();
+}
+// Drawer pill — pending count badge. Polled in hydrate.
+async function _reclaUpdateApprovalsPill(){
+  const sb = window.RECLA?.supabase;
+  const owner = window.RECLA?.owner;
+  const pill = document.getElementById('rc-d-approvals-pill');
+  if (!sb || !owner || !pill) return;
+  const { count } = await sb.from('batches')
+    .select('id', { count: 'exact', head: true })
+    .eq('owner_id', owner.id)
+    .eq('status', 'awaiting_approval');
+  if (count && count > 0) { pill.textContent = String(count); pill.hidden = false; }
+  else { pill.hidden = true; }
+}
+window._reclaUpdateApprovalsPill = _reclaUpdateApprovalsPill;
+
 async function showRobotsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
@@ -3229,6 +3377,14 @@ document.addEventListener("click", (e) => {
         }
       } catch (_) {}
       $('rc-live').hidden = false;
+      // Approvals badge — kick off a non-blocking refresh and a 60s poll
+      // so the drawer pill stays roughly in sync with the queue.
+      try { window._reclaUpdateApprovalsPill?.(); } catch (_) {}
+      if (!window._reclaApprPoll) {
+        window._reclaApprPoll = setInterval(() => {
+          try { window._reclaUpdateApprovalsPill?.(); } catch (_) {}
+        }, 60000);
+      }
       document.dispatchEvent(new CustomEvent('recla:hydrated', { detail: { owner } }));
     } catch (e) {
       console.warn('[recla] hydrate failed', e);
@@ -4051,6 +4207,11 @@ document.addEventListener("click", (e) => {
         Müşteriler
         <span id="rc-d-badge" class="rc-d-pill" hidden></span>
       </button>
+      <button data-rc-d-nav="approvals" type="button">
+        <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Onay Kuyruğu
+        <span id="rc-d-approvals-pill" class="rc-d-pill" hidden></span>
+      </button>
     </nav>
     <div class="rc-d-section" id="rc-d-recents-head" hidden>Son sohbetler</div>
     <div class="rc-d-recents" id="rc-d-recents"></div>
@@ -4129,6 +4290,8 @@ document.addEventListener("click", (e) => {
         showRobotsSheet();
       } else if (target === 'customers') {
         showCustomersSheet();
+      } else if (target === 'approvals') {
+        showApprovalsSheet();
       } else if (target === 'systems') {
         // v1: Sistemler locked. Sistem switcher v1.5+ scope.
         alert("Sistemler 🔒 — v1.5'te açılıyor. Recla Reels / SEO / Web / Reklam / Consultant arası geçiş yapabileceksin.");
