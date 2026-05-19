@@ -2593,11 +2593,16 @@ async function showReportsSheet(){
   const sheet = _reclaOpenSheet("📊 Raporlar", `<div class="rc-ds__loading">Yükleniyor…</div>`);
   const body = sheet.querySelector(".rc-ds__body");
 
-  // Fetch in parallel
-  const [counters, leads, msgs] = await Promise.all([
+  const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
+  // Fetch in parallel — counters, leads, message totals, this week, pending approvals, channel-by-channel.
+  const [counters, leads, msgsOutAll, msgsInAll, msgsOutWeek, pendingBatches, channelBreakdown] = await Promise.all([
     sb.from("daily_counters").select("today_reached, today_replies").eq("owner_id", owner.id).maybeSingle().then(r => r.data || {}),
     sb.from("leads").select("status", { count: "exact", head: false }).eq("owner_id", owner.id),
     sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "out"),
+    sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "in"),
+    sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "out").gte("created_at", weekAgo),
+    sb.from("batches").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("status", "awaiting_approval"),
+    sb.from("messages").select("channel_id, channels(name, type)").eq("owner_id", owner.id).eq("direction", "out"),
   ]);
   // Group leads by status
   const buckets = {};
@@ -2612,20 +2617,63 @@ async function showReportsSheet(){
     .map(s => `<div class="rc-rep__row"><span class="rc-rep__row-k">${statusLabels[s]}</span><span class="rc-rep__row-v">${buckets[s]}</span></div>`)
     .join("");
 
+  // Reply rate
+  const outCount = msgsOutAll.count ?? 0;
+  const inCount = msgsInAll.count ?? 0;
+  const replyRate = outCount > 0 ? Math.round((inCount / outCount) * 100) : 0;
+
+  // Channel breakdown — group outbound counts per channel.
+  const chBuckets = {};
+  for (const m of (channelBreakdown.data || [])) {
+    const key = m.channels?.name || m.channels?.type || 'kanalsız';
+    chBuckets[key] = (chBuckets[key] || 0) + 1;
+  }
+  const chRows = Object.entries(chBuckets)
+    .sort((a,b) => b[1] - a[1])
+    .map(([k,v]) => `<div class="rc-rep__row"><span class="rc-rep__row-k">${String(k).replace(/[<>&]/g,'')}</span><span class="rc-rep__row-v">${v}</span></div>`)
+    .join("");
+
+  // Won/lost summary
+  const won = buckets.won || 0;
+  const lost = buckets.lost || 0;
+  const winRate = (won + lost) > 0 ? Math.round((won / (won + lost)) * 100) : 0;
+
   body.innerHTML = `
     <div class="rc-rep__section">
       <div class="rc-rep__section-title">Bugün</div>
       <div class="rc-rep__grid">
         <div class="rc-rep__stat"><div class="rc-rep__stat-n">${counters.today_reached ?? 0}</div><div class="rc-rep__stat-l">ulaşıldı</div></div>
         <div class="rc-rep__stat"><div class="rc-rep__stat-n">${counters.today_replies ?? 0}</div><div class="rc-rep__stat-l">cevap</div></div>
-        <div class="rc-rep__stat"><div class="rc-rep__stat-n">${msgs.count ?? 0}</div><div class="rc-rep__stat-l">toplam gönderim</div></div>
+        <div class="rc-rep__stat"><div class="rc-rep__stat-n">${pendingBatches.count ?? 0}</div><div class="rc-rep__stat-l">onay bekliyor</div></div>
       </div>
     </div>
+    <div class="rc-rep__section">
+      <div class="rc-rep__section-title">Bu hafta</div>
+      <div class="rc-rep__grid">
+        <div class="rc-rep__stat"><div class="rc-rep__stat-n">${msgsOutWeek.count ?? 0}</div><div class="rc-rep__stat-l">gönderim</div></div>
+        <div class="rc-rep__stat"><div class="rc-rep__stat-n">${replyRate}%</div><div class="rc-rep__stat-l">cevap oranı</div></div>
+        <div class="rc-rep__stat"><div class="rc-rep__stat-n">${winRate}%</div><div class="rc-rep__stat-l">kazanma oranı</div></div>
+      </div>
+    </div>
+    <div class="rc-rep__section">
+      <div class="rc-rep__section-title">Toplam (tüm zaman)</div>
+      <div class="rc-rep__grid">
+        <div class="rc-rep__stat"><div class="rc-rep__stat-n">${outCount}</div><div class="rc-rep__stat-l">gönderim</div></div>
+        <div class="rc-rep__stat"><div class="rc-rep__stat-n">${inCount}</div><div class="rc-rep__stat-l">cevap</div></div>
+        <div class="rc-rep__stat"><div class="rc-rep__stat-n">${won}</div><div class="rc-rep__stat-l">kazanıldı</div></div>
+      </div>
+    </div>
+    ${chRows ? `
+      <div class="rc-rep__section">
+        <div class="rc-rep__section-title">Kanal başına gönderim</div>
+        ${chRows}
+      </div>
+    ` : ''}
     <div class="rc-rep__section">
       <div class="rc-rep__section-title">Lead durumu</div>
       ${leadRows || `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "Kadıköy'de tavukçu ara" deyin.</div>`}
     </div>
-    <div class="rc-rep__foot">Detay rapor için Reader Claud'a "bu haftaki performans" yazın → Excel/Google Sheets özeti üretir (v1.5).</div>
+    <div class="rc-rep__foot">Detay rapor için Reader Claud'a "bu haftaki performans" yazın → kanal kanal özet çıkarır.</div>
   `;
 }
 
@@ -3573,9 +3621,25 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         }
       } catch (_) {}
       $('rc-live').hidden = false;
-      // Approvals badge — kick off a non-blocking refresh and a 60s poll
-      // so the drawer pill stays roughly in sync with the queue.
+      // Approvals badge — initial fetch + realtime subscribe so the
+      // drawer pill updates the moment Recla drops a new batch into the
+      // approval queue (no more 60s polling lag).
       try { window._reclaUpdateApprovalsPill?.(); } catch (_) {}
+      if (!window._reclaApprSub) {
+        try {
+          window._reclaApprSub = sb
+            .channel('recla-approvals-' + owner.id)
+            .on('postgres_changes', {
+              event: '*',
+              schema: 'public',
+              table: 'batches',
+              filter: `owner_id=eq.${owner.id}`,
+            }, () => {
+              try { window._reclaUpdateApprovalsPill?.(); } catch (_) {}
+            })
+            .subscribe();
+        } catch (_) { /* realtime unavailable — fall back to 60s poll */ }
+      }
       if (!window._reclaApprPoll) {
         window._reclaApprPoll = setInterval(() => {
           try { window._reclaUpdateApprovalsPill?.(); } catch (_) {}
@@ -5208,6 +5272,18 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       return;
     }
 
+    const _needsOnb = !!(R.owner && (!R.owner.icp || String(R.owner.icp).trim() === ''));
+    // Onboard guard: a 5-letter "merhaba" never produces a useful plan
+    // and burns a few minutes of Opus + tool time. Refuse early.
+    if (_needsOnb && text.trim().length < 12) {
+      appendBubble('user', text);
+      appendError("İş tanımınız çok kısa. En az 1-2 cümle yazın — ne sattığınız, kime sattığınız, nereden müşteri bulduğunuz. Örn: \"Teknopark'ta yazılım firması işletiyorum, küçük esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum.\"");
+      input.value = '';
+      busy = false;
+      sendBtn.disabled = false;
+      return;
+    }
+
     busy = true;
     sendBtn.disabled = true;
     hero?.classList.add('is-collapsed');
@@ -5224,7 +5300,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     const ac = new AbortController();
     window._reclaActiveAbort = ac;
 
-    const needsOnboarding = !!(R.owner && (!R.owner.icp || String(R.owner.icp).trim() === ''));
+    const needsOnboarding = _needsOnb;
     const endpoint = needsOnboarding ? 'onboard' : 'chat';
 
     try {
