@@ -780,6 +780,40 @@ input{outline:none}
 .rc-mark[data-mode="error"]::after    { content: '×'; opacity: 0.85; color: #C13030; }
 .rc-mark[data-mode="sleep"]::after    { content: 'z'; opacity: 0.4; font-style: italic; }
 
+/* Kollar: idle'da görünmez, çalışırken (thinking/tool/search/stress)
+   üçgenden çıkmış gibi opacity 0→1 + her bir kol kafa altından sallanır.
+   Sol kol top noktası ~(2.5, 4), sağ kol top noktası ~(4.5, 4) —
+   transform-origin oraya kilitlenir ki sallanırken yer değiştirmesinler. */
+.rc-arms { opacity: 0; transition: opacity 0.35s ease; }
+.rc-arms rect, .rc-arms polygon { fill: currentColor; stroke: none; }
+.rc-arm-left  { transform-origin: 2.5px 4px; transform-box: view-box; }
+.rc-arm-right { transform-origin: 4.5px 4px; transform-box: view-box; }
+
+@keyframes rc-arm-sway-l { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes rc-arm-sway-r { 0%, 100% { transform: rotate(5deg); } 50% { transform: rotate(-5deg); } }
+@keyframes rc-arm-fast-l { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+@keyframes rc-arm-fast-r { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-8deg); } }
+@keyframes rc-arm-search-l { 0%, 100% { transform: rotate(-3deg) translateY(0); } 50% { transform: rotate(3deg) translateY(-0.3px); } }
+@keyframes rc-arm-search-r { 0%, 100% { transform: rotate(3deg) translateY(0); } 50% { transform: rotate(-3deg) translateY(-0.3px); } }
+@keyframes rc-arm-stress-l { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+@keyframes rc-arm-stress-r { 0%, 100% { transform: rotate(10deg); } 50% { transform: rotate(-10deg); } }
+
+/* Kollar görünür modlar */
+.recla-glyph[data-mode="thinking"] .rc-arms,
+.recla-glyph[data-mode="search"] .rc-arms,
+.recla-glyph[data-mode="tool"] .rc-arms,
+.recla-glyph[data-mode="stress"] .rc-arms { opacity: 1; }
+
+/* Mod başına farklı hız / genlik */
+.recla-glyph[data-mode="thinking"] .rc-arm-left  { animation: rc-arm-sway-l 2.2s ease-in-out infinite; }
+.recla-glyph[data-mode="thinking"] .rc-arm-right { animation: rc-arm-sway-r 2.2s ease-in-out infinite; }
+.recla-glyph[data-mode="search"]   .rc-arm-left  { animation: rc-arm-search-l 2.8s ease-in-out infinite; }
+.recla-glyph[data-mode="search"]   .rc-arm-right { animation: rc-arm-search-r 2.8s ease-in-out infinite; }
+.recla-glyph[data-mode="tool"]     .rc-arm-left  { animation: rc-arm-fast-l 0.85s ease-in-out infinite; }
+.recla-glyph[data-mode="tool"]     .rc-arm-right { animation: rc-arm-fast-r 0.85s ease-in-out infinite; }
+.recla-glyph[data-mode="stress"]   .rc-arm-left  { animation: rc-arm-stress-l 0.5s ease-in-out infinite; }
+.recla-glyph[data-mode="stress"]   .rc-arm-right { animation: rc-arm-stress-r 0.5s ease-in-out infinite; }
+
 /* Composer-size variant (~20px), avatar variant (~24px) */
 .recla-glyph--composer,.recla-glyph--avatar{width:100%;height:100%}
 .rc-hero-name{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:22px;letter-spacing:-.01em;color:var(--ink);transition:font-size .3s ease}
@@ -1031,14 +1065,27 @@ input{outline:none}
           </header>
           <div class="rc-hero" id="rc-hero">
             <div class="rc-mark" aria-hidden="true" id="rc-mark">
-              <svg class="recla-glyph" id="recla-glyph-hero" data-mode="idle" data-system="consultant" viewBox="0 0 7 5" role="img" aria-label="Recla">
+              <svg class="recla-glyph" id="recla-glyph-hero" data-mode="idle" data-system="consultant" viewBox="0 0 7 10" role="img" aria-label="Recla">
+                <!-- RECLA'NIN GERÇEK FORMU: tek ikizkenar dik üçgen, 3 birim bacak.
+                     Vertices (2,1) (2,4) (5,4). 90° sol-altta. Always visible. -->
                 <g class="rc-bot">
-                  <!-- RECLA'NIN GERÇEK FORMU = bu tek ikizkenar dik üçgen.
-                       Bacaklar 3 birim, ◣ orientation, 90° köşe sol-altta.
-                       Vertices (2,1) (2,4) (5,4).
-                       9 unit-üçgenden tile-able (animasyon hesabı için).
-                       Kollar ANIMASYON olarak çıkacak, statik formda yok. -->
                   <polygon points="2,1 2,4 5,4"/>
+                </g>
+                <!-- KOLLAR: çalışırken (data-mode thinking/search/tool/stress) belirir.
+                     idle'da opacity 0. Her bir kol kendi alt-grubunda, kafa altından
+                     sallanır. Sol kol = 3 kare dikey (6 birim üçgen) + 1 kare içeri
+                     (sol el). Sağ kol = aynı yapı + 2 kare + 1 üçgen içeri. -->
+                <g class="rc-arms">
+                  <g class="rc-arm-left">
+                    <rect x="2" y="4" width="1" height="3"/>     <!-- sol kol ana -->
+                    <rect x="3" y="7" width="1" height="1"/>     <!-- sol el (1 kare) -->
+                  </g>
+                  <g class="rc-arm-right">
+                    <rect x="4" y="4" width="1" height="3"/>     <!-- sağ kol ana -->
+                    <rect x="3" y="8" width="1" height="1"/>     <!-- sağ el kare 1 -->
+                    <rect x="2" y="8" width="1" height="1"/>     <!-- sağ el kare 2 -->
+                    <polygon points="1,8 2,8 2,9"/>               <!-- sağ el üçgen -->
+                  </g>
                 </g>
               </svg>
             </div>
