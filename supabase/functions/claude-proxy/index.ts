@@ -1779,6 +1779,152 @@ async function dispatchBatchById(admin: any, owner: any, batch: any, n8nBase: st
   return { batch_id: batch.id, channel: channel.type, sent: 0, errors: [`${channel.type} dispatch henüz wired değil`] };
 }
 
+// ─── Inbound webhook ────────────────────────────────────────────────────
+// Lead cevap verdiğinde 360dialog (WA), Meta (IG), veya bir relay
+// (Gmail forwarding via n8n) buraya POST atar. Generic dispatcher:
+// kanala göre payload parse eder, lead'i contact identifier'a göre
+// bulur, messages.insert direction='in' yapar. v1 minimum: payload
+// kabul + log + DB insert; cevap draft'lamayı sahibin "bekleyenleri
+// göster" → recla_draft_reply komutu tetikler.
+//
+// Auth: providers cannot carry Supabase JWT. We use a shared secret
+// (env RECLA_WEBHOOK_SECRET). For provider-specific HMAC verification
+// (Meta x-hub-signature, 360dialog signature) v1.5 — for now the shared
+// header is enough since the URL is unguessable.
+async function handleInbound(req: Request, channelKind: string, body: any): Promise<Response> {
+  if (req.method !== "POST") return err("POST required", 405);
+
+  const expected = Deno.env.get("RECLA_WEBHOOK_SECRET");
+  const provided = req.headers.get("x-recla-webhook-secret");
+  // If a secret is configured, require it. If env not set, accept any (pilot mode).
+  if (expected && provided !== expected) return err("invalid webhook secret", 401);
+
+  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+
+  // Normalize payloads from each provider into { contact, text, ownerKey?, providerMsgId? }.
+  // ownerKey identifies which owner the message belongs to: phone number
+  // (WA), IG page id, or email recipient.
+  let contact: string | null = null;
+  let text: string | null = null;
+  let ownerKey: string | null = null;
+  let providerMsgId: string | null = null;
+  let channelType: "whatsapp" | "instagram" | "email" | null = null;
+
+  try {
+    if (channelKind === "whatsapp" || channelKind === "wa" || channelKind === "360dialog") {
+      channelType = "whatsapp";
+      // 360dialog/WhatsApp Cloud format
+      const msgs = body?.messages || body?.entry?.[0]?.changes?.[0]?.value?.messages;
+      const first = Array.isArray(msgs) ? msgs[0] : null;
+      contact = first?.from || null;
+      text = first?.text?.body || first?.button?.text || first?.interactive?.button_reply?.title || null;
+      providerMsgId = first?.id || null;
+      ownerKey = body?.entry?.[0]?.changes?.[0]?.value?.metadata?.display_phone_number || null;
+    } else if (channelKind === "instagram" || channelKind === "ig") {
+      channelType = "instagram";
+      // Meta Messenger format
+      const event = body?.entry?.[0]?.messaging?.[0];
+      contact = event?.sender?.id || null;
+      text = event?.message?.text || null;
+      providerMsgId = event?.message?.mid || null;
+      ownerKey = body?.entry?.[0]?.id || null; // IG page id
+    } else if (channelKind === "email") {
+      channelType = "email";
+      // n8n / Gmail forwarding: { from, to, subject, text }
+      contact = body?.from || null;
+      text = body?.text || body?.body || null;
+      providerMsgId = body?.messageId || null;
+      ownerKey = body?.to || null;
+    } else if (channelKind === "manual") {
+      // Caller posts { owner_id, lead_id, channel_id, body, channel_type? }
+      const ownerId = body?.owner_id;
+      const leadId = body?.lead_id;
+      const txt = body?.body;
+      if (!ownerId || !leadId || !txt) return err("manual inbound requires owner_id, lead_id, body");
+      const { error: insErr } = await admin.from("messages").insert({
+        owner_id: ownerId, lead_id: leadId, channel_id: body?.channel_id ?? null,
+        direction: "in", body: txt, status: "delivered",
+        provider_message_id: body?.provider_message_id ?? null,
+      });
+      if (insErr) return err(`insert failed: ${insErr.message}`, 500);
+      await admin.from("leads").update({ status: "replied" }).eq("id", leadId).eq("owner_id", ownerId);
+      return json({ ok: true, channel: "manual" });
+    } else {
+      return err(`unknown channel: ${channelKind}`, 400);
+    }
+  } catch (e) {
+    return err(`payload parse failed: ${(e as Error).message}`, 400);
+  }
+
+  if (!contact || !text) {
+    // Some providers send verification/heartbeat events with no message —
+    // return 200 so the provider doesn't keep retrying.
+    return json({ ok: true, ignored: "no message in payload" });
+  }
+
+  // Find the channel by provider identifier or owner_key. v1: scan all
+  // channels of this type for a match. Better v1.5: an index column.
+  const { data: channels } = await admin
+    .from("channels").select("id, owner_id, credentials, type")
+    .eq("type", channelType);
+  let ownerId: string | null = null;
+  let channelId: string | null = null;
+  for (const c of (channels || [])) {
+    const cred = c.credentials || {};
+    if (
+      (ownerKey && (cred.phone_number === ownerKey || cred.page_id === ownerKey || cred.email === ownerKey)) ||
+      (!ownerKey && c.active !== false)
+    ) {
+      ownerId = c.owner_id;
+      channelId = c.id;
+      break;
+    }
+  }
+  if (!ownerId) return json({ ok: true, ignored: "no matching channel" });
+
+  // Look up the lead by contact identifier. Match phone (WA) or email or IG handle.
+  const cleanContact = contact.replace(/[^\d+@a-z._-]/gi, "");
+  const { data: leadByPhone } = await admin
+    .from("leads").select("id").eq("owner_id", ownerId).eq("phone", cleanContact).maybeSingle();
+  const { data: leadByEmail } = !leadByPhone
+    ? await admin.from("leads").select("id").eq("owner_id", ownerId).eq("email", cleanContact).maybeSingle()
+    : { data: null };
+  const lead = leadByPhone || leadByEmail;
+
+  // If no matching lead exists yet, create one ("inbound first contact").
+  let leadId = lead?.id ?? null;
+  if (!leadId) {
+    const insertPayload: Record<string, unknown> = {
+      owner_id: ownerId,
+      business_name: contact, // best effort, sahip later renames
+      source: `inbound_${channelKind}`,
+      status: "replied",
+      score: 60,
+    };
+    if (channelType === "email") insertPayload.email = cleanContact;
+    else insertPayload.phone = cleanContact;
+    const { data: newLead, error: nlErr } = await admin
+      .from("leads").insert(insertPayload).select("id").single();
+    if (nlErr) return err(`lead create failed: ${nlErr.message}`, 500);
+    leadId = newLead.id;
+  } else {
+    await admin.from("leads").update({ status: "replied" }).eq("id", leadId);
+  }
+
+  const { error: msgErr } = await admin.from("messages").insert({
+    owner_id: ownerId,
+    lead_id: leadId,
+    channel_id: channelId,
+    direction: "in",
+    body: text,
+    status: "delivered",
+    provider_message_id: providerMsgId,
+  });
+  if (msgErr) return err(`message insert failed: ${msgErr.message}`, 500);
+
+  return json({ ok: true, lead_id: leadId, channel: channelType });
+}
+
 async function handleApproveBatch(req: Request, body: any, authHeader: string | null): Promise<Response> {
   if (!authHeader) return err("missing auth", 401);
   const token = authHeader.replace(/^Bearer\s+/i, "");
@@ -1946,6 +2092,14 @@ Deno.serve(async (req) => {
     // UI-driven batch approval (floating "Onayla & gönder" button).
     if (path === "approve-batch") {
       return handleApproveBatch(req, body, authHeader);
+    }
+
+    // Inbound webhook — third-party providers POST a lead reply here.
+    // Path: /inbound/:channel where channel ∈ {whatsapp, instagram, email, manual}.
+    // No JWT — providers can't carry a Supabase token. Auth is done by a
+    // shared secret in the X-Recla-Webhook-Secret header (env: RECLA_WEBHOOK_SECRET).
+    if (segments[0] === "inbound" && segments[1]) {
+      return handleInbound(req, segments[1], body);
     }
 
     return err(`unknown path: ${path}`, 404);
