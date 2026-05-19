@@ -888,6 +888,33 @@ input{outline:none}
 .rc-stream .rc-tool.rc-tool-done .rc-tool__label,
 .rc-stream .rc-tool.rc-tool-done .rc-tool__emoji{opacity:.6}
 
+/* Claude Code-style progress panel — replaces the loose pile of rc-thinking
+   + rc-tool bubbles with a single compact "what's happening now" component
+   (action label + elapsed + bar + task list). Owner spec: visual experience
+   while Reader Claud builds a plan should mirror Claude Code's terminal
+   compaction view, not a scrolling tool feed. */
+.rc-stream .rc-progress{align-self:stretch;max-width:100%;padding:12px 14px 11px;background:rgba(0,0,0,.025);border:1px solid var(--hairline);border-radius:12px;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12.5px;color:var(--ink);display:flex;flex-direction:column;gap:8px;animation:rcBubIn .2s ease both}
+.rc-progress__top{display:flex;align-items:center;gap:8px;line-height:1.3}
+.rc-progress__star{color:var(--ink);font-weight:700;font-size:13px;opacity:.85}
+.rc-progress__phase{color:var(--ink);font-weight:500;letter-spacing:.01em}
+.rc-progress__meta{color:var(--muted);font-size:11.5px;letter-spacing:.01em;margin-left:auto}
+.rc-progress__bar{position:relative;height:6px;border-radius:99px;background:rgba(0,0,0,.06);overflow:hidden}
+.rc-progress__bar-fill{position:absolute;left:0;top:0;bottom:0;width:0%;background:var(--ink);border-radius:99px;transition:width .6s ease}
+.rc-progress__bar-pct{display:none}
+.rc-progress__tasks{display:flex;flex-direction:column;gap:3px;margin-top:2px}
+.rc-progress__task{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink);line-height:1.4}
+.rc-progress__task-mark{display:inline-block;width:11px;text-align:center;color:var(--ink);opacity:.5;font-weight:600;flex-shrink:0}
+.rc-progress__task.is-done .rc-progress__task-mark{opacity:.85;color:var(--ink)}
+.rc-progress__task.is-err .rc-progress__task-mark{color:#c0392b;opacity:1}
+.rc-progress__task.is-live .rc-progress__task-mark{opacity:1;color:var(--ink)}
+.rc-progress__task-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-progress__task.is-done .rc-progress__task-label{opacity:.55}
+.rc-progress__task.is-err .rc-progress__task-label{color:#c0392b;opacity:.9}
+.rc-progress__footer{font-size:11px;color:var(--muted);letter-spacing:.01em;padding-left:19px}
+.rc-progress.is-collapsing{animation:rcProgFade .35s ease forwards}
+@keyframes rcProgFade{to{opacity:0;transform:translateY(-3px);max-height:0;padding-top:0;padding-bottom:0;margin-top:-10px;border-color:transparent}}
+html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border-color:var(--hairline)}
+
 /* Hero idle pulsation — subtle "AI is alive" cue on the standing sub-line. */
 @keyframes rcSubBreathe{0%,100%{opacity:.55}50%{opacity:.85}}
 .rc-hero-sub{animation:rcSubBreathe 5s ease-in-out infinite}
@@ -4358,6 +4385,177 @@ document.addEventListener("click", (e) => {
     if (spin) spin.textContent = isError ? '✗' : '✓';
     div.classList.add(isError ? 'rc-tool-err' : 'rc-tool-done');
   }
+
+  // ─── Claude Code-style progress panel ────────────────────────────────────
+  // Recla'nın plan oluştururken sahibe gösterdiği görsel deneyim. Compact
+  // tek panel: üstte rotating action label + elapsed, ortada progress bar,
+  // altında task list. Plan_ready geldiğinde fade out olur. Owner spec.
+  const RC_TOOL_TASK = {
+    web_search:              'Pazar taranıyor',
+    code_execution:          'Sayılar tartılıyor',
+    bash_code_execution:     'Hesap yapılıyor',
+    recla_search_leads:      'Lead aranıyor',
+    recla_get_leads:         'Lead havuzu çekiliyor',
+    recla_get_lead_detail:   'Lead detayı inceleniyor',
+    recla_draft_reply:       'Mesaj demleniyor',
+    recla_send_batch:        'Mesaj kuyruğu hazırlanıyor',
+    recla_send_reply:        'Mesaj hazırlanıyor',
+    recla_approve_batch:     'Onay işleniyor',
+    recla_get_pending:       'Onay kuyruğu okunuyor',
+    recla_mark_lead:         'Lead durumu güncelleniyor',
+    recla_update_owner:      'Profil güncelleniyor',
+    recla_get_stats:         'Sayaçlar getiriliyor',
+  };
+  // Rotating top-level phases. Claude Code uses verbs like "Compacting".
+  // Recla's equivalents are sales-robot flavored.
+  const RC_PHASES = [
+    'Aiming leads',
+    'Hedef belirleniyor',
+    'Sektör inceleniyor',
+    'Pazar tartılıyor',
+    'Kanal stratejisi kuruluyor',
+    'Mesaj tonu seçiliyor',
+    'Fiyat aralığı hesaplanıyor',
+    'Plan örgütleniyor',
+  ];
+  function _rcLabelForTool(name) {
+    return RC_TOOL_TASK[name] || (name ? `${name} çalışıyor` : 'Araç çalışıyor');
+  }
+
+  function appendProgressPanel() {
+    const div = document.createElement('div');
+    div.className = 'rc-progress';
+    div.innerHTML = `
+      <div class="rc-progress__top">
+        <span class="rc-progress__star">✻</span>
+        <span class="rc-progress__phase">Aiming leads…</span>
+        <span class="rc-progress__meta">(0.0s)</span>
+      </div>
+      <div class="rc-progress__bar"><div class="rc-progress__bar-fill"></div></div>
+      <div class="rc-progress__tasks"></div>
+      <div class="rc-progress__footer" hidden></div>
+    `;
+    stream.appendChild(div);
+    stream.scrollTop = stream.scrollHeight;
+
+    const startedAt = Date.now();
+    const phaseEl  = div.querySelector('.rc-progress__phase');
+    const metaEl   = div.querySelector('.rc-progress__meta');
+    const fillEl   = div.querySelector('.rc-progress__bar-fill');
+    const tasksEl  = div.querySelector('.rc-progress__tasks');
+    const footerEl = div.querySelector('.rc-progress__footer');
+
+    let phaseIdx = Math.floor(Math.random() * RC_PHASES.length);
+    let tokens   = 0;
+    const taskEls = new Map();   // tool_use id -> row el
+    let liveTaskId = null;
+
+    div._addTokens = (n) => { tokens += n; };
+    div._setPhase  = (txt) => { phaseEl.textContent = txt + '…'; };
+
+    // tick: elapsed + progress bar (saturates near 95% after ~120s so it
+    // never claims "done" while Claude is still thinking).
+    div._tickTimer = setInterval(() => {
+      if (!div.isConnected) { clearInterval(div._tickTimer); return; }
+      const elapsed = (Date.now() - startedAt) / 1000;
+      metaEl.textContent = tokens > 0
+        ? `(${_rcFmtElapsed(elapsed)} · ${tokens} token)`
+        : `(${_rcFmtElapsed(elapsed)})`;
+      // Time-based easing: 0 → ~70% in 60s, 70 → 95% next 60s, asymptote 95.
+      const pct = elapsed < 60
+        ? (elapsed / 60) * 70
+        : 70 + Math.min(25, ((elapsed - 60) / 60) * 25);
+      fillEl.style.width = pct.toFixed(1) + '%';
+    }, 200);
+
+    // Phase rotation every 4s.
+    div._phaseTimer = setInterval(() => {
+      if (!div.isConnected) { clearInterval(div._phaseTimer); return; }
+      // Only auto-rotate while no specific tool is in flight.
+      if (!liveTaskId) {
+        phaseIdx = (phaseIdx + 1) % RC_PHASES.length;
+        phaseEl.textContent = RC_PHASES[phaseIdx] + '…';
+      }
+    }, 4000);
+
+    div._addTask = (id, label) => {
+      const row = document.createElement('div');
+      row.className = 'rc-progress__task is-live';
+      row.innerHTML = `<span class="rc-progress__task-mark">▰</span><span class="rc-progress__task-label">${label.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</span>`;
+      tasksEl.appendChild(row);
+      stream.scrollTop = stream.scrollHeight;
+      taskEls.set(id, row);
+      liveTaskId = id;
+      // While a tool is running, top phase mirrors the tool label.
+      phaseEl.textContent = label + '…';
+      _rcUpdateFooter(div, tasksEl, footerEl);
+    };
+    div._doneTask = (id, isError) => {
+      const row = taskEls.get(id);
+      if (!row) return;
+      row.classList.remove('is-live');
+      row.classList.add(isError ? 'is-err' : 'is-done');
+      const mark = row.querySelector('.rc-progress__task-mark');
+      if (mark) mark.textContent = isError ? '✗' : '▰';
+      if (liveTaskId === id) liveTaskId = null;
+      _rcUpdateFooter(div, tasksEl, footerEl);
+    };
+
+    div._collapse = (success) => {
+      clearInterval(div._tickTimer); div._tickTimer = null;
+      clearInterval(div._phaseTimer); div._phaseTimer = null;
+      if (success) {
+        fillEl.style.width = '100%';
+        phaseEl.textContent = 'Plan hazır';
+        const elapsed = (Date.now() - startedAt) / 1000;
+        metaEl.textContent = `(${_rcFmtElapsed(elapsed)} · tamam)`;
+      }
+      // Soft fade after a beat so sahip sees the "done" state briefly.
+      setTimeout(() => {
+        div.classList.add('is-collapsing');
+        setTimeout(() => div.remove(), 350);
+      }, success ? 600 : 0);
+    };
+
+    return div;
+  }
+
+  function _rcFmtElapsed(s) {
+    if (s < 60) return s.toFixed(1) + 's';
+    const m = Math.floor(s / 60);
+    const r = Math.floor(s % 60);
+    return `${m}m ${r}s`;
+  }
+
+  function _rcUpdateFooter(panel, tasksEl, footerEl) {
+    if (!footerEl) return;
+    const rows = tasksEl.children;
+    let live = 0, done = 0, err = 0;
+    for (const r of rows) {
+      if (r.classList.contains('is-err')) err++;
+      else if (r.classList.contains('is-done')) done++;
+      else live++;
+    }
+    if (live + done + err <= 5) { footerEl.hidden = true; return; }
+    footerEl.hidden = false;
+    footerEl.textContent = `… ${live} çalışıyor, ${done} tamam${err ? ', ' + err + ' hata' : ''}`;
+  }
+
+  // Single active panel pointer — only one rc-progress lives in stream at
+  // a time. Old appendThinking/appendTool calls become no-ops if a panel
+  // already exists; they create+populate the panel if not.
+  let activeProgressPanel = null;
+  function ensureProgressPanel() {
+    if (activeProgressPanel && activeProgressPanel.isConnected) return activeProgressPanel;
+    activeProgressPanel = appendProgressPanel();
+    return activeProgressPanel;
+  }
+  function dropProgressPanel(success) {
+    if (activeProgressPanel) {
+      activeProgressPanel._collapse?.(success);
+      activeProgressPanel = null;
+    }
+  }
   // Onboard plan card — single "Onayla & Çalıştır" action. Reader Claud's
   // research output gets rendered as a structured card; no edit affordance
   // (owner explicitly asked: "Ben sahibin Reader Claud'dan daha iyi
@@ -4638,8 +4836,7 @@ document.addEventListener("click", (e) => {
     const n8nBase = localStorage.getItem('recla.n8n_webhook_base') || undefined;
 
     let currentAssistantBub = null;
-    let thinkingEl = null;
-    const activeToolEls = new Map();
+    // (thinkingEl/activeToolEls removed — replaced by single rc-progress panel)
 
     // Setup wizard mode: if Recla hasn't been configured yet (owner.icp empty),
     // owner's first line ("atkı bere şal") is the input to /onboard, not /chat.
@@ -4700,31 +4897,26 @@ document.addEventListener("click", (e) => {
           switch (evtType) {
             case 'text_start':
               currentAssistantBub = appendBubble('assistant', '');
-              // Live text streaming → drop spinner, glyph relaxes
-              if (thinkingEl) { stopThinkingTicker(thinkingEl); thinkingEl.remove(); thinkingEl = null; }
               window.setReclaGlyphMode?.('idle');
               break;
             case 'text':
               if (!currentAssistantBub) currentAssistantBub = appendBubble('assistant', '');
               currentAssistantBub.textContent += data.delta || '';
-              // Rough token estimate: ~4 chars/token. Feed the live ticker.
-              if (thinkingEl && thinkingEl._addTokens) thinkingEl._addTokens(Math.ceil((data.delta || '').length / 4));
+              // Feed token estimate to the live progress panel if one is up.
+              if (activeProgressPanel && activeProgressPanel._addTokens) activeProgressPanel._addTokens(Math.ceil((data.delta || '').length / 4));
               stream.scrollTop = stream.scrollHeight;
               break;
             case 'thinking_start':
-              thinkingEl = appendThinking();
+              ensureProgressPanel();
               window.setReclaGlyphMode?.('thinking', { sticky: true });
               break;
             case 'thinking':
-              // Server-side thinking content arrives — we already show the
-              // live ticker, so just keep the spinner running. (Hidden
-              // chain-of-thought stays out of the visible bubble.)
-              if (thinkingEl && thinkingEl._addTokens) thinkingEl._addTokens(Math.ceil((data.delta || '').length / 4));
+              if (activeProgressPanel && activeProgressPanel._addTokens) activeProgressPanel._addTokens(Math.ceil((data.delta || '').length / 4));
               break;
             case 'tool_use_start':
               {
-                const el = appendTool(data.name);
-                activeToolEls.set(data.id, el);
+                const panel = ensureProgressPanel();
+                panel._addTask(data.id, _rcLabelForTool(data.name));
                 const searchish = /search/i.test(String(data.name || ''));
                 window.setReclaGlyphMode?.(searchish ? 'search' : 'tool', { sticky: true });
               }
@@ -4733,8 +4925,9 @@ document.addEventListener("click", (e) => {
               break;
             case 'tool_result':
               {
-                const el = activeToolEls.get(data.id);
-                freezeTool(el, data.is_error);
+                if (activeProgressPanel && activeProgressPanel._doneTask) {
+                  activeProgressPanel._doneTask(data.id, data.is_error);
+                }
                 currentAssistantBub = null;
                 window.setReclaGlyphMode?.(data.is_error ? 'error' : 'idle');
               }
@@ -4742,12 +4935,9 @@ document.addEventListener("click", (e) => {
             case 'paused':
               break;
             case 'plan_ready':
-              // /onboard returned a structured plan. Render the approval card
-              // and stash the plan + business label for the approve POST.
-              if (thinkingEl) { stopThinkingTicker(thinkingEl); thinkingEl.remove(); thinkingEl = null; }
-              // Trim away any visible JSON that streamed before the plan_ready
-              // event (server prints the ```json block as part of text). Keep
-              // any human-readable intro Reader Claud wrote first.
+              // /onboard returned a structured plan. Collapse progress
+              // panel with success state, then render approval card.
+              dropProgressPanel(true);
               if (currentAssistantBub) {
                 const t = currentAssistantBub.textContent || '';
                 const cut = t.indexOf('```');
@@ -4759,12 +4949,12 @@ document.addEventListener("click", (e) => {
               window.setReclaGlyphMode?.('idle');
               break;
             case 'done':
-              if (thinkingEl) { stopThinkingTicker(thinkingEl); thinkingEl.remove(); thinkingEl = null; }
+              dropProgressPanel(true);
               currentAssistantBub = null;
               window.setReclaGlyphMode?.('idle');
               break;
             case 'error':
-              if (thinkingEl) { stopThinkingTicker(thinkingEl); thinkingEl.remove(); thinkingEl = null; }
+              dropProgressPanel(false);
               appendError(data.message || 'Bilinmeyen hata');
               window.setReclaGlyphMode?.('error');
               setTimeout(() => window.setReclaGlyphMode?.('idle'), 3500);
@@ -4775,6 +4965,7 @@ document.addEventListener("click", (e) => {
         }
       }
     } catch (e) {
+      dropProgressPanel(false);
       appendError(String(e?.message || e));
     } finally {
       busy = false;
