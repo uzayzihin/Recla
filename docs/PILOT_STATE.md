@@ -2,6 +2,103 @@
 
 > Bu bölüm, sohbet çökse veya context kaybolsa bile yeni bir Claude session'a paste edilip aynı yerden devam edebilmek için yazılmıştır. Aşağıda bu oturuma kadar **bilinen** ve **bilinmeyen / açık** her şey listelidir. Crash olursa yeni oturum açın, repo'yu açın, bu dosyayı okutun — pickup 30 saniyede.
 
+## v1 IMPLEMENTATION SNAPSHOT — 2026-05-19 (akşam)
+
+Bu kısım son turlardaki kararların somut hâli. Aşağıda "Bilinen state (N)" bloklarında ham karar arşivi var; orası dokunulmaz tutuluyor. Bu snapshot ileri okur için kısa özet:
+
+### Terminoloji netliği (sahip iki anlamlı, ayrım kritik)
+- **Platform sahibi** = PCS Yazılım / `uzayzihin` (recla.app'in geliştiricisi, faturasını öder, deploy yapar, SQL çalıştırır)
+- **İşletme sahibi** = Reyhan-tipi SMB end-user (recla.app'i kullanır, ürün satar) — v1 pilotta `intentionalreader` rolü oynuyor
+- PILOT_STATE state 6.5 matrisi resmi.
+
+### Kanlı canlı şu an deployed
+| Bileşen | Versiyon | Notlar |
+|---|---|---|
+| **Frontend (recla.app)** | git main `f6f5e85` | SW v43 network-first HTML — deploy otomatik propagate eder |
+| **Edge function `claude-proxy`** | Supabase live (v15+) | Tüm tool'lar + `/onboard`, `/onboard/approve`, `/chat`, `/chat/sessions`, `/approve-batch` route'ları |
+| **Migrations** | 0001-0006 | 0004=channels.active, 0005=owners.plan, 0006=product_photo + storage bucket |
+| **Vercel** | Auto-deploy main → recla.app | Deployment Protection **disabled**, git committer must be GitHub-mapped (uzayzihin@gmail.com); fixed |
+
+### Tier sistemi (sahip 18 May netleştirdi, kod canlı)
+| Plan | Aylık | Kanallar | Bizim maliyet |
+|---|---|---|---|
+| **Free** | $0 | Email | $0 (sahibin kendi Gmail scope'u) — funnel |
+| **Pro** | $19 | Email + Instagram | ~$0 + Anthropic API |
+| **Business** | $79 | Email + IG + WhatsApp | €39 360dialog + Anthropic |
+
+`owners.plan` ENUM (free/pro/business, default free). Frontend + edge function aynı `CHANNEL_MIN_TIER` map'i kullanır. Kilitli kanal → Upgrade Sheet (tier comparison, "Yükseltme talebi gönder" CTA — billing yakında).
+
+### Channels mimarisi (per-owner)
+- `channels` tablosu (migration 0001) per owner × type, status enum (`connected/pending/disconnected`), `active` boolean (migration 0004), `credentials` JSONB (provider tokens), `identifier` (mail adresi vb)
+- Auto-seed trigger: yeni owner için 3 satır (whatsapp/instagram/email) otomatik insert
+- Frontend Settings → Kanallar: iOS-WiFi paterni
+  - **Bağlı değil** → "Bağla" butonu (provider OAuth)
+  - **Bağlı, aktif** → toggle ON
+  - **Bağlı, kapalı** → toggle OFF (credentials kalır, send loop atlar)
+  - **🔒 Kilitli (tier)** → "Yükselt" butonu → Upgrade Sheet
+
+### Email kanalı (canlı, üretim-hazır eksiksiz değil)
+- "Bağla" → Supabase Auth signInWithOAuth(provider='google', scope='gmail.send', access_type=offline, prompt=consent)
+- onAuthStateChange listener → `channels.credentials` JSONB'ye access_token + refresh_token yazar
+- `recla_send_email` tool: lead.email'e direkt Gmail API, 401'de auto-refresh + retry
+- `recla_send_batch(channel='email')`: drafts queue'ya düşer, `/approve-batch` endpoint dispatch eder → her batch_lead için Gmail API
+- Product photo URL otomatik mesaj sonuna eklenir ("📷 Ürün: <url>")
+- **Bekleyen**: `GOOGLE_OAUTH_CLIENT_ID` + `GOOGLE_OAUTH_CLIENT_SECRET` Supabase secrets'a girilmeli (Supabase Dashboard → Auth → Providers → Google'dan kopyala). Yoksa refresh yapılamaz, 1 saatte bir re-bind şart.
+
+### Autonomous setup (live + cosmetic fix'li)
+- Owner.icp boş → `/onboard` flow
+- Conversational reply (no JSON) artık error fırlatmaz, sessizce devam
+- Plan kartında ürün fotoğrafı upload alanı (önerilen, opsiyonel) — Supabase Storage `product-photos` bucket'a `<auth_user_id>/<ts>.<ext>`
+- "Onayla & Çalıştır" → `/onboard/approve` → owners.icp/tone/package_summary/product_photo_url + meta.recla_plan
+- Onay sonrası inline **Email Bind kartı** otomatik açılır
+
+### Approval queue (UI + endpoint)
+- Floating "Onayla & gönder" butonu artık `batches.status='awaiting_approval'` sayısına bakıyor (eski `leads.status='qualified'` flow'undan refactor edildi)
+- Realtime subscribe `recla-batches` channel
+- Tap → POST `/approve-batch` `{batch_id: 'all' | <uuid>}` → her batch için channel dispatch:
+  - Email → Gmail API loop
+  - WhatsApp → n8n /webhook/batch-fire (n8n yok → açık hata)
+  - Instagram → "yakında" hata
+- Legacy batches (channel_id null) → WhatsApp fallback (geriye dönük uyum)
+
+### Mascot — Reader Claud robotu (sahip 19 May tasarım revize etti)
+- **Ters üçgen kafa ▽** (2 köşe yukarıda, 1 sivri uç aşağıda)
+- Kollar doğrudan kafanın alt ucundan çıkar
+- Sol kol daha uzun, ucu **▲ üçgen el**
+- Sağ kol biraz daha kısa, ucu **■ kare el**
+- Ayak yok — uçar
+- Monokrom siyah (#0A0A0A)
+- data-mode animasyonları: idle float, thinking rotate, search faster rotate, tool spin, stress shake, error stutter, sleep fade
+
+### Recent state isolation fix (2026-05-19)
+- `recla.session_id` + `rc_state_v3` localStorage'da owner_id'ye göre namespace'siz idi → hesap değiştirince eski state sızıyordu
+- doSignOut() artık tüm owner-scoped key'leri temizler
+- hydrate() `recla.last_owner_id` ile karşılaştırır, farklıysa state reset + `S` defaultState'e döner
+- Çapraz hesap leak kapatıldı
+
+### SW network-first (2026-05-19)
+- HTML/document istekleri ağdan taze gelir, cache fallback sadece offline
+- Static asset'ler (icon, manifest, fontlar) hâlâ cache-first
+- Yeni SW activate → tüm tab'lara `recla-sw-updated` postMessage → page'de bir-defalık reload (sessionStorage guard) — deploy otomatik propagate eder
+- Sonuç: normal Safari'de incognito gerekmez, deploylar tek reload'da gelir
+
+### Pricing/billing eksikleri (SaaS satış için bekleyen — task #7)
+- Iyzico billing entegrasyonu
+- Pricing landing page (/pricing route, Free/Pro/Business kartları)
+- Onboarding wizard (yeni Reyhan: Google login → Reader Claud autonomous setup → Email bind → ilk lead arama — bu zaten ayakta ama "yeni kullanıcı turu" eksik)
+- 360dialog Embedded Signup (Business tier kullanıcısı için)
+- Meta App Review başvurusu (Instagram için, 1-4 hafta queue)
+- Refresh secrets (Gmail için, sahibin Supabase Auth Google provider'ından kopyalanmalı)
+
+### Bilinen test gap'leri (henüz iPhone'da end-to-end test edilmemiş)
+- [ ] Drawer email check (cross-account)
+- [ ] Email Bağla → consent → bind doğru kayıt
+- [ ] `recla_send_email` lead'e gerçek email gönderim (sahip Gmail Sent'inde gözüksün)
+- [ ] `recla_send_batch(email)` batch onay + Gmail loop
+- [ ] Locked channel "Yükselt" → upgrade sheet render
+- [ ] Mascot animasyonları görsel doğrulama (idle float, mode geçişleri)
+- [ ] Channels Settings UI: toggle ON/OFF + "Bağla" placeholder action
+
 ## Quick-paste recovery prompt
 
 ```
