@@ -751,6 +751,31 @@ input{outline:none}
 .rc-plan__cta:hover:not(:disabled){background:rgba(232,218,198,0.85)}
 .rc-plan__cta:active{transform:scale(.98)}
 .rc-plan__cta:disabled{cursor:default;opacity:.85}
+#rc-upgrade-sheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;animation:rcUpIn .25s ease}
+@keyframes rcUpIn{from{opacity:0}to{opacity:1}}
+#rc-upgrade-sheet .rc-up__backdrop{position:absolute;inset:0;background:rgba(15,12,8,0.55);cursor:pointer}
+#rc-upgrade-sheet .rc-up__sheet{position:relative;background:var(--surface);width:min(440px,calc(100vw - 16px));max-height:calc(100vh - 60px);overflow-y:auto;border-radius:20px 20px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 24px);box-shadow:0 -16px 48px rgba(0,0,0,0.28);animation:rcUpSlide .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes rcUpSlide{from{transform:translateY(20px)}to{transform:translateY(0)}}
+@media(min-width:640px){#rc-upgrade-sheet{align-items:center}#rc-upgrade-sheet .rc-up__sheet{border-radius:20px}}
+#rc-upgrade-sheet .rc-up__close{position:absolute;top:10px;right:12px;background:none;border:0;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;padding:4px 8px;font-family:inherit}
+#rc-upgrade-sheet .rc-up__close:hover{color:var(--ink)}
+#rc-upgrade-sheet .rc-up__head{margin-bottom:14px}
+#rc-upgrade-sheet .rc-up__title{font:600 16px/1.3 'Inter',system-ui,sans-serif;color:var(--ink);margin-bottom:4px}
+#rc-upgrade-sheet .rc-up__sub{font:500 12.5px/1.4 'Inter',system-ui,sans-serif;color:var(--muted)}
+#rc-upgrade-sheet .rc-up__tiers{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+#rc-upgrade-sheet .rc-up__tier{position:relative;border:1px solid var(--hairline-2);border-radius:14px;padding:12px 14px;background:var(--bg)}
+#rc-upgrade-sheet .rc-up__tier.is-required{border-color:var(--ink);border-width:1.5px}
+#rc-upgrade-sheet .rc-up__tier.is-current{opacity:.7}
+#rc-upgrade-sheet .rc-up__tier-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+#rc-upgrade-sheet .rc-up__tier-name{font:600 14px/1 'Inter',system-ui,sans-serif;color:var(--ink)}
+#rc-upgrade-sheet .rc-up__tier-price{font:600 13px/1 'Inter',system-ui,sans-serif;color:var(--ink)}
+#rc-upgrade-sheet .rc-up__tier-channels{font:500 12px/1.4 'Inter',system-ui,sans-serif;color:var(--muted);margin-bottom:4px}
+#rc-upgrade-sheet .rc-up__tier-desc{font:400 12px/1.4 'Inter',system-ui,sans-serif;color:var(--muted)}
+#rc-upgrade-sheet .rc-up__tier-badge{position:absolute;top:10px;right:12px;font:600 9.5px/1 'Inter',system-ui,sans-serif;background:var(--accent-soft);color:var(--ink);padding:3px 7px;border-radius:99px;letter-spacing:.4px;text-transform:uppercase}
+#rc-upgrade-sheet .rc-up__tier-badge--need{background:var(--ink);color:var(--bg)}
+#rc-upgrade-sheet .rc-up__cta{width:100%;background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:13px 18px;font:600 14px/1 'Inter',system-ui,sans-serif;cursor:pointer;letter-spacing:.01em}
+#rc-upgrade-sheet .rc-up__cta:hover{background:#0F0D0A}
+#rc-upgrade-sheet .rc-up__foot{margin-top:10px;font:400 11px/1.4 'Inter',system-ui,sans-serif;color:var(--muted);text-align:center}
 .rc-plan__photo{margin-top:8px;padding:10px 12px;border:1px dashed var(--hairline-2);border-radius:12px;background:rgba(232,218,198,0.04)}
 .rc-plan__photo-label{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;color:var(--muted)}
 .rc-plan__photo-icon{font-size:16px}
@@ -2055,7 +2080,7 @@ function channelRow(icon, title, type, state, ownerPlan){
     btn.style.padding = "5px 10px";
     btn.style.fontSize = "12px";
     btn.style.opacity = "0.7";
-    btn.onclick = () => alert(`${title} kanalı ${need} tier'de açılıyor. Şu an Free'desiniz. Plan yükseltme akışı yakında.`);
+    btn.onclick = () => showUpgradeSheet(need, type);
     row.appendChild(btn);
     row.style.opacity = "0.65";
     return row;
@@ -2125,6 +2150,59 @@ async function connectChannel(type){
     instagram: "Instagram bağlama: Meta App Review onayından sonra açılır.",
   })[type] || "Yakında.";
   alert(tip);
+}
+
+// Tier-comparison sheet shown when the owner taps a 🔒 locked channel.
+// Renders inline (no markup needed in body) — fades in over a backdrop,
+// dismissed by tapping the backdrop or the close button.
+function showUpgradeSheet(requiredTier, channelType){
+  const existing = document.getElementById("rc-upgrade-sheet");
+  if(existing) existing.remove();
+
+  const ownerPlan = window.RECLA?.owner?.plan || "free";
+  const tiers = [
+    { id: "free",     name: "Free",     price: "$0",     channels: ["Email"],                                 desc: "Sıfır risk başlangıç — sahibin kendi Gmail'i."  },
+    { id: "pro",      name: "Pro",      price: "$19/ay", channels: ["Email", "Instagram"],                    desc: "Görsel pazar — IG DM ile geniş erişim."          },
+    { id: "business", name: "Business", price: "$79/ay", channels: ["Email", "Instagram", "WhatsApp"],        desc: "Türkiye'nin %95 mesajlaşma kanalı, tam paket."   },
+  ];
+  const channelLabel = ({ email: "Email", instagram: "Instagram", whatsapp: "WhatsApp" })[channelType] || channelType;
+
+  const wrap = document.createElement("div");
+  wrap.id = "rc-upgrade-sheet";
+  wrap.innerHTML = `
+    <div class="rc-up__backdrop" data-close></div>
+    <div class="rc-up__sheet" role="dialog" aria-label="Plan yükseltme">
+      <button class="rc-up__close" data-close aria-label="Kapat">×</button>
+      <div class="rc-up__head">
+        <div class="rc-up__title">${channelLabel} kanalı kilitli</div>
+        <div class="rc-up__sub">Şu an Free planındasınız. ${channelLabel} için ${requiredTier === "pro" ? "Pro" : "Business"} gerek.</div>
+      </div>
+      <div class="rc-up__tiers">
+        ${tiers.map(t => `
+          <div class="rc-up__tier ${t.id === ownerPlan ? "is-current" : ""} ${t.id === requiredTier ? "is-required" : ""}">
+            <div class="rc-up__tier-head">
+              <span class="rc-up__tier-name">${t.name}</span>
+              <span class="rc-up__tier-price">${t.price}</span>
+            </div>
+            <div class="rc-up__tier-channels">${t.channels.join(" · ")}</div>
+            <div class="rc-up__tier-desc">${t.desc}</div>
+            ${t.id === ownerPlan ? '<div class="rc-up__tier-badge">Mevcut plan</div>' : ""}
+            ${t.id === requiredTier ? '<div class="rc-up__tier-badge rc-up__tier-badge--need">Gerekli</div>' : ""}
+          </div>
+        `).join("")}
+      </div>
+      <button class="rc-up__cta" data-upgrade>Yükseltme talebi gönder</button>
+      <div class="rc-up__foot">Self-serve billing yakında. Şimdilik manuel yükseltme için iletişime geçilecek.</div>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+
+  const close = () => wrap.remove();
+  wrap.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", close));
+  wrap.querySelector("[data-upgrade]").addEventListener("click", () => {
+    alert(`Yükseltme talebi alındı: ${requiredTier} tier (${channelLabel} için). Sahip iletişime geçecek.`);
+    close();
+  });
 }
 
 async function startEmailBinding(sb){
