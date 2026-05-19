@@ -153,13 +153,16 @@ function channelsLine(owner: any): string {
 
 function ownerSystemBlock(owner: any) {
   const plan = owner?.plan ?? "free";
+  const photoLine = owner?.product_photo_url
+    ? `\nÜrün fotoğrafı: ${owner.product_photo_url} (email/Instagram mesajlarına link veya inline ekle)`
+    : "";
   return `Sahibi: ${owner.business_name}
 Şehir: ${owner.city ?? "—"}
 ICP (hedef kitle): ${owner.icp ?? "—"}
 Sattığı paket: ${owner.package_summary ?? "—"}
 Tercih ettiği ton: ${owner.tone ?? "samimi"}
 Plan: ${plan} (free=email, pro=+instagram, business=+whatsapp)
-Kanal durumu: ${channelsLine(owner)}
+Kanal durumu: ${channelsLine(owner)}${photoLine}
 Dil: ${owner.language ?? "tr"}`;
 }
 
@@ -704,8 +707,11 @@ async function executeReclaTool(
         }
 
         const subject = String(input.subject ?? "").trim();
-        const body = String(input.body ?? "").trim();
+        let body = String(input.body ?? "").trim();
         if (!subject || !body) return { content: "subject ve body gerekli", isError: true };
+        if (ctx.owner?.product_photo_url) {
+          body = `${body}\n\n📷 Ürün: ${ctx.owner.product_photo_url}`;
+        }
 
         const fromAddr = channel.identifier || cred.user_email || "me";
         const subjectEnc = `=?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`;
@@ -973,7 +979,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
   const admin = createClient(SUPABASE_URL, SERVICE_KEY);
   const { data: owner } = await admin
     .from("owners")
-    .select("id, business_name, icp, package_summary, tone, city, language, plan, channels(type, status, active)")
+    .select("id, business_name, icp, package_summary, tone, city, language, plan, product_photo_url, channels(type, status, active)")
     .eq("auth_user_id", user.id).single();
   if (!owner) return err("owner not found");
 
@@ -1518,7 +1524,7 @@ async function dispatchWhatsAppBatch(batch: any, n8nBase: string | null) {
   return { batch_id: batch.id, channel: "whatsapp", sent: -1, errors: [] };
 }
 
-async function dispatchEmailBatch(admin: any, batch: any, channel: any) {
+async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: any) {
   if (!channel.active || channel.status !== "connected") {
     return { batch_id: batch.id, channel: "email", sent: 0, errors: ["email kanalı bağlı/aktif değil"] };
   }
@@ -1554,6 +1560,12 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any) {
     if (subjMatch) {
       subject = subjMatch[1].trim();
       bodyText = bodyText.replace(/^Subject:\s*.+?(?:\r?\n\r?\n|\r?\n)/, "");
+    }
+
+    // Append product photo link if the owner uploaded one — gives the recipient
+    // an immediate visual hook and proves Recla speaks for the real business.
+    if (owner?.product_photo_url) {
+      bodyText = `${bodyText.trimEnd()}\n\n📷 Ürün: ${owner.product_photo_url}`;
     }
 
     const fromAddr = channel.identifier || cred.user_email || "me";
@@ -1621,7 +1633,7 @@ async function dispatchBatchById(admin: any, owner: any, batch: any, n8nBase: st
   }
 
   if (!channel) return dispatchWhatsAppBatch(batch, n8nBase);
-  if (channel.type === "email") return dispatchEmailBatch(admin, batch, channel);
+  if (channel.type === "email") return dispatchEmailBatch(admin, batch, channel, owner);
   if (channel.type === "whatsapp") return dispatchWhatsAppBatch(batch, n8nBase);
   return { batch_id: batch.id, channel: channel.type, sent: 0, errors: [`${channel.type} dispatch henüz wired değil`] };
 }
@@ -1639,7 +1651,7 @@ async function handleApproveBatch(req: Request, body: any, authHeader: string | 
   if (userErr || !user) return err("invalid auth", 401);
 
   const { data: owner } = await admin
-    .from("owners").select("id, plan").eq("auth_user_id", user.id).single();
+    .from("owners").select("id, plan, product_photo_url").eq("auth_user_id", user.id).single();
   if (!owner) return err("owner not found", 404);
 
   const batchId = body?.batch_id;
