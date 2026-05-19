@@ -763,6 +763,9 @@ input{outline:none}
 .rc-plan__cta:hover:not(:disabled){background:#0F0D0A}
 .rc-plan__cta:active{transform:scale(.98)}
 .rc-plan__cta:disabled{cursor:default;opacity:.85}
+.rc-plan__skip{background:none;border:0;color:var(--muted);font-size:12px;padding:8px;margin-top:4px;cursor:pointer;text-decoration:underline;font-family:'Inter',system-ui,sans-serif}
+.rc-plan__skip:hover{color:var(--ink)}
+.rc-plan__skip:disabled{cursor:default;opacity:.5;text-decoration:none}
 .rc-plan.rc-plan--done .rc-plan__cta{background:var(--surface-2);color:var(--ink);border:1px solid var(--hairline)}
 .rc-plan__err{font-size:12px;color:#c0392b;background:rgba(192,57,43,.08);padding:8px 12px;border-radius:8px}
 .rc-plan__err[hidden]{display:none}
@@ -1237,6 +1240,7 @@ window.showScreen = showScreen;
 window.S = S;
 window.saveState = saveState;
 window.renderSettings = renderSettings;
+window.connectChannel = connectChannel;
 
 /* ---------- Systems (Recla vertical switcher) ---------- */
 const RECLA_SYSTEMS = [
@@ -3668,10 +3672,11 @@ function el(tag, cls){
         card.classList.add('rc-plan--done');
         btn.textContent = '✓ Plan kaydedildi';
         btn.disabled = true;
-        // Honest status — Recla isn't "live" yet, just configured. Whether
-        // it can actually search/send depends on GOOGLE_PLACES_API_KEY and
-        // (later) 360dialog. Tell the owner the real next step.
-        appendBubble("assistant", "Plan kaydedildi. Şimdi ne yapmak istersiniz? Lead aramaya hazır olmak için Google Places API key'i Supabase secrets'a eklenmiş olmalı — eklendiyse \"İlk 5 lead'i ara\" yazın, gerçek arama başlasın.");
+        // Honest status — Recla isn't "live" yet, just configured. Bridge
+        // straight to the channel bind step so the owner can actually send
+        // their first message instead of staring at an empty home.
+        appendBubble("assistant", "Plan kaydedildi. Şimdi Email kanalını bağlayalım — Recla ilk mesajları sizin Gmail hesabınızdan gönderir, sahibinin Sent klasöründe gözükür (şeffaflık prensibi).");
+        appendChannelBindCard(stream);
       } catch (e) {
         btn.disabled = false;
         btn.textContent = 'Onayla & Çalıştır';
@@ -3680,6 +3685,62 @@ function el(tag, cls){
       }
     });
     return card;
+  }
+
+  function appendChannelBindCard(streamEl){
+    // Inline card that follows plan approval. Bridges autonomous setup →
+    // Email bind so the owner doesn't have to discover Settings on their own.
+    const channels = window.RECLA?.owner?.channels;
+    const emailRow = Array.isArray(channels) ? channels.find(c => c.type === 'email') : null;
+    const alreadyBound = emailRow?.status === 'connected';
+
+    const card = document.createElement('div');
+    card.className = 'rc-plan';
+    card.innerHTML = `
+      <div class="rc-plan__head">
+        <div class="rc-plan__icon">✉</div>
+        <div class="rc-plan__title-group">
+          <div class="rc-plan__title">Email kanalını bağlayın</div>
+          <div class="rc-plan__sub">Free plan · Gmail OAuth, tek tık</div>
+        </div>
+      </div>
+      <div class="rc-plan__body">
+        <div class="rc-plan__row">
+          <span class="rc-plan__v">${alreadyBound
+            ? 'Email zaten bağlı. Lead aramaya geçebilirsiniz.'
+            : "Reader Claud ilk mesajları sizin Gmail hesabınızdan atar. Sahibin Sent klasöründe gözükür — şeffaf. Sonraki kanallar (Instagram / WhatsApp) Pro / Business'ta açılır."}</span>
+        </div>
+      </div>
+      <button class="rc-plan__cta" data-bind ${alreadyBound ? 'disabled' : ''}>${alreadyBound ? '✓ Bağlı' : "Email'i bağla"}</button>
+      <button class="rc-plan__skip" data-skip>Sonra yapacağım</button>
+      <div class="rc-plan__err" hidden></div>
+    `;
+    streamEl.appendChild(card);
+    streamEl.scrollTop = streamEl.scrollHeight;
+
+    const bindBtn = card.querySelector('[data-bind]');
+    const skipBtn = card.querySelector('[data-skip]');
+
+    if(!alreadyBound){
+      bindBtn.addEventListener('click', () => {
+        bindBtn.disabled = true;
+        bindBtn.textContent = "Google'a yönlendiriliyor…";
+        if(typeof window.connectChannel === 'function'){
+          window.connectChannel('email');
+        } else {
+          card.querySelector('.rc-plan__err').hidden = false;
+          card.querySelector('.rc-plan__err').textContent = 'Bağlama hazır değil — sayfayı yenileyip tekrar deneyin.';
+          bindBtn.disabled = false;
+          bindBtn.textContent = "Email'i bağla";
+        }
+      });
+    }
+    skipBtn.addEventListener('click', () => {
+      card.style.opacity = '0.55';
+      bindBtn.disabled = true;
+      skipBtn.disabled = true;
+      appendBubble('assistant', "Tamam — Email bağlamayı sonra Ayarlar → Kanallar'dan yapabilirsiniz. Şimdilik lead arama hazır: \"Kadıköy'de tavukçu ara\" gibi bir komutla başlayabiliriz.");
+    });
   }
 
   async function approveReclaPlan(plan, business) {

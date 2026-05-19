@@ -112,6 +112,31 @@ function planAllowsChannel(plan: string | undefined, channel: string): boolean {
   return (TIER_RANK[plan ?? "free"] ?? 0) >= (TIER_RANK[need] ?? 0);
 }
 
+// Refresh a Google access_token using the long-lived refresh_token captured
+// at OAuth bind time. Requires GOOGLE_OAUTH_CLIENT_ID + _SECRET secrets —
+// the same client credentials Supabase Auth's Google provider already uses.
+// Returns null if secrets are missing, refresh_token is missing, or Google
+// rejects the request (refresh tokens can be revoked).
+async function refreshGoogleAccessToken(refreshToken: string | null | undefined): Promise<string | null> {
+  if (!refreshToken) return null;
+  const clientId = Deno.env.get("GOOGLE_OAUTH_CLIENT_ID");
+  const clientSecret = Deno.env.get("GOOGLE_OAUTH_CLIENT_SECRET");
+  if (!clientId || !clientSecret) return null;
+  const resp = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: clientId,
+      client_secret: clientSecret,
+      refresh_token: refreshToken,
+      grant_type: "refresh_token",
+    }),
+  });
+  if (!resp.ok) return null;
+  const data = await resp.json();
+  return data?.access_token ?? null;
+}
+
 function channelsLine(owner: any): string {
   const ch = Array.isArray(owner?.channels) ? owner.channels : [];
   const labelFor = (type: string) => {
@@ -695,14 +720,32 @@ async function executeReclaTool(
         const encoded = btoa(unescape(encodeURIComponent(raw)))
           .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
-        const resp = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ raw: encoded }),
-        });
+        const sendGmail = (token: string) => fetch(
+          "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+          {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ raw: encoded }),
+          },
+        );
+        let resp = await sendGmail(accessToken);
+        // On 401 try refreshing — the access_token expires after ~1 hour but
+        // the refresh_token (granted via access_type=offline at bind time)
+        // is long-lived. If GOOGLE_OAUTH_CLIENT_ID/SECRET secrets are set
+        // we transparently mint a new access_token, persist it, and retry
+        // once. Owner only re-binds if Google revoked the refresh token.
+        if (resp.status === 401) {
+          const refreshed = await refreshGoogleAccessToken(cred.refresh_token ?? null);
+          if (refreshed) {
+            await ctx.admin.from("channels").update({
+              credentials: { ...cred, access_token: refreshed, refreshed_at: new Date().toISOString() },
+            }).eq("id", channel.id);
+            resp = await sendGmail(refreshed);
+          }
+        }
         if (resp.status === 401) {
           return {
-            content: "Gmail access token süresi doldu (1 saatte bir). Sahibin Settings → Kanallar → Email → Bağla'ya tekrar basması gerek (refresh akışı henüz yok).",
+            content: "Gmail token yenilenemedi (refresh_token revoke edilmiş ya da OAuth client secret eksik olabilir). Sahibin Settings → Kanallar → Email → Bağla'ya yeniden basması gerek.",
             isError: true,
           };
         }
