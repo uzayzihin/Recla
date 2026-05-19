@@ -1441,6 +1441,7 @@ async function handleOnboardApprove(req: Request, body: any, authHeader: string 
   if (!authHeader) return err("missing auth", 401);
   const plan = body?.plan;
   const business = (body?.business as string | undefined)?.trim();
+  const productPhotoUrl = (body?.product_photo_url as string | undefined)?.trim();
   if (!plan || typeof plan !== "object") return err("plan (object) required");
 
   const token = authHeader.replace(/^Bearer\s+/i, "");
@@ -1477,6 +1478,7 @@ async function handleOnboardApprove(req: Request, body: any, authHeader: string 
     package_summary: plan.message_template || (business ? `${business} satışı` : "Recla satışı"),
   };
   if (business) update.business_name = business;
+  if (productPhotoUrl) update.product_photo_url = productPhotoUrl;
 
   const { error: upErr } = await admin
     .from("owners").update(update).eq("id", owner.id);

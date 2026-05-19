@@ -763,6 +763,13 @@ input{outline:none}
 .rc-plan__cta:hover:not(:disabled){background:rgba(232,218,198,0.85)}
 .rc-plan__cta:active{transform:scale(.98)}
 .rc-plan__cta:disabled{cursor:default;opacity:.85}
+.rc-plan__photo{margin-top:8px;padding:10px 12px;border:1px dashed var(--hairline-2);border-radius:12px;background:rgba(232,218,198,0.04)}
+.rc-plan__photo-label{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;color:var(--muted)}
+.rc-plan__photo-icon{font-size:16px}
+.rc-plan__photo-text{flex:1}
+.rc-plan__photo-label:hover .rc-plan__photo-text{color:var(--ink)}
+.rc-plan__photo-status{margin-top:6px;font-size:11px;color:var(--muted);min-height:14px}
+.rc-plan__photo-preview{display:block;margin-top:8px;max-width:120px;max-height:120px;border-radius:8px;object-fit:cover}
 .rc-plan__skip{background:none;border:0;color:var(--muted);font-size:12px;padding:8px;margin-top:4px;cursor:pointer;text-decoration:underline;font-family:'Inter',system-ui,sans-serif}
 .rc-plan__skip:hover{color:var(--ink)}
 .rc-plan__skip:disabled{cursor:default;opacity:.5;text-decoration:none}
@@ -3624,6 +3631,15 @@ function el(tag, cls){
         ${plan.lead_segment ? `<div class="rc-plan__row"><span class="rc-plan__k">🎯 İlk segment</span><span class="rc-plan__v">${esc(plan.lead_segment)}</span></div>` : ''}
         ${plan.expected_outcomes ? `<div class="rc-plan__row"><span class="rc-plan__k">🏁 İlk ay</span><span class="rc-plan__v">${fmtRange(plan.expected_outcomes.first_month_sales)} satış · ${fmtRange(plan.expected_outcomes.warm_leads)} sıcak fırsat${plan.expected_outcomes.notes ? ' · ' + esc(plan.expected_outcomes.notes) : ''}</span></div>` : ''}
       </div>
+      <div class="rc-plan__photo">
+        <label class="rc-plan__photo-label">
+          <span class="rc-plan__photo-icon">📷</span>
+          <span class="rc-plan__photo-text">Ürün fotoğrafı (önerilen) — mesajlara eklenir</span>
+          <input type="file" accept="image/*" data-photo hidden />
+        </label>
+        <div class="rc-plan__photo-status" data-photo-status></div>
+        <img class="rc-plan__photo-preview" data-photo-preview hidden alt="" />
+      </div>
       <button class="rc-plan__cta" type="button">Onayla & Çalıştır</button>
       <div class="rc-plan__err" hidden></div>
     `;
@@ -3631,11 +3647,39 @@ function el(tag, cls){
     stream.scrollTop = stream.scrollHeight;
     const btn = card.querySelector('.rc-plan__cta');
     const errBox = card.querySelector('.rc-plan__err');
+    const photoInput = card.querySelector('[data-photo]');
+    const photoStatus = card.querySelector('[data-photo-status]');
+    const photoPreview = card.querySelector('[data-photo-preview]');
+    let productPhotoUrl = null;
+
+    photoInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const sb = window.RECLA?.supabase;
+      const session = sb && (await sb.auth.getSession()).data.session;
+      if (!sb || !session) { photoStatus.textContent = '⚠ Önce Google ile giriş yapın'; return; }
+      photoStatus.textContent = 'Yükleniyor…';
+      try {
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const path = `${session.user.id}/${Date.now()}.${ext}`;
+        const up = await sb.storage.from('product-photos').upload(path, file, { upsert: true });
+        if (up.error) throw up.error;
+        const { data: { publicUrl } } = sb.storage.from('product-photos').getPublicUrl(path);
+        productPhotoUrl = publicUrl;
+        photoPreview.src = publicUrl;
+        photoPreview.hidden = false;
+        photoStatus.textContent = '✓ Yüklendi';
+      } catch (err) {
+        photoStatus.textContent = `Yükleme başarısız: ${err.message || err}`;
+        productPhotoUrl = null;
+      }
+    });
+
     btn.addEventListener('click', async () => {
       btn.disabled = true;
       btn.textContent = 'Kuruluyor…';
       try {
-        const approveRes = await approveReclaPlan(plan, business);
+        const approveRes = await approveReclaPlan(plan, business, productPhotoUrl);
         // Server now always returns a non-empty icp (synthesizes one if the
         // plan was thin). Mirror that to the cached owner so the next send()
         // routes to /chat instead of looping back to /onboard.
@@ -3718,13 +3762,15 @@ function el(tag, cls){
     });
   }
 
-  async function approveReclaPlan(plan, business) {
+  async function approveReclaPlan(plan, business, productPhotoUrl) {
     const R = window.RECLA;
     if (!R?.supabase) throw new Error('Recla offline');
     const { data: { session } } = await R.supabase.auth.getSession();
     if (!session) throw new Error('Oturum yok');
     const url = (localStorage.getItem('recla.supabase_url') || window.CONFIG?.BACKEND?.SUPABASE_URL || '').replace(/\/$/, '');
     const key = localStorage.getItem('recla.supabase_anon_key') || window.CONFIG?.BACKEND?.SUPABASE_ANON_KEY;
+    const payload = { plan, business };
+    if (productPhotoUrl) payload.product_photo_url = productPhotoUrl;
     const resp = await fetch(`${url}/functions/v1/claude-proxy/onboard/approve`, {
       method: 'POST',
       headers: {
@@ -3732,7 +3778,7 @@ function el(tag, cls){
         'apikey': key,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ plan, business }),
+      body: JSON.stringify(payload),
     });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${(await resp.text()).slice(0, 200)}`);
     return resp.json();
