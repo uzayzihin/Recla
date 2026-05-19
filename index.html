@@ -780,6 +780,14 @@ input{outline:none}
 .rc-mark[data-mode="error"]::after    { content: '×'; opacity: 0.85; color: #C13030; }
 .rc-mark[data-mode="sleep"]::after    { content: 'z'; opacity: 0.4; font-style: italic; }
 
+/* Reader Claud welcome bubble — proaktif karşılama + suggestion chips */
+.rc-welcome { max-width: 86%; }
+.rc-welcome__hi { font-size: 14px; line-height: 1.4; color: var(--ink); margin-bottom: 12px; }
+.rc-welcome__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rc-welcome__chip { background: var(--surface-2); color: var(--ink); border: 1px solid var(--hairline-2); border-radius: 10px; padding: 7px 11px; font: 500 12.5px/1.2 'Inter',sans-serif; cursor: pointer; transition: background .15s, transform .1s; }
+.rc-welcome__chip:hover { background: var(--accent-soft); }
+.rc-welcome__chip:active { transform: scale(.97); }
+
 /* Kollar: idle'da görünmez, çalışırken (thinking/tool/search/stress)
    üçgenden çıkmış gibi opacity 0→1 + her bir kol kafa altından sallanır.
    Sol kol top noktası ~(2.5, 4), sağ kol top noktası ~(4.5, 4) —
@@ -2929,6 +2937,34 @@ function el(tag, cls){
             }
             window._reclaAppendPlanCard(meta.draft_plan, meta.draft_business || '');
             hero?.classList.add('is-collapsed');
+          }
+        } else if (owner.icp && !meta.draft_plan) {
+          // Onboarding tamamlandı, draft yok, ekran boş — Reader Claud
+          // proaktif karşılama + suggestion chips göster. Tıklayınca chip
+          // composer'ı doldurur, sahip Enter'a basana kadar Opus call yok.
+          const stream = document.getElementById('rc-stream');
+          const composer = document.getElementById('composerInput');
+          if (stream && stream.children.length === 0 && composer) {
+            const welcome = document.createElement('div');
+            welcome.className = 'rc-bub rc-a rc-welcome';
+            const biz = owner.business_name || 'Recla';
+            const icpSnippet = (owner.icp || '').split('·')[0].trim();
+            welcome.innerHTML = `
+              <div class="rc-welcome__hi">Hoş geldiniz. <b>${biz.replace(/[<>&]/g,'')}</b> için bugün ne yapalım?</div>
+              <div class="rc-welcome__chips">
+                <button class="rc-welcome__chip" data-prefill="Bekleyen lead'leri göster">📋 Bekleyenleri göster</button>
+                <button class="rc-welcome__chip" data-prefill="${icpSnippet ? icpSnippet.replace(/"/g,"'") + ' segmentinde 10 yeni lead ara' : 'Yeni lead ara'}">🔍 Yeni lead ara</button>
+                <button class="rc-welcome__chip" data-prefill="Bugün ne oldu? Sayıları ve bekleyen işleri özetle.">📊 Bugünün özeti</button>
+                <button class="rc-welcome__chip" data-prefill="En sıcak 3 lead'e email taslağı çıkar, onaya bırak.">✉️ Sıcak lead'lere email</button>
+              </div>
+            `;
+            stream.appendChild(welcome);
+            welcome.querySelectorAll('[data-prefill]').forEach(b => {
+              b.addEventListener('click', () => {
+                composer.value = b.dataset.prefill;
+                composer.focus();
+              });
+            });
           }
         }
       } catch (_) {}
