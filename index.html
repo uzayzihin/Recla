@@ -937,6 +937,16 @@ input{outline:none}
 #rc-drawer-sheet .rc-cust__score{font:600 11px/1 'Inter',sans-serif;color:var(--ink);background:var(--accent-soft);padding:3px 7px;border-radius:99px;font-variant-numeric:tabular-nums}
 #rc-drawer-sheet .rc-cust__score--tag{background:var(--hairline-2);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 #rc-drawer-sheet .rc-cust__meta{font:400 11.5px/1.3 'Inter',sans-serif;color:var(--muted)}
+#rc-drawer-sheet .rc-cust__add{width:100%;background:var(--bg);color:var(--ink);border:1px dashed var(--hairline-2);border-radius:11px;padding:10px;font:500 13px/1 'Inter',sans-serif;cursor:pointer;margin-bottom:10px;font-family:inherit}
+#rc-drawer-sheet .rc-cust__add:hover{background:var(--surface-2);border-color:var(--ink)}
+#rc-drawer-sheet .rc-cust__form{background:var(--bg);border:1px solid var(--hairline-2);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
+#rc-drawer-sheet .rc-cust__input{padding:8px 10px;border:1px solid var(--hairline-2);border-radius:8px;font:400 13px 'Inter',sans-serif;background:var(--surface);color:var(--ink);font-family:inherit}
+#rc-drawer-sheet .rc-cust__input:focus{outline:none;border-color:var(--ink)}
+#rc-drawer-sheet .rc-cust__form-row{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
+#rc-drawer-sheet .rc-cust__cancel{background:none;border:0;color:var(--muted);padding:8px 12px;font:500 12.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
+#rc-drawer-sheet .rc-cust__save{background:var(--ink);color:var(--bg);border:0;border-radius:9px;padding:8px 14px;font:600 12.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
+#rc-drawer-sheet .rc-cust__save:disabled{opacity:.6;cursor:default}
+#rc-drawer-sheet .rc-cust__form-err{color:#c0392b;font-size:11.5px;margin-top:4px}
 
 #rc-upgrade-sheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;animation:rcUpIn .25s ease}
 @keyframes rcUpIn{from{opacity:0}to{opacity:1}}
@@ -1722,6 +1732,16 @@ async function loadSessionIntoHome(sessionId){
       const planPayload = planTr && (planTr.plan_ready || planTr.plan);
       if (planPayload && planPayload.plan && typeof window._reclaAppendPlanCard === 'function') {
         try { window._reclaAppendPlanCard(planPayload.plan, planPayload.business || ''); } catch (_) {}
+      }
+      // Plan üretimi devam etmedi (sahip tarayıcıyı kapattı, vs) — placeholder
+      // kaldı. Sahibe net göster: konuşma kayıp değil, sadece tamamlanmamış.
+      if (planTr && planTr.plan_pending && !planPayload) {
+        const note = document.createElement("div");
+        note.className = "rc-bub rc-a";
+        note.style.fontStyle = "italic";
+        note.style.opacity = "0.7";
+        note.textContent = "Reader Claud cevabı tamamlanmadan oturum kesilmiş. Devam için aşağıdan tekrar yazın — yeni plan üretilir.";
+        stream.appendChild(note);
       }
     }
     stream.scrollTop = stream.scrollHeight;
@@ -2519,30 +2539,75 @@ async function showCustomersSheet(){
   if(!sb || !owner){ alert("Önce Google ile giriş yapın."); return; }
   const sheet = _reclaOpenSheet("👥 Müşteriler", `<div class="rc-ds__loading">Yükleniyor…</div>`);
   const body = sheet.querySelector(".rc-ds__body");
-  const { data: leads } = await sb.from("leads")
-    .select("id, business_name, segment, score, status, phone, district")
-    .eq("owner_id", owner.id)
-    .order("score", { ascending: false })
-    .limit(50);
-  if(!leads || leads.length === 0){
-    body.innerHTML = `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "${owner.icp ? owner.icp.split('·')[0]?.trim() || 'lead' : 'lead'} ara" yazın.</div>`;
-    return;
-  }
-  const statusLabel = { discovered:"yeni", qualified:"sıcak", queued:"kuyruk", reached:"ulaşıldı", replied:"cevap geldi", in_conversation:"görüşüyor", booked:"randevu", won:"kazanıldı", lost:"kayıp" };
-  body.innerHTML = `
-    <div class="rc-cust__list">
-      ${leads.map(l => `
-        <div class="rc-cust__item">
-          <div class="rc-cust__head">
-            <span class="rc-cust__name">${(l.business_name || '—').replace(/[<>&]/g, '')}</span>
-            <span class="rc-cust__score">${l.score ?? 0}</span>
-          </div>
-          <div class="rc-cust__meta">${(statusLabel[l.status] || l.status)} · ${l.district || '—'} · ${l.phone || 'telefon yok'}</div>
+
+  async function renderList(){
+    body.innerHTML = `<div class="rc-ds__loading">Yükleniyor…</div>`;
+    const { data: leads } = await sb.from("leads")
+      .select("id, business_name, segment, score, status, phone, email, district")
+      .eq("owner_id", owner.id)
+      .order("score", { ascending: false })
+      .limit(50);
+    const statusLabel = { discovered:"yeni", qualified:"sıcak", queued:"kuyruk", reached:"ulaşıldı", replied:"cevap geldi", in_conversation:"görüşüyor", booked:"randevu", won:"kazanıldı", lost:"kayıp" };
+    const listHtml = (leads && leads.length > 0)
+      ? `<div class="rc-cust__list">
+          ${leads.map(l => `
+            <div class="rc-cust__item">
+              <div class="rc-cust__head">
+                <span class="rc-cust__name">${(l.business_name || '—').replace(/[<>&]/g, '')}</span>
+                <span class="rc-cust__score">${l.score ?? 0}</span>
+              </div>
+              <div class="rc-cust__meta">${(statusLabel[l.status] || l.status)} · ${l.district || '—'} · ${l.phone || l.email || 'iletişim yok'}</div>
+            </div>
+          `).join("")}
         </div>
-      `).join("")}
-    </div>
-    <div class="rc-rep__foot">${leads.length} lead listede. Detay için Reader Claud chat'inde lead adını yazın.</div>
-  `;
+        <div class="rc-rep__foot">${leads.length} lead listede. Detay için Reader Claud chat'inde lead adını yazın.</div>`
+      : `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "${owner.icp ? owner.icp.split('·')[0]?.trim() || 'lead' : 'lead'} ara" yazın veya aşağıdan elle ekleyin.</div>`;
+    body.innerHTML = `
+      <button class="rc-cust__add" data-add>+ Yeni lead ekle (elle)</button>
+      <div class="rc-cust__form" data-form hidden>
+        <input class="rc-cust__input" data-f="business_name" placeholder="İşletme adı *" />
+        <input class="rc-cust__input" data-f="email" placeholder="Email (Gmail göndereceğin adres)" />
+        <input class="rc-cust__input" data-f="phone" placeholder="Telefon" />
+        <input class="rc-cust__input" data-f="segment" placeholder="Segment (örn 'tavukçu', 'kuaför')" />
+        <div class="rc-cust__form-row">
+          <button class="rc-cust__cancel" data-cancel>Vazgeç</button>
+          <button class="rc-cust__save" data-save>Kaydet</button>
+        </div>
+        <div class="rc-cust__form-err" data-err hidden></div>
+      </div>
+      ${listHtml}
+    `;
+    const form = body.querySelector('[data-form]');
+    const addBtn = body.querySelector('[data-add]');
+    const cancelBtn = body.querySelector('[data-cancel]');
+    const saveBtn = body.querySelector('[data-save]');
+    const errBox = body.querySelector('[data-err]');
+    addBtn.addEventListener('click', () => { form.hidden = false; addBtn.hidden = true; body.querySelector('[data-f="business_name"]').focus(); });
+    cancelBtn.addEventListener('click', () => { form.hidden = true; addBtn.hidden = false; errBox.hidden = true; });
+    saveBtn.addEventListener('click', async () => {
+      errBox.hidden = true;
+      const get = (k) => body.querySelector(`[data-f="${k}"]`).value.trim();
+      const business_name = get('business_name');
+      if (!business_name) { errBox.textContent = 'İşletme adı zorunlu.'; errBox.hidden = false; return; }
+      saveBtn.disabled = true; saveBtn.textContent = 'Kaydediliyor…';
+      const payload = {
+        owner_id: owner.id,
+        business_name,
+        email: get('email') || null,
+        phone: get('phone') || null,
+        segment: get('segment') || 'manual',
+        source: 'manual',
+        status: 'discovered',
+        score: 50,
+      };
+      const { error } = await sb.from('leads').insert(payload);
+      saveBtn.disabled = false; saveBtn.textContent = 'Kaydet';
+      if (error) { errBox.textContent = error.message; errBox.hidden = false; return; }
+      await renderList();
+    });
+  }
+
+  await renderList();
 }
 
 async function showRobotsSheet(){

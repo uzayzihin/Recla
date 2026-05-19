@@ -1375,6 +1375,36 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
     .from("owners").select("id, business_name").eq("auth_user_id", user.id).single();
   if (!owner) return err("owner not found", 404);
 
+  // Persist the user's question + a placeholder assistant turn IMMEDIATELY,
+  // before the long Claude call. That way a tab close mid-generation still
+  // leaves the conversation recoverable on next reload (Chats listesi shows
+  // it; opening it shows the user bubble + a 'kesildi' marker).
+  let earlySessionId: string | null = null;
+  let earlyAssistantId: string | null = null;
+  try {
+    const { data: sess } = await admin
+      .from("chat_sessions")
+      .insert({ owner_id: owner.id, title: `Plan: ${business.slice(0, 50)}` })
+      .select("id").single();
+    earlySessionId = sess?.id ?? null;
+    if (earlySessionId) {
+      await admin.from("chat_messages").insert({
+        owner_id: owner.id,
+        session_id: earlySessionId,
+        role: "user",
+        content: business,
+      });
+      const { data: pre } = await admin.from("chat_messages").insert({
+        owner_id: owner.id,
+        session_id: earlySessionId,
+        role: "assistant",
+        content: "",
+        tool_results: { plan_pending: { business, started_at: new Date().toISOString() } },
+      }).select("id").single();
+      earlyAssistantId = pre?.id ?? null;
+    }
+  } catch (_) { /* persistence is best-effort */ }
+
   const stream = new ReadableStream({
     async start(controller) {
       const encoder = new TextEncoder();
@@ -1383,6 +1413,10 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
           controller.enqueue(encoder.encode(`event: ${eventType}\ndata: ${JSON.stringify(data)}\n\n`));
         } catch (_) { /* closed */ }
       };
+
+      // Tell the frontend the session_id up-front so the URL / state can
+      // bind to it even before the plan finishes streaming.
+      if (earlySessionId) send("session_ready", { session_id: earlySessionId });
 
       try {
         const claudeStream = (anthropic as any).messages.stream({
@@ -1452,30 +1486,25 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
           controller.close();
           return;
         }
-        // Persist each plan generation as a chat_session + 2 messages so:
-        //  - Owner can browse multiple plan drafts in Chats listesi
-        //  - Refresh doesn't lose work
-        //  - Owner can revisit + ask Reader Claud "this plan but cheaper"
-        //  - Approval is per-card, owner picks the best draft to commit
-        let sessionId: string | null = null;
+        // Upgrade the placeholder assistant row that was inserted at the
+        // start of /onboard. The session + user message + empty assistant
+        // are already saved; here we patch the assistant row with the full
+        // streamed text plus the parsed plan inside tool_results so:
+        //   - Owner can browse multiple plan drafts in Chats listesi
+        //   - Refresh doesn't lose work (plan_pending placeholder turned
+        //     into plan_ready once Claude finished)
+        //   - Approval is per-card, owner picks the best draft to commit
+        const sessionId: string | null = earlySessionId;
         try {
-          const title = `Plan: ${business.slice(0, 50)}`;
-          const { data: sess } = await admin
-            .from("chat_sessions")
-            .insert({ owner_id: owner.id, title })
-            .select("id").single();
-          sessionId = sess?.id ?? null;
-          if (sessionId) {
-            // 1) Owner's product description as the user message
-            await admin.from("chat_messages").insert({
-              owner_id: owner.id,
-              session_id: sessionId,
-              role: "user",
-              content: business,
-            });
-            // 2) Reader Claud's full response text + the plan JSON tucked
-            //    into tool_results so the chat reader can re-render the
-            //    plan card without re-generating.
+          if (earlyAssistantId) {
+            await admin.from("chat_messages")
+              .update({
+                content: collected,
+                tool_results: { plan_ready: { plan, business } },
+              })
+              .eq("id", earlyAssistantId);
+          } else if (sessionId) {
+            // Defensive fallback if the early placeholder insert failed.
             await admin.from("chat_messages").insert({
               owner_id: owner.id,
               session_id: sessionId,
@@ -1484,7 +1513,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
               tool_results: { plan_ready: { plan, business } },
             });
           }
-        } catch (_) { /* session/messages persistence is best-effort */ }
+        } catch (_) { /* persistence is best-effort */ }
 
         // Also mirror the latest draft into owners.meta so a refresh on
         // the home screen can re-render the plan card immediately without
