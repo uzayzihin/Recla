@@ -84,6 +84,56 @@
   --safe-bottom:env(safe-area-inset-bottom, 0px);
 }
 
+/* ---------- Terminal mode (toggle) ---------- */
+/* Activated when <html class="rc-terminal">. Toggle button #rc-term flips the
+   class and persists `recla.terminal` in localStorage. Default UI stays cream. */
+html.rc-terminal{
+  --bg:#1e1e1e;
+  --surface:#2a2a2a;
+  --surface-2:#363636;
+  --ink:#e8e6e3;
+  --muted:#9a948a;
+  --faint:#6b6660;
+  --accent:#7dd3fc;
+  --accent-soft:rgba(125,211,252,0.10);
+  --live:#86efac;
+  --hairline:rgba(255,255,255,0.08);
+  --hairline-2:rgba(255,255,255,0.14);
+  --radius-msg:6px;
+  --radius-card:8px;
+  --radius-pill:6px;
+  --radius-item:4px;
+  --shadow-soft:0 1px 2px rgba(0,0,0,0.25), 0 8px 24px rgba(0,0,0,0.35);
+  --shadow-pill:0 1px 2px rgba(0,0,0,0.30);
+  color-scheme:dark;
+}
+html.rc-terminal body{
+  font-family:'SF Mono','JetBrains Mono','Menlo','Monaco','Consolas',ui-monospace,monospace;
+  font-size:14px;
+}
+html.rc-terminal #rc-live{background:transparent;color:var(--live);border:1px solid rgba(134,239,172,.35);font-family:ui-monospace,monospace}
+html.rc-terminal .rc-stream .rc-bub.rc-u{background:rgba(255,255,255,0.05);color:var(--ink);border:1px solid var(--hairline-2);border-bottom-right-radius:6px}
+html.rc-terminal .rc-stream .rc-bub.rc-u::before{content:"› ";color:var(--live);font-weight:700}
+html.rc-terminal .rc-stream .rc-bub.rc-a{background:transparent;border:1px solid var(--hairline)}
+html.rc-terminal .rc-stream .rc-tool{background:rgba(255,255,255,0.04);border:1px solid var(--hairline)}
+html.rc-terminal .rc-mark{filter:invert(1)}
+html.rc-terminal .intro{background:var(--bg)}
+html.rc-terminal .intro__logo{color:var(--ink)}
+
+/* ---------- Terminal mode toggle button ---------- */
+#rc-term{
+  position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:54px;
+  padding:3px 8px;border-radius:5px;
+  font:600 10px/1.3 ui-monospace,'SF Mono','Menlo',monospace;
+  background:var(--surface);color:var(--muted);
+  border:1px solid var(--hairline-2);
+  letter-spacing:.08em;z-index:100;cursor:pointer;
+  transition:color 120ms ease,border-color 120ms ease,background 120ms ease;
+}
+#rc-term:hover{color:var(--ink)}
+#rc-term.is-on{color:var(--live);border-color:rgba(134,239,172,.45);background:rgba(134,239,172,0.08)}
+html.rc-terminal #rc-term{background:rgba(255,255,255,0.04)}
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;background:var(--bg)}
 body{
@@ -811,6 +861,10 @@ input{outline:none}
 .rc-send[disabled]{opacity:.4;cursor:default}
 
 </style>
+<script>
+  /* Apply terminal-mode class before first paint to prevent flash. */
+  try{ if(localStorage.getItem('recla.terminal')==='1') document.documentElement.classList.add('rc-terminal'); }catch(e){}
+</script>
 </head>
 <body>
 <div class="bezel-wrap">
@@ -1263,6 +1317,7 @@ window.S = S;
 window.saveState = saveState;
 window.renderSettings = renderSettings;
 window.connectChannel = connectChannel;
+window.defaultState = defaultState;
 
 /* ---------- Systems (Recla vertical switcher) ---------- */
 const RECLA_SYSTEMS = [
@@ -2347,6 +2402,23 @@ function el(tag, cls){
 </div>
 
 <div id="rc-live" hidden>● LIVE</div>
+<button id="rc-term" type="button" aria-label="Terminal modu" title="Terminal modu">TERM</button>
+<script>
+(function(){
+  var btn = document.getElementById('rc-term'); if(!btn) return;
+  var html = document.documentElement;
+  function sync(){ btn.classList.toggle('is-on', html.classList.contains('rc-terminal')); }
+  sync();
+  btn.addEventListener('click', function(){
+    var on = html.classList.toggle('rc-terminal');
+    try{
+      if(on) localStorage.setItem('recla.terminal','1');
+      else localStorage.removeItem('recla.terminal');
+    }catch(e){}
+    sync();
+  });
+})();
+</script>
 
 <script>
 (() => {
@@ -2432,6 +2504,14 @@ function el(tag, cls){
         const sb = createClient(url, key);
         await sb.auth.signOut();
       }
+      // Clear all owner-scoped local cache so the next sign-in starts clean —
+      // session_id, full app state, and binding flags are per-owner.
+      try {
+        localStorage.removeItem('recla.session_id');
+        localStorage.removeItem('recla.binding');
+        localStorage.removeItem('rc_state_v3');
+        localStorage.removeItem('recla.last_owner_id');
+      } catch (_) {}
       location.hash = '';
       location.reload();
     } catch (e) {
@@ -2506,6 +2586,24 @@ function el(tag, cls){
         if (createErr) { console.warn('[recla] owner insert', createErr.message); return; }
         owner = created;
       }
+
+      // Account-switch guard: if the previously cached owner_id differs
+      // from this session's owner, wipe stale per-account state so the UI
+      // doesn't render the previous account's session_id, channels, etc.
+      try {
+        const lastOwner = localStorage.getItem('recla.last_owner_id');
+        if (lastOwner && lastOwner !== owner.id) {
+          localStorage.removeItem('recla.session_id');
+          localStorage.removeItem('rc_state_v3');
+          // S in memory was loaded from rc_state_v3 — reset it to defaults
+          // so the next render reflects the new account. Channels will be
+          // re-hydrated from owner.channels below.
+          if (typeof window.S === 'object' && window.S && window.defaultState) {
+            Object.assign(window.S, structuredClone(window.defaultState));
+          }
+        }
+        localStorage.setItem('recla.last_owner_id', owner.id);
+      } catch (_) {}
 
       window.CONFIG.BUSINESS_NAME = owner.business_name || window.CONFIG.BUSINESS_NAME;
       if (owner.city) window.CONFIG.CITY = owner.city;
