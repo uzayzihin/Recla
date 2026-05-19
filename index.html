@@ -2663,6 +2663,27 @@ function el(tag, cls){
     alert((type === 'email' ? 'Email' : type) + ' bağlandı.');
   }
 
+  // New SW activated → the network-first fetch already brought us fresh
+  // HTML on this reload, but assets cached by older SW versions can still
+  // linger. Reload once on first update so the page picks up the new
+  // shell completely. Guarded by a flag to avoid loops.
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      if (e.data?.type === 'recla-sw-updated') {
+        if (sessionStorage.getItem('recla.sw-just-reloaded') !== '1') {
+          sessionStorage.setItem('recla.sw-just-reloaded', '1');
+          setTimeout(() => location.reload(), 200);
+        }
+      }
+    });
+    // Clear the flag on a normal navigation so future updates can trigger again.
+    window.addEventListener('pageshow', () => {
+      if (sessionStorage.getItem('recla.sw-just-reloaded') === '1') {
+        sessionStorage.removeItem('recla.sw-just-reloaded');
+      }
+    });
+  }
+
   checkRoute();
   setTimeout(hydrate, 60);
 })();

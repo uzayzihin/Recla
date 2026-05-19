@@ -1,7 +1,10 @@
-// Recla service worker — cache-first for shell, network-first for API.
-// Bump CACHE when you ship a new HTML.
-const CACHE = 'recla-shell-v42';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
+// Recla service worker.
+// HTML/document requests are network-first so every reload gets the
+// freshest shell (no "Cmd+Shift+R / private window" dance after a
+// deploy). Static assets (icons, fonts, manifest) stay cache-first so
+// offline launch still works. Bump CACHE when SHELL contents change.
+const CACHE = 'recla-shell-v43';
+const SHELL = ['/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -11,12 +14,16 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+    // Tell every open tab a new SW is in charge so the page can show a
+    // soft "yeni sürüm" cue or auto-refresh. Page-side listener is
+    // optional — a missing listener just gets ignored.
+    const clients = await self.clients.matchAll({ type: 'window' });
+    for (const c of clients) c.postMessage({ type: 'recla-sw-updated', cache: CACHE });
+  })());
 });
 
 self.addEventListener('fetch', (event) => {
@@ -25,7 +32,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // API calls (Supabase + edge functions + n8n) — always network, no cache.
+  // API calls — always network, no caching, no SW interception.
   if (
     url.pathname.startsWith('/functions/') ||
     url.pathname.startsWith('/rest/') ||
@@ -39,7 +46,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Supabase JS via esm.sh — let the browser handle caching, don't intercept.
+  // Supabase JS via esm.sh — let the browser handle caching.
   if (url.hostname === 'esm.sh') return;
 
   // Fonts (Google Fonts) — stale-while-revalidate.
@@ -57,7 +64,32 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin shell — cache first, network fallback.
+  // Same-origin HTML / document requests — NETWORK-FIRST. Every reload
+  // gets the freshest shell so deploys propagate automatically without
+  // needing private windows or Cmd+Shift+R. Falls back to last-known-
+  // good cached copy only when offline.
+  const isHtml = req.mode === 'navigate'
+    || (req.destination === 'document')
+    || url.pathname === '/'
+    || url.pathname.endsWith('/index.html');
+  if (isHtml && url.origin === self.location.origin) {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(req, { cache: 'no-cache' });
+        if (fresh.ok) {
+          const clone = fresh.clone();
+          caches.open(CACHE).then((cache) => cache.put(req, clone));
+        }
+        return fresh;
+      } catch (_) {
+        const cached = await caches.match(req);
+        return cached || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+      }
+    })());
+    return;
+  }
+
+  // Other same-origin shell assets — cache first, network fallback (fast launches).
   event.respondWith(
     caches.match(req).then((cached) => cached || fetch(req).then((resp) => {
       if (resp.ok && url.origin === self.location.origin) {
