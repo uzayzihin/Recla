@@ -2647,6 +2647,28 @@ function el(tag, cls){
         const settingsActive = document.querySelector('.screen[data-screen="settings"].is-active');
         if(settingsActive && typeof window.renderSettings === 'function') window.renderSettings();
       }
+
+      // If there's an unapproved plan draft saved (owners.meta.draft_plan),
+      // render it on home immediately. Owner can approve from here without
+      // having to open the Chats list — refresh-resistant continuation.
+      try {
+        const meta = owner.meta || {};
+        if (meta.draft_plan && !owner.icp) {
+          const stream = document.getElementById('rc-stream');
+          const hero = document.getElementById('rc-hero');
+          if (stream && typeof window._reclaAppendPlanCard === 'function') {
+            stream.innerHTML = '';
+            if (meta.draft_business) {
+              const u = document.createElement('div');
+              u.className = 'rc-bub rc-u';
+              u.textContent = meta.draft_business;
+              stream.appendChild(u);
+            }
+            window._reclaAppendPlanCard(meta.draft_plan, meta.draft_business || '');
+            hero?.classList.add('is-collapsed');
+          }
+        }
+      } catch (_) {}
       $('rc-live').hidden = false;
       document.dispatchEvent(new CustomEvent('recla:hydrated', { detail: { owner } }));
     } catch (e) {
