@@ -1074,6 +1074,18 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-set__danger{background:none;border:1px solid #c0392b;color:#c0392b;padding:9px 14px;border-radius:9px;font:500 13px 'Inter',sans-serif;cursor:pointer;font-family:inherit;width:100%}
 #rc-drawer-sheet .rc-set__danger:hover{background:rgba(192,57,43,0.06)}
 
+/* PWA install hint banner */
+#rc-pwa-hint{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:9998;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px;box-shadow:0 12px 32px rgba(0,0,0,0.25);font-family:'Inter',system-ui,sans-serif;animation:rcPwaIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes rcPwaIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:640px){#rc-pwa-hint{left:auto;right:18px;width:min(380px,calc(100vw - 36px))}}
+#rc-pwa-hint .rc-pwa__row{display:flex;align-items:center;gap:10px}
+#rc-pwa-hint .rc-pwa__icon{font-size:18px;flex-shrink:0}
+#rc-pwa-hint .rc-pwa__msg{flex:1;font:500 12.5px/1.4 'Inter',sans-serif}
+#rc-pwa-hint .rc-pwa__msg b{font-weight:700}
+#rc-pwa-hint .rc-pwa__install{background:var(--bg);color:var(--ink);border:0;padding:7px 13px;border-radius:9px;font:600 12.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit;flex-shrink:0}
+#rc-pwa-hint .rc-pwa__close{background:none;border:0;color:var(--bg);font-size:20px;line-height:1;padding:4px 6px;cursor:pointer;opacity:.6;font-family:inherit;flex-shrink:0}
+#rc-pwa-hint .rc-pwa__close:hover{opacity:1}
+
 #rc-upgrade-sheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;animation:rcUpIn .25s ease}
 @keyframes rcUpIn{from{opacity:0}to{opacity:1}}
 #rc-upgrade-sheet .rc-up__backdrop{position:absolute;inset:0;background:rgba(15,12,8,0.55);cursor:pointer}
@@ -3119,6 +3131,72 @@ async function showSettingsSheet(){
     setTimeout(() => sheet.remove(), 700);
   });
 }
+
+// ─── PWA install hint ───────────────────────────────────────────────────
+// iOS Safari has no JS install prompt — show a soft hint banner once,
+// owner can dismiss permanently. Android: beforeinstallprompt → custom
+// CTA in same banner. Standalone (already installed) → never show.
+function _reclaSetupPwaInstall(){
+  if (window._reclaPwaSetup) return;
+  window._reclaPwaSetup = true;
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (standalone) return;
+  const dismissed = localStorage.getItem('recla.pwa_install_dismissed');
+  if (dismissed) return;
+
+  const ua = (navigator.userAgent || '').toLowerCase();
+  const isIOS = /iphone|ipad|ipod/.test(ua) && !/crios|fxios/.test(ua); // Safari only
+  let deferredPrompt = null;
+
+  const banner = document.createElement('div');
+  banner.id = 'rc-pwa-hint';
+  banner.innerHTML = isIOS ? `
+    <div class="rc-pwa__row">
+      <span class="rc-pwa__icon">📲</span>
+      <span class="rc-pwa__msg">recla.app'i ana ekranınıza ekleyin: Paylaş <b>⤴</b> → <b>Ana Ekrana Ekle</b></span>
+      <button class="rc-pwa__close" data-pwa-close aria-label="Kapat">×</button>
+    </div>
+  ` : `
+    <div class="rc-pwa__row">
+      <span class="rc-pwa__icon">📲</span>
+      <span class="rc-pwa__msg">recla.app'i uygulama olarak yükleyin</span>
+      <button class="rc-pwa__install" data-pwa-install>Yükle</button>
+      <button class="rc-pwa__close" data-pwa-close aria-label="Kapat">×</button>
+    </div>
+  `;
+  banner.hidden = true;
+  document.body.appendChild(banner);
+
+  banner.querySelector('[data-pwa-close]')?.addEventListener('click', () => {
+    localStorage.setItem('recla.pwa_install_dismissed', '1');
+    banner.remove();
+  });
+  banner.querySelector('[data-pwa-install]')?.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      localStorage.setItem('recla.pwa_install_dismissed', '1');
+      banner.remove();
+    }
+    deferredPrompt = null;
+  });
+
+  if (isIOS) {
+    setTimeout(() => { banner.hidden = false; }, 4000);
+  } else {
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      banner.hidden = false;
+    });
+    window.addEventListener('appinstalled', () => {
+      localStorage.setItem('recla.pwa_install_dismissed', '1');
+      banner.remove();
+    });
+  }
+}
+document.addEventListener('DOMContentLoaded', _reclaSetupPwaInstall);
 
 // Drawer pill + composer bell — both reflect the pending batch count.
 // Bell is the more visible cue (lives in the chat surface), pill is the
