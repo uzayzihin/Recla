@@ -884,6 +884,22 @@ input{outline:none}
 .rc-stream .rc-bub{max-width:88%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.5;word-wrap:break-word;white-space:pre-wrap;animation:rcBubIn .2s ease both}
 .rc-stream .rc-bub.rc-u{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
 .rc-stream .rc-bub.rc-a{align-self:flex-start;background:var(--surface);color:var(--ink);border-bottom-left-radius:4px;border:1px solid var(--hairline)}
+/* Markdown render inside assistant bubble — sahibin gözüne hoş gelsin
+   ama chat ritmini bozacak kadar dik durmasın (compact). */
+.rc-stream .rc-bub.rc-a b{font-weight:700;color:var(--ink)}
+.rc-stream .rc-bub.rc-a i{font-style:italic}
+.rc-stream .rc-bub.rc-a .rc-md-h1{font:600 17px/1.3 'Inter',sans-serif;margin:8px 0 4px;color:var(--ink)}
+.rc-stream .rc-bub.rc-a .rc-md-h2{font:600 15.5px/1.3 'Inter',sans-serif;margin:8px 0 4px;color:var(--ink)}
+.rc-stream .rc-bub.rc-a .rc-md-h3{font:600 14.5px/1.3 'Inter',sans-serif;margin:6px 0 3px;color:var(--ink)}
+.rc-stream .rc-bub.rc-a .rc-md-ul,
+.rc-stream .rc-bub.rc-a .rc-md-ol{margin:6px 0 6px 18px;padding:0}
+.rc-stream .rc-bub.rc-a .rc-md-ul li,
+.rc-stream .rc-bub.rc-a .rc-md-ol li{margin:2px 0;line-height:1.45}
+.rc-stream .rc-bub.rc-a .rc-md-code{background:rgba(0,0,0,.06);padding:1px 5px;border-radius:5px;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12.5px;color:var(--ink)}
+.rc-stream .rc-bub.rc-a .rc-md-pre{background:rgba(0,0,0,.06);padding:8px 10px;border-radius:8px;margin:8px 0;overflow-x:auto;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px;line-height:1.45;color:var(--ink)}
+.rc-stream .rc-bub.rc-a .rc-md-pre code{background:none;padding:0}
+.rc-stream .rc-bub.rc-a .rc-md-a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.rc-stream .rc-bub.rc-a .rc-md-a:hover{opacity:.75}
 .rc-stream .rc-tool{align-self:flex-start;font-size:12px;color:var(--muted);padding:5px 11px;background:rgba(0,0,0,.04);border-radius:99px;display:inline-flex;align-items:center;gap:6px;animation:none}
 /* Static-CSS dot only applies to the legacy non-live tool indicator. */
 /* Symbol prefixes removed per owner — sadece Recla mascot hareket eder.
@@ -1866,7 +1882,11 @@ async function loadSessionIntoHome(sessionId){
       } else if (m.role === "assistant" && m.content) {
         const b = document.createElement("div");
         b.className = "rc-bub rc-a";
-        b.textContent = m.content;
+        b.dataset.role = "assistant";
+        b.dataset.raw = m.content;
+        b.innerHTML = (typeof window.rcRenderMarkdown === "function")
+          ? window.rcRenderMarkdown(m.content)
+          : m.content;
         stream.appendChild(b);
       }
       // If this assistant turn carried a plan_ready payload (saved by
@@ -5015,11 +5035,83 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     const div = document.createElement('div');
     div.className = `rc-bub rc-${role === 'user' ? 'u' : 'a'}`;
     if (opts.placeholder) div.dataset.placeholder = '1';
-    div.textContent = text;
+    // Assistant bubbles: markdown render. User bubbles: plain text
+    // (sahip ne yazarsa öyle, accident XSS yok).
+    if (role === 'assistant') {
+      div.dataset.role = 'assistant';
+      div.innerHTML = rcRenderMarkdown(text || '');
+    } else {
+      div.textContent = text;
+    }
     stream.appendChild(div);
     stream.scrollTop = stream.scrollHeight;
     return div;
   }
+  // Lightweight markdown renderer — Recla cevaplarında **bold**, *italic*,
+  // `code`, başlıklar (### Başlık), listeler (-/1.), link [text](url).
+  // İlk önce esc, sonra pattern'leri HTML'e çevir → XSS güvenli.
+  function rcRenderMarkdown(src) {
+    if (!src) return '';
+    const escHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    // Code blocks (```lang\n...```) önce — içerdiklerini escape edip <pre> sar
+    const codeBlocks = [];
+    src = src.replace(/```(\w+)?\n?([\s\S]*?)```/g, (_, lang, code) => {
+      codeBlocks.push(`<pre class="rc-md-pre"><code>${escHtml(code)}</code></pre>`);
+      return ` CB${codeBlocks.length - 1} `;
+    });
+    // Inline code (`...`) — aynı koruma
+    const inlineCodes = [];
+    src = src.replace(/`([^`\n]+)`/g, (_, code) => {
+      inlineCodes.push(`<code class="rc-md-code">${escHtml(code)}</code>`);
+      return ` IC${inlineCodes.length - 1} `;
+    });
+    // Şimdi ana metin escape
+    let out = escHtml(src);
+    // Headings: ### Title / ## Title / # Title (line start)
+    out = out.replace(/^###\s+(.+)$/gm, '<h3 class="rc-md-h3">$1</h3>');
+    out = out.replace(/^##\s+(.+)$/gm, '<h2 class="rc-md-h2">$1</h2>');
+    out = out.replace(/^#\s+(.+)$/gm, '<h1 class="rc-md-h1">$1</h1>');
+    // Bold + italic
+    out = out.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+    out = out.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '<i>$1</i>');
+    // Links [text](url) — url'yi de escape ettik (escHtml zaten yaptı)
+    out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, txt, url) => {
+      // Sadece http(s)/mailto: izinli
+      const ok = /^(https?:|mailto:)/i.test(url);
+      return ok ? `<a class="rc-md-a" href="${url}" target="_blank" rel="noopener noreferrer">${txt}</a>` : txt;
+    });
+    // Lists: blok bazlı işle
+    const lines = out.split('\n');
+    const result = [];
+    let inUL = false, inOL = false;
+    for (const line of lines) {
+      const ulMatch = line.match(/^\s*[-*]\s+(.+)$/);
+      const olMatch = line.match(/^\s*\d+\.\s+(.+)$/);
+      if (ulMatch) {
+        if (!inUL) { result.push('<ul class="rc-md-ul">'); inUL = true; }
+        if (inOL) { result.push('</ol>'); inOL = false; }
+        result.push(`<li>${ulMatch[1]}</li>`);
+      } else if (olMatch) {
+        if (!inOL) { result.push('<ol class="rc-md-ol">'); inOL = true; }
+        if (inUL) { result.push('</ul>'); inUL = false; }
+        result.push(`<li>${olMatch[1]}</li>`);
+      } else {
+        if (inUL) { result.push('</ul>'); inUL = false; }
+        if (inOL) { result.push('</ol>'); inOL = false; }
+        result.push(line);
+      }
+    }
+    if (inUL) result.push('</ul>');
+    if (inOL) result.push('</ol>');
+    out = result.join('\n');
+    // Code block & inline code'ları geri yerleştir
+    out = out.replace(/ CB(\d+) /g, (_, i) => codeBlocks[+i]);
+    out = out.replace(/ IC(\d+) /g, (_, i) => inlineCodes[+i]);
+    // Çift newline → paragraf değil, sadece <br> bırak (chat bubble compact)
+    out = out.replace(/\n\n+/g, '<br><br>').replace(/\n/g, '<br>');
+    return out;
+  }
+  window.rcRenderMarkdown = rcRenderMarkdown;
   // Claude Code CLI-style live indicator: braille spinner + rotating Turkish
   // gerund + (elapsed, tokens) counter. Easter-egg phrases kick in after 20s.
   const SPINNER_FRAMES = ['⠋','⠙','⠹','⠸','⠼','⠴','⠦','⠧','⠇','⠏'];
@@ -5661,8 +5753,15 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               break;
             case 'text':
               if (!currentAssistantBub) currentAssistantBub = appendBubble('assistant', '');
-              currentAssistantBub.textContent += data.delta || '';
-              // Feed token estimate to the live progress panel if one is up.
+              // Accumulate raw markdown in a dataset attr, re-render the
+              // bubble innerHTML each delta so streaming text stays bold/list
+              // formatted instead of literal asterisks until 'done'.
+              const prev = currentAssistantBub.dataset.raw || '';
+              const next = prev + (data.delta || '');
+              currentAssistantBub.dataset.raw = next;
+              currentAssistantBub.innerHTML = (currentAssistantBub.dataset.role === 'assistant')
+                ? rcRenderMarkdown(next)
+                : (currentAssistantBub.textContent = next, currentAssistantBub.innerHTML);
               if (activeProgressPanel && activeProgressPanel._addTokens) activeProgressPanel._addTokens(Math.ceil((data.delta || '').length / 4));
               stream.scrollTop = stream.scrollHeight;
               break;
@@ -5699,10 +5798,15 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               // panel with success state, then render approval card.
               dropProgressPanel(true);
               if (currentAssistantBub) {
-                const t = currentAssistantBub.textContent || '';
-                const cut = t.indexOf('```');
-                currentAssistantBub.textContent = cut >= 0 ? t.slice(0, cut).trim() : t;
-                if (!currentAssistantBub.textContent) currentAssistantBub.remove();
+                const raw = currentAssistantBub.dataset.raw || currentAssistantBub.textContent || '';
+                const cut = raw.indexOf('```');
+                const trimmed = cut >= 0 ? raw.slice(0, cut).trim() : raw;
+                if (!trimmed) {
+                  currentAssistantBub.remove();
+                } else {
+                  currentAssistantBub.dataset.raw = trimmed;
+                  currentAssistantBub.innerHTML = rcRenderMarkdown(trimmed);
+                }
               }
               appendPlanCard(data.plan, data.business);
               currentAssistantBub = null;
