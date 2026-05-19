@@ -861,12 +861,11 @@ input{outline:none}
 .rc-stream .rc-bub{max-width:88%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.5;word-wrap:break-word;white-space:pre-wrap;animation:rcBubIn .2s ease both}
 .rc-stream .rc-bub.rc-u{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
 .rc-stream .rc-bub.rc-a{align-self:flex-start;background:var(--surface);color:var(--ink);border-bottom-left-radius:4px;border:1px solid var(--hairline)}
-.rc-stream .rc-tool{align-self:flex-start;font-size:12px;color:var(--muted);padding:5px 11px;background:rgba(0,0,0,.04);border-radius:99px;display:inline-flex;align-items:center;gap:6px;animation:rcBubIn .2s ease both}
+.rc-stream .rc-tool{align-self:flex-start;font-size:12px;color:var(--muted);padding:5px 11px;background:rgba(0,0,0,.04);border-radius:99px;display:inline-flex;align-items:center;gap:6px;animation:none}
 /* Static-CSS dot only applies to the legacy non-live tool indicator. */
-.rc-stream .rc-tool:not(.rc-tool--live)::before{content:"●";color:var(--accent);animation:rcPulse 1.2s infinite}
-.rc-stream .rc-tool.rc-tool-done:not(.rc-tool--live)::before{content:"✓";color:var(--live);animation:none}
+/* Symbol prefixes removed per owner — sadece Recla mascot hareket eder.
+   No leading ●/✓/✗ on rc-tool, no leading dot anywhere. */
 .rc-stream .rc-tool.rc-tool-err{color:#c0392b;background:rgba(192,57,43,.08)}
-.rc-stream .rc-tool.rc-tool-err:not(.rc-tool--live)::before{content:"✗";color:#c0392b;animation:none}
 .rc-stream .rc-thinking{align-self:flex-start;font-size:12px;color:var(--muted);font-style:italic;padding:6px 12px;opacity:.7;line-height:1.5;max-width:88%;white-space:pre-wrap}
 
 /* Live CLI-style indicator (Claude Code terminal vibe): braille spinner +
@@ -4172,7 +4171,7 @@ document.addEventListener("click", (e) => {
 
     div._spinTimer = setInterval(() => {
       if (!div.isConnected) { clearInterval(div._spinTimer); return; }
-      spinSpan.textContent = SPINNER_FRAMES[frame++ % SPINNER_FRAMES.length];
+      // Spinner symbol removed per owner — only counter ticks now.
       const elapsed = (Date.now() - startedAt) / 1000;
       metaSpan.textContent = tokens > 0
         ? ` (${elapsed.toFixed(1)}s · ${tokens} token)`
@@ -4201,7 +4200,8 @@ document.addEventListener("click", (e) => {
   function appendThinking() {
     const div = document.createElement('div');
     div.className = 'rc-thinking rc-thinking--live';
-    div.innerHTML = '<span class="rc-th__spin">⠋</span><span class="rc-th__word">Düşünüyor…</span><span class="rc-th__meta"></span>';
+    // Owner: symbols out, texts + counter stay — only Recla's mascot moves.
+    div.innerHTML = '<span class="rc-th__word">Düşünüyor…</span><span class="rc-th__meta"></span>';
     stream.appendChild(div);
     stream.scrollTop = stream.scrollHeight;
     startThinkingTicker(div);
@@ -4227,15 +4227,15 @@ document.addEventListener("click", (e) => {
     const div = document.createElement('div');
     div.className = 'rc-tool rc-tool--live';
     div.dataset.toolName = name;
-    div.innerHTML = `<span class="rc-th__spin">⠋</span><span class="rc-tool__emoji">${friendly.emoji}</span><span class="rc-tool__label">${friendly.label}…</span>`;
+    // Owner: symbols out (no spinner, no emoji, no leading dot) — sadece label + counter.
+    div.innerHTML = `<span class="rc-tool__label">${friendly.label}…</span>`;
     stream.appendChild(div);
     stream.scrollTop = stream.scrollHeight;
-    // Reuse spinner ticker — independent loop
+    // Reuse spinner ticker — independent loop (counter only, no symbol)
     let frame = 0;
-    const spinSpan = div.querySelector('.rc-th__spin');
     div._spinTimer = setInterval(() => {
       if (!div.isConnected) { clearInterval(div._spinTimer); return; }
-      spinSpan.textContent = SPINNER_FRAMES[frame++ % SPINNER_FRAMES.length];
+      // No-op spinner — symbol removed per owner spec; loop kept for parity
     }, 100);
     return div;
   }
