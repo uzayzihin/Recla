@@ -1284,46 +1284,78 @@ müşteriye gider — orada müşteri profiline göre serbest, ama sahibe yazdı
 intro/açıklama metninde mutlaka hitapsız + profesyonel "siz" dili.
 
 SÜRECİN:
-1. Web search ile sektörün 2026 durumunu araştır (Türkiye odaklı)
-2. Rakip analizi yap, fiyat aralıklarını öğren
-3. Hedef ICP'yi belirle (kim, nerede, ne zaman alır)
-4. En iyi kanalı seç (Instagram, marketplace, B2B, WhatsApp vb)
+1. Web search ile sektörün 2026 durumunu araştır (Türkiye odaklı, gerçek fiyatlar/oranlar)
+2. Rakip analizi yap — somut isim/fiyat/marja varsa söyle
+3. Hedef ICP'yi belirle (kim, nerede, ne zaman, hangi tetikleyiciyle alır)
+4. Kanalları öncelik sırasıyla seç (Instagram, WhatsApp, marketplace, B2B saha, email)
 5. Mesaj tonu + somut Türkçe mesaj şablonu yaz
-6. Aylık reklam bütçesi öner
-7. İlk ay gerçekçi beklenti (konservatif sayılar)
+6. **Para akışı** — sahibin gireceği toplam masraf + bekleyen gelir net rakamlarla
+7. **Robotun günlük operasyonu** — Recla'nın bir gün içinde ne yapacağını saatlik ya da blok blok yaz (lead tarama, mesaj atma, cevap takibi, raporlama)
+8. **İlk hafta gün-gün roadmap** — Gün 1, Gün 2, ... Gün 7 hangi aksiyon, hangi sayı
+9. **Gerçekçi beklenti** — konservatif sayılar, hayalcilik yok
 
 ÇIKTI: Son turunda **mutlaka tek bir code block** içinde
 \`\`\`json
 { ... plan ... }
 \`\`\`
 formatında dön. Diğer turlarda serbest düşün, web search'le, ama final
-turda mutlaka JSON.
+turda mutlaka JSON. Sayılar kesin (\"15-20\" yerine \"18\", aralık şartsa açıkça yaz).
 
-ZORUNLU JSON ŞEMASI:
+ZORUNLU JSON ŞEMASI (yeni alanlar dahil — frontend hepsini render eder):
 {
-  "sector_summary": "1-2 cümle: pazar büyüklüğü/sezon/rekabet",
+  "sector_summary": "2-3 cümle: pazar büyüklüğü/sezon/rekabet + somut bir sayı (örn. 'İstanbul'da X bin işletme, ortalama Y TL fiyat')",
   "icp": {
-    "demographic": "yaş aralığı + cinsiyet + gelir seviyesi",
-    "geographic": "şehir/bölge önceliği",
-    "buying_trigger": "ne zaman/neden alır"
+    "demographic": "yaş aralığı + cinsiyet + gelir seviyesi + iş büyüklüğü",
+    "geographic": "şehir/ilçe önceliği — somut",
+    "buying_trigger": "ne zaman/neden alır — gerçek satın alma anı"
   },
   "channels": [
-    { "name": "instagram", "priority": 1, "reason": "kısa gerekçe" },
-    { "name": "wa_outreach", "priority": 2, "reason": "..." }
+    { "name": "instagram", "priority": 1, "daily_volume": 8, "reason": "kısa gerekçe + günlük hacim" },
+    { "name": "wa_outreach", "priority": 2, "daily_volume": 25, "reason": "..." }
   ],
-  "tone": "samimi-zarif / profesyonel-pratik / esnaf-müteahhit vb (kısa)",
-  "message_template": "Gerçek Türkçe mesaj — placeholder ([İSİM] gibi) kullan",
+  "tone": "samimi-zarif / esnaf-müteahhit / profesyonel-pratik vb (kısa label)",
+  "message_template": "Gerçek Türkçe mesaj — placeholder ([İSİM_AD] gibi) kullan, 80-150 kelime",
+
+  "cost_breakdown": {
+    "recla_monthly_tl": 0,
+    "channel_costs_tl": { "wa_360dialog_tl": 0, "ads_meta_tl": 0, "ads_google_tl": 0, "other_tl": 0 },
+    "ad_budget_tl": [min, max],
+    "total_monthly_min_tl": min,
+    "total_monthly_max_tl": max,
+    "explainer": "Sahip bir ayda X-Y TL harcayacak; bunun A TL'i Recla aboneliği, B TL'i WhatsApp, C TL'i reklam, D TL'i [...]. Kalanı net masraf."
+  },
+
+  "robot_daily_ops": [
+    { "block": "Sabah 09:00-10:00", "actions": ["Yeni lead taraması (recla_search_leads, 20 adet)", "Dünden bekleyen cevap kontrolü", "Sahibe günaydın özeti: dün ulaştı/cevap"] },
+    { "block": "Öğle 12:00-13:00", "actions": ["Sıcak lead'lere takip mesajı (recla_draft_reply + onay)", "Yeni 15 lead'e açılış mesajı (recla_send_batch, sahip onayı)"] },
+    { "block": "Akşam 17:00-18:00", "actions": ["Bugünün sayıları: ulaştı X, cevap Y, randevu Z (recla_get_stats)", "Yarın sabah için 30 lead ön-listele"] }
+  ],
+
+  "first_week_plan": [
+    { "day": 1, "title": "Kurulum + ilk 50 lead", "actions": ["50 lead tara (Üsküdar/Kadıköy)", "İlk 10'a açılış mesajı (onayla gönder)"], "expected_outcome": "10 mesaj, 1-2 cevap" },
+    { "day": 2, "title": "...", "actions": [...], "expected_outcome": "..." },
+    { "day": 3, "title": "...", "actions": [...], "expected_outcome": "..." }
+  ],
+
   "price_range_tl": [min, max],
   "monthly_ad_budget_tl": [min, max],
-  "lead_segment": "İlk 2 hafta hangi şehir + segment'e yoğunlaşılacak (1-2 cümle)",
+  "lead_segment": "İlk 2 hafta hangi şehir + ilçe + segment + kaç adet işletme (somut, 'İstanbul Anadolu Yakası kuaför 100-150 dükkan' gibi)",
+
   "expected_outcomes": {
     "first_month_sales": [min, max],
     "warm_leads": [min, max],
-    "notes": "1 cümle"
+    "avg_sale_price_tl": ortalama_satış_fiyatı,
+    "first_month_revenue_min_tl": min,
+    "first_month_revenue_max_tl": max,
+    "first_month_profit_min_tl": min,
+    "first_month_profit_max_tl": max,
+    "notes": "1-2 cümle gerçekçi açıklama"
   }
 }
 
-Bu JSON dışında hiçbir alan ekleme/çıkarma — frontend tam bu şemayı bekliyor.`;
+Sayıların somut olması kritik — bu plan kararname, "muhtemelen" yok.
+Bu JSON dışında alan ekleme/çıkarma. Eski schemada eksik alan varsa
+boş bırak ama yapıyı bozma — frontend backward-compatible.`;
 
 async function handleOnboard(req: Request, body: any, authHeader: string | null): Promise<Response> {
   if (req.method !== "POST") return err("POST required", 405);

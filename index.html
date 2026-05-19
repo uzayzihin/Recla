@@ -833,6 +833,25 @@ input{outline:none}
 .rc-plan__photo-label:hover .rc-plan__photo-text{color:var(--ink)}
 .rc-plan__photo-status{margin-top:6px;font-size:11px;color:var(--muted);min-height:14px}
 .rc-plan__photo-preview{display:block;margin-top:8px;max-width:120px;max-height:120px;border-radius:8px;object-fit:cover}
+.rc-plan__section{margin-top:14px;padding-top:14px;border-top:1px solid var(--hairline)}
+.rc-plan__section-title{font:600 13px/1.2 'Inter',system-ui,sans-serif;color:var(--ink);margin-bottom:8px;letter-spacing:.01em}
+.rc-plan__cost-grid{display:grid;grid-template-columns:1fr auto;gap:5px 14px;font-size:12.5px;line-height:1.4}
+.rc-plan__cost-k{color:var(--muted)}
+.rc-plan__cost-v{color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+.rc-plan__cost-k--total,.rc-plan__cost-v--total{font-weight:600;color:var(--ink);padding-top:5px;border-top:1px solid var(--hairline);margin-top:3px}
+.rc-plan__cost-explain{margin-top:8px;font-size:11.5px;line-height:1.5;color:var(--muted);font-style:italic}
+.rc-plan__op{margin-bottom:10px}
+.rc-plan__op:last-child{margin-bottom:0}
+.rc-plan__op-block{font:600 12px/1.3 'Inter',system-ui,sans-serif;color:var(--ink);margin-bottom:3px}
+.rc-plan__op-list{margin:0;padding-left:18px;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.rc-plan__op-list li{margin-bottom:2px}
+.rc-plan__day{margin-bottom:10px;padding:8px 10px;background:rgba(26,23,20,0.03);border-radius:10px}
+.rc-plan__day:last-child{margin-bottom:0}
+.rc-plan__day-head{font:500 12px/1.3 'Inter',system-ui,sans-serif;color:var(--ink);margin-bottom:4px}
+.rc-plan__day-list{margin:0 0 4px;padding-left:16px;font-size:12px;line-height:1.4;color:var(--ink)}
+.rc-plan__day-list li{margin-bottom:1px}
+.rc-plan__day-out{font-size:11.5px;color:var(--muted);font-style:italic}
+.rc-plan__note{display:inline-block;margin-top:4px;font-size:11.5px;color:var(--muted);font-style:italic}
 .rc-plan__skip{background:none;border:0;color:var(--muted);font-size:12px;padding:8px;margin-top:4px;cursor:pointer;text-decoration:underline;font-family:'Inter',system-ui,sans-serif}
 .rc-plan__skip:hover{color:var(--ink)}
 .rc-plan__skip:disabled{cursor:default;opacity:.5;text-decoration:none}
@@ -3796,7 +3815,44 @@ function el(tag, cls){
     if (!plan) return;
     const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const fmtRange = (r) => Array.isArray(r) && r.length === 2 ? `${r[0]}–${r[1]}` : esc(r);
-    const channels = (plan.channels || []).map(c => `${esc(c.name)}${c.priority ? ` (${c.priority})` : ''}`).join(' · ') || '—';
+    const fmtTL = (n) => typeof n === 'number' ? n.toLocaleString('tr-TR') + ' TL' : esc(n);
+    const channels = (plan.channels || []).map(c => `${esc(c.name)}${c.priority ? ' (' + c.priority + ')' : ''}${c.daily_volume ? ' · günlük ' + c.daily_volume : ''}${c.reason ? ' — ' + esc(c.reason) : ''}`).join('<br>') || '—';
+
+    const cost = plan.cost_breakdown || {};
+    const channelCosts = cost.channel_costs_tl || {};
+    const costRows = [];
+    if (cost.recla_monthly_tl) costRows.push(`<span class="rc-plan__cost-k">Recla aboneliği</span><span class="rc-plan__cost-v">${fmtTL(cost.recla_monthly_tl)}/ay</span>`);
+    if (channelCosts.wa_360dialog_tl) costRows.push(`<span class="rc-plan__cost-k">WhatsApp (360dialog)</span><span class="rc-plan__cost-v">${fmtTL(channelCosts.wa_360dialog_tl)}/ay</span>`);
+    if (channelCosts.ads_meta_tl) costRows.push(`<span class="rc-plan__cost-k">Meta Ads</span><span class="rc-plan__cost-v">${fmtTL(channelCosts.ads_meta_tl)}/ay</span>`);
+    if (channelCosts.ads_google_tl) costRows.push(`<span class="rc-plan__cost-k">Google Ads</span><span class="rc-plan__cost-v">${fmtTL(channelCosts.ads_google_tl)}/ay</span>`);
+    if (channelCosts.other_tl) costRows.push(`<span class="rc-plan__cost-k">Diğer</span><span class="rc-plan__cost-v">${fmtTL(channelCosts.other_tl)}/ay</span>`);
+    if (cost.total_monthly_min_tl && cost.total_monthly_max_tl) costRows.push(`<span class="rc-plan__cost-k rc-plan__cost-k--total">Toplam aylık masraf</span><span class="rc-plan__cost-v rc-plan__cost-v--total">${fmtTL(cost.total_monthly_min_tl)}–${fmtTL(cost.total_monthly_max_tl)}</span>`);
+
+    const ops = Array.isArray(plan.robot_daily_ops) ? plan.robot_daily_ops : [];
+    const opsHtml = ops.map(o => `
+      <div class="rc-plan__op">
+        <div class="rc-plan__op-block">${esc(o.block)}</div>
+        <ul class="rc-plan__op-list">${(o.actions || []).map(a => `<li>${esc(a)}</li>`).join('')}</ul>
+      </div>
+    `).join('');
+
+    const week = Array.isArray(plan.first_week_plan) ? plan.first_week_plan : [];
+    const weekHtml = week.map(d => `
+      <div class="rc-plan__day">
+        <div class="rc-plan__day-head"><b>Gün ${esc(d.day)}</b> — ${esc(d.title || '')}</div>
+        ${d.actions ? `<ul class="rc-plan__day-list">${d.actions.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+        ${d.expected_outcome ? `<div class="rc-plan__day-out">→ ${esc(d.expected_outcome)}</div>` : ''}
+      </div>
+    `).join('');
+
+    const eo = plan.expected_outcomes || {};
+    const revenueLine = (eo.first_month_revenue_min_tl && eo.first_month_revenue_max_tl)
+      ? `${fmtTL(eo.first_month_revenue_min_tl)}–${fmtTL(eo.first_month_revenue_max_tl)} gelir`
+      : '';
+    const profitLine = (eo.first_month_profit_min_tl && eo.first_month_profit_max_tl)
+      ? `${fmtTL(eo.first_month_profit_min_tl)}–${fmtTL(eo.first_month_profit_max_tl)} net kâr`
+      : '';
+
     const card = document.createElement('div');
     card.className = 'rc-plan';
     card.innerHTML = `
@@ -3813,10 +3869,34 @@ function el(tag, cls){
         <div class="rc-plan__row"><span class="rc-plan__k">📱 Kanallar</span><span class="rc-plan__v">${channels}</span></div>
         ${plan.tone ? `<div class="rc-plan__row"><span class="rc-plan__k">💬 Ton</span><span class="rc-plan__v">${esc(plan.tone)}</span></div>` : ''}
         ${plan.message_template ? `<div class="rc-plan__row"><span class="rc-plan__k">✉️ Mesaj</span><span class="rc-plan__v rc-plan__v--quote">${esc(plan.message_template)}</span></div>` : ''}
-        ${plan.price_range_tl ? `<div class="rc-plan__row"><span class="rc-plan__k">💰 Fiyat</span><span class="rc-plan__v">${fmtRange(plan.price_range_tl)} TL</span></div>` : ''}
-        ${plan.monthly_ad_budget_tl ? `<div class="rc-plan__row"><span class="rc-plan__k">📈 Bütçe</span><span class="rc-plan__v">${fmtRange(plan.monthly_ad_budget_tl)} TL/ay</span></div>` : ''}
+        ${plan.price_range_tl ? `<div class="rc-plan__row"><span class="rc-plan__k">🏷️ Satış fiyatı</span><span class="rc-plan__v">${fmtRange(plan.price_range_tl)} TL</span></div>` : ''}
         ${plan.lead_segment ? `<div class="rc-plan__row"><span class="rc-plan__k">🎯 İlk segment</span><span class="rc-plan__v">${esc(plan.lead_segment)}</span></div>` : ''}
-        ${plan.expected_outcomes ? `<div class="rc-plan__row"><span class="rc-plan__k">🏁 İlk ay</span><span class="rc-plan__v">${fmtRange(plan.expected_outcomes.first_month_sales)} satış · ${fmtRange(plan.expected_outcomes.warm_leads)} sıcak fırsat${plan.expected_outcomes.notes ? ' · ' + esc(plan.expected_outcomes.notes) : ''}</span></div>` : ''}
+
+        ${costRows.length ? `
+          <div class="rc-plan__section">
+            <div class="rc-plan__section-title">💸 Para nereye gidiyor</div>
+            <div class="rc-plan__cost-grid">${costRows.join('')}</div>
+            ${cost.explainer ? `<div class="rc-plan__cost-explain">${esc(cost.explainer)}</div>` : ''}
+          </div>
+        ` : ''}
+
+        ${opsHtml ? `
+          <div class="rc-plan__section">
+            <div class="rc-plan__section-title">🤖 Robotun günlük operasyonu</div>
+            ${opsHtml}
+          </div>
+        ` : ''}
+
+        ${weekHtml ? `
+          <div class="rc-plan__section">
+            <div class="rc-plan__section-title">📅 İlk hafta gün-gün</div>
+            ${weekHtml}
+          </div>
+        ` : ''}
+
+        ${eo.first_month_sales ? `
+          <div class="rc-plan__row"><span class="rc-plan__k">🏁 İlk ay</span><span class="rc-plan__v">${fmtRange(eo.first_month_sales)} satış · ${fmtRange(eo.warm_leads)} sıcak fırsat${revenueLine ? ' · ' + revenueLine : ''}${profitLine ? ' · ' + profitLine : ''}${eo.notes ? '<br><span class="rc-plan__note">' + esc(eo.notes) + '</span>' : ''}</span></div>
+        ` : ''}
       </div>
       <div class="rc-plan__photo">
         <label class="rc-plan__photo-label">
