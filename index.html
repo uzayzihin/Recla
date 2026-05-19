@@ -10,13 +10,13 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Recla" />
-<meta name="theme-color" content="#2A2520" />
+<meta name="theme-color" content="#2F2C28" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="color-scheme" content="light" />
 <style>
   /* ===== PWA app-feel base ===== */
   /* Native-app behaviours: no pull-to-refresh, no bounce, no tap highlight, no text selection on chrome. */
-  html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; background: var(--page-bg); color: var(--on-dark); }
+  html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; background: var(--bg); color: var(--ink); font-family: ui-monospace, 'SF Mono', 'Menlo', 'JetBrains Mono', Consolas, monospace; }
   html { height: 100%; }
   body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
   /* Re-enable selection inside content people copy from (chat bubbles, form inputs). */
@@ -55,23 +55,27 @@
 <style>
 /* ---------- Design tokens ---------- */
 :root{
-  /* Mixed palette inspired by Claude Code terminal — dark warm page
-     frame, light cream cards floating on top. --bg stays the cream
-     value because dozens of CTAs use it as inverse-text color; the
-     page chrome reads from the new --page-bg token instead. */
-  --bg:#F3EFE7;        /* INVERSE-TEXT cream (color: on dark CTAs/buttons) */
-  --surface:#FAF7F1;   /* drawer + cards: brighter, less yellow */
-  --surface-2:#ECE7DD; /* hover/active rail tint */
-  --page-bg:#2A2520;   /* PAGE chrome — dark warm neutral around cards */
-  --on-dark:#E8DAC6;   /* default text directly on --page-bg */
-  --ink:#1A1714;       /* deep type for crisp contrast inside cards */
-  --muted:#8A8278;     /* secondary type / icons in drawer */
-  --faint:#B8B0A4;     /* placeholders, helper text */
-  --accent:#1A1714;
-  --accent-soft:rgba(26,23,20,0.06);
-  --live:#1A1714;
-  --hairline:rgba(26,23,20,0.06);   /* near-invisible separators */
-  --hairline-2:rgba(26,23,20,0.10); /* slightly stronger when needed */
+  /* Full Claude Code terminal palette — every surface is dark warm
+     neutral (NOT espresso brown), subtle elevation between page and
+     cards, cream text throughout, light pill CTAs that pop against
+     the dark frame. The "inverse text" contract is preserved: --bg
+     is still the value CTAs use for color:, but flipped — light
+     CTAs render dark text by reading --ink (which is now also
+     light, paired with explicit dark --on-light for buttons). */
+  --bg:#2F2C28;        /* PAGE bg — neutral dark warm */
+  --surface:#3A3733;   /* cards/drawer/modal — subtle elevation */
+  --surface-2:#4A4641; /* hover/active rail */
+  --page-bg:#2F2C28;   /* alias for body bg (kept for back-compat) */
+  --on-dark:#E8DAC6;   /* default text on dark */
+  --ink:#E8DAC6;       /* primary type — now CREAM (text on dark) */
+  --on-light:#1A1714;  /* text on light pill CTAs (the few light surfaces) */
+  --muted:#9C8E80;     /* secondary type */
+  --faint:#6B5F54;     /* placeholders, helper text */
+  --accent:#E8DAC6;
+  --accent-soft:rgba(232,218,198,0.06);
+  --live:#E8DAC6;
+  --hairline:rgba(232,218,198,0.08);
+  --hairline-2:rgba(232,218,198,0.14);
   /* Geometry: rounder, softer — matches Claude iOS app */
   --radius-msg:22px;
   --radius-card:20px;
