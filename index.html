@@ -10,13 +10,13 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Recla" />
-<meta name="theme-color" content="#F3EFE7" />
+<meta name="theme-color" content="#2A2520" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="color-scheme" content="light" />
 <style>
   /* ===== PWA app-feel base ===== */
   /* Native-app behaviours: no pull-to-refresh, no bounce, no tap highlight, no text selection on chrome. */
-  html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; background: var(--bg); }
+  html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; background: var(--page-bg); color: var(--on-dark); }
   html { height: 100%; }
   body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
   /* Re-enable selection inside content people copy from (chat bubbles, form inputs). */
@@ -55,14 +55,16 @@
 <style>
 /* ---------- Design tokens ---------- */
 :root{
-  /* Palette restored to the warm Claude-iPhone cream after the
-     dark-espresso attempt landed too brown. Hardcoded #fff card
-     backgrounds throughout the file now read against this light
-     surface stack and keep contrast as before. */
-  --bg:#F3EFE7;        /* page bg, cooler warm beige */
+  /* Mixed palette inspired by Claude Code terminal — dark warm page
+     frame, light cream cards floating on top. --bg stays the cream
+     value because dozens of CTAs use it as inverse-text color; the
+     page chrome reads from the new --page-bg token instead. */
+  --bg:#F3EFE7;        /* INVERSE-TEXT cream (color: on dark CTAs/buttons) */
   --surface:#FAF7F1;   /* drawer + cards: brighter, less yellow */
   --surface-2:#ECE7DD; /* hover/active rail tint */
-  --ink:#1A1714;       /* deep type for crisp contrast */
+  --page-bg:#2A2520;   /* PAGE chrome — dark warm neutral around cards */
+  --on-dark:#E8DAC6;   /* default text directly on --page-bg */
+  --ink:#1A1714;       /* deep type for crisp contrast inside cards */
   --muted:#8A8278;     /* secondary type / icons in drawer */
   --faint:#B8B0A4;     /* placeholders, helper text */
   --accent:#1A1714;
