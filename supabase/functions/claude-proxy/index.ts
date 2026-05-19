@@ -96,9 +96,29 @@ async function getOwnerAndLead(authHeader: string | null, leadId: string) {
   return { admin, owner, lead };
 }
 
+// Channel → minimum tier mapping. Free includes email, Pro adds instagram,
+// Business adds whatsapp. Edge function refuses send tools that exceed the
+// owner's current plan with a clear upgrade message.
+const CHANNEL_MIN_TIER: Record<string, string> = {
+  email: "free",
+  instagram: "pro",
+  whatsapp: "business",
+};
+const TIER_RANK: Record<string, number> = { free: 0, pro: 1, business: 2 };
+
+function planAllowsChannel(plan: string | undefined, channel: string): boolean {
+  const need = CHANNEL_MIN_TIER[channel];
+  if (!need) return true;
+  return (TIER_RANK[plan ?? "free"] ?? 0) >= (TIER_RANK[need] ?? 0);
+}
+
 function channelsLine(owner: any): string {
   const ch = Array.isArray(owner?.channels) ? owner.channels : [];
   const labelFor = (type: string) => {
+    if (!planAllowsChannel(owner?.plan, type)) {
+      const need = CHANNEL_MIN_TIER[type];
+      return `${type}: 🔒 ${need} tier gerek`;
+    }
     const row = ch.find((c: any) => c.type === type);
     if (!row || row.status !== "connected") return `${type}: bağlı değil`;
     return row.active ? `${type}: aktif` : `${type}: bağlı ama kapalı`;
@@ -107,11 +127,13 @@ function channelsLine(owner: any): string {
 }
 
 function ownerSystemBlock(owner: any) {
+  const plan = owner?.plan ?? "free";
   return `Sahibi: ${owner.business_name}
 Şehir: ${owner.city ?? "—"}
 ICP (hedef kitle): ${owner.icp ?? "—"}
 Sattığı paket: ${owner.package_summary ?? "—"}
 Tercih ettiği ton: ${owner.tone ?? "samimi"}
+Plan: ${plan} (free=email, pro=+instagram, business=+whatsapp)
 Kanal durumu: ${channelsLine(owner)}
 Dil: ${owner.language ?? "tr"}`;
 }
@@ -298,7 +320,8 @@ PRENSİPLER:
 6. Sahibin owner profilinde eksik field varsa (ICP / paket / ton) → proaktif sor, recla_update_owner ile doldur.
 7. Web search'ü düşünmeden tetikle — "internette şu konuda araştır" sorularında ideal.
 8. Karmaşık / hukuki / kapsam-dışı durumda dur, sahibe pas at.
-9. Konuşma sonunu hisset — sahip "kapat" / "yeter" / "şimdilik bu kadar" derse durup özet ver.`;
+9. Konuşma sonunu hisset — sahip "kapat" / "yeter" / "şimdilik bu kadar" derse durup özet ver.
+10. **Plan farkındalığı**: Sahibin planı owner block'unda yazıyor. Free → email; Pro → +Instagram; Business → +WhatsApp. Sahip kilitli kanaldan iş isterse ("WhatsApp'tan at" dese, plan free ise) net açıkla: *"WhatsApp Business tier'de açılıyor. Email ile başlayalım, satış akarken yükseltiriz."* Upgrade'i zorlama, ihtiyaç doğunca öner.`;
 
 const reclaTools: any[] = [
   { type: "web_search_20260209", name: "web_search" },
@@ -624,6 +647,9 @@ async function executeReclaTool(
         // refresh logic yet — when the 1-hour token expires Reader Claud asks
         // the owner to re-bind from Settings. Owner's chat command is the
         // approval; Reader Claud is instructed to ask before calling.
+        if (!planAllowsChannel(ctx.owner?.plan, "email")) {
+          return { content: `Email kanalı bu planda kapalı (plan: ${ctx.owner?.plan ?? "free"}).`, isError: true };
+        }
         const { data: lead } = await ctx.admin
           .from("leads").select("id, email, business_name, contact_name")
           .eq("id", input.lead_id).eq("owner_id", ctx.owner.id).maybeSingle();
@@ -860,7 +886,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
   const admin = createClient(SUPABASE_URL, SERVICE_KEY);
   const { data: owner } = await admin
     .from("owners")
-    .select("id, business_name, icp, package_summary, tone, city, language, channels(type, status, active)")
+    .select("id, business_name, icp, package_summary, tone, city, language, plan, channels(type, status, active)")
     .eq("auth_user_id", user.id).single();
   if (!owner) return err("owner not found");
 

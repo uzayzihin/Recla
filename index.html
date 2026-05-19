@@ -1921,10 +1921,11 @@ function renderSettings(){
     toggleRow("✓", lang.set.queue.t, lang.set.queue.m, S.approvalQueue, v => { S.approvalQueue = v; saveState(); }),
   ]));
 
+  const ownerPlan = window.RECLA?.owner?.plan || "free";
   setList.appendChild(group(lang.set.groupChannels, [
-    channelRow("💬", "WhatsApp",  "whatsapp",  S.channels.whatsapp),
-    channelRow("◎", "Instagram", "instagram", S.channels.instagram),
-    channelRow("✉", "Email",     "email",     S.channels.email),
+    channelRow("✉", "Email",     "email",     S.channels.email,     ownerPlan),
+    channelRow("◎", "Instagram", "instagram", S.channels.instagram, ownerPlan),
+    channelRow("💬", "WhatsApp",  "whatsapp",  S.channels.whatsapp,  ownerPlan),
   ]));
 
   setList.appendChild(group(lang.set.groupProfile, [
@@ -2017,8 +2018,19 @@ function selectRow(icon, title, value, options, onChange){
   return row;
 }
 
-function channelRow(icon, title, type, state){
+// Tier → channel access. Edge function enforces the same mapping; this is
+// purely cosmetic gating so Free owners see Instagram/WhatsApp locked with
+// an upgrade prompt instead of a working "Bağla" button.
+const CHANNEL_MIN_TIER = { email: "free", instagram: "pro", whatsapp: "business" };
+const TIER_RANK = { free: 0, pro: 1, business: 2 };
+function planAllowsChannel(plan, type){
+  const need = CHANNEL_MIN_TIER[type] || "free";
+  return (TIER_RANK[plan ?? "free"] ?? 0) >= (TIER_RANK[need] ?? 0);
+}
+
+function channelRow(icon, title, type, state, ownerPlan){
   // Channel row: separates "connection exists" from "currently active".
+  // - locked       → 🔒 + required tier badge; click opens upgrade prompt
   // - disconnected → [Bağla] button (provider OAuth/signup; placeholder for now)
   // - connected    → toggle (active on/off) without tearing down the binding
   // - pending      → "Bekliyor" label (e.g. Meta App Review queue)
@@ -2033,6 +2045,20 @@ function channelRow(icon, title, type, state){
   const meta = row.querySelector("[data-meta]");
   const status = state?.status || "disconnected";
   const active = !!state?.active;
+
+  if(!planAllowsChannel(ownerPlan, type)){
+    const need = CHANNEL_MIN_TIER[type] || "pro";
+    meta.textContent = `🔒 ${need.charAt(0).toUpperCase()}${need.slice(1)} tier`;
+    const btn = el("button", "chip");
+    btn.textContent = "Yükselt";
+    btn.style.padding = "5px 10px";
+    btn.style.fontSize = "12px";
+    btn.style.opacity = "0.7";
+    btn.onclick = () => alert(`${title} kanalı ${need} tier'de açılıyor. Şu an Free'desiniz. Plan yükseltme akışı yakında.`);
+    row.appendChild(btn);
+    row.style.opacity = "0.65";
+    return row;
+  }
 
   if(status === "connected"){
     const setMeta = (on) => { meta.textContent = on ? "Bağlı, aktif" : "Bağlı, kapalı"; };
