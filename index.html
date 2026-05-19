@@ -780,6 +780,32 @@ input{outline:none}
 .rc-mark[data-mode="error"]::after    { content: '×'; opacity: 0.85; color: #C13030; }
 .rc-mark[data-mode="sleep"]::after    { content: 'z'; opacity: 0.4; font-style: italic; }
 
+/* Pricing screen — Reyhan'a satış için tier comparison */
+.screen[data-screen="pricing"] { background: var(--bg); }
+.pricing { display: flex; flex-direction: column; height: 100%; padding: 0; overflow-y: auto; }
+.pricing__header { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--hairline); position: sticky; top: 0; background: var(--bg); z-index: 2; }
+.pricing__title { flex: 1; text-align: center; font: 600 16px/1.2 'Inter',sans-serif; color: var(--ink); }
+.pricing__lede { padding: 18px 20px 12px; font: 400 14px/1.5 'Inter',sans-serif; color: var(--muted); text-align: center; }
+.pricing__grid { display: grid; grid-template-columns: 1fr; gap: 14px; padding: 10px 16px 24px; }
+@media (min-width: 760px) { .pricing__grid { grid-template-columns: repeat(3, 1fr); max-width: 1080px; margin: 0 auto; } }
+.pricing__card { position: relative; background: var(--surface); border: 1px solid var(--hairline-2); border-radius: 18px; padding: 22px 18px; display: flex; flex-direction: column; }
+.pricing__card--featured { border-color: var(--ink); border-width: 2px; }
+.pricing__badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 4px 12px; border-radius: 99px; font: 700 10px/1 'Inter',sans-serif; letter-spacing: .08em; }
+.pricing__name { font: 600 16px/1 'Inter',sans-serif; color: var(--ink); margin-bottom: 6px; }
+.pricing__price { font: 700 30px/1 'Fraunces',Georgia,serif; color: var(--ink); margin-bottom: 4px; }
+.pricing__price span { font: 500 13px/1 'Inter',sans-serif; color: var(--muted); margin-left: 4px; }
+.pricing__channels { font: 500 12.5px/1.4 'Inter',sans-serif; color: var(--muted); margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--hairline); }
+.pricing__feats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.pricing__feats li { font: 400 12.5px/1.4 'Inter',sans-serif; color: var(--ink); padding-left: 18px; position: relative; }
+.pricing__feats li::before { content: '✓'; position: absolute; left: 0; color: var(--muted); font-weight: 700; }
+.pricing__cta { margin-top: 18px; background: var(--ink); color: var(--bg); border: 0; border-radius: 12px; padding: 12px 18px; font: 600 14px/1 'Inter',sans-serif; cursor: pointer; transition: background .15s ease, transform .1s ease; font-family: inherit; }
+.pricing__cta:hover { background: #0F0D0A; }
+.pricing__cta:active { transform: scale(.98); }
+.pricing__cta--alt { background: var(--bg); color: var(--ink); border: 1px solid var(--hairline-2); }
+.pricing__cta--alt:hover { background: var(--surface-2); }
+.pricing__foot { padding: 0 20px 28px; font: 400 12px/1.5 'Inter',sans-serif; color: var(--muted); text-align: center; }
+.pricing__foot a { color: var(--ink); }
+
 /* Reader Claud welcome bubble — proaktif karşılama + suggestion chips */
 .rc-welcome { max-width: 86%; }
 .rc-welcome__hi { font-size: 14px; line-height: 1.4; color: var(--ink); margin-bottom: 12px; }
@@ -1161,6 +1187,67 @@ input{outline:none}
           </div>
           <div class="sys__lede">Reader Claud'un sahası — değiştir, hero ve robotlar otomatik uyarlanır.</div>
           <div class="sys__grid" id="sysGrid"></div>
+        </div>
+      </section>
+
+      <!-- Pricing — public landing for Reyhan-type SMB owners. Reachable
+           via #/pricing hash; doesn't require auth so prospects can read
+           tiers before clicking Google ile devam. -->
+      <section class="screen" data-screen="pricing">
+        <div class="pricing">
+          <div class="pricing__header">
+            <button class="iconbtn" data-back aria-label="Geri">
+              <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="pricing__title">Recla planları</div>
+            <div style="width:40px"></div>
+          </div>
+          <div class="pricing__lede">İşletmenizin büyüklüğüne göre seçin. Sıfır risk başlayın, müşteri arttıkça yükseltin.</div>
+          <div class="pricing__grid">
+            <div class="pricing__card" data-tier="free">
+              <div class="pricing__name">Free</div>
+              <div class="pricing__price">$0<span>/ay</span></div>
+              <div class="pricing__channels">Email</div>
+              <ul class="pricing__feats">
+                <li>Reader Claud kurulum + plan</li>
+                <li>Lead arama (Google Places)</li>
+                <li>Sahibin Gmail'inden gönderim</li>
+                <li>Şeffaf onay kuyruğu</li>
+                <li>Sınırsız chat</li>
+              </ul>
+              <button class="pricing__cta pricing__cta--alt" data-pricing-cta="free">Hemen başla</button>
+            </div>
+            <div class="pricing__card pricing__card--featured" data-tier="pro">
+              <div class="pricing__badge">EN POPÜLER</div>
+              <div class="pricing__name">Pro</div>
+              <div class="pricing__price">$19<span>/ay</span></div>
+              <div class="pricing__channels">Email + Instagram</div>
+              <ul class="pricing__feats">
+                <li>Free'deki her şey</li>
+                <li>Instagram DM (Meta Business)</li>
+                <li>Görsel pazarda geniş erişim</li>
+                <li>Aynı plan, daha fazla kanal</li>
+                <li>Anthropic API bizim</li>
+              </ul>
+              <button class="pricing__cta" data-pricing-cta="pro">Pro'ya yükselt</button>
+            </div>
+            <div class="pricing__card" data-tier="business">
+              <div class="pricing__name">Business</div>
+              <div class="pricing__price">$79<span>/ay</span></div>
+              <div class="pricing__channels">Email + Instagram + WhatsApp</div>
+              <ul class="pricing__feats">
+                <li>Pro'daki her şey</li>
+                <li>WhatsApp (360dialog dahil)</li>
+                <li>Türkiye'nin %95 mesajlaşma kanalı</li>
+                <li>Esnafa direkt ulaşım</li>
+                <li>Premium öncelikli destek</li>
+              </ul>
+              <button class="pricing__cta" data-pricing-cta="business">Business'a geç</button>
+            </div>
+          </div>
+          <div class="pricing__foot">
+            <p>v1 pilot dönemi — Free ve Pro test kullanıcılarına açık. Business için <a href="mailto:uzayzihin@gmail.com">iletişime geçin</a>.</p>
+          </div>
         </div>
       </section>
 
@@ -2642,10 +2729,31 @@ function el(tag, cls){
   const skip = params.get("skip") === "1";
   const forced = params.get("screen");
   if(forced){ showScreen(forced); return; }
+  // #/pricing landing — public, no auth required
+  if(location.hash === "#/pricing"){ showScreen("pricing"); return; }
   // Onboarding wizard removed — Claude handles first-time setup conversationally
   // via the recla_update_owner tool when the owner row has missing fields.
   showScreen("home");
 })();
+
+// Hash-based routing for public pages (only #/pricing for now)
+window.addEventListener("hashchange", () => {
+  if(location.hash === "#/pricing") showScreen("pricing");
+  else if(location.hash === "" || location.hash === "#") showScreen("home");
+});
+
+// Pricing CTA wiring — Free → sign in, Pro/Business → contact
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest && e.target.closest("[data-pricing-cta]");
+  if(!btn) return;
+  const tier = btn.dataset.pricingCta;
+  if(tier === "free"){
+    location.hash = "#/connect";
+  } else {
+    const subject = encodeURIComponent(`Recla ${tier === "pro" ? "Pro" : "Business"} yükseltme talebi`);
+    location.href = `mailto:uzayzihin@gmail.com?subject=${subject}`;
+  }
+});
 </script>
 <!-- =========================================================
      Live wiring — Supabase auth + owner hydration.
@@ -2859,7 +2967,12 @@ function el(tag, cls){
       if (!session) {
         // Production UX: no session → auto-open Google sign-in modal.
         // Owner doesn't need to know about Supabase; just see "Google ile devam".
-        if (location.hash !== '#/connect') location.hash = '#/connect';
+        // Exception: public pages like #/pricing should NOT bounce to /connect,
+        // they're meant to be browseable without an account.
+        const publicHashes = new Set(['#/pricing']);
+        if (!publicHashes.has(location.hash) && location.hash !== '#/connect') {
+          location.hash = '#/connect';
+        }
         return;
       }
 
