@@ -842,6 +842,37 @@ input{outline:none}
 .rc-plan__cta:hover:not(:disabled){background:rgba(232,218,198,0.85)}
 .rc-plan__cta:active{transform:scale(.98)}
 .rc-plan__cta:disabled{cursor:default;opacity:.85}
+#rc-drawer-sheet{position:fixed;inset:0;z-index:9998;display:flex;align-items:flex-end;justify-content:center;animation:rcUpIn .25s ease}
+#rc-drawer-sheet .rc-ds__backdrop{position:absolute;inset:0;background:rgba(15,12,8,0.55);cursor:pointer}
+#rc-drawer-sheet .rc-ds__sheet{position:relative;background:var(--surface);width:min(520px,calc(100vw - 16px));max-height:calc(100vh - 60px);overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);box-shadow:0 -16px 48px rgba(0,0,0,0.28);animation:rcUpSlide .3s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:640px){#rc-drawer-sheet{align-items:center}#rc-drawer-sheet .rc-ds__sheet{border-radius:20px}}
+#rc-drawer-sheet .rc-ds__close{position:absolute;top:10px;right:12px;background:none;border:0;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;padding:4px 8px;font-family:inherit}
+#rc-drawer-sheet .rc-ds__close:hover{color:var(--ink)}
+#rc-drawer-sheet .rc-ds__head{margin-bottom:14px}
+#rc-drawer-sheet .rc-ds__title{font:600 16px/1.3 'Inter',system-ui,sans-serif;color:var(--ink)}
+#rc-drawer-sheet .rc-ds__loading{padding:24px;text-align:center;color:var(--muted);font:500 13px 'Inter',sans-serif}
+#rc-drawer-sheet .rc-rep__section{margin-bottom:16px}
+#rc-drawer-sheet .rc-rep__section:last-child{margin-bottom:0}
+#rc-drawer-sheet .rc-rep__section-title{font:600 12px/1.3 'Inter',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+#rc-drawer-sheet .rc-rep__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#rc-drawer-sheet .rc-rep__stat{padding:12px;background:var(--bg);border:1px solid var(--hairline);border-radius:12px;text-align:center}
+#rc-drawer-sheet .rc-rep__stat-n{font:600 22px/1 'Inter',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+#rc-drawer-sheet .rc-rep__stat-l{margin-top:4px;font:500 11px/1.2 'Inter',sans-serif;color:var(--muted)}
+#rc-drawer-sheet .rc-rep__row{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--hairline);font-size:13px;color:var(--ink)}
+#rc-drawer-sheet .rc-rep__row:last-child{border-bottom:0}
+#rc-drawer-sheet .rc-rep__row-v{font-weight:600;font-variant-numeric:tabular-nums}
+#rc-drawer-sheet .rc-rep__empty{padding:16px 8px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.5}
+#rc-drawer-sheet .rc-rep__foot{margin-top:14px;padding-top:10px;border-top:1px solid var(--hairline);font-size:11px;line-height:1.5;color:var(--muted);text-align:center}
+#rc-drawer-sheet .rc-cust__list{display:flex;flex-direction:column;gap:6px}
+#rc-drawer-sheet .rc-cust__item{padding:10px 12px;background:var(--bg);border:1px solid var(--hairline);border-radius:11px}
+#rc-drawer-sheet .rc-cust__item--btn{display:block;width:100%;text-align:left;cursor:pointer;font-family:inherit;color:inherit}
+#rc-drawer-sheet .rc-cust__item--btn:hover{background:var(--surface-2)}
+#rc-drawer-sheet .rc-cust__head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+#rc-drawer-sheet .rc-cust__name{font:500 13px/1.3 'Inter',sans-serif;color:var(--ink)}
+#rc-drawer-sheet .rc-cust__score{font:600 11px/1 'Inter',sans-serif;color:var(--ink);background:var(--accent-soft);padding:3px 7px;border-radius:99px;font-variant-numeric:tabular-nums}
+#rc-drawer-sheet .rc-cust__score--tag{background:var(--hairline-2);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+#rc-drawer-sheet .rc-cust__meta{font:400 11.5px/1.3 'Inter',sans-serif;color:var(--muted)}
+
 #rc-upgrade-sheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;animation:rcUpIn .25s ease}
 @keyframes rcUpIn{from{opacity:0}to{opacity:1}}
 #rc-upgrade-sheet .rc-up__backdrop{position:absolute;inset:0;background:rgba(15,12,8,0.55);cursor:pointer}
@@ -2278,6 +2309,151 @@ async function connectChannel(type){
   alert(tip);
 }
 
+// Shared drawer sheet primitives — reused by Raporlar, Müşteriler,
+// Reader Claud sheets. Bottom-aligned on mobile, centered on desktop,
+// backdrop dismisses, ESC closes. Sheet contents are filled by caller.
+function _reclaOpenSheet(title, contentHtml, opts){
+  const existing = document.getElementById("rc-drawer-sheet");
+  if(existing) existing.remove();
+  const wrap = document.createElement("div");
+  wrap.id = "rc-drawer-sheet";
+  wrap.innerHTML = `
+    <div class="rc-ds__backdrop" data-close></div>
+    <div class="rc-ds__sheet" role="dialog">
+      <button class="rc-ds__close" data-close aria-label="Kapat">×</button>
+      <div class="rc-ds__head"><div class="rc-ds__title">${title}</div></div>
+      <div class="rc-ds__body">${contentHtml}</div>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+  const close = () => wrap.remove();
+  wrap.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", close));
+  document.addEventListener("keydown", function esc(e){ if(e.key === "Escape"){ close(); document.removeEventListener("keydown", esc); } });
+  if(opts?.onMount) opts.onMount(wrap);
+  return wrap;
+}
+
+async function showReportsSheet(){
+  const sb = window.RECLA?.supabase;
+  const owner = window.RECLA?.owner;
+  if(!sb || !owner){ alert("Önce Google ile giriş yapın."); return; }
+  const sheet = _reclaOpenSheet("📊 Raporlar", `<div class="rc-ds__loading">Yükleniyor…</div>`);
+  const body = sheet.querySelector(".rc-ds__body");
+
+  // Fetch in parallel
+  const [counters, leads, msgs] = await Promise.all([
+    sb.from("daily_counters").select("today_reached, today_replies").eq("owner_id", owner.id).maybeSingle().then(r => r.data || {}),
+    sb.from("leads").select("status", { count: "exact", head: false }).eq("owner_id", owner.id),
+    sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "out"),
+  ]);
+  // Group leads by status
+  const buckets = {};
+  for(const l of (leads.data || [])) buckets[l.status] = (buckets[l.status] || 0) + 1;
+  const statusOrder = ["discovered","qualified","queued","reached","replied","in_conversation","booked","won","lost","rejected"];
+  const statusLabels = {
+    discovered:"Bulundu", qualified:"Skorlandı", queued:"Kuyrukta", reached:"Ulaşıldı",
+    replied:"Cevap geldi", in_conversation:"Görüşüyor", booked:"Randevu", won:"Kazanıldı", lost:"Kaybedildi", rejected:"Reddedildi",
+  };
+  const leadRows = statusOrder
+    .filter(s => buckets[s])
+    .map(s => `<div class="rc-rep__row"><span class="rc-rep__row-k">${statusLabels[s]}</span><span class="rc-rep__row-v">${buckets[s]}</span></div>`)
+    .join("");
+
+  body.innerHTML = `
+    <div class="rc-rep__section">
+      <div class="rc-rep__section-title">Bugün</div>
+      <div class="rc-rep__grid">
+        <div class="rc-rep__stat"><div class="rc-rep__stat-n">${counters.today_reached ?? 0}</div><div class="rc-rep__stat-l">ulaşıldı</div></div>
+        <div class="rc-rep__stat"><div class="rc-rep__stat-n">${counters.today_replies ?? 0}</div><div class="rc-rep__stat-l">cevap</div></div>
+        <div class="rc-rep__stat"><div class="rc-rep__stat-n">${msgs.count ?? 0}</div><div class="rc-rep__stat-l">toplam gönderim</div></div>
+      </div>
+    </div>
+    <div class="rc-rep__section">
+      <div class="rc-rep__section-title">Lead durumu</div>
+      ${leadRows || `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "Kadıköy'de tavukçu ara" deyin.</div>`}
+    </div>
+    <div class="rc-rep__foot">Detay rapor için Reader Claud'a "bu haftaki performans" yazın → Excel/Google Sheets özeti üretir (v1.5).</div>
+  `;
+}
+
+async function showCustomersSheet(){
+  const sb = window.RECLA?.supabase;
+  const owner = window.RECLA?.owner;
+  if(!sb || !owner){ alert("Önce Google ile giriş yapın."); return; }
+  const sheet = _reclaOpenSheet("👥 Müşteriler", `<div class="rc-ds__loading">Yükleniyor…</div>`);
+  const body = sheet.querySelector(".rc-ds__body");
+  const { data: leads } = await sb.from("leads")
+    .select("id, business_name, segment, score, status, phone, district")
+    .eq("owner_id", owner.id)
+    .order("score", { ascending: false })
+    .limit(50);
+  if(!leads || leads.length === 0){
+    body.innerHTML = `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "${owner.icp ? owner.icp.split('·')[0]?.trim() || 'lead' : 'lead'} ara" yazın.</div>`;
+    return;
+  }
+  const statusLabel = { discovered:"yeni", qualified:"sıcak", queued:"kuyruk", reached:"ulaşıldı", replied:"cevap geldi", in_conversation:"görüşüyor", booked:"randevu", won:"kazanıldı", lost:"kayıp" };
+  body.innerHTML = `
+    <div class="rc-cust__list">
+      ${leads.map(l => `
+        <div class="rc-cust__item">
+          <div class="rc-cust__head">
+            <span class="rc-cust__name">${(l.business_name || '—').replace(/[<>&]/g, '')}</span>
+            <span class="rc-cust__score">${l.score ?? 0}</span>
+          </div>
+          <div class="rc-cust__meta">${(statusLabel[l.status] || l.status)} · ${l.district || '—'} · ${l.phone || 'telefon yok'}</div>
+        </div>
+      `).join("")}
+    </div>
+    <div class="rc-rep__foot">${leads.length} lead listede. Detay için Reader Claud chat'inde lead adını yazın.</div>
+  `;
+}
+
+async function showRobotsSheet(){
+  const sb = window.RECLA?.supabase;
+  const owner = window.RECLA?.owner;
+  if(!sb || !owner){ alert("Önce Google ile giriş yapın."); return; }
+  const sheet = _reclaOpenSheet("🤖 Reader Claud", `<div class="rc-ds__loading">Yükleniyor…</div>`);
+  const body = sheet.querySelector(".rc-ds__body");
+  // Recla v1: every plan-draft chat_session counts as a "robot". Older
+  // generic sessions show as draft conversations.
+  const { data: sessions } = await sb.from("chat_sessions")
+    .select("id, title, created_at, updated_at")
+    .eq("owner_id", owner.id)
+    .order("updated_at", { ascending: false })
+    .limit(50);
+  if(!sessions || sessions.length === 0){
+    body.innerHTML = `<div class="rc-rep__empty">Henüz robot yok. İlk plan onayladığınızda burada görünecek.</div>`;
+    return;
+  }
+  body.innerHTML = `
+    <div class="rc-cust__list">
+      ${sessions.map(s => {
+        const isPlan = (s.title || '').startsWith('Plan:');
+        const label = isPlan ? 'plan' : 'sohbet';
+        const title = (s.title || 'Yeni sohbet').replace(/[<>&]/g, '');
+        const time = new Date(s.updated_at || s.created_at).toLocaleString('tr-TR', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+        return `<button class="rc-cust__item rc-cust__item--btn" data-sid="${s.id}">
+          <div class="rc-cust__head">
+            <span class="rc-cust__name">${title}</span>
+            <span class="rc-cust__score rc-cust__score--tag">${label}</span>
+          </div>
+          <div class="rc-cust__meta">${time}</div>
+        </button>`;
+      }).join("")}
+    </div>
+  `;
+  body.querySelectorAll('[data-sid]').forEach(b => {
+    b.addEventListener('click', async () => {
+      const sid = b.dataset.sid;
+      if (typeof window.setReclaSessionId === 'function') window.setReclaSessionId(sid);
+      if (typeof window.loadSessionIntoHome === 'function') await window.loadSessionIntoHome(sid);
+      if (typeof window.showScreen === 'function') window.showScreen('home');
+      const sh = document.getElementById('rc-drawer-sheet');
+      if (sh) sh.remove();
+    });
+  });
+}
+
 // Tier-comparison sheet shown when the owner taps a 🔒 locked channel.
 // Renders inline (no markup needed in body) — fades in over a backdrop,
 // dismissed by tapping the backdrop or the close button.
@@ -3609,14 +3785,11 @@ function el(tag, cls){
         // Owner picks a past session or taps "+ Yeni sohbet" → home loads.
         if (typeof window.showScreen === 'function') window.showScreen('chats');
       } else if (target === 'raporlar') {
-        // Google Sheets reports — v1.5 scope, placeholder for now
-        alert("Raporlar (Google Sheets) v1.5'te geliyor. Reader Claud'a 'bu haftaki performansı excel olarak ver' yazınca n8n Google Sheets API ile rapor üretip link döndürecek.");
+        showReportsSheet();
       } else if (target === 'robots') {
-        // Active/passive Recla robots list — v1.5 scope
-        alert("Reader Claud robotları — v1.5'te aktif/pasif robot listesi gelecek. Her robot = bir kampanya/segment/iş. Şimdilik tek robot: ana Reader Claud sohbeti.");
+        showRobotsSheet();
       } else if (target === 'customers') {
-        // Recla-buyer pipeline (Dispatch) — v1.5
-        alert("Müşteriler — Recla'yı satın almak isteyen lead pipeline'ı. v1.5'te Reader Claud'un sahibe getirdiği müşteriler burada listelenecek.");
+        showCustomersSheet();
       } else if (target === 'systems') {
         // v1: Sistemler locked. Sistem switcher v1.5+ scope.
         alert("Sistemler 🔒 — v1.5'te açılıyor. Recla Reels / SEO / Web / Reklam / Consultant arası geçiş yapabileceksin.");
