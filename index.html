@@ -956,7 +956,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 @keyframes rcSubBreathe{0%,100%{opacity:.55}50%{opacity:.85}}
 .rc-hero-sub{animation:rcSubBreathe 5s ease-in-out infinite}
 .rc-hero.is-collapsed .rc-hero-sub{animation:none}
-.rc-stream .rc-error{align-self:center;font-size:12px;color:#c0392b;padding:6px 12px;background:rgba(192,57,43,.08);border-radius:8px}
+.rc-stream .rc-error{align-self:center;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:88%;font-size:12px;color:#c0392b;padding:8px 14px;background:rgba(192,57,43,.08);border-radius:10px;line-height:1.45}
+.rc-stream .rc-error__retry{background:#c0392b;color:#fff;border:0;padding:5px 11px;border-radius:7px;font:600 11.5px 'Inter',system-ui,sans-serif;cursor:pointer;font-family:inherit;letter-spacing:.02em}
+.rc-stream .rc-error__retry:hover{background:#a8281f}
+.rc-stream .rc-error__retry:active{transform:scale(.97)}
 
 /* Plan card — Reader Claud's onboarding output (atkı bere şal → plan).
    Mono-styled, single "Onayla & Çalıştır" CTA. No edit affordance by
@@ -5898,10 +5901,30 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     return resp.json();
   }
 
-  function appendError(msg) {
+  // Last user message — kept so the retry button can resend without
+  // forcing the owner to retype the entire prompt after a Claude error.
+  let lastUserText = '';
+
+  function appendError(msg, opts = {}) {
     const div = document.createElement('div');
     div.className = 'rc-error';
-    div.textContent = msg;
+    const txt = document.createElement('span');
+    txt.textContent = msg;
+    div.appendChild(txt);
+    // Show "Tekrar dene" if there's a known last prompt to resend.
+    if (opts.retryable !== false && lastUserText) {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'rc-error__retry';
+      retry.textContent = '↻ Tekrar dene';
+      retry.addEventListener('click', () => {
+        if (busy) return;
+        // Remove the error bubble so the stream doesn't pile up
+        div.remove();
+        send(lastUserText);
+      });
+      div.appendChild(retry);
+    }
     stream.appendChild(div);
     stream.scrollTop = stream.scrollHeight;
   }
@@ -5926,7 +5949,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     // and burns a few minutes of Opus + tool time. Refuse early.
     if (_needsOnb && text.trim().length < 12) {
       appendBubble('user', text);
-      appendError("İş tanımınız çok kısa. En az 1-2 cümle yazın — ne sattığınız, kime sattığınız, nereden müşteri bulduğunuz. Örn: \"Teknopark'ta yazılım firması işletiyorum, küçük esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum.\"");
+      appendError("İş tanımınız çok kısa. En az 1-2 cümle yazın — ne sattığınız, kime sattığınız, nereden müşteri bulduğunuz. Örn: \"Teknopark'ta yazılım firması işletiyorum, küçük esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum.\"", { retryable: false });
       input.value = '';
       busy = false;
       sendBtn.disabled = false;
@@ -5937,6 +5960,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     sendBtn.disabled = true;
     hero?.classList.add('is-collapsed');
     appendBubble('user', text);
+    lastUserText = text; // Remember for retry-after-error
     input.value = '';
     window.setReclaGlyphMode?.('thinking', { sticky: true });
 
