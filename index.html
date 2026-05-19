@@ -1120,6 +1120,20 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-pwa-hint .rc-pwa__close{background:none;border:0;color:var(--bg);font-size:20px;line-height:1;padding:4px 6px;cursor:pointer;opacity:.6;font-family:inherit;flex-shrink:0}
 #rc-pwa-hint .rc-pwa__close:hover{opacity:1}
 
+/* Toast host + entries */
+#rc-toast-host{position:fixed;z-index:10001;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none;font-family:'Inter',system-ui,sans-serif;max-width:calc(100vw - 24px)}
+.rc-toast{pointer-events:auto;display:flex;align-items:center;gap:9px;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:11px;font:500 13px/1.35 'Inter',sans-serif;min-width:200px;max-width:380px;box-shadow:0 12px 32px rgba(0,0,0,.22);animation:rcToastIn .25s cubic-bezier(.2,.8,.2,1)}
+.rc-toast--success{background:#1d6b3a}
+.rc-toast--error{background:#a8281f}
+.rc-toast--info{background:var(--ink)}
+.rc-toast__icon{font-size:14px;font-weight:700;line-height:1;flex-shrink:0;width:16px;text-align:center}
+.rc-toast__msg{flex:1;color:inherit}
+.rc-toast__close{background:none;border:0;color:inherit;font-size:18px;line-height:1;padding:2px 6px;opacity:.6;cursor:pointer;font-family:inherit;flex-shrink:0}
+.rc-toast__close:hover{opacity:1}
+.rc-toast--out{animation:rcToastOut .26s ease forwards}
+@keyframes rcToastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes rcToastOut{to{opacity:0;transform:translateX(20px)}}
+
 #rc-upgrade-sheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;animation:rcUpIn .25s ease}
 @keyframes rcUpIn{from{opacity:0}to{opacity:1}}
 #rc-upgrade-sheet .rc-up__backdrop{position:absolute;inset:0;background:rgba(15,12,8,0.55);cursor:pointer}
@@ -2676,7 +2690,7 @@ function _reclaOpenSheet(title, contentHtml, opts){
 async function showReportsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
-  if(!sb || !owner){ alert("Önce Google ile giriş yapın."); return; }
+  if(!sb || !owner){ rcToast("Önce Google ile giriş yapın.", "info"); return; }
   const sheet = _reclaOpenSheet("📊 Raporlar", `<div class="rc-ds__loading">Yükleniyor…</div>`);
   const body = sheet.querySelector(".rc-ds__body");
 
@@ -2767,7 +2781,7 @@ async function showReportsSheet(){
 async function showCustomersSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
-  if(!sb || !owner){ alert("Önce Google ile giriş yapın."); return; }
+  if(!sb || !owner){ rcToast("Önce Google ile giriş yapın.", "info"); return; }
   const sheet = _reclaOpenSheet("👥 Müşteriler", `<div class="rc-ds__loading">Yükleniyor…</div>`);
   const body = sheet.querySelector(".rc-ds__body");
 
@@ -2994,7 +3008,7 @@ async function showCustomersSheet(){
 async function showApprovalsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
-  if(!sb || !owner){ alert("Önce Google ile giriş yapın."); return; }
+  if(!sb || !owner){ rcToast("Önce Google ile giriş yapın.", "info"); return; }
   const sheet = _reclaOpenSheet("📤 Onay Kuyruğu", `<div class="rc-ds__loading">Yükleniyor…</div>`);
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -3090,8 +3104,8 @@ async function showApprovalsSheet(){
         const batchId = btn.dataset.reject;
         if (!confirm('Bu batch iptal edilsin mi? Mesajlar gönderilmeyecek.')) return;
         const { error } = await sb.from('batches').update({ status: 'cancelled' }).eq('id', batchId).eq('owner_id', owner.id);
-        if (error) alert('İptal başarısız: ' + error.message);
-        else renderQueue();
+        if (error) rcToast('İptal başarısız: ' + error.message, 'error');
+        else { rcToast('Batch iptal edildi.', 'success'); renderQueue(); }
       });
     });
 
@@ -3116,10 +3130,10 @@ async function showApprovalsSheet(){
         actionsRow.querySelector('[data-cancel-edit]').addEventListener('click', () => renderQueue());
         actionsRow.querySelector('[data-save-edit]').addEventListener('click', async () => {
           const newBody = ta.value.trim();
-          if (!newBody) { alert('Mesaj boş olamaz. Atlamak için "Bu mesajı atla" kullanın.'); return; }
+          if (!newBody) { rcToast('Mesaj boş olamaz. Atlamak için "Bu mesajı atla" kullanın.', 'error'); return; }
           const { error } = await sb.from('messages').update({ content: newBody }).eq('id', msgId).eq('owner_id', owner.id);
-          if (error) alert('Kaydedilemedi: ' + error.message);
-          else renderQueue();
+          if (error) rcToast('Kaydedilemedi: ' + error.message, 'error');
+          else { rcToast('Mesaj güncellendi.', 'success'); renderQueue(); }
         });
       });
     });
@@ -3130,8 +3144,8 @@ async function showApprovalsSheet(){
         const msgId = btn.dataset.skip;
         if (!confirm('Bu lead\'e mesaj gönderilmesin mi? (Batch\'in geri kalanı gidecek.)')) return;
         const { error } = await sb.from('messages').update({ status: 'failed' }).eq('id', msgId).eq('owner_id', owner.id);
-        if (error) alert('Atlanamadı: ' + error.message);
-        else renderQueue();
+        if (error) rcToast('Atlanamadı: ' + error.message, 'error');
+        else { rcToast('Mesaj atlandı, batch\'in geri kalanı gönderilecek.', 'success'); renderQueue(); }
       });
     });
   }
@@ -3144,7 +3158,7 @@ async function showApprovalsSheet(){
 async function showSettingsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
-  if(!sb || !owner){ alert("Önce Google ile giriş yapın."); return; }
+  if(!sb || !owner){ rcToast("Önce Google ile giriş yapın.", "info"); return; }
   const sheet = _reclaOpenSheet("⚙️ Ayarlar", `<div class="rc-ds__loading">Yükleniyor…</div>`);
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -3277,6 +3291,37 @@ async function showSettingsSheet(){
   });
 }
 
+// ─── Toast notifications ────────────────────────────────────────────────
+// Modal alert'lere ihtiyaç olmayan durumlarda yumuşak bir slide-in
+// banner: success / error / info. Sağ alt köşede yığılır, 3sn'de
+// kendiliğinden gider. confirm() ve veri girişi gerektiren durumlarda
+// modal/sheet hâlâ devam, toast sadece bilgilendirme için.
+function rcToast(message, kind = 'info', opts = {}) {
+  let host = document.getElementById('rc-toast-host');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'rc-toast-host';
+    document.body.appendChild(host);
+  }
+  const t = document.createElement('div');
+  t.className = `rc-toast rc-toast--${kind}`;
+  t.innerHTML = `
+    <span class="rc-toast__icon" aria-hidden="true">${({success:'✓', error:'✗', info:'•'})[kind] || '•'}</span>
+    <span class="rc-toast__msg"></span>
+    <button class="rc-toast__close" aria-label="Kapat">×</button>
+  `;
+  t.querySelector('.rc-toast__msg').textContent = String(message);
+  host.appendChild(t);
+  const close = () => {
+    t.classList.add('rc-toast--out');
+    setTimeout(() => t.remove(), 260);
+  };
+  t.querySelector('.rc-toast__close').addEventListener('click', close);
+  setTimeout(close, opts.duration ?? 3200);
+  return t;
+}
+window.rcToast = rcToast;
+
 // ─── PWA install hint ───────────────────────────────────────────────────
 // iOS Safari has no JS install prompt — show a soft hint banner once,
 // owner can dismiss permanently. Android: beforeinstallprompt → custom
@@ -3385,7 +3430,7 @@ document.addEventListener('DOMContentLoaded', () => {
 async function showRobotsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
-  if(!sb || !owner){ alert("Önce Google ile giriş yapın."); return; }
+  if(!sb || !owner){ rcToast("Önce Google ile giriş yapın.", "info"); return; }
   const sheet = _reclaOpenSheet("🤖 Reader Claud", `<div class="rc-ds__loading">Yükleniyor…</div>`);
   const body = sheet.querySelector(".rc-ds__body");
   // Recla v1: every plan-draft chat_session counts as a "robot". Older
@@ -3477,7 +3522,7 @@ function showUpgradeSheet(requiredTier, channelType){
   const close = () => wrap.remove();
   wrap.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", close));
   wrap.querySelector("[data-upgrade]").addEventListener("click", () => {
-    alert(`Yükseltme talebi alındı: ${requiredTier} tier (${channelLabel} için). Sahip iletişime geçecek.`);
+    rcToast(`Yükseltme talebi alındı: ${requiredTier} tier (${channelLabel} için). Sahip iletişime geçecek.`, 'success', { duration: 4500 });
     close();
   });
 }
@@ -3499,7 +3544,7 @@ async function startEmailBinding(sb){
   });
   if(error){
     localStorage.removeItem("recla.binding");
-    alert("OAuth başlatılamadı: " + error.message);
+    rcToast("OAuth başlatılamadı: " + error.message, 'error');
   }
   // On success the browser navigates to Google; we never reach this point.
 }
@@ -3606,7 +3651,7 @@ document.addEventListener("click", async (e) => {
 function openUpgradeRequestModal(targetTier) {
   const R = window.RECLA;
   const owner = R?.owner;
-  if (!owner) { alert("Önce giriş yapın."); return; }
+  if (!owner) { rcToast("Önce giriş yapın.", 'info'); return; }
   const tierLabel = ({ pro: "Pro ($19/ay)", business: "Business ($79/ay)" })[targetTier] || targetTier;
   const channelsLine = ({
     pro: "Email + Instagram DM",
@@ -3878,7 +3923,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
           await applyChannelBinding(binding, sess, sb);
         } catch (e) {
           console.warn('[recla] channel binding apply failed', e);
-          alert('Bağlama kaydedilemedi: ' + (e?.message || e));
+          rcToast('Bağlama kaydedilemedi: ' + (e?.message || e), 'error');
         }
       });
 
@@ -4133,7 +4178,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       const settingsActive = document.querySelector('.screen[data-screen="settings"].is-active');
       if(settingsActive) window.renderSettings();
     }
-    alert((type === 'email' ? 'Email' : type) + ' bağlandı.');
+    rcToast((type === 'email' ? 'Email' : type) + ' bağlandı.', 'success');
   }
 
   // New SW activated → the network-first fetch already brought us fresh
@@ -4827,7 +4872,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       await openThread(currentLeadId); // re-render with new status
     } catch (e) {
       console.error('[recla] set status', e);
-      alert(`Status güncellenemedi: ${e.message}`);
+      rcToast(`Status güncellenemedi: ${e.message}`, 'error');
     }
   }
 
@@ -5009,7 +5054,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         showSettingsSheet();
       } else if (target === 'systems') {
         // v1: Sistemler locked. Sistem switcher v1.5+ scope.
-        alert("Sistemler 🔒 — v1.5'te açılıyor. Recla Reels / SEO / Web / Reklam / Consultant arası geçiş yapabileceksin.");
+        rcToast("Sistemler v1.5'te açılıyor — Reels / SEO / Web / Reklam / Consultant arası geçiş yapabileceksin.", 'info', { duration: 4000 });
       } else if (typeof window.showScreen === 'function') {
         window.showScreen(target);
       } else {
@@ -5028,7 +5073,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     close();
     const scanBtn = document.getElementById('rc-scan');
     if (scanBtn) scanBtn.click();
-    else { alert("Yeni iş için önce Google ile giriş yap."); location.hash = '#/connect'; }
+    else { rcToast("Yeni iş için önce Google ile giriş yap.", 'info'); location.hash = '#/connect'; }
   });
 
   // Populate user info + recents + badge from Supabase (live mode only)
@@ -5121,7 +5166,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       if (rc === 'scan') {
         const scanBtn = document.getElementById('rc-scan');
         if (scanBtn) scanBtn.click();
-        else { alert("Önce Google ile giriş yap."); location.hash = '#/connect'; }
+        else { rcToast("Önce Google ile giriş yap.", 'info'); location.hash = '#/connect'; }
       } else if (rc === 'convos') {
         if (window.RECLA?._openSheet) window.RECLA._openSheet();
         else {
@@ -6007,7 +6052,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 
   // Plus button — placeholder for "Add to chat" sheet (v1.5)
   $('rc-plus')?.addEventListener('click', () => {
-    alert("'+' menüsü v1.5'te gelecek (dosya ekle, hızlı eylemler, web search toggle). Şu an sadece konuş — Claude tool'ları otomatik kullanır.");
+    rcToast("'+' menüsü v1.5'te gelecek (dosya ekle, hızlı eylemler). Şu an sadece konuş — Claude tool'ları otomatik kullanır.", 'info', { duration: 4500 });
   });
 })();
 </script>
