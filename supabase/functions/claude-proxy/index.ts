@@ -1452,7 +1452,58 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
           controller.close();
           return;
         }
-        send("plan_ready", { plan, business });
+        // Persist each plan generation as a chat_session + 2 messages so:
+        //  - Owner can browse multiple plan drafts in Chats listesi
+        //  - Refresh doesn't lose work
+        //  - Owner can revisit + ask Reader Claud "this plan but cheaper"
+        //  - Approval is per-card, owner picks the best draft to commit
+        let sessionId: string | null = null;
+        try {
+          const title = `Plan: ${business.slice(0, 50)}`;
+          const { data: sess } = await admin
+            .from("chat_sessions")
+            .insert({ owner_id: owner.id, title })
+            .select("id").single();
+          sessionId = sess?.id ?? null;
+          if (sessionId) {
+            // 1) Owner's product description as the user message
+            await admin.from("chat_messages").insert({
+              owner_id: owner.id,
+              session_id: sessionId,
+              role: "user",
+              content: business,
+            });
+            // 2) Reader Claud's full response text + the plan JSON tucked
+            //    into tool_results so the chat reader can re-render the
+            //    plan card without re-generating.
+            await admin.from("chat_messages").insert({
+              owner_id: owner.id,
+              session_id: sessionId,
+              role: "assistant",
+              content: collected,
+              tool_results: { plan_ready: { plan, business } },
+            });
+          }
+        } catch (_) { /* session/messages persistence is best-effort */ }
+
+        // Also mirror the latest draft into owners.meta so a refresh on
+        // the home screen can re-render the plan card immediately without
+        // needing the owner to open the Chats list. Approved plan path
+        // overwrites this in /onboard/approve.
+        try {
+          const { data: existingOwner } = await admin
+            .from("owners").select("meta").eq("id", owner.id).single();
+          const nextMeta = {
+            ...(existingOwner?.meta || {}),
+            draft_plan: plan,
+            draft_business: business,
+            draft_session_id: sessionId,
+            draft_at: new Date().toISOString(),
+          };
+          await admin.from("owners").update({ meta: nextMeta }).eq("id", owner.id);
+        } catch (_) { /* meta column might not exist on legacy schema — non-fatal */ }
+
+        send("plan_ready", { plan, business, session_id: sessionId });
         send("done", { stop_reason: "plan_ready" });
         send("close", {});
         controller.close();

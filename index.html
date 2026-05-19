@@ -1505,7 +1505,15 @@ async function loadSessionIntoHome(sessionId){
         b.textContent = m.content;
         stream.appendChild(b);
       }
-      // tool/tool_results omitted from history view; still in DB
+      // If this assistant turn carried a plan_ready payload (saved by
+      // /onboard so refresh doesn't lose it), re-render the plan card
+      // right after the text bubble. Owner can revisit any past plan
+      // draft and approve it from there.
+      const planTr = m?.tool_results;
+      const planPayload = planTr && (planTr.plan_ready || planTr.plan);
+      if (planPayload && planPayload.plan && typeof window._reclaAppendPlanCard === 'function') {
+        try { window._reclaAppendPlanCard(planPayload.plan, planPayload.business || ''); } catch (_) {}
+      }
     }
     stream.scrollTop = stream.scrollHeight;
   } catch (e) {
@@ -3811,6 +3819,7 @@ function el(tag, cls){
   // research output gets rendered as a structured card; no edit affordance
   // (owner explicitly asked: "Ben sahibin Reader Claud'dan daha iyi
   // kurabileceğine inanmıyorum").
+  window._reclaAppendPlanCard = (plan, business) => appendPlanCard(plan, business);
   function appendPlanCard(plan, business) {
     if (!plan) return;
     const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
