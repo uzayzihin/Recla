@@ -1694,6 +1694,8 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
       .maybeSingle();
     if (!msg) { errors.push(`${lead.business_name}: draft yok`); continue; }
     if (msg.status === "sent") continue;
+    // Owner skipped this single message in the approval queue UI → don't send.
+    if (msg.status === "failed") continue;
 
     let subject = lead.business_name ? `${lead.business_name} — mesaj` : "Mesaj";
     let bodyText = msg.content as string;
@@ -1839,11 +1841,11 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
       // Caller posts { owner_id, lead_id, channel_id, body, channel_type? }
       const ownerId = body?.owner_id;
       const leadId = body?.lead_id;
-      const txt = body?.body;
+      const txt = body?.body || body?.content;
       if (!ownerId || !leadId || !txt) return err("manual inbound requires owner_id, lead_id, body");
       const { error: insErr } = await admin.from("messages").insert({
         owner_id: ownerId, lead_id: leadId, channel_id: body?.channel_id ?? null,
-        direction: "in", body: txt, status: "delivered",
+        direction: "in", content: txt, status: "delivered",
         provider_message_id: body?.provider_message_id ?? null,
       });
       if (insErr) return err(`insert failed: ${insErr.message}`, 500);
@@ -1916,7 +1918,7 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
     lead_id: leadId,
     channel_id: channelId,
     direction: "in",
-    body: text,
+    content: text,
     status: "delivered",
     provider_message_id: providerMsgId,
   });

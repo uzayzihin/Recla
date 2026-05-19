@@ -1038,6 +1038,12 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-aq__approve:disabled{opacity:.6;cursor:default}
 #rc-drawer-sheet .rc-aq__status{margin-top:8px;padding:6px 10px;font:400 11.5px/1.3 'Inter',sans-serif;color:var(--muted);background:var(--surface);border-radius:6px;border:1px solid var(--hairline)}
 #rc-drawer-sheet .rc-aq__foot{font:400 11.5px/1.3 'Inter',sans-serif;color:var(--muted);text-align:center;margin-top:10px}
+#rc-drawer-sheet .rc-aq__msg-row{display:flex;gap:6px;margin-top:6px;justify-content:flex-end}
+#rc-drawer-sheet .rc-aq__msg-edit,#rc-drawer-sheet .rc-aq__msg-skip{background:none;border:1px solid var(--hairline-2);color:var(--muted);padding:4px 9px;border-radius:7px;font:400 11px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
+#rc-drawer-sheet .rc-aq__msg-edit:hover,#rc-drawer-sheet .rc-aq__msg-skip:hover{color:var(--ink);border-color:var(--ink)}
+#rc-drawer-sheet .rc-aq__msg-save{background:var(--ink);color:var(--bg);border:0;padding:4px 11px;border-radius:7px;font:600 11px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
+#rc-drawer-sheet .rc-aq__msg-textarea{width:100%;box-sizing:border-box;min-height:80px;padding:8px 10px;border:1px solid var(--ink);border-radius:6px;font:400 12.5px/1.45 'Inter',sans-serif;color:var(--ink);background:var(--bg);font-family:inherit;resize:vertical}
+#rc-drawer-sheet .rc-aq__msg-textarea:focus{outline:none}
 
 /* Lead detail view inside Müşteriler sheet */
 #rc-drawer-sheet .rc-ld__back{background:none;border:0;color:var(--muted);padding:4px 0;font:500 12.5px 'Inter',sans-serif;cursor:pointer;margin-bottom:10px;font-family:inherit}
@@ -2833,7 +2839,7 @@ async function showCustomersSheet(){
       .eq('id', leadId).eq('owner_id', owner.id).maybeSingle();
     if (!lead) { body.innerHTML = `<div class="rc-rep__empty">Lead bulunamadı.</div>`; return; }
     const { data: msgs } = await sb.from('messages')
-      .select('id, direction, body, created_at, channel_id, channels(name)')
+      .select('id, direction, content, created_at, channel_id, channels(name)')
       .eq('lead_id', leadId).eq('owner_id', owner.id)
       .order('created_at', { ascending: true });
     const statusLabel = { discovered:'yeni', qualified:'sıcak', queued:'kuyruk', reached:'ulaşıldı', replied:'cevap geldi', in_conversation:'görüşüyor', booked:'randevu', won:'kazanıldı', lost:'kayıp' };
@@ -2842,7 +2848,7 @@ async function showCustomersSheet(){
       : (msgs || []).map(m => `
           <div class="rc-aq__msg rc-ld__msg rc-ld__msg--${m.direction === 'in' ? 'inbound' : 'outbound'}">
             <div class="rc-aq__msg-to">${m.direction === 'in' ? '← müşteri' : '→ sizden'} · ${esc(m.channels?.name || 'kanal')} · ${new Date(m.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</div>
-            <div class="rc-aq__msg-body">${esc(m.body || '')}</div>
+            <div class="rc-aq__msg-body">${esc(m.content || '')}</div>
           </div>
         `).join('');
 
@@ -2888,7 +2894,7 @@ async function showCustomersSheet(){
         lead_id: leadId,
         channel_id: channelId,
         direction: 'in',
-        body: txt,
+        content: txt,
         status: 'delivered',
       });
       if (error) { errBox.textContent = error.message; errBox.hidden = false; return; }
@@ -2930,15 +2936,14 @@ async function showApprovalsSheet(){
       return;
     }
 
-    // Each batch → fetch its messages (first 3 for preview).
+    // Each batch → fetch its messages (all, sahip her birini düzenleyebilir).
     const batchHtml = await Promise.all(batches.map(async (b) => {
       const { data: msgs } = await sb.from("messages")
-        .select("id, body, direction, leads(business_name)")
+        .select("id, content, direction, leads(business_name)")
         .eq("batch_id", b.id)
         .eq("direction", "out")
         .limit(50);
       const total = msgs?.length || 0;
-      const preview = (msgs || []).slice(0, 3);
       const channelName = b.channels?.name || b.channel_id || "kanal";
       return `
         <div class="rc-aq__batch" data-batch="${esc(b.id)}">
@@ -2947,13 +2952,16 @@ async function showApprovalsSheet(){
             <div class="rc-aq__meta">${total} mesaj · ${esc(channelName)} · ${new Date(b.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</div>
           </div>
           <div class="rc-aq__msgs">
-            ${preview.map(m => `
-              <div class="rc-aq__msg">
+            ${(msgs || []).map(m => `
+              <div class="rc-aq__msg" data-msg-id="${esc(m.id)}">
                 <div class="rc-aq__msg-to">→ ${esc(m.leads?.business_name || 'lead')}</div>
-                <div class="rc-aq__msg-body">${esc((m.body || '').slice(0, 200))}${(m.body||'').length > 200 ? '…' : ''}</div>
+                <div class="rc-aq__msg-body" data-body data-original="${esc(m.content || '')}">${esc(m.content || '')}</div>
+                <div class="rc-aq__msg-row">
+                  <button class="rc-aq__msg-edit" data-edit="${esc(m.id)}" type="button">Düzenle</button>
+                  <button class="rc-aq__msg-skip" data-skip="${esc(m.id)}" type="button">Bu mesajı atla</button>
+                </div>
               </div>
-            `).join('') || '<div class="rc-aq__empty">Bu batch'te mesaj yok.</div>'}
-            ${total > 3 ? `<div class="rc-aq__more">+${total - 3} mesaj daha…</div>` : ''}
+            `).join('') || '<div class="rc-aq__empty">Bu batch\'te mesaj yok.</div>'}
           </div>
           <div class="rc-aq__actions">
             <button class="rc-aq__reject" data-reject="${esc(b.id)}">İptal</button>
@@ -3006,6 +3014,46 @@ async function showApprovalsSheet(){
         if (!confirm('Bu batch iptal edilsin mi? Mesajlar gönderilmeyecek.')) return;
         const { error } = await sb.from('batches').update({ status: 'cancelled' }).eq('id', batchId).eq('owner_id', owner.id);
         if (error) alert('İptal başarısız: ' + error.message);
+        else renderQueue();
+      });
+    });
+
+    // Per-message edit: turn body span into textarea; save updates messages.body.
+    body.querySelectorAll('[data-edit]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const msgId = btn.dataset.edit;
+        const row = btn.closest('.rc-aq__msg');
+        const bodyEl = row.querySelector('[data-body]');
+        const original = bodyEl.dataset.original || bodyEl.textContent || '';
+        if (row.dataset.editing === '1') return; // already editing
+        row.dataset.editing = '1';
+        bodyEl.innerHTML = `<textarea class="rc-aq__msg-textarea" data-edit-input>${esc(original)}</textarea>`;
+        const ta = bodyEl.querySelector('[data-edit-input]');
+        ta.focus();
+        // Replace buttons row with save / cancel
+        const actionsRow = row.querySelector('.rc-aq__msg-row');
+        actionsRow.innerHTML = `
+          <button class="rc-aq__msg-edit" data-cancel-edit type="button">Vazgeç</button>
+          <button class="rc-aq__msg-save" data-save-edit type="button">Kaydet</button>
+        `;
+        actionsRow.querySelector('[data-cancel-edit]').addEventListener('click', () => renderQueue());
+        actionsRow.querySelector('[data-save-edit]').addEventListener('click', async () => {
+          const newBody = ta.value.trim();
+          if (!newBody) { alert('Mesaj boş olamaz. Atlamak için "Bu mesajı atla" kullanın.'); return; }
+          const { error } = await sb.from('messages').update({ content: newBody }).eq('id', msgId).eq('owner_id', owner.id);
+          if (error) alert('Kaydedilemedi: ' + error.message);
+          else renderQueue();
+        });
+      });
+    });
+    // Per-message skip: set status='failed' so dispatcher skips it. Owner can
+    // still send the rest of the batch.
+    body.querySelectorAll('[data-skip]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const msgId = btn.dataset.skip;
+        if (!confirm('Bu lead\'e mesaj gönderilmesin mi? (Batch\'in geri kalanı gidecek.)')) return;
+        const { error } = await sb.from('messages').update({ status: 'failed' }).eq('id', msgId).eq('owner_id', owner.id);
+        if (error) alert('Atlanamadı: ' + error.message);
         else renderQueue();
       });
     });
