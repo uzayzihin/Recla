@@ -10,13 +10,13 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Recla" />
-<meta name="theme-color" content="#2F2C28" />
+<meta name="theme-color" content="#F3EFE7" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="color-scheme" content="light" />
 <style>
   /* ===== PWA app-feel base ===== */
   /* Native-app behaviours: no pull-to-refresh, no bounce, no tap highlight, no text selection on chrome. */
-  html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; background: var(--bg); color: var(--ink); font-family: ui-monospace, 'SF Mono', 'Menlo', 'JetBrains Mono', Consolas, monospace; }
+  html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; background: var(--bg); color: var(--ink); }
   html { height: 100%; }
   body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
   /* Re-enable selection inside content people copy from (chat bubbles, form inputs). */
@@ -55,27 +55,20 @@
 <style>
 /* ---------- Design tokens ---------- */
 :root{
-  /* Full Claude Code terminal palette — every surface is dark warm
-     neutral (NOT espresso brown), subtle elevation between page and
-     cards, cream text throughout, light pill CTAs that pop against
-     the dark frame. The "inverse text" contract is preserved: --bg
-     is still the value CTAs use for color:, but flipped — light
-     CTAs render dark text by reading --ink (which is now also
-     light, paired with explicit dark --on-light for buttons). */
-  --bg:#2F2C28;        /* PAGE bg — neutral dark warm */
-  --surface:#3A3733;   /* cards/drawer/modal — subtle elevation */
-  --surface-2:#4A4641; /* hover/active rail */
-  --page-bg:#2F2C28;   /* alias for body bg (kept for back-compat) */
-  --on-dark:#E8DAC6;   /* default text on dark */
-  --ink:#E8DAC6;       /* primary type — now CREAM (text on dark) */
-  --on-light:#1A1714;  /* text on light pill CTAs (the few light surfaces) */
-  --muted:#9C8E80;     /* secondary type */
-  --faint:#6B5F54;     /* placeholders, helper text */
-  --accent:#E8DAC6;
-  --accent-soft:rgba(232,218,198,0.06);
-  --live:#E8DAC6;
-  --hairline:rgba(232,218,198,0.08);
-  --hairline-2:rgba(232,218,198,0.14);
+  /* Warm Claude-iPhone cream baseline. Owner clarified the "siyah beyaz
+     gri" was about the robot mascot (üçgen kafalı, 2 köşesi yukarıda),
+     not the page palette — page stays light cream. */
+  --bg:#F3EFE7;
+  --surface:#FAF7F1;
+  --surface-2:#ECE7DD;
+  --ink:#1A1714;
+  --muted:#8A8278;
+  --faint:#B8B0A4;
+  --accent:#1A1714;
+  --accent-soft:rgba(26,23,20,0.06);
+  --live:#1A1714;
+  --hairline:rgba(26,23,20,0.06);
+  --hairline-2:rgba(26,23,20,0.10);
   /* Geometry: rounder, softer — matches Claude iOS app */
   --radius-msg:22px;
   --radius-card:20px;
@@ -670,48 +663,36 @@ input{outline:none}
 
 /* Recla glyph — A+B+D composite (outer ring + inner asterisk + center dot).
    Monochrome, stroke-based, mood-aware via data-mode. */
-.recla-glyph{display:block;width:100%;height:100%;color:var(--ink,#0A0A0A)}
-.recla-glyph__ring,
-.recla-glyph__asterisk line,
-.recla-glyph__rcurve{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-.recla-glyph__ring{stroke-width:1.2;opacity:.55;transform-origin:center;transform-box:fill-box}
-.recla-glyph__asterisk{transform-origin:center;transform-box:fill-box}
-.recla-glyph__asterisk line{stroke-width:1.4}
-.recla-glyph__rcurve{stroke-width:1.4;opacity:.85}
-.recla-glyph__dot{fill:currentColor}
+.recla-glyph{display:block;width:100%;height:100%;color:#0A0A0A;overflow:visible}
+.rc-bot{transform-origin:50% 55%;transform-box:fill-box}
+.rc-bot-head{fill:currentColor;stroke:none}
+.rc-bot-arm{stroke:currentColor;stroke-width:1.7;stroke-linecap:round;fill:none}
+.rc-bot-hand-tri{fill:currentColor;stroke:none}
+.rc-bot-hand-sq{fill:currentColor;stroke:none}
 
 /* Idle: gentle pulse on ring + steady dot */
 @keyframes recla-pulse-ring{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:.85;transform:scale(1.04)}}
-@keyframes recla-pulse-dot{0%,100%{r:1.1}50%{r:1.6}}
-.recla-glyph[data-mode="idle"] .recla-glyph__ring{animation:recla-pulse-ring 3.2s ease-in-out infinite}
-.recla-glyph[data-mode="idle"] .recla-glyph__dot{animation:recla-pulse-dot 3.2s ease-in-out infinite}
+/* Robot — ayaksız, uçar, sade siyah glyph. Idle = nazik bir
+   havada salınım; mod değiştikçe çark/pulse/stutter takılır. */
+@keyframes recla-float {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50%      { transform: translateY(-1.4px) rotate(1.5deg); }
+}
+@keyframes recla-rotate-bot { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes recla-spin-bot   { 0% { transform: rotate(0); } 60% { transform: rotate(220deg); } 100% { transform: rotate(360deg); } }
+@keyframes recla-shake-bot  { 0%,100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-0.6px) rotate(-2deg); } 75% { transform: translateX(0.6px) rotate(2deg); } }
+@keyframes recla-stutter { 0%,40%,80%,100% { opacity:.4 } 20%,60% { opacity:.85 } }
 
-/* Thinking: slow rotate asterisk + faster ring pulse */
-@keyframes recla-rotate{from{transform:rotate(0)}to{transform:rotate(360deg)}}
-.recla-glyph[data-mode="thinking"] .recla-glyph__asterisk{animation:recla-rotate 4s linear infinite}
-.recla-glyph[data-mode="thinking"] .recla-glyph__ring{animation:recla-pulse-ring 1.8s ease-in-out infinite}
-
-/* Search: ring rotates (signals outward looking) */
-.recla-glyph[data-mode="search"] .recla-glyph__ring{animation:recla-rotate 2.2s linear infinite;stroke-dasharray:8 4;opacity:.8}
-
-/* Tool: quick micro-spin then settle */
-@keyframes recla-micro-spin{0%{transform:rotate(0)}60%{transform:rotate(220deg)}100%{transform:rotate(360deg)}}
-.recla-glyph[data-mode="tool"] .recla-glyph__asterisk{animation:recla-micro-spin 0.9s cubic-bezier(.2,.8,.2,1) infinite}
-
-/* Stress: tight, fast pulse */
-.recla-glyph[data-mode="stress"] .recla-glyph__ring{animation:recla-pulse-ring 0.9s ease-in-out infinite;stroke-width:1.5;opacity:.9}
-
-/* Error: stuttering dim */
-@keyframes recla-stutter{0%,40%,80%,100%{opacity:.35}20%,60%{opacity:.7}}
-.recla-glyph[data-mode="error"]{animation:recla-stutter 1.4s steps(4) infinite}
-
-/* Sleep: very faded */
-.recla-glyph[data-mode="sleep"]{opacity:.25}
+.recla-glyph[data-mode="idle"]     .rc-bot { animation: recla-float 3.6s ease-in-out infinite; }
+.recla-glyph[data-mode="thinking"] .rc-bot { animation: recla-rotate-bot 4.5s linear infinite; transform-origin: 50% 50%; }
+.recla-glyph[data-mode="search"]   .rc-bot { animation: recla-rotate-bot 2.2s linear infinite; }
+.recla-glyph[data-mode="tool"]     .rc-bot { animation: recla-spin-bot 0.9s cubic-bezier(.2,.8,.2,1) infinite; }
+.recla-glyph[data-mode="stress"]   .rc-bot { animation: recla-shake-bot 0.6s ease-in-out infinite; }
+.recla-glyph[data-mode="error"]    .rc-bot { animation: recla-stutter 1.4s steps(4) infinite; }
+.recla-glyph[data-mode="sleep"]    .rc-bot { opacity: 0.3; }
 
 /* Composer-size variant (~20px), avatar variant (~24px) */
 .recla-glyph--composer,.recla-glyph--avatar{width:100%;height:100%}
-.recla-glyph--composer .recla-glyph__ring,
-.recla-glyph--avatar  .recla-glyph__ring{stroke-width:1.4}
 .rc-hero-name{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:22px;letter-spacing:-.01em;color:var(--ink);transition:font-size .3s ease}
 .rc-hero.is-collapsed .rc-hero-name{font-size:14px;font-weight:600}
 .rc-hero-sub{font-family:'Inter',system-ui,sans-serif;font-size:13px;color:var(--ink);opacity:.7;font-weight:500;letter-spacing:.01em;transition:font-size .3s ease}
@@ -883,14 +864,16 @@ input{outline:none}
           <div class="rc-hero" id="rc-hero">
             <div class="rc-mark" aria-hidden="true" id="rc-mark">
               <svg class="recla-glyph" id="recla-glyph-hero" data-mode="idle" data-system="consultant" viewBox="0 0 24 24" role="img" aria-label="Recla">
-                <circle class="recla-glyph__ring" cx="12" cy="12" r="9.4"/>
-                <g class="recla-glyph__asterisk">
-                  <line x1="12" y1="5.5" x2="12" y2="18.5"/>
-                  <line x1="6.5" y1="8.7" x2="17.5" y2="15.3"/>
-                  <line x1="17.5" y1="8.7" x2="6.5" y2="15.3"/>
+                <g class="rc-bot">
+                  <!-- Inverted triangle head (2 corners up, point down) -->
+                  <polygon class="rc-bot-head" points="3.5,3 20.5,3 12,15"/>
+                  <!-- Left arm: longer, triangle hand -->
+                  <line class="rc-bot-arm" x1="12" y1="15" x2="4.6" y2="20.4"/>
+                  <polygon class="rc-bot-hand-tri" points="2.6,19 6.4,19 4.5,22.4"/>
+                  <!-- Right arm: shorter, square hand -->
+                  <line class="rc-bot-arm" x1="12" y1="15" x2="17.5" y2="19"/>
+                  <rect class="rc-bot-hand-sq" x="16.4" y="18" width="2.6" height="2.6"/>
                 </g>
-                <path class="recla-glyph__rcurve" d="M 10 9 Q 13.5 9 13.5 11.4 Q 13.5 13.3 11 13.3"/>
-                <circle class="recla-glyph__dot" cx="12" cy="12" r="1.2"/>
               </svg>
             </div>
             <div class="rc-hero-name" id="rc-hero-name">Recla</div>
