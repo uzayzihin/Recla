@@ -2723,8 +2723,8 @@ async function showCustomersSheet(){
     const threadHtml = (msgs || []).length === 0
       ? `<div class="rc-aq__empty">Bu lead'le henüz mesajlaşma yok.</div>`
       : (msgs || []).map(m => `
-          <div class="rc-aq__msg rc-ld__msg rc-ld__msg--${m.direction}">
-            <div class="rc-aq__msg-to">${m.direction === 'inbound' ? '← müşteri' : '→ sizden'} · ${esc(m.channels?.name || 'kanal')} · ${new Date(m.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</div>
+          <div class="rc-aq__msg rc-ld__msg rc-ld__msg--${m.direction === 'in' ? 'inbound' : 'outbound'}">
+            <div class="rc-aq__msg-to">${m.direction === 'in' ? '← müşteri' : '→ sizden'} · ${esc(m.channels?.name || 'kanal')} · ${new Date(m.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</div>
             <div class="rc-aq__msg-body">${esc(m.body || '')}</div>
           </div>
         `).join('');
@@ -2770,9 +2770,9 @@ async function showCustomersSheet(){
         owner_id: owner.id,
         lead_id: leadId,
         channel_id: channelId,
-        direction: 'inbound',
+        direction: 'in',
         body: txt,
-        status: 'received',
+        status: 'delivered',
       });
       if (error) { errBox.textContent = error.message; errBox.hidden = false; return; }
       // Bump lead status so Reader Claud picks it up via "bekleyenleri göster".
@@ -2818,7 +2818,7 @@ async function showApprovalsSheet(){
       const { data: msgs } = await sb.from("messages")
         .select("id, body, direction, leads(business_name)")
         .eq("batch_id", b.id)
-        .eq("direction", "outbound")
+        .eq("direction", "out")
         .limit(50);
       const total = msgs?.length || 0;
       const preview = (msgs || []).slice(0, 3);
