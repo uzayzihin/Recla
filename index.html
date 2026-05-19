@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Recla" />
-<meta name="theme-color" content="#2D2118" />
+<meta name="theme-color" content="#F3EFE7" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="color-scheme" content="light" />
 <style>
@@ -55,27 +55,28 @@
 <style>
 /* ---------- Design tokens ---------- */
 :root{
-  /* Palette tuned to Claude Code terminal — espresso warm dark, cream
-     foreground, very subtle warm hairlines. Owner reference:
-     "tüm recla.app'in görsel deneyiminden bahsediyorum [Claude Code görseli]". */
-  --bg:#2D2118;        /* espresso dark warm — page bg */
-  --surface:#3A2C20;   /* drawer + cards: slightly lighter than bg */
-  --surface-2:#4A3A2D; /* hover/active rail tint */
-  --ink:#E8DAC6;       /* warm cream — primary type, inverts the old dark ink */
-  --muted:#978675;     /* secondary type / icons */
-  --faint:#6F5F50;     /* placeholders, helper text */
-  --accent:#E8DAC6;
-  --accent-soft:rgba(232,218,198,0.06);
-  --live:#E8DAC6;
-  --hairline:rgba(232,218,198,0.08);   /* near-invisible cream separators */
-  --hairline-2:rgba(232,218,198,0.14); /* slightly stronger when needed */
+  /* Palette restored to the warm Claude-iPhone cream after the
+     dark-espresso attempt landed too brown. Hardcoded #fff card
+     backgrounds throughout the file now read against this light
+     surface stack and keep contrast as before. */
+  --bg:#F3EFE7;        /* page bg, cooler warm beige */
+  --surface:#FAF7F1;   /* drawer + cards: brighter, less yellow */
+  --surface-2:#ECE7DD; /* hover/active rail tint */
+  --ink:#1A1714;       /* deep type for crisp contrast */
+  --muted:#8A8278;     /* secondary type / icons in drawer */
+  --faint:#B8B0A4;     /* placeholders, helper text */
+  --accent:#1A1714;
+  --accent-soft:rgba(26,23,20,0.06);
+  --live:#1A1714;
+  --hairline:rgba(26,23,20,0.06);   /* near-invisible separators */
+  --hairline-2:rgba(26,23,20,0.10); /* slightly stronger when needed */
   /* Geometry: rounder, softer — matches Claude iOS app */
   --radius-msg:22px;
   --radius-card:20px;
   --radius-pill:999px;
   --radius-item:14px;  /* drawer row highlight, plan card sub-rows */
-  --shadow-soft:0 1px 2px rgba(0,0,0,0.20), 0 8px 24px rgba(0,0,0,0.32);
-  --shadow-pill:0 1px 2px rgba(0,0,0,0.24), 0 4px 12px rgba(0,0,0,0.24);
+  --shadow-soft:0 1px 2px rgba(26,23,20,0.04), 0 8px 24px rgba(26,23,20,0.06);
+  --shadow-pill:0 1px 2px rgba(26,23,20,0.05), 0 4px 12px rgba(26,23,20,0.04);
   --ease:cubic-bezier(0.2, 0.8, 0.2, 1);
   --t-fast:200ms;
   --t-med:320ms;
