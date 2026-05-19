@@ -1031,18 +1031,18 @@ input{outline:none}
           </header>
           <div class="rc-hero" id="rc-hero">
             <div class="rc-mark" aria-hidden="true" id="rc-mark">
-              <svg class="recla-glyph" id="recla-glyph-hero" data-mode="idle" data-system="consultant" viewBox="0 0 12 4" role="img" aria-label="Recla">
+              <svg class="recla-glyph" id="recla-glyph-hero" data-mode="idle" data-system="consultant" viewBox="0 0 8 8" role="img" aria-label="Recla">
                 <g class="rc-bot">
-                  <!-- ROW 0 (y=0..2): 3 bitişik dik üçgen, hepsi ◣ orientation.
-                       Her üçgen = 1 karenin yarısı (kareyi diyagonal kesince):
-                         - 90° köşe alt-solda (aşağıda)
-                         - Sol kenar dikey (y=0 → y=2)
-                         - Alt kenar yatay (x → x+2)
-                         - Hipotenüs (x,0) → (x+2,2)
-                       Üçü birden bitişik, 3 sawtooth pattern yukarıda. -->
-                  <polygon points="3,0 3,2 5,2"/>  <!-- ◣ T1: 90° at (3,2) -->
-                  <polygon points="5,0 5,2 7,2"/>  <!-- ◣ T2: 90° at (5,2) -->
-                  <polygon points="7,0 7,2 9,2"/>  <!-- ◣ T3: 90° at (7,2) -->
+                  <!-- 1 BIRIM = 1 dik açılı üçgen.
+                       Bu birimin spec'i:
+                         - 90° köşe (2,6)'da → sol-alt
+                         - Sol kenar dikey: (2,2) → (2,6), uzunluk 4
+                         - Alt kenar yatay: (2,6) → (6,6), uzunluk 4
+                         - Hipotenüs: (2,2) → (6,6), uzunluk 4√2
+                         - Alan: (1/2) × 4 × 4 = 8 birim²
+                         - Bu bir ◣ orientation (90° sol-alt köşede)
+                       Bundan sonra "1 birim" = bu üçgenin tamamı. -->
+                  <polygon points="2,2 2,6 6,6"/>
                 </g>
               </svg>
             </div>
