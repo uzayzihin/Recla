@@ -2625,27 +2625,30 @@ function el(tag, cls){
   // ----- Approval queue -----
   let pendingCount = 0;
 
-  async function fetchPendingLeads() {
+  async function fetchPendingBatches() {
     const R = window.RECLA;
     if (!R?.live) return [];
     const { data } = await R.supabase
-      .from('leads')
-      .select('id, business_name, phone, whatsapp, segment, score')
+      .from('batches')
+      .select('id, name, channel_id, created_at, batch_leads(lead_id)')
       .eq('owner_id', R.owner.id)
-      .eq('status', 'qualified')
-      .order('score', { ascending: false })
-      .limit(20);
+      .eq('status', 'awaiting_approval')
+      .order('created_at', { ascending: false })
+      .limit(50);
     return data || [];
   }
 
   async function refreshPending() {
     const R = window.RECLA;
     if (!R?.live) return;
+    // Counter reflects Reader Claud's send_batch / send_reply / send_email
+    // outputs that haven't been approved yet — the real owner-approval queue
+    // (PILOT_STATE state -1 KALP-üstü kural).
     const { count } = await R.supabase
-      .from('leads')
+      .from('batches')
       .select('id', { count: 'exact', head: true })
       .eq('owner_id', R.owner.id)
-      .eq('status', 'qualified');
+      .eq('status', 'awaiting_approval');
     pendingCount = count || 0;
     renderApproveCTA();
   }
@@ -2664,15 +2667,16 @@ function el(tag, cls){
     btn.innerHTML = `<span class="rc-dot"></span>Onayla &amp; gönder (${pendingCount})`;
   }
 
-  function subscribeLeads() {
+  function subscribeBatches() {
     const R = window.RECLA;
-    if (!R?.live || R._subLeads) return;
-    R._subLeads = R.supabase
-      .channel('recla-leads')
+    if (!R?.live || R._subBatches) return;
+    // Realtime: Reader Claud queues a batch → counter updates instantly.
+    R._subBatches = R.supabase
+      .channel('recla-batches')
       .on('postgres_changes', {
         event: '*',
         schema: 'public',
-        table: 'leads',
+        table: 'batches',
         filter: `owner_id=eq.${R.owner.id}`,
       }, refreshPending)
       .subscribe();
@@ -2700,67 +2704,38 @@ function el(tag, cls){
     const R = window.RECLA;
     const btn = $('rc-approve');
     if (!btn || btn.disabled) return;
-    const leads = await fetchPendingLeads();
-    if (!leads.length) { toast('Bekleyen lead yok'); return; }
-    if (!confirm(`${leads.length} lead'e Claude mesaj yazsın ve 360dialog ile gönderilsin mi?`)) return;
+    const batches = await fetchPendingBatches();
+    if (!batches.length) { toast('Onay bekleyen batch yok'); return; }
+    if (!confirm(`${batches.length} batch onaylansın ve kanal üstünden gönderilsin mi?`)) return;
 
     btn.disabled = true;
+    const url = (localStorage.getItem('recla.supabase_url') || window.CONFIG?.BACKEND?.SUPABASE_URL || '').replace(/\/$/, '');
+    const key = localStorage.getItem('recla.supabase_anon_key') || window.CONFIG?.BACKEND?.SUPABASE_ANON_KEY;
+    const { data: { session } } = await R.supabase.auth.getSession();
     try {
-      const { data: batch, error: batchErr } = await R.supabase
-        .from('batches')
-        .insert({
-          owner_id: R.owner.id,
-          name: `Batch ${new Date().toLocaleString('tr-TR')}`,
-          status: 'approved',
-          approved_at: new Date().toISOString(),
-        })
-        .select()
-        .single();
-      if (batchErr) throw batchErr;
-
-      const linkRes = await R.supabase
-        .from('batch_leads')
-        .insert(leads.map((l) => ({ batch_id: batch.id, lead_id: l.id })));
-      if (linkRes.error) throw linkRes.error;
-
-      const drafts = [];
-      for (let i = 0; i < leads.length; i++) {
-        btn.innerHTML = `<span class="rc-dot"></span>Drafting ${i + 1}/${leads.length}…`;
-        const content = await draftOne(leads[i].id);
-        drafts.push({ lead_id: leads[i].id, content });
-      }
-
-      const msgIns = await R.supabase.from('messages').insert(
-        drafts.map((d) => ({
-          owner_id: R.owner.id,
-          lead_id: d.lead_id,
-          batch_id: batch.id,
-          direction: 'out',
-          content: d.content,
-          status: 'drafted',
-        }))
-      );
-      if (msgIns.error) throw msgIns.error;
-
-      await R.supabase
-        .from('leads')
-        .update({ status: 'queued' })
-        .eq('owner_id', R.owner.id)
-        .in('id', leads.map((l) => l.id));
-
-      if (R.n8n) {
-        btn.innerHTML = '<span class="rc-dot"></span>Gönderiliyor…';
-        const resp = await fetch(`${R.n8n.replace(/\/$/, '')}/webhook/batch-fire`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ batch_id: batch.id }),
-        });
-        if (!resp.ok) throw new Error(`batch-fire HTTP ${resp.status}`);
-        toast(`${leads.length} mesaj 360dialog'a gitti`);
+      // Edge function /approve-batch endpoint dispatches each batch by its
+      // channel.type — Email → Gmail API (with refresh), WhatsApp → n8n,
+      // Instagram → not yet. Frontend just kicks off; server reports counts.
+      btn.innerHTML = `<span class="rc-dot"></span>Gönderiliyor (${batches.length})…`;
+      const resp = await fetch(`${url}/functions/v1/claude-proxy/approve-batch`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'apikey': key,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ batch_id: 'all' }),
+      });
+      const body = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(body.error || `HTTP ${resp.status}`);
+      const sent = (body.batches || []).reduce((s, b) => s + (b.sent || 0), 0);
+      const errors = (body.batches || []).flatMap(b => b.errors || []);
+      if (errors.length) {
+        toast(`${sent} mesaj gitti, ${errors.length} hata`, 4500);
+        console.warn('[recla] approve errors', errors);
       } else {
-        toast(`${leads.length} mesaj drafted — n8n yok, manuel tetiklenmeli`);
+        toast(`${sent} mesaj kanala gitti`);
       }
-
       btn.innerHTML = '✓ Gönderildi';
       setTimeout(() => { refreshPending(); refreshCounters(); }, 1500);
     } catch (e) {
@@ -2781,7 +2756,7 @@ function el(tag, cls){
     wireLiveBadge();
     refreshCounters();
     subscribeMessages();
-    subscribeLeads();
+    subscribeBatches();
     addScanCTA();
     refreshPending();
   });
@@ -2791,7 +2766,7 @@ function el(tag, cls){
     wireLiveBadge();
     refreshCounters();
     subscribeMessages();
-    subscribeLeads();
+    subscribeBatches();
     addScanCTA();
     refreshPending();
   }

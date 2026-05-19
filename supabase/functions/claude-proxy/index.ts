@@ -397,11 +397,12 @@ const reclaTools: any[] = [
   },
   {
     name: "recla_send_batch",
-    description: "Çoklu lead'e kişiselleştirilmiş açılış mesajı DRAFT eder + onay kuyruğuna (batches.status='awaiting_approval') koyar. GÖNDERMEZ. Sahip uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'evet onayla' diyene kadar bekler. batch_id döner — onayı bağlamak için kullanılır.",
+    description: "Çoklu lead'e kişiselleştirilmiş açılış mesajı DRAFT eder + onay kuyruğuna (batches.status='awaiting_approval') koyar. GÖNDERMEZ. Sahip uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'evet onayla' diyene kadar bekler. Batch channel_id ile etiketlenir; sahip onayladığında dispatcher kanala uygun göndermeye geçer (email → Gmail API, whatsapp → 360dialog/n8n). channel param ile kanal seç; default 'email' (Free planda kullanılabilen kanal). batch_id döner.",
     input_schema: {
       type: "object",
       properties: {
         lead_ids: { type: "array", items: { type: "string" }, description: "Hedef lead UUID'leri" },
+        channel:  { type: "string", description: "email | whatsapp | instagram (default email; plan'a göre kilitli kanal hata verir)" },
       },
       required: ["lead_ids"],
     },
@@ -771,38 +772,81 @@ async function executeReclaTool(
       }
       case "recla_send_batch": {
         // DRAFT only — DOES NOT FIRE. Sits in awaiting_approval queue.
+        // Channel-aware: tags the batch with channel_id so the dispatcher
+        // knows which provider to use when the owner approves.
+        const channelType = String(input.channel ?? "email").toLowerCase();
+        if (!planAllowsChannel(ctx.owner?.plan, channelType)) {
+          return {
+            content: `${channelType} kanalı bu planda kapalı (plan: ${ctx.owner?.plan ?? "free"}). Yükseltme gerek.`,
+            isError: true,
+          };
+        }
+        const { data: chRow } = await ctx.admin
+          .from("channels")
+          .select("id, status, active, identifier")
+          .eq("owner_id", ctx.owner.id).eq("type", channelType).maybeSingle();
+        if (!chRow) return { content: `${channelType} kanalı kurulmamış.`, isError: true };
+        if (chRow.status !== "connected") {
+          return { content: `${channelType} kanalı bağlı değil — Settings'ten "Bağla" deyin.`, isError: true };
+        }
+        if (!chRow.active) {
+          return { content: `${channelType} kanalı bağlı ama kapalı — Settings'ten açın.`, isError: true };
+        }
+
         const { data: batch, error: bErr } = await ctx.admin.from("batches").insert({
           owner_id: ctx.owner.id,
-          name: `Batch ${new Date().toISOString()}`,
+          channel_id: chRow.id,
+          name: `${channelType} batch ${new Date().toISOString()}`,
           status: "awaiting_approval",
         }).select().single();
         if (bErr) return { content: bErr.message, isError: true };
         await ctx.admin.from("batch_leads").insert(
           (input.lead_ids as string[]).map((id) => ({ batch_id: batch.id, lead_id: id })),
         );
+
+        // Channel-specific draft prompt. Email needs Subject + 2-3 paragraf;
+        // WhatsApp/Instagram are short and conversational.
+        const emailDraftSystem = `Sen Recla'sın — bir lead'e açılış email yazıyorsun.
+ZORUNLU FORMAT:
+Subject: <kısa, ürüne dair, klikbait değil>
+
+<2-3 kısa paragraf gövde, Türkçe, profesyonel "siz" dili, 80-150 kelime>
+
+Spam tetikleyiciler ("indirim!", "kaçırmayın") yok. Sonunda yumuşak call-to-action (telefonla aramak / cevap beklemek).`;
+        const draftSys = channelType === "email" ? emailDraftSystem : draftSystem;
+        const channelLabel = channelType === "email" ? "email"
+          : channelType === "instagram" ? "Instagram DM" : "WhatsApp";
+
         const drafts: any[] = [];
+        const skipped: string[] = [];
         for (const leadId of input.lead_ids as string[]) {
           const { data: lead } = await ctx.admin
             .from("leads").select("*").eq("id", leadId).eq("owner_id", ctx.owner.id).maybeSingle();
           if (!lead) continue;
+          if (channelType === "email" && !lead.email) {
+            skipped.push(`${lead.business_name ?? leadId}: email yok`);
+            continue;
+          }
           const draft = await callClaude({
             model: MODEL_LIGHT,
-            system: draftSystem,
+            system: draftSys,
             ownerBlock: ownerSystemBlock(ctx.owner),
-            user: `Lead bilgisi: ${JSON.stringify(lead)}\nTon: ${ctx.owner.tone ?? "samimi"}\nGörev: WhatsApp açılış mesajı yaz.`,
+            user: `Lead bilgisi: ${JSON.stringify(lead)}\nTon: ${ctx.owner.tone ?? "samimi"}\nGörev: ${channelLabel} açılış mesajı yaz.`,
           });
           drafts.push({
             owner_id: ctx.owner.id,
             lead_id: leadId,
             batch_id: batch.id,
+            channel_id: chRow.id,
             direction: "out",
             content: draft,
             status: "drafted",
           });
         }
         if (drafts.length > 0) await ctx.admin.from("messages").insert(drafts);
+        const skippedNote = skipped.length ? `\n\nAtlananlar (${skipped.length}): ${skipped.slice(0, 3).join("; ")}${skipped.length > 3 ? "…" : ""}` : "";
         return {
-          content: `${drafts.length}/${input.lead_ids.length} mesaj draft edildi ve onay kuyruğuna kondu — batch_id: ${batch.id}. GÖNDERİLMEDİ. Sahip onayını bekliyor (app'te yeşil buton, ya da chat'te "onayla ${batch.id}").`,
+          content: `${drafts.length}/${input.lead_ids.length} ${channelLabel} mesajı draft edildi (batch ${batch.id}). GÖNDERİLMEDİ — sahibin onayı şart. Uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'onayla' diyene kadar bekler.${skippedNote}`,
           isError: false,
         };
       }
@@ -1434,6 +1478,183 @@ async function handleOnboardApprove(req: Request, body: any, authHeader: string 
   return json({ ok: true, owner_id: owner.id, icp: icpStr });
 }
 
+// -----------------------------------------------------------------------
+// /approve-batch — UI-driven approval flow.
+// Owner taps the floating "Onayla & gönder" button → POST {batch_id: <uuid>}
+// or {batch_id: "all"}. For each target batch we mark approved, look up the
+// stored channel, and dispatch through the channel-specific path:
+//   email     → loop batch_leads, send each via Gmail API (with refresh)
+//   whatsapp  → forward to n8n /webhook/batch-fire (if configured)
+//   instagram → not implemented yet (clear error)
+// Legacy batches without channel_id default to the WhatsApp/n8n path.
+// -----------------------------------------------------------------------
+async function dispatchWhatsAppBatch(batch: any, n8nBase: string | null) {
+  if (!n8nBase) {
+    return { batch_id: batch.id, channel: "whatsapp", sent: 0, errors: ["n8n bağlı değil — 360dialog akışı henüz devrede değil."] };
+  }
+  const resp = await fetch(`${n8nBase.replace(/\/$/, "")}/webhook/batch-fire`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ batch_id: batch.id }),
+  });
+  if (!resp.ok) {
+    return { batch_id: batch.id, channel: "whatsapp", sent: 0, errors: [`n8n batch-fire ${resp.status}`] };
+  }
+  return { batch_id: batch.id, channel: "whatsapp", sent: -1, errors: [] };
+}
+
+async function dispatchEmailBatch(admin: any, batch: any, channel: any) {
+  if (!channel.active || channel.status !== "connected") {
+    return { batch_id: batch.id, channel: "email", sent: 0, errors: ["email kanalı bağlı/aktif değil"] };
+  }
+  let cred = (channel.credentials || {}) as any;
+  let accessToken: string | null = cred.access_token ?? null;
+  if (!accessToken) {
+    return { batch_id: batch.id, channel: "email", sent: 0, errors: ["access_token yok — yeniden bağlayın"] };
+  }
+
+  const { data: links } = await admin.from("batch_leads")
+    .select("lead_id").eq("batch_id", batch.id);
+
+  let sent = 0;
+  const errors: string[] = [];
+
+  for (const link of (links || [])) {
+    const { data: lead } = await admin.from("leads")
+      .select("id, email, business_name")
+      .eq("id", link.lead_id).maybeSingle();
+    if (!lead) { errors.push(`lead ${link.lead_id}: bulunamadı`); continue; }
+    if (!lead.email) { errors.push(`${lead.business_name ?? "lead"}: email yok`); continue; }
+
+    const { data: msg } = await admin.from("messages")
+      .select("id, content, status")
+      .eq("batch_id", batch.id).eq("lead_id", link.lead_id).eq("direction", "out")
+      .maybeSingle();
+    if (!msg) { errors.push(`${lead.business_name}: draft yok`); continue; }
+    if (msg.status === "sent") continue;
+
+    let subject = lead.business_name ? `${lead.business_name} — mesaj` : "Mesaj";
+    let bodyText = msg.content as string;
+    const subjMatch = bodyText.match(/^Subject:\s*(.+?)(?:\r?\n\r?\n|\r?\n)/);
+    if (subjMatch) {
+      subject = subjMatch[1].trim();
+      bodyText = bodyText.replace(/^Subject:\s*.+?(?:\r?\n\r?\n|\r?\n)/, "");
+    }
+
+    const fromAddr = channel.identifier || cred.user_email || "me";
+    const subjEnc = `=?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`;
+    const raw = [
+      `To: ${lead.email}`,
+      `From: ${fromAddr}`,
+      `Subject: ${subjEnc}`,
+      `MIME-Version: 1.0`,
+      `Content-Type: text/plain; charset=UTF-8`,
+      ``,
+      bodyText,
+    ].join("\r\n");
+    const encoded = btoa(unescape(encodeURIComponent(raw)))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+    const sendOnce = (token: string) => fetch(
+      "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ raw: encoded }),
+      },
+    );
+
+    let resp = await sendOnce(accessToken);
+    if (resp.status === 401) {
+      const refreshed = await refreshGoogleAccessToken(cred.refresh_token ?? null);
+      if (refreshed) {
+        accessToken = refreshed;
+        cred = { ...cred, access_token: refreshed, refreshed_at: new Date().toISOString() };
+        await admin.from("channels").update({ credentials: cred }).eq("id", channel.id);
+        resp = await sendOnce(refreshed);
+      }
+    }
+    if (!resp.ok) {
+      const txt = await resp.text();
+      errors.push(`${lead.business_name}: Gmail ${resp.status} ${txt.slice(0, 80)}`);
+      continue;
+    }
+    const data = await resp.json();
+    await admin.from("messages").update({
+      status: "sent",
+      provider_message_id: data.id,
+      sent_at: new Date().toISOString(),
+    }).eq("id", msg.id);
+    await admin.from("leads").update({ status: "reached" }).eq("id", lead.id);
+    sent++;
+  }
+
+  return { batch_id: batch.id, channel: "email", sent, errors };
+}
+
+async function dispatchBatchById(admin: any, owner: any, batch: any, n8nBase: string | null) {
+  await admin.from("batches")
+    .update({ status: "approved", approved_at: new Date().toISOString() })
+    .eq("id", batch.id);
+
+  let channel: any = null;
+  if (batch.channel_id) {
+    const { data } = await admin.from("channels")
+      .select("id, type, identifier, credentials, active, status")
+      .eq("id", batch.channel_id).maybeSingle();
+    channel = data;
+  }
+
+  if (!channel) return dispatchWhatsAppBatch(batch, n8nBase);
+  if (channel.type === "email") return dispatchEmailBatch(admin, batch, channel);
+  if (channel.type === "whatsapp") return dispatchWhatsAppBatch(batch, n8nBase);
+  return { batch_id: batch.id, channel: channel.type, sent: 0, errors: [`${channel.type} dispatch henüz wired değil`] };
+}
+
+async function handleApproveBatch(req: Request, body: any, authHeader: string | null): Promise<Response> {
+  if (!authHeader) return err("missing auth", 401);
+  const token = authHeader.replace(/^Bearer\s+/i, "");
+  if (!token) return err("missing auth", 401);
+
+  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
+  if (userErr || !user) return err("invalid auth", 401);
+
+  const { data: owner } = await admin
+    .from("owners").select("id, plan").eq("auth_user_id", user.id).single();
+  if (!owner) return err("owner not found", 404);
+
+  const batchId = body?.batch_id;
+  if (!batchId) return err("batch_id required");
+
+  let targetBatches: any[] = [];
+  if (batchId === "all") {
+    const { data } = await admin.from("batches")
+      .select("id, channel_id, name")
+      .eq("owner_id", owner.id).eq("status", "awaiting_approval");
+    targetBatches = data || [];
+  } else {
+    const { data } = await admin.from("batches")
+      .select("id, channel_id, name")
+      .eq("owner_id", owner.id).eq("id", batchId).maybeSingle();
+    if (data) targetBatches = [data];
+  }
+
+  if (targetBatches.length === 0) {
+    return json({ batches: [], note: "no batches awaiting approval" });
+  }
+
+  const n8nBase: string | null = Deno.env.get("N8N_WEBHOOK_BASE") ?? null;
+  const results: any[] = [];
+  for (const batch of targetBatches) {
+    results.push(await dispatchBatchById(admin, owner, batch, n8nBase));
+  }
+  return json({ batches: results });
+}
+
 Deno.serve(async (req) => {
   const url = new URL(req.url);
   // Strip the function-runtime prefix `/functions/v1/claude-proxy` and pick
@@ -1552,6 +1773,11 @@ Deno.serve(async (req) => {
     }
     if (path === "onboard") {
       return handleOnboard(req, body, authHeader);
+    }
+
+    // UI-driven batch approval (floating "Onayla & gönder" button).
+    if (path === "approve-batch") {
+      return handleApproveBatch(req, body, authHeader);
     }
 
     return err(`unknown path: ${path}`, 404);
