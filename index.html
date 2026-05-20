@@ -954,7 +954,9 @@ input{outline:none}
 @keyframes rcBellIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .rc-stream .rc-bub{max-width:88%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.5;word-wrap:break-word;white-space:pre-wrap;animation:rcBubIn .2s ease both}
 .rc-stream .rc-bub.rc-u{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
-.rc-stream .rc-bub.rc-a{align-self:flex-start;background:var(--surface);color:var(--ink);border-bottom-left-radius:4px;border:1px solid var(--hairline);position:relative}
+.rc-stream .rc-bub.rc-a{align-self:flex-start;background:var(--surface);color:var(--ink);border-bottom-left-radius:4px;border:1px solid var(--hairline);position:relative;padding-left:34px}
+.rc-stream .rc-bub.rc-a .rc-bub__avatar{position:absolute;left:8px;top:10px;width:14px;height:18px;color:var(--gold);display:block;line-height:1}
+.rc-stream .rc-bub.rc-a .rc-bub__avatar svg{width:100%;height:100%;display:block}
 .rc-stream .rc-bub.rc-a .rc-bub__copy{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.06);border:0;color:var(--muted);width:24px;height:24px;border-radius:6px;cursor:pointer;font:600 13px/1 'Inter',sans-serif;font-family:inherit;opacity:0;transition:opacity .15s,color .15s,background .15s;padding:0;display:flex;align-items:center;justify-content:center}
 .rc-stream .rc-bub.rc-a:hover .rc-bub__copy{opacity:.7}
 .rc-stream .rc-bub.rc-a .rc-bub__copy:hover{opacity:1;color:var(--ink);background:rgba(0,0,0,.1)}
@@ -2177,6 +2179,11 @@ async function loadSessionIntoHome(sessionId){
         b.className = "rc-bub rc-a";
         b.dataset.role = "assistant";
         b.dataset.raw = m.content;
+        const av = document.createElement("span");
+        av.className = "rc-bub__avatar";
+        av.setAttribute("aria-hidden", "true");
+        av.innerHTML = '<svg viewBox="0 0 7 10"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>';
+        b.appendChild(av);
         const cw = document.createElement("div");
         cw.className = "rc-bub__content";
         cw.innerHTML = (typeof window.rcRenderMarkdown === "function")
@@ -6575,6 +6582,13 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     if (role === 'assistant') {
       div.dataset.role = 'assistant';
       div.dataset.raw = text || '';
+      // Mini Recla mascot avatar — Reader Claud'un "konuşan" hissi.
+      // Gold üçgen, ikizkenar dik üçgen formunda.
+      const avatar = document.createElement('span');
+      avatar.className = 'rc-bub__avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      avatar.innerHTML = '<svg viewBox="0 0 7 10"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>';
+      div.appendChild(avatar);
       // İçerik wrapper'ı + copy butonu — streaming sırasında content
       // innerHTML'i sadece bu wrapper'a yazılır, copy buton kardeş.
       const content = document.createElement('div');
