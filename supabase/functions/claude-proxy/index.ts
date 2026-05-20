@@ -1120,7 +1120,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
             // Claude.ai'deki rahatlığa eşdeğer için sınırı tavana çekiyoruz.
             max_tokens: 64000,
             // Thinking budget de maksimum: derinlemesine plan kurabilsin.
-            thinking: { type: "adaptive", display: "summarized", budget_tokens: 60000 },
+            thinking: { type: "adaptive", display: "summarized" },
             output_config: { effort: "max" },
             system: [
               { type: "text", text: chatSystem, cache_control: { type: "ephemeral" } },
@@ -1589,7 +1589,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
         const claudeStream = (anthropic as any).messages.stream({
           model: "claude-opus-4-7",
           max_tokens: 64000,
-          thinking: { type: "adaptive", display: "summarized", budget_tokens: 60000 },
+          thinking: { type: "adaptive", display: "summarized" },
           output_config: { effort: "max" },
           system: [
             { type: "text", text: ONBOARD_SYSTEM, cache_control: { type: "ephemeral" } },
