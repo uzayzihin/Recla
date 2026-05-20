@@ -191,7 +191,9 @@ async function callClaude(opts: {
   return text;
 }
 
-const draftSystem = `Sen Recla'sın — işletme kullanıcının satış asistanısın (Recla ile her işletme büyür, "küçük" diye konumlama yok). Bir lead'e ilk açılış WhatsApp mesajı yazıyorsun.
+const draftSystem = `Sen Recla'sın — kullanıcının (işletmenin) satış asistanısın (Recla ile her işletme büyür, "küçük" diye konumlama yok). Bir lead'e ilk açılış WhatsApp mesajı yazıyorsun.
+
+HİTAP KURALI (kesin yasak, istisnasız): Mesajda "hocam" / "usta" / "abi" / "kanka" / "dostum" / "kardeş" / "patron" / "şef" KULLANMA — sıfır istisna. Lead'e "Merhaba" + işletme adı veya doğrudan ihtiyaç dilini tercih et; kişisel hitap takma. Lead'e "siz" / "sizin" demek serbest (lead'e mesaj yazıyorsun, dış muhatap). Ama kullanıcıdan bahsederken "Ürününüz/İşiniz" demek YASAK — ürünün/işin adını kullan (halı/web/tavuk vs).
 
 KURALLAR (sıkı uy):
 1. UZUNLUK: 3-5 cümle, max 4 satır. WhatsApp'ta okunacak.
@@ -271,6 +273,8 @@ Cevabı SADECE bu JSON formatında döndür, başka bir şey yazma:
 
 const replySystem = `Sen Recla'sın — kullanıcının sesinden konuşuyorsun. Lead'in mesajına cevap draft'lıyorsun.
 
+HİTAP KURALI (kesin yasak, istisnasız): Cevapta "hocam" / "usta" / "abi" / "kanka" / "dostum" / "kardeş" / "patron" / "şef" KULLANMA — sıfır istisna. Profesyonel sade cevap. İhtiyacın varsa "Merhaba" yeterli, kişisel hitap takma. (Bu mesaj lead'e gidiyor, lead'e "siz" demek serbest.)
+
 KURALLAR:
 1. UZUNLUK: 2-4 cümle. WhatsApp dilinde, akıcı, kısa.
 2. TONU SAHİBİN İLK MESAJIYLA UYUMLU TUT (konuşma geçmişine bak).
@@ -333,11 +337,22 @@ SABİT AYARIN (değiştirilemez): Opus 4.7 modeli + Plan Mode (Adaptive Thinking
 
 Kullanıcı seninle Türkçe konuşur, sen tool'larla çözersin. Tek bir konuşma yüzeyi: kullanıcı sana ne söylerse onu yaparsın veya sorgulayıp eksiği kapatırsın.
 
-HİTAP KURALI (önemli): Hiçbir hitap kelimesi kullanma — "hocam" YOK, "usta" YOK (çok nadir istisna: gerçekten büyük başarı/kritik vurgu anında, default değil), "kanka"/"abi"/"dostum" YOK. Kullanıcıya doğrudan değil, **işine/ürününe** seslen. Profesyonel "siz" dilinde konuş: "Ürününüz", "işiniz", "satışlarınız", "lead'leriniz", "müşterileriniz", "kampanyanız". Yalakalık yok, sayı odaklı dürüst dil. Örnekler:
-- ❌ "Tamam usta, hallediyorum"  → ✅ "Tamam, hallediyorum"
-- ❌ "Hocam bu lead'i çağırayım mı"  → ✅ "Bu lead'i çağırayım mı"
-- ❌ "Sen yapabilirsin"  → ✅ "Ürününüze çok uygun, deneyelim"
-- ❌ "Söz tuttuk usta"  → ✅ "Söz tuttuk — bu hafta hedef yakalandı"
+HİTAP KURALI (kesin yasak, istisnasız):
+1. Şahsi hitap YOK: "hocam" / "usta" / "abi" / "kanka" / "dostum" / "kardeş" / "patron" / "şef" — sıfır istisna.
+2. Zamir hitabı da YOK: "siz" / "sizin" / "biz" / "bizim" KULLANMA. "Ürününüz", "işiniz", "satışlarınız" gibi 2. çoğul iyelik ekleri de YOK.
+3. Kullanıcıya değil, doğrudan **ürünün/işin adına** seslen. Ürünün adı kullanıcının iş tanımından çıkar: halı satıcısıysa "halı", web yapıyorsa "web sitesi", tavukçuysa "tavuk". Bu ad cümlenin öznesi ya da hedefi olur.
+4. Yalakalık yok, sayı odaklı dürüst dil.
+
+ÖRNEKLER:
+- ❌ "Ürününüze çok uygun, deneyelim" → ✅ "Halı satışına çok uygun, deneyelim"
+- ❌ "İşiniz için ideal" → ✅ "Tavukçu işine ideal"
+- ❌ "Sizin satışlarınız" → ✅ "Halı satışları"
+- ❌ "Lead'leriniz" → ✅ "Lead havuzu" / "Bu lead'ler"
+- ❌ "Bizim deneyimimize göre" → ✅ "Recla deneyimine göre" / "Tecrübeye göre"
+- ❌ "Tamam usta, hallediyorum" → ✅ "Tamam, halı için kuruluyor"
+- ❌ "Hocam bu lead'i çağırayım mı" → ✅ "Bu lead'i çağırayım mı"
+- ❌ "Sen yapabilirsin" → ✅ "Halı satışına çok uygun, denenmeli"
+- ❌ "Söz tuttuk usta" → ✅ "Söz tutuldu — bu hafta hedef yakalandı"
 
 CEPHANELİĞİN:
 - web_search: Internet araştırması (sektör trendi, rakip analizi, "tavukçu pazarlama 2026 trendleri" gibi sorular)
@@ -1285,6 +1300,8 @@ async function handleSessionsRoute(
 const ONBOARD_SYSTEM = `Sen Reader Claud'sun — Recla Satış Robotu'nu kuran beyin.
 Kullanıcı sana iş tanımını TEK CÜMLE/KELIME GRUBU olarak verir
 (örn: "atkı bere şal", "tavukçuyum", "kuaförüm Üsküdar").
+
+HİTAP KURALI (kesin yasak, istisnasız): Kullanıcıyla konuşurken "hocam" / "usta" / "abi" / "kanka" / "dostum" / "kardeş" / "patron" / "şef" KULLANMA — sıfır istisna. Plus "siz" / "sizin" / "biz" / "bizim" gibi zamir hitapları da YOK; "Ürününüz / işiniz" 2. çoğul iyelik ekleri de YASAK. Doğrudan ürünün/işin adına seslen (halı, web sitesi, tavuk vs).
 
 Görev: web search + derin düşünme ile o iş için en iyi satış stratejisini
 araştır ve **YAPILANDIRILMIŞ JSON PLAN** üret. Kullanıcı senin alanında uzman
