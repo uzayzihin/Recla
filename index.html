@@ -1125,6 +1125,13 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-ld__actions-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #rc-drawer-sheet .rc-ld__act{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--hairline-2);color:var(--ink);padding:6px 11px;border-radius:99px;text-decoration:none;font:500 12px 'Inter',sans-serif}
 #rc-drawer-sheet .rc-ld__act:hover{border-color:var(--ink)}
+#rc-drawer-sheet .rc-ld__status-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 12px}
+#rc-drawer-sheet .rc-ld__status-chip{background:var(--surface);border:1px solid var(--hairline-2);color:var(--muted);padding:5px 10px;border-radius:99px;font:500 11.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit;transition:border-color .15s,color .15s,background .15s}
+#rc-drawer-sheet .rc-ld__status-chip:hover{border-color:var(--ink);color:var(--ink)}
+#rc-drawer-sheet .rc-ld__status-chip.is-active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#rc-drawer-sheet .rc-ld__status-chip--won.is-active{background:#1d6b3a;border-color:#1d6b3a}
+#rc-drawer-sheet .rc-ld__status-chip--lost.is-active{background:#a8281f;border-color:#a8281f}
+#rc-drawer-sheet .rc-ld__status-chip:disabled{opacity:.6;cursor:default}
 #rc-drawer-sheet .rc-ld__section-title{font:600 11.5px/1.2 'Inter',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px}
 #rc-drawer-sheet .rc-ld__thread{display:flex;flex-direction:column;gap:8px}
 #rc-drawer-sheet .rc-ld__msg--inbound{border-left-color:var(--ink)}
@@ -3114,6 +3121,13 @@ async function showCustomersSheet(){
           ${mapsUrl ? `<a class="rc-ld__act" href="${esc(mapsUrl)}" target="_blank" rel="noopener">🗺 Harita</a>` : ''}
         </div>
       </div>
+      <div class="rc-ld__section-title">Durum</div>
+      <div class="rc-ld__status-chips">
+        ${['discovered','queued','reached','replied','in_conversation','booked','won','lost'].map(s => `
+          <button class="rc-ld__status-chip${lead.status === s ? ' is-active' : ''}${(s === 'won' || s === 'lost') ? ' rc-ld__status-chip--' + s : ''}" data-status="${s}" type="button">${esc(statusLabel[s])}</button>
+        `).join('')}
+      </div>
+
       <div class="rc-ld__section-title">Mesajlaşma</div>
       <div class="rc-ld__thread">${threadHtml}</div>
       <div class="rc-ld__actions">
@@ -3130,6 +3144,17 @@ async function showCustomersSheet(){
     `;
 
     body.querySelector('[data-back]').addEventListener('click', renderList);
+    // Durum chip'leri — tıklayınca leads.status update + sheet refresh.
+    body.querySelectorAll('[data-status]').forEach(chip => {
+      chip.addEventListener('click', async () => {
+        const newStatus = chip.dataset.status;
+        if (newStatus === lead.status) return; // no-op
+        chip.disabled = true;
+        const { error } = await sb.from('leads').update({ status: newStatus }).eq('id', leadId).eq('owner_id', owner.id);
+        if (error) { rcToast('Durum güncellenemedi: ' + error.message, 'error'); chip.disabled = false; }
+        else { rcToast(`Durum: ${statusLabel[newStatus] || newStatus}`, 'success'); renderLeadDetail(leadId); }
+      });
+    });
     // "Recla cevap önersin" → sheet kapan, composer'a komut doldur, gönder.
     body.querySelector('[data-recla-reply]')?.addEventListener('click', () => {
       const nameSafe = (lead.business_name || '').replace(/"/g, "'");
