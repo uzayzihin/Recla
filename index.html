@@ -7181,6 +7181,55 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   const jumpBtn = $('rc-jump');
   if (!form || !input || !stream) return;
 
+  // Dinamik placeholder rotation — sahip ne yapması gerektiğini ipuçlar.
+  // Composer boş + idle iken ~7s'de bir döner. Aktif batch varsa state-based
+  // bir öneri ilk göründür (onay kuyruğu); yoksa rastgele hint listesinden.
+  const IDLE_HINTS = [
+    "Reader Claud'a yazın…",
+    "Yeni segment ara: 'Kadıköy kuaför 50 lead'",
+    "Görsel at: ürün fotoğrafımı analiz et",
+    "Bugünü özetle — sayılar + bekleyen işler",
+    "Sıcak lead'lere takip mesajı yaz",
+    "Plan'ı revize et: WhatsApp yerine Instagram",
+    "Lead'lerin websitelerini araştır + skor ver",
+    "Recla'nın haftalık raporunu göster",
+    "En sıcak 3 lead'e bireysel mail",
+    "Yeni şehre genişle: 'Bursa kuaför 30'",
+    "Mesaj şablonunu daha agresif yap",
+    "Cevap gelen lead'lere yanıt taslakla",
+  ];
+  let _hintIdx = 0;
+  let _hintTimer = null;
+  function chooseIdleHint() {
+    const cnt = parseInt(window._reclaLastBatchCount ?? '0', 10) || 0;
+    if (cnt > 0) return `${cnt} batch onayda — 'Onay kuyruğunu aç' diyebilirsiniz`;
+    _hintIdx = (_hintIdx + 1) % IDLE_HINTS.length;
+    return IDLE_HINTS[_hintIdx];
+  }
+  function rotatePlaceholder(reset) {
+    // Sadece composer boş + busy değilken + onboard değilse
+    if (busy) return;
+    if (input.value && input.value.length > 0) return;
+    const R = window.RECLA;
+    if (R?.owner && (!R.owner.icp || !R.owner.icp.trim())) return;
+    if (reset) _hintIdx = -1;
+    input.placeholder = chooseIdleHint();
+  }
+  function startPlaceholderRotation() {
+    if (_hintTimer) clearInterval(_hintTimer);
+    rotatePlaceholder(true);
+    _hintTimer = setInterval(() => rotatePlaceholder(false), 7000);
+  }
+  window._reclaRotatePlaceholder = rotatePlaceholder;
+  window._reclaStartPlaceholderRotation = startPlaceholderRotation;
+  // Sahip yazmaya başlarsa rotation durdurma yerine input event'e bağlı:
+  input.addEventListener('input', () => {
+    if (input.value && _hintTimer) { clearInterval(_hintTimer); _hintTimer = null; }
+    else if (!input.value && !_hintTimer) startPlaceholderRotation();
+  });
+  // İlk yüklemede başlat (1.5s gecikme — owner load için)
+  setTimeout(() => { try { startPlaceholderRotation(); } catch (_) {} }, 1500);
+
   // Stream scroll yönetimi — sahip yukarı kaydırırsa otomatik takip
   // duraklatılır, dibe gel butonu görünür. Tekrar dibe inince kaybolur.
   function isStreamNearBottom() {
@@ -8522,11 +8571,14 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       window._reclaActiveAbort = null;
       busy = false;
       delete sendBtn.dataset.mode;
-      // Placeholder'ı geri yükle — onboard mode'sa farklı.
+      // Placeholder'ı geri yükle — onboard mode'sa farklı, değilse
+      // dinamik rotation tetikle.
       const _needsOnbAfter = !!(R.owner && (!R.owner.icp || String(R.owner.icp).trim() === ''));
-      input.placeholder = _needsOnbAfter
-        ? 'Ne satıyorsunuz? (örn: atkı bere şal, tavukçu...)'
-        : "Reader Claud'a yazın...";
+      if (_needsOnbAfter) {
+        input.placeholder = 'Ne satıyorsunuz? (örn: atkı bere şal, tavukçu...)';
+      } else {
+        try { window._reclaRotatePlaceholder?.(true); } catch (_) {}
+      }
       // Queue'da mesaj varsa en eskisini otomatik gönder (FIFO).
       if (messageQueue.length > 0) {
         const next = messageQueue.shift();
