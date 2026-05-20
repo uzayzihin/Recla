@@ -3695,15 +3695,30 @@ async function showCustomersSheet(){
         }
         if (payloads.length === 0) { rcToast("CSV'de geçerli satır bulunamadı.", 'error'); return; }
         if (!confirm(`${payloads.length} lead eklensin mi?`)) return;
-        // Chunked insert (500'er satır)
+        // Chunked insert (500'er satır). Duplicate phone/email DB unique
+        // index'e takılırsa: tek tek devam et, başarısız olanları say.
         let added = 0;
+        let skipped = 0;
         for (let i = 0; i < payloads.length; i += 500) {
           const chunk = payloads.slice(i, i + 500);
           const { error } = await sb.from('leads').insert(chunk);
-          if (error) { rcToast(`${added} eklendi, sonra hata: ${error.message}`, 'error'); break; }
-          added += chunk.length;
+          if (!error) {
+            added += chunk.length;
+            continue;
+          }
+          // Duplicate veya başka hata. Tek tek dene ki başarılı satırlar
+          // gelsin, sadece çakışanlar atlansın.
+          for (const row of chunk) {
+            const { error: e1 } = await sb.from('leads').insert(row);
+            if (!e1) added++;
+            else if (/duplicate|unique/i.test(e1.message)) skipped++;
+            else { rcToast(`${added} eklendi, sonra hata: ${e1.message}`, 'error'); break; }
+          }
         }
-        rcToast(`${added} lead eklendi.`, 'success');
+        const msg = skipped > 0
+          ? `${added} eklendi, ${skipped} çakışan satır atlandı (aynı telefon/email zaten var).`
+          : `${added} lead eklendi.`;
+        rcToast(msg, skipped > 0 ? 'info' : 'success', { duration: 4000 });
         csvInput.value = '';
         renderList();
       } catch (err) {
@@ -3718,10 +3733,31 @@ async function showCustomersSheet(){
       if (!business_name) { errBox.textContent = 'İşletme adı zorunlu.'; errBox.hidden = false; return; }
       saveBtn.disabled = true; saveBtn.textContent = 'Kaydediliyor…';
       const phoneVal = get('phone');
+      const emailVal = get('email');
+
+      // Duplicate check: aynı owner_id + business_name (case-insensitive)
+      // VEYA aynı phone/email zaten varsa sahibi uyar, yine de eklemek isterse
+      // izin ver. Manual add'de Reader Claud devre dışı, sahip net karar verir.
+      try {
+        let query = sb.from('leads').select('id, business_name, phone, email, status').eq('owner_id', owner.id);
+        const orParts = [`business_name.ilike.${business_name}`];
+        if (phoneVal) orParts.push(`phone.eq.${phoneVal}`);
+        if (emailVal) orParts.push(`email.ilike.${emailVal}`);
+        query = query.or(orParts.join(','));
+        const { data: dupes } = await query.limit(3);
+        if (dupes && dupes.length > 0) {
+          const list = dupes.map(d => `• ${d.business_name} (${d.status})`).join('\n');
+          if (!confirm(`Aynı/benzer lead zaten var:\n\n${list}\n\nYine de yeni bir kayıt eklemek istiyor musunuz?`)) {
+            saveBtn.disabled = false; saveBtn.textContent = 'Kaydet';
+            return;
+          }
+        }
+      } catch (_) { /* dedupe best-effort, hata olursa eklemeye devam et */ }
+
       const payload = {
         owner_id: owner.id,
         business_name,
-        email: get('email') || null,
+        email: emailVal || null,
         phone: phoneVal || null,
         whatsapp: get('whatsapp') || phoneVal || null,
         segment: get('segment') || 'manual',
