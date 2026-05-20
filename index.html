@@ -1115,6 +1115,8 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 .rc-plan__row{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.45}
 .rc-plan__row--tags .rc-plan__v{display:flex;flex-wrap:wrap;gap:4px}
 .rc-plan__tag{display:inline-block;background:color-mix(in srgb,var(--gold,#B8893A) 14%,transparent);color:var(--ink);border:1px solid var(--gold,#B8893A);border-radius:7px;padding:2px 8px;font:700 11px/1 'Inter',sans-serif;letter-spacing:.04em}
+.rc-plan__team-go{margin-left:6px;background:var(--gold,#B8893A);color:#fff;border:1px solid var(--gold,#B8893A);border-radius:7px;padding:3px 10px;font:700 11px/1.2 'Inter',sans-serif;cursor:pointer;font-family:inherit;letter-spacing:.03em;text-transform:uppercase;transition:filter .15s}
+.rc-plan__team-go:hover{filter:brightness(1.1)}
 .rc-plan__k{flex-shrink:0;width:110px;color:var(--muted);font-weight:500}
 .rc-plan__v{flex:1;color:var(--ink);min-width:0}
 .rc-plan__v--quote{font-family:'Fraunces',Georgia,serif;font-style:italic;background:rgba(0,0,0,.03);padding:8px 12px;border-radius:8px;font-size:12.5px;line-height:1.5}
@@ -7708,7 +7710,13 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       ? plan.focus_tags.map(t => String(t || '').replace(/\s+/g, '').toUpperCase().slice(0, 10)).filter(Boolean).slice(0, 6)
       : [];
     const focusHtml = focusTags.length
-      ? `<div class="rc-plan__row rc-plan__row--tags"><span class="rc-plan__k">🐜 Lazer focus</span><span class="rc-plan__v">${focusTags.map(t => `<span class="rc-plan__tag">${esc(t)}</span>`).join('')}</span></div>`
+      ? `<div class="rc-plan__row rc-plan__row--tags">
+          <span class="rc-plan__k">🐜 Lazer focus</span>
+          <span class="rc-plan__v">
+            ${focusTags.map(t => `<span class="rc-plan__tag">${esc(t)}</span>`).join('')}
+            <button class="rc-plan__team-go" data-team-go type="button" title="Bu tag'lerle Agentic Team başlat">▶ Takımı kur</button>
+          </span>
+         </div>`
       : '';
 
     const card = document.createElement('div');
@@ -7810,6 +7818,19 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       } catch (err) {
         photoStatus.textContent = `Yükleme başarısız: ${err.message || err}`;
         productPhotoUrl = null;
+      }
+    });
+
+    // "Bu tag'lerle takım kur" — focus_tags'i prompt'a koy + auto-submit.
+    card.querySelector('[data-team-go]')?.addEventListener('click', () => {
+      if (!focusTags.length) return;
+      const tagList = focusTags.join(', ');
+      const composer = document.getElementById('composerInput');
+      const form = document.getElementById('rc-comp');
+      if (composer && form) {
+        composer.value = `Plan'daki lazer focus tag'leriyle Agentic Team kur ve şimdi çalıştır: ${tagList}. Her tag için 1 cümle ne araştıracak/yapacak. Sonuçları aynı planın parçası olarak koordine et, sahip bekliyor.`;
+        composer.focus();
+        setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 100);
       }
     });
 
