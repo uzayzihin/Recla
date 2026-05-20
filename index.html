@@ -3324,7 +3324,13 @@ async function showCustomersSheet(){
               <option value="lost">✗ Kayıp</option>
             </select>
             <button class="rc-cust__selbar-del" data-del-sel type="button">🗑 Sil</button>
-            <button class="rc-cust__selbar-batch" data-batch-sel type="button">🤖 Batch</button>
+            <select class="rc-cust__selbar-status" data-batch-action>
+              <option value="">🤖 Reader Claud aksiyonu…</option>
+              <option value="batch">✉ Toplu taslak (aynı şablon, isim kişiselleştir)</option>
+              <option value="individual">✍ Bireysel taslak (her birine ayrı, açı farklı)</option>
+              <option value="research">🔬 Önce araştır, sonra yaz (websitesini aç + ürünü incele)</option>
+              <option value="prioritize">📊 Sırala + önceliklendir (skor ver)</option>
+            </select>
           </div>
         </div>
       ` : ''}
@@ -3415,15 +3421,31 @@ async function showCustomersSheet(){
       selected.clear();
       renderList();
     });
-    body.querySelector('[data-batch-sel]')?.addEventListener('click', () => {
-      // Build the names list for the prompt (max 5 shown, "+N more").
+    body.querySelector('[data-batch-action]')?.addEventListener('change', (e) => {
+      const action = e.target.value;
+      if (!action) return;
       const ids = Array.from(selected);
       const picked = (leads || []).filter(l => selected.has(l.id));
       const namesShort = picked.slice(0, 5).map(l => `"${(l.business_name || '?').replace(/"/g,"'")}"`).join(', ');
       const moreSuffix = picked.length > 5 ? ` ve ${picked.length - 5} kişi daha` : '';
-      const prompt = `Şu ${ids.length} lead'e email batch hazırla, onayıma bıraksın: ${namesShort}${moreSuffix}. Lead UUID listesi: ${ids.join(', ')}.`;
-
-      // Close the sheet, go home, drop the prompt into composer, submit.
+      const idList = ids.join(', ');
+      let prompt;
+      switch (action) {
+        case 'batch':
+          prompt = `Şu ${ids.length} lead'e tek şablonlu toplu taslak hazırla (isim/işletme adı kişiselleştir, gövde aynı): ${namesShort}${moreSuffix}. Onayıma bırak. Lead UUID: ${idList}.`;
+          break;
+        case 'individual':
+          prompt = `Şu ${ids.length} lead'in HER BİRİNE bireysel kişiselleştirilmiş taslak yaz — açı her lead için farklı olsun (ürün durumu, segment, ilçe, ada göre). Onayıma bırak. Lead UUID: ${idList}. Lead'ler: ${namesShort}${moreSuffix}.`;
+          break;
+        case 'research':
+          prompt = `Şu ${ids.length} lead için ÖNCE derin araştırma yap: websitesini aç (web_search + web_fetch), ürün/menüsünü incele, fiyat aralığını bul, sosyal medyayı bak. SONRA bu bilgilere dayalı her birine kişiye özel taslak yaz — somut açı (gördüğün gerçek detay). Onayıma bırak. Lead UUID: ${idList}. Lead'ler: ${namesShort}${moreSuffix}.`;
+          break;
+        case 'prioritize':
+          prompt = `Şu ${ids.length} lead'i araştır, hangisinin satışa en yakın olduğunu skorla (1-10), gerekçe ile sırala. Önce sırayı göster, sonra ben hangilerine yazacağına karar vereyim. Lead UUID: ${idList}. Lead'ler: ${namesShort}${moreSuffix}.`;
+          break;
+        default:
+          return;
+      }
       const sheetEl = document.getElementById('rc-drawer-sheet');
       if (sheetEl) sheetEl.remove();
       if (typeof window.showScreen === 'function') window.showScreen('home');
@@ -3434,7 +3456,6 @@ async function showCustomersSheet(){
         composer.focus();
         setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 120);
       }
-      // Reset for next session
       selected.clear();
     });
     // Export → build CSV from the *filtered* list.
