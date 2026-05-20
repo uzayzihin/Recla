@@ -1141,6 +1141,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-rc__tool{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font:500 12px 'Inter',sans-serif;color:var(--ink)}
 #rc-drawer-sheet .rc-rc__tool-name{color:var(--ink)}
 #rc-drawer-sheet .rc-rc__tool-when{color:var(--muted);font:400 11px 'Inter',sans-serif}
+#rc-drawer-sheet .rc-rc__sess-row{display:flex;gap:4px;align-items:stretch;margin-bottom:4px}
+#rc-drawer-sheet .rc-rc__sess-row .rc-cust__item{flex:1;margin-bottom:0}
+#rc-drawer-sheet .rc-rc__sess-del{flex-shrink:0;background:transparent;border:1px solid var(--hairline);color:var(--muted);width:36px;border-radius:11px;cursor:pointer;font-family:inherit;font-size:14px}
+#rc-drawer-sheet .rc-rc__sess-del:hover{border-color:#c0392b;color:#c0392b}
 #rc-drawer-sheet .rc-rep__row{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--hairline);font-size:13px;color:var(--ink)}
 #rc-drawer-sheet .rc-rep__row:last-child{border-bottom:0}
 #rc-drawer-sheet .rc-rep__row-v{font-weight:600;font-variant-numeric:tabular-nums}
@@ -4672,13 +4676,16 @@ async function showRobotsSheet(){
             const label = isPlan ? 'plan' : 'sohbet';
             const title = (s.title || 'Yeni sohbet').replace(/[<>&]/g, '');
             const time = new Date(s.updated_at || s.created_at).toLocaleString('tr-TR', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
-            return `<button class="rc-cust__item rc-cust__item--btn" data-sid="${esc(s.id)}">
-              <div class="rc-cust__head">
-                <span class="rc-cust__name">${title}</span>
-                <span class="rc-cust__score rc-cust__score--tag">${label}</span>
-              </div>
-              <div class="rc-cust__meta">${time}</div>
-            </button>`;
+            return `<div class="rc-rc__sess-row">
+              <button class="rc-cust__item rc-cust__item--btn" data-sid="${esc(s.id)}">
+                <div class="rc-cust__head">
+                  <span class="rc-cust__name">${title}</span>
+                  <span class="rc-cust__score rc-cust__score--tag">${label}</span>
+                </div>
+                <div class="rc-cust__meta">${time}</div>
+              </button>
+              <button class="rc-rc__sess-del" data-del-sid="${esc(s.id)}" data-del-title="${esc(title)}" type="button" aria-label="Sil">🗑</button>
+            </div>`;
           }).join("")}
         </div>
       `}
@@ -4692,6 +4699,18 @@ async function showRobotsSheet(){
       if (typeof window.showScreen === 'function') window.showScreen('home');
       const sh = document.getElementById('rc-drawer-sheet');
       if (sh) sh.remove();
+    });
+  });
+  body.querySelectorAll('[data-del-sid]').forEach(b => {
+    b.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const sid = b.dataset.delSid;
+      const title = b.dataset.delTitle;
+      if (!confirm(`"${title}" oturumu silinsin mi? İçindeki mesajlar da kalkar, geri alınamaz.`)) return;
+      const { error } = await sb.from('chat_sessions').delete().eq('id', sid).eq('owner_id', owner.id);
+      if (error) { rcToast('Silinemedi: ' + error.message, 'error'); return; }
+      rcToast(`"${title}" silindi.`, 'success');
+      showRobotsSheet(); // refresh
     });
   });
 }
