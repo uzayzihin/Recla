@@ -1120,6 +1120,11 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-ld__title{font:600 15px/1.3 'Inter',sans-serif;color:var(--ink);margin-bottom:4px}
 #rc-drawer-sheet .rc-ld__meta{font:400 12px/1.3 'Inter',sans-serif;color:var(--muted);margin-bottom:6px}
 #rc-drawer-sheet .rc-ld__contact{display:flex;flex-wrap:wrap;gap:10px;font:400 11.5px 'Inter',sans-serif;color:var(--muted)}
+#rc-drawer-sheet .rc-ld__addr{margin-top:6px;font:400 12px/1.4 'Inter',sans-serif;color:var(--muted)}
+#rc-drawer-sheet .rc-ld__why{margin-top:6px;font:400 11.5px/1.4 'Inter',sans-serif;color:var(--ink);background:var(--surface);border-left:3px solid var(--gold);padding:6px 10px;border-radius:5px;font-style:italic}
+#rc-drawer-sheet .rc-ld__actions-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#rc-drawer-sheet .rc-ld__act{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--hairline-2);color:var(--ink);padding:6px 11px;border-radius:99px;text-decoration:none;font:500 12px 'Inter',sans-serif}
+#rc-drawer-sheet .rc-ld__act:hover{border-color:var(--ink)}
 #rc-drawer-sheet .rc-ld__section-title{font:600 11.5px/1.2 'Inter',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px}
 #rc-drawer-sheet .rc-ld__thread{display:flex;flex-direction:column;gap:8px}
 #rc-drawer-sheet .rc-ld__msg--inbound{border-left-color:var(--ink)}
@@ -3069,9 +3074,17 @@ async function showCustomersSheet(){
     body.innerHTML = `<div class="rc-ds__loading">Yükleniyor…</div>`;
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     const { data: lead } = await sb.from('leads')
-      .select('id, business_name, segment, score, status, phone, email, district, source, created_at')
+      .select('id, business_name, segment, score, status, phone, whatsapp, email, district, source, created_at, website, score_reasoning, raw')
       .eq('id', leadId).eq('owner_id', owner.id).maybeSingle();
     if (!lead) { body.innerHTML = `<div class="rc-rep__empty">Lead bulunamadı.</div>`; return; }
+    // Google Places raw verisinden zengin bilgi çek (varsa)
+    const raw = lead.raw || {};
+    const rating = typeof raw.rating === 'number' ? raw.rating : null;
+    const reviews = typeof raw.userRatingCount === 'number' ? raw.userRatingCount : null;
+    const address = raw.formattedAddress || null;
+    const mapsUrl = raw.googleMapsUri || (lead.business_name ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lead.business_name + (lead.district ? ' ' + lead.district : ''))}` : null);
+    const phoneClean = lead.phone ? lead.phone.replace(/\s/g, '') : null;
+    const waClean = lead.whatsapp ? lead.whatsapp.replace(/[^\d+]/g, '') : null;
     const { data: msgs } = await sb.from('messages')
       .select('id, direction, content, created_at, channel_id, channels(name)')
       .eq('lead_id', leadId).eq('owner_id', owner.id)
@@ -3090,11 +3103,15 @@ async function showCustomersSheet(){
       <button class="rc-ld__back" data-back>← Geri</button>
       <div class="rc-ld__head">
         <div class="rc-ld__title">${esc(lead.business_name || '—')}</div>
-        <div class="rc-ld__meta">${esc(statusLabel[lead.status] || lead.status)} · ${esc(lead.segment || '—')} · score ${lead.score ?? 0}</div>
-        <div class="rc-ld__contact">
-          ${lead.email ? `<span>📧 ${esc(lead.email)}</span>` : ''}
-          ${lead.phone ? `<span>📞 ${esc(lead.phone)}</span>` : ''}
-          ${lead.district ? `<span>📍 ${esc(lead.district)}</span>` : ''}
+        <div class="rc-ld__meta">${esc(statusLabel[lead.status] || lead.status)} · ${esc(lead.segment || '—')} · score ${lead.score ?? 0}${rating ? ` · ⭐ ${rating.toFixed(1)}${reviews ? ` (${reviews})` : ''}` : ''}</div>
+        ${address ? `<div class="rc-ld__addr">📍 ${esc(address)}</div>` : (lead.district ? `<div class="rc-ld__addr">📍 ${esc(lead.district)}</div>` : '')}
+        ${lead.score_reasoning ? `<div class="rc-ld__why">${esc(lead.score_reasoning)}</div>` : ''}
+        <div class="rc-ld__actions-row">
+          ${phoneClean ? `<a class="rc-ld__act" href="tel:${esc(phoneClean)}">📞 Ara</a>` : ''}
+          ${waClean ? `<a class="rc-ld__act" href="https://wa.me/${esc(waClean.replace(/^\+/, ''))}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
+          ${lead.email ? `<a class="rc-ld__act" href="mailto:${esc(lead.email)}">✉ Email</a>` : ''}
+          ${lead.website ? `<a class="rc-ld__act" href="${esc(lead.website)}" target="_blank" rel="noopener">🌐 Site</a>` : ''}
+          ${mapsUrl ? `<a class="rc-ld__act" href="${esc(mapsUrl)}" target="_blank" rel="noopener">🗺 Harita</a>` : ''}
         </div>
       </div>
       <div class="rc-ld__section-title">Mesajlaşma</div>
