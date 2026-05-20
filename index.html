@@ -995,6 +995,25 @@ input{outline:none}
 .rc-stream .rc-bub.rc-a .rc-md-pre code{background:none;padding:0}
 .rc-stream .rc-bub.rc-a .rc-md-a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .rc-stream .rc-bub.rc-a .rc-md-a:hover{opacity:.75}
+.rc-stream .rc-bub.rc-a .rc-md-img{display:inline-block;margin:6px 0;border-radius:10px;overflow:hidden;max-width:240px;border:1px solid var(--hairline-2)}
+.rc-stream .rc-bub.rc-a .rc-md-img img{display:block;width:100%;height:auto}
+.rc-stream .rc-bub.rc-u .rc-bub__img-link{display:inline-block;margin:4px 0;border-radius:10px;overflow:hidden;max-width:200px}
+.rc-stream .rc-bub.rc-u .rc-bub__img{display:block;width:100%;height:auto;border-radius:10px}
+/* Reader Claud soru checklist'i — discovery sırasında her soru bir
+   görev satırı. Cevap verilince üstü çizilir, sıradaki vurgulanır. */
+.rc-tasklist{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px;background:color-mix(in srgb,var(--gold,#B8893A) 6%,var(--surface));border:1px solid var(--gold,#B8893A);border-radius:14px;padding:10px 12px;animation:rcUpIn .25s ease}
+.rc-tasklist__head{font:700 11px/1.2 'Inter',sans-serif;color:var(--gold,#B8893A);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rc-tasklist__progress{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink);background:var(--bg);padding:2px 8px;border-radius:99px;font-size:10.5px;border:1px solid var(--hairline-2)}
+.rc-task{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:9px;background:var(--bg);border:1px solid transparent;transition:border-color .2s,background .2s,opacity .25s}
+.rc-task.is-current{border-color:var(--gold,#B8893A);background:color-mix(in srgb,var(--gold,#B8893A) 8%,var(--bg));box-shadow:0 0 0 3px color-mix(in srgb,var(--gold,#B8893A) 18%,transparent)}
+.rc-task.is-done{opacity:.55}
+.rc-task.is-done .rc-task__text{text-decoration:line-through;color:var(--muted)}
+.rc-task__box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--muted);flex-shrink:0;display:grid;place-items:center;font:700 11px/1 'Inter',sans-serif;color:transparent;background:var(--surface);transition:all .25s ease;margin-top:1px}
+.rc-task.is-current .rc-task__box{border-color:var(--gold,#B8893A);background:var(--surface);animation:rcTaskPulse 1.4s ease-in-out infinite}
+.rc-task.is-done .rc-task__box{border-color:#1d6b3a;background:#1d6b3a;color:#fff}
+.rc-task.is-done .rc-task__box::after{content:'✓'}
+.rc-task__text{font:500 13px/1.4 'Inter',sans-serif;color:var(--ink);flex:1;min-width:0}
+@keyframes rcTaskPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold,#B8893A) 35%,transparent)}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--gold,#B8893A) 0%,transparent)}}
 .rc-stream .rc-tool{align-self:flex-start;font-size:12px;color:var(--muted);padding:5px 11px;background:rgba(0,0,0,.04);border-radius:99px;display:inline-flex;align-items:center;gap:6px;animation:none}
 /* Static-CSS dot only applies to the legacy non-live tool indicator. */
 /* Symbol prefixes removed per owner — sadece Recla mascot hareket eder.
@@ -7052,6 +7071,10 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       content.className = 'rc-bub__content';
       content.innerHTML = rcRenderMarkdown(text || '');
       div.appendChild(content);
+      // Soru-checklist: discovery + plan refinement turlarında Reader
+      // Claud çok sayıda soru sorar; sahip her cevap verdiğinde ilki
+      // tikle, sıradakine ışık tut.
+      updateTasklistForBubble(div);
 
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
@@ -7072,7 +7095,23 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       });
       div.appendChild(copyBtn);
     } else {
-      div.textContent = text;
+      // User bubble: plain text + [Görsel: URL] inline thumbnail render.
+      // Sadece escape edilmiş metin + güvenli img tag'i (URL whitelist).
+      const escHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+      const imgRe = /\[Görsel:\s*(https?:\/\/[^\s\]]+)\]/g;
+      let html = '';
+      let lastIdx = 0;
+      let m;
+      while ((m = imgRe.exec(text)) !== null) {
+        const before = text.slice(lastIdx, m.index);
+        if (before) html += escHtml(before).replace(/\n/g, '<br>');
+        const url = m[1];
+        html += `<a class="rc-bub__img-link" href="${escHtml(url)}" target="_blank" rel="noopener noreferrer"><img class="rc-bub__img" src="${escHtml(url)}" alt="" loading="lazy" /></a>`;
+        lastIdx = m.index + m[0].length;
+      }
+      const tail = text.slice(lastIdx);
+      if (tail) html += escHtml(tail).replace(/\n/g, '<br>');
+      div.innerHTML = html;
     }
     stream.appendChild(div);
     stream.scrollTop = stream.scrollHeight;
@@ -7081,6 +7120,93 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   // Lightweight markdown renderer — Recla cevaplarında **bold**, *italic*,
   // `code`, başlıklar (### Başlık), listeler (-/1.), link [text](url).
   // İlk önce esc, sonra pattern'leri HTML'e çevir → XSS güvenli.
+  // Reader Claud bubble içindeki soruları (numerik liste + ? ile biten)
+  // tasklist olarak render eder. Streaming bittikten sonra her güncellemede
+  // çağrılır (idempotent — questions değişirse list rebuild).
+  function extractQuestionsFromText(src) {
+    if (!src) return [];
+    const lines = src.split('\n');
+    const out = [];
+    for (const raw of lines) {
+      const line = raw.trim();
+      // "1. soru?", "1) soru?", "- soru?", "* soru?"
+      const m = line.match(/^(?:\d+[.)]|[-*])\s+(.+\?)\s*$/);
+      if (m) out.push(m[1].trim().replace(/\*\*/g, '').replace(/\*/g, '').slice(0, 220));
+    }
+    return out;
+  }
+  function updateTasklistForBubble(div) {
+    if (!div || div.dataset.role !== 'assistant') return;
+    const raw = div.dataset.raw || '';
+    const qs = extractQuestionsFromText(raw);
+    let list = div.querySelector('.rc-tasklist');
+    if (qs.length < 3) {
+      if (list) list.remove();
+      delete div.dataset.tasklistDone;
+      return;
+    }
+    // Mevcut "done" sayısını koru (kullanıcı cevap verdiyse advance edilmiş)
+    const done = parseInt(div.dataset.tasklistDone || '0', 10) || 0;
+    const sig = qs.join('|');
+    if (list && list.dataset.sig === sig) {
+      // İçerik aynı, sadece state güncelle
+      renderTasklistInner(list, qs, done);
+      return;
+    }
+    if (list) list.remove();
+    list = document.createElement('div');
+    list.className = 'rc-tasklist';
+    list.dataset.sig = sig;
+    renderTasklistInner(list, qs, done);
+    // Content'in sonuna ekle
+    const content = div.querySelector('.rc-bub__content');
+    if (content) content.appendChild(list); else div.appendChild(list);
+  }
+  function renderTasklistInner(list, qs, done) {
+    const total = qs.length;
+    const cur = Math.min(done, total);
+    list.innerHTML = `
+      <div class="rc-tasklist__head">
+        <span>Reader Claud'un soruları</span>
+        <span class="rc-tasklist__progress">${cur}/${total}</span>
+      </div>
+      ${qs.map((q, i) => {
+        const cls = i < done ? 'is-done' : (i === done ? 'is-current' : '');
+        const esc = String(q).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+        return `<div class="rc-task ${cls}"><div class="rc-task__box"></div><div class="rc-task__text">${esc}</div></div>`;
+      }).join('')}
+    `;
+  }
+  // Kullanıcı cevap gönderdiğinde son tasklist'in current sorusunu done'a al,
+  // sıradakine geç. Multiple-answers-at-once durumunda kalan soru sayısına
+  // göre kabaca tahmin etmek için cevap metnindeki satır sayısına bakar.
+  function advanceLatestTasklist(userText) {
+    const bubbles = stream.querySelectorAll('.rc-bub.rc-a[data-role="assistant"]');
+    let target = null;
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const list = bubbles[i].querySelector('.rc-tasklist');
+      if (!list) continue;
+      const done = parseInt(bubbles[i].dataset.tasklistDone || '0', 10) || 0;
+      const total = list.querySelectorAll('.rc-task').length;
+      if (done < total) { target = bubbles[i]; break; }
+    }
+    if (!target) return;
+    const list = target.querySelector('.rc-tasklist');
+    const total = list.querySelectorAll('.rc-task').length;
+    const prevDone = parseInt(target.dataset.tasklistDone || '0', 10) || 0;
+    // Cevap metninde satır sayısına göre kaç soru cevaplandığını tahmin et —
+    // tek satır = 1, 2-3 paragraflık uzun cevap = bütün kalan soruları
+    // cevaplamış varsay.
+    const lines = (userText || '').split('\n').map(s => s.trim()).filter(Boolean);
+    const remaining = total - prevDone;
+    const advance = lines.length >= remaining ? remaining : Math.max(1, lines.length);
+    const newDone = Math.min(total, prevDone + advance);
+    target.dataset.tasklistDone = String(newDone);
+    const qs = extractQuestionsFromText(target.dataset.raw || '');
+    renderTasklistInner(list, qs, newDone);
+  }
+  window._reclaAdvanceTasklist = advanceLatestTasklist;
+
   function rcRenderMarkdown(src) {
     if (!src) return '';
     const escHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -7105,11 +7231,22 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     // Bold + italic
     out = out.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
     out = out.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '<i>$1</i>');
+    // [Görsel: URL] → inline thumbnail (Reader Claud cevabında görsel
+    // referansı varsa render et)
+    out = out.replace(/\[Görsel:\s*(https?:[^\s\]]+)\]/g, (_, url) => {
+      return `<a class="rc-md-img" href="${url}" target="_blank" rel="noopener noreferrer"><img src="${url}" alt="" loading="lazy" /></a>`;
+    });
     // Links [text](url) — url'yi de escape ettik (escHtml zaten yaptı)
     out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, txt, url) => {
       // Sadece http(s)/mailto: izinli
       const ok = /^(https?:|mailto:)/i.test(url);
       return ok ? `<a class="rc-md-a" href="${url}" target="_blank" rel="noopener noreferrer">${txt}</a>` : txt;
+    });
+    // Çıplak URL → otomatik link (href="..." içindekileri atla)
+    out = out.replace(/(\bhttps?:\/\/[^\s<>"'()]+[^\s<>"'().,!?;:])/g, (url, _, offset, src) => {
+      const before = src.slice(Math.max(0, offset - 8), offset);
+      if (/href="$/.test(before) || /src="$/.test(before)) return url;
+      return `<a class="rc-md-a" href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
     });
     // Lists: blok bazlı işle
     const lines = out.split('\n');
@@ -7953,6 +8090,8 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     sendBtn.dataset.mode = 'queue';
     input.placeholder = 'Reader Claud çalışıyor… mesajınızı yazın, sıraya girer';
     hero?.classList.add('is-collapsed');
+    // Reader Claud'un sorduğu son tasklist'in current sorusunu tikle.
+    try { advanceLatestTasklist(text); } catch (_) {}
     renderQueue(); // header skip butonunu göster
     appendBubble('user', text);
     lastUserText = text; // Remember for retry-after-error
@@ -8050,6 +8189,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 const contentEl = currentAssistantBub.querySelector('.rc-bub__content');
                 if (contentEl) contentEl.innerHTML = rcRenderMarkdown(next);
                 else currentAssistantBub.innerHTML = rcRenderMarkdown(next);
+                updateTasklistForBubble(currentAssistantBub);
               } else {
                 currentAssistantBub.textContent = next;
               }
