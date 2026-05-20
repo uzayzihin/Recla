@@ -5334,10 +5334,35 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             .order('created_at', { ascending: false })
             .limit(10);
           // plan_timeout marked rows are corpses, not in-flight — skip.
+          // Plus 10 dakikadan eski plan_pending = donmuş, hiç bitmemiş.
+          // O session'ı auto-load'a etme, temiz landing göster.
+          const TEN_MIN = 10 * 60 * 1000;
+          const nowTs = Date.now();
           const inFlight = (pendings || []).find((m) => {
             const tr = m.tool_results || {};
-            return tr.plan_pending && !tr.plan_ready && !tr.plan_timeout;
+            if (!tr.plan_pending || tr.plan_ready || tr.plan_timeout) return false;
+            // Yaş kontrolü
+            const startedRaw = tr.plan_pending?.started_at || m.created_at;
+            const startedTs = startedRaw ? new Date(startedRaw).getTime() : 0;
+            if (!startedTs || (nowTs - startedTs) > TEN_MIN) return false;
+            return true;
           });
+          // Tespit edilen stale row'u plan_timeout olarak işaretle ki
+          // hiçbir gelecek hydrate yine yüklemesin (best-effort).
+          for (const m of (pendings || [])) {
+            const tr = m.tool_results || {};
+            if (!tr.plan_pending || tr.plan_ready || tr.plan_timeout) continue;
+            const startedRaw = tr.plan_pending?.started_at || m.created_at;
+            const startedTs = startedRaw ? new Date(startedRaw).getTime() : 0;
+            if (startedTs && (nowTs - startedTs) > TEN_MIN) {
+              try {
+                await sb.from('chat_messages').update({
+                  tool_results: { ...tr, plan_timeout: { reason: 'stale', at: new Date().toISOString() } },
+                  content: 'Plan üretimi yarıda kaldı (donmuş onboard). Yeniden başlatabilirsiniz.',
+                }).eq('id', m.id);
+              } catch (_) {}
+            }
+          }
           if (inFlight && typeof window.loadSessionIntoHome === 'function') {
             if (typeof window.setReclaSessionId === 'function') window.setReclaSessionId(inFlight.session_id);
             await window.loadSessionIntoHome(inFlight.session_id);
