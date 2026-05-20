@@ -1113,6 +1113,8 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 .rc-plan__sub{font-size:12px;color:var(--muted);text-transform:lowercase;letter-spacing:.02em}
 .rc-plan__body{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--hairline);padding-top:14px}
 .rc-plan__row{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.45}
+.rc-plan__row--tags .rc-plan__v{display:flex;flex-wrap:wrap;gap:4px}
+.rc-plan__tag{display:inline-block;background:color-mix(in srgb,var(--gold,#B8893A) 14%,transparent);color:var(--ink);border:1px solid var(--gold,#B8893A);border-radius:7px;padding:2px 8px;font:700 11px/1 'Inter',sans-serif;letter-spacing:.04em}
 .rc-plan__k{flex-shrink:0;width:110px;color:var(--muted);font-weight:500}
 .rc-plan__v{flex:1;color:var(--ink);min-width:0}
 .rc-plan__v--quote{font-family:'Fraunces',Georgia,serif;font-style:italic;background:rgba(0,0,0,.03);padding:8px 12px;border-radius:8px;font-size:12.5px;line-height:1.5}
@@ -7700,6 +7702,15 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       ? `${fmtTL(eo.first_month_profit_min_tl)}–${fmtTL(eo.first_month_profit_max_tl)} net kâr`
       : '';
 
+    // Agentic team focus tags — backend plan'da focus_tags array dönerse
+    // gold chip strip olarak göster (her biri TEK KELIME, MAX 10 karakter).
+    const focusTags = Array.isArray(plan.focus_tags)
+      ? plan.focus_tags.map(t => String(t || '').replace(/\s+/g, '').toUpperCase().slice(0, 10)).filter(Boolean).slice(0, 6)
+      : [];
+    const focusHtml = focusTags.length
+      ? `<div class="rc-plan__row rc-plan__row--tags"><span class="rc-plan__k">🐜 Lazer focus</span><span class="rc-plan__v">${focusTags.map(t => `<span class="rc-plan__tag">${esc(t)}</span>`).join('')}</span></div>`
+      : '';
+
     const card = document.createElement('div');
     card.className = 'rc-plan';
     card.innerHTML = `
@@ -7711,6 +7722,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         </div>
       </div>
       <div class="rc-plan__body">
+        ${focusHtml}
         ${plan.sector_summary ? `<div class="rc-plan__row"><span class="rc-plan__k">📊 Sektör</span><span class="rc-plan__v">${md(plan.sector_summary)}</span></div>` : ''}
         ${plan.icp ? `<div class="rc-plan__row"><span class="rc-plan__k">👥 ICP</span><span class="rc-plan__v">${esc(plan.icp.demographic || '')} · ${esc(plan.icp.geographic || '')} · ${esc(plan.icp.buying_trigger || '')}</span></div>` : ''}
         <div class="rc-plan__row"><span class="rc-plan__k">📱 Kanallar</span><span class="rc-plan__v">${channels}</span></div>
@@ -7764,7 +7776,19 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     const photoInput = card.querySelector('[data-photo]');
     const photoStatus = card.querySelector('[data-photo-status]');
     const photoPreview = card.querySelector('[data-photo-preview]');
-    let productPhotoUrl = null;
+    // Sahibin daha önce kaydettiği ürün foto varsa preview ile başlat —
+    // her plan'da yeniden upload gerekmesin. "Değiştir" linki sahibe
+    // yeni foto seçme opsiyonu sunar.
+    let productPhotoUrl = window.RECLA?.owner?.product_photo_url || null;
+    if (productPhotoUrl) {
+      photoPreview.src = productPhotoUrl;
+      photoPreview.hidden = false;
+      photoStatus.innerHTML = '✓ Kayıtlı fotoğraf yüklü · <a href="#" data-photo-change>Değiştir</a>';
+      photoStatus.querySelector('[data-photo-change]')?.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        photoInput.click();
+      });
+    }
 
     photoInput.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];

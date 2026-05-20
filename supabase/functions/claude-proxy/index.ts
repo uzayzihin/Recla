@@ -1443,6 +1443,7 @@ ZORUNLU JSON ŞEMASI (yeni alanlar dahil — frontend hepsini render eder):
     { "name": "wa_outreach", "priority": 2, "daily_volume": 25, "reason": "..." }
   ],
   "tone": "samimi-zarif / esnaf-müteahhit / profesyonel-pratik vb (kısa label)",
+  "focus_tags": ["TAG1","TAG2","TAG3","TAG4"],  // 4-6 lazer focus tag — ürünün/işin doğrudan parçaları. KURAL: her tag TEK KELIME, MAX 10 KARAKTER, boşluk/tire yasak, BÜYÜK harf. Halı için ["HALI","FİYAT","KARGO","RENK","ÖLÇÜ"]; web ajansı için ["WEB","SİTESİ","SEO","REKLAM","TEKLİF"]; tavuk için ["TAVUK","KARGO","KESİM","FİYAT","BÖLGE"]. Bu tag'ler plan card'da chip olarak gösterilir + chat'te "AGENTIC TEAM" modu açılırsa ajanları bu tag'lere böler.
   "message_template": "Gerçek Türkçe mesaj — placeholder ([İSİM_AD] gibi) kullan, 80-150 kelime",
 
   "cost_breakdown": {
