@@ -861,6 +861,9 @@ input{outline:none}
 .rc-welcome__chips:last-child { margin-bottom: 0; }
 .rc-welcome__stats { font: 500 12px/1.4 'Inter',sans-serif; color: var(--ink); background: var(--surface); border-left: 3px solid var(--gold); padding: 7px 10px; border-radius: 6px; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
 .rc-welcome__stats b { color: var(--gold); font-weight: 700; }
+.rc-welcome__alert { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: color-mix(in srgb, #c0392b 9%, var(--surface)); border: 1px solid #c0392b; color: var(--ink); padding: 9px 11px; border-radius: 9px; margin-bottom: 12px; font: 500 12.5px/1.35 'Inter',sans-serif; font-family: inherit; cursor: pointer; transition: background .15s; }
+.rc-welcome__alert b { color: #c0392b; font-weight: 700; }
+.rc-welcome__alert:hover { background: color-mix(in srgb, #c0392b 18%, var(--surface)); }
 .rc-welcome__group-title { font: 600 10.5px/1.2 'Inter',sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 8px 0 6px; }
 .rc-welcome__chip { background: var(--surface-2); color: var(--ink); border: 1px solid var(--hairline-2); border-radius: 10px; padding: 7px 11px; font: 500 12.5px/1.2 'Inter',sans-serif; font-family: inherit; cursor: pointer; transition: background .15s, transform .1s, border-color .15s; }
 .rc-welcome__chip:hover { background: var(--accent-soft); }
@@ -5792,15 +5795,25 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             // Bu hafta sayılar — welcome bubble'da dynamic özet.
             // best-effort, hata olursa rakamlar atlanır.
             let weeklySummary = '';
+            let followupAlert = '';
             try {
               const sb3 = window.RECLA?.supabase;
               const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
-              const [{ count: outCount }, { count: inCount }, { data: wonRows }] = await Promise.all([
+              const threeDaysAgo = new Date(Date.now() - 3 * 86400 * 1000).toISOString();
+              const [{ count: outCount }, { count: inCount }, { data: wonRows }, { data: staleOut }] = await Promise.all([
                 sb3.from('messages').select('id', { count: 'exact', head: true })
                   .eq('owner_id', owner.id).eq('direction', 'out').gte('created_at', weekAgo),
                 sb3.from('messages').select('id', { count: 'exact', head: true })
                   .eq('owner_id', owner.id).eq('direction', 'in').gte('created_at', weekAgo),
                 sb3.from('leads').select('id').eq('owner_id', owner.id).eq('status', 'won').gte('created_at', weekAgo),
+                // Takip gereken lead'ler: status 'reached' veya 'queued'
+                // + 3+ gün önce ulaşıldı + cevap yok.
+                sb3.from('leads')
+                  .select('id, business_name')
+                  .eq('owner_id', owner.id)
+                  .in('status', ['reached', 'queued'])
+                  .lte('updated_at', threeDaysAgo)
+                  .limit(20),
               ]);
               const o7 = outCount || 0, i7 = inCount || 0, w7 = (wonRows || []).length;
               if (o7 || i7 || w7) {
@@ -5809,6 +5822,11 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 if (i7) bits.push(`<b>${i7}</b> cevap`);
                 if (w7) bits.push(`<b>${w7}</b> kazanılan`);
                 weeklySummary = `<div class="rc-welcome__stats">Son 7 gün · ${bits.join(' · ')}</div>`;
+              }
+              if (Array.isArray(staleOut) && staleOut.length > 0) {
+                const count = staleOut.length;
+                const ids = staleOut.map(l => l.id).slice(0, 10).join(', ');
+                followupAlert = `<button class="rc-welcome__alert" data-followup data-ids="${ids}" data-count="${count}" type="button">🔁 <b>${count}</b> lead cevapsız — 3+ gündür beklemede. Takip mesajı yazdır →</button>`;
               }
             } catch (_) {}
 
@@ -5819,6 +5837,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             welcome.innerHTML = `
               <div class="rc-welcome__hi">Hoş geldiniz. <b>${biz.replace(/[<>&]/g,'')}</b> için bugün ne yapalım?</div>
               ${weeklySummary}
+              ${followupAlert}
               <div class="rc-welcome__group-title">Hızlı aksiyon</div>
               <div class="rc-welcome__chips">
                 <button class="rc-welcome__chip rc-welcome__chip--action" data-action="approvals">📤 Onay kuyruğu</button>
@@ -5866,6 +5885,19 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 else if (act === 'reports' && typeof showReportsSheet === 'function') showReportsSheet();
                 else if (act === 'settings' && typeof showSettingsSheet === 'function') showSettingsSheet();
               });
+            });
+            // Takip alert: lead UUID listesini Reader Claud'a verir, follow-up
+            // mesajları için bireysel taslak istetir.
+            welcome.querySelector('[data-followup]')?.addEventListener('click', (e) => {
+              const ids = e.currentTarget.dataset.ids || '';
+              const cnt = parseInt(e.currentTarget.dataset.count || '0', 10);
+              const composer = document.getElementById('composerInput');
+              const formEl = document.getElementById('rc-comp');
+              if (composer && formEl) {
+                composer.value = `Şu ${cnt} lead 3+ gündür cevapsız bekliyor (UUID: ${ids}). Her birine kısa BİREYSEL takip mesajı yaz — selam tekrarı değil, somut bir açı (örn: 'Geçen mesajda fiyatı yazmamıştım, 2.500 TL'). Onay kuyruğuna bırak.`;
+                composer.focus();
+                setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 100);
+              }
             });
             // Manuel takım: tek kelime + max 10 karakter zorla, 6 tag tavan.
             const teamBuilder = welcome.querySelector('[data-team-builder]');
