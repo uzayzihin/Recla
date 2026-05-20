@@ -1076,6 +1076,13 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-rep__row:last-child{border-bottom:0}
 #rc-drawer-sheet .rc-rep__row-v{font-weight:600;font-variant-numeric:tabular-nums}
 #rc-drawer-sheet .rc-rep__empty{padding:16px 8px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.5}
+#rc-drawer-sheet .rc-empty{padding:24px 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#rc-drawer-sheet .rc-empty__icon{font-size:32px;line-height:1;opacity:.85}
+#rc-drawer-sheet .rc-empty__title{font:600 14.5px/1.3 'Inter',sans-serif;color:var(--ink);margin-top:4px}
+#rc-drawer-sheet .rc-empty__sub{font:400 12.5px/1.5 'Inter',sans-serif;color:var(--muted);max-width:320px;margin:0 auto}
+#rc-drawer-sheet .rc-empty__cta{margin-top:6px;background:var(--ink);color:var(--bg);border:0;padding:9px 16px;border-radius:99px;font:600 12.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rc-drawer-sheet .rc-empty__cta:hover{filter:brightness(1.08)}
+#rc-drawer-sheet .rc-empty__hint{font:400 11.5px/1.4 'Inter',sans-serif;color:var(--muted);font-style:italic;margin-top:4px}
 #rc-drawer-sheet .rc-rep__foot{margin-top:14px;padding-top:10px;border-top:1px solid var(--hairline);font-size:11px;line-height:1.5;color:var(--muted);text-align:center}
 #rc-drawer-sheet .rc-cust__list{display:flex;flex-direction:column;gap:6px}
 #rc-drawer-sheet .rc-cust__item{padding:10px 12px;background:var(--bg);border:1px solid var(--hairline);border-radius:11px}
@@ -3032,8 +3039,18 @@ async function showCustomersSheet(){
         </div>
         <div class="rc-rep__foot">${filtered.length}/${(leads || []).length} lead. Sola dokun → seç (batch için). Sağa dokun → detay + cevap.</div>`
       : (leads || []).length === 0
-        ? `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "${owner.icp ? owner.icp.split('·')[0]?.trim() || 'lead' : 'lead'} ara" yazın veya aşağıdan elle ekleyin.</div>`
-        : `<div class="rc-rep__empty">Bu filtreyle eşleşen lead yok. Filtreyi değiştirin veya arama metnini silin.</div>`;
+        ? `<div class="rc-rep__empty rc-empty">
+            <div class="rc-empty__icon">🔍</div>
+            <div class="rc-empty__title">Henüz lead yok</div>
+            <div class="rc-empty__sub">Recla Google Places'ten lead bulur. Reader Claud'a hedef segment + şehir verin.</div>
+            <button class="rc-empty__cta" data-empty-ask type="button">🤖 Reader Claud'a sor: "${owner.icp ? esc(owner.icp.split('·')[0]?.trim() || 'lead') : 'lead'} ara"</button>
+            <div class="rc-empty__hint">Veya: + Yeni lead ekle (elle) — yukarıdaki butondan.</div>
+          </div>`
+        : `<div class="rc-rep__empty rc-empty">
+            <div class="rc-empty__icon">🔎</div>
+            <div class="rc-empty__title">Bu filtreyle eşleşen lead yok</div>
+            <div class="rc-empty__sub">Filtreyi temizleyin veya arama metnini değiştirin.</div>
+          </div>`;
 
     body.innerHTML = `
       <div class="rc-cust__toolbar">
@@ -3164,6 +3181,21 @@ async function showCustomersSheet(){
     // Tap a lead → detail view inside same body.
     body.querySelectorAll('[data-lead]').forEach(card => {
       card.addEventListener('click', () => renderLeadDetail(card.dataset.lead));
+    });
+    // Empty state CTA: composer'a Reader Claud için soru bırak ve home'a git.
+    body.querySelector('[data-empty-ask]')?.addEventListener('click', () => {
+      const seg = owner.icp ? owner.icp.split('·')[0]?.trim() : 'lead';
+      const prompt = `${seg || 'lead'} segmentinde 10 yeni lead ara`;
+      const composer = document.getElementById('composerInput');
+      const form = document.getElementById('rc-comp');
+      const sheetEl = document.getElementById('rc-drawer-sheet');
+      if (sheetEl) sheetEl.remove();
+      if (typeof window.showScreen === 'function') window.showScreen('home');
+      if (composer && form) {
+        composer.value = prompt;
+        composer.focus();
+        setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 120);
+      }
     });
   }
 
@@ -3334,7 +3366,25 @@ async function showApprovalsSheet(){
     if (error) { body.innerHTML = `<div class="rc-rep__empty">Hata: ${esc(error.message)}</div>`; return; }
 
     if (!batches || batches.length === 0) {
-      body.innerHTML = `<div class="rc-rep__empty">Onay bekleyen mesaj yok.<br><br>Reader Claud bir batch hazırlayınca burada listelenir. Sahibin onayı olmadan hiçbir mesaj lead'e gitmez (şeffaflık prensibi).</div>`;
+      body.innerHTML = `<div class="rc-rep__empty rc-empty">
+        <div class="rc-empty__icon">📤</div>
+        <div class="rc-empty__title">Onay bekleyen batch yok</div>
+        <div class="rc-empty__sub">Reader Claud bir batch hazırlayınca burada listelenir. Sahibin onayı olmadan hiçbir mesaj lead'e gitmez — şeffaflık prensibi.</div>
+        <button class="rc-empty__cta" data-empty-ask-batch type="button">🤖 Reader Claud'a sor: "En sıcak 5 lead'e email batch çıkar"</button>
+      </div>`;
+      const btn = body.querySelector('[data-empty-ask-batch]');
+      btn?.addEventListener('click', () => {
+        const composer = document.getElementById('composerInput');
+        const form = document.getElementById('rc-comp');
+        const sheetEl = document.getElementById('rc-drawer-sheet');
+        if (sheetEl) sheetEl.remove();
+        if (typeof window.showScreen === 'function') window.showScreen('home');
+        if (composer && form) {
+          composer.value = "En sıcak 5 lead'e email taslağı çıkar, onaya bırak.";
+          composer.focus();
+          setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 120);
+        }
+      });
       return;
     }
 
