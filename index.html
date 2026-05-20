@@ -1047,6 +1047,13 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-rep__stat{padding:12px;background:var(--bg);border:1px solid var(--hairline);border-radius:12px;text-align:center}
 #rc-drawer-sheet .rc-rep__stat-n{font:600 22px/1 'Inter',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 #rc-drawer-sheet .rc-rep__stat-l{margin-top:4px;font:500 11px/1.2 'Inter',sans-serif;color:var(--muted)}
+#rc-drawer-sheet .rc-rep__chart{margin-top:10px;padding:10px 8px;background:var(--bg);border:1px solid var(--hairline);border-radius:11px}
+#rc-drawer-sheet .rc-rep__chart-svg{display:block;width:100%;height:auto;max-height:96px}
+#rc-drawer-sheet .rc-rep__chart-legend{display:flex;gap:14px;justify-content:center;margin-top:6px;font:500 11px 'Inter',sans-serif;color:var(--muted)}
+#rc-drawer-sheet .rc-rep__chart-key{display:inline-flex;align-items:center;gap:5px}
+#rc-drawer-sheet .rc-rep__chart-dot{width:8px;height:8px;border-radius:2px;display:inline-block}
+#rc-drawer-sheet .rc-rep__chart-key--out .rc-rep__chart-dot{background:var(--ink)}
+#rc-drawer-sheet .rc-rep__chart-key--in .rc-rep__chart-dot{background:var(--gold)}
 #rc-drawer-sheet .rc-rep__row{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--hairline);font-size:13px;color:var(--ink)}
 #rc-drawer-sheet .rc-rep__row:last-child{border-bottom:0}
 #rc-drawer-sheet .rc-rep__row-v{font-weight:600;font-variant-numeric:tabular-nums}
@@ -2818,8 +2825,9 @@ async function showReportsSheet(){
   const body = sheet.querySelector(".rc-ds__body");
 
   const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
-  // Fetch in parallel — counters, leads, message totals, this week, pending approvals, channel-by-channel.
-  const [counters, leads, msgsOutAll, msgsInAll, msgsOutWeek, pendingBatches, channelBreakdown] = await Promise.all([
+  // Fetch in parallel — counters, leads, message totals, this week, pending approvals, channel-by-channel,
+  // ve son 7 günlük günlük dağılım için tüm hafta mesajlarını (created_at + direction).
+  const [counters, leads, msgsOutAll, msgsInAll, msgsOutWeek, pendingBatches, channelBreakdown, weekDaily] = await Promise.all([
     sb.from("daily_counters").select("today_reached, today_replies").eq("owner_id", owner.id).maybeSingle().then(r => r.data || {}),
     sb.from("leads").select("status", { count: "exact", head: false }).eq("owner_id", owner.id),
     sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "out"),
@@ -2827,6 +2835,7 @@ async function showReportsSheet(){
     sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "out").gte("created_at", weekAgo),
     sb.from("batches").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("status", "awaiting_approval"),
     sb.from("messages").select("channel_id, channels(name, type)").eq("owner_id", owner.id).eq("direction", "out"),
+    sb.from("messages").select("direction, created_at").eq("owner_id", owner.id).gte("created_at", weekAgo).limit(2000),
   ]);
   // Group leads by status
   const buckets = {};
@@ -2845,6 +2854,45 @@ async function showReportsSheet(){
   const outCount = msgsOutAll.count ?? 0;
   const inCount = msgsInAll.count ?? 0;
   const replyRate = outCount > 0 ? Math.round((inCount / outCount) * 100) : 0;
+
+  // Son 7 gün günlük bar chart için bucket'ları hazırla.
+  // index 0 = 6 gün önce (en eski), index 6 = bugün.
+  const dayBuckets = Array.from({ length: 7 }, () => ({ out: 0, in: 0, label: '' }));
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today); d.setDate(today.getDate() - (6 - i));
+    dayBuckets[i].label = d.toLocaleDateString('tr-TR', { weekday: 'short' });
+  }
+  for (const m of (weekDaily.data || [])) {
+    const mt = new Date(m.created_at); mt.setHours(0, 0, 0, 0);
+    const diff = Math.round((today - mt) / 86400000);
+    if (diff < 0 || diff > 6) continue;
+    const idx = 6 - diff;
+    if (m.direction === 'out') dayBuckets[idx].out++;
+    else if (m.direction === 'in') dayBuckets[idx].in++;
+  }
+  const maxVal = Math.max(1, ...dayBuckets.map(b => Math.max(b.out, b.in)));
+  // 7 sütun, her sütunda iki çubuk (out + in). SVG 280x80 viewbox.
+  const colW = 36, gap = 4, chartH = 64, padTop = 4;
+  const barW = (colW - gap * 2) / 2;
+  const svgW = 7 * colW + 16;
+  const bars = dayBuckets.map((b, i) => {
+    const x = 8 + i * colW;
+    const hOut = b.out ? Math.max(2, Math.round((b.out / maxVal) * chartH)) : 0;
+    const hIn = b.in ? Math.max(2, Math.round((b.in / maxVal) * chartH)) : 0;
+    return `
+      <g transform="translate(${x},0)">
+        <rect x="${gap}" y="${padTop + chartH - hOut}" width="${barW}" height="${hOut}" rx="2" fill="var(--ink)"/>
+        <rect x="${gap + barW}" y="${padTop + chartH - hIn}" width="${barW}" height="${hIn}" rx="2" fill="var(--gold)"/>
+        <text x="${colW/2}" y="${padTop + chartH + 12}" text-anchor="middle" font-size="9" fill="var(--muted)" font-family="Inter,sans-serif">${b.label}</text>
+      </g>
+    `;
+  }).join('');
+  const chartSvg = `
+    <svg viewBox="0 0 ${svgW} 88" class="rc-rep__chart-svg" role="img" aria-label="Son 7 günlük mesaj akışı">
+      ${bars}
+    </svg>
+  `;
 
   // Channel breakdown — group outbound counts per channel.
   const chBuckets = {};
@@ -2877,6 +2925,13 @@ async function showReportsSheet(){
         <div class="rc-rep__stat"><div class="rc-rep__stat-n">${msgsOutWeek.count ?? 0}</div><div class="rc-rep__stat-l">gönderim</div></div>
         <div class="rc-rep__stat"><div class="rc-rep__stat-n">${replyRate}%</div><div class="rc-rep__stat-l">cevap oranı</div></div>
         <div class="rc-rep__stat"><div class="rc-rep__stat-n">${winRate}%</div><div class="rc-rep__stat-l">kazanma oranı</div></div>
+      </div>
+      <div class="rc-rep__chart">
+        ${chartSvg}
+        <div class="rc-rep__chart-legend">
+          <span class="rc-rep__chart-key rc-rep__chart-key--out"><span class="rc-rep__chart-dot"></span>Gönderim</span>
+          <span class="rc-rep__chart-key rc-rep__chart-key--in"><span class="rc-rep__chart-dot"></span>Cevap</span>
+        </div>
       </div>
     </div>
     <div class="rc-rep__section">
