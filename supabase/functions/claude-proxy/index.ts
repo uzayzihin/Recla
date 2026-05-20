@@ -156,7 +156,14 @@ function ownerSystemBlock(owner: any) {
   const photoLine = owner?.product_photo_url
     ? `\nÜrün fotoğrafı: ${owner.product_photo_url} (email/Instagram mesajlarına link veya inline ekle)`
     : "";
+  // Hitap kuralı: kullanıcıya değil ürünün adına seslen. product_name
+  // doluysa direkt kullan; boşsa business_name veya icp'den fallback.
+  const productName = owner?.product_name
+    || owner?.business_name
+    || (owner?.icp ? owner.icp.split(/[·,]/)[0]?.trim() : null)
+    || "ürün";
   return `Kullanıcı işletme: ${owner.business_name}
+ÜRÜN ADI (hitapta bunu kullan): ${productName}
 Şehir: ${owner.city ?? "—"}
 ICP (hedef kitle): ${owner.icp ?? "—"}
 Sattığı paket: ${owner.package_summary ?? "—"}
@@ -1340,6 +1347,7 @@ turda mutlaka JSON. Sayılar kesin (\"15-20\" yerine \"18\", aralık şartsa aç
 
 ZORUNLU JSON ŞEMASI (yeni alanlar dahil — frontend hepsini render eder):
 {
+  "product_name": "kullanıcının sattığı ürünün/işin TEK KELIME ya da kısa adı — sadece konu (örn. 'halı', 'web sitesi', 'tavuk', 'atkı bere şal'). Reader Claud chat'te bu ada doğrudan seslenecek ('halı satışına çok uygun' gibi). Genel/abstract olmasın, somut isim.",
   "sector_summary": "2-3 cümle: pazar büyüklüğü/sezon/rekabet + somut bir sayı (örn. 'İstanbul'da X bin işletme, ortalama Y TL fiyat')",
   "icp": {
     "demographic": "yaş aralığı + cinsiyet + gelir seviyesi + iş büyüklüğü",
@@ -1658,12 +1666,20 @@ async function handleOnboardApprove(req: Request, body: any, authHeader: string 
     ? icpParts.join(" · ")
     : (business ? `${business} müşterileri` : "Recla müşterileri");
 
+  // Ürün adı: plan.product_name varsa onu kullan, yoksa plan.lead_segment
+  // veya business'tan ilk anlamlı parçayı çıkar. Reader Claud bu ada
+  // doğrudan seslenir (halı / web sitesi / tavuk vs).
+  const productName = (typeof plan.product_name === "string" && plan.product_name.trim())
+    || (typeof plan.lead_segment === "string" && plan.lead_segment.trim())
+    || (business || "ürün");
+
   // Always write icp + tone + package_summary so the row is definitely
   // marked "onboarded". Empty plan fields get safe defaults.
   const update: Record<string, unknown> = {
     icp: icpStr,
     tone: plan.tone || "samimi-profesyonel",
     package_summary: plan.message_template || (business ? `${business} satışı` : "Recla satışı"),
+    product_name: productName,
   };
   if (business) update.business_name = business;
   if (productPhotoUrl) update.product_photo_url = productPhotoUrl;
