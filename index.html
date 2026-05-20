@@ -1088,6 +1088,13 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-rep__chart-dot{width:8px;height:8px;border-radius:2px;display:inline-block}
 #rc-drawer-sheet .rc-rep__chart-key--out .rc-rep__chart-dot{background:var(--ink)}
 #rc-drawer-sheet .rc-rep__chart-key--in .rc-rep__chart-dot{background:var(--gold)}
+#rc-drawer-sheet .rc-rep__chrow{padding:6px 0;border-bottom:1px solid var(--hairline)}
+#rc-drawer-sheet .rc-rep__chrow:last-child{border-bottom:0}
+#rc-drawer-sheet .rc-rep__chrow-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;font:500 12.5px 'Inter',sans-serif;color:var(--ink)}
+#rc-drawer-sheet .rc-rep__chrow-k{color:var(--ink)}
+#rc-drawer-sheet .rc-rep__chrow-v{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+#rc-drawer-sheet .rc-rep__chrow-bar{height:5px;background:rgba(0,0,0,.06);border-radius:99px;overflow:hidden}
+#rc-drawer-sheet .rc-rep__chrow-fill{height:100%;background:var(--gold);border-radius:99px;transition:width .35s ease}
 
 /* Reader Claud "beyne erişim" sheet */
 #rc-drawer-sheet .rc-rc__lede{font:400 12.5px/1.5 'Inter',sans-serif;color:var(--ink);background:var(--surface);border-left:3px solid var(--gold);padding:10px 12px;border-radius:8px;margin-bottom:14px}
@@ -2975,15 +2982,27 @@ async function showReportsSheet(){
     </svg>
   `;
 
-  // Channel breakdown — group outbound counts per channel.
+  // Channel breakdown — group outbound counts per channel + yatay bar chart.
   const chBuckets = {};
   for (const m of (channelBreakdown.data || [])) {
     const key = m.channels?.name || m.channels?.type || 'kanalsız';
     chBuckets[key] = (chBuckets[key] || 0) + 1;
   }
-  const chRows = Object.entries(chBuckets)
-    .sort((a,b) => b[1] - a[1])
-    .map(([k,v]) => `<div class="rc-rep__row"><span class="rc-rep__row-k">${String(k).replace(/[<>&]/g,'')}</span><span class="rc-rep__row-v">${v}</span></div>`)
+  const chEntries = Object.entries(chBuckets).sort((a,b) => b[1] - a[1]);
+  const chMaxVal = Math.max(1, ...chEntries.map(([_, v]) => v));
+  const chRows = chEntries
+    .map(([k, v]) => {
+      const pct = Math.round((v / chMaxVal) * 100);
+      return `
+        <div class="rc-rep__chrow">
+          <div class="rc-rep__chrow-head">
+            <span class="rc-rep__chrow-k">${String(k).replace(/[<>&]/g,'')}</span>
+            <span class="rc-rep__chrow-v">${v}</span>
+          </div>
+          <div class="rc-rep__chrow-bar"><div class="rc-rep__chrow-fill" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    })
     .join("");
 
   // Won/lost summary
