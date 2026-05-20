@@ -6793,6 +6793,9 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   #rc-drawer .rc-d-pill{margin-left:auto;background:var(--accent);color:var(--bg);font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;line-height:1.4}
   #rc-drawer .rc-d-section{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted,#888);font-weight:600;padding:16px 20px 6px}
   #rc-drawer .rc-d-section[hidden]{display:none}
+  #rc-drawer .rc-d-quick{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 4px}
+  #rc-drawer .rc-d-quick button{background:color-mix(in srgb,var(--gold,#B8893A) 8%,var(--surface));border:1px solid var(--gold,#B8893A);color:var(--ink);font:600 11.5px/1 'Inter',sans-serif;font-family:inherit;padding:7px 10px;border-radius:8px;cursor:pointer;letter-spacing:.01em;transition:background .15s}
+  #rc-drawer .rc-d-quick button:hover{background:var(--gold,#B8893A);color:#fff}
   #rc-drawer .rc-d-recents{display:flex;flex-direction:column;padding:0 8px;flex:1;min-height:0;overflow-y:auto}
   #rc-drawer .rc-d-recents button{display:flex;align-items:center;gap:8px;text-align:left;background:none;border:0;padding:9px 12px;font:500 13px/1.3 inherit;color:var(--ink);border-radius:9px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit;width:100%}
   #rc-drawer .rc-d-recents button:hover{background:rgba(0,0,0,.04)}
@@ -6869,6 +6872,13 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         Yardım
       </button>
     </nav>
+    <div class="rc-d-section">Hızlı komutlar</div>
+    <div class="rc-d-quick" id="rc-d-quick">
+      <button data-rc-d-quick="leads" type="button" title="Yeni segment + şehir + adet">🔍 Lead ara</button>
+      <button data-rc-d-quick="briefing" type="button" title="Bugünün sayıları + bekleyenler">📊 Bugünü özetle</button>
+      <button data-rc-d-quick="hot" type="button" title="En sıcak 3 lead'e bireysel mail">🔥 Sıcaklara mail</button>
+      <button data-rc-d-quick="revise" type="button" title="Plan'da bir noktayı değiştir">⚙ Plan revize</button>
+    </div>
     <div class="rc-d-section" id="rc-d-recents-head" hidden>Son sohbetler</div>
     <div class="rc-d-recents" id="rc-d-recents"></div>
     <footer class="rc-d-foot">
@@ -6963,6 +6973,34 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         // Final fallback: dispatch click on matching devbar entry
         const jump = document.querySelector(`#devbar [data-jump="${target}"]`);
         if (jump) jump.click();
+      }
+    });
+  });
+
+  // Hızlı komutlar — composer'a uzun direktif yazıp auto-submit.
+  drawer.querySelectorAll('[data-rc-d-quick]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.rcDQuick;
+      let prompt = '';
+      if (k === 'leads') {
+        const seg = window.RECLA?.owner?.icp?.split('·')[0]?.trim() || 'kuaför';
+        prompt = `${seg} segmentinde Kadıköy'de 20 yeni lead ara. Google Places ile başla, websitesini kontrol et, telefon + email yakalayabildiklerini önceliklendir.`;
+      } else if (k === 'briefing') {
+        prompt = `Bugünün özetini ver: dün vs bugün gönderim sayısı, gelen cevap, bekleyen batch, en sıcak lead. Sayılarla, kısa madde.`;
+      } else if (k === 'hot') {
+        prompt = `En sıcak 3 lead'i bul (cevap verdi / yüksek skor / kısa zaman önce ulaşıldı). Her birine BİREYSEL kişiselleştirilmiş mail taslığı çıkar, onay kuyruğuna bırak.`;
+      } else if (k === 'revise') {
+        prompt = `Planda hangi noktayı revize etmek istediğimi söyleyeceğim, sonra revize et + kaydet. Hazırsan 'hangi noktayı?' diye sor.`;
+      }
+      if (!prompt) return;
+      close();
+      if (typeof window.showScreen === 'function') window.showScreen('home');
+      const composer = document.getElementById('composerInput');
+      const form = document.getElementById('rc-comp');
+      if (composer && form) {
+        composer.value = prompt;
+        composer.focus();
+        setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 100);
       }
     });
   });
@@ -8115,7 +8153,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       const composer = document.getElementById('composerInput');
       const form = document.getElementById('rc-comp');
       if (composer && form) {
-        composer.value = `Plan'daki lazer focus tag'leriyle Agentic Team kur ve şimdi çalıştır: ${tagList}. Her tag için 1 cümle ne araştıracak/yapacak. Sonuçları aynı planın parçası olarak koordine et, sahip bekliyor.`;
+        composer.value = `Plan'daki lazer focus tag'leriyle Agentic Team kur ve şimdi çalıştır: ${tagList}. Her tag için 1 cümle ne araştıracak/yapacak. Sonuçları aynı planın parçası olarak koordine et, kullanıcı bekliyor.`;
         composer.focus();
         setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 100);
       }
