@@ -804,6 +804,18 @@ input{outline:none}
 .rc-mark[data-mode="error"]::after    { content: '×'; opacity: 0.85; color: #C13030; }
 .rc-mark[data-mode="sleep"]::after    { content: 'z'; opacity: 0.4; font-style: italic; }
 
+/* Idle "alive" pulse — drawer toggle mascot soluk soluk gold halka.
+   Çok subtle, uzun süreli; hover'da pause; reduced-motion'da disable. */
+@keyframes rcMarkPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(184,137,58,0.0); }
+  50%      { box-shadow: 0 0 0 4px rgba(184,137,58,0.18); }
+}
+.rc-mark { animation: rcMarkPulse 3.6s ease-in-out infinite; border-radius: 50%; }
+.rc-mark:hover { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .rc-mark { animation: none; }
+}
+
 /* Pricing screen — kullanıcıya satış için tier comparison */
 .screen[data-screen="pricing"] { background: var(--bg); }
 .pricing { display: flex; flex-direction: column; height: 100%; padding: 0; overflow-y: auto; }
@@ -1092,6 +1104,14 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-rep__chart-dot{width:8px;height:8px;border-radius:2px;display:inline-block}
 #rc-drawer-sheet .rc-rep__chart-key--out .rc-rep__chart-dot{background:var(--ink)}
 #rc-drawer-sheet .rc-rep__chart-key--in .rc-rep__chart-dot{background:var(--gold)}
+#rc-drawer-sheet .rc-rep__donut{display:flex;gap:14px;align-items:center;margin:10px 0}
+#rc-drawer-sheet .rc-rep__donut-svg{width:120px;height:120px;flex-shrink:0}
+#rc-drawer-sheet .rc-rep__donut-legend{display:flex;flex-direction:column;gap:4px;font:500 12px Inter,sans-serif;color:var(--ink);min-width:0}
+#rc-drawer-sheet .rc-rep__donut-item{display:inline-flex;align-items:center;gap:6px}
+#rc-drawer-sheet .rc-rep__donut-dot{width:9px;height:9px;border-radius:2px;display:inline-block;flex-shrink:0}
+#rc-drawer-sheet .rc-rep__donut-pct{color:var(--muted);font-weight:500;margin-left:2px}
+#rc-drawer-sheet .rc-rep__donut-center{font:600 14px Inter,sans-serif;fill:var(--ink)}
+#rc-drawer-sheet .rc-rep__donut-center-sub{font:500 9px Inter,sans-serif;fill:var(--muted)}
 #rc-drawer-sheet .rc-rep__chrow{padding:6px 0;border-bottom:1px solid var(--hairline)}
 #rc-drawer-sheet .rc-rep__chrow:last-child{border-bottom:0}
 #rc-drawer-sheet .rc-rep__chrow-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;font:500 12.5px 'Inter',sans-serif;color:var(--ink)}
@@ -1196,6 +1216,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-aq__msgs{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 #rc-drawer-sheet .rc-aq__msg{padding:8px 10px;background:var(--surface);border-left:2px solid var(--hairline-2);border-radius:6px}
 #rc-drawer-sheet .rc-aq__msg-to{font:500 11px/1.2 'Inter',sans-serif;color:var(--muted);margin-bottom:3px}
+#rc-drawer-sheet .rc-aq__msg-time{color:var(--muted);font-weight:400;font-size:11px}
 #rc-drawer-sheet .rc-aq__msg-body{font:400 12.5px/1.45 'Inter',sans-serif;color:var(--ink);white-space:pre-wrap;word-wrap:break-word}
 #rc-drawer-sheet .rc-aq__empty{padding:8px 10px;font-size:12px;color:var(--muted);font-style:italic}
 #rc-drawer-sheet .rc-aq__more{padding:4px 10px;font:400 11px/1 'Inter',sans-serif;color:var(--muted);font-style:italic}
@@ -3042,6 +3063,41 @@ async function showReportsSheet(){
     })
     .join("");
 
+  // Donut chart — aynı veriden, % dağılımı. Stroke-based SVG circle tekniği.
+  // cx=60, cy=60, r=42 → çevre = 2*PI*42 ≈ 263.89. stroke-width=20 → outer ~52, inner ~32.
+  const chTotal = chEntries.reduce((s, [, v]) => s + v, 0);
+  const donutColorFor = (name) => {
+    const n = String(name || '').toLowerCase();
+    if (n.includes('email') || n.includes('mail') || n.includes('gmail')) return 'var(--ink)';
+    if (n.includes('insta')) return 'var(--gold)';
+    if (n.includes('whats')) return '#1d6b3a';
+    return 'rgba(0,0,0,0.4)';
+  };
+  const donutR = 42;
+  const donutC = 2 * Math.PI * donutR;
+  let donutOffset = 0;
+  const donutSegs = chTotal > 0 ? chEntries.map(([k, v]) => {
+    const frac = v / chTotal;
+    const dash = frac * donutC;
+    const seg = `<circle cx="60" cy="60" r="${donutR}" fill="none" stroke="${donutColorFor(k)}" stroke-width="20" stroke-dasharray="${dash.toFixed(2)} ${(donutC - dash).toFixed(2)}" stroke-dashoffset="${(-donutOffset).toFixed(2)}" transform="rotate(-90 60 60)"/>`;
+    donutOffset += dash;
+    return seg;
+  }).join('') : `<circle cx="60" cy="60" r="${donutR}" fill="none" stroke="rgba(0,0,0,0.08)" stroke-width="20"/>`;
+  const donutLegend = chEntries.map(([k, v]) => {
+    const pct = chTotal > 0 ? Math.round((v / chTotal) * 100) : 0;
+    return `<span class="rc-rep__donut-item"><span class="rc-rep__donut-dot" style="background:${donutColorFor(k)}"></span>${String(k).replace(/[<>&]/g,'')}<span class="rc-rep__donut-pct">(% ${pct})</span></span>`;
+  }).join('');
+  const donutSvg = `
+    <div class="rc-rep__donut">
+      <svg class="rc-rep__donut-svg" viewBox="0 0 120 120" role="img" aria-label="Kanal başına gönderim dağılımı">
+        ${donutSegs}
+        <text x="60" y="58" text-anchor="middle" class="rc-rep__donut-center">${chTotal}</text>
+        <text x="60" y="72" text-anchor="middle" class="rc-rep__donut-center-sub">mesaj</text>
+      </svg>
+      <div class="rc-rep__donut-legend">${donutLegend}</div>
+    </div>
+  `;
+
   // Won/lost summary
   const won = buckets.won || 0;
   const lost = buckets.lost || 0;
@@ -3082,6 +3138,7 @@ async function showReportsSheet(){
     ${chRows ? `
       <div class="rc-rep__section">
         <div class="rc-rep__section-title">Kanal başına gönderim</div>
+        ${donutSvg}
         ${chRows}
       </div>
     ` : ''}
@@ -3650,9 +3707,20 @@ async function showApprovalsSheet(){
     }
 
     // Each batch → fetch its messages (all, kullanıcı her birini düzenleyebilir).
+    function _rcRelTime(iso) {
+      if (!iso) return '';
+      const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+      if (diff < 45) return 'az önce';
+      if (diff < 90) return '1 dakika önce';
+      if (diff < 3600) return Math.floor(diff/60) + ' dakika önce';
+      if (diff < 7200) return '1 saat önce';
+      if (diff < 86400) return Math.floor(diff/3600) + ' saat önce';
+      if (diff < 172800) return 'dün';
+      return Math.floor(diff/86400) + ' gün önce';
+    }
     const batchHtml = await Promise.all(batches.map(async (b) => {
       const { data: msgs } = await sb.from("messages")
-        .select("id, content, direction, leads(business_name)")
+        .select("id, content, direction, created_at, leads(business_name)")
         .eq("batch_id", b.id)
         .eq("direction", "out")
         .limit(50);
@@ -3667,7 +3735,7 @@ async function showApprovalsSheet(){
           <div class="rc-aq__msgs">
             ${(msgs || []).map(m => `
               <div class="rc-aq__msg" data-msg-id="${esc(m.id)}">
-                <div class="rc-aq__msg-to">→ ${esc(m.leads?.business_name || 'lead')}</div>
+                <div class="rc-aq__msg-to">→ ${esc(m.leads?.business_name || 'lead')} · <span class="rc-aq__msg-time">${esc(_rcRelTime(m.created_at))}</span></div>
                 <div class="rc-aq__msg-body" data-body data-original="${esc(m.content || '')}">${esc(m.content || '')}</div>
                 <div class="rc-aq__msg-row">
                   <button class="rc-aq__msg-edit" data-edit="${esc(m.id)}" type="button">Düzenle</button>
@@ -6141,6 +6209,8 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   #rc-drawer .rc-d-recents{display:flex;flex-direction:column;padding:0 8px;flex:1;min-height:0;overflow-y:auto}
   #rc-drawer .rc-d-recents button{display:flex;align-items:center;gap:8px;text-align:left;background:none;border:0;padding:9px 12px;font:500 13px/1.3 inherit;color:var(--ink);border-radius:9px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit;width:100%}
   #rc-drawer .rc-d-recents button:hover{background:rgba(0,0,0,.04)}
+  #rc-drawer .rc-d-recents button.is-active{background:rgba(184,137,58,0.12)}
+  #rc-drawer .rc-d-recents button.is-active .rc-d-recent-dot{background:var(--gold);width:8px;height:8px}
   #rc-drawer .rc-d-search{margin:6px 4px 4px;padding:7px 11px;border:1px solid var(--hairline-2);background:var(--surface);color:var(--ink);font:400 12.5px 'Inter',sans-serif;border-radius:9px;font-family:inherit}
   #rc-drawer .rc-d-search:focus{outline:none;border-color:var(--ink)}
   #rc-drawer .rc-d-subhead{font:600 10.5px/1.2 'Inter',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;padding:14px 12px 4px}
@@ -6384,13 +6454,15 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       } else {
         recentsHead.hidden = false;
         recentsHead.textContent = 'Son sohbetler';
+        const activeSid = (typeof window.reclaSessionId === 'function') ? window.reclaSessionId() : null;
         const sessHtml = sessions.length ? `
           <input class="rc-d-search" data-d-search type="search" placeholder="Sohbet ara…" />
           <div class="rc-d-recents-list" data-d-sessions>
             ${sessions.map(s => {
               const isPlan = (s.title || '').startsWith('Plan:');
               const title = (s.title || 'Yeni sohbet');
-              return `<button data-rc-d-sess="${esc(s.id)}" data-d-search-q="${esc(title.toLowerCase())}" type="button"><span class="rc-d-recent-dot${isPlan ? ' rc-d-recent-dot--plan' : ''}"></span>${esc(title)}</button>`;
+              const isActive = activeSid && s.id === activeSid;
+              return `<button data-rc-d-sess="${esc(s.id)}" data-d-search-q="${esc(title.toLowerCase())}" type="button"${isActive ? ' class="is-active"' : ''}><span class="rc-d-recent-dot${isPlan ? ' rc-d-recent-dot--plan' : ''}"></span>${esc(title)}</button>`;
             }).join('')}
           </div>
         ` : '';
