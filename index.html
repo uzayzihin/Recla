@@ -1410,7 +1410,11 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
    tonal chips on top of that pill. */
 .rc-comp{padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:var(--bg)}
 .rc-comp-inner{background:var(--surface);border-radius:24px;padding:10px 12px 8px;box-shadow:var(--shadow-pill,0 1px 2px rgba(26,23,20,.05),0 4px 12px rgba(26,23,20,.04))}
-.rc-msg{width:100%;box-sizing:border-box;padding:6px 6px 8px;border:0;background:transparent;font-family:inherit;font-size:16px;color:var(--ink);outline:none;line-height:1.35}
+.rc-msg{width:100%;box-sizing:border-box;padding:6px 28px 8px 6px;border:0;background:transparent;font-family:inherit;font-size:16px;color:var(--ink);outline:none;line-height:1.35}
+.rc-msg-wrap{position:relative}
+.rc-msg-clear{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.08);border:0;color:var(--muted);width:20px;height:20px;border-radius:50%;font:600 14px/1 'Inter',sans-serif;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.rc-msg-clear:hover{background:rgba(0,0,0,.16);color:var(--ink)}
+.rc-msg-clear[hidden]{display:none}
 .rc-msg::placeholder{color:var(--faint)}
 .rc-comp-row{display:flex;align-items:center;gap:8px;padding:2px 0 0}
 .rc-plus,.rc-mic,.rc-send{border:0;cursor:pointer;padding:0;display:grid;place-items:center;border-radius:50%;color:var(--ink);font-family:inherit;transition:background 120ms ease,transform 80ms ease}
@@ -1545,7 +1549,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
           </button>
           <form class="rc-comp" id="rc-comp" autocomplete="off">
             <div class="rc-comp-inner">
-              <input class="rc-msg" id="composerInput" placeholder="Reader Claud'a yazın..." autocomplete="off" autocapitalize="sentences" spellcheck="false" />
+              <div class="rc-msg-wrap">
+                <input class="rc-msg" id="composerInput" placeholder="Reader Claud'a yazın..." autocomplete="off" autocapitalize="sentences" spellcheck="false" />
+                <button class="rc-msg-clear" id="composerClear" type="button" aria-label="Temizle" hidden>×</button>
+              </div>
               <div class="rc-comp-row">
                 <button class="rc-plus" id="rc-plus" type="button" aria-label="Ekle">+</button>
                 <span class="rc-model-pill" title="Reader Claud sabit ayar: bu kombinasyon dışında çalışmaz">Opus 4.7 Model · Adaptive Thinking · Max Effort · Plan Mode · Web Search · Deep Research</span>
@@ -7422,6 +7429,18 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       send(input.value);
     }
   });
+  // Clear (×) tuşu — sadece input doluyken görünür
+  const clearBtn = $('composerClear');
+  if (clearBtn && input) {
+    const syncClear = () => { clearBtn.hidden = !input.value; };
+    input.addEventListener('input', syncClear);
+    syncClear();
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      input.focus();
+      syncClear();
+    });
+  }
 
   // Microphone — Web Speech API native dictation; falls back gracefully
   const mic = $('rc-mic');
