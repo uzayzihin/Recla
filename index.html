@@ -1190,6 +1190,9 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-ld__actions{margin:8px 0 12px}
 #rc-drawer-sheet .rc-ld__action{background:var(--ink);color:var(--bg);border:0;padding:9px 14px;border-radius:9px;font:600 13px 'Inter',sans-serif;cursor:pointer;font-family:inherit;width:100%}
 #rc-drawer-sheet .rc-ld__action:hover{filter:brightness(1.08)}
+#rc-drawer-sheet .rc-ld__delete{margin-top:8px;background:transparent;border:1px solid #c0392b;color:#c0392b;padding:9px 14px;border-radius:9px;font:500 13px 'Inter',sans-serif;cursor:pointer;font-family:inherit;width:100%}
+#rc-drawer-sheet .rc-ld__delete:hover{background:rgba(192,57,43,0.06)}
+#rc-drawer-sheet .rc-ld__delete:disabled{opacity:.6;cursor:default}
 
 /* Upgrade request modal (Pro/Business pilot manual billing) */
 #rc-upgrade-req{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-end;justify-content:center;animation:rcUpIn .25s ease;font-family:'Inter',system-ui,sans-serif}
@@ -3257,6 +3260,7 @@ async function showCustomersSheet(){
         ${(msgs || []).some(m => m.direction === 'in') ? `
           <button class="rc-ld__action" data-recla-reply>🤖 Recla cevap önersin</button>
         ` : ''}
+        <button class="rc-ld__delete" data-lead-delete>🗑 Bu lead'i sil</button>
       </div>
       <div class="rc-ld__section-title">Notunuz</div>
       <textarea class="rc-cust__input rc-ld__textarea" data-notes placeholder="Bu lead için kendinize not: kim kimdir, ne dedi, ne zaman aranacak…">${esc(lead.notes || '')}</textarea>
@@ -3284,6 +3288,21 @@ async function showCustomersSheet(){
         else { rcToast(`Durum: ${statusLabel[newStatus] || newStatus}`, 'success'); renderLeadDetail(leadId); }
       });
     });
+    // Lead sil — onay sonrası DB'den kaldır, listeye dön.
+    body.querySelector('[data-lead-delete]')?.addEventListener('click', async (e) => {
+      const name = lead.business_name || 'bu lead';
+      if (!confirm(`"${name}" silinsin mi? Mesajlaşma geçmişi de kalkar, geri alınamaz.`)) return;
+      const btn = e.currentTarget;
+      btn.disabled = true; btn.textContent = 'Siliniyor…';
+      // Önce messages, batch_leads (varsa), sonra leads
+      await sb.from('messages').delete().eq('lead_id', leadId).eq('owner_id', owner.id);
+      await sb.from('batch_leads').delete().eq('lead_id', leadId);
+      const { error } = await sb.from('leads').delete().eq('id', leadId).eq('owner_id', owner.id);
+      if (error) { rcToast('Silinemedi: ' + error.message, 'error'); btn.disabled = false; btn.textContent = '🗑 Bu lead\'i sil'; return; }
+      rcToast(`${name} silindi.`, 'success');
+      renderList();
+    });
+
     // "Recla cevap önersin" → sheet kapan, composer'a komut doldur, gönder.
     body.querySelector('[data-recla-reply]')?.addEventListener('click', () => {
       const nameSafe = (lead.business_name || '').replace(/"/g, "'");
