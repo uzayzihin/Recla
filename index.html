@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-<title>Recla — küçük işletme sahibinin satış robotu</title>
-<meta name="description" content="Recla, sahibin Gmail'inden lead'lere mesaj atan yapay zeka satış robotu. Reader Claud beyni, sahibin onayıyla çalışır, şeffaf akış. Classic ($0), Pro ($19), Business ($79)." />
+<title>Recla — işletme sahibinin satış robotu</title>
+<meta name="description" content="Recla, işletme sahibinin Gmail'inden lead'lere mesaj atan yapay zeka satış robotu. Reader Claud beyni, sahibin onayıyla çalışır, şeffaf akış. Classic ($0), Pro ($19), Business ($79). Recla ile her işletme büyür." />
 <meta name="author" content="PCS Yazılım ve Organizasyon Şirketi" />
-<meta name="keywords" content="satış robotu, AI asistan, lead bulma, küçük işletme, esnaf, Türkiye, SaaS, Reader Claud" />
+<meta name="keywords" content="satış robotu, AI asistan, lead bulma, işletme, esnaf, Türkiye, SaaS, Reader Claud, Recla" />
 <link rel="canonical" href="https://recla.app/" />
 
 <!-- Open Graph (Facebook, WhatsApp, LinkedIn, vb.) -->
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Recla" />
-<meta property="og:title" content="Recla — küçük işletme sahibinin satış robotu" />
+<meta property="og:title" content="Recla — işletme sahibinin satış robotu" />
 <meta property="og:description" content="Sahibin yerine lead bulur, mesaj atar — sahibin onayıyla. Beyni Reader Claud, eli Gmail. Tek sahip, tek robot." />
 <meta property="og:url" content="https://recla.app/" />
 <meta property="og:image" content="https://recla.app/icon.svg" />
@@ -20,7 +20,7 @@
 
 <!-- Twitter/X Card -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Recla — küçük işletme sahibinin satış robotu" />
+<meta name="twitter:title" content="Recla — işletme sahibinin satış robotu" />
 <meta name="twitter:description" content="Sahibin yerine lead bulur, mesaj atar — sahibin onayıyla. Beyni Reader Claud." />
 <meta name="twitter:image" content="https://recla.app/icon.svg" />
 
@@ -3774,7 +3774,7 @@ async function showSettingsSheet(){
       <label class="rc-set__lbl">İşletme adı</label>
       <input class="rc-cust__input" data-f="business_name" value="${esc(o.business_name || '')}" />
       <label class="rc-set__lbl">ICP (kime satıyorsunuz)</label>
-      <textarea class="rc-cust__input rc-set__ta" data-f="icp" placeholder="örn: 'İstanbul Avr. yakasında 10-30 yaş arası küçük esnaf · Instagram'da aktif · ayda 2-5K bütçeli'">${esc(o.icp || '')}</textarea>
+      <textarea class="rc-cust__input rc-set__ta" data-f="icp" placeholder="örn: 'İstanbul Avr. yakasında 10-30 yaş arası esnaf · Instagram'da aktif · ayda 2-5K bütçeli'">${esc(o.icp || '')}</textarea>
       <label class="rc-set__lbl">Mesaj tonu</label>
       <select class="rc-cust__input" data-f="tone">
         <option value="samimi" ${o.tone === 'samimi' ? 'selected' : ''}>Samimi (kahveci dili)</option>
@@ -4905,13 +4905,13 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               const intro = document.createElement('div');
               intro.className = 'rc-bub rc-a rc-welcome rc-onb-intro';
               intro.innerHTML = `
-                <div class="rc-welcome__hi">Selam — ben <b>Recla</b>. Küçük işletme sahibinin satış robotuyum.</div>
+                <div class="rc-welcome__hi">Selam — ben <b>Recla</b>. İşletme sahibinin satış robotuyum, beraber büyütürüz.</div>
                 <div class="rc-onb-intro__body">
                   Tek satır: <b>ne satıyorsunuz, kime?</b> Reader Claud (beynim) işinize özel bir plan kurar — sektör, ICP, kanal stratejisi, ilk hafta günlük operasyon, beklenen sonuç. Plan'ı onaylarsanız çalışmaya başlarım.
                 </div>
                 <div class="rc-onb-intro__examples">
                   <div class="rc-onb-intro__ex-title">Örnekler:</div>
-                  <div class="rc-onb-intro__ex">• <i>"Teknopark'ta yazılım firmam var, küçük esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum."</i></div>
+                  <div class="rc-onb-intro__ex">• <i>"Teknopark'ta yazılım firmam var, esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum."</i></div>
                   <div class="rc-onb-intro__ex">• <i>"Kadıköy'de tavukçuyum, evlere doğal tavuk satıyorum, müşteriler WhatsApp'tan yazıyor."</i></div>
                   <div class="rc-onb-intro__ex">• <i>"Atkı bere şal üretimi yapıyorum, butik mağazalara toptan satıyorum, mail listesi var."</i></div>
                 </div>
@@ -6981,7 +6981,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     // and burns a few minutes of Opus + tool time. Refuse early.
     if (_needsOnb && text.trim().length < 12) {
       appendBubble('user', text);
-      appendError("İş tanımınız çok kısa. En az 1-2 cümle yazın — ne sattığınız, kime sattığınız, nereden müşteri bulduğunuz. Örn: \"Teknopark'ta yazılım firması işletiyorum, küçük esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum.\"", { retryable: false });
+      appendError("İş tanımınız çok kısa. En az 1-2 cümle yazın — ne sattığınız, kime sattığınız, nereden müşteri bulduğunuz. Örn: \"Teknopark'ta yazılım firması işletiyorum, esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum.\"", { retryable: false });
       input.value = '';
       busy = false;
       sendBtn.disabled = false;
