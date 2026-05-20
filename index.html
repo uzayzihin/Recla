@@ -3130,7 +3130,7 @@ async function showReportsSheet(rangeDays){
   const weekAgo = new Date(Date.now() - DAYS * 86400 * 1000).toISOString();
   // Fetch in parallel — counters, leads, message totals, this week, pending approvals, channel-by-channel,
   // ve son 7 günlük günlük dağılım için tüm hafta mesajlarını (created_at + direction).
-  const [counters, leads, msgsOutAll, msgsInAll, msgsOutWeek, pendingBatches, channelBreakdown, weekDaily] = await Promise.all([
+  const [counters, leads, msgsOutAll, msgsInAll, msgsOutWeek, pendingBatches, channelBreakdown, weekDaily, toolRows] = await Promise.all([
     sb.from("daily_counters").select("today_reached, today_replies").eq("owner_id", owner.id).maybeSingle().then(r => r.data || {}),
     sb.from("leads").select("status", { count: "exact", head: false }).eq("owner_id", owner.id),
     sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "out"),
@@ -3139,6 +3139,8 @@ async function showReportsSheet(rangeDays){
     sb.from("batches").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("status", "awaiting_approval"),
     sb.from("messages").select("channel_id, channels(name, type)").eq("owner_id", owner.id).eq("direction", "out"),
     sb.from("messages").select("direction, created_at").eq("owner_id", owner.id).gte("created_at", weekAgo).limit(2000),
+    // Reader Claud aktivitesi: son DAYS gün içinde çağırdığı tool'lar.
+    sb.from("chat_messages").select("tool_use, created_at").eq("owner_id", owner.id).not("tool_use", "is", null).gte("created_at", weekAgo).limit(2000),
   ]);
   // Group leads by status
   const buckets = {};
@@ -3260,6 +3262,50 @@ async function showReportsSheet(rangeDays){
   const lost = buckets.lost || 0;
   const winRate = (won + lost) > 0 ? Math.round((won / (won + lost)) * 100) : 0;
 
+  // Reader Claud tool kullanımı — son DAYS gün, kategori bazlı bar chart.
+  // tool_use JSONB ya array ya tek obje (eski versiyon). İkisini de destekle.
+  const toolLabel = {
+    web_search: '🌐 Web search',
+    recla_search_leads: '🔍 Lead arama',
+    recla_send_batch: '📤 Batch hazırla',
+    recla_send_reply: '✉ Cevap hazırla',
+    recla_send_email: '✉ Email gönder',
+    recla_draft_reply: '✍ Reply draft',
+    recla_get_pending: '📋 Bekleyenler',
+    recla_get_leads: '👥 Lead listele',
+    recla_get_stats: '📊 İstatistik',
+    recla_mark_lead: '🏷 Lead güncel',
+    recla_update_owner: '⚙ Profil güncel',
+    code_execution: '⚙ Hesap',
+    web_fetch: '🌐 Web aç',
+  };
+  const toolCounts = {};
+  for (const row of (toolRows.data || [])) {
+    const arr = Array.isArray(row.tool_use) ? row.tool_use : (row.tool_use ? [row.tool_use] : []);
+    for (const t of arr) {
+      const name = t?.name || '?';
+      toolCounts[name] = (toolCounts[name] || 0) + 1;
+    }
+  }
+  const toolEntries = Object.entries(toolCounts).sort((a, b) => b[1] - a[1]);
+  const toolTotal = toolEntries.reduce((s, [, v]) => s + v, 0);
+  const toolMaxVal = Math.max(1, ...toolEntries.map(([, v]) => v));
+  const toolRowsHtml = toolEntries.length
+    ? toolEntries.slice(0, 8).map(([k, v]) => {
+        const pct = Math.round((v / toolMaxVal) * 100);
+        const label = toolLabel[k] || String(k).replace(/[<>&]/g, '');
+        return `
+          <div class="rc-rep__chrow">
+            <div class="rc-rep__chrow-head">
+              <span class="rc-rep__chrow-k">${label}</span>
+              <span class="rc-rep__chrow-v">${v}</span>
+            </div>
+            <div class="rc-rep__chrow-bar"><div class="rc-rep__chrow-fill" style="width:${pct}%;background:var(--gold)"></div></div>
+          </div>
+        `;
+      }).join('')
+    : '<div class="rc-rep__empty">Reader Claud bu pencerede henüz tool çağırmadı.</div>';
+
   body.innerHTML = `
     <div class="rc-rep__section">
       <div class="rc-rep__section-title">Bugün</div>
@@ -3309,6 +3355,13 @@ async function showReportsSheet(rangeDays){
     <div class="rc-rep__section">
       <div class="rc-rep__section-title">Lead durumu</div>
       ${leadRows || `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "Kadıköy'de tavukçu ara" deyin.</div>`}
+    </div>
+    <div class="rc-rep__section">
+      <div class="rc-rep__section-title">
+        🧠 Reader Claud aktivitesi
+        <span class="rc-rep__row-v">${toolTotal} çağrı</span>
+      </div>
+      ${toolRowsHtml}
     </div>
     <div class="rc-rep__foot">Detay rapor için Reader Claud'a "bu haftaki performans" yazın → kanal kanal özet çıkarır.</div>
   `;
