@@ -6548,6 +6548,15 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   #rc-drawer .rc-d-recents button:hover{background:rgba(0,0,0,.04)}
   #rc-drawer .rc-d-recents button.is-active{background:rgba(184,137,58,0.12)}
   #rc-drawer .rc-d-recents button.is-active .rc-d-recent-dot{background:var(--gold);width:8px;height:8px}
+  #rc-drawer .rc-d-sess-row{display:flex;align-items:stretch;border-radius:9px;position:relative}
+  #rc-drawer .rc-d-sess-row.is-active{background:rgba(184,137,58,0.12)}
+  #rc-drawer .rc-d-sess-row.is-active .rc-d-recent-dot{background:var(--gold);width:8px;height:8px}
+  #rc-drawer .rc-d-sess-row:hover{background:rgba(0,0,0,.04)}
+  #rc-drawer .rc-d-sess-row .rc-d-sess-main{flex:1;min-width:0;padding-right:6px}
+  #rc-drawer .rc-d-sess-row:hover .rc-d-sess-del,#rc-drawer .rc-d-sess-row:focus-within .rc-d-sess-del{opacity:.7}
+  #rc-drawer .rc-d-sess-del{width:auto !important;flex:0 0 28px;padding:0 8px !important;background:none !important;border:0 !important;color:var(--muted) !important;font:400 16px/1 'Inter',sans-serif !important;cursor:pointer;opacity:0;transition:opacity .15s,color .15s;border-radius:0 9px 9px 0 !important;align-self:stretch;display:flex !important;align-items:center;justify-content:center}
+  #rc-drawer .rc-d-sess-del:hover{color:#c0392b !important;background:rgba(192,57,43,.08) !important;opacity:1 !important}
+  @media(hover:none){#rc-drawer .rc-d-sess-del{opacity:.5}}
   #rc-drawer .rc-d-search{margin:6px 4px 4px;padding:7px 11px;border:1px solid var(--hairline-2);background:var(--surface);color:var(--ink);font:400 12.5px 'Inter',sans-serif;border-radius:9px;font-family:inherit}
   #rc-drawer .rc-d-search:focus{outline:none;border-color:var(--ink)}
   #rc-drawer .rc-d-subhead{font:600 10.5px/1.2 'Inter',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;padding:14px 12px 4px}
@@ -6805,7 +6814,10 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               const isPlan = (s.title || '').startsWith('Plan:');
               const title = (s.title || 'Yeni sohbet');
               const isActive = activeSid && s.id === activeSid;
-              return `<button data-rc-d-sess="${esc(s.id)}" data-d-search-q="${esc(title.toLowerCase())}" type="button"${isActive ? ' class="is-active"' : ''}><span class="rc-d-recent-dot${isPlan ? ' rc-d-recent-dot--plan' : ''}"></span>${esc(title)}</button>`;
+              return `<div class="rc-d-sess-row${isActive ? ' is-active' : ''}" data-d-search-q="${esc(title.toLowerCase())}">
+                <button data-rc-d-sess="${esc(s.id)}" type="button" class="rc-d-sess-main"><span class="rc-d-recent-dot${isPlan ? ' rc-d-recent-dot--plan' : ''}"></span>${esc(title)}</button>
+                <button data-rc-d-sess-del="${esc(s.id)}" data-rc-d-sess-title="${esc(title)}" type="button" class="rc-d-sess-del" aria-label="Oturumu sil" title="Sil">×</button>
+              </div>`;
             }).join('')}
           </div>
         ` : '';
@@ -6832,12 +6844,32 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         if (searchInput) {
           searchInput.addEventListener('input', () => {
             const q = searchInput.value.trim().toLowerCase();
-            recentsList.querySelectorAll('[data-rc-d-sess]').forEach(b => {
-              const text = b.dataset.dSearchQ || '';
-              b.style.display = (!q || text.includes(q)) ? '' : 'none';
+            recentsList.querySelectorAll('.rc-d-sess-row').forEach(row => {
+              const text = row.dataset.dSearchQ || '';
+              row.style.display = (!q || text.includes(q)) ? '' : 'none';
             });
           });
         }
+        // Sohbet silme (× → confirm → delete cascade)
+        recentsList.querySelectorAll('[data-rc-d-sess-del]').forEach((b) => {
+          b.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const sid = b.dataset.rcDSessDel;
+            const title = b.dataset.rcDSessTitle || 'oturum';
+            if (!confirm(`"${title}" silinsin mi? İçindeki mesajlar da kalkar.`)) return;
+            try {
+              const { error } = await R.supabase.from('chat_sessions').delete().eq('id', sid).eq('owner_id', R.owner.id);
+              if (error) { rcToast('Silinemedi: ' + error.message, 'error'); return; }
+              if (typeof window.reclaSessionId === 'function' && window.reclaSessionId() === sid) {
+                window.setReclaSessionId?.(null);
+              }
+              b.closest('.rc-d-sess-row')?.remove();
+              rcToast('Silindi.', 'success');
+            } catch (err) {
+              rcToast('Silinemedi: ' + (err?.message || err), 'error');
+            }
+          });
+        });
         // Lead-thread seçimi
         recentsList.querySelectorAll('[data-rc-d-recent]').forEach((b) => {
           b.addEventListener('click', () => {
