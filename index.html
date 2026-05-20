@@ -849,6 +849,13 @@ input{outline:none}
 .rc-welcome__chip--action { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .rc-welcome__chip--action:hover { background: var(--ink); filter: brightness(1.08); }
 
+/* Onboarding intro bubble — sahip ilk kez recla.app açtığında "ben Recla,
+   sen sahibim" karşılama + örnek iş tanımları. */
+.rc-onb-intro__body { font-size: 13.5px; line-height: 1.5; color: var(--ink); margin-bottom: 12px; }
+.rc-onb-intro__examples { background: var(--surface); border-left: 3px solid var(--gold); padding: 9px 12px; border-radius: 6px; }
+.rc-onb-intro__ex-title { font: 600 11px/1.2 'Inter',sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+.rc-onb-intro__ex { font: 400 12.5px/1.5 'Inter',sans-serif; color: var(--ink); margin-bottom: 3px; }
+
 /* Onboarding checklist — empty-home progress kartı. 3 adım tamamlanınca
    kart kaybolur, sahip Reader Claud akışına geçer. */
 .rc-stream .rc-checklist{align-self:stretch;background:var(--surface);border:1px solid var(--hairline);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;animation:rcBubIn .2s ease both}
@@ -4889,6 +4896,27 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                   }
                 })
                 .subscribe();
+            }
+          } else {
+            // Sahip ilk kez: setup yapılmamış, in-flight yok, draft_plan yok.
+            // Hero altında "ben Recla, sen sahibim" karşılama göster.
+            const stream2 = document.getElementById('rc-stream');
+            if (stream2 && stream2.children.length === 0) {
+              const intro = document.createElement('div');
+              intro.className = 'rc-bub rc-a rc-welcome rc-onb-intro';
+              intro.innerHTML = `
+                <div class="rc-welcome__hi">Selam — ben <b>Recla</b>. Küçük işletme sahibinin satış robotuyum.</div>
+                <div class="rc-onb-intro__body">
+                  Tek satır: <b>ne satıyorsunuz, kime?</b> Reader Claud (beynim) işinize özel bir plan kurar — sektör, ICP, kanal stratejisi, ilk hafta günlük operasyon, beklenen sonuç. Plan'ı onaylarsanız çalışmaya başlarım.
+                </div>
+                <div class="rc-onb-intro__examples">
+                  <div class="rc-onb-intro__ex-title">Örnekler:</div>
+                  <div class="rc-onb-intro__ex">• <i>"Teknopark'ta yazılım firmam var, küçük esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum."</i></div>
+                  <div class="rc-onb-intro__ex">• <i>"Kadıköy'de tavukçuyum, evlere doğal tavuk satıyorum, müşteriler WhatsApp'tan yazıyor."</i></div>
+                  <div class="rc-onb-intro__ex">• <i>"Atkı bere şal üretimi yapıyorum, butik mağazalara toptan satıyorum, mail listesi var."</i></div>
+                </div>
+              `;
+              stream2.appendChild(intro);
             }
           }
         }
