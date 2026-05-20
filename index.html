@@ -1089,6 +1089,11 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
    batch lists its outbound messages, owner taps Onayla & gönder which
    POSTs /claude-proxy/approve-batch and dispatcher fires per-channel. */
 #rc-drawer-sheet .rc-aq__lede{font:400 12.5px/1.45 'Inter',sans-serif;color:var(--muted);margin-bottom:12px;padding:10px 12px;background:var(--bg);border:1px solid var(--hairline);border-radius:10px}
+#rc-drawer-sheet .rc-aq__bulk{margin-bottom:14px;padding:10px;background:var(--bg);border:1px solid var(--gold);border-radius:10px}
+#rc-drawer-sheet .rc-aq__bulk-btn{width:100%;background:var(--ink);color:var(--bg);border:0;padding:11px 14px;border-radius:9px;font:700 13.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit;letter-spacing:.01em}
+#rc-drawer-sheet .rc-aq__bulk-btn:hover{filter:brightness(1.08)}
+#rc-drawer-sheet .rc-aq__bulk-btn:disabled{opacity:.6;cursor:default}
+#rc-drawer-sheet .rc-aq__bulk-status{margin-top:8px;padding:6px 10px;font:400 11.5px/1.3 'Inter',sans-serif;color:var(--muted);background:var(--surface);border-radius:6px;border:1px solid var(--hairline)}
 #rc-drawer-sheet .rc-aq__batch{background:var(--bg);border:1px solid var(--hairline);border-radius:12px;padding:12px;margin-bottom:10px}
 #rc-drawer-sheet .rc-aq__head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 #rc-drawer-sheet .rc-aq__title{font:600 13.5px/1.3 'Inter',sans-serif;color:var(--ink)}
@@ -3285,9 +3290,48 @@ async function showApprovalsSheet(){
     }));
     body.innerHTML = `
       <div class="rc-aq__lede">Reader Claud hazırladı, gönderim için sizin onayınızı bekliyor. Her batch'i inceleyin, kanal ve mesajları doğrulayın, ardından gönderin.</div>
+      ${batches.length > 1 ? `
+        <div class="rc-aq__bulk">
+          <button class="rc-aq__bulk-btn" data-approve-all type="button">⚡ Hepsini onayla &amp; gönder (${batches.length} batch)</button>
+          <div class="rc-aq__bulk-status" data-bulk-status hidden></div>
+        </div>
+      ` : ''}
       ${batchHtml.join('')}
       <div class="rc-aq__foot">${batches.length} batch onay bekliyor.</div>
     `;
+
+    // Master approve — single POST, batch_id="all" backend tarafında
+    // tüm awaiting_approval batch'leri sırayla dispatch eder.
+    body.querySelector('[data-approve-all]')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const status = body.querySelector('[data-bulk-status]');
+      if (!confirm(`${batches.length} batch'in tümü dispatcher'a verilsin mi? Bu işlem geri alınamaz.`)) return;
+      btn.disabled = true; btn.textContent = 'Gönderiliyor…';
+      status.hidden = false; status.textContent = 'Tüm batch\'ler kanala (Gmail / 360dialog) sevkediliyor…';
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        const supaUrl = localStorage.getItem('recla.supabase_url');
+        const supaKey = localStorage.getItem('recla.supabase_anon_key');
+        const resp = await fetch(`${supaUrl.replace(/\/$/, '')}/functions/v1/claude-proxy/approve-batch`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${session.access_token}`,
+            'apikey': supaKey,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ batch_id: 'all' }),
+        });
+        const result = await resp.json();
+        if (!resp.ok) throw new Error(result.error || `HTTP ${resp.status}`);
+        const totalSent = (result.batches || []).reduce((a, b) => a + (b.sent || b.sent_count || 0), 0);
+        status.textContent = `Tamam. ${(result.batches || []).length} batch işlendi, ${totalSent} mesaj gönderildi.`;
+        rcToast(`${totalSent} mesaj gönderildi.`, 'success');
+        setTimeout(renderQueue, 1500);
+      } catch (e) {
+        status.textContent = `Hata: ${e.message}`;
+        btn.disabled = false; btn.textContent = `⚡ Hepsini onayla & gönder (${batches.length} batch)`;
+      }
+    });
 
     // Wire up approve / reject buttons.
     body.querySelectorAll('[data-approve]').forEach(btn => {
