@@ -1285,6 +1285,9 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-ld__status-chip.is-active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #rc-drawer-sheet .rc-ld__status-chip--won.is-active{background:#1d6b3a;border-color:#1d6b3a}
 #rc-drawer-sheet .rc-ld__status-chip--lost.is-active{background:#a8281f;border-color:#a8281f}
+#rc-drawer-sheet .rc-ld__quick-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#rc-drawer-sheet .rc-ld__quick{background:color-mix(in srgb,var(--gold,#B8893A) 10%,var(--surface));border:1px solid var(--gold,#B8893A);color:var(--ink);padding:7px 11px;border-radius:9px;font:600 11.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit;transition:background .15s}
+#rc-drawer-sheet .rc-ld__quick:hover{background:var(--gold,#B8893A);color:#fff}
 #rc-drawer-sheet .rc-ld__status-chip:disabled{opacity:.6;cursor:default}
 #rc-drawer-sheet .rc-ld__section-title{font:600 11.5px/1.2 'Inter',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px}
 #rc-drawer-sheet .rc-ld__thread{display:flex;flex-direction:column;gap:8px}
@@ -3639,6 +3642,11 @@ async function showCustomersSheet(){
     const mapsUrl = raw.googleMapsUri || (lead.business_name ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lead.business_name + (lead.district ? ' ' + lead.district : ''))}` : null);
     const phoneClean = lead.phone ? lead.phone.replace(/\s/g, '') : null;
     const waClean = lead.whatsapp ? lead.whatsapp.replace(/[^\d+]/g, '') : null;
+    // Mesajları önce çek — pre-fill ve quick actions msgs'e bağlı.
+    const { data: msgs } = await sb.from('messages')
+      .select('id, direction, content, created_at, channel_id, channels(name)')
+      .eq('lead_id', leadId).eq('owner_id', owner.id)
+      .order('created_at', { ascending: true });
     // Son outbound draft mesajını WA + Email link'lerine pre-fill yap.
     const lastOut = (msgs || []).slice().reverse().find(m => m.direction === 'out' && (m.content || '').trim());
     const lastOutText = lastOut?.content?.trim() || '';
@@ -3648,10 +3656,6 @@ async function showCustomersSheet(){
     const mailtoUrl = lead.email
       ? `mailto:${lead.email}${lastOutText ? '?subject=' + encodeURIComponent((lead.business_name || 'Merhaba')) + '&body=' + encodeURIComponent(lastOutText) : ''}`
       : null;
-    const { data: msgs } = await sb.from('messages')
-      .select('id, direction, content, created_at, channel_id, channels(name)')
-      .eq('lead_id', leadId).eq('owner_id', owner.id)
-      .order('created_at', { ascending: true });
     const statusLabel = { discovered:'yeni', qualified:'sıcak', queued:'kuyruk', reached:'ulaşıldı', replied:'cevap geldi', in_conversation:'görüşüyor', booked:'randevu', won:'kazanıldı', lost:'kayıp' };
     const threadHtml = (msgs || []).length === 0
       ? `<div class="rc-aq__empty">Bu lead'le henüz mesajlaşma yok.</div>`
@@ -3682,6 +3686,16 @@ async function showCustomersSheet(){
         ${['discovered','queued','reached','replied','in_conversation','booked','won','lost'].map(s => `
           <button class="rc-ld__status-chip${lead.status === s ? ' is-active' : ''}${(s === 'won' || s === 'lost') ? ' rc-ld__status-chip--' + s : ''}" data-status="${s}" type="button">${esc(statusLabel[s])}</button>
         `).join('')}
+      </div>
+
+      <div class="rc-ld__section-title">Reader Claud'a sor (bu lead için)</div>
+      <div class="rc-ld__quick-chips">
+        <button class="rc-ld__quick" data-quick="research" type="button">🔬 Araştır</button>
+        <button class="rc-ld__quick" data-quick="angle" type="button">💡 En güçlü satış açısını bul</button>
+        <button class="rc-ld__quick" data-quick="email" type="button">✉ Kişiselleştirilmiş mail yaz</button>
+        ${waClean ? `<button class="rc-ld__quick" data-quick="wa" type="button">💬 WhatsApp mesajı</button>` : ''}
+        ${phoneClean ? `<button class="rc-ld__quick" data-quick="call" type="button">📞 Telefon scripti</button>` : ''}
+        <button class="rc-ld__quick" data-quick="risk" type="button">🚫 Risk analizi</button>
       </div>
 
       <div class="rc-ld__section-title">Mesajlaşma</div>
@@ -3754,6 +3768,34 @@ async function showCustomersSheet(){
       if (error) { rcToast('Silinemedi: ' + error.message, 'error'); btn.disabled = false; btn.textContent = '🗑 Bu lead\'i sil'; return; }
       rcToast(`${name} silindi.`, 'success');
       renderList();
+    });
+
+    // Quick chip → lead context'iyle Reader Claud'a prompt at, auto-submit.
+    const nameSafe = (lead.business_name || 'lead').replace(/"/g, "'");
+    const leadCtx = `Lead: "${nameSafe}" (id ${lead.id}, segment ${lead.segment || '—'}, ${lead.district || '—'}, ${lead.website ? 'site ' + lead.website : 'site yok'}, ${lead.phone ? 'tel ' + lead.phone : ''}${lead.email ? ', ' + lead.email : ''}).`;
+    const quickPrompts = {
+      research: `${leadCtx} Bu lead için derinlemesine araştırma yap: web_search + web_fetch ile websitesini, sosyal medyasını, müşteri yorumlarını incele. Ürün/menü/fiyat seviyesi, müşteri profili, güçlü/zayıf noktalar. Sonuçları kısa rapor halinde özetle.`,
+      angle: `${leadCtx} Bu lead için EN GÜÇLÜ satış açısını bul. Hangi acı noktasına dokunursak satarız? Recla'nın hangi özelliği bu lead için decisive olur? Tek paragrafla net açı + 1 cümlede neden işe yarayacağı.`,
+      email: `${leadCtx} Bu lead için kişiselleştirilmiş ilk mail taslığı hazırla — tanışma değil, doğrudan satışa götüren bir mail. Onay kuyruğuna bırak.`,
+      wa: `${leadCtx} Bu lead için kısa (max 3 cümle) WhatsApp mesajı yaz — selam vermeden iş gör, satışa götür. Onay kuyruğuna bırak.`,
+      call: `${leadCtx} Bu lead için telefon araması scripti hazırla: açılış (10 sn), ana itiraz tahmini + cevap, kapanış cümlesi. Kısa, sahibin telefonda okuyabileceği kadar.`,
+      risk: `${leadCtx} Bu lead'in satışa neden uygun OLMAYABILECEĞINI dürüstçe analiz et. Hangi sinyaller risk gösteriyor? Vakit kaybı mı, devam mı?`,
+    };
+    body.querySelectorAll('[data-quick]').forEach(b => {
+      b.addEventListener('click', () => {
+        const k = b.dataset.quick;
+        const prompt = quickPrompts[k];
+        if (!prompt) return;
+        sheet.remove();
+        if (typeof window.showScreen === 'function') window.showScreen('home');
+        const composer = document.getElementById('composerInput');
+        const form = document.getElementById('rc-comp');
+        if (composer && form) {
+          composer.value = prompt;
+          composer.focus();
+          setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 120);
+        }
+      });
     });
 
     // "Recla cevap önersin" → sheet kapan, composer'a komut doldur, gönder.
