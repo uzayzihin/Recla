@@ -5372,6 +5372,9 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       if (owner.city) window.CONFIG.CITY = owner.city;
       window.RECLA.owner = owner;
       window.RECLA.live = true;
+      // Queue persist owner ID'ye bağlı — owner set olunca eski 'anon'
+      // queue'sunu bu hesaba taşı + render et.
+      try { window._reclaReloadQueue?.(); } catch (_) {}
 
       // Mirror server channel state into the local S so Settings shows truth.
       if (Array.isArray(owner.channels) && typeof window.S === 'object' && window.S?.channels){
@@ -7747,10 +7750,38 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   // Busy iken submit → queue'ya eklenir. Cevap biter bitmez en eski
   // queue mesajı otomatik gönderilir. Chip tıklanırsa composer'a geri
   // alınır (edit modu); × ile silinebilir.
-  const messageQueue = [];
+  // Queue per-owner persist: tarayıcı kapansa/yenilense de mesajlar
+  // kalır. Owner ID'ye bağlı key (multi-user paylaşılan cihazda
+  // hesaplar karışmasın).
+  const QUEUE_KEY = () => {
+    const oid = window.RECLA?.owner?.id || 'anon';
+    return `recla.msg_queue.${oid}`;
+  };
+  let messageQueue = [];
   let queueIdSeq = 1;
+  try {
+    const raw = localStorage.getItem(QUEUE_KEY());
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        messageQueue = parsed.filter(m => m && typeof m.text === 'string' && m.text.trim());
+        queueIdSeq = (messageQueue.reduce((mx, m) => Math.max(mx, m.id || 0), 0) || 0) + 1;
+      }
+    }
+  } catch (_) { /* malformed → ignore */ }
+  function persistQueue() {
+    try {
+      const k = QUEUE_KEY();
+      if (messageQueue.length === 0) localStorage.removeItem(k);
+      else localStorage.setItem(k, JSON.stringify(messageQueue));
+    } catch (_) {}
+  }
   const queueEl = document.getElementById('rc-mq');
+  // Init'te owner henüz yoksa anon'dan yüklendi → owner gelince
+  // _reclaReloadQueue çağrılır. Şimdilik yüklü mesajları render et.
+  setTimeout(() => { try { renderQueue(); } catch (_) {} }, 0);
   function renderQueue() {
+    persistQueue();
     if (!queueEl) return;
     if (messageQueue.length === 0) { queueEl.hidden = true; queueEl.innerHTML = ''; return; }
     queueEl.hidden = false;
@@ -7796,6 +7827,33 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     });
   }
   window._reclaQueueSize = () => messageQueue.length;
+  // Owner login sonrası anon → owner queue taşı + render
+  window._reclaReloadQueue = () => {
+    try {
+      // Anon altında biriken mesajı bu owner'a taşı (ilk kayıt anı).
+      const anonKey = 'recla.msg_queue.anon';
+      const anonRaw = localStorage.getItem(anonKey);
+      if (anonRaw && messageQueue.length === 0) {
+        const parsed = JSON.parse(anonRaw);
+        if (Array.isArray(parsed) && parsed.length) {
+          messageQueue = parsed.filter(m => m && typeof m.text === 'string' && m.text.trim());
+          queueIdSeq = (messageQueue.reduce((mx, m) => Math.max(mx, m.id || 0), 0) || 0) + 1;
+          localStorage.removeItem(anonKey);
+        }
+      } else {
+        // Owner'ın kendi key'inden yükle
+        const raw = localStorage.getItem(QUEUE_KEY());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            messageQueue = parsed.filter(m => m && typeof m.text === 'string' && m.text.trim());
+            queueIdSeq = (messageQueue.reduce((mx, m) => Math.max(mx, m.id || 0), 0) || 0) + 1;
+          }
+        }
+      }
+      renderQueue();
+    } catch (_) {}
+  };
 
   async function send(text) {
     // Bekleyen attachment yüklenmesi varsa kullanıcıyı bekleti.
