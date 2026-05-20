@@ -1007,7 +1007,10 @@ input{outline:none}
 .rc-tasklist{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px;background:color-mix(in srgb,var(--gold,#B8893A) 6%,var(--surface));border:1px solid var(--gold,#B8893A);border-radius:14px;padding:10px 12px;animation:rcUpIn .25s ease}
 .rc-tasklist__head{font:700 11px/1.2 'Inter',sans-serif;color:var(--gold,#B8893A);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .rc-tasklist__progress{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink);background:var(--bg);padding:2px 8px;border-radius:99px;font-size:10.5px;border:1px solid var(--hairline-2)}
-.rc-task{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:9px;background:var(--bg);border:1px solid transparent;transition:border-color .2s,background .2s,opacity .25s}
+.rc-task{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:9px;background:var(--bg);border:1px solid transparent;transition:border-color .2s,background .2s,opacity .25s;cursor:pointer;font-family:inherit;text-align:left;width:100%;color:inherit}
+.rc-task:hover:not(.is-done){border-color:var(--gold,#B8893A);background:color-mix(in srgb,var(--gold,#B8893A) 4%,var(--bg))}
+.rc-task:hover.is-done{opacity:.85}
+.rc-task:focus-visible{outline:2px solid var(--gold,#B8893A);outline-offset:1px}
 .rc-task.is-current{border-color:var(--gold,#B8893A);background:color-mix(in srgb,var(--gold,#B8893A) 8%,var(--bg));box-shadow:0 0 0 3px color-mix(in srgb,var(--gold,#B8893A) 18%,transparent)}
 .rc-task.is-done{opacity:.55}
 .rc-task.is-done .rc-task__text{text-decoration:line-through;color:var(--muted)}
@@ -7264,6 +7267,30 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     }
     return out;
   }
+  // Free-pick model: state per question instead of sequential count.
+  // tasklistState datasetinde JSON array tutulur: ['pending'|'done', ...].
+  // Sahip herhangi bir satıra tıklayabilir → o satır current olur (gold pulse).
+  // Done satıra tıklayınca undo (pending'e döner).
+  function getTasklistState(div, qsCount) {
+    try {
+      const raw = div.dataset.tasklistState;
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length === qsCount) return arr;
+      }
+    } catch (_) {}
+    return Array(qsCount).fill('pending');
+  }
+  function setTasklistState(div, state) {
+    div.dataset.tasklistState = JSON.stringify(state);
+  }
+  function getTasklistCurrent(div) {
+    return parseInt(div.dataset.tasklistCurrent ?? '-1', 10);
+  }
+  function setTasklistCurrent(div, idx) {
+    if (idx == null || idx < 0) delete div.dataset.tasklistCurrent;
+    else div.dataset.tasklistCurrent = String(idx);
+  }
   function updateTasklistForBubble(div) {
     if (!div || div.dataset.role !== 'assistant') return;
     const raw = div.dataset.raw || '';
@@ -7271,68 +7298,95 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     let list = div.querySelector('.rc-tasklist');
     if (qs.length < 3) {
       if (list) list.remove();
-      delete div.dataset.tasklistDone;
+      delete div.dataset.tasklistState;
+      delete div.dataset.tasklistCurrent;
       return;
     }
-    // Mevcut "done" sayısını koru (kullanıcı cevap verdiyse advance edilmiş)
-    const done = parseInt(div.dataset.tasklistDone || '0', 10) || 0;
     const sig = qs.join('|');
+    const state = getTasklistState(div, qs.length);
+    const current = getTasklistCurrent(div);
     if (list && list.dataset.sig === sig) {
-      // İçerik aynı, sadece state güncelle
-      renderTasklistInner(list, qs, done);
+      renderTasklistInner(list, qs, state, current);
+      bindTasklistClicks(div, list);
       return;
     }
     if (list) list.remove();
     list = document.createElement('div');
     list.className = 'rc-tasklist';
     list.dataset.sig = sig;
-    renderTasklistInner(list, qs, done);
-    // Content'in sonuna ekle
+    setTasklistState(div, state);
+    renderTasklistInner(list, qs, state, current);
     const content = div.querySelector('.rc-bub__content');
     if (content) content.appendChild(list); else div.appendChild(list);
+    bindTasklistClicks(div, list);
   }
-  function renderTasklistInner(list, qs, done) {
+  function renderTasklistInner(list, qs, state, current) {
     const total = qs.length;
-    const cur = Math.min(done, total);
+    const doneCount = state.filter(s => s === 'done').length;
     list.innerHTML = `
       <div class="rc-tasklist__head">
-        <span>Reader Claud'un soruları</span>
-        <span class="rc-tasklist__progress">${cur}/${total}</span>
+        <span>Reader Claud'un soruları · serbest seç</span>
+        <span class="rc-tasklist__progress">${doneCount}/${total}</span>
       </div>
       ${qs.map((q, i) => {
-        const cls = i < done ? 'is-done' : (i === done ? 'is-current' : '');
+        const isDone = state[i] === 'done';
+        const isCur = i === current && !isDone;
+        const cls = isDone ? 'is-done' : (isCur ? 'is-current' : '');
         const esc = String(q).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-        return `<div class="rc-task ${cls}"><div class="rc-task__box"></div><div class="rc-task__text">${esc}</div></div>`;
+        return `<button type="button" class="rc-task ${cls}" data-task-idx="${i}" title="${isDone ? 'Tıkla → cevaplanmadı işaretle' : 'Tıkla → bu soruyu cevaplayacağım'}"><div class="rc-task__box"></div><div class="rc-task__text">${esc}</div></button>`;
       }).join('')}
     `;
   }
-  // Kullanıcı cevap gönderdiğinde son tasklist'in current sorusunu done'a al,
-  // sıradakine geç. Multiple-answers-at-once durumunda kalan soru sayısına
-  // göre kabaca tahmin etmek için cevap metnindeki satır sayısına bakar.
+  function bindTasklistClicks(div, list) {
+    list.querySelectorAll('[data-task-idx]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const i = +btn.dataset.taskIdx;
+        const qs = extractQuestionsFromText(div.dataset.raw || '');
+        const state = getTasklistState(div, qs.length);
+        if (state[i] === 'done') {
+          // Done → undo (pending)
+          state[i] = 'pending';
+          setTasklistState(div, state);
+          if (getTasklistCurrent(div) === i) setTasklistCurrent(div, -1);
+        } else {
+          // Pending → mark this as current (replace previous current)
+          setTasklistCurrent(div, i);
+        }
+        renderTasklistInner(list, qs, state, getTasklistCurrent(div));
+        bindTasklistClicks(div, list);
+      });
+    });
+  }
+  // User cevap gönderdiğinde: seçili current varsa onu done yap.
+  // Hiç seçim yoksa: en üst pending'i done yap (default davranış).
   function advanceLatestTasklist(userText) {
     const bubbles = stream.querySelectorAll('.rc-bub.rc-a[data-role="assistant"]');
     let target = null;
     for (let i = bubbles.length - 1; i >= 0; i--) {
       const list = bubbles[i].querySelector('.rc-tasklist');
       if (!list) continue;
-      const done = parseInt(bubbles[i].dataset.tasklistDone || '0', 10) || 0;
-      const total = list.querySelectorAll('.rc-task').length;
-      if (done < total) { target = bubbles[i]; break; }
+      const qs = extractQuestionsFromText(bubbles[i].dataset.raw || '');
+      const state = getTasklistState(bubbles[i], qs.length);
+      if (state.some(s => s !== 'done')) { target = bubbles[i]; break; }
     }
     if (!target) return;
     const list = target.querySelector('.rc-tasklist');
-    const total = list.querySelectorAll('.rc-task').length;
-    const prevDone = parseInt(target.dataset.tasklistDone || '0', 10) || 0;
-    // Cevap metninde satır sayısına göre kaç soru cevaplandığını tahmin et —
-    // tek satır = 1, 2-3 paragraflık uzun cevap = bütün kalan soruları
-    // cevaplamış varsay.
-    const lines = (userText || '').split('\n').map(s => s.trim()).filter(Boolean);
-    const remaining = total - prevDone;
-    const advance = lines.length >= remaining ? remaining : Math.max(1, lines.length);
-    const newDone = Math.min(total, prevDone + advance);
-    target.dataset.tasklistDone = String(newDone);
     const qs = extractQuestionsFromText(target.dataset.raw || '');
-    renderTasklistInner(list, qs, newDone);
+    const state = getTasklistState(target, qs.length);
+    const current = getTasklistCurrent(target);
+    if (current >= 0 && current < qs.length && state[current] !== 'done') {
+      // Sahibin elle seçtiği soru
+      state[current] = 'done';
+    } else {
+      // Default: en üst pending'i done yap
+      const firstPending = state.findIndex(s => s !== 'done');
+      if (firstPending !== -1) state[firstPending] = 'done';
+    }
+    setTasklistState(target, state);
+    setTasklistCurrent(target, -1); // clear selection
+    renderTasklistInner(list, qs, state, -1);
+    bindTasklistClicks(target, list);
   }
   window._reclaAdvanceTasklist = advanceLatestTasklist;
 
