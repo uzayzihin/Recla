@@ -1486,6 +1486,13 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
    tonal chips on top of that pill. */
 .rc-comp{padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:var(--bg)}
 .rc-comp-inner{background:var(--surface);border-radius:24px;padding:10px 12px 8px;box-shadow:var(--shadow-pill,0 1px 2px rgba(26,23,20,.05),0 4px 12px rgba(26,23,20,.04))}
+.rc-att{margin-bottom:6px;animation:rcUpIn .18s ease}
+.rc-att__items{display:flex;gap:6px;flex-wrap:wrap}
+.rc-att__item{position:relative;width:56px;height:56px;border-radius:10px;overflow:hidden;background:var(--surface);border:1px solid var(--hairline-2)}
+.rc-att__thumb{width:100%;height:100%;object-fit:cover;display:block}
+.rc-att__spin{width:100%;height:100%;display:grid;place-items:center;font-size:20px;animation:rcSpin 1.4s linear infinite}
+.rc-att__del{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;font:700 12px/1 'Inter',sans-serif;cursor:pointer;padding:0;font-family:inherit;line-height:1}
+@keyframes rcSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 .rc-mq{background:color-mix(in srgb,var(--gold,#B8893A) 8%,var(--surface));border:1px solid var(--gold,#B8893A);border-radius:14px;padding:8px 10px;margin-bottom:6px;display:flex;flex-direction:column;gap:6px;animation:rcUpIn .18s ease}
 .rc-mq__head{font:600 11px/1.2 'Inter',sans-serif;color:var(--gold,#B8893A);text-transform:uppercase;letter-spacing:.05em}
 .rc-mq__items{display:flex;flex-direction:column;gap:4px}
@@ -1635,13 +1642,15 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
           </button>
           <form class="rc-comp" id="rc-comp" autocomplete="off">
             <div class="rc-mq" id="rc-mq" hidden></div>
+            <div class="rc-att" id="rc-att" hidden></div>
             <div class="rc-comp-inner">
               <div class="rc-msg-wrap">
                 <textarea class="rc-msg" id="composerInput" placeholder="Reader Claud'a yazın..." autocomplete="off" autocapitalize="sentences" spellcheck="false" rows="1"></textarea>
                 <button class="rc-msg-clear" id="composerClear" type="button" aria-label="Temizle" hidden>×</button>
               </div>
               <div class="rc-comp-row">
-                <button class="rc-plus" id="rc-plus" type="button" aria-label="Ekle">+</button>
+                <button class="rc-plus" id="rc-plus" type="button" aria-label="Görsel ekle" title="Ürün görseli ekle">+</button>
+                <input type="file" id="rc-attach-input" accept="image/*" multiple hidden />
                 <span class="rc-model-pill" title="Reader Claud sabit ayar: bu kombinasyon dışında çalışmaz">Opus 4.7 · Adaptive Thinking · Max Effort · Plan Mode · Web Search · Deep Research · Claude Code</span>
                 <button class="rc-mic" id="rc-mic" type="button" aria-label="Mikrofon">
                   <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3"/></svg>
@@ -7777,15 +7786,33 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   window._reclaQueueSize = () => messageQueue.length;
 
   async function send(text) {
+    // Bekleyen attachment yüklenmesi varsa kullanıcıyı bekleti.
+    const atts = window._reclaAttachments || [];
+    if (atts.some(a => a.uploading)) {
+      rcToast('Görsel yükleniyor, bitince tekrar deneyin.', 'info');
+      return;
+    }
+    // Yüklü görsel URL'lerini mesajın başına yapıştır (Reader Claud
+    // chatSystem'de "[Görsel: URL] gördüğünde web_fetch ile açar" notu
+    // var). Sonra attachments temizlenir.
+    const attUrls = atts.filter(a => a.url).map(a => a.url);
+    if (attUrls.length && text.trim()) {
+      text = attUrls.map(u => `[Görsel: ${u}]`).join('\n') + '\n\n' + text;
+    } else if (attUrls.length) {
+      text = attUrls.map(u => `[Görsel: ${u}]`).join('\n') + '\n\nBu görseli incele, ürün analizi yap ve satış stratejisini buna göre güncelle.';
+    }
     // Reader Claud meşgulse mesajı queue'ya at (composer asla disabled değil).
     if (busy) {
       if (!text.trim()) return;
       messageQueue.push({ id: queueIdSeq++, text: text.trim() });
       input.value = '';
+      window._reclaClearAttachments?.();
       renderQueue();
       return;
     }
     if (!text.trim()) return;
+    // Görseller mesaja eklendi → attachment strip'i temizle.
+    if (attUrls.length) window._reclaClearAttachments?.();
     const R = window.RECLA;
     if (!R?.live || !R.supabase) {
       appendBubble('user', text);
@@ -8074,9 +8101,87 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     mic.title = 'Web Speech API desteklenmiyor';
   }
 
-  // Plus button — placeholder for "Add to chat" sheet (v1.5)
+  // Görsel attach — + butonu file picker açar, seçilen görseller
+  // Supabase Storage'a yüklenir, composer üstünde thumbnail strip
+  // gösterilir, submit'te URL'ler mesajın başına eklenir (Reader Claud
+  // web_fetch ile açar). Attachments array'i window'da expose edilir
+  // ki send() fonksiyonu kullanabilsin.
+  const attachments = window._reclaAttachments = [];
+  const attEl = $('rc-att');
+  const attInput = $('rc-attach-input');
+  function renderAttachments() {
+    if (!attEl) return;
+    if (attachments.length === 0) { attEl.hidden = true; attEl.innerHTML = ''; return; }
+    attEl.hidden = false;
+    attEl.innerHTML = `
+      <div class="rc-att__items">
+        ${attachments.map((a, i) => `
+          <div class="rc-att__item" data-aid="${i}">
+            ${a.uploading ? `<div class="rc-att__spin">⏳</div>` : `<img class="rc-att__thumb" src="${a.url}" alt="" />`}
+            <button class="rc-att__del" data-adel="${i}" type="button" aria-label="Kaldır">×</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    attEl.querySelectorAll('[data-adel]').forEach(b => {
+      b.addEventListener('click', () => {
+        const i = +b.dataset.adel;
+        attachments.splice(i, 1);
+        renderAttachments();
+      });
+    });
+  }
+  window._reclaRenderAttachments = renderAttachments;
+  window._reclaClearAttachments = () => { attachments.length = 0; renderAttachments(); };
+
   $('rc-plus')?.addEventListener('click', () => {
-    rcToast("'+' menüsü v1.5'te gelecek (dosya ekle, hızlı eylemler). Şu an sadece konuş — Claude tool'ları otomatik kullanır.", 'info', { duration: 4500 });
+    if (!window.RECLA?.live) {
+      rcToast('Önce Google ile giriş yapın.', 'info');
+      return;
+    }
+    if (attachments.length >= 4) {
+      rcToast('Bir mesajda en fazla 4 görsel ekleyebilirsiniz.', 'info');
+      return;
+    }
+    attInput?.click();
+  });
+  attInput?.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = ''; // reset so same file can be re-picked
+    const R = window.RECLA;
+    if (!R?.live || !R.supabase || !R.owner) {
+      rcToast('Önce Google ile giriş yapın.', 'info');
+      return;
+    }
+    for (const file of files) {
+      if (attachments.length >= 4) break;
+      if (!file.type.startsWith('image/')) {
+        rcToast(`"${file.name}" görsel değil, atlandı.`, 'info');
+        continue;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        rcToast(`"${file.name}" 8MB'tan büyük, atlandı.`, 'error');
+        continue;
+      }
+      const slot = { uploading: true, url: '' };
+      attachments.push(slot);
+      renderAttachments();
+      try {
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().slice(0, 5);
+        const path = `${R.owner.id}/chat-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+        const up = await R.supabase.storage.from('product-photos').upload(path, file, { upsert: false, contentType: file.type });
+        if (up.error) throw up.error;
+        const pub = R.supabase.storage.from('product-photos').getPublicUrl(path);
+        slot.url = pub.data.publicUrl;
+        slot.uploading = false;
+        renderAttachments();
+      } catch (err) {
+        const i = attachments.indexOf(slot);
+        if (i !== -1) attachments.splice(i, 1);
+        renderAttachments();
+        rcToast('Görsel yüklenemedi: ' + (err?.message || err), 'error');
+      }
+    }
   });
 })();
 </script>
