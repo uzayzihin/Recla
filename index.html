@@ -3148,7 +3148,11 @@ async function showCustomersSheet(){
         <input class="rc-cust__input" data-f="business_name" placeholder="İşletme adı *" />
         <input class="rc-cust__input" data-f="email" placeholder="Email (Gmail göndereceğin adres)" />
         <input class="rc-cust__input" data-f="phone" placeholder="Telefon" />
+        <input class="rc-cust__input" data-f="whatsapp" placeholder="WhatsApp (boşsa telefon kullanılır)" />
         <input class="rc-cust__input" data-f="segment" placeholder="Segment (örn 'tavukçu', 'kuaför')" />
+        <input class="rc-cust__input" data-f="district" placeholder="İlçe / bölge (örn 'Kadıköy')" />
+        <input class="rc-cust__input" data-f="website" placeholder="Web sitesi (varsa)" />
+        <textarea class="rc-cust__input rc-set__ta" data-f="notes" placeholder="Not (isteğe bağlı — kendinize hatırlatma, ön bilgi)"></textarea>
         <div class="rc-cust__form-row">
           <button class="rc-cust__cancel" data-cancel>Vazgeç</button>
           <button class="rc-cust__save" data-save>Kaydet</button>
@@ -3249,12 +3253,17 @@ async function showCustomersSheet(){
       const business_name = get('business_name');
       if (!business_name) { errBox.textContent = 'İşletme adı zorunlu.'; errBox.hidden = false; return; }
       saveBtn.disabled = true; saveBtn.textContent = 'Kaydediliyor…';
+      const phoneVal = get('phone');
       const payload = {
         owner_id: owner.id,
         business_name,
         email: get('email') || null,
-        phone: get('phone') || null,
+        phone: phoneVal || null,
+        whatsapp: get('whatsapp') || phoneVal || null,
         segment: get('segment') || 'manual',
+        district: get('district') || null,
+        website: get('website') || null,
+        notes: get('notes') || null,
         source: 'manual',
         status: 'discovered',
         score: 50,
