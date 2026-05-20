@@ -728,7 +728,7 @@ input{outline:none}
 .hidden{display:none !important}
 
 /* ---------- Claude-driven home (rc-*) ---------- */
-.rc-home{display:flex;flex-direction:column;height:100%;background:var(--bg)}
+.rc-home{display:flex;flex-direction:column;height:100%;background:var(--bg);position:relative}
 .rc-home__top{padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:3}
 .rc-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:160px;transition:flex .3s ease,min-height .3s ease,padding .3s ease}
 .rc-hero.is-collapsed{flex:0;min-height:0;padding:6px 16px 8px;flex-direction:row;gap:8px;justify-content:flex-start;border-bottom:1px solid var(--hairline)}
@@ -961,6 +961,10 @@ input{outline:none}
 .rc-stream:empty{padding:0}
 /* Onay kuyruğu bildirim çubuğu — composer'ın hemen üstünde. Realtime-bound,
    bekleyen batch geldikçe görünür, kullanıcı tek tıkla sheet'i açar. */
+.rc-jump{position:absolute;bottom:110px;right:18px;z-index:5;background:var(--ink);color:var(--bg);border:0;padding:8px 14px;border-radius:99px;font:600 12.5px/1 'Inter',sans-serif;font-family:inherit;cursor:pointer;box-shadow:0 6px 16px rgba(15,12,8,.22),0 0 0 2px var(--surface);animation:rcBubIn .2s ease both}
+.rc-jump[hidden]{display:none}
+.rc-jump:hover{filter:brightness(1.1)}
+.rc-jump:active{transform:translateY(1px)}
 .rc-bell{appearance:none;background:var(--ink);color:var(--bg);border:0;margin:6px 12px 0;padding:11px 14px;border-radius:12px;display:flex;align-items:center;gap:10px;font-family:'Inter',system-ui,sans-serif;font:500 13px/1.2 inherit;cursor:pointer;box-shadow:0 6px 16px rgba(15,12,8,.16);animation:rcBellIn .25s ease both,rcBellBreathe 3.4s ease-in-out 1s infinite}
 .rc-bell[hidden]{display:none}
 .rc-bell:hover{filter:brightness(1.08);animation:rcBellIn .25s ease both}
@@ -1677,6 +1681,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             <div class="rc-hero-meta">Claude online</div>
           </div>
           <div class="rc-stream" id="rc-stream"></div>
+          <button type="button" class="rc-jump" id="rc-jump" hidden aria-label="En aşağı kay">↓ Yeni mesaj</button>
           <!-- Approval bell — auto-shows when batches.status='awaiting_approval' > 0.
                Tap → opens Onay Kuyruğu sheet directly. Realtime-bound. -->
           <button type="button" class="rc-bell" id="rc-bell" hidden>
@@ -7173,7 +7178,22 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   const sendBtn = $('composerSend');
   const stream = $('rc-stream');
   const hero = $('rc-hero');
+  const jumpBtn = $('rc-jump');
   if (!form || !input || !stream) return;
+
+  // Stream scroll yönetimi — sahip yukarı kaydırırsa otomatik takip
+  // duraklatılır, dibe gel butonu görünür. Tekrar dibe inince kaybolur.
+  function isStreamNearBottom() {
+    return (stream.scrollHeight - stream.scrollTop - stream.clientHeight) < 80;
+  }
+  function showJumpPill() { if (jumpBtn) jumpBtn.hidden = false; }
+  function hideJumpPill() { if (jumpBtn) jumpBtn.hidden = true; }
+  window.rcSoftScrollDown = function() {
+    if (isStreamNearBottom()) { stream.scrollTop = stream.scrollHeight; hideJumpPill(); }
+    else showJumpPill();
+  };
+  stream.addEventListener('scroll', () => { if (isStreamNearBottom()) hideJumpPill(); });
+  jumpBtn?.addEventListener('click', () => { stream.scrollTop = stream.scrollHeight; hideJumpPill(); });
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
@@ -8418,7 +8438,10 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 currentAssistantBub.textContent = next;
               }
               if (activeProgressPanel && activeProgressPanel._addTokens) activeProgressPanel._addTokens(Math.ceil((data.delta || '').length / 4));
-              stream.scrollTop = stream.scrollHeight;
+              // Streaming delta: sahip yukarı scroll ettiyse yapışkan yapma —
+              // pill göster, dibe gel butonu sun.
+              if (typeof rcSoftScrollDown === 'function') rcSoftScrollDown();
+              else stream.scrollTop = stream.scrollHeight;
               break;
             case 'thinking_start':
               ensureProgressPanel();
