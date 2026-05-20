@@ -2184,6 +2184,44 @@ async function handleBillingLinks(req: Request, authHeader: string | null): Prom
   });
 }
 
+async function handleBillingPortal(req: Request, authHeader: string | null): Promise<Response> {
+  if (req.method !== "POST") return err("POST required", 405);
+  if (!authHeader) return err("missing auth", 401);
+  const token = authHeader.replace(/^Bearer\s+/i, "");
+  const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data: { user }, error: uerr } = await userClient.auth.getUser(token);
+  if (uerr || !user) return err("invalid auth", 401);
+
+  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  const { data: owner } = await admin
+    .from("owners").select("id, stripe_customer_id").eq("auth_user_id", user.id).maybeSingle();
+  if (!owner) return err("owner not found", 404);
+  if (!owner.stripe_customer_id) return err("no active Stripe subscription", 400);
+
+  const stripeKey = Deno.env.get("STRIPE_API_KEY");
+  if (!stripeKey) return err("STRIPE_API_KEY missing", 500);
+
+  const params = new URLSearchParams({
+    customer: owner.stripe_customer_id,
+    return_url: "https://recla.app/",
+  });
+  const resp = await fetch("https://api.stripe.com/v1/billing_portal/sessions", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${stripeKey}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: params.toString(),
+  });
+  const data = await resp.json();
+  if (!resp.ok) {
+    return err(`Stripe error: ${data.error?.message || resp.status}`, 500);
+  }
+  return json({ url: data.url });
+}
+
 async function handleApproveBatch(req: Request, body: any, authHeader: string | null): Promise<Response> {
   if (!authHeader) return err("missing auth", 401);
   const token = authHeader.replace(/^Bearer\s+/i, "");
@@ -2380,6 +2418,12 @@ Deno.serve(async (req) => {
     // çeker ve URL'i yönlendirme için kullanır.
     if (path === "billing-links") {
       return handleBillingLinks(req, authHeader);
+    }
+
+    // Stripe Customer Portal — sahip aboneliğini yönetir (kart değiştir,
+    // iptal et, faturalar). Tek seferlik secure URL döner.
+    if (path === "billing-portal") {
+      return handleBillingPortal(req, authHeader);
     }
 
     return err(`unknown path: ${path}`, 404);

@@ -1155,6 +1155,9 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-set__upgrade{font-size:12.5px}
 #rc-drawer-sheet .rc-set__danger{background:none;border:1px solid #c0392b;color:#c0392b;padding:9px 14px;border-radius:9px;font:500 13px 'Inter',sans-serif;cursor:pointer;font-family:inherit;width:100%}
 #rc-drawer-sheet .rc-set__danger:hover{background:rgba(192,57,43,0.06)}
+#rc-drawer-sheet .rc-set__portal{margin-top:10px;background:transparent;border:1px solid var(--hairline-2);color:var(--ink);padding:9px 14px;border-radius:9px;font:600 12.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit;width:100%}
+#rc-drawer-sheet .rc-set__portal:hover{border-color:var(--ink)}
+#rc-drawer-sheet .rc-set__portal:disabled{opacity:.6;cursor:default}
 
 /* Admin (PCS) sheet — yükseltme talepleri ve platform özeti */
 #rc-drawer-sheet .rc-adm__stats{margin-bottom:14px}
@@ -3461,6 +3464,10 @@ async function showSettingsSheet(){
         <span class="rc-set__plan-label">${planLabel}</span>
         ${o.plan !== 'business' ? `<button class="rc-cust__save rc-set__upgrade" data-upgrade>${o.plan === 'free' ? 'Pro / Business' : 'Business'}'a yükselt</button>` : ''}
       </div>
+      ${o.plan !== 'free' ? `
+        <button class="rc-set__portal" data-portal type="button">Aboneliği yönet (Stripe portal)</button>
+        <div class="rc-set__hint">Kart bilgilerini değiştir, faturaları indir, aboneliği iptal et.</div>
+      ` : ''}
     </div>
 
     <div class="rc-set__group">
@@ -3494,6 +3501,30 @@ async function showSettingsSheet(){
     const target = o.plan === 'free' ? 'pro' : 'business';
     sheet.remove();
     window.openUpgradeRequestModal?.(target);
+  });
+
+  body.querySelector('[data-portal]')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true; btn.textContent = 'Açılıyor…';
+    try {
+      const supaUrl = localStorage.getItem('recla.supabase_url');
+      const supaKey = localStorage.getItem('recla.supabase_anon_key');
+      const { data: { session } } = await sb.auth.getSession();
+      const resp = await fetch(`${supaUrl.replace(/\/$/,'')}/functions/v1/claude-proxy/billing-portal`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'apikey': supaKey,
+          'Content-Type': 'application/json',
+        },
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Portal açılamadı');
+      window.location.href = data.url;
+    } catch (err) {
+      rcToast('Portal açılamadı: ' + err.message, 'error');
+      btn.disabled = false; btn.textContent = 'Aboneliği yönet (Stripe portal)';
+    }
   });
 
   body.querySelector('[data-signout]').addEventListener('click', async () => {
