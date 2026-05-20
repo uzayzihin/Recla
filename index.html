@@ -1344,6 +1344,18 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-adm__req-note{margin-top:4px;padding:6px 9px;background:var(--surface);border-radius:7px;border:1px solid var(--hairline)}
 #rc-drawer-sheet .rc-adm__req-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 
+/* Yardım sheet — SSS accordion */
+#rc-drawer-sheet .rc-help__lede{font:400 13px/1.45 'Inter',sans-serif;color:var(--muted);margin-bottom:14px;text-align:center}
+#rc-drawer-sheet .rc-help__q{margin-bottom:6px;background:var(--bg);border:1px solid var(--hairline);border-radius:10px;overflow:hidden}
+#rc-drawer-sheet .rc-help__q[open]{border-color:var(--gold)}
+#rc-drawer-sheet .rc-help__q summary{padding:11px 13px;font:600 13.5px/1.3 'Inter',sans-serif;color:var(--ink);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+#rc-drawer-sheet .rc-help__q summary::-webkit-details-marker{display:none}
+#rc-drawer-sheet .rc-help__q summary::after{content:"+";color:var(--muted);font-size:18px;line-height:1;transition:transform .2s ease}
+#rc-drawer-sheet .rc-help__q[open] summary::after{transform:rotate(45deg);color:var(--gold)}
+#rc-drawer-sheet .rc-help__q summary:hover{background:var(--surface)}
+#rc-drawer-sheet .rc-help__a{padding:0 13px 12px;font:400 12.5px/1.55 'Inter',sans-serif;color:var(--ink)}
+#rc-drawer-sheet .rc-help__a b{font-weight:700}
+
 /* PWA install hint banner */
 #rc-pwa-hint{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:9998;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px;box-shadow:0 12px 32px rgba(0,0,0,0.25);font-family:'Inter',system-ui,sans-serif;animation:rcPwaIn .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes rcPwaIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
@@ -3888,6 +3900,63 @@ async function showApprovalsSheet(){
 
   await renderQueue();
 }
+// ─── Yardım sheet ─────────────────────────────────────────────────────
+// Kısa SSS: Recla nedir, Reader Claud nedir, akış adımları, sorular.
+function showHelpSheet(){
+  const sheet = _reclaOpenSheet("❓ Yardım", "");
+  const body = sheet.querySelector(".rc-ds__body");
+  body.innerHTML = `
+    <div class="rc-help__lede">Recla'yı tanımak için 60 saniye.</div>
+
+    <details class="rc-help__q" open>
+      <summary>Recla nedir?</summary>
+      <div class="rc-help__a">PCS Yazılım'ın sattığı yapay zeka satış robotu. İşletmenizin yerine lead bulur, mesaj atar, takibi tutar — siz onaylarsanız gönderir. Tek başınıza yapacağınız işin saatlerce sürmesini, Recla 7/24 arka planda yapar.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary><span class="rc-gold">Re</span>ader <span class="rc-gold">Cla</span>ud kim?</summary>
+      <div class="rc-help__a">Recla'nın beyni. Claude Opus 4.7 + Adaptive Thinking + Web Search + Plan Mode + Max Effort. Komutu size verir, ama Recla'nın aklı odur. Yanlış komutta filtre olarak durur — Recla'nın itibarını korur.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Akış nasıl işliyor?</summary>
+      <div class="rc-help__a">
+        1. Ne sattığınızı tek cümle yazın → Reader Claud plan kurar<br>
+        2. Plan'ı inceleyin → "Onayla &amp; çalıştır"<br>
+        3. Email/IG/WhatsApp kanallarınızı bağlayın (Classic Email; Pro IG; Business WA)<br>
+        4. Reader Claud lead bulur, mesaj draft'lar → Onay Kuyruğu'na düşer<br>
+        5. Her mesajı görün, düzenleyin, atlayın veya toplu onaylayın<br>
+        6. Gönderim sizin Gmail'inizden — Sent klasörünüzde görünür (şeffaflık)
+      </div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Recla doğrudan mesaj atabilir mi?</summary>
+      <div class="rc-help__a">Hayır. <b>Onayınız olmadan hiçbir şey lead'e gitmez.</b> Reader Claud taslar, Onay Kuyruğu'na düşer, siz incelersiniz. Onaylarsanız sizin Gmail'inizden çıkar. Şeffaflık prensibi.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Müşterilerim nerede?</summary>
+      <div class="rc-help__a">Drawer (≡) → 👥 Müşteriler. Lead listesi, arama, filtre, CSV import/export, lead detay (durum, notlar, manuel mesaj log'u). Her lead'e dokunarak detay açar, Recla'ya doğrudan mesaj draft'latabilirsiniz.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Onay Kuyruğu ne işe yarar?</summary>
+      <div class="rc-help__a">Reader Claud bir batch hazırlar (örn. 10 lead'e açılış mesajı) — kuyruğa düşer. Siz Drawer → 📤 Onay Kuyruğu'ndan her mesajı görür, düzenler veya atlarsınız. "Onayla &amp; gönder" basınca dispatcher çalışır.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Reader Claud ayarları niye değiştirilemez?</summary>
+      <div class="rc-help__a">Tek bir Reader Claud var, tek bir ayar: Opus 4.7 + Adaptive Thinking + Web Search + Plan Mode + Max Effort. Yarı-yamalak bir beyin Recla'yı zayıflatır — her zaman tavana çalışıyor. Beklemeye değer.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Sorum var, kime ulaşırım?</summary>
+      <div class="rc-help__a">PCS Yazılım Organizasyon Şirketi · <a href="mailto:info@recla.app" class="rc-md-a">info@recla.app</a></div>
+    </details>
+  `;
+}
+
 // ─── Platform admin (PCS) sheet ─────────────────────────────────────────
 // PCS olarak, kullanıcıların upgrade
 // taleplerini ve genel platform durumunu görür.
@@ -6279,6 +6348,10 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         Admin (PCS)
         <span id="rc-d-admin-pill" class="rc-d-pill" hidden></span>
       </button>
+      <button data-rc-d-nav="help" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Yardım
+      </button>
     </nav>
     <div class="rc-d-section" id="rc-d-recents-head" hidden>Son sohbetler</div>
     <div class="rc-d-recents" id="rc-d-recents"></div>
@@ -6363,6 +6436,8 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         showSettingsSheet();
       } else if (target === 'admin') {
         showAdminSheet();
+      } else if (target === 'help') {
+        showHelpSheet();
       } else if (target === 'systems') {
         // v1: Sistemler locked. Sistem switcher v1.5+ scope.
         rcToast("Sistemler v1.5'te açılıyor — Reels / SEO / Web / Reklam / Consultant arası geçiş yapabileceksin.", 'info', { duration: 4000 });
