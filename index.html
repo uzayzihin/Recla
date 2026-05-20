@@ -867,6 +867,22 @@ input{outline:none}
 .rc-welcome__chip:active { transform: scale(.97); }
 .rc-welcome__chip--action { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .rc-welcome__chip--action:hover { background: var(--ink); filter: brightness(1.08); }
+.rc-team-builder { margin-top: 10px; padding: 12px; background: var(--surface-2); border: 1px solid var(--hairline-2); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
+.rc-team-builder__hint { font: 500 11.5px/1.3 'Inter',sans-serif; color: var(--muted); }
+.rc-team-builder__hint b { color: var(--ink); font-weight: 700; }
+.rc-team-builder__tags { display: flex; flex-wrap: wrap; gap: 6px; min-height: 4px; }
+.rc-team-tag { display: inline-flex; align-items: center; gap: 4px; background: var(--gold-soft, color-mix(in srgb, var(--gold, #B8893A) 14%, transparent)); color: var(--ink); border: 1px solid var(--gold, #B8893A); border-radius: 8px; padding: 3px 4px 3px 9px; font: 700 11.5px/1 'Inter',sans-serif; letter-spacing: .03em; }
+.rc-team-tag button { background: none; border: none; color: var(--muted); font: 700 14px/1 'Inter',sans-serif; cursor: pointer; padding: 0 5px; line-height: 1; }
+.rc-team-tag button:hover { color: var(--ink); }
+.rc-team-builder__row { display: flex; gap: 6px; }
+.rc-team-builder__in { flex: 1; background: var(--bg); color: var(--ink); border: 1px solid var(--hairline-2); border-radius: 8px; padding: 7px 10px; font: 500 12.5px/1.2 'Inter',sans-serif; font-family: inherit; text-transform: uppercase; letter-spacing: .04em; }
+.rc-team-builder__in:focus { outline: none; border-color: var(--gold, #B8893A); }
+.rc-team-builder__in:disabled { opacity: .5; }
+.rc-team-builder__add, .rc-team-builder__send, .rc-team-builder__cancel { border: 1px solid var(--hairline-2); border-radius: 8px; padding: 7px 12px; font: 600 12px/1.2 'Inter',sans-serif; font-family: inherit; cursor: pointer; background: var(--surface); color: var(--ink); }
+.rc-team-builder__send { background: var(--ink); color: var(--bg); border-color: var(--ink); flex: 1; }
+.rc-team-builder__send:disabled { opacity: .4; cursor: not-allowed; }
+.rc-team-builder__cancel:hover, .rc-team-builder__add:hover:not(:disabled) { background: var(--accent-soft); }
+.rc-team-builder__add:disabled { opacity: .4; cursor: not-allowed; }
 
 /* Onboarding intro bubble — kullanıcı ilk kez recla.app açtığında "ben Recla,
    sen kullanıcı" karşılama + örnek iş tanımları. */
@@ -5563,6 +5579,19 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               <div class="rc-welcome__group-title">Agentic Team (lazer focus)</div>
               <div class="rc-welcome__chips">
                 <button class="rc-welcome__chip rc-welcome__chip--action" data-prefill="Bu iş için bir Agentic Team kur. 4-6 lazer focus tag belirle (her biri TEK KELIME, max 10 karakter, ürünün/işin doğrudan parçaları). Her tag için 1 cümle: ne araştıracak, hangi tool çağıracak. Sonra hepsini aynı planın parçası olarak koordine et. Otomatik mod — düzeltmek istersem söylerim.">🐜 Otomatik takım kur</button>
+                <button class="rc-welcome__chip rc-welcome__chip--action" data-team-manual>✏️ Kendim seçeyim</button>
+              </div>
+              <div class="rc-team-builder" data-team-builder hidden>
+                <div class="rc-team-builder__hint">Her tag <b>tek kelime</b> ve <b>max 10 karakter</b>. Maksimum 6 tag.</div>
+                <div class="rc-team-builder__tags" data-team-tags></div>
+                <div class="rc-team-builder__row">
+                  <input type="text" class="rc-team-builder__in" data-team-input maxlength="10" placeholder="örn: HALI, FİYAT, KARGO" autocomplete="off" />
+                  <button class="rc-team-builder__add" data-team-add>+ Ekle</button>
+                </div>
+                <div class="rc-team-builder__row">
+                  <button class="rc-team-builder__send" data-team-send disabled>Takımı kur</button>
+                  <button class="rc-team-builder__cancel" data-team-cancel>İptal</button>
+                </div>
               </div>
               <div class="rc-welcome__group-title">Reader Claud'a sor</div>
               <div class="rc-welcome__chips">
@@ -5588,6 +5617,72 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 else if (act === 'settings' && typeof showSettingsSheet === 'function') showSettingsSheet();
               });
             });
+            // Manuel takım: tek kelime + max 10 karakter zorla, 6 tag tavan.
+            const teamBuilder = welcome.querySelector('[data-team-builder]');
+            const teamBtn = welcome.querySelector('[data-team-manual]');
+            if (teamBuilder && teamBtn) {
+              const tagsEl = teamBuilder.querySelector('[data-team-tags]');
+              const inEl = teamBuilder.querySelector('[data-team-input]');
+              const addBtn = teamBuilder.querySelector('[data-team-add]');
+              const sendBtn = teamBuilder.querySelector('[data-team-send]');
+              const cancelBtn = teamBuilder.querySelector('[data-team-cancel]');
+              const tags = [];
+              const norm = (s) => String(s || '').replace(/\s+/g, '').toUpperCase().slice(0, 10);
+              const renderTags = () => {
+                tagsEl.innerHTML = tags.map((t, i) => `<span class="rc-team-tag">${t}<button data-tag-rm="${i}" aria-label="kaldır">×</button></span>`).join('');
+                tagsEl.querySelectorAll('[data-tag-rm]').forEach(b => {
+                  b.addEventListener('click', () => {
+                    const i = +b.dataset.tagRm;
+                    tags.splice(i, 1);
+                    renderTags();
+                    sendBtn.disabled = tags.length === 0;
+                  });
+                });
+                addBtn.disabled = tags.length >= 6;
+                inEl.disabled = tags.length >= 6;
+                inEl.placeholder = tags.length >= 6 ? 'Maks 6 tag dolu' : 'örn: HALI, FİYAT, KARGO';
+              };
+              const addOne = () => {
+                const v = norm(inEl.value);
+                if (!v || tags.length >= 6) return;
+                if (tags.includes(v)) { inEl.value = ''; return; }
+                tags.push(v);
+                inEl.value = '';
+                sendBtn.disabled = false;
+                renderTags();
+                inEl.focus();
+              };
+              teamBtn.addEventListener('click', () => {
+                teamBuilder.hidden = false;
+                teamBtn.setAttribute('hidden', '');
+                setTimeout(() => inEl.focus(), 50);
+              });
+              addBtn.addEventListener('click', addOne);
+              inEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ',' || e.key === ' ') {
+                  e.preventDefault();
+                  addOne();
+                }
+              });
+              cancelBtn.addEventListener('click', () => {
+                teamBuilder.hidden = true;
+                teamBtn.removeAttribute('hidden');
+                tags.length = 0;
+                renderTags();
+                sendBtn.disabled = true;
+              });
+              sendBtn.addEventListener('click', () => {
+                if (tags.length === 0) return;
+                const tagList = tags.join(', ');
+                composer.value = `Bu iş için Agentic Team kur. Lazer focus tag'leri (kullanıcı seçti, ZORUNLU bunları kullan, başka ekleme): ${tagList}. Her tag için 1 cümle: ne araştıracak, hangi tool çağıracak. Sonra hepsini aynı planın parçası olarak koordine et.`;
+                composer.focus();
+                teamBuilder.hidden = true;
+                teamBtn.removeAttribute('hidden');
+                tags.length = 0;
+                renderTags();
+                sendBtn.disabled = true;
+              });
+            }
           }
         }
       } catch (_) {}
