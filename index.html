@@ -6644,6 +6644,11 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   function appendPlanCard(plan, business) {
     if (!plan) return;
     const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    // Reader Claud bazı uzun alanlarda **bold** / *italic* / liste kullanır.
+    // esc edip sonra markdown render = XSS güvenli + zengin görünüm.
+    const md = (s) => (typeof window.rcRenderMarkdown === 'function')
+      ? window.rcRenderMarkdown(String(s ?? ''))
+      : esc(s);
     const fmtRange = (r) => Array.isArray(r) && r.length === 2 ? `${r[0]}–${r[1]}` : esc(r);
     const fmtTL = (n) => typeof n === 'number' ? n.toLocaleString('tr-TR') + ' TL' : esc(n);
     const channels = (plan.channels || []).map(c => `${esc(c.name)}${c.priority ? ' (' + c.priority + ')' : ''}${c.daily_volume ? ' · günlük ' + c.daily_volume : ''}${c.reason ? ' — ' + esc(c.reason) : ''}`).join('<br>') || '—';
@@ -6694,11 +6699,11 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         </div>
       </div>
       <div class="rc-plan__body">
-        ${plan.sector_summary ? `<div class="rc-plan__row"><span class="rc-plan__k">📊 Sektör</span><span class="rc-plan__v">${esc(plan.sector_summary)}</span></div>` : ''}
+        ${plan.sector_summary ? `<div class="rc-plan__row"><span class="rc-plan__k">📊 Sektör</span><span class="rc-plan__v">${md(plan.sector_summary)}</span></div>` : ''}
         ${plan.icp ? `<div class="rc-plan__row"><span class="rc-plan__k">👥 ICP</span><span class="rc-plan__v">${esc(plan.icp.demographic || '')} · ${esc(plan.icp.geographic || '')} · ${esc(plan.icp.buying_trigger || '')}</span></div>` : ''}
         <div class="rc-plan__row"><span class="rc-plan__k">📱 Kanallar</span><span class="rc-plan__v">${channels}</span></div>
         ${plan.tone ? `<div class="rc-plan__row"><span class="rc-plan__k">💬 Ton</span><span class="rc-plan__v">${esc(plan.tone)}</span></div>` : ''}
-        ${plan.message_template ? `<div class="rc-plan__row"><span class="rc-plan__k">✉️ Mesaj</span><span class="rc-plan__v rc-plan__v--quote">${esc(plan.message_template)}</span></div>` : ''}
+        ${plan.message_template ? `<div class="rc-plan__row"><span class="rc-plan__k">✉️ Mesaj</span><span class="rc-plan__v rc-plan__v--quote">${md(plan.message_template)}</span></div>` : ''}
         ${plan.price_range_tl ? `<div class="rc-plan__row"><span class="rc-plan__k">🏷️ Satış fiyatı</span><span class="rc-plan__v">${fmtRange(plan.price_range_tl)} TL</span></div>` : ''}
         ${plan.lead_segment ? `<div class="rc-plan__row"><span class="rc-plan__k">🎯 İlk segment</span><span class="rc-plan__v">${esc(plan.lead_segment)}</span></div>` : ''}
 
@@ -6706,7 +6711,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
           <div class="rc-plan__section">
             <div class="rc-plan__section-title">💸 Para nereye gidiyor</div>
             <div class="rc-plan__cost-grid">${costRows.join('')}</div>
-            ${cost.explainer ? `<div class="rc-plan__cost-explain">${esc(cost.explainer)}</div>` : ''}
+            ${cost.explainer ? `<div class="rc-plan__cost-explain">${md(cost.explainer)}</div>` : ''}
           </div>
         ` : ''}
 
@@ -6725,7 +6730,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         ` : ''}
 
         ${eo.first_month_sales ? `
-          <div class="rc-plan__row"><span class="rc-plan__k">🏁 İlk ay</span><span class="rc-plan__v">${fmtRange(eo.first_month_sales)} satış · ${fmtRange(eo.warm_leads)} sıcak fırsat${revenueLine ? ' · ' + revenueLine : ''}${profitLine ? ' · ' + profitLine : ''}${eo.notes ? '<br><span class="rc-plan__note">' + esc(eo.notes) + '</span>' : ''}</span></div>
+          <div class="rc-plan__row"><span class="rc-plan__k">🏁 İlk ay</span><span class="rc-plan__v">${fmtRange(eo.first_month_sales)} satış · ${fmtRange(eo.warm_leads)} sıcak fırsat${revenueLine ? ' · ' + revenueLine : ''}${profitLine ? ' · ' + profitLine : ''}${eo.notes ? '<br><span class="rc-plan__note">' + md(eo.notes) + '</span>' : ''}</span></div>
         ` : ''}
       </div>
       <div class="rc-plan__photo">
