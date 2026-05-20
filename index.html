@@ -1201,6 +1201,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-cust__selbar-batch{background:var(--bg);color:var(--ink);border:0;padding:5px 11px;border-radius:7px;font:600 11.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
 #rc-drawer-sheet .rc-cust__selbar-del{background:transparent;border:1px solid rgba(255,255,255,.3);color:var(--bg);padding:5px 10px;border-radius:7px;font:500 11.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
 #rc-drawer-sheet .rc-cust__selbar-del:hover{border-color:var(--bg)}
+#rc-drawer-sheet .rc-cust__selbar-status{background:var(--bg);color:var(--ink);border:0;padding:5px 9px;border-radius:7px;font:600 11.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
 #rc-drawer-sheet .rc-cust__row{display:flex;gap:6px;align-items:stretch}
 #rc-drawer-sheet .rc-cust__row.is-selected .rc-cust__item{border-color:var(--ink)}
 #rc-drawer-sheet .rc-cust__check{flex-shrink:0;width:28px;background:var(--surface);border:1px solid var(--hairline-2);border-radius:9px;color:var(--ink);font-weight:700;font-family:inherit;cursor:pointer;font-size:14px}
@@ -3267,8 +3268,18 @@ async function showCustomersSheet(){
           <span class="rc-cust__selbar-n"><b>${selected.size}</b> lead seçildi</span>
           <div class="rc-cust__selbar-actions">
             <button class="rc-cust__selbar-clear" data-clear-sel type="button">Temizle</button>
+            <select class="rc-cust__selbar-status" data-status-sel>
+              <option value="">Durum değiştir…</option>
+              <option value="queued">→ Kuyruğa</option>
+              <option value="reached">→ Ulaşıldı</option>
+              <option value="replied">→ Cevap geldi</option>
+              <option value="in_conversation">→ Görüşüyor</option>
+              <option value="booked">→ Randevu</option>
+              <option value="won">✓ Kazanıldı</option>
+              <option value="lost">✗ Kayıp</option>
+            </select>
             <button class="rc-cust__selbar-del" data-del-sel type="button">🗑 Sil</button>
-            <button class="rc-cust__selbar-batch" data-batch-sel type="button">🤖 Email Batch hazırla</button>
+            <button class="rc-cust__selbar-batch" data-batch-sel type="button">🤖 Batch</button>
           </div>
         </div>
       ` : ''}
@@ -3334,6 +3345,18 @@ async function showCustomersSheet(){
     });
     body.querySelector('[data-clear-sel]')?.addEventListener('click', () => {
       selected.clear();
+      renderList();
+    });
+    body.querySelector('[data-status-sel]')?.addEventListener('change', async (e) => {
+      const status = e.target.value;
+      if (!status) return;
+      const ids = Array.from(selected);
+      const labels = { queued: 'Kuyrukta', reached: 'Ulaşıldı', replied: 'Cevap geldi', in_conversation: 'Görüşüyor', booked: 'Randevu', won: 'Kazanıldı', lost: 'Kayıp' };
+      if (!confirm(`${ids.length} lead ${labels[status] || status} olarak işaretlensin mi?`)) { e.target.value = ''; return; }
+      const { error } = await sb.from('leads').update({ status }).in('id', ids).eq('owner_id', owner.id);
+      if (error) { rcToast('Toplu durum hatası: ' + error.message, 'error'); }
+      else { rcToast(`${ids.length} lead → ${labels[status] || status}`, 'success'); }
+      e.target.value = '';
       renderList();
     });
     body.querySelector('[data-del-sel]')?.addEventListener('click', async () => {
