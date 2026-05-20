@@ -1541,6 +1541,8 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 .rc-plus:hover{background:rgba(26,23,20,.05)}
 .rc-mic{background:transparent;width:32px;height:32px;color:var(--muted)}
 .rc-mic:hover{background:rgba(26,23,20,.05)}
+.rc-mic.rc-mic--live{background:#c0392b;color:#fff;animation:rcMicPulse 1.4s ease-in-out infinite}
+@keyframes rcMicPulse{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.55)}50%{box-shadow:0 0 0 6px rgba(192,57,43,0)}}
 .rc-mic svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .rc-model-pill{flex:1;font-size:12px;color:var(--muted);padding:5px 14px;background:transparent;border:1px solid var(--hairline-2);border-radius:99px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.005em}
 .rc-send{background:var(--ink);color:var(--bg);width:34px;height:34px}
@@ -8328,30 +8330,80 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     setInterval(() => { if (input.value === '') autoResize(); }, 500);
   }
 
-  // Microphone — Web Speech API native dictation; falls back gracefully
+  // Microphone — Web Speech API native dictation.
+  // - Continuous + interim: uzun cümle/paragraf yazdırabilirsin
+  // - Mevcut composer text korunur, yeni diktasyon append edilir
+  // - Tekrar tıklayınca durur; auto-stop yok (kullanıcı kontrolü)
+  // - Permission denied / no-speech / network error toast'lara yansır
+  // - Listening sırasında mic kırmızı pulse animasyonu
   const mic = $('rc-mic');
   if (mic && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     let rec = null, listening = false;
+    let baseText = '';   // diktasyon başlamadan önceki composer içeriği
+    let interimText = ''; // henüz finalize olmamış son chunk
+    const setBusy = (on) => {
+      listening = on;
+      if (on) mic.classList.add('rc-mic--live');
+      else mic.classList.remove('rc-mic--live');
+    };
+    function start() {
+      try {
+        rec = new SR();
+        rec.lang = 'tr-TR';
+        rec.interimResults = true;
+        rec.continuous = true;
+        rec.onstart = () => { setBusy(true); };
+        rec.onerror = (e) => {
+          setBusy(false);
+          if (e.error === 'not-allowed') {
+            rcToast('Mikrofon izni reddedildi. Tarayıcı ayarlarından izin verin.', 'error', { duration: 5000 });
+          } else if (e.error === 'no-speech') {
+            rcToast('Ses algılanmadı.', 'info');
+          } else if (e.error === 'audio-capture') {
+            rcToast('Mikrofon bulunamadı.', 'error');
+          } else if (e.error !== 'aborted') {
+            rcToast('Mikrofon hatası: ' + e.error, 'error');
+          }
+        };
+        rec.onresult = (e) => {
+          let final = '';
+          interimText = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const r = e.results[i];
+            if (r.isFinal) final += r[0].transcript;
+            else interimText += r[0].transcript;
+          }
+          if (final) {
+            const sep = baseText && !/[\s]$/.test(baseText) ? ' ' : '';
+            baseText = baseText + sep + final.trim();
+          }
+          const sep2 = baseText && interimText ? ' ' : '';
+          input.value = baseText + sep2 + interimText;
+          // textarea auto-resize (mevcut handler manuel input event'lerini dinler)
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+        rec.onend = () => { setBusy(false); rec = null; };
+        baseText = input.value || '';
+        interimText = '';
+        rec.start();
+      } catch (err) {
+        setBusy(false);
+        rcToast('Mikrofon başlatılamadı: ' + (err?.message || err), 'error');
+      }
+    }
+    function stop() {
+      try { rec?.stop(); } catch (_) {}
+    }
     mic.addEventListener('click', () => {
-      if (listening) { rec?.stop(); return; }
-      rec = new SR();
-      rec.lang = 'tr-TR';
-      rec.interimResults = true;
-      rec.continuous = false;
-      listening = true;
-      mic.style.background = 'var(--accent)';
-      mic.style.color = '#fff';
-      rec.onresult = (e) => {
-        let txt = '';
-        for (let i = e.resultIndex; i < e.results.length; i++) txt += e.results[i][0].transcript;
-        input.value = txt;
-      };
-      rec.onend = () => { listening = false; mic.style.background = ''; mic.style.color = ''; };
-      rec.start();
+      if (listening) stop();
+      else start();
     });
   } else if (mic) {
-    mic.title = 'Web Speech API desteklenmiyor';
+    mic.title = 'Web Speech API tarayıcında desteklenmiyor (Safari < 14.1, Firefox)';
+    mic.addEventListener('click', () => {
+      rcToast('Mikrofon Chrome/Edge/Safari 14.1+ gerektirir.', 'info');
+    });
   }
 
   // Görsel attach — + butonu file picker açar, seçilen görseller
