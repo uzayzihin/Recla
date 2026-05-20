@@ -1491,7 +1491,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
               <input class="rc-msg" id="composerInput" placeholder="Reader Claud'a yazın..." autocomplete="off" autocapitalize="sentences" spellcheck="false" />
               <div class="rc-comp-row">
                 <button class="rc-plus" id="rc-plus" type="button" aria-label="Ekle">+</button>
-                <span class="rc-model-pill" title="Reader Claud sabit ayar: bu kombinasyon dışında çalışmaz">Opus 4.7 · Adaptive · Web Search · Research</span>
+                <span class="rc-model-pill" title="Reader Claud sabit ayar: bu kombinasyon dışında çalışmaz">Opus 4.7 · Plan Mode · Web Search · Max</span>
                 <button class="rc-mic" id="rc-mic" type="button" aria-label="Mikrofon">
                   <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3"/></svg>
                 </button>
@@ -4158,9 +4158,9 @@ async function showRobotsSheet(){
       <div class="rc-set__group-title">Aktif yapılandırma (sabit)</div>
       <div class="rc-rc__cfg">
         <span class="rc-rc__cfg-chip">Opus 4.7</span>
-        <span class="rc-rc__cfg-chip">Adaptive Thinking</span>
+        <span class="rc-rc__cfg-chip">Plan Mode (32K budget)</span>
         <span class="rc-rc__cfg-chip">Web Search</span>
-        <span class="rc-rc__cfg-chip">Research (xhigh)</span>
+        <span class="rc-rc__cfg-chip">Max effort</span>
       </div>
       <div class="rc-set__hint">Bu kombinasyon değiştirilemez — tek bir Reader Claud var.</div>
     </div>
@@ -5972,12 +5972,28 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   // Footer user → /#/connect
   $('rc-d-user').addEventListener('click', () => { close(); location.hash = '#/connect'; });
 
-  // + Yeni tarama → trigger existing rc-scan CTA
+  // + Yeni iş → yeni chat session başlat, home'a dön, stream temizle.
+  // Reader Claud yeni temiz akışla devam eder. Mevcut planlar korunur
+  // (geçmiş Reader Claud sheet'inde + Son sohbetler'de durur).
   $('rc-d-newscan').addEventListener('click', () => {
     close();
-    const scanBtn = document.getElementById('rc-scan');
-    if (scanBtn) scanBtn.click();
-    else { rcToast("Yeni iş için önce Google ile giriş yap.", 'info'); location.hash = '#/connect'; }
+    const R = window.RECLA;
+    if (!R?.live || !R.supabase) {
+      rcToast("Yeni iş için önce Google ile giriş yap.", 'info');
+      location.hash = '#/connect';
+      return;
+    }
+    // Yeni session id'ye geç (null → server yeni oluşturur)
+    if (typeof window.setReclaSessionId === 'function') window.setReclaSessionId(null);
+    if (typeof window.showScreen === 'function') window.showScreen('home');
+    // Stream'i temizle, hero'yu aç
+    const stream = document.getElementById('rc-stream');
+    const hero = document.getElementById('rc-hero');
+    if (stream) stream.innerHTML = '';
+    hero?.classList.remove('is-collapsed');
+    const composer = document.getElementById('composerInput');
+    composer?.focus();
+    rcToast("Yeni sohbet başladı. Reader Claud'a yazın.", 'info', { duration: 2500 });
   });
 
   // Populate user info + recents + badge from Supabase (live mode only)

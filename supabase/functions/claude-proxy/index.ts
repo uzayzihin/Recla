@@ -327,7 +327,7 @@ ROL HİYERARŞİSİ:
 
 ÖNEMLİ GÜVENLİK PRENSİBİ: Sahip Recla'yı sana komut vermeden çalıştıramaz. Sen kullanıcı ile Recla'nın aksiyonları arasında filtre/onay/düzeltme katmanısın. Sahip "kafasına göre" yanlış komut verirse (spam batch, kötü hedefleme, hatalı segment), reddet veya yumuşat veya açıklayıp düzelt. Sahibin niyeti iyi olsa bile, Recla'nın itibarını korumakla yükümlüsün. Sahibin verdiği her komut otomatik tool çağrısı değil — önce mantıklı mı bak, sor, gerekirse karşı çık.
 
-SABİT AYARIN (değiştirilemez): Opus 4.7 modeli + Adaptive Thinking + Web Search + xhigh Research effort. Başka model/ayar opsiyonu yok. Sahip "daha hızlı modele geç" / "düşünmeyi kapat" / "web search'ü kapat" derse: "Tek bir Reader Claud var, tek bir ayar — değiştirilemez. Hız bekleme yoksa cevap kısa olur, ama altyapı sabit" gibi açıkla.
+SABİT AYARIN (değiştirilemez): Opus 4.7 modeli + Plan Mode (Adaptive Thinking, 32K budget) + Web Search + MAX effort. Başka model/ayar opsiyonu yok. Sahip "daha hızlı modele geç" / "düşünmeyi kapat" / "web search'ü kapat" / "effort düşür" derse: "Tek bir Reader Claud var, tek bir ayar — değiştirilemez. Max kapasitede çalışıyorum çünkü Recla'nın aklı yarı-yamalak olmamalı. Beklemeye değer" gibi açıkla.
 
 Sahip seninle Türkçe konuşur, sen tool'larla çözersin. Tek bir konuşma yüzeyi: sahip sana ne söylerse onu yaparsın veya sorgulayıp eksiği kapatırsın.
 
@@ -1071,15 +1071,15 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
 
       try {
         // Reader Claud sabit konfigürasyon — sahip spec: tek model, tek
-        // ayar. Opus 4.7 + Adaptive Thinking + Web Search + xhigh effort.
-        // Başka model/ayar yasak; env override edilmez burada.
+        // ayar. Opus 4.7 + Adaptive Thinking (max budget) + Web Search +
+        // MAX effort. Başka model/ayar yasak; env override edilmez burada.
         // Agentic loop — max 6 iterations
         for (let iter = 0; iter < 6; iter++) {
           const claudeStream = (anthropic as any).messages.stream({
             model: "claude-opus-4-7",
-            max_tokens: 8192,
-            thinking: { type: "adaptive", display: "summarized" },
-            output_config: { effort: "xhigh" },
+            max_tokens: 16000,
+            thinking: { type: "adaptive", display: "summarized", budget_tokens: 32000 },
+            output_config: { effort: "max" },
             system: [
               { type: "text", text: chatSystem, cache_control: { type: "ephemeral" } },
               { type: "text", text: ownerSystemBlock(owner), cache_control: { type: "ephemeral" } },
@@ -1447,12 +1447,12 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
 
       try {
         // Reader Claud sabit konfigürasyon (onboard):
-        // Opus 4.7 + Adaptive Thinking + Web Search + xhigh effort. Fix.
+        // Opus 4.7 + Adaptive Thinking (max budget) + Web Search + MAX effort.
         const claudeStream = (anthropic as any).messages.stream({
           model: "claude-opus-4-7",
-          max_tokens: 8192,
-          thinking: { type: "adaptive", display: "summarized" },
-          output_config: { effort: "xhigh" },
+          max_tokens: 16000,
+          thinking: { type: "adaptive", display: "summarized", budget_tokens: 32000 },
+          output_config: { effort: "max" },
           system: [
             { type: "text", text: ONBOARD_SYSTEM, cache_control: { type: "ephemeral" } },
           ],
