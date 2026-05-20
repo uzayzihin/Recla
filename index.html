@@ -7046,9 +7046,8 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     recla_update_owner:      'Profil güncelleniyor',
     recla_get_stats:         'Sayaçlar getiriliyor',
   };
-  // Rotating top-level phases. Claude Code uses verbs like "Compacting".
-  // Recla's equivalents are sales-robot flavored.
-  const RC_PHASES = [
+  // Rotating top-level phases. Discovery mode (onboard) vs chat'te ayrı set.
+  const RC_PHASES_PLAN = [
     'Aiming leads',
     'Hedef belirleniyor',
     'Sektör inceleniyor',
@@ -7058,17 +7057,30 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     'Fiyat aralığı hesaplanıyor',
     'Plan örgütleniyor',
   ];
+  const RC_PHASES_DISCOVERY = [
+    'Bilgi toplanıyor',
+    'Discovery turu',
+    'Maliyet/marj soruluyor',
+    'Hedef segment netleştiriliyor',
+    'Rekabet ölçülüyor',
+    'Avantaj analiz ediliyor',
+  ];
+  // Default plan modu — discovery onboard mode'da setProgressMode("discovery") ile değişir.
+  const RC_PHASES = RC_PHASES_PLAN;
   function _rcLabelForTool(name) {
     return RC_TOOL_TASK[name] || (name ? `${name} çalışıyor` : 'Araç çalışıyor');
   }
 
-  function appendProgressPanel() {
+  function appendProgressPanel(opts = {}) {
+    const phases = opts.discovery ? RC_PHASES_DISCOVERY : RC_PHASES_PLAN;
+    const initialLabel = phases[0] + '…';
     const div = document.createElement('div');
     div.className = 'rc-progress';
+    div.dataset.mode = opts.discovery ? 'discovery' : 'plan';
     div.innerHTML = `
       <div class="rc-progress__top">
         <span class="rc-progress__star">✻</span>
-        <span class="rc-progress__phase">Aiming leads…</span>
+        <span class="rc-progress__phase">${initialLabel}</span>
         <span class="rc-progress__meta">(0.0s)</span>
         <button type="button" class="rc-progress__cancel" data-rc-cancel aria-label="İptal et">İptal</button>
       </div>
@@ -7092,7 +7104,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       cancelBtn.disabled = true;
     });
 
-    let phaseIdx = Math.floor(Math.random() * RC_PHASES.length);
+    let phaseIdx = Math.floor(Math.random() * phases.length);
     let tokens   = 0;
     const taskEls = new Map();   // tool_use id -> row el
     let liveTaskId = null;
@@ -7120,8 +7132,8 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       if (!div.isConnected) { clearInterval(div._phaseTimer); return; }
       // Only auto-rotate while no specific tool is in flight.
       if (!liveTaskId) {
-        phaseIdx = (phaseIdx + 1) % RC_PHASES.length;
-        phaseEl.textContent = RC_PHASES[phaseIdx] + '…';
+        phaseIdx = (phaseIdx + 1) % phases.length;
+        phaseEl.textContent = phases[phaseIdx] + '…';
       }
     }, 4000);
 
@@ -7258,7 +7270,10 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   let activeProgressPanel = null;
   function ensureProgressPanel() {
     if (activeProgressPanel && activeProgressPanel.isConnected) return activeProgressPanel;
-    activeProgressPanel = appendProgressPanel();
+    // Onboard akışında ise (owner.icp boş) discovery moduna geç — label
+    // "Bilgi toplanıyor / Discovery turu" gibi gözüksün.
+    const discovery = !!(window.RECLA?.owner && (!window.RECLA.owner.icp || String(window.RECLA.owner.icp).trim() === ''));
+    activeProgressPanel = appendProgressPanel({ discovery });
     return activeProgressPanel;
   }
   function dropProgressPanel(success) {
