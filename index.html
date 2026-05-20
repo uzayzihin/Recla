@@ -3579,6 +3579,15 @@ async function showCustomersSheet(){
     const mapsUrl = raw.googleMapsUri || (lead.business_name ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lead.business_name + (lead.district ? ' ' + lead.district : ''))}` : null);
     const phoneClean = lead.phone ? lead.phone.replace(/\s/g, '') : null;
     const waClean = lead.whatsapp ? lead.whatsapp.replace(/[^\d+]/g, '') : null;
+    // Son outbound draft mesajını WA + Email link'lerine pre-fill yap.
+    const lastOut = (msgs || []).slice().reverse().find(m => m.direction === 'out' && (m.content || '').trim());
+    const lastOutText = lastOut?.content?.trim() || '';
+    const waUrl = waClean
+      ? `https://wa.me/${waClean.replace(/^\+/, '')}${lastOutText ? '?text=' + encodeURIComponent(lastOutText) : ''}`
+      : null;
+    const mailtoUrl = lead.email
+      ? `mailto:${lead.email}${lastOutText ? '?subject=' + encodeURIComponent((lead.business_name || 'Merhaba')) + '&body=' + encodeURIComponent(lastOutText) : ''}`
+      : null;
     const { data: msgs } = await sb.from('messages')
       .select('id, direction, content, created_at, channel_id, channels(name)')
       .eq('lead_id', leadId).eq('owner_id', owner.id)
@@ -3602,8 +3611,8 @@ async function showCustomersSheet(){
         ${lead.score_reasoning ? `<div class="rc-ld__why">${esc(lead.score_reasoning)}</div>` : ''}
         <div class="rc-ld__actions-row">
           ${phoneClean ? `<a class="rc-ld__act" href="tel:${esc(phoneClean)}">📞 Ara</a>` : ''}
-          ${waClean ? `<a class="rc-ld__act" href="https://wa.me/${esc(waClean.replace(/^\+/, ''))}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
-          ${lead.email ? `<a class="rc-ld__act" href="mailto:${esc(lead.email)}">✉ Email</a>` : ''}
+          ${waUrl ? `<a class="rc-ld__act" href="${esc(waUrl)}" target="_blank" rel="noopener" title="${lastOutText ? 'Son draft mesaj hazır' : ''}">💬 WhatsApp${lastOutText ? ' ✎' : ''}</a>` : ''}
+          ${mailtoUrl ? `<a class="rc-ld__act" href="${esc(mailtoUrl)}" title="${lastOutText ? 'Son draft mesaj hazır' : ''}">✉ Email${lastOutText ? ' ✎' : ''}</a>` : ''}
           ${lead.website ? `<a class="rc-ld__act" href="${esc(lead.website)}" target="_blank" rel="noopener">🌐 Site</a>` : ''}
           ${mapsUrl ? `<a class="rc-ld__act" href="${esc(mapsUrl)}" target="_blank" rel="noopener">🗺 Harita</a>` : ''}
         </div>
