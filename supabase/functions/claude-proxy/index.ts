@@ -1077,8 +1077,12 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
         for (let iter = 0; iter < 6; iter++) {
           const claudeStream = (anthropic as any).messages.stream({
             model: "claude-opus-4-7",
-            max_tokens: 16000,
-            thinking: { type: "adaptive", display: "summarized", budget_tokens: 32000 },
+            // Opus 4.7'nin desteklediği en yüksek max_tokens (64K).
+            // Anthropic API max_tokens'ı zorunlu kılar, atlanamaz —
+            // Claude.ai'deki rahatlığa eşdeğer için sınırı tavana çekiyoruz.
+            max_tokens: 64000,
+            // Thinking budget de maksimum: derinlemesine plan kurabilsin.
+            thinking: { type: "adaptive", display: "summarized", budget_tokens: 60000 },
             output_config: { effort: "max" },
             system: [
               { type: "text", text: chatSystem, cache_control: { type: "ephemeral" } },
@@ -1432,12 +1436,12 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
       // bind to it even before the plan finishes streaming.
       if (earlySessionId) send("session_ready", { session_id: earlySessionId });
 
-      // Hard 4-minute wall-clock cap on the onboard stream. Owner once saw
-      // a 35-minute "Hâlâ kazıyorum…" loop where Anthropic's extended
-      // thinking + web_search rounds never returned. After this timeout we
-      // bail and surface a recoverable error so the placeholder assistant
-      // row can be marked "timed_out" and the next attempt is unblocked.
-      const ONBOARD_MAX_MS = 4 * 60 * 1000;
+      // Hard 8-minute wall-clock cap on the onboard stream. Anthropic'in
+      // extended thinking + web_search rounds çok dolu plan için uzun
+      // sürebilir; sahip "uzun sürmesi sorun değil, sonuç iyi olsun"
+      // dedi. Timeout'u tavana çektik. 8 dakikadan uzun = gerçekten
+      // takılmış demektir, abort + plan_timeout işareti.
+      const ONBOARD_MAX_MS = 8 * 60 * 1000;
       let timedOut = false;
       const ac = new AbortController();
       const timer = setTimeout(() => {
@@ -1448,10 +1452,12 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
       try {
         // Reader Claud sabit konfigürasyon (onboard):
         // Opus 4.7 + Adaptive Thinking (max budget) + Web Search + MAX effort.
+        // max_tokens tavana çekildi (Anthropic API zorunlu kıldığı için
+        // atlanamaz, ama Claude.ai rahatlığında uzun cevap mümkün).
         const claudeStream = (anthropic as any).messages.stream({
           model: "claude-opus-4-7",
-          max_tokens: 16000,
-          thinking: { type: "adaptive", display: "summarized", budget_tokens: 32000 },
+          max_tokens: 64000,
+          thinking: { type: "adaptive", display: "summarized", budget_tokens: 60000 },
           output_config: { effort: "max" },
           system: [
             { type: "text", text: ONBOARD_SYSTEM, cache_control: { type: "ephemeral" } },
@@ -1575,12 +1581,12 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
           try {
             await admin.from("chat_messages").update({
               tool_results: { plan_timeout: { business, at: new Date().toISOString() } },
-              content: "Plan üretimi 4 dakikayı aştı, sonlandırıldı. Yeniden başlatabilirsiniz.",
+              content: "Plan üretimi 8 dakikayı aştı, sonlandırıldı. Yeniden başlatabilirsiniz.",
             }).eq("id", earlyAssistantId);
           } catch (_) { /* best-effort */ }
         }
         const msg = timedOut
-          ? "Plan üretimi 4 dakikayı aştı. İş tanımını biraz daha net yazıp tekrar deneyin."
+          ? "Plan üretimi 8 dakikayı aştı. İş tanımını biraz daha net yazıp tekrar deneyin."
           : String((e as Error).message ?? e);
         send("error", { message: msg });
         send("close", {});
