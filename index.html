@@ -995,6 +995,16 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 .rc-stream .rc-act-chip__label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rc-stream .rc-act-chip__arrow{font-size:16px;line-height:1;opacity:.7}
 
+/* Draft plan chip — home boşken son taslak plan'a tek tık navigasyon.
+   Plan card stream'de değil, chip seçilince session'a yüklenir. */
+.rc-stream .rc-draft-chip{align-self:stretch;display:flex;align-items:center;gap:11px;background:var(--surface);border:1px solid var(--gold);border-left-width:3px;color:var(--ink);padding:12px 14px;border-radius:12px;font-family:'Inter',system-ui,sans-serif;cursor:pointer;text-align:left;transition:filter .15s,border-color .15s;animation:rcBubIn .2s ease both}
+.rc-stream .rc-draft-chip:hover{filter:brightness(0.98)}
+.rc-stream .rc-draft-chip__icon{font-size:18px;line-height:1;flex-shrink:0}
+.rc-stream .rc-draft-chip__col{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.rc-stream .rc-draft-chip__title{font:600 13px/1.3 'Inter',sans-serif;color:var(--ink)}
+.rc-stream .rc-draft-chip__sub{font:400 11.5px/1.3 'Inter',sans-serif;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-stream .rc-draft-chip__arrow{font-size:18px;line-height:1;color:var(--muted)}
+
 /* Recla Gold — 4. resmi marka rengi. Sadece yazılarda kullanılır
    (UI paleti değişmez): "Recla" tüm geçişlerinde, "Reader Claud"da
    "Re" ve "Cla" harflerinde. Karakter ağırlığı normal/inherit, sadece
@@ -4571,26 +4581,41 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         if(settingsActive && typeof window.renderSettings === 'function') window.renderSettings();
       }
 
-      // If there's an unapproved plan draft saved (owners.meta.draft_plan),
-      // render it on home immediately. Owner can approve from here without
-      // having to open the Chats list — refresh-resistant continuation.
+      // Plan-session ilişkisi: plan kart sadece KENDİ chat session'ında
+      // render olur. Home boşken sahip "Son taslak: <business> →" chip'i
+      // görür ve tıklayınca o session'a navigate eder. draft_plan auto-
+      // render'ı kaldırıldı — sahip her planın hangi konuşmada oluştuğunu
+      // ayırt edebilsin (sahip spec: "planlar hangi chatte planlandıysa
+      // o chatte gözükmeli").
       try {
         const meta = owner.meta || {};
-        if (meta.draft_plan && !owner.icp) {
+        if (meta.draft_plan && meta.draft_session_id && !owner.icp) {
           const stream = document.getElementById('rc-stream');
-          const hero = document.getElementById('rc-hero');
-          if (stream && typeof window._reclaAppendPlanCard === 'function') {
-            stream.innerHTML = '';
-            if (meta.draft_business) {
-              const u = document.createElement('div');
-              u.className = 'rc-bub rc-u';
-              u.textContent = meta.draft_business;
-              stream.appendChild(u);
-            }
-            window._reclaAppendPlanCard(meta.draft_plan, meta.draft_business || '');
-            hero?.classList.add('is-collapsed');
+          if (stream && stream.children.length === 0) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'rc-draft-chip';
+            chip.innerHTML = `
+              <span class="rc-draft-chip__icon">📋</span>
+              <span class="rc-draft-chip__col">
+                <span class="rc-draft-chip__title">Son taslak — onaylanmadı</span>
+                <span class="rc-draft-chip__sub"></span>
+              </span>
+              <span class="rc-draft-chip__arrow">›</span>
+            `;
+            chip.querySelector('.rc-draft-chip__sub').textContent = meta.draft_business || '';
+            chip.addEventListener('click', async () => {
+              if (typeof window.setReclaSessionId === 'function') window.setReclaSessionId(meta.draft_session_id);
+              if (typeof window.loadSessionIntoHome === 'function') {
+                await window.loadSessionIntoHome(meta.draft_session_id);
+                document.getElementById('rc-hero')?.classList.add('is-collapsed');
+              }
+            });
+            stream.appendChild(chip);
           }
-        } else if (!owner.icp) {
+        }
+        // In-flight onboard session detection (plan üretimi devam ediyor)
+        if (!owner.icp) {
           // No draft yet but maybe an in-flight onboard is still running on
           // the server (placeholder asistan with tool_results.plan_pending).
           // Auto-load that session into home and subscribe to its updates so
