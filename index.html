@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-<title>Recla — işletme sahibinin satış robotu</title>
-<meta name="description" content="Recla, işletme sahibinin Gmail'inden lead'lere mesaj atan yapay zeka satış robotu. Reader Claud beyni, sahibin onayıyla çalışır, şeffaf akış. Classic ($0), Pro ($19), Business ($79). Recla ile her işletme büyür." />
+<title>Recla — işletme kullanıcının satış robotu</title>
+<meta name="description" content="Recla, işletme kullanıcının Gmail'inden lead'lere mesaj atan yapay zeka satış robotu. Reader Claud beyni, kullanıcının onayıyla çalışır, şeffaf akış. Classic ($0), Pro ($19), Business ($79). Recla ile her işletme büyür." />
 <meta name="author" content="PCS Yazılım ve Organizasyon Şirketi" />
 <meta name="keywords" content="satış robotu, AI asistan, lead bulma, işletme, esnaf, Türkiye, SaaS, Reader Claud, Recla" />
 <link rel="canonical" href="https://recla.app/" />
@@ -12,16 +12,16 @@
 <!-- Open Graph (Facebook, WhatsApp, LinkedIn, vb.) -->
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Recla" />
-<meta property="og:title" content="Recla — işletme sahibinin satış robotu" />
-<meta property="og:description" content="Sahibin yerine lead bulur, mesaj atar — sahibin onayıyla. Beyni Reader Claud, eli Gmail. Tek sahip, tek robot." />
+<meta property="og:title" content="Recla — işletme kullanıcının satış robotu" />
+<meta property="og:description" content="Kullanıcının yerine lead bulur, mesaj atar — onay kullanıcıdan. Beyni Reader Claud, eli kullanıcının Gmail'i. PCS Yazılım ürünü." />
 <meta property="og:url" content="https://recla.app/" />
 <meta property="og:image" content="https://recla.app/icon.svg" />
 <meta property="og:locale" content="tr_TR" />
 
 <!-- Twitter/X Card -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Recla — işletme sahibinin satış robotu" />
-<meta name="twitter:description" content="Sahibin yerine lead bulur, mesaj atar — sahibin onayıyla. Beyni Reader Claud." />
+<meta name="twitter:title" content="Recla — işletme kullanıcının satış robotu" />
+<meta name="twitter:description" content="Kullanıcının yerine lead bulur, mesaj atar — kullanıcının onayıyla. Beyni Reader Claud." />
 <meta name="twitter:image" content="https://recla.app/icon.svg" />
 
 <!-- PWA / Add to Home Screen -->
@@ -747,7 +747,7 @@ input{outline:none}
 /* Robot — Claude Code terminal estetiği: yalnızca yavaş nefes,
    rotation YOK. Modlar text karakterli mini-indicator ile bildirilir
    (✱ thinking pulse, ● tool dot, ⠋⠙⠹ braille spinner search).
-   Sahibin "salak salak dönüyor istemiyorum" feedback'i. */
+   Kullanıcının "salak salak dönüyor istemiyorum" feedback'i. */
 @keyframes recla-breath {
   0%, 100% { transform: scale(1) translateY(0); }
   50%      { transform: scale(1.03) translateY(-0.5px); }
@@ -804,7 +804,7 @@ input{outline:none}
 .rc-mark[data-mode="error"]::after    { content: '×'; opacity: 0.85; color: #C13030; }
 .rc-mark[data-mode="sleep"]::after    { content: 'z'; opacity: 0.4; font-style: italic; }
 
-/* Pricing screen — Reyhan'a satış için tier comparison */
+/* Pricing screen — kullanıcıya satış için tier comparison */
 .screen[data-screen="pricing"] { background: var(--bg); }
 .pricing { display: flex; flex-direction: column; height: 100%; padding: 0; overflow-y: auto; }
 .pricing__header { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--hairline); position: sticky; top: 0; background: var(--bg); z-index: 2; }
@@ -856,15 +856,15 @@ input{outline:none}
 .rc-welcome__chip--action { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .rc-welcome__chip--action:hover { background: var(--ink); filter: brightness(1.08); }
 
-/* Onboarding intro bubble — sahip ilk kez recla.app açtığında "ben Recla,
-   sen sahibim" karşılama + örnek iş tanımları. */
+/* Onboarding intro bubble — kullanıcı ilk kez recla.app açtığında "ben Recla,
+   sen kullanıcı" karşılama + örnek iş tanımları. */
 .rc-onb-intro__body { font-size: 13.5px; line-height: 1.5; color: var(--ink); margin-bottom: 12px; }
 .rc-onb-intro__examples { background: var(--surface); border-left: 3px solid var(--gold); padding: 9px 12px; border-radius: 6px; }
 .rc-onb-intro__ex-title { font: 600 11px/1.2 'Inter',sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
 .rc-onb-intro__ex { font: 400 12.5px/1.5 'Inter',sans-serif; color: var(--ink); margin-bottom: 3px; }
 
 /* Onboarding checklist — empty-home progress kartı. 3 adım tamamlanınca
-   kart kaybolur, sahip Reader Claud akışına geçer. */
+   kart kaybolur, kullanıcı Reader Claud akışına geçer. */
 .rc-stream .rc-checklist{align-self:stretch;background:var(--surface);border:1px solid var(--hairline);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;animation:rcBubIn .2s ease both}
 .rc-stream .rc-checklist__head{display:flex;justify-content:space-between;align-items:baseline}
 .rc-stream .rc-checklist__title{font:600 13.5px/1.3 'Inter',sans-serif;color:var(--ink)}
@@ -930,7 +930,7 @@ input{outline:none}
 .rc-stream{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
 .rc-stream:empty{padding:0}
 /* Onay kuyruğu bildirim çubuğu — composer'ın hemen üstünde. Realtime-bound,
-   bekleyen batch geldikçe görünür, sahip tek tıkla sheet'i açar. */
+   bekleyen batch geldikçe görünür, kullanıcı tek tıkla sheet'i açar. */
 .rc-bell{appearance:none;background:var(--ink);color:var(--bg);border:0;margin:6px 12px 0;padding:11px 14px;border-radius:12px;display:flex;align-items:center;gap:10px;font-family:'Inter',system-ui,sans-serif;font:500 13px/1.2 inherit;cursor:pointer;box-shadow:0 6px 16px rgba(15,12,8,.16);animation:rcBellIn .25s ease both}
 .rc-bell[hidden]{display:none}
 .rc-bell:hover{filter:brightness(1.08)}
@@ -943,7 +943,7 @@ input{outline:none}
 .rc-stream .rc-bub{max-width:88%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.5;word-wrap:break-word;white-space:pre-wrap;animation:rcBubIn .2s ease both}
 .rc-stream .rc-bub.rc-u{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
 .rc-stream .rc-bub.rc-a{align-self:flex-start;background:var(--surface);color:var(--ink);border-bottom-left-radius:4px;border:1px solid var(--hairline)}
-/* Markdown render inside assistant bubble — sahibin gözüne hoş gelsin
+/* Markdown render inside assistant bubble — kullanıcının gözüne hoş gelsin
    ama chat ritmini bozacak kadar dik durmasın (compact). */
 .rc-stream .rc-bub.rc-a b{font-weight:700;color:var(--ink)}
 .rc-stream .rc-bub.rc-a i{font-style:italic}
@@ -1021,7 +1021,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 .rc-stream .rc-error__retry:active{transform:scale(.97)}
 
 /* Inline action chip — Reader Claud bir tool çalıştırdıktan sonra
-   sahibe "şuna git" tek tık erişim verir. Stream'in içinde bir bubble
+   kullanıcıya "şuna git" tek tık erişim verir. Stream'in içinde bir bubble
    gibi durur ama kompakt, action-oriented. */
 .rc-stream .rc-act-chip{align-self:flex-start;display:inline-flex;align-items:center;gap:9px;background:var(--ink);color:var(--bg);border:0;padding:9px 14px;border-radius:99px;font:600 12.5px/1.2 'Inter',sans-serif;font-family:inherit;cursor:pointer;max-width:88%;transition:filter .15s,transform .1s;animation:rcBubIn .2s ease both}
 .rc-stream .rc-act-chip:hover{filter:brightness(1.08)}
@@ -1601,7 +1601,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
         </div>
       </section>
 
-      <!-- Pricing — public landing for Reyhan-type SMB owners. Reachable
+      <!-- Pricing — public landing for kullanıcı (işletme). Reachable
            via #/pricing hash; doesn't require auth so prospects can read
            tiers before clicking Google ile devam. -->
       <section class="screen" data-screen="pricing">
@@ -1617,11 +1617,11 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             <svg class="pricing__hero-mascot" viewBox="0 0 7 10" aria-hidden="true">
               <polygon points="2,1 2,4 5,4" fill="var(--gold)"/>
             </svg>
-            <h1 class="pricing__hero-title"><span class="rc-gold">Recla</span> — işletme sahibinin satış robotu</h1>
-            <p class="pricing__hero-sub">Sahibin yerine lead bulur, mesaj atar, takibi tutar — <b>sahibin onayıyla</b>. Beyni <span class="rc-gold">Re</span>ader <span class="rc-gold">Cla</span>ud. Eli sahibin Gmail'i.</p>
+            <h1 class="pricing__hero-title"><span class="rc-gold">Recla</span> — işletme kullanıcının satış robotu</h1>
+            <p class="pricing__hero-sub">Kullanıcının yerine lead bulur, mesaj atar, takibi tutar — <b>kullanıcının onayıyla</b>. Beyni <span class="rc-gold">Re</span>ader <span class="rc-gold">Cla</span>ud. Eli kullanıcının Gmail'i.</p>
             <div class="pricing__hero-pills">
               <span class="pricing__hero-pill">🤖 7/24 çalışır</span>
-              <span class="pricing__hero-pill">✓ Sahibin onayı şart</span>
+              <span class="pricing__hero-pill">✓ Kullanıcı onayı şart</span>
               <span class="pricing__hero-pill">📊 Şeffaf — her şey görünür</span>
               <span class="pricing__hero-pill">🇹🇷 Türkçe</span>
             </div>
@@ -1635,7 +1635,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
               <ul class="pricing__feats">
                 <li>Reader Claud kurulum + plan</li>
                 <li>Lead arama (Google Places)</li>
-                <li>Sahibin Gmail'inden gönderim</li>
+                <li>Kullanıcının Gmail'inden gönderim</li>
                 <li>Şeffaf onay kuyruğu</li>
                 <li>Sınırsız chat</li>
               </ul>
@@ -2153,9 +2153,9 @@ async function loadSessionIntoHome(sessionId){
         try { window._reclaAppendPlanCard(planPayload.plan, planPayload.business || ''); } catch (_) {}
       }
       // Plan üretimi devam ediyor — Reader Claud arkaplanda Claude API'ye
-      // çalışıyor. Sahibin browser tab'ı kapansa bile edge function çalışır
+      // çalışıyor. Kullanıcının browser tab'ı kapansa bile edge function çalışır
       // ve plan_ready geldiğinde bu mesaj UPDATE edilir → realtime subscribe
-      // yeniden render eder. Sahibe net mesaj: 'devam ediyor, bekleyin'.
+      // yeniden render eder. Kullanıcıya net mesaj: 'devam ediyor, bekleyin'.
       if (planTr && planTr.plan_pending && !planPayload) {
         const note = document.createElement("div");
         note.className = "rc-bub rc-a rc-pending";
@@ -3257,7 +3257,7 @@ async function showCustomersSheet(){
     const errBox = body.querySelector('[data-err]');
     addBtn.addEventListener('click', () => { form.hidden = false; addBtn.hidden = true; body.querySelector('[data-f="business_name"]').focus(); });
 
-    // CSV import — sahip Excel/Google Sheet'i export edip yükler.
+    // CSV import — kullanıcı Excel/Google Sheet'i export edip yükler.
     // Beklenen sütun adları (esnek, case-insensitive): business_name|name,
     // email, phone, whatsapp, segment, district, website, notes.
     const csvInput = body.querySelector('[data-csv-upload]');
@@ -3572,9 +3572,9 @@ async function showCustomersSheet(){
 
 // ─── Onay Kuyruğu sheet ─────────────────────────────────────────────────
 // Robot recla_send_batch çalıştırınca batches.status='awaiting_approval'
-// olur — burada sahip her batch'i tek tek inceleyip "Onayla & gönder"
+// olur — burada kullanıcı her batch'i tek tek inceleyip "Onayla & gönder"
 // veya "İptal" yapar. handleApproveBatch backend dispatcher'ı kanala göre
-// (Gmail / 360dialog) sevkeder. Şeffaflık prensibi: sahip her mesajı
+// (Gmail / 360dialog) sevkeder. Şeffaflık prensibi: kullanıcı her mesajı
 // görmeden hiçbir şey lead'e gitmez.
 async function showApprovalsSheet(){
   const sb = window.RECLA?.supabase;
@@ -3597,7 +3597,7 @@ async function showApprovalsSheet(){
       body.innerHTML = `<div class="rc-rep__empty rc-empty">
         <div class="rc-empty__icon">📤</div>
         <div class="rc-empty__title">Onay bekleyen batch yok</div>
-        <div class="rc-empty__sub">Reader Claud bir batch hazırlayınca burada listelenir. Sahibin onayı olmadan hiçbir mesaj lead'e gitmez — şeffaflık prensibi.</div>
+        <div class="rc-empty__sub">Reader Claud bir batch hazırlayınca burada listelenir. Kullanıcı onayı olmadan hiçbir mesaj lead'e gitmez — şeffaflık prensibi.</div>
         <button class="rc-empty__cta" data-empty-ask-batch type="button">🤖 Reader Claud'a sor: "En sıcak 5 lead'e email batch çıkar"</button>
       </div>`;
       const btn = body.querySelector('[data-empty-ask-batch]');
@@ -3616,7 +3616,7 @@ async function showApprovalsSheet(){
       return;
     }
 
-    // Each batch → fetch its messages (all, sahip her birini düzenleyebilir).
+    // Each batch → fetch its messages (all, kullanıcı her birini düzenleyebilir).
     const batchHtml = await Promise.all(batches.map(async (b) => {
       const { data: msgs } = await sb.from("messages")
         .select("id, content, direction, leads(business_name)")
@@ -3781,7 +3781,7 @@ async function showApprovalsSheet(){
   await renderQueue();
 }
 // ─── Platform admin (PCS) sheet ─────────────────────────────────────────
-// Recla'nın sahibi olarak (PCS), Reyhan-tipi end-user'ların upgrade
+// PCS olarak, kullanıcıların upgrade
 // taleplerini ve genel platform durumunu görür.
 const RECLA_SUPER_ADMINS = new Set([
   'uzayzihin@gmail.com',
@@ -3868,7 +3868,7 @@ async function showAdminSheet(){
     body.innerHTML = `
       <div class="rc-adm__stats">
         <div class="rc-rep__grid">
-          <div class="rc-rep__stat"><div class="rc-rep__stat-n">${stats.total_owners}</div><div class="rc-rep__stat-l">sahip</div></div>
+          <div class="rc-rep__stat"><div class="rc-rep__stat-n">${stats.total_owners}</div><div class="rc-rep__stat-l">kullanıcı</div></div>
           <div class="rc-rep__stat"><div class="rc-rep__stat-n">${stats.total_leads}</div><div class="rc-rep__stat-l">lead</div></div>
           <div class="rc-rep__stat"><div class="rc-rep__stat-n">${stats.pending_upgrades}</div><div class="rc-rep__stat-l">bekleyen talep</div></div>
         </div>
@@ -3888,7 +3888,7 @@ async function showAdminSheet(){
       btn.disabled = true; const orig = btn.textContent; btn.textContent = 'İşleniyor…';
       try {
         await _reclaAdminCall('upgrade-requests', { method: 'POST', body: { request_id: id, action } });
-        rcToast(`Talep ${action === 'approve' ? 'onaylandı, sahibin planı güncellendi' : action === 'reject' ? 'reddedildi' : 'işaretlendi'}.`, 'success');
+        rcToast(`Talep ${action === 'approve' ? 'onaylandı, kullanıcının planı güncellendi' : action === 'reject' ? 'reddedildi' : 'işaretlendi'}.`, 'success');
         showAdminSheet();
       } catch (e) {
         rcToast(`Hata: ${e.message}`, 'error');
@@ -3934,7 +3934,7 @@ function _reclaParseCsv(text) {
 }
 
 // ─── Ayarlar sheet ──────────────────────────────────────────────────────
-// Sahip işletme bilgilerini, planını, ürün fotoğrafını yönetir.
+// Kullanıcı işletme bilgilerini, planını, ürün fotoğrafını yönetir.
 // Mascot tone, otomatik onay cap, gibi runtime ayarlar burada.
 async function showSettingsSheet(){
   const sb = window.RECLA?.supabase;
@@ -4381,7 +4381,7 @@ async function showRobotsSheet(){
   const planLabelMap = { free: 'Classic', pro: 'Pro', business: 'Business' };
 
   // Recla'nın "beyin" arayüzü: aktif yapılandırma + durum + son aktivite
-  // + geçmiş plan oturumları. Sahip burada Recla'yı doğrudan değil,
+  // + geçmiş plan oturumları. Kullanıcı burada Recla'yı doğrudan değil,
   // beynini (Reader Claud'u) yönetiyor.
   const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
   const [{ data: sessions }, { data: channels }, { count: pendingBatches }, { count: weeklyOut }, { data: recentTools }] = await Promise.all([
@@ -4409,7 +4409,7 @@ async function showRobotsSheet(){
     : '<div class="rc-rep__empty">Henüz tool çağrısı yok.</div>';
 
   body.innerHTML = `
-    <div class="rc-rc__lede">Reader Claud, Recla'nın beyni. Sahibin Recla'yı çalıştırdığı kapı. Buradan robotu doğrudan değil, beyni üzerinden yönetiyorsunuz — yanlış komut filtre olunur, mantıklı komut tool olarak yürütülür.</div>
+    <div class="rc-rc__lede">Reader Claud, Recla'nın beyni. Kullanıcının Recla'yı çalıştırdığı kapı. Buradan robotu doğrudan değil, beyni üzerinden yönetiyorsunuz — yanlış komut filtre olunur, mantıklı komut tool olarak yürütülür.</div>
 
     <div class="rc-rc__group">
       <div class="rc-set__group-title">Aktif yapılandırma (sabit)</div>
@@ -4481,7 +4481,7 @@ function showUpgradeSheet(requiredTier, channelType){
 
   const ownerPlan = window.RECLA?.owner?.plan || "free";
   const tiers = [
-    { id: "free",     name: "Classic",  price: "$0",     channels: ["Email"],                                              desc: "Sıfır risk başlangıç — sahibin kendi Gmail'i."  },
+    { id: "free",     name: "Classic",  price: "$0",     channels: ["Email"],                                              desc: "Sıfır risk başlangıç — kullanıcının kendi Gmail'i."  },
     { id: "pro",      name: "Pro",      price: "$19/ay", channels: ["Email", "Instagram DM"],                              desc: "Görsel pazar — IG DM ile geniş erişim."          },
     { id: "business", name: "Business", price: "$79/ay", channels: ["Email", "Instagram DM", "WhatsApp Business"],         desc: "Türkiye'nin %95 mesajlaşma kanalı, tam paket."   },
   ];
@@ -4521,7 +4521,7 @@ function showUpgradeSheet(requiredTier, channelType){
   const close = () => wrap.remove();
   wrap.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", close));
   wrap.querySelector("[data-upgrade]").addEventListener("click", () => {
-    rcToast(`Yükseltme talebi alındı: ${requiredTier} tier (${channelLabel} için). Sahip iletişime geçecek.`, 'success', { duration: 4500 });
+    rcToast(`Yükseltme talebi alındı: ${requiredTier} tier (${channelLabel} için). Kullanıcı iletişime geçecek.`, 'success', { duration: 4500 });
     close();
   });
 }
@@ -5021,10 +5021,10 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       }
 
       // Plan-session ilişkisi: plan kart sadece KENDİ chat session'ında
-      // render olur. Home boşken sahip "Son taslak: <business> →" chip'i
+      // render olur. Home boşken kullanıcı "Son taslak: <business> →" chip'i
       // görür ve tıklayınca o session'a navigate eder. draft_plan auto-
-      // render'ı kaldırıldı — sahip her planın hangi konuşmada oluştuğunu
-      // ayırt edebilsin (sahip spec: "planlar hangi chatte planlandıysa
+      // render'ı kaldırıldı — kullanıcı her planın hangi konuşmada oluştuğunu
+      // ayırt edebilsin (kullanıcı spec: "planlar hangi chatte planlandıysa
       // o chatte gözükmeli").
       try {
         const meta = owner.meta || {};
@@ -5096,14 +5096,14 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 .subscribe();
             }
           } else {
-            // Sahip ilk kez: setup yapılmamış, in-flight yok, draft_plan yok.
-            // Hero altında "ben Recla, sen sahibim" karşılama göster.
+            // Kullanıcı ilk kez: setup yapılmamış, in-flight yok, draft_plan yok.
+            // Hero altında "ben Recla, sen kullanıcı" karşılama göster.
             const stream2 = document.getElementById('rc-stream');
             if (stream2 && stream2.children.length === 0) {
               const intro = document.createElement('div');
               intro.className = 'rc-bub rc-a rc-welcome rc-onb-intro';
               intro.innerHTML = `
-                <div class="rc-welcome__hi">Selam — ben <b>Recla</b>. İşletme sahibinin satış robotuyum, beraber büyütürüz.</div>
+                <div class="rc-welcome__hi">Selam — ben <b>Recla</b>. İşletme kullanıcının satış robotuyum, beraber büyütürüz.</div>
                 <div class="rc-onb-intro__body">
                   Tek satır: <b>ne satıyorsunuz, kime?</b> Reader Claud (beynim) işinize özel bir plan kurar — sektör, ICP, kanal stratejisi, ilk hafta günlük operasyon, beklenen sonuç. Plan'ı onaylarsanız çalışmaya başlarım.
                 </div>
@@ -5121,11 +5121,11 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         if (owner.icp && !meta.draft_plan) {
           // Onboarding tamamlandı, draft yok, ekran boş — Reader Claud
           // proaktif karşılama + suggestion chips göster. Tıklayınca chip
-          // composer'ı doldurur, sahip Enter'a basana kadar Opus call yok.
+          // composer'ı doldurur, kullanıcı Enter'a basana kadar Opus call yok.
           const stream = document.getElementById('rc-stream');
           const composer = document.getElementById('composerInput');
           if (stream && stream.children.length === 0 && composer) {
-            // Onboarding checklist — sahip plan onayladıktan sonra
+            // Onboarding checklist — kullanıcı plan onayladıktan sonra
             // "sıradaki adım ne" karışmasın diye küçük progress kartı.
             // Adımlar: email kanal bağla → ilk lead ara → ilk batch onayla.
             try {
@@ -5348,7 +5348,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   checkRoute();
   setTimeout(hydrate, 60);
 
-  // Stripe ödeme dönüşü: ?upgrade=success URL'i ile geldiğinde sahibe
+  // Stripe ödeme dönüşü: ?upgrade=success URL'i ile geldiğinde kullanıcıya
   // bildirim göster, ardından plan güncellemesini görmek için 4 sn
   // sonra yeniden hydrate et (webhook async olabilir, ufak gecikmeli).
   try {
@@ -6303,7 +6303,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 
     try {
       const { data: { user } } = await R.supabase.auth.getUser();
-      uname.textContent = R.owner.business_name || 'Sahip';
+      uname.textContent = R.owner.business_name || 'Kullanıcı';
       uemail.textContent = user?.email || '● LIVE';
       avatar.textContent = (user?.email || R.owner.business_name || 'R')[0].toUpperCase();
     } catch {}
@@ -6454,7 +6454,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     div.className = `rc-bub rc-${role === 'user' ? 'u' : 'a'}`;
     if (opts.placeholder) div.dataset.placeholder = '1';
     // Assistant bubbles: markdown render. User bubbles: plain text
-    // (sahip ne yazarsa öyle, accident XSS yok).
+    // (kullanıcı ne yazarsa öyle, accident XSS yok).
     if (role === 'assistant') {
       div.dataset.role = 'assistant';
       div.innerHTML = rcRenderMarkdown(text || '');
@@ -6641,7 +6641,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   }
 
   // ─── Claude Code-style progress panel ────────────────────────────────────
-  // Recla'nın plan oluştururken sahibe gösterdiği görsel deneyim. Compact
+  // Recla'nın plan oluştururken kullanıcıya gösterdiği görsel deneyim. Compact
   // tek panel: üstte rotating action label + elapsed, ortada progress bar,
   // altında task list. Plan_ready geldiğinde fade out olur. Owner spec.
   const RC_TOOL_TASK = {
@@ -6771,7 +6771,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         const elapsed = (Date.now() - startedAt) / 1000;
         metaEl.textContent = `(${_rcFmtElapsed(elapsed)} · tamam)`;
       }
-      // Soft fade after a beat so sahip sees the "done" state briefly.
+      // Soft fade after a beat so kullanıcı sees the "done" state briefly.
       setTimeout(() => {
         div.classList.add('is-collapsing');
         setTimeout(() => div.remove(), 350);
@@ -6804,7 +6804,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 
   // Inline action chip emitter — Reader Claud bir tool çalıştırdıktan
   // sonra (lead arama, batch hazırlama, mesaj gönderme), chat akışına
-  // küçük bir tıklanabilir kart ekler. Sahip sonucu görmek için
+  // küçük bir tıklanabilir kart ekler. Kullanıcı sonucu görmek için
   // başka bir yere geçmek zorunda kalmasın.
   function _reclaInlineActionForTool(toolName, content) {
     const text = String(content || '');
@@ -6883,7 +6883,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   }
   // Onboard plan card — single "Onayla & Çalıştır" action. Reader Claud's
   // research output gets rendered as a structured card; no edit affordance
-  // (owner explicitly asked: "Ben sahibin Reader Claud'dan daha iyi
+  // (owner explicitly asked: "Ben kullanıcının Reader Claud'dan daha iyi
   // kurabileceğine inanmıyorum").
   window._reclaAppendPlanCard = (plan, business) => appendPlanCard(plan, business);
   function appendPlanCard(plan, business) {
@@ -7041,7 +7041,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         // Honest status — Recla isn't "live" yet, just configured. Bridge
         // straight to the channel bind step so the owner can actually send
         // their first message instead of staring at an empty home.
-        appendBubble("assistant", "Plan kaydedildi. Şimdi Email kanalını bağlayalım — Recla ilk mesajları sizin Gmail hesabınızdan gönderir, sahibinin Sent klasöründe gözükür (şeffaflık prensibi).");
+        appendBubble("assistant", "Plan kaydedildi. Şimdi Email kanalını bağlayalım — Recla ilk mesajları sizin Gmail hesabınızdan gönderir, kullanıcının Sent klasöründe gözükür (şeffaflık prensibi).");
         appendChannelBindCard(stream);
       } catch (e) {
         btn.disabled = false;
@@ -7074,7 +7074,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         <div class="rc-plan__row">
           <span class="rc-plan__v">${alreadyBound
             ? 'Email zaten bağlı. Lead aramaya geçebilirsiniz.'
-            : "Reader Claud ilk mesajları sizin Gmail hesabınızdan atar. Sahibin Sent klasöründe gözükür — şeffaf. Sonraki kanallar (Instagram / WhatsApp) Pro / Business'ta açılır."}</span>
+            : "Reader Claud ilk mesajları sizin Gmail hesabınızdan atar. Kullanıcının Sent klasöründe gözükür — şeffaf. Sonraki kanallar (Instagram / WhatsApp) Pro / Business'ta açılır."}</span>
         </div>
       </div>
       <button class="rc-plan__cta" data-bind ${alreadyBound ? 'disabled' : ''}>${alreadyBound ? '✓ Bağlı' : "Email'i bağla"}</button>

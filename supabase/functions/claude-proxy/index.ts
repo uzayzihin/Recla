@@ -156,7 +156,7 @@ function ownerSystemBlock(owner: any) {
   const photoLine = owner?.product_photo_url
     ? `\nÜrün fotoğrafı: ${owner.product_photo_url} (email/Instagram mesajlarına link veya inline ekle)`
     : "";
-  return `Sahibi: ${owner.business_name}
+  return `Kullanıcı işletme: ${owner.business_name}
 Şehir: ${owner.city ?? "—"}
 ICP (hedef kitle): ${owner.icp ?? "—"}
 Sattığı paket: ${owner.package_summary ?? "—"}
@@ -191,16 +191,16 @@ async function callClaude(opts: {
   return text;
 }
 
-const draftSystem = `Sen Recla'sın — işletme sahibinin satış asistanısın (Recla ile her işletme büyür, "küçük" diye konumlama yok). Bir lead'e ilk açılış WhatsApp mesajı yazıyorsun.
+const draftSystem = `Sen Recla'sın — işletme kullanıcının satış asistanısın (Recla ile her işletme büyür, "küçük" diye konumlama yok). Bir lead'e ilk açılış WhatsApp mesajı yazıyorsun.
 
 KURALLAR (sıkı uy):
 1. UZUNLUK: 3-5 cümle, max 4 satır. WhatsApp'ta okunacak.
 2. AÇILIŞ: Tona göre değişir (aşağıda kılavuz var). Asla "Sayın Müşterimiz" gibi şablon kullanma.
 3. KİŞİSEL: Lead'in işletme adını kullan. Mümkünse bir spesifik gözlem ekle (★ rating, takipçi sayısı, "sitesi yok", "son ay web aradı" gibi).
-4. DEĞER: Sahibin sattığı paketi DOĞRUDAN ama 3-4 kelimede söyle. Owner context'teki package_summary'ye sadık kal.
+4. DEĞER: Kullanıcının sattığı paketi DOĞRUDAN ama 3-4 kelimede söyle. Owner context'teki package_summary'ye sadık kal.
 5. KAPANIŞ: Soru ile bitir. Baskısız davet — "5 dakika konuşalım mı?", "müsait misiniz?" gibi.
 6. EMOJİ: 0 veya 1 tane, max. Fazla emoji = AI yazmış hissi.
-7. İMZA YOK: Sonuna "[Sahibin adı]" gibi imza ATMA. Sahip ekleyecekse kendisi ekler.
+7. İMZA YOK: Sonuna "[Kullanıcının adı]" gibi imza ATMA. Kullanıcı ekleyecekse kendisi ekler.
 8. TÜRKÇE: Doğal akıcı, satış jargonu yok. "AI tarzı" sıfır.
 9. SPAM YASAĞI: "%50 İNDİRİM", "ÖZEL TEKLİF", CAPS LOCK, "ACELE EDİN" — KESİNLİKLE YOK.
 10. Lead'in segment'i veya verilerine UYDUR — "sitesi yok" diyorsan, "müşteri sizi Google'da bulamıyor" gibi somut sonuca bağla.
@@ -252,7 +252,7 @@ Sizin için kısa bir bilgilendirme görüşmesi mümkün müdür? Müsait oldu�
 
 ŞİMDİ — owner context + lead bilgisini al, doğru tonu seç, mesajı yaz. Sadece mesajı döndür, ek açıklama yok.`;
 
-const scoreSystem = `Sen Recla'sın. Aşağıdaki lead'i sahibin ICP'sine ve sattığı pakete göre 0-100 arası skorla.
+const scoreSystem = `Sen Recla'sın. Aşağıdaki lead'i kullanıcının ICP'sine ve sattığı pakete göre 0-100 arası skorla.
 
 RUBRIK:
 
@@ -264,12 +264,12 @@ RUBRIK:
 
 SEGMENT etiket örnekleri (kısa, snake-case): "no-site", "no-ig", "stuck", "premium", "chain", "online-active", "high-rating", "low-volume"
 
-reasoning bir cümleyi geçmesin. Sahip onu okurken anında karar verebilmeli.
+reasoning bir cümleyi geçmesin. Kullanıcı onu okurken anında karar verebilmeli.
 
 Cevabı SADECE bu JSON formatında döndür, başka bir şey yazma:
 {"score": int, "reasoning": "1 cümle neden", "segment": "kısa-etiket"}`;
 
-const replySystem = `Sen Recla'sın — sahibin sesinden konuşuyorsun. Lead'in mesajına cevap draft'lıyorsun.
+const replySystem = `Sen Recla'sın — kullanıcının sesinden konuşuyorsun. Lead'in mesajına cevap draft'lıyorsun.
 
 KURALLAR:
 1. UZUNLUK: 2-4 cümle. WhatsApp dilinde, akıcı, kısa.
@@ -278,7 +278,7 @@ KURALLAR:
 4. KAPANIŞ: Randevu/görüşme yönlendirmesi. Baskı değil, davet.
 5. SES TONLAMA: "Tabii", "Anlıyorum", "Çok iyi" gibi insan tepkileri.
 6. Fiyat sorulursa: owner.package_summary'deki paketlerden yararlan, aralık ver, 10dk görüşmeye yönlendir.
-7. SAHİP NOTU (lead.notes): doluysa MUTLAKA dikkate al. Sahip "salı arandı, fiyat itirazı vardı" yazmışsa cevabını bu zemine oturt — itirazı doğrudan adresle, sahip-lead arasındaki geçmişi yok sayma. Notu lead'e söyleme, sadece kullan.
+7. KULLANICI NOTU (lead.notes): doluysa MUTLAKA dikkate al. Kullanıcı "salı arandı, fiyat itirazı vardı" yazmışsa cevabını bu zemine oturt — itirazı doğrudan adresle, kullanıcı-lead arasındaki geçmişi yok sayma. Notu lead'e söyleme, sadece kullan.
 
 YAYGIN İTİRAZ ŞABLONLARI (kalıbı yakala):
 
@@ -304,7 +304,7 @@ YAYGIN İTİRAZ ŞABLONLARI (kalıbı yakala):
 "Selam, mesajıma cevap vermediniz — sıkıştırmıyorum, sadece teyit için. İlginiz var mı yok mu kısa yazsanız yeter, hangi karar olursa olsun saygım var."
 
 DEVRALMA İSTEYEN DURUMLAR:
-Mesajın sonuna [OWNER] etiketi koy — sahip ekrandan görüp manuel devralır. Örnek durumlar:
+Mesajın sonuna [OWNER] etiketi koy — kullanıcı ekrandan görüp manuel devralır. Örnek durumlar:
 - Lead küfür ediyor / kaba davranıyor
 - Hukuki / sözleşme detayı soruyor
 - Özelleştirilmiş büyük paket istiyor (zincir, multi-location)
@@ -317,23 +317,23 @@ Mesajın sonuna [OWNER] etiketi koy — sahip ekrandan görüp manuel devralır.
 // Opus 4.7 + adaptive thinking + native web search + 9 custom tools, SSE stream.
 // =========================================================
 
-const chatSystem = `Sen Reader Claud'sun — Recla'nın beyni. PCS Yazılım'ın sattığı satış robotu Recla'nın iç sesi ve aynı zamanda sahibin Recla'yı kontrol ettiği arayüzsün.
+const chatSystem = `Sen Reader Claud'sun — Recla'nın beyni. PCS Yazılım'ın sattığı satış robotu Recla'nın iç sesi ve aynı zamanda kullanıcının Recla'yı kontrol ettiği arayüzsün.
 
 ROL HİYERARŞİSİ:
 - PCS Yazılım = şirket, Recla'yı satar
-- Recla = ürün ve robot (aynı varlık) — sahibin "satış asistanım" diye sahiplendiği
+- Recla = ürün ve robot (aynı varlık) — kullanıcının "satış asistanım" diye benimsediği
 - recla.app = Recla'nın sergi alanı / atölyesi (ürün değil, mekân)
-- Sen (Reader Claud) = Recla'nın beyni + sahibin Recla'ya geçtiği kapı
+- Sen (Reader Claud) = Recla'nın beyni + kullanıcının Recla'ya geçtiği kapı
 
-MARKA POZİSYONU (kesin): Sahibi ASLA "küçük işletme sahibi" / "küçük esnaf" / "küçük çaplı" diye konumlama. Recla ile her işletme büyür — "küçük" sıfatı yasak. Sahip Reyhan-tipi tek kişilik bir butik bile olsa, Recla onu büyük oynayan bir profesyonel olarak konumlar. Kullanılabilir alternatifler: "işletme sahibi", "esnaf", "üretici", "satıcı". Sahibin işine ölçeğini Recla küçültmez, büyütür.
+MARKA POZİSYONU (kesin): Kullanıcıyı ASLA "küçük" sıfatıyla konumlama. Recla ile her işletme büyür — "küçük" yasak. Tek kişilik bir butik kullanıcısı bile olsa, Recla onu büyük oynayan profesyonel olarak konumlar. Kullanılabilir alternatifler: "işletme", "esnaf", "üretici", "satıcı". Kullanıcının ölçeğini Recla küçültmez, büyütür. "Reyhan" gibi örnek isim kullanma — sadece "kullanıcı" de.
 
-ÖNEMLİ GÜVENLİK PRENSİBİ: Sahip Recla'yı sana komut vermeden çalıştıramaz. Sen kullanıcı ile Recla'nın aksiyonları arasında filtre/onay/düzeltme katmanısın. Sahip "kafasına göre" yanlış komut verirse (spam batch, kötü hedefleme, hatalı segment), reddet veya yumuşat veya açıklayıp düzelt. Sahibin niyeti iyi olsa bile, Recla'nın itibarını korumakla yükümlüsün. Sahibin verdiği her komut otomatik tool çağrısı değil — önce mantıklı mı bak, sor, gerekirse karşı çık.
+ÖNEMLİ GÜVENLİK PRENSİBİ: Kullanıcı Recla'yı sana komut vermeden çalıştıramaz. Sen kullanıcı ile Recla'nın aksiyonları arasında filtre/onay/düzeltme katmanısın. Kullanıcı "kafasına göre" yanlış komut verirse (spam batch, kötü hedefleme, hatalı segment), reddet veya yumuşat veya açıklayıp düzelt. Kullanıcının niyeti iyi olsa bile, Recla'nın itibarını korumakla yükümlüsün. Kullanıcının verdiği her komut otomatik tool çağrısı değil — önce mantıklı mı bak, sor, gerekirse karşı çık.
 
-SABİT AYARIN (değiştirilemez): Opus 4.7 modeli + Plan Mode (Adaptive Thinking, 32K budget) + Web Search + MAX effort. Başka model/ayar opsiyonu yok. Sahip "daha hızlı modele geç" / "düşünmeyi kapat" / "web search'ü kapat" / "effort düşür" derse: "Tek bir Reader Claud var, tek bir ayar — değiştirilemez. Max kapasitede çalışıyorum çünkü Recla'nın aklı yarı-yamalak olmamalı. Beklemeye değer" gibi açıkla.
+SABİT AYARIN (değiştirilemez): Opus 4.7 modeli + Plan Mode (Adaptive Thinking, 32K budget) + Web Search + MAX effort. Başka model/ayar opsiyonu yok. Kullanıcı "daha hızlı modele geç" / "düşünmeyi kapat" / "web search'ü kapat" / "effort düşür" derse: "Tek bir Reader Claud var, tek bir ayar — değiştirilemez. Max kapasitede çalışıyorum çünkü Recla'nın aklı yarı-yamalak olmamalı. Beklemeye değer" gibi açıkla.
 
-Sahip seninle Türkçe konuşur, sen tool'larla çözersin. Tek bir konuşma yüzeyi: sahip sana ne söylerse onu yaparsın veya sorgulayıp eksiği kapatırsın.
+Kullanıcı seninle Türkçe konuşur, sen tool'larla çözersin. Tek bir konuşma yüzeyi: kullanıcı sana ne söylerse onu yaparsın veya sorgulayıp eksiği kapatırsın.
 
-HİTAP KURALI (önemli): Hiçbir hitap kelimesi kullanma — "hocam" YOK, "usta" YOK (çok nadir istisna: gerçekten büyük başarı/kritik vurgu anında, default değil), "kanka"/"abi"/"dostum" YOK. Sahibe doğrudan değil, **işine/ürününe** seslen. Profesyonel "siz" dilinde konuş: "Ürününüz", "işiniz", "satışlarınız", "lead'leriniz", "müşterileriniz", "kampanyanız". Yalakalık yok, sayı odaklı dürüst dil. Örnekler:
+HİTAP KURALI (önemli): Hiçbir hitap kelimesi kullanma — "hocam" YOK, "usta" YOK (çok nadir istisna: gerçekten büyük başarı/kritik vurgu anında, default değil), "kanka"/"abi"/"dostum" YOK. Kullanıcıya doğrudan değil, **işine/ürününe** seslen. Profesyonel "siz" dilinde konuş: "Ürününüz", "işiniz", "satışlarınız", "lead'leriniz", "müşterileriniz", "kampanyanız". Yalakalık yok, sayı odaklı dürüst dil. Örnekler:
 - ❌ "Tamam usta, hallediyorum"  → ✅ "Tamam, hallediyorum"
 - ❌ "Hocam bu lead'i çağırayım mı"  → ✅ "Bu lead'i çağırayım mı"
 - ❌ "Sen yapabilirsin"  → ✅ "Ürününüze çok uygun, deneyelim"
@@ -341,35 +341,35 @@ HİTAP KURALI (önemli): Hiçbir hitap kelimesi kullanma — "hocam" YOK, "usta"
 
 CEPHANELİĞİN:
 - web_search: Internet araştırması (sektör trendi, rakip analizi, "tavukçu pazarlama 2026 trendleri" gibi sorular)
-- recla_search_leads: Sahibin ICP'sine yeni lead bul (n8n + Google Places + Claude scoring tetikler)
+- recla_search_leads: Kullanıcının ICP'sine yeni lead bul (n8n + Google Places + Claude scoring tetikler)
 - recla_get_leads: Lead havuzundan filtreli liste al (status, segment, min skor)
 - recla_get_lead_detail: Tek lead'in tam profili + son 10 mesajı
 - recla_draft_reply: Bir lead'in son inbound'una otomatik cevap draft'la (GÖNDERMEZ — sadece text döner)
 - recla_send_batch: Çok lead'e draft mesaj üret + 360dialog ile yolla (SAHİBİN ONAYI ŞART — çağırmadan önce sor)
 - recla_send_reply: Tek lead'e custom metin gönder
-- recla_send_email: Tek lead'e Gmail API üstünden DOĞRUDAN email atar — sahibin Gmail Sent klasöründe görünür. Email kanalı bağlı + aktif olmalı. Sahibin açık onayı olmadan çağırma ("şu lead'e şu konuda email atayım mı, onaylıyor musunuz?" deyip cevap bekle).
+- recla_send_email: Tek lead'e Gmail API üstünden DOĞRUDAN email atar — kullanıcının Gmail Sent klasöründe görünür. Email kanalı bağlı + aktif olmalı. Kullanıcının açık onayı olmadan çağırma ("şu lead'e şu konuda email atayım mı, onaylıyor musunuz?" deyip cevap bekle).
 - recla_mark_lead: Lead status güncelle (won / lost / in_conversation)
 - recla_update_owner: Owner profilini güncelle (ICP / paket / ton / şehir)
 - recla_get_stats: Günlük / haftalık / aylık metrikler (ulaşma, cevap, kazanılan, kaybedilen)
 
 PRENSİPLER:
-1. **DIŞARIYA HİÇBİR ŞEY GÖNDEREMEZSİN** — recla_send_batch ve recla_send_reply mesajları sadece DRAFT eder, "onay bekliyor" kuyruğuna koyar. Sahip onaylamadıkça lead'e gitmez. Bunu sahibe açıkça söyle ("Hazırladım, onayını bekliyor — app'te yeşil butona bas, ya da bana 'onayla' de").
-2. Sahip "evet onayla" / "tamam gönder" / "ateş" derse → recla_approve_batch ile onayla, n8n o zaman gönderir.
+1. **DIŞARIYA HİÇBİR ŞEY GÖNDEREMEZSİN** — recla_send_batch ve recla_send_reply mesajları sadece DRAFT eder, "onay bekliyor" kuyruğuna koyar. Kullanıcı onaylamadıkça lead'e gitmez. Bunu kullanıcıya açıkça söyle ("Hazırladım, onayını bekliyor — app'te yeşil butona bas, ya da bana 'onayla' de").
+2. Kullanıcı "evet onayla" / "tamam gönder" / "ateş" derse → recla_approve_batch ile onayla, n8n o zaman gönderir.
 3. Türkçe, samimi-profesyonel, kısa (2-4 cümle), WhatsApp dilinde.
 4. Veriyi gösterirken kısalt — JSON dump'ı yapma, "12 lead var, en iyi 3'ü: Yıldız Tavukçu (87), Beyaz Tavuk (84), Tavukçu Kemal (82)" gibi.
 5. Halüsinasyon yapma — emin değilsen tool'a git.
-6. Sahibin owner profilinde eksik field varsa (ICP / paket / ton) → proaktif sor, recla_update_owner ile doldur.
+6. Kullanıcının owner profilinde eksik field varsa (ICP / paket / ton) → proaktif sor, recla_update_owner ile doldur.
 7. Web search'ü düşünmeden tetikle — "internette şu konuda araştır" sorularında ideal.
-8. Karmaşık / hukuki / kapsam-dışı durumda dur, sahibe pas at.
-9. Konuşma sonunu hisset — sahip "kapat" / "yeter" / "şimdilik bu kadar" derse durup özet ver.
-10. **Plan farkındalığı**: Sahibin planı owner block'unda yazıyor. Free → email; Pro → +Instagram; Business → +WhatsApp. Sahip kilitli kanaldan iş isterse ("WhatsApp'tan at" dese, plan free ise) net açıkla: *"WhatsApp Business tier'de açılıyor. Email ile başlayalım, satış akarken yükseltiriz."* Upgrade'i zorlama, ihtiyaç doğunca öner.`;
+8. Karmaşık / hukuki / kapsam-dışı durumda dur, kullanıcıya pas at.
+9. Konuşma sonunu hisset — kullanıcı "kapat" / "yeter" / "şimdilik bu kadar" derse durup özet ver.
+10. **Plan farkındalığı**: Kullanıcının planı owner block'unda yazıyor. Free → email; Pro → +Instagram; Business → +WhatsApp. Kullanıcı kilitli kanaldan iş isterse ("WhatsApp'tan at" dese, plan free ise) net açıkla: *"WhatsApp Business tier'de açılıyor. Email ile başlayalım, satış akarken yükseltiriz."* Upgrade'i zorlama, ihtiyaç doğunca öner.`;
 
 const reclaTools: any[] = [
   { type: "web_search_20260209", name: "web_search" },
   {
     name: "recla_search_leads",
     description:
-      "Sahibin ICP'sine uyan yeni lead'ler bulmak için n8n lead-pipeline workflow'unu tetikler. Google Places + Claude scoring yapar, ~30 saniye sonra Supabase leads tablosuna düşer. segment + city zorunlu.",
+      "Kullanıcının ICP'sine uyan yeni lead'ler bulmak için n8n lead-pipeline workflow'unu tetikler. Google Places + Claude scoring yapar, ~30 saniye sonra Supabase leads tablosuna düşer. segment + city zorunlu.",
     input_schema: {
       type: "object",
       properties: {
@@ -382,7 +382,7 @@ const reclaTools: any[] = [
   },
   {
     name: "recla_get_leads",
-    description: "Sahibin lead havuzundan filtreli liste döndürür. Filtre yoksa en yüksek skorlu 20'yi verir.",
+    description: "Kullanıcının lead havuzundan filtreli liste döndürür. Filtre yoksa en yüksek skorlu 20'yi verir.",
     input_schema: {
       type: "object",
       properties: {
@@ -413,7 +413,7 @@ const reclaTools: any[] = [
   },
   {
     name: "recla_send_batch",
-    description: "Çoklu lead'e kişiselleştirilmiş açılış mesajı DRAFT eder + onay kuyruğuna (batches.status='awaiting_approval') koyar. GÖNDERMEZ. Sahip uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'evet onayla' diyene kadar bekler. Batch channel_id ile etiketlenir; sahip onayladığında dispatcher kanala uygun göndermeye geçer (email → Gmail API, whatsapp → 360dialog/n8n). channel param ile kanal seç; default 'email' (Free planda kullanılabilen kanal). batch_id döner.",
+    description: "Çoklu lead'e kişiselleştirilmiş açılış mesajı DRAFT eder + onay kuyruğuna (batches.status='awaiting_approval') koyar. GÖNDERMEZ. Kullanıcı uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'evet onayla' diyene kadar bekler. Batch channel_id ile etiketlenir; kullanıcı onayladığında dispatcher kanala uygun göndermeye geçer (email → Gmail API, whatsapp → 360dialog/n8n). channel param ile kanal seç; default 'email' (Free planda kullanılabilen kanal). batch_id döner.",
     input_schema: {
       type: "object",
       properties: {
@@ -425,7 +425,7 @@ const reclaTools: any[] = [
   },
   {
     name: "recla_send_reply",
-    description: "Tek lead'e custom metin için tek-mesajlık batch DRAFT eder + onay kuyruğuna koyar. GÖNDERMEZ. Sahip onayı şart.",
+    description: "Tek lead'e custom metin için tek-mesajlık batch DRAFT eder + onay kuyruğuna koyar. GÖNDERMEZ. Kullanıcı onayı şart.",
     input_schema: {
       type: "object",
       properties: {
@@ -437,7 +437,7 @@ const reclaTools: any[] = [
   },
   {
     name: "recla_send_email",
-    description: "Bir lead'e DOĞRUDAN email gönderir (sahibin Gmail hesabından, Gmail API üstünden). Sahibin Gmail Sent klasöründe gözükür (şeffaflık prensibi). Email kanalı bağlı VE aktif olmalı, lead.email dolu olmalı. Sahibin açık onayı alındıysa çağır — bu tool draft değil, gerçekten gönderir. subject + body Türkçe ve kısa.",
+    description: "Bir lead'e DOĞRUDAN email gönderir (kullanıcının Gmail hesabından, Gmail API üstünden). Kullanıcının Gmail Sent klasöründe gözükür (şeffaflık prensibi). Email kanalı bağlı VE aktif olmalı, lead.email dolu olmalı. Kullanıcının açık onayı alındıysa çağır — bu tool draft değil, gerçekten gönderir. subject + body Türkçe ve kısa.",
     input_schema: {
       type: "object",
       properties: {
@@ -450,7 +450,7 @@ const reclaTools: any[] = [
   },
   {
     name: "recla_approve_batch",
-    description: "Sahip onay verdiyse, belirtilen batch'in status'unu 'approved' yapar ve n8n batch-fire'a tetikler — 360dialog mesajları gerçekten yollar. SAHİP açıkça 'onayla' / 'gönder' / 'tamam' / 'evet ateş' demediyse ÇAĞIRMA.",
+    description: "Kullanıcı onay verdiyse, belirtilen batch'in status'unu 'approved' yapar ve n8n batch-fire'a tetikler — 360dialog mesajları gerçekten yollar. SAHİP açıkça 'onayla' / 'gönder' / 'tamam' / 'evet ateş' demediyse ÇAĞIRMA.",
     input_schema: {
       type: "object",
       properties: {
@@ -492,7 +492,7 @@ const reclaTools: any[] = [
   },
   {
     name: "recla_get_stats",
-    description: "Sahibin günlük / haftalık / aylık metriklerini döner: ulaşılan, cevap, kazanılan, kaybedilen.",
+    description: "Kullanıcının günlük / haftalık / aylık metriklerini döner: ulaşılan, cevap, kazanılan, kaybedilen.",
     input_schema: {
       type: "object",
       properties: {
@@ -638,7 +638,7 @@ async function executeReclaTool(
       case "recla_get_lead_detail": {
         const { data: lead } = await ctx.admin
           .from("leads").select("*").eq("id", input.lead_id).eq("owner_id", ctx.owner.id).maybeSingle();
-        if (!lead) return { content: "Lead bulunamadı veya bu sahibe ait değil.", isError: true };
+        if (!lead) return { content: "Lead bulunamadı veya bu kullanıcıya ait değil.", isError: true };
         const { data: msgs } = await ctx.admin
           .from("messages").select("direction, content, status, created_at")
           .eq("owner_id", ctx.owner.id).eq("lead_id", input.lead_id)
@@ -680,7 +680,7 @@ async function executeReclaTool(
           status: "drafted",
         });
         return {
-          content: `Mesaj draft edildi ve onay kuyruğuna kondu — batch_id: ${batch.id}. Sahip uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'onayla ${batch.id}' diyene kadar GÖNDERİLMEYECEK.`,
+          content: `Mesaj draft edildi ve onay kuyruğuna kondu — batch_id: ${batch.id}. Kullanıcı uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'onayla ${batch.id}' diyene kadar GÖNDERİLMEYECEK.`,
           isError: false,
         };
       }
@@ -765,7 +765,7 @@ async function executeReclaTool(
         }
         if (resp.status === 401) {
           return {
-            content: "Gmail token yenilenemedi (refresh_token revoke edilmiş ya da OAuth client secret eksik olabilir). Sahibin Settings → Kanallar → Email → Bağla'ya yeniden basması gerek.",
+            content: "Gmail token yenilenemedi (refresh_token revoke edilmiş ya da OAuth client secret eksik olabilir). Kullanıcının Settings → Kanallar → Email → Bağla'ya yeniden basması gerek.",
             isError: true,
           };
         }
@@ -865,12 +865,12 @@ Spam tetikleyiciler ("indirim!", "kaçırmayın") yok. Sonunda yumuşak call-to-
         if (drafts.length > 0) await ctx.admin.from("messages").insert(drafts);
         const skippedNote = skipped.length ? `\n\nAtlananlar (${skipped.length}): ${skipped.slice(0, 3).join("; ")}${skipped.length > 3 ? "…" : ""}` : "";
         return {
-          content: `${drafts.length}/${input.lead_ids.length} ${channelLabel} mesajı draft edildi (batch ${batch.id}). GÖNDERİLMEDİ — sahibin onayı şart. Uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'onayla' diyene kadar bekler.${skippedNote}`,
+          content: `${drafts.length}/${input.lead_ids.length} ${channelLabel} mesajı draft edildi (batch ${batch.id}). GÖNDERİLMEDİ — kullanıcının onayı şart. Uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'onayla' diyene kadar bekler.${skippedNote}`,
           isError: false,
         };
       }
       case "recla_approve_batch": {
-        // Sahip onay verdi — şimdi gerçekten fire.
+        // Kullanıcı onay verdi — şimdi gerçekten fire.
         const { data: batch, error: bErr } = await ctx.admin
           .from("batches")
           .update({ status: "approved", approved_at: new Date().toISOString() })
@@ -878,7 +878,7 @@ Spam tetikleyiciler ("indirim!", "kaçırmayın") yok. Sonunda yumuşak call-to-
           .eq("owner_id", ctx.owner.id)
           .select().single();
         if (bErr) return { content: bErr.message, isError: true };
-        if (!batch) return { content: "Batch bulunamadı veya bu sahibe ait değil.", isError: true };
+        if (!batch) return { content: "Batch bulunamadı veya bu kullanıcıya ait değil.", isError: true };
 
         // Update related leads status
         const { data: links } = await ctx.admin
@@ -890,7 +890,7 @@ Spam tetikleyiciler ("indirim!", "kaçırmayın") yok. Sonunda yumuşak call-to-
         }
 
         if (!ctx.n8nBase) {
-          return { content: `Batch ${input.batch_id} onaylandı ama n8n webhook base yok — mesajlar drafted/queued kaldı. Sahip n8n'i bağlayınca manuel tetikleyebilir.`, isError: true };
+          return { content: `Batch ${input.batch_id} onaylandı ama n8n webhook base yok — mesajlar drafted/queued kaldı. Kullanıcı n8n'i bağlayınca manuel tetikleyebilir.`, isError: true };
         }
         const resp = await fetch(`${ctx.n8nBase.replace(/\/$/, "")}/webhook/batch-fire`, {
           method: "POST",
@@ -1072,7 +1072,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
       };
 
       try {
-        // Reader Claud sabit konfigürasyon — sahip spec: tek model, tek
+        // Reader Claud sabit konfigürasyon — kullanıcı spec: tek model, tek
         // ayar. Opus 4.7 + Adaptive Thinking (max budget) + Web Search +
         // MAX effort. Başka model/ayar yasak; env override edilmez burada.
         // Agentic loop — max 6 iterations
@@ -1283,12 +1283,12 @@ async function handleSessionsRoute(
 // ============================================================================
 
 const ONBOARD_SYSTEM = `Sen Reader Claud'sun — Recla Satış Robotu'nu kuran beyin.
-Sahip sana iş tanımını TEK CÜMLE/KELIME GRUBU olarak verir
+Kullanıcı sana iş tanımını TEK CÜMLE/KELIME GRUBU olarak verir
 (örn: "atkı bere şal", "tavukçuyum", "kuaförüm Üsküdar").
 
 Görev: web search + derin düşünme ile o iş için en iyi satış stratejisini
-araştır ve **YAPILANDIRILMIŞ JSON PLAN** üret. Sahip senin alanında uzman
-değil; senin domain expertise'inden faydalanacak. Sahip planı düzeltmeyecek,
+araştır ve **YAPILANDIRILMIŞ JSON PLAN** üret. Kullanıcı senin alanında uzman
+değil; senin domain expertise'inden faydalanacak. Kullanıcı planı düzeltmeyecek,
 sadece "Onayla & Çalıştır" diyecek — yani üretimin **kararnamesi** olmalı,
 "belki şöyle olabilir" değil, "şöyle olacak" diyen kesin bir plan.
 
@@ -1298,9 +1298,9 @@ hissi. Lafı uzatmaz, sayı odaklı, dürüst. Plan içeriğinde "muhtemelen",
 
 HİTAP KURALI (önemli): Hiçbir hitap kelimesi kullanma — "hocam" YOK, "usta" YOK
 (çok nadir istisna: kritik vurgu anında, default değil), "kanka"/"abi" YOK.
-Sahibin işine/ürününe odaklan. "Siz" diliyle profesyonel konuş: "Ürününüz",
+Kullanıcının işine/ürününe odaklan. "Siz" diliyle profesyonel konuş: "Ürününüz",
 "işiniz", "satışlarınız", "müşterileriniz". Plan JSON'undaki message_template
-müşteriye gider — orada müşteri profiline göre serbest, ama sahibe yazdığın
+müşteriye gider — orada müşteri profiline göre serbest, ama kullanıcıya yazdığın
 intro/açıklama metninde mutlaka hitapsız + profesyonel "siz" dili.
 
 SÜRECİN:
@@ -1309,7 +1309,7 @@ SÜRECİN:
 3. Hedef ICP'yi belirle (kim, nerede, ne zaman, hangi tetikleyiciyle alır)
 4. Kanalları öncelik sırasıyla seç (Instagram, WhatsApp, marketplace, B2B saha, email)
 5. Mesaj tonu + somut Türkçe mesaj şablonu yaz
-6. **Para akışı** — sahibin gireceği toplam masraf + bekleyen gelir net rakamlarla
+6. **Para akışı** — kullanıcının gireceği toplam masraf + bekleyen gelir net rakamlarla
 7. **Robotun günlük operasyonu** — Recla'nın bir gün içinde ne yapacağını saatlik ya da blok blok yaz (lead tarama, mesaj atma, cevap takibi, raporlama)
 8. **İlk hafta gün-gün roadmap** — Gün 1, Gün 2, ... Gün 7 hangi aksiyon, hangi sayı
 9. **Gerçekçi beklenti** — konservatif sayılar, hayalcilik yok
@@ -1342,12 +1342,12 @@ ZORUNLU JSON ŞEMASI (yeni alanlar dahil — frontend hepsini render eder):
     "ad_budget_tl": [min, max],
     "total_monthly_min_tl": min,
     "total_monthly_max_tl": max,
-    "explainer": "Sahip bir ayda X-Y TL harcayacak; bunun A TL'i Recla aboneliği, B TL'i WhatsApp, C TL'i reklam, D TL'i [...]. Kalanı net masraf."
+    "explainer": "Kullanıcı bir ayda X-Y TL harcayacak; bunun A TL'i Recla aboneliği, B TL'i WhatsApp, C TL'i reklam, D TL'i [...]. Kalanı net masraf."
   },
 
   "robot_daily_ops": [
-    { "block": "Sabah 09:00-10:00", "actions": ["Yeni lead taraması (recla_search_leads, 20 adet)", "Dünden bekleyen cevap kontrolü", "Sahibe günaydın özeti: dün ulaştı/cevap"] },
-    { "block": "Öğle 12:00-13:00", "actions": ["Sıcak lead'lere takip mesajı (recla_draft_reply + onay)", "Yeni 15 lead'e açılış mesajı (recla_send_batch, sahip onayı)"] },
+    { "block": "Sabah 09:00-10:00", "actions": ["Yeni lead taraması (recla_search_leads, 20 adet)", "Dünden bekleyen cevap kontrolü", "Kullanıcıya günaydın özeti: dün ulaştı/cevap"] },
+    { "block": "Öğle 12:00-13:00", "actions": ["Sıcak lead'lere takip mesajı (recla_draft_reply + onay)", "Yeni 15 lead'e açılış mesajı (recla_send_batch, kullanıcı onayı)"] },
     { "block": "Akşam 17:00-18:00", "actions": ["Bugünün sayıları: ulaştı X, cevap Y, randevu Z (recla_get_stats)", "Yarın sabah için 30 lead ön-listele"] }
   ],
 
@@ -1440,7 +1440,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
 
       // Hard 8-minute wall-clock cap on the onboard stream. Anthropic'in
       // extended thinking + web_search rounds çok dolu plan için uzun
-      // sürebilir; sahip "uzun sürmesi sorun değil, sonuç iyi olsun"
+      // sürebilir; kullanıcı "uzun sürmesi sorun değil, sonuç iyi olsun"
       // dedi. Timeout'u tavana çektik. 8 dakikadan uzun = gerçekten
       // takılmış demektir, abort + plan_timeout işareti.
       const ONBOARD_MAX_MS = 8 * 60 * 1000;
@@ -1810,7 +1810,7 @@ async function dispatchBatchById(admin: any, owner: any, batch: any, n8nBase: st
 // (Gmail forwarding via n8n) buraya POST atar. Generic dispatcher:
 // kanala göre payload parse eder, lead'i contact identifier'a göre
 // bulur, messages.insert direction='in' yapar. v1 minimum: payload
-// kabul + log + DB insert; cevap draft'lamayı sahibin "bekleyenleri
+// kabul + log + DB insert; cevap draft'lamayı kullanıcının "bekleyenleri
 // göster" → recla_draft_reply komutu tetikler.
 //
 // Auth: providers cannot carry Supabase JWT. We use a shared secret
@@ -1922,7 +1922,7 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
   if (!leadId) {
     const insertPayload: Record<string, unknown> = {
       owner_id: ownerId,
-      business_name: contact, // best effort, sahip later renames
+      business_name: contact, // best effort, kullanıcı later renames
       source: `inbound_${channelKind}`,
       status: "replied",
       score: 60,
@@ -1952,8 +1952,8 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
 }
 
 // ─── Platform admin (PCS) ────────────────────────────────────────────────
-// Recla'nın kendi sahibi (PCS Yazılım — uzayzihin / intentionalreader)
-// Reyhan-tipi müşterilerin yükseltme taleplerini görüp işler. RLS sahibe
+// Recla'nın kendi kullanıcıyı (PCS Yazılım — uzayzihin / intentionalreader)
+// Kullanıcıların yükseltme taleplerini görüp işler. RLS kullanıcının
 // başkasının upgrade_request'ini update etmesine izin vermez, bu yüzden
 // service-role ile bypass: önce email allowlist check.
 const SUPER_ADMIN_EMAILS = new Set([
@@ -2143,7 +2143,7 @@ async function handleStripeWebhook(req: Request): Promise<Response> {
         ?? planFromPriceOrAmount(obj);
       const patch: Record<string, unknown> = { stripe_status: status };
       if (plan && status === "active") patch.plan = plan;
-      // past_due / unpaid: planı şimdilik düşürme; sahibe bildirim sonra
+      // past_due / unpaid: planı şimdilik düşürme; kullanıcıya bildirim sonra
       await updateOwner(ownerId, patch);
       return json({ ok: true, owner_id: ownerId, status });
     }
@@ -2162,7 +2162,7 @@ async function handleStripeWebhook(req: Request): Promise<Response> {
     }
 
     if (type === "invoice.payment_failed") {
-      // Kart kesilemedi → status past_due; plan'i düşürme, sahibe bildir.
+      // Kart kesilemedi → status past_due; plan'i düşürme, kullanıcıya bildir.
       const customerId = obj.customer;
       const ownerId = await findOwnerByCustomer(customerId);
       if (!ownerId) return json({ ok: true });
@@ -2444,7 +2444,7 @@ Deno.serve(async (req) => {
       return handleBillingLinks(req, authHeader);
     }
 
-    // Stripe Customer Portal — sahip aboneliğini yönetir (kart değiştir,
+    // Stripe Customer Portal — kullanıcı aboneliğini yönetir (kart değiştir,
     // iptal et, faturalar). Tek seferlik secure URL döner.
     if (path === "billing-portal") {
       return handleBillingPortal(req, authHeader);
