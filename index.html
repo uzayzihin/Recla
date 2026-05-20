@@ -2264,7 +2264,9 @@ async function loadSessionIntoHome(sessionId){
         stream.appendChild(note);
       }
     }
-    stream.scrollTop = stream.scrollHeight;
+    // Eski session yüklemesinde en üste scroll — sahip kendi mesajıyla
+    // başlasın, uzun Reader Claud cevabı altında kendi mesajını kaybetmesin.
+    stream.scrollTop = 0;
   } catch (e) {
     console.warn("[recla] loadSessionIntoHome failed", e);
   }
