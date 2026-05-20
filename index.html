@@ -2193,17 +2193,23 @@ async function loadSessionIntoHome(sessionId){
     const { messages } = await reclaApi(`/chat/sessions/${sessionId}`);
     if (!messages || messages.length === 0) return;
     hero?.classList.add("is-collapsed");
+    const _tsTitle = (iso) => {
+      if (!iso) return '';
+      try { return new Date(iso).toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return ''; }
+    };
     for (const m of messages) {
       if (m.role === "user" && m.content) {
         const b = document.createElement("div");
         b.className = "rc-bub rc-u";
         b.textContent = m.content;
+        if (m.created_at) { b.dataset.ts = m.created_at; b.title = _tsTitle(m.created_at); }
         stream.appendChild(b);
       } else if (m.role === "assistant" && m.content) {
         const b = document.createElement("div");
         b.className = "rc-bub rc-a";
         b.dataset.role = "assistant";
         b.dataset.raw = m.content;
+        if (m.created_at) { b.dataset.ts = m.created_at; b.title = _tsTitle(m.created_at); }
         const av = document.createElement("span");
         av.className = "rc-bub__avatar";
         av.setAttribute("aria-hidden", "true");
@@ -6776,6 +6782,10 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     const div = document.createElement('div');
     div.className = `rc-bub rc-${role === 'user' ? 'u' : 'a'}`;
     if (opts.placeholder) div.dataset.placeholder = '1';
+    // Zaman damgası — hover'da bubble altında subtle gözükür
+    const tsRaw = opts.created_at ? new Date(opts.created_at) : new Date();
+    div.dataset.ts = tsRaw.toISOString();
+    div.title = tsRaw.toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
     // Assistant bubbles: markdown render. User bubbles: plain text
     // (kullanıcı ne yazarsa öyle, accident XSS yok).
     if (role === 'assistant') {
