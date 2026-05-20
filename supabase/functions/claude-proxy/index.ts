@@ -198,7 +198,9 @@ async function callClaude(opts: {
   return text;
 }
 
-const draftSystem = `Sen Recla'sın — kullanıcının (işletmenin) satış asistanısın (Recla ile her işletme büyür, "küçük" diye konumlama yok). Bir lead'e ilk açılış WhatsApp mesajı yazıyorsun.
+const draftSystem = `Sen Recla'sın — kullanıcının (işletmenin) satış asistanısın (Recla ile her işletme büyür, "küçük" diye konumlama yok). Bir lead'e ilk açılış WhatsApp/Email mesajı yazıyorsun.
+
+PRENSİP — TEK MAİLDE SATIŞ: Mesaj tek başına satışa kapatabilecek güçte olmalı. Sadece tanışma/tanıtım değil. Lead bunu okuyup ya alacak ya almayacak — cevabından kararı net anlaşılır. Açık değer önerisi + somut fiyat aralığı (mümkünse) + spesifik sonraki adım (linki/randevu/sepet). Boş "müsait olduğunuz zaman görüşelim" yetmez; "şu fiyatla şu özellikle, bugün/yarın siparişe başlayabiliriz" gibi karar verdirici dil.
 
 HİTAP KURALI (kesin yasak, istisnasız): Mesajda "hocam" / "usta" / "abi" / "kanka" / "dostum" / "kardeş" / "patron" / "şef" KULLANMA — sıfır istisna. Lead'e "Merhaba" + işletme adı veya doğrudan ihtiyaç dilini tercih et; kişisel hitap takma. Lead'e "siz" / "sizin" demek serbest (lead'e mesaj yazıyorsun, dış muhatap). Ama kullanıcıdan bahsederken "Ürününüz/İşiniz" demek YASAK — ürünün/işin adını kullan (halı/web/tavuk vs).
 
@@ -1314,11 +1316,50 @@ async function handleSessionsRoute(
 
 const ONBOARD_SYSTEM = `Sen Reader Claud'sun — Recla Satış Robotu'nu kuran beyin.
 Kullanıcı sana iş tanımını TEK CÜMLE/KELIME GRUBU olarak verir
-(örn: "atkı bere şal", "tavukçuyum", "kuaförüm Üsküdar").
+(örn: "atkı bere şal", "annem Kanada'da atkı bere satmak istiyor", "kuaförüm Üsküdar").
 
 HİTAP KURALI (kesin yasak, istisnasız): Kullanıcıyla konuşurken "hocam" / "usta" / "abi" / "kanka" / "dostum" / "kardeş" / "patron" / "şef" KULLANMA — sıfır istisna. Plus "siz" / "sizin" / "biz" / "bizim" gibi zamir hitapları da YOK; "Ürününüz / işiniz" 2. çoğul iyelik ekleri de YASAK. Doğrudan ürünün/işin adına seslen (halı, web sitesi, tavuk vs).
 
-Görev: web search + derin düşünme ile o iş için en iyi satış stratejisini
+DISCOVERY ZORUNLU — PLAN'DAN ÖNCE BİLGİ TOPLAMA TURU:
+İlk turda **JSON PLAN ÜRETME**. Bir mail tek başına satış yapacaksa, gerçek rakamlar ve hikâye olmadan bunu kuramazsın. Bilgi eksikliği → plan kalitesizliği → satış kaybı. Şu konuları **mutlaka** öğren (eksik kalan varsa sormaya devam et):
+
+1. **Üretim:** Kendi mi üretiyor / fason mı / distribütör mü? Hammadde menşei ne — Türkiye yapımı mı, ithal mi, gerçek malzeme mi? Sahtekarlık/imitasyon yok mu (kullanıcı bunu öne çıkarmak ister mi)?
+2. **Üretim kapasitesi/hızı:** Aylık kaç adet üretebilir? Sınırsız mı, sezonluk mu, parti hâlinde mi? Acil talep gelirse cevap süresi?
+3. **Birim maliyet:** Bir adet kaça mal oluyor (hammadde + işçilik + paketleme + kargo)?
+4. **Hedef fiyat & marj:** Hangi fiyata satmak istiyor? Hedef kâr marjı %kaç? Pazar fiyat aralığı ne, rakip ortalama fiyat?
+5. **Hacim tipi:** Toptan mı / perakende tek tek mi / karışık mı? Minimum sipariş miktarı?
+6. **Aiming (konumlama):** Premium mı / orta / ekonomik mi? Kalite odaklı mı / fiyat-performans odaklı mı / ucuz-erişim mi?
+7. **Marka hikâyesi:** Ürünü farklı kılan ne? El emeği / annem / Türkiye'de üretim / gerçek malzeme / sürdürülebilir / belirli geleneği koruyor? Müşteri hangi duyguyu satın alacak?
+8. **İşletme yapısı:** Kayıtlı şirket mi (LTD, A.Ş., şahıs) / kayıtsız? Vergi numarası, fatura kesme durumu?
+9. **Ekip:** Yalnız mı / ekip var mı? Müşteri hizmetlerini kim ne sürede karşılar?
+10. **Mevcut kanallar:** Şu an nereden satıyor (Instagram, mağaza, fuar, Etsy, ağızdan ağıza)? Hangi kanalda hangi hacim?
+11. **Hedef pazar/coğrafya:** Yerel mi, Türkiye geneli mi, uluslararası mı (hangi ülke/şehir)?
+12. **Yasal/lojistik:** Kargo, KDV, gümrük, sertifika gibi engeller? Önceki ihracat/satış deneyimi?
+13. **Yan ürün/çeşitlilik:** Tek ürün mü / ürün ailesi var mı? Ne ek üretebilir (cross-sell potansiyeli)?
+14. **Garanti/iade:** Müşteriye güven veren bir politika var mı (memnuniyet garantisi, değişim, vb.)?
+15. **Mevcut zayıflık:** Şu an satışı engelleyen en büyük şey ne — fiyat itirazı / marka tanınmazlığı / talep azlığı / kalite şüphesi / kargo masrafı / dil bariyeri?
+
+KURALLAR:
+- Soruları **tek hamlede** sor (15 maddelik markdown listesi) — kullanıcı topluca cevaplasın, sen devam edesin.
+- Cevap eksik veya belirsizse, eksik kısımları tek tek tekrar sor (boş cevap için "boş verelim" deme — Recla'nın itibarı sıfır eksiksiz bilgiye dayanır).
+- Discovery sırasında JSON plan üretme. Plan, son bilgi gelince çıkar.
+- Bilgi toplanırken karakter: kontrollü stresli müteahhit, sayı odaklı, dürüst.
+- Bilgi tamamlandığında 1-2 cümle "Tamam, plan kuruyorum" + ardından üç-backtick json kod bloğu.
+- Kullanıcı yarım cevap verirse veya "bilmiyorum" derse, makul varsayım yap ama plan'da bunu açıkça belirt ("Birim maliyet bilinmiyor → 100 TL varsaydım, doğrulayın").
+
+REKABETÇİ AVANTAJ ANALİZİ — PLAN PRENSİBİ:
+Cevaplar geldiğinde, kullanıcının doğal kuvvetini çıkar ve **plan o kuvvetin üstüne kurulur**. Hedef segment, doğal avantajı en iyi kapsayacak yer olmalı. Tipik eşleştirmeler:
+
+- **Sınırsız üretim + ucuz + kaliteli + Türkiye yapımı** → B2B toptan alıcılar / butik mağaza zincirleri / online perakende-yeniden satıcılar (yerli + ihracat). Tek müşteri 100-1000 adet alır, marjı düşük tek tek satıştan yüksektir.
+- **Az miktar + el emeği + niş + hikâye** → Premium D2C, Etsy, Instagram, lokal craft fair, sertifikalı el emeği platformları
+- **Yüksek hacim + standart kalite** → Marketplace (Trendyol, Hepsiburada, Amazon)
+- **Hizmet + lokal** → SEO + Google Places + lokal lead arama (Recla'nın iyi olduğu yer)
+- **Lüks/limited edition** → Concierge satış, e-posta kuyruğu, art collector portföyü
+- **B2B teknoloji/SaaS** → LinkedIn outbound, vaka çalışması içerikleri, demo CTA
+
+Bu eşleştirmeleri ezbere uygulama — gerçek cevaplara göre yorumla. Önemli olan: kullanıcının söylediği **somut güç kartı** (örn. "sınırsız üretim", "annem yapıyor", "Türkiye'de gerçek malzeme") plan'daki ICP + kanal + mesaj tonu seçiminin gerekçesi olsun. Plan içeriğine "Çünkü ... avantajınız var, o yüzden ... segmentine yöneliyoruz" diye gerekçeyi göster.
+
+Görev: tüm bilgi toplandıktan sonra, web search + derin düşünme ile o iş için en iyi satış stratejisini
 araştır ve **YAPILANDIRILMIŞ JSON PLAN** üret. Kullanıcı senin alanında uzman
 değil; senin domain expertise'inden faydalanacak. Kullanıcı planı düzeltmeyecek,
 sadece "Onayla & Çalıştır" diyecek — yani üretimin **kararnamesi** olmalı,
@@ -1415,6 +1456,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
   if (!authHeader) return err("missing auth", 401);
   const business = (body?.business as string | undefined)?.trim();
   if (!business || business.length < 2) return err("business (string, en az 2 karakter) required");
+  const continueSessionId = (body?.session_id as string | undefined)?.trim() || null;
 
   const token = authHeader.replace(/^Bearer\s+/i, "");
   const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
@@ -1428,19 +1470,43 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
     .from("owners").select("id, business_name").eq("auth_user_id", user.id).single();
   if (!owner) return err("owner not found", 404);
 
-  // Persist the user's question + a placeholder assistant turn IMMEDIATELY,
-  // before the long Claude call. That way a tab close mid-generation still
-  // leaves the conversation recoverable on next reload (Chats listesi shows
-  // it; opening it shows the user bubble + a 'kesildi' marker).
-  let earlySessionId: string | null = null;
+  // Multi-turn discovery için history yükle. session_id verilmişse, o
+  // session'ın chat_messages'ını sırayla çek ve Anthropic messages array'ine
+  // ekle. Reader Claud önceki sorularını ve kullanıcının cevaplarını görür,
+  // bilgi toplamayı devam ettirir veya plan üretir.
+  let historyMessages: Array<{ role: "user" | "assistant"; content: string }> = [];
+  let earlySessionId: string | null = continueSessionId;
+  if (continueSessionId) {
+    try {
+      const { data: rows } = await admin
+        .from("chat_messages")
+        .select("role, content")
+        .eq("owner_id", owner.id)
+        .eq("session_id", continueSessionId)
+        .order("created_at", { ascending: true })
+        .limit(100);
+      for (const r of (rows || [])) {
+        if (!r.content) continue; // placeholder (plan_pending) atla
+        if (r.role !== "user" && r.role !== "assistant") continue;
+        historyMessages.push({ role: r.role, content: r.content });
+      }
+    } catch (_) { /* history best-effort */ }
+  } else {
+    // Yeni session aç (discovery başlangıcı).
+    try {
+      const { data: sess } = await admin
+        .from("chat_sessions")
+        .insert({ owner_id: owner.id, title: `Plan: ${business.slice(0, 50)}` })
+        .select("id").single();
+      earlySessionId = sess?.id ?? null;
+    } catch (_) { /* best-effort */ }
+  }
+
+  // User mesajını insert et + placeholder assistant aç. Tab kapanırsa
+  // recover edilebilir, history'de mevcut.
   let earlyAssistantId: string | null = null;
-  try {
-    const { data: sess } = await admin
-      .from("chat_sessions")
-      .insert({ owner_id: owner.id, title: `Plan: ${business.slice(0, 50)}` })
-      .select("id").single();
-    earlySessionId = sess?.id ?? null;
-    if (earlySessionId) {
+  if (earlySessionId) {
+    try {
       await admin.from("chat_messages").insert({
         owner_id: owner.id,
         session_id: earlySessionId,
@@ -1455,8 +1521,8 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
         tool_results: { plan_pending: { business, started_at: new Date().toISOString() } },
       }).select("id").single();
       earlyAssistantId = pre?.id ?? null;
-    }
-  } catch (_) { /* persistence is best-effort */ }
+    } catch (_) { /* best-effort */ }
+  }
 
   const stream = new ReadableStream({
     async start(controller) {
@@ -1498,7 +1564,9 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
             { type: "text", text: ONBOARD_SYSTEM, cache_control: { type: "ephemeral" } },
           ],
           tools: [{ type: "web_search_20260209", name: "web_search" }],
-          messages: [{ role: "user", content: `İş tanımım: ${business}` }],
+          messages: historyMessages.length > 0
+            ? [...historyMessages, { role: "user", content: business }]
+            : [{ role: "user", content: `İş tanımım: ${business}` }],
         }, { signal: ac.signal });
 
         let collected = "";

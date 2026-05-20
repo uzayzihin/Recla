@@ -7541,8 +7541,10 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       if (!session) throw new Error('Oturum yok — tekrar giriş yap.');
 
       const currentSessionId = (typeof reclaSessionId === 'function') ? reclaSessionId() : null;
+      // /onboard'a da session_id geçir — multi-turn discovery (Reader Claud
+      // önce soruyor, kullanıcı cevap veriyor, plan sonra çıkıyor).
       const reqBody = needsOnboarding
-        ? { business: text }
+        ? { business: text, session_id: currentSessionId }
         : { content: text, n8n_base: n8nBase, session_id: currentSessionId };
       const resp = await fetch(`${supaUrl.replace(/\/$/, '')}/functions/v1/claude-proxy/${endpoint}`, {
         method: 'POST',
