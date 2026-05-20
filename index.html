@@ -1276,6 +1276,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-ld__dir-tab{flex:1;background:transparent;border:0;color:var(--muted);padding:7px 10px;border-radius:7px;font:500 12px 'Inter',sans-serif;cursor:pointer;font-family:inherit;letter-spacing:.01em}
 #rc-drawer-sheet .rc-ld__dir-tab:hover{color:var(--ink)}
 #rc-drawer-sheet .rc-ld__dir-tab.is-active{background:var(--ink);color:var(--bg);font-weight:600}
+#rc-drawer-sheet .rc-ld__chan-select{margin-bottom:8px}
 
 /* Upgrade request modal (Pro/Business pilot manual billing) */
 #rc-upgrade-req{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-end;justify-content:center;animation:rcUpIn .25s ease;font-family:'Inter',system-ui,sans-serif}
@@ -3579,12 +3580,28 @@ async function showCustomersSheet(){
         <button class="rc-ld__dir-tab is-active" data-dir="in" type="button">← Müşteri cevap verdi</button>
         <button class="rc-ld__dir-tab" data-dir="out" type="button">→ Ben mesaj attım</button>
       </div>
+      <select class="rc-cust__input rc-ld__chan-select" data-msg-channel>
+        <option value="">Kanal: Otomatik (son kullanılan)</option>
+      </select>
       <textarea class="rc-cust__input rc-ld__textarea" data-msg-body placeholder="Müşteri ne yazdı? (Email/WA/IG'den kopyalayabilirsiniz)"></textarea>
       <div class="rc-cust__form-row">
         <button class="rc-cust__save" data-save-msg>Kaydet</button>
       </div>
       <div class="rc-cust__form-err" data-err hidden></div>
     `;
+
+    // Kanal dropdown'unu owner'ın bağlı kanallarıyla doldur
+    try {
+      const { data: ownerChans } = await sb.from('channels').select('id, type, identifier, status').eq('owner_id', owner.id);
+      const sel = body.querySelector('[data-msg-channel]');
+      const labels = { email: 'Email', whatsapp: 'WhatsApp', instagram: 'Instagram DM' };
+      for (const c of (ownerChans || [])) {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = `${labels[c.type] || c.type}${c.identifier ? ' · ' + c.identifier : ''}${c.status === 'connected' ? '' : ' (bağlı değil)'}`;
+        sel?.appendChild(opt);
+      }
+    } catch (_) {}
 
     body.querySelector('[data-back]').addEventListener('click', renderList);
     // Durum chip'leri — tıklayınca leads.status update + sheet refresh.
@@ -3672,12 +3689,19 @@ async function showCustomersSheet(){
       errBox.hidden = true;
       const txt = msgTa.value.trim();
       if (!txt) { errBox.textContent = 'Boş mesaj kaydedilmez.'; errBox.hidden = false; return; }
+      const chanSelect = body.querySelector('[data-msg-channel]');
+      const selectedChanId = chanSelect?.value || '';
       let channelId = null;
-      const lastChan = (msgs || []).slice().reverse().find(m => m.channel_id);
-      if (lastChan) channelId = lastChan.channel_id;
-      else {
-        const { data: anyChan } = await sb.from('channels').select('id').eq('owner_id', owner.id).limit(1).maybeSingle();
-        channelId = anyChan?.id || null;
+      if (selectedChanId) {
+        channelId = selectedChanId;
+      } else {
+        // Otomatik: son kullanılan kanal; yoksa ilk owner kanalı
+        const lastChan = (msgs || []).slice().reverse().find(m => m.channel_id);
+        if (lastChan) channelId = lastChan.channel_id;
+        else {
+          const { data: anyChan } = await sb.from('channels').select('id').eq('owner_id', owner.id).limit(1).maybeSingle();
+          channelId = anyChan?.id || null;
+        }
       }
       const { error } = await sb.from('messages').insert({
         owner_id: owner.id,
