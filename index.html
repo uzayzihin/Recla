@@ -7576,9 +7576,11 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     }
 
     const _needsOnb = !!(R.owner && (!R.owner.icp || String(R.owner.icp).trim() === ''));
-    // Onboard guard: a 5-letter "merhaba" never produces a useful plan
-    // and burns a few minutes of Opus + tool time. Refuse early.
-    if (_needsOnb && text.trim().length < 12) {
+    // Onboard guard: SADECE ilk turda — discovery cevapları için
+    // uygulanmaz. Mevcut bir session_id varsa (multi-turn devam),
+    // kısa cevap ("EVET", "BEKLE", "5K") meşru.
+    const _existingSid = (typeof reclaSessionId === 'function') ? reclaSessionId() : null;
+    if (_needsOnb && !_existingSid && text.trim().length < 12) {
       appendBubble('user', text);
       appendError("İş tanımınız çok kısa. En az 1-2 cümle yazın — ne sattığınız, kime sattığınız, nereden müşteri bulduğunuz. Örn: \"Teknopark'ta yazılım firması işletiyorum, esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum.\"", { retryable: false });
       input.value = '';
