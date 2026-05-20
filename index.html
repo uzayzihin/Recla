@@ -1486,6 +1486,8 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
    tonal chips on top of that pill. */
 .rc-comp{padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:var(--bg)}
 .rc-comp-inner{background:var(--surface);border-radius:24px;padding:10px 12px 8px;box-shadow:var(--shadow-pill,0 1px 2px rgba(26,23,20,.05),0 4px 12px rgba(26,23,20,.04))}
+.rc-comp.rc-drag-over{position:relative}
+.rc-comp.rc-drag-over::after{content:'📎 Bırak — görsel eklensin';position:absolute;inset:6px;border:2px dashed var(--gold,#B8893A);border-radius:18px;background:color-mix(in srgb,var(--gold,#B8893A) 12%,transparent);color:var(--gold,#B8893A);font:700 13px/1.2 'Inter',sans-serif;display:grid;place-items:center;pointer-events:none;z-index:2}
 .rc-att{margin-bottom:6px;animation:rcUpIn .18s ease}
 .rc-att__items{display:flex;gap:6px;flex-wrap:wrap}
 .rc-att__item{position:relative;width:56px;height:56px;border-radius:10px;overflow:hidden;background:var(--surface);border:1px solid var(--hairline-2)}
@@ -8156,29 +8158,30 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     }
     attInput?.click();
   });
-  attInput?.addEventListener('change', async (e) => {
-    const files = Array.from(e.target.files || []);
-    e.target.value = ''; // reset so same file can be re-picked
+  async function ingestFiles(files) {
     const R = window.RECLA;
     if (!R?.live || !R.supabase || !R.owner) {
       rcToast('Önce Google ile giriş yapın.', 'info');
       return;
     }
     for (const file of files) {
-      if (attachments.length >= 4) break;
+      if (attachments.length >= 4) {
+        rcToast('Bir mesajda en fazla 4 görsel ekleyebilirsiniz.', 'info');
+        break;
+      }
       if (!file.type.startsWith('image/')) {
-        rcToast(`"${file.name}" görsel değil, atlandı.`, 'info');
+        rcToast(`"${file.name || 'dosya'}" görsel değil, atlandı.`, 'info');
         continue;
       }
       if (file.size > 8 * 1024 * 1024) {
-        rcToast(`"${file.name}" 8MB'tan büyük, atlandı.`, 'error');
+        rcToast(`"${file.name || 'dosya'}" 8MB'tan büyük, atlandı.`, 'error');
         continue;
       }
       const slot = { uploading: true, url: '' };
       attachments.push(slot);
       renderAttachments();
       try {
-        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().slice(0, 5);
+        const ext = ((file.name || 'paste').split('.').pop() || 'jpg').toLowerCase().slice(0, 5);
         const path = `${R.owner.id}/chat-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
         const up = await R.supabase.storage.from('product-photos').upload(path, file, { upsert: false, contentType: file.type });
         if (up.error) throw up.error;
@@ -8193,7 +8196,51 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         rcToast('Görsel yüklenemedi: ' + (err?.message || err), 'error');
       }
     }
+  }
+  attInput?.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    await ingestFiles(files);
   });
+  // Clipboard paste — kullanıcı Ctrl+V / Cmd+V ile screenshot atarsa
+  // veya kopyalanmış görseli yapıştırırsa otomatik attach.
+  const composerInput = document.getElementById('composerInput');
+  composerInput?.addEventListener('paste', (e) => {
+    const items = Array.from(e.clipboardData?.items || []);
+    const imgs = items.filter(it => it.kind === 'file' && it.type.startsWith('image/'));
+    if (imgs.length === 0) return; // metin paste'ini bozma
+    e.preventDefault();
+    const files = imgs.map(it => it.getAsFile()).filter(Boolean);
+    if (files.length) ingestFiles(files);
+  });
+  // Drag-drop — composer'ın tamamı drop zone. dragover'da gold highlight.
+  const compForm = document.getElementById('rc-comp');
+  if (compForm) {
+    let dragDepth = 0;
+    compForm.addEventListener('dragenter', (e) => {
+      if (!Array.from(e.dataTransfer?.types || []).includes('Files')) return;
+      e.preventDefault();
+      dragDepth++;
+      compForm.classList.add('rc-drag-over');
+    });
+    compForm.addEventListener('dragover', (e) => {
+      if (!Array.from(e.dataTransfer?.types || []).includes('Files')) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+    });
+    compForm.addEventListener('dragleave', (e) => {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) compForm.classList.remove('rc-drag-over');
+    });
+    compForm.addEventListener('drop', (e) => {
+      const files = Array.from(e.dataTransfer?.files || []);
+      if (files.length === 0) return;
+      e.preventDefault();
+      dragDepth = 0;
+      compForm.classList.remove('rc-drag-over');
+      ingestFiles(files);
+    });
+  }
 })();
 </script>
 
