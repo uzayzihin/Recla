@@ -3977,10 +3977,35 @@ document.addEventListener("click", async (e) => {
   openUpgradeRequestModal(tier);
 });
 
-function openUpgradeRequestModal(targetTier) {
+async function openUpgradeRequestModal(targetTier) {
   const R = window.RECLA;
   const owner = R?.owner;
   if (!owner) { rcToast("Önce giriş yapın.", 'info'); return; }
+
+  // Önce Stripe Payment Link var mı kontrol et — varsa direkt Stripe'a yolla
+  // (otomatik ödeme + plan upgrade). Yoksa pilot manuel akış (upgrade_requests).
+  try {
+    const sb = R.supabase;
+    const supaUrl = localStorage.getItem('recla.supabase_url');
+    const supaKey = localStorage.getItem('recla.supabase_anon_key');
+    const { data: { session } } = await sb.auth.getSession();
+    const resp = await fetch(`${supaUrl.replace(/\/$/,'')}/functions/v1/claude-proxy/billing-links`, {
+      headers: {
+        'Authorization': `Bearer ${session.access_token}`,
+        'apikey': supaKey,
+      },
+    });
+    if (resp.ok) {
+      const links = await resp.json();
+      const url = links[targetTier];
+      if (url) {
+        // Stripe Checkout açılır — owner_id ve email zaten URL'de.
+        window.location.href = url;
+        return;
+      }
+    }
+  } catch (_) { /* fall through to manual modal */ }
+
   const tierLabel = ({ pro: "Pro ($19/ay)", business: "Business ($79/ay)" })[targetTier] || targetTier;
   const channelsLine = ({
     pro: "Email + Instagram DM",
@@ -4592,6 +4617,40 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 
   checkRoute();
   setTimeout(hydrate, 60);
+
+  // Stripe ödeme dönüşü: ?upgrade=success URL'i ile geldiğinde sahibe
+  // bildirim göster, ardından plan güncellemesini görmek için 4 sn
+  // sonra yeniden hydrate et (webhook async olabilir, ufak gecikmeli).
+  try {
+    const params = new URLSearchParams(location.search);
+    if (params.get('upgrade') === 'success') {
+      setTimeout(() => {
+        if (typeof window.rcToast === 'function') {
+          window.rcToast('Ödeme alındı, planınız aktifleştiriliyor… birkaç saniye.', 'success', { duration: 6000 });
+        }
+      }, 400);
+      setTimeout(() => {
+        try { hydrate(); } catch (_) {}
+      }, 4000);
+      // URL'i temizle (history.replaceState — sayfa yenilemeden)
+      try {
+        params.delete('upgrade');
+        const clean = location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash;
+        history.replaceState({}, '', clean);
+      } catch (_) {}
+    } else if (params.get('upgrade') === 'cancel') {
+      setTimeout(() => {
+        if (typeof window.rcToast === 'function') {
+          window.rcToast('Ödeme iptal edildi. İstediğiniz zaman tekrar deneyebilirsiniz.', 'info', { duration: 4000 });
+        }
+      }, 400);
+      try {
+        params.delete('upgrade');
+        const clean = location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash;
+        history.replaceState({}, '', clean);
+      } catch (_) {}
+    }
+  } catch (_) {}
 })();
 </script>
 

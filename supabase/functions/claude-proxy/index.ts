@@ -2011,6 +2011,179 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
   return err(`unknown admin resource: ${resource}`, 404);
 }
 
+// ─── Stripe webhook + billing links ──────────────────────────────────────
+// Ödeme tamamlandığında / iptal edildiğinde owners.plan'i otomatik
+// günceller. Iyzico hibrit ileride paralel endpoint olarak eklenir
+// (/iyzico-webhook), aynı owners kolonlarını günceller.
+//
+// owner_id Stripe'a 2 yolla aktarılır:
+//   1. checkout.session.completed event'inde `client_reference_id`
+//      (Payment Link URL'inde ?client_reference_id=<owner_id>).
+//   2. Subscription metadata'sında `owner_id` (Stripe Customer Portal
+//      üzerinden plan değişikliği için).
+// Webhook ikisini de denerse, ilkini bulunca durur.
+
+async function verifyStripeSignature(payload: string, sig: string, secret: string): Promise<boolean> {
+  // Stripe-Signature header: t=<timestamp>,v1=<hex>,v0=<deprecated>
+  try {
+    const parts = sig.split(",").map(p => p.split("="));
+    const t = parts.find(([k]) => k === "t")?.[1];
+    const v1 = parts.find(([k]) => k === "v1")?.[1];
+    if (!t || !v1) return false;
+    const signed = `${t}.${payload}`;
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      "raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+    );
+    const mac = await crypto.subtle.sign("HMAC", key, enc.encode(signed));
+    const hex = Array.from(new Uint8Array(mac)).map(b => b.toString(16).padStart(2, "0")).join("");
+    // Timing-safe compare
+    if (hex.length !== v1.length) return false;
+    let diff = 0;
+    for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ v1.charCodeAt(i);
+    return diff === 0;
+  } catch (_) { return false; }
+}
+
+function planFromPriceOrAmount(obj: any): "free" | "pro" | "business" | null {
+  // Stripe amount cents'te. Pro $19 → 1900, Business $79 → 7900.
+  // Fiyat kimliği değişebileceği için amount-based fallback.
+  const amount = obj?.amount_total ?? obj?.amount ?? obj?.plan?.amount;
+  if (typeof amount === "number") {
+    if (amount >= 7000) return "business";
+    if (amount >= 1500) return "pro";
+  }
+  // Metadata override
+  const meta = obj?.metadata?.target_plan;
+  if (meta === "pro" || meta === "business" || meta === "free") return meta;
+  return null;
+}
+
+async function handleStripeWebhook(req: Request): Promise<Response> {
+  if (req.method !== "POST") return err("POST required", 405);
+  const secret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
+  if (!secret) return err("STRIPE_WEBHOOK_SECRET missing", 500);
+
+  const sig = req.headers.get("stripe-signature") || "";
+  const body = await req.text();
+  const ok = await verifyStripeSignature(body, sig, secret);
+  if (!ok) return err("invalid signature", 401);
+
+  let event: any;
+  try { event = JSON.parse(body); } catch { return err("invalid json", 400); }
+
+  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  const type: string = event?.type || "";
+  const obj: any = event?.data?.object || {};
+
+  // Helper: owner satırını bul ve bilgiyi güncelle.
+  const updateOwner = async (ownerId: string, patch: Record<string, unknown>) => {
+    await admin.from("owners").update(patch).eq("id", ownerId);
+  };
+  const findOwnerByCustomer = async (customerId: string) => {
+    const { data } = await admin.from("owners").select("id").eq("stripe_customer_id", customerId).maybeSingle();
+    return data?.id ?? null;
+  };
+
+  try {
+    if (type === "checkout.session.completed") {
+      // İlk ödeme tamamlandı — payment link üzerinden geliyor.
+      // client_reference_id = owner_id, customer = Stripe customer_id.
+      const ownerId = obj.client_reference_id || obj?.metadata?.owner_id;
+      const customerId = obj.customer;
+      const subscriptionId = obj.subscription;
+      const targetPlan = planFromPriceOrAmount(obj);
+      if (!ownerId) return json({ ok: true, note: "no owner_id in session" });
+      const patch: Record<string, unknown> = {
+        stripe_customer_id: customerId,
+        stripe_subscription_id: subscriptionId,
+        stripe_status: "active",
+      };
+      if (targetPlan) patch.plan = targetPlan;
+      await updateOwner(ownerId, patch);
+      // upgrade_requests varsa "approved" olarak işaretle
+      await admin.from("upgrade_requests").update({
+        status: "approved",
+        processed_at: new Date().toISOString(),
+      }).eq("owner_id", ownerId).eq("status", "pending");
+      return json({ ok: true, owner_id: ownerId, plan: targetPlan });
+    }
+
+    if (type === "customer.subscription.updated") {
+      // Plan değişikliği (Pro → Business) veya past_due durumu.
+      const customerId = obj.customer;
+      const ownerId = await findOwnerByCustomer(customerId);
+      if (!ownerId) return json({ ok: true, note: "owner not found by customer" });
+      const status = obj.status; // active | past_due | canceled | trialing
+      const plan = planFromPriceOrAmount(obj?.items?.data?.[0]?.price)
+        ?? planFromPriceOrAmount(obj);
+      const patch: Record<string, unknown> = { stripe_status: status };
+      if (plan && status === "active") patch.plan = plan;
+      // past_due / unpaid: planı şimdilik düşürme; sahibe bildirim sonra
+      await updateOwner(ownerId, patch);
+      return json({ ok: true, owner_id: ownerId, status });
+    }
+
+    if (type === "customer.subscription.deleted") {
+      // İptal edildi → free'ye düş.
+      const customerId = obj.customer;
+      const ownerId = await findOwnerByCustomer(customerId);
+      if (!ownerId) return json({ ok: true, note: "owner not found" });
+      await updateOwner(ownerId, {
+        plan: "free",
+        stripe_status: "canceled",
+        stripe_subscription_id: null,
+      });
+      return json({ ok: true, owner_id: ownerId, plan: "free" });
+    }
+
+    if (type === "invoice.payment_failed") {
+      // Kart kesilemedi → status past_due; plan'i düşürme, sahibe bildir.
+      const customerId = obj.customer;
+      const ownerId = await findOwnerByCustomer(customerId);
+      if (!ownerId) return json({ ok: true });
+      await updateOwner(ownerId, { stripe_status: "past_due" });
+      return json({ ok: true, status: "past_due" });
+    }
+
+    // Diğer event'leri ignore et ama 200 dön (Stripe retry yapmasın)
+    return json({ ok: true, ignored: type });
+  } catch (e) {
+    return err(`webhook handler error: ${(e as Error).message}`, 500);
+  }
+}
+
+async function handleBillingLinks(req: Request, authHeader: string | null): Promise<Response> {
+  if (req.method !== "GET") return err("GET required", 405);
+  if (!authHeader) return err("missing auth", 401);
+  const token = authHeader.replace(/^Bearer\s+/i, "");
+  const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data: { user }, error: uerr } = await userClient.auth.getUser(token);
+  if (uerr || !user) return err("invalid auth", 401);
+
+  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  const { data: owner } = await admin.from("owners").select("id").eq("auth_user_id", user.id).maybeSingle();
+  if (!owner) return err("owner not found", 404);
+
+  const pro = Deno.env.get("STRIPE_PRO_PAYMENT_LINK") || "";
+  const business = Deno.env.get("STRIPE_BUSINESS_PAYMENT_LINK") || "";
+
+  // client_reference_id query param ile owner_id Stripe'a iletilir.
+  const withRef = (url: string) => {
+    if (!url) return null;
+    const sep = url.includes("?") ? "&" : "?";
+    return `${url}${sep}client_reference_id=${owner.id}&prefilled_email=${encodeURIComponent(user.email || "")}`;
+  };
+
+  return json({
+    pro: withRef(pro),
+    business: withRef(business),
+    enabled: Boolean(pro || business),
+  });
+}
+
 async function handleApproveBatch(req: Request, body: any, authHeader: string | null): Promise<Response> {
   if (!authHeader) return err("missing auth", 401);
   const token = authHeader.replace(/^Bearer\s+/i, "");
@@ -2193,6 +2366,20 @@ Deno.serve(async (req) => {
     // adresler erişebilir.
     if (segments[0] === "admin") {
       return handleAdmin(req, segments.slice(1), body, authHeader);
+    }
+
+    // Stripe webhook — ödeme onayı + abonelik state değişikliklerini
+    // owners.plan'a otomatik yansıtır. No JWT (Stripe taşıyamaz).
+    if (path === "stripe-webhook") {
+      return handleStripeWebhook(req);
+    }
+
+    // Public ödeme link'lerini istemciye döndüren endpoint —
+    // Stripe Payment Link URL'leri Supabase secret'ında, browser'a
+    // expose etmek istemiyoruz hardcode olarak. Frontend bu endpoint'ten
+    // çeker ve URL'i yönlendirme için kullanır.
+    if (path === "billing-links") {
+      return handleBillingLinks(req, authHeader);
     }
 
     return err(`unknown path: ${path}`, 404);
