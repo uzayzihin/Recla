@@ -7662,6 +7662,15 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
           try { data = dataStr ? JSON.parse(dataStr) : {}; } catch { data = { raw: dataStr }; }
 
           switch (evtType) {
+            case 'session_ready':
+              // Backend yeni session açtıysa veya devam ettiriyorsa, ID'yi
+              // hemen frontend state'ine kaydet. Sonraki turlarda body'de
+              // bu session_id geçer ve handleOnboard history'i yükler →
+              // multi-turn discovery doğru session'da devam eder.
+              if (data.session_id && typeof window.setReclaSessionId === 'function') {
+                window.setReclaSessionId(data.session_id);
+              }
+              break;
             case 'text_start':
               currentAssistantBub = appendBubble('assistant', '');
               window.setReclaGlyphMode?.('idle');
