@@ -1170,6 +1170,22 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-set__portal:hover{border-color:var(--ink)}
 #rc-drawer-sheet .rc-set__portal:disabled{opacity:.6;cursor:default}
 
+/* Kanallar listesi — Settings içinde */
+#rc-drawer-sheet .rc-set__chan{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--hairline);border-radius:11px;margin-bottom:8px}
+#rc-drawer-sheet .rc-set__chan-left{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+#rc-drawer-sheet .rc-set__chan-label{font:600 13px/1.3 'Inter',sans-serif;color:var(--ink)}
+#rc-drawer-sheet .rc-set__chan-status{font:500 11px/1.2 'Inter',sans-serif;color:var(--muted);letter-spacing:.01em}
+#rc-drawer-sheet .rc-set__chan-status.is-on{color:#1d6b3a}
+#rc-drawer-sheet .rc-set__chan-id{font:400 11px/1.2 'Inter',sans-serif;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rc-drawer-sheet .rc-set__chan-actions{flex-shrink:0}
+#rc-drawer-sheet .rc-set__chan-btn{background:transparent;border:1px solid var(--hairline-2);color:var(--ink);padding:7px 11px;border-radius:8px;font:600 11.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
+#rc-drawer-sheet .rc-set__chan-btn:hover{border-color:var(--ink)}
+#rc-drawer-sheet .rc-set__chan-btn:disabled{opacity:.55;cursor:default}
+#rc-drawer-sheet .rc-set__chan-btn--pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#rc-drawer-sheet .rc-set__chan-btn--pri:hover{filter:brightness(1.08)}
+#rc-drawer-sheet .rc-set__chan-toggle{background:transparent;border:1px solid var(--hairline-2);color:var(--muted);padding:7px 11px;border-radius:8px;font:500 11.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
+#rc-drawer-sheet .rc-set__chan-toggle:hover{color:var(--ink);border-color:var(--ink)}
+
 /* Admin (PCS) sheet — yükseltme talepleri ve platform özeti */
 #rc-drawer-sheet .rc-adm__stats{margin-bottom:14px}
 #rc-drawer-sheet .rc-adm__plans{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
@@ -3434,14 +3450,27 @@ async function showSettingsSheet(){
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
-  // Re-fetch owner to get latest values (settings JSONB might have changed).
-  const { data: fresh } = await sb.from('owners')
-    .select('id, business_name, plan, icp, tone, product_photo_url, settings, meta')
-    .eq('id', owner.id).maybeSingle();
+  // Re-fetch owner + channels.
+  const [{ data: fresh }, { data: channels }] = await Promise.all([
+    sb.from('owners').select('id, business_name, plan, icp, tone, product_photo_url, settings, meta')
+      .eq('id', owner.id).maybeSingle(),
+    sb.from('channels').select('id, type, status, identifier, active').eq('owner_id', owner.id),
+  ]);
   const o = fresh || owner;
   const planLabel = ({ free: "Classic ($0)", pro: "Pro ($19/ay)", business: "Business ($79/ay)" })[o.plan] || o.plan;
   const settings = o.settings || {};
   const autoCap = settings.auto_approve_cap_tl ?? '';
+
+  // Kanal durumlarını {type: row} olarak çıkar.
+  const chanMap = {};
+  for (const c of (channels || [])) chanMap[c.type] = c;
+  const isPro = o.plan === 'pro' || o.plan === 'business';
+  const isBiz = o.plan === 'business';
+  const chanInfo = [
+    { type: 'email', label: 'Email (Gmail)', tierOk: true, lockHint: '' },
+    { type: 'instagram', label: 'Instagram DM', tierOk: isPro, lockHint: 'Pro' },
+    { type: 'whatsapp', label: 'WhatsApp Business', tierOk: isBiz, lockHint: 'Business' },
+  ];
 
   body.innerHTML = `
     <div class="rc-set__group">
@@ -3456,6 +3485,35 @@ async function showSettingsSheet(){
         <option value="profesyonel" ${o.tone === 'profesyonel' ? 'selected' : ''}>Profesyonel (kurumsal)</option>
         <option value="kısa" ${o.tone === 'kısa' ? 'selected' : ''}>Kısa ve net</option>
       </select>
+    </div>
+
+    <div class="rc-set__group">
+      <div class="rc-set__group-title">Kanallar</div>
+      ${chanInfo.map(ch => {
+        const row = chanMap[ch.type];
+        const connected = row && row.status === 'connected';
+        const active = row && row.active !== false;
+        return `
+          <div class="rc-set__chan">
+            <div class="rc-set__chan-left">
+              <span class="rc-set__chan-label">${ch.label}</span>
+              <span class="rc-set__chan-status ${connected ? 'is-on' : ''}">${connected ? (active ? 'Bağlı · aktif' : 'Bağlı · pasif') : ch.tierOk ? 'Bağlı değil' : ch.lockHint + ' kilidi'}</span>
+              ${row?.identifier ? `<span class="rc-set__chan-id">${esc(row.identifier)}</span>` : ''}
+            </div>
+            <div class="rc-set__chan-actions">
+              ${!ch.tierOk ? `
+                <button class="rc-set__chan-btn" data-chan-upgrade="${esc(ch.lockHint.toLowerCase())}">🔒 ${esc(ch.lockHint)}'a geç</button>
+              ` : connected ? `
+                <button class="rc-set__chan-toggle" data-chan-toggle="${esc(row.id)}" data-active="${active ? '1' : '0'}">${active ? 'Pasifleştir' : 'Aktifleştir'}</button>
+              ` : ch.type === 'email' ? `
+                <button class="rc-set__chan-btn rc-set__chan-btn--pri" data-chan-bind="email">Gmail bağla</button>
+              ` : `
+                <button class="rc-set__chan-btn" disabled>Yakında</button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('')}
     </div>
 
     <div class="rc-set__group">
@@ -3512,6 +3570,26 @@ async function showSettingsSheet(){
     const target = o.plan === 'free' ? 'pro' : 'business';
     sheet.remove();
     window.openUpgradeRequestModal?.(target);
+  });
+
+  body.querySelector('[data-chan-bind="email"]')?.addEventListener('click', () => {
+    if (typeof startEmailBinding === 'function') startEmailBinding(sb);
+  });
+  body.querySelectorAll('[data-chan-upgrade]').forEach(b => {
+    b.addEventListener('click', () => {
+      sheet.remove();
+      window.openUpgradeRequestModal?.(b.dataset.chanUpgrade);
+    });
+  });
+  body.querySelectorAll('[data-chan-toggle]').forEach(b => {
+    b.addEventListener('click', async () => {
+      const id = b.dataset.chanToggle;
+      const wasActive = b.dataset.active === '1';
+      b.disabled = true;
+      const { error } = await sb.from('channels').update({ active: !wasActive }).eq('id', id);
+      if (error) rcToast('Güncellenemedi: ' + error.message, 'error');
+      else { rcToast(wasActive ? 'Kanal pasifleştirildi.' : 'Kanal aktifleştirildi.', 'success'); showSettingsSheet(); }
+    });
   });
 
   body.querySelector('[data-portal]')?.addEventListener('click', async (e) => {
