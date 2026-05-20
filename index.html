@@ -1333,6 +1333,15 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-pwa-hint .rc-pwa__close{background:none;border:0;color:var(--bg);font-size:20px;line-height:1;padding:4px 6px;cursor:pointer;opacity:.6;font-family:inherit;flex-shrink:0}
 #rc-pwa-hint .rc-pwa__close:hover{opacity:1}
 
+/* SW update banner — PWA standalone'da yeni sürüm hazır olunca */
+#rc-sw-update{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:9999;display:flex;align-items:center;gap:10px;background:var(--gold);color:var(--bg);border-radius:14px;padding:10px 12px;box-shadow:0 12px 32px rgba(0,0,0,0.25);font-family:'Inter',system-ui,sans-serif;animation:rcPwaIn .35s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:640px){#rc-sw-update{left:auto;right:18px;width:min(380px,calc(100vw - 36px))}}
+#rc-sw-update .rc-sw-update__icon{font-size:16px}
+#rc-sw-update .rc-sw-update__msg{flex:1;font:600 12.5px/1.4 'Inter',sans-serif}
+#rc-sw-update .rc-sw-update__cta{background:rgba(255,255,255,.95);color:var(--ink);border:0;padding:7px 13px;border-radius:9px;font:700 12.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit;flex-shrink:0}
+#rc-sw-update .rc-sw-update__close{background:none;border:0;color:var(--bg);font-size:20px;line-height:1;padding:2px 6px;cursor:pointer;opacity:.7;font-family:inherit}
+#rc-sw-update .rc-sw-update__close:hover{opacity:1}
+
 /* Toast host + entries */
 #rc-toast-host{position:fixed;z-index:10001;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none;font-family:'Inter',system-ui,sans-serif;max-width:calc(100vw - 24px)}
 .rc-toast{pointer-events:auto;display:flex;align-items:center;gap:9px;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:11px;font:500 13px/1.35 'Inter',sans-serif;min-width:200px;max-width:380px;box-shadow:0 12px 32px rgba(0,0,0,.22);animation:rcToastIn .25s cubic-bezier(.2,.8,.2,1)}
@@ -5353,19 +5362,27 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   // linger. Reload once on first update so the page picks up the new
   // shell completely. Guarded by a flag to avoid loops.
   if ('serviceWorker' in navigator) {
+    // Yeni SW aktif olunca otomatik reload yerine banner göster — kullanıcı
+    // bir şey yazıyor olabilir, ortasında reload yapmak kaybeder. Sadece
+    // standalone mode (PWA Recla.app) için göster; Recla W zaten her
+    // açılışta fresh.
     navigator.serviceWorker.addEventListener('message', (e) => {
-      if (e.data?.type === 'recla-sw-updated') {
-        if (sessionStorage.getItem('recla.sw-just-reloaded') !== '1') {
-          sessionStorage.setItem('recla.sw-just-reloaded', '1');
-          setTimeout(() => location.reload(), 200);
-        }
-      }
-    });
-    // Clear the flag on a normal navigation so future updates can trigger again.
-    window.addEventListener('pageshow', () => {
-      if (sessionStorage.getItem('recla.sw-just-reloaded') === '1') {
-        sessionStorage.removeItem('recla.sw-just-reloaded');
-      }
+      if (e.data?.type !== 'recla-sw-updated') return;
+      const standalone = window.matchMedia('(display-mode: standalone)').matches
+        || window.navigator.standalone === true;
+      if (!standalone) return; // browser modunda gereksiz
+      if (document.getElementById('rc-sw-update')) return; // çift göstermesin
+      const banner = document.createElement('div');
+      banner.id = 'rc-sw-update';
+      banner.innerHTML = `
+        <span class="rc-sw-update__icon">✨</span>
+        <span class="rc-sw-update__msg">Recla'nın yeni sürümü hazır.</span>
+        <button class="rc-sw-update__cta" data-sw-update>Güncelle</button>
+        <button class="rc-sw-update__close" data-sw-dismiss aria-label="Kapat">×</button>
+      `;
+      document.body.appendChild(banner);
+      banner.querySelector('[data-sw-update]').addEventListener('click', () => location.reload());
+      banner.querySelector('[data-sw-dismiss]').addEventListener('click', () => banner.remove());
     });
   }
 
