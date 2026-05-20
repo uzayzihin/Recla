@@ -1136,6 +1136,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-cust__meta{font:400 11.5px/1.3 'Inter',sans-serif;color:var(--muted)}
 #rc-drawer-sheet .rc-cust__add{width:100%;background:var(--bg);color:var(--ink);border:1px dashed var(--hairline-2);border-radius:11px;padding:10px;font:500 13px/1 'Inter',sans-serif;cursor:pointer;margin-bottom:10px;font-family:inherit}
 #rc-drawer-sheet .rc-cust__add:hover{background:var(--surface-2);border-color:var(--ink)}
+#rc-drawer-sheet .rc-cust__add-row{display:flex;gap:6px;margin-bottom:10px;align-items:stretch}
+#rc-drawer-sheet .rc-cust__add-row .rc-cust__add{margin-bottom:0;flex:1}
+#rc-drawer-sheet .rc-cust__csv-import{flex-shrink:0;background:var(--bg);color:var(--ink);border:1px dashed var(--hairline-2);border-radius:11px;padding:10px 14px;font:500 12.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;white-space:nowrap}
+#rc-drawer-sheet .rc-cust__csv-import:hover{background:var(--surface-2);border-color:var(--ink)}
 #rc-drawer-sheet .rc-cust__form{background:var(--bg);border:1px solid var(--hairline-2);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
 #rc-drawer-sheet .rc-cust__input{padding:8px 10px;border:1px solid var(--hairline-2);border-radius:8px;font:400 13px 'Inter',sans-serif;background:var(--surface);color:var(--ink);font-family:inherit}
 #rc-drawer-sheet .rc-cust__input:focus{outline:none;border-color:var(--ink)}
@@ -3143,7 +3147,13 @@ async function showCustomersSheet(){
         </div>
       ` : ''}
       <div class="rc-cust__chips">${chipsHtml}</div>
-      <button class="rc-cust__add" data-add>+ Yeni lead ekle (elle)</button>
+      <div class="rc-cust__add-row">
+        <button class="rc-cust__add" data-add>+ Yeni lead ekle (elle)</button>
+        <label class="rc-cust__csv-import" title="CSV dosyasından toplu yükle">
+          ⬆ CSV yükle
+          <input type="file" accept=".csv,text/csv" data-csv-upload hidden />
+        </label>
+      </div>
       <div class="rc-cust__form" data-form hidden>
         <input class="rc-cust__input" data-f="business_name" placeholder="İşletme adı *" />
         <input class="rc-cust__input" data-f="email" placeholder="Email (Gmail göndereceğin adres)" />
@@ -3246,6 +3256,76 @@ async function showCustomersSheet(){
     const saveBtn = body.querySelector('[data-save]');
     const errBox = body.querySelector('[data-err]');
     addBtn.addEventListener('click', () => { form.hidden = false; addBtn.hidden = true; body.querySelector('[data-f="business_name"]').focus(); });
+
+    // CSV import — sahip Excel/Google Sheet'i export edip yükler.
+    // Beklenen sütun adları (esnek, case-insensitive): business_name|name,
+    // email, phone, whatsapp, segment, district, website, notes.
+    const csvInput = body.querySelector('[data-csv-upload]');
+    csvInput?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const rows = _reclaParseCsv(text);
+        if (rows.length === 0) { rcToast('CSV boş veya okunamadı.', 'error'); return; }
+        const header = rows[0].map(h => h.toLowerCase().trim());
+        const findCol = (...names) => {
+          for (const n of names) {
+            const i = header.indexOf(n);
+            if (i >= 0) return i;
+          }
+          return -1;
+        };
+        const colName = findCol('business_name', 'name', 'işletme', 'isletme', 'isim');
+        const colEmail = findCol('email', 'e-posta', 'mail');
+        const colPhone = findCol('phone', 'telefon', 'tel');
+        const colWa = findCol('whatsapp', 'wa');
+        const colSegment = findCol('segment', 'sektör', 'sektor', 'kategori');
+        const colDistrict = findCol('district', 'ilçe', 'ilce', 'bölge', 'bolge');
+        const colWebsite = findCol('website', 'site', 'web');
+        const colNotes = findCol('notes', 'not', 'açıklama', 'aciklama');
+        if (colName < 0) {
+          rcToast("CSV'de 'business_name' veya 'name' sütunu olmalı.", 'error', { duration: 5000 });
+          return;
+        }
+        const payloads = [];
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          const bname = (r[colName] || '').trim();
+          if (!bname) continue;
+          const phone = colPhone >= 0 ? (r[colPhone] || '').trim() : '';
+          payloads.push({
+            owner_id: owner.id,
+            business_name: bname,
+            email: colEmail >= 0 ? (r[colEmail] || '').trim() || null : null,
+            phone: phone || null,
+            whatsapp: colWa >= 0 ? (r[colWa] || '').trim() || null : (phone || null),
+            segment: colSegment >= 0 ? (r[colSegment] || '').trim() || 'csv' : 'csv',
+            district: colDistrict >= 0 ? (r[colDistrict] || '').trim() || null : null,
+            website: colWebsite >= 0 ? (r[colWebsite] || '').trim() || null : null,
+            notes: colNotes >= 0 ? (r[colNotes] || '').trim() || null : null,
+            source: 'csv_import',
+            status: 'discovered',
+            score: 45,
+          });
+        }
+        if (payloads.length === 0) { rcToast("CSV'de geçerli satır bulunamadı.", 'error'); return; }
+        if (!confirm(`${payloads.length} lead eklensin mi?`)) return;
+        // Chunked insert (500'er satır)
+        let added = 0;
+        for (let i = 0; i < payloads.length; i += 500) {
+          const chunk = payloads.slice(i, i + 500);
+          const { error } = await sb.from('leads').insert(chunk);
+          if (error) { rcToast(`${added} eklendi, sonra hata: ${error.message}`, 'error'); break; }
+          added += chunk.length;
+        }
+        rcToast(`${added} lead eklendi.`, 'success');
+        csvInput.value = '';
+        renderList();
+      } catch (err) {
+        rcToast('CSV okuma hatası: ' + err.message, 'error');
+      }
+    });
     cancelBtn.addEventListener('click', () => { form.hidden = true; addBtn.hidden = false; errBox.hidden = true; });
     saveBtn.addEventListener('click', async () => {
       errBox.hidden = true;
@@ -3821,6 +3901,36 @@ async function showAdminSheet(){
   } catch (e) {
     body.innerHTML = `<div class="rc-rep__empty">Admin yetkisi yok veya hata: ${esc(e.message)}</div>`;
   }
+}
+
+// CSV parser — virgül ayrımı + çift tırnak desteği. RFC 4180 sadeleştirilmiş.
+function _reclaParseCsv(text) {
+  const rows = [];
+  let cur = [];
+  let field = '';
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else { inQuotes = false; }
+      } else {
+        field += c;
+      }
+    } else {
+      if (c === '"') inQuotes = true;
+      else if (c === ',') { cur.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (field !== '' || cur.length) { cur.push(field); rows.push(cur); cur = []; field = ''; }
+        if (c === '\r' && text[i + 1] === '\n') i++;
+      } else {
+        field += c;
+      }
+    }
+  }
+  if (field !== '' || cur.length) { cur.push(field); rows.push(cur); }
+  return rows.filter(r => r.length > 0 && r.some(c => c.trim() !== ''));
 }
 
 // ─── Ayarlar sheet ──────────────────────────────────────────────────────
