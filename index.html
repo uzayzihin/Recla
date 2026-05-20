@@ -1486,6 +1486,15 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
    tonal chips on top of that pill. */
 .rc-comp{padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:var(--bg)}
 .rc-comp-inner{background:var(--surface);border-radius:24px;padding:10px 12px 8px;box-shadow:var(--shadow-pill,0 1px 2px rgba(26,23,20,.05),0 4px 12px rgba(26,23,20,.04))}
+.rc-mq{background:color-mix(in srgb,var(--gold,#B8893A) 8%,var(--surface));border:1px solid var(--gold,#B8893A);border-radius:14px;padding:8px 10px;margin-bottom:6px;display:flex;flex-direction:column;gap:6px;animation:rcUpIn .18s ease}
+.rc-mq__head{font:600 11px/1.2 'Inter',sans-serif;color:var(--gold,#B8893A);text-transform:uppercase;letter-spacing:.05em}
+.rc-mq__items{display:flex;flex-direction:column;gap:4px}
+.rc-mq__item{display:flex;align-items:stretch;background:var(--bg);border:1px solid var(--hairline-2);border-radius:9px;overflow:hidden}
+.rc-mq__edit{flex:1;background:none;border:0;text-align:left;padding:7px 10px;font:500 12.5px/1.3 'Inter',sans-serif;color:var(--ink);cursor:pointer;font-family:inherit;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-mq__edit:hover{background:rgba(0,0,0,.04)}
+.rc-mq__del{background:none;border:0;padding:0 12px;color:var(--muted);font:400 16px/1 'Inter',sans-serif;cursor:pointer;font-family:inherit;border-left:1px solid var(--hairline-2)}
+.rc-mq__del:hover{color:#c0392b;background:rgba(192,57,43,.08)}
+.rc-send[data-mode="queue"]{background:var(--gold,#B8893A)!important;color:#fff!important}
 .rc-msg{width:100%;box-sizing:border-box;padding:6px 28px 8px 6px;border:0;background:transparent;font-family:inherit;font-size:16px;color:var(--ink);outline:none;line-height:1.35;resize:none;display:block;max-height:160px;min-height:24px;overflow-y:auto;font-weight:inherit}
 .rc-msg::placeholder{color:var(--muted);opacity:.7}
 .rc-msg-wrap{position:relative}
@@ -1625,6 +1634,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             <span class="rc-bell__arrow" aria-hidden="true">›</span>
           </button>
           <form class="rc-comp" id="rc-comp" autocomplete="off">
+            <div class="rc-mq" id="rc-mq" hidden></div>
             <div class="rc-comp-inner">
               <div class="rc-msg-wrap">
                 <textarea class="rc-msg" id="composerInput" placeholder="Reader Claud'a yazın..." autocomplete="off" autocapitalize="sentences" spellcheck="false" rows="1"></textarea>
@@ -1632,7 +1642,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
               </div>
               <div class="rc-comp-row">
                 <button class="rc-plus" id="rc-plus" type="button" aria-label="Ekle">+</button>
-                <span class="rc-model-pill" title="Reader Claud sabit ayar: bu kombinasyon dışında çalışmaz">Opus 4.7 Model · Adaptive Thinking · Max Effort · Plan Mode · Web Search · Deep Research</span>
+                <span class="rc-model-pill" title="Reader Claud sabit ayar: bu kombinasyon dışında çalışmaz">Opus 4.7 · Adaptive Thinking · Max Effort · Plan Mode · Web Search · Deep Research · Claude Code</span>
                 <button class="rc-mic" id="rc-mic" type="button" aria-label="Mikrofon">
                   <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3"/></svg>
                 </button>
@@ -7720,9 +7730,61 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   }
 
   let busy = false;
+  // Reader Claud sarsılmaz — çalışırken bile kullanıcı mesaj yazabilir.
+  // Busy iken submit → queue'ya eklenir. Cevap biter bitmez en eski
+  // queue mesajı otomatik gönderilir. Chip tıklanırsa composer'a geri
+  // alınır (edit modu); × ile silinebilir.
+  const messageQueue = [];
+  let queueIdSeq = 1;
+  const queueEl = document.getElementById('rc-mq');
+  function renderQueue() {
+    if (!queueEl) return;
+    if (messageQueue.length === 0) { queueEl.hidden = true; queueEl.innerHTML = ''; return; }
+    queueEl.hidden = false;
+    queueEl.innerHTML = `
+      <div class="rc-mq__head">Sırada ${messageQueue.length} mesaj · Reader Claud bitince işlenir</div>
+      <div class="rc-mq__items">
+        ${messageQueue.map(m => {
+          const snippet = (m.text || '').slice(0, 60).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'})[c]);
+          const more = (m.text || '').length > 60 ? '…' : '';
+          return `<div class="rc-mq__item" data-qid="${m.id}">
+            <button class="rc-mq__edit" data-qedit="${m.id}" type="button" title="Düzenle (composer'a alır)">${snippet}${more}</button>
+            <button class="rc-mq__del" data-qdel="${m.id}" type="button" aria-label="Sil">×</button>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+    queueEl.querySelectorAll('[data-qedit]').forEach(b => {
+      b.addEventListener('click', () => {
+        const id = +b.dataset.qedit;
+        const idx = messageQueue.findIndex(m => m.id === id);
+        if (idx === -1) return;
+        const m = messageQueue.splice(idx, 1)[0];
+        input.value = m.text;
+        input.focus();
+        renderQueue();
+      });
+    });
+    queueEl.querySelectorAll('[data-qdel]').forEach(b => {
+      b.addEventListener('click', () => {
+        const id = +b.dataset.qdel;
+        const idx = messageQueue.findIndex(m => m.id === id);
+        if (idx !== -1) messageQueue.splice(idx, 1);
+        renderQueue();
+      });
+    });
+  }
+  window._reclaQueueSize = () => messageQueue.length;
 
   async function send(text) {
-    if (busy) return;
+    // Reader Claud meşgulse mesajı queue'ya at (composer asla disabled değil).
+    if (busy) {
+      if (!text.trim()) return;
+      messageQueue.push({ id: queueIdSeq++, text: text.trim() });
+      input.value = '';
+      renderQueue();
+      return;
+    }
     if (!text.trim()) return;
     const R = window.RECLA;
     if (!R?.live || !R.supabase) {
@@ -7744,14 +7806,13 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       appendError("İş tanımınız çok kısa. En az 1-2 cümle yazın — ne sattığınız, kime sattığınız, nereden müşteri bulduğunuz. Örn: \"Teknopark'ta yazılım firması işletiyorum, esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum.\"", { retryable: false });
       input.value = '';
       busy = false;
-      sendBtn.disabled = false;
       return;
     }
 
     busy = true;
-    sendBtn.disabled = true;
-    input.disabled = true;
-    input.placeholder = 'Reader Claud düşünüyor… cevabı bekleyin';
+    // Composer açık kalır — sadece submit butonu mode değiştirir.
+    sendBtn.dataset.mode = 'queue';
+    input.placeholder = 'Reader Claud çalışıyor… mesajınızı yazın, sıraya girer';
     hero?.classList.add('is-collapsed');
     appendBubble('user', text);
     lastUserText = text; // Remember for retry-after-error
@@ -7933,14 +7994,20 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     } finally {
       window._reclaActiveAbort = null;
       busy = false;
-      sendBtn.disabled = false;
-      input.disabled = false;
+      delete sendBtn.dataset.mode;
       // Placeholder'ı geri yükle — onboard mode'sa farklı.
       const _needsOnbAfter = !!(R.owner && (!R.owner.icp || String(R.owner.icp).trim() === ''));
       input.placeholder = _needsOnbAfter
         ? 'Ne satıyorsunuz? (örn: atkı bere şal, tavukçu...)'
         : "Reader Claud'a yazın...";
-      input.focus();
+      // Queue'da mesaj varsa en eskisini otomatik gönder (FIFO).
+      if (messageQueue.length > 0) {
+        const next = messageQueue.shift();
+        renderQueue();
+        setTimeout(() => send(next.text), 80);
+      } else {
+        input.focus();
+      }
     }
   }
 
