@@ -984,6 +984,17 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 .rc-stream .rc-error__retry:hover{background:#a8281f}
 .rc-stream .rc-error__retry:active{transform:scale(.97)}
 
+/* Inline action chip — Reader Claud bir tool çalıştırdıktan sonra
+   sahibe "şuna git" tek tık erişim verir. Stream'in içinde bir bubble
+   gibi durur ama kompakt, action-oriented. */
+.rc-stream .rc-act-chip{align-self:flex-start;display:inline-flex;align-items:center;gap:9px;background:var(--ink);color:var(--bg);border:0;padding:9px 14px;border-radius:99px;font:600 12.5px/1.2 'Inter',sans-serif;font-family:inherit;cursor:pointer;max-width:88%;transition:filter .15s,transform .1s;animation:rcBubIn .2s ease both}
+.rc-stream .rc-act-chip:hover{filter:brightness(1.08)}
+.rc-stream .rc-act-chip:active{transform:scale(.98)}
+.rc-stream .rc-act-chip:disabled{opacity:.7}
+.rc-stream .rc-act-chip__icon{font-size:14px;line-height:1;flex-shrink:0}
+.rc-stream .rc-act-chip__label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-stream .rc-act-chip__arrow{font-size:16px;line-height:1;opacity:.7}
+
 /* Recla Gold — 4. resmi marka rengi. Sadece yazılarda kullanılır
    (UI paleti değişmez): "Recla" tüm geçişlerinde, "Reader Claud"da
    "Re" ve "Cla" harflerinde. Karakter ağırlığı normal/inherit, sadece
@@ -6039,6 +6050,70 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     footerEl.textContent = `… ${live} çalışıyor, ${done} tamam${err ? ', ' + err + ' hata' : ''}`;
   }
 
+  // Inline action chip emitter — Reader Claud bir tool çalıştırdıktan
+  // sonra (lead arama, batch hazırlama, mesaj gönderme), chat akışına
+  // küçük bir tıklanabilir kart ekler. Sahip sonucu görmek için
+  // başka bir yere geçmek zorunda kalmasın.
+  function _reclaInlineActionForTool(toolName, content) {
+    const text = String(content || '');
+    let chip = null; // { icon, label, action }
+
+    if (toolName === 'recla_search_leads') {
+      const m = text.match(/(\d+)\s+lead\s+kaydedildi/i);
+      const n = m ? parseInt(m[1], 10) : null;
+      chip = {
+        icon: '📋',
+        label: n ? `${n} lead listede — Müşterilere git` : 'Müşterilere git',
+        action: () => typeof showCustomersSheet === 'function' && showCustomersSheet(),
+      };
+    } else if (toolName === 'recla_send_batch' || toolName === 'recla_send_reply') {
+      chip = {
+        icon: '📤',
+        label: 'Onay Kuyruğunda hazır — incele & onayla',
+        action: () => typeof showApprovalsSheet === 'function' && showApprovalsSheet(),
+      };
+    } else if (toolName === 'recla_get_pending') {
+      chip = {
+        icon: '📋',
+        label: 'Onay Kuyruğu',
+        action: () => typeof showApprovalsSheet === 'function' && showApprovalsSheet(),
+      };
+    } else if (toolName === 'recla_get_leads') {
+      chip = {
+        icon: '👥',
+        label: 'Müşterilere git',
+        action: () => typeof showCustomersSheet === 'function' && showCustomersSheet(),
+      };
+    } else if (toolName === 'recla_get_stats') {
+      chip = {
+        icon: '📊',
+        label: 'Raporlara git',
+        action: () => typeof showReportsSheet === 'function' && showReportsSheet(),
+      };
+    } else if (toolName === 'recla_send_email') {
+      chip = {
+        icon: '✉',
+        label: 'Email gönderildi · Gmail Sent\'te kontrol edin',
+        action: null,
+      };
+    }
+    if (!chip) return;
+
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'rc-act-chip';
+    el.innerHTML = `<span class="rc-act-chip__icon">${chip.icon}</span><span class="rc-act-chip__label"></span>${chip.action ? '<span class="rc-act-chip__arrow">›</span>' : ''}`;
+    el.querySelector('.rc-act-chip__label').textContent = chip.label;
+    if (chip.action) {
+      el.addEventListener('click', chip.action);
+    } else {
+      el.disabled = true;
+      el.style.cursor = 'default';
+    }
+    stream.appendChild(el);
+    stream.scrollTop = stream.scrollHeight;
+  }
+
   // Single active panel pointer — only one rc-progress lives in stream at
   // a time. Old appendThinking/appendTool calls become no-ops if a panel
   // already exists; they create+populate the panel if not.
@@ -6467,6 +6542,9 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 }
                 currentAssistantBub = null;
                 window.setReclaGlyphMode?.(data.is_error ? 'error' : 'idle');
+                if (!data.is_error) {
+                  _reclaInlineActionForTool(data.name, data.content);
+                }
               }
               break;
             case 'paused':
