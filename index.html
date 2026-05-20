@@ -873,7 +873,9 @@ input{outline:none}
 .rc-onb-intro__body { font-size: 13.5px; line-height: 1.5; color: var(--ink); margin-bottom: 12px; }
 .rc-onb-intro__examples { background: var(--surface); border-left: 3px solid var(--gold); padding: 9px 12px; border-radius: 6px; }
 .rc-onb-intro__ex-title { font: 600 11px/1.2 'Inter',sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
-.rc-onb-intro__ex { font: 400 12.5px/1.5 'Inter',sans-serif; color: var(--ink); margin-bottom: 3px; }
+.rc-onb-intro__ex { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 6px 8px; border-radius: 6px; font: 400 12.5px/1.5 'Inter',sans-serif; color: var(--ink); margin-bottom: 2px; cursor: pointer; font-family: inherit; transition: background .15s; }
+.rc-onb-intro__ex:hover { background: rgba(184,137,58,0.1); }
+.rc-onb-intro__ex:active { transform: scale(.99); }
 
 /* Onboarding checklist — empty-home progress kartı. 3 adım tamamlanınca
    kart kaybolur, kullanıcı Reader Claud akışına geçer. */
@@ -5300,18 +5302,28 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               const intro = document.createElement('div');
               intro.className = 'rc-bub rc-a rc-welcome rc-onb-intro';
               intro.innerHTML = `
-                <div class="rc-welcome__hi">Selam — ben <b>Recla</b>. İşletme kullanıcının satış robotuyum, beraber büyütürüz.</div>
+                <div class="rc-welcome__hi">Selam — ben <b>Recla</b>. İşletmenin satış robotuyum, beraber büyütürüz.</div>
                 <div class="rc-onb-intro__body">
                   Tek satır: <b>ne satıyorsunuz, kime?</b> Reader Claud (beynim) işinize özel bir plan kurar — sektör, ICP, kanal stratejisi, ilk hafta günlük operasyon, beklenen sonuç. Plan'ı onaylarsanız çalışmaya başlarım.
                 </div>
                 <div class="rc-onb-intro__examples">
-                  <div class="rc-onb-intro__ex-title">Örnekler:</div>
-                  <div class="rc-onb-intro__ex">• <i>"Teknopark'ta yazılım firmam var, esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum."</i></div>
-                  <div class="rc-onb-intro__ex">• <i>"Kadıköy'de tavukçuyum, evlere doğal tavuk satıyorum, müşteriler WhatsApp'tan yazıyor."</i></div>
-                  <div class="rc-onb-intro__ex">• <i>"Atkı bere şal üretimi yapıyorum, butik mağazalara toptan satıyorum, mail listesi var."</i></div>
+                  <div class="rc-onb-intro__ex-title">Örnekler (tıkla denenebilir):</div>
+                  <button class="rc-onb-intro__ex" type="button" data-prefill="Teknopark'ta yazılım firmam var, esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum.">• <i>"Teknopark'ta yazılım firmam var, esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum."</i></button>
+                  <button class="rc-onb-intro__ex" type="button" data-prefill="Kadıköy'de tavukçuyum, evlere doğal tavuk satıyorum, müşteriler WhatsApp'tan yazıyor.">• <i>"Kadıköy'de tavukçuyum, evlere doğal tavuk satıyorum, müşteriler WhatsApp'tan yazıyor."</i></button>
+                  <button class="rc-onb-intro__ex" type="button" data-prefill="Atkı bere şal üretimi yapıyorum, butik mağazalara toptan satıyorum, mail listesi var.">• <i>"Atkı bere şal üretimi yapıyorum, butik mağazalara toptan satıyorum, mail listesi var."</i></button>
                 </div>
               `;
               stream2.appendChild(intro);
+              intro.querySelectorAll('[data-prefill]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                  const composer = document.getElementById('composerInput');
+                  if (!composer) return;
+                  composer.value = btn.dataset.prefill;
+                  composer.focus();
+                  // Composer'a düşür ama otomatik submit etme — kullanıcı kendi yazısıyla
+                  // değiştirebilsin, hazır olunca Enter'a bassın.
+                });
+              });
             }
           }
         }
