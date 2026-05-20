@@ -7593,6 +7593,8 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 
     busy = true;
     sendBtn.disabled = true;
+    input.disabled = true;
+    input.placeholder = 'Reader Claud düşünüyor… cevabı bekleyin';
     hero?.classList.add('is-collapsed');
     appendBubble('user', text);
     lastUserText = text; // Remember for retry-after-error
@@ -7775,6 +7777,12 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       window._reclaActiveAbort = null;
       busy = false;
       sendBtn.disabled = false;
+      input.disabled = false;
+      // Placeholder'ı geri yükle — onboard mode'sa farklı.
+      const _needsOnbAfter = !!(R.owner && (!R.owner.icp || String(R.owner.icp).trim() === ''));
+      input.placeholder = _needsOnbAfter
+        ? 'Ne satıyorsunuz? (örn: atkı bere şal, tavukçu...)'
+        : "Reader Claud'a yazın...";
       input.focus();
     }
   }
