@@ -828,6 +828,24 @@ input{outline:none}
 .rc-welcome__chip--action { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .rc-welcome__chip--action:hover { background: var(--ink); filter: brightness(1.08); }
 
+/* Onboarding checklist — empty-home progress kartı. 3 adım tamamlanınca
+   kart kaybolur, sahip Reader Claud akışına geçer. */
+.rc-stream .rc-checklist{align-self:stretch;background:var(--surface);border:1px solid var(--hairline);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;animation:rcBubIn .2s ease both}
+.rc-stream .rc-checklist__head{display:flex;justify-content:space-between;align-items:baseline}
+.rc-stream .rc-checklist__title{font:600 13.5px/1.3 'Inter',sans-serif;color:var(--ink)}
+.rc-stream .rc-checklist__progress{font:600 11.5px/1 'Inter',sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.rc-stream .rc-checklist__bar{height:5px;border-radius:99px;background:rgba(0,0,0,.06);overflow:hidden;margin-bottom:4px}
+.rc-stream .rc-checklist__bar-fill{height:100%;background:var(--ink);border-radius:99px;transition:width .35s ease}
+.rc-stream .rc-checklist__item{display:flex;align-items:center;gap:10px;padding:9px 11px;background:var(--bg);border:1px solid var(--hairline);border-radius:10px;font:500 13px/1.3 'Inter',sans-serif;color:var(--ink);font-family:inherit;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+.rc-stream .rc-checklist__item:hover{border-color:var(--ink)}
+.rc-stream .rc-checklist__item:disabled{cursor:default}
+.rc-stream .rc-checklist__item.is-done{opacity:.55;cursor:default}
+.rc-stream .rc-checklist__item.is-done .rc-checklist__label{text-decoration:line-through;text-decoration-color:var(--muted)}
+.rc-stream .rc-checklist__check{width:18px;text-align:center;color:var(--ink);font-weight:700;font-size:14px;flex-shrink:0}
+.rc-stream .rc-checklist__item.is-done .rc-checklist__check{color:var(--ink)}
+.rc-stream .rc-checklist__label{flex:1;min-width:0}
+.rc-stream .rc-checklist__arrow{color:var(--muted);font-size:18px;line-height:1;opacity:.7}
+
 /* Kollar: idle'da görünmez, çalışırken (thinking/tool/search/stress)
    üçgenden çıkmış gibi opacity 0→1 + her bir kol kafa altından sallanır.
    Sol kol top noktası ~(2.5, 4), sağ kol top noktası ~(4.5, 4) —
@@ -4376,6 +4394,65 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
           const stream = document.getElementById('rc-stream');
           const composer = document.getElementById('composerInput');
           if (stream && stream.children.length === 0 && composer) {
+            // Onboarding checklist — sahip plan onayladıktan sonra
+            // "sıradaki adım ne" karışmasın diye küçük progress kartı.
+            // Adımlar: email kanal bağla → ilk lead ara → ilk batch onayla.
+            try {
+              const sb2 = window.RECLA?.supabase;
+              const [{ data: chans }, { count: leadCount }, { count: batchCount }] = await Promise.all([
+                sb2.from('channels').select('type, status').eq('owner_id', owner.id),
+                sb2.from('leads').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id),
+                sb2.from('batches').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).in('status', ['sent', 'sending', 'approved']),
+              ]);
+              const emailDone = (chans || []).some(c => c.type === 'email' && c.status === 'connected');
+              const leadDone = (leadCount || 0) > 0;
+              const batchDone = (batchCount || 0) > 0;
+              const total = 3;
+              const done = (emailDone ? 1 : 0) + (leadDone ? 1 : 0) + (batchDone ? 1 : 0);
+              if (done < total) {
+                const checklist = document.createElement('div');
+                checklist.className = 'rc-checklist';
+                checklist.innerHTML = `
+                  <div class="rc-checklist__head">
+                    <span class="rc-checklist__title">Başlangıç adımları</span>
+                    <span class="rc-checklist__progress">${done}/${total}</span>
+                  </div>
+                  <div class="rc-checklist__bar"><div class="rc-checklist__bar-fill" style="width:${(done/total)*100}%"></div></div>
+                  <button class="rc-checklist__item${emailDone ? ' is-done' : ''}" data-step="email" type="button">
+                    <span class="rc-checklist__check">${emailDone ? '✓' : '○'}</span>
+                    <span class="rc-checklist__label">Email kanalını bağla</span>
+                    ${emailDone ? '' : '<span class="rc-checklist__arrow">›</span>'}
+                  </button>
+                  <button class="rc-checklist__item${leadDone ? ' is-done' : ''}" data-step="lead" type="button">
+                    <span class="rc-checklist__check">${leadDone ? '✓' : '○'}</span>
+                    <span class="rc-checklist__label">İlk lead'i ara</span>
+                    ${leadDone ? '' : '<span class="rc-checklist__arrow">›</span>'}
+                  </button>
+                  <button class="rc-checklist__item${batchDone ? ' is-done' : ''}" data-step="batch" type="button">
+                    <span class="rc-checklist__check">${batchDone ? '✓' : '○'}</span>
+                    <span class="rc-checklist__label">İlk batch'i onayla & gönder</span>
+                    ${batchDone ? '' : '<span class="rc-checklist__arrow">›</span>'}
+                  </button>
+                `;
+                stream.appendChild(checklist);
+                const icpSnippet2 = (owner.icp || '').split('·')[0].trim();
+                checklist.querySelectorAll('[data-step]').forEach(btn => {
+                  if (btn.classList.contains('is-done')) return;
+                  btn.addEventListener('click', () => {
+                    const step = btn.dataset.step;
+                    if (step === 'email' && typeof showSettingsSheet === 'function') showSettingsSheet();
+                    else if (step === 'lead') {
+                      composer.value = icpSnippet2 ? `${icpSnippet2} segmentinde 10 yeni lead ara` : 'Yeni lead ara';
+                      composer.focus();
+                    } else if (step === 'batch') {
+                      composer.value = "En sıcak 5 lead'e email taslağı çıkar, onaya bırak.";
+                      composer.focus();
+                    }
+                  });
+                });
+              }
+            } catch (_) { /* checklist best-effort */ }
+
             const welcome = document.createElement('div');
             welcome.className = 'rc-bub rc-a rc-welcome';
             const biz = owner.business_name || 'Recla';
