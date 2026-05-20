@@ -985,6 +985,11 @@ input{outline:none}
 .rc-stream .rc-bub.rc-a .rc-bub__copy{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.06);border:0;color:var(--muted);width:24px;height:24px;border-radius:6px;cursor:pointer;font:600 13px/1 'Inter',sans-serif;font-family:inherit;opacity:0;transition:opacity .15s,color .15s,background .15s;padding:0;display:flex;align-items:center;justify-content:center}
 .rc-stream .rc-bub.rc-a:hover .rc-bub__copy{opacity:.7}
 .rc-stream .rc-bub.rc-a .rc-bub__copy:hover{opacity:1;color:var(--ink);background:rgba(0,0,0,.1)}
+.rc-stream .rc-bub.rc-a .rc-bub__remix{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;opacity:0;transition:opacity .15s ease;pointer-events:none}
+.rc-stream .rc-bub.rc-a:hover .rc-bub__remix,.rc-stream .rc-bub.rc-a:focus-within .rc-bub__remix{opacity:1;pointer-events:auto}
+.rc-stream .rc-bub.rc-a .rc-bub__remix button{background:none;border:1px solid var(--hairline-2);color:var(--muted);font:500 10.5px/1 'Inter',sans-serif;padding:5px 9px;border-radius:7px;cursor:pointer;font-family:inherit;letter-spacing:.01em;transition:color .15s,border-color .15s,background .15s}
+.rc-stream .rc-bub.rc-a .rc-bub__remix button:hover{color:var(--gold,#B8893A);border-color:var(--gold,#B8893A);background:color-mix(in srgb,var(--gold,#B8893A) 8%,transparent)}
+@media(hover:none){.rc-stream .rc-bub.rc-a .rc-bub__remix{opacity:.7;pointer-events:auto}}
 @media(hover:none){.rc-stream .rc-bub.rc-a .rc-bub__copy{opacity:.5}}
 /* Markdown render inside assistant bubble — kullanıcının gözüne hoş gelsin
    ama chat ritmini bozacak kadar dik durmasın (compact). */
@@ -7295,6 +7300,42 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         }
       });
       div.appendChild(copyBtn);
+
+      // Remix toolbar: hover'da görünür, sahip beğenmezse hızlı revize.
+      const remix = document.createElement('div');
+      remix.className = 'rc-bub__remix';
+      remix.innerHTML = `
+        <button type="button" data-rx="rewrite" title="Sahibin direktifiyle yeniden yaz">↺ Yeniden</button>
+        <button type="button" data-rx="shorter" title="Daha kısa, öze in">⓱ Kısalt</button>
+        <button type="button" data-rx="aggressive" title="Daha satışçı, karar verdirici">✚ Daha agresif</button>
+        <button type="button" data-rx="concrete" title="Somut sayı + örnek ekle">🎯 Somutlaştır</button>
+      `;
+      remix.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-rx]');
+        if (!b) return;
+        e.stopPropagation();
+        const mode = b.dataset.rx;
+        const raw = div.dataset.raw || content.textContent || '';
+        const snippet = raw.slice(0, 200).replace(/\n+/g, ' ').replace(/"/g, "'");
+        let prompt;
+        if (mode === 'rewrite') {
+          const guide = window.prompt('Nasıl yeniden yazsın?\nÖrn: "daha resmi", "fiyat ekle", "kısa cümlelerle", "soru ile bitir"', '');
+          if (!guide || !guide.trim()) return;
+          prompt = `Bir önceki cevabını şu direktife göre yeniden yaz: ${guide.trim()}. (Kısaltma 'kısalt' butonu, agresifleştirme 'agresif' butonu için ayrı). Cevabın ilk satırı: "${snippet}…"`;
+        } else if (mode === 'shorter') {
+          prompt = `Bir önceki cevabını YARI uzunluğuna kısalt — anlamı koru, ama gereksiz kelimeyi at. Madde işaretiyle 3-4 satıra sığar.`;
+        } else if (mode === 'aggressive') {
+          prompt = `Bir önceki cevabını daha SATIŞÇI, karar verdirici, doğrudan yaz. Tanışma değil, kapama. "Müsait olduğunda" / "düşünebilirsin" gibi yumuşatmaları çıkar. Net soru veya çağrı ekle.`;
+        } else if (mode === 'concrete') {
+          prompt = `Bir önceki cevabını somutlaştır: gerçek sayı, gerçek örnek, gerçek isim ekle. "Bazı işletmeler" yerine "Kadıköy'de X kuaförü"; "yüksek dönüşüm" yerine "%23". Web search ile destekle.`;
+        } else { return; }
+        if (input && form) {
+          input.value = prompt;
+          input.focus();
+          setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 80);
+        }
+      });
+      div.appendChild(remix);
     } else {
       // User bubble: plain text + [Görsel: URL] inline thumbnail render.
       // Sadece escape edilmiş metin + güvenli img tag'i (URL whitelist).
