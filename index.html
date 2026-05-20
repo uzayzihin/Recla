@@ -1231,6 +1231,11 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-cust__score{font:600 11px/1 'Inter',sans-serif;color:var(--ink);background:var(--accent-soft);padding:3px 7px;border-radius:99px;font-variant-numeric:tabular-nums}
 #rc-drawer-sheet .rc-cust__score--tag{background:var(--hairline-2);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 #rc-drawer-sheet .rc-cust__meta{font:400 11.5px/1.3 'Inter',sans-serif;color:var(--muted)}
+#rc-drawer-sheet .rc-cust__activity{margin-top:5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#rc-drawer-sheet .rc-cust__heat{display:inline-flex;align-items:center;gap:3px;font:700 10.5px/1 'Inter',sans-serif;padding:3px 7px;border-radius:99px;letter-spacing:.02em}
+#rc-drawer-sheet .rc-cust__heat--hot{background:color-mix(in srgb,#c0392b 14%,transparent);color:#c0392b;border:1px solid #c0392b}
+#rc-drawer-sheet .rc-cust__heat--cold{background:color-mix(in srgb,#1f6f8b 14%,transparent);color:#1f6f8b;border:1px solid #1f6f8b}
+#rc-drawer-sheet .rc-cust__last{font:500 10.5px/1 'Inter',sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
 #rc-drawer-sheet .rc-cust__add{width:100%;background:var(--bg);color:var(--ink);border:1px dashed var(--hairline-2);border-radius:11px;padding:10px;font:500 13px/1 'Inter',sans-serif;cursor:pointer;margin-bottom:10px;font-family:inherit}
 #rc-drawer-sheet .rc-cust__add:hover{background:var(--surface-2);border-color:var(--ink)}
 #rc-drawer-sheet .rc-cust__add-row{display:flex;gap:6px;margin-bottom:10px;align-items:stretch}
@@ -3075,6 +3080,20 @@ async function connectChannel(type){
   alert(tip);
 }
 
+// Relative time helper — sheet/render fonksiyonlarında ortak.
+// '2 saat önce' / 'dün' / '3 gün önce' gibi human-readable çıktı.
+window._rcRelTime = function (iso) {
+  if (!iso) return '';
+  const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (diff < 45) return 'az önce';
+  if (diff < 90) return '1 dakika önce';
+  if (diff < 3600) return Math.floor(diff/60) + ' dk önce';
+  if (diff < 7200) return '1 saat önce';
+  if (diff < 86400) return Math.floor(diff/3600) + ' saat önce';
+  if (diff < 172800) return 'dün';
+  return Math.floor(diff/86400) + ' gün önce';
+};
+
 // Shared drawer sheet primitives — reused by Raporlar, Müşteriler,
 // Reader Claud sheets. Bottom-aligned on mobile, centered on desktop,
 // backdrop dismisses, ESC closes. Sheet contents are filled by caller.
@@ -3318,9 +3337,9 @@ async function showCustomersSheet(){
   async function renderList(){
     body.innerHTML = `<div class="rc-ds__loading">Yükleniyor…</div>`;
     const { data: leads } = await sb.from("leads")
-      .select("id, business_name, segment, score, status, phone, email, district")
+      .select("id, business_name, segment, score, status, phone, email, district, updated_at")
       .eq("owner_id", owner.id)
-      .order("score", { ascending: false })
+      .order("updated_at", { ascending: false })
       .limit(500);
     const statusLabel = { discovered:"yeni", qualified:"sıcak", queued:"kuyruk", reached:"ulaşıldı", replied:"cevap geldi", in_conversation:"görüşüyor", booked:"randevu", won:"kazanıldı", lost:"kayıp" };
 
@@ -3351,7 +3370,16 @@ async function showCustomersSheet(){
           <span class="rc-cust__list-head-label">${allFilteredSelected ? 'Tümünü kaldır' : 'Tümünü seç'} (${filtered.length})</span>
         </div>
         <div class="rc-cust__list">
-          ${filtered.map(l => `
+          ${filtered.map(l => {
+            const lastTime = l.updated_at ? window._rcRelTime?.(l.updated_at) || '' : '';
+            // Stale heat: status reached/queued + 3+ gün → kırmızı 'soğuyor' rozetı
+            const ageDays = l.updated_at ? Math.floor((Date.now() - new Date(l.updated_at).getTime()) / 86400000) : 0;
+            const isStale = (l.status === 'reached' || l.status === 'queued') && ageDays >= 3;
+            const isHot = (l.status === 'replied' || l.status === 'in_conversation') && ageDays <= 2;
+            const heatChip = isStale ? `<span class="rc-cust__heat rc-cust__heat--cold">🔁 ${ageDays}g cevapsız</span>`
+              : isHot ? `<span class="rc-cust__heat rc-cust__heat--hot">🔥 sıcak</span>`
+              : '';
+            return `
             <div class="rc-cust__row${selected.has(l.id) ? ' is-selected' : ''}" data-row="${l.id}">
               <button class="rc-cust__check" data-check="${l.id}" type="button" aria-label="Seç">${selected.has(l.id) ? '✓' : ''}</button>
               <button class="rc-cust__item rc-cust__item--btn" data-lead="${l.id}" type="button">
@@ -3360,9 +3388,10 @@ async function showCustomersSheet(){
                   <span class="rc-cust__score">${l.score ?? 0}</span>
                 </div>
                 <div class="rc-cust__meta">${(statusLabel[l.status] || l.status)} · ${l.district || '—'} · ${l.phone || l.email || 'iletişim yok'}</div>
+                <div class="rc-cust__activity">${heatChip}${lastTime ? `<span class="rc-cust__last">⏱ ${lastTime}</span>` : ''}</div>
               </button>
             </div>
-          `).join("")}
+          `;}).join("")}
         </div>
         <div class="rc-rep__foot">${filtered.length}/${(leads || []).length} lead. Sola dokun → seç (batch için). Sağa dokun → detay + cevap.</div>`
       : (leads || []).length === 0
@@ -3990,17 +4019,7 @@ async function showApprovalsSheet(){
     }
 
     // Each batch → fetch its messages (all, kullanıcı her birini düzenleyebilir).
-    function _rcRelTime(iso) {
-      if (!iso) return '';
-      const diff = (Date.now() - new Date(iso).getTime()) / 1000;
-      if (diff < 45) return 'az önce';
-      if (diff < 90) return '1 dakika önce';
-      if (diff < 3600) return Math.floor(diff/60) + ' dakika önce';
-      if (diff < 7200) return '1 saat önce';
-      if (diff < 86400) return Math.floor(diff/3600) + ' saat önce';
-      if (diff < 172800) return 'dün';
-      return Math.floor(diff/86400) + ' gün önce';
-    }
+    const _rcRelTime = window._rcRelTime;
     const batchHtml = await Promise.all(batches.map(async (b) => {
       const { data: msgs } = await sb.from("messages")
         .select("id, content, direction, created_at, leads(business_name)")
