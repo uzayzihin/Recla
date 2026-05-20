@@ -1686,11 +1686,9 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
         </div>
       </section>
 
-      <!-- Intro overlay -->
-      <div class="intro" id="intro">
-        <div class="intro__logo">Rc</div>
-        <div class="intro__msg" id="introMsg">Kuruluyor…</div>
-      </div>
+      <!-- Intro overlay kaldırıldı — landing doğrudan hero (Recla + "Ne satıyorsunuz?")
+           olacak; splash/flash yok. -->
+      <div class="intro" id="intro" hidden></div>
 
       <!-- Bottom sheet -->
       <div class="sheet-backdrop" id="sheetBackdrop"></div>
@@ -2352,13 +2350,8 @@ function finishOnboarding(){
   S.city = S.onb.city;
   S.onboarded = true;
   saveState();
-  const intro = document.getElementById("intro");
-  document.getElementById("introMsg").textContent = S.lang === "tr" ? "Kuruluyor…" : "Setting up…";
-  intro.classList.add("is-on");
-  setTimeout(() => {
-    showScreen("home");
-    setTimeout(() => intro.classList.remove("is-on"), 200);
-  }, 1100);
+  // Intro splash kaldırıldı — landing doğrudan hero. Direkt home'a geç.
+  showScreen("home");
 }
 
 /* ---------- Home ---------- */
