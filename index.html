@@ -1201,6 +1201,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-cust__check:hover{border-color:var(--ink)}
 #rc-drawer-sheet .rc-cust__row.is-selected .rc-cust__check{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #rc-drawer-sheet .rc-cust__row .rc-cust__item{flex:1}
+#rc-drawer-sheet .rc-cust__list-head{display:flex;align-items:center;gap:8px;padding:6px 4px;margin-bottom:4px;border-bottom:1px solid var(--hairline)}
+#rc-drawer-sheet .rc-cust__selall{flex-shrink:0;width:28px;height:28px;background:var(--surface);border:1px solid var(--hairline-2);border-radius:9px;color:var(--ink);font-weight:700;font-family:inherit;cursor:pointer;font-size:13px;padding:0}
+#rc-drawer-sheet .rc-cust__selall:hover{border-color:var(--ink)}
+#rc-drawer-sheet .rc-cust__list-head-label{font:500 11.5px 'Inter',sans-serif;color:var(--muted)}
 
 /* Onay Kuyruğu (approval queue) — owner-facing batch review sheet. Each
    batch lists its outbound messages, owner taps Onayla & gönder which
@@ -3210,8 +3214,13 @@ async function showCustomersSheet(){
       .map(k => `<button class="rc-cust__chip${filterStatus === k ? ' is-active' : ''}" data-status="${k}" type="button">${k === 'all' ? 'Tümü' : statusLabel[k] || k} <span class="rc-cust__chip-n">${statusCounts[k] || 0}</span></button>`)
       .join('');
 
+    const allFilteredSelected = filtered.length > 0 && filtered.every(l => selected.has(l.id));
     const listHtml = filtered.length > 0
-      ? `<div class="rc-cust__list">
+      ? `<div class="rc-cust__list-head">
+          <button class="rc-cust__selall" data-select-all type="button" aria-label="Tümünü seç">${allFilteredSelected ? '✓' : ''}</button>
+          <span class="rc-cust__list-head-label">${allFilteredSelected ? 'Tümünü kaldır' : 'Tümünü seç'} (${filtered.length})</span>
+        </div>
+        <div class="rc-cust__list">
           ${filtered.map(l => `
             <div class="rc-cust__row${selected.has(l.id) ? ' is-selected' : ''}" data-row="${l.id}">
               <button class="rc-cust__check" data-check="${l.id}" type="button" aria-label="Seç">${selected.has(l.id) ? '✓' : ''}</button>
@@ -3294,6 +3303,17 @@ async function showCustomersSheet(){
         dt = setTimeout(() => { filterQuery = searchEl.value; renderList(); }, 250);
       });
     }
+    // Tümünü seç / kaldır — sadece filtrelenmiş leadlere etki eder.
+    body.querySelector('[data-select-all]')?.addEventListener('click', () => {
+      const allOn = filtered.every(l => selected.has(l.id));
+      if (allOn) {
+        filtered.forEach(l => selected.delete(l.id));
+      } else {
+        filtered.forEach(l => selected.add(l.id));
+      }
+      renderList();
+    });
+
     // Checkbox toggle — local Set, re-render to reflect selbar count.
     body.querySelectorAll('[data-check]').forEach(b => {
       b.addEventListener('click', (e) => {
