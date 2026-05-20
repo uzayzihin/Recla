@@ -1927,6 +1927,90 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
   return json({ ok: true, lead_id: leadId, channel: channelType });
 }
 
+// ─── Platform admin (PCS) ────────────────────────────────────────────────
+// Recla'nın kendi sahibi (PCS Yazılım — uzayzihin / intentionalreader)
+// Reyhan-tipi müşterilerin yükseltme taleplerini görüp işler. RLS sahibe
+// başkasının upgrade_request'ini update etmesine izin vermez, bu yüzden
+// service-role ile bypass: önce email allowlist check.
+const SUPER_ADMIN_EMAILS = new Set([
+  "uzayzihin@gmail.com",
+  "intentionalreader@gmail.com",
+  "1ntentionalreader@gmail.com",
+]);
+async function handleAdmin(req: Request, sub: string[], body: any, authHeader: string | null): Promise<Response> {
+  if (!authHeader) return err("missing auth", 401);
+  const token = authHeader.replace(/^Bearer\s+/i, "");
+  const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data: { user }, error: uerr } = await userClient.auth.getUser(token);
+  if (uerr || !user) return err("invalid auth", 401);
+  const email = (user.email || "").toLowerCase();
+  if (!SUPER_ADMIN_EMAILS.has(email)) return err("not an admin", 403);
+
+  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  const resource = sub[0];
+
+  if (resource === "upgrade-requests") {
+    if (req.method === "GET") {
+      const { data, error } = await admin
+        .from("upgrade_requests")
+        .select("id, owner_id, current_plan, target_plan, contact_name, contact_phone, note, status, created_at, processed_at, owners(business_name, auth_user_id)")
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (error) return err(error.message, 500);
+      return json({ requests: data });
+    }
+    if (req.method === "POST") {
+      const { request_id, action } = body || {};
+      if (!request_id || !action) return err("request_id + action required");
+      if (!["approve", "reject", "contacted"].includes(action)) return err("invalid action");
+
+      const { data: reqRow } = await admin
+        .from("upgrade_requests").select("id, owner_id, target_plan, status")
+        .eq("id", request_id).maybeSingle();
+      if (!reqRow) return err("request not found", 404);
+
+      if (action === "approve") {
+        await admin.from("owners").update({ plan: reqRow.target_plan }).eq("id", reqRow.owner_id);
+        await admin.from("upgrade_requests").update({
+          status: "approved",
+          processed_at: new Date().toISOString(),
+        }).eq("id", request_id);
+      } else if (action === "reject") {
+        await admin.from("upgrade_requests").update({
+          status: "rejected",
+          processed_at: new Date().toISOString(),
+        }).eq("id", request_id);
+      } else if (action === "contacted") {
+        await admin.from("upgrade_requests").update({ status: "contacted" }).eq("id", request_id);
+      }
+      return json({ ok: true });
+    }
+    return err("method not allowed", 405);
+  }
+
+  if (resource === "stats") {
+    const [owners, leads, batches, upgrades] = await Promise.all([
+      admin.from("owners").select("id, plan", { count: "exact" }),
+      admin.from("leads").select("id", { count: "exact", head: true }),
+      admin.from("batches").select("id", { count: "exact", head: true }),
+      admin.from("upgrade_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    ]);
+    const planCounts: Record<string, number> = {};
+    for (const o of (owners.data || [])) planCounts[o.plan] = (planCounts[o.plan] || 0) + 1;
+    return json({
+      total_owners: owners.count ?? 0,
+      total_leads: leads.count ?? 0,
+      total_batches: batches.count ?? 0,
+      pending_upgrades: upgrades.count ?? 0,
+      plan_counts: planCounts,
+    });
+  }
+
+  return err(`unknown admin resource: ${resource}`, 404);
+}
+
 async function handleApproveBatch(req: Request, body: any, authHeader: string | null): Promise<Response> {
   if (!authHeader) return err("missing auth", 401);
   const token = authHeader.replace(/^Bearer\s+/i, "");
@@ -2102,6 +2186,13 @@ Deno.serve(async (req) => {
     // shared secret in the X-Recla-Webhook-Secret header (env: RECLA_WEBHOOK_SECRET).
     if (segments[0] === "inbound" && segments[1]) {
       return handleInbound(req, segments[1], body);
+    }
+
+    // Platform admin (PCS) endpoints — yükseltme taleplerini görüntüle ve
+    // işle. Allowlist ile sınırlı: sadece SUPER_ADMIN_EMAILS env'indeki
+    // adresler erişebilir.
+    if (segments[0] === "admin") {
+      return handleAdmin(req, segments.slice(1), body, authHeader);
     }
 
     return err(`unknown path: ${path}`, 404);
