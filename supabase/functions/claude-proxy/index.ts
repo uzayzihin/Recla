@@ -278,6 +278,7 @@ KURALLAR:
 4. KAPANIŞ: Randevu/görüşme yönlendirmesi. Baskı değil, davet.
 5. SES TONLAMA: "Tabii", "Anlıyorum", "Çok iyi" gibi insan tepkileri.
 6. Fiyat sorulursa: owner.package_summary'deki paketlerden yararlan, aralık ver, 10dk görüşmeye yönlendir.
+7. SAHİP NOTU (lead.notes): doluysa MUTLAKA dikkate al. Sahip "salı arandı, fiyat itirazı vardı" yazmışsa cevabını bu zemine oturt — itirazı doğrudan adresle, sahip-lead arasındaki geçmişi yok sayma. Notu lead'e söyleme, sadece kullan.
 
 YAYGIN İTİRAZ ŞABLONLARI (kalıbı yakala):
 
