@@ -821,6 +821,8 @@ input{outline:none}
 .rc-welcome__hi { font-size: 14px; line-height: 1.4; color: var(--ink); margin-bottom: 12px; }
 .rc-welcome__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .rc-welcome__chips:last-child { margin-bottom: 0; }
+.rc-welcome__stats { font: 500 12px/1.4 'Inter',sans-serif; color: var(--ink); background: var(--surface); border-left: 3px solid var(--gold); padding: 7px 10px; border-radius: 6px; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+.rc-welcome__stats b { color: var(--gold); font-weight: 700; }
 .rc-welcome__group-title { font: 600 10.5px/1.2 'Inter',sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 8px 0 6px; }
 .rc-welcome__chip { background: var(--surface-2); color: var(--ink); border: 1px solid var(--hairline-2); border-radius: 10px; padding: 7px 11px; font: 500 12.5px/1.2 'Inter',sans-serif; font-family: inherit; cursor: pointer; transition: background .15s, transform .1s, border-color .15s; }
 .rc-welcome__chip:hover { background: var(--accent-soft); }
@@ -4724,12 +4726,36 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               }
             } catch (_) { /* checklist best-effort */ }
 
+            // Bu hafta sayılar — welcome bubble'da dynamic özet.
+            // best-effort, hata olursa rakamlar atlanır.
+            let weeklySummary = '';
+            try {
+              const sb3 = window.RECLA?.supabase;
+              const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
+              const [{ count: outCount }, { count: inCount }, { data: wonRows }] = await Promise.all([
+                sb3.from('messages').select('id', { count: 'exact', head: true })
+                  .eq('owner_id', owner.id).eq('direction', 'out').gte('created_at', weekAgo),
+                sb3.from('messages').select('id', { count: 'exact', head: true })
+                  .eq('owner_id', owner.id).eq('direction', 'in').gte('created_at', weekAgo),
+                sb3.from('leads').select('id').eq('owner_id', owner.id).eq('status', 'won').gte('created_at', weekAgo),
+              ]);
+              const o7 = outCount || 0, i7 = inCount || 0, w7 = (wonRows || []).length;
+              if (o7 || i7 || w7) {
+                const bits = [];
+                if (o7) bits.push(`<b>${o7}</b> gönderim`);
+                if (i7) bits.push(`<b>${i7}</b> cevap`);
+                if (w7) bits.push(`<b>${w7}</b> kazanılan`);
+                weeklySummary = `<div class="rc-welcome__stats">Son 7 gün · ${bits.join(' · ')}</div>`;
+              }
+            } catch (_) {}
+
             const welcome = document.createElement('div');
             welcome.className = 'rc-bub rc-a rc-welcome';
             const biz = owner.business_name || 'Recla';
             const icpSnippet = (owner.icp || '').split('·')[0].trim();
             welcome.innerHTML = `
               <div class="rc-welcome__hi">Hoş geldiniz. <b>${biz.replace(/[<>&]/g,'')}</b> için bugün ne yapalım?</div>
+              ${weeklySummary}
               <div class="rc-welcome__group-title">Hızlı aksiyon</div>
               <div class="rc-welcome__chips">
                 <button class="rc-welcome__chip rc-welcome__chip--action" data-action="approvals">📤 Onay kuyruğu</button>
