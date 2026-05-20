@@ -961,10 +961,13 @@ input{outline:none}
 .rc-stream:empty{padding:0}
 /* Onay kuyruğu bildirim çubuğu — composer'ın hemen üstünde. Realtime-bound,
    bekleyen batch geldikçe görünür, kullanıcı tek tıkla sheet'i açar. */
-.rc-bell{appearance:none;background:var(--ink);color:var(--bg);border:0;margin:6px 12px 0;padding:11px 14px;border-radius:12px;display:flex;align-items:center;gap:10px;font-family:'Inter',system-ui,sans-serif;font:500 13px/1.2 inherit;cursor:pointer;box-shadow:0 6px 16px rgba(15,12,8,.16);animation:rcBellIn .25s ease both}
+.rc-bell{appearance:none;background:var(--ink);color:var(--bg);border:0;margin:6px 12px 0;padding:11px 14px;border-radius:12px;display:flex;align-items:center;gap:10px;font-family:'Inter',system-ui,sans-serif;font:500 13px/1.2 inherit;cursor:pointer;box-shadow:0 6px 16px rgba(15,12,8,.16);animation:rcBellIn .25s ease both,rcBellBreathe 3.4s ease-in-out 1s infinite}
 .rc-bell[hidden]{display:none}
-.rc-bell:hover{filter:brightness(1.08)}
+.rc-bell:hover{filter:brightness(1.08);animation:rcBellIn .25s ease both}
 .rc-bell:active{transform:translateY(1px)}
+.rc-bell.rc-bell--shake{animation:rcBellShake .9s ease,rcBellBreathe 3.4s ease-in-out 1s infinite}
+@keyframes rcBellBreathe{0%,100%{box-shadow:0 6px 16px rgba(15,12,8,.16),0 0 0 0 color-mix(in srgb,var(--gold,#B8893A) 30%,transparent)}50%{box-shadow:0 6px 18px rgba(15,12,8,.22),0 0 0 6px color-mix(in srgb,var(--gold,#B8893A) 0%,transparent)}}
+@keyframes rcBellShake{0%,100%{transform:translateX(0)}10%,30%,50%,70%{transform:translateX(-3px)}20%,40%,60%,80%{transform:translateX(3px)}}
 .rc-bell__icon{font-size:15px;line-height:1}
 .rc-bell__text{flex:1;text-align:left}
 .rc-bell__text b{font-weight:700;font-variant-numeric:tabular-nums}
@@ -4765,16 +4768,34 @@ async function _reclaUpdateApprovalsPill(){
     .select('id', { count: 'exact', head: true })
     .eq('owner_id', owner.id)
     .eq('status', 'awaiting_approval');
+  // Sayı artışını yakalama → bell'i shake'le: yeni batch dikkat çeker.
+  const prevCount = parseInt(window._reclaLastBatchCount ?? '-1', 10);
+  const curCount = count || 0;
+  window._reclaLastBatchCount = curCount;
   if (pill) {
-    if (count && count > 0) { pill.textContent = String(count); pill.hidden = false; }
+    if (curCount > 0) { pill.textContent = String(curCount); pill.hidden = false; }
     else { pill.hidden = true; }
   }
   if (bell && bellCount) {
-    if (count && count > 0) {
-      bellCount.textContent = String(count);
+    if (curCount > 0) {
+      const wasHidden = bell.hidden;
+      bellCount.textContent = String(curCount);
       bell.hidden = false;
+      // İlk açılışta veya sayı arttığında shake; sadece sürekli pulse'a düşür idle'da.
+      if (prevCount >= 0 && curCount > prevCount) {
+        bell.classList.remove('rc-bell--shake');
+        // reflow trick for re-trigger
+        void bell.offsetWidth;
+        bell.classList.add('rc-bell--shake');
+        setTimeout(() => bell.classList.remove('rc-bell--shake'), 1200);
+      } else if (wasHidden) {
+        // İlk render → kısa shake yine de
+        bell.classList.add('rc-bell--shake');
+        setTimeout(() => bell.classList.remove('rc-bell--shake'), 1200);
+      }
     } else {
       bell.hidden = true;
+      bell.classList.remove('rc-bell--shake');
     }
   }
 }
