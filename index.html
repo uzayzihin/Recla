@@ -942,7 +942,11 @@ input{outline:none}
 @keyframes rcBellIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .rc-stream .rc-bub{max-width:88%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.5;word-wrap:break-word;white-space:pre-wrap;animation:rcBubIn .2s ease both}
 .rc-stream .rc-bub.rc-u{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
-.rc-stream .rc-bub.rc-a{align-self:flex-start;background:var(--surface);color:var(--ink);border-bottom-left-radius:4px;border:1px solid var(--hairline)}
+.rc-stream .rc-bub.rc-a{align-self:flex-start;background:var(--surface);color:var(--ink);border-bottom-left-radius:4px;border:1px solid var(--hairline);position:relative}
+.rc-stream .rc-bub.rc-a .rc-bub__copy{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.06);border:0;color:var(--muted);width:24px;height:24px;border-radius:6px;cursor:pointer;font:600 13px/1 'Inter',sans-serif;font-family:inherit;opacity:0;transition:opacity .15s,color .15s,background .15s;padding:0;display:flex;align-items:center;justify-content:center}
+.rc-stream .rc-bub.rc-a:hover .rc-bub__copy{opacity:.7}
+.rc-stream .rc-bub.rc-a .rc-bub__copy:hover{opacity:1;color:var(--ink);background:rgba(0,0,0,.1)}
+@media(hover:none){.rc-stream .rc-bub.rc-a .rc-bub__copy{opacity:.5}}
 /* Markdown render inside assistant bubble — kullanıcının gözüne hoş gelsin
    ama chat ritmini bozacak kadar dik durmasın (compact). */
 .rc-stream .rc-bub.rc-a b{font-weight:700;color:var(--ink)}
@@ -2138,9 +2142,29 @@ async function loadSessionIntoHome(sessionId){
         b.className = "rc-bub rc-a";
         b.dataset.role = "assistant";
         b.dataset.raw = m.content;
-        b.innerHTML = (typeof window.rcRenderMarkdown === "function")
+        const cw = document.createElement("div");
+        cw.className = "rc-bub__content";
+        cw.innerHTML = (typeof window.rcRenderMarkdown === "function")
           ? window.rcRenderMarkdown(m.content)
           : m.content;
+        b.appendChild(cw);
+        const cb = document.createElement("button");
+        cb.type = "button";
+        cb.className = "rc-bub__copy";
+        cb.title = "Kopyala";
+        cb.textContent = "⧉";
+        cb.addEventListener("click", async (ev) => {
+          ev.stopPropagation();
+          try {
+            await navigator.clipboard.writeText(b.dataset.raw || cw.textContent || "");
+            cb.textContent = "✓";
+            if (typeof rcToast === "function") rcToast("Kopyalandı", "success", { duration: 1500 });
+            setTimeout(() => { cb.textContent = "⧉"; }, 1400);
+          } catch (_) {
+            if (typeof rcToast === "function") rcToast("Kopyalanamadı", "error");
+          }
+        });
+        b.appendChild(cb);
         stream.appendChild(b);
       }
       // If this assistant turn carried a plan_ready payload (saved by
@@ -6457,7 +6481,32 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     // (kullanıcı ne yazarsa öyle, accident XSS yok).
     if (role === 'assistant') {
       div.dataset.role = 'assistant';
-      div.innerHTML = rcRenderMarkdown(text || '');
+      div.dataset.raw = text || '';
+      // İçerik wrapper'ı + copy butonu — streaming sırasında content
+      // innerHTML'i sadece bu wrapper'a yazılır, copy buton kardeş.
+      const content = document.createElement('div');
+      content.className = 'rc-bub__content';
+      content.innerHTML = rcRenderMarkdown(text || '');
+      div.appendChild(content);
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'rc-bub__copy';
+      copyBtn.title = 'Kopyala';
+      copyBtn.textContent = '⧉';
+      copyBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const raw = div.dataset.raw || content.textContent || '';
+        try {
+          await navigator.clipboard.writeText(raw);
+          copyBtn.textContent = '✓';
+          if (typeof rcToast === 'function') rcToast('Kopyalandı', 'success', { duration: 1500 });
+          setTimeout(() => { copyBtn.textContent = '⧉'; }, 1400);
+        } catch (_) {
+          if (typeof rcToast === 'function') rcToast('Kopyalanamadı', 'error');
+        }
+      });
+      div.appendChild(copyBtn);
     } else {
       div.textContent = text;
     }
@@ -7269,9 +7318,14 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               const prev = currentAssistantBub.dataset.raw || '';
               const next = prev + (data.delta || '');
               currentAssistantBub.dataset.raw = next;
-              currentAssistantBub.innerHTML = (currentAssistantBub.dataset.role === 'assistant')
-                ? rcRenderMarkdown(next)
-                : (currentAssistantBub.textContent = next, currentAssistantBub.innerHTML);
+              const isAssistant = currentAssistantBub.dataset.role === 'assistant';
+              if (isAssistant) {
+                const contentEl = currentAssistantBub.querySelector('.rc-bub__content');
+                if (contentEl) contentEl.innerHTML = rcRenderMarkdown(next);
+                else currentAssistantBub.innerHTML = rcRenderMarkdown(next);
+              } else {
+                currentAssistantBub.textContent = next;
+              }
               if (activeProgressPanel && activeProgressPanel._addTokens) activeProgressPanel._addTokens(Math.ceil((data.delta || '').length / 4));
               stream.scrollTop = stream.scrollHeight;
               break;
@@ -7318,7 +7372,9 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                   currentAssistantBub.remove();
                 } else {
                   currentAssistantBub.dataset.raw = trimmed;
-                  currentAssistantBub.innerHTML = rcRenderMarkdown(trimmed);
+                  const contentEl2 = currentAssistantBub.querySelector('.rc-bub__content');
+                  if (contentEl2) contentEl2.innerHTML = rcRenderMarkdown(trimmed);
+                  else currentAssistantBub.innerHTML = rcRenderMarkdown(trimmed);
                 }
               }
               appendPlanCard(data.plan, data.business);
