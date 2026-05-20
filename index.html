@@ -1054,6 +1054,24 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-rep__chart-dot{width:8px;height:8px;border-radius:2px;display:inline-block}
 #rc-drawer-sheet .rc-rep__chart-key--out .rc-rep__chart-dot{background:var(--ink)}
 #rc-drawer-sheet .rc-rep__chart-key--in .rc-rep__chart-dot{background:var(--gold)}
+
+/* Reader Claud "beyne erişim" sheet */
+#rc-drawer-sheet .rc-rc__lede{font:400 12.5px/1.5 'Inter',sans-serif;color:var(--ink);background:var(--surface);border-left:3px solid var(--gold);padding:10px 12px;border-radius:8px;margin-bottom:14px}
+#rc-drawer-sheet .rc-rc__group{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--hairline)}
+#rc-drawer-sheet .rc-rc__group:last-of-type{border-bottom:0;padding-bottom:0}
+#rc-drawer-sheet .rc-rc__cfg{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+#rc-drawer-sheet .rc-rc__cfg-chip{font:600 11.5px/1.2 'Inter',sans-serif;color:var(--bg);background:var(--ink);padding:5px 10px;border-radius:99px}
+#rc-drawer-sheet .rc-rc__row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:6px 0;border-bottom:1px solid var(--hairline);font:400 12.5px 'Inter',sans-serif;color:var(--ink)}
+#rc-drawer-sheet .rc-rc__row:last-child{border-bottom:0}
+#rc-drawer-sheet .rc-rc__row-k{color:var(--muted);font-weight:500;flex-shrink:0}
+#rc-drawer-sheet .rc-rc__row-v{color:var(--ink);font-weight:600;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#rc-drawer-sheet .rc-rc__chans{display:inline-flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+#rc-drawer-sheet .rc-rc__chan-on{font:500 11px/1.2 'Inter',sans-serif;background:var(--gold);color:var(--bg);padding:3px 8px;border-radius:99px}
+#rc-drawer-sheet .rc-rc__chan-off{color:var(--muted);font-style:italic;font-weight:400}
+#rc-drawer-sheet .rc-rc__tools{display:flex;flex-direction:column;gap:3px}
+#rc-drawer-sheet .rc-rc__tool{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font:500 12px 'Inter',sans-serif;color:var(--ink)}
+#rc-drawer-sheet .rc-rc__tool-name{color:var(--ink)}
+#rc-drawer-sheet .rc-rc__tool-when{color:var(--muted);font:400 11px 'Inter',sans-serif}
 #rc-drawer-sheet .rc-rep__row{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--hairline);font-size:13px;color:var(--ink)}
 #rc-drawer-sheet .rc-rep__row:last-child{border-bottom:0}
 #rc-drawer-sheet .rc-rep__row-v{font-weight:600;font-variant-numeric:tabular-nums}
@@ -4048,34 +4066,88 @@ async function showRobotsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
   if(!sb || !owner){ rcToast("Önce Google ile giriş yapın.", "info"); return; }
-  const sheet = _reclaOpenSheet("🤖 Reader Claud", `<div class="rc-ds__loading">Yükleniyor…</div>`);
+  const sheet = _reclaOpenSheet("🧠 Reader Claud", `<div class="rc-ds__loading">Yükleniyor…</div>`);
   const body = sheet.querySelector(".rc-ds__body");
-  // Recla v1: every plan-draft chat_session counts as a "robot". Older
-  // generic sessions show as draft conversations.
-  const { data: sessions } = await sb.from("chat_sessions")
-    .select("id, title, created_at, updated_at")
-    .eq("owner_id", owner.id)
-    .order("updated_at", { ascending: false })
-    .limit(50);
-  if(!sessions || sessions.length === 0){
-    body.innerHTML = `<div class="rc-rep__empty">Henüz robot yok. İlk plan onayladığınızda burada görünecek.</div>`;
-    return;
-  }
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const planLabelMap = { free: 'Classic', pro: 'Pro', business: 'Business' };
+
+  // Recla'nın "beyin" arayüzü: aktif yapılandırma + durum + son aktivite
+  // + geçmiş plan oturumları. Sahip burada Recla'yı doğrudan değil,
+  // beynini (Reader Claud'u) yönetiyor.
+  const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
+  const [{ data: sessions }, { data: channels }, { count: pendingBatches }, { count: weeklyOut }, { data: recentTools }] = await Promise.all([
+    sb.from("chat_sessions").select("id, title, created_at, updated_at").eq("owner_id", owner.id).order("updated_at", { ascending: false }).limit(50),
+    sb.from("channels").select("type, status, active").eq("owner_id", owner.id),
+    sb.from("batches").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("status", "awaiting_approval"),
+    sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "out").gte("created_at", weekAgo),
+    sb.from("chat_messages").select("tool_use, created_at").eq("owner_id", owner.id).not("tool_use", "is", null).order("created_at", { ascending: false }).limit(10),
+  ]);
+
+  const activeChans = (channels || []).filter(c => c.status === 'connected' && c.active !== false).map(c => c.type);
+  const chanLabels = { email: 'Email', instagram: 'IG DM', whatsapp: 'WhatsApp' };
+  const chansHtml = activeChans.length
+    ? activeChans.map(t => `<span class="rc-rc__chan-on">${esc(chanLabels[t] || t)}</span>`).join('')
+    : '<span class="rc-rc__chan-off">Hiçbir kanal aktif değil</span>';
+
+  // Son tool çağrıları — tool_use JSONB içinde {name, input}
+  const toolLabel = { web_search: '🌐 Web', recla_search_leads: '🔍 Lead arama', recla_send_batch: '📤 Batch hazır', recla_send_reply: '✉ Cevap hazır', recla_send_email: '✉ Mail gönder', recla_draft_reply: '✍ Draft', recla_get_pending: '📋 Bekleyenler', recla_get_leads: '👥 Lead listele', recla_get_stats: '📊 Sayaç', recla_mark_lead: '🏷 Lead güncel', recla_update_owner: '⚙ Profil güncel', code_execution: '⚙ Hesap' };
+  const toolItems = (recentTools || []).slice(0, 6).flatMap(row => {
+    const arr = Array.isArray(row.tool_use) ? row.tool_use : (row.tool_use ? [row.tool_use] : []);
+    return arr.map(t => ({ name: t?.name || '?', when: row.created_at }));
+  }).slice(0, 6);
+  const toolsHtml = toolItems.length
+    ? toolItems.map(t => `<div class="rc-rc__tool"><span class="rc-rc__tool-name">${esc(toolLabel[t.name] || t.name)}</span><span class="rc-rc__tool-when">${new Date(t.when).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</span></div>`).join('')
+    : '<div class="rc-rep__empty">Henüz tool çağrısı yok.</div>';
+
   body.innerHTML = `
-    <div class="rc-cust__list">
-      ${sessions.map(s => {
-        const isPlan = (s.title || '').startsWith('Plan:');
-        const label = isPlan ? 'plan' : 'sohbet';
-        const title = (s.title || 'Yeni sohbet').replace(/[<>&]/g, '');
-        const time = new Date(s.updated_at || s.created_at).toLocaleString('tr-TR', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
-        return `<button class="rc-cust__item rc-cust__item--btn" data-sid="${s.id}">
-          <div class="rc-cust__head">
-            <span class="rc-cust__name">${title}</span>
-            <span class="rc-cust__score rc-cust__score--tag">${label}</span>
-          </div>
-          <div class="rc-cust__meta">${time}</div>
-        </button>`;
-      }).join("")}
+    <div class="rc-rc__lede">Reader Claud, Recla'nın beyni. Sahibin Recla'yı çalıştırdığı kapı. Buradan robotu doğrudan değil, beyni üzerinden yönetiyorsunuz — yanlış komut filtre olunur, mantıklı komut tool olarak yürütülür.</div>
+
+    <div class="rc-rc__group">
+      <div class="rc-set__group-title">Aktif yapılandırma (sabit)</div>
+      <div class="rc-rc__cfg">
+        <span class="rc-rc__cfg-chip">Opus 4.7</span>
+        <span class="rc-rc__cfg-chip">Adaptive Thinking</span>
+        <span class="rc-rc__cfg-chip">Web Search</span>
+        <span class="rc-rc__cfg-chip">Research (xhigh)</span>
+      </div>
+      <div class="rc-set__hint">Bu kombinasyon değiştirilemez — tek bir Reader Claud var.</div>
+    </div>
+
+    <div class="rc-rc__group">
+      <div class="rc-set__group-title">Recla'nın şu anki durumu</div>
+      <div class="rc-rc__row"><span class="rc-rc__row-k">İşletme</span><span class="rc-rc__row-v">${esc(owner.business_name || '—')}</span></div>
+      <div class="rc-rc__row"><span class="rc-rc__row-k">Plan</span><span class="rc-rc__row-v">${esc(planLabelMap[owner.plan] || owner.plan || '—')}</span></div>
+      <div class="rc-rc__row"><span class="rc-rc__row-k">ICP</span><span class="rc-rc__row-v">${esc((owner.icp || '').slice(0, 80) || '—')}${(owner.icp || '').length > 80 ? '…' : ''}</span></div>
+      <div class="rc-rc__row"><span class="rc-rc__row-k">Aktif kanallar</span><span class="rc-rc__row-v rc-rc__chans">${chansHtml}</span></div>
+      <div class="rc-rc__row"><span class="rc-rc__row-k">Bu hafta gönderim</span><span class="rc-rc__row-v">${weeklyOut || 0}</span></div>
+      <div class="rc-rc__row"><span class="rc-rc__row-k">Onay bekleyen</span><span class="rc-rc__row-v">${pendingBatches || 0} batch</span></div>
+    </div>
+
+    <div class="rc-rc__group">
+      <div class="rc-set__group-title">Son robot aktiviteleri</div>
+      <div class="rc-rc__tools">${toolsHtml}</div>
+    </div>
+
+    <div class="rc-rc__group">
+      <div class="rc-set__group-title">Geçmiş plan oturumları (${(sessions || []).length})</div>
+      ${(sessions || []).length === 0 ? `<div class="rc-rep__empty">Henüz plan yok. Home'da iş tanımı yazıp ilk planı oluşturabilirsiniz.</div>` : `
+        <div class="rc-cust__list">
+          ${(sessions || []).map(s => {
+            const isPlan = (s.title || '').startsWith('Plan:');
+            const label = isPlan ? 'plan' : 'sohbet';
+            const title = (s.title || 'Yeni sohbet').replace(/[<>&]/g, '');
+            const time = new Date(s.updated_at || s.created_at).toLocaleString('tr-TR', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+            return `<button class="rc-cust__item rc-cust__item--btn" data-sid="${esc(s.id)}">
+              <div class="rc-cust__head">
+                <span class="rc-cust__name">${title}</span>
+                <span class="rc-cust__score rc-cust__score--tag">${label}</span>
+              </div>
+              <div class="rc-cust__meta">${time}</div>
+            </button>`;
+          }).join("")}
+        </div>
+      `}
     </div>
   `;
   body.querySelectorAll('[data-sid]').forEach(b => {
