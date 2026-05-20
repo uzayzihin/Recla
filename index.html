@@ -4464,6 +4464,18 @@ async function showSettingsSheet(){
     </div>
 
     <div class="rc-set__group">
+      <div class="rc-set__group-title">Bildirimler</div>
+      <button class="rc-cust__save" data-notify-perm type="button">${
+        ('Notification' in window) && Notification.permission === 'granted'
+          ? '✓ Sistem bildirimleri açık'
+          : (('Notification' in window) && Notification.permission === 'denied'
+            ? '✗ Sistem bildirimleri engelli (tarayıcı ayarları)'
+            : '🔔 Sistem bildirimlerini aç')
+      }</button>
+      <div class="rc-set__hint">Reader Claud yeni batch hazırladığında — tab kapalıyken veya başka pencerede iken — sistem bildirimi alın. Sahip mesajların hazır olduğunu gözden kaçırmaz.</div>
+    </div>
+
+    <div class="rc-set__group">
       <div class="rc-set__group-title">Hesap</div>
       <button class="rc-set__danger" data-signout>Çıkış yap</button>
     </div>
@@ -4537,6 +4549,41 @@ async function showSettingsSheet(){
     if (!confirm('Çıkış yapmak istediğinize emin misiniz?')) return;
     await sb.auth.signOut();
     location.reload();
+  });
+
+  body.querySelector('[data-notify-perm]')?.addEventListener('click', async () => {
+    if (!('Notification' in window)) {
+      rcToast('Bu tarayıcı sistem bildirimlerini desteklemiyor.', 'error');
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      // Test: kullanıcıya çalıştığını gösteren tek bir notification
+      try {
+        new Notification('Reader Claud — Test bildirimi', {
+          body: 'Bildirimler çalışıyor. Yeni batch geldiğinde böyle uyaracak.',
+          icon: '/icon.svg', tag: 'recla-test',
+        });
+      } catch (_) {}
+      rcToast('Bildirimler zaten açık.', 'success');
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      rcToast('Bildirimler engelli. Tarayıcı adres çubuğundaki kilit ikonundan izin verin.', 'error', { duration: 6000 });
+      return;
+    }
+    const result = await Notification.requestPermission();
+    if (result === 'granted') {
+      rcToast('Bildirimler açıldı.', 'success');
+      try {
+        new Notification('Reader Claud bildirimleri açıldı', {
+          body: 'Yeni batch hazır olduğunda burada bildirim göreceksiniz.',
+          icon: '/icon.svg', tag: 'recla-enabled',
+        });
+      } catch (_) {}
+      showSettingsSheet();
+    } else {
+      rcToast('İzin verilmedi.', 'info');
+    }
   });
 
   body.querySelector('[data-save]').addEventListener('click', async () => {
@@ -4768,10 +4815,26 @@ async function _reclaUpdateApprovalsPill(){
     .select('id', { count: 'exact', head: true })
     .eq('owner_id', owner.id)
     .eq('status', 'awaiting_approval');
-  // Sayı artışını yakalama → bell'i shake'le: yeni batch dikkat çeker.
+  // Sayı artışını yakalama → bell'i shake'le + browser notification.
   const prevCount = parseInt(window._reclaLastBatchCount ?? '-1', 10);
   const curCount = count || 0;
   window._reclaLastBatchCount = curCount;
+  // Yeni batch geldi (count arttı) → browser notification göster (tab
+  // background'da veya başka pencerede). Permission yoksa sessiz geçer.
+  if (prevCount >= 0 && curCount > prevCount && curCount > 0) {
+    try {
+      if ('Notification' in window && Notification.permission === 'granted' && document.visibilityState !== 'visible') {
+        const newCnt = curCount - prevCount;
+        const n = new Notification('Reader Claud — Onay bekleniyor', {
+          body: `${newCnt} yeni batch onayınıza hazır (toplam ${curCount}). Tıklayın ↗`,
+          icon: '/icon.svg',
+          tag: 'recla-batch',
+          requireInteraction: false,
+        });
+        n.onclick = () => { try { window.focus(); n.close(); } catch (_) {} };
+      }
+    } catch (_) { /* notification API yok / engelli */ }
+  }
   if (pill) {
     if (curCount > 0) { pill.textContent = String(curCount); pill.hidden = false; }
     else { pill.hidden = true; }
