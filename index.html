@@ -899,6 +899,7 @@ input{outline:none}
 /* Onay kuyruğu bildirim çubuğu — composer'ın hemen üstünde. Realtime-bound,
    bekleyen batch geldikçe görünür, sahip tek tıkla sheet'i açar. */
 .rc-bell{appearance:none;background:var(--ink);color:var(--bg);border:0;margin:6px 12px 0;padding:11px 14px;border-radius:12px;display:flex;align-items:center;gap:10px;font-family:'Inter',system-ui,sans-serif;font:500 13px/1.2 inherit;cursor:pointer;box-shadow:0 6px 16px rgba(15,12,8,.16);animation:rcBellIn .25s ease both}
+.rc-bell[hidden]{display:none}
 .rc-bell:hover{filter:brightness(1.08)}
 .rc-bell:active{transform:translateY(1px)}
 .rc-bell__icon{font-size:15px;line-height:1}
