@@ -1172,7 +1172,11 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-rc__group{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--hairline)}
 #rc-drawer-sheet .rc-rc__group:last-of-type{border-bottom:0;padding-bottom:0}
 #rc-drawer-sheet .rc-rc__cfg{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
-#rc-drawer-sheet .rc-rc__cfg-chip{font:600 11.5px/1.2 'Inter',sans-serif;color:var(--bg);background:var(--ink);padding:5px 10px;border-radius:99px}
+#rc-drawer-sheet .rc-rc__cfg-chip{font:600 11.5px/1.2 'Inter',sans-serif;color:var(--bg);background:var(--ink);padding:5px 10px;border-radius:99px;white-space:nowrap}
+#rc-drawer-sheet .rc-rc__cfg-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+#rc-drawer-sheet .rc-rc__cfg-item{display:flex;gap:10px;align-items:flex-start;padding:7px 9px;background:var(--bg);border:1px solid var(--hairline);border-radius:10px}
+#rc-drawer-sheet .rc-rc__cfg-item .rc-rc__cfg-chip{flex-shrink:0;align-self:flex-start;margin-top:1px;background:var(--gold,#B8893A);color:#fff}
+#rc-drawer-sheet .rc-rc__cfg-desc{font:500 12px/1.4 'Inter',sans-serif;color:var(--muted);flex:1;min-width:0}
 #rc-drawer-sheet .rc-rc__row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:6px 0;border-bottom:1px solid var(--hairline);font:400 12.5px 'Inter',sans-serif;color:var(--ink)}
 #rc-drawer-sheet .rc-rc__row:last-child{border-bottom:0}
 #rc-drawer-sheet .rc-rc__row-k{color:var(--muted);font-weight:500;flex-shrink:0}
@@ -4828,16 +4832,17 @@ async function showRobotsSheet(){
     <div class="rc-rc__lede">Reader Claud, Recla'nın beyni. Kullanıcının Recla'yı çalıştırdığı kapı. Buradan robotu doğrudan değil, beyni üzerinden yönetiyorsunuz — yanlış komut filtre olunur, mantıklı komut tool olarak yürütülür.</div>
 
     <div class="rc-rc__group">
-      <div class="rc-set__group-title">Aktif yapılandırma (sabit)</div>
-      <div class="rc-rc__cfg">
-        <span class="rc-rc__cfg-chip">Opus 4.7 Model</span>
-        <span class="rc-rc__cfg-chip">Adaptive Thinking</span>
-        <span class="rc-rc__cfg-chip">Max Effort</span>
-        <span class="rc-rc__cfg-chip">Plan Mode</span>
-        <span class="rc-rc__cfg-chip">Web Search</span>
-        <span class="rc-rc__cfg-chip">Deep Research</span>
+      <div class="rc-set__group-title">Aktif yapılandırma (sabit, değiştirilemez)</div>
+      <div class="rc-rc__cfg-list">
+        <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Opus 4.7</span><span class="rc-rc__cfg-desc">Anthropic'in en güçlü modeli; her sektörü kavrar, derin strateji kurar.</span></div>
+        <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Adaptive Thinking</span><span class="rc-rc__cfg-desc">Karmaşıklığa göre düşünme bütçesi otomatik ayarlanır — kolay soruda hızlı, zorda uzun düşünür.</span></div>
+        <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Max Effort</span><span class="rc-rc__cfg-desc">Cevap kalitesi tavanda; hız/maliyet için kısma yok. Plan tek seferde sağlam çıkar.</span></div>
+        <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Plan Mode</span><span class="rc-rc__cfg-desc">Önce yapılacakları planlar, sonra uygular — adım atlaması yok.</span></div>
+        <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Web Search</span><span class="rc-rc__cfg-desc">Gerçek-zamanlı internet erişimi: pazar fiyatı, trend, rakip, sektör verisi.</span></div>
+        <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Deep Research</span><span class="rc-rc__cfg-desc">Çoklu kaynak + cross-reference; tek arama değil, doyana kadar araştırır.</span></div>
+        <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Claude Code</span><span class="rc-rc__cfg-desc">Gerekirse hesap yapar, CSV parse eder, kendi mini tool'unu yazıp çalıştırır.</span></div>
       </div>
-      <div class="rc-set__hint">Bu kombinasyon değiştirilemez — tek bir Reader Claud var.</div>
+      <div class="rc-set__hint">Tek bir Reader Claud var, tek bir ayar — Recla'nın aklı yarı-yamalak olmasın diye kilitli. Bekleme tahammülü = sonuç kalitesi.</div>
     </div>
 
     <div class="rc-rc__group">
