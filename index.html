@@ -1228,6 +1228,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-ld__delete{margin-top:8px;background:transparent;border:1px solid #c0392b;color:#c0392b;padding:9px 14px;border-radius:9px;font:500 13px 'Inter',sans-serif;cursor:pointer;font-family:inherit;width:100%}
 #rc-drawer-sheet .rc-ld__delete:hover{background:rgba(192,57,43,0.06)}
 #rc-drawer-sheet .rc-ld__delete:disabled{opacity:.6;cursor:default}
+#rc-drawer-sheet .rc-ld__dir-tabs{display:flex;gap:4px;margin:6px 0 8px;background:var(--surface);border:1px solid var(--hairline);border-radius:9px;padding:3px}
+#rc-drawer-sheet .rc-ld__dir-tab{flex:1;background:transparent;border:0;color:var(--muted);padding:7px 10px;border-radius:7px;font:500 12px 'Inter',sans-serif;cursor:pointer;font-family:inherit;letter-spacing:.01em}
+#rc-drawer-sheet .rc-ld__dir-tab:hover{color:var(--ink)}
+#rc-drawer-sheet .rc-ld__dir-tab.is-active{background:var(--ink);color:var(--bg);font-weight:600}
 
 /* Upgrade request modal (Pro/Business pilot manual billing) */
 #rc-upgrade-req{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-end;justify-content:center;animation:rcUpIn .25s ease;font-family:'Inter',system-ui,sans-serif}
@@ -3331,10 +3335,14 @@ async function showCustomersSheet(){
         <button class="rc-cust__cancel" data-save-notes>Notu kaydet</button>
       </div>
 
-      <div class="rc-ld__section-title">Müşteri cevabı geldi mi? Elle ekleyin</div>
-      <textarea class="rc-cust__input rc-ld__textarea" data-inbound placeholder="Müşteri ne yazdı? (Email/WA/IG'den kopyalayabilirsiniz)"></textarea>
+      <div class="rc-ld__section-title">Mesaj ekle (elle)</div>
+      <div class="rc-ld__dir-tabs">
+        <button class="rc-ld__dir-tab is-active" data-dir="in" type="button">← Müşteri cevap verdi</button>
+        <button class="rc-ld__dir-tab" data-dir="out" type="button">→ Ben mesaj attım</button>
+      </div>
+      <textarea class="rc-cust__input rc-ld__textarea" data-msg-body placeholder="Müşteri ne yazdı? (Email/WA/IG'den kopyalayabilirsiniz)"></textarea>
       <div class="rc-cust__form-row">
-        <button class="rc-cust__save" data-save-inbound>Cevabı kaydet</button>
+        <button class="rc-cust__save" data-save-msg>Kaydet</button>
       </div>
       <div class="rc-cust__form-err" data-err hidden></div>
     `;
@@ -3405,14 +3413,26 @@ async function showCustomersSheet(){
       if (error) rcToast('Not kaydedilemedi: ' + error.message, 'error');
       else rcToast('Not kaydedildi.', 'success');
     });
-    body.querySelector('[data-save-inbound]').addEventListener('click', async () => {
-      const ta = body.querySelector('[data-inbound]');
+    // Direction tabs (in/out) — placeholder ve state değişimi
+    let currentDir = 'in';
+    const dirTabs = body.querySelectorAll('[data-dir]');
+    const msgTa = body.querySelector('[data-msg-body]');
+    dirTabs.forEach(t => {
+      t.addEventListener('click', () => {
+        dirTabs.forEach(x => x.classList.remove('is-active'));
+        t.classList.add('is-active');
+        currentDir = t.dataset.dir;
+        if (msgTa) msgTa.placeholder = currentDir === 'in'
+          ? "Müşteri ne yazdı? (Email/WA/IG'den kopyalayabilirsiniz)"
+          : "Ben ne yazdım? (Kendi attığım mesajı log'lamak için)";
+      });
+    });
+
+    body.querySelector('[data-save-msg]').addEventListener('click', async () => {
       const errBox = body.querySelector('[data-err]');
       errBox.hidden = true;
-      const txt = ta.value.trim();
-      if (!txt) { errBox.textContent = 'Boş cevap kaydedilmez.'; errBox.hidden = false; return; }
-      // Pick the lead's most-recently-used channel if any; fall back to
-      // the first channel on the owner.
+      const txt = msgTa.value.trim();
+      if (!txt) { errBox.textContent = 'Boş mesaj kaydedilmez.'; errBox.hidden = false; return; }
       let channelId = null;
       const lastChan = (msgs || []).slice().reverse().find(m => m.channel_id);
       if (lastChan) channelId = lastChan.channel_id;
@@ -3424,14 +3444,17 @@ async function showCustomersSheet(){
         owner_id: owner.id,
         lead_id: leadId,
         channel_id: channelId,
-        direction: 'in',
+        direction: currentDir,
         content: txt,
-        status: 'delivered',
+        status: currentDir === 'in' ? 'delivered' : 'sent',
       });
       if (error) { errBox.textContent = error.message; errBox.hidden = false; return; }
-      // Bump lead status so Reader Claud picks it up via "bekleyenleri göster".
-      await sb.from('leads').update({ status: 'replied' }).eq('id', leadId).eq('owner_id', owner.id);
-      ta.value = '';
+      if (currentDir === 'in') {
+        await sb.from('leads').update({ status: 'replied' }).eq('id', leadId).eq('owner_id', owner.id);
+      } else if (currentDir === 'out' && lead.status === 'discovered') {
+        await sb.from('leads').update({ status: 'reached' }).eq('id', leadId).eq('owner_id', owner.id);
+      }
+      msgTa.value = '';
       renderLeadDetail(leadId);
     });
   }
