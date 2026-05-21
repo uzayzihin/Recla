@@ -186,19 +186,31 @@ async function ownerLiveMetrics(admin: any, ownerId: string): Promise<string> {
   try {
     const dayAgo = new Date(Date.now() - 86400 * 1000).toISOString();
     const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
-    const [{ count: leadTotal }, { data: wonRows }, { count: pendingBatches }, { count: out24h }, { count: in24h }, { data: stale }] = await Promise.all([
+    const [{ count: leadTotal }, { data: wonRows }, { count: pendingBatches }, { count: out24h }, { count: in24h }, { count: stale }, { data: fbRows }] = await Promise.all([
       admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", ownerId),
       admin.from("leads").select("sold_amount_tl, updated_at").eq("owner_id", ownerId).eq("status", "won"),
       admin.from("batches").select("id", { count: "exact", head: true }).eq("owner_id", ownerId).eq("status", "awaiting_approval"),
       admin.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", ownerId).eq("direction", "out").gte("created_at", dayAgo),
       admin.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", ownerId).eq("direction", "in").gte("created_at", dayAgo),
       admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", ownerId).in("status", ["reached", "queued"]).lte("updated_at", new Date(Date.now() - 3 * 86400 * 1000).toISOString()),
+      // Reader Claud cevap kalitesi: son 7 gün 👍/👎 dağılımı
+      admin.from("chat_messages").select("meta").eq("owner_id", ownerId).eq("role", "assistant").not("meta->feedback", "is", null).gte("created_at", weekAgo).limit(200),
     ]);
     const wonCount = (wonRows || []).length;
     const revenue = (wonRows || []).reduce((s: number, r: any) => s + (typeof r.sold_amount_tl === "number" ? r.sold_amount_tl : 0), 0);
     const lastWonRow = (wonRows || []).sort((a: any, b: any) => (b.updated_at || "").localeCompare(a.updated_at || ""))[0];
     const lastWonAt = lastWonRow?.updated_at ? new Date(lastWonRow.updated_at) : null;
     const lastWonAgo = lastWonAt ? Math.floor((Date.now() - lastWonAt.getTime()) / 86400000) : null;
+    // Feedback aggregate
+    let fbUp = 0, fbDown = 0;
+    for (const r of (fbRows || [])) {
+      const v = (r as any)?.meta?.feedback;
+      if (v === "up") fbUp++;
+      else if (v === "down") fbDown++;
+    }
+    const fbTotal = fbUp + fbDown;
+    const fbRate = fbTotal > 0 ? Math.round((fbUp / fbTotal) * 100) : null;
+
     const bits: string[] = [];
     bits.push(`Toplam lead: ${leadTotal || 0}`);
     bits.push(`Kazanılan: ${wonCount}`);
@@ -207,7 +219,14 @@ async function ownerLiveMetrics(admin: any, ownerId: string): Promise<string> {
     bits.push(`24sa gönderim: ${out24h || 0}, cevap: ${in24h || 0}`);
     if (pendingBatches && pendingBatches > 0) bits.push(`Onayda bekleyen: ${pendingBatches} batch`);
     if (typeof stale === "number" && stale > 0) bits.push(`Cevapsız (3+ gün): ${stale} lead → takip lazım`);
-    return `\nCANLI METRİKLER (kullanıcının durumu): ${bits.join(" · ")}`;
+    if (fbRate !== null) {
+      bits.push(`Cevap kalitesi (7g): ${fbUp}👍 ${fbDown}👎 (%${fbRate} tatmin)`);
+    }
+    let extra = "";
+    if (fbRate !== null && fbRate < 60 && fbTotal >= 3) {
+      extra = `\n⚠ DİKKAT: Cevap kalitesi düşük (%${fbRate}). Bu cevapta tonunu/yapını değiştir — daha somut, daha kısa, daha satışçı dene. Settings → Reader Claud tercihleri'nde 'özel talimat' güncellenebilir.`;
+    }
+    return `\nCANLI METRİKLER (kullanıcının durumu): ${bits.join(" · ")}${extra}`;
   } catch (_) {
     return ""; // metrik çekemediysek prompt'a hiç ekleme
   }
