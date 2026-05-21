@@ -84,6 +84,9 @@ async function getOwnerAndLead(authHeader: string | null, leadId: string) {
     .eq("auth_user_id", user.id)
     .single();
   if (!owner) throw new Error("owner not found");
+  // Aktivite ping — sahip Reader Claud kullandığında last_active_at touch.
+  // fire-and-forget, hata olursa sessiz geç.
+  admin.from("owners").update({ last_active_at: new Date().toISOString() }).eq("id", owner.id).then(() => {}, () => {});
 
   const { data: lead } = await admin
     .from("leads")
@@ -1035,6 +1038,8 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
     .select("id, business_name, icp, package_summary, tone, city, language, plan, product_photo_url, channels(type, status, active)")
     .eq("auth_user_id", user.id).single();
   if (!owner) return err("owner not found");
+  // Aktivite ping (fire-and-forget)
+  admin.from("owners").update({ last_active_at: new Date().toISOString() }).eq("id", owner.id).then(() => {}, () => {});
 
   const n8nBase: string | null = (body?.n8n_base as string | undefined) ?? Deno.env.get("N8N_WEBHOOK_BASE") ?? null;
 
@@ -1505,6 +1510,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
   const { data: owner } = await admin
     .from("owners").select("id, business_name").eq("auth_user_id", user.id).single();
   if (!owner) return err("owner not found", 404);
+  admin.from("owners").update({ last_active_at: new Date().toISOString() }).eq("id", owner.id).then(() => {}, () => {});
 
   // Multi-turn discovery için history yükle. session_id verilmişse, o
   // session'ın chat_messages'ını sırayla çek ve Anthropic messages array'ine
@@ -2160,11 +2166,15 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
   }
 
   if (resource === "stats") {
-    const [owners, leads, batches, upgrades] = await Promise.all([
+    const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
+    const [owners, leads, batches, upgrades, activeDay, activeWeek] = await Promise.all([
       admin.from("owners").select("id, plan", { count: "exact" }),
       admin.from("leads").select("id", { count: "exact", head: true }),
       admin.from("batches").select("id", { count: "exact", head: true }),
       admin.from("upgrade_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
+      admin.from("owners").select("id", { count: "exact", head: true }).gte("last_active_at", dayAgo),
+      admin.from("owners").select("id", { count: "exact", head: true }).gte("last_active_at", weekAgo),
     ]);
     const planCounts: Record<string, number> = {};
     for (const o of (owners.data || [])) planCounts[o.plan] = (planCounts[o.plan] || 0) + 1;
@@ -2174,6 +2184,8 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
       total_batches: batches.count ?? 0,
       pending_upgrades: upgrades.count ?? 0,
       plan_counts: planCounts,
+      active_24h: activeDay.count ?? 0,
+      active_7d: activeWeek.count ?? 0,
     });
   }
 
