@@ -1279,6 +1279,14 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-rc__won-row{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;background:color-mix(in srgb,#1d6b3a 5%,var(--bg));border:1px solid #1d6b3a;border-left-width:3px;border-radius:8px}
 #rc-drawer-sheet .rc-rc__won-cnt{flex-shrink:0;background:#1d6b3a;color:#fff;font:700 10.5px/1 'Inter',sans-serif;padding:3px 7px;border-radius:99px;font-variant-numeric:tabular-nums;align-self:flex-start}
 #rc-drawer-sheet .rc-rc__won-snip{font:400 12px/1.4 'Inter',sans-serif;color:var(--ink);flex:1;min-width:0}
+#rc-drawer-sheet .rc-rc__plan-hist{display:flex;flex-direction:column;gap:6px}
+#rc-drawer-sheet .rc-rc__plan-hist-row{padding:9px 11px;background:var(--bg);border:1px solid var(--hairline);border-radius:9px;display:flex;flex-direction:column;gap:4px}
+#rc-drawer-sheet .rc-rc__plan-hist-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+#rc-drawer-sheet .rc-rc__plan-hist-title{font:600 13px/1.2 'Inter',sans-serif;color:var(--ink)}
+#rc-drawer-sheet .rc-rc__plan-hist-when{font:500 11px/1 'Inter',sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
+#rc-drawer-sheet .rc-rc__plan-hist-meta{font:400 11.5px/1.3 'Inter',sans-serif;color:var(--muted)}
+#rc-drawer-sheet .rc-rc__plan-hist-restore{background:none;border:1px solid var(--gold,#B8893A);color:var(--gold,#B8893A);font:600 11px 'Inter',sans-serif;font-family:inherit;padding:5px 10px;border-radius:7px;cursor:pointer;align-self:flex-start;margin-top:2px}
+#rc-drawer-sheet .rc-rc__plan-hist-restore:hover{background:var(--gold,#B8893A);color:#fff}
 #rc-drawer-sheet .rc-rc__tool{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font:500 12px 'Inter',sans-serif;color:var(--ink)}
 #rc-drawer-sheet .rc-rc__tool-name{color:var(--ink)}
 #rc-drawer-sheet .rc-rc__tool-when{color:var(--muted);font:400 11px 'Inter',sans-serif}
@@ -5759,7 +5767,7 @@ async function showRobotsSheet(){
   // + geçmiş plan oturumları. Kullanıcı burada Recla'yı doğrudan değil,
   // beynini (Reader Claud'u) yönetiyor.
   const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
-  const [{ data: sessions }, { data: channels }, { count: pendingBatches }, { count: weeklyOut }, { data: recentTools }, { data: wonMsgs }] = await Promise.all([
+  const [{ data: sessions }, { data: channels }, { count: pendingBatches }, { count: weeklyOut }, { data: recentTools }, { data: wonMsgs }, { data: ownerMeta }] = await Promise.all([
     sb.from("chat_sessions").select("id, title, created_at, updated_at").eq("owner_id", owner.id).order("updated_at", { ascending: false }).limit(50),
     sb.from("channels").select("type, status, active").eq("owner_id", owner.id),
     sb.from("batches").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("status", "awaiting_approval"),
@@ -5767,6 +5775,8 @@ async function showRobotsSheet(){
     sb.from("chat_messages").select("tool_use, created_at").eq("owner_id", owner.id).not("tool_use", "is", null).order("created_at", { ascending: false }).limit(10),
     // Kazandıran mesajlar — won_from_message_id'lerin içerikleri
     sb.from("leads").select("won_from_message_id, messages!leads_won_from_message_id_fkey(content, leads(business_name))").eq("owner_id", owner.id).eq("status", "won").not("won_from_message_id", "is", null).limit(20),
+    // Plan history snapshot listesi
+    sb.from("owners").select("meta").eq("id", owner.id).maybeSingle().then(r => ({ data: r.data })),
   ]);
 
   const activeChans = (channels || []).filter(c => c.status === 'connected' && c.active !== false).map(c => c.type);
@@ -5784,6 +5794,40 @@ async function showRobotsSheet(){
   const toolsHtml = toolItems.length
     ? toolItems.map(t => `<div class="rc-rc__tool"><span class="rc-rc__tool-name">${esc(toolLabel[t.name] || t.name)}</span><span class="rc-rc__tool-when">${new Date(t.when).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</span></div>`).join('')
     : '<div class="rc-rep__empty">Henüz tool çağrısı yok.</div>';
+
+  // Plan revision history
+  let planHistoryHtml = '';
+  const planHist = ownerMeta?.meta?.recla_plan_history;
+  if (Array.isArray(planHist) && planHist.length > 0) {
+    const reversed = planHist.slice().reverse();
+    planHistoryHtml = `
+      <div class="rc-rc__group">
+        <div class="rc-set__group-title">📜 Plan revizyon geçmişi (${reversed.length})</div>
+        <div class="rc-rc__plan-hist">
+          ${reversed.map((entry, idx) => {
+            const t = entry.archived_at ? new Date(entry.archived_at) : null;
+            const tStr = t ? t.toLocaleString('tr-TR', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '—';
+            const p = entry.plan || {};
+            const productName = p.product_name || (p.lead_segment ? String(p.lead_segment).split(/[·,]/)[0].trim() : '—');
+            const tone = p.tone || '—';
+            const channelsList = Array.isArray(p.channels) ? p.channels.map(c => c.name).filter(Boolean).join(', ') : '—';
+            const histIdx = planHist.length - 1 - idx;
+            return `
+              <div class="rc-rc__plan-hist-row">
+                <div class="rc-rc__plan-hist-head">
+                  <span class="rc-rc__plan-hist-title">v${histIdx + 1} · ${esc(productName)}</span>
+                  <span class="rc-rc__plan-hist-when">${esc(tStr)}</span>
+                </div>
+                <div class="rc-rc__plan-hist-meta">ton: ${esc(tone)} · kanallar: ${esc(channelsList) || '—'}</div>
+                <button class="rc-rc__plan-hist-restore" data-restore-plan="${histIdx}" type="button">Bu sürüme dön</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="rc-set__hint">Plan onaylanınca önceki sürüm geçmişe arşivlenir (max 10). 'Bu sürüme dön' Reader Claud'a komut atar.</div>
+      </div>
+    `;
+  }
 
   // En başarılı mesajlar özeti (top 3) — Reports'taki widget'ın kısaltılmış hali.
   let wonShortHtml = '';
@@ -5848,6 +5892,7 @@ async function showRobotsSheet(){
     </div>
 
     ${wonShortHtml}
+    ${planHistoryHtml}
 
     <div class="rc-rc__group">
       <div class="rc-set__group-title">Geçmiş plan oturumları (${(sessions || []).length})</div>
@@ -5893,6 +5938,24 @@ async function showRobotsSheet(){
       if (error) { rcToast('Silinemedi: ' + error.message, 'error'); return; }
       rcToast(`"${title}" silindi.`, 'success');
       showRobotsSheet(); // refresh
+    });
+  });
+
+  // Plan revisyon sürüm geri yükleme — Reader Claud'a komut atar.
+  body.querySelectorAll('[data-restore-plan]').forEach(b => {
+    b.addEventListener('click', () => {
+      const idx = parseInt(b.dataset.restorePlan, 10);
+      if (!Number.isFinite(idx)) return;
+      if (!confirm(`Bu plan sürümüne dönülsün mü? Mevcut plan da history'ye arşivlenecek, Reader Claud yeni mesaj template'i ile çalışacak.`)) return;
+      sheet.remove();
+      if (typeof window.showScreen === 'function') window.showScreen('home');
+      const composer = document.getElementById('composerInput');
+      const formEl = document.getElementById('rc-comp');
+      if (composer && formEl) {
+        composer.value = `Plan revizyon geçmişindeki v${idx + 1}'inci sürüme geri dön. Mevcut planı history'ye arşivle, v${idx + 1}'i aktif plan yap. Sonra '${idx + 1}. sürüm yeniden aktif, devam edelim mi?' diye sor.`;
+        composer.focus();
+        setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 120);
+      }
     });
   });
 }

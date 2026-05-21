@@ -1962,9 +1962,23 @@ async function handleOnboardApprove(req: Request, body: any, authHeader: string 
   if (upErr) return err(`owners update failed: ${upErr.message}`, 500);
 
   // Best-effort: tuck the full plan into a meta column if it exists; ignore
-  // failures so approve still succeeds on the bare schema.
+  // failures so approve still succeeds on the bare schema. Plan revision
+  // history: önceki plan history array'e push edilir, max 10 versiyon
+  // tutulur (storage cap + UI scroll mantıklı kalır).
   try {
-    await admin.from("owners").update({ meta: { recla_plan: plan } }).eq("id", owner.id);
+    const { data: cur } = await admin
+      .from("owners").select("meta").eq("id", owner.id).maybeSingle();
+    const curMeta = cur?.meta || {};
+    const oldPlan = curMeta.recla_plan;
+    const history: any[] = Array.isArray(curMeta.recla_plan_history)
+      ? curMeta.recla_plan_history.slice() : [];
+    if (oldPlan) {
+      history.push({ plan: oldPlan, archived_at: new Date().toISOString() });
+      while (history.length > 10) history.shift();
+    }
+    await admin.from("owners").update({
+      meta: { ...curMeta, recla_plan: plan, recla_plan_history: history },
+    }).eq("id", owner.id);
   } catch (_) { /* schema may not have meta yet — that's fine */ }
 
   return json({ ok: true, owner_id: owner.id, icp: icpStr });
