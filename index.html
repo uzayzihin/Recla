@@ -1303,6 +1303,8 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-aq__head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 #rc-drawer-sheet .rc-aq__title{font:600 13.5px/1.3 'Inter',sans-serif;color:var(--ink)}
 #rc-drawer-sheet .rc-aq__meta{font:400 11px/1 'Inter',sans-serif;color:var(--muted);letter-spacing:.01em}
+#rc-drawer-sheet .rc-aq__cost-chip{display:inline-block;background:color-mix(in srgb,#c0392b 12%,transparent);color:#c0392b;border:1px solid #c0392b;font:700 10.5px/1 'Inter',sans-serif;padding:2px 7px;border-radius:99px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+#rc-drawer-sheet .rc-aq__cost-chip--free{background:color-mix(in srgb,#1d6b3a 12%,transparent);color:#1d6b3a;border-color:#1d6b3a}
 #rc-drawer-sheet .rc-aq__msgs{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 #rc-drawer-sheet .rc-aq__msg{padding:8px 10px;background:var(--surface);border-left:2px solid var(--hairline-2);border-radius:6px}
 #rc-drawer-sheet .rc-aq__msg-to{font:500 11px/1.2 'Inter',sans-serif;color:var(--muted);margin-bottom:3px}
@@ -4135,7 +4137,7 @@ async function showApprovalsSheet(){
   async function renderQueue(){
     body.innerHTML = `<div class="rc-ds__loading">Yükleniyor…</div>`;
     const { data: batches, error } = await sb.from("batches")
-      .select("id, name, channel_id, created_at, channels(name)")
+      .select("id, name, channel_id, created_at, channels(name, type)")
       .eq("owner_id", owner.id)
       .eq("status", "awaiting_approval")
       .order("created_at", { ascending: false });
@@ -4174,11 +4176,22 @@ async function showApprovalsSheet(){
         .limit(50);
       const total = msgs?.length || 0;
       const channelName = b.channels?.name || b.channel_id || "kanal";
+      const channelType = b.channels?.type || '';
+      // Tahmini gönderim maliyeti — WA Business Initiated mesaj başı ~$0.04
+      // (TR template messaging), Email/IG free. Atlanmaz başka kanal varsa
+      // 0 göster.
+      let estCostUsd = 0;
+      if (channelType === 'whatsapp') estCostUsd = total * 0.04;
+      const costChip = estCostUsd > 0
+        ? `<span class="rc-aq__cost-chip">≈ $${estCostUsd.toFixed(2)}</span>`
+        : (channelType === 'email' || channelType === 'instagram')
+          ? `<span class="rc-aq__cost-chip rc-aq__cost-chip--free">ücretsiz</span>`
+          : '';
       return `
         <div class="rc-aq__batch" data-batch="${esc(b.id)}">
           <div class="rc-aq__head">
             <div class="rc-aq__title">${esc(b.name || 'Batch')}</div>
-            <div class="rc-aq__meta">${total} mesaj · ${esc(channelName)} · ${new Date(b.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</div>
+            <div class="rc-aq__meta">${total} mesaj · ${esc(channelName)} ${costChip} · ${new Date(b.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</div>
           </div>
           <div class="rc-aq__msgs">
             ${(msgs || []).map(m => {
