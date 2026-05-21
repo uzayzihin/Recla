@@ -7489,7 +7489,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   #rc-drawer .rc-d-global-out[hidden]{display:none}
   #rc-drawer .rc-d-global-grp{font:700 10px/1 'Inter',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:9px 12px 4px;background:var(--bg);border-bottom:1px solid var(--hairline)}
   #rc-drawer .rc-d-global-row{display:flex;gap:9px;align-items:flex-start;background:none;border:0;text-align:left;padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--hairline);font-family:inherit;color:var(--ink);width:100%}
-  #rc-drawer .rc-d-global-row:hover{background:rgba(184,137,58,.06)}
+  #rc-drawer .rc-d-global-row:hover,#rc-drawer .rc-d-global-row.is-sel{background:rgba(184,137,58,.12)}
   #rc-drawer .rc-d-global-row:last-child{border-bottom:0}
   #rc-drawer .rc-d-global-ico{flex-shrink:0;width:18px;text-align:center;font-size:13px;line-height:1.5;color:var(--muted)}
   #rc-drawer .rc-d-global-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
@@ -7740,15 +7740,39 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     clearTimeout(gtmr);
     gtmr = setTimeout(runGlobalSearch, 250);
   });
+  // Keyboard nav: ↑/↓ sonuçlarda dolaş, Enter seç, Esc temizle.
+  let globalSel = -1;
+  function highlightGlobal() {
+    if (!globalOut) return;
+    const rows = globalOut.querySelectorAll('.rc-d-global-row');
+    rows.forEach((r, i) => r.classList.toggle('is-sel', i === globalSel));
+    const cur = rows[globalSel];
+    if (cur) cur.scrollIntoView({ block: 'nearest' });
+  }
+  globalIn?.addEventListener('keydown', (e) => {
+    const rows = globalOut?.querySelectorAll('.rc-d-global-row') || [];
+    if (rows.length === 0) {
+      if (e.key === 'Escape') { globalIn.value = ''; globalOut.hidden = true; }
+      return;
+    }
+    if (e.key === 'ArrowDown') { e.preventDefault(); globalSel = (globalSel + 1) % rows.length; highlightGlobal(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); globalSel = (globalSel - 1 + rows.length) % rows.length; highlightGlobal(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (globalSel >= 0 && rows[globalSel]) rows[globalSel].click(); }
+    else if (e.key === 'Escape') { e.preventDefault(); globalIn.value = ''; globalOut.hidden = true; globalSel = -1; }
+  });
+  // Yeni sonuç render edildiğinde seçim sıfırlansın.
+  const _origRunSearch = (typeof runGlobalSearch === 'function') ? runGlobalSearch : null;
+  // (Aşağıdaki runGlobalSearch zaten globalSel'i sıfırlayacak şekilde aşağıda güncelleniyor.)
   async function runGlobalSearch() {
     const q = globalIn.value.trim();
-    if (!q || q.length < 2) { globalOut.hidden = true; globalOut.innerHTML = ''; return; }
+    if (!q || q.length < 2) { globalOut.hidden = true; globalOut.innerHTML = ''; globalSel = -1; return; }
     const R = window.RECLA;
     if (!R?.live || !R.supabase || !R.owner) return;
     const sb = R.supabase;
     const oid = R.owner.id;
     globalOut.hidden = false;
     globalOut.innerHTML = '<div class="rc-d-global-load">Aranıyor…</div>';
+    globalSel = -1;
     try {
       const [{ data: leads }, { data: sessions }, { data: msgs }] = await Promise.all([
         sb.from('leads')
