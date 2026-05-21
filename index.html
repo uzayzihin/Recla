@@ -903,6 +903,8 @@ input{outline:none}
 .rc-welcome__hot-name { font: 600 13px/1.2 'Inter',sans-serif; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rc-welcome__hot-meta { font: 500 11.5px/1 'Inter',sans-serif; color: var(--muted); white-space: nowrap; }
 .rc-welcome__hot-score { background: var(--gold,#B8893A); color: #fff; font: 700 11px/1 'Inter',sans-serif; padding: 4px 8px; border-radius: 99px; font-variant-numeric: tabular-nums; min-width: 26px; text-align: center; }
+.rc-welcome__hot-row--withtip { grid-template-columns: 1fr auto auto; grid-template-rows: auto auto; }
+.rc-welcome__hot-row--withtip .rc-welcome__hot-tip { grid-column: 1 / -1; margin-top: 4px; font: 500 11.5px/1.35 'Inter',sans-serif; color: var(--ink); background: color-mix(in srgb,var(--gold,#B8893A) 6%,transparent); border-left: 2px solid var(--gold,#B8893A); padding: 5px 8px; border-radius: 4px; }
 .rc-welcome__team { display: flex; flex-direction: column; gap: 6px; width: 100%; background: color-mix(in srgb, var(--gold,#B8893A) 8%, var(--surface)); border: 1px solid var(--gold,#B8893A); color: var(--ink); padding: 9px 11px; border-radius: 9px; margin-bottom: 12px; cursor: pointer; font-family: inherit; text-align: left; transition: background .15s; }
 .rc-welcome__team:hover { background: color-mix(in srgb, var(--gold,#B8893A) 18%, var(--surface)); }
 .rc-welcome__team-label { font: 600 12.5px/1.2 'Inter',sans-serif; color: var(--ink); }
@@ -6679,7 +6681,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 sb3.from('leads').select('status').eq('owner_id', owner.id),
                 // En sıcak 3 lead — replied/in_conversation/booked, skor DESC.
                 sb3.from('leads')
-                  .select('id, business_name, score, status, district')
+                  .select('id, business_name, score, status, district, reader_claud_tip')
                   .eq('owner_id', owner.id)
                   .in('status', ['replied', 'in_conversation', 'booked'])
                   .order('score', { ascending: false })
@@ -6735,16 +6737,21 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               if (Array.isArray(hotLeads) && hotLeads.length > 0) {
                 const statusLabel = { replied: 'cevap geldi', in_conversation: 'görüşüyor', booked: 'randevu' };
                 const escAttr = (s) => String(s ?? '').replace(/"/g, '&quot;');
+                const escHtml = (s) => String(s ?? '').replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'})[c]);
                 hotLeadsHtml = `
                   <div class="rc-welcome__group-title">🔥 En sıcak ${hotLeads.length} lead</div>
                   <div class="rc-welcome__hot-list">
-                    ${hotLeads.map(l => `
-                      <button class="rc-welcome__hot-row" data-hot-lead="${escAttr(l.id)}" type="button">
-                        <span class="rc-welcome__hot-name">${(l.business_name || '—').replace(/[<>&]/g,'')}</span>
-                        <span class="rc-welcome__hot-meta">${statusLabel[l.status] || l.status} · ${(l.district || '—').replace(/[<>&]/g,'')}</span>
+                    ${hotLeads.map(l => {
+                      const tipShort = l.reader_claud_tip ? (l.reader_claud_tip.length > 80 ? l.reader_claud_tip.slice(0, 77) + '…' : l.reader_claud_tip) : '';
+                      return `
+                      <button class="rc-welcome__hot-row${tipShort ? ' rc-welcome__hot-row--withtip' : ''}" data-hot-lead="${escAttr(l.id)}" type="button">
+                        <span class="rc-welcome__hot-name">${escHtml(l.business_name || '—')}</span>
+                        <span class="rc-welcome__hot-meta">${statusLabel[l.status] || l.status} · ${escHtml(l.district || '—')}</span>
                         <span class="rc-welcome__hot-score">${l.score ?? 0}</span>
+                        ${tipShort ? `<span class="rc-welcome__hot-tip">🧠 ${escHtml(tipShort)}</span>` : ''}
                       </button>
-                    `).join('')}
+                      `;
+                    }).join('')}
                   </div>
                 `;
               }
