@@ -1249,6 +1249,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-cust__heat{display:inline-flex;align-items:center;gap:3px;font:700 10.5px/1 'Inter',sans-serif;padding:3px 7px;border-radius:99px;letter-spacing:.02em}
 #rc-drawer-sheet .rc-cust__heat--hot{background:color-mix(in srgb,#c0392b 14%,transparent);color:#c0392b;border:1px solid #c0392b}
 #rc-drawer-sheet .rc-cust__heat--cold{background:color-mix(in srgb,#1f6f8b 14%,transparent);color:#1f6f8b;border:1px solid #1f6f8b}
+#rc-drawer-sheet .rc-cust__heat--won{background:color-mix(in srgb,#1d6b3a 14%,transparent);color:#1d6b3a;border:1px solid #1d6b3a;font-variant-numeric:tabular-nums}
 #rc-drawer-sheet .rc-cust__last{font:500 10.5px/1 'Inter',sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
 #rc-drawer-sheet .rc-cust__add{width:100%;background:var(--bg);color:var(--ink);border:1px dashed var(--hairline-2);border-radius:11px;padding:10px;font:500 13px/1 'Inter',sans-serif;cursor:pointer;margin-bottom:10px;font-family:inherit}
 #rc-drawer-sheet .rc-cust__add:hover{background:var(--surface-2);border-color:var(--ink)}
@@ -3484,7 +3485,7 @@ async function showCustomersSheet(){
   async function renderList(){
     body.innerHTML = `<div class="rc-ds__loading">Yükleniyor…</div>`;
     const { data: leads } = await sb.from("leads")
-      .select("id, business_name, segment, score, status, phone, email, district, updated_at")
+      .select("id, business_name, segment, score, status, phone, email, district, updated_at, sold_amount_tl")
       .eq("owner_id", owner.id)
       .order("updated_at", { ascending: false })
       .limit(500);
@@ -3523,7 +3524,9 @@ async function showCustomersSheet(){
             const ageDays = l.updated_at ? Math.floor((Date.now() - new Date(l.updated_at).getTime()) / 86400000) : 0;
             const isStale = (l.status === 'reached' || l.status === 'queued') && ageDays >= 3;
             const isHot = (l.status === 'replied' || l.status === 'in_conversation') && ageDays <= 2;
-            const heatChip = isStale ? `<span class="rc-cust__heat rc-cust__heat--cold">🔁 ${ageDays}g cevapsız</span>`
+            const isSold = l.status === 'won' && typeof l.sold_amount_tl === 'number' && l.sold_amount_tl > 0;
+            const heatChip = isSold ? `<span class="rc-cust__heat rc-cust__heat--won">🏆 ${Math.round(l.sold_amount_tl).toLocaleString('tr-TR')} TL</span>`
+              : isStale ? `<span class="rc-cust__heat rc-cust__heat--cold">🔁 ${ageDays}g cevapsız</span>`
               : isHot ? `<span class="rc-cust__heat rc-cust__heat--hot">🔥 sıcak</span>`
               : '';
             return `
