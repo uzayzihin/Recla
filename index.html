@@ -1556,6 +1556,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-ld__msg-status--sent{color:#1d6b3a;background:color-mix(in srgb,#1d6b3a 12%,transparent)}
 #rc-drawer-sheet .rc-ld__msg-status--failed{color:#c0392b;background:color-mix(in srgb,#c0392b 12%,transparent)}
 #rc-drawer-sheet .rc-ld__msg-status--pending{color:var(--gold,#B8893A);background:color-mix(in srgb,var(--gold,#B8893A) 12%,transparent)}
+#rc-drawer-sheet .rc-ld__msg-reply{background:none;border:1px solid var(--gold,#B8893A);color:var(--gold,#B8893A);font:600 10.5px/1 'Inter',sans-serif;font-family:inherit;padding:3px 8px;border-radius:6px;cursor:pointer;letter-spacing:.02em;opacity:0;transition:opacity .15s,background .15s,color .15s}
+#rc-drawer-sheet .rc-ld__msg:hover .rc-ld__msg-reply,#rc-drawer-sheet .rc-ld__msg:focus-within .rc-ld__msg-reply{opacity:.85}
+#rc-drawer-sheet .rc-ld__msg-reply:hover{opacity:1!important;background:var(--gold,#B8893A);color:#fff}
+@media(hover:none){#rc-drawer-sheet .rc-ld__msg-reply{opacity:.7}}
 @media(hover:none){#rc-drawer-sheet .rc-ld__msg-copy{opacity:.5}}
 #rc-drawer-sheet .rc-ld__textarea{min-height:80px;resize:vertical;font-family:inherit;line-height:1.45}
 #rc-drawer-sheet .rc-ld__actions{margin:8px 0 12px}
@@ -4506,6 +4510,7 @@ async function showCustomersSheet(){
         <div class="rc-aq__msg-to">
           <span>${m.direction === 'in' ? '← müşteri' : '→ Recla'} · ${esc(m.channels?.name || 'kanal')} · ${new Date(m.created_at).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' })}${statusChip ? ' · ' + statusChip : ''}${isWonFrom ? ' · <b class="rc-ld__msg-won">🏆 Kapanış</b>' : ''}</span>
           <span class="rc-ld__msg-actions">
+            ${m.direction === 'in' ? `<button class="rc-ld__msg-reply" data-reply-msg="${esc(m.id)}" data-reply-content="${esc((m.content || '').slice(0, 280))}" type="button" title="Reader Claud bu mesaja yanıt önersin">↩ Yanıtla</button>` : ''}
             ${m.direction === 'out' && lead.status === 'won' && !isWonFrom ? `<button class="rc-ld__msg-mark" data-mark-won="${esc(m.id)}" type="button" title="Bu mesaj kapanıştı işaretle">🏆</button>` : ''}
             <button class="rc-ld__msg-copy" data-copy-msg="${esc(m.id)}" type="button" title="İçeriği kopyala">⧉</button>
           </span>
@@ -5171,6 +5176,24 @@ async function showApprovalsSheet(){
         if (error) { rcToast('İşaretlenemedi: ' + error.message, 'error'); return; }
         rcToast('Bu mesaj kapanış olarak işaretlendi 🏆', 'success', { duration: 1500 });
         renderLeadDetail(leadId);
+      });
+    });
+    // Inbound mesaja Reader Claud yanıt önersin — mesaj-spesifik
+    body.querySelectorAll('[data-reply-msg]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const mid = btn.dataset.replyMsg;
+        const snippet = btn.dataset.replyContent || '';
+        const nameSafe = (lead.business_name || 'lead').replace(/"/g, "'");
+        sheet.remove();
+        if (typeof window.showScreen === 'function') window.showScreen('home');
+        const composer = document.getElementById('composerInput');
+        const formEl = document.getElementById('rc-comp');
+        if (composer && formEl) {
+          composer.value = `"${nameSafe}" (id ${lead.id}) lead'inin şu inbound mesajına yanıt taslığı çıkar: "${snippet}". Bu cevaba uygun, satışa götüren, açık soru ile biten kısa bir mail/mesaj. Onay kuyruğuna bırak.`;
+          composer.focus();
+          setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 120);
+        }
       });
     });
     // Thread mesajı kopyala — Gmail/WA için sahip içeriği panoya alır.
