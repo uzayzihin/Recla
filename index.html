@@ -1687,8 +1687,8 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
    tonal chips on top of that pill. */
 .rc-comp{padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:var(--bg)}
 .rc-comp-inner{background:var(--surface);border-radius:24px;padding:10px 12px 8px;box-shadow:var(--shadow-pill,0 1px 2px rgba(26,23,20,.05),0 4px 12px rgba(26,23,20,.04))}
-.rc-slash{background:var(--surface);border:1px solid var(--gold,#B8893A);border-radius:12px;margin-bottom:6px;max-height:240px;overflow-y:auto;padding:4px;display:flex;flex-direction:column;gap:2px;animation:rcUpIn .15s ease both;box-shadow:0 8px 24px rgba(15,12,8,.18)}
-.rc-slash[hidden]{display:none}
+.rc-slash,.rc-mention{background:var(--surface);border:1px solid var(--gold,#B8893A);border-radius:12px;margin-bottom:6px;max-height:240px;overflow-y:auto;padding:4px;display:flex;flex-direction:column;gap:2px;animation:rcUpIn .15s ease both;box-shadow:0 8px 24px rgba(15,12,8,.18)}
+.rc-slash[hidden],.rc-mention[hidden]{display:none}
 .rc-slash__row{display:flex;gap:10px;align-items:center;text-align:left;background:none;border:0;color:var(--ink);padding:8px 11px;font-family:inherit;cursor:pointer;border-radius:8px;font:500 13px/1.3 'Inter',sans-serif}
 .rc-slash__row:hover,.rc-slash__row.is-sel{background:color-mix(in srgb,var(--gold,#B8893A) 12%,transparent)}
 .rc-slash__cmd{flex-shrink:0;color:var(--gold,#B8893A);font:700 11.5px/1 'Inter',sans-serif;background:color-mix(in srgb,var(--gold,#B8893A) 14%,transparent);padding:3px 7px;border-radius:5px;letter-spacing:.02em;min-width:80px;text-align:center}
@@ -1858,6 +1858,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             <div class="rc-mq" id="rc-mq" hidden></div>
             <div class="rc-att" id="rc-att" hidden></div>
             <div class="rc-slash" id="rc-slash" hidden role="listbox" aria-label="Komutlar"></div>
+            <div class="rc-mention" id="rc-mention" hidden role="listbox" aria-label="Lead seç"></div>
             <div class="rc-comp-inner">
               <div class="rc-msg-wrap">
                 <textarea class="rc-msg" id="composerInput" placeholder="Reader Claud'a yazın..." autocomplete="off" autocapitalize="sentences" spellcheck="false" rows="1"></textarea>
@@ -10456,16 +10457,92 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     input.focus();
     setTimeout(() => { input.selectionStart = input.selectionEnd = input.value.length; }, 0);
   }
+  // @-mention dropdown — composer'da '@xxx' yazınca lead listesi
+  const mentionEl = document.getElementById('rc-mention');
+  let mentionFiltered = [];
+  let mentionIdx = 0;
+  let mentionStart = -1; // composer'da @ pozisyonu
+  let mentionTimer = 0;
+  async function mentionOpen(q) {
+    if (!mentionEl) return;
+    const R = window.RECLA;
+    if (!R?.live || !R.supabase || !R.owner) { mentionClose(); return; }
+    mentionEl.hidden = false;
+    mentionEl.innerHTML = '<div class="rc-d-global-load">Aranıyor…</div>';
+    try {
+      const { data: rows } = await R.supabase.from('leads')
+        .select('id, business_name, segment, district, status')
+        .eq('owner_id', R.owner.id)
+        .ilike('business_name', `%${q}%`)
+        .order('updated_at', { ascending: false })
+        .limit(8);
+      mentionFiltered = rows || [];
+      if (mentionFiltered.length === 0) { mentionEl.innerHTML = '<div class="rc-d-global-empty">Eşleşen lead yok</div>'; return; }
+      if (mentionIdx >= mentionFiltered.length) mentionIdx = 0;
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      mentionEl.innerHTML = mentionFiltered.map((l, i) => `
+        <button type="button" class="rc-slash__row${i === mentionIdx ? ' is-sel' : ''}" data-mention-i="${i}">
+          <span class="rc-slash__cmd">${esc(l.business_name || '?')}</span>
+          <span class="rc-slash__label">${esc(l.segment || '—')} · ${esc(l.district || '—')} · ${esc(l.status || '')}</span>
+        </button>
+      `).join('');
+      mentionEl.querySelectorAll('[data-mention-i]').forEach(b => {
+        b.addEventListener('mousedown', (e) => { e.preventDefault(); mentionSelect(+b.dataset.mentionI); });
+      });
+    } catch (err) {
+      mentionEl.innerHTML = '<div class="rc-d-global-empty">Arama hatası</div>';
+    }
+  }
+  function mentionClose() {
+    if (mentionEl) { mentionEl.hidden = true; mentionEl.innerHTML = ''; }
+    mentionIdx = 0;
+    mentionFiltered = [];
+    mentionStart = -1;
+  }
+  function mentionSelect(i) {
+    const l = mentionFiltered[i];
+    if (!l) return;
+    const v = input.value;
+    const before = v.slice(0, mentionStart);
+    const after = v.slice(input.selectionStart);
+    const insert = `"${l.business_name || '?'}" (id ${l.id}) `;
+    input.value = before + insert + after;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    const pos = before.length + insert.length;
+    setTimeout(() => { input.selectionStart = input.selectionEnd = pos; input.focus(); }, 0);
+    mentionClose();
+  }
+
   input.addEventListener('input', () => {
     const v = input.value;
     if (v.startsWith('/') && !v.includes(' ') && !v.includes('\n')) {
       slashOpen(v);
+      mentionClose();
+      return;
     } else {
       slashClose();
+    }
+    // @-mention detect — cursor öncesi son @ aranır.
+    const caret = input.selectionStart;
+    const upto = v.slice(0, caret);
+    const m = upto.match(/(^|\s)@([^\s@]{0,30})$/);
+    if (m) {
+      mentionStart = caret - m[2].length - 1; // @ konumu
+      clearTimeout(mentionTimer);
+      mentionTimer = setTimeout(() => mentionOpen(m[2]), 200);
+    } else {
+      mentionClose();
     }
   });
 
   input.addEventListener('keydown', (e) => {
+    // Mention dropdown navigation öncelikli
+    if (mentionEl && !mentionEl.hidden && mentionFiltered.length > 0) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); mentionIdx = (mentionIdx + 1) % mentionFiltered.length; mentionOpen(input.value.slice(mentionStart + 1, input.selectionStart)); return; }
+      if (e.key === 'ArrowUp')   { e.preventDefault(); mentionIdx = (mentionIdx - 1 + mentionFiltered.length) % mentionFiltered.length; mentionOpen(input.value.slice(mentionStart + 1, input.selectionStart)); return; }
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); mentionSelect(mentionIdx); return; }
+      if (e.key === 'Escape') { e.preventDefault(); mentionClose(); return; }
+    }
     // Slash palette navigation öncelikli — açıkken arrows ve Enter onun.
     if (slashEl && !slashEl.hidden && slashFiltered.length > 0) {
       if (e.key === 'ArrowDown') { e.preventDefault(); slashIdx = (slashIdx + 1) % slashFiltered.length; slashOpen(input.value); return; }
