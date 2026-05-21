@@ -1390,6 +1390,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-aq__meta{font:400 11px/1 'Inter',sans-serif;color:var(--muted);letter-spacing:.01em}
 #rc-drawer-sheet .rc-aq__cost-chip{display:inline-block;background:color-mix(in srgb,#c0392b 12%,transparent);color:#c0392b;border:1px solid #c0392b;font:700 10.5px/1 'Inter',sans-serif;padding:2px 7px;border-radius:99px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 #rc-drawer-sheet .rc-aq__cost-chip--free{background:color-mix(in srgb,#1d6b3a 12%,transparent);color:#1d6b3a;border-color:#1d6b3a}
+#rc-drawer-sheet .rc-aq__photo-chip{display:inline-block;background:color-mix(in srgb,var(--gold,#B8893A) 14%,transparent);color:var(--ink);border:1px solid var(--gold,#B8893A);font:600 10.5px/1 'Inter',sans-serif;padding:2px 7px;border-radius:99px;letter-spacing:.02em}
 #rc-drawer-sheet .rc-aq__msgs{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 #rc-drawer-sheet .rc-aq__msg{padding:8px 10px;background:var(--surface);border-left:2px solid var(--hairline-2);border-radius:6px}
 #rc-drawer-sheet .rc-aq__msg-to{font:500 11px/1.2 'Inter',sans-serif;color:var(--muted);margin-bottom:3px}
@@ -4712,11 +4713,16 @@ async function showApprovalsSheet(){
         : (channelType === 'email' || channelType === 'instagram')
           ? `<span class="rc-aq__cost-chip rc-aq__cost-chip--free">ücretsiz</span>`
           : '';
+      // Email kanalında ürün fotoğrafı varsa her mesaj inline embed
+      // gönderilir — batch header'a not olarak ekle.
+      const photoChip = (channelType === 'email' && owner.product_photo_url)
+        ? `<span class="rc-aq__photo-chip">📷 ürün foto inline</span>`
+        : '';
       return `
         <div class="rc-aq__batch" data-batch="${esc(b.id)}">
           <div class="rc-aq__head">
             <div class="rc-aq__title">${esc(b.name || 'Batch')}</div>
-            <div class="rc-aq__meta">${total} mesaj · ${esc(channelName)} ${costChip} · ${new Date(b.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</div>
+            <div class="rc-aq__meta">${total} mesaj · ${esc(channelName)} ${costChip} ${photoChip} · ${new Date(b.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</div>
           </div>
           <div class="rc-aq__msgs">
             ${(msgs || []).map(m => {
