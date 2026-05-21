@@ -6116,6 +6116,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (bell && !bell._reclaBound) {
     bell._reclaBound = true;
     bell.addEventListener('click', () => {
+      try { window._reclaHaptic?.(10); } catch (_) {}
       if (typeof showApprovalsSheet === 'function') showApprovalsSheet();
     });
   }
@@ -8526,6 +8527,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   }
 
   function open() {
+    try { window._reclaHaptic?.(8); } catch (_) {}
     drawer.hidden = false;
     requestAnimationFrame(() => drawer.classList.add('rc-d-open'));
     isOpen = true;
@@ -8533,6 +8535,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     populate();
   }
   function close() {
+    try { window._reclaHaptic?.(4); } catch (_) {}
     drawer.classList.remove('rc-d-open');
     isOpen = false;
     setTimeout(() => { if (!isOpen) drawer.hidden = true; }, 240);
@@ -10313,6 +10316,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     }
 
     busy = true;
+    try { window._reclaHaptic?.(6); } catch (_) {}
     // Composer açık kalır — sadece submit butonu mode değiştirir.
     sendBtn.dataset.mode = 'queue';
     input.placeholder = 'Reader Claud çalışıyor… mesajınızı yazın, sıraya girer';
@@ -10958,10 +10962,14 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     if (isStandalone) {
       document.documentElement.classList.add('rc-standalone');
+      // Haptic feedback helper — destekleyen tarayıcılarda kısa vibration
+      const haptic = (ms = 8) => { try { navigator.vibrate?.(ms); } catch (_) {} };
+      window._reclaHaptic = haptic;
       // Bottom navigator click handler — PWA standalone'da görünür
       const bnav = document.getElementById('rc-bottomnav');
       bnav?.querySelectorAll('[data-bnav]').forEach(b => {
         b.addEventListener('click', () => {
+          haptic(6);
           const t = b.dataset.bnav;
           if (t === 'home' && typeof window.showScreen === 'function') {
             window.showScreen('home');
