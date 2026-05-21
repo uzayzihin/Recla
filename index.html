@@ -3312,8 +3312,8 @@ async function showReportsSheet(rangeDays){
     sb.from("chat_messages").select("tool_use, created_at").eq("owner_id", owner.id).not("tool_use", "is", null).gte("created_at", weekAgo).limit(2000),
     // Sahibin API tüketimi — son DAYS gün usage JSONB satırları.
     sb.from("chat_messages").select("usage").eq("owner_id", owner.id).not("usage", "is", null).gte("created_at", weekAgo).limit(2000),
-    // Won leads sold_amount_tl — Recla'nın getirdiği gerçek gelir.
-    sb.from("leads").select("sold_amount_tl, updated_at, won_from_message_id, segment").eq("owner_id", owner.id).eq("status", "won"),
+    // Won leads sold_amount_tl + kazandıran mesajın kanal bilgisi.
+    sb.from("leads").select("sold_amount_tl, updated_at, won_from_message_id, segment, messages!leads_won_from_message_id_fkey(channel_id, channels(name, type))").eq("owner_id", owner.id).eq("status", "won"),
     // Reader Claud feedback: son DAYS gün içinde 👍/👎 işaretlenmiş cevaplar.
     sb.from("chat_messages").select("meta").eq("owner_id", owner.id).eq("role", "assistant").not("meta->feedback", "is", null).gte("created_at", weekAgo).limit(500),
   ]);
@@ -3459,6 +3459,36 @@ async function showReportsSheet(rangeDays){
     if (r.won_from_message_id) wonMessageIds.add(r.won_from_message_id);
   }
   const wonWithAmountCount = (wonAmounts.data || []).filter(r => typeof r.sold_amount_tl === 'number' && r.sold_amount_tl > 0).length;
+
+  // Kanal × kazandıran satış: won_from_message_id üzerinden channel
+  // adına göre revenue topla.
+  const chanRev = {};
+  for (const r of (wonAmounts.data || [])) {
+    const amt = typeof r.sold_amount_tl === 'number' ? r.sold_amount_tl : 0;
+    if (!amt) continue;
+    const cname = r.messages?.channels?.name || r.messages?.channels?.type || '—';
+    chanRev[cname] = (chanRev[cname] || 0) + amt;
+  }
+  const chanEntries = Object.entries(chanRev).sort((a, b) => b[1] - a[1]);
+  const chanMaxVal2 = Math.max(1, ...chanEntries.map(([, v]) => v));
+  let chanRevHtml = '';
+  if (chanEntries.length > 0) {
+    chanRevHtml = `
+      <div class="rc-rep__section">
+        <div class="rc-rep__section-title">📡 Kanal başına gelir</div>
+        ${chanEntries.map(([k, v]) => `
+          <div class="rc-rep__chrow">
+            <div class="rc-rep__chrow-head">
+              <span class="rc-rep__chrow-k">${String(k).replace(/[<>&]/g,'')}</span>
+              <span class="rc-rep__chrow-v">${Math.round(v).toLocaleString('tr-TR')} TL</span>
+            </div>
+            <div class="rc-rep__chrow-bar"><div class="rc-rep__chrow-fill" style="width:${Math.round((v / chanMaxVal2) * 100)}%;background:#1d6b3a"></div></div>
+          </div>
+        `).join('')}
+        <div class="rc-set__hint">Kazanılan satışlarda kapanış mesajının kanalı. Reader Claud'a 'en kazandıran kanala lead bul' diyebilirsiniz.</div>
+      </div>
+    `;
+  }
 
   // Segment breakdown — hangi sektörden ne kadar revenue?
   const segRev = {};
@@ -3636,6 +3666,7 @@ async function showReportsSheet(rangeDays){
       ${leadRows || `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "Kadıköy'de tavukçu ara" deyin.</div>`}
     </div>
     ${segHtml}
+    ${chanRevHtml}
     ${topMessagesHtml}
     ${revenueAllTimeTl > 0 ? (() => {
       // Daily revenue bucket'ları - son DAYS gün
