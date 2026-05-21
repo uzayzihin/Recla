@@ -112,6 +112,15 @@
   html.rc-standalone .rc-bnav__pill[hidden] { display: none; }
   /* Composer ve stream'in altı bottom nav'i kaplamasın */
   html.rc-standalone .rc-comp { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); }
+  /* iOS overscroll bounce disable — sayfanın tamamı için */
+  html.rc-standalone, html.rc-standalone body {
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* Stream içinde scroll kalır */
+  html.rc-standalone #rc-stream {
+    overscroll-behavior: contain;
+  }
   /* Hide the dev jump bar when installed — the drawer is the real nav in standalone. */
   html.rc-standalone #devbar { display: none; }
   /* Production: hide dev nav unless explicitly enabled via localStorage.recla.dev = "1" */
@@ -11013,6 +11022,15 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       };
       setInterval(syncPill, 5000);
       setTimeout(syncPill, 1500);
+      // İlk açılışta home butonu aktif (sheet açık değilse)
+      setTimeout(() => {
+        const openSheet = document.getElementById('rc-drawer-sheet');
+        if (!openSheet) {
+          bnav?.querySelectorAll('[data-bnav]').forEach(b => {
+            b.classList.toggle('is-active', b.dataset.bnav === 'home');
+          });
+        }
+      }, 200);
       return;
     }
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
