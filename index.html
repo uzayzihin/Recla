@@ -7841,7 +7841,19 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       const { data: { user } } = await R.supabase.auth.getUser();
       uname.textContent = R.owner.business_name || 'Kullanıcı';
       uemail.textContent = user?.email || '● LIVE';
-      avatar.textContent = (user?.email || R.owner.business_name || 'R')[0].toUpperCase();
+      // Google OAuth picture URL varsa avatar olarak göster, yoksa harf chip
+      const picUrl = user?.user_metadata?.picture || user?.user_metadata?.avatar_url || null;
+      if (picUrl) {
+        avatar.style.backgroundImage = `url("${picUrl}")`;
+        avatar.style.backgroundSize = 'cover';
+        avatar.style.backgroundPosition = 'center';
+        avatar.style.color = 'transparent';
+        avatar.textContent = '';
+      } else {
+        avatar.style.backgroundImage = '';
+        avatar.style.color = '';
+        avatar.textContent = (user?.email || R.owner.business_name || 'R')[0].toUpperCase();
+      }
     } catch {}
 
     // Unread inbound badge (last 7 days)
