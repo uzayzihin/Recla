@@ -4743,7 +4743,19 @@ function showHelpSheet(){
 
     <details class="rc-help__q">
       <summary>Onay Kuyruğu ne işe yarar?</summary>
-      <div class="rc-help__a">Reader Claud bir batch hazırlar (örn. 10 lead'e açılış mesajı) — kuyruğa düşer. Siz Drawer → 📤 Onay Kuyruğu'ndan her mesajı görür, düzenler veya atlarsınız. "Onayla &amp; gönder" basınca dispatcher çalışır.</div>
+      <div class="rc-help__a">Reader Claud bir batch hazırlar (örn. 10 lead'e açılış mesajı) — kuyruğa düşer. Drawer → 📤 Onay Kuyruğu'ndan her mesaj görüntülenir, düzenlenir veya atlanır. "Onayla &amp; gönder" basınca dispatcher çalışır.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Klavye kısayolları</summary>
+      <div class="rc-help__a">
+        <b>⌘K / Ctrl+K</b>: Drawer aç + global arama focus<br>
+        <b>↑ / ↓</b>: Liste/arama sonuçlarında gez<br>
+        <b>Enter</b>: Seçili öğeyi aç<br>
+        <b>Esc</b>: Aramayı temizle / palette kapat<br>
+        <b>/</b>: Composer'da slash komut palette<br>
+        <b>↑ / ↓ (composer boşken)</b>: Geçmiş mesajlar
+      </div>
     </details>
 
     <details class="rc-help__q">
@@ -7633,13 +7645,34 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     });
   }
 
-  function open() {
+  function open(opts) {
     drawer.hidden = false;
     requestAnimationFrame(() => drawer.classList.add('rc-d-open'));
     isOpen = true;
     updateActive();
     populate();
+    if (opts?.focusSearch) {
+      // Drawer animasyonu bitince input'a focus, sahip yazmaya başlayabilir.
+      setTimeout(() => {
+        const gi = document.getElementById('rc-d-global-in');
+        gi?.focus();
+        gi?.select();
+      }, 280);
+    }
   }
+  // Cmd+K / Ctrl+K → drawer aç + global search'e focus.
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      // Çoğu form input'ta browser'ın native Cmd+K'sı yok; safe to intercept.
+      e.preventDefault();
+      if (isOpen) {
+        // Açıksa direkt focus.
+        document.getElementById('rc-d-global-in')?.focus();
+      } else {
+        open({ focusSearch: true });
+      }
+    }
+  });
   function close() {
     drawer.classList.remove('rc-d-open');
     isOpen = false;
