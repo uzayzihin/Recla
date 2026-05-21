@@ -1555,6 +1555,9 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 /* Admin (PCS) sheet — yükseltme talepleri ve platform özeti */
 #rc-drawer-sheet .rc-adm__stats{margin-bottom:14px}
 #rc-drawer-sheet .rc-adm__plans{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+#rc-drawer-sheet .rc-adm__cron{margin-bottom:14px}
+#rc-drawer-sheet .rc-adm__cron-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+#rc-drawer-sheet .rc-adm__cron-out{background:#0f1115;color:#a4d8ff;font:400 11px/1.4 'SF Mono','Monaco',monospace;padding:10px 12px;border-radius:8px;max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-all}
 #rc-drawer-sheet .rc-adm__stat-chip{font:500 11.5px/1.2 'Inter',sans-serif;color:var(--ink);background:var(--surface);border:1px solid var(--hairline);border-radius:99px;padding:4px 10px;font-variant-numeric:tabular-nums}
 #rc-drawer-sheet .rc-adm__stat-chip b{font-weight:700}
 #rc-drawer-sheet .rc-adm__req{background:var(--bg);border:1px solid var(--hairline);border-radius:11px;padding:11px 12px;margin-bottom:9px}
@@ -5192,6 +5195,16 @@ async function showAdminSheet(){
         <div class="rc-adm__plans">${planCountsHtml || '<span class="rc-adm__stat-chip">—</span>'}</div>
       </div>
 
+      <div class="rc-ld__section-title">Otomatik takip taraması (cron tetikleyici)</div>
+      <div class="rc-adm__cron">
+        <div class="rc-adm__cron-row">
+          <button class="rc-cust__cancel" data-cron-scan="dry" type="button">Dry-run (sadece say)</button>
+          <button class="rc-cust__save" data-cron-scan="live" type="button">Live: Reader Claud taslakları yazsın</button>
+        </div>
+        <div class="rc-adm__cron-out" data-cron-out hidden></div>
+        <div class="rc-set__hint">/scheduled/followup-scan endpoint'i tetikler. Dry-run sadece sayım; live mode Reader Claud her stale lead (3-7g cevapsız) için Anthropic call yapar + draft batch oluşturur. Cron servisi (cron-job.org / GitHub Actions) günde 1 vurabilir.</div>
+      </div>
+
       <div class="rc-ld__section-title">Bekleyen yükseltme talepleri (${pending.length})</div>
       ${pending.length === 0 ? `<div class="rc-rep__empty">Yeni talep yok.</div>` : pending.map(renderReq).join('')}
 
@@ -5215,6 +5228,32 @@ async function showAdminSheet(){
     body.querySelectorAll('[data-approve]').forEach(b => b.addEventListener('click', () => act(b.dataset.approve, 'approve', b)));
     body.querySelectorAll('[data-reject]').forEach(b => b.addEventListener('click', () => act(b.dataset.reject, 'reject', b)));
     body.querySelectorAll('[data-contacted]').forEach(b => b.addEventListener('click', () => act(b.dataset.contacted, 'contacted', b)));
+    // Cron tarama butonları — dry-run veya live
+    const cronOut = body.querySelector('[data-cron-out]');
+    body.querySelectorAll('[data-cron-scan]').forEach(b => {
+      b.addEventListener('click', async () => {
+        const mode = b.dataset.cronScan; // 'dry' veya 'live'
+        const secret = prompt('CRON_SECRET (Supabase env değerinden):');
+        if (!secret) return;
+        if (mode === 'live' && !confirm('Live mode: Reader Claud her stale lead için Anthropic call yapacak (cost). Devam?')) return;
+        b.disabled = true; const orig = b.textContent; b.textContent = 'Çağrılıyor…';
+        cronOut.hidden = false; cronOut.textContent = 'Çalışıyor…';
+        try {
+          const supaUrl = localStorage.getItem('recla.supabase_url');
+          const supaKey = localStorage.getItem('recla.supabase_anon_key');
+          const resp = await fetch(`${supaUrl.replace(/\/$/, '')}/functions/v1/claude-proxy/scheduled/followup-scan`, {
+            method: 'POST',
+            headers: { 'apikey': supaKey, 'Content-Type': 'application/json', 'x-cron-secret': secret },
+            body: JSON.stringify({ live: mode === 'live' }),
+          });
+          const data = await resp.json();
+          cronOut.textContent = JSON.stringify(data, null, 2);
+        } catch (e) {
+          cronOut.textContent = 'Hata: ' + (e?.message || e);
+        }
+        b.disabled = false; b.textContent = orig;
+      });
+    });
   } catch (e) {
     body.innerHTML = `<div class="rc-rep__empty">Admin yetkisi yok veya hata: ${esc(e.message)}</div>`;
   }
