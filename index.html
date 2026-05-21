@@ -5498,6 +5498,12 @@ async function showSettingsSheet(){
     </div>
 
     <div class="rc-set__group">
+      <div class="rc-set__group-title">Test ortamı</div>
+      <button class="rc-cust__cancel" data-seed-demo type="button">🧪 5 demo lead ekle (test için)</button>
+      <div class="rc-set__hint">Gerçek lead aramadan akışı tanımak için 5 örnek lead ekler (segment 'demo'). Müşterilerden bulk silme ile temizlenebilir.</div>
+    </div>
+
+    <div class="rc-set__group">
       <div class="rc-set__group-title">Reader Claud tercihleri</div>
       <label class="rc-set__lbl">Yasak kelimeler (virgülle ayır)</label>
       <input class="rc-cust__input" data-f="rc_banned" value="${esc((o.meta?.reader_claud_preferences?.banned_words || []).join(', '))}" placeholder="örn: 'küçük, fırsat, kaçırma, hemen alın'" />
@@ -5589,6 +5595,28 @@ async function showSettingsSheet(){
     if (!confirm('Çıkış yapmak istediğinize emin misiniz?')) return;
     await sb.auth.signOut();
     location.reload();
+  });
+
+  // Demo lead seed
+  body.querySelector('[data-seed-demo]')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    if (!confirm('5 demo lead eklenecek (segment \'demo\'). Test sonrası bulk silme ile kaldırılabilir. Devam?')) return;
+    btn.disabled = true; const orig = btn.textContent; btn.textContent = 'Ekleniyor…';
+    const samples = [
+      { business_name: 'Bekirzade Kuaför', segment: 'demo', district: 'Kadıköy', phone: '+90 532 100 0001', email: 'bekir@demo.recla.app', score: 78 },
+      { business_name: 'Mavi Salon', segment: 'demo', district: 'Şişli', phone: '+90 532 100 0002', email: 'mavi@demo.recla.app', score: 65 },
+      { business_name: 'İlhan Berber', segment: 'demo', district: 'Üsküdar', phone: '+90 532 100 0003', email: 'ilhan@demo.recla.app', score: 82 },
+      { business_name: 'Cengiz Tavukçu', segment: 'demo', district: 'Beşiktaş', phone: '+90 532 100 0004', email: 'cengiz@demo.recla.app', score: 55 },
+      { business_name: 'Asya Halı', segment: 'demo', district: 'Bağcılar', phone: '+90 532 100 0005', email: 'asya@demo.recla.app', score: 71 },
+    ];
+    let added = 0, skipped = 0;
+    for (const s of samples) {
+      const { error } = await sb.from('leads').insert({ ...s, owner_id: owner.id, source: 'demo', status: 'discovered' });
+      if (!error) added++;
+      else if (/duplicate|unique/i.test(error.message)) skipped++;
+    }
+    btn.disabled = false; btn.textContent = orig;
+    rcToast(`${added} demo lead eklendi${skipped > 0 ? `, ${skipped} duplicate atlandı` : ''}.`, added > 0 ? 'success' : 'info');
   });
 
   body.querySelector('[data-notify-perm]')?.addEventListener('click', async () => {
