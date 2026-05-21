@@ -855,22 +855,40 @@ async function executeReclaTool(
         }
 
         const subject = String(input.subject ?? "").trim();
-        let body = String(input.body ?? "").trim();
+        const body = String(input.body ?? "").trim();
         if (!subject || !body) return { content: "subject ve body gerekli", isError: true };
-        if (ctx.owner?.product_photo_url) {
-          body = `${body}\n\n📷 Ürün: ${ctx.owner.product_photo_url}`;
-        }
 
         const fromAddr = channel.identifier || cred.user_email || "me";
         const subjectEnc = `=?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`;
+        const photoUrl = ctx.owner?.product_photo_url || null;
+        const escHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c] as string));
+        // Plain text fallback (mail client'lar HTML render edemezse görsün)
+        const plainBody = photoUrl ? `${body}\n\n📷 Ürün: ${photoUrl}` : body;
+        // HTML body — ürün foto inline <img>, paragraflar <p>, link otomatik
+        const htmlParas = body.split(/\n{2,}/).map(p => `<p>${escHtml(p).replace(/\n/g, "<br>")}</p>`).join("");
+        const htmlBody = `<!DOCTYPE html><html><body style="font-family:Inter,Arial,sans-serif;font-size:14px;line-height:1.5;color:#1a1714;">${htmlParas}${photoUrl ? `<p><img src="${photoUrl}" alt="Ürün" style="max-width:400px;border-radius:8px;display:block;margin:12px 0;"/></p>` : ""}</body></html>`;
+        // Multipart/alternative: text + html. Boundary basit ASCII string.
+        const boundary = `recla-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
         const raw = [
           `To: ${lead.email}`,
           `From: ${fromAddr}`,
           `Subject: ${subjectEnc}`,
           `MIME-Version: 1.0`,
-          `Content-Type: text/plain; charset=UTF-8`,
+          `Content-Type: multipart/alternative; boundary="${boundary}"`,
           ``,
-          body,
+          `--${boundary}`,
+          `Content-Type: text/plain; charset=UTF-8`,
+          `Content-Transfer-Encoding: 8bit`,
+          ``,
+          plainBody,
+          ``,
+          `--${boundary}`,
+          `Content-Type: text/html; charset=UTF-8`,
+          `Content-Transfer-Encoding: 8bit`,
+          ``,
+          htmlBody,
+          ``,
+          `--${boundary}--`,
         ].join("\r\n");
         const encoded = btoa(unescape(encodeURIComponent(raw)))
           .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -1985,22 +2003,34 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
       bodyText = bodyText.replace(/^Subject:\s*.+?(?:\r?\n\r?\n|\r?\n)/, "");
     }
 
-    // Append product photo link if the owner uploaded one — gives the recipient
-    // an immediate visual hook and proves Recla speaks for the real business.
-    if (owner?.product_photo_url) {
-      bodyText = `${bodyText.trimEnd()}\n\n📷 Ürün: ${owner.product_photo_url}`;
-    }
-
     const fromAddr = channel.identifier || cred.user_email || "me";
     const subjEnc = `=?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`;
+    const photoUrl = owner?.product_photo_url || null;
+    const escHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c] as string));
+    const plainBody = photoUrl ? `${bodyText.trimEnd()}\n\n📷 Ürün: ${photoUrl}` : bodyText;
+    const htmlParas = bodyText.split(/\n{2,}/).map(p => `<p>${escHtml(p).replace(/\n/g, "<br>")}</p>`).join("");
+    const htmlBody = `<!DOCTYPE html><html><body style="font-family:Inter,Arial,sans-serif;font-size:14px;line-height:1.5;color:#1a1714;">${htmlParas}${photoUrl ? `<p><img src="${photoUrl}" alt="Ürün" style="max-width:400px;border-radius:8px;display:block;margin:12px 0;"/></p>` : ""}</body></html>`;
+    const boundary = `recla-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
     const raw = [
       `To: ${lead.email}`,
       `From: ${fromAddr}`,
       `Subject: ${subjEnc}`,
       `MIME-Version: 1.0`,
-      `Content-Type: text/plain; charset=UTF-8`,
+      `Content-Type: multipart/alternative; boundary="${boundary}"`,
       ``,
-      bodyText,
+      `--${boundary}`,
+      `Content-Type: text/plain; charset=UTF-8`,
+      `Content-Transfer-Encoding: 8bit`,
+      ``,
+      plainBody,
+      ``,
+      `--${boundary}`,
+      `Content-Type: text/html; charset=UTF-8`,
+      `Content-Transfer-Encoding: 8bit`,
+      ``,
+      htmlBody,
+      ``,
+      `--${boundary}--`,
     ].join("\r\n");
     const encoded = btoa(unescape(encodeURIComponent(raw)))
       .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
