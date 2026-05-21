@@ -3848,7 +3848,7 @@ async function showCustomersSheet(){
   async function renderList(){
     body.innerHTML = `<div class="rc-ds__loading">Yükleniyor…</div>`;
     const { data: leads } = await sb.from("leads")
-      .select("id, business_name, segment, score, status, phone, email, district, updated_at, sold_amount_tl, reader_claud_tip")
+      .select("id, business_name, segment, score, status, phone, email, district, updated_at, sold_amount_tl, reader_claud_tip, source")
       .eq("owner_id", owner.id)
       .order("updated_at", { ascending: false })
       .limit(500);
@@ -3945,6 +3945,7 @@ async function showCustomersSheet(){
           <option value="name_asc"${sortMode === 'name_asc' ? ' selected' : ''}>İsim A-Z</option>
         </select>
         <button class="rc-cust__csv" data-export type="button" title="CSV olarak indir">CSV</button>
+        ${(leads || []).some(l => l.source === 'demo') ? `<button class="rc-cust__csv" data-clear-demo type="button" title="Demo lead'leri sil">🧪 Demo temizle</button>` : ''}
       </div>
       ${selected.size > 0 ? `
         <div class="rc-cust__selbar">
@@ -4014,6 +4015,13 @@ async function showCustomersSheet(){
     body.querySelector('[data-sort]')?.addEventListener('change', (e) => {
       sortMode = e.target.value;
       renderList();
+    });
+    body.querySelector('[data-clear-demo]')?.addEventListener('click', async () => {
+      const demos = (leads || []).filter(l => l.source === 'demo');
+      if (!confirm(`${demos.length} demo lead silinsin mi? Mesajlaşma geçmişi de kalkar, geri alınamaz.`)) return;
+      const { error } = await sb.from('leads').delete().eq('owner_id', owner.id).eq('source', 'demo');
+      if (error) rcToast('Silinemedi: ' + error.message, 'error');
+      else { rcToast(`${demos.length} demo lead silindi.`, 'success'); renderList(); }
     });
     // Tümünü seç / kaldır — sadece filtrelenmiş leadlere etki eder.
     body.querySelector('[data-select-all]')?.addEventListener('click', () => {
