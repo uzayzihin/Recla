@@ -186,15 +186,17 @@ async function ownerLiveMetrics(admin: any, ownerId: string): Promise<string> {
   try {
     const dayAgo = new Date(Date.now() - 86400 * 1000).toISOString();
     const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
-    const [{ count: leadTotal }, { data: wonRows }, { count: pendingBatches }, { count: out24h }, { count: in24h }, { count: stale }, { data: fbRows }] = await Promise.all([
+    const [{ count: leadTotal }, { data: wonRows }, { count: pendingBatches }, { count: out24h }, { count: in24h }, { count: stale }, { data: fbRows }, { data: topWonMsgs }] = await Promise.all([
       admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", ownerId),
-      admin.from("leads").select("sold_amount_tl, updated_at").eq("owner_id", ownerId).eq("status", "won"),
+      admin.from("leads").select("sold_amount_tl, updated_at, won_from_message_id").eq("owner_id", ownerId).eq("status", "won"),
       admin.from("batches").select("id", { count: "exact", head: true }).eq("owner_id", ownerId).eq("status", "awaiting_approval"),
       admin.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", ownerId).eq("direction", "out").gte("created_at", dayAgo),
       admin.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", ownerId).eq("direction", "in").gte("created_at", dayAgo),
       admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", ownerId).in("status", ["reached", "queued"]).lte("updated_at", new Date(Date.now() - 3 * 86400 * 1000).toISOString()),
       // Reader Claud cevap kalitesi: son 7 gün 👍/👎 dağılımı
       admin.from("chat_messages").select("meta").eq("owner_id", ownerId).eq("role", "assistant").not("meta->feedback", "is", null).gte("created_at", weekAgo).limit(200),
+      // En başarılı kapanış mesajları (won_from_message_id referans verilenler)
+      admin.from("leads").select("won_from_message_id, messages!leads_won_from_message_id_fkey(content)").eq("owner_id", ownerId).eq("status", "won").not("won_from_message_id", "is", null).limit(20),
     ]);
     const wonCount = (wonRows || []).length;
     const revenue = (wonRows || []).reduce((s: number, r: any) => s + (typeof r.sold_amount_tl === "number" ? r.sold_amount_tl : 0), 0);
@@ -226,7 +228,29 @@ async function ownerLiveMetrics(admin: any, ownerId: string): Promise<string> {
     if (fbRate !== null && fbRate < 60 && fbTotal >= 3) {
       extra = `\n⚠ DİKKAT: Cevap kalitesi düşük (%${fbRate}). Bu cevapta tonunu/yapını değiştir — daha somut, daha kısa, daha satışçı dene. Settings → Reader Claud tercihleri'nde 'özel talimat' güncellenebilir.`;
     }
-    return `\nCANLI METRİKLER (kullanıcının durumu): ${bits.join(" · ")}${extra}`;
+    // En başarılı kapanış mesajlarından top 2-3 snippet → Reader Claud
+    // yeni draft yaparken o tonu/yapıyı taklit etsin.
+    let wonExamples = "";
+    if (Array.isArray(topWonMsgs) && topWonMsgs.length > 0) {
+      const snippetCounts: Record<string, { count: number; full: string }> = {};
+      for (const r of topWonMsgs as any[]) {
+        const content = r?.messages?.content;
+        if (!content) continue;
+        const k = String(content).slice(0, 80).trim();
+        if (!k) continue;
+        if (!snippetCounts[k]) snippetCounts[k] = { count: 0, full: content };
+        snippetCounts[k].count++;
+      }
+      const top = Object.values(snippetCounts).sort((a, b) => b.count - a.count).slice(0, 3);
+      if (top.length > 0) {
+        const lines = top.map((t, i) => {
+          const trimmed = String(t.full).slice(0, 280).replace(/\s+/g, " ").trim();
+          return `${i + 1}. (${t.count}× satış) "${trimmed}${t.full.length > 280 ? "…" : ""}"`;
+        });
+        wonExamples = `\nKAZANDIRAN MESAJLAR (taklit et, ton/yapı/açı referans al):\n${lines.join("\n")}`;
+      }
+    }
+    return `\nCANLI METRİKLER (kullanıcının durumu): ${bits.join(" · ")}${extra}${wonExamples}`;
   } catch (_) {
     return ""; // metrik çekemediysek prompt'a hiç ekleme
   }
