@@ -178,6 +178,41 @@ function channelsLine(owner: any): string {
   return [labelFor("whatsapp"), labelFor("email"), labelFor("instagram")].join(" · ");
 }
 
+// Reader Claud her cevapta kullanıcının anlık metriklerini görsün:
+// toplam lead, won, gerçek gelir, son aktivite. Önceden chatSystem
+// statik kalıyordu; bu fonksiyon owner.id ile DB'den özet çeker,
+// sadece chat handler'dan çağırılır (onboard'da metrik anlamsız).
+async function ownerLiveMetrics(admin: any, ownerId: string): Promise<string> {
+  try {
+    const dayAgo = new Date(Date.now() - 86400 * 1000).toISOString();
+    const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
+    const [{ count: leadTotal }, { data: wonRows }, { count: pendingBatches }, { count: out24h }, { count: in24h }, { data: stale }] = await Promise.all([
+      admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", ownerId),
+      admin.from("leads").select("sold_amount_tl, updated_at").eq("owner_id", ownerId).eq("status", "won"),
+      admin.from("batches").select("id", { count: "exact", head: true }).eq("owner_id", ownerId).eq("status", "awaiting_approval"),
+      admin.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", ownerId).eq("direction", "out").gte("created_at", dayAgo),
+      admin.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", ownerId).eq("direction", "in").gte("created_at", dayAgo),
+      admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", ownerId).in("status", ["reached", "queued"]).lte("updated_at", new Date(Date.now() - 3 * 86400 * 1000).toISOString()),
+    ]);
+    const wonCount = (wonRows || []).length;
+    const revenue = (wonRows || []).reduce((s: number, r: any) => s + (typeof r.sold_amount_tl === "number" ? r.sold_amount_tl : 0), 0);
+    const lastWonRow = (wonRows || []).sort((a: any, b: any) => (b.updated_at || "").localeCompare(a.updated_at || ""))[0];
+    const lastWonAt = lastWonRow?.updated_at ? new Date(lastWonRow.updated_at) : null;
+    const lastWonAgo = lastWonAt ? Math.floor((Date.now() - lastWonAt.getTime()) / 86400000) : null;
+    const bits: string[] = [];
+    bits.push(`Toplam lead: ${leadTotal || 0}`);
+    bits.push(`Kazanılan: ${wonCount}`);
+    if (revenue > 0) bits.push(`Toplam satış (TL): ${Math.round(revenue).toLocaleString("tr-TR")}`);
+    if (lastWonAgo !== null) bits.push(`Son satış: ${lastWonAgo}g önce`);
+    bits.push(`24sa gönderim: ${out24h || 0}, cevap: ${in24h || 0}`);
+    if (pendingBatches && pendingBatches > 0) bits.push(`Onayda bekleyen: ${pendingBatches} batch`);
+    if (typeof stale === "number" && stale > 0) bits.push(`Cevapsız (3+ gün): ${stale} lead → takip lazım`);
+    return `\nCANLI METRİKLER (kullanıcının durumu): ${bits.join(" · ")}`;
+  } catch (_) {
+    return ""; // metrik çekemediysek prompt'a hiç ekleme
+  }
+}
+
 function ownerSystemBlock(owner: any) {
   const plan = owner?.plan ?? "free";
   const photoLine = owner?.product_photo_url
@@ -1108,6 +1143,10 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
     .order("created_at", { ascending: false })
     .limit(30);
   const ordered = (history ?? []).slice().reverse();
+  // Anlık metrikleri Reader Claud'a context olarak ver — cache'lenmez
+  // çünkü her response'da değişir; statik chatSystem + ownerBlock cache'i
+  // bozulmaz.
+  const liveMetrics = await ownerLiveMetrics(admin, owner.id);
 
   // Convert chat_messages history → Anthropic messages
   const messages: any[] = [];
@@ -1172,6 +1211,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
             system: [
               { type: "text", text: chatSystem, cache_control: { type: "ephemeral" } },
               { type: "text", text: ownerSystemBlock(owner), cache_control: { type: "ephemeral" } },
+              ...(liveMetrics ? [{ type: "text", text: liveMetrics }] : []),
             ],
             tools: reclaTools,
             messages,
