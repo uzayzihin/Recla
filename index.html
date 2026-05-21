@@ -3316,7 +3316,7 @@ async function showReportsSheet(rangeDays){
     // Sahibin API tüketimi — son DAYS gün usage JSONB satırları.
     sb.from("chat_messages").select("usage").eq("owner_id", owner.id).not("usage", "is", null).gte("created_at", weekAgo).limit(2000),
     // Won leads sold_amount_tl + kazandıran mesajın kanal bilgisi.
-    sb.from("leads").select("sold_amount_tl, updated_at, won_from_message_id, segment, messages!leads_won_from_message_id_fkey(channel_id, channels(name, type))").eq("owner_id", owner.id).eq("status", "won"),
+    sb.from("leads").select("sold_amount_tl, updated_at, created_at, won_from_message_id, segment, messages!leads_won_from_message_id_fkey(channel_id, channels(name, type))").eq("owner_id", owner.id).eq("status", "won"),
     // Reader Claud feedback: son DAYS gün içinde 👍/👎 işaretlenmiş cevaplar.
     sb.from("chat_messages").select("meta").eq("owner_id", owner.id).eq("role", "assistant").not("meta->feedback", "is", null).gte("created_at", weekAgo).limit(500),
   ]);
@@ -3455,13 +3455,21 @@ async function showReportsSheet(rangeDays){
   let revenueWindowTl = 0;
   let revenueAllTimeTl = 0;
   const wonMessageIds = new Set();
+  // Ortalama kapama süresi: created_at → updated_at (won set olduğu an)
+  let cycleSumMs = 0;
+  let cycleCount = 0;
   for (const r of (wonAmounts.data || [])) {
     const amt = typeof r.sold_amount_tl === 'number' ? r.sold_amount_tl : 0;
     revenueAllTimeTl += amt;
     if (r.updated_at && new Date(r.updated_at).toISOString() >= weekAgo) revenueWindowTl += amt;
     if (r.won_from_message_id) wonMessageIds.add(r.won_from_message_id);
+    if (r.created_at && r.updated_at) {
+      const diff = new Date(r.updated_at).getTime() - new Date(r.created_at).getTime();
+      if (diff > 0) { cycleSumMs += diff; cycleCount++; }
+    }
   }
   const wonWithAmountCount = (wonAmounts.data || []).filter(r => typeof r.sold_amount_tl === 'number' && r.sold_amount_tl > 0).length;
+  const avgCycleDays = cycleCount > 0 ? Math.round((cycleSumMs / cycleCount) / 86400000) : null;
 
   // Kanal × kazandıran satış: won_from_message_id üzerinden channel
   // adına göre revenue topla.
@@ -3703,6 +3711,11 @@ async function showReportsSheet(rangeDays){
             <div class="rc-rep__stat"><div class="rc-rep__stat-n">${Math.round(revenueAllTimeTl).toLocaleString('tr-TR')} TL</div><div class="rc-rep__stat-l">tüm zaman</div></div>
             <div class="rc-rep__stat"><div class="rc-rep__stat-n">${wonWithAmountCount}</div><div class="rc-rep__stat-l">kayıtlı satış</div></div>
           </div>
+          ${avgCycleDays !== null ? `
+            <div class="rc-rep__grid" style="margin-top:6px">
+              <div class="rc-rep__stat" style="grid-column:span 3"><div class="rc-rep__stat-n">${avgCycleDays}g</div><div class="rc-rep__stat-l">ortalama kapama süresi (lead bulundu → satış)</div></div>
+            </div>
+          ` : ''}
           <div class="rc-rep__chart" style="margin-top:8px">
             <svg viewBox="0 0 ${svgW} ${chartH + padTop + 4}" class="rc-rep__chart-svg" role="img" aria-label="Günlük gelir trendi">
               <path d="${fillPath}" fill="rgba(29,107,58,0.18)" stroke="none"/>
