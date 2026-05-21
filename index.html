@@ -1209,6 +1209,12 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-rep__stat-l{margin-top:4px;font:500 11px/1.2 'Inter',sans-serif;color:var(--muted)}
 #rc-drawer-sheet .rc-rep__chart{margin-top:10px;padding:10px 8px;background:var(--bg);border:1px solid var(--hairline);border-radius:11px}
 #rc-drawer-sheet .rc-rep__chart-svg{display:block;width:100%;height:auto;max-height:96px}
+#rc-drawer-sheet .rc-rep__top-msgs{display:flex;flex-direction:column;gap:8px}
+#rc-drawer-sheet .rc-rep__top-msg{padding:10px 12px;background:color-mix(in srgb,#1d6b3a 5%,var(--bg));border:1px solid #1d6b3a;border-left-width:3px;border-radius:9px}
+#rc-drawer-sheet .rc-rep__top-msg-head{display:flex;gap:8px;align-items:center;margin-bottom:5px;flex-wrap:wrap}
+#rc-drawer-sheet .rc-rep__top-msg-cnt{background:#1d6b3a;color:#fff;font:700 11px/1 'Inter',sans-serif;padding:3px 8px;border-radius:99px;font-variant-numeric:tabular-nums}
+#rc-drawer-sheet .rc-rep__top-msg-sample{font:500 11.5px/1 'Inter',sans-serif;color:var(--muted)}
+#rc-drawer-sheet .rc-rep__top-msg-body{font:400 12.5px/1.45 'Inter',sans-serif;color:var(--ink);white-space:pre-wrap;word-wrap:break-word}
 #rc-drawer-sheet .rc-rep__chart-legend{display:flex;gap:14px;justify-content:center;margin-top:6px;font:500 11px 'Inter',sans-serif;color:var(--muted)}
 #rc-drawer-sheet .rc-rep__chart-key{display:inline-flex;align-items:center;gap:5px}
 #rc-drawer-sheet .rc-rep__chart-dot{width:8px;height:8px;border-radius:2px;display:inline-block}
@@ -3258,7 +3264,7 @@ async function showReportsSheet(rangeDays){
     // Sahibin API tüketimi — son DAYS gün usage JSONB satırları.
     sb.from("chat_messages").select("usage").eq("owner_id", owner.id).not("usage", "is", null).gte("created_at", weekAgo).limit(2000),
     // Won leads sold_amount_tl — Recla'nın getirdiği gerçek gelir.
-    sb.from("leads").select("sold_amount_tl, updated_at").eq("owner_id", owner.id).eq("status", "won").not("sold_amount_tl", "is", null),
+    sb.from("leads").select("sold_amount_tl, updated_at, won_from_message_id").eq("owner_id", owner.id).eq("status", "won"),
     // Reader Claud feedback: son DAYS gün içinde 👍/👎 işaretlenmiş cevaplar.
     sb.from("chat_messages").select("meta").eq("owner_id", owner.id).eq("role", "assistant").not("meta->feedback", "is", null).gte("created_at", weekAgo).limit(500),
   ]);
@@ -3396,12 +3402,52 @@ async function showReportsSheet(rangeDays){
   // Son DAYS gün penceresinde won olanlar + tüm zaman toplamı.
   let revenueWindowTl = 0;
   let revenueAllTimeTl = 0;
+  const wonMessageIds = new Set();
   for (const r of (wonAmounts.data || [])) {
     const amt = typeof r.sold_amount_tl === 'number' ? r.sold_amount_tl : 0;
     revenueAllTimeTl += amt;
     if (r.updated_at && new Date(r.updated_at).toISOString() >= weekAgo) revenueWindowTl += amt;
+    if (r.won_from_message_id) wonMessageIds.add(r.won_from_message_id);
   }
-  const wonWithAmountCount = (wonAmounts.data || []).length;
+  const wonWithAmountCount = (wonAmounts.data || []).filter(r => typeof r.sold_amount_tl === 'number' && r.sold_amount_tl > 0).length;
+
+  // En başarılı mesaj template — won_from_message_id'lerin content'lerini çek
+  let topMessagesHtml = '';
+  if (wonMessageIds.size > 0) {
+    try {
+      const { data: wonMsgs } = await sb.from('messages')
+        .select('id, content, leads(business_name)')
+        .in('id', Array.from(wonMessageIds))
+        .limit(50);
+      if (wonMsgs && wonMsgs.length > 0) {
+        // Grup: ilk 80 karakter snippet'lerine göre topla
+        const buckets = {};
+        for (const m of wonMsgs) {
+          const snippet = (m.content || '').slice(0, 80).replace(/\s+/g, ' ').trim();
+          if (!snippet) continue;
+          if (!buckets[snippet]) buckets[snippet] = { count: 0, full: m.content || '', sample: m.leads?.business_name };
+          buckets[snippet].count++;
+        }
+        const entries = Object.entries(buckets).sort((a, b) => b[1].count - a[1].count).slice(0, 5);
+        if (entries.length > 0) {
+          topMessagesHtml = `
+            <div class="rc-rep__section">
+              <div class="rc-rep__section-title">🏆 En başarılı kapanış mesajları</div>
+              <div class="rc-rep__top-msgs">
+                ${entries.map(([snippet, b]) => `
+                  <div class="rc-rep__top-msg">
+                    <div class="rc-rep__top-msg-head"><span class="rc-rep__top-msg-cnt">${b.count}× satış</span>${b.sample ? `<span class="rc-rep__top-msg-sample">örn: ${(b.sample || '').replace(/[<>&]/g,'')}</span>` : ''}</div>
+                    <div class="rc-rep__top-msg-body">${(b.full || snippet).slice(0, 240).replace(/[<>&]/g,'')}${(b.full || snippet).length > 240 ? '…' : ''}</div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="rc-set__hint">Won status'a geçerken işaretlenen mesajlar. Reader Claud'a 'bu mesajı template olarak kullan' diyerek yeni lead'lere uygulayabilirsiniz.</div>
+            </div>
+          `;
+        }
+      }
+    } catch (_) {}
+  }
 
   // Sahibin API maliyeti (Anthropic) — son DAYS gün, USD
   let costUsd = 0;
@@ -3511,6 +3557,7 @@ async function showReportsSheet(rangeDays){
       <div class="rc-rep__section-title">Lead durumu</div>
       ${leadRows || `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "Kadıköy'de tavukçu ara" deyin.</div>`}
     </div>
+    ${topMessagesHtml}
     ${revenueAllTimeTl > 0 ? `
       <div class="rc-rep__section">
         <div class="rc-rep__section-title">🏆 Recla geliri (gerçek satışlar)</div>
