@@ -7111,6 +7111,21 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   @media(hover:none){#rc-drawer .rc-d-sess-del,#rc-drawer .rc-d-sess-exp{opacity:.5}}
   #rc-drawer .rc-d-search{margin:6px 4px 4px;padding:7px 11px;border:1px solid var(--hairline-2);background:var(--surface);color:var(--ink);font:400 12.5px 'Inter',sans-serif;border-radius:9px;font-family:inherit}
   #rc-drawer .rc-d-search:focus{outline:none;border-color:var(--ink)}
+  #rc-drawer .rc-d-global{padding:0 12px 6px;display:flex;flex-direction:column;gap:6px}
+  #rc-drawer .rc-d-global-in{width:100%;padding:9px 12px;border:1px solid var(--hairline-2);background:var(--surface);color:var(--ink);font:500 13px 'Inter',sans-serif;border-radius:10px;font-family:inherit}
+  #rc-drawer .rc-d-global-in:focus{outline:none;border-color:var(--gold,#B8893A)}
+  #rc-drawer .rc-d-global-out{max-height:320px;overflow-y:auto;background:var(--surface);border:1px solid var(--hairline-2);border-radius:10px;display:flex;flex-direction:column;animation:rcUpIn .15s ease both}
+  #rc-drawer .rc-d-global-out[hidden]{display:none}
+  #rc-drawer .rc-d-global-grp{font:700 10px/1 'Inter',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:9px 12px 4px;background:var(--bg);border-bottom:1px solid var(--hairline)}
+  #rc-drawer .rc-d-global-row{display:flex;gap:9px;align-items:flex-start;background:none;border:0;text-align:left;padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--hairline);font-family:inherit;color:var(--ink);width:100%}
+  #rc-drawer .rc-d-global-row:hover{background:rgba(184,137,58,.06)}
+  #rc-drawer .rc-d-global-row:last-child{border-bottom:0}
+  #rc-drawer .rc-d-global-ico{flex-shrink:0;width:18px;text-align:center;font-size:13px;line-height:1.5;color:var(--muted)}
+  #rc-drawer .rc-d-global-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+  #rc-drawer .rc-d-global-txt b{font:600 13px/1.2 'Inter',sans-serif;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #rc-drawer .rc-d-global-sub{font:500 11.5px/1.3 'Inter',sans-serif;color:var(--muted);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  #rc-drawer .rc-d-global-sub mark{background:color-mix(in srgb,var(--gold,#B8893A) 32%,transparent);color:var(--ink);padding:0 2px;border-radius:2px}
+  #rc-drawer .rc-d-global-load,#rc-drawer .rc-d-global-empty{padding:12px;font:500 12px 'Inter',sans-serif;color:var(--muted);text-align:center}
   #rc-drawer .rc-d-subhead{font:600 10.5px/1.2 'Inter',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;padding:14px 12px 4px}
   #rc-drawer .rc-d-recent-dot{width:6px;height:6px;border-radius:50%;background:var(--muted);flex-shrink:0;display:inline-block}
   #rc-drawer .rc-d-recent-dot--plan{background:var(--gold)}
@@ -7129,6 +7144,10 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   <div class="rc-d-bd" data-rc-d-close></div>
   <aside class="rc-d-panel">
     <header class="rc-d-head">Recla</header>
+    <div class="rc-d-global">
+      <input class="rc-d-global-in" id="rc-d-global-in" type="search" placeholder="🔎 Lead, sohbet, mesaj ara…" autocomplete="off" />
+      <div class="rc-d-global-out" id="rc-d-global-out" hidden></div>
+    </div>
     <nav class="rc-d-nav">
       <button data-rc-d-nav="home" type="button">
         <svg viewBox="0 0 24 24"><polygon points="5,5 5,19 19,19"/></svg>
@@ -7330,6 +7349,91 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     composer?.focus();
     rcToast("Yeni sohbet başladı. Reader Claud'a yazın.", 'info', { duration: 2500 });
   });
+
+  // Global arama — lead + chat session + mesaj içeriği. Debounce 250ms.
+  const globalIn = $('rc-d-global-in');
+  const globalOut = $('rc-d-global-out');
+  let gtmr = 0;
+  globalIn?.addEventListener('input', () => {
+    clearTimeout(gtmr);
+    gtmr = setTimeout(runGlobalSearch, 250);
+  });
+  async function runGlobalSearch() {
+    const q = globalIn.value.trim();
+    if (!q || q.length < 2) { globalOut.hidden = true; globalOut.innerHTML = ''; return; }
+    const R = window.RECLA;
+    if (!R?.live || !R.supabase || !R.owner) return;
+    const sb = R.supabase;
+    const oid = R.owner.id;
+    globalOut.hidden = false;
+    globalOut.innerHTML = '<div class="rc-d-global-load">Aranıyor…</div>';
+    try {
+      const [{ data: leads }, { data: sessions }, { data: msgs }] = await Promise.all([
+        sb.from('leads')
+          .select('id, business_name, segment, district, status')
+          .eq('owner_id', oid)
+          .ilike('business_name', `%${q}%`)
+          .order('updated_at', { ascending: false })
+          .limit(6),
+        sb.from('chat_sessions')
+          .select('id, title, updated_at')
+          .eq('owner_id', oid)
+          .ilike('title', `%${q}%`)
+          .order('updated_at', { ascending: false })
+          .limit(6),
+        sb.from('messages')
+          .select('id, lead_id, content, direction, created_at, leads(business_name)')
+          .eq('owner_id', oid)
+          .ilike('content', `%${q}%`)
+          .order('created_at', { ascending: false })
+          .limit(6),
+      ]);
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const sections = [];
+      if (leads && leads.length) {
+        sections.push(`<div class="rc-d-global-grp">Lead'ler</div>` +
+          leads.map(l => `<button class="rc-d-global-row" data-go-lead="${esc(l.id)}" type="button"><span class="rc-d-global-ico">👥</span><span class="rc-d-global-txt"><b>${esc(l.business_name || 'lead')}</b><span class="rc-d-global-sub">${esc(l.segment || '—')} · ${esc(l.district || '—')} · ${esc(l.status || '')}</span></span></button>`).join(''));
+      }
+      if (sessions && sessions.length) {
+        sections.push(`<div class="rc-d-global-grp">Sohbetler</div>` +
+          sessions.map(s => `<button class="rc-d-global-row" data-go-session="${esc(s.id)}" type="button"><span class="rc-d-global-ico">💬</span><span class="rc-d-global-txt"><b>${esc(s.title || 'Yeni sohbet')}</b><span class="rc-d-global-sub">${esc(window._rcRelTime?.(s.updated_at) || '')}</span></span></button>`).join(''));
+      }
+      if (msgs && msgs.length) {
+        sections.push(`<div class="rc-d-global-grp">Mesaj içerikleri</div>` +
+          msgs.map(m => {
+            const snippet = (m.content || '').slice(0, 90).replace(/\n+/g, ' ');
+            const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'i');
+            const hl = esc(snippet).replace(re, '<mark>$1</mark>');
+            return `<button class="rc-d-global-row" data-go-lead="${esc(m.lead_id || '')}" type="button"><span class="rc-d-global-ico">${m.direction === 'out' ? '↑' : '↓'}</span><span class="rc-d-global-txt"><b>${esc(m.leads?.business_name || 'lead')}</b><span class="rc-d-global-sub">${hl}</span></span></button>`;
+          }).join(''));
+      }
+      if (sections.length === 0) {
+        globalOut.innerHTML = `<div class="rc-d-global-empty">"${esc(q)}" için sonuç yok.</div>`;
+        return;
+      }
+      globalOut.innerHTML = sections.join('');
+      globalOut.querySelectorAll('[data-go-lead]').forEach(b => {
+        b.addEventListener('click', () => {
+          const id = b.dataset.goLead;
+          if (!id) return;
+          close();
+          if (typeof showCustomersSheet === 'function') showCustomersSheet();
+          setTimeout(() => window.RECLA?._openThread?.(id), 250);
+        });
+      });
+      globalOut.querySelectorAll('[data-go-session]').forEach(b => {
+        b.addEventListener('click', async () => {
+          const sid = b.dataset.goSession;
+          close();
+          if (typeof window.setReclaSessionId === 'function') window.setReclaSessionId(sid);
+          if (typeof window.loadSessionIntoHome === 'function') await window.loadSessionIntoHome(sid);
+          if (typeof window.showScreen === 'function') window.showScreen('home');
+        });
+      });
+    } catch (err) {
+      globalOut.innerHTML = `<div class="rc-d-global-empty">Arama hatası: ${err?.message || err}</div>`;
+    }
+  }
 
   // Populate user info + recents + badge from Supabase (live mode only)
   async function populate() {
