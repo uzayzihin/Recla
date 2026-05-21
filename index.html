@@ -8941,6 +8941,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     renderQueue(); // header skip butonunu göster
     appendBubble('user', text);
     lastUserText = text; // Remember for retry-after-error
+    try { window._reclaPushHistory?.(text); } catch (_) {}
     input.value = '';
     window.setReclaGlyphMode?.('thinking', { sticky: true });
 
@@ -9147,10 +9148,56 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     e.preventDefault();
     send(input.value);
   });
+  // Prompt history — sahibin son gönderdiği max 50 prompt'u arrow up/down
+  // ile geri getirebilmesi için localStorage'da persist olur. Owner-bazlı
+  // key (multi-user paylaşılan cihazda hesaplar karışmaz).
+  const HIST_KEY = () => `recla.prompt_hist.${window.RECLA?.owner?.id || 'anon'}`;
+  function loadHist() {
+    try {
+      const raw = localStorage.getItem(HIST_KEY());
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter(s => typeof s === 'string' && s.trim()) : [];
+    } catch { return []; }
+  }
+  function saveHist(arr) {
+    try { localStorage.setItem(HIST_KEY(), JSON.stringify(arr.slice(-50))); } catch (_) {}
+  }
+  let history = loadHist();
+  let histCursor = history.length; // sentinel = "drafting new"
+  let histDraft = '';
+  window._reclaPushHistory = (text) => {
+    const t = (text || '').trim();
+    if (!t) return;
+    if (history[history.length - 1] === t) { histCursor = history.length; return; }
+    history.push(t);
+    if (history.length > 50) history = history.slice(-50);
+    saveHist(history);
+    histCursor = history.length;
+  };
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       send(input.value);
+      return;
+    }
+    // Arrow navigation only when cursor is on empty/single-line value veya
+    // explicit textarea başında — uzun multi-line edit'te up/down işine
+    // karışmasın.
+    if (e.key === 'ArrowUp' && (input.value === '' || input.selectionStart === 0) && history.length > 0) {
+      e.preventDefault();
+      if (histCursor === history.length) histDraft = input.value;
+      histCursor = Math.max(0, histCursor - 1);
+      input.value = history[histCursor];
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      // Cursor sona koy
+      setTimeout(() => { input.selectionStart = input.selectionEnd = input.value.length; }, 0);
+    } else if (e.key === 'ArrowDown' && histCursor < history.length) {
+      e.preventDefault();
+      histCursor = Math.min(history.length, histCursor + 1);
+      input.value = histCursor === history.length ? histDraft : history[histCursor];
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      setTimeout(() => { input.selectionStart = input.selectionEnd = input.value.length; }, 0);
     }
   });
   // Clear (×) tuşu + textarea auto-resize
