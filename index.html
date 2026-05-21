@@ -56,6 +56,61 @@
   @keyframes rcSlide { from { transform: translateX(-50%) translateY(-32px); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }
   /* Hide install banner once installed (standalone mode) */
   html.rc-standalone #rc-install { display: none; }
+  /* Bottom navigator — PWA standalone'da görünür, Recla W'de gizli */
+  .rc-bottomnav { display: none; }
+  html.rc-standalone .rc-bottomnav {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--hairline-2);
+    padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 6px);
+    z-index: 90;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  html.rc-standalone .rc-bnav__btn {
+    flex: 1;
+    background: none;
+    border: 0;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 7px 4px;
+    font: 600 10px/1 'Inter', sans-serif;
+    cursor: pointer;
+    border-radius: 9px;
+    position: relative;
+    transition: color .15s;
+    font-family: inherit;
+  }
+  html.rc-standalone .rc-bnav__btn:hover { color: var(--ink); }
+  html.rc-standalone .rc-bnav__btn.is-active { color: var(--gold, #B8893A); }
+  html.rc-standalone .rc-bnav__btn svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+  }
+  html.rc-standalone .rc-bnav__pill {
+    position: absolute;
+    top: 4px;
+    right: 18%;
+    min-width: 16px;
+    height: 16px;
+    background: #c0392b;
+    color: #fff;
+    font: 700 9.5px/16px 'Inter', sans-serif;
+    border-radius: 99px;
+    padding: 0 4px;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  html.rc-standalone .rc-bnav__pill[hidden] { display: none; }
+  /* Composer ve stream'in altı bottom nav'i kaplamasın */
+  html.rc-standalone .rc-comp { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); }
   /* Hide the dev jump bar when installed — the drawer is the real nav in standalone. */
   html.rc-standalone #devbar { display: none; }
   /* Production: hide dev nav unless explicitly enabled via localStorage.recla.dev = "1" */
@@ -2038,6 +2093,32 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
         <button data-jump="catalog">Katalog</button>
         <button data-jump="settings">Ayarlar</button>
         <div class="devbar__dot" id="resetDot" title="3sn basılı tut: onboarding sıfırla"></div>
+      </nav>
+
+      <!-- Bottom navigator — yalnız PWA standalone'da görünür (html.rc-standalone).
+           Recla W (Safari tab) browser chrome zaten yön gösterir. -->
+      <nav class="rc-bottomnav" id="rc-bottomnav" aria-label="Alt menü">
+        <button class="rc-bnav__btn" data-bnav="home" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12L12 4l9 8"/><path d="M5 10v10h14V10"/></svg>
+          <span>Recla</span>
+        </button>
+        <button class="rc-bnav__btn" data-bnav="customers" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Müşteri</span>
+        </button>
+        <button class="rc-bnav__btn" data-bnav="approvals" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Onay</span>
+          <span class="rc-bnav__pill" id="rc-bnav-pill" hidden>0</span>
+        </button>
+        <button class="rc-bnav__btn" data-bnav="reports" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
+          <span>Rapor</span>
+        </button>
+        <button class="rc-bnav__btn" data-bnav="robots" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="2"/><circle cx="9" cy="13" r="0.8" fill="currentColor"/><circle cx="15" cy="13" r="0.8" fill="currentColor"/><line x1="12" y1="3" x2="12" y2="7"/></svg>
+          <span>Reader</span>
+        </button>
       </nav>
 
     </main>
@@ -10872,6 +10953,35 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     if (isStandalone) {
       document.documentElement.classList.add('rc-standalone');
+      // Bottom navigator click handler — PWA standalone'da görünür
+      const bnav = document.getElementById('rc-bottomnav');
+      bnav?.querySelectorAll('[data-bnav]').forEach(b => {
+        b.addEventListener('click', () => {
+          const t = b.dataset.bnav;
+          if (t === 'home' && typeof window.showScreen === 'function') {
+            window.showScreen('home');
+          } else if (t === 'customers' && typeof showCustomersSheet === 'function') {
+            showCustomersSheet();
+          } else if (t === 'approvals' && typeof showApprovalsSheet === 'function') {
+            showApprovalsSheet();
+          } else if (t === 'reports' && typeof showReportsSheet === 'function') {
+            showReportsSheet();
+          } else if (t === 'robots' && typeof showRobotsSheet === 'function') {
+            showRobotsSheet();
+          }
+          bnav.querySelectorAll('[data-bnav]').forEach(x => x.classList.toggle('is-active', x === b));
+        });
+      });
+      // Pill sync: bell badge count'tan al
+      const syncPill = () => {
+        const cnt = parseInt(window._reclaLastBatchCount ?? '0', 10) || 0;
+        const pill = document.getElementById('rc-bnav-pill');
+        if (!pill) return;
+        if (cnt > 0) { pill.textContent = String(cnt); pill.hidden = false; }
+        else pill.hidden = true;
+      };
+      setInterval(syncPill, 5000);
+      setTimeout(syncPill, 1500);
       return;
     }
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
