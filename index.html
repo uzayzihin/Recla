@@ -1550,6 +1550,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-set__chan-status.is-on{color:#1d6b3a}
 #rc-drawer-sheet .rc-set__chan-id{font:400 11px/1.2 'Inter',sans-serif;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rc-drawer-sheet .rc-set__chan-activity{font:500 10.5px/1.35 'Inter',sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+#rc-drawer-sheet .rc-set__pref-preview{margin-top:10px;padding:10px 12px;background:color-mix(in srgb,var(--gold,#B8893A) 6%,var(--surface));border:1px solid var(--gold,#B8893A);border-radius:9px;display:flex;flex-direction:column;gap:4px}
+#rc-drawer-sheet .rc-set__pref-preview-title{font:700 11px/1.2 'Inter',sans-serif;color:var(--gold,#B8893A);text-transform:uppercase;letter-spacing:.05em}
+#rc-drawer-sheet .rc-set__pref-row{font:500 12px/1.4 'Inter',sans-serif;color:var(--ink)}
+#rc-drawer-sheet .rc-set__pref-row b{color:var(--muted);font-weight:600;margin-right:4px}
 #rc-drawer-sheet .rc-set__chan-activity b{color:var(--ink);font-weight:700}
 #rc-drawer-sheet .rc-set__chan-actions{flex-shrink:0}
 #rc-drawer-sheet .rc-set__chan-btn{background:transparent;border:1px solid var(--hairline-2);color:var(--ink);padding:7px 11px;border-radius:8px;font:600 11.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
@@ -5550,6 +5554,22 @@ async function showSettingsSheet(){
       <label class="rc-set__lbl">Özel talimat (her cevapta uygulanır)</label>
       <textarea class="rc-cust__input rc-set__ta" data-f="rc_custom" placeholder="örn: 'Mail'lerde ürün linkini her zaman ekle' / 'Pazarlık marjı %15'">${esc(o.meta?.reader_claud_preferences?.custom_instructions || '')}</textarea>
       <div class="rc-set__hint">Yasak kelimeler Reader Claud'un sözlüğünden çıkar. Mesaj uzunluğu draft'lara şablon olur. İmza taslaklarda en alta eklenir. Özel talimat her chat + draft cevabında uygulanır.</div>
+      ${(() => {
+        const pp = o.meta?.reader_claud_preferences || {};
+        const bw = Array.isArray(pp.banned_words) ? pp.banned_words.filter(Boolean) : [];
+        const lenMap = { short: 'Kısa (max 3 cümle)', medium: 'Orta (5-7 cümle)', long: 'Uzun (detaylı)' };
+        const lenLabel = lenMap[pp.msg_length] || null;
+        if (!bw.length && !lenLabel && !pp.signature && !pp.custom_instructions) return '';
+        return `
+          <div class="rc-set__pref-preview">
+            <div class="rc-set__pref-preview-title">🧠 Reader Claud şu an bunları biliyor</div>
+            ${bw.length ? `<div class="rc-set__pref-row"><b>Yasak:</b> ${bw.slice(0, 6).map(w => esc(w)).join(', ')}${bw.length > 6 ? ` +${bw.length - 6}` : ''}</div>` : ''}
+            ${lenLabel ? `<div class="rc-set__pref-row"><b>Uzunluk:</b> ${esc(lenLabel)}</div>` : ''}
+            ${pp.signature ? `<div class="rc-set__pref-row"><b>İmza:</b> ${esc(pp.signature.slice(0, 80))}${pp.signature.length > 80 ? '…' : ''}</div>` : ''}
+            ${pp.custom_instructions ? `<div class="rc-set__pref-row"><b>Talimat:</b> ${esc(pp.custom_instructions.slice(0, 140))}${pp.custom_instructions.length > 140 ? '…' : ''}</div>` : ''}
+          </div>
+        `;
+      })()}
     </div>
 
     <div class="rc-set__group">
