@@ -1418,6 +1418,8 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-set__chan-status{font:500 11px/1.2 'Inter',sans-serif;color:var(--muted);letter-spacing:.01em}
 #rc-drawer-sheet .rc-set__chan-status.is-on{color:#1d6b3a}
 #rc-drawer-sheet .rc-set__chan-id{font:400 11px/1.2 'Inter',sans-serif;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rc-drawer-sheet .rc-set__chan-activity{font:500 10.5px/1.35 'Inter',sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+#rc-drawer-sheet .rc-set__chan-activity b{color:var(--ink);font-weight:700}
 #rc-drawer-sheet .rc-set__chan-actions{flex-shrink:0}
 #rc-drawer-sheet .rc-set__chan-btn{background:transparent;border:1px solid var(--hairline-2);color:var(--ink);padding:7px 11px;border-radius:8px;font:600 11.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
 #rc-drawer-sheet .rc-set__chan-btn:hover{border-color:var(--ink)}
@@ -4602,6 +4604,33 @@ async function showSettingsSheet(){
     sb.from('channels').select('id, type, status, identifier, active').eq('owner_id', owner.id),
   ]);
   const o = fresh || owner;
+  // Her kanal başına son outbound message tarihi + sayım — kanal sağlığını
+  // gerçek aktiviteyle ölç.
+  const channelStats = {};
+  try {
+    const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
+    for (const c of (channels || [])) {
+      if (c.status !== 'connected') continue;
+      const [{ data: last }, { count: dayCnt }, { count: weekCnt }] = await Promise.all([
+        sb.from('messages')
+          .select('created_at, status').eq('owner_id', owner.id).eq('channel_id', c.id).eq('direction', 'out')
+          .order('created_at', { ascending: false }).limit(1).maybeSingle(),
+        sb.from('messages')
+          .select('id', { count: 'exact', head: true })
+          .eq('owner_id', owner.id).eq('channel_id', c.id).eq('direction', 'out').gte('created_at', dayAgo),
+        sb.from('messages')
+          .select('id', { count: 'exact', head: true })
+          .eq('owner_id', owner.id).eq('channel_id', c.id).eq('direction', 'out').gte('created_at', weekAgo),
+      ]);
+      channelStats[c.type] = {
+        last_sent_at: last?.created_at || null,
+        last_status: last?.status || null,
+        sent_24h: dayCnt || 0,
+        sent_7d: weekCnt || 0,
+      };
+    }
+  } catch (_) {}
   const planLabel = ({ free: "Classic ($0)", pro: "Pro ($19/ay)", business: "Business ($79/ay)" })[o.plan] || o.plan;
   const settings = o.settings || {};
   const autoCap = settings.auto_approve_cap_tl ?? '';
@@ -4638,12 +4667,19 @@ async function showSettingsSheet(){
         const row = chanMap[ch.type];
         const connected = row && row.status === 'connected';
         const active = row && row.active !== false;
+        const st = channelStats[ch.type];
+        const activityLine = (connected && st) ? (
+          st.last_sent_at
+            ? `📤 Son gönderim: ${esc(window._rcRelTime?.(st.last_sent_at) || '')} · 24sa: <b>${st.sent_24h}</b> · 7g: <b>${st.sent_7d}</b>`
+            : `📤 Henüz mesaj gönderilmedi · onay kuyruğunda taslak yokmu?`
+        ) : '';
         return `
           <div class="rc-set__chan">
             <div class="rc-set__chan-left">
               <span class="rc-set__chan-label">${ch.label}</span>
               <span class="rc-set__chan-status ${connected ? 'is-on' : ''}">${connected ? (active ? 'Bağlı · aktif' : 'Bağlı · pasif') : ch.tierOk ? 'Bağlı değil' : ch.lockHint + ' kilidi'}</span>
               ${row?.identifier ? `<span class="rc-set__chan-id">${esc(row.identifier)}</span>` : ''}
+              ${activityLine ? `<span class="rc-set__chan-activity">${activityLine}</span>` : ''}
             </div>
             <div class="rc-set__chan-actions">
               ${!ch.tierOk ? `
