@@ -972,7 +972,14 @@ input{outline:none}
 .rc-hero.is-collapsed .rc-hero-name{font-size:14px;font-weight:600}
 .rc-hero-sub{font-family:'Inter',system-ui,sans-serif;font-size:13px;color:var(--ink);opacity:.7;font-weight:500;letter-spacing:.01em;transition:font-size .3s ease}
 .rc-hero.is-collapsed .rc-hero-sub{display:none}
-.rc-hero-meta{font-size:11px;color:var(--muted);font-weight:500}
+.rc-hero-meta{font-size:11px;color:var(--muted);font-weight:500;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
+.rc-hero-plan{background:var(--gold,#B8893A);color:#fff;padding:2px 7px;border-radius:99px;font:700 10px 'Inter',sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.rc-hero-dot{color:var(--muted);opacity:.7}
+.rc-hero-chan{display:inline-block;font-size:13px;line-height:1}
+.rc-hero-chan--off{font:600 10px 'Inter',sans-serif;color:#c0392b;text-transform:uppercase;letter-spacing:.04em}
+.rc-hero-live{display:inline-flex;align-items:center;gap:4px;color:#1d6b3a;font-weight:600}
+.rc-hero-live::before{content:'';width:6px;height:6px;background:#1d6b3a;border-radius:50%;display:inline-block;box-shadow:0 0 0 0 rgba(29,107,58,.5);animation:rcLivePulse 2.4s ease-in-out infinite}
+@keyframes rcLivePulse{0%,100%{box-shadow:0 0 0 0 rgba(29,107,58,.4)}50%{box-shadow:0 0 0 4px rgba(29,107,58,0)}}
 .rc-hero.is-collapsed .rc-hero-meta{display:none}
 .rc-stream{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
 .rc-stream:empty{padding:0}
@@ -2592,9 +2599,21 @@ function renderHome(){
   if (heroSub) heroSub.textContent = needsOnboarding
     ? "Ne satıyorsunuz?"
     : "Reader Claud Satış Robotu";
-  if (heroMeta) heroMeta.textContent = needsOnboarding
-    ? "tek satır söyleyin — Recla'yı sizin için kurayım"
-    : "Claude online";
+  if (heroMeta) {
+    if (needsOnboarding) {
+      heroMeta.textContent = "tek satır söyleyin — Recla kurulacak";
+    } else {
+      // Plan + aktif kanal mini chip strip.
+      const planMap = { free: 'Classic', pro: 'Pro', business: 'Business' };
+      const planLabel = planMap[owner?.plan] || 'Classic';
+      const activeChans = Array.isArray(owner?.channels) ? owner.channels.filter(c => c.status === 'connected' && c.active !== false).map(c => c.type) : [];
+      const chanIcon = { email: '✉', instagram: '📷', whatsapp: '💬' };
+      const chanChips = activeChans.length
+        ? activeChans.map(t => `<span class="rc-hero-chan">${chanIcon[t] || '•'}</span>`).join('')
+        : '<span class="rc-hero-chan rc-hero-chan--off">kanal yok</span>';
+      heroMeta.innerHTML = `<span class="rc-hero-plan">${planLabel}</span><span class="rc-hero-dot">·</span>${chanChips}<span class="rc-hero-dot">·</span><span class="rc-hero-live">Reader Claud aktif</span>`;
+    }
+  }
 
   // If a session is selected (drawer tap or localStorage), hydrate its
   // history into the stream so the owner picks up where they left off.
