@@ -1472,6 +1472,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-ld__msg-mark:hover{opacity:1!important;color:#1d6b3a;background:color-mix(in srgb,#1d6b3a 12%,transparent)}
 #rc-drawer-sheet .rc-ld__msg--won-from{border-left-color:#1d6b3a!important;background:color-mix(in srgb,#1d6b3a 5%,var(--bg))}
 #rc-drawer-sheet .rc-ld__msg-won{color:#1d6b3a;font-weight:700}
+#rc-drawer-sheet .rc-ld__msg-status{font-weight:700;font-size:10.5px;padding:1px 6px;border-radius:99px;letter-spacing:.02em}
+#rc-drawer-sheet .rc-ld__msg-status--sent{color:#1d6b3a;background:color-mix(in srgb,#1d6b3a 12%,transparent)}
+#rc-drawer-sheet .rc-ld__msg-status--failed{color:#c0392b;background:color-mix(in srgb,#c0392b 12%,transparent)}
+#rc-drawer-sheet .rc-ld__msg-status--pending{color:var(--gold,#B8893A);background:color-mix(in srgb,var(--gold,#B8893A) 12%,transparent)}
 @media(hover:none){#rc-drawer-sheet .rc-ld__msg-copy{opacity:.5}}
 #rc-drawer-sheet .rc-ld__textarea{min-height:80px;resize:vertical;font-family:inherit;line-height:1.45}
 #rc-drawer-sheet .rc-ld__actions{margin:8px 0 12px}
@@ -4232,7 +4236,7 @@ async function showCustomersSheet(){
     const waClean = lead.whatsapp ? lead.whatsapp.replace(/[^\d+]/g, '') : null;
     // Mesajları önce çek — pre-fill ve quick actions msgs'e bağlı.
     const { data: msgs } = await sb.from('messages')
-      .select('id, direction, content, created_at, channel_id, channels(name)')
+      .select('id, direction, content, created_at, channel_id, status, channels(name)')
       .eq('lead_id', leadId).eq('owner_id', owner.id)
       .order('created_at', { ascending: true });
     // Son outbound draft mesajını WA + Email link'lerine pre-fill yap.
@@ -4259,10 +4263,19 @@ async function showCustomersSheet(){
     let lastDayKey = '';
     const renderMsg = (m) => {
       const isWonFrom = lead.won_from_message_id && m.id === lead.won_from_message_id;
+      // Outbound mesajlar için status rozeti
+      let statusChip = '';
+      if (m.direction === 'out') {
+        const st = m.status;
+        if (st === 'sent' || st === 'delivered') statusChip = `<b class="rc-ld__msg-status rc-ld__msg-status--sent">✓ gönderildi</b>`;
+        else if (st === 'failed') statusChip = `<b class="rc-ld__msg-status rc-ld__msg-status--failed">✗ başarısız</b>`;
+        else if (st === 'queued' || st === 'pending' || st === 'awaiting_approval') statusChip = `<b class="rc-ld__msg-status rc-ld__msg-status--pending">… kuyrukta</b>`;
+        else if (st === 'sending') statusChip = `<b class="rc-ld__msg-status rc-ld__msg-status--pending">… gönderiliyor</b>`;
+      }
       return `
       <div class="rc-aq__msg rc-ld__msg rc-ld__msg--${m.direction === 'in' ? 'inbound' : 'outbound'}${isWonFrom ? ' rc-ld__msg--won-from' : ''}">
         <div class="rc-aq__msg-to">
-          <span>${m.direction === 'in' ? '← müşteri' : '→ Recla'} · ${esc(m.channels?.name || 'kanal')} · ${new Date(m.created_at).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' })}${isWonFrom ? ' · <b class="rc-ld__msg-won">🏆 Kapanış</b>' : ''}</span>
+          <span>${m.direction === 'in' ? '← müşteri' : '→ Recla'} · ${esc(m.channels?.name || 'kanal')} · ${new Date(m.created_at).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' })}${statusChip ? ' · ' + statusChip : ''}${isWonFrom ? ' · <b class="rc-ld__msg-won">🏆 Kapanış</b>' : ''}</span>
           <span class="rc-ld__msg-actions">
             ${m.direction === 'out' && lead.status === 'won' && !isWonFrom ? `<button class="rc-ld__msg-mark" data-mark-won="${esc(m.id)}" type="button" title="Bu mesaj kapanıştı işaretle">🏆</button>` : ''}
             <button class="rc-ld__msg-copy" data-copy-msg="${esc(m.id)}" type="button" title="İçeriği kopyala">⧉</button>
