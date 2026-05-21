@@ -1392,6 +1392,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-aq__cost-chip--free{background:color-mix(in srgb,#1d6b3a 12%,transparent);color:#1d6b3a;border-color:#1d6b3a}
 #rc-drawer-sheet .rc-aq__photo-chip{display:inline-block;background:color-mix(in srgb,var(--gold,#B8893A) 14%,transparent);color:var(--ink);border:1px solid var(--gold,#B8893A);font:600 10.5px/1 'Inter',sans-serif;padding:2px 7px;border-radius:99px;letter-spacing:.02em}
 #rc-drawer-sheet .rc-aq__msgs{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+#rc-drawer-sheet .rc-aq__batch-tools{display:flex;justify-content:flex-end;margin-bottom:6px}
 #rc-drawer-sheet .rc-aq__msg{padding:8px 10px;background:var(--surface);border-left:2px solid var(--hairline-2);border-radius:6px}
 #rc-drawer-sheet .rc-aq__msg-to{font:500 11px/1.2 'Inter',sans-serif;color:var(--muted);margin-bottom:3px}
 #rc-drawer-sheet .rc-aq__msg-time{color:var(--muted);font-weight:400;font-size:11px}
@@ -4803,6 +4804,11 @@ async function showApprovalsSheet(){
             <div class="rc-aq__title">${esc(b.name || 'Batch')}</div>
             <div class="rc-aq__meta">${total} mesaj · ${esc(channelName)} ${costChip} ${photoChip} · ${new Date(b.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</div>
           </div>
+          ${total >= 3 ? `
+            <div class="rc-aq__batch-tools">
+              <button class="rc-aq__msg-skip" data-skip-all-batch="${esc(b.id)}" type="button">Hepsini atla</button>
+            </div>
+          ` : ''}
           <div class="rc-aq__msgs">
             ${(msgs || []).map(m => {
               const l = m.leads || {};
@@ -4966,6 +4972,16 @@ async function showApprovalsSheet(){
         const { error } = await sb.from('messages').update({ status: 'failed' }).eq('id', msgId).eq('owner_id', owner.id);
         if (error) rcToast('Atlanamadı: ' + error.message, 'error');
         else { rcToast('Mesaj atlandı, batch\'in geri kalanı gönderilecek.', 'success'); renderQueue(); }
+      });
+    });
+    // Toplu skip — batch içindeki tüm bekleyen mesajları failed yap.
+    body.querySelectorAll('[data-skip-all-batch]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const batchId = btn.dataset.skipAllBatch;
+        if (!confirm('Bu batch\'teki tüm mesajlar atlanacak (hiçbiri gönderilmeyecek). Batch yine de onay durumunda kalır — sonra "İptal" ile silebilirsiniz. Devam?')) return;
+        const { error } = await sb.from('messages').update({ status: 'failed' }).eq('batch_id', batchId).eq('owner_id', owner.id).neq('status', 'sent');
+        if (error) rcToast('Toplu atlanamadı: ' + error.message, 'error');
+        else { rcToast('Batch mesajları atlandı.', 'success'); renderQueue(); }
       });
     });
     // 'Bu mesaj kapanıştı' attribution değiştir
