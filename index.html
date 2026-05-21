@@ -872,7 +872,9 @@ input{outline:none}
 .rc-welcome__chips:last-child { margin-bottom: 0; }
 .rc-welcome__stats { font: 500 12px/1.4 'Inter',sans-serif; color: var(--ink); background: var(--surface); border-left: 3px solid var(--gold); padding: 7px 10px; border-radius: 6px; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
 .rc-welcome__stats b { color: var(--gold); font-weight: 700; }
-.rc-welcome__pace { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; padding: 9px 11px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 9px; }
+.rc-welcome__pace { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; padding: 9px 11px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 9px; width: 100%; text-align: left; cursor: pointer; font-family: inherit; color: inherit; transition: border-color .15s, background .15s; }
+.rc-welcome__pace:hover { border-color: var(--gold,#B8893A); background: color-mix(in srgb,var(--gold,#B8893A) 6%,var(--surface)); }
+.rc-welcome__pace-cta { color: var(--gold,#B8893A); font-weight: 700; }
 .rc-welcome__pace-head { display: flex; justify-content: space-between; align-items: center; font: 500 12.5px/1.3 'Inter',sans-serif; color: var(--muted); }
 .rc-welcome__pace-num { font: 700 12.5px/1 'Inter',sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
 .rc-welcome__pace-wow { color: #1d6b3a; font-weight: 700; }
@@ -6640,19 +6642,24 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 }
               }
               let paceHtml = '';
+              let paceStatus = '';
+              let paceActual = 0;
+              let paceTarget = 0;
               if (weeklyTarget > 0) {
-                const actual = outCount || 0;
-                const pct = Math.min(100, Math.round((actual / weeklyTarget) * 100));
-                const status = pct >= 100 ? 'wow' : pct >= 60 ? 'ok' : pct >= 25 ? 'slow' : 'stall';
+                paceActual = outCount || 0;
+                paceTarget = weeklyTarget;
+                const pct = Math.min(100, Math.round((paceActual / weeklyTarget) * 100));
+                paceStatus = pct >= 100 ? 'wow' : pct >= 60 ? 'ok' : pct >= 25 ? 'slow' : 'stall';
                 const label = pct >= 100 ? 'hedefin üstünde' : pct >= 60 ? 'yolunda' : pct >= 25 ? 'yavaş' : 'duruyor';
+                const cta = (paceStatus === 'stall' || paceStatus === 'slow') ? '↗ Hızlandır' : (paceStatus === 'wow' ? '🎉 Hedef yükselt' : '↗ Devam et');
                 paceHtml = `
-                  <div class="rc-welcome__pace">
+                  <button class="rc-welcome__pace" data-pace data-status="${paceStatus}" data-actual="${paceActual}" data-target="${paceTarget}" type="button">
                     <div class="rc-welcome__pace-head">
-                      <span>⚡ Haftalık iş hızı · <b class="rc-welcome__pace-${status}">${label}</b></span>
-                      <span class="rc-welcome__pace-num">${actual} / ${weeklyTarget}</span>
+                      <span>⚡ Haftalık iş hızı · <b class="rc-welcome__pace-${paceStatus}">${label}</b></span>
+                      <span class="rc-welcome__pace-num">${paceActual} / ${weeklyTarget} · <b class="rc-welcome__pace-cta">${cta}</b></span>
                     </div>
-                    <div class="rc-welcome__pace-bar"><div class="rc-welcome__pace-fill rc-welcome__pace-fill--${status}" style="width:${pct}%"></div></div>
-                  </div>
+                    <div class="rc-welcome__pace-bar"><div class="rc-welcome__pace-fill rc-welcome__pace-fill--${paceStatus}" style="width:${pct}%"></div></div>
+                  </button>
                 `;
               }
               if (Array.isArray(hotLeads) && hotLeads.length > 0) {
@@ -6794,6 +6801,31 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               const formEl = document.getElementById('rc-comp');
               if (composer && formEl) {
                 composer.value = `Şu ${cnt} lead 3+ gündür cevapsız bekliyor (UUID: ${ids}). Her birine kısa BİREYSEL takip mesajı yaz — selam tekrarı değil, somut bir açı (örn: 'Geçen mesajda fiyatı yazmamıştım, 2.500 TL'). Onay kuyruğuna bırak.`;
+                composer.focus();
+                setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 100);
+              }
+            });
+            // Pace bar → status'a göre Reader Claud aksiyonu tetikle.
+            welcome.querySelector('[data-pace]')?.addEventListener('click', (e) => {
+              const st = e.currentTarget.dataset.status;
+              const act = parseInt(e.currentTarget.dataset.actual, 10) || 0;
+              const tgt = parseInt(e.currentTarget.dataset.target, 10) || 0;
+              const gap = Math.max(0, tgt - act);
+              let prompt = '';
+              if (st === 'stall' || st === 'slow') {
+                prompt = `Haftalık hedef ${tgt}, şu ana kadar gönderim ${act} (eksik ${gap}). Hızı yakala — şimdi:
+1) Yeni ${Math.min(20, gap)} lead ara (recla_search_leads, ICP'ye göre).
+2) Onaya hazır batch çıkar (recla_send_batch).
+Önce 'şu segmentte mi arayayım?' diye 1 cümle teyit et, sonra çalıştır.`;
+              } else if (st === 'wow') {
+                prompt = `Hedefin üstündeyiz (${act}/${tgt}). Bu performansı sürdürmek + bir üst seviyeye çıkarmak için: 1) hangi mesaj template'i en çok dönüştürüyor analiz et (won_from_message_id), 2) o template'i yeni bir segmentte denemek için 10 lead bul. Önce hangi segment ekleyeceğimi sor.`;
+              } else {
+                prompt = `Şu an pace yolunda (${act}/${tgt}). En sıcak 3 lead'e bireysel mail yaz ki ivme korunsun.`;
+              }
+              const composer = document.getElementById('composerInput');
+              const formEl = document.getElementById('rc-comp');
+              if (composer && formEl) {
+                composer.value = prompt;
                 composer.focus();
                 setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 100);
               }
