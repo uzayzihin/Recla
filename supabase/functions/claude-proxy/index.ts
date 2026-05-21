@@ -2644,6 +2644,50 @@ Deno.serve(async (req) => {
     const body = req.method === "POST" || req.method === "PATCH" ? await req.json().catch(() => ({})) : {};
     const authHeader = req.headers.get("authorization");
 
+    if (path === "lead-tip") {
+      const lead_id = body?.lead_id || segments[1];
+      if (!lead_id) return err("lead_id required");
+      const { admin, owner, lead } = await getOwnerAndLead(authHeader, lead_id);
+      // Cache: lead.reader_claud_tip varsa + lead.updated_at <= tip_at ise dön
+      const { data: existing } = await admin
+        .from("leads")
+        .select("reader_claud_tip, reader_claud_tip_at, updated_at")
+        .eq("id", lead_id).maybeSingle();
+      const fresh = existing?.reader_claud_tip
+        && existing.reader_claud_tip_at
+        && new Date(existing.reader_claud_tip_at).getTime() >= new Date(existing.updated_at).getTime() - 30000;
+      if (fresh) return json({ tip: existing.reader_claud_tip, cached: true });
+      // Generate
+      const leadCtx = `Lead: "${lead.business_name ?? "?"}" · segment ${lead.segment ?? "—"} · ${lead.district ?? "—"} · skor ${lead.score ?? 0} · status ${lead.status} · ${lead.website ? "site " + lead.website : "site YOK"} · ${lead.phone ? "tel " + lead.phone : ""}${lead.email ? ", " + lead.email : ""}`;
+      const sys = `Sen Reader Claud'sun. Bir lead için TEK CÜMLE somut taktik tavsiyesi ver — sahibin lead'i açar açmaz görsün. Maks 25 kelime. Format: cümle, nokta. 'Şunu yap' modunda. Yumuşatma yok, doğrudan satış aksiyonu (örn: "Websitesi yok, ucuz site teklif et" / "Skor 85, hemen ara, sıcaktır" / "3 gün cevapsız, yeni açıyla takip yaz"). Hiçbir sıfat/giriş cümlesi yok.`;
+      try {
+        const resp = await anthropic.messages.create({
+          model: MODEL_LIGHT,
+          max_tokens: 80,
+          system: [
+            { type: "text", text: sys, cache_control: { type: "ephemeral" } },
+            { type: "text", text: ownerSystemBlock(owner), cache_control: { type: "ephemeral" } },
+          ],
+          messages: [{ role: "user", content: leadCtx }],
+        });
+        const tipText = (resp.content || [])
+          .filter((b: any) => b.type === "text")
+          .map((b: any) => b.text || "")
+          .join("")
+          .trim()
+          .slice(0, 240);
+        if (tipText) {
+          await admin.from("leads").update({
+            reader_claud_tip: tipText,
+            reader_claud_tip_at: new Date().toISOString(),
+          }).eq("id", lead_id);
+        }
+        return json({ tip: tipText || null, cached: false });
+      } catch (e) {
+        return err(`tip generate failed: ${(e as Error).message}`, 500);
+      }
+    }
+
     if (path === "draft") {
       const { lead_id, tone } = body;
       if (!lead_id) return err("lead_id required");

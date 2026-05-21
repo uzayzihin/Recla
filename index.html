@@ -1407,6 +1407,13 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-ld__sold b{color:#1d6b3a;font-weight:700;font-variant-numeric:tabular-nums}
 #rc-drawer-sheet .rc-ld__sold-edit{background:none;border:0;color:var(--muted);font:500 11px 'Inter',sans-serif;font-family:inherit;cursor:pointer;text-decoration:underline;padding:0;margin-left:auto}
 #rc-drawer-sheet .rc-ld__sold-edit:hover{color:var(--ink)}
+#rc-drawer-sheet .rc-ld__tip{margin-top:6px;padding:8px 11px;background:color-mix(in srgb,var(--gold,#B8893A) 8%,var(--surface));border:1px solid var(--gold,#B8893A);border-radius:7px;font:500 12.5px/1.4 'Inter',sans-serif;color:var(--ink);display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
+#rc-drawer-sheet .rc-ld__tip-icon{font-size:14px;line-height:1.4;flex-shrink:0}
+#rc-drawer-sheet .rc-ld__tip-load{color:var(--muted);font-style:italic}
+#rc-drawer-sheet .rc-ld__tip-gen{background:none;border:0;color:var(--gold,#B8893A);font:600 12px/1.3 'Inter',sans-serif;font-family:inherit;cursor:pointer;padding:0;text-decoration:underline dotted}
+#rc-drawer-sheet .rc-ld__tip-gen:hover{color:var(--ink)}
+#rc-drawer-sheet .rc-ld__tip-refresh{margin-left:auto;background:none;border:0;color:var(--muted);font:400 13px/1 'Inter',sans-serif;font-family:inherit;cursor:pointer;padding:2px 4px;border-radius:5px}
+#rc-drawer-sheet .rc-ld__tip-refresh:hover{color:var(--gold,#B8893A)}
 #rc-drawer-sheet .rc-ld__actions-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #rc-drawer-sheet .rc-ld__act{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--hairline-2);color:var(--ink);padding:6px 11px;border-radius:99px;text-decoration:none;font:500 12px 'Inter',sans-serif}
 #rc-drawer-sheet .rc-ld__act:hover{border-color:var(--ink)}
@@ -4167,7 +4174,7 @@ async function showCustomersSheet(){
     body.innerHTML = `<div class="rc-ds__loading">Yükleniyor…</div>`;
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     const { data: lead } = await sb.from('leads')
-      .select('id, business_name, segment, score, status, phone, whatsapp, email, district, source, created_at, website, score_reasoning, raw, notes, sold_amount_tl, won_from_message_id')
+      .select('id, business_name, segment, score, status, phone, whatsapp, email, district, source, created_at, website, score_reasoning, raw, notes, sold_amount_tl, won_from_message_id, reader_claud_tip')
       .eq('id', leadId).eq('owner_id', owner.id).maybeSingle();
     if (!lead) { body.innerHTML = `<div class="rc-rep__empty">Lead bulunamadı.</div>`; return; }
     // Google Places raw verisinden zengin bilgi çek (varsa)
@@ -4240,6 +4247,7 @@ async function showCustomersSheet(){
         ${address ? `<div class="rc-ld__addr">📍 ${esc(address)}</div>` : (lead.district ? `<div class="rc-ld__addr">📍 ${esc(lead.district)}</div>` : '')}
         ${lead.score_reasoning ? `<div class="rc-ld__why">${esc(lead.score_reasoning)}</div>` : ''}
         ${lead.status === 'won' && lead.sold_amount_tl ? `<div class="rc-ld__sold">🏆 Satış: <b>${Number(lead.sold_amount_tl).toLocaleString('tr-TR')} TL</b> <button class="rc-ld__sold-edit" data-edit-sold type="button">düzenle</button></div>` : ''}
+        <div class="rc-ld__tip" data-tip-slot>${lead.reader_claud_tip ? `<span class="rc-ld__tip-icon">🧠</span> ${esc(lead.reader_claud_tip)} <button class="rc-ld__tip-refresh" data-tip-refresh type="button" title="Yenile">↺</button>` : `<button class="rc-ld__tip-gen" data-tip-gen type="button">🧠 Reader Claud'un tavsiyesini al</button>`}</div>
         <div class="rc-ld__actions-row">
           ${phoneClean ? `<a class="rc-ld__act" href="tel:${esc(phoneClean)}">📞 Ara</a>` : ''}
           ${waUrl ? `<a class="rc-ld__act" href="${esc(waUrl)}" target="_blank" rel="noopener" title="${lastOutText ? 'Son draft mesaj hazır' : ''}">💬 WhatsApp${lastOutText ? ' ✎' : ''}</a>` : ''}
@@ -4368,6 +4376,35 @@ async function showCustomersSheet(){
         }
       });
     });
+    // Reader Claud tavsiyesi — backend /lead-tip cache'li çağrı
+    async function fetchTip(force) {
+      const slot = body.querySelector('[data-tip-slot]');
+      if (!slot) return;
+      slot.innerHTML = '<span class="rc-ld__tip-icon">🧠</span> <span class="rc-ld__tip-load">Reader Claud düşünüyor…</span>';
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        const supaUrl = localStorage.getItem('recla.supabase_url');
+        const supaKey = localStorage.getItem('recla.supabase_anon_key');
+        const resp = await fetch(`${supaUrl.replace(/\/$/, '')}/functions/v1/claude-proxy/lead-tip`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${session?.access_token}`, 'apikey': supaKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lead_id: leadId, force: !!force }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.tip) {
+          slot.innerHTML = `<button class="rc-ld__tip-gen" data-tip-gen type="button">🧠 Tavsiye alınamadı, tekrar dene</button>`;
+        } else {
+          slot.innerHTML = `<span class="rc-ld__tip-icon">🧠</span> ${data.tip.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'})[c])} <button class="rc-ld__tip-refresh" data-tip-refresh type="button" title="Yenile">↺</button>`;
+        }
+        slot.querySelector('[data-tip-gen]')?.addEventListener('click', () => fetchTip(true));
+        slot.querySelector('[data-tip-refresh]')?.addEventListener('click', () => fetchTip(true));
+      } catch (err) {
+        slot.innerHTML = `<button class="rc-ld__tip-gen" data-tip-gen type="button">🧠 Tavsiye alınamadı: ${(err?.message || err)}</button>`;
+        slot.querySelector('[data-tip-gen]')?.addEventListener('click', () => fetchTip(true));
+      }
+    }
+    body.querySelector('[data-tip-gen]')?.addEventListener('click', () => fetchTip(false));
+    body.querySelector('[data-tip-refresh]')?.addEventListener('click', () => fetchTip(true));
     // Skor manuel override — Reader Claud verdiği skoru beğenmediğinde
     // 0-100 arası kendi skorunu girer.
     body.querySelector('[data-edit-score]')?.addEventListener('click', async () => {
