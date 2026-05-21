@@ -856,6 +856,13 @@ input{outline:none}
 
 /* Reader Claud welcome bubble — proaktif karşılama + suggestion chips */
 .rc-welcome { max-width: 86%; }
+.rc-onbintro { max-width: 86%; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; background: color-mix(in srgb, var(--gold,#B8893A) 8%, var(--surface)); border: 1px solid var(--gold,#B8893A); border-radius: 16px; animation: rcBubIn .25s ease both; }
+.rc-onbintro__title { font: 700 16px/1.3 'Inter',sans-serif; color: var(--ink); }
+.rc-onbintro__body { font: 500 13px/1.5 'Inter',sans-serif; color: var(--ink); }
+.rc-onbintro__steps { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.rc-onbintro__step { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--hairline); border-radius: 9px; font: 500 12.5px/1.3 'Inter',sans-serif; color: var(--ink); }
+.rc-onbintro__step b { display: inline-grid; place-items: center; width: 22px; height: 22px; background: var(--gold,#B8893A); color: #fff; border-radius: 50%; font: 700 12px/1 'Inter',sans-serif; flex-shrink: 0; }
+.rc-onbintro__hint { font: 500 11.5px/1.4 'Inter',sans-serif; color: var(--muted); margin-top: 2px; }
 .rc-welcome__hi { font-size: 14px; line-height: 1.4; color: var(--ink); margin-bottom: 12px; }
 .rc-welcome__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .rc-welcome__chips:last-child { margin-bottom: 0; }
@@ -6057,6 +6064,26 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
           const stream = document.getElementById('rc-stream');
           const composer = document.getElementById('composerInput');
           if (stream && stream.children.length === 0 && composer) {
+            // Plan henüz onaylanmamış (owner.icp boş) — welcome bubble
+            // yerine onboarding intro card. Sahibin ne yapması gerektiği
+            // tek karta indirgenir.
+            if (!owner.icp || !String(owner.icp).trim()) {
+              const intro = document.createElement('div');
+              intro.className = 'rc-bub rc-a rc-onbintro';
+              intro.innerHTML = `
+                <div class="rc-onbintro__title">İlk planı üret</div>
+                <div class="rc-onbintro__body">Reader Claud önce iş tanımı için 15 kritik soru sorar, sonra plan çıkarır. Plan onaylanınca kanal bağlanır ve Recla satışa başlar.</div>
+                <div class="rc-onbintro__steps">
+                  <div class="rc-onbintro__step"><b>1</b> İş tanımı yaz (1-2 cümle)</div>
+                  <div class="rc-onbintro__step"><b>2</b> Reader Claud sorularını cevapla</div>
+                  <div class="rc-onbintro__step"><b>3</b> Planı onayla &amp; çalıştır</div>
+                </div>
+                <div class="rc-onbintro__hint">Aşağıdaki composer'a iş tanımını yaz → Reader Claud devralır.</div>
+              `;
+              stream.appendChild(intro);
+              composer.focus();
+              return;
+            }
             // Onboarding checklist — kullanıcı plan onayladıktan sonra
             // "sıradaki adım ne" karışmasın diye küçük progress kartı.
             // Adımlar: email kanal bağla → ilk lead ara → ilk batch onayla.
