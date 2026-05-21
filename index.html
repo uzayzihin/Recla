@@ -1411,6 +1411,12 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-ld__msg-copy{background:none;border:0;color:var(--muted);font:600 13px/1 'Inter',sans-serif;font-family:inherit;cursor:pointer;padding:2px 6px;border-radius:5px;opacity:0;transition:opacity .15s,color .15s,background .15s}
 #rc-drawer-sheet .rc-ld__msg:hover .rc-ld__msg-copy,#rc-drawer-sheet .rc-ld__msg:focus-within .rc-ld__msg-copy{opacity:.7}
 #rc-drawer-sheet .rc-ld__msg-copy:hover{opacity:1!important;color:var(--gold,#B8893A);background:color-mix(in srgb,var(--gold,#B8893A) 10%,transparent)}
+#rc-drawer-sheet .rc-ld__msg-actions{display:inline-flex;gap:4px;align-items:center}
+#rc-drawer-sheet .rc-ld__msg-mark{background:none;border:0;color:var(--muted);font:600 13px/1 'Inter',sans-serif;font-family:inherit;cursor:pointer;padding:2px 6px;border-radius:5px;opacity:0;transition:opacity .15s,color .15s,background .15s}
+#rc-drawer-sheet .rc-ld__msg:hover .rc-ld__msg-mark,#rc-drawer-sheet .rc-ld__msg:focus-within .rc-ld__msg-mark{opacity:.7}
+#rc-drawer-sheet .rc-ld__msg-mark:hover{opacity:1!important;color:#1d6b3a;background:color-mix(in srgb,#1d6b3a 12%,transparent)}
+#rc-drawer-sheet .rc-ld__msg--won-from{border-left-color:#1d6b3a!important;background:color-mix(in srgb,#1d6b3a 5%,var(--bg))}
+#rc-drawer-sheet .rc-ld__msg-won{color:#1d6b3a;font-weight:700}
 @media(hover:none){#rc-drawer-sheet .rc-ld__msg-copy{opacity:.5}}
 #rc-drawer-sheet .rc-ld__textarea{min-height:80px;resize:vertical;font-family:inherit;line-height:1.45}
 #rc-drawer-sheet .rc-ld__actions{margin:8px 0 12px}
@@ -4037,7 +4043,7 @@ async function showCustomersSheet(){
     body.innerHTML = `<div class="rc-ds__loading">Yükleniyor…</div>`;
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     const { data: lead } = await sb.from('leads')
-      .select('id, business_name, segment, score, status, phone, whatsapp, email, district, source, created_at, website, score_reasoning, raw, notes, sold_amount_tl')
+      .select('id, business_name, segment, score, status, phone, whatsapp, email, district, source, created_at, website, score_reasoning, raw, notes, sold_amount_tl, won_from_message_id')
       .eq('id', leadId).eq('owner_id', owner.id).maybeSingle();
     if (!lead) { body.innerHTML = `<div class="rc-rep__empty">Lead bulunamadı.</div>`; return; }
     // Google Places raw verisinden zengin bilgi çek (varsa)
@@ -4075,14 +4081,20 @@ async function showCustomersSheet(){
       return d.toLocaleDateString('tr-TR', { day:'2-digit', month:'long', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
     };
     let lastDayKey = '';
-    const renderMsg = (m) => `
-      <div class="rc-aq__msg rc-ld__msg rc-ld__msg--${m.direction === 'in' ? 'inbound' : 'outbound'}">
+    const renderMsg = (m) => {
+      const isWonFrom = lead.won_from_message_id && m.id === lead.won_from_message_id;
+      return `
+      <div class="rc-aq__msg rc-ld__msg rc-ld__msg--${m.direction === 'in' ? 'inbound' : 'outbound'}${isWonFrom ? ' rc-ld__msg--won-from' : ''}">
         <div class="rc-aq__msg-to">
-          <span>${m.direction === 'in' ? '← müşteri' : '→ Recla'} · ${esc(m.channels?.name || 'kanal')} · ${new Date(m.created_at).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' })}</span>
-          <button class="rc-ld__msg-copy" data-copy-msg="${esc(m.id)}" type="button" title="İçeriği kopyala">⧉</button>
+          <span>${m.direction === 'in' ? '← müşteri' : '→ Recla'} · ${esc(m.channels?.name || 'kanal')} · ${new Date(m.created_at).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' })}${isWonFrom ? ' · <b class="rc-ld__msg-won">🏆 Kapanış</b>' : ''}</span>
+          <span class="rc-ld__msg-actions">
+            ${m.direction === 'out' && lead.status === 'won' && !isWonFrom ? `<button class="rc-ld__msg-mark" data-mark-won="${esc(m.id)}" type="button" title="Bu mesaj kapanıştı işaretle">🏆</button>` : ''}
+            <button class="rc-ld__msg-copy" data-copy-msg="${esc(m.id)}" type="button" title="İçeriği kopyala">⧉</button>
+          </span>
         </div>
         <div class="rc-aq__msg-body" data-msg-content="${esc(m.id)}">${esc(m.content || '')}</div>
       </div>`;
+    };
     const threadHtml = (msgs || []).length === 0
       ? `<div class="rc-aq__empty">Bu lead'le henüz mesajlaşma yok.</div>`
       : (msgs || []).map(m => {
@@ -4215,6 +4227,13 @@ async function showCustomersSheet(){
             const n = parseFloat(cleaned);
             if (Number.isFinite(n) && n > 0) update.sold_amount_tl = Math.round(n * 100) / 100;
           }
+          // Son outbound mesajı kapanış olarak attribute et (sahip sonra değiştirebilir).
+          try {
+            const { data: lastOut } = await sb.from('messages')
+              .select('id').eq('lead_id', leadId).eq('owner_id', owner.id).eq('direction', 'out')
+              .order('created_at', { ascending: false }).limit(1).maybeSingle();
+            if (lastOut?.id) update.won_from_message_id = lastOut.id;
+          } catch (_) {}
         }
         const { error } = await sb.from('leads').update(update).eq('id', leadId).eq('owner_id', owner.id);
         if (error) { rcToast('Durum güncellenemedi: ' + error.message, 'error'); chip.disabled = false; }
@@ -4657,6 +4676,17 @@ async function showApprovalsSheet(){
         const { error } = await sb.from('messages').update({ status: 'failed' }).eq('id', msgId).eq('owner_id', owner.id);
         if (error) rcToast('Atlanamadı: ' + error.message, 'error');
         else { rcToast('Mesaj atlandı, batch\'in geri kalanı gönderilecek.', 'success'); renderQueue(); }
+      });
+    });
+    // 'Bu mesaj kapanıştı' attribution değiştir
+    body.querySelectorAll('[data-mark-won]').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const mid = btn.dataset.markWon;
+        const { error } = await sb.from('leads').update({ won_from_message_id: mid }).eq('id', leadId).eq('owner_id', owner.id);
+        if (error) { rcToast('İşaretlenemedi: ' + error.message, 'error'); return; }
+        rcToast('Bu mesaj kapanış olarak işaretlendi 🏆', 'success', { duration: 1500 });
+        renderLeadDetail(leadId);
       });
     });
     // Thread mesajı kopyala — Gmail/WA için sahip içeriği panoya alır.
