@@ -1254,6 +1254,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-cust__item{padding:10px 12px;background:var(--bg);border:1px solid var(--hairline);border-radius:11px}
 #rc-drawer-sheet .rc-cust__item--btn{display:block;width:100%;text-align:left;cursor:pointer;font-family:inherit;color:inherit}
 #rc-drawer-sheet .rc-cust__item--btn:hover{background:var(--surface-2)}
+#rc-drawer-sheet .rc-cust__item--btn.is-kbsel{background:color-mix(in srgb,var(--gold,#B8893A) 12%,var(--surface));outline:2px solid var(--gold,#B8893A);outline-offset:-2px}
 #rc-drawer-sheet .rc-cust__head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
 #rc-drawer-sheet .rc-cust__name{font:500 13px/1.3 'Inter',sans-serif;color:var(--ink)}
 #rc-drawer-sheet .rc-cust__score{font:600 11px/1 'Inter',sans-serif;color:var(--ink);background:var(--accent-soft);padding:3px 7px;border-radius:99px;font-variant-numeric:tabular-nums}
@@ -3967,6 +3968,41 @@ async function showCustomersSheet(){
     body.querySelectorAll('[data-lead]').forEach(card => {
       card.addEventListener('click', () => renderLeadDetail(card.dataset.lead));
     });
+
+    // Keyboard navigation: ↑/↓ row highlight, Enter aç, Esc fokusu temizle.
+    // Search input içinde de çalışır (typing engellenmez — sadece arrow tuşları).
+    const allCards = Array.from(body.querySelectorAll('[data-lead]'));
+    let cardSel = -1;
+    const highlightCard = () => {
+      allCards.forEach((c, i) => c.classList.toggle('is-kbsel', i === cardSel));
+      const cur = allCards[cardSel];
+      if (cur) cur.scrollIntoView({ block: 'nearest' });
+    };
+    const navHandler = (e) => {
+      if (allCards.length === 0) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        cardSel = (cardSel + 1) % allCards.length;
+        highlightCard();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        cardSel = (cardSel - 1 + allCards.length) % allCards.length;
+        highlightCard();
+      } else if (e.key === 'Enter' && cardSel >= 0) {
+        const inSearch = e.target.matches?.('[data-search]');
+        // Search input'taysa Enter normal davranmamalı (form submit yok); lead aç.
+        if (inSearch && allCards[cardSel]) {
+          e.preventDefault();
+          renderLeadDetail(allCards[cardSel].dataset.lead);
+        } else if (!inSearch && document.activeElement === searchEl) {
+          // searchEl varsa Enter onun, başka durumda da Enter aç.
+          renderLeadDetail(allCards[cardSel].dataset.lead);
+        }
+      }
+    };
+    // Search input + body genel dinleyici.
+    searchEl?.addEventListener('keydown', navHandler);
+    body.addEventListener('keydown', navHandler);
     // Empty state CTA: composer'a Reader Claud için soru bırak ve home'a git.
     body.querySelector('[data-empty-ask]')?.addEventListener('click', () => {
       const seg = owner.icp ? owner.icp.split('·')[0]?.trim() : 'lead';
