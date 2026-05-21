@@ -8130,7 +8130,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     globalOut.innerHTML = '<div class="rc-d-global-load">Aranıyor…</div>';
     globalSel = -1;
     try {
-      const [{ data: leads }, { data: sessions }, { data: msgs }] = await Promise.all([
+      const [{ data: leads }, { data: sessions }, { data: msgs }, { data: chatMsgs }] = await Promise.all([
         sb.from('leads')
           .select('id, business_name, segment, district, status')
           .eq('owner_id', oid)
@@ -8145,6 +8145,12 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
           .limit(6),
         sb.from('messages')
           .select('id, lead_id, content, direction, created_at, leads(business_name)')
+          .eq('owner_id', oid)
+          .ilike('content', `%${q}%`)
+          .order('created_at', { ascending: false })
+          .limit(6),
+        sb.from('chat_messages')
+          .select('id, session_id, content, role, created_at, chat_sessions(title)')
           .eq('owner_id', oid)
           .ilike('content', `%${q}%`)
           .order('created_at', { ascending: false })
@@ -8167,6 +8173,17 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'i');
             const hl = esc(snippet).replace(re, '<mark>$1</mark>');
             return `<button class="rc-d-global-row" data-go-lead="${esc(m.lead_id || '')}" type="button"><span class="rc-d-global-ico">${m.direction === 'out' ? '↑' : '↓'}</span><span class="rc-d-global-txt"><b>${esc(m.leads?.business_name || 'lead')}</b><span class="rc-d-global-sub">${hl}</span></span></button>`;
+          }).join(''));
+      }
+      if (chatMsgs && chatMsgs.length) {
+        sections.push(`<div class="rc-d-global-grp">Reader Claud sohbet içerikleri</div>` +
+          chatMsgs.map(m => {
+            const snippet = (m.content || '').slice(0, 90).replace(/\n+/g, ' ');
+            const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'i');
+            const hl = esc(snippet).replace(re, '<mark>$1</mark>');
+            const ico = m.role === 'user' ? '🗣' : '🧠';
+            const title = m.chat_sessions?.title || 'Sohbet';
+            return `<button class="rc-d-global-row" data-go-session="${esc(m.session_id || '')}" type="button"><span class="rc-d-global-ico">${ico}</span><span class="rc-d-global-txt"><b>${esc(title)}</b><span class="rc-d-global-sub">${hl}</span></span></button>`;
           }).join(''));
       }
       if (sections.length === 0) {
