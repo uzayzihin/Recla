@@ -868,6 +868,19 @@ input{outline:none}
 .rc-welcome__chips:last-child { margin-bottom: 0; }
 .rc-welcome__stats { font: 500 12px/1.4 'Inter',sans-serif; color: var(--ink); background: var(--surface); border-left: 3px solid var(--gold); padding: 7px 10px; border-radius: 6px; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
 .rc-welcome__stats b { color: var(--gold); font-weight: 700; }
+.rc-welcome__pace { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; padding: 9px 11px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 9px; }
+.rc-welcome__pace-head { display: flex; justify-content: space-between; align-items: center; font: 500 12.5px/1.3 'Inter',sans-serif; color: var(--muted); }
+.rc-welcome__pace-num { font: 700 12.5px/1 'Inter',sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rc-welcome__pace-wow { color: #1d6b3a; font-weight: 700; }
+.rc-welcome__pace-ok { color: var(--gold,#B8893A); font-weight: 700; }
+.rc-welcome__pace-slow { color: #d18a1f; font-weight: 700; }
+.rc-welcome__pace-stall { color: #c0392b; font-weight: 700; }
+.rc-welcome__pace-bar { position: relative; height: 7px; background: var(--bg); border: 1px solid var(--hairline-2); border-radius: 99px; overflow: hidden; }
+.rc-welcome__pace-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; transition: width .4s ease; }
+.rc-welcome__pace-fill--wow { background: #1d6b3a; }
+.rc-welcome__pace-fill--ok { background: var(--gold,#B8893A); }
+.rc-welcome__pace-fill--slow { background: #d18a1f; }
+.rc-welcome__pace-fill--stall { background: #c0392b; }
 .rc-welcome__funnel { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; padding: 9px 11px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 9px; }
 .rc-welcome__funnel-row { display: grid; grid-template-columns: 90px 1fr 36px; align-items: center; gap: 8px; font: 500 11.5px/1.2 'Inter',sans-serif; }
 .rc-welcome__funnel-label { color: var(--muted); white-space: nowrap; }
@@ -6396,7 +6409,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               const sb3 = window.RECLA?.supabase;
               const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
               const threeDaysAgo = new Date(Date.now() - 3 * 86400 * 1000).toISOString();
-              const [{ count: outCount }, { count: inCount }, { data: wonRows }, { data: staleOut }, { data: allLeads }, { data: hotLeads }] = await Promise.all([
+              const [{ count: outCount }, { count: inCount }, { data: wonRows }, { data: staleOut }, { data: allLeads }, { data: hotLeads }, { data: ownerMeta }] = await Promise.all([
                 sb3.from('messages').select('id', { count: 'exact', head: true })
                   .eq('owner_id', owner.id).eq('direction', 'out').gte('created_at', weekAgo),
                 sb3.from('messages').select('id', { count: 'exact', head: true })
@@ -6419,7 +6432,34 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                   .in('status', ['replied', 'in_conversation', 'booked'])
                   .order('score', { ascending: false })
                   .limit(3),
+                // Plan'daki günlük gönderim hedefi için meta çek.
+                sb3.from('owners').select('meta').eq('id', owner.id).maybeSingle().then(r => ({ data: r.data })),
               ]);
+              // Haftalık iş hızı: plan.channels[].daily_volume topla × 7 = hedef.
+              const planChans = ownerMeta?.meta?.recla_plan?.channels;
+              let weeklyTarget = 0;
+              if (Array.isArray(planChans)) {
+                for (const ch of planChans) {
+                  const dv = parseInt(ch?.daily_volume, 10);
+                  if (Number.isFinite(dv) && dv > 0) weeklyTarget += dv * 7;
+                }
+              }
+              let paceHtml = '';
+              if (weeklyTarget > 0) {
+                const actual = outCount || 0;
+                const pct = Math.min(100, Math.round((actual / weeklyTarget) * 100));
+                const status = pct >= 100 ? 'wow' : pct >= 60 ? 'ok' : pct >= 25 ? 'slow' : 'stall';
+                const label = pct >= 100 ? 'hedefin üstünde' : pct >= 60 ? 'yolunda' : pct >= 25 ? 'yavaş' : 'duruyor';
+                paceHtml = `
+                  <div class="rc-welcome__pace">
+                    <div class="rc-welcome__pace-head">
+                      <span>⚡ Haftalık iş hızı · <b class="rc-welcome__pace-${status}">${label}</b></span>
+                      <span class="rc-welcome__pace-num">${actual} / ${weeklyTarget}</span>
+                    </div>
+                    <div class="rc-welcome__pace-bar"><div class="rc-welcome__pace-fill rc-welcome__pace-fill--${status}" style="width:${pct}%"></div></div>
+                  </div>
+                `;
+              }
               if (Array.isArray(hotLeads) && hotLeads.length > 0) {
                 const statusLabel = { replied: 'cevap geldi', in_conversation: 'görüşüyor', booked: 'randevu' };
                 const escAttr = (s) => String(s ?? '').replace(/"/g, '&quot;');
@@ -6497,6 +6537,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             welcome.innerHTML = `
               <div class="rc-welcome__hi">Hoş geldiniz. <b>${biz.replace(/[<>&]/g,'')}</b> için bugün ne yapalım?</div>
               ${weeklySummary}
+              ${paceHtml}
               ${pipelineHtml}
               ${hotLeadsHtml}
               ${followupAlert}
