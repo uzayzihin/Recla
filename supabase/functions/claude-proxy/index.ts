@@ -281,6 +281,14 @@ function ownerSystemBlock(owner: any) {
   if (typeof prefs.custom_instructions === "string" && prefs.custom_instructions.trim()) {
     prefLines.push(`\nÖZEL TALİMAT (kayıtlı, her cevapta uygula): ${prefs.custom_instructions.trim().slice(0, 500)}`);
   }
+  const lenMap: Record<string, string> = {
+    short: "kısa — taslak/mail max 3 cümle, gereksiz kelime yok, doğrudan satış kapama",
+    medium: "orta — 5-7 cümle, 2-3 paragraf, sektör örneği + fiyat + çağrı",
+    long: "uzun — detaylı, ürün özellikleri + sosyal kanıt + 2-3 referans + somut fayda, mail formunda",
+  };
+  if (typeof prefs.msg_length === "string" && lenMap[prefs.msg_length]) {
+    prefLines.push(`\nMESAJ UZUNLUĞU (lead'e gönderilen taslak/mail): ${lenMap[prefs.msg_length]}`);
+  }
   return `Kullanıcı işletme: ${owner.business_name}
 ÜRÜN ADI (hitapta bunu kullan): ${productName}
 Şehir: ${owner.city ?? "—"}
