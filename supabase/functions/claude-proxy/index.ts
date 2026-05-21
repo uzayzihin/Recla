@@ -99,6 +99,30 @@ async function getOwnerAndLead(authHeader: string | null, leadId: string) {
   return { admin, owner, lead };
 }
 
+// Opus 4.7 fiyat tarifesi — $/1M token (Anthropic ilan ettiği değerler).
+// Cache hits ucuz (0.10), cache writes input fiyatının %25 ek üzerine.
+// Cost hesaplama her chat_messages.usage write'ında yapılır.
+const PRICE_PER_M_INPUT = 15;
+const PRICE_PER_M_OUTPUT = 75;
+const PRICE_PER_M_CACHE_READ = 1.5;
+const PRICE_PER_M_CACHE_WRITE = 18.75;
+function computeCostUsd(usage: any): number {
+  if (!usage) return 0;
+  const inT = usage.input_tokens || 0;
+  const outT = usage.output_tokens || 0;
+  const cacheRead = usage.cache_read_input_tokens || 0;
+  const cacheWrite = usage.cache_creation_input_tokens || 0;
+  const cost = (inT * PRICE_PER_M_INPUT
+    + outT * PRICE_PER_M_OUTPUT
+    + cacheRead * PRICE_PER_M_CACHE_READ
+    + cacheWrite * PRICE_PER_M_CACHE_WRITE) / 1_000_000;
+  return Math.round(cost * 100000) / 100000; // 5 ondalık hane
+}
+function usageWithCost(usage: any): any {
+  if (!usage) return null;
+  return { ...usage, cost_usd: computeCostUsd(usage) };
+}
+
 // Channel → minimum tier mapping. Free includes email, Pro adds instagram,
 // Business adds whatsapp. Edge function refuses send tools that exceed the
 // owner's current plan with a clear upgrade message.
@@ -1175,6 +1199,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
               ? realToolUses.map((b: any) => ({ id: b.id, name: b.name, input: b.input }))
               : null,
             thinking: turnThinking || null,
+            usage: usageWithCost((finalMessage as any).usage),
           });
 
           messages.push({ role: "assistant", content: assistantBlocks });
@@ -1612,6 +1637,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
         }, { signal: ac.signal });
 
         let collected = "";
+        let finalUsage: any = null;
         for await (const event of claudeStream as any) {
           if (event.type === "content_block_start") {
             const b = event.content_block;
@@ -1626,6 +1652,10 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
             else if (d.type === "thinking_delta") send("thinking", { delta: d.thinking });
           } else if (event.type === "content_block_stop") {
             // implicit per-block close
+          } else if (event.type === "message_delta" && event.usage) {
+            finalUsage = { ...(finalUsage || {}), ...event.usage };
+          } else if (event.type === "message_start" && event.message?.usage) {
+            finalUsage = { ...(finalUsage || {}), ...event.message.usage };
           }
         }
         clearTimeout(timer);
@@ -1682,6 +1712,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
               .update({
                 content: collected,
                 tool_results: { plan_ready: { plan, business } },
+                usage: usageWithCost(finalUsage),
               })
               .eq("id", earlyAssistantId);
           } else if (sessionId) {
@@ -1692,6 +1723,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
               role: "assistant",
               content: collected,
               tool_results: { plan_ready: { plan, business } },
+              usage: usageWithCost(finalUsage),
             });
           }
         } catch (_) { /* persistence is best-effort */ }
@@ -2168,16 +2200,25 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
   if (resource === "stats") {
     const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
     const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
-    const [owners, leads, batches, upgrades, activeDay, activeWeek] = await Promise.all([
+    const monthAgo = new Date(Date.now() - 30 * 86400 * 1000).toISOString();
+    const [owners, leads, batches, upgrades, activeDay, activeWeek, costRows] = await Promise.all([
       admin.from("owners").select("id, plan", { count: "exact" }),
       admin.from("leads").select("id", { count: "exact", head: true }),
       admin.from("batches").select("id", { count: "exact", head: true }),
       admin.from("upgrade_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
       admin.from("owners").select("id", { count: "exact", head: true }).gte("last_active_at", dayAgo),
       admin.from("owners").select("id", { count: "exact", head: true }).gte("last_active_at", weekAgo),
+      admin.from("chat_messages").select("usage").not("usage", "is", null).gte("created_at", monthAgo).limit(50000),
     ]);
     const planCounts: Record<string, number> = {};
     for (const o of (owners.data || [])) planCounts[o.plan] = (planCounts[o.plan] || 0) + 1;
+    // 30 günlük toplam maliyet hesabı (USD)
+    let cost30dUsd = 0;
+    for (const r of (costRows.data || [])) {
+      const c = r?.usage?.cost_usd;
+      if (typeof c === "number") cost30dUsd += c;
+    }
+    cost30dUsd = Math.round(cost30dUsd * 100) / 100;
     return json({
       total_owners: owners.count ?? 0,
       total_leads: leads.count ?? 0,
@@ -2186,6 +2227,7 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
       plan_counts: planCounts,
       active_24h: activeDay.count ?? 0,
       active_7d: activeWeek.count ?? 0,
+      cost_30d_usd: cost30dUsd,
     });
   }
 

@@ -4452,6 +4452,9 @@ async function showAdminSheet(){
           <div class="rc-rep__stat"><div class="rc-rep__stat-n">${stats.active_7d ?? 0}</div><div class="rc-rep__stat-l">7g aktif</div></div>
           <div class="rc-rep__stat"><div class="rc-rep__stat-n">${stats.total_batches ?? 0}</div><div class="rc-rep__stat-l">toplam batch</div></div>
         </div>
+        <div class="rc-rep__grid" style="margin-top:6px">
+          <div class="rc-rep__stat" style="grid-column:span 3"><div class="rc-rep__stat-n">$${(stats.cost_30d_usd ?? 0).toFixed(2)}</div><div class="rc-rep__stat-l">son 30g Anthropic maliyeti</div></div>
+        </div>
         <div class="rc-adm__plans">${planCountsHtml || '<span class="rc-adm__stat-chip">—</span>'}</div>
       </div>
 
