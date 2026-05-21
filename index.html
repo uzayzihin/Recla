@@ -1439,7 +1439,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-ld__tip-load{color:var(--muted);font-style:italic}
 #rc-drawer-sheet .rc-ld__tip-gen{background:none;border:0;color:var(--gold,#B8893A);font:600 12px/1.3 'Inter',sans-serif;font-family:inherit;cursor:pointer;padding:0;text-decoration:underline dotted}
 #rc-drawer-sheet .rc-ld__tip-gen:hover{color:var(--ink)}
-#rc-drawer-sheet .rc-ld__tip-refresh{margin-left:auto;background:none;border:0;color:var(--muted);font:400 13px/1 'Inter',sans-serif;font-family:inherit;cursor:pointer;padding:2px 4px;border-radius:5px}
+#rc-drawer-sheet .rc-ld__tip-text{flex:1;min-width:0}
+#rc-drawer-sheet .rc-ld__tip-act{background:var(--gold,#B8893A);color:#fff;border:0;font:700 10.5px/1 'Inter',sans-serif;font-family:inherit;cursor:pointer;padding:4px 9px;border-radius:6px;letter-spacing:.03em;text-transform:uppercase;margin-left:auto}
+#rc-drawer-sheet .rc-ld__tip-act:hover{filter:brightness(1.1)}
+#rc-drawer-sheet .rc-ld__tip-refresh{background:none;border:0;color:var(--muted);font:400 13px/1 'Inter',sans-serif;font-family:inherit;cursor:pointer;padding:2px 4px;border-radius:5px}
 #rc-drawer-sheet .rc-ld__tip-refresh:hover{color:var(--gold,#B8893A)}
 #rc-drawer-sheet .rc-ld__actions-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #rc-drawer-sheet .rc-ld__act{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--hairline-2);color:var(--ink);padding:6px 11px;border-radius:99px;text-decoration:none;font:500 12px 'Inter',sans-serif}
@@ -4336,7 +4339,7 @@ async function showCustomersSheet(){
         ${address ? `<div class="rc-ld__addr">📍 ${esc(address)}</div>` : (lead.district ? `<div class="rc-ld__addr">📍 ${esc(lead.district)}</div>` : '')}
         ${lead.score_reasoning ? `<div class="rc-ld__why">${esc(lead.score_reasoning)}</div>` : ''}
         ${lead.status === 'won' && lead.sold_amount_tl ? `<div class="rc-ld__sold">🏆 Satış: <b>${Number(lead.sold_amount_tl).toLocaleString('tr-TR')} TL</b> <button class="rc-ld__sold-edit" data-edit-sold type="button">düzenle</button></div>` : ''}
-        <div class="rc-ld__tip" data-tip-slot>${lead.reader_claud_tip ? `<span class="rc-ld__tip-icon">🧠</span> ${esc(lead.reader_claud_tip)} <button class="rc-ld__tip-refresh" data-tip-refresh type="button" title="Yenile">↺</button>` : `<button class="rc-ld__tip-gen" data-tip-gen type="button">🧠 Reader Claud'un tavsiyesini al</button>`}</div>
+        <div class="rc-ld__tip" data-tip-slot>${lead.reader_claud_tip ? `<span class="rc-ld__tip-icon">🧠</span> <span class="rc-ld__tip-text">${esc(lead.reader_claud_tip)}</span> <button class="rc-ld__tip-act" data-tip-act type="button" title="Reader Claud chat'e aktar">▶ Aktar</button> <button class="rc-ld__tip-refresh" data-tip-refresh type="button" title="Yenile">↺</button>` : `<button class="rc-ld__tip-gen" data-tip-gen type="button">🧠 Reader Claud'un tavsiyesini al</button>`}</div>
         <div class="rc-ld__actions-row">
           ${phoneClean ? `<a class="rc-ld__act" href="tel:${esc(phoneClean)}">📞 Ara</a>` : ''}
           ${waUrl ? `<a class="rc-ld__act" href="${esc(waUrl)}" target="_blank" rel="noopener" title="${lastOutText ? 'Son draft mesaj hazır' : ''}">💬 WhatsApp${lastOutText ? ' ✎' : ''}</a>` : ''}
@@ -4483,17 +4486,33 @@ async function showCustomersSheet(){
         if (!resp.ok || !data.tip) {
           slot.innerHTML = `<button class="rc-ld__tip-gen" data-tip-gen type="button">🧠 Tavsiye alınamadı, tekrar dene</button>`;
         } else {
-          slot.innerHTML = `<span class="rc-ld__tip-icon">🧠</span> ${data.tip.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'})[c])} <button class="rc-ld__tip-refresh" data-tip-refresh type="button" title="Yenile">↺</button>`;
+          slot.innerHTML = `<span class="rc-ld__tip-icon">🧠</span> <span class="rc-ld__tip-text">${data.tip.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'})[c])}</span> <button class="rc-ld__tip-act" data-tip-act type="button" title="Reader Claud chat'e aktar">▶ Aktar</button> <button class="rc-ld__tip-refresh" data-tip-refresh type="button" title="Yenile">↺</button>`;
         }
         slot.querySelector('[data-tip-gen]')?.addEventListener('click', () => fetchTip(true));
         slot.querySelector('[data-tip-refresh]')?.addEventListener('click', () => fetchTip(true));
+        slot.querySelector('[data-tip-act]')?.addEventListener('click', () => pushTipToChat());
       } catch (err) {
         slot.innerHTML = `<button class="rc-ld__tip-gen" data-tip-gen type="button">🧠 Tavsiye alınamadı: ${(err?.message || err)}</button>`;
         slot.querySelector('[data-tip-gen]')?.addEventListener('click', () => fetchTip(true));
       }
     }
+    function pushTipToChat() {
+      const text = body.querySelector('.rc-ld__tip-text')?.textContent?.trim() || '';
+      if (!text) return;
+      const nameSafe = (lead.business_name || 'lead').replace(/"/g, "'");
+      sheet.remove();
+      if (typeof window.showScreen === 'function') window.showScreen('home');
+      const composer = document.getElementById('composerInput');
+      const formEl = document.getElementById('rc-comp');
+      if (composer && formEl) {
+        composer.value = `"${nameSafe}" (id ${lead.id}) için Reader Claud tavsiyesi: "${text}". Bu tavsiyeyi uygula — gerekli tool çağrısını yap (mesaj draft, lead update, vs). Sahibe sonucu bildir.`;
+        composer.focus();
+        setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 120);
+      }
+    }
     body.querySelector('[data-tip-gen]')?.addEventListener('click', () => fetchTip(false));
     body.querySelector('[data-tip-refresh]')?.addEventListener('click', () => fetchTip(true));
+    body.querySelector('[data-tip-act]')?.addEventListener('click', () => pushTipToChat());
     // Skor manuel override — Reader Claud verdiği skoru beğenmediğinde
     // 0-100 arası kendi skorunu girer.
     body.querySelector('[data-edit-score]')?.addEventListener('click', async () => {
