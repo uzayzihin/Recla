@@ -1376,6 +1376,8 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-ld__quick-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 #rc-drawer-sheet .rc-ld__quick{background:color-mix(in srgb,var(--gold,#B8893A) 10%,var(--surface));border:1px solid var(--gold,#B8893A);color:var(--ink);padding:7px 11px;border-radius:9px;font:600 11.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit;transition:background .15s}
 #rc-drawer-sheet .rc-ld__quick:hover{background:var(--gold,#B8893A);color:#fff}
+#rc-drawer-sheet .rc-ld__quick--hot{background:var(--gold,#B8893A);color:#fff;border-color:var(--gold,#B8893A);font-weight:700}
+#rc-drawer-sheet .rc-ld__quick--hot:hover{filter:brightness(1.1)}
 #rc-drawer-sheet .rc-ld__status-chip:disabled{opacity:.6;cursor:default}
 #rc-drawer-sheet .rc-ld__section-title{font:600 11.5px/1.2 'Inter',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px}
 #rc-drawer-sheet .rc-ld__thread{display:flex;flex-direction:column;gap:8px}
@@ -4008,12 +4010,37 @@ async function showCustomersSheet(){
 
       <div class="rc-ld__section-title">Reader Claud'a sor (bu lead için)</div>
       <div class="rc-ld__quick-chips">
-        <button class="rc-ld__quick" data-quick="research" type="button">🔬 Araştır</button>
-        <button class="rc-ld__quick" data-quick="angle" type="button">💡 En güçlü satış açısını bul</button>
-        <button class="rc-ld__quick" data-quick="email" type="button">✉ Kişiselleştirilmiş mail yaz</button>
-        ${waClean ? `<button class="rc-ld__quick" data-quick="wa" type="button">💬 WhatsApp mesajı</button>` : ''}
-        ${phoneClean ? `<button class="rc-ld__quick" data-quick="call" type="button">📞 Telefon scripti</button>` : ''}
-        <button class="rc-ld__quick" data-quick="risk" type="button">🚫 Risk analizi</button>
+        ${(() => {
+          // Status-bazlı öncelik: lead'in şu anki durumuna göre en
+          // uygun aksiyon ilk + featured chip olur.
+          const featured = [];
+          const rest = ['research', 'angle', 'risk'];
+          if (lead.status === 'discovered' || lead.status === 'qualified') {
+            featured.push({ k: 'email', label: '✉ İlk mail yaz', hot: true });
+          } else if (lead.status === 'reached' || lead.status === 'queued') {
+            featured.push({ k: 'followup', label: '🔁 Takip mesajı yaz', hot: true });
+          } else if (lead.status === 'replied') {
+            featured.push({ k: 'reply', label: '↩ Cevap önersin', hot: true });
+          } else if (lead.status === 'in_conversation' || lead.status === 'booked') {
+            featured.push({ k: 'close', label: '🎯 Kapama mesajı yaz', hot: true });
+          } else if (lead.status === 'won' || lead.status === 'lost') {
+            featured.push({ k: 'postmortem', label: '📋 Post-mortem analiz', hot: false });
+          } else {
+            featured.push({ k: 'email', label: '✉ Mail yaz', hot: true });
+          }
+          if (!featured.find(f => f.k === 'email')) rest.push('email');
+          const chipsHtml = featured.map(f => `<button class="rc-ld__quick${f.hot ? ' rc-ld__quick--hot' : ''}" data-quick="${f.k}" type="button">${f.label}</button>`).join('');
+          const restMap = {
+            research: '🔬 Araştır',
+            angle: '💡 Satış açısı',
+            email: '✉ Mail',
+            risk: '🚫 Risk',
+          };
+          const restHtml = rest.map(k => `<button class="rc-ld__quick" data-quick="${k}" type="button">${restMap[k]}</button>`).join('');
+          const waBtn = waClean ? `<button class="rc-ld__quick" data-quick="wa" type="button">💬 WA mesajı</button>` : '';
+          const callBtn = phoneClean ? `<button class="rc-ld__quick" data-quick="call" type="button">📞 Tel scripti</button>` : '';
+          return chipsHtml + restHtml + waBtn + callBtn;
+        })()}
       </div>
 
       <div class="rc-ld__section-title">Mesajlaşma</div>
@@ -4134,8 +4161,12 @@ async function showCustomersSheet(){
       research: `${leadCtx} Bu lead için derinlemesine araştırma yap: web_search + web_fetch ile websitesini, sosyal medyasını, müşteri yorumlarını incele. Ürün/menü/fiyat seviyesi, müşteri profili, güçlü/zayıf noktalar. Sonuçları kısa rapor halinde özetle.`,
       angle: `${leadCtx} Bu lead için EN GÜÇLÜ satış açısını bul. Hangi acı noktasına dokunursak satarız? Recla'nın hangi özelliği bu lead için decisive olur? Tek paragrafla net açı + 1 cümlede neden işe yarayacağı.`,
       email: `${leadCtx} Bu lead için kişiselleştirilmiş ilk mail taslığı hazırla — tanışma değil, doğrudan satışa götüren bir mail. Onay kuyruğuna bırak.`,
+      followup: `${leadCtx} Bu lead'e bir önceki mesaj atıldı ama cevap gelmedi. Yeni açıyla kısa takip mesajı yaz (örnek: önceki mesajda eksik kalan fiyat/özellik/zaman, ya da yeni bir sebep ekle). Onay kuyruğuna bırak.`,
+      reply: `${leadCtx} Bu lead cevap verdi. Konuşma history'ye bak, son cevabına uygun yanıt taslığı çıkar — satışa götüren, soruyu cevaplayan, açık soru ile biten. Onay kuyruğuna bırak.`,
+      close: `${leadCtx} Bu lead görüşmede / randevuda — şimdi satış kapama zamanı. Kararı netleştirecek mesaj/script yaz: net fiyat, açık çağrı (örn: "yarın ödeme yapabilirsek bugün başlatırım"), kapanış sorusu. Onay kuyruğuna bırak.`,
+      postmortem: `${leadCtx} Bu lead ${lead.status === 'won' ? 'kazanıldı' : 'kaybedildi'}. Hangi mesaj/aksiyon işe yaradı (veya çuvalladı)? Genel pipeline'a yansıtılacak ders nedir? Kısa madde halinde analiz, sonraki lead'lere uygulanacak ipuçlarıyla.`,
       wa: `${leadCtx} Bu lead için kısa (max 3 cümle) WhatsApp mesajı yaz — selam vermeden iş gör, satışa götür. Onay kuyruğuna bırak.`,
-      call: `${leadCtx} Bu lead için telefon araması scripti hazırla: açılış (10 sn), ana itiraz tahmini + cevap, kapanış cümlesi. Kısa, sahibin telefonda okuyabileceği kadar.`,
+      call: `${leadCtx} Bu lead için telefon araması scripti hazırla: açılış (10 sn), ana itiraz tahmini + cevap, kapanış cümlesi. Kısa, telefon başında okunabilir.`,
       risk: `${leadCtx} Bu lead'in satışa neden uygun OLMAYABILECEĞINI dürüstçe analiz et. Hangi sinyaller risk gösteriyor? Vakit kaybı mı, devam mı?`,
     };
     body.querySelectorAll('[data-quick]').forEach(b => {
