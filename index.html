@@ -1283,7 +1283,14 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-rc__won-cnt{flex-shrink:0;background:#1d6b3a;color:#fff;font:700 10.5px/1 'Inter',sans-serif;padding:3px 7px;border-radius:99px;font-variant-numeric:tabular-nums;align-self:flex-start}
 #rc-drawer-sheet .rc-rc__won-snip{font:400 12px/1.4 'Inter',sans-serif;color:var(--ink);flex:1;min-width:0}
 #rc-drawer-sheet .rc-rc__plan-hist{display:flex;flex-direction:column;gap:6px}
-#rc-drawer-sheet .rc-rc__plan-hist-row{padding:9px 11px;background:var(--bg);border:1px solid var(--hairline);border-radius:9px;display:flex;flex-direction:column;gap:4px}
+#rc-drawer-sheet .rc-rc__plan-hist-row{padding:9px 11px;background:var(--bg);border:1px solid var(--hairline);border-radius:9px;display:flex;flex-direction:column;gap:6px}
+#rc-drawer-sheet .rc-rc__plan-hist-row[open]{border-color:var(--gold,#B8893A)}
+#rc-drawer-sheet .rc-rc__plan-hist-row > summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+#rc-drawer-sheet .rc-rc__plan-hist-row > summary::-webkit-details-marker{display:none}
+#rc-drawer-sheet .rc-rc__plan-hist-row > summary::after{content:'▾';color:var(--muted);margin-left:6px;font-size:12px}
+#rc-drawer-sheet .rc-rc__plan-hist-row[open] > summary::after{content:'▴'}
+#rc-drawer-sheet .rc-rc__plan-hist-detail{font:400 12px/1.45 'Inter',sans-serif;color:var(--ink);background:var(--surface);border-left:2px solid var(--gold,#B8893A);padding:6px 10px;border-radius:5px}
+#rc-drawer-sheet .rc-rc__plan-hist-detail b{color:var(--muted);font-weight:600;margin-right:4px}
 #rc-drawer-sheet .rc-rc__plan-hist-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 #rc-drawer-sheet .rc-rc__plan-hist-title{font:600 13px/1.2 'Inter',sans-serif;color:var(--ink)}
 #rc-drawer-sheet .rc-rc__plan-hist-when{font:500 11px/1 'Inter',sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -6043,15 +6050,23 @@ async function showRobotsSheet(){
             const tone = p.tone || '—';
             const channelsList = Array.isArray(p.channels) ? p.channels.map(c => c.name).filter(Boolean).join(', ') : '—';
             const histIdx = planHist.length - 1 - idx;
+            const msgSnip = p.message_template ? String(p.message_template).slice(0, 200) : '';
+            const sector = p.sector_summary ? String(p.sector_summary).slice(0, 240) : '';
+            const eo = p.expected_outcomes || {};
+            const revLine = (eo.first_month_revenue_min_tl && eo.first_month_revenue_max_tl)
+              ? `${Number(eo.first_month_revenue_min_tl).toLocaleString('tr-TR')}–${Number(eo.first_month_revenue_max_tl).toLocaleString('tr-TR')} TL gelir tahmini`
+              : '';
             return `
-              <div class="rc-rc__plan-hist-row">
-                <div class="rc-rc__plan-hist-head">
+              <details class="rc-rc__plan-hist-row">
+                <summary>
                   <span class="rc-rc__plan-hist-title">v${histIdx + 1} · ${esc(productName)}</span>
                   <span class="rc-rc__plan-hist-when">${esc(tStr)}</span>
-                </div>
-                <div class="rc-rc__plan-hist-meta">ton: ${esc(tone)} · kanallar: ${esc(channelsList) || '—'}</div>
+                </summary>
+                <div class="rc-rc__plan-hist-meta">ton: ${esc(tone)} · kanallar: ${esc(channelsList) || '—'}${revLine ? ' · ' + esc(revLine) : ''}</div>
+                ${sector ? `<div class="rc-rc__plan-hist-detail"><b>Sektör:</b> ${esc(sector)}</div>` : ''}
+                ${msgSnip ? `<div class="rc-rc__plan-hist-detail"><b>Mesaj template:</b> ${esc(msgSnip)}${p.message_template.length > 200 ? '…' : ''}</div>` : ''}
                 <button class="rc-rc__plan-hist-restore" data-restore-plan="${histIdx}" type="button">Bu sürüme dön</button>
-              </div>
+              </details>
             `;
           }).join('')}
         </div>
