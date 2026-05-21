@@ -4247,15 +4247,44 @@ async function showCustomersSheet(){
         setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 120);
       }
     });
-    body.querySelector('[data-save-notes]').addEventListener('click', async (e) => {
-      const btn = e.currentTarget;
-      const ta = body.querySelector('[data-notes]');
-      btn.disabled = true; btn.textContent = 'Kaydediliyor…';
-      const { error } = await sb.from('leads').update({ notes: ta.value.trim() || null }).eq('id', leadId).eq('owner_id', owner.id);
-      btn.disabled = false; btn.textContent = 'Notu kaydet';
-      if (error) rcToast('Not kaydedilemedi: ' + error.message, 'error');
-      else rcToast('Not kaydedildi.', 'success');
-    });
+    // Notes — manual save + auto-save (blur/debounce). Sahip 'Kaydet'
+    // tuşu unutursa bile not kaybolmasın.
+    const notesTa = body.querySelector('[data-notes]');
+    const notesBtn = body.querySelector('[data-save-notes]');
+    const initialNotes = (lead.notes || '').trim();
+    let notesDirty = false;
+    let notesSaveTimer = 0;
+    async function saveNotes(silent) {
+      if (!notesTa) return;
+      const val = notesTa.value.trim();
+      if (val === initialNotes && !notesDirty) return;
+      notesBtn.disabled = true; notesBtn.textContent = 'Kaydediliyor…';
+      const { error } = await sb.from('leads').update({ notes: val || null }).eq('id', leadId).eq('owner_id', owner.id);
+      notesBtn.disabled = false;
+      if (error) {
+        notesBtn.textContent = '⚠ Tekrar dene';
+        if (!silent) rcToast('Not kaydedilemedi: ' + error.message, 'error');
+        return;
+      }
+      notesBtn.textContent = '✓ Kaydedildi';
+      notesDirty = false;
+      if (!silent) rcToast('Not kaydedildi.', 'success', { duration: 1200 });
+      setTimeout(() => { if (notesBtn) notesBtn.textContent = 'Notu kaydet'; }, 2000);
+    }
+    notesBtn?.addEventListener('click', () => saveNotes(false));
+    if (notesTa) {
+      notesTa.addEventListener('input', () => {
+        notesDirty = true;
+        notesBtn.textContent = '● Kaydetmek için bekleniyor…';
+        clearTimeout(notesSaveTimer);
+        // 2.5s sessizlikten sonra otomatik kaydet
+        notesSaveTimer = setTimeout(() => saveNotes(true), 2500);
+      });
+      notesTa.addEventListener('blur', () => {
+        clearTimeout(notesSaveTimer);
+        if (notesDirty) saveNotes(true);
+      });
+    }
     // Direction tabs (in/out) — placeholder ve state değişimi
     let currentDir = 'in';
     const dirTabs = body.querySelectorAll('[data-dir]');
