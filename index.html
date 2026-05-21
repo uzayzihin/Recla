@@ -29,7 +29,8 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Recla" />
-<meta name="theme-color" content="#F3EFE7" />
+<meta name="theme-color" content="#F3EFE7" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1A1714" media="(prefers-color-scheme: dark)" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="color-scheme" content="light" />
 <style>
@@ -119,7 +120,7 @@
 </style>
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-<link rel="apple-touch-icon" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" rx="40" fill="%23C85A3A"/><text x="90" y="118" font-family="Georgia,serif" font-size="92" font-weight="500" fill="%23F5F0E8" text-anchor="middle">Rc</text></svg>' />
+<link rel="apple-touch-icon" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" rx="40" fill="%231A1714"/><g transform="translate(60,40)"><polygon points="0,0 0,60 60,60" fill="%23B8893A"/></g><text x="90" y="148" font-family="Inter,sans-serif" font-size="22" font-weight="700" fill="%23B8893A" text-anchor="middle" letter-spacing="2">RECLA</text></svg>' />
 
 <!-- Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -785,6 +786,10 @@ input{outline:none}
 /* ---------- Claude-driven home (rc-*) ---------- */
 .rc-home{display:flex;flex-direction:column;height:100%;background:var(--bg);position:relative}
 .rc-home__top{padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:3}
+html.rc-standalone .rc-home__top{padding-top:calc(env(safe-area-inset-top, 0px) + 10px)}
+html.rc-standalone .screen{padding-top:env(safe-area-inset-top, 0px)}
+html.rc-standalone .screen .rc-home{height:100%}
+html.rc-standalone body{background:var(--bg)}
 .rc-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:160px;transition:flex .3s ease,min-height .3s ease,padding .3s ease}
 .rc-hero.is-collapsed{flex:0;min-height:0;padding:6px 16px 8px;flex-direction:row;gap:8px;justify-content:flex-start;border-bottom:1px solid var(--hairline)}
 .rc-mark{width:80px;height:80px;display:block;transition:width .3s ease,height .3s ease}
