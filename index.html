@@ -878,6 +878,12 @@ input{outline:none}
 .rc-welcome__alert { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: color-mix(in srgb, #c0392b 9%, var(--surface)); border: 1px solid #c0392b; color: var(--ink); padding: 9px 11px; border-radius: 9px; margin-bottom: 12px; font: 500 12.5px/1.35 'Inter',sans-serif; font-family: inherit; cursor: pointer; transition: background .15s; }
 .rc-welcome__alert b { color: #c0392b; font-weight: 700; }
 .rc-welcome__alert:hover { background: color-mix(in srgb, #c0392b 18%, var(--surface)); }
+.rc-welcome__hot-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.rc-welcome__hot-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 8px 11px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 9px; cursor: pointer; font-family: inherit; text-align: left; transition: background .15s,border-color .15s; }
+.rc-welcome__hot-row:hover { border-color: var(--gold,#B8893A); background: color-mix(in srgb,var(--gold,#B8893A) 6%,var(--surface)); }
+.rc-welcome__hot-name { font: 600 13px/1.2 'Inter',sans-serif; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-welcome__hot-meta { font: 500 11.5px/1 'Inter',sans-serif; color: var(--muted); white-space: nowrap; }
+.rc-welcome__hot-score { background: var(--gold,#B8893A); color: #fff; font: 700 11px/1 'Inter',sans-serif; padding: 4px 8px; border-radius: 99px; font-variant-numeric: tabular-nums; min-width: 26px; text-align: center; }
 .rc-welcome__group-title { font: 600 10.5px/1.2 'Inter',sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 8px 0 6px; }
 .rc-welcome__chip { background: var(--surface-2); color: var(--ink); border: 1px solid var(--hairline-2); border-radius: 10px; padding: 7px 11px; font: 500 12.5px/1.2 'Inter',sans-serif; font-family: inherit; cursor: pointer; transition: background .15s, transform .1s, border-color .15s; }
 .rc-welcome__chip:hover { background: var(--accent-soft); }
@@ -6272,11 +6278,12 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             let weeklySummary = '';
             let followupAlert = '';
             let pipelineHtml = '';
+            let hotLeadsHtml = '';
             try {
               const sb3 = window.RECLA?.supabase;
               const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
               const threeDaysAgo = new Date(Date.now() - 3 * 86400 * 1000).toISOString();
-              const [{ count: outCount }, { count: inCount }, { data: wonRows }, { data: staleOut }, { data: allLeads }] = await Promise.all([
+              const [{ count: outCount }, { count: inCount }, { data: wonRows }, { data: staleOut }, { data: allLeads }, { data: hotLeads }] = await Promise.all([
                 sb3.from('messages').select('id', { count: 'exact', head: true })
                   .eq('owner_id', owner.id).eq('direction', 'out').gte('created_at', weekAgo),
                 sb3.from('messages').select('id', { count: 'exact', head: true })
@@ -6292,7 +6299,30 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                   .limit(20),
                 // Lead funnel: tüm zaman, status'a göre — pipeline görselleştirme.
                 sb3.from('leads').select('status').eq('owner_id', owner.id),
+                // En sıcak 3 lead — replied/in_conversation/booked, skor DESC.
+                sb3.from('leads')
+                  .select('id, business_name, score, status, district')
+                  .eq('owner_id', owner.id)
+                  .in('status', ['replied', 'in_conversation', 'booked'])
+                  .order('score', { ascending: false })
+                  .limit(3),
               ]);
+              if (Array.isArray(hotLeads) && hotLeads.length > 0) {
+                const statusLabel = { replied: 'cevap geldi', in_conversation: 'görüşüyor', booked: 'randevu' };
+                const escAttr = (s) => String(s ?? '').replace(/"/g, '&quot;');
+                hotLeadsHtml = `
+                  <div class="rc-welcome__group-title">🔥 En sıcak ${hotLeads.length} lead</div>
+                  <div class="rc-welcome__hot-list">
+                    ${hotLeads.map(l => `
+                      <button class="rc-welcome__hot-row" data-hot-lead="${escAttr(l.id)}" type="button">
+                        <span class="rc-welcome__hot-name">${(l.business_name || '—').replace(/[<>&]/g,'')}</span>
+                        <span class="rc-welcome__hot-meta">${statusLabel[l.status] || l.status} · ${(l.district || '—').replace(/[<>&]/g,'')}</span>
+                        <span class="rc-welcome__hot-score">${l.score ?? 0}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                `;
+              }
               const o7 = outCount || 0, i7 = inCount || 0, w7 = (wonRows || []).length;
               if (o7 || i7 || w7) {
                 const bits = [];
@@ -6355,6 +6385,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               <div class="rc-welcome__hi">Hoş geldiniz. <b>${biz.replace(/[<>&]/g,'')}</b> için bugün ne yapalım?</div>
               ${weeklySummary}
               ${pipelineHtml}
+              ${hotLeadsHtml}
               ${followupAlert}
               <div class="rc-welcome__group-title">Hızlı aksiyon</div>
               <div class="rc-welcome__chips">
@@ -6416,6 +6447,15 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 composer.focus();
                 setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 100);
               }
+            });
+            // En sıcak lead chip → lead detayı aç (drawer → müşteriler → thread).
+            welcome.querySelectorAll('[data-hot-lead]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const leadId = btn.dataset.hotLead;
+                if (!leadId) return;
+                if (typeof showCustomersSheet === 'function') showCustomersSheet();
+                setTimeout(() => window.RECLA?._openThread?.(leadId), 250);
+              });
             });
             // Manuel takım: tek kelime + max 10 karakter zorla, 6 tag tavan.
             const teamBuilder = welcome.querySelector('[data-team-builder]');
