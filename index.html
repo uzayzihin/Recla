@@ -1308,6 +1308,11 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-aq__msg-to{font:500 11px/1.2 'Inter',sans-serif;color:var(--muted);margin-bottom:3px}
 #rc-drawer-sheet .rc-aq__msg-time{color:var(--muted);font-weight:400;font-size:11px}
 #rc-drawer-sheet .rc-aq__msg-body{font:400 12.5px/1.45 'Inter',sans-serif;color:var(--ink);white-space:pre-wrap;word-wrap:break-word}
+#rc-drawer-sheet .rc-aq__lead-ctx{margin-top:6px;padding:6px 8px;background:var(--bg);border:1px solid var(--hairline);border-radius:7px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+#rc-drawer-sheet .rc-aq__lead-meta{font:500 11px/1.25 'Inter',sans-serif;color:var(--muted)}
+#rc-drawer-sheet .rc-aq__lead-meta--time{font-variant-numeric:tabular-nums}
+#rc-drawer-sheet .rc-aq__lead-open{margin-left:auto;background:none;border:0;color:var(--gold,#B8893A);font:600 11px 'Inter',sans-serif;font-family:inherit;cursor:pointer;padding:2px 0}
+#rc-drawer-sheet .rc-aq__lead-open:hover{text-decoration:underline}
 #rc-drawer-sheet .rc-aq__empty{padding:8px 10px;font-size:12px;color:var(--muted);font-style:italic}
 #rc-drawer-sheet .rc-aq__more{padding:4px 10px;font:400 11px/1 'Inter',sans-serif;color:var(--muted);font-style:italic}
 #rc-drawer-sheet .rc-aq__actions{display:flex;gap:6px;justify-content:flex-end}
@@ -4145,7 +4150,7 @@ async function showApprovalsSheet(){
     const _rcRelTime = window._rcRelTime;
     const batchHtml = await Promise.all(batches.map(async (b) => {
       const { data: msgs } = await sb.from("messages")
-        .select("id, content, direction, created_at, leads(business_name)")
+        .select("id, content, direction, created_at, leads(id, business_name, segment, district, phone, email, score, status, updated_at)")
         .eq("batch_id", b.id)
         .eq("direction", "out")
         .limit(50);
@@ -4158,17 +4163,36 @@ async function showApprovalsSheet(){
             <div class="rc-aq__meta">${total} mesaj · ${esc(channelName)} · ${new Date(b.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</div>
           </div>
           <div class="rc-aq__msgs">
-            ${(msgs || []).map(m => `
+            ${(msgs || []).map(m => {
+              const l = m.leads || {};
+              const ctxBits = [];
+              if (l.segment) ctxBits.push(esc(l.segment));
+              if (l.district) ctxBits.push(esc(l.district));
+              if (typeof l.score === 'number') ctxBits.push(`skor ${l.score}`);
+              const contactBits = [];
+              if (l.phone) contactBits.push('📞 ' + esc(l.phone));
+              if (l.email) contactBits.push('✉ ' + esc(l.email));
+              const lastTime = l.updated_at ? window._rcRelTime?.(l.updated_at) : '';
+              const leadCtx = `
+                <div class="rc-aq__lead-ctx">
+                  ${ctxBits.length ? `<div class="rc-aq__lead-meta">${ctxBits.join(' · ')}</div>` : ''}
+                  ${contactBits.length ? `<div class="rc-aq__lead-meta">${contactBits.join(' · ')}</div>` : ''}
+                  ${lastTime ? `<div class="rc-aq__lead-meta rc-aq__lead-meta--time">⏱ ${esc(lastTime)}</div>` : ''}
+                  ${l.id ? `<button class="rc-aq__lead-open" data-open-lead="${esc(l.id)}" type="button">Lead detayı →</button>` : ''}
+                </div>
+              `;
+              return `
               <div class="rc-aq__msg" data-msg-id="${esc(m.id)}">
-                <div class="rc-aq__msg-to">→ ${esc(m.leads?.business_name || 'lead')} · <span class="rc-aq__msg-time">${esc(_rcRelTime(m.created_at))}</span></div>
+                <div class="rc-aq__msg-to">→ ${esc(l.business_name || 'lead')} · <span class="rc-aq__msg-time">${esc(_rcRelTime(m.created_at))}</span></div>
                 <div class="rc-aq__msg-body" data-body data-original="${esc(m.content || '')}">${esc(m.content || '')}</div>
+                ${leadCtx}
                 <div class="rc-aq__msg-row">
                   <button class="rc-aq__msg-edit" data-edit="${esc(m.id)}" type="button">Düzenle</button>
-                  <button class="rc-aq__msg-rewrite" data-rewrite="${esc(m.id)}" data-rewrite-lead="${esc(m.leads?.business_name || '')}" type="button">↺ Reader Claud yeniden yaz</button>
+                  <button class="rc-aq__msg-rewrite" data-rewrite="${esc(m.id)}" data-rewrite-lead="${esc(l.business_name || '')}" type="button">↺ Reader Claud yeniden yaz</button>
                   <button class="rc-aq__msg-skip" data-skip="${esc(m.id)}" type="button">Bu mesajı atla</button>
                 </div>
-              </div>
-            `).join('') || '<div class="rc-aq__empty">Bu batch\'te mesaj yok.</div>'}
+              </div>`;
+            }).join('') || '<div class="rc-aq__empty">Bu batch\'te mesaj yok.</div>'}
           </div>
           <div class="rc-aq__actions">
             <button class="rc-aq__reject" data-reject="${esc(b.id)}">İptal</button>
@@ -4301,6 +4325,16 @@ async function showApprovalsSheet(){
         const { error } = await sb.from('messages').update({ status: 'failed' }).eq('id', msgId).eq('owner_id', owner.id);
         if (error) rcToast('Atlanamadı: ' + error.message, 'error');
         else { rcToast('Mesaj atlandı, batch\'in geri kalanı gönderilecek.', 'success'); renderQueue(); }
+      });
+    });
+    // Lead detayı aç — onay kuyruğundan direkt müşterilere git + detay.
+    body.querySelectorAll('[data-open-lead]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const leadId = btn.dataset.openLead;
+        if (!leadId) return;
+        sheet.remove();
+        if (typeof showCustomersSheet === 'function') showCustomersSheet();
+        setTimeout(() => { try { window.RECLA?._openThread?.(leadId); } catch (_) {} }, 250);
       });
     });
     // ↺ Reader Claud yeniden yaz — sahip neden istediğini sorup,
