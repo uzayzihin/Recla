@@ -3175,7 +3175,7 @@ async function showReportsSheet(rangeDays){
   const weekAgo = new Date(Date.now() - DAYS * 86400 * 1000).toISOString();
   // Fetch in parallel — counters, leads, message totals, this week, pending approvals, channel-by-channel,
   // ve son 7 günlük günlük dağılım için tüm hafta mesajlarını (created_at + direction).
-  const [counters, leads, msgsOutAll, msgsInAll, msgsOutWeek, pendingBatches, channelBreakdown, weekDaily, toolRows, usageRows, wonAmounts] = await Promise.all([
+  const [counters, leads, msgsOutAll, msgsInAll, msgsOutWeek, pendingBatches, channelBreakdown, weekDaily, toolRows, usageRows, wonAmounts, feedbackRows] = await Promise.all([
     sb.from("daily_counters").select("today_reached, today_replies").eq("owner_id", owner.id).maybeSingle().then(r => r.data || {}),
     sb.from("leads").select("status", { count: "exact", head: false }).eq("owner_id", owner.id),
     sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "out"),
@@ -3190,6 +3190,8 @@ async function showReportsSheet(rangeDays){
     sb.from("chat_messages").select("usage").eq("owner_id", owner.id).not("usage", "is", null).gte("created_at", weekAgo).limit(2000),
     // Won leads sold_amount_tl — Recla'nın getirdiği gerçek gelir.
     sb.from("leads").select("sold_amount_tl, updated_at").eq("owner_id", owner.id).eq("status", "won").not("sold_amount_tl", "is", null),
+    // Reader Claud feedback: son DAYS gün içinde 👍/👎 işaretlenmiş cevaplar.
+    sb.from("chat_messages").select("meta").eq("owner_id", owner.id).eq("role", "assistant").not("meta->feedback", "is", null).gte("created_at", weekAgo).limit(500),
   ]);
   // Group leads by status
   const buckets = {};
@@ -3310,6 +3312,16 @@ async function showReportsSheet(rangeDays){
   const won = buckets.won || 0;
   const lost = buckets.lost || 0;
   const winRate = (won + lost) > 0 ? Math.round((won / (won + lost)) * 100) : 0;
+
+  // Reader Claud feedback toplu — 👍/👎 sayısı + oran.
+  let fbUp = 0, fbDown = 0;
+  for (const r of (feedbackRows.data || [])) {
+    const v = r?.meta?.feedback;
+    if (v === 'up') fbUp++;
+    else if (v === 'down') fbDown++;
+  }
+  const fbTotal = fbUp + fbDown;
+  const fbUpRate = fbTotal > 0 ? Math.round((fbUp / fbTotal) * 100) : 0;
 
   // Recla'nın getirdiği gerçek gelir (won + sold_amount_tl).
   // Son DAYS gün penceresinde won olanlar + tüm zaman toplamı.
@@ -3448,6 +3460,17 @@ async function showReportsSheet(rangeDays){
       </div>
       ${toolRowsHtml}
     </div>
+    ${fbTotal > 0 ? `
+      <div class="rc-rep__section">
+        <div class="rc-rep__section-title">💬 Cevap kalitesi (geri bildirim)</div>
+        <div class="rc-rep__grid">
+          <div class="rc-rep__stat"><div class="rc-rep__stat-n">${fbUp}</div><div class="rc-rep__stat-l">👍 iyi</div></div>
+          <div class="rc-rep__stat"><div class="rc-rep__stat-n">${fbDown}</div><div class="rc-rep__stat-l">👎 zayıf</div></div>
+          <div class="rc-rep__stat"><div class="rc-rep__stat-n">${fbUpRate}%</div><div class="rc-rep__stat-l">tatmin oranı</div></div>
+        </div>
+        <div class="rc-set__hint">Chat cevaplarında 👍/👎 işaretlemeleri. Düşük oran → ton/uzunluk değiştir; Settings → Reader Claud tercihleri.</div>
+      </div>
+    ` : ''}
     ${costUsd > 0 ? `
       <div class="rc-rep__section">
         <div class="rc-rep__section-title">💰 Reader Claud maliyeti (Anthropic)</div>
