@@ -861,6 +861,13 @@ input{outline:none}
 .rc-welcome__chips:last-child { margin-bottom: 0; }
 .rc-welcome__stats { font: 500 12px/1.4 'Inter',sans-serif; color: var(--ink); background: var(--surface); border-left: 3px solid var(--gold); padding: 7px 10px; border-radius: 6px; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
 .rc-welcome__stats b { color: var(--gold); font-weight: 700; }
+.rc-welcome__funnel { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; padding: 9px 11px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 9px; }
+.rc-welcome__funnel-row { display: grid; grid-template-columns: 90px 1fr 36px; align-items: center; gap: 8px; font: 500 11.5px/1.2 'Inter',sans-serif; }
+.rc-welcome__funnel-label { color: var(--muted); white-space: nowrap; }
+.rc-welcome__funnel-bar { position: relative; height: 9px; background: var(--bg); border: 1px solid var(--hairline-2); border-radius: 99px; overflow: hidden; }
+.rc-welcome__funnel-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--gold,#B8893A); border-radius: 99px; transition: width .4s ease; }
+.rc-welcome__funnel-fill--win { background: #1d6b3a; }
+.rc-welcome__funnel-n { text-align: right; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 .rc-welcome__alert { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: color-mix(in srgb, #c0392b 9%, var(--surface)); border: 1px solid #c0392b; color: var(--ink); padding: 9px 11px; border-radius: 9px; margin-bottom: 12px; font: 500 12.5px/1.35 'Inter',sans-serif; font-family: inherit; cursor: pointer; transition: background .15s; }
 .rc-welcome__alert b { color: #c0392b; font-weight: 700; }
 .rc-welcome__alert:hover { background: color-mix(in srgb, #c0392b 18%, var(--surface)); }
@@ -5939,11 +5946,12 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             // best-effort, hata olursa rakamlar atlanır.
             let weeklySummary = '';
             let followupAlert = '';
+            let pipelineHtml = '';
             try {
               const sb3 = window.RECLA?.supabase;
               const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
               const threeDaysAgo = new Date(Date.now() - 3 * 86400 * 1000).toISOString();
-              const [{ count: outCount }, { count: inCount }, { data: wonRows }, { data: staleOut }] = await Promise.all([
+              const [{ count: outCount }, { count: inCount }, { data: wonRows }, { data: staleOut }, { data: allLeads }] = await Promise.all([
                 sb3.from('messages').select('id', { count: 'exact', head: true })
                   .eq('owner_id', owner.id).eq('direction', 'out').gte('created_at', weekAgo),
                 sb3.from('messages').select('id', { count: 'exact', head: true })
@@ -5957,6 +5965,8 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                   .in('status', ['reached', 'queued'])
                   .lte('updated_at', threeDaysAgo)
                   .limit(20),
+                // Lead funnel: tüm zaman, status'a göre — pipeline görselleştirme.
+                sb3.from('leads').select('status').eq('owner_id', owner.id),
               ]);
               const o7 = outCount || 0, i7 = inCount || 0, w7 = (wonRows || []).length;
               if (o7 || i7 || w7) {
@@ -5971,6 +5981,45 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 const ids = staleOut.map(l => l.id).slice(0, 10).join(', ');
                 followupAlert = `<button class="rc-welcome__alert" data-followup data-ids="${ids}" data-count="${count}" type="button">🔁 <b>${count}</b> lead cevapsız — 3+ gündür beklemede. Takip mesajı yazdır →</button>`;
               }
+              // Funnel mini görselleştirme — 4 aşama.
+              if (Array.isArray(allLeads) && allLeads.length >= 3) {
+                const buckets = {};
+                for (const l of allLeads) buckets[l.status] = (buckets[l.status] || 0) + 1;
+                // Pipeline mantığı (cumulative):
+                // Bulundu = tüm leadler
+                // Ulaşıldı = reached + replied + in_conversation + booked + won + lost
+                // Cevap = replied + in_conversation + booked + won
+                // Kazanıldı = won
+                const total = allLeads.length;
+                const reached = (buckets.reached || 0) + (buckets.replied || 0) + (buckets.in_conversation || 0) + (buckets.booked || 0) + (buckets.won || 0) + (buckets.lost || 0);
+                const replied = (buckets.replied || 0) + (buckets.in_conversation || 0) + (buckets.booked || 0) + (buckets.won || 0);
+                const wonAll = buckets.won || 0;
+                const pctOf = (n) => total > 0 ? Math.max(2, Math.round((n / total) * 100)) : 0;
+                pipelineHtml = `
+                  <div class="rc-welcome__funnel">
+                    <div class="rc-welcome__funnel-row">
+                      <span class="rc-welcome__funnel-label">🔍 Bulundu</span>
+                      <span class="rc-welcome__funnel-bar"><span class="rc-welcome__funnel-fill" style="width:100%"></span></span>
+                      <span class="rc-welcome__funnel-n">${total}</span>
+                    </div>
+                    <div class="rc-welcome__funnel-row">
+                      <span class="rc-welcome__funnel-label">📨 Ulaşıldı</span>
+                      <span class="rc-welcome__funnel-bar"><span class="rc-welcome__funnel-fill" style="width:${pctOf(reached)}%"></span></span>
+                      <span class="rc-welcome__funnel-n">${reached}</span>
+                    </div>
+                    <div class="rc-welcome__funnel-row">
+                      <span class="rc-welcome__funnel-label">💬 Cevap</span>
+                      <span class="rc-welcome__funnel-bar"><span class="rc-welcome__funnel-fill" style="width:${pctOf(replied)}%"></span></span>
+                      <span class="rc-welcome__funnel-n">${replied}</span>
+                    </div>
+                    <div class="rc-welcome__funnel-row">
+                      <span class="rc-welcome__funnel-label">🏆 Kazanıldı</span>
+                      <span class="rc-welcome__funnel-bar"><span class="rc-welcome__funnel-fill rc-welcome__funnel-fill--win" style="width:${pctOf(wonAll)}%"></span></span>
+                      <span class="rc-welcome__funnel-n">${wonAll}</span>
+                    </div>
+                  </div>
+                `;
+              }
             } catch (_) {}
 
             const welcome = document.createElement('div');
@@ -5980,6 +6029,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             welcome.innerHTML = `
               <div class="rc-welcome__hi">Hoş geldiniz. <b>${biz.replace(/[<>&]/g,'')}</b> için bugün ne yapalım?</div>
               ${weeklySummary}
+              ${pipelineHtml}
               ${followupAlert}
               <div class="rc-welcome__group-title">Hızlı aksiyon</div>
               <div class="rc-welcome__chips">
