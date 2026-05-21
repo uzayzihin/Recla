@@ -4765,7 +4765,18 @@ async function showSettingsSheet(){
             ? '✗ Sistem bildirimleri engelli (tarayıcı ayarları)'
             : '🔔 Sistem bildirimlerini aç')
       }</button>
-      <div class="rc-set__hint">Reader Claud yeni batch hazırladığında — tab kapalıyken veya başka pencerede iken — sistem bildirimi alın. Sahip mesajların hazır olduğunu gözden kaçırmaz.</div>
+      <div class="rc-set__hint">Reader Claud yeni batch hazırladığında — tab kapalıyken veya başka pencerede iken — sistem bildirimi gelir. Mesajların hazır olduğu gözden kaçırılmaz.</div>
+    </div>
+
+    <div class="rc-set__group">
+      <div class="rc-set__group-title">Reader Claud tercihleri</div>
+      <label class="rc-set__lbl">Yasak kelimeler (virgülle ayır)</label>
+      <input class="rc-cust__input" data-f="rc_banned" value="${esc((o.meta?.reader_claud_preferences?.banned_words || []).join(', '))}" placeholder="örn: 'küçük, fırsat, kaçırma, hemen alın'" />
+      <label class="rc-set__lbl">Mail imzası (taslakların altına eklenir)</label>
+      <textarea class="rc-cust__input rc-set__ta" data-f="rc_signature" placeholder="örn: 'Yusuf İ. Aydın · PCS Yazılım · +90 ...'">${esc(o.meta?.reader_claud_preferences?.signature || '')}</textarea>
+      <label class="rc-set__lbl">Özel talimat (her cevapta uygulanır)</label>
+      <textarea class="rc-cust__input rc-set__ta" data-f="rc_custom" placeholder="örn: 'Mail'lerde ürün linkini her zaman ekle' / 'Pazarlık marjı %15'">${esc(o.meta?.reader_claud_preferences?.custom_instructions || '')}</textarea>
+      <div class="rc-set__hint">Yasak kelimeler Reader Claud'un sözlüğünden çıkar. İmza taslaklarda en alta eklenir. Özel talimat her chat + draft cevabında uygulanır.</div>
     </div>
 
     <div class="rc-set__group">
@@ -4904,12 +4915,21 @@ async function showSettingsSheet(){
     }
 
     const newAutoCap = parseInt(get('auto_cap').value, 10);
+    const bannedRaw = (get('rc_banned')?.value || '').trim();
+    const bannedArr = bannedRaw
+      ? bannedRaw.split(',').map(s => s.trim()).filter(Boolean).slice(0, 30)
+      : [];
+    const signatureRaw = (get('rc_signature')?.value || '').trim().slice(0, 500);
+    const customRaw = (get('rc_custom')?.value || '').trim().slice(0, 1500);
+    const existingMeta = o.meta || {};
+    const newPrefs = { banned_words: bannedArr, signature: signatureRaw, custom_instructions: customRaw };
     const update = {
       business_name: get('business_name').value.trim() || o.business_name,
       icp: get('icp').value.trim(),
       tone: get('tone').value,
       product_photo_url: photoUrl,
       settings: { ...settings, auto_approve_cap_tl: Number.isFinite(newAutoCap) ? newAutoCap : 0 },
+      meta: { ...existingMeta, reader_claud_preferences: newPrefs },
     };
     const { error } = await sb.from('owners').update(update).eq('id', o.id);
     if (error) {
@@ -5340,7 +5360,7 @@ function showUpgradeSheet(requiredTier, channelType){
   const close = () => wrap.remove();
   wrap.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", close));
   wrap.querySelector("[data-upgrade]").addEventListener("click", () => {
-    rcToast(`Yükseltme talebi alındı: ${requiredTier} tier (${channelLabel} için). Kullanıcı iletişime geçecek.`, 'success', { duration: 4500 });
+    rcToast(`Yükseltme talebi alındı: ${requiredTier} tier (${channelLabel} için). PCS Yazılım iletişime geçecek.`, 'success', { duration: 4500 });
     close();
   });
 }
@@ -7332,7 +7352,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       // tanımına yönlendir.
       const R = window.RECLA;
       if (!R?.owner?.icp || !String(R.owner.icp).trim()) {
-        rcToast("Önce iş tanımını gir + planı onayla. Hızlı komutlar plan onayından sonra çalışır.", 'info', { duration: 4500 });
+        rcToast("Önce iş tanımı girilmeli + plan onaylanmalı. Hızlı komutlar plan onayından sonra çalışır.", 'info', { duration: 4500 });
         close();
         if (typeof window.showScreen === 'function') window.showScreen('home');
         document.getElementById('composerInput')?.focus();
@@ -8665,7 +8685,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         // Honest status — Recla isn't "live" yet, just configured. Bridge
         // straight to the channel bind step so the owner can actually send
         // their first message instead of staring at an empty home.
-        appendBubble("assistant", "Plan kaydedildi. Şimdi Email kanalını bağlayalım — Recla ilk mesajları sizin Gmail hesabınızdan gönderir, kullanıcının Sent klasöründe gözükür (şeffaflık prensibi).");
+        appendBubble("assistant", "Plan kaydedildi. Sıradaki adım Email kanalı — Recla ilk mesajları kullanıcı Gmail hesabından gönderir, Sent klasöründe gözükür (şeffaflık prensibi).");
         appendChannelBindCard(stream);
       } catch (e) {
         btn.disabled = false;
@@ -8690,7 +8710,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       <div class="rc-plan__head">
         <div class="rc-plan__icon">✉</div>
         <div class="rc-plan__title-group">
-          <div class="rc-plan__title">Email kanalını bağlayın</div>
+          <div class="rc-plan__title">Email kanalı bağlantısı</div>
           <div class="rc-plan__sub">Classic plan · Gmail OAuth, tek tık</div>
         </div>
       </div>

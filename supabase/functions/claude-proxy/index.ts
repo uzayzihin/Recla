@@ -189,6 +189,20 @@ function ownerSystemBlock(owner: any) {
     || owner?.business_name
     || (owner?.icp ? owner.icp.split(/[·,]/)[0]?.trim() : null)
     || "ürün";
+  // Settings'te girilen per-owner tercihler — banned words, signature,
+  // custom_instructions. owner.meta.reader_claud_preferences JSONB
+  // altında. Boşsa atla.
+  const prefs = owner?.meta?.reader_claud_preferences || {};
+  const prefLines: string[] = [];
+  if (Array.isArray(prefs.banned_words) && prefs.banned_words.length > 0) {
+    prefLines.push(`\nYASAK KELİMELER (kayıtlı, sözlüğünden çıkar): ${prefs.banned_words.join(", ")}`);
+  }
+  if (typeof prefs.signature === "string" && prefs.signature.trim()) {
+    prefLines.push(`\nMAIL İMZASI (taslaklarda en alta ekle): ${prefs.signature.trim().slice(0, 200)}`);
+  }
+  if (typeof prefs.custom_instructions === "string" && prefs.custom_instructions.trim()) {
+    prefLines.push(`\nÖZEL TALİMAT (kayıtlı, her cevapta uygula): ${prefs.custom_instructions.trim().slice(0, 500)}`);
+  }
   return `Kullanıcı işletme: ${owner.business_name}
 ÜRÜN ADI (hitapta bunu kullan): ${productName}
 Şehir: ${owner.city ?? "—"}
@@ -197,7 +211,7 @@ Sattığı paket: ${owner.package_summary ?? "—"}
 Tercih ettiği ton: ${owner.tone ?? "samimi"}
 Plan: ${plan} (free=email, pro=+instagram, business=+whatsapp)
 Kanal durumu: ${channelsLine(owner)}${photoLine}
-Dil: ${owner.language ?? "tr"}`;
+Dil: ${owner.language ?? "tr"}${prefLines.join("")}`;
 }
 
 async function callClaude(opts: {
