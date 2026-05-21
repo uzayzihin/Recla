@@ -1006,6 +1006,7 @@ input{outline:none}
 .rc-stream .rc-bub.rc-a:hover .rc-bub__remix,.rc-stream .rc-bub.rc-a:focus-within .rc-bub__remix{opacity:1;pointer-events:auto}
 .rc-stream .rc-bub.rc-a .rc-bub__remix button{background:none;border:1px solid var(--hairline-2);color:var(--muted);font:500 10.5px/1 'Inter',sans-serif;padding:5px 9px;border-radius:7px;cursor:pointer;font-family:inherit;letter-spacing:.01em;transition:color .15s,border-color .15s,background .15s}
 .rc-stream .rc-bub.rc-a .rc-bub__remix button:hover{color:var(--gold,#B8893A);border-color:var(--gold,#B8893A);background:color-mix(in srgb,var(--gold,#B8893A) 8%,transparent)}
+.rc-stream .rc-bub.rc-a .rc-bub__remix-sep{display:inline-block;width:1px;height:18px;background:var(--hairline-2);margin:0 2px;align-self:center}
 @media(hover:none){.rc-stream .rc-bub.rc-a .rc-bub__remix{opacity:.7;pointer-events:auto}}
 @media(hover:none){.rc-stream .rc-bub.rc-a .rc-bub__copy{opacity:.5}}
 /* Markdown render inside assistant bubble — kullanıcının gözüne hoş gelsin
@@ -7931,16 +7932,48 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       });
       div.appendChild(copyBtn);
 
-      // Remix toolbar: hover'da görünür, sahip beğenmezse hızlı revize.
+      // Remix toolbar: hover'da görünür, beğenilmediğinde hızlı revize.
       const remix = document.createElement('div');
       remix.className = 'rc-bub__remix';
       remix.innerHTML = `
-        <button type="button" data-rx="rewrite" title="Sahibin direktifiyle yeniden yaz">↺ Yeniden</button>
+        <button type="button" data-fb="up" title="Bu cevap iyiydi">👍</button>
+        <button type="button" data-fb="down" title="Bu cevap zayıftı">👎</button>
+        <span class="rc-bub__remix-sep"></span>
+        <button type="button" data-rx="rewrite" title="Direktifle yeniden yaz">↺ Yeniden</button>
         <button type="button" data-rx="shorter" title="Daha kısa, öze in">⓱ Kısalt</button>
         <button type="button" data-rx="aggressive" title="Daha satışçı, karar verdirici">✚ Daha agresif</button>
         <button type="button" data-rx="concrete" title="Somut sayı + örnek ekle">🎯 Somutlaştır</button>
       `;
-      remix.addEventListener('click', (e) => {
+      remix.addEventListener('click', async (e) => {
+        // Feedback: 👍/👎 → chat_messages.meta.feedback update (en son
+        // assistant satırını id ile bulamadığımız için session_id + son
+        // assistant role + içerik snippet'i match).
+        const fbBtn = e.target.closest('[data-fb]');
+        if (fbBtn) {
+          e.stopPropagation();
+          const val = fbBtn.dataset.fb;
+          fbBtn.disabled = true;
+          fbBtn.textContent = val === 'up' ? '👍✓' : '👎✓';
+          try {
+            const sb = window.RECLA?.supabase;
+            const oid = window.RECLA?.owner?.id;
+            const sid = (typeof window.reclaSessionId === 'function') ? window.reclaSessionId() : null;
+            const raw = (div.dataset.raw || '').slice(0, 200);
+            if (sb && oid && sid && raw) {
+              // Aynı session'da en son assistant satırını bulup meta.feedback update et
+              const { data: rows } = await sb.from('chat_messages')
+                .select('id, content, meta').eq('owner_id', oid).eq('session_id', sid).eq('role', 'assistant')
+                .order('created_at', { ascending: false }).limit(5);
+              const target = (rows || []).find(r => (r.content || '').slice(0, 200) === raw);
+              if (target) {
+                const newMeta = { ...(target.meta || {}), feedback: val, feedback_at: new Date().toISOString() };
+                await sb.from('chat_messages').update({ meta: newMeta }).eq('id', target.id);
+                rcToast(val === 'up' ? 'Geri bildirim alındı 👍' : 'Geri bildirim alındı 👎', 'success', { duration: 1500 });
+              }
+            }
+          } catch (_) {}
+          return;
+        }
         const b = e.target.closest('[data-rx]');
         if (!b) return;
         e.stopPropagation();
