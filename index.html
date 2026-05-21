@@ -5895,15 +5895,23 @@ async function showRobotsSheet(){
     ${planHistoryHtml}
 
     <div class="rc-rc__group">
-      <div class="rc-set__group-title">Geçmiş plan oturumları (${(sessions || []).length})</div>
+      <div class="rc-set__group-title">
+        Geçmiş plan oturumları (${(sessions || []).length})
+        <span class="rc-rep__range">
+          <button class="rc-rep__range-btn is-active" data-sess-filter="all" type="button">Hepsi</button>
+          <button class="rc-rep__range-btn" data-sess-filter="week" type="button">7g</button>
+          <button class="rc-rep__range-btn" data-sess-filter="today" type="button">Bugün</button>
+        </span>
+      </div>
       ${(sessions || []).length === 0 ? `<div class="rc-rep__empty">Henüz plan yok. Home'da iş tanımı yazıp ilk planı oluşturabilirsiniz.</div>` : `
-        <div class="rc-cust__list">
+        <div class="rc-cust__list" data-sess-list>
           ${(sessions || []).map(s => {
             const isPlan = (s.title || '').startsWith('Plan:');
             const label = isPlan ? 'plan' : 'sohbet';
             const title = (s.title || 'Yeni sohbet').replace(/[<>&]/g, '');
-            const time = new Date(s.updated_at || s.created_at).toLocaleString('tr-TR', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
-            return `<div class="rc-rc__sess-row">
+            const tsRaw = s.updated_at || s.created_at;
+            const time = new Date(tsRaw).toLocaleString('tr-TR', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+            return `<div class="rc-rc__sess-row" data-ts="${esc(tsRaw)}">
               <button class="rc-cust__item rc-cust__item--btn" data-sid="${esc(s.id)}">
                 <div class="rc-cust__head">
                   <span class="rc-cust__name">${title}</span>
@@ -5938,6 +5946,25 @@ async function showRobotsSheet(){
       if (error) { rcToast('Silinemedi: ' + error.message, 'error'); return; }
       rcToast(`"${title}" silindi.`, 'success');
       showRobotsSheet(); // refresh
+    });
+  });
+
+  // Session filter — Bugün / Bu hafta / Hepsi
+  const sessFilterBtns = body.querySelectorAll('[data-sess-filter]');
+  const sessRows = body.querySelectorAll('[data-ts]');
+  sessFilterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      sessFilterBtns.forEach(b => b.classList.toggle('is-active', b === btn));
+      const mode = btn.dataset.sessFilter;
+      const now = Date.now();
+      sessRows.forEach(row => {
+        const ts = new Date(row.dataset.ts || '').getTime();
+        const ageMs = now - ts;
+        let show = true;
+        if (mode === 'today') show = ageMs < 86400000;
+        else if (mode === 'week') show = ageMs < 7 * 86400000;
+        row.style.display = show ? '' : 'none';
+      });
     });
   });
 
