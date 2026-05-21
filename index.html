@@ -1342,6 +1342,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-ld__contact{display:flex;flex-wrap:wrap;gap:10px;font:400 11.5px 'Inter',sans-serif;color:var(--muted)}
 #rc-drawer-sheet .rc-ld__addr{margin-top:6px;font:400 12px/1.4 'Inter',sans-serif;color:var(--muted)}
 #rc-drawer-sheet .rc-ld__why{margin-top:6px;font:400 11.5px/1.4 'Inter',sans-serif;color:var(--ink);background:var(--surface);border-left:3px solid var(--gold);padding:6px 10px;border-radius:5px;font-style:italic}
+#rc-drawer-sheet .rc-ld__sold{margin-top:6px;display:flex;align-items:center;gap:8px;font:500 12.5px/1.3 'Inter',sans-serif;color:var(--ink);background:color-mix(in srgb,#1d6b3a 10%,var(--surface));border:1px solid #1d6b3a;border-radius:7px;padding:7px 11px}
+#rc-drawer-sheet .rc-ld__sold b{color:#1d6b3a;font-weight:700;font-variant-numeric:tabular-nums}
+#rc-drawer-sheet .rc-ld__sold-edit{background:none;border:0;color:var(--muted);font:500 11px 'Inter',sans-serif;font-family:inherit;cursor:pointer;text-decoration:underline;padding:0;margin-left:auto}
+#rc-drawer-sheet .rc-ld__sold-edit:hover{color:var(--ink)}
 #rc-drawer-sheet .rc-ld__actions-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #rc-drawer-sheet .rc-ld__act{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--hairline-2);color:var(--ink);padding:6px 11px;border-radius:99px;text-decoration:none;font:500 12px 'Inter',sans-serif}
 #rc-drawer-sheet .rc-ld__act:hover{border-color:var(--ink)}
@@ -3162,7 +3166,7 @@ async function showReportsSheet(rangeDays){
   const weekAgo = new Date(Date.now() - DAYS * 86400 * 1000).toISOString();
   // Fetch in parallel — counters, leads, message totals, this week, pending approvals, channel-by-channel,
   // ve son 7 günlük günlük dağılım için tüm hafta mesajlarını (created_at + direction).
-  const [counters, leads, msgsOutAll, msgsInAll, msgsOutWeek, pendingBatches, channelBreakdown, weekDaily, toolRows, usageRows] = await Promise.all([
+  const [counters, leads, msgsOutAll, msgsInAll, msgsOutWeek, pendingBatches, channelBreakdown, weekDaily, toolRows, usageRows, wonAmounts] = await Promise.all([
     sb.from("daily_counters").select("today_reached, today_replies").eq("owner_id", owner.id).maybeSingle().then(r => r.data || {}),
     sb.from("leads").select("status", { count: "exact", head: false }).eq("owner_id", owner.id),
     sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "out"),
@@ -3175,6 +3179,8 @@ async function showReportsSheet(rangeDays){
     sb.from("chat_messages").select("tool_use, created_at").eq("owner_id", owner.id).not("tool_use", "is", null).gte("created_at", weekAgo).limit(2000),
     // Sahibin API tüketimi — son DAYS gün usage JSONB satırları.
     sb.from("chat_messages").select("usage").eq("owner_id", owner.id).not("usage", "is", null).gte("created_at", weekAgo).limit(2000),
+    // Won leads sold_amount_tl — Recla'nın getirdiği gerçek gelir.
+    sb.from("leads").select("sold_amount_tl, updated_at").eq("owner_id", owner.id).eq("status", "won").not("sold_amount_tl", "is", null),
   ]);
   // Group leads by status
   const buckets = {};
@@ -3296,6 +3302,17 @@ async function showReportsSheet(rangeDays){
   const lost = buckets.lost || 0;
   const winRate = (won + lost) > 0 ? Math.round((won / (won + lost)) * 100) : 0;
 
+  // Recla'nın getirdiği gerçek gelir (won + sold_amount_tl).
+  // Son DAYS gün penceresinde won olanlar + tüm zaman toplamı.
+  let revenueWindowTl = 0;
+  let revenueAllTimeTl = 0;
+  for (const r of (wonAmounts.data || [])) {
+    const amt = typeof r.sold_amount_tl === 'number' ? r.sold_amount_tl : 0;
+    revenueAllTimeTl += amt;
+    if (r.updated_at && new Date(r.updated_at).toISOString() >= weekAgo) revenueWindowTl += amt;
+  }
+  const wonWithAmountCount = (wonAmounts.data || []).length;
+
   // Sahibin API maliyeti (Anthropic) — son DAYS gün, USD
   let costUsd = 0;
   let inputTokens = 0;
@@ -3404,6 +3421,17 @@ async function showReportsSheet(rangeDays){
       <div class="rc-rep__section-title">Lead durumu</div>
       ${leadRows || `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "Kadıköy'de tavukçu ara" deyin.</div>`}
     </div>
+    ${revenueAllTimeTl > 0 ? `
+      <div class="rc-rep__section">
+        <div class="rc-rep__section-title">🏆 Recla geliri (gerçek satışlar)</div>
+        <div class="rc-rep__grid">
+          <div class="rc-rep__stat"><div class="rc-rep__stat-n">${Math.round(revenueWindowTl).toLocaleString('tr-TR')} TL</div><div class="rc-rep__stat-l">son ${DAYS}g</div></div>
+          <div class="rc-rep__stat"><div class="rc-rep__stat-n">${Math.round(revenueAllTimeTl).toLocaleString('tr-TR')} TL</div><div class="rc-rep__stat-l">tüm zaman</div></div>
+          <div class="rc-rep__stat"><div class="rc-rep__stat-n">${wonWithAmountCount}</div><div class="rc-rep__stat-l">kayıtlı satış</div></div>
+        </div>
+        <div class="rc-set__hint">Won status'a geçerken girilen tutarların toplamı. Lead detayından düzenlenebilir.</div>
+      </div>
+    ` : ''}
     <div class="rc-rep__section">
       <div class="rc-rep__section-title">
         🧠 Reader Claud aktivitesi
@@ -3858,7 +3886,7 @@ async function showCustomersSheet(){
     body.innerHTML = `<div class="rc-ds__loading">Yükleniyor…</div>`;
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     const { data: lead } = await sb.from('leads')
-      .select('id, business_name, segment, score, status, phone, whatsapp, email, district, source, created_at, website, score_reasoning, raw, notes')
+      .select('id, business_name, segment, score, status, phone, whatsapp, email, district, source, created_at, website, score_reasoning, raw, notes, sold_amount_tl')
       .eq('id', leadId).eq('owner_id', owner.id).maybeSingle();
     if (!lead) { body.innerHTML = `<div class="rc-rep__empty">Lead bulunamadı.</div>`; return; }
     // Google Places raw verisinden zengin bilgi çek (varsa)
@@ -3900,6 +3928,7 @@ async function showCustomersSheet(){
         <div class="rc-ld__meta">${esc(statusLabel[lead.status] || lead.status)} · ${esc(lead.segment || '—')} · score ${lead.score ?? 0}${rating ? ` · ⭐ ${rating.toFixed(1)}${reviews ? ` (${reviews})` : ''}` : ''}</div>
         ${address ? `<div class="rc-ld__addr">📍 ${esc(address)}</div>` : (lead.district ? `<div class="rc-ld__addr">📍 ${esc(lead.district)}</div>` : '')}
         ${lead.score_reasoning ? `<div class="rc-ld__why">${esc(lead.score_reasoning)}</div>` : ''}
+        ${lead.status === 'won' && lead.sold_amount_tl ? `<div class="rc-ld__sold">🏆 Satış: <b>${Number(lead.sold_amount_tl).toLocaleString('tr-TR')} TL</b> <button class="rc-ld__sold-edit" data-edit-sold type="button">düzenle</button></div>` : ''}
         <div class="rc-ld__actions-row">
           ${phoneClean ? `<a class="rc-ld__act" href="tel:${esc(phoneClean)}">📞 Ara</a>` : ''}
           ${waUrl ? `<a class="rc-ld__act" href="${esc(waUrl)}" target="_blank" rel="noopener" title="${lastOutText ? 'Son draft mesaj hazır' : ''}">💬 WhatsApp${lastOutText ? ' ✎' : ''}</a>` : ''}
@@ -3977,10 +4006,36 @@ async function showCustomersSheet(){
         const newStatus = chip.dataset.status;
         if (newStatus === lead.status) return; // no-op
         chip.disabled = true;
-        const { error } = await sb.from('leads').update({ status: newStatus }).eq('id', leadId).eq('owner_id', owner.id);
+        const update = { status: newStatus };
+        // Won'a geçişte gerçek satış tutarını sor — ROI hesabı için.
+        if (newStatus === 'won') {
+          const amountStr = prompt(`"${(lead.business_name || 'Lead')}" kazanıldı. Satış tutarı (TL)?\n(boş geçilirse atlanır, sonra düzenlenebilir)`, '');
+          if (amountStr !== null && amountStr.trim()) {
+            const cleaned = amountStr.replace(/[^\d.,]/g, '').replace(',', '.');
+            const n = parseFloat(cleaned);
+            if (Number.isFinite(n) && n > 0) update.sold_amount_tl = Math.round(n * 100) / 100;
+          }
+        }
+        const { error } = await sb.from('leads').update(update).eq('id', leadId).eq('owner_id', owner.id);
         if (error) { rcToast('Durum güncellenemedi: ' + error.message, 'error'); chip.disabled = false; }
-        else { rcToast(`Durum: ${statusLabel[newStatus] || newStatus}`, 'success'); renderLeadDetail(leadId); }
+        else {
+          const extra = update.sold_amount_tl ? ` · ${update.sold_amount_tl.toLocaleString('tr-TR')} TL` : '';
+          rcToast(`Durum: ${statusLabel[newStatus] || newStatus}${extra}`, 'success');
+          renderLeadDetail(leadId);
+        }
       });
+    });
+    // Satış tutarını düzenle
+    body.querySelector('[data-edit-sold]')?.addEventListener('click', async () => {
+      const cur = lead.sold_amount_tl != null ? String(lead.sold_amount_tl) : '';
+      const v = prompt('Yeni satış tutarı (TL, boş geç → kaldır):', cur);
+      if (v === null) return;
+      const cleaned = v.trim().replace(/[^\d.,]/g, '').replace(',', '.');
+      const n = cleaned ? parseFloat(cleaned) : null;
+      const newAmt = (n != null && Number.isFinite(n) && n > 0) ? Math.round(n * 100) / 100 : null;
+      const { error } = await sb.from('leads').update({ sold_amount_tl: newAmt }).eq('id', leadId).eq('owner_id', owner.id);
+      if (error) rcToast('Tutar güncellenemedi: ' + error.message, 'error');
+      else { rcToast(newAmt ? `Tutar: ${newAmt.toLocaleString('tr-TR')} TL` : 'Tutar kaldırıldı', 'success'); renderLeadDetail(leadId); }
     });
     // Lead sil — onay sonrası DB'den kaldır, listeye dön.
     body.querySelector('[data-lead-delete]')?.addEventListener('click', async (e) => {
