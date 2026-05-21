@@ -7853,6 +7853,12 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   #rc-drawer .rc-d-avatar{width:32px;height:32px;background:var(--ink);color:var(--bg);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0;font-family:'Inter',sans-serif}
   #rc-drawer .rc-d-uinfo{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
   #rc-drawer .rc-d-uname{font-weight:600;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Inter',sans-serif}
+  #rc-drawer .rc-d-uname-row{display:flex;align-items:center;gap:6px;min-width:0}
+  #rc-drawer .rc-d-uname-row .rc-d-uname{flex:1;min-width:0}
+  #rc-drawer .rc-d-uplan{flex-shrink:0;font:700 9.5px/1 'Inter',sans-serif;letter-spacing:.06em;padding:2px 6px;border-radius:99px;background:var(--ink);color:var(--bg);font-family:'Inter',sans-serif}
+  #rc-drawer .rc-d-uplan[data-plan="pro"]{background:var(--gold,#B8893A);color:#fff}
+  #rc-drawer .rc-d-uplan[data-plan="business"]{background:#1d6b3a;color:#fff}
+  #rc-drawer .rc-d-uplan[hidden]{display:none}
   #rc-drawer .rc-d-uemail{font-size:11px;color:var(--muted,#888);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Inter',sans-serif}
   #rc-drawer .rc-d-newscan{background:var(--accent);color:var(--bg);border:0;border-radius:99px;padding:12px 16px;font:600 13px/1 'Inter',system-ui,sans-serif;cursor:pointer;font-family:inherit}
   #rc-drawer .rc-d-newscan:hover{background:rgba(232,218,198,0.85)}
@@ -7921,7 +7927,10 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       <button class="rc-d-user" id="rc-d-user" type="button">
         <span class="rc-d-avatar" id="rc-d-avatar">U</span>
         <span class="rc-d-uinfo">
-          <span class="rc-d-uname" id="rc-d-uname">Misafir</span>
+          <span class="rc-d-uname-row">
+            <span class="rc-d-uname" id="rc-d-uname">Misafir</span>
+            <span class="rc-d-uplan" id="rc-d-uplan" hidden></span>
+          </span>
           <span class="rc-d-uemail" id="rc-d-uemail">Google ile giriş →</span>
         </span>
       </button>
@@ -8212,6 +8221,19 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       const { data: { user } } = await R.supabase.auth.getUser();
       uname.textContent = R.owner.business_name || 'Kullanıcı';
       uemail.textContent = user?.email || '● LIVE';
+      // Plan rozeti: classic/pro/business
+      const planChip = document.getElementById('rc-d-uplan');
+      if (planChip) {
+        const planMap = { free: 'CLASSIC', pro: 'PRO', business: 'BUSINESS' };
+        const p = planMap[R.owner.plan] || null;
+        if (p) {
+          planChip.textContent = p;
+          planChip.dataset.plan = R.owner.plan || 'free';
+          planChip.hidden = false;
+        } else {
+          planChip.hidden = true;
+        }
+      }
       // Google OAuth picture URL varsa avatar olarak göster, yoksa harf chip
       const picUrl = user?.user_metadata?.picture || user?.user_metadata?.avatar_url || null;
       if (picUrl) {
