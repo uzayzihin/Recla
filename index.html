@@ -2368,11 +2368,27 @@ async function loadSessionIntoHome(sessionId){
       // çalışıyor. Kullanıcının browser tab'ı kapansa bile edge function çalışır
       // ve plan_ready geldiğinde bu mesaj UPDATE edilir → realtime subscribe
       // yeniden render eder. Kullanıcıya net mesaj: 'devam ediyor, bekleyin'.
-      if (planTr && planTr.plan_pending && !planPayload) {
-        const note = document.createElement("div");
-        note.className = "rc-bub rc-a rc-pending";
-        note.innerHTML = `<span class="rc-pending__word">Reader Claud düşünüyor…</span><span class="rc-pending__meta"> · arkaplanda devam ediyor</span>`;
-        stream.appendChild(note);
+      //
+      // Pill'i SADECE EN SON pending mesajda göster + 10dk'dan eskiyse atla
+      // (donmuş/yarım kalmış stale state). Aynı session'da birden fazla
+      // pending olursa duplicate pill'leri engelle.
+      if (planTr && planTr.plan_pending && !planPayload && !planTr.plan_timeout) {
+        const startedRaw = planTr.plan_pending?.started_at || m.created_at;
+        const ageMs = startedRaw ? (Date.now() - new Date(startedRaw).getTime()) : Infinity;
+        const isStale = ageMs > 10 * 60 * 1000;
+        const existingPill = stream.querySelector('.rc-pending');
+        if (!isStale && !existingPill) {
+          const note = document.createElement("div");
+          note.className = "rc-bub rc-a rc-pending";
+          note.innerHTML = `<span class="rc-pending__word">Reader Claud düşünüyor…</span><span class="rc-pending__meta"> · arkaplanda devam ediyor</span>`;
+          stream.appendChild(note);
+        } else if (isStale && !existingPill) {
+          // Donmuş — sahibi "yeniden başlat" diye uyaran error bubble.
+          const errNote = document.createElement("div");
+          errNote.className = "rc-bub rc-a rc-pending";
+          errNote.innerHTML = `<span class="rc-pending__word">⚠ Plan üretimi yarıda kaldı (donmuş onboard).</span><span class="rc-pending__meta"> Yeniden başlatabilirsiniz.</span>`;
+          stream.appendChild(errNote);
+        }
       }
     }
     // Eski session yüklemesinde en üste scroll — sahip kendi mesajıyla
@@ -7298,6 +7314,17 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   // Hızlı komutlar — composer'a uzun direktif yazıp auto-submit.
   drawer.querySelectorAll('[data-rc-d-quick]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      // Guard: plan henüz onaylanmamışsa (owner.icp boş) quick command
+      // onboard endpoint'ine düşer, anlamsız state oluşur. Sahibi iş
+      // tanımına yönlendir.
+      const R = window.RECLA;
+      if (!R?.owner?.icp || !String(R.owner.icp).trim()) {
+        rcToast("Önce iş tanımını gir + planı onayla. Hızlı komutlar plan onayından sonra çalışır.", 'info', { duration: 4500 });
+        close();
+        if (typeof window.showScreen === 'function') window.showScreen('home');
+        document.getElementById('composerInput')?.focus();
+        return;
+      }
       const k = btn.dataset.rcDQuick;
       let prompt = '';
       if (k === 'leads') {
