@@ -1277,6 +1277,8 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-cust__toolbar{display:flex;gap:6px;margin-bottom:10px}
 #rc-drawer-sheet .rc-cust__search{flex:1;padding:8px 10px;border:1px solid var(--hairline-2);border-radius:9px;background:var(--surface);font:400 13px 'Inter',sans-serif;color:var(--ink);font-family:inherit}
 #rc-drawer-sheet .rc-cust__search:focus{outline:none;border-color:var(--ink)}
+#rc-drawer-sheet .rc-cust__sort{padding:8px 10px;border:1px solid var(--hairline-2);border-radius:9px;background:var(--surface);font:500 12px 'Inter',sans-serif;color:var(--ink);font-family:inherit;cursor:pointer}
+#rc-drawer-sheet .rc-cust__sort:focus{outline:none;border-color:var(--ink)}
 #rc-drawer-sheet .rc-cust__csv{background:var(--surface);border:1px solid var(--hairline-2);color:var(--ink);padding:8px 12px;border-radius:9px;font:600 12px 'Inter',sans-serif;cursor:pointer;font-family:inherit;letter-spacing:.04em}
 #rc-drawer-sheet .rc-cust__csv:hover{background:var(--surface-2);border-color:var(--ink)}
 #rc-drawer-sheet .rc-cust__chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
@@ -3534,6 +3536,7 @@ async function showCustomersSheet(){
   // UI state persisted across re-renders within a single sheet session.
   let filterStatus = 'all';
   let filterQuery  = '';
+  let sortMode     = 'updated_desc'; // updated_desc|updated_asc|score_desc|score_asc|sold_desc|name_asc
   const selected = new Set();
 
   async function renderList(){
@@ -3555,6 +3558,16 @@ async function showCustomersSheet(){
       }
       return true;
     });
+    // Client-side sort (sortMode değişince re-render zaten tetiklenir)
+    const sortCmp = {
+      updated_desc: (a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''),
+      updated_asc:  (a, b) => (a.updated_at || '').localeCompare(b.updated_at || ''),
+      score_desc:   (a, b) => (b.score ?? 0) - (a.score ?? 0),
+      score_asc:    (a, b) => (a.score ?? 0) - (b.score ?? 0),
+      sold_desc:    (a, b) => (b.sold_amount_tl ?? 0) - (a.sold_amount_tl ?? 0),
+      name_asc:     (a, b) => (a.business_name || '').localeCompare(b.business_name || '', 'tr'),
+    };
+    filtered.sort(sortCmp[sortMode] || sortCmp.updated_desc);
 
     // Build per-status filter chips with live counts. "all" is sticky default.
     const statusCounts = { all: (leads || []).length };
@@ -3615,6 +3628,14 @@ async function showCustomersSheet(){
     body.innerHTML = `
       <div class="rc-cust__toolbar">
         <input class="rc-cust__search" data-search type="search" placeholder="İşletme adı, segment, ilçe ara…" value="${(filterQuery || '').replace(/"/g, '&quot;')}" />
+        <select class="rc-cust__sort" data-sort title="Sıralama">
+          <option value="updated_desc"${sortMode === 'updated_desc' ? ' selected' : ''}>Son hareket ↓</option>
+          <option value="updated_asc"${sortMode === 'updated_asc' ? ' selected' : ''}>Son hareket ↑</option>
+          <option value="score_desc"${sortMode === 'score_desc' ? ' selected' : ''}>Skor ↓</option>
+          <option value="score_asc"${sortMode === 'score_asc' ? ' selected' : ''}>Skor ↑</option>
+          <option value="sold_desc"${sortMode === 'sold_desc' ? ' selected' : ''}>Satış tutarı ↓</option>
+          <option value="name_asc"${sortMode === 'name_asc' ? ' selected' : ''}>İsim A-Z</option>
+        </select>
         <button class="rc-cust__csv" data-export type="button" title="CSV olarak indir">CSV</button>
       </div>
       ${selected.size > 0 ? `
@@ -3682,6 +3703,10 @@ async function showCustomersSheet(){
         dt = setTimeout(() => { filterQuery = searchEl.value; renderList(); }, 250);
       });
     }
+    body.querySelector('[data-sort]')?.addEventListener('change', (e) => {
+      sortMode = e.target.value;
+      renderList();
+    });
     // Tümünü seç / kaldır — sadece filtrelenmiş leadlere etki eder.
     body.querySelector('[data-select-all]')?.addEventListener('click', () => {
       const allOn = filtered.every(l => selected.has(l.id));
