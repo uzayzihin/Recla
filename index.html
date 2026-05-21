@@ -3563,17 +3563,49 @@ async function showReportsSheet(rangeDays){
       ${leadRows || `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "Kadıköy'de tavukçu ara" deyin.</div>`}
     </div>
     ${topMessagesHtml}
-    ${revenueAllTimeTl > 0 ? `
-      <div class="rc-rep__section">
-        <div class="rc-rep__section-title">🏆 Recla geliri (gerçek satışlar)</div>
-        <div class="rc-rep__grid">
-          <div class="rc-rep__stat"><div class="rc-rep__stat-n">${Math.round(revenueWindowTl).toLocaleString('tr-TR')} TL</div><div class="rc-rep__stat-l">son ${DAYS}g</div></div>
-          <div class="rc-rep__stat"><div class="rc-rep__stat-n">${Math.round(revenueAllTimeTl).toLocaleString('tr-TR')} TL</div><div class="rc-rep__stat-l">tüm zaman</div></div>
-          <div class="rc-rep__stat"><div class="rc-rep__stat-n">${wonWithAmountCount}</div><div class="rc-rep__stat-l">kayıtlı satış</div></div>
+    ${revenueAllTimeTl > 0 ? (() => {
+      // Daily revenue bucket'ları - son DAYS gün
+      const dailyRev = new Array(DAYS).fill(0);
+      const todayMid = new Date(); todayMid.setHours(0, 0, 0, 0);
+      for (const r of (wonAmounts.data || [])) {
+        const amt = typeof r.sold_amount_tl === 'number' ? r.sold_amount_tl : 0;
+        if (!amt || !r.updated_at) continue;
+        const d = new Date(r.updated_at); d.setHours(0, 0, 0, 0);
+        const diff = Math.round((todayMid - d) / 86400000);
+        if (diff < 0 || diff >= DAYS) continue;
+        dailyRev[DAYS - 1 - diff] += amt;
+      }
+      const maxRev = Math.max(1, ...dailyRev);
+      const w = DAYS === 7 ? 36 : (DAYS === 30 ? 10 : 4);
+      const svgW = w * DAYS + 16;
+      const chartH = 56, padTop = 4;
+      // Line path
+      const points = dailyRev.map((v, i) => {
+        const x = 8 + i * w + w / 2;
+        const y = padTop + chartH - (v / maxRev) * chartH;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      const linePath = `M ${points.join(' L ')}`;
+      const fillPath = `M 8 ${padTop + chartH} L ${points.join(' L ')} L ${(8 + (DAYS - 1) * w + w / 2).toFixed(1)} ${padTop + chartH} Z`;
+      return `
+        <div class="rc-rep__section">
+          <div class="rc-rep__section-title">🏆 Recla geliri (gerçek satışlar)</div>
+          <div class="rc-rep__grid">
+            <div class="rc-rep__stat"><div class="rc-rep__stat-n">${Math.round(revenueWindowTl).toLocaleString('tr-TR')} TL</div><div class="rc-rep__stat-l">son ${DAYS}g</div></div>
+            <div class="rc-rep__stat"><div class="rc-rep__stat-n">${Math.round(revenueAllTimeTl).toLocaleString('tr-TR')} TL</div><div class="rc-rep__stat-l">tüm zaman</div></div>
+            <div class="rc-rep__stat"><div class="rc-rep__stat-n">${wonWithAmountCount}</div><div class="rc-rep__stat-l">kayıtlı satış</div></div>
+          </div>
+          <div class="rc-rep__chart" style="margin-top:8px">
+            <svg viewBox="0 0 ${svgW} ${chartH + padTop + 4}" class="rc-rep__chart-svg" role="img" aria-label="Günlük gelir trendi">
+              <path d="${fillPath}" fill="rgba(29,107,58,0.18)" stroke="none"/>
+              <path d="${linePath}" fill="none" stroke="#1d6b3a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+              ${points.map((p, i) => dailyRev[i] > 0 ? `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="2.5" fill="#1d6b3a"/>` : '').join('')}
+            </svg>
+          </div>
+          <div class="rc-set__hint">Won status'a geçerken girilen tutarların günlük toplamı. Lead detayından düzenlenebilir.</div>
         </div>
-        <div class="rc-set__hint">Won status'a geçerken girilen tutarların toplamı. Lead detayından düzenlenebilir.</div>
-      </div>
-    ` : ''}
+      `;
+    })() : ''}
     <div class="rc-rep__section">
       <div class="rc-rep__section-title">
         🧠 Reader Claud aktivitesi
