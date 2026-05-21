@@ -2671,39 +2671,97 @@ Deno.serve(async (req) => {
       const provided = req.headers.get("x-cron-secret");
       if (!cronSecret) return err("CRON_SECRET env not configured", 503);
       if (provided !== cronSecret) return err("invalid cron secret", 401);
+      const live = !!body?.live; // body.live=true → gerçek draft oluştur
       const admin = createClient(SUPABASE_URL, SERVICE_KEY);
       const thirtyDaysAgo = new Date(Date.now() - 30 * 86400 * 1000).toISOString();
       const threeDaysAgo = new Date(Date.now() - 3 * 86400 * 1000).toISOString();
       const sevenDaysAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
       const { data: owners } = await admin
         .from("owners")
-        .select("id, business_name, plan")
+        .select("id, business_name, plan, product_name, icp, tone, channels(id, type, status, active)")
         .gte("last_active_at", thirtyDaysAgo)
         .limit(500);
       const breakdown: any[] = [];
       let totalStale = 0;
+      let totalDraftsCreated = 0;
+      let totalBatchesCreated = 0;
       for (const o of (owners || [])) {
         const { data: stale } = await admin
           .from("leads")
-          .select("id, business_name, updated_at")
+          .select("id, business_name, segment, district, email, phone, updated_at")
           .eq("owner_id", o.id)
           .in("status", ["reached", "queued"])
           .lte("updated_at", threeDaysAgo)
           .gte("updated_at", sevenDaysAgo)
           .limit(10);
         const cnt = (stale || []).length;
-        if (cnt > 0) {
-          breakdown.push({ owner_id: o.id, business_name: o.business_name, stale_count: cnt, lead_ids: stale.map(l => l.id) });
-          totalStale += cnt;
+        if (cnt === 0) continue;
+        totalStale += cnt;
+        const summary: any = { owner_id: o.id, business_name: o.business_name, stale_count: cnt, lead_ids: stale!.map((l: any) => l.id) };
+        if (live) {
+          // Aktif kanal seç — email öncelikli (en yaygın, en güvenli).
+          const channels = Array.isArray(o.channels) ? o.channels : [];
+          const emailChan = channels.find((c: any) => c.type === "email" && c.status === "connected" && c.active !== false);
+          if (!emailChan) {
+            summary.skipped = "no_email_channel";
+            breakdown.push(summary);
+            continue;
+          }
+          // Batch oluştur
+          const { data: batch, error: batchErr } = await admin.from("batches").insert({
+            owner_id: o.id,
+            channel_id: emailChan.id,
+            name: `Otomatik takip (${new Date().toLocaleDateString("tr-TR")})`,
+            status: "awaiting_approval",
+          }).select("id").single();
+          if (batchErr || !batch) { summary.error = batchErr?.message; breakdown.push(summary); continue; }
+          totalBatchesCreated++;
+          let drafts = 0;
+          for (const l of stale!) {
+            // Reader Claud kısa Anthropic call — 1 paragraf takip mesajı
+            try {
+              const sys = `Sen Reader Claud'sun. Bir lead 3+ gündür cevapsız bekliyor. Kısa, somut takip mesajı yaz — max 4 cümle, selam tekrarı YOK, yeni bir açı (eksik bilgi / yeni fiyat / yeni özellik / hatırlatıcı / soruyla bitir). Mail formunda. Subject yok, sadece body.`;
+              const userMsg = `Lead: "${l.business_name ?? "?"}" · segment ${l.segment ?? "—"} · ${l.district ?? "—"} · ${l.email ? "email " + l.email : "no email"}\nİşletme: ${o.business_name ?? "—"} · ürün: ${o.product_name ?? o.icp ?? "—"} · ton: ${o.tone ?? "samimi"}`;
+              const resp = await anthropic.messages.create({
+                model: MODEL_LIGHT,
+                max_tokens: 400,
+                system: [
+                  { type: "text", text: sys, cache_control: { type: "ephemeral" } },
+                ],
+                messages: [{ role: "user", content: userMsg }],
+              });
+              const txt = (resp.content || [])
+                .filter((b: any) => b.type === "text")
+                .map((b: any) => b.text || "").join("").trim();
+              if (txt && txt.length > 20) {
+                await admin.from("messages").insert({
+                  owner_id: o.id,
+                  lead_id: l.id,
+                  channel_id: emailChan.id,
+                  batch_id: batch.id,
+                  direction: "out",
+                  content: txt.slice(0, 4000),
+                  status: "pending",
+                });
+                drafts++;
+              }
+            } catch (_) { /* skip lead, continue */ }
+          }
+          totalDraftsCreated += drafts;
+          summary.drafts_created = drafts;
+          summary.batch_id = batch.id;
         }
+        breakdown.push(summary);
       }
       return json({
         ok: true,
+        live,
         scanned_owners: (owners || []).length,
         owners_with_stale: breakdown.length,
         total_stale_leads: totalStale,
+        total_drafts_created: totalDraftsCreated,
+        total_batches_created: totalBatchesCreated,
         breakdown,
-        note: "Dry-run scaffold. Reader Claud auto-draft v2'de eklenecek.",
       });
     }
 
