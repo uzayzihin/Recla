@@ -3275,7 +3275,7 @@ async function showReportsSheet(rangeDays){
     // Sahibin API tüketimi — son DAYS gün usage JSONB satırları.
     sb.from("chat_messages").select("usage").eq("owner_id", owner.id).not("usage", "is", null).gte("created_at", weekAgo).limit(2000),
     // Won leads sold_amount_tl — Recla'nın getirdiği gerçek gelir.
-    sb.from("leads").select("sold_amount_tl, updated_at, won_from_message_id").eq("owner_id", owner.id).eq("status", "won"),
+    sb.from("leads").select("sold_amount_tl, updated_at, won_from_message_id, segment").eq("owner_id", owner.id).eq("status", "won"),
     // Reader Claud feedback: son DAYS gün içinde 👍/👎 işaretlenmiş cevaplar.
     sb.from("chat_messages").select("meta").eq("owner_id", owner.id).eq("role", "assistant").not("meta->feedback", "is", null).gte("created_at", weekAgo).limit(500),
   ]);
@@ -3421,6 +3421,35 @@ async function showReportsSheet(rangeDays){
     if (r.won_from_message_id) wonMessageIds.add(r.won_from_message_id);
   }
   const wonWithAmountCount = (wonAmounts.data || []).filter(r => typeof r.sold_amount_tl === 'number' && r.sold_amount_tl > 0).length;
+
+  // Segment breakdown — hangi sektörden ne kadar revenue?
+  const segRev = {};
+  for (const r of (wonAmounts.data || [])) {
+    const amt = typeof r.sold_amount_tl === 'number' ? r.sold_amount_tl : 0;
+    if (!amt) continue;
+    const seg = (r.segment || '—').trim() || '—';
+    segRev[seg] = (segRev[seg] || 0) + amt;
+  }
+  const segEntries = Object.entries(segRev).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const segMax = Math.max(1, ...segEntries.map(([, v]) => v));
+  let segHtml = '';
+  if (segEntries.length > 0) {
+    segHtml = `
+      <div class="rc-rep__section">
+        <div class="rc-rep__section-title">📊 Segment başına gelir</div>
+        ${segEntries.map(([k, v]) => `
+          <div class="rc-rep__chrow">
+            <div class="rc-rep__chrow-head">
+              <span class="rc-rep__chrow-k">${String(k).replace(/[<>&]/g,'')}</span>
+              <span class="rc-rep__chrow-v">${Math.round(v).toLocaleString('tr-TR')} TL</span>
+            </div>
+            <div class="rc-rep__chrow-bar"><div class="rc-rep__chrow-fill" style="width:${Math.round((v / segMax) * 100)}%;background:#1d6b3a"></div></div>
+          </div>
+        `).join('')}
+        <div class="rc-set__hint">Reader Claud'a 'en kazandıran segmentte 20 lead daha bul' diyebilirsiniz.</div>
+      </div>
+    `;
+  }
 
   // En başarılı mesaj template — won_from_message_id'lerin content'lerini çek
   let topMessagesHtml = '';
@@ -3568,6 +3597,7 @@ async function showReportsSheet(rangeDays){
       <div class="rc-rep__section-title">Lead durumu</div>
       ${leadRows || `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "Kadıköy'de tavukçu ara" deyin.</div>`}
     </div>
+    ${segHtml}
     ${topMessagesHtml}
     ${revenueAllTimeTl > 0 ? (() => {
       // Daily revenue bucket'ları - son DAYS gün
