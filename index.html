@@ -910,6 +910,9 @@ input{outline:none}
 .rc-welcome__team-label { font: 600 12.5px/1.2 'Inter',sans-serif; color: var(--ink); }
 .rc-welcome__team-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .rc-welcome__team-tag { display: inline-block; background: var(--gold,#B8893A); color: #fff; font: 700 10.5px/1 'Inter',sans-serif; padding: 3px 7px; border-radius: 5px; letter-spacing: .03em; }
+.rc-welcome__empty-hot { padding: 9px 11px; background: var(--surface); border: 1px dashed var(--hairline-2); border-radius: 9px; margin-bottom: 12px; font: 500 12.5px/1.4 'Inter',sans-serif; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rc-welcome__empty-cta { background: none; border: 0; color: var(--gold,#B8893A); font: 600 12.5px/1.2 'Inter',sans-serif; font-family: inherit; cursor: pointer; padding: 0; text-decoration: underline dotted; }
+.rc-welcome__empty-cta:hover { color: var(--ink); }
 .rc-welcome__group-title { font: 600 10.5px/1.2 'Inter',sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 8px 0 6px; }
 .rc-welcome__chip { background: var(--surface-2); color: var(--ink); border: 1px solid var(--hairline-2); border-radius: 10px; padding: 7px 11px; font: 500 12.5px/1.2 'Inter',sans-serif; font-family: inherit; cursor: pointer; transition: background .15s, transform .1s, border-color .15s; }
 .rc-welcome__chip:hover { background: var(--accent-soft); }
@@ -6852,6 +6855,18 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                   </button>
                 `;
               }
+              // Hot leads yoksa ama lead var → boş state hint (sahibi
+              // hangi aksiyona yöneltsin). En az 3 lead şartı (funnel
+              // göstergesi gibi).
+              if ((!hotLeads || hotLeads.length === 0) && Array.isArray(allLeads) && allLeads.length >= 3) {
+                const repliedCount = allLeads.filter(l => l.status === 'replied' || l.status === 'in_conversation' || l.status === 'booked').length;
+                const reachedCount = allLeads.filter(l => l.status === 'reached' || l.status === 'queued').length;
+                if (repliedCount === 0 && reachedCount > 0) {
+                  hotLeadsHtml = `<div class="rc-welcome__empty-hot">⏳ Cevap bekleyen ${reachedCount} lead var, henüz sıcak fırsat yok. <button class="rc-welcome__empty-cta" data-followup-empty type="button">Takip mesajı yazdır →</button></div>`;
+                } else if (reachedCount === 0) {
+                  hotLeadsHtml = `<div class="rc-welcome__empty-hot">📤 Hiç lead'e ulaşılmamış. <button class="rc-welcome__empty-cta" data-batch-empty type="button">İlk batch'i hazırla →</button></div>`;
+                }
+              }
               if (Array.isArray(hotLeads) && hotLeads.length > 0) {
                 const statusLabel = { replied: 'cevap geldi', in_conversation: 'görüşüyor', booked: 'randevu' };
                 const escAttr = (s) => String(s ?? '').replace(/"/g, '&quot;');
@@ -7032,6 +7047,25 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               const formEl = document.getElementById('rc-comp');
               if (composer && formEl) {
                 composer.value = `Plan'daki lazer focus tag'leriyle Agentic Team kur ve şimdi çalıştır: ${tags}. Her tag için 1 cümle ne araştıracak/yapacak. Sonuçları aynı planın parçası olarak koordine et, kullanıcı bekliyor.`;
+                composer.focus();
+                setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 100);
+              }
+            });
+            // Empty hot states CTA — sahip aksiyona zorlanır.
+            welcome.querySelector('[data-followup-empty]')?.addEventListener('click', () => {
+              const composer = document.getElementById('composerInput');
+              const formEl = document.getElementById('rc-comp');
+              if (composer && formEl) {
+                composer.value = `Ulaşılmış ama cevap gelmemiş lead'ler için kısa takip mesajları yaz. Her birine BİREYSEL açı (önceki mesajda eksik kalan fiyat/özellik/garanti, ya da yeni bir sebep). Onay kuyruğuna bırak.`;
+                composer.focus();
+                setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 100);
+              }
+            });
+            welcome.querySelector('[data-batch-empty]')?.addEventListener('click', () => {
+              const composer = document.getElementById('composerInput');
+              const formEl = document.getElementById('rc-comp');
+              if (composer && formEl) {
+                composer.value = `En sıcak 10 lead'i bul (skor + iletişim bilgisi + segment uyumu) ve her birine ilk açılış mesajı taslığı çıkar. Onay kuyruğuna bırak.`;
                 composer.focus();
                 setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 100);
               }
