@@ -901,6 +901,11 @@ input{outline:none}
 .rc-welcome__hot-name { font: 600 13px/1.2 'Inter',sans-serif; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rc-welcome__hot-meta { font: 500 11.5px/1 'Inter',sans-serif; color: var(--muted); white-space: nowrap; }
 .rc-welcome__hot-score { background: var(--gold,#B8893A); color: #fff; font: 700 11px/1 'Inter',sans-serif; padding: 4px 8px; border-radius: 99px; font-variant-numeric: tabular-nums; min-width: 26px; text-align: center; }
+.rc-welcome__team { display: flex; flex-direction: column; gap: 6px; width: 100%; background: color-mix(in srgb, var(--gold,#B8893A) 8%, var(--surface)); border: 1px solid var(--gold,#B8893A); color: var(--ink); padding: 9px 11px; border-radius: 9px; margin-bottom: 12px; cursor: pointer; font-family: inherit; text-align: left; transition: background .15s; }
+.rc-welcome__team:hover { background: color-mix(in srgb, var(--gold,#B8893A) 18%, var(--surface)); }
+.rc-welcome__team-label { font: 600 12.5px/1.2 'Inter',sans-serif; color: var(--ink); }
+.rc-welcome__team-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.rc-welcome__team-tag { display: inline-block; background: var(--gold,#B8893A); color: #fff; font: 700 10.5px/1 'Inter',sans-serif; padding: 3px 7px; border-radius: 5px; letter-spacing: .03em; }
 .rc-welcome__group-title { font: 600 10.5px/1.2 'Inter',sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 8px 0 6px; }
 .rc-welcome__chip { background: var(--surface-2); color: var(--ink); border: 1px solid var(--hairline-2); border-radius: 10px; padding: 7px 11px; font: 500 12.5px/1.2 'Inter',sans-serif; font-family: inherit; cursor: pointer; transition: background .15s, transform .1s, border-color .15s; }
 .rc-welcome__chip:hover { background: var(--accent-soft); }
@@ -6530,6 +6535,21 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 // Plan'daki günlük gönderim hedefi için meta çek.
                 sb3.from('owners').select('meta').eq('id', owner.id).maybeSingle().then(r => ({ data: r.data })),
               ]);
+              // Plan'daki focus_tags (Agentic Team) — chip strip + tek tık başlat.
+              const planFocusTags = Array.isArray(ownerMeta?.meta?.recla_plan?.focus_tags)
+                ? ownerMeta.meta.recla_plan.focus_tags.map(t => String(t || '').replace(/\s+/g, '').toUpperCase().slice(0, 10)).filter(Boolean).slice(0, 6)
+                : [];
+              let teamHtml = '';
+              if (planFocusTags.length >= 3) {
+                const tagList = planFocusTags.join(', ');
+                const escAttr = (s) => String(s ?? '').replace(/"/g, '&quot;');
+                teamHtml = `
+                  <button class="rc-welcome__team" data-team-go data-tags="${escAttr(tagList)}" type="button">
+                    <span class="rc-welcome__team-label">🐜 Takım hazır — tek tık başlat</span>
+                    <span class="rc-welcome__team-tags">${planFocusTags.map(t => `<span class="rc-welcome__team-tag">${(t || '').replace(/[<>&]/g,'')}</span>`).join('')}</span>
+                  </button>
+                `;
+              }
               // Haftalık iş hızı: plan.channels[].daily_volume topla × 7 = hedef.
               const planChans = ownerMeta?.meta?.recla_plan?.channels;
               let weeklyTarget = 0;
@@ -6636,6 +6656,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               ${pipelineHtml}
               ${hotLeadsHtml}
               ${followupAlert}
+              ${teamHtml}
               <div class="rc-welcome__group-title">Hızlı aksiyon</div>
               <div class="rc-welcome__chips">
                 <button class="rc-welcome__chip rc-welcome__chip--action" data-action="approvals">📤 Onay kuyruğu</button>
@@ -6693,6 +6714,17 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               const formEl = document.getElementById('rc-comp');
               if (composer && formEl) {
                 composer.value = `Şu ${cnt} lead 3+ gündür cevapsız bekliyor (UUID: ${ids}). Her birine kısa BİREYSEL takip mesajı yaz — selam tekrarı değil, somut bir açı (örn: 'Geçen mesajda fiyatı yazmamıştım, 2.500 TL'). Onay kuyruğuna bırak.`;
+                composer.focus();
+                setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 100);
+              }
+            });
+            // Takım hazır → plan focus_tags ile Agentic Team başlat.
+            welcome.querySelector('[data-team-go]')?.addEventListener('click', (e) => {
+              const tags = e.currentTarget.dataset.tags || '';
+              const composer = document.getElementById('composerInput');
+              const formEl = document.getElementById('rc-comp');
+              if (composer && formEl) {
+                composer.value = `Plan'daki lazer focus tag'leriyle Agentic Team kur ve şimdi çalıştır: ${tags}. Her tag için 1 cümle ne araştıracak/yapacak. Sonuçları aynı planın parçası olarak koordine et, kullanıcı bekliyor.`;
                 composer.focus();
                 setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 100);
               }
