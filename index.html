@@ -3382,6 +3382,7 @@ function _reclaOpenSheet(title, contentHtml, opts){
   if(existing) existing.remove();
   const wrap = document.createElement("div");
   wrap.id = "rc-drawer-sheet";
+  wrap.dataset.sheetKind = opts?.kind || '';
   wrap.innerHTML = `
     <div class="rc-ds__backdrop" data-close></div>
     <div class="rc-ds__sheet" role="dialog">
@@ -3391,10 +3392,27 @@ function _reclaOpenSheet(title, contentHtml, opts){
     </div>
   `;
   document.body.appendChild(wrap);
-  const close = () => wrap.remove();
+  const close = () => {
+    wrap.remove();
+    // PWA bottom nav active state'i 'home'a geri al (sheet kapandı)
+    try {
+      document.querySelectorAll('#rc-bottomnav [data-bnav]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.bnav === 'home');
+      });
+    } catch (_) {}
+  };
   wrap.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", close));
   document.addEventListener("keydown", function esc(e){ if(e.key === "Escape"){ close(); document.removeEventListener("keydown", esc); } });
   if(opts?.onMount) opts.onMount(wrap);
+  // Bottom nav sync: hangi sheet açıldıysa o buton aktif
+  try {
+    const kind = opts?.kind;
+    if (kind) {
+      document.querySelectorAll('#rc-bottomnav [data-bnav]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.bnav === kind);
+      });
+    }
+  } catch (_) {}
   return wrap;
 }
 
@@ -3404,7 +3422,7 @@ async function showReportsSheet(rangeDays){
   if(!sb || !owner){ rcToast("Önce Google ile giriş yapın.", "info"); return; }
   // Pencere uzunluğu — toggle ile değişebilir (7/30/90 gün). Default 7.
   const DAYS = [7, 30, 90].includes(rangeDays) ? rangeDays : 7;
-  const sheet = _reclaOpenSheet("📊 Raporlar", `<div class="rc-ds__loading">Yükleniyor…</div>`);
+  const sheet = _reclaOpenSheet("📊 Raporlar", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'reports' });
   const body = sheet.querySelector(".rc-ds__body");
 
   const weekAgo = new Date(Date.now() - DAYS * 86400 * 1000).toISOString();
@@ -3935,7 +3953,7 @@ async function showCustomersSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
   if(!sb || !owner){ rcToast("Önce Google ile giriş yapın.", "info"); return; }
-  const sheet = _reclaOpenSheet("👥 Müşteriler", `<div class="rc-ds__loading">Yükleniyor…</div>`);
+  const sheet = _reclaOpenSheet("👥 Müşteriler", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'customers' });
   const body = sheet.querySelector(".rc-ds__body");
 
   // UI state persisted across re-renders within a single sheet session.
@@ -4887,7 +4905,7 @@ async function showApprovalsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
   if(!sb || !owner){ rcToast("Önce Google ile giriş yapın.", "info"); return; }
-  const sheet = _reclaOpenSheet("📤 Onay Kuyruğu", `<div class="rc-ds__loading">Yükleniyor…</div>`);
+  const sheet = _reclaOpenSheet("📤 Onay Kuyruğu", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'approvals' });
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
@@ -6126,7 +6144,7 @@ async function showRobotsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
   if(!sb || !owner){ rcToast("Önce Google ile giriş yapın.", "info"); return; }
-  const sheet = _reclaOpenSheet("🧠 Reader Claud", `<div class="rc-ds__loading">Yükleniyor…</div>`);
+  const sheet = _reclaOpenSheet("🧠 Reader Claud", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'robots' });
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
