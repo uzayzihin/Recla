@@ -1348,6 +1348,8 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-ld__head{padding:12px;background:var(--bg);border:1px solid var(--hairline);border-radius:11px;margin-bottom:12px}
 #rc-drawer-sheet .rc-ld__title{font:600 15px/1.3 'Inter',sans-serif;color:var(--ink);margin-bottom:4px}
 #rc-drawer-sheet .rc-ld__meta{font:400 12px/1.3 'Inter',sans-serif;color:var(--muted);margin-bottom:6px}
+#rc-drawer-sheet .rc-ld__score-edit{background:none;border:0;color:var(--muted);font:400 12px 'Inter',sans-serif;font-family:inherit;cursor:pointer;padding:0;text-decoration:underline dotted}
+#rc-drawer-sheet .rc-ld__score-edit:hover{color:var(--ink)}
 #rc-drawer-sheet .rc-ld__contact{display:flex;flex-wrap:wrap;gap:10px;font:400 11.5px 'Inter',sans-serif;color:var(--muted)}
 #rc-drawer-sheet .rc-ld__addr{margin-top:6px;font:400 12px/1.4 'Inter',sans-serif;color:var(--muted)}
 #rc-drawer-sheet .rc-ld__why{margin-top:6px;font:400 11.5px/1.4 'Inter',sans-serif;color:var(--ink);background:var(--surface);border-left:3px solid var(--gold);padding:6px 10px;border-radius:5px;font-style:italic}
@@ -3959,7 +3961,7 @@ async function showCustomersSheet(){
       <button class="rc-ld__back" data-back>← Geri</button>
       <div class="rc-ld__head">
         <div class="rc-ld__title">${esc(lead.business_name || '—')}</div>
-        <div class="rc-ld__meta">${esc(statusLabel[lead.status] || lead.status)} · ${esc(lead.segment || '—')} · score ${lead.score ?? 0}${rating ? ` · ⭐ ${rating.toFixed(1)}${reviews ? ` (${reviews})` : ''}` : ''}</div>
+        <div class="rc-ld__meta">${esc(statusLabel[lead.status] || lead.status)} · ${esc(lead.segment || '—')} · <button class="rc-ld__score-edit" data-edit-score type="button" title="Skoru düzenle">score ${lead.score ?? 0} ✎</button>${rating ? ` · ⭐ ${rating.toFixed(1)}${reviews ? ` (${reviews})` : ''}` : ''}</div>
         ${address ? `<div class="rc-ld__addr">📍 ${esc(address)}</div>` : (lead.district ? `<div class="rc-ld__addr">📍 ${esc(lead.district)}</div>` : '')}
         ${lead.score_reasoning ? `<div class="rc-ld__why">${esc(lead.score_reasoning)}</div>` : ''}
         ${lead.status === 'won' && lead.sold_amount_tl ? `<div class="rc-ld__sold">🏆 Satış: <b>${Number(lead.sold_amount_tl).toLocaleString('tr-TR')} TL</b> <button class="rc-ld__sold-edit" data-edit-sold type="button">düzenle</button></div>` : ''}
@@ -4058,6 +4060,19 @@ async function showCustomersSheet(){
           renderLeadDetail(leadId);
         }
       });
+    });
+    // Skor manuel override — Reader Claud verdiği skoru beğenmediğinde
+    // 0-100 arası kendi skorunu girer.
+    body.querySelector('[data-edit-score]')?.addEventListener('click', async () => {
+      const cur = lead.score != null ? String(lead.score) : '';
+      const v = prompt('Skor (0-100):', cur);
+      if (v === null) return;
+      const n = parseInt(String(v).replace(/[^\d]/g, ''), 10);
+      if (!Number.isFinite(n)) { rcToast('Sayı değil.', 'error'); return; }
+      const score = Math.max(0, Math.min(100, n));
+      const { error } = await sb.from('leads').update({ score }).eq('id', leadId).eq('owner_id', owner.id);
+      if (error) rcToast('Skor güncellenemedi: ' + error.message, 'error');
+      else { rcToast(`Skor: ${score}`, 'success'); renderLeadDetail(leadId); }
     });
     // Satış tutarını düzenle
     body.querySelector('[data-edit-sold]')?.addEventListener('click', async () => {
