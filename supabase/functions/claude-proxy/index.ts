@@ -2658,6 +2658,55 @@ Deno.serve(async (req) => {
     const body = req.method === "POST" || req.method === "PATCH" ? await req.json().catch(() => ({})) : {};
     const authHeader = req.headers.get("authorization");
 
+    // ---------------------------------------------------------------
+    // /scheduled/followup-scan — cron tetikleyici endpoint.
+    // X-Cron-Secret header ile yetkili. Tüm aktif owner'ları tarar,
+    // stale lead sayar (status reached/queued + 3+ gün cevapsız).
+    // Dry-run modu default: sadece count döner; ileride Reader Claud
+    // ile auto-draft batch oluşturma eklenecek.
+    // Cron-job.org veya GitHub Actions günde 1 kez çağırır.
+    // ---------------------------------------------------------------
+    if (path === "scheduled" && segments[1] === "followup-scan") {
+      const cronSecret = Deno.env.get("CRON_SECRET");
+      const provided = req.headers.get("x-cron-secret");
+      if (!cronSecret) return err("CRON_SECRET env not configured", 503);
+      if (provided !== cronSecret) return err("invalid cron secret", 401);
+      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const thirtyDaysAgo = new Date(Date.now() - 30 * 86400 * 1000).toISOString();
+      const threeDaysAgo = new Date(Date.now() - 3 * 86400 * 1000).toISOString();
+      const sevenDaysAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
+      const { data: owners } = await admin
+        .from("owners")
+        .select("id, business_name, plan")
+        .gte("last_active_at", thirtyDaysAgo)
+        .limit(500);
+      const breakdown: any[] = [];
+      let totalStale = 0;
+      for (const o of (owners || [])) {
+        const { data: stale } = await admin
+          .from("leads")
+          .select("id, business_name, updated_at")
+          .eq("owner_id", o.id)
+          .in("status", ["reached", "queued"])
+          .lte("updated_at", threeDaysAgo)
+          .gte("updated_at", sevenDaysAgo)
+          .limit(10);
+        const cnt = (stale || []).length;
+        if (cnt > 0) {
+          breakdown.push({ owner_id: o.id, business_name: o.business_name, stale_count: cnt, lead_ids: stale.map(l => l.id) });
+          totalStale += cnt;
+        }
+      }
+      return json({
+        ok: true,
+        scanned_owners: (owners || []).length,
+        owners_with_stale: breakdown.length,
+        total_stale_leads: totalStale,
+        breakdown,
+        note: "Dry-run scaffold. Reader Claud auto-draft v2'de eklenecek.",
+      });
+    }
+
     if (path === "lead-tip") {
       const lead_id = body?.lead_id || segments[1];
       if (!lead_id) return err("lead_id required");
