@@ -1259,6 +1259,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-rc__chan-on{font:500 11px/1.2 'Inter',sans-serif;background:var(--gold);color:var(--bg);padding:3px 8px;border-radius:99px}
 #rc-drawer-sheet .rc-rc__chan-off{color:var(--muted);font-style:italic;font-weight:400}
 #rc-drawer-sheet .rc-rc__tools{display:flex;flex-direction:column;gap:3px}
+#rc-drawer-sheet .rc-rc__won-list{display:flex;flex-direction:column;gap:6px}
+#rc-drawer-sheet .rc-rc__won-row{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;background:color-mix(in srgb,#1d6b3a 5%,var(--bg));border:1px solid #1d6b3a;border-left-width:3px;border-radius:8px}
+#rc-drawer-sheet .rc-rc__won-cnt{flex-shrink:0;background:#1d6b3a;color:#fff;font:700 10.5px/1 'Inter',sans-serif;padding:3px 7px;border-radius:99px;font-variant-numeric:tabular-nums;align-self:flex-start}
+#rc-drawer-sheet .rc-rc__won-snip{font:400 12px/1.4 'Inter',sans-serif;color:var(--ink);flex:1;min-width:0}
 #rc-drawer-sheet .rc-rc__tool{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font:500 12px 'Inter',sans-serif;color:var(--ink)}
 #rc-drawer-sheet .rc-rc__tool-name{color:var(--ink)}
 #rc-drawer-sheet .rc-rc__tool-when{color:var(--muted);font:400 11px 'Inter',sans-serif}
@@ -5653,12 +5657,14 @@ async function showRobotsSheet(){
   // + geçmiş plan oturumları. Kullanıcı burada Recla'yı doğrudan değil,
   // beynini (Reader Claud'u) yönetiyor.
   const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
-  const [{ data: sessions }, { data: channels }, { count: pendingBatches }, { count: weeklyOut }, { data: recentTools }] = await Promise.all([
+  const [{ data: sessions }, { data: channels }, { count: pendingBatches }, { count: weeklyOut }, { data: recentTools }, { data: wonMsgs }] = await Promise.all([
     sb.from("chat_sessions").select("id, title, created_at, updated_at").eq("owner_id", owner.id).order("updated_at", { ascending: false }).limit(50),
     sb.from("channels").select("type, status, active").eq("owner_id", owner.id),
     sb.from("batches").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("status", "awaiting_approval"),
     sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "out").gte("created_at", weekAgo),
     sb.from("chat_messages").select("tool_use, created_at").eq("owner_id", owner.id).not("tool_use", "is", null).order("created_at", { ascending: false }).limit(10),
+    // Kazandıran mesajlar — won_from_message_id'lerin içerikleri
+    sb.from("leads").select("won_from_message_id, messages!leads_won_from_message_id_fkey(content, leads(business_name))").eq("owner_id", owner.id).eq("status", "won").not("won_from_message_id", "is", null).limit(20),
   ]);
 
   const activeChans = (channels || []).filter(c => c.status === 'connected' && c.active !== false).map(c => c.type);
@@ -5676,6 +5682,36 @@ async function showRobotsSheet(){
   const toolsHtml = toolItems.length
     ? toolItems.map(t => `<div class="rc-rc__tool"><span class="rc-rc__tool-name">${esc(toolLabel[t.name] || t.name)}</span><span class="rc-rc__tool-when">${new Date(t.when).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</span></div>`).join('')
     : '<div class="rc-rep__empty">Henüz tool çağrısı yok.</div>';
+
+  // En başarılı mesajlar özeti (top 3) — Reports'taki widget'ın kısaltılmış hali.
+  let wonShortHtml = '';
+  if (Array.isArray(wonMsgs) && wonMsgs.length > 0) {
+    const buckets = {};
+    for (const r of wonMsgs) {
+      const c = r?.messages?.content;
+      if (!c) continue;
+      const k = String(c).slice(0, 80).trim();
+      if (!k) continue;
+      if (!buckets[k]) buckets[k] = { count: 0, full: c };
+      buckets[k].count++;
+    }
+    const top = Object.entries(buckets).sort((a, b) => b[1].count - a[1].count).slice(0, 3);
+    if (top.length) {
+      wonShortHtml = `
+        <div class="rc-rc__group">
+          <div class="rc-set__group-title">🏆 Reader Claud'un kazandıran mesajları (top ${top.length})</div>
+          <div class="rc-rc__won-list">
+            ${top.map(([, b]) => `
+              <div class="rc-rc__won-row">
+                <span class="rc-rc__won-cnt">${b.count}× satış</span>
+                <span class="rc-rc__won-snip">${(b.full || '').slice(0, 120).replace(/\s+/g, ' ').replace(/[<>&]/g,'')}${b.full.length > 120 ? '…' : ''}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+  }
 
   body.innerHTML = `
     <div class="rc-rc__lede">Reader Claud, Recla'nın beyni. Kullanıcının Recla'yı çalıştırdığı kapı. Buradan robotu doğrudan değil, beyni üzerinden yönetiyorsunuz — yanlış komut filtre olunur, mantıklı komut tool olarak yürütülür.</div>
@@ -5708,6 +5744,8 @@ async function showRobotsSheet(){
       <div class="rc-set__group-title">Son robot aktiviteleri</div>
       <div class="rc-rc__tools">${toolsHtml}</div>
     </div>
+
+    ${wonShortHtml}
 
     <div class="rc-rc__group">
       <div class="rc-set__group-title">Geçmiş plan oturumları (${(sessions || []).length})</div>
