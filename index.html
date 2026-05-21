@@ -3308,7 +3308,7 @@ async function showReportsSheet(rangeDays){
   // ve son 7 günlük günlük dağılım için tüm hafta mesajlarını (created_at + direction).
   const [counters, leads, msgsOutAll, msgsInAll, msgsOutWeek, pendingBatches, channelBreakdown, weekDaily, toolRows, usageRows, wonAmounts, feedbackRows] = await Promise.all([
     sb.from("daily_counters").select("today_reached, today_replies").eq("owner_id", owner.id).maybeSingle().then(r => r.data || {}),
-    sb.from("leads").select("status", { count: "exact", head: false }).eq("owner_id", owner.id),
+    sb.from("leads").select("status, source", { count: "exact", head: false }).eq("owner_id", owner.id),
     sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "out"),
     sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "in"),
     sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "out").gte("created_at", weekAgo),
@@ -3474,6 +3474,44 @@ async function showReportsSheet(rangeDays){
   }
   const wonWithAmountCount = (wonAmounts.data || []).filter(r => typeof r.sold_amount_tl === 'number' && r.sold_amount_tl > 0).length;
   const avgCycleDays = cycleCount > 0 ? Math.round((cycleSumMs / cycleCount) / 86400000) : null;
+
+  // Lead source breakdown — leads.source aggregate
+  const sourceCounts = {};
+  for (const l of (leads.data || [])) {
+    const s = (l.source || 'manual').trim();
+    sourceCounts[s] = (sourceCounts[s] || 0) + 1;
+  }
+  const sourceEntries = Object.entries(sourceCounts).sort((a, b) => b[1] - a[1]);
+  const sourceMax = Math.max(1, ...sourceEntries.map(([, v]) => v));
+  const sourceLabel = {
+    google_places: '🗺 Google Places',
+    csv_import: '📥 CSV import',
+    manual: '✍ Manuel',
+    inbound_email: '📥 Inbound (Email)',
+    inbound_whatsapp: '📥 Inbound (WA)',
+    inbound_instagram: '📥 Inbound (IG)',
+  };
+  let sourceHtml = '';
+  if (sourceEntries.length >= 2) {
+    sourceHtml = `
+      <div class="rc-rep__section">
+        <div class="rc-rep__section-title">📦 Lead kaynağı</div>
+        ${sourceEntries.map(([k, v]) => {
+          const label = sourceLabel[k] || String(k).replace(/[<>&]/g,'');
+          return `
+            <div class="rc-rep__chrow">
+              <div class="rc-rep__chrow-head">
+                <span class="rc-rep__chrow-k">${label}</span>
+                <span class="rc-rep__chrow-v">${v}</span>
+              </div>
+              <div class="rc-rep__chrow-bar"><div class="rc-rep__chrow-fill" style="width:${Math.round((v / sourceMax) * 100)}%"></div></div>
+            </div>
+          `;
+        }).join('')}
+        <div class="rc-set__hint">Lead'lerin nereden geldiği. Reader Claud'a en verimli kaynağa yönelmesini söyleyebilirsiniz.</div>
+      </div>
+    `;
+  }
 
   // Kanal × kazandıran satış: won_from_message_id üzerinden channel
   // adına göre revenue topla.
@@ -3680,6 +3718,7 @@ async function showReportsSheet(rangeDays){
       <div class="rc-rep__section-title">Lead durumu</div>
       ${leadRows || `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "Kadıköy'de tavukçu ara" deyin.</div>`}
     </div>
+    ${sourceHtml}
     ${segHtml}
     ${chanRevHtml}
     ${topMessagesHtml}
