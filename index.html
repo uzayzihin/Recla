@@ -264,7 +264,9 @@ html.rc-terminal .intro__logo{color:var(--ink)}
   border:1px solid var(--hairline-2);
   letter-spacing:.08em;z-index:100;cursor:pointer;
   transition:color 120ms ease,border-color 120ms ease,background 120ms ease;
+  display:none;
 }
+html.rc-dev #rc-term{display:block}
 #rc-term:hover{color:var(--ink)}
 #rc-term.is-on{color:var(--live);border-color:rgba(134,239,172,.45);background:rgba(134,239,172,0.08)}
 html.rc-terminal #rc-term{background:rgba(255,255,255,0.04)}
@@ -7491,7 +7493,8 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   #rc-modal .rc-or span{background:var(--bg);padding:0 12px;position:relative;z-index:1}
   #rc-modal .rc-signout{display:block;background:none;border:0;color:var(--muted);font-size:12px;margin:18px auto 0;padding:8px;text-decoration:underline;cursor:pointer;font-family:inherit}
   #rc-modal .rc-signout:hover{color:#c0392b}
-  #rc-live{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:10px;background:var(--ink);color:var(--bg);font-size:9px;padding:3px 7px;border-radius:99px;font-weight:700;letter-spacing:.6px;z-index:100;font-family:'Inter',sans-serif;pointer-events:none}
+  #rc-live{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:10px;background:var(--ink);color:var(--bg);font-size:9px;padding:3px 7px;border-radius:99px;font-weight:700;letter-spacing:.6px;z-index:100;font-family:'Inter',sans-serif;pointer-events:none;display:none}
+  html.rc-dev #rc-live:not([hidden]){display:block}
   #rc-live[hidden]{display:none}
 </style>
 
