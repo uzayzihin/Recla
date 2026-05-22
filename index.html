@@ -1645,6 +1645,13 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 @media(hover:none){#rc-drawer-sheet .rc-ld__msg-reply{opacity:.7}}
 @media(hover:none){#rc-drawer-sheet .rc-ld__msg-copy{opacity:.5}}
 #rc-drawer-sheet .rc-ld__textarea{min-height:80px;resize:vertical;font-family:inherit;line-height:1.45}
+#rc-drawer-sheet .rc-ld__manual{display:flex;flex-direction:column;gap:7px;padding:9px;background:color-mix(in srgb,var(--gold,#B8893A) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--gold,#B8893A) 30%,transparent);border-radius:9px;margin-top:5px}
+#rc-drawer-sheet .rc-ld__manual-ta{min-height:90px;background:var(--bg)}
+#rc-drawer-sheet .rc-ld__manual-send{align-self:flex-end;background:var(--gold,#B8893A);color:#fff;border:0;font:700 13px 'Inter',sans-serif;font-family:inherit;padding:8px 18px;border-radius:8px;cursor:pointer}
+#rc-drawer-sheet .rc-ld__manual-send:hover:not(:disabled){background:color-mix(in srgb,var(--gold,#B8893A) 85%,#000)}
+#rc-drawer-sheet .rc-ld__manual-send:disabled{opacity:.6;cursor:wait}
+#rc-drawer-sheet .rc-ld__manual-meta{font:500 11px/1.4 'Inter',sans-serif;color:var(--muted)}
+#rc-drawer-sheet .rc-ld__manual-meta b{color:var(--ink);font-weight:600}
 #rc-drawer-sheet .rc-ld__actions{margin:8px 0 12px}
 #rc-drawer-sheet .rc-ld__action{background:var(--ink);color:var(--bg);border:0;padding:9px 14px;border-radius:9px;font:600 13px 'Inter',sans-serif;cursor:pointer;font-family:inherit;width:100%}
 #rc-drawer-sheet .rc-ld__action:hover{filter:brightness(1.08)}
@@ -4780,6 +4787,14 @@ async function showCustomersSheet(){
         ` : ''}
         <button class="rc-ld__delete" data-lead-delete>🗑 Bu lead'i sil</button>
       </div>
+      ${lead.email ? `
+        <div class="rc-ld__section-title">✍ Şimdi yaz ve gönder</div>
+        <div class="rc-ld__manual">
+          <textarea class="rc-cust__input rc-ld__textarea rc-ld__manual-ta" data-manual-content placeholder="Direkt yaz, Recla onay kuyruğu olmadan bu lead'in mailine gönder.&#10;İlk satır 'Subject: ...' ise konu satırı olur."></textarea>
+          <button class="rc-ld__action rc-ld__manual-send" data-manual-send>📤 Gönder</button>
+          <div class="rc-ld__manual-meta">Bu lead'in mail adresi: <b>${esc(lead.email)}</b> · Gönderim Gmail kanalından çıkar.</div>
+        </div>
+      ` : ''}
       <div class="rc-ld__section-title">Not</div>
       <textarea class="rc-cust__input rc-ld__textarea" data-notes placeholder="Bu lead için not: kim kimdir, ne dedi, ne zaman aranacak…">${esc(lead.notes || '')}</textarea>
       <div class="rc-cust__form-row">
@@ -4978,6 +4993,47 @@ async function showCustomersSheet(){
         composer.focus();
         // Beat: animasyonlu görsel olarak akıcı olsun
         setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 120);
+      }
+    });
+    // Manuel mesaj — Recla onay kuyruğu olmadan direkt gönder
+    body.querySelector('[data-manual-send]')?.addEventListener('click', async (e) => {
+      const ta = body.querySelector('[data-manual-content]');
+      const content = (ta?.value || '').trim();
+      if (!content) { rcToast('Mesaj boş.', 'error'); return; }
+      if (!confirm(`"${lead.business_name || lead.email}" lead'ine bu mesaj GÖNDERİLECEK (Recla onay kuyruğu yok). Devam?`)) return;
+      const btn = e.currentTarget;
+      btn.disabled = true; btn.textContent = 'Gönderiliyor…';
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        const supaUrl = localStorage.getItem('recla.supabase_url');
+        const supaKey = localStorage.getItem('recla.supabase_anon_key');
+        const resp = await fetch(`${supaUrl.replace(/\/$/,'')}/functions/v1/claude-proxy/owner/manual-send`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${session.access_token}`,
+            'apikey': supaKey,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ lead_id: lead.id, content }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || data?.error) {
+          rcToast('Gönderilemedi: ' + (data?.error || resp.status), 'error', { duration: 4000 });
+          btn.disabled = false; btn.textContent = '📤 Gönder';
+          return;
+        }
+        rcToast('✓ Mesaj gönderildi', 'success', { duration: 2000 });
+        btn.disabled = false; btn.textContent = '✓ Gönderildi';
+        ta.value = '';
+        // Mesajlaşma thread'ini yenile (realtime zaten subscribe ediyor ama
+        // user gönderdikten hemen sonra görsün diye sheet'i yenile).
+        setTimeout(() => {
+          const refreshBtn = body.querySelector('[data-back]');
+          if (refreshBtn && typeof showLeadDetail === 'function') showLeadDetail(lead.id);
+        }, 800);
+      } catch (err) {
+        rcToast('Hata: ' + (err.message || err), 'error');
+        btn.disabled = false; btn.textContent = '📤 Gönder';
       }
     });
     // "Recla ilk mesajı atsın" → outbound henüz yokken ilk açılışı tetikle.

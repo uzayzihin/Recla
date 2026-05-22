@@ -3212,6 +3212,93 @@ Deno.serve(async (req) => {
     // owner.whatsapp_phone'u sender ile doldurur, bundan sonra o
     // numaradan gelen her mesaj owner Reader Claud chat'idir.
     // ---------------------------------------------------------------
+    // ---------------------------------------------------------------
+    // /owner/manual-send — sahip Lead detayda kendi yazdığı mesajı
+    // Recla kanalından (Gmail) direkt gönderir, batch onay bypass.
+    // Sahip mesajı kendi tipledi = onay zaten manuel. Mesaj messages
+    // tablosuna kayıt, lead.status discovered/qualified → reached.
+    // ---------------------------------------------------------------
+    if (path === "owner" && segments[1] === "manual-send") {
+      if (!authHeader) return err("missing authorization", 401);
+      const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : authHeader;
+      const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+        global: { headers: { Authorization: `Bearer ${token}` } },
+      });
+      const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
+      if (userErr || !user) return err("invalid auth", 401);
+      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const { data: o } = await admin.from("owners")
+        .select("id, business_name, product_photo_url, meta")
+        .eq("auth_user_id", user.id).single();
+      if (!o) return err("owner not found", 404);
+
+      const leadId = body?.lead_id;
+      const content = (body?.content || "").toString().trim();
+      if (!leadId || !content) return err("lead_id and content required", 400);
+      if (content.length > 4000) return err("content too long (max 4000)", 400);
+
+      const { data: lead } = await admin.from("leads")
+        .select("id, email, business_name, status")
+        .eq("id", leadId).eq("owner_id", o.id).maybeSingle();
+      if (!lead) return err("lead not found", 404);
+      if (!lead.email) return err("lead'in email'i yok — manuel mailto link kullan", 400);
+
+      const sysId = (o as any)?.meta?.active_system_id || null;
+      let channel: any = null;
+      if (sysId) {
+        const { data: sysCh } = await admin.from("channels")
+          .select("id, credentials, identifier, active, status, system_id")
+          .eq("owner_id", o.id).eq("type", "email").eq("system_id", sysId).maybeSingle();
+        channel = sysCh;
+      }
+      if (!channel) {
+        const { data: legacyCh } = await admin.from("channels")
+          .select("id, credentials, identifier, active, status, system_id")
+          .eq("owner_id", o.id).eq("type", "email").is("system_id", null).maybeSingle();
+        channel = legacyCh;
+      }
+      if (!channel) return err("email kanalı yok — Ayarlar → Email bağla", 400);
+      if (channel.status !== "connected" || channel.active === false) {
+        return err("email kanalı bağlı/aktif değil — Ayarlar'dan açın", 400);
+      }
+
+      // Mini batch oluştur (sadece audit + dispatcher tutarlılığı için)
+      const { data: batch, error: batchErr } = await admin.from("batches").insert({
+        owner_id: o.id,
+        system_id: sysId,
+        channel_id: channel.id,
+        name: `Manuel: ${(lead.business_name || lead.email).slice(0, 40)}`,
+        status: "awaiting_approval",
+      }).select().single();
+      if (batchErr || !batch) return err(`batch insert failed: ${batchErr?.message}`, 500);
+      await admin.from("batch_leads").insert({ batch_id: batch.id, lead_id: lead.id });
+      await admin.from("messages").insert({
+        owner_id: o.id, system_id: sysId, lead_id: lead.id,
+        batch_id: batch.id, channel_id: channel.id,
+        direction: "out", content, status: "drafted",
+      });
+
+      const dispatchResult = await dispatchEmailBatch(admin, batch, channel, o);
+      await admin.from("batches").update({
+        status: "approved",
+        approved_at: new Date().toISOString(),
+      }).eq("id", batch.id);
+
+      if (dispatchResult.errors?.length > 0 && dispatchResult.sent === 0) {
+        return err(`gönderim başarısız: ${dispatchResult.errors.join("; ")}`, 500);
+      }
+      // Lead status sıçramaları: discovered/qualified → reached
+      if (["discovered", "qualified"].includes(lead.status)) {
+        await admin.from("leads").update({ status: "reached" }).eq("id", lead.id);
+      }
+      return json({
+        ok: true,
+        sent: dispatchResult.sent || 0,
+        errors: dispatchResult.errors || [],
+        message: "Mesaj lead'e gönderildi.",
+      });
+    }
+
     if (path === "owner" && segments[1] === "wa-link-code") {
       if (!authHeader) return err("missing authorization", 401);
       const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : authHeader;
