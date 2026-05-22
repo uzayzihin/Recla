@@ -1,0 +1,43 @@
+name: Recla follow-up cron
+
+on:
+  schedule:
+    # Her gün 09:00 TR (06:00 UTC) — bir önceki günün stale leadlerine
+    # otomatik takip taslağı üretir. Sahip uygulamayı açtığında onay
+    # kuyruğunda görür. Manuel tetik için workflow_dispatch.
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      live:
+        description: 'Live mode (gerçek draft oluştur)'
+        required: false
+        default: 'true'
+
+jobs:
+  scan:
+    name: Followup scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Hit /scheduled/followup-scan
+        env:
+          CRON_SECRET: ${{ secrets.RECLA_CRON_SECRET }}
+          LIVE: ${{ github.event.inputs.live || 'true' }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::RECLA_CRON_SECRET secret missing"
+            exit 1
+          fi
+          response=$(curl -sS -w "\n%{http_code}" -X POST \
+            "https://ksbxeauuxzcwsccfjgpc.supabase.co/functions/v1/claude-proxy/scheduled/followup-scan" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -H "Content-Type: application/json" \
+            -d "{\"live\": ${LIVE}}")
+          http_code=$(echo "$response" | tail -n1)
+          body=$(echo "$response" | sed '$d')
+          echo "HTTP $http_code"
+          echo "$body"
+          if [ "$http_code" != "200" ]; then
+            echo "::error::followup-scan returned non-200"
+            exit 1
+          fi

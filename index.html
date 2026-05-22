@@ -1357,6 +1357,12 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-sys__head .rc-sys__active{margin-left:auto}
 #rc-drawer-sheet .rc-sys__row .rc-sys__btn{align-self:flex-start}
 #rc-drawer-sheet .rc-sys__emoji{font-size:18px;flex-shrink:0}
+#rc-drawer-sheet .rc-sys__emoji-btn{background:none;border:1px dashed transparent;border-radius:6px;padding:2px 4px;cursor:pointer;line-height:1;font-family:inherit}
+#rc-drawer-sheet .rc-sys__emoji-btn:hover{border-color:var(--hairline-2);background:var(--surface)}
+.rc-sys__iconpop{position:absolute;z-index:10000;background:var(--bg);border:1px solid var(--hairline);border-radius:10px;padding:7px;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;box-shadow:0 6px 24px rgba(0,0,0,.18);max-width:280px}
+.rc-sys__iconpop-btn{background:none;border:1px solid transparent;font-size:18px;line-height:1;padding:5px 6px;border-radius:6px;cursor:pointer;font-family:inherit}
+.rc-sys__iconpop-btn:hover{background:var(--surface);border-color:var(--hairline-2)}
+.rc-sys__iconpop-btn--clear{font-size:14px;color:var(--muted)}
 #rc-drawer-sheet .rc-sys__name{font:600 13.5px/1.3 'Inter',sans-serif;color:var(--ink)}
 #rc-drawer-sheet .rc-sys__active{font:700 10.5px/1 'Inter',sans-serif;color:var(--gold,#B8893A);background:color-mix(in srgb,var(--gold,#B8893A) 14%,transparent);padding:3px 7px;border-radius:99px;letter-spacing:.04em}
 #rc-drawer-sheet .rc-sys__btn{background:none;border:1px solid var(--hairline-2);color:var(--muted);font:600 11.5px/1 'Inter',sans-serif;font-family:inherit;padding:6px 11px;border-radius:7px;cursor:pointer;white-space:nowrap}
@@ -2922,7 +2928,7 @@ function renderHome(){
           const sys = sysList.find(s => s?.id === activeId);
           if (sys) {
             const emojiMap = { consultant: '🧠', reels: '🎬', seo: '🔎', web: '🌐', ads: '📣' };
-            const emoji = emojiMap[sys.kind] || '⚡';
+            const emoji = sys.icon || emojiMap[sys.kind] || '⚡';
             sysChip = `<span class="rc-hero-sys" title="Aktif sistem">${emoji} ${(sys.name || sys.kind).replace(/[<>&]/g,'')}</span><span class="rc-hero-dot">·</span>`;
           }
         }
@@ -3935,7 +3941,7 @@ async function showReportsSheet(rangeDays){
     const sys = sysList.find(s => s?.id === activeSysIdRep);
     if (sys) {
       const emojiMap = { consultant: '🧠', reels: '🎬', seo: '🔎', web: '🌐', ads: '📣' };
-      const emoji = emojiMap[sys.kind] || '⚡';
+      const emoji = sys.icon || emojiMap[sys.kind] || '⚡';
       sysScopeBadge = `<div class="rc-rep__sys-scope">${emoji} <b>${esc(sys.name || sys.kind)}</b> sisteminin metrikleri · legacy veri de dahil</div>`;
     }
   }
@@ -5453,16 +5459,18 @@ async function showSystemsSheet(){
             product: sysPlan.product_name || (sysPlan.lead_segment ? String(sysPlan.lead_segment).split(/[·,]/)[0].trim() : null) || '—',
           } : null;
           const isDefault = s.id === 'sys-consultant-default';
+          const displayEmoji = s.icon || cat.emoji;
           return `<div class="rc-sys__row${isActive ? ' is-active' : ''}">
             <div class="rc-sys__head">
-              <span class="rc-sys__emoji">${cat.emoji}</span>
+              <button class="rc-sys__emoji rc-sys__emoji-btn" data-edit-icon="${esc(s.id)}" type="button" title="Simgeyi değiştir">${displayEmoji}</button>
               <span class="rc-sys__name">${esc(s.name || cat.name)}</span>
               ${isActive ? `<span class="rc-sys__active">● Aktif</span>` : ''}
             </div>
             ${sysPlanSummary ? `<div class="rc-sys__meta">Ürün: ${esc(sysPlanSummary.product)} · Ton: ${esc(sysPlanSummary.tone)} · Kanal: ${esc(sysPlanSummary.channels)}</div>` : `<div class="rc-sys__meta rc-sys__meta--empty">Plan henüz yok — sisteme geç ve plan üret.</div>`}
             <div class="rc-sys__actions">
               ${!isActive ? `<button class="rc-sys__btn" data-activate-sys="${esc(s.id)}" type="button">Bu sisteme geç</button>` : ''}
-              ${!isDefault ? `<button class="rc-sys__btn rc-sys__btn--del" data-delete-sys="${esc(s.id)}" data-sys-name="${esc(s.name || s.kind)}" type="button">🗑 Sistemi sil</button>` : ''}
+              <button class="rc-sys__btn" data-rename-sys="${esc(s.id)}" data-sys-name="${esc(s.name || cat.name)}" type="button">✎ Adı</button>
+              ${!isDefault ? `<button class="rc-sys__btn rc-sys__btn--del" data-delete-sys="${esc(s.id)}" data-sys-name="${esc(s.name || s.kind)}" type="button">🗑 Sil</button>` : ''}
             </div>
           </div>`;
         }).join('')}
@@ -5533,6 +5541,65 @@ async function showSystemsSheet(){
         composer.focus();
         setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 120);
       }
+    });
+  });
+  // Sistem rename — basit prompt
+  body.querySelectorAll('[data-rename-sys]').forEach(b => {
+    b.addEventListener('click', async () => {
+      const sysId = b.dataset.renameSys;
+      const cur = b.dataset.sysName || '';
+      const next = (prompt('Sistem adı:', cur) || '').trim();
+      if (!next || next === cur) return;
+      if (next.length > 40) { rcToast('Ad en fazla 40 karakter.', 'error'); return; }
+      const newSystems = (meta.recla_systems || []).map(s => s.id === sysId ? { ...s, name: next } : s);
+      const newMeta = { ...meta, recla_systems: newSystems };
+      const { error } = await sb.from('owners').update({ meta: newMeta }).eq('id', owner.id);
+      if (error) rcToast('Yeniden adlandırılamadı: ' + error.message, 'error');
+      else {
+        rcToast(`"${next}" olarak güncellendi.`, 'success');
+        if (window.RECLA?.owner) window.RECLA.owner.meta = newMeta;
+        showSystemsSheet();
+      }
+    });
+  });
+  // Icon picker — küçük emoji paleti
+  body.querySelectorAll('[data-edit-icon]').forEach(b => {
+    b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const sysId = b.dataset.editIcon;
+      // Eski palet varsa kapat
+      const oldPop = document.getElementById('rc-sys-iconpop'); if (oldPop) oldPop.remove();
+      const palette = ['🧠','🎬','🔎','🌐','📣','📊','💼','🚀','🛒','📱','💎','🎯','🤝','🔥','⭐','💡','🍔','🏠','🏢','🎨','📷','✂️','🛠','🧪','🧰'];
+      const rect = b.getBoundingClientRect();
+      const pop = document.createElement('div');
+      pop.id = 'rc-sys-iconpop';
+      pop.className = 'rc-sys__iconpop';
+      pop.style.top = (rect.bottom + window.scrollY + 4) + 'px';
+      pop.style.left = (rect.left + window.scrollX) + 'px';
+      pop.innerHTML = palette.map(e => `<button class="rc-sys__iconpop-btn" data-pick-icon="${e}" type="button">${e}</button>`).join('') + `<button class="rc-sys__iconpop-btn rc-sys__iconpop-btn--clear" data-pick-icon="__clear__" type="button" title="Varsayılana dön">↺</button>`;
+      document.body.appendChild(pop);
+      const closer = (e) => { if (!pop.contains(e.target)) { pop.remove(); document.removeEventListener('click', closer); } };
+      setTimeout(() => document.addEventListener('click', closer), 0);
+      pop.querySelectorAll('[data-pick-icon]').forEach(pb => {
+        pb.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const pick = pb.dataset.pickIcon;
+          const newSystems = (meta.recla_systems || []).map(s => {
+            if (s.id !== sysId) return s;
+            const copy = { ...s };
+            if (pick === '__clear__') delete copy.icon; else copy.icon = pick;
+            return copy;
+          });
+          const newMeta = { ...meta, recla_systems: newSystems };
+          const { error } = await sb.from('owners').update({ meta: newMeta }).eq('id', owner.id);
+          pop.remove();
+          if (error) rcToast('Simge güncellenemedi: ' + error.message, 'error');
+          else {
+            if (window.RECLA?.owner) window.RECLA.owner.meta = newMeta;
+            showSystemsSheet();
+          }
+        });
+      });
     });
   });
 }
@@ -7677,7 +7744,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                     <span class="rc-welcome__sys-label">Sistem:</span>
                     ${sysList.map(s => {
                       const isActive = s.id === activeId;
-                      const emoji = emojiMap[s.kind] || '⚡';
+                      const emoji = s.icon || emojiMap[s.kind] || '⚡';
                       const label = (s.name || s.kind).replace(/[<>&]/g, '');
                       return `<button class="rc-welcome__sys-chip${isActive ? ' is-active' : ''}" data-switch-sys="${(s.id || '').replace(/"/g,'&quot;')}" type="button">${emoji} ${label}</button>`;
                     }).join('')}
@@ -10324,7 +10391,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       const sys = sysList.find(s => s?.id === activeId);
       if (sys) {
         const emojiMap = { consultant: '🧠', reels: '🎬', seo: '🔎', web: '🌐', ads: '📣' };
-        const emoji = emojiMap[sys.kind] || '⚡';
+        const emoji = sys.icon || emojiMap[sys.kind] || '⚡';
         sysHint = `<div class="rc-plan__sys-hint">${emoji} <b>${esc(sys.name || sys.kind)}</b> sistemine onaylanacak. Farklı sistem için Sistemler → geç → tekrar plan üret.</div>`;
       }
     } catch (_) {}
