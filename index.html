@@ -4086,15 +4086,20 @@ async function showCustomersSheet(){
   async function renderList(){
     body.innerHTML = `<div class="rc-ds__loading">Yükleniyor…</div>`;
     const { data: leads } = await sb.from("leads")
-      .select("id, business_name, segment, score, status, phone, email, district, updated_at, sold_amount_tl, reader_claud_tip, source")
+      .select("id, business_name, segment, score, status, phone, email, district, updated_at, sold_amount_tl, reader_claud_tip, source, system_id")
       .eq("owner_id", owner.id)
       .order("updated_at", { ascending: false })
       .limit(500);
     const statusLabel = { discovered:"yeni", qualified:"sıcak", queued:"kuyruk", reached:"ulaşıldı", replied:"cevap geldi", in_conversation:"görüşüyor", booked:"randevu", won:"kazanıldı", lost:"kayıp" };
 
+    // Aktif sistem'e ait + legacy (system_id NULL) lead'ler birlikte gösterilir.
+    // İleride sahip 'sadece bu sistem' diye ek toggle istiyorsa eklenir.
+    const activeSysId = window.RECLA?.owner?.meta?.active_system_id || null;
     // Apply current filter + search to a copy before rendering.
     const q = (filterQuery || '').trim().toLowerCase();
     const filtered = (leads || []).filter(l => {
+      // Sistem filtresi: aktif sistem varsa o sistemin lead'leri + legacy NULL'lar
+      if (activeSysId && l.system_id && l.system_id !== activeSysId) return false;
       if (filterStatus !== 'all' && l.status !== filterStatus) return false;
       if (q) {
         const hay = `${l.business_name || ''} ${l.segment || ''} ${l.district || ''} ${l.phone || ''} ${l.email || ''}`.toLowerCase();
@@ -5033,12 +5038,15 @@ async function showApprovalsSheet(){
 
   async function renderQueue(){
     body.innerHTML = `<div class="rc-ds__loading">Yükleniyor…</div>`;
-    const { data: batches, error } = await sb.from("batches")
-      .select("id, name, channel_id, created_at, channels(name, type)")
+    const { data: batchesRaw, error } = await sb.from("batches")
+      .select("id, name, channel_id, created_at, system_id, channels(name, type)")
       .eq("owner_id", owner.id)
       .eq("status", "awaiting_approval")
       .order("created_at", { ascending: false });
     if (error) { body.innerHTML = `<div class="rc-rep__empty">Hata: ${esc(error.message)}</div>`; return; }
+    // Sistem filtresi: aktif sistem'e + legacy NULL'lara ait batch'ler.
+    const activeSysIdAQ = window.RECLA?.owner?.meta?.active_system_id || null;
+    const batches = (batchesRaw || []).filter(b => !activeSysIdAQ || !b.system_id || b.system_id === activeSysIdAQ);
 
     if (!batches || batches.length === 0) {
       body.innerHTML = `<div class="rc-rep__empty rc-empty">

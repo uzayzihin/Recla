@@ -775,6 +775,7 @@ async function executeReclaTool(
 
           return {
             owner_id: ctx.owner.id,
+            system_id: (ctx.owner as any)?.meta?.active_system_id || null,
             business_name: name,
             phone,
             whatsapp: phone, // Places phones are usually WA-capable in TR
@@ -851,8 +852,10 @@ async function executeReclaTool(
       }
       case "recla_send_reply": {
         // DRAFT only — DOES NOT FIRE. Sits in awaiting_approval queue.
+        const sysId = (ctx.owner as any)?.meta?.active_system_id || null;
         const { data: batch, error: bErr } = await ctx.admin.from("batches").insert({
           owner_id: ctx.owner.id,
+          system_id: sysId,
           name: `Reply ${new Date().toISOString()}`,
           status: "awaiting_approval",
         }).select().single();
@@ -860,6 +863,7 @@ async function executeReclaTool(
         await ctx.admin.from("batch_leads").insert({ batch_id: batch.id, lead_id: input.lead_id });
         await ctx.admin.from("messages").insert({
           owner_id: ctx.owner.id,
+          system_id: sysId,
           lead_id: input.lead_id,
           batch_id: batch.id,
           direction: "out",
@@ -981,6 +985,7 @@ async function executeReclaTool(
         const data = await resp.json();
         await ctx.admin.from("messages").insert({
           owner_id: ctx.owner.id,
+          system_id: (ctx.owner as any)?.meta?.active_system_id || null,
           lead_id: lead.id,
           channel_id: channel.id,
           direction: "out",
@@ -1019,6 +1024,7 @@ async function executeReclaTool(
 
         const { data: batch, error: bErr } = await ctx.admin.from("batches").insert({
           owner_id: ctx.owner.id,
+          system_id: (ctx.owner as any)?.meta?.active_system_id || null,
           channel_id: chRow.id,
           name: `${channelType} batch ${new Date().toISOString()}`,
           status: "awaiting_approval",
@@ -1059,6 +1065,7 @@ Spam tetikleyiciler ("indirim!", "kaçırmayın") yok. Sonunda yumuşak call-to-
           });
           drafts.push({
             owner_id: ctx.owner.id,
+            system_id: (ctx.owner as any)?.meta?.active_system_id || null,
             lead_id: leadId,
             batch_id: batch.id,
             channel_id: chRow.id,
@@ -2295,11 +2302,17 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
     : { data: null };
   const lead = leadByPhone || leadByEmail;
 
+  // Aktif sistem ID — yeni inbound lead bu sisteme bağlanır.
+  const { data: ownerSysRow } = await admin
+    .from("owners").select("meta").eq("id", ownerId).maybeSingle();
+  const inboundSysId = (ownerSysRow as any)?.meta?.active_system_id || null;
+
   // If no matching lead exists yet, create one ("inbound first contact").
   let leadId = lead?.id ?? null;
   if (!leadId) {
     const insertPayload: Record<string, unknown> = {
       owner_id: ownerId,
+      system_id: inboundSysId,
       business_name: contact, // best effort, kullanıcı later renames
       source: `inbound_${channelKind}`,
       status: "replied",
@@ -2317,6 +2330,7 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
 
   const { error: msgErr } = await admin.from("messages").insert({
     owner_id: ownerId,
+    system_id: inboundSysId,
     lead_id: leadId,
     channel_id: channelId,
     direction: "in",
@@ -2367,7 +2381,7 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
       if (existing?.id) batchId = existing.id;
       else {
         const { data: newBatch } = await admin.from("batches").insert({
-          owner_id: ownerId, channel_id: channelId,
+          owner_id: ownerId, system_id: inboundSysId, channel_id: channelId,
           name: `Otomatik reply (${new Date().toLocaleDateString("tr-TR")})`,
           status: "awaiting_approval",
         }).select("id").single();
@@ -2375,7 +2389,8 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
       }
       if (batchId) {
         await admin.from("messages").insert({
-          owner_id: ownerId, lead_id: leadId, channel_id: channelId, batch_id: batchId,
+          owner_id: ownerId, system_id: inboundSysId, lead_id: leadId,
+          channel_id: channelId, batch_id: batchId,
           direction: "out", content: draftTxt.slice(0, 4000), status: "pending",
         });
       }
@@ -2786,7 +2801,7 @@ Deno.serve(async (req) => {
       const admin = createClient(SUPABASE_URL, SERVICE_KEY);
       const { data: o } = await admin
         .from("owners")
-        .select("id, business_name, product_name, icp, tone, channels(id, type, status, active)")
+        .select("id, business_name, product_name, icp, tone, meta, channels(id, type, status, active)")
         .eq("auth_user_id", user.id).single();
       if (!o) return err("owner not found", 404);
       const threeDaysAgo = new Date(Date.now() - 3 * 86400 * 1000).toISOString();
@@ -2807,8 +2822,10 @@ Deno.serve(async (req) => {
       if (!emailChan) {
         return json({ ok: false, error: "Email kanalı bağlı değil — Ayarlar → Email" });
       }
+      const sysIdNow = (o as any)?.meta?.active_system_id || null;
       const { data: batch, error: batchErr } = await admin.from("batches").insert({
         owner_id: o.id,
+        system_id: sysIdNow,
         channel_id: emailChan.id,
         name: `Takip taslakları (${new Date().toLocaleDateString("tr-TR")})`,
         status: "awaiting_approval",
@@ -2830,7 +2847,8 @@ Deno.serve(async (req) => {
             .map((b: any) => b.text || "").join("").trim();
           if (txt && txt.length > 20) {
             await admin.from("messages").insert({
-              owner_id: o.id, lead_id: l.id, channel_id: emailChan.id, batch_id: batch.id,
+              owner_id: o.id, system_id: sysIdNow, lead_id: l.id,
+              channel_id: emailChan.id, batch_id: batch.id,
               direction: "out", content: txt.slice(0, 4000), status: "pending",
             });
             drafts++;
@@ -2855,7 +2873,7 @@ Deno.serve(async (req) => {
       const sevenDaysAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
       const { data: owners } = await admin
         .from("owners")
-        .select("id, business_name, plan, product_name, icp, tone, channels(id, type, status, active)")
+        .select("id, business_name, plan, product_name, icp, tone, meta, channels(id, type, status, active)")
         .gte("last_active_at", thirtyDaysAgo)
         .limit(500);
       const breakdown: any[] = [];
@@ -2885,8 +2903,10 @@ Deno.serve(async (req) => {
             continue;
           }
           // Batch oluştur
+          const sysIdSched = (o as any)?.meta?.active_system_id || null;
           const { data: batch, error: batchErr } = await admin.from("batches").insert({
             owner_id: o.id,
+            system_id: sysIdSched,
             channel_id: emailChan.id,
             name: `Otomatik takip (${new Date().toLocaleDateString("tr-TR")})`,
             status: "awaiting_approval",
@@ -2913,6 +2933,7 @@ Deno.serve(async (req) => {
               if (txt && txt.length > 20) {
                 await admin.from("messages").insert({
                   owner_id: o.id,
+                  system_id: sysIdSched,
                   lead_id: l.id,
                   channel_id: emailChan.id,
                   batch_id: batch.id,
