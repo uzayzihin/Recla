@@ -2963,6 +2963,122 @@ Deno.serve(async (req) => {
       });
     }
 
+    // ---------------------------------------------------------------
+    // /scheduled/gmail-poll — Gmail Pub/Sub yerine basit polling.
+    // X-Cron-Secret header ile yetkili. Tüm Gmail-bağlı owner için
+    // refresh_token üzerinden access_token alır, son 1 günde gelen
+    // okunmamış mesajları çeker, sender email'e eşleşen lead varsa
+    // inbound message olarak insert eder + lead.status=replied yapar.
+    // provider_message_id duplicate koruması (gmail messageId).
+    // ---------------------------------------------------------------
+    if (path === "scheduled" && segments[1] === "gmail-poll") {
+      const cronSecret = Deno.env.get("CRON_SECRET");
+      const provided = req.headers.get("x-cron-secret");
+      if (!cronSecret) return err("CRON_SECRET env not configured", 503);
+      if (provided !== cronSecret) return err("invalid cron secret", 401);
+      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const thirtyDaysAgo = new Date(Date.now() - 30 * 86400 * 1000).toISOString();
+      // Aktif Gmail kanalı + refresh_token olan tüm owner'lar
+      const { data: gmailChans } = await admin
+        .from("channels")
+        .select("id, owner_id, credentials, status, active, owners!inner(id, last_active_at)")
+        .eq("type", "email")
+        .eq("status", "connected")
+        .neq("active", false);
+      const breakdown: any[] = [];
+      let totalProcessed = 0;
+      let totalInbound = 0;
+      for (const ch of (gmailChans || [])) {
+        const cred = (ch as any).credentials || {};
+        const refreshToken = cred.refresh_token || cred.refreshToken;
+        const ownerEmail = cred.email || cred.user_email || cred.from || null;
+        if (!refreshToken) { breakdown.push({ channel_id: ch.id, skipped: "no_refresh_token" }); continue; }
+        const ownerLastActive = (ch as any).owners?.last_active_at;
+        if (ownerLastActive && ownerLastActive < thirtyDaysAgo) {
+          breakdown.push({ channel_id: ch.id, skipped: "owner_inactive_30d" });
+          continue;
+        }
+        const accessToken = await refreshGoogleAccessToken(refreshToken);
+        if (!accessToken) { breakdown.push({ channel_id: ch.id, skipped: "refresh_failed" }); continue; }
+        try {
+          const listResp = await fetch(
+            "https://gmail.googleapis.com/gmail/v1/users/me/messages?q=" +
+              encodeURIComponent("is:unread newer_than:1d") + "&maxResults=20",
+            { headers: { Authorization: `Bearer ${accessToken}` } },
+          );
+          if (!listResp.ok) {
+            breakdown.push({ channel_id: ch.id, skipped: `list_${listResp.status}` });
+            continue;
+          }
+          const listData = await listResp.json();
+          const msgs = Array.isArray(listData?.messages) ? listData.messages : [];
+          totalProcessed += msgs.length;
+          let inboundsForOwner = 0;
+          for (const m of msgs) {
+            const mid = m.id;
+            if (!mid) continue;
+            // Skip if zaten kaydedildi
+            const { data: existing } = await admin
+              .from("messages")
+              .select("id")
+              .eq("owner_id", ch.owner_id)
+              .eq("provider_message_id", mid)
+              .limit(1)
+              .maybeSingle();
+            if (existing) continue;
+            // Full message çek (header + snippet)
+            const fullResp = await fetch(
+              `https://gmail.googleapis.com/gmail/v1/users/me/messages/${mid}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`,
+              { headers: { Authorization: `Bearer ${accessToken}` } },
+            );
+            if (!fullResp.ok) continue;
+            const full = await fullResp.json();
+            const headers: any[] = full?.payload?.headers || [];
+            const fromHdr = headers.find((h: any) => h.name?.toLowerCase() === "from")?.value || "";
+            const subjHdr = headers.find((h: any) => h.name?.toLowerCase() === "subject")?.value || "";
+            const snippet = (full?.snippet || "").slice(0, 1500);
+            // From header'dan email çıkar
+            const emailMatch = fromHdr.match(/<([^>]+)>/) || fromHdr.match(/([^\s,]+@[^\s,]+)/);
+            const senderEmail = emailMatch ? emailMatch[1] : null;
+            if (!senderEmail) continue;
+            // Eşleşen lead?
+            const { data: leads } = await admin
+              .from("leads")
+              .select("id, status")
+              .eq("owner_id", ch.owner_id)
+              .ilike("email", senderEmail)
+              .limit(1);
+            const lead = leads && leads[0];
+            if (!lead) continue;
+            const content = (subjHdr ? `Konu: ${subjHdr}\n\n` : "") + snippet;
+            await admin.from("messages").insert({
+              owner_id: ch.owner_id,
+              lead_id: lead.id,
+              channel_id: ch.id,
+              direction: "in",
+              content: content.slice(0, 4000),
+              status: "delivered",
+              provider_message_id: mid,
+            });
+            await admin.from("leads").update({ status: "replied" })
+              .eq("id", lead.id).eq("owner_id", ch.owner_id);
+            inboundsForOwner++;
+            totalInbound++;
+          }
+          breakdown.push({ channel_id: ch.id, owner_id: ch.owner_id, listed: msgs.length, inbound_inserted: inboundsForOwner });
+        } catch (e) {
+          breakdown.push({ channel_id: ch.id, error: (e as Error).message });
+        }
+      }
+      return json({
+        ok: true,
+        owners_scanned: (gmailChans || []).length,
+        total_messages_processed: totalProcessed,
+        total_inbound_inserted: totalInbound,
+        breakdown,
+      });
+    }
+
     if (path === "lead-tip") {
       const lead_id = body?.lead_id || segments[1];
       if (!lead_id) return err("lead_id required");

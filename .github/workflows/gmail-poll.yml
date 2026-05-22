@@ -1,0 +1,40 @@
+name: Recla Gmail poll
+
+on:
+  schedule:
+    # Her 15 dakikada bir Gmail polling — yeni gelen okunmamış
+    # cevap varsa lead'e inbound olarak işle. Pub/Sub kurulana
+    # kadar near-realtime alternatif (lag <15dk).
+    - cron: '*/15 * * * *'
+  workflow_dispatch: {}
+
+jobs:
+  poll:
+    name: Gmail poll
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: gmail-poll
+      cancel-in-progress: true
+    steps:
+      - name: Hit /scheduled/gmail-poll
+        env:
+          CRON_SECRET: ${{ secrets.RECLA_CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::RECLA_CRON_SECRET secret missing"
+            exit 1
+          fi
+          response=$(curl -sS -w "\n%{http_code}" -X POST \
+            "https://ksbxeauuxzcwsccfjgpc.supabase.co/functions/v1/claude-proxy/scheduled/gmail-poll" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -H "Content-Type: application/json" \
+            -d "{}")
+          http_code=$(echo "$response" | tail -n1)
+          body=$(echo "$response" | sed '$d')
+          echo "HTTP $http_code"
+          echo "$body"
+          if [ "$http_code" != "200" ]; then
+            echo "::error::gmail-poll returned non-200"
+            exit 1
+          fi
