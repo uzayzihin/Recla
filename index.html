@@ -7370,8 +7370,20 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             welcome.className = 'rc-bub rc-a rc-welcome';
             const biz = owner.business_name || 'Recla';
             const icpSnippet = (owner.icp || '').split('·')[0].trim();
+            // User'ın ismini al (Google OAuth user_metadata.full_name'den first
+            // name). Yoksa biz adı.
+            let userFirstName = '';
+            try {
+              const { data: { user } } = await window.RECLA.supabase.auth.getUser();
+              const full = user?.user_metadata?.full_name || user?.user_metadata?.name || '';
+              userFirstName = String(full).split(' ')[0].trim();
+            } catch (_) {}
+            // Saat dilimine göre selamlama
+            const hour = new Date().getHours();
+            const greet = hour < 6 ? 'İyi geceler' : hour < 12 ? 'Günaydın' : hour < 18 ? 'İyi günler' : 'İyi akşamlar';
+            const greetName = userFirstName ? `${greet}, <b>${userFirstName.replace(/[<>&]/g,'')}</b>` : greet;
             welcome.innerHTML = `
-              <div class="rc-welcome__hi">Hoş geldiniz. <b>${biz.replace(/[<>&]/g,'')}</b> için bugün ne yapalım?</div>
+              <div class="rc-welcome__hi">${greetName}. <b>${biz.replace(/[<>&]/g,'')}</b> için bugün ne yapalım?</div>
               ${weeklySummary}
               ${paceHtml}
               ${pipelineHtml}
