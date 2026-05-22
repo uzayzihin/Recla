@@ -1328,6 +1328,16 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-rep__top-msg-cnt{background:#1d6b3a;color:#fff;font:700 11px/1 'Inter',sans-serif;padding:3px 8px;border-radius:99px;font-variant-numeric:tabular-nums}
 #rc-drawer-sheet .rc-rep__top-msg-sample{font:500 11.5px/1 'Inter',sans-serif;color:var(--muted)}
 #rc-drawer-sheet .rc-rep__top-msg-body{font:400 12.5px/1.45 'Inter',sans-serif;color:var(--ink);white-space:pre-wrap;word-wrap:break-word}
+#rc-drawer-sheet .rc-rep__timeline{display:flex;flex-direction:column;gap:5px}
+#rc-drawer-sheet .rc-rep__tl-row{display:grid;grid-template-columns:46px 22px 1fr;gap:8px;align-items:center;font:500 12px/1.4 'Inter',sans-serif;padding:4px 0;border-bottom:1px solid var(--hairline)}
+#rc-drawer-sheet .rc-rep__tl-row:last-child{border-bottom:0}
+#rc-drawer-sheet .rc-rep__tl-time{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:600}
+#rc-drawer-sheet .rc-rep__tl-ico{font-weight:700;text-align:center}
+#rc-drawer-sheet .rc-rep__tl-ico--out{color:var(--gold,#B8893A)}
+#rc-drawer-sheet .rc-rep__tl-ico--in{color:#1d6b3a}
+#rc-drawer-sheet .rc-rep__tl-text{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#rc-drawer-sheet .rc-rep__tl-text b{font-weight:700}
+#rc-drawer-sheet .rc-rep__tl-st{color:var(--muted);font-weight:500}
 #rc-drawer-sheet .rc-rep__roi{margin-top:8px;display:flex;align-items:baseline;gap:10px;padding:9px 12px;background:var(--bg);border:1px solid var(--hairline);border-left-width:3px;border-radius:8px;flex-wrap:wrap}
 #rc-drawer-sheet .rc-rep__roi-label{font:600 11px/1 'Inter',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 #rc-drawer-sheet .rc-rep__roi-num{font:700 22px/1 'Inter',sans-serif;font-variant-numeric:tabular-nums}
@@ -3483,7 +3493,7 @@ async function showReportsSheet(rangeDays){
     sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "out").gte("created_at", weekAgo),
     sb.from("batches").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("status", "awaiting_approval"),
     sb.from("messages").select("channel_id, channels(name, type)").eq("owner_id", owner.id).eq("direction", "out"),
-    sb.from("messages").select("direction, created_at").eq("owner_id", owner.id).gte("created_at", weekAgo).limit(2000),
+    sb.from("messages").select("direction, created_at, status, content, leads(business_name)").eq("owner_id", owner.id).gte("created_at", weekAgo).order("created_at", { ascending: false }).limit(2000),
     // Reader Claud aktivitesi: son DAYS gün içinde çağırdığı tool'lar.
     sb.from("chat_messages").select("tool_use, created_at").eq("owner_id", owner.id).not("tool_use", "is", null).gte("created_at", weekAgo).limit(2000),
     // Sahibin API tüketimi — son DAYS gün usage JSONB satırları.
@@ -3612,6 +3622,36 @@ async function showReportsSheet(rangeDays){
   const won = buckets.won || 0;
   const lost = buckets.lost || 0;
   const winRate = (won + lost) > 0 ? Math.round((won / (won + lost)) * 100) : 0;
+
+  // Bugün Reader Claud ne yaptı — son 12 messages event'i timeline
+  const todayMid2 = new Date(); todayMid2.setHours(0,0,0,0);
+  const todayMsgs = (weekDaily.data || [])
+    .filter(m => m.created_at && new Date(m.created_at) >= todayMid2)
+    .slice(0, 12);
+  let todayTimelineHtml = '';
+  if (todayMsgs.length > 0) {
+    todayTimelineHtml = `
+      <div class="rc-rep__section">
+        <div class="rc-rep__section-title">📅 Bugün Reader Claud ne yaptı</div>
+        <div class="rc-rep__timeline">
+          ${todayMsgs.map(m => {
+            const hh = new Date(m.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            const lead = m.leads?.business_name || 'lead';
+            const isIn = m.direction === 'in';
+            const ico = isIn ? '↓' : '↑';
+            const stMap = { sent: 'gönderildi', delivered: 'gönderildi', failed: 'başarısız', pending: 'taslak', awaiting_approval: 'onayda', queued: 'kuyrukta', sending: 'gönderiliyor' };
+            const stTxt = isIn ? 'cevap geldi' : (stMap[m.status] || m.status || 'bilinmiyor');
+            const snip = (m.content || '').slice(0, 70).replace(/\s+/g, ' ');
+            return `<div class="rc-rep__tl-row">
+              <span class="rc-rep__tl-time">${hh}</span>
+              <span class="rc-rep__tl-ico rc-rep__tl-ico--${isIn ? 'in' : 'out'}">${ico}</span>
+              <span class="rc-rep__tl-text"><b>${String(lead).replace(/[<>&]/g,'')}</b> · <span class="rc-rep__tl-st">${stTxt}</span> · ${String(snip).replace(/[<>&]/g,'')}${(m.content || '').length > 70 ? '…' : ''}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
 
   // Reader Claud feedback toplu — 👍/👎 sayısı + oran.
   let fbUp = 0, fbDown = 0;
@@ -3846,6 +3886,7 @@ async function showReportsSheet(rangeDays){
         <div class="rc-rep__stat"><div class="rc-rep__stat-n">${pendingBatches.count ?? 0}</div><div class="rc-rep__stat-l">onay bekliyor</div></div>
       </div>
     </div>
+    ${todayTimelineHtml}
     <div class="rc-rep__section">
       <div class="rc-rep__section-title">
         Son ${DAYS} gün
