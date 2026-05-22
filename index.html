@@ -2976,14 +2976,14 @@ function renderHome(){
   const owner = window.RECLA?.owner;
   const needsOnboarding = !!(owner && (!owner.icp || String(owner.icp).trim() === ''));
   if (ci) ci.placeholder = needsOnboarding
-    ? "Ne satıyorsunuz? (örn: atkı bere şal, tavukçu...)"
+    ? "Ne satılıyor, kime? (örn: tavukçu / atkı / web ajansı)"
     : "Reader Claud'a yaz...";
   if (heroSub) heroSub.textContent = needsOnboarding
-    ? "Ne satıyorsunuz?"
+    ? "Ne satılıyor, kime?"
     : "Reader Claud Satış Robotu";
   if (heroMeta) {
     if (needsOnboarding) {
-      heroMeta.textContent = "tek satır söyleyin — Recla kurulacak";
+      heroMeta.textContent = "Tek satır söyle — Recla kurulacak";
     } else {
       // Plan + aktif kanal mini chip strip.
       const planMap = { free: 'Classic', pro: 'Pro', business: 'Business' };
@@ -7841,10 +7841,10 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               intro.innerHTML = `
                 <div class="rc-welcome__hi">Selam — ben <b>Recla</b>. İşletmenin satış robotuyum, beraber büyütürüz.</div>
                 <div class="rc-onb-intro__body">
-                  Tek satır: <b>ne satıyorsunuz, kime?</b> Reader Claud (beynim) işinize özel bir plan kurar — sektör, ICP, kanal stratejisi, ilk hafta günlük operasyon, beklenen sonuç. Plan'ı onaylarsanız çalışmaya başlarım.
+                  Tek satır: <b>ne ve kime satıyor?</b> Reader Claud (beynim) işine özel bir plan kurar — sektör, ICP, kanal stratejisi, ilk hafta günlük operasyon, beklenen sonuç. Plan onaylanınca çalışmaya başlarım.
                 </div>
                 <div class="rc-onb-intro__examples">
-                  <div class="rc-onb-intro__ex-title">Örnekler (tıkla denenebilir):</div>
+                  <div class="rc-onb-intro__ex-title">Örnekler (tıkla, kendine uyarla):</div>
                   <button class="rc-onb-intro__ex" type="button" data-prefill="Teknopark'ta yazılım firmam var, esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum.">• <i>"Teknopark'ta yazılım firmam var, esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum."</i></button>
                   <button class="rc-onb-intro__ex" type="button" data-prefill="Kadıköy'de tavukçuyum, evlere doğal tavuk satıyorum, müşteriler WhatsApp'tan yazıyor.">• <i>"Kadıköy'de tavukçuyum, evlere doğal tavuk satıyorum, müşteriler WhatsApp'tan yazıyor."</i></button>
                   <button class="rc-onb-intro__ex" type="button" data-prefill="Atkı bere şal üretimi yapıyorum, butik mağazalara toptan satıyorum, mail listesi var.">• <i>"Atkı bere şal üretimi yapıyorum, butik mağazalara toptan satıyorum, mail listesi var."</i></button>
@@ -9617,7 +9617,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     hero?.classList.remove('is-collapsed');
     const composer = document.getElementById('composerInput');
     composer?.focus();
-    rcToast("Yeni sohbet başladı. Reader Claud'a yazın.", 'info', { duration: 2500 });
+    rcToast("Yeni sohbet başladı. Reader Claud'a yaz.", 'info', { duration: 2500 });
   });
 
   // Global arama — lead + chat session + mesaj içeriği. Debounce 250ms.
