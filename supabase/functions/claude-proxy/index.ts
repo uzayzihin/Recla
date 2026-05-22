@@ -2280,6 +2280,62 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
   });
   if (msgErr) return err(`message insert failed: ${msgErr.message}`, 500);
 
+  // OTOMATIK REPLY DRAFT — Reader Claud her inbound'a anında reply
+  // taslığı üretir, onay kuyruğuna düşer. Sahibe bildirim sistem
+  // bildirimi/bell badge ile gider.
+  try {
+    const { data: ownerRow } = await admin
+      .from("owners")
+      .select("id, business_name, product_name, icp, tone, meta")
+      .eq("id", ownerId).maybeSingle();
+    const { data: leadRow } = await admin
+      .from("leads")
+      .select("id, business_name, segment, district")
+      .eq("id", leadId).maybeSingle();
+    // Son outbound (varsa) ne yazılmıştı — Reader Claud cevaba context'le baksın
+    const { data: lastOut } = await admin
+      .from("messages")
+      .select("content")
+      .eq("lead_id", leadId).eq("direction", "out")
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const lastOutSnip = lastOut?.content ? String(lastOut.content).slice(0, 300) : null;
+    const sys = `Sen Reader Claud'sun. Bir lead az önce cevap verdi. Bu cevaba uygun kısa REPLY taslığı yaz — max 4 cümle, satışa götüren, müşterinin sorduğuna doğrudan cevap veren, açık soru ile biten. Selam tekrarı YOK. ${ownerRow?.tone ? "Ton: " + ownerRow.tone + "." : ""}`;
+    const userMsg = `Lead: "${leadRow?.business_name ?? "?"}" · ${leadRow?.segment ?? "—"} · ${leadRow?.district ?? "—"}\nİşletme: ${ownerRow?.business_name ?? "—"} · ürün: ${ownerRow?.product_name ?? ownerRow?.icp ?? "—"}\n${lastOutSnip ? "Önceki outbound: \"" + lastOutSnip + "\"\n" : ""}Müşteri cevabı (az önce): "${String(text).slice(0, 600)}"`;
+    const draftResp = await anthropic.messages.create({
+      model: MODEL_LIGHT,
+      max_tokens: 400,
+      system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }],
+      messages: [{ role: "user", content: userMsg }],
+    });
+    const draftTxt = (draftResp.content || [])
+      .filter((b: any) => b.type === "text")
+      .map((b: any) => b.text || "").join("").trim();
+    if (draftTxt && draftTxt.length > 20) {
+      // Reply için batch — bu lead'in mevcut awaiting batch'i var mı?
+      let batchId: string | null = null;
+      const { data: existing } = await admin
+        .from("batches")
+        .select("id")
+        .eq("owner_id", ownerId).eq("channel_id", channelId).eq("status", "awaiting_approval")
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (existing?.id) batchId = existing.id;
+      else {
+        const { data: newBatch } = await admin.from("batches").insert({
+          owner_id: ownerId, channel_id: channelId,
+          name: `Otomatik reply (${new Date().toLocaleDateString("tr-TR")})`,
+          status: "awaiting_approval",
+        }).select("id").single();
+        batchId = newBatch?.id ?? null;
+      }
+      if (batchId) {
+        await admin.from("messages").insert({
+          owner_id: ownerId, lead_id: leadId, channel_id: channelId, batch_id: batchId,
+          direction: "out", content: draftTxt.slice(0, 4000), status: "pending",
+        });
+      }
+    }
+  } catch (_) { /* draft hatasında inbound yine de kayıtlı, sessiz geç */ }
+
   return json({ ok: true, lead_id: leadId, channel: channelType });
 }
 
