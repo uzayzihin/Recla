@@ -969,6 +969,11 @@ html.rc-standalone body{background:var(--bg)}
 .rc-onbintro__sample { background: var(--surface); border: 1px solid var(--hairline-2); color: var(--ink); text-align: left; padding: 8px 11px; border-radius: 9px; font: 500 12.5px/1.3 'Inter',sans-serif; font-family: inherit; cursor: pointer; transition: border-color .15s, background .15s; }
 .rc-onbintro__sample:hover { border-color: var(--gold,#B8893A); background: color-mix(in srgb,var(--gold,#B8893A) 6%,var(--surface)); }
 .rc-welcome__hi { font-size: 14px; line-height: 1.4; color: var(--ink); margin-bottom: 12px; }
+.rc-welcome__sys-switch { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; padding: 7px 9px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 8px; }
+.rc-welcome__sys-label { font: 600 11px/1.2 'Inter',sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.rc-welcome__sys-chip { background: none; border: 1px solid var(--hairline-2); color: var(--muted); font: 600 11.5px/1 'Inter',sans-serif; font-family: inherit; padding: 5px 9px; border-radius: 6px; cursor: pointer; transition: all .15s; }
+.rc-welcome__sys-chip:hover { color: var(--ink); border-color: var(--ink); }
+.rc-welcome__sys-chip.is-active { background: var(--gold,#B8893A); color: #fff; border-color: var(--gold,#B8893A); }
 .rc-welcome__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .rc-welcome__chips:last-child { margin-bottom: 0; }
 .rc-welcome__stats { font: 500 12px/1.4 'Inter',sans-serif; color: var(--ink); background: var(--surface); border-left: 3px solid var(--gold); padding: 7px 10px; border-radius: 6px; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
@@ -1288,6 +1293,8 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 .rc-plan__title-group{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .rc-plan__title{font-family:'Fraunces',Georgia,serif;font-size:17px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
 .rc-plan__sub{font-size:12px;color:var(--muted);text-transform:lowercase;letter-spacing:.02em}
+.rc-plan__sys-hint{margin:8px 0;padding:7px 11px;background:color-mix(in srgb,var(--gold,#B8893A) 10%,transparent);border:1px solid var(--gold,#B8893A);border-radius:8px;font:500 12px/1.35 'Inter',sans-serif;color:var(--ink)}
+.rc-plan__sys-hint b{color:var(--gold,#B8893A);font-weight:700}
 .rc-plan__body{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--hairline);padding-top:14px}
 .rc-plan__row{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.45}
 .rc-plan__row--tags .rc-plan__v{display:flex;flex-wrap:wrap;gap:4px}
@@ -7658,8 +7665,29 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             const hour = new Date().getHours();
             const greet = hour < 6 ? 'İyi geceler' : hour < 12 ? 'Günaydın' : hour < 18 ? 'İyi günler' : 'İyi akşamlar';
             const greetName = userFirstName ? `${greet}, <b>${userFirstName.replace(/[<>&]/g,'')}</b>` : greet;
+            // Sistem switcher chip strip — birden fazla sistem varsa hızlı geçiş
+            let sysSwitcherHtml = '';
+            try {
+              const sysList = owner?.meta?.recla_systems || [];
+              if (sysList.length >= 2) {
+                const activeId = owner?.meta?.active_system_id;
+                const emojiMap = { consultant: '🧠', reels: '🎬', seo: '🔎', web: '🌐', ads: '📣' };
+                sysSwitcherHtml = `
+                  <div class="rc-welcome__sys-switch">
+                    <span class="rc-welcome__sys-label">Sistem:</span>
+                    ${sysList.map(s => {
+                      const isActive = s.id === activeId;
+                      const emoji = emojiMap[s.kind] || '⚡';
+                      const label = (s.name || s.kind).replace(/[<>&]/g, '');
+                      return `<button class="rc-welcome__sys-chip${isActive ? ' is-active' : ''}" data-switch-sys="${(s.id || '').replace(/"/g,'&quot;')}" type="button">${emoji} ${label}</button>`;
+                    }).join('')}
+                  </div>
+                `;
+              }
+            } catch (_) {}
             welcome.innerHTML = `
               <div class="rc-welcome__hi">${greetName}. <b>${biz.replace(/[<>&]/g,'')}</b> için bugün ne yapalım?</div>
+              ${sysSwitcherHtml}
               ${weeklySummary}
               ${paceHtml}
               ${pipelineHtml}
@@ -7801,6 +7829,22 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 composer.focus();
                 setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 100);
               }
+            });
+            // Sistem switcher — aktif sistem'e geç + welcome refresh
+            welcome.querySelectorAll('[data-switch-sys]').forEach(btn => {
+              btn.addEventListener('click', async () => {
+                const sysId = btn.dataset.switchSys;
+                if (!sysId) return;
+                const curMeta = window.RECLA?.owner?.meta || {};
+                if (curMeta.active_system_id === sysId) return;
+                const newMeta = { ...curMeta, active_system_id: sysId };
+                const { error } = await window.RECLA.supabase.from('owners').update({ meta: newMeta }).eq('id', owner.id);
+                if (error) { rcToast('Geçilemedi: ' + error.message, 'error'); return; }
+                window.RECLA.owner.meta = newMeta;
+                rcToast('Aktif sistem değişti — yenileniyor…', 'success', { duration: 1500 });
+                // Welcome bubble'ı temizle, sayfayı yeniden hidrate et
+                setTimeout(() => location.reload(), 500);
+              });
             });
             // En sıcak lead chip → lead detayı aç (drawer → müşteriler → thread).
             welcome.querySelectorAll('[data-hot-lead]').forEach(btn => {
@@ -10272,6 +10316,19 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
          </div>`
       : '';
 
+    // Aktif sistem hint — plan onayı bu sisteme gidecek
+    let sysHint = '';
+    try {
+      const sysList = window.RECLA?.owner?.meta?.recla_systems || [];
+      const activeId = window.RECLA?.owner?.meta?.active_system_id;
+      const sys = sysList.find(s => s?.id === activeId);
+      if (sys) {
+        const emojiMap = { consultant: '🧠', reels: '🎬', seo: '🔎', web: '🌐', ads: '📣' };
+        const emoji = emojiMap[sys.kind] || '⚡';
+        sysHint = `<div class="rc-plan__sys-hint">${emoji} <b>${esc(sys.name || sys.kind)}</b> sistemine onaylanacak. Farklı sistem için Sistemler → geç → tekrar plan üret.</div>`;
+      }
+    } catch (_) {}
+
     const card = document.createElement('div');
     card.className = 'rc-plan';
     card.innerHTML = `
@@ -10282,6 +10339,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
           <div class="rc-plan__sub">${esc(business || '')}</div>
         </div>
       </div>
+      ${sysHint}
       <div class="rc-plan__body">
         ${focusHtml}
         ${plan.sector_summary ? `<div class="rc-plan__row"><span class="rc-plan__k">📊 Sektör</span><span class="rc-plan__v">${md(plan.sector_summary)}</span></div>` : ''}
