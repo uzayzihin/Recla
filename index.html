@@ -271,6 +271,9 @@ html.rc-terminal #rc-term{background:rgba(255,255,255,0.04)}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;background:var(--bg)}
+/* Universal: HTML hidden attribute her zaman gerçekten gizlemeli.
+   Class-level display:flex/grid/block override etmesin. */
+[hidden]{display:none !important}
 body{
   font-family:'Inter', system-ui, -apple-system, sans-serif;
   font-size:15px;line-height:1.5;color:var(--ink);
