@@ -9851,12 +9851,15 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       }
     } catch {}
 
-    // Unread inbound badge (last 7 days)
+    // Drawer Müşteriler badge — top bar bell ile aynı metrik: cevap
+    // bekleyen lead sayısı (status='replied'). Sahip iki yerde farklı
+    // sayı görüp şaşırmasın. Sistem-scope filter aktif sistemde + legacy.
     try {
-      const since = new Date(Date.now() - 7 * 86400000).toISOString();
-      const { count } = await R.supabase
-        .from('messages').select('id', { count: 'exact', head: true })
-        .eq('owner_id', R.owner.id).eq('direction', 'in').gte('created_at', since);
+      const activeSysId = R.owner?.meta?.active_system_id || null;
+      let q = R.supabase.from('leads').select('id', { count: 'exact', head: true })
+        .eq('owner_id', R.owner.id).eq('status', 'replied');
+      if (activeSysId) q = q.or(`system_id.is.null,system_id.eq.${activeSysId}`);
+      const { count } = await q;
       if (count > 0) { badge.textContent = String(count); badge.hidden = false; }
       else badge.hidden = true;
     } catch { badge.hidden = true; }
