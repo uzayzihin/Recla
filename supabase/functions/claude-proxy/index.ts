@@ -2393,6 +2393,140 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
       await sendWhatsApp(senderClean, "Bağlantı koparıldı. recla.app → Drawer → 'WhatsApp ile Recla' ile yeniden bağlayabilirsin.");
       return json({ ok: true, wa_unlinked: true });
     }
+    // ---------------------------------------------------------------
+    // WA komut paneli — sahip /lead, /sıcak, /rapor gibi komutlarla
+    // hızlı sorgu yapar. Sistem-scope'lu (aktif sistem + legacy NULL).
+    // LLM chat'e düşmeden direkt DB+formatla cevap döner (cost düşer,
+    // hız artar). Komut tanınmazsa LLM chat'e fallback.
+    // ---------------------------------------------------------------
+    if (ownerByWa) {
+      const cmd = trimmedText.toLowerCase();
+      const sysIdWa = (ownerByWa as any)?.meta?.active_system_id || null;
+      const sysScope = (q: any) => sysIdWa ? q.or(`system_id.is.null,system_id.eq.${sysIdWa}`) : q;
+      let cmdReply: string | null = null;
+
+      if (/^\/(help|yardım|yardim|komut(lar)?)\b/.test(cmd)) {
+        cmdReply = `Komut listesi:
+/lead — toplam lead + sıcak özet
+/sıcak — en sıcak 5 lead
+/rapor — bugünün özeti
+/hafta — haftalık özet
+/bekleyenler — onay bekleyen batch
+/sistem — aktif sistem + diğerleri
+/pwa — recla.app otomatik giriş linki
+/unlink — bağlantıyı kopar`;
+      } else if (/^\/(lead(ler)?)\b/.test(cmd)) {
+        const [{ count: total }, { count: hot }, { count: replied }, { data: top3 }] = await Promise.all([
+          sysScope(admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", ownerByWa.id)),
+          sysScope(admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", ownerByWa.id).gte("score", 80)),
+          sysScope(admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", ownerByWa.id).eq("status", "replied")),
+          sysScope(admin.from("leads").select("business_name, score").eq("owner_id", ownerByWa.id).gte("score", 70).order("score", { ascending: false }).limit(3)),
+        ]);
+        const top3Line = (top3 || []).map((l: any) => `• ${l.business_name ?? "?"} (${l.score})`).join("\n");
+        cmdReply = `📊 Lead durumu
+Toplam: ${total ?? 0}
+Sıcak (80+ skor): ${hot ?? 0}
+Cevap gelen: ${replied ?? 0}
+
+Top 3:
+${top3Line || "(henüz sıcak lead yok)"}`;
+      } else if (/^\/(sıcak|sicak|hot)\b/.test(cmd)) {
+        const { data: hotList } = await sysScope(admin.from("leads")
+          .select("business_name, score, status, segment, district")
+          .eq("owner_id", ownerByWa.id)
+          .gte("score", 70)
+          .in("status", ["discovered", "qualified", "reached", "replied"])
+          .order("score", { ascending: false })
+          .limit(5));
+        if (!hotList || hotList.length === 0) {
+          cmdReply = "Henüz sıcak (70+ skor) lead yok. /lead ile genel duruma bak.";
+        } else {
+          cmdReply = "🔥 En sıcak 5:\n" + hotList.map((l: any, i: number) =>
+            `${i+1}. ${l.business_name ?? "?"} · skor ${l.score} · ${l.segment ?? "—"} · ${l.status}`
+          ).join("\n");
+        }
+      } else if (/^\/(rapor|bugün|bugun|brief)\b/.test(cmd)) {
+        const dayAgo = new Date(Date.now() - 86400 * 1000).toISOString();
+        const [{ count: newLeads }, { count: outMsgs }, { count: inMsgs }, { count: wonToday }, { data: wonRows }] = await Promise.all([
+          sysScope(admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", ownerByWa.id).gte("created_at", dayAgo)),
+          sysScope(admin.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", ownerByWa.id).eq("direction", "out").gte("created_at", dayAgo)),
+          sysScope(admin.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", ownerByWa.id).eq("direction", "in").gte("created_at", dayAgo)),
+          sysScope(admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", ownerByWa.id).eq("status", "won").gte("updated_at", dayAgo)),
+          sysScope(admin.from("leads").select("sold_amount_tl").eq("owner_id", ownerByWa.id).eq("status", "won").gte("updated_at", dayAgo)),
+        ]);
+        const revenue = (wonRows || []).reduce((s: number, r: any) => s + (r.sold_amount_tl || 0), 0);
+        cmdReply = `📊 Bugün (24sa)
+Yeni lead: ${newLeads ?? 0}
+Giden mesaj: ${outMsgs ?? 0}
+Gelen cevap: ${inMsgs ?? 0}
+Kazanılan: ${wonToday ?? 0}${revenue > 0 ? ` (${Math.round(revenue).toLocaleString("tr-TR")} TL)` : ""}`;
+      } else if (/^\/(hafta|haftalık|haftalik|week)\b/.test(cmd)) {
+        const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
+        const [{ count: newLeads }, { count: outMsgs }, { count: inMsgs }, { count: wonWk }, { data: wonRows }] = await Promise.all([
+          sysScope(admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", ownerByWa.id).gte("created_at", weekAgo)),
+          sysScope(admin.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", ownerByWa.id).eq("direction", "out").gte("created_at", weekAgo)),
+          sysScope(admin.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", ownerByWa.id).eq("direction", "in").gte("created_at", weekAgo)),
+          sysScope(admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", ownerByWa.id).eq("status", "won").gte("updated_at", weekAgo)),
+          sysScope(admin.from("leads").select("sold_amount_tl").eq("owner_id", ownerByWa.id).eq("status", "won").gte("updated_at", weekAgo)),
+        ]);
+        const revenue = (wonRows || []).reduce((s: number, r: any) => s + (r.sold_amount_tl || 0), 0);
+        const replyRate = (outMsgs && outMsgs > 0) ? Math.round((inMsgs! / outMsgs) * 100) : 0;
+        cmdReply = `📊 Bu hafta (7 gün)
+Yeni lead: ${newLeads ?? 0}
+Giden: ${outMsgs ?? 0} · gelen: ${inMsgs ?? 0} (cevap oranı %${replyRate})
+Kazanılan: ${wonWk ?? 0}${revenue > 0 ? ` · ${Math.round(revenue).toLocaleString("tr-TR")} TL` : ""}
+
+Detay grafik: /pwa`;
+      } else if (/^\/(bekleyenler|onay(lar)?|pending)\b/.test(cmd)) {
+        const { data: pendingBatches } = await sysScope(admin.from("batches")
+          .select("id, name, created_at, channels(type)")
+          .eq("owner_id", ownerByWa.id)
+          .eq("status", "awaiting_approval")
+          .order("created_at", { ascending: false })
+          .limit(5));
+        if (!pendingBatches || pendingBatches.length === 0) {
+          cmdReply = "Onay bekleyen batch yok.";
+        } else {
+          const lines = pendingBatches.map((b: any) =>
+            `• ${b.name ?? "Batch"} · ${b.channels?.type || "?"} · ${new Date(b.created_at).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`
+          ).join("\n");
+          cmdReply = `⏳ ${pendingBatches.length} batch onay bekliyor:
+${lines}
+
+Onaylamak için: /pwa ile aç, kuyruğa git.`;
+        }
+      } else if (/^\/sistem\b/.test(cmd)) {
+        const sysList = (ownerByWa as any)?.meta?.recla_systems || [];
+        if (sysList.length === 0) {
+          cmdReply = "Sistem yok. recla.app'ten plan üret → otomatik Consultant sistemi açılır. /pwa";
+        } else {
+          const active = sysList.find((s: any) => s.id === sysIdWa);
+          const list = sysList.map((s: any) =>
+            `${s.id === sysIdWa ? "▶" : "·"} ${s.icon || ""} ${s.name || s.kind}`
+          ).join("\n");
+          cmdReply = `⚡ Sistemler:
+${list}
+
+${active ? `Aktif: ${active.name || active.kind}` : "Aktif sistem seçili değil"}
+
+Değiştirmek için: /pwa → Sistemler`;
+        }
+      }
+
+      if (cmdReply) {
+        await admin.from("chat_messages").insert({
+          owner_id: ownerByWa.id, role: "user", content: text,
+          meta: { source: "whatsapp", from: senderClean, command: true },
+        });
+        await admin.from("chat_messages").insert({
+          owner_id: ownerByWa.id, role: "assistant", content: cmdReply,
+          meta: { source: "whatsapp", to: senderClean, command: true },
+        });
+        await sendWhatsApp(senderClean, cmdReply);
+        return json({ ok: true, wa_command: true });
+      }
+      // Komut değil → LLM chat'e düş
+    }
     if (ownerByWa) {
       // Owner Reader Claud chat'i — Anthropic call + WA reply
       try {
@@ -2406,11 +2540,18 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
         const history = (lastChat || []).reverse();
         const sysWa = `Sen Reader Claud'sun — recla.app'in beyni. Sahip şu an telefonundan WhatsApp ile sana yazıyor (mobil, ekran küçük). Cevap KISA olsun: 1-3 cümle, max 400 karakter. Görsel/grafik yok (düz metin).
 
-KOMUTLAR (sahibe ihtiyaç olunca öner):
-- /pwa  → otomatik girişli recla.app linki (grafik/detay/onay kuyruğu için)
-- /unlink → bu WA bağlantısını kopar
+KOMUTLAR (sahip yazarsa direkt veri döner, sen LLM olarak değil):
+- /lead — toplam + sıcak + cevap gelen + top 3
+- /sıcak — en sıcak 5 lead
+- /rapor — bugünün özeti (yeni lead, mesaj, kazanılan)
+- /hafta — haftalık rapor
+- /bekleyenler — onay bekleyen batch
+- /sistem — aktif sistem + diğerleri
+- /pwa — otomatik girişli recla.app linki
+- /unlink — WA bağlantısını kopar
+- /yardım — komut listesi
 
-Detay rapor / grafik / onay kuyruğu / sistem değişimi lazımsa "/pwa yazarsan link atarım" de. Sahibin ${ownerByWa.business_name ?? "işletmesi"} için lead/satış asistanısın.`;
+Sahip 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorular sorarsa direkt cevap verebilirsin AMA somut sayı için "/lead", "/rapor" yaz daha hızlı" diye yönlendir. Detay grafik / sistem değişimi / lead onayı için "/pwa yazarsan link atarım" de. Sahibin ${ownerByWa.business_name ?? "işletmesi"} için lead/satış asistanısın.`;
         await admin.from("chat_messages").insert({
           owner_id: ownerByWa.id, role: "user", content: text,
           meta: { source: "whatsapp", from: senderClean },
