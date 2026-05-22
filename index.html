@@ -11073,7 +11073,14 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             if (openSheet) openSheet.remove();
           }
           if (t === 'home' && typeof window.showScreen === 'function') {
+            const activeScreen = document.querySelector('.screen.is-active')?.dataset.screen;
+            const alreadyHome = activeScreen === 'home';
             window.showScreen('home');
+            if (alreadyHome) {
+              // Recla tekrar tıkla → stream dibe scroll (yeni mesaj veya scroll-up'tan sonra dipte oku)
+              const stream = document.getElementById('rc-stream');
+              if (stream) stream.scrollTop = stream.scrollHeight;
+            }
           } else if (t === 'ask') {
             // Reader Claud'a sor → home + composer focus + slash palette aç
             if (typeof window.showScreen === 'function') window.showScreen('home');
