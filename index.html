@@ -8028,29 +8028,32 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
               const dayAgo = new Date(Date.now() - 86400 * 1000).toISOString();
               const threeDaysAgo = new Date(Date.now() - 3 * 86400 * 1000).toISOString();
+              // Welcome bubble metrikleri — aktif sistem-scope (legacy NULL dahil)
+              const activeSysIdW = owner?.meta?.active_system_id || null;
+              const sysW = (q) => activeSysIdW ? q.or(`system_id.is.null,system_id.eq.${activeSysIdW}`) : q;
               const [{ count: outCount }, { count: inCount }, { data: wonRows }, { data: staleOut }, { data: allLeads }, { data: hotLeads }, { data: ownerMeta }] = await Promise.all([
-                sb3.from('messages').select('id', { count: 'exact', head: true })
-                  .eq('owner_id', owner.id).eq('direction', 'out').gte('created_at', weekAgo),
-                sb3.from('messages').select('id', { count: 'exact', head: true })
-                  .eq('owner_id', owner.id).eq('direction', 'in').gte('created_at', weekAgo),
-                sb3.from('leads').select('id').eq('owner_id', owner.id).eq('status', 'won').gte('created_at', weekAgo),
+                sysW(sb3.from('messages').select('id', { count: 'exact', head: true })
+                  .eq('owner_id', owner.id).eq('direction', 'out').gte('created_at', weekAgo)),
+                sysW(sb3.from('messages').select('id', { count: 'exact', head: true })
+                  .eq('owner_id', owner.id).eq('direction', 'in').gte('created_at', weekAgo)),
+                sysW(sb3.from('leads').select('id').eq('owner_id', owner.id).eq('status', 'won').gte('created_at', weekAgo)),
                 // Takip gereken lead'ler: status 'reached' veya 'queued'
                 // + 3+ gün önce ulaşıldı + cevap yok.
-                sb3.from('leads')
+                sysW(sb3.from('leads')
                   .select('id, business_name')
                   .eq('owner_id', owner.id)
                   .in('status', ['reached', 'queued'])
                   .lte('updated_at', threeDaysAgo)
-                  .limit(20),
+                  .limit(20)),
                 // Lead funnel: tüm zaman, status'a göre — pipeline görselleştirme.
-                sb3.from('leads').select('status').eq('owner_id', owner.id),
+                sysW(sb3.from('leads').select('status').eq('owner_id', owner.id)),
                 // En sıcak 3 lead — replied/in_conversation/booked, skor DESC.
-                sb3.from('leads')
+                sysW(sb3.from('leads')
                   .select('id, business_name, score, status, district, reader_claud_tip')
                   .eq('owner_id', owner.id)
                   .in('status', ['replied', 'in_conversation', 'booked'])
                   .order('score', { ascending: false })
-                  .limit(3),
+                  .limit(3)),
                 // Plan'daki günlük gönderim hedefi için meta çek.
                 sb3.from('owners').select('meta').eq('id', owner.id).maybeSingle().then(r => ({ data: r.data })),
               ]);
@@ -8148,11 +8151,11 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               // Kullanıcı uygulamayı açar açmaz "yokken Recla ne yaptı"yı görür.
               try {
                 const [{ count: newLeads24 }, { count: drafts24 }, { count: sent24 }, { count: inbound24 }, { count: pendingBat }] = await Promise.all([
-                  sb3.from('leads').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).gte('created_at', dayAgo),
-                  sb3.from('messages').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).eq('direction', 'out').eq('status', 'pending').gte('created_at', dayAgo),
-                  sb3.from('messages').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).eq('direction', 'out').eq('status', 'sent').gte('sent_at', dayAgo),
-                  sb3.from('messages').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).eq('direction', 'in').gte('created_at', dayAgo),
-                  sb3.from('batches').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).eq('status', 'awaiting_approval'),
+                  sysW(sb3.from('leads').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).gte('created_at', dayAgo)),
+                  sysW(sb3.from('messages').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).eq('direction', 'out').eq('status', 'pending').gte('created_at', dayAgo)),
+                  sysW(sb3.from('messages').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).eq('direction', 'out').eq('status', 'sent').gte('sent_at', dayAgo)),
+                  sysW(sb3.from('messages').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).eq('direction', 'in').gte('created_at', dayAgo)),
+                  sysW(sb3.from('batches').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).eq('status', 'awaiting_approval')),
                 ]);
                 const bits = [];
                 if (newLeads24 && newLeads24 > 0) bits.push(`<b>${newLeads24}</b> yeni lead bulundu`);
