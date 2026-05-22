@@ -2833,6 +2833,67 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
     });
   }
 
+  if (resource === "health") {
+    // Production health check — env vars configured, cron last fire, channels,
+    // recent errors. 'Build bitti mi' sorusuna kesin cevap veren panel.
+    const env = (k: string): boolean => !!Deno.env.get(k);
+    const envs = {
+      ANTHROPIC_API_KEY: env("ANTHROPIC_API_KEY"),
+      SUPABASE_URL: env("SUPABASE_URL"),
+      SUPABASE_SERVICE_ROLE_KEY: env("SUPABASE_SERVICE_ROLE_KEY"),
+      GOOGLE_PLACES_API_KEY: env("GOOGLE_PLACES_API_KEY"),
+      GOOGLE_OAUTH_CLIENT_ID: env("GOOGLE_OAUTH_CLIENT_ID"),
+      GOOGLE_OAUTH_CLIENT_SECRET: env("GOOGLE_OAUTH_CLIENT_SECRET"),
+      STRIPE_API_KEY: env("STRIPE_API_KEY"),
+      STRIPE_WEBHOOK_SECRET: env("STRIPE_WEBHOOK_SECRET"),
+      STRIPE_PRO_PAYMENT_LINK: env("STRIPE_PRO_PAYMENT_LINK"),
+      STRIPE_BUSINESS_PAYMENT_LINK: env("STRIPE_BUSINESS_PAYMENT_LINK"),
+      CRON_SECRET: env("CRON_SECRET"),
+      RECLA_WEBHOOK_SECRET: env("RECLA_WEBHOOK_SECRET"),
+      D360_API_KEY: env("D360_API_KEY"),
+      RECLA_WA_NUMBER: env("RECLA_WA_NUMBER"),
+      RECLA_PUBLIC_URL: env("RECLA_PUBLIC_URL"),
+    };
+    const totalEnvs = Object.keys(envs).length;
+    const setEnvs = Object.values(envs).filter(Boolean).length;
+    // Channel + send stats
+    const [{ count: chTotal }, { count: chConnected }, { count: chActive }, { count: msgsSent }, { data: lastBatch }] = await Promise.all([
+      admin.from("channels").select("id", { count: "exact", head: true }),
+      admin.from("channels").select("id", { count: "exact", head: true }).eq("status", "connected"),
+      admin.from("channels").select("id", { count: "exact", head: true }).eq("status", "connected").neq("active", false),
+      admin.from("messages").select("id", { count: "exact", head: true }).eq("direction", "out").eq("status", "sent"),
+      admin.from("batches").select("created_at, approved_at, status").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    ]);
+    const groups = {
+      core: { vars: ["ANTHROPIC_API_KEY", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"], label: "Core (zorunlu)" },
+      lead_discovery: { vars: ["GOOGLE_PLACES_API_KEY"], label: "Lead discovery" },
+      gmail: { vars: ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"], label: "Gmail token refresh" },
+      stripe: { vars: ["STRIPE_API_KEY", "STRIPE_WEBHOOK_SECRET", "STRIPE_PRO_PAYMENT_LINK", "STRIPE_BUSINESS_PAYMENT_LINK"], label: "Stripe billing" },
+      cron: { vars: ["CRON_SECRET"], label: "Cron (followup + gmail-poll)" },
+      inbound: { vars: ["RECLA_WEBHOOK_SECRET"], label: "Inbound webhook auth (opt)" },
+      wa_bot: { vars: ["D360_API_KEY", "RECLA_WA_NUMBER"], label: "WhatsApp owner bot" },
+      magic_link: { vars: ["RECLA_PUBLIC_URL"], label: "Magic link redirect (opt)" },
+    };
+    const groupStatus: any = {};
+    for (const [key, g] of Object.entries(groups)) {
+      const set = g.vars.filter((v) => (envs as any)[v]).length;
+      groupStatus[key] = { label: g.label, configured: set, total: g.vars.length, ok: set === g.vars.length };
+    }
+    return json({
+      envs,
+      env_summary: `${setEnvs}/${totalEnvs} env değişkeni ayarlı`,
+      groups: groupStatus,
+      channels: {
+        total: chTotal ?? 0,
+        connected: chConnected ?? 0,
+        active: chActive ?? 0,
+      },
+      messages_sent_total: msgsSent ?? 0,
+      last_batch: lastBatch || null,
+      timestamp: new Date().toISOString(),
+    });
+  }
+
   return err(`unknown admin resource: ${resource}`, 404);
 }
 

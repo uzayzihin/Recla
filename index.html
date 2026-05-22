@@ -1794,6 +1794,25 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 
 /* Admin (PCS) sheet — yükseltme talepleri ve platform özeti */
 #rc-drawer-sheet .rc-adm__stats{margin-bottom:14px}
+#rc-drawer-sheet .rc-adm__health{display:flex;flex-direction:column;gap:5px;padding:11px;background:var(--surface);border:1px solid var(--hairline);border-radius:10px;margin-bottom:14px}
+#rc-drawer-sheet .rc-adm__health-sum{font:600 12px/1.4 'Inter',sans-serif;color:var(--ink);margin-bottom:4px;font-variant-numeric:tabular-nums}
+#rc-drawer-sheet .rc-adm__health-sum b{color:var(--gold,#B8893A);font-weight:700}
+#rc-drawer-sheet .rc-adm__health-grp{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:7px;font:500 12.5px/1.2 'Inter',sans-serif}
+#rc-drawer-sheet .rc-adm__health-grp.is-ok{background:color-mix(in srgb,#1d6b3a 8%,transparent);color:#1d6b3a}
+#rc-drawer-sheet .rc-adm__health-grp.is-warn{background:color-mix(in srgb,#c0392b 8%,transparent);color:#c0392b}
+#rc-drawer-sheet .rc-adm__health-icon{font:700 14px/1 'Inter',sans-serif;width:18px;text-align:center}
+#rc-drawer-sheet .rc-adm__health-label{flex:1;color:var(--ink);font-weight:600}
+#rc-drawer-sheet .rc-adm__health-cnt{font:700 12px/1 'Inter',monospace;font-variant-numeric:tabular-nums}
+#rc-drawer-sheet .rc-adm__health-details{margin-top:4px}
+#rc-drawer-sheet .rc-adm__health-details summary{cursor:pointer;font:500 11.5px/1.2 'Inter',sans-serif;color:var(--muted);padding:5px 0;list-style:none}
+#rc-drawer-sheet .rc-adm__health-details summary::-webkit-details-marker{display:none}
+#rc-drawer-sheet .rc-adm__health-details summary::after{content:'▾';margin-left:4px}
+#rc-drawer-sheet .rc-adm__health-details[open] summary::after{content:'▴'}
+#rc-drawer-sheet .rc-adm__health-envs{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:6px;font:500 11px/1.4 'Inter',monospace}
+#rc-drawer-sheet .rc-adm__health-env{display:flex;justify-content:space-between;align-items:center;padding:2px 0}
+#rc-drawer-sheet .rc-adm__health-env code{font:600 10.5px/1.2 'SF Mono',monospace;color:var(--muted);background:none;padding:0}
+#rc-drawer-sheet .rc-adm__health-env-ok{color:#1d6b3a;font-weight:700}
+#rc-drawer-sheet .rc-adm__health-env-no{color:#c0392b;font-weight:700}
 #rc-drawer-sheet .rc-adm__plans{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
 #rc-drawer-sheet .rc-adm__cron{margin-bottom:14px}
 #rc-drawer-sheet .rc-adm__cron-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
@@ -6028,9 +6047,10 @@ async function showAdminSheet(){
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   try {
-    const [{ requests }, stats] = await Promise.all([
+    const [{ requests }, stats, health] = await Promise.all([
       _reclaAdminCall('upgrade-requests'),
       _reclaAdminCall('stats'),
+      _reclaAdminCall('health').catch(() => null),
     ]);
 
     const planLabel = (p) => ({ free: 'Classic', pro: 'Pro', business: 'Business' })[p] || p;
@@ -6081,6 +6101,28 @@ async function showAdminSheet(){
         </div>
         <div class="rc-adm__plans">${planCountsHtml || '<span class="rc-adm__stat-chip">—</span>'}</div>
       </div>
+
+      ${health ? `
+        <div class="rc-ld__section-title">🏥 Setup Health · "Build bitti mi?"</div>
+        <div class="rc-adm__health">
+          <div class="rc-adm__health-sum">${esc(health.env_summary || '')} · Kanallar: <b>${health.channels?.connected ?? 0}</b> bağlı / <b>${health.channels?.active ?? 0}</b> aktif · Gönderilmiş mesaj: <b>${health.messages_sent_total ?? 0}</b></div>
+          ${Object.entries(health.groups || {}).map(([k, g]) => `
+            <div class="rc-adm__health-grp${g.ok ? ' is-ok' : ' is-warn'}">
+              <span class="rc-adm__health-icon">${g.ok ? '✓' : '✗'}</span>
+              <span class="rc-adm__health-label">${esc(g.label)}</span>
+              <span class="rc-adm__health-cnt">${g.configured}/${g.total}</span>
+            </div>
+          `).join('')}
+          <details class="rc-adm__health-details">
+            <summary>Env detayları</summary>
+            <div class="rc-adm__health-envs">
+              ${Object.entries(health.envs || {}).map(([k, v]) => `
+                <div class="rc-adm__health-env"><code>${esc(k)}</code> ${v ? '<span class="rc-adm__health-env-ok">✓</span>' : '<span class="rc-adm__health-env-no">✗</span>'}</div>
+              `).join('')}
+            </div>
+          </details>
+        </div>
+      ` : ''}
 
       <div class="rc-ld__section-title">Otomatik takip taraması (cron tetikleyici)</div>
       <div class="rc-adm__cron">
