@@ -6,7 +6,7 @@
 -- sadece bilgilendirici, opsiyonel.
 --
 -- Reports'ta sum(sold_amount_tl where status=won) = gerçek aylık gelir.
--- Recla aboneliği × gerçek ciro karşılaştırması = sahibin ROI'si.
+-- Recla aboneliği × gerçek ciro karşılaştırması = kullanıcının ROI'si.
 
 alter table leads
   add column if not exists sold_amount_tl numeric(12, 2);

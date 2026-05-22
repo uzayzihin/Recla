@@ -20,19 +20,19 @@ kronolojik sırada.
 
 ## Tur 1: Autonomous setup pivot
 
-**Sahip vizyonu (kritik):**
+**Kullanıcı vizyonu (kritik):**
 > "Kullanıcı recla.app'e girip Reader Claud içerisinde Recla robotuna
 > sadece ürün ismi söylese bile, Recla robotu Reader Claud kullanıp
 > Opus 4.7 ile research + web search + deep think yaparak internette
 > derin araştırma yapar ve der ki: 'Recla Satış Robotu için plan
 > çıkardım, onaylıyor musun?' Bitti."
 
-**Sahip kararı (plan kartında):**
-> "Ben sahibin Reader Claud'dan daha iyi kurabileceğine inanmıyorum
+**Kullanıcı kararı (plan kartında):**
+> "Ben kullanıcının Reader Claud'dan daha iyi kurabileceğine inanmıyorum
 > Recla'yı."
 
 → Plan kartında **TEK BUTON**: "Onayla & Çalıştır". Düzelt yok,
-yeniden üret yok. Reader Claud zaten optimumu çıkarır (sahip
+yeniden üret yok. Reader Claud zaten optimumu çıkarır (kullanıcı
 domain expertise'inde Reader Claud'dan geride olabilir, özellikle
 Reyhan gibi son kullanıcılar için).
 
@@ -54,7 +54,7 @@ researches and plans
 
 ## Tur 2: Mimari terminoloji standardı
 
-**Sahip netleştirdi:**
+**Kullanıcı netleştirdi:**
 > "Recla = Satış Robotu
 > Recla Core = n8n
 > Recla Control = Reader Claud
@@ -75,7 +75,7 @@ Bundan sonra: "Control katmanı canlı" / "Core katmanı bekliyor"
 
 ## Tur 3: Şeffaflık prensibi
 
-**Sahip sorusu:**
+**Kullanıcı sorusu:**
 > "Müşteri Recla.app ın çalıştığını nasıl anlayacak — whatsapp ına
 > girdiğinde tanımadığı insanlara yazdığı sohbetleri mi görecek, ya
 > da email adresinin sent kısmında mailleri mi görecek, ya da
@@ -83,15 +83,15 @@ Bundan sonra: "Control katmanı canlı" / "Core katmanı bekliyor"
 > tanıtım mesajlarını mı görecek"
 
 **Cevap → kural haline geldi:**
-Sahip Recla'nın gönderdiği her şeyi **kendi gözüyle, kendi
+Kullanıcı Recla'nın gönderdiği her şeyi **kendi gözüyle, kendi
 hesabında** da görmeli. "Fake çalışıyormuş gibi" hissi vermesin.
 
-| Kanal | Sahibin native'inde görünme |
+| Kanal | Kullanıcının native'inde görünme |
 |---|---|
-| WhatsApp | ✅ Sahibin WA Business app'inde (360dialog Cloud API) |
-| Email v1 (Resend) | ⚠️ BCC sahibe workaround |
-| Email v1.5 (Gmail API) | ✅ Sahibin Gmail Sent'inde |
-| Instagram DM | ✅ Sahibin IG inbox'ında |
+| WhatsApp | ✅ Kullanıcının WA Business app'inde (360dialog Cloud API) |
+| Email v1 (Resend) | ⚠️ BCC kullanıcıya workaround |
+| Email v1.5 (Gmail API) | ✅ Kullanıcının Gmail Sent'inde |
+| Instagram DM | ✅ Kullanıcının IG inbox'ında |
 
 Plan dosyasında "Bilinen state (13) — ŞEFFAFLIK PRENSİBİ" olarak
 işlendi.
@@ -100,7 +100,7 @@ işlendi.
 
 ## Tur 4: Hibrit Claude (Core'da hangi model)
 
-**Sahip sordu:**
+**Kullanıcı sordu:**
 > "Reader Claud claude içeriyor — Recla Core da claude içeriyor mu
 > yani n8n içinde de claude var mı ya da hangi agent var"
 
@@ -110,7 +110,7 @@ v1.5+ hibrit:
 
 ```
 Recla Control:
-  Opus 4.7    → sahip konuşması, plan üretimi, deep research
+  Opus 4.7    → kullanıcı konuşması, plan üretimi, deep research
   Sonnet 4.6  → mesaj draft (batch, owner anayasası inject)
 Recla Core (n8n):
   Haiku 4.5   → lead skorlama, intent classification, takip
@@ -125,7 +125,7 @@ Maliyet etkisi (100 müşteri):
 
 ## Tur 5: BYOB tier modeli + "Opus her yerde" kararı
 
-**Sahip dedi:**
+**Kullanıcı dedi:**
 > "Ya isteyen adam parasını basıp kullansın bro ya. İstemeyende para
 > vermeden kullansın bro."
 
@@ -134,10 +134,10 @@ Maliyet etkisi (100 müşteri):
 | Plan | Model dağılımı | Anthropic faturası |
 |---|---|---|
 | Free / BYOB | Kullanıcı kendi key + model seçer | Kullanıcı öder |
-| Pro | Opus + Sonnet hybrid | Sahip öder |
-| Business | Opus her yerde | Sahip öder |
+| Pro | Opus + Sonnet hybrid | Kullanıcı öder |
+| Business | Opus her yerde | Kullanıcı öder |
 
-**Sahip ayrıca:**
+**Kullanıcı ayrıca:**
 > "Opus 4.7 her yerde deepthink websearch research bunlar açıkken
 > opus 4.7 her yerde olmalı ki Recla gerçekten satış yapabilsin.
 > Adam için lead skorlama gibi ucuz görevleri opus 4.7 ye vermezsek
@@ -158,7 +158,7 @@ Maliyet etkisi (100 müşteri):
 **Yapıldı (commit `b104310`):** chatSystem ve ONBOARD_SYSTEM'a
 HİTAP KURALI eklendi: sadece "usta", esnaf/saha dili.
 
-**Sahip sonra revize etti:**
+**Kullanıcı sonra revize etti:**
 > "Ya sürekli usta deme, çok nadir. Neden zaten Recla kullanıcılarına
 > bir şey ile hitap ediyorsun ki — hitap yok. Ürüne odaklan,
 > ürününüz falan diye konuş."
@@ -178,7 +178,7 @@ bölümünde işlendi. Frontend hard-coded 3 yer ("Ne satıyorsunuz?",
 ## Tur 7: CORS fix + Chats routing fix
 
 **Smoke test:**
-Sahip drawer "Recla" → açılan Chats screen'de
+Kullanıcı drawer "Recla" → açılan Chats screen'de
 "Sohbetler yüklenemedi: Load Failed" hatası.
 
 **Tanı 1:**
@@ -208,7 +208,7 @@ Dispatcher'da `path === "chat"` koşulu `/chat/sessions`'tan ÖNCE
 
 ## Tur 8: UI Claude-iPhone tarzı palet + geometri
 
-**Sahip istedi:**
+**Kullanıcı istedi:**
 > "Renklerimizi ve geometrimizi güzelleştir, Claude iPhone gibi
 > istiyorum."
 
@@ -243,7 +243,7 @@ Composer:
 
 ## Tur 9: Onboard hardening (plan onayı işlemiyor sorunu)
 
-**Sahibin gözlemi:**
+**Kullanıcının gözlemi:**
 > "Sohbet açıyorum sürekli yeni yeni, ama Recla ya basınca açılan
 > chats sayfasında gözükmüyor en eskisi var bir tane o gözüküyor."
 
@@ -254,7 +254,7 @@ Composer:
 - Yeni session hiç yaratılmamış
 
 **Sonuç:**
-Sahip plan kartını ya hiç görmedi ya gördüğünde onaylama başarısız
+Kullanıcı plan kartını ya hiç görmedi ya gördüğünde onaylama başarısız
 oldu. Olası kırılma noktaları:
 1. Reader Claud'un JSON code-block formatı strict regex'le uyuşmuyor
 2. handleOnboardApprove'da boş update objesi 500 atıyor
@@ -278,7 +278,7 @@ owners update:
 
 ## Tur 10: Fake "kuruldu" mesajının kaldırılması + gerçek Places integration
 
-**Sahibin patladığı an (haklı):**
+**Kullanıcının patladığı an (haklı):**
 > "Konu mesajda ne yazdığı değil — konu senin fake bişiler üretip
 > çalışmayacak bir şeye utanmadan kuruldu diyebilmen sorun.
 > Tiyatroyu bırak. Gerçek aksiyon al ve geliştir şu Recla.app ı
@@ -315,7 +315,7 @@ WhatsApp deep-link veya 360dialog wiring ile çözülecek.
 
 ## Tur 11: Cloud → Local geçiş hazırlığı
 
-**Sahibin sorusu:**
+**Kullanıcının sorusu:**
 > "Locale geçmek istiyorum ama bu chatten devam edebilecek miyiz?"
 
 **Cevap stratejisi:**
@@ -332,7 +332,7 @@ WhatsApp deep-link veya 360dialog wiring ile çözülecek.
 
 ## Tur 12: Local kurulum + Claude Max + iki hesap netleştirmesi
 
-**Sahibin Mac'te kurulum adımları:**
+**Kullanıcının Mac'te kurulum adımları:**
 1. `curl -fsSL https://claude.ai/install.sh | sh` → Claude Code 2.1.143
 2. PATH ayarı: `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc`
 3. `claude` çalıştırdı → browser auth ile `uzayzihin@gmail.com`
@@ -360,12 +360,12 @@ C) 3 ay sonra owners.auth_user_id UPDATE ile migrate et (en pratik)
 
 ## Tur 13: Mac terminal'de git pull + edge function deploy
 
-**Sahip Mac'te çalıştırdı:**
+**Kullanıcı Mac'te çalıştırdı:**
 ```
 cd ~/Recla && git pull origin main && supabase functions deploy claude-proxy --no-verify-jwt --project-ref ksbxeauuxzcwsccfjgpc
 ```
 
-**Sonuç (sahibin terminal çıktısından):**
+**Sonuç (kullanıcının terminal çıktısından):**
 - Pull: `39170a5..a87ad65`, claude-proxy/index.ts dahil 5 dosya güncellendi
 - Deploy: `Deployed Functions on project ksbxeauuxzcwsccfjgpc: claude-proxy`
 - Docker uyarısı: sadece lokal test için gerekir, deploy etkilenmedi
@@ -413,7 +413,7 @@ Plus bu log dosyası bir commit daha eklenecek.
    listesi gelmeli, leads tablosuna düşmeli
 4. **SQL doğrulama:** `select * from leads where owner_id = ...`
 5. **Recla_send_batch için 360dialog wiring veya WhatsApp deep-link**
-   geçici çözüm (sahibin 360dialog hesabı + Meta onayı 2-5 gün)
+   geçici çözüm (kullanıcının 360dialog hesabı + Meta onayı 2-5 gün)
 6. **Recla Core (n8n):** Railway/Render'da host, workflow'lar import
    (v1.5'te lead scoring + cevap intent + takip için Haiku ekle)
 7. **Drawer "Sohbetler" listesi:** CORS + routing fix sonrası test
@@ -421,16 +421,16 @@ Plus bu log dosyası bir commit daha eklenecek.
 
 ---
 
-## Sahip'in cümlelerinden kalıcı kurallar (özet)
+## Kullanıcı'in cümlelerinden kalıcı kurallar (özet)
 
 - "Recla = Satış Robotu, Recla Core = n8n, Recla Control = Reader Claud"
-- "Recla'yı sahibin Reader Claud'dan daha iyi kurabileceğine inanmıyorum"
+- "Recla'yı kullanıcının Reader Claud'dan daha iyi kurabileceğine inanmıyorum"
 - "Opus 4.7 her yerde olmalı ki Recla gerçekten satış yapabilsin"
 - "İsteyen parasını basıp kullansın, istemeyene ücretsiz olsun"
 - "Hocam lafını yok et... hitap yok, ürüne odaklan, ürününüz falan diye konuş"
 - "Renkleri ve geometrimizi güzelleştir Claude iPhone gibi istiyorum"
 - "Tiyatroyu bırak, gerçek aksiyon al ve geliştir"
-- "Sahip Recla'nın gönderdiği her şeyi kendi gözüyle de görmeli"
+- "Kullanıcı Recla'nın gönderdiği her şeyi kendi gözüyle de görmeli"
 
 Bu kurallar PILOT_STATE.md'de dağılmış halde, tek bakışta görmek
 istersen burada.

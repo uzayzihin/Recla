@@ -6,7 +6,7 @@
 --
 -- Cache: backend endpoint /lead-tip/:id ilk çağrıda Haiku call ile
 -- üretir + bu kolonlara yazar. Sonraki açılışlar cache'den okur.
--- Sahip lead'i güncelliyorsa (status/notes değişimi) tip_at >
+-- Kullanıcı lead'i güncelliyorsa (status/notes değişimi) tip_at >
 -- updated_at-30s ise eski sayılır, regenerate edilir.
 
 alter table leads

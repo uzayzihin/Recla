@@ -3,7 +3,7 @@ name: Recla follow-up cron
 on:
   schedule:
     # Her gün 09:00 TR (06:00 UTC) — bir önceki günün stale leadlerine
-    # otomatik takip taslağı üretir. Sahip uygulamayı açtığında onay
+    # otomatik takip taslağı üretir. Kullanıcı uygulamayı açtığında onay
     # kuyruğunda görür. Manuel tetik için workflow_dispatch.
     - cron: '0 6 * * *'
   workflow_dispatch:

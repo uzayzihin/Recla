@@ -2799,7 +2799,7 @@ async function loadSessionIntoHome(sessionId){
           note.innerHTML = `<span class="rc-pending__word">Reader Claud düşünüyor…</span><span class="rc-pending__meta"> · arkaplanda devam ediyor</span>`;
           stream.appendChild(note);
         } else if (isStale && !existingPill) {
-          // Donmuş — sahibi "yeniden başlat" diye uyaran error bubble.
+          // Donmuş — kullanıcıyı "yeniden başlat" diye uyaran error bubble.
           const errNote = document.createElement("div");
           errNote.className = "rc-bub rc-a rc-pending";
           errNote.innerHTML = `<span class="rc-pending__word">⚠ Plan üretimi yarıda kaldı (donmuş onboard).</span><span class="rc-pending__meta"> Yeniden başlat.</span>`;
@@ -2807,7 +2807,7 @@ async function loadSessionIntoHome(sessionId){
         }
       }
     }
-    // Eski session yüklemesinde en üste scroll — sahip kendi mesajıyla
+    // Eski session yüklemesinde en üste scroll — kullanıcı kendi mesajıyla
     // başlasın, uzun Reader Claud cevabı altında kendi mesajını kaybetmesin.
     stream.scrollTop = 0;
   } catch (e) {
@@ -3637,7 +3637,7 @@ async function showReportsSheet(rangeDays){
     // Reader Claud aktivitesi: son DAYS gün içinde çağırdığı tool'lar.
     // (chat_messages owner-bazlı, sistem filtresi yok — Reader Claud aktivitesi tüm sistemler)
     sb.from("chat_messages").select("tool_use, created_at").eq("owner_id", owner.id).not("tool_use", "is", null).gte("created_at", weekAgo).limit(2000),
-    // Sahibin API tüketimi — son DAYS gün usage JSONB satırları.
+    // Kullanıcının API tüketimi — son DAYS gün usage JSONB satırları.
     sb.from("chat_messages").select("usage").eq("owner_id", owner.id).not("usage", "is", null).gte("created_at", weekAgo).limit(2000),
     // Won leads sold_amount_tl + kazandıran mesajın kanal bilgisi.
     sysFilter(sb.from("leads").select("sold_amount_tl, updated_at, created_at, won_from_message_id, segment, messages!leads_won_from_message_id_fkey(channel_id, channels(name, type))").eq("owner_id", owner.id).eq("status", "won")),
@@ -3960,7 +3960,7 @@ async function showReportsSheet(rangeDays){
     } catch (_) {}
   }
 
-  // Sahibin API maliyeti (Anthropic) — son DAYS gün, USD
+  // Kullanıcının API maliyeti (Anthropic) — son DAYS gün, USD
   let costUsd = 0;
   let inputTokens = 0;
   let outputTokens = 0;
@@ -4174,7 +4174,7 @@ async function showReportsSheet(rangeDays){
             <span class="rc-rep__roi-detail">${Math.round(revenueWindowTl).toLocaleString('tr-TR')} TL gelir / ~${Math.round(costTl).toLocaleString('tr-TR')} TL maliyet</span>
           </div>
         ` : ''}
-        <div class="rc-set__hint">Recla aboneliği bu maliyeti karşılar — sahip ödemiyor, sadece bilgi. USD→TL ≈ 34 sabit kur.</div>
+        <div class="rc-set__hint">Recla aboneliği bu maliyeti karşılar — kullanıcı ödemiyor, sadece bilgi. USD→TL ≈ 34 sabit kur.</div>
       </div>
       `;
     })() : ''}
@@ -4213,7 +4213,7 @@ async function showCustomersSheet(opts){
     const statusLabel = { discovered:"yeni", qualified:"sıcak", queued:"kuyruk", reached:"ulaşıldı", replied:"cevap geldi", in_conversation:"görüşüyor", booked:"randevu", won:"kazanıldı", lost:"kayıp" };
 
     // Aktif sistem'e ait + legacy (system_id NULL) lead'ler birlikte gösterilir.
-    // İleride sahip 'sadece bu sistem' diye ek toggle istiyorsa eklenir.
+    // İleride kullanıcı 'sadece bu sistem' diye ek toggle istiyorsa eklenir.
     const activeSysId = window.RECLA?.owner?.meta?.active_system_id || null;
     // Apply current filter + search to a copy before rendering.
     const q = (filterQuery || '').trim().toLowerCase();
@@ -4592,8 +4592,8 @@ async function showCustomersSheet(opts){
       const emailVal = get('email');
 
       // Duplicate check: aynı owner_id + business_name (case-insensitive)
-      // VEYA aynı phone/email zaten varsa sahibi uyar, yine de eklemek isterse
-      // izin ver. Manual add'de Reader Claud devre dışı, sahip net karar verir.
+      // VEYA aynı phone/email zaten varsa kullanıcıyı uyar, yine de eklemek isterse
+      // izin ver. Manual add'de Reader Claud devre dışı, kullanıcı net karar verir.
       try {
         let query = sb.from('leads').select('id, business_name, phone, email, status').eq('owner_id', owner.id);
         const orParts = [`business_name.ilike.${business_name}`];
@@ -4904,7 +4904,7 @@ async function showCustomersSheet(opts){
             const n = parseFloat(cleaned);
             if (Number.isFinite(n) && n > 0) update.sold_amount_tl = Math.round(n * 100) / 100;
           }
-          // Son outbound mesajı kapanış olarak attribute et (sahip sonra değiştirebilir).
+          // Son outbound mesajı kapanış olarak attribute et (kullanıcı sonra değiştirebilir).
           try {
             const { data: lastOut } = await sb.from('messages')
               .select('id').eq('lead_id', leadId).eq('owner_id', owner.id).eq('direction', 'out')
@@ -4958,7 +4958,7 @@ async function showCustomersSheet(opts){
       const composer = document.getElementById('composerInput');
       const formEl = document.getElementById('rc-comp');
       if (composer && formEl) {
-        composer.value = `"${nameSafe}" (id ${lead.id}) için Reader Claud tavsiyesi: "${text}". Bu tavsiyeyi uygula — gerekli tool çağrısını yap (mesaj draft, lead update, vs). Sahibe sonucu bildir.`;
+        composer.value = `"${nameSafe}" (id ${lead.id}) için Reader Claud tavsiyesi: "${text}". Bu tavsiyeyi uygula — gerekli tool çağrısını yap (mesaj draft, lead update, vs). Kullanıcıya sonucu bildir.`;
         composer.focus();
         setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 120);
       }
@@ -5109,7 +5109,7 @@ async function showCustomersSheet(opts){
         setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 120);
       }
     });
-    // Notes — manual save + auto-save (blur/debounce). Sahip 'Kaydet'
+    // Notes — manual save + auto-save (blur/debounce). Kullanıcı 'Kaydet'
     // tuşu unutursa bile not kaybolmasın.
     const notesTa = body.querySelector('[data-notes]');
     const notesBtn = body.querySelector('[data-save-notes]');
@@ -5493,7 +5493,7 @@ async function showApprovalsSheet(){
         }
       });
     });
-    // Thread mesajı kopyala — Gmail/WA için sahip içeriği panoya alır.
+    // Thread mesajı kopyala — Gmail/WA için kullanıcı içeriği panoya alır.
     body.querySelectorAll('[data-copy-msg]').forEach(btn => {
       btn.addEventListener('click', async (e) => {
         e.stopPropagation();
@@ -5519,7 +5519,7 @@ async function showApprovalsSheet(){
         setTimeout(() => { try { window.RECLA?._openThread?.(leadId); } catch (_) {} }, 250);
       });
     });
-    // ↺ Reader Claud yeniden yaz — sahip neden istediğini sorup,
+    // ↺ Reader Claud yeniden yaz — kullanıcı neden istediğini sorup,
     // lead context'iyle composer'a prompt yazar. Mesaj msgId backend'e
     // gönderilir ki Reader Claud orijinal mesajı görsün + revize edip
     // aynı row'u update etsin (recla_update_draft tool önerilir).
@@ -5538,7 +5538,7 @@ async function showApprovalsSheet(){
         if (sheetEl) sheetEl.remove();
         if (typeof window.showScreen === 'function') window.showScreen('home');
         if (composer && form) {
-          composer.value = `Onay kuyruğundaki mesajı yeniden yaz. Mesaj ID: ${msgId} (lead: "${leadName.replace(/"/g,"'")}"). Sahibin direktifi: ${guidance.trim()}. Mevcut taslakı oku, direktife göre revize et, aynı row'u güncelle, sonra onay kuyruğunu refresh et.`;
+          composer.value = `Onay kuyruğundaki mesajı yeniden yaz. Mesaj ID: ${msgId} (lead: "${leadName.replace(/"/g,"'")}"). Kullanıcının direktifi: ${guidance.trim()}. Mevcut taslakı oku, direktife göre revize et, aynı row'u güncelle, sonra onay kuyruğunu refresh et.`;
           composer.focus();
           setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 120);
         }
@@ -5693,7 +5693,7 @@ async function showSystemsSheet(){
       }
     });
   });
-  // İlk-açılış CTA: home'a yönlendir, composer focus (sahip iş tanımı yazsın).
+  // İlk-açılış CTA: home'a yönlendir, composer focus (kullanıcı iş tanımı yazsın).
   body.querySelectorAll('[data-go-onboard]').forEach(b => {
     b.addEventListener('click', () => {
       sheet.remove();
@@ -5948,7 +5948,7 @@ function showHelpSheet(){
 
     <details class="rc-help__q">
       <summary>Otomatik takip nasıl çalışıyor?</summary>
-      <div class="rc-help__a">Settings → Otomasyon'dan ayarlanır: cevapsız gün eşiği (default 3 gün), lead başına max takip mesajı (default 2), sabah brief saati (default 09:00). Her sabah Recla cron'u stale lead'leri tarar, Reader Claud takip taslakları çıkarır, onay kuyruğuna bırakır. Sahip onaylayınca gider.</div>
+      <div class="rc-help__a">Settings → Otomasyon'dan ayarlanır: cevapsız gün eşiği (default 3 gün), lead başına max takip mesajı (default 2), sabah brief saati (default 09:00). Her sabah Recla cron'u stale lead'leri tarar, Reader Claud takip taslakları çıkarır, onay kuyruğuna bırakır. Kullanıcı onaylayınca gider.</div>
     </details>
 
     <details class="rc-help__q">
@@ -6881,7 +6881,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Inbound bell — top bar ikonu, cevap bekleyen lead sayısını gösterir
-// (status='replied'). Sahip ikona dokunduğunda Müşteriler sheet replied
+// (status='replied'). Kullanıcı ikona dokunduğunda Müşteriler sheet replied
 // filter'lı açılır. Realtime: messages direction=in insert → refresh.
 async function _reclaUpdateInboundBell(){
   const sb = window.RECLA?.supabase;
@@ -7287,7 +7287,7 @@ document.getElementById("composerInput").addEventListener("keydown", e => {
     document.getElementById("composerSend").click();
   }
 });
-// Composer textarea auto-grow — sahip uzun yazınca büyür, max 160px (CSS),
+// Composer textarea auto-grow — kullanıcı uzun yazınca büyür, max 160px (CSS),
 // sonra scroll. Reset on send (.value = '' fires input event implicitly).
 (function setupComposerAutoGrow(){
   const ta = document.getElementById('composerInput');
@@ -7912,7 +7912,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
           const composer = document.getElementById('composerInput');
           if (stream && stream.children.length === 0 && composer) {
             // Plan henüz onaylanmamış (owner.icp boş) — welcome bubble
-            // yerine onboarding intro card. Sahibin ne yapması gerektiği
+            // yerine onboarding intro card. Kullanıcının ne yapması gerektiği
             // tek karta indirgenir.
             if (!owner.icp || !String(owner.icp).trim()) {
               const intro = document.createElement('div');
@@ -8087,7 +8087,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                   </button>
                 `;
               }
-              // Hot leads yoksa ama lead var → boş state hint (sahibi
+              // Hot leads yoksa ama lead var → boş state hint (kullanıcıyı
               // hangi aksiyona yöneltsin). En az 3 lead şartı (funnel
               // göstergesi gibi).
               if ((!hotLeads || hotLeads.length === 0) && Array.isArray(allLeads) && allLeads.length >= 3) {
@@ -8133,7 +8133,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 followupAlert = `<button class="rc-welcome__alert" data-followup-now data-count="${count}" type="button">🔁 <b>${count}</b> lead 3+ gündür cevapsız — Reader Claud şimdi takip taslakları yazsın →</button>`;
               }
               // Son 24 saatte Recla ne yaptı — arka plan ops görünürlüğü.
-              // Sahip uygulamayı açar açmaz "yokken Recla ne yaptı"yı görür.
+              // Kullanıcı uygulamayı açar açmaz "yokken Recla ne yaptı"yı görür.
               try {
                 const [{ count: newLeads24 }, { count: drafts24 }, { count: sent24 }, { count: inbound24 }, { count: pendingBat }] = await Promise.all([
                   sb3.from('leads').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).gte('created_at', dayAgo),
@@ -8289,7 +8289,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             });
             // Takip alert → /owner/followup-now direkt backend call. Reader
             // Claud chat'inden geçmez; arka planda draft batch oluşturur,
-            // sahip onay kuyruğunda görür.
+            // kullanıcı onay kuyruğunda görür.
             welcome.querySelector('[data-followup-now]')?.addEventListener('click', async (e) => {
               const btn = e.currentTarget;
               const orig = btn.innerHTML;
@@ -8361,7 +8361,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               e.stopPropagation();
               if (typeof showApprovalsSheet === 'function') showApprovalsSheet();
             });
-            // Empty hot states CTA — sahip aksiyona zorlanır.
+            // Empty hot states CTA — kullanıcı aksiyona zorlanır.
             welcome.querySelector('[data-followup-empty]')?.addEventListener('click', () => {
               const composer = document.getElementById('composerInput');
               const formEl = document.getElementById('rc-comp');
@@ -9598,7 +9598,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   drawer.querySelectorAll('[data-rc-d-quick]').forEach((btn) => {
     btn.addEventListener('click', () => {
       // Guard: plan henüz onaylanmamışsa (owner.icp boş) quick command
-      // onboard endpoint'ine düşer, anlamsız state oluşur. Sahibi iş
+      // onboard endpoint'ine düşer, anlamsız state oluşur. Kullanıcıyı iş
       // tanımına yönlendir.
       const R = window.RECLA;
       if (!R?.owner?.icp || !String(R.owner.icp).trim()) {
@@ -9852,7 +9852,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     } catch {}
 
     // Drawer Müşteriler badge — top bar bell ile aynı metrik: cevap
-    // bekleyen lead sayısı (status='replied'). Sahip iki yerde farklı
+    // bekleyen lead sayısı (status='replied'). Kullanıcı iki yerde farklı
     // sayı görüp şaşırmasın. Sistem-scope filter aktif sistemde + legacy.
     try {
       const activeSysId = R.owner?.meta?.active_system_id || null;
@@ -10063,7 +10063,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   const jumpBtn = $('rc-jump');
   if (!form || !input || !stream) return;
 
-  // Dinamik placeholder rotation — sahip ne yapması gerektiğini ipuçlar.
+  // Dinamik placeholder rotation — kullanıcı ne yapması gerektiğini ipuçlar.
   // Composer boş + idle iken ~7s'de bir döner. Aktif batch varsa state-based
   // bir öneri ilk göründür (onay kuyruğu); yoksa rastgele hint listesinden.
   const IDLE_HINTS = [
@@ -10104,7 +10104,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   }
   window._reclaRotatePlaceholder = rotatePlaceholder;
   window._reclaStartPlaceholderRotation = startPlaceholderRotation;
-  // Sahip yazmaya başlarsa rotation durdurma yerine input event'e bağlı:
+  // Kullanıcı yazmaya başlarsa rotation durdurma yerine input event'e bağlı:
   input.addEventListener('input', () => {
     if (input.value && _hintTimer) { clearInterval(_hintTimer); _hintTimer = null; }
     else if (!input.value && !_hintTimer) startPlaceholderRotation();
@@ -10112,7 +10112,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   // İlk yüklemede başlat (1.5s gecikme — owner load için)
   setTimeout(() => { try { startPlaceholderRotation(); } catch (_) {} }, 1500);
 
-  // Stream scroll yönetimi — sahip yukarı kaydırırsa otomatik takip
+  // Stream scroll yönetimi — kullanıcı yukarı kaydırırsa otomatik takip
   // duraklatılır, dibe gel butonu görünür. Tekrar dibe inince kaybolur.
   function isStreamNearBottom() {
     return (stream.scrollHeight - stream.scrollTop - stream.clientHeight) < 80;
@@ -10155,7 +10155,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       content.innerHTML = rcRenderMarkdown(text || '');
       div.appendChild(content);
       // Soru-checklist: discovery + plan refinement turlarında Reader
-      // Claud çok sayıda soru sorar; sahip her cevap verdiğinde ilki
+      // Claud çok sayıda soru sorar; kullanıcı her cevap verdiğinde ilki
       // tikle, sıradakine ışık tut.
       updateTasklistForBubble(div);
 
@@ -10288,7 +10288,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   }
   // Free-pick model: state per question instead of sequential count.
   // tasklistState datasetinde JSON array tutulur: ['pending'|'done', ...].
-  // Sahip herhangi bir satıra tıklayabilir → o satır current olur (gold pulse).
+  // Kullanıcı herhangi bir satıra tıklayabilir → o satır current olur (gold pulse).
   // Done satıra tıklayınca undo (pending'e döner).
   function getTasklistState(div, qsCount) {
     try {
@@ -10395,7 +10395,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     const state = getTasklistState(target, qs.length);
     const current = getTasklistCurrent(target);
     if (current >= 0 && current < qs.length && state[current] !== 'done') {
-      // Sahibin elle seçtiği soru
+      // Kullanıcının elle seçtiği soru
       state[current] = 'done';
     } else {
       // Default: en üst pending'i done yap
@@ -10994,8 +10994,8 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     const photoInput = card.querySelector('[data-photo]');
     const photoStatus = card.querySelector('[data-photo-status]');
     const photoPreview = card.querySelector('[data-photo-preview]');
-    // Sahibin daha önce kaydettiği ürün foto varsa preview ile başlat —
-    // her plan'da yeniden upload gerekmesin. "Değiştir" linki sahibe
+    // Kullanıcının daha önce kaydettiği ürün foto varsa preview ile başlat —
+    // her plan'da yeniden upload gerekmesin. "Değiştir" linki kullanıcıya
     // yeni foto seçme opsiyonu sunar.
     let productPhotoUrl = window.RECLA?.owner?.product_photo_url || null;
     if (productPhotoUrl) {
@@ -11453,7 +11453,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 currentAssistantBub.textContent = next;
               }
               if (activeProgressPanel && activeProgressPanel._addTokens) activeProgressPanel._addTokens(Math.ceil((data.delta || '').length / 4));
-              // Streaming delta: sahip yukarı scroll ettiyse yapışkan yapma —
+              // Streaming delta: kullanıcı yukarı scroll ettiyse yapışkan yapma —
               // pill göster, dibe gel butonu sun.
               if (typeof rcSoftScrollDown === 'function') rcSoftScrollDown();
               else stream.scrollTop = stream.scrollHeight;
@@ -11560,7 +11560,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     e.preventDefault();
     send(input.value);
   });
-  // Prompt history — sahibin son gönderdiği max 50 prompt'u arrow up/down
+  // Prompt history — kullanıcıyın son gönderdiği max 50 prompt'u arrow up/down
   // ile geri getirebilmesi için localStorage'da persist olur. Owner-bazlı
   // key (multi-user paylaşılan cihazda hesaplar karışmaz).
   const HIST_KEY = () => `recla.prompt_hist.${window.RECLA?.owner?.id || 'anon'}`;
@@ -12076,7 +12076,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       if (isIOS) {
         banner.classList.add('rc-install--ios');
         // iOS detailed bottom sheet — Apple beforeinstallprompt göstermez,
-        // sahip Safari paylaş ikonunu nereden bulacağını bilmeyebilir.
+        // kullanıcı Safari paylaş ikonunu nereden bulacağını bilmeyebilir.
         // Görsel adım adım yönerge.
         banner.innerHTML = `
           <div class="rc-i-title">📱 <em>Recla</em>'yı ana ekrana ekle</div>
@@ -12112,7 +12112,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     }
 
     // Wait so banner doesn't flash before the app paints. iOS daha geç
-    // (sahip uygulamayı bir süre görsün, sonra "ekle" davetini al).
+    // (kullanıcı uygulamayı bir süre görsün, sonra "ekle" davetini al).
     setTimeout(show, isIOS ? 4000 : 1200);
   })();
 

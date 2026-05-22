@@ -7,7 +7,7 @@
 ## 0. Önkoşullar
 
 - MacBook açık ve internete bağlı (lokal n8n + opsiyonel Supabase self-host için)
-- iPhone (sahibin konsolu — Add to Home Screen ile native gibi açılır)
+- iPhone (kullanıcının konsolu — Add to Home Screen ile native gibi açılır)
 - Domain (önerilen: `recla.app` veya `getrecla.com`) — DNS Cloudflare üzerinden
 
 ---
@@ -135,7 +135,7 @@ Instagram DM göndermek için Meta App Review gerek; queue 1-4 hafta.
 2. Add Product: **Instagram Graph API** + **Webhooks**
 3. Permissions request: `instagram_business_basic`, `instagram_business_manage_messages`, `pages_messaging`
 4. Test sayfa: kendi Instagram Business profilin
-5. **Use case açıklaması**: "Recla, küçük işletme sahiplerinin onaylı outreach mesajları göndermesini sağlar. Sahip her mesajı onaylar; ardından Instagram DM ile gönderim yapılır."
+5. **Use case açıklaması**: "Recla, küçük işletme kullanıcıların onaylı outreach mesajları göndermesini sağlar. Kullanıcı her mesajı onaylar; ardından Instagram DM ile gönderim yapılır."
 6. Submit → bekle
 
 v1'in hafta 2'sinde onay gelmezse Instagram'sız çalış, sadece WhatsApp.

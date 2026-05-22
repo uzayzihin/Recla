@@ -1,5 +1,5 @@
 -- Recla v1.1 — chat_messages for the Claude-driven home
--- Persists the conversation between the owner (sahip) and Reader Claud,
+-- Persists the conversation between the owner (kullanıcı) and Reader Claud,
 -- including assistant tool calls and tool results so the Claude loop can
 -- resume context across reloads.
 

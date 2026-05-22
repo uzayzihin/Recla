@@ -48,7 +48,7 @@ Kalan işler (PILOT_STATE.md'de daha detaylı):
 2. iPhone'da gerçek lead arama testi
    (recla.app → "Kadıköy tavukçu ara" → leads tablosuna düşmeli)
 3. recla_send_batch için 360dialog wiring veya WhatsApp deep link
-   geçici çözüm (sahip 360dialog hesabı açmadan da çalışsın)
+   geçici çözüm (kullanıcı 360dialog hesabı açmadan da çalışsın)
 4. Recla Core (n8n) — şimdilik bypass'lı, v1.5'te dönülecek
 5. Çoklu kanal: Email (v1.5 Resend / Gmail API), Instagram (v1.5 Meta)
 
@@ -60,7 +60,7 @@ Persona kuralları (sıkı):
 - Sahte "kuruldu" mesajları YOK — gerçek aksiyon ya da gerçek hata
 - Kontrollü stresli müteahhit karakteri korunur, sayı odaklı dürüst
 
-Mimari terminoloji (sahip belirledi):
+Mimari terminoloji (kullanıcı belirledi):
 - Recla = Satış Robotu (bütün ürün)
 - Recla Control = Reader Claud (Supabase Edge Function)
 - Recla Core = n8n (workflow motoru, henüz host edilmedi)

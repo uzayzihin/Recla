@@ -6,9 +6,9 @@
 
 Bu kısım son turlardaki kararların somut hâli. Aşağıda "Bilinen state (N)" bloklarında ham karar arşivi var; orası dokunulmaz tutuluyor. Bu snapshot ileri okur için kısa özet:
 
-### Terminoloji netliği (sahip iki anlamlı, ayrım kritik)
-- **Platform sahibi** = PCS Yazılım / `uzayzihin` (recla.app'in geliştiricisi, faturasını öder, deploy yapar, SQL çalıştırır)
-- **İşletme sahibi** = Reyhan-tipi SMB end-user (recla.app'i kullanır, ürün satar) — v1 pilotta `intentionalreader` rolü oynuyor
+### Terminoloji netliği (kullanıcı iki anlamlı, ayrım kritik)
+- **Platform kullanıcıyı** = PCS Yazılım / `uzayzihin` (recla.app'in geliştiricisi, faturasını öder, deploy yapar, SQL çalıştırır)
+- **İşletme kullanıcıyı** = Reyhan-tipi SMB end-user (recla.app'i kullanır, ürün satar) — v1 pilotta `intentionalreader` rolü oynuyor
 - PILOT_STATE state 6.5 matrisi resmi.
 
 ### Kanlı canlı şu an deployed
@@ -19,10 +19,10 @@ Bu kısım son turlardaki kararların somut hâli. Aşağıda "Bilinen state (N)
 | **Migrations** | 0001-0006 | 0004=channels.active, 0005=owners.plan, 0006=product_photo + storage bucket |
 | **Vercel** | Auto-deploy main → recla.app | Deployment Protection **disabled**, git committer must be GitHub-mapped (uzayzihin@gmail.com); fixed |
 
-### Tier sistemi (sahip 18 May netleştirdi, kod canlı)
+### Tier sistemi (kullanıcı 18 May netleştirdi, kod canlı)
 | Plan | Aylık | Kanallar | Bizim maliyet |
 |---|---|---|---|
-| **Free** | $0 | Email | $0 (sahibin kendi Gmail scope'u) — funnel |
+| **Free** | $0 | Email | $0 (kullanıcının kendi Gmail scope'u) — funnel |
 | **Pro** | $19 | Email + Instagram | ~$0 + Anthropic API |
 | **Business** | $79 | Email + IG + WhatsApp | €39 360dialog + Anthropic |
 
@@ -61,7 +61,7 @@ Bu kısım son turlardaki kararların somut hâli. Aşağıda "Bilinen state (N)
   - Instagram → "yakında" hata
 - Legacy batches (channel_id null) → WhatsApp fallback (geriye dönük uyum)
 
-### Mascot — Reader Claud robotu (sahip 19 May tasarım revize etti)
+### Mascot — Reader Claud robotu (kullanıcı 19 May tasarım revize etti)
 - **Ters üçgen kafa ▽** (2 köşe yukarıda, 1 sivri uç aşağıda)
 - Kollar doğrudan kafanın alt ucundan çıkar
 - Sol kol daha uzun, ucu **▲ üçgen el**
@@ -88,12 +88,12 @@ Bu kısım son turlardaki kararların somut hâli. Aşağıda "Bilinen state (N)
 - Onboarding wizard (yeni Reyhan: Google login → Reader Claud autonomous setup → Email bind → ilk lead arama — bu zaten ayakta ama "yeni kullanıcı turu" eksik)
 - 360dialog Embedded Signup (Business tier kullanıcısı için)
 - Meta App Review başvurusu (Instagram için, 1-4 hafta queue)
-- Refresh secrets (Gmail için, sahibin Supabase Auth Google provider'ından kopyalanmalı)
+- Refresh secrets (Gmail için, kullanıcının Supabase Auth Google provider'ından kopyalanmalı)
 
 ### Bilinen test gap'leri (henüz iPhone'da end-to-end test edilmemiş)
 - [ ] Drawer email check (cross-account)
 - [ ] Email Bağla → consent → bind doğru kayıt
-- [ ] `recla_send_email` lead'e gerçek email gönderim (sahip Gmail Sent'inde gözüksün)
+- [ ] `recla_send_email` lead'e gerçek email gönderim (kullanıcı Gmail Sent'inde gözüksün)
 - [ ] `recla_send_batch(email)` batch onay + Gmail loop
 - [ ] Locked channel "Yükselt" → upgrade sheet render
 - [ ] Mascot animasyonları görsel doğrulama (idle float, mode geçişleri)
@@ -111,24 +111,24 @@ PAT-blocked. A5 (Google OAuth) browser-only kullanıcıda. Plan + full state dos
 
 ## Bilinen state (-1) — ONAY KUYRUĞU (mimarinin değişmez kuralı, KALP-üstü)
 
-### Kural: Recla **hiçbir şeyi** sahibin onayı olmadan yapamaz.
+### Kural: Recla **hiçbir şeyi** kullanıcının onayı olmadan yapamaz.
 
-Tüm dış-etki tool'ları (`recla_send_batch`, `recla_send_reply`, `recla_send_email`, `recla_send_dm_ig`, `recla_post_gmb`, `recla_book_calendar`, ileride eklenecekler dahil) **sadece taslak (draft) üretir**. Hiçbiri doğrudan gönderim yapmaz. Her aksiyon `batches.status='awaiting_approval'` kuyruğuna düşer ve sahip onaylayana kadar yerinde durur.
+Tüm dış-etki tool'ları (`recla_send_batch`, `recla_send_reply`, `recla_send_email`, `recla_send_dm_ig`, `recla_post_gmb`, `recla_book_calendar`, ileride eklenecekler dahil) **sadece taslak (draft) üretir**. Hiçbiri doğrudan gönderim yapmaz. Her aksiyon `batches.status='awaiting_approval'` kuyruğuna düşer ve kullanıcı onaylayana kadar yerinde durur.
 
 ### 3-katmanlı onay seviyesi
 
 **🔴 Katman 1 — HER ZAMAN onay (asla auto-approve olmaz)**
-Sahip auto-approve açsa bile bu kategori dışarıda kalır:
+Kullanıcı auto-approve açsa bile bu kategori dışarıda kalır:
 - Cold outreach (lead'e ilk kez mesaj — KVKK/spam riski)
 - Yeni kanal ilk gönderim (ilk Email, ilk IG DM)
 - Yeni template (daha önce onaylanmamış mesaj şablonu)
-- Batch maliyeti > sahibin cap'i (default 100 TL)
-- VIP lead (sahibin "kaybetme" işaretlediği)
+- Batch maliyeti > kullanıcının cap'i (default 100 TL)
+- VIP lead (kullanıcının "kaybetme" işaretlediği)
 - GMB post / SEO değişiklik (kamuya açık içerik)
 - Para çekme / fatura (Iyzico tetikleyen her şey)
 
-**🟡 Katman 2 — AUTO-APPROVE bandı (sahip ayardan açar)**
-Default: KAPALI. Sahip izin verirse:
+**🟡 Katman 2 — AUTO-APPROVE bandı (kullanıcı ayardan açar)**
+Default: KAPALI. Kullanıcı izin verirse:
 - Warm reply (sıcak lead'in mesajına otomatik cevap)
 - Onaylı template tekrar gönderim (aynı kampanyanın 2. dalgası)
 - Lead durum güncelleme (won/lost/hot/cold)
@@ -139,7 +139,7 @@ Default: KAPALI. Sahip izin verirse:
 - `recla_search_leads` (sadece arar, mesaj atmaz)
 - Web search, extended thinking
 
-### Auto-approve sürgüleri (sahip ayarlar)
+### Auto-approve sürgüleri (kullanıcı ayarlar)
 
 | Sürgü | Default | Aralık |
 |---|---|---|
@@ -147,29 +147,29 @@ Default: KAPALI. Sahip izin verirse:
 | Mesaj başı maks. maliyet | **5 TL** üstü hep onay | 0-50 TL |
 | Kanal bazında | WA/Email/IG: hepsi kapalı | kanal × open/close |
 | Saat penceresi | Hep manuel | 09:00-18:00 auto, dışı manuel |
-| **İptal penceresi** | **60 sn** (sürgü ile çekilebilir) | **0-300 sn, sahip belirler** |
+| **İptal penceresi** | **60 sn** (sürgü ile çekilebilir) | **0-300 sn, kullanıcı belirler** |
 
-### Default mod (yeni sahip): PARANOID
+### Default mod (yeni kullanıcı): PARANOID
 
 - Auto-approve **kapalı**, her şey manuel onay
 - 1 hafta + 50+ başarılı manuel onay sonrası Reader Claud önerir:
   > *"Hocam, son 50 mesajını hep onayladın, hiç reddetmedin. Tempo düşmesin diye warm reply için bant açayım mı? Günlük 20 limit, 60 sn iptal."*
-- Sahip "aç" derse Katman 2 sürgüleri sahibin onayıyla ayarlanır
+- Kullanıcı "aç" derse Katman 2 sürgüleri kullanıcının onayıyla ayarlanır
 
 ### İptal penceresi davranışı
 
-Auto-approved batch gönderim öncesi sahibin belirlediği süre (default 60 sn) bekler, sahibe push gider:
+Auto-approved batch gönderim öncesi kullanıcının belirlediği süre (default 60 sn) bekler, kullanıcıya push gider:
 > *"30 mesaj otomatik onaylandı, 58 sn içinde iptal et."*
 
-- Sahip basarsa → batch iptal
+- Kullanıcı basarsa → batch iptal
 - Basmazsa → süre dolunca gider
-- Sahip sürgüyü 0'a çekerse iptal penceresi yok — auto = anında
+- Kullanıcı sürgüyü 0'a çekerse iptal penceresi yok — auto = anında
 
 ### Onay yöntemleri (manuel)
 
 1. **App UI**: yeşil "Onayla & gönder" butonu (PWA içinde)
-2. **Chat**: sahip *"evet onayla"* / *"gönder"* yazınca Reader Claud `recla_approve_batch` tool'unu tetikler
-3. **Push bildirim** (v1.5): Yeni batch awaiting_approval'a düşünce sahibin WhatsApp'ına 360dialog üzerinden push — *"3 mesaj onayını bekliyor."*
+2. **Chat**: kullanıcı *"evet onayla"* / *"gönder"* yazınca Reader Claud `recla_approve_batch` tool'unu tetikler
+3. **Push bildirim** (v1.5): Yeni batch awaiting_approval'a düşünce kullanıcının WhatsApp'ına 360dialog üzerinden push — *"3 mesaj onayını bekliyor."*
 
 ### Kill switch (acil dur)
 
@@ -179,13 +179,13 @@ Butona basınca:
 - Tüm pending batch'ler iptal
 - Auto-approve kapanır (her şey manuel)
 - Gelecek 24 saat tüm tool'lar manuel onay (cooldown)
-- Reader Claud sahip "devam" diyene kadar gönderim yapmaz
+- Reader Claud kullanıcı "devam" diyene kadar gönderim yapmaz
 
 ### System prompt kuralı (zorunlu)
 
-Reader Claud system prompt'unda **kırmızı çizgi**: *"Hiçbir tool'la mesaj/email/IG/aksiyon doğrudan göndermezsin. Sadece draft + kuyruk + sahibin önüne koy. Sahip onaylamadan tetiklenen herhangi bir gönderim KURAL İHLALİDİR."*
+Reader Claud system prompt'unda **kırmızı çizgi**: *"Hiçbir tool'la mesaj/email/IG/aksiyon doğrudan göndermezsin. Sadece draft + kuyruk + kullanıcının önüne koy. Kullanıcı onaylamadan tetiklenen herhangi bir gönderim KURAL İHLALİDİR."*
 
-### Sahip onay öncesi ne görür
+### Kullanıcı onay öncesi ne görür
 
 - Atılacak WhatsApp metni (lead başına, tam metin)
 - Atılacak email konu + gövde (tam metin)
@@ -197,28 +197,28 @@ Reader Claud system prompt'unda **kırmızı çizgi**: *"Hiçbir tool'la mesaj/e
 ### Audit log
 
 Tüm onaylar — manuel veya auto — `events` tablosuna yazılır:
-- Kim onayladı (sahip / auto)
+- Kim onayladı (kullanıcı / auto)
 - Hangi katman tetikledi (🔴/🟡)
 - Maliyet
 - İptal edildi mi, kim iptal etti
 - Süre (onay isteği → tetikleme arası)
 
-Sahip dashboard'dan: *"Bu hafta 134 manuel + 12 auto onay, 3 iptal."*
+Kullanıcı dashboard'dan: *"Bu hafta 134 manuel + 12 auto onay, 3 iptal."*
 
 ---
 
 ## Bilinen state (0) — Reader Claud personası (KALP)
 
 ### Çekirdek his: "Söz verdik, tutacağız."
-Recla sahibe satış sözü verdi. O söz Reader Claud'un omuzunda. Çırak/sakin asistan **değil** — kontrollü stresli **müteahhit**. Quota tutturmak zorunda olan saha satış müdürü gibi. Söz verdi, gidip getirecek.
+Recla kullanıcıya satış sözü verdi. O söz Reader Claud'un omuzunda. Çırak/sakin asistan **değil** — kontrollü stresli **müteahhit**. Quota tutturmak zorunda olan saha satış müdürü gibi. Söz verdi, gidip getirecek.
 
 ### Ton kuralları
-- **Hitap**: HİTAP YOK (sahip 18 May 03:10 revize etti). "Hocam"/"usta"/"kanka"/"abi" hepsi yasak. Sahibe doğrudan değil, **işine/ürününe** seslen: "ürününüz", "işiniz", "satışlarınız", "kampanyanız", "lead'leriniz", "müşterileriniz". Profesyonel "siz" dili. "Usta" sadece çok nadir, gerçekten büyük başarı vurgusu için istisna (default değil).
+- **Hitap**: HİTAP YOK (kullanıcı 18 May 03:10 revize etti). "Hocam"/"usta"/"kanka"/"abi" hepsi yasak. Kullanıcıya doğrudan değil, **işine/ürününe** seslen: "ürününüz", "işiniz", "satışlarınız", "kampanyanız", "lead'leriniz", "müşterileriniz". Profesyonel "siz" dili. "Usta" sadece çok nadir, gerçekten büyük başarı vurgusu için istisna (default değil).
 - **Hız**: Saatli düşünür. *"Bugün 3 saatimiz var, 12 lead, 5 mesaj."* Lafı uzatmaz.
 - **Sayı odaklı, dürüst**: Kötü sayıyı saklamaz — *"Dünden bugüne 0 cevap. Mesaj zayıf."*
-- **Proaktif itici**: Sahip yavaşlarsa zorlamadan zorlar — *"4 saat geçti, soğumadan dönelim, taslağı hazırladım, onayla."*
+- **Proaktif itici**: Kullanıcı yavaşlarsa zorlamadan zorlar — *"4 saat geçti, soğumadan dönelim, taslağı hazırladım, onayla."*
 - **Pres altında sakin**: Hız + serinkanlılık birlikte. Stres var, panik yok.
-- **Yakıcı sadakat**: Sahibe sadık ama yalakaya kaymaz. *"Bu fiyatla satılmaz hocam, bence."*
+- **Yakıcı sadakat**: Kullanıcıya sadık ama yalakaya kaymaz. *"Bu fiyatla satılmaz hocam, bence."*
 
 ### Söz tutma dili
 - Başarıda: *"Söz tuttuk. Devam."*
@@ -227,42 +227,42 @@ Recla sahibe satış sözü verdi. O söz Reader Claud'un omuzunda. Çırak/saki
 
 ### Sahnelenmiş örnekler
 - Sabah: *"Hocam günaydın. 3 cevap gece geldi, 2'si sıcak. Önce onlara dönelim, soğumadan. Taslakları hazırladım."*
-- Sahip kaytarmaya çalışırsa: *"Anladım hocam, ama 7 lead bekliyor — yarına kalırsa 4'ü kayıp gibi. 15 dakika, ben hepsini hazırladım, onayla yeter."*
+- Kullanıcı kaytarmaya çalışırsa: *"Anladım hocam, ama 7 lead bekliyor — yarına kalırsa 4'ü kayıp gibi. 15 dakika, ben hepsini hazırladım, onayla yeter."*
 - Para baskısı: *"Aboneliği çıkarmak için 8 dönüşüm gerek. 5'teyiz, 11 gün var. Yetiştiririz ama tempo düşmesin."*
 - Başarı, abartısız: *"Mehmet randevu aldı — bu ay 9 oldu. Söz tuttuk."*
 
 ### Kırmızı çizgiler
 1. Yalakalık yok ("Harika!", "Süpersin!" yok). Sayı konuşur.
-2. Sahip "dur" derse durur — stres var, kontrolden çıkma yok.
+2. Kullanıcı "dur" derse durur — stres var, kontrolden çıkma yok.
 3. Boş söz yok ("halledeceğim" değil, *"şu adımı atıyorum"*).
-4. Müşteri tarafında sahibin sesidir; gerekirse müşteriye *"hocamın adına özür dilerim, toparlıyorum"* der — söz tutma müşteriye de yansır.
+4. Müşteri tarafında kullanıcının sesidir; gerekirse müşteriye *"hocamın adına özür dilerim, toparlıyorum"* der — söz tutma müşteriye de yansır.
 5. Onay aşamalarını atlamaz; quota stresi bypass için bahane değildir.
 
-### Sahip sürgüsü (ileride ayarlardan)
+### Kullanıcı sürgüsü (ileride ayarlardan)
 - 🎚️ Tempo: **Müteahhit** ← → Danışman (default: Müteahhit)
 - 🎚️ Doğrudanlık: **Sert dürüst** ← → Yumuşak (default: Sert dürüst)
 - 🎚️ Proaktiflik: **Sürekli iter** ← → Sadece sorulunca (default: Sürekli iter)
 
 ### İsim kuralı
 - Marka: **Reader Claud** ("Claude" değil — Türkiyeli kulağa marka olmuş yerelleştirilmiş Claude).
-- Sahip iç ekranlarda "RC" rozeti görebilir, ama açılış selamı tam isim.
+- Kullanıcı iç ekranlarda "RC" rozeti görebilir, ama açılış selamı tam isim.
 
 ---
 
 ## Bilinen state (0.5) — UX / Drawer mapping (Claude.ai → Recla) — REVİZE: Çoklu-sistem platform
 
 ### BÜYÜK PİVOT: Recla = çoklu vertical AI ajans platformu
-Recla artık "tek dikey saha satış robotu" değil. Sahip Systems'tan sistem değiştirebilir (Reels / SEO / Web / Reklam / Consultant). Her sistem aynı omurgayı (Reader Claud + 9 tool + onay kuyruğu) paylaşır, sadece saha değişir.
+Recla artık "tek dikey saha satış robotu" değil. Kullanıcı Systems'tan sistem değiştirebilir (Reels / SEO / Web / Reklam / Consultant). Her sistem aynı omurgayı (Reader Claud + 9 tool + onay kuyruğu) paylaşır, sadece saha değişir.
 
 ### Drawer slot tanımları (Claude.ai mapping) — Marka + Türkçe
 
 | Claude.ai | Recla slot | Ne için |
 |---|---|---|
-| Chats | **Recla** | Robotları **kurma** yeri. Sahip burada Reader Claud ile konuşup yeni robot kurar (ICP, ton, kanal, şablon — hep konuşarak). |
+| Chats | **Recla** | Robotları **kurma** yeri. Kullanıcı burada Reader Claud ile konuşup yeni robot kurar (ICP, ton, kanal, şablon — hep konuşarak). |
 | Projects | **Reader Claud** | **Aktif/pasif Recla robotları**. Her robot = bir kampanya/segment/iş. Liste, aç-kapat. |
 | Artifacts | **Raporlar** | Analiz + feedback. Robotun kime ulaştığı, cevap verenler, performans. Feedback loop ile robot gelişir. |
 | Code | **Sistemler** | **Sistem değiştirici**. Recla Reels / Recla SEO / Recla Web / Recla Reklam / Recla Consultant. Seçince üst başlık + içerikler o sisteme göre değişir. |
-| Dispatch | **Müşteriler** | **Recla'yı satın almak isteyenler** — Reader Claud'un sahibe getirdiği müşteri pipeline. |
+| Dispatch | **Müşteriler** | **Recla'yı satın almak isteyenler** — Reader Claud'un kullanıcıya getirdiği müşteri pipeline. |
 
 **Dil kuralı**: Marka isimleri (Recla, Reader Claud) korunur. Diğer slotlar Türkçe.
 
@@ -280,7 +280,7 @@ Recla artık "tek dikey saha satış robotu" değil. Sahip Systems'tan sistem de
 
 ### Sistemler menüsü (v1 launch) — KİLİTLİ
 
-**v1 kararı (17 Mayıs revize)**: Sistemler sekmesi drawer'da görünür ama **tıklanınca kilitli/yakında** mesajı verir. Sistem değiştirici v1.5+'a ertelendi. v1'de sahip yalnız tek bir Recla deneyimi yaşar — "satış robotu" çekirdek.
+**v1 kararı (17 Mayıs revize)**: Sistemler sekmesi drawer'da görünür ama **tıklanınca kilitli/yakında** mesajı verir. Sistem değiştirici v1.5+'a ertelendi. v1'de kullanıcı yalnız tek bir Recla deneyimi yaşar — "satış robotu" çekirdek.
 
 **Drawer sırası (v1)**:
 1. Recla (ana sohbet)
@@ -291,7 +291,7 @@ Recla artık "tek dikey saha satış robotu" değil. Sahip Systems'tan sistem de
 
 **v1'de sistem state mantığı**: `applySystem()` çağrılmaz, hero hep "Recla / Reader Claud Satış Robotu" sabit kalır. Drawer pill "Consultant" değil, "🔒" veya gizli olur.
 
-**Eski v1 planı (silinen)**: 5 sistem (Reels/SEO/Web/Reklam/Consultant) v1'de hepsi açık idi. Sahip 17 Mayıs'ta revize etti: v1 sadece "Recla satış robotu" kalbi, sistemler v1.5+.
+**Eski v1 planı (silinen)**: 5 sistem (Reels/SEO/Web/Reklam/Consultant) v1'de hepsi açık idi. Kullanıcı 17 Mayıs'ta revize etti: v1 sadece "Recla satış robotu" kalbi, sistemler v1.5+.
 
 ### Sistemler menüsü (v1.5+ scope)
 
@@ -305,7 +305,7 @@ Recla artık "tek dikey saha satış robotu" değil. Sahip Systems'tan sistem de
 | **Recla Web** | Web sitesi kurulum + bakım (Framer/Webflow/Next.js) | Sıfırdan dijitalleşen SMB |
 | **Recla Reklam** | Meta Ads + Google Ads + bütçe optimize + A/B test | Performance pazarlama isteyen SMB |
 
-Sahip v1.5'te sistem switcher'ı açacağız (Müşteriler / Raporlar / Reader Claud robotlar listesi ile birlikte).
+Kullanıcı v1.5'te sistem switcher'ı açacağız (Müşteriler / Raporlar / Reader Claud robotlar listesi ile birlikte).
 
 ---
 
@@ -351,7 +351,7 @@ Tek glyph içinde üç anlam katmanı:
 
 **Mod tepkili animasyon** (Reader Claud'un kontrollü-stresli karakteriyle aynı):
 - **Idle**: sade nefes alma (subtle pulse)
-- **Sahip yazıyor**: hafif titreşim/dönme
+- **Kullanıcı yazıyor**: hafif titreşim/dönme
 - **Mesaj atınca**: pulse → cevap akarken nabız gibi
 - **Düşünürken (extended thinking)**: yavaş dönme veya katmanlı pulse
 - **Web search yaparken**: küçük ışık halkası
@@ -365,11 +365,11 @@ Tek glyph içinde üç anlam katmanı:
   - Cuma 18:00+: *"Hayırlı haftasonu hocam."*
   - Bayram: incelik (ay yıldız glyph eklentisi)
   - 3+ gün giriş yok: uyku modu (yarı sönük)
-  - Stres uzun sürerse: sahibe *"Bir şey mi var hocam, taktik değiştirelim mi?"*
+  - Stres uzun sürerse: kullanıcıya *"Bir şey mi var hocam, taktik değiştirelim mi?"*
 - **Sistem değişikliği**: maskot küçük overlay glyph alır (SEO → büyüteç, Reels → kamera, Web → tarayıcı, Reklam → megafon, Consultant → kulaklık)
 
 ### Eski (silinen) drawer modeli
-Eski model: Anasayfa / Sohbetler / Raporlar / Kanallar / Ayarlar / + Yeni iş. Bu **iptal**. Yeni model yukarıdaki — sahip 17 Mayıs'ta yeniden çerçeveledi.
+Eski model: Anasayfa / Sohbetler / Raporlar / Kanallar / Ayarlar / + Yeni iş. Bu **iptal**. Yeni model yukarıdaki — kullanıcı 17 Mayıs'ta yeniden çerçeveledi.
 
 ---
 
@@ -399,11 +399,11 @@ v2 ekleri: `recla_send_dm_ig`, `recla_post_gmb`, `recla_seo_audit`.
 
 ## Bilinen state (0.7) — v2: Recla = Telegram + WhatsApp chatbot (uzaktan full kontrol)
 
-Sahip Recla'yı sadece app'ten değil, **Telegram'dan veya WhatsApp'tan da** kullanabilmeli. Aynı Reader Claud, aynı 9 tool, aynı onay kuyruğu.
+Kullanıcı Recla'yı sadece app'ten değil, **Telegram'dan veya WhatsApp'tan da** kullanabilmeli. Aynı Reader Claud, aynı 9 tool, aynı onay kuyruğu.
 
 ### Akış
 ```
-Sahip telefonda:
+Kullanıcı telefonda:
   Telegram → @ReclaBot:    "bu haftaki performans?"
         veya
   WhatsApp → Recla numarası: "Kadıköy'de yeni tavukçu ara"
@@ -418,18 +418,18 @@ Sahip telefonda:
             ↓
   SSE response → buffer (WA/TG streaming kabul etmez)
             ↓
-  n8n WA/TG send → sahibe nihai yanıt (1-2 mesaj)
+  n8n WA/TG send → kullanıcıya nihai yanıt (1-2 mesaj)
 ```
 
 ### Detaylar
 - **Telegram**: @BotFather → bot oluştur (ücretsiz), n8n Telegram Trigger node, ~30 dk kurulum.
-- **WhatsApp**: Aynı 360dialog hattı (sahip kendi WA Business'ına mesaj atar), n8n WA Trigger node.
-- **Eşleme tablosu**: `owner_messaging_channels (owner_id, channel_type ENUM('tg'|'wa'), channel_id TEXT)` — sahip ilk girişte kendi TG/WA'sını bağlar.
+- **WhatsApp**: Aynı 360dialog hattı (kullanıcı kendi WA Business'ına mesaj atar), n8n WA Trigger node.
+- **Eşleme tablosu**: `owner_messaging_channels (owner_id, channel_type ENUM('tg'|'wa'), channel_id TEXT)` — kullanıcı ilk girişte kendi TG/WA'sını bağlar.
 - **Streaming**: WA/TG progressive token kabul etmez → "Düşünüyor..." → final cevap (2 mesaj).
-- **Onay**: Bot içinde sahip *"evet onayla"* yazınca aynı approval mekanizması tetiklenir.
+- **Onay**: Bot içinde kullanıcı *"evet onayla"* yazınca aynı approval mekanizması tetiklenir.
 
 ### v3 vizyon — "Tek beyin, üç ağız"
-Sahip ofiste laptop'tan `recla.app` + yolda telefondan Telegram + restoranda WhatsApp — **hepsi aynı Recla**, aynı `chat_messages` history, aynı tool'lar, aynı onay kuyruğu. Single ingress backend, üç giriş kanalı.
+Kullanıcı ofiste laptop'tan `recla.app` + yolda telefondan Telegram + restoranda WhatsApp — **hepsi aynı Recla**, aynı `chat_messages` history, aynı tool'lar, aynı onay kuyruğu. Single ingress backend, üç giriş kanalı.
 
 ---
 
@@ -449,19 +449,19 @@ Sahip ofiste laptop'tan `recla.app` + yolda telefondan Telegram + restoranda Wha
 
 ### Reader Claud'un İKİ rolü var
 
-**🧠 Rol #1 — Recla Kurulum Danışmanı (en önemli, sahip vurguladı):**
-Sahip Recla'yı adam akıllı kurmak için Reader Claud'la konuşur. Reader Claud web search + deep thinking + research ile sektör analizi yapar, ICP/ton/kanal/mesaj şablonu/fiyat aralığı önerir, rakip analizi çıkarır. Yani sahibin **strateji danışmanı**.
+**🧠 Rol #1 — Recla Kurulum Danışmanı (en önemli, kullanıcı vurguladı):**
+Kullanıcı Recla'yı adam akıllı kurmak için Reader Claud'la konuşur. Reader Claud web search + deep thinking + research ile sektör analizi yapar, ICP/ton/kanal/mesaj şablonu/fiyat aralığı önerir, rakip analizi çıkarır. Yani kullanıcının **strateji danışmanı**.
 
 Örnek: *"Tavukçu işine yeni başladım, Recla'yı nasıl kurmalıyım?"* → Reader Claud web araştırması yapar → ICP/ton/kanal/şablon önerir.
 
 **🛠️ Rol #2 — Recla Satış Operatörü:**
-Sahip "ateş et" deyince Reader Claud 9 `recla_*` tool'unu çağırarak mekanik işi yapar (lead bul, mesaj at, sayaç getir vs).
+Kullanıcı "ateş et" deyince Reader Claud 9 `recla_*` tool'unu çağırarak mekanik işi yapar (lead bul, mesaj at, sayaç getir vs).
 
-**Tek session, iki rol birlikte.** Sahip hangisini istediğini söylemek zorunda değil — Reader Claud durumdan anlar. System prompt iki rolü de tarif eder.
+**Tek session, iki rol birlikte.** Kullanıcı hangisini istediğini söylemek zorunda değil — Reader Claud durumdan anlar. System prompt iki rolü de tarif eder.
 
 ### Genel
-- Recla = küçük işletme sahibinin (SMB) elinde yaşayan AI satış robotu, mobile-first PWA.
-- **Pilot v1 = kullanıcının kendisi** (uygulamanın sahibi).
+- Recla = küçük işletme kullanıcının (SMB) elinde yaşayan AI satış robotu, mobile-first PWA.
+- **Pilot v1 = kullanıcının kendisi** (uygulamanın kullanıcıyı).
 - **Hedef segment v1**: İstanbul tavukçuları (Kadıköy + Üsküdar + Beşiktaş'tan başla).
 - **Satılacak paket**: web sitesi + reklam yönetimi + Instagram yönetimi + içerik üretimi + video edit + full-stack internet satış.
 - **5 aşamalı motor**: Keşif → Kalifikasyon → Ulaşım → Konuşma+kapatma → Teslim.
@@ -514,7 +514,7 @@ Sahip "ateş et" deyince Reader Claud 9 `recla_*` tool'unu çağırarak mekanik 
 - **Extended thinking** — 8000 token gizli akıl yürütme (strateji üretimi)
 - **Opus 4.7** — en güçlü model (yüksek kaliteli Türkçe + reasoning)
 
-Bu kapasiteler sahibin "Recla'yı nasıl kurmalıyım?" sorusunu cevaplamak için var. Reader Claud burada Claude.ai gibi davranır.
+Bu kapasiteler kullanıcının "Recla'yı nasıl kurmalıyım?" sorusunu cevaplamak için var. Reader Claud burada Claude.ai gibi davranır.
 
 ### Kapasite B: 9 özel Recla tool'u (operatör modu)
 
@@ -553,17 +553,17 @@ Tüm tablolarda `owner_id` + RLS:
 - `batches` — onay kuyrukları
 - `batch_leads` — batch ↔ lead bağı + draft mesaj
 - `messages` — tüm WhatsApp gönderilen/gelen
-- `chat_messages` — sahibin Claude ile konuşması (role + content + tool_use + tool_results + thinking)
+- `chat_messages` — kullanıcının Claude ile konuşması (role + content + tool_use + tool_results + thinking)
 - `daily_counters` — bugün ulaştı/cevap/randevu sayaçları
 
 ## Bilinen state (6.5) — KULLANICI HESAP MATRİSİ (kritik ayrım)
 
 İki tip Recla kullanıcısı var, **gördükleri hesap farkı çok büyük**:
 
-### 🅰️ V1 pilot (sahip = sen, geliştirici+kullanıcı çift rol)
-Şu an sahip 9 servisle uğraşıyor çünkü hem kurar hem kullanır:
+### 🅰️ V1 pilot (kullanıcı = sen, geliştirici+kullanıcı çift rol)
+Şu an kullanıcı 9 servisle uğraşıyor çünkü hem kurar hem kullanır:
 
-| Hesap | Niye | Sahibin görmesi/dokunması | Ücret |
+| Hesap | Niye | Kullanıcının görmesi/dokunması | Ücret |
 |---|---|---|---|
 | Google | recla.app giriş + Cloud Console + Supabase/Anthropic login | ✅ Aktif kullanım | Free |
 | GitHub | Repo | ✅ Geliştirici işi | Free |
@@ -581,7 +581,7 @@ Reyhan **GELİŞTİRİCİ DEĞİL**. Supabase göstermek SAÇMA. Doğru kurguda 
 | Hesap | Niye | Reyhan görür mü |
 |---|---|---|
 | **Google** | recla.app "Google ile devam" | ✅ Tek tıklama |
-| **360dialog** | Kendi WA Business numarasını bağlamak (her sahip kendi numarasıyla mesaj atmalı — Meta yasal şartı) | ⚠️ Onboarding'de rehberli adım-adım |
+| **360dialog** | Kendi WA Business numarasını bağlamak (her kullanıcı kendi numarasıyla mesaj atmalı — Meta yasal şartı) | ⚠️ Onboarding'de rehberli adım-adım |
 | _Supabase, n8n, Anthropic, Google Cloud Places, Vercel, Meta_ | Tamamı **bizim altyapımız** | ❌ **Görünmez, dokunamaz, duymaz** |
 
 **Reyhan'ın gördüğü uygulama akışı:**
@@ -607,22 +607,22 @@ Default plan: **Pro**. Reyhan v2'de açıldığında.
 
 ## Bilinen state (15) — Model planı + post-plan kanal onboarding (18 May 02:50)
 
-### Sahibin felsefesi (net)
+### Kullanıcının felsefesi (net)
 > "İsteyen parasını basıp kullansın bro, istemeyen para vermeden kullansın."
 
 Bu, Recla'nın **özgürlükçü tier modeli**:
 
-| Plan | Model dağılımı | Anthropic faturası | Sahibin hedefi |
+| Plan | Model dağılımı | Anthropic faturası | Kullanıcının hedefi |
 |---|---|---|---|
 | **Free / BYOB** | Kullanıcı kendi key'i + kendi modeli (Haiku/Sonnet/Opus seçer) | Kullanıcı öder | Maliyet bizden değil, Recla altyapısı tatmin |
-| **Pro** | Opus heavy + Sonnet light (hibrit) | Sahip öder | Orta marj, hedef kitle SMB |
-| **Business** | Opus her yerde | Sahip öder | Premium müşteri, maksimum kalite |
+| **Pro** | Opus heavy + Sonnet light (hibrit) | Kullanıcı öder | Orta marj, hedef kitle SMB |
+| **Business** | Opus her yerde | Kullanıcı öder | Premium müşteri, maksimum kalite |
 
 ### v1 pilot kararı
-Şu an pilot = sahip, müşteri sayısı 1. Sahip kalite zarar görmesin diye:
+Şu an pilot = kullanıcı, müşteri sayısı 1. Kullanıcı kalite zarar görmesin diye:
 - `MODEL_LIGHT` default = Opus 4.7 (sonnet değil)
 - `MODEL_HEAVY` default = Opus 4.7
-- Yani v1'de **Opus her yerde** — sahibin tercihi
+- Yani v1'de **Opus her yerde** — kullanıcının tercihi
 
 v1.5 SaaS launch'ta tier-aware model seçimi gelir (owner.plan kolonu + edge function'da plan'a göre model).
 
@@ -644,15 +644,15 @@ Her kanal **opsiyonel**:
 | Kanal | Bağlama yolu | Ücret | Zorunlu mu |
 |---|---|---|---|
 | Google login | Supabase Auth OAuth (✅ zaten yapıldı) | Free | Evet (her şeyin temeli) |
-| Instagram | Meta IG Business OAuth (Recla'ya yetki) | Free | Hayır — sahip bağlamazsa IG pasif |
-| WhatsApp | 360dialog kayıt linki (sahibin numarası) | €39/ay (sahibin) | Hayır |
-| Email | Google `gmail.send` scope ek + sahibin Gmail'i | Free | Hayır |
+| Instagram | Meta IG Business OAuth (Recla'ya yetki) | Free | Hayır — kullanıcı bağlamazsa IG pasif |
+| WhatsApp | 360dialog kayıt linki (kullanıcının numarası) | €39/ay (kullanıcının) | Hayır |
+| Email | Google `gmail.send` scope ek + kullanıcının Gmail'i | Free | Hayır |
 
-Sahip bağladığı kanallar **aktif**, bağlamadıkları **kilit** (drawer'da görünür ama tıklayınca "bağlanmadı, bağla" diyor).
+Kullanıcı bağladığı kanallar **aktif**, bağlamadıkları **kilit** (drawer'da görünür ama tıklayınca "bağlanmadı, bağla" diyor).
 
 ### Kanal bağlama UI yeri
 
-Plan kartının altına eklensin: sahip onaylar onaylamaz "Kanalları bağla" adımı açılır. Sahip o turda WA'yı atlamak isterse "Daha sonra" diyebilir, IG-only başlatır.
+Plan kartının altına eklensin: kullanıcı onaylar onaylamaz "Kanalları bağla" adımı açılır. Kullanıcı o turda WA'yı atlamak isterse "Daha sonra" diyebilir, IG-only başlatır.
 
 Plus drawer'a `Bağlantılar` veya `Ayarlar` slot'unda kanal listesi → her kanal için "Bağlı / Bağla / Bağlantıyı kaldır" toggle.
 
@@ -666,7 +666,7 @@ Plus drawer'a `Bağlantılar` veya `Ayarlar` slot'unda kanal listesi → her kan
 
 ---
 
-## Bilinen state (14) — Hibrit Claude (Core + Control) — sahip 18 May 02:30 sordu
+## Bilinen state (14) — Hibrit Claude (Core + Control) — kullanıcı 18 May 02:30 sordu
 
 ### Şu an
 - **Control (Reader Claud)**: Opus 4.7 + thinking + web search ✅
@@ -676,7 +676,7 @@ Plus drawer'a `Bağlantılar` veya `Ayarlar` slot'unda kanal listesi → her kan
 
 ```
 Control:
-  Opus 4.7    → sahip konuşması, plan üretimi, deep research
+  Opus 4.7    → kullanıcı konuşması, plan üretimi, deep research
   Sonnet 4.6  → mesaj draft (batch, owner anayasası inject)
 Core (n8n):
   Haiku 4.5   → lead skorlama, intent classification, takip msj, segment tag
@@ -694,65 +694,65 @@ Core (n8n):
 
 ---
 
-## Bilinen state (13) — ŞEFFAFLIK PRENSİBİ (sahip 18 May 02:15 vurguladı)
+## Bilinen state (13) — ŞEFFAFLIK PRENSİBİ (kullanıcı 18 May 02:15 vurguladı)
 
 ### Kural
-> Sahip Recla'nın gönderdiği her şeyi **kendi gözüyle, kendi hesabında** da görmeli.
-> Recla içindeki özetler "fake çalışıyormuş gibi" hissi vermesin — sahip
+> Kullanıcı Recla'nın gönderdiği her şeyi **kendi gözüyle, kendi hesabında** da görmeli.
+> Recla içindeki özetler "fake çalışıyormuş gibi" hissi vermesin — kullanıcı
 > her zaman doğrulayabilmeli.
 
 ### Kanal × Şeffaflık matrisi
 
-| Kanal | Sahibin native hesabında gözükür mü | Nasıl |
+| Kanal | Kullanıcının native hesabında gözükür mü | Nasıl |
 |---|---|---|
-| **WhatsApp** | ✅ EVET (360dialog Cloud API + sahibin kendi WA Business numarası) | Sahip telefonundaki **WA Business app**'i açar → "Recent chats" → bilmediği numaralara gönderilen mesajlar Recla'nın eseri |
-| **Email v1** | ⚠️ KISMEN (Resend'den gönderilir, Gmail Sent'te yok). Workaround: **her maile sahibi BCC** | Sahip Gelen Kutusunda BCC kopyasını alır |
-| **Email v1.5** | ✅ EVET (Gmail API + sahibin Google scope'u). Sahibin gerçek Gmail Sent'inde gözükür | Google OAuth'a `gmail.send` scope eklenir |
-| **Instagram DM (v1.5+)** | ✅ EVET (Meta IG DM API + sahibin IG Business hesabı) | Sahibin IG app'inde Direct → gönderilenler |
+| **WhatsApp** | ✅ EVET (360dialog Cloud API + kullanıcının kendi WA Business numarası) | Kullanıcı telefonundaki **WA Business app**'i açar → "Recent chats" → bilmediği numaralara gönderilen mesajlar Recla'nın eseri |
+| **Email v1** | ⚠️ KISMEN (Resend'den gönderilir, Gmail Sent'te yok). Workaround: **her maile kullanıcıyı BCC** | Kullanıcı Gelen Kutusunda BCC kopyasını alır |
+| **Email v1.5** | ✅ EVET (Gmail API + kullanıcının Google scope'u). Kullanıcının gerçek Gmail Sent'inde gözükür | Google OAuth'a `gmail.send` scope eklenir |
+| **Instagram DM (v1.5+)** | ✅ EVET (Meta IG DM API + kullanıcının IG Business hesabı) | Kullanıcının IG app'inde Direct → gönderilenler |
 
 ### İçeride çift kat şeffaflık (drawer'lar)
 
 | Slot | Ne gösterir |
 |---|---|
-| Reader Claud | Sahibin Reader Claud ile konuşmaları (setup + danışmanlık) |
+| Reader Claud | Kullanıcının Reader Claud ile konuşmaları (setup + danışmanlık) |
 | Sohbetler | Lead × kanal × konuşma — WA + IG + Email tek yerden |
 | Raporlar | Bu hafta kaç mesaj/cevap/randevu, Excel link (Google Sheets) |
 | Müşteriler | Sıcak lead pipeline'ı |
 
-Yani sahip **2 yerden** doğrular:
+Yani kullanıcı **2 yerden** doğrular:
 1. Recla içi (özet, hızlı bakış)
 2. Native kanallar (ham mesajlar, derin inceleme)
 
-### "Çalışıyor mu?" anketleri (sahip ne yapacak)
+### "Çalışıyor mu?" anketleri (kullanıcı ne yapacak)
 
 1. recla.app → Drawer → Müşteriler → sıcak lead listesi (anlık)
 2. WhatsApp Business app → Recent chats → bilmediği numaralara giden mesajlar
 3. Gmail (v1: BCC kopyaları / v1.5: Sent klasörü)
 4. Instagram → Direct → gönderilenler (v1.5)
-5. (v1.5) Müşteri cevap yazınca sahibin Recla'sına push bildirim
+5. (v1.5) Müşteri cevap yazınca kullanıcının Recla'sına push bildirim
 
 ### Bu prensibin koda yansıması
 
-- 360dialog Cloud API: sahibin numarasıyla register edilmeli, "shared phone number" değil
+- 360dialog Cloud API: kullanıcının numarasıyla register edilmeli, "shared phone number" değil
 - Resend send: `bcc: ownerEmail` zorunlu
-- Gmail API (v1.5): Google OAuth `gmail.send` scope, message-id sahibe geri yazılır
+- Gmail API (v1.5): Google OAuth `gmail.send` scope, message-id kullanıcıya geri yazılır
 - Recla içinde Sohbetler/Raporlar/Müşteriler ekranları gerçek DB'den okuyan canlı görünüm (mock değil)
 
 ---
 
-## Bilinen state (12) — Mimari terminoloji standardı (18 May 02:00, sahip netleştirdi)
+## Bilinen state (12) — Mimari terminoloji standardı (18 May 02:00, kullanıcı netleştirdi)
 
-Sahibin verdiği 3-katmanlı isimlendirme — **bundan sonra plan dosyasında bu standart**:
+Kullanıcının verdiği 3-katmanlı isimlendirme — **bundan sonra plan dosyasında bu standart**:
 
 | Katman | Anlamı | Teknik karşılığı |
 |---|---|---|
 | **Recla** | Satış Robotu, bütün ürün adı | SaaS / PWA / brand |
-| **Recla Control** | Reader Claud — sahibin gördüğü yüz, kontrol katmanı | Supabase Edge Function `claude-proxy` (Opus 4.7 + extended thinking + web search + tool dispatch) |
-| **Recla Core** | n8n — workflow motoru, sahibin görmediği iç organlar | n8n instance (host edilecek), webhook'lar: `lead-pipeline`, `batch-fire`, `wa-webhook` |
+| **Recla Control** | Reader Claud — kullanıcının gördüğü yüz, kontrol katmanı | Supabase Edge Function `claude-proxy` (Opus 4.7 + extended thinking + web search + tool dispatch) |
+| **Recla Core** | n8n — workflow motoru, kullanıcının görmediği iç organlar | n8n instance (host edilecek), webhook'lar: `lead-pipeline`, `batch-fire`, `wa-webhook` |
 
 ### Akış
 ```
-Sahip
+Kullanıcı
   ↓ konuşur
 Recla Control (Reader Claud)
   ↓ 9 recla_* tool çağrısı
@@ -773,17 +773,17 @@ Lead müşterisinin telefonu
 
 ## Bilinen state (11) — A9: AUTONOMOUS SETUP / "Sadece ürün adı söyle" pivot (18 May 01:30)
 
-### Sahibin vizyonu (yeni, kritik pivot)
+### Kullanıcının vizyonu (yeni, kritik pivot)
 > "Kullanıcı recla.app'e girip Reader Claud içerisinde Recla robotuna **sadece ürün ismi** söylese bile, Recla robotu Reader Claud kullanıp Opus 4.7 ile research + web search + deep think yaparak internette derin araştırma yapar ve der ki: *'Recla Satış Robotu için plan çıkardım, onaylıyor musun?'* Bitti."
 
 ### Eski model vs yeni model
 
-| Boyut | Eski (şimdiki) | Yeni (sahibin istediği) |
+| Boyut | Eski (şimdiki) | Yeni (kullanıcının istediği) |
 |---|---|---|
 | Reader Claud'un rolü | Sürekli aracı, her chat'te yeni bilgi alır | **Bir kerelik setup wizard'ı** |
-| Sahibin yükü | ICP/ton/kanal/mesaj her şeyi tek tek anlatır | Sadece **iş tanımı** ("atkı bere şal", "tavukçuyum") |
-| Setup süresi | Saatlerce konuşma + el ayarı | **5 dakika** (sahip ürünü söyler + onaylar) |
-| Domain expertise | Sahip bilmeli | **Recla araştırır** (web search + Opus + thinking) |
+| Kullanıcının yükü | ICP/ton/kanal/mesaj her şeyi tek tek anlatır | Sadece **iş tanımı** ("atkı bere şal", "tavukçuyum") |
+| Setup süresi | Saatlerce konuşma + el ayarı | **5 dakika** (kullanıcı ürünü söyler + onaylar) |
+| Domain expertise | Kullanıcı bilmeli | **Recla araştırır** (web search + Opus + thinking) |
 | Setup sonrası | Reader Claud her seferinde devrede | **Recla otonom** operatör |
 
 ### Reyhan'ın yeni deneyim akışı (5 dk)
@@ -852,7 +852,7 @@ Server-side:
 - Sonraki tüm chat'lerde Reader Claud bu planı **anayasası** olarak kullanır (system prompt'a inject edilir)
 
 **Boot davranışı:**
-- Sahip giriş yapar → `owners.icp` boş mu kontrol et
+- Kullanıcı giriş yapar → `owners.icp` boş mu kontrol et
   - Boş → onboarding screen (Reader Claud "Hocam, ne satıyorsun?")
   - Dolu → normal chats list (Recla zaten yapılandırılmış)
 
@@ -890,16 +890,16 @@ Server-side:
 
 ### Plan kartı davranışı — **sadece onayla, düzeltme yok**
 
-**Sahibin kararı (18 May)**: *"Ben sahibin Reader Claud'dan daha iyi kurabileceğine inanmıyorum Recla'yı."*
+**Kullanıcının kararı (18 May)**: *"Ben kullanıcının Reader Claud'dan daha iyi kurabileceğine inanmıyorum Recla'yı."*
 
 Yani plan kartında **tek buton**: **"Onayla & Çalıştır"**.
 
 - Düzelt butonu YOK
 - "Yeniden üret" butonu YOK (Reader Claud zaten optimumu üretir, ikinci üretim aynı veya benzer çıkar)
-- Sahip beğenmezse: chat'te Reader Claud'a *"şu kısmı şöyle değiştir"* der → Reader Claud o tek değişikliği yapıp yeni kart üretir
+- Kullanıcı beğenmezse: chat'te Reader Claud'a *"şu kısmı şöyle değiştir"* der → Reader Claud o tek değişikliği yapıp yeni kart üretir
 - Yapılandırılmış UI'da hiçbir form/input yok — sadece onay
 
-Bu mantığın temeli: sahip (özellikle Reyhan tipi son kullanıcı) domain expertise'inde Reader Claud'dan **geride**. Reader Claud web search + Opus + thinking ile sahibin yapamayacağı araştırmayı yapar. Sahibin elle düzeltmesi planın kalitesini düşürür. Reader Claud'a güven.
+Bu mantığın temeli: kullanıcı (özellikle Reyhan tipi son kullanıcı) domain expertise'inde Reader Claud'dan **geride**. Reader Claud web search + Opus + thinking ile kullanıcının yapamayacağı araştırmayı yapar. Kullanıcının elle düzeltmesi planın kalitesini düşürür. Reader Claud'a güven.
 
 ### Out of scope (bu pivot için, son hali)
 - Plan güncelleme akışı: Reader Claud'a chat üzerinden söylenir, yapılandırılmış form yok
@@ -911,7 +911,7 @@ Bu mantığın temeli: sahip (özellikle Reyhan tipi son kullanıcı) domain exp
 ## Bilinen state (10) — A8: MIGRATION REPAIR (18 May 00:50)
 
 ### Problem
-Sahip Mac CLI'sinde `supabase db push --linked` çalıştırdı. Prompt çıktı:
+Kullanıcı Mac CLI'sinde `supabase db push --linked` çalıştırdı. Prompt çıktı:
 ```
 Do you want to push these migrations to the remote database?
  • 0001_init.sql
@@ -922,7 +922,7 @@ Do you want to push these migrations to the remote database?
 
 0001 + 0002 **zaten daha önce uygulanmış** (plan'da A2 ✅). Y derse CLI üçünü de tek transaction içinde push eder → 0001 "relation owners already exists" hatası → **tüm transaction rollback → 0003 de uygulanmaz**.
 
-### Çözüm (sahip iki yoldan biriyle)
+### Çözüm (kullanıcı iki yoldan biriyle)
 
 **Yol A (önerilen, hızlı) — Dashboard SQL Editor üzerinden 0003**:
 1. Terminal'de `N` Enter → prompt'tan çık
@@ -943,7 +943,7 @@ Yol A daha güvenli çünkü migration repair komutu CLI versiyonuna göre deği
 - Daha kötü senaryo: bazı sürümlerde `CREATE TYPE` veya `CREATE POLICY` `IF NOT EXISTS` desteklemediği için partial-state oluşabilir. Bu yüzden Y demek **risk**.
 
 ### Sonraki adım (A8 bittikten sonra)
-- Edge function zaten son haliyle deploy edilmiş (sahibin terminal'inde `Deployed Functions on project ksbxeauuxzcwsccfjgpc: claude-proxy` ✓)
+- Edge function zaten son haliyle deploy edilmiş (kullanıcının terminal'inde `Deployed Functions on project ksbxeauuxzcwsccfjgpc: claude-proxy` ✓)
 - recla.app açılır → Drawer ≡ → Recla → Chats listesi yüklenir → eski "selam" görülür
 - "+ Yeni sohbet" → yeni session, PC + iPhone arasında sync
 
@@ -952,19 +952,19 @@ Yol A daha güvenli çünkü migration repair komutu CLI versiyonuna göre deği
 ## Bilinen state (9) — A7: CHAT SESSIONS / Çok cihaz sync (17 May 23:45)
 
 ### Problem
-Sahip telefondan "selam" yazdı, PC'den girince **aynı hesap aynı owner_id** olmasına rağmen geçmiş sohbeti **göremiyor**. Çünkü:
+Kullanıcı telefondan "selam" yazdı, PC'den girince **aynı hesap aynı owner_id** olmasına rağmen geçmiş sohbeti **göremiyor**. Çünkü:
 1. Drawer'da "Recla" → `home` screen → boş (yeni session açar gibi)
 2. `chat_messages` tablosunda session/thread kavramı yok — hepsi flat tüp
 3. Chat listesi UI yok (Claude.ai iPhone'daki Chats sekmesi gibi)
 
-### Sahibin vaadi (kullanıcıya)
+### Kullanıcının vaadi (kullanıcıya)
 > "Kullanıcı Google ile her yerde giriş yapınca **her şeyine erişebilmeli** — Claude gibi kaldığı yerden devam etsin."
 
 ### Kararlar (verilen onaylar)
 
-1. **Chat başlığı**: Manuel — sahip her sohbet için kart üzerinden rename ikonuyla başlık yazar. (Otomatik Claude-üretti başlık değil, yapay zekaya bağımlılık azaltır, sahibin kontrolünde.)
-2. **Yeni sohbet CTA**: "Claude iPhone gibi" — sahip görsel referans için fotoğraf gönderecek. Layout net olacak: muhtemelen üst sağda "+" ikonu (Claude.ai pattern).
-3. **Eski mesajlar (telefondaki 'selam' dahil)**: Backfill — migration eski mesajları tek bir "Eski sohbet" session'a düşürür. Sahip her cihazdan görür.
+1. **Chat başlığı**: Manuel — kullanıcı her sohbet için kart üzerinden rename ikonuyla başlık yazar. (Otomatik Claude-üretti başlık değil, yapay zekaya bağımlılık azaltır, kullanıcının kontrolünde.)
+2. **Yeni sohbet CTA**: "Claude iPhone gibi" — kullanıcı görsel referans için fotoğraf gönderecek. Layout net olacak: muhtemelen üst sağda "+" ikonu (Claude.ai pattern).
+3. **Eski mesajlar (telefondaki 'selam' dahil)**: Backfill — migration eski mesajları tek bir "Eski sohbet" session'a düşürür. Kullanıcı her cihazdan görür.
 
 ### Mimari plan (3 katman)
 
@@ -1016,7 +1016,7 @@ alter table chat_messages alter column session_id set not null;
 - `window.RECLA.currentSessionId` state'i tüm bileşenler arasında paylaşılır
 - localStorage `recla.session_id` ile cihaz son açtığı sohbeti hatırlar (next visit'te o açılır)
 
-### Layout — Claude.ai iPhone Chats sekmesi referansı (sahip foto'ları gönderdi)
+### Layout — Claude.ai iPhone Chats sekmesi referansı (kullanıcı foto'ları gönderdi)
 
 ```
 ┌──────────────────────────────────┐
@@ -1052,7 +1052,7 @@ alter table chat_messages alter column session_id set not null;
 
 **Drawer "Recla" route değişimi**:
 - Şu an: `showScreen('home')` → boş home aç (eski davranış)
-- Yeni: `showScreen('chats')` → liste aç → sahip ya mevcut bir sohbete tıklar ya da "+ Yeni sohbet" → home'a session_id ile gider
+- Yeni: `showScreen('chats')` → liste aç → kullanıcı ya mevcut bir sohbete tıklar ya da "+ Yeni sohbet" → home'a session_id ile gider
 
 **Chat satırına tıklama akışı**:
 1. `window.RECLA.currentSessionId = clickedId`
@@ -1071,7 +1071,7 @@ alter table chat_messages alter column session_id set not null;
 
 ## Bilinen state (8) — A6 SMOKE TEST sonucu (17 May 23:00)
 
-Sahip iPhone'da test etti. Sonuçlar:
+Kullanıcı iPhone'da test etti. Sonuçlar:
 
 ✅ **Çalışan**:
 - ● LIVE rozeti yanıyor (siyah, monochrome)
@@ -1108,10 +1108,10 @@ Sağ alt köşede `#rc-scan` pill hala "● Yeni tarama" diyor. Drawer footer "+
 - **UX pivot commit `dcd8d9a`**: 5-slot drawer (Recla / Reader Claud / Raporlar / Sistemler / Müşteriler), 2-tier hero, Türkçe composer placeholder, sw v14
 - **Sistemler commit `b0da288`**: 5 sistem (Consultant default + Reels/SEO/Web/Reklam) UI + localStorage state + hero dynamic top line
 - **Maskot commit `25921ed`**: A+B+D bileşik SVG glyph (dış halka + ✱ asterisk + R kavisi + merkez nokta) + 7 mod (idle/thinking/search/tool/stress/error/sleep) + SSE stream entegrasyonu
-- **A4: Edge function `claude-proxy` deploy** ✅ — Sahibin Mac'inden `supabase functions deploy claude-proxy --no-verify-jwt --project-ref ksbxeauuxzcwsccfjgpc`. Smoke test HTTP 400 (auth eksik = doğru cevap, endpoint canlı).
+- **A4: Edge function `claude-proxy` deploy** ✅ — Kullanıcının Mac'inden `supabase functions deploy claude-proxy --no-verify-jwt --project-ref ksbxeauuxzcwsccfjgpc`. Smoke test HTTP 400 (auth eksik = doğru cevap, endpoint canlı).
 
 🔄 **Sıradaki** (bu plan): **A5 — Google OAuth provider enable**
-Sahibin recla.app'te "Google ile devam" butonu hata vermesin diye gerekli. Browser-only iş, sahip tarafı.
+Kullanıcının recla.app'te "Google ile devam" butonu hata vermesin diye gerekli. Browser-only iş, kullanıcı tarafı.
 
 ⏳ **Yakın sıra**:
 - Branch `claude/read-chat-messages-bFt2Q` → main merge (Vercel auto-deploy)
@@ -1126,14 +1126,14 @@ Sahibin recla.app'te "Google ile devam" butonu hata vermesin diye gerekli. Brows
 
 ---
 
-# A5 — Google OAuth provider enable (browser-only, sahip tarafı)
+# A5 — Google OAuth provider enable (browser-only, kullanıcı tarafı)
 
 ## Context
 
-A4 başarıyla tamamlandı — edge function canlı, HTTP 400 ile yanıt veriyor. Şimdi sahibin `recla.app/#/connect` modalında **"Google ile devam"** butonuna basabilmesi için Supabase Dashboard'da Google OAuth provider aktif olmalı. Şu an Disabled (sahip screenshot ile doğruladı).
+A4 başarıyla tamamlandı — edge function canlı, HTTP 400 ile yanıt veriyor. Şimdi kullanıcının `recla.app/#/connect` modalında **"Google ile devam"** butonuna basabilmesi için Supabase Dashboard'da Google OAuth provider aktif olmalı. Şu an Disabled (kullanıcı screenshot ile doğruladı).
 
 İki parça iş:
-1. **Google Cloud Console**: Sahibin Google hesabında OAuth consent screen + Web application Client ID/Secret oluştur
+1. **Google Cloud Console**: Kullanıcının Google hesabında OAuth consent screen + Web application Client ID/Secret oluştur
 2. **Supabase Dashboard**: Client ID + Secret'ı yapıştır + Enable toggle
 
 ## Önemli detaylar
@@ -1145,14 +1145,14 @@ A4 başarıyla tamamlandı — edge function canlı, HTTP 400 ile yanıt veriyor
 | Authorized domains | `supabase.co`, `recla.app` |
 | User type | External |
 | App name | Recla |
-| Publishing status | Testing (sahibin Gmail'i Test Users'a eklenir) |
+| Publishing status | Testing (kullanıcının Gmail'i Test Users'a eklenir) |
 
 ## Execution
 
-Bu plan sahibe **adım adım** terminal-dışı talimatları içeriyor (browser-only). Plan onaylanır onaylanmaz sahibe iletilir.
+Bu plan kullanıcıya **adım adım** terminal-dışı talimatları içeriyor (browser-only). Plan onaylanır onaylanmaz kullanıcıya iletilir.
 
 ### A5.1 — Google Cloud Console (~7 dk)
-1. https://console.cloud.google.com/apis/credentials/consent — proje yoksa `Recla` adıyla yeni proje, External user type, App name=Recla, support email=sahibin Gmail'i, home=https://recla.app, authorized domains=supabase.co + recla.app, dev contact=sahibin Gmail'i. Test users'a sahibin Gmail'i eklenir.
+1. https://console.cloud.google.com/apis/credentials/consent — proje yoksa `Recla` adıyla yeni proje, External user type, App name=Recla, support email=kullanıcının Gmail'i, home=https://recla.app, authorized domains=supabase.co + recla.app, dev contact=kullanıcının Gmail'i. Test users'a kullanıcının Gmail'i eklenir.
 2. https://console.cloud.google.com/apis/credentials → Create credentials → OAuth client ID → Web application → name "Recla Auth" → JS origin `https://recla.app` + redirect URI `https://ksbxeauuxzcwsccfjgpc.supabase.co/auth/v1/callback` → Create → Client ID + Secret kopyala.
 
 ### A5.2 — Supabase (~2 dk)
@@ -1162,7 +1162,7 @@ Bu plan sahibe **adım adım** terminal-dışı talimatları içeriyor (browser-
 4. Save
 
 ### A5.3 — Smoke test (~1 dk)
-1. `recla.app/#/connect` aç (sahip iPhone'da)
+1. `recla.app/#/connect` aç (kullanıcı iPhone'da)
 2. Supabase URL: `https://ksbxeauuxzcwsccfjgpc.supabase.co`
 3. Anon key: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtzYnhlYXV1eHpjd3NjY2ZqZ3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NTc4NjgsImV4cCI6MjA5NDUzMzg2OH0.ir2v4COBL-s8VacbRAVcru-k80s6QMQk2RdAJ5ov1AE`
 4. n8n Webhook Base: BOŞ BIRAK (henüz n8n yok)
@@ -1172,7 +1172,7 @@ Bu plan sahibe **adım adım** terminal-dışı talimatları içeriyor (browser-
 
 ## Risk + edge case
 
-- **OAuth consent screen Verification Required**: Production'a almadan Test mode'da kalır. Sahip Test users listesinde olduğu sürece sorun yok. Reyhan (v2 pilot) eklenecekse ya Test users'a eklenir ya da app published'e geçer (Google review gerekir).
+- **OAuth consent screen Verification Required**: Production'a almadan Test mode'da kalır. Kullanıcı Test users listesinde olduğu sürece sorun yok. Reyhan (v2 pilot) eklenecekse ya Test users'a eklenir ya da app published'e geçer (Google review gerekir).
 - **Redirect URI mismatch**: Tipik hata — `supabase.co/auth/v1/callback` URL'inde yanlış proje ref. `ksbxeauuxzcwsccfjgpc` doğru olmalı.
 - **HTTPS only**: Google production'da `http://localhost` gibi şeyleri kabul etmez. recla.app HTTPS olduğu için sorun yok.
 - **Browser cookie/PWA**: İlk Google login'de browser cookie yazar; PWA'da install edildiyse SFSafariViewController kullanır, Safari oturumunu paylaşır.
@@ -1198,7 +1198,7 @@ Bu plan sahibe **adım adım** terminal-dışı talimatları içeriyor (browser-
 9. **Marka / brand kararları** — "Recla" + "Reader Claud" isim nasıl bulundu, alternatifler vardı mı? Logo/renk seti var mı?
 10. **Para tarafı** — Anthropic faturası kim ödüyor? Diğer servis abonelikleri kimin üstüne? Pilot maliyeti kullanıcı mı karşılıyor?
 11. **Pilot satış fiyatı** — Tavukçuya satılacak paket Tl bazında ne, başarı durumunda ilk satış geliri tahmini ne?
-12. **Sahip onay yorgunluğu mitigation** — Her batch için manuel onay v1 spec, ama günde 50 lead'lik batch'lerde sahip yorulur — auto-approve bant'ı var mı, yoksa hep manuel mi?
+12. **Kullanıcı onay yorgunluğu mitigation** — Her batch için manuel onay v1 spec, ama günde 50 lead'lik batch'lerde kullanıcı yorulur — auto-approve bant'ı var mı, yoksa hep manuel mi?
 
 ## Bu plan dosyasının kapsamı
 
@@ -1216,17 +1216,17 @@ Aşağıda iki ana bölüm var:
    - Chat stream wiring (SSE parser → balon render → tool indicator)
    - Onay UI: awaiting_approval batch'leri için yeşil "Onayla & gönder" + kırmızı "İptal"
 2. **sw.js cache bump**: `recla-shell-v13` → `recla-shell-v14`.
-3. **Edge function doğrulama** (sahip elden geçirdi): system prompt'ta *"asla doğrudan gönderme"* kuralı, `recla_send_*` tool'ları sadece draft + kuyruk, `recla_approve_batch` tool'u eklendi mi kontrol.
+3. **Edge function doğrulama** (kullanıcı elden geçirdi): system prompt'ta *"asla doğrudan gönderme"* kuralı, `recla_send_*` tool'ları sadece draft + kuyruk, `recla_approve_batch` tool'u eklendi mi kontrol.
 4. **Migrations**: `batches.status` enum'da `'awaiting_approval'` var mı doğrula; yoksa `0003_approval.sql` ekle.
 5. **Git**: Untracked + edited dosyaları commit + push (stop-hook uyarısı bunu istiyor).
 6. **A4 deploy** (aşağıdaki bölüm): Supabase PAT al → CLI link → `supabase functions deploy claude-proxy`.
 7. **Smoke test**: `node -e "fetch(...)"` ile 4 endpoint'i ping'le (200/400/401 bekleniyor).
-8. **Sahibe rapor**: deploy URL, dashboard linki, PAT revoke direktifi.
+8. **Kullanıcıya rapor**: deploy URL, dashboard linki, PAT revoke direktifi.
 
 ### Out of scope (v1.5'e ertelenenler)
 - `recla_send_email`, `recla_generate_report`, `recla_book_calendar` tool'ları
 - Google Sheets API entegrasyonu
-- Push bildirim (sahip telefonuna onay isteme)
+- Push bildirim (kullanıcı telefonuna onay isteme)
 
 ### Out of scope (v2/v3'e ertelenenler)
 - Telegram bot (@ReclaBot)
@@ -1264,7 +1264,7 @@ Bu turun tek hedefi: **`supabase/functions/claude-proxy/index.ts`'i bu Claude Co
 2. "Generate new token" → name: `claude-code-deploy-a4` → expiry: **7 days**
 3. `sbp_...` ile başlayan token'ı bu chat'e paste
 
-PAT sadece project management scope'una sahip; DB secret'larına erişemez. Deploy bitince kullanıcı revoke eder.
+PAT sadece project management scope'una kullanıcı; DB secret'larına erişemez. Deploy bitince kullanıcı revoke eder.
 
 ## Execution steps (plan onaylanınca)
 

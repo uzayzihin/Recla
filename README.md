@@ -1,12 +1,12 @@
 # Recla
 
-Recla, küçük işletme sahibinin elindeki — ona özel bir iPhone'da yaşayan — satış robotunun adı. İçinde **Reader Claud** koşar (Claude tabanlı AI). Sahip ne sattığını bilir; satmayı, müşteri bulmayı, mesaj yazmayı, web sitesi açmayı, takip etmeyi BİLMEK ZORUNDA KALMAZ — Recla yapar. Sahip tek ekranda konuşur, robot sahada koşar.
+Recla, küçük işletme kullanıcının elindeki — ona özel bir iPhone'da yaşayan — satış robotunun adı. İçinde **Reader Claud** koşar (Claude tabanlı AI). Kullanıcı ne sattığını bilir; satmayı, müşteri bulmayı, mesaj yazmayı, web sitesi açmayı, takip etmeyi BİLMEK ZORUNDA KALMAZ — Recla yapar. Kullanıcı tek ekranda konuşur, robot sahada koşar.
 
 ## Beş aşama
 
 1. **Keşif** — Google Places + Bionluk + Armut + Instagram cross-reference
-2. **Kalifikasyon** — Claude her lead'i sahibin ICP'sine göre skorlar
-3. **Ulaşım** — WhatsApp Business + IG DM + email, sahibin tonunda kişisel açılış
+2. **Kalifikasyon** — Claude her lead'i kullanıcının ICP'sine göre skorlar
+3. **Ulaşım** — WhatsApp Business + IG DM + email, kullanıcının tonunda kişisel açılış
 4. **Konuşma + kapatma** — Recla cevap verir, fiyat verir, randevu alır
 5. **Teslim** — Framer/Webflow ile site yayında, randevu Google Calendar'da, sipariş kargoda
 
@@ -50,7 +50,7 @@ infra/setup.md                 v1 kurulum sırası (deploy, DNS, Supabase, n8n, 
 
 ## v1 — Pilot
 
-İlk son-kullanıcı: uygulamanın sahibi.
+İlk son-kullanıcı: uygulamanın kullanıcıyı.
 İlk ICP: **İstanbul tavukçuları**.
 Satılan paket: web sitesi + reklam + Instagram + içerik + video + full-stack internet satış.
 İlk kanal: WhatsApp Business API (360dialog).

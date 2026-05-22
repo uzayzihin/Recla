@@ -1,10 +1,10 @@
--- Recla v2 — Sahip WhatsApp surface
+-- Recla v2 — Kullanıcı WhatsApp surface
 --
--- Sahip recla.app PWA dışında, kendi WhatsApp'ından Reader Claud'la
+-- Kullanıcı recla.app PWA dışında, kendi WhatsApp'ından Reader Claud'la
 -- konuşabilsin. Akış:
--- 1. Sahip PWA'da Drawer → "WhatsApp ile Reader Claud" → kod üret
+-- 1. Kullanıcı PWA'da Drawer → "WhatsApp ile Reader Claud" → kod üret
 --    ('RECLA-X7B2', 10dk geçerli, wa_link_codes tablosu)
--- 2. Sahip kendi WhatsApp'ından Recla numarasına o kodu yazar
+-- 2. Kullanıcı kendi WhatsApp'ından Recla numarasına o kodu yazar
 -- 3. 360dialog webhook kodu yakalar → owner.whatsapp_phone = sender
 -- 4. Bundan sonra o numaradan gelen her mesaj OWNER chat'i sayılır
 --    (lead inbound değil), Reader Claud direkt cevap verir
@@ -15,7 +15,7 @@
 alter table owners
   add column if not exists whatsapp_phone text;
 
--- Unique partial: aynı telefon iki sahibe bağlanamaz (NULL'lar serbest)
+-- Unique partial: aynı telefon iki kullanıcıya bağlanamaz (NULL'lar serbest)
 create unique index if not exists owners_whatsapp_phone_uidx
   on owners (whatsapp_phone) where whatsapp_phone is not null;
 
@@ -31,7 +31,7 @@ create table if not exists wa_link_codes (
 create index if not exists wa_link_codes_owner_idx
   on wa_link_codes (owner_id);
 
--- RLS — sahip kendi kodlarını okuyabilsin
+-- RLS — kullanıcı kendi kodlarını okuyabilsin
 alter table wa_link_codes enable row level security;
 
 drop policy if exists "wa_link_codes_owner_read" on wa_link_codes;

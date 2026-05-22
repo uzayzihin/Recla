@@ -1,8 +1,8 @@
 -- Recla — upgrade_requests
 --
--- Pilot dönem manuel billing: sahip (Reyhan tipi end-user) "Pro'ya
+-- Pilot dönem manuel billing: kullanıcı (Reyhan tipi end-user) "Pro'ya
 -- yükselt" veya "Business'a geç" dediğinde bu tabloya bir satır düşer.
--- Platform sahibi (PCS / uzayzihin@gmail.com) bu kuyruğu görür ve
+-- Platform kullanıcıyı (PCS / uzayzihin@gmail.com) bu kuyruğu görür ve
 -- manuel olarak owners.plan'i upgrade eder; Iyzico/Stripe entegrasyonu
 -- v1.5'te otomatikleştirir. Bu tablo, billing araç gelene kadar talep
 -- kuyruğunu kayıp etmeden tutar.

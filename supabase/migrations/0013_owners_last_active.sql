@@ -1,8 +1,8 @@
 -- Recla — owners.last_active_at
 --
--- Sahip ne zaman son chat/aksiyon yaptı izleme. Reports + admin sheet
+-- Kullanıcı ne zaman son chat/aksiyon yaptı izleme. Reports + admin sheet
 -- "30 gün hareketsiz" filtresine girer. Auth.users.last_sign_in_at
--- yetersiz çünkü sahip giriş yapıp sekmeyi kapatabilir; gerçek aksiyon
+-- yetersiz çünkü kullanıcı giriş yapıp sekmeyi kapatabilir; gerçek aksiyon
 -- timestamp'ı lazım.
 --
 -- Backend her /chat ve /onboard çağrısında bunu touch eder

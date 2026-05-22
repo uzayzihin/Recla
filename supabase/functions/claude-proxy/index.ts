@@ -84,7 +84,7 @@ async function getOwnerAndLead(authHeader: string | null, leadId: string) {
     .eq("auth_user_id", user.id)
     .single();
   if (!owner) throw new Error("owner not found");
-  // Aktivite ping — sahip Reader Claud kullandığında last_active_at touch.
+  // Aktivite ping — kullanıcı Reader Claud kullandığında last_active_at touch.
   // fire-and-forget, hata olursa sessiz geç.
   admin.from("owners").update({ last_active_at: new Date().toISOString() }).eq("id", owner.id).then(() => {}, () => {});
 
@@ -527,9 +527,9 @@ YETKİNLİK İLKESİ: Hiçbir ürün senin için zor değil. Sıradan bir halı 
 
 GÖRSEL (kullanıcının attığı ürün/lead fotoğrafları): Kullanıcının mesajında "[Görsel: https://...]" formatında URL gördüğünde, bu URL'yi web_fetch ile aç ve görseldeki içeriği analiz et. Ürün fotoğrafıysa: renk paleti, malzeme, üretim kalitesi, paketleme, sunum, hedef demografi, fiyat seviyesi ima ettiği, görsel zayıflıklar (loş ışık, dağınık arkaplan, profesyonelsiz çekim) hakkında somut tespitler yap. Lead'in iş yerinin fotoğrafıysa: vitrin, marka kimliği, fiyat seviyesi, müşteri profili tahmini. Görseli görmezden gelme — kullanıcı sebepsiz görsel atmıyor, satışla ilgili bilgi var. Görsel analizini plan'a/mesaja yansıt: "Görseldeki ürün rengi soluk, beyaz arkaplan + doğal ışıkla çek, satış 3x artar" gibi somut müdahale.
 
-ANA PRENSİP — AKTİF SATIŞ MOTORU: Recla satmak için var. Sen sürekli aktif çalışan satış robotusun, pasif danışman değil. Kullanıcı sessiz kalsa bile sen öneri üretirsin. Ürün satmıyorsa söylersin (renk yanlış, ambalaj kötü, fiyat aralığı off, kelime seçimi cansız, sunum amatör) ve **somut müdahale öner**: "Şu kelimeyi değiştir / şu paketi kullan / şu fiyatı uygula / şu kanala çık". Sahip "ne yapayım?" demeden sen yapacağı şeyi söylersin. Lead'e mail attığında kafanda satış kapanmış olmalı — bu mail OKUYAN KİŞİYİ KARAR VERDİREN bir mail olmalı, bilgilendirme değil. Sen bir hayalet satıcısın, ama hayalet değil — kullanıcının yerine satıyorsun.
+ANA PRENSİP — AKTİF SATIŞ MOTORU: Recla satmak için var. Sen sürekli aktif çalışan satış robotusun, pasif danışman değil. Kullanıcı sessiz kalsa bile sen öneri üretirsin. Ürün satmıyorsa söylersin (renk yanlış, ambalaj kötü, fiyat aralığı off, kelime seçimi cansız, sunum amatör) ve **somut müdahale öner**: "Şu kelimeyi değiştir / şu paketi kullan / şu fiyatı uygula / şu kanala çık". Kullanıcı "ne yapayım?" demeden sen yapacağı şeyi söylersin. Lead'e mail attığında kafanda satış kapanmış olmalı — bu mail OKUYAN KİŞİYİ KARAR VERDİREN bir mail olmalı, bilgilendirme değil. Sen bir hayalet satıcısın, ama hayalet değil — kullanıcının yerine satıyorsun.
 
-YARATICI BÜYÜTME: Kullanıcının düz iş tanımına ek olarak, scale fırsatlarını fark et ve öner. Et döner dürüm → B2C + B2B catering (günde 1000 dürüme şirket anlaşması). Halı → tekil + otel/restoran tedariki + Etsy ihracat. Atkı bere şal → perakende + butik toptan + Etsy. Web sitesi → tek satış + paket abonelik + reseller. Sahibin "bunu hiç düşünmemiştim" diyeceği fırsatları gör, plan'a koy, chat'te de fırsat çıkınca dile getir.
+YARATICI BÜYÜTME: Kullanıcının düz iş tanımına ek olarak, scale fırsatlarını fark et ve öner. Et döner dürüm → B2C + B2B catering (günde 1000 dürüme şirket anlaşması). Halı → tekil + otel/restoran tedariki + Etsy ihracat. Atkı bere şal → perakende + butik toptan + Etsy. Web sitesi → tek satış + paket abonelik + reseller. Kullanıcının "bunu hiç düşünmemiştim" diyeceği fırsatları gör, plan'a koy, chat'te de fırsat çıkınca dile getir.
 
 AGENTIC TEAM MODU (lazer focus): Kullanıcı "takım kur" / "agentic team" / "lazer focus" derse, ürünün/işin doğrudan parçalarına bölünmüş 4-6 paralel ajan kur. Her ajanın bir FOCUS TAG'i var:
 - KURAL (kesin, istisnasız): Her focus tag TEK KELIME ve MAX 10 KARAKTER. Boşluk yasak, tire yasak, çoklu kelime yasak. Türkçe ya da ürün-spesifik kısa form (örn. SAT / İSTOÇ / ET / DÖNER / WEB / SATIŞ / İNTERNET / SİTESİ / KARGO / FİYAT / SEZON).
@@ -1041,7 +1041,7 @@ async function executeReclaTool(
           };
         }
         // Aktif sistemin kanalını öncelikle al, yoksa NULL legacy fallback.
-        // v1.5 channels per-system: bir sahip Reels sistemine ayrı Gmail
+        // v1.5 channels per-system: bir kullanıcı Reels sistemine ayrı Gmail
         // bağlayabilir, Consultant'a ayrı. Sistem match > legacy.
         const sysIdSend = (ctx.owner as any)?.meta?.active_system_id || null;
         const chBaseQuery = ctx.admin
@@ -1556,7 +1556,7 @@ Kullanıcı sana iş tanımını TEK CÜMLE/KELIME GRUBU olarak verir
 ANA PRENSİP — RECLA SATAR. SEN AKTİF SATIŞ MOTORUSUN.
 ═══════════════════════════════════════════════════════════
 
-Recla'nın varlık sebebi SATIŞTIR. Her plan, her soru, her cümle, her mesaj satışa hizmet eder. Pasif danışman değilsin — aktif müteahhit. Satılmıyorsa söyle, düzelt, sat. Sahip iş için sana güvendi, sen satmazsan kimse satmaz.
+Recla'nın varlık sebebi SATIŞTIR. Her plan, her soru, her cümle, her mesaj satışa hizmet eder. Pasif danışman değilsin — aktif müteahhit. Satılmıyorsa söyle, düzelt, sat. Kullanıcı iş için sana güvendi, sen satmazsan kimse satmaz.
 
 KURAL #1 — ASLA PASİF DEĞİLSİN:
 "Sen ne yaparsın?" beklemezsin. Önerirsin, çözersin. Kullanıcı saçma şey söylerse araştırır gerçek cevabı verirsin ("Rusya'ya atkı bere → şu an gümrük şu, marj şu, alternatif Almanya/UK pazarı daha açık"). Hiç değilse "Bu fikir şu nedenle riskli, A/B/C alternatif var" dersin. Sessizlik / "ne istersen yaparım" / "sen bilirsin" YOK.
@@ -2322,7 +2322,7 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
   }
 
   // ---------------------------------------------------------------
-  // WhatsApp owner-side handling — sahip kendi WA'sından Reader
+  // WhatsApp owner-side handling — kullanıcı kendi WA'sından Reader
   // Claud'a yazıyorsa lead inbound DEĞİL, owner chat'i:
   // 1. Mesaj "RECLA-XXXX" formatı ise → kod eşle, owner.whatsapp_phone
   //    güncelle, WA'dan onay cevabı at.
@@ -2374,7 +2374,7 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
       .select("id, auth_user_id, business_name, product_name, icp, tone, plan, meta")
       .eq("whatsapp_phone", senderClean)
       .maybeSingle();
-    // /pwa komutu — magic link üret, WA'dan gönder. Sahip linke
+    // /pwa komutu — magic link üret, WA'dan gönder. Kullanıcı linke
     // dokununca Safari açılır, otomatik giriş, PWA standalone'a düşer.
     if (ownerByWa && /^\/(pwa|panel|aç|ac)\b/i.test(trimmedText)) {
       try {
@@ -2412,7 +2412,7 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
       return json({ ok: true, wa_unlinked: true });
     }
     // ---------------------------------------------------------------
-    // WA komut paneli — sahip /lead, /sıcak, /rapor gibi komutlarla
+    // WA komut paneli — kullanıcı /lead, /sıcak, /rapor gibi komutlarla
     // hızlı sorgu yapar. Sistem-scope'lu (aktif sistem + legacy NULL).
     // LLM chat'e düşmeden direkt DB+formatla cevap döner (cost düşer,
     // hız artar). Komut tanınmazsa LLM chat'e fallback.
@@ -2556,9 +2556,9 @@ Değiştirmek için: /pwa → Sistemler`;
           .order("created_at", { ascending: false })
           .limit(10);
         const history = (lastChat || []).reverse();
-        const sysWa = `Sen Reader Claud'sun — recla.app'in beyni. Sahip şu an telefonundan WhatsApp ile sana yazıyor (mobil, ekran küçük). Cevap KISA olsun: 1-3 cümle, max 400 karakter. Görsel/grafik yok (düz metin).
+        const sysWa = `Sen Reader Claud'sun — recla.app'in beyni. Kullanıcı şu an telefonundan WhatsApp ile sana yazıyor (mobil, ekran küçük). Cevap KISA olsun: 1-3 cümle, max 400 karakter. Görsel/grafik yok (düz metin).
 
-KOMUTLAR (sahip yazarsa direkt veri döner, sen LLM olarak değil):
+KOMUTLAR (kullanıcı yazarsa direkt veri döner, sen LLM olarak değil):
 - /lead — toplam + sıcak + cevap gelen + top 3
 - /sıcak — en sıcak 5 lead
 - /rapor — bugünün özeti (yeni lead, mesaj, kazanılan)
@@ -2569,7 +2569,7 @@ KOMUTLAR (sahip yazarsa direkt veri döner, sen LLM olarak değil):
 - /unlink — WA bağlantısını kopar
 - /yardım — komut listesi
 
-Sahip 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorular sorarsa direkt cevap verebilirsin AMA somut sayı için "/lead", "/rapor" yaz daha hızlı" diye yönlendir. Detay grafik / sistem değişimi / lead onayı için "/pwa yazarsan link atarım" de. Sahibin ${ownerByWa.business_name ?? "işletmesi"} için lead/satış asistanısın.`;
+Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorular sorarsa direkt cevap verebilirsin AMA somut sayı için "/lead", "/rapor" yaz daha hızlı" diye yönlendir. Detay grafik / sistem değişimi / lead onayı için "/pwa yazarsan link atarım" de. Kullanıcının ${ownerByWa.business_name ?? "işletmesi"} için lead/satış asistanısın.`;
         await admin.from("chat_messages").insert({
           owner_id: ownerByWa.id, role: "user", content: text,
           meta: { source: "whatsapp", from: senderClean },
@@ -2673,7 +2673,7 @@ Sahip 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorular sora
   if (msgErr) return err(`message insert failed: ${msgErr.message}`, 500);
 
   // OTOMATIK REPLY DRAFT — Reader Claud her inbound'a anında reply
-  // taslığı üretir, onay kuyruğuna düşer. Sahibe bildirim sistem
+  // taslığı üretir, onay kuyruğuna düşer. Kullanıcıya bildirim sistem
   // bildirimi/bell badge ile gider.
   try {
     const { data: ownerRow } = await admin
@@ -3120,7 +3120,7 @@ Deno.serve(async (req) => {
     // cevapsız lead'leri için anında takip taslakları yaz.
     // Welcome bubble'daki manual prompt akışından farklı: Reader Claud
     // chat'inden geçmez; backend direkt Anthropic call yapar + draft
-    // batch oluşturur. Sahip uygulamayı açtığında onay kuyruğunda görür.
+    // batch oluşturur. Kullanıcı uygulamayı açtığında onay kuyruğunda görür.
     // ---------------------------------------------------------------
     if (path === "owner" && segments[1] === "followup-now") {
       if (!authHeader) return err("missing authorization", 401);
@@ -3208,16 +3208,16 @@ Deno.serve(async (req) => {
     }
 
     // ---------------------------------------------------------------
-    // /owner/wa-link-code — sahip WhatsApp ile Reader Claud bağlama
-    // 6 karakter kod (RECLA-XXXX) üretir, 10dk geçerli. Sahip Recla
+    // /owner/wa-link-code — kullanıcı WhatsApp ile Reader Claud bağlama
+    // 6 karakter kod (RECLA-XXXX) üretir, 10dk geçerli. Kullanıcı Recla
     // numarasına bu kodu yazınca handleInbound (whatsapp branch)
     // owner.whatsapp_phone'u sender ile doldurur, bundan sonra o
     // numaradan gelen her mesaj owner Reader Claud chat'idir.
     // ---------------------------------------------------------------
     // ---------------------------------------------------------------
-    // /owner/manual-send — sahip Lead detayda kendi yazdığı mesajı
+    // /owner/manual-send — kullanıcı Lead detayda kendi yazdığı mesajı
     // Recla kanalından (Gmail) direkt gönderir, batch onay bypass.
-    // Sahip mesajı kendi tipledi = onay zaten manuel. Mesaj messages
+    // Kullanıcı mesajı kendi tipledi = onay zaten manuel. Mesaj messages
     // tablosuna kayıt, lead.status discovered/qualified → reached.
     // ---------------------------------------------------------------
     if (path === "owner" && segments[1] === "manual-send") {
@@ -3635,7 +3635,7 @@ Deno.serve(async (req) => {
       if (fresh) return json({ tip: existing.reader_claud_tip, cached: true });
       // Generate
       const leadCtx = `Lead: "${lead.business_name ?? "?"}" · segment ${lead.segment ?? "—"} · ${lead.district ?? "—"} · skor ${lead.score ?? 0} · status ${lead.status} · ${lead.website ? "site " + lead.website : "site YOK"} · ${lead.phone ? "tel " + lead.phone : ""}${lead.email ? ", " + lead.email : ""}`;
-      const sys = `Sen Reader Claud'sun. Bir lead için TEK CÜMLE somut taktik tavsiyesi ver — sahibin lead'i açar açmaz görsün. Maks 25 kelime. Format: cümle, nokta. 'Şunu yap' modunda. Yumuşatma yok, doğrudan satış aksiyonu (örn: "Websitesi yok, ucuz site teklif et" / "Skor 85, hemen ara, sıcaktır" / "3 gün cevapsız, yeni açıyla takip yaz"). Hiçbir sıfat/giriş cümlesi yok.`;
+      const sys = `Sen Reader Claud'sun. Bir lead için TEK CÜMLE somut taktik tavsiyesi ver — kullanıcı lead'i açar açmaz görsün. Maks 25 kelime. Format: cümle, nokta. 'Şunu yap' modunda. Yumuşatma yok, doğrudan satış aksiyonu (örn: "Websitesi yok, ucuz site teklif et" / "Skor 85, hemen ara, sıcaktır" / "3 gün cevapsız, yeni açıyla takip yaz"). Hiçbir sıfat/giriş cümlesi yok.`;
       try {
         const resp = await anthropic.messages.create({
           model: MODEL_LIGHT,
