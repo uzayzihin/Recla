@@ -5448,7 +5448,7 @@ async function showApprovalsSheet(){
     body.querySelectorAll('[data-skip-all-batch]').forEach(btn => {
       btn.addEventListener('click', async () => {
         const batchId = btn.dataset.skipAllBatch;
-        if (!confirm('Bu batch\'teki tüm mesajlar atlanacak (hiçbiri gönderilmeyecek). Batch yine de onay durumunda kalır — sonra "İptal" ile silebilirsiniz. Devam?')) return;
+        if (!confirm('Bu batch\'teki tüm mesajlar atlanacak (hiçbiri gönderilmeyecek). Batch yine de onay durumunda kalır — sonra "İptal" ile silinebilir. Devam?')) return;
         const { error } = await sb.from('messages').update({ status: 'failed' }).eq('batch_id', batchId).eq('owner_id', owner.id).neq('status', 'sent');
         if (error) rcToast('Toplu atlanamadı: ' + error.message, 'error');
         else { rcToast('Batch mesajları atlandı.', 'success'); renderQueue(); }
@@ -6505,7 +6505,7 @@ async function showSettingsSheet(){
       return;
     }
     if (Notification.permission === 'denied') {
-      rcToast('Bildirimler engelli. Tarayıcı adres çubuğundaki kilit ikonundan izin verin.', 'error', { duration: 6000 });
+      rcToast('Bildirimler engelli. Tarayıcı adres çubuğundaki kilit ikonundan izin ver.', 'error', { duration: 6000 });
       return;
     }
     const result = await Notification.requestPermission();
@@ -6513,7 +6513,7 @@ async function showSettingsSheet(){
       rcToast('Bildirimler açıldı.', 'success');
       try {
         new Notification('Reader Claud bildirimleri açıldı', {
-          body: 'Yeni batch hazır olduğunda burada bildirim göreceksiniz.',
+          body: 'Yeni batch hazır olduğunda buradan bildirim gelir.',
           icon: '/icon.svg', tag: 'recla-enabled',
         });
       } catch (_) {}
@@ -10766,7 +10766,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     } else if (toolName === 'recla_send_email') {
       chip = {
         icon: '✉',
-        label: 'Email gönderildi · Gmail Sent\'te kontrol edin',
+        label: 'Email gönderildi · Gmail Sent\'te görüntülenebilir',
         action: null,
       };
     }
@@ -11761,7 +11761,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         rec.onerror = (e) => {
           setBusy(false);
           if (e.error === 'not-allowed') {
-            rcToast('Mikrofon izni reddedildi. Tarayıcı ayarlarından izin verin.', 'error', { duration: 5000 });
+            rcToast('Mikrofon izni reddedildi. Tarayıcı ayarlarından izin ver.', 'error', { duration: 5000 });
           } else if (e.error === 'no-speech') {
             rcToast('Ses algılanmadı.', 'info');
           } else if (e.error === 'audio-capture') {
