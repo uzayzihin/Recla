@@ -2974,21 +2974,24 @@ Deno.serve(async (req) => {
       const admin = createClient(SUPABASE_URL, SERVICE_KEY);
       const { data: o } = await admin
         .from("owners")
-        .select("id, business_name, product_name, icp, tone, meta, channels(id, type, status, active)")
+        .select("id, business_name, product_name, icp, tone, meta, settings, channels(id, type, status, active)")
         .eq("auth_user_id", user.id).single();
       if (!o) return err("owner not found", 404);
-      const threeDaysAgo = new Date(Date.now() - 3 * 86400 * 1000).toISOString();
+      const ownerSettings = (o as any).settings || {};
+      const staleDays = ownerSettings.followup_stale_days ?? 3;
+      const maxPerLead = ownerSettings.followup_max_per_lead ?? 2;
+      const staleAgo = new Date(Date.now() - staleDays * 86400 * 1000).toISOString();
       const sevenDaysAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
       const { data: stale } = await admin
         .from("leads")
         .select("id, business_name, segment, district, email, phone, updated_at")
         .eq("owner_id", o.id)
         .in("status", ["reached", "queued"])
-        .lte("updated_at", threeDaysAgo)
+        .lte("updated_at", staleAgo)
         .gte("updated_at", sevenDaysAgo)
         .limit(10);
       if (!stale || stale.length === 0) {
-        return json({ ok: true, stale_count: 0, note: "3-7 gün cevapsız lead yok" });
+        return json({ ok: true, stale_count: 0, note: `${staleDays}+ gün cevapsız lead yok` });
       }
       const channels = Array.isArray(o.channels) ? o.channels : [];
       const emailChan = channels.find((c: any) => c.type === "email" && c.status === "connected" && c.active !== false);
@@ -3005,9 +3008,19 @@ Deno.serve(async (req) => {
       }).select("id").single();
       if (batchErr || !batch) return err(`batch create failed: ${batchErr?.message}`, 500);
       let drafts = 0;
+      let skippedMax = 0;
       for (const l of stale) {
         try {
-          const sys = `Sen Reader Claud'sun. Bir lead 3+ gündür cevapsız bekliyor. Kısa, somut takip mesajı yaz — max 4 cümle, selam tekrarı YOK, yeni bir açı (eksik bilgi / yeni fiyat / yeni özellik / hatırlatıcı / soruyla bitir). Mail formunda. Subject yok, sadece body.`;
+          // Bu leade kaç takip mesajı atılmış? max_per_lead'i aşıyorsa atla.
+          const { count: existingOut } = await admin
+            .from("messages")
+            .select("id", { count: "exact", head: true })
+            .eq("lead_id", l.id).eq("direction", "out");
+          if ((existingOut || 0) >= maxPerLead + 1) { // +1 = ilk açılış mesajı dahil
+            skippedMax++;
+            continue;
+          }
+          const sys = `Sen Reader Claud'sun. Bir lead ${staleDays}+ gündür cevapsız bekliyor. Kısa, somut takip mesajı yaz — max 4 cümle, selam tekrarı YOK, yeni bir açı (eksik bilgi / yeni fiyat / yeni özellik / hatırlatıcı / soruyla bitir). Mail formunda. Subject yok, sadece body.`;
           const userMsg = `Lead: "${l.business_name ?? "?"}" · segment ${l.segment ?? "—"} · ${l.district ?? "—"} · ${l.email ? "email " + l.email : "no email"}\nİşletme: ${o.business_name ?? "—"} · ürün: ${o.product_name ?? o.icp ?? "—"} · ton: ${o.tone ?? "samimi"}`;
           const resp = await anthropic.messages.create({
             model: MODEL_LIGHT,
@@ -3030,7 +3043,8 @@ Deno.serve(async (req) => {
       }
       return json({
         ok: true, stale_count: stale.length, drafts_created: drafts, batch_id: batch.id,
-        message: `${drafts} takip taslağı onay kuyruğunda.`,
+        skipped_max_per_lead: skippedMax,
+        message: `${drafts} takip taslağı onay kuyruğunda${skippedMax > 0 ? ` (${skippedMax} lead max takip sınırı aşıldı, atlandı)` : ''}.`,
       });
     }
 
@@ -3085,11 +3099,10 @@ Deno.serve(async (req) => {
       const live = !!body?.live; // body.live=true → gerçek draft oluştur
       const admin = createClient(SUPABASE_URL, SERVICE_KEY);
       const thirtyDaysAgo = new Date(Date.now() - 30 * 86400 * 1000).toISOString();
-      const threeDaysAgo = new Date(Date.now() - 3 * 86400 * 1000).toISOString();
       const sevenDaysAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
       const { data: owners } = await admin
         .from("owners")
-        .select("id, business_name, plan, product_name, icp, tone, meta, channels(id, type, status, active)")
+        .select("id, business_name, plan, product_name, icp, tone, meta, settings, channels(id, type, status, active)")
         .gte("last_active_at", thirtyDaysAgo)
         .limit(500);
       const breakdown: any[] = [];
@@ -3097,12 +3110,17 @@ Deno.serve(async (req) => {
       let totalDraftsCreated = 0;
       let totalBatchesCreated = 0;
       for (const o of (owners || [])) {
+        const ownerSettings = (o as any).settings || {};
+        // Otomatik takip aktif değilse bu owner'ı atla.
+        if (ownerSettings.auto_followup_enabled === false) continue;
+        const ownerStaleDays = ownerSettings.followup_stale_days ?? 3;
+        const ownerStaleAgo = new Date(Date.now() - ownerStaleDays * 86400 * 1000).toISOString();
         const { data: stale } = await admin
           .from("leads")
           .select("id, business_name, segment, district, email, phone, updated_at")
           .eq("owner_id", o.id)
           .in("status", ["reached", "queued"])
-          .lte("updated_at", threeDaysAgo)
+          .lte("updated_at", ownerStaleAgo)
           .gte("updated_at", sevenDaysAgo)
           .limit(10);
         const cnt = (stale || []).length;

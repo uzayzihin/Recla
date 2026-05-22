@@ -1680,6 +1680,9 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-set__group:last-of-type{border-bottom:0;padding-bottom:0}
 #rc-drawer-sheet .rc-set__group-title{font:600 11.5px/1.2 'Inter',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
 #rc-drawer-sheet .rc-set__lbl{display:block;font:500 11.5px/1.2 'Inter',sans-serif;color:var(--ink);margin:10px 0 4px}
+#rc-drawer-sheet .rc-set__lbl-row{display:flex;gap:8px;align-items:flex-start;cursor:pointer;font-weight:600;font-size:12.5px;color:var(--ink);padding:6px 0}
+#rc-drawer-sheet .rc-set__lbl-row input[type=checkbox]{margin-top:2px;flex-shrink:0;accent-color:var(--gold,#B8893A)}
+#rc-drawer-sheet .rc-set__auto-divider{height:1px;background:var(--hairline);margin:14px -2px 10px}
 #rc-drawer-sheet .rc-set__ta{min-height:60px;resize:vertical;font-family:inherit;line-height:1.45}
 #rc-drawer-sheet .rc-set__hint{font:400 11.5px/1.4 'Inter',sans-serif;color:var(--muted);margin-top:6px;font-style:italic}
 #rc-drawer-sheet .rc-set__photo-row{display:flex;gap:10px;align-items:center;margin-bottom:8px}
@@ -6027,6 +6030,10 @@ async function showSettingsSheet(){
   const planLabel = ({ free: "Classic ($0)", pro: "Pro ($19/ay)", business: "Business ($79/ay)" })[o.plan] || o.plan;
   const settings = o.settings || {};
   const autoCap = settings.auto_approve_cap_tl ?? '';
+  const autoFollowup = settings.auto_followup_enabled !== false; // default true
+  const followupStaleDays = settings.followup_stale_days ?? 3;
+  const followupMaxPerLead = settings.followup_max_per_lead ?? 2;
+  const briefHour = settings.brief_hour_tr ?? 9;
 
   // Kanal durumlarını {type: row} olarak çıkar.
   const chanMap = {};
@@ -6122,9 +6129,33 @@ async function showSettingsSheet(){
 
     <div class="rc-set__group">
       <div class="rc-set__group-title">Otomasyon</div>
+
       <label class="rc-set__lbl">Otomatik onay tavanı (TL — bu tutara kadar batch'leri sormadan gönderebilir; 0 = her zaman onay iste)</label>
       <input class="rc-cust__input" data-f="auto_cap" type="number" min="0" step="100" value="${esc(autoCap)}" placeholder="0 (kapalı)" />
       <div class="rc-set__hint">Tavsiye: pilot dönemde 0 bırak, her batch'i kendin gör. Güvendikçe yükselt.</div>
+
+      <div class="rc-set__auto-divider"></div>
+
+      <label class="rc-set__lbl rc-set__lbl-row">
+        <input type="checkbox" data-f="auto_followup" ${autoFollowup ? 'checked' : ''} />
+        <span>Otomatik takip taslakları (Reader Claud cevapsız lead'lere her gün taslak hazırlasın)</span>
+      </label>
+
+      <label class="rc-set__lbl">Cevapsız gün eşiği</label>
+      <select class="rc-cust__input" data-f="followup_stale_days">
+        ${[2, 3, 5, 7].map(n => `<option value="${n}" ${followupStaleDays === n ? 'selected' : ''}>${n} gün cevapsız → takip</option>`).join('')}
+      </select>
+
+      <label class="rc-set__lbl">Bir lead'e maksimum takip mesajı</label>
+      <select class="rc-cust__input" data-f="followup_max_per_lead">
+        ${[1, 2, 3, 4].map(n => `<option value="${n}" ${followupMaxPerLead === n ? 'selected' : ''}>${n} kere takip → durdur</option>`).join('')}
+      </select>
+
+      <label class="rc-set__lbl">Sabah brief saati (TR)</label>
+      <select class="rc-cust__input" data-f="brief_hour_tr">
+        ${[7, 8, 9, 10, 11, 12].map(h => `<option value="${h}" ${briefHour === h ? 'selected' : ''}>${String(h).padStart(2,'0')}:00 — günaydın özeti</option>`).join('')}
+      </select>
+      <div class="rc-set__hint">Sabah brief: bekleyenler, sıcak lead'ler, yeni cevaplar — uygulamada veya WhatsApp'ta görünür.</div>
     </div>
 
     <div class="rc-set__group">
@@ -6360,6 +6391,10 @@ async function showSettingsSheet(){
     }
 
     const newAutoCap = parseInt(get('auto_cap').value, 10);
+    const newAutoFollowup = get('auto_followup')?.checked !== false;
+    const newStaleDays = parseInt(get('followup_stale_days')?.value, 10);
+    const newMaxPerLead = parseInt(get('followup_max_per_lead')?.value, 10);
+    const newBriefHour = parseInt(get('brief_hour_tr')?.value, 10);
     const bannedRaw = (get('rc_banned')?.value || '').trim();
     const bannedArr = bannedRaw
       ? bannedRaw.split(',').map(s => s.trim()).filter(Boolean).slice(0, 30)
@@ -6376,7 +6411,14 @@ async function showSettingsSheet(){
       icp: get('icp').value.trim(),
       tone: get('tone').value,
       product_photo_url: photoUrl,
-      settings: { ...settings, auto_approve_cap_tl: Number.isFinite(newAutoCap) ? newAutoCap : 0 },
+      settings: {
+        ...settings,
+        auto_approve_cap_tl: Number.isFinite(newAutoCap) ? newAutoCap : 0,
+        auto_followup_enabled: newAutoFollowup,
+        followup_stale_days: [2,3,5,7].includes(newStaleDays) ? newStaleDays : 3,
+        followup_max_per_lead: [1,2,3,4].includes(newMaxPerLead) ? newMaxPerLead : 2,
+        brief_hour_tr: [7,8,9,10,11,12].includes(newBriefHour) ? newBriefHour : 9,
+      },
       meta: { ...existingMeta, reader_claud_preferences: newPrefs },
     };
     const { error } = await sb.from('owners').update(update).eq('id', o.id);
