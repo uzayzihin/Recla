@@ -45,15 +45,29 @@
   #rc-modal button:active, #rc-cs button:active, #rc-scan:active, #rc-approve:active, #rc-convos:active, .rc-item:active, #rc-tact button:active { transform: scale(0.97); transition: transform 80ms ease; }
 
   /* ===== Install hint banner (browser tab, mobile only) ===== */
-  #rc-install { position: fixed; top: calc(env(safe-area-inset-top,0px) + 8px); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); background: var(--surface); color: var(--bg); padding: 8px 6px 8px 14px; border-radius: 99px; font: 500 12px/1.3 'Inter', system-ui, -apple-system, sans-serif; display: flex; align-items: center; gap: 6px; z-index: 1000; box-shadow: 0 8px 28px rgba(0,0,0,.45); animation: rcSlide .35s cubic-bezier(.2,.8,.2,1) both; }
+  /* Android: compact top pill (existing behavior) */
+  #rc-install:not(.rc-install--ios) { position: fixed; top: calc(env(safe-area-inset-top,0px) + 8px); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); background: var(--surface); color: var(--bg); padding: 8px 6px 8px 14px; border-radius: 99px; font: 500 12px/1.3 'Inter', system-ui, -apple-system, sans-serif; display: flex; align-items: center; gap: 6px; z-index: 1000; box-shadow: 0 8px 28px rgba(0,0,0,.45); animation: rcSlide .35s cubic-bezier(.2,.8,.2,1) both; }
+  /* iOS: bottom sheet, daha detaylı yönerge (Apple beforeinstallprompt göstermez) */
+  #rc-install.rc-install--ios { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); background: #FAF7F1; color: #1A1714; padding: 14px 16px 16px; border-radius: 16px; font: 500 13px/1.4 'Inter', system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; gap: 10px; z-index: 1000; box-shadow: 0 -8px 28px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,.08); border: 1px solid rgba(184,137,58,.4); animation: rcInstallUp .35s cubic-bezier(.2,.8,.2,1) both; max-width: 420px; margin: 0 auto; }
+  @keyframes rcInstallUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  #rc-install.rc-install--ios .rc-i-title { font: 700 14px/1.3 'Inter', sans-serif; color: #1A1714; display: flex; align-items: center; gap: 8px; }
+  #rc-install.rc-install--ios .rc-i-title em { color: #B8893A; font-style: normal; font-weight: 700; }
+  #rc-install.rc-install--ios .rc-i-steps { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #1A1714; }
+  #rc-install.rc-install--ios .rc-i-step { display: flex; gap: 7px; align-items: flex-start; line-height: 1.4; }
+  #rc-install.rc-install--ios .rc-i-step-num { background: #B8893A; color: #fff; min-width: 18px; height: 18px; border-radius: 9px; font: 700 11px/18px 'Inter', sans-serif; text-align: center; flex-shrink: 0; }
+  #rc-install.rc-install--ios .rc-i-step b { color: #1A1714; font-weight: 700; }
+  #rc-install.rc-install--ios .rc-i-row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+  #rc-install.rc-install--ios button { background: none; border: 0; color: inherit; padding: 7px 14px; font: 600 12px/1 'Inter', sans-serif; cursor: pointer; border-radius: 8px; font-family: inherit; }
+  #rc-install.rc-install--ios .rc-i-x { color: #8A8278; }
+  #rc-install.rc-install--ios .rc-i-x:hover { color: #1A1714; }
   #rc-install[hidden] { display: none; }
-  #rc-install .rc-i-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70vw; }
-  #rc-install .rc-i-text strong { color: #ffb89c; font-weight: 700; }
-  #rc-install button { background: none; border: 0; color: inherit; padding: 4px 8px; font: inherit; cursor: pointer; border-radius: 99px; font-family: inherit; }
-  #rc-install .rc-i-go { background: var(--ink); color: var(--bg); font-weight: 600; padding: 5px 11px; }
-  #rc-install .rc-i-go:hover { background: #0F0D0A; }
-  #rc-install .rc-i-x { font-size: 18px; padding: 0 8px; opacity: .65; line-height: 1; }
-  #rc-install .rc-i-x:hover { opacity: 1; }
+  #rc-install:not(.rc-install--ios) .rc-i-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70vw; }
+  #rc-install:not(.rc-install--ios) .rc-i-text strong { color: #ffb89c; font-weight: 700; }
+  #rc-install:not(.rc-install--ios) button { background: none; border: 0; color: inherit; padding: 4px 8px; font: inherit; cursor: pointer; border-radius: 99px; font-family: inherit; }
+  #rc-install:not(.rc-install--ios) .rc-i-go { background: var(--ink); color: var(--bg); font-weight: 600; padding: 5px 11px; }
+  #rc-install:not(.rc-install--ios) .rc-i-go:hover { background: #0F0D0A; }
+  #rc-install:not(.rc-install--ios) .rc-i-x { font-size: 18px; padding: 0 8px; opacity: .65; line-height: 1; }
+  #rc-install:not(.rc-install--ios) .rc-i-x:hover { opacity: 1; }
   @keyframes rcSlide { from { transform: translateX(-50%) translateY(-32px); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }
   /* Hide install banner once installed (standalone mode) */
   html.rc-standalone #rc-install { display: none; }
@@ -12016,11 +12030,26 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       if (document.getElementById('rc-install')) return;
       const banner = document.createElement('div');
       banner.id = 'rc-install';
-      const text = isIOS
-        ? `📱 <strong>Paylaş</strong> → <strong>Ana Ekrana Ekle</strong>`
-        : `📱 Recla'yı uygulamaya çevir`;
-      const goBtn = (!isIOS && deferredPrompt) ? `<button class="rc-i-go" type="button">Kur</button>` : '';
-      banner.innerHTML = `<span class="rc-i-text">${text}</span>${goBtn}<button class="rc-i-x" type="button" aria-label="Kapat">×</button>`;
+      if (isIOS) {
+        banner.classList.add('rc-install--ios');
+        // iOS detailed bottom sheet — Apple beforeinstallprompt göstermez,
+        // sahip Safari paylaş ikonunu nereden bulacağını bilmeyebilir.
+        // Görsel adım adım yönerge.
+        banner.innerHTML = `
+          <div class="rc-i-title">📱 <em>Recla</em>'yı ana ekrana ekle</div>
+          <div class="rc-i-steps">
+            <div class="rc-i-step"><span class="rc-i-step-num">1</span><span>Safari'nin altındaki <b>Paylaş</b> ikonuna dokun <span style="display:inline-block;vertical-align:middle;width:14px;height:14px;border:1.5px solid currentColor;border-radius:3px;position:relative;margin:0 2px"><span style="position:absolute;left:5px;top:-4px;width:3px;height:8px;background:currentColor"></span></span></span></div>
+            <div class="rc-i-step"><span class="rc-i-step-num">2</span><span>Listeyi kaydır → <b>Ana Ekrana Ekle</b></span></div>
+            <div class="rc-i-step"><span class="rc-i-step-num">3</span><span>Sağ üstte <b>Ekle</b> → Recla artık ana ekranda</span></div>
+          </div>
+          <div class="rc-i-row">
+            <button class="rc-i-x" type="button">Daha sonra</button>
+          </div>
+        `;
+      } else {
+        const goBtn = deferredPrompt ? `<button class="rc-i-go" type="button">Kur</button>` : '';
+        banner.innerHTML = `<span class="rc-i-text">📱 Recla'yı uygulamaya çevir</span>${goBtn}<button class="rc-i-x" type="button" aria-label="Kapat">×</button>`;
+      }
       document.body.appendChild(banner);
 
       banner.querySelector('.rc-i-x').onclick = () => {
@@ -12039,8 +12068,9 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       }
     }
 
-    // Wait so banner doesn't flash before the app paints
-    setTimeout(show, 1200);
+    // Wait so banner doesn't flash before the app paints. iOS daha geç
+    // (sahip uygulamayı bir süre görsün, sonra "ekle" davetini al).
+    setTimeout(show, isIOS ? 4000 : 1200);
   })();
 
   // ===== Service worker =====
