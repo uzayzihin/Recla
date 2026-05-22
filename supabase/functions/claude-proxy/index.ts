@@ -289,6 +289,26 @@ function ownerSystemBlock(owner: any) {
   if (typeof prefs.msg_length === "string" && lenMap[prefs.msg_length]) {
     prefLines.push(`\nMESAJ UZUNLUĞU (lead'e gönderilen taslak/mail): ${lenMap[prefs.msg_length]}`);
   }
+  // Aktif sistem (v1.5) — Reader Claud sistem-spesifik konuşsun.
+  // owner.meta.recla_systems[i].id === owner.meta.active_system_id
+  try {
+    const sysList = owner?.meta?.recla_systems;
+    const activeId = owner?.meta?.active_system_id;
+    if (Array.isArray(sysList) && activeId) {
+      const sys = sysList.find((s: any) => s?.id === activeId);
+      if (sys) {
+        const sysCtx: Record<string, string> = {
+          consultant: "Genel danışmanlık + satış (Consultant). Standart satış akışı.",
+          reels: "Reels (kısa video pazarlama). Senaryo, post takvimi, etkileşim üretme; ton dinamik + sosyal.",
+          seo: "SEO (içerik + ranking + backlink). Anahtar kelime, içerik takvimi, teknik audit; ton uzman + ölçülü.",
+          web: "Web Sitesi satışı (geliştirme + hosting + bakım paketleri); ton kurumsal + somut fiyat.",
+          ads: "Reklam ops (Meta + Google Ads, bütçe yönetimi); ton performans + CPC/ROAS dilinde.",
+        };
+        const desc = sysCtx[sys.kind] || sys.name || "—";
+        prefLines.push(`\nAKTİF RECLA SİSTEMİ: ${sys.name || sys.kind} — ${desc}`);
+      }
+    }
+  } catch (_) {}
   return `Kullanıcı işletme: ${owner.business_name}
 ÜRÜN ADI (hitapta bunu kullan): ${productName}
 Şehir: ${owner.city ?? "—"}
@@ -1177,7 +1197,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
   const admin = createClient(SUPABASE_URL, SERVICE_KEY);
   const { data: owner } = await admin
     .from("owners")
-    .select("id, business_name, icp, package_summary, tone, city, language, plan, product_photo_url, channels(type, status, active)")
+    .select("id, business_name, icp, package_summary, tone, city, language, plan, product_photo_url, product_name, meta, channels(type, status, active)")
     .eq("auth_user_id", user.id).single();
   if (!owner) return err("owner not found");
   // Aktivite ping (fire-and-forget)

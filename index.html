@@ -1110,6 +1110,7 @@ html.rc-standalone body{background:var(--bg)}
 .rc-hero.is-collapsed .rc-hero-sub{display:none}
 .rc-hero-meta{font-size:11px;color:var(--muted);font-weight:500;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
 .rc-hero-plan{background:var(--gold,#B8893A);color:#fff;padding:2px 7px;border-radius:99px;font:700 10px 'Inter',sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.rc-hero-sys{background:color-mix(in srgb,var(--gold,#B8893A) 14%,transparent);color:var(--ink);border:1px solid var(--gold,#B8893A);padding:2px 7px;border-radius:99px;font:700 10px 'Inter',sans-serif;letter-spacing:.02em;display:inline-flex;align-items:center;gap:3px}
 .rc-hero-dot{color:var(--muted);opacity:.7}
 .rc-hero-chan{display:inline-block;font-size:13px;line-height:1}
 .rc-hero-chan--off{font:600 10px 'Inter',sans-serif;color:#c0392b;text-transform:uppercase;letter-spacing:.04em}
@@ -2896,7 +2897,21 @@ function renderHome(){
       const chanChips = activeChans.length
         ? activeChans.map(t => `<span class="rc-hero-chan">${chanIcon[t] || '•'}</span>`).join('')
         : '<span class="rc-hero-chan rc-hero-chan--off">kanal yok</span>';
-      heroMeta.innerHTML = `<span class="rc-hero-plan">${planLabel}</span><span class="rc-hero-dot">·</span>${chanChips}<span class="rc-hero-dot">·</span><span class="rc-hero-live">Reader Claud aktif</span>`;
+      // Aktif sistem (v1.5) — varsa görsel teyit
+      let sysChip = '';
+      try {
+        const sysList = owner?.meta?.recla_systems;
+        const activeId = owner?.meta?.active_system_id;
+        if (Array.isArray(sysList) && activeId) {
+          const sys = sysList.find(s => s?.id === activeId);
+          if (sys) {
+            const emojiMap = { consultant: '🧠', reels: '🎬', seo: '🔎', web: '🌐', ads: '📣' };
+            const emoji = emojiMap[sys.kind] || '⚡';
+            sysChip = `<span class="rc-hero-sys" title="Aktif sistem">${emoji} ${(sys.name || sys.kind).replace(/[<>&]/g,'')}</span><span class="rc-hero-dot">·</span>`;
+          }
+        }
+      } catch (_) {}
+      heroMeta.innerHTML = `<span class="rc-hero-plan">${planLabel}</span><span class="rc-hero-dot">·</span>${sysChip}${chanChips}<span class="rc-hero-dot">·</span><span class="rc-hero-live">Reader Claud aktif</span>`;
     }
   }
 
