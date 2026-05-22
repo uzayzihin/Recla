@@ -2025,7 +2025,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             <div class="rc-mention" id="rc-mention" hidden role="listbox" aria-label="Lead seç"></div>
             <div class="rc-comp-inner">
               <div class="rc-msg-wrap">
-                <textarea class="rc-msg" id="composerInput" placeholder="Reader Claud'a yazın..." autocomplete="off" autocapitalize="sentences" spellcheck="false" rows="1"></textarea>
+                <textarea class="rc-msg" id="composerInput" placeholder="Reader Claud'a yaz..." autocomplete="off" autocapitalize="sentences" spellcheck="false" rows="1"></textarea>
                 <button class="rc-msg-clear" id="composerClear" type="button" aria-label="Temizle" hidden>×</button>
               </div>
               <div class="rc-comp-row">
@@ -2718,7 +2718,7 @@ async function loadSessionIntoHome(sessionId){
           // Donmuş — sahibi "yeniden başlat" diye uyaran error bubble.
           const errNote = document.createElement("div");
           errNote.className = "rc-bub rc-a rc-pending";
-          errNote.innerHTML = `<span class="rc-pending__word">⚠ Plan üretimi yarıda kaldı (donmuş onboard).</span><span class="rc-pending__meta"> Yeniden başlatabilirsiniz.</span>`;
+          errNote.innerHTML = `<span class="rc-pending__word">⚠ Plan üretimi yarıda kaldı (donmuş onboard).</span><span class="rc-pending__meta"> Yeniden başlat.</span>`;
           stream.appendChild(errNote);
         }
       }
@@ -2903,7 +2903,7 @@ function renderHome(){
   const needsOnboarding = !!(owner && (!owner.icp || String(owner.icp).trim() === ''));
   if (ci) ci.placeholder = needsOnboarding
     ? "Ne satıyorsunuz? (örn: atkı bere şal, tavukçu...)"
-    : "Reader Claud'a yazın...";
+    : "Reader Claud'a yaz...";
   if (heroSub) heroSub.textContent = needsOnboarding
     ? "Ne satıyorsunuz?"
     : "Reader Claud Satış Robotu";
@@ -4094,7 +4094,7 @@ async function showReportsSheet(rangeDays){
       </div>
       `;
     })() : ''}
-    <div class="rc-rep__foot">Detay rapor için Reader Claud'a "bu haftaki performans" yazın → kanal kanal özet çıkarır.</div>
+    <div class="rc-rep__foot">Detay rapor için Reader Claud'a "bu haftaki performans" yaz → kanal kanal özet çıkarır.</div>
   `;
   // Time range toggle — tıkla, sheet'i o günlerle yeniden aç.
   body.querySelectorAll('[data-range]').forEach(btn => {
@@ -5185,7 +5185,7 @@ async function showApprovalsSheet(){
       `;
     }));
     body.innerHTML = `
-      <div class="rc-aq__lede">Reader Claud hazırladı, gönderim için sizin onayınızı bekliyor. Her batch'i inceleyin, kanal ve mesajları doğrulayın, ardından gönderin.</div>
+      <div class="rc-aq__lede">Reader Claud hazırladı, gönderim için onay bekliyor. Her batch'i incele, kanal ve mesajları doğrula, ardından gönder.</div>
       ${batches.length > 1 ? `
         <div class="rc-aq__bulk">
           <button class="rc-aq__bulk-btn" data-approve-all type="button">⚡ Hepsini onayla &amp; gönder (${batches.length} batch)</button>
@@ -5291,7 +5291,7 @@ async function showApprovalsSheet(){
         actionsRow.querySelector('[data-cancel-edit]').addEventListener('click', () => renderQueue());
         actionsRow.querySelector('[data-save-edit]').addEventListener('click', async () => {
           const newBody = ta.value.trim();
-          if (!newBody) { rcToast('Mesaj boş olamaz. Atlamak için "Bu mesajı atla" kullanın.', 'error'); return; }
+          if (!newBody) { rcToast('Mesaj boş olamaz. Atlamak için "Bu mesajı atla" kullan.', 'error'); return; }
           const { error } = await sb.from('messages').update({ content: newBody }).eq('id', msgId).eq('owner_id', owner.id);
           if (error) rcToast('Kaydedilemedi: ' + error.message, 'error');
           else { rcToast('Mesaj güncellendi.', 'success'); renderQueue(); }
@@ -5622,34 +5622,34 @@ function showHelpSheet(){
 
     <details class="rc-help__q" open>
       <summary>Recla nedir?</summary>
-      <div class="rc-help__a">PCS Yazılım'ın sattığı yapay zeka satış robotu. İşletmenizin yerine lead bulur, mesaj atar, takibi tutar — siz onaylarsanız gönderir. Tek başınıza yapacağınız işin saatlerce sürmesini, Recla 7/24 arka planda yapar.</div>
+      <div class="rc-help__a">PCS Yazılım'ın sattığı yapay zeka satış robotu. İşletmenin yerine lead bulur, mesaj atar, takibi tutar — onaylarsan gönderir. Tek başına yapacağın işin saatler sürmesi yerine Recla 7/24 arka planda yapar.</div>
     </details>
 
     <details class="rc-help__q">
       <summary><span class="rc-gold">Re</span>ader <span class="rc-gold">Cla</span>ud kim?</summary>
-      <div class="rc-help__a">Recla'nın beyni. Claude Opus 4.7 + Adaptive Thinking + Web Search + Plan Mode + Max Effort. Komutu size verir, ama Recla'nın aklı odur. Yanlış komutta filtre olarak durur — Recla'nın itibarını korur.</div>
+      <div class="rc-help__a">Recla'nın beyni. Claude Opus 4.7 + Adaptive Thinking + Web Search + Plan Mode + Max Effort. Komutu sana verir, ama Recla'nın aklı odur. Yanlış komutta filtre olarak durur — Recla'nın itibarını korur.</div>
     </details>
 
     <details class="rc-help__q">
       <summary>Akış nasıl işliyor?</summary>
       <div class="rc-help__a">
-        1. Ne sattığınızı tek cümle yazın → Reader Claud plan kurar<br>
-        2. Plan'ı inceleyin → "Onayla &amp; çalıştır"<br>
-        3. Email/IG/WhatsApp kanallarınızı bağlayın (Classic Email; Pro IG; Business WA)<br>
+        1. Ne satıldığını tek cümle yaz → Reader Claud plan kurar<br>
+        2. Plan'ı incele → "Onayla &amp; çalıştır"<br>
+        3. Email/IG/WhatsApp kanallarını bağla (Classic Email; Pro IG; Business WA)<br>
         4. Reader Claud lead bulur, mesaj draft'lar → Onay Kuyruğu'na düşer<br>
-        5. Her mesajı görün, düzenleyin, atlayın veya toplu onaylayın<br>
-        6. Gönderim sizin Gmail'inizden — Sent klasörünüzde görünür (şeffaflık)
+        5. Her mesajı gör, düzenle, atla veya toplu onayla<br>
+        6. Gönderim bağlı Gmail'den — Sent klasöründe görünür (şeffaflık)
       </div>
     </details>
 
     <details class="rc-help__q">
       <summary>Recla doğrudan mesaj atabilir mi?</summary>
-      <div class="rc-help__a">Hayır. <b>Onayınız olmadan hiçbir şey lead'e gitmez.</b> Reader Claud taslar, Onay Kuyruğu'na düşer, siz incelersiniz. Onaylarsanız sizin Gmail'inizden çıkar. Şeffaflık prensibi.</div>
+      <div class="rc-help__a">Hayır. <b>Onay olmadan hiçbir şey lead'e gitmez.</b> Reader Claud taslar, Onay Kuyruğu'na düşer, kullanıcı inceler. Onaylanırsa bağlı Gmail'den çıkar. Şeffaflık prensibi.</div>
     </details>
 
     <details class="rc-help__q">
       <summary>Müşterilerim nerede?</summary>
-      <div class="rc-help__a">Drawer (≡) → 👥 Müşteriler. Lead listesi, arama, filtre, CSV import/export, lead detay (durum, notlar, manuel mesaj log'u). Her lead'e dokunarak detay açar, Recla'ya doğrudan mesaj draft'latabilirsiniz.</div>
+      <div class="rc-help__a">Drawer (≡) → 👥 Müşteriler. Lead listesi, arama, filtre, CSV import/export, lead detay (durum, notlar, manuel mesaj log'u). Her lead'e dokunarak detay açar, Recla'ya doğrudan mesaj draft'latılabilir.</div>
     </details>
 
     <details class="rc-help__q">
@@ -7388,7 +7388,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               try {
                 await sb.from('chat_messages').update({
                   tool_results: { ...tr, plan_timeout: { reason: 'stale', at: new Date().toISOString() } },
-                  content: 'Plan üretimi yarıda kaldı (donmuş onboard). Yeniden başlatabilirsiniz.',
+                  content: 'Plan üretimi yarıda kaldı (donmuş onboard). Yeniden başlat.',
                 }).eq('id', m.id);
               } catch (_) {}
             }
@@ -9535,7 +9535,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   // Composer boş + idle iken ~7s'de bir döner. Aktif batch varsa state-based
   // bir öneri ilk göründür (onay kuyruğu); yoksa rastgele hint listesinden.
   const IDLE_HINTS = [
-    "Reader Claud'a yazın…",
+    "Reader Claud'a yaz…",
     "Yeni segment ara: 'Kadıköy kuaför 50 lead'",
     "Görsel at: ürün fotoğrafımı analiz et",
     "Bugünü özetle — sayılar + bekleyen işler",
@@ -10563,8 +10563,8 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       <div class="rc-plan__body">
         <div class="rc-plan__row">
           <span class="rc-plan__v">${alreadyBound
-            ? 'Email zaten bağlı. Lead aramaya geçebilirsiniz.'
-            : "Reader Claud ilk mesajları sizin Gmail hesabınızdan atar. Kullanıcının Sent klasöründe gözükür — şeffaf. Sonraki kanallar (Instagram / WhatsApp) Pro / Business'ta açılır."}</span>
+            ? 'Email zaten bağlı. Lead aramaya geçilebilir.'
+            : "Reader Claud ilk mesajları bağlı Gmail hesabından atar. Sent klasöründe gözükür — şeffaf. Sonraki kanallar (Instagram / WhatsApp) Pro / Business'ta açılır."}</span>
         </div>
       </div>
       <button class="rc-plan__cta" data-bind ${alreadyBound ? 'disabled' : ''}>${alreadyBound ? '✓ Bağlı' : "Email'i bağla"}</button>
@@ -10585,7 +10585,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
           window.connectChannel('email');
         } else {
           card.querySelector('.rc-plan__err').hidden = false;
-          card.querySelector('.rc-plan__err').textContent = 'Bağlama hazır değil — sayfayı yenileyip tekrar deneyin.';
+          card.querySelector('.rc-plan__err').textContent = 'Bağlama hazır değil — sayfayı yenileyip tekrar dene.';
           bindBtn.disabled = false;
           bindBtn.textContent = "Email'i bağla";
         }
@@ -10763,7 +10763,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     // Bekleyen attachment yüklenmesi varsa kullanıcıyı bekleti.
     const atts = window._reclaAttachments || [];
     if (atts.some(a => a.uploading)) {
-      rcToast('Görsel yükleniyor, bitince tekrar deneyin.', 'info');
+      rcToast('Görsel yükleniyor, bitince tekrar dene.', 'info');
       return;
     }
     // Yüklü görsel URL'lerini mesajın başına yapıştır (Reader Claud
@@ -10804,7 +10804,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     const _existingSid = (typeof reclaSessionId === 'function') ? reclaSessionId() : null;
     if (_needsOnb && !_existingSid && text.trim().length < 12) {
       appendBubble('user', text);
-      appendError("İş tanımınız çok kısa. En az 1-2 cümle yazın — ne sattığınız, kime sattığınız, nereden müşteri bulduğunuz. Örn: \"Teknopark'ta yazılım firması işletiyorum, esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum.\"", { retryable: false });
+      appendError("İş tanımı çok kısa. En az 1-2 cümle yaz — ne satıldığı, kime satıldığı, nereden müşteri bulunduğu. Örn: \"Teknopark'ta yazılım firması işletiyorum, esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum.\"", { retryable: false });
       input.value = '';
       busy = false;
       return;
@@ -10814,7 +10814,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     try { window._reclaHaptic?.(6); } catch (_) {}
     // Composer açık kalır — sadece submit butonu mode değiştirir.
     sendBtn.dataset.mode = 'queue';
-    input.placeholder = 'Reader Claud çalışıyor… mesajınızı yazın, sıraya girer';
+    input.placeholder = 'Reader Claud çalışıyor… mesaj yaz, sıraya girer';
     hero?.classList.add('is-collapsed');
     // Reader Claud'un sorduğu son tasklist'in current sorusunu tikle.
     try { advanceLatestTasklist(text); } catch (_) {}
@@ -10997,7 +10997,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     } catch (e) {
       dropProgressPanel(false);
       if (e?.name === 'AbortError') {
-        appendBubble('assistant', 'İptal edildi. İsterseniz yeniden başlatabilirsiniz.');
+        appendBubble('assistant', 'İptal edildi. İstenirse yeniden başlatılabilir.');
       } else {
         appendError(String(e?.message || e));
       }
