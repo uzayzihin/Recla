@@ -1356,6 +1356,9 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-sys__btn:hover{border-color:var(--ink);color:var(--ink)}
 #rc-drawer-sheet .rc-sys__btn--add{border-color:var(--gold,#B8893A);color:var(--gold,#B8893A)}
 #rc-drawer-sheet .rc-sys__btn--add:hover{background:var(--gold,#B8893A);color:#fff}
+#rc-drawer-sheet .rc-sys__btn--del{border-color:#c0392b;color:#c0392b}
+#rc-drawer-sheet .rc-sys__btn--del:hover{background:#c0392b;color:#fff}
+#rc-drawer-sheet .rc-sys__actions{display:flex;gap:6px;flex-wrap:wrap;align-self:flex-start}
 #rc-drawer-sheet .rc-sys__cat-row{padding:10px 12px;background:var(--surface);border:1px solid var(--hairline);border-radius:10px;display:flex;flex-direction:column;gap:6px}
 #rc-drawer-sheet .rc-sys__cat-head{display:flex;align-items:center;gap:8px}
 #rc-drawer-sheet .rc-sys__cat-desc{font:400 12px/1.45 'Inter',sans-serif;color:var(--muted)}
@@ -5442,6 +5445,7 @@ async function showSystemsSheet(){
             channels: Array.isArray(sysPlan.channels) ? sysPlan.channels.map(c => c.name).filter(Boolean).join(', ') : '—',
             product: sysPlan.product_name || (sysPlan.lead_segment ? String(sysPlan.lead_segment).split(/[·,]/)[0].trim() : null) || '—',
           } : null;
+          const isDefault = s.id === 'sys-consultant-default';
           return `<div class="rc-sys__row${isActive ? ' is-active' : ''}">
             <div class="rc-sys__head">
               <span class="rc-sys__emoji">${cat.emoji}</span>
@@ -5449,7 +5453,10 @@ async function showSystemsSheet(){
               ${isActive ? `<span class="rc-sys__active">● Aktif</span>` : ''}
             </div>
             ${sysPlanSummary ? `<div class="rc-sys__meta">Ürün: ${esc(sysPlanSummary.product)} · Ton: ${esc(sysPlanSummary.tone)} · Kanal: ${esc(sysPlanSummary.channels)}</div>` : `<div class="rc-sys__meta rc-sys__meta--empty">Plan henüz yok — sisteme geç ve plan üret.</div>`}
-            ${!isActive ? `<button class="rc-sys__btn" data-activate-sys="${esc(s.id)}" type="button">Bu sisteme geç</button>` : ''}
+            <div class="rc-sys__actions">
+              ${!isActive ? `<button class="rc-sys__btn" data-activate-sys="${esc(s.id)}" type="button">Bu sisteme geç</button>` : ''}
+              ${!isDefault ? `<button class="rc-sys__btn rc-sys__btn--del" data-delete-sys="${esc(s.id)}" data-sys-name="${esc(s.name || s.kind)}" type="button">🗑 Sistemi sil</button>` : ''}
+            </div>
           </div>`;
         }).join('')}
       </div>
@@ -5477,7 +5484,32 @@ async function showSystemsSheet(){
       const newMeta = { ...meta, active_system_id: sysId };
       const { error } = await sb.from('owners').update({ meta: newMeta }).eq('id', owner.id);
       if (error) rcToast('Geçilemedi: ' + error.message, 'error');
-      else { rcToast('Aktif sistem değişti.', 'success'); showSystemsSheet(); }
+      else {
+        rcToast('Aktif sistem değişti.', 'success');
+        // window.RECLA.owner.meta'yı da update et — hero meta refresh için.
+        if (window.RECLA?.owner) window.RECLA.owner.meta = newMeta;
+        showSystemsSheet();
+      }
+    });
+  });
+  body.querySelectorAll('[data-delete-sys]').forEach(b => {
+    b.addEventListener('click', async () => {
+      const sysId = b.dataset.deleteSys;
+      const sysName = b.dataset.sysName || 'sistem';
+      if (!confirm(`"${sysName}" sistemi silinsin mi?\n\nNot: O sisteme bağlı lead/mesaj/batch'ler DB'de KALIR (system_id taşıyacak), ama Sistemler listesinde sistem yok olur. Tekrar oluşturulabilir.`)) return;
+      const newSystems = (meta.recla_systems || []).filter(s => s.id !== sysId);
+      const newMeta = { ...meta, recla_systems: newSystems };
+      // Aktif sistem siliniyorsa Consultant'a düş.
+      if (meta.active_system_id === sysId) {
+        newMeta.active_system_id = newSystems.find(s => s.id === 'sys-consultant-default')?.id || newSystems[0]?.id || null;
+      }
+      const { error } = await sb.from('owners').update({ meta: newMeta }).eq('id', owner.id);
+      if (error) rcToast('Silinemedi: ' + error.message, 'error');
+      else {
+        rcToast(`"${sysName}" silindi.`, 'success');
+        if (window.RECLA?.owner) window.RECLA.owner.meta = newMeta;
+        showSystemsSheet();
+      }
     });
   });
   body.querySelectorAll('[data-add-sys]').forEach(b => {
@@ -9138,6 +9170,19 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       const { data: { user } } = await R.supabase.auth.getUser();
       uname.textContent = R.owner.business_name || 'Kullanıcı';
       uemail.textContent = user?.email || '● LIVE';
+      // Sistemler nav pill — aktif sistem
+      const sysPill = document.getElementById('rc-d-system-pill');
+      if (sysPill) {
+        const sysList = R.owner?.meta?.recla_systems || [];
+        const activeId = R.owner?.meta?.active_system_id;
+        const sys = sysList.find(s => s?.id === activeId);
+        if (sys) {
+          const lbl = { consultant: 'Consultant', reels: 'Reels', seo: 'SEO', web: 'Web', ads: 'Reklam' }[sys.kind] || sys.name || sys.kind;
+          sysPill.textContent = lbl;
+        } else {
+          sysPill.textContent = 'Consultant';
+        }
+      }
       // Plan rozeti: classic/pro/business
       const planChip = document.getElementById('rc-d-uplan');
       if (planChip) {
