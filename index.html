@@ -978,6 +978,10 @@ html.rc-standalone body{background:var(--bg)}
 .rc-welcome__chips:last-child { margin-bottom: 0; }
 .rc-welcome__stats { font: 500 12px/1.4 'Inter',sans-serif; color: var(--ink); background: var(--surface); border-left: 3px solid var(--gold); padding: 7px 10px; border-radius: 6px; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
 .rc-welcome__stats b { color: var(--gold); font-weight: 700; }
+.rc-welcome__bg { font: 500 12px/1.45 'Inter',sans-serif; color: var(--ink); background: color-mix(in srgb, var(--gold) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent); border-radius: 8px; padding: 8px 11px; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.rc-welcome__bg b { color: var(--gold); font-weight: 700; }
+.rc-welcome__bg-cta { background: var(--gold); color: #fff; border: 0; font: 700 11px/1 'Inter',sans-serif; font-family: inherit; padding: 4px 8px; border-radius: 5px; cursor: pointer; margin-left: 2px; vertical-align: baseline; }
+.rc-welcome__bg-cta:hover { background: color-mix(in srgb, var(--gold) 80%, #000); }
 .rc-welcome__pace { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; padding: 9px 11px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 9px; width: 100%; text-align: left; cursor: pointer; font-family: inherit; color: inherit; transition: border-color .15s, background .15s; }
 .rc-welcome__pace:hover { border-color: var(--gold,#B8893A); background: color-mix(in srgb,var(--gold,#B8893A) 6%,var(--surface)); }
 .rc-welcome__pace-cta { color: var(--gold,#B8893A); font-weight: 700; }
@@ -7736,9 +7740,11 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             let followupAlert = '';
             let pipelineHtml = '';
             let hotLeadsHtml = '';
+            let bgActivityHtml = '';
             try {
               const sb3 = window.RECLA?.supabase;
               const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
+              const dayAgo = new Date(Date.now() - 86400 * 1000).toISOString();
               const threeDaysAgo = new Date(Date.now() - 3 * 86400 * 1000).toISOString();
               const [{ count: outCount }, { count: inCount }, { data: wonRows }, { data: staleOut }, { data: allLeads }, { data: hotLeads }, { data: ownerMeta }] = await Promise.all([
                 sb3.from('messages').select('id', { count: 'exact', head: true })
@@ -7856,6 +7862,26 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 const count = staleOut.length;
                 followupAlert = `<button class="rc-welcome__alert" data-followup-now data-count="${count}" type="button">🔁 <b>${count}</b> lead 3+ gündür cevapsız — Reader Claud şimdi takip taslakları yazsın →</button>`;
               }
+              // Son 24 saatte Recla ne yaptı — arka plan ops görünürlüğü.
+              // Sahip uygulamayı açar açmaz "yokken Recla ne yaptı"yı görür.
+              try {
+                const [{ count: newLeads24 }, { count: drafts24 }, { count: sent24 }, { count: inbound24 }, { count: pendingBat }] = await Promise.all([
+                  sb3.from('leads').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).gte('created_at', dayAgo),
+                  sb3.from('messages').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).eq('direction', 'out').eq('status', 'pending').gte('created_at', dayAgo),
+                  sb3.from('messages').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).eq('direction', 'out').eq('status', 'sent').gte('sent_at', dayAgo),
+                  sb3.from('messages').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).eq('direction', 'in').gte('created_at', dayAgo),
+                  sb3.from('batches').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).eq('status', 'awaiting_approval'),
+                ]);
+                const bits = [];
+                if (newLeads24 && newLeads24 > 0) bits.push(`<b>${newLeads24}</b> yeni lead bulundu`);
+                if (drafts24 && drafts24 > 0) bits.push(`<b>${drafts24}</b> taslak hazırlandı`);
+                if (sent24 && sent24 > 0) bits.push(`<b>${sent24}</b> mesaj gönderildi`);
+                if (inbound24 && inbound24 > 0) bits.push(`<b>${inbound24}</b> cevap geldi`);
+                if (bits.length > 0) {
+                  const pendingExtra = (pendingBat && pendingBat > 0) ? ` · <button class="rc-welcome__bg-cta" data-go-pending type="button">${pendingBat} onay bekliyor →</button>` : '';
+                  bgActivityHtml = `<div class="rc-welcome__bg">⚡ Son 24 saatte Recla: ${bits.join(' · ')}${pendingExtra}</div>`;
+                }
+              } catch (_) { /* bgActivity best-effort */ }
               // Funnel mini görselleştirme — 4 aşama.
               if (Array.isArray(allLeads) && allLeads.length >= 3) {
                 const buckets = {};
@@ -7936,6 +7962,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             welcome.innerHTML = `
               <div class="rc-welcome__hi">${greetName}. <b>${biz.replace(/[<>&]/g,'')}</b> için bugün ne yapalım?</div>
               ${sysSwitcherHtml}
+              ${bgActivityHtml}
               ${weeklySummary}
               ${paceHtml}
               ${pipelineHtml}
@@ -8058,6 +8085,11 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 composer.focus();
                 setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 100);
               }
+            });
+            // Onay bekleyenlere git — Onay Kuyruğu sheet aç.
+            welcome.querySelector('[data-go-pending]')?.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (typeof showApprovalsSheet === 'function') showApprovalsSheet();
             });
             // Empty hot states CTA — sahip aksiyona zorlanır.
             welcome.querySelector('[data-followup-empty]')?.addEventListener('click', () => {
