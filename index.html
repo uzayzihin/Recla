@@ -1710,6 +1710,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-set__chan-id{font:400 11px/1.2 'Inter',sans-serif;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rc-drawer-sheet .rc-set__chan-activity{font:500 10.5px/1.35 'Inter',sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
 #rc-drawer-sheet .rc-set__chan-warn{font:600 11px/1.35 'Inter',sans-serif;color:#c0392b;margin-top:4px;padding:5px 8px;background:color-mix(in srgb,#c0392b 8%,transparent);border-radius:6px;border:1px solid color-mix(in srgb,#c0392b 30%,transparent)}
+#rc-drawer-sheet .rc-set__chan-sys{font:500 11px/1 'Inter',sans-serif;color:var(--muted);padding:3px 8px;background:var(--surface);border:1px solid var(--hairline);border-radius:5px;margin-left:8px;vertical-align:middle;font-variant-numeric:tabular-nums}
 #rc-drawer-sheet .rc-wa__linked{display:flex;gap:11px;align-items:flex-start;padding:11px;background:color-mix(in srgb,#25D366 8%,transparent);border:1px solid color-mix(in srgb,#25D366 40%,transparent);border-radius:10px;margin-bottom:12px}
 #rc-drawer-sheet .rc-wa__linked-icon{width:32px;height:32px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;font:700 16px 'Inter',sans-serif;flex-shrink:0}
 #rc-drawer-sheet .rc-wa__linked-title{font:600 13px/1.2 'Inter',sans-serif;color:var(--ink);margin-bottom:2px}
@@ -6018,7 +6019,12 @@ async function showSettingsSheet(){
   const [{ data: fresh }, { data: channels }] = await Promise.all([
     sb.from('owners').select('id, business_name, plan, icp, tone, product_photo_url, settings, meta')
       .eq('id', owner.id).maybeSingle(),
-    sb.from('channels').select('id, type, status, identifier, active, credentials').eq('owner_id', owner.id),
+    (() => {
+      // v1.5 channels per-system — aktif sistemin kanallarını + legacy NULL'ı göster.
+      const activeSysId = owner?.meta?.active_system_id || null;
+      const q = sb.from('channels').select('id, type, status, identifier, active, credentials, system_id').eq('owner_id', owner.id);
+      return activeSysId ? q.or(`system_id.is.null,system_id.eq.${activeSysId}`) : q;
+    })(),
   ]);
   const o = fresh || owner;
   // Her kanal başına son outbound message tarihi + sayım — kanal sağlığını
@@ -6083,7 +6089,15 @@ async function showSettingsSheet(){
     </div>
 
     <div class="rc-set__group">
-      <div class="rc-set__group-title">Kanallar</div>
+      <div class="rc-set__group-title">Kanallar${(() => {
+        const sysList = o?.meta?.recla_systems || [];
+        const activeId = o?.meta?.active_system_id;
+        const sys = sysList.find(s => s?.id === activeId);
+        if (!sys) return '';
+        const emojiMap = { consultant: '🧠', reels: '🎬', seo: '🔎', web: '🌐', ads: '📣' };
+        const e = sys.icon || emojiMap[sys.kind] || '⚡';
+        return ` <span class="rc-set__chan-sys">${e} ${esc(sys.name || sys.kind)} sisteminin kanalları</span>`;
+      })()}</div>
       ${chanInfo.map(ch => {
         const row = chanMap[ch.type];
         const connected = row && row.status === 'connected';
@@ -8259,15 +8273,36 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       user_email: session.user?.email || null,
       granted_at: new Date().toISOString(),
     };
-    const { error } = await sb.from('channels')
-      .update({
-        status: 'connected',
-        active: true,
-        identifier: session.user?.email || null,
-        credentials,
-      })
-      .eq('owner_id', owner.id)
-      .eq('type', type);
+    // v1.5 channels per-system: aktif sistem varsa, o sisteme bağla.
+    // İlk kez bağlanıyorsa upsert (legacy NULL satırı varsa korunur,
+    // aktif sisteme yeni satır eklenir veya güncellenir).
+    const activeSysId = owner?.meta?.active_system_id || null;
+    // Önce bu sistemde mevcut kanal var mı bak
+    let chanQuery = sb.from('channels').select('id').eq('owner_id', owner.id).eq('type', type);
+    chanQuery = activeSysId ? chanQuery.eq('system_id', activeSysId) : chanQuery.is('system_id', null);
+    const { data: existingChan } = await chanQuery.maybeSingle();
+    let error;
+    if (existingChan?.id) {
+      ({ error } = await sb.from('channels')
+        .update({
+          status: 'connected',
+          active: true,
+          identifier: session.user?.email || null,
+          credentials,
+        })
+        .eq('id', existingChan.id));
+    } else {
+      ({ error } = await sb.from('channels')
+        .insert({
+          owner_id: owner.id,
+          system_id: activeSysId,
+          type,
+          status: 'connected',
+          active: true,
+          identifier: session.user?.email || null,
+          credentials,
+        }));
+    }
     if(error) throw error;
     if(window.S?.channels){
       window.S.channels[type] = { status: 'connected', active: true };

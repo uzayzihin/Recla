@@ -1040,10 +1040,26 @@ async function executeReclaTool(
             isError: true,
           };
         }
-        const { data: chRow } = await ctx.admin
+        // Aktif sistemin kanalını öncelikle al, yoksa NULL legacy fallback.
+        // v1.5 channels per-system: bir sahip Reels sistemine ayrı Gmail
+        // bağlayabilir, Consultant'a ayrı. Sistem match > legacy.
+        const sysIdSend = (ctx.owner as any)?.meta?.active_system_id || null;
+        const chBaseQuery = ctx.admin
           .from("channels")
-          .select("id, status, active, identifier")
-          .eq("owner_id", ctx.owner.id).eq("type", channelType).maybeSingle();
+          .select("id, status, active, identifier, system_id")
+          .eq("owner_id", ctx.owner.id).eq("type", channelType);
+        let chRow: any = null;
+        if (sysIdSend) {
+          const { data: sysCh } = await chBaseQuery.eq("system_id", sysIdSend).maybeSingle();
+          chRow = sysCh;
+        }
+        if (!chRow) {
+          const { data: legacyCh } = await ctx.admin
+            .from("channels")
+            .select("id, status, active, identifier, system_id")
+            .eq("owner_id", ctx.owner.id).eq("type", channelType).is("system_id", null).maybeSingle();
+          chRow = legacyCh;
+        }
         if (!chRow) return { content: `${channelType} kanalı kurulmamış.`, isError: true };
         if (chRow.status !== "connected") {
           return { content: `${channelType} kanalı bağlı değil — Settings'ten "Bağla" deyin.`, isError: true };
