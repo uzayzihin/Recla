@@ -3539,7 +3539,7 @@ async function persistChannelActive(type, active){
 async function connectChannel(type){
   const sb = window.RECLA?.supabase;
   if(!sb){
-    alert("Önce Google ile giriş yapın.");
+    alert("Önce Google ile giriş yap.");
     return;
   }
   if(type === "email"){
@@ -3611,7 +3611,7 @@ function _reclaOpenSheet(title, contentHtml, opts){
 async function showReportsSheet(rangeDays){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
-  if(!sb || !owner){ rcToast("Önce Google ile giriş yapın.", "info"); return; }
+  if(!sb || !owner){ rcToast("Önce Google ile giriş yap.", "info"); return; }
   // Pencere uzunluğu — toggle ile değişebilir (7/30/90 gün). Default 7.
   const DAYS = [7, 30, 90].includes(rangeDays) ? rangeDays : 7;
   const sheet = _reclaOpenSheet("📊 Raporlar", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'reports' });
@@ -5212,7 +5212,7 @@ async function showCustomersSheet(opts){
 async function showApprovalsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
-  if(!sb || !owner){ rcToast("Önce Google ile giriş yapın.", "info"); return; }
+  if(!sb || !owner){ rcToast("Önce Google ile giriş yap.", "info"); return; }
   const sheet = _reclaOpenSheet("📤 Onay Kuyruğu", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'approvals' });
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -5558,7 +5558,7 @@ async function showApprovalsSheet(){
 async function showSystemsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
-  if(!sb || !owner){ rcToast("Önce Google ile giriş yapın.", "info"); return; }
+  if(!sb || !owner){ rcToast("Önce Google ile giriş yap.", "info"); return; }
   const sheet = _reclaOpenSheet("⚡ Sistemler", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'systems' });
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -5982,7 +5982,7 @@ async function _reclaAdminCall(path, opts = {}) {
 
 async function showAdminSheet(){
   const sb = window.RECLA?.supabase;
-  if(!sb){ rcToast("Önce Google ile giriş yapın.", "info"); return; }
+  if(!sb){ rcToast("Önce Google ile giriş yap.", "info"); return; }
   const sheet = _reclaOpenSheet("🛡 Admin · PCS", `<div class="rc-ds__loading">Yükleniyor…</div>`);
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -6142,7 +6142,7 @@ function _reclaParseCsv(text) {
 async function showSettingsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
-  if(!sb || !owner){ rcToast("Önce Google ile giriş yapın.", "info"); return; }
+  if(!sb || !owner){ rcToast("Önce Google ile giriş yap.", "info"); return; }
   const sheet = _reclaOpenSheet("⚙️ Ayarlar", `<div class="rc-ds__loading">Yükleniyor…</div>`);
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -6902,7 +6902,7 @@ document.addEventListener('DOMContentLoaded', () => {
 async function showRobotsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
-  if(!sb || !owner){ rcToast("Önce Google ile giriş yapın.", "info"); return; }
+  if(!sb || !owner){ rcToast("Önce Google ile giriş yap.", "info"); return; }
   const sheet = _reclaOpenSheet("🧠 Reader Claud", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'robots' });
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -10981,7 +10981,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       if (!file) return;
       const sb = window.RECLA?.supabase;
       const session = sb && (await sb.auth.getSession()).data.session;
-      if (!sb || !session) { photoStatus.textContent = '⚠ Önce Google ile giriş yapın'; return; }
+      if (!sb || !session) { photoStatus.textContent = '⚠ Önce Google ile giriş yap'; return; }
       photoStatus.textContent = 'Yükleniyor…';
       try {
         const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -11856,7 +11856,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 
   $('rc-plus')?.addEventListener('click', () => {
     if (!window.RECLA?.live) {
-      rcToast('Önce Google ile giriş yapın.', 'info');
+      rcToast('Önce Google ile giriş yap.', 'info');
       return;
     }
     if (attachments.length >= 4) {
@@ -11868,7 +11868,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   async function ingestFiles(files) {
     const R = window.RECLA;
     if (!R?.live || !R.supabase || !R.owner) {
-      rcToast('Önce Google ile giriş yapın.', 'info');
+      rcToast('Önce Google ile giriş yap.', 'info');
       return;
     }
     for (const file of files) {
