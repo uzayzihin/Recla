@@ -2353,9 +2353,39 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
 
     const { data: ownerByWa } = await admin
       .from("owners")
-      .select("id, business_name, product_name, icp, tone, plan, meta")
+      .select("id, auth_user_id, business_name, product_name, icp, tone, plan, meta")
       .eq("whatsapp_phone", senderClean)
       .maybeSingle();
+    // /pwa komutu — magic link üret, WA'dan gönder. Sahip linke
+    // dokununca Safari açılır, otomatik giriş, PWA standalone'a düşer.
+    if (ownerByWa && /^\/(pwa|panel|aç|ac)\b/i.test(trimmedText)) {
+      try {
+        const { data: authUser } = await (admin as any).auth.admin
+          .getUserById(ownerByWa.auth_user_id);
+        const email = authUser?.user?.email;
+        if (!email) {
+          await sendWhatsApp(senderClean, "PWA linki üretilemedi (email yok). recla.app'i tarayıcıdan aç.");
+          return json({ ok: true, pwa: "no_email" });
+        }
+        const reclaOrigin = Deno.env.get("RECLA_PUBLIC_URL") || "https://recla.app";
+        const { data: linkData, error: linkErr } = await (admin as any).auth.admin
+          .generateLink({
+            type: "magiclink",
+            email,
+            options: { redirectTo: reclaOrigin },
+          });
+        const actionLink = linkData?.properties?.action_link;
+        if (linkErr || !actionLink) {
+          await sendWhatsApp(senderClean, "PWA linki üretilemedi. recla.app'i tarayıcıdan aç.");
+          return err(`magiclink failed: ${linkErr?.message || "no link"}`, 500);
+        }
+        await sendWhatsApp(senderClean, `🔗 PWA'yı aç (3dk geçerli):\n${actionLink}\n\nLinke dokun → otomatik giriş.`);
+        return json({ ok: true, pwa: "link_sent" });
+      } catch (e) {
+        await sendWhatsApp(senderClean, "Bir aksaklık oldu — recla.app'i tarayıcıdan aç.");
+        return err(`pwa link error: ${(e as Error).message}`, 500);
+      }
+    }
     if (ownerByWa && /^\/unlink\b/i.test(trimmedText)) {
       await admin.from("owners")
         .update({ whatsapp_phone: null })
@@ -2374,7 +2404,13 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
           .order("created_at", { ascending: false })
           .limit(10);
         const history = (lastChat || []).reverse();
-        const sysWa = `Sen Reader Claud'sun — recla.app'in beyni. Sahip şu an telefonundan WhatsApp ile sana yazıyor (mobil, ekran küçük). Cevap KISA olsun: 1-3 cümle, max 400 karakter. Görsel/grafik yok (düz metin). Detay rapor lazımsa "PWA'da bak: recla.app" de. Sahibin ${ownerByWa.business_name ?? "işletmesi"} için lead/satış asistanısın.`;
+        const sysWa = `Sen Reader Claud'sun — recla.app'in beyni. Sahip şu an telefonundan WhatsApp ile sana yazıyor (mobil, ekran küçük). Cevap KISA olsun: 1-3 cümle, max 400 karakter. Görsel/grafik yok (düz metin).
+
+KOMUTLAR (sahibe ihtiyaç olunca öner):
+- /pwa  → otomatik girişli recla.app linki (grafik/detay/onay kuyruğu için)
+- /unlink → bu WA bağlantısını kopar
+
+Detay rapor / grafik / onay kuyruğu / sistem değişimi lazımsa "/pwa yazarsan link atarım" de. Sahibin ${ownerByWa.business_name ?? "işletmesi"} için lead/satış asistanısın.`;
         await admin.from("chat_messages").insert({
           owner_id: ownerByWa.id, role: "user", content: text,
           meta: { source: "whatsapp", from: senderClean },
