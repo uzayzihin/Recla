@@ -1702,6 +1702,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-set__chan-status.is-on{color:#1d6b3a}
 #rc-drawer-sheet .rc-set__chan-id{font:400 11px/1.2 'Inter',sans-serif;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rc-drawer-sheet .rc-set__chan-activity{font:500 10.5px/1.35 'Inter',sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+#rc-drawer-sheet .rc-set__chan-warn{font:600 11px/1.35 'Inter',sans-serif;color:#c0392b;margin-top:4px;padding:5px 8px;background:color-mix(in srgb,#c0392b 8%,transparent);border-radius:6px;border:1px solid color-mix(in srgb,#c0392b 30%,transparent)}
 #rc-drawer-sheet .rc-set__pref-preview{margin-top:10px;padding:10px 12px;background:color-mix(in srgb,var(--gold,#B8893A) 6%,var(--surface));border:1px solid var(--gold,#B8893A);border-radius:9px;display:flex;flex-direction:column;gap:4px}
 #rc-drawer-sheet .rc-set__pref-preview-title{font:700 11px/1.2 'Inter',sans-serif;color:var(--gold,#B8893A);text-transform:uppercase;letter-spacing:.05em}
 #rc-drawer-sheet .rc-set__pref-row{font:500 12px/1.4 'Inter',sans-serif;color:var(--ink)}
@@ -4750,8 +4751,8 @@ async function showCustomersSheet(){
         ` : ''}
         <button class="rc-ld__delete" data-lead-delete>🗑 Bu lead'i sil</button>
       </div>
-      <div class="rc-ld__section-title">Notunuz</div>
-      <textarea class="rc-cust__input rc-ld__textarea" data-notes placeholder="Bu lead için kendinize not: kim kimdir, ne dedi, ne zaman aranacak…">${esc(lead.notes || '')}</textarea>
+      <div class="rc-ld__section-title">Not</div>
+      <textarea class="rc-cust__input rc-ld__textarea" data-notes placeholder="Bu lead için not: kim kimdir, ne dedi, ne zaman aranacak…">${esc(lead.notes || '')}</textarea>
       <div class="rc-cust__form-row">
         <button class="rc-cust__cancel" data-save-notes>Notu kaydet</button>
       </div>
@@ -5882,7 +5883,7 @@ async function showSettingsSheet(){
   const [{ data: fresh }, { data: channels }] = await Promise.all([
     sb.from('owners').select('id, business_name, plan, icp, tone, product_photo_url, settings, meta')
       .eq('id', owner.id).maybeSingle(),
-    sb.from('channels').select('id, type, status, identifier, active').eq('owner_id', owner.id),
+    sb.from('channels').select('id, type, status, identifier, active, credentials').eq('owner_id', owner.id),
   ]);
   const o = fresh || owner;
   // Her kanal başına son outbound message tarihi + sayım — kanal sağlığını
@@ -5932,7 +5933,7 @@ async function showSettingsSheet(){
       <div class="rc-set__group-title">İşletme</div>
       <label class="rc-set__lbl">İşletme adı</label>
       <input class="rc-cust__input" data-f="business_name" value="${esc(o.business_name || '')}" />
-      <label class="rc-set__lbl">ICP (kime satıyorsunuz)</label>
+      <label class="rc-set__lbl">ICP (kime satılıyor)</label>
       <textarea class="rc-cust__input rc-set__ta" data-f="icp" placeholder="örn: 'İstanbul Avr. yakasında 10-30 yaş arası esnaf · Instagram'da aktif · ayda 2-5K bütçeli'">${esc(o.icp || '')}</textarea>
       <label class="rc-set__lbl">Mesaj tonu</label>
       <select class="rc-cust__input" data-f="tone">
@@ -5954,6 +5955,9 @@ async function showSettingsSheet(){
             ? `📤 Son gönderim: ${esc(window._rcRelTime?.(st.last_sent_at) || '')} · 24sa: <b>${st.sent_24h}</b> · 7g: <b>${st.sent_7d}</b>`
             : `📤 Henüz mesaj gönderilmedi · onay kuyruğunda taslak yokmu?`
         ) : '';
+        // Gmail: gmail.send only ile eski bağlanmış → polling 403 yaktığı için
+        // credentials.needs_rescope=true. UI uyarısı + yeniden bağla CTA.
+        const rescopeNeeded = ch.type === 'email' && connected && row?.credentials?.needs_rescope === true;
         return `
           <div class="rc-set__chan">
             <div class="rc-set__chan-left">
@@ -5961,10 +5965,14 @@ async function showSettingsSheet(){
               <span class="rc-set__chan-status ${connected ? 'is-on' : ''}">${connected ? (active ? 'Bağlı · aktif' : 'Bağlı · pasif') : ch.tierOk ? 'Bağlı değil' : ch.lockHint + ' kilidi'}</span>
               ${row?.identifier ? `<span class="rc-set__chan-id">${esc(row.identifier)}</span>` : ''}
               ${activityLine ? `<span class="rc-set__chan-activity">${activityLine}</span>` : ''}
+              ${rescopeNeeded ? `<span class="rc-set__chan-warn">⚠ Eski izinlerle bağlı — inbound cevapları okumak için yeniden bağla.</span>` : ''}
             </div>
             <div class="rc-set__chan-actions">
               ${!ch.tierOk ? `
                 <button class="rc-set__chan-btn" data-chan-upgrade="${esc(ch.lockHint.toLowerCase())}">🔒 ${esc(ch.lockHint)}'a geç</button>
+              ` : rescopeNeeded ? `
+                <button class="rc-set__chan-btn rc-set__chan-btn--pri" data-chan-bind="email">⚠ Yeniden bağla</button>
+                <button class="rc-set__chan-toggle" data-chan-toggle="${esc(row.id)}" data-active="${active ? '1' : '0'}">${active ? 'Pasifleştir' : 'Aktifleştir'}</button>
               ` : connected ? `
                 <button class="rc-set__chan-toggle" data-chan-toggle="${esc(row.id)}" data-active="${active ? '1' : '0'}">${active ? 'Pasifleştir' : 'Aktifleştir'}</button>
               ` : ch.type === 'email' ? `
@@ -6820,16 +6828,19 @@ function showUpgradeSheet(requiredTier, channelType){
 }
 
 async function startEmailBinding(sb){
-  // Re-trigger Google OAuth with gmail.send scope so the existing Supabase
-  // session is upgraded with a provider_token + provider_refresh_token that
-  // grant Gmail send access. The localStorage flag tells the auth state
-  // listener (in the hydrate IIFE) that this return should be saved into the
-  // owner's email channel row rather than treated as a fresh sign-in.
+  // Re-trigger Google OAuth with gmail.send + gmail.readonly so:
+  // - gmail.send → Reader Claud onaylanan batch'leri kullanıcının
+  //   Gmail'inden gönderebilir
+  // - gmail.readonly → /scheduled/gmail-poll inbound cevapları her
+  //   15dk'da çekebilir, lead'e inbound olarak işler, Reader Claud
+  //   auto-reply taslığı üretir
+  // access_type=offline + prompt=consent → refresh_token ile uzun-vade
+  // bağlantı (cron job'lar token tazeleyebilsin).
   localStorage.setItem("recla.binding", "email");
   const { error } = await sb.auth.signInWithOAuth({
     provider: "google",
     options: {
-      scopes: "https://www.googleapis.com/auth/gmail.send",
+      scopes: "https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/gmail.readonly",
       queryParams: { access_type: "offline", prompt: "consent" },
       redirectTo: location.origin + location.pathname,
     },

@@ -3007,6 +3007,13 @@ Deno.serve(async (req) => {
             { headers: { Authorization: `Bearer ${accessToken}` } },
           );
           if (!listResp.ok) {
+            // 403 = gmail.readonly scope yok (eski bağlama gmail.send only ile yapılmış).
+            // Channel.meta.needs_rescope=true işaretle, UI 'yeniden bağla' uyarı göstersin.
+            if (listResp.status === 403) {
+              await admin.from("channels").update({
+                credentials: { ...(cred as Record<string, unknown>), needs_rescope: true },
+              }).eq("id", ch.id);
+            }
             breakdown.push({ channel_id: ch.id, skipped: `list_${listResp.status}` });
             continue;
           }
