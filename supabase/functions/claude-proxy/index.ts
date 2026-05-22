@@ -1985,6 +1985,8 @@ async function handleOnboardApprove(req: Request, body: any, authHeader: string 
   // failures so approve still succeeds on the bare schema. Plan revision
   // history: önceki plan history array'e push edilir, max 10 versiyon
   // tutulur (storage cap + UI scroll mantıklı kalır).
+  // v1.5: plan aktif sistemin altına da yazılır (recla_systems[i].plan).
+  // Sistem yoksa otomatik Consultant default sistem oluşturulur.
   try {
     const { data: cur } = await admin
       .from("owners").select("meta").eq("id", owner.id).maybeSingle();
@@ -1996,8 +1998,32 @@ async function handleOnboardApprove(req: Request, body: any, authHeader: string 
       history.push({ plan: oldPlan, archived_at: new Date().toISOString() });
       while (history.length > 10) history.shift();
     }
+    // Sistem güncelleme: active_system_id varsa o sistemin plan'ını
+    // güncelle. Yoksa Consultant default oluştur + aktif yap.
+    let systems: any[] = Array.isArray(curMeta.recla_systems)
+      ? curMeta.recla_systems.slice() : [];
+    let activeId = curMeta.active_system_id || null;
+    if (!activeId || !systems.find((s: any) => s?.id === activeId)) {
+      // Default Consultant sistemi yarat
+      const defaultSys = {
+        id: "sys-consultant-default",
+        kind: "consultant",
+        name: "Consultant",
+        active: true,
+        created_at: new Date().toISOString(),
+      };
+      if (!systems.find((s: any) => s?.id === defaultSys.id)) systems.push(defaultSys);
+      activeId = defaultSys.id;
+    }
+    systems = systems.map((s: any) => s.id === activeId ? { ...s, plan, plan_updated_at: new Date().toISOString() } : s);
     await admin.from("owners").update({
-      meta: { ...curMeta, recla_plan: plan, recla_plan_history: history },
+      meta: {
+        ...curMeta,
+        recla_plan: plan,
+        recla_plan_history: history,
+        recla_systems: systems,
+        active_system_id: activeId,
+      },
     }).eq("id", owner.id);
   } catch (_) { /* schema may not have meta yet — that's fine */ }
 
