@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-<title>Recla — işletme kullanıcının satış robotu</title>
-<meta name="description" content="Recla, işletme kullanıcının Gmail'inden lead'lere mesaj atan yapay zeka satış robotu. Reader Claud beyni, kullanıcının onayıyla çalışır, şeffaf akış. Classic ($0), Pro ($19), Business ($79). Recla ile her işletme büyür." />
+<title>Recla — işletmenin satış robotu</title>
+<meta name="description" content="Recla, işletmenin bağlı Gmail'inden lead'lere mesaj atan yapay zeka satış robotu. Reader Claud beyni, onay akışıyla çalışır, şeffaf. Classic ($0), Pro ($19), Business ($79). Recla ile her işletme büyür." />
 <meta name="author" content="PCS Yazılım ve Organizasyon Şirketi" />
 <meta name="keywords" content="satış robotu, AI asistan, lead bulma, işletme, esnaf, Türkiye, SaaS, Reader Claud, Recla" />
 <link rel="canonical" href="https://recla.app/" />
@@ -12,16 +12,16 @@
 <!-- Open Graph (Facebook, WhatsApp, LinkedIn, vb.) -->
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Recla" />
-<meta property="og:title" content="Recla — işletme kullanıcının satış robotu" />
-<meta property="og:description" content="Kullanıcının yerine lead bulur, mesaj atar — onay kullanıcıdan. Beyni Reader Claud, eli kullanıcının Gmail'i. PCS Yazılım ürünü." />
+<meta property="og:title" content="Recla — işletmenin satış robotu" />
+<meta property="og:description" content="Lead bulur, mesaj atar — onay akışıyla gönderir. Beyni Reader Claud, eli bağlı Gmail. PCS Yazılım ürünü." />
 <meta property="og:url" content="https://recla.app/" />
 <meta property="og:image" content="https://recla.app/icon.svg" />
 <meta property="og:locale" content="tr_TR" />
 
 <!-- Twitter/X Card -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Recla — işletme kullanıcının satış robotu" />
-<meta name="twitter:description" content="Kullanıcının yerine lead bulur, mesaj atar — kullanıcının onayıyla. Beyni Reader Claud." />
+<meta name="twitter:title" content="Recla — işletmenin satış robotu" />
+<meta name="twitter:description" content="Lead bulur, mesaj atar — onay akışıyla gönderir. Beyni Reader Claud." />
 <meta name="twitter:image" content="https://recla.app/icon.svg" />
 
 <!-- PWA / Add to Home Screen -->
@@ -2188,16 +2188,16 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             <svg class="pricing__hero-mascot" viewBox="0 0 7 10" aria-hidden="true">
               <polygon points="2,1 2,4 5,4" fill="var(--gold)"/>
             </svg>
-            <h1 class="pricing__hero-title"><span class="rc-gold">Recla</span> — işletme kullanıcının satış robotu</h1>
-            <p class="pricing__hero-sub">Kullanıcının yerine lead bulur, mesaj atar, takibi tutar — <b>kullanıcının onayıyla</b>. Beyni <span class="rc-gold">Re</span>ader <span class="rc-gold">Cla</span>ud. Eli kullanıcının Gmail'i.</p>
+            <h1 class="pricing__hero-title"><span class="rc-gold">Recla</span> — işletmenin satış robotu</h1>
+            <p class="pricing__hero-sub">Lead bulur, mesaj atar, takibi tutar — <b>onaylanırsa</b> gönderir. Beyni <span class="rc-gold">Re</span>ader <span class="rc-gold">Cla</span>ud. Eli bağlı Gmail.</p>
             <div class="pricing__hero-pills">
               <span class="pricing__hero-pill">🤖 7/24 çalışır</span>
-              <span class="pricing__hero-pill">✓ Kullanıcı onayı şart</span>
+              <span class="pricing__hero-pill">✓ Onay şart</span>
               <span class="pricing__hero-pill">📊 Şeffaf — her şey görünür</span>
               <span class="pricing__hero-pill">🇹🇷 Türkçe</span>
             </div>
           </div>
-          <div class="pricing__lede">Sıfır risk başlayın, müşteri arttıkça yükseltin.</div>
+          <div class="pricing__lede">Sıfır risk başla, müşteri arttıkça yükselt.</div>
           <div class="pricing__grid">
             <div class="pricing__card" data-tier="free">
               <div class="pricing__name">Classic</div>
@@ -2206,7 +2206,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
               <ul class="pricing__feats">
                 <li>Reader Claud kurulum + plan</li>
                 <li>Lead arama (Google Places)</li>
-                <li>Kullanıcının Gmail'inden gönderim</li>
+                <li>Bağlı Gmail'den gönderim</li>
                 <li>Şeffaf onay kuyruğu</li>
                 <li>Sınırsız chat</li>
               </ul>
@@ -6105,7 +6105,7 @@ async function showAdminSheet(){
       btn.disabled = true; const orig = btn.textContent; btn.textContent = 'İşleniyor…';
       try {
         await _reclaAdminCall('upgrade-requests', { method: 'POST', body: { request_id: id, action } });
-        rcToast(`Talep ${action === 'approve' ? 'onaylandı, kullanıcının planı güncellendi' : action === 'reject' ? 'reddedildi' : 'işaretlendi'}.`, 'success');
+        rcToast(`Talep ${action === 'approve' ? 'onaylandı, plan güncellendi' : action === 'reject' ? 'reddedildi' : 'işaretlendi'}.`, 'success');
         showAdminSheet();
       } catch (e) {
         rcToast(`Hata: ${e.message}`, 'error');
@@ -7208,7 +7208,7 @@ function showUpgradeSheet(requiredTier, channelType){
 
   const ownerPlan = window.RECLA?.owner?.plan || "free";
   const tiers = [
-    { id: "free",     name: "Classic",  price: "$0",     channels: ["Email"],                                              desc: "Sıfır risk başlangıç — kullanıcının kendi Gmail'i."  },
+    { id: "free",     name: "Classic",  price: "$0",     channels: ["Email"],                                              desc: "Sıfır risk başlangıç — bağlı Gmail."  },
     { id: "pro",      name: "Pro",      price: "$19/ay", channels: ["Email", "Instagram DM"],                              desc: "Görsel pazar — IG DM ile geniş erişim."          },
     { id: "business", name: "Business", price: "$79/ay", channels: ["Email", "Instagram DM", "WhatsApp Business"],         desc: "Türkiye'nin %95 mesajlaşma kanalı, tam paket."   },
   ];
