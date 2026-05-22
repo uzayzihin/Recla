@@ -282,9 +282,11 @@ input{outline:none}
 }
 .bezel__island,.bezel__btn{display:none}
 
+/* Bezel iPhone simulator — sadece dev mode'da (localStorage.recla.dev=1).
+   Prod'da desktop kullanıcısı da full screen görür. */
 @media (min-width:768px){
-  .bezel-wrap{background:#0E0E10;padding:40px}
-  .bezel{
+  html.rc-dev .bezel-wrap{background:#0E0E10;padding:40px}
+  html.rc-dev .bezel{
     width:390px;height:844px;
     border-radius:62px;
     background:#0a0a0c;
@@ -295,24 +297,24 @@ input{outline:none}
       0 40px 80px rgba(0,0,0,0.5),
       inset 0 0 0 1px rgba(255,255,255,0.05);
   }
-  .bezel::before{
+  html.rc-dev .bezel::before{
     content:"";position:absolute;inset:14px;border-radius:48px;
     background:var(--bg);overflow:hidden;
   }
-  .bezel__island{
+  html.rc-dev .bezel__island{
     display:block;position:absolute;
     top:25px;left:50%;transform:translateX(-50%);
     width:125px;height:35px;border-radius:18px;
     background:#000;z-index:10;
   }
-  .bezel__btn{
+  html.rc-dev .bezel__btn{
     display:block;position:absolute;background:#0a0a0c;
   }
-  .bezel__btn--mute{left:-2px;top:110px;width:4px;height:30px;border-radius:2px 0 0 2px}
-  .bezel__btn--vol-up{left:-2px;top:160px;width:4px;height:54px;border-radius:2px 0 0 2px}
-  .bezel__btn--vol-dn{left:-2px;top:228px;width:4px;height:54px;border-radius:2px 0 0 2px}
-  .bezel__btn--power{right:-2px;top:188px;width:4px;height:90px;border-radius:0 2px 2px 0}
-  #app{
+  html.rc-dev .bezel__btn--mute{left:-2px;top:110px;width:4px;height:30px;border-radius:2px 0 0 2px}
+  html.rc-dev .bezel__btn--vol-up{left:-2px;top:160px;width:4px;height:54px;border-radius:2px 0 0 2px}
+  html.rc-dev .bezel__btn--vol-dn{left:-2px;top:228px;width:4px;height:54px;border-radius:2px 0 0 2px}
+  html.rc-dev .bezel__btn--power{right:-2px;top:188px;width:4px;height:90px;border-radius:0 2px 2px 0}
+  html.rc-dev #app{
     position:absolute;inset:14px;border-radius:48px;overflow:hidden;
     --safe-top:54px;--safe-bottom:32px;
   }
@@ -336,6 +338,9 @@ input{outline:none}
   padding-bottom:calc(24px + var(--safe-bottom));
   overflow:hidden;
 }
+/* Home screen has its own composer (.rc-comp) handling bottom safe area;
+   double padding pushes composer up too much. Strip screen padding. */
+.screen[data-screen="home"]{padding-bottom:0;padding-top:0}
 .screen.is-active{opacity:1;pointer-events:auto;transform:translateX(0)}
 .screen[data-screen="catalog"]{transform:translateX(-24px)}
 .screen[data-screen="catalog"].is-active{transform:translateX(0)}
@@ -831,14 +836,22 @@ input{outline:none}
 
 /* ---------- Claude-driven home (rc-*) ---------- */
 .rc-home{display:flex;flex-direction:column;height:100%;background:var(--bg);position:relative}
-.rc-home__top{padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:3}
-html.rc-standalone .rc-home__top{padding-top:calc(env(safe-area-inset-top, 0px) + 10px)}
-html.rc-standalone .screen{padding-top:env(safe-area-inset-top, 0px)}
+.rc-home__top{padding:6px 14px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:3;gap:8px}
+html.rc-standalone .rc-home__top{padding-top:calc(env(safe-area-inset-top, 0px) + 4px)}
+html.rc-standalone .screen{padding-top:0}
 html.rc-standalone .screen .rc-home{height:100%}
 html.rc-standalone body{background:var(--bg)}
-.rc-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:160px;transition:flex .3s ease,min-height .3s ease,padding .3s ease}
-.rc-hero.is-collapsed{flex:0;min-height:0;padding:6px 16px 8px;flex-direction:row;gap:8px;justify-content:flex-start;border-bottom:1px solid var(--hairline)}
-.rc-mark{width:80px;height:80px;display:block;transition:width .3s ease,height .3s ease}
+.rc-hero{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:120px;padding:8px 0 4px;transition:min-height .3s ease,padding .3s ease,gap .3s ease}
+.rc-hero.is-collapsed{flex:0 0 auto;min-height:0;padding:4px 16px;flex-direction:row;gap:8px;justify-content:flex-start;border-bottom:1px solid var(--hairline)}
+.rc-mark{width:64px;height:64px;display:block;transition:width .3s ease,height .3s ease}
+@media (max-height:740px){
+  .rc-hero{min-height:96px;gap:4px;padding:4px 0 2px}
+  .rc-mark{width:54px;height:54px}
+}
+@media (max-height:640px){
+  .rc-hero{min-height:72px}
+  .rc-mark{width:44px;height:44px}
+}
 .rc-hero.is-collapsed .rc-mark{width:28px;height:28px}
 
 /* Recla glyph — A+B+D composite (outer ring + inner asterisk + center dot).
@@ -7169,8 +7182,37 @@ document.getElementById("composerSend").addEventListener("click", () => {
   }, 800);
 });
 document.getElementById("composerInput").addEventListener("keydown", e => {
-  if(e.key === "Enter") document.getElementById("composerSend").click();
+  if(e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    document.getElementById("composerSend").click();
+  }
 });
+// Composer textarea auto-grow — sahip uzun yazınca büyür, max 160px (CSS),
+// sonra scroll. Reset on send (.value = '' fires input event implicitly).
+(function setupComposerAutoGrow(){
+  const ta = document.getElementById('composerInput');
+  if (!ta) return;
+  const grow = () => {
+    ta.style.height = 'auto';
+    const maxH = 160;
+    const h = Math.min(maxH, ta.scrollHeight);
+    ta.style.height = h + 'px';
+  };
+  ta.addEventListener('input', grow);
+  // Boş hale geldiğinde sıfırla
+  const observer = new MutationObserver(() => {
+    if (!ta.value) ta.style.height = '';
+  });
+  observer.observe(ta, { attributes: true, attributeFilter: ['value'] });
+  // value setter override too
+  const origDescriptor = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+  if (origDescriptor) {
+    Object.defineProperty(ta, 'value', {
+      get: function() { return origDescriptor.get.call(this); },
+      set: function(v) { origDescriptor.set.call(this, v); if (!v) this.style.height = ''; else grow(); },
+    });
+  }
+})();
 
 /* ---------- Header buttons ---------- */
 document.getElementById("goCatalog").addEventListener("click", () => showScreen("catalog"));
