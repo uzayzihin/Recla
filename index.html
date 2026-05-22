@@ -4529,6 +4529,7 @@ async function showCustomersSheet(opts){
           return;
         }
         const payloads = [];
+        const activeSysIdCsv = window.RECLA?.owner?.meta?.active_system_id || null;
         for (let i = 1; i < rows.length; i++) {
           const r = rows[i];
           const bname = (r[colName] || '').trim();
@@ -4536,6 +4537,7 @@ async function showCustomersSheet(opts){
           const phone = colPhone >= 0 ? (r[colPhone] || '').trim() : '';
           payloads.push({
             owner_id: owner.id,
+            system_id: activeSysIdCsv,
             business_name: bname,
             email: colEmail >= 0 ? (r[colEmail] || '').trim() || null : null,
             phone: phone || null,
@@ -4612,6 +4614,7 @@ async function showCustomersSheet(opts){
 
       const payload = {
         owner_id: owner.id,
+        system_id: window.RECLA?.owner?.meta?.active_system_id || null,
         business_name,
         email: emailVal || null,
         phone: phoneVal || null,
@@ -4875,9 +4878,12 @@ async function showCustomersSheet(opts){
       <div class="rc-cust__form-err" data-err hidden></div>
     `;
 
-    // Kanal dropdown'unu owner'ın bağlı kanallarıyla doldur
+    // Kanal dropdown'unu owner'ın bağlı kanallarıyla doldur (sistem-scope)
     try {
-      const { data: ownerChans } = await sb.from('channels').select('id, type, identifier, status').eq('owner_id', owner.id);
+      const activeSysIdLd = window.RECLA?.owner?.meta?.active_system_id || null;
+      let chanQ = sb.from('channels').select('id, type, identifier, status, system_id').eq('owner_id', owner.id);
+      if (activeSysIdLd) chanQ = chanQ.or(`system_id.is.null,system_id.eq.${activeSysIdLd}`);
+      const { data: ownerChans } = await chanQ;
       const sel = body.querySelector('[data-msg-channel]');
       const labels = { email: 'Email', whatsapp: 'WhatsApp', instagram: 'Instagram DM' };
       for (const c of (ownerChans || [])) {
@@ -5177,12 +5183,17 @@ async function showCustomersSheet(opts){
         const lastChan = (msgs || []).slice().reverse().find(m => m.channel_id);
         if (lastChan) channelId = lastChan.channel_id;
         else {
-          const { data: anyChan } = await sb.from('channels').select('id').eq('owner_id', owner.id).limit(1).maybeSingle();
+          // Sistem-scope: aktif sistemin kanalı varsa öncele, yoksa legacy
+          const sysIdAuto = window.RECLA?.owner?.meta?.active_system_id || null;
+          let anyChanQ = sb.from('channels').select('id').eq('owner_id', owner.id);
+          if (sysIdAuto) anyChanQ = anyChanQ.or(`system_id.is.null,system_id.eq.${sysIdAuto}`);
+          const { data: anyChan } = await anyChanQ.limit(1).maybeSingle();
           channelId = anyChan?.id || null;
         }
       }
       const { error } = await sb.from('messages').insert({
         owner_id: owner.id,
+        system_id: window.RECLA?.owner?.meta?.active_system_id || null,
         lead_id: leadId,
         channel_id: channelId,
         direction: currentDir,
@@ -6518,8 +6529,9 @@ async function showSettingsSheet(){
       { business_name: 'Asya Halı', segment: 'demo', district: 'Bağcılar', phone: '+90 532 100 0005', email: 'asya@demo.recla.app', score: 71 },
     ];
     let added = 0, skipped = 0;
+    const sysIdDemo = window.RECLA?.owner?.meta?.active_system_id || null;
     for (const s of samples) {
-      const { error } = await sb.from('leads').insert({ ...s, owner_id: owner.id, source: 'demo', status: 'discovered' });
+      const { error } = await sb.from('leads').insert({ ...s, owner_id: owner.id, system_id: sysIdDemo, source: 'demo', status: 'discovered' });
       if (!error) added++;
       else if (/duplicate|unique/i.test(error.message)) skipped++;
     }

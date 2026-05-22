@@ -2300,8 +2300,12 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
       const leadId = body?.lead_id;
       const txt = body?.body || body?.content;
       if (!ownerId || !leadId || !txt) return err("manual inbound requires owner_id, lead_id, body");
+      // Lead'in system_id'sini al, mesaj aynı sisteme ait olsun
+      const { data: leadSys } = await admin.from("leads")
+        .select("system_id").eq("id", leadId).maybeSingle();
       const { error: insErr } = await admin.from("messages").insert({
-        owner_id: ownerId, lead_id: leadId, channel_id: body?.channel_id ?? null,
+        owner_id: ownerId, system_id: leadSys?.system_id || null,
+        lead_id: leadId, channel_id: body?.channel_id ?? null,
         direction: "in", content: txt, status: "delivered",
         provider_message_id: body?.provider_message_id ?? null,
       });
@@ -3531,7 +3535,7 @@ Deno.serve(async (req) => {
             // Eşleşen lead?
             const { data: leads } = await admin
               .from("leads")
-              .select("id, status")
+              .select("id, status, system_id")
               .eq("owner_id", ch.owner_id)
               .ilike("email", senderEmail)
               .limit(1);
@@ -3540,6 +3544,7 @@ Deno.serve(async (req) => {
             const content = (subjHdr ? `Konu: ${subjHdr}\n\n` : "") + snippet;
             await admin.from("messages").insert({
               owner_id: ch.owner_id,
+              system_id: lead.system_id || null,
               lead_id: lead.id,
               channel_id: ch.id,
               direction: "in",
@@ -3589,8 +3594,10 @@ Deno.serve(async (req) => {
                   .order("created_at", { ascending: false }).limit(1).maybeSingle();
                 if (existing?.id) batchId = existing.id;
                 else {
+                  // Lead'in system_id'sini öncele — auto-reply lead'le aynı sistemde olmalı
+                  const replySysId = lead.system_id || pollSysId;
                   const { data: newBatch } = await admin.from("batches").insert({
-                    owner_id: ch.owner_id, system_id: pollSysId, channel_id: ch.id,
+                    owner_id: ch.owner_id, system_id: replySysId, channel_id: ch.id,
                     name: `Otomatik reply (${new Date().toLocaleDateString("tr-TR")})`,
                     status: "awaiting_approval",
                   }).select("id").single();
@@ -3598,8 +3605,8 @@ Deno.serve(async (req) => {
                 }
                 if (batchId) {
                   await admin.from("messages").insert({
-                    owner_id: ch.owner_id, system_id: pollSysId, lead_id: lead.id,
-                    channel_id: ch.id, batch_id: batchId,
+                    owner_id: ch.owner_id, system_id: lead.system_id || pollSysId,
+                    lead_id: lead.id, channel_id: ch.id, batch_id: batchId,
                     direction: "out", content: draftTxt.slice(0, 4000), status: "pending",
                   });
                 }
