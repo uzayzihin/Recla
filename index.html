@@ -11556,7 +11556,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       // dinamik rotation tetikle.
       const _needsOnbAfter = !!(R.owner && (!R.owner.icp || String(R.owner.icp).trim() === ''));
       if (_needsOnbAfter) {
-        input.placeholder = 'Ne satıyorsunuz? (örn: atkı bere şal, tavukçu...)';
+        input.placeholder = 'Ne satılıyor, kime? (örn: tavukçu / atkı / web ajansı)';
       } else {
         try { window._reclaRotatePlaceholder?.(true); } catch (_) {}
       }
