@@ -164,6 +164,36 @@ async function refreshGoogleAccessToken(refreshToken: string | null | undefined)
   return data?.access_token ?? null;
 }
 
+// 360dialog WABA v2 API ile WhatsApp text mesajı gönder.
+// D360_API_KEY env zorunlu. to = E.164 formatında (+90...). Başarılıysa
+// provider message_id döner; başarısızsa null + console error.
+async function sendWhatsApp(to: string, text: string): Promise<{ ok: boolean; id?: string; error?: string }> {
+  const apiKey = Deno.env.get("D360_API_KEY");
+  if (!apiKey) return { ok: false, error: "D360_API_KEY env missing" };
+  const cleanTo = to.replace(/[^\d+]/g, "");
+  try {
+    const resp = await fetch("https://waba-v2.360dialog.io/messages", {
+      method: "POST",
+      headers: { "D360-API-KEY": apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        recipient_type: "individual",
+        to: cleanTo,
+        type: "text",
+        text: { body: text.slice(0, 4000) },
+      }),
+    });
+    if (!resp.ok) {
+      const errTxt = await resp.text();
+      return { ok: false, error: `360dialog ${resp.status}: ${errTxt.slice(0, 200)}` };
+    }
+    const data = await resp.json();
+    return { ok: true, id: data?.messages?.[0]?.id || null };
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
+}
+
 function channelsLine(owner: any): string {
   const ch = Array.isArray(owner?.channels) ? owner.channels : [];
   const labelFor = (type: string) => {
@@ -2273,6 +2303,113 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
     return json({ ok: true, ignored: "no message in payload" });
   }
 
+  // ---------------------------------------------------------------
+  // WhatsApp owner-side handling — sahip kendi WA'sından Reader
+  // Claud'a yazıyorsa lead inbound DEĞİL, owner chat'i:
+  // 1. Mesaj "RECLA-XXXX" formatı ise → kod eşle, owner.whatsapp_phone
+  //    güncelle, WA'dan onay cevabı at.
+  // 2. sender_phone owners.whatsapp_phone'a eşleniyorsa → Reader Claud
+  //    chat handler'ına ilet, cevabı WA'dan geri at.
+  // ---------------------------------------------------------------
+  if (channelType === "whatsapp") {
+    const senderClean = "+" + contact.replace(/\D/g, "");
+    const trimmedText = (text || "").trim();
+    const codeMatch = /^RECLA-[A-Z0-9]{4,8}$/i.exec(trimmedText);
+    if (codeMatch) {
+      const code = codeMatch[0].toUpperCase();
+      const { data: row } = await admin
+        .from("wa_link_codes")
+        .select("owner_id, expires_at, used_at")
+        .eq("code", code).maybeSingle();
+      if (!row) {
+        await sendWhatsApp(senderClean, "Bu kod tanınmadı. recla.app → Drawer → 'WhatsApp ile Reader Claud' → yeni kod üret.");
+        return json({ ok: true, wa_link: "code_not_found" });
+      }
+      if (row.used_at) {
+        await sendWhatsApp(senderClean, "Bu kod daha önce kullanıldı. Yeni kod üret.");
+        return json({ ok: true, wa_link: "code_used" });
+      }
+      if (new Date(row.expires_at).getTime() < Date.now()) {
+        await sendWhatsApp(senderClean, "Bu kod süresi doldu (10dk). Yeni kod üret.");
+        return json({ ok: true, wa_link: "code_expired" });
+      }
+      // Başka owner aynı telefonla bağlıysa eski bağlantıyı kopar
+      await admin.from("owners")
+        .update({ whatsapp_phone: null })
+        .eq("whatsapp_phone", senderClean);
+      const { error: updErr } = await admin.from("owners")
+        .update({ whatsapp_phone: senderClean })
+        .eq("id", row.owner_id);
+      if (updErr) {
+        await sendWhatsApp(senderClean, "Bağlama hata verdi. Birkaç dakika sonra dene.");
+        return err(`owner update failed: ${updErr.message}`, 500);
+      }
+      await admin.from("wa_link_codes")
+        .update({ used_at: new Date().toISOString(), used_by_phone: senderClean })
+        .eq("code", code);
+      await sendWhatsApp(senderClean, "✓ Bağlandı. Reader Claud burada — bu sohbet artık recla.app hesabınla aynı. Sor: 'kaç lead var?', 'son rapor', 'planı göster'.");
+      return json({ ok: true, wa_link: "bound", owner_id: row.owner_id });
+    }
+
+    const { data: ownerByWa } = await admin
+      .from("owners")
+      .select("id, business_name, product_name, icp, tone, plan, meta")
+      .eq("whatsapp_phone", senderClean)
+      .maybeSingle();
+    if (ownerByWa && /^\/unlink\b/i.test(trimmedText)) {
+      await admin.from("owners")
+        .update({ whatsapp_phone: null })
+        .eq("id", ownerByWa.id);
+      await sendWhatsApp(senderClean, "Bağlantı koparıldı. recla.app → Drawer → 'WhatsApp ile Recla' ile yeniden bağlayabilirsin.");
+      return json({ ok: true, wa_unlinked: true });
+    }
+    if (ownerByWa) {
+      // Owner Reader Claud chat'i — Anthropic call + WA reply
+      try {
+        const { data: lastChat } = await admin
+          .from("chat_messages")
+          .select("role, content")
+          .eq("owner_id", ownerByWa.id)
+          .eq("meta->>source", "whatsapp")
+          .order("created_at", { ascending: false })
+          .limit(10);
+        const history = (lastChat || []).reverse();
+        const sysWa = `Sen Reader Claud'sun — recla.app'in beyni. Sahip şu an telefonundan WhatsApp ile sana yazıyor (mobil, ekran küçük). Cevap KISA olsun: 1-3 cümle, max 400 karakter. Görsel/grafik yok (düz metin). Detay rapor lazımsa "PWA'da bak: recla.app" de. Sahibin ${ownerByWa.business_name ?? "işletmesi"} için lead/satış asistanısın.`;
+        await admin.from("chat_messages").insert({
+          owner_id: ownerByWa.id, role: "user", content: text,
+          meta: { source: "whatsapp", from: senderClean },
+        });
+        const resp = await anthropic.messages.create({
+          model: MODEL_LIGHT,
+          max_tokens: 400,
+          system: [
+            { type: "text", text: sysWa, cache_control: { type: "ephemeral" } },
+            { type: "text", text: ownerSystemBlock(ownerByWa), cache_control: { type: "ephemeral" } },
+          ],
+          messages: [
+            ...history.map((m: any) => ({ role: m.role, content: m.content })),
+            { role: "user", content: text },
+          ],
+        });
+        const replyTxt = (resp.content || [])
+          .filter((b: any) => b.type === "text")
+          .map((b: any) => b.text || "").join("").trim();
+        if (replyTxt) {
+          await admin.from("chat_messages").insert({
+            owner_id: ownerByWa.id, role: "assistant", content: replyTxt,
+            meta: { source: "whatsapp", to: senderClean },
+          });
+          await sendWhatsApp(senderClean, replyTxt);
+        }
+        return json({ ok: true, wa_owner_chat: true, replied: !!replyTxt });
+      } catch (e) {
+        await sendWhatsApp(senderClean, "Bir aksaklık oldu — birkaç saniye sonra tekrar dene.");
+        return err(`owner-wa-chat failed: ${(e as Error).message}`, 500);
+      }
+    }
+    // ne kod ne owner → lead inbound flow'una düş
+  }
+
   // Find the channel by provider identifier or owner_key. v1: scan all
   // channels of this type for a match. Better v1.5: an index column.
   const { data: channels } = await admin
@@ -2858,6 +2995,49 @@ Deno.serve(async (req) => {
       return json({
         ok: true, stale_count: stale.length, drafts_created: drafts, batch_id: batch.id,
         message: `${drafts} takip taslağı onay kuyruğunda.`,
+      });
+    }
+
+    // ---------------------------------------------------------------
+    // /owner/wa-link-code — sahip WhatsApp ile Reader Claud bağlama
+    // 6 karakter kod (RECLA-XXXX) üretir, 10dk geçerli. Sahip Recla
+    // numarasına bu kodu yazınca handleInbound (whatsapp branch)
+    // owner.whatsapp_phone'u sender ile doldurur, bundan sonra o
+    // numaradan gelen her mesaj owner Reader Claud chat'idir.
+    // ---------------------------------------------------------------
+    if (path === "owner" && segments[1] === "wa-link-code") {
+      if (!authHeader) return err("missing authorization", 401);
+      const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : authHeader;
+      const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+        global: { headers: { Authorization: `Bearer ${token}` } },
+      });
+      const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
+      if (userErr || !user) return err("invalid auth", 401);
+      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const { data: o } = await admin
+        .from("owners").select("id, whatsapp_phone")
+        .eq("auth_user_id", user.id).single();
+      if (!o) return err("owner not found", 404);
+      // 4 karakter A-Z/0-9 (sözlük olmayan, kolay yazılır)
+      const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 4; i++) code += alphabet[Math.floor(Math.random() * alphabet.length)];
+      const fullCode = `RECLA-${code}`;
+      // Eski kullanılmamış kodları temizle (aynı owner için)
+      await admin.from("wa_link_codes").delete()
+        .eq("owner_id", o.id).is("used_at", null);
+      const { error: insErr } = await admin.from("wa_link_codes").insert({
+        code: fullCode, owner_id: o.id,
+      });
+      if (insErr) return err(`code insert failed: ${insErr.message}`, 500);
+      const reclaWaNumber = Deno.env.get("RECLA_WA_NUMBER") || "+90XXXXXXXXX";
+      return json({
+        code: fullCode,
+        recla_wa_number: reclaWaNumber,
+        expires_in_seconds: 600,
+        already_linked: !!o.whatsapp_phone,
+        linked_phone: o.whatsapp_phone || null,
+        wa_deeplink: `https://wa.me/${reclaWaNumber.replace(/\D/g, "")}?text=${encodeURIComponent(fullCode)}`,
       });
     }
 

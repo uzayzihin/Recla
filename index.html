@@ -1703,6 +1703,24 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-set__chan-id{font:400 11px/1.2 'Inter',sans-serif;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rc-drawer-sheet .rc-set__chan-activity{font:500 10.5px/1.35 'Inter',sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
 #rc-drawer-sheet .rc-set__chan-warn{font:600 11px/1.35 'Inter',sans-serif;color:#c0392b;margin-top:4px;padding:5px 8px;background:color-mix(in srgb,#c0392b 8%,transparent);border-radius:6px;border:1px solid color-mix(in srgb,#c0392b 30%,transparent)}
+#rc-drawer-sheet .rc-wa__linked{display:flex;gap:11px;align-items:flex-start;padding:11px;background:color-mix(in srgb,#25D366 8%,transparent);border:1px solid color-mix(in srgb,#25D366 40%,transparent);border-radius:10px;margin-bottom:12px}
+#rc-drawer-sheet .rc-wa__linked-icon{width:32px;height:32px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;font:700 16px 'Inter',sans-serif;flex-shrink:0}
+#rc-drawer-sheet .rc-wa__linked-title{font:600 13px/1.2 'Inter',sans-serif;color:var(--ink);margin-bottom:2px}
+#rc-drawer-sheet .rc-wa__linked-phone{font:500 13px/1.2 'Inter',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+#rc-drawer-sheet .rc-wa__linked-meta{font:400 11.5px/1.4 'Inter',sans-serif;color:var(--muted);margin-top:3px}
+#rc-drawer-sheet .rc-wa__step{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--hairline)}
+#rc-drawer-sheet .rc-wa__step:last-of-type{border-bottom:0}
+#rc-drawer-sheet .rc-wa__step-num{width:26px;height:26px;border-radius:50%;background:var(--gold,#B8893A);color:#fff;display:flex;align-items:center;justify-content:center;font:700 13px 'Inter',sans-serif;flex-shrink:0}
+#rc-drawer-sheet .rc-wa__step-body{flex:1;min-width:0}
+#rc-drawer-sheet .rc-wa__step-title{font:600 13.5px/1.3 'Inter',sans-serif;color:var(--ink);margin-bottom:6px}
+#rc-drawer-sheet .rc-wa__step-meta{font:400 11.5px/1.45 'Inter',sans-serif;color:var(--muted);margin-top:5px}
+#rc-drawer-sheet .rc-wa__step-meta b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+#rc-drawer-sheet .rc-wa__code-row{display:flex;gap:6px;align-items:stretch}
+#rc-drawer-sheet .rc-wa__code{flex:1;padding:9px 12px;background:var(--surface);border:1px solid var(--hairline);border-radius:8px;font:700 16px/1.2 'Inter',monospace;color:var(--gold,#B8893A);letter-spacing:.05em}
+#rc-drawer-sheet .rc-wa__copy{background:var(--ink);color:var(--bg);border:0;font:600 12px/1 'Inter',sans-serif;font-family:inherit;padding:0 14px;border-radius:8px;cursor:pointer}
+#rc-drawer-sheet .rc-wa__copy:active{transform:scale(.96)}
+#rc-drawer-sheet .rc-wa__cta{display:block;text-align:center;background:#25D366;color:#fff;text-decoration:none;font:600 13px/1.2 'Inter',sans-serif;padding:11px;border-radius:8px;margin-top:4px}
+#rc-drawer-sheet .rc-wa__cta:hover{background:#1FAA53}
 #rc-drawer-sheet .rc-set__pref-preview{margin-top:10px;padding:10px 12px;background:color-mix(in srgb,var(--gold,#B8893A) 6%,var(--surface));border:1px solid var(--gold,#B8893A);border-radius:9px;display:flex;flex-direction:column;gap:4px}
 #rc-drawer-sheet .rc-set__pref-preview-title{font:700 11px/1.2 'Inter',sans-serif;color:var(--gold,#B8893A);text-transform:uppercase;letter-spacing:.05em}
 #rc-drawer-sheet .rc-set__pref-row{font:500 12px/1.4 'Inter',sans-serif;color:var(--ink)}
@@ -5605,6 +5623,99 @@ async function showSystemsSheet(){
   });
 }
 
+async function showWaLinkSheet(){
+  const sb = window.RECLA?.supabase;
+  const owner = window.RECLA?.owner;
+  if(!sb || !owner){ rcToast("Önce Google ile giriş yap.", "info"); return; }
+  const sheet = _reclaOpenSheet("💬 WhatsApp ile Recla", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'wa-link' });
+  const body = sheet.querySelector(".rc-ds__body");
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+  async function renderState(){
+    const { data: { session } } = await sb.auth.getSession();
+    const supaUrl = localStorage.getItem('recla.supabase_url');
+    const supaKey = localStorage.getItem('recla.supabase_anon_key');
+    let codeInfo = null;
+    try {
+      const resp = await fetch(`${supaUrl.replace(/\/$/,'')}/functions/v1/claude-proxy/owner/wa-link-code`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'apikey': supaKey,
+          'Content-Type': 'application/json',
+        },
+        body: '{}',
+      });
+      if (resp.ok) codeInfo = await resp.json();
+    } catch (_) {}
+    if (!codeInfo) {
+      body.innerHTML = `<div class="rc-rep__empty">Kod üretilemedi. Daha sonra tekrar dene.</div>`;
+      return;
+    }
+
+    const linked = codeInfo.already_linked && codeInfo.linked_phone;
+    body.innerHTML = `
+      <div class="rc-set__hint" style="margin-bottom:12px">Reader Claud'la PWA dışından, telefonundan WhatsApp üzerinden konuş. Ana ekrandan ikona dokunmadan, WhatsApp'tan tek tuşla "kaç lead var?", "son raporu özetle", "bekleyenleri göster" yazabilirsin.</div>
+
+      ${linked ? `
+        <div class="rc-wa__linked">
+          <div class="rc-wa__linked-icon">✓</div>
+          <div class="rc-wa__linked-body">
+            <div class="rc-wa__linked-title">Bağlı</div>
+            <div class="rc-wa__linked-phone">${esc(codeInfo.linked_phone)}</div>
+            <div class="rc-wa__linked-meta">Bu numaradan gelen mesajlar Reader Claud chat'ine düşer.</div>
+          </div>
+        </div>
+        <div class="rc-set__hint">Bağlantıyı koparmak için: WhatsApp'tan Recla'ya "/unlink" yaz.</div>
+        <div class="rc-ld__section-title" style="margin-top:18px">Yeni telefon eklemek istersen</div>
+      ` : ''}
+
+      <div class="rc-wa__step">
+        <div class="rc-wa__step-num">1</div>
+        <div class="rc-wa__step-body">
+          <div class="rc-wa__step-title">Bu kodu kopyala</div>
+          <div class="rc-wa__code-row">
+            <code class="rc-wa__code" id="rc-wa-code">${esc(codeInfo.code)}</code>
+            <button class="rc-wa__copy" id="rc-wa-copy" type="button">Kopyala</button>
+          </div>
+          <div class="rc-wa__step-meta">10 dakika geçerli.</div>
+        </div>
+      </div>
+
+      <div class="rc-wa__step">
+        <div class="rc-wa__step-num">2</div>
+        <div class="rc-wa__step-body">
+          <div class="rc-wa__step-title">Recla'nın WhatsApp numarasına yapıştır</div>
+          <a class="rc-wa__cta" href="${esc(codeInfo.wa_deeplink)}" target="_blank" rel="noopener">📱 WhatsApp'ta aç ve gönder</a>
+          <div class="rc-wa__step-meta">Numara: <b>${esc(codeInfo.recla_wa_number)}</b></div>
+        </div>
+      </div>
+
+      <div class="rc-wa__step">
+        <div class="rc-wa__step-num">3</div>
+        <div class="rc-wa__step-body">
+          <div class="rc-wa__step-title">Reader Claud "✓ Bağlandı" yazar</div>
+          <div class="rc-wa__step-meta">Bundan sonra direkt o numaradan yazabilirsin: "kaç lead?", "son rapor", "planı göster".</div>
+        </div>
+      </div>
+
+      <button class="rc-cust__cancel" id="rc-wa-refresh" type="button" style="margin-top:14px">↻ Yeni kod üret</button>
+    `;
+
+    body.querySelector('#rc-wa-copy')?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(codeInfo.code);
+        rcToast('Kod kopyalandı', 'success', { duration: 1500 });
+      } catch (_) {
+        rcToast('Kopyalanamadı — manuel seç + kopyala', 'error');
+      }
+    });
+    body.querySelector('#rc-wa-refresh')?.addEventListener('click', renderState);
+  }
+
+  renderState();
+}
+
 function showHelpSheet(){
   const sheet = _reclaOpenSheet("❓ Yardım", "");
   const body = sheet.querySelector(".rc-ds__body");
@@ -8953,6 +9064,11 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         Onay Kuyruğu
         <span id="rc-d-approvals-pill" class="rc-d-pill" hidden></span>
       </button>
+      <button data-rc-d-nav="wa-link" type="button">
+        <svg viewBox="0 0 24 24"><path d="M20 4A14 14 0 0 0 4.4 20.6l-1.4 3.4 3.5-1.4A14 14 0 1 0 20 4Z"/><path d="M9 9.5c0-.6.5-1.5 1.4-1.5h.7c.4 0 .7.2.8.6l.6 1.8c.1.3 0 .6-.2.8l-.6.6c.7 1.5 1.9 2.7 3.3 3.3l.6-.6c.2-.2.5-.3.8-.2l1.8.6c.4.1.6.4.6.8v.7c0 .9-.9 1.4-1.5 1.4-3.7 0-9.3-5.6-9.3-9.3Z"/></svg>
+        WhatsApp ile Recla
+        <span class="rc-d-pill" id="rc-d-wa-pill" hidden></span>
+      </button>
       <button data-rc-d-nav="settings" type="button">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         Ayarlar
@@ -9066,6 +9182,8 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         showHelpSheet();
       } else if (target === 'systems') {
         if (typeof showSystemsSheet === 'function') showSystemsSheet();
+      } else if (target === 'wa-link') {
+        if (typeof showWaLinkSheet === 'function') showWaLinkSheet();
       } else if (typeof window.showScreen === 'function') {
         window.showScreen(target);
       } else {
