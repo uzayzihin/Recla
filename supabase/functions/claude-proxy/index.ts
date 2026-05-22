@@ -3064,6 +3064,60 @@ Deno.serve(async (req) => {
               .eq("id", lead.id).eq("owner_id", ch.owner_id);
             inboundsForOwner++;
             totalInbound++;
+
+            // Otomatik reply draft — webhook handleInbound ile aynı akış.
+            try {
+              const { data: ownerRow } = await admin
+                .from("owners")
+                .select("business_name, product_name, icp, tone, meta")
+                .eq("id", ch.owner_id).maybeSingle();
+              const { data: leadRow } = await admin
+                .from("leads")
+                .select("business_name, segment, district")
+                .eq("id", lead.id).maybeSingle();
+              const { data: lastOut } = await admin
+                .from("messages")
+                .select("content")
+                .eq("lead_id", lead.id).eq("direction", "out")
+                .order("created_at", { ascending: false }).limit(1).maybeSingle();
+              const lastOutSnip = lastOut?.content ? String(lastOut.content).slice(0, 300) : null;
+              const sys = `Sen Reader Claud'sun. Bir lead az önce cevap verdi. Bu cevaba uygun kısa REPLY taslığı yaz — max 4 cümle, satışa götüren, müşterinin sorduğuna doğrudan cevap veren, açık soru ile biten. Selam tekrarı YOK. ${ownerRow?.tone ? "Ton: " + ownerRow.tone + "." : ""}`;
+              const userMsg = `Lead: "${leadRow?.business_name ?? "?"}" · ${leadRow?.segment ?? "—"} · ${leadRow?.district ?? "—"}\nİşletme: ${ownerRow?.business_name ?? "—"} · ürün: ${ownerRow?.product_name ?? ownerRow?.icp ?? "—"}\n${lastOutSnip ? "Önceki outbound: \"" + lastOutSnip + "\"\n" : ""}Müşteri cevabı (az önce): "${content.slice(0, 600)}"`;
+              const draftResp = await anthropic.messages.create({
+                model: MODEL_LIGHT,
+                max_tokens: 400,
+                system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }],
+                messages: [{ role: "user", content: userMsg }],
+              });
+              const draftTxt = (draftResp.content || [])
+                .filter((b: any) => b.type === "text")
+                .map((b: any) => b.text || "").join("").trim();
+              if (draftTxt && draftTxt.length > 20) {
+                const pollSysId = (ownerRow as any)?.meta?.active_system_id || null;
+                let batchId: string | null = null;
+                const { data: existing } = await admin
+                  .from("batches")
+                  .select("id")
+                  .eq("owner_id", ch.owner_id).eq("channel_id", ch.id).eq("status", "awaiting_approval")
+                  .order("created_at", { ascending: false }).limit(1).maybeSingle();
+                if (existing?.id) batchId = existing.id;
+                else {
+                  const { data: newBatch } = await admin.from("batches").insert({
+                    owner_id: ch.owner_id, system_id: pollSysId, channel_id: ch.id,
+                    name: `Otomatik reply (${new Date().toLocaleDateString("tr-TR")})`,
+                    status: "awaiting_approval",
+                  }).select("id").single();
+                  batchId = newBatch?.id ?? null;
+                }
+                if (batchId) {
+                  await admin.from("messages").insert({
+                    owner_id: ch.owner_id, system_id: pollSysId, lead_id: lead.id,
+                    channel_id: ch.id, batch_id: batchId,
+                    direction: "out", content: draftTxt.slice(0, 4000), status: "pending",
+                  });
+                }
+              }
+            } catch (_) { /* draft skip */ }
           }
           breakdown.push({ channel_id: ch.id, owner_id: ch.owner_id, listed: msgs.length, inbound_inserted: inboundsForOwner });
         } catch (e) {

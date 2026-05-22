@@ -6005,7 +6005,7 @@ async function showSettingsSheet(){
       <div class="rc-set__group-title">Otomasyon</div>
       <label class="rc-set__lbl">Otomatik onay tavanı (TL — bu tutara kadar batch'leri sormadan gönderebilir; 0 = her zaman onay iste)</label>
       <input class="rc-cust__input" data-f="auto_cap" type="number" min="0" step="100" value="${esc(autoCap)}" placeholder="0 (kapalı)" />
-      <div class="rc-set__hint">Tavsiye: pilot dönemde 0 bırakın, her batch'i kendiniz görün. Güvendikçe yükseltin.</div>
+      <div class="rc-set__hint">Tavsiye: pilot dönemde 0 bırak, her batch'i kendin gör. Güvendikçe yükselt.</div>
     </div>
 
     <div class="rc-set__group">
@@ -6026,7 +6026,7 @@ async function showSettingsSheet(){
         <button class="rc-cust__cancel" data-seed-demo type="button">🧪 5 demo lead ekle</button>
         <button class="rc-cust__cancel" data-demo-mail type="button">✉ Demo mail taslat (Reader Claud çağır)</button>
       </div>
-      <div class="rc-set__hint">'Demo lead ekle' 5 örnek işletme oluşturur. 'Demo mail taslat' demo lead'lerden birine Reader Claud mail draft yapar → onay kuyruğunda görünür. Akışı uçtan uca test edin.</div>
+      <div class="rc-set__hint">'Demo lead ekle' 5 örnek işletme oluşturur. 'Demo mail taslat' demo lead'lerden birine Reader Claud mail draft yapar → onay kuyruğunda görünür. Akışı uçtan uca test et.</div>
     </div>
 
     <div class="rc-set__group">
@@ -6789,7 +6789,7 @@ function showUpgradeSheet(requiredTier, channelType){
       <button class="rc-up__close" data-close aria-label="Kapat">×</button>
       <div class="rc-up__head">
         <div class="rc-up__title">${channelLabel} kanalı kilitli</div>
-        <div class="rc-up__sub">Şu an ${planLabel(ownerPlan)} planındasınız. ${channelLabel} için ${requiredTier === "pro" ? "Pro" : "Business"} gerek.</div>
+        <div class="rc-up__sub">Mevcut plan: ${planLabel(ownerPlan)}. ${channelLabel} için ${requiredTier === "pro" ? "Pro" : "Business"} gerek.</div>
       </div>
       <div class="rc-up__tiers">
         ${tiers.map(t => `
@@ -6943,7 +6943,7 @@ document.addEventListener("click", async (e) => {
 async function openUpgradeRequestModal(targetTier) {
   const R = window.RECLA;
   const owner = R?.owner;
-  if (!owner) { rcToast("Önce giriş yapın.", 'info'); return; }
+  if (!owner) { rcToast("Önce giriş yap.", 'info'); return; }
 
   // Önce Stripe Payment Link var mı kontrol et — varsa direkt Stripe'a yolla
   // (otomatik ödeme + plan upgrade). Yoksa pilot manuel akış (upgrade_requests).
@@ -6985,13 +6985,13 @@ async function openUpgradeRequestModal(targetTier) {
       <button class="rc-upreq__close" data-close aria-label="Kapat">×</button>
       <div class="rc-upreq__title">${tierLabel} planına yükselt</div>
       <div class="rc-upreq__sub">${channelsLine}</div>
-      <div class="rc-upreq__lede">Pilot dönem manuel akış — talebinizi alıyoruz, 1 iş günü içinde sizi arayıp ödeme + kanal kurulumunu birlikte yapıyoruz. Otomatik ödeme v1.5'te.</div>
+      <div class="rc-upreq__lede">Pilot dönem manuel akış — talep alınınca 1 iş günü içinde arama yapılır, ödeme + kanal kurulumu birlikte tamamlanır. Otomatik ödeme v1.5'te.</div>
       <label class="rc-upreq__lbl">Ad Soyad</label>
       <input class="rc-upreq__inp" data-f="name" placeholder="${(R?.user?.user_metadata?.full_name || '').replace(/"/g,'&quot;')}" value="${(R?.user?.user_metadata?.full_name || '').replace(/"/g,'&quot;')}" />
-      <label class="rc-upreq__lbl">Telefon (size ulaşalım)</label>
+      <label class="rc-upreq__lbl">Telefon (PCS Yazılım ekibi arar)</label>
       <input class="rc-upreq__inp" data-f="phone" placeholder="+90 5XX XXX XX XX" />
       <label class="rc-upreq__lbl">Not (opsiyonel)</label>
-      <textarea class="rc-upreq__inp rc-upreq__ta" data-f="note" placeholder="Hangi saatlerde uygunsunuz, özel bir konu var mı?"></textarea>
+      <textarea class="rc-upreq__inp rc-upreq__ta" data-f="note" placeholder="Hangi saatlerde uygun, özel bir konu var mı?"></textarea>
       <div class="rc-upreq__row">
         <button class="rc-upreq__cancel" data-close>Vazgeç</button>
         <button class="rc-upreq__submit" data-submit>Talebi gönder</button>
@@ -7011,7 +7011,7 @@ async function openUpgradeRequestModal(targetTier) {
     const name = get('name');
     const phone = get('phone');
     const note = get('note');
-    if (!phone) { errBox.textContent = "Telefon gerekli — sizi aramamız için."; errBox.hidden = false; return; }
+    if (!phone) { errBox.textContent = "Telefon gerekli — arama yapılması için."; errBox.hidden = false; return; }
     submitBtn.disabled = true; submitBtn.textContent = 'Gönderiliyor…';
     const { error } = await R.supabase.from('upgrade_requests').insert({
       owner_id: owner.id,
