@@ -5926,10 +5926,39 @@ function showHelpSheet(){
       <div class="rc-help__a">Reader Claud bir batch hazırlar (örn. 10 lead'e açılış mesajı) — kuyruğa düşer. Drawer → 📤 Onay Kuyruğu'ndan her mesaj görüntülenir, düzenlenir veya atlanır. "Onayla &amp; gönder" basınca dispatcher çalışır.</div>
     </details>
 
+    <details class="rc-help__q">
+      <summary>Sistemler nedir?</summary>
+      <div class="rc-help__a">Bir Recla hesabı altında birden çok satış sistemi işletilebilir — her birinin kendi planı, kanalı, mesajı. Örn: <b>Consultant</b> (genel danışmanlık), <b>Reels</b> (kısa video pazarlama), <b>SEO</b>, <b>Web</b>, <b>Reklam</b>. Drawer → ⚡ Sistemler. Aktif sistemi değiştirince tüm scope (lead, mesaj, rapor, kanal) ona göre döner.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>WhatsApp'tan Recla'ya yazabilir miyim?</summary>
+      <div class="rc-help__a">Evet. Drawer → 💬 <b>WhatsApp ile Recla</b> → kod kopyala → Recla numarasına yapıştır → bağlı. Sonrasında WA'dan <code>/lead</code>, <code>/rapor</code>, <code>/sıcak</code>, <code>/bekleyenler</code> gibi komutlarla günlük operasyon yürütülebilir. <code>/pwa</code> yazınca otomatik giriş linki gelir.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Onay kuyruğunda atladığım mesaj ne olur?</summary>
+      <div class="rc-help__a">"Atla" derken mesaj <i>failed</i> statüsüne geçer, dispatcher onu göndermez. Lead temas almamış kalır, sonraki batch'te yeni taslak çıkarılabilir. Mesaj log'da görünmeye devam eder (audit trail).</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Lead bulamıyor, ne yapayım?</summary>
+      <div class="rc-help__a">Reader Claud Google Places üzerinden lead bulur. Spesifik segment + şehir + ilçe ver: "Kadıköy'de tavukçu", "Beşiktaş'ta web ajansı". Genel terimler ("müşteri", "iş") sonuç vermez. Ayrıca + Yeni lead ekle ile manuel girilebilir. CSV import da var (Müşteriler → ⤓ İçe aktar).</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Otomatik takip nasıl çalışıyor?</summary>
+      <div class="rc-help__a">Settings → Otomasyon'dan ayarlanır: cevapsız gün eşiği (default 3 gün), lead başına max takip mesajı (default 2), sabah brief saati (default 09:00). Her sabah Recla cron'u stale lead'leri tarar, Reader Claud takip taslakları çıkarır, onay kuyruğuna bırakır. Sahip onaylayınca gider.</div>
+    </details>
 
     <details class="rc-help__q">
       <summary>Reader Claud ayarları niye değiştirilemez?</summary>
       <div class="rc-help__a">Tek bir Reader Claud var, tek bir ayar: Opus 4.7 + Adaptive Thinking + Web Search + Plan Mode + Max Effort. Yarı-yamalak bir beyin Recla'yı zayıflatır — her zaman tavana çalışıyor. Beklemeye değer.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Aboneliği nasıl iptal ederim?</summary>
+      <div class="rc-help__a">Settings → Plan → "Aboneliği yönet (Stripe portal)". Açılan Stripe sayfasından iptal seçilir. İptal sonrası dönem sonuna kadar plan açık kalır, sonra Classic'e ($0) iner. Veri silinmez — lead'ler, mesajlar, raporlar erişilebilir kalır.</div>
     </details>
 
     <details class="rc-help__q">
