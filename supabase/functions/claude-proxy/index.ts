@@ -2666,6 +2666,81 @@ Deno.serve(async (req) => {
     // ile auto-draft batch oluşturma eklenecek.
     // Cron-job.org veya GitHub Actions günde 1 kez çağırır.
     // ---------------------------------------------------------------
+    // ---------------------------------------------------------------
+    // /owner/followup-now — auth ile, sadece kullanıcının kendi
+    // cevapsız lead'leri için anında takip taslakları yaz.
+    // Welcome bubble'daki manual prompt akışından farklı: Reader Claud
+    // chat'inden geçmez; backend direkt Anthropic call yapar + draft
+    // batch oluşturur. Sahip uygulamayı açtığında onay kuyruğunda görür.
+    // ---------------------------------------------------------------
+    if (path === "owner" && segments[1] === "followup-now") {
+      if (!authHeader) return err("missing authorization", 401);
+      const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : authHeader;
+      const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+        global: { headers: { Authorization: `Bearer ${token}` } },
+      });
+      const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
+      if (userErr || !user) return err("invalid auth", 401);
+      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const { data: o } = await admin
+        .from("owners")
+        .select("id, business_name, product_name, icp, tone, channels(id, type, status, active)")
+        .eq("auth_user_id", user.id).single();
+      if (!o) return err("owner not found", 404);
+      const threeDaysAgo = new Date(Date.now() - 3 * 86400 * 1000).toISOString();
+      const sevenDaysAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
+      const { data: stale } = await admin
+        .from("leads")
+        .select("id, business_name, segment, district, email, phone, updated_at")
+        .eq("owner_id", o.id)
+        .in("status", ["reached", "queued"])
+        .lte("updated_at", threeDaysAgo)
+        .gte("updated_at", sevenDaysAgo)
+        .limit(10);
+      if (!stale || stale.length === 0) {
+        return json({ ok: true, stale_count: 0, note: "3-7 gün cevapsız lead yok" });
+      }
+      const channels = Array.isArray(o.channels) ? o.channels : [];
+      const emailChan = channels.find((c: any) => c.type === "email" && c.status === "connected" && c.active !== false);
+      if (!emailChan) {
+        return json({ ok: false, error: "Email kanalı bağlı değil — Ayarlar → Email" });
+      }
+      const { data: batch, error: batchErr } = await admin.from("batches").insert({
+        owner_id: o.id,
+        channel_id: emailChan.id,
+        name: `Takip taslakları (${new Date().toLocaleDateString("tr-TR")})`,
+        status: "awaiting_approval",
+      }).select("id").single();
+      if (batchErr || !batch) return err(`batch create failed: ${batchErr?.message}`, 500);
+      let drafts = 0;
+      for (const l of stale) {
+        try {
+          const sys = `Sen Reader Claud'sun. Bir lead 3+ gündür cevapsız bekliyor. Kısa, somut takip mesajı yaz — max 4 cümle, selam tekrarı YOK, yeni bir açı (eksik bilgi / yeni fiyat / yeni özellik / hatırlatıcı / soruyla bitir). Mail formunda. Subject yok, sadece body.`;
+          const userMsg = `Lead: "${l.business_name ?? "?"}" · segment ${l.segment ?? "—"} · ${l.district ?? "—"} · ${l.email ? "email " + l.email : "no email"}\nİşletme: ${o.business_name ?? "—"} · ürün: ${o.product_name ?? o.icp ?? "—"} · ton: ${o.tone ?? "samimi"}`;
+          const resp = await anthropic.messages.create({
+            model: MODEL_LIGHT,
+            max_tokens: 400,
+            system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }],
+            messages: [{ role: "user", content: userMsg }],
+          });
+          const txt = (resp.content || [])
+            .filter((b: any) => b.type === "text")
+            .map((b: any) => b.text || "").join("").trim();
+          if (txt && txt.length > 20) {
+            await admin.from("messages").insert({
+              owner_id: o.id, lead_id: l.id, channel_id: emailChan.id, batch_id: batch.id,
+              direction: "out", content: txt.slice(0, 4000), status: "pending",
+            });
+            drafts++;
+          }
+        } catch (_) { /* skip */ }
+      }
+      return json({
+        ok: true, stale_count: stale.length, drafts_created: drafts, batch_id: batch.id,
+        message: `${drafts} takip taslağı onay kuyruğunda.`,
+      });
+    }
+
     if (path === "scheduled" && segments[1] === "followup-scan") {
       const cronSecret = Deno.env.get("CRON_SECRET");
       const provided = req.headers.get("x-cron-secret");

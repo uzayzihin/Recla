@@ -7356,8 +7356,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               }
               if (Array.isArray(staleOut) && staleOut.length > 0) {
                 const count = staleOut.length;
-                const ids = staleOut.map(l => l.id).slice(0, 10).join(', ');
-                followupAlert = `<button class="rc-welcome__alert" data-followup data-ids="${ids}" data-count="${count}" type="button">🔁 <b>${count}</b> lead cevapsız — 3+ gündür beklemede. Takip mesajı yazdır →</button>`;
+                followupAlert = `<button class="rc-welcome__alert" data-followup-now data-count="${count}" type="button">🔁 <b>${count}</b> lead 3+ gündür cevapsız — Reader Claud şimdi takip taslakları yazsın →</button>`;
               }
               // Funnel mini görselleştirme — 4 aşama.
               if (Array.isArray(allLeads) && allLeads.length >= 3) {
@@ -7472,17 +7471,37 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 else if (act === 'settings' && typeof showSettingsSheet === 'function') showSettingsSheet();
               });
             });
-            // Takip alert: lead UUID listesini Reader Claud'a verir, follow-up
-            // mesajları için bireysel taslak istetir.
-            welcome.querySelector('[data-followup]')?.addEventListener('click', (e) => {
-              const ids = e.currentTarget.dataset.ids || '';
-              const cnt = parseInt(e.currentTarget.dataset.count || '0', 10);
-              const composer = document.getElementById('composerInput');
-              const formEl = document.getElementById('rc-comp');
-              if (composer && formEl) {
-                composer.value = `Şu ${cnt} lead 3+ gündür cevapsız bekliyor (UUID: ${ids}). Her birine kısa BİREYSEL takip mesajı yaz — selam tekrarı değil, somut bir açı (örn: 'Geçen mesajda fiyatı yazmamıştım, 2.500 TL'). Onay kuyruğuna bırak.`;
-                composer.focus();
-                setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 100);
+            // Takip alert → /owner/followup-now direkt backend call. Reader
+            // Claud chat'inden geçmez; arka planda draft batch oluşturur,
+            // sahip onay kuyruğunda görür.
+            welcome.querySelector('[data-followup-now]')?.addEventListener('click', async (e) => {
+              const btn = e.currentTarget;
+              const orig = btn.innerHTML;
+              btn.disabled = true;
+              btn.innerHTML = '⏳ Reader Claud taslakları yazıyor… (10-30 sn)';
+              try {
+                const { data: { session } } = await window.RECLA.supabase.auth.getSession();
+                const supaUrl = localStorage.getItem('recla.supabase_url');
+                const supaKey = localStorage.getItem('recla.supabase_anon_key');
+                const resp = await fetch(`${supaUrl.replace(/\/$/, '')}/functions/v1/claude-proxy/owner/followup-now`, {
+                  method: 'POST',
+                  headers: { 'Authorization': `Bearer ${session?.access_token}`, 'apikey': supaKey, 'Content-Type': 'application/json' },
+                  body: '{}',
+                });
+                const data = await resp.json();
+                if (!resp.ok || !data.ok) {
+                  rcToast(data?.error || data?.message || 'Hata oluştu', 'error', { duration: 4500 });
+                } else if (data.drafts_created === 0) {
+                  rcToast(data.message || data.note || '0 taslak', 'info');
+                } else {
+                  rcToast(`${data.drafts_created} takip taslağı onay kuyruğunda.`, 'success', { duration: 4500 });
+                }
+                btn.innerHTML = orig;
+                btn.disabled = false;
+              } catch (err) {
+                rcToast('Hata: ' + (err?.message || err), 'error');
+                btn.innerHTML = orig;
+                btn.disabled = false;
               }
             });
             // Pace bar → status'a göre Reader Claud aksiyonu tetikle.
