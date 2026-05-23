@@ -1221,8 +1221,12 @@ html.rc-standalone body{background:var(--bg)}
 .rc-stream .rc-bub.rc-a .rc-md-ul li,
 .rc-stream .rc-bub.rc-a .rc-md-ol li{margin:2px 0;line-height:1.45}
 .rc-stream .rc-bub.rc-a .rc-md-code{background:rgba(0,0,0,.06);padding:1px 5px;border-radius:5px;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12.5px;color:var(--ink)}
-.rc-stream .rc-bub.rc-a .rc-md-pre{background:rgba(0,0,0,.06);padding:8px 10px;border-radius:8px;margin:8px 0;overflow-x:auto;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px;line-height:1.45;color:var(--ink)}
+.rc-stream .rc-bub.rc-a .rc-md-pre{position:relative;background:rgba(0,0,0,.06);padding:8px 10px;border-radius:8px;margin:8px 0;overflow-x:auto;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px;line-height:1.45;color:var(--ink)}
 .rc-stream .rc-bub.rc-a .rc-md-pre code{background:none;padding:0}
+.rc-stream .rc-bub.rc-a .rc-md-pre-copy{position:absolute;top:5px;right:5px;background:rgba(255,255,255,.7);border:1px solid var(--hairline-2);color:var(--muted);font:600 10.5px/1 'Inter',sans-serif;font-family:inherit;padding:4px 8px;border-radius:5px;cursor:pointer;opacity:0;transition:opacity .15s,color .15s}
+.rc-stream .rc-bub.rc-a .rc-md-pre:hover .rc-md-pre-copy{opacity:1}
+.rc-stream .rc-bub.rc-a .rc-md-pre-copy:hover{color:var(--ink);background:rgba(255,255,255,.95)}
+@media(hover:none){.rc-stream .rc-bub.rc-a .rc-md-pre-copy{opacity:.7}}
 .rc-stream .rc-bub.rc-a .rc-md-a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .rc-stream .rc-bub.rc-a .rc-md-a:hover{opacity:.75}
 .rc-stream .rc-bub.rc-a .rc-md-img{display:inline-block;margin:6px 0;border-radius:10px;overflow:hidden;max-width:240px;border:1px solid var(--hairline-2)}
@@ -10748,6 +10752,23 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     else showJumpPill();
   };
   stream.addEventListener('scroll', () => { if (isStreamNearBottom()) hideJumpPill(); });
+  // Code block copy — delegation handler
+  stream.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-copy-code]');
+    if (!btn) return;
+    e.stopPropagation();
+    const pre = btn.closest('pre');
+    const code = pre?.querySelector('code')?.textContent || '';
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      const orig = btn.textContent;
+      btn.textContent = '✓ Kopyalandı';
+      setTimeout(() => { btn.textContent = orig; }, 1500);
+    } catch (_) {
+      rcToast('Kopyalanamadı', 'error');
+    }
+  });
   jumpBtn?.addEventListener('click', () => { stream.scrollTop = stream.scrollHeight; hideJumpPill(); });
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -11039,7 +11060,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     // Code blocks (```lang\n...```) önce — içerdiklerini escape edip <pre> sar
     const codeBlocks = [];
     src = src.replace(/```(\w+)?\n?([\s\S]*?)```/g, (_, lang, code) => {
-      codeBlocks.push(`<pre class="rc-md-pre"><code>${escHtml(code)}</code></pre>`);
+      codeBlocks.push(`<pre class="rc-md-pre"><button class="rc-md-pre-copy" data-copy-code type="button">⧉ Kopyala</button><code>${escHtml(code)}</code></pre>`);
       return ` CB${codeBlocks.length - 1} `;
     });
     // Inline code (`...`) — aynı koruma
