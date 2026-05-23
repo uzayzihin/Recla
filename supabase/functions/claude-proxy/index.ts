@@ -2437,21 +2437,141 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
 /sistem — aktif sistem + diğerleri
 /pwa — recla.app otomatik giriş linki
 /unlink — bağlantıyı kopar`;
+      } else if (/^\/lead(?:ler)?\s+(\d+)\s+kazandı?(?:\s+(\d+))?\s*$/i.test(trimmedText)) {
+        // /lead N kazandı [tutar] — mark won + optional sold_amount
+        const m = trimmedText.match(/^\/lead(?:ler)?\s+(\d+)\s+kazandı?(?:\s+(\d+))?\s*$/i)!;
+        const sid = parseInt(m[1], 10);
+        const amt = m[2] ? parseInt(m[2], 10) : null;
+        const { data: lead } = await admin.from("leads")
+          .select("id, business_name").eq("owner_id", ownerByWa.id).eq("short_id", sid).maybeSingle();
+        if (!lead) cmdReply = `Lead #${sid} bulunamadı.`;
+        else {
+          const patch: any = { status: "won" };
+          if (amt && Number.isFinite(amt)) patch.sold_amount_tl = amt;
+          await admin.from("leads").update(patch).eq("id", lead.id);
+          cmdReply = `🏆 #${sid} ${lead.business_name} = kazanıldı${amt ? ` · ${amt.toLocaleString("tr-TR")} TL` : ""}.`;
+        }
+      } else if (/^\/lead(?:ler)?\s+(\d+)\s+kayıp\b/i.test(trimmedText)) {
+        // /lead N kayıp [neden] — mark lost
+        const m = trimmedText.match(/^\/lead(?:ler)?\s+(\d+)\s+kayıp(?:\s+(.+))?$/i)!;
+        const sid = parseInt(m[1], 10);
+        const neden = (m[2] || "").trim();
+        const { data: lead } = await admin.from("leads")
+          .select("id, business_name, notes").eq("owner_id", ownerByWa.id).eq("short_id", sid).maybeSingle();
+        if (!lead) cmdReply = `Lead #${sid} bulunamadı.`;
+        else {
+          const patch: any = { status: "lost" };
+          if (neden) patch.notes = (lead.notes ? lead.notes + "\n" : "") + `[Kayıp nedeni · WA] ${neden}`;
+          await admin.from("leads").update(patch).eq("id", lead.id);
+          cmdReply = `✗ #${sid} ${lead.business_name} = kayıp${neden ? ` (${neden})` : ""}.`;
+        }
+      } else if (/^\/lead(?:ler)?\s+(\d+)\s+not\s+/i.test(trimmedText)) {
+        // /lead N not "..." — append note
+        const m = trimmedText.match(/^\/lead(?:ler)?\s+(\d+)\s+not\s+(.+)$/i)!;
+        const sid = parseInt(m[1], 10);
+        const note = m[2].replace(/^["']|["']$/g, "").trim();
+        const { data: lead } = await admin.from("leads")
+          .select("id, business_name, notes").eq("owner_id", ownerByWa.id).eq("short_id", sid).maybeSingle();
+        if (!lead) cmdReply = `Lead #${sid} bulunamadı.`;
+        else {
+          const ts = new Date().toLocaleString("tr-TR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+          const newNotes = (lead.notes ? lead.notes + "\n" : "") + `[${ts} · WA] ${note}`;
+          await admin.from("leads").update({ notes: newNotes }).eq("id", lead.id);
+          cmdReply = `📝 #${sid} ${lead.business_name} — not eklendi.`;
+        }
+      } else if (/^\/lead(?:ler)?\s+(\d+)\s*$/i.test(trimmedText)) {
+        // /lead N — show lead detail
+        const sid = parseInt(trimmedText.match(/^\/lead(?:ler)?\s+(\d+)\s*$/i)![1], 10);
+        const { data: lead } = await admin.from("leads")
+          .select("id, business_name, segment, district, status, score, email, phone, sold_amount_tl, reader_claud_tip, notes, created_at")
+          .eq("owner_id", ownerByWa.id).eq("short_id", sid).maybeSingle();
+        if (!lead) cmdReply = `Lead #${sid} bulunamadı. /lead ile listele.`;
+        else {
+          const statusLbl: any = { discovered: "yeni", qualified: "sıcak", queued: "kuyruk", reached: "ulaşıldı", replied: "cevap geldi", in_conversation: "görüşüyor", booked: "randevu", won: "kazanıldı", lost: "kayıp" };
+          const bits = [`#${sid} ${lead.business_name ?? "?"}`];
+          bits.push(`${statusLbl[lead.status] || lead.status} · skor ${lead.score ?? 0}`);
+          if (lead.segment) bits.push(`Segment: ${lead.segment}`);
+          if (lead.district) bits.push(`İlçe: ${lead.district}`);
+          if (lead.email) bits.push(`✉ ${lead.email}`);
+          if (lead.phone) bits.push(`📞 ${lead.phone}`);
+          if (lead.sold_amount_tl) bits.push(`💰 ${lead.sold_amount_tl.toLocaleString("tr-TR")} TL`);
+          if (lead.reader_claud_tip) bits.push(`🧠 ${lead.reader_claud_tip.slice(0, 120)}`);
+          if (lead.notes) bits.push(`📝 ${lead.notes.split("\n").slice(-1)[0].slice(0, 120)}`);
+          bits.push("");
+          bits.push(`Komutlar: /lead ${sid} kazandı [TL] · /lead ${sid} kayıp [neden] · /lead ${sid} not "..." · /mesaj ${sid} "..."`);
+          cmdReply = bits.join("\n");
+        }
+      } else if (/^\/mesaj\s+(\d+)\s+/i.test(trimmedText)) {
+        // /mesaj N "..." — manual send via Recla (Gmail)
+        const m = trimmedText.match(/^\/mesaj\s+(\d+)\s+(.+)$/i)!;
+        const sid = parseInt(m[1], 10);
+        const content = m[2].replace(/^["']|["']$/g, "").trim();
+        const { data: lead } = await admin.from("leads")
+          .select("id, business_name, email, system_id").eq("owner_id", ownerByWa.id).eq("short_id", sid).maybeSingle();
+        if (!lead) cmdReply = `Lead #${sid} bulunamadı.`;
+        else if (!lead.email) cmdReply = `#${sid} ${lead.business_name} — email yok, mesaj atılamaz.`;
+        else {
+          // Sistem-scope email kanal seç
+          const sysIdMsg = lead.system_id || (ownerByWa as any)?.meta?.active_system_id || null;
+          let ch: any = null;
+          if (sysIdMsg) {
+            const { data } = await admin.from("channels")
+              .select("id, credentials, identifier, active, status")
+              .eq("owner_id", ownerByWa.id).eq("type", "email").eq("system_id", sysIdMsg).maybeSingle();
+            ch = data;
+          }
+          if (!ch) {
+            const { data } = await admin.from("channels")
+              .select("id, credentials, identifier, active, status")
+              .eq("owner_id", ownerByWa.id).eq("type", "email").is("system_id", null).maybeSingle();
+            ch = data;
+          }
+          if (!ch || ch.status !== "connected" || ch.active === false) {
+            cmdReply = `Email kanalı bağlı değil. /pwa ile bağla.`;
+          } else {
+            // Mini batch + dispatch (manual-send endpoint pattern)
+            const { data: batch } = await admin.from("batches").insert({
+              owner_id: ownerByWa.id, system_id: sysIdMsg, channel_id: ch.id,
+              name: `WA manuel: ${(lead.business_name || lead.email).slice(0, 40)}`,
+              status: "awaiting_approval",
+            }).select("*").single();
+            if (batch) {
+              await admin.from("batch_leads").insert({ batch_id: batch.id, lead_id: lead.id });
+              await admin.from("messages").insert({
+                owner_id: ownerByWa.id, system_id: sysIdMsg, lead_id: lead.id,
+                batch_id: batch.id, channel_id: ch.id,
+                direction: "out", content, status: "drafted",
+              });
+              const result = await dispatchEmailBatch(admin, batch, ch, ownerByWa);
+              await admin.from("batches").update({ status: "approved", approved_at: new Date().toISOString() }).eq("id", batch.id);
+              if (result.sent && result.sent > 0) {
+                cmdReply = `✓ #${sid} ${lead.business_name} — mesaj gönderildi.`;
+              } else {
+                cmdReply = `✗ Gönderilemedi: ${result.errors?.[0] || "bilinmeyen hata"}`;
+              }
+            } else {
+              cmdReply = "Batch oluşturulamadı.";
+            }
+          }
+        }
       } else if (/^\/(lead(ler)?)\b/.test(cmd)) {
+        // /lead bare — show summary
         const [{ count: total }, { count: hot }, { count: replied }, { data: top3 }] = await Promise.all([
           sysScope(admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", ownerByWa.id)),
           sysScope(admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", ownerByWa.id).gte("score", 80)),
           sysScope(admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", ownerByWa.id).eq("status", "replied")),
-          sysScope(admin.from("leads").select("business_name, score").eq("owner_id", ownerByWa.id).gte("score", 70).order("score", { ascending: false }).limit(3)),
+          sysScope(admin.from("leads").select("short_id, business_name, score").eq("owner_id", ownerByWa.id).gte("score", 70).order("score", { ascending: false }).limit(3)),
         ]);
-        const top3Line = (top3 || []).map((l: any) => `• ${l.business_name ?? "?"} (${l.score})`).join("\n");
+        const top3Line = (top3 || []).map((l: any) => `• #${l.short_id ?? "?"} ${l.business_name ?? "?"} (${l.score})`).join("\n");
         cmdReply = `📊 Lead durumu
 Toplam: ${total ?? 0}
 Sıcak (80+ skor): ${hot ?? 0}
 Cevap gelen: ${replied ?? 0}
 
 Top 3:
-${top3Line || "(henüz sıcak lead yok)"}`;
+${top3Line || "(henüz sıcak lead yok)"}
+
+Detay: /lead N`;
       } else if (/^\/(sıcak|sicak|hot)\b/.test(cmd)) {
         const { data: hotList } = await sysScope(admin.from("leads")
           .select("business_name, score, status, segment, district")
@@ -2563,7 +2683,12 @@ Değiştirmek için: /pwa → Sistemler`;
         const sysWa = `Sen Reader Claud'sun — recla.app'in beyni. Kullanıcı şu an telefonundan WhatsApp ile sana yazıyor (mobil, ekran küçük). Cevap KISA olsun: 1-3 cümle, max 400 karakter. Görsel/grafik yok (düz metin).
 
 KOMUTLAR (kullanıcı yazarsa direkt veri döner, sen LLM olarak değil):
-- /lead — toplam + sıcak + cevap gelen + top 3
+- /lead — toplam + sıcak + cevap gelen + top 3 (her lead #N kodu ile)
+- /lead N — #N lead detayı (status, skor, email, son not, tip)
+- /lead N kazandı [TL] — #N kazanıldı işaretle (TL opsiyonel sold_amount)
+- /lead N kayıp [neden] — #N kaybedildi + neden notu
+- /lead N not "..." — #N'ye not ekle (timestamp + 'WA' işaretiyle)
+- /mesaj N "..." — #N'ye Recla'dan email gönder (batch onay bypass)
 - /sıcak — en sıcak 5 lead
 - /rapor — bugünün özeti (yeni lead, mesaj, kazanılan)
 - /hafta — haftalık rapor
