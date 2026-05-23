@@ -3396,6 +3396,126 @@ Deno.serve(async (req) => {
     }
 
     // ---------------------------------------------------------------
+    // ---------------------------------------------------------------
+    // /owner/reach — kanal başına olgunluk kademesi (Recla Reach).
+    // Her kanalın yaşı, gönderim sayısı, cevap oranı, başarısız oranı
+    // hesaplanır → tier belirlenir → günlük cap çıkar. Kullanıcı görsel
+    // olarak büyümesini görür; spam riskine ezilmez.
+    // ---------------------------------------------------------------
+    if (path === "owner" && segments[1] === "reach") {
+      if (!authHeader) return err("missing authorization", 401);
+      const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : authHeader;
+      const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+        global: { headers: { Authorization: `Bearer ${token}` } },
+      });
+      const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
+      if (userErr || !user) return err("invalid auth", 401);
+      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const { data: o } = await admin.from("owners")
+        .select("id, meta, channels(id, type, status, active, created_at)")
+        .eq("auth_user_id", user.id).single();
+      if (!o) return err("owner not found", 404);
+
+      // Tier definitions per channel — Meta + Gmail + Instagram'ın gerçek
+      // anti-spam algoritmalarına dayalı muhafazakar limitler.
+      const TIERS: any = {
+        email: [
+          { id: "fresh",   label: "Yeni",      min_days: 0,  cap: 30,  next_days: 7,  hint: "İlk 7 gün ısınma" },
+          { id: "warming", label: "Isınıyor",  min_days: 7,  cap: 50,  next_days: 30, hint: "30 günde aktif tier'a yükselir" },
+          { id: "active",  label: "Aktif",     min_days: 30, cap: 100, next_days: 90, hint: "3 ay aktif → güvenilir" },
+          { id: "trusted", label: "Güvenilir", min_days: 90, cap: 200, next_days: 180,hint: "Gmail reputation üst seviye" },
+          { id: "elite",   label: "Elite",     min_days: 180,cap: 500, next_days: null, hint: "Maksimum kapasite" },
+        ],
+        whatsapp: [
+          { id: "fresh",   label: "Yeni",      min_days: 0,  cap: 10,  next_days: 7,  hint: "Yeni numara — Meta yakın takipte" },
+          { id: "warming", label: "Isınıyor",  min_days: 7,  cap: 30,  next_days: 30, hint: "30 günde aktif tier" },
+          { id: "active",  label: "Aktif",     min_days: 30, cap: 80,  next_days: 90, hint: "3 aya kadar güvenli koridor" },
+          { id: "trusted", label: "Güvenilir", min_days: 90, cap: 150, next_days: 180,hint: "Meta quality rating yüksek" },
+          { id: "elite",   label: "Elite",     min_days: 180,cap: 250, next_days: null, hint: "Maksimum kapasite (kişisel WA)" },
+        ],
+        instagram: [
+          { id: "fresh",   label: "Yeni",      min_days: 0,  cap: 20,  next_days: 7,  hint: "İlk hafta DM sınırı" },
+          { id: "warming", label: "Isınıyor",  min_days: 7,  cap: 50,  next_days: 30, hint: "1 ayda aktif" },
+          { id: "active",  label: "Aktif",     min_days: 30, cap: 100, next_days: 90, hint: "3 ay sonra üst tier" },
+          { id: "trusted", label: "Güvenilir", min_days: 90, cap: 200, next_days: null, hint: "Maksimum DM kapasitesi" },
+          { id: "elite",   label: "Elite",     min_days: 90, cap: 200, next_days: null, hint: "" },
+        ],
+      };
+
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+      const todayISO = todayStart.toISOString();
+
+      const channels = Array.isArray(o.channels) ? o.channels : [];
+      const reach: any[] = [];
+      for (const type of ["email", "whatsapp", "instagram"]) {
+        const ch = channels.find((c: any) => c.type === type);
+        const tiers = TIERS[type];
+        if (!ch || ch.status !== "connected") {
+          // Kanal bağlı değil — tier kilitli
+          reach.push({
+            type, status: "not_connected",
+            tier: null, cap_per_day: 0, today_sent: 0, today_remaining: 0,
+            days_active: 0, next_tier: tiers[0],
+            reply_rate_30d: null, fail_rate_30d: null,
+          });
+          continue;
+        }
+        const connectedAt = new Date(ch.created_at || Date.now());
+        const daysActive = Math.max(0, Math.floor((Date.now() - connectedAt.getTime()) / 86400000));
+        // Tier'i yaşa göre çıkar
+        let currentTier = tiers[0];
+        let nextTier: any = null;
+        for (let i = 0; i < tiers.length; i++) {
+          if (daysActive >= tiers[i].min_days) {
+            currentTier = tiers[i];
+            nextTier = tiers[i + 1] || null;
+          }
+        }
+        // Bugünün gönderim sayısı + cevap oranı
+        const [{ count: todaySent }, { count: monthSent }, { data: monthInbound }, { count: monthFailed }] = await Promise.all([
+          admin.from("messages").select("id", { count: "exact", head: true })
+            .eq("owner_id", o.id).eq("channel_id", ch.id).eq("direction", "out")
+            .eq("status", "sent").gte("sent_at", todayISO),
+          admin.from("messages").select("id", { count: "exact", head: true })
+            .eq("owner_id", o.id).eq("channel_id", ch.id).eq("direction", "out")
+            .eq("status", "sent").gte("sent_at", new Date(Date.now() - 30 * 86400 * 1000).toISOString()),
+          admin.from("messages").select("id")
+            .eq("owner_id", o.id).eq("channel_id", ch.id).eq("direction", "in")
+            .gte("created_at", new Date(Date.now() - 30 * 86400 * 1000).toISOString()),
+          admin.from("messages").select("id", { count: "exact", head: true })
+            .eq("owner_id", o.id).eq("channel_id", ch.id).eq("direction", "out")
+            .eq("status", "failed").gte("created_at", new Date(Date.now() - 30 * 86400 * 1000).toISOString()),
+        ]);
+        const replyRate30d = (monthSent && monthSent > 0)
+          ? Math.round(((monthInbound?.length || 0) / monthSent) * 100) : null;
+        const failRate30d = (monthSent && monthSent > 0)
+          ? Math.round((((monthFailed as any) || 0) / monthSent) * 100) : null;
+        // Cevap oranı %30+ → kapasitede %30 bonus (Reader Claud kaliteli yazıyor demek)
+        let cap = currentTier.cap;
+        if (replyRate30d !== null && replyRate30d >= 30) cap = Math.round(cap * 1.3);
+        if (replyRate30d !== null && replyRate30d >= 50) cap = Math.round(currentTier.cap * 1.5);
+        const remaining = Math.max(0, cap - (todaySent || 0));
+        const daysToNext = nextTier ? Math.max(0, nextTier.min_days - daysActive) : null;
+        reach.push({
+          type, status: "active",
+          tier: { id: currentTier.id, label: currentTier.label, hint: currentTier.hint },
+          cap_per_day: cap,
+          base_cap: currentTier.cap,
+          quality_bonus_pct: cap > currentTier.cap ? Math.round(((cap - currentTier.cap) / currentTier.cap) * 100) : 0,
+          today_sent: todaySent || 0,
+          today_remaining: remaining,
+          days_active: daysActive,
+          next_tier: nextTier ? { id: nextTier.id, label: nextTier.label, cap: nextTier.cap, days_to_unlock: daysToNext } : null,
+          reply_rate_30d: replyRate30d,
+          fail_rate_30d: failRate30d,
+          monthly_sent: monthSent || 0,
+        });
+      }
+
+      return json({ channels: reach, generated_at: new Date().toISOString() });
+    }
+
     // /owner/wa-link-code — kullanıcı WhatsApp ile Reader Claud bağlama
     // 6 karakter kod (RECLA-XXXX) üretir, 10dk geçerli. Kullanıcı Recla
     // numarasına bu kodu yazınca handleInbound (whatsapp branch)
