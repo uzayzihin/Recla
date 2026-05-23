@@ -3155,7 +3155,8 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
 // başkasının upgrade_request'ini update etmesine izin vermez, bu yüzden
 // service-role ile bypass: önce email allowlist check.
 const SUPER_ADMIN_EMAILS = new Set([
-  "intentionalreader@gmail.com",
+  "thereader@uzayzihin.com",
+  "intentionalreader@gmail.com", // legacy, decoupling sonrası kaldırılacak
 ]);
 async function handleAdmin(req: Request, sub: string[], body: any, authHeader: string | null): Promise<Response> {
   if (!authHeader) return err("missing auth", 401);
