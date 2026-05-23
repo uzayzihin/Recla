@@ -879,6 +879,11 @@ input{outline:none}
 .hidden{display:none !important}
 
 /* ---------- Claude-driven home (rc-*) ---------- */
+/* body.rc-page-active: ikincil sayfa açık. Ana sohbet (hero + stream + composer
+   + bell + jump) gizlenir ki overlap sorunu yaşanmasın, kullanıcı sadece
+   açtığı sayfayı görür. iOS swipe-back ile geri dönünce class kalkar. */
+body.rc-page-active .rc-home,
+body.rc-page-active .screen[data-screen="home"]{visibility:hidden;pointer-events:none}
 .rc-home{display:flex;flex-direction:column;height:100%;background:var(--bg);position:relative}
 .rc-home__top{padding:6px 14px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:3;gap:8px}
 html.rc-standalone .rc-home__top{padding-top:calc(env(safe-area-inset-top, 0px) + 4px)}
@@ -1112,14 +1117,13 @@ html.rc-standalone body{background:var(--bg)}
 .rc-team-builder__cancel:hover, .rc-team-builder__add:hover:not(:disabled) { background: var(--accent-soft); }
 .rc-team-builder__add:disabled { opacity: .4; cursor: not-allowed; }
 
-/* Onboarding intro bubble — kullanıcı ilk kez recla.app açtığında "ben Recla,
-   sen kullanıcı" karşılama + örnek iş tanımları. */
-.rc-onb-intro__body { font-size: 13.5px; line-height: 1.5; color: var(--ink); margin-bottom: 12px; }
-.rc-onb-intro__examples { background: var(--surface); border-left: 3px solid var(--gold); padding: 9px 12px; border-radius: 6px; }
-.rc-onb-intro__ex-title { font: 600 11px/1.2 'Inter',sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
-.rc-onb-intro__ex { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 6px 8px; border-radius: 6px; font: 400 12.5px/1.5 'Inter',sans-serif; color: var(--ink); margin-bottom: 2px; cursor: pointer; font-family: inherit; transition: background .15s; }
-.rc-onb-intro__ex:hover { background: rgba(184,137,58,0.1); }
-.rc-onb-intro__ex:active { transform: scale(.99); }
+/* Onboarding intro bubble — Claude iOS app pattern: kısa hi + kısa body
+   + örnek chip'ler (yatay scroll). Composer altında kaybolma yok. */
+.rc-onb-intro__body { font-size: 13px; line-height: 1.45; color: var(--muted); margin-bottom: 10px; }
+.rc-onb-intro__chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.rc-onb-intro__chip { background: var(--surface); border: 1px solid var(--hairline); color: var(--ink); font: 500 12.5px/1 'Inter',sans-serif; font-family: inherit; padding: 8px 12px; border-radius: 99px; cursor: pointer; transition: border-color .15s, background .15s; }
+.rc-onb-intro__chip:hover { border-color: var(--gold,#B8893A); background: color-mix(in srgb,var(--gold,#B8893A) 8%,var(--surface)); }
+.rc-onb-intro__chip:active { transform: scale(.97); }
 
 /* Onboarding checklist — empty-home progress kartı. 3 adım tamamlanınca
    kart kaybolur, kullanıcı Reader Claud akışına geçer. */
@@ -1382,14 +1386,19 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 .rc-plan__cta:hover:not(:disabled){background:rgba(232,218,198,0.85)}
 .rc-plan__cta:active{transform:scale(.98)}
 .rc-plan__cta:disabled{cursor:default;opacity:.85}
-#rc-drawer-sheet{position:fixed;inset:0;z-index:9998;display:flex;align-items:flex-end;justify-content:center;animation:rcUpIn .25s ease}
-#rc-drawer-sheet .rc-ds__backdrop{position:absolute;inset:0;background:rgba(15,12,8,0.55);cursor:pointer}
-#rc-drawer-sheet .rc-ds__sheet{position:relative;background:var(--surface);width:min(520px,calc(100vw - 16px));max-height:calc(100vh - 60px);overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);box-shadow:0 -16px 48px rgba(0,0,0,0.28);animation:rcUpSlide .3s cubic-bezier(.2,.8,.2,1)}
-@media(min-width:640px){#rc-drawer-sheet{align-items:center}#rc-drawer-sheet .rc-ds__sheet{border-radius:20px}}
-#rc-drawer-sheet .rc-ds__close{position:absolute;top:10px;right:12px;background:none;border:0;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;padding:4px 8px;font-family:inherit}
-#rc-drawer-sheet .rc-ds__close:hover{color:var(--ink)}
-#rc-drawer-sheet .rc-ds__head{margin-bottom:14px}
-#rc-drawer-sheet .rc-ds__title{font:600 16px/1.3 'Inter',system-ui,sans-serif;color:var(--ink)}
+/* Sheet → Sayfa: tüm ikincil ekranlar tam-ekran sayfa olarak render edilir.
+   pushState ile gerçek route. Composer/hero ana sohbete özel (body.rc-page-active
+   kapatır). iOS swipe-back native çalışır çünkü gerçek history entry'si var. */
+#rc-drawer-sheet{position:fixed;inset:0;z-index:9998;background:var(--bg);display:flex;flex-direction:column;animation:rcPageIn .18s ease-out}
+#rc-drawer-sheet .rc-ds__backdrop{display:none}
+#rc-drawer-sheet .rc-ds__sheet{position:relative;background:var(--bg);width:100%;height:100%;max-height:none;overflow-y:auto;border-radius:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 16px);box-shadow:none;animation:none;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch}
+#rc-drawer-sheet .rc-ds__head{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--hairline);padding:10px 14px;margin-bottom:0;display:flex;align-items:center;gap:10px;min-height:44px}
+#rc-drawer-sheet .rc-ds__close{position:static;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:none;border:0;font-size:0;color:var(--ink);cursor:pointer;line-height:1;padding:0;font-family:inherit;border-radius:8px;flex:0 0 36px;order:-1}
+#rc-drawer-sheet .rc-ds__close:hover{background:var(--surface)}
+#rc-drawer-sheet .rc-ds__close::before{content:'‹';font-size:28px;line-height:1;margin-top:-2px}
+#rc-drawer-sheet .rc-ds__title{font:600 17px/1.3 'Inter',system-ui,sans-serif;color:var(--ink);flex:1}
+#rc-drawer-sheet .rc-ds__body{padding:16px 16px 24px;flex:1}
+@keyframes rcPageIn{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
 #rc-drawer-sheet .rc-ds__loading{padding:24px;text-align:center;color:var(--muted);font:500 13px 'Inter',sans-serif}
 #rc-drawer-sheet .rc-rep__section{margin-bottom:16px}
 #rc-drawer-sheet .rc-rep__section:last-child{margin-bottom:0}
@@ -3701,24 +3710,98 @@ window._rcRelTime = function (iso) {
 // Shared drawer sheet primitives — reused by Raporlar, Müşteriler,
 // Reader Claud sheets. Bottom-aligned on mobile, centered on desktop,
 // backdrop dismisses, ESC closes. Sheet contents are filled by caller.
+/* Recla.Router — sheet'leri gerçek route'lara bağlar. pushState, popstate,
+   derin link. _reclaOpenSheet artık bir sayfa açar (tam ekran), URL pusher.
+   close() history.back() yapar → iOS swipe-back native çalışır. */
+const KIND_TO_PATH = {
+  approvals: "/onay",
+  customers: "/musteriler",
+  reports: "/raporlar",
+  systems: "/sistemler",
+  "wa-link": "/whatsapp",
+  help: "/yardim",
+  settings: "/ayarlar",
+  admin: "/admin",
+  robots: "/reader-claud",
+  upgrade: "/plan",
+  auth: "/auth",
+};
+const PATH_TO_OPENER = {
+  "/onay": () => typeof showApprovalsSheet === "function" && showApprovalsSheet(),
+  "/musteriler": () => typeof showCustomersSheet === "function" && showCustomersSheet(),
+  "/raporlar": () => typeof showReportsSheet === "function" && showReportsSheet(),
+  "/sistemler": () => typeof showSystemsSheet === "function" && showSystemsSheet(),
+  "/whatsapp": () => typeof showWaLinkSheet === "function" && showWaLinkSheet(),
+  "/yardim": () => typeof showHelpSheet === "function" && showHelpSheet(),
+  "/ayarlar": () => typeof showSettingsSheet === "function" && showSettingsSheet(),
+  "/admin": () => typeof showAdminSheet === "function" && showAdminSheet(),
+  "/reader-claud": () => typeof showRobotsSheet === "function" && showRobotsSheet(),
+};
+window.RECLA = Object.assign(window.RECLA || {}, {
+  router: {
+    navigate(path, { replace = false } = {}){
+      try { history[replace ? "replaceState" : "pushState"]({ reclaRoute: path }, "", path); } catch (_) {}
+      window.RECLA.router._render(path);
+    },
+    _render(path){
+      const cur = document.getElementById("rc-drawer-sheet");
+      if(cur) cur.remove();
+      document.body.classList.remove("rc-page-active");
+      if(path && path !== "/" && PATH_TO_OPENER[path]){
+        document.body.classList.add("rc-page-active");
+        PATH_TO_OPENER[path]();
+      } else {
+        // Ana sohbet: composer + hero görünür, sheet yok.
+      }
+    },
+    _path(){ return location.pathname || "/"; },
+  },
+});
+window.addEventListener("popstate", () => {
+  // Geri tuşu / iOS swipe-back: mevcut sheet'i kapat, hedef route'u render et.
+  window.RECLA.router._render(location.pathname || "/");
+});
+// İlk açılışta URL'i dinleyip ilgili sayfayı aç.
+window.addEventListener("DOMContentLoaded", () => {
+  const p = location.pathname;
+  if(p && p !== "/" && PATH_TO_OPENER[p]){
+    // Owner login tamamlanana kadar bekle; opener tarafı zaten owner check yapıyor.
+    setTimeout(() => { try { window.RECLA.router._render(p); } catch (_) {} }, 600);
+  }
+});
+
 function _reclaOpenSheet(title, contentHtml, opts){
   const existing = document.getElementById("rc-drawer-sheet");
   if(existing) existing.remove();
+  const kind = opts?.kind || '';
+  const path = KIND_TO_PATH[kind];
+  // pushState — eğer şu an URL bu route değilse history'ye ekle.
+  // popstate ile gelmişsek (router._render) tekrar push etme: state işaretle.
+  const fromRouter = !!opts?._fromRouter;
+  if(path && !fromRouter && location.pathname !== path){
+    try { history.pushState({ reclaRoute: path }, "", path); } catch (_) {}
+  }
+  document.body.classList.add("rc-page-active");
   const wrap = document.createElement("div");
   wrap.id = "rc-drawer-sheet";
-  wrap.dataset.sheetKind = opts?.kind || '';
+  wrap.dataset.sheetKind = kind;
   wrap.innerHTML = `
-    <div class="rc-ds__backdrop" data-close></div>
     <div class="rc-ds__sheet" role="dialog">
-      <button class="rc-ds__close" data-close aria-label="Kapat">×</button>
-      <div class="rc-ds__head"><div class="rc-ds__title">${title}</div></div>
+      <div class="rc-ds__head">
+        <button class="rc-ds__close" data-close aria-label="Geri">×</button>
+        <div class="rc-ds__title">${title}</div>
+      </div>
       <div class="rc-ds__body">${contentHtml}</div>
     </div>
   `;
   document.body.appendChild(wrap);
   const close = () => {
+    // Eğer route'lu sayfaysa history.back tetikle — popstate render'ı yapacak.
+    if(path && location.pathname === path){
+      try { history.back(); return; } catch (_) {}
+    }
     wrap.remove();
-    // PWA bottom nav active state'i 'home'a geri al (sheet kapandı)
+    document.body.classList.remove("rc-page-active");
     try {
       document.querySelectorAll('#rc-bottomnav [data-bnav]').forEach(b => {
         b.classList.toggle('is-active', b.dataset.bnav === 'home');
@@ -3728,9 +3811,7 @@ function _reclaOpenSheet(title, contentHtml, opts){
   wrap.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", close));
   document.addEventListener("keydown", function esc(e){ if(e.key === "Escape"){ close(); document.removeEventListener("keydown", esc); } });
   if(opts?.onMount) opts.onMount(wrap);
-  // Bottom nav sync: hangi sheet açıldıysa o buton aktif
   try {
-    const kind = opts?.kind;
     if (kind) {
       document.querySelectorAll('#rc-bottomnav [data-bnav]').forEach(b => {
         b.classList.toggle('is-active', b.dataset.bnav === kind);
@@ -8574,15 +8655,12 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               const intro = document.createElement('div');
               intro.className = 'rc-bub rc-a rc-welcome rc-onb-intro';
               intro.innerHTML = `
-                <div class="rc-welcome__hi">Selam — ben <b>Recla</b>. İşletmenin satış robotuyum, beraber büyütürüz.</div>
-                <div class="rc-onb-intro__body">
-                  Tek satır: <b>ne ve kime satıyor?</b> Reader Claud (beynim) işine özel bir plan kurar — sektör, ICP, kanal stratejisi, ilk hafta günlük operasyon, beklenen sonuç. Plan onaylanınca çalışmaya başlarım.
-                </div>
-                <div class="rc-onb-intro__examples">
-                  <div class="rc-onb-intro__ex-title">Örnekler (tıkla, kendine uyarla):</div>
-                  <button class="rc-onb-intro__ex" type="button" data-prefill="Teknopark'ta yazılım firmam var, esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum.">• <i>"Teknopark'ta yazılım firmam var, esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum."</i></button>
-                  <button class="rc-onb-intro__ex" type="button" data-prefill="Kadıköy'de tavukçuyum, evlere doğal tavuk satıyorum, müşteriler WhatsApp'tan yazıyor.">• <i>"Kadıköy'de tavukçuyum, evlere doğal tavuk satıyorum, müşteriler WhatsApp'tan yazıyor."</i></button>
-                  <button class="rc-onb-intro__ex" type="button" data-prefill="Atkı bere şal üretimi yapıyorum, butik mağazalara toptan satıyorum, mail listesi var.">• <i>"Atkı bere şal üretimi yapıyorum, butik mağazalara toptan satıyorum, mail listesi var."</i></button>
+                <div class="rc-welcome__hi">Selam — ben <b>Recla</b>.</div>
+                <div class="rc-onb-intro__body">İşine özel satış planı kurarım. Tek satır iş tanımıyla başlayalım.</div>
+                <div class="rc-onb-intro__chips">
+                  <button class="rc-onb-intro__chip" type="button" data-prefill="Teknopark'ta yazılım firmam var, esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum.">💻 Web ajansı</button>
+                  <button class="rc-onb-intro__chip" type="button" data-prefill="Kadıköy'de tavukçuyum, evlere doğal tavuk satıyorum, müşteriler WhatsApp'tan yazıyor.">🐔 Tavukçu</button>
+                  <button class="rc-onb-intro__chip" type="button" data-prefill="Atkı bere şal üretimi yapıyorum, butik mağazalara toptan satıyorum, mail listesi var.">🧣 Atkı/Bere</button>
                 </div>
               `;
               stream2.appendChild(intro);
