@@ -1025,6 +1025,10 @@ html.rc-standalone body{background:var(--bg)}
 .rc-welcome__bg b { color: var(--gold); font-weight: 700; }
 .rc-welcome__bg-cta { background: var(--gold); color: #fff; border: 0; font: 700 11px/1 'Inter',sans-serif; font-family: inherit; padding: 4px 8px; border-radius: 5px; cursor: pointer; margin-left: 2px; vertical-align: baseline; }
 .rc-welcome__bg-cta:hover { background: color-mix(in srgb, var(--gold) 80%, #000); }
+.rc-welcome__reach { font: 500 12px/1.4 'Inter',sans-serif; color: var(--ink); background: var(--surface); border: 1px solid var(--hairline); border-radius: 8px; padding: 7px 10px; margin-bottom: 10px; font-variant-numeric: tabular-nums; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.rc-welcome__reach b { color: var(--gold); font-weight: 700; }
+.rc-welcome__reach-cta { background: none; border: 1px solid var(--hairline-2); color: var(--muted); font: 600 10.5px/1 'Inter',sans-serif; font-family: inherit; padding: 4px 8px; border-radius: 5px; cursor: pointer; margin-left: auto; }
+.rc-welcome__reach-cta:hover { color: var(--gold); border-color: var(--gold); }
 .rc-welcome__pace { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; padding: 9px 11px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 9px; width: 100%; text-align: left; cursor: pointer; font-family: inherit; color: inherit; transition: border-color .15s, background .15s; }
 .rc-welcome__pace:hover { border-color: var(--gold,#B8893A); background: color-mix(in srgb,var(--gold,#B8893A) 6%,var(--surface)); }
 .rc-welcome__pace-cta { color: var(--gold,#B8893A); font-weight: 700; }
@@ -8691,6 +8695,28 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                   bgActivityHtml = `<div class="rc-welcome__bg">⚡ Son 24 saatte Recla: ${bits.join(' · ')}${pendingExtra}</div>`;
                 }
               } catch (_) { /* bgActivity best-effort */ }
+              // Reach özet chip — kompakt günlük cap durumu (bağlı kanallar)
+              let reachChipHtml = '';
+              try {
+                const { data: { session } } = await sb3.auth.getSession();
+                const supaUrl = localStorage.getItem('recla.supabase_url');
+                const supaKey = localStorage.getItem('recla.supabase_anon_key');
+                if (session && supaUrl && supaKey) {
+                  const reachResp = await fetch(`${supaUrl.replace(/\/$/,'')}/functions/v1/claude-proxy/owner/reach`, {
+                    headers: { 'Authorization': `Bearer ${session.access_token}`, 'apikey': supaKey },
+                  });
+                  if (reachResp.ok) {
+                    const reachData = await reachResp.json();
+                    const icons = { email: '✉', whatsapp: '💬', instagram: '📷' };
+                    const chips = (reachData.channels || []).filter(c => c.status === 'active').map(c =>
+                      `${icons[c.type]}<b>${c.today_sent}</b>/${c.cap_per_day}`
+                    );
+                    if (chips.length > 0) {
+                      reachChipHtml = `<div class="rc-welcome__reach">📡 Reach: ${chips.join(' · ')} <button class="rc-welcome__reach-cta" data-go-reach type="button">detay →</button></div>`;
+                    }
+                  }
+                }
+              } catch (_) { /* reach best-effort */ }
               // Funnel mini görselleştirme — 4 aşama.
               if (Array.isArray(allLeads) && allLeads.length >= 3) {
                 const buckets = {};
@@ -8772,6 +8798,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               <div class="rc-welcome__hi">${greetName}. <b>${biz.replace(/[<>&]/g,'')}</b> için bugün ne yapalım?</div>
               ${sysSwitcherHtml}
               ${bgActivityHtml}
+              ${reachChipHtml}
               ${weeklySummary}
               ${paceHtml}
               ${pipelineHtml}
@@ -8899,6 +8926,15 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             welcome.querySelector('[data-go-pending]')?.addEventListener('click', (e) => {
               e.stopPropagation();
               if (typeof showApprovalsSheet === 'function') showApprovalsSheet();
+            });
+            // Reach detayına git — Settings sheet → Reach bölümü
+            welcome.querySelector('[data-go-reach]')?.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (typeof showSettingsSheet === 'function') showSettingsSheet();
+              setTimeout(() => {
+                const reachGrp = document.getElementById('rc-reach-group');
+                reachGrp?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 350);
             });
             // Empty hot states CTA — kullanıcı aksiyona zorlanır.
             welcome.querySelector('[data-followup-empty]')?.addEventListener('click', () => {
