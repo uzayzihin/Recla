@@ -6379,6 +6379,8 @@ async function showSettingsSheet(){
                 <button class="rc-set__chan-toggle" data-chan-toggle="${esc(row.id)}" data-active="${active ? '1' : '0'}">${active ? 'Pasifleştir' : 'Aktifleştir'}</button>
               ` : ch.type === 'email' ? `
                 <button class="rc-set__chan-btn rc-set__chan-btn--pri" data-chan-bind="email">Gmail bağla</button>
+              ` : ch.type === 'instagram' ? `
+                <button class="rc-set__chan-btn rc-set__chan-btn--pri" data-chan-bind="instagram">IG bağla</button>
               ` : `
                 <button class="rc-set__chan-btn" disabled>Yakında</button>
               `}
@@ -6531,6 +6533,9 @@ async function showSettingsSheet(){
 
   body.querySelector('[data-chan-bind="email"]')?.addEventListener('click', () => {
     if (typeof startEmailBinding === 'function') startEmailBinding(sb);
+  });
+  body.querySelector('[data-chan-bind="instagram"]')?.addEventListener('click', () => {
+    if (typeof startInstagramBinding === 'function') startInstagramBinding(sb, owner);
   });
   body.querySelectorAll('[data-chan-upgrade]').forEach(b => {
     b.addEventListener('click', () => {
@@ -7423,6 +7428,95 @@ async function startEmailBinding(sb){
     rcToast("OAuth başlatılamadı: " + error.message, 'error');
   }
   // On success the browser navigates to Google; we never reach this point.
+}
+
+async function startInstagramBinding(sb, owner){
+  // Meta Graph API OAuth uzun süreç (App review + Page review).
+  // v1: Paste-in token akışı — kullanıcı kendi Meta Business Suite'inden
+  // page access token + IG business ID kopyalar buraya yapıştırır.
+  // İleride OAuth app onaylanırsa otomatik akış eklenir.
+  const existing = document.getElementById('rc-ig-bind');
+  if (existing) existing.remove();
+  const sysId = owner?.meta?.active_system_id || null;
+  const wrap = document.createElement('div');
+  wrap.id = 'rc-ig-bind';
+  wrap.innerHTML = `
+    <div class="rc-upreq__bd" data-close></div>
+    <div class="rc-upreq__sheet" role="dialog" aria-label="Instagram DM bağla">
+      <button class="rc-upreq__close" data-close aria-label="Kapat">×</button>
+      <div class="rc-upreq__title">📷 Instagram DM bağla</div>
+      <div class="rc-upreq__sub">Meta Business Suite üzerinden token bilgileri</div>
+      <div class="rc-upreq__lede">
+        1. <a href="https://business.facebook.com" target="_blank" rel="noopener">Meta Business Suite</a> aç<br>
+        2. Bağlı IG Business hesabını seç<br>
+        3. Sistem Kullanıcıları → Erişim Belirteci üret (instagram_basic + instagram_manage_messages + pages_messaging scope'ları)<br>
+        4. Aşağıya yapıştır
+      </div>
+      <label class="rc-upreq__lbl">Page Access Token (uzun string)</label>
+      <input class="rc-upreq__inp" data-f="token" placeholder="EAAB..." type="password" />
+      <label class="rc-upreq__lbl">IG Business ID (numerik)</label>
+      <input class="rc-upreq__inp" data-f="igid" placeholder="17841..." />
+      <label class="rc-upreq__lbl">IG kullanıcı adı (opsiyonel — görüntü için)</label>
+      <input class="rc-upreq__inp" data-f="handle" placeholder="@reclaapp" />
+      <div class="rc-upreq__row">
+        <button class="rc-upreq__cancel" data-close>Vazgeç</button>
+        <button class="rc-upreq__submit" data-submit>Bağla</button>
+      </div>
+      <div class="rc-upreq__err" data-err hidden></div>
+      <div class="rc-upreq__ok" data-ok hidden></div>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+  wrap.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', () => wrap.remove()));
+  const submitBtn = wrap.querySelector('[data-submit]');
+  const errBox = wrap.querySelector('[data-err]');
+  const okBox = wrap.querySelector('[data-ok]');
+  submitBtn.addEventListener('click', async () => {
+    errBox.hidden = true;
+    const get = (k) => wrap.querySelector(`[data-f="${k}"]`).value.trim();
+    const token = get('token');
+    const igid = get('igid');
+    const handle = get('handle').replace(/^@/, '');
+    if (!token || !igid) {
+      errBox.textContent = 'Token ve IG Business ID zorunlu.';
+      errBox.hidden = false;
+      return;
+    }
+    submitBtn.disabled = true; submitBtn.textContent = 'Bağlanıyor…';
+    // Mevcut IG kanalı varsa system_id ile arama yapıp güncelle
+    let chanQ = sb.from('channels').select('id').eq('owner_id', owner.id).eq('type', 'instagram');
+    chanQ = sysId ? chanQ.eq('system_id', sysId) : chanQ.is('system_id', null);
+    const { data: existingChan } = await chanQ.maybeSingle();
+    const credentials = {
+      page_access_token: token,
+      ig_business_id: igid,
+      handle: handle || null,
+      granted_at: new Date().toISOString(),
+    };
+    let error;
+    if (existingChan?.id) {
+      ({ error } = await sb.from('channels').update({
+        status: 'connected', active: true,
+        identifier: handle || `IG ${igid}`,
+        credentials,
+      }).eq('id', existingChan.id));
+    } else {
+      ({ error } = await sb.from('channels').insert({
+        owner_id: owner.id, system_id: sysId,
+        type: 'instagram', status: 'connected', active: true,
+        identifier: handle || `IG ${igid}`, credentials,
+      }));
+    }
+    if (error) {
+      errBox.textContent = error.message;
+      errBox.hidden = false;
+      submitBtn.disabled = false; submitBtn.textContent = 'Bağla';
+      return;
+    }
+    okBox.textContent = '✓ Instagram DM bağlandı. Settings'i kapatıp yeniden açınca aktif görünür.';
+    okBox.hidden = false;
+    setTimeout(() => { wrap.remove(); if (typeof window.renderSettings === 'function') window.renderSettings(); }, 1400);
+  });
 }
 
 /* ---------- Composer ---------- */

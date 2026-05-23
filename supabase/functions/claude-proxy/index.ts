@@ -164,6 +164,39 @@ async function refreshGoogleAccessToken(refreshToken: string | null | undefined)
   return data?.access_token ?? null;
 }
 
+// Meta Graph API ile Instagram Business hesabından DM gönder.
+// channel.credentials: { page_access_token, ig_business_id }
+// to_igsid = lead'in IG scoped user ID (story reply / inbound mesajdan alınır)
+// İlk dokunuş için lead'in IG handle'ı ile API'den IGSID çekilemez —
+// önce lead messaging-window içinde olmalı veya story reply gerekir.
+// Pratik akış: lead Recla'ya cevap verince IGSID gelir, ardından 24sa
+// content window içinde free DM.
+async function sendInstagramDM(channel: any, toIgsid: string, text: string): Promise<{ ok: boolean; id?: string; error?: string }> {
+  const cred = (channel.credentials || {}) as any;
+  const token = cred.page_access_token;
+  const igBizId = cred.ig_business_id;
+  if (!token || !igBizId) return { ok: false, error: "page_access_token veya ig_business_id eksik" };
+  try {
+    const resp = await fetch(`https://graph.facebook.com/v21.0/${igBizId}/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        recipient: { id: toIgsid },
+        message: { text: text.slice(0, 1000) },
+        messaging_type: "RESPONSE", // 24sa pencere içi
+      }),
+    });
+    if (!resp.ok) {
+      const errTxt = await resp.text();
+      return { ok: false, error: `IG ${resp.status}: ${errTxt.slice(0, 200)}` };
+    }
+    const data = await resp.json();
+    return { ok: true, id: data?.message_id || null };
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
+}
+
 // 360dialog WABA v2 API ile WhatsApp text mesajı gönder.
 // D360_API_KEY env zorunlu. to = E.164 formatında (+90...). Başarılıysa
 // provider message_id döner; başarısızsa null + console error.
@@ -2265,6 +2298,103 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
   return { batch_id: batch.id, channel: "email", sent, errors };
 }
 
+// Instagram DM batch dispatcher — Reach cap'i ile uyumlu.
+// Lead'in IGSID'si messages.meta.from_igsid'de tutulur (inbound geldiğinde
+// kayıt edilir). İlk dokunuş için sahip IGSID elle girmiş olmalı veya
+// önce manuel mesajlaşma başlatılmalı (Meta 24sa rule).
+async function dispatchInstagramBatch(admin: any, batch: any, channel: any, owner: any) {
+  if (!channel.active || channel.status !== "connected") {
+    return { batch_id: batch.id, channel: "instagram", sent: 0, errors: ["IG kanalı bağlı/aktif değil"] };
+  }
+  // Reach cap (IG tier'lar)
+  const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+  const chCreatedAt = new Date(channel.created_at || Date.now());
+  const daysActive = Math.max(0, Math.floor((Date.now() - chCreatedAt.getTime()) / 86400000));
+  let baseCap = 20; // ig fresh
+  if (daysActive >= 90) baseCap = 200;
+  else if (daysActive >= 30) baseCap = 100;
+  else if (daysActive >= 7) baseCap = 50;
+  const thirtyDayAgo = new Date(Date.now() - 30 * 86400 * 1000).toISOString();
+  const [{ count: monthSent }, { data: monthIn }, { count: todaySent }] = await Promise.all([
+    admin.from("messages").select("id", { count: "exact", head: true })
+      .eq("owner_id", owner.id).eq("channel_id", channel.id).eq("direction", "out")
+      .eq("status", "sent").gte("sent_at", thirtyDayAgo),
+    admin.from("messages").select("id")
+      .eq("owner_id", owner.id).eq("channel_id", channel.id).eq("direction", "in")
+      .gte("created_at", thirtyDayAgo),
+    admin.from("messages").select("id", { count: "exact", head: true })
+      .eq("owner_id", owner.id).eq("channel_id", channel.id).eq("direction", "out")
+      .eq("status", "sent").gte("sent_at", todayStart.toISOString()),
+  ]);
+  let dailyCap = baseCap;
+  if (monthSent && monthSent > 0) {
+    const replyRate = ((monthIn?.length || 0) / monthSent) * 100;
+    if (replyRate >= 50) dailyCap = Math.round(baseCap * 1.5);
+    else if (replyRate >= 30) dailyCap = Math.round(baseCap * 1.3);
+  }
+  let dailyRemaining = Math.max(0, dailyCap - (todaySent || 0));
+
+  const { data: links } = await admin.from("batch_leads")
+    .select("lead_id").eq("batch_id", batch.id);
+  let sent = 0;
+  const errors: string[] = [];
+  let capReachedCount = 0;
+  let noIgsidCount = 0;
+
+  for (const link of (links || [])) {
+    if (dailyRemaining <= 0) {
+      capReachedCount++;
+      await admin.from("messages")
+        .update({ status: "queued", error: `Reach cap (${dailyCap}/gün) doldu — yarın denenecek` })
+        .eq("batch_id", batch.id).eq("lead_id", link.lead_id).eq("direction", "out").neq("status", "sent");
+      continue;
+    }
+    const { data: lead } = await admin.from("leads")
+      .select("id, business_name, ig_handle, raw, meta").eq("id", link.lead_id).maybeSingle();
+    if (!lead) { errors.push(`lead ${link.lead_id}: bulunamadı`); continue; }
+    // IGSID lead.meta.igsid içinde veya messages.meta.from_igsid'den çek
+    let igsid = lead.meta?.igsid || null;
+    if (!igsid) {
+      const { data: lastIn } = await admin.from("messages")
+        .select("meta").eq("lead_id", lead.id).eq("direction", "in")
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      igsid = lastIn?.meta?.from_igsid || null;
+    }
+    if (!igsid) {
+      noIgsidCount++;
+      errors.push(`${lead.business_name}: IGSID yok — lead önce mesajlaşmalı (Meta 24sa pencere)`);
+      continue;
+    }
+    const { data: msg } = await admin.from("messages")
+      .select("id, content, status")
+      .eq("batch_id", batch.id).eq("lead_id", link.lead_id).eq("direction", "out").maybeSingle();
+    if (!msg) { errors.push(`${lead.business_name}: draft yok`); continue; }
+    if (msg.status === "sent") continue;
+    if (msg.status === "failed") continue;
+
+    const resp = await sendInstagramDM(channel, igsid, msg.content);
+    if (!resp.ok) {
+      errors.push(`${lead.business_name}: ${resp.error}`);
+      continue;
+    }
+    await admin.from("messages").update({
+      status: "sent",
+      provider_message_id: resp.id,
+      sent_at: new Date().toISOString(),
+    }).eq("id", msg.id);
+    await admin.from("leads").update({ status: "reached" }).eq("id", lead.id);
+    sent++;
+    dailyRemaining--;
+  }
+  if (capReachedCount > 0) {
+    errors.push(`Recla Reach IG günlük cap doldu (${dailyCap}). ${capReachedCount} mesaj yarına ertelendi.`);
+  }
+  if (noIgsidCount > 0) {
+    errors.push(`${noIgsidCount} lead için IGSID yok — Meta first-message rule: lead önce DM atmalı.`);
+  }
+  return { batch_id: batch.id, channel: "instagram", sent, errors, cap: dailyCap };
+}
+
 async function dispatchBatchById(admin: any, owner: any, batch: any, n8nBase: string | null) {
   await admin.from("batches")
     .update({ status: "approved", approved_at: new Date().toISOString() })
@@ -2280,6 +2410,7 @@ async function dispatchBatchById(admin: any, owner: any, batch: any, n8nBase: st
 
   if (!channel) return dispatchWhatsAppBatch(batch, n8nBase);
   if (channel.type === "email") return dispatchEmailBatch(admin, batch, channel, owner);
+  if (channel.type === "instagram") return dispatchInstagramBatch(admin, batch, channel, owner);
   if (channel.type === "whatsapp") return dispatchWhatsAppBatch(batch, n8nBase);
   return { batch_id: batch.id, channel: channel.type, sent: 0, errors: [`${channel.type} dispatch henüz wired değil`] };
 }
@@ -2835,6 +2966,8 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
     await admin.from("leads").update({ status: "replied" }).eq("id", leadId);
   }
 
+  const inboundMeta: Record<string, any> = {};
+  if (channelType === "instagram" && contact) inboundMeta.from_igsid = contact;
   const { error: msgErr } = await admin.from("messages").insert({
     owner_id: ownerId,
     system_id: inboundSysId,
@@ -2844,6 +2977,7 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
     content: text,
     status: "delivered",
     provider_message_id: providerMsgId,
+    meta: Object.keys(inboundMeta).length ? inboundMeta : null,
   });
   if (msgErr) return err(`message insert failed: ${msgErr.message}`, 500);
 
