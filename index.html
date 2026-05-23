@@ -7754,7 +7754,7 @@ async function startInstagramBinding(sb, owner){
       submitBtn.disabled = false; submitBtn.textContent = 'Bağla';
       return;
     }
-    okBox.textContent = '✓ Instagram DM bağlandı. Settings'i kapatıp yeniden açınca aktif görünür.';
+    okBox.textContent = "✓ Instagram DM bağlandı. Settings'i kapatıp yeniden açınca aktif görünür.";
     okBox.hidden = false;
     setTimeout(() => { wrap.remove(); if (typeof window.renderSettings === 'function') window.renderSettings(); }, 1400);
   });
