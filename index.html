@@ -1704,6 +1704,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-ld__textarea{min-height:80px;resize:vertical;font-family:inherit;line-height:1.45}
 #rc-drawer-sheet .rc-ld__manual{display:flex;flex-direction:column;gap:7px;padding:9px;background:color-mix(in srgb,var(--gold,#B8893A) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--gold,#B8893A) 30%,transparent);border-radius:9px;margin-top:5px}
 #rc-drawer-sheet .rc-ld__manual-ta{min-height:90px;background:var(--bg)}
+#rc-drawer-sheet .rc-ld__manual-chan{font:600 12.5px/1.3 'Inter',sans-serif}
 #rc-drawer-sheet .rc-ld__manual-send{align-self:flex-end;background:var(--gold,#B8893A);color:#fff;border:0;font:700 13px 'Inter',sans-serif;font-family:inherit;padding:8px 18px;border-radius:8px;cursor:pointer}
 #rc-drawer-sheet .rc-ld__manual-send:hover:not(:disabled){background:color-mix(in srgb,var(--gold,#B8893A) 85%,#000)}
 #rc-drawer-sheet .rc-ld__manual-send:disabled{opacity:.6;cursor:wait}
@@ -4951,12 +4952,17 @@ async function showCustomersSheet(opts){
         ` : ''}
         <button class="rc-ld__delete" data-lead-delete>🗑 Bu lead'i sil</button>
       </div>
-      ${lead.email ? `
+      ${(lead.email || lead.phone || lead.whatsapp) ? `
         <div class="rc-ld__section-title">✍ Şimdi yaz ve gönder</div>
         <div class="rc-ld__manual">
-          <textarea class="rc-cust__input rc-ld__textarea rc-ld__manual-ta" data-manual-content placeholder="Direkt yaz, Recla onay kuyruğu olmadan bu lead'in mailine gönder.&#10;İlk satır 'Subject: ...' ise konu satırı olur."></textarea>
+          <select class="rc-cust__input rc-ld__manual-chan" data-manual-channel>
+            ${lead.email ? `<option value="email">✉ Email — ${esc(lead.email)}</option>` : ''}
+            ${(lead.whatsapp || lead.phone) ? `<option value="whatsapp">💬 WhatsApp — ${esc(lead.whatsapp || lead.phone)}</option>` : ''}
+            <option value="instagram">📷 Instagram DM (lead önceden mesaj attıysa)</option>
+          </select>
+          <textarea class="rc-cust__input rc-ld__textarea rc-ld__manual-ta" data-manual-content placeholder="Direkt yaz, Recla onay kuyruğu olmadan bu lead'e gönder.&#10;Email için ilk satır 'Subject: ...' ise konu satırı olur."></textarea>
           <button class="rc-ld__action rc-ld__manual-send" data-manual-send>📤 Gönder</button>
-          <div class="rc-ld__manual-meta">Bu lead'in mail adresi: <b>${esc(lead.email)}</b> · Gönderim Gmail kanalından çıkar.</div>
+          <div class="rc-ld__manual-meta">Kanal seç, mesajı yaz → Recla bağlı kanaldan gönderir. Onay kuyruğu yok, doğrudan.</div>
         </div>
       ` : ''}
       <div class="rc-ld__section-title">Not</div>
@@ -5165,9 +5171,12 @@ async function showCustomersSheet(opts){
     // Manuel mesaj — Recla onay kuyruğu olmadan direkt gönder
     body.querySelector('[data-manual-send]')?.addEventListener('click', async (e) => {
       const ta = body.querySelector('[data-manual-content]');
+      const channelSel = body.querySelector('[data-manual-channel]');
       const content = (ta?.value || '').trim();
+      const channel = channelSel?.value || 'email';
       if (!content) { rcToast('Mesaj boş.', 'error'); return; }
-      if (!confirm(`"${lead.business_name || lead.email}" lead'ine bu mesaj GÖNDERİLECEK (Recla onay kuyruğu yok). Devam?`)) return;
+      const chanLbl = { email: 'email', whatsapp: 'WhatsApp', instagram: 'Instagram DM' }[channel] || channel;
+      if (!confirm(`"${lead.business_name || lead.email || lead.phone}" lead'ine bu mesaj ${chanLbl} kanalından GÖNDERİLECEK (onay kuyruğu yok). Devam?`)) return;
       const btn = e.currentTarget;
       btn.disabled = true; btn.textContent = 'Gönderiliyor…';
       try {
@@ -5181,7 +5190,7 @@ async function showCustomersSheet(opts){
             'apikey': supaKey,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ lead_id: lead.id, content }),
+          body: JSON.stringify({ lead_id: lead.id, content, channel }),
         });
         const data = await resp.json();
         if (!resp.ok || data?.error) {

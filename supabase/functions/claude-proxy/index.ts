@@ -3895,32 +3895,39 @@ Deno.serve(async (req) => {
 
       const leadId = body?.lead_id;
       const content = (body?.content || "").toString().trim();
+      const reqChannel = (body?.channel || "email").toString().toLowerCase();
+      if (!["email", "whatsapp", "instagram"].includes(reqChannel)) {
+        return err("channel must be email|whatsapp|instagram", 400);
+      }
       if (!leadId || !content) return err("lead_id and content required", 400);
-      if (content.length > 4000) return err("content too long (max 4000)", 400);
+      const maxLen = reqChannel === "whatsapp" ? 4000 : (reqChannel === "instagram" ? 1000 : 4000);
+      if (content.length > maxLen) return err(`content too long (max ${maxLen})`, 400);
 
       const { data: lead } = await admin.from("leads")
-        .select("id, email, business_name, status")
+        .select("id, email, phone, whatsapp, business_name, status")
         .eq("id", leadId).eq("owner_id", o.id).maybeSingle();
       if (!lead) return err("lead not found", 404);
-      if (!lead.email) return err("lead'in email'i yok — manuel mailto link kullan", 400);
+      if (reqChannel === "email" && !lead.email) return err("lead'in email'i yok", 400);
+      if (reqChannel === "whatsapp" && !lead.whatsapp && !lead.phone) return err("lead'in WA numarası yok", 400);
+      // IG için IGSID gerekir, dispatcher zaten kontrol eder
 
       const sysId = (o as any)?.meta?.active_system_id || null;
       let channel: any = null;
       if (sysId) {
         const { data: sysCh } = await admin.from("channels")
-          .select("id, credentials, identifier, active, status, system_id")
-          .eq("owner_id", o.id).eq("type", "email").eq("system_id", sysId).maybeSingle();
+          .select("id, credentials, identifier, active, status, system_id, created_at")
+          .eq("owner_id", o.id).eq("type", reqChannel).eq("system_id", sysId).maybeSingle();
         channel = sysCh;
       }
       if (!channel) {
         const { data: legacyCh } = await admin.from("channels")
-          .select("id, credentials, identifier, active, status, system_id")
-          .eq("owner_id", o.id).eq("type", "email").is("system_id", null).maybeSingle();
+          .select("id, credentials, identifier, active, status, system_id, created_at")
+          .eq("owner_id", o.id).eq("type", reqChannel).is("system_id", null).maybeSingle();
         channel = legacyCh;
       }
-      if (!channel) return err("email kanalı yok — Ayarlar → Email bağla", 400);
+      if (!channel) return err(`${reqChannel} kanalı yok — Ayarlar → ${reqChannel} bağla`, 400);
       if (channel.status !== "connected" || channel.active === false) {
-        return err("email kanalı bağlı/aktif değil — Ayarlar'dan açın", 400);
+        return err(`${reqChannel} kanalı bağlı/aktif değil`, 400);
       }
 
       // Mini batch oluştur (sadece audit + dispatcher tutarlılığı için)
@@ -3928,7 +3935,7 @@ Deno.serve(async (req) => {
         owner_id: o.id,
         system_id: sysId,
         channel_id: channel.id,
-        name: `Manuel: ${(lead.business_name || lead.email).slice(0, 40)}`,
+        name: `Manuel ${reqChannel}: ${(lead.business_name || lead.email || lead.phone || "lead").slice(0, 40)}`,
         status: "awaiting_approval",
       }).select().single();
       if (batchErr || !batch) return err(`batch insert failed: ${batchErr?.message}`, 500);
@@ -3939,7 +3946,11 @@ Deno.serve(async (req) => {
         direction: "out", content, status: "drafted",
       });
 
-      const dispatchResult = await dispatchEmailBatch(admin, batch, channel, o);
+      let dispatchResult: any;
+      if (reqChannel === "email") dispatchResult = await dispatchEmailBatch(admin, batch, channel, o);
+      else if (reqChannel === "instagram") dispatchResult = await dispatchInstagramBatch(admin, batch, channel, o);
+      else if (reqChannel === "whatsapp") dispatchResult = await dispatchBatchById(admin, o, { ...batch, channel_id: channel.id }, null);
+      else dispatchResult = { sent: 0, errors: ["dispatcher yok"] };
       await admin.from("batches").update({
         status: "approved",
         approved_at: new Date().toISOString(),
