@@ -2120,13 +2120,54 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
     return { batch_id: batch.id, channel: "email", sent: 0, errors: ["access_token yok — yeniden bağlayın"] };
   }
 
+  // Recla Reach cap kontrolü — günlük cap aşıldıysa kalan mesajları
+  // skip et, sahibe bilgi ver.
+  const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+  const chCreatedAt = new Date(channel.created_at || Date.now());
+  const daysActive = Math.max(0, Math.floor((Date.now() - chCreatedAt.getTime()) / 86400000));
+  let baseCap = 30; // email fresh tier default
+  if (daysActive >= 180) baseCap = 500;
+  else if (daysActive >= 90) baseCap = 200;
+  else if (daysActive >= 30) baseCap = 100;
+  else if (daysActive >= 7) baseCap = 50;
+  // 30g cevap oranı bonus
+  const thirtyDayAgo = new Date(Date.now() - 30 * 86400 * 1000).toISOString();
+  const [{ count: monthSent }, { data: monthIn }, { count: todaySent }] = await Promise.all([
+    admin.from("messages").select("id", { count: "exact", head: true })
+      .eq("owner_id", owner.id).eq("channel_id", channel.id).eq("direction", "out")
+      .eq("status", "sent").gte("sent_at", thirtyDayAgo),
+    admin.from("messages").select("id")
+      .eq("owner_id", owner.id).eq("channel_id", channel.id).eq("direction", "in")
+      .gte("created_at", thirtyDayAgo),
+    admin.from("messages").select("id", { count: "exact", head: true })
+      .eq("owner_id", owner.id).eq("channel_id", channel.id).eq("direction", "out")
+      .eq("status", "sent").gte("sent_at", todayStart.toISOString()),
+  ]);
+  let dailyCap = baseCap;
+  if (monthSent && monthSent > 0) {
+    const replyRate = ((monthIn?.length || 0) / monthSent) * 100;
+    if (replyRate >= 50) dailyCap = Math.round(baseCap * 1.5);
+    else if (replyRate >= 30) dailyCap = Math.round(baseCap * 1.3);
+  }
+  let dailyRemaining = Math.max(0, dailyCap - (todaySent || 0));
+
   const { data: links } = await admin.from("batch_leads")
     .select("lead_id").eq("batch_id", batch.id);
 
   let sent = 0;
   const errors: string[] = [];
+  let capReachedCount = 0;
 
   for (const link of (links || [])) {
+    if (dailyRemaining <= 0) {
+      capReachedCount++;
+      // Capped mesajları 'queued' olarak işaretle → kullanıcı yarın
+      // re-approve edebilir, status sent değil queued olur (UI'da görünür)
+      await admin.from("messages")
+        .update({ status: "queued", error: `Reach cap (${dailyCap}/gün) doldu — yarın denenecek` })
+        .eq("batch_id", batch.id).eq("lead_id", link.lead_id).eq("direction", "out").neq("status", "sent");
+      continue;
+    }
     const { data: lead } = await admin.from("leads")
       .select("id, email, business_name")
       .eq("id", link.lead_id).maybeSingle();
@@ -2214,6 +2255,11 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
     }).eq("id", msg.id);
     await admin.from("leads").update({ status: "reached" }).eq("id", lead.id);
     sent++;
+    dailyRemaining--;
+  }
+
+  if (capReachedCount > 0) {
+    errors.push(`Recla Reach günlük cap doldu (${dailyCap} mesaj). ${capReachedCount} mesaj yarına ertelendi — Reach tier'ı yükseldikçe cap artar.`);
   }
 
   return { batch_id: batch.id, channel: "email", sent, errors };
@@ -2227,7 +2273,7 @@ async function dispatchBatchById(admin: any, owner: any, batch: any, n8nBase: st
   let channel: any = null;
   if (batch.channel_id) {
     const { data } = await admin.from("channels")
-      .select("id, type, identifier, credentials, active, status")
+      .select("id, type, identifier, credentials, active, status, created_at")
       .eq("id", batch.channel_id).maybeSingle();
     channel = data;
   }
