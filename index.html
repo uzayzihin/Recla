@@ -71,88 +71,100 @@
   @keyframes rcSlide { from { transform: translateX(-50%) translateY(-32px); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }
   /* Hide install banner once installed (standalone mode) */
   html.rc-standalone #rc-install { display: none; }
-  /* Bottom navigator — mobilde her zaman (PWA + tarayıcı), masaüstünde gizli.
-     Drawer kaldırılınca ana navigasyon bu. iOS safe-area aware. */
+  /* Bottom navigator — iPhone Claude/Apple Music tarzı tab bar.
+     5 simetrik tab, tek baseline, üstte hairline, active gold pip.
+     Mobil her zaman (PWA + tarayıcı), masaüstünde gizli. */
   .rc-bottomnav {
     display: none;
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
-    border-top: 1px solid var(--hairline);
-    padding: 4px 6px calc(env(safe-area-inset-bottom, 0px) + 4px);
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    border-top: 0.5px solid var(--hairline-2, var(--hairline));
+    padding: 8px 0 calc(env(safe-area-inset-bottom, 0px) + 8px);
     z-index: 90;
-    backdrop-filter: saturate(180%) blur(18px);
-    -webkit-backdrop-filter: saturate(180%) blur(18px);
-    gap: 2px;
+    backdrop-filter: saturate(180%) blur(22px);
+    -webkit-backdrop-filter: saturate(180%) blur(22px);
+    align-items: flex-start;
+    justify-content: space-around;
   }
   @media (max-width: 720px) { .rc-bottomnav { display: flex; } }
   body.rc-page-active .rc-bottomnav { display: none; }
   @media (max-width: 720px) { body.rc-page-active .rc-bottomnav { display: flex; } }
   .rc-bnav__btn {
     flex: 1;
+    max-width: 84px;
     background: none;
     border: 0;
     color: var(--muted);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
-    padding: 8px 2px 6px;
-    font: 600 10.5px/1.1 'Inter', sans-serif;
+    justify-content: flex-start;
+    gap: 3px;
+    padding: 6px 2px 2px;
+    font: 500 10.5px/1.1 'Inter', sans-serif;
     cursor: pointer;
     border-radius: 10px;
     position: relative;
-    transition: color .15s, background .15s;
+    transition: color .15s;
     font-family: inherit;
     -webkit-tap-highlight-color: transparent;
+    min-height: 48px;
   }
   .rc-bnav__btn:hover { color: var(--ink); }
-  .rc-bnav__btn.is-active { color: var(--gold, #B8893A); }
+  .rc-bnav__btn.is-active,
+  body[data-route="/"] .rc-bnav__btn[data-bnav="home"],
+  body[data-route="/musteriler"] .rc-bnav__btn[data-bnav="customers"],
+  body[data-route="/onay"] .rc-bnav__btn[data-bnav="approvals"],
+  body[data-route="/raporlar"] .rc-bnav__btn[data-bnav="reports"]{ color: var(--gold, #B8893A); }
+  body[data-route="/"] .rc-bnav__btn[data-bnav="home"]::before,
+  body[data-route="/musteriler"] .rc-bnav__btn[data-bnav="customers"]::before,
+  body[data-route="/onay"] .rc-bnav__btn[data-bnav="approvals"]::before,
+  body[data-route="/raporlar"] .rc-bnav__btn[data-bnav="reports"]::before { content: ''; position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 22px; height: 2px; background: var(--gold, #B8893A); border-radius: 0 0 2px 2px; }
   .rc-bnav__btn.is-active::before {
     content: '';
     position: absolute;
-    top: -4px;
+    top: -8px;
     left: 50%;
     transform: translateX(-50%);
-    width: 18px;
-    height: 3px;
+    width: 22px;
+    height: 2px;
     background: var(--gold, #B8893A);
-    border-radius: 0 0 3px 3px;
+    border-radius: 0 0 2px 2px;
   }
-  .rc-bnav__btn svg { width: 22px; height: 22px; stroke: currentColor; }
-  /* Merkez FAB — 'Sor' butonu, ortada altın daire */
+  .rc-bnav__btn svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.7; }
+  .rc-bnav__btn.is-active svg { stroke-width: 2; }
+  /* Merkez FAB — 'Sor' butonu, küçük altın daire ama yan tab'larla aynı baseline */
   .rc-bnav__btn--center { position: relative; }
   .rc-bnav__btn--center.is-active::before { display: none; }
   .rc-bnav__fab {
-    width: 46px;
-    height: 46px;
+    width: 32px;
+    height: 32px;
     background: var(--gold, #B8893A);
     color: #fff;
     border-radius: 50%;
     display: grid;
     place-items: center;
-    margin-top: -14px;
-    margin-bottom: 2px;
-    box-shadow: 0 6px 16px rgba(184,137,58,.32), 0 1px 2px rgba(184,137,58,.4);
+    margin-top: -2px;
+    margin-bottom: 1px;
+    box-shadow: 0 2px 6px rgba(184,137,58,.28);
     transition: transform .15s, box-shadow .15s;
   }
   .rc-bnav__btn--center:active .rc-bnav__fab {
-    transform: scale(.94);
-    box-shadow: 0 2px 6px rgba(184,137,58,.4);
+    transform: scale(.92);
   }
-  .rc-bnav__fab svg { width: 22px; height: 22px; stroke: #fff; }
-  .rc-bnav__btn--center.is-active .rc-bnav__fab { background: #1d6b3a; box-shadow: 0 4px 12px rgba(29,107,58,.32); }
+  .rc-bnav__fab svg { width: 18px; height: 18px; stroke: #fff; stroke-width: 2.4; }
+  .rc-bnav__btn--center.is-active .rc-bnav__fab { background: #1d6b3a; box-shadow: 0 2px 6px rgba(29,107,58,.32); }
   .rc-bnav__btn--center span:not(.rc-bnav__fab) {
     color: var(--gold, #B8893A);
-    font-weight: 700;
-    margin-top: -2px;
+    font-weight: 600;
   }
   .rc-bnav__pill {
     position: absolute;
-    top: 4px;
-    right: 18%;
+    top: 2px;
+    right: calc(50% - 18px);
     min-width: 16px;
     height: 16px;
     background: #c0392b;
@@ -12890,6 +12902,9 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     });
     const syncBnav = () => {
       const p = location.pathname || '/';
+      // body[data-route] — CSS attribute selector aktif buton + gold pip için.
+      // JS race yok, ne zaman çalışırsa o yansıtır.
+      document.body.dataset.route = p;
       const t = Object.entries(BNAV_TO_PATH).find(([_, v]) => v === p)?.[0] || 'home';
       bnav?.querySelectorAll('[data-bnav]').forEach(b => {
         b.classList.toggle('is-active', b.dataset.bnav === t);
