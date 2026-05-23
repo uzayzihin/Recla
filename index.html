@@ -282,6 +282,14 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg)}
 /* Universal: HTML hidden attribute her zaman gerçekten gizlemeli.
    Class-level display:flex/grid/block override etmesin. */
 [hidden]{display:none !important}
+/* Stripe success polling banner — checkout dönüşünde sticky kalır */
+#rc-stripe-success{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);max-width:calc(100vw - 24px);padding:10px 14px;border-radius:99px;font:600 12.5px/1.3 'Inter',sans-serif;display:flex;align-items:center;gap:8px;z-index:9999;box-shadow:0 6px 24px rgba(0,0,0,.22);animation:rcSlide .35s cubic-bezier(.2,.8,.2,1) both}
+#rc-stripe-success.is-pending{background:#1A1714;color:#F3EFE7}
+#rc-stripe-success.is-done{background:#1d6b3a;color:#fff}
+#rc-stripe-success .rc-stripe-success__icon{font-size:16px}
+#rc-stripe-success .rc-stripe-success__tick{opacity:.65;font-variant-numeric:tabular-nums;font-weight:500;margin-left:4px}
+#rc-stripe-success .rc-stripe-success__close{background:none;border:0;color:inherit;font:700 18px/1 'Inter',sans-serif;font-family:inherit;cursor:pointer;padding:0 4px;opacity:.7}
+#rc-stripe-success .rc-stripe-success__close:hover{opacity:1}
 body{
   font-family:'Inter', system-ui, -apple-system, sans-serif;
   font-size:15px;line-height:1.5;color:var(--ink);
@@ -9249,21 +9257,55 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   checkRoute();
   setTimeout(hydrate, 60);
 
-  // Stripe ödeme dönüşü: ?upgrade=success URL'i ile geldiğinde kullanıcıya
-  // bildirim göster, ardından plan güncellemesini görmek için 4 sn
-  // sonra yeniden hydrate et (webhook async olabilir, ufak gecikmeli).
+  // Stripe ödeme dönüşü: ?upgrade=success URL'i ile geldiğinde sticky
+  // banner + 3sn'de bir owners.plan poll → değişince banner kapanır.
+  // Webhook bazen 10-30sn gecikir; sahip plan'ın aktifleştiğini gerçek
+  // zamanlı görür.
   try {
     const params = new URLSearchParams(location.search);
     if (params.get('upgrade') === 'success') {
-      setTimeout(() => {
-        if (typeof window.rcToast === 'function') {
-          window.rcToast('Ödeme alındı, plan aktifleştiriliyor… birkaç saniye.', 'success', { duration: 6000 });
+      let banner = null;
+      const showBanner = (state) => {
+        if (!banner) {
+          banner = document.createElement('div');
+          banner.id = 'rc-stripe-success';
+          document.body.appendChild(banner);
         }
-      }, 400);
-      setTimeout(() => {
-        try { hydrate(); } catch (_) {}
-      }, 4000);
-      // URL'i temizle (history.replaceState — sayfa yenilemeden)
+        banner.className = state === 'done' ? 'is-done' : 'is-pending';
+        banner.innerHTML = state === 'done'
+          ? `<span class="rc-stripe-success__icon">🎉</span><span class="rc-stripe-success__msg">Plan aktifleştirildi! Yeni kanallar açıldı.</span><button class="rc-stripe-success__close" type="button">×</button>`
+          : `<span class="rc-stripe-success__icon">⏳</span><span class="rc-stripe-success__msg">Ödeme alındı, plan aktifleştiriliyor… <span class="rc-stripe-success__tick">${state === 'pending' ? '' : state}</span></span>`;
+        banner.querySelector('.rc-stripe-success__close')?.addEventListener('click', () => banner.remove());
+      };
+      showBanner('pending');
+      // 3sn'de bir owners.plan kontrol et — değiştiyse banner done
+      let polls = 0;
+      const checkInterval = setInterval(async () => {
+        polls++;
+        try {
+          const sb = window.RECLA?.supabase;
+          const o = window.RECLA?.owner;
+          if (sb && o?.id) {
+            const { data } = await sb.from('owners').select('plan, stripe_status').eq('id', o.id).maybeSingle();
+            if (data?.stripe_status === 'active' && data.plan && data.plan !== 'free') {
+              clearInterval(checkInterval);
+              if (window.RECLA?.owner) window.RECLA.owner.plan = data.plan;
+              showBanner('done');
+              // 4sn sonra otomatik kapan
+              setTimeout(() => banner?.remove(), 4500);
+              try { hydrate(); } catch (_) {}
+              return;
+            }
+          }
+        } catch (_) {}
+        if (polls >= 20) { // 60sn timeout
+          clearInterval(checkInterval);
+          if (banner) banner.querySelector('.rc-stripe-success__msg').textContent = 'Webhook gecikti, plan yine de işlendi. Sayfayı yenile veya iletişime geç.';
+        } else {
+          showBanner(`(${polls * 3}sn)`);
+        }
+      }, 3000);
+      // URL'i temizle
       try {
         params.delete('upgrade');
         const clean = location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash;
