@@ -3691,6 +3691,89 @@ Deno.serve(async (req) => {
       });
     }
 
+    // ---------------------------------------------------------------
+    // /scheduled/queued-retry — Reach cap aşıldığında 'queued' kalan
+    // mesajları yeni günle yeniden dene. Her gün 09:00'da fire eder.
+    // Aktif kanaldaki 'queued' mesajları bul → grouped by batch →
+    // dispatchEmailBatch yeniden çağır (cap kontrol içerde).
+    // ---------------------------------------------------------------
+    if (path === "scheduled" && segments[1] === "queued-retry") {
+      const cronSecret = Deno.env.get("CRON_SECRET");
+      const provided = req.headers.get("x-cron-secret");
+      if (!cronSecret) return err("CRON_SECRET env not configured", 503);
+      if (provided !== cronSecret) return err("invalid cron secret", 401);
+      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+
+      // 7 gün öncesinden bugüne queued mesajları topla (max 7 gün retry, ondan
+      // sonrası vazgeçilir → failed)
+      const sevenDaysAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
+      const { data: queuedMsgs } = await admin.from("messages")
+        .select("id, batch_id, owner_id, lead_id, channel_id, created_at")
+        .eq("status", "queued").eq("direction", "out")
+        .gte("created_at", sevenDaysAgo)
+        .limit(2000);
+
+      if (!queuedMsgs || queuedMsgs.length === 0) {
+        return json({ ok: true, retried_batches: 0, queued_count: 0 });
+      }
+
+      // 7+ gün önce queued olanlar → failed işaretle, vazgeç
+      const veryOld = new Date(Date.now() - 7 * 86400 * 1000);
+      const oldQueued = queuedMsgs.filter((m: any) => new Date(m.created_at) < veryOld);
+      if (oldQueued.length > 0) {
+        await admin.from("messages")
+          .update({ status: "failed", error: "7g sonra hala Reach cap dolu — abandoned" })
+          .in("id", oldQueued.map((m: any) => m.id));
+      }
+
+      // Geri kalanları batch'lere göre grupla
+      const byBatch: Record<string, any[]> = {};
+      for (const m of queuedMsgs) {
+        if (!m.batch_id) continue;
+        if (!byBatch[m.batch_id]) byBatch[m.batch_id] = [];
+        byBatch[m.batch_id].push(m);
+      }
+
+      let retriedBatches = 0;
+      let totalSent = 0;
+      const errors: string[] = [];
+
+      for (const [batchId, _msgs] of Object.entries(byBatch)) {
+        const { data: batch } = await admin.from("batches")
+          .select("id, owner_id, channel_id, status, system_id")
+          .eq("id", batchId).maybeSingle();
+        if (!batch || !batch.channel_id) continue;
+
+        const { data: channel } = await admin.from("channels")
+          .select("id, type, identifier, credentials, active, status, created_at")
+          .eq("id", batch.channel_id).maybeSingle();
+        if (!channel || channel.type !== "email") continue;
+
+        const { data: owner } = await admin.from("owners")
+          .select("id, business_name, product_photo_url")
+          .eq("id", batch.owner_id).maybeSingle();
+        if (!owner) continue;
+
+        // Queued → drafted yap ki dispatcher pick up etsin
+        await admin.from("messages")
+          .update({ status: "drafted", error: null })
+          .eq("batch_id", batchId).eq("status", "queued");
+
+        const result = await dispatchEmailBatch(admin, batch, channel, owner);
+        retriedBatches++;
+        totalSent += result.sent || 0;
+        if (result.errors?.length) errors.push(...result.errors);
+      }
+
+      return json({
+        ok: true,
+        retried_batches: retriedBatches,
+        total_sent: totalSent,
+        old_abandoned: oldQueued.length,
+        errors: errors.slice(0, 20),
+      });
+    }
+
     if (path === "scheduled" && segments[1] === "followup-scan") {
       const cronSecret = Deno.env.get("CRON_SECRET");
       const provided = req.headers.get("x-cron-secret");

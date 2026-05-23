@@ -1,0 +1,40 @@
+name: Recla queued-retry cron
+
+on:
+  schedule:
+    # Her gün 08:30 TR (05:30 UTC) — bir önceki günün Reach cap doluluğu
+    # nedeniyle 'queued' kalmış mesajları yeniden dene. Yeni günün cap'i
+    # ile dispatcher pick up eder. 7+ gün queued mesajlar 'failed'.
+    - cron: '30 5 * * *'
+  workflow_dispatch: {}
+
+jobs:
+  retry:
+    name: Queued messages retry
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: queued-retry
+      cancel-in-progress: true
+    steps:
+      - name: Hit /scheduled/queued-retry
+        env:
+          CRON_SECRET: ${{ secrets.RECLA_CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::RECLA_CRON_SECRET secret missing"
+            exit 1
+          fi
+          response=$(curl -sS -w "\n%{http_code}" -X POST \
+            "https://ksbxeauuxzcwsccfjgpc.supabase.co/functions/v1/claude-proxy/scheduled/queued-retry" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -H "Content-Type: application/json" \
+            -d "{}")
+          http_code=$(echo "$response" | tail -n1)
+          body=$(echo "$response" | sed '$d')
+          echo "HTTP $http_code"
+          echo "$body"
+          if [ "$http_code" != "200" ]; then
+            echo "::error::queued-retry returned non-200"
+            exit 1
+          fi
