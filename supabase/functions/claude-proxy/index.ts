@@ -3697,6 +3697,129 @@ Deno.serve(async (req) => {
     // Aktif kanaldaki 'queued' mesajları bul → grouped by batch →
     // dispatchEmailBatch yeniden çağır (cap kontrol içerde).
     // ---------------------------------------------------------------
+    // ---------------------------------------------------------------
+    // /scheduled/wa-morning-brief — sabah 09:00'da WA bağlı kullanıcılara
+    // günaydın brief'i atar. Aktif sistem-scope dünün özeti + bugünün
+    // sıcak lead'leri + onay bekleyenler.
+    // ---------------------------------------------------------------
+    if (path === "scheduled" && segments[1] === "wa-morning-brief") {
+      const cronSecret = Deno.env.get("CRON_SECRET");
+      const provided = req.headers.get("x-cron-secret");
+      if (!cronSecret) return err("CRON_SECRET env not configured", 503);
+      if (provided !== cronSecret) return err("invalid cron secret", 401);
+      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const dayAgo = new Date(Date.now() - 86400 * 1000).toISOString();
+      const { data: owners } = await admin.from("owners")
+        .select("id, whatsapp_phone, business_name, meta, settings")
+        .not("whatsapp_phone", "is", null)
+        .gte("last_active_at", new Date(Date.now() - 30 * 86400 * 1000).toISOString())
+        .limit(500);
+      let sentCount = 0;
+      const errors: string[] = [];
+      const nowHourTR = (new Date().getUTCHours() + 3) % 24;
+      for (const o of (owners || [])) {
+        const briefHour = (o as any)?.settings?.brief_hour_tr ?? 9;
+        // Bu saat kullanıcının tercih ettiği brief saati değilse atla
+        if (briefHour !== nowHourTR) continue;
+        const sysId = (o as any)?.meta?.active_system_id || null;
+        const scope = (q: any) => sysId ? q.or(`system_id.is.null,system_id.eq.${sysId}`) : q;
+        try {
+          const [{ count: newLeads }, { count: replied }, { count: pending }, { data: hotList }, { count: wonToday }] = await Promise.all([
+            scope(admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", o.id).gte("created_at", dayAgo)),
+            scope(admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", o.id).eq("status", "replied")),
+            scope(admin.from("batches").select("id", { count: "exact", head: true }).eq("owner_id", o.id).eq("status", "awaiting_approval")),
+            scope(admin.from("leads").select("short_id, business_name, score").eq("owner_id", o.id).gte("score", 80).order("score", { ascending: false }).limit(3)),
+            scope(admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", o.id).eq("status", "won").gte("updated_at", dayAgo)),
+          ]);
+          const greet = ["Günaydın", "Bugün de Recla aktif", "Yeni gün, yeni satış"][Math.floor(Math.random() * 3)];
+          const bits: string[] = [`☀ ${greet}.`];
+          bits.push("");
+          bits.push("📊 Son 24 saat:");
+          if (newLeads && newLeads > 0) bits.push(`  • ${newLeads} yeni lead`);
+          if (replied && replied > 0) bits.push(`  • ${replied} cevap bekliyor`);
+          if (pending && pending > 0) bits.push(`  • ${pending} batch onay bekliyor`);
+          if (wonToday && wonToday > 0) bits.push(`  • 🏆 ${wonToday} kazanıldı`);
+          if (!newLeads && !replied && !pending && !wonToday) bits.push("  Sessiz gece — yeni iş yok.");
+          if (hotList && hotList.length > 0) {
+            bits.push("");
+            bits.push("🔥 En sıcak 3:");
+            for (const l of hotList) bits.push(`  • #${l.short_id ?? "?"} ${l.business_name ?? "?"} (${l.score})`);
+          }
+          bits.push("");
+          bits.push("Komutlar: /lead /sıcak /rapor /bekleyenler /pwa");
+          const resp = await sendWhatsApp(o.whatsapp_phone, bits.join("\n"));
+          if (resp.ok) sentCount++;
+          else errors.push(`${o.business_name}: ${resp.error}`);
+        } catch (e) {
+          errors.push(`${o.business_name}: ${(e as Error).message}`);
+        }
+      }
+      return json({ ok: true, brief_sent: sentCount, eligible_owners: (owners || []).length, errors: errors.slice(0, 10) });
+    }
+
+    // ---------------------------------------------------------------
+    // /scheduled/wa-inbound-ping — her 15dk'da WA bağlı kullanıcılara
+    // yeni inbound cevap geldiyse anında bildirim atar. handleInbound
+    // veya gmail-poll messages.insert(direction='in') yapınca, henüz
+    // bildirim atılmamışsa (meta.wa_pinged false) WA'dan haber ver.
+    // ---------------------------------------------------------------
+    if (path === "scheduled" && segments[1] === "wa-inbound-ping") {
+      const cronSecret = Deno.env.get("CRON_SECRET");
+      const provided = req.headers.get("x-cron-secret");
+      if (!cronSecret) return err("CRON_SECRET env not configured", 503);
+      if (provided !== cronSecret) return err("invalid cron secret", 401);
+      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      // Son 1 saat içinde gelen + henüz WA ping atılmamış inbound mesajlar
+      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+      const { data: newInbound } = await admin.from("messages")
+        .select("id, owner_id, lead_id, content, created_at, meta, leads(short_id, business_name)")
+        .eq("direction", "in")
+        .gte("created_at", oneHourAgo)
+        .or("meta->>wa_pinged.is.null,meta->>wa_pinged.eq.false")
+        .limit(200);
+      if (!newInbound || newInbound.length === 0) {
+        return json({ ok: true, pings_sent: 0 });
+      }
+      // Owner başına grupla, WA bağlı olanlara tek mesaj
+      const byOwner: Record<string, any[]> = {};
+      for (const m of newInbound) {
+        if (!byOwner[m.owner_id]) byOwner[m.owner_id] = [];
+        byOwner[m.owner_id].push(m);
+      }
+      let pingsSent = 0;
+      for (const [ownerId, msgs] of Object.entries(byOwner)) {
+        const { data: o } = await admin.from("owners")
+          .select("whatsapp_phone, business_name").eq("id", ownerId).maybeSingle();
+        if (!o || !o.whatsapp_phone) {
+          // WA bağlı değil — sessiz ignore + mark pinged true
+          await admin.from("messages").update({ meta: { wa_pinged: true, wa_skipped: "no_wa" } })
+            .in("id", msgs.map((m: any) => m.id));
+          continue;
+        }
+        // Mesaj formatı: ilk 2 cevabı listele, fazlasını özetle
+        const bits: string[] = [`🔔 ${msgs.length} yeni cevap geldi:`, ""];
+        for (const m of msgs.slice(0, 3)) {
+          const leadName = m.leads?.business_name ?? "?";
+          const sid = m.leads?.short_id;
+          const snippet = String(m.content || "").slice(0, 100).replace(/\n/g, " ");
+          bits.push(`• ${sid ? `#${sid} ` : ""}${leadName}`);
+          bits.push(`  "${snippet}${m.content?.length > 100 ? "…" : ""}"`);
+        }
+        if (msgs.length > 3) bits.push(`  …+${msgs.length - 3} daha`);
+        bits.push("");
+        bits.push("/lead N · detay · /mesaj N \"...\" · cevapla");
+        try {
+          const resp = await sendWhatsApp(o.whatsapp_phone, bits.join("\n"));
+          if (resp.ok) {
+            pingsSent++;
+            await admin.from("messages").update({ meta: { wa_pinged: true, wa_pinged_at: new Date().toISOString() } })
+              .in("id", msgs.map((m: any) => m.id));
+          }
+        } catch (_) { /* skip */ }
+      }
+      return json({ ok: true, pings_sent: pingsSent, eligible_owners: Object.keys(byOwner).length });
+    }
+
     if (path === "scheduled" && segments[1] === "queued-retry") {
       const cronSecret = Deno.env.get("CRON_SECRET");
       const provided = req.headers.get("x-cron-secret");

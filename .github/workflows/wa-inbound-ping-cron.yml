@@ -1,0 +1,27 @@
+name: Recla WA inbound ping
+
+on:
+  schedule:
+    # Her 15dk'da yeni inbound cevapları WA bağlı kullanıcılara ping at.
+    # gmail-poll cron'u 15dk'da bir çekiyor; bu da onu takip eder.
+    - cron: '*/15 * * * *'
+  workflow_dispatch: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: wa-inbound-ping
+      cancel-in-progress: true
+    steps:
+      - name: Hit /scheduled/wa-inbound-ping
+        env:
+          CRON_SECRET: ${{ secrets.RECLA_CRON_SECRET }}
+        run: |
+          [ -z "$CRON_SECRET" ] && { echo "::error::RECLA_CRON_SECRET missing"; exit 1; }
+          curl -sS -X POST \
+            "https://ksbxeauuxzcwsccfjgpc.supabase.co/functions/v1/claude-proxy/scheduled/wa-inbound-ping" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -H "Content-Type: application/json" \
+            -d "{}" | head -200

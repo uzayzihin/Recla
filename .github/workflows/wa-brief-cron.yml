@@ -1,0 +1,29 @@
+name: Recla WA morning brief
+
+on:
+  schedule:
+    # Saat başında çalışır. Endpoint kullanıcının settings.brief_hour_tr
+    # ile şu anki TR saati eşleşiyorsa o kullanıcıya WA brief atar.
+    # Default 09:00 TR. Kullanıcılar Settings → Otomasyon'dan 07-12
+    # arası tercih edebilir.
+    - cron: '0 4-9 * * *'   # 04:00-09:00 UTC = 07:00-12:00 TR
+  workflow_dispatch: {}
+
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: wa-brief-${{ github.run_id }}
+      cancel-in-progress: false
+    steps:
+      - name: Hit /scheduled/wa-morning-brief
+        env:
+          CRON_SECRET: ${{ secrets.RECLA_CRON_SECRET }}
+        run: |
+          [ -z "$CRON_SECRET" ] && { echo "::error::RECLA_CRON_SECRET missing"; exit 1; }
+          curl -sS -X POST \
+            "https://ksbxeauuxzcwsccfjgpc.supabase.co/functions/v1/claude-proxy/scheduled/wa-morning-brief" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -H "Content-Type: application/json" \
+            -d "{}" | head -200
