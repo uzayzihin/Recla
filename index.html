@@ -71,22 +71,26 @@
   @keyframes rcSlide { from { transform: translateX(-50%) translateY(-32px); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }
   /* Hide install banner once installed (standalone mode) */
   html.rc-standalone #rc-install { display: none; }
-  /* Bottom navigator — PWA standalone'da görünür, Recla W'de gizli */
-  .rc-bottomnav { display: none; }
-  html.rc-standalone .rc-bottomnav {
-    display: flex;
+  /* Bottom navigator — mobilde her zaman (PWA + tarayıcı), masaüstünde gizli.
+     Drawer kaldırılınca ana navigasyon bu. iOS safe-area aware. */
+  .rc-bottomnav {
+    display: none;
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    background: var(--surface);
-    border-top: 1px solid var(--hairline-2);
-    padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 6px);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    border-top: 1px solid var(--hairline);
+    padding: 4px 6px calc(env(safe-area-inset-bottom, 0px) + 4px);
     z-index: 90;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    gap: 2px;
   }
-  html.rc-standalone .rc-bnav__btn {
+  @media (max-width: 720px) { .rc-bottomnav { display: flex; } }
+  body.rc-page-active .rc-bottomnav { display: none; }
+  @media (max-width: 720px) { body.rc-page-active .rc-bottomnav { display: flex; } }
+  .rc-bnav__btn {
     flex: 1;
     background: none;
     border: 0;
@@ -94,55 +98,58 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
-    padding: 7px 4px;
-    font: 600 10px/1 'Inter', sans-serif;
+    gap: 2px;
+    padding: 8px 2px 6px;
+    font: 600 10.5px/1.1 'Inter', sans-serif;
     cursor: pointer;
-    border-radius: 9px;
+    border-radius: 10px;
     position: relative;
-    transition: color .15s;
+    transition: color .15s, background .15s;
     font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
   }
-  html.rc-standalone .rc-bnav__btn:hover { color: var(--ink); }
-  html.rc-standalone .rc-bnav__btn.is-active { color: var(--gold, #B8893A); }
-  html.rc-standalone .rc-bnav__btn svg {
-    width: 22px;
-    height: 22px;
-    stroke: currentColor;
+  .rc-bnav__btn:hover { color: var(--ink); }
+  .rc-bnav__btn.is-active { color: var(--gold, #B8893A); }
+  .rc-bnav__btn.is-active::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 18px;
+    height: 3px;
+    background: var(--gold, #B8893A);
+    border-radius: 0 0 3px 3px;
   }
-  /* Merkez FAB — 'Sor' butonu */
-  html.rc-standalone .rc-bnav__btn--center {
-    position: relative;
-  }
-  html.rc-standalone .rc-bnav__fab {
-    width: 44px;
-    height: 44px;
+  .rc-bnav__btn svg { width: 22px; height: 22px; stroke: currentColor; }
+  /* Merkez FAB — 'Sor' butonu, ortada altın daire */
+  .rc-bnav__btn--center { position: relative; }
+  .rc-bnav__btn--center.is-active::before { display: none; }
+  .rc-bnav__fab {
+    width: 46px;
+    height: 46px;
     background: var(--gold, #B8893A);
     color: #fff;
     border-radius: 50%;
     display: grid;
     place-items: center;
-    margin-top: -10px;
-    box-shadow: 0 4px 12px rgba(184,137,58,.35);
+    margin-top: -14px;
+    margin-bottom: 2px;
+    box-shadow: 0 6px 16px rgba(184,137,58,.32), 0 1px 2px rgba(184,137,58,.4);
     transition: transform .15s, box-shadow .15s;
   }
-  html.rc-standalone .rc-bnav__btn--center:active .rc-bnav__fab {
-    transform: scale(.95);
+  .rc-bnav__btn--center:active .rc-bnav__fab {
+    transform: scale(.94);
     box-shadow: 0 2px 6px rgba(184,137,58,.4);
   }
-  html.rc-standalone .rc-bnav__fab svg {
-    width: 22px;
-    height: 22px;
-    stroke: #fff;
-  }
-  html.rc-standalone .rc-bnav__btn--center.is-active .rc-bnav__fab {
-    background: #1d6b3a;
-  }
-  html.rc-standalone .rc-bnav__btn--center span:not(.rc-bnav__fab) {
+  .rc-bnav__fab svg { width: 22px; height: 22px; stroke: #fff; }
+  .rc-bnav__btn--center.is-active .rc-bnav__fab { background: #1d6b3a; box-shadow: 0 4px 12px rgba(29,107,58,.32); }
+  .rc-bnav__btn--center span:not(.rc-bnav__fab) {
     color: var(--gold, #B8893A);
     font-weight: 700;
+    margin-top: -2px;
   }
-  html.rc-standalone .rc-bnav__pill {
+  .rc-bnav__pill {
     position: absolute;
     top: 4px;
     right: 18%;
@@ -155,9 +162,12 @@
     padding: 0 4px;
     box-shadow: 0 0 0 2px var(--surface);
   }
-  html.rc-standalone .rc-bnav__pill[hidden] { display: none; }
-  /* Composer ve stream'in altı bottom nav'i kaplamasın */
+  .rc-bnav__pill[hidden] { display: none; }
+  /* Composer üstüne bottom nav binmesin */
+  @media (max-width: 720px) { .rc-comp { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); } }
   html.rc-standalone .rc-comp { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); }
+  /* Tam-ekran sayfa açıkken sheet body de bottom nav altına gelmesin */
+  @media (max-width: 720px) { #rc-drawer-sheet .rc-ds__body { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); } }
   /* iOS overscroll bounce disable — sayfanın tamamı için */
   html.rc-standalone, html.rc-standalone body {
     overscroll-behavior-y: contain;
@@ -12843,74 +12853,68 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 </script>
 
 <script>
-  // ===== PWA install hint (browser-tab only, mobile only) =====
+  // ===== Bottom nav + PWA install hint =====
+  // Bottom nav her zaman (mobil tarayıcı + PWA standalone) bağlanır.
+  // Standalone class'ı + install banner sadece tarayıcıda anlam taşır.
   (() => {
+    const haptic = (ms = 8) => { try { navigator.vibrate?.(ms); } catch (_) {} };
+    window._reclaHaptic = haptic;
+    const BNAV_TO_PATH = { home: '/', customers: '/musteriler', approvals: '/onay', reports: '/raporlar' };
+    const bnav = document.getElementById('rc-bottomnav');
+    bnav?.querySelectorAll('[data-bnav]').forEach(b => {
+      b.addEventListener('click', () => {
+        haptic(6);
+        const t = b.dataset.bnav;
+        if (t === 'ask') {
+          if (location.pathname !== '/') window.RECLA?.router?.navigate?.('/');
+          if (typeof window.showScreen === 'function') window.showScreen('home');
+          setTimeout(() => {
+            const composer = document.getElementById('composerInput');
+            composer?.focus();
+            if (composer && !composer.value) {
+              composer.value = '/';
+              composer.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+          }, 100);
+          return;
+        }
+        const path = BNAV_TO_PATH[t];
+        if (!path) return;
+        if (location.pathname === path && t === 'home') {
+          const stream = document.getElementById('rc-stream');
+          if (stream) stream.scrollTop = stream.scrollHeight;
+          return;
+        }
+        window.RECLA?.router?.navigate?.(path);
+      });
+    });
+    const syncBnav = () => {
+      const p = location.pathname || '/';
+      const t = Object.entries(BNAV_TO_PATH).find(([_, v]) => v === p)?.[0] || 'home';
+      bnav?.querySelectorAll('[data-bnav]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.bnav === t);
+      });
+    };
+    window.addEventListener('popstate', syncBnav);
+    const origNav = window.RECLA?.router?.navigate;
+    if (origNav) {
+      window.RECLA.router.navigate = function(p, o){ origNav.call(this, p, o); syncBnav(); };
+    }
+    setTimeout(syncBnav, 100);
+    // Onay pill: bell badge count'tan
+    const syncPill = () => {
+      const cnt = parseInt(window._reclaLastBatchCount ?? '0', 10) || 0;
+      const pill = document.getElementById('rc-bnav-pill');
+      if (!pill) return;
+      if (cnt > 0) { pill.textContent = String(cnt); pill.hidden = false; }
+      else pill.hidden = true;
+    };
+    setInterval(syncPill, 5000);
+    setTimeout(syncPill, 1500);
+
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     if (isStandalone) {
       document.documentElement.classList.add('rc-standalone');
-      // Haptic feedback helper — destekleyen tarayıcılarda kısa vibration
-      const haptic = (ms = 8) => { try { navigator.vibrate?.(ms); } catch (_) {} };
-      window._reclaHaptic = haptic;
-      // Bottom navigator click handler — PWA standalone'da görünür
-      const bnav = document.getElementById('rc-bottomnav');
-      bnav?.querySelectorAll('[data-bnav]').forEach(b => {
-        b.addEventListener('click', () => {
-          haptic(6);
-          const t = b.dataset.bnav;
-          // Sheet açıksa önce kapat (state temiz)
-          if (t !== 'ask') {
-            const openSheet = document.getElementById('rc-drawer-sheet');
-            if (openSheet) openSheet.remove();
-          }
-          if (t === 'home' && typeof window.showScreen === 'function') {
-            const activeScreen = document.querySelector('.screen.is-active')?.dataset.screen;
-            const alreadyHome = activeScreen === 'home';
-            window.showScreen('home');
-            if (alreadyHome) {
-              // Recla tekrar tıkla → stream dibe scroll (yeni mesaj veya scroll-up'tan sonra dipte oku)
-              const stream = document.getElementById('rc-stream');
-              if (stream) stream.scrollTop = stream.scrollHeight;
-            }
-          } else if (t === 'ask') {
-            // Reader Claud'a sor → home + composer focus + slash palette aç
-            if (typeof window.showScreen === 'function') window.showScreen('home');
-            setTimeout(() => {
-              const composer = document.getElementById('composerInput');
-              composer?.focus();
-              if (composer && !composer.value) {
-                composer.value = '/';
-                composer.dispatchEvent(new Event('input', { bubbles: true }));
-              }
-            }, 100);
-          } else if (t === 'customers' && typeof showCustomersSheet === 'function') {
-            showCustomersSheet();
-          } else if (t === 'approvals' && typeof showApprovalsSheet === 'function') {
-            showApprovalsSheet();
-          } else if (t === 'reports' && typeof showReportsSheet === 'function') {
-            showReportsSheet();
-          }
-          bnav.querySelectorAll('[data-bnav]').forEach(x => x.classList.toggle('is-active', x === b));
-        });
-      });
-      // Pill sync: bell badge count'tan al
-      const syncPill = () => {
-        const cnt = parseInt(window._reclaLastBatchCount ?? '0', 10) || 0;
-        const pill = document.getElementById('rc-bnav-pill');
-        if (!pill) return;
-        if (cnt > 0) { pill.textContent = String(cnt); pill.hidden = false; }
-        else pill.hidden = true;
-      };
-      setInterval(syncPill, 5000);
-      setTimeout(syncPill, 1500);
-      // İlk açılışta home butonu aktif (sheet açık değilse)
-      setTimeout(() => {
-        const openSheet = document.getElementById('rc-drawer-sheet');
-        if (!openSheet) {
-          bnav?.querySelectorAll('[data-bnav]').forEach(b => {
-            b.classList.toggle('is-active', b.dataset.bnav === 'home');
-          });
-        }
-      }, 200);
       return;
     }
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
