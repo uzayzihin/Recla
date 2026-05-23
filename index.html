@@ -1611,6 +1611,14 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-aq__lead-open{margin-left:auto;background:none;border:0;color:var(--gold,#B8893A);font:600 11px 'Inter',sans-serif;font-family:inherit;cursor:pointer;padding:2px 0}
 #rc-drawer-sheet .rc-aq__lead-open:hover{text-decoration:underline}
 #rc-drawer-sheet .rc-aq__empty{padding:8px 10px;font-size:12px;color:var(--muted);font-style:italic}
+#rc-drawer-sheet .rc-aq__reach{margin:8px 0;padding:7px 10px;background:var(--surface);border:1px solid var(--hairline);border-radius:8px}
+#rc-drawer-sheet .rc-aq__reach-line{font:500 11.5px/1.4 'Inter',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;margin-bottom:5px}
+#rc-drawer-sheet .rc-aq__reach-line b{color:var(--gold,#B8893A);font-weight:700}
+#rc-drawer-sheet .rc-aq__reach-warn{color:#c0392b}
+#rc-drawer-sheet .rc-aq__reach-bar{height:4px;background:var(--bg);border-radius:99px;overflow:hidden}
+#rc-drawer-sheet .rc-aq__reach-bar-fill{height:100%;border-radius:99px;transition:width .3s ease}
+#rc-drawer-sheet .rc-aq__reach-fill{background:var(--gold,#B8893A)}
+#rc-drawer-sheet .rc-aq__reach-fill--warn{background:linear-gradient(90deg,var(--gold,#B8893A) 60%,#c0392b 60%)}
 #rc-drawer-sheet .rc-aq__more{padding:4px 10px;font:400 11px/1 'Inter',sans-serif;color:var(--muted);font-style:italic}
 #rc-drawer-sheet .rc-aq__actions{display:flex;gap:6px;justify-content:flex-end}
 #rc-drawer-sheet .rc-aq__reject{background:none;border:1px solid var(--hairline-2);color:var(--muted);padding:8px 14px;border-radius:9px;font:500 12.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
@@ -5357,6 +5365,21 @@ async function showApprovalsSheet(){
       return;
     }
 
+    // Reach state'i al — her batch için cap önizleme yap
+    let reachByType = {};
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      const supaUrl = localStorage.getItem('recla.supabase_url');
+      const supaKey = localStorage.getItem('recla.supabase_anon_key');
+      const rResp = await fetch(`${supaUrl.replace(/\/$/,'')}/functions/v1/claude-proxy/owner/reach`, {
+        headers: { 'Authorization': `Bearer ${session.access_token}`, 'apikey': supaKey },
+      });
+      if (rResp.ok) {
+        const rData = await rResp.json();
+        for (const c of (rData.channels || [])) reachByType[c.type] = c;
+      }
+    } catch (_) {}
+
     // Each batch → fetch its messages (all, kullanıcı her birini düzenleyebilir).
     const _rcRelTime = window._rcRelTime;
     const batchHtml = await Promise.all(batches.map(async (b) => {
@@ -5383,12 +5406,29 @@ async function showApprovalsSheet(){
       const photoChip = (channelType === 'email' && owner.product_photo_url)
         ? `<span class="rc-aq__photo-chip">📷 ürün foto inline</span>`
         : '';
+      // Reach cap önizlemesi — bu batch onaylanırsa kanal cap'ini ne kadar doldurur
+      let reachPreviewHtml = '';
+      const reach = reachByType[channelType];
+      if (reach && reach.status === 'active' && total > 0) {
+        const willSend = Math.min(total, reach.today_remaining);
+        const willQueue = Math.max(0, total - reach.today_remaining);
+        const newTotal = reach.today_sent + willSend;
+        const pctAfter = Math.min(100, Math.round((newTotal / reach.cap_per_day) * 100));
+        const fillCls = willQueue > 0 ? 'rc-aq__reach-fill--warn' : 'rc-aq__reach-fill';
+        reachPreviewHtml = `
+          <div class="rc-aq__reach">
+            <div class="rc-aq__reach-line">📡 ${channelType} Reach: <b>${reach.today_sent}</b>/${reach.cap_per_day} bugün${willQueue > 0 ? ` · onayda <b>${willSend}</b> gider, <b class="rc-aq__reach-warn">${willQueue} yarına ertelenir</b>` : ` · onayda <b>${willSend}</b> gider → <b>${newTotal}</b>/${reach.cap_per_day}`}</div>
+            <div class="rc-aq__reach-bar"><div class="rc-aq__reach-bar-fill ${fillCls}" style="width:${pctAfter}%"></div></div>
+          </div>
+        `;
+      }
       return `
         <div class="rc-aq__batch" data-batch="${esc(b.id)}">
           <div class="rc-aq__head">
             <div class="rc-aq__title">${esc(b.name || 'Batch')}</div>
             <div class="rc-aq__meta">${total} mesaj · ${esc(channelName)} ${costChip} ${photoChip} · ${new Date(b.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</div>
           </div>
+          ${reachPreviewHtml}
           ${total >= 3 ? `
             <div class="rc-aq__batch-tools">
               <button class="rc-aq__msg-skip" data-skip-all-batch="${esc(b.id)}" type="button">Hepsini atla</button>
