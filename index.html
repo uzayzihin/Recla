@@ -6586,14 +6586,13 @@ async function showSettingsSheet(){
       <div class="rc-set__theme-row">
         <button class="rc-set__theme-btn${!document.documentElement.classList.contains('rc-terminal') ? ' is-active' : ''}" data-theme="default" type="button">
           <span class="rc-set__theme-icon">☀</span>
-          <span class="rc-set__theme-label">Krem (varsayılan)</span>
+          <span class="rc-set__theme-label">Clean</span>
         </button>
         <button class="rc-set__theme-btn${document.documentElement.classList.contains('rc-terminal') ? ' is-active' : ''}" data-theme="terminal" type="button">
           <span class="rc-set__theme-icon">⌬</span>
-          <span class="rc-set__theme-label">Terminal (koyu mono)</span>
+          <span class="rc-set__theme-label">Terminal</span>
         </button>
       </div>
-      <div class="rc-set__hint">Krem = günlük kullanım. Terminal = dev/dark mode (monospace font, koyu zemin, yeşil canlı işaret).</div>
     </div>
 
     <div class="rc-set__group">
@@ -6853,7 +6852,7 @@ async function showSettingsSheet(){
         try { localStorage.removeItem('recla.terminal'); } catch (_) {}
       }
       body.querySelectorAll('[data-theme]').forEach(o => o.classList.toggle('is-active', o.dataset.theme === t));
-      rcToast(t === 'terminal' ? 'Terminal mode aktif.' : 'Krem mode aktif.', 'success', { duration: 1500 });
+      rcToast(t === 'terminal' ? 'Terminal aktif.' : 'Clean aktif.', 'success', { duration: 1500 });
     });
   });
 
