@@ -1714,6 +1714,21 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-upgrade-req .rc-upreq__bd{position:absolute;inset:0;background:rgba(15,12,8,0.55);cursor:pointer}
 #rc-upgrade-req .rc-upreq__sheet{position:relative;background:var(--bg);width:min(440px,calc(100vw - 16px));max-height:calc(100vh - 60px);overflow-y:auto;border-radius:20px 20px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 24px);box-shadow:0 -16px 48px rgba(0,0,0,0.28);animation:rcUpSlide .3s cubic-bezier(.2,.8,.2,1)}
 @media(min-width:640px){#rc-upgrade-req{align-items:center}#rc-upgrade-req .rc-upreq__sheet{border-radius:20px}}
+/* IG bind + WA QR modallar aynı upreq stilini kullanır */
+#rc-ig-bind,#rc-wa-qr{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;justify-content:flex-end;font-family:'Inter',system-ui,sans-serif}
+#rc-ig-bind .rc-upreq__bd,#rc-wa-qr .rc-upreq__bd{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#rc-ig-bind .rc-upreq__sheet,#rc-wa-qr .rc-upreq__sheet{position:relative;background:var(--bg);width:min(440px,calc(100vw - 16px));max-height:calc(100vh - 60px);overflow-y:auto;border-radius:20px 20px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 24px);box-shadow:0 -16px 48px rgba(0,0,0,0.28);animation:rcUpSlide .3s cubic-bezier(.2,.8,.2,1);margin:0 auto}
+@media(min-width:640px){#rc-ig-bind,#rc-wa-qr{justify-content:center;align-items:center}#rc-ig-bind .rc-upreq__sheet,#rc-wa-qr .rc-upreq__sheet{border-radius:20px}}
+/* WA QR ekranı */
+.rc-wa-qr__img{display:flex;justify-content:center;padding:18px 0}
+.rc-wa-qr__img img{width:240px;height:240px;border-radius:8px;border:8px solid #fff;background:#fff}
+.rc-wa-qr__steps{display:flex;flex-direction:column;gap:7px;padding:14px 0 4px;font:500 12.5px/1.4 'Inter',sans-serif;color:var(--ink)}
+.rc-wa-qr__step{padding:6px 0}
+.rc-wa-qr__connected{padding:24px 8px;text-align:center}
+.rc-wa-qr__check{width:60px;height:60px;border-radius:50%;background:#1d6b3a;color:#fff;display:flex;align-items:center;justify-content:center;font:700 30px/1 'Inter',sans-serif;margin:0 auto 12px}
+.rc-wa-qr__connected-title{font:700 18px/1.2 'Fraunces',Georgia,serif;color:var(--ink);margin-bottom:4px}
+.rc-wa-qr__connected-phone{font:600 14px/1.2 'Inter',monospace;color:var(--gold,#B8893A);font-variant-numeric:tabular-nums;margin-bottom:8px}
+.rc-wa-qr__connected-meta{font:400 12.5px/1.5 'Inter',sans-serif;color:var(--muted);max-width:320px;margin:0 auto}
 #rc-upgrade-req .rc-upreq__close{position:absolute;top:10px;right:12px;background:none;border:0;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;padding:4px 8px;font-family:inherit}
 #rc-upgrade-req .rc-upreq__close:hover{color:var(--ink)}
 #rc-upgrade-req .rc-upreq__title{font:600 18px/1.3 'Inter',sans-serif;color:var(--ink);margin-bottom:4px}
@@ -6381,6 +6396,8 @@ async function showSettingsSheet(){
                 <button class="rc-set__chan-btn rc-set__chan-btn--pri" data-chan-bind="email">Gmail bağla</button>
               ` : ch.type === 'instagram' ? `
                 <button class="rc-set__chan-btn rc-set__chan-btn--pri" data-chan-bind="instagram">IG bağla</button>
+              ` : ch.type === 'whatsapp' ? `
+                <button class="rc-set__chan-btn rc-set__chan-btn--pri" data-chan-bind="whatsapp">📱 WA bağla (QR)</button>
               ` : `
                 <button class="rc-set__chan-btn" disabled>Yakında</button>
               `}
@@ -6536,6 +6553,9 @@ async function showSettingsSheet(){
   });
   body.querySelector('[data-chan-bind="instagram"]')?.addEventListener('click', () => {
     if (typeof startInstagramBinding === 'function') startInstagramBinding(sb, owner);
+  });
+  body.querySelector('[data-chan-bind="whatsapp"]')?.addEventListener('click', () => {
+    if (typeof startWhatsAppOutboundBinding === 'function') startWhatsAppOutboundBinding(sb, owner);
   });
   body.querySelectorAll('[data-chan-upgrade]').forEach(b => {
     b.addEventListener('click', () => {
@@ -7517,6 +7537,124 @@ async function startInstagramBinding(sb, owner){
     okBox.hidden = false;
     setTimeout(() => { wrap.remove(); if (typeof window.renderSettings === 'function') window.renderSettings(); }, 1400);
   });
+}
+
+async function startWhatsAppOutboundBinding(sb, owner) {
+  // Baileys worker (Fly.io recla-wa-worker) ile QR akışı. Kullanıcı kendi
+  // telefonundan WA → Ayarlar → Bağlı Cihazlar → QR Tara → bağlı.
+  // Worker connection.update event'lerini wa_sessions tablosuna senkron
+  // ediyor — biz 2sn aralıkla poll ederiz.
+  const existing = document.getElementById('rc-wa-qr');
+  if (existing) existing.remove();
+  const wrap = document.createElement('div');
+  wrap.id = 'rc-wa-qr';
+  wrap.innerHTML = `
+    <div class="rc-upreq__bd" data-close></div>
+    <div class="rc-upreq__sheet" role="dialog" aria-label="WhatsApp bağla">
+      <button class="rc-upreq__close" data-close aria-label="Kapat">×</button>
+      <div class="rc-upreq__title">📱 WhatsApp bağla (QR)</div>
+      <div class="rc-upreq__sub">Kendi telefonundan kendi WhatsApp'ını Recla'ya bağla</div>
+      <div class="rc-upreq__lede" data-stage="loading">QR oluşturuluyor… (worker'a bağlanıyor)</div>
+      <div class="rc-wa-qr__img" data-qr-slot hidden></div>
+      <div class="rc-wa-qr__steps" data-steps hidden>
+        <div class="rc-wa-qr__step">📱 Telefonda WhatsApp aç</div>
+        <div class="rc-wa-qr__step">⚙ Ayarlar → Bağlı Cihazlar</div>
+        <div class="rc-wa-qr__step">➕ Cihaz Bağla → QR'ı yukarıdaki ekrana çevir</div>
+      </div>
+      <div class="rc-wa-qr__connected" data-connected hidden></div>
+      <div class="rc-upreq__row">
+        <button class="rc-upreq__cancel" data-close>Kapat</button>
+      </div>
+      <div class="rc-upreq__err" data-err hidden></div>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+  let pollTimer = null;
+  const stop = () => { if (pollTimer) clearInterval(pollTimer); pollTimer = null; };
+  wrap.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', () => { stop(); wrap.remove(); }));
+
+  const stage = wrap.querySelector('[data-stage]');
+  const qrSlot = wrap.querySelector('[data-qr-slot]');
+  const steps = wrap.querySelector('[data-steps]');
+  const connected = wrap.querySelector('[data-connected]');
+  const errBox = wrap.querySelector('[data-err]');
+
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const supaUrl = localStorage.getItem('recla.supabase_url');
+    const supaKey = localStorage.getItem('recla.supabase_anon_key');
+    const startResp = await fetch(`${supaUrl.replace(/\/$/,'')}/functions/v1/claude-proxy/owner/wa-outbound-start`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${session.access_token}`,
+        'apikey': supaKey,
+        'Content-Type': 'application/json',
+      },
+      body: '{}',
+    });
+    if (!startResp.ok) {
+      const err = await startResp.json().catch(() => ({}));
+      if (startResp.status === 503) {
+        errBox.innerHTML = `Baileys worker henüz deploy edilmedi.<br><br>PCS'in yapması gereken: Fly.io recla-wa-worker deploy + Supabase Secrets'a WA_WORKER_URL ve WA_WORKER_SECRET set. <code>wa-worker/README.md</code> rehberi.`;
+      } else {
+        errBox.textContent = err.error || `HTTP ${startResp.status}`;
+      }
+      errBox.hidden = false;
+      stage.hidden = true;
+      return;
+    }
+    const startData = await startResp.json();
+    const sessionId = startData.session_id;
+
+    // 2sn'de bir status poll
+    pollTimer = setInterval(async () => {
+      try {
+        const sResp = await fetch(`${supaUrl.replace(/\/$/,'')}/functions/v1/claude-proxy/owner/wa-outbound-status`, {
+          headers: {
+            'Authorization': `Bearer ${session.access_token}`,
+            'apikey': supaKey,
+          },
+        });
+        if (!sResp.ok) return;
+        const sData = await sResp.json();
+        const sess = sData.session;
+        if (!sess) return;
+        if (sess.status === 'qr_ready' && sess.qr_data_url) {
+          stage.hidden = true;
+          qrSlot.innerHTML = `<img src="${sess.qr_data_url.replace(/"/g,'&quot;')}" alt="WhatsApp QR" />`;
+          qrSlot.hidden = false;
+          steps.hidden = false;
+        } else if (sess.status === 'connected') {
+          stop();
+          qrSlot.hidden = true;
+          steps.hidden = true;
+          connected.innerHTML = `<div class="rc-wa-qr__check">✓</div><div class="rc-wa-qr__connected-title">Bağlandı</div><div class="rc-wa-qr__connected-phone">${(sess.phone || '?').replace(/[<>&]/g,'')}</div><div class="rc-wa-qr__connected-meta">Bundan sonra Recla onayladığın batch'leri bu numarandan gönderir.</div>`;
+          connected.hidden = false;
+          stage.hidden = true;
+          // channels tablosunda WA satırı upsert et
+          const sysId = owner?.meta?.active_system_id || null;
+          let chanQ = sb.from('channels').select('id').eq('owner_id', owner.id).eq('type', 'whatsapp');
+          chanQ = sysId ? chanQ.eq('system_id', sysId) : chanQ.is('system_id', null);
+          const { data: existingChan } = await chanQ.maybeSingle();
+          const chanPatch = {
+            status: 'connected', active: true,
+            identifier: sess.phone || null,
+            credentials: { baileys_session_id: sessionId, phone: sess.phone, granted_at: new Date().toISOString() },
+          };
+          if (existingChan?.id) await sb.from('channels').update(chanPatch).eq('id', existingChan.id);
+          else await sb.from('channels').insert({ owner_id: owner.id, system_id: sysId, type: 'whatsapp', ...chanPatch });
+          setTimeout(() => { wrap.remove(); if (typeof window.renderSettings === 'function') window.renderSettings(); }, 2500);
+        } else if (sess.status === 'disconnected') {
+          stop();
+          errBox.textContent = 'Bağlantı koptu / iptal edildi. Tekrar dene.';
+          errBox.hidden = false;
+        }
+      } catch (_) {}
+    }, 2000);
+  } catch (e) {
+    errBox.textContent = String(e?.message || e);
+    errBox.hidden = false;
+  }
 }
 
 /* ---------- Composer ---------- */
