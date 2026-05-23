@@ -2129,8 +2129,14 @@ async function handleOnboardApprove(req: Request, body: any, authHeader: string 
 // Legacy batches without channel_id default to the WhatsApp/n8n path.
 // -----------------------------------------------------------------------
 async function dispatchWhatsAppBatch(batch: any, n8nBase: string | null) {
+  // Öncelik: baileys worker (sahip kendi WA'sından gönderir) > n8n.
+  const workerUrl = Deno.env.get("WA_WORKER_URL");
+  const workerSecret = Deno.env.get("WA_WORKER_SECRET");
+  if (workerUrl && workerSecret) {
+    return dispatchWhatsAppBaileys(batch, workerUrl, workerSecret);
+  }
   if (!n8nBase) {
-    return { batch_id: batch.id, channel: "whatsapp", sent: 0, errors: ["n8n bağlı değil — 360dialog akışı henüz devrede değil."] };
+    return { batch_id: batch.id, channel: "whatsapp", sent: 0, errors: ["WA outbound henüz aktif değil — baileys worker (Fly.io) veya n8n bağlanmalı."] };
   }
   const resp = await fetch(`${n8nBase.replace(/\/$/, "")}/webhook/batch-fire`, {
     method: "POST",
@@ -2141,6 +2147,108 @@ async function dispatchWhatsAppBatch(batch: any, n8nBase: string | null) {
     return { batch_id: batch.id, channel: "whatsapp", sent: 0, errors: [`n8n batch-fire ${resp.status}`] };
   }
   return { batch_id: batch.id, channel: "whatsapp", sent: -1, errors: [] };
+}
+
+// Baileys worker üzerinden WA batch dispatch. Reach cap kontrol Edge'de,
+// her mesaj worker'a POST /sessions/:id/send ile iletilir (worker
+// içeride 45-90sn anti-spam delay yapar).
+async function dispatchWhatsAppBaileys(batch: any, workerUrl: string, workerSecret: string) {
+  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  // owner_id batch'ten al
+  const { data: ownerRow } = await admin.from("owners")
+    .select("id, business_name").eq("id", batch.owner_id).maybeSingle();
+  if (!ownerRow) return { batch_id: batch.id, channel: "whatsapp", sent: 0, errors: ["owner not found"] };
+  // Active session bul
+  const { data: session } = await admin.from("wa_sessions")
+    .select("id, status, phone, created_at")
+    .eq("owner_id", ownerRow.id).eq("status", "connected").maybeSingle();
+  if (!session) {
+    return { batch_id: batch.id, channel: "whatsapp", sent: 0, errors: ["WA outbound session bağlı değil — Settings → WA bağla"] };
+  }
+  // Reach cap (WA tier'lar)
+  const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+  const chCreatedAt = new Date(session.created_at || Date.now());
+  const daysActive = Math.max(0, Math.floor((Date.now() - chCreatedAt.getTime()) / 86400000));
+  let baseCap = 10; // wa fresh
+  if (daysActive >= 180) baseCap = 250;
+  else if (daysActive >= 90) baseCap = 150;
+  else if (daysActive >= 30) baseCap = 80;
+  else if (daysActive >= 7) baseCap = 30;
+  // Cevap oranı bonus
+  const thirtyDayAgo = new Date(Date.now() - 30 * 86400 * 1000).toISOString();
+  const [{ count: monthSent }, { data: monthIn }, { count: todaySent }] = await Promise.all([
+    admin.from("messages").select("id", { count: "exact", head: true })
+      .eq("owner_id", ownerRow.id).eq("channel_id", batch.channel_id).eq("direction", "out")
+      .eq("status", "sent").gte("sent_at", thirtyDayAgo),
+    admin.from("messages").select("id")
+      .eq("owner_id", ownerRow.id).eq("channel_id", batch.channel_id).eq("direction", "in")
+      .gte("created_at", thirtyDayAgo),
+    admin.from("messages").select("id", { count: "exact", head: true })
+      .eq("owner_id", ownerRow.id).eq("channel_id", batch.channel_id).eq("direction", "out")
+      .eq("status", "sent").gte("sent_at", todayStart.toISOString()),
+  ]);
+  let dailyCap = baseCap;
+  if (monthSent && monthSent > 0) {
+    const replyRate = ((monthIn?.length || 0) / monthSent) * 100;
+    if (replyRate >= 50) dailyCap = Math.round(baseCap * 1.5);
+    else if (replyRate >= 30) dailyCap = Math.round(baseCap * 1.3);
+  }
+  let dailyRemaining = Math.max(0, dailyCap - (todaySent || 0));
+
+  const { data: links } = await admin.from("batch_leads")
+    .select("lead_id").eq("batch_id", batch.id);
+  let sent = 0;
+  const errors: string[] = [];
+  let capReached = 0;
+  let noPhone = 0;
+
+  for (const link of (links || [])) {
+    if (dailyRemaining <= 0) {
+      capReached++;
+      await admin.from("messages")
+        .update({ status: "queued", error: `WA Reach cap (${dailyCap}/gün) doldu` })
+        .eq("batch_id", batch.id).eq("lead_id", link.lead_id).eq("direction", "out").neq("status", "sent");
+      continue;
+    }
+    const { data: lead } = await admin.from("leads")
+      .select("id, business_name, phone, whatsapp").eq("id", link.lead_id).maybeSingle();
+    if (!lead) { errors.push(`lead ${link.lead_id}: bulunamadı`); continue; }
+    const toPhone = lead.whatsapp || lead.phone;
+    if (!toPhone) { noPhone++; errors.push(`${lead.business_name}: WA numarası yok`); continue; }
+    const { data: msg } = await admin.from("messages")
+      .select("id, content, status")
+      .eq("batch_id", batch.id).eq("lead_id", link.lead_id).eq("direction", "out").maybeSingle();
+    if (!msg || msg.status === "sent" || msg.status === "failed") continue;
+    try {
+      const resp = await fetch(`${workerUrl.replace(/\/$/, "")}/sessions/${session.id}/send`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Worker-Secret": workerSecret },
+        body: JSON.stringify({ to: toPhone, text: msg.content }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        errors.push(`${lead.business_name}: worker ${resp.status} ${JSON.stringify(data).slice(0, 80)}`);
+        continue;
+      }
+      await admin.from("messages").update({
+        status: "sent",
+        provider_message_id: data.provider_id || null,
+        sent_at: new Date().toISOString(),
+      }).eq("id", msg.id);
+      await admin.from("leads").update({ status: "reached" }).eq("id", lead.id);
+      sent++;
+      dailyRemaining--;
+    } catch (e) {
+      errors.push(`${lead.business_name}: ${(e as Error).message}`);
+    }
+  }
+  if (capReached > 0) {
+    errors.push(`WA Reach cap doldu (${dailyCap}/gün). ${capReached} mesaj yarına ertelendi.`);
+  }
+  if (noPhone > 0) {
+    errors.push(`${noPhone} lead'in WA numarası yok.`);
+  }
+  return { batch_id: batch.id, channel: "whatsapp", sent, errors, cap: dailyCap };
 }
 
 async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: any) {
@@ -3576,6 +3684,41 @@ Deno.serve(async (req) => {
     }
 
     // ---------------------------------------------------------------
+    // ---------------------------------------------------------------
+    // /owner/wa-outbound-start — yeni baileys session başlat (worker proxy).
+    // Kullanıcı recla.app'te 'WA bağla' der → worker'a /sessions/start →
+    // worker QR üretir, wa_sessions tablosuna yazar. Sonraki POLL ile QR alır.
+    // ---------------------------------------------------------------
+    if (path === "owner" && segments[1] === "wa-outbound-start") {
+      if (!authHeader) return err("missing authorization", 401);
+      const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : authHeader;
+      const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+        global: { headers: { Authorization: `Bearer ${token}` } },
+      });
+      const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
+      if (userErr || !user) return err("invalid auth", 401);
+      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const { data: o } = await admin.from("owners").select("id, meta").eq("auth_user_id", user.id).single();
+      if (!o) return err("owner not found", 404);
+      const workerUrl = Deno.env.get("WA_WORKER_URL");
+      const workerSecret = Deno.env.get("WA_WORKER_SECRET");
+      if (!workerUrl || !workerSecret) {
+        return err("Baileys worker henüz deploy edilmedi. docs/BAILEYS_WORKER.md", 503);
+      }
+      try {
+        const resp = await fetch(`${workerUrl.replace(/\/$/, "")}/sessions/start`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Worker-Secret": workerSecret },
+          body: JSON.stringify({ owner_id: o.id, system_id: (o as any)?.meta?.active_system_id || null }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) return err(`worker ${resp.status}: ${JSON.stringify(data)}`, 500);
+        return json(data);
+      } catch (e) {
+        return err(`worker bağlantı hatası: ${(e as Error).message}`, 502);
+      }
+    }
+
     // ---------------------------------------------------------------
     // /owner/wa-outbound-status — kullanıcının baileys session durumu.
     // Worker AYRI deploy (Fly.io recla-wa-worker), bu endpoint sadece
