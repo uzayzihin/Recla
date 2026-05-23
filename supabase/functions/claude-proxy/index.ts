@@ -3443,6 +3443,34 @@ Deno.serve(async (req) => {
 
     // ---------------------------------------------------------------
     // ---------------------------------------------------------------
+    // /owner/wa-outbound-status — kullanıcının baileys session durumu.
+    // Worker AYRI deploy (Fly.io recla-wa-worker), bu endpoint sadece
+    // wa_sessions tablosundan son durumu okur. QR generate worker yapar.
+    // ---------------------------------------------------------------
+    if (path === "owner" && segments[1] === "wa-outbound-status") {
+      if (!authHeader) return err("missing authorization", 401);
+      const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : authHeader;
+      const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+        global: { headers: { Authorization: `Bearer ${token}` } },
+      });
+      const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
+      if (userErr || !user) return err("invalid auth", 401);
+      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const { data: o } = await admin.from("owners").select("id").eq("auth_user_id", user.id).single();
+      if (!o) return err("owner not found", 404);
+      const { data: session } = await admin.from("wa_sessions")
+        .select("id, status, phone, qr_data_url, qr_expires_at, last_ping_at, created_at")
+        .eq("owner_id", o.id).neq("status", "disconnected").maybeSingle();
+      const workerUrl = Deno.env.get("WA_WORKER_URL");
+      return json({
+        session: session || null,
+        worker_configured: !!workerUrl,
+        worker_url: workerUrl ? "configured" : null,
+        hint: workerUrl ? null : "Baileys worker (Fly.io recla-wa-worker) henüz deploy edilmedi. docs/BAILEYS_WORKER.md kurulum rehberi.",
+      });
+    }
+
+    // ---------------------------------------------------------------
     // /owner/reach — kanal başına olgunluk kademesi (Recla Reach).
     // Her kanalın yaşı, gönderim sayısı, cevap oranı, başarısız oranı
     // hesaplanır → tier belirlenir → günlük cap çıkar. Kullanıcı görsel
