@@ -19,7 +19,10 @@ jobs:
         env:
           CRON_SECRET: ${{ secrets.RECLA_CRON_SECRET }}
         run: |
-          [ -z "$CRON_SECRET" ] && { echo "::error::RECLA_CRON_SECRET missing"; exit 1; }
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::notice::RECLA_CRON_SECRET not configured, skipping (set it in repo Secrets)"
+            exit 0
+          fi
           curl -sS -X POST \
             "https://ksbxeauuxzcwsccfjgpc.supabase.co/functions/v1/claude-proxy/scheduled/wa-inbound-ping" \
             -H "x-cron-secret: ${CRON_SECRET}" \

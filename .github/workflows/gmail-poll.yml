@@ -22,8 +22,8 @@ jobs:
           CRON_SECRET: ${{ secrets.RECLA_CRON_SECRET }}
         run: |
           if [ -z "$CRON_SECRET" ]; then
-            echo "::error::RECLA_CRON_SECRET secret missing"
-            exit 1
+            echo "::notice::RECLA_CRON_SECRET not configured, skipping"
+            exit 0
           fi
           response=$(curl -sS -w "\n%{http_code}" -X POST \
             "https://ksbxeauuxzcwsccfjgpc.supabase.co/functions/v1/claude-proxy/scheduled/gmail-poll" \
