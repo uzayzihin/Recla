@@ -1790,6 +1790,12 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-set__lbl-row{display:flex;gap:8px;align-items:flex-start;cursor:pointer;font-weight:600;font-size:12.5px;color:var(--ink);padding:6px 0}
 #rc-drawer-sheet .rc-set__lbl-row input[type=checkbox]{margin-top:2px;flex-shrink:0;accent-color:var(--gold,#B8893A)}
 #rc-drawer-sheet .rc-set__auto-divider{height:1px;background:var(--hairline);margin:14px -2px 10px}
+#rc-drawer-sheet .rc-set__theme-row{display:flex;gap:8px;margin-bottom:6px}
+#rc-drawer-sheet .rc-set__theme-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px;background:var(--bg);border:1px solid var(--hairline);border-radius:10px;cursor:pointer;font-family:inherit;color:var(--ink);transition:border-color .15s,background .15s}
+#rc-drawer-sheet .rc-set__theme-btn:hover{border-color:var(--ink)}
+#rc-drawer-sheet .rc-set__theme-btn.is-active{border-color:var(--gold,#B8893A);background:color-mix(in srgb,var(--gold,#B8893A) 8%,var(--bg))}
+#rc-drawer-sheet .rc-set__theme-icon{font-size:24px;line-height:1}
+#rc-drawer-sheet .rc-set__theme-label{font:600 12.5px/1.2 'Inter',sans-serif}
 #rc-drawer-sheet .rc-set__ta{min-height:60px;resize:vertical;font-family:inherit;line-height:1.45}
 #rc-drawer-sheet .rc-set__hint{font:400 11.5px/1.4 'Inter',sans-serif;color:var(--muted);margin-top:6px;font-style:italic}
 #rc-drawer-sheet .rc-set__photo-row{display:flex;gap:10px;align-items:center;margin-bottom:8px}
@@ -6576,6 +6582,21 @@ async function showSettingsSheet(){
     </div>
 
     <div class="rc-set__group">
+      <div class="rc-set__group-title">Görünüm</div>
+      <div class="rc-set__theme-row">
+        <button class="rc-set__theme-btn${!document.documentElement.classList.contains('rc-terminal') ? ' is-active' : ''}" data-theme="default" type="button">
+          <span class="rc-set__theme-icon">☀</span>
+          <span class="rc-set__theme-label">Krem (varsayılan)</span>
+        </button>
+        <button class="rc-set__theme-btn${document.documentElement.classList.contains('rc-terminal') ? ' is-active' : ''}" data-theme="terminal" type="button">
+          <span class="rc-set__theme-icon">⌬</span>
+          <span class="rc-set__theme-label">Terminal (koyu mono)</span>
+        </button>
+      </div>
+      <div class="rc-set__hint">Krem = günlük kullanım. Terminal = dev/dark mode (monospace font, koyu zemin, yeşil canlı işaret).</div>
+    </div>
+
+    <div class="rc-set__group">
       <div class="rc-set__group-title">Bildirimler</div>
       <button class="rc-cust__save" data-notify-perm type="button">${
         ('Notification' in window) && Notification.permission === 'granted'
@@ -6817,6 +6838,23 @@ async function showSettingsSheet(){
     }
     btn.disabled = false; btn.textContent = orig;
     rcToast(`${added} demo lead eklendi${skipped > 0 ? `, ${skipped} duplicate atlandı` : ''}.`, added > 0 ? 'success' : 'info');
+  });
+
+  // Tema değiştirici — Krem (default) vs Terminal (koyu mono)
+  body.querySelectorAll('[data-theme]').forEach(b => {
+    b.addEventListener('click', () => {
+      const t = b.dataset.theme;
+      const html = document.documentElement;
+      if (t === 'terminal') {
+        html.classList.add('rc-terminal');
+        try { localStorage.setItem('recla.terminal', '1'); } catch (_) {}
+      } else {
+        html.classList.remove('rc-terminal');
+        try { localStorage.removeItem('recla.terminal'); } catch (_) {}
+      }
+      body.querySelectorAll('[data-theme]').forEach(o => o.classList.toggle('is-active', o.dataset.theme === t));
+      rcToast(t === 'terminal' ? 'Terminal mode aktif.' : 'Krem mode aktif.', 'success', { duration: 1500 });
+    });
   });
 
   body.querySelector('[data-notify-perm]')?.addEventListener('click', async () => {
