@@ -177,10 +177,16 @@
 <link rel="icon" type="image/svg+xml" href="/icon.svg" />
 <link rel="apple-touch-icon" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" rx="40" fill="%231A1714"/><g transform="translate(60,40)"><polygon points="0,0 0,60 60,60" fill="%23B8893A"/></g><text x="90" y="148" font-family="Inter,sans-serif" font-size="22" font-weight="700" fill="%23B8893A" text-anchor="middle" letter-spacing="2">RECLA</text></svg>' />
 
-<!-- Fonts -->
+<!-- Fonts — non-blocking yükleme.
+     1. preconnect: DNS+TLS handshake'i erken yap
+     2. rel=preload + media=print trick: tarayıcı stylesheet'i indirir
+        ama hemen apply etmez (print için saklar gibi davranır), onload
+        ile media=all'a çevrilince devreye girer. Critical render path
+        bloklanmıyor → ilk paint hızlanır. -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" /></noscript>
 
 <style>
 /* ---------- Design tokens ---------- */
