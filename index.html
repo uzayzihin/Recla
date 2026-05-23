@@ -1860,6 +1860,30 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-adm__health-env code{font:600 10.5px/1.2 'SF Mono',monospace;color:var(--muted);background:none;padding:0}
 #rc-drawer-sheet .rc-adm__health-env-ok{color:#1d6b3a;font-weight:700}
 #rc-drawer-sheet .rc-adm__health-env-no{color:#c0392b;font-weight:700}
+#rc-drawer-sheet .rc-adm__health-grp{cursor:pointer;border:0;font-family:inherit;width:100%;text-align:left}
+#rc-drawer-sheet .rc-adm__health-grp.is-ok{cursor:default}
+#rc-drawer-sheet .rc-adm__health-grp.is-warn:hover{background:color-mix(in srgb,#c0392b 14%,transparent)}
+#rc-drawer-sheet .rc-adm__health-arrow{font:700 13px/1 'Inter',sans-serif;color:#c0392b;margin-left:6px}
+/* Setup guide modal — IG bind ile aynı kalıp */
+#rc-setup-guide{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;justify-content:flex-end;font-family:'Inter',system-ui,sans-serif}
+#rc-setup-guide .rc-upreq__bd{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#rc-setup-guide .rc-upreq__sheet{position:relative;background:var(--bg);width:min(560px,calc(100vw - 16px));max-height:calc(100vh - 60px);overflow-y:auto;border-radius:20px 20px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 24px);box-shadow:0 -16px 48px rgba(0,0,0,0.28);animation:rcUpSlide .3s cubic-bezier(.2,.8,.2,1);margin:0 auto}
+@media(min-width:640px){#rc-setup-guide{justify-content:center;align-items:center}#rc-setup-guide .rc-upreq__sheet{border-radius:20px}}
+.rc-setup__list{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.rc-setup__step{display:flex;gap:11px;align-items:flex-start;padding:11px 12px;background:var(--surface);border:1px solid var(--hairline);border-radius:11px}
+.rc-setup__step-num{width:24px;height:24px;border-radius:50%;background:var(--gold,#B8893A);color:#fff;display:flex;align-items:center;justify-content:center;font:700 12px/1 'Inter',sans-serif;flex-shrink:0;margin-top:2px}
+.rc-setup__step-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.rc-setup__step-what{font:600 13px/1.3 'Inter',sans-serif;color:var(--ink)}
+.rc-setup__step-link{font:500 12px/1.3 'Inter',sans-serif;color:var(--gold,#B8893A);text-decoration:none;word-break:break-all}
+.rc-setup__step-link:hover{text-decoration:underline}
+.rc-setup__step-code{display:inline-block;font:600 11.5px/1.3 'SF Mono',monospace;background:var(--bg);border:1px solid var(--hairline);color:var(--ink);padding:4px 8px;border-radius:5px;word-break:break-all}
+.rc-setup__step-hint{font:400 11.5px/1.45 'Inter',sans-serif;color:var(--muted)}
+.rc-setup__step-hint code{font:600 11px/1.3 'SF Mono',monospace;background:var(--bg);padding:2px 5px;border-radius:4px;border:1px solid var(--hairline);color:var(--ink)}
+.rc-setup__step-envs{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.rc-setup__step-envs code{font:700 10.5px/1 'SF Mono',monospace;background:color-mix(in srgb,var(--gold,#B8893A) 14%,transparent);color:var(--gold,#B8893A);padding:3px 7px;border-radius:5px;border:1px solid color-mix(in srgb,var(--gold,#B8893A) 30%,transparent)}
+.rc-setup__cta-row{display:flex;gap:8px;margin-top:14px}
+.rc-setup__cta-row a{flex:1;text-align:center;text-decoration:none}
+.rc-setup__refresh{margin-top:8px;display:flex;justify-content:center}
 #rc-drawer-sheet .rc-adm__plans{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
 #rc-drawer-sheet .rc-adm__cron{margin-bottom:14px}
 #rc-drawer-sheet .rc-adm__cron-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
@@ -6157,11 +6181,12 @@ async function showAdminSheet(){
         <div class="rc-adm__health">
           <div class="rc-adm__health-sum">${esc(health.env_summary || '')} · Kanallar: <b>${health.channels?.connected ?? 0}</b> bağlı / <b>${health.channels?.active ?? 0}</b> aktif · Gönderilmiş mesaj: <b>${health.messages_sent_total ?? 0}</b></div>
           ${Object.entries(health.groups || {}).map(([k, g]) => `
-            <div class="rc-adm__health-grp${g.ok ? ' is-ok' : ' is-warn'}">
+            <button class="rc-adm__health-grp${g.ok ? ' is-ok' : ' is-warn'}" data-health-grp="${esc(k)}" type="button" title="${g.ok ? 'Hazır' : 'Kurulum rehberini gör'}">
               <span class="rc-adm__health-icon">${g.ok ? '✓' : '✗'}</span>
               <span class="rc-adm__health-label">${esc(g.label)}</span>
               <span class="rc-adm__health-cnt">${g.configured}/${g.total}</span>
-            </div>
+              ${g.ok ? '' : '<span class="rc-adm__health-arrow">→</span>'}
+            </button>
           `).join('')}
           <details class="rc-adm__health-details">
             <summary>Env detayları</summary>
@@ -6207,6 +6232,12 @@ async function showAdminSheet(){
     body.querySelectorAll('[data-approve]').forEach(b => b.addEventListener('click', () => act(b.dataset.approve, 'approve', b)));
     body.querySelectorAll('[data-reject]').forEach(b => b.addEventListener('click', () => act(b.dataset.reject, 'reject', b)));
     body.querySelectorAll('[data-contacted]').forEach(b => b.addEventListener('click', () => act(b.dataset.contacted, 'contacted', b)));
+    // Health group tıkla → setup guide modal
+    body.querySelectorAll('[data-health-grp]').forEach(b => {
+      b.addEventListener('click', () => {
+        if (typeof showSetupGuide === 'function') showSetupGuide(b.dataset.healthGrp);
+      });
+    });
     // Cron tarama butonları — dry-run veya live
     const cronOut = body.querySelector('[data-cron-out]');
     body.querySelectorAll('[data-cron-scan]').forEach(b => {
@@ -7448,6 +7479,120 @@ async function startEmailBinding(sb){
     rcToast("OAuth başlatılamadı: " + error.message, 'error');
   }
   // On success the browser navigates to Google; we never reach this point.
+}
+
+// Admin Health panelinden tıklanan grup için kurulum rehberi modalı.
+// Her grup için adım adım talimat + Supabase Dashboard link + ilgili
+// 3rd party servis kayıt linki.
+function showSetupGuide(groupKey) {
+  const SUPABASE_PROJECT_REF = 'ksbxeauuxzcwsccfjgpc'; // recla project ref
+  const supabaseSecretsUrl = `https://supabase.com/dashboard/project/${SUPABASE_PROJECT_REF}/settings/functions`;
+  const supabaseAuthUrl = `https://supabase.com/dashboard/project/${SUPABASE_PROJECT_REF}/auth/url-configuration`;
+  const stripeWebhookUrl = `https://ksbxeauuxzcwsccfjgpc.supabase.co/functions/v1/claude-proxy/stripe-webhook`;
+  const waInboundUrl = `https://ksbxeauuxzcwsccfjgpc.supabase.co/functions/v1/claude-proxy/inbound/whatsapp`;
+
+  const guides = {
+    core: {
+      title: 'Core (zorunlu): Anthropic + Supabase',
+      steps: [
+        { what: 'Anthropic API key', link: 'https://console.anthropic.com/settings/keys', envs: ['ANTHROPIC_API_KEY'] },
+        { what: 'Supabase URL + Service Role Key', link: supabaseSecretsUrl, hint: 'Project Settings → API → service_role key', envs: ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'] },
+      ],
+    },
+    lead_discovery: {
+      title: 'Lead discovery (Google Places)',
+      steps: [
+        { what: 'Google Cloud Console → Places API enable + API key', link: 'https://console.cloud.google.com/google/maps-apis/credentials', envs: ['GOOGLE_PLACES_API_KEY'] },
+      ],
+    },
+    gmail: {
+      title: 'Gmail token refresh (OAuth client)',
+      steps: [
+        { what: 'Google Cloud → OAuth 2.0 Client ID', link: 'https://console.cloud.google.com/apis/credentials', hint: 'Supabase Auth Google provider için zaten kullandığın aynı client', envs: ['GOOGLE_OAUTH_CLIENT_ID', 'GOOGLE_OAUTH_CLIENT_SECRET'] },
+      ],
+    },
+    stripe: {
+      title: 'Stripe billing',
+      steps: [
+        { what: 'Stripe API Key (secret)', link: 'https://dashboard.stripe.com/apikeys', envs: ['STRIPE_API_KEY'] },
+        { what: 'Payment Link — Pro plan ($19)', link: 'https://dashboard.stripe.com/payment-links', hint: 'Subscription tipi, $19/ay. URL\'i kopyala.', envs: ['STRIPE_PRO_PAYMENT_LINK'] },
+        { what: 'Payment Link — Business plan ($79)', link: 'https://dashboard.stripe.com/payment-links', envs: ['STRIPE_BUSINESS_PAYMENT_LINK'] },
+        { what: 'Webhook endpoint', link: 'https://dashboard.stripe.com/webhooks', hint: `Endpoint URL: <code>${stripeWebhookUrl}</code> · Events: checkout.session.completed, customer.subscription.updated, customer.subscription.deleted, invoice.payment_failed. Signing secret'i al → STRIPE_WEBHOOK_SECRET'a yapıştır.`, envs: ['STRIPE_WEBHOOK_SECRET'] },
+      ],
+    },
+    cron: {
+      title: 'Cron secret (followup + gmail-poll + queued-retry + WA brief/ping)',
+      steps: [
+        { what: 'Rastgele güçlü secret üret', code: 'openssl rand -hex 32', envs: ['CRON_SECRET'] },
+        { what: 'AYNI değeri GitHub repo Secrets\'a koy', link: 'https://github.com/uzayzihin/Recla/settings/secrets/actions', hint: 'Secret adı: RECLA_CRON_SECRET (Supabase\'deki ile aynı value, ad farklı). 5 GitHub Actions workflow bunu kullanır.', envs: [] },
+      ],
+    },
+    inbound: {
+      title: 'Inbound webhook auth (opsiyonel pilot mode için)',
+      steps: [
+        { what: 'Rastgele secret üret', code: 'openssl rand -hex 32', envs: ['RECLA_WEBHOOK_SECRET'] },
+        { what: 'WhatsApp baileys worker\'a aynı değeri set et', link: '#', hint: 'fly secrets set RECLA_WEBHOOK_SECRET=...', envs: [] },
+        { what: 'IG webhook (Meta Business → Webhooks)', link: 'https://developers.facebook.com/apps/', hint: `Webhook URL: <code>${waInboundUrl.replace('whatsapp', 'instagram')}</code>`, envs: [] },
+      ],
+    },
+    wa_bot: {
+      title: 'WhatsApp owner bot (PCS\'in shared Recla numarası)',
+      steps: [
+        { what: '360dialog hesap aç', link: 'https://hub.360dialog.com/lp/sign-up', hint: 'Şirket için tek seferlik. Meta Business verification 1-2 gün.', envs: [] },
+        { what: 'WA Business numarası provisioning', link: 'https://hub.360dialog.com', hint: 'Mevcut bir numara doğrulanır veya yeni alınır. ~$5/ay infrastructure fee.', envs: ['RECLA_WA_NUMBER'] },
+        { what: '360dialog API key al', link: 'https://hub.360dialog.com', envs: ['D360_API_KEY'] },
+        { what: 'Inbound webhook URL', hint: `360dialog dashboard → Webhooks → <code>${waInboundUrl}</code>`, envs: [] },
+      ],
+    },
+    magic_link: {
+      title: 'Magic link redirect (WA /pwa komutu için)',
+      steps: [
+        { what: 'Supabase Auth Site URL + Redirect URLs', link: supabaseAuthUrl, hint: 'Site URL: https://recla.app — Redirect URLs: https://recla.app/*', envs: ['RECLA_PUBLIC_URL'] },
+      ],
+    },
+  };
+
+  const g = guides[groupKey];
+  if (!g) return;
+
+  const existing = document.getElementById('rc-setup-guide');
+  if (existing) existing.remove();
+  const wrap = document.createElement('div');
+  wrap.id = 'rc-setup-guide';
+  wrap.innerHTML = `
+    <div class="rc-upreq__bd" data-close></div>
+    <div class="rc-upreq__sheet" role="dialog" aria-label="Kurulum rehberi">
+      <button class="rc-upreq__close" data-close aria-label="Kapat">×</button>
+      <div class="rc-upreq__title">${g.title.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'})[c])}</div>
+      <div class="rc-upreq__sub">Adım adım rehber — Supabase Edge Functions secrets'a yapıştır</div>
+      <div class="rc-setup__list">
+        ${g.steps.map((step, i) => `
+          <div class="rc-setup__step">
+            <div class="rc-setup__step-num">${i + 1}</div>
+            <div class="rc-setup__step-body">
+              <div class="rc-setup__step-what">${step.what}</div>
+              ${step.link && step.link !== '#' ? `<a class="rc-setup__step-link" href="${step.link}" target="_blank" rel="noopener">${step.link.replace(/^https?:\/\//, '').slice(0, 60)}↗</a>` : ''}
+              ${step.code ? `<code class="rc-setup__step-code">${step.code}</code>` : ''}
+              ${step.hint ? `<div class="rc-setup__step-hint">${step.hint}</div>` : ''}
+              ${step.envs && step.envs.length ? `<div class="rc-setup__step-envs">${step.envs.map(e => `<code>${e}</code>`).join(' · ')}</div>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="rc-setup__cta-row">
+        <a class="rc-upreq__submit" href="https://supabase.com/dashboard/project/ksbxeauuxzcwsccfjgpc/settings/functions" target="_blank" rel="noopener">🔑 Supabase Secrets aç →</a>
+      </div>
+      <div class="rc-setup__refresh">
+        <button class="rc-cust__cancel" data-refresh type="button">↻ Set ettim, refresh et</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+  wrap.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', () => wrap.remove()));
+  wrap.querySelector('[data-refresh]')?.addEventListener('click', () => {
+    wrap.remove();
+    if (typeof showAdminSheet === 'function') showAdminSheet();
+  });
 }
 
 async function startInstagramBinding(sb, owner){
