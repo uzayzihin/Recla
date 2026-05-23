@@ -3845,7 +3845,7 @@ async function showReportsSheet(rangeDays){
     sysFilter(sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "in")),
     sysFilter(sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "out").gte("created_at", weekAgo)),
     sysFilter(sb.from("batches").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("status", "awaiting_approval")),
-    sysFilter(sb.from("messages").select("channel_id, channels(name, type)").eq("owner_id", owner.id).eq("direction", "out")),
+    sysFilter(sb.from("messages").select("channel_id, channels(identifier, type)").eq("owner_id", owner.id).eq("direction", "out")),
     sysFilter(sb.from("messages").select("direction, created_at, status, content, leads(business_name)").eq("owner_id", owner.id).gte("created_at", weekAgo).order("created_at", { ascending: false }).limit(2000)),
     // Reader Claud aktivitesi: son DAYS gün içinde çağırdığı tool'lar.
     // (chat_messages owner-bazlı, sistem filtresi yok — Reader Claud aktivitesi tüm sistemler)
@@ -3853,7 +3853,7 @@ async function showReportsSheet(rangeDays){
     // Kullanıcının API tüketimi — son DAYS gün usage JSONB satırları.
     sb.from("chat_messages").select("usage").eq("owner_id", owner.id).not("usage", "is", null).gte("created_at", weekAgo).limit(2000),
     // Won leads sold_amount_tl + kazandıran mesajın kanal bilgisi.
-    sysFilter(sb.from("leads").select("sold_amount_tl, updated_at, created_at, won_from_message_id, segment, messages!leads_won_from_message_id_fkey(channel_id, channels(name, type))").eq("owner_id", owner.id).eq("status", "won")),
+    sysFilter(sb.from("leads").select("sold_amount_tl, updated_at, created_at, won_from_message_id, segment, messages!leads_won_from_message_id_fkey(channel_id, channels(identifier, type))").eq("owner_id", owner.id).eq("status", "won")),
     // Reader Claud feedback: son DAYS gün içinde 👍/👎 işaretlenmiş cevaplar.
     sb.from("chat_messages").select("meta").eq("owner_id", owner.id).eq("role", "assistant").not("meta->feedback", "is", null).gte("created_at", weekAgo).limit(500),
   ]);
@@ -3917,7 +3917,7 @@ async function showReportsSheet(rangeDays){
   // Channel breakdown — group outbound counts per channel + yatay bar chart.
   const chBuckets = {};
   for (const m of (channelBreakdown.data || [])) {
-    const key = m.channels?.name || m.channels?.type || 'kanalsız';
+    const key = m.channels?.identifier || m.channels?.type || 'kanalsız';
     chBuckets[key] = (chBuckets[key] || 0) + 1;
   }
   const chEntries = Object.entries(chBuckets).sort((a,b) => b[1] - a[1]);
@@ -4082,7 +4082,7 @@ async function showReportsSheet(rangeDays){
   for (const r of (wonAmounts.data || [])) {
     const amt = typeof r.sold_amount_tl === 'number' ? r.sold_amount_tl : 0;
     if (!amt) continue;
-    const cname = r.messages?.channels?.name || r.messages?.channels?.type || '—';
+    const cname = r.messages?.channels?.identifier || r.messages?.channels?.type || '—';
     chanRev[cname] = (chanRev[cname] || 0) + amt;
   }
   const chanEntries = Object.entries(chanRev).sort((a, b) => b[1] - a[1]);
@@ -4926,7 +4926,7 @@ async function showCustomersSheet(opts){
     const waClean = lead.whatsapp ? lead.whatsapp.replace(/[^\d+]/g, '') : null;
     // Mesajları önce çek — pre-fill ve quick actions msgs'e bağlı.
     const { data: msgs } = await sb.from('messages')
-      .select('id, direction, content, created_at, channel_id, status, channels(name)')
+      .select('id, direction, content, created_at, channel_id, status, channels(identifier, type)')
       .eq('lead_id', leadId).eq('owner_id', owner.id)
       .order('created_at', { ascending: true });
     // Son outbound draft mesajını WA + Email link'lerine pre-fill yap.
@@ -4965,7 +4965,7 @@ async function showCustomersSheet(opts){
       return `
       <div class="rc-aq__msg rc-ld__msg rc-ld__msg--${m.direction === 'in' ? 'inbound' : 'outbound'}${isWonFrom ? ' rc-ld__msg--won-from' : ''}">
         <div class="rc-aq__msg-to">
-          <span>${m.direction === 'in' ? '← müşteri' : '→ Recla'} · ${esc(m.channels?.name || 'kanal')} · ${new Date(m.created_at).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' })}${statusChip ? ' · ' + statusChip : ''}${isWonFrom ? ' · <b class="rc-ld__msg-won">🏆 Kapanış</b>' : ''}</span>
+          <span>${m.direction === 'in' ? '← müşteri' : '→ Recla'} · ${esc(m.channels?.identifier || m.channels?.type || 'kanal')} · ${new Date(m.created_at).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' })}${statusChip ? ' · ' + statusChip : ''}${isWonFrom ? ' · <b class="rc-ld__msg-won">🏆 Kapanış</b>' : ''}</span>
           <span class="rc-ld__msg-actions">
             ${m.direction === 'in' ? `<button class="rc-ld__msg-reply" data-reply-msg="${esc(m.id)}" data-reply-content="${esc((m.content || '').slice(0, 280))}" type="button" title="Reader Claud bu mesaja yanıt önersin">↩ Yanıtla</button>` : ''}
             ${m.direction === 'out' && lead.status === 'won' && !isWonFrom ? `<button class="rc-ld__msg-mark" data-mark-won="${esc(m.id)}" type="button" title="Bu mesaj kapanıştı işaretle">🏆</button>` : ''}
@@ -5452,7 +5452,7 @@ async function showApprovalsSheet(){
   async function renderQueue(){
     body.innerHTML = `<div class="rc-ds__loading">Yükleniyor…</div>`;
     const { data: batchesRaw, error } = await sb.from("batches")
-      .select("id, name, channel_id, created_at, system_id, channels(name, type)")
+      .select("id, name, channel_id, created_at, system_id, channels(identifier, type)")
       .eq("owner_id", owner.id)
       .eq("status", "awaiting_approval")
       .order("created_at", { ascending: false });
@@ -5508,7 +5508,7 @@ async function showApprovalsSheet(){
         .eq("direction", "out")
         .limit(50);
       const total = msgs?.length || 0;
-      const channelName = b.channels?.name || b.channel_id || "kanal";
+      const channelName = b.channels?.identifier || b.channels?.type || "kanal";
       const channelType = b.channels?.type || '';
       // Tahmini gönderim maliyeti — WA Business Initiated mesaj başı ~$0.04
       // (TR template messaging), Email/IG free. Atlanmaz başka kanal varsa
