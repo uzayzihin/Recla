@@ -1,0 +1,151 @@
+{
+  "name": "Recla - Lead Search (Google Places BYO)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-search",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook (POST /lead-search)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "webhookId": "lead-search"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, meta FROM owners WHERE id = '{{ $json.body.owner_id }}'::uuid"
+      },
+      "id": "fetch-owner",
+      "name": "Owner + meta.api_keys oku",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [400, 300],
+      "credentials": {
+        "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.meta?.api_keys?.google_places }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "check-key",
+      "name": "Google Places key var mı?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [600, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://places.googleapis.com/v1/places:searchText",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"textQuery\": \"{{ $('Webhook (POST /lead-search)').item.json.body.segment }} {{ $('Webhook (POST /lead-search)').item.json.body.city || '' }}\",\n  \"languageCode\": \"tr\",\n  \"regionCode\": \"{{ $('Webhook (POST /lead-search)').item.json.body.country || 'TR' }}\",\n  \"pageSize\": {{ $('Webhook (POST /lead-search)').item.json.body.limit || 20 }}\n}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "X-Goog-Api-Key", "value": "={{ $json.meta.api_keys.google_places }}" },
+            { "name": "X-Goog-FieldMask", "value": "places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.internationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.businessStatus,places.types,places.addressComponents" }
+          ]
+        }
+      },
+      "id": "places-api",
+      "name": "Google Places API (kullanıcı key)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Google Places sonuçları → leads tablosu row formatına normalize et\n// + skorlama heuristic (rating + reviews + website + phone)\nconst owner = $('Owner + meta.api_keys oku').item.json;\nconst body = $('Webhook (POST /lead-search)').item.json.body;\nconst places = $input.first().json.places || [];\n\nconst districtFrom = (addr) => {\n  if (!Array.isArray(addr)) return null;\n  const pick = (t) => addr.find(c => Array.isArray(c.types) && c.types.includes(t))?.longText;\n  return pick('administrative_area_level_2') || pick('sublocality_level_1') || null;\n};\n\nconst rows = places.map(p => {\n  const phone = p.nationalPhoneNumber || p.internationalPhoneNumber || null;\n  const website = p.websiteUri || null;\n  const rating = typeof p.rating === 'number' ? p.rating : 0;\n  const reviews = typeof p.userRatingCount === 'number' ? p.userRatingCount : 0;\n  let score = 0;\n  if (rating >= 4.5) score += 30; else if (rating >= 4) score += 20; else if (rating >= 3.5) score += 10;\n  if (reviews >= 100) score += 25; else if (reviews >= 30) score += 15; else if (reviews >= 10) score += 8;\n  if (!website) score += 25;\n  if (phone) score += 20;\n  score = Math.min(score, 100);\n  return {\n    owner_id: owner.id,\n    system_id: owner.meta?.active_system_id || null,\n    business_name: p.displayName?.text || '(isimsiz)',\n    phone,\n    whatsapp: phone,\n    website,\n    place_id: p.id || null,\n    source: 'google_places',\n    district: districtFrom(p.addressComponents),\n    raw: p,\n    segment: body.segment,\n    score,\n    score_reasoning: [\n      rating > 0 ? `Rating ${rating.toFixed(1)} (${reviews} yorum)` : 'Rating yok',\n      website ? 'Web var' : 'Web YOK',\n      phone ? 'Telefon var' : 'Telefon yok',\n    ].join(' · '),\n    status: 'discovered',\n  };\n}).filter(r => r.place_id);\n\nreturn rows.map(row => ({ json: row }));"
+      },
+      "id": "normalize",
+      "name": "Normalize → leads row formatı",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1000, 200]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": { "__rl": true, "value": "public", "mode": "list" },
+        "table": { "__rl": true, "value": "leads", "mode": "list" },
+        "columns": { "mappingMode": "autoMapInputData", "matchingColumns": ["owner_id", "place_id"] },
+        "options": {}
+      },
+      "id": "upsert-leads",
+      "name": "Leads tablosu upsert",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1200, 200],
+      "credentials": {
+        "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": true, \"count\": {{ $items().length }}, \"top\": {{ JSON.stringify($items().slice(0, 5).map(i => i.json)) }} }"
+      },
+      "id": "respond-ok",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1400, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 400,
+        "responseBody": "{ \"ok\": false, \"error\": \"Google Places API key bağlı değil. Ayarlar → API Kaynaklarım → Google Places key yapıştır.\" }"
+      },
+      "id": "respond-no-key",
+      "name": "Respond: key yok",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [800, 400]
+    }
+  ],
+  "connections": {
+    "Webhook (POST /lead-search)": {
+      "main": [[{ "node": "Owner + meta.api_keys oku", "type": "main", "index": 0 }]]
+    },
+    "Owner + meta.api_keys oku": {
+      "main": [[{ "node": "Google Places key var mı?", "type": "main", "index": 0 }]]
+    },
+    "Google Places key var mı?": {
+      "main": [
+        [{ "node": "Google Places API (kullanıcı key)", "type": "main", "index": 0 }],
+        [{ "node": "Respond: key yok", "type": "main", "index": 0 }]
+      ]
+    },
+    "Google Places API (kullanıcı key)": {
+      "main": [[{ "node": "Normalize → leads row formatı", "type": "main", "index": 0 }]]
+    },
+    "Normalize → leads row formatı": {
+      "main": [[{ "node": "Leads tablosu upsert", "type": "main", "index": 0 }]]
+    },
+    "Leads tablosu upsert": {
+      "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "description": "Recla lead arama — kullanıcının owner.meta.api_keys.google_places key'iyle Google Places API (new) çağırır. Recla'nın paylaşımlı key'i YOK. Yusuf identity Google'da temas etmez.",
+    "version": "1.0",
+    "author": "Recla"
+  }
+}

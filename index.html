@@ -1847,6 +1847,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-set__chan-label{font:600 13px/1.3 'Inter',sans-serif;color:var(--ink)}
 #rc-drawer-sheet .rc-set__chan-status{font:500 11px/1.2 'Inter',sans-serif;color:var(--muted);letter-spacing:.01em}
 #rc-drawer-sheet .rc-set__chan-status.is-on{color:#1d6b3a}
+#rc-drawer-sheet .rc-set__chan-status.is-pending{color:#b8893a}
+#rc-drawer-sheet .rc-set__chan--recla-mail{background:color-mix(in srgb,var(--gold,#B8893A) 5%,var(--bg));border-color:color-mix(in srgb,var(--gold,#B8893A) 30%,var(--hairline))}
+#rc-drawer-sheet .rc-set__chan--recla-mail .rc-set__chan-label{color:var(--gold,#B8893A)}
+#rc-drawer-sheet .rc-set__chan-btn:disabled{opacity:.5;cursor:not-allowed}
 #rc-drawer-sheet .rc-set__chan-id{font:400 11px/1.2 'Inter',sans-serif;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rc-drawer-sheet .rc-set__chan-activity{font:500 10.5px/1.35 'Inter',sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
 #rc-drawer-sheet .rc-set__chan-warn{font:600 11px/1.35 'Inter',sans-serif;color:#c0392b;margin-top:4px;padding:5px 8px;background:color-mix(in srgb,#c0392b 8%,transparent);border-radius:6px;border:1px solid color-mix(in srgb,#c0392b 30%,transparent)}
@@ -6549,10 +6553,25 @@ async function showSettingsSheet(){
   const isPro = o.plan === 'pro' || o.plan === 'business';
   const isBiz = o.plan === 'business';
   const chanInfo = [
-    { type: 'email', label: 'Email (Gmail)', tierOk: true, lockHint: '' },
+    // Email kartı özel render (Recla Mail altyapısı, otomatik aktif) — chanInfo dışı.
     { type: 'instagram', label: 'Instagram DM', tierOk: isPro, lockHint: 'Pro' },
     { type: 'whatsapp', label: 'WhatsApp Business', tierOk: isBiz, lockHint: 'Business' },
   ];
+
+  // Recla Mail kartı için aktif sistem alias'ı — backend henüz yokken
+  // client-side fallback üretir (sistem adından slug). Migration deploy
+  // edildiğinde owner.meta.recla_systems[i].outbound_alias dolacak.
+  const reclaMailActiveSys = (o?.meta?.recla_systems || []).find(s => s?.id === (o?.meta?.active_system_id));
+  const reclaMailSystemName = reclaMailActiveSys?.name || o.business_name || 'Sistem';
+  const reclaMailSlug = (reclaMailActiveSys?.outbound_alias) || (() => {
+    const s = reclaMailSystemName.toLowerCase()
+      .replace(/[çğıöşüâîû]/g, c => ({'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','â':'a','î':'i','û':'u'}[c]))
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return s || 'sistem';
+  })();
+  const reclaMailAlias = `${reclaMailSlug}@send.recla.app`;
+  const reclaMailReady = !!(window.RECLA?.flags?.reclaMailLive); // Faz 1 deploy bittiğinde true olur
 
   body.innerHTML = `
     <div class="rc-set__group">
@@ -6579,6 +6598,23 @@ async function showSettingsSheet(){
         const e = sys.icon || emojiMap[sys.kind] || '⚡';
         return ` <span class="rc-set__chan-sys">${e} ${esc(sys.name || sys.kind)} sisteminin kanalları</span>`;
       })()}</div>
+
+      <!-- Recla Mail — altyapı Recla'nın, kullanıcı setup'sız. Her sistem
+           otomatik <slug>@send.recla.app alias alır. Lead "<system_name>
+           <alias>" görür, reply Recla'ya gelir + kullanıcıya forward. -->
+      <div class="rc-set__chan rc-set__chan--recla-mail">
+        <div class="rc-set__chan-left">
+          <span class="rc-set__chan-label">📧 Recla Mail</span>
+          <span class="rc-set__chan-status ${reclaMailReady ? 'is-on' : 'is-pending'}">${reclaMailReady ? 'Otomatik aktif' : 'Faz 1 kuruluyor'}</span>
+          <span class="rc-set__chan-id">${esc(reclaMailAlias)}</span>
+          <span class="rc-set__chan-activity">Lead inbox'ında "<b>${esc(reclaMailSystemName)}</b> &lt;${esc(reclaMailAlias)}&gt;" görür · Reply Recla'ya gelir, sonra senin mailine forward edilir</span>
+          ${!reclaMailReady ? `<span class="rc-set__chan-warn">⏳ Resend altyapısı kuruluyor — birkaç gün içinde aktif olacak.</span>` : ''}
+        </div>
+        <div class="rc-set__chan-actions">
+          <button class="rc-set__chan-btn" data-chan-custom-domain disabled title="Plus tier — yakında">🌐 Kendi domain'imi bağla</button>
+        </div>
+      </div>
+
       ${chanInfo.map(ch => {
         const row = chanMap[ch.type];
         const connected = row && row.status === 'connected';
