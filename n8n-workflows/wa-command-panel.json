@@ -1,0 +1,316 @@
+{
+  "name": "Recla - WA Komut Paneli (kullanıcı ↔ Recla)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "wa-command",
+        "responseMode": "responseNode"
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook POST /wa-command (Baileys'ten)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "webhookId": "wa-command"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Baileys command panel session'ından gelen inbound payload\n// Recla'nın PCS WA Business numarası tek session — tüm kullanıcılar bu numarayla konuşur\nconst payload = $json.body || $json;\nreturn [{ json: {\n  from_wa: (payload.from || '').replace(/@s\\.whatsapp\\.net$/, '').replace(/^\\+/, ''),\n  to_wa: payload.to || '',\n  text: (payload.text || '').trim(),\n  wa_message_id: payload.message_id || null,\n  session_id: payload.session_id || 'recla-command-panel',\n} }];"
+      },
+      "id": "parse",
+      "name": "Payload parse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, business_name, meta, plan FROM owners WHERE replace(wa_phone, '+', '') = '{{ $json.from_wa }}' LIMIT 1"
+      },
+      "id": "match-owner",
+      "name": "Owner match (from_wa)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [600, 300],
+      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{ $json.id }}", "operation": "isNotEmpty" }
+          ]
+        }
+      },
+      "id": "if-owner",
+      "name": "Owner bulundu mu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [800, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Slash komut parser\n// /leads [bugün|hafta|all]  — son lead'leri listele\n// /batch [segment]          — yeni batch hazırlama\n// /onay                     — bekleyen batch sayısı + link\n// /reach                    — günlük cap durumu\n// /yardim                   — komut listesi\n// Slash değilse → Reader Claud chat\nconst text = $('Payload parse').item.json.text;\nconst owner = $('Owner match (from_wa)').item.json;\nconst slashMatch = /^\\/([a-z]+)(?:\\s+(.+))?$/i.exec(text);\nlet command = null, args = null, isChat = false;\nif (slashMatch) {\n  command = slashMatch[1].toLowerCase();\n  args = (slashMatch[2] || '').trim();\n} else {\n  isChat = true;\n}\nreturn [{ json: {\n  owner_id: owner.id,\n  business_name: owner.business_name,\n  plan: owner.plan,\n  meta: owner.meta,\n  text,\n  command,\n  args,\n  isChat,\n  from_wa: $('Payload parse').item.json.from_wa,\n} }];"
+      },
+      "id": "parse-command",
+      "name": "Slash komut parse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1000, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{ $json.command }}", "operation": "equal", "value2": "yardim" }
+          ]
+        }
+      },
+      "id": "if-help",
+      "name": "Komut yardim mı?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1200, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Help mesajı (sabit)\nconst msg = `🤖 *Recla Komutları*\\n\\n/leads bugün — bugünkü yeni lead'ler\\n/leads hafta — bu hafta lead'leri\\n/batch <segment> — yeni batch hazırla\\n/onay — bekleyen batch sayısı + link\\n/reach — günlük cap durumu\\n/yardim — bu menü\\n\\nYa da bana doğrudan yaz, Reader Claud cevap versin.\\n\\nWeb panele git: https://recla.app`;\nreturn [{ json: { reply_text: msg } }];"
+      },
+      "id": "help-msg",
+      "name": "Yardim mesajı oluştur",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1400, 100]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{ $('Slash komut parse').item.json.command }}", "operation": "equal", "value2": "leads" }
+          ]
+        }
+      },
+      "id": "if-leads",
+      "name": "Komut leads mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1200, 300]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT business_name, score, status, district FROM leads WHERE owner_id = '{{ $('Slash komut parse').item.json.owner_id }}'::uuid {{ $('Slash komut parse').item.json.args === 'bugün' ? \"AND created_at > NOW() - INTERVAL '1 day'\" : $('Slash komut parse').item.json.args === 'hafta' ? \"AND created_at > NOW() - INTERVAL '7 days'\" : '' }} ORDER BY score DESC LIMIT 10"
+      },
+      "id": "fetch-leads",
+      "name": "Top 10 lead",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1400, 300],
+      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lead listesini WA mesajı formatına çevir\nconst leads = $items().map(i => i.json);\nif (leads.length === 0) return [{ json: { reply_text: '📋 Bu aralıkta lead bulunamadı. /yardim ile komutları gör.' } }];\nconst statusEmoji = { discovered: '🔍', qualified: '✓', queued: '⏳', reached: '📤', replied: '💬', won: '🏆', lost: '❌' };\nlet msg = `📋 *Top ${leads.length} Lead*\\n\\n`;\nleads.forEach((l, i) => {\n  msg += `${i+1}. ${l.business_name}\\n   ${statusEmoji[l.status] || '·'} ${l.status} · skor ${l.score} · ${l.district || '—'}\\n\\n`;\n});\nmsg += `Detaylar: https://recla.app/musteriler`;\nreturn [{ json: { reply_text: msg } }];"
+      },
+      "id": "format-leads",
+      "name": "Lead listesi formatla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1600, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{ $('Slash komut parse').item.json.command }}", "operation": "equal", "value2": "onay" }
+          ]
+        }
+      },
+      "id": "if-onay",
+      "name": "Komut onay mı?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1200, 500]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT count(*) AS pending FROM batches WHERE owner_id = '{{ $('Slash komut parse').item.json.owner_id }}'::uuid AND status = 'awaiting_approval'"
+      },
+      "id": "fetch-pending",
+      "name": "Pending batch sayısı",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1400, 500],
+      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "const cnt = parseInt($json.pending) || 0;\nconst msg = cnt > 0\n  ? `📤 *${cnt} batch onay bekliyor*\\n\\nOnay sayfası: https://recla.app/onay`\n  : `✅ Tüm batch'ler onaylandı veya yok.\\n\\nYeni batch için: /batch <segment>`;\nreturn [{ json: { reply_text: msg } }];"
+      },
+      "id": "format-onay",
+      "name": "Onay mesajı formatla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1600, 500]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [{ "value1": "={{ $('Slash komut parse').item.json.isChat }}", "value2": true }]
+        }
+      },
+      "id": "if-chat",
+      "name": "Reader Claud chat mı?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1200, 700]
+    },
+    {
+      "parameters": {
+        "url": "https://api.anthropic.com/v1/messages",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-api-key", "value": "={{ $env.ANTHROPIC_API_KEY }}" },
+            { "name": "anthropic-version", "value": "2023-06-01" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 600,\n  \"system\": \"Sen Reader Claud'sun, Recla'nın beyni. Kullanıcı sana WhatsApp üzerinden komut atıyor. İşletme: {{ $('Slash komut parse').item.json.business_name }}, plan: {{ $('Slash komut parse').item.json.plan }}. WA mesajı kısa olmalı (3-5 satır), uygun emoji ile. Detaylı işlem için recla.app linki ver. Selamlama YASAK (hocam/usta/abi vs). Soruyu doğrudan cevapla.\",\n  \"messages\": [{ \"role\": \"user\", \"content\": \"{{ $('Slash komut parse').item.json.text | replace('\\\"','\\\\\\\"') }}\" }]\n}"
+      },
+      "id": "claude-chat",
+      "name": "Reader Claud (Sonnet 4.6)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1400, 700]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { reply_text: $json.content?.[0]?.text || 'Reader Claud cevap veremedi, tekrar dener misin?' } }];"
+      },
+      "id": "extract-claude",
+      "name": "Claude cevabını çıkar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1600, 700]
+    },
+    {
+      "parameters": {
+        "url": "http://wa-worker:3000/send",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Internal-Token", "value": "={{ $env.BAILEYS_INTERNAL_TOKEN }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"session_id\": \"recla-command-panel\",\n  \"to\": \"{{ $('Payload parse').item.json.from_wa }}@s.whatsapp.net\",\n  \"text\": \"{{ $json.reply_text | replace('\\\"','\\\\\\\"') | replace('\\n','\\\\n') }}\"\n}"
+      },
+      "id": "wa-reply",
+      "name": "Baileys'e cevap yolla",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1800, 400]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": true }"
+      },
+      "id": "respond-ok",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [2000, 400]
+    },
+    {
+      "parameters": {
+        "url": "http://wa-worker:3000/send",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Internal-Token", "value": "={{ $env.BAILEYS_INTERNAL_TOKEN }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"session_id\": \"recla-command-panel\",\n  \"to\": \"{{ $('Payload parse').item.json.from_wa }}@s.whatsapp.net\",\n  \"text\": \"👋 Recla'ya hoş geldin. Bu numarayı kullanmak için önce recla.app'te kayıt ol ve WhatsApp numaranı Ayarlar → WhatsApp Komut Paneli alanından bağla.\"\n}"
+      },
+      "id": "wa-no-owner",
+      "name": "Owner yoksa kayıt davet",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 500]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": true, \"matched\": false }"
+      },
+      "id": "respond-no-owner",
+      "name": "Respond: no owner",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1000, 500]
+    }
+  ],
+  "connections": {
+    "Webhook POST /wa-command (Baileys'ten)": { "main": [[{ "node": "Payload parse", "type": "main", "index": 0 }]] },
+    "Payload parse": { "main": [[{ "node": "Owner match (from_wa)", "type": "main", "index": 0 }]] },
+    "Owner match (from_wa)": { "main": [[{ "node": "Owner bulundu mu?", "type": "main", "index": 0 }]] },
+    "Owner bulundu mu?": {
+      "main": [
+        [{ "node": "Slash komut parse", "type": "main", "index": 0 }],
+        [{ "node": "Owner yoksa kayıt davet", "type": "main", "index": 0 }]
+      ]
+    },
+    "Owner yoksa kayıt davet": { "main": [[{ "node": "Respond: no owner", "type": "main", "index": 0 }]] },
+    "Slash komut parse": { "main": [[{ "node": "Komut yardim mı?", "type": "main", "index": 0 }]] },
+    "Komut yardim mı?": {
+      "main": [
+        [{ "node": "Yardim mesajı oluştur", "type": "main", "index": 0 }],
+        [{ "node": "Komut leads mi?", "type": "main", "index": 0 }]
+      ]
+    },
+    "Yardim mesajı oluştur": { "main": [[{ "node": "Baileys'e cevap yolla", "type": "main", "index": 0 }]] },
+    "Komut leads mi?": {
+      "main": [
+        [{ "node": "Top 10 lead", "type": "main", "index": 0 }],
+        [{ "node": "Komut onay mı?", "type": "main", "index": 0 }]
+      ]
+    },
+    "Top 10 lead": { "main": [[{ "node": "Lead listesi formatla", "type": "main", "index": 0 }]] },
+    "Lead listesi formatla": { "main": [[{ "node": "Baileys'e cevap yolla", "type": "main", "index": 0 }]] },
+    "Komut onay mı?": {
+      "main": [
+        [{ "node": "Pending batch sayısı", "type": "main", "index": 0 }],
+        [{ "node": "Reader Claud chat mı?", "type": "main", "index": 0 }]
+      ]
+    },
+    "Pending batch sayısı": { "main": [[{ "node": "Onay mesajı formatla", "type": "main", "index": 0 }]] },
+    "Onay mesajı formatla": { "main": [[{ "node": "Baileys'e cevap yolla", "type": "main", "index": 0 }]] },
+    "Reader Claud chat mı?": {
+      "main": [
+        [{ "node": "Reader Claud (Sonnet 4.6)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Reader Claud (Sonnet 4.6)": { "main": [[{ "node": "Claude cevabını çıkar", "type": "main", "index": 0 }]] },
+    "Claude cevabını çıkar": { "main": [[{ "node": "Baileys'e cevap yolla", "type": "main", "index": 0 }]] },
+    "Baileys'e cevap yolla": { "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "description": "Recla WA komut paneli — kullanıcı PCS hat'a (Recla'nın WA Business numarası) yazar, Baileys command panel session inbound → owner match (wa_phone) → slash komut parse veya Reader Claud chat → Baileys send. Recla.app PWA'sını açmadan WA üzerinden lead/batch/onay yönetimi.",
+    "version": "1.0"
+  }
+}
