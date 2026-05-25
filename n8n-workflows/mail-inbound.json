@@ -1,0 +1,131 @@
+{
+  "name": "Recla - Mail Inbound (Resend webhook)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "resend-inbound",
+        "responseMode": "responseNode"
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook POST /resend-inbound",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "webhookId": "resend-inbound"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Resend inbound webhook payload parse:\n// - To header: alias+lead_id@send.recla.app şeklinde → lead_id'yi çıkar\n// - From header: müşterinin mail adresi\n// - Body: cevap içeriği (text veya html, plain text tercih)\nconst payload = $json.body || $json;\nconst data = payload.data || payload;\n\n// Resend inbound event 'email.received' tipinde\nconst headers = data.headers || {};\nconst toHeader = headers.to || data.to || '';\nconst from = headers.from || data.from || '';\nconst subject = headers.subject || data.subject || '';\nconst text = data.text || data.body_text || '';\nconst html = data.html || data.body_html || '';\n\n// alias+lead_id@send.recla.app parsing\nlet alias = null, lead_id = null, domain = null;\nconst match = /([a-z0-9-]+)\\+([0-9a-f-]{36})@([a-z0-9.-]+)/i.exec(toHeader);\nif (match) {\n  alias = match[1];\n  lead_id = match[2];\n  domain = match[3];\n}\n\nreturn [{ json: {\n  raw_payload: payload,\n  alias,\n  lead_id,\n  domain,\n  from_address: from.match(/<([^>]+)>/)?.[1] || from,\n  subject,\n  content: text || html.replace(/<[^>]+>/g, '').trim(),\n  parse_status: lead_id ? 'parsed' : 'no_match',\n} }];"
+      },
+      "id": "parse-inbound",
+      "name": "To header parse (alias+lead_id)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO system_replies (alias, lead_id, raw_payload, parse_status) VALUES ('{{ $json.alias }}', {{ $json.lead_id ? `'${$json.lead_id}'::uuid` : 'NULL' }}, '{{ JSON.stringify($json.raw_payload) }}'::jsonb, '{{ $json.parse_status }}') RETURNING id"
+      },
+      "id": "log-reply",
+      "name": "system_replies audit log",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [600, 300],
+      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{ $('To header parse (alias+lead_id)').item.json.parse_status }}", "operation": "equal", "value2": "parsed" }
+          ]
+        }
+      },
+      "id": "if-parsed",
+      "name": "Lead ID parse oldu mu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [800, 300]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT owner_id, business_name FROM leads WHERE id = '{{ $('To header parse (alias+lead_id)').item.json.lead_id }}'::uuid"
+      },
+      "id": "fetch-lead",
+      "name": "Lead bilgisi oku",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1000, 200],
+      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO messages (owner_id, lead_id, direction, content, status, channel_type, source_address, created_at) VALUES ('{{ $json.owner_id }}'::uuid, '{{ $('To header parse (alias+lead_id)').item.json.lead_id }}'::uuid, 'in', '{{ $('To header parse (alias+lead_id)').item.json.content | replace(\"'\", \"''\") }}', 'received', 'email', '{{ $('To header parse (alias+lead_id)').item.json.from_address }}', NOW()) RETURNING id"
+      },
+      "id": "insert-message",
+      "name": "messages.in insert",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1200, 200],
+      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE leads SET status = 'replied', last_reply_at = NOW() WHERE id = '{{ $('To header parse (alias+lead_id)').item.json.lead_id }}'::uuid AND status NOT IN ('won','lost','rejected')"
+      },
+      "id": "update-lead-status",
+      "name": "leads.status = replied",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1400, 200],
+      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": true, \"matched\": true, \"lead_id\": \"{{ $('To header parse (alias+lead_id)').item.json.lead_id }}\" }"
+      },
+      "id": "respond-matched",
+      "name": "Respond: matched",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1600, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": true, \"matched\": false, \"reason\": \"To header alias+lead_id parse edilmedi, system_replies'a kaydedildi\" }"
+      },
+      "id": "respond-no-match",
+      "name": "Respond: no match",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1000, 400]
+    }
+  ],
+  "connections": {
+    "Webhook POST /resend-inbound": { "main": [[{ "node": "To header parse (alias+lead_id)", "type": "main", "index": 0 }]] },
+    "To header parse (alias+lead_id)": { "main": [[{ "node": "system_replies audit log", "type": "main", "index": 0 }]] },
+    "system_replies audit log": { "main": [[{ "node": "Lead ID parse oldu mu?", "type": "main", "index": 0 }]] },
+    "Lead ID parse oldu mu?": {
+      "main": [
+        [{ "node": "Lead bilgisi oku", "type": "main", "index": 0 }],
+        [{ "node": "Respond: no match", "type": "main", "index": 0 }]
+      ]
+    },
+    "Lead bilgisi oku": { "main": [[{ "node": "messages.in insert", "type": "main", "index": 0 }]] },
+    "messages.in insert": { "main": [[{ "node": "leads.status = replied", "type": "main", "index": 0 }]] },
+    "leads.status = replied": { "main": [[{ "node": "Respond: matched", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "description": "Resend inbound webhook → To header'dan alias+lead_id parse → messages.in insert + lead.status=replied. system_replies audit log her zaman yazılır (debug + parse fail için).",
+    "version": "1.0"
+  }
+}

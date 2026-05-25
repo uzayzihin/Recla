@@ -1,0 +1,119 @@
+{
+  "name": "Recla - WhatsApp Outbound (Baileys)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "send-wa",
+        "responseMode": "responseNode"
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook POST /send-wa",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "webhookId": "send-wa"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT m.id, m.content, m.lead_id, m.owner_id, l.whatsapp AS lead_wa, l.business_name AS lead_name, ws.session_id, ws.status AS session_status FROM messages m JOIN leads l ON l.id = m.lead_id LEFT JOIN wa_outbound_sessions ws ON ws.owner_id = m.owner_id AND ws.status = 'connected' WHERE m.id = '{{ $json.body.message_id }}'::uuid"
+      },
+      "id": "fetch-message",
+      "name": "Mesaj + WA session",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [400, 300],
+      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{ $json.session_status }}", "operation": "equal", "value2": "connected" },
+            { "value1": "={{ $json.lead_wa }}", "operation": "isNotEmpty" }
+          ],
+          "combineOperation": "all"
+        }
+      },
+      "id": "check-ready",
+      "name": "Session bağlı + lead WA var mı?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [600, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://wa-worker:3000/send",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Internal-Token", "value": "={{ $env.BAILEYS_INTERNAL_TOKEN }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"session_id\": \"{{ $('Mesaj + WA session').item.json.session_id }}\",\n  \"to\": \"{{ $('Mesaj + WA session').item.json.lead_wa }}\",\n  \"text\": \"{{ $('Mesaj + WA session').item.json.content | replace('\\\"','\\\\\\\"') }}\"\n}"
+      },
+      "id": "baileys-send",
+      "name": "Baileys worker'a forward",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 200]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE messages SET status = 'sent', sent_at = NOW(), provider_id = '{{ $json.wa_message_id || $json.id }}' WHERE id = '{{ $('Mesaj + WA session').item.json.id }}'::uuid"
+      },
+      "id": "mark-sent",
+      "name": "messages.status = sent",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1000, 200],
+      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": true, \"wa_message_id\": \"{{ $('Baileys worker\\'a forward').item.json.wa_message_id || $('Baileys worker\\'a forward').item.json.id }}\" }"
+      },
+      "id": "respond-ok",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1200, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 400,
+        "responseBody": "{ \"ok\": false, \"error\": \"WhatsApp bağlı değil veya lead'in WA numarası yok. Settings → WhatsApp → QR/pairing code ile bağla.\" }"
+      },
+      "id": "respond-not-ready",
+      "name": "Respond: not ready",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [800, 400]
+    }
+  ],
+  "connections": {
+    "Webhook POST /send-wa": { "main": [[{ "node": "Mesaj + WA session", "type": "main", "index": 0 }]] },
+    "Mesaj + WA session": { "main": [[{ "node": "Session bağlı + lead WA var mı?", "type": "main", "index": 0 }]] },
+    "Session bağlı + lead WA var mı?": {
+      "main": [
+        [{ "node": "Baileys worker'a forward", "type": "main", "index": 0 }],
+        [{ "node": "Respond: not ready", "type": "main", "index": 0 }]
+      ]
+    },
+    "Baileys worker'a forward": { "main": [[{ "node": "messages.status = sent", "type": "main", "index": 0 }]] },
+    "messages.status = sent": { "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "description": "WhatsApp outbound — wa_outbound_sessions tablosundan kullanıcının connected session'ı bulunur, Baileys worker'a (Hetzner internal Docker network) forward. Mesaj kullanıcının kendi WA numarasından gider.",
+    "version": "1.0"
+  }
+}

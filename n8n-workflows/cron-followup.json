@@ -1,0 +1,73 @@
+{
+  "name": "Recla - Cron Follow-up (sabah 09:00 TR)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "cronExpression", "expression": "0 6 * * *" }]
+        }
+      },
+      "id": "cron-trigger",
+      "name": "Cron 06:00 UTC (09:00 TR)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT l.id, l.owner_id, l.business_name, l.email, l.phone, l.segment, l.status, l.last_reply_at, l.last_sent_at, o.business_name AS sender_name, o.meta FROM leads l JOIN owners o ON o.id = l.owner_id WHERE l.status IN ('reached', 'in_conversation') AND (l.last_reply_at IS NULL OR l.last_reply_at < NOW() - INTERVAL '3 days') AND l.last_sent_at < NOW() - INTERVAL '3 days' AND l.last_sent_at > NOW() - INTERVAL '30 days' LIMIT 200"
+      },
+      "id": "fetch-stale",
+      "name": "Stale lead'ler (3+ gün cevapsız)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [400, 300],
+      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+    },
+    {
+      "parameters": {
+        "url": "https://api.anthropic.com/v1/messages",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-api-key", "value": "={{ $env.ANTHROPIC_API_KEY }}" },
+            { "name": "anthropic-version", "value": "2023-06-01" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 300,\n  \"system\": \"Reader Claud — Recla'nın beyni. Stale lead'e samimi bir takip mesajı yaz. Kullanıcı önceki mesaja cevap vermedi, hatırlatma + yeni açı + soft CTA. Türkçe, 2-3 cümle.\",\n  \"messages\": [{\n    \"role\": \"user\",\n    \"content\": \"Lead: {{ $json.business_name }} ({{ $json.segment }}). Gönderen: {{ $json.sender_name }}. Önceki mesaja 3+ gün cevap yok. Takip mesajı yaz.\"\n  }]\n}"
+      },
+      "id": "claude-draft",
+      "name": "Reader Claud takip mesajı yaz",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [600, 300]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO messages (owner_id, lead_id, direction, content, status, channel_type, kind, created_at) VALUES ('{{ $('Stale lead\\'ler (3+ gün cevapsız)').item.json.owner_id }}'::uuid, '{{ $('Stale lead\\'ler (3+ gün cevapsız)').item.json.id }}'::uuid, 'out', '{{ $json.content[0].text | replace(\"'\", \"''\") }}', 'awaiting_approval', 'email', 'followup', NOW()) RETURNING id"
+      },
+      "id": "insert-draft",
+      "name": "messages.out (followup draft, awaiting_approval)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [800, 300],
+      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+    }
+  ],
+  "connections": {
+    "Cron 06:00 UTC (09:00 TR)": { "main": [[{ "node": "Stale lead'ler (3+ gün cevapsız)", "type": "main", "index": 0 }]] },
+    "Stale lead'ler (3+ gün cevapsız)": { "main": [[{ "node": "Reader Claud takip mesajı yaz", "type": "main", "index": 0 }]] },
+    "Reader Claud takip mesajı yaz": { "main": [[{ "node": "messages.out (followup draft, awaiting_approval)", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "description": "Her sabah 09:00 TR — 3+ gündür cevapsız lead'lere Reader Claud Sonnet 4.6 ile takip mesajı taslağı çıkarır. Status = awaiting_approval (kullanıcı onayı bekler).",
+    "version": "1.0"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "name": "Recla - Cron Retry (queued mesajları)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "cronExpression", "expression": "30 5 * * *" }]
+        }
+      },
+      "id": "cron-trigger",
+      "name": "Cron 05:30 UTC (08:30 TR)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, owner_id, lead_id, channel_type FROM messages WHERE status = 'queued' AND created_at > NOW() - INTERVAL '7 days' AND created_at < NOW() - INTERVAL '1 hour' LIMIT 500"
+      },
+      "id": "fetch-queued",
+      "name": "Queued mesajlar (1sa-7gün arası)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [400, 300],
+      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+    },
+    {
+      "parameters": {
+        "url": "https://n8n.recla.app/webhook/send-mail",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"message_id\": \"{{ $json.id }}\" }"
+      },
+      "id": "trigger-send",
+      "name": "Mail outbound workflow tetikle",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [600, 300]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE messages SET status = 'failed', error = 'expired in queue (7+ days)' WHERE status = 'queued' AND created_at < NOW() - INTERVAL '7 days'"
+      },
+      "id": "expire-old",
+      "name": "7+ gün queued'i failed yap",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [400, 500],
+      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+    }
+  ],
+  "connections": {
+    "Cron 05:30 UTC (08:30 TR)": { "main": [[
+      { "node": "Queued mesajlar (1sa-7gün arası)", "type": "main", "index": 0 },
+      { "node": "7+ gün queued'i failed yap", "type": "main", "index": 0 }
+    ]] },
+    "Queued mesajlar (1sa-7gün arası)": { "main": [[{ "node": "Mail outbound workflow tetikle", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "description": "Her sabah 08:30 TR — Reach cap'i sebebiyle queued kalmış mesajları yeniden gönderim için outbound workflow'a forward. 7+ gün queued mesajları failed işaretler.",
+    "version": "1.0"
+  }
+}

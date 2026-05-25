@@ -1,0 +1,105 @@
+{
+  "name": "Recla - Mail Bounce/Complaint (Resend webhook)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "resend-bounce",
+        "responseMode": "responseNode"
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook POST /resend-bounce",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "webhookId": "resend-bounce"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Resend bounce/complaint event types:\n// - 'email.bounced' (hard veya soft)\n// - 'email.complained' (kullanıcı şikayet etti)\n// - 'email.delivery_delayed' (transient)\n// - 'email.opened' / 'email.clicked' (engagement, suppression değil)\nconst payload = $json.body || $json;\nconst data = payload.data || payload;\nconst type = payload.type || data.type || '';\nconst to = (data.to && data.to[0]) || data.email || '';\nconst bounceType = data.bounce?.type || '';  // 'hard' veya 'soft'\nconst bounceMsg = data.bounce?.message || '';\n\nlet suppressionReason = null;\nif (type === 'email.bounced') {\n  suppressionReason = bounceType === 'hard' ? 'hard_bounce' : 'soft_bounce_max';\n} else if (type === 'email.complained') {\n  suppressionReason = 'complaint';\n}\n\nreturn [{ json: {\n  email: to,\n  type,\n  bounceType,\n  bounceMsg,\n  suppressionReason,\n  shouldSuppress: !!suppressionReason,\n  raw: payload,\n} }];"
+      },
+      "id": "parse-bounce",
+      "name": "Bounce event parse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            { "value1": "={{ $json.shouldSuppress }}", "value2": true }
+          ]
+        }
+      },
+      "id": "if-suppress",
+      "name": "Suppress edilecek mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [600, 300]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO email_suppressions (email, reason, metadata) VALUES ('{{ $json.email }}', '{{ $json.suppressionReason }}', '{{ JSON.stringify({ bounceMsg: $json.bounceMsg, eventType: $json.type }) }}'::jsonb) ON CONFLICT ((lower(email))) DO UPDATE SET reason = EXCLUDED.reason, metadata = EXCLUDED.metadata"
+      },
+      "id": "insert-suppression",
+      "name": "email_suppressions upsert",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [800, 200],
+      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE messages SET status = 'bounced', error = '{{ $json.bounceMsg }}' WHERE id IN (SELECT id FROM messages WHERE owner_id IN (SELECT owner_id FROM leads WHERE email = '{{ $json.email }}') AND status = 'sent' ORDER BY sent_at DESC LIMIT 1)"
+      },
+      "id": "mark-bounced",
+      "name": "En son mesajı bounced işaretle",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1000, 200],
+      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": true, \"suppressed\": \"{{ $('Parse bounce event').item.json.email }}\", \"reason\": \"{{ $('Parse bounce event').item.json.suppressionReason }}\" }"
+      },
+      "id": "respond-suppressed",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1200, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": true, \"skipped\": \"non-suppression event (open/click/delivery_delayed)\" }"
+      },
+      "id": "respond-skip",
+      "name": "Respond: skip",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [800, 400]
+    }
+  ],
+  "connections": {
+    "Webhook POST /resend-bounce": { "main": [[{ "node": "Bounce event parse", "type": "main", "index": 0 }]] },
+    "Bounce event parse": { "main": [[{ "node": "Suppress edilecek mi?", "type": "main", "index": 0 }]] },
+    "Suppress edilecek mi?": {
+      "main": [
+        [{ "node": "email_suppressions upsert", "type": "main", "index": 0 }],
+        [{ "node": "Respond: skip", "type": "main", "index": 0 }]
+      ]
+    },
+    "email_suppressions upsert": { "main": [[{ "node": "En son mesajı bounced işaretle", "type": "main", "index": 0 }]] },
+    "En son mesajı bounced işaretle": { "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "description": "Resend bounce/complaint webhook → email_suppressions upsert (hard_bounce, soft_bounce_max, complaint). messages.status = bounced. open/click/delay event'leri skip.",
+    "version": "1.0"
+  }
+}
