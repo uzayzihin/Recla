@@ -1,5 +1,5 @@
 {
-  "name": "Recla - Mail Outbound (Resend)",
+  "name": "Recla - Mail Outbound (BYO + trial fallback)",
   "nodes": [
     {
       "parameters": {
@@ -17,10 +17,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT m.id, m.content, m.lead_id, m.owner_id, m.batch_id, l.email AS lead_email, l.business_name AS lead_name, sa.alias, sa.domain, o.business_name AS sender_name, o.email AS reply_forward_to FROM messages m JOIN leads l ON l.id = m.lead_id JOIN owners o ON o.id = m.owner_id LEFT JOIN system_aliases sa ON sa.system_id::text = (m.system_id)::text AND sa.owner_id = m.owner_id WHERE m.id = '{{ $json.body.message_id }}'::uuid"
+        "query": "SELECT m.id, m.content, m.lead_id, m.owner_id, l.email AS lead_email, l.business_name AS lead_name, o.business_name AS sender_name, o.plan, o.meta, sa.alias, sa.domain FROM messages m JOIN leads l ON l.id = m.lead_id JOIN owners o ON o.id = m.owner_id LEFT JOIN system_aliases sa ON sa.owner_id = m.owner_id AND sa.system_id::text = (m.system_id)::text WHERE m.id = '{{ $json.body.message_id }}'::uuid"
       },
       "id": "fetch-message",
-      "name": "Mesaj + alias + lead bilgisi",
+      "name": "Mesaj + owner + alias",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [400, 300],
@@ -32,7 +32,7 @@
         "query": "SELECT 1 FROM email_suppressions WHERE lower(email) = lower('{{ $json.lead_email }}') LIMIT 1"
       },
       "id": "check-suppression",
-      "name": "Suppression list check",
+      "name": "Suppression check",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [600, 300],
@@ -41,16 +41,38 @@
     {
       "parameters": {
         "conditions": {
-          "number": [
-            { "value1": "={{ $items().length }}", "operation": "equal", "value2": 0 }
-          ]
+          "number": [{ "value1": "={{ $items().length }}", "operation": "equal", "value2": 0 }]
         }
       },
       "id": "if-clean",
-      "name": "Suppression yoksa devam",
+      "name": "Suppression yok mu?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [800, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mail gönderim provider seçimi — kullanıcının bağladığı kanal öncelikli\n// owner.meta.mail_channel = 'user_resend' | 'user_gmail_oauth' | 'user_smtp' | null (→ trial)\nconst owner = $('Mesaj + owner + alias').item.json;\nconst meta = owner.meta || {};\nconst mailCh = meta.mail_channel || null;\nconst plan = owner.plan || 'classic';\n\nlet provider, credentials, from, replyTo;\nconst data = $('Mesaj + owner + alias').item.json;\nconst body = $('Webhook POST /send-mail').item.json.body;\n\n// 1. Kullanıcı kendi Resend hesabını bağladıysa\nif (mailCh === 'user_resend' && meta.user_resend?.api_key && meta.user_resend?.from_address) {\n  provider = 'user_resend';\n  credentials = { api_key: meta.user_resend.api_key };\n  from = `${data.sender_name} <${meta.user_resend.from_address}>`;\n  replyTo = meta.user_resend.from_address;\n}\n// 2. Kullanıcı kendi Gmail OAuth bağladıysa\nelse if (mailCh === 'user_gmail_oauth' && meta.user_gmail?.access_token) {\n  provider = 'user_gmail';\n  credentials = { access_token: meta.user_gmail.access_token };\n  from = `${data.sender_name} <${meta.user_gmail.email}>`;\n  replyTo = meta.user_gmail.email;\n}\n// 3. Kullanıcı kendi SMTP credentials verdiyse\nelse if (mailCh === 'user_smtp' && meta.user_smtp?.host && meta.user_smtp?.user) {\n  provider = 'user_smtp';\n  credentials = meta.user_smtp;\n  from = `${data.sender_name} <${meta.user_smtp.from}>`;\n  replyTo = meta.user_smtp.from;\n}\n// 4. Hiçbiri yok → Recla trial altyapısı (sıkı cap)\nelse {\n  // Sadece Classic plan trial — Plus/Pro/Business kullanıcı kendi kanalı bağlamak ZORUNDA\n  if (plan !== 'classic') {\n    return [{ json: { error: 'Plus/Pro/Business plan için kendi mail kanalını bağla. Ayarlar → Mail Kanalım.', skip: true } }];\n  }\n  provider = 'recla_trial';\n  credentials = { api_key: process.env.RESEND_API_KEY };\n  from = `${data.sender_name} <${data.alias}@${data.domain}>`;\n  replyTo = `${data.alias}+${data.lead_id}@${data.domain}`;\n}\n\nreturn [{ json: { provider, credentials, from, replyTo, content: data.content, lead_email: data.lead_email, message_id: data.id, lead_id: data.lead_id, domain: data.domain, alias: data.alias, subject: body.subject || 'Recla' } }];"
+      },
+      "id": "pick-provider",
+      "name": "Provider seç (BYO öncelikli)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1000, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{ $json.provider }}", "operation": "regex", "value2": "user_resend|recla_trial" }
+          ]
+        }
+      },
+      "id": "if-resend",
+      "name": "Resend API çağrısı mı?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1200, 200]
     },
     {
       "parameters": {
@@ -59,85 +81,103 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Authorization", "value": "Bearer ={{ $env.RESEND_API_KEY }}" },
+            { "name": "Authorization", "value": "=Bearer {{ $json.credentials.api_key }}" },
             { "name": "Content-Type", "value": "application/json" }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"from\": \"{{ $('Mesaj + alias + lead bilgisi').item.json.sender_name }} <{{ $('Mesaj + alias + lead bilgisi').item.json.alias }}@{{ $('Mesaj + alias + lead bilgisi').item.json.domain }}>\",\n  \"to\": [\"{{ $('Mesaj + alias + lead bilgisi').item.json.lead_email }}\"],\n  \"reply_to\": \"{{ $('Mesaj + alias + lead bilgisi').item.json.alias }}+{{ $('Mesaj + alias + lead bilgisi').item.json.lead_id }}@{{ $('Mesaj + alias + lead bilgisi').item.json.domain }}\",\n  \"subject\": \"{{ $('Webhook POST /send-mail').item.json.body.subject || 'Recla' }}\",\n  \"text\": \"{{ $('Mesaj + alias + lead bilgisi').item.json.content | replace('\\n','\\\\n') | replace('\"','\\\\\"') }}\",\n  \"headers\": {\n    \"List-Unsubscribe\": \"<mailto:unsubscribe+{{ $('Mesaj + alias + lead bilgisi').item.json.lead_id }}@{{ $('Mesaj + alias + lead bilgisi').item.json.domain }}>\",\n    \"List-Unsubscribe-Post\": \"List-Unsubscribe=One-Click\"\n  }\n}"
+        "jsonBody": "={\n  \"from\": \"{{ $json.from }}\",\n  \"to\": [\"{{ $json.lead_email }}\"],\n  \"reply_to\": \"{{ $json.replyTo }}\",\n  \"subject\": \"{{ $json.subject }}\",\n  \"text\": \"{{ $json.content | replace('\\n','\\\\n') | replace('\"','\\\\\"') }}\",\n  \"headers\": {\n    \"List-Unsubscribe\": \"<mailto:unsubscribe+{{ $json.lead_id }}@{{ $json.domain || 'send.recla.app' }}>\",\n    \"List-Unsubscribe-Post\": \"List-Unsubscribe=One-Click\"\n  }\n}"
       },
       "id": "resend-send",
-      "name": "Resend gönderim",
+      "name": "Resend API (kullanıcı veya trial key)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1000, 200]
+      "position": [1400, 100]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE messages SET status = 'sent', sent_at = NOW(), provider_id = '{{ $json.id }}' WHERE id = '{{ $('Mesaj + alias + lead bilgisi').item.json.id }}'::uuid"
+        "query": "UPDATE messages SET status = 'sent', sent_at = NOW(), provider = '{{ $('Provider seç (BYO öncelikli)').item.json.provider }}', provider_id = '{{ $json.id }}' WHERE id = '{{ $('Provider seç (BYO öncelikli)').item.json.message_id }}'::uuid"
       },
       "id": "mark-sent",
       "name": "messages.status = sent",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [1200, 200],
+      "position": [1600, 100],
       "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
     },
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={ \"ok\": true, \"resend_id\": \"{{ $('Resend gönderim').item.json.id }}\" }"
+        "responseBody": "={ \"ok\": true, \"provider\": \"{{ $('Provider seç (BYO öncelikli)').item.json.provider }}\", \"id\": \"{{ $('Resend API (kullanıcı veya trial key)').item.json.id }}\" }"
       },
       "id": "respond-ok",
       "name": "Respond OK",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
-      "position": [1400, 200]
+      "position": [1800, 100]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 400,
+        "responseBody": "={ \"ok\": false, \"error\": \"Gmail OAuth / SMTP provider henüz workflow'a eklenmedi (v2). Şimdilik Resend veya trial kullan.\" }"
+      },
+      "id": "respond-todo",
+      "name": "Respond: Gmail/SMTP TODO",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1400, 300]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE messages SET status = 'suppressed', error = 'address in suppression list' WHERE id = '{{ $('Mesaj + alias + lead bilgisi').item.json.id }}'::uuid"
+        "query": "UPDATE messages SET status = 'suppressed', error = 'address in suppression list' WHERE id = '{{ $('Mesaj + owner + alias').item.json.id }}'::uuid"
       },
       "id": "mark-suppressed",
       "name": "messages.status = suppressed",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [1000, 400],
+      "position": [1000, 500],
       "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
     },
     {
       "parameters": {
         "respondWith": "json",
-        "responseCode": 200,
         "responseBody": "{ \"ok\": false, \"reason\": \"suppressed\" }"
       },
       "id": "respond-suppressed",
       "name": "Respond: suppressed",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
-      "position": [1200, 400]
+      "position": [1200, 500]
     }
   ],
   "connections": {
-    "Webhook POST /send-mail": { "main": [[{ "node": "Mesaj + alias + lead bilgisi", "type": "main", "index": 0 }]] },
-    "Mesaj + alias + lead bilgisi": { "main": [[{ "node": "Suppression list check", "type": "main", "index": 0 }]] },
-    "Suppression list check": { "main": [[{ "node": "Suppression yoksa devam", "type": "main", "index": 0 }]] },
-    "Suppression yoksa devam": {
+    "Webhook POST /send-mail": { "main": [[{ "node": "Mesaj + owner + alias", "type": "main", "index": 0 }]] },
+    "Mesaj + owner + alias": { "main": [[{ "node": "Suppression check", "type": "main", "index": 0 }]] },
+    "Suppression check": { "main": [[{ "node": "Suppression yok mu?", "type": "main", "index": 0 }]] },
+    "Suppression yok mu?": {
       "main": [
-        [{ "node": "Resend gönderim", "type": "main", "index": 0 }],
+        [{ "node": "Provider seç (BYO öncelikli)", "type": "main", "index": 0 }],
         [{ "node": "messages.status = suppressed", "type": "main", "index": 0 }]
       ]
     },
-    "Resend gönderim": { "main": [[{ "node": "messages.status = sent", "type": "main", "index": 0 }]] },
+    "Provider seç (BYO öncelikli)": { "main": [[{ "node": "Resend API çağrısı mı?", "type": "main", "index": 0 }]] },
+    "Resend API çağrısı mı?": {
+      "main": [
+        [{ "node": "Resend API (kullanıcı veya trial key)", "type": "main", "index": 0 }],
+        [{ "node": "Respond: Gmail/SMTP TODO", "type": "main", "index": 0 }]
+      ]
+    },
+    "Resend API (kullanıcı veya trial key)": { "main": [[{ "node": "messages.status = sent", "type": "main", "index": 0 }]] },
     "messages.status = sent": { "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]] },
     "messages.status = suppressed": { "main": [[{ "node": "Respond: suppressed", "type": "main", "index": 0 }]] }
   },
   "settings": { "executionOrder": "v1" },
   "meta": {
-    "description": "Resend mail gönderim — Recla'nın paylaşımlı Resend hesabı (RESEND_API_KEY env). From: <system_name> <alias@send.recla.app>, Reply-To: alias+lead_id@send.recla.app (inbound parse için). List-Unsubscribe RFC8058 uyumlu.",
-    "version": "1.0"
+    "description": "Mail outbound — provider önceliği: user_resend (kullanıcı kendi Resend) > user_gmail_oauth (Gmail OAuth, v2) > user_smtp (kendi SMTP, v2) > recla_trial (sadece Classic plan, sıkı cap). Plus/Pro/Business plan kullanıcı kendi mail kanalı bağlamadan gönderim yapamaz → Yusuf identity izolasyonu + Recla altyapı domain reputation korunur.",
+    "version": "2.0"
   }
 }

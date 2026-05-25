@@ -1,0 +1,125 @@
+{
+  "name": "Recla - Instagram DM Outbound (Meta Graph)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "send-ig",
+        "responseMode": "responseNode"
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook POST /send-ig",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "webhookId": "send-ig"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT m.id, m.content, m.lead_id, m.owner_id, l.instagram AS lead_ig, l.business_name, c.credentials FROM messages m JOIN leads l ON l.id = m.lead_id LEFT JOIN channels c ON c.owner_id = m.owner_id AND c.type = 'instagram' AND c.status = 'connected' WHERE m.id = '{{ $json.body.message_id }}'::uuid"
+      },
+      "id": "fetch-message",
+      "name": "Mesaj + IG credentials",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [400, 300],
+      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{ $json.credentials?.page_access_token }}", "operation": "isNotEmpty" },
+            { "value1": "={{ $json.credentials?.ig_user_id }}", "operation": "isNotEmpty" },
+            { "value1": "={{ $json.lead_ig }}", "operation": "isNotEmpty" }
+          ],
+          "combineOperation": "all"
+        }
+      },
+      "id": "check-ready",
+      "name": "IG bağlı + lead IG var mı?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [600, 300]
+    },
+    {
+      "parameters": {
+        "url": "=https://graph.facebook.com/v21.0/{{ $json.credentials.ig_user_id }}/messages",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "access_token", "value": "={{ $json.credentials.page_access_token }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": { \"username\": \"{{ $('Mesaj + IG credentials').item.json.lead_ig }}\" },\n  \"message\": { \"text\": \"{{ $('Mesaj + IG credentials').item.json.content | replace('\\\"','\\\\\\\"') }}\" }\n}"
+      },
+      "id": "meta-send",
+      "name": "Meta Graph API send",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 200]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE messages SET status = 'sent', sent_at = NOW(), provider_id = '{{ $json.message_id || $json.recipient_id }}' WHERE id = '{{ $('Mesaj + IG credentials').item.json.id }}'::uuid"
+      },
+      "id": "mark-sent",
+      "name": "messages.status = sent",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1000, 200],
+      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": true, \"ig_message_id\": \"{{ $('Meta Graph API send').item.json.message_id }}\" }"
+      },
+      "id": "respond-ok",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1200, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 400,
+        "responseBody": "{ \"ok\": false, \"error\": \"Instagram Business bağlı değil veya lead'in IG handle'ı yok. Ayarlar → Instagram → Meta'ya yetki ver.\" }"
+      },
+      "id": "respond-not-ready",
+      "name": "Respond: not ready",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [800, 400]
+    }
+  ],
+  "connections": {
+    "Webhook POST /send-ig": { "main": [[{ "node": "Mesaj + IG credentials", "type": "main", "index": 0 }]] },
+    "Mesaj + IG credentials": { "main": [[{ "node": "IG bağlı + lead IG var mı?", "type": "main", "index": 0 }]] },
+    "IG bağlı + lead IG var mı?": {
+      "main": [
+        [{ "node": "Meta Graph API send", "type": "main", "index": 0 }],
+        [{ "node": "Respond: not ready", "type": "main", "index": 0 }]
+      ]
+    },
+    "Meta Graph API send": { "main": [[{ "node": "messages.status = sent", "type": "main", "index": 0 }]] },
+    "messages.status = sent": { "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "description": "Instagram DM outbound — kullanıcının kendi IG Business hesabı page_access_token ile Meta Graph API çağrılır. Mesaj kullanıcının IG handle'ından gider, Yusuf'un IG'si yok.",
+    "version": "1.0"
+  }
+}
