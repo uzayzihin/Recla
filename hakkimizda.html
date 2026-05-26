@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hakkımızda · Recla</title>
+<meta name="description" content="Recla, PCS Yazılım tarafından geliştirilen Reader Claud destekli B2B satış robotu.">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="stylesheet" href="/assets/legal.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="rc-legal__top">
+  <a class="rc-legal__brand" href="/">
+    <img class="rc-legal__brand-icon" src="/icon.svg" alt="Recla">
+    <div class="rc-legal__brand-text">Re<b>cla</b></div>
+  </a>
+  <nav class="rc-legal__nav">
+    <a href="/">Ana sayfa</a>
+    <a href="/satin-al">Plan</a>
+    <a href="/iletisim">İletişim</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Hakkımızda</h1>
+  <p class="rc-legal__sub">Recla nedir, kim yapar, nereden gelir.</p>
+
+  <h2>Recla nedir?</h2>
+  <p><b>Recla</b>, Türk B2B KOBİ'sinin "müşteri bulma + ulaşma + takip" işini bir robota devrettiği bir SaaS ürünüdür. Robotun beyni <b>Reader Claud</b> — Anthropic'in en güçlü modeli Claude Opus 4.7 ile çalışır, Adaptive Thinking + Max Effort + Plan Mode + Web Search + Deep Research özellikleri aktif.</p>
+
+  <p>Kullanıcı Recla.app'e bir satır iş tanımı yazar:</p>
+  <div class="rc-legal__callout">
+    "Bursa'da atkı bere toptan satıcısıyım, butik mağazalara ulaşıyorum."
+  </div>
+  <p>Reader Claud planı kurar → hedef kitleyi bulur → kişiselleştirilmiş mesajlar yazar → kullanıcı onaylar → mail/WhatsApp/Instagram'dan gönderim olur → cevaplar tek yerde toplanır.</p>
+
+  <h2>Kim yapıyor?</h2>
+  <p><b>PCS Yazılım Organizasyon Limited Şirketi</b>, İstanbul Halkalı merkezli bir yazılım şirketi. 2023'ten beri B2B yazılım hizmetleri sunuyor. CryptoHighway oyunu Apple App Store + Google Play'de yayında.</p>
+
+  <p>Recla 2026'da Yusuf İslam Aydın (kurucu) tarafından geliştirilmeye başlandı. Motivasyon basit: Türk KOBİ'sinin satış altyapısı geride. Yabancı tool'lar (HubSpot, Apollo) pahalı ve Türkçe değil. Recla Türkiye için, Türkçe, mobile-first.</p>
+
+  <h2>Niye "Recla"?</h2>
+  <p>Recla, "Reader Claud" beyni etrafında inşa edilen bir satış robotu. İsim bilinçli — bir kelime, bir marka, kolay hatırlanır.</p>
+
+  <ul>
+    <li><b>Recla</b> = ürün (yazılım + robot bir bütün)</li>
+    <li><b>Recla.app</b> = ürünün yaşadığı yer (web/PWA arayüzü)</li>
+    <li><b>Reader Claud</b> = Recla'nın beyni (Anthropic Claude Opus 4.7 + sabit yapılandırma)</li>
+  </ul>
+
+  <h2>Felsefe</h2>
+  <ul>
+    <li><b>Şeffaflık:</b> Reader Claud asla kullanıcının onayı olmadan mesaj göndermez. Onay Kuyruğu her batch'i gösterir.</li>
+    <li><b>Veri sahipliği:</b> Verileriniz size aittir. AI eğitimi için kullanılmaz. İstediğiniz zaman silinebilir veya export edilebilir.</li>
+    <li><b>Türkiye odaklı:</b> Türkçe natif, KVKK uyumlu, Türk B2B kültürüne uyumlu mesaj tonları.</li>
+    <li><b>Sürdürülebilir teknik:</b> Self-host n8n (Hetzner), Supabase, açık standartlar. Vendor lock-in minimum.</li>
+    <li><b>Pragmatik:</b> Sıfırdan AI değil, en güçlü AI'ı (Claude Opus 4.7) doğru yerde kullanmak.</li>
+  </ul>
+
+  <h2>Reader Claud yapılandırması</h2>
+  <p>Reader Claud sabit bir yapılandırmadır — her kullanıcı için aynı:</p>
+  <ul>
+    <li><b>Claude Opus 4.7</b> — Anthropic'in 2026 üst düzey modeli</li>
+    <li><b>Adaptive Thinking</b> — sorunun derinliğine göre düşünme bütçesi otomatik ayarlanır</li>
+    <li><b>Max Effort</b> — hız/maliyet için kısma yok, kalite önce</li>
+    <li><b>Plan Mode</b> — önce planlar, sonra uygular; adım atlamaz</li>
+    <li><b>Web Search</b> — gerçek zamanlı internet erişimi (sektör, rakip, trend araştırması)</li>
+    <li><b>Deep Research</b> — çoklu kaynak çapraz referans (yüzeyel arama değil)</li>
+    <li><b>Claude Code</b> — gerekirse hesap yapar, CSV parse eder, mini araç yazıp çalıştırır</li>
+  </ul>
+
+  <p>Bu kombinasyon değişmez — Recla'nın söz verdiği kalite seviyesinin teknik temeli budur.</p>
+
+  <h2>Altyapı</h2>
+  <p>Recla, kendi sunucusu olmayan dağıtık bir sistem:</p>
+  <ul>
+    <li><b>Frontend:</b> Vercel CDN (global, statik HTML/JS)</li>
+    <li><b>Sunucu:</b> Hetzner Cloud Almanya (n8n self-host)</li>
+    <li><b>Veritabanı:</b> Supabase Postgres</li>
+    <li><b>AI:</b> Anthropic Claude API (Reader Claud beyni)</li>
+    <li><b>E-posta:</b> Resend altyapı</li>
+    <li><b>WhatsApp:</b> Meta WhatsApp Business Cloud API (kullanıcının kendi business hesabı)</li>
+    <li><b>Instagram DM:</b> Meta Graph API (kullanıcının kendi IG Business)</li>
+  </ul>
+
+  <p>Yusuf identity altyapı trafiğinde yok — Recla.app, PCS Yazılım'ın tüzel kişiliği altında bağımsız bir varlık.</p>
+
+  <h2>Ekip</h2>
+  <p>Şu an Recla'yı geliştiren çekirdek ekip:</p>
+  <ul>
+    <li><b>Yusuf İslam Aydın</b> — kurucu, mimar, full-stack geliştirici, ürün</li>
+    <li><b>Reader Claud</b> — AI ortak (Claude Opus 4.7 + Claude Code) — kod yazımı, planlama, içerik üretimi</li>
+  </ul>
+
+  <p>Ekip büyüyor. Birlikte çalışmak ister misin? <a href="mailto:hello@recla.app">hello@recla.app</a></p>
+
+  <h2>İletişim</h2>
+  <div class="rc-legal__company">
+    <b>PCS Yazılım Organizasyon Limited Şirketi</b><br>
+    Halkalı Merkez Mah. Halkalı Cad. No: 281/24 İç Kapı No: 53<br>
+    Küçükçekmece / İstanbul 34303<br>
+    <br>
+    E-posta: <a href="mailto:hello@recla.app">hello@recla.app</a><br>
+    Web: <a href="https://recla.app">recla.app</a><br>
+    <br>
+    Yasal: <a href="/kvkk">KVKK</a> · <a href="/gizlilik">Gizlilik</a> · <a href="/kosullar">Koşullar</a>
+  </div>
+</main>
+
+<footer class="rc-legal__foot">
+  <div>© 2026 PCS Yazılım Organizasyon Ltd. Şti.</div>
+  <div class="rc-legal__foot-links">
+    <a href="/kvkk">KVKK</a>
+    <a href="/gizlilik">Gizlilik</a>
+    <a href="/kosullar">Koşullar</a>
+    <a href="/iletisim">İletişim</a>
+  </div>
+</footer>
+
+</body>
+</html>

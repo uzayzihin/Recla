@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gizlilik Politikası · Recla</title>
+<meta name="description" content="Recla.app gizlilik politikası — verilerinizin nasıl toplandığı, kullanıldığı ve korunduğu.">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="stylesheet" href="/assets/legal.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="rc-legal__top">
+  <a class="rc-legal__brand" href="/">
+    <img class="rc-legal__brand-icon" src="/icon.svg" alt="Recla">
+    <div class="rc-legal__brand-text">Re<b>cla</b></div>
+  </a>
+  <nav class="rc-legal__nav">
+    <a href="/">Ana sayfa</a>
+    <a href="/hakkimizda">Hakkımızda</a>
+    <a href="/iletisim">İletişim</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Gizlilik Politikası</h1>
+  <p class="rc-legal__sub">Son güncelleme: 26 Mayıs 2026</p>
+
+  <p>Recla'da gizlilik temel ilke. Bu politika, Recla.app'i kullandığınızda hangi verileri topladığımızı, nasıl kullandığımızı ve nasıl koruduğumuzu açıklar.</p>
+
+  <h2>Kim Bilgilerinizi Toplar</h2>
+  <p>Veri sorumlusu: <b>PCS Yazılım Organizasyon Limited Şirketi</b> (Türkiye, İstanbul). KVKK ve GDPR uyumlu çalışıyoruz. Detaylı bilgi <a href="/kvkk">KVKK Aydınlatma Metni</a> sayfasında.</p>
+
+  <h2>Toplanan Veriler</h2>
+  <h3>Sizden Aldığımız</h3>
+  <ul>
+    <li>Kayıt sırasında: ad, e-posta, şirket adı</li>
+    <li>Kullanım sırasında: iş tanımı (ICP), ürün fotoğrafları, kanal bilgileri</li>
+    <li>Konuşmalarınız: Reader Claud chat geçmişiniz</li>
+    <li>Faturalandırma: ödeme ile ilgili Stripe'a gönderilen bilgiler</li>
+  </ul>
+
+  <h3>Otomatik Toplanan</h3>
+  <ul>
+    <li>IP adresi, tarayıcı bilgisi, cihaz tipi</li>
+    <li>Recla.app içindeki tıklamalar, sayfa görüntülemeleri</li>
+    <li>Hata kayıtları (debug amaçlı, 90 gün sonra silinir)</li>
+  </ul>
+
+  <h3>Üçüncü Taraflardan Gelen</h3>
+  <ul>
+    <li>Google Places API üzerinden aradığınız lead'lerin açık iletişim bilgileri</li>
+    <li>Hunter.io üzerinden zenginleştirme mail adresleri</li>
+    <li>Bu veriler sizin hesabınızda saklanır, başka kullanıcılarla paylaşılmaz</li>
+  </ul>
+
+  <h2>Verilerin Kullanımı</h2>
+  <ul>
+    <li><b>Hizmet sunmak:</b> Lead arama, mesaj gönderim, cevap takip, raporlama</li>
+    <li><b>Reader Claud beyni eğitmek:</b> HAYIR. Verileriniz Anthropic Claude'a giderek model eğitiminde kullanılmaz. Anthropic API "no training" modunda çağrılır</li>
+    <li><b>Faturalandırma:</b> Stripe'a ödeme bilgileri</li>
+    <li><b>Yasal yükümlülükler:</b> Türk mali mevzuatı, KVKK uyumu</li>
+    <li><b>İletişim:</b> Hizmet bildirimleri (zorunlu), ürün güncellemeleri (izniniz varsa)</li>
+  </ul>
+
+  <h2>Verilerin Paylaşımı</h2>
+  <p>Verilerinizi <b>ASLA satmıyoruz, kiralamıyoruz, pazarlama 3. taraflarına vermiyoruz.</b> Sadece hizmet sunabilmek için aşağıdaki <b>veri işleyenlere</b> aktarılır:</p>
+  <ul>
+    <li><b>Supabase</b> (veri saklama, AWS us-east-1)</li>
+    <li><b>Hetzner Cloud</b> (iş orkestrasyonu, Almanya)</li>
+    <li><b>Vercel</b> (web hosting, global CDN)</li>
+    <li><b>Anthropic</b> (Reader Claud AI, "no training" modu)</li>
+    <li><b>Resend</b> (e-posta altyapı, İrlanda)</li>
+    <li><b>Meta</b> (WhatsApp/Instagram — kullanıcı kendi bağladıysa)</li>
+    <li><b>Google</b> (Places API — kullanıcı kendi API key'iyle)</li>
+    <li><b>Stripe</b> (ödeme işleme)</li>
+  </ul>
+
+  <p>Yasal zorunluluk halinde (mahkeme kararı, vb.) yetkili makamlara veri sunabiliriz. Bu durumda mümkünse sizi bilgilendiriz.</p>
+
+  <h2>Veri Güvenliği</h2>
+  <p>Verileriniz şu şekilde korunur:</p>
+  <ul>
+    <li>HTTPS ile şifreli iletişim (TLS 1.3)</li>
+    <li>Postgres seviyesinde Row-Level Security — kullanıcı sadece kendi verilerini görür</li>
+    <li>API key'ler ve hassas bilgiler şifreli saklanır (AES-256)</li>
+    <li>Düzenli yedekleme (günlük Postgres dump)</li>
+    <li>2 katmanlı kimlik doğrulama (2FA) admin paneller için</li>
+    <li>Veri merkezi: AWS us-east-1 + Hetzner Almanya (GDPR uyumlu)</li>
+  </ul>
+
+  <h2>Veri Saklama</h2>
+  <ul>
+    <li>Aktif kullanıcı verisi: hesap süresi boyunca</li>
+    <li>Hesap kapatma sonrası: 30 gün (geri yükleme için), sonra kalıcı silinir</li>
+    <li>Fatura bilgileri: 5 yıl (Vergi Usul Kanunu zorunluluğu)</li>
+    <li>Hata kayıtları: 90 gün</li>
+  </ul>
+
+  <h2>Çerezler</h2>
+  <p>Recla.app sadece <b>teknik olarak zorunlu çerezler</b> kullanır:</p>
+  <ul>
+    <li>Oturum çerezi (login bilgisi)</li>
+    <li>Dil tercihi</li>
+    <li>Tema tercihi (Clean / Terminal)</li>
+  </ul>
+
+  <p>Reklam, analitik veya 3. taraf izleyici çerezi <b>kullanmıyoruz</b>. Google Analytics, Facebook Pixel, vb. yok.</p>
+
+  <h2>Çocukların Gizliliği</h2>
+  <p>Recla 18 yaş altı bireylere hizmet vermez. Bilgi tespit edilirse hesap kapatılır ve veri silinir.</p>
+
+  <h2>Haklarınız</h2>
+  <p>KVKK ve GDPR kapsamında:</p>
+  <ul>
+    <li>Verilerinize <b>erişim</b> isteyebilirsiniz</li>
+    <li><b>Düzeltme</b> talep edebilirsiniz</li>
+    <li><b>Silme</b> isteyebilirsiniz (right to be forgotten)</li>
+    <li><b>Veri taşıma</b> hakkı (export CSV/JSON)</li>
+    <li><b>İşleme itiraz</b> hakkı</li>
+  </ul>
+
+  <p>Talepler için: <a href="mailto:gizlilik@recla.app">gizlilik@recla.app</a></p>
+
+  <h2>Politika Değişiklikleri</h2>
+  <p>Bu politika güncellenebilir. Önemli değişikliklerde size bildirim gönderiyoruz.</p>
+
+  <div class="rc-legal__callout">
+    Sorularınız için: <a href="mailto:gizlilik@recla.app">gizlilik@recla.app</a> veya <a href="/iletisim">iletişim formu</a>.
+  </div>
+</main>
+
+<footer class="rc-legal__foot">
+  <div>© 2026 PCS Yazılım Organizasyon Ltd. Şti.</div>
+  <div class="rc-legal__foot-links">
+    <a href="/kvkk">KVKK</a>
+    <a href="/gizlilik">Gizlilik</a>
+    <a href="/kosullar">Koşullar</a>
+    <a href="/iletisim">İletişim</a>
+  </div>
+</footer>
+
+</body>
+</html>
