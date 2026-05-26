@@ -1,4 +1,5 @@
 {
+  "id": "0d79e8dc-d954-4dc9-9de4-274cfdf9a32c",
   "name": "Recla - Mail Outbound (BYO + trial fallback)",
   "nodes": [
     {
@@ -11,7 +12,10 @@
       "name": "Webhook POST /send-mail",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [200, 300],
+      "position": [
+        200,
+        300
+      ],
       "webhookId": "send-mail"
     },
     {
@@ -23,8 +27,16 @@
       "name": "Mesaj + owner + alias",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [400, 300],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        400,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
@@ -35,20 +47,37 @@
       "name": "Suppression check",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [600, 300],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        600,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
         "conditions": {
-          "number": [{ "value1": "={{ $items().length }}", "operation": "equal", "value2": 0 }]
+          "number": [
+            {
+              "value1": "={{ $items().length }}",
+              "operation": "equal",
+              "value2": 0
+            }
+          ]
         }
       },
       "id": "if-clean",
       "name": "Suppression yok mu?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [800, 300]
+      "position": [
+        800,
+        300
+      ]
     },
     {
       "parameters": {
@@ -58,13 +87,20 @@
       "name": "Provider seç (BYO öncelikli)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1000, 200]
+      "position": [
+        1000,
+        200
+      ]
     },
     {
       "parameters": {
         "conditions": {
           "string": [
-            { "value1": "={{ $json.provider }}", "operation": "regex", "value2": "user_resend|recla_trial" }
+            {
+              "value1": "={{ $json.provider }}",
+              "operation": "regex",
+              "value2": "user_resend|recla_trial"
+            }
           ]
         }
       },
@@ -72,7 +108,10 @@
       "name": "Resend API çağrısı mı?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [1200, 200]
+      "position": [
+        1200,
+        200
+      ]
     },
     {
       "parameters": {
@@ -81,8 +120,14 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Authorization", "value": "=Bearer {{ $json.credentials.api_key }}" },
-            { "name": "Content-Type", "value": "application/json" }
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.credentials.api_key }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -93,7 +138,10 @@
       "name": "Resend API (kullanıcı veya trial key)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1400, 100]
+      "position": [
+        1400,
+        100
+      ]
     },
     {
       "parameters": {
@@ -104,8 +152,16 @@
       "name": "messages.status = sent",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [1600, 100],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        1600,
+        100
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
@@ -116,7 +172,10 @@
       "name": "Respond OK",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
-      "position": [1800, 100]
+      "position": [
+        1800,
+        100
+      ]
     },
     {
       "parameters": {
@@ -128,7 +187,10 @@
       "name": "Respond: Gmail/SMTP TODO",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
-      "position": [1400, 300]
+      "position": [
+        1400,
+        300
+      ]
     },
     {
       "parameters": {
@@ -139,8 +201,16 @@
       "name": "messages.status = suppressed",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [1000, 500],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        1000,
+        500
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
@@ -151,31 +221,130 @@
       "name": "Respond: suppressed",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
-      "position": [1200, 500]
+      "position": [
+        1200,
+        500
+      ]
     }
   ],
   "connections": {
-    "Webhook POST /send-mail": { "main": [[{ "node": "Mesaj + owner + alias", "type": "main", "index": 0 }]] },
-    "Mesaj + owner + alias": { "main": [[{ "node": "Suppression check", "type": "main", "index": 0 }]] },
-    "Suppression check": { "main": [[{ "node": "Suppression yok mu?", "type": "main", "index": 0 }]] },
+    "Webhook POST /send-mail": {
+      "main": [
+        [
+          {
+            "node": "Mesaj + owner + alias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mesaj + owner + alias": {
+      "main": [
+        [
+          {
+            "node": "Suppression check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Suppression check": {
+      "main": [
+        [
+          {
+            "node": "Suppression yok mu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Suppression yok mu?": {
       "main": [
-        [{ "node": "Provider seç (BYO öncelikli)", "type": "main", "index": 0 }],
-        [{ "node": "messages.status = suppressed", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Provider seç (BYO öncelikli)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "messages.status = suppressed",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Provider seç (BYO öncelikli)": { "main": [[{ "node": "Resend API çağrısı mı?", "type": "main", "index": 0 }]] },
+    "Provider seç (BYO öncelikli)": {
+      "main": [
+        [
+          {
+            "node": "Resend API çağrısı mı?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Resend API çağrısı mı?": {
       "main": [
-        [{ "node": "Resend API (kullanıcı veya trial key)", "type": "main", "index": 0 }],
-        [{ "node": "Respond: Gmail/SMTP TODO", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Resend API (kullanıcı veya trial key)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: Gmail/SMTP TODO",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Resend API (kullanıcı veya trial key)": { "main": [[{ "node": "messages.status = sent", "type": "main", "index": 0 }]] },
-    "messages.status = sent": { "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]] },
-    "messages.status = suppressed": { "main": [[{ "node": "Respond: suppressed", "type": "main", "index": 0 }]] }
+    "Resend API (kullanıcı veya trial key)": {
+      "main": [
+        [
+          {
+            "node": "messages.status = sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "messages.status = sent": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "messages.status = suppressed": {
+      "main": [
+        [
+          {
+            "node": "Respond: suppressed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" },
+  "settings": {
+    "executionOrder": "v1"
+  },
   "meta": {
     "description": "Mail outbound — provider önceliği: user_resend (kullanıcı kendi Resend) > user_gmail_oauth (Gmail OAuth, v2) > user_smtp (kendi SMTP, v2) > recla_trial (sadece Classic plan, sıkı cap). Plus/Pro/Business plan kullanıcı kendi mail kanalı bağlamadan gönderim yapamaz → Yusuf identity izolasyonu + Recla altyapı domain reputation korunur.",
     "version": "2.0"

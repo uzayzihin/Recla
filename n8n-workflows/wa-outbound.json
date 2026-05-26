@@ -1,4 +1,5 @@
 {
+  "id": "3dbb8316-e260-45be-93f8-20317e588801",
   "name": "Recla - WhatsApp Outbound (Baileys)",
   "nodes": [
     {
@@ -11,7 +12,10 @@
       "name": "Webhook POST /send-wa",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [200, 300],
+      "position": [
+        200,
+        300
+      ],
       "webhookId": "send-wa"
     },
     {
@@ -23,15 +27,30 @@
       "name": "Mesaj + WA session",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [400, 300],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        400,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
         "conditions": {
           "string": [
-            { "value1": "={{ $json.session_status }}", "operation": "equal", "value2": "connected" },
-            { "value1": "={{ $json.lead_wa }}", "operation": "isNotEmpty" }
+            {
+              "value1": "={{ $json.session_status }}",
+              "operation": "equal",
+              "value2": "connected"
+            },
+            {
+              "value1": "={{ $json.lead_wa }}",
+              "operation": "isNotEmpty"
+            }
           ],
           "combineOperation": "all"
         }
@@ -40,7 +59,10 @@
       "name": "Session bağlı + lead WA var mı?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [600, 300]
+      "position": [
+        600,
+        300
+      ]
     },
     {
       "parameters": {
@@ -49,8 +71,14 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "X-Internal-Token", "value": "={{ $env.BAILEYS_INTERNAL_TOKEN }}" },
-            { "name": "Content-Type", "value": "application/json" }
+            {
+              "name": "X-Internal-Token",
+              "value": "={{ $env.BAILEYS_INTERNAL_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -61,7 +89,10 @@
       "name": "Baileys worker'a forward",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [800, 200]
+      "position": [
+        800,
+        200
+      ]
     },
     {
       "parameters": {
@@ -72,8 +103,16 @@
       "name": "messages.status = sent",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [1000, 200],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        1000,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
@@ -84,7 +123,10 @@
       "name": "Respond OK",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
-      "position": [1200, 200]
+      "position": [
+        1200,
+        200
+      ]
     },
     {
       "parameters": {
@@ -96,22 +138,79 @@
       "name": "Respond: not ready",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
-      "position": [800, 400]
+      "position": [
+        800,
+        400
+      ]
     }
   ],
   "connections": {
-    "Webhook POST /send-wa": { "main": [[{ "node": "Mesaj + WA session", "type": "main", "index": 0 }]] },
-    "Mesaj + WA session": { "main": [[{ "node": "Session bağlı + lead WA var mı?", "type": "main", "index": 0 }]] },
-    "Session bağlı + lead WA var mı?": {
+    "Webhook POST /send-wa": {
       "main": [
-        [{ "node": "Baileys worker'a forward", "type": "main", "index": 0 }],
-        [{ "node": "Respond: not ready", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Mesaj + WA session",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Baileys worker'a forward": { "main": [[{ "node": "messages.status = sent", "type": "main", "index": 0 }]] },
-    "messages.status = sent": { "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]] }
+    "Mesaj + WA session": {
+      "main": [
+        [
+          {
+            "node": "Session bağlı + lead WA var mı?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Session bağlı + lead WA var mı?": {
+      "main": [
+        [
+          {
+            "node": "Baileys worker'a forward",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: not ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baileys worker'a forward": {
+      "main": [
+        [
+          {
+            "node": "messages.status = sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "messages.status = sent": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" },
+  "settings": {
+    "executionOrder": "v1"
+  },
   "meta": {
     "description": "WhatsApp outbound — wa_outbound_sessions tablosundan kullanıcının connected session'ı bulunur, Baileys worker'a (Hetzner internal Docker network) forward. Mesaj kullanıcının kendi WA numarasından gider.",
     "version": "1.0"

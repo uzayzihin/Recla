@@ -1,17 +1,26 @@
 {
+  "id": "f3f001c0-b45c-4ec6-9e84-35d43cd45012",
   "name": "Recla - Cron Follow-up (sabah 09:00 TR)",
   "nodes": [
     {
       "parameters": {
         "rule": {
-          "interval": [{ "field": "cronExpression", "expression": "0 6 * * *" }]
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * *"
+            }
+          ]
         }
       },
       "id": "cron-trigger",
       "name": "Cron 06:00 UTC (09:00 TR)",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [200, 300]
+      "position": [
+        200,
+        300
+      ]
     },
     {
       "parameters": {
@@ -22,8 +31,16 @@
       "name": "Stale lead'ler (3+ gün cevapsız)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [400, 300],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        400,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
@@ -32,9 +49,18 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "x-api-key", "value": "={{ $env.ANTHROPIC_API_KEY }}" },
-            { "name": "anthropic-version", "value": "2023-06-01" },
-            { "name": "Content-Type", "value": "application/json" }
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.ANTHROPIC_API_KEY }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -45,7 +71,10 @@
       "name": "Reader Claud takip mesajı yaz",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [600, 300]
+      "position": [
+        600,
+        300
+      ]
     },
     {
       "parameters": {
@@ -56,16 +85,56 @@
       "name": "messages.out (followup draft, awaiting_approval)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [800, 300],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        800,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     }
   ],
   "connections": {
-    "Cron 06:00 UTC (09:00 TR)": { "main": [[{ "node": "Stale lead'ler (3+ gün cevapsız)", "type": "main", "index": 0 }]] },
-    "Stale lead'ler (3+ gün cevapsız)": { "main": [[{ "node": "Reader Claud takip mesajı yaz", "type": "main", "index": 0 }]] },
-    "Reader Claud takip mesajı yaz": { "main": [[{ "node": "messages.out (followup draft, awaiting_approval)", "type": "main", "index": 0 }]] }
+    "Cron 06:00 UTC (09:00 TR)": {
+      "main": [
+        [
+          {
+            "node": "Stale lead'ler (3+ gün cevapsız)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stale lead'ler (3+ gün cevapsız)": {
+      "main": [
+        [
+          {
+            "node": "Reader Claud takip mesajı yaz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reader Claud takip mesajı yaz": {
+      "main": [
+        [
+          {
+            "node": "messages.out (followup draft, awaiting_approval)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" },
+  "settings": {
+    "executionOrder": "v1"
+  },
   "meta": {
     "description": "Her sabah 09:00 TR — 3+ gündür cevapsız lead'lere Reader Claud Sonnet 4.6 ile takip mesajı taslağı çıkarır. Status = awaiting_approval (kullanıcı onayı bekler).",
     "version": "1.0"

@@ -1,17 +1,26 @@
 {
+  "id": "bab86798-39a5-441d-943d-40c75bcf1880",
   "name": "Recla - Cron Retry (queued mesajları)",
   "nodes": [
     {
       "parameters": {
         "rule": {
-          "interval": [{ "field": "cronExpression", "expression": "30 5 * * *" }]
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 5 * * *"
+            }
+          ]
         }
       },
       "id": "cron-trigger",
       "name": "Cron 05:30 UTC (08:30 TR)",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [200, 300]
+      "position": [
+        200,
+        300
+      ]
     },
     {
       "parameters": {
@@ -22,8 +31,16 @@
       "name": "Queued mesajlar (1sa-7gün arası)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [400, 300],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        400,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
@@ -37,7 +54,10 @@
       "name": "Mail outbound workflow tetikle",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [600, 300]
+      "position": [
+        600,
+        300
+      ]
     },
     {
       "parameters": {
@@ -48,18 +68,50 @@
       "name": "7+ gün queued'i failed yap",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [400, 500],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        400,
+        500
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     }
   ],
   "connections": {
-    "Cron 05:30 UTC (08:30 TR)": { "main": [[
-      { "node": "Queued mesajlar (1sa-7gün arası)", "type": "main", "index": 0 },
-      { "node": "7+ gün queued'i failed yap", "type": "main", "index": 0 }
-    ]] },
-    "Queued mesajlar (1sa-7gün arası)": { "main": [[{ "node": "Mail outbound workflow tetikle", "type": "main", "index": 0 }]] }
+    "Cron 05:30 UTC (08:30 TR)": {
+      "main": [
+        [
+          {
+            "node": "Queued mesajlar (1sa-7gün arası)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "7+ gün queued'i failed yap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queued mesajlar (1sa-7gün arası)": {
+      "main": [
+        [
+          {
+            "node": "Mail outbound workflow tetikle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" },
+  "settings": {
+    "executionOrder": "v1"
+  },
   "meta": {
     "description": "Her sabah 08:30 TR — Reach cap'i sebebiyle queued kalmış mesajları yeniden gönderim için outbound workflow'a forward. 7+ gün queued mesajları failed işaretler.",
     "version": "1.0"

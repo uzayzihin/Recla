@@ -1,4 +1,5 @@
 {
+  "id": "b02d4484-85a0-4f5f-84df-82cc8892475e",
   "name": "Recla - Instagram DM Inbound (Meta webhook)",
   "nodes": [
     {
@@ -11,7 +12,10 @@
       "name": "Webhook POST /ig-inbound",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [200, 300],
+      "position": [
+        200,
+        300
+      ],
       "webhookId": "ig-inbound"
     },
     {
@@ -22,7 +26,10 @@
       "name": "Meta webhook parse",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [400, 300]
+      "position": [
+        400,
+        300
+      ]
     },
     {
       "parameters": {
@@ -33,14 +40,25 @@
       "name": "Owner + lead match",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [600, 300],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        600,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
         "conditions": {
           "string": [
-            { "value1": "={{ $json.lead_id }}", "operation": "isNotEmpty" }
+            {
+              "value1": "={{ $json.lead_id }}",
+              "operation": "isNotEmpty"
+            }
           ]
         }
       },
@@ -48,7 +66,10 @@
       "name": "Lead bulundu mu?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [800, 300]
+      "position": [
+        800,
+        300
+      ]
     },
     {
       "parameters": {
@@ -59,8 +80,16 @@
       "name": "messages.in insert",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [1000, 200],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        1000,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
@@ -71,8 +100,16 @@
       "name": "leads.status = replied",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [1200, 200],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        1200,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
@@ -83,23 +120,90 @@
       "name": "Respond OK (Meta 200)",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
-      "position": [1400, 300]
+      "position": [
+        1400,
+        300
+      ]
     }
   ],
   "connections": {
-    "Webhook POST /ig-inbound": { "main": [[{ "node": "Meta webhook parse", "type": "main", "index": 0 }]] },
-    "Meta webhook parse": { "main": [[{ "node": "Owner + lead match", "type": "main", "index": 0 }]] },
-    "Owner + lead match": { "main": [[{ "node": "Lead bulundu mu?", "type": "main", "index": 0 }]] },
-    "Lead bulundu mu?": {
+    "Webhook POST /ig-inbound": {
       "main": [
-        [{ "node": "messages.in insert", "type": "main", "index": 0 }],
-        [{ "node": "Respond OK (Meta 200)", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Meta webhook parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "messages.in insert": { "main": [[{ "node": "leads.status = replied", "type": "main", "index": 0 }]] },
-    "leads.status = replied": { "main": [[{ "node": "Respond OK (Meta 200)", "type": "main", "index": 0 }]] }
+    "Meta webhook parse": {
+      "main": [
+        [
+          {
+            "node": "Owner + lead match",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Owner + lead match": {
+      "main": [
+        [
+          {
+            "node": "Lead bulundu mu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead bulundu mu?": {
+      "main": [
+        [
+          {
+            "node": "messages.in insert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond OK (Meta 200)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "messages.in insert": {
+      "main": [
+        [
+          {
+            "node": "leads.status = replied",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "leads.status = replied": {
+      "main": [
+        [
+          {
+            "node": "Respond OK (Meta 200)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" },
+  "settings": {
+    "executionOrder": "v1"
+  },
   "meta": {
     "description": "Meta IG webhook → entry.messaging parse → ig_user_id ile owner bul, sender_id ile lead match → messages.in + lead.replied. Meta 200 OK her zaman döner (webhook hata yapmasın diye).",
     "version": "1.0"

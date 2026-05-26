@@ -1,4 +1,5 @@
 {
+  "id": "0108f8e4-b197-43d5-ae16-124d83c38a75",
   "name": "Recla - Lead Enrichment (Hunter.io BYO)",
   "nodes": [
     {
@@ -12,7 +13,10 @@
       "name": "Webhook POST /enrich-lead",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [200, 300],
+      "position": [
+        200,
+        300
+      ],
       "webhookId": "enrich-lead"
     },
     {
@@ -24,15 +28,29 @@
       "name": "Lead + owner.meta oku",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [400, 300],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        400,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
         "conditions": {
           "string": [
-            { "value1": "={{ $json.meta?.api_keys?.hunter }}", "operation": "isNotEmpty" },
-            { "value1": "={{ $json.website }}", "operation": "isNotEmpty" }
+            {
+              "value1": "={{ $json.meta?.api_keys?.hunter }}",
+              "operation": "isNotEmpty"
+            },
+            {
+              "value1": "={{ $json.website }}",
+              "operation": "isNotEmpty"
+            }
           ],
           "combineOperation": "all"
         }
@@ -41,7 +59,10 @@
       "name": "Hunter key + website var mı?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [600, 300]
+      "position": [
+        600,
+        300
+      ]
     },
     {
       "parameters": {
@@ -51,7 +72,10 @@
       "name": "Domain extract",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [800, 200]
+      "position": [
+        800,
+        200
+      ]
     },
     {
       "parameters": {
@@ -60,9 +84,18 @@
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
-            { "name": "domain", "value": "={{ $json.hunter_domain }}" },
-            { "name": "api_key", "value": "={{ $('Lead + owner.meta oku').item.json.meta.api_keys.hunter }}" },
-            { "name": "limit", "value": "5" }
+            {
+              "name": "domain",
+              "value": "={{ $json.hunter_domain }}"
+            },
+            {
+              "name": "api_key",
+              "value": "={{ $('Lead + owner.meta oku').item.json.meta.api_keys.hunter }}"
+            },
+            {
+              "name": "limit",
+              "value": "5"
+            }
           ]
         }
       },
@@ -70,7 +103,10 @@
       "name": "Hunter.io domain-search",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1000, 200]
+      "position": [
+        1000,
+        200
+      ]
     },
     {
       "parameters": {
@@ -80,13 +116,24 @@
       "name": "En iyi email'i seç",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1200, 200]
+      "position": [
+        1200,
+        200
+      ]
     },
     {
       "parameters": {
         "operation": "update",
-        "schema": { "__rl": true, "value": "public", "mode": "list" },
-        "table": { "__rl": true, "value": "leads", "mode": "list" },
+        "schema": {
+          "__rl": true,
+          "value": "public",
+          "mode": "list"
+        },
+        "table": {
+          "__rl": true,
+          "value": "leads",
+          "mode": "list"
+        },
         "updateKey": "id",
         "columns": {
           "mappingMode": "defineBelow",
@@ -105,8 +152,16 @@
       "name": "Lead güncelle (email + contact)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [1400, 200],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        1400,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
@@ -117,7 +172,10 @@
       "name": "Respond OK",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
-      "position": [1600, 200]
+      "position": [
+        1600,
+        200
+      ]
     },
     {
       "parameters": {
@@ -129,24 +187,101 @@
       "name": "Respond: key veya website yok",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
-      "position": [800, 400]
+      "position": [
+        800,
+        400
+      ]
     }
   ],
   "connections": {
-    "Webhook POST /enrich-lead": { "main": [[{ "node": "Lead + owner.meta oku", "type": "main", "index": 0 }]] },
-    "Lead + owner.meta oku": { "main": [[{ "node": "Hunter key + website var mı?", "type": "main", "index": 0 }]] },
-    "Hunter key + website var mı?": {
+    "Webhook POST /enrich-lead": {
       "main": [
-        [{ "node": "Domain extract", "type": "main", "index": 0 }],
-        [{ "node": "Respond: key veya website yok", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Lead + owner.meta oku",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Domain extract": { "main": [[{ "node": "Hunter.io domain-search", "type": "main", "index": 0 }]] },
-    "Hunter.io domain-search": { "main": [[{ "node": "En iyi email'i seç", "type": "main", "index": 0 }]] },
-    "En iyi email'i seç": { "main": [[{ "node": "Lead güncelle (email + contact)", "type": "main", "index": 0 }]] },
-    "Lead güncelle (email + contact)": { "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]] }
+    "Lead + owner.meta oku": {
+      "main": [
+        [
+          {
+            "node": "Hunter key + website var mı?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hunter key + website var mı?": {
+      "main": [
+        [
+          {
+            "node": "Domain extract",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: key veya website yok",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Domain extract": {
+      "main": [
+        [
+          {
+            "node": "Hunter.io domain-search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hunter.io domain-search": {
+      "main": [
+        [
+          {
+            "node": "En iyi email'i seç",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "En iyi email'i seç": {
+      "main": [
+        [
+          {
+            "node": "Lead güncelle (email + contact)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead güncelle (email + contact)": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" },
+  "settings": {
+    "executionOrder": "v1"
+  },
   "meta": {
     "description": "Lead enrichment — owner.meta.api_keys.hunter ile Hunter.io domain-search. Lead'in website'inden domain, oradan iletişim mail bul. Recla'nın paylaşımlı Hunter hesabı YOK.",
     "version": "1.0"

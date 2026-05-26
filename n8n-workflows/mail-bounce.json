@@ -1,4 +1,5 @@
 {
+  "id": "5f5190b5-45f2-4cdb-9f75-60334f282ab1",
   "name": "Recla - Mail Bounce/Complaint (Resend webhook)",
   "nodes": [
     {
@@ -11,7 +12,10 @@
       "name": "Webhook POST /resend-bounce",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [200, 300],
+      "position": [
+        200,
+        300
+      ],
       "webhookId": "resend-bounce"
     },
     {
@@ -22,13 +26,19 @@
       "name": "Bounce event parse",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [400, 300]
+      "position": [
+        400,
+        300
+      ]
     },
     {
       "parameters": {
         "conditions": {
           "boolean": [
-            { "value1": "={{ $json.shouldSuppress }}", "value2": true }
+            {
+              "value1": "={{ $json.shouldSuppress }}",
+              "value2": true
+            }
           ]
         }
       },
@@ -36,7 +46,10 @@
       "name": "Suppress edilecek mi?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [600, 300]
+      "position": [
+        600,
+        300
+      ]
     },
     {
       "parameters": {
@@ -47,8 +60,16 @@
       "name": "email_suppressions upsert",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [800, 200],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        800,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
@@ -59,8 +80,16 @@
       "name": "En son mesajı bounced işaretle",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [1000, 200],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        1000,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
@@ -71,7 +100,10 @@
       "name": "Respond OK",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
-      "position": [1200, 200]
+      "position": [
+        1200,
+        200
+      ]
     },
     {
       "parameters": {
@@ -82,22 +114,79 @@
       "name": "Respond: skip",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
-      "position": [800, 400]
+      "position": [
+        800,
+        400
+      ]
     }
   ],
   "connections": {
-    "Webhook POST /resend-bounce": { "main": [[{ "node": "Bounce event parse", "type": "main", "index": 0 }]] },
-    "Bounce event parse": { "main": [[{ "node": "Suppress edilecek mi?", "type": "main", "index": 0 }]] },
-    "Suppress edilecek mi?": {
+    "Webhook POST /resend-bounce": {
       "main": [
-        [{ "node": "email_suppressions upsert", "type": "main", "index": 0 }],
-        [{ "node": "Respond: skip", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Bounce event parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "email_suppressions upsert": { "main": [[{ "node": "En son mesajı bounced işaretle", "type": "main", "index": 0 }]] },
-    "En son mesajı bounced işaretle": { "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]] }
+    "Bounce event parse": {
+      "main": [
+        [
+          {
+            "node": "Suppress edilecek mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Suppress edilecek mi?": {
+      "main": [
+        [
+          {
+            "node": "email_suppressions upsert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: skip",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "email_suppressions upsert": {
+      "main": [
+        [
+          {
+            "node": "En son mesajı bounced işaretle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "En son mesajı bounced işaretle": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" },
+  "settings": {
+    "executionOrder": "v1"
+  },
   "meta": {
     "description": "Resend bounce/complaint webhook → email_suppressions upsert (hard_bounce, soft_bounce_max, complaint). messages.status = bounced. open/click/delay event'leri skip.",
     "version": "1.0"

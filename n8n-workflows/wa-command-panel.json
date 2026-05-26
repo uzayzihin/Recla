@@ -1,4 +1,5 @@
 {
+  "id": "4d2093e1-1b82-422d-8b36-c205dc2ff9d2",
   "name": "Recla - WA Komut Paneli (kullanıcı ↔ Recla)",
   "nodes": [
     {
@@ -11,7 +12,10 @@
       "name": "Webhook POST /wa-command (Baileys'ten)",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [200, 300],
+      "position": [
+        200,
+        300
+      ],
       "webhookId": "wa-command"
     },
     {
@@ -22,7 +26,10 @@
       "name": "Payload parse",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [400, 300]
+      "position": [
+        400,
+        300
+      ]
     },
     {
       "parameters": {
@@ -33,14 +40,25 @@
       "name": "Owner match (from_wa)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [600, 300],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        600,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
         "conditions": {
           "string": [
-            { "value1": "={{ $json.id }}", "operation": "isNotEmpty" }
+            {
+              "value1": "={{ $json.id }}",
+              "operation": "isNotEmpty"
+            }
           ]
         }
       },
@@ -48,7 +66,10 @@
       "name": "Owner bulundu mu?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [800, 300]
+      "position": [
+        800,
+        300
+      ]
     },
     {
       "parameters": {
@@ -58,13 +79,20 @@
       "name": "Slash komut parse",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1000, 200]
+      "position": [
+        1000,
+        200
+      ]
     },
     {
       "parameters": {
         "conditions": {
           "string": [
-            { "value1": "={{ $json.command }}", "operation": "equal", "value2": "yardim" }
+            {
+              "value1": "={{ $json.command }}",
+              "operation": "equal",
+              "value2": "yardim"
+            }
           ]
         }
       },
@@ -72,7 +100,10 @@
       "name": "Komut yardim mı?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [1200, 200]
+      "position": [
+        1200,
+        200
+      ]
     },
     {
       "parameters": {
@@ -82,13 +113,20 @@
       "name": "Yardim mesajı oluştur",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1400, 100]
+      "position": [
+        1400,
+        100
+      ]
     },
     {
       "parameters": {
         "conditions": {
           "string": [
-            { "value1": "={{ $('Slash komut parse').item.json.command }}", "operation": "equal", "value2": "leads" }
+            {
+              "value1": "={{ $('Slash komut parse').item.json.command }}",
+              "operation": "equal",
+              "value2": "leads"
+            }
           ]
         }
       },
@@ -96,7 +134,10 @@
       "name": "Komut leads mi?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [1200, 300]
+      "position": [
+        1200,
+        300
+      ]
     },
     {
       "parameters": {
@@ -107,8 +148,16 @@
       "name": "Top 10 lead",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [1400, 300],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        1400,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
@@ -118,13 +167,20 @@
       "name": "Lead listesi formatla",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1600, 300]
+      "position": [
+        1600,
+        300
+      ]
     },
     {
       "parameters": {
         "conditions": {
           "string": [
-            { "value1": "={{ $('Slash komut parse').item.json.command }}", "operation": "equal", "value2": "onay" }
+            {
+              "value1": "={{ $('Slash komut parse').item.json.command }}",
+              "operation": "equal",
+              "value2": "onay"
+            }
           ]
         }
       },
@@ -132,7 +188,10 @@
       "name": "Komut onay mı?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [1200, 500]
+      "position": [
+        1200,
+        500
+      ]
     },
     {
       "parameters": {
@@ -143,8 +202,16 @@
       "name": "Pending batch sayısı",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
-      "position": [1400, 500],
-      "credentials": { "postgres": { "id": "recla-postgres", "name": "Recla Supabase Postgres" } }
+      "position": [
+        1400,
+        500
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
@@ -154,19 +221,30 @@
       "name": "Onay mesajı formatla",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1600, 500]
+      "position": [
+        1600,
+        500
+      ]
     },
     {
       "parameters": {
         "conditions": {
-          "boolean": [{ "value1": "={{ $('Slash komut parse').item.json.isChat }}", "value2": true }]
+          "boolean": [
+            {
+              "value1": "={{ $('Slash komut parse').item.json.isChat }}",
+              "value2": true
+            }
+          ]
         }
       },
       "id": "if-chat",
       "name": "Reader Claud chat mı?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [1200, 700]
+      "position": [
+        1200,
+        700
+      ]
     },
     {
       "parameters": {
@@ -175,9 +253,18 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "x-api-key", "value": "={{ $env.ANTHROPIC_API_KEY }}" },
-            { "name": "anthropic-version", "value": "2023-06-01" },
-            { "name": "Content-Type", "value": "application/json" }
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.ANTHROPIC_API_KEY }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -188,7 +275,10 @@
       "name": "Reader Claud (Sonnet 4.6)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1400, 700]
+      "position": [
+        1400,
+        700
+      ]
     },
     {
       "parameters": {
@@ -198,7 +288,10 @@
       "name": "Claude cevabını çıkar",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1600, 700]
+      "position": [
+        1600,
+        700
+      ]
     },
     {
       "parameters": {
@@ -207,8 +300,14 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "X-Internal-Token", "value": "={{ $env.BAILEYS_INTERNAL_TOKEN }}" },
-            { "name": "Content-Type", "value": "application/json" }
+            {
+              "name": "X-Internal-Token",
+              "value": "={{ $env.BAILEYS_INTERNAL_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -219,7 +318,10 @@
       "name": "Baileys'e cevap yolla",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1800, 400]
+      "position": [
+        1800,
+        400
+      ]
     },
     {
       "parameters": {
@@ -230,7 +332,10 @@
       "name": "Respond OK",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
-      "position": [2000, 400]
+      "position": [
+        2000,
+        400
+      ]
     },
     {
       "parameters": {
@@ -239,7 +344,10 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "X-Internal-Token", "value": "={{ $env.BAILEYS_INTERNAL_TOKEN }}" }
+            {
+              "name": "X-Internal-Token",
+              "value": "={{ $env.BAILEYS_INTERNAL_TOKEN }}"
+            }
           ]
         },
         "sendBody": true,
@@ -250,7 +358,10 @@
       "name": "Owner yoksa kayıt davet",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [800, 500]
+      "position": [
+        800,
+        500
+      ]
     },
     {
       "parameters": {
@@ -261,54 +372,243 @@
       "name": "Respond: no owner",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
-      "position": [1000, 500]
+      "position": [
+        1000,
+        500
+      ]
     }
   ],
   "connections": {
-    "Webhook POST /wa-command (Baileys'ten)": { "main": [[{ "node": "Payload parse", "type": "main", "index": 0 }]] },
-    "Payload parse": { "main": [[{ "node": "Owner match (from_wa)", "type": "main", "index": 0 }]] },
-    "Owner match (from_wa)": { "main": [[{ "node": "Owner bulundu mu?", "type": "main", "index": 0 }]] },
+    "Webhook POST /wa-command (Baileys'ten)": {
+      "main": [
+        [
+          {
+            "node": "Payload parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payload parse": {
+      "main": [
+        [
+          {
+            "node": "Owner match (from_wa)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Owner match (from_wa)": {
+      "main": [
+        [
+          {
+            "node": "Owner bulundu mu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Owner bulundu mu?": {
       "main": [
-        [{ "node": "Slash komut parse", "type": "main", "index": 0 }],
-        [{ "node": "Owner yoksa kayıt davet", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Slash komut parse",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Owner yoksa kayıt davet",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Owner yoksa kayıt davet": { "main": [[{ "node": "Respond: no owner", "type": "main", "index": 0 }]] },
-    "Slash komut parse": { "main": [[{ "node": "Komut yardim mı?", "type": "main", "index": 0 }]] },
+    "Owner yoksa kayıt davet": {
+      "main": [
+        [
+          {
+            "node": "Respond: no owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slash komut parse": {
+      "main": [
+        [
+          {
+            "node": "Komut yardim mı?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Komut yardim mı?": {
       "main": [
-        [{ "node": "Yardim mesajı oluştur", "type": "main", "index": 0 }],
-        [{ "node": "Komut leads mi?", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Yardim mesajı oluştur",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Komut leads mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Yardim mesajı oluştur": { "main": [[{ "node": "Baileys'e cevap yolla", "type": "main", "index": 0 }]] },
+    "Yardim mesajı oluştur": {
+      "main": [
+        [
+          {
+            "node": "Baileys'e cevap yolla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Komut leads mi?": {
       "main": [
-        [{ "node": "Top 10 lead", "type": "main", "index": 0 }],
-        [{ "node": "Komut onay mı?", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Top 10 lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Komut onay mı?",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Top 10 lead": { "main": [[{ "node": "Lead listesi formatla", "type": "main", "index": 0 }]] },
-    "Lead listesi formatla": { "main": [[{ "node": "Baileys'e cevap yolla", "type": "main", "index": 0 }]] },
+    "Top 10 lead": {
+      "main": [
+        [
+          {
+            "node": "Lead listesi formatla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead listesi formatla": {
+      "main": [
+        [
+          {
+            "node": "Baileys'e cevap yolla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Komut onay mı?": {
       "main": [
-        [{ "node": "Pending batch sayısı", "type": "main", "index": 0 }],
-        [{ "node": "Reader Claud chat mı?", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Pending batch sayısı",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reader Claud chat mı?",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Pending batch sayısı": { "main": [[{ "node": "Onay mesajı formatla", "type": "main", "index": 0 }]] },
-    "Onay mesajı formatla": { "main": [[{ "node": "Baileys'e cevap yolla", "type": "main", "index": 0 }]] },
+    "Pending batch sayısı": {
+      "main": [
+        [
+          {
+            "node": "Onay mesajı formatla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Onay mesajı formatla": {
+      "main": [
+        [
+          {
+            "node": "Baileys'e cevap yolla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Reader Claud chat mı?": {
       "main": [
-        [{ "node": "Reader Claud (Sonnet 4.6)", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Reader Claud (Sonnet 4.6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Reader Claud (Sonnet 4.6)": { "main": [[{ "node": "Claude cevabını çıkar", "type": "main", "index": 0 }]] },
-    "Claude cevabını çıkar": { "main": [[{ "node": "Baileys'e cevap yolla", "type": "main", "index": 0 }]] },
-    "Baileys'e cevap yolla": { "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]] }
+    "Reader Claud (Sonnet 4.6)": {
+      "main": [
+        [
+          {
+            "node": "Claude cevabını çıkar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude cevabını çıkar": {
+      "main": [
+        [
+          {
+            "node": "Baileys'e cevap yolla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baileys'e cevap yolla": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" },
+  "settings": {
+    "executionOrder": "v1"
+  },
   "meta": {
     "description": "Recla WA komut paneli — kullanıcı PCS hat'a (Recla'nın WA Business numarası) yazar, Baileys command panel session inbound → owner match (wa_phone) → slash komut parse veya Reader Claud chat → Baileys send. Recla.app PWA'sını açmadan WA üzerinden lead/batch/onay yönetimi.",
     "version": "1.0"
