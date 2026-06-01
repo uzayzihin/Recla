@@ -903,9 +903,15 @@ input{outline:none}
 /* ---------- Claude-driven home (rc-*) ---------- */
 /* body.rc-page-active: ikincil sayfa açık. Ana sohbet (hero + stream + composer
    + bell + jump) gizlenir ki overlap sorunu yaşanmasın, kullanıcı sadece
-   açtığı sayfayı görür. iOS swipe-back ile geri dönünce class kalkar. */
+   açtığı sayfayı görür. iOS swipe-back ile geri dönünce class kalkar.
+   display:none — visibility:hidden iPhone safe-area çakışmasını çözmüyor. */
 body.rc-page-active .rc-home,
-body.rc-page-active .screen[data-screen="home"]{visibility:hidden;pointer-events:none}
+body.rc-page-active .screen[data-screen="home"]{display:none !important}
+/* Composer yalnız "/" rotasında. Sheet/page açıkken composer DOM'dan
+   kaybolur, klavye açılmaz, safe-area-inset-bottom temiz. Yusuf'un
+   "composer + sheet çakışması" şikayetinin kök çözümü. */
+body:not([data-route="/"]) #rc-comp,
+body.rc-page-active #rc-comp{display:none !important}
 .rc-home{display:flex;flex-direction:column;height:100%;background:var(--bg);position:relative}
 .rc-home__top{padding:6px 14px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:3;gap:8px}
 html.rc-standalone .rc-home__top{padding-top:calc(env(safe-area-inset-top, 0px) + 4px)}
