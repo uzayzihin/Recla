@@ -1,11 +1,11 @@
 name: Recla Gmail poll
 
 on:
-  schedule:
+  # schedule:  # DEPRECATED 2026-06-01 — n8n cron-followup.json / cron-retry.json. Manual tetik için workflow_dispatch korundu.
     # Her 15 dakikada bir Gmail polling — yeni gelen okunmamış
     # cevap varsa lead'e inbound olarak işle. Pub/Sub kurulana
     # kadar near-realtime alternatif (lag <15dk).
-    - cron: '*/15 * * * *'
+    # - cron: '*/15 * * * *'
   workflow_dispatch: {}
 
 jobs:

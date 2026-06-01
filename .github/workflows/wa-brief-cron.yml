@@ -1,12 +1,12 @@
 name: Recla WA morning brief
 
 on:
-  schedule:
+  # schedule:  # DEPRECATED 2026-06-01 — n8n cron-followup.json / cron-retry.json. Manual tetik için workflow_dispatch korundu.
     # Saat başında çalışır. Endpoint kullanıcının settings.brief_hour_tr
     # ile şu anki TR saati eşleşiyorsa o kullanıcıya WA brief atar.
     # Default 09:00 TR. Kullanıcılar Settings → Otomasyon'dan 07-12
     # arası tercih edebilir.
-    - cron: '0 4-9 * * *'   # 04:00-09:00 UTC = 07:00-12:00 TR
+    # - cron: '0 4-9 * * *'   # 04:00-09:00 UTC = 07:00-12:00 TR
   workflow_dispatch: {}
 
 jobs:

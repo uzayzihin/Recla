@@ -1,11 +1,11 @@
 name: Recla follow-up cron
 
 on:
-  schedule:
+  # schedule:  # DEPRECATED 2026-06-01 — n8n cron-followup.json / cron-retry.json. Manual tetik için workflow_dispatch korundu.
     # Her gün 09:00 TR (06:00 UTC) — bir önceki günün stale leadlerine
     # otomatik takip taslağı üretir. Kullanıcı uygulamayı açtığında onay
     # kuyruğunda görür. Manuel tetik için workflow_dispatch.
-    - cron: '0 6 * * *'
+    # - cron: '0 6 * * *'
   workflow_dispatch:
     inputs:
       live:

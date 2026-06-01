@@ -1,11 +1,11 @@
 name: Recla queued-retry cron
 
 on:
-  schedule:
+  # schedule:  # DEPRECATED 2026-06-01 — n8n cron-followup.json / cron-retry.json. Manual tetik için workflow_dispatch korundu.
     # Her gün 08:30 TR (05:30 UTC) — bir önceki günün Reach cap doluluğu
     # nedeniyle 'queued' kalmış mesajları yeniden dene. Yeni günün cap'i
     # ile dispatcher pick up eder. 7+ gün queued mesajlar 'failed'.
-    - cron: '30 5 * * *'
+    # - cron: '30 5 * * *'
   workflow_dispatch: {}
 
 jobs:
