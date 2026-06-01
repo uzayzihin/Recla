@@ -1056,6 +1056,29 @@ async function executeReclaTool(
           };
         }
 
+        // SANDBOX guard: kullanıcı meta.sandbox_mode true ise gerçek send
+        // tetiklenmez; messages tablosuna sandbox flag'li kayıt düşer + UI
+        // "🧪 SANDBOX" badge gösterir.
+        if ((ctx.owner as any)?.meta?.sandbox_mode === true) {
+          const subject = String(input.subject ?? "").trim();
+          const body = String(input.body ?? "").trim();
+          await ctx.admin.from("messages").insert({
+            owner_id: ctx.owner.id,
+            lead_id: lead.id,
+            channel: "email",
+            direction: "out",
+            status: "sent",
+            subject,
+            body,
+            meta: { sandbox: true, would_send_to: lead.email },
+            sent_at: new Date().toISOString(),
+          });
+          return {
+            content: `🧪 [SANDBOX] Mail gönderilmedi — test modu açık. Gerçekte ${lead.business_name ?? "lead"} <${lead.email}> adresine giderdi.\n\nKonu: ${subject}\n\n${body.slice(0, 200)}${body.length > 200 ? "…" : ""}`,
+            isError: false,
+          };
+        }
+
         const { data: channel } = await ctx.admin
           .from("channels")
           .select("id, credentials, identifier, active, status")
