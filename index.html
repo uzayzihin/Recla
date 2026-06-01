@@ -6715,7 +6715,15 @@ async function showSettingsSheet(){
         `).join('');
       })()}
 
-      <div class="rc-mailch__user-resend" data-mailch-form="user_resend" ${(o?.meta?.mail_channel === 'user_resend' || !o?.meta?.mail_channel) ? '' : 'hidden'}>
+      <div class="rc-mailch__form" data-mailch-form="user_gmail_oauth" ${o?.meta?.mail_channel === 'user_gmail_oauth' ? '' : 'hidden'}>
+        ${gmailReady
+          ? `<div class="rc-set__hint" style="color:#1d6b3a"><b>✓ Gmail bağlı.</b> Reader Claud lead'lere bu Gmail'den mail atar. Sent klasöründe görünür.</div>
+             <button class="rc-cust__save rc-mailch__save" type="button" data-gmail-rebind>Hesap değiştir / yeniden bağla</button>`
+          : `<div class="rc-set__hint">Google ile giriş yap → "Gmail erişimine izin ver" → otomatik dön. Recla saklamaz, sadece <b>send</b> + <b>readonly</b> scope ister.</div>
+             <button class="rc-cust__save rc-mailch__save" type="button" data-gmail-connect>🟢 Gmail ile bağlan</button>`}
+      </div>
+
+      <div class="rc-mailch__form" data-mailch-form="user_resend" ${o?.meta?.mail_channel === 'user_resend' ? '' : 'hidden'}>
         <label class="rc-set__lbl">Resend API key</label>
         <input class="rc-cust__input" data-meta-path="user_resend.api_key" type="password" placeholder="re_xxxxxxxxxxxxxx" value="${esc(o?.meta?.user_resend?.api_key || '')}" autocomplete="off" />
         <label class="rc-set__lbl">From adresi (Resend'de verified)</label>
@@ -6929,7 +6937,7 @@ async function showSettingsSheet(){
   body.querySelectorAll('[data-mailch]').forEach(radio => {
     radio.addEventListener('change', () => {
       const val = radio.value;
-      // user_resend formunu göster/gizle
+      // İlgili form'u göster, diğerlerini gizle (gmail_oauth + resend)
       body.querySelectorAll('[data-mailch-form]').forEach(f => {
         f.hidden = f.dataset.mailchForm !== val;
       });
@@ -6937,6 +6945,27 @@ async function showSettingsSheet(){
       body.querySelectorAll('.rc-mailch__opt').forEach(opt => {
         opt.classList.toggle('is-active', opt.querySelector('input')?.value === val);
       });
+    });
+  });
+
+  // === Mail Kanalım — Gmail OAuth bağla ===
+  body.querySelectorAll('[data-gmail-connect], [data-gmail-rebind]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      btn.disabled = true; btn.textContent = 'Bağlanıyor...';
+      try {
+        // mail_channel meta'ya yaz, OAuth flow başlat
+        const newMeta = Object.assign({}, o.meta || {}, { mail_channel: 'user_gmail_oauth' });
+        await sb.from('owners').update({ meta: newMeta }).eq('id', o.id);
+        if (typeof window.connectChannel === 'function') {
+          window.connectChannel('email');
+        } else {
+          rcToast('OAuth flow yüklenemedi — sayfayı yenile', 'error');
+        }
+      } catch (err) {
+        rcToast('Bağlanamadı: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = btn.dataset.gmailRebind !== undefined ? 'Hesap değiştir / yeniden bağla' : '🟢 Gmail ile bağlan';
+      }
     });
   });
 
