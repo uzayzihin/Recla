@@ -3661,7 +3661,7 @@ async function handleApproveBatch(req: Request, body: any, authHeader: string | 
   if (userErr || !user) return err("invalid auth", 401);
 
   const { data: owner } = await admin
-    .from("owners").select("id, plan, product_photo_url").eq("auth_user_id", user.id).single();
+    .from("owners").select("id, plan, product_photo_url, meta").eq("auth_user_id", user.id).single();
   if (!owner) return err("owner not found", 404);
 
   const batchId = body?.batch_id;
@@ -3682,6 +3682,39 @@ async function handleApproveBatch(req: Request, body: any, authHeader: string | 
 
   if (targetBatches.length === 0) {
     return json({ batches: [], note: "no batches awaiting approval" });
+  }
+
+  // SANDBOX guard — onay verildi ama meta.sandbox_mode true ise gerçek
+  // dispatch (n8n send-mail) atlanır. Batch messages'ları 'sent' status
+  // + meta.sandbox=true ile işaretlenir; batch 'sent' state'e geçer ki
+  // onay kuyruğunda kalmasın. Kullanıcı UI'da "🧪 SANDBOX" badge görür.
+  const isSandbox = (owner as any)?.meta?.sandbox_mode === true;
+  if (isSandbox) {
+    const sandboxResults: any[] = [];
+    for (const batch of targetBatches) {
+      const { data: msgs } = await admin
+        .from("messages").select("id, lead_id, content, meta")
+        .eq("batch_id", batch.id).eq("status", "drafted");
+      const msgCount = (msgs || []).length;
+      // Bulk update: messages → sent + meta.sandbox=true
+      for (const m of (msgs || [])) {
+        const newMeta = Object.assign({}, m.meta || {}, { sandbox: true });
+        await admin.from("messages").update({
+          status: "sent",
+          sent_at: new Date().toISOString(),
+          meta: newMeta,
+        }).eq("id", m.id);
+      }
+      await admin.from("batches").update({ status: "sent" }).eq("id", batch.id);
+      sandboxResults.push({
+        batch_id: batch.id,
+        name: batch.name,
+        sent_count: msgCount,
+        sandbox: true,
+        note: "🧪 Test modu açık — gerçek mail/IG/WA gönderim atlandı. Mesajlar onay kuyruğundan çıkarıldı, messages.meta.sandbox=true.",
+      });
+    }
+    return json({ batches: sandboxResults, sandbox: true });
   }
 
   const n8nBase: string | null = Deno.env.get("N8N_WEBHOOK_BASE") ?? null;
