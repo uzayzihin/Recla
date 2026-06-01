@@ -9203,7 +9203,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               try {
                 const [{ count: newLeads24 }, { count: drafts24 }, { count: sent24 }, { count: inbound24 }, { count: pendingBat }] = await Promise.all([
                   sysW(sb3.from('leads').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).gte('created_at', dayAgo)),
-                  sysW(sb3.from('messages').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).eq('direction', 'out').eq('status', 'pending').gte('created_at', dayAgo)),
+                  sysW(sb3.from('messages').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).eq('direction', 'out').eq('status', 'drafted').gte('created_at', dayAgo)),
                   sysW(sb3.from('messages').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).eq('direction', 'out').eq('status', 'sent').gte('sent_at', dayAgo)),
                   sysW(sb3.from('messages').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).eq('direction', 'in').gte('created_at', dayAgo)),
                   sysW(sb3.from('batches').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).eq('status', 'awaiting_approval')),
