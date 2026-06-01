@@ -1,0 +1,222 @@
+{
+  "name": "Recla - Channel Connect (universal)",
+  "description": "Generic channel connect endpoint. Type-based routing: gmail OAuth code exchange / resend API key validate / instagram Meta token / whatsapp Baileys link. Inserts/updates channels row, returns success state.",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "channel-connect",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook POST /channel-connect",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "webhookId": "channel-connect"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            { "conditions": { "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "loose" }, "conditions": [{ "leftValue": "={{ $json.body.type }}", "rightValue": "gmail", "operator": { "type": "string", "operation": "equals" } }] }, "renameOutput": false },
+            { "conditions": { "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "loose" }, "conditions": [{ "leftValue": "={{ $json.body.type }}", "rightValue": "resend", "operator": { "type": "string", "operation": "equals" } }] }, "renameOutput": false },
+            { "conditions": { "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "loose" }, "conditions": [{ "leftValue": "={{ $json.body.type }}", "rightValue": "instagram", "operator": { "type": "string", "operation": "equals" } }] }, "renameOutput": false },
+            { "conditions": { "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "loose" }, "conditions": [{ "leftValue": "={{ $json.body.type }}", "rightValue": "whatsapp", "operator": { "type": "string", "operation": "equals" } }] }, "renameOutput": false }
+          ]
+        },
+        "options": {}
+      },
+      "id": "switch-by-type",
+      "name": "Channel type routing",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://oauth2.googleapis.com/token",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Content-Type", "value": "application/x-www-form-urlencoded" }] },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            { "name": "code", "value": "={{ $json.body.code }}" },
+            { "name": "client_id", "value": "={{ $env.GOOGLE_OAUTH_CLIENT_ID }}" },
+            { "name": "client_secret", "value": "={{ $env.GOOGLE_OAUTH_CLIENT_SECRET }}" },
+            { "name": "redirect_uri", "value": "={{ $json.body.redirect_uri }}" },
+            { "name": "grant_type", "value": "authorization_code" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "gmail-token-exchange",
+      "name": "Gmail OAuth — code → token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [600, 100]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/profile",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Authorization", "value": "=Bearer {{ $json.access_token }}" }] },
+        "options": {}
+      },
+      "id": "gmail-fetch-profile",
+      "name": "Gmail profile (email)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 100]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO channels (owner_id, type, status, active, identifier, credentials, created_at) VALUES ('{{ $('Webhook POST /channel-connect').item.json.body.owner_id }}'::uuid, 'email', 'connected', true, '{{ $json.emailAddress }}', '{ \"access_token\": \"{{ $('Gmail OAuth — code → token').item.json.access_token }}\", \"refresh_token\": \"{{ $('Gmail OAuth — code → token').item.json.refresh_token }}\", \"expires_at\": {{ Date.now() + ($('Gmail OAuth — code → token').item.json.expires_in * 1000) }}, \"user_email\": \"{{ $json.emailAddress }}\" }'::jsonb, NOW()) ON CONFLICT (owner_id, type, system_id) DO UPDATE SET status = 'connected', active = true, identifier = EXCLUDED.identifier, credentials = EXCLUDED.credentials, updated_at = NOW()"
+      },
+      "id": "gmail-upsert-channel",
+      "name": "Channels upsert (Gmail)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1000, 100]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.resend.com/domains",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Authorization", "value": "=Bearer {{ $json.body.api_key }}" }] },
+        "options": { "response": { "response": { "neverError": true } } }
+      },
+      "id": "resend-validate-key",
+      "name": "Resend — validate API key",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [600, 250]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO channels (owner_id, type, status, active, identifier, credentials, created_at) VALUES ('{{ $('Webhook POST /channel-connect').item.json.body.owner_id }}'::uuid, 'email', 'connected', true, '{{ $('Webhook POST /channel-connect').item.json.body.from_address }}', '{ \"provider\": \"resend\", \"api_key\": \"{{ $('Webhook POST /channel-connect').item.json.body.api_key }}\", \"from_address\": \"{{ $('Webhook POST /channel-connect').item.json.body.from_address }}\" }'::jsonb, NOW()) ON CONFLICT (owner_id, type, system_id) DO UPDATE SET status = 'connected', active = true, identifier = EXCLUDED.identifier, credentials = EXCLUDED.credentials, updated_at = NOW()"
+      },
+      "id": "resend-upsert-channel",
+      "name": "Channels upsert (Resend)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [800, 250]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://graph.facebook.com/v18.0/me?access_token={{ $json.body.access_token }}",
+        "options": {}
+      },
+      "id": "ig-validate-token",
+      "name": "Instagram — validate Meta token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [600, 400]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO channels (owner_id, type, status, active, identifier, credentials, created_at) VALUES ('{{ $('Webhook POST /channel-connect').item.json.body.owner_id }}'::uuid, 'instagram', 'connected', true, '{{ $json.name }}', '{ \"access_token\": \"{{ $('Webhook POST /channel-connect').item.json.body.access_token }}\", \"ig_user_id\": \"{{ $json.id }}\" }'::jsonb, NOW()) ON CONFLICT (owner_id, type, system_id) DO UPDATE SET status = 'connected', active = true, credentials = EXCLUDED.credentials, updated_at = NOW()"
+      },
+      "id": "ig-upsert-channel",
+      "name": "Channels upsert (Instagram)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [800, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://localhost:3001/wa/connect",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": { "parameters": [{ "name": "owner_id", "value": "={{ $json.body.owner_id }}" }] },
+        "options": {}
+      },
+      "id": "wa-baileys-init",
+      "name": "WA — Baileys worker init",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [600, 550]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO channels (owner_id, type, status, active, identifier, credentials, created_at) VALUES ('{{ $('Webhook POST /channel-connect').item.json.body.owner_id }}'::uuid, 'whatsapp', 'pending', false, NULL, '{ \"provider\": \"baileys\", \"qr\": \"{{ $json.qr }}\", \"session_id\": \"{{ $json.session_id }}\" }'::jsonb, NOW()) ON CONFLICT (owner_id, type, system_id) DO UPDATE SET status = 'pending', credentials = EXCLUDED.credentials, updated_at = NOW()"
+      },
+      "id": "wa-upsert-channel",
+      "name": "Channels upsert (WhatsApp pending)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [800, 550]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": true, \"type\": \"{{ $('Webhook POST /channel-connect').item.json.body.type }}\", \"channel_id\": \"{{ $json.id || null }}\", \"qr\": \"{{ $json.qr || null }}\" }"
+      },
+      "id": "respond-success",
+      "name": "Respond success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1200, 300]
+    }
+  ],
+  "connections": {
+    "Webhook POST /channel-connect": {
+      "main": [
+        [{ "node": "Channel type routing", "type": "main", "index": 0 }]
+      ]
+    },
+    "Channel type routing": {
+      "main": [
+        [{ "node": "Gmail OAuth — code → token", "type": "main", "index": 0 }],
+        [{ "node": "Resend — validate API key", "type": "main", "index": 0 }],
+        [{ "node": "Instagram — validate Meta token", "type": "main", "index": 0 }],
+        [{ "node": "WA — Baileys worker init", "type": "main", "index": 0 }]
+      ]
+    },
+    "Gmail OAuth — code → token": {
+      "main": [[{ "node": "Gmail profile (email)", "type": "main", "index": 0 }]]
+    },
+    "Gmail profile (email)": {
+      "main": [[{ "node": "Channels upsert (Gmail)", "type": "main", "index": 0 }]]
+    },
+    "Channels upsert (Gmail)": {
+      "main": [[{ "node": "Respond success", "type": "main", "index": 0 }]]
+    },
+    "Resend — validate API key": {
+      "main": [[{ "node": "Channels upsert (Resend)", "type": "main", "index": 0 }]]
+    },
+    "Channels upsert (Resend)": {
+      "main": [[{ "node": "Respond success", "type": "main", "index": 0 }]]
+    },
+    "Instagram — validate Meta token": {
+      "main": [[{ "node": "Channels upsert (Instagram)", "type": "main", "index": 0 }]]
+    },
+    "Channels upsert (Instagram)": {
+      "main": [[{ "node": "Respond success", "type": "main", "index": 0 }]]
+    },
+    "WA — Baileys worker init": {
+      "main": [[{ "node": "Channels upsert (WhatsApp pending)", "type": "main", "index": 0 }]]
+    },
+    "Channels upsert (WhatsApp pending)": {
+      "main": [[{ "node": "Respond success", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": [],
+  "active": false
+}

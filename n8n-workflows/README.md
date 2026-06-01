@@ -32,6 +32,9 @@ Hetzner VPS üzerinde n8n self-host'a import edilecek workflow taslakları.
 | `wa-inbound.json` | Webhook `/webhook/baileys-inbound` | WA cevap → messages insert |
 | `ig-outbound.json` | Webhook `/webhook/send-ig` | Meta Graph API (kullanıcı IG token) → DM gönder |
 | `ig-inbound.json` | Webhook `/webhook/ig-message` | IG DM cevap → messages insert |
+| `channel-connect.json` | Webhook `/webhook/channel-connect` | Universal channel connect — type switch (gmail OAuth code exchange / resend key validate / IG Meta token validate / WA Baileys init), `channels` row upsert |
+| `channel-disconnect.json` | Webhook `/webhook/channel-disconnect` | Universal channel disconnect — type switch (Gmail revoke / IG Meta revoke / WA Baileys logout best-effort), `channels` row DELETE |
+| `wa-command-panel.json` | Webhook `/webhook/wa-command` | Yusuf/kullanıcı ↔ Recla WhatsApp komut paneli |
 
 ## Import nasıl yapılır?
 

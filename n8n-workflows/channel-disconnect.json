@@ -1,0 +1,143 @@
+{
+  "name": "Recla - Channel Disconnect (universal)",
+  "description": "Generic channel disconnect endpoint. Type-based cleanup: gmail revoke + delete row / resend delete row / instagram revoke + delete / whatsapp Baileys session logout + delete.",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "channel-disconnect",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook POST /channel-disconnect",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "webhookId": "channel-disconnect"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, type, credentials FROM channels WHERE owner_id = '{{ $json.body.owner_id }}'::uuid AND type = '{{ $json.body.type }}' LIMIT 1"
+      },
+      "id": "fetch-channel",
+      "name": "Fetch existing channel",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            { "conditions": { "options": { "caseSensitive": false }, "conditions": [{ "leftValue": "={{ $json.type }}", "rightValue": "email", "operator": { "type": "string", "operation": "equals" } }] } },
+            { "conditions": { "options": { "caseSensitive": false }, "conditions": [{ "leftValue": "={{ $json.type }}", "rightValue": "instagram", "operator": { "type": "string", "operation": "equals" } }] } },
+            { "conditions": { "options": { "caseSensitive": false }, "conditions": [{ "leftValue": "={{ $json.type }}", "rightValue": "whatsapp", "operator": { "type": "string", "operation": "equals" } }] } }
+          ]
+        },
+        "options": {}
+      },
+      "id": "switch-by-type",
+      "name": "Channel type routing",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [600, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://oauth2.googleapis.com/revoke?token={{ $json.credentials.access_token }}",
+        "options": { "response": { "response": { "neverError": true } } }
+      },
+      "id": "gmail-revoke",
+      "name": "Gmail — revoke token (best-effort)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 150]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v18.0/me/permissions?access_token={{ $json.credentials.access_token }}",
+        "options": { "response": { "response": { "neverError": true } } }
+      },
+      "id": "ig-revoke",
+      "name": "Instagram — revoke Meta token (best-effort)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://localhost:3001/wa/disconnect",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": { "parameters": [{ "name": "session_id", "value": "={{ $json.credentials.session_id }}" }] },
+        "options": { "response": { "response": { "neverError": true } } }
+      },
+      "id": "wa-baileys-logout",
+      "name": "WhatsApp — Baileys logout",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 450]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM channels WHERE owner_id = '{{ $('Webhook POST /channel-disconnect').item.json.body.owner_id }}'::uuid AND type = '{{ $('Webhook POST /channel-disconnect').item.json.body.type }}' RETURNING id"
+      },
+      "id": "delete-channel-row",
+      "name": "Delete channels row",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1000, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": true, \"type\": \"{{ $('Webhook POST /channel-disconnect').item.json.body.type }}\", \"deleted_channel_id\": \"{{ $json.id || null }}\" }"
+      },
+      "id": "respond-success",
+      "name": "Respond success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1200, 300]
+    }
+  ],
+  "connections": {
+    "Webhook POST /channel-disconnect": {
+      "main": [[{ "node": "Fetch existing channel", "type": "main", "index": 0 }]]
+    },
+    "Fetch existing channel": {
+      "main": [[{ "node": "Channel type routing", "type": "main", "index": 0 }]]
+    },
+    "Channel type routing": {
+      "main": [
+        [{ "node": "Gmail — revoke token (best-effort)", "type": "main", "index": 0 }],
+        [{ "node": "Instagram — revoke Meta token (best-effort)", "type": "main", "index": 0 }],
+        [{ "node": "WhatsApp — Baileys logout", "type": "main", "index": 0 }]
+      ]
+    },
+    "Gmail — revoke token (best-effort)": {
+      "main": [[{ "node": "Delete channels row", "type": "main", "index": 0 }]]
+    },
+    "Instagram — revoke Meta token (best-effort)": {
+      "main": [[{ "node": "Delete channels row", "type": "main", "index": 0 }]]
+    },
+    "WhatsApp — Baileys logout": {
+      "main": [[{ "node": "Delete channels row", "type": "main", "index": 0 }]]
+    },
+    "Delete channels row": {
+      "main": [[{ "node": "Respond success", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": [],
+  "active": false
+}
