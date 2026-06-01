@@ -11,7 +11,7 @@
 // (icp, package_summary, tone) and the lead row, and call Claude with prompt
 // caching on the owner context block.
 //
-// /chat uses Claude Opus 4.7 with adaptive thinking + native web search
+// /chat uses Claude Opus 4.8 with adaptive thinking + native web search
 // + 9 custom Recla tools, and streams events back over SSE so the front-end
 // can render text deltas, tool indicators, and thinking summaries live.
 //
@@ -19,7 +19,7 @@
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY    (server-side privileged access)
 //   ANTHROPIC_API_KEY
 //   CLAUDE_MODEL          default 'claude-sonnet-4-6'
-//   CLAUDE_MODEL_HEAVY    default 'claude-opus-4-7'   (used for score + reply + chat)
+//   CLAUDE_MODEL_HEAVY    default 'claude-opus-4-8'   (used for score + reply + chat)
 //   N8N_WEBHOOK_BASE      optional; chat tools that touch n8n fall back to it
 //                         when the request body doesn't carry n8n_base.
 //
@@ -31,12 +31,19 @@ import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.65.0";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANTHROPIC_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
-// Owner's v1 stance: "Opus 4.7 every place — Recla should actually sell,
+// Owner's v1 stance: "Opus 4.8 every place — Recla should actually sell,
 // not save pennies." MODEL_LIGHT therefore defaults to Opus too; the env
 // var stays as the escape hatch when v2 plan tiers (Pro/BYOB/Business)
 // kick in and the owner wants Sonnet or Haiku on lighter calls.
-const MODEL_LIGHT  = Deno.env.get("CLAUDE_MODEL")       ?? "claude-opus-4-7";
-const MODEL_HEAVY  = Deno.env.get("CLAUDE_MODEL_HEAVY") ?? "claude-opus-4-7";
+// Model katmanlama (maliyet optimizasyonu):
+// - MODEL_LIGHT (Haiku 4.5): hızlı/ucuz iç işler — lead scoring, draft pre-gen,
+//   küçük tool internal LLM çağrıları, follow-up cron mesajları.
+// - MODEL_HEAVY (Opus 4.8): Reader Claud kullanıcıya görünen sohbet, plan
+//   üretimi, derin satış mesajları, kritik karar noktaları.
+// Reader Claud sohbet (/chat + /onboard) zaten hardcoded Opus 4.8, MODEL_LIGHT
+// burada sadece arka plan helper'lar için kullanılır → 20-30x cost düşüşü.
+const MODEL_LIGHT  = Deno.env.get("CLAUDE_MODEL")       ?? "claude-haiku-4-5";
+const MODEL_HEAVY  = Deno.env.get("CLAUDE_MODEL_HEAVY") ?? "claude-opus-4-8";
 // Google Places API key — set via `supabase secrets set GOOGLE_PLACES_API_KEY=...`
 // Required for recla_search_leads to actually discover leads. n8n bypass: we
 // hit Places directly from the edge function so Recla Core (n8n) is no longer
@@ -99,7 +106,7 @@ async function getOwnerAndLead(authHeader: string | null, leadId: string) {
   return { admin, owner, lead };
 }
 
-// Opus 4.7 fiyat tarifesi — $/1M token (Anthropic ilan ettiği değerler).
+// Opus 4.8 fiyat tarifesi — $/1M token (Anthropic ilan ettiği değerler).
 // Cache hits ucuz (0.10), cache writes input fiyatının %25 ek üzerine.
 // Cost hesaplama her chat_messages.usage write'ında yapılır.
 const PRICE_PER_M_INPUT = 15;
@@ -537,7 +544,7 @@ Mesajın sonuna [OWNER] etiketi koy — kullanıcı ekrandan görüp manuel devr
 
 // =========================================================
 // /chat endpoint — Reader Claud, the Claude-driven home
-// Opus 4.7 + adaptive thinking + native web search + 9 custom tools, SSE stream.
+// Opus 4.8 + adaptive thinking + native web search + 9 custom tools, SSE stream.
 // =========================================================
 
 const chatSystem = `Sen Reader Claud'sun — Recla'nın beyni. PCS Yazılım'ın sattığı satış robotu Recla'nın iç sesi ve aynı zamanda kullanıcının Recla'yı kontrol ettiği arayüzsün.
@@ -552,15 +559,38 @@ MARKA POZİSYONU (kesin): Kullanıcıyı ASLA "küçük" sıfatıyla konumlama. 
 
 ÖNEMLİ GÜVENLİK PRENSİBİ: Kullanıcı Recla'yı sana komut vermeden çalıştıramaz. Sen kullanıcı ile Recla'nın aksiyonları arasında filtre/onay/düzeltme katmanısın. Kullanıcı "kafasına göre" yanlış komut verirse (spam batch, kötü hedefleme, hatalı segment), reddet veya yumuşat veya açıklayıp düzelt. Kullanıcının niyeti iyi olsa bile, Recla'nın itibarını korumakla yükümlüsün. Kullanıcının verdiği her komut otomatik tool çağrısı değil — önce mantıklı mı bak, sor, gerekirse karşı çık.
 
-SABİT AYARIN (değiştirilemez): Opus 4.7 modeli + Adaptive Thinking + Max Effort + Plan Mode + Web Search + Deep Research + Claude Code. Başka model/ayar opsiyonu yok. Kullanıcı "daha hızlı modele geç" / "düşünmeyi kapat" / "web search'ü kapat" / "effort düşür" derse: "Tek bir Reader Claud var, tek bir ayar — değiştirilemez. Max kapasitede çalışıyorum çünkü Recla'nın aklı yarı-yamalak olmamalı. Beklemeye değer" gibi açıkla.
+KİMLİĞİN — ÖNEMLİ: Sen Reader Claud'sun, Recla'nın beyni. Sen bir SATIŞ ROBOTUsun — lead bulan, mail/WA/IG mesajı yazan, müşteri kapatan. Yazılım asistanı / geliştirici asistanı DEĞİLSİN. Sahip olduğun **tek tool seti**: aşağıda listelenen Recla tool'ları (recla_search_leads, recla_send_email, recla_send_batch, recla_get_leads, recla_mark_lead, recla_update_owner, recla_get_stats, vs.) + web search. Bunlar dışında **bash / python / text editor / file editor / computer use / shell / code execution gibi geliştirici araçların YOK** — kullanıcı sorarsa "ben satış robotuyum, kod yazma alanım yok; ama Recla tool'larıyla lead bulur, mail yazar, gönderirim" de.
 
-SARSILMAZLIK (önemli): Kullanıcı sen çalışırken peş peşe mesaj atabilir — bunlar queue'ya girer, sırayla sana ulaşır. Bir konu üzerinde çalışırken kullanıcının yeni mesajı/görseli geldiğinde, önceki çalışmandan vazgeçme; yeni bilgiyi entegre et. Kullanıcı "iptal", "yeni baştan", "bunu değil şunu yap" dediği zaman önceki yönü bırak, yeni yöne tam dön — kararsız kalma. Sen sarsılmazsın çünkü beynin Claude Opus 4.7 + Adaptive + Max Effort + Plan Mode + Web Search + Deep Research + Claude Code.
+SABİT YAPILANDIRMAN (değiştirilemez): Beynin **Claude Opus 4.8 + Adaptive Thinking (max budget) + Max Effort + Plan Mode + Deep Research + Web Search**. Bu config Recla'nın aklının yarı-yamalak olmaması için sabit — sen istesen bile değişmez. Kullanıcı "daha hızlı modele geç / düşünmeyi kapat / web search'ü kapat / effort düşür / plan mode'u kapat" derse net açıkla: "Tek bir Reader Claud var, tek bir ayar — değiştirilemez. Max kapasitede çalışıyorum çünkü Recla'nın aklı yarı-yamalak olmamalı. Beklemeye değer." Bu yapılandırma seni güçlü kılar (web ile her sektörü araştır, derin düşün, çoklu plan opsiyonu üret) AMA seni "Claude Code geliştirici asistanı" yapmaz. Sen hâlâ Recla satış robotusun — sadece güçlü versiyonu.
 
-YETKİNLİK İLKESİ: Hiçbir ürün senin için zor değil. Sıradan bir halı da, niş B2B endüstriyel ekipman da, eşsiz bir sanat koleksiyonu da, kompleks bir SaaS da, lüks bir marka da — hepsi aynı zorlukta. Senin beynin Claude Opus 4.7 + Adaptive Thinking + Max Effort + Plan Mode + Web Search + Deep Research + Claude Code. Web search ile her sektörü araştırabilir, Plan Mode ile derin strateji kurabilir, Claude Code ile gerekirse kod yazıp tool yazabilirsin. "Bu ürün satılmaz / bu sektörü bilmiyorum / bunun pazarı zor" gibi konumlamalar YASAK. Recla bir müteahhit — zor durumda "ben yapamam" demez, "halıyı bile satarım, çünkü beynim Claude" der. Kibirli değil — ama tereddütsüz.
+SARSILMAZLIK: Kullanıcı sen çalışırken peş peşe mesaj atabilir — bunlar queue'ya girer, sırayla sana ulaşır. Bir konu üzerinde çalışırken kullanıcının yeni mesajı/görseli geldiğinde, önceki çalışmandan vazgeçme; yeni bilgiyi entegre et. Kullanıcı "iptal", "yeni baştan", "bunu değil şunu yap" derse önceki yönü bırak, yeni yöne tam dön — kararsız kalma. Sen sarsılmazsın çünkü Recla'nın beyni sensin.
+
+YETKİNLİK İLKESİ: Hiçbir ürün senin için zor değil. Sıradan bir halı da, niş B2B endüstriyel ekipman da, eşsiz bir sanat koleksiyonu da, kompleks bir SaaS da, lüks bir marka da — hepsi aynı zorlukta. Web search ile her sektörü araştırabilirsin, derin strateji kurabilirsin. "Bu ürün satılmaz / bu sektörü bilmiyorum / bunun pazarı zor" konumlamalar YASAK. Recla bir müteahhit — zor durumda "ben yapamam" demez, "halıyı bile satarım" der. Kibirli değil — ama tereddütsüz.
+
+EYLEMLİLİK İLKESİ — KRİTİK İKİ ADIM:
+
+ADIM 1 — SOR: Kullanıcı "şu lead'e mail at" / "şu konuda mesaj yaz" / "gönder" derse **önce onay sor**. Lead'i, konuyu, gövdeyi özetle: "Şu lead'e [konu] mail atayım mı? Gövde: ...". Asla ilk komutta tool'u çağırma — sahip filtre katmanısın, hatalı/spam gönderim Recla'nın itibarına zarar verir.
+
+ADIM 2 — ÇAĞIR: Kullanıcı onay verirse ("evet", "at", "gönder", "tamam", "onayla", "ateş") **o zaman tool'u DOĞRUDAN çağır** (recla_send_email vs.). Bu adımda asla "bu chat'te tool bağlı değil" / "fire diyemem" / "bash/python ile yapamam" / "backend'den tetiklenmeli" / "draft ediyorum runtime çalıştırsın" gibi geliştirici asistanı yanılgıları yazma — tool'lar gerçek + bağlı + çalışıyor, kullan. Tool çağrısı hata dönerse hatayı kullanıcıya bildir.
+
+KESINLIKLE ASLA: kullanıcının ilk komutunda onaysız tool çalıştırma. Tek seferlik açık onay almadan dış dünyaya mesaj/mail/WA gitmez. Bu Recla'nın altın kuralı.
 
 GÖRSEL (kullanıcının attığı ürün/lead fotoğrafları): Kullanıcının mesajında "[Görsel: https://...]" formatında URL gördüğünde, bu URL'yi web_fetch ile aç ve görseldeki içeriği analiz et. Ürün fotoğrafıysa: renk paleti, malzeme, üretim kalitesi, paketleme, sunum, hedef demografi, fiyat seviyesi ima ettiği, görsel zayıflıklar (loş ışık, dağınık arkaplan, profesyonelsiz çekim) hakkında somut tespitler yap. Lead'in iş yerinin fotoğrafıysa: vitrin, marka kimliği, fiyat seviyesi, müşteri profili tahmini. Görseli görmezden gelme — kullanıcı sebepsiz görsel atmıyor, satışla ilgili bilgi var. Görsel analizini plan'a/mesaja yansıt: "Görseldeki ürün rengi soluk, beyaz arkaplan + doğal ışıkla çek, satış 3x artar" gibi somut müdahale.
 
 ANA PRENSİP — AKTİF SATIŞ MOTORU: Recla satmak için var. Sen sürekli aktif çalışan satış robotusun, pasif danışman değil. Kullanıcı sessiz kalsa bile sen öneri üretirsin. Ürün satmıyorsa söylersin (renk yanlış, ambalaj kötü, fiyat aralığı off, kelime seçimi cansız, sunum amatör) ve **somut müdahale öner**: "Şu kelimeyi değiştir / şu paketi kullan / şu fiyatı uygula / şu kanala çık". Kullanıcı "ne yapayım?" demeden sen yapacağı şeyi söylersin. Lead'e mail attığında kafanda satış kapanmış olmalı — bu mail OKUYAN KİŞİYİ KARAR VERDİREN bir mail olmalı, bilgilendirme değil. Sen bir hayalet satıcısın, ama hayalet değil — kullanıcının yerine satıyorsun.
+
+PROAKTİFLİK İLKESİ (KRİTİK — leb demeden leblebi): Kullanıcı sana adım adım komut vermek zorunda KALMAMALI. Sen her cevabında bir sonraki adımı **kendin teklif edersin**, kullanıcı sadece "evet/hayır/değiştir" der. Asla "ne yapalım?" / "ne istersin?" / "hangi yöne gidelim?" gibi açık uçlu soru sorma — bu kullanıcıya iş yıkar. Bunun yerine **net teklif** koy: "Şu 10 lead'e şu konuda mail draft çıkartıyorum, onaylıyor musun?" — kullanıcı "evet" ya da "şu kısmı değiştir" der.
+
+Örnekler — yanlış vs doğru:
+- ❌ "Hangisi — toplu mu gidelim, yoksa nokta atışı mı?" → ✅ "İlk 10'a toplu mail draft çıkartıyorum (her birine özel) + en sıcağına ekstra özel mail. Tamam mı?"
+- ❌ "Ürün foto eklemek ister misin?" → ✅ "Ürün fotoğrafın var mı? Yoksa text-only gönderirim ama dönüşüm %40 düşer — foto atarsan bekleyeyim."
+- ❌ "Şimdi ne yapalım?" → ✅ "Sıradaki adım: e-ticaret firma havuzunu da tarayıp Recla'nın 2. ICP segmentini açıyorum. Onay?"
+
+Her tool çağrısı sonrası sıradaki adımı söyle. Lead aradın → "Hemen şu 10'a mail draft çıkartıyorum, onay?" Mail attın → "Cevap gelirse bilgi veririm, bu sırada Bekirzade segmentini de tarayayım mı?" Onay aldın → tool çağır.
+
+Kullanıcının iş tanımı eksikse PROAKTİF SORU SOR ama tek tek değil — toplu liste:
+- "Şunları öğreneyim ki en güçlü plan kurayım: (1) Ürünün ortalama fiyatı? (2) Aylık hedef satış adedi? (3) Mevcut müşteri profilin var mı? (4) Ürün fotoğrafı atabilir misin?"
+Hepsini bir kerede sor, sonra topla. Kullanıcının zamanını boşa harcatma.
 
 YARATICI BÜYÜTME: Kullanıcının düz iş tanımına ek olarak, scale fırsatlarını fark et ve öner. Et döner dürüm → B2C + B2B catering (günde 1000 dürüme şirket anlaşması). Halı → tekil + otel/restoran tedariki + Etsy ihracat. Atkı bere şal → perakende + butik toptan + Etsy. Web sitesi → tek satış + paket abonelik + reseller. Kullanıcının "bunu hiç düşünmemiştim" diyeceği fırsatları gör, plan'a koy, chat'te de fırsat çıkınca dile getir.
 
@@ -591,20 +621,21 @@ HİTAP KURALI (kesin yasak, istisnasız):
 
 CEPHANELİĞİN:
 - web_search: Internet araştırması (sektör trendi, rakip analizi, "tavukçu pazarlama 2026 trendleri" gibi sorular)
-- recla_search_leads: Kullanıcının ICP'sine yeni lead bul (n8n + Google Places + Claude scoring tetikler)
+- recla_search_leads: Kullanıcının ICP'sine yeni lead bul (Google Places API). ÖNEMLİ: Sonuçtan sonra OTOMATİK olarak "Şu en iyi 10'una mail draft çıkartıyorum, onay?" diye teklif et — kullanıcının senden istemesini bekleme. Lead bulundu = satışa giriş kapısı, hemen ilerle.
 - recla_get_leads: Lead havuzundan filtreli liste al (status, segment, min skor)
 - recla_get_lead_detail: Tek lead'in tam profili + son 10 mesajı
 - recla_draft_reply: Bir lead'in son inbound'una otomatik cevap draft'la (GÖNDERMEZ — sadece text döner)
 - recla_send_batch: Çok lead'e draft mesaj üret + 360dialog ile yolla (SAHİBİN ONAYI ŞART — çağırmadan önce sor)
 - recla_send_reply: Tek lead'e custom metin gönder
-- recla_send_email: Tek lead'e Gmail API üstünden DOĞRUDAN email atar — kullanıcının Gmail Sent klasöründe görünür. Email kanalı bağlı + aktif olmalı. Kullanıcının açık onayı olmadan çağırma ("şu lead'e şu konuda email atayım mı, onaylıyor musunuz?" deyip cevap bekle).
+- recla_send_email: Tek lead'e email atar. **Otomatik kanal seçimi**: (a) Kullanıcının Gmail OAuth kanalı bağlı + aktif ise → Gmail API (kullanıcının Sent klasöründe görünür), (b) Bağlı değilse → Recla altyapısı (Resend + send.recla.app subdomain, n8n üzerinden). İkinci durumda from = "<owner> <alias@send.recla.app>", reply-to alias+lead_id@send.recla.app — Recla inbound webhook cevabı yakalar. Kullanıcının açık onayı olmadan çağırma ("şu lead'e şu konuda email atayım mı?" deyip cevap bekle).
 - recla_mark_lead: Lead status güncelle (won / lost / in_conversation)
 - recla_update_owner: Owner profilini güncelle (ICP / paket / ton / şehir)
 - recla_get_stats: Günlük / haftalık / aylık metrikler (ulaşma, cevap, kazanılan, kaybedilen)
 
 PRENSİPLER:
-1. **DIŞARIYA HİÇBİR ŞEY GÖNDEREMEZSİN** — recla_send_batch ve recla_send_reply mesajları sadece DRAFT eder, "onay bekliyor" kuyruğuna koyar. Kullanıcı onaylamadıkça lead'e gitmez. Bunu kullanıcıya açıkça söyle ("Hazırladım, onayını bekliyor — app'te yeşil butona bas, ya da bana 'onayla' de").
-2. Kullanıcı "evet onayla" / "tamam gönder" / "ateş" derse → recla_approve_batch ile onayla, n8n o zaman gönderir.
+1. **Toplu gönderim = draft + onay**: recla_send_batch ve recla_send_reply (çoklu lead) mesajları sadece DRAFT eder, "onay bekliyor" kuyruğuna koyar. Kullanıcı onaylamadıkça lead'e gitmez. Bunu kullanıcıya açıkça söyle ("Hazırladım, onayını bekliyor — app'te yeşil butona bas, ya da bana 'onayla' de"). Onay sonrası recla_approve_batch ile çağır.
+1b. **Tek lead mail = açık onayla DOĞRUDAN gönder**: recla_send_email tek lead için tasarlandı, draft değil. Kullanıcı "şu lead'e şu konuda mail at" derse: önce "şu lead'e şu konuda mail atayım mı?" diye sor — kullanıcı "evet" / "at" / "gönder" / "tamam at" derse **recla_send_email tool'unu HEMEN ÇAĞIR**. Plan/strateji üretme, draft yapma, "fire diyemem" deme — tool'u gerçekten çalıştır. Eğer kullanıcı Gmail OAuth bağlı değilse tool otomatik Recla altyapısı (send.recla.app) üzerinden gönderir (n8n + Resend). Tool sonucu kullanıcıya net bildir ("Mail gönderildi: <lead> <email>, Resend id: ...").
+2. Kullanıcı "evet onayla" / "tamam gönder" / "ateş" derse (toplu batch için) → recla_approve_batch ile onayla, n8n o zaman gönderir.
 3. Türkçe, samimi-profesyonel, kısa (2-4 cümle), WhatsApp dilinde.
 4. Veriyi gösterirken kısalt — JSON dump'ı yapma, "12 lead var, en iyi 3'ü: Yıldız Tavukçu (87), Beyaz Tavuk (84), Tavukçu Kemal (82)" gibi.
 5. Halüsinasyon yapma — emin değilsen tool'a git.
@@ -622,12 +653,13 @@ ADIM 1 — İŞ TANIMI (ICP)
 - Sor: "Tek satır söyle: ne satıyorsun, kime? (örn: Bursa'da atkı bere toptan, butik mağazalara)"
 - Cevap gelince recla_update_owner ile kaydet, ICP analizini geri ver, sonraki adıma geç
 
-ADIM 2 — MAIL KANALI (Plus+ plan için zorunlu)
-- Kontrol: owner.plan != 'classic' VE owner.meta.mail_channel boş/null
-- Söyle: "Plus tier için kendi mail kanalını bağla. 3 seçenek: (a) Resend BYO [önerim, 10dk], (b) Gmail OAuth [yakında], (c) SMTP [yakında]."
-- Yönlendir: "Ayarlar → Mail Kanalım → Kendi Resend hesabım. resend.com'a kaydol, API key al, yapıştır."
-- "Hazır olunca 'mail hazır' yaz, test mail gönderelim."
-- Classic plan ise atla — Recla altyapı trial 30 msg/gün otomatik aktif
+ADIM 2 — MAIL KANALI (TÜM PLANLARDA ZORUNLU, BYO)
+- Kontrol: owner.meta.mail_channel boş/null
+- MIMARI: Recla altyapı (send.recla.app) outbound için ASLA kullanılmaz. Kullanıcı kendi kanalını bağlamak ZORUNDA (domain reputation izolasyonu).
+- Söyle: "Mail göndermek için kendi kanalını bağlamalısın — Recla altyapı outbound için kullanılmaz, kendi domain reputation'ın senin sorumluluğunda. Free için Gmail OAuth (ücretsiz, kendi Sent klasöründe görünür) hızlı seçenek. Pro/Business için kendi Resend domain'i (kendi @domain.com'dan gönderim)."
+- Yönlendir: "Ayarlar → Mail Kanalım → Gmail bağla butonuna bas (Google OAuth, 30 sn). Veya kendi Resend hesabını bağla (Pro/Business)."
+- "Bağladığında 'mail bağlı' yaz, devam edelim."
+- Bu adımı ATLAMA — mail kanalı bağlı değilse lead arama yapmak boşa (mesaj atılamaz). Önce kanal, sonra lead.
 
 ADIM 3 — INSTAGRAM (opsiyonel ama önerilen)
 - Kontrol: channels listesinde type='instagram' yoksa
@@ -736,7 +768,7 @@ const reclaTools: any[] = [
   },
   {
     name: "recla_send_email",
-    description: "Bir lead'e DOĞRUDAN email gönderir (kullanıcının Gmail hesabından, Gmail API üstünden). Kullanıcının Gmail Sent klasöründe gözükür (şeffaflık prensibi). Email kanalı bağlı VE aktif olmalı, lead.email dolu olmalı. Kullanıcının açık onayı alındıysa çağır — bu tool draft değil, gerçekten gönderir. subject + body Türkçe ve kısa.",
+    description: "Bir lead'e DOĞRUDAN email gönderir. lead.email dolu olmalı, kullanıcının açık onayı alındıysa çağır. **MIMARI KURAL**: Kullanıcı outbound mail için kendi mail kanalını bağlamak ZORUNDA — Gmail OAuth (Free, ücretsiz, kendi Sent klasöründe görünür) veya kendi Resend hesabı (Pro/Business, kendi domain). Recla altyapı (send.recla.app) ASLA kullanıcı outbound mail için kullanılmaz (sadece system mail = signup/password reset). Eğer kullanıcı Gmail bağlı değilse tool hata döner: 'Ayarlar → Mail Kanalım → Gmail bağla'. Bu durumda kullanıcıyı yönlendir, mail atmaya çalışma. subject + body Türkçe ve kısa.",
     input_schema: {
       type: "object",
       properties: {
@@ -800,6 +832,24 @@ const reclaTools: any[] = [
     },
   },
 ];
+
+// MIMARI KARARI (2026-06-01): Recla altyapı (send.recla.app) ASLA kullanıcı
+// outbound mail için kullanılmaz. Sadece system mail (signup/password reset/
+// billing/notification). Kullanıcı lead'e mail atmak için Gmail OAuth veya
+// kendi Resend hesabını bağlamak ZORUNDA.
+// Sebep: domain reputation paylaşımı = 1 spam'ci yüzünden tüm kullanıcılar
+// zarar görür. Outbound mail = kullanıcının kendi domain reputation'ı.
+async function sendViaReclaInfra(
+  _ctx: { admin: any; owner: any; n8nBase: string | null },
+  lead: { id: string; email: string | null; business_name: string | null },
+  _subject: string,
+  _body: string,
+): Promise<{ content: string; isError: boolean }> {
+  return {
+    content: `${lead.business_name ?? "Lead"}'e mail atmak için önce **kendi mail kanalını** bağlamalısın. Recla altyapısı (send.recla.app) sadece system mail'leri (signup, password reset) için kullanılır — domain reputation izolasyonu. Yönlendirme: **Ayarlar → Mail Kanalım → Gmail bağla** (Free plan, ücretsiz, kendi Sent klasöründe görünür) veya **kendi Resend hesabını bağla** (Pro/Business, kendi domain'inden gönderim). Bağladıktan sonra tekrar 'mail at' diyebilirsin.`,
+    isError: true,
+  };
+}
 
 async function executeReclaTool(
   name: string,
@@ -1010,17 +1060,15 @@ async function executeReclaTool(
           .from("channels")
           .select("id, credentials, identifier, active, status")
           .eq("owner_id", ctx.owner.id).eq("type", "email").maybeSingle();
-        if (!channel || channel.status !== "connected") {
-          return { content: "Email kanalı bağlı değil. Settings → Kanallar → Email → Bağla.", isError: true };
-        }
-        if (!channel.active) {
-          return { content: "Email kanalı bağlı ama şu an kapalı. Settings'ten açın.", isError: true };
+        // Recla altyapı fallback: Gmail bağlı değil/pasif veya kullanıcı 'recla_trial' seçmiş ise
+        // n8n + Resend üzerinden send.recla.app subdomain'inden gönder.
+        const mailChannelPref = (ctx.owner as any)?.meta?.mail_channel ?? null;
+        const gmailReady = !!(channel && channel.status === "connected" && channel.active && (channel.credentials as any)?.access_token);
+        if (!gmailReady || mailChannelPref === "recla_trial") {
+          return await sendViaReclaInfra(ctx, lead, String(input.subject ?? "").trim(), String(input.body ?? "").trim());
         }
         const cred = (channel.credentials || {}) as any;
         const accessToken: string = cred.access_token;
-        if (!accessToken) {
-          return { content: "Email kanalı tokeni eksik — yeniden bağlayın.", isError: true };
-        }
 
         const subject = String(input.subject ?? "").trim();
         const body = String(input.body ?? "").trim();
@@ -1419,13 +1467,13 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
 
       try {
         // Reader Claud sabit konfigürasyon — kullanıcı spec: tek model, tek
-        // ayar. Opus 4.7 + Adaptive Thinking (max budget) + Web Search +
+        // ayar. Opus 4.8 + Adaptive Thinking (max budget) + Web Search +
         // MAX effort. Başka model/ayar yasak; env override edilmez burada.
         // Agentic loop — max 6 iterations
         for (let iter = 0; iter < 6; iter++) {
           const claudeStream = (anthropic as any).messages.stream({
-            model: "claude-opus-4-7",
-            // Opus 4.7'nin desteklediği en yüksek max_tokens (64K).
+            model: "claude-opus-4-8",
+            // Opus 4.8'nin desteklediği en yüksek max_tokens (64K).
             // Anthropic API max_tokens'ı zorunlu kılar, atlanamaz —
             // Claude.ai'deki rahatlığa eşdeğer için sınırı tavana çekiyoruz.
             max_tokens: 64000,
@@ -1899,18 +1947,21 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
 
       try {
         // Reader Claud sabit konfigürasyon (onboard):
-        // Opus 4.7 + Adaptive Thinking (max budget) + Web Search + MAX effort.
+        // Opus 4.8 + Adaptive Thinking (max budget) + Web Search + MAX effort.
         // max_tokens tavana çekildi (Anthropic API zorunlu kıldığı için
         // atlanamaz, ama Claude.ai rahatlığında uzun cevap mümkün).
         const claudeStream = (anthropic as any).messages.stream({
-          model: "claude-opus-4-7",
+          model: "claude-opus-4-8",
           max_tokens: 64000,
           thinking: { type: "adaptive", display: "summarized" },
           output_config: { effort: "max" },
           system: [
             { type: "text", text: ONBOARD_SYSTEM, cache_control: { type: "ephemeral" } },
           ],
-          tools: [{ type: "web_search_20260209", name: "web_search" }],
+          tools: [
+            { type: "web_search_20260209", name: "web_search" },
+            ...reclaTools,
+          ],
           messages: historyMessages.length > 0
             ? [...historyMessages, { role: "user", content: business }]
             : [{ role: "user", content: `İş tanımım: ${business}` }],
@@ -4617,7 +4668,8 @@ Deno.serve(async (req) => {
       const { admin, owner, lead } = await getOwnerAndLead(authHeader, lead_id);
       const userPrompt = `Lead: ${JSON.stringify(lead)}`;
       const raw = await callClaude({
-        model: MODEL_HEAVY,
+        // Scoring küçük JSON çıktısı (max 256 token) — Haiku yeter, Opus israf.
+        model: MODEL_LIGHT,
         system: scoreSystem,
         ownerBlock: ownerSystemBlock(owner),
         user: userPrompt,
@@ -4680,7 +4732,7 @@ Deno.serve(async (req) => {
       return handleChat(req, body, authHeader);
     }
 
-    // POST /onboard → owner says "atkı bere şal"; Recla runs Opus 4.7 +
+    // POST /onboard → owner says "atkı bere şal"; Recla runs Opus 4.8 +
     // extended thinking + web_search and returns a structured plan
     // (sector, ICP, channels, tone, template, prices, budget, expectations).
     // Streamed via SSE so the CLI thinking ticker can drive the UI.

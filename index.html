@@ -1848,8 +1848,6 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-set__chan-status{font:500 11px/1.2 'Inter',sans-serif;color:var(--muted);letter-spacing:.01em}
 #rc-drawer-sheet .rc-set__chan-status.is-on{color:#1d6b3a}
 #rc-drawer-sheet .rc-set__chan-status.is-pending{color:#b8893a}
-#rc-drawer-sheet .rc-set__chan--recla-mail{background:color-mix(in srgb,var(--gold,#B8893A) 5%,var(--bg));border-color:color-mix(in srgb,var(--gold,#B8893A) 30%,var(--hairline))}
-#rc-drawer-sheet .rc-set__chan--recla-mail .rc-set__chan-label{color:var(--gold,#B8893A)}
 #rc-drawer-sheet .rc-set__chan-btn:disabled{opacity:.5;cursor:not-allowed}
 #rc-drawer-sheet .rc-mailch__opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--bg);border:1px solid var(--hairline);border-radius:10px;margin-bottom:6px;cursor:pointer;transition:border-color .15s,background .15s}
 #rc-drawer-sheet .rc-mailch__opt:hover{border-color:var(--gold,#B8893A)}
@@ -2003,8 +2001,11 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-help__lede{font:400 13px/1.45 'Inter',sans-serif;color:var(--muted);margin-bottom:14px;text-align:center}
 #rc-drawer-sheet .rc-help__guide{background:color-mix(in srgb,var(--gold,#B8893A) 8%,var(--surface));border:1px solid var(--gold,#B8893A);border-radius:12px;padding:14px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
 #rc-drawer-sheet .rc-help__guide-title{font:700 14px/1.2 'Inter',sans-serif;color:var(--ink)}
-#rc-drawer-sheet .rc-help__guide-step{display:flex;gap:10px;align-items:flex-start;font:500 12.5px/1.45 'Inter',sans-serif;color:var(--ink)}
-#rc-drawer-sheet .rc-help__guide-step b{flex-shrink:0;width:22px;height:22px;display:grid;place-items:center;background:var(--gold,#B8893A);color:#fff;border-radius:50%;font:700 12px/1 'Inter',sans-serif;margin-top:1px}
+#rc-drawer-sheet .rc-help__guide-step{display:flex;gap:12px;align-items:flex-start;font:500 13px/1.5 'Inter',sans-serif;color:var(--ink);flex-wrap:nowrap;padding:4px 0}
+/* Sadece DIRECT child <b> badge stilini al — span içindeki <b>'leri ETKILEMEZ. */
+#rc-drawer-sheet .rc-help__guide-step > b{flex:0 0 24px;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;background:var(--gold,#B8893A);color:#fff;border-radius:50%;font:700 12px/1 'Inter',sans-serif;margin-top:2px;box-sizing:border-box;padding:0}
+#rc-drawer-sheet .rc-help__guide-step > span{flex:1 1 auto;min-width:0;display:block;word-break:normal;overflow-wrap:break-word}
+#rc-drawer-sheet .rc-help__guide-step > span > b{display:inline;font-weight:700;color:var(--ink);background:transparent;border-radius:0;width:auto;height:auto;padding:0;margin:0}
 #rc-drawer-sheet .rc-help__guide-tip{font:500 11.5px/1.4 'Inter',sans-serif;color:var(--muted);border-top:1px dashed var(--hairline-2);padding-top:8px;margin-top:2px}
 #rc-drawer-sheet .rc-help__q{margin-bottom:6px;background:var(--bg);border:1px solid var(--hairline);border-radius:10px;overflow:hidden}
 #rc-drawer-sheet .rc-help__q[open]{border-color:var(--gold)}
@@ -2303,7 +2304,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
               <div class="rc-comp-row">
                 <button class="rc-plus" id="rc-plus" type="button" aria-label="Görsel ekle" title="Ürün görseli ekle">+</button>
                 <input type="file" id="rc-attach-input" accept="image/*" multiple hidden />
-                <span class="rc-model-pill" title="Reader Claud sabit ayar: bu kombinasyon dışında çalışmaz">Opus 4.7 · Adaptive Thinking · Max Effort · Plan Mode · Web Search · Deep Research · Claude Code</span>
+                <span class="rc-model-pill" title="Reader Claud sabit ayar: bu kombinasyon dışında çalışmaz">Opus 4.8 · Adaptive Thinking · Max Effort · Plan Mode · Web Search · Deep Research · Claude Code</span>
                 <button class="rc-mic" id="rc-mic" type="button" aria-label="Mikrofon">
                   <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3"/></svg>
                 </button>
@@ -2958,6 +2959,42 @@ async function loadSessionIntoHome(sessionId){
         });
         b.appendChild(cb);
         stream.appendChild(b);
+        // Plan card UX: history loader'da da onay sorusu içeren assistant
+        // bubble'larına action butonları ekle (refresh sonrası kayboluyordu).
+        try {
+          const rawText = (b.dataset.raw || cw.textContent || '').trim();
+          const isApprovalAsk = /(atay[ıia]y[ıi]m|atayım|atalım|göndereyim|gönderelim|gönder[ıie]?y?i?m|onaylar mısın|onayl[ıia]yor musun|tamam mı|hazır mı|onay bekliyorum|onayını|"evet"|hemen (atıyorum|gönderiyorum)|bas (yeter|geçer)|onay (gerek|şart)|onayla[mr]?\s*mı)/i.test(rawText);
+          if (isApprovalAsk && !cw.querySelector('.rc-bub__action-card')) {
+            const card = document.createElement('div');
+            card.className = 'rc-bub__action-card';
+            card.style.cssText = 'margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line,#e7dccb)';
+            const mkBtn = (label, fillText, kind) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.textContent = label;
+              btn.style.cssText = kind === 'primary'
+                ? 'padding:8px 14px;border-radius:999px;border:none;background:var(--accent,#C85A3A);color:#fff;font-weight:500;font-size:13px;cursor:pointer'
+                : kind === 'secondary'
+                  ? 'padding:8px 14px;border-radius:999px;border:1px solid var(--line,#e7dccb);background:transparent;color:var(--ink,#1a1714);font-weight:500;font-size:13px;cursor:pointer'
+                  : 'padding:8px 14px;border-radius:999px;border:1px solid var(--line,#e7dccb);background:transparent;color:var(--muted,#6e655d);font-size:13px;cursor:pointer';
+              btn.addEventListener('click', () => {
+                const inp = document.getElementById('composerInput');
+                const frm = document.getElementById('rc-comp');
+                if (inp && frm) {
+                  inp.value = fillText;
+                  card.querySelectorAll('button').forEach(x => { x.disabled = true; x.style.opacity = '0.5'; });
+                  card.style.opacity = '0.6';
+                  setTimeout(() => frm.dispatchEvent(new Event('submit', { cancelable: true })), 60);
+                }
+              });
+              return btn;
+            };
+            card.appendChild(mkBtn('✓ Onayla & Gönder', 'evet, at', 'primary'));
+            card.appendChild(mkBtn('✏ Revize', 'revize: ', 'secondary'));
+            card.appendChild(mkBtn('✗ İptal', 'iptal', 'tertiary'));
+            cw.appendChild(card);
+          }
+        } catch (_) { /* render fail — sessizce geç */ }
       }
       // If this assistant turn carried a plan_ready payload (saved by
       // /onboard so refresh doesn't lose it), re-render the plan card
@@ -6200,7 +6237,7 @@ function showHelpSheet(){
       <div class="rc-help__guide-step"><b>1</b> <span><b>İş tanımı yaz</b> — composer'a 1-2 cümle: ne satıyorsun, kime, nereden müşteri buluyorsun.</span></div>
       <div class="rc-help__guide-step"><b>2</b> <span><b>Reader Claud'un sorularını cevapla</b> — 15 kritik soru sorar (sınırsız mı, sezonluk mu, fiyat aralığı…). Her cümleyi atlama; plan eksik bilgiyle çıkar.</span></div>
       <div class="rc-help__guide-step"><b>3</b> <span><b>Plan onayla</b> — sayılar (gelir tahmini, kanal, ICP) makulse "Onayla & Çalıştır". Ürün fotoğrafı eklemek gönderim dönüşümünü ciddi arttırır.</span></div>
-      <div class="rc-help__guide-step"><b>4</b> <span><b>Gmail bağla</b> — Settings → Kanallar → Email. Reader Claud kullanıcı Gmail'inden gönderir, Sent klasöründe görünür.</span></div>
+      <div class="rc-help__guide-step"><b>4</b> <span><b>Gmail OAuth bağla</b> — Ayarlar → Mail Kanalım → Gmail OAuth. Reader Claud kendi Gmail'inden gönderir, Sent klasöründe görünür (Free plan default; Pro/Business için kendi Resend domain'i).</span></div>
       <div class="rc-help__guide-step"><b>5</b> <span><b>Lead ara + onay kuyruğunu izle</b> — Reader Claud'a "Kadıköy'de tavukçu 20 lead" de. Batch hazır olunca bildirim gelir, onay kuyruğunda incele.</span></div>
       <div class="rc-help__guide-tip">İlk gün hedef: 1 plan, 1 kanal, 5+ lead, 1 batch onayı. Gerçek satış ortalama 12 günde çıkar.</div>
     </div>
@@ -6212,7 +6249,7 @@ function showHelpSheet(){
 
     <details class="rc-help__q">
       <summary><span class="rc-gold">Re</span>ader <span class="rc-gold">Cla</span>ud kim?</summary>
-      <div class="rc-help__a">Recla'nın beyni. Claude Opus 4.7 + Adaptive Thinking + Web Search + Plan Mode + Max Effort. Komutu sana verir, ama Recla'nın aklı odur. Yanlış komutta filtre olarak durur — Recla'nın itibarını korur.</div>
+      <div class="rc-help__a">Recla'nın beyni. Claude Opus 4.8 + Adaptive Thinking + Web Search + Plan Mode + Max Effort. Komutu sana verir, ama Recla'nın aklı odur. Yanlış komutta filtre olarak durur — Recla'nın itibarını korur.</div>
     </details>
 
     <details class="rc-help__q">
@@ -6269,7 +6306,7 @@ function showHelpSheet(){
 
     <details class="rc-help__q">
       <summary>Reader Claud ayarları niye değiştirilemez?</summary>
-      <div class="rc-help__a">Tek bir Reader Claud var, tek bir ayar: Opus 4.7 + Adaptive Thinking + Web Search + Plan Mode + Max Effort. Yarı-yamalak bir beyin Recla'yı zayıflatır — her zaman tavana çalışıyor. Beklemeye değer.</div>
+      <div class="rc-help__a">Tek bir Reader Claud var, tek bir ayar: Opus 4.8 + Adaptive Thinking + Web Search + Plan Mode + Max Effort. Yarı-yamalak bir beyin Recla'yı zayıflatır — her zaman tavana çalışıyor. Beklemeye değer.</div>
     </details>
 
     <details class="rc-help__q">
@@ -6574,25 +6611,9 @@ async function showSettingsSheet(){
   const isPro = o.plan === 'pro' || o.plan === 'business';
   const isBiz = o.plan === 'business';
   const chanInfo = [
-    // Email kartı özel render (Recla Mail altyapısı, otomatik aktif) — chanInfo dışı.
     { type: 'instagram', label: 'Instagram DM', tierOk: isPro, lockHint: 'Pro' },
     { type: 'whatsapp', label: 'WhatsApp Business', tierOk: isBiz, lockHint: 'Business' },
   ];
-
-  // Recla Mail kartı için aktif sistem alias'ı — backend henüz yokken
-  // client-side fallback üretir (sistem adından slug). Migration deploy
-  // edildiğinde owner.meta.recla_systems[i].outbound_alias dolacak.
-  const reclaMailActiveSys = (o?.meta?.recla_systems || []).find(s => s?.id === (o?.meta?.active_system_id));
-  const reclaMailSystemName = reclaMailActiveSys?.name || o.business_name || 'Sistem';
-  const reclaMailSlug = (reclaMailActiveSys?.outbound_alias) || (() => {
-    const s = reclaMailSystemName.toLowerCase()
-      .replace(/[çğıöşüâîû]/g, c => ({'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','â':'a','î':'i','û':'u'}[c]))
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-    return s || 'sistem';
-  })();
-  const reclaMailAlias = `${reclaMailSlug}@send.recla.app`;
-  const reclaMailReady = !!(window.RECLA?.flags?.reclaMailLive); // Faz 1 deploy bittiğinde true olur
 
   body.innerHTML = `
     <div class="rc-set__group">
@@ -6619,22 +6640,6 @@ async function showSettingsSheet(){
         const e = sys.icon || emojiMap[sys.kind] || '⚡';
         return ` <span class="rc-set__chan-sys">${e} ${esc(sys.name || sys.kind)} sisteminin kanalları</span>`;
       })()}</div>
-
-      <!-- Recla Mail — altyapı Recla'nın, kullanıcı setup'sız. Her sistem
-           otomatik <slug>@send.recla.app alias alır. Lead "<system_name>
-           <alias>" görür, reply Recla'ya gelir + kullanıcıya forward. -->
-      <div class="rc-set__chan rc-set__chan--recla-mail">
-        <div class="rc-set__chan-left">
-          <span class="rc-set__chan-label">📧 Recla Mail</span>
-          <span class="rc-set__chan-status ${reclaMailReady ? 'is-on' : 'is-pending'}">${reclaMailReady ? 'Otomatik aktif' : 'Faz 1 kuruluyor'}</span>
-          <span class="rc-set__chan-id">${esc(reclaMailAlias)}</span>
-          <span class="rc-set__chan-activity">Lead inbox'ında "<b>${esc(reclaMailSystemName)}</b> &lt;${esc(reclaMailAlias)}&gt;" görür · Reply Recla'ya gelir, sonra senin mailine forward edilir</span>
-          ${!reclaMailReady ? `<span class="rc-set__chan-warn">⏳ Resend altyapısı kuruluyor — birkaç gün içinde aktif olacak.</span>` : ''}
-        </div>
-        <div class="rc-set__chan-actions">
-          <button class="rc-set__chan-btn" data-chan-custom-domain disabled title="Plus tier — yakında">🌐 Kendi domain'imi bağla</button>
-        </div>
-      </div>
 
       ${chanInfo.map(ch => {
         const row = chanMap[ch.type];
@@ -6681,20 +6686,22 @@ async function showSettingsSheet(){
       }).join('')}
     </div>
 
-    <!-- Mail Kanalım — kullanıcı kendi Resend/Gmail/SMTP bağlar veya Recla trial.
-         Plus/Pro/Business plan için BYO zorunlu (Yusuf identity izolasyonu +
-         domain reputation paylaşımlı yanmaması). -->
+    <!-- Mail Kanalım — kullanıcı outbound mail için BYO ZORUNLU.
+         Mimari karar (2026-06-01): Recla altyapı (send.recla.app) outbound
+         için ASLA kullanılmaz, sadece system mail (signup/billing). Domain
+         reputation izolasyonu — kullanıcı kendi Gmail/Resend/SMTP'siyle
+         outbound atar, kendi reputation. -->
     <div class="rc-set__group" id="rc-mail-channel-group">
       <div class="rc-set__group-title">📧 Mail Kanalım</div>
-      <div class="rc-set__hint" style="margin-bottom:10px">${o.plan === 'classic' ? 'Recla Trial: 30 mesaj/gün, footer\'da "Recla destekli" etiketi.' : '<b>Plus/Pro/Business plan</b> için kendi mail kanalını bağla — lead inbox\'ında <b>senin domain\'in</b> görünür, Recla trafiğinden bağımsız.'}</div>
+      <div class="rc-set__hint" style="margin-bottom:10px">Lead'lere mail atmak için <b>kendi mail kanalını bağla</b>. Recla altyapı outbound için kullanılmaz — kendi domain'inden gönderim = kendi reputation'ın. Free: Gmail OAuth (ücretsiz, kendi Sent klasöründe). Pro/Business: kendi Resend / SMTP (kendi domain'in).</div>
 
       ${(() => {
-        const mailCh = o?.meta?.mail_channel || (o.plan === 'classic' ? 'recla_trial' : null);
+        const mailCh = o?.meta?.mail_channel || null;
         const userResend = o?.meta?.user_resend || {};
+        const gmailReady = !!(o?.meta?.user_gmail?.access_token);
         const options = [
-          { value: 'recla_trial', label: '🟡 Recla Trial', desc: 'send.recla.app altyapısı, 30 msg/gün cap', dis: o.plan !== 'classic' },
-          { value: 'user_resend', label: '🟢 Kendi Resend hesabım', desc: 'BYO API key + from_address', dis: false },
-          { value: 'user_gmail_oauth', label: '⚪ Gmail OAuth (yakında)', desc: 'Gmail/Workspace adresinden gönder', dis: true },
+          { value: 'user_gmail_oauth', label: gmailReady ? '🟢 Gmail OAuth (bağlı)' : '🟢 Gmail OAuth — bağla', desc: 'Free plan default, ücretsiz, kendi Gmail Sent klasöründe görünür', dis: false },
+          { value: 'user_resend', label: '🟢 Kendi Resend hesabım', desc: 'BYO API key + verified domain (Pro/Business önerilir)', dis: false },
           { value: 'user_smtp', label: '⚪ Kendi SMTP (yakında)', desc: 'Kurumsal mail sunucusu', dis: true },
         ];
         return options.map(opt => `
@@ -7712,7 +7719,7 @@ async function showRobotsSheet(){
     <div class="rc-rc__group">
       <div class="rc-set__group-title">Aktif yapılandırma (sabit, değiştirilemez)</div>
       <div class="rc-rc__cfg-list">
-        <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Opus 4.7</span><span class="rc-rc__cfg-desc">Anthropic'in en güçlü modeli; her sektörü kavrar, derin strateji kurar.</span></div>
+        <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Opus 4.8</span><span class="rc-rc__cfg-desc">Anthropic'in en güçlü modeli; her sektörü kavrar, derin strateji kurar.</span></div>
         <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Adaptive Thinking</span><span class="rc-rc__cfg-desc">Karmaşıklığa göre düşünme bütçesi otomatik ayarlanır — kolay soruda hızlı, zorda uzun düşünür.</span></div>
         <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Max Effort</span><span class="rc-rc__cfg-desc">Cevap kalitesi tavanda; hız/maliyet için kısma yok. Plan tek seferde sağlam çıkar.</span></div>
         <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Plan Mode</span><span class="rc-rc__cfg-desc">Önce yapılacakları planlar, sonra uygular — adım atlaması yok.</span></div>
@@ -10093,7 +10100,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   #rc-send:hover{background:rgba(232,218,198,0.85)}
 </style>
 
-<button id="rc-convos" hidden type="button" aria-label="Sohbetler"></button>
+<button id="rc-convos" hidden type="button" aria-label="Sohbetler" style="display:none !important"></button>
 
 <div id="rc-cs" hidden role="dialog" aria-modal="true" aria-labelledby="rc-stitle">
   <div class="rc-bd" data-rc-close-cs></div>
@@ -12625,6 +12632,49 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               break;
             case 'done':
               dropProgressPanel(true);
+              // Plan card UX: Reader Claud bir onay sorusu sorduysa (mail/mesaj
+              // önerisi) bubble altına action butonları ekle — eski Recla
+              // tarzı: [✓ Onayla & Gönder] [✏ Revize] [✗ İptal]. Sahip butona
+              // basınca composer'a karşılık gelen metni auto-fill + submit.
+              try {
+                if (currentAssistantBub) {
+                  const raw = (currentAssistantBub.dataset.raw || currentAssistantBub.textContent || '').trim();
+                  const isApprovalAsk = /(atay[ıia]y[ıi]m|atayım|atalım|göndereyim|gönderelim|gönder[ıie]?y?i?m|onaylar mısın|onayl[ıia]yor musun|tamam mı|hazır mı|onay bekliyorum|onayını|"evet"|hemen (atıyorum|gönderiyorum)|bas (yeter|geçer)|onay (gerek|şart)|onayla[mr]?\s*mı)/i.test(raw);
+                  const alreadyHasCard = currentAssistantBub.querySelector('.rc-bub__action-card');
+                  if (isApprovalAsk && !alreadyHasCard) {
+                    const card = document.createElement('div');
+                    card.className = 'rc-bub__action-card';
+                    card.style.cssText = 'margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line,#e7dccb)';
+                    const mkBtn = (label, fillText, kind) => {
+                      const b = document.createElement('button');
+                      b.type = 'button';
+                      b.textContent = label;
+                      b.style.cssText = kind === 'primary'
+                        ? 'padding:8px 14px;border-radius:999px;border:none;background:var(--accent,#C85A3A);color:#fff;font-weight:500;font-size:13px;cursor:pointer'
+                        : kind === 'secondary'
+                          ? 'padding:8px 14px;border-radius:999px;border:1px solid var(--line,#e7dccb);background:transparent;color:var(--ink,#1a1714);font-weight:500;font-size:13px;cursor:pointer'
+                          : 'padding:8px 14px;border-radius:999px;border:1px solid var(--line,#e7dccb);background:transparent;color:var(--muted,#6e655d);font-size:13px;cursor:pointer';
+                      b.addEventListener('click', () => {
+                        const inp = document.getElementById('composerInput');
+                        const frm = document.getElementById('rc-comp');
+                        if (inp && frm) {
+                          inp.value = fillText;
+                          // Disable card buttons (one-shot)
+                          card.querySelectorAll('button').forEach(x => { x.disabled = true; x.style.opacity = '0.5'; });
+                          card.style.opacity = '0.6';
+                          setTimeout(() => frm.dispatchEvent(new Event('submit', { cancelable: true })), 60);
+                        }
+                      });
+                      return b;
+                    };
+                    card.appendChild(mkBtn('✓ Onayla & Gönder', 'evet, at', 'primary'));
+                    card.appendChild(mkBtn('✏ Revize', 'revize: ', 'secondary'));
+                    card.appendChild(mkBtn('✗ İptal', 'iptal', 'tertiary'));
+                    const contentEl = currentAssistantBub.querySelector('.rc-bub__content') || currentAssistantBub;
+                    contentEl.appendChild(card);
+                  }
+                }
+              } catch (_) { /* render fail — sessizce geç */ }
               currentAssistantBub = null;
               window.setReclaGlyphMode?.('idle');
               break;
