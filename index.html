@@ -6819,11 +6819,11 @@ async function showSettingsSheet(){
       </div>
     </div>
 
-    <!-- API Kaynaklarım — BYO key bağlama (Google Places + Hunter.io).
+    <!-- API Kaynaklarım — BYO key bağlama (Google Places + DropContact).
          Yusuf identity Google'a hiç temas etmesin, her kullanıcı kendi key'i. -->
     <div class="rc-set__group" id="rc-api-keys-group">
       <div class="rc-set__group-title">🔑 API Kaynaklarım</div>
-      <div class="rc-set__hint" style="margin-bottom:10px">Lead arama ve mail zenginleştirme için <b>kendi API key'lerini</b> bağla. Fatura senin Google/Hunter hesabına gider, Recla aracı.</div>
+      <div class="rc-set__hint" style="margin-bottom:10px">Lead arama ve mail zenginleştirme için <b>kendi API key'lerini</b> bağla. Fatura senin Google/DropContact hesabına gider, Recla aracı.</div>
 
       <div class="rc-apikey__row">
         <label class="rc-set__lbl">🌐 Google Places API key <span class="rc-set__lbl-sub">(lead arama, BYO)</span></label>
@@ -6836,16 +6836,16 @@ async function showSettingsSheet(){
       </div>
 
       <div class="rc-apikey__row">
-        <label class="rc-set__lbl">📨 Hunter.io API key <span class="rc-set__lbl-sub">(opsiyonel mail enrichment)</span></label>
-        <input class="rc-cust__input" data-meta-path="api_keys.hunter" type="password" placeholder="..." value="${esc(o?.meta?.api_keys?.hunter || '')}" autocomplete="off" />
+        <label class="rc-set__lbl">📨 DropContact API key <span class="rc-set__lbl-sub">(mail enrichment, EU/GDPR)</span></label>
+        <input class="rc-cust__input" data-meta-path="api_keys.dropcontact" type="password" placeholder="..." value="${esc(o?.meta?.api_keys?.dropcontact || '')}" autocomplete="off" />
         <div class="rc-apikey__actions">
-          <button class="rc-cust__save rc-apikey__save" type="button" data-apikey-save="hunter">Kaydet</button>
-          <button class="rc-apikey__test" type="button" data-apikey-test="hunter">Test et</button>
-          <a class="rc-apikey__help" href="https://hunter.io/api" target="_blank" rel="noopener">Hunter.io free tier 50/ay →</a>
+          <button class="rc-cust__save rc-apikey__save" type="button" data-apikey-save="dropcontact">Kaydet</button>
+          <button class="rc-apikey__test" type="button" data-apikey-test="dropcontact">Test et</button>
+          <a class="rc-apikey__help" href="https://www.dropcontact.com" target="_blank" rel="noopener">Free 1000/ay → key al</a>
         </div>
       </div>
 
-      <div class="rc-set__hint rc-apikey__warn">⚠️ Key'ler şifreli saklanır, sadece sen ve Recla altyapısı erişir. Resend/Anthropic gibi Recla'nın sağladığı servisler için key gerek YOK.</div>
+      <div class="rc-set__hint rc-apikey__warn">⚠️ Key'ler şifreli saklanır, sadece sen ve Recla altyapısı erişir. Resend/Anthropic gibi Recla'nın sağladığı servisler için key gerek YOK. DropContact yerine Hunter.io / Apollo / Snov de bağlanabilir (sonra multi-provider) — şu an DropContact öneriliyor: 1000 free/ay, EU GDPR uyumlu.</div>
     </div>
 
     <div class="rc-set__group" id="rc-reach-group">
@@ -7106,7 +7106,7 @@ async function showSettingsSheet(){
         const newMeta = Object.assign({}, o.meta || {}, { api_keys: apiKeys });
         const { error } = await sb.from('owners').update({ meta: newMeta }).eq('id', o.id);
         if (error) throw error;
-        rcToast(`${which === 'google_places' ? 'Google Places' : 'Hunter.io'} key kaydedildi`, 'success');
+        rcToast(`${which === 'google_places' ? 'Google Places' : 'DropContact'} key kaydedildi`, 'success');
         btn.textContent = '✓';
         setTimeout(() => { btn.textContent = 'Kaydet'; btn.disabled = false; }, 1500);
       } catch (err) {
@@ -7138,13 +7138,17 @@ async function showSettingsSheet(){
           });
           ok = resp.ok;
           if (!ok) info = `HTTP ${resp.status}: ` + (await resp.text()).slice(0, 100);
-        } else if (which === 'hunter') {
-          const resp = await fetch(`https://api.hunter.io/v2/account?api_key=${encodeURIComponent(value)}`);
+        } else if (which === 'dropcontact') {
+          // DropContact /credits endpoint key validation
+          const resp = await fetch('https://api.dropcontact.com/credits', {
+            method: 'GET',
+            headers: { 'X-Access-Token': value, 'Content-Type': 'application/json' },
+          });
           ok = resp.ok;
           if (!ok) info = `HTTP ${resp.status}`;
         }
         if (ok) {
-          rcToast(`${which === 'google_places' ? 'Google Places' : 'Hunter.io'} key çalışıyor ✓`, 'success');
+          rcToast(`${which === 'google_places' ? 'Google Places' : 'DropContact'} key çalışıyor ✓`, 'success');
           btn.textContent = '✓ OK';
         } else {
           rcToast(`Test başarısız: ${info}`, 'error');
