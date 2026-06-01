@@ -2168,6 +2168,29 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 .rc-send svg{width:14px;height:14px;stroke:var(--bg);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .rc-send[disabled]{opacity:.4;cursor:default}
 
+/* === Tutorial Overlay (Recla Tur) — yeni kullanıcı interaktif rehber ===
+   Sayfa karanlık + active element spotlight + yan tooltip + adım sayacı.
+   localStorage 'rc_tour_v1_done' ile bir kez gösterilir. */
+.rc-tour{position:fixed;inset:0;z-index:9999;font-family:'Inter',sans-serif}
+.rc-tour[hidden]{display:none}
+.rc-tour__overlay{position:absolute;inset:0;background:rgba(0,0,0,.62);transition:opacity .25s ease}
+.rc-tour__spotlight{position:absolute;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.62);outline:3px solid var(--gold,#B8893A);outline-offset:4px;transition:top .35s cubic-bezier(.2,.8,.2,1),left .35s cubic-bezier(.2,.8,.2,1),width .35s,height .35s;pointer-events:none;animation:rcTourPulse 1.8s ease-in-out infinite}
+@keyframes rcTourPulse{0%,100%{outline-color:var(--gold,#B8893A)}50%{outline-color:color-mix(in srgb,var(--gold,#B8893A) 50%,#fff)}}
+.rc-tour__tooltip{position:absolute;max-width:340px;width:calc(100vw - 32px);background:var(--bg);border:1px solid var(--gold,#B8893A);border-radius:14px;padding:18px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:top .35s cubic-bezier(.2,.8,.2,1),left .35s cubic-bezier(.2,.8,.2,1)}
+.rc-tour__count{display:inline-block;font:600 11px/1 'Inter',sans-serif;color:var(--gold,#B8893A);letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px;padding:4px 8px;background:color-mix(in srgb,var(--gold,#B8893A) 10%,transparent);border-radius:6px}
+.rc-tour__title{font:700 16px/1.3 'Inter',sans-serif;color:var(--ink);margin:0 0 8px}
+.rc-tour__msg{font:400 13.5px/1.55 'Inter',sans-serif;color:var(--ink);margin:0 0 16px;opacity:.85}
+.rc-tour__msg b{color:var(--ink);opacity:1}
+.rc-tour__actions{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.rc-tour__skip{background:transparent;border:none;color:var(--muted);padding:6px 0;font:500 12px 'Inter',sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.rc-tour__skip:hover{color:var(--ink)}
+.rc-tour__next{background:var(--gold,#B8893A);border:1px solid var(--gold,#B8893A);color:#fff;padding:9px 18px;border-radius:9px;font:600 13px 'Inter',sans-serif;cursor:pointer;transition:transform .1s,filter .15s}
+.rc-tour__next:hover{filter:brightness(1.08)}
+.rc-tour__next:active{transform:scale(.96)}
+.rc-tour__arrow{position:absolute;width:14px;height:14px;background:var(--bg);border:1px solid var(--gold,#B8893A);transform:rotate(45deg)}
+.rc-tour__arrow--up{top:-8px;left:50%;margin-left:-7px;border-right:none;border-bottom:none}
+.rc-tour__arrow--down{bottom:-8px;left:50%;margin-left:-7px;border-left:none;border-top:none}
+
 </style>
 <script>
   /* Apply terminal-mode class before first paint to prevent flash. */
@@ -6240,6 +6263,7 @@ function showHelpSheet(){
       <div class="rc-help__guide-step"><b>4</b> <span><b>Gmail OAuth bağla</b> — Ayarlar → Mail Kanalım → Gmail OAuth. Reader Claud kendi Gmail'inden gönderir, Sent klasöründe görünür (Free plan default; Pro/Business için kendi Resend domain'i).</span></div>
       <div class="rc-help__guide-step"><b>5</b> <span><b>Lead ara + onay kuyruğunu izle</b> — Reader Claud'a "Kadıköy'de tavukçu 20 lead" de. Batch hazır olunca bildirim gelir, onay kuyruğunda incele.</span></div>
       <div class="rc-help__guide-tip">İlk gün hedef: 1 plan, 1 kanal, 5+ lead, 1 batch onayı. Gerçek satış ortalama 12 günde çıkar.</div>
+      <button class="rc-cust__save" type="button" style="margin-top:10px;width:100%" onclick="window.startReclaTour && window.startReclaTour(); _reclaCloseSheet && _reclaCloseSheet();">▶︎ İnteraktif turu tekrar başlat</button>
     </div>
 
     <details class="rc-help__q" open>
@@ -9054,13 +9078,31 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                   if (btn.classList.contains('is-done')) return;
                   btn.addEventListener('click', () => {
                     const step = btn.dataset.step;
-                    if (step === 'email' && typeof showSettingsSheet === 'function') showSettingsSheet();
-                    else if (step === 'lead') {
+                    if (step === 'email') {
+                      // Tek tık: Settings açmaya gerek yok, direkt OAuth flow.
+                      // mail_channel meta'yı set et + connectChannel('email').
+                      (async () => {
+                        try {
+                          const sbX = window.RECLA?.supabase;
+                          if (sbX && owner?.id) {
+                            const newMeta = Object.assign({}, owner.meta || {}, { mail_channel: 'user_gmail_oauth' });
+                            await sbX.from('owners').update({ meta: newMeta }).eq('id', owner.id);
+                          }
+                        } catch (_) {}
+                        if (typeof window.connectChannel === 'function') {
+                          window.connectChannel('email');
+                        } else if (typeof showSettingsSheet === 'function') {
+                          showSettingsSheet();
+                        }
+                      })();
+                    } else if (step === 'lead') {
                       composer.value = icpSnippet2 ? `${icpSnippet2} segmentinde 10 yeni lead ara` : 'Yeni lead ara';
                       composer.focus();
+                      composer.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     } else if (step === 'batch') {
                       composer.value = "En sıcak 5 lead'e email taslağı çıkar, onaya bırak.";
                       composer.focus();
+                      composer.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     }
                   });
                 });
@@ -13308,6 +13350,175 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     // Wait so banner doesn't flash before the app paints. iOS daha geç
     // (kullanıcı uygulamayı bir süre görsün, sonra "ekle" davetini al).
     setTimeout(show, isIOS ? 4000 : 1200);
+  })();
+
+  // ===== Tutorial Tur — yeni kullanıcı interaktif rehber =====
+  // owner.icp boş + tour daha önce tamamlanmadıysa → /sayfa açıldığında
+  // başlat. 4 adım: composer, mail bağla, lead ara, onay kuyruğu çan.
+  // Atla butonu localStorage flag set eder, bir daha gösterilmez.
+  (function setupReclaTour(){
+    const TOUR_KEY = 'rc_tour_v1_done';
+    if (localStorage.getItem(TOUR_KEY) === '1') return;
+    const STEPS = [
+      {
+        target: '#rc-composer, [data-composer]',
+        title: 'Selam, Reader Claud burada 👋',
+        msg: 'İşletmeni <b>1-2 cümleyle</b> composer\'a yaz — ne satıyorsun, kime. Örn: <i>"İstanbul tavukçularına web sitesi satıyorum."</i> Reader Claud ICP soruları sorar, plan çıkarır.',
+        placement: 'top',
+      },
+      {
+        target: '[data-step="email"]',
+        title: 'Mail kanalı bağla',
+        msg: 'Bu satıra <b>tıkla</b> → Google OAuth pop-up. Kişisel Gmail\'ini seç. Reader Claud lead\'lere senin Gmail\'inden mail atar, <b>Sent klasöründe</b> görürsün.',
+        placement: 'bottom',
+      },
+      {
+        target: '[data-step="lead"]',
+        title: 'İlk lead arama',
+        msg: 'Bu satıra tıkla → composer\'a <b>hazır lead arama komutu</b> gelir. ICP\'ne göre özelleştirilmiş. Gönder → Reader Claud Google Places\'ten arar.',
+        placement: 'bottom',
+      },
+      {
+        target: '#rcBellIcon, .rc-bell-icon, [data-bell]',
+        title: 'Onay Kuyruğu — çan',
+        msg: 'Reader Claud mesaj taslakları hazırladıkça <b>üst sağdaki çan</b>a düşer. Her birini gözden geçir, <b>onayla → gider</b>. Şeffaflık prensibi: onaysız tek mesaj gitmez.',
+        placement: 'bottom',
+      },
+    ];
+
+    let stepIdx = 0;
+    let tourEl = null;
+
+    function findTarget(selectors){
+      for (const sel of selectors.split(',').map(s => s.trim())) {
+        const el = document.querySelector(sel);
+        if (el) return el;
+      }
+      return null;
+    }
+
+    function positionTour(target){
+      if (!tourEl || !target) return;
+      const r = target.getBoundingClientRect();
+      const pad = 8;
+      const spot = tourEl.querySelector('.rc-tour__spotlight');
+      const tip  = tourEl.querySelector('.rc-tour__tooltip');
+      const arrow = tourEl.querySelector('.rc-tour__arrow');
+      // Spotlight
+      spot.style.top    = (r.top - pad) + 'px';
+      spot.style.left   = (r.left - pad) + 'px';
+      spot.style.width  = (r.width + pad*2) + 'px';
+      spot.style.height = (r.height + pad*2) + 'px';
+      // Tooltip — target'ın altına ya da üstüne
+      const tipW = Math.min(340, window.innerWidth - 32);
+      tip.style.width = tipW + 'px';
+      // Önce tooltip'i hidden ölç
+      tip.style.visibility = 'hidden';
+      tip.style.left = '0px'; tip.style.top = '0px';
+      requestAnimationFrame(() => {
+        const tipH = tip.offsetHeight;
+        const placement = STEPS[stepIdx].placement;
+        let top, left, arrowCls;
+        if (placement === 'top' || (r.bottom + tipH + 24 > window.innerHeight)) {
+          top = r.top - tipH - 18;
+          if (top < 16) top = 16;
+          arrowCls = 'rc-tour__arrow--down';
+        } else {
+          top = r.bottom + 18;
+          arrowCls = 'rc-tour__arrow--up';
+        }
+        left = r.left + r.width/2 - tipW/2;
+        if (left < 16) left = 16;
+        if (left + tipW > window.innerWidth - 16) left = window.innerWidth - tipW - 16;
+        tip.style.left = left + 'px';
+        tip.style.top  = top  + 'px';
+        tip.style.visibility = 'visible';
+        arrow.className = 'rc-tour__arrow ' + arrowCls;
+      });
+    }
+
+    function renderStep(){
+      const step = STEPS[stepIdx];
+      const target = findTarget(step.target);
+      if (!target) {
+        // Target henüz DOM'da yok — kısa süre sonra tekrar dene
+        setTimeout(renderStep, 250);
+        return;
+      }
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => positionTour(target), 320);
+      const count = tourEl.querySelector('.rc-tour__count');
+      const title = tourEl.querySelector('.rc-tour__title');
+      const msg   = tourEl.querySelector('.rc-tour__msg');
+      const next  = tourEl.querySelector('.rc-tour__next');
+      count.textContent = `Adım ${stepIdx+1} / ${STEPS.length}`;
+      title.textContent = step.title;
+      msg.innerHTML = step.msg;
+      next.textContent = stepIdx === STEPS.length - 1 ? 'Bitti ✓' : 'Sonraki →';
+    }
+
+    function endTour(){
+      try { localStorage.setItem(TOUR_KEY, '1'); } catch(_){}
+      if (tourEl) { tourEl.remove(); tourEl = null; }
+      window.removeEventListener('resize', onResize);
+    }
+
+    function onResize(){
+      const target = findTarget(STEPS[stepIdx].target);
+      if (target) positionTour(target);
+    }
+
+    function buildTour(){
+      tourEl = document.createElement('div');
+      tourEl.id = 'rc-tour';
+      tourEl.className = 'rc-tour';
+      tourEl.innerHTML = `
+        <div class="rc-tour__overlay"></div>
+        <div class="rc-tour__spotlight"></div>
+        <div class="rc-tour__tooltip">
+          <div class="rc-tour__arrow rc-tour__arrow--up"></div>
+          <span class="rc-tour__count">Adım 1 / ${STEPS.length}</span>
+          <h3 class="rc-tour__title"></h3>
+          <p class="rc-tour__msg"></p>
+          <div class="rc-tour__actions">
+            <button class="rc-tour__skip" type="button">Atla, biliyorum</button>
+            <button class="rc-tour__next" type="button">Sonraki →</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(tourEl);
+      tourEl.querySelector('.rc-tour__skip').addEventListener('click', endTour);
+      tourEl.querySelector('.rc-tour__next').addEventListener('click', () => {
+        stepIdx++;
+        if (stepIdx >= STEPS.length) { endTour(); return; }
+        renderStep();
+      });
+      tourEl.querySelector('.rc-tour__overlay').addEventListener('click', (e) => {
+        // Overlay tıklama: tooltip dışında, klik = pasif, kullanıcı bilerek next/skip kullansın
+        e.stopPropagation();
+      });
+      window.addEventListener('resize', onResize);
+      renderStep();
+    }
+
+    // Sayfa render olduktan + welcome bubble yerleştikten sonra başlat.
+    // Owner load + checklist render eden async path için 1.6s tampon.
+    function maybeStart(){
+      if (localStorage.getItem(TOUR_KEY) === '1') return;
+      // Anonim ziyaret (oturum yok) ise tour'u gösterme
+      const isAuthed = !!document.querySelector('[data-composer], #rc-composer');
+      if (!isAuthed) return;
+      buildTour();
+    }
+    setTimeout(maybeStart, 1600);
+
+    // Manuel tetik için global: Reader Claud "turu yeniden göster" diyebilir
+    window.startReclaTour = () => {
+      try { localStorage.removeItem(TOUR_KEY); } catch(_){}
+      stepIdx = 0;
+      if (tourEl) tourEl.remove();
+      buildTour();
+    };
   })();
 
   // ===== Service worker =====
