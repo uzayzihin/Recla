@@ -2191,6 +2191,19 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 .rc-tour__arrow--up{top:-8px;left:50%;margin-left:-7px;border-right:none;border-bottom:none}
 .rc-tour__arrow--down{bottom:-8px;left:50%;margin-left:-7px;border-left:none;border-top:none}
 
+/* === Quick Prompts (Hızlı senaryolar) — ICP-aware chips ===
+   Welcome bubble içinde checklist'in altına. Tıklayınca composer'a
+   senaryo yazılır + focus. */
+.rc-qp{margin-top:14px;padding:12px 14px;background:var(--bg);border:1px solid var(--hairline);border-radius:12px}
+.rc-qp__title{font:600 12px/1 'Inter',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.rc-qp__grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(max-width:520px){.rc-qp__grid{grid-template-columns:1fr}}
+.rc-qp__chip{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface);border:1px solid var(--hairline);border-radius:10px;cursor:pointer;text-align:left;font:500 13px/1.3 'Inter',sans-serif;color:var(--ink);transition:border-color .15s,background .15s,transform .1s;width:100%;font-family:inherit}
+.rc-qp__chip:hover{border-color:var(--gold,#B8893A);background:color-mix(in srgb,var(--gold,#B8893A) 6%,var(--bg))}
+.rc-qp__chip:active{transform:scale(.98)}
+.rc-qp__emoji{font-size:18px;line-height:1;flex:0 0 auto}
+.rc-qp__label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 </style>
 <script>
   /* Apply terminal-mode class before first paint to prevent flash. */
@@ -9104,6 +9117,47 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                       composer.focus();
                       composer.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     }
+                  });
+                });
+              }
+
+              // === Hızlı senaryolar (ICP-aware quick prompts) ===
+              // ICP set'liyse checklist altına 4 chip render et. Her chip
+              // composer'a hazır komut yazar + focus. Kullanıcı düzenleyip
+              // gönderir veya direkt enter'lar. Yeni kullanıcı için
+              // "ne yazacağımı bilmiyorum" tıkanıklığını çözer.
+              if (owner.icp) {
+                const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+                const seg = icpSnippet2 || 'hedef segment';
+                const prompts = [
+                  { emoji: '🎯', label: `${seg} · 20 lead`, text: `${seg} segmentinde 20 yeni lead bul. Google Places'ten Türkiye geneli ara, websiteUri'si olmayanlara öncelik ver.` },
+                  { emoji: '📤', label: 'En sıcak 5\'e mail', text: `En sıcak 5 lead'e (replied / in_conversation / booked) kişiselleştirilmiş satış mail'i hazırla. Onay kuyruğuna bırak.` },
+                  { emoji: '🔄', label: 'Takipsiz lead → takip', text: `3 günden eski cevap gelmemiş lead'lere kısa takip mesajı yaz. Onay kuyruğuna bırak.` },
+                  { emoji: '📊', label: 'Bu hafta özet', text: `Bu hafta Recla ne yaptı? Lead/mesaj/cevap/kapanan satış özetini çıkar.` },
+                ];
+                const qp = document.createElement('div');
+                qp.className = 'rc-qp';
+                qp.innerHTML = `
+                  <div class="rc-qp__title">⚡ Hızlı senaryolar</div>
+                  <div class="rc-qp__grid">
+                    ${prompts.map((p, i) => `
+                      <button class="rc-qp__chip" type="button" data-qp="${i}" title="${escHtml(p.text)}">
+                        <span class="rc-qp__emoji">${p.emoji}</span>
+                        <span class="rc-qp__label">${escHtml(p.label)}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                `;
+                stream.appendChild(qp);
+                qp.querySelectorAll('[data-qp]').forEach(btn => {
+                  btn.addEventListener('click', () => {
+                    const idx = parseInt(btn.dataset.qp, 10);
+                    const p = prompts[idx];
+                    if (!p || !composer) return;
+                    composer.value = p.text;
+                    composer.focus();
+                    composer.dispatchEvent(new Event('input', { bubbles: true }));
+                    composer.scrollIntoView({ behavior: 'smooth', block: 'center' });
                   });
                 });
               }
