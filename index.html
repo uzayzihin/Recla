@@ -6716,7 +6716,7 @@ async function showSettingsSheet(){
       })()}
 
       <div class="rc-mailch__form" data-mailch-form="user_gmail_oauth" ${o?.meta?.mail_channel === 'user_gmail_oauth' ? '' : 'hidden'}>
-        ${gmailReady
+        ${(o?.meta?.user_gmail?.access_token)
           ? `<div class="rc-set__hint" style="color:#1d6b3a"><b>✓ Gmail bağlı.</b> Reader Claud lead'lere bu Gmail'den mail atar. Sent klasöründe görünür.</div>
              <button class="rc-cust__save rc-mailch__save" type="button" data-gmail-rebind>Hesap değiştir / yeniden bağla</button>`
           : `<div class="rc-set__hint">Google ile giriş yap → "Gmail erişimine izin ver" → otomatik dön. Recla saklamaz, sadece <b>send</b> + <b>readonly</b> scope ister.</div>
