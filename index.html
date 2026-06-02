@@ -6782,9 +6782,14 @@ async function showSettingsSheet(){
       <div class="rc-set__hint" style="margin-bottom:10px">Lead'lere mail atmak için <b>kendi mail kanalını bağla</b>. Recla altyapı outbound için kullanılmaz — kendi domain'inden gönderim = kendi reputation'ın. Free: Gmail OAuth (ücretsiz, kendi Sent klasöründe). Pro/Business: kendi Resend / SMTP (kendi domain'in).</div>
 
       ${(() => {
-        const mailCh = o?.meta?.mail_channel || null;
+        // gmailReady = channels tablosundaki email row connected + active + has token.
+        // applyChannelBinding meta.user_gmail değil channels'a yazıyor — eski kod
+        // yanlış yerden okuyor + UI hep "bağla" gösteriyordu. Fix: channels'a bak.
+        const emailChan = (channels || []).find(c => c.type === 'email');
+        const gmailReady = !!(emailChan && emailChan.status === 'connected' && emailChan.active && emailChan.credentials && emailChan.credentials.access_token);
+        // mail_channel set edilmediyse ve Gmail bağlıysa, user_gmail_oauth varsay.
+        const mailCh = o?.meta?.mail_channel || (gmailReady ? 'user_gmail_oauth' : null);
         const userResend = o?.meta?.user_resend || {};
-        const gmailReady = !!(o?.meta?.user_gmail?.access_token);
         const options = [
           { value: 'user_gmail_oauth', label: gmailReady ? '🟢 Gmail OAuth (bağlı)' : '🟢 Gmail OAuth — bağla', desc: 'Free plan default, ücretsiz, kendi Gmail Sent klasöründe görünür', dis: false },
           { value: 'user_resend', label: '🟢 Kendi Resend hesabım', desc: 'BYO API key + verified domain (Pro/Business önerilir)', dis: false },
@@ -6801,13 +6806,19 @@ async function showSettingsSheet(){
         `).join('');
       })()}
 
-      <div class="rc-mailch__form" data-mailch-form="user_gmail_oauth" ${o?.meta?.mail_channel === 'user_gmail_oauth' ? '' : 'hidden'}>
-        ${(o?.meta?.user_gmail?.access_token)
-          ? `<div class="rc-set__hint" style="color:#1d6b3a"><b>✓ Gmail bağlı.</b> Reader Claud lead'lere bu Gmail'den mail atar. Sent klasöründe görünür.</div>
+      ${(() => {
+        const emailChan = (channels || []).find(c => c.type === 'email');
+        const gmailReady = !!(emailChan && emailChan.status === 'connected' && emailChan.active && emailChan.credentials && emailChan.credentials.access_token);
+        const mailCh = o?.meta?.mail_channel || (gmailReady ? 'user_gmail_oauth' : null);
+        return `
+      <div class="rc-mailch__form" data-mailch-form="user_gmail_oauth" ${mailCh === 'user_gmail_oauth' ? '' : 'hidden'}>
+        ${gmailReady
+          ? `<div class="rc-set__hint" style="color:#1d6b3a"><b>✓ Gmail bağlı: ${esc(emailChan.identifier || emailChan.credentials.user_email || '')}.</b> Reader Claud lead'lere bu Gmail'den mail atar. Sent klasöründe görünür.</div>
              <button class="rc-cust__save rc-mailch__save" type="button" data-gmail-rebind>Hesap değiştir / yeniden bağla</button>`
           : `<div class="rc-set__hint">Google ile giriş yap → "Gmail erişimine izin ver" → otomatik dön. Recla saklamaz, sadece <b>send</b> + <b>readonly</b> scope ister.</div>
              <button class="rc-cust__save rc-mailch__save" type="button" data-gmail-connect>🟢 Gmail ile bağlan</button>`}
-      </div>
+      </div>`;
+      })()}
 
       <div class="rc-mailch__form" data-mailch-form="user_resend" ${o?.meta?.mail_channel === 'user_resend' ? '' : 'hidden'}>
         <label class="rc-set__lbl">Resend API key</label>
