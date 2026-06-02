@@ -721,13 +721,17 @@ const reclaTools: any[] = [
   {
     name: "recla_search_leads",
     description:
-      "Kullanıcının ICP'sine uyan yeni lead'ler bulmak için n8n lead-pipeline workflow'unu tetikler. Google Places + Claude scoring yapar, ~30 saniye sonra Supabase leads tablosuna düşer. segment + city zorunlu.",
+      "Kullanıcının ICP'sine uyan yeni lead'ler bulur (Google Places). AKILLI PARAMETRELER ile TEK call'da sonuç döner — sequential lookups yapmana GEREK YOK: filter_no_website=true → sadece web sitesi olmayanlar; filter_min_rating → min puan; auto_enrich_emails=true → Hunter.io ile mail bulma DAHA TOOL İÇİNDE (kullanıcı tek tool call ile lead+mail sonucu alır, sen ayrı recla_enrich_emails çağırma gerek yok). segment + city zorunlu.",
     input_schema: {
       type: "object",
       properties: {
-        segment: { type: "string", description: "İşletme türü (örn: 'tavukçu', 'lokanta', 'kuaför')" },
-        city:    { type: "string", description: "Şehir veya ilçe (örn: 'İstanbul Kadıköy')" },
-        limit:   { type: "integer", description: "Max sonuç sayısı", default: 50 },
+        segment:               { type: "string", description: "İşletme türü (örn: 'tavukçu', 'lokanta', 'kuaför')" },
+        city:                  { type: "string", description: "Şehir veya ilçe (örn: 'İstanbul Kadıköy')" },
+        limit:                 { type: "integer", description: "Max sonuç sayısı", default: 50 },
+        filter_no_website:     { type: "boolean", description: "True ise sadece web sitesi olmayan lead'leri döndür (örn 'web sitesi satıyorum' senaryosu)", default: false },
+        filter_min_rating:     { type: "number",  description: "Min Google Places puanı (4.0 vb)", default: 0 },
+        filter_min_reviews:    { type: "integer", description: "Min Google yorumu sayısı", default: 0 },
+        auto_enrich_emails:    { type: "boolean", description: "True ise lead bulduktan sonra DAHİL Hunter.io ile mail enrichment yapar (sadece website'i olanlar). Ayrı recla_enrich_emails çağırma gerek yok. Hunter quota harcar — kullanıcının onayı varsa kullan.", default: false },
       },
       required: ["segment", "city"],
     },
@@ -905,6 +909,10 @@ async function executeReclaTool(
         const segment = String(input.segment ?? "").trim();
         const city = String(input.city ?? "").trim();
         const limit = Math.min(Math.max(parseInt(input.limit ?? "20", 10) || 20, 1), 50);
+        const filterNoWebsite = input.filter_no_website === true;
+        const filterMinRating = typeof input.filter_min_rating === "number" ? input.filter_min_rating : 0;
+        const filterMinReviews = typeof input.filter_min_reviews === "number" ? input.filter_min_reviews : 0;
+        const autoEnrichEmails = input.auto_enrich_emails === true;
         if (!segment) return { content: "segment (örn 'tavukçu', 'kuaför') gerekli", isError: true };
 
         const textQuery = city ? `${segment} ${city}` : segment;
@@ -986,22 +994,85 @@ async function executeReclaTool(
           };
         }).filter((r) => r.place_id);
 
+        // Edge Function içinde filtreleme — Reader Claud thinking burada gerek yok.
+        // Bu filter'lar SQL/JS seviyesinde milisaniye, Reader Claud manuel iterasyon
+        // yapmak zorunda kalmaz.
+        let filteredRows = rows;
+        if (filterNoWebsite) filteredRows = filteredRows.filter(r => !r.website);
+        if (filterMinRating > 0) filteredRows = filteredRows.filter(r => {
+          const rating = (r.raw as any)?.rating ?? 0;
+          return rating >= filterMinRating;
+        });
+        if (filterMinReviews > 0) filteredRows = filteredRows.filter(r => {
+          const rev = (r.raw as any)?.userRatingCount ?? 0;
+          return rev >= filterMinReviews;
+        });
+
         // Upsert by (owner_id, place_id) — re-running the same search doesn't
         // create duplicates, but does update score / status if better data
         // arrived. Returns inserted rows so we can report top hits back.
         const { data: upserted, error: upsertErr } = await ctx.admin
           .from("leads")
-          .upsert(rows, { onConflict: "owner_id,place_id" })
-          .select("id, business_name, score, district, phone, website");
+          .upsert(filteredRows, { onConflict: "owner_id,place_id" })
+          .select("id, business_name, score, district, phone, website, email");
         if (upsertErr) return { content: `leads upsert failed: ${upsertErr.message}`, isError: true };
 
         const sorted = (upserted ?? []).slice().sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
-        const top = sorted.slice(0, 5).map((l, i) =>
-          `${i + 1}. ${l.business_name} · skor ${l.score} · ${l.district ?? "—"} · ${l.phone ?? "telefon yok"}${l.website ? "" : " · 🌐 sitesi YOK"}`
+
+        // OTOMATIK Hunter.io mail enrichment — auto_enrich_emails=true ise
+        // tool içinde paralel Hunter call'ları tetiklenir. Reader Claud
+        // ayrı bir tool turu yapmak zorunda kalmaz, sequential olarak değil.
+        let enrichSummary = "";
+        if (autoEnrichEmails) {
+          const hunterKey: string | null = (ctx.owner as any)?.meta?.api_keys?.hunter ?? null;
+          if (!hunterKey) {
+            enrichSummary = "\n\n⚠️ auto_enrich_emails=true istendi ama Hunter API key bağlı değil — Ayarlar → API Kaynaklarım → Hunter.io.";
+          } else {
+            const candidates = sorted.filter(l => l.website && !l.email);
+            const extractDomain = (url: string | null): string | null => {
+              if (!url) return null;
+              try {
+                const u = new URL(url.startsWith("http") ? url : "https://" + url);
+                return u.hostname.replace(/^www\./, "");
+              } catch { return null; }
+            };
+            const enrichResults = await Promise.all(candidates.map(async (lead) => {
+              const domain = extractDomain(lead.website);
+              if (!domain) return { lead_id: lead.id, business_name: lead.business_name, skipped: "no domain" };
+              try {
+                const resp = await fetch(`https://api.hunter.io/v2/domain-search?domain=${encodeURIComponent(domain)}&api_key=${encodeURIComponent(hunterKey)}&limit=5`);
+                if (!resp.ok) return { lead_id: lead.id, business_name: lead.business_name, error: `Hunter ${resp.status}` };
+                const data = await resp.json();
+                const emails: any[] = data?.data?.emails ?? [];
+                if (emails.length === 0) return { lead_id: lead.id, business_name: lead.business_name, found: false };
+                const priorityKeywords = ["owner", "founder", "ceo", "manager", "sahibi", "müdür", "satış", "sales"];
+                const scored = emails.map((e: any) => {
+                  let s = e.confidence ?? 0;
+                  const pos = (e.position ?? "").toLowerCase();
+                  if (priorityKeywords.some(k => pos.includes(k))) s += 20;
+                  return { ...e, _score: s };
+                }).sort((a: any, b: any) => b._score - a._score);
+                const best = scored[0];
+                await ctx.admin.from("leads").update({
+                  email: best.value,
+                  contact_name: [best.first_name, best.last_name].filter(Boolean).join(" ") || null,
+                }).eq("id", lead.id).eq("owner_id", ctx.owner.id);
+                return { lead_id: lead.id, business_name: lead.business_name, found: true, email: best.value, confidence: best.confidence };
+              } catch (e) {
+                return { lead_id: lead.id, business_name: lead.business_name, error: String((e as Error).message ?? e) };
+              }
+            }));
+            const found = enrichResults.filter((r: any) => r.found).length;
+            enrichSummary = `\n\n📨 Hunter enrichment: ${found}/${candidates.length} lead'in maili bulundu (website olanlar arasında).`;
+          }
+        }
+
+        const top = sorted.slice(0, 5).map((l: any, i) =>
+          `${i + 1}. ${l.business_name} · skor ${l.score} · ${l.district ?? "—"} · ${l.phone ?? "tel yok"} · ${l.email ?? "mail yok"}${l.website ? "" : " · 🌐 sitesi YOK"}`
         ).join("\n");
 
         return {
-          content: `Tarama tamamlandı: "${textQuery}" için ${places.length} sonuç, ${sorted.length} lead kaydedildi.\n\nEn yüksek skorlu 5:\n${top}\n\nDevamı için recla_get_leads çağırın.`,
+          content: `Tarama tamamlandı: "${textQuery}" için ${places.length} sonuç, ${rows.length - filteredRows.length > 0 ? `${rows.length - filteredRows.length} filtre eledi, ` : ""}${sorted.length} lead kaydedildi.\n\nEn yüksek skorlu 5:\n${top}${enrichSummary}\n\nLead ID'leri devam için: ${sorted.slice(0, 5).map((l: any) => l.id).join(", ")}`,
           isError: false,
         };
       }
@@ -1607,21 +1678,16 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
       try {
         // Reader Claud sabit konfigürasyon — kullanıcı spec: tek model, tek
         // ayar. Opus 4.8 + Adaptive Thinking (max budget) + Web Search +
-        // MAX effort kalır; iteration cap düşürüldü (Yusuf 2026-06-03: her
-        // başarısız call para harcıyor). Reader Claud SABİT YAPILANDIRMA
-        // (Opus 4.8 + Adaptive Thinking + Max Effort + tools) korunur,
-        // sadece infinite loop önlenir.
-        // Agentic loop — max 4 iterations (eski 6 → 4, %33 token tasarrufu)
-        for (let iter = 0; iter < 4; iter++) {
-          // Dinamik max_tokens: ilk iteration'da geniş (plan + draft),
-          // sonraki iterasyonlarda dar (tool sonrası özet + send_batch).
-          // Eski 64000 her iterasyon → 16K ilk + 4K sonraki. %93 saving.
-          const dynamicMaxTokens = iter === 0 ? 16000 : 4000;
+        // MAX effort. Başka model/ayar yasak; env override edilmez burada.
+        // Agentic loop — max 6 iterations
+        for (let iter = 0; iter < 6; iter++) {
           const claudeStream = (anthropic as any).messages.stream({
             model: "claude-opus-4-8",
-            max_tokens: dynamicMaxTokens,
-            // Thinking adaptive — Claude basit task'larda az, kompleks task'larda
-            // çok düşünür. "max budget" değil, "adaptive budget".
+            // Opus 4.8'nin desteklediği en yüksek max_tokens (64K).
+            // Anthropic API max_tokens'ı zorunlu kılar, atlanamaz —
+            // Claude.ai'deki rahatlığa eşdeğer için sınırı tavana çekiyoruz.
+            max_tokens: 64000,
+            // Thinking budget de maksimum: derinlemesine plan kurabilsin.
             thinking: { type: "adaptive", display: "summarized" },
             output_config: { effort: "max" },
             system: [
