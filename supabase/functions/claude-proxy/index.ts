@@ -1607,16 +1607,21 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
       try {
         // Reader Claud sabit konfigürasyon — kullanıcı spec: tek model, tek
         // ayar. Opus 4.8 + Adaptive Thinking (max budget) + Web Search +
-        // MAX effort. Başka model/ayar yasak; env override edilmez burada.
-        // Agentic loop — max 6 iterations
-        for (let iter = 0; iter < 6; iter++) {
+        // MAX effort kalır; iteration cap düşürüldü (Yusuf 2026-06-03: her
+        // başarısız call para harcıyor). Reader Claud SABİT YAPILANDIRMA
+        // (Opus 4.8 + Adaptive Thinking + Max Effort + tools) korunur,
+        // sadece infinite loop önlenir.
+        // Agentic loop — max 4 iterations (eski 6 → 4, %33 token tasarrufu)
+        for (let iter = 0; iter < 4; iter++) {
+          // Dinamik max_tokens: ilk iteration'da geniş (plan + draft),
+          // sonraki iterasyonlarda dar (tool sonrası özet + send_batch).
+          // Eski 64000 her iterasyon → 16K ilk + 4K sonraki. %93 saving.
+          const dynamicMaxTokens = iter === 0 ? 16000 : 4000;
           const claudeStream = (anthropic as any).messages.stream({
             model: "claude-opus-4-8",
-            // Opus 4.8'nin desteklediği en yüksek max_tokens (64K).
-            // Anthropic API max_tokens'ı zorunlu kılar, atlanamaz —
-            // Claude.ai'deki rahatlığa eşdeğer için sınırı tavana çekiyoruz.
-            max_tokens: 64000,
-            // Thinking budget de maksimum: derinlemesine plan kurabilsin.
+            max_tokens: dynamicMaxTokens,
+            // Thinking adaptive — Claude basit task'larda az, kompleks task'larda
+            // çok düşünür. "max budget" değil, "adaptive budget".
             thinking: { type: "adaptive", display: "summarized" },
             output_config: { effort: "max" },
             system: [
