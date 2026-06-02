@@ -639,6 +639,7 @@ CEPHANELİĞİN:
 - recla_search_leads: Kullanıcının ICP'sine yeni lead bul (Google Places API). ÖNEMLİ: Sonuçtan sonra OTOMATİK olarak "Şu en iyi 10'una mail draft çıkartıyorum, onay?" diye teklif et — kullanıcının senden istemesini bekleme. Lead bulundu = satışa giriş kapısı, hemen ilerle.
 - recla_get_leads: Lead havuzundan filtreli liste al (status, segment, min skor)
 - recla_get_lead_detail: Tek lead'in tam profili + son 10 mesajı
+- recla_enrich_emails: **HUNTER.IO İLE TOPLU MAİL ZENGİNLEŞTİRME**. lead_ids: ["uuid1", "uuid2", ...] verirsen PARALEL Hunter call yapar — sequential değil. Her lead için website→domain→Hunter /domain-search→en yüksek confidence email→leads.email'e yazar. KULLAN: lead arama sonrası mail eksik olan lead'leri (website var, email null) bu tool'a topluca ver — 5 lead = ~3-5 saniye (paralel). ASLA sequential get_lead_detail döngüsü yapma, ASLA info@/iletisim@ pattern dene (bounce'a yol açar). Hunter quota: her lead 1 query (Free 50/ay).
 - recla_draft_reply: Bir lead'in son inbound'una otomatik cevap draft'la (GÖNDERMEZ — sadece text döner)
 - recla_send_batch: Çok lead'e draft mesaj üret + 360dialog ile yolla (SAHİBİN ONAYI ŞART — çağırmadan önce sor)
 - recla_send_reply: Tek lead'e custom metin gönder
@@ -814,6 +815,18 @@ const reclaTools: any[] = [
     name: "recla_get_pending",
     description: "Onay bekleyen batch'leri listeler (batches.status='awaiting_approval'). Her batch için ID, lead sayısı, ilk mesajın özeti döner.",
     input_schema: { type: "object", properties: {} },
+  },
+  {
+    name: "recla_enrich_emails",
+    description:
+      "BİR VEYA ÇOK LEAD'in email adreslerini Hunter.io ile zenginleştirir. PARALEL çalışır — birden çok lead_id verirsen tek tool call'da hepsini bitirir, sequential değil. Her lead'in leads.website'inden domain çıkarır, Hunter /domain-search çağırır, en yüksek confidence mail'i seçer, leads.email'e yazar. Owner.meta.api_keys.hunter set edilmiş olmalı. Hunter quota harcamamak için: önce hangi lead'ler mail eksik recla_get_leads ile bul, sonra sadece eksik olanları bu tool'a ver.",
+    input_schema: {
+      type: "object",
+      properties: {
+        lead_ids: { type: "array", items: { type: "string" }, description: "Zenginleştirilecek lead UUID listesi" },
+      },
+      required: ["lead_ids"],
+    },
   },
   {
     name: "recla_mark_lead",
@@ -1355,6 +1368,89 @@ Spam tetikleyiciler ("indirim!", "kaçırmayın") yok. Sonunda yumuşak call-to-
           });
         }
         return { content: JSON.stringify(detail), isError: false };
+      }
+      case "recla_enrich_emails": {
+        // PARALEL Hunter.io mail enrichment — birden çok lead'i tek call'da bitirir.
+        // Owner.meta.api_keys.hunter olmalı. Her lead için: website → domain →
+        // Hunter /domain-search → en yüksek confidence email → leads.email update.
+        // Hunter quota: her lead = 1 query.
+        const hunterKey: string | null = (ctx.owner as any)?.meta?.api_keys?.hunter ?? null;
+        if (!hunterKey) {
+          return {
+            content: "Hunter.io API key bağlı değil — Ayarlar → API Kaynaklarım → Hunter.io key. Bu olmadan mail enrichment yapamam.",
+            isError: true,
+          };
+        }
+        const leadIds: string[] = Array.isArray(input.lead_ids) ? input.lead_ids : [];
+        if (leadIds.length === 0) return { content: "lead_ids boş.", isError: true };
+        const { data: leads } = await ctx.admin
+          .from("leads")
+          .select("id, business_name, website, email")
+          .eq("owner_id", ctx.owner.id)
+          .in("id", leadIds);
+        if (!leads || leads.length === 0) {
+          return { content: "Verilen lead_ids için lead bulunamadı.", isError: true };
+        }
+        const extractDomain = (url: string | null): string | null => {
+          if (!url) return null;
+          try {
+            const u = new URL(url.startsWith("http") ? url : "https://" + url);
+            return u.hostname.replace(/^www\./, "");
+          } catch { return null; }
+        };
+        // PARALEL Hunter call'ları — Promise.all ile aynı anda.
+        const results = await Promise.all((leads as any[]).map(async (lead) => {
+          if (lead.email) return { lead_id: lead.id, business_name: lead.business_name, skipped: "already has email", email: lead.email };
+          const domain = extractDomain(lead.website);
+          if (!domain) return { lead_id: lead.id, business_name: lead.business_name, skipped: "no website" };
+          try {
+            const resp = await fetch(`https://api.hunter.io/v2/domain-search?domain=${encodeURIComponent(domain)}&api_key=${encodeURIComponent(hunterKey)}&limit=5`, {
+              method: "GET",
+              headers: { Accept: "application/json" },
+            });
+            if (!resp.ok) {
+              return { lead_id: lead.id, business_name: lead.business_name, error: `Hunter ${resp.status}` };
+            }
+            const data = await resp.json();
+            const emails: any[] = data?.data?.emails ?? [];
+            if (emails.length === 0) {
+              return { lead_id: lead.id, business_name: lead.business_name, domain, found: false };
+            }
+            // Best email: priority position bonus + confidence
+            const priorityKeywords = ["owner", "founder", "ceo", "manager", "sahibi", "müdür", "satış", "sales"];
+            const scored = emails.map((e: any) => {
+              let s = e.confidence ?? 0;
+              const pos = (e.position ?? "").toLowerCase();
+              if (priorityKeywords.some(k => pos.includes(k))) s += 20;
+              return { ...e, _score: s };
+            }).sort((a: any, b: any) => b._score - a._score);
+            const best = scored[0];
+            await ctx.admin.from("leads").update({
+              email: best.value,
+              contact_name: [best.first_name, best.last_name].filter(Boolean).join(" ") || null,
+            }).eq("id", lead.id).eq("owner_id", ctx.owner.id);
+            return {
+              lead_id: lead.id,
+              business_name: lead.business_name,
+              domain,
+              found: true,
+              email: best.value,
+              contact: [best.first_name, best.last_name].filter(Boolean).join(" ") || null,
+              position: best.position ?? null,
+              confidence: best.confidence,
+            };
+          } catch (e) {
+            return { lead_id: lead.id, business_name: lead.business_name, error: String((e as Error).message ?? e) };
+          }
+        }));
+        const summary = {
+          total: results.length,
+          found: results.filter((r: any) => r.found).length,
+          skipped: results.filter((r: any) => r.skipped).length,
+          error: results.filter((r: any) => r.error).length,
+          results,
+        };
+        return { content: JSON.stringify(summary, null, 2), isError: false };
       }
       case "recla_mark_lead": {
         await ctx.admin.from("leads").update({ status: input.status })
