@@ -919,8 +919,24 @@ async function sendViaReclaInfra(
 async function executeReclaTool(
   name: string,
   input: any,
-  ctx: { admin: any; owner: any; n8nBase: string | null },
+  ctx: { admin: any; owner: any; n8nBase: string | null; lookupCounters?: Map<string, number> },
 ): Promise<{ content: string; isError: boolean }> {
+  // ENFORCED BATCHING — Reader Claud sequential döngüye giremesin diye
+  // get_lead_detail call counter. 3'ten fazla call → fake error +
+  // recla_get_leads (toplu) yönlendirme. System prompt direktifi yetmedi
+  // (2026-06-03 testlerinde Reader Claud "kod ortamında tool yok" yanılgısı
+  // ile sequential döngüye girdi). Bu hardcoded enforcement.
+  if (!ctx.lookupCounters) ctx.lookupCounters = new Map<string, number>();
+  if (name === "recla_get_lead_detail") {
+    const c = (ctx.lookupCounters.get(name) ?? 0) + 1;
+    ctx.lookupCounters.set(name, c);
+    if (c > 3) {
+      return {
+        content: "🚫 recla_get_lead_detail için sequential limit aşıldı (bu turda 3+ call yaptın). TOPLU bilgi için recla_get_leads({status: '...', limit: 20}) kullan — tek SQL filtreli query, milisaniye. Veya recla_search_leads sonucu zaten lead detay döner, tekrar lookup yapma. Bu tool tek lead'in deep-dive'ı için tasarlandı, batch için DEĞİL.",
+        isError: true,
+      };
+    }
+  }
   try {
     switch (name) {
       case "recla_search_leads": {
@@ -1658,6 +1674,11 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
   // bozulmaz.
   const liveMetrics = await ownerLiveMetrics(admin, owner.id);
 
+  // Per-request tool call counter (enforced batching).
+  // Reader Claud sequential döngüye girerse Edge Function tarafında
+  // limit + redirect — system prompt direktifine ek garanti.
+  const lookupCounters = new Map<string, number>();
+
   // Convert chat_messages history → Anthropic messages
   const messages: any[] = [];
   for (const m of ordered) {
@@ -1784,7 +1805,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
               if (block.type !== "tool_use") continue;
               if (block.name === "web_search") continue; // server-side, already executed
               send("tool_running", { id: block.id, name: block.name, input: block.input });
-              const result = await executeReclaTool(block.name, block.input, { admin, owner, n8nBase });
+              const result = await executeReclaTool(block.name, block.input, { admin, owner, n8nBase, lookupCounters });
               send("tool_result", {
                 id: block.id,
                 name: block.name,
