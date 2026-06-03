@@ -6834,6 +6834,20 @@ async function showSettingsSheet(){
       </div>
     </div>
 
+    <!-- Satış CTA — Reader Claud her mailin sonuna bunu koyar. Boşsa
+         owner.whatsapp_phone (Recla WA bağlı) wa.me link otomatik. -->
+    <div class="rc-set__group" id="rc-sales-cta-group">
+      <div class="rc-set__group-title">📅 Müşteri Randevu Link'in</div>
+      <div class="rc-set__hint" style="margin-bottom:10px">Reader Claud'un attığı her mailin sonuna bu link iliştirilir. Müşteri "evet görüşelim" derse buradan ulaşır. <b>Boş bırakırsan</b> Recla WhatsApp bağlı numarana <code>wa.me</code> link otomatik.</div>
+      <div class="rc-apikey__row">
+        <label class="rc-set__lbl">🔗 Randevu / iletişim link'i <span class="rc-set__lbl-sub">(Calendly, web form, wa.me, vs.)</span></label>
+        <input class="rc-cust__input" data-meta-path="sales_cta" type="url" placeholder="https://calendly.com/yusuf veya https://wa.me/9053..." value="${esc(o?.meta?.sales_cta || '')}" autocomplete="off" />
+        <div class="rc-apikey__actions">
+          <button class="rc-cust__save rc-apikey__save" type="button" data-meta-save="sales_cta">Kaydet</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Reader Claud Kapasitesi — bugünkü kullanım barı.
          $ rakamı YOK — kullanıcı dostu metafor (taze/aktif/yoğun/dinleniyor). -->
     <div class="rc-set__group" id="rc-capacity-group">
@@ -7119,6 +7133,27 @@ async function showSettingsSheet(){
       rcToast('Kaydedilemedi: ' + err.message, 'error');
       btn.disabled = false; btn.textContent = 'Kaydet + test mail';
     }
+  });
+
+  // === Satış CTA — Save handler ===
+  body.querySelectorAll('[data-meta-save]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const path = btn.dataset.metaSave;
+      const input = body.querySelector(`[data-meta-path="${path}"]`);
+      const value = input?.value.trim() || '';
+      btn.disabled = true; btn.textContent = '...';
+      try {
+        const newMeta = Object.assign({}, o.meta || {}, { [path]: value || null });
+        const { error } = await sb.from('owners').update({ meta: newMeta }).eq('id', o.id);
+        if (error) throw error;
+        rcToast(value ? 'Randevu link\'i kaydedildi — Reader Claud sonraki maillere koyar.' : 'Link silindi — WhatsApp\'a düşecek.', 'success');
+        btn.textContent = '✓';
+        setTimeout(() => { btn.textContent = 'Kaydet'; btn.disabled = false; }, 1500);
+      } catch (err) {
+        rcToast('Kaydedilemedi: ' + err.message, 'error');
+        btn.disabled = false; btn.textContent = 'Kaydet';
+      }
+    });
   });
 
   // === API Kaynaklarım — Save handler (Google Places, Hunter) ===

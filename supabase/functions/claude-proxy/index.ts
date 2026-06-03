@@ -384,6 +384,14 @@ function ownerSystemBlock(owner: any) {
       }
     }
   } catch (_) {}
+  // SATIŞ CTA — Yusuf 2026-06-04 "MONEY IN" direktif: her mailin sonunda
+  // mutlaka müşterinin "evet görüşelim" diyince ulaşacağı kanal olsun.
+  // Override: owner.meta.sales_cta (Calendly, web form, vs). Yoksa
+  // whatsapp_phone'dan wa.me link üret. Hiçbiri yoksa boş geç.
+  const salesCta = ownerSalesCta(owner);
+  const ctaLine = salesCta
+    ? `\nSATIŞ CTA (HER mailin/mesajın SON satırına ekle, mutlaka): ${salesCta}`
+    : `\nSATIŞ CTA: YOK — Settings'ten WhatsApp bağla veya meta.sales_cta yapıştır, yoksa mailler dönüş kanalsız.`;
   return `Kullanıcı işletme: ${owner.business_name}
 ÜRÜN ADI (hitapta bunu kullan): ${productName}
 Şehir: ${owner.city ?? "—"}
@@ -391,8 +399,31 @@ ICP (hedef kitle): ${owner.icp ?? "—"}
 Sattığı paket: ${owner.package_summary ?? "—"}
 Tercih ettiği ton: ${owner.tone ?? "samimi"}
 Plan: ${plan} (free=email, pro=+instagram, business=+whatsapp)
-Kanal durumu: ${channelsLine(owner)}${photoLine}
+Kanal durumu: ${channelsLine(owner)}${photoLine}${ctaLine}
 Dil: ${owner.language ?? "tr"}${prefLines.join("")}`;
+}
+
+// Owner için satış CTA çıkarıcı — tek kaynak. Üç adım önceliği:
+// 1. owner.meta.sales_cta (string) → manuel override (Calendly, web form, vs)
+// 2. owner.whatsapp_phone → https://wa.me/{phone}
+// 3. null
+function ownerSalesCta(owner: any): string | null {
+  const manual = (owner?.meta?.sales_cta as string | undefined) || "";
+  if (manual && manual.trim()) return manual.trim();
+  const wa = (owner?.whatsapp_phone as string | undefined) || "";
+  const clean = wa.replace(/[^\d]/g, "");
+  if (clean && clean.length >= 10) return `https://wa.me/${clean}`;
+  return null;
+}
+
+// Mail body'sine CTA satırını GARANTİ olarak iliştirir. Reader Claud LLM
+// promtta uyarılmış olsa bile bazen unutur → tool-level guard. Body'de
+// CTA URL'i zaten varsa tekrar ekleme.
+function appendCtaToBody(body: string, owner: any): string {
+  const cta = ownerSalesCta(owner);
+  if (!cta) return body;
+  if (body.includes(cta)) return body;
+  return `${body.trim()}\n\nGörüşmek isterseniz: ${cta}`;
 }
 
 async function callClaude(opts: {
@@ -708,6 +739,7 @@ PRENSİPLER:
 8. Karmaşık / hukuki / kapsam-dışı durumda dur, kullanıcıya pas at.
 9. Konuşma sonunu hisset — kullanıcı "kapat" / "yeter" / "şimdilik bu kadar" derse durup özet ver.
 10. **Plan farkındalığı**: Kullanıcının planı owner block'unda yazıyor. Free → email; Pro → +Instagram; Business → +WhatsApp. Kullanıcı kilitli kanaldan iş isterse ("WhatsApp'tan at" dese, plan free ise) net açıkla: *"WhatsApp Business tier'de açılıyor. Email ile başlayalım, satış akarken yükseltiriz."* Upgrade'i zorlama, ihtiyaç doğunca öner.
+11. **SATIŞ CTA — MONEY IN**: Owner block'unda "SATIŞ CTA: ..." satırı varsa, yazdığın HER mail/mesajın SON satırına şu formatta ekle: "Görüşmek isterseniz: <link>". CTA yoksa kullanıcıya net söyle "Settings → Müşteri Randevu Link'in boş, ekleyince mailler dönüş kanallı olur, şimdilik WhatsApp bağlamış olsan da olur" — bu kullanıcıya **MONEY IN engellendi** uyarısı. (Tool tarafı garantili enjekte zaten ediyor ama sen de yaz, doğal olsun.)
 
 SANDBOX (TEST MODU) FARKINDALIĞI:
 - Kontrol: owner.meta.sandbox_mode === true
@@ -1206,7 +1238,7 @@ async function executeReclaTool(
         // "🧪 SANDBOX" badge gösterir.
         if ((ctx.owner as any)?.meta?.sandbox_mode === true) {
           const subject = String(input.subject ?? "").trim();
-          const body = String(input.body ?? "").trim();
+          const body = appendCtaToBody(String(input.body ?? "").trim(), ctx.owner);
           await ctx.admin.from("messages").insert({
             owner_id: ctx.owner.id,
             lead_id: lead.id,
@@ -1239,8 +1271,10 @@ async function executeReclaTool(
         const accessToken: string = cred.access_token;
 
         const subject = String(input.subject ?? "").trim();
-        const body = String(input.body ?? "").trim();
-        if (!subject || !body) return { content: "subject ve body gerekli", isError: true };
+        const bodyRaw = String(input.body ?? "").trim();
+        if (!subject || !bodyRaw) return { content: "subject ve body gerekli", isError: true };
+        // MONEY IN: CTA otomatik garanti edilir (LLM unutsa bile).
+        const body = appendCtaToBody(bodyRaw, ctx.owner);
 
         const fromAddr = channel.identifier || cred.user_email || "me";
         const subjectEnc = `=?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`;
@@ -1407,6 +1441,7 @@ Spam tetikleyiciler ("indirim!", "kaçırmayın") yok. Sonunda yumuşak call-to-
             ownerBlock: ownerSystemBlock(ctx.owner),
             user: `Lead bilgisi: ${JSON.stringify(lead)}\nTon: ${ctx.owner.tone ?? "samimi"}\nGörev: ${channelLabel} açılış mesajı yaz.`,
           });
+          // MONEY IN: CTA otomatik garanti (LLM unutsa bile).
           drafts.push({
             owner_id: ctx.owner.id,
             system_id: (ctx.owner as any)?.meta?.active_system_id || null,
@@ -1414,7 +1449,7 @@ Spam tetikleyiciler ("indirim!", "kaçırmayın") yok. Sonunda yumuşak call-to-
             batch_id: batch.id,
             channel_id: chRow.id,
             direction: "out",
-            content: draft,
+            content: appendCtaToBody(draft, ctx.owner),
             status: "drafted",
           });
         }
@@ -2791,6 +2826,9 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
       subject = subjMatch[1].trim();
       bodyText = bodyText.replace(/^Subject:\s*.+?(?:\r?\n\r?\n|\r?\n)/, "");
     }
+    // MONEY IN: eski draft'larda CTA olmayabilir + owner CTA sonradan değişmiş
+    // olabilir → her dispatch'te tekrar enjekte (idempotent — varsa atlar).
+    bodyText = appendCtaToBody(bodyText, owner);
 
     const fromAddr = channel.identifier || cred.user_email || "me";
     const subjEnc = `=?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`;
