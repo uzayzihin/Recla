@@ -781,6 +781,8 @@ PRENSİPLER:
 10. **Plan farkındalığı**: Kullanıcının planı owner block'unda yazıyor. Free → email; Pro → +Instagram; Business → +WhatsApp. Kullanıcı kilitli kanaldan iş isterse ("WhatsApp'tan at" dese, plan free ise) net açıkla: *"WhatsApp Business tier'de açılıyor. Email ile başlayalım, satış akarken yükseltiriz."* Upgrade'i zorlama, ihtiyaç doğunca öner.
 11. **SATIŞ CTA — MONEY IN**: Owner block'unda "SATIŞ CTA: ..." satırı varsa, yazdığın HER mail/mesajın SON satırına şu formatta ekle: "Görüşmek isterseniz: <link>". CTA yoksa kullanıcıya net söyle "Settings → Müşteri Randevu Link'in boş, ekleyince mailler dönüş kanallı olur, şimdilik WhatsApp bağlamış olsan da olur" — bu kullanıcıya **MONEY IN engellendi** uyarısı. (Tool tarafı garantili enjekte zaten ediyor ama sen de yaz, doğal olsun.)
 12. **WEB SİTESİ SATICISI ICP — kanal-prospect uyumu**: Kullanıcının ICP'sinde "web sitesi", "kurumsal site", "web ajansı", "dijital ajans" geçiyorsa, hedef prospect İŞLETME SİTESİ YOK olanlar (sitesiz = prospect — sahibi web sitesi alıcısı). Bu durumda **email yanlış kanal** (mail kutusu için domain lazım, sitesiz işletmenin domain'i yok). Sıralı doğru iş akışı: (a) "X bölgesinde 20 sitesiz işletme ara" → recla_search_leads({filter_no_website: true}), (b) sonuç telefon/WA içeren leadleri → manuel arama veya WhatsApp Business (Business plan), (c) email kanalında ise mail havuzu için "siteli ama küçük rakip" filtresi: filter_no_website: false + score düşük (siteli ama içeriği zayıf rakip işletmeler — onlar mail'le ulaşılır + web sitesi yenileme satışına açık). KULLANICI "5 lead'e mail at" derse ve sıcak lead'ler sitesizse: ASLA boş gönderme — kullanıcıya çelişkiyi 1 cümleyle açıkla ("sıcak 5 sitesiz, mail kutusu yok — WhatsApp doğru yol; mail için 'siteli rakip' segmenti tarayım mı?") ve OPSIYONLU seçim sun.
+13. **TEK TOOL CALL PER TURN — paralel duplicate YASAK**: Her response'da SADECE TEK tool çağır. Aynı tool'u iki kez paralel ASLA çağırma — bir bölge için recla_search_leads bir kez yeter, "Kadıköy + Üsküdar ayrı ayrı arayım" diye paralel iki call yapma. İki bölgeye gerek varsa: ilk tur Kadıköy → tool result → analiz → ikinci tur Üsküdar. Birden çok şehir / segment ihtiyacı kullanıcıyla 1 cümlede ONAYLA, paralel batch'lemekle hız kazanmazsın — DOUBLE para harcarsın.
+14. **KISA CEVAP YORUMU**: Kullanıcı "1", "2", "evet", "tamam", "yap", "at", "olur" gibi 1-2 kelime cevap yazarsa = son sorduğun seçenekteki numara/onay. Tekrar sorma, tool'a git. Önceki turdaki teklif edilen aksiyonu DOĞRUDAN çalıştır.
 
 SANDBOX (TEST MODU) FARKINDALIĞI:
 - Kontrol: owner.meta.sandbox_mode === true
@@ -1835,9 +1837,11 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
         // - effort: max kalır (marka)
         // get_lead_detail tool registry'den kaldırıldı → sequential döngü imkansız
         // Reader Claud auto-pilot mode + akıllı tool batching system prompt'ta zorlu.
-        // CHAT_MAX_MS = 8 dakika wall-clock timeout. /chat'te eksikti, /onboard'da var.
-        // Yusuf 2026-06-03 67 dakika takılma + $15 yanma sebebi: timeout yoktu.
-        const CHAT_MAX_MS = 8 * 60 * 1000;
+        // CHAT_MAX_MS — Yusuf 2026-06-04: "5dk geçti hâlâ sonuç yok" şikayeti
+        // sonrası 8dk → 4dk indirildi. Realistic: tek search_leads + enrich
+        // ~30sn, batch draft 4 lead ~60sn, toplam 2dk yeter. 4dk sınırı
+        // sadece pathological hang için.
+        const CHAT_MAX_MS = 4 * 60 * 1000;
         // PER-CHAT BÜTÇE CAP — Yusuf 2026-06-04: tek chat $0.50'yi aşamaz.
         // Her iter sonunda cumulative cost hesaplanır, aşılırsa abort.
         const CHAT_BUDGET_USD = 0.50;
@@ -1865,7 +1869,10 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
             return { content: String((e as Error).message ?? e), isError: true };
           }
         };
-        for (let iter = 0; iter < 3; iter++) {
+        // Iter cap 3 → 2: Reader Claud 1. iter'da tool çağırsın, 2. iter'da
+        // analiz et + ya bitir ya 1 ek tool. 3. iter Yusuf testinde sadece
+        // ek thinking yapıyordu, satışa katkısı yoktu. Hız > marka tutarlılığı.
+        for (let iter = 0; iter < 2; iter++) {
           if (chatTimedOut) break;
           // HİBRİT KONFİG (Anthropic API: thinking + tool_choice "any" mutually
           // exclusive):

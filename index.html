@@ -12171,6 +12171,13 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     }, 4000);
 
     div._addTask = (id, label) => {
+      // Duplicate guard: aynı tool_use_id için iki kere event gelirse
+      // (server retry / Reader Claud paralel batch) ikinci satır eklenmesin.
+      if (taskEls.has(id)) {
+        liveTaskId = id;
+        phaseEl.textContent = label + '…';
+        return;
+      }
       const row = document.createElement('div');
       row.className = 'rc-progress__task is-live';
       row.innerHTML = `<span class="rc-progress__task-mark">▰</span><span class="rc-progress__task-label">${label.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</span>`;
@@ -12178,7 +12185,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       stream.scrollTop = stream.scrollHeight;
       taskEls.set(id, row);
       liveTaskId = id;
-      // While a tool is running, top phase mirrors the tool label.
       phaseEl.textContent = label + '…';
       _rcUpdateFooter(div, tasksEl, footerEl);
     };
