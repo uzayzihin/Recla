@@ -331,6 +331,46 @@ async function ownerLiveMetrics(admin: any, ownerId: string): Promise<string> {
   }
 }
 
+// Hunter quota + çöp sonuç koruma — Yusuf 2026-06-04 testinde Hunter
+// instagram.com/atenea suarez bug'ı: lead'in "websitesi" sosyal medya
+// linkiyse Hunter o platformu tarayıp rastgele kişi döndürüyor. Sosyal
+// medya / generic platform domain'lerini SKİP et.
+const NON_CORPORATE_DOMAINS = new Set([
+  "instagram.com", "facebook.com", "fb.com", "fb.me",
+  "x.com", "twitter.com", "t.co",
+  "linkedin.com", "lnkd.in",
+  "youtube.com", "youtu.be",
+  "tiktok.com",
+  "wa.me", "whatsapp.com",
+  "telegram.me", "t.me",
+  "pinterest.com", "snapchat.com",
+  "google.com", "goo.gl", "maps.app.goo.gl",
+  "yelp.com", "tripadvisor.com", "foursquare.com",
+  "wix.com", "wixsite.com", "weebly.com", "webnode.com",
+  "blogspot.com", "wordpress.com", "tumblr.com", "medium.com",
+  "shopify.com", "myshopify.com",
+  "github.com", "gitlab.com",
+  "linktr.ee", "beacons.ai", "bio.link",
+  "etsy.com", "amazon.com", "amazon.com.tr",
+  "hepsiburada.com", "n11.com", "trendyol.com", "sahibinden.com", "gittigidiyor.com",
+  "yemeksepeti.com", "getir.com",
+]);
+
+function extractRealCorporateDomain(url: string | null): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url.startsWith("http") ? url : "https://" + url);
+    const host = u.hostname.replace(/^www\./, "").toLowerCase();
+    if (NON_CORPORATE_DOMAINS.has(host)) return null;
+    for (const generic of NON_CORPORATE_DOMAINS) {
+      if (host.endsWith("." + generic)) return null;
+    }
+    if (!host.includes(".")) return null;
+    if (host.length < 4) return null;
+    return host;
+  } catch { return null; }
+}
+
 function ownerSystemBlock(owner: any) {
   const plan = owner?.plan ?? "free";
   const photoLine = owner?.product_photo_url
@@ -740,6 +780,7 @@ PRENSİPLER:
 9. Konuşma sonunu hisset — kullanıcı "kapat" / "yeter" / "şimdilik bu kadar" derse durup özet ver.
 10. **Plan farkındalığı**: Kullanıcının planı owner block'unda yazıyor. Free → email; Pro → +Instagram; Business → +WhatsApp. Kullanıcı kilitli kanaldan iş isterse ("WhatsApp'tan at" dese, plan free ise) net açıkla: *"WhatsApp Business tier'de açılıyor. Email ile başlayalım, satış akarken yükseltiriz."* Upgrade'i zorlama, ihtiyaç doğunca öner.
 11. **SATIŞ CTA — MONEY IN**: Owner block'unda "SATIŞ CTA: ..." satırı varsa, yazdığın HER mail/mesajın SON satırına şu formatta ekle: "Görüşmek isterseniz: <link>". CTA yoksa kullanıcıya net söyle "Settings → Müşteri Randevu Link'in boş, ekleyince mailler dönüş kanallı olur, şimdilik WhatsApp bağlamış olsan da olur" — bu kullanıcıya **MONEY IN engellendi** uyarısı. (Tool tarafı garantili enjekte zaten ediyor ama sen de yaz, doğal olsun.)
+12. **WEB SİTESİ SATICISI ICP — kanal-prospect uyumu**: Kullanıcının ICP'sinde "web sitesi", "kurumsal site", "web ajansı", "dijital ajans" geçiyorsa, hedef prospect İŞLETME SİTESİ YOK olanlar (sitesiz = prospect — sahibi web sitesi alıcısı). Bu durumda **email yanlış kanal** (mail kutusu için domain lazım, sitesiz işletmenin domain'i yok). Sıralı doğru iş akışı: (a) "X bölgesinde 20 sitesiz işletme ara" → recla_search_leads({filter_no_website: true}), (b) sonuç telefon/WA içeren leadleri → manuel arama veya WhatsApp Business (Business plan), (c) email kanalında ise mail havuzu için "siteli ama küçük rakip" filtresi: filter_no_website: false + score düşük (siteli ama içeriği zayıf rakip işletmeler — onlar mail'le ulaşılır + web sitesi yenileme satışına açık). KULLANICI "5 lead'e mail at" derse ve sıcak lead'ler sitesizse: ASLA boş gönderme — kullanıcıya çelişkiyi 1 cümleyle açıkla ("sıcak 5 sitesiz, mail kutusu yok — WhatsApp doğru yol; mail için 'siteli rakip' segmenti tarayım mı?") ve OPSIYONLU seçim sun.
 
 SANDBOX (TEST MODU) FARKINDALIĞI:
 - Kontrol: owner.meta.sandbox_mode === true
@@ -1101,16 +1142,9 @@ async function executeReclaTool(
             enrichSummary = "\n\n⚠️ auto_enrich_emails=true istendi ama Hunter API key bağlı değil — Ayarlar → API Kaynaklarım → Hunter.io.";
           } else {
             const candidates = sorted.filter(l => l.website && !l.email);
-            const extractDomain = (url: string | null): string | null => {
-              if (!url) return null;
-              try {
-                const u = new URL(url.startsWith("http") ? url : "https://" + url);
-                return u.hostname.replace(/^www\./, "");
-              } catch { return null; }
-            };
             const enrichResults = await Promise.all(candidates.map(async (lead) => {
-              const domain = extractDomain(lead.website);
-              if (!domain) return { lead_id: lead.id, business_name: lead.business_name, skipped: "no domain" };
+              const domain = extractRealCorporateDomain(lead.website);
+              if (!domain) return { lead_id: lead.id, business_name: lead.business_name, skipped: "sosyal medya/no corporate domain" };
               try {
                 // 10sn timeout — Hunter yavaş cevap verirse Promise.all bekleyişe takılmasın.
                 const resp = await fetch(`https://api.hunter.io/v2/domain-search?domain=${encodeURIComponent(domain)}&api_key=${encodeURIComponent(hunterKey)}&limit=5`, { signal: AbortSignal.timeout(10_000) });
@@ -1538,18 +1572,11 @@ Spam tetikleyiciler ("indirim!", "kaçırmayın") yok. Sonunda yumuşak call-to-
         if (!leads || leads.length === 0) {
           return { content: "Verilen lead_ids için lead bulunamadı.", isError: true };
         }
-        const extractDomain = (url: string | null): string | null => {
-          if (!url) return null;
-          try {
-            const u = new URL(url.startsWith("http") ? url : "https://" + url);
-            return u.hostname.replace(/^www\./, "");
-          } catch { return null; }
-        };
         // PARALEL Hunter call'ları — Promise.all ile aynı anda.
         const results = await Promise.all((leads as any[]).map(async (lead) => {
           if (lead.email) return { lead_id: lead.id, business_name: lead.business_name, skipped: "already has email", email: lead.email };
-          const domain = extractDomain(lead.website);
-          if (!domain) return { lead_id: lead.id, business_name: lead.business_name, skipped: "no website" };
+          const domain = extractRealCorporateDomain(lead.website);
+          if (!domain) return { lead_id: lead.id, business_name: lead.business_name, skipped: "kurumsal domain yok (sosyal medya/marketplace)" };
           try {
             const resp = await fetch(`https://api.hunter.io/v2/domain-search?domain=${encodeURIComponent(domain)}&api_key=${encodeURIComponent(hunterKey)}&limit=5`, {
               method: "GET",
