@@ -1911,47 +1911,79 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
 
           let turnText = "";
           let turnThinking = "";
+          // Stream sırasında running usage track — abort olsa bile partial
+          // cost DB'ye yazılabilsin (Yusuf 2026-06-04: "Anthropic console'da
+          // gerçek yangın, DB'de $0 görünüyor" bug'ı).
+          let partialUsage: any = null;
+          let savedTurnRow = false;
+          const saveTurnRow = async (usage: any, contentSoFar: string, thinkingSoFar: string, toolUses: any[] | null) => {
+            if (savedTurnRow) return;
+            savedTurnRow = true;
+            const u = usage ? usageWithCost(usage) : null;
+            try {
+              await admin.from("chat_messages").insert({
+                owner_id: owner.id,
+                session_id: sessionId,
+                role: "assistant",
+                content: contentSoFar || null,
+                tool_use: toolUses && toolUses.length > 0 ? toolUses : null,
+                thinking: thinkingSoFar || null,
+                usage: u,
+              });
+              if (u?.cost_usd) chatCumulativeCost += u.cost_usd;
+            } catch (_) { /* DB error, log atla */ }
+          };
 
-          for await (const event of claudeStream as any) {
-            if (event.type === "content_block_start") {
-              const block = event.content_block;
-              if (block.type === "text") send("text_start", {});
-              else if (block.type === "thinking") send("thinking_start", {});
-              else if (block.type === "tool_use" || block.type === "server_tool_use") {
-                send("tool_use_start", { id: block.id, name: block.name });
-              }
-            } else if (event.type === "content_block_delta") {
-              const delta = event.delta;
-              if (delta.type === "text_delta") {
-                turnText += delta.text;
-                send("text", { delta: delta.text });
-              } else if (delta.type === "thinking_delta") {
-                turnThinking += delta.thinking;
-                send("thinking", { delta: delta.thinking });
+          try {
+            for await (const event of claudeStream as any) {
+              if (event.type === "message_start" && event.message?.usage) {
+                // input_tokens hemen bilinir → partial usage başlat
+                partialUsage = { ...event.message.usage };
+              } else if (event.type === "message_delta" && event.usage) {
+                // output_tokens cumulative her delta'da güncellenir
+                partialUsage = { ...(partialUsage || {}), ...event.usage };
+              } else if (event.type === "content_block_start") {
+                const block = event.content_block;
+                if (block.type === "text") send("text_start", {});
+                else if (block.type === "thinking") send("thinking_start", {});
+                else if (block.type === "tool_use" || block.type === "server_tool_use") {
+                  send("tool_use_start", { id: block.id, name: block.name });
+                }
+              } else if (event.type === "content_block_delta") {
+                const delta = event.delta;
+                if (delta.type === "text_delta") {
+                  turnText += delta.text;
+                  send("text", { delta: delta.text });
+                } else if (delta.type === "thinking_delta") {
+                  turnThinking += delta.thinking;
+                  send("thinking", { delta: delta.thinking });
+                }
               }
             }
+          } catch (streamErr) {
+            // Stream abort / error → partial usage'ı DB'ye yaz, sonra üst catch'e bırak
+            await saveTurnRow(partialUsage, turnText, turnThinking, null);
+            throw streamErr;
           }
 
           const finalMessage = await claudeStream.finalMessage();
           const assistantBlocks = finalMessage.content;
 
           const realToolUses = assistantBlocks.filter((b: any) => b.type === "tool_use");
-          const turnUsage = usageWithCost((finalMessage as any).usage);
-          await admin.from("chat_messages").insert({
-            owner_id: owner.id,
-            session_id: sessionId,
-            role: "assistant",
-            content: turnText || null,
-            tool_use: realToolUses.length > 0
-              ? realToolUses.map((b: any) => ({ id: b.id, name: b.name, input: b.input }))
-              : null,
-            thinking: turnThinking || null,
-            usage: turnUsage,
-          });
+          const turnUsage = (finalMessage as any).usage ?? partialUsage;
+          await saveTurnRow(
+            turnUsage,
+            turnText,
+            turnThinking,
+            realToolUses.length > 0 ? realToolUses.map((b: any) => ({ id: b.id, name: b.name, input: b.input })) : null,
+          );
+          // saveTurnRow chatCumulativeCost'u zaten artırdı; aşağıdaki eski
+          // cost_update + cap check'in cost'u 2x sayması için temizle
+          const turnUsageWithCost = turnUsage ? usageWithCost(turnUsage) : null;
 
           // PER-CHAT BÜTÇE CAP — Yusuf 2026-06-04: tek chat $0.50'yi aşamaz.
-          chatCumulativeCost += (turnUsage?.cost_usd ?? 0);
-          send("cost_update", { iter, total_usd: chatCumulativeCost, this_turn: turnUsage?.cost_usd ?? 0 });
+          // chatCumulativeCost saveTurnRow içinde zaten arttı; tekrar artırma.
+          send("cost_update", { iter, total_usd: chatCumulativeCost, this_turn: turnUsageWithCost?.cost_usd ?? 0 });
           if (chatCumulativeCost >= CHAT_BUDGET_USD) {
             send("cap_hit", {
               kind: "chat",
