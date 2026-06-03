@@ -1775,12 +1775,19 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
         // get_lead_detail tool registry'den kaldırıldı → sequential döngü imkansız
         // Reader Claud auto-pilot mode + akıllı tool batching system prompt'ta zorlu.
         for (let iter = 0; iter < 3; iter++) {
+          // İlk iter'da tool_choice "any" — Reader Claud thinking'de takılmaz,
+          // bir tool çağırmak ZORUNDA. Sonraki iter'larda "auto" (Reader Claud
+          // karar verir: end_turn ya da yeni tool).
+          // Bu Anthropic API limit'i (thinking budget direkt cap'lenmiyor)
+          // pratik çözümü.
+          const toolChoice = iter === 0 ? { type: "any" } : { type: "auto" };
           const claudeStream = (anthropic as any).messages.stream({
             model: "claude-opus-4-8",
             max_tokens: 64000,
             // Opus 4.8 yalnızca "adaptive" thinking type destekliyor
             thinking: { type: "adaptive", display: "summarized" },
             output_config: { effort: "max" },
+            tool_choice: toolChoice,
             system: [
               { type: "text", text: chatSystem, cache_control: { type: "ephemeral" } },
               { type: "text", text: ownerSystemBlock(owner), cache_control: { type: "ephemeral" } },
