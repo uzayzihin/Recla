@@ -12687,6 +12687,19 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     // Reader Claud'un sorduğu son tasklist'in current sorusunu tikle.
     try { advanceLatestTasklist(text); } catch (_) {}
     renderQueue(); // header skip butonunu göster
+    // DUPLICATE SEND GUARD — Yusuf 2026-06-03: aynı mesajı 4 kez yanlışlıkla
+    // gönderdi (cevap beklemediği için tıkrar tıkladı) → 4× Claude API call =
+    // $$$ boşa. Streaming aktifken submit'i blokla.
+    if (window._reclaStreamActive) {
+      console.warn('[recla] streaming aktif — duplicate send engellendi');
+      return;
+    }
+    window._reclaStreamActive = true;
+
+    // Send butonunu disable et — kullanıcı görsel feedback alsın
+    const sendBtnEl = document.getElementById('composerSend');
+    if (sendBtnEl) { sendBtnEl.disabled = true; sendBtnEl.style.opacity = '0.5'; }
+
     appendBubble('user', text);
     lastUserText = text; // Remember for retry-after-error
     try { window._reclaPushHistory?.(text); } catch (_) {}
@@ -12924,6 +12937,10 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       }
     } finally {
       window._reclaActiveAbort = null;
+      // Duplicate send guard temizle + button enable
+      window._reclaStreamActive = false;
+      const sendBtnEl2 = document.getElementById('composerSend');
+      if (sendBtnEl2) { sendBtnEl2.disabled = false; sendBtnEl2.style.opacity = '1'; }
       busy = false;
       delete sendBtn.dataset.mode;
       // Placeholder'ı geri yükle — onboard mode'sa farklı, değilse
