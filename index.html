@@ -12951,14 +12951,34 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       } else {
         try { window._reclaRotatePlaceholder?.(true); } catch (_) {}
       }
-      // Queue'da mesaj varsa en eskisini otomatik gönder (FIFO).
+      // QUEUE AUTO-RESUBMIT KALDIRILDI (Yusuf 2026-06-03 $15 yanma sebebi):
+      // Yusuf Reader Claud cevap vermeden 4 mesaj yazınca, eskiden buradan
+      // arka arkaya otomatik tetikleniyordu → 4× $3-4 = $15.
+      // Şimdi: queue'daki mesajları manuel onay olmadan göndermez.
+      // Kullanıcı queue içindekileri açıkça tıkladığında gönderir.
       if (messageQueue.length > 0) {
-        const next = messageQueue.shift();
         renderQueue();
-        setTimeout(() => send(next.text), 80);
-      } else {
-        input.focus();
+        // Manuel onay banner'ı
+        try {
+          const note = document.createElement('div');
+          note.className = 'rc-bub rc-a';
+          note.style.cssText = 'background:color-mix(in srgb,#f4a93d 14%,var(--bg));border:1px solid color-mix(in srgb,#f4a93d 50%,transparent);padding:10px 14px;border-radius:10px;margin:8px 0;font:500 13px/1.4 Inter,sans-serif';
+          note.innerHTML = `⏳ ${messageQueue.length} mesajın kuyrukta bekliyor. <button id="rc-queue-send-next" style="margin-left:8px;padding:4px 10px;border-radius:99px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;font-size:12px;cursor:pointer">Sıradakini gönder</button> <button id="rc-queue-clear" style="margin-left:4px;padding:4px 10px;border-radius:99px;border:1px solid var(--hairline);background:transparent;color:var(--muted);font-size:12px;cursor:pointer">Hepsini sil</button>`;
+          stream.appendChild(note);
+          note.querySelector('#rc-queue-send-next').addEventListener('click', () => {
+            const next = messageQueue.shift();
+            renderQueue();
+            note.remove();
+            if (next) send(next.text);
+          });
+          note.querySelector('#rc-queue-clear').addEventListener('click', () => {
+            messageQueue.length = 0;
+            renderQueue();
+            note.remove();
+          });
+        } catch (_) {}
       }
+      input.focus();
     }
   }
 

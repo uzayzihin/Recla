@@ -576,7 +576,7 @@ ADIM 2 — ÇAĞIR: Kullanıcı onay verirse ("evet", "at", "gönder", "tamam", 
 ⚠️ YARIDA KALMAK YASAK (KRİTİK):
 Cevabını ASLA "kontrol ediyorum:", "bakıyorum:", "araştırıyorum:", "şimdi şunu yapıyorum:" gibi yarı cümleyle bitirme. Bunlar tool çağrısı vaat eden cümleler — vaat ettiysen **TOOL'U HEMEN ÇAĞIR**. Cevap yazısı tool sonucundan SONRA gelir, öncesinde değil.
 - ❌ "Mail durumunu kontrol ediyorum:" + STOP (kullanıcı bekleyip kalır)
-- ✅ Tool: recla_get_lead_detail → sonuç al → cevap "Mail durumu şu: ..."
+- ✅ Tool: recla_get_leads → sonuç al → cevap "Mail durumu şu: ..."
 - ❌ "Şimdi Hunter ile mail bulayım:" + STOP
 - ✅ Tool: hunter call → mail bul → cevap "5 lead'in maili bulundu: ..."
 Bu çift dipli kural: hem yarıda kalma, hem tool call vaat etme + yapma. Kullanıcının "devam et" yazmak zorunda kalması Recla UX bug'ıdır.
@@ -687,7 +687,7 @@ ZORUNLU ORKESTRASYON KURALLARI:
 - Tek tool call'da hem lead hem filter hem mail döner — ekstra tool YAPMAYACAKSIN
 
 **get_lead_detail DÖNGÜSÜ YASAK**:
-- 5 lead için 5 ayrı recla_get_lead_detail çağrısı YAPMAYACAKSIN
+- Lead başına ayrı detay çağrısı YAPMAYACAKSIN (artık böyle bir tool YOK — sadece recla_get_leads + recla_search_leads var)
 - Yerine recla_get_leads tek SQL query ile filtreli liste al (status, segment, min_score)
 - Veya recla_search_leads sonucu zaten 5 lead + detay döner — tekrar lookup yapma
 
@@ -706,7 +706,7 @@ CEPHANELİĞİN:
 - web_search: Internet araştırması (sektör trendi, rakip analizi, "tavukçu pazarlama 2026 trendleri" gibi sorular)
 - recla_search_leads: Kullanıcının ICP'sine yeni lead bul (Google Places API). **AKILLI PARAMETRELERİ KULLAN**: filter_no_website, filter_min_rating, filter_min_reviews, auto_enrich_emails. Sonuçtan sonra OTOMATİK olarak "Şu en iyi 10'una mail draft çıkartıyorum, onay?" diye teklif et — kullanıcının senden istemesini bekleme. Lead bulundu = satışa giriş kapısı, hemen ilerle.
 - recla_get_leads: Lead havuzundan filtreli liste al (status, segment, min skor)
-- recla_get_lead_detail: Tek lead'in tam profili + son 10 mesajı
+- (NOT: tek lead detayı tool'u kaldırıldı — recla_search_leads + recla_get_leads sonuçları zaten lead detay döner)
 - recla_enrich_emails: **HUNTER.IO İLE TOPLU MAİL ZENGİNLEŞTİRME**. lead_ids: ["uuid1", "uuid2", ...] verirsen PARALEL Hunter call yapar — sequential değil. Her lead için website→domain→Hunter /domain-search→en yüksek confidence email→leads.email'e yazar. KULLAN: lead arama sonrası mail eksik olan lead'leri (website var, email null) bu tool'a topluca ver — 5 lead = ~3-5 saniye (paralel). ASLA sequential get_lead_detail döngüsü yapma, ASLA info@/iletisim@ pattern dene (bounce'a yol açar). Hunter quota: her lead 1 query (Free 50/ay).
 - recla_draft_reply: Bir lead'in son inbound'una otomatik cevap draft'la (GÖNDERMEZ — sadece text döner)
 - recla_send_batch: Çok lead'e draft mesaj üret + 360dialog ile yolla (SAHİBİN ONAYI ŞART — çağırmadan önce sor)
@@ -1121,7 +1121,8 @@ async function executeReclaTool(
               const domain = extractDomain(lead.website);
               if (!domain) return { lead_id: lead.id, business_name: lead.business_name, skipped: "no domain" };
               try {
-                const resp = await fetch(`https://api.hunter.io/v2/domain-search?domain=${encodeURIComponent(domain)}&api_key=${encodeURIComponent(hunterKey)}&limit=5`);
+                // 10sn timeout — Hunter yavaş cevap verirse Promise.all bekleyişe takılmasın.
+                const resp = await fetch(`https://api.hunter.io/v2/domain-search?domain=${encodeURIComponent(domain)}&api_key=${encodeURIComponent(hunterKey)}&limit=5`, { signal: AbortSignal.timeout(10_000) });
                 if (!resp.ok) return { lead_id: lead.id, business_name: lead.business_name, error: `Hunter ${resp.status}` };
                 const data = await resp.json();
                 const emails: any[] = data?.data?.emails ?? [];
@@ -1559,6 +1560,7 @@ Spam tetikleyiciler ("indirim!", "kaçırmayın") yok. Sonunda yumuşak call-to-
             const resp = await fetch(`https://api.hunter.io/v2/domain-search?domain=${encodeURIComponent(domain)}&api_key=${encodeURIComponent(hunterKey)}&limit=5`, {
               method: "GET",
               headers: { Accept: "application/json" },
+              signal: AbortSignal.timeout(10_000), // 10sn timeout
             });
             if (!resp.ok) {
               return { lead_id: lead.id, business_name: lead.business_name, error: `Hunter ${resp.status}` };
@@ -1774,6 +1776,15 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
         // - effort: max kalır (marka)
         // get_lead_detail tool registry'den kaldırıldı → sequential döngü imkansız
         // Reader Claud auto-pilot mode + akıllı tool batching system prompt'ta zorlu.
+        // CHAT_MAX_MS = 8 dakika wall-clock timeout. /chat'te eksikti, /onboard'da var.
+        // Yusuf 2026-06-03 67 dakika takılma + $15 yanma sebebi: timeout yoktu.
+        const CHAT_MAX_MS = 8 * 60 * 1000;
+        const chatAbort = new AbortController();
+        let chatTimedOut = false;
+        const chatTimer = setTimeout(() => {
+          chatTimedOut = true;
+          chatAbort.abort();
+        }, CHAT_MAX_MS);
         for (let iter = 0; iter < 3; iter++) {
           // HİBRİT KONFİG (Anthropic API: thinking + tool_choice "any" mutually
           // exclusive):
@@ -1804,7 +1815,11 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
             streamConfig.thinking = { type: "adaptive", display: "summarized" };
             streamConfig.tool_choice = { type: "auto" };
           }
-          const claudeStream = (anthropic as any).messages.stream(streamConfig);
+          // KRİTİK: signal: chatAbort.signal Anthropic SDK'ya verir → kullanıcı
+          // İptal'e basınca veya 8dk timeout'a takılınca Anthropic billing durdurur.
+          // Eskiden bağlı değildi → Yusuf İptal'e basınca frontend kesiyor
+          // ama Anthropic devam ediyordu (zombi stream).
+          const claudeStream = (anthropic as any).messages.stream(streamConfig, { signal: chatAbort.signal });
 
           let turnText = "";
           let turnThinking = "";
@@ -1900,11 +1915,21 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           }
         }
       } catch (e) {
-        send("error", { message: String((e as Error).message ?? e) });
+        if (chatTimedOut) {
+          send("error", { message: "Süre limiti (8dk) aşıldı — Reader Claud cevabını tamamlayamadı. Yeni komut atın veya soruyu sadeleştirin." });
+        } else {
+          send("error", { message: String((e as Error).message ?? e) });
+        }
       } finally {
+        clearTimeout(chatTimer);
         send("close", {});
         controller.close();
       }
+    },
+    cancel() {
+      // Client (frontend) fetch'i abort ettiğinde tetiklenir → Anthropic SDK'yı da kes
+      clearTimeout(chatTimer);
+      chatAbort.abort();
     },
   });
 
