@@ -1638,6 +1638,32 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
   // Aktivite ping (fire-and-forget)
   admin.from("owners").update({ last_active_at: new Date().toISOString() }).eq("id", owner.id).then(() => {}, () => {});
 
+  // GÜNLÜK BÜTÇE CAP — Yusuf 2026-06-04: somut para güvencesi.
+  // Owner son 24 saatte $5'tan fazla harcadıysa yeni chat reddedilir.
+  // DB'deki chat_messages.usage.cost_usd toplamına bakar.
+  const DAILY_BUDGET_USD = 5.00;
+  try {
+    const { data: budgetRow } = await admin.rpc("get_owner_daily_cost", { p_owner_id: owner.id }).single();
+    const spentToday = (budgetRow as any)?.total_cost_usd ?? 0;
+    if (spentToday >= DAILY_BUDGET_USD) {
+      return err(`Günlük Anthropic bütçesi (${DAILY_BUDGET_USD}$) aşıldı: bugün $${spentToday.toFixed(2)} harcandı. 24 saat sonra reset olur. Cap admin'den ayarlanabilir.`, 429);
+    }
+  } catch (_) {
+    // RPC yoksa raw query
+    try {
+      const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+      const { data: msgs } = await admin
+        .from("chat_messages")
+        .select("usage")
+        .eq("owner_id", owner.id)
+        .gte("created_at", dayAgo);
+      const spent = (msgs ?? []).reduce((sum: number, m: any) => sum + (m.usage?.cost_usd ?? 0), 0);
+      if (spent >= DAILY_BUDGET_USD) {
+        return err(`Günlük Anthropic bütçesi (${DAILY_BUDGET_USD}$) aşıldı: bugün $${spent.toFixed(2)} harcandı.`, 429);
+      }
+    } catch (_) {}
+  }
+
   const n8nBase: string | null = (body?.n8n_base as string | undefined) ?? Deno.env.get("N8N_WEBHOOK_BASE") ?? null;
 
   // Resolve the active chat session. If the client didn't pass one,
@@ -1738,6 +1764,10 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
         // CHAT_MAX_MS = 8 dakika wall-clock timeout. /chat'te eksikti, /onboard'da var.
         // Yusuf 2026-06-03 67 dakika takılma + $15 yanma sebebi: timeout yoktu.
         const CHAT_MAX_MS = 8 * 60 * 1000;
+        // PER-CHAT BÜTÇE CAP — Yusuf 2026-06-04: tek chat $0.50'yi aşamaz.
+        // Her iter sonunda cumulative cost hesaplanır, aşılırsa abort.
+        const CHAT_BUDGET_USD = 0.50;
+        let chatCumulativeCost = 0;
         const chatAbort = new AbortController();
         let chatTimedOut = false;
         const chatTimer = setTimeout(() => {
@@ -1807,6 +1837,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           const assistantBlocks = finalMessage.content;
 
           const realToolUses = assistantBlocks.filter((b: any) => b.type === "tool_use");
+          const turnUsage = usageWithCost((finalMessage as any).usage);
           await admin.from("chat_messages").insert({
             owner_id: owner.id,
             session_id: sessionId,
@@ -1816,8 +1847,17 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
               ? realToolUses.map((b: any) => ({ id: b.id, name: b.name, input: b.input }))
               : null,
             thinking: turnThinking || null,
-            usage: usageWithCost((finalMessage as any).usage),
+            usage: turnUsage,
           });
+
+          // PER-CHAT BÜTÇE CAP — Yusuf 2026-06-04: tek chat $0.50'yi aşamaz.
+          chatCumulativeCost += (turnUsage?.cost_usd ?? 0);
+          send("cost_update", { iter, total_usd: chatCumulativeCost, this_turn: turnUsage?.cost_usd ?? 0 });
+          if (chatCumulativeCost >= CHAT_BUDGET_USD) {
+            send("error", { message: `Bu chat için bütçe cap'i ($${CHAT_BUDGET_USD}) aşıldı: $${chatCumulativeCost.toFixed(3)}. Yeni sohbet aç veya soruyu sadeleştir.` });
+            chatAbort.abort();
+            break;
+          }
 
           messages.push({ role: "assistant", content: assistantBlocks });
 
