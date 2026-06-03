@@ -1031,6 +1031,9 @@ async function executeReclaTool(
         const textQuery = city ? `${segment} ${city}` : segment;
         let placesResp: Response;
         try {
+          // 20sn timeout — Google yavaş cevap verirse tool hang etmesin,
+          // chatAbort.signal'in tetiklenmesini bekleyemez (tool execution
+          // signal'ı dinlemiyor). Bu hardcoded guard ile garanti durdurma.
           placesResp = await fetch("https://places.googleapis.com/v1/places:searchText", {
             method: "POST",
             headers: {
@@ -1044,6 +1047,7 @@ async function executeReclaTool(
               regionCode: "TR",
               pageSize: limit,
             }),
+            signal: AbortSignal.timeout(20_000),
           });
         } catch (e) {
           return { content: `Places API çağrısı başarısız: ${String((e as Error).message)}`, isError: true };
@@ -1844,7 +1848,25 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           chatTimedOut = true;
           chatAbort.abort();
         }, CHAT_MAX_MS);
+        // Tool execution timeout wrapper — tool kodu chatAbort.signal'ı
+        // dinlemiyor (DB call'lar, fetch'ler izole). Bu yüzden Promise.race
+        // ile 90sn hard cap. Tool 90sn'de bitmezse hata döner, döngü devam eder.
+        const runToolWithTimeout = async (name: string, input: any) => {
+          const TOOL_MAX_MS = 90_000;
+          const timeoutPromise = new Promise<{ content: string; isError: boolean }>((_, reject) =>
+            setTimeout(() => reject(new Error(`tool ${name} 90sn'de bitmedi — atlandı`)), TOOL_MAX_MS),
+          );
+          try {
+            return await Promise.race([
+              executeReclaTool(name, input, { admin, owner, n8nBase, lookupCounters }),
+              timeoutPromise,
+            ]);
+          } catch (e) {
+            return { content: String((e as Error).message ?? e), isError: true };
+          }
+        };
         for (let iter = 0; iter < 3; iter++) {
+          if (chatTimedOut) break;
           // HİBRİT KONFİG (Anthropic API: thinking + tool_choice "any" mutually
           // exclusive):
           // - İlk iter: thinking YOK + tool_choice "any" → Reader Claud zorla
@@ -1950,10 +1972,11 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
             const toolResultsBlocks: any[] = [];
             const toolResultsForDb: any[] = [];
             for (const block of assistantBlocks as any[]) {
+              if (chatTimedOut) break;
               if (block.type !== "tool_use") continue;
               if (block.name === "web_search") continue; // server-side, already executed
               send("tool_running", { id: block.id, name: block.name, input: block.input });
-              const result = await executeReclaTool(block.name, block.input, { admin, owner, n8nBase, lookupCounters });
+              const result = await runToolWithTimeout(block.name, block.input);
               send("tool_result", {
                 id: block.id,
                 name: block.name,
