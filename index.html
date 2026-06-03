@@ -9214,6 +9214,46 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               stream.appendChild(sb);
             }
 
+            // MONEY-IN-BLOCKER: Gmail bağlı değilse büyük CTA banner.
+            // Yusuf 2026-06-04: "kod yazmadan cevap verme" → kullanıcıya
+            // "Settings'ten bağla" demek yerine ana ekrana büyük blocker.
+            try {
+              const sbCh = window.RECLA?.supabase;
+              const { data: chRows } = await sbCh.from('channels')
+                .select('type, status, active, credentials').eq('owner_id', owner.id);
+              const emailCh = (chRows || []).find(c => c.type === 'email');
+              const gmailBound = !!(emailCh && emailCh.status === 'connected'
+                && emailCh.active && emailCh.credentials && emailCh.credentials.access_token);
+              if (!gmailBound) {
+                const blocker = document.createElement('div');
+                blocker.className = 'rc-mailgate';
+                blocker.style.cssText = 'margin:0 0 14px;padding:16px 18px;border-radius:14px;background:linear-gradient(135deg,#fff4e6,#ffd8a8);border:2px solid #f5a02b;display:flex;flex-direction:column;gap:12px';
+                blocker.innerHTML = `
+                  <div style="font:600 15px/1.35 'Inter',sans-serif;color:#5a3a1a">
+                    ✉️ Mail kanalın yok — Reader Claud mail atamaz
+                  </div>
+                  <div style="font:400 13px/1.5 'Inter',sans-serif;color:#5a3a1a">
+                    Lead bulup mail atmak için <b>Gmail</b> bağlaman lazım. 1 click + Google izni → bitti. Recla mail'leri senin Sent klasöründe görünür.
+                  </div>
+                  <button type="button" id="rc-mailgate-btn" style="align-self:flex-start;padding:11px 22px;border-radius:999px;border:none;background:#C85A3A;color:#fff;font:600 14px/1 'Inter',sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(200,90,58,0.3)">
+                    🟢 Gmail ile bağla (5 saniye)
+                  </button>
+                `;
+                stream.appendChild(blocker);
+                const gateBtn = blocker.querySelector('#rc-mailgate-btn');
+                gateBtn?.addEventListener('click', async () => {
+                  gateBtn.disabled = true; gateBtn.textContent = 'Yönlendiriliyor…';
+                  try {
+                    const newMeta = Object.assign({}, owner.meta || {}, { mail_channel: 'user_gmail_oauth' });
+                    await sbCh.from('owners').update({ meta: newMeta }).eq('id', owner.id);
+                  } catch (_) {}
+                  if (typeof window.connectChannel === 'function') {
+                    window.connectChannel('email');
+                  }
+                });
+              }
+            } catch (_) { /* sessiz */ }
+
             // Onboarding checklist — kullanıcı plan onayladıktan sonra
             // "sıradaki adım ne" karışmasın diye küçük progress kartı.
             // Adımlar: email kanal bağla → ilk lead ara → ilk batch onayla.
