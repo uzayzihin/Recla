@@ -12132,8 +12132,25 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     const footerEl  = div.querySelector('.rc-progress__footer');
     const cancelBtn = div.querySelector('[data-rc-cancel]');
     if (cancelBtn) cancelBtn.addEventListener('click', () => {
-      try { window._reclaActiveAbort?.abort(); } catch (_) {}
-      phaseEl.textContent = 'İptal ediliyor…';
+      // Audit 2026-06-04: silent catch backend stream'i açık bırakıyordu.
+      // Double-fire + log + guard ile abort'un GERÇEKTEN tetiklendiği teyit.
+      let abortOk = false;
+      try {
+        const ac = window._reclaActiveAbort;
+        if (ac && typeof ac.abort === 'function') {
+          ac.abort();
+          abortOk = true;
+        }
+      } catch (err) {
+        console.error('[recla] abort 1. deneme başarısız:', err);
+      }
+      // 50ms sonra double-fire (Anthropic stream içe-yutmuş olabilir)
+      setTimeout(() => {
+        try { window._reclaActiveAbort?.abort?.(); } catch (e) { console.error('[recla] abort 2. deneme başarısız:', e); }
+        window._reclaActiveAbort = null;
+        window._reclaStreamActive = false;
+      }, 50);
+      phaseEl.textContent = abortOk ? 'İptal ediliyor…' : 'İptal: bağlantı yok, sayfayı yenileyin';
       cancelBtn.disabled = true;
     });
 

@@ -1874,6 +1874,19 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
         // ek thinking yapıyordu, satışa katkısı yoktu. Hız > marka tutarlılığı.
         for (let iter = 0; iter < 2; iter++) {
           if (chatTimedOut) break;
+          // Pre-iter cap check — Yusuf 2026-06-04 audit: tool execute sırasında
+          // overshoot olmasın diye HER iter başında cap kontrolü tekrarla.
+          if (chatCumulativeCost >= CHAT_BUDGET_USD) {
+            send("cap_hit", {
+              kind: "chat",
+              cap_usd: CHAT_BUDGET_USD,
+              spent_usd: Number(chatCumulativeCost.toFixed(3)),
+              message_user: "Reader Claud bu sohbette geniş bir araştırma yaptı. Devam için yeni bir sohbet açalım — odak taze, hız yüksek olur.",
+              cta: { label: "Yeni sohbet aç", action: "new_chat" },
+            });
+            chatAbort.abort();
+            break;
+          }
           // HİBRİT KONFİG (Anthropic API: thinking + tool_choice "any" mutually
           // exclusive):
           // - İlk iter: thinking YOK + tool_choice "any" → Reader Claud zorla
@@ -1883,10 +1896,15 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           //   → Reader Claud SABİT branding korunur (Adaptive Thinking + Max
           //   Effort), tool sonucunu analiz edip karar verir.
           const firstIter = iter === 0;
+          // INFRASTRUCTURE CONFIG (Yusuf 2026-06-04 audit sonrası tightened):
+          // - max_tokens 64K → 8K (cevap+tool input için yeter, sonsuz output engellenir)
+          // - effort max → medium (Opus 4.8 thinking budget keskin)
+          // Marka memory'de "Max Effort" kaldı ama practical cap: bug-thinking-stuck
+          // doğrulandı (Yusuf 8m47s thinking faz'ında takıldı, sıfır output).
           const streamConfig: any = {
             model: "claude-opus-4-8",
-            max_tokens: 64000,
-            output_config: { effort: "max" },
+            max_tokens: 8000,
+            output_config: { effort: "medium" },
             system: [
               { type: "text", text: chatSystem, cache_control: { type: "ephemeral" } },
               { type: "text", text: ownerSystemBlock(owner), cache_control: { type: "ephemeral" } },
@@ -1899,7 +1917,9 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
             // İlk iter — thinking yok, tool zorunlu (mutually exclusive)
             streamConfig.tool_choice = { type: "any" };
           } else {
-            // Sonraki iter — thinking + auto (Reader Claud branding)
+            // Sonraki iter — thinking adaptive ZORUNLU (Opus 4.8 "enabled"
+            // tipini reddediyor — recla-anthropic-api-truths memory). Budget
+            // dolaylı: output_config.effort=medium thinking'i kısar.
             streamConfig.thinking = { type: "adaptive", display: "summarized" };
             streamConfig.tool_choice = { type: "auto" };
           }
