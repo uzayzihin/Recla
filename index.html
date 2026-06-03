@@ -9318,13 +9318,21 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                         }
                       })();
                     } else if (step === 'lead') {
+                      // Tek tık → composer dolar + submit auto-fire. Yusuf
+                      // Enter'a basmasın diye.
                       composer.value = icpSnippet2 ? `${icpSnippet2} segmentinde 10 yeni lead ara` : 'Yeni lead ara';
                       composer.focus();
                       composer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      const frm1 = document.getElementById('rc-comp');
+                      setTimeout(() => frm1?.dispatchEvent(new Event('submit', { cancelable: true })), 80);
                     } else if (step === 'batch') {
+                      // Tek tık → composer dolar + submit auto-fire. Reader Claud
+                      // ANINDA batch hazırlamaya başlasın, Yusuf onay kuyruğunu görsün.
                       composer.value = "En sıcak 5 lead'e email taslağı çıkar, onaya bırak.";
                       composer.focus();
                       composer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      const frm2 = document.getElementById('rc-comp');
+                      setTimeout(() => frm2?.dispatchEvent(new Event('submit', { cancelable: true })), 80);
                     }
                   });
                 });
