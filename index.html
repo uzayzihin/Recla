@@ -12887,30 +12887,12 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                   }
                 }
               } catch (_) { /* render fail — sessizce geç */ }
-              // SAFETY NET — Reader Claud yarıda kaldıysa otomatik continuation.
-              // "Mail durumunu kontrol ediyorum:" gibi tool-call vaat eden ama
-              // tool'u çağırmadan biten cevaplar için kullanıcı "devam et"
-              // yazmak zorunda kalmasın. Auto-resume 1.5sn sonra.
-              try {
-                if (currentAssistantBub) {
-                  const raw2 = (currentAssistantBub.dataset.raw || currentAssistantBub.textContent || '').trim();
-                  const halfwayPhrases = /(kontrol ediyorum|bakıyorum|araştırıyorum|inceliyorum|deniyorum|şimdi şunu yapıyorum|format düzeltme|parse edeyim|şu an arıyorum|şu an çağırıyorum|şimdi hunter|tool[\'']u çağırıyorum)\s*[:…\.]+\s*$/i.test(raw2);
-                  const justColon = /[:…]\s*$/.test(raw2) && raw2.length > 20 && !/^.{0,60}$/.test(raw2);
-                  const noActionCard = !currentAssistantBub.querySelector('.rc-bub__action-card');
-                  if ((halfwayPhrases || justColon) && noActionCard) {
-                    // Soft auto-continue — kullanıcı görür/beğenmezse iptal eder.
-                    setTimeout(() => {
-                      const inp = document.getElementById('composerInput');
-                      const frm = document.getElementById('rc-comp');
-                      if (!inp || !frm) return;
-                      // Mevcut composer doluysa override etme — kullanıcı yazıyor olabilir
-                      if ((inp.value || '').trim().length > 0) return;
-                      inp.value = 'devam et — tool çağrısı yarım kaldı, çağrıyı tamamla ve sonucu ver.';
-                      frm.dispatchEvent(new Event('submit', { cancelable: true }));
-                    }, 1500);
-                  }
-                }
-              } catch (_) {}
+              // SAFETY NET — DEVRE DIŞI 2026-06-03 (infinite loop riski).
+              // Reader Claud yarıda kalıp auto-continuation tetikleniyordu,
+              // ama Reader Claud yine yarıda kalıyor → döngü → 67 dakika
+              // boyunca para yanmasına sebep oldu. Yarıda kalma problemi
+              // backend (system prompt + tool registry) tarafında çözülecek.
+              // Kullanıcı şu an "devam et" manuel yazıyor — daha güvenli.
               currentAssistantBub = null;
               window.setReclaGlyphMode?.('idle');
               break;

@@ -777,15 +777,12 @@ const reclaTools: any[] = [
       },
     },
   },
-  {
-    name: "recla_get_lead_detail",
-    description: "Tek bir lead'in tüm bilgisi + son 10 mesaj (in + out).",
-    input_schema: {
-      type: "object",
-      properties: { lead_id: { type: "string" } },
-      required: ["lead_id"],
-    },
-  },
+  // NOT: recla_get_lead_detail tool registry'sinden ÇIKARILDI 2026-06-03.
+  // Sebep: Reader Claud sürekli sequential döngüye giriyordu (5+ lead için
+  // 5+ ayrı call → 36-67 dakika thinking + Anthropic harcaması). Hardcoded
+  // counter limit (3+) yetmedi — Reader Claud thinking phase'inde takılıyor.
+  // Çözüm: tool'u tamamen kaldır. Reader Claud lead detayını recla_search_leads
+  // sonucundan veya recla_get_leads filtreli query ile alır (toplu, SQL).
   {
     name: "recla_draft_reply",
     description: "Bir lead'in son inbound mesajına Claude ile cevap draft'lar. GÖNDERMEZ — sadece metin döner. Onayı alıp recla_send_reply ile gönder.",
