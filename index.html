@@ -3016,7 +3016,11 @@ async function loadSessionIntoHome(sessionId){
         // bubble'larına action butonları ekle (refresh sonrası kayboluyordu).
         try {
           const rawText = (b.dataset.raw || cw.textContent || '').trim();
-          const isApprovalAsk = /(atay[ıia]y[ıi]m|atayım|atalım|göndereyim|gönderelim|gönder[ıie]?y?i?m|onaylar mısın|onayl[ıia]yor musun|tamam mı|hazır mı|onay bekliyorum|onayını|"evet"|hemen (atıyorum|gönderiyorum)|bas (yeter|geçer)|onay (gerek|şart)|onayla[mr]?\s*mı)/i.test(rawText);
+          // Yeni geniş pattern (v331+): generic 1. tekil iyelik fiilleri +
+          // spesifik kelime listesi. Eski "atayım/göndereyim/tamam mı"
+          // dar pattern artık eksik kalıyordu.
+          const isApprovalAsk = /[a-zçğıöşü]+(ay[ıi]m|ey[ıi]m|al[ıi]m|el[ıi]m|y[ıi]m|tay[ıi]m|teyim)\s+m[ıiuü]\??/i.test(rawText)
+            || /(atay[ıia]y[ıi]m|atayım|atalım|göndereyim|gönderelim|gönder[ıie]?y?i?m|onaylar mısın|onayl[ıia]yor musun|tamam mı|hazır mı|onay bekliyorum|onayını|"evet"|hemen (atıyorum|gönderiyorum)|bas (yeter|geçer)|onay (gerek|şart)|onayla[mr]?\s*mı|çıkartayım|çekeyim|hazırlayayım|yapayım|edeyim|deneyeyim|deneyim|kurayım|tasarlayayım|açayım|başlatayım|bulayım)/i.test(rawText);
           if (isApprovalAsk && !cw.querySelector('.rc-bub__action-card')) {
             const card = document.createElement('div');
             card.className = 'rc-bub__action-card';
