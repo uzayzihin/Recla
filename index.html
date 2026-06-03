@@ -12851,7 +12851,11 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               try {
                 if (currentAssistantBub) {
                   const raw = (currentAssistantBub.dataset.raw || currentAssistantBub.textContent || '').trim();
-                  const isApprovalAsk = /(atay[ıia]y[ıi]m|atayım|atalım|göndereyim|gönderelim|gönder[ıie]?y?i?m|onaylar mısın|onayl[ıia]yor musun|tamam mı|hazır mı|onay bekliyorum|onayını|"evet"|hemen (atıyorum|gönderiyorum)|bas (yeter|geçer)|onay (gerek|şart)|onayla[mr]?\s*mı)/i.test(raw);
+                  // 1. tekil iyelik soru fiilleri (atayım mı / çıkartayım mı /
+                  // çekeyim mi / hazırlayayım mı / yapayım mı / vs) → onay sorusu.
+                  // Eski dar pattern + geniş regex hibrit.
+                  const isApprovalAsk = /[a-zçğıöşü]+(ay[ıi]m|ey[ıi]m|al[ıi]m|el[ıi]m|y[ıi]m|tay[ıi]m|teyim)\s+m[ıiuü]\??/i.test(raw)
+                    || /(atay[ıia]y[ıi]m|atayım|atalım|göndereyim|gönderelim|gönder[ıie]?y?i?m|onaylar mısın|onayl[ıia]yor musun|tamam mı|hazır mı|onay bekliyorum|onayını|"evet"|hemen (atıyorum|gönderiyorum)|bas (yeter|geçer)|onay (gerek|şart)|onayla[mr]?\s*mı|çıkartayım|çekeyim|hazırlayayım|yapayım|edeyim|deneyeyim|deneyim|kurayım|tasarlayayım|açayım|başlatayım|bulayım)/i.test(raw);
                   const alreadyHasCard = currentAssistantBub.querySelector('.rc-bub__action-card');
                   if (isApprovalAsk && !alreadyHasCard) {
                     const card = document.createElement('div');
