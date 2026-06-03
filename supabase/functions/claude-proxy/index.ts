@@ -1642,11 +1642,19 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
   // Owner son 24 saatte $5'tan fazla harcadıysa yeni chat reddedilir.
   // DB'deki chat_messages.usage.cost_usd toplamına bakar.
   const DAILY_BUDGET_USD = 5.00;
+  const dailyCapBody = (spent: number) => JSON.stringify({
+    error: "daily_cap_hit",
+    cap_kind: "daily",
+    cap_usd: DAILY_BUDGET_USD,
+    spent_usd: Number(spent.toFixed(3)),
+    message_user: "Reader Claud bugünlük çalışmasını tamamladı. Yarın taze enerjiyle devam edecek — sohbet geçmişi kayıtlı, istediğin zaman dönebilirsin.",
+    cta: { label: "Bugünkü işleri gör", route: "/raporlar" },
+  });
   try {
     const { data: budgetRow } = await admin.rpc("get_owner_daily_cost", { p_owner_id: owner.id }).single();
     const spentToday = (budgetRow as any)?.total_cost_usd ?? 0;
     if (spentToday >= DAILY_BUDGET_USD) {
-      return err(`Günlük Anthropic bütçesi (${DAILY_BUDGET_USD}$) aşıldı: bugün $${spentToday.toFixed(2)} harcandı. 24 saat sonra reset olur. Cap admin'den ayarlanabilir.`, 429);
+      return new Response(dailyCapBody(spentToday), { status: 429, headers: { "content-type": "application/json", "access-control-allow-origin": "*" } });
     }
   } catch (_) {
     // RPC yoksa raw query
@@ -1659,7 +1667,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
         .gte("created_at", dayAgo);
       const spent = (msgs ?? []).reduce((sum: number, m: any) => sum + (m.usage?.cost_usd ?? 0), 0);
       if (spent >= DAILY_BUDGET_USD) {
-        return err(`Günlük Anthropic bütçesi (${DAILY_BUDGET_USD}$) aşıldı: bugün $${spent.toFixed(2)} harcandı.`, 429);
+        return new Response(dailyCapBody(spent), { status: 429, headers: { "content-type": "application/json", "access-control-allow-origin": "*" } });
       }
     } catch (_) {}
   }
@@ -1854,7 +1862,13 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           chatCumulativeCost += (turnUsage?.cost_usd ?? 0);
           send("cost_update", { iter, total_usd: chatCumulativeCost, this_turn: turnUsage?.cost_usd ?? 0 });
           if (chatCumulativeCost >= CHAT_BUDGET_USD) {
-            send("error", { message: `Bu chat için bütçe cap'i ($${CHAT_BUDGET_USD}) aşıldı: $${chatCumulativeCost.toFixed(3)}. Yeni sohbet aç veya soruyu sadeleştir.` });
+            send("cap_hit", {
+              kind: "chat",
+              cap_usd: CHAT_BUDGET_USD,
+              spent_usd: Number(chatCumulativeCost.toFixed(3)),
+              message_user: "Reader Claud bu sohbette geniş bir araştırma yaptı. Devam için yeni bir sohbet açalım — odak taze, hız yüksek olur.",
+              cta: { label: "Yeni sohbet aç", action: "new_chat" },
+            });
             chatAbort.abort();
             break;
           }
@@ -1915,7 +1929,12 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
         }
       } catch (e) {
         if (chatTimedOut) {
-          send("error", { message: "Süre limiti (8dk) aşıldı — Reader Claud cevabını tamamlayamadı. Yeni komut atın veya soruyu sadeleştirin." });
+          send("cap_hit", {
+            kind: "timeout",
+            cap_seconds: 480,
+            message_user: "Reader Claud bu işi 8 dakikada tamamlayamadı. Yeni bir sohbette tek başlığa odaklanırsak çok daha hızlı sonuç alırız.",
+            cta: { label: "Yeni sohbet aç", action: "new_chat" },
+          });
         } else {
           send("error", { message: String((e as Error).message ?? e) });
         }
@@ -4340,6 +4359,37 @@ Deno.serve(async (req) => {
       }
 
       return json({ channels: reach, generated_at: new Date().toISOString() });
+    }
+
+    // /owner/usage-today — Reader Claud bugün kullanılan kapasite (0-100%)
+    // Kullanıcıya $ rakamı GÖSTERME — dostane "kapasite" metafor:
+    //   spent_usd / DAILY_BUDGET_USD * 100 = pct
+    // Settings sayfası bu endpoint'i çağırır, bar gösterir.
+    if (path === "owner" && segments[1] === "usage-today") {
+      if (!authHeader) return err("missing authorization", 401);
+      const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : authHeader;
+      const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+        global: { headers: { Authorization: `Bearer ${token}` } },
+      });
+      const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
+      if (userErr || !user) return err("invalid auth", 401);
+      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const { data: o } = await admin.from("owners").select("id").eq("auth_user_id", user.id).single();
+      if (!o) return err("owner not found", 404);
+      const DAILY_BUDGET_USD = 5.00;
+      const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+      const { data: msgs } = await admin
+        .from("chat_messages")
+        .select("usage")
+        .eq("owner_id", o.id)
+        .gte("created_at", dayAgo);
+      const spent = (msgs ?? []).reduce((sum: number, m: any) => sum + (m.usage?.cost_usd ?? 0), 0);
+      const pct = Math.min(100, Math.round((spent / DAILY_BUDGET_USD) * 100));
+      const remainingHours = 24; // rolling 24h, dolaylı yeniler
+      // Kullanıcı-dostu label: <30% taze, 30-70% aktif, 70-95% yoğun, 95%+ tamam
+      const status = pct < 30 ? "fresh" : pct < 70 ? "active" : pct < 95 ? "busy" : "full";
+      const label = status === "fresh" ? "Taze enerji" : status === "active" ? "Aktif çalışıyor" : status === "busy" ? "Yoğun gün" : "Dinleniyor";
+      return json({ pct, status, label, generated_at: new Date().toISOString() });
     }
 
     // /owner/wa-link-code — kullanıcı WhatsApp ile Reader Claud bağlama

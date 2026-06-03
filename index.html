@@ -6834,6 +6834,22 @@ async function showSettingsSheet(){
       </div>
     </div>
 
+    <!-- Reader Claud Kapasitesi — bugünkü kullanım barı.
+         $ rakamı YOK — kullanıcı dostu metafor (taze/aktif/yoğun/dinleniyor). -->
+    <div class="rc-set__group" id="rc-capacity-group">
+      <div class="rc-set__group-title">⚡ Reader Claud Kapasitesi</div>
+      <div class="rc-set__hint" style="margin-bottom:10px">Reader Claud her gün belli bir araştırma kapasitesi kullanır. Dolduğunda 24 saatte tazelenir — sohbet geçmişi her zaman kayıtlı.</div>
+      <div id="rc-capacity-widget" style="padding:12px 14px;border-radius:12px;background:var(--card,#fff);border:1px solid var(--line,#e7dccb)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span id="rc-cap-label" style="font-weight:500;font-size:14px;color:var(--ink,#1a1714)">Yükleniyor…</span>
+          <span id="rc-cap-pct" style="font-size:13px;color:var(--muted,#6e655d)"></span>
+        </div>
+        <div style="height:8px;border-radius:999px;background:var(--line,#e7dccb);overflow:hidden">
+          <div id="rc-cap-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#83c882,#C85A3A);transition:width 400ms ease"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- API Kaynaklarım — BYO key bağlama (Google Places + Hunter.io).
          Yusuf identity Google'a hiç temas etmesin, her kullanıcı kendi key'i. -->
     <div class="rc-set__group" id="rc-api-keys-group">
@@ -7244,6 +7260,30 @@ async function showSettingsSheet(){
     } catch (e) {
       const list = body.querySelector('#rc-reach-list');
       if (list) list.innerHTML = `<div class="rc-rep__empty">Reach yüklenemedi.</div>`;
+    }
+  })();
+
+  // Reader Claud Kapasitesi widget — bugünkü kullanım barı.
+  // $ rakamı GÖSTERME, friendly "kapasite" metafor.
+  (async () => {
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      const supaUrl = localStorage.getItem('recla.supabase_url');
+      const supaKey = localStorage.getItem('recla.supabase_anon_key');
+      const resp = await fetch(`${supaUrl.replace(/\/$/,'')}/functions/v1/claude-proxy/owner/usage-today`, {
+        headers: { 'Authorization': `Bearer ${session.access_token}`, 'apikey': supaKey },
+      });
+      if (!resp.ok) throw new Error('usage fetch failed');
+      const d = await resp.json();
+      const labelEl = body.querySelector('#rc-cap-label');
+      const pctEl = body.querySelector('#rc-cap-pct');
+      const barEl = body.querySelector('#rc-cap-bar');
+      if (labelEl) labelEl.textContent = d.label || 'Taze enerji';
+      if (pctEl) pctEl.textContent = `%${d.pct}`;
+      if (barEl) barEl.style.width = `${d.pct}%`;
+    } catch (e) {
+      const labelEl = body.querySelector('#rc-cap-label');
+      if (labelEl) labelEl.textContent = 'Kapasite okunamadı';
     }
   })();
 
@@ -8896,12 +8936,20 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       if (ownerErr) { console.warn('[recla] owner fetch', ownerErr.message); return; }
 
       if (!owner) {
+        // YENİ KULLANICI SEED — boş bırak, Reader Claud onboarding wizard'ı
+        // ICP'yi soracak. Eskiden hardcoded "Recla + İstanbul tavukçuları"
+        // ile geliyordu → yeni KOBİ default Recla profile görüyor, güven
+        // kaybı yaşıyordu (audit 2026-06-04).
+        // business_name varsa email local part (yusuf@x.com → "Yusuf")
+        // yoksa "İşletme" (Reader Claud sonra düzeltir)
+        const emailLocal = (session.user.email || '').split('@')[0];
+        const displayName = emailLocal ? emailLocal.charAt(0).toUpperCase() + emailLocal.slice(1).toLowerCase() : 'İşletme';
         const seed = {
           auth_user_id: session.user.id,
-          business_name: window.CONFIG.BUSINESS_NAME,
-          city: window.CONFIG.CITY,
-          icp: "İstanbul tavukçuları (lokanta, döner, ızgara, fast-food)",
-          package_summary: (window.CONFIG.CATALOG || []).map(c => c.name).join(' + '),
+          business_name: displayName,
+          city: null, // Reader Claud onboarding'de soracak
+          icp: '', // boş → Reader Claud "ne satıyorsun?" diye başlatır
+          package_summary: null,
           tone: 'samimi-profesyonel',
           language: 'tr',
         };
@@ -12517,6 +12565,45 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     stream.scrollTop = stream.scrollHeight;
   }
 
+  // Reader Claud kapasite/süre sınırına vardığında — teknik error değil,
+  // kullanıcıya yumuşak rehberlik. CTA tıklanırsa yeni sohbet açar veya
+  // verilen route'a navigate eder. Para/teknik dil YOK.
+  function appendCapBanner(payload) {
+    const div = document.createElement('div');
+    div.className = 'rc-cap-banner';
+    div.style.cssText = 'margin:14px 0;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#fff4e6,#fde8d0);border:1px solid #f0d6ad;color:#5a3a1a;font-size:14px;line-height:1.5;display:flex;flex-direction:column;gap:10px';
+    const msg = document.createElement('div');
+    msg.textContent = payload?.message_user || 'Reader Claud şu an dinleniyor — biraz sonra devam edebiliriz.';
+    div.appendChild(msg);
+    const cta = payload?.cta;
+    if (cta && cta.label) {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = cta.label;
+      btn.style.cssText = 'padding:8px 16px;border-radius:999px;border:none;background:#C85A3A;color:#fff;font-weight:500;font-size:13px;cursor:pointer';
+      btn.addEventListener('click', () => {
+        if (cta.action === 'new_chat') {
+          if (typeof window.setReclaSessionId === 'function') window.setReclaSessionId(null);
+          if (stream) stream.innerHTML = '';
+          div.remove();
+          const inp = document.getElementById('composerInput');
+          if (inp) inp.focus();
+        } else if (cta.route && typeof window.Recla?.navigate === 'function') {
+          window.Recla.navigate(cta.route);
+        } else if (cta.route) {
+          history.pushState({}, '', cta.route);
+          window.dispatchEvent(new PopStateEvent('popstate'));
+        }
+      });
+      row.appendChild(btn);
+      div.appendChild(row);
+    }
+    stream.appendChild(div);
+    stream.scrollTop = stream.scrollHeight;
+  }
+
   let busy = false;
   // Reader Claud sarsılmaz — çalışırken bile kullanıcı mesaj yazabilir.
   // Busy iken submit → queue'ya eklenir. Cevap biter bitmez en eski
@@ -12745,6 +12832,17 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       if (echoSession && typeof setReclaSessionId === 'function') setReclaSessionId(echoSession);
       if (!resp.ok) {
         const errText = await resp.text();
+        // 429 + daily_cap_hit → JSON cap payload. Kullanıcı dostu banner göster.
+        if (resp.status === 429) {
+          try {
+            const j = JSON.parse(errText);
+            if (j && j.error === 'daily_cap_hit') {
+              dropProgressPanel(false);
+              appendCapBanner(j);
+              return;
+            }
+          } catch (_) { /* JSON değilse aşağı düş */ }
+        }
         throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 200)}`);
       }
       if (!resp.body) throw new Error('SSE stream yok');
@@ -12922,6 +13020,12 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               appendError(data.message || 'Bilinmeyen hata');
               window.setReclaGlyphMode?.('error');
               setTimeout(() => window.setReclaGlyphMode?.('idle'), 3500);
+              break;
+            case 'cap_hit':
+              dropProgressPanel(false);
+              appendCapBanner(data);
+              currentAssistantBub = null;
+              window.setReclaGlyphMode?.('idle');
               break;
             case 'close':
               break;
