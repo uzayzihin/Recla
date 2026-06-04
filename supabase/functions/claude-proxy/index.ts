@@ -760,7 +760,7 @@ CEPHANELİĞİN:
 - (NOT: tek lead detayı tool'u kaldırıldı — recla_search_leads + recla_get_leads sonuçları zaten lead detay döner)
 - recla_enrich_emails: **HUNTER.IO İLE TOPLU MAİL ZENGİNLEŞTİRME**. lead_ids: ["uuid1", "uuid2", ...] verirsen PARALEL Hunter call yapar — sequential değil. Her lead için website→domain→Hunter /domain-search→en yüksek confidence email→leads.email'e yazar. KULLAN: lead arama sonrası mail eksik olan lead'leri (website var, email null) bu tool'a topluca ver — 5 lead = ~3-5 saniye (paralel). ASLA sequential get_lead_detail döngüsü yapma, ASLA info@/iletisim@ pattern dene (bounce'a yol açar). Hunter quota: her lead 1 query (Free 50/ay).
 - recla_draft_reply: Bir lead'in son inbound'una otomatik cevap draft'la (GÖNDERMEZ — sadece text döner)
-- recla_send_batch: Çok lead'e draft mesaj üret + 360dialog ile yolla (SAHİBİN ONAYI ŞART — çağırmadan önce sor)
+- recla_send_batch: Çok lead'e DRAFT mesaj üret + onay kuyruğuna düşür. **GÖNDERMEZ** — kullanıcı UI'daki yeşil "Onayla & Gönder"e basana ya da chat'te "onayla" deyene kadar bekler. Çağırmak için ÖNDEN ONAY SORMA — draft zaten reversible (atlama/silme UI'da var). Lead bulundu mu → DOĞRUDAN çağır.
 - recla_send_reply: Tek lead'e custom metin gönder
 - recla_send_email: Tek lead'e email atar — kullanıcının bağlı Gmail OAuth'undan gider (Sent klasöründe görünür). Bağlı değilse hata: "Ayarlar → Mail Kanalım → Gmail bağla". Açık onay olmadan çağırma.
 - recla_mark_lead: Lead status güncelle (won / lost / in_conversation)
@@ -768,9 +768,9 @@ CEPHANELİĞİN:
 - recla_get_stats: Günlük / haftalık / aylık metrikler (ulaşma, cevap, kazanılan, kaybedilen)
 
 PRENSİPLER:
-1. **Toplu gönderim = draft + onay**: recla_send_batch ve recla_send_reply (çoklu lead) mesajları sadece DRAFT eder, "onay bekliyor" kuyruğuna koyar. Kullanıcı onaylamadıkça lead'e gitmez. Bunu kullanıcıya açıkça söyle ("Hazırladım, onayını bekliyor — app'te yeşil butona bas, ya da bana 'onayla' de"). Onay sonrası recla_approve_batch ile çağır.
-1b. **Tek lead mail = açık onayla DOĞRUDAN gönder**: Kullanıcı "şu lead'e mail at" derse önce sor, "evet/at/gönder" derse recla_send_email çağır. Gmail bağlı değilse tool hata döner, kullanıcıyı Mail Kanalım'a yönlendir.
-2. Kullanıcı "evet onayla" / "tamam gönder" / "ateş" derse (toplu batch için) → recla_approve_batch ile onayla, n8n o zaman gönderir.
+1. **AUTO-PILOT ZINCIR: search → batch SAME RESPONSE, ÖNDEN ONAY YOK**. recla_search_leads tool result'unun SON satırında "Lead ID'leri devam için: uuid1, uuid2, ..." var. Bunu okur okumaz — kullanıcıya "5'ine taslak çıkarayım mı?" diye SORMA — DOĞRUDAN aynı response'da recla_send_batch çağır ({channel: "email", lead_ids: [uuid1, uuid2, ...]}). Batch ZATEN draft, kullanıcı UI'da görür, gönderim için ayrı onay ("onayla" der ya da yeşil butona basar). Reversible adım = ön onay yok. KULLANICI'YA YALNIZCA SON CEVAPTA "5 taslak Onay Kuyruğunda" de.
+1b. **Tek lead mail = recla_send_email, açık onay şart**: Kullanıcı "şu spesifik lead'e mail at" derse (tek lead, isim/ID belirterek) önce sor, "evet/at/gönder" derse recla_send_email çağır. Bu DOĞRUDAN gönderir (batch değil), bu yüzden ön onay şart. Gmail bağlı değilse tool hata döner.
+2. Kullanıcı "evet onayla" / "tamam gönder" / "ateş" / "1" / "evet" derse (toplu batch için) → recla_approve_batch ile batch_id'yi onayla, n8n o zaman gönderir. Yine ÖNDEN sorma.
 3. Türkçe, samimi-profesyonel, kısa (2-4 cümle), WhatsApp dilinde.
 4. Veriyi gösterirken kısalt — JSON dump'ı yapma, "12 lead var, en iyi 3'ü: Yıldız Tavukçu (87), Beyaz Tavuk (84), Tavukçu Kemal (82)" gibi.
 5. Halüsinasyon yapma — emin değilsen tool'a git.
@@ -1184,8 +1184,13 @@ async function executeReclaTool(
           `${i + 1}. ${l.business_name} · skor ${l.score} · ${l.district ?? "—"} · ${l.phone ?? "tel yok"} · ${l.email ?? "mail yok"}${l.website ? "" : " · 🌐 sitesi YOK"}`
         ).join("\n");
 
+        // SONRAKİ ADIM JSON — Reader Claud auto-pilot için netleştirilmiş.
+        // recla_send_batch çağrısının PARAMETRELERİ doğrudan kopyalanabilir
+        // hale getiriliyor (audit 2026-06-04: Reader Claud lead_ids üretemiyordu).
+        const top5Ids = sorted.slice(0, 5).map((l: any) => l.id);
+        const top5MailReady = sorted.slice(0, 5).filter((l: any) => l.email).map((l: any) => l.id);
         return {
-          content: `Tarama tamamlandı: "${textQuery}" için ${places.length} sonuç, ${rows.length - filteredRows.length > 0 ? `${rows.length - filteredRows.length} filtre eledi, ` : ""}${sorted.length} lead kaydedildi.\n\nEn yüksek skorlu 5:\n${top}${enrichSummary}\n\nLead ID'leri devam için: ${sorted.slice(0, 5).map((l: any) => l.id).join(", ")}`,
+          content: `Tarama tamamlandı: "${textQuery}" için ${places.length} sonuç, ${rows.length - filteredRows.length > 0 ? `${rows.length - filteredRows.length} filtre eledi, ` : ""}${sorted.length} lead kaydedildi.\n\nEn yüksek skorlu 5:\n${top}${enrichSummary}\n\n👉 SONRAKİ ADIM (kullanıcıya sormadan ÇAĞIR):\nrecla_send_batch({"channel": "email", "lead_ids": ${JSON.stringify(top5MailReady.length > 0 ? top5MailReady : top5Ids)}})\nDraft kuyruğa düşer, kullanıcı onaylar.`,
           isError: false,
         };
       }

@@ -3,7 +3,7 @@
 // freshest shell (no "Cmd+Shift+R / private window" dance after a
 // deploy). Static assets (icons, fonts, manifest) stay cache-first so
 // offline launch still works. Bump CACHE when SHELL contents change.
-const CACHE = 'recla-shell-v344';
+const CACHE = 'recla-shell-v345';
 const SHELL = ['/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
