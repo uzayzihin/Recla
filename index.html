@@ -2831,28 +2831,7 @@ function applySystem(id){
   // v1: hero top line is always "Recla" (Sistemler locked, system suffix won't show).
   // v1.5+ will dynamically inject sys.suffix per active system.
   const heroName = document.getElementById("rc-hero-name");
-  if (heroName) {
-    heroName.textContent = "Recla";
-    // Hero logo (Recla) tıklanabilir → ana sayfa. Yusuf 2026-06-05:
-    // desktop'ta ana sayfaya ulaşacak hiç tuş yoktu.
-    if (!heroName.dataset.clickBound) {
-      heroName.dataset.clickBound = '1';
-      heroName.style.cursor = 'pointer';
-      heroName.setAttribute('role', 'button');
-      heroName.setAttribute('tabindex', '0');
-      heroName.title = 'Ana sayfa';
-      const goHome = () => {
-        if (window.Recla && typeof window.Recla.navigate === 'function') {
-          window.Recla.navigate('/');
-        } else {
-          history.pushState({}, '', '/');
-          window.dispatchEvent(new PopStateEvent('popstate'));
-        }
-      };
-      heroName.addEventListener('click', goHome);
-      heroName.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHome(); } });
-    }
-  }
+  if (heroName) heroName.textContent = "Recla";
   // Drawer pill — v1 shows lock; v1.5+ will surface sys.suffix.
   const pill = document.getElementById("rc-d-system-pill");
   if (pill) pill.textContent = "🔒";
@@ -11068,15 +11047,9 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
           if (sheet) sheet.hidden = false;
         }
       } else if (target === 'home') {
-        // Drawer "Recla" → ANA SAYFA (Yusuf 2026-06-05: önceki davranış
-        // sohbet listesini açıyordu, kullanıcı ana sayfaya dönemiyordu).
-        // Sohbet listesi için ayrı link var: "Reader Claud" (target=robots).
-        if (window.Recla && typeof window.Recla.navigate === 'function') {
-          window.Recla.navigate('/');
-        } else {
-          history.pushState({}, '', '/');
-          window.dispatchEvent(new PopStateEvent('popstate'));
-        }
+        // Drawer "Recla" → Chats list (Claude.ai iPhone pattern).
+        // Owner picks a past session or taps "+ Yeni sohbet" → home loads.
+        if (typeof window.showScreen === 'function') window.showScreen('chats');
       } else if (target === 'raporlar') {
         showReportsSheet();
       } else if (target === 'robots') {
