@@ -1,9 +1,6 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
-  "rewrites": [
-    { "source": "/((?!sw\\.js|manifest\\.webmanifest|icon\\.svg|favicon\\..*|assets/.*).*)", "destination": "/index.html" }
-  ],
   "headers": [
     {
       "source": "/sw.js",
