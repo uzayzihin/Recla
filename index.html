@@ -3950,18 +3950,17 @@ function _reclaOpenSheet(title, contentHtml, opts){
     } catch (_) {}
   };
   wrap.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", close));
-  // ESC handler leak fix: sheet close() çağrıldığında MUTLAKA removeEventListener
-  // tetiklensin. Önceki versiyon: kullanıcı ESC dışında bir yolla kapatırsa
-  // (X buton / backdrop) listener kalıyordu → 10 sheet sonra 10 ESC handler.
-  const escHandler = (e) => { if (e.key === "Escape") close(); };
+  // ESC handler — pasif self-cleanup. Sheet DOM'dan kaldırıldıktan sonra
+  // bir sonraki tuş tetiklendiğinde handler kendini siler. 'close'u reassign
+  // ETMİYORUZ (v347 bug'ı: const close → TypeError readonly, sheet açılamıyordu).
+  const escHandler = (e) => {
+    if (!wrap.isConnected) {
+      document.removeEventListener("keydown", escHandler);
+      return;
+    }
+    if (e.key === "Escape") close();
+  };
   document.addEventListener("keydown", escHandler);
-  const origClose = close;
-  close = () => { document.removeEventListener("keydown", escHandler); origClose(); };
-  // close() referansı her yere yayılmadan önce update et
-  wrap.querySelectorAll("[data-close]").forEach(el => {
-    el.removeEventListener("click", origClose);
-    el.addEventListener("click", close);
-  });
   if(opts?.onMount) opts.onMount(wrap);
   try {
     if (kind) {
