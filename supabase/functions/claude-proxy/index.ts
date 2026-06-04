@@ -3263,22 +3263,36 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
         await sendWhatsApp(senderClean, "Bu kod süresi doldu (10dk). Yeni kod üret.");
         return json({ ok: true, wa_link: "code_expired" });
       }
-      // Başka owner aynı telefonla bağlıysa eski bağlantıyı kopar
+      // KRİTİK RACE FIX: kodu önce ATOMİK olarak claim et (CAS pattern).
+      // İki kullanıcı aynı kodu paralel kullanırsa, sadece ilki succeed eder.
+      const claimedAt = new Date().toISOString();
+      const { data: claimed } = await admin.from("wa_link_codes")
+        .update({ used_at: claimedAt, used_by_phone: senderClean })
+        .eq("code", code)
+        .is("used_at", null)
+        .select("owner_id")
+        .maybeSingle();
+      if (!claimed) {
+        await sendWhatsApp(senderClean, "Bu kod yarış kaybetti — başkası kullandı. Yeni kod üret.");
+        return json({ ok: true, wa_link: "code_race_lost" });
+      }
+      // Şimdi sahibi güvenli — eski WA bağlantısını kopar, yenisini set et
       await admin.from("owners")
         .update({ whatsapp_phone: null })
         .eq("whatsapp_phone", senderClean);
       const { error: updErr } = await admin.from("owners")
         .update({ whatsapp_phone: senderClean })
-        .eq("id", row.owner_id);
+        .eq("id", claimed.owner_id);
       if (updErr) {
+        // Rollback: kodu unclaim et ki kullanıcı yeniden denesin
+        await admin.from("wa_link_codes")
+          .update({ used_at: null, used_by_phone: null })
+          .eq("code", code);
         await sendWhatsApp(senderClean, "Bağlama hata verdi. Birkaç dakika sonra dene.");
         return err(`owner update failed: ${updErr.message}`, 500);
       }
-      await admin.from("wa_link_codes")
-        .update({ used_at: new Date().toISOString(), used_by_phone: senderClean })
-        .eq("code", code);
       await sendWhatsApp(senderClean, "✓ Bağlandı. Reader Claud burada — bu sohbet artık recla.app hesabınla aynı. Sor: 'kaç lead var?', 'son rapor', 'planı göster'.");
-      return json({ ok: true, wa_link: "bound", owner_id: row.owner_id });
+      return json({ ok: true, wa_link: "bound", owner_id: claimed.owner_id });
     }
 
     const { data: ownerByWa } = await admin
@@ -3814,6 +3828,11 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
         .from("upgrade_requests").select("id, owner_id, target_plan, status")
         .eq("id", request_id).maybeSingle();
       if (!reqRow) return err("request not found", 404);
+      // Enum validate — target_plan only 'free','pro','business' (defense in depth)
+      const VALID_PLANS = new Set(["free", "pro", "business"]);
+      if (action === "approve" && !VALID_PLANS.has(reqRow.target_plan)) {
+        return err(`geçersiz target_plan: ${reqRow.target_plan}`, 400);
+      }
 
       if (action === "approve") {
         await admin.from("owners").update({ plan: reqRow.target_plan }).eq("id", reqRow.owner_id);

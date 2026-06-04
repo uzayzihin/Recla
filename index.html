@@ -3950,7 +3950,18 @@ function _reclaOpenSheet(title, contentHtml, opts){
     } catch (_) {}
   };
   wrap.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", close));
-  document.addEventListener("keydown", function esc(e){ if(e.key === "Escape"){ close(); document.removeEventListener("keydown", esc); } });
+  // ESC handler leak fix: sheet close() çağrıldığında MUTLAKA removeEventListener
+  // tetiklensin. Önceki versiyon: kullanıcı ESC dışında bir yolla kapatırsa
+  // (X buton / backdrop) listener kalıyordu → 10 sheet sonra 10 ESC handler.
+  const escHandler = (e) => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", escHandler);
+  const origClose = close;
+  close = () => { document.removeEventListener("keydown", escHandler); origClose(); };
+  // close() referansı her yere yayılmadan önce update et
+  wrap.querySelectorAll("[data-close]").forEach(el => {
+    el.removeEventListener("click", origClose);
+    el.addEventListener("click", close);
+  });
   if(opts?.onMount) opts.onMount(wrap);
   try {
     if (kind) {
@@ -5287,9 +5298,14 @@ async function showCustomersSheet(opts){
       });
     });
     // Reader Claud tavsiyesi — backend /lead-tip cache'li çağrı
+    // Audit fix: fetchTip in-flight guard (kullanıcı 'Yenile'ye 10 kez basarsa
+    // 10 paralel API call — API spam + Anthropic burn). Tek concurrent call.
+    let _tipInFlight = false;
     async function fetchTip(force) {
+      if (_tipInFlight) return;
+      _tipInFlight = true;
       const slot = body.querySelector('[data-tip-slot]');
-      if (!slot) return;
+      if (!slot) { _tipInFlight = false; return; }
       slot.innerHTML = '<span class="rc-ld__tip-icon">🧠</span> <span class="rc-ld__tip-load">Reader Claud düşünüyor…</span>';
       try {
         const { data: { session } } = await sb.auth.getSession();
@@ -5313,6 +5329,8 @@ async function showCustomersSheet(opts){
         const safeMsg = String(err?.message || err || 'bilinmiyor').replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'})[c]).slice(0, 200);
         slot.innerHTML = `<button class="rc-ld__tip-gen" data-tip-gen type="button">🧠 Tavsiye alınamadı: ${safeMsg}</button>`;
         slot.querySelector('[data-tip-gen]')?.addEventListener('click', () => fetchTip(true));
+      } finally {
+        _tipInFlight = false;
       }
     }
     function pushTipToChat() {
@@ -13163,12 +13181,20 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       }
     } finally {
       window._reclaActiveAbort = null;
-      // Duplicate send guard temizle + button enable
+      // Duplicate send guard temizle + button enable.
+      // Audit fix: önceki kodda sendBtn (closure) vs sendBtnEl (fresh query)
+      // ayrı referanslardı → DOM reflow olduysa dataset.mode silinmeyebiliyor,
+      // button kilitli kalabiliyordu. Şimdi tek fresh query, dataset hem orig
+      // hem fresh üzerinden temizleniyor.
       window._reclaStreamActive = false;
-      const sendBtnEl2 = document.getElementById('composerSend');
-      if (sendBtnEl2) { sendBtnEl2.disabled = false; sendBtnEl2.style.opacity = '1'; }
+      const freshSendBtn = document.getElementById('composerSend');
+      if (freshSendBtn) {
+        freshSendBtn.disabled = false;
+        freshSendBtn.style.opacity = '1';
+        delete freshSendBtn.dataset.mode;
+      }
+      try { delete sendBtn.dataset.mode; } catch (_) {}
       busy = false;
-      delete sendBtn.dataset.mode;
       // Placeholder'ı geri yükle — onboard mode'sa farklı, değilse
       // dinamik rotation tetikle.
       const _needsOnbAfter = !!(R.owner && (!R.owner.icp || String(R.owner.icp).trim() === ''));
