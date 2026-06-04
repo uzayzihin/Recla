@@ -2986,6 +2986,7 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
     );
 
     let resp = await sendOnce(accessToken);
+    let refreshFailed = false;
     if (resp.status === 401) {
       const refreshed = await refreshGoogleAccessToken(cred.refresh_token ?? null);
       if (refreshed) {
@@ -2993,11 +2994,21 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
         cred = { ...cred, access_token: refreshed, refreshed_at: new Date().toISOString() };
         await admin.from("channels").update({ credentials: cred }).eq("id", channel.id);
         resp = await sendOnce(refreshed);
+      } else {
+        refreshFailed = true;
       }
     }
     if (!resp.ok) {
       const txt = await resp.text();
-      errors.push(`${lead.business_name}: Gmail ${resp.status} ${txt.slice(0, 80)}`);
+      const errMsg = refreshFailed
+        ? `Gmail token süresi dolmuş — Ayarlar'dan tekrar bağlayın`
+        : `Gmail ${resp.status}: ${txt.slice(0, 120)}`;
+      errors.push(`${lead.business_name}: ${errMsg}`);
+      // KRİTİK: UI 'sent' yalanı görmesin → message.status='failed' + error logla
+      await admin.from("messages").update({
+        status: "failed",
+        error: errMsg,
+      }).eq("id", msg.id);
       continue;
     }
     const data = await resp.json();
@@ -4002,14 +4013,21 @@ async function handleStripeWebhook(req: Request): Promise<Response> {
       const ownerId = obj.client_reference_id || obj?.metadata?.owner_id;
       const customerId = obj.customer;
       const subscriptionId = obj.subscription;
-      const targetPlan = planFromPriceOrAmount(obj);
+      let targetPlan = planFromPriceOrAmount(obj);
       if (!ownerId) return json({ ok: true, note: "no owner_id in session" });
+      // KRİTİK: Kullanıcı para verdi → plan undefined olursa free kalıyordu.
+      // Fallback 'pro' (en düşük ücretli) ile en azından upgrade et, admin
+      // sonra düzeltir. Log: amount_total + metadata diagnostic.
+      if (!targetPlan) {
+        console.warn(`[stripe] planFromPriceOrAmount null — fallback pro. session=${obj?.id} amount=${obj?.amount_total} meta=${JSON.stringify(obj?.metadata)}`);
+        targetPlan = "pro";
+      }
       const patch: Record<string, unknown> = {
         stripe_customer_id: customerId,
         stripe_subscription_id: subscriptionId,
         stripe_status: "active",
+        plan: targetPlan,
       };
-      if (targetPlan) patch.plan = targetPlan;
       await updateOwner(ownerId, patch);
       // upgrade_requests varsa "approved" olarak işaretle
       await admin.from("upgrade_requests").update({

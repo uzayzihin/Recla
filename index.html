@@ -5310,7 +5310,8 @@ async function showCustomersSheet(opts){
         slot.querySelector('[data-tip-refresh]')?.addEventListener('click', () => fetchTip(true));
         slot.querySelector('[data-tip-act]')?.addEventListener('click', () => pushTipToChat());
       } catch (err) {
-        slot.innerHTML = `<button class="rc-ld__tip-gen" data-tip-gen type="button">🧠 Tavsiye alınamadı: ${(err?.message || err)}</button>`;
+        const safeMsg = String(err?.message || err || 'bilinmiyor').replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'})[c]).slice(0, 200);
+        slot.innerHTML = `<button class="rc-ld__tip-gen" data-tip-gen type="button">🧠 Tavsiye alınamadı: ${safeMsg}</button>`;
         slot.querySelector('[data-tip-gen]')?.addEventListener('click', () => fetchTip(true));
       }
     }
@@ -9000,16 +9001,31 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       try {
         const lastOwner = localStorage.getItem('recla.last_owner_id');
         if (lastOwner && lastOwner !== owner.id) {
+          // Cross-tab owner switch fix: TÜM owner-bound key'leri sil (queue dahil)
           localStorage.removeItem('recla.session_id');
           localStorage.removeItem('rc_state_v3');
-          // S in memory was loaded from rc_state_v3 — reset it to defaults
-          // so the next render reflects the new account. Channels will be
-          // re-hydrated from owner.channels below.
+          // recla.msg_queue.<owner_id> — eski sahibin sıradaki mesajları
+          for (let i = localStorage.length - 1; i >= 0; i--) {
+            const k = localStorage.key(i);
+            if (k && (k.startsWith('recla.msg_queue.') || k.startsWith('recla.session.'))) {
+              try { localStorage.removeItem(k); } catch (_) {}
+            }
+          }
           if (typeof window.S === 'object' && window.S && window.defaultState) {
             Object.assign(window.S, structuredClone(window.defaultState));
           }
         }
         localStorage.setItem('recla.last_owner_id', owner.id);
+        // 'storage' event listener ile başka tab'ların owner switch'ini de yakala
+        if (!window._reclaStorageListenerBound) {
+          window._reclaStorageListenerBound = true;
+          window.addEventListener('storage', (e) => {
+            if (e.key === 'recla.last_owner_id' && e.newValue && e.newValue !== owner.id) {
+              // Başka tab'da farklı owner login oldu → bu tab güvenli olsun
+              location.reload();
+            }
+          });
+        }
       } catch (_) {}
 
       window.CONFIG.BUSINESS_NAME = owner.business_name || window.CONFIG.BUSINESS_NAME;
