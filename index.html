@@ -4842,7 +4842,10 @@ async function showCustomersSheet(opts){
       const csv = [
         head.join(','),
         ...filtered.map(l => head.map(k => {
-          const v = String(l[k] ?? '');
+          let v = String(l[k] ?? '');
+          if (k === 'phone' && v.startsWith('+')) {
+            v = `'${v}`; // Phone Formula Aikido: prevent Excel/Google Sheets formula errors
+          }
           return /[,"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
         }).join(',')),
       ].join('\n');
@@ -6408,6 +6411,123 @@ function showHelpSheet(){
     </details>
 
     <details class="rc-help__q">
+      <summary>Mükerrer (duplicate) kayıtlar nasıl yönetilir?</summary>
+      <div class="rc-help__a">Manuel lead eklerken veya içe aktarırken aynı isim, telefon veya e-posta içeren bir kayıt bulunursa sistem sizi uyarır. Ancak şube veya franchise lokasyonlarını ayrı ayrı hedefliyorsanız (her lokasyonun yöneticisi farklı olabilir) uyarıya rağmen kaydı ekleyebilirsiniz. Google Sheets'te mükerrer tespiti için <code>=EĞERSAY(A:A; A1)&gt;1</code> (İngilizce: <code>=COUNTIF(A:A, A1)&gt;1</code>) koşullu biçimlendirme formülünü kullanabilirsiniz.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Aramada neden koordinat (enlem/boylam) ve Geocoding kullanmalıyım?</summary>
+      <div class="rc-help__a">Google Places aramalarında belirli bir arama yarıçapı (radius) kısıtlaması uygulamak istediğinizde, Google konumu sadece metin olarak değil koordinat (enlem ve boylam) olarak bekler. n8n iş akışınızda önce <b>Geocoding API</b>'sine istek atıp (address ve key parametreleriyle) koordinatları çekmeli, ardından bu koordinatları <b>Places API</b>'sinde <code>location</code> parametresi olarak kullanmalısınız. Belirsizliği önlemek için aramalarda ülke adını da (örn: <code>London, UK</code>) belirtmeli ve n8n düğümlerini 'Get coordinates' / 'Get places' şeklinde isimlendirerek ismen referans vermelisiniz.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>n8n'de API'den gelen toplu verileri nasıl tekil kayıtlara bölerim ve tabloya hazırlarım?</summary>
+      <div class="rc-help__a">Google Places API gibi uç noktalardan dönen liste halindeki (array) verileri n8n'de ayırmak için akışa bir <b>Item Lists</b> düğümü ekleyin, işlem olarak <b>Split Out</b> seçip bölmek istediğiniz alanı sürükleyin. Tablo başlıklarını otomatik hazırlamak için: Dönen tek bir işletme JSON'unu kopyalayıp Gemini veya Claude'a <i>"Give me the root keys from this JSON object as a clean vertical list..."</i> komutuyla verin. Çıkan listeyi e-tablonuza yapıştırın, boşlukları temizleyin ve ardından kopyalayıp başlık hücresine sağ tıklayarak <b>Özel Yapıştır (Paste special) → Transposed</b> (Tersine Çevirerek Yapıştır) deyin.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>n8n'de Google Sheets entegrasyonunda dinamik dosya referansı nasıl yapılır?</summary>
+      <div class="rc-help__a">Tabloları açılır listeden seçmek yerine daha esnek ve tekrar kullanılabilir olması için dinamik referans verin. Öncelikle <b>Edit Fields</b> düğümünde <code>Spreadsheet ID</code> (tablo URL'sindeki <code>/d/</code> ile <code>/edit</code> arasındaki uzun karakter dizisi) ve <code>Sheet name</code> (örn: Sayfa1) değişkenlerini tanımlayın. Ardından Google Sheets düğümünde belgeyi listeden seçmek yerine referans ayarına getirip, bu değişkenleri <b>Document ID</b> ve <b>Sheet name</b> alanlarına sürükleyin. Sütun başlıklarınız JSON kök anahtarlarıyla tam eşleştiği için <b>Map Automatically</b> seçeneğini işaretleyerek verileri sorunsuzca yazdırabilirsiniz.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>n8n'de Google Places API ile sayfalama (pagination) ve sonraki sayfaları çekme döngüsü nasıl kurulur?</summary>
+      <div class="rc-help__a">Google Places API sayfa başına en fazla 20 sonuç döndürür. Sonraki sonuçları çekmek için şu döngü adımlarını izleyin:<br>1. n8n'de <code>leads</code> adında geçici bir <b>Data Table</b> oluşturun ve <code>NextPageToken</code> (String) sütunu ekleyin.<br>2. Places yanıtı sonrası akışta 20 öğe olacağı için, veritabanına kaydetmeden önce <b>Aggregate</b> düğümüyle öğeleri tekil kayda toplayın (böylece DB düğümü 20 kez çalışmaz).<br>3. <b>Data Table Insert Row</b> düğümüyle token'ı kaydedin ve dönen ID'yi kopyalayın.<br>4. Kredi tüketimini azaltmak için geliştirme aşamasında API düğümlerini <b>sabitleyin (pin)</b>.<br>5. Akışa <b>IF</b> (token boşsa dur, değilse devam) ve Google rate limitlerine takılmamak için <b>Wait</b> (5 saniye bekleme) düğümleri ekleyin.<br>6. <b>Data Table Get Row</b> ile (koşul: ID = kopyalanan ID) token'ı çekin.<br>7. Sonraki Places isteğinde <code>query</code>/<code>location</code>/<code>radius</code> göndermeyin, sadece <code>pageToken</code> (çekilen token) ve API anahtarını gönderin.<br>8. Yeni sayfayı split edip e-tabloya ekledikten sonra tekrar toplayın (Aggregate) ve <b>Update Row</b> ile veritabanındaki token'ı yeni dönen token ile güncelleyip döngüyü sürdürün.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>n8n'de Google Places döngüsünde bütçeyi korumak için sonuç sınırı (capping) nasıl eklenir?</summary>
+      <div class="rc-help__a">Sonsuz döngüleri ve yüksek Google Cloud bütçe tüketimini engellemek için şu adımlarla sınır (capping) koyun:<br>1. İlk Edit Fields düğümünde <code>Max Items</code> (örn: 100) adında bir sınır değişkeni tanımlayın.<br>2. Bekleme (Wait) düğümünden sonra bir <b>Google Sheets (Get Rows)</b> düğümü ekleyerek tablodaki mevcut satırları çekin. Geliştirme aşamasında bu düğümün verisini <b>sabitleyin (pin)</b>.<br>3. Satırları tekil bir liste halinde toplamak için bir <b>Aggregate</b> düğümü ekleyin.<br>4. Hemen ardına bir <b>Edit Fields</b> düğümü ekleyip <code>Num Businesses</code> (türü Number) değişkenini oluşturun ve Google Sheets'ten dönen liste uzunluğunu (length) değer olarak atayın.<br>5. Bir <b>IF</b> düğümü ekleyerek <code>Num Businesses</code> > <code>Max Items</code> koşulunu kontrol edin. Koşul doğruysa (True) akışı sonlandırın (Stop); yanlışsa (False) Wait düğümüne ve döngü yoluna devam edin.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>n8n'de karşılaştırma (IF) düğümünde 'type mismatch' (tür uyuşmazlığı) hatası nasıl çözülür?</summary>
+      <div class="rc-help__a">n8n'de IF karşılaştırma koşulları (örn: büyüktür/küçüktür) her iki değişkenin de aynı veri türünde olmasını gerektirir. Eğer bir hata alıyorsanız, karşılaştırdığınız değişkenlerden birinin sayı (Number) yerine metin (String) olup olmadığını kontrol edin. Çözüm için, değişkeni oluşturduğunuz ilk <b>Edit Fields</b> (veya Set) düğümüne gidip değişken türünü açıkça <b>Number</b> (Sayı) olarak seçin. Geliştirme esnasında n8n üzerinde hata ayıklamak amacıyla akışları çalıştırıp verileri kontrol etmeyi ihmal etmeyin.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>n8n'de Google Places Details ile web sitelerini ve detaylı işletme bilgilerini nasıl çekerim?</summary>
+      <div class="rc-help__a">Öncelikle gereksiz kredi tüketimini önlemek için Google Sheets'in 2 satırlık küçük bir test kopyası üzerinde çalışın. İş adımları şöyledir:<br>1. Google Sheets <b>Get Rows</b> ile test sayfasındaki işletmelerin <code>Place ID</code> bilgilerini çekin.<br>2. Bir <b>HTTP Request</b> düğümüyle Google Place Details uç noktasına (<code>place/details/json</code>) istek atın. Parametre olarak <code>place_id</code> ve API anahtarını geçirin. Yanıtın temiz olması için sadece ihtiyacınız olan alanları (<code>place_id,name,website,formatted_phone_number,formatted_address,user_ratings_total,rating</code>) talep edin.<br>3. Sonuçları temizlemek için bir <b>Set</b> düğümü ekleyin.<br>4. Google Sheets <b>Append Row</b> düğümünde, Place Details iç içe geçmiş (nested) JSON nesneleri barındırabildiğinden <i>Map Automatically</i> yerine <b>Manuel Eşleme (Manual Mapping)</b> kullanıp alanları sütunlara sürükleyin. Test bittiğinde sayfa referansını asıl sayfaya çevirin.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Potansiyel müşterilere (lead) sunum yaparken neden karar vericileri hedeflemeliyiz ve onları nasıl buluruz?</summary>
+      <div class="rc-help__a">İşletme geneline veya yetkisiz çalışanlara (sekreter, kişisel antrenör vb.) yapılan satış konuşmaları zaman kaybıdır; karar verme ve bütçe yetkisi olan karar vericileri (kurucu, sahip, ortak, pazarlama direktörü) hedeflemelisiniz. Bu kişileri bulmak için:<br>- <b>Hakkımızda (About Us) / Ekibimiz (Team) Sayfası:</b> Şirket web sitelerinin bu alanlarını tarayarak kurucu/yönetici isimlerini arayın.<br>- <b>LinkedIn Arama:</b> Eğer web sitesinde bilgi yoksa veya kısıtlıysa, LinkedIn üzerinden şirket adını ve kilit unvanları aratarak karar vericileri tespit edin. Sonraki derslerde bu kişileri yapay zeka ile otomatik bulacağız.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>n8n'de karar verici (CEO, yönetici) bulma iş akışının temel mimarisi nasıl kurulur?</summary>
+      <div class="rc-help__a">Karar vericileri (CEO, kurucu, müdür vb.) otomatik bulmak için n8n üzerinde şu mimariyi kurgulayın:<br>1. <b>Veri Çekme (Get Rows):</b> Potansiyel müşterilerinizin (leads) kayıtlı olduğu Google Sheets tablosunu okuyun.<br>2. <b>Durum Filtresi & Tekrarsızlık (Idempotency):</b> E-tablonuza bir <code>Status</code> sütunu ekleyin. Düğümde sadece durumu boş (veya "searched" olmayan) kayıtları çekin. İşlem bittikten sonra <b>Update Row</b> ile durumu <code>searched</code> (arandı) yapın, böylece aynı satırları tekrar işlememiş olursunuz.<br>3. <b>Limit & Zamanlama (Batching & Scheduling):</b> Günlük API kotalarını aşmamak için tek seferde az miktarda satır çekin (örn: günde 20 satır). Akışı n8n cron (Schedule Trigger) ile her sabah otomatik çalışacak şekilde ayarlayın.<br>4. <b>Yapay Zeka Ajanı (AI Agent):</b> Her satır için web'de araştırma yapıp isim/iletişim bilgisi toplayacak bir AI Agent düğümü kurun. AI modeli olarak yerleşik arama aracı olan modelleri veya ücretsiz Gemini modeline dışarıdan <b>Web Search Tool</b> (Brave Search veya SerpAPI) bağlayarak tamamen ücretsiz/düşük maliyetli bir yapı oluşturabilirsiniz.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>n8n'e Brave Search arama motoru entegrasyonu (Community Node) nasıl kurulur?</summary>
+      <div class="rc-help__a">n8n üzerinde internet aramalarını ücretsiz gerçekleştirmek için şu Brave Search entegrasyon adımlarını izleyin:<br>1. <b>Brave Search API Hesabı Açın:</b> Brave Search API portalına kaydolun. (Kayıt ekranı Chrome'da hata verebileceğinden hesabı <b>Brave tarayıcısı</b> kullanarak açmanız önerilir).<br>2. <b>Ücretsiz Plana Abone Olun:</b> Plans kısmından aylık 2000 arama hakkı sunan <code>Free Tier</code> planına abone olun. Kart doğrulaması için yapılacak geçici $1 çekim işlemini onaylayın.<br>3. <b>API Anahtarı Alın:</b> API Keys sekmesinden <code>n8n</code> adında yeni bir anahtar oluşturup kopyalayın.<br>4. <b>n8n Topluluk Düğümünü Yükleyin:</b> n8n panelinde Settings → Community Nodes → Install Community Node yolunu izleyin. Brave Search topluluk paketinin adını yazıp yükleyin.<br>5. <b>Kimlik Bilgisi (Credential) Ekleyin:</b> Akışınıza Brave Search düğümünü ekleyin. Kopyaladığınız API anahtarını <code>Brave Search account</code> adıyla ekleyip, HTTP isteklerine izin verin (Allow HTTP requests). Bağlantıyı test edin.<br>6. <b>Sorgu Testi:</b> <code>GYM CENTRAL LONDON</code> gibi örnek bir arama sorgusu yazıp düğümü çalıştırarak sonuçları teyit edin.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Gemini web arayüzünde karar verici ararken çıktıların bozulmaması ve e-tabloya düzgün yapışması için promptu nasıl optimize etmeliyim?</summary>
+      <div class="rc-help__a">Gemini/Claude web arayüzünden manuel tarama yaparken verilerin bozulmadan Google Sheets'e yapıştırılabilmesi için şu kurallara dikkat edin:<br>1. <b>Ham URL Kuralları (Raw URLs):</b> Yapay zekanın tıklanabilir köprüler üretip yapıştırma işlemini bozmasını engellemek için promptun sonuna <code>"DO NOT USE HYPERLINKS, OUTPUT RAW URLs"</code> (Köprü kullanma, ham URL çıktı ver) talimatını ekleyin.<br>2. <b>Mükerrer Şirket Satırları (Repeat Names):</b> Yapay zeka tek bir şirket için birden fazla yönetici bulduğunda şirket adını boş bırakıp "anlaşıldı" (implied) varsayabilir. Bu durum e-tabloda filtreleme veya sıralama yaptığınızda eşleşmeleri karıştırır. Bunu önlemek için prompta <code>"Clearly, if multiple people are found for the same business, repeat the business name on every row."</code> talimatını ekleyin.<br>3. <b>Düz Metin Yapıştırma:</b> Kopyaladığınız tabloları Sheets'e aktarırken satır yapısının kaymaması için yapıştırma sırasında mutlaka <b>Control + Shift + V</b> (veya Mac'te Command + Shift + V) kısayolunu kullanın.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>n8n'de Gemini API ve Brave Search kullanarak karar verici bulan AI Agent akışı nasıl kurulur?</summary>
+      <div class="rc-help__a">n8n üzerinde tam otomatik karar verici bulma akışını şu şekilde kurgulayabilirsiniz:<br>1. <b>persons Adında Akış:</b> Yeni bir n8n akışı oluşturun ve adlandırın.<br>2. <b>Google Sheets:</b> <code>Get Rows in Sheet</code> ile lead listenizi çekin. Geliştirme aşamasında limit düğümü (Limit Node) kullanarak <code>Max Items = 1</code> şeklinde sınırlandırıp test edin.<br>3. <b>AI Agent & Brave Search Aracı:</b> Akışa bir <b>AI Agent</b> düğümü ekleyin. Ayrı bir arama düğümü yerine, <b>Brave Search Tool</b> düğümünü doğrudan AI Agent düğümüne bağlayın (böylece aramayı ajan kendi yönetir). Arama limit ve sorgu parametrelerini <i>modelin seçimine (let the model decide)</i> bırakın.<br>4. <b>Gemini Chat Model Yapılandırması:</b> Chat Model olarak <b>Google Gemini Model</b> bağlayın (Google AI Studio API anahtarı için sorun yaşıyorsanız <code>myaccount.google.com/ageverification</code> adresinden yaş doğrulaması yapın). Karar verici verilerinin tutarlı ve deterministik olması için model sıcaklığını (<b>Temperature</b>) <code>0.3</code> olarak ayarlayın.<br>5. <b>Girdi & Sistem Mesajı:</b> Kullanıcı komutu (user prompt) kısmına şirket adı, web sitesi ve açıklamayı geçin. Sistem mesajında ise modelin bir araştırmacı olduğunu belirtip isim, unvan, e-posta, sosyal linkleri bulmasını ve eksikler için <code>N/A</code> yazmasını isteyin. Çıktıyı kesinlikle üç tırnaklı (<code>```json</code>) blok içinde <code>COMPANY NAME</code> ve <code>name, title, email, LinkedIn, Instagram, Twitter</code> içeren bir <code>PERSONS</code> dizisi formatında üretmesini emredin.<br>6. <b>Kota Limitleri & Geri Çekilme (Rate Limits):</b> Çalıştırma esnasında "received too many requests" (hız sınırı aşımı) hatası alırsanız modelinizi <i>Gemini 1.5 Pro</i>'dan <i>Gemini 1.5 Flash</i>'a geçirin. Akışı günlük n8n cron (Schedule) ile günde örn. 20 satır işlenecek şekilde kurgulayın.<br>7. <b>Düz Metin Ayrıştırma (Parsing):</b> Ajanın ürettiği çıktı JSON formatında görünse de teknik olarak düz bir metindir (string). Bu değerlerin e-tabloya yazılabilmesi için bir sonraki adımda JSON formatına ayrıştırılması (parse edilmesi) gerekir.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>n8n'de AI Agent'tan gelen JSON formatındaki metin çıktısı nasıl ayrıştırılır?</summary>
+      <div class="rc-help__a">AI Agent düğümünün ürettiği metin (string) halindeki JSON verisini n8n'in sonraki adımlarda tek tek okuyabilmesi için şu yöntemi izleyin:<br>1. <b>Tüm Veri Yükünü Kopyalayın:</b> Sadece ekranda veya sohbette gördüğünüz metni değil, AI Agent düğümünün <b>JSON görünümüne (JSON view)</b> giderek sağ üstteki kopyalama simgesiyle tüm JSON veri yükünü (payload) kopyalayın.<br>2. <b>JavaScript Code Düğümü:</b> Akışa bir <b>Code</b> düğümü ekleyin.<br>3. <b>Kod Üretimi:</b> Tercih ettiğiniz bir dil modeline (örn. Gemini) şu prompt ile kod yazdırın: <i>"Act as an n8n code node developer. We have stringified JSON output from an AI Agent node like the one below. Parse the nested JSON so we can reference the keys (name, title, email, LinkedIn, Instagram, Twitter) in downstream nodes. Always output consistent keys. [JSON Veri Yükünü Buraya Yapıştırın]"</i>.<br>4. <b>Kod Yapıştırma & Görselleştirme:</b> Modelin yazdığı JavaScript kodunu Code düğümüne yapıştırıp çalıştırın. Tablo görünümüne (Table view) geçerek verilerin ayrışıp ayrışmadığını ve eğer birden fazla kişi bulunduysa birden fazla satır (öğe) olarak düzgünce listelenip listelenmediğini kontrol edin.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>n8n'de ayrıştırılan karar verici verileri Google Sheets'e nasıl temiz bir şekilde yazılır?</summary>
+      <div class="rc-help__a">Bulunan kişilerin verilerini e-tablonuza kaydederken şu kurallara dikkat edin:<br>1. <b>İlişkisel Tasarım (Yeni Sayfa):</b> Her şirkette birden fazla karar verici (CEO, kurucu vb.) bulunabileceğinden, ana işletme listesi üzerine yazmak yerine aynı dosyada yeni bir sayfa (sheet) oluşturun (örn. <code>persons_output</code>). Böylece n8n, her kişi için ayrı bir satır ekleyerek (Append Row) verileri temiz tutar.<br>2. <b>Sütun Yapısı ve Eşleme:</b> Sayfaya <i>Şirket Adı, Telefon, Açıklama, Kişi Adı, Unvan, LinkedIn, Instagram, Twitter</i> gibi sütunlar ekleyin. Düğüm yapısı değişirse n8n Google Sheets düğümünde <b>Refresh Schema</b> butonuna tıklayın.<br>3. <b>Veri Kaynağı Eşleme:</b> Şirket adı ve telefon gibi işletme bilgilerini limit/get rows gibi önceki adımlardan; kişi adı, e-posta ve sosyal linkleri ise parse ettiğiniz JavaScript Code düğümünden eşleyin. Alanların karışmaması için kişi e-postasını <code>person email address</code> ismiyle kaydedin.<br>4. <b>Telefon Numarası Formül Hatası Çözümü (Phone Wrapping):</b> Google Sheets'in <code>+</code> ile başlayan telefon numaralarını formül olarak yorumlayıp bozmasını önlemek için, telefon numarasını çift tırnak içine alarak (<code>"{{ $json.phone }}"</code>) veya önüne tek tırnak (<code>'</code>) ekleyerek metin (string) olarak kaydedin.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>AI Agent yerine yerel Google Gemini Düğümü (Gemini Node) ve Google Search nasıl kullanılır?</summary>
+      <div class="rc-help__a">AI Agent yerine yerel <b>Google Gemini</b> düğümünü de doğrudan kullanabilirsiniz:<br>1. <b>Gemini Düğümü Kurulumu:</b> Akışa bir yerel <i>Google Gemini</i> düğümü ekleyin ve işlem olarak <b>Message Model</b> (Modele Mesaj Gönder) seçin. Chat modelini ve credentials tanımlarınızı bağlayın.<br>2. <b>Prompt & Sistem Mesajı Kopyalama:</b> AI Agent için kullandığınız kullanıcı promptu (şirket adı, site, açıklama) ve sistem mesajı (JSON format kuralları) tanımlarını aynen kopyalayıp Gemini düğümündeki ilgili alanlara yapıştırın.<br>3. <b>Google Arama Grounding Etkinleştirme:</b> Gemini düğümünün <i>Options</i> (Seçenekler) kısmından <b>Google Search</b> seçeneğini ekleyip aktif hale getirin. Böylece model doğrudan Google arama motoru verisini kullanacaktır.<br>4. <b>Model Seçimi:</b> Görevin verimliliği için Gemini 2.0 Flash yetersiz kalırsa <b>Gemini 2.5 Flash</b> veya <b>Gemini 1.5 Flash</b> modeline geçiş yapın.<br>5. <b>Çıktı Ayrıştırma & Sabitleme (Pinning):</b> Bu düğümün çıktısı da string olacağından yine aynı JavaScript Code düğümünü arkasına bağlayarak parse edin. Test sürecinde gereksiz kredi harcamamak için önceki düğümleri <b>Pin (Sabitle)</b> özelliğiyle dondurmayı unutmayın.<br>6. <b>Çoklu API Kimliği (Credentials) ile Hız Sınırını Aşma:</b> Ücretsiz paketteki hız sınırlarına (rate limits) takılmamak için farklı Google hesapları üzerinden birden fazla Google AI Studio API credentials oluşturarak n8n üzerinde dönüşümlü kullanabilirsiniz.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>n8n'de toplu çalıştırmalarda (batch runs) hız sınırları (rate limits) nasıl yönetilir?</summary>
+      <div class="rc-help__a">n8n'de çoklu verileri yapay zeka ile işlerken rate limit hatalarını önlemek için şu mimariyi uygulayın:<br>1. <b>n8n Batch Mantığı Uyarısı:</b> n8n verileri düğümler arasında adım adım toplu paketler (batches) halinde iletir. Araya konacak sıradan bir bekleme (Wait) düğümü öğeleri tek tek yavaşlatmaz; tüm öğeleri bekletip AI düğümüne aynı anda yollar ve "Too many requests" hatasına yol açar.<br>2. <b>Kontrollü Döngü (Controlled Loop):</b> İstekleri teker teker işlemek için akışta döngüsel bir yapı kurun: Yapay zekaya 1 satır veri yolla, bekle, sonraki satıra geç ve adımları tekrarla.<br>3. <b>Güvenli Bekleme Süresi (Pacing Math):</b> Gemini ücretsiz API sınırları kapsamında (5 RPM - dakikada 5 istek) kalmak için istek başına 12 saniye aralık ve 5 saniye AI işlem süresi payı dahil <b>öğe başına 17 saniye bekleme süresi</b> ayarlayın. Bu hızla günlük 40 lead (ayda 1200 lead) sorunsuz işlenebilir.<br>4. <b>Hata Yönetimi (Error Handler):</b> Akışta rate limit veya parsing kaynaklı hata oluştuğunda akışın durup tıkanmaması için bir <b>Error Trigger</b> düğümü bağlayın ve hata durumunda operatöre otomatik bildirim/e-posta gönderilmesini sağlayın.</div>
+    </details>
+
+
+
+
+
+    <details class="rc-help__q">
+      <summary>n8n'de çoklu model (fallback) ve hata kontrol döngüsü nasıl kurulur?</summary>
+      <div class="rc-help__a">Hız limitlerini aşmamak ve hatalardan kaçınmak için akışta şu tasarımı uygulayın:<br>1. <b>Boş Liste Koruması (Zero Item Guard):</b> Limit düğümünün (Daily Limit 40) arkasına <code>Length > 0</code> şartını kontrol eden bir IF düğümü ekleyin. E-tabloda kalmadıysa, Gmail ile size "öğe bulunamadı" maili (Subject: <code>N8n find persons no items found after daily limit. Please check.</code>) atıp akışı güvenli bitirsin.<br>2. <b>Hata Çıktısı Hatası (Keep on Normal Output):</b> n8n'de düğümün hata çıkışını (red port) kullanmak downstream'de şirket bağlamını (ad, site, vb.) kaybettirir. Bu sebeple AI düğümünün "On Error" ayarını <i>Continue / Normal Output</i> yapıp, hata metinlerini Switch ile kontrol edin.<br>3. <b>Switch Rotaları:</b> AI Ajanının hemen ardına Switch düğümü ekleyip çıktıyı 3 yola bölün:<br>&nbsp;&nbsp;&nbsp;- <b>Good/All Good</b> (başlangıcı JSON ise) -> JavaScript parser, Sheets Append, Loopback.<br>&nbsp;&nbsp;&nbsp;- <b>Too Many Requests</b> (içinde "too many requests" varsa) -> Yedek model olan <b>Agent 2</b> düğümüne yönlendirir.<br>&nbsp;&nbsp;&nbsp;- <b>Fallback Error</b> (diğer tüm hatalar) -> Gmail ile "Agent 1 FAILED" uyarısı atarak akışı durdurur.<br>4. <b>Yedek Ajan (Agent 2 Fallback):</b> Agent 1'i Agent 2 olarak klonlayıp (örn: Agent 1: <code>Gemini 2.5 Flash Lite</code>, Agent 2: <code>Gemini 2.5 Flash</code>) ona bağlayın. Agent 2 de çökerse sistemi durdurun.<br>5. <b>Görev Tamamlandı Bildirimi:</b> Döngü tamamen sonlandığında n8n üzerinden METİN formatında <code>N8N FIND PERSONS DAILY TASK COMPLETE</code> uyarısını Gmail ile tetikleyin.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>n8n'de $json referansı hatası ($json Trap), SerpApi ve merkezi limit yönetimi nasıl yapılır?</summary>
+      <div class="rc-help__a">İş akışının ölçeklenebilirliği ve dayanıklılığı için şu teknikleri uygulayın:<br>1. <b>Merkezi Değişkenler:</b> Akışın başına bir <b>Edit Fields</b> düğümü ekleyip <code>MAX ITEMS</code> değişkeni oluşturun (varsayılan 40). Limit düğümünde bu değeri hardcode etmek yerine <code>{{ $('Edit Fields').item.json.MAX_ITEMS }}</code> ifadesiyle çağırın. Birden fazla Google hesabı kullandığınızda bu limiti 80 veya 120 yapmanız tek bir yerden tüm akışı günceller.<br>2. <b>n8n $json Bağıl Referans Tuzağı ($json Trap):</b> n8n'de kullanılan varsayılan <code>$json</code> ifadesi veriyi kendisinden <i>hemen önceki düğümden</i> çeker. Akışa Switch, Code veya Loop düğümleri girdiğinde veriyi kaybedersiniz ve yapay zeka <code>"Please provide the company name"</code> hatası verir. Bu hatayı önlemek için AI Ajanı girdilerinde ve tüm akış parametrelerinde mutlak (absolute) referans kullanın (Örn: <code>{{ $('Limit').item.json["company_name"] }}</code>).<br>3. <b>SerpApi Google Search Entegrasyonu:</b> Brave Search hız limitlerine karşı AI Ajanına alternatif bir web arama aracı olarak SerpApi bağlayın (ücretsiz planda 100 arama/ay). AI Ajanına hem Brave hem SerpApi araçlarını ekleyerek ajanın <i>"Biri hata verirse diğerini kullanmasını"</i> talimatlandırın. Kullandığınız her Gemini hesabı için karşılık gelen bir SerpApi hesabı oluşturup credentials isimlerini eşleştirin.</div>
+    </details>
+
+    <details class="rc-help__q">
+
+
+      <summary>Google Places API anahtarımı nasıl kısıtlar ve korurum?</summary>
+      <div class="rc-help__a">Google Cloud Console'a gidin. <b>APIs & Services</b> (API'ler ve Hizmetler) → <b>Credentials</b> (Kimlik Bilgileri) bölümünden API anahtarınızın ismine tıklayın. <b>Application restrictions</b> (Uygulama kısıtlamaları) altından IP kısıtlamasını seçip sunucunuzun (VM / Coolify) harici IP adresini ekleyin. Ayrıca <b>API restrictions</b> bölümünden anahtarı sadece <b>Places API (New)</b> ile çalışacak şekilde kısıtlayarak tam güvenlik sağlayabilirsiniz.</div>
+    </details>
+
+
+
+
+
+
+
+    <details class="rc-help__q">
+      <summary>n8n kurulumu ve N8N_SECURE_COOKIE hatası nasıl çözülür?</summary>
+      <div class="rc-help__a">Coolify ile n8n kurulumu sırasında veya Safari kullanırken secure cookie hatası alırsanız, Coolify panelinde projenizin <b>Environment Variables</b> (Ortam Değişkenleri) kısmına gidin. Yeni değişken ekleyerek adını <code>N8N_SECURE_COOKIE</code>, değerini <code>FALSE</code> yapın, güncelleyip n8n servisini yeniden başlatın.<br>n8n'i en son sürüme güncellemek için ise Coolify'da n8n servisini durdurun, <b>Edit Compose</b> menüsünü açıp image satırındaki sürümü <code>n8nio/n8n:latest</code> olarak değiştirin ve servisi yeniden kurun (redeploy).</div>
+    </details>
+
+    <details class="rc-help__q">
       <summary>Otomatik takip nasıl çalışıyor?</summary>
       <div class="rc-help__a">Settings → Otomasyon'dan ayarlanır: cevapsız gün eşiği (default 3 gün), lead başına max takip mesajı (default 2), sabah brief saati (default 09:00). Her sabah Recla cron'u stale lead'leri tarar, Reader Claud takip taslakları çıkarır, onay kuyruğuna bırakır. Kullanıcı onaylayınca gider.</div>
     </details>
@@ -6420,6 +6540,41 @@ function showHelpSheet(){
     <details class="rc-help__q">
       <summary>Aboneliği nasıl iptal ederim?</summary>
       <div class="rc-help__a">Settings → Plan → "Aboneliği yönet (Stripe portal)". Açılan Stripe sayfasından iptal seçilir. İptal sonrası dönem sonuna kadar plan açık kalır, sonra Classic'e ($0) iner. Veri silinmez — lead'ler, mesajlar, raporlar erişilebilir kalır.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>OpenAI API (Paid / Ücretli) ile basitleştirilmiş n8n karar verici arama iş akışı nasıl kurulur?</summary>
+      <div class="rc-help__a">Ücretli bir OpenAI API anahtarı kullanıyorsanız, Gemini ve SerpApi fallback düğümleriyle dolu karmaşık yapıları kaldırarak akışınızı basitleştirebilirsiniz:<br>1. <b>FIND PERSON'S OPENAI API PAID</b> adında yeni bir akış oluşturun.<br>2. Google Sheets Get Rows (Limit = 1) ve Loop (batch size = 1) adımlarını ekleyin.<br>3. Araya bir <b>OpenAI</b> düğümü ekleyip "Message Model" seçin. Kendi OpenAI credentials bilgilerinizi tanımlayın.<br>4. Seçeneklerden <b>Google Search</b> (dahili web arama) aracını etkinleştirin ve detay seviyesini "Medium" yapın. Ayrıca model yanıtının doğrudan işlenebilmesi için <b>Simplify Output</b> (Çıktıyı Basitleştir) seçeneğini işaretleyin.<br>5. OpenAI düğümünden hemen sonra bir <b>Edit Fields</b> (Alanları Düzenle) düğümü yerleştirerek modelin ürettiği <code>text</code> çıktısını <code>output</code> adında bir değişkene eşleyin (böylece sonraki düğümlerle uyumluluk korunur).</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Hunter.io ile manuel olarak toplu (bulk) e-posta bulma işlemi nasıl yapılır?</summary>
+      <div class="rc-help__a">n8n kullanmadan, listelerinizi Hunter.io üzerinden manuel olarak zenginleştirmek için şu adımları uygulayın:<br>1. E-tablonuzdaki işletme listesini <b>CSV</b> olarak bilgisayarınıza indirin.<br>2. Hunter.io panelinde sol menüden <b>Bulks</b> → <b>Domain Search</b> yolunu izleyip <b>New Bulk</b> butonuna tıklayın.<br>3. İndirdiğiniz CSV dosyasını sürükleyip yükleme alanına bırakın. Hunter alan adı sütununu otomatik algılayacaktır.<br>4. Arama seçeneklerinden veri zenginliğini korumak için <b>"Keep all columns from original file"</b> (Orijinal sütunları koru) seçeneğini ve yanıt oranlarını artırmak için <b>"Personal Emails Only"</b> (Sadece Kişisel E-postalar) filtresini aktif edin.<br>5. Arama bittiğinde listeyi tekrar CSV olarak indirin ve Google Sheets'te "İçe Aktar (Import)" diyerek yeni bir sayfaya yükleyin.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>n8n'de Hunter.io düğümü ("GET PERSONS HUNTER") entegrasyon standartları nelerdir?</summary>
+      <div class="rc-help__a">Hunter.io üzerinden otomatik karar verici e-postası çekmek için n8n akışını şu standartlara göre yapılandırın:<br>1. <b>Değişkenleri internalize edin:</b> Akışın en başına bir <i>Edit Fields</i> düğümü koyup <code>Spreadsheet ID</code> (Google Sheets URL'sindeki ID) ve <code>Sheet Name</code> değişkenlerini tanımlayın. Google Sheets düğümlerinde bu değişkenleri referans alarak açılır kutu (dropdown) hatalarını engelleyin.<br>2. <b>İşlenmemiş veri filtresi:</b> Google Sheets tablonuza <code>Hunter Search</code> adında bir sütun ekleyin. Get Rows adımında <code>Hunter Search</code> değeri boş olan satırları filtreleyin ve test için Limit düğümüyle sınırlandırın.<br>3. <b>Hunter Domain Search Yapılandırması:</b> Akışa <i>Hunter.io</i> düğümü ekleyip işlem olarak <i>Domain Search</i> seçin. <code>Domain</code> alanına Google Sheets'ten gelen web sitesini eşleyin. Kişilerin ad, soyad ve unvan detaylarını kaybetmemek için <b>Emails Only</b> seçeneğini <code>false</code> (pasif) yapın. Departman filtresinden özellikle karar vericileri yakalamak için <b>executive</b> (veya management) seçin.<br>4. <b>Pinning:</b> Geliştirme aşamasında boş yere Hunter kredisi (ücretsiz hesapta ayda 50 adet) harcamamak için Hunter düğümünün çıktısını <b>sabitleyin (Pin)</b>.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Hunter'dan gelen çoklu e-postalar e-tabloya yazılırken verilerin üst üste binmesi nasıl engellenir (Split & Save)?</summary>
+      <div class="rc-help__a">Hunter.io bir web sitesi için birden fazla çalışan e-postası bulabilir. Bu verilerin tek bir satıra yazılıp kaybolmasını önlemek için <i>Update Row</i> yerine <b>Append Row (Satır Ekle)</b> mimarisini kurmalısınız:<br>1. Hunter düğümünden sonra bir <b>Item Lists</b> düğümü ekleyin ve işlem olarak <b>Split Out</b> seçin. Bölünecek alan (Field to Split) olarak <code>emails</code> yazın. Böylece n8n, listedeki her bir e-postayı ayrı bir n8n öğesi haline getirecektir.<br>2. Google Sheets tablonuzda <code>Hunter Search</code> adında yeni bir sayfa (sheet) açıp orijinal sütun başlıklarını kopyalayın ve kişisel detay sütunlarını (First Name, Last Name, Position, Email, Phone vb.) ekleyin.<br>3. <b>Append Row</b> düğümü ekleyerek satırları bu yeni sayfaya yazdırın. Eşlemede; şirket adı için Hunter'dan dönen temizlenmiş <code>organization name</code> değerini, kişi detayları için Split Out düğümünü, orijinal Google Sheets verileri (Place ID, adres vb.) için ise ilk Get Rows düğümünü kaynak gösterin. Sütunlar ekledikten sonra Google Sheets düğümündeki <b>Refresh</b> butonuna tıklamayı unutmayın.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>n8n Hunter.io akışında iki aşamalı birleştirme (Double Aggregation) ve döngüsel arama mimarisi nasıl kurulur?</summary>
+      <div class="rc-help__a">Tüm işletmelerin sırayla işlenmesi, veritabanının güncellenmesi ve tek bir e-posta bildirimi gönderilmesi için <b>Double Aggregation</b> yapısını kurun:<br>1. Google Sheets Get Rows adımından sonra bir <b>Loop Items</b> düğümü ekleyip batch size değerini <code>1</code> yapın (sırayla tek tek işleme).<br>2. Döngü içine Hunter Domain Search ve Item Lists (Split Out) düğümlerini yerleştirip verileri Hunter Search sayfasına Append Row ile ekleyin.<br>3. <b>Birinci Aggregation (Şirket Seviyesi):</b> Append Row adımından sonra bir <b>Aggregate</b> düğümü ekleyip Split Out ile dağılan kişileri tek bir şirket öğesi altında birleştirin. Ardından <b>Update Row</b> düğümüyle orijinal e-tablodaki ilgili şirket satırının durumunu (<code>Hunter Search = true</code>) güncelleyin. Güncelleme satır numarasını (Row Number) doğrudan Loop düğümünden çekin. Bu adımdan sonra döngüsel geri besleme (loopback) bağlantısını tamamlayın.<br>4. <b>İkinci Aggregation (Workflow Seviyesi):</b> Loop düğümünün <i>"Done" (Bitti)</i> çıkışına bir <b>Aggregate</b> düğümü daha ekleyip tüm sonuçları tek bir öğede toplayın. Son adım olarak operatöre tek bir e-posta (Gmail: <i>N8N GET HUNTER PERSONS COMPLETE</i>) gönderilmesini sağlayarak yüzlerce e-posta spamini engelleyin.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Hunter'da e-posta bulunamayan durumlar (IF check) nasıl yönetilir ve Google Sheets hız limitleri nasıl aşılır?</summary>
+      <div class="rc-help__a">E-posta adresi bulunamayan işletmelerde akışın hata verip durmasını önlemek ve kararlılığı artırmak için şu çözümleri uygulayın:<br>1. <b>IF Düğümü Kontrolü:</b> Hunter düğümünün hemen sonrasına bir IF düğümü ekleyerek e-posta dizisinin uzunluğunu kontrol edin: <code>{{ $json.emails.length > 0 }}</code>.<br>2. <b>True Rotası (E-posta Var):</b> Normal akışı (Split Out → Append Row → Aggregate → Update Row) bağlayın.<br>3. <b>False Rotası (E-posta Yok):</b> Split ve Append adımlarını tamamen atlayıp doğrudan Google Sheets Update Row adımına dallanın. <code>Hunter Search</code> sütununa explicit (açıkça) olarak <code>not found</code> (veya bulunamadı) yazdırın, böylece aramanın yapıldığı ama boş döndüğü netleşir.<br>4. <b>Wait (Bekleme) Düğümü:</b> Google Sheets API'nin ardışık hızlı isteklerde rate limit (hız sınırı) hatası vermesini engellemek için, Update Row adımından hemen önce <b>2 saniye</b> gecikmeli bir <b>Wait</b> düğümü yerleştirin.<br>5. <b>Lumrid E-Posta Doğrulaması:</b> Toplanan e-postaların teslim edilebilirliğini doğrulamak ve gönderici itibarını korumak için listeyi indirin ve <b>lumrid.com</b> (ücretsiz planda sınırsız doğrulama) sitesine yükleyin. <code>bad</code> statüsündekileri listeden silin, <code>good</code> statüsündekileri outbound listenize ekleyin.</div>
+    </details>
+
+    <details class="rc-help__q">
+      <summary>Müşteri adayı bulma sistemini "Para Makinesi" (Money Printer Go Brrr) yapan satış hunisi felsefesi nedir?</summary>
+      <div class="rc-help__a">Bu otomasyon sisteminin ticari değeri ve zihinsel modeli şu temellere dayanır:<br>1. <b>Erişim Gücü (Access on Demand):</b> B2B satışta gelir satış görüşmesinde değil, karar vericilere yönelik sürekli ve ölçeklenebilir bir erişim kanalı kurulduğunda başlar. Bu makine işletmeleri bulur, karar vericileri tespit eder ve e-posta/sosyal profillerini toplar.<br>2. <b>Duygusal Kontrol (Abundance vs Scarcity):</b> Sürekli beslenen güçlü bir müşteri adayı boru hattına (pipeline) sahip olmak, potansiyel müşteri reddetmelerine veya sessizliklerine karşı çaresizlik yaşamayı önler ve duygusal sakinlik ("calm is power in sales") sağlar.<br>3. <b>Bitiş Çizgisi Değil, Yakıt Hattı:</b> Bu makine kendi başına satılacak havalı bir otomasyon projesi olmanın ötesinde, sonraki süreçleri (iletişim → rezerve edilen görüşmeler → ödeme → hizmet teslimi) besleyen bir yakıt hattıdır (fuel line). Süreci basit tutun ve önce asıl hedeflere odaklanın.</div>
     </details>
 
     <details class="rc-help__q">
@@ -9173,11 +9328,11 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               intro.className = 'rc-bub rc-a rc-welcome rc-onb-intro';
               intro.innerHTML = `
                 <div class="rc-welcome__hi">Selam — ben <b>Recla</b>.</div>
-                <div class="rc-onb-intro__body">İşine özel satış planı kurarım. Tek satır iş tanımıyla başlayalım.</div>
+                <div class="rc-onb-intro__body">Yazılım satmıyoruz, işine özel B2B satış sistemi kuruyoruz. Tek satır iş tanımıyla başlayalım.</div>
                 <div class="rc-onb-intro__chips">
-                  <button class="rc-onb-intro__chip" type="button" data-prefill="Teknopark'ta yazılım firmam var, esnafa web sitesi satıyorum, Instagram'dan ulaşıyorum.">💻 Web ajansı</button>
-                  <button class="rc-onb-intro__chip" type="button" data-prefill="Kadıköy'de tavukçuyum, evlere doğal tavuk satıyorum, müşteriler WhatsApp'tan yazıyor.">🐔 Tavukçu</button>
-                  <button class="rc-onb-intro__chip" type="button" data-prefill="Atkı bere şal üretimi yapıyorum, butik mağazalara toptan satıyorum, mail listesi var.">🧣 Atkı/Bere</button>
+                  <button class="rc-onb-intro__chip" type="button" data-prefill="Teknopark'ta yazılım firmam var, fizyoterapistlere otomatik randevu/onboarding sistemi kuruyorum, mail'den ulaşıyorum.">💻 Fizyoterapist Nişi</button>
+                  <button class="rc-onb-intro__chip" type="button" data-prefill="Kadıköy'de tavukçuyum, bölgedeki butik burger restoranlarına dökme tavuk sağlıyorum, Instagram/WA ile yazıyorum.">🐔 Burger Restoran Nişi</button>
+                  <button class="rc-onb-intro__chip" type="button" data-prefill="Atkı bere şal üretimi yapıyorum, lüks butik mağazalara toptan ürün tedarik sistemi kuruyorum, mail'den ulaşıyorum.">🧣 Lüks Butik Nişi</button>
                 </div>
               `;
               stream2.appendChild(intro);
@@ -9208,21 +9363,21 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               const intro = document.createElement('div');
               intro.className = 'rc-bub rc-a rc-onbintro';
               intro.innerHTML = `
-                <div class="rc-onbintro__title">İlk planı üret</div>
-                <div class="rc-onbintro__body">Reader Claud önce iş tanımı için 15 kritik soru sorar, sonra plan çıkarır. Plan onaylanınca kanal bağlanır ve Recla satışa başlar.</div>
+                <div class="rc-onbintro__title">İlk sistemi kur</div>
+                <div class="rc-onbintro__body">Reader Claud önce iş tanımı için 15 kritik soru sorar, sonra sistemi kurar. Sistem onaylanınca kanal bağlanır ve Recla satışa başlar.</div>
                 <div class="rc-onbintro__steps">
-                  <div class="rc-onbintro__step"><b>1</b> İş tanımı yaz (1-2 cümle)</div>
-                  <div class="rc-onbintro__step"><b>2</b> Reader Claud sorularını cevapla</div>
-                  <div class="rc-onbintro__step"><b>3</b> Planı onayla &amp; çalıştır</div>
+                  <div class="rc-onbintro__step"><b>1. Leads First</b><br>Önce nişindeki gerçek işletmeleri (leads) buluruz.</div>
+                  <div class="rc-onbintro__step"><b>2. Prototype Second</b><br>Onlara özel çalışan bir demo/prototip kurarız.</div>
+                  <div class="rc-onbintro__step"><b>3. Sales Third</b><br>Değer teklifini sunup satışı başlatırız.</div>
                 </div>
                 <div class="rc-onbintro__samples-title">Örnek başlangıç (tıkla, kendine uyarla):</div>
                 <div class="rc-onbintro__samples">
-                  <button class="rc-onbintro__sample" data-onb-sample="Kadıköy'de tavukçu işletiyorum, esnafa toptan tavuk satıyorum, Instagram'dan müşteri buluyorum.">🐔 Tavukçu — toptan, Kadıköy</button>
-                  <button class="rc-onbintro__sample" data-onb-sample="Annem Kanada'da el yapımı atkı, bere ve şal satıyor. Etsy'de mağazası var, ayda 30-50 sipariş alıyor. Hedef: ayda 200 sipariş.">🧣 El yapımı atkı/bere — Kanada Etsy</button>
-                  <button class="rc-onbintro__sample" data-onb-sample="Web ajansı işletiyorum, İstanbul esnafına kurumsal site + Google reklam paketi satıyorum. Fiyat 15-25K TL aralığı.">💻 Web ajansı — kurumsal site + reklam</button>
-                  <button class="rc-onbintro__sample" data-onb-sample="Bursa'da makina yedek parça toptancılığı yapıyorum. B2B alıcılar: küçük tornacılar, makinacılar. Aylık ciro hedefi 500K.">⚙ Makina parça — B2B Bursa</button>
+                  <button class="rc-onbintro__sample" data-onb-sample="Kadıköy'de tavukçuyum, bölgedeki butik burger restoranlarına dökme tavuk sağlıyorum, Instagram/WA ile ulaşıyorum.">🐔 Burger Restoran Nişi — Kadıköy</button>
+                  <button class="rc-onbintro__sample" data-onb-sample="Kanada'da el yapımı atkı, bere ve şal satıyorum. Kuzey Amerika'daki bağımsız butik giyim mağazalarına toptan tedarik sistemi kuruyorum.">🧣 Lüks Butik Nişi — Kuzey Amerika</button>
+                  <button class="rc-onbintro__sample" data-onb-sample="Fizyoterapistler için müşteri onboarding ve kurumsal randevu sistemi kuruyorum, İstanbul'daki kliniklere ulaşıyorum.">💻 Fizyoterapist Nişi — İstanbul</button>
+                  <button class="rc-onbintro__sample" data-onb-sample="Bursa'da makina yedek parça üreticisiyim. Bölgedeki metal torna atölyelerine lazer parça tedariği yapıyorum.">⚙ Metal Torna Nişi — B2B Bursa</button>
                 </div>
-                <div class="rc-onbintro__hint">Veya doğrudan composer'a kendi iş tanımını yaz → Reader Claud devralır.</div>
+                <div class="rc-onbintro__hint">İpucu: Ne satacağınızı düşünmeyin (ona Recla karar verecek). Sadece kime/hangi meslek grubuna (Sağlık, Varlık, İlişkiler pazarlarında) hizmet edeceğinizi yazın.</div>
               `;
               stream.appendChild(intro);
               intro.querySelectorAll('[data-onb-sample]').forEach(b => {
