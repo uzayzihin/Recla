@@ -1938,32 +1938,63 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
   const lookupCounters = new Map<string, number>();
 
   // Convert chat_messages history → Anthropic messages
-  const messages: any[] = [];
-  for (const m of ordered) {
+  const rawMessages: any[] = [];
+  for (let i = 0; i < ordered.length; i++) {
+    const m = ordered[i];
     if (m.role === "user") {
-      messages.push({ role: "user", content: m.content });
+      rawMessages.push({ role: "user", content: m.content });
     } else if (m.role === "assistant") {
       const blocks: any[] = [];
       if (m.content) blocks.push({ type: "text", text: m.content });
-      if (Array.isArray(m.tool_use)) {
-        for (const tu of m.tool_use) {
-          blocks.push({ type: "tool_use", id: tu.id, name: tu.name, input: tu.input });
+      if (Array.isArray(m.tool_use) && m.tool_use.length > 0) {
+        // Only include tool_use if the NEXT message is a tool result
+        const next = ordered[i + 1];
+        if (next && next.role === "tool" && Array.isArray(next.tool_results) && next.tool_results.length > 0) {
+          for (const tu of m.tool_use) {
+            blocks.push({ type: "tool_use", id: tu.id, name: tu.name, input: tu.input });
+          }
         }
       }
-      if (blocks.length > 0) messages.push({ role: "assistant", content: blocks });
+      if (blocks.length > 0) rawMessages.push({ role: "assistant", content: blocks });
     } else if (m.role === "tool" && Array.isArray(m.tool_results)) {
-      messages.push({
-        role: "user",
-        content: m.tool_results.map((tr: any) => ({
-          type: "tool_result",
-          tool_use_id: tr.tool_use_id,
-          content: tr.content,
-          is_error: !!tr.is_error,
-        })),
-      });
+      // Only include tool result if the PREVIOUS message was an assistant message containing tool_use
+      const prev = ordered[i - 1];
+      if (prev && prev.role === "assistant" && Array.isArray(prev.tool_use) && prev.tool_use.length > 0) {
+        rawMessages.push({
+          role: "user",
+          content: m.tool_results.map((tr: any) => ({
+            type: "tool_result",
+            tool_use_id: tr.tool_use_id,
+            content: tr.content,
+            is_error: !!tr.is_error,
+          })),
+        });
+      }
     }
   }
-  messages.push({ role: "user", content: userText });
+  rawMessages.push({ role: "user", content: userText });
+
+  // Merge consecutive messages with the same role to maintain perfect alternating order
+  const messages: any[] = [];
+  for (const msg of rawMessages) {
+    if (!msg.content) continue;
+    const last = messages[messages.length - 1];
+    if (last && last.role === msg.role) {
+      if (typeof last.content === "string" && typeof msg.content === "string") {
+        last.content += "\n\n" + msg.content;
+      } else {
+        const lastBlocks = Array.isArray(last.content)
+          ? last.content
+          : [{ type: "text", text: String(last.content) }];
+        const newBlocks = Array.isArray(msg.content)
+          ? msg.content
+          : [{ type: "text", text: String(msg.content) }];
+        last.content = [...lastBlocks, ...newBlocks];
+      }
+    } else {
+      messages.push(msg);
+    }
+  }
 
   // Persist the new user message
   await admin.from("chat_messages").insert({
