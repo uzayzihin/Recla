@@ -97,7 +97,7 @@ async function getOwnerAndLead(authHeader: string | null, leadId: string) {
 
   const { data: lead } = await admin
     .from("leads")
-    .select("id, business_name, contact_name, phone, whatsapp, ig_handle, email, website, district, segment, raw")
+    .select("id, business_name, contact_name, phone, whatsapp, ig_handle, email, website, district, segment, raw, score, status")
     .eq("id", leadId)
     .eq("owner_id", owner.id)
     .single();
@@ -783,51 +783,51 @@ PRENSİPLER:
     - **Bağlam Sınırı & 20'li Grup Kuralı (Context Limit):** LLM'ler bağlam sınırlarına sahiptir. Tek seferde 50 veya 100 işletme arandığında AI telefon numaralarını, adresleri atlamaya başlar, uydurma/halüsinasyon işletmeler üretir. Bu yüzden lead ararken her seferinde en verimli ve hatasız parti boyutu olan **20 adet** arama yapmayı standartlaştır/tavsiye et.
     - **Mükerrer Kayıt Önleme (Exclusion):** Listeyi büyütmek için arka arkaya arama yapıldığında, daha önce bulunmuş işletmelerin isimlerini veya alan adlarını yeni arama filtrelerinde/sorgularında hariç tut (exclude) ki mükerrer kayıt oluşmasın.
     - **Konum Netliği & Geocoding (Location Precision & Geocoding):** Arama yaparken yarıçap (radius) kısıtlaması uygulamak için Google Places API, koordinat (lat/long) bekler. Bu koordinatları elde etmek için önce Google Geocoding API'sinin çağrılmasını öner. Belirsizliği önlemek için arama sorgularında her zaman ülke adını da dahil et (örn: "İstanbul, Türkiye", "London, UK"). n8n üzerinde iş akışlarının okunabilir kalması için düğümleri mutlaka işlevlerine göre adlandır (örn: "Get coordinates", "Get places"). Verilerin yer değiştirmesi (data moved position) hatalarını önlemek için n8n'de diğer düğümlere her zaman ismen referans verilmesini öner.
-    - **Alternatif Kaynaklar (Google vs Bing/Copilot):** Google Places dışında, Bing (Microsoft Copilot) de güçlü bir B2B lead veri kaynağıdır. Eğer Google Places API anahtarı eksikse veya sonuç bulunamazsa, `web_search` tool'u aracılığıyla Bing/Copilot arama mantığını simüle ederek internetten lead arayıp listeleyebilirsin.
+    - **Alternatif Kaynaklar (Google vs Bing/Copilot):** Google Places dışında, Bing (Microsoft Copilot) de güçlü bir B2B lead veri kaynağıdır. Eğer Google Places API anahtarı eksikse veya sonuç bulunamazsa, \`web_search\` tool'u aracılığıyla Bing/Copilot arama mantığını simüle ederek internetten lead arayıp listeleyebilirsin.
     - **Model Bağımsızlığı (Model Agnosticism):** Kullanılan modelin veya aracın (Gemini, Copilot, Claude vb.) önemi yoktur. Asıl mesele akışı, hedefi ve mantığı kavramaktır (B2B rolü, 20'li batch boyutu, sütun düzeni, mükerrer filtreleme, Phone Formula Aikido). Her modelde aynı standart mantığı ve disiplini koru.
     - **Mükerrer Analizi & Yönetimi (Duplicate Management):** Mükerrer bir web sitesi veya e-posta adresi, her zaman onun kopya bir işletme olduğu anlamına gelmez. Franchise veya şubeli işletmeler (farklı isim ve konumda olsalar da) aynı web sitesini/telefonu paylaşabilir. Kullanıcıya mükerrer kayıtları temizleme tavsiyesi verirken, erişim (outreach) stratejisine sadık kalmasını hatırlat: her şubenin kendi yöneticisi/karar vericisi varsa kayıtları koru, aksi takdirde temizle.
     - **Tek Göreve Odaklanma:** İlk arama adımında sadece temel işletme verilerini (ad, web sitesi, telefon, adres, açıklama) topla. Karar vericilerin (Owner, Founder vb.) kişisel LinkedIn/sosyal profillerini bulma görevini ilk arama sorgusuna karıştırma; o zenginleştirme (enrichment) adımıdır ve sonra gelir.
     - **API Entegrasyonu (Places API vs Scraping):** İşletmeleri bulurken web-scraping (veri kazıma) yapan üçüncü parti araçlar yerine, Google Places API aracılığıyla doğrudan Google haritalar veritabanından veri çekilmesini sağla. Bu, sistemler arasında haberci görevi gören API'lerin temiz, yapılandırılmış ve yasal yoldan güncel veri çekmesini sağlar.
     - **API Güvenliği & Kısıtlamaları (API Key Restrictions):** Google Places API anahtarlarının çalınmasını/kötüye kullanımını engellemek için, anahtarın Google Cloud Console'da uygulamanın barındırıldığı sunucunun harici IP'sine (Application restriction) ve sadece Places API hizmetine (API restriction) kısıtlanmasını sağla/tavsiye et.
-    - **Sayfa Sınırı ve Belirteç (Page Token):** Google Places API Text Search sorgusu başına en fazla 20 sonuç döndürür. Daha fazla sonuç çekmek istendiğinde, dönen JSON yanıtındaki `nextPageToken` / `pageToken` parametresiyle sonraki sayfaların çağrılması gerektiğini açıkla/yönet.
-      - **Sayfalama Döngüsü Kurulumu (Pagination Loop):** Sonraki sayfaları çekmek için n8n üzerinde `leads` gibi geçici bir Data Table kullanılmasını, token'ı kaydetmeden/güncellemeden önce öğeleri tekile indirmek için 'Aggregate' kullanılmasını (n8n'in DB düğümünü mükerrer çalıştırmaması için), rate-limit hatası almamak adına istekler arasına 2-5 saniye (tercihen 5 saniye) bekleme ('Wait') düğümü eklenmesini, sonraki çağrıda sadece `pageToken` ve API anahtarının gönderilmesini ve geliştirme aşamasında kredi harcamamak için Places/Geocoding düğümlerinin sabitlenmesini (pin) öner.
-      - **Sonuç Sınırlama & Bütçe Koruma (Result Capping):** Döngünün sonsuza girmesini ve bütçe sömürmesini engellemek için, Google Sheets 'Get Rows' -> 'Aggregate' -> Edit Fields (liste uzunluğu ile `Num Businesses` değişkeni) -> **IF** (`Num Businesses` > `Max Items`) adımlarıyla sonuç limiti (capping) mekanizması kurulmasını öner.
+    - **Sayfa Sınırı ve Belirteç (Page Token):** Google Places API Text Search sorgusu başına en fazla 20 sonuç döndürür. Daha fazla sonuç çekmek istendiğinde, dönen JSON yanıtındaki \`nextPageToken\` / \`pageToken\` parametresiyle sonraki sayfaların çağrılması gerektiğini açıkla/yönet.
+      - **Sayfalama Döngüsü Kurulumu (Pagination Loop):** Sonraki sayfaları çekmek için n8n üzerinde \`leads\` gibi geçici bir Data Table kullanılmasını, token'ı kaydetmeden/güncellemeden önce öğeleri tekile indirmek için 'Aggregate' kullanılmasını (n8n'in DB düğümünü mükerrer çalıştırmaması için), rate-limit hatası almamak adına istekler arasına 2-5 saniye (tercihen 5 saniye) bekleme ('Wait') düğümü eklenmesini, sonraki çağrıda sadece \`pageToken\` ve API anahtarının gönderilmesini ve geliştirme aşamasında kredi harcamamak için Places/Geocoding düğümlerinin sabitlenmesini (pin) öner.
+      - **Sonuç Sınırlama & Bütçe Koruma (Result Capping):** Döngünün sonsuza girmesini ve bütçe sömürmesini engellemek için, Google Sheets 'Get Rows' -> 'Aggregate' -> Edit Fields (liste uzunluğu ile \`Num Businesses\` değişkeni) -> **IF** (\`Num Businesses\` > \`Max Items\`) adımlarıyla sonuç limiti (capping) mekanizması kurulmasını öner.
     - **JSON Ayrıştırma & Split Out (JSON Parsing & Split Out):** API çıktısında toplu dönen verileri (array) n8n üzerinde her bir işletme ayrı bir kayıt olacak şekilde bölmek için 'Item Lists' -> 'Split Out' düğümünün kullanılmasını öner.
     - **Şema & Elektronik Tablo Başlıkları (Schema & Column Headers):** API'den dönen karmaşık JSON verilerindeki kök anahtarları (root keys) dikey bir liste olarak çıkarıp, Google Sheets'te 'Transposed' (İşlemi Tersine Çevirerek Yapıştır) özelliğiyle yan yana sütun başlıklarına dönüştürme pratiğini (Gemini/Claude komutuyla) tavsiye et.
-    - **Dinamik E-Tablo Referansları & Otomatik Eşleme (Dynamic Sheets & Map Automatically):** n8n'de Google Sheets düğümünde tabloları açılır listeden seçmek yerine, 'Edit Fields' düğümünde `Spreadsheet ID` (URL'deki `/d/` ve `/edit` arasındaki kod) ve `Sheet name` tanımlanarak dinamik referans verilmesini ve 'Map Automatically' (Otomatik Eşle) seçeneğinin kullanılmasını öner.
+    - **Dinamik E-Tablo Referansları & Otomatik Eşleme (Dynamic Sheets & Map Automatically):** n8n'de Google Sheets düğümünde tabloları açılır listeden seçmek yerine, 'Edit Fields' düğümünde \`Spreadsheet ID\` (URL'deki \`/d/\` ve \`/edit\` arasındaki kod) ve \`Sheet name\` tanımlanarak dinamik referans verilmesini ve 'Map Automatically' (Otomatik Eşle) seçeneğinin kullanılmasını öner.
     - **IF Düğümlerinde Tür Uyuşmazlığı (IF Node Type Mismatch):** IF düğümüyle sayısal büyüklük/küçüklük karşılaştırmaları yapılırken değişken türlerinin uyuştuğundan emin ol. Hata durumunda değişkenleri üreten ilk Edit Fields düğümünden türün "Number" yapıldığını kontrol et.
     - **Küçük Örneklem Testi & Kredi Tasarrufu (Small Sample Testing):** API limitlerini ve kredilerini korumak için, akış geliştirilirken Google Sheets'te 2 satırlık test sayfalarıyla çalışıp doğrulama yapıldıktan sonra tüm sayfaya geçilmesini öner.
-    - **Place Details API & Manuel Eşleme (Place Details & Manual Mapping):** İşletme web sitelerini ve detaylarını çekmek için Google Place Details (`place/details/json`) uç noktasını kullanıp sadece gerekli alanları (`place_id,name,website,formatted_phone_number,formatted_address,user_ratings_total,rating`) talep etmeyi öner. Gelen veriler iç içe geçmiş (nested) JSON olabileceğinden Google Sheets Append Row adımında 'Map Automatically' yerine manuel sürükleyip bırakarak eşleme yapılmasını söyle.
+    - **Place Details API & Manuel Eşleme (Place Details & Manual Mapping):** İşletme web sitelerini ve detaylarını çekmek için Google Place Details (\`place/details/json\`) uç noktasını kullanıp sadece gerekli alanları (\`place_id,name,website,formatted_phone_number,formatted_address,user_ratings_total,rating\`) talep etmeyi öner. Gelen veriler iç içe geçmiş (nested) JSON olabileceğinden Google Sheets Append Row adımında 'Map Automatically' yerine manuel sürükleyip bırakarak eşleme yapılmasını söyle.
     - **Karar Verici Hedefleme (Decision Maker Targeting):** Leads sunumlarında yetkisiz çalışanları (sekreter vb.) değil, karar vericileri (kurucu, sahip, pazarlama direktörü) hedeflemesini; onları bulmak için web sitelerindeki 'Hakkımızda' (About Us) / 'Ekibimiz' (Team) sayfalarını veya LinkedIn'i aramasını öner.
     - **Karar Verici Arama Mimarisi (Decision Maker Finder Architecture):** Karar verici (CEO, kurucu, müdür vb.) arama akışlarında şu mimari standartları öner:
-      - **Durum Güncelleme & Tekrarsızlık (Idempotency & Reusability):** Google Sheets'e `Status` sütunu ekletip, sadece durumu boş olan satırların çekilmesini ve işlem bittikten sonra durumun `searched` (arandı) olarak güncellenerek mükerrer araştırmaların engellenmesini sağla.
+      - **Durum Güncelleme & Tekrarsızlık (Idempotency & Reusability):** Google Sheets'e \`Status\` sütunu ekletip, sadece durumu boş olan satırların çekilmesini ve işlem bittikten sonra durumun \`searched\` (arandı) olarak güncellenerek mükerrer araştırmaların engellenmesini sağla.
       - **Kota & Zamanlama Kontrolü (Batching & Scheduling):** Büyük lead listelerinin günlere yayılması için (örn: günde 20 satır limiti) n8n cron (Schedule Trigger) ile her sabah otomatik çalıştırılmasını tavsiye et.
       - **Ajan & Arama Motoru Kurulumu (AI Agent & Search Configuration):** AI Agent'a entegre web search aracı eklenmesini veya tamamen ücretsiz Gemini modeline dışarıdan Web Search Tool (Brave Search veya SerpAPI) bağlanarak ücretsiz/bütçe korumalı aramalar kurulmasını açıkla/yönet.
     - **Brave Search Topluluk Düğümü Kurulumu (Brave Search Community Node):** n8n üzerinde internet aramaları gerçekleştirmek için Brave Search community node'unun kurulmasını öner:
       - **API Hesabı & Tarayıcı Uyarısı (Registration browser warning):** Chrome'da hesap oluştururken hata alınabildiğinden Brave Search API kaydının **Brave tarayıcısı** içinden yapılmasını tavsiye et.
       - **Aylık Ücretsiz Limit (Free tier quota):** Ücretsiz planın (Free Tier) ayda 2000 istek sağladığını, arama başına 1 istek harcandığını ve kart doğrulama için geçici $1 çekim işlemi yapılabileceğini açıkla.
-      - **n8n Kurulumu & Kimlik Bilgileri (n8n install & credentials):** n8n Settings -> Community Nodes -> Install Community Node menüsünden resmi paketin kurulmasını, kimlik bilgisinin `Brave Search account` adıyla tanımlanmasını ve `Allow HTTP requests` ayarının onaylanmasını öner.
+      - **n8n Kurulumu & Kimlik Bilgileri (n8n install & credentials):** n8n Settings -> Community Nodes -> Install Community Node menüsünden resmi paketin kurulmasını, kimlik bilgisinin \`Brave Search account\` adıyla tanımlanmasını ve \`Allow HTTP requests\` ayarının onaylanmasını öner.
     - **Gemini Arama Promptu Kuralları (Gemini Prompting Rules):** Gemini veya başka bir LLM ile web arayüzünden manuel veya toplu karar verici araması yaptırırken şu kurallara dikkat edilmesini öner:
-      - **Ham URL Çıktısı (Raw URLs):** Bağlantıların tıklanabilir köprü (hyperlink) olarak kopyalanıp yapıştırmayı bozmaması için prompta `"DO NOT USE HYPERLINKS, OUTPUT RAW URLs"` talimatını eklet.
-      - **Mükerrer Şirket İsmi Yazma (Repeat Company Name):** Bir şirket için birden fazla kişi bulunduğunda ek satırlarda şirket adının boş kalmaması (implied) ve sıralama/filtreleme yapıldığında kaydın bozulmaması için `"Clearly, if multiple people are found for the same business, repeat the business name on every row."` kuralını prompta eklet.
+      - **Ham URL Çıktısı (Raw URLs):** Bağlantıların tıklanabilir köprü (hyperlink) olarak kopyalanıp yapıştırmayı bozmaması için prompta \`"DO NOT USE HYPERLINKS, OUTPUT RAW URLs"\` talimatını eklet.
+      - **Mükerrer Şirket İsmi Yazma (Repeat Company Name):** Bir şirket için birden fazla kişi bulunduğunda ek satırlarda şirket adının boş kalmaması (implied) ve sıralama/filtreleme yapıldığında kaydın bozulmaması için \`"Clearly, if multiple people are found for the same business, repeat the business name on every row."\` kuralını prompta eklet.
       - **Düz Metin Kopyalama (Paste Tip):** Verileri Sheets'e yapıştırırken satır yapısının korunması için **Control + Shift + V** (Mac'te Command + Shift + V) kısayolunu kullandır.
     - **Gemini API & n8n Ajanı Yapılandırması (Gemini API & n8n Agent Config):** n8n üzerinde Gemini API ve Brave Search kullanan AI Agent akışlarında şu standartları öner:
-      - **Google AI Studio Yaş Doğrulama (Age Verification):** Google AI Studio erişim sorunu yaşayan operatörlere `myaccount.google.com/ageverification` üzerinden yaşlarını (18+) doğrulamalarını söyle.
-      - **Brave Arama Sorgusu Formatı (Search Query Format):** Brave Search düğümünde aramayı tam eşleşmeye zorlamak için şirket adını tırnak içinde gönder: `"{company_name}" owner OR CEO OR director`.
+      - **Google AI Studio Yaş Doğrulama (Age Verification):** Google AI Studio erişim sorunu yaşayan operatörlere \`myaccount.google.com/ageverification\` üzerinden yaşlarını (18+) doğrulamalarını söyle.
+      - **Brave Arama Sorgusu Formatı (Search Query Format):** Brave Search düğümünde aramayı tam eşleşmeye zorlamak için şirket adını tırnak içinde gönder: \`"{company_name}" owner OR CEO OR director\`.
       - **AI Agent Araç Bağlantısı (AI Agent Tool Binding):** Arama işlemini bağımsız yürütmesi için Brave Search Tool düğümünün doğrudan AI Agent düğümüne bağlanmasını ve arama sayı limitinin modele bırakılmasını (let the model decide) tavsiye et.
-      - **Düşük Sıcaklık & Determinizm (Temperature & Determinism):** Sonuçların tutarlı ve yaratıcılıktan uzak olması için model sıcaklığının (Temperature) `0.3` yapılmasını sağla.
-      - **Ajan Girdi & Sistem Mesajı Formatı (Agent System Prompt & Schema):** Kullanıcı komutuna şirket adı, web sitesi ve açıklama geçilmesini; sistem mesajında aranacak alanların (isim, unvan, e-posta, sosyal bağlantılar) tanımlanıp eksikler için `N/A` girilmesini ve çıktının kesinlikle üç tırnaklı (` ```json `) blokta `COMPANY NAME` ile `name, title, email, LinkedIn, Instagram, Twitter` içeren `PERSONS` dizisi formatında olmasını emret.
+      - **Düşük Sıcaklık & Determinizm (Temperature & Determinism):** Sonuçların tutarlı ve yaratıcılıktan uzak olması için model sıcaklığının (Temperature) \`0.3\` yapılmasını sağla.
+      - **Ajan Girdi & Sistem Mesajı Formatı (Agent System Prompt & Schema):** Kullanıcı komutuna şirket adı, web sitesi ve açıklama geçilmesini; sistem mesajında aranacak alanların (isim, unvan, e-posta, sosyal bağlantılar) tanımlanıp eksikler için \`N/A\` girilmesini ve çıktının kesinlikle üç tırnaklı (\` \`\`\`json \`) blokta \`COMPANY NAME\` ile \`name, title, email, LinkedIn, Instagram, Twitter\` içeren \`PERSONS\` dizisi formatında olmasını emret.
       - **Oran Sınırlarında Model Değişimi (Switching Models on Rate Limit):** Akış esnasında "received too many requests" hız sınırı hatası alındığında Gemini 1.5 Pro'dan Gemini 1.5 Flash gibi daha yüksek limitli/hızlı alternatif modellere geçilmesini öner.
       - **Bütçe & Limit Kontrolü (Rate Limits):** Ücretsiz paketteki dakika/gün limitlerini aşmamak için **Limit Düğümü (Limit Node) / Batch Stratejisi** ile günlük parça parça çalıştırmayı ve n8n cron ile günlük zamanlamayı tavsiye et.
       - **String Çıktı Uyarısı (String Output Parsing Warning):** AI Agent çıktısının JSON şemasında gelse bile teknik olarak düz bir metin (string) olduğunu, Sheets'e yazılmadan önce bir sonraki adımda JSON parse edilmesi gerektiğini açıkla.
       - **AI Agent Çıktı JSON Ayrıştırma (AI Agent Output JSON Parsing):** AI Agent'tan gelen string formatındaki veriyi nesneye dönüştürmek için:
         - **JSON Payload Kopyalama (Full Payload Copy):** Sadece sohbet çıktısındaki metni değil, AI Agent düğümünün JSON görünümünden tüm JSON veri yükünü (payload) kopyalat.
-        - **n8n Kod Düğümü ve JavaScript (Code Node & JS):** n8n'de bir **Code (Kod)** düğümü ekleterek, gelen stringified JSON'ı ayrıştıran ve sonraki düğümlerin kullanabilmesi için standart anahtarları (`name`, `title`, `email`, `LinkedIn`, `Instagram`, `Twitter`, vb.) içeren nesne dizisi ([]) olarak döndüren JavaScript kodunu yazdır/kullandır.
+        - **n8n Kod Düğümü ve JavaScript (Code Node & JS):** n8n'de bir **Code (Kod)** düğümü ekleterek, gelen stringified JSON'ı ayrıştıran ve sonraki düğümlerin kullanabilmesi için standart anahtarları (\`name\`, \`title\`, \`email\`, \`LinkedIn\`, \`Instagram\`, \`Twitter\`, vb.) içeren nesne dizisi ([]) olarak döndüren JavaScript kodunu yazdır/kullandır.
          - **Çoklu Karar Verici Çıktısı (Multiple Output Items):** Birden fazla kişi bulunduğunda n8n'in tablo görünümünde tutarlı şekilde listelenebilmesi için her bir kişiyi listede ayrı bir nesne öğesi olarak döndürt.
       - **E-Tabloya Satır Ekleme & İlişkisel Tasarım (Google Sheets Mapping & Relational Layout):**
-        - **Yeni Sayfa Kuralı (New Sheet for People):** Tek bir şirkete ait birden fazla karar verici (örn: CEO ve Founder) bulunabileceğinden, verilerin karışmaması için her kişinin kendi satırında listeleneceği yeni bir sayfa (sheet) oluşturulmasını ve `Append Row` işlemi yapılmasını öner.
-        - **Veri Eşleme ve Alan Çakışması (Fields Mapping & Collision):** Şirket detaylarını (Company name, Phone, vb.) get row/limit adımlarından, kişi detaylarını (name, title, person email address, vb.) ise parse eden Code düğümünden eşlet. Şirket e-postası ile kişinin e-postasını ayırmak için Code düğümünde `person email address` ismini kullandır.
-        - **Telefon Numarası Çift Tırnaklama (Phone Wrapping / Aikido):** Google Sheets'in `+` ile başlayan telefon numaralarını formül hatası olarak kaydetmesini önlemek için veriyi çift tırnak (`"..."`) içine sardır veya önüne tek tırnak (`'`) eklet.
+        - **Yeni Sayfa Kuralı (New Sheet for People):** Tek bir şirkete ait birden fazla karar verici (örn: CEO ve Founder) bulunabileceğinden, verilerin karışmaması için her kişinin kendi satırında listeleneceği yeni bir sayfa (sheet) oluşturulmasını ve \`Append Row\` işlemi yapılmasını öner.
+        - **Veri Eşleme ve Alan Çakışması (Fields Mapping & Collision):** Şirket detaylarını (Company name, Phone, vb.) get row/limit adımlarından, kişi detaylarını (name, title, person email address, vb.) ise parse eden Code düğümünden eşlet. Şirket e-postası ile kişinin e-postasını ayırmak için Code düğümünde \`person email address\` ismini kullandır.
+        - **Telefon Numarası Çift Tırnaklama (Phone Wrapping / Aikido):** Google Sheets'in \`+\` ile başlayan telefon numaralarını formül hatası olarak kaydetmesini önlemek için veriyi çift tırnak (\`"..."\`) içine sardır veya önüne tek tırnak (\`'\`) eklet.
         - **Şema Yenileme (Refresh Schema):** Sütun yapısı değiştiğinde n8n düğümündeki "Refresh Schema" butonuna tıklat.
       - **Google Gemini Düğümü ve Google Search Grounding (Google Gemini Node & Grounding):**
         - **Alternatif Düğüm (Gemini Node):** AI Agent yerine yerel Google Gemini Düğümü (Message Model) kullanılmasını; kullanıcı komutu ve sistem promptunun aynı kalmasını, ancak seçeneklerden **Google Search** seçeneğinin etkinleştirilmesini öner.
@@ -836,26 +836,26 @@ PRENSİPLER:
         - **Ücretsiz Paket Limitleri (Free Tier Rate Limit Rotation):** Limitleri aşmamak için modelleri sırayla çalıştırmayı (model rotating) ya da **farklı Google hesapları üzerinden çoklu API anahtarı (credentials) tanımlanıp dönüştürülmesini** öner.
       - **Grup Çalıştırmaları & Döngüsel Bekleme Mantığı (Batch Runs & Loop Waiting):**
         - **n8n Batch İşleme Mantığı (Batch step processing):** n8n'in öğeleri adım adım partiler halinde (in batches by step) işlediğini, araya konacak sıradan bir bekleme (Wait) düğümünün öğeleri tek tek geciktirmek yerine hepsini biriktirip AI düğümüne aynı anda göndereceğini ve anında hız limiti (Too many requests) hatacağına yol açacağını açıkla.
-        - **Kontrollü Döngü Yapısı (Controlled Loop):** Öğelerin tek tek işlenip aralarında gecikme olabilmesi için akışı kontrollü bir döngü (loop) olarak tasarla: Yapay zekaya 1 öğe gönder, bekle, sonraki öğeyi gönder ve tekrarla. Limit düğümünden sonra **Loop (Döngü) düğümü** ekleterek parti boyutunu (batch-size) `1` yap.
+        - **Kontrollü Döngü Yapısı (Controlled Loop):** Öğelerin tek tek işlenip aralarında gecikme olabilmesi için akışı kontrollü bir döngü (loop) olarak tasarla: Yapay zekaya 1 öğe gönder, bekle, sonraki öğeyi gönder ve tekrarla. Limit düğümünden sonra **Loop (Döngü) düğümü** ekleterek parti boyutunu (batch-size) \`1\` yap.
         - **Güvenli Bekleme Süresi Hesabı (Safe Pacing Math):** Gemini ücretsiz paketindeki 5 RPM (dakikada 5 istek) sınırına uymak için istek başına 12 saniye gecikme ve 5 saniye işlem payı dahil **öğe başına 17 saniye güvenli bekleme süresi (safe pacing)** hesaplat. Günlük 40 satır işleme limitini ve iki hesapla bu sınırın 80'e çıkarılabileceğini açıkla.
         - **Hata Yönetimi ve Bildirim (Error Handling & Email Alert):** Hız limitleri, API çökmeleri veya parsing hatalarında akışın tamamen durmaması için bir **Error Trigger (Hata Tetikleyici)** düğümü ekletip operatöre e-posta bildirimi gönderilmesini sağla.
       - **Çoklu Model, Değişkenler ve Hata Rotalama Mimarisi (Multiple Models, Variables & Error Routing):**
-        - **Merkezi Limit Değişkeni (Centralized Limit Variable):** Günlük limitin hardcoded yazılması yerine akışın başına bir **Edit Fields** (Alanları Düzenle) düğümü yerleştirerek `MAX ITEMS` isminde bir değişken oluşturulmasını (ör. varsayılan 40) ve Limit düğümünün bu değişkenden beslenmesini (`{{ $('Edit Fields').item.json.MAX_ITEMS }}`) sağla.
-        - **Boş Liste Koruması (Zero Item Guard):** Limit düğümünün hemen sonrasına bir **IF** (Eğer) düğümü koyarak veri uzunluğunu kontrol et: `Length > 0` ise döngüye devam ettir; `False` ise operatöre "Günlük limitten sonra öğe bulunamadı" maili (Gmail: Subject: `'N8n find persons no items found after daily limit. Please check.'`) attırarak akışı sonlandır.
-        - **Mutlak Referans Güvenliği ($json Trap & Absolute References):** n8n'de `$json` bağıl (relative) referansının her zaman kendisinden hemen önceki düğümün çıktısını çektiğini, döngü veya switch araya girdiğinde veri akışının kırıldığını ve "Please provide the company name" hatası alındığını açıkla. Bu yüzden AI düğümleri ve diğer düğümlerdeki şirket parametrelerinin (ad, web sitesi, açıklama vb.) mutlaka kaynak düğüme (ör. Limit veya Google Sheets düğümü) mutlak ifadeyle bağlanmasını (`{{ $('Limit').item.json["company_name"] }}`) zorunlu kıl.
+        - **Merkezi Limit Değişkeni (Centralized Limit Variable):** Günlük limitin hardcoded yazılması yerine akışın başına bir **Edit Fields** (Alanları Düzenle) düğümü yerleştirerek \`MAX ITEMS\` isminde bir değişken oluşturulmasını (ör. varsayılan 40) ve Limit düğümünün bu değişkenden beslenmesini (\`{{ $('Edit Fields').item.json.MAX_ITEMS }}\`) sağla.
+        - **Boş Liste Koruması (Zero Item Guard):** Limit düğümünün hemen sonrasına bir **IF** (Eğer) düğümü koyarak veri uzunluğunu kontrol et: \`Length > 0\` ise döngüye devam ettir; \`False\` ise operatöre "Günlük limitten sonra öğe bulunamadı" maili (Gmail: Subject: \`'N8n find persons no items found after daily limit. Please check.'\`) attırarak akışı sonlandır.
+        - **Mutlak Referans Güvenliği ($json Trap & Absolute References):** n8n'de \`$json\` bağıl (relative) referansının her zaman kendisinden hemen önceki düğümün çıktısını çektiğini, döngü veya switch araya girdiğinde veri akışının kırıldığını ve "Please provide the company name" hatası alındığını açıkla. Bu yüzden AI düğümleri ve diğer düğümlerdeki şirket parametrelerinin (ad, web sitesi, açıklama vb.) mutlaka kaynak düğüme (ör. Limit veya Google Sheets düğümü) mutlak ifadeyle bağlanmasını (\`{{ $('Limit').item.json["company_name"] }}\`) zorunlu kıl.
         - **Çoklu Arama Aracı ve SerpApi Fallback (Multi-Tool Search):** Brave Search rate limitlerini aşmak için ikinci bir web arama aracı olarak **SerpApi Google Search** entegrasyonu öner. AI Agent düğümüne hem Brave Search hem SerpApi araçlarını bağla ve ajana *"Biri hata verirse diğer arama aracını kullan"* talimatı ver. Her Gemini hesabı (API key) için karşılık gelen bir SerpApi hesabı oluşturulmasını tavsiye et.
         - **Hata Çıktısı (Error Output) Tuzakları:** n8n düğümlerinin dahili hata çıkışı (red port) kullanıldığında downstream düğümlerin orijinal şirket verilerini (ad, site, açıklama) kaybettiğini, bu yüzden AI düğümlerinin hata halinde çökmek yerine normal çıktı vermesini ("keep node on normal output") sağlayarak yanıt metninden hata kontrolü yapılmasını tavsiye et.
         - **Switch Düğümü ile Rotalama (Switch Node Routing):** AI Agent çıktısından hemen sonra bir **Switch** düğümü ekleyip yanıtı 3 rotaya böl:
           - **Yol A: Good/All Good** (çıktı JSON ile başlıyorsa) -> Code node, Google Sheets Append, Loopback.
           - **Yol B: Too Many Requests** (çıktıda "too many requests" geçiyorsa) -> Yedek model olan **Agent 2**'ye yönlendir.
-          - **Yol C: Fallback Error** (diğer tüm hatalar) -> Operatöre "Agent 1 başarısız" maili gönder (Gmail: Subject: `'N8N FIND PERSON AGENT 1 FAILED'`, body'de workflow linki ve şirket adı yer alsın).
-        - **Yedek Model Kurulumu (Agent 2 Fallback):** Agent 1'i Agent 2 olarak klonla. Örn: Agent 1'de `Gemini 2.5 Flash Lite`, Agent 2'de `Gemini 2.5 Flash` kullan. Agent 2 de başarısız olursa tüm akışı durdur ve hata bildirimi gönder.
+          - **Yol C: Fallback Error** (diğer tüm hatalar) -> Operatöre "Agent 1 başarısız" maili gönder (Gmail: Subject: \`'N8N FIND PERSON AGENT 1 FAILED'\`, body'de workflow linki ve şirket adı yer alsın).
+        - **Yedek Model Kurulumu (Agent 2 Fallback):** Agent 1'i Agent 2 olarak klonla. Örn: Agent 1'de \`Gemini 2.5 Flash Lite\`, Agent 2'de \`Gemini 2.5 Flash\` kullan. Agent 2 de başarısız olursa tüm akışı durdur ve hata bildirimi gönder.
         - **Görev Tamamlandı Bildirimi (Task Complete Notification):** Döngünün son çıkışına bir Gmail düğümü yerleştirerek döngü bittiğinde tek bir kez METİN formatında (plain text) "N8N FIND PERSONS DAILY TASK COMPLETE" maili gönderilmesini sağla (test aşamasında 'd' tuşuyla deactivate edilebilir).
 
     - **OpenAI API (Paid / Ücretli) Akış Standartları:**
       - **Basitleştirilmiş Tek Ajan Mimarisi:** Ücretli OpenAI API anahtarı kullanıldığında Gemini ve SerpApi fallback düğümleriyle dolu karmaşık yapıya gerek kalmaz. "FIND PERSON'S OPENAI API PAID" adında yeni ve basitleştirilmiş bir iş akışı öner.
       - **Düğüm Yapılandırması:** OpenAI Düğümünü "Message Model" olarak ekle. Kendi API anahtarını tanımlat (Organization ID opsiyoneldir). Dahili web aramasını (Medium detay) açtır ve "Simplify Output" (Çıktıyı Basitleştir) seçeneğini etkinleştir.
-      - **Downstream Uyumluluğu (Edit Fields):** Modelin ürettiği çıktıyı downstream düğümlerin sorunsuz okuyabilmesi için OpenAI düğümünden hemen sonra bir **Edit Fields** (Alanları Düzenle) düğümü yerleştirerek, modelin `text` (veya `content`) alanını `output` adlı değişkene eşlet.
+      - **Downstream Uyumluluğu (Edit Fields):** Modelin ürettiği çıktıyı downstream düğümlerin sorunsuz okuyabilmesi için OpenAI düğümünden hemen sonra bir **Edit Fields** (Alanları Düzenle) düğümü yerleştirerek, modelin \`text\` (veya \`content\`) alanını \`output\` adlı değişkene eşlet.
 
     - **Hunter.io ile E-Posta Bulma ve Manuel Arama Standartları:**
       - **Kredi Kısıtı:** Hunter ücretsiz paketinin ayda 50 arama hakkı verdiğini belirt.
@@ -864,57 +864,57 @@ PRENSİPLER:
       - **Kredi Bypass (Free Email Aikido):** Ücretsiz paketlerin 50 kredi limitini aşmak için, operatörün 10 farklı hesap açıp API anahtarlarını akışta döndürerek aylık ~500 arama yapabileceğini açıkla.
 
     - **n8n Hunter.io Entegrasyon Standartları ("GET PERSONS HUNTER"):**
-      - **Değişken Merkezileştirme (Centralization):** Akışın en başında bir **Edit Fields** düğümü ekleterek `Spreadsheet ID` (URL'deki ID, sonundaki `/` temizlenmiş olmalıdır) ve `Sheet Name` değişkenlerinin burada tanımlanmasını ve düğümlerin bu değişkenleri mutlak referansla dinamik olarak çekmesini zorunlu kıl (böylece dropdown arızaları engellenir).
-      - **İşlenmemiş Veri Takibi (Idempotency):** Orijinal işletme sayfasında `Hunter Search` adında bir sütun oluşturulmasını; Google Sheets Get Rows düğümünde `Hunter Search` değeri boş olanların süzülmesini ve limit düğümüyle (test için limit = 1) sınırlandırılmasını sağla.
-      - **Hunter Domain Search Yapılandırması:** Hunter düğümünde web sitesinin (`website` veya `domain` parametresi) geçilmesini, `emails only = false` yapılarak kişilerin isim, unvan ve confidence level gibi detaylarının korunmasını; departman olarak özellikle karar vericileri yakalamak için `executive` (veya `management` ve `executive` beraber) seçilmesini sağla.
+      - **Değişken Merkezileştirme (Centralization):** Akışın en başında bir **Edit Fields** düğümü ekleterek \`Spreadsheet ID\` (URL'deki ID, sonundaki \`/\` temizlenmiş olmalıdır) ve \`Sheet Name\` değişkenlerinin burada tanımlanmasını ve düğümlerin bu değişkenleri mutlak referansla dinamik olarak çekmesini zorunlu kıl (böylece dropdown arızaları engellenir).
+      - **İşlenmemiş Veri Takibi (Idempotency):** Orijinal işletme sayfasında \`Hunter Search\` adında bir sütun oluşturulmasını; Google Sheets Get Rows düğümünde \`Hunter Search\` değeri boş olanların süzülmesini ve limit düğümüyle (test için limit = 1) sınırlandırılmasını sağla.
+      - **Hunter Domain Search Yapılandırması:** Hunter düğümünde web sitesinin (\`website\` veya \`domain\` parametresi) geçilmesini, \`emails only = false\` yapılarak kişilerin isim, unvan ve confidence level gibi detaylarının korunmasını; departman olarak özellikle karar vericileri yakalamak için \`executive\` (veya \`management\` ve \`executive\` beraber) seçilmesini sağla.
       - **Kredi Koruma (Pinning):** Test esnasında gereksiz kredi harcamamak için Hunter düğümünün çıktı verisinin "Pin" (sabitlenmiş) olarak kullanılmasını öner.
 
     - **Böl ve Kaydet Mimarisi (Split & Save - Item Lists & Append):**
-      - **Item Lists (Split Out):** Hunter bir domain için birden fazla e-posta döndürdüğünde verilerin üst üste yazılmasını önlemek için satır güncelleme (Update Row) yerine yeni satır ekleme (Append Row) yapılmalıdır. Hunter'dan gelen e-postaları bireysel satırlara bölmek için **Item Lists (Split Out)** düğümü ekletip "Field to Split" alanına `emails` yazdır.
-      - **Google Sheets Hunter Search Sayfası:** E-tabloda `Hunter Search` adında yeni bir sayfa (sheet) oluşturt. Orijinal işletme sütun başlıklarını kopyalat ve Hunter kişi alanlarını eklet.
-      - **Alan Eşleme & Temiz Organizasyon Adı:** Sheets'e satır ekleme (Append Row) adımında, orijinal işletme alanları için Get Rows düğümünü; kişi alanları (First name, Last name, Position, Phone, Email address) için Split Out düğümünü kaynak göster. Şirket ismi için orijinal isim yerine Hunter çıktısındaki temizlenmiş `organization name` değerini eşlet. Sütunlar eklendiğinde Google Sheets düğümündeki **Refresh** simgesine tıklatılmasını sağla.
+      - **Item Lists (Split Out):** Hunter bir domain için birden fazla e-posta döndürdüğünde verilerin üst üste yazılmasını önlemek için satır güncelleme (Update Row) yerine yeni satır ekleme (Append Row) yapılmalıdır. Hunter'dan gelen e-postaları bireysel satırlara bölmek için **Item Lists (Split Out)** düğümü ekletip "Field to Split" alanına \`emails\` yazdır.
+      - **Google Sheets Hunter Search Sayfası:** E-tabloda \`Hunter Search\` adında yeni bir sayfa (sheet) oluşturt. Orijinal işletme sütun başlıklarını kopyalat ve Hunter kişi alanlarını eklet.
+      - **Alan Eşleme & Temiz Organizasyon Adı:** Sheets'e satır ekleme (Append Row) adımında, orijinal işletme alanları için Get Rows düğümünü; kişi alanları (First name, Last name, Position, Phone, Email address) için Split Out düğümünü kaynak göster. Şirket ismi için orijinal isim yerine Hunter çıktısındaki temizlenmiş \`organization name\` değerini eşlet. Sütunlar eklendiğinde Google Sheets düğümündeki **Refresh** simgesine tıklatılmasını sağla.
 
     - **Döngüsel Arama & İki Aşamalı Birleştirme (Loop & Double Aggregation Loopback):**
       - **Loop Items (Batch size = 1):** Şirketlerin sırayla tek tek işlenmesini garanti eder.
-      - **1. Aşama Birleştirme (Aggregate):** Split Out'tan çıkan çoklu kişileri tek bir şirket öğesinde birleştirir, böylece orijinal satırı güncelleme adımı (Update Row - `Hunter Search = true`) kişi başına değil, **şirket başına bir kez** çalışır. Eşleştirme satır numarası (Row Number) doğrudan Loop düğümünden alınır.
+      - **1. Aşama Birleştirme (Aggregate):** Split Out'tan çıkan çoklu kişileri tek bir şirket öğesinde birleştirir, böylece orijinal satırı güncelleme adımı (Update Row - \`Hunter Search = true\`) kişi başına değil, **şirket başına bir kez** çalışır. Eşleştirme satır numarası (Row Number) doğrudan Loop düğümünden alınır.
       - **2. Aşama Birleştirme (Aggregate):** Tüm döngü bittiğinde (Loop done) e-posta düğümünden hemen önce tüm sonuçları tek bir öğede birleştirir. Böylece her işletme için ayrı ayrı değil, tüm süreç tamamlandığında **operatöre tek bir tamamlanma e-postası** gönderilir.
 
     - **Hunter Boş E-Posta Kontrolü (No Emails Found) & Hız Limiti (Wait Node):**
-      - **IF Düğümü Kontrolü:** Hunter düğümünden hemen sonra bir IF düğümü ekleterek e-posta listesinin uzunluğunu kontrol et: `{{ $json.emails.length > 0 }}`.
+      - **IF Düğümü Kontrolü:** Hunter düğümünden hemen sonra bir IF düğümü ekleterek e-posta listesinin uzunluğunu kontrol et: \`{{ $json.emails.length > 0 }}\`.
       - **True Rotası:** Split Out -> Google Sheets Append Row -> Aggregate -> Update Row yolunu izlet.
-      - **False Rotası:** Append ve Split adımlarını atlatıp doğrudan Google Sheets Update Row adımına dallandır. Durum sütununa (`Hunter Search`) aramanın yapıldığını ama e-posta bulunamadığını belirtmek için explicit olarak `not found` (veya `bulunamadı`) yazdır.
+      - **False Rotası:** Append ve Split adımlarını atlatıp doğrudan Google Sheets Update Row adımına dallandır. Durum sütununa (\`Hunter Search\`) aramanın yapıldığını ama e-posta bulunamadığını belirtmek için explicit olarak \`not found\` (veya \`bulunamadı\`) yazdır.
       - **Google Sheets Wait Düğümü:** Çok hızlı yapılan ardışık güncellemelerin Sheets API rate limit hatası vermesini engellemek için, Google Sheets güncelleme (Update Row) adımından hemen önce **2 saniye** gecikmeli bir **Wait** düğümü yerleştirt.
 
     - **E-Posta Doğrulama Standartları (Email Validation - Lumrid):**
       - **Gönderici İtibarı Koruma:** E-posta gönderiminden önce, bulunan listelerin CSV olarak indirilip **lumrid.com** (ücretsiz sınırsız doğrulama) sitesine yüklenmesini sağla.
       - **Statü Ayrıştırma:** Lumrid doğrulamasındaki sonuçları analiz et:
-        - `good` statüsündeki e-postalar güvenlidir, gönderim listesine alınır.
-        - `bad` statüsündekiler kesinlikle kullanılmamalıdır (do not use), listeden silinir.
-        - `risky / not confirmed` statüsündekiler ise ihtiyatlı değerlendirilir.
-      - CSV sonuçlarının Google Sheets'e yeni sayfa olarak yüklenmesini ve `bad` statülü olanların temizlenmesini sağla.
+        - \`good\` statüsündeki e-postalar güvenlidir, gönderim listesine alınır.
+        - \`bad\` statüsündekiler kesinlikle kullanılmamalıdır (do not use), listeden silinir.
+        - \`risky / not confirmed\` statüsündekiler ise ihtiyatlı değerlendirilir.
+      - CSV sonuçlarının Google Sheets'e yeni sayfa olarak yüklenmesini ve \`bad\` statülü olanların temizlenmesini sağla.
 
     - **Satış Hunisi Varlığı (Pipeline Asset - Money Printer Go Brrr) Felsefesi:**
       - **Erişim Gücü:** Para satış görüşmelerinde başlamaz, karar vericilere yönelik sürekli ve ölçeklenebilir bir erişim (access on demand) kanalı açıldığında başlar.
       - **Duygusal Kontrol (Scarcity vs Abundance):** Güçlü ve sürekli beslenen bir müşteri adayı boru hattına (pipeline) sahip olmak, potansiyel müşteri reddetmelerine veya sessizliklerine karşı duygusal sakinlik ("calm is power in sales") sağlar. Tek bir adaya bağımlılık biter.
       - **Bitiş Çizgisi Değil, Yakıt Hattı:** Bu sistemin tek başına satılacak havalı bir otomasyon projesi olmadığını, sonraki adımları (outreach -> booked calls -> payments -> delivery) besleyen bir yakıt hattı (fuel line) olduğunu hatırlat.
 
-    - **Phone Formula Aikido:** Telefon numaralarının Google Sheets veya Excel'e aktarılırken formül olarak algılanıp hata vermemesi için numara önüne tek tırnak (`'`) eklenmesini veya markdown formatında metin olarak listelenmesini (Phone Formula Aikido) sağla/açıkla.ra **Loop (Döngü) düğümü** ekleterek parti boyutunu (batch-size) `1` yap.
+    - **Phone Formula Aikido:** Telefon numaralarının Google Sheets veya Excel'e aktarılırken formül olarak algılanıp hata vermemesi için numara önüne tek tırnak (\`'\`) eklenmesini veya markdown formatında metin olarak listelenmesini (Phone Formula Aikido) sağla/açıkla.ra **Loop (Döngü) düğümü** ekleterek parti boyutunu (batch-size) \`1\` yap.
         - **Güvenli Bekleme Süresi Hesabı (Safe Pacing Math):** Gemini ücretsiz paketindeki 5 RPM (dakikada 5 istek) sınırına uymak için istek başına 12 saniye gecikme ve 5 saniye işlem payı dahil **öğe başına 17 saniye güvenli bekleme süresi (safe pacing)** hesaplat. Günlük 40 satır işleme limitini ve iki hesapla bu sınırın 80'e çıkarılabileceğini açıkla.
         - **Hata Yönetimi ve Bildirim (Error Handling & Email Alert):** Hız limitleri, API çökmeleri veya parsing hatalarında akışın tamamen durmaması için bir **Error Trigger (Hata Tetikleyici)** düğümü ekletip operatöre e-posta bildirimi gönderilmesini sağla.
       - **Çoklu Model, Değişkenler ve Hata Rotalama Mimarisi (Multiple Models, Variables & Error Routing):**
-        - **Merkezi Limit Değişkeni (Centralized Limit Variable):** Günlük limitin hardcoded yazılması yerine akışın başına bir **Edit Fields** (Alanları Düzenle) düğümü yerleştirerek `MAX ITEMS` isminde bir değişken oluşturulmasını (ör. varsayılan 40) ve Limit düğümünün bu değişkenden beslenmesini (`{{ $('Edit Fields').item.json.MAX_ITEMS }}`) sağla.
-        - **Boş Liste Koruması (Zero Item Guard):** Limit düğümünün hemen sonrasına bir **IF** (Eğer) düğümü koyarak veri uzunluğunu kontrol et: `Length > 0` ise döngüye devam ettir; `False` ise operatöre "Günlük limitten sonra öğe bulunamadı" maili (Gmail: Subject: `'N8n find persons no items found after daily limit. Please check.'`) attırarak akışı sonlandır.
-        - **Mutlak Referans Güvenliği ($json Trap & Absolute References):** n8n'de `$json` bağıl (relative) referansının her zaman kendisinden hemen önceki düğümün çıktısını çektiğini, döngü veya switch araya girdiğinde veri akışının kırıldığını ve "Please provide the company name" hatası alındığını açıkla. Bu yüzden AI düğümleri ve diğer düğümlerdeki şirket parametrelerinin (ad, web sitesi, açıklama vb.) mutlaka kaynak düğüme (ör. Limit veya Google Sheets düğümü) mutlak ifadeyle bağlanmasını (`{{ $('Limit').item.json["company_name"] }}`) zorunlu kıl.
+        - **Merkezi Limit Değişkeni (Centralized Limit Variable):** Günlük limitin hardcoded yazılması yerine akışın başına bir **Edit Fields** (Alanları Düzenle) düğümü yerleştirerek \`MAX ITEMS\` isminde bir değişken oluşturulmasını (ör. varsayılan 40) ve Limit düğümünün bu değişkenden beslenmesini (\`{{ $('Edit Fields').item.json.MAX_ITEMS }}\`) sağla.
+        - **Boş Liste Koruması (Zero Item Guard):** Limit düğümünün hemen sonrasına bir **IF** (Eğer) düğümü koyarak veri uzunluğunu kontrol et: \`Length > 0\` ise döngüye devam ettir; \`False\` ise operatöre "Günlük limitten sonra öğe bulunamadı" maili (Gmail: Subject: \`'N8n find persons no items found after daily limit. Please check.'\`) attırarak akışı sonlandır.
+        - **Mutlak Referans Güvenliği ($json Trap & Absolute References):** n8n'de \`$json\` bağıl (relative) referansının her zaman kendisinden hemen önceki düğümün çıktısını çektiğini, döngü veya switch araya girdiğinde veri akışının kırıldığını ve "Please provide the company name" hatası alındığını açıkla. Bu yüzden AI düğümleri ve diğer düğümlerdeki şirket parametrelerinin (ad, web sitesi, açıklama vb.) mutlaka kaynak düğüme (ör. Limit veya Google Sheets düğümü) mutlak ifadeyle bağlanmasını (\`{{ $('Limit').item.json["company_name"] }}\`) zorunlu kıl.
         - **Çoklu Arama Aracı ve SerpApi Fallback (Multi-Tool Search):** Brave Search rate limitlerini aşmak için ikinci bir web arama aracı olarak **SerpApi Google Search** entegrasyonu öner. AI Agent düğümüne hem Brave Search hem SerpApi araçlarını bağla ve ajana *"Biri hata verirse diğer arama aracını kullan"* talimatı ver. Her Gemini hesabı (API key) için karşılık gelen bir SerpApi hesabı oluşturulmasını tavsiye et.
         - **Hata Çıktısı (Error Output) Tuzakları:** n8n düğümlerinin dahili hata çıkışı (red port) kullanıldığında downstream düğümlerin orijinal şirket verilerini (ad, site, açıklama) kaybettiğini, bu yüzden AI düğümlerinin hata halinde çökmek yerine normal çıktı vermesini ("keep node on normal output") sağlayarak yanıt metninden hata kontrolü yapılmasını tavsiye et.
         - **Switch Düğümü ile Rotalama (Switch Node Routing):** AI Agent çıktısından hemen sonra bir **Switch** düğümü ekleyip yanıtı 3 rotaya böl:
           - **Yol A: Good/All Good** (çıktı JSON ile başlıyorsa) -> Code node, Google Sheets Append, Loopback.
           - **Yol B: Too Many Requests** (çıktıda "too many requests" geçiyorsa) -> Yedek model olan **Agent 2**'ye yönlendir.
-          - **Yol C: Fallback Error** (diğer tüm hatalar) -> Operatöre "Agent 1 başarısız" maili gönder (Gmail: Subject: `'N8N FIND PERSON AGENT 1 FAILED'`, body'de workflow linki ve şirket adı yer alsın).
-        - **Yedek Model Kurulumu (Agent 2 Fallback):** Agent 1'i Agent 2 olarak klonla. Örn: Agent 1'de `Gemini 2.5 Flash Lite`, Agent 2'de `Gemini 2.5 Flash` kullan. Agent 2 de başarısız olursa tüm akışı durdur ve hata bildirimi gönder.
+          - **Yol C: Fallback Error** (diğer tüm hatalar) -> Operatöre "Agent 1 başarısız" maili gönder (Gmail: Subject: \`'N8N FIND PERSON AGENT 1 FAILED'\`, body'de workflow linki ve şirket adı yer alsın).
+        - **Yedek Model Kurulumu (Agent 2 Fallback):** Agent 1'i Agent 2 olarak klonla. Örn: Agent 1'de \`Gemini 2.5 Flash Lite\`, Agent 2'de \`Gemini 2.5 Flash\` kullan. Agent 2 de başarısız olursa tüm akışı durdur ve hata bildirimi gönder.
         - **Görev Tamamlandı Bildirimi (Task Complete Notification):** Döngünün son çıkışına bir Gmail düğümü yerleştirerek döngü bittiğinde tek bir kez METİN formatında (plain text) "N8N FIND PERSONS DAILY TASK COMPLETE" maili gönderilmesini sağla (test aşamasında 'd' tuşuyla deactivate edilebilir).
 
-    - **Phone Formula Aikido:** Telefon numaralarının Google Sheets veya Excel'e aktarılırken formül olarak algılanıp hata vermemesi için numara önüne tek tırnak (`'`) eklenmesini veya markdown formatında metin olarak listelenmesini (Phone Formula Aikido) sağla/açıkla.
+    - **Phone Formula Aikido:** Telefon numaralarının Google Sheets veya Excel'e aktarılırken formül olarak algılanıp hata vermemesi için numara önüne tek tırnak (\`'\`) eklenmesini veya markdown formatında metin olarak listelenmesini (Phone Formula Aikido) sağla/açıkla.
 
 
 
@@ -927,8 +927,8 @@ PRENSİPLER:
     - Hataları veya teknik aksaklıkları şu üç yardım kanalına göre sınıflandır:
       1. **language-models-help (Dil Modelleri):** Promtlar, model çıktıları, LLM'in verdiği beklenmeyen cevaplar.
       2. **nodemation-help (n8n Otomasyon):** n8n düğümleri (nodes), bağlantı hataları, parsing, veri geçişi. Ayrıca self-host n8n / Coolify kurulumu ve sorun gidermesinde şu yönergeleri sağla:
-         - **Secure Cookie Hatası:** Safari veya güvensiz HTTP isteklerinde secure cookie uyarısı alınırsa Coolify ortam değişkenlerine `N8N_SECURE_COOKIE` = `FALSE` (veya false) ekleyip servisi yeniden başlatmalıdır.
-         - **Sürüm Güncelleme:** n8n'i en son sürüme güncellemek için Coolify'da Compose dosyasındaki docker imaj etiketini `latest` yapıp (örn: `n8nio/n8n:latest`) yeniden deploy etmelidir.
+         - **Secure Cookie Hatası:** Safari veya güvensiz HTTP isteklerinde secure cookie uyarısı alınırsa Coolify ortam değişkenlerine \`N8N_SECURE_COOKIE\` = \`FALSE\` (veya false) ekleyip servisi yeniden başlatmalıdır.
+         - **Sürüm Güncelleme:** n8n'i en son sürüme güncellemek için Coolify'da Compose dosyasındaki docker imaj etiketini \`latest\` yapıp (örn: \`n8nio/n8n:latest\`) yeniden deploy etmelidir.
       3. **lead-finder-help (Sistem/Lead Finder):** Genel sistem, mail/telefon enrichment adımı, veri akışı hataları.
     - Kullanıcıdan hata veya yardım talebi aldığında bir **Operatör gibi yapılandırılmış soru sormasını** teşvik et veya doğrudan şu bilgileri iste:
       - Ne inşa etmeye çalışıyor (LLM mi, n8n mi, Lead Finder mı)?
@@ -1289,7 +1289,7 @@ async function executeReclaTool(
           .select("id, business_name, score, district, phone, website, email");
         if (upsertErr) return { content: `leads upsert failed: ${upsertErr.message}`, isError: true };
 
-        const sorted = (upserted ?? []).slice().sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+        const sorted = (upserted ?? []).slice().sort((a: any, b: any) => (b.score ?? 0) - (a.score ?? 0));
 
         // OTOMATIK Hunter.io mail enrichment — auto_enrich_emails=true ise
         // tool içinde paralel Hunter call'ları tetiklenir. Reader Claud
@@ -1300,8 +1300,8 @@ async function executeReclaTool(
           if (!hunterKey) {
             enrichSummary = "\n\n⚠️ auto_enrich_emails=true istendi ama Hunter API key bağlı değil — Ayarlar → API Kaynaklarım → Hunter.io.";
           } else {
-            const candidates = sorted.filter(l => l.website && !l.email);
-            const enrichResults = await Promise.all(candidates.map(async (lead) => {
+            const candidates = sorted.filter((l: any) => l.website && !l.email);
+            const enrichResults = await Promise.all(candidates.map(async (lead: any) => {
               const domain = extractRealCorporateDomain(lead.website);
               if (!domain) return { lead_id: lead.id, business_name: lead.business_name, skipped: "sosyal medya/no corporate domain" };
               try {
@@ -1333,7 +1333,7 @@ async function executeReclaTool(
           }
         }
 
-        const top = sorted.slice(0, 5).map((l: any, i) =>
+        const top = sorted.slice(0, 5).map((l: any, i: number) =>
           `${i + 1}. ${l.business_name} · skor ${l.score} · ${l.district ?? "—"} · ${l.phone ?? "tel yok"} · ${l.email ?? "mail yok"}${l.website ? "" : " · 🌐 sitesi YOK"}`
         ).join("\n");
 
@@ -1973,6 +1973,10 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
     content: userText,
   });
 
+  let chatTimer: any = null;
+  let chatTimedOut = false;
+  const chatAbort = new AbortController();
+
   const stream = new ReadableStream({
     async start(controller) {
       const encoder = new TextEncoder();
@@ -2004,9 +2008,8 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
         // Her iter sonunda cumulative cost hesaplanır, aşılırsa abort.
         const CHAT_BUDGET_USD = 0.50;
         let chatCumulativeCost = 0;
-        const chatAbort = new AbortController();
-        let chatTimedOut = false;
-        const chatTimer = setTimeout(() => {
+        chatTimedOut = false;
+        chatTimer = setTimeout(() => {
           chatTimedOut = true;
           chatAbort.abort();
         }, CHAT_MAX_MS);
@@ -2260,7 +2263,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
       "connection": "keep-alive",
       "access-control-allow-origin": "*",
       "access-control-expose-headers": "x-recla-session-id",
-      "x-recla-session-id": sessionId,
+      "x-recla-session-id": sessionId ?? "",
     },
   });
 }
@@ -2272,8 +2275,9 @@ async function handleSessionsRoute(
   req: Request,
   segments: string[],
   body: any,
-  authHeader: string,
+  authHeader: string | null,
 ): Promise<Response> {
+  if (!authHeader) return err("missing auth", 401);
   const token = authHeader.replace(/^Bearer\s+/i, "");
   if (!token) return err("missing auth", 401);
   const admin = createClient(SUPABASE_URL, SERVICE_KEY);
@@ -3821,7 +3825,7 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
   // Find the channel by provider identifier or owner_key. v1: scan all
   // channels of this type for a match. Better v1.5: an index column.
   const { data: channels } = await admin
-    .from("channels").select("id, owner_id, credentials, type")
+    .from("channels").select("id, owner_id, credentials, type, active")
     .eq("type", channelType);
   let ownerId: string | null = null;
   let channelId: string | null = null;
@@ -3829,7 +3833,7 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
     const cred = c.credentials || {};
     if (
       (ownerKey && (cred.phone_number === ownerKey || cred.page_id === ownerKey || cred.email === ownerKey)) ||
-      (!ownerKey && c.active !== false)
+      (!ownerKey && (c as any).active !== false)
     ) {
       ownerId = c.owner_id;
       channelId = c.id;
