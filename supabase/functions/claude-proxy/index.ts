@@ -2664,10 +2664,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
           system: [
             { type: "text", text: ONBOARD_SYSTEM, cache_control: { type: "ephemeral" } },
           ],
-          tools: [
-            { type: "web_search_20260209", name: "web_search" },
-            ...reclaTools,
-          ],
+          tools: reclaTools,
           messages: historyMessages.length > 0
             ? [...historyMessages, { role: "user", content: business }]
             : [{ role: "user", content: `İş tanımım: ${business}` }],
