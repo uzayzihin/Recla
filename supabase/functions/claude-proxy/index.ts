@@ -58,6 +58,10 @@ const MODEL_HEAVY  = Deno.env.get("CLAUDE_MODEL_HEAVY") ?? "claude-opus-4-8";
 // hit Places directly from the edge function so Recla Core (n8n) is no longer
 // a hard dependency for the pilot.
 const PLACES_API_KEY = Deno.env.get("GOOGLE_PLACES_API_KEY") ?? "";
+// Brave Search Free — Recla Core karar verici bulma + sektör araştırması.
+// 2000 sorgu/ay ücretsiz. Yusuf'un alacağı master key veya kullanıcı BYO.
+// Ders 27 + 38 (Multiple Models 2). Set: supabase secrets set BRAVE_SEARCH_API_KEY=...
+const BRAVE_SEARCH_API_KEY = Deno.env.get("BRAVE_SEARCH_API_KEY") ?? "";
 
 const anthropic = new Anthropic({ apiKey: ANTHROPIC_KEY });
 
@@ -969,6 +973,7 @@ ZORUNLU ORKESTRASYON KURALLARI:
 CEPHANELİĞİN:
 - web_search: Internet araştırması (sektör trendi, rakip analizi, "tavukçu pazarlama 2026 trendleri" gibi sorular)
 - recla_search_leads: Kullanıcının ICP'sine yeni lead bul (Google Places API). Bu işlem, kullanıcının Google Haritalar'da manuel "gyms london" araması yapıp bunları Google Sheets'e kopyalaması zahmetini ortadan kaldırır; Gemini/LLM destekli arama ve doğrudan veri tabanına/elektronik tabloya entegrasyonu simüle eder. **AKILLI PARAMETRELERİ KULLAN**: filter_no_website, filter_min_rating, filter_min_reviews, auto_enrich_emails. Sonuçtan sonra OTOMATİK olarak "Şu en iyi 10'una mail draft çıkartıyorum, onay?" diye teklif et — kullanıcının senden istemesini bekleme. Lead bulundu = satışa giriş kapısı, hemen ilerle.
+- recla_web_search: Brave Search Free ile internet araması (Ders 27/38). KULLAN: bir lead'in karar vericisini (CEO/sahip/yönetici) bulmak için → query='[business_name] sahibi OR CEO OR kurucu' veya 'site:linkedin.com/in [business_name] founder'. Rakip analizi / sektör trendi soruları için de uygun. Anthropic'in built-in web_search yerine bunu tercih et — daha hızlı + Recla Core uyumlu. 2000 sorgu/ay free.
 - recla_get_leads: Lead havuzundan filtreli liste al (status, segment, min skor)
 - (NOT: tek lead detayı tool'u kaldırıldı — recla_search_leads + recla_get_leads sonuçları zaten lead detay döner)
 - recla_enrich_emails: **HUNTER.IO İLE TOPLU MAİL ZENGİNLEŞTİRME**. lead_ids: ["uuid1", "uuid2", ...] verirsen PARALEL Hunter call yapar — sequential değil. Her lead için website→domain→Hunter /domain-search→en yüksek confidence email→leads.email'e yazar. KULLAN: lead arama sonrası mail eksik olan lead'leri (website var, email null) bu tool'a topluca ver. KURAL: info@, support@, admin@, receptionist@ gibi jenerik/gatekeeper mailleri elenmeli veya en düşük skorlu sayılmalıdır. Sadece karar vericilerin (Owner, Founder, Head of Sales, Operations Manager) doğrulanmış maillerine odaklanılmalı ve e-postalar bu kişilere göre tasarlanmalıdır (Reply Rate Optimization). Hunter quota: her lead 1 query (Free 50/ay - Free Email Aikido prensibince ücretsiz kotayı sonuna kadar zorla).
@@ -1186,6 +1191,20 @@ DURUM KONTROLÜ: Her chat başlangıcında owner.meta + channels'a bak. Setup ta
 const reclaTools: any[] = [
   { type: "web_search_20260209", name: "web_search" },
   {
+    name: "recla_web_search",
+    description:
+      "Brave Search Free ile internet araması — karar verici bulma (Ders 27/28: CEO/sahip ismi), sektör araştırması, rakip analizi, lead detayı doğrulama. KULLAN: bir lead'in CEO/sahip ismini bulmak için 'business_name CEO LinkedIn' veya 'business_name kurucu' query'si. KULLANIM: 'Reader Claud, Yıldız Tavukçu sahibinin ismini bul' → bu tool'u Brave query='Yıldız Tavukçu sahibi/yönetici site:linkedin.com' ile çağır. Sonuçtan ismi parse et. Anthropic'in built-in web_search'üne göre tercih edilmeli — daha hızlı + Recla Core uyumlu.",
+    input_schema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Arama sorgusu (Türkçe veya İngilizce). Örn: 'Tavukçu Yıldız Kadıköy sahibi LinkedIn'" },
+        count: { type: "integer", description: "Sonuç sayısı (1-10). Varsayılan 5.", default: 5 },
+        country: { type: "string", description: "Ülke kodu (TR / US / DE / vb). Varsayılan TR.", default: "TR" },
+      },
+      required: ["query"],
+    },
+  },
+  {
     name: "recla_search_leads",
     description:
       "Kullanıcının ICP'sine uyan yeni lead'ler bulur (Google Places). AKILLI PARAMETRELER ile TEK call'da sonuç döner — sequential lookups yapmana GEREK YOK: filter_no_website=true → sadece web sitesi olmayanlar; filter_min_rating → min puan; auto_enrich_emails=true → Hunter.io ile mail bulma DAHA TOOL İÇİNDE (kullanıcı tek tool call ile lead+mail sonucu alır, sen ayrı recla_enrich_emails çağırma gerek yok). segment + city zorunlu.",
@@ -1375,6 +1394,51 @@ async function executeReclaTool(
   }
   try {
     switch (name) {
+      case "recla_web_search": {
+        // Brave Search Free — Recla Core karar verici bulma + sektör araştırması.
+        // Ders 27 (Brave Giriş) + Ders 38 (Multiple Models). 2000 sorgu/ay.
+        if (!BRAVE_SEARCH_API_KEY) {
+          return {
+            content: "BRAVE_SEARCH_API_KEY ayarlı değil. Brave Search Free key gerek (2000 sorgu/ay). https://api-dashboard.search.brave.com → Free tier → API key oluştur → Supabase Secrets'a BRAVE_SEARCH_API_KEY ekle.",
+            isError: true,
+          };
+        }
+        const query = String(input.query ?? "").trim();
+        if (!query) return { content: "query boş — arama sorgusu gerek.", isError: true };
+        const count = Math.min(10, Math.max(1, parseInt(input.count ?? 5)));
+        const country = String(input.country ?? "TR").toUpperCase();
+        const url = `https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(query)}&count=${count}&country=${country}&safesearch=moderate`;
+        try {
+          const resp = await fetch(url, {
+            headers: {
+              "Accept": "application/json",
+              "X-Subscription-Token": BRAVE_SEARCH_API_KEY,
+            },
+            signal: AbortSignal.timeout(15_000),
+          });
+          if (!resp.ok) {
+            const errText = await resp.text();
+            return { content: `Brave Search ${resp.status}: ${errText.slice(0, 200)}`, isError: true };
+          }
+          const data = await resp.json();
+          const results: any[] = (data?.web?.results ?? []).slice(0, count);
+          if (results.length === 0) {
+            return { content: `"${query}" için Brave Search sonuç bulamadı.`, isError: false };
+          }
+          const summary = results.map((r: any, i: number) => {
+            const title = r.title ?? "?";
+            const url2 = r.url ?? "";
+            const desc = r.description ?? "";
+            return `${i + 1}. ${title}\n   ${url2}\n   ${desc.slice(0, 200)}`;
+          }).join("\n\n");
+          return {
+            content: `Brave Search "${query}" — ${results.length} sonuç:\n\n${summary}`,
+            isError: false,
+          };
+        } catch (e) {
+          return { content: `Brave Search hatası: ${String((e as Error).message ?? e)}`, isError: true };
+        }
+      }
       case "recla_search_leads": {
         // Direct Google Places integration — no n8n required. The tool now
         // really discovers leads, writes them to the leads table, and
