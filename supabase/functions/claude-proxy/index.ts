@@ -31,6 +31,13 @@ import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.65.0";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANTHROPIC_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
+// Gemini Free — Recla Core'un ücretsiz beyni (Yusuf 2026-06-05).
+// Google AI Studio'dan ücretsiz key alınır (60 req/dk, 1500 req/gün).
+// Yusuf'un master key'i: tüm Classic/Pro/Business kullanıcılarına ortak.
+// İleride kullanıcı BYO key opsiyonu owners.meta.api_keys.gemini'ye konur.
+const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
+const GEMINI_MODEL_FAST = "gemini-2.0-flash-exp";       // Classic + Pro hız
+const GEMINI_MODEL_PRO  = "gemini-1.5-pro-latest";      // Business kalite
 // Owner's v1 stance: "Opus 4.8 every place — Recla should actually sell,
 // not save pennies." MODEL_LIGHT therefore defaults to Opus too; the env
 // var stays as the escape hatch when v2 plan tiers (Pro/BYOB/Business)
@@ -4814,6 +4821,67 @@ Deno.serve(async (req) => {
       const status = pct < 30 ? "fresh" : pct < 70 ? "active" : pct < 95 ? "busy" : "full";
       const label = status === "fresh" ? "Taze enerji" : status === "active" ? "Aktif çalışıyor" : status === "busy" ? "Yoğun gün" : "Dinleniyor";
       return json({ pct, status, label, generated_at: new Date().toISOString() });
+    }
+
+    // /owner/gemini-ping — Gemini Free SDK probe endpoint (Yusuf 2026-06-05).
+    // Recla Core ücretsiz akışın temeli — Gemini API key + Edge Function'da
+    // çalışıyor mu önce kanıtla, sonra tool'ları sırayla geçir. POST gerekmez,
+    // GET ile çalışır; prompt query param'ından gelir.
+    if (path === "owner" && segments[1] === "gemini-ping") {
+      if (!authHeader) return err("missing authorization", 401);
+      const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : authHeader;
+      const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+        global: { headers: { Authorization: `Bearer ${token}` } },
+      });
+      const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
+      if (userErr || !user) return err("invalid auth", 401);
+      if (!GEMINI_API_KEY) {
+        return json({
+          ok: false,
+          configured: false,
+          message: "GEMINI_API_KEY env değişkeni ayarlı değil. Google AI Studio'dan ücretsiz key alıp Supabase secret'ına ekleyin.",
+        }, { status: 503 });
+      }
+      const prompt = "Merhaba! Recla.app içinden test ediyorum. 1 cümleyle 'çalışıyor' de.";
+      try {
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_FAST}:generateContent?key=${GEMINI_API_KEY}`,
+          {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: [{ text: prompt }] }],
+              generationConfig: { maxOutputTokens: 64, temperature: 0.3 },
+            }),
+            signal: AbortSignal.timeout(15_000),
+          },
+        );
+        if (!resp.ok) {
+          const errText = await resp.text();
+          return json({
+            ok: false,
+            configured: true,
+            status: resp.status,
+            error: errText.slice(0, 400),
+          }, { status: 502 });
+        }
+        const data = await resp.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+        return json({
+          ok: true,
+          configured: true,
+          model: GEMINI_MODEL_FAST,
+          prompt,
+          reply: text,
+          usage: data?.usageMetadata ?? null,
+        });
+      } catch (e) {
+        return json({
+          ok: false,
+          configured: true,
+          error: String((e as Error).message ?? e),
+        }, { status: 500 });
+      }
     }
 
     // /owner/wa-link-code — kullanıcı WhatsApp ile Reader Claud bağlama
