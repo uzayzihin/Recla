@@ -87,7 +87,7 @@ async function getOwnerAndLead(authHeader: string | null, leadId: string) {
   const admin = createClient(SUPABASE_URL, SERVICE_KEY);
   const { data: owner } = await admin
     .from("owners")
-    .select("id, business_name, icp, package_summary, tone, city, language")
+    .select("id, business_name, icp, package_summary, tone, city, language, plan")
     .eq("auth_user_id", user.id)
     .single();
   if (!owner) throw new Error("owner not found");
@@ -1379,8 +1379,11 @@ async function executeReclaTool(
         const { data: lead } = await ctx.admin
           .from("leads").select("*").eq("id", input.lead_id).eq("owner_id", ctx.owner.id).maybeSingle();
         if (!lead) return { content: "Lead bulunamadı.", isError: true };
+        const isBusiness = ctx.owner.plan === "business";
+        const draftModel = isBusiness ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
+        console.log(`[recla_draft_reply] Routing draft reply to model: ${draftModel} (plan: ${ctx.owner.plan})`);
         const reply = await callClaude({
-          model: MODEL_HEAVY,
+          model: draftModel,
           system: replySystem,
           ownerBlock: ownerSystemBlock(ctx.owner),
           user: `Lead: ${JSON.stringify(lead)}\n\nLead'in son mesajı: "${lastIn.content}"\n\nGörev: kısa, doğal cevap yaz.`,
@@ -1864,14 +1867,21 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
   // Aktivite ping (fire-and-forget)
   admin.from("owners").update({ last_active_at: new Date().toISOString() }).eq("id", owner.id).then(() => {}, () => {});
 
-  // GÜNLÜK BÜTÇE CAP — Yusuf 2026-06-04: somut para güvencesi.
-  // Owner son 24 saatte $5'tan fazla harcadıysa yeni chat reddedilir.
-  // DB'deki chat_messages.usage.cost_usd toplamına bakar.
-  const DAILY_BUDGET_USD = 5.00;
+  // GÜNLÜK BÜTÇE CAP — Tier başına (Yusuf 2026-06-05 direktifi).
+  // Classic + Pro: free-stack hedef (model Gemini Free → cost ~$0). Cap düşük
+  // tutulur = anormal kullanım veya bug yangın yakalama. Business: tam Opus.
+  // [[recla-tier-api-strategy]]
+  const DAILY_BUDGET_BY_PLAN: Record<string, number> = {
+    free: 0.10,      // Classic — Gemini Free, Anthropic'e tek paket gitmemeli
+    pro: 0.50,       // Pro — Gemini Pro Free + Brave Free, hâlâ ~$0 hedef
+    business: 5.00,  // Business — Opus 4.8 + premium API'ler
+  };
+  const DAILY_BUDGET_USD = DAILY_BUDGET_BY_PLAN[String(owner.plan ?? "free")] ?? DAILY_BUDGET_BY_PLAN.free;
   const dailyCapBody = (spent: number) => JSON.stringify({
     error: "daily_cap_hit",
     cap_kind: "daily",
     cap_usd: DAILY_BUDGET_USD,
+    plan: owner.plan ?? "free",
     spent_usd: Number(spent.toFixed(3)),
     message_user: "Reader Claud bugünlük çalışmasını tamamladı. Yarın taze enerjiyle devam edecek — sohbet geçmişi kayıtlı, istediğin zaman dönebilirsin.",
     cta: { label: "Bugünkü işleri gör", route: "/raporlar" },
@@ -2088,15 +2098,18 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           //   → Reader Claud SABİT branding korunur (Adaptive Thinking + Max
           //   Effort), tool sonucunu analiz edip karar verir.
           const firstIter = iter === 0;
+          const isBusiness = owner.plan === "business";
+          const chatModel = isBusiness ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
+          console.log(`[handleChat] Routing chat to model: ${chatModel} (plan: ${owner.plan})`);
+
           // INFRASTRUCTURE CONFIG (Yusuf 2026-06-04 audit sonrası tightened):
           // - max_tokens 64K → 8K (cevap+tool input için yeter, sonsuz output engellenir)
           // - effort max → medium (Opus 4.8 thinking budget keskin)
           // Marka memory'de "Max Effort" kaldı ama practical cap: bug-thinking-stuck
           // doğrulandı (Yusuf 8m47s thinking faz'ında takıldı, sıfır output).
           const streamConfig: any = {
-            model: "claude-opus-4-8",
+            model: chatModel,
             max_tokens: 8000,
-            output_config: { effort: "medium" },
             system: [
               { type: "text", text: chatSystem, cache_control: { type: "ephemeral" } },
               { type: "text", text: ownerSystemBlock(owner), cache_control: { type: "ephemeral" } },
@@ -2105,15 +2118,25 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
             tools: reclaTools,
             messages,
           };
-          if (firstIter) {
-            // İlk iter — thinking yok, tool zorunlu (mutually exclusive)
-            streamConfig.tool_choice = { type: "any" };
+          if (chatModel === "claude-opus-4-8") {
+            streamConfig.output_config = { effort: "medium" };
+            if (firstIter) {
+              // İlk iter — thinking yok, tool zorunlu (mutually exclusive)
+              streamConfig.tool_choice = { type: "any" };
+            } else {
+              // Sonraki iter — thinking adaptive ZORUNLU (Opus 4.8 "enabled"
+              // tipini reddediyor — recla-anthropic-api-truths memory). Budget
+              // dolaylı: output_config.effort=medium thinking'i kısar.
+              streamConfig.thinking = { type: "adaptive", display: "summarized" };
+              streamConfig.tool_choice = { type: "auto" };
+            }
           } else {
-            // Sonraki iter — thinking adaptive ZORUNLU (Opus 4.8 "enabled"
-            // tipini reddediyor — recla-anthropic-api-truths memory). Budget
-            // dolaylı: output_config.effort=medium thinking'i kısar.
-            streamConfig.thinking = { type: "adaptive", display: "summarized" };
-            streamConfig.tool_choice = { type: "auto" };
+            // Sonnet/Haiku does not support thinking or output_config parameters
+            if (firstIter) {
+              streamConfig.tool_choice = { type: "any" };
+            } else {
+              streamConfig.tool_choice = { type: "auto" };
+            }
           }
           // KRİTİK: signal: chatAbort.signal Anthropic SDK'ya verir → kullanıcı
           // İptal'e basınca veya 8dk timeout'a takılınca Anthropic billing durdurur.
@@ -2567,7 +2590,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
 
   const admin = createClient(SUPABASE_URL, SERVICE_KEY);
   const { data: owner } = await admin
-    .from("owners").select("id, business_name").eq("auth_user_id", user.id).single();
+    .from("owners").select("id, business_name, plan").eq("auth_user_id", user.id).single();
   if (!owner) return err("owner not found", 404);
   admin.from("owners").update({ last_active_at: new Date().toISOString() }).eq("id", owner.id).then(() => {}, () => {});
 
@@ -2656,11 +2679,13 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
         // Opus 4.8 + Adaptive Thinking (max budget) + Web Search + MAX effort.
         // max_tokens tavana çekildi (Anthropic API zorunlu kıldığı için
         // atlanamaz, ama Claude.ai rahatlığında uzun cevap mümkün).
-        const claudeStream = (anthropic as any).messages.stream({
-          model: "claude-opus-4-8",
-          max_tokens: 64000,
-          thinking: { type: "adaptive", display: "summarized" },
-          output_config: { effort: "max" },
+        const isBusiness = owner.plan === "business";
+        const onboardModel = isBusiness ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
+        console.log(`[handleOnboard] Routing onboard to model: ${onboardModel} (plan: ${owner.plan})`);
+
+        const streamOptions: any = {
+          model: onboardModel,
+          max_tokens: onboardModel === "claude-opus-4-8" ? 64000 : 8000,
           system: [
             { type: "text", text: ONBOARD_SYSTEM, cache_control: { type: "ephemeral" } },
           ],
@@ -2668,7 +2693,12 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
           messages: historyMessages.length > 0
             ? [...historyMessages, { role: "user", content: business }]
             : [{ role: "user", content: `İş tanımım: ${business}` }],
-        }, { signal: ac.signal });
+        };
+        if (onboardModel === "claude-opus-4-8") {
+          streamOptions.thinking = { type: "adaptive", display: "summarized" };
+          streamOptions.output_config = { effort: "max" };
+        }
+        const claudeStream = (anthropic as any).messages.stream(streamOptions, { signal: ac.signal });
 
         let collected = "";
         let finalUsage: any = null;
@@ -4757,9 +4787,11 @@ Deno.serve(async (req) => {
       const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
       if (userErr || !user) return err("invalid auth", 401);
       const admin = createClient(SUPABASE_URL, SERVICE_KEY);
-      const { data: o } = await admin.from("owners").select("id").eq("auth_user_id", user.id).single();
+      const { data: o } = await admin.from("owners").select("id, plan").eq("auth_user_id", user.id).single();
       if (!o) return err("owner not found", 404);
-      const DAILY_BUDGET_USD = 5.00;
+      // Tier-aware cap (Yusuf 2026-06-05): Classic=$0.10, Pro=$0.50, Business=$5
+      const DAILY_BUDGET_BY_PLAN: Record<string, number> = { free: 0.10, pro: 0.50, business: 5.00 };
+      const DAILY_BUDGET_USD = DAILY_BUDGET_BY_PLAN[String((o as any).plan ?? "free")] ?? 0.10;
       const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
       const { data: msgs } = await admin
         .from("chat_messages")
@@ -5515,8 +5547,11 @@ Deno.serve(async (req) => {
         `Konuşma geçmişi:\n${transcript}\n\n` +
         `Lead'in son mesajı: "${incoming_text}"\n\n` +
         `Görev: kısa, doğal bir cevap yaz. Gerekirse [OWNER] etiketi koy.`;
+      const isBusiness = owner.plan === "business";
+      const replyModel = isBusiness ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
+      console.log(`[replyWebhook] Routing reply webhook to model: ${replyModel} (plan: ${owner.plan})`);
       const content = await callClaude({
-        model: MODEL_HEAVY,
+        model: replyModel,
         system: replySystem,
         ownerBlock: ownerSystemBlock(owner),
         user: userPrompt,
