@@ -528,6 +528,26 @@ async function callClaude(opts: {
   user: string;
   maxTokens?: number;
 }) {
+  // v358: Recla Core ücretsiz akış — Gemini Free path öncelikli.
+  // Anthropic fallback (key yoksa veya API hatası).
+  if (GEMINI_API_KEY) {
+    const gem = await geminiGenerate({
+      model: GEMINI_MODEL_FAST,
+      system: `${opts.system}\n\n${opts.ownerBlock}`,
+      user: opts.user,
+      maxTokens: opts.maxTokens ?? 1024,
+      temperature: 0.5,
+    });
+    if (gem && gem.text) {
+      // Defensive: Gemini bazen JSON çıktısını ```json ... ``` ile sarar.
+      // Score endpoint gibi JSON.parse() bekleyen yerler için temizle.
+      let out = gem.text.trim();
+      const fence = out.match(/^```(?:json)?\s*\n?([\s\S]*?)\n?\s*```$/);
+      if (fence) out = fence[1].trim();
+      return out;
+    }
+    console.log(`[callClaude] Gemini fail → Anthropic fallback (model=${opts.model})`);
+  }
   const res = await anthropic.messages.create({
     model: opts.model,
     max_tokens: opts.maxTokens ?? 1024,
@@ -1712,12 +1732,39 @@ Spam tetikleyiciler ("indirim!", "kaçırmayın") yok. Sonunda yumuşak call-to-
             skipped.push(`${lead.business_name ?? leadId}: email yok`);
             continue;
           }
-          const draft = await callClaude({
-            model: MODEL_LIGHT,
-            system: draftSys,
-            ownerBlock: ownerSystemBlock(ctx.owner),
-            user: `Lead bilgisi: ${JSON.stringify(lead)}\nTon: ${ctx.owner.tone ?? "samimi"}\nGörev: ${channelLabel} açılış mesajı yaz.`,
-          });
+          // v358: Recla Core ücretsiz akış — Gemini Free path öncelikli.
+          // Anthropic'e fallback (key yoksa veya hata).
+          const ownerBlk = ownerSystemBlock(ctx.owner);
+          const userPrompt = `Lead bilgisi: ${JSON.stringify(lead)}\nTon: ${ctx.owner.tone ?? "samimi"}\nGörev: ${channelLabel} açılış mesajı yaz.`;
+          let draft: string;
+          if (GEMINI_API_KEY) {
+            const gem = await geminiGenerate({
+              model: GEMINI_MODEL_FAST,
+              system: `${draftSys}\n\n${ownerBlk}`,
+              user: userPrompt,
+              maxTokens: 800,
+              temperature: 0.6,
+            });
+            if (gem && gem.text) {
+              draft = gem.text;
+              console.log(`[recla_send_batch] Gemini ✓ lead=${leadId} tokens=${gem.usage?.totalTokenCount ?? "?"}`);
+            } else {
+              console.log(`[recla_send_batch] Gemini fail → Anthropic fallback lead=${leadId}`);
+              draft = await callClaude({
+                model: MODEL_LIGHT,
+                system: draftSys,
+                ownerBlock: ownerBlk,
+                user: userPrompt,
+              });
+            }
+          } else {
+            draft = await callClaude({
+              model: MODEL_LIGHT,
+              system: draftSys,
+              ownerBlock: ownerBlk,
+              user: userPrompt,
+            });
+          }
           // MONEY IN: CTA otomatik garanti (LLM unutsa bile).
           drafts.push({
             owner_id: ctx.owner.id,
@@ -5602,21 +5649,38 @@ Deno.serve(async (req) => {
       const leadCtx = `Lead: "${lead.business_name ?? "?"}" · segment ${lead.segment ?? "—"} · ${lead.district ?? "—"} · skor ${lead.score ?? 0} · status ${lead.status} · ${lead.website ? "site " + lead.website : "site YOK"} · ${lead.phone ? "tel " + lead.phone : ""}${lead.email ? ", " + lead.email : ""}`;
       const sys = `Sen Reader Claud'sun. Bir lead için TEK CÜMLE somut taktik tavsiyesi ver — kullanıcı lead'i açar açmaz görsün. Maks 25 kelime. Format: cümle, nokta. 'Şunu yap' modunda. Yumuşatma yok, doğrudan satış aksiyonu (örn: "Websitesi yok, ucuz site teklif et" / "Skor 85, hemen ara, sıcaktır" / "3 gün cevapsız, yeni açıyla takip yaz"). Hiçbir sıfat/giriş cümlesi yok.`;
       try {
-        const resp = await anthropic.messages.create({
-          model: MODEL_LIGHT,
-          max_tokens: 80,
-          system: [
-            { type: "text", text: sys, cache_control: { type: "ephemeral" } },
-            { type: "text", text: ownerSystemBlock(owner), cache_control: { type: "ephemeral" } },
-          ],
-          messages: [{ role: "user", content: leadCtx }],
-        });
-        const tipText = (resp.content || [])
-          .filter((b: any) => b.type === "text")
-          .map((b: any) => b.text || "")
-          .join("")
-          .trim()
-          .slice(0, 240);
+        // v358: lead-tip Gemini Free path öncelikli, Anthropic fallback.
+        let tipText = "";
+        if (GEMINI_API_KEY) {
+          const gem = await geminiGenerate({
+            model: GEMINI_MODEL_FAST,
+            system: `${sys}\n\n${ownerSystemBlock(owner)}`,
+            user: leadCtx,
+            maxTokens: 80,
+            temperature: 0.3,
+          });
+          if (gem && gem.text) {
+            tipText = gem.text.trim().slice(0, 240);
+            console.log(`[lead-tip] Gemini ✓ tokens=${gem.usage?.totalTokenCount ?? "?"}`);
+          }
+        }
+        if (!tipText) {
+          const resp = await anthropic.messages.create({
+            model: MODEL_LIGHT,
+            max_tokens: 80,
+            system: [
+              { type: "text", text: sys, cache_control: { type: "ephemeral" } },
+              { type: "text", text: ownerSystemBlock(owner), cache_control: { type: "ephemeral" } },
+            ],
+            messages: [{ role: "user", content: leadCtx }],
+          });
+          tipText = (resp.content || [])
+            .filter((b: any) => b.type === "text")
+            .map((b: any) => b.text || "")
+            .join("")
+            .trim()
+            .slice(0, 240);
+        }
         if (tipText) {
           await admin.from("leads").update({
             reader_claud_tip: tipText,
