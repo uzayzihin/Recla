@@ -107,6 +107,143 @@ async function geminiGenerate(opts: {
   }
 }
 
+// reclaTools (Anthropic format) → Gemini functionDeclarations format.
+// Anthropic: { name, description, input_schema: { type, properties, required } }
+// Gemini:    { name, description, parameters: { type, properties, required } }
+// Sadece field adı farklı: input_schema → parameters. JSON schema kalanı aynı.
+function reclaToolsToGemini(tools: any[]): any[] {
+  return tools
+    .filter((t) => t.name && !["web_search"].includes(t.name))
+    .map((t) => ({
+      name: t.name,
+      description: t.description,
+      parameters: t.input_schema ?? t.parameters ?? { type: "object", properties: {} },
+    }));
+}
+
+// Anthropic messages history → Gemini contents history.
+// Anthropic: role: 'user'|'assistant', content: string|blocks
+// Gemini:    role: 'user'|'model'|'function', parts: [{text}|{functionCall}|{functionResponse}]
+function anthropicHistoryToGemini(messages: any[]): any[] {
+  const contents: any[] = [];
+  for (const m of messages) {
+    if (m.role === "user") {
+      // Tool result mı normal user msg mi?
+      if (typeof m.content === "string") {
+        contents.push({ role: "user", parts: [{ text: m.content }] });
+      } else if (Array.isArray(m.content)) {
+        const toolResults = m.content.filter((b: any) => b.type === "tool_result");
+        const userTexts = m.content.filter((b: any) => b.type === "text");
+        if (toolResults.length > 0) {
+          for (const tr of toolResults) {
+            contents.push({
+              role: "function",
+              parts: [{
+                functionResponse: {
+                  name: tr._tool_name ?? "tool",
+                  response: { content: typeof tr.content === "string" ? tr.content : JSON.stringify(tr.content) },
+                },
+              }],
+            });
+          }
+        }
+        if (userTexts.length > 0) {
+          contents.push({ role: "user", parts: userTexts.map((b: any) => ({ text: b.text })) });
+        }
+      }
+    } else if (m.role === "assistant") {
+      const blocks = Array.isArray(m.content) ? m.content : [{ type: "text", text: m.content }];
+      const parts: any[] = [];
+      for (const b of blocks) {
+        if (b.type === "text" && b.text) parts.push({ text: b.text });
+        else if (b.type === "tool_use") parts.push({ functionCall: { name: b.name, args: b.input ?? {} } });
+      }
+      if (parts.length > 0) contents.push({ role: "model", parts });
+    }
+  }
+  return contents;
+}
+
+// Gemini streaming generateContent — SSE format. Tool calling + AUTO/ANY mode.
+// AsyncGenerator yields parsed events: { type: "text"|"function_call"|"done"|"usage", ... }
+async function* geminiChatStream(opts: {
+  model: string;
+  systemInstruction: string;
+  contents: any[];
+  tools: any[];
+  toolMode?: "AUTO" | "ANY" | "NONE";
+  maxTokens?: number;
+  signal?: AbortSignal;
+}): AsyncGenerator<any, void, unknown> {
+  if (!GEMINI_API_KEY) {
+    yield { type: "error", error: "GEMINI_API_KEY not set" };
+    return;
+  }
+  const body: any = {
+    systemInstruction: { parts: [{ text: opts.systemInstruction }] },
+    contents: opts.contents,
+    generationConfig: { maxOutputTokens: opts.maxTokens ?? 4096, temperature: 0.5 },
+  };
+  if (opts.tools && opts.tools.length > 0) {
+    body.tools = [{ functionDeclarations: opts.tools }];
+    body.toolConfig = { functionCallingConfig: { mode: opts.toolMode ?? "AUTO" } };
+  }
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${opts.model}:streamGenerateContent?key=${GEMINI_API_KEY}&alt=sse`;
+  let resp: Response;
+  try {
+    resp = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      signal: opts.signal,
+    });
+  } catch (e) {
+    yield { type: "error", error: String((e as Error).message ?? e) };
+    return;
+  }
+  if (!resp.ok || !resp.body) {
+    yield { type: "error", error: `gemini ${resp.status}: ${(await resp.text()).slice(0, 200)}` };
+    return;
+  }
+  const reader = resp.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  let lastUsage: any = null;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const lines = buf.split("\n");
+    buf = lines.pop() ?? "";
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith("data:")) continue;
+      const jsonStr = trimmed.slice(5).trim();
+      if (!jsonStr || jsonStr === "[DONE]") continue;
+      let evt: any;
+      try { evt = JSON.parse(jsonStr); } catch { continue; }
+      if (evt.usageMetadata) lastUsage = evt.usageMetadata;
+      const cand = evt.candidates?.[0];
+      if (!cand) continue;
+      const parts = cand.content?.parts ?? [];
+      for (const p of parts) {
+        if (p.text) yield { type: "text", delta: p.text };
+        if (p.functionCall) {
+          yield {
+            type: "function_call",
+            id: `gem_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+            name: p.functionCall.name,
+            args: p.functionCall.args ?? {},
+          };
+        }
+      }
+      if (cand.finishReason) {
+        yield { type: "done", stop_reason: cand.finishReason, usage: lastUsage };
+      }
+    }
+  }
+}
+
 // CORS — same-origin in prod (recla.app) but PWA cache + custom headers
 // (Authorization, apikey, Content-Type) still trigger a preflight, so every
 // JSON response must echo the allow headers or the browser swallows it as
@@ -2214,6 +2351,112 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
             });
             chatAbort.abort();
             break;
+          }
+          // v360: SADECE 1. iter Gemini-first dene (ucuz tool çağrısı). Tool
+          // sonucu varsa 2. iter Anthropic analizine geç (kaliteli thinking).
+          // Gemini fail (key yok, API fail) → bu iter Anthropic akışına düşer.
+          if (iter === 0 && GEMINI_API_KEY) {
+            const gemSys = `${chatSystem}\n\n${ownerSystemBlock(owner)}${liveMetrics ? `\n\n${liveMetrics}` : ""}`;
+            const gemContents = anthropicHistoryToGemini(messages);
+            const gemTools = reclaToolsToGemini(reclaTools);
+            let gemText = "";
+            const gemToolCalls: any[] = [];
+            let gemUsage: any = null;
+            let gemStop = "end_turn";
+            let gemFailed = false;
+            try {
+              send("text_start", {});
+              for await (const evt of geminiChatStream({
+                model: GEMINI_MODEL_PRO,
+                systemInstruction: gemSys,
+                contents: gemContents,
+                tools: gemTools,
+                toolMode: "ANY",
+                maxTokens: 4096,
+                signal: chatAbort.signal,
+              })) {
+                if (evt.type === "text") {
+                  gemText += evt.delta;
+                  send("text", { delta: evt.delta });
+                } else if (evt.type === "function_call") {
+                  gemToolCalls.push(evt);
+                  send("tool_use_start", { id: evt.id, name: evt.name });
+                } else if (evt.type === "done") {
+                  gemStop = evt.stop_reason;
+                  if (evt.usage) gemUsage = evt.usage;
+                } else if (evt.type === "error") {
+                  throw new Error(evt.error);
+                }
+              }
+            } catch (e) {
+              console.log(`[handleChat] Gemini iter 0 fail: ${(e as Error).message} → Anthropic fallback`);
+              gemFailed = true;
+            }
+            if (!gemFailed) {
+              const assistantBlocks: any[] = [];
+              if (gemText.trim()) assistantBlocks.push({ type: "text", text: gemText });
+              for (const tc of gemToolCalls) {
+                assistantBlocks.push({ type: "tool_use", id: tc.id, name: tc.name, input: tc.args });
+              }
+              const usageObj = gemUsage ? {
+                input_tokens: gemUsage.promptTokenCount,
+                output_tokens: gemUsage.candidatesTokenCount,
+                total_tokens: gemUsage.totalTokenCount,
+                cost_usd: 0, // Gemini Free
+                source: "gemini",
+                model: GEMINI_MODEL_PRO,
+              } : null;
+              await saveTurnRow(
+                usageObj,
+                gemText,
+                "",
+                gemToolCalls.length > 0 ? gemToolCalls.map((t) => ({ id: t.id, name: t.name, input: t.args })) : null,
+              );
+              console.log(`[handleChat] Gemini iter 0 ✓ text=${gemText.length}ch tools=${gemToolCalls.length} tokens=${gemUsage?.totalTokenCount ?? "?"}`);
+              messages.push({ role: "assistant", content: assistantBlocks });
+              // Tool yoksa burada bitir
+              if (gemToolCalls.length === 0) {
+                send("done", { stop_reason: gemStop || "end_turn" });
+                break;
+              }
+              // Tool execute + result push (Anthropic format)
+              const toolResultsBlocks: any[] = [];
+              const toolResultsForDb: any[] = [];
+              for (const tc of gemToolCalls) {
+                if (chatTimedOut) break;
+                send("tool_running", { id: tc.id, name: tc.name, input: tc.args });
+                const result = await runToolWithTimeout(tc.name, tc.args);
+                send("tool_result", {
+                  id: tc.id,
+                  name: tc.name,
+                  content: result.content.length > 500 ? result.content.slice(0, 500) + "…" : result.content,
+                  is_error: result.isError,
+                });
+                toolResultsBlocks.push({
+                  type: "tool_result",
+                  tool_use_id: tc.id,
+                  content: result.content,
+                  is_error: result.isError,
+                  _tool_name: tc.name,
+                });
+                toolResultsForDb.push({
+                  tool_use_id: tc.id,
+                  content: result.content,
+                  is_error: result.isError,
+                });
+              }
+              if (toolResultsBlocks.length > 0) {
+                messages.push({ role: "user", content: toolResultsBlocks });
+                await admin.from("chat_messages").insert({
+                  owner_id: owner.id,
+                  session_id: sessionId,
+                  role: "tool",
+                  tool_results: toolResultsForDb,
+                });
+              }
+              continue; // iter 1 (Anthropic) tool result analiz etsin
+            }
+            // Gemini fail → bu iter Anthropic akışına düşer (aşağıdaki kod)
           }
           // HİBRİT KONFİG (Anthropic API: thinking + tool_choice "any" mutually
           // exclusive):
