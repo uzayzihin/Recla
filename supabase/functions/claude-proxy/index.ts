@@ -59,6 +59,52 @@ const PLACES_API_KEY = Deno.env.get("GOOGLE_PLACES_API_KEY") ?? "";
 
 const anthropic = new Anthropic({ apiKey: ANTHROPIC_KEY });
 
+// Gemini Free helper — Recla Core ücretsiz beyin (Yusuf 2026-06-05).
+// Raw REST call; SDK Deno'da güvenilmez. System prompt + user prompt
+// birleştirilir; Gemini'nin systemInstruction field'ı kullanılır.
+// Dönen: { text, usage } veya null (key yok / API hata).
+async function geminiGenerate(opts: {
+  model?: string;
+  system?: string;
+  user: string;
+  maxTokens?: number;
+  temperature?: number;
+}): Promise<{ text: string; usage: any } | null> {
+  if (!GEMINI_API_KEY) return null;
+  const model = opts.model ?? GEMINI_MODEL_FAST;
+  const body: any = {
+    contents: [{ role: "user", parts: [{ text: opts.user }] }],
+    generationConfig: {
+      maxOutputTokens: opts.maxTokens ?? 2048,
+      temperature: opts.temperature ?? 0.5,
+    },
+  };
+  if (opts.system) {
+    body.systemInstruction = { parts: [{ text: opts.system }] };
+  }
+  try {
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(30_000),
+      },
+    );
+    if (!resp.ok) {
+      console.error(`[gemini] ${model} fail ${resp.status}: ${(await resp.text()).slice(0, 200)}`);
+      return null;
+    }
+    const data = await resp.json();
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+    return { text, usage: data?.usageMetadata ?? null };
+  } catch (e) {
+    console.error(`[gemini] exception: ${String((e as Error).message ?? e)}`);
+    return null;
+  }
+}
+
 // CORS — same-origin in prod (recla.app) but PWA cache + custom headers
 // (Authorization, apikey, Content-Type) still trigger a preflight, so every
 // JSON response must echo the allow headers or the browser swallows it as
@@ -1386,16 +1432,35 @@ async function executeReclaTool(
         const { data: lead } = await ctx.admin
           .from("leads").select("*").eq("id", input.lead_id).eq("owner_id", ctx.owner.id).maybeSingle();
         if (!lead) return { content: "Lead bulunamadı.", isError: true };
-        // Yusuf 2026-06-05: Recla Core sadece ücretsiz akış. Opus üst tier için
-        // saklı (henüz aktif değil). Tüm tier'lar Sonnet/Gemini Free kullanır.
-        const isPremium = false; // TODO: ['enterprise','pcs'].includes(ctx.owner.plan) eklenince true olur
+        // Yusuf 2026-06-05: Recla Core ücretsiz akış öncelikli. Gemini Free
+        // varsa orayı dene; yoksa Anthropic Sonnet'e graceful fallback. Opus
+        // üst tier'a saklı.
+        const isPremium = false;
+        const ownerBlock = ownerSystemBlock(ctx.owner);
+        const userPrompt = `Lead: ${JSON.stringify(lead)}\n\nLead'in son mesajı: "${lastIn.content}"\n\nGörev: kısa, doğal cevap yaz.`;
+        // 1. yol: Gemini Free
+        if (!isPremium && GEMINI_API_KEY) {
+          const gem = await geminiGenerate({
+            model: GEMINI_MODEL_FAST,
+            system: `${replySystem}\n\n${ownerBlock}`,
+            user: userPrompt,
+            maxTokens: 1024,
+            temperature: 0.5,
+          });
+          if (gem && gem.text) {
+            console.log(`[recla_draft_reply] Gemini ✓ (plan: ${ctx.owner.plan})`);
+            return { content: gem.text, isError: false };
+          }
+          console.log(`[recla_draft_reply] Gemini fail → Anthropic fallback (plan: ${ctx.owner.plan})`);
+        }
+        // 2. yol: Anthropic fallback (üst tier veya Gemini key yok / fail)
         const draftModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
-        console.log(`[recla_draft_reply] Routing draft reply to model: ${draftModel} (plan: ${ctx.owner.plan})`);
+        console.log(`[recla_draft_reply] Anthropic ${draftModel} (plan: ${ctx.owner.plan})`);
         const reply = await callClaude({
           model: draftModel,
           system: replySystem,
-          ownerBlock: ownerSystemBlock(ctx.owner),
-          user: `Lead: ${JSON.stringify(lead)}\n\nLead'in son mesajı: "${lastIn.content}"\n\nGörev: kısa, doğal cevap yaz.`,
+          ownerBlock,
+          user: userPrompt,
         });
         return { content: reply, isError: false };
       }
