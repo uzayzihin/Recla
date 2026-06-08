@@ -1379,8 +1379,10 @@ async function executeReclaTool(
         const { data: lead } = await ctx.admin
           .from("leads").select("*").eq("id", input.lead_id).eq("owner_id", ctx.owner.id).maybeSingle();
         if (!lead) return { content: "Lead bulunamadı.", isError: true };
-        const isBusiness = ctx.owner.plan === "business";
-        const draftModel = isBusiness ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
+        // Yusuf 2026-06-05: Recla Core sadece ücretsiz akış. Opus üst tier için
+        // saklı (henüz aktif değil). Tüm tier'lar Sonnet/Gemini Free kullanır.
+        const isPremium = false; // TODO: ['enterprise','pcs'].includes(ctx.owner.plan) eklenince true olur
+        const draftModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
         console.log(`[recla_draft_reply] Routing draft reply to model: ${draftModel} (plan: ${ctx.owner.plan})`);
         const reply = await callClaude({
           model: draftModel,
@@ -1867,14 +1869,17 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
   // Aktivite ping (fire-and-forget)
   admin.from("owners").update({ last_active_at: new Date().toISOString() }).eq("id", owner.id).then(() => {}, () => {});
 
-  // GÜNLÜK BÜTÇE CAP — Tier başına (Yusuf 2026-06-05 direktifi).
-  // Classic + Pro: free-stack hedef (model Gemini Free → cost ~$0). Cap düşük
-  // tutulur = anormal kullanım veya bug yangın yakalama. Business: tam Opus.
+  // GÜNLÜK BÜTÇE CAP — Tier başına (Yusuf 2026-06-05, 2. düzeltme).
+  // TÜM 3 tier (Classic/Pro/Business) Recla Core ücretsiz akışı kullanır:
+  // Gemini Free + Hunter Free + Brave Free + n8n self-host. Anthropic'e
+  // tek paket gitmemeli — cap sadece anormal kullanım/bug yakalama.
+  // Opus üst tier (enterprise/pcs) için saklı, henüz aktif değil.
   // [[recla-tier-api-strategy]]
   const DAILY_BUDGET_BY_PLAN: Record<string, number> = {
-    free: 0.10,      // Classic — Gemini Free, Anthropic'e tek paket gitmemeli
-    pro: 0.50,       // Pro — Gemini Pro Free + Brave Free, hâlâ ~$0 hedef
-    business: 5.00,  // Business — Opus 4.8 + premium API'ler
+    free: 0.10,       // Classic — sınırlı Recla Core
+    pro: 0.30,        // Pro — orta Recla Core
+    business: 0.50,   // Business — tam Recla Core, hâlâ ücretsiz akış
+    // enterprise: 5.00,  // Üst tier — Opus + premium (gelecek)
   };
   const DAILY_BUDGET_USD = DAILY_BUDGET_BY_PLAN[String(owner.plan ?? "free")] ?? DAILY_BUDGET_BY_PLAN.free;
   const dailyCapBody = (spent: number) => JSON.stringify({
@@ -2098,8 +2103,10 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           //   → Reader Claud SABİT branding korunur (Adaptive Thinking + Max
           //   Effort), tool sonucunu analiz edip karar verir.
           const firstIter = iter === 0;
-          const isBusiness = owner.plan === "business";
-          const chatModel = isBusiness ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
+          // Yusuf 2026-06-05: Recla Core ücretsiz akış (Gemini/Sonnet) tüm
+          // tier'larda. Opus üst tier için saklı (henüz yok).
+          const isPremium = false; // TODO: enterprise/pcs plan eklenince true
+          const chatModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
           console.log(`[handleChat] Routing chat to model: ${chatModel} (plan: ${owner.plan})`);
 
           // INFRASTRUCTURE CONFIG (Yusuf 2026-06-04 audit sonrası tightened):
@@ -2679,8 +2686,9 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
         // Opus 4.8 + Adaptive Thinking (max budget) + Web Search + MAX effort.
         // max_tokens tavana çekildi (Anthropic API zorunlu kıldığı için
         // atlanamaz, ama Claude.ai rahatlığında uzun cevap mümkün).
-        const isBusiness = owner.plan === "business";
-        const onboardModel = isBusiness ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
+        // Yusuf 2026-06-05: Recla Core ücretsiz, Opus üst tier'a saklı.
+        const isPremium = false;
+        const onboardModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
         console.log(`[handleOnboard] Routing onboard to model: ${onboardModel} (plan: ${owner.plan})`);
 
         const streamOptions: any = {
@@ -4789,8 +4797,9 @@ Deno.serve(async (req) => {
       const admin = createClient(SUPABASE_URL, SERVICE_KEY);
       const { data: o } = await admin.from("owners").select("id, plan").eq("auth_user_id", user.id).single();
       if (!o) return err("owner not found", 404);
-      // Tier-aware cap (Yusuf 2026-06-05): Classic=$0.10, Pro=$0.50, Business=$5
-      const DAILY_BUDGET_BY_PLAN: Record<string, number> = { free: 0.10, pro: 0.50, business: 5.00 };
+      // Tier-aware cap (Yusuf 2026-06-05 2. düzeltme): tüm tier'lar Recla
+      // Core ücretsiz akışı kullanır, cap sadece anormal yakalama.
+      const DAILY_BUDGET_BY_PLAN: Record<string, number> = { free: 0.10, pro: 0.30, business: 0.50 };
       const DAILY_BUDGET_USD = DAILY_BUDGET_BY_PLAN[String((o as any).plan ?? "free")] ?? 0.10;
       const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
       const { data: msgs } = await admin
@@ -5547,8 +5556,9 @@ Deno.serve(async (req) => {
         `Konuşma geçmişi:\n${transcript}\n\n` +
         `Lead'in son mesajı: "${incoming_text}"\n\n` +
         `Görev: kısa, doğal bir cevap yaz. Gerekirse [OWNER] etiketi koy.`;
-      const isBusiness = owner.plan === "business";
-      const replyModel = isBusiness ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
+      // Yusuf 2026-06-05: Recla Core ücretsiz akış. Opus üst tier'a saklı.
+      const isPremium = false;
+      const replyModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
       console.log(`[replyWebhook] Routing reply webhook to model: ${replyModel} (plan: ${owner.plan})`);
       const content = await callClaude({
         model: replyModel,
