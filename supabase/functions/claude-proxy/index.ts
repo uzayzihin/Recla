@@ -36,8 +36,10 @@ const ANTHROPIC_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 // Yusuf'un master key'i: tüm Classic/Pro/Business kullanıcılarına ortak.
 // İleride kullanıcı BYO key opsiyonu owners.meta.api_keys.gemini'ye konur.
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
-const GEMINI_MODEL_FAST = "gemini-2.0-flash-exp";       // Classic + Pro hız
-const GEMINI_MODEL_PRO  = "gemini-1.5-pro-latest";      // Business kalite
+// Yusuf 2026-06-08 test: free tier'da çalışan modeller (kişisel hesap).
+// gemini-2.0-flash + gemini-2.5-pro free tier'a kapalı (quota=0).
+const GEMINI_MODEL_FAST = "gemini-2.5-flash-lite";   // Classic + Pro hız (en hafif, en hızlı)
+const GEMINI_MODEL_PRO  = "gemini-2.5-flash";        // Business kalite (thinking var)
 // Owner's v1 stance: "Opus 4.8 every place — Recla should actually sell,
 // not save pennies." MODEL_LIGHT therefore defaults to Opus too; the env
 // var stays as the escape hatch when v2 plan tiers (Pro/BYOB/Business)
