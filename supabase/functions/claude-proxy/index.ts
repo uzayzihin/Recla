@@ -4261,21 +4261,39 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
           owner_id: ownerByWa.id, role: "user", content: text,
           meta: { source: "whatsapp", from: senderClean },
         });
-        const resp = await anthropic.messages.create({
-          model: MODEL_LIGHT,
-          max_tokens: 400,
-          system: [
-            { type: "text", text: sysWa, cache_control: { type: "ephemeral" } },
-            { type: "text", text: ownerSystemBlock(ownerByWa), cache_control: { type: "ephemeral" } },
-          ],
-          messages: [
-            ...history.map((m: any) => ({ role: m.role, content: m.content })),
-            { role: "user", content: text },
-          ],
-        });
-        const replyTxt = (resp.content || [])
-          .filter((b: any) => b.type === "text")
-          .map((b: any) => b.text || "").join("").trim();
+        // v361: WA komut panel — Gemini Free path öncelikli, Anthropic fallback.
+        let replyTxt = "";
+        if (GEMINI_API_KEY) {
+          const histText = history.map((m: any) => `${m.role === "user" ? "Yusuf" : "Sen"}: ${typeof m.content === "string" ? m.content : JSON.stringify(m.content)}`).join("\n");
+          const gem = await geminiGenerate({
+            model: GEMINI_MODEL_FAST,
+            system: `${sysWa}\n\n${ownerSystemBlock(ownerByWa)}`,
+            user: `${histText}\nYusuf: ${text}`,
+            maxTokens: 400,
+            temperature: 0.4,
+          });
+          if (gem && gem.text) {
+            replyTxt = gem.text.trim();
+            console.log(`[wa-cmd] Gemini ✓ tokens=${gem.usage?.totalTokenCount ?? "?"}`);
+          }
+        }
+        if (!replyTxt) {
+          const resp = await anthropic.messages.create({
+            model: MODEL_LIGHT,
+            max_tokens: 400,
+            system: [
+              { type: "text", text: sysWa, cache_control: { type: "ephemeral" } },
+              { type: "text", text: ownerSystemBlock(ownerByWa), cache_control: { type: "ephemeral" } },
+            ],
+            messages: [
+              ...history.map((m: any) => ({ role: m.role, content: m.content })),
+              { role: "user", content: text },
+            ],
+          });
+          replyTxt = (resp.content || [])
+            .filter((b: any) => b.type === "text")
+            .map((b: any) => b.text || "").join("").trim();
+        }
         if (replyTxt) {
           await admin.from("chat_messages").insert({
             owner_id: ownerByWa.id, role: "assistant", content: replyTxt,
@@ -4383,15 +4401,32 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
     const lastOutSnip = lastOut?.content ? String(lastOut.content).slice(0, 300) : null;
     const sys = `Sen Reader Claud'sun. Bir lead az önce cevap verdi. Bu cevaba uygun kısa REPLY taslığı yaz — max 4 cümle, satışa götüren, müşterinin sorduğuna doğrudan cevap veren, açık soru ile biten. Selam tekrarı YOK. ${ownerRow?.tone ? "Ton: " + ownerRow.tone + "." : ""}`;
     const userMsg = `Lead: "${leadRow?.business_name ?? "?"}" · ${leadRow?.segment ?? "—"} · ${leadRow?.district ?? "—"}\nİşletme: ${ownerRow?.business_name ?? "—"} · ürün: ${ownerRow?.product_name ?? ownerRow?.icp ?? "—"}\n${lastOutSnip ? "Önceki outbound: \"" + lastOutSnip + "\"\n" : ""}Müşteri cevabı (az önce): "${String(text).slice(0, 600)}"`;
-    const draftResp = await anthropic.messages.create({
-      model: MODEL_LIGHT,
-      max_tokens: 400,
-      system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }],
-      messages: [{ role: "user", content: userMsg }],
-    });
-    const draftTxt = (draftResp.content || [])
-      .filter((b: any) => b.type === "text")
-      .map((b: any) => b.text || "").join("").trim();
+    // v361: inbound reply draft — Gemini Free path öncelikli, Anthropic fallback.
+    let draftTxt = "";
+    if (GEMINI_API_KEY) {
+      const gem = await geminiGenerate({
+        model: GEMINI_MODEL_FAST,
+        system: sys,
+        user: userMsg,
+        maxTokens: 400,
+        temperature: 0.5,
+      });
+      if (gem && gem.text) {
+        draftTxt = gem.text.trim();
+        console.log(`[inbound-reply-draft] Gemini ✓ tokens=${gem.usage?.totalTokenCount ?? "?"}`);
+      }
+    }
+    if (!draftTxt) {
+      const draftResp = await anthropic.messages.create({
+        model: MODEL_LIGHT,
+        max_tokens: 400,
+        system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }],
+        messages: [{ role: "user", content: userMsg }],
+      });
+      draftTxt = (draftResp.content || [])
+        .filter((b: any) => b.type === "text")
+        .map((b: any) => b.text || "").join("").trim();
+    }
     if (draftTxt && draftTxt.length > 20) {
       // Reply için batch — bu lead'in mevcut awaiting batch'i var mı?
       let batchId: string | null = null;
@@ -4976,15 +5011,25 @@ Deno.serve(async (req) => {
           }
           const sys = `Sen Reader Claud'sun. Bir lead ${staleDays}+ gündür cevapsız bekliyor. Kısa, somut takip mesajı yaz — max 4 cümle, selam tekrarı YOK, yeni bir açı (eksik bilgi / yeni fiyat / yeni özellik / hatırlatıcı / soruyla bitir). Mail formunda. Subject yok, sadece body.`;
           const userMsg = `Lead: "${l.business_name ?? "?"}" · segment ${l.segment ?? "—"} · ${l.district ?? "—"} · ${l.email ? "email " + l.email : "no email"}\nİşletme: ${o.business_name ?? "—"} · ürün: ${o.product_name ?? o.icp ?? "—"} · ton: ${o.tone ?? "samimi"}`;
-          const resp = await anthropic.messages.create({
-            model: MODEL_LIGHT,
-            max_tokens: 400,
-            system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }],
-            messages: [{ role: "user", content: userMsg }],
-          });
-          const txt = (resp.content || [])
-            .filter((b: any) => b.type === "text")
-            .map((b: any) => b.text || "").join("").trim();
+          // v361: cron takip mesajı — Gemini Free path öncelikli.
+          let txt = "";
+          if (GEMINI_API_KEY) {
+            const gem = await geminiGenerate({
+              model: GEMINI_MODEL_FAST, system: sys, user: userMsg, maxTokens: 400, temperature: 0.5,
+            });
+            if (gem && gem.text) txt = gem.text.trim();
+          }
+          if (!txt) {
+            const resp = await anthropic.messages.create({
+              model: MODEL_LIGHT,
+              max_tokens: 400,
+              system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }],
+              messages: [{ role: "user", content: userMsg }],
+            });
+            txt = (resp.content || [])
+              .filter((b: any) => b.type === "text")
+              .map((b: any) => b.text || "").join("").trim();
+          }
           if (txt && txt.length > 20) {
             await admin.from("messages").insert({
               owner_id: o.id, system_id: sysIdNow, lead_id: l.id,
@@ -5691,17 +5736,25 @@ Deno.serve(async (req) => {
             try {
               const sys = `Sen Reader Claud'sun. Bir lead 3+ gündür cevapsız bekliyor. Kısa, somut takip mesajı yaz — max 4 cümle, selam tekrarı YOK, yeni bir açı (eksik bilgi / yeni fiyat / yeni özellik / hatırlatıcı / soruyla bitir). Mail formunda. Subject yok, sadece body.`;
               const userMsg = `Lead: "${l.business_name ?? "?"}" · segment ${l.segment ?? "—"} · ${l.district ?? "—"} · ${l.email ? "email " + l.email : "no email"}\nİşletme: ${o.business_name ?? "—"} · ürün: ${o.product_name ?? o.icp ?? "—"} · ton: ${o.tone ?? "samimi"}`;
-              const resp = await anthropic.messages.create({
-                model: MODEL_LIGHT,
-                max_tokens: 400,
-                system: [
-                  { type: "text", text: sys, cache_control: { type: "ephemeral" } },
-                ],
-                messages: [{ role: "user", content: userMsg }],
-              });
-              const txt = (resp.content || [])
-                .filter((b: any) => b.type === "text")
-                .map((b: any) => b.text || "").join("").trim();
+              // v361: cron-followup batch — Gemini Free path öncelikli.
+              let txt = "";
+              if (GEMINI_API_KEY) {
+                const gem = await geminiGenerate({
+                  model: GEMINI_MODEL_FAST, system: sys, user: userMsg, maxTokens: 400, temperature: 0.5,
+                });
+                if (gem && gem.text) txt = gem.text.trim();
+              }
+              if (!txt) {
+                const resp = await anthropic.messages.create({
+                  model: MODEL_LIGHT,
+                  max_tokens: 400,
+                  system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }],
+                  messages: [{ role: "user", content: userMsg }],
+                });
+                txt = (resp.content || [])
+                  .filter((b: any) => b.type === "text")
+                  .map((b: any) => b.text || "").join("").trim();
+              }
               if (txt && txt.length > 20) {
                 await admin.from("messages").insert({
                   owner_id: o.id,
@@ -5863,15 +5916,25 @@ Deno.serve(async (req) => {
               const lastOutSnip = lastOut?.content ? String(lastOut.content).slice(0, 300) : null;
               const sys = `Sen Reader Claud'sun. Bir lead az önce cevap verdi. Bu cevaba uygun kısa REPLY taslığı yaz — max 4 cümle, satışa götüren, müşterinin sorduğuna doğrudan cevap veren, açık soru ile biten. Selam tekrarı YOK. ${ownerRow?.tone ? "Ton: " + ownerRow.tone + "." : ""}`;
               const userMsg = `Lead: "${leadRow?.business_name ?? "?"}" · ${leadRow?.segment ?? "—"} · ${leadRow?.district ?? "—"}\nİşletme: ${ownerRow?.business_name ?? "—"} · ürün: ${ownerRow?.product_name ?? ownerRow?.icp ?? "—"}\n${lastOutSnip ? "Önceki outbound: \"" + lastOutSnip + "\"\n" : ""}Müşteri cevabı (az önce): "${content.slice(0, 600)}"`;
-              const draftResp = await anthropic.messages.create({
-                model: MODEL_LIGHT,
-                max_tokens: 400,
-                system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }],
-                messages: [{ role: "user", content: userMsg }],
-              });
-              const draftTxt = (draftResp.content || [])
-                .filter((b: any) => b.type === "text")
-                .map((b: any) => b.text || "").join("").trim();
+              // v361: poll-based inbound reply draft — Gemini Free path.
+              let draftTxt = "";
+              if (GEMINI_API_KEY) {
+                const gem = await geminiGenerate({
+                  model: GEMINI_MODEL_FAST, system: sys, user: userMsg, maxTokens: 400, temperature: 0.5,
+                });
+                if (gem && gem.text) draftTxt = gem.text.trim();
+              }
+              if (!draftTxt) {
+                const draftResp = await anthropic.messages.create({
+                  model: MODEL_LIGHT,
+                  max_tokens: 400,
+                  system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }],
+                  messages: [{ role: "user", content: userMsg }],
+                });
+                draftTxt = (draftResp.content || [])
+                  .filter((b: any) => b.type === "text")
+                  .map((b: any) => b.text || "").join("").trim();
+              }
               if (draftTxt && draftTxt.length > 20) {
                 const pollSysId = (ownerRow as any)?.meta?.active_system_id || null;
                 let batchId: string | null = null;
