@@ -2812,43 +2812,83 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
         const onboardModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
         console.log(`[handleOnboard] Routing onboard to model: ${onboardModel} (plan: ${owner.plan})`);
 
-        const streamOptions: any = {
-          model: onboardModel,
-          max_tokens: onboardModel === "claude-opus-4-8" ? 64000 : 8000,
-          system: [
-            { type: "text", text: ONBOARD_SYSTEM, cache_control: { type: "ephemeral" } },
-          ],
-          tools: reclaTools,
-          messages: historyMessages.length > 0
-            ? [...historyMessages, { role: "user", content: business }]
-            : [{ role: "user", content: `İş tanımım: ${business}` }],
-        };
-        if (onboardModel === "claude-opus-4-8") {
-          streamOptions.thinking = { type: "adaptive", display: "summarized" };
-          streamOptions.output_config = { effort: "max" };
-        }
-        const claudeStream = (anthropic as any).messages.stream(streamOptions, { signal: ac.signal });
-
         let collected = "";
         let finalUsage: any = null;
-        for await (const event of claudeStream as any) {
-          if (event.type === "content_block_start") {
-            const b = event.content_block;
-            if (b.type === "text") send("text_start", {});
-            else if (b.type === "thinking") send("thinking_start", {});
-            else if (b.type === "server_tool_use" || b.type === "tool_use") {
-              send("tool_use_start", { id: b.id, name: b.name });
+
+        // v359: Gemini Free path (Recla Core ücretsiz akış). Non-streaming
+        // gem call → fake stream events for frontend. handleOnboard tool use
+        // yapmıyor (plan üretimi text-only), bu yüzden tools field gemini'ye
+        // gönderilmiyor. Plan JSON aşağıda parse edilir, mantık aynı.
+        let geminiOk = false;
+        if (GEMINI_API_KEY) {
+          const userMsg = historyMessages.length > 0
+            ? (historyMessages.map((m: any) => `${m.role === "user" ? "Kullanıcı" : "Sen"}: ${typeof m.content === "string" ? m.content : JSON.stringify(m.content)}`).join("\n\n") + `\n\nKullanıcı: ${business}`)
+            : `İş tanımım: ${business}`;
+          const gem = await geminiGenerate({
+            model: GEMINI_MODEL_PRO, // Daha güçlü model — plan kalitesi önemli
+            system: ONBOARD_SYSTEM,
+            user: userMsg,
+            maxTokens: 8000,
+            temperature: 0.4,
+          });
+          if (gem && gem.text) {
+            collected = gem.text;
+            finalUsage = {
+              input_tokens: gem.usage?.promptTokenCount,
+              output_tokens: gem.usage?.candidatesTokenCount,
+              total_tokens: gem.usage?.totalTokenCount,
+              source: "gemini",
+              model: GEMINI_MODEL_PRO,
+            };
+            // Fake stream events (frontend SSE bekliyor)
+            send("text_start", {});
+            // Chunk by ~80 chars için akıcı streaming hissi
+            const chunks = collected.match(/[\s\S]{1,80}/g) || [collected];
+            for (const ch of chunks) send("text", { delta: ch });
+            geminiOk = true;
+            console.log(`[handleOnboard] Gemini ✓ tokens=${gem.usage?.totalTokenCount ?? "?"}`);
+          } else {
+            console.log(`[handleOnboard] Gemini fail → Anthropic fallback`);
+          }
+        }
+
+        if (!geminiOk) {
+          const streamOptions: any = {
+            model: onboardModel,
+            max_tokens: onboardModel === "claude-opus-4-8" ? 64000 : 8000,
+            system: [
+              { type: "text", text: ONBOARD_SYSTEM, cache_control: { type: "ephemeral" } },
+            ],
+            tools: reclaTools,
+            messages: historyMessages.length > 0
+              ? [...historyMessages, { role: "user", content: business }]
+              : [{ role: "user", content: `İş tanımım: ${business}` }],
+          };
+          if (onboardModel === "claude-opus-4-8") {
+            streamOptions.thinking = { type: "adaptive", display: "summarized" };
+            streamOptions.output_config = { effort: "max" };
+          }
+          const claudeStream = (anthropic as any).messages.stream(streamOptions, { signal: ac.signal });
+
+          for await (const event of claudeStream as any) {
+            if (event.type === "content_block_start") {
+              const b = event.content_block;
+              if (b.type === "text") send("text_start", {});
+              else if (b.type === "thinking") send("thinking_start", {});
+              else if (b.type === "server_tool_use" || b.type === "tool_use") {
+                send("tool_use_start", { id: b.id, name: b.name });
+              }
+            } else if (event.type === "content_block_delta") {
+              const d = event.delta;
+              if (d.type === "text_delta") { collected += d.text; send("text", { delta: d.text }); }
+              else if (d.type === "thinking_delta") send("thinking", { delta: d.thinking });
+            } else if (event.type === "content_block_stop") {
+              // implicit per-block close
+            } else if (event.type === "message_delta" && event.usage) {
+              finalUsage = { ...(finalUsage || {}), ...event.usage };
+            } else if (event.type === "message_start" && event.message?.usage) {
+              finalUsage = { ...(finalUsage || {}), ...event.message.usage };
             }
-          } else if (event.type === "content_block_delta") {
-            const d = event.delta;
-            if (d.type === "text_delta") { collected += d.text; send("text", { delta: d.text }); }
-            else if (d.type === "thinking_delta") send("thinking", { delta: d.thinking });
-          } else if (event.type === "content_block_stop") {
-            // implicit per-block close
-          } else if (event.type === "message_delta" && event.usage) {
-            finalUsage = { ...(finalUsage || {}), ...event.usage };
-          } else if (event.type === "message_start" && event.message?.usage) {
-            finalUsage = { ...(finalUsage || {}), ...event.message.usage };
           }
         }
         clearTimeout(timer);
