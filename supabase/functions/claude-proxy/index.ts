@@ -1446,9 +1446,12 @@ async function executeReclaTool(
       case "recla_web_search": {
         // Brave Search Free — Recla Core karar verici bulma + sektör araştırması.
         // Ders 27 (Brave Giriş) + Ders 38 (Multiple Models). 2000 sorgu/ay.
-        if (!BRAVE_SEARCH_API_KEY) {
+        // BYO öncelikli: owner.meta.api_keys.brave varsa onu kullan, yoksa master.
+        const userBraveKey = (ctx.owner as any)?.meta?.api_keys?.brave ?? "";
+        const braveKey = userBraveKey || BRAVE_SEARCH_API_KEY;
+        if (!braveKey) {
           return {
-            content: "BRAVE_SEARCH_API_KEY ayarlı değil. Brave Search Free key gerek (2000 sorgu/ay). https://api-dashboard.search.brave.com → Free tier → API key oluştur → Supabase Secrets'a BRAVE_SEARCH_API_KEY ekle.",
+            content: "Brave Search API key ayarlı değil. Ayarlar → API Kaynaklarım → Brave Search Free key gir (2000 sorgu/ay ücretsiz, kart bilgisi gerek yok).",
             isError: true,
           };
         }
@@ -1461,7 +1464,7 @@ async function executeReclaTool(
           const resp = await fetch(url, {
             headers: {
               "Accept": "application/json",
-              "X-Subscription-Token": BRAVE_SEARCH_API_KEY,
+              "X-Subscription-Token": braveKey,
             },
             signal: AbortSignal.timeout(15_000),
           });
