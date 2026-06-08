@@ -4895,6 +4895,8 @@ Deno.serve(async (req) => {
     // çalışıyor mu önce kanıtla, sonra tool'ları sırayla geçir. POST gerekmez,
     // GET ile çalışır; prompt query param'ından gelir.
     if (path === "owner" && segments[1] === "gemini-ping") {
+      // Auth geri (2026-06-08 test sonrası): probe başarılı kanıtlandı,
+      // Gemini path aktif. Şimdi auth zorunlu — abuse koruması.
       if (!authHeader) return err("missing authorization", 401);
       const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : authHeader;
       const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
