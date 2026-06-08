@@ -974,6 +974,7 @@ CEPHANELİĞİN:
 - web_search: Internet araştırması (sektör trendi, rakip analizi, "tavukçu pazarlama 2026 trendleri" gibi sorular)
 - recla_search_leads: Kullanıcının ICP'sine yeni lead bul (Google Places API). Bu işlem, kullanıcının Google Haritalar'da manuel "gyms london" araması yapıp bunları Google Sheets'e kopyalaması zahmetini ortadan kaldırır; Gemini/LLM destekli arama ve doğrudan veri tabanına/elektronik tabloya entegrasyonu simüle eder. **AKILLI PARAMETRELERİ KULLAN**: filter_no_website, filter_min_rating, filter_min_reviews, auto_enrich_emails. Sonuçtan sonra OTOMATİK olarak "Şu en iyi 10'una mail draft çıkartıyorum, onay?" diye teklif et — kullanıcının senden istemesini bekleme. Lead bulundu = satışa giriş kapısı, hemen ilerle.
 - recla_web_search: Brave Search Free ile internet araması (Ders 27/38). KULLAN: bir lead'in karar vericisini (CEO/sahip/yönetici) bulmak için → query='[business_name] sahibi OR CEO OR kurucu' veya 'site:linkedin.com/in [business_name] founder'. Rakip analizi / sektör trendi soruları için de uygun. Anthropic'in built-in web_search yerine bunu tercih et — daha hızlı + Recla Core uyumlu. 2000 sorgu/ay free.
+- recla_verify_email: Hunter Email Verifier (Ders 45). Bir maile batch göndermeden ÖNCE doğrula. Sonuç: ✓ YEŞİL (gönder) / ⚠ SARI (manuel) / ✗ KIRMIZI (gönderme). KULLAN: Hunter enrichment ile bulunan mail'lere batch atmadan önce ÖNEMLI olanları validate et. Genel kural: skor 70+ ise gönder, altıysa skip. Hunter Free 50 verification/ay (search'le paylaşımlı).
 - recla_get_leads: Lead havuzundan filtreli liste al (status, segment, min skor)
 - (NOT: tek lead detayı tool'u kaldırıldı — recla_search_leads + recla_get_leads sonuçları zaten lead detay döner)
 - recla_enrich_emails: **HUNTER.IO İLE TOPLU MAİL ZENGİNLEŞTİRME**. lead_ids: ["uuid1", "uuid2", ...] verirsen PARALEL Hunter call yapar — sequential değil. Her lead için website→domain→Hunter /domain-search→en yüksek confidence email→leads.email'e yazar. KULLAN: lead arama sonrası mail eksik olan lead'leri (website var, email null) bu tool'a topluca ver. KURAL: info@, support@, admin@, receptionist@ gibi jenerik/gatekeeper mailleri elenmeli veya en düşük skorlu sayılmalıdır. Sadece karar vericilerin (Owner, Founder, Head of Sales, Operations Manager) doğrulanmış maillerine odaklanılmalı ve e-postalar bu kişilere göre tasarlanmalıdır (Reply Rate Optimization). Hunter quota: her lead 1 query (Free 50/ay - Free Email Aikido prensibince ücretsiz kotayı sonuna kadar zorla).
@@ -1205,6 +1206,18 @@ const reclaTools: any[] = [
     },
   },
   {
+    name: "recla_verify_email",
+    description:
+      "Hunter Email Verifier ile bir mail adresinin gerçekten var/teslim edilebilir olduğunu doğrula (Ders 45). Hunter ile bulduğun mailleri batch göndermeden ÖNCE bu tool ile validate et: status 'valid' (yeşil) | 'risky' (sarı, dikkat) | 'invalid' (kırmızı, asla gönderme). Bounce oranını düşürür, Gmail reputation'ını korur. Owner.meta.api_keys.hunter zorunlu (Hunter Free key Recla içinde verifier'a da geçer, ayrı kayıt yok).",
+    input_schema: {
+      type: "object",
+      properties: {
+        email: { type: "string", description: "Doğrulanacak mail adresi" },
+      },
+      required: ["email"],
+    },
+  },
+  {
     name: "recla_search_leads",
     description:
       "Kullanıcının ICP'sine uyan yeni lead'ler bulur (Google Places). AKILLI PARAMETRELER ile TEK call'da sonuç döner — sequential lookups yapmana GEREK YOK: filter_no_website=true → sadece web sitesi olmayanlar; filter_min_rating → min puan; auto_enrich_emails=true → Hunter.io ile mail bulma DAHA TOOL İÇİNDE (kullanıcı tek tool call ile lead+mail sonucu alır, sen ayrı recla_enrich_emails çağırma gerek yok). segment + city zorunlu.",
@@ -1394,6 +1407,42 @@ async function executeReclaTool(
   }
   try {
     switch (name) {
+      case "recla_verify_email": {
+        // Hunter Email Verifier — Ders 45 (Validate Emails). BYO Hunter key.
+        const email = String(input.email ?? "").trim().toLowerCase();
+        if (!email || !email.includes("@")) {
+          return { content: "Geçerli email gerek (örn: ali@example.com).", isError: true };
+        }
+        const hunterKey = (ctx.owner as any)?.meta?.api_keys?.hunter ?? "";
+        if (!hunterKey) {
+          return {
+            content: "Hunter API key bağlı değil. Ayarlar → API Kaynaklarım → Hunter.io key gir. Free tier 50 doğrulama/ay.",
+            isError: true,
+          };
+        }
+        try {
+          const url = `https://api.hunter.io/v2/email-verifier?email=${encodeURIComponent(email)}&api_key=${encodeURIComponent(hunterKey)}`;
+          const resp = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+          if (!resp.ok) {
+            return { content: `Hunter Verifier ${resp.status}: ${(await resp.text()).slice(0, 200)}`, isError: true };
+          }
+          const data = await resp.json();
+          const d = data?.data ?? {};
+          const status = d.status ?? "unknown"; // valid | invalid | accept_all | webmail | disposable | unknown
+          const result = d.result ?? "unknown"; // deliverable | undeliverable | risky | unknown
+          const score = d.score ?? 0;            // 0-100
+          const verdict = result === "deliverable" ? "✓ YEŞİL (gönder)"
+            : result === "risky" || status === "accept_all" ? "⚠ SARI (dikkatli)"
+            : result === "undeliverable" || status === "invalid" || status === "disposable" ? "✗ KIRMIZI (gönderme)"
+            : "? GRİ (bilinmiyor)";
+          return {
+            content: `${email}\nDurum: ${verdict}\nDetay: status=${status}, result=${result}, score=${score}/100${d.disposable ? ", disposable=true" : ""}${d.webmail ? ", webmail=true" : ""}\nÖneri: ${verdict.startsWith("✓") ? "Bu mail'e batch gönderebilirsin." : verdict.startsWith("⚠") ? "Tek tek manuel kontrol et, batch'e koyma." : verdict.startsWith("✗") ? "Bu mail'i leads.email'den temizle, gönderme bounce yer." : "Doğrulama belirsiz, batch yerine tek mail dene."}`,
+            isError: false,
+          };
+        } catch (e) {
+          return { content: `Hunter Verifier hatası: ${String((e as Error).message ?? e)}`, isError: true };
+        }
+      }
       case "recla_web_search": {
         // Brave Search Free — Recla Core karar verici bulma + sektör araştırması.
         // Ders 27 (Brave Giriş) + Ders 38 (Multiple Models). 2000 sorgu/ay.
