@@ -7037,15 +7037,23 @@ async function showSettingsSheet(){
       </div>
     </div>
 
-    <!-- API Kaynaklarım — BYO key bağlama (Google Places + Hunter.io).
-         Yusuf identity Google'a hiç temas etmesin, her kullanıcı kendi key'i. -->
+    <!-- API Kaynaklarım — BYO key bağlama (Google Places + Hunter.io + Gemini + Brave).
+         Status rozetleri v366: her key için anında "Kuruldu/Eksik" göstergesi. -->
     <div class="rc-set__group" id="rc-api-keys-group">
       <div class="rc-set__group-title">🔑 API Kaynaklarım</div>
-      <div class="rc-set__hint" style="margin-bottom:10px">Lead arama ve mail zenginleştirme için <b>kendi API key'lerini</b> bağla. Fatura senin Google/Hunter hesabına gider, Recla aracı.</div>
+      <div class="rc-set__hint" style="margin-bottom:10px">Recla Core'un ücretsiz akışı için <b>kendi API key'lerini</b> bağla. Hepsi free tier, kart bilgisi gerek YOK. Eksik bırakırsan Recla'nın master key'i devreye girer ama quotalar paylaşımlı.</div>
 
+      ${(() => {
+        const badge = (filled, required) => filled
+          ? `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:#d4f4dd;color:#0a6e2c;font:600 11px/1.3 'Inter',sans-serif;margin-left:6px">✓ Kuruldu</span>`
+          : required
+            ? `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:#fdd;color:#a51d1d;font:600 11px/1.3 'Inter',sans-serif;margin-left:6px">⚠ Zorunlu</span>`
+            : `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:#fff4d4;color:#876a00;font:600 11px/1.3 'Inter',sans-serif;margin-left:6px">○ Opsiyonel</span>`;
+        const k = o?.meta?.api_keys || {};
+        return `
       <div class="rc-apikey__row">
-        <label class="rc-set__lbl">🌐 Google Places API key <span class="rc-set__lbl-sub">(lead arama, BYO)</span></label>
-        <input class="rc-cust__input" data-meta-path="api_keys.google_places" type="password" placeholder="AIza..." value="${esc(o?.meta?.api_keys?.google_places || '')}" autocomplete="off" />
+        <label class="rc-set__lbl">🌐 Google Places API key ${badge(!!k.google_places, true)} <span class="rc-set__lbl-sub">(lead arama)</span></label>
+        <input class="rc-cust__input" data-meta-path="api_keys.google_places" type="password" placeholder="AIza..." value="${esc(k.google_places || '')}" autocomplete="off" />
         <div class="rc-apikey__actions">
           <button class="rc-cust__save rc-apikey__save" type="button" data-apikey-save="google_places">Kaydet</button>
           <button class="rc-apikey__test" type="button" data-apikey-test="google_places">Test et</button>
@@ -7054,34 +7062,36 @@ async function showSettingsSheet(){
       </div>
 
       <div class="rc-apikey__row">
-        <label class="rc-set__lbl">📨 Hunter.io API key <span class="rc-set__lbl-sub">(mail enrichment, opsiyonel)</span></label>
-        <input class="rc-cust__input" data-meta-path="api_keys.hunter" type="password" placeholder="..." value="${esc(o?.meta?.api_keys?.hunter || '')}" autocomplete="off" />
-        <div class="rc-apikey__actions">
-          <button class="rc-cust__save rc-apikey__save" type="button" data-apikey-save="hunter">Kaydet</button>
-          <button class="rc-apikey__test" type="button" data-apikey-test="hunter">Test et</button>
-          <a class="rc-apikey__help" href="https://hunter.io/api" target="_blank" rel="noopener">Hunter.io free 50/ay →</a>
-        </div>
-      </div>
-
-      <div class="rc-apikey__row">
-        <label class="rc-set__lbl">🧠 Gemini API key <span class="rc-set__lbl-sub">(Reader Claud'un beyni, opsiyonel)</span></label>
-        <input class="rc-cust__input" data-meta-path="api_keys.gemini" type="password" placeholder="AIza..." value="${esc(o?.meta?.api_keys?.gemini || '')}" autocomplete="off" />
+        <label class="rc-set__lbl">🧠 Gemini API key ${badge(!!k.gemini, false)} <span class="rc-set__lbl-sub">(Reader Claud beyni)</span></label>
+        <input class="rc-cust__input" data-meta-path="api_keys.gemini" type="password" placeholder="AIza..." value="${esc(k.gemini || '')}" autocomplete="off" />
         <div class="rc-apikey__actions">
           <button class="rc-cust__save rc-apikey__save" type="button" data-apikey-save="gemini">Kaydet</button>
           <button class="rc-apikey__test" type="button" data-apikey-test="gemini">Test et</button>
-          <a class="rc-apikey__help" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio ücretsiz key →</a>
+          <a class="rc-apikey__help" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio Free →</a>
         </div>
       </div>
 
       <div class="rc-apikey__row">
-        <label class="rc-set__lbl">🔎 Brave Search API key <span class="rc-set__lbl-sub">(karar verici bulma, opsiyonel)</span></label>
-        <input class="rc-cust__input" data-meta-path="api_keys.brave" type="password" placeholder="BSA..." value="${esc(o?.meta?.api_keys?.brave || '')}" autocomplete="off" />
+        <label class="rc-set__lbl">📨 Hunter.io API key ${badge(!!k.hunter, false)} <span class="rc-set__lbl-sub">(mail enrichment + verify)</span></label>
+        <input class="rc-cust__input" data-meta-path="api_keys.hunter" type="password" placeholder="..." value="${esc(k.hunter || '')}" autocomplete="off" />
+        <div class="rc-apikey__actions">
+          <button class="rc-cust__save rc-apikey__save" type="button" data-apikey-save="hunter">Kaydet</button>
+          <button class="rc-apikey__test" type="button" data-apikey-test="hunter">Test et</button>
+          <a class="rc-apikey__help" href="https://hunter.io/api" target="_blank" rel="noopener">Hunter Free 50/ay →</a>
+        </div>
+      </div>
+
+      <div class="rc-apikey__row">
+        <label class="rc-set__lbl">🔎 Brave Search API key ${badge(!!k.brave, false)} <span class="rc-set__lbl-sub">(karar verici bulma)</span></label>
+        <input class="rc-cust__input" data-meta-path="api_keys.brave" type="password" placeholder="BSA..." value="${esc(k.brave || '')}" autocomplete="off" />
         <div class="rc-apikey__actions">
           <button class="rc-cust__save rc-apikey__save" type="button" data-apikey-save="brave">Kaydet</button>
           <button class="rc-apikey__test" type="button" data-apikey-test="brave">Test et</button>
           <a class="rc-apikey__help" href="https://api-dashboard.search.brave.com/" target="_blank" rel="noopener">Brave Free 2000/ay →</a>
         </div>
       </div>
+        `;
+      })()}
 
       <div class="rc-set__hint rc-apikey__warn">⚠️ Key'ler şifreli saklanır, sadece sen ve Recla altyapısı erişir. Resend/Anthropic için key gerek YOK. Quota dolduğunda Reader Claud otomatik Recla'nın master key'ine düşer. Tam BYO = quotalar tam senin elinde.</div>
     </div>
