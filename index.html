@@ -7194,10 +7194,14 @@ async function showSettingsSheet(){
     <div class="rc-set__group">
       <div class="rc-set__group-title">Test ortamı</div>
       <div class="rc-set__test-row">
-        <button class="rc-cust__cancel" data-seed-demo type="button">🧪 5 demo lead ekle</button>
-        <button class="rc-cust__cancel" data-demo-mail type="button">✉ Demo mail taslat (Reader Claud çağır)</button>
+        <button class="rc-cust__primary" data-demo-start type="button" style="background:linear-gradient(135deg,#B8893A,#8a6628);color:#fff;font-weight:600;flex:1;min-height:44px">🎬 Tek tıkla demo sahnesi başlat (5 dk)</button>
       </div>
-      <div class="rc-set__hint">'Demo lead ekle' 5 örnek işletme oluşturur. 'Demo mail taslat' demo lead'lerden birine Reader Claud mail draft yapar → onay kuyruğunda görünür. Akışı uçtan uca test et.</div>
+      <div class="rc-set__hint">Tek tıkla: test modu açar, 5 örnek lead ekler, Reader Claud onlara mail draft hazırlar, onay kuyruğuna düşürür. Yanına KOBİ otururken Recla'yı uçtan uca göstermek için. Tüm akış sandbox — gerçek mesaj gitmez.</div>
+      <div class="rc-set__test-row" style="margin-top:8px">
+        <button class="rc-cust__cancel" data-seed-demo type="button" style="flex:1">🧪 Sadece 5 lead ekle</button>
+        <button class="rc-cust__cancel" data-demo-mail type="button" style="flex:1">✉ Sadece 1 mail taslat</button>
+      </div>
+      <div class="rc-set__hint">Akışın tek parçasını test edersen üstteki butonlar.</div>
     </div>
 
     <div class="rc-set__group">
@@ -7570,6 +7574,57 @@ async function showSettingsSheet(){
     if (!confirm('Çıkış yapmak istediğinize emin misiniz?')) return;
     await sb.auth.signOut();
     location.reload();
+  });
+
+  // v370: Tek tıkla demo sahnesi — sandbox aç + 5 lead seed + Reader Claud
+  // batch draft tetikle. KOBİ yanında 5dk'da Recla'yı uçtan uca görür.
+  body.querySelector('[data-demo-start]')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    if (!confirm('Demo sahnesi başlatılacak:\n\n1. Test modu açılır (gerçek mesaj gitmez)\n2. 5 örnek lead eklenir\n3. Reader Claud 5 lead için mail draft çıkarır\n4. Onay Kuyruğu açılır\n\nDevam?')) return;
+    btn.disabled = true; const orig = btn.textContent; btn.textContent = 'Sahne hazırlanıyor…';
+    try {
+      // 1. Sandbox aç
+      const newMeta = Object.assign({}, owner.meta || {}, { sandbox_mode: true });
+      await sb.from('owners').update({ meta: newMeta }).eq('id', owner.id);
+      if (window.RECLA?.owner) window.RECLA.owner.meta = newMeta;
+      // 2. 5 demo lead seed (duplicate'leri atla)
+      const samples = [
+        { business_name: 'Bekirzade Kuaför', segment: 'demo', district: 'Kadıköy', phone: '+90 532 100 0001', email: 'bekir@demo.recla.app', score: 78 },
+        { business_name: 'Mavi Salon', segment: 'demo', district: 'Şişli', phone: '+90 532 100 0002', email: 'mavi@demo.recla.app', score: 65 },
+        { business_name: 'İlhan Berber', segment: 'demo', district: 'Üsküdar', phone: '+90 532 100 0003', email: 'ilhan@demo.recla.app', score: 82 },
+        { business_name: 'Cengiz Tavukçu', segment: 'demo', district: 'Beşiktaş', phone: '+90 532 100 0004', email: 'cengiz@demo.recla.app', score: 55 },
+        { business_name: 'Asya Halı', segment: 'demo', district: 'Bağcılar', phone: '+90 532 100 0005', email: 'asya@demo.recla.app', score: 71 },
+      ];
+      const sysIdDemo = owner.meta?.active_system_id || null;
+      const leadIds = [];
+      for (const s of samples) {
+        const { data, error } = await sb.from('leads')
+          .insert({ ...s, owner_id: owner.id, system_id: sysIdDemo, source: 'demo', status: 'discovered' })
+          .select('id').maybeSingle();
+        if (data?.id) leadIds.push(data.id);
+        else if (!error) continue;
+        else if (/duplicate|unique/i.test(error.message)) {
+          // Var olan lead id'sini bul
+          const { data: existing } = await sb.from('leads')
+            .select('id').eq('owner_id', owner.id).eq('phone', s.phone).maybeSingle();
+          if (existing?.id) leadIds.push(existing.id);
+        }
+      }
+      // 3. Reader Claud chat'e auto-prompt at — 5 lead'i hep birden draft'lasın
+      sheet.remove();
+      if (typeof window.showScreen === 'function') window.showScreen('home');
+      const composer = document.getElementById('composerInput');
+      const formEl = document.getElementById('rc-comp');
+      if (composer && formEl) {
+        composer.value = `Demo sahnesi — bu 5 demo lead (id: ${leadIds.join(', ')}) için kısa açılış mail'i taslığı çıkar. Tek seferde recla_send_batch ile onay kuyruğuna bırak. Email kanalı bağlı olmasa bile draft yazmaya devam et (sandbox modu açık).`;
+        composer.focus();
+        setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 200);
+      }
+      rcToast(`🎬 Sahne hazır — ${leadIds.length} lead, Reader Claud draft yazıyor. Onay Kuyruğuna bak.`, 'success');
+    } catch (err) {
+      btn.disabled = false; btn.textContent = orig;
+      rcToast('Demo başlatılamadı: ' + (err?.message || 'bilinmeyen hata'), 'error');
+    }
   });
 
   // Demo mail draft tetikle — Reader Claud chat'e prompt at
