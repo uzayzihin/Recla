@@ -45,6 +45,13 @@ function ownerGeminiKey(owner: any): string | undefined {
   const k = owner?.meta?.api_keys?.gemini;
   return (typeof k === "string" && k.length > 5) ? k : undefined;
 }
+// v369: Sandbox/test modu — Anthropic'e gitme garantisi. Demo döneminde
+// Yusuf KOBİ'ye Recla'yı gösterirken sıfır Anthropic maliyeti. Gemini Free
+// yine çalışır (ücretsiz quota). Gemini de fail olursa mock string döner.
+function isSandbox(owner: any): boolean {
+  return owner?.meta?.sandbox_mode === true;
+}
+const SANDBOX_MOCK_REPLY = "🧪 Test modu — örnek Reader Claud cevabı. Sahnenin akışını gör, kayıt ve gönderim gerçek değil. Modu kapatmak için Ayarlar → Test modu.";
 // Owner's v1 stance: "Opus 4.8 every place — Recla should actually sell,
 // not save pennies." MODEL_LIGHT therefore defaults to Opus too; the env
 // var stays as the escape hatch when v2 plan tiers (Pro/BYOB/Business)
@@ -678,6 +685,7 @@ async function callClaude(opts: {
   user: string;
   maxTokens?: number;
   geminiKey?: string; // v365: BYO owner.meta.api_keys.gemini — çağıran geçirir
+  sandbox?: boolean;  // v369: true ise Anthropic'e gitme (test modu sıfır maliyet)
 }) {
   // v358: Recla Core ücretsiz akış — Gemini Free path öncelikli.
   // Anthropic fallback (key yoksa veya API hatası).
@@ -699,8 +707,10 @@ async function callClaude(opts: {
       if (fence) out = fence[1].trim();
       return out;
     }
-    console.log(`[callClaude] Gemini fail → Anthropic fallback (model=${opts.model})`);
+    console.log(`[callClaude] Gemini fail → ${opts.sandbox ? "sandbox mock (Anthropic skip)" : "Anthropic fallback"} (model=${opts.model})`);
   }
+  // v369: Test modu — Anthropic'e gitme, kısa mock döndür.
+  if (opts.sandbox) return SANDBOX_MOCK_REPLY;
   const res = await anthropic.messages.create({
     model: opts.model,
     max_tokens: opts.maxTokens ?? 1024,
@@ -1750,6 +1760,7 @@ async function executeReclaTool(
           ownerBlock,
           user: userPrompt,
           geminiKey: ownerGeminiKey(ctx.owner),
+          sandbox: isSandbox(ctx.owner),
         });
         return { content: reply, isError: false };
       }
@@ -2017,13 +2028,14 @@ Spam tetikleyiciler ("indirim!", "kaçırmayın") yok. Sonunda yumuşak call-to-
               draft = gem.text;
               console.log(`[recla_send_batch] Gemini ✓ lead=${leadId} tokens=${gem.usage?.totalTokenCount ?? "?"}`);
             } else {
-              console.log(`[recla_send_batch] Gemini fail → Anthropic fallback lead=${leadId}`);
+              console.log(`[recla_send_batch] Gemini fail → ${isSandbox(ctx.owner) ? "sandbox mock (Anthropic skip)" : "Anthropic fallback"} lead=${leadId}`);
               draft = await callClaude({
                 model: MODEL_LIGHT,
                 system: draftSys,
                 ownerBlock: ownerBlk,
                 user: userPrompt,
                 geminiKey: ownerGeminiKey(ctx.owner),
+                sandbox: isSandbox(ctx.owner),
               });
             }
           } else {
@@ -2033,6 +2045,7 @@ Spam tetikleyiciler ("indirim!", "kaçırmayın") yok. Sonunda yumuşak call-to-
               ownerBlock: ownerBlk,
               user: userPrompt,
               geminiKey: ownerGeminiKey(ctx.owner),
+              sandbox: isSandbox(ctx.owner),
             });
           }
           // MONEY IN: CTA otomatik garanti (LLM unutsa bile).
@@ -2472,6 +2485,14 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
         // ek thinking yapıyordu, satışa katkısı yoktu. Hız > marka tutarlılığı.
         for (let iter = 0; iter < 2; iter++) {
           if (chatTimedOut) break;
+          // v369: Sandbox modunda iter 1 (Anthropic analiz) çalışmaz. Iter 0
+          // Gemini Free tool çağırıyorsa OK; sonrasında done. Demo döneminde
+          // sıfır Anthropic maliyeti garantisi.
+          if (iter > 0 && isSandbox(owner)) {
+            send("text", { delta: "\n\n🧪 Test modu — tool sonucu görsel olarak gösterildi, gerçek analiz atlandı." });
+            send("done", { stop_reason: "end_turn" });
+            break;
+          }
           // Pre-iter cap check — Yusuf 2026-06-04 audit: tool execute sırasında
           // overshoot olmasın diye HER iter başında cap kontrolü tekrarla.
           if (chatCumulativeCost >= CHAT_BUDGET_USD) {
@@ -2523,8 +2544,15 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
                 }
               }
             } catch (e) {
-              console.log(`[handleChat] Gemini iter 0 fail: ${(e as Error).message} → Anthropic fallback`);
+              console.log(`[handleChat] Gemini iter 0 fail: ${(e as Error).message} → ${isSandbox(owner) ? "sandbox mock (Anthropic skip)" : "Anthropic fallback"}`);
               gemFailed = true;
+            }
+            // v369: Sandbox + Gemini fail → Anthropic'e gitme, mock yanıtla bitir
+            if (gemFailed && isSandbox(owner)) {
+              send("text_start", {});
+              send("text", { delta: SANDBOX_MOCK_REPLY });
+              send("done", { stop_reason: "end_turn" });
+              break;
             }
             if (!gemFailed) {
               const assistantBlocks: any[] = [];
@@ -3230,7 +3258,24 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
           }
         }
 
-        if (!geminiOk) {
+        if (!geminiOk && isSandbox(owner)) {
+          // v369: Sandbox + Gemini fail → Anthropic'e gitme. Mock plan üret
+          // ki onboarding ekranı kilitli kalmasın. Kullanıcı modu kapatınca
+          // gerçek plan üretilir.
+          collected = JSON.stringify({
+            icp: "Test modu — örnek ICP (sandbox)",
+            segments: ["test_segment"],
+            cities: ["İstanbul"],
+            radius_km: 10,
+            daily_cap: 5,
+            tone: owner?.tone || "samimi",
+            package_summary: "Test paketi — sandbox simülasyonu, gerçek plan değil",
+          });
+          finalUsage = { source: "sandbox_mock", input_tokens: 0, output_tokens: 0 };
+          send("text_start", {});
+          send("text", { delta: collected });
+          console.log(`[handleOnboard] Sandbox mock plan üretildi (Anthropic skip)`);
+        } else if (!geminiOk) {
           const streamOptions: any = {
             model: onboardModel,
             max_tokens: onboardModel === "claude-opus-4-8" ? 64000 : 8000,
@@ -4413,6 +4458,10 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
             console.log(`[wa-cmd] Gemini ✓ tokens=${gem.usage?.totalTokenCount ?? "?"}`);
           }
         }
+        if (!replyTxt && isSandbox(ownerByWa)) {
+          replyTxt = SANDBOX_MOCK_REPLY;
+          console.log(`[wa-cmd] Sandbox mock (Anthropic skip)`);
+        }
         if (!replyTxt) {
           const resp = await anthropic.messages.create({
             model: MODEL_LIGHT,
@@ -4552,6 +4601,10 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
         draftTxt = gem.text.trim();
         console.log(`[inbound-reply-draft] Gemini ✓ tokens=${gem.usage?.totalTokenCount ?? "?"}`);
       }
+    }
+    if (!draftTxt && isSandbox(ownerRow)) {
+      draftTxt = SANDBOX_MOCK_REPLY;
+      console.log(`[inbound-reply-draft] Sandbox mock (Anthropic skip)`);
     }
     if (!draftTxt) {
       const draftResp = await anthropic.messages.create({
@@ -5155,6 +5208,9 @@ Deno.serve(async (req) => {
               model: GEMINI_MODEL_FAST, system: sys, user: userMsg, maxTokens: 400, temperature: 0.5, apiKey: ownerGeminiKey(o),
             });
             if (gem && gem.text) txt = gem.text.trim();
+          }
+          if (!txt && isSandbox(o)) {
+            txt = SANDBOX_MOCK_REPLY;
           }
           if (!txt) {
             const resp = await anthropic.messages.create({
@@ -5881,6 +5937,9 @@ Deno.serve(async (req) => {
                 });
                 if (gem && gem.text) txt = gem.text.trim();
               }
+              if (!txt && isSandbox(o)) {
+                txt = SANDBOX_MOCK_REPLY;
+              }
               if (!txt) {
                 const resp = await anthropic.messages.create({
                   model: MODEL_LIGHT,
@@ -6061,6 +6120,9 @@ Deno.serve(async (req) => {
                 });
                 if (gem && gem.text) draftTxt = gem.text.trim();
               }
+              if (!draftTxt && isSandbox(ownerRow)) {
+                draftTxt = SANDBOX_MOCK_REPLY;
+              }
               if (!draftTxt) {
                 const draftResp = await anthropic.messages.create({
                   model: MODEL_LIGHT,
@@ -6148,6 +6210,9 @@ Deno.serve(async (req) => {
             console.log(`[lead-tip] Gemini ✓ tokens=${gem.usage?.totalTokenCount ?? "?"}`);
           }
         }
+        if (!tipText && isSandbox(owner)) {
+          tipText = "🧪 Test modu — örnek tip.";
+        }
         if (!tipText) {
           const resp = await anthropic.messages.create({
             model: MODEL_LIGHT,
@@ -6192,6 +6257,7 @@ Deno.serve(async (req) => {
         ownerBlock: ownerSystemBlock(owner),
         user: userPrompt,
         geminiKey: ownerGeminiKey(owner),
+        sandbox: isSandbox(owner),
       });
       return json({ content });
     }
@@ -6209,10 +6275,19 @@ Deno.serve(async (req) => {
         user: userPrompt,
         geminiKey: ownerGeminiKey(owner),
         maxTokens: 256,
+        sandbox: isSandbox(owner),
       });
       let parsed: any;
       try { parsed = JSON.parse(raw); }
-      catch { return err(`claude returned non-json: ${raw}`, 502); }
+      catch {
+        // v369: Sandbox + Gemini fail → mock raw döner, JSON değil. 0-100
+        // arası rastgele-stable mock skor üretip sahnesi akıtalım.
+        if (isSandbox(owner)) {
+          parsed = { score: 70, reasoning: "Test modu — örnek skor", segment: "test_segment" };
+        } else {
+          return err(`claude returned non-json: ${raw}`, 502);
+        }
+      }
       await admin.from("leads").update({
         score: parsed.score,
         score_reasoning: parsed.reasoning,
@@ -6253,6 +6328,7 @@ Deno.serve(async (req) => {
         ownerBlock: ownerSystemBlock(owner),
         user: userPrompt,
         geminiKey: ownerGeminiKey(owner),
+        sandbox: isSandbox(owner),
       });
       const handoff = content.includes("[OWNER]");
       return json({ content: content.replace("[OWNER]", "").trim(), handoff });
