@@ -1488,6 +1488,14 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-sys__btn{background:none;border:1px solid var(--hairline-2);color:var(--muted);font:600 11.5px/1 'Inter',sans-serif;font-family:inherit;padding:6px 11px;border-radius:7px;cursor:pointer;white-space:nowrap}
 #rc-drawer-sheet .rc-sys__btn:hover{border-color:var(--ink);color:var(--ink)}
 #rc-drawer-sheet .rc-sys__btn--add{border-color:var(--gold,#B8893A);color:var(--gold,#B8893A)}
+/* v372: Niş preset galerisi — 3 pazar × niş kartı, tek tıkla sistem kur */
+#rc-drawer-sheet .rc-sys__market-title{font:700 12px/1.2 'Inter',sans-serif;color:var(--gold,#B8893A);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 6px}
+#rc-drawer-sheet .rc-sys__preset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;margin-bottom:10px}
+#rc-drawer-sheet .rc-sys__preset-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 11px;background:var(--bg);border:1px solid var(--hairline-2);border-radius:10px;cursor:pointer;font-family:inherit;text-align:left;transition:all .15s}
+#rc-drawer-sheet .rc-sys__preset-card:hover{border-color:var(--gold,#B8893A);background:color-mix(in srgb,var(--gold,#B8893A) 6%,var(--bg));transform:translateY(-1px)}
+#rc-drawer-sheet .rc-sys__preset-emoji{font-size:22px;line-height:1}
+#rc-drawer-sheet .rc-sys__preset-name{font:600 12.5px/1.3 'Inter',sans-serif;color:var(--ink)}
+#rc-drawer-sheet .rc-sys__preset-meta{font:500 10.5px/1.3 'Inter',sans-serif;color:var(--muted)}
 #rc-drawer-sheet .rc-sys__btn--add:hover{background:var(--gold,#B8893A);color:#fff}
 #rc-drawer-sheet .rc-sys__btn--del{border-color:#c0392b;color:#c0392b}
 #rc-drawer-sheet .rc-sys__btn--del:hover{background:#c0392b;color:#fff}
@@ -6055,6 +6063,25 @@ async function showSystemsSheet(){
     { kind: 'ads', emoji: '📣', name: 'Reklam', desc: 'Meta + Google Ads ops, bütçe yönetimi.' },
   ];
 
+  // v372: Ders 2 (Generalist vs. Specialist) — 3 pazar × niş preset'leri.
+  // Tıklanınca sistem + plan tek seferde oluşur, KOBİ Reader Claud'a niş
+  // bilgisi yazmaya gerek duymaz. Her preset bir niş şablonu.
+  const nichePresets = [
+    // Sağlık pazarı
+    { id: 'fizyo-web', market: '🩺 Sağlık', emoji: '💻', name: 'Fizyoterapist web sitesi', kind: 'web', tone: 'profesyonel', product_name: 'Klinik web sitesi + Google reklam paketi', package_summary: 'Fizyoterapist kliniklerine kurumsal web sitesi + Google reklam kurulumu + aylık raporlama. Tek paket fiyat: 14.500₺ kurulum + 2.500₺/ay.', segment: 'fizyoterapist klinik', cities: ['İstanbul', 'Ankara', 'İzmir'] },
+    { id: 'dis-randevu', market: '🩺 Sağlık', emoji: '🦷', name: 'Diş kliniği randevu sistemi', kind: 'web', tone: 'profesyonel', product_name: 'WhatsApp randevu otomasyonu + sosyal medya yönetimi', package_summary: 'Diş kliniklerine WhatsApp üzerinden 7/24 randevu sistemi + Instagram içerik yönetimi. Kurulum 9.500₺, aylık 3.000₺.', segment: 'diş kliniği', cities: ['İstanbul', 'Ankara', 'Bursa'] },
+    { id: 'fitness-online', market: '🩺 Sağlık', emoji: '💪', name: 'Fitness koçu online satış', kind: 'consultant', tone: 'samimi', product_name: 'Online program satış altyapısı', package_summary: 'Bireysel fitness koçlarına online program satış sayfası + ödeme entegrasyonu + müşteri portalı. Tek seferlik 7.500₺ kurulum.', segment: 'fitness koçu', cities: ['İstanbul', 'Ankara', 'İzmir', 'Antalya'] },
+    { id: 'estetik-reels', market: '🩺 Sağlık', emoji: '💄', name: 'Estetik klinik Reels yönetimi', kind: 'reels', tone: 'samimi', product_name: 'Reels içerik + sosyal medya yönetimi', package_summary: 'Estetik kliniklere haftalık 5 Reels + Instagram yönetimi + hikaye planlaması. Aylık 8.500₺.', segment: 'estetik klinik', cities: ['İstanbul', 'Ankara'] },
+    // Varlık pazarı
+    { id: 'musavir-saas', market: '💰 Varlık', emoji: '📊', name: 'Mali müşavir SaaS paketi', kind: 'consultant', tone: 'profesyonel', product_name: 'E-fatura entegrasyonu + danışman portalı', package_summary: 'SMMM ofislerine e-fatura otomatik aktarım + müşteri portalı (belge, mesaj, dönem raporu). Kurulum 6.500₺ + aylık 1.500₺/kullanıcı.', segment: 'mali müşavir SMMM', cities: ['İstanbul', 'Ankara', 'İzmir', 'Bursa'] },
+    { id: 'emlakci-site', market: '💰 Varlık', emoji: '🏠', name: 'Emlakçı ilan sitesi', kind: 'web', tone: 'samimi', product_name: 'İlan + lead toplama sitesi', package_summary: 'Emlakçılara kendi ilan portallı web sitesi + sahibinden/hürriyetemlak feed + lead form. Tek paket 11.000₺ + aylık 1.250₺.', segment: 'emlakçı', cities: ['İstanbul', 'Bursa', 'Antalya', 'İzmir'] },
+    { id: 'eticaret-dropship', market: '💰 Varlık', emoji: '🛒', name: 'E-ticaret dropship danışmanlığı', kind: 'consultant', tone: 'samimi', product_name: 'Shopify kurulum + dropship danışmanlığı', package_summary: 'E-ticaret esnafına Shopify mağaza kurulumu + tedarikçi listesi + ilk 3 ay danışmanlık. Toplam 12.000₺.', segment: 'e-ticaret esnafı', cities: ['İstanbul', 'Ankara', 'İzmir', 'Bursa'] },
+    { id: 'otel-ads', market: '💰 Varlık', emoji: '🏨', name: 'Otel Google Ads kampanyası', kind: 'ads', tone: 'profesyonel', product_name: 'Google + Meta Ads yönetimi', package_summary: 'Butik otel/pansiyonlara aylık Google + Meta Ads kampanya yönetimi + raporlama. Aylık 6.500₺ + reklam bütçesi.', segment: 'butik otel pansiyon', cities: ['Antalya', 'Muğla', 'İzmir', 'İstanbul'] },
+    // İlişkiler pazarı
+    { id: 'dugun-paket', market: '❤️ İlişkiler', emoji: '💒', name: 'Düğün organizatörü paketi', kind: 'reels', tone: 'samimi', product_name: 'Portfolyo sitesi + Instagram yönetimi', package_summary: 'Düğün organizatörlerine portfolyo web sitesi + Instagram yönetim paketi (haftalık post + Reels). Kurulum 8.500₺ + aylık 4.000₺.', segment: 'düğün organizatörü', cities: ['İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Antalya'] },
+    { id: 'fotograf-rezervasyon', market: '❤️ İlişkiler', emoji: '📸', name: 'Aile fotoğrafçısı rezervasyon', kind: 'web', tone: 'samimi', product_name: 'Rezervasyon sistemi + galeri sayfası', package_summary: 'Freelance aile fotoğrafçılarına çevrimiçi rezervasyon + ödeme + galeri yönetimi. Tek seferlik 6.000₺.', segment: 'aile fotoğrafçısı freelance', cities: ['İstanbul', 'Ankara', 'İzmir'] },
+  ];
+
   body.innerHTML = `
     <div class="rc-set__hint" style="margin-bottom:14px">Recla aynı anda farklı satış sistemleri işletebilir — her birinin kendi planı, kanalı, mesajı. Aktif sistem chat akışına yön verir.</div>
 
@@ -6094,7 +6121,22 @@ async function showSystemsSheet(){
       </div>
     `}
 
-    <div class="rc-ld__section-title" style="margin-top:18px">Eklenebilir sistemler</div>
+    <div class="rc-ld__section-title" style="margin-top:18px">🎯 Hazır niş şablonları (tek tıkla kur)</div>
+    <div class="rc-set__hint" style="margin-bottom:10px">Ders 2: Genelci olma — niş uzmanı ol. Tıklarsan sistem + plan (ICP, ton, paket, şehir) tek seferde hazırlanır. Sonra düzenlersin.</div>
+    ${(['🩺 Sağlık', '💰 Varlık', '❤️ İlişkiler']).map(mk => `
+      <div class="rc-sys__market-title">${mk} pazarı</div>
+      <div class="rc-sys__preset-grid">
+        ${nichePresets.filter(p => p.market === mk).map(p => `
+          <button class="rc-sys__preset-card" data-niche-preset="${esc(p.id)}" type="button">
+            <span class="rc-sys__preset-emoji">${p.emoji}</span>
+            <span class="rc-sys__preset-name">${esc(p.name)}</span>
+            <span class="rc-sys__preset-meta">${esc(p.segment)} · ${p.cities[0]}+</span>
+          </button>
+        `).join('')}
+      </div>
+    `).join('')}
+
+    <div class="rc-ld__section-title" style="margin-top:18px">Boş sistem ekle</div>
     <div class="rc-sys__catalog">
       ${catalog.filter(c => !systems.find(s => s.kind === c.kind)).map(c => `
         <div class="rc-sys__cat-row">
@@ -6107,7 +6149,7 @@ async function showSystemsSheet(){
         </div>
       `).join('')}
     </div>
-    <div class="rc-set__hint" style="margin-top:10px">Sistem ekleyince Reader Claud o sistem için ayrı discovery + plan akışı başlatır. Mevcut Consultant planı bozulmaz.</div>
+    <div class="rc-set__hint" style="margin-top:10px">Boş sistem eklersen Reader Claud discovery sorularıyla niş belirler. Üstteki preset'ler daha hızlı kestirme.</div>
   `;
 
   body.querySelectorAll('[data-activate-sys]').forEach(b => {
@@ -6158,6 +6200,39 @@ async function showSystemsSheet(){
         composer.focus();
         setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 120);
       }
+    });
+  });
+  // v372: Niş preset tıklama — sistem + plan tek seferde oluştur
+  body.querySelectorAll('[data-niche-preset]').forEach(b => {
+    b.addEventListener('click', async () => {
+      const presetId = b.dataset.nichePreset;
+      const preset = nichePresets.find(p => p.id === presetId);
+      if (!preset) return;
+      if (!confirm(`"${preset.name}" sistemi kurulacak:\n\n• Niş: ${preset.segment}\n• Şehir: ${preset.cities.join(', ')}\n• Ton: ${preset.tone}\n• Paket: ${preset.product_name}\n\nKurulduktan sonra Ayarlar'dan düzenleyebilirsin. Devam?`)) return;
+      const newSysId = `sys-${preset.id}-${Date.now()}`;
+      const newSystem = {
+        id: newSysId,
+        kind: preset.kind,
+        name: preset.name,
+        icon: preset.emoji,
+        active: true,
+        created_at: new Date().toISOString(),
+        plan: {
+          tone: preset.tone,
+          product_name: preset.product_name,
+          package_summary: preset.package_summary,
+          lead_segment: preset.segment,
+          cities: preset.cities,
+          channels: [{ id: 'email', name: 'Email', active: true }],
+        },
+      };
+      const newSystems = [...(meta.recla_systems || []), newSystem];
+      const newMeta = { ...meta, recla_systems: newSystems, active_system_id: newSysId };
+      const { error } = await sb.from('owners').update({ meta: newMeta }).eq('id', owner.id);
+      if (error) { rcToast('Kurulamadı: ' + error.message, 'error'); return; }
+      if (window.RECLA?.owner) window.RECLA.owner.meta = newMeta;
+      rcToast(`✓ "${preset.name}" hazırlandı. Aktif sistem olarak ayarlandı.`, 'success', { duration: 4500 });
+      showSystemsSheet();
     });
   });
   // İlk-açılış CTA: home'a yönlendir, composer focus (kullanıcı iş tanımı yazsın).
