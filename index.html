@@ -1712,6 +1712,8 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-aq__msg-edit:hover,#rc-drawer-sheet .rc-aq__msg-skip:hover{color:var(--ink);border-color:var(--ink)}
 #rc-drawer-sheet .rc-aq__msg-rewrite{border-color:var(--gold,#B8893A);color:var(--gold,#B8893A)}
 #rc-drawer-sheet .rc-aq__msg-rewrite:hover{background:var(--gold,#B8893A);color:#fff}
+#rc-drawer-sheet .rc-aq__msg-quick{background:none;border:1px solid color-mix(in srgb,var(--gold,#B8893A) 40%,transparent);color:var(--ink);padding:4px 9px;border-radius:7px;font:600 11px 'Inter',sans-serif;cursor:pointer;font-family:inherit;transition:all .12s}
+#rc-drawer-sheet .rc-aq__msg-quick:hover{background:color-mix(in srgb,var(--gold,#B8893A) 12%,var(--surface));border-color:var(--gold,#B8893A)}
 #rc-drawer-sheet .rc-aq__msg-save{background:var(--ink);color:var(--bg);border:0;padding:4px 11px;border-radius:7px;font:600 11px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
 #rc-drawer-sheet .rc-aq__msg-textarea{width:100%;box-sizing:border-box;min-height:80px;padding:8px 10px;border:1px solid var(--ink);border-radius:6px;font:400 12.5px/1.45 'Inter',sans-serif;color:var(--ink);background:var(--bg);font-family:inherit;resize:vertical}
 #rc-drawer-sheet .rc-aq__msg-textarea:focus{outline:none}
@@ -5761,8 +5763,11 @@ async function showApprovalsSheet(){
                 ${leadCtx}
                 <div class="rc-aq__msg-row">
                   <button class="rc-aq__msg-edit" data-edit="${esc(m.id)}" type="button">Düzenle</button>
-                  <button class="rc-aq__msg-rewrite" data-rewrite="${esc(m.id)}" data-rewrite-lead="${esc(l.business_name || '')}" type="button">↺ Reader Claud yeniden yaz</button>
-                  <button class="rc-aq__msg-skip" data-skip="${esc(m.id)}" type="button">Bu mesajı atla</button>
+                  <button class="rc-aq__msg-quick" data-quick-rewrite="shorten" data-msg-id="${esc(m.id)}" data-lead-name="${esc(l.business_name || '')}" type="button" title="2-3 cümleye indir">🔪 Kısalt</button>
+                  <button class="rc-aq__msg-quick" data-quick-rewrite="soften" data-msg-id="${esc(m.id)}" data-lead-name="${esc(l.business_name || '')}" type="button" title="Tonu yumuşat, satışa zorlama">🤗 Yumuşat</button>
+                  <button class="rc-aq__msg-quick" data-quick-rewrite="add_price" data-msg-id="${esc(m.id)}" data-lead-name="${esc(l.business_name || '')}" type="button" title="Mevcut pakete dair somut fiyat aralığı ekle">💰 Fiyat ekle</button>
+                  <button class="rc-aq__msg-rewrite" data-rewrite="${esc(m.id)}" data-rewrite-lead="${esc(l.business_name || '')}" type="button">📝 Özel direktif</button>
+                  <button class="rc-aq__msg-skip" data-skip="${esc(m.id)}" type="button">Atla</button>
                 </div>
               </div>`;
             }).join('') || '<div class="rc-aq__empty">Bu batch\'te mesaj yok.</div>'}
@@ -5978,18 +5983,38 @@ async function showApprovalsSheet(){
           ''
         );
         if (!guidance || !guidance.trim()) return;
-        const composer = document.getElementById('composerInput');
-        const form = document.getElementById('rc-comp');
-        const sheetEl = document.getElementById('rc-drawer-sheet');
-        if (sheetEl) sheetEl.remove();
-        if (typeof window.showScreen === 'function') window.showScreen('home');
-        if (composer && form) {
-          composer.value = `Onay kuyruğundaki mesajı yeniden yaz. Mesaj ID: ${msgId} (lead: "${leadName.replace(/"/g,"'")}"). Kullanıcının direktifi: ${guidance.trim()}. Mevcut taslakı oku, direktife göre revize et, aynı row'u güncelle, sonra onay kuyruğunu refresh et.`;
-          composer.focus();
-          setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 120);
-        }
+        triggerRewrite(msgId, leadName, guidance.trim());
       });
     });
+    // v379: Quick-fix preset chip'leri — prompt çıkmadan direkt revize
+    const quickGuidances = {
+      shorten: 'Mesajı 2-3 cümleye indir, içerik aynı kalsın ama gereksiz tüm kelime/cümle yok. Açılış + tek soru + somut net adım.',
+      soften: 'Tonu yumuşat — satışa zorlamayan, baskısız, "müsait misin?" tonunda. Kişisel hitap eklemeden ama daha sıcak. Sales jargon yok.',
+      add_price: 'Owner profilindeki sattığı paket bilgisinden somut fiyat aralığı veya kurulum bedeli ekle. Net rakam (örn: "15.000 TL kurulum + 2.500/ay"). Önceki cümleler aynen kalsın, fiyat satırı yeni eklensin.',
+    };
+    body.querySelectorAll('[data-quick-rewrite]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const kind = btn.dataset.quickRewrite;
+        const guidance = quickGuidances[kind];
+        if (!guidance) return;
+        const msgId = btn.dataset.msgId;
+        const leadName = btn.dataset.leadName || 'lead';
+        triggerRewrite(msgId, leadName, guidance);
+      });
+    });
+    // Ortak helper — composer'a prompt yolla + submit
+    function triggerRewrite(msgId, leadName, guidance) {
+      const composer = document.getElementById('composerInput');
+      const form = document.getElementById('rc-comp');
+      const sheetEl = document.getElementById('rc-drawer-sheet');
+      if (sheetEl) sheetEl.remove();
+      if (typeof window.showScreen === 'function') window.showScreen('home');
+      if (composer && form) {
+        composer.value = `Onay kuyruğundaki mesajı yeniden yaz. Mesaj ID: ${msgId} (lead: "${leadName.replace(/"/g,"'")}"). Direktif: ${guidance} Mevcut taslakı oku, direktife göre revize et, aynı row'u güncelle, sonra onay kuyruğunu refresh et.`;
+        composer.focus();
+        setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 120);
+      }
+    }
 
     // === Klavye kısayolları — Onay Kuyruğunda hızlı navigasyon ===
     // J/↓: next, K/↑: prev, A/Enter: approve focused, X: reject focused.
