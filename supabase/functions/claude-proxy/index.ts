@@ -2504,11 +2504,19 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
         // ek thinking yapıyordu, satışa katkısı yoktu. Hız > marka tutarlılığı.
         for (let iter = 0; iter < 2; iter++) {
           if (chatTimedOut) break;
-          // v369: Sandbox modunda iter 1 (Anthropic analiz) çalışmaz. Iter 0
-          // Gemini Free tool çağırıyorsa OK; sonrasında done. Demo döneminde
-          // sıfır Anthropic maliyeti garantisi.
-          if (iter > 0 && isSandbox(owner)) {
-            send("text", { delta: "\n\n🧪 Test modu — tool sonucu görsel olarak gösterildi, gerçek analiz atlandı." });
+          // v369: Sandbox modunda Anthropic'e gitme garantisi. İki guard:
+          // - iter > 0 → iter 0 Gemini OK olsa bile iter 1 Anthropic analiz yok
+          // - iter === 0 AMA Gemini key yok → Anthropic'e düşmeden mock+done
+          // (bug-fix: önceden sadece iter > 0 guard'lıyordu, GEMINI_API_KEY env
+          //  yok olduğunda iter 0'da Anthropic'e düşüyordu sandbox'ta bile.)
+          const willTryGemini = (iter === 0 && (GEMINI_API_KEY || ownerGeminiKey(owner)));
+          if (isSandbox(owner) && (iter > 0 || !willTryGemini)) {
+            // iter 0'da text_start hiç gönderilmedi → iter 1'de yeni bubble
+            // açma; iter === 0 + Gemini yok case'inde text_start açmamız lazım.
+            if (iter === 0) send("text_start", {});
+            send("text", { delta: iter > 0
+              ? "\n\n🧪 Test modu — tool sonucu görsel olarak gösterildi, gerçek analiz atlandı."
+              : SANDBOX_MOCK_REPLY });
             send("done", { stop_reason: "end_turn" });
             break;
           }

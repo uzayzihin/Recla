@@ -7664,6 +7664,18 @@ async function showSettingsSheet(){
   // batch draft tetikle. KOBİ yanında 5dk'da Recla'yı uçtan uca görür.
   body.querySelector('[data-demo-start]')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
+    // v370 fix: Gmail bağlı değilse Reader Claud send_batch'te takılır.
+    // Önce kontrol et — yoksa kullanıcıyı doğrudan kanal kurulumuna yönlendir.
+    const { data: chRows } = await sb.from('channels')
+      .select('type, status, active').eq('owner_id', owner.id);
+    const mailReady = (chRows || []).some(c => c.type === 'email' && c.status === 'connected' && c.active);
+    if (!mailReady) {
+      if (confirm('Demo sahnesi mail draft hazırlıyor ama Gmail henüz bağlı değil.\n\nÖnce Gmail bağlamak ister misin? (5 saniye, Google izni)\n\nİptal dersen demo lead\'ler eklenir ama draft yazılmaz — Reader Claud channel bulamaz.')) {
+        sheet.remove();
+        if (typeof showSettingsSheet === 'function') showSettingsSheet();
+        return;
+      }
+    }
     if (!confirm('Demo sahnesi başlatılacak:\n\n1. Test modu açılır (gerçek mesaj gitmez)\n2. 5 örnek lead eklenir\n3. Reader Claud 5 lead için mail draft çıkarır\n4. Onay Kuyruğu açılır\n\nDevam?')) return;
     btn.disabled = true; const orig = btn.textContent; btn.textContent = 'Sahne hazırlanıyor…';
     try {
