@@ -588,12 +588,35 @@ function ownerSystemBlock(owner: any) {
   const photoLine = owner?.product_photo_url
     ? `\nÜrün fotoğrafı: ${owner.product_photo_url} (email/Instagram mesajlarına link veya inline ekle)`
     : "";
+  // v375: Aktif sistemin plan'ı varsa onun product_name/package_summary/
+  // tone/icp/cities değerleri owner-level üzerine yazılır. v372 niş preset'-
+  // lerinden gelen sistemler kendi paketleriyle konuşsun.
+  let activeSysPlan: any = null;
+  let activeSys: any = null;
+  try {
+    const sysList = owner?.meta?.recla_systems;
+    const activeId = owner?.meta?.active_system_id;
+    if (Array.isArray(sysList) && activeId) {
+      const sys = sysList.find((s: any) => s?.id === activeId);
+      if (sys) {
+        activeSys = sys;
+        if (sys.plan && typeof sys.plan === "object") activeSysPlan = sys.plan;
+      }
+    }
+  } catch (_) {}
   // Hitap kuralı: kullanıcıya değil ürünün adına seslen. product_name
   // doluysa direkt kullan; boşsa business_name veya icp'den fallback.
-  const productName = owner?.product_name
+  const productName = activeSysPlan?.product_name
+    || owner?.product_name
     || owner?.business_name
     || (owner?.icp ? owner.icp.split(/[·,]/)[0]?.trim() : null)
     || "ürün";
+  const effPackage = activeSysPlan?.package_summary || owner?.package_summary;
+  const effIcp = activeSysPlan?.lead_segment || owner?.icp;
+  const effTone = activeSysPlan?.tone || owner?.tone;
+  const effCities = Array.isArray(activeSysPlan?.cities) && activeSysPlan.cities.length > 0
+    ? activeSysPlan.cities.join(", ")
+    : owner?.city;
   // Settings'te girilen per-owner tercihler — banned words, signature,
   // custom_instructions. owner.meta.reader_claud_preferences JSONB
   // altında. Boşsa atla.
@@ -617,25 +640,21 @@ function ownerSystemBlock(owner: any) {
     prefLines.push(`\nMESAJ UZUNLUĞU (lead'e gönderilen taslak/mail): ${lenMap[prefs.msg_length]}`);
   }
   // Aktif sistem (v1.5) — Reader Claud sistem-spesifik konuşsun.
-  // owner.meta.recla_systems[i].id === owner.meta.active_system_id
-  try {
-    const sysList = owner?.meta?.recla_systems;
-    const activeId = owner?.meta?.active_system_id;
-    if (Array.isArray(sysList) && activeId) {
-      const sys = sysList.find((s: any) => s?.id === activeId);
-      if (sys) {
-        const sysCtx: Record<string, string> = {
-          consultant: "Genel danışmanlık + satış (Consultant). Standart satış akışı.",
-          reels: "Reels (kısa video pazarlama). Senaryo, post takvimi, etkileşim üretme; ton dinamik + sosyal.",
-          seo: "SEO (içerik + ranking + backlink). Anahtar kelime, içerik takvimi, teknik audit; ton uzman + ölçülü.",
-          web: "Web Sitesi satışı (geliştirme + hosting + bakım paketleri); ton kurumsal + somut fiyat.",
-          ads: "Reklam ops (Meta + Google Ads, bütçe yönetimi); ton performans + CPC/ROAS dilinde.",
-        };
-        const desc = sysCtx[sys.kind] || sys.name || "—";
-        prefLines.push(`\nAKTİF RECLA SİSTEMİ: ${sys.name || sys.kind} — ${desc}`);
-      }
+  // v375: activeSys yukarıda çıkarıldı, burada sadece context ekle.
+  if (activeSys) {
+    const sysCtx: Record<string, string> = {
+      consultant: "Genel danışmanlık + satış (Consultant). Standart satış akışı.",
+      reels: "Reels (kısa video pazarlama). Senaryo, post takvimi, etkileşim üretme; ton dinamik + sosyal.",
+      seo: "SEO (içerik + ranking + backlink). Anahtar kelime, içerik takvimi, teknik audit; ton uzman + ölçülü.",
+      web: "Web Sitesi satışı (geliştirme + hosting + bakım paketleri); ton kurumsal + somut fiyat.",
+      ads: "Reklam ops (Meta + Google Ads, bütçe yönetimi); ton performans + CPC/ROAS dilinde.",
+    };
+    const desc = sysCtx[activeSys.kind] || activeSys.name || "—";
+    prefLines.push(`\nAKTİF RECLA SİSTEMİ: ${activeSys.name || activeSys.kind} — ${desc}`);
+    if (activeSysPlan) {
+      prefLines.push(`\n(Bu sistemin spesifik plan'ı yukarıdaki ÜRÜN ADI / Sattığı paket / ICP / Ton / Şehir alanlarına zaten yansıdı — Consultant default'una düşme, sisteme sadık kal.)`);
     }
-  } catch (_) {}
+  }
   // SATIŞ CTA — Yusuf 2026-06-04 "MONEY IN" direktif: her mailin sonunda
   // mutlaka müşterinin "evet görüşelim" diyince ulaşacağı kanal olsun.
   // Override: owner.meta.sales_cta (Calendly, web form, vs). Yoksa
@@ -646,10 +665,10 @@ function ownerSystemBlock(owner: any) {
     : `\nSATIŞ CTA: YOK — Settings'ten WhatsApp bağla veya meta.sales_cta yapıştır, yoksa mailler dönüş kanalsız.`;
   return `Kullanıcı işletme: ${owner.business_name}
 ÜRÜN ADI (hitapta bunu kullan): ${productName}
-Şehir: ${owner.city ?? "—"}
-ICP (hedef kitle): ${owner.icp ?? "—"}
-Sattığı paket: ${owner.package_summary ?? "—"}
-Tercih ettiği ton: ${owner.tone ?? "samimi"}
+Şehir: ${effCities ?? "—"}
+ICP (hedef kitle): ${effIcp ?? "—"}
+Sattığı paket: ${effPackage ?? "—"}
+Tercih ettiği ton: ${effTone ?? "samimi"}
 Plan: ${plan} (free=email, pro=+instagram, business=+whatsapp)
 Kanal durumu: ${channelsLine(owner)}${photoLine}${ctaLine}
 Dil: ${owner.language ?? "tr"}${prefLines.join("")}`;
