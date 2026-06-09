@@ -1056,8 +1056,8 @@ html.rc-standalone body{background:var(--bg)}
 .rc-onbintro__title { font: 700 16px/1.3 'Inter',sans-serif; color: var(--ink); }
 .rc-onbintro__body { font: 500 13px/1.5 'Inter',sans-serif; color: var(--ink); }
 .rc-onbintro__steps { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
-.rc-onbintro__step { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--hairline); border-radius: 9px; font: 500 12.5px/1.3 'Inter',sans-serif; color: var(--ink); }
-.rc-onbintro__step b { display: inline-grid; place-items: center; width: 22px; height: 22px; background: var(--gold,#B8893A); color: #fff; border-radius: 50%; font: 700 12px/1 'Inter',sans-serif; flex-shrink: 0; }
+.rc-onbintro__step { display: block; padding: 9px 11px; background: var(--bg); border: 1px solid var(--hairline); border-radius: 9px; font: 500 12.5px/1.45 'Inter',sans-serif; color: var(--ink); }
+.rc-onbintro__step b { display: inline-block; padding: 2px 9px; background: var(--gold,#B8893A); color: #fff; border-radius: 999px; font: 700 11.5px/1.2 'Inter',sans-serif; margin-bottom: 4px; }
 .rc-onbintro__hint { font: 500 11.5px/1.4 'Inter',sans-serif; color: var(--muted); margin-top: 2px; }
 .rc-onbintro__samples-title { font: 600 11px/1.2 'Inter',sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-top: 6px; }
 .rc-onbintro__samples { display: flex; flex-direction: column; gap: 5px; }
@@ -9411,20 +9411,30 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               intro.className = 'rc-bub rc-a rc-onbintro';
               intro.innerHTML = `
                 <div class="rc-onbintro__title">İlk sistemi kur</div>
-                <div class="rc-onbintro__body">Reader Claud önce iş tanımı için 15 kritik soru sorar, sonra sistemi kurar. Sistem onaylanınca kanal bağlanır ve Recla satışa başlar.</div>
+                <div class="rc-onbintro__body">Ders 1: Money Loves Speed (B2B kestirme). Ders 2: Genelci olma, <b>niş uzmanı</b> ol. Önce <b>pazar</b> seç, sonra <b>niş</b> (belirli bir meslek).</div>
                 <div class="rc-onbintro__steps">
-                  <div class="rc-onbintro__step"><b>1. Leads First</b><br>Önce nişindeki gerçek işletmeleri (leads) buluruz.</div>
-                  <div class="rc-onbintro__step"><b>2. Prototype Second</b><br>Onlara özel çalışan bir demo/prototip kurarız.</div>
-                  <div class="rc-onbintro__step"><b>3. Sales Third</b><br>Değer teklifini sunup satışı başlatırız.</div>
+                  <div class="rc-onbintro__step"><b>1. Pazar</b><br>Sağlık · Varlık · İlişkiler — 3 pazardan biri.</div>
+                  <div class="rc-onbintro__step"><b>2. Niş</b><br>O pazarda belirli bir meslek (fizyoterapist, muhasebeci, fotoğrafçı...).</div>
+                  <div class="rc-onbintro__step"><b>3. Sistem</b><br>Reader Claud o nişe özel lead bulup mail/mesaj atar.</div>
                 </div>
-                <div class="rc-onbintro__samples-title">Örnek başlangıç (tıkla, kendine uyarla):</div>
+                <div class="rc-onbintro__samples-title">🩺 Sağlık pazarı — daha iyi hissetmek isteyenler</div>
                 <div class="rc-onbintro__samples">
-                  <button class="rc-onbintro__sample" data-onb-sample="Kadıköy'de tavukçuyum, bölgedeki butik burger restoranlarına dökme tavuk sağlıyorum, Instagram/WA ile ulaşıyorum.">🐔 Burger Restoran Nişi — Kadıköy</button>
-                  <button class="rc-onbintro__sample" data-onb-sample="Kanada'da el yapımı atkı, bere ve şal satıyorum. Kuzey Amerika'daki bağımsız butik giyim mağazalarına toptan tedarik sistemi kuruyorum.">🧣 Lüks Butik Nişi — Kuzey Amerika</button>
-                  <button class="rc-onbintro__sample" data-onb-sample="Fizyoterapistler için müşteri onboarding ve kurumsal randevu sistemi kuruyorum, İstanbul'daki kliniklere ulaşıyorum.">💻 Fizyoterapist Nişi — İstanbul</button>
-                  <button class="rc-onbintro__sample" data-onb-sample="Bursa'da makina yedek parça üreticisiyim. Bölgedeki metal torna atölyelerine lazer parça tedariği yapıyorum.">⚙ Metal Torna Nişi — B2B Bursa</button>
+                  <button class="rc-onbintro__sample" data-onb-sample="Fizyoterapistlere kurumsal web sitesi + Google reklam paketi satıyorum. İstanbul'daki kliniklere ulaşıyorum.">💻 Fizyoterapistlere web sitesi</button>
+                  <button class="rc-onbintro__sample" data-onb-sample="Diş kliniklerine WhatsApp randevu otomasyonu + sosyal medya yönetimi paketi satıyorum. Türkiye geneli ulaşıyorum.">🦷 Diş kliniği randevu sistemi</button>
+                  <button class="rc-onbintro__sample" data-onb-sample="Fitness koçlarına online program satış altyapısı kuruyorum. Türkiye'deki bireysel koçlara ulaşıyorum.">💪 Fitness koçlarına online satış</button>
                 </div>
-                <div class="rc-onbintro__hint">İpucu: Ne satacağınızı düşünmeyin (ona Recla karar verecek). Sadece kime/hangi meslek grubuna (Sağlık, Varlık, İlişkiler pazarlarında) hizmet edeceğinizi yazın.</div>
+                <div class="rc-onbintro__samples-title" style="margin-top:10px">💰 Varlık pazarı — daha fazla kazanmak isteyenler</div>
+                <div class="rc-onbintro__samples">
+                  <button class="rc-onbintro__sample" data-onb-sample="Mali müşavirlere e-fatura entegrasyonu + danışman portalı satıyorum. İstanbul'daki SMMM'lere ulaşıyorum.">📊 Mali müşavirlere SaaS</button>
+                  <button class="rc-onbintro__sample" data-onb-sample="Emlakçılara ilan + lead toplama web sitesi satıyorum. Bursa'daki ofis sahiplerine ulaşıyorum.">🏠 Emlakçılara ilan sitesi</button>
+                  <button class="rc-onbintro__sample" data-onb-sample="E-ticaret esnafına dropshipping danışmanlığı + Shopify kurulum hizmeti satıyorum. Türkiye geneli ulaşıyorum.">🛒 E-ticaret esnafına dropship</button>
+                </div>
+                <div class="rc-onbintro__samples-title" style="margin-top:10px">❤️ İlişkiler pazarı — daha iyi bağ kurmak isteyenler</div>
+                <div class="rc-onbintro__samples">
+                  <button class="rc-onbintro__sample" data-onb-sample="Düğün organizatörlerine portfolyo web sitesi + Instagram yönetim paketi satıyorum. Türkiye geneli ulaşıyorum.">💒 Düğün organizatörlerine paket</button>
+                  <button class="rc-onbintro__sample" data-onb-sample="Aile fotoğrafçılarına rezervasyon sistemi + galeri sayfası satıyorum. İstanbul'daki freelance fotoğrafçılara ulaşıyorum.">📸 Fotoğrafçılara rezervasyon</button>
+                </div>
+                <div class="rc-onbintro__hint">İpucu: Ne satacağını düşünme. Sadece <b>hangi mesleğe</b> hizmet edeceğini yaz (örn: "diş kliniklerine"). Reader Claud o mesleğin yavaşlatan, para kaybettiren, günlük frustrate eden sorunlarını bilir → çözümünü senin ürününle eşler.</div>
               `;
               stream.appendChild(intro);
               intro.querySelectorAll('[data-onb-sample]').forEach(b => {
