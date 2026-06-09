@@ -40,6 +40,11 @@ const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
 // gemini-2.0-flash + gemini-2.5-pro free tier'a kapalı (quota=0).
 const GEMINI_MODEL_FAST = "gemini-2.5-flash-lite";   // Classic + Pro hız (en hafif, en hızlı)
 const GEMINI_MODEL_PRO  = "gemini-2.5-flash";        // Business kalite (thinking var)
+// v365: owner'dan BYO Gemini key çek. Yoksa undefined → geminiGenerate master'a düşer.
+function ownerGeminiKey(owner: any): string | undefined {
+  const k = owner?.meta?.api_keys?.gemini;
+  return (typeof k === "string" && k.length > 5) ? k : undefined;
+}
 // Owner's v1 stance: "Opus 4.8 every place — Recla should actually sell,
 // not save pennies." MODEL_LIGHT therefore defaults to Opus too; the env
 // var stays as the escape hatch when v2 plan tiers (Pro/BYOB/Business)
@@ -75,8 +80,10 @@ async function geminiGenerate(opts: {
   user: string;
   maxTokens?: number;
   temperature?: number;
+  apiKey?: string; // v365: BYO key (owner.meta.api_keys.gemini) — yoksa master GEMINI_API_KEY
 }): Promise<{ text: string; usage: any } | null> {
-  if (!GEMINI_API_KEY) return null;
+  const key = opts.apiKey || GEMINI_API_KEY;
+  if (!key) return null;
   const model = opts.model ?? GEMINI_MODEL_FAST;
   const body: any = {
     contents: [{ role: "user", parts: [{ text: opts.user }] }],
@@ -90,7 +97,7 @@ async function geminiGenerate(opts: {
   }
   try {
     const resp = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
       {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -178,8 +185,10 @@ async function* geminiChatStream(opts: {
   toolMode?: "AUTO" | "ANY" | "NONE";
   maxTokens?: number;
   signal?: AbortSignal;
+  apiKey?: string; // v365: BYO (owner.meta.api_keys.gemini) — yoksa master
 }): AsyncGenerator<any, void, unknown> {
-  if (!GEMINI_API_KEY) {
+  const key = opts.apiKey || GEMINI_API_KEY;
+  if (!key) {
     yield { type: "error", error: "GEMINI_API_KEY not set" };
     return;
   }
@@ -192,7 +201,7 @@ async function* geminiChatStream(opts: {
     body.tools = [{ functionDeclarations: opts.tools }];
     body.toolConfig = { functionCallingConfig: { mode: opts.toolMode ?? "AUTO" } };
   }
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${opts.model}:streamGenerateContent?key=${GEMINI_API_KEY}&alt=sse`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${opts.model}:streamGenerateContent?key=${key}&alt=sse`;
   let resp: Response;
   try {
     resp = await fetch(url, {
@@ -668,16 +677,19 @@ async function callClaude(opts: {
   ownerBlock: string;
   user: string;
   maxTokens?: number;
+  geminiKey?: string; // v365: BYO owner.meta.api_keys.gemini — çağıran geçirir
 }) {
   // v358: Recla Core ücretsiz akış — Gemini Free path öncelikli.
   // Anthropic fallback (key yoksa veya API hatası).
-  if (GEMINI_API_KEY) {
+  // v365: BYO key öncelikli, yoksa master GEMINI_API_KEY.
+  if (opts.geminiKey || GEMINI_API_KEY) {
     const gem = await geminiGenerate({
       model: GEMINI_MODEL_FAST,
       system: `${opts.system}\n\n${opts.ownerBlock}`,
       user: opts.user,
       maxTokens: opts.maxTokens ?? 1024,
       temperature: 0.5,
+      apiKey: opts.geminiKey,
     });
     if (gem && gem.text) {
       // Defensive: Gemini bazen JSON çıktısını ```json ... ``` ile sarar.
@@ -1714,13 +1726,14 @@ async function executeReclaTool(
         const ownerBlock = ownerSystemBlock(ctx.owner);
         const userPrompt = `Lead: ${JSON.stringify(lead)}\n\nLead'in son mesajı: "${lastIn.content}"\n\nGörev: kısa, doğal cevap yaz.`;
         // 1. yol: Gemini Free
-        if (!isPremium && GEMINI_API_KEY) {
+        if (!isPremium && (GEMINI_API_KEY || ownerGeminiKey(ctx.owner))) {
           const gem = await geminiGenerate({
             model: GEMINI_MODEL_FAST,
             system: `${replySystem}\n\n${ownerBlock}`,
             user: userPrompt,
             maxTokens: 1024,
             temperature: 0.5,
+            apiKey: ownerGeminiKey(ctx.owner),
           });
           if (gem && gem.text) {
             console.log(`[recla_draft_reply] Gemini ✓ (plan: ${ctx.owner.plan})`);
@@ -1736,6 +1749,7 @@ async function executeReclaTool(
           system: replySystem,
           ownerBlock,
           user: userPrompt,
+          geminiKey: ownerGeminiKey(ctx.owner),
         });
         return { content: reply, isError: false };
       }
@@ -1990,13 +2004,14 @@ Spam tetikleyiciler ("indirim!", "kaçırmayın") yok. Sonunda yumuşak call-to-
           const ownerBlk = ownerSystemBlock(ctx.owner);
           const userPrompt = `Lead bilgisi: ${JSON.stringify(lead)}\nTon: ${ctx.owner.tone ?? "samimi"}\nGörev: ${channelLabel} açılış mesajı yaz.`;
           let draft: string;
-          if (GEMINI_API_KEY) {
+          if (GEMINI_API_KEY || ownerGeminiKey(ctx.owner)) {
             const gem = await geminiGenerate({
               model: GEMINI_MODEL_FAST,
               system: `${draftSys}\n\n${ownerBlk}`,
               user: userPrompt,
               maxTokens: 800,
               temperature: 0.6,
+              apiKey: ownerGeminiKey(ctx.owner),
             });
             if (gem && gem.text) {
               draft = gem.text;
@@ -2008,6 +2023,7 @@ Spam tetikleyiciler ("indirim!", "kaçırmayın") yok. Sonunda yumuşak call-to-
                 system: draftSys,
                 ownerBlock: ownerBlk,
                 user: userPrompt,
+                geminiKey: ownerGeminiKey(ctx.owner),
               });
             }
           } else {
@@ -2016,6 +2032,7 @@ Spam tetikleyiciler ("indirim!", "kaçırmayın") yok. Sonunda yumuşak call-to-
               system: draftSys,
               ownerBlock: ownerBlk,
               user: userPrompt,
+              geminiKey: ownerGeminiKey(ctx.owner),
             });
           }
           // MONEY IN: CTA otomatik garanti (LLM unutsa bile).
@@ -2490,6 +2507,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
                 toolMode: "ANY",
                 maxTokens: 4096,
                 signal: chatAbort.signal,
+                apiKey: (owner as any)?.meta?.api_keys?.gemini, // v365: BYO
               })) {
                 if (evt.type === "text") {
                   gemText += evt.delta;
@@ -3179,7 +3197,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
         // yapmıyor (plan üretimi text-only), bu yüzden tools field gemini'ye
         // gönderilmiyor. Plan JSON aşağıda parse edilir, mantık aynı.
         let geminiOk = false;
-        if (GEMINI_API_KEY) {
+        if (GEMINI_API_KEY || ownerGeminiKey(owner)) {
           const userMsg = historyMessages.length > 0
             ? (historyMessages.map((m: any) => `${m.role === "user" ? "Kullanıcı" : "Sen"}: ${typeof m.content === "string" ? m.content : JSON.stringify(m.content)}`).join("\n\n") + `\n\nKullanıcı: ${business}`)
             : `İş tanımım: ${business}`;
@@ -3189,6 +3207,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
             user: userMsg,
             maxTokens: 8000,
             temperature: 0.4,
+            apiKey: ownerGeminiKey(owner),
           });
           if (gem && gem.text) {
             collected = gem.text;
@@ -4379,7 +4398,7 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
         });
         // v361: WA komut panel — Gemini Free path öncelikli, Anthropic fallback.
         let replyTxt = "";
-        if (GEMINI_API_KEY) {
+        if (GEMINI_API_KEY || ownerGeminiKey(ownerByWa)) {
           const histText = history.map((m: any) => `${m.role === "user" ? "Yusuf" : "Sen"}: ${typeof m.content === "string" ? m.content : JSON.stringify(m.content)}`).join("\n");
           const gem = await geminiGenerate({
             model: GEMINI_MODEL_FAST,
@@ -4387,6 +4406,7 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
             user: `${histText}\nYusuf: ${text}`,
             maxTokens: 400,
             temperature: 0.4,
+            apiKey: ownerGeminiKey(ownerByWa),
           });
           if (gem && gem.text) {
             replyTxt = gem.text.trim();
@@ -4519,11 +4539,12 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
     const userMsg = `Lead: "${leadRow?.business_name ?? "?"}" · ${leadRow?.segment ?? "—"} · ${leadRow?.district ?? "—"}\nİşletme: ${ownerRow?.business_name ?? "—"} · ürün: ${ownerRow?.product_name ?? ownerRow?.icp ?? "—"}\n${lastOutSnip ? "Önceki outbound: \"" + lastOutSnip + "\"\n" : ""}Müşteri cevabı (az önce): "${String(text).slice(0, 600)}"`;
     // v361: inbound reply draft — Gemini Free path öncelikli, Anthropic fallback.
     let draftTxt = "";
-    if (GEMINI_API_KEY) {
+    if (GEMINI_API_KEY || ownerGeminiKey(ownerRow)) {
       const gem = await geminiGenerate({
         model: GEMINI_MODEL_FAST,
         system: sys,
         user: userMsg,
+        apiKey: ownerGeminiKey(ownerRow),
         maxTokens: 400,
         temperature: 0.5,
       });
@@ -5129,9 +5150,9 @@ Deno.serve(async (req) => {
           const userMsg = `Lead: "${l.business_name ?? "?"}" · segment ${l.segment ?? "—"} · ${l.district ?? "—"} · ${l.email ? "email " + l.email : "no email"}\nİşletme: ${o.business_name ?? "—"} · ürün: ${o.product_name ?? o.icp ?? "—"} · ton: ${o.tone ?? "samimi"}`;
           // v361: cron takip mesajı — Gemini Free path öncelikli.
           let txt = "";
-          if (GEMINI_API_KEY) {
+          if (GEMINI_API_KEY || ownerGeminiKey(o)) {
             const gem = await geminiGenerate({
-              model: GEMINI_MODEL_FAST, system: sys, user: userMsg, maxTokens: 400, temperature: 0.5,
+              model: GEMINI_MODEL_FAST, system: sys, user: userMsg, maxTokens: 400, temperature: 0.5, apiKey: ownerGeminiKey(o),
             });
             if (gem && gem.text) txt = gem.text.trim();
           }
@@ -5854,9 +5875,9 @@ Deno.serve(async (req) => {
               const userMsg = `Lead: "${l.business_name ?? "?"}" · segment ${l.segment ?? "—"} · ${l.district ?? "—"} · ${l.email ? "email " + l.email : "no email"}\nİşletme: ${o.business_name ?? "—"} · ürün: ${o.product_name ?? o.icp ?? "—"} · ton: ${o.tone ?? "samimi"}`;
               // v361: cron-followup batch — Gemini Free path öncelikli.
               let txt = "";
-              if (GEMINI_API_KEY) {
+              if (GEMINI_API_KEY || ownerGeminiKey(o)) {
                 const gem = await geminiGenerate({
-                  model: GEMINI_MODEL_FAST, system: sys, user: userMsg, maxTokens: 400, temperature: 0.5,
+                  model: GEMINI_MODEL_FAST, system: sys, user: userMsg, maxTokens: 400, temperature: 0.5, apiKey: ownerGeminiKey(o),
                 });
                 if (gem && gem.text) txt = gem.text.trim();
               }
@@ -6034,9 +6055,9 @@ Deno.serve(async (req) => {
               const userMsg = `Lead: "${leadRow?.business_name ?? "?"}" · ${leadRow?.segment ?? "—"} · ${leadRow?.district ?? "—"}\nİşletme: ${ownerRow?.business_name ?? "—"} · ürün: ${ownerRow?.product_name ?? ownerRow?.icp ?? "—"}\n${lastOutSnip ? "Önceki outbound: \"" + lastOutSnip + "\"\n" : ""}Müşteri cevabı (az önce): "${content.slice(0, 600)}"`;
               // v361: poll-based inbound reply draft — Gemini Free path.
               let draftTxt = "";
-              if (GEMINI_API_KEY) {
+              if (GEMINI_API_KEY || ownerGeminiKey(ownerRow)) {
                 const gem = await geminiGenerate({
-                  model: GEMINI_MODEL_FAST, system: sys, user: userMsg, maxTokens: 400, temperature: 0.5,
+                  model: GEMINI_MODEL_FAST, system: sys, user: userMsg, maxTokens: 400, temperature: 0.5, apiKey: ownerGeminiKey(ownerRow),
                 });
                 if (gem && gem.text) draftTxt = gem.text.trim();
               }
@@ -6113,13 +6134,14 @@ Deno.serve(async (req) => {
       try {
         // v358: lead-tip Gemini Free path öncelikli, Anthropic fallback.
         let tipText = "";
-        if (GEMINI_API_KEY) {
+        if (GEMINI_API_KEY || ownerGeminiKey(owner)) {
           const gem = await geminiGenerate({
             model: GEMINI_MODEL_FAST,
             system: `${sys}\n\n${ownerSystemBlock(owner)}`,
             user: leadCtx,
             maxTokens: 80,
             temperature: 0.3,
+            apiKey: ownerGeminiKey(owner),
           });
           if (gem && gem.text) {
             tipText = gem.text.trim().slice(0, 240);
@@ -6169,6 +6191,7 @@ Deno.serve(async (req) => {
         system: draftSystem,
         ownerBlock: ownerSystemBlock(owner),
         user: userPrompt,
+        geminiKey: ownerGeminiKey(owner),
       });
       return json({ content });
     }
@@ -6184,6 +6207,7 @@ Deno.serve(async (req) => {
         system: scoreSystem,
         ownerBlock: ownerSystemBlock(owner),
         user: userPrompt,
+        geminiKey: ownerGeminiKey(owner),
         maxTokens: 256,
       });
       let parsed: any;
@@ -6228,6 +6252,7 @@ Deno.serve(async (req) => {
         system: replySystem,
         ownerBlock: ownerSystemBlock(owner),
         user: userPrompt,
+        geminiKey: ownerGeminiKey(owner),
       });
       const handoff = content.includes("[OWNER]");
       return json({ content: content.replace("[OWNER]", "").trim(), handoff });
