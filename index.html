@@ -1064,6 +1064,15 @@ html.rc-standalone body{background:var(--bg)}
 .rc-onbintro__sample { background: var(--surface); border: 1px solid var(--hairline-2); color: var(--ink); text-align: left; padding: 8px 11px; border-radius: 9px; font: 500 12.5px/1.3 'Inter',sans-serif; font-family: inherit; cursor: pointer; transition: border-color .15s, background .15s; }
 .rc-onbintro__sample:hover { border-color: var(--gold,#B8893A); background: color-mix(in srgb,var(--gold,#B8893A) 6%,var(--surface)); }
 .rc-welcome__hi { font-size: 14px; line-height: 1.4; color: var(--ink); margin-bottom: 12px; }
+/* v371: Recla Core durum widget — kullanıcı setup'ın hangi parçası
+   eksik anında görsün. Tek satır pill chip'ler + tıklayınca Ayarlar. */
+.rc-welcome__core { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 9px; background: color-mix(in srgb, var(--gold,#B8893A) 5%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gold,#B8893A) 22%, transparent); border-radius: 9px; margin-bottom: 12px; align-items: center; }
+.rc-welcome__core-title { font: 700 10.5px/1.2 'Inter',sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-right: 3px; }
+.rc-welcome__core-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--hairline-2); background: var(--bg); font: 600 11px/1.2 'Inter',sans-serif; color: var(--ink); cursor: pointer; font-family: inherit; transition: border-color .15s; }
+.rc-welcome__core-chip:hover { border-color: var(--gold,#B8893A); }
+.rc-welcome__core-chip.is-ok { color: #1f7a3a; border-color: color-mix(in srgb, #1f7a3a 35%, transparent); background: color-mix(in srgb, #1f7a3a 6%, var(--bg)); }
+.rc-welcome__core-chip.is-warn { color: #b1502a; border-color: color-mix(in srgb, #b1502a 35%, transparent); background: color-mix(in srgb, #b1502a 7%, var(--bg)); }
+.rc-welcome__core-chip.is-sandbox { color: #5a3a1a; border-color: #f5a02b; background: linear-gradient(135deg,#fff4e6,#ffd8a8); }
 .rc-welcome__sys-switch { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; padding: 7px 9px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 8px; }
 .rc-welcome__sys-label { font: 600 11px/1.2 'Inter',sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .rc-welcome__sys-chip { background: none; border: 1px solid var(--hairline-2); color: var(--muted); font: 600 11.5px/1 'Inter',sans-serif; font-family: inherit; padding: 5px 9px; border-radius: 6px; cursor: pointer; transition: all .15s; }
@@ -9894,6 +9903,34 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               }
             } catch (_) {}
 
+            // v371: Recla Core durum widget — kanal + key + tier + sandbox.
+            // Setup'ın hangi parçası eksik tek bakışta görünür. Chip tıklanınca
+            // Ayarlar açılır → kullanıcı doğrudan oraya gider.
+            let coreStatusHtml = '';
+            try {
+              const { data: channelRows } = await sb.from('channels')
+                .select('type, status, active').eq('owner_id', owner.id);
+              const mailCh = (channelRows || []).find(c => c.type === 'email');
+              const mailOk = !!(mailCh && mailCh.status === 'connected' && mailCh.active);
+              const keys = owner?.meta?.api_keys || {};
+              const geminiOk = !!(keys.gemini && String(keys.gemini).length > 5);
+              const placesOk = !!(keys.google_places && String(keys.google_places).length > 5);
+              const hunterOk = !!(keys.hunter && String(keys.hunter).length > 5);
+              const planUi = owner.plan === 'pro' ? 'Pro' : owner.plan === 'business' ? 'Business' : 'Classic';
+              const sandboxOn = !!owner?.meta?.sandbox_mode;
+              coreStatusHtml = `
+                <div class="rc-welcome__core" data-core-status>
+                  <span class="rc-welcome__core-title">Durum</span>
+                  <button class="rc-welcome__core-chip ${mailOk ? 'is-ok' : 'is-warn'}" data-core-act="settings" type="button" title="Mail kanalı">${mailOk ? '✓' : '⚠'} Mail</button>
+                  <button class="rc-welcome__core-chip ${geminiOk ? 'is-ok' : 'is-warn'}" data-core-act="settings" type="button" title="Gemini AI key">${geminiOk ? '✓' : '⚠'} AI</button>
+                  <button class="rc-welcome__core-chip ${placesOk ? 'is-ok' : 'is-warn'}" data-core-act="settings" type="button" title="Google Places key (lead arama)">${placesOk ? '✓' : '⚠'} Lead</button>
+                  <button class="rc-welcome__core-chip ${hunterOk ? 'is-ok' : 'is-warn'}" data-core-act="settings" type="button" title="Hunter.io key (email enrich)">${hunterOk ? '✓' : '⚠'} Email</button>
+                  <button class="rc-welcome__core-chip" data-core-act="settings" type="button" title="Tier — günlük AI cap">${planUi}</button>
+                  ${sandboxOn ? '<button class="rc-welcome__core-chip is-sandbox" data-core-act="settings" type="button" title="Test modu açık — gerçek gönderim yok">🧪 Test</button>' : ''}
+                </div>
+              `;
+            } catch (_) {}
+
             const welcome = document.createElement('div');
             welcome.className = 'rc-bub rc-a rc-welcome';
             const biz = owner.business_name || 'Recla';
@@ -9932,6 +9969,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             } catch (_) {}
             welcome.innerHTML = `
               <div class="rc-welcome__hi">${greetName}. <b>${biz.replace(/[<>&]/g,'')}</b> için bugün ne yapalım?</div>
+              ${coreStatusHtml}
               ${sysSwitcherHtml}
               ${bgActivityHtml}
               ${reachChipHtml}
@@ -9987,6 +10025,12 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 else if (act === 'customers' && typeof showCustomersSheet === 'function') showCustomersSheet();
                 else if (act === 'reports' && typeof showReportsSheet === 'function') showReportsSheet();
                 else if (act === 'settings' && typeof showSettingsSheet === 'function') showSettingsSheet();
+              });
+            });
+            // v371: Core durum chip'leri — hangisine tıklarsa Ayarlar
+            welcome.querySelectorAll('[data-core-act]').forEach(b => {
+              b.addEventListener('click', () => {
+                if (typeof showSettingsSheet === 'function') showSettingsSheet();
               });
             });
             // Takip alert → /owner/followup-now direkt backend call. Reader
