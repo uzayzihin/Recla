@@ -1371,26 +1371,36 @@ html.rc-standalone body{background:var(--bg)}
    (action label + elapsed + bar + task list). Owner spec: visual experience
    while Reader Claud builds a plan should mirror Claude Code's terminal
    compaction view, not a scrolling tool feed. */
-.rc-stream .rc-progress{align-self:stretch;max-width:100%;padding:12px 14px 11px;background:rgba(0,0,0,.025);border:1px solid var(--hairline);border-radius:12px;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12.5px;color:var(--ink);display:flex;flex-direction:column;gap:8px;animation:rcBubIn .2s ease both}
+.rc-stream .rc-progress{align-self:stretch;max-width:100%;padding:14px 16px 13px;background:linear-gradient(135deg, color-mix(in srgb, var(--gold,#B8893A) 6%, var(--surface)), color-mix(in srgb, var(--gold,#B8893A) 3%, var(--bg)));border:1px solid color-mix(in srgb, var(--gold,#B8893A) 35%, transparent);border-radius:12px;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12.5px;color:var(--ink);display:flex;flex-direction:column;gap:9px;animation:rcBubIn .25s ease both;box-shadow:0 2px 12px rgba(184,137,58,.08)}
 .rc-progress__top{display:flex;align-items:center;gap:8px;line-height:1.3}
-.rc-progress__star{color:var(--ink);font-weight:700;font-size:13px;opacity:.85}
-.rc-progress__phase{color:var(--ink);font-weight:500;letter-spacing:.01em}
-.rc-progress__meta{color:var(--muted);font-size:11.5px;letter-spacing:.01em;margin-left:auto}
-.rc-progress__cancel{appearance:none;border:1px solid var(--hairline);background:transparent;color:var(--muted);font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:11px;padding:2px 9px;border-radius:99px;cursor:pointer;letter-spacing:.02em;transition:color .15s,border-color .15s;margin-left:4px}
+/* v383: Star rotating animasyonu — Reader Claud düşünüyor sinyali */
+.rc-progress__star{color:var(--gold,#B8893A);font-weight:700;font-size:15px;opacity:1;animation:rcProgStar 1.8s linear infinite;display:inline-block}
+@keyframes rcProgStar{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.rc-progress__phase{color:var(--ink);font-weight:600;letter-spacing:.01em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-progress__meta{color:var(--muted);font-size:11.5px;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.rc-progress__cancel{appearance:none;border:1px solid var(--hairline);background:transparent;color:var(--muted);font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:11px;padding:3px 10px;border-radius:99px;cursor:pointer;letter-spacing:.02em;transition:color .15s,border-color .15s;margin-left:4px}
 .rc-progress__cancel:hover{color:var(--ink);border-color:var(--ink)}
 .rc-progress__cancel:active{transform:scale(.96)}
-.rc-progress__bar{position:relative;height:6px;border-radius:99px;background:rgba(0,0,0,.06);overflow:hidden}
-.rc-progress__bar-fill{position:absolute;left:0;top:0;bottom:0;width:0%;background:var(--ink);border-radius:99px;transition:width .6s ease}
+.rc-progress__bar{position:relative;height:8px;border-radius:99px;background:color-mix(in srgb,var(--gold,#B8893A) 8%,rgba(0,0,0,.05));overflow:hidden}
+/* v383: Bar fill — gold + üstünde sürekli kayan shimmer parıltı */
+.rc-progress__bar-fill{position:absolute;left:0;top:0;bottom:0;width:0%;background:linear-gradient(90deg,var(--gold,#B8893A),color-mix(in srgb,var(--gold,#B8893A) 60%,#ffd089));border-radius:99px;transition:width .6s ease;overflow:hidden}
+.rc-progress__bar-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);animation:rcProgShimmer 1.5s ease-in-out infinite;border-radius:99px}
+@keyframes rcProgShimmer{0%{transform:translateX(-100%)}100%{transform:translateX(120%)}}
 .rc-progress__bar-pct{display:none}
-.rc-progress__tasks{display:flex;flex-direction:column;gap:3px;margin-top:2px}
-.rc-progress__task{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink);line-height:1.4}
-.rc-progress__task-mark{display:inline-block;width:11px;text-align:center;color:var(--ink);opacity:.5;font-weight:600;flex-shrink:0}
-.rc-progress__task.is-done .rc-progress__task-mark{opacity:.85;color:var(--ink)}
+.rc-progress__tasks{display:flex;flex-direction:column;gap:5px;margin-top:3px}
+.rc-progress__task{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink);line-height:1.45;padding:3px 0}
+.rc-progress__task-mark{display:inline-block;width:13px;text-align:center;color:var(--gold,#B8893A);opacity:.45;font-weight:700;flex-shrink:0;font-size:12px;transition:opacity .25s ease}
+.rc-progress__task.is-done .rc-progress__task-mark{opacity:.85;color:#1f7a3a}
 .rc-progress__task.is-err .rc-progress__task-mark{color:#c0392b;opacity:1}
-.rc-progress__task.is-live .rc-progress__task-mark{opacity:1;color:var(--ink)}
+/* v383: Live task — mark pulse animasyonu + label shimmer */
+.rc-progress__task.is-live .rc-progress__task-mark{opacity:1;color:var(--gold,#B8893A);animation:rcProgTaskPulse 1.1s ease-in-out infinite}
+@keyframes rcProgTaskPulse{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.35);opacity:1;text-shadow:0 0 8px color-mix(in srgb,var(--gold,#B8893A) 50%,transparent)}}
+.rc-progress__task.is-live .rc-progress__task-label{background:linear-gradient(90deg,var(--ink),var(--gold,#B8893A),var(--ink));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:rcProgLabelShimmer 2s linear infinite;font-weight:600}
+@keyframes rcProgLabelShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 .rc-progress__task-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rc-progress__task.is-done .rc-progress__task-label{opacity:.55}
 .rc-progress__task.is-err .rc-progress__task-label{color:#c0392b;opacity:.9}
+.rc-progress.is-collapsing{opacity:0;transform:translateY(-4px);transition:all .35s ease}
 .rc-progress__footer{font-size:11px;color:var(--muted);letter-spacing:.01em;padding-left:19px}
 .rc-progress.is-collapsing{animation:rcProgFade .35s ease forwards}
 @keyframes rcProgFade{to{opacity:0;transform:translateY(-3px);max-height:0;padding-top:0;padding-bottom:0;margin-top:-10px;border-color:transparent}}
@@ -12721,21 +12731,27 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   // Recla'nın plan oluştururken kullanıcıya gösterdiği görsel deneyim. Compact
   // tek panel: üstte rotating action label + elapsed, ortada progress bar,
   // altında task list. Plan_ready geldiğinde fade out olur. Owner spec.
+  // v383: Emoji + dinamik etiket. Yusuf 'düşünüp araştırırken bişiler
+  // hareket etsin' feedback'i — emoji + label + CSS shimmer'la birlikte.
   const RC_TOOL_TASK = {
-    web_search:              'Pazar taranıyor',
-    code_execution:          'Sayılar tartılıyor',
-    bash_code_execution:     'Hesap yapılıyor',
-    recla_search_leads:      'Lead aranıyor',
-    recla_get_leads:         'Lead havuzu çekiliyor',
-    recla_get_lead_detail:   'Lead detayı inceleniyor',
-    recla_draft_reply:       'Mesaj demleniyor',
-    recla_send_batch:        'Mesaj kuyruğu hazırlanıyor',
-    recla_send_reply:        'Mesaj hazırlanıyor',
-    recla_approve_batch:     'Onay işleniyor',
-    recla_get_pending:       'Onay kuyruğu okunuyor',
-    recla_mark_lead:         'Lead durumu güncelleniyor',
-    recla_update_owner:      'Profil güncelleniyor',
-    recla_get_stats:         'Sayaçlar getiriliyor',
+    web_search:              '🌐 Pazar taranıyor',
+    code_execution:          '🧮 Sayılar tartılıyor',
+    bash_code_execution:     '🧮 Hesap yapılıyor',
+    recla_search_leads:      '🔎 Lead aranıyor (Google Places)',
+    recla_get_leads:         '📋 Lead havuzu çekiliyor',
+    recla_get_lead_detail:   '🔬 Lead detayı inceleniyor',
+    recla_enrich_emails:     '🌐 Hunter ile mail bulunuyor',
+    recla_verify_email:      '✉ Mail doğrulanıyor (Hunter)',
+    recla_web_search:        '🌐 Brave Search ile araştırılıyor',
+    recla_draft_reply:       '✏ Mesaj demleniyor',
+    recla_send_email:        '✉ Tek mail gönderiliyor',
+    recla_send_batch:        '✉ Mail draft batch hazırlanıyor',
+    recla_send_reply:        '✏ Cevap taslığı hazırlanıyor',
+    recla_approve_batch:     '🚀 Onay işleniyor',
+    recla_get_pending:       '📤 Onay kuyruğu okunuyor',
+    recla_mark_lead:         '🏷 Lead durumu güncelleniyor',
+    recla_update_owner:      '⚙ Profil güncelleniyor',
+    recla_get_stats:         '📊 Sayaçlar getiriliyor',
   };
   // Rotating top-level phases. Discovery mode (onboard) vs chat'te ayrı set.
   const RC_PHASES_PLAN = [
