@@ -1228,6 +1228,30 @@ html.rc-standalone body{background:var(--bg)}
 .rc-hero-sub{font-family:'Inter',system-ui,sans-serif;font-size:13px;color:var(--ink);opacity:.7;font-weight:500;letter-spacing:.01em;transition:font-size .3s ease}
 .rc-hero.is-collapsed .rc-hero-sub{display:none}
 .rc-hero-meta{font-size:11px;color:var(--muted);font-weight:500;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
+/* v381: Hero canlı status pill — mode'a göre rengi + nefes alan nokta */
+.rc-hero-status{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,#1f7a3a 8%,var(--surface));border:1px solid color-mix(in srgb,#1f7a3a 30%,transparent);font:600 11.5px/1 'Inter',sans-serif;color:#1f7a3a;letter-spacing:.02em;transition:all .3s ease;margin-top:2px}
+.rc-hero-status__dot{width:7px;height:7px;border-radius:50%;background:#1f7a3a;animation:rcHeroDotBreath 1.6s ease-in-out infinite}
+@keyframes rcHeroDotBreath{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.45);opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,#1f7a3a 28%,transparent)}}
+.rc-hero-status[data-mode="thinking"]{background:color-mix(in srgb,#7a5a1f 10%,var(--surface));border-color:color-mix(in srgb,#7a5a1f 35%,transparent);color:#7a5a1f}
+.rc-hero-status[data-mode="thinking"] .rc-hero-status__dot{background:#7a5a1f;animation-duration:1s}
+.rc-hero-status[data-mode="search"]{background:color-mix(in srgb,#3a5a8a 10%,var(--surface));border-color:color-mix(in srgb,#3a5a8a 35%,transparent);color:#3a5a8a}
+.rc-hero-status[data-mode="search"] .rc-hero-status__dot{background:#3a5a8a;animation-duration:.7s}
+.rc-hero-status[data-mode="tool"]{background:color-mix(in srgb,#B8893A 14%,var(--surface));border-color:var(--gold,#B8893A);color:var(--gold,#B8893A)}
+.rc-hero-status[data-mode="tool"] .rc-hero-status__dot{background:var(--gold,#B8893A);animation-duration:.55s}
+.rc-hero-status[data-mode="stress"]{background:color-mix(in srgb,#C13030 10%,var(--surface));border-color:color-mix(in srgb,#C13030 40%,transparent);color:#C13030}
+.rc-hero-status[data-mode="stress"] .rc-hero-status__dot{background:#C13030;animation-duration:.5s}
+.rc-hero.is-collapsed .rc-hero-status{display:none}
+
+/* v381: Sticky quick-action toolbar — composer'ın hemen üstünde yüzer chip'ler */
+.rc-quickbar{display:flex;gap:7px;padding:8px 12px 4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;background:linear-gradient(to bottom,transparent,var(--bg) 30%);position:relative;z-index:5}
+.rc-quickbar::-webkit-scrollbar{display:none}
+.rc-quickbar__chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;border:1px solid var(--hairline-2);background:var(--surface);color:var(--ink);font:600 12.5px/1 'Inter',sans-serif;font-family:inherit;cursor:pointer;transition:all .15s ease;position:relative;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.rc-quickbar__chip:hover{border-color:var(--gold,#B8893A);background:color-mix(in srgb,var(--gold,#B8893A) 8%,var(--surface));transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,.08)}
+.rc-quickbar__chip:active{transform:translateY(0)}
+.rc-quickbar__emoji{font-size:15px;line-height:1}
+.rc-quickbar__label{font-weight:600}
+.rc-quickbar__chip--hot{border-color:var(--gold,#B8893A);background:color-mix(in srgb,var(--gold,#B8893A) 10%,var(--surface));color:var(--ink)}
+.rc-quickbar__badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#C13030;color:#fff;font:700 10.5px/1 'Inter',sans-serif;font-variant-numeric:tabular-nums;margin-left:2px;box-shadow:0 0 0 2px var(--surface)}
 .rc-hero-plan{background:var(--gold,#B8893A);color:#fff;padding:2px 7px;border-radius:99px;font:700 10px 'Inter',sans-serif;letter-spacing:.02em;text-transform:uppercase}
 .rc-hero-sys{background:color-mix(in srgb,var(--gold,#B8893A) 14%,transparent);color:var(--ink);border:1px solid var(--gold,#B8893A);padding:2px 7px;border-radius:99px;font:700 10px 'Inter',sans-serif;letter-spacing:.02em;display:inline-flex;align-items:center;gap:3px}
 .rc-hero-dot{color:var(--muted);opacity:.7}
@@ -2355,7 +2379,11 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             </div>
             <div class="rc-hero-name" id="rc-hero-name">Recla</div>
             <div class="rc-hero-sub">Reader Claud Satış Robotu</div>
-            <div class="rc-hero-meta">Claude online</div>
+            <!-- v381: Canlı status pill — mascot mode'una bağlı dinamik metin -->
+            <div class="rc-hero-status" id="rc-hero-status" data-mode="idle">
+              <span class="rc-hero-status__dot" aria-hidden="true"></span>
+              <span class="rc-hero-status__text" id="rc-hero-status-text">ONLINE · Hazır</span>
+            </div>
           </div>
           <div class="rc-stream" id="rc-stream"></div>
           <button type="button" class="rc-jump" id="rc-jump" hidden aria-label="En aşağı kay">↓ Yeni mesaj</button>
@@ -2366,6 +2394,16 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             <span class="rc-bell__text"><b id="rc-bell-count">0</b> batch onay bekliyor</span>
             <span class="rc-bell__arrow" aria-hidden="true">›</span>
           </button>
+          <!-- v381: Sticky quick-action toolbar — composer'ın hemen üstünde
+               yüzer chip'ler. 5 ana aksiyon tek tıkla. KOBİ 'butonlar yok'
+               hissinden kurtulur, en sık aksiyonlara tek dokunuş. -->
+          <div class="rc-quickbar" id="rc-quickbar">
+            <button class="rc-quickbar__chip" type="button" data-quick-act="niche" title="Niş şablonlarından birini seç ve sistemi kur"><span class="rc-quickbar__emoji">🎯</span><span class="rc-quickbar__label">Niş seç</span></button>
+            <button class="rc-quickbar__chip" type="button" data-quick-act="find-leads" title="Aktif sisteme göre lead bul ve mail draft hazırla"><span class="rc-quickbar__emoji">🔍</span><span class="rc-quickbar__label">Lead bul</span></button>
+            <button class="rc-quickbar__chip rc-quickbar__chip--hot" type="button" data-quick-act="approvals" title="Onay kuyruğundaki draft'ları gör"><span class="rc-quickbar__emoji">📤</span><span class="rc-quickbar__label">Onay</span><span class="rc-quickbar__badge" id="rc-quickbar-approvals-badge" hidden>0</span></button>
+            <button class="rc-quickbar__chip" type="button" data-quick-act="demo" title="Sandbox demo sahnesi başlat (5dk)"><span class="rc-quickbar__emoji">🧪</span><span class="rc-quickbar__label">Demo</span></button>
+            <button class="rc-quickbar__chip" type="button" data-quick-act="settings" title="Kurulum + API kaynaklarım"><span class="rc-quickbar__emoji">⚙</span><span class="rc-quickbar__label">Kurulum</span></button>
+          </div>
           <form class="rc-comp" id="rc-comp" autocomplete="off">
             <div class="rc-mq" id="rc-mq" hidden></div>
             <div class="rc-att" id="rc-att" hidden></div>
@@ -3142,12 +3180,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
 /* ---------- Recla glyph mood controller ---------- */
 const RECLA_GLYPH_MODES = ["idle", "thinking", "search", "tool", "stress", "error", "sleep"];
+// v381: mode'a göre hero status pill metni
+const RECLA_STATUS_LABEL = {
+  idle: "ONLINE · Hazır",
+  thinking: "🧠 Düşünüyor…",
+  search: "🔎 Lead arıyor…",
+  tool: "⚙ Çalışıyor…",
+  stress: "⚠ Yoğun",
+  error: "× Hata",
+  sleep: "z Dinleniyor",
+};
 function setReclaGlyphMode(mode, opts){
   if (!RECLA_GLYPH_MODES.includes(mode)) mode = "idle";
   document.querySelectorAll(".recla-glyph").forEach(el => { el.dataset.mode = mode; });
   // Also tag the wrapper so the text-character mode indicator (✱/●/◌) renders
   // via .rc-mark::after — Claude Code terminal pattern, not graphic spin.
   document.querySelectorAll(".rc-mark").forEach(el => { el.dataset.mode = mode; });
+  // v381: Hero status pill mode + metin
+  const statusEl = document.getElementById("rc-hero-status");
+  const statusText = document.getElementById("rc-hero-status-text");
+  if (statusEl) statusEl.dataset.mode = mode;
+  if (statusText) statusText.textContent = RECLA_STATUS_LABEL[mode] || RECLA_STATUS_LABEL.idle;
   // Auto-clear transient modes after a duration
   const transient = { tool: 1200, search: 2200 };
   if (transient[mode] && !(opts && opts.sticky)) {
@@ -3156,6 +3209,51 @@ function setReclaGlyphMode(mode, opts){
   }
 }
 window.setReclaGlyphMode = setReclaGlyphMode;
+
+// v381: Quick-action toolbar handler'ları — composer üstündeki 5 chip
+document.addEventListener('DOMContentLoaded', () => {
+  const qb = document.getElementById('rc-quickbar');
+  if (!qb || qb._rcBound) return;
+  qb._rcBound = true;
+  qb.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-quick-act]');
+    if (!btn) return;
+    const act = btn.dataset.quickAct;
+    if (act === 'niche') {
+      if (typeof showSystemsSheet === 'function') showSystemsSheet();
+    } else if (act === 'find-leads') {
+      const composer = document.getElementById('composerInput');
+      const form = document.getElementById('rc-comp');
+      if (composer && form) {
+        // Aktif sistemin niş ICP'sine göre 10 lead ara + draft hazırla.
+        // Reader Claud aktif sistem plan.filters'ı zaten görür (v380).
+        composer.value = 'Aktif sistemin ICP\'sine göre 10 lead bul ve hepsine açılış maili draft hazırla, Onay Kuyruğu\'na bırak.';
+        composer.focus();
+        setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 80);
+      }
+    } else if (act === 'approvals') {
+      if (typeof showApprovalsSheet === 'function') showApprovalsSheet();
+    } else if (act === 'demo') {
+      // Demo butonu Settings içindeydi → tek tıkla Settings aç + auto-scroll.
+      // Yusuf'un kafasını dağıtmamak için Settings sheet'i aç, kullanıcı oradan
+      // "Tek tıkla demo sahnesi başlat" butonuna tıklar.
+      if (typeof showSettingsSheet === 'function') {
+        showSettingsSheet();
+        setTimeout(() => {
+          const demoBtn = document.querySelector('[data-demo-start]');
+          if (demoBtn) {
+            demoBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            demoBtn.style.transition = 'box-shadow .3s';
+            demoBtn.style.boxShadow = '0 0 0 4px rgba(184,137,58,.4)';
+            setTimeout(() => { demoBtn.style.boxShadow = ''; }, 1500);
+          }
+        }, 250);
+      }
+    } else if (act === 'settings') {
+      if (typeof showSettingsSheet === 'function') showSettingsSheet();
+    }
+  });
+});
 
 /* ---------- Onboarding ---------- */
 const onbBody = document.getElementById("onbBody");
@@ -8161,6 +8259,16 @@ async function _reclaUpdateApprovalsPill(){
     } else {
       bell.hidden = true;
       bell.classList.remove('rc-bell--shake');
+    }
+  }
+  // v381: Quick-bar Onay chip badge senkronu — bell aynı sayıyla.
+  const qbBadge = document.getElementById('rc-quickbar-approvals-badge');
+  if (qbBadge) {
+    if (curCount > 0) {
+      qbBadge.textContent = curCount > 99 ? '99+' : String(curCount);
+      qbBadge.hidden = false;
+    } else {
+      qbBadge.hidden = true;
     }
   }
 }
