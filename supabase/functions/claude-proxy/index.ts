@@ -2575,6 +2575,33 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
             chatAbort.abort();
             break;
           }
+          // BUG FIX (v384): saveTurnRow + savedTurnRow + partialUsage burada
+          // tanımlanır — hem Gemini iter 0 path'i (aşağıda 2640 civarı) hem
+          // de Anthropic streaming path'i (aşağıda) bunlara ihtiyaç duyar.
+          // Önce sadece Anthropic path içindeydi → Gemini path TDZ ile crash:
+          // "Cannot access 'saveTurnRow' before initialization".
+          let turnText = "";
+          let turnThinking = "";
+          let partialUsage: any = null;
+          let savedTurnRow = false;
+          const saveTurnRow = async (usage: any, contentSoFar: string, thinkingSoFar: string, toolUses: any[] | null) => {
+            if (savedTurnRow) return;
+            savedTurnRow = true;
+            const u = usage ? usageWithCost(usage) : null;
+            try {
+              await admin.from("chat_messages").insert({
+                owner_id: owner.id,
+                session_id: sessionId,
+                role: "assistant",
+                content: contentSoFar || null,
+                tool_use: toolUses && toolUses.length > 0 ? toolUses : null,
+                thinking: thinkingSoFar || null,
+                usage: u,
+              });
+              if (u?.cost_usd) chatCumulativeCost += u.cost_usd;
+            } catch (_) { /* DB error, log atla */ }
+          };
+
           // v360: SADECE 1. iter Gemini-first dene (ucuz tool çağrısı). Tool
           // sonucu varsa 2. iter Anthropic analizine geç (kaliteli thinking).
           // Gemini fail (key yok, API fail) → bu iter Anthropic akışına düşer.
@@ -2746,30 +2773,13 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           // ama Anthropic devam ediyordu (zombi stream).
           const claudeStream = (anthropic as any).messages.stream(streamConfig, { signal: chatAbort.signal });
 
-          let turnText = "";
-          let turnThinking = "";
-          // Stream sırasında running usage track — abort olsa bile partial
-          // cost DB'ye yazılabilsin (Yusuf 2026-06-04: "Anthropic console'da
-          // gerçek yangın, DB'de $0 görünüyor" bug'ı).
-          let partialUsage: any = null;
-          let savedTurnRow = false;
-          const saveTurnRow = async (usage: any, contentSoFar: string, thinkingSoFar: string, toolUses: any[] | null) => {
-            if (savedTurnRow) return;
-            savedTurnRow = true;
-            const u = usage ? usageWithCost(usage) : null;
-            try {
-              await admin.from("chat_messages").insert({
-                owner_id: owner.id,
-                session_id: sessionId,
-                role: "assistant",
-                content: contentSoFar || null,
-                tool_use: toolUses && toolUses.length > 0 ? toolUses : null,
-                thinking: thinkingSoFar || null,
-                usage: u,
-              });
-              if (u?.cost_usd) chatCumulativeCost += u.cost_usd;
-            } catch (_) { /* DB error, log atla */ }
-          };
+          // v384: turnText/turnThinking/partialUsage/saveTurnRow YUKARIDA
+          // (iter loop başında) tanımlandı — Gemini path için de görünür olsun.
+          // Burada tekrar tanımlamayız. Stream başlarken sadece sıfırla.
+          turnText = "";
+          turnThinking = "";
+          partialUsage = null;
+          savedTurnRow = false;
 
           try {
             for await (const event of claudeStream as any) {
