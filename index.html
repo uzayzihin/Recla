@@ -1242,7 +1242,13 @@ html.rc-standalone body{background:var(--bg)}
 .rc-hero-status[data-mode="stress"] .rc-hero-status__dot{background:#C13030;animation-duration:.5s}
 .rc-hero.is-collapsed .rc-hero-status{display:none}
 
-/* v381: Sticky quick-action toolbar — composer'ın hemen üstünde yüzer chip'ler */
+/* v382: Bot bubble proaktif action chip card — alt kısım slide-up */
+@keyframes rcBubChipsIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+.rc-bub__action-card button:hover { filter: brightness(1.08); transform: translateY(-1px); transition: all .15s ease; }
+.rc-bub__action-card button:active { transform: translateY(0); }
+/* v381 (artık kullanılmıyor): quick-action toolbar — composer altında. Yusuf
+   feedback: sabit toolbar yerine mesaj-bazlı dinamik chip. v382'de kaldırıldı,
+   CSS sahipsiz kalabilir ama temizlik için tutuyoruz. */
 .rc-quickbar{display:flex;gap:7px;padding:8px 12px 4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;background:linear-gradient(to bottom,transparent,var(--bg) 30%);position:relative;z-index:5}
 .rc-quickbar::-webkit-scrollbar{display:none}
 .rc-quickbar__chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;border:1px solid var(--hairline-2);background:var(--surface);color:var(--ink);font:600 12.5px/1 'Inter',sans-serif;font-family:inherit;cursor:pointer;transition:all .15s ease;position:relative;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.04)}
@@ -2394,16 +2400,6 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             <span class="rc-bell__text"><b id="rc-bell-count">0</b> batch onay bekliyor</span>
             <span class="rc-bell__arrow" aria-hidden="true">›</span>
           </button>
-          <!-- v381: Sticky quick-action toolbar — composer'ın hemen üstünde
-               yüzer chip'ler. 5 ana aksiyon tek tıkla. KOBİ 'butonlar yok'
-               hissinden kurtulur, en sık aksiyonlara tek dokunuş. -->
-          <div class="rc-quickbar" id="rc-quickbar">
-            <button class="rc-quickbar__chip" type="button" data-quick-act="niche" title="Niş şablonlarından birini seç ve sistemi kur"><span class="rc-quickbar__emoji">🎯</span><span class="rc-quickbar__label">Niş seç</span></button>
-            <button class="rc-quickbar__chip" type="button" data-quick-act="find-leads" title="Aktif sisteme göre lead bul ve mail draft hazırla"><span class="rc-quickbar__emoji">🔍</span><span class="rc-quickbar__label">Lead bul</span></button>
-            <button class="rc-quickbar__chip rc-quickbar__chip--hot" type="button" data-quick-act="approvals" title="Onay kuyruğundaki draft'ları gör"><span class="rc-quickbar__emoji">📤</span><span class="rc-quickbar__label">Onay</span><span class="rc-quickbar__badge" id="rc-quickbar-approvals-badge" hidden>0</span></button>
-            <button class="rc-quickbar__chip" type="button" data-quick-act="demo" title="Sandbox demo sahnesi başlat (5dk)"><span class="rc-quickbar__emoji">🧪</span><span class="rc-quickbar__label">Demo</span></button>
-            <button class="rc-quickbar__chip" type="button" data-quick-act="settings" title="Kurulum + API kaynaklarım"><span class="rc-quickbar__emoji">⚙</span><span class="rc-quickbar__label">Kurulum</span></button>
-          </div>
           <form class="rc-comp" id="rc-comp" autocomplete="off">
             <div class="rc-mq" id="rc-mq" hidden></div>
             <div class="rc-att" id="rc-att" hidden></div>
@@ -3072,15 +3068,18 @@ async function loadSessionIntoHome(sessionId){
         });
         b.appendChild(cb);
         stream.appendChild(b);
-        // Plan card UX: history loader'da da onay sorusu içeren assistant
-        // bubble'larına action butonları ekle (refresh sonrası kayboluyordu).
+        // v382: History loader'daki tüm bot bubble'ları proaktif chip
+        // injector'a verelim — refresh sonrası da geniş pattern setiyle
+        // bağlamsal chip'ler tekrar belirir.
+        try {
+          if (typeof window.rcInjectProactiveChips === 'function') {
+            window.rcInjectProactiveChips(b);
+          }
+        } catch (_) {}
+        // Eski dar history pattern (backward fallback için duruyor)
         try {
           const rawText = (b.dataset.raw || cw.textContent || '').trim();
-          // Yeni geniş pattern (v331+): generic 1. tekil iyelik fiilleri +
-          // spesifik kelime listesi. Eski "atayım/göndereyim/tamam mı"
-          // dar pattern artık eksik kalıyordu.
-          const isApprovalAsk = /[a-zçğıöşü]+(ay[ıi]m|ey[ıi]m|al[ıi]m|el[ıi]m|y[ıi]m|tay[ıi]m|teyim)\s+m[ıiuü]\??/i.test(rawText)
-            || /(atay[ıia]y[ıi]m|atayım|atalım|göndereyim|gönderelim|gönder[ıie]?y?i?m|onaylar mısın|onayl[ıia]yor musun|tamam mı|hazır mı|onay bekliyorum|onayını|"evet"|hemen (atıyorum|gönderiyorum)|bas (yeter|geçer)|onay (gerek|şart)|onayla[mr]?\s*mı|çıkartayım|çekeyim|hazırlayayım|yapayım|edeyim|deneyeyim|deneyim|kurayım|tasarlayayım|açayım|başlatayım|bulayım)/i.test(rawText);
+          const isApprovalAsk = false; // v382: helper yukarıda zaten injection yaptı
           if (isApprovalAsk && !cw.querySelector('.rc-bub__action-card')) {
             const card = document.createElement('div');
             card.className = 'rc-bub__action-card';
@@ -3210,50 +3209,122 @@ function setReclaGlyphMode(mode, opts){
 }
 window.setReclaGlyphMode = setReclaGlyphMode;
 
-// v381: Quick-action toolbar handler'ları — composer üstündeki 5 chip
-document.addEventListener('DOMContentLoaded', () => {
-  const qb = document.getElementById('rc-quickbar');
-  if (!qb || qb._rcBound) return;
-  qb._rcBound = true;
-  qb.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-quick-act]');
-    if (!btn) return;
-    const act = btn.dataset.quickAct;
-    if (act === 'niche') {
-      if (typeof showSystemsSheet === 'function') showSystemsSheet();
-    } else if (act === 'find-leads') {
-      const composer = document.getElementById('composerInput');
-      const form = document.getElementById('rc-comp');
-      if (composer && form) {
-        // Aktif sistemin niş ICP'sine göre 10 lead ara + draft hazırla.
-        // Reader Claud aktif sistem plan.filters'ı zaten görür (v380).
-        composer.value = 'Aktif sistemin ICP\'sine göre 10 lead bul ve hepsine açılış maili draft hazırla, Onay Kuyruğu\'na bırak.';
-        composer.focus();
-        setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 80);
-      }
-    } else if (act === 'approvals') {
-      if (typeof showApprovalsSheet === 'function') showApprovalsSheet();
-    } else if (act === 'demo') {
-      // Demo butonu Settings içindeydi → tek tıkla Settings aç + auto-scroll.
-      // Yusuf'un kafasını dağıtmamak için Settings sheet'i aç, kullanıcı oradan
-      // "Tek tıkla demo sahnesi başlat" butonuna tıklar.
-      if (typeof showSettingsSheet === 'function') {
-        showSettingsSheet();
-        setTimeout(() => {
-          const demoBtn = document.querySelector('[data-demo-start]');
-          if (demoBtn) {
-            demoBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            demoBtn.style.transition = 'box-shadow .3s';
-            demoBtn.style.boxShadow = '0 0 0 4px rgba(184,137,58,.4)';
-            setTimeout(() => { demoBtn.style.boxShadow = ''; }, 1500);
-          }
-        }, 250);
-      }
-    } else if (act === 'settings') {
-      if (typeof showSettingsSheet === 'function') showSettingsSheet();
+// v382: Proaktif action chip injector — Reader Claud her cevap verdiğinde
+// cevabın bağlamına göre alta tek-tık butonlar ekler. Sabit toolbar yerine,
+// 'lead buldum / Sistemler menüsü / Gmail bağla / Onay Kuyruğunda / atayım mı'
+// gibi her cümleye özel chip. Yusuf'un eski Recla UX'i — proaktif, dinamik.
+window.rcInjectProactiveChips = function(bubble) {
+  if (!bubble) return;
+  if (bubble.querySelector('.rc-bub__action-card')) return; // çift inject yok
+  const raw = (bubble.dataset.raw || bubble.textContent || '').trim();
+  if (!raw || raw.length < 6) return;
+  const lower = raw.toLowerCase();
+
+  const actions = []; // {label, kind, fill?, sheet?, special?}
+
+  // 1) Onay sorusu (atayım mı / çıkartayım mı / hazırlayayım mı...) — KLASİK
+  const isApprovalAsk = /[a-zçğıöşü]+(ay[ıi]m|ey[ıi]m|al[ıi]m|el[ıi]m|y[ıi]m|tay[ıi]m|teyim)\s+m[ıiuü]\??/i.test(raw)
+    || /(atay[ıia]y[ıi]m|atayım|atalım|göndereyim|gönderelim|gönder[ıie]?y?i?m|onaylar mısın|onayl[ıia]yor musun|tamam mı|hazır mı|onay bekliyorum|onayını|hemen (atıyorum|gönderiyorum)|bas (yeter|geçer)|onay (gerek|şart)|onayla[mr]?\s*mı|çıkartayım|çekeyim|hazırlayayım|yapayım|edeyim|deneyeyim|deneyim|kurayım|tasarlayayım|açayım|başlatayım|bulayım)/i.test(raw);
+  if (isApprovalAsk) {
+    actions.push({ label: '✓ Evet, başla', kind: 'primary', fill: 'evet, başla' });
+    actions.push({ label: '✏ Revize',     kind: 'secondary', fill: 'revize: ' });
+    actions.push({ label: '✗ İptal',      kind: 'tertiary',  fill: 'iptal' });
+  }
+
+  // 2) Lead bulundu / draft hazır → Onay Kuyruğu + Müşteriler
+  const foundLeads = /\b\d+\s*lead\b|\blead\s+(buldu[mn]?|hazır|bulundu)|draft\s+(hazır|oluşturdum|yazdım)/i.test(raw);
+  const queueReady = /onay\s*kuyruğ|kuyru[ğg]un|bekleyen\s+(batch|mail|draft|taslak)|taslak(lar)?\s+hazır|kuyrukta hazır/i.test(raw);
+  if ((foundLeads || queueReady) && !actions.some(a => a.sheet === 'approvals')) {
+    actions.push({ label: '📤 Onay Kuyruğunu Aç', kind: 'primary', sheet: 'approvals' });
+  }
+  if (foundLeads && !actions.some(a => a.sheet === 'customers')) {
+    actions.push({ label: '👥 Müşterileri Gör', kind: 'secondary', sheet: 'customers' });
+  }
+
+  // 3) Sistemler menüsü / hazır şablonlar / niş preset
+  if (/sistemler menüsü|sistemler ekranı|hazır şablon|hazır niş|niş şablon|preset|fizyoterapist|diş klinik|mali müşavir|emlakçı|düğün organizatör|tavukçu kasap|niş seç/i.test(raw)) {
+    if (!actions.some(a => a.sheet === 'systems')) {
+      actions.push({ label: '🎯 Hazır Niş Şablonları', kind: 'secondary', sheet: 'systems' });
     }
-  });
-});
+  }
+
+  // 4) Gmail bağla / mail kanalı / kanal yok
+  if (/gmail\s+(bağla|kur|yok)|mail\s+kanal[ıi]\s+(yok|kur|bağla|bağlı değil)|kanal\s+bağl|mail kanal[ıi] eks/i.test(raw)) {
+    actions.push({ label: '✉ Gmail Bağla (Ayarlar)', kind: 'primary', sheet: 'settings' });
+  }
+
+  // 5) Sandbox / test modu
+  if (/sandbox|test\s+modu\s*(aç|başlat|kur)?/i.test(raw)) {
+    actions.push({ label: '🧪 Test Modunu Aç', kind: 'secondary', sheet: 'settings-demo' });
+  }
+
+  // 6) API kaynak / Hunter / Gemini / Brave / Google Places
+  if (actions.length === 0 && /api\s+kaynak|hunter|gemini key|brave key|google places key/i.test(raw)) {
+    actions.push({ label: '🔑 API Kaynaklarım', kind: 'secondary', sheet: 'settings' });
+  }
+
+  // 7) Genel "Ayarlar" sözü (fallback)
+  if (actions.length === 0 && /\bayarlar\b|\bayarlardan\b|kurulum/i.test(raw)) {
+    actions.push({ label: '⚙ Ayarları Aç', kind: 'tertiary', sheet: 'settings' });
+  }
+
+  if (actions.length === 0) return;
+
+  const card = document.createElement('div');
+  card.className = 'rc-bub__action-card';
+  card.style.cssText = 'margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line,#e7dccb);animation:rcBubChipsIn .35s ease both';
+
+  const mkBtn = (a) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = a.label;
+    b.style.cssText = a.kind === 'primary'
+      ? 'padding:8px 14px;border-radius:999px;border:none;background:var(--accent,#C85A3A);color:#fff;font-weight:600;font-size:13px;cursor:pointer;box-shadow:0 2px 6px rgba(200,90,58,.25)'
+      : a.kind === 'secondary'
+        ? 'padding:8px 14px;border-radius:999px;border:1px solid var(--gold,#B8893A);background:transparent;color:var(--ink,#1a1714);font-weight:600;font-size:13px;cursor:pointer'
+        : 'padding:8px 14px;border-radius:999px;border:1px solid var(--line,#e7dccb);background:transparent;color:var(--muted,#6e655d);font-size:13px;cursor:pointer';
+    b.addEventListener('click', () => {
+      card.querySelectorAll('button').forEach(x => { x.disabled = true; x.style.opacity = '0.5'; });
+      card.style.opacity = '0.6';
+      if (a.fill) {
+        const inp = document.getElementById('composerInput');
+        const frm = document.getElementById('rc-comp');
+        if (inp && frm) {
+          inp.value = a.fill;
+          setTimeout(() => frm.dispatchEvent(new Event('submit', { cancelable: true })), 60);
+        }
+      } else if (a.sheet) {
+        const fnMap = {
+          approvals: 'showApprovalsSheet',
+          customers: 'showCustomersSheet',
+          settings:  'showSettingsSheet',
+          systems:   'showSystemsSheet',
+        };
+        if (a.sheet === 'settings-demo' && typeof window.showSettingsSheet === 'function') {
+          window.showSettingsSheet();
+          setTimeout(() => {
+            const demoBtn = document.querySelector('[data-demo-start]');
+            if (demoBtn) {
+              demoBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              demoBtn.style.transition = 'box-shadow .35s';
+              demoBtn.style.boxShadow = '0 0 0 4px rgba(184,137,58,.45)';
+              setTimeout(() => { demoBtn.style.boxShadow = ''; }, 1500);
+            }
+          }, 280);
+        } else {
+          const fnName = fnMap[a.sheet];
+          if (fnName && typeof window[fnName] === 'function') window[fnName]();
+        }
+      }
+    });
+    return b;
+  };
+
+  for (const a of actions) card.appendChild(mkBtn(a));
+
+  const contentEl = bubble.querySelector('.rc-bub__content') || bubble;
+  contentEl.appendChild(card);
+};
 
 /* ---------- Onboarding ---------- */
 const onbBody = document.getElementById("onbBody");
@@ -13652,51 +13723,14 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               break;
             case 'done':
               dropProgressPanel(true);
-              // Plan card UX: Reader Claud bir onay sorusu sorduysa (mail/mesaj
-              // önerisi) bubble altına action butonları ekle — eski Recla
-              // tarzı: [✓ Onayla & Gönder] [✏ Revize] [✗ İptal]. Sahip butona
-              // basınca composer'a karşılık gelen metni auto-fill + submit.
+              // v382: Proaktif action chip card — Reader Claud her cevap
+              // verdiğinde cevabın bağlamına göre tek-tık butonlar inject
+              // edilir. 'atayım mı?' tek pattern değil — 'lead buldum',
+              // 'Sistemler menüsünden', 'Gmail bağla', 'Onay Kuyruğunda',
+              // 'Ayarlardan' gibi her cümle proaktif chip uretir.
               try {
-                if (currentAssistantBub) {
-                  const raw = (currentAssistantBub.dataset.raw || currentAssistantBub.textContent || '').trim();
-                  // 1. tekil iyelik soru fiilleri (atayım mı / çıkartayım mı /
-                  // çekeyim mi / hazırlayayım mı / yapayım mı / vs) → onay sorusu.
-                  // Eski dar pattern + geniş regex hibrit.
-                  const isApprovalAsk = /[a-zçğıöşü]+(ay[ıi]m|ey[ıi]m|al[ıi]m|el[ıi]m|y[ıi]m|tay[ıi]m|teyim)\s+m[ıiuü]\??/i.test(raw)
-                    || /(atay[ıia]y[ıi]m|atayım|atalım|göndereyim|gönderelim|gönder[ıie]?y?i?m|onaylar mısın|onayl[ıia]yor musun|tamam mı|hazır mı|onay bekliyorum|onayını|"evet"|hemen (atıyorum|gönderiyorum)|bas (yeter|geçer)|onay (gerek|şart)|onayla[mr]?\s*mı|çıkartayım|çekeyim|hazırlayayım|yapayım|edeyim|deneyeyim|deneyim|kurayım|tasarlayayım|açayım|başlatayım|bulayım)/i.test(raw);
-                  const alreadyHasCard = currentAssistantBub.querySelector('.rc-bub__action-card');
-                  if (isApprovalAsk && !alreadyHasCard) {
-                    const card = document.createElement('div');
-                    card.className = 'rc-bub__action-card';
-                    card.style.cssText = 'margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line,#e7dccb)';
-                    const mkBtn = (label, fillText, kind) => {
-                      const b = document.createElement('button');
-                      b.type = 'button';
-                      b.textContent = label;
-                      b.style.cssText = kind === 'primary'
-                        ? 'padding:8px 14px;border-radius:999px;border:none;background:var(--accent,#C85A3A);color:#fff;font-weight:500;font-size:13px;cursor:pointer'
-                        : kind === 'secondary'
-                          ? 'padding:8px 14px;border-radius:999px;border:1px solid var(--line,#e7dccb);background:transparent;color:var(--ink,#1a1714);font-weight:500;font-size:13px;cursor:pointer'
-                          : 'padding:8px 14px;border-radius:999px;border:1px solid var(--line,#e7dccb);background:transparent;color:var(--muted,#6e655d);font-size:13px;cursor:pointer';
-                      b.addEventListener('click', () => {
-                        const inp = document.getElementById('composerInput');
-                        const frm = document.getElementById('rc-comp');
-                        if (inp && frm) {
-                          inp.value = fillText;
-                          // Disable card buttons (one-shot)
-                          card.querySelectorAll('button').forEach(x => { x.disabled = true; x.style.opacity = '0.5'; });
-                          card.style.opacity = '0.6';
-                          setTimeout(() => frm.dispatchEvent(new Event('submit', { cancelable: true })), 60);
-                        }
-                      });
-                      return b;
-                    };
-                    card.appendChild(mkBtn('✓ Onayla & Gönder', 'evet, at', 'primary'));
-                    card.appendChild(mkBtn('✏ Revize', 'revize: ', 'secondary'));
-                    card.appendChild(mkBtn('✗ İptal', 'iptal', 'tertiary'));
-                    const contentEl = currentAssistantBub.querySelector('.rc-bub__content') || currentAssistantBub;
-                    contentEl.appendChild(card);
-                  }
+                if (currentAssistantBub && typeof window.rcInjectProactiveChips === 'function') {
+                  window.rcInjectProactiveChips(currentAssistantBub);
                 }
               } catch (_) { /* render fail — sessizce geç */ }
               // SAFETY NET — DEVRE DIŞI 2026-06-03 (infinite loop riski).
