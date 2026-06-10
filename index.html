@@ -6104,6 +6104,7 @@ async function showSystemsSheet(){
     { id: 'musavir-saas', market: '💰 Varlık', emoji: '📊', name: 'Mali müşavir SaaS paketi', kind: 'consultant', tone: 'profesyonel', product_name: 'E-fatura entegrasyonu + danışman portalı', package_summary: 'SMMM ofislerine e-fatura otomatik aktarım + müşteri portalı (belge, mesaj, dönem raporu). Kurulum 6.500₺ + aylık 1.500₺/kullanıcı.', segment: 'mali müşavir SMMM', cities: ['İstanbul', 'Ankara', 'İzmir', 'Bursa'] },
     { id: 'emlakci-site', market: '💰 Varlık', emoji: '🏠', name: 'Emlakçı ilan sitesi', kind: 'web', tone: 'samimi', product_name: 'İlan + lead toplama sitesi', package_summary: 'Emlakçılara kendi ilan portallı web sitesi + sahibinden/hürriyetemlak feed + lead form. Tek paket 11.000₺ + aylık 1.250₺.', segment: 'emlakçı', cities: ['İstanbul', 'Bursa', 'Antalya', 'İzmir'] },
     { id: 'eticaret-dropship', market: '💰 Varlık', emoji: '🛒', name: 'E-ticaret dropship danışmanlığı', kind: 'consultant', tone: 'samimi', product_name: 'Shopify kurulum + dropship danışmanlığı', package_summary: 'E-ticaret esnafına Shopify mağaza kurulumu + tedarikçi listesi + ilk 3 ay danışmanlık. Toplam 12.000₺.', segment: 'e-ticaret esnafı', cities: ['İstanbul', 'Ankara', 'İzmir', 'Bursa'] },
+    { id: 'tavukcu-web', market: '💰 Varlık', emoji: '🐔', name: 'Tavukçu/kasap web sitesi (sitesi olmayan)', kind: 'web', tone: 'samimi', product_name: 'Tavukçu + kasap web sitesi paketi', package_summary: 'Tavukçu, kasap ve perakende çiğ et satıcılarına basit + kurumsal web sitesi (her kesim çiğ et: tavuk, kuzu, dana, kurbanlık). Google Haritalar entegrasyonu + WhatsApp sipariş butonu. Tek paket 8.500₺ kurulum + aylık 750₺ bakım. Filtre: sadece web sitesi OLMAYAN işletmelere ulaşır.', segment: 'tavukçu kasap çiğ et perakende', cities: ['İstanbul', 'Bursa', 'Ankara', 'İzmir'], filters: { no_website: true } },
     { id: 'otel-ads', market: '💰 Varlık', emoji: '🏨', name: 'Otel Google Ads kampanyası', kind: 'ads', tone: 'profesyonel', product_name: 'Google + Meta Ads yönetimi', package_summary: 'Butik otel/pansiyonlara aylık Google + Meta Ads kampanya yönetimi + raporlama. Aylık 6.500₺ + reklam bütçesi.', segment: 'butik otel pansiyon', cities: ['Antalya', 'Muğla', 'İzmir', 'İstanbul'] },
     // İlişkiler pazarı
     { id: 'dugun-paket', market: '❤️ İlişkiler', emoji: '💒', name: 'Düğün organizatörü paketi', kind: 'reels', tone: 'samimi', product_name: 'Portfolyo sitesi + Instagram yönetimi', package_summary: 'Düğün organizatörlerine portfolyo web sitesi + Instagram yönetim paketi (haftalık post + Reels). Kurulum 8.500₺ + aylık 4.000₺.', segment: 'düğün organizatörü', cities: ['İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Antalya'] },
@@ -6251,6 +6252,7 @@ async function showSystemsSheet(){
           package_summary: preset.package_summary,
           lead_segment: preset.segment,
           cities: preset.cities,
+          filters: preset.filters || {},
         },
       };
       const newSystems = [...(meta.recla_systems || []), newSystem];
