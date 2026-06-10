@@ -1813,7 +1813,7 @@ async function executeReclaTool(
           console.log(`[recla_draft_reply] Gemini fail → Anthropic fallback (plan: ${ctx.owner.plan})`);
         }
         // 2. yol: Anthropic fallback (üst tier veya Gemini key yok / fail)
-        const draftModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
+        const draftModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-4-6");
         console.log(`[recla_draft_reply] Anthropic ${draftModel} (plan: ${ctx.owner.plan})`);
         const reply = await callClaude({
           model: draftModel,
@@ -2728,7 +2728,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           // Yusuf 2026-06-05: Recla Core ücretsiz akış (Gemini/Sonnet) tüm
           // tier'larda. Opus üst tier için saklı (henüz yok).
           const isPremium = false; // TODO: enterprise/pcs plan eklenince true
-          const chatModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
+          const chatModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-4-6");
           console.log(`[handleChat] Routing chat to model: ${chatModel} (plan: ${owner.plan})`);
 
           // INFRASTRUCTURE CONFIG (Yusuf 2026-06-04 audit sonrası tightened):
@@ -3293,7 +3293,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
         // atlanamaz, ama Claude.ai rahatlığında uzun cevap mümkün).
         // Yusuf 2026-06-05: Recla Core ücretsiz, Opus üst tier'a saklı.
         const isPremium = false;
-        const onboardModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
+        const onboardModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-4-6");
         console.log(`[handleOnboard] Routing onboard to model: ${onboardModel} (plan: ${owner.plan})`);
 
         let collected = "";
@@ -6399,7 +6399,7 @@ Deno.serve(async (req) => {
         `Görev: kısa, doğal bir cevap yaz. Gerekirse [OWNER] etiketi koy.`;
       // Yusuf 2026-06-05: Recla Core ücretsiz akış. Opus üst tier'a saklı.
       const isPremium = false;
-      const replyModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-3-5-sonnet-20241022");
+      const replyModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-4-6");
       console.log(`[replyWebhook] Routing reply webhook to model: ${replyModel} (plan: ${owner.plan})`);
       const content = await callClaude({
         model: replyModel,
