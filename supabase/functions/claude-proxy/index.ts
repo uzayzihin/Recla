@@ -52,6 +52,22 @@ function isSandbox(owner: any): boolean {
   return owner?.meta?.sandbox_mode === true;
 }
 const SANDBOX_MOCK_REPLY = "🧪 Test modu — örnek Reader Claud cevabı. Sahnenin akışını gör, kayıt ve gönderim gerçek değil. Modu kapatmak için Ayarlar → Test modu.";
+
+// v386: tool_result block'larında '_tool_name' field'ı Gemini history
+// converter için lazım (line 161) ama Anthropic API reject ediyor:
+// "messages.X.content.0.tool_result._tool_name: Extra inputs are not permitted"
+// Anthropic'e mesaj göndermeden önce bu field'ı sıyır.
+function sanitizeMessagesForAnthropic(messages: any[]): any[] {
+  return messages.map((m: any) => {
+    if (!m || !Array.isArray(m.content)) return m;
+    const cleanContent = m.content.map((c: any) => {
+      if (!c || c.type !== "tool_result") return c;
+      const { _tool_name, ...rest } = c;
+      return rest;
+    });
+    return { ...m, content: cleanContent };
+  });
+}
 // Owner's v1 stance: "Opus 4.8 every place — Recla should actually sell,
 // not save pennies." MODEL_LIGHT therefore defaults to Opus too; the env
 // var stays as the escape hatch when v2 plan tiers (Pro/BYOB/Business)
@@ -2745,7 +2761,9 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
               ...(liveMetrics ? [{ type: "text", text: liveMetrics }] : []),
             ],
             tools: reclaTools,
-            messages,
+            // v386: '_tool_name' (Gemini converter için ihtiyac duyulan
+            // internal field) Anthropic API reject ediyor. Sanitize et.
+            messages: sanitizeMessagesForAnthropic(messages),
           };
           if (chatModel === "claude-opus-4-8") {
             streamConfig.output_config = { effort: "medium" };
