@@ -5822,7 +5822,22 @@ async function showApprovalsSheet(){
     if (error) { body.innerHTML = `<div class="rc-rep__empty">Hata: ${esc(error.message)}</div>`; return; }
     // Sistem filtresi: aktif sistem'e + legacy NULL'lara ait batch'ler.
     const activeSysIdAQ = window.RECLA?.owner?.meta?.active_system_id || null;
-    const batches = (batchesRaw || []).filter(b => !activeSysIdAQ || !b.system_id || b.system_id === activeSysIdAQ);
+    let batches = (batchesRaw || []).filter(b => !activeSysIdAQ || !b.system_id || b.system_id === activeSysIdAQ);
+
+    // v387: 0-mesaj batch filtresi — Bug A görsel kalıntı temizliği.
+    // Backend send_batch artık 0-mail durumunda batch insert etmiyor,
+    // ama eski boş batch'ler DB'de duruyor. UI'da bunları gizleyelim
+    // (cleanup migration 0042 toplu olarak cancelled'a çekecek).
+    if (batches.length > 0) {
+      const batchIds = batches.map(b => b.id);
+      const { data: msgRows } = await sb.from('messages')
+        .select('batch_id').eq('owner_id', owner.id)
+        .in('batch_id', batchIds).eq('direction', 'out');
+      const msgCountByBatch = (msgRows || []).reduce((acc, m) => {
+        acc[m.batch_id] = (acc[m.batch_id] || 0) + 1; return acc;
+      }, {});
+      batches = batches.filter(b => (msgCountByBatch[b.id] || 0) > 0);
+    }
 
     if (!batches || batches.length === 0) {
       body.innerHTML = `<div class="rc-rep__empty rc-empty">
@@ -8286,13 +8301,22 @@ async function _reclaUpdateApprovalsPill(){
   const bell = document.getElementById('rc-bell');
   const bellCount = document.getElementById('rc-bell-count');
   if (!sb || !owner) return;
-  const { count } = await sb.from('batches')
-    .select('id', { count: 'exact', head: true })
-    .eq('owner_id', owner.id)
-    .eq('status', 'awaiting_approval');
+  // v387: 0-mesaj batch'leri sayma — eskiden boş batch'ler de bell badge'i
+  // tetikliyordu (Bug A). Şimdi awaiting_approval + en az 1 out-message
+  // olan batch'leri count'la.
+  const { data: rawBatches } = await sb.from('batches')
+    .select('id').eq('owner_id', owner.id).eq('status', 'awaiting_approval');
+  let curCount = 0;
+  if (rawBatches && rawBatches.length > 0) {
+    const ids = rawBatches.map(b => b.id);
+    const { data: msgRows } = await sb.from('messages')
+      .select('batch_id').eq('owner_id', owner.id)
+      .in('batch_id', ids).eq('direction', 'out');
+    const nonEmpty = new Set((msgRows || []).map(m => m.batch_id));
+    curCount = rawBatches.filter(b => nonEmpty.has(b.id)).length;
+  }
   // Sayı artışını yakalama → bell'i shake'le + browser notification.
   const prevCount = parseInt(window._reclaLastBatchCount ?? '-1', 10);
-  const curCount = count || 0;
   window._reclaLastBatchCount = curCount;
   // Yeni batch geldi (count arttı) → browser notification göster (tab
   // background'da veya başka pencerede). Permission yoksa sessiz geçer.

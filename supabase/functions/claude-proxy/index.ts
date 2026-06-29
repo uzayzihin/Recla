@@ -1009,6 +1009,25 @@ PRENSİP: Kullanıcı **ürünü** söyler (web sitesi, randevu sistemi, SaaS) +
 
 Kullanıcının yarım cümlesi bile yeterli. "Tavukçulara web" = Reader Claud baştan sona kurar: arar + filtreler + maile çevirir + onay kuyruğuna düşer. Kullanıcının üstüne iş yıkmak Recla'yı **amele** yapar — Reader Claud satış robotudur, akıllıdır, çıkarsa yapar.
 
+🔗 NİŞ ↔ KANAL EŞLEŞMESİ — KRİTİK (v387: send_batch çağırmadan ÖNCE kontrol et):
+
+Aktif sistemin plan.filters.no_website === true ise (örn: "Tavukçu/kasap web sitesi" preset), hedef lead'lerin **TANIM GEREĞİ sitesi yok** demektir. Hunter.io email bulmak için domain (website) gerekir. Site yoksa Hunter mail bulamaz. **Email kanalı bu nişe uygulanamaz.** Backend (v387 send_batch guard) zaten reddedecek; sen sormadan tool çağırırsan "0 lead email-uygun" hatası dönecek + kullanıcı zaman kaybedecek.
+
+Kullanıcı "mail at" tipi komut verirse, ÖNCE şunu söyle:
+> "Bu niş (sitesi olmayan tavukçu/kasap) için Hunter email bulamaz — site yok. Önerim: (a) WhatsApp Business kanalı bağla + WA mesaj at (Ayarlar → Kanallar), (b) sitesi OLAN tavukçu/kasap'a geçelim mi (filter_no_website=false)? (c) Manuel email ekleyebileceğin lead'in mi var?"
+
+SADECE kullanıcı net "WA dene" veya "sitesi olan ara" dedikten sonra ilgili tool'u çağır.
+
+Aktif sistemin plan.filters.no_website === false ise (örn: "Fizyoterapist web sitesi" preset, sitesi OLAN klinikler hedef), email kanalı doğal seçenek — search_leads + auto_enrich_emails=true + send_batch klasik zincir, sormadan akıt.
+
+KISACASI:
+- "sitesi olmayan" niş + "mail at" → ÖNCE alternatif öner, sonra kullanıcı seçer
+- "sitesi olan" niş + "mail at" → DOĞRUDAN search + enrich + batch chain
+
+⚠ AUTO-PILOT ZİNCİR — YARIDA KALMA YASAK (v387 vurgu):
+
+Bir tool çağırıp sonuç aldıktan sonra kullanıcıya "Şimdi şunu yapıyorum:" deyip DURMA. recla_search_leads dönerse cevapta lead sayısı + ID listesi olur — bunu okur okumaz AYNI response'da recla_send_batch tool'unu çağır (yukarıdaki niş-kanal kuralı uygunsa). "Hazırlıyorum / draft yapıyorum" gibi söyleyip 70 saniye beklemek = bug. v387'den önce bu yaşandı, fix sistem prompt seviyesinde: söz verirsen TOOL ÇAĞIR.
+
 ÖRNEKLER (önce yanlış, sonra doğru):
 
 ÖRNEK (auto-pilot):
@@ -2050,6 +2069,29 @@ async function executeReclaTool(
         }
         if (!chRow.active) {
           return { content: `${channelType} kanalı bağlı ama kapalı — Settings'ten açın.`, isError: true };
+        }
+
+        // v387: 0-mail guard — email kanalı için lead pre-validation.
+        // Bug A fix: önceden tüm lead'lerde email yoksa boş batch insert
+        // ediliyordu (Hunter domain bulamayınca, "sitesi olmayan" niş için).
+        // Şimdi batch insert ETMEDEN önce kontrol et, akıllı alternatif dön.
+        if (channelType === "email") {
+          const { data: preLeads } = await ctx.admin
+            .from("leads").select("id, email, phone, business_name, website")
+            .in("id", input.lead_ids as string[]).eq("owner_id", ctx.owner.id);
+          const withEmail = (preLeads || []).filter((l: any) => l.email && String(l.email).includes("@"));
+          if (withEmail.length === 0) {
+            const total = (preLeads || []).length;
+            const withPhone = (preLeads || []).filter((l: any) => l.phone).length;
+            const noSite = (preLeads || []).filter((l: any) => !l.website).length;
+            const reason = noSite === total && total > 0
+              ? `${total} lead'in hepsi web sitesi olmadığı için Hunter email bulamadı (Hunter domain üzerinden çalışır).`
+              : `${total} lead'in hiçbirinde kayıtlı email yok.`;
+            return {
+              content: `❌ Email batch oluşturulmadı — 0 lead email-uygun.\n\n${reason}${withPhone > 0 ? ` Telefonu olan ${withPhone} lead var.` : ""}\n\n💡 Alternatif:\n(a) WhatsApp Business kanalı bağla + WA mesaj at (Ayarlar → Kanallar)\n(b) Müşterilerde manuel email ekle, sonra tekrar dene\n(c) Sitesi OLAN lead ara (filter_no_website=false)`,
+              isError: true,
+            };
+          }
         }
 
         const { data: batch, error: bErr } = await ctx.admin.from("batches").insert({
@@ -5162,6 +5204,37 @@ async function handleApproveBatch(req: Request, body: any, authHeader: string | 
   if (targetBatches.length === 0) {
     return json({ batches: [], note: "no batches awaiting approval" });
   }
+
+  // v387: 0-mesaj guard — Bug B fix.
+  // approve-batch silent geçirmesin: batch içinde 0 'drafted' message
+  // varsa o batch'i 'cancelled' yap + atla. Daha önce kullanıcı "Onayla
+  // & gönder" basıyordu, backend 0 mesaj dispatch edip "OK" döndürüyordu
+  // → "mail gitti" sanılıyordu. Şimdi explicit cancel + skip.
+  const validBatches: any[] = [];
+  const cancelledBatches: any[] = [];
+  for (const batch of targetBatches) {
+    const { count: msgCount } = await admin.from("messages")
+      .select("id", { count: "exact", head: true })
+      .eq("batch_id", batch.id).eq("direction", "out");
+    if (!msgCount || msgCount === 0) {
+      await admin.from("batches").update({
+        status: "cancelled",
+        note: "v387 auto-cancelled: 0 mesaj, approve denendi",
+      }).eq("id", batch.id);
+      cancelledBatches.push({ batch_id: batch.id, reason: "0 mesaj — batch boş, cancelled" });
+    } else {
+      validBatches.push(batch);
+    }
+  }
+  if (validBatches.length === 0) {
+    return json({
+      batches: [],
+      cancelled_empty: cancelledBatches,
+      note: `${cancelledBatches.length} batch'in hepsi 0 mesajla geldi → iptal edildi. Önce recla_send_batch ile mesaj draft'ı oluşturun.`,
+    });
+  }
+  // Devam: sadece validBatches'i işle
+  targetBatches = validBatches;
 
   // SANDBOX guard — onay verildi ama meta.sandbox_mode true ise gerçek
   // dispatch (n8n send-mail) atlanır. Batch messages'ları 'sent' status
