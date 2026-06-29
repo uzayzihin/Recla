@@ -4198,7 +4198,7 @@ async function showReportsSheet(rangeDays){
     sysFilter(sb.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("direction", "out").gte("created_at", weekAgo)),
     sysFilter(sb.from("batches").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("status", "awaiting_approval")),
     sysFilter(sb.from("messages").select("channel_id, channels(identifier, type)").eq("owner_id", owner.id).eq("direction", "out")),
-    sysFilter(sb.from("messages").select("direction, created_at, status, content, leads(business_name)").eq("owner_id", owner.id).gte("created_at", weekAgo).order("created_at", { ascending: false }).limit(2000)),
+    sysFilter(sb.from("messages").select("direction, created_at, status, content, leads!lead_id(business_name)").eq("owner_id", owner.id).gte("created_at", weekAgo).order("created_at", { ascending: false }).limit(2000)),
     // Reader Claud aktivitesi: son DAYS gün içinde çağırdığı tool'lar.
     // (chat_messages owner-bazlı, sistem filtresi yok — Reader Claud aktivitesi tüm sistemler)
     sb.from("chat_messages").select("tool_use, created_at").eq("owner_id", owner.id).not("tool_use", "is", null).gte("created_at", weekAgo).limit(2000),
@@ -5881,7 +5881,7 @@ async function showApprovalsSheet(){
     const _rcRelTime = window._rcRelTime;
     const batchHtml = await Promise.all(batches.map(async (b) => {
       const { data: msgs } = await sb.from("messages")
-        .select("id, content, direction, created_at, leads(id, business_name, segment, district, phone, email, score, status, updated_at)")
+        .select("id, content, direction, created_at, leads!lead_id(id, business_name, segment, district, phone, email, score, status, updated_at)")
         .eq("batch_id", b.id)
         .eq("direction", "out")
         .limit(50);
@@ -12011,7 +12011,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       const [sessRes, msgRes] = await Promise.all([
         R.supabase.from('chat_sessions').select('id, title, updated_at, created_at')
           .eq('owner_id', R.owner.id).order('updated_at', { ascending: false }).limit(8),
-        R.supabase.from('messages').select('lead_id, created_at, leads(business_name)')
+        R.supabase.from('messages').select('lead_id, created_at, leads!lead_id(business_name)')
           .eq('owner_id', R.owner.id).not('lead_id', 'is', null)
           .order('created_at', { ascending: false }).limit(50),
       ]);
