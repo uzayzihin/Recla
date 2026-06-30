@@ -2667,19 +2667,28 @@ const i18n = {
     catalogTitle:"Katalog", settingsTitle:"Ayarlar", catAdd:"+ Hizmet ekle",
     onb:{
       step:(i,n)=>`${i} / ${n}`,
-      eyebrow:["Kuruluyor","Kuruluyor","Kuruluyor","Son adım"],
-      titles:["Hangi hizmetleri sunuyorsun?","Kimi hedefliyoruz?","Hangi şehirde çalışıyorsun?","Robot hangi kanallardan ulaşsın?"],
-      subs:["En az 3 tane seç. Robot bunlarla tanışacak.","Bir cümleyle yaz ya da hazır seçeneklerden birini al.","Robot bu bölgedeki işletmelere ulaşacak.","Şimdi kapalı olanları sonradan ayarlardan açabilirsin."],
+      eyebrow:["Kuruluyor","Kuruluyor","Kuruluyor","Satış DNA'n","Son adım"],
+      titles:["Hangi hizmetleri sunuyorsun?","Kimi hedefliyoruz?","Hangi şehirde çalışıyorsun?","Senin satış formülün ne?","Robot hangi kanallardan ulaşsın?"],
+      subs:["En az 3 tane seç. Robot bunlarla tanışacak.","Bir cümleyle yaz ya da hazır seçeneklerden birini al.","Robot bu bölgedeki işletmelere ulaşacak.","Reader Claud her mail'i bu DNA'ya göre yazar. Yapay zeka kokmaz, generic değildir.","Şimdi kapalı olanları sonradan ayarlardan açabilirsin."],
       services:["Web sitesi","Reklam yönetimi","Instagram","İçerik","Video / Reel","SEO","WhatsApp setup","Analitik"],
       audiencePh:"Örn: İstanbul'daki tavukçular",
       audienceSugg:["İstanbul'daki tavukçular","Lokanta / fast-food zincirleri","Yerel butik markalar"],
       cityPh:"Şehir / ilçe",
+      uspLabel:"Tek cümleyle USP'n (rakipten farkın ne?)",
+      uspPh:"Örn: 'AI satış robotu — gece-gündüz lead bulup mail atar'",
+      priceLabel:"Fiyat aralığın",
+      pricePh:"Örn: 'Aylık 4500₺' / 'Tek seferlik 25.000₺'",
+      proofLabel:"Bir müşteri başarın (somut + sayı)",
+      proofPh:"Örn: 'Aydın'ın tavukçusu 3 ayda 30 yeni müşteri'",
+      objectionLabel:"En sık duyduğun 'ama...' itirazı",
+      objectionPh:"Örn: 'AI mi yazıyor', 'fiyat yüksek', 'zamanım yok'",
       channels:[{k:"whatsapp",t:"WhatsApp",m:"Mesaj ve randevu için"},{k:"instagram",t:"Instagram",m:"DM ile yumuşak temas"},{k:"email",t:"E-posta",m:"Toplu bültenler ve takip"}],
-      cta:["Devam","Devam","Devam","Reader Claud'u kur"],
-      hint:["","","",""],
+      cta:["Devam","Devam","Devam","Devam","Reader Claud'u kur"],
+      hint:["","","","",""],
       pickMore:"En az 3 hizmet seç",
       typeAudience:"Hedefini yazmaya başla",
       cityNeeded:"Şehir gir",
+      uspNeeded:"USP'n için en az 1 cümle gerek — Reader Claud'un yakıtı bu",
       pickChannel:"En az bir kanal aç",
     },
     chat:{
@@ -2738,19 +2747,28 @@ const i18n = {
     catalogTitle:"Catalog", settingsTitle:"Settings", catAdd:"+ Add service",
     onb:{
       step:(i,n)=>`${i} / ${n}`,
-      eyebrow:["Setup","Setup","Setup","Last step"],
-      titles:["What do you offer?","Who are we reaching?","Which city?","Which channels?"],
-      subs:["Pick at least 3. The robot learns from these.","One line or grab a suggestion.","Robot reaches businesses in this area.","Closed ones can be opened later in Settings."],
+      eyebrow:["Setup","Setup","Setup","Sales DNA","Last step"],
+      titles:["What do you offer?","Who are we reaching?","Which city?","Your sales formula?","Which channels?"],
+      subs:["Pick at least 3. The robot learns from these.","One line or grab a suggestion.","Robot reaches businesses in this area.","Reader Claud writes every mail with this DNA. No generic AI replies.","Closed ones can be opened later in Settings."],
       services:["Haircut","Hair color","Blow-dry","Manicure","Brow shaping","Hair care","Ombre","Keratin"],
       audiencePh:"e.g. women 25-45",
       audienceSugg:["Women 25-45","Nearby office workers","Pre-wedding & events"],
       cityPh:"City / district",
+      uspLabel:"Your USP in one sentence",
+      uspPh:"e.g. 'AI sales robot — finds leads + mails 24/7'",
+      priceLabel:"Your price range",
+      pricePh:"e.g. '$49/mo' or '$2500 one-off'",
+      proofLabel:"One concrete customer win (numbers)",
+      proofPh:"e.g. 'Aydin chicken shop — 30 new customers in 3 months'",
+      objectionLabel:"Most common 'but...' objection",
+      objectionPh:"e.g. 'Is it AI?', 'Price too high', 'No time'",
       channels:[{k:"whatsapp",t:"WhatsApp",m:"Messages and bookings"},{k:"instagram",t:"Instagram",m:"Gentle DM outreach"},{k:"email",t:"Email",m:"Newsletters and follow-ups"}],
-      cta:["Continue","Continue","Continue","Set up Reader Claud"],
-      hint:["","","",""],
+      cta:["Continue","Continue","Continue","Continue","Set up Reader Claud"],
+      hint:["","","","",""],
       pickMore:"Pick at least 3",
       typeAudience:"Type a target",
       cityNeeded:"Add a city",
+      uspNeeded:"USP needs at least 1 sentence — Reader Claud's fuel",
       pickChannel:"Enable one channel",
     },
     chat:{
@@ -2810,7 +2828,7 @@ const defaultState = {
   lang: "tr",
   onboarded: false,
   onbStep: 0,
-  onb: { services: [], audience: "", city: CONFIG.CITY, channels: { ...CONFIG.CHANNELS } },
+  onb: { services: [], audience: "", city: CONFIG.CITY, channels: { ...CONFIG.CHANNELS }, salesProfile: { usp: "", price: "", proof: "", objection: "" } },
   robotActive: CONFIG.ROBOT_ACTIVE,
   approvalQueue: CONFIG.APPROVAL_QUEUE,
   channels: { ...CONFIG.CHANNELS },
@@ -3349,8 +3367,8 @@ const onbSub = document.getElementById("onbSub");
 function renderOnboardingStep(){
   const lang = t();
   const i = S.onbStep;
-  onbProgress.style.width = `${((i+1)/4)*100}%`;
-  onbStepLabel.textContent = lang.onb.step(i+1, 4);
+  onbProgress.style.width = `${((i+1)/5)*100}%`;
+  onbStepLabel.textContent = lang.onb.step(i+1, 5);
   onbEyebrow.textContent = lang.onb.eyebrow[i];
   onbTitle.textContent = lang.onb.titles[i];
   onbSub.textContent = lang.onb.subs[i];
@@ -3399,6 +3417,27 @@ function renderOnboardingStep(){
     onbBody.appendChild(field);
   }
   if(i === 3){
+    // v388: Satış DNA — Reader Claud her mail'i bu yakıtla yazar
+    const sp = S.onb.salesProfile = S.onb.salesProfile || { usp:"", price:"", proof:"", objection:"" };
+    const mkField = (labelText, phText, key, isTextarea) => {
+      const wrap = el("div"); wrap.style.cssText = "margin-bottom:14px;";
+      const lab = el("div"); lab.textContent = labelText;
+      lab.style.cssText = "font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink,#1d1410);";
+      const input = el(isTextarea ? "textarea" : "input");
+      input.placeholder = phText;
+      input.value = sp[key] || "";
+      input.style.cssText = "width:100%;padding:11px 13px;border:1px solid rgba(0,0,0,.12);border-radius:10px;font:inherit;background:#fff;box-sizing:border-box;";
+      if(isTextarea){ input.rows = 2; input.style.resize = "vertical"; input.style.minHeight = "52px"; }
+      input.oninput = () => { sp[key] = input.value; validateOnb(); };
+      wrap.append(lab, input);
+      return wrap;
+    };
+    onbBody.appendChild(mkField(lang.onb.uspLabel, lang.onb.uspPh, "usp", true));
+    onbBody.appendChild(mkField(lang.onb.priceLabel, lang.onb.pricePh, "price", false));
+    onbBody.appendChild(mkField(lang.onb.proofLabel, lang.onb.proofPh, "proof", true));
+    onbBody.appendChild(mkField(lang.onb.objectionLabel, lang.onb.objectionPh, "objection", false));
+  }
+  if(i === 4){
     const list = el("div", "chan-list");
     lang.onb.channels.forEach(ch => {
       const row = el("div", `chan chan--${ch.k === "whatsapp" ? "wa" : ch.k === "instagram" ? "ig" : "em"}`);
@@ -3429,14 +3468,20 @@ function validateOnb(){
   if(i === 0){ ok = S.onb.services.length >= 3; hint = ok ? "" : lang.onb.pickMore; }
   if(i === 1){ ok = (S.onb.audience || "").trim().length >= 4; hint = ok ? "" : lang.onb.typeAudience; }
   if(i === 2){ ok = (S.onb.city || "").trim().length >= 2; hint = ok ? "" : lang.onb.cityNeeded; }
-  if(i === 3){ ok = Object.values(S.onb.channels).some(v => v === "connected"); hint = ok ? "" : lang.onb.pickChannel; }
+  if(i === 3){
+    // v388: USP zorunlu (Reader Claud yakıtı). price/proof/objection opsiyonel ama kuvvetle önerilir.
+    const sp = S.onb.salesProfile || {};
+    ok = (sp.usp || "").trim().length >= 8;
+    hint = ok ? "" : lang.onb.uspNeeded;
+  }
+  if(i === 4){ ok = Object.values(S.onb.channels).some(v => v === "connected"); hint = ok ? "" : lang.onb.pickChannel; }
   onbCta.disabled = !ok;
   onbHint.textContent = hint;
 }
 
 onbCta.addEventListener("click", () => {
   if(onbCta.disabled) return;
-  if(S.onbStep < 3){
+  if(S.onbStep < 4){
     S.onbStep++;
     saveState();
     renderOnboardingStep();
@@ -3445,11 +3490,35 @@ onbCta.addEventListener("click", () => {
   }
 });
 
-function finishOnboarding(){
+async function finishOnboarding(){
   S.channels = { ...S.onb.channels };
   S.city = S.onb.city;
   S.onboarded = true;
   saveState();
+  // v388: owners.sales_profile + city + icp DB'ye yaz. Reader Claud bunu mail
+  // draft'larında inject edecek. Hata olursa sessizce devam (offline mode).
+  try {
+    const sb = (typeof getSb === "function") ? getSb() : null;
+    const owner = window.RECLA?.owner;
+    if (sb && owner?.id) {
+      const sp = S.onb.salesProfile || {};
+      const update = {
+        sales_profile: {
+          usp: (sp.usp || "").trim(),
+          price: (sp.price || "").trim(),
+          social_proof: (sp.proof || "").trim(),
+          common_objection: (sp.objection || "").trim(),
+          captured_at: new Date().toISOString(),
+        },
+      };
+      // icp/city boşsa onboarding'den doldur (ileri akışta Reader Claud okur)
+      if (!owner.icp && S.onb.audience) update.icp = S.onb.audience.trim();
+      if (!owner.city && S.onb.city) update.city = S.onb.city.trim();
+      await sb.from('owners').update(update).eq('id', owner.id);
+      // RECLA cache'i de güncelle (sayfa reload olmadan Reader Claud kullansın)
+      Object.assign(owner, update);
+    }
+  } catch (_) { /* offline veya RLS hatası — sessizce geç, state localStorage'da kayıtlı */ }
   // Intro splash kaldırıldı — landing doğrudan hero. Direkt home'a geç.
   showScreen("home");
 }

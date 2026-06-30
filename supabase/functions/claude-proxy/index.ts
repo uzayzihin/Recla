@@ -689,6 +689,18 @@ function ownerSystemBlock(owner: any) {
   const ctaLine = salesCta
     ? `\nSATIŞ CTA (HER mailin/mesajın SON satırına ekle, mutlaka): ${salesCta}`
     : `\nSATIŞ CTA: YOK — Settings'ten WhatsApp bağla veya meta.sales_cta yapıştır, yoksa mailler dönüş kanalsız.`;
+  // v388: Profesyonel Satış DNA — onboarding'de toplanan owner.sales_profile.
+  // Reader Claud her mail'de USP/fiyat/sosyal proof/itiraz cevabını DOĞAL
+  // şekilde örer; generic AI mail değil, kullanıcının kendi sesinden yazar.
+  const sp = owner?.sales_profile || {};
+  const dnaParts: string[] = [];
+  if (sp.usp && String(sp.usp).trim()) dnaParts.push(`USP (rakipten farkı): ${String(sp.usp).trim().slice(0, 300)}`);
+  if (sp.price && String(sp.price).trim()) dnaParts.push(`Fiyat aralığı (mailde geçirilebilir): ${String(sp.price).trim().slice(0, 200)}`);
+  if (sp.social_proof && String(sp.social_proof).trim()) dnaParts.push(`Somut müşteri başarısı (mail'de tek cümleyle paylaş): ${String(sp.social_proof).trim().slice(0, 300)}`);
+  if (sp.common_objection && String(sp.common_objection).trim()) dnaParts.push(`En sık itiraz ("ama..."): ${String(sp.common_objection).trim().slice(0, 200)} — mail'de SUSMA, mümkünse PS satırında erken yan komi (örn: bir cümleyle çürüt).`);
+  const dnaBlock = dnaParts.length > 0
+    ? `\n\n━━━ SATIŞ DNA'sı (KRİTİK — her mail/mesaj bu DNA'ya göre yazılır) ━━━\n${dnaParts.map(p => `· ${p}`).join("\n")}\n· Generic/AI kokan cümleler YASAK. Cümleleri kullanıcının kendi ağzından çıkmış gibi yaz. "Ürünümüz", "hizmetimiz", "çözüm sunuyoruz" YASAK — ürünün adını + somut faydayı kullan.`
+    : `\n\n━━━ SATIŞ DNA'sı ━━━\n· Henüz boş. Reader Claud bu kullanıcıyı tanıyamıyor; mail'ler generic kalır. Onboarding tamamlanmazsa Müşterilerden gerçek satış geri çağrısı zayıf olur.`;
   return `Kullanıcı işletme: ${owner.business_name}
 ÜRÜN ADI (hitapta bunu kullan): ${productName}
 Şehir: ${effCities ?? "—"}
@@ -697,7 +709,7 @@ Sattığı paket: ${effPackage ?? "—"}
 Tercih ettiği ton: ${effTone ?? "samimi"}
 Plan: ${plan} (free=email, pro=+instagram, business=+whatsapp)
 Kanal durumu: ${channelsLine(owner)}${photoLine}${ctaLine}
-Dil: ${owner.language ?? "tr"}${prefLines.join("")}`;
+Dil: ${owner.language ?? "tr"}${prefLines.join("")}${dnaBlock}`;
 }
 
 // Owner için satış CTA çıkarıcı — tek kaynak. Üç adım önceliği:
@@ -1349,6 +1361,7 @@ const reclaTools: any[] = [
         filter_min_rating:     { type: "number",  description: "Min Google Places puanı (4.0 vb)", default: 0 },
         filter_min_reviews:    { type: "integer", description: "Min Google yorumu sayısı", default: 0 },
         auto_enrich_emails:    { type: "boolean", description: "True ise lead bulduktan sonra DAHİL Hunter.io ile mail enrichment yapar (sadece website'i olanlar). Ayrı recla_enrich_emails çağırma gerek yok. Hunter quota harcar — kullanıcının onayı varsa kullan.", default: false },
+        min_sales_score:       { type: "integer", description: "v388: Qualification skoru filtresi (0-100). Sadece bu skorun ÜZERİNDE olan lead'ler 'top' listesinde gösterilir + recla_send_batch'e önerilir. Default 70 = sadece gerçek satış potansiyeli yüksek lead'ler. Daha geniş ağ için 50 dene; testte 0 ver. DB'ye hepsi yazılır (analytics için), filter sadece liste sunumunu daraltır.", default: 70 },
       },
       required: ["segment", "city"],
     },
@@ -1627,6 +1640,12 @@ async function executeReclaTool(
         const filterMinRating = typeof input.filter_min_rating === "number" ? input.filter_min_rating : 0;
         const filterMinReviews = typeof input.filter_min_reviews === "number" ? input.filter_min_reviews : 0;
         const autoEnrichEmails = input.auto_enrich_emails === true;
+        // v388: Qualification skoru filtresi (default 70 = sales-ready). Aşağıdaki
+        // top listesi + auto-recommend bunun ÜZERINDE olanlarla sınırlı. DB'ye
+        // hepsi yazılır (analytics + recla_get_leads içeride).
+        const minSalesScore = typeof input.min_sales_score === "number"
+          ? Math.max(0, Math.min(100, Math.floor(input.min_sales_score)))
+          : 70;
         if (!segment) return { content: "segment (örn 'tavukçu', 'kuaför') gerekli", isError: true };
 
         const textQuery = city ? `${segment} ${city}` : segment;
@@ -1707,6 +1726,11 @@ async function executeReclaTool(
             raw: p,
             segment,
             score,
+            // v388: sales_score = aynı 0-100 heuristic. score legacy alan, sales_score
+            // v388 qualification metriği. Şu an aynı; ileride sales_score
+            // owner.sales_profile DNA'sı ile dinamik ağırlık alacak (örn: DNA'da
+            // "fiyat yüksek" itirazı → fiyat hassas ICP'ler için ekstra +10).
+            sales_score: score,
             score_reasoning: reasoning,
             status: "discovered" as const,
           };
@@ -1732,10 +1756,15 @@ async function executeReclaTool(
         const { data: upserted, error: upsertErr } = await ctx.admin
           .from("leads")
           .upsert(filteredRows, { onConflict: "owner_id,place_id" })
-          .select("id, business_name, score, district, phone, website, email");
+          .select("id, business_name, score, sales_score, district, phone, website, email");
         if (upsertErr) return { content: `leads upsert failed: ${upsertErr.message}`, isError: true };
 
-        const sorted = (upserted ?? []).slice().sort((a: any, b: any) => (b.score ?? 0) - (a.score ?? 0));
+        // v388: min_sales_score altındakileri DB'ye yazdık (analytics için) ama
+        // sıralama + öneri listesinden çıkar. Reader Claud aşağıdaki sorted
+        // listesini kullanarak send_batch öneriyor; düşük skorlular oraya girmesin.
+        const allSorted = (upserted ?? []).slice().sort((a: any, b: any) => (b.sales_score ?? b.score ?? 0) - (a.sales_score ?? a.score ?? 0));
+        const sorted = allSorted.filter((l: any) => (l.sales_score ?? l.score ?? 0) >= minSalesScore);
+        const droppedBelowScore = allSorted.length - sorted.length;
 
         // OTOMATIK Hunter.io mail enrichment — auto_enrich_emails=true ise
         // tool içinde paralel Hunter call'ları tetiklenir. Reader Claud
@@ -1780,16 +1809,32 @@ async function executeReclaTool(
         }
 
         const top = sorted.slice(0, 5).map((l: any, i: number) =>
-          `${i + 1}. ${l.business_name} · skor ${l.score} · ${l.district ?? "—"} · ${l.phone ?? "tel yok"} · ${l.email ?? "mail yok"}${l.website ? "" : " · 🌐 sitesi YOK"}`
+          `${i + 1}. ${l.business_name} · 🎯${l.sales_score ?? l.score} · ${l.district ?? "—"} · ${l.phone ?? "tel yok"} · ${l.email ?? "mail yok"}${l.website ? "" : " · 🌐 sitesi YOK"}`
         ).join("\n");
+
+        // v388: Skor altı eleme + DB'ye yazılan toplam ayrı belirt — Reader Claud
+        // kullanıcıya net özet sunabilsin ("70 lead bulundu, 12'si satışa hazır").
+        const droppedNote = droppedBelowScore > 0
+          ? `\n(${droppedBelowScore} lead skor ≥${minSalesScore} kriterini geçemedi, DB'ye yine yazıldı — Müşterilerden filtreyle bakılabilir.)`
+          : "";
 
         // SONRAKİ ADIM JSON — Reader Claud auto-pilot için netleştirilmiş.
         // recla_send_batch çağrısının PARAMETRELERİ doğrudan kopyalanabilir
         // hale getiriliyor (audit 2026-06-04: Reader Claud lead_ids üretemiyordu).
         const top5Ids = sorted.slice(0, 5).map((l: any) => l.id);
         const top5MailReady = sorted.slice(0, 5).filter((l: any) => l.email).map((l: any) => l.id);
+
+        if (sorted.length === 0) {
+          // v388: Skor eşiği hiçbir lead geçirmedi. Reader Claud kullanıcıya
+          // anlat — ya eşiği düşür ya sorgu değiştir, ASLA boş batch denemesi.
+          return {
+            content: `Tarama tamamlandı: "${textQuery}" için ${places.length} ham sonuç, ${filteredRows.length} DB'ye yazıldı; AMA hiçbiri qualification eşiğini (skor ≥${minSalesScore}) geçemedi.\n\nÖneriler:\n· Daha geniş ağ → min_sales_score=50 ile tekrar dene (riskli lead'ler de gelir).\n· Şehir veya segment'i daralt (mevcut sonuçlar zayıf rating/sitesi var/telefonsuz olabilir).\n· Müşterilerden manuel olarak bu liste içinden seç (status='discovered' filtresi).`,
+            isError: false,
+          };
+        }
+
         return {
-          content: `Tarama tamamlandı: "${textQuery}" için ${places.length} sonuç, ${rows.length - filteredRows.length > 0 ? `${rows.length - filteredRows.length} filtre eledi, ` : ""}${sorted.length} lead kaydedildi.\n\nEn yüksek skorlu 5:\n${top}${enrichSummary}\n\n👉 SONRAKİ ADIM (kullanıcıya sormadan ÇAĞIR):\nrecla_send_batch({"channel": "email", "lead_ids": ${JSON.stringify(top5MailReady.length > 0 ? top5MailReady : top5Ids)}})\nDraft kuyruğa düşer, kullanıcı onaylar.`,
+          content: `Tarama tamamlandı: "${textQuery}" için ${places.length} ham sonuç, ${rows.length - filteredRows.length > 0 ? `${rows.length - filteredRows.length} filtre eledi, ` : ""}${sorted.length} lead satışa hazır (skor ≥${minSalesScore}).${droppedNote}\n\nEn yüksek 5 kalifiye:\n${top}${enrichSummary}\n\n👉 SONRAKİ ADIM (kullanıcıya sormadan ÇAĞIR):\nrecla_send_batch({"channel": "email", "lead_ids": ${JSON.stringify(top5MailReady.length > 0 ? top5MailReady : top5Ids)}})\nDraft kuyruğa düşer, kullanıcı onaylar.`,
           isError: false,
         };
       }
@@ -2106,15 +2151,48 @@ async function executeReclaTool(
           (input.lead_ids as string[]).map((id) => ({ batch_id: batch.id, lead_id: id })),
         );
 
-        // Channel-specific draft prompt. Email needs Subject + 2-3 paragraf;
-        // WhatsApp/Instagram are short and conversational.
-        const emailDraftSystem = `Sen Recla'sın — bir lead'e açılış email yazıyorsun.
-ZORUNLU FORMAT:
-Subject: <kısa, ürüne dair, klikbait değil>
+        // v388: Direct response email — profesyonel satış copy. Generic AI mail
+        // değil, kullanıcının kendi DNA'sından (owner.sales_profile) yazılmış
+        // gibi okunan, kısa, somut, CTA'lı satış maili. ownerSystemBlock zaten
+        // DNA'yı inject ediyor; aşağıdaki sıkı format kuralları template'i.
+        const emailDraftSystem = `Sen Recla'sın — bir lead'e açılış SATIŞ mail'i yazıyorsun. Tanıtım yok, satış var.
 
-<2-3 kısa paragraf gövde, Türkçe, profesyonel "siz" dili, 80-150 kelime>
+ZORUNLU FORMAT (sıkı, sapma yok):
 
-Spam tetikleyiciler ("indirim!", "kaçırmayın") yok. Sonunda yumuşak call-to-action (telefonla aramak / cevap beklemek).`;
+Subject: <6-10 kelime · lead'in işletme adı veya lokasyonu mutlaka geçer · merak uyandırır, klikbait değil · "Çekmeköy tavukçunuz için hızlı bir fikir" gibi>
+
+<paragraf 1 — 1-2 cümle · lead'e SPESIFIK gözlem (Maps verisi: business_name, district, rating, no_website) · "İstanbul'da" gibi muğlak başlangıç YOK · ilk 12 kelimede ne gördüğünü/neden yazdığını net söyle>
+
+<paragraf 2 — 2-3 cümle · sorun → çözüm + DNA'daki sosyal proof (varsa) tek cümle ile · "Aydın'ın tavukçusu 3 ayda 30 müşteri" gibi somut sayı · fiyat varsa (DNA'da) bir kez geçir, paragraflara dağıtma>
+
+<paragraf 3 — 1 cümle CTA · somut + zaman önerir · "yarın 14:30 — 10dk WA?" veya "bu hafta Çar/Per 11:00-12:00 arası 15dk video?" formatı · "müsait olduğunuz zaman" YASAK · DNA'da WA/Calendly varsa o link>
+
+PS: <opsiyonel · DNA'daki "common_objection" cevabı tek cümle · veya küçük bir bonus (örn: "ilk ay deneme indirimi yok ama setup ücretsiz") · yoksa PS yazma>
+
+━━ SIKICA YASAK KELİMELER (görürsen draft tek başına çöptür) ━━
+"AI", "yapay zeka", "robot", "otomasyon", "platform", "çözüm sunuyoruz", "değer katıyoruz", "size özel", "ürünümüz/hizmetimiz" (ürünün adını kullan), "kaçırmayın", "ÖZEL TEKLİF", "ACELE EDİN", "%X İNDİRİM", emoji 1'den fazla.
+
+━━ TON ━━
+owner.tone neyse o (samimi/profesyonel/ısrarcı değil/resmi). Türkçe doğal akıcı, "siz" dili. "Sayın yetkili" gibi şablon yok — direkt lead adıyla başla. Karar verici dilinde yaz (gatekeeper'a değil owner/manager'a).
+
+━━ KELİME KAPASİTESİ ━━
+Subject hariç gövde + PS toplam 80-130 kelime maks. Daha uzun = okunmaz = atlanır.
+
+━━ KOPYALANACAK ÖRNEK (kalıbı yakala, içeriği değil) ━━
+Subject: Çekmeköy tavukçunuz için hızlı bir fikir
+
+Selam Yıldız Tavukçu,
+
+Maps'te Çekmeköy şubenize baktım — sitenizin olmadığını gördüm. "Çekmeköy tavukçu" araması ayda 1.200 sefer geliyor ama sizi hiçbiri bulamıyor; bütün trafik 3-4 rakibe gidiyor.
+
+Aydın'ın tavukçusu da 3 ay önce aynı durumdaydı. Site + Maps + WhatsApp setup'ı kurduk, şimdi haftada 5-7 yeni sipariş alıyor. Bizim paket aylık 4.500₺ — kurulum + ilk ay reklam dahil.
+
+Yarın 14:30, 10dk WA görüşmesi uygun mu? Veya size daha kolay bir saat söyleyin, ayarlayalım.
+
+PS: "AI mı yazıyor" diye düşünebilirsin — hayır, bu maili Aydın gibi gerçek müşterilerle çalıştığımız için yazabiliyoruz, ezberden değil.
+
+━━ ŞİMDİ ━━
+Sadece mail metnini döndür (Subject: ile başlat). Açıklama, başlık, yorum YOK.`;
         const draftSys = channelType === "email" ? emailDraftSystem : draftSystem;
         const channelLabel = channelType === "email" ? "email"
           : channelType === "instagram" ? "Instagram DM" : "WhatsApp";
