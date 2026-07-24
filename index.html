@@ -1719,6 +1719,15 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-aq__cost-chip{display:inline-block;background:color-mix(in srgb,#c0392b 12%,transparent);color:#c0392b;border:1px solid #c0392b;font:700 10.5px/1 'Inter',sans-serif;padding:2px 7px;border-radius:99px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 #rc-drawer-sheet .rc-aq__cost-chip--free{background:color-mix(in srgb,#1d6b3a 12%,transparent);color:#1d6b3a;border-color:#1d6b3a}
 #rc-drawer-sheet .rc-aq__photo-chip{display:inline-block;background:color-mix(in srgb,var(--gold,#B8893A) 14%,transparent);color:var(--ink);border:1px solid var(--gold,#B8893A);font:600 10.5px/1 'Inter',sans-serif;padding:2px 7px;border-radius:99px;letter-spacing:.02em}
+/* v390: sales_score badge — batch header (Ø) + lead-level (🎯). Renk = kalite:
+   hot 80+ yeşil (satışa hazır), warm 60-79 amber (marjinal), dim <60 soluk
+   (Reader Claud'a tekrar ettirmeye değer). Migration henüz uygulanmadıysa
+   sales_score NULL → chip render edilmez, graceful degrade. */
+#rc-drawer-sheet .rc-aq__score{display:inline-block;font:700 10.5px/1 'Inter',sans-serif;padding:2px 7px;border-radius:99px;letter-spacing:.02em;font-variant-numeric:tabular-nums;margin-left:6px;vertical-align:middle}
+#rc-drawer-sheet .rc-aq__score--hot{background:color-mix(in srgb,#1d6b3a 14%,transparent);color:#1d6b3a;border:1px solid #1d6b3a}
+#rc-drawer-sheet .rc-aq__score--warm{background:color-mix(in srgb,#b8893a 14%,transparent);color:#8a6420;border:1px solid #b8893a}
+#rc-drawer-sheet .rc-aq__score--dim{background:color-mix(in srgb,var(--muted,#8a7a70) 10%,transparent);color:var(--muted,#8a7a70);border:1px solid color-mix(in srgb,var(--muted,#8a7a70) 40%,transparent);opacity:.75}
+#rc-drawer-sheet .rc-aq__score--avg{font-size:11.5px;padding:3px 9px}
 #rc-drawer-sheet .rc-aq__msgs{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 #rc-drawer-sheet .rc-aq__batch-tools{display:flex;justify-content:flex-end;margin-bottom:6px}
 #rc-drawer-sheet .rc-aq__msg{padding:8px 10px;background:var(--surface);border-left:2px solid var(--hairline-2);border-radius:6px}
@@ -5948,15 +5957,28 @@ async function showApprovalsSheet(){
 
     // Each batch → fetch its messages (all, kullanıcı her birini düzenleyebilir).
     const _rcRelTime = window._rcRelTime;
-    const batchHtml = await Promise.all(batches.map(async (b) => {
+    // v390: sales_score chip helper — 80+ yeşil, 60-79 amber, <60 soluk.
+    // Skor yoksa (migration henüz uygulanmadıysa veya lead eski) chip'i hiç
+    // gösterme; graceful degrade.
+    const scoreChip = (s) => {
+      if (typeof s !== 'number' || Number.isNaN(s)) return '';
+      const cls = s >= 80 ? 'rc-aq__score--hot' : s >= 60 ? 'rc-aq__score--warm' : 'rc-aq__score--dim';
+      return `<span class="rc-aq__score ${cls}" title="Satış skoru (0-100): rating + reviews + sitesi yok + telefon + email sinyalleri">🎯 ${s}</span>`;
+    };
+    // v390: batch avg score - {html, avgScore} listesi topla, sonra Ø yüksekten alta sırala.
+    const batchData = await Promise.all(batches.map(async (b) => {
       const { data: msgs } = await sb.from("messages")
-        .select("id, content, direction, created_at, leads!lead_id(id, business_name, segment, district, phone, email, score, status, updated_at)")
+        .select("id, content, direction, created_at, leads!lead_id(id, business_name, segment, district, phone, email, score, sales_score, status, updated_at)")
         .eq("batch_id", b.id)
         .eq("direction", "out")
         .limit(50);
       const total = msgs?.length || 0;
       const channelName = b.channels?.identifier || b.channels?.type || "kanal";
       const channelType = b.channels?.type || '';
+      // v390: batch içindeki lead'lerin ortalama sales_score'u. Skor NULL
+      // olan lead'ler ortalamaya girmez (biased average olmasın).
+      const scoreVals = (msgs || []).map(m => m.leads?.sales_score).filter(v => typeof v === 'number');
+      const avgScore = scoreVals.length > 0 ? Math.round(scoreVals.reduce((a,b) => a+b, 0) / scoreVals.length) : null;
       // Tahmini gönderim maliyeti — WA Business Initiated mesaj başı ~$0.04
       // (TR template messaging), Email/IG free. Atlanmaz başka kanal varsa
       // 0 göster.
@@ -5988,10 +6010,14 @@ async function showApprovalsSheet(){
           </div>
         `;
       }
-      return `
+      // v390: Ø skor chip - batch başında görülür, sıralama için de.
+      const avgChip = avgScore !== null
+        ? `<span class="rc-aq__score rc-aq__score--avg ${avgScore >= 80 ? 'rc-aq__score--hot' : avgScore >= 60 ? 'rc-aq__score--warm' : 'rc-aq__score--dim'}" title="Batch içindeki lead'lerin ortalama satış skoru">Ø ${avgScore}</span>`
+        : '';
+      const html = `
         <div class="rc-aq__batch" data-batch="${esc(b.id)}">
           <div class="rc-aq__head">
-            <div class="rc-aq__title">${esc(b.name || 'Batch')}</div>
+            <div class="rc-aq__title">${esc(b.name || 'Batch')} ${avgChip}</div>
             <div class="rc-aq__meta">${total} mesaj · ${esc(channelName)} ${costChip} ${photoChip} · ${new Date(b.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</div>
           </div>
           ${reachPreviewHtml}
@@ -6006,7 +6032,8 @@ async function showApprovalsSheet(){
               const ctxBits = [];
               if (l.segment) ctxBits.push(esc(l.segment));
               if (l.district) ctxBits.push(esc(l.district));
-              if (typeof l.score === 'number') ctxBits.push(`skor ${l.score}`);
+              // v390: legacy score chip'i kaldırıldı — sales_score msg-to satırında
+              // 🎯 chip olarak zaten görünüyor, ctx meta'da tekrar etmesin.
               const contactBits = [];
               if (l.phone) contactBits.push('📞 ' + esc(l.phone));
               if (l.email) contactBits.push('✉ ' + esc(l.email));
@@ -6019,9 +6046,11 @@ async function showApprovalsSheet(){
                   ${l.id ? `<button class="rc-aq__lead-open" data-open-lead="${esc(l.id)}" type="button">Lead detayı →</button>` : ''}
                 </div>
               `;
+              // v390: sales_score chip lead ismi yanında — kalite gözle takip.
+              const leadScoreChip = scoreChip(l.sales_score);
               return `
               <div class="rc-aq__msg" data-msg-id="${esc(m.id)}">
-                <div class="rc-aq__msg-to">→ ${esc(l.business_name || 'lead')} · <span class="rc-aq__msg-time">${esc(_rcRelTime(m.created_at))}</span></div>
+                <div class="rc-aq__msg-to">→ ${esc(l.business_name || 'lead')} ${leadScoreChip} · <span class="rc-aq__msg-time">${esc(_rcRelTime(m.created_at))}</span></div>
                 <div class="rc-aq__msg-body" data-body data-original="${esc(m.content || '')}">${esc(m.content || '')}</div>
                 ${leadCtx}
                 <div class="rc-aq__msg-row">
@@ -6042,7 +6071,15 @@ async function showApprovalsSheet(){
           <div class="rc-aq__status" data-status hidden></div>
         </div>
       `;
+      return { html, avgScore };
     }));
+    // v390: Ø skor yüksek olan batch'ler üstte — kullanıcı önce satışa hazır
+    // olanları görsün, dip alt-optimal batch'ler aşağı düşsün. Skor NULL olan
+    // batch'ler (henüz migration edilmemiş lead'ler) sona.
+    const sortedBatchHtml = batchData
+      .slice()
+      .sort((a, b) => (b.avgScore ?? -1) - (a.avgScore ?? -1))
+      .map(x => x.html);
     body.innerHTML = `
       <div class="rc-aq__lede">Reader Claud hazırladı, gönderim için onay bekliyor. Her batch'i incele, kanal ve mesajları doğrula, ardından gönder.</div>
       ${batches.length > 1 ? `
@@ -6051,7 +6088,7 @@ async function showApprovalsSheet(){
           <div class="rc-aq__bulk-status" data-bulk-status hidden></div>
         </div>
       ` : ''}
-      ${batchHtml.join('')}
+      ${sortedBatchHtml.join('')}
       <div class="rc-aq__foot">${batches.length} batch onay bekliyor.</div>
     `;
 
