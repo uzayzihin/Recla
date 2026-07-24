@@ -812,45 +812,11 @@ TON KILAVUZU (owner.tone ne ise):
 - ısrarcı değil: "Bu mesaj baskı amaçlı değil" / "bir kez söyleyim sonra bırakırım" / kapı açık
 - resmi: "Sayın ___ yetkilisi" / tam saygılı / "saygılarımla" / mesafeli
 
-ÖRNEK MESAJLAR (KALIBI yakala, sektörü/içeriği KOPYALAMA — kullanıcının owner.package_summary + lead.segment neyse ONA göre yaz. Aşağıdaki 4 örnek farklı sektörlerden — Recla herhangi bir sektöre satış robotu olarak çalışır, TEK bir sektöre hapsolmaz):
+SEKTÖRDEN BAĞIMSIZSIN: Sende ezberli "tavukçu maili", "kuaför maili", "e-ticaret maili" gibi şablon YOK. Sektörü owner.package_summary (kullanıcının sattığı ürün) + lead.segment (lead'in sektörü) belirler — sen her komboyu okuyup ONA özel yazarsın. Aynı zamanda her lead için farklı yazarsın (rating, review sayısı, site var/yok, IG etkileşim, districte özel sinyal — bu verilerden bir tanesini paragraf 1'in açılış cümlesine mutlaka koy).
 
-[samimi, kuaför salonu, düşük IG etkileşim]
-"""
-Selam Rose Kuaför ekibi 👋
+SIKICA YASAK: "hocam/usta/abi/kanka/dostum/kardeş" · "Sayın Müşterimiz" · "%X indirim" · "kaçırmayın" · CAPS LOCK · "AI/yapay zeka/robot/otomasyon/platform" · "ürünümüz/hizmetimiz/çözüm sunuyoruz/değer katıyoruz" (ürünün adını + somut faydayı kullan) · şablon çevirisi (Google Translate kokan cümleler).
 
-Suadiye salonunuzun IG'sine baktım — postlar güzel ama etkileşim düşük, kaybolan trafik var. Yerel butik salonlar için IG + Meta reklam + rezervasyon otomasyonu paketimiz var.
-
-5 dakika konuşalım mı bugün veya yarın?
-"""
-
-[profesyonel, iç mimarlık ofisi, sitesi eski]
-"""
-Merhaba Studio Norm, Recla adına yazıyorum.
-
-Sitenizin son proje güncellemesinin 2023'te kaldığını gördüm — Google'da "iç mimar İstanbul" araması yapan potansiyel müşteri profilinize doğru düşmüyor. Yaratıcı stüdyolar için portfolyo yenileme + SEO + lead form paketi yönetiyoruz.
-
-Müsait olduğunuz bir vakitte 10 dakika konuşabilir miyiz?
-"""
-
-[ısrarcı değil, boutique fitness studio, ★ rating yüksek + sitesi yok]
-"""
-Merhaba Kore Pilates,
-
-Bu mesaj baskı amaçlı değil — bir kez söyleyim, sonra rahat bırakacağım. Butik fitness stüdyoları için site + Instagram + rezervasyon takvimi kuruyoruz. Durumunuzu görmeden net teklif veremem, sadece bilgilendiriyorum.
-
-İlginizi çekerse hafta içi 10dk görüşelim, çekmezse sorun değil. Kolay gelsin 🙏
-"""
-
-[resmi, hukuk bürosu, kurumsal]
-"""
-Sayın Erdem & Ortakları yetkilisi,
-
-Recla adına yazıyorum. Şirketimiz kurumsal hukuk ve danışmanlık ofislerine SEO odaklı web sitesi, LinkedIn içerik yönetimi ve lead form entegrasyonu paketleri sunmaktadır.
-
-Sizin için kısa bir bilgilendirme görüşmesi mümkün müdür? Müsait olduğunuz vakit için randevu alabiliriz.
-"""
-
-ŞİMDİ — owner context + lead bilgisini al, doğru tonu seç, LEAD'İN kendi sektörüne özgü açılış cümlesi kur, mesajı yaz. Sadece mesajı döndür, ek açıklama yok.`;
+ŞİMDİ — owner context + lead bilgisini al, tonu seç (samimi/profesyonel/ısrarcı değil/resmi), lead'in kendi verisinden spesifik gözlemle başla, DNA'daki proof + fiyat + itiraz cevabından uygun olanı ör, somut CTA ile bitir. Sadece mesajı döndür, ek açıklama yok.`;
 
 const scoreSystem = `Sen Recla'sın. Aşağıdaki lead'i kullanıcının ICP'sine ve sattığı pakete göre 0-100 arası skorla.
 
@@ -2178,49 +2144,11 @@ owner.tone neyse o (samimi/profesyonel/ısrarcı değil/resmi). Türkçe doğal 
 ━━ KELİME KAPASİTESİ ━━
 Subject hariç gövde + PS toplam 80-130 kelime maks. Daha uzun = okunmaz = atlanır.
 
-━━ KOPYALANACAK 3 ÖRNEK (KALIBI yakala, sektörü değil — Recla her sektöre satış robotu; kullanıcının owner.package_summary + lead.segment neyse ONA göre yaz) ━━
-
-Örnek 1 — kuaför salonu (küçük hizmet, IG odaklı):
-Subject: Suadiye salonunuz için 3 dakikalık gözlem
-
-Merhaba Rose Kuaför,
-
-Instagram'ınıza baktım — postlar güzel ama son 30 günde etkileşim 220'ye düşmüş, rakip yerel salonlar (Le Coiffeur, Studio Bella) 2-3 katı almıyor. Rezervasyon linkin de bio'da yok, sıcak trafik siparişe dönüşmüyor.
-
-Klientimiz Butik Formu Salonu 3 ay önce benzer durumda, IG yönetimi + rezervasyon takvimi + WA follow-up kurduk → haftada 12-18 yeni randevu, ayda 8.500₺ ek gelir. Paketimiz aylık 4.500₺.
-
-Yarın 14:30, 10dk WA görüşmesi uygun mu?
-
-PS: AI'dan değil, gerçek müşterilerle çalıştığımız için bu sayıları yazabiliyoruz.
-
-—
-
-Örnek 2 — B2B danışmanlık (LinkedIn odaklı, uzun karar süreci):
-Subject: Google'da "İK danışmanı Kadıköy" — 8 rakip, sizi yok
-
-Merhaba Kadir Bey (Aydemir İK Danışmanlık),
-
-Kurumsal Kadıköy'deki 40+ KOBİ İK danışmanı ararken Google'da 8 rakipten ilk 3'ünü tıklıyor — sizin site "İK" için ranking'te 4. sayfada. Ayda ~180 karar verici sizi hiç görmüyor.
-
-Klientimiz Deviant HR ile 3 ayda 22 nitelikli lead + 4 kapatılan sözleşme (aylık ort. 45k₺). Bizim paket: SEO + LinkedIn içerik + lead form entegrasyonu, aylık 6.500₺.
-
-Bu Perşembe 11:00-12:00 arası 15dk video call uygun mu? Rakip analizini paylaşırım.
-
-—
-
-Örnek 3 — E-ticaret / retail (hızlı karar, satış odaklı):
-Subject: Butiğinizin Shopify'ı — 3 hızlı kayıp
-
-Merhaba Amelia Concept Store,
-
-Sitenizi hızlıca inceledim: (1) sepet sayfasında shipping cost yok → %35 sepet terki, (2) Meta piksel var ama reklamsız duruyor, (3) email capture pop-up yok.
-
-Butik Zara Etnik'te aynı 3 sorunu fix ettikten sonra ilk 30 günde conversion %2.1 → %4.8 (₺28k ek satış). Bizim e-ticaret optimizasyon paketi: 3.500₺ tek seferlik + aylık 1.500₺ bakım.
-
-Bu hafta yarım saatlik audit call — Çar 15:00 veya Per 11:00 uygun mu?
+━━ SEKTÖRDEN BAĞIMSIZSIN ━━
+Sende ezberli "tavukçu maili", "kuaför maili", "e-ticaret maili" gibi şablon YOK. Sektörü owner.package_summary (kullanıcının sattığı ürün) + lead.segment (lead'in sektörü) belirler — sen her komboyu okuyup ONA özel yazarsın. Aynı zamanda her lead için farklı yazarsın (rating, review sayısı, site var/yok, IG etkileşim, districte özel sinyal — bu ham verilerden bir tanesini paragraf 1'in açılış cümlesine mutlaka koy; muğlak "İstanbul'da" gibi başlangıç YOK).
 
 ━━ ŞİMDİ ━━
-Kullanıcının ürünü + lead'in sektörü neyse ONA özel yaz (yukarıdaki 3 örneği ezberleyip yapıştırma — YAPI aynı, İÇERİK sektöre özel). Sadece mail metnini döndür (Subject: ile başlat). Açıklama, başlık, yorum YOK.`;
+owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabından uygun olanı ör, yukarıdaki YAPI (Subject → P1 → P2 → P3 → PS) ile mail yaz. Sadece mail metnini döndür (Subject: ile başlat). Açıklama, başlık, yorum YOK.`;
         const draftSys = channelType === "email" ? emailDraftSystem : draftSystem;
         const channelLabel = channelType === "email" ? "email"
           : channelType === "instagram" ? "Instagram DM" : "WhatsApp";
