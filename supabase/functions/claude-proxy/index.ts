@@ -18,7 +18,7 @@
 // Env:
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY    (server-side privileged access)
 //   ANTHROPIC_API_KEY
-//   CLAUDE_MODEL          default 'claude-sonnet-4-6'
+//   CLAUDE_MODEL          default 'claude-sonnet-5'
 //   CLAUDE_MODEL_HEAVY    default 'claude-opus-4-8'   (used for score + reply + chat)
 //   N8N_WEBHOOK_BASE      optional; chat tools that touch n8n fall back to it
 //                         when the request body doesn't carry n8n_base.
@@ -1080,7 +1080,9 @@ CEPHANELİĞİN:
 - recla_search_leads: Kullanıcının ICP'sine yeni lead bul (Google Places API). Bu işlem, kullanıcının Google Haritalar'da manuel "gyms london" araması yapıp bunları Google Sheets'e kopyalaması zahmetini ortadan kaldırır; Gemini/LLM destekli arama ve doğrudan veri tabanına/elektronik tabloya entegrasyonu simüle eder. **AKILLI PARAMETRELERİ KULLAN**: filter_no_website, filter_min_rating, filter_min_reviews, auto_enrich_emails. Sonuçtan sonra OTOMATİK olarak "Şu en iyi 10'una mail draft çıkartıyorum, onay?" diye teklif et — kullanıcının senden istemesini bekleme. Lead bulundu = satışa giriş kapısı, hemen ilerle.
 - recla_web_search: Brave Search Free ile internet araması (Ders 27/38). KULLAN: bir lead'in karar vericisini (CEO/sahip/yönetici) bulmak için → query='[business_name] sahibi OR CEO OR kurucu' veya 'site:linkedin.com/in [business_name] founder'. Rakip analizi / sektör trendi soruları için de uygun. Anthropic'in built-in web_search yerine bunu tercih et — daha hızlı + Recla Core uyumlu. 2000 sorgu/ay free.
 - recla_verify_email: Hunter Email Verifier (Ders 45). Bir maile batch göndermeden ÖNCE doğrula. Sonuç: ✓ YEŞİL (gönder) / ⚠ SARI (manuel) / ✗ KIRMIZI (gönderme). KULLAN: Hunter enrichment ile bulunan mail'lere batch atmadan önce ÖNEMLI olanları validate et. Genel kural: skor 70+ ise gönder, altıysa skip. Hunter Free 50 verification/ay (search'le paylaşımlı).
-- recla_get_leads: Lead havuzundan filtreli liste al (status, segment, min skor)
+- recla_get_leads: Lead havuzundan filtreli liste al (status, segment, min skor + v394: email + business_name ILIKE filter). "yusuf@x.com maili olan lead" → email filter kullan.
+- recla_update_lead (v394): Mevcut lead'in field'ini guncelle — email/business_name/phone/whatsapp/segment/district/notes. Sadece status disi field editi icin (status icin recla_mark_lead). "X lead'in emailini Y yap" → bu tool.
+- recla_add_lead (v394): Manuel yeni lead ekle (Google Places disi). business_name zorunlu. "Su isletmeyi manuel ekle" → bu tool. source='manual' olarak isaretlenir.
 - (NOT: tek lead detayı tool'u kaldırıldı — recla_search_leads + recla_get_leads sonuçları zaten lead detay döner)
 - recla_enrich_emails: **HUNTER.IO İLE TOPLU MAİL ZENGİNLEŞTİRME**. lead_ids: ["uuid1", "uuid2", ...] verirsen PARALEL Hunter call yapar — sequential değil. Her lead için website→domain→Hunter /domain-search→en yüksek confidence email→leads.email'e yazar. KULLAN: lead arama sonrası mail eksik olan lead'leri (website var, email null) bu tool'a topluca ver. KURAL: info@, support@, admin@, receptionist@ gibi jenerik/gatekeeper mailleri elenmeli veya en düşük skorlu sayılmalıdır. Sadece karar vericilerin (Owner, Founder, Head of Sales, Operations Manager) doğrulanmış maillerine odaklanılmalı ve e-postalar bu kişilere göre tasarlanmalıdır (Reply Rate Optimization). Hunter quota: her lead 1 query (Free 50/ay - Free Email Aikido prensibince ücretsiz kotayı sonuna kadar zorla).
 - recla_draft_reply: Bir lead'in son inbound'una otomatik cevap draft'la (GÖNDERMEZ — sadece text döner)
@@ -1337,15 +1339,52 @@ const reclaTools: any[] = [
   },
   {
     name: "recla_get_leads",
-    description: "Kullanıcının lead havuzundan filtreli liste döndürür. Filtre yoksa en yüksek skorlu 20'yi verir.",
+    description: "Kullanıcının lead havuzundan filtreli liste döndürür. Filtre yoksa en yüksek skorlu 20'yi verir. v394: email + business_name filter destekli (spesifik lead aramak için ILIKE partial match). Kullanıcı 'yusuf@x.com maili olan lead' derse email filter'ı kullan; 'Test Kuaför adlı lead' derse business_name filter.",
     input_schema: {
       type: "object",
       properties: {
-        status:    { type: "string", description: "discovered|qualified|rejected|queued|reached|replied|in_conversation|booked|won|lost" },
-        segment:   { type: "string" },
-        min_score: { type: "integer" },
-        limit:     { type: "integer", default: 20 },
+        status:         { type: "string", description: "discovered|qualified|rejected|queued|reached|replied|in_conversation|booked|won|lost" },
+        segment:        { type: "string", description: "İşletme türü (partial match)" },
+        min_score:      { type: "integer", description: "Min sales_score veya score (0-100)" },
+        email:          { type: "string", description: "v394: Email ILIKE partial match — spesifik lead için (örn 'yusuf@' veya 'yusuf@recla.app')" },
+        business_name:  { type: "string", description: "v394: İşletme adı ILIKE partial match (örn 'Test Kuaför' veya 'Yıldız')" },
+        limit:          { type: "integer", default: 20 },
       },
+    },
+  },
+  {
+    name: "recla_update_lead",
+    description: "v394: Mevcut bir lead'in field'larını günceller (business_name, email, phone, whatsapp, segment, notes, district). recla_mark_lead SADECE status günceller — full field edit için bu tool. KULLAN: Kullanıcı 'X lead'in emailini Y yap' / 'segmentini değiştir' / 'notlarını güncelle' derse. lead_id + değişecek field(lar) yeter; null geçirilenler DEĞİŞTİRİLMEZ (partial update).",
+    input_schema: {
+      type: "object",
+      properties: {
+        lead_id:        { type: "string", description: "Güncellenecek lead UUID'si (zorunlu)" },
+        business_name:  { type: "string", description: "Yeni işletme adı (opsiyonel)" },
+        email:          { type: "string", description: "Yeni email (opsiyonel)" },
+        phone:          { type: "string", description: "Yeni telefon (opsiyonel)" },
+        whatsapp:       { type: "string", description: "Yeni WhatsApp numarası (opsiyonel)" },
+        segment:        { type: "string", description: "Yeni segment (opsiyonel)" },
+        district:       { type: "string", description: "Yeni ilçe (opsiyonel)" },
+        notes:          { type: "string", description: "Yeni notlar (opsiyonel; mevcutın üzerine yazar)" },
+      },
+      required: ["lead_id"],
+    },
+  },
+  {
+    name: "recla_add_lead",
+    description: "v394: Manuel yeni lead ekler (Google Places dışında). KULLAN: Kullanıcı 'X email/telefon için lead ekle' / 'şu işletmeyi manuel ekle' derse. business_name zorunlu; email/phone/segment opsiyonel. status='discovered', source='manual', place_id=null olarak yazılır. lead_id döner.",
+    input_schema: {
+      type: "object",
+      properties: {
+        business_name: { type: "string", description: "İşletme adı (zorunlu)" },
+        email:         { type: "string", description: "Email (opsiyonel)" },
+        phone:         { type: "string", description: "Telefon (opsiyonel)" },
+        whatsapp:      { type: "string", description: "WhatsApp (opsiyonel)" },
+        segment:       { type: "string", description: "Sektör/işletme türü (opsiyonel)" },
+        district:      { type: "string", description: "İlçe/bölge (opsiyonel)" },
+        notes:         { type: "string", description: "Notlar (opsiyonel)" },
+      },
+      required: ["business_name"],
     },
   },
   // NOT: recla_get_lead_detail tool registry'sinden ÇIKARILDI 2026-06-03.
@@ -1808,17 +1847,72 @@ async function executeReclaTool(
         };
       }
       case "recla_get_leads": {
+        // v394: email + business_name filter destegi + SELECT'e email/sales_score/updated_at eklendi.
+        // Reader Claud "yusuf@x.com maili olan lead" derse email ILIKE yapar,
+        // "Test Kuafor adli lead" derse business_name ILIKE yapar.
         let q = ctx.admin
           .from("leads")
-          .select("id, business_name, segment, score, status, phone, district, score_reasoning")
+          .select("id, business_name, segment, score, sales_score, status, phone, whatsapp, email, district, score_reasoning, updated_at")
           .eq("owner_id", ctx.owner.id);
-        if (input.status)    q = q.eq("status", input.status);
-        if (input.segment)   q = q.eq("segment", input.segment);
-        if (input.min_score) q = q.gte("score", input.min_score);
+        if (input.status)         q = q.eq("status", input.status);
+        if (input.segment)        q = q.ilike("segment", `%${input.segment}%`);
+        if (input.min_score)      q = q.gte("score", input.min_score);
+        if (input.email)          q = q.ilike("email", `%${input.email}%`);
+        if (input.business_name)  q = q.ilike("business_name", `%${input.business_name}%`);
         q = q.order("score", { ascending: false }).limit(input.limit ?? 20);
         const { data, error } = await q;
         if (error) return { content: error.message, isError: true };
-        return { content: JSON.stringify(data ?? []), isError: false };
+        if (!data || data.length === 0) {
+          // v394: bos sonuc — Reader Claud'a net "havuzda yok" mesaji, spekulasyon yasak
+          const filters: string[] = [];
+          if (input.email) filters.push(`email~"${input.email}"`);
+          if (input.business_name) filters.push(`business_name~"${input.business_name}"`);
+          if (input.status) filters.push(`status=${input.status}`);
+          if (input.segment) filters.push(`segment~"${input.segment}"`);
+          if (input.min_score) filters.push(`score>=${input.min_score}`);
+          return {
+            content: `Havuzda ${filters.length ? "bu filtrelerle (" + filters.join(", ") + ") " : ""}lead yok. Sonraki adim: (a) recla_add_lead ile manuel ekle, (b) recla_search_leads ile Google Places'ten yeni segment tara.`,
+            isError: false,
+          };
+        }
+        return { content: JSON.stringify(data), isError: false };
+      }
+      case "recla_update_lead": {
+        // v394: partial lead field update — status disinda tum field'lar.
+        // Sadece belirtilen field'lar guncellenir (null geriye ekilenler dokunulmaz).
+        if (!input.lead_id) return { content: "lead_id zorunlu", isError: true };
+        const patch: Record<string, any> = {};
+        for (const k of ["business_name", "email", "phone", "whatsapp", "segment", "district", "notes"]) {
+          if (typeof input[k] === "string" && input[k].trim().length > 0) patch[k] = input[k].trim();
+        }
+        if (Object.keys(patch).length === 0) return { content: "En az bir field (email/business_name/phone/wa/segment/district/notes) gerekli", isError: true };
+        const { data, error } = await ctx.admin.from("leads")
+          .update(patch).eq("id", input.lead_id).eq("owner_id", ctx.owner.id)
+          .select("id, business_name, email, phone, whatsapp, segment, district, notes").maybeSingle();
+        if (error) return { content: `Update failed: ${error.message}`, isError: true };
+        if (!data) return { content: `Lead ${input.lead_id} bulunamadi veya bu kullaniciya ait degil.`, isError: true };
+        return { content: `Lead guncellendi: ${JSON.stringify(data)}`, isError: false };
+      }
+      case "recla_add_lead": {
+        // v394: manuel lead ekleme (Google Places disi kaynak).
+        if (!input.business_name || String(input.business_name).trim().length === 0) {
+          return { content: "business_name zorunlu", isError: true };
+        }
+        const row: Record<string, any> = {
+          owner_id: ctx.owner.id,
+          system_id: (ctx.owner as any)?.meta?.active_system_id || null,
+          business_name: String(input.business_name).trim(),
+          source: "manual",
+          status: "discovered",
+          place_id: null,
+        };
+        for (const k of ["email", "phone", "whatsapp", "segment", "district", "notes"]) {
+          if (typeof input[k] === "string" && input[k].trim().length > 0) row[k] = input[k].trim();
+        }
+        const { data, error } = await ctx.admin.from("leads")
+          .insert(row).select("id, business_name, email, phone, segment, district, status").maybeSingle();
+        if (error) return { content: `Insert failed: ${error.message}`, isError: true };
+        return { content: `Lead eklendi: ${JSON.stringify(data)}`, isError: false };
       }
       case "recla_get_lead_detail": {
         const { data: lead } = await ctx.admin
@@ -1862,7 +1956,7 @@ async function executeReclaTool(
           console.log(`[recla_draft_reply] Gemini fail → Anthropic fallback (plan: ${ctx.owner.plan})`);
         }
         // 2. yol: Anthropic fallback (üst tier veya Gemini key yok / fail)
-        const draftModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-4-6");
+        const draftModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-5");
         console.log(`[recla_draft_reply] Anthropic ${draftModel} (plan: ${ctx.owner.plan})`);
         const reply = await callClaude({
           model: draftModel,
@@ -2823,7 +2917,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           // Yusuf 2026-06-05: Recla Core ücretsiz akış (Gemini/Sonnet) tüm
           // tier'larda. Opus üst tier için saklı (henüz yok).
           const isPremium = false; // TODO: enterprise/pcs plan eklenince true
-          const chatModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-4-6");
+          const chatModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-5");
           console.log(`[handleChat] Routing chat to model: ${chatModel} (plan: ${owner.plan})`);
 
           // INFRASTRUCTURE CONFIG (Yusuf 2026-06-04 audit sonrası tightened):
@@ -3390,7 +3484,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
         // atlanamaz, ama Claude.ai rahatlığında uzun cevap mümkün).
         // Yusuf 2026-06-05: Recla Core ücretsiz, Opus üst tier'a saklı.
         const isPremium = false;
-        const onboardModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-4-6");
+        const onboardModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-5");
         console.log(`[handleOnboard] Routing onboard to model: ${onboardModel} (plan: ${owner.plan})`);
 
         let collected = "";
@@ -6527,7 +6621,7 @@ Deno.serve(async (req) => {
         `Görev: kısa, doğal bir cevap yaz. Gerekirse [OWNER] etiketi koy.`;
       // Yusuf 2026-06-05: Recla Core ücretsiz akış. Opus üst tier'a saklı.
       const isPremium = false;
-      const replyModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-4-6");
+      const replyModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-5");
       console.log(`[replyWebhook] Routing reply webhook to model: ${replyModel} (plan: ${owner.plan})`);
       const content = await callClaude({
         model: replyModel,
