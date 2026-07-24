@@ -2680,15 +2680,15 @@ const i18n = {
       titles:["Hangi hizmetleri sunuyorsun?","Kimi hedefliyoruz?","Hangi şehirde çalışıyorsun?","Senin satış formülün ne?","Robot hangi kanallardan ulaşsın?"],
       subs:["En az 3 tane seç. Robot bunlarla tanışacak.","Bir cümleyle yaz ya da hazır seçeneklerden birini al.","Robot bu bölgedeki işletmelere ulaşacak.","Reader Claud her mail'i bu DNA'ya göre yazar. Yapay zeka kokmaz, generic değildir.","Şimdi kapalı olanları sonradan ayarlardan açabilirsin."],
       services:["Web sitesi","Reklam yönetimi","Instagram","İçerik","Video / Reel","SEO","WhatsApp setup","Analitik"],
-      audiencePh:"Örn: İstanbul'daki tavukçular",
-      audienceSugg:["İstanbul'daki tavukçular","Lokanta / fast-food zincirleri","Yerel butik markalar"],
+      audiencePh:"Örn: 25-45 yaş kadın müşteri / KOBİ'ler / yerel esnaf",
+      audienceSugg:["Yerel esnaf / KOBİ","Kurumsal B2B karar vericisi","Genç profesyonel tüketici"],
       cityPh:"Şehir / ilçe",
       uspLabel:"Tek cümleyle USP'n (rakipten farkın ne?)",
       uspPh:"Örn: 'AI satış robotu — gece-gündüz lead bulup mail atar'",
       priceLabel:"Fiyat aralığın",
       pricePh:"Örn: 'Aylık 4500₺' / 'Tek seferlik 25.000₺'",
       proofLabel:"Bir müşteri başarın (somut + sayı)",
-      proofPh:"Örn: 'Aydın'ın tavukçusu 3 ayda 30 yeni müşteri'",
+      proofPh:"Örn: 'Klientimiz 3 ayda 30 yeni müşteri' — sektörsüz somut sayı",
       objectionLabel:"En sık duyduğun 'ama...' itirazı",
       objectionPh:"Örn: 'AI mi yazıyor', 'fiyat yüksek', 'zamanım yok'",
       channels:[{k:"whatsapp",t:"WhatsApp",m:"Mesaj ve randevu için"},{k:"instagram",t:"Instagram",m:"DM ile yumuşak temas"},{k:"email",t:"E-posta",m:"Toplu bültenler ve takip"}],
@@ -3542,12 +3542,24 @@ function renderHome(){
   const heroSub = document.querySelector(".rc-hero-sub");
   const heroMeta = document.querySelector(".rc-hero-meta");
 
+  const owner = window.RECLA?.owner;
+
+  // v395 MEGA FIX — Onboarding gate: kullanıcı Sales DNA'yı henüz doldurmadıysa
+  // (owner.sales_profile.usp bos) onboarding wizard'ı zorunlu aç. v388'de DNA
+  // schema eklendi ama gate yoktu → Yusuf hiç görmedi → tüm mail'ler DNA'sız
+  // (generic AI) yazıldı. Fix: home'a girer girmez guard, DNA yoksa onboarding.
+  const salesProfileEmpty = !owner?.sales_profile?.usp || String(owner.sales_profile.usp).trim().length < 8;
+  if (owner && salesProfileEmpty && !S.onboarded) {
+    S.onbStep = 0;
+    saveState();
+    if (typeof showScreen === "function") { showScreen("onboarding"); return; }
+  }
+
   // Setup wizard mode: owner.icp empty → Reader Claud asks for the business
   // line up front. Composer placeholder + hero sub-line shift to guide that.
-  const owner = window.RECLA?.owner;
   const needsOnboarding = !!(owner && (!owner.icp || String(owner.icp).trim() === ''));
   if (ci) ci.placeholder = needsOnboarding
-    ? "Ne satılıyor, kime? (örn: tavukçu / atkı / web ajansı)"
+    ? "Ne satılıyor, kime? (senin işin bir cümlede)"
     : "Reader Claud'a yaz...";
   if (heroSub) heroSub.textContent = needsOnboarding
     ? "Ne satılıyor, kime?"
@@ -4722,7 +4734,7 @@ async function showReportsSheet(rangeDays){
     ` : ''}
     <div class="rc-rep__section">
       <div class="rc-rep__section-title">Lead durumu</div>
-      ${leadRows || `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "Kadıköy'de tavukçu ara" de.</div>`}
+      ${leadRows || `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "[şehir]'de [segment] ara" de.</div>`}
     </div>
     ${sourceHtml}
     ${segHtml}
@@ -4993,7 +5005,7 @@ async function showCustomersSheet(opts){
         <input class="rc-cust__input" data-f="email" placeholder="Email (Gmail göndereceğin adres)" />
         <input class="rc-cust__input" data-f="phone" placeholder="Telefon" />
         <input class="rc-cust__input" data-f="whatsapp" placeholder="WhatsApp (boşsa telefon kullanılır)" />
-        <input class="rc-cust__input" data-f="segment" placeholder="Segment (örn 'tavukçu', 'kuaför')" />
+        <input class="rc-cust__input" data-f="segment" placeholder="Segment (kendi ICP'in — örn işletme türü)" />
         <input class="rc-cust__input" data-f="district" placeholder="İlçe / bölge (örn 'Kadıköy')" />
         <input class="rc-cust__input" data-f="website" placeholder="Web sitesi (varsa)" />
         <textarea class="rc-cust__input rc-set__ta" data-f="notes" placeholder="Not (isteğe bağlı — kendinize hatırlatma, ön bilgi)"></textarea>
@@ -11010,7 +11022,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     btn.innerHTML = '<span class="rc-dot"></span>Yeni tarama';
     btn.title = 'n8n lead-pipeline workflow\'unu tetikle';
     btn.onclick = async () => {
-      const query = (prompt('Hangi segment? (Recla\'nın arayacağı işletme türü)', 'tavukçu') || '').trim();
+      const query = (prompt('Hangi segment? (Recla\'nın arayacağı işletme türü — kendi ICP\'in)', '') || '').trim();
       if (!query) return;
       const city = (prompt('Hangi şehir / ilçe?', 'İstanbul Kadıköy') || '').trim();
       if (!city) return;
@@ -11859,7 +11871,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       const k = btn.dataset.rcDQuick;
       let prompt = '';
       if (k === 'leads') {
-        const seg = window.RECLA?.owner?.icp?.split('·')[0]?.trim() || 'kuaför';
+        const seg = window.RECLA?.owner?.icp?.split('·')[0]?.trim() || window.RECLA?.owner?.package_summary?.split(/[.,·]/)[0]?.trim() || 'işletmeler';
         prompt = `${seg} segmentinde Kadıköy'de 20 yeni lead ara. Google Places ile başla, websitesini kontrol et, telefon + email yakalayabildiklerini önceliklendir.`;
       } else if (k === 'briefing') {
         prompt = `Bugünün özetini ver: dün vs bugün gönderim sayısı, gelen cevap, bekleyen batch, en sıcak lead. Sayılarla, kısa madde.`;
@@ -12316,7 +12328,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   // bir öneri ilk göründür (onay kuyruğu); yoksa rastgele hint listesinden.
   const IDLE_HINTS = [
     "Reader Claud'a yaz…",
-    "Yeni segment ara: 'Kadıköy kuaför 50 lead'",
+    "Yeni segment ara: '[şehir] [ICP'in] 50 lead'",
     "Görsel at: ürün fotoğrafımı analiz et",
     "Bugünü özetle — sayılar + bekleyen işler",
     "Sıcak lead'lere takip mesajı yaz",
@@ -12324,7 +12336,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     "Lead'lerin websitelerini araştır + skor ver",
     "Recla'nın haftalık raporunu göster",
     "En sıcak 3 lead'e bireysel mail",
-    "Yeni şehre genişle: 'Bursa kuaför 30'",
+    "Yeni şehre genişle: 'Bursa [ICP'in] 30'",
     "Mesaj şablonunu daha agresif yap",
     "Cevap gelen lead'lere yanıt taslakla",
   ];
