@@ -26,6 +26,8 @@
 // Deno runtime (Supabase Edge Functions).
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+// Motor köprüsü — kurallar `skill_chunks` tablosundan okunur, koda gömülmez.
+import { motorBlogu } from "./motor-kopru.ts";
 import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.65.0";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -2601,6 +2603,18 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
   // bozulmaz.
   const liveMetrics = await ownerLiveMetrics(admin, owner.id);
 
+  // ── MOTOR KAPILARI — kurallar koddan değil VERİTABANINDAN gelir ────────────
+  // `skill_chunks` tablosundaki aktif sürümün `kind='gate'` parçaları.
+  // Neden gömülü metin değil: kural değişince yeniden deploy gerekiyordu ve
+  // ürünün davranışı ile motorun yazdığı kural birbirinden ayrı düşüyordu.
+  // Motor okunamazsa `null` döner ve chatSystem'deki gömülü kurallarla
+  // devam edilir — ürün DURMAZ, sadece kapıları bilmez.
+  const motorKapilari = await motorBlogu(admin as any);
+  if (!motorKapilari) {
+    console.warn("[handleChat] MOTOR OKUNAMADI — skill_chunks boş ya da erişilemedi. " +
+                 "Gömülü kurallarla devam ediliyor. Yükle: node supabase/skill-yukle.mjs <motor> --canli");
+  }
+
   // Per-request tool call counter (enforced batching).
   // Reader Claud sequential döngüye girerse Edge Function tarafında
   // limit + redirect — system prompt direktifine ek garanti.
@@ -2795,7 +2809,10 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           // sonucu varsa 2. iter Anthropic analizine geç (kaliteli thinking).
           // Gemini fail (key yok, API fail) → bu iter Anthropic akışına düşer.
           if (iter === 0 && GEMINI_API_KEY) {
-            const gemSys = `${chatSystem}\n\n${ownerSystemBlock(owner)}${liveMetrics ? `\n\n${liveMetrics}` : ""}`;
+            // Motor kapıları Gemini yolunda da geçerli — aynı ürün, aynı kural.
+            // Buraya konmazsa 1. iter kapısız, 2. iter kapılı çalışır: ürün
+            // hangi modele düştüğüne göre farklı davranır. Bu bir hata olurdu.
+            const gemSys = `${chatSystem}${motorKapilari ? `\n\n${motorKapilari}` : ""}\n\n${ownerSystemBlock(owner)}${liveMetrics ? `\n\n${liveMetrics}` : ""}`;
             const gemContents = anthropicHistoryToGemini(messages);
             const gemTools = reclaToolsToGemini(reclaTools);
             let gemText = "";
@@ -2930,6 +2947,12 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
             max_tokens: 8000,
             system: [
               { type: "text", text: chatSystem, cache_control: { type: "ephemeral" } },
+              // Motor kapıları chatSystem'den SONRA, owner bloğundan ÖNCE gelir:
+              // kullanıcıya özel veri kuralı ezmesin. cache_control var çünkü
+              // motor sürümü değişmedikçe blok birebir aynı — cache kırılmaz.
+              ...(motorKapilari
+                ? [{ type: "text", text: motorKapilari, cache_control: { type: "ephemeral" } }]
+                : []),
               { type: "text", text: ownerSystemBlock(owner), cache_control: { type: "ephemeral" } },
               ...(liveMetrics ? [{ type: "text", text: liveMetrics }] : []),
             ],
