@@ -4488,6 +4488,8 @@ function rcBaslangicKarti(){
   }
 
   // Girişli ama sohbet boş: işi icat ettirme — üç somut başlangıç koy.
+  // Girişli kullanıcı için çizelge de eklenir — prototipteki HIZ bölümü.
+  // Hareket yoksa çizelge kendi "hareket yok" satırını yazar, uydurmaz.
   kart.innerHTML = `
     <div class="rc-bas__baslik">Nereden başlayalım?</div>
     <div class="rc-bas__grid">
@@ -4497,9 +4499,12 @@ function rcBaslangicKarti(){
           <span class="rc-bas__et">${b.et}</span>
         </button>`).join('')}
     </div>
-    <p class="rc-bas__not">Ya da aşağıya kendi cümleni yaz.</p>`;
+    <p class="rc-bas__not">Ya da aşağıya kendi cümleni yaz.</p>
+    <div class="rc-bas__gz rc-bas__gz--alt">HIZ</div>
+    <div class="rc-cz" id="rc-cz-anaekran"></div>`;
   akis.appendChild(kart);
 
+  try { if (document.getElementById('rc-cz-anaekran')) rcCizelgeGoster(document.getElementById('rc-cz-anaekran'), 3); } catch (e) {}
   kart.querySelectorAll('[data-rc-bas]').forEach(btn => {
     btn.addEventListener('click', () => {
       const b = RC_BASLANGICLAR[+btn.dataset.rcBas];
@@ -4760,10 +4765,89 @@ async function rcKurallariGoster(anahtar, kap){
 }
 
 
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ZAMAN ÇİZELGESİ — prototipteki "HIZ" bölümünün üründeki karşılığı
+// ---------------------------------------------------------------------------
+// Prototipte bir pazartesinin saat saat ne olduğu gösteriliyordu: 09:00
+// kurulum, 09:12 ilk liste, 09:40 12 taslak, 09:55 9 mesaj, Salı cevaplar.
+// Orada bunlar KURGU. Burada olamaz.
+//
+// Bu ekran satırlarını `zaman_cizelgesi()` (0068) fonksiyonundan alır —
+// leads · batches · messages · channel_suppressions tablolarından.
+//
+// ⚠️ HAREKET YOKSA SATIR UYDURULMAZ. Boş gün "bugün hareket yok" der.
+//    Prototipin kurgu sayıları (40 firma, 12 taslak, 9 mesaj) buraya
+//    KOPYALANMADI — kullanıcı kendi sayısını görür ya da hiçbir şey görmez.
+// ═══════════════════════════════════════════════════════════════════════════
+const RC_CZ_TUR = {
+  lead:     { im: '◇', ad: 'liste'   },
+  taslak:   { im: '◈', ad: 'taslak'  },
+  gonderim: { im: '→', ad: 'gönderim'},
+  cevap:    { im: '←', ad: 'cevap'   },
+  ret:      { im: '×', ad: 'ret'     },
+};
+
+async function rcCizelgeGetir(gun){
+  const R = window.RECLA;
+  if (!R || !R.supabase || !R.owner) return { hata: 'giris' };
+  try {
+    const { data, error } = await R.supabase.rpc('zaman_cizelgesi',
+      { p_owner: R.owner.id, p_gun: gun || 1 });
+    if (error) return { hata: error.message || 'sorgu' };
+    return { satirlar: data || [] };
+  } catch (e) { return { hata: String(e.message || e) }; }
+}
+
+function rcCizelgeSatiri(r){
+  var t = RC_CZ_TUR[r.tur] || { im: '·', ad: r.tur };
+  var ek = r.ayrinti ? ('<span class="rc-cz__ek">' + String(r.ayrinti).replace(/[<>]/g,'').slice(0,60) + '</span>') : '';
+  return '<li class="rc-cz__li rc-cz__li--' + r.tur + '">'
+    + '<span class="rc-cz__saat">' + (r.saat || '') + '</span>'
+    + '<span class="rc-cz__im" aria-hidden="true">' + t.im + '</span>'
+    + '<span class="rc-cz__mt">'
+    +   '<b>' + (r.baslik || '') + (r.adet > 1 ? ' <span class="rc-cz__adet">' + r.adet + '</span>' : '') + '</b>'
+    +   ek
+    + '</span></li>';
+}
+
+async function rcCizelgeGoster(kap, gun){
+  if (!kap) return;
+  kap.innerHTML = '<div class="rc-cz__yukle">çizelge okunuyor…</div>';
+  var s = await rcCizelgeGetir(gun);
+
+  if (s.hata === 'giris') {
+    kap.innerHTML = '<div class="rc-cz__bos">Çizelgeyi görmek için giriş yapman gerekiyor.</div>';
+    return;
+  }
+  if (s.hata) {
+    kap.innerHTML = '<div class="rc-cz__bos">Çizelge okunamadı.<br><code>' + String(s.hata).slice(0,90) + '</code></div>';
+    return;
+  }
+  var r = s.satirlar || [];
+  if (!r.length) {
+    kap.innerHTML = '<div class="rc-cz__bos">Bu aralıkta hareket yok.<br>'
+      + '<span>Robot çalıştığında satırlar burada belirir. <b>Kurgu satır göstermiyoruz.</b></span></div>';
+    return;
+  }
+  // güne göre grupla — prototipteki "Salı / Cuma" kırılımı
+  var gruplar = [], sonGun = null;
+  r.forEach(function(x){
+    if (x.gun_etiketi !== sonGun) { gruplar.push({ gun: x.gun_etiketi, satir: [] }); sonGun = x.gun_etiketi; }
+    gruplar[gruplar.length - 1].satir.push(x);
+  });
+  kap.innerHTML = gruplar.map(function(g){
+    return '<div class="rc-cz__gun">' + g.gun + '</div>'
+         + '<ul class="rc-cz__list">' + g.satir.map(rcCizelgeSatiri).join('') + '</ul>';
+  }).join('');
+}
+
+
 async function showReportsSheet(rangeDays){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
   if(!sb || !owner){ return rcGirisKapisi("rapor"); }
+  window.__rcRaporGun = rangeDays || 7;
   // Pencere uzunluğu — toggle ile değişebilir (7/30/90 gün). Default 7.
   const DAYS = [7, 30, 90].includes(rangeDays) ? rangeDays : 7;
   const sheet = _reclaOpenSheet("📊 Raporlar", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'reports' });
@@ -13162,6 +13246,37 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 
 .rc-bas__gz{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent,#E2683F);font-weight:600;margin-bottom:8px}
 .rc-bas__baslik{font-size:21px;font-weight:650;letter-spacing:-.015em;line-height:1.22;margin:0 0 16px}
+
+/* ═══ ZAMAN ÇİZELGESİ — prototipteki HIZ bölümü, gerçek veriyle ═════════ */
+.rc-bas__gz--alt{margin:26px 0 10px}
+.rc-cz{margin-top:2px}
+.rc-cz__yukle,.rc-cz__bos{padding:18px 4px;font-size:13px;line-height:1.6;
+  color:var(--faint);text-align:center}
+.rc-cz__bos span{display:block;margin-top:6px;font-size:12.5px}
+.rc-cz__bos code{font-size:11.5px}
+.rc-cz__gun{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint);margin:14px 0 6px}
+.rc-cz__list{list-style:none;margin:0;padding:0;position:relative}
+/* dikey çizgi — prototipteki zaman ekseni */
+.rc-cz__list::before{content:"";position:absolute;left:53px;top:8px;bottom:8px;
+  width:1px;background:var(--hairline)}
+.rc-cz__li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;position:relative}
+.rc-cz__saat{flex:0 0 44px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;
+  color:var(--faint);padding-top:2px;text-align:right}
+.rc-cz__im{flex:0 0 18px;height:18px;margin-top:1px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:10px;
+  background:var(--bg,#0E0C0B);border:1px solid var(--hairline-2);color:var(--muted);
+  position:relative;z-index:1}
+.rc-cz__li--gonderim .rc-cz__im{border-color:rgba(226,104,63,.5);color:var(--accent,#E2683F)}
+.rc-cz__li--cevap    .rc-cz__im{border-color:rgba(78,158,114,.5);color:#7FCFA0}
+.rc-cz__li--ret      .rc-cz__im{border-color:rgba(201,80,62,.55);color:#E08B7A}
+.rc-cz__mt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rc-cz__mt b{font-size:14px;font-weight:600;line-height:1.35}
+.rc-cz__adet{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:20px;
+  background:rgba(255,255,255,.07);font-family:ui-monospace,Menlo,monospace;
+  font-size:11px;font-weight:700;color:var(--ink)}
+.rc-cz__ek{font-size:12.5px;color:var(--muted);line-height:1.4}
+
 </style>
 
 <div id="rc-drawer" hidden role="dialog" aria-label="Menü">
