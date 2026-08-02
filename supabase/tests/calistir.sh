@@ -59,6 +59,38 @@ for f in $(ls "$REPO"/supabase/migrations/*.sql | sort -V); do
 done
 
 echo
+# ── MOTOR YÜKLEME — testin parçası, opsiyon değil ────────────────────────────
+# 2026-08-02: bu adım YOKTU. Sonuç: yığın "yeşil" diyordu ama skill_chunks BOŞTU.
+# Yani ürün, kapılarını bilmeden yeşil alıyordu. 0057'nin fonksiyonları var
+# olduğu için hata da vermiyordu — sessizce boş dönüyordu. En tehlikeli hata tipi.
+echo "▸ motor yükleniyor (skill_chunks) — kapılar olmadan yeşil sayılmaz"
+MOTOR_KOK="${MOTOR_KOK:-$HOME/skill-paket/ai-automation-core}"
+motor_kod=0
+if [ -d "$MOTOR_KOK" ] && command -v node >/dev/null; then
+  DATABASE_URL="postgres://postgres@/$DB?host=/var/run/postgresql" \
+    node "$REPO/supabase/skill-yukle.mjs" "$MOTOR_KOK" --canli 2>&1 | tail -1 | sed 's/^/  /'
+else
+  echo "  ⚠️  motor klasörü yok ($MOTOR_KOK) — yükleme atlandı"
+fi
+MOTOR_SAY=$($PSQL -d "$DB" -tAc "select count(*) from skill_chunks
+   where version_id = (select id from skill_versions where status='active');" 2>/dev/null || echo 0)
+MOTOR_KAPI=$($PSQL -d "$DB" -tAc "select count(*) from skill_chunks
+   where kind='gate' and version_id = (select id from skill_versions where status='active');" 2>/dev/null || echo 0)
+if [ "${MOTOR_SAY:-0}" -gt 0 ] && [ "${MOTOR_KAPI:-0}" -gt 0 ]; then
+  # motor gerçekten SORGULANABİLİYOR mu — tablo dolu olması yetmez
+  KAPI_CVP=$($PSQL -d "$DB" -tAc "select count(*) from skill_kapi('offer','3.9');" 2>/dev/null || echo 0)
+  if [ "${KAPI_CVP:-0}" -gt 0 ]; then
+    echo "  ✅ motor: $MOTOR_SAY parça · $MOTOR_KAPI kapı · §3.9 sorgusu cevap veriyor"
+  else
+    echo "  ❌ motor yüklü ama SORGULANAMIYOR — skill_kapi('offer','3.9') boş döndü"
+    motor_kod=1
+  fi
+else
+  echo "  ❌ motor BOŞ — ürün kapılarını bilmeden açılır"
+  motor_kod=1
+fi
+
+echo
 echo "▸ n8n SQL denetimi (workflow'lar şemaya karşı)"
 RECLA_REPO="$REPO" python3 "$BURASI/n8n_sql_denetimi.py" "$DB" | tail -16
 n8n_kod=${PIPESTATUS[0]}
@@ -78,11 +110,11 @@ $PSQL -d "$DB" -tAc "
   union all select '  fonksiyon: '||count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public';"
 
 echo
-if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ]; then
-  echo "════ TÜM YIĞIN YEŞİL ════"
+if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ] && [ "$motor_kod" -eq 0 ]; then
+  echo "════ TÜM YIĞIN YEŞİL ════  (motor dahil: $MOTOR_SAY parça · $MOTOR_KAPI kapı)"
   exit 0
 else
-  echo "════ KIRIK ════  migration: $hata_sayisi · n8n: $n8n_kod · kırmızı test: ${kirmizi:-?}"
+  echo "════ KIRIK ════  migration: $hata_sayisi · n8n: $n8n_kod · kırmızı test: ${kirmizi:-?} · motor: $motor_kod"
   echo "log: $LOG"
   exit 1
 fi
