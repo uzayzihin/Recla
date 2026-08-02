@@ -158,11 +158,47 @@ fi
 
 say ""
 say "▸ 5. uygulanacak migration'lar"
-# ⚠️ 2026-08-02: aralık 005[0-5] idi — 0056 (ret sayfası), 0057 (motor sorgusu),
-#    0058 (ret bağlantı biçimi) BU LİSTEYE GİRMİYORDU. Yani script "uygulandı"
-#    diyip ret sayfasını ve motoru dışarıda bırakıyordu. Sessiz eksik = en kötü hata.
-DOSYALAR=$(ls "$MIG"/0027_*.sql "$MIG"/0028_*.sql "$MIG"/004[4-9]_*.sql "$MIG"/005[0-8]_*.sql 2>/dev/null | sort -V)
+# ⚠️ BU LİSTE ARTIK ELLE TUTULMUYOR — iki kez elle tutuldu, iki kez geri kaldı:
+#    · 2026-08-02: aralık 005[0-5] idi; 0056/0057/0058 dışarıda kalmıştı.
+#    · 2026-08-03: aralık 005[0-8] idi; 0059–0071 dışarıda kalmıştı —
+#      içlerinde 0070/0071 GÜVENLİK düzeltmeleri de vardı. Yani taze kurulan
+#      bir ortam, kiracı sızıntısı AÇIK hâlde ayağa kalkardı.
+#
+#    Sessiz eksik = en kötü hata. Elle tutulan liste kaçınılmaz olarak geri kalır.
+#    Kural artık şu: TABAN'dan büyük/eşit numaralı HER migration alınır.
+#    Yeni dosya eklemek için bu script'e dokunmak gerekmez.
+TABAN=${TABAN:-0027}
+ATLANAN_LISTE="0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043"
+# ↑ bu aralık BİLEREK dışarıda: 0029–0043 eski şema denemeleriydi, 0044 ile
+#   yeniden yazıldılar. Atlanan her numara burada AÇIKÇA yazılır ki
+#   "listede yok" ile "bilerek atlandı" birbirine karışmasın.
+
+DOSYALAR=""
+for f in $(ls "$MIG"/[0-9][0-9][0-9][0-9]_*.sql 2>/dev/null | sort -V); do
+  NUM=$(basename "$f" | cut -c1-4)
+  [ "$NUM" \< "$TABAN" ] && continue
+  case " $ATLANAN_LISTE " in *" $NUM "*) continue ;; esac
+  DOSYALAR="$DOSYALAR$f
+"
+done
+DOSYALAR=$(printf '%s' "$DOSYALAR" | sed '/^$/d')
+
+SAYI=$(printf '%s\n' "$DOSYALAR" | sed '/^$/d' | wc -l | tr -d ' ')
+if [ "$SAYI" -eq 0 ]; then
+  say "  ⛔ HİÇ migration bulunamadı ($MIG). Yol yanlış olabilir — durduruluyor."
+  exit 1
+fi
 echo "$DOSYALAR" | while read -r f; do [ -n "$f" ] && say "    $(basename "$f")"; done
+
+# son dosyanın numarası ile klasördeki en büyük numara aynı mı? (kapsama kanıtı)
+SON_DISK=$(ls "$MIG"/[0-9][0-9][0-9][0-9]_*.sql 2>/dev/null | sed 's#.*/##' | cut -c1-4 | sort -V | tail -1)
+SON_LISTE=$(printf '%s\n' "$DOSYALAR" | sed '/^$/d' | tail -1 | sed 's#.*/##' | cut -c1-4)
+say ""
+say "  $SAYI migration seçildi · diskteki en yeni: $SON_DISK · listedeki en yeni: $SON_LISTE"
+if [ "$SON_DISK" != "$SON_LISTE" ]; then
+  say "  ⛔ EN YENİ MIGRATION LİSTEDE YOK ($SON_DISK). Sessiz eksik olurdu — durduruluyor."
+  exit 1
+fi
 
 if [ "$MOD" = "prova" ]; then
   say ""
