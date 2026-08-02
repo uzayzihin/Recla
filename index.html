@@ -4707,8 +4707,9 @@ async function rcKurallariGetir(anahtar){
 }
 
 function rcKuralSatiri(r){
+  var kapi = (r.tur === 'kapı');
   return '<li class="rc-kr__li">'
-    + '<span class="rc-kr__tik" aria-hidden="true">✓</span>'
+    + '<span class="rc-kr__tik ' + (kapi ? 'rc-kr__tik--kapi' : 'rc-kr__tik--bolum') + '" aria-hidden="true">' + (kapi ? '⛔' : '§') + '</span>'
     + '<span class="rc-kr__mt">'
     +   '<b>' + (r.heading || r.section || '').replace(/[<>]/g,'') + '</b>'
     +   '<span>' + (r.ozet || '').replace(/[<>]/g,'') + '</span>'
@@ -4734,7 +4735,10 @@ async function rcKurallariGoster(anahtar, kap){
     kap.innerHTML = '<div class="rc-kr__bos">Bu motorda aktif kapı yok.<br>Motor yüklenmemiş olabilir — uydurma kural göstermiyoruz.</div>';
     return;
   }
-  kap.innerHTML = '<div class="rc-kr__ust"><span>' + k.length + ' kural aktif</span>'
+  var kapiSayisi = k.filter(function(x){ return x.tur === 'kapı'; }).length;
+  var etiket = kapiSayisi ? (kapiSayisi + ' kapı — geçilmeden ilerlenmez')
+                          : (k.length + ' bölüm — bu motorda kapı yok, sıra var');
+  kap.innerHTML = '<div class="rc-kr__ust"><span>' + etiket + '</span>'
     + '<span class="rc-kr__kay">canlı veritabanı</span></div>'
     + '<ul class="rc-kr__list">' + k.map(rcKuralSatiri).join('') + '</ul>';
 }
