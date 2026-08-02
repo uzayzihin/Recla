@@ -4452,15 +4452,31 @@ function rcBaslangicKarti(){
 
   if (!girisli) {
     // Giriş yapılmamış: ne yapacağını ANLAT, tek dokunuşluk giriş ver.
-    kart.innerHTML = `
-      <div class="rc-bas__baslik">Robot ne yapıyor?</div>
+    kart.innerHTML = ''
+      + '<div class="rc-bas__gz">MEKANİZMA</div>'
+      + '<div class="rc-bas__baslik">Üç adım. Fazlası yok.</div>'
+      + '<div class="rc-bas__grid--mek">'
+      +   '<div class="rc-mek"><span class="rc-mek__no">01</span>'
+      +     '<div class="rc-mek__ad">Bulur</div>'
+      +     '<div class="rc-mek__alt">Seçtiğin ilçe ve segmentteki firmaları çıkarır. Her kayda kaynak bağlantısı iliştirir — <b>uydurma satır yazmaz.</b></div></div>'
+      +   '<div class="rc-mek"><span class="rc-mek__no">02</span>'
+      +     '<div class="rc-mek__ad">Yazar</div>'
+      +     '<div class="rc-mek__alt">Her firmaya, o firmanın sitesinde <b>gerçekten gördüğü</b> bir ayrıntıyla yazar. Göremediyse o firmayı atlar.</div></div>'
+      +   '<div class="rc-mek"><span class="rc-mek__no">03</span>'
+      +     '<div class="rc-mek__ad">Onayına sunar</div>'
+      +     '<div class="rc-mek__alt">Hiçbir mesaj sen görmeden gitmez. Onayla, düzelt ya da ele. <b>Karar hep sende.</b></div></div>'
+      + '</div>'
+      + '<button class="rc-bas__giris" type="button" data-rc-bas-giris>Google ile devam et</button>'
+      + '<p class="rc-bas__not">Girişten sonra bu ekran kendi işinle dolar.</p>';
+    /* eski blok:`
+      <div class="rc-bas__baslik" hidden>Robot ne yapıyor?</div>
       <ul class="rc-bas__liste">
         <li><b>Bulur</b><span>Sektöründe, şehrinde, karar vereni belli firmaları çıkarır.</span></li>
         <li><b>Yazar</b><span>Her firmaya özel tek satır gözlemle mesaj hazırlar.</span></li>
         <li><b>Bekler</b><span>Sen onaylamadan tek ileti gitmez. Takibi kendi tutar.</span></li>
       </ul>
       <button class="rc-bas__giris" type="button" data-rc-bas-giris>Google ile devam et</button>
-      <p class="rc-bas__not">Girişten sonra bu ekran kendi işinle dolar.</p>`;
+      <p class="rc-bas__not">Girişten sonra bu ekran kendi işinle dolar.</p>`; */
     akis.appendChild(kart);
     kart.querySelector('[data-rc-bas-giris]')?.addEventListener('click', () => {
       const g = document.getElementById('rc-google');
@@ -13038,6 +13054,114 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 .rc-kr__mt span{font-size:12.5px;line-height:1.5;color:var(--muted);
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ONAY KUYRUĞU — prototipteki taslak kartı
+   ---------------------------------------------------------------------------
+   Prototipteki kart şu sırayı kuruyor ve sıra tesadüf değil:
+     firma adı → mesajın TAM METNİ → yasal alt bilgi → eylem → kanıt satırı
+   Kullanıcı önce KİME, sonra NE yazıldığını, sonra bunun yasal olarak nasıl
+   göründüğünü görüyor; ancak ondan sonra "Onayla" düğmesine ulaşıyor.
+   Düğmeyi metnin üstüne koymak, okumadan onaylamayı kolaylaştırır.
+
+   Burada YAPI değişmiyor — mevcut rc-aq__* iskeleti zaten doğru sırada.
+   Değişen tek şey DİL: koyu yüzey, saç teli çerçeve, mesajın girintili
+   kutuda durması, onayın yeşil olması.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rc-aq__batch{background:var(--surface,#171310);border:1px solid var(--hairline);
+  border-radius:14px;padding:16px 16px 14px;margin-bottom:14px}
+.rc-aq__head{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.rc-aq__title{font-size:16px;font-weight:650;letter-spacing:-.01em;line-height:1.3}
+.rc-aq__meta{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--faint)}
+
+.rc-aq__msgs{display:flex;flex-direction:column;gap:12px}
+.rc-aq__msg{border:1px solid var(--hairline);border-radius:12px;padding:13px 14px;
+  background:var(--bg,#0E0C0B)}
+.rc-aq__msg-to{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;
+  font-size:14.5px;font-weight:620;margin-bottom:8px}
+.rc-aq__msg-time{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--faint)}
+
+/* mesajın kendisi — girintili, okunur, kırpılmaz */
+.rc-aq__msg-body{background:var(--surface-2,#1E1815);border:1px solid var(--hairline);
+  border-radius:10px;padding:13px 14px;margin:0 0 10px;
+  font-size:14px;line-height:1.62;color:var(--ink);white-space:pre-wrap;
+  overflow-wrap:anywhere}
+
+/* lead bağlamı — mesajın altında, soluk */
+.rc-aq__lead-ctx{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.rc-aq__lead-meta{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--faint)}
+.rc-aq__lead-open{background:none;border:0;color:var(--accent,#E2683F);
+  font-family:inherit;font-size:12.5px;cursor:pointer;padding:6px 0;min-height:32px}
+
+/* eylemler — onay yeşil, diğerleri hayalet */
+.rc-aq__msg-row,.rc-aq__actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.rc-aq__approve{min-height:46px;padding:0 18px;border:0;border-radius:11px;cursor:pointer;
+  background:#2F6E4E;color:#EAF6EF;font-family:inherit;font-size:14.5px;font-weight:650;
+  -webkit-tap-highlight-color:transparent;transition:filter .12s ease,transform .12s ease}
+.rc-aq__approve:active{transform:scale(.985);filter:brightness(1.08)}
+.rc-aq__reject,.rc-aq__msg-edit,.rc-aq__msg-skip,.rc-aq__msg-quick,.rc-aq__msg-rewrite{
+  min-height:44px;padding:0 15px;border-radius:11px;cursor:pointer;
+  background:transparent;border:1px solid var(--hairline-2);color:var(--ink);
+  font-family:inherit;font-size:14px;font-weight:550;
+  -webkit-tap-highlight-color:transparent}
+.rc-aq__reject:active,.rc-aq__msg-edit:active{transform:scale(.985)}
+.rc-aq__reject{color:#E08B7A;border-color:rgba(201,80,62,.35)}
+
+/* toplu işlem çubuğu */
+.rc-aq__bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  padding:12px 0 4px;border-top:1px solid var(--hairline);margin-top:12px}
+.rc-aq__bulk-btn{min-height:44px;padding:0 16px;border-radius:11px;cursor:pointer;
+  background:var(--accent,#E2683F);color:#fff;border:0;font-family:inherit;
+  font-size:14px;font-weight:620}
+.rc-aq__bulk-status{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--faint)}
+
+/* erişim çubuğu */
+.rc-aq__reach{margin:10px 0 12px;padding:11px 12px;border:1px solid var(--hairline);
+  border-radius:11px;background:var(--surface-2,#1E1815)}
+.rc-aq__reach-line{font-size:12.5px;color:var(--muted);line-height:1.5}
+.rc-aq__reach-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.07);
+  margin-top:8px;overflow:hidden}
+.rc-aq__reach-bar-fill{height:100%;background:var(--live,#4E9E72);transition:width .3s ease}
+.rc-aq__reach-fill--warn,.rc-aq__reach-warn{color:#E8B44A}
+
+/* skor rozetleri */
+.rc-aq__score{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;
+  font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:700}
+.rc-aq__score--hot{background:rgba(226,104,63,.16);color:#F0906B}
+.rc-aq__score--warm{background:rgba(232,180,74,.14);color:#E8B44A}
+.rc-aq__score--dim{background:rgba(255,255,255,.06);color:var(--faint)}
+
+/* kilitli durum — gönderim kapalıysa */
+.rc-aq__kilitli{border:1px solid rgba(201,80,62,.3);background:rgba(201,80,62,.07);
+  border-radius:11px;padding:12px 14px;font-size:13px;line-height:1.55;color:#E8A08F}
+.rc-aq__lede{font-size:14px;line-height:1.55;color:var(--muted);margin-bottom:14px}
+.rc-aq__foot{font-size:12px;color:var(--faint);margin-top:14px;line-height:1.5}
+.rc-aq__empty{padding:26px 8px;text-align:center;color:var(--faint);font-size:13.5px}
+
+/* boş durum kartı */
+.rc-empty{padding:34px 18px;text-align:center}
+.rc-empty__icon{font-size:30px;margin-bottom:12px;opacity:.75}
+.rc-empty__title{font-size:16.5px;font-weight:650;margin-bottom:8px}
+.rc-empty__sub{font-size:13.5px;line-height:1.6;color:var(--muted);max-width:30em;margin:0 auto 18px}
+.rc-empty__cta{min-height:48px;padding:0 18px;border-radius:12px;cursor:pointer;
+  background:var(--accent,#E2683F);color:#fff;border:0;font-family:inherit;
+  font-size:14.5px;font-weight:620;max-width:100%;white-space:normal;line-height:1.35}
+
+/* ═══ MEKANİZMA — prototipteki üç numaralı kart ═════════════════════════ */
+.rc-bas__grid--mek{display:flex;flex-direction:column;gap:10px;margin-bottom:4px}
+.rc-mek{border:1px solid var(--hairline);border-radius:13px;padding:15px 16px;
+  background:var(--surface,#171310)}
+.rc-mek__no{display:inline-flex;align-items:center;justify-content:center;
+  min-width:30px;height:24px;padding:0 8px;border-radius:7px;margin-bottom:10px;
+  background:rgba(226,104,63,.14);color:var(--accent,#E2683F);
+  font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;letter-spacing:.04em}
+.rc-mek__ad{font-size:15.5px;font-weight:650;line-height:1.3;margin-bottom:5px}
+.rc-mek__alt{font-size:13.5px;line-height:1.55;color:var(--muted)}
+.rc-mek__alt b{color:var(--ink);font-weight:600}
+
+
+.rc-bas__gz{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent,#E2683F);font-weight:600;margin-bottom:8px}
+.rc-bas__baslik{font-size:21px;font-weight:650;letter-spacing:-.015em;line-height:1.22;margin:0 0 16px}
 </style>
 
 <div id="rc-drawer" hidden role="dialog" aria-label="Menü">
