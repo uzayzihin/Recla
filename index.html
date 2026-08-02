@@ -4296,10 +4296,249 @@ function _reclaOpenSheet(title, contentHtml, opts){
   return wrap;
 }
 
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GİRİŞ KAPISI — boş ekran yerine "burada ne var" ekranı
+// ---------------------------------------------------------------------------
+// BULUNUŞ (420px telefon render'ı, 2026-08-02): giriş yapmamış kullanıcıda
+// Müşteri · Onay · Rapor sekmelerinin üçü de TAMAMEN BOŞ beyaz ekran açıyordu.
+// Tek geri bildirim köşede kaybolan bir toast: "Önce Google ile giriş yap."
+// Giriş düğmesi yok, ne olacağını anlatan tek satır yok.
+//
+// MOTORUN TEŞHİSİ (strategic-marketing · üç eşik):
+//   MALİYET eşiği = fiyat + ÇABA + ZAMAN. Boş ekran + kaybolan toast,
+//     kullanıcıdan "ne yapacağımı kendim bul" ister — eşiğin en yüksek hali.
+//   KESİNLİK eşiği = "işe yarayacağından emin miyim?" Boş ekran sıfır kanıt
+//     gösterir. Rozet kanıt değildir; İÇERİK kanıttır.
+//   Motorun kuralı: "arzuyu yükseltmek yerine EŞİĞİ DÜŞÜR."
+//
+// ÇÖZÜM: ekranı boş bırakma — ne göreceğini göster, tek dokunuşluk giriş koy.
+// ⚠️ Sahte veri GÖSTERİLMEZ. Vaat edilen içerik "olacak" diye yazılır,
+//    "var" gibi gösterilmez — sahte doluluk güveni yükseltmez, düşürür.
+// ═══════════════════════════════════════════════════════════════════════════
+const RC_GIRIS_EKRANLARI = {
+  musteri: {
+    baslik: '👥 Müşteriler',
+    ozet: 'Robotun bulduğu ve konuştuğu her firma burada — tek listede.',
+    maddeler: [
+      ['Kim cevap verdi', 'Cevap veren firmalar en üste çıkar; soğuyanlar aşağı iner.'],
+      ['Hangi aşamada', 'Yeni · yazıldı · cevap geldi · görüşme · kazanıldı — her lead tek durumda.'],
+      ['Not ve geçmiş', 'Kime ne yazıldı, ne zaman, hangi kanaldan — hepsi kayıtlı.'],
+    ],
+  },
+  onay: {
+    baslik: '📤 Onay Kuyruğu',
+    ozet: 'Robot yazar, sen okursun, sen gönderirsin. Onaysız tek ileti gitmez.',
+    maddeler: [
+      ['Giden her mesaj önce buraya düşer', 'Robot taslağı hazırlar; sen görmeden hiçbir şey gitmez.'],
+      ['Değiştirebilirsin', 'Metni düzelt, tonu değiştir, lead\'i çıkar — sonra onayla.'],
+      ['Uyum kapısı burada', 'Unvan · MERSİS · adres · telefon · İYS kaydı tamamlanmadan onay düğmesi açılmaz.'],
+    ],
+  },
+  rapor: {
+    baslik: '📊 Rapor',
+    ozet: 'Kaç mesaj gitti, kaçı açıldı, kaçı cevap verdi, kaç satış oldu.',
+    maddeler: [
+      ['Sayılar, tahmin değil', 'Her rakam veritabanından gelir — "iyi gidiyor" yerine kaç tane.'],
+      ['7 · 30 · 90 gün', 'Pencereyi değiştir, eğilimi gör.'],
+      ['Nerede tıkandığın', 'Açılma düşükse konu satırı, cevap yoksa mesaj, satış yoksa görüşme.'],
+    ],
+  },
+  sistemler: {
+    baslik: '⚡ Sistemler',
+    ozet: 'Bir işletme birden çok Recla sistemi işletebilir — her biri ayrı saha.',
+    maddeler: [
+      ['Ayrı plan, ayrı kanal', 'Her sistemin kendi mesajı, kendi hedefi, kendi kanalı olur.'],
+      ['Robot sahaya uyum sağlar', 'Sistemi değiştir; hero, ton ve robotlar otomatik uyarlanır.'],
+    ],
+  },
+  ayarlar: {
+    baslik: '⚙️ Ayarlar',
+    ozet: 'İşletme bilgilerin, planın, uyum kaydın ve robotun tonu.',
+    maddeler: [
+      ['Yasal kimlik', 'Unvan · MERSİS · adres · telefon — gönderim bunlar olmadan açılmaz.'],
+      ['Robotun tonu', 'Nasıl konuşsun: kısa ve net mi, sıcak mı.'],
+    ],
+  },
+  robot: {
+    baslik: '🧠 Reader Claud',
+    ozet: 'Robotun beyni: hangi motoru dinliyor, hangi kapılardan geçiyor.',
+    maddeler: [
+      ['Motor kapıları', 'Teklif kilitli değilse outreach başlamaz — robot bu kuralı kendisi uygular.'],
+      ['Kanıt zinciri', 'Her karar hangi kurala dayandı, görebilirsin.'],
+    ],
+  },
+  whatsapp: {
+    baslik: '💬 WhatsApp ile Recla',
+    ozet: 'Robotu WhatsApp üzerinden kullan — uygulama açmadan.',
+    maddeler: [
+      ['Telefonu bağla', 'Tek seferlik kod ile eşleştir.'],
+      ['Onay yine sende', 'WhatsApp\'tan da olsa giden mesaj önce onayına düşer.'],
+    ],
+  },
+};
+
+function rcGirisKapisi(anahtar){
+  const e = RC_GIRIS_EKRANLARI[anahtar] || {
+    baslik: 'Recla', ozet: 'Bu ekranı görmek için giriş yapman gerekiyor.', maddeler: [],
+  };
+  const satirlar = (e.maddeler || []).map(([b, a]) => `
+    <li class="rc-gk__li">
+      <span class="rc-gk__nokta" aria-hidden="true"></span>
+      <span class="rc-gk__mt"><b>${b}</b><span>${a}</span></span>
+    </li>`).join('');
+
+  const sheet = _reclaOpenSheet(e.baslik, `
+    <div class="rc-gk">
+      <p class="rc-gk__ozet">${e.ozet}</p>
+      <ul class="rc-gk__list">${satirlar}</ul>
+      <button class="rc-gk__btn" type="button" data-rc-giris>
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.35 11.1h-9.17v2.98h5.27c-.23 1.4-1.65 4.1-5.27 4.1-3.17 0-5.76-2.62-5.76-5.86s2.59-5.86 5.76-5.86c1.8 0 3.01.77 3.7 1.43l2.53-2.44C16.78 3.9 14.7 3 12.18 3 7.03 3 2.86 7.17 2.86 12.32s4.17 9.32 9.32 9.32c5.38 0 8.94-3.78 8.94-9.1 0-.61-.07-1.08-.17-1.44z"/></svg>
+        Google ile devam et
+      </button>
+      <p class="rc-gk__not">Girişten sonra bu ekran <b>kendi verinle</b> dolar. Sahte örnek göstermiyoruz.</p>
+    </div>`, { kind: anahtar });
+
+  sheet?.querySelector('[data-rc-giris]')?.addEventListener('click', () => {
+    const g = document.getElementById('rc-google');
+    if (g) { g.click(); return; }
+    // Giriş ekranı DOM'da yoksa oraya götür — sessiz kalma.
+    location.hash = '#/connect';
+    setTimeout(() => document.getElementById('rc-google')?.click(), 400);
+  });
+  return sheet;
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AÇILIŞ BOŞLUĞU — ana ekranın %60'ı boştu
+// ---------------------------------------------------------------------------
+// BULUNUŞ (420px render): logo · isim · "ONLINE · Hazır" rozeti — sonra
+// ~1000 piksel hiçlik, altta boş bir sohbet kutusu. Robot "hazırım" diyor
+// ama hazır olduğuna dair KANIT göstermiyor ve yapılacak tek şey önermiyor.
+//
+// MOTORUN KURALI (strategic-marketing · iki kaldıraç):
+//   "Bir metin haftalarca ARZUYU YÜKSELTMEYE çalışabilir, oysa MALİYET
+//    EŞİĞİNİ bir cümleyle düşürmek aynı işi yapar."
+//   Boş bir sohbet kutusu = kullanıcı işi kendisi icat etsin demek.
+//   Bu, çaba maliyetinin en yüksek hâli. Eşiği düşürmenin yolu: işi
+//   icat ettirmek yerine ÜÇ SOMUT BAŞLANGIÇ koymak — tek dokunuş.
+//
+// ⚠️ SAHTE DOLULUK YASAK: buraya uydurma lead, uydurma rakam, uydurma
+//    grafik konmaz. Boşluğu yalanla doldurmak güveni yükseltmez, düşürür.
+//    Konan şey ya bir EYLEM ya da ne olacağının DÜRÜST tarifidir.
+// ═══════════════════════════════════════════════════════════════════════════
+const RC_BASLANGICLAR = [
+  { et: 'İşimi tanı',            ik: '🏠', ms: 'İşimi tanı: ne sattığımı, kime sattığımı ve şehrimi sana anlatayım — sen de bana teklifimi netleştirmemde yardım et.' },
+  { et: 'Bana müşteri bul',      ik: '🔍', ms: 'Bana hedef listesi çıkar: sektörümde, şehrimde, karar vereni belli olan firmalar. Önce kaç tane bulabildiğini söyle.' },
+  { et: 'Teklifimi kuralım',     ik: '📐', ms: 'Teklifimi sıfırdan kuralım. Tek alıcı, tek acı, ölçülebilir sonuç ve üç adımlık mekanizma — sırayla sor.' },
+];
+
+function rcBaslangicKarti(){
+  const akis = document.getElementById('rc-stream');
+  if (!akis) return;
+
+  const zatenVar = akis.querySelector('.rc-bas');
+  const mesajVar = akis.children.length > (zatenVar ? 1 : 0);
+
+  // Sohbet başladıysa kartı kaldır — yerini gerçek içerik alır.
+  if (mesajVar) { zatenVar?.remove(); return; }
+  if (zatenVar) return;
+
+  const girisli = !!(window.RECLA && window.RECLA.live && window.RECLA.owner);
+
+  const kart = document.createElement('div');
+  kart.className = 'rc-bas';
+
+  if (!girisli) {
+    // Giriş yapılmamış: ne yapacağını ANLAT, tek dokunuşluk giriş ver.
+    kart.innerHTML = `
+      <div class="rc-bas__baslik">Robot ne yapıyor?</div>
+      <ul class="rc-bas__liste">
+        <li><b>Bulur</b><span>Sektöründe, şehrinde, karar vereni belli firmaları çıkarır.</span></li>
+        <li><b>Yazar</b><span>Her firmaya özel tek satır gözlemle mesaj hazırlar.</span></li>
+        <li><b>Bekler</b><span>Sen onaylamadan tek ileti gitmez. Takibi kendi tutar.</span></li>
+      </ul>
+      <button class="rc-bas__giris" type="button" data-rc-bas-giris>Google ile devam et</button>
+      <p class="rc-bas__not">Girişten sonra bu ekran kendi işinle dolar.</p>`;
+    akis.appendChild(kart);
+    kart.querySelector('[data-rc-bas-giris]')?.addEventListener('click', () => {
+      const g = document.getElementById('rc-google');
+      if (g) { g.click(); return; }
+      location.hash = '#/connect';
+      setTimeout(() => document.getElementById('rc-google')?.click(), 400);
+    });
+    return;
+  }
+
+  // Girişli ama sohbet boş: işi icat ettirme — üç somut başlangıç koy.
+  kart.innerHTML = `
+    <div class="rc-bas__baslik">Nereden başlayalım?</div>
+    <div class="rc-bas__grid">
+      ${RC_BASLANGICLAR.map((b, i) => `
+        <button class="rc-bas__kart" type="button" data-rc-bas="${i}">
+          <span class="rc-bas__ik" aria-hidden="true">${b.ik}</span>
+          <span class="rc-bas__et">${b.et}</span>
+        </button>`).join('')}
+    </div>
+    <p class="rc-bas__not">Ya da aşağıya kendi cümleni yaz.</p>`;
+  akis.appendChild(kart);
+
+  kart.querySelectorAll('[data-rc-bas]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const b = RC_BASLANGICLAR[+btn.dataset.rcBas];
+      const inp = document.getElementById('composerInput');
+      if (!inp) return;
+      inp.value = b.ms;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      inp.focus();
+      // Otomatik GÖNDERMİYORUZ — kullanıcı metni görsün, değiştirebilsin.
+      // Onaysız aksiyon, bu ürünün bütün mantığına aykırı.
+      try { window._reclaHaptic?.(10); } catch (_) {}
+    });
+  });
+}
+
+// Akış değişince kartı tazele — mesaj gelince kendiliğinden kalkar.
+(function rcBaslangicBagla(){
+  const kur = () => {
+    const akis = document.getElementById('rc-stream');
+    if (!akis) { setTimeout(kur, 400); return; }
+    rcBaslangicKarti();
+    new MutationObserver(() => rcBaslangicKarti()).observe(akis, { childList: true });
+    // Giriş durumu sonradan oturur (hydrate) — birkaç kez daha bak.
+    [800, 2000, 4000].forEach(ms => setTimeout(rcBaslangicKarti, ms));
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kur);
+  else kur();
+})();
+
+
+// Alt bar yuksekligini OLC ve CSS e ver — tahmin etme.
+(function rcAltBarYuksekligi(){
+  var uygula = function(){
+    var nav = document.getElementById("rc-bottomnav");
+    if (!nav) return;
+    var g = getComputedStyle(nav);
+    var h = (g.display === "none") ? 0 : Math.round(nav.getBoundingClientRect().height);
+    document.documentElement.style.setProperty("--rc-nav-h", h + "px");
+  };
+  var kur = function(){
+    uygula();
+    var nav = document.getElementById("rc-bottomnav");
+    if (nav && window.ResizeObserver) new ResizeObserver(uygula).observe(nav);
+    window.addEventListener("resize", uygula, { passive: true });
+    window.addEventListener("orientationchange", function(){ setTimeout(uygula, 250); });
+    [400, 1200, 3000].forEach(function(ms){ setTimeout(uygula, ms); });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kur);
+  else kur();
+})();
+
 async function showReportsSheet(rangeDays){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
-  if(!sb || !owner){ rcToast("Önce Google ile giriş yap.", "info"); return; }
+  if(!sb || !owner){ return rcGirisKapisi("rapor"); }
   // Pencere uzunluğu — toggle ile değişebilir (7/30/90 gün). Default 7.
   const DAYS = [7, 30, 90].includes(rangeDays) ? rangeDays : 7;
   const sheet = _reclaOpenSheet("📊 Raporlar", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'reports' });
@@ -4881,7 +5120,7 @@ async function showReportsSheet(rangeDays){
 async function showCustomersSheet(opts){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
-  if(!sb || !owner){ rcToast("Önce Google ile giriş yap.", "info"); return; }
+  if(!sb || !owner){ return rcGirisKapisi("musteri"); }
   const sheet = _reclaOpenSheet("👥 Müşteriler", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'customers' });
   const body = sheet.querySelector(".rc-ds__body");
 
@@ -6527,7 +6766,7 @@ function rcUyumBagla(kapsayici, sb, owner, yenidenCiz){
 async function showApprovalsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
-  if(!sb || !owner){ rcToast("Önce Google ile giriş yap.", "info"); return; }
+  if(!sb || !owner){ return rcGirisKapisi("onay"); }
   const sheet = _reclaOpenSheet("📤 Onay Kuyruğu", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'approvals' });
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -7028,7 +7267,7 @@ async function showApprovalsSheet(){
 async function showSystemsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
-  if(!sb || !owner){ rcToast("Önce Google ile giriş yap.", "info"); return; }
+  if(!sb || !owner){ return rcGirisKapisi("sistemler"); }
   const sheet = _reclaOpenSheet("⚡ Sistemler", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'systems' });
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -7318,7 +7557,7 @@ async function showSystemsSheet(){
 async function showWaLinkSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
-  if(!sb || !owner){ rcToast("Önce Google ile giriş yap.", "info"); return; }
+  if(!sb || !owner){ return rcGirisKapisi("whatsapp"); }
   const sheet = _reclaOpenSheet("💬 WhatsApp ile Recla", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'wa-link' });
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -7907,7 +8146,7 @@ function _reclaParseCsv(text) {
 async function showSettingsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
-  if(!sb || !owner){ rcToast("Önce Google ile giriş yap.", "info"); return; }
+  if(!sb || !owner){ return rcGirisKapisi("ayarlar"); }
   const sheet = _reclaOpenSheet("⚙️ Ayarlar", `<div class="rc-ds__loading">Yükleniyor…</div>`);
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -9214,7 +9453,7 @@ document.addEventListener('DOMContentLoaded', () => {
 async function showRobotsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
-  if(!sb || !owner){ rcToast("Önce Google ile giriş yap.", "info"); return; }
+  if(!sb || !owner){ return rcGirisKapisi("robot"); }
   const sheet = _reclaOpenSheet("🧠 Reader Claud", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'robots' });
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -12341,6 +12580,114 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   #rc-drawer .rc-d-uemail{font-size:11px;color:var(--muted,#888);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Inter',sans-serif}
   #rc-drawer .rc-d-newscan{background:var(--accent);color:var(--bg);border:0;border-radius:99px;padding:12px 16px;font:600 13px/1 'Inter',system-ui,sans-serif;cursor:pointer;font-family:inherit}
   #rc-drawer .rc-d-newscan:hover{background:rgba(232,218,198,0.85)}
+
+/* ═══ GİRİŞ KAPISI — boş ekranın yerine geçen ekran ═══════════════════════ */
+/* Dokunma hedefi 44px: parmak ucu ortalama 44-48px. Altına inen düğme,
+   "basamadım" hissi üretir — bu bir estetik tercih değil, ölçüdür. */
+.rc-gk{padding:4px 2px 8px}
+.rc-gk__ozet{margin:0 0 18px;font-size:15.5px;line-height:1.5;color:var(--rc-ink,#2a2723);opacity:.9}
+.rc-gk__list{list-style:none;margin:0 0 22px;padding:0;display:flex;flex-direction:column;gap:14px}
+.rc-gk__li{display:flex;gap:12px;align-items:flex-start}
+.rc-gk__nokta{flex:0 0 auto;width:7px;height:7px;border-radius:50%;margin-top:8px;
+  background:var(--rc-accent,#b8860b);opacity:.85}
+.rc-gk__mt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rc-gk__mt b{font-size:14.5px;font-weight:650;line-height:1.35}
+.rc-gk__mt span{font-size:13.5px;line-height:1.45;opacity:.7}
+.rc-gk__btn{display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;min-height:52px;border:0;border-radius:14px;cursor:pointer;
+  background:var(--rc-accent,#b8860b);color:#fff;font-size:16px;font-weight:600;
+  letter-spacing:.01em;-webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease,filter .12s ease}
+.rc-gk__btn:active{transform:scale(.985);filter:brightness(.94)}
+.rc-gk__not{margin:14px 0 0;font-size:13px;line-height:1.5;opacity:.62;text-align:center}
+@media (prefers-reduced-motion:reduce){.rc-gk__btn{transition:none}}
+
+
+/* ═══ AÇILIŞ BOŞLUĞU — üç somut başlangıç ═══════════════════════════════ */
+.rc-bas{padding:18px 18px 8px;max-width:560px;margin:0 auto;width:100%}
+.rc-bas__baslik{font-size:15px;font-weight:650;margin:0 0 14px;opacity:.9}
+.rc-bas__liste{list-style:none;margin:0 0 20px;padding:0;display:flex;flex-direction:column;gap:13px}
+.rc-bas__liste li{display:flex;flex-direction:column;gap:2px}
+.rc-bas__liste b{font-size:14.5px;font-weight:650}
+.rc-bas__liste span{font-size:13.5px;line-height:1.45;opacity:.7}
+.rc-bas__giris{display:block;width:100%;min-height:52px;border:0;border-radius:14px;cursor:pointer;
+  background:var(--ink,#1a1714);color:var(--bg,#F3EFE7);font-size:16px;font-weight:600;
+  -webkit-tap-highlight-color:transparent;transition:transform .12s ease}
+.rc-bas__giris:active{transform:scale(.985)}
+.rc-bas__grid{display:flex;flex-direction:column;gap:10px}
+.rc-bas__kart{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;
+  padding:14px 16px;border-radius:14px;cursor:pointer;text-align:left;
+  background:var(--surface,#fff);border:1px solid var(--hairline,rgba(26,23,20,.10));
+  color:var(--ink,#1a1714);font-size:15.5px;font-weight:550;font-family:inherit;
+  -webkit-tap-highlight-color:transparent;transition:transform .12s ease,border-color .12s ease}
+.rc-bas__kart:active{transform:scale(.985);border-color:var(--gold,#B8893A)}
+.rc-bas__ik{font-size:19px;line-height:1;flex:0 0 auto}
+.rc-bas__et{flex:1;min-width:0}
+.rc-bas__not{margin:14px 0 0;font-size:13px;line-height:1.5;opacity:.6;text-align:center}
+@media (prefers-reduced-motion:reduce){.rc-bas__giris,.rc-bas__kart{transition:none}}
+
+
+/* ═══ SOHBET KUTUSU x ALT BAR CAKISMASI ═════════════════════════════════ */
+/* BULUNUS (420px render): composerInput alt kenari, alt barin ust kenarinin
+   15px ALTINDA kaliyordu — "Reader Claud a yaz..." yazisinin alt yarisi
+   kirpiliyordu.
+   SEBEP: once tanimlanan
+     @media(max-width:720px){ .rc-comp{padding-bottom: safe-area + 72px} }
+   kurali, daha SONRA gelen kisayol
+     .rc-comp{padding:8px 12px calc(safe-area + 12px)}
+   tarafindan eziliyordu. Kisayol padding bildirimi uzun yazimi sifirlar.
+   COZUM: yukseklik JS ile OLCULUR (--rc-nav-h), tahmin edilmez. Alt bar
+   yuksekligi degisirse bosluk da degisir. Bu kural stil dosyasinin EN
+   SONUNDA durur — kaynak sirasinda en son gelen kazanir. */
+@media (max-width: 720px){
+  .rc-comp{
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--rc-nav-h, 72px) + 12px) !important;
+  }
+}
+
+/* ═══ DOKUNMA HEDEFI ve OKUNABILIRLIK — telefon ═══════════════════════ */
+/* OLCUM (420px render, 2026-08-02): 19 dokunma hedefi 44px altinda,
+   28 metin 13px altinda. Parmak ucu ~44-48px; altina inen hedef
+   "basamadim" hissi uretir. Bu bir estetik tercih degil, olcudur.
+   NOKTA VURUSU: gorunum degismesin diye kutuyu buyutmuyoruz —
+   ::after ile GORUNMEZ bir dokunma alani seriyoruz. Ikon 32px kalir,
+   dokunulabilir alan 44px olur. */
+@media (max-width: 720px){
+  .iconbtn, .rc-plus, .rc-msg-clear, .rc-ds__close,
+  button[aria-label], [role="button"][aria-label]{
+    position: relative;
+  }
+  .iconbtn::after, .rc-plus::after, .rc-msg-clear::after, .rc-ds__close::after{
+    content:""; position:absolute; left:50%; top:50%;
+    width:44px; height:44px; transform:translate(-50%,-50%);
+    /* gorunmez, sadece dokunma alani */
+  }
+  /* 12px alti metin telefonda okunmuyor — taban 12.5px */
+  .rc-ds__body, .rc-ds__body *{ font-size: max(12.5px, 1em); }
+  /* uzun kelimeler tasip kirpilmasin */
+  .rc-ds__body, .rc-bas, .rc-gk{ overflow-wrap:anywhere; }
+}
+
+/* ═══ KALAN DOKUNMA HEDEFLERI — adiyla sanryla ═══════════════════════ */
+/* Yukaridaki genel ::after kurali ikon dugmelerini kurtardi; asagidakiler
+   olcumde HALA 44px altinda kalan SEKIZ hedefin adiyla duzeltmesi.
+   Genel kurala guvenip "hallolmustur" dememek icin tek tek olculdu. */
+@media (max-width: 720px){
+  /* ikon dugmeler: kutu 32-34px, dokunma alani 44px */
+  #rc-mic, #composerSend{ position:relative; }
+  #rc-mic::after, #composerSend::after{
+    content:""; position:absolute; left:50%; top:50%;
+    width:44px; height:44px; transform:translate(-50%,-50%);
+  }
+  /* tam genislikte ama KISA dugmeler: yuksekligi 44e cikar */
+  .cat__add{ min-height:44px; }
+  .pricing__cta{ min-height:48px; }
+  /* arama alani: 18px cok ince — yazarken hedefi kaybettiriyor */
+  .ch__search-input{ min-height:40px; }
+  .ch__search{ min-height:44px; }
+  /* metin ici baglantilar: satir yuksekligi ile 44e tasi */
+  .rc-ds__body a, .pricing a{ display:inline-block; padding:12px 2px; }
+}
 </style>
 
 <div id="rc-drawer" hidden role="dialog" aria-label="Menü">
