@@ -158,7 +158,10 @@ fi
 
 say ""
 say "▸ 5. uygulanacak migration'lar"
-DOSYALAR=$(ls "$MIG"/0027_*.sql "$MIG"/0028_*.sql "$MIG"/004[4-9]_*.sql "$MIG"/005[0-5]_*.sql 2>/dev/null | sort -V)
+# ⚠️ 2026-08-02: aralık 005[0-5] idi — 0056 (ret sayfası), 0057 (motor sorgusu),
+#    0058 (ret bağlantı biçimi) BU LİSTEYE GİRMİYORDU. Yani script "uygulandı"
+#    diyip ret sayfasını ve motoru dışarıda bırakıyordu. Sessiz eksik = en kötü hata.
+DOSYALAR=$(ls "$MIG"/0027_*.sql "$MIG"/0028_*.sql "$MIG"/004[4-9]_*.sql "$MIG"/005[0-8]_*.sql 2>/dev/null | sort -V)
 echo "$DOSYALAR" | while read -r f; do [ -n "$f" ] && say "    $(basename "$f")"; done
 
 if [ "$MOD" = "prova" ]; then
@@ -232,6 +235,37 @@ q "
 select '  ' || case when acik then '✅ ' else '⛔ ' end
        || 'gönderim anahtarı: ' || anahtar || ' = ' || acik
   from recla_kill_switch_durum() where anahtar = 'send_enabled';"
+
+# ── 8. MOTOR YÜKLEME — atlanırsa ürün BEYİNSİZ açılır ────────────────────────
+# 2026-08-02 canlı koşumda görüldü: veritabanı yeniden kurulduğunda skill_chunks
+# BOŞALIYOR. 0057'nin fonksiyonları duruyor ama boş dönüyor; Edge Function
+# motoru okuyamayınca sessizce gömülü kurallara düşüyor. Yani ürün "çalışıyor"
+# görünür, ama kapıları bilmez. Bu yüzden yükleme kurulumun PARÇASI oldu.
+say ""
+say "▸ 8. MOTOR YÜKLEME (skill_chunks)"
+MOTOR_KOK="${MOTOR_KOK:-$HOME/skill-paket/ai-automation-core}"
+PARCA=$(q "select count(*) from skill_chunks c
+             where c.version_id = (select id from skill_versions where status='active');" || echo 0)
+if [ "${PARCA:-0}" -gt 0 ] 2>/dev/null; then
+  say "  ✅ aktif sürümde $PARCA parça var — yükleme gerekmiyor."
+elif [ -d "$MOTOR_KOK" ]; then
+  say "  ⬜ aktif sürüm boş → yükleniyor: $MOTOR_KOK"
+  if command -v node >/dev/null; then
+    node "$BURASI/skill-yukle.mjs" "$MOTOR_KOK" --canli 2>&1 | tail -3 | sed 's/^/     /'
+  else
+    say "  ⚠️  node yok — motor YÜKLENMEDİ. Elle: node supabase/skill-yukle.mjs $MOTOR_KOK --canli"
+  fi
+else
+  say "  ⚠️  motor klasörü bulunamadı: $MOTOR_KOK"
+  say "     Ürün AÇILIR ama kapıları bilmez. Yükle:"
+  say "       MOTOR_KOK=/yol/ai-automation-core ./supabase/uygula.sh --canli"
+fi
+q "
+select '  ' || case when count(*) > 0 then '✅ ' else '❌ ' end
+       || 'motor: ' || count(*) || ' parça · '
+       || count(*) filter (where kind='gate') || ' kapı'
+  from skill_chunks
+ where version_id = (select id from skill_versions where status='active');"
 
 say ""
 say "════════════════════════════════════════════════════════════════"
