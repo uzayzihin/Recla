@@ -5928,6 +5928,448 @@ async function showCustomersSheet(opts){
 // (Gmail / 360dialog) sevkeder. Şeffaflık prensibi: kullanıcı her mesajı
 // görmeden hiçbir şey lead'e gitmez.
 
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   §3 TEKLİF MOTORU — sekiz adımlı görüşme
+   ---------------------------------------------------------------------------
+   Kullanıcının "kendi motoru" BUDUR. Ayrı bir skill dosyası değil:
+   `offers` tablosunda KİLİTLİ bir satır. Kilitlenince send_allowed() açılır.
+
+   Veritabanı zaten kapıyı tutuyor:
+     offers_lock_requires_gate      → 17 alan dolu olmadan status='locked' olamaz
+     offers_fifteen_sec_complete    → 16 bayrağın hepsi true olmadan kilit yok
+     price_floor_tl                 → GENERATED: işletme maliyeti × 3
+
+   Bu arayüz o kapıyı UYGULAMAZ — kapı veritabanında. Burası sadece
+   görüşmeyi YÜRÜTÜR ve motorun kabul kriterlerini adım adım dayatır:
+
+     §3.1 çıktı filtresi   dört kutudan birine girmeyen teklif YOKTUR
+     §2.1 alıcı testi      tüketiciye satan dikey soğuk gönderime KAPALI
+     §3.3 üç güç           evet diyebilir · hayır diyebilir · bütçeyi kontrol eder
+     §3.4 acı              maliyeti sayıyla söylenemeyen acı, acı değildir
+     §3.4 mekanizma        TAM 3 adım — 4 olursa teklif şişkindir
+     §3.6 taban            maliyet × 3, altına inilmez
+     §3.8 15 saniye        16 bayrak, hepsi
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+const RC_CIKTI_KUTULARI = [
+  { k: 'time',    ad: 'Zaman kazandırır',  alinti: '"your team stops drowning"' },
+  { k: 'cost',    ad: 'Maliyet düşürür',   alinti: '"we remove waste"' },
+  { k: 'revenue', ad: 'Gelir artırır',     alinti: '"more money. The same traffic."' },
+  { k: 'risk',    ad: 'Risk kaldırır',     alinti: '"we stop leaks before they cost you"' },
+];
+
+const RC_FS_BAYRAKLARI = [
+  ['fs_has_outcome',          'Sonucu söylüyor'],
+  ['fs_has_mechanism',        'Mekanizmayı söylüyor'],
+  ['fs_has_difference',       'Farkı söylüyor'],
+  ['fs_has_next_step',        'Sonraki adımı söylüyor'],
+  ['fs_order_ok',             'Sıra doğru: sonuç → mekanizma → fark → adım'],
+  ['fs_no_steps',             'Adım adım anlatmıyor'],
+  ['fs_no_tool_names',        'Araç adı geçmiyor (n8n, GPT, ajan…)'],
+  ['fs_no_proof',             'Kanıt/referans geçmiyor'],
+  ['fs_no_price',             'Fiyat geçmiyor'],
+  ['fs_standing',             'Ayakta söyledim'],
+  ['fs_no_notes',             'Nota bakmadım'],
+  ['fs_mid_conversation',     'Konuşma ortasında söyledim'],
+  ['fs_no_filler',            'Doldurma kelime yok (şey, yani, aslında…)'],
+  ['fs_neutral',              'Sesim nötr ve kayıtsızdı'],
+  ['fs_pressure_free_invite', 'Sonraki adım baskısız bir davetti'],
+];
+
+function rcTeklifCss(){
+  if (document.getElementById('rc-teklif-css')) return;
+  const s = document.createElement('style');
+  s.id = 'rc-teklif-css';
+  s.textContent = `
+.rc-tk__ort{position:fixed;inset:0;z-index:99998;background:rgba(10,9,8,.72);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 16px}
+.rc-tk{background:var(--bg,#faf8f5);color:var(--ink,#1a1715);border:1px solid var(--hairline,#e2ddd6);border-radius:16px;max-width:640px;width:100%;margin:auto;overflow:hidden;font-family:inherit}
+.rc-tk__ust{padding:16px 22px;border-bottom:1px solid var(--hairline,#e2ddd6);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rc-tk__ust b{font-size:15px}
+.rc-tk__kapat{background:none;border:0;color:var(--muted,#6b625d);font-size:20px;cursor:pointer;line-height:1;padding:2px 6px}
+.rc-tk__cubuk{display:flex;gap:3px;padding:0 22px 12px}
+.rc-tk__nokta{flex:1;height:3px;border-radius:2px;background:var(--hairline,#e2ddd6)}
+.rc-tk__nokta--gecti{background:#5c9e6f}
+.rc-tk__nokta--simdi{background:var(--brand,#C85A3A)}
+.rc-tk__govde{padding:20px 22px 22px}
+.rc-tk__no{font:700 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--brand,#C85A3A);margin-bottom:8px;display:block}
+.rc-tk__soru{font-size:19px;font-weight:640;line-height:1.3;letter-spacing:-.01em;margin-bottom:7px}
+.rc-tk__kural{font-size:13.5px;line-height:1.6;color:var(--muted,#6b625d);margin-bottom:16px}
+.rc-tk__kural b{color:var(--ink,#1a1715)}
+.rc-tk__alinti{border-left:2px solid var(--hairline,#e2ddd6);padding:2px 0 2px 12px;margin:10px 0 16px;font-size:12.5px;line-height:1.6;color:var(--muted,#6b625d);font-style:italic}
+.rc-tk__alan{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.rc-tk__etiket{font-size:12px;color:var(--muted,#6b625d)}
+.rc-tk__inp,.rc-tk__ta,.rc-tk__sec{background:#fff;border:1px solid var(--hairline,#e2ddd6);border-radius:9px;padding:10px 12px;font:400 14px inherit;color:var(--ink,#1a1715);font-family:inherit;width:100%}
+.rc-tk__ta{min-height:78px;resize:vertical;line-height:1.55}
+.rc-tk__inp:focus,.rc-tk__ta:focus,.rc-tk__sec:focus{outline:none;border-color:var(--ink,#1a1715)}
+.rc-tk__ikili{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rc-tk__kutular{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.rc-tk__kutu{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border:1px solid var(--hairline,#e2ddd6);border-radius:10px;cursor:pointer;background:#fff;transition:.13s}
+.rc-tk__kutu:hover{border-color:var(--muted,#6b625d)}
+.rc-tk__kutu input{margin-top:2px;accent-color:var(--brand,#C85A3A);flex:0 0 auto}
+.rc-tk__kutu-ic{font-size:13.5px;line-height:1.5}
+.rc-tk__kutu-ic i{display:block;font-style:normal;font-size:11.5px;color:var(--muted,#6b625d);margin-top:2px}
+.rc-tk__bayraklar{display:flex;flex-direction:column;gap:2px;margin:10px 0 14px;max-height:280px;overflow-y:auto;border:1px solid var(--hairline,#e2ddd6);border-radius:10px;padding:8px}
+.rc-tk__bayrak{display:flex;gap:9px;align-items:center;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:13px}
+.rc-tk__bayrak:hover{background:rgba(0,0,0,.03)}
+.rc-tk__bayrak input{accent-color:#5c9e6f}
+.rc-tk__uyari{background:rgba(181,69,58,.08);border:1px solid rgba(181,69,58,.3);border-radius:9px;padding:11px 13px;font-size:13px;line-height:1.55;color:#8f3128;margin-bottom:12px}
+.rc-tk__bilgi{background:rgba(92,158,111,.08);border:1px solid rgba(92,158,111,.28);border-radius:9px;padding:11px 13px;font-size:13px;line-height:1.55;margin-bottom:12px}
+.rc-tk__alt{display:flex;gap:9px;align-items:center;justify-content:space-between;padding-top:6px}
+.rc-tk__geri{background:none;border:0;color:var(--muted,#6b625d);font-size:13.5px;cursor:pointer;font-family:inherit;padding:8px 2px}
+.rc-tk__ileri{background:var(--ink,#1a1715);color:var(--bg,#faf8f5);border:0;padding:11px 24px;border-radius:9px;font:600 14px inherit;cursor:pointer;font-family:inherit}
+.rc-tk__ileri:disabled{opacity:.35;cursor:not-allowed}
+.rc-tk__hata{font-size:12.5px;color:#b5453a;margin-top:8px;min-height:16px}
+.rc-tk__ozet{font:400 12.5px/1.75 ui-monospace,Menlo,monospace;background:#fff;border:1px solid var(--hairline,#e2ddd6);border-radius:10px;padding:14px 16px;white-space:pre-wrap;margin-bottom:14px}
+.rc-tk__adimlar{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.rc-tk__adim-satir{display:flex;gap:9px;align-items:center}
+.rc-tk__adim-no{flex:0 0 auto;width:22px;height:22px;border-radius:6px;background:var(--hairline,#e2ddd6);display:grid;place-items:center;font:700 11px ui-monospace,Menlo,monospace;color:var(--muted,#6b625d)}
+`;
+  document.head.appendChild(s);
+}
+
+async function rcKilitliTeklifVarMi(sb, owner){
+  try {
+    const { data, error } = await sb.from('offers')
+      .select('id, pain_label, price_tl, locked_at')
+      .eq('owner_id', owner.id).eq('status', 'locked')
+      .order('locked_at', { ascending: false }).limit(1);
+    if (error) return { var: false, hata: error.message };
+    return { var: !!(data && data.length), teklif: data && data[0] };
+  } catch (e) { return { var: false, hata: String(e) }; }
+}
+
+function rcTeklifSihirbazi(sb, owner, bitince){
+  rcTeklifCss();
+  const E = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const V = {
+    cikti: [], buyer_role:'', buyer_segment:'', buyer_city:'',
+    guc_evet:false, guc_hayir:false, guc_butce:false, alici_tacir:null,
+    pain_label:'', pain_cost_kind:'money', pain_90d_cost_tl:'', pain_90d_source:'',
+    outcome_metric:'', outcome_value:'', outcome_unit:'', outcome_deadline_days:'',
+    mek:['','',''],
+    scope_included:'', scope_excluded:'', scope_duration_days:'30', scope_revisions:'1',
+    operating_cost_tl:'', price_tl:'', proof_kind:'paid_pilot',
+    fifteen_sec_text:'', bayraklar:{}, fs_seconds:'',
+  };
+  let adim = 0;
+  const TOPLAM = 8;
+
+  const ort = document.createElement('div');
+  ort.className = 'rc-tk__ort';
+  ort.innerHTML = `<div class="rc-tk"><div class="rc-tk__ust"><b>Teklif motoru — §3</b>
+    <button class="rc-tk__kapat" data-kapat type="button" aria-label="Kapat">✕</button></div>
+    <div class="rc-tk__cubuk" data-cubuk></div><div class="rc-tk__govde" data-govde></div></div>`;
+  document.body.appendChild(ort);
+  const govde = ort.querySelector('[data-govde]');
+  const cubuk = ort.querySelector('[data-cubuk]');
+  ort.querySelector('[data-kapat]').onclick = () => ort.remove();
+  ort.addEventListener('click', e => { if (e.target === ort) ort.remove(); });
+
+  function cubukCiz(){
+    cubuk.innerHTML = Array.from({length: TOPLAM}, (_, i) =>
+      `<div class="rc-tk__nokta ${i < adim ? 'rc-tk__nokta--gecti' : i === adim ? 'rc-tk__nokta--simdi' : ''}"></div>`).join('');
+  }
+
+  const ADIMLAR = [
+    // ── 0 · ÇIKTI FİLTRESİ (§3.1) ────────────────────────────────────────
+    () => ({
+      no: '§3.1 · ÇIKTI FİLTRESİ',
+      soru: 'Bu iş alıcıya ne yapıyor?',
+      kural: 'Dört kutu var ve bu <b>kapalı bir listedir</b>. Hiçbirine girmiyorsa teklif yoktur.',
+      alinti: '"If you can\'t attach your system to one of those, you don\'t have an offer, you have a toy."',
+      html: `<div class="rc-tk__kutular">${RC_CIKTI_KUTULARI.map(k => `
+        <label class="rc-tk__kutu"><input type="checkbox" data-v="cikti" value="${k.k}" ${V.cikti.includes(k.k)?'checked':''}>
+        <span class="rc-tk__kutu-ic">${E(k.ad)}<i>${E(k.alinti)}</i></span></label>`).join('')}</div>`,
+      gecerli: () => V.cikti.length > 0 || 'En az bir kutu seçilmeli — yoksa teklif yok, oyuncak var.',
+    }),
+    // ── 1 · TEK ALICI (§3.3 + §2.1) ──────────────────────────────────────
+    () => ({
+      no: '§3.3 · TEK ALICI',
+      soru: 'Bu teklifi hangi <em>kişi</em> satın alacak?',
+      kural: 'Şirket değil, <b>kişi</b>. Üç gücün üçü birden olmalı. Biri eksikse o alıcı değildir.',
+      alinti: '"Offers don\'t get bought by companies, they get bought by a buyer."',
+      html: `
+        <div class="rc-tk__alan"><span class="rc-tk__etiket">Karar verenin unvanı</span>
+          <input class="rc-tk__inp" data-v="buyer_role" value="${E(V.buyer_role)}" placeholder="işletme sahibi / satın alma müdürü"></div>
+        <div class="rc-tk__ikili">
+          <div class="rc-tk__alan"><span class="rc-tk__etiket">Sektör / segment</span>
+            <input class="rc-tk__inp" data-v="buyer_segment" value="${E(V.buyer_segment)}" placeholder="catering"></div>
+          <div class="rc-tk__alan"><span class="rc-tk__etiket">Şehir / ilçe</span>
+            <input class="rc-tk__inp" data-v="buyer_city" value="${E(V.buyer_city)}" placeholder="İstanbul / Ataşehir"></div>
+        </div>
+        <div class="rc-tk__kutular">
+          <label class="rc-tk__kutu"><input type="checkbox" data-v="guc_evet" ${V.guc_evet?'checked':''}><span class="rc-tk__kutu-ic">Tek başına <b>“evet”</b> diyebilir</span></label>
+          <label class="rc-tk__kutu"><input type="checkbox" data-v="guc_hayir" ${V.guc_hayir?'checked':''}><span class="rc-tk__kutu-ic">Tek başına <b>“hayır”</b> diyebilir</span></label>
+          <label class="rc-tk__kutu"><input type="checkbox" data-v="guc_butce" ${V.guc_butce?'checked':''}><span class="rc-tk__kutu-ic">Bütçeyi <b>kontrol ediyor</b></span></label>
+        </div>
+        <div class="rc-tk__alan"><span class="rc-tk__etiket">Alıcı testi — §2.1 hukuk kapısı</span>
+          <select class="rc-tk__sec" data-v="alici_tacir">
+            <option value="">seç…</option>
+            <option value="merchant" ${V.alici_tacir==='merchant'?'selected':''}>Tacir / esnaf (işletme)</option>
+            <option value="consumer" ${V.alici_tacir==='consumer'?'selected':''}>Tüketici / gerçek kişi</option>
+          </select></div>
+        ${V.alici_tacir==='consumer' ? `<div class="rc-tk__uyari"><b>⛔ Bu dikey soğuk gönderime kapalı.</b>
+          Alıcı tüketiciyse önceden onay şart (Yön. m.6/3). Recla bu kapıyı açmaz — dikey değiştir.</div>` : ''}`,
+      gecerli: () => {
+        if (!V.buyer_role.trim()) return 'Karar verenin unvanı boş.';
+        if (!(V.guc_evet && V.guc_hayir && V.guc_butce)) return 'Üç gücün üçü de olmalı. Biri eksikse bu kişi alıcı değil.';
+        if (V.alici_tacir !== 'merchant') return 'Yalnızca tacir/esnaf alıcıyla devam edilir (§2.1).';
+        return true;
+      },
+    }),
+    // ── 2 · TEK ACI (§3.4) ───────────────────────────────────────────────
+    () => ({
+      no: '§3.4 · TEK ACI',
+      soru: 'Bu acı 90 gün daha sürerse onlara maliyeti ne?',
+      kural: 'Sade dille, <b>sayıyla</b> cevap veremiyorsan o acı değildir — başkasını seç.',
+      alinti: '"If you cannot point to one of those costs, you don\'t have a pain. You have an opinion."',
+      html: `
+        <div class="rc-tk__alan"><span class="rc-tk__etiket">Acı — tek cümle, alıcının kendi diliyle</span>
+          <input class="rc-tk__inp" data-v="pain_label" value="${E(V.pain_label)}" placeholder="Yeni kurumsal müşteri düzensiz geliyor"></div>
+        <div class="rc-tk__ikili">
+          <div class="rc-tk__alan"><span class="rc-tk__etiket">Maliyet tipi</span>
+            <select class="rc-tk__sec" data-v="pain_cost_kind">
+              <option value="money" ${V.pain_cost_kind==='money'?'selected':''}>Para</option>
+              <option value="time" ${V.pain_cost_kind==='time'?'selected':''}>Zaman</option>
+              <option value="risk" ${V.pain_cost_kind==='risk'?'selected':''}>Risk</option>
+            </select></div>
+          <div class="rc-tk__alan"><span class="rc-tk__etiket">90 günlük maliyet (TL)</span>
+            <input class="rc-tk__inp" data-v="pain_90d_cost_tl" inputmode="numeric" value="${E(V.pain_90d_cost_tl)}" placeholder="180000"></div>
+        </div>
+        <div class="rc-tk__alan"><span class="rc-tk__etiket">Bu sayının <b>kaynağı</b> — nereden biliyorsun?</span>
+          <textarea class="rc-tk__ta" data-v="pain_90d_source" placeholder="Sahibin beyanı: aylık ~60.000 TL kaçan sözleşme × 3 ay">${E(V.pain_90d_source)}</textarea></div>`,
+      gecerli: () => {
+        if (!V.pain_label.trim()) return 'Acı boş.';
+        const n = Number(String(V.pain_90d_cost_tl).replace(/[^\d]/g,''));
+        if (!n || n <= 0) return '90 günlük maliyet sayı olmalı. Sayı veremiyorsan bu acı değil.';
+        if (V.pain_90d_source.trim().length < 12) return 'Sayının kaynağını yaz — kaynaksız sayı uydurmadır.';
+        return true;
+      },
+    }),
+    // ── 3 · SONUÇ (§3.3) ─────────────────────────────────────────────────
+    () => ({
+      no: '§3 · SONUÇ',
+      soru: 'Ne teslim ediyorsun? Ölçülebilir ve tarihli.',
+      kural: '“Daha iyi olur” sonuç değildir. Ölçüt + sayı + birim + gün.',
+      html: `
+        <div class="rc-tk__alan"><span class="rc-tk__etiket">Ölçüt</span>
+          <input class="rc-tk__inp" data-v="outcome_metric" value="${E(V.outcome_metric)}" placeholder="aylık yeni kurumsal sözleşme"></div>
+        <div class="rc-tk__ikili">
+          <div class="rc-tk__alan"><span class="rc-tk__etiket">Değer</span>
+            <input class="rc-tk__inp" data-v="outcome_value" inputmode="numeric" value="${E(V.outcome_value)}" placeholder="2"></div>
+          <div class="rc-tk__alan"><span class="rc-tk__etiket">Birim</span>
+            <input class="rc-tk__inp" data-v="outcome_unit" value="${E(V.outcome_unit)}" placeholder="adet/ay"></div>
+        </div>
+        <div class="rc-tk__alan"><span class="rc-tk__etiket">Kaç günde?</span>
+          <input class="rc-tk__inp" data-v="outcome_deadline_days" inputmode="numeric" value="${E(V.outcome_deadline_days)}" placeholder="30"></div>`,
+      gecerli: () => {
+        if (!V.outcome_metric.trim()) return 'Ölçüt boş.';
+        const g = Number(V.outcome_deadline_days);
+        if (!g || g <= 0) return 'Süre gün olarak yazılmalı — tarihsiz sonuç sonuç değildir.';
+        return true;
+      },
+    }),
+    // ── 4 · MEKANİZMA (§3.4) ─────────────────────────────────────────────
+    () => ({
+      no: '§3.4 · MEKANİZMA',
+      soru: 'A\'dan B\'ye nasıl götürüyorsun?',
+      kural: '<b>Tam üç adım.</b> Dört gerekiyorsa teklif şişkindir — adım ekleme, mekanizmayı sadeleştir.',
+      alinti: '"in order to get you from A to B, we do X, Y and Z"',
+      html: `<div class="rc-tk__adimlar">${[0,1,2].map(i => `
+        <div class="rc-tk__adim-satir"><span class="rc-tk__adim-no">${i+1}</span>
+        <input class="rc-tk__inp" data-mek="${i}" value="${E(V.mek[i])}" placeholder="${['ilçedeki firmaları listele','ilk teması kur','onaylı mesajı gönder'][i]}"></div>`).join('')}</div>`,
+      gecerli: () => V.mek.every(m => m.trim().length > 2) || 'Üç adımın üçü de dolu olmalı — eksik mekanizma satılamaz.',
+    }),
+    // ── 5 · KAPSAM (§3.5) ────────────────────────────────────────────────
+    () => ({
+      no: '§3.5 · KAPSAM SINIRLARI',
+      soru: 'Neye dahil, neye hariç?',
+      kural: '<b>Yazılmayan sınır, satılmış sayılır.</b>',
+      html: `
+        <div class="rc-tk__alan"><span class="rc-tk__etiket">Dahil — virgülle ayır</span>
+          <textarea class="rc-tk__ta" data-v="scope_included" placeholder="tek segment, 30 gün, haftalık rapor">${E(V.scope_included)}</textarea></div>
+        <div class="rc-tk__alan"><span class="rc-tk__etiket">Hariç — virgülle ayır</span>
+          <textarea class="rc-tk__ta" data-v="scope_excluded" placeholder="ödeme tahsilatı, sözleşme hukuku, tasarım">${E(V.scope_excluded)}</textarea></div>
+        <div class="rc-tk__ikili">
+          <div class="rc-tk__alan"><span class="rc-tk__etiket">Süre (gün)</span>
+            <input class="rc-tk__inp" data-v="scope_duration_days" inputmode="numeric" value="${E(V.scope_duration_days)}"></div>
+          <div class="rc-tk__alan"><span class="rc-tk__etiket">Revizyon sayısı</span>
+            <input class="rc-tk__inp" data-v="scope_revisions" inputmode="numeric" value="${E(V.scope_revisions)}"></div>
+        </div>`,
+      gecerli: () => {
+        if (V.scope_included.trim().length < 3) return 'Dahil olanlar boş.';
+        if (V.scope_excluded.trim().length < 3) return 'Hariç olanlar boş — en tehlikeli boşluk budur.';
+        if (!Number(V.scope_duration_days)) return 'Süre gün olarak yazılmalı.';
+        if (V.scope_revisions === '' || isNaN(Number(V.scope_revisions))) return 'Revizyon sayısı yazılmalı.';
+        return true;
+      },
+    }),
+    // ── 6 · FİYAT (§3.6) ─────────────────────────────────────────────────
+    () => {
+      const m = Number(String(V.operating_cost_tl).replace(/[^\d]/g,'')) || 0;
+      const taban = m * 3;
+      return {
+        no: '§3.6 · FİYAT — Pricing Gravity',
+        soru: 'İşletme maliyetin ne?',
+        kural: '<b>TABAN = işletme maliyeti × 3.</b> Bu minimum, üst sınır değil. Taban altına inilmez — karşılayamıyorlarsa sakince çekilirsin.',
+        html: `
+          <div class="rc-tk__ikili">
+            <div class="rc-tk__alan"><span class="rc-tk__etiket">İşletme maliyeti (TL)</span>
+              <input class="rc-tk__inp" data-v="operating_cost_tl" inputmode="numeric" value="${E(V.operating_cost_tl)}" placeholder="10000"></div>
+            <div class="rc-tk__alan"><span class="rc-tk__etiket">Fiyat (TL)</span>
+              <input class="rc-tk__inp" data-v="price_tl" inputmode="numeric" value="${E(V.price_tl)}" placeholder="45000"></div>
+          </div>
+          ${m ? `<div class="rc-tk__bilgi"><b>Taban: ${taban.toLocaleString('tr-TR')} TL</b> (${m.toLocaleString('tr-TR')} × 3). Fiyat bunun altına inemez.</div>` : ''}
+          <div class="rc-tk__alan"><span class="rc-tk__etiket">Kanıt durumu — §3.7</span>
+            <select class="rc-tk__sec" data-v="proof_kind">
+              <option value="reference"  ${V.proof_kind==='reference'?'selected':''}>Referansım var</option>
+              <option value="paid_pilot" ${V.proof_kind==='paid_pilot'?'selected':''}>Referans yok → daraltılmış ücretli pilot</option>
+              <option value="none"       ${V.proof_kind==='none'?'selected':''}>Kanıt yok</option>
+            </select></div>
+          ${V.proof_kind==='paid_pilot' ? `<div class="rc-tk__bilgi">Pilot bir <b>indirim değildir</b> — daraltılmış kapsamın kendi ×3'üdür. Sayıyla raporlanır.</div>` : ''}`,
+        gecerli: () => {
+          const mm = Number(String(V.operating_cost_tl).replace(/[^\d]/g,'')) || 0;
+          const f  = Number(String(V.price_tl).replace(/[^\d]/g,'')) || 0;
+          if (!mm) return 'İşletme maliyeti boş — taban hesaplanamıyor.';
+          if (!f)  return 'Fiyat boş.';
+          if (f < mm * 3) return `Fiyat tabanın altında. Taban ${(mm*3).toLocaleString('tr-TR')} TL. Taban altına inilmez (§3.6).`;
+          return true;
+        },
+      };
+    },
+    // ── 7 · 15 SANİYE (§3.8) ─────────────────────────────────────────────
+    () => ({
+      no: '§3.8 · 15 SANİYE KAPISI',
+      soru: 'Teklifini ayakta, notsuz, 15 saniyede söyle.',
+      kural: 'Yalnız dört bileşen: <b>sonuç · mekanizma · fark · sonraki adım.</b> Fiyat ve kanıt YOK. Söyle, sonra yazdığını buraya geçir ve dürüstçe işaretle.',
+      alinti: 'Hissin nötr ve kayıtsız olmalı. Acele / gergin / hevesliysen teklif kilitli değildir.',
+      html: `
+        <div class="rc-tk__alan"><span class="rc-tk__etiket">Söylediğin metin</span>
+          <textarea class="rc-tk__ta" data-v="fifteen_sec_text" style="min-height:100px" placeholder="Ayda 2 yeni kurumsal sözleşme. Üç adım: listele, temas et, onaylı gönder. Fark: giden her mesajı önce siz onaylıyorsunuz. Sonraki adım: 15 dakikalık görüşme.">${E(V.fifteen_sec_text)}</textarea></div>
+        <div class="rc-tk__alan"><span class="rc-tk__etiket">Kaç saniye sürdü?</span>
+          <input class="rc-tk__inp" data-v="fs_seconds" inputmode="decimal" value="${E(V.fs_seconds)}" placeholder="13.5"></div>
+        <div class="rc-tk__bayraklar">${RC_FS_BAYRAKLARI.map(([k,ad]) => `
+          <label class="rc-tk__bayrak"><input type="checkbox" data-bayrak="${k}" ${V.bayraklar[k]?'checked':''}><span>${E(ad)}</span></label>`).join('')}</div>`,
+      gecerli: () => {
+        if (V.fifteen_sec_text.trim().length < 25) return 'Metin boş.';
+        const sn = parseFloat(V.fs_seconds);
+        if (!sn || sn <= 0) return 'Süreyi yaz.';
+        if (sn > 15) return `${sn} saniye — kapı 15 saniye. Teklifi kısalt, adım ekleme.`;
+        const eksik = RC_FS_BAYRAKLARI.filter(([k]) => !V.bayraklar[k]);
+        if (eksik.length) return `${eksik.length} bayrak işaretlenmedi. Hepsi doğru olmadan teklif kilitlenmez — “${eksik[0][1]}” dahil.`;
+        return true;
+      },
+      sonMu: true,
+    }),
+  ];
+
+  function ciz(){
+    cubukCiz();
+    const a = ADIMLAR[adim]();
+    govde.innerHTML = `
+      <span class="rc-tk__no">${a.no}</span>
+      <div class="rc-tk__soru">${a.soru}</div>
+      <div class="rc-tk__kural">${a.kural}</div>
+      ${a.alinti ? `<div class="rc-tk__alinti">${E(a.alinti)}</div>` : ''}
+      ${a.html}
+      <div class="rc-tk__hata" data-hata></div>
+      <div class="rc-tk__alt">
+        <button class="rc-tk__geri" data-geri type="button">${adim ? '← geri' : ''}</button>
+        <button class="rc-tk__ileri" data-ileri type="button">${a.sonMu ? 'Teklifi KİLİTLE' : 'Devam →'}</button>
+      </div>`;
+
+    govde.querySelectorAll('[data-v]').forEach(el => {
+      const k = el.getAttribute('data-v');
+      const olay = el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input';
+      el.addEventListener(olay, () => {
+        if (k === 'cikti') {
+          V.cikti = [...govde.querySelectorAll('[data-v="cikti"]:checked')].map(x => x.value);
+        } else if (el.type === 'checkbox') { V[k] = el.checked; }
+        else { V[k] = el.value; }
+        // hukuk uyarısı ve taban kutusu anında güncellensin
+        if (k === 'alici_tacir' || k === 'operating_cost_tl' || k === 'proof_kind') ciz();
+      });
+    });
+    govde.querySelectorAll('[data-mek]').forEach(el => {
+      el.addEventListener('input', () => { V.mek[+el.getAttribute('data-mek')] = el.value; });
+    });
+    govde.querySelectorAll('[data-bayrak]').forEach(el => {
+      el.addEventListener('change', () => { V.bayraklar[el.getAttribute('data-bayrak')] = el.checked; });
+    });
+
+    govde.querySelector('[data-geri]').onclick = () => { if (adim) { adim--; ciz(); } };
+    govde.querySelector('[data-ileri]').onclick = async () => {
+      const s = a.gecerli();
+      const h = govde.querySelector('[data-hata]');
+      if (s !== true) { h.textContent = s; return; }
+      h.textContent = '';
+      if (!a.sonMu) { adim++; ciz(); return; }
+      await kilitle(govde.querySelector('[data-ileri]'), h);
+    };
+  }
+
+  async function kilitle(btn, hataEl){
+    btn.disabled = true; btn.textContent = 'Kilitleniyor…';
+    const say = (s) => String(s).split(',').map(x => x.trim()).filter(Boolean);
+    const n   = (s) => Number(String(s).replace(/[^\d.]/g,'')) || null;
+    const kayit = {
+      owner_id: owner.id,
+      system_id: (owner.meta && owner.meta.active_system_id) || null,
+      buyer_role: V.buyer_role.trim(),
+      buyer_segment: V.buyer_segment.trim() || null,
+      buyer_city: V.buyer_city.trim() || null,
+      buyer_recipient_class: 'merchant',
+      buyer_can_say_yes: true, buyer_can_say_no: true, buyer_controls_budget: true,
+      pain_label: V.pain_label.trim(),
+      pain_cost_kind: V.pain_cost_kind,
+      pain_90d_cost_tl: n(V.pain_90d_cost_tl),
+      pain_90d_source: V.pain_90d_source.trim(),
+      outcome_metric: V.outcome_metric.trim(),
+      outcome_value: n(V.outcome_value),
+      outcome_unit: V.outcome_unit.trim() || null,
+      outcome_deadline_days: n(V.outcome_deadline_days),
+      mechanism_steps: V.mek.map(x => x.trim()),
+      scope_included: say(V.scope_included),
+      scope_excluded: say(V.scope_excluded),
+      scope_duration_days: n(V.scope_duration_days),
+      scope_revisions: n(V.scope_revisions) ?? 0,
+      operating_cost_tl: n(V.operating_cost_tl),
+      price_tl: n(V.price_tl),
+      proof_kind: V.proof_kind,
+      fifteen_sec_text: V.fifteen_sec_text.trim(),
+      fifteen_sec_passed_at: new Date().toISOString(),
+      fs_seconds: parseFloat(V.fs_seconds),
+      status: 'locked',
+      locked_at: new Date().toISOString(),
+    };
+    RC_FS_BAYRAKLARI.forEach(([k]) => { kayit[k] = true; });
+
+    try {
+      const { error } = await sb.from('offers').insert(kayit);
+      if (error) throw error;
+      govde.innerHTML = `
+        <span class="rc-tk__no">§3.9 · KAPI AÇILDI</span>
+        <div class="rc-tk__soru">Teklif kilitlendi.</div>
+        <div class="rc-tk__kural">Artık outreach başlayabilir. <b>Kilitli teklifin fiyatı değiştirilemez</b> — değiştirmek istersen yeni teklif kurarsın (§3.6).</div>
+        <div class="rc-tk__ozet">${E(kayit.fifteen_sec_text)}
+
+fiyat  ${(kayit.price_tl||0).toLocaleString('tr-TR')} TL   (taban ${(kayit.operating_cost_tl*3).toLocaleString('tr-TR')} TL)
+alıcı  ${E(kayit.buyer_role)}${kayit.buyer_segment ? ' · ' + E(kayit.buyer_segment) : ''}
+süre   ${kayit.outcome_deadline_days} gün</div>
+        <div class="rc-tk__alt"><span></span><button class="rc-tk__ileri" data-bit type="button">Kapat</button></div>`;
+      govde.querySelector('[data-bit]').onclick = () => { ort.remove(); if (bitince) bitince(); };
+    } catch (e) {
+      // Veritabanı kapısı reddettiyse SEBEBİ göster — sessizce yutma
+      hataEl.textContent = 'Veritabanı kilidi reddetti: ' + (e.message || e);
+      btn.disabled = false; btn.textContent = 'Teklifi KİLİTLE';
+    }
+  }
+
+  ciz();
+  return ort;
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    YASAL UYUM KAPISI  (TR — 6563 / Ticari İletişim Yönetmeliği)
    ---------------------------------------------------------------------------
@@ -5955,6 +6397,36 @@ function rcUyumDurumu(owner){
   const c = (owner && owner.meta && owner.meta.compliance) || {};
   const eksik = RC_UYUM_ALANLARI.filter(a => !String(c[a.k] || '').trim());
   return { tam: eksik.length === 0, eksik, veri: c };
+}
+
+
+function rcTeklifKartHtml(t){
+  const e = (x) => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  if (t && t.var) {
+    const o = t.teklif || {};
+    return `
+      <div class="rc-uyum rc-uyum--ok" style="margin-top:-6px">
+        <div class="rc-uyum__row">
+          <span class="rc-uyum__badge rc-uyum__badge--ok">TEKLİF KİLİTLİ</span>
+          <span class="rc-uyum__sayi">${e(o.pain_label || '')}${o.price_tl ? ' · ' + Number(o.price_tl).toLocaleString('tr-TR') + ' TL' : ''}</span>
+        </div>
+      </div>`;
+  }
+  return `
+    <div class="rc-uyum rc-uyum--kilit" style="margin-top:-6px">
+      <div class="rc-uyum__row">
+        <span class="rc-uyum__badge rc-uyum__badge--kilit">TEKLİF KİLİTLİ DEĞİL</span>
+        <span class="rc-uyum__sayi">§3.9</span>
+      </div>
+      <p class="rc-uyum__aciklama">
+        <b>15 saniye testinden geçmeyen teklifle outreach başlatılmaz.</b>
+        Sekiz adımlık görüşme: tek alıcı → tek acı → sonuç → mekanizma → kapsam →
+        fiyat → kanıt → 15 saniye. Kapıyı veritabanı tutuyor, atlanamaz.
+      </p>
+      <div class="rc-uyum__kaydet-row">
+        <button class="rc-uyum__kaydet" data-teklif-kur type="button">Teklifi kur — 8 adım</button>
+      </div>
+    </div>`;
 }
 
 function rcUyumKartHtml(durum){
@@ -6251,8 +6723,12 @@ async function showApprovalsSheet(){
       .sort((a, b) => (b.avgScore ?? -1) - (a.avgScore ?? -1))
       .map(x => x.html);
     const uyum = rcUyumDurumu(owner);
+    // send_allowed() İKİ şey ister: uyum alanları VE kilitli teklif (§3.9).
+    // Arayüz ikisini de sorar ki kullanıcı "neden gönderemiyorum" demesin.
+    const teklif = await rcKilitliTeklifVarMi(sb, owner);
     body.innerHTML = `
       ${rcUyumKartHtml(uyum)}
+      ${rcTeklifKartHtml(teklif)}
       <div class="rc-aq__lede">Reader Claud hazırladı, gönderim için onay bekliyor. Her batch'i incele, kanal ve mesajları doğrula, ardından gönder.</div>
       ${batches.length > 1 ? `
         <div class="rc-aq__bulk">
@@ -6268,11 +6744,17 @@ async function showApprovalsSheet(){
     // Alanlar eksikken hiçbir onay düğmesi çalışmaz. disabled + pointer-events
     // birlikte: klavye ve program erişimi de kapanır.
     rcUyumBagla(body, sb, owner, renderQueue);
-    if (!uyum.tam) {
+    body.querySelector('[data-teklif-kur]')?.addEventListener('click', () => {
+      rcTeklifSihirbazi(sb, owner, renderQueue);
+    });
+    if (!uyum.tam || !teklif.var) {
       body.querySelectorAll('[data-approve], [data-approve-all]').forEach(btn => {
         btn.disabled = true;
         btn.setAttribute('aria-disabled', 'true');
-        btn.title = 'Yasal uyum alanları eksik — ' + uyum.eksik.map(a => a.ad).join(', ');
+        const sebepler = [];
+        if (!uyum.tam)   sebepler.push('yasal uyum: ' + uyum.eksik.map(a => a.ad).join(', '));
+        if (!teklif.var) sebepler.push('kilitli teklif yok (§3.9)');
+        btn.title = 'Gönderim kilitli — ' + sebepler.join(' · ');
         btn.classList.add('rc-aq__kilitli');
       });
     }
