@@ -127,6 +127,20 @@ begin
     return new;
   end if;
 
+  -- ⚠️ KÜRESEL KAPSAMLI RET (owner_id NULL) KUYRUĞA GİRMEZ.
+  --   Bulunuş: 0051'in kendi doğrulama bloğu owner'sız bir suppress_contact
+  --   çağırıyor; bu tetikleyici eklendikten sonra ikinci koşumda
+  --     ERROR: null value in column "owner_id" of relation "iys_queue"
+  --   ile PATLADI. Test artefaktı değil — `scope='global'` gerçek bir
+  --   kullanım (platform geneli kara liste) ve o durumda gönderim çökerdi.
+  --
+  --   Neden atlanıyor, neden hata değil: İYS bildirimi MARKA bazlıdır.
+  --   Owner yoksa hangi markanın adına bildirileceği belirsizdir. Bastırma
+  --   yine de kaydedilir — sadece İYS kuyruğuna düşmez.
+  if new.owner_id is null then
+    return new;
+  end if;
+
   v_iys_channel := case new.channel::text
                      when 'email' then 'email'
                      when 'phone' then 'call'
@@ -195,6 +209,7 @@ declare
   eksik text[] := '{}';
   s text;
   o uuid; l uuid; n int;
+  v_adres text; v_badres text;
 begin
   -- (a) sözlük: test edilen ifadelerin hepsi yakalanıyor mu?
   foreach s in array array['iptal','çıkar beni','bir daha yazmayın',
@@ -210,11 +225,20 @@ begin
   end if;
 
   -- (b) tetikleyici: ret kaydı gerçekten kuyruğa düşüyor mu?
+  --
+  -- ⚠️ HER KOŞUMDA BENZERSİZ ADRES — sabit adres KULLANILAMAZ.
+  --   suppress_contact() zaten bastırılmış bir adresi TEKRAR bastırmaz (doğru
+  --   davranış: aynı ret İYS'ye iki kez bildirilmez). Sabit adres kullanınca
+  --   migration ikinci koşumda "kuyruğa düşmedi" diye PATLIYORDU — fonksiyon
+  --   değil, doğrulama bloğu yanlıştı. Bu satır migration'ı idempotent yapar.
+  v_adres := 'ret-'  || gen_random_uuid() || '@0054.dogrulama';
+  v_badres:= 'bnc-'  || gen_random_uuid() || '@0054.dogrulama';
+
   insert into owners (business_name) values ('__0054_dogrulama__') returning id into o;
   insert into leads (owner_id, business_name, email)
-  values (o, '__0054__', 'ret@dogrulama.test') returning id into l;
+  values (o, '__0054__', v_adres) returning id into l;
 
-  perform suppress_contact('email', 'ret@dogrulama.test', 'opt_out',
+  perform suppress_contact('email', v_adres, 'opt_out',
                            o, l, 'inbound_keyword', 'istemiyorum');
 
   select count(*) into n from iys_queue
@@ -224,14 +248,17 @@ begin
   end if;
 
   -- (c) bounce kuyruğa DÜŞMEMELİ
-  perform suppress_contact('email', 'bounce@dogrulama.test', 'hard_bounce',
+  perform suppress_contact('email', v_badres, 'hard_bounce',
                            o, null, 'provider_webhook', 'smtp 550');
   select count(*) into n from iys_queue where owner_id = o;
   if n <> 1 then
     raise exception '0054 DOĞRULAMA BAŞARISIZ — bounce yanlışlıkla İYS kuyruğuna düştü';
   end if;
 
+  -- temizlik: owner CASCADE eder ama küresel kapsamlı (owner_id NULL)
+  -- bastırma satırları cascade ETMEZ — elle sil, yoksa birikirler.
   delete from owners where id = o;
+  delete from channel_suppressions where addr_norm like '%@0054.dogrulama';
   raise notice '0054 ✅ doğrulandı — %s ret kalıbı aktif, ret İYS kuyruğuna düşüyor, bounce düşmüyor.',
     (select count(*) from optout_keywords where active);
 end $$;

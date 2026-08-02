@@ -207,9 +207,17 @@ declare
   v_flag    jsonb;
   v_locked  int;
 begin
+  -- ⚠️ ::text KASITLI (2026-08-02'de canlı koşumda yakalandı)
+  --   `text[] || 'literal'`  PostgreSQL'de belirsizdir: `array_cat(anyarray,anyarray)`
+  --   ile `array_append(anyarray,anyelement)` arasında kalır ve bazı bağlamlarda
+  --   cat'e çözülüp  ERROR: malformed array literal  verir.
+  --   ::text yazınca array_append kesinleşir. Kaldırma.
+  --   (Bu hata 0053'te yamanmıştı; yama kaldırıldı, kök burada düzeltildi —
+  --    yığın 0048 ile 0053 arasında durursa fonksiyon bozuk kalıyordu.)
+
   -- 1) platform anahtarı
   select value into v_flag from platform_flags where key = 'send_enabled';
-  v_run := v_run || 'platform_flag';
+  v_run := v_run || 'platform_flag'::text;
   if coalesce(v_flag, 'false'::jsonb) <> 'true'::jsonb then
     allowed := false; reason := 'platform_send_disabled';
     checks_run := v_run; checks_skipped := v_skipped; return next; return;
@@ -217,19 +225,19 @@ begin
 
   -- 2) kiracı kill switch  (bugün ÖLÜ olan kolon — bkz. dosya başlığı)
   select * into v_owner from owners where id = p_owner_id;
-  v_run := v_run || 'owner_exists';
+  v_run := v_run || 'owner_exists'::text;
   if not found then
     allowed := false; reason := 'owner_not_found';
     checks_run := v_run; checks_skipped := v_skipped; return next; return;
   end if;
 
-  v_run := v_run || 'owner_robot_active';
+  v_run := v_run || 'owner_robot_active'::text;
   if coalesce(v_owner.robot_active, true) = false then
     allowed := false; reason := 'owner_robot_inactive';
     checks_run := v_run; checks_skipped := v_skipped; return next; return;
   end if;
 
-  v_run := v_run || 'owner_not_paused';
+  v_run := v_run || 'owner_not_paused'::text;
   if v_owner.paused_at is not null then
     allowed := false; reason := 'owner_paused:' || coalesce(v_owner.paused_reason, '');
     checks_run := v_run; checks_skipped := v_skipped; return next; return;
@@ -238,32 +246,32 @@ begin
   -- 3) yasal kimlik (m.8/2) — kayıt yoksa kontrol ATLANDI olarak raporlanır
   select * into v_comp from owner_compliance where owner_id = p_owner_id;
   if not found then
-    v_skipped := v_skipped || 'legal_identity' || 'iys_brand';
+    v_skipped := v_skipped || 'legal_identity'::text || 'iys_brand'::text;
     allowed := false; reason := 'compliance_record_missing';
     checks_run := v_run; checks_skipped := v_skipped; return next; return;
   end if;
 
-  v_run := v_run || 'legal_identity';
+  v_run := v_run || 'legal_identity'::text;
   if v_comp.legal_name is null or v_comp.mersis_no is null
      or v_comp.address is null or v_comp.contact_phone is null then
     allowed := false; reason := 'legal_identity_incomplete';
     checks_run := v_run; checks_skipped := v_skipped; return next; return;
   end if;
 
-  v_run := v_run || 'iys_brand';
+  v_run := v_run || 'iys_brand'::text;
   if v_comp.iys_brand_code is null or v_comp.iys_verified_at is null then
     allowed := false; reason := 'iys_brand_missing';
     checks_run := v_run; checks_skipped := v_skipped; return next; return;
   end if;
 
-  v_run := v_run || 'unsub_base_url';
+  v_run := v_run || 'unsub_base_url'::text;
   if v_comp.unsub_base_url is null then
     allowed := false; reason := 'unsub_url_missing';
     checks_run := v_run; checks_skipped := v_skipped; return next; return;
   end if;
 
   -- 4) kilitli teklif (SKILL.md:151-152)
-  v_run := v_run || 'offer_locked';
+  v_run := v_run || 'offer_locked'::text;
   select count(*) into v_locked from offers o
    where o.owner_id = p_owner_id
      and o.status = 'locked'
