@@ -1754,6 +1754,39 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-aq__reject:hover{color:var(--ink);border-color:var(--ink)}
 #rc-drawer-sheet .rc-aq__approve{background:var(--ink);color:var(--bg);border:0;padding:8px 14px;border-radius:9px;font:600 12.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit}
 #rc-drawer-sheet .rc-aq__approve:disabled{opacity:.6;cursor:default}
+/* ── YASAL UYUM KAPISI ─────────────────────────────────────────────────────
+   Kilitli düğme "soluk" değil, GÖRÜNÜR ŞEKİLDE KİLİTLİ olmalı — kullanıcı
+   neden basamadığını düğmeye bakarak anlasın. */
+#rc-drawer-sheet .rc-aq__kilitli{opacity:.35;cursor:not-allowed;pointer-events:none;filter:grayscale(1)}
+#rc-drawer-sheet .rc-uyum{border-radius:12px;padding:14px 16px;margin:0 0 14px}
+#rc-drawer-sheet .rc-uyum--kilit{background:rgba(181,69,58,.07);border:1px solid rgba(181,69,58,.35)}
+#rc-drawer-sheet .rc-uyum--ok{background:rgba(92,158,111,.07);border:1px solid rgba(92,158,111,.3)}
+#rc-drawer-sheet .rc-uyum__row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+#rc-drawer-sheet .rc-uyum__badge{font:700 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.09em;padding:5px 9px;border-radius:6px}
+#rc-drawer-sheet .rc-uyum__badge--kilit{background:#b5453a;color:#fff}
+#rc-drawer-sheet .rc-uyum__badge--ok{background:#5c9e6f;color:#fff}
+#rc-drawer-sheet .rc-uyum__sayi{font-size:12.5px;color:var(--muted)}
+#rc-drawer-sheet .rc-uyum__toggle{background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline;font-family:inherit;padding:0}
+#rc-drawer-sheet .rc-uyum__aciklama{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 10px}
+#rc-drawer-sheet .rc-uyum__eksik{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-direction:column;gap:5px}
+#rc-drawer-sheet .rc-uyum__eksik li{font-size:13px;display:flex;gap:8px;align-items:baseline}
+#rc-drawer-sheet .rc-uyum__eksik li span{font:600 10.5px ui-monospace,Menlo,monospace;color:var(--muted);opacity:.75}
+#rc-drawer-sheet .rc-uyum__form{display:flex;flex-direction:column;gap:9px}
+#rc-drawer-sheet .rc-uyum__form[hidden]{display:none}
+#rc-drawer-sheet .rc-uyum__alan{display:flex;flex-direction:column;gap:3px}
+#rc-drawer-sheet .rc-uyum__etiket{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:baseline}
+#rc-drawer-sheet .rc-uyum__etiket i{font:600 10px ui-monospace,Menlo,monospace;font-style:normal;opacity:.6}
+#rc-drawer-sheet .rc-uyum__inp{background:var(--bg);border:1px solid var(--hairline);border-radius:8px;padding:9px 11px;font:400 13.5px inherit;color:var(--ink);font-family:inherit;width:100%}
+#rc-drawer-sheet .rc-uyum__inp:focus{outline:none;border-color:var(--ink)}
+#rc-drawer-sheet .rc-uyum__kaydet-row{display:flex;align-items:center;gap:10px;margin-top:3px}
+#rc-drawer-sheet .rc-uyum__kaydet{background:var(--ink);color:var(--bg);border:0;padding:9px 18px;border-radius:9px;font:600 12.5px inherit;cursor:pointer;font-family:inherit}
+#rc-drawer-sheet .rc-uyum__kaydet:disabled{opacity:.6;cursor:default}
+#rc-drawer-sheet .rc-uyum__durum{font-size:12px;color:var(--muted)}
+#rc-drawer-sheet .rc-uyum__durum--ok{color:#5c9e6f}
+#rc-drawer-sheet .rc-uyum__durum--hata{color:#b5453a}
+#rc-drawer-sheet .rc-uyum__not{font-size:11.5px;line-height:1.6;color:var(--muted);margin:6px 0 0;opacity:.85}
+#rc-drawer-sheet .rc-uyum__onizleme{font-size:12px;color:var(--muted)}
+#rc-drawer-sheet .rc-uyum__onizleme pre{background:var(--bg);border:1px solid var(--hairline);border-radius:8px;padding:10px 12px;margin:6px 0 0;font:400 11.5px/1.65 ui-monospace,Menlo,monospace;white-space:pre-wrap;color:var(--ink)}
 #rc-drawer-sheet .rc-aq__status{margin-top:8px;padding:6px 10px;font:400 11.5px/1.3 'Inter',sans-serif;color:var(--muted);background:var(--surface);border-radius:6px;border:1px solid var(--hairline)}
 #rc-drawer-sheet .rc-aq__foot{font:400 11.5px/1.3 'Inter',sans-serif;color:var(--muted);text-align:center;margin-top:10px}
 #rc-drawer-sheet .rc-aq__msg-row{display:flex;gap:6px;margin-top:6px;justify-content:flex-end}
@@ -5894,6 +5927,131 @@ async function showCustomersSheet(opts){
 // veya "İptal" yapar. handleApproveBatch backend dispatcher'ı kanala göre
 // (Gmail / 360dialog) sevkeder. Şeffaflık prensibi: kullanıcı her mesajı
 // görmeden hiçbir şey lead'e gitmez.
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   YASAL UYUM KAPISI  (TR — 6563 / Ticari İletişim Yönetmeliği)
+   ---------------------------------------------------------------------------
+   Zorunlu alanlar doldurulmadan "Onayla & gönder" AÇILMAZ.
+   Bu bir uyarı değil, KİLİT. m.8/2 iletide unvan + MERSİS + adres + telefon,
+   m.6/6 İYS kaydı, m.9/4 ileti içinde ret bağlantısı şart kılıyor.
+
+   Ceza bandı 2026: onaysız gönderim 2.859–14.309 TL · ret ihlali
+   5.723–42.930 TL · toplu gönderimde on katına kadar.
+
+   Veri `owners.meta.compliance` içinde tutuluyor — bu kolon 0007'den beri
+   canlıda VAR, yani bu kapı hiçbir migration beklemeden bugün çalışır.
+   Migration'lar uygulandığında send_allowed() ikinci katman olarak devreye
+   girer (savunma derinliği: UI kilitler, veritabanı da kilitler).
+   ═══════════════════════════════════════════════════════════════════════════ */
+const RC_UYUM_ALANLARI = [
+  { k: 'legal_name',     ad: 'Ticaret unvanı',   ipucu: 'Vergi levhasındaki tam hâli',        dayanak: 'm.8/2' },
+  { k: 'mersis_no',      ad: 'MERSİS numarası',  ipucu: '16 hane · mersis.ticaret.gov.tr',    dayanak: 'm.8/2' },
+  { k: 'address',        ad: 'Açık adres',       ipucu: 'İlçe/il dahil',                      dayanak: 'm.8/2' },
+  { k: 'contact_phone',  ad: 'Telefon',          ipucu: '+90…',                               dayanak: 'm.8/2' },
+  { k: 'iys_brand_code', ad: 'İYS marka kodu',   ipucu: 'iys.org.tr → e-Devlet → marka kaydı (0 TL)', dayanak: 'm.6/6' },
+];
+
+function rcUyumDurumu(owner){
+  const c = (owner && owner.meta && owner.meta.compliance) || {};
+  const eksik = RC_UYUM_ALANLARI.filter(a => !String(c[a.k] || '').trim());
+  return { tam: eksik.length === 0, eksik, veri: c };
+}
+
+function rcUyumKartHtml(durum){
+  const e = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const v = durum.veri;
+
+  if (durum.tam) {
+    return `
+      <div class="rc-uyum rc-uyum--ok">
+        <div class="rc-uyum__row">
+          <span class="rc-uyum__badge rc-uyum__badge--ok">UYUM TAMAM</span>
+          <button class="rc-uyum__toggle" data-uyum-ac type="button">bilgileri düzenle</button>
+        </div>
+        <div class="rc-uyum__onizleme">Her iletinin altına şu blok eklenir:<pre>${e(v.legal_name)} · MERSİS: ${e(v.mersis_no)}
+${e(v.address)} · ${e(v.contact_phone)}
+Bu iletileri almak istemiyorsanız: tek tıkla çık</pre></div>
+        <div class="rc-uyum__form" data-uyum-form hidden>${rcUyumFormHtml(v)}</div>
+      </div>`;
+  }
+
+  return `
+    <div class="rc-uyum rc-uyum--kilit">
+      <div class="rc-uyum__row">
+        <span class="rc-uyum__badge rc-uyum__badge--kilit">GÖNDERİM KİLİTLİ</span>
+        <span class="rc-uyum__sayi">${durum.eksik.length} zorunlu alan eksik</span>
+      </div>
+      <p class="rc-uyum__aciklama">
+        Türkiye'de ticari e-posta göndermek için bu alanlar <b>iletinin içinde</b>
+        bulunmak zorunda. Doldurulmadan onay düğmesi açılmaz — bu bir uyarı değil, kilit.
+      </p>
+      <ul class="rc-uyum__eksik">
+        ${durum.eksik.map(a => `<li><b>${e(a.ad)}</b> <span>${e(a.dayanak)}</span></li>`).join('')}
+      </ul>
+      <div class="rc-uyum__form">${rcUyumFormHtml(v)}</div>
+    </div>`;
+}
+
+function rcUyumFormHtml(v){
+  const e = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  return `
+    ${RC_UYUM_ALANLARI.map(a => `
+      <label class="rc-uyum__alan">
+        <span class="rc-uyum__etiket">${e(a.ad)} <i>${e(a.dayanak)}</i></span>
+        <input class="rc-uyum__inp" data-uyum-k="${e(a.k)}" value="${e(v[a.k] || '')}" placeholder="${e(a.ipucu)}" autocomplete="off">
+      </label>`).join('')}
+    <div class="rc-uyum__kaydet-row">
+      <button class="rc-uyum__kaydet" data-uyum-kaydet type="button">Kaydet</button>
+      <span class="rc-uyum__durum" data-uyum-durum></span>
+    </div>
+    <p class="rc-uyum__not">
+      İYS marka kodun yoksa: <b>iys.org.tr</b> → e-Devlet ile giriş → Hizmet Sağlayıcı →
+      marka ekle. <b>0–5.000 alıcı bandında ücretsiz</b>, onay 1–3 iş günü.
+    </p>`;
+}
+
+function rcUyumBagla(kapsayici, sb, owner, yenidenCiz){
+  kapsayici.querySelector('[data-uyum-ac]')?.addEventListener('click', (ev) => {
+    const f = kapsayici.querySelector('[data-uyum-form]');
+    if (f) f.hidden = !f.hidden;
+    ev.currentTarget.textContent = f && f.hidden ? 'bilgileri düzenle' : 'kapat';
+  });
+
+  kapsayici.querySelector('[data-uyum-kaydet]')?.addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget;
+    const durumEl = kapsayici.querySelector('[data-uyum-durum]');
+    const yeni = {};
+    kapsayici.querySelectorAll('[data-uyum-k]').forEach(i => {
+      yeni[i.getAttribute('data-uyum-k')] = i.value.trim();
+    });
+
+    // MERSİS biçim kontrolü — yanlış numara uyumu sağlamaz, yanlış güven verir
+    const mersis = (yeni.mersis_no || '').replace(/\D/g, '');
+    if (yeni.mersis_no && mersis.length !== 16) {
+      durumEl.textContent = 'MERSİS 16 hane olmalı (şu an ' + mersis.length + ').';
+      durumEl.className = 'rc-uyum__durum rc-uyum__durum--hata';
+      return;
+    }
+
+    btn.disabled = true; btn.textContent = 'Kaydediliyor…';
+    durumEl.textContent = ''; durumEl.className = 'rc-uyum__durum';
+    try {
+      const meta = Object.assign({}, owner.meta || {}, { compliance: yeni });
+      const { error } = await sb.from('owners').update({ meta }).eq('id', owner.id);
+      if (error) throw error;
+      owner.meta = meta;
+      if (window.RECLA && window.RECLA.owner) window.RECLA.owner.meta = meta;
+      durumEl.textContent = 'Kaydedildi.';
+      durumEl.className = 'rc-uyum__durum rc-uyum__durum--ok';
+      setTimeout(() => yenidenCiz && yenidenCiz(), 500);
+    } catch (err) {
+      durumEl.textContent = 'Kaydedilemedi: ' + (err.message || err);
+      durumEl.className = 'rc-uyum__durum rc-uyum__durum--hata';
+      btn.disabled = false; btn.textContent = 'Kaydet';
+    }
+  });
+}
+
 async function showApprovalsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
@@ -6092,7 +6250,9 @@ async function showApprovalsSheet(){
       .slice()
       .sort((a, b) => (b.avgScore ?? -1) - (a.avgScore ?? -1))
       .map(x => x.html);
+    const uyum = rcUyumDurumu(owner);
     body.innerHTML = `
+      ${rcUyumKartHtml(uyum)}
       <div class="rc-aq__lede">Reader Claud hazırladı, gönderim için onay bekliyor. Her batch'i incele, kanal ve mesajları doğrula, ardından gönder.</div>
       ${batches.length > 1 ? `
         <div class="rc-aq__bulk">
@@ -6103,6 +6263,19 @@ async function showApprovalsSheet(){
       ${sortedBatchHtml.join('')}
       <div class="rc-aq__foot">${batches.length} batch onay bekliyor.</div>
     `;
+
+    // ── YASAL UYUM KİLİDİ ───────────────────────────────────────────────────
+    // Alanlar eksikken hiçbir onay düğmesi çalışmaz. disabled + pointer-events
+    // birlikte: klavye ve program erişimi de kapanır.
+    rcUyumBagla(body, sb, owner, renderQueue);
+    if (!uyum.tam) {
+      body.querySelectorAll('[data-approve], [data-approve-all]').forEach(btn => {
+        btn.disabled = true;
+        btn.setAttribute('aria-disabled', 'true');
+        btn.title = 'Yasal uyum alanları eksik — ' + uyum.eksik.map(a => a.ad).join(', ');
+        btn.classList.add('rc-aq__kilitli');
+      });
+    }
 
     // Master approve — single POST, batch_id="all" backend tarafında
     // tüm awaiting_approval batch'leri sırayla dispatch eder.
