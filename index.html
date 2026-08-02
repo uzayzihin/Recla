@@ -4504,7 +4504,10 @@ function rcBaslangicKarti(){
     <div class="rc-cz" id="rc-cz-anaekran"></div>`;
   akis.appendChild(kart);
 
-  try { if (document.getElementById('rc-cz-anaekran')) rcCizelgeGoster(document.getElementById('rc-cz-anaekran'), 3); } catch (e) {}
+  // gün parametresi VERİLMEZ — 0069'un varsayılanı (365) geçerli olsun.
+  // Daha önce 3 gün isteniyordu; 34 gün önce çalışmış bir hesapta ekran
+  // boş görünüyordu ve bu "hiç kullanılmamış" gibi okunuyordu.
+  try { if (document.getElementById('rc-cz-anaekran')) rcCizelgeGoster(document.getElementById('rc-cz-anaekran')); } catch (e) {}
   kart.querySelectorAll('[data-rc-bas]').forEach(btn => {
     btn.addEventListener('click', () => {
       const b = RC_BASLANGICLAR[+btn.dataset.rcBas];
@@ -4788,14 +4791,34 @@ const RC_CZ_TUR = {
   ret:      { im: '×', ad: 'ret'     },
 };
 
+// Postgres `to_char(..., 'DD Mon')` sunucu yereline göre İngilizce ay verir
+// ("30 Jun"). Kullanıcıya Türkçe gösterilir. Çeviri BURADA yapılır çünkü
+// veritabanı yerelini değiştirmek başka her sorguyu da etkilerdi.
+const RC_AY = { Jan:'Oca', Feb:'Şub', Mar:'Mar', Apr:'Nis', May:'May', Jun:'Haz',
+                Jul:'Tem', Aug:'Ağu', Sep:'Eyl', Oct:'Eki', Nov:'Kas', Dec:'Ara' };
+function rcAyTr(s){
+  return String(s || '').replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g,
+    function(m){ return RC_AY[m] || m; });
+}
+
 async function rcCizelgeGetir(gun){
   const R = window.RECLA;
   if (!R || !R.supabase || !R.owner) return { hata: 'giris' };
   try {
-    const { data, error } = await R.supabase.rpc('zaman_cizelgesi',
-      { p_owner: R.owner.id, p_gun: gun || 1 });
-    if (error) return { hata: error.message || 'sorgu' };
-    return { satirlar: data || [] };
+    // p_gun VERİLMEZ — 0069'daki varsayılan 365 gün geçerli olur.
+    // 0068'de tavan 30 gündü; kullanıcının 142 lead'i 34 gün önceydi ve
+    // ekran boş görünüyordu. Pencereyi daraltmak veri gizlemektir.
+    const istek = { p_owner: R.owner.id };
+    if (gun) istek.p_gun = gun;
+    const [cz, sh] = await Promise.all([
+      R.supabase.rpc('zaman_cizelgesi', istek),
+      R.supabase.rpc('son_hareket', { p_owner: R.owner.id })
+    ]);
+    if (cz.error) return { hata: cz.error.message || 'sorgu' };
+    return {
+      satirlar: cz.data || [],
+      son: (!sh.error && sh.data && sh.data[0]) ? sh.data[0] : null
+    };
   } catch (e) { return { hata: String(e.message || e) }; }
 }
 
@@ -4826,18 +4849,36 @@ async function rcCizelgeGoster(kap, gun){
   }
   var r = s.satirlar || [];
   if (!r.length) {
-    kap.innerHTML = '<div class="rc-cz__bos">Bu aralıkta hareket yok.<br>'
+    kap.innerHTML = '<div class="rc-cz__bos">Henüz hiç hareket yok.<br>'
       + '<span>Robot çalıştığında satırlar burada belirir. <b>Kurgu satır göstermiyoruz.</b></span></div>';
     return;
   }
+
+  // ── DURUM ÇUBUĞU ─────────────────────────────────────────────────────────
+  // En yeni satır bugün değilse bunu SÖYLEMEK gerekir. Eski hareketi
+  // tarihsiz göstermek "robot çalışıyor" izlenimi verir — vermiyor olabilir.
+  var ust = '';
+  var bugunVar = r[0] && r[0].gun_etiketi === 'Bugün';
+  if (!bugunVar) {
+    var gunOnce = s.son && s.son.gun_once != null ? s.son.gun_once : null;
+    var etiket  = s.son && s.son.etiket ? rcAyTr(s.son.etiket) : rcAyTr(r[0].gun_etiketi);
+    ust = '<div class="rc-cz__durum rc-cz__durum--bekliyor">'
+        +   '<b>Bugün hareket yok.</b> '
+        +   'Son hareket: ' + etiket
+        +   (gunOnce != null ? ' <span class="rc-cz__gecen">· ' + gunOnce + ' gün önce</span>' : '')
+        + '</div>';
+  } else {
+    ust = '<div class="rc-cz__durum rc-cz__durum--canli"><b>Bugün çalışıyor.</b></div>';
+  }
+
   // güne göre grupla — prototipteki "Salı / Cuma" kırılımı
   var gruplar = [], sonGun = null;
   r.forEach(function(x){
     if (x.gun_etiketi !== sonGun) { gruplar.push({ gun: x.gun_etiketi, satir: [] }); sonGun = x.gun_etiketi; }
     gruplar[gruplar.length - 1].satir.push(x);
   });
-  kap.innerHTML = gruplar.map(function(g){
-    return '<div class="rc-cz__gun">' + g.gun + '</div>'
+  kap.innerHTML = ust + gruplar.map(function(g){
+    return '<div class="rc-cz__gun">' + rcAyTr(g.gun) + '</div>'
          + '<ul class="rc-cz__list">' + g.satir.map(rcCizelgeSatiri).join('') + '</ul>';
   }).join('');
 }
@@ -13256,6 +13297,14 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 .rc-cz__bos code{font-size:11.5px}
 .rc-cz__gun{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.14em;
   text-transform:uppercase;color:var(--faint);margin:14px 0 6px}
+/* durum çubuğu — "bugün hareket yok" gizlenmez, en üstte söylenir */
+.rc-cz__durum{display:flex;flex-wrap:wrap;gap:5px;align-items:baseline;
+  padding:10px 12px;border-radius:10px;font-size:12.5px;line-height:1.5;
+  border:1px solid var(--hairline);margin:2px 0 4px;color:var(--muted)}
+.rc-cz__durum b{color:var(--ink);font-weight:650}
+.rc-cz__durum--bekliyor{background:rgba(201,80,62,.07);border-color:rgba(201,80,62,.28)}
+.rc-cz__durum--canli{background:rgba(78,158,114,.08);border-color:rgba(78,158,114,.3)}
+.rc-cz__gecen{color:var(--faint);font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
 .rc-cz__list{list-style:none;margin:0;padding:0;position:relative}
 /* dikey çizgi — prototipteki zaman ekseni */
 .rc-cz__list::before{content:"";position:absolute;left:53px;top:8px;bottom:8px;
