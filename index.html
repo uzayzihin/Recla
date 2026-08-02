@@ -4535,6 +4535,135 @@ function rcBaslangicKarti(){
   else kur();
 })();
 
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ROBOT ÇALIŞTIRICI — motorların ürünün İÇİNDEN çalıştırılması
+// ---------------------------------------------------------------------------
+// Kullanıcının isteği: "sol slider'da robot çalıştırma yeri görmek istiyorum,
+// oraya girince Strategic-Marketing robotunu çalıştırabilmeliyim."
+//
+// TASARIM KARARI — neden boş kutu değil, ADIM listesi:
+//   Boş kutu, kullanıcıdan işi kendisinin icat etmesini ister.
+//   (strategic-marketing · maliyet eşiği = fiyat + ÇABA + ZAMAN)
+//   Motorun kendi bölümleri zaten bir iş listesidir.
+//
+// ⚠️ ADIM BAŞLIKLARI MOTORUN GERÇEK BÖLÜMLERİDİR. Uydurma menü değil.
+// ⚠️ OTOMATİK GÖNDERİM YOK — adım komutu yazma kutusuna koyar, gönderen sensin.
+// ═══════════════════════════════════════════════════════════════════════════
+const RC_ROBOTLAR = {
+  marketing: {
+    ad: 'Strategic Marketing', motor: 'strategic-marketing',
+    ozet: 'Kime, hangi sözle sesleneceğini söyler. Teşhisten lansman okumasına.',
+    adimlar: [
+      ['§0 Taban metrikler','Teşhisten önce sayı. Kaç satış geliyor, kaç lazım, kaç kişi görüyor.',
+       'strategic-marketing motorunu çalıştır, §0 TABAN METRİKLER bölümünden başla. Sırayla sor: dönem başına kaç satış, kaç tanesine ihtiyacım var, müşteri başı değer, kaç kişi görüyor, kaç kişi aksiyona geçiyor. Cevabım yoksa [ARAŞTIRILMADI] yaz ve nasıl ölçeceğimi söyle.'],
+      ['§1 Teşhis','Asıl problem erişim mi, teklif mi, kanal mı, mesaj mı? Dört dal sırayla elenir.',
+       'strategic-marketing motorunu çalıştır, §1 TEŞHİS bölümünü uygula. Önce DAL 0 (kısıt gerçekten pazarlama mı), sonra DAL A erişim → B teklif → C kanal → D mesaj. Her dalın kanıtını iste, atlama. Çıkışta tek cümlelik asıl problem ver.'],
+      ['§2 Avatar','Tek gerçek kişiye in. Demografik değil psikografik.',
+       'strategic-marketing motorunu çalıştır, §2 AVATAR bölümünü uygula. En iyi müşterimi sor, satın almadan önceki hâlini sor, cümleleri birebir al. Müşterim yoksa soğuk başlangıç dört yolunu kullan ve çıktıyı [HİPOTEZ + TEST] etiketle.'],
+      ['§3 Araştırma','Pazarın kendi kelimeleri. Altı kutu + söylenmeyeni de ara.',
+       'strategic-marketing motorunu çalıştır, §3 ARAŞTIRMA bölümünü uygula. Altı kutuyu doldur. Her kutuda "beklediğim ama bulamadığım ne" sorusunu da sor. Etiketsiz cümle yazma.'],
+      ['§4 Müşteri görüşmesi','CIA yöntemi — karar anının dilini çıkarmak.',
+       'strategic-marketing motorunu çalıştır, §4 GÖRÜŞME (CIA Method) bölümünü uygula. Dönüşmüş müşteri ve dönüşmemiş aday için ayrı soru setleri hazırla. Yanlı kaynak uyarısını ve "kararı ne belirledi" sorusunu atlama.'],
+      ['§5 Plan','Huni, farkındalık seviyesi, sofistikasyon, üç eşik.',
+       'strategic-marketing motorunu çalıştır, §5 PLAN bölümünü uygula. İş hedefi → huni parçası → beş soru sırasını izle. Farkındalık ve sofistikasyonu ayrı belirle, üç eşiği mevcut/gereken olarak iki sayıyla ver.'],
+      ['§6 Metin yaz','Kanca ailesi seç, adım-tetikleyici zincirini kur.',
+       'strategic-marketing motorunu çalıştır, §6 YAZIM bölümünü uygula. Önce §5 planını iste; yoksa hangi girdinin eksik olduğunu söyle. Kanca kalıbı seçme — önce aileyi seç ve nedenini yaz.'],
+      ['§7 İncele','Yazdığım metni motorun denetimlerinden geçir.',
+       'strategic-marketing motorunu çalıştır, §7 İNCELEME bölümünü uygula. Metnimi vereceğim. Dört mekanik taramayı ve iç tutarlılık taramasını uygula.'],
+      ['§8 Sonuçları oku','Yayına aldım, sayılar şöyle — ne anlama geliyor?',
+       'strategic-marketing motorunu çalıştır, §8 LANSMAN VE OKUMA bölümünü uygula. Sayılarımı vereceğim. Sinyal eşiğini hesapla, tek değişken kuralını kontrol et.'],
+      ['§9 Müşteri bul','Sıcak & yerel erişim, erişim hunisi, günlük tavan.',
+       'strategic-marketing motorunu çalıştır, §9 MÜŞTERİ BULMA bölümünü uygula. Erişim hunisinin yedi sütununu kur, günlük mesaj tavanını ve üç temas kuralını uygula. Her satıra tarih koy.'],
+    ],
+  },
+  automation: {
+    ad: 'AI Automation', motor: 'ai-automation-core',
+    ozet: 'Ne satacağını, kime ve nasıl ulaşacağını söyler. Teklif kilidinden karar görüşmesine.',
+    adimlar: [
+      ['§3 Teklifimi kur','Sekiz adım: tek alıcı → acı → sonuç → mekanizma → sınır → fiyat → kanıt → 15sn kapısı.',
+       'ai-automation-core motorunu çalıştır, §3 TEKLİF MOTORU bölümünü uygula. Sekiz adımı sırayla sor, her adımın kabul kriterini kontrol et. Mekanizma TAM ÜÇ ADIM olacak. Fiyat tabanı işletme maliyeti × 3. Sonunda 15 saniye kapısını uygula.'],
+      ['§4 Hedef liste','Kaynak sırası, uydurma satır yasağı, DNS ve bounce taraması.',
+       'ai-automation-core motorunu çalıştır, §4 HEDEF LİSTE MOTORU bölümünü uygula. Kaynak sırasını izle, her kayda kaynak URL yaz, uydurma e-posta üretme. Kapsama raporu ver.'],
+      ['§5 Outreach dizisi','Email X / Variable Y, cadence, her takip bir öncekinden kısa.',
+       'ai-automation-core motorunu çalıştır, §5 OUTREACH MOTORU bölümünü uygula. Sabit iskeleti ve kişiye özel gözlemi ayır. Doğrulanmamış gözlemle lead atla. İlk mesaj satış istemez.'],
+      ['§6 Karar görüşmesi','13 aşama, üç kabul edilebilir sonuç, sahte ilerleme sinyalleri.',
+       'ai-automation-core motorunu çalıştır, §6 KARAR GÖRÜŞMESİ MOTORU bölümünü uygula. 13 aşamayı sırala, teşhis bitmeden değer çerçevesine geçme. Altı sahte ilerleme sinyalini kontrol et.'],
+      ['§8 Ölç ve düzelt','Hangi sinyal hangi bölüme gider.',
+       'ai-automation-core motorunu çalıştır, §8 ÖLÇÜM ve DÜZELTME bölümünü uygula. Sayılarımı vereceğim. Kurs sayı vermiyorsa eşik uydurma.'],
+      ['§13 Prototip / araç','Ne inşa edeceğim, hangi araçla, nasıl yayına alırım.',
+       'ai-automation-core motorunu çalıştır, §13 TEKNİK KATMAN bölümünü uygula. Fırsat çerçevesi, araç seçimi ve ajan yönetişimini sırayla değerlendir.'],
+    ],
+  },
+  business: {
+    ad: 'Business Mastery', motor: 'business-mastery-core',
+    ozet: 'Satışın mekaniği. The Real World · Business Mastery kampüsünün 147 dersinden.',
+    adimlar: [
+      ['Satış görüşmesi','Frame, qualifying, milestone, kapanış, high-ticket.',
+       'business-mastery-core motorunu çalıştır, 01-satis-motoru bölümünü uygula. Görüşmem var. Frame kurulumunu, niteleme sorularını ve kapanış adımlarını sırayla ver. Nitelemeden sunuma geçme.'],
+      ['İtiraz geldi','Genel yöntem + çok pahalı · düşüneyim · bilgi gönder.',
+       'business-mastery-core motorunu çalıştır, 01-satis-motoru §11 İTİRAZLAR bölümünü uygula. İtirazı söyleyeceğim. Önce tiplendir, sonra karşılığı ver.'],
+      ['Mesajımı denetle','Gönderim öncesi kontrol listesi + bar testi.',
+       'business-mastery-core motorunu çalıştır, 02-outreach-motoru bölümünün gönderim öncesi kontrol listesini uygula. Mesajımı vereceğim. Maddeleri tek tek işaretle, bar testini uygula.'],
+      ['Teklifi karşı konulmaz yap','Keskin mesaj, kitleyi tanımak, iki adımlı lead üretimi.',
+       'business-mastery-core motorunu çalıştır, 03-pazarlama-motoru bölümünü uygula. Teklifimi vereceğim. Karşı konulmaz teklif ölçütlerini uygula ve ölçülebilir hâle getir.'],
+      ['Sınırsız müşteri','Beş derslik sistem + aç pazar bulma + takip.',
+       'business-mastery-core motorunu çalıştır, 04-isletme-motoru bölümünün SINIRSIZ MÜŞTERİ ve AÇ PAZAR kısımlarını uygula. Sektörümü söyleyeceğim.'],
+      ['Zor müşteri / sunum','Çatışma yönetimi, müşteri davranışı, topluluk önünde konuşma.',
+       'business-mastery-core motorunu çalıştır, 05-iletisim-motoru bölümünü uygula. Durumu anlatacağım. Çatışmayı büyütmeden yönet.'],
+    ],
+  },
+};
+
+function rcRobotAc(anahtar){
+  var r = RC_ROBOTLAR[anahtar];
+  if (!r) return;
+  var kapat = document.querySelector('[data-rc-d-close]');
+  if (kapat) kapat.click();
+
+  var satirlar = r.adimlar.map(function(a, i){
+    return '<button class="rc-rb__adim" type="button" data-rc-adim="' + i + '">'
+         + '<span class="rc-rb__ad">' + a[0] + '</span>'
+         + '<span class="rc-rb__alt">' + a[1] + '</span></button>';
+  }).join('');
+
+  var govde = '<div class="rc-rb">'
+    + '<div class="rc-rb__gz">ROBOT</div>'
+    + '<p class="rc-rb__ozet">' + r.ozet + '</p>'
+    + '<div class="rc-rb__kaynak">motor · <code>' + r.motor + '</code><span>' + r.adimlar.length + ' adım</span></div>'
+    + '<div class="rc-rb__liste">' + satirlar + '</div>'
+    + '<p class="rc-rb__not">Adıma dokun → komut yazma kutusuna gelir. <b>Göndermeden önce okursun.</b><br>'
+    + 'Robot kuralları veritabanındaki motordan okur, kod içinden değil.</p></div>';
+
+  var sheet = _reclaOpenSheet(r.ad, govde, { kind: 'robot-' + anahtar });
+  if (!sheet) return;
+  sheet.querySelectorAll('[data-rc-adim]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var komut = r.adimlar[+btn.dataset.rcAdim][2];
+      var kapatBtn = document.querySelector('#rc-drawer-sheet [data-close]');
+      if (kapatBtn) kapatBtn.click();
+      setTimeout(function(){
+        var inp = document.getElementById('composerInput');
+        if (!inp) return;
+        inp.value = komut;
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        inp.focus();
+        try { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+        try { window._reclaHaptic && window._reclaHaptic(10); } catch (e) {}
+        try { rcToast('Komut hazır — okuyup gönder.', 'info'); } catch (e) {}
+      }, 260);
+    });
+  });
+}
+
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-rc-robot]');
+  if (!b) return;
+  e.preventDefault();
+  rcRobotAc(b.dataset.rcRobot);
+});
+
+
 async function showReportsSheet(rangeDays){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
@@ -12688,6 +12817,120 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   /* metin ici baglantilar: satir yuksekligi ile 44e tasi */
   .rc-ds__body a, .pricing a{ display:inline-block; padding:12px 2px; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PROTOTİP TEMASI — recla.app'ın görünüşü prototiple aynı dile getirilir
+   ---------------------------------------------------------------------------
+   BULUNUŞ: Kullanıcının onayladığı prototip KOYU, editoryal, turuncu vurgulu.
+   Canlı uygulama ise krem/açık temaydı. İkisi aynı ürün gibi durmuyordu.
+   "böyle bir tutarsızlık olamaz" — kullanıcı, 2026-08-02.
+
+   PROTOTİPTEN ALINAN DİL:
+     · neredeyse siyah zemin, ondan bir ton açık kart
+     · tek vurgu rengi: terracotta/turuncu — yalnız eylem ve başlık vurgusunda
+     · bölüm etiketleri: MONO, BÜYÜK HARF, geniş harf aralığı ("MEKANİZMA")
+     · başlıklar iri ve sıkı satır aralıklı; gövde soluk gri
+     · kartlar 1px saç teli çerçeve, geniş iç boşluk, yumuşak köşe
+     · yeşil = geçti/açık · kırmızı = kapalı/engel  (rozet dili)
+
+   Bu blok stil dosyasının EN SONUNDA durur: kaynak sırasında son gelen kazanır,
+   böylece mevcut kuralları söküp atmadan üstüne yazar.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root, html, body{
+  --bg:#0E0C0B;            /* sayfa zemini */
+  --surface:#171310;       /* kart */
+  --surface-2:#1E1815;     /* iç kart / girinti */
+  --ink:#F2EFEC;           /* ana metin */
+  --muted:#9A928C;         /* ikincil metin */
+  --faint:#6E6660;         /* en soluk */
+  --hairline:rgba(255,255,255,.075);
+  --hairline-2:rgba(255,255,255,.12);
+  --accent:#E2683F;        /* tek vurgu */
+  --gold:#E2683F;
+  --live:#4E9E72;          /* geçti / açık */
+  --danger:#C9503E;        /* kapalı / engel */
+  color-scheme: dark;
+}
+body{background:var(--bg);color:var(--ink)}
+
+/* yüzeyler */
+.screen, .ch, .rc-hero, .onb{background:var(--bg)}
+.rc-comp-inner, .field, .chip, .card, .cat__item, .sys__card,
+.rc-ds__sheet, #rc-drawer .rc-d-panel{
+  background:var(--surface);border-color:var(--hairline)}
+.rc-ds__head, #rc-drawer .rc-d-head{border-color:var(--hairline)}
+
+/* bölüm etiketi — prototipin MONO BÜYÜK HARF dili */
+.rc-d-section, .onb__eyebrow, .rc-rb__gz{
+  font-family:ui-monospace,"SF Mono",Menlo,monospace;
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);opacity:.9;font-weight:600}
+
+/* başlıklar — iri, sıkı */
+.onb__title, .rc-hero-name, .rc-ds__title, h1, h2{
+  letter-spacing:-.015em;line-height:1.18}
+.rc-hero-name{color:var(--ink)}
+.rc-hero-sub{color:var(--muted)}
+
+/* eylem düğmeleri — tek vurgu rengi */
+.onb__cta, .rc-gk__btn, .rc-bas__giris, .rc-send, #rc-send{
+  background:var(--accent);color:#fff;border:0}
+.onb__cta[disabled]{opacity:.3}
+.rc-bas__giris{background:var(--accent)}
+
+/* durum rozetleri — yeşil geçti, kırmızı kapalı */
+.rc-hero-status{background:rgba(78,158,114,.12);border:1px solid rgba(78,158,114,.3)}
+.rc-hero-status__text{color:#7FCFA0}
+
+/* alt bar */
+#rc-bottomnav{background:color-mix(in srgb, var(--surface) 92%, transparent);
+  border-top:1px solid var(--hairline)}
+
+/* çekmece */
+#rc-drawer .rc-d-bd{background:rgba(0,0,0,.62)}
+#rc-drawer .rc-d-nav button{color:var(--ink)}
+#rc-drawer .rc-d-nav button svg{stroke:var(--muted)}
+
+/* girdi alanları */
+input, textarea, select{color:var(--ink)}
+input::placeholder, textarea::placeholder{color:var(--faint)}
+.rc-msg{color:var(--ink)}
+
+/* kartlar arası ayraç — prototipteki ince bölüm çizgisi */
+.rc-ds__body > h2, .rc-ds__body > h3{
+  border-top:1px solid var(--hairline);padding-top:22px;margin-top:26px}
+
+/* ═══ ROBOTLAR — çekmece bölümü ═══════════════════════════════════════════ */
+.rc-d-robots{display:flex;flex-direction:column;gap:7px;padding:2px 10px 12px}
+.rc-d-robots button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;
+  width:100%;min-height:54px;padding:11px 13px;border:1px solid var(--hairline);
+  border-radius:12px;background:var(--surface);color:var(--ink);
+  font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:border-color .12s ease,transform .12s ease}
+.rc-d-robots button:active{transform:scale(.985);border-color:var(--accent)}
+.rc-d-robot__ad{font-size:14.5px;font-weight:650;line-height:1.25}
+.rc-d-robot__alt{font-size:12.5px;line-height:1.35;color:var(--muted)}
+
+/* ═══ ROBOT ÇALIŞTIRICI ═══════════════════════════════════════════════════ */
+.rc-rb{padding:2px 0 10px}
+.rc-rb__gz{margin-bottom:8px}
+.rc-rb__ozet{margin:0 0 10px;font-size:15.5px;line-height:1.5;color:var(--ink);opacity:.92}
+.rc-rb__kaynak{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--faint);
+  border:1px solid var(--hairline);border-radius:9px;padding:8px 11px;margin-bottom:18px}
+.rc-rb__kaynak code{color:var(--accent)}
+.rc-rb__liste{display:flex;flex-direction:column;gap:9px}
+.rc-rb__adim{display:flex;flex-direction:column;align-items:flex-start;gap:4px;
+  width:100%;min-height:58px;padding:14px 16px;border-radius:13px;cursor:pointer;text-align:left;
+  background:var(--surface);border:1px solid var(--hairline);color:var(--ink);
+  font-family:inherit;-webkit-tap-highlight-color:transparent;
+  transition:border-color .12s ease,transform .12s ease}
+.rc-rb__adim:active{transform:scale(.985);border-color:var(--accent)}
+.rc-rb__ad{font-size:15px;font-weight:650;line-height:1.3}
+.rc-rb__alt{font-size:13px;line-height:1.42;color:var(--muted)}
+.rc-rb__not{margin:20px 0 0;font-size:12.5px;line-height:1.6;color:var(--faint);text-align:center}
+@media (prefers-reduced-motion:reduce){.rc-d-robots button,.rc-rb__adim{transition:none}}
+
 </style>
 
 <div id="rc-drawer" hidden role="dialog" aria-label="Menü">
@@ -12745,6 +12988,21 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         Yardım
       </button>
     </nav>
+    <div class="rc-d-section">Robotlar</div>
+    <div class="rc-d-robots" id="rc-d-robots">
+      <button data-rc-robot="marketing" type="button">
+        <span class="rc-d-robot__ad">Strategic Marketing</span>
+        <span class="rc-d-robot__alt">Teşhis · avatar · araştırma · metin · lansman</span>
+      </button>
+      <button data-rc-robot="automation" type="button">
+        <span class="rc-d-robot__ad">AI Automation</span>
+        <span class="rc-d-robot__alt">Teklif · hedef liste · outreach · karar görüşmesi</span>
+      </button>
+      <button data-rc-robot="business" type="button">
+        <span class="rc-d-robot__ad">Business Mastery</span>
+        <span class="rc-d-robot__alt">Satış · itiraz · kapanış · müşteri ilişkisi</span>
+      </button>
+    </div>
     <div class="rc-d-section">Hızlı komutlar</div>
     <div class="rc-d-quick" id="rc-d-quick">
       <button data-rc-d-quick="leads" type="button" title="Yeni segment + şehir + adet">🔍 Lead ara</button>
