@@ -1,12 +1,111 @@
 {
+  "meta": {
+    "test_edilmedi": [
+      "## TEST EDILMEDI — nasil dogrulanir",
+      "Bu ortamda ne veritabani ne ag var; bu dosya calistirilmadi. Yalniz JSON",
+      "gecerliligi dogrulandi (python json.load -> OK). Meta Graph API'ye hic",
+      "istek atilmadi.",
+      "",
+      "0) ON KOSUL: sql/0044, 0047, 0048, 0051 uygulanmis.",
+      "   psql \"$SUPABASE_DB_URL\" -c \"select is_contact_suppressed('instagram','kebapci_ali')\"",
+      "   BEKLENEN: false/true doner, 'function does not exist' GELMEZ.",
+      "",
+      "1) JSON gecerli mi: python3 -c \"import json;json.load(open('ig-outbound.json'))\"",
+      "",
+      "2) AUTH: curl -X POST https://n8n.recla.app/webhook/send-ig -d '{}'",
+      "   BEKLENEN: 403.",
+      "",
+      "3) BASTIRMA: psql -c \"select suppress_contact('instagram','<handle>','opt_out')\"",
+      "   sonra o lead'in mesajiyla webhook'u cagir.",
+      "   BEKLENEN: 409, gate_code='suppressed', messages.status='suppressed',",
+      "             Meta'ya HIC istek gitmez.",
+      "",
+      "4) 24 SAAT PENCERESI: son inbound mesaji 24 saatten eski bir lead sec.",
+      "   BEKLENEN: 409, gate_code='ig_window_closed'.",
+      "   psql -c \"select max(created_at) from messages where lead_id='<LEAD>' and direction='in'\"",
+      "   ile teyit et. (Kuralin KENDISI [ARASTIRILMADI] — PLATFORM-KURALLARI-ACIK.md)",
+      "",
+      "5) IGSID YOK: hic inbound mesaji olmayan lead.",
+      "   BEKLENEN: 409, gate_code='no_igsid'. (Edge tarafi ayni seyi soyluyor:",
+      "   index.ts:4181 'IGSID yok — lead once mesajlasmali')",
+      "",
+      "6) MUTLU YOL Meta'ya gercek istek atar. ONCE bir test hesabiyla dene:",
+      "   BEKLENEN 200 + messages.status='sent'. Meta 400 donerse govde",
+      "   messages.error'a yazilir (eski dosya Meta yanitini HIC kontrol etmiyordu).",
+      "",
+      "GERI ALMA: workflow'u deaktive et; eski recla/n8n-workflows/ig-outbound.json",
+      "degistirilmedi."
+    ],
+    "neden_degisti": [
+      "NE DEGISTI (eski recla/n8n-workflows/ig-outbound.json'a gore)",
+      "",
+      "A. UYUM — bastirma kontrolu eklendi (gorevin 1. maddesi).",
+      "   [KANIT] analiz/07 §5.1: 'ig-outbound.json — Bastirma / riza / opt-out /",
+      "   tavan: Dorduu de yok'. [KANIT] analiz/05 §2.1 ayni sonuc.",
+      "   Desen mail-outbound'daki ile ayni yerde durur (sorgu -> kapi -> iki dal ->",
+      "   messages.status='suppressed'), fakat IF kosulu `$items().length` DEGIL",
+      "   boolean kolon — cunku o desen bozuk ([KANIT] analiz/05 §1.1).",
+      "   IG'de lead'in IKI anahtari olabilir (handle + IGSID); ikisi de sorulur",
+      "   (is_contact_suppressed_any).",
+      "",
+      "B. YONETISIM — send_allowed() (sql/0048) kapiya baglandi.",
+      "",
+      "C. META 24 SAAT PENCERESI — kapiya girdi.",
+      "   [KANIT] analiz/07 §5.1: 'Edge Function tarafi Meta'nin kuralini BILIYOR",
+      "   (index.ts:4181), n8n tarafi bilmiyor. Iki katman ayni kanal icin iki",
+      "   farkli gerceklik varsayiyor.' Bu dosya artik Edge ile ayni gercekligi",
+      "   varsayiyor: IGSID yoksa VE/VEYA son inbound 24 saatten eskiyse gonderim",
+      "   KAPALI. Kapali yon guvenli yondur.",
+      "   ⚠️ 24 sayisi ve kuralin tam metni [ARASTIRILMADI] —",
+      "      PLATFORM-KURALLARI-ACIK.md'de arastirilacaklar listesinde.",
+      "",
+      "D. SEMA DRIFT'i — [KANIT] analiz/05 §9 madde 3: kolon `leads.instagram` yok,",
+      "   dogrusu `ig_handle` (0001:61) -> duzeltildi. Madde 13: `provider_id` degil",
+      "   `provider_message_id` -> duzeltildi.",
+      "   IGSID kaynagi: `messages.meta->>'from_igsid'` (messages.meta 0001'de VAR).",
+      "   ⚠️ Edge ayrica `leads.meta.igsid` okuyor (index.ts:4172) ama `leads`",
+      "      tablosunda `meta` kolonu YOK ([KANIT] 0001:55-74 + tum `alter table",
+      "      leads` migration'lari: 0010,0015,0016,0017,0019,0022 — hicbiri meta",
+      "      eklemiyor). Bu dosya o yolu KULLANMIYOR. Ayri bir is kalemi.",
+      "",
+      "E. GUVENLIK — [KANIT] analiz/07 §5.1: erisim jetonu QUERY STRING'de",
+      "   gidiyordu ('Proxy/CDN/n8n execution loglarina duser'). Artik",
+      "   `Authorization: Bearer` header'inda. Deger yazilmadi; yalniz kolon adi",
+      "   `channels.credentials->>'page_access_token'`.",
+      "   Webhook auth yoktu -> headerAuth. SQL enterpolasyonu -> queryReplacement.",
+      "   Govde JSON.stringify ile kuruluyor (yarim kacis hatasi, §10.5).",
+      "",
+      "F. `recipient: { username }` -> `recipient: { id: <IGSID> }`.",
+      "   [HIPOTEZ] analiz/05 §1.6: username ile cold DM Meta'da desteklenmiyor.",
+      "   Edge'in kullandigi sekil IGSID (index.ts:4170-4185). Iki katman esitlendi.",
+      "   [ARASTIRILMADI] v21.0 dokumani bu turda da acilmadi."
+    ],
+    "description": "Instagram DM outbound — TR uyum + yonetisim kapisi eklenmis surum. Bastirma kontrolu (handle + IGSID), channels.active, send_allowed(), Meta 24 saat penceresi kapisi, jeton header'da, webhook header auth.",
+    "version": "2.0-compliance",
+    "requires_sql": [
+      "0044",
+      "0047",
+      "0048",
+      "0051"
+    ],
+    "arastirilmadi": [
+      "Meta ticari mesaj politikasi",
+      "24 saat penceresinin tam metni",
+      "sablon (message template) onayi",
+      "IG Messaging API v21.0 dokumani",
+      "-> n8n/PLATFORM-KURALLARI-ACIK.md"
+    ]
+  },
   "id": "c190ae64-5dda-49bc-8766-26dee3422c38",
-  "name": "Recla - Instagram DM Outbound (Meta Graph)",
+  "name": "Recla - Instagram DM Outbound (Meta Graph) [uyum]",
   "nodes": [
     {
       "parameters": {
         "httpMethod": "POST",
         "path": "send-ig",
-        "responseMode": "responseNode"
+        "responseMode": "responseNode",
+        "options": {},
+        "authentication": "headerAuth"
       },
       "id": "webhook-trigger",
       "name": "Webhook POST /send-ig",
@@ -16,19 +115,28 @@
         200,
         300
       ],
-      "webhookId": "send-ig"
+      "webhookId": "send-ig",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "recla-n8n-webhook-auth",
+          "name": "Recla n8n Webhook Header Auth"
+        }
+      }
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT m.id, m.content, m.lead_id, m.owner_id, l.instagram AS lead_ig, l.business_name, c.credentials FROM messages m JOIN leads l ON l.id = m.lead_id LEFT JOIN channels c ON c.owner_id = m.owner_id AND c.type = 'instagram' AND c.status = 'connected' WHERE m.id = '{{ $json.body.message_id }}'::uuid"
+        "query": "with last_in as (\n  select mi.lead_id,\n         max(mi.created_at) as last_in_at,\n         (array_agg(mi.meta->>'from_igsid' order by mi.created_at desc)\n            filter (where mi.meta->>'from_igsid' is not null))[1] as igsid\n    from messages mi\n   where mi.direction = 'in'\n   group by mi.lead_id\n)\nselect m.id, m.content, m.lead_id, m.owner_id, m.status as msg_status,\n       l.ig_handle as lead_ig, l.business_name as lead_name,\n       c.id as channel_id, c.status as channel_status,\n       coalesce(c.active, false) as channel_active,\n       (c.id is null) as channel_missing,\n       c.credentials->>'ig_user_id'         as ig_user_id,\n       c.credentials->>'page_access_token'  as page_access_token,\n       li.igsid as igsid,\n       li.last_in_at as last_inbound_at,\n       -- Meta 24 saat penceresi. 24 sayisi [ARASTIRILMADI] — bkz.\n       -- PLATFORM-KURALLARI-ACIK.md. Kaynak: index.ts:4181 yorumu.\n       (li.last_in_at is not null and li.last_in_at > now() - interval '24 hours')\n         as ig_window_open,\n       is_contact_suppressed_any('instagram', array[l.ig_handle, li.igsid], m.owner_id)\n         as suppressed,\n       sa.allowed as gate_allowed, sa.reason as gate_reason,\n       array_to_string(sa.checks_run, ',') as checks_run,\n       array_to_string(sa.checks_skipped, ',') as checks_skipped\n  from messages m\n  join leads l on l.id = m.lead_id\n  left join channels c\n         on c.owner_id = m.owner_id and c.type = 'instagram'\n  left join last_in li on li.lead_id = m.lead_id\n  left join lateral send_allowed(m.owner_id, null::text) sa on true\n where m.id = $1::uuid",
+        "options": {
+          "queryReplacement": "={{ [ $json.body.message_id ] }}"
+        }
       },
       "id": "fetch-message",
-      "name": "Mesaj + IG credentials",
+      "name": "Mesaj + IG kanal + IGSID + bastirma",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        400,
+        420,
         300
       ],
       "credentials": {
@@ -40,80 +148,89 @@
     },
     {
       "parameters": {
-        "conditions": {
-          "string": [
-            {
-              "value1": "={{ $json.credentials?.page_access_token }}",
-              "operation": "isNotEmpty"
-            },
-            {
-              "value1": "={{ $json.credentials?.ig_user_id }}",
-              "operation": "isNotEmpty"
-            },
-            {
-              "value1": "={{ $json.lead_ig }}",
-              "operation": "isNotEmpty"
-            }
-          ],
-          "combineOperation": "all"
-        }
+        "jsCode": "// KAPI — sirasi: uyum -> yonetisim -> kanal -> platform kurali -> teknik.\n// Bastirma sorgudan BOOLEAN geliyor; mail-outbound'un `$items().length == 0`\n// deseni BILEREK kullanilmadi ([KANIT] analiz/05 §1.1 — ters calisiyor).\nconst r = $json;\nconst gates = [\n  [r.suppressed === true, 'suppressed',\n   'Alici bastirma listesinde (ret/sikayet). Gonderilmedi.'],\n  [r.gate_allowed === false, 'gate_' + (r.gate_reason || 'unknown'),\n   'Yonetisim kapisi kapali: ' + (r.gate_reason || 'bilinmiyor')],\n  [r.channel_missing === true, 'channel_missing',\n   'Instagram kanali kayitli degil.'],\n  [r.channel_active !== true, 'channel_inactive',\n   'Instagram kanali kullanici tarafindan kapatilmis (channels.active=false).'],\n  [r.channel_status !== 'connected', 'channel_not_connected',\n   'Instagram kanali connected degil (status=' + (r.channel_status || 'yok') + ').'],\n  [!r.page_access_token || !r.ig_user_id, 'channel_credentials_missing',\n   'IG kanal bilgileri eksik (ig_user_id / page_access_token).'],\n  // Meta platform kurali — Edge ile ayni gerceklik (index.ts:4181)\n  [!r.igsid, 'no_igsid',\n   'IGSID yok — lead once kendisi yazmali (Meta 24 saat penceresi). ' +\n   '[ARASTIRILMADI] kural metni dogrulanmadi.'],\n  [r.ig_window_open !== true, 'ig_window_closed',\n   'Son gelen mesaj 24 saatten eski — Meta penceresi kapali. ' +\n   'Sablonlu (template) yol [ARASTIRILMADI].'],\n  [!r.lead_ig, 'lead_no_handle', \"Lead'in IG handle'i yok.\"],\n  [r.msg_status === 'sent', 'already_sent', 'Bu mesaj zaten gonderilmis.'],\n];\nconst hit = gates.find(g => g[0]);\nreturn [{ json: {\n  ...r,\n  gate_ok: !hit,\n  gate_code: hit ? hit[1] : 'ok',\n  gate_reason_text: hit ? hit[2] : 'ok',\n  block_status: hit && hit[1] === 'suppressed' ? 'suppressed' : 'blocked',\n} }];"
       },
-      "id": "check-ready",
-      "name": "IG bağlı + lead IG var mı?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 1,
+      "id": "gate",
+      "name": "Kapi karari (uyum + yonetisim + Meta penceresi)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
-        600,
+        640,
         300
       ]
     },
     {
       "parameters": {
-        "url": "=https://graph.facebook.com/v21.0/{{ $json.credentials.ig_user_id }}/messages",
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.gate_ok }}",
+              "value2": "true"
+            }
+          ]
+        }
+      },
+      "id": "if-gate",
+      "name": "Kapi acik mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        860,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://graph.facebook.com/v21.0/{{ $json.ig_user_id }}/messages",
         "method": "POST",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.page_access_token }}"
+            },
             {
               "name": "Content-Type",
               "value": "application/json"
             }
           ]
         },
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "access_token",
-              "value": "={{ $json.credentials.page_access_token }}"
-            }
-          ]
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"recipient\": { \"username\": \"{{ $('Mesaj + IG credentials').item.json.lead_ig }}\" },\n  \"message\": { \"text\": \"{{ $('Mesaj + IG credentials').item.json.content | replace('\\\"','\\\\\\\"') }}\" }\n}"
+        "jsonBody": "={{ JSON.stringify({ recipient: { id: $json.igsid }, message: { text: $json.content } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        }
       },
       "id": "meta-send",
       "name": "Meta Graph API send",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        800,
-        200
+        1080,
+        180
       ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE messages SET status = 'sent', sent_at = NOW(), provider_id = '{{ $json.message_id || $json.recipient_id }}' WHERE id = '{{ $('Mesaj + IG credentials').item.json.id }}'::uuid"
+        "query": "update messages\n   set status = 'sent', sent_at = now(), provider_message_id = $2, error = null\n where id = $1::uuid",
+        "options": {
+          "queryReplacement": "={{ [ $('Kapi karari (uyum + yonetisim + Meta penceresi)').item.json.id, $json.message_id || null ] }}"
+        }
       },
       "id": "mark-sent",
       "name": "messages.status = sent",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1000,
-        200
+        1300,
+        180
       ],
       "credentials": {
         "postgres": {
@@ -125,30 +242,55 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={ \"ok\": true, \"ig_message_id\": \"{{ $('Meta Graph API send').item.json.message_id }}\" }"
+        "responseBody": "={{ JSON.stringify({ ok: true, ig_message_id: $('Meta Graph API send').item.json.message_id || null }) }}",
+        "options": {}
       },
       "id": "respond-ok",
       "name": "Respond OK",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        1200,
-        200
+        1520,
+        180
       ]
     },
     {
       "parameters": {
-        "respondWith": "json",
-        "responseCode": 400,
-        "responseBody": "{ \"ok\": false, \"error\": \"Instagram Business bağlı değil veya lead'in IG handle'ı yok. Ayarlar → Instagram → Meta'ya yetki ver.\" }"
+        "operation": "executeQuery",
+        "query": "update messages set status = $2::message_status, error = $3 where id = $1::uuid;\nselect log_event($4::uuid, 'send.blocked', $1::uuid,\n       jsonb_build_object('channel','instagram','gate_code',$5::text,\n                          'checks_run',$6::text,'checks_skipped',$7::text),\n       'system', 'warn') as event_id",
+        "options": {
+          "queryReplacement": "={{ [ $json.id, $json.block_status, $json.gate_reason_text, $json.owner_id, $json.gate_code, $json.checks_run, $json.checks_skipped ] }}"
+        }
       },
-      "id": "respond-not-ready",
-      "name": "Respond: not ready",
+      "id": "mark-blocked",
+      "name": "messages.status = suppressed/blocked",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        1080,
+        420
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, gate_code: $('Kapi karari (uyum + yonetisim + Meta penceresi)').item.json.gate_code, reason: $('Kapi karari (uyum + yonetisim + Meta penceresi)').item.json.gate_reason_text }) }}",
+        "options": {},
+        "responseCode": 409
+      },
+      "id": "respond-blocked",
+      "name": "Respond: kapi kapali",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        800,
-        400
+        1300,
+        420
       ]
     }
   ],
@@ -157,25 +299,36 @@
       "main": [
         [
           {
-            "node": "Mesaj + IG credentials",
+            "node": "Mesaj + IG kanal + IGSID + bastirma",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Mesaj + IG credentials": {
+    "Mesaj + IG kanal + IGSID + bastirma": {
       "main": [
         [
           {
-            "node": "IG bağlı + lead IG var mı?",
+            "node": "Kapi karari (uyum + yonetisim + Meta penceresi)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "IG bağlı + lead IG var mı?": {
+    "Kapi karari (uyum + yonetisim + Meta penceresi)": {
+      "main": [
+        [
+          {
+            "node": "Kapi acik mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kapi acik mi?": {
       "main": [
         [
           {
@@ -186,7 +339,7 @@
         ],
         [
           {
-            "node": "Respond: not ready",
+            "node": "messages.status = suppressed/blocked",
             "type": "main",
             "index": 0
           }
@@ -214,13 +367,21 @@
           }
         ]
       ]
+    },
+    "messages.status = suppressed/blocked": {
+      "main": [
+        [
+          {
+            "node": "Respond: kapi kapali",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
     "executionOrder": "v1"
   },
-  "meta": {
-    "description": "Instagram DM outbound — kullanıcının kendi IG Business hesabı page_access_token ile Meta Graph API çağrılır. Mesaj kullanıcının IG handle'ından gider, Yusuf'un IG'si yok.",
-    "version": "1.0"
-  }
+  "active": false
 }

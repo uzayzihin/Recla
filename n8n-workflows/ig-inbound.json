@@ -1,12 +1,111 @@
 {
+  "meta": {
+    "test_edilmedi": [
+      "## TEST EDILMEDI — nasil dogrulanir",
+      "Bu ortamda ne veritabani ne ag var. Yalniz JSON gecerliligi dogrulandi.",
+      "Meta'ya hicbir istek atilmadi, webhook hicbir yerde kaydedilmedi.",
+      "",
+      "0) ON KOSUL: sql/0044, 0047, 0048, 0051.",
+      "   psql \"$SUPABASE_DB_URL\" -c \"select * from detect_tr_optout('iptal ediyorum')\"",
+      "",
+      "1) JSON: python3 -c \"import json;json.load(open('ig-inbound.json'))\"",
+      "",
+      "2) META DOGRULAMA (GET) — eskiden HIC yoktu, webhook Meta'ya kaydedilemiyordu",
+      "   ([KANIT] analiz/05 §1.7):",
+      "   curl 'https://n8n.recla.app/webhook/ig-inbound?hub.mode=subscribe\\",
+      "     &hub.verify_token=<TOKEN>&hub.challenge=12345'",
+      "   BEKLENEN: govde tam olarak `12345`, HTTP 200.",
+      "   Yanlis token ile: BEKLENEN 403.",
+      "   NOT: token degeri env'de -> $env.META_WEBHOOK_VERIFY_TOKEN. Deger bu",
+      "        dosyada YOK, yalniz degisken adi gecti.",
+      "",
+      "3) RET AKISI (POST):",
+      "   curl -X POST https://n8n.recla.app/webhook/ig-inbound \\",
+      "     -H 'Content-Type: application/json' \\",
+      "     -d '{\"object\":\"instagram\",\"entry\":[{\"id\":\"<IG_USER_ID>\",\"messaging\":[",
+      "          {\"sender\":{\"id\":\"17841400000000000\"},\"message\":{\"text\":\"Beni listeden cikar\",",
+      "           \"mid\":\"m1\"}}]}]}'",
+      "   BEKLENEN: 200, {ok:true, optout:true}",
+      "   BEKLENEN DB:",
+      "     select * from channel_suppressions where channel='instagram'",
+      "        and addr_norm='17841400000000000';   -- 1 satir, reason='opt_out'",
+      "     select type from events order by id desc limit 2;  -- optout.received",
+      "",
+      "4) UCTAN UCA: ayni IGSID'ye ig-outbound.json ile mesaj gondermeyi dene.",
+      "   BEKLENEN: 409, gate_code='suppressed'.",
+      "",
+      "5) YANLIS POZITIF regresyonu: text='durum ne olur' -> optout:false.",
+      "",
+      "6) IGSID KAYDI: normal (ret olmayan) bir mesajda",
+      "     select meta->>'from_igsid' from messages order by created_at desc limit 1;",
+      "   BEKLENEN: gonderenin IGSID'si. ig-outbound.json 24 saat penceresini VE",
+      "   alici adresini bu kayittan okuyor — iki dosya birbirini besliyor.",
+      "",
+      "GERI ALMA: workflow'u deaktive et; Meta webhook aboneligini kaldir.",
+      "   Yanlis bastirma: select unsuppress_contact('instagram','<IGSID>','yanlis pozitif');"
+    ],
+    "neden_degisti": [
+      "NE DEGISTI (eski recla/n8n-workflows/ig-inbound.json'a gore)",
+      "",
+      "A. RET (opt-out) YAKALAMA — gorevin 2. maddesi.",
+      "   [KANIT] analiz/05 §2.1 Instagram sutunu: 'Opt-out sinyali: YOK',",
+      "   'Opt-out isleyicisi: Yok'. Eski akista gelen her DM leads.status='replied'",
+      "   yaziyordu; 'beni listeden cikar' diyen lead ILGILI sayiliyordu.",
+      "   Artik detect_tr_optout() -> suppress_contact() -> leads.status='rejected'.",
+      "",
+      "B. META WEBHOOK DOGRULAMASI (GET hub.challenge) EKLENDI.",
+      "   [KANIT] analiz/05 §1.7: 'Meta webhook GET dogrulama (hub.challenge)",
+      "   handler'i BU DOSYADA YOK — webhook Meta'da kaydedilemez.'",
+      "   Ikinci bir webhook node'u (GET, ayni path) + verify token karsilastirmasi.",
+      "",
+      "C. SEMA DRIFT'i — [KANIT] analiz/05 §9 madde 4: `leads.instagram_id` kolonu",
+      "   YOK. Eski sorgu onunla eslestirmeye calisiyordu -> her zaman hata.",
+      "   Artik eslestirme, daha once gelmis mesajlarin",
+      "   `messages.meta->>'from_igsid'` kaydi uzerinden yapiliyor (messages.meta",
+      "   0001'de VAR) — ve bu dosya o kaydi kendisi yaziyor, yani dongu kapali.",
+      "   Edge de ayni yeri okuyor ([KANIT] index.ts:4176 `lastIn?.meta?.from_igsid`).",
+      "",
+      "D. RET, LEAD ESLESMESINDEN BAGIMSIZ kaydediliyor. Ilk kez yazan (dolayisiyla",
+      "   hicbir lead'e bagli olmayan) biri 'iptal' derse de bastirma yazilir.",
+      "",
+      "E. GUVENLIK — [KANIT] analiz/05 §10.1: `sender_id` cast'siz text olarak SQL'e",
+      "   gomuluyordu. Artik queryReplacement.",
+      "   POST webhook'unda header auth YOK ve bu BILEREK boyle: Meta kendi",
+      "   header'ini gonderemez. Yerine iki koruma:",
+      "     (i)  GET dogrulama token'i,",
+      "     (ii) payload'daki ig_user_id, channels.credentials ile eslesmek ZORUNDA;",
+      "          eslesmezse hicbir sey yazilmaz.",
+      "   ⚠️ EKSIK: Meta'nin `x-hub-signature-256` HMAC dogrulamasi.",
+      "      [ARASTIRILMADI] — PLATFORM-KURALLARI-ACIK.md'de acik kalem.",
+      "      Index.ts:6092 yorumu da ayni eksigi 'v1.5' diye erteliyor."
+    ],
+    "description": "Instagram DM inbound — ret (opt-out) yakalama + Meta GET hub.challenge dogrulamasi eklenmis surum. IGSID artik messages.meta.from_igsid'e yaziliyor; ig-outbound.json 24 saat penceresini oradan okuyor.",
+    "version": "2.0-compliance",
+    "requires_sql": [
+      "0044",
+      "0047",
+      "0048",
+      "0051"
+    ],
+    "requires_env": [
+      "META_WEBHOOK_VERIFY_TOKEN"
+    ],
+    "arastirilmadi": [
+      "x-hub-signature-256 HMAC dogrulamasi",
+      "Meta ticari mesaj politikasi",
+      "24 saat penceresi",
+      "-> n8n/PLATFORM-KURALLARI-ACIK.md"
+    ]
+  },
   "id": "b02d4484-85a0-4f5f-84df-82cc8892475e",
-  "name": "Recla - Instagram DM Inbound (Meta webhook)",
+  "name": "Recla - Instagram DM Inbound (Meta webhook) [uyum]",
   "nodes": [
     {
       "parameters": {
         "httpMethod": "POST",
         "path": "ig-inbound",
-        "responseMode": "responseNode"
+        "responseMode": "responseNode",
+        "options": {}
       },
       "id": "webhook-trigger",
       "name": "Webhook POST /ig-inbound",
@@ -20,7 +119,88 @@
     },
     {
       "parameters": {
-        "jsCode": "// Meta IG webhook payload:\n// { object: 'instagram', entry: [{ id: ig_user_id, messaging: [{ sender: { id }, recipient: { id }, message: { text } }] }] }\nconst payload = $json.body || $json;\nconst events = [];\nfor (const entry of (payload.entry || [])) {\n  const ig_user_id = entry.id;\n  for (const msg of (entry.messaging || [])) {\n    if (msg.message?.is_echo) continue; // self-sent echo, skip\n    events.push({\n      ig_user_id,\n      sender_id: msg.sender?.id,\n      text: msg.message?.text || '',\n      ig_message_id: msg.message?.mid || null,\n    });\n  }\n}\nreturn events.map(e => ({ json: e }));"
+        "httpMethod": "GET",
+        "path": "ig-inbound",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-verify",
+      "name": "Webhook GET /ig-inbound (hub.challenge)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        640
+      ],
+      "webhookId": "ig-inbound"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Meta webhook dogrulamasi (GET). Meta abonelik kurarken bu ucu cagirir ve\n// hub.challenge'i AYNEN geri bekler. [KANIT] analiz/05 §1.7: bu handler\n// eski dosyada hic yoktu -> webhook Meta'da kaydedilemiyordu.\n// Token DEGERI burada yok; yalniz degisken adi: META_WEBHOOK_VERIFY_TOKEN.\nconst q = $json.query || {};\nconst expected = $env.META_WEBHOOK_VERIFY_TOKEN;\n// FAIL-CLOSED: env yoksa dogrulama BASARISIZ olur (Y-7 deseni,\n// index.ts:6096-6098'deki cron kapisiyla ayni). Eskiden bu ucta hic\n// kontrol yoktu; 'pilot modda gecmis olsun' yolu bilerek acilmadi.\nconst ok = !!expected && q['hub.mode'] === 'subscribe'\n           && q['hub.verify_token'] === expected;\nreturn [{ json: { verify_ok: ok, challenge: ok ? String(q['hub.challenge'] ?? '') : '' } }];"
+      },
+      "id": "verify",
+      "name": "Meta dogrulama (fail-closed)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.verify_ok }}",
+              "value2": "true"
+            }
+          ]
+        }
+      },
+      "id": "if-verify",
+      "name": "Token dogru mu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        600,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.challenge }}",
+        "options": {}
+      },
+      "id": "respond-challenge",
+      "name": "Respond: hub.challenge",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        820,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'verify token mismatch or META_WEBHOOK_VERIFY_TOKEN not set' }) }}",
+        "options": {},
+        "responseCode": 403
+      },
+      "id": "respond-verify-fail",
+      "name": "Respond: dogrulama basarisiz",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        820,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Meta IG webhook payload:\n//  { object:'instagram', entry:[{ id:<ig_user_id>, messaging:[{sender:{id},message:{text,mid}}] }] }\nconst p = $json.body || $json;\nconst out = [];\nfor (const entry of (p.entry || [])) {\n  for (const msg of (entry.messaging || [])) {\n    if (msg.message?.is_echo) continue;          // kendi mesajimiz, atla\n    const text = msg.message?.text || '';\n    if (!text) continue;                          // medya/reaction: bu yol metin isler\n    out.push({ json: {\n      ig_user_id: String(entry.id || ''),\n      sender_id:  String(msg.sender?.id || ''),\n      text,\n      ig_message_id: msg.message?.mid || null,\n    }});\n  }\n}\n// Hic islenebilir olay yoksa Meta'ya yine 200 donmeli; bos dizi donersek\n// asagidaki node'lar hic calismaz ve respond node'u tetiklenmez.\nif (out.length === 0) {\n  return [{ json: { ig_user_id: '', sender_id: '', text: '', ig_message_id: null, empty: true } }];\n}\nreturn out;"
       },
       "id": "parse-events",
       "name": "Meta webhook parse",
@@ -34,10 +214,13 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT c.owner_id, l.id AS lead_id FROM channels c LEFT JOIN leads l ON l.owner_id = c.owner_id AND l.instagram_id = '{{ $json.sender_id }}' WHERE c.type = 'instagram' AND c.credentials->>'ig_user_id' = '{{ $json.ig_user_id }}'"
+        "query": "select ((select count(*) from detect_tr_optout($1)) > 0)              as is_optout,\n       (select pattern    from detect_tr_optout($1) limit 1)          as optout_pattern,\n       coalesce((select sole_token from detect_tr_optout($1) limit 1), false) as optout_sole,\n       coalesce((select ambiguous  from detect_tr_optout($1) limit 1), false) as optout_ambiguous",
+        "options": {
+          "queryReplacement": "={{ [ $json.text ] }}"
+        }
       },
-      "id": "match-lead",
-      "name": "Owner + lead match",
+      "id": "detect-optout",
+      "name": "Ret (opt-out) tespiti",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
@@ -53,36 +236,19 @@
     },
     {
       "parameters": {
-        "conditions": {
-          "string": [
-            {
-              "value1": "={{ $json.lead_id }}",
-              "operation": "isNotEmpty"
-            }
-          ]
+        "operation": "executeQuery",
+        "query": "select c.owner_id,\n       lk.lead_id,\n       lk.business_name as lead_name\n  from channels c\n  left join lateral (\n        select l.id as lead_id, l.business_name\n          from leads l\n          join messages m on m.lead_id = l.id\n                         and m.direction = 'in'\n                         and m.meta->>'from_igsid' = $2\n         where l.owner_id = c.owner_id\n         order by m.created_at desc\n         limit 1\n  ) lk on true\n where c.type = 'instagram'\n   and c.credentials->>'ig_user_id' = $1\n limit 1",
+        "options": {
+          "queryReplacement": "={{ [ $('Meta webhook parse').item.json.ig_user_id, $('Meta webhook parse').item.json.sender_id ] }}"
         }
       },
-      "id": "if-matched",
-      "name": "Lead bulundu mu?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 1,
-      "position": [
-        800,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "INSERT INTO messages (owner_id, lead_id, direction, content, status, channel_type, source_address, provider_id, created_at) VALUES ('{{ $json.owner_id }}'::uuid, '{{ $json.lead_id }}'::uuid, 'in', '{{ $('Meta webhook parse').item.json.text | replace(\"'\", \"''\") }}', 'received', 'instagram', '{{ $('Meta webhook parse').item.json.sender_id }}', '{{ $('Meta webhook parse').item.json.ig_message_id }}', NOW())"
-      },
-      "id": "insert-message",
-      "name": "messages.in insert",
+      "id": "match-lead",
+      "name": "Owner + lead match",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1000,
-        200
+        800,
+        300
       ],
       "credentials": {
         "postgres": {
@@ -93,16 +259,39 @@
     },
     {
       "parameters": {
-        "operation": "executeQuery",
-        "query": "UPDATE leads SET status = 'replied', last_reply_at = NOW() WHERE id = '{{ $('Owner + lead match').item.json.lead_id }}'::uuid AND status NOT IN ('won','lost','rejected')"
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $('Ret (opt-out) tespiti').item.json.is_optout }}",
+              "value2": "true"
+            }
+          ]
+        }
       },
-      "id": "update-status",
-      "name": "leads.status = replied",
+      "id": "if-optout",
+      "name": "Ret beyani var mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "with sup as (\n  select suppress_contact('instagram', $1::text, 'opt_out', nullif($2,'')::uuid,\n                          nullif($3,'')::uuid, 'inbound_keyword', $4::text) as sup_id\n), ins as (\n  insert into messages (owner_id, lead_id, direction, content, status,\n                        channel_type, source_address, provider_message_id,\n                        meta, created_at)\n  select nullif($2,'')::uuid, nullif($3,'')::uuid, 'in', $5::text, 'received',\n         'instagram', $1::text, $6::text, jsonb_build_object('from_igsid', $1::text), now()\n   where nullif($2,'') is not null\n  returning id\n), upd as (\n  -- Ret damgasi (sql/0051 mark_lead_optout): semaya gore 'unsubscribed'\n  -- ya da 'rejected'; won/lost ezilmez (analiz/07 Y-6).\n  select mark_lead_optout(nullif($3,'')::uuid) as new_status\n)\nselect (select sup_id from sup)   as suppression_id,\n       (select id from ins)       as message_id,\n       (select new_status from upd) as lead_status,\n       log_event(nullif($2,'')::uuid, 'optout.received', nullif($3,'')::uuid,\n                 jsonb_build_object('channel','instagram','pattern',$4::text,\n                                    'sole_token',$7::boolean,'ambiguous',$8::boolean,\n                                    'text_excerpt', left($5::text, 200)),\n                 'lead', 'warn')  as event_id",
+        "options": {
+          "queryReplacement": "={{ [ $('Meta webhook parse').item.json.sender_id, $json.owner_id || '', $json.lead_id || '', $('Ret (opt-out) tespiti').item.json.optout_pattern, $('Meta webhook parse').item.json.text, $('Meta webhook parse').item.json.ig_message_id, $('Ret (opt-out) tespiti').item.json.optout_sole, $('Ret (opt-out) tespiti').item.json.optout_ambiguous ] }}"
+        }
+      },
+      "id": "suppress",
+      "name": "Bastir + lead reddedildi",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1200,
-        200
+        1220,
+        160
       ],
       "credentials": {
         "postgres": {
@@ -114,19 +303,156 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "{ \"ok\": true }"
+        "responseBody": "={{ JSON.stringify({ ok: true, optout: true, pattern: $('Ret (opt-out) tespiti').item.json.optout_pattern }) }}",
+        "options": {}
+      },
+      "id": "respond-optout",
+      "name": "Respond: ret kaydedildi (Meta 200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ !!$json.lead_id }}",
+              "value2": "true"
+            }
+          ]
+        }
+      },
+      "id": "if-matched",
+      "name": "Lead bulundu mu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1220,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into messages (owner_id, lead_id, direction, content, status,\n                      channel_type, source_address, provider_message_id,\n                      meta, created_at)\nvalues ($1::uuid, $2::uuid, 'in', $3::text, 'received', 'instagram', $4::text, $5::text,\n        jsonb_build_object('from_igsid', $4::text), now())\nreturning id",
+        "options": {
+          "queryReplacement": "={{ [ $json.owner_id, $json.lead_id, $('Meta webhook parse').item.json.text, $('Meta webhook parse').item.json.sender_id, $('Meta webhook parse').item.json.ig_message_id ] }}"
+        }
+      },
+      "id": "insert-message",
+      "name": "messages.in insert",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        1440,
+        380
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "update leads set status = 'replied', updated_at = now()\n where id = $1::uuid and status not in ('won','lost','rejected')",
+        "options": {
+          "queryReplacement": "={{ [ $('Owner + lead match').item.json.lead_id ] }}"
+        }
+      },
+      "id": "update-status",
+      "name": "leads.status = replied",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        1660,
+        380
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, optout: false, matched: true }) }}",
+        "options": {}
       },
       "id": "respond-ok",
       "name": "Respond OK (Meta 200)",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        1400,
-        300
+        1880,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, optout: false, matched: false }) }}",
+        "options": {}
+      },
+      "id": "respond-no-match",
+      "name": "Respond: no match (Meta 200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        540
       ]
     }
   ],
   "connections": {
+    "Webhook GET /ig-inbound (hub.challenge)": {
+      "main": [
+        [
+          {
+            "node": "Meta dogrulama (fail-closed)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meta dogrulama (fail-closed)": {
+      "main": [
+        [
+          {
+            "node": "Token dogru mu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token dogru mu?": {
+      "main": [
+        [
+          {
+            "node": "Respond: hub.challenge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: dogrulama basarisiz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Webhook POST /ig-inbound": {
       "main": [
         [
@@ -142,6 +468,17 @@
       "main": [
         [
           {
+            "node": "Ret (opt-out) tespiti",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ret (opt-out) tespiti": {
+      "main": [
+        [
+          {
             "node": "Owner + lead match",
             "type": "main",
             "index": 0
@@ -153,7 +490,36 @@
       "main": [
         [
           {
+            "node": "Ret beyani var mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ret beyani var mi?": {
+      "main": [
+        [
+          {
+            "node": "Bastir + lead reddedildi",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Lead bulundu mu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bastir + lead reddedildi": {
+      "main": [
+        [
+          {
+            "node": "Respond: ret kaydedildi (Meta 200)",
             "type": "main",
             "index": 0
           }
@@ -171,7 +537,7 @@
         ],
         [
           {
-            "node": "Respond OK (Meta 200)",
+            "node": "Respond: no match (Meta 200)",
             "type": "main",
             "index": 0
           }
@@ -204,8 +570,5 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "meta": {
-    "description": "Meta IG webhook → entry.messaging parse → ig_user_id ile owner bul, sender_id ile lead match → messages.in + lead.replied. Meta 200 OK her zaman döner (webhook hata yapmasın diye).",
-    "version": "1.0"
-  }
+  "active": false
 }

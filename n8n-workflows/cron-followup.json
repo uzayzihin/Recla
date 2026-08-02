@@ -1,7 +1,23 @@
 {
   "id": "f3f001c0-b45c-4ec6-9e84-35d43cd45012",
-  "name": "Recla - Cron Follow-up (sabah 09:00 TR)",
+  "name": "Recla - Cron Follow-up (sabah 09:00 TR) [TR uyum]",
   "nodes": [
+    {
+      "parameters": {
+        "content": "## TEST EDILMEDI — nasil dogrulanir\n\nBu dosya **hic calistirilmadi**: bu ortamda ne veritabani ne ag var.\n\n**On kosul:** `0044` · `0047` · `0048` · `n8n/0050_mail_path_prereq.sql`.\n**Ortam degiskeni:** `ANTHROPIC_API_KEY` (yalnizca ad).\n\n| # | Komut | Beklenen |\n|---|---|---|\n| 1 | `python3 -c \"import json;json.load(open('cron-followup.json'))\"` | hata yok |\n| 2 | n8n UI -> Import from File | 4 dugum + 1 sticky |\n| 3 | **Sorguyu tek basina kosur:** `Stale lead secimi (TR uyum filtreli)` dugumundeki SQL'i psql'e yapistir | hata yok; `email_suppressions`'ta olan hicbir adres cikmiyor |\n| 4 | Ret verilmis bir lead uret: `insert into email_suppressions(email,reason) values('x@y.z','unsubscribe');` + `update leads set status='reached', last_sent_at=now()-interval '5 days', email='x@y.z' where id='<L>';` sonra 3'u tekrarla | `<L>` sonucta **YOK** |\n| 5 | `update leads set status='unsubscribed', unsubscribed_at=now() where id='<L2>';` + 3 | `<L2>` sonucta **YOK** |\n| 6 | `update owners set robot_active=false where id='<O>';` + 3 | O'nun lead'leri sonucta **YOK** (kill switch ilk kez okunuyor) |\n| 7 | `delete from owner_compliance where owner_id='<O>';` + 3 | O'nun lead'leri sonucta **YOK** (m.8/2 alanlari olmadan taslak bile uretilmez) |\n| 8 | Workflow'u elle calistir (Execute Workflow) | `messages.status='drafted'` satirlari olusur — **`awaiting_approval` DEGIL** |\n| 9 | Ayni gun ikinci kez calistir | ayni lead icin **ikinci taslak olusmaz** (NOT EXISTS korumasi) |\n| 10 | Geri alma | Workflow'u devre disi birak; eski `recla/n8n-workflows/cron-followup.json`'i yukle. DB yan etkisi: yalniz `messages` satirlari — `delete from messages where kind='followup' and status='drafted' and created_at > <T>;` |\n\n**KOSTURULAMADI:** Anthropic API sozlesmesi, n8n `queryReplacement`, cron zamanlamasi.\n\n⚠️ **`awaiting_approval` degisikligi:** eski dosya `messages.status='awaiting_approval'`\nyaziyordu. O deger `batch_status` enum'unda var, `message_status` enum'unda **YOK**\n[KANIT] `0001_init.sql:114` -> INSERT `invalid input value for enum` ile duserdi.\n`0044` onu bilerek eklemedi (geri alinamaz enum degeri). Bu yuzden `drafted` yazildi;\nonay kuyrugu `batches.status` ve `approvals` tablosunda yasar.",
+        "height": 760,
+        "width": 800,
+        "color": 3
+      },
+      "id": "sticky-test",
+      "name": "TEST EDILMEDI - nasil dogrulanir",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        40
+      ]
+    },
     {
       "parameters": {
         "rule": {
@@ -25,16 +41,18 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT l.id, l.owner_id, l.business_name, l.email, l.phone, l.segment, l.status, l.last_reply_at, l.last_sent_at, o.business_name AS sender_name, o.meta FROM leads l JOIN owners o ON o.id = l.owner_id WHERE l.status IN ('reached', 'in_conversation') AND (l.last_reply_at IS NULL OR l.last_reply_at < NOW() - INTERVAL '3 days') AND l.last_sent_at < NOW() - INTERVAL '3 days' AND l.last_sent_at > NOW() - INTERVAL '30 days' LIMIT 200"
+        "query": "-- TR uyum filtresi — RECLA-KOD-DENETIMI.md BULGU 4 · analiz/07 §5 BULGU 4.\n-- Eski sorguda email_suppressions join'i YOKTU; ret veren lead'e takip gidiyordu.\nselect l.id, l.owner_id, l.system_id, l.business_name, l.email, l.phone,\n       l.segment, l.status::text as status, l.last_reply_at, l.last_sent_at,\n       o.business_name as sender_name, o.meta\n  from leads l\n  join owners o on o.id = l.owner_id\n  left join owner_compliance c on c.owner_id = l.owner_id\n where l.status in ('reached', 'in_conversation')\n   and l.email is not null\n\n   -- ── 1 · RET · uc bagimsiz kanit, herhangi biri eler ──────────────────────\n   and l.status not in ('unsubscribed')          -- bugun ustteki IN zaten daraltiyor;\n                                                 -- filtre genisletilirse koruma kalsin\n   and l.unsubscribed_at is null\n   and not exists (\n         select 1 from email_suppressions s\n          where lower(s.email) = lower(l.email))\n   and not exists (\n         select 1 from iys_consents ic\n          where ic.owner_id = l.owner_id\n            and ic.channel = 'email'\n            and lower(ic.address) = lower(l.email)\n            and ic.state = 'opt_out')\n\n   -- ── 2 · KILL SWITCH · analiz/07 §1.6(a): owners.robot_active bugun OLU bir\n   --        kolon (0001_init.sql:20, hicbir kod okumuyor). Burada okunuyor.\n   and coalesce(o.robot_active, true) = true\n   and o.paused_at is null\n\n   -- ── 3 · YASAL KIMLIK (m.8/2 + m.9/4) · alanlar yoksa TASLAK BILE URETME.\n   --        Model cagrisi para harciyor; gonderilemeyecek mesaj icin harcamasin.\n   and c.legal_name is not null\n   and c.mersis_no is not null\n   and c.address is not null\n   and c.contact_phone is not null\n   and c.unsub_base_url is not null\n\n   -- ── 4 · cadence (degismedi) ─────────────────────────────────────────────\n   and (l.last_reply_at is null or l.last_reply_at < now() - interval '3 days')\n   and l.last_sent_at < now() - interval '3 days'\n   and l.last_sent_at > now() - interval '30 days'\n order by l.last_sent_at asc\n limit 200;",
+        "options": {}
       },
       "id": "fetch-stale",
-      "name": "Stale lead'ler (3+ gün cevapsız)",
+      "name": "Stale lead secimi (TR uyum filtreli)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        400,
+        420,
         300
       ],
+      "alwaysOutputData": false,
       "credentials": {
         "postgres": {
           "id": "recla-postgres",
@@ -65,30 +83,35 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 300,\n  \"system\": \"Reader Claud — Recla'nın beyni. Stale lead'e samimi bir takip mesajı yaz. Kullanıcı önceki mesaja cevap vermedi, hatırlatma + yeni açı + soft CTA. Türkçe, 2-3 cümle.\",\n  \"messages\": [{\n    \"role\": \"user\",\n    \"content\": \"Lead: {{ $json.business_name }} ({{ $json.segment }}). Gönderen: {{ $json.sender_name }}. Önceki mesaja 3+ gün cevap yok. Takip mesajı yaz.\"\n  }]\n}"
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 300, system: \"Reader Claud - Recla'nin beyni. Stale lead'e samimi bir takip mesaji yaz. Kullanici onceki mesaja cevap vermedi: hatirlatma + yeni aci + soft CTA. Turkce, 2-3 cumle. UYARI: mesajin sonuna imza, kunye, MERSIS veya ret linki YAZMA - onlari gonderim katmani ekliyor.\", messages: [{ role: 'user', content: 'Lead: ' + $json.business_name + ' (' + ($json.segment || '-') + '). Gonderen: ' + $json.sender_name + '. Onceki mesaja 3+ gun cevap yok. Takip mesaji yaz.' }] }) }}"
       },
       "id": "claude-draft",
-      "name": "Reader Claud takip mesajı yaz",
+      "name": "Reader Claud takip mesaji yaz",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        600,
+        640,
         300
-      ]
+      ],
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO messages (owner_id, lead_id, direction, content, status, channel_type, kind, created_at) VALUES ('{{ $('Stale lead\\'ler (3+ gün cevapsız)').item.json.owner_id }}'::uuid, '{{ $('Stale lead\\'ler (3+ gün cevapsız)').item.json.id }}'::uuid, 'out', '{{ $json.content[0].text | replace(\"'\", \"''\") }}', 'awaiting_approval', 'email', 'followup', NOW()) RETURNING id"
+        "query": "-- Takip taslagi. ESKIDEN status='awaiting_approval' yaziliyordu; o deger\n-- message_status enum'unda YOK (batch_status'ta var) -> INSERT duserdi.\n-- [KANIT] 0001_init.sql:114 · analiz/04 §6.2 · 0044 §1 gerekcesi.\n-- 'drafted' = taslak; dispatcher yalniz 'queued' mesajlari gonderir, yani\n-- onay kapisi korunuyor.\n--\n-- NOT EXISTS: ayni lead icin acik bir taslak varken ikincisi uretilmesin\n-- (cron iki kez kosarsa ya da elle tetiklenirse mukerrer taslak olusmasin).\ninsert into messages (owner_id, lead_id, direction, content, status,\n                      channel_type, kind, system_id, created_at)\nselect $1::uuid, $2::uuid, 'out', $3::text, 'drafted',\n       'email', 'followup', $4::text, now()\n where not exists (\n   select 1 from messages m2\n    where m2.lead_id = $2::uuid\n      and m2.direction = 'out'\n      and m2.status in ('drafted', 'queued')\n      and m2.created_at > now() - interval '3 days')\nreturning id;",
+        "options": {
+          "queryReplacement": "={{ [ $('Stale lead secimi (TR uyum filtreli)').item.json.owner_id, $('Stale lead secimi (TR uyum filtreli)').item.json.id, ($json.content && $json.content[0] ? $json.content[0].text : ''), $('Stale lead secimi (TR uyum filtreli)').item.json.system_id ] }}"
+        }
       },
       "id": "insert-draft",
-      "name": "messages.out (followup draft, awaiting_approval)",
+      "name": "messages.out (followup draft, drafted)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        800,
+        860,
         300
       ],
+      "alwaysOutputData": true,
       "credentials": {
         "postgres": {
           "id": "recla-postgres",
@@ -102,29 +125,29 @@
       "main": [
         [
           {
-            "node": "Stale lead'ler (3+ gün cevapsız)",
+            "node": "Stale lead secimi (TR uyum filtreli)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Stale lead'ler (3+ gün cevapsız)": {
+    "Stale lead secimi (TR uyum filtreli)": {
       "main": [
         [
           {
-            "node": "Reader Claud takip mesajı yaz",
+            "node": "Reader Claud takip mesaji yaz",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Reader Claud takip mesajı yaz": {
+    "Reader Claud takip mesaji yaz": {
       "main": [
         [
           {
-            "node": "messages.out (followup draft, awaiting_approval)",
+            "node": "messages.out (followup draft, drafted)",
             "type": "main",
             "index": 0
           }
@@ -136,7 +159,17 @@
     "executionOrder": "v1"
   },
   "meta": {
-    "description": "Her sabah 09:00 TR — 3+ gündür cevapsız lead'lere Reader Claud Sonnet 4.6 ile takip mesajı taslağı çıkarır. Status = awaiting_approval (kullanıcı onayı bekler).",
-    "version": "1.0"
+    "description": "Her sabah 09:00 TR. TR uyum surumu: secim sorgusuna email_suppressions + iys_consents(opt_out) + leads.unsubscribed_at + kill switch (robot_active, paused_at) + owner_compliance zorunlu alan kontrolu eklendi. Taslak status 'awaiting_approval' -> 'drafted' (enum'da olmayan deger duzeltildi).",
+    "version": "2.0-tr-uyum",
+    "test_edilmedi": "Bu dosya hic calistirilmadi (DB yok, ag yok). Dogrulama adimlari 'TEST EDILMEDI - nasil dogrulanir' sticky dugumunde.",
+    "on_kosul_migration": [
+      "supabase/migrations/0044_schema_baseline.sql",
+      "supabase/migrations/0047_compliance_tr.sql",
+      "supabase/migrations/0048_audit_killswitch.sql",
+      "recla-patch/n8n/0050_mail_path_prereq.sql"
+    ],
+    "env_degisken_adlari": [
+      "ANTHROPIC_API_KEY"
+    ]
   }
 }

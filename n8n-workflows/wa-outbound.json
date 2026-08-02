@@ -1,12 +1,120 @@
 {
+  "meta": {
+    "test_edilmedi": [
+      "## TEST EDILMEDI — nasil dogrulanir",
+      "Bu ortamda ne veritabani ne ag var; bu dosya calistirilmadi. Yalniz JSON",
+      "gecerliligi dogrulandi (python json.load -> OK).",
+      "",
+      "0) ON KOSUL: sql/0044, 0047, 0048, 0051 uygulanmis olmali.",
+      "   Dogrula:  psql \"$SUPABASE_DB_URL\" -c \"select is_contact_suppressed('whatsapp','+905321234567')\"",
+      "   BEKLENEN: false (veya true) doner; 'function does not exist' HATASI GELMEZ.",
+      "   Ayrica:   psql -c \"select * from send_allowed((select id from owners limit 1))\"",
+      "",
+      "1) JSON gecerli mi:  python3 -c \"import json;json.load(open('wa-outbound.json'))\"",
+      "   BEKLENEN: cikis kodu 0, cikti yok.",
+      "",
+      "2) n8n'e import et (Workflows -> Import from File). Iki credential baglanir:",
+      "   'Recla Supabase Postgres' (postgres) ve 'Recla n8n Webhook Header Auth'",
+      "   (httpHeaderAuth). Ikincisi YENI: webhook artik auth'suz degil.",
+      "   BEKLENEN: hicbir node kirmizi 'credential missing' vermez.",
+      "",
+      "3) AUTH KAPISI:  curl -X POST https://n8n.recla.app/webhook/send-wa -d '{}'",
+      "   BEKLENEN: 403 (header auth yok). Eskiden 200 donerdi -> analiz/05 §10.2.",
+      "",
+      "4) BASTIRMA KAPISI (asil test):",
+      "   psql -c \"select suppress_contact('whatsapp', (select whatsapp from leads where id='<LEAD>'), 'opt_out')\"",
+      "   sonra o lead'e ait bir drafted mesajla webhook'u cagir.",
+      "   BEKLENEN: HTTP 409, govde {ok:false, gate_code:'suppressed'},",
+      "             messages.status='suppressed', worker'a HIC istek gitmez.",
+      "   Kontrol:  select status, error from messages where id='<MSG>';",
+      "",
+      "5) Y-5 KAPISI (channels.active):",
+      "   psql -c \"update channels set active=false where owner_id='<OWNER>' and type='whatsapp'\"",
+      "   BEKLENEN: HTTP 409, gate_code='channel_inactive'. Eskiden mesaj GIDERDI.",
+      "",
+      "6) MUTLU YOL: kanal active, session connected, bastirma yok, send_allowed=true",
+      "   BEKLENEN: 200, messages.status='sent', provider_message_id dolu.",
+      "   (Not: wa-worker gonderim oncesi 45-90sn bekler -> istek uzun surer.)",
+      "",
+      "GERI ALMA: n8n'de bu workflow'u deaktive et; eski dosya",
+      "recla/n8n-workflows/wa-outbound.json degistirilmedi, oldugu yerde duruyor."
+    ],
+    "neden_degisti": [
+      "NE DEGISTI (eski recla/n8n-workflows/wa-outbound.json'a gore)",
+      "",
+      "A. UYUM (gorevin 1. maddesi) — bastirma kontrolu eklendi.",
+      "   [KANIT] analiz/05 §2.1: WhatsApp satirinda 'Gonderim oncesi suppression",
+      "   kontrolu: YOK — wa-outbound.json'da hicbir suppression/blocklist sorgusu",
+      "   bulamadim'. Eski dosyada gercekten yok (7 node, hicbiri sormuyor).",
+      "   Desen mail-outbound.json'dan alindi (Suppression check -> IF -> iki dal ->",
+      "   messages.status='suppressed'), AMA bir sapmayla:",
+      "   [KANIT] analiz/05 §1.1: mail-outbound'un IF'i `$items().length == 0`",
+      "   kosuluyla TERS calisiyor — temiz adreste node hic tetiklenmiyor, mail",
+      "   gitmiyor. O hatayi kopyalamak yerine bastirma, ana sorgunun icinde",
+      "   BOOLEAN KOLON olarak donuyor (`suppressed`); 0 satir donme durumu yok.",
+      "",
+      "B. Y-5 (gorevin 3. maddesi) — channels.active WA yolunda okunuyor.",
+      "   [KANIT] analiz/07 §1.6(b): e-posta (index.ts:3950) ve IG (index.ts:4123)",
+      "   `if (!channel.active || channel.status !== 'connected')` diyor; WA yolu",
+      "   (dispatchWhatsAppBaileys) `channels` tablosuna hic bakmiyor.",
+      "   Burada `left join channels c ... c.type='whatsapp'` + kapida",
+      "   `channel_active` sarti. Edge tarafinin ayni duzeltmesi:",
+      "   recla-patch/ts/0002-y5-y7-*.patch",
+      "",
+      "C. YONETISIM — send_allowed() (sql/0048) kapiya baglandi.",
+      "   Kiracı kill switch (owners.robot_active), platform anahtari, yasal kimlik",
+      "   (m.8/2), IYS marka kodu, kilitli teklif. checks_skipped da tasiniyor (Y6):",
+      "   kapi neyi KONTROL ETMEDIGINI de yaziyor.",
+      "",
+      "D. SEMA DRIFT'i — workflow'un hic kosamamasinin sebepleri kapatildi.",
+      "   [KANIT] analiz/05 §9: (1) tablo `wa_outbound_sessions` yok, dogrusu",
+      "   `wa_sessions` (0023:10) -> duzeltildi. (17) endpoint `/send` worker'da yok,",
+      "   dogrusu `/sessions/:id/send` (wa-worker/index.js:192) -> duzeltildi.",
+      "   (19) header `X-Internal-Token` degil `x-worker-secret` (index.js:53) ->",
+      "   duzeltildi. (13) kolon `provider_id` degil `provider_message_id` -> duzeltildi.",
+      "",
+      "E. GUVENLIK — analiz/05 §10.",
+      "   (1) SQL injection: webhook govdesi artik string olarak gomulmuyor,",
+      "       n8n queryReplacement ($1) kullaniliyor.",
+      "   (2) Webhook auth yoktu -> headerAuth (v1 kusagindaki desen,",
+      "       n8n/workflows/lead-pipeline.json:8).",
+      "   (5) JSON kacisi `replace('\"','\\\\\"')` ile yariml̇ıydi (newline kacmiyordu)",
+      "       -> govde JSON.stringify ile kuruluyor.",
+      "",
+      "F. [ARASTIRILMADI] — bu dosyanin KAPSAMADIKLARI: Meta WhatsApp ticari mesaj",
+      "   politikasi, 24 saat penceresi, sablon (template) onayi, Baileys'in ToS",
+      "   durumu. Bunlar PLATFORM-KURALLARI-ACIK.md'de."
+    ],
+    "description": "WhatsApp outbound (Baileys) — TR uyum + yonetisim kapisi eklenmis surum. Bastirma (opt-out) kontrolu, channels.active (Y-5), send_allowed() (0048), webhook header auth, SQL parametrelestirme. Sema drift'i (wa_sessions, /sessions/:id/send, x-worker-secret, provider_message_id) duzeltildi.",
+    "version": "2.0-compliance",
+    "requires_sql": [
+      "0044",
+      "0047",
+      "0048",
+      "0051"
+    ],
+    "requires_env": [
+      "WA_WORKER_URL",
+      "WA_WORKER_SECRET"
+    ],
+    "arastirilmadi": [
+      "Meta ticari mesaj politikasi",
+      "24 saat penceresi",
+      "sablon onayi",
+      "Baileys ToS durumu",
+      "-> n8n/PLATFORM-KURALLARI-ACIK.md"
+    ]
+  },
   "id": "3dbb8316-e260-45be-93f8-20317e588801",
-  "name": "Recla - WhatsApp Outbound (Baileys)",
+  "name": "Recla - WhatsApp Outbound (Baileys) [uyum]",
   "nodes": [
     {
       "parameters": {
         "httpMethod": "POST",
         "path": "send-wa",
-        "responseMode": "responseNode"
+        "responseMode": "responseNode",
+        "options": {},
+        "authentication": "headerAuth"
       },
       "id": "webhook-trigger",
       "name": "Webhook POST /send-wa",
@@ -16,19 +124,28 @@
         200,
         300
       ],
-      "webhookId": "send-wa"
+      "webhookId": "send-wa",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "recla-n8n-webhook-auth",
+          "name": "Recla n8n Webhook Header Auth"
+        }
+      }
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT m.id, m.content, m.lead_id, m.owner_id, l.whatsapp AS lead_wa, l.business_name AS lead_name, ws.session_id, ws.status AS session_status FROM messages m JOIN leads l ON l.id = m.lead_id LEFT JOIN wa_outbound_sessions ws ON ws.owner_id = m.owner_id AND ws.status = 'connected' WHERE m.id = '{{ $json.body.message_id }}'::uuid"
+        "query": "select m.id, m.content, m.lead_id, m.owner_id, m.status as msg_status,\n       l.whatsapp as lead_wa, l.phone as lead_phone, l.business_name as lead_name,\n       ws.id as session_id, ws.status as session_status,\n       c.id as channel_id, c.status as channel_status,\n       coalesce(c.active, false) as channel_active,\n       (c.id is null) as channel_missing,\n       is_contact_suppressed_any('whatsapp', array[l.whatsapp, l.phone], m.owner_id) as suppressed,\n       sa.allowed as gate_allowed, sa.reason as gate_reason,\n       array_to_string(sa.checks_run, ',') as checks_run,\n       array_to_string(sa.checks_skipped, ',') as checks_skipped\n  from messages m\n  join leads l on l.id = m.lead_id\n  left join wa_sessions ws\n         on ws.owner_id = m.owner_id and ws.status = 'connected'\n  left join channels c\n         on c.owner_id = m.owner_id and c.type = 'whatsapp'\n  left join lateral send_allowed(m.owner_id, null::text) sa on true\n where m.id = $1::uuid",
+        "options": {
+          "queryReplacement": "={{ [ $json.body.message_id ] }}"
+        }
       },
       "id": "fetch-message",
-      "name": "Mesaj + WA session",
+      "name": "Mesaj + WA session + kanal + bastirma",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        400,
+        420,
         300
       ],
       "credentials": {
@@ -40,40 +157,47 @@
     },
     {
       "parameters": {
-        "conditions": {
-          "string": [
-            {
-              "value1": "={{ $json.session_status }}",
-              "operation": "equal",
-              "value2": "connected"
-            },
-            {
-              "value1": "={{ $json.lead_wa }}",
-              "operation": "isNotEmpty"
-            }
-          ],
-          "combineOperation": "all"
-        }
+        "jsCode": "// KAPI — tek karar noktasi. Sirasi bilerek boyle: once uyum, sonra yonetisim,\n// sonra teknik hazirlik. Ilk kapanan kapi kazanir, sonrakiler calismaz.\n//\n// NOT: mail-outbound.json'daki `$items().length == 0` deseni BILEREK\n// kullanilmadi ([KANIT] analiz/05 §1.1 — o kosul ters calisiyor, temiz\n// adreste hic mesaj gitmiyor). Burada bastirma, sorgudan BOOLEAN geliyor.\nconst r = $json;\nconst gates = [\n  // 1) RET (opt-out) — kullanicinin \"yazma\" demesi her seyin ustundedir.\n  [r.suppressed === true, 'suppressed',\n   'Alici bastirma listesinde (ret/sikayet). Gonderilmedi.'],\n  // 2) Yonetisim kapisi — sql/0048 send_allowed()\n  [r.gate_allowed === false, 'gate_' + (r.gate_reason || 'unknown'),\n   'Yonetisim kapisi kapali: ' + (r.gate_reason || 'bilinmiyor')],\n  // 3) Y-5 — kanal kaydi yok\n  [r.channel_missing === true, 'channel_missing',\n   'WhatsApp kanali kayitli degil (channels satiri yok).'],\n  // 4) Y-5 — kanal kapali (kullanicinin kendi kill switch'i)\n  [r.channel_active !== true, 'channel_inactive',\n   'WhatsApp kanali kullanici tarafindan kapatilmis (channels.active=false).'],\n  [r.channel_status !== 'connected', 'channel_not_connected',\n   'WhatsApp kanali connected degil (status=' + (r.channel_status || 'yok') + ').'],\n  // 5) Teknik hazirlik — eski dosyadaki iki kosul\n  [r.session_status !== 'connected', 'session_not_connected',\n   'Baileys oturumu bagli degil. Ayarlar -> WhatsApp -> QR.'],\n  [!r.lead_wa && !r.lead_phone, 'lead_no_number',\n   \"Lead'in WhatsApp/telefon numarasi yok.\"],\n  // 6) Idempotans — ayni mesaji iki kez gondermeyelim\n  [r.msg_status === 'sent', 'already_sent', 'Bu mesaj zaten gonderilmis.'],\n];\nconst hit = gates.find(g => g[0]);\nconst to = r.lead_wa || r.lead_phone || '';\nreturn [{ json: {\n  ...r,\n  to_number: to,\n  gate_ok: !hit,\n  gate_code: hit ? hit[1] : 'ok',\n  gate_reason_text: hit ? hit[2] : 'ok',\n  // Bastirma ile diger engeller AYRI statu alir (0044 enum: suppressed|blocked)\n  block_status: hit && hit[1] === 'suppressed' ? 'suppressed' : 'blocked',\n} }];"
       },
-      "id": "check-ready",
-      "name": "Session bağlı + lead WA var mı?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 1,
+      "id": "gate",
+      "name": "Kapi karari (uyum + yonetisim)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
-        600,
+        640,
         300
       ]
     },
     {
       "parameters": {
-        "url": "http://wa-worker:3000/send",
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.gate_ok }}",
+              "value2": "true"
+            }
+          ]
+        }
+      },
+      "id": "if-gate",
+      "name": "Kapi acik mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        860,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.WA_WORKER_URL || 'http://wa-worker:3000' }}/sessions/{{ $json.session_id }}/send",
         "method": "POST",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
-              "name": "X-Internal-Token",
-              "value": "={{ $env.BAILEYS_INTERNAL_TOKEN }}"
+              "name": "x-worker-secret",
+              "value": "={{ $env.WA_WORKER_SECRET }}"
             },
             {
               "name": "Content-Type",
@@ -83,29 +207,39 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"session_id\": \"{{ $('Mesaj + WA session').item.json.session_id }}\",\n  \"to\": \"{{ $('Mesaj + WA session').item.json.lead_wa }}\",\n  \"text\": \"{{ $('Mesaj + WA session').item.json.content | replace('\\\"','\\\\\\\"') }}\"\n}"
+        "jsonBody": "={{ JSON.stringify({ to: $json.to_number, text: $json.content }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        }
       },
       "id": "baileys-send",
       "name": "Baileys worker'a forward",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        800,
-        200
+        1080,
+        180
       ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE messages SET status = 'sent', sent_at = NOW(), provider_id = '{{ $json.wa_message_id || $json.id }}' WHERE id = '{{ $('Mesaj + WA session').item.json.id }}'::uuid"
+        "query": "update messages\n   set status = 'sent', sent_at = now(), provider_message_id = $2, error = null\n where id = $1::uuid",
+        "options": {
+          "queryReplacement": "={{ [ $('Kapi karari (uyum + yonetisim)').item.json.id, $json.provider_id || null ] }}"
+        }
       },
       "id": "mark-sent",
       "name": "messages.status = sent",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1000,
-        200
+        1300,
+        180
       ],
       "credentials": {
         "postgres": {
@@ -117,30 +251,55 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={ \"ok\": true, \"wa_message_id\": \"{{ $('Baileys worker\\'a forward').item.json.wa_message_id || $('Baileys worker\\'a forward').item.json.id }}\" }"
+        "responseBody": "={{ JSON.stringify({ ok: true, provider_id: $('Baileys worker\\'a forward').item.json.provider_id || null }) }}",
+        "options": {}
       },
       "id": "respond-ok",
       "name": "Respond OK",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        1200,
-        200
+        1520,
+        180
       ]
     },
     {
       "parameters": {
-        "respondWith": "json",
-        "responseCode": 400,
-        "responseBody": "{ \"ok\": false, \"error\": \"WhatsApp bağlı değil veya lead'in WA numarası yok. Settings → WhatsApp → QR/pairing code ile bağla.\" }"
+        "operation": "executeQuery",
+        "query": "update messages set status = $2::message_status, error = $3 where id = $1::uuid;\nselect log_event($4::uuid, 'send.blocked', $1::uuid,\n       jsonb_build_object('channel','whatsapp','gate_code',$5::text,\n                          'checks_run',$6::text,'checks_skipped',$7::text),\n       'system', 'warn') as event_id",
+        "options": {
+          "queryReplacement": "={{ [ $json.id, $json.block_status, $json.gate_reason_text, $json.owner_id, $json.gate_code, $json.checks_run, $json.checks_skipped ] }}"
+        }
       },
-      "id": "respond-not-ready",
-      "name": "Respond: not ready",
+      "id": "mark-blocked",
+      "name": "messages.status = suppressed/blocked",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        1080,
+        420
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, gate_code: $('Kapi karari (uyum + yonetisim)').item.json.gate_code, reason: $('Kapi karari (uyum + yonetisim)').item.json.gate_reason_text }) }}",
+        "options": {},
+        "responseCode": 409
+      },
+      "id": "respond-blocked",
+      "name": "Respond: kapi kapali",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        800,
-        400
+        1300,
+        420
       ]
     }
   ],
@@ -149,25 +308,36 @@
       "main": [
         [
           {
-            "node": "Mesaj + WA session",
+            "node": "Mesaj + WA session + kanal + bastirma",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Mesaj + WA session": {
+    "Mesaj + WA session + kanal + bastirma": {
       "main": [
         [
           {
-            "node": "Session bağlı + lead WA var mı?",
+            "node": "Kapi karari (uyum + yonetisim)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Session bağlı + lead WA var mı?": {
+    "Kapi karari (uyum + yonetisim)": {
+      "main": [
+        [
+          {
+            "node": "Kapi acik mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kapi acik mi?": {
       "main": [
         [
           {
@@ -178,7 +348,7 @@
         ],
         [
           {
-            "node": "Respond: not ready",
+            "node": "messages.status = suppressed/blocked",
             "type": "main",
             "index": 0
           }
@@ -206,13 +376,21 @@
           }
         ]
       ]
+    },
+    "messages.status = suppressed/blocked": {
+      "main": [
+        [
+          {
+            "node": "Respond: kapi kapali",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
     "executionOrder": "v1"
   },
-  "meta": {
-    "description": "WhatsApp outbound — wa_outbound_sessions tablosundan kullanıcının connected session'ı bulunur, Baileys worker'a (Hetzner internal Docker network) forward. Mesaj kullanıcının kendi WA numarasından gider.",
-    "version": "1.0"
-  }
+  "active": false
 }
