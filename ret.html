@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>İleti tercihi — Recla</title>
+<!--
+  ═══════════════════════════════════════════════════════════════════════════
+  RET SAYFASI — Ticari İletişim Yönetmeliği m.9/4
+  ---------------------------------------------------------------------------
+  ⛔ BU SAYFAYA GİRİŞ ŞARTI KONAMAZ. Mevzuat açıkça yasaklıyor.
+     Oturum yok, hesap yok, doğrulama yok. Token + tek tık.
+
+  Neden sayfa açılır açılmaz ret ALINMIYOR:
+     Gmail/Outlook bağlantıları ÖN YÜKLER. Otomatik olsaydı posta istemcisi
+     insanları istemeden listeden çıkarırdı. m.9/4 "tek tık" diyor,
+     "sayfa açılınca" demiyor.
+
+  Adres MASKELİ gösterilir (a***z@firma.com) — bağlantı ele geçse bile
+  tam adres sızmaz.
+  ═══════════════════════════════════════════════════════════════════════════
+-->
+<style>
+:root{
+  --bg:#faf8f5; --ink:#1a1715; --muted:#6b625d; --hairline:#e2ddd6;
+  --brand:#C85A3A; --ok:#5c9e6f; --stop:#b5453a;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#141211; --ink:#f2ede8; --muted:#9a908a; --hairline:#2c2724 }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:400 16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+}
+.kart{max-width:460px;width:100%}
+.marka{display:flex;align-items:center;gap:9px;margin-bottom:30px}
+.marka b{font-size:17px;letter-spacing:-.02em}
+.nokta{width:10px;height:10px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px rgba(200,90,58,.16)}
+h1{font-size:24px;line-height:1.25;letter-spacing:-.02em;font-weight:640;margin-bottom:10px}
+p{color:var(--muted);font-size:15px}
+.adres{
+  font:500 14px/1.5 var(--mono); color:var(--ink);
+  background:rgba(128,128,128,.07); border:1px solid var(--hairline);
+  border-radius:9px; padding:12px 14px; margin:18px 0; word-break:break-all;
+}
+.adres i{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:5px}
+button{
+  background:var(--ink); color:var(--bg); border:0; border-radius:10px;
+  padding:14px 26px; font:600 15px inherit; cursor:pointer; width:100%;
+  font-family:inherit; transition:.15s;
+}
+button:hover{opacity:.88}
+button:disabled{opacity:.45;cursor:default}
+.geri{
+  background:none;color:var(--muted);border:1px solid var(--hairline);
+  margin-top:9px;font-weight:500;font-size:13.5px;padding:11px
+}
+.rozet{
+  display:inline-block;font:700 10.5px/1 var(--mono);letter-spacing:.1em;
+  padding:6px 10px;border-radius:6px;margin-bottom:14px;
+}
+.rozet--ok{background:rgba(92,158,111,.15);color:var(--ok)}
+.rozet--stop{background:rgba(181,69,58,.13);color:var(--stop)}
+.dip{
+  margin-top:28px;padding-top:18px;border-top:1px solid var(--hairline);
+  font-size:12.5px;line-height:1.65;color:var(--muted)
+}
+.dip b{color:var(--ink);font-weight:600}
+.yukleniyor{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main class="kart" id="kart">
+  <div class="marka"><span class="nokta"></span><b>Recla</b></div>
+  <p class="yukleniyor" id="ilk">Yükleniyor…</p>
+</main>
+
+<script>
+/* index.html ile AYNI public anon anahtar. Bu anahtar zaten tarayiciya
+   gonderiliyor ve RLS altinda calisiyor; ret_durum/ret_al disinda anon
+   hicbir seye erisemez (bkz. migration 0056). */
+window.__RECLA_SUPABASE_URL  = "https://ksbxeauuxzcwsccfjgpc.supabase.co";
+window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtzYnhlYXV1eHpjd3NjY2ZqZ3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NTc4NjgsImV4cCI6MjA5NDUzMzg2OH0.ir2v4COBL-s8VacbRAVcru-k80s6QMQk2RdAJ5ov1AE";
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(function(){
+  var K = document.getElementById('kart');
+  var E = function(s){ return String(s == null ? '' : s)
+    .replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+
+  // Jeton: /ret/<token>  ya da  /ret?t=<token>
+  //
+  // ⚠️ TESTTE YAKALANDI: eskiden yalnızca son yol parçası 'ret' ise ?t= 'ye
+  //   düşüyordu. /ret.html?t=... gibi her sapmada bağlantı ÖLÜYORDU — yani
+  //   ret linki bazı yollarda sessizce çalışmıyordu (m.9/4 ihlali).
+  //   Artık: jeton BİÇİMİNE bakılır, yola değil.
+  var qT   = new URLSearchParams(location.search).get('t') || '';
+  var son  = (location.pathname.replace(/\/+$/,'').split('/').pop() || '');
+  var JETON_RE = /^[0-9a-fA-F]{32,128}$/;
+  var jeton = JETON_RE.test(qT) ? qT : (JETON_RE.test(son) ? son : qT);
+
+  function ciz(html){ K.innerHTML =
+    '<div class="marka"><span class="nokta"></span><b>Recla</b></div>' + html; }
+
+  function dipnot(gonderen){
+    return '<div class="dip">Bu sayfa <b>giriş istemez</b> — Ticari İletişim Yönetmeliği m.9/4 gereği ' +
+           'ret imkânı giriş şartına bağlanamaz.' +
+           (gonderen ? '<br>Gönderen: <b>' + E(gonderen) + '</b>' : '') +
+           '<br>Sorun olursa: <b>' + 'iletisim' + '@recla.app</b></div>';
+  }
+
+  function hata(m){
+    ciz('<span class="rozet rozet--stop">BAĞLANTI GEÇERSİZ</span>' +
+        '<h1>Bu bağlantı çalışmıyor.</h1><p>' + E(m) +
+        ' Bağlantıyı e-postadan kopyalayıp yapıştırdıysan eksik kalmış olabilir.</p>' +
+        dipnot(null));
+  }
+
+  if (!jeton || jeton.length < 32) { hata('Bağlantı eksik ya da hatalı.'); return; }
+
+  var URL_  = window.__RECLA_SUPABASE_URL  || document.documentElement.dataset.sbUrl;
+  var ANON_ = window.__RECLA_SUPABASE_ANON || document.documentElement.dataset.sbAnon;
+  if (!URL_ || !ANON_) {
+    hata('Sunucu ayarı eksik.');
+    return;
+  }
+  var sb = window.supabase.createClient(URL_, ANON_);
+
+  function bitti(mesaj, gonderen){
+    ciz('<span class="rozet rozet--ok">KAYDEDİLDİ</span>' +
+        '<h1>Listeden çıkarıldın.</h1><p>' + E(mesaj) + '</p>' +
+        '<div class="dip">Yasal süre <b>3 iş günü</b>; kaydın <b>anında</b> işlendi. ' +
+        'Bu adrese bir daha ticari ileti gönderilmeyecek.' +
+        (gonderen ? '<br>Gönderen: <b>' + E(gonderen) + '</b>' : '') + '</div>');
+  }
+
+  sb.rpc('ret_durum', { p_token: jeton }).then(function(r){
+    var d = (r.data && r.data[0]) || null;
+    if (r.error || !d || !d.gecerli) { hata('Bağlantı geçersiz ya da süresi dolmuş.'); return; }
+
+    if (d.zaten_ret) { bitti('Bu adres zaten listede değil.', d.gonderen); return; }
+
+    ciz('<h1>İleti almayı bırakmak istiyor musun?</h1>' +
+        '<p>Aşağıdaki adrese gönderilen ticari iletiler durdurulacak.</p>' +
+        '<div class="adres">' + E(d.adres || '—') +
+        (d.firma ? '<i>' + E(d.firma) + '</i>' : '') + '</div>' +
+        '<button id="btn" type="button">Evet, listeden çıkar</button>' +
+        '<button class="geri" id="vaz" type="button">Vazgeç, iletileri almaya devam et</button>' +
+        dipnot(d.gonderen));
+
+    document.getElementById('vaz').onclick = function(){
+      ciz('<h1>Bir şey değişmedi.</h1><p>Bu sekmeyi kapatabilirsin.</p>' + dipnot(d.gonderen));
+    };
+
+    document.getElementById('btn').onclick = function(){
+      var b = this; b.disabled = true; b.textContent = 'Kaydediliyor…';
+      sb.rpc('ret_al', { p_token: jeton }).then(function(r2){
+        var s = (r2.data && r2.data[0]) || null;
+        if (r2.error || !s || !s.ok) {
+          b.disabled = false; b.textContent = 'Evet, listeden çıkar';
+          var p = document.createElement('p');
+          p.style.cssText = 'color:var(--stop);font-size:13.5px;margin-top:10px';
+          p.textContent = (s && s.mesaj) || 'Kaydedilemedi, tekrar dene.';
+          b.parentNode.insertBefore(p, b.nextSibling);
+          return;
+        }
+        bitti(s.mesaj, d.gonderen);
+      });
+    };
+  });
+})();
+</script>
+</body>
+</html>

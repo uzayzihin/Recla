@@ -2,6 +2,8 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/ret", "destination": "/ret.html" },
+    { "source": "/ret/:token", "destination": "/ret.html" },
     { "source": "/:path*", "destination": "/index.html" }
   ],
   "headers": [
