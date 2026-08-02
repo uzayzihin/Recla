@@ -1,7 +1,23 @@
 {
   "id": "bab86798-39a5-441d-943d-40c75bcf1880",
-  "name": "Recla - Cron Retry (queued mesajları)",
+  "name": "Recla - Cron Retry (queued mesajlari) [TR uyum + Y-2]",
   "nodes": [
+    {
+      "parameters": {
+        "content": "## TEST EDILMEDI — nasil dogrulanir\n\nBu dosya **hic calistirilmadi**: bu ortamda ne veritabani ne ag var.\n\n**On kosul:** `0044` · `0047` · `0048` · `n8n/0050_mail_path_prereq.sql`.\n\n| # | Komut | Beklenen |\n|---|---|---|\n| 1 | `python3 -c \"import json;json.load(open('cron-retry.json'))\"` | hata yok |\n| 2 | n8n UI -> Import from File | 5 dugum + 1 sticky |\n| 3 | **Y-2 testi:** `update batches set status='cancelled' where id='<B>';` (icinde `queued` mesajlar var), sonra workflow'u elle calistir | `select status,error from messages where batch_id='<B>';` -> hepsi **`blocked`** + `error` 'batch cancelled...' · `/send-mail` **cagrilmadi** |\n| 4 | `select type,payload from events where type='batch.cancelled_messages_blocked';` | `count` = engellenen mesaj sayisi |\n| 5 | **Ret testi:** suppression'daki bir adrese ait `queued` mesaj | `Queued mesajlar` sonucunda **YOK** |\n| 6 | `update owners set robot_active=false where id='<O>';` + calistir | O'nun mesajlari **YOK** |\n| 7 | `delete from owner_compliance where owner_id='<O>';` + calistir | O'nun mesajlari **YOK** (mail-outbound zaten reddedecekti; burada bosuna cagrilmiyor) |\n| 8 | 7+ gun eski `queued` mesaj | `status='failed'`, `error='expired in queue (7+ days)'` |\n| 9 | Saglikli `queued` mesaj | `/send-mail` cagrilir; mail-outbound 4xx donerse akis **devam eder** (`onError: continueRegularOutput`) |\n| 10 | Geri alma | Workflow'u devre disi birak; eski `recla/n8n-workflows/cron-retry.json`'i yukle. `blocked` yapilan mesajlari geri almak icin: `update messages set status='queued', error=null where status='blocked' and error like 'batch cancelled%';` |\n\n**KOSTURULAMADI:** n8n `queryReplacement`, `/webhook/send-mail` ucunun gercek yaniti,\ncron zamanlamasi.\n\n⚠️ **Y-2 (analiz/07 §6):** iptal edilen batch'in `queued` mesajlari ertesi sabah\ngonderiliyordu — UI iptali yalniz `batches` satirini guncelliyor (`index.html:6175`),\nretry ise batch statusunu okumuyordu. Burada iki katman: (a) iptal edilenler\n`blocked` yapiliyor, (b) secim sorgusu zaten yalniz `approved|sending|sent`\nbatch'lerin mesajlarini aliyor.",
+        "height": 780,
+        "width": 800,
+        "color": 3
+      },
+      "id": "sticky-test",
+      "name": "TEST EDILMEDI - nasil dogrulanir",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        40
+      ]
+    },
     {
       "parameters": {
         "rule": {
@@ -25,16 +41,62 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT id, owner_id, lead_id, channel_type FROM messages WHERE status = 'queued' AND created_at > NOW() - INTERVAL '7 days' AND created_at < NOW() - INTERVAL '1 hour' LIMIT 500"
+        "query": "-- ⚠️ Y-2 · analiz/07 §6 · §1.6(c)\n-- Iptal edilen partinin queued mesajlari ASLA gonderilmez ve kuyrukta da kalmaz.\n-- Sahibin elindeki tek \"dur\" dugmesi, en cok ihtiyac duyuldugu anda calissin.\nwith upd as (\n  update messages msg\n     set status = 'blocked',\n         error  = 'batch cancelled - Y-2: iptal edilen partinin queued mesaji gonderilmez'\n    from batches b\n   where b.id = msg.batch_id\n     and msg.status = 'queued'\n     and b.status = 'cancelled'\n  returning msg.id, msg.owner_id\n),\nper as (\n  select owner_id, count(*)::int as n from upd group by owner_id\n),\nlogged as (\n  select log_event(owner_id, 'batch.cancelled_messages_blocked', null,\n           jsonb_build_object('count', n, 'workflow', 'cron-retry'),\n           'system', 'warn') as event_id\n    from per\n)\nselect coalesce((select sum(n) from per), 0) as blocked_count,\n       (select count(*) from logged)         as events_written;",
+        "options": {}
       },
-      "id": "fetch-queued",
-      "name": "Queued mesajlar (1sa-7gün arası)",
+      "id": "block-cancelled",
+      "name": "Y-2: iptal edilen batch mesajlarini blocked yap",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        400,
+        420,
         300
       ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Degismedi: 7+ gun kuyrukta kalan mesaj artik gonderilmez.\n-- Sadece sira degisti: artik Y-2 dugumunden SONRA kosuyor (deterministik).\nupdate messages\n   set status = 'failed',\n       error  = 'expired in queue (7+ days)'\n where status = 'queued'\n   and created_at < now() - interval '7 days'\nreturning id;",
+        "options": {}
+      },
+      "id": "expire-old",
+      "name": "7+ gun queued'i failed yap",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        640,
+        300
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Gonderime aday queued mesajlar. Eski sorgu YALNIZCA messages'a bakiyordu.\nselect m.id, m.owner_id, m.lead_id, m.batch_id, m.channel_type::text as channel_type\n  from messages m\n  join leads  l on l.id = m.lead_id\n  join owners o on o.id = m.owner_id\n  left join batches b on b.id = m.batch_id\n  left join owner_compliance c on c.owner_id = m.owner_id\n where m.status = 'queued'\n   and m.created_at > now() - interval '7 days'\n   and m.created_at < now() - interval '1 hour'\n\n   -- ── Y-2 · iptal edilen partinin mesaji gonderilmez ───────────────────────\n   and (m.batch_id is null or b.status in ('approved', 'sending', 'sent'))\n\n   -- ── TR uyum · RET · uc bagimsiz kanit ───────────────────────────────────\n   and l.email is not null\n   and l.status not in ('unsubscribed')\n   and l.unsubscribed_at is null\n   and not exists (\n         select 1 from email_suppressions s\n          where lower(s.email) = lower(l.email))\n   and not exists (\n         select 1 from iys_consents ic\n          where ic.owner_id = m.owner_id\n            and ic.channel = 'email'\n            and lower(ic.address) = lower(l.email)\n            and ic.state = 'opt_out')\n\n   -- ── KILL SWITCH (analiz/07 §1.6a) ───────────────────────────────────────\n   and coalesce(o.robot_active, true) = true\n   and o.paused_at is null\n\n   -- ── YASAL KIMLIK (m.8/2 + m.9/4) — mail-outbound zaten reddeder;\n   --    burada elenmesi bosuna HTTP cagrisi ve bosuna THROW uretmesin.\n   and c.legal_name is not null\n   and c.mersis_no is not null\n   and c.address is not null\n   and c.contact_phone is not null\n   and c.unsub_base_url is not null\n order by m.created_at asc\n limit 500;",
+        "options": {}
+      },
+      "id": "fetch-queued",
+      "name": "Queued mesajlar (TR uyum + batch filtreli)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        860,
+        300
+      ],
+      "alwaysOutputData": false,
       "credentials": {
         "postgres": {
           "id": "recla-postgres",
@@ -48,36 +110,17 @@
         "method": "POST",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={ \"message_id\": \"{{ $json.id }}\" }"
+        "jsonBody": "={{ JSON.stringify({ message_id: $json.id }) }}"
       },
       "id": "trigger-send",
       "name": "Mail outbound workflow tetikle",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        600,
+        1080,
         300
-      ]
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "UPDATE messages SET status = 'failed', error = 'expired in queue (7+ days)' WHERE status = 'queued' AND created_at < NOW() - INTERVAL '7 days'"
-      },
-      "id": "expire-old",
-      "name": "7+ gün queued'i failed yap",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.4,
-      "position": [
-        400,
-        500
       ],
-      "credentials": {
-        "postgres": {
-          "id": "recla-postgres",
-          "name": "Recla Supabase Postgres"
-        }
-      }
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -85,19 +128,36 @@
       "main": [
         [
           {
-            "node": "Queued mesajlar (1sa-7gün arası)",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "7+ gün queued'i failed yap",
+            "node": "Y-2: iptal edilen batch mesajlarini blocked yap",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Queued mesajlar (1sa-7gün arası)": {
+    "Y-2: iptal edilen batch mesajlarini blocked yap": {
+      "main": [
+        [
+          {
+            "node": "7+ gun queued'i failed yap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7+ gun queued'i failed yap": {
+      "main": [
+        [
+          {
+            "node": "Queued mesajlar (TR uyum + batch filtreli)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queued mesajlar (TR uyum + batch filtreli)": {
       "main": [
         [
           {
@@ -113,7 +173,14 @@
     "executionOrder": "v1"
   },
   "meta": {
-    "description": "Her sabah 08:30 TR — Reach cap'i sebebiyle queued kalmış mesajları yeniden gönderim için outbound workflow'a forward. 7+ gün queued mesajları failed işaretler.",
-    "version": "1.0"
+    "description": "Her sabah 08:30 TR. Y-2 duzeltmesi: iptal edilen batch'in queued mesajlari once 'blocked' yapiliyor, secim sorgusu da yalniz approved|sending|sent batch'leri aliyor. TR uyum: suppression + iys opt_out + unsubscribed + kill switch + owner_compliance filtreleri. Dugumler seri baglandi (eskiden expire ile fetch paraleldi).",
+    "version": "2.0-tr-uyum",
+    "test_edilmedi": "Bu dosya hic calistirilmadi (DB yok, ag yok). Dogrulama adimlari 'TEST EDILMEDI - nasil dogrulanir' sticky dugumunde.",
+    "on_kosul_migration": [
+      "supabase/migrations/0044_schema_baseline.sql",
+      "supabase/migrations/0047_compliance_tr.sql",
+      "supabase/migrations/0048_audit_killswitch.sql",
+      "recla-patch/n8n/0050_mail_path_prereq.sql"
+    ]
   }
 }

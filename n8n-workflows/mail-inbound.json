@@ -1,7 +1,23 @@
 {
   "id": "fbab6872-aead-459b-8a81-777216030e94",
-  "name": "Recla - Mail Inbound (Resend webhook)",
+  "name": "Recla - Mail Inbound (Resend webhook) [TR uyum]",
   "nodes": [
+    {
+      "parameters": {
+        "content": "## TEST EDILMEDI — nasil dogrulanir\n\nBu dosya **hic calistirilmadi**: bu ortamda ne veritabani ne ag var.\nAsagidaki adimlar sirayla kosulmadan canliya alma.\n\n**On kosul:** `0047_compliance_tr.sql` + `0044_schema_baseline.sql` +\n`n8n/0050_mail_path_prereq.sql` uygulanmis olmali (`lead_status.'unsubscribed'`,\n`leads.unsubscribed_at`, `iys_queue`, `email_suppressions.scope`, `log_event()`).\n\n| # | Komut | Beklenen |\n|---|---|---|\n| 1 | `python3 -c \"import json;json.load(open('mail-inbound.json'))\"` | hata yok (gecerli JSON) |\n| 2 | n8n UI -> Import from File | 11 dugum + 1 sticky yuklenir, kirmizi dugum yok |\n| 3 | `curl -X POST $N8N/webhook-test/resend-inbound -H 'content-type: application/json' -d '{\"type\":\"email.received\",\"data\":{\"to\":[\"unsubscribe+<LEAD_UUID>@send.recla.app\"],\"from\":\"a@b.com\",\"subject\":\"unsubscribe\",\"text\":\"\"}}'` | yanit `{\"ok\":true,\"action\":\"unsubscribed\"}` |\n| 4 | `select status, unsubscribed_at from leads where id='<LEAD_UUID>';` | `unsubscribed` + dolu timestamp |\n| 5 | `select reason from email_suppressions where lower(email)=lower('<LEAD_EMAIL>');` | `unsubscribe` |\n| 6 | `select op,channel,status from iys_queue where lower(address)=lower('<LEAD_EMAIL>');` | `remove / email / pending` |\n| 7 | `select count(*) from messages where lead_id='<LEAD_UUID>' and direction='in';` | **artmamis** (ret messages.in olarak YAZILMAZ) |\n| 8 | Ayni curl, `to` = `\"pcs+<LEAD_UUID>@send.recla.app\"` | `{\"ok\":true,\"action\":\"reply\"}`, `leads.status='replied'`, `messages.in` +1 |\n| 9 | `to` = `[{\"address\":\"unsubscribe+<UUID>@send.recla.app\"}]` ve `data.headers=[{\"name\":\"To\",\"value\":\"...\"}]` | ikisi de parse edilir (eski kod ikisini de kaciriyordu) |\n| 10 | Geri alma | n8n'de bu workflow'u devre disi birak, eski `recla/n8n-workflows/mail-inbound.json`'i geri yukle. DB yan etkisi yok. |\n\n**KOSTURULAMADI:** n8n import dogrulamasi, Postgres `queryReplacement` cozumlemesi,\nResend'in gercek inbound payload sekli (dokumana degil, gozleme ihtiyac var).",
+        "height": 720,
+        "width": 760,
+        "color": 3
+      },
+      "id": "sticky-test",
+      "name": "TEST EDILMEDI - nasil dogrulanir",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        60
+      ]
+    },
     {
       "parameters": {
         "httpMethod": "POST",
@@ -20,7 +36,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Resend inbound webhook payload parse:\n// - To header: alias+lead_id@send.recla.app şeklinde → lead_id'yi çıkar\n// - From header: müşterinin mail adresi\n// - Body: cevap içeriği (text veya html, plain text tercih)\nconst payload = $json.body || $json;\nconst data = payload.data || payload;\n\n// Resend inbound event 'email.received' tipinde\nconst headers = data.headers || {};\nconst toHeader = headers.to || data.to || '';\nconst from = headers.from || data.from || '';\nconst subject = headers.subject || data.subject || '';\nconst text = data.text || data.body_text || '';\nconst html = data.html || data.body_html || '';\n\n// alias+lead_id@send.recla.app parsing\nlet alias = null, lead_id = null, domain = null;\nconst match = /([a-z0-9-]+)\\+([0-9a-f-]{36})@([a-z0-9.-]+)/i.exec(toHeader);\nif (match) {\n  alias = match[1];\n  lead_id = match[2];\n  domain = match[3];\n}\n\nreturn [{ json: {\n  raw_payload: payload,\n  alias,\n  lead_id,\n  domain,\n  from_address: from.match(/<([^>]+)>/)?.[1] || from,\n  subject,\n  content: text || html.replace(/<[^>]+>/g, '').trim(),\n  parse_status: lead_id ? 'parsed' : 'no_match',\n} }];"
+        "jsCode": "// =============================================================================\n// To header parse (alias+lead_id) — TR uyum surumu\n// Kaynak bulgu: RECLA-KOD-DENETIMI.md BULGU 1 · analiz/07 §5 BULGU 1\n//\n// SORULAN SORU: \"alias alani gercekten 'unsubscribe' tasiyor mu?\"\n// CEVAP [KANIT]: EVET, ama YALNIZCA payload'in tek bir sekli icin.\n//   Eski kod:  const toHeader = headers.to || data.to || '';\n//              /([a-z0-9-]+)\\+([0-9a-f-]{36})@([a-z0-9.-]+)/i.exec(toHeader)\n//   mail-outbound.json:135 basligi `unsubscribe+<lead_id>@<domain>` uretiyor,\n//   yani duz string geldiginde alias = 'unsubscribe' cikiyor. [KANIT]\n//\n// AMA UC SEKILDE KIRILIYOR (parse mantigi bu yuzden burada duzeltildi):\n//   (a) data.to bir DIZI ise  -> exec() dizeye cevirir, ilk eleman yakalanir;\n//       ikinci alici varsa kaybolur.\n//   (b) data.headers bir NESNE DIZISI ise ([{name,value}]) -> headers.to\n//       undefined, data.to yoksa toHeader = '' -> parse_status='no_match'\n//       -> RET SINYALI SESSIZCE KAYBOLUR.\n//   (c) Regex capasiz: 'ret_kutusu+<uuid>@...' adresinde alias 'kutusu' cikar\n//       ('_' eski karakter sinifinda yok, motor sagdan yeterli parcayi alir).\n//\n// Bu dugum ucunu de kapatir ve `is_unsubscribe` bayragini URETIR — asagidaki\n// \"Ret (unsubscribe) mi?\" dugumu yalnizca o bayraga bakar.\n// =============================================================================\n\nconst payload = $json.body || $json;\nconst data = payload.data || payload;\n\n// Herhangi bir alan sekli -> duz metin. (dizi / {address} / {value} / null)\nfunction flat(v) {\n  if (v === null || v === undefined) return '';\n  if (Array.isArray(v)) return v.map(flat).filter(Boolean).join(', ');\n  if (typeof v === 'object') {\n    return String(v.address || v.email || v.value || v.text || '');\n  }\n  return String(v);\n}\n\n// headers hem {to: \"...\"} hem [{name:\"To\", value:\"...\"}] gelebiliyor.\nfunction headerValue(h, name) {\n  if (!h) return '';\n  const want = String(name).toLowerCase();\n  if (Array.isArray(h)) {\n    const hit = h.find((x) => x && String(x.name || x.key || '').toLowerCase() === want);\n    return hit ? flat(hit.value) : '';\n  }\n  if (typeof h === 'object') {\n    for (const k of Object.keys(h)) {\n      if (k.toLowerCase() === want) return flat(h[k]);\n    }\n  }\n  return '';\n}\n\nconst headers = data.headers || payload.headers || {};\nconst toHeader   = flat(data.to)      || headerValue(headers, 'to');\nconst ccHeader   = flat(data.cc)      || headerValue(headers, 'cc');\nconst deliveredTo = headerValue(headers, 'delivered-to');\nconst fromHeader = flat(data.from)    || headerValue(headers, 'from');\nconst subject    = flat(data.subject) || headerValue(headers, 'subject');\nconst text = flat(data.text || data.body_text || '');\nconst html = flat(data.html || data.body_html || '');\n\n// alias+lead_id@domain — capali, tam UUID sekilli, '_' ve '.' iceren yerel adlar dahil.\nconst RE = /(?:^|[\\s<,;:\"'])([a-z0-9._-]+)\\+([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})@([a-z0-9.-]+)/i;\n\n// Aday adres alanlari: To, Cc, Delivered-To. Ilk esleme kazanir.\nconst candidates = [toHeader, ccHeader, deliveredTo].filter(Boolean);\nlet alias = null, lead_id = null, domain = null, matched_in = null;\nfor (const c of candidates) {\n  const m = RE.exec(' ' + c);\n  if (m) {\n    alias = m[1].toLowerCase();\n    lead_id = m[2].toLowerCase();\n    domain = m[3].toLowerCase();\n    matched_in = c === toHeader ? 'to' : (c === ccHeader ? 'cc' : 'delivered-to');\n    break;\n  }\n}\n\n// Ret alias'larinin KAPALI listesi. Bugun yalnizca 'unsubscribe' uretiliyor\n// [KANIT] mail-outbound.json:135; digerleri ileride acilirsa tek yerden yonetilsin.\nconst UNSUB_ALIASES = ['unsubscribe', 'unsub', 'ret'];\nconst is_unsubscribe = alias !== null && UNSUB_ALIASES.indexOf(alias) !== -1;\n\nconst from_address = (fromHeader.match(/<([^>]+)>/) || [null, fromHeader])[1]\n  .trim().toLowerCase();\n\nreturn [{\n  json: {\n    raw_payload: payload,\n    alias,\n    lead_id,\n    domain,\n    matched_in,\n    from_address,\n    subject,\n    content: text || html.replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim(),\n    is_unsubscribe,\n    parse_status: lead_id ? 'parsed' : 'no_match',\n  },\n}];\n"
       },
       "id": "parse-inbound",
       "name": "To header parse (alias+lead_id)",
@@ -34,7 +50,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO system_replies (alias, lead_id, raw_payload, parse_status) VALUES ('{{ $json.alias }}', {{ $json.lead_id ? `'${$json.lead_id}'::uuid` : 'NULL' }}, '{{ JSON.stringify($json.raw_payload) }}'::jsonb, '{{ $json.parse_status }}') RETURNING id"
+        "query": "insert into system_replies (alias, lead_id, raw_payload, parse_status)\nvalues ($1::text, $2::uuid, $3::jsonb, $4::text)\nreturning id;",
+        "options": {
+          "queryReplacement": "={{ [ $json.alias, $json.lead_id, JSON.stringify($json.raw_payload), $json.parse_status ] }}"
+        }
       },
       "id": "log-reply",
       "name": "system_replies audit log",
@@ -44,6 +63,7 @@
         600,
         300
       ],
+      "alwaysOutputData": true,
       "credentials": {
         "postgres": {
           "id": "recla-postgres",
@@ -74,17 +94,79 @@
     },
     {
       "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $('To header parse (alias+lead_id)').item.json.is_unsubscribe }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-unsubscribe",
+      "name": "Ret (unsubscribe) mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        300
+      ]
+    },
+    {
+      "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT owner_id, business_name FROM leads WHERE id = '{{ $('To header parse (alias+lead_id)').item.json.lead_id }}'::uuid"
+        "query": "-- TR uyum · ret dali. RECLA-KOD-DENETIMI.md BULGU 1'in veri karsiligi.\n-- Dort is TEK ifadede: suppression · lead durumu · IYS kuyrugu · denetim kaydi.\n-- Tek ifade = ya hepsi ya hicbiri; yarim ret durumu olusamaz.\nwith l as (\n  select id, owner_id, lower(email) as email, status\n    from leads\n   where id = $1::uuid\n),\nsup as (\n  -- 1) Bastirma listesi. Gonderimi durduran ASIL kayit budur.\n  insert into email_suppressions (email, reason, metadata, owner_id, scope)\n  select l.email, 'unsubscribe',\n         jsonb_build_object(\n           'source', 'list-unsubscribe',\n           'workflow', 'mail-inbound',\n           'alias', $2::text,\n           'lead_id', l.id,\n           'at', now()),\n         l.owner_id, 'global'\n    from l\n   where l.email is not null\n  on conflict ((lower(email))) do update\n     set reason   = 'unsubscribe',\n         metadata = excluded.metadata\n  returning id\n),\nld as (\n  -- 2) leads.status = 'unsubscribed'. ASLA 'replied' YAZILMAZ, last_reply_at'e DOKUNULMAZ.\n  --    'won'/'lost' ticari son durumlar korunur; gonderimi durduran sey zaten\n  --    yukaridaki suppression + asagidaki unsubscribed_at damgasidir.\n  update leads\n     set unsubscribed_at = coalesce(unsubscribed_at, now()),\n         status = case when status in ('won', 'lost') then status\n                       else 'unsubscribed'::lead_status end,\n         updated_at = now()\n   where id = (select id from l)\n  returning id, status::text as new_status\n),\nq as (\n  -- 3) IYS ret bildirim kuyrugu (m.9/6 · 3 is gunu). API yerine once CSV dongusu.\n  insert into iys_queue (owner_id, op, channel, address)\n  select l.owner_id, 'remove', 'email', l.email\n    from l\n   where l.email is not null\n  returning id\n),\nev as (\n  -- 4) Denetim kaydi. checks_skipped, IYS'ye HENUZ bildirilmedigini acikca yazar (Y6).\n  select log_event(\n           l.owner_id, 'lead.unsubscribed', l.id,\n           jsonb_build_object('channel', 'email', 'workflow', 'mail-inbound',\n                              'alias', $2::text),\n           'system', 'warn', null,\n           array['alias_unsubscribe', 'suppression_upsert',\n                 'lead_status_unsubscribed', 'iys_queue_remove'],\n           array['iys_api_push']\n         ) as event_id\n    from l\n)\nselect (select email from l)             as email,\n       (select count(*) from sup)        as suppression_rows,\n       (select new_status from ld)       as lead_status,\n       (select count(*) from q)          as iys_queue_rows,\n       (select event_id from ev)         as event_id;",
+        "options": {
+          "queryReplacement": "={{ [ $('To header parse (alias+lead_id)').item.json.lead_id, $('To header parse (alias+lead_id)').item.json.alias ] }}"
+        }
+      },
+      "id": "ret-branch",
+      "name": "RET: suppression + lead + IYS",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        1220,
+        120
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, matched: true, action: 'unsubscribed', lead_id: $('To header parse (alias+lead_id)').item.json.lead_id, email: $json.email, iys_queued: Number($json.iys_queue_rows || 0) > 0 }) }}"
+      },
+      "id": "respond-unsub",
+      "name": "Respond: unsubscribed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select owner_id, business_name, email, status::text as status, unsubscribed_at\n  from leads\n where id = $1::uuid;",
+        "options": {
+          "queryReplacement": "={{ [ $('To header parse (alias+lead_id)').item.json.lead_id ] }}"
+        }
       },
       "id": "fetch-lead",
       "name": "Lead bilgisi oku",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1000,
-        200
+        1220,
+        420
       ],
+      "alwaysOutputData": true,
       "credentials": {
         "postgres": {
           "id": "recla-postgres",
@@ -95,16 +177,20 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO messages (owner_id, lead_id, direction, content, status, channel_type, source_address, created_at) VALUES ('{{ $json.owner_id }}'::uuid, '{{ $('To header parse (alias+lead_id)').item.json.lead_id }}'::uuid, 'in', '{{ $('To header parse (alias+lead_id)').item.json.content | replace(\"'\", \"''\") }}', 'received', 'email', '{{ $('To header parse (alias+lead_id)').item.json.from_address }}', NOW()) RETURNING id"
+        "query": "-- Ret DALINDAN gecmez: bu dugum yalnizca gercek cevaplar icin kosar.\ninsert into messages (owner_id, lead_id, direction, content, status,\n                      channel_type, source_address, created_at)\nvalues ($1::uuid, $2::uuid, 'in', $3::text, 'received', 'email', $4::text, now())\nreturning id;",
+        "options": {
+          "queryReplacement": "={{ [ $json.owner_id, $('To header parse (alias+lead_id)').item.json.lead_id, $('To header parse (alias+lead_id)').item.json.content, $('To header parse (alias+lead_id)').item.json.from_address ] }}"
+        }
       },
       "id": "insert-message",
       "name": "messages.in insert",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1200,
-        200
+        1440,
+        420
       ],
+      "alwaysOutputData": true,
       "credentials": {
         "postgres": {
           "id": "recla-postgres",
@@ -115,16 +201,20 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE leads SET status = 'replied', last_reply_at = NOW() WHERE id = '{{ $('To header parse (alias+lead_id)').item.json.lead_id }}'::uuid AND status NOT IN ('won','lost','rejected')"
+        "query": "-- Y-6 korumasi genisletildi: 'unsubscribed' ve unsubscribed_at damgasi da\n-- geri gecise kapali. Ret veren lead HICBIR kosulda 'replied' olmaz.\nupdate leads\n   set status = 'replied',\n       last_reply_at = now(),\n       updated_at = now()\n where id = $1::uuid\n   and status not in ('won', 'lost', 'rejected', 'unsubscribed')\n   and unsubscribed_at is null\nreturning id, status::text as status;",
+        "options": {
+          "queryReplacement": "={{ [ $('To header parse (alias+lead_id)').item.json.lead_id ] }}"
+        }
       },
       "id": "update-lead-status",
       "name": "leads.status = replied",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1400,
-        200
+        1660,
+        420
       ],
+      "alwaysOutputData": true,
       "credentials": {
         "postgres": {
           "id": "recla-postgres",
@@ -135,21 +225,21 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={ \"ok\": true, \"matched\": true, \"lead_id\": \"{{ $('To header parse (alias+lead_id)').item.json.lead_id }}\" }"
+        "responseBody": "={{ JSON.stringify({ ok: true, matched: true, action: 'reply', lead_id: $('To header parse (alias+lead_id)').item.json.lead_id }) }}"
       },
       "id": "respond-matched",
       "name": "Respond: matched",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        1600,
-        200
+        1880,
+        420
       ]
     },
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "{ \"ok\": true, \"matched\": false, \"reason\": \"To header alias+lead_id parse edilmedi, system_replies'a kaydedildi\" }"
+        "responseBody": "={{ JSON.stringify({ ok: true, matched: false, reason: 'To/Cc/Delivered-To icinde alias+lead_id bulunamadi; system_replies a kaydedildi' }) }}"
       },
       "id": "respond-no-match",
       "name": "Respond: no match",
@@ -157,7 +247,7 @@
       "typeVersion": 1,
       "position": [
         1000,
-        400
+        620
       ]
     }
   ],
@@ -199,7 +289,7 @@
       "main": [
         [
           {
-            "node": "Lead bilgisi oku",
+            "node": "Ret (unsubscribe) mi?",
             "type": "main",
             "index": 0
           }
@@ -207,6 +297,35 @@
         [
           {
             "node": "Respond: no match",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ret (unsubscribe) mi?": {
+      "main": [
+        [
+          {
+            "node": "RET: suppression + lead + IYS",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lead bilgisi oku",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RET: suppression + lead + IYS": {
+      "main": [
+        [
+          {
+            "node": "Respond: unsubscribed",
             "type": "main",
             "index": 0
           }
@@ -251,7 +370,14 @@
     "executionOrder": "v1"
   },
   "meta": {
-    "description": "Resend inbound webhook → To header'dan alias+lead_id parse → messages.in insert + lead.status=replied. system_replies audit log her zaman yazılır (debug + parse fail için).",
-    "version": "1.0"
+    "description": "Resend inbound webhook. TR uyum surumu: alias='unsubscribe' ise RET DALI (email_suppressions + leads.status='unsubscribed' + iys_queue + log_event) ve messages.in YAZILMAZ, leads.status='replied' YAZILMAZ. Diger her sey eski akis. Parse dugumu dizi/nesne-dizisi header sekillerini de cozer.",
+    "version": "2.0-tr-uyum",
+    "test_edilmedi": "Bu dosya hic calistirilmadi (DB yok, ag yok). Dogrulama adimlari 'TEST EDILMEDI - nasil dogrulanir' sticky dugumunde.",
+    "on_kosul_migration": [
+      "supabase/migrations/0044_schema_baseline.sql",
+      "supabase/migrations/0047_compliance_tr.sql",
+      "supabase/migrations/0048_audit_killswitch.sql",
+      "recla-patch/n8n/0050_mail_path_prereq.sql"
+    ]
   }
 }

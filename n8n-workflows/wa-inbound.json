@@ -1,12 +1,103 @@
 {
+  "meta": {
+    "test_edilmedi": [
+      "## TEST EDILMEDI — nasil dogrulanir",
+      "Bu ortamda ne veritabani ne ag var. Yalniz JSON gecerliligi dogrulandi.",
+      "",
+      "0) ON KOSUL: sql/0044, 0047, 0048, 0051.",
+      "   psql \"$SUPABASE_DB_URL\" -c \"select * from detect_tr_optout('DUR')\"",
+      "   BEKLENEN: 1 satir, pattern='dur', sole_token=true.",
+      "",
+      "1) JSON: python3 -c \"import json;json.load(open('wa-inbound.json'))\"",
+      "",
+      "2) RET AKISI (asil test) — worker'in yolladigi govdeyi taklit et:",
+      "   curl -X POST https://n8n.recla.app/webhook/baileys-inbound \\",
+      "     -H \"X-Recla-N8N-Token: $N8N_WEBHOOK_TOKEN\" -H 'Content-Type: application/json' \\",
+      "     -d '{\"session_id\":\"<WA_SESSIONS_ID>\",\"from\":\"905321234567@s.whatsapp.net\",",
+      "          \"text\":\"DUR\",\"message_id\":\"test-1\"}'",
+      "   BEKLENEN govde: {ok:true, optout:true, pattern:'dur'}",
+      "   BEKLENEN DB:",
+      "     select * from channel_suppressions where channel='whatsapp'",
+      "        and addr_norm='5321234567';        -- 1 satir, reason='opt_out'",
+      "     select status from leads where id='<LEAD>';   -- 'rejected'",
+      "     select status, content from messages where lead_id='<LEAD>'",
+      "        order by created_at desc limit 1;          -- 'received', 'DUR'",
+      "     select type from events order by id desc limit 2;",
+      "        -- 'suppression.added' + 'optout.received'",
+      "",
+      "3) AYNI NUMARAYA BIR DAHA GONDERILEMEDIGINI dogrula (uctan uca):",
+      "   wa-outbound.json'u o lead'in yeni bir mesajiyla cagir.",
+      "   BEKLENEN: 409, gate_code='suppressed'.",
+      "   Bu iki dosya birlikte kapali bir dongu olusturur; ayri ayri test yetmez.",
+      "",
+      "4) YANLIS POZITIF regresyonu — ret OLMAYAN metinler:",
+      "     text='durum nedir'      -> BEKLENEN optout:false, leads.status='replied'",
+      "     text='durakta bekliyorum' -> optout:false",
+      "     text='cikarimiza olan teklif' -> optout:false",
+      "   Bu ucu de detect_tr_optout'un 'word' kurali eler (sql/0051 §4).",
+      "",
+      "5) LEAD ESLESMEYEN RET: sistemde olmayan bir numaradan 'iptal' yolla.",
+      "   BEKLENEN: yine bastirma yazilir (lead_id null), 200 doner.",
+      "   Bu bilerek boyle: ret beyani, gonderenin lead olup olmamasindan bagimsizdir.",
+      "",
+      "GERI ALMA: workflow'u deaktive et. Yanlis yazilmis bastirmayi geri al:",
+      "   select unsuppress_contact('whatsapp','+905321234567','yanlis pozitif');"
+    ],
+    "neden_degisti": [
+      "NE DEGISTI (eski recla/n8n-workflows/wa-inbound.json'a gore)",
+      "",
+      "A. RET (opt-out) YAKALAMA — gorevin 2. maddesi.",
+      "   [KANIT] analiz/05 §2.1: WhatsApp sutununda 'Opt-out isleyicisi: Yok',",
+      "   'Opt-out sinyali: YOK'. Eski dosyada gelen her mesaj tek yoldan",
+      "   gecip leads.status='replied' yaziyordu — yani RET, ILGI olarak",
+      "   kaydediliyordu (mail tarafindaki BULGU 1'in ayni sekli,",
+      "   [KANIT] analiz/07 §5 BULGU 1).",
+      "   Artik: detect_tr_optout() (sql/0051) -> ret varsa suppress_contact() +",
+      "   leads.status='rejected'; yoksa eski davranis (replied).",
+      "   Kelimeler KODDA DEGIL VERIDE (optout_keywords tablosu) — yeni kelime",
+      "   eklemek workflow degisikligi gerektirmez.",
+      "",
+      "B. RET, LEAD ESLESMESINDEN ONCE degerlendiriliyor.",
+      "   Sebep: numarasi hicbir lead'e bagli olmayan biri de 'DUR' yazabilir.",
+      "   Eski akista bu kisi 'no match' dalina duser ve ret KAYBOLURDU.",
+      "",
+      "C. SEMA DRIFT'i — [KANIT] analiz/05 §9 madde 1: tablo `wa_outbound_sessions`",
+      "   yok, dogrusu `wa_sessions` (0023:10) -> duzeltildi. Eski sorgu ayrica",
+      "   `ws.session_id` kolonunu ariyordu; `wa_sessions`'ta o kolon yok, birincil",
+      "   anahtar `id` (0023:11) ve worker da onu donuyor (wa-worker/index.js:88,188)",
+      "   -> `ws.id::text = $1` oldu (cast hatasi da vermez).",
+      "",
+      "D. NUMARA ESLESTIRME — eski sorgu `l.whatsapp = '{{ from_wa }}'` ile ham",
+      "   string karsilastiriyordu. `leads.whatsapp` Places'ten '0532...' bicimiyle",
+      "   geliyor ([KANIT] lead-search.json:98 `whatsapp: phone`), Baileys ise",
+      "   '905321234567' yolluyor -> HICBIR ZAMAN ESLESMEZ.",
+      "   Artik iki taraf da recla_norm_addr('whatsapp', ...) ile son 10 haneye",
+      "   indirgeniyor (sql/0051 §2, risk notu orada).",
+      "",
+      "E. GUVENLIK — [KANIT] analiz/05 §10.1: `from_wa` cast'siz text olarak SQL'e",
+      "   gomuluyordu ('enjeksiyon yuzeyi'). Artik queryReplacement ($1,$2).",
+      "   Webhook auth yoktu -> headerAuth."
+    ],
+    "description": "WhatsApp inbound — ret (opt-out) yakalama eklenmis surum. detect_tr_optout() ile 'dur/iptal/cikar/stop/abonelikten cik' yakalanir, suppress_contact() ile bastirma listesine yazilir, lead 'rejected' olur ve events'e 'optout.received' duser.",
+    "version": "2.0-compliance",
+    "requires_sql": [
+      "0044",
+      "0047",
+      "0048",
+      "0051"
+    ],
+    "uyari": "Bu workflow'un BUGUN bir besleyicisi YOK: wa-worker inbound'u dogrudan Edge Function'a yolluyor ([KANIT] wa-worker/index.js:167). Ayni ret mantigi bu yuzden wa-worker/index.js'e de yazildi (recla-patch/wa-worker/). Ikisinden biri degil, IKISI birden gerekir: hangi yol canliya alinirsa o calisir."
+  },
   "id": "2f2b5d56-b4ad-480d-baf4-1efd11fc0fae",
-  "name": "Recla - WhatsApp Inbound (Baileys webhook)",
+  "name": "Recla - WhatsApp Inbound (Baileys webhook) [uyum]",
   "nodes": [
     {
       "parameters": {
         "httpMethod": "POST",
         "path": "baileys-inbound",
-        "responseMode": "responseNode"
+        "responseMode": "responseNode",
+        "options": {},
+        "authentication": "headerAuth"
       },
       "id": "webhook-trigger",
       "name": "Webhook POST /baileys-inbound",
@@ -16,11 +107,17 @@
         200,
         300
       ],
-      "webhookId": "baileys-inbound"
+      "webhookId": "baileys-inbound",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "recla-n8n-webhook-auth",
+          "name": "Recla n8n Webhook Header Auth"
+        }
+      }
     },
     {
       "parameters": {
-        "jsCode": "// Baileys worker'dan inbound payload:\n// { session_id, from (lead'in WA numarası), text, timestamp, message_id }\nconst payload = $json.body || $json;\nreturn [{ json: {\n  session_id: payload.session_id,\n  from_wa: payload.from?.replace(/@s\\.whatsapp\\.net$/, '') || '',\n  text: payload.text || '',\n  wa_message_id: payload.message_id || null,\n  timestamp: payload.timestamp || new Date().toISOString(),\n} }];"
+        "jsCode": "// Baileys worker inbound payload:\n//   { session_id, from, text, timestamp, message_id }\n// `from` '905321234567@s.whatsapp.net' seklinde gelir; normalizasyonu SQL\n// tarafina birakiyoruz (recla_norm_addr) ki tek bir dogruluk kaynagi olsun.\nconst p = $json.body || $json;\nreturn [{ json: {\n  session_id: String(p.session_id || ''),\n  from_wa: String(p.from || '').split('@')[0],\n  from_raw: String(p.from || ''),\n  text: String(p.text || ''),\n  wa_message_id: p.message_id || null,\n  timestamp: p.timestamp || new Date().toISOString(),\n} }];"
       },
       "id": "parse-payload",
       "name": "Payload parse",
@@ -34,10 +131,13 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ws.owner_id, l.id AS lead_id, l.business_name FROM wa_outbound_sessions ws LEFT JOIN leads l ON l.owner_id = ws.owner_id AND l.whatsapp = '{{ $json.from_wa }}' WHERE ws.session_id = '{{ $json.session_id }}'"
+        "query": "select ((select count(*) from detect_tr_optout($1)) > 0)              as is_optout,\n       (select pattern    from detect_tr_optout($1) limit 1)          as optout_pattern,\n       coalesce((select sole_token from detect_tr_optout($1) limit 1), false) as optout_sole,\n       coalesce((select ambiguous  from detect_tr_optout($1) limit 1), false) as optout_ambiguous",
+        "options": {
+          "queryReplacement": "={{ [ $json.text ] }}"
+        }
       },
-      "id": "match-lead",
-      "name": "Owner + lead match",
+      "id": "detect-optout",
+      "name": "Ret (opt-out) tespiti",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
@@ -53,11 +153,92 @@
     },
     {
       "parameters": {
+        "operation": "executeQuery",
+        "query": "select ws.owner_id,\n       l.id            as lead_id,\n       l.business_name as lead_name\n  from wa_sessions ws\n  left join leads l\n         on l.owner_id = ws.owner_id\n        and recla_norm_addr('whatsapp', coalesce(l.whatsapp, l.phone))\n            = recla_norm_addr('whatsapp', $2)\n where ws.id::text = $1\n order by (l.id is not null) desc\n limit 1",
+        "options": {
+          "queryReplacement": "={{ [ $('Payload parse').item.json.session_id, $('Payload parse').item.json.from_wa ] }}"
+        }
+      },
+      "id": "match-lead",
+      "name": "Owner + lead match",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        800,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
         "conditions": {
-          "string": [
+          "boolean": [
             {
-              "value1": "={{ $json.lead_id }}",
-              "operation": "isNotEmpty"
+              "value1": "={{ $('Ret (opt-out) tespiti').item.json.is_optout }}",
+              "value2": "true"
+            }
+          ]
+        }
+      },
+      "id": "if-optout",
+      "name": "Ret beyani var mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "with sup as (\n  select suppress_contact('whatsapp', $1::text, 'opt_out', nullif($2,'')::uuid,\n                          nullif($3,'')::uuid, 'inbound_keyword', $4::text) as sup_id\n), ins as (\n  insert into messages (owner_id, lead_id, direction, content, status,\n                        channel_type, source_address, provider_message_id, created_at)\n  select nullif($2,'')::uuid, nullif($3,'')::uuid, 'in', $5::text, 'received',\n         'whatsapp', $1::text, $6::text, now()\n   where nullif($2,'') is not null\n  returning id\n), upd as (\n  -- Ret damgasi: sabit 'rejected' YAZILMIYOR. mark_lead_optout() (sql/0051)\n  -- semaya bakip 'unsubscribed' enum degeri varsa onu kullaniyor; won/lost\n  -- ezilmiyor (analiz/07 Y-6). Boylece mail yolu paketi (0050) uygulanmis\n  -- da olsa uygulanmamis da olsa dogru calisir.\n  select mark_lead_optout(nullif($3,'')::uuid) as new_status\n)\nselect (select sup_id from sup)                       as suppression_id,\n       (select id from ins)                           as message_id,\n       (select new_status from upd)                   as lead_status,\n       log_event(nullif($2,'')::uuid, 'optout.received', nullif($3,'')::uuid,\n                 jsonb_build_object('channel','whatsapp','pattern',$4::text,\n                                    'sole_token',$7::boolean,'ambiguous',$8::boolean,\n                                    'text_excerpt', left($5::text, 200)),\n                 'lead', 'warn')                      as event_id",
+        "options": {
+          "queryReplacement": "={{ [ $('Payload parse').item.json.from_wa, $json.owner_id || '', $json.lead_id || '', $('Ret (opt-out) tespiti').item.json.optout_pattern, $('Payload parse').item.json.text, $('Payload parse').item.json.wa_message_id, $('Ret (opt-out) tespiti').item.json.optout_sole, $('Ret (opt-out) tespiti').item.json.optout_ambiguous ] }}"
+        }
+      },
+      "id": "suppress",
+      "name": "Bastir + lead reddedildi",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        1220,
+        160
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, optout: true, pattern: $('Ret (opt-out) tespiti').item.json.optout_pattern, suppressed: true }) }}",
+        "options": {}
+      },
+      "id": "respond-optout",
+      "name": "Respond: ret kaydedildi",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ !!$json.lead_id }}",
+              "value2": "true"
             }
           ]
         }
@@ -67,22 +248,25 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
-        800,
-        300
+        1220,
+        440
       ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO messages (owner_id, lead_id, direction, content, status, channel_type, source_address, provider_id, created_at) VALUES ('{{ $json.owner_id }}'::uuid, '{{ $json.lead_id }}'::uuid, 'in', '{{ $('Payload parse').item.json.text | replace(\"'\", \"''\") }}', 'received', 'whatsapp', '{{ $('Payload parse').item.json.from_wa }}', '{{ $('Payload parse').item.json.wa_message_id }}', NOW()) RETURNING id"
+        "query": "insert into messages (owner_id, lead_id, direction, content, status,\n                      channel_type, source_address, provider_message_id, created_at)\nvalues ($1::uuid, $2::uuid, 'in', $3::text, 'received', 'whatsapp', $4::text, $5::text, now())\nreturning id",
+        "options": {
+          "queryReplacement": "={{ [ $json.owner_id, $json.lead_id, $('Payload parse').item.json.text, $('Payload parse').item.json.from_wa, $('Payload parse').item.json.wa_message_id ] }}"
+        }
       },
       "id": "insert-message",
       "name": "messages.in insert",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1000,
-        200
+        1440,
+        380
       ],
       "credentials": {
         "postgres": {
@@ -94,15 +278,18 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE leads SET status = 'replied', last_reply_at = NOW() WHERE id = '{{ $('Owner + lead match').item.json.lead_id }}'::uuid AND status NOT IN ('won','lost','rejected')"
+        "query": "update leads set status = 'replied', updated_at = now()\n where id = $1::uuid and status not in ('won','lost','rejected')",
+        "options": {
+          "queryReplacement": "={{ [ $('Owner + lead match').item.json.lead_id ] }}"
+        }
       },
       "id": "update-status",
       "name": "leads.status = replied",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1200,
-        200
+        1660,
+        380
       ],
       "credentials": {
         "postgres": {
@@ -114,29 +301,31 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={ \"ok\": true, \"matched\": true, \"lead_id\": \"{{ $('Owner + lead match').item.json.lead_id }}\" }"
+        "responseBody": "={{ JSON.stringify({ ok: true, optout: false, matched: true, lead_id: $('Owner + lead match').item.json.lead_id }) }}",
+        "options": {}
       },
       "id": "respond-ok",
       "name": "Respond OK",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        1400,
-        200
+        1880,
+        380
       ]
     },
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "{ \"ok\": true, \"matched\": false, \"reason\": \"WA number not in any lead — yeni lead manuel ekleyebilir\" }"
+        "responseBody": "={{ JSON.stringify({ ok: true, optout: false, matched: false, reason: 'WA numarasi hicbir lead ile eslesmedi' }) }}",
+        "options": {}
       },
       "id": "respond-no-match",
       "name": "Respond: no match",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        1000,
-        400
+        1440,
+        540
       ]
     }
   ],
@@ -156,6 +345,17 @@
       "main": [
         [
           {
+            "node": "Ret (opt-out) tespiti",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ret (opt-out) tespiti": {
+      "main": [
+        [
+          {
             "node": "Owner + lead match",
             "type": "main",
             "index": 0
@@ -167,7 +367,36 @@
       "main": [
         [
           {
+            "node": "Ret beyani var mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ret beyani var mi?": {
+      "main": [
+        [
+          {
+            "node": "Bastir + lead reddedildi",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Lead bulundu mu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bastir + lead reddedildi": {
+      "main": [
+        [
+          {
+            "node": "Respond: ret kaydedildi",
             "type": "main",
             "index": 0
           }
@@ -218,8 +447,5 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "meta": {
-    "description": "Baileys worker'dan inbound WA mesajı → session_id ile owner bul, from_wa ile lead match → messages.in + lead.replied.",
-    "version": "1.0"
-  }
+  "active": false
 }
