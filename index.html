@@ -4680,12 +4680,18 @@ function rcRobotAc(anahtar){
       setTimeout(function(){
         var inp = document.getElementById('composerInput');
         if (!inp) return;
-        inp.value = komut;
+        // ⚠️ 2026-08-03 — ADIM ARTIK GERÇEKTEN ÇALIŞIYOR.
+        // Eskiden komut yalnızca kutuya yazılıyordu ve kullanıcının ayrıca
+        // göndermesi gerekiyordu. Ama gönderse bile karşısına sabit bir cümle
+        // çıkıyordu (sahte composer). "Robot" bir menüydü.
+        // Şimdi adıma dokunmak motoru ÇALIŞTIRIR.
+        inp.value = '';
         inp.dispatchEvent(new Event('input', { bubbles: true }));
-        inp.focus();
-        try { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
         try { window._reclaHaptic && window._reclaHaptic(10); } catch (e) {}
-        try { rcToast('Komut hazır — okuyup gönder.', 'info'); } catch (e) {}
+        try { rcRobotaGonder(komut); } catch (e) {
+          inp.value = komut;
+          try { rcToast('Robot çalıştırılamadı, komut kutuya yazıldı.', 'hata'); } catch (e2) {}
+        }
       }, 260);
     });
   });
@@ -10578,20 +10584,132 @@ async function startWhatsAppOutboundBinding(sb, owner) {
   }
 }
 
-/* ---------- Composer ---------- */
+/* ---------- Composer ----------
+   ⚠️ 2026-08-03 — BU HANDLER SAHTEYDİ.
+   Eski hâli kullanıcının mesajını ekrana basıyor, 800 ms bekliyor ve
+   HER SEFERİNDE aynı sabit cümleyi yazıyordu:
+     "Anladım — bunu da plana ekliyorum, sonuçları rapor ederim."
+   Hiçbir yere istek gitmiyordu. Motor (1.129 parça · 205 kapı) sunucuda
+   yüklüydü, `/functions/v1/claude-proxy/chat` çalışıyordu, sistem prompt'unda
+   kurallar duruyordu — ama uygulama o uca HİÇ bağlanmamıştı.
+   Yani "robot" yazı yazıyordu, düşünmüyordu. Ürünün tek cümlesi
+   ("robot senin kurallarınla çalışır") ekranda bir yalandı.
+   Aşağısı gerçek bağlantı: SSE ile canlı akış, araç olayları görünür,
+   oturum kaydediliyor.
+------------------------------------------------------------------------- */
+async function rcRobotaGonder(metin, opts){
+  opts = opts || {};
+  const R = window.RECLA;
+  if (!metin || !String(metin).trim()) return;
+  metin = String(metin).trim();
+
+  if (!R || !R.supabase || !R.owner) {
+    chat.appendChild(bubble("user", metin));
+    chat.appendChild(bubble("bot", "Robotu çalıştırmak için Google ile giriş yapman gerekiyor."));
+    scrollChat();
+    return;
+  }
+
+  chat.appendChild(bubble("user", metin));
+  const yaziyor = typingDots();
+  chat.appendChild(yaziyor);
+  scrollChat();
+
+  const gonderBtn = document.getElementById("composerSend");
+  if (gonderBtn) gonderBtn.disabled = true;
+
+  let balon = null, birikim = "";
+  const yaz = (ek) => {
+    if (!balon) {
+      if (yaziyor.parentNode) yaziyor.remove();
+      balon = bubble("bot", "");
+      chat.appendChild(balon);
+    }
+    birikim += ek;
+    balon.textContent = birikim;
+    scrollChat();
+  };
+  // Araç çalışması GİZLENMEZ — robotun ne yaptığını görmek, ne dediğinden önemli.
+  const arac = (ad) => {
+    const a = el("div", "msg msg--bot rc-arac");
+    a.textContent = "⚙ " + ad;
+    chat.appendChild(a); scrollChat();
+    return a;
+  };
+
+  try {
+    const { data: { session } } = await R.supabase.auth.getSession();
+    if (!session) throw new Error("Oturum yok — tekrar giriş yap.");
+    const url = (localStorage.getItem("recla.supabase_url") || window.CONFIG?.BACKEND?.SUPABASE_URL || "").replace(/\/$/, "");
+    const key = localStorage.getItem("recla.supabase_anon_key") || window.CONFIG?.BACKEND?.SUPABASE_ANON_KEY;
+
+    const resp = await fetch(url + "/functions/v1/claude-proxy/chat", {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + session.access_token,
+        "apikey": key,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ content: metin, session_id: reclaSessionId() || undefined }),
+    });
+
+    if (resp.status === 429) {
+      let m = "Günlük sınır doldu.";
+      try { const j = await resp.json(); m = j.message_user || m; } catch {}
+      if (yaziyor.parentNode) yaziyor.remove();
+      chat.appendChild(bubble("bot", m)); scrollChat();
+      return;
+    }
+    if (!resp.ok) throw new Error("HTTP " + resp.status + " — " + (await resp.text()).slice(0, 160));
+
+    // SSE akışını oku. Sunucu `event: <ad>\ndata: <json>\n\n` gönderiyor.
+    const reader = resp.body.getReader();
+    const dec = new TextDecoder();
+    let tampon = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      tampon += dec.decode(value, { stream: true });
+      const parcalar = tampon.split("\n\n");
+      tampon = parcalar.pop();
+      for (const p of parcalar) {
+        const adSat = p.match(/^event:\s*(.+)$/m);
+        const veriSat = p.match(/^data:\s*([\s\S]+)$/m);
+        if (!adSat) continue;
+        let d = {};
+        try { d = veriSat ? JSON.parse(veriSat[1]) : {}; } catch {}
+        const ad = adSat[1].trim();
+        if (ad === "text")            yaz(d.delta || "");
+        else if (ad === "tool_running") arac((d.name || "araç") + " çalışıyor…");
+        else if (ad === "tool_result")  arac((d.name || "araç") + " bitti");
+        else if (ad === "cap_hit")      yaz("\n\n" + (d.message_user || "Günlük sınır doldu."));
+        else if (ad === "session")       { if (d.session_id) setReclaSessionId(d.session_id); }
+        else if (ad === "done")         { if (d.session_id) setReclaSessionId(d.session_id); }
+        else if (ad === "error")        yaz("\n\n[hata] " + (d.message || "bilinmeyen"));
+      }
+    }
+    if (!balon) {
+      if (yaziyor.parentNode) yaziyor.remove();
+      chat.appendChild(bubble("bot", "Robot cevap üretmedi. Tekrar dene."));
+      scrollChat();
+    }
+  } catch (e) {
+    if (yaziyor.parentNode) yaziyor.remove();
+    // Hata GİZLENMEZ. Sahte "anladım" cevabı bu yüzden vardı — bir daha olmaz.
+    chat.appendChild(bubble("bot", "Robota ulaşılamadı: " + String(e.message || e)));
+    scrollChat();
+  } finally {
+    if (gonderBtn) gonderBtn.disabled = false;
+  }
+}
+
 document.getElementById("composerSend").addEventListener("click", () => {
   const inp = document.getElementById("composerInput");
   const v = inp.value.trim();
-  if(!v) return;
-  chat.appendChild(bubble("user", v));
+  if (!v) return;
   inp.value = "";
-  scrollChat();
-  setTimeout(() => {
-    chat.appendChild(bubble("bot", S.lang === "tr"
-      ? "Anladım — bunu da plana ekliyorum, sonuçları rapor ederim."
-      : "Got it — adding to the plan, I'll report back."));
-    scrollChat();
-  }, 800);
+  inp.style.height = "";
+  rcRobotaGonder(v);
 });
 document.getElementById("composerInput").addEventListener("keydown", e => {
   if(e.key === "Enter" && !e.shiftKey) {
@@ -13443,6 +13561,11 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   border:1px solid rgba(226,104,63,.5);background:var(--accent,#E2683F);
   color:#160E0A;font-size:14px;font-weight:650;cursor:pointer}
 .rc-serit__dugme:active{transform:translateY(1px)}
+
+/* araç satırı — robotun ne yaptığı gizlenmez */
+.rc-arac{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;letter-spacing:.02em;
+  color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--hairline);
+  border-radius:8px;padding:6px 10px;align-self:flex-start;max-width:none}
 .rc-cz__list{list-style:none;margin:0;padding:0;position:relative}
 /* dikey çizgi — prototipteki zaman ekseni */
 .rc-cz__list::before{content:"";position:absolute;left:53px;top:8px;bottom:8px;
