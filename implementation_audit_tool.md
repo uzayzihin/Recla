@@ -88,9 +88,22 @@ canlı gönderim altyapısı var — 06'nın **prototip kapsam kuralları** bura
       **SONUÇ: 26/26 GEÇTİ** (ilk koşum 25/26 — kalan tek madde testin kendi biçim beklentisiydi,
       kanıt metni doğruydu; beklenti düzeltilip yeniden koşuldu). K1×6 · K2×6 · K3×11 · K4×3.
       Koşum: `python3 -m http.server 8931` + `http://localhost:8931/test/audit-test.html`.
-- [ ] **Faz 5 (kullanıcı + sonraki oturum)** — canlıya alma: repo erişimi → diff → gerçek main'e
-      yama → `supabase db push` → `supabase functions deploy claude-proxy` → canlı smoke test
-      (1 gerçek lead denetimi + 1 draft) → 50 mesaj / cevap oranı ölçümü (karar zinciri adım 2).
+- [x] **Faz 5a (4 Ağu)** — Gerçek site duman testi (deploy öncesi): `test/proxy.py` + `test/smoke-live.html`.
+      Sonuç: Motonomy `ok` + güç adayları (17 yıl dahil) + tek bulgu (© 2025, kural doğru işledi);
+      liderclass (DNS) / sağlamçatı (SSL) / istasyon (SSL hostname) → `unreachable`, SIFIR bulgu,
+      "MESAJ ÜRETİLMEZ" ✓. Not: proxy python-urllib'dir, prod Deno fetch — TLS davranışı yaklaşıktır.
+- [x] **Faz 5b (4 Ağu)** — Canlı main senkronu: `canli-main` dalı = canlı `a66f38b` (Chrome'la indirildi,
+      kullanıcının oturumu) + 6 yama commit'i cherry-pick (ÇAKIŞMASIZ — drift yalnız motor-köprü
+      bağlantısıydı, yama bölgelerine değmemiş). Migration 0044 → **0074** (canlı 0073'teydi;
+      `uygula.sh` 0074'ü glob'la otomatik alır, atlama listesinde değil). `.claude/` gitignore'a girdi.
+      Testler canli-main'de yeniden koşuldu: kabul 26/26 ✓ · TS parse 0 hata (402.451 karakter,
+      önbellek kırılarak doğrulandı) ✓.
+- [ ] **Faz 5c (kullanıcı kararı bekliyor)** — canlıya alma: (1) `canli-main` → GitHub push
+      (kimlik kullanıcıda), (2) DB migration 0074 (dashboard SQL editörü ya da `uygula.sh --canli`;
+      psql/supabase CLI bu Mac'te YOK), (3) `supabase functions deploy claude-proxy --no-verify-jwt
+      --project-ref ksbxeauuxzcwsccfjgpc` (kurulu akış: claude.ai bulut oturumu,
+      docs/CLOUD_SESSION_LOG.md:365), (4) canlı smoke: 1 gerçek lead denetimi + 1 draft.
+      Sonra karar zinciri adım 2: 50 mesaj / cevap oranı.
 
 ## 3. Kabul testi eşlemesi (RECLA-KABUL-TESTI.md 1-4)
 
