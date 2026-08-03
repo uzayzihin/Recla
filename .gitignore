@@ -6,3 +6,6 @@ node_modules/
 .env.local
 .DS_Store
 .vercel
+
+# Claude Code yerel önizleme ayarı — repoya girmez
+.claude/
