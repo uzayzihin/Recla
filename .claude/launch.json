@@ -1,0 +1,10 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "recla-static",
+      "url": "http://localhost:8931",
+      "port": 8931
+    }
+  ]
+}
