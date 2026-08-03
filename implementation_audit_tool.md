@@ -74,16 +74,20 @@ canlı gönderim altyapısı var — 06'nın **prototip kapsam kuralları** bura
 
 ## 2. Fazlar + checklist
 
-- [x] **Faz 0** — Bu plan dosyası yazıldı ve commit edildi.
-- [ ] **Faz 1** — `supabase/migrations/0044_site_audits.sql`: tablo + RLS (`site_audits_owner_all`,
-      `current_owner_id()` kalıbı, 0001_init.sql:196-223 ile aynı desen) + index.
-- [ ] **Faz 2** — `supabase/functions/claude-proxy/audit.js`: normalize/fetch/decode/parse/
-      değerlendirme/kapı kararı/rapor üretimi. Saf fonksiyonlar ağdan bağımsız test edilebilir.
-- [ ] **Faz 3** — `index.ts` entegrasyonu: import · `reclaTools`'a kayıt · `executeReclaTool`'a
+- [x] **Faz 0** — Bu plan dosyası yazıldı ve commit edildi. *(commit 789562d)*
+- [x] **Faz 1** — `supabase/migrations/0044_site_audits.sql`: tablo + RLS (`site_audits_owner_all`,
+      `current_owner_id()` kalıbı, 0001_init.sql:196-223 ile aynı desen) + index. *(commit ab5c841)*
+- [x] **Faz 2** — `supabase/functions/claude-proxy/audit.js`: normalize/fetch/decode/parse/
+      değerlendirme/kapı kararı/rapor üretimi. Saf fonksiyonlar ağdan bağımsız test edildi. *(commit ab5c841)*
+- [x] **Faz 3** — `index.ts` entegrasyonu: import · `reclaTools`'a kayıt · `executeReclaTool`'a
       `case "recla_audit_site"` · `recla_send_batch` kapısı + bulgu enjeksiyonu ·
       `/draft` ucu kapısı · draftSystem/emailDraftSystem zorunlu alanlar · 1845 yönlendirme değişimi.
-- [ ] **Faz 4** — `test/audit-test.html`: fixture'larla kabul testi koşumu (aşağıdaki eşleme).
-      Tarayıcıda çalıştırılacak, sonuç bu dosyaya işlenecek.
+      *(commit abd12d3; sözdizimi tarayıcıda TS transpile ile doğrulandı — 0 hata. Tam tip denetimi
+      makinede deno/node olmadığı için yapılamadı → deploy sırasında `supabase functions deploy` yakalar.)*
+- [x] **Faz 4** — `test/audit-test.html`: fixture'larla kabul testi koşumu, tarayıcıda çalıştırıldı.
+      **SONUÇ: 26/26 GEÇTİ** (ilk koşum 25/26 — kalan tek madde testin kendi biçim beklentisiydi,
+      kanıt metni doğruydu; beklenti düzeltilip yeniden koşuldu). K1×6 · K2×6 · K3×11 · K4×3.
+      Koşum: `python3 -m http.server 8931` + `http://localhost:8931/test/audit-test.html`.
 - [ ] **Faz 5 (kullanıcı + sonraki oturum)** — canlıya alma: repo erişimi → diff → gerçek main'e
       yama → `supabase db push` → `supabase functions deploy claude-proxy` → canlı smoke test
       (1 gerçek lead denetimi + 1 draft) → 50 mesaj / cevap oranı ölçümü (karar zinciri adım 2).
