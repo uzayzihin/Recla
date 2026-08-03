@@ -4508,6 +4508,7 @@ function rcBaslangicKarti(){
   // Daha önce 3 gün isteniyordu; 34 gün önce çalışmış bir hesapta ekran
   // boş görünüyordu ve bu "hiç kullanılmamış" gibi okunuyordu.
   try { if (document.getElementById('rc-cz-anaekran')) rcCizelgeGoster(document.getElementById('rc-cz-anaekran')); } catch (e) {}
+  try { rcUyumSeridiGoster(kart); } catch (e) {}
   kart.querySelectorAll('[data-rc-bas]').forEach(btn => {
     btn.addEventListener('click', () => {
       const b = RC_BASLANGICLAR[+btn.dataset.rcBas];
@@ -4881,6 +4882,90 @@ async function rcCizelgeGoster(kap, gun){
     return '<div class="rc-cz__gun">' + rcAyTr(g.gun) + '</div>'
          + '<ul class="rc-cz__list">' + g.satir.map(rcCizelgeSatiri).join('') + '</ul>';
   }).join('');
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UYUM ŞERİDİ — gönderim kapısı neden kapalı, ANA EKRANDA
+// ---------------------------------------------------------------------------
+// Uyum formu vardı ama ONAY KUYRUĞU ekranının içine gömülüydü. Onay kuyruğuna
+// girmek için önce taslak üretmiş olman gerekiyor; taslak üretmek için
+// gönderim hattının açık olması gerekiyor; hat ise tam da bu form
+// doldurulmadığı için kapalı. Kapalı döngü.
+//
+// Canlı ölçüm (3 Ağu 2026): `select count(*) from owner_compliance` → 0.
+// Yani hiç kimse bu formu bulup dolduramamış. Form kötü değildi, YERİ kötüydü.
+//
+// Bu şerit ana ekranda durur ve tek şey söyler: kapı kapalı, sebebi bu,
+// düzeltmek için buraya bas. Gerçeği `uyum_durumu()` (0072) veriyor —
+// arayüzün kendi tahmini değil, `send_allowed()`'ın kendi cevabı.
+// ═══════════════════════════════════════════════════════════════════════════
+const RC_UYUM_ADLARI = {
+  legal_name:     'Ticaret unvanı',
+  mersis_no:      'MERSİS numarası',
+  address:        'Açık adres',
+  contact_phone:  'Telefon',
+  iys_brand_code: 'İYS marka kodu',
+};
+
+async function rcUyumSeridiGoster(kap){
+  const R = window.RECLA;
+  if (!kap || !R || !R.supabase || !R.owner) return;
+
+  let d = null;
+  try {
+    const { data, error } = await R.supabase.rpc('uyum_durumu');
+    if (error) return;                  // fonksiyon yoksa şerit hiç çıkmaz
+    d = (data && data[0]) || null;
+  } catch (e) { return; }
+  if (!d) return;
+
+  // Kapı AÇIKSA şerit gösterilmez — açık kapı için uyarı göstermek gürültüdür.
+  if (d.gonderim_acik) return;
+
+  const eksik = d.eksik || [];
+  const eski = kap.querySelector('#rc-uyum-serit');
+  if (eski) eski.remove();
+
+  const e = (s) => String(s ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // Sebep ham kod olarak gösterilmez — ne anlama geldiği yazılır.
+  const sebepler = {
+    compliance_record_missing: 'Yasal kimlik kaydı hiç girilmemiş.',
+    legal_identity_incomplete: 'Yasal kimlik eksik.',
+    iys_brand_missing:         'İYS marka kodu girilmemiş.',
+    unsub_base_url_missing:    'Ret bağlantısı tabanı yok.',
+    no_locked_offer:           'Teklif kilitli değil (§3.9).',
+    platform_send_disabled:    'Platform gönderimi kapalı.',
+  };
+  const sebep = sebepler[d.gonderim_sebep]
+    || (String(d.gonderim_sebep||'').startsWith('owner_paused')
+        ? 'Hesap duraklatılmış.' : 'Gönderim kapalı.');
+
+  const serit = document.createElement('div');
+  serit.id = 'rc-uyum-serit';
+  serit.className = 'rc-serit rc-serit--kapali';
+  serit.innerHTML =
+      '<div class="rc-serit__ust">'
+    +   '<span class="rc-serit__rozet">GÖNDERİM KAPALI</span>'
+    +   '<span class="rc-serit__sebep">' + e(sebep) + '</span>'
+    + '</div>'
+    + (eksik.length
+        ? '<ul class="rc-serit__eksik">' + eksik.map(k =>
+            '<li>' + e(RC_UYUM_ADLARI[k] || k) + '</li>').join('') + '</ul>'
+        : '')
+    + '<p class="rc-serit__not">Bu alanlar her ticari iletinin altında '
+    + '<b>zorunlu</b> (6563 m.8/2). Eksikken robot mesaj göndermez — '
+    + 'bu bir uyarı değil, kilit.</p>'
+    + '<button class="rc-serit__dugme" type="button" data-uyum-git>Eksikleri doldur</button>';
+
+  serit.querySelector('[data-uyum-git]').addEventListener('click', () => {
+    try { showApprovalsSheet(); } catch (e2) {}
+  });
+
+  const hedef = kap.querySelector('.rc-bas__gz--alt');
+  if (hedef) kap.insertBefore(serit, hedef); else kap.appendChild(serit);
 }
 
 
@@ -7102,9 +7187,43 @@ function rcUyumBagla(kapsayici, sb, owner, yenidenCiz){
       if (error) throw error;
       owner.meta = meta;
       if (window.RECLA && window.RECLA.owner) window.RECLA.owner.meta = meta;
-      durumEl.textContent = 'Kaydedildi.';
-      durumEl.className = 'rc-uyum__durum rc-uyum__durum--ok';
-      setTimeout(() => yenidenCiz && yenidenCiz(), 500);
+
+      // ⚠️ 0072 — İKİNCİ YAZMA ŞART. `owners.meta` bu ekranı besliyor ama
+      //    `send_allowed()` `owner_compliance` TABLOSUNU okuyor. Yalnız meta'ya
+      //    yazarsak ekran "tamam" der, veritabanı göndermez, kimse nedenini
+      //    bilmez. En kötü hata türü: sessiz yalan. İkisi birlikte yazılır.
+      let sunucu = null, sunucuHata = null;
+      try {
+        const { data, error: e2 } = await sb.rpc('uyum_kaydet', {
+          p_legal_name:     yeni.legal_name     || null,
+          p_mersis_no:      yeni.mersis_no      || null,
+          p_address:        yeni.address        || null,
+          p_contact_phone:  yeni.contact_phone  || null,
+          p_iys_brand_code: yeni.iys_brand_code || null
+        });
+        if (e2) throw e2;
+        sunucu = (data && data[0]) || null;
+      } catch (e3) { sunucuHata = e3; }
+
+      if (sunucuHata) {
+        // Ekranda "kaydedildi" yazıp gerçeği saklamak yerine FARKI söyle.
+        durumEl.textContent = 'Ekrana kaydedildi ama gönderim kaydına yazılamadı: '
+          + String(sunucuHata.message || sunucuHata).slice(0, 120)
+          + ' — bu düzelmeden gönderim açılmaz.';
+        durumEl.className = 'rc-uyum__durum rc-uyum__durum--hata';
+        btn.disabled = false; btn.textContent = 'Kaydet';
+        return;
+      }
+
+      const eksik = (sunucu && sunucu.eksik) || [];
+      const adlar = { legal_name:'ticaret unvanı', mersis_no:'MERSİS', address:'adres',
+                      contact_phone:'telefon', iys_brand_code:'İYS marka kodu' };
+      durumEl.textContent = (sunucu && sunucu.tam)
+        ? 'Kaydedildi — gönderim kaydı tam.'
+        : 'Kaydedildi. Hâlâ eksik: ' + eksik.map(k => adlar[k] || k).join(', ') + '.';
+      durumEl.className = 'rc-uyum__durum rc-uyum__durum--'
+        + ((sunucu && sunucu.tam) ? 'ok' : 'hata');
+      setTimeout(() => yenidenCiz && yenidenCiz(), 700);
     } catch (err) {
       durumEl.textContent = 'Kaydedilemedi: ' + (err.message || err);
       durumEl.className = 'rc-uyum__durum rc-uyum__durum--hata';
@@ -13305,6 +13424,25 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 .rc-cz__durum--bekliyor{background:rgba(201,80,62,.07);border-color:rgba(201,80,62,.28)}
 .rc-cz__durum--canli{background:rgba(78,158,114,.08);border-color:rgba(78,158,114,.3)}
 .rc-cz__gecen{color:var(--faint);font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+
+/* ═══ UYUM ŞERİDİ — gönderim kapısı neden kapalı ═══════════════════════════ */
+.rc-serit{border:1px solid rgba(201,80,62,.32);background:rgba(201,80,62,.07);
+  border-radius:12px;padding:13px 14px;margin:18px 0 4px}
+.rc-serit__ust{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rc-serit__rozet{font-family:ui-monospace,Menlo,monospace;font-size:10px;
+  letter-spacing:.14em;text-transform:uppercase;color:#E08B7A;
+  border:1px solid rgba(201,80,62,.45);border-radius:20px;padding:3px 8px}
+.rc-serit__sebep{font-size:13px;font-weight:600;color:var(--ink)}
+.rc-serit__eksik{list-style:none;margin:10px 0 0;padding:0;display:flex;
+  flex-wrap:wrap;gap:6px}
+.rc-serit__eksik li{font-size:12px;color:var(--muted);border:1px solid var(--hairline);
+  border-radius:6px;padding:3px 8px;background:rgba(255,255,255,.03)}
+.rc-serit__not{margin:10px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.rc-serit__not b{color:var(--ink)}
+.rc-serit__dugme{margin-top:11px;width:100%;min-height:44px;border-radius:10px;
+  border:1px solid rgba(226,104,63,.5);background:var(--accent,#E2683F);
+  color:#160E0A;font-size:14px;font-weight:650;cursor:pointer}
+.rc-serit__dugme:active{transform:translateY(1px)}
 .rc-cz__list{list-style:none;margin:0;padding:0;position:relative}
 /* dikey çizgi — prototipteki zaman ekseni */
 .rc-cz__list::before{content:"";position:absolute;left:53px;top:8px;bottom:8px;
