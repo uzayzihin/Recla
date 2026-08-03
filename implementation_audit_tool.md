@@ -98,11 +98,16 @@ canlı gönderim altyapısı var — 06'nın **prototip kapsam kuralları** bura
       `uygula.sh` 0074'ü glob'la otomatik alır, atlama listesinde değil). `.claude/` gitignore'a girdi.
       Testler canli-main'de yeniden koşuldu: kabul 26/26 ✓ · TS parse 0 hata (402.451 karakter,
       önbellek kırılarak doğrulandı) ✓.
-- [ ] **Faz 5c (kullanıcı kararı bekliyor)** — canlıya alma: (1) `canli-main` → GitHub push
-      (kimlik kullanıcıda), (2) DB migration 0074 (dashboard SQL editörü ya da `uygula.sh --canli`;
-      psql/supabase CLI bu Mac'te YOK), (3) `supabase functions deploy claude-proxy --no-verify-jwt
-      --project-ref ksbxeauuxzcwsccfjgpc` (kurulu akış: claude.ai bulut oturumu,
-      docs/CLOUD_SESSION_LOG.md:365), (4) canlı smoke: 1 gerçek lead denetimi + 1 draft.
+- [x] **Faz 5c-1 (4 Ağu)** — DB migration 0074 **CANLIYA UYGULANDI** (recla-prod, dashboard SQL
+      editörü, kullanıcı onayıyla). Doğrulama sorgusu: satır 0 · RLS açık · policy 1 · unique index 1 ✓.
+      Not: canlıdaki SQL'e idempotentlik için `drop policy if exists` eklendi — dosyadaki 0074 ile
+      işlevsel olarak eş; `uygula.sh` tekrar koşarsa NO-OP.
+- [ ] **Faz 5c-2** — Kod push: kullanıcı fine-grained token'ı keychain'e koyacak →
+      `canli-main` → `audit-tool` dalı push + Chrome'dan PR + kullanıcı merge.
+- [ ] **Faz 5c-3** — Fonksiyon deploy (merge SONRASI, bulut oturumunda):
+      `git pull origin main && supabase functions deploy claude-proxy --no-verify-jwt --project-ref ksbxeauuxzcwsccfjgpc`
+- [ ] **Faz 5c-4** — Canlı smoke: 1 gerçek lead denetimi + 1 draft. (Bilinen üst-akış hatası:
+      iter 1'de araç çağrılırsa `done` gitmez — takılırsa "devam" yaz, panik yok.)
       Sonra karar zinciri adım 2: 50 mesaj / cevap oranı.
 
 ## 3. Kabul testi eşlemesi (RECLA-KABUL-TESTI.md 1-4)
