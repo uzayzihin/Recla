@@ -23,6 +23,19 @@
 --    aynı motor adı kullanılacak. Boş izin zararsızdır — dolu yalan zararlıdır.
 -- ============================================================================
 
+-- ── SİLMEDEN ÖNCE FOTOĞRAF ÇEK ────────────────────────────────────────────
+-- Doğrulama bloğu "marketing duruyor mu" diye soramaz: marketing parçaları
+-- migration zincirinden GELMEZ (ayrı yükleme adımıyla gelir). Taze kurulumda
+-- hiç yoktur ve "kayboldu" iddiası yanlış tetiklenir.
+-- Doğru soru: **ben mi sildim?** Onun için önce/sonra karşılaştırılır.
+-- ⚠️ `on commit drop` KULLANILMAZ: psql her ifadeyi kendi transaction'ında
+--    çalıştırır, tablo doğrulama bloğuna kalmadan yok olur. Sonda elle düşürülür.
+drop table if exists _0064_once;
+create temporary table _0064_once as
+select
+  (select count(*) from skill_chunks where engine = 'marketing')::int as marketing,
+  (select count(*) from skill_chunks where engine <> 'business')::int as business_disi;
+
 delete from skill_chunks  where engine = 'business';
 delete from skill_versions where version ilike '%business-mastery%';
 
@@ -37,31 +50,57 @@ update skill_versions v
 -- ---------------------------------------------------------------------------
 -- DOĞRULAMA — uydurma motordan eser kaldı mı, gerçek motorlar ayakta mı?
 -- ---------------------------------------------------------------------------
+-- ⚠️ 2026-08-03 DÜZELTMESİ — bu blok TAZE KURULUMDA patlıyordu.
+--    Eski hâli "marketing parçaları duruyor mu" diye koşulsuz soruyordu. Ama
+--    motor parçaları migration zincirinden GELMEZ; ayrı bir yükleme adımıyla
+--    gelir. Sıfırdan kurulan bir veritabanında `skill_chunks` boştur, dolayısıyla
+--    "kayboldu" iddiası yanlış olarak tetikleniyor ve TÜM zincir duruyordu.
+--    (`supabase/tests/calistir.sh` bu yüzden temiz makinede asla yeşile dönmüyordu.)
+--
+--    Doğru soru "marketing var mı" değil, **"ben mi sildim"**. Bu migration'ın
+--    işi business parçalarını silmek ve DİĞERLERİNE ZARAR VERMEMEK. Silinecek
+--    başka bir şey yoksa iddia edilecek bir şey de yoktur.
+--
+--    Bu yüzden ölçüm silmeden ÖNCE alınır, sonrasıyla karşılaştırılır.
 do $$
-declare n_business int; n_toplam int; n_kapi int; n_motor int;
+declare
+  n_business int; n_toplam int; n_kapi int; n_motor int;
+  once_marketing int; once_bd int; simdi_marketing int; simdi_bd int;
 begin
+  select marketing, business_disi into once_marketing, once_bd from _0064_once;
+  select count(*) filter (where engine = 'marketing'),
+         count(*) filter (where engine <> 'business')
+    into simdi_marketing, simdi_bd
+    from skill_chunks;
+
+  -- (1) uydurma motordan eser kalmamalı
   select count(*) into n_business from skill_chunks where engine = 'business';
   if n_business > 0 then
     raise exception '0064 BAŞARISIZ — hâlâ % adet business parçası var', n_business;
   end if;
 
-  select count(*), count(*) filter (where kind = 'gate'), count(distinct engine)
-    into n_toplam, n_kapi, n_motor
-    from skill_chunks where version_id = skill_aktif_surum();
-
-  if n_toplam = 0 then
-    raise exception '0064 BAŞARISIZ — aktif beyin boşaldı';
+  -- (2) ⭐ ASIL İDDİA: business DIŞINDAKİ hiçbir parçaya dokunulmamalı.
+  --     "marketing var mı" değil — "ben mi eksilttim". Taze kurulumda ikisi de
+  --     0'dır ve iddia yine geçerlidir (0 = 0).
+  if simdi_bd <> once_bd then
+    raise exception '0064 BAŞARISIZ — yan hasar: business dışı parça % iken % oldu', once_bd, simdi_bd;
+  end if;
+  if simdi_marketing <> once_marketing then
+    raise exception '0064 BAŞARISIZ — strategic-marketing parçası % iken % oldu', once_marketing, simdi_marketing;
   end if;
 
-  -- iki gerçek motor da hâlâ SORGULANABİLİYOR mu? (silme yan hasar yapmadı mı)
-  if (select count(*) from skill_kapi('offer','3.9')) = 0 then
-    raise exception '0064 BAŞARISIZ — ai-automation kapısı sorgulanamıyor';
-  end if;
-  if (select count(*) from skill_chunks
-       where version_id = skill_aktif_surum() and engine = 'marketing') = 0 then
-    raise exception '0064 BAŞARISIZ — strategic-marketing parçaları kayboldu';
+  -- (3) aktif beyin hâlâ SORGULANABİLİYOR mu? (yalnız yüklüyse anlamlı)
+  if skill_aktif_surum() is not null then
+    select count(*), count(*) filter (where kind = 'gate'), count(distinct engine)
+      into n_toplam, n_kapi, n_motor
+      from skill_chunks where version_id = skill_aktif_surum();
+    if n_toplam > 0 and (select count(*) from skill_kapi('offer','3.9')) = 0 then
+      raise exception '0064 BAŞARISIZ — ai-automation kapısı sorgulanamıyor';
+    end if;
   end if;
 
-  raise notice '0064 ✅ business=0 · aktif beyin: % parça · % kapı · % motor dalı',
-    n_toplam, n_kapi, n_motor;
+  raise notice '0064 ✅ business=0 · yan hasar yok (business dışı % parça, marketing %) · aktif beyin: % parça / % kapı / % motor',
+    simdi_bd, simdi_marketing, coalesce(n_toplam,0), coalesce(n_kapi,0), coalesce(n_motor,0);
 end $$;
+
+drop table if exists _0064_once;
