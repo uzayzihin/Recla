@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>index.ts sözdizimi kontrolü</title></head>
+<body><pre id="out">yükleniyor…</pre>
+<script type="module">
+const out = document.getElementById("out");
+try {
+  const ts = (await import("https://esm.sh/typescript@5.6.2")).default;
+  const src = await (await fetch("../supabase/functions/claude-proxy/index.ts?v=" + Date.now(), { cache: "no-store" })).text();
+  const res = ts.transpileModule(src, {
+    reportDiagnostics: true,
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+  });
+  const sf = ts.createSourceFile("index.ts", src, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TS);
+  const diags = res.diagnostics ?? [];
+  if (!diags.length) {
+    out.textContent = `PARSE OK — ${src.length} karakter, 0 sözdizimi hatası`;
+  } else {
+    out.textContent = diags.slice(0, 20).map((d) => {
+      const p = d.start != null ? sf.getLineAndCharacterOfPosition(d.start) : null;
+      return `${p ? `satır ${p.line + 1}:${p.character + 1}` : "?"} — ${ts.flattenDiagnosticMessageText(d.messageText, "\n")}`;
+    }).join("\n");
+  }
+  // audit.js'i de kontrol et
+  const js = await (await fetch("../supabase/functions/claude-proxy/audit.js?v=" + Date.now(), { cache: "no-store" })).text();
+  const res2 = ts.transpileModule(js, { reportDiagnostics: true, compilerOptions: { target: ts.ScriptTarget.ES2022, allowJs: true } });
+  out.textContent += `\naudit.js: ${(res2.diagnostics ?? []).length === 0 ? "PARSE OK" : JSON.stringify(res2.diagnostics.map((d) => d.messageText))}`;
+} catch (e) {
+  out.textContent = "KONTROL ÇALIŞTIRILAMADI: " + (e && e.message || e);
+}
+</script>
+</body>
+</html>

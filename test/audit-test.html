@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>recla_audit_site — kabul testi koşumu</title>
+<style>
+  body { font: 14px/1.5 -apple-system, sans-serif; margin: 24px; max-width: 900px; }
+  .gecti { color: #0a7d33; } .kaldi { color: #c22; font-weight: 700; }
+  pre { background: #f5f5f5; padding: 12px; overflow-x: auto; }
+  li { margin: 2px 0; }
+</style>
+</head>
+<body>
+<h1>recla_audit_site — fixture testleri</h1>
+<p>Eşleme: <b>K1</b> denetim yazımdan önce (kapı) · <b>K2</b> ölü sayfa koruması ·
+<b>K3</b> bulgu doğrulanabilir · <b>K4</b> gömülü güç bulunuyor.</p>
+<ul id="liste"></ul>
+<pre id="ozet">çalışıyor…</pre>
+<script type="module">
+import {
+  auditHtml, auditSite, gateCheck, buildDraftAuditBlock, renderAuditReport,
+  extractTelLinks, GATE_OK_STATUSES,
+} from "../supabase/functions/claude-proxy/audit.js";
+
+const sonuc = [];
+function test(ad, fn) { return Promise.resolve().then(fn).then(
+  () => sonuc.push({ ad, ok: true }),
+  (e) => sonuc.push({ ad, ok: false, hata: String(e && e.message || e) }),
+); }
+function assert(kosul, msj) { if (!kosul) throw new Error(msj); }
+
+// ---- ortak dolgu: gövde >= 200 karakter olsun (unmeasurable'a düşmesin)
+const DOLGU = `<p>İstanbul genelinde profesyonel hizmet veriyoruz. Ekibimiz her projede
+keşif, planlama ve uygulama adımlarını sizinle birlikte yürütür. Müşterilerimizin
+memnuniyeti bizim için önceliklidir ve her işin arkasında dururuz. Detaylı bilgi
+için bizi arayabilir ya da iletişim formunu doldurabilirsiniz.</p>`;
+const YIL = 2026;
+
+const F = {
+  telUyusmaz: `<html><head><title>Test Firma</title></head><body>
+    <a href="tel:+902121112233">0532 179 17 40</a>${DOLGU}</body></html>`,
+  telUyumlu: `<html><head><title>Test Firma</title></head><body>
+    <a href="tel:+905321791740">0532 179 17 40</a>${DOLGU}</body></html>`,
+  telCokNumara: `<html><head><title>Test Firma</title></head><body>
+    <a href="tel:+905321791740">0212 555 44 33 / 0532 179 17 40</a>${DOLGU}</body></html>`,
+  telTiklanamaz: `<html><head><title>Test Firma</title></head><body>
+    <p>Bize ulaşın: 0539 955 63 73</p>${DOLGU}</body></html>`,
+  baslikUzun: `<html><head><title>Car Detailing Istanbul — Profesyonel Oto Kuaför ve Seramik Kaplama Merkezi X10</title></head><body>${DOLGU}${DOLGU}</body></html>`,
+  ogTam: `<html><head><title>Kısa Başlık</title>
+    <meta property="og:title" content="t"><meta property="og:description" content="d">
+    <meta property="og:image" content="i"><meta name="description" content="açıklama">
+    </head><body><h1>Ana Başlık</h1><a href="https://wa.me/905321791740">WA</a>
+    <a href="tel:+905321791740">0532 179 17 40</a><p>© ${YIL}</p>${DOLGU}</body></html>`,
+  tekrar: (() => {
+    const p = `<p>Uzman ekibimizle yılların deneyimini birleştirerek size en kaliteli hizmeti sunuyoruz ve memnuniyet garantisi veriyoruz.</p>`;
+    return `<html><head><title>Test</title></head><body>${p}${p}${p}${p}${DOLGU}</body></html>`;
+  })(),
+  sablonArtigi: `<html><head><title>X10</title></head><body>
+    <p>Add your promotional text here and edit this section.</p>${DOLGU}</body></html>`,
+  bayatYil: `<html><head><title>Test</title></head><body>${DOLGU}<p>© 2024 Tüm hakları saklıdır</p></body></html>`,
+  gomuluGuc: `<html><head><title>Ata Detail</title></head><body>${DOLGU}
+    <footer><ul><li>Madico ve Lacuna ürünlerinin yetkili distribütörü</li>
+    <li>2008'den beri hizmetinizdeyiz — 17 yıllık tecrübe</li>
+    <li>Tescilli markamız ve TSE yetki belgesi ile çalışıyoruz</li>
+    <li>Ücretsiz keşif hizmeti</li></ul></footer></body></html>`,
+  parked: `<html><head><title>domain</title></head><body>
+    <p>Bu alan adı satılıktır. Satın almak için teklif verin.</p>${DOLGU}</body></html>`,
+  kisaSPA: `<html><head><title>App</title><meta property="og:title" content="x"></head>
+    <body><div id="app"></div></body></html>`,
+};
+
+// ---------------------------------------------------------------- K2: ölü sayfa
+await test("K2 · park sayfası → status=parked, SIFIR bulgu", () => {
+  const r = auditHtml(F.parked, { nowYear: YIL });
+  assert(r.status === "parked", "status: " + r.status);
+  assert(r.findings.length === 0, "park sayfasından bulgu üretildi: " + JSON.stringify(r.findings));
+});
+await test("K2 · kısa gövde (SPA) → unmeasurable, SIFIR bulgu (og eksik DENMEZ)", () => {
+  const r = auditHtml(F.kisaSPA, { nowYear: YIL });
+  assert(r.status === "unmeasurable", "status: " + r.status);
+  assert(r.findings.length === 0, "ölçülemeyen sayfadan bulgu üretildi");
+});
+await test("K2 · HTTP 404 → http_error, SIFIR bulgu", async () => {
+  const r = await auditSite("https://ornek-yok.com", { fetchImpl: async () => new Response("Not Found", { status: 404 }) });
+  assert(r.status === "http_error" && r.httpStatus === 404, "status: " + r.status);
+  assert(r.findings.length === 0, "hata sayfasından bulgu üretildi");
+});
+await test("K2 · ağ hatası (DNS) → unreachable, SIFIR bulgu", async () => {
+  const r = await auditSite("https://cozulmeyen-alan.com", { fetchImpl: async () => { throw new Error("dns fail"); } });
+  assert(r.status === "unreachable", "status: " + r.status);
+  assert(r.findings.length === 0, "ulaşılamayan siteden bulgu üretildi");
+});
+await test("K2 · iç ağ adresi reddedilir (SSRF)", async () => {
+  const r = await auditSite("http://169.254.169.254/meta", { fetchImpl: async () => new Response("x") });
+  assert(r.status === "unreachable", "iç ağ adresi fetch edildi!");
+});
+await test("K2 · rapor, ölçülemeyen site için 'MESAJ ÜRETİLMEZ' der", async () => {
+  const r = await auditSite("https://x.com", { fetchImpl: async () => { throw new Error("timeout"); } });
+  const rapor = renderAuditReport([{ leadId: "L1", businessName: "Test", audit: r }]);
+  assert(rapor.includes("MESAJ ÜRETİLMEZ"), "rapor: " + rapor);
+});
+
+// ------------------------------------------------------------- K3: doğrulanabilir
+await test("K3 · tel href ≠ görünen → tel_uyusmaz, kanıt iki numarayı da içerir", () => {
+  const r = auditHtml(F.telUyusmaz, { nowYear: YIL });
+  const f = r.findings.find((x) => x.type === "tel_uyusmaz");
+  assert(f, "tel_uyusmaz yok: " + JSON.stringify(r.findings.map((x) => x.type)));
+  assert(f.kanit.includes("0532 179 17 40") && f.kanit.includes("+902121112233"), "kanıt eksik: " + f.kanit);
+});
+await test("K3 · tel href = görünen → uyuşmazlık YOK (yanlış pozitif koruması)", () => {
+  const r = auditHtml(F.telUyumlu, { nowYear: YIL });
+  assert(!r.findings.some((x) => x.type === "tel_uyusmaz"), "yanlış pozitif!");
+});
+await test("K3 · görünen metinde İKİ numara, biri eşleşiyor → uyuşmazlık YOK", () => {
+  const tels = extractTelLinks(F.telCokNumara);
+  assert(tels.length === 1 && tels[0].uyusmaz === false, JSON.stringify(tels));
+});
+await test("K3 · tel linki hiç yok + metinde numara → tel_tiklanamaz", () => {
+  const r = auditHtml(F.telTiklanamaz, { nowYear: YIL });
+  const f = r.findings.find((x) => x.type === "tel_tiklanamaz");
+  assert(f, "tel_tiklanamaz yok");
+  assert(f.kanit.includes("0539 955 63 73"), "kanıt numarayı içermiyor: " + f.kanit);
+});
+await test("K3 · 88 karakterlik başlık → baslik_uzun, kanıtta metin + uzunluk", () => {
+  const r = auditHtml(F.baslikUzun, { nowYear: YIL });
+  const f = r.findings.find((x) => x.type === "baslik_uzun");
+  assert(f, "baslik_uzun yok");
+  assert(f.veri.uzunluk > 65 && f.kanit.includes(String(f.veri.uzunluk)), "kanıt: " + f.kanit);
+});
+await test("K3 · og etiketi yok → og_eksik üçünü de sayar", () => {
+  const r = auditHtml(F.telUyumlu, { nowYear: YIL });
+  const f = r.findings.find((x) => x.type === "og_eksik");
+  assert(f && f.veri.eksik.length === 3, JSON.stringify(f));
+});
+await test("K3 · aynı metin 4× → metin_tekrari kez=4 + örnek metin", () => {
+  const r = auditHtml(F.tekrar, { nowYear: YIL });
+  const f = r.findings.find((x) => x.type === "metin_tekrari");
+  assert(f && f.veri.kez === 4, JSON.stringify(f && f.veri));
+  assert(f.kanit.includes("Uzman ekibimizle"), "örnek metin kanıtta yok");
+});
+await test("K3 · şablon artığı ('Add your promotional text') → 🔴🔴", () => {
+  const r = auditHtml(F.sablonArtigi, { nowYear: YIL });
+  const f = r.findings.find((x) => x.type === "sablon_artigi");
+  assert(f && f.seviye === "🔴🔴", JSON.stringify(f));
+});
+await test("K3 · © 2024, yıl 2026 → bayat_yil", () => {
+  const r = auditHtml(F.bayatYil, { nowYear: YIL });
+  assert(r.findings.some((x) => x.type === "bayat_yil"), JSON.stringify(r.findings.map((x) => x.type)));
+});
+await test("K3 · TEMİZ site → SIFIR bulgu (eleme işlevi — Motonomy dersi)", () => {
+  const r = auditHtml(F.ogTam, { nowYear: YIL });
+  assert(r.status === "ok", "status: " + r.status);
+  assert(r.findings.length === 0, "temiz sitede bulgu: " + JSON.stringify(r.findings.map((x) => x.type)));
+});
+await test("K3 · sitesi olmayan lead → no_website + 'site yok' bulgusu", async () => {
+  const r = await auditSite(null);
+  assert(r.status === "no_website" && r.findings[0].type === "site_yok", JSON.stringify(r.status));
+});
+
+// ---------------------------------------------------------------- K4: gömülü güç
+await test("K4 · footer'daki distribütörlük/yıllar/tescil/belge adayları birebir alıntıyla döner", () => {
+  const r = auditHtml(F.gomuluGuc, { nowYear: YIL });
+  const etiketler = r.strengths.map((s) => s.etiket);
+  for (const bekle of ["Distribütörlük", "Yılların birikimi", "Tescilli marka", "Düşük taahhütlü giriş"]) {
+    assert(etiketler.includes(bekle), `eksik güç adayı: ${bekle} — bulunanlar: ${etiketler.join(", ")}`);
+  }
+  const d = r.strengths.find((s) => s.etiket === "Distribütörlük");
+  assert(d.alinti.includes("Madico"), "alıntı site cümlesini taşımıyor: " + d.alinti);
+});
+await test("K4 · anahtar kelimesiz metin → güç adayı YOK (uydurma koruması)", () => {
+  const r = auditHtml(F.telUyumlu, { nowYear: YIL });
+  assert(r.strengths.length === 0, "aday uyduruldu: " + JSON.stringify(r.strengths));
+});
+await test("K4 · draft bloğu gücü arızadan ÖNCE ve alıntıyla verir", () => {
+  const a = auditHtml(F.gomuluGuc, { nowYear: YIL });
+  const blok = buildDraftAuditBlock({ status: "ok", findings: a.findings, strengths: a.strengths, url: "https://x.com", fetched_at: "2026-08-04T00:00:00Z" });
+  assert(blok && blok.includes("GÖMÜLÜ GÜÇ ADAYLARI") && blok.includes("Madico"), "blok: " + blok);
+  assert(blok.includes("Önce güç, sonra TEK arıza"), "sıra kuralı blokta yok");
+});
+
+// --------------------------------------------------------------------- K1: kapı
+await test("K1 · denetim kaydı YOK → kapı KAPALI", () => {
+  const g = gateCheck(null, { nowMs: Date.parse("2026-08-04T12:00:00Z") });
+  assert(g.gecer === false && g.sebep.includes("recla_audit_site"), JSON.stringify(g));
+});
+await test("K1 · taze 'ok' kaydı → kapı AÇIK", () => {
+  const g = gateCheck({ status: "ok", fetched_at: "2026-08-03T12:00:00Z" }, { nowMs: Date.parse("2026-08-04T12:00:00Z") });
+  assert(g.gecer === true, JSON.stringify(g));
+});
+await test("K1 · 8 günlük bayat kayıt → kapı KAPALI", () => {
+  const g = gateCheck({ status: "ok", fetched_at: "2026-07-27T00:00:00Z" }, { nowMs: Date.parse("2026-08-04T12:00:00Z") });
+  assert(g.gecer === false && g.sebep.includes("bayat"), JSON.stringify(g));
+});
+await test("K1+K2 · taze ama 'unmeasurable' kayıt → kapı KAPALI (ölçemedim ≠ geç)", () => {
+  const g = gateCheck({ status: "unmeasurable", fetched_at: "2026-08-04T00:00:00Z" }, { nowMs: Date.parse("2026-08-04T12:00:00Z") });
+  assert(g.gecer === false, JSON.stringify(g));
+});
+await test("K1 · taze 'no_website' → kapı AÇIK (site olmaması kendisi bulgudur)", () => {
+  const g = gateCheck({ status: "no_website", fetched_at: "2026-08-04T00:00:00Z" }, { nowMs: Date.parse("2026-08-04T12:00:00Z") });
+  assert(g.gecer === true, JSON.stringify(g));
+});
+await test("K1 · kapıdan geçmemiş kayda draft bloğu ÜRETİLMEZ (null)", () => {
+  assert(buildDraftAuditBlock({ status: "unreachable", findings: [], strengths: [] }) === null, "blok üretildi!");
+  assert(buildDraftAuditBlock(null) === null, "null kayda blok üretildi!");
+});
+
+// ----------------------------------------------------------------------- özet
+const gecen = sonuc.filter((s) => s.ok).length;
+const ul = document.getElementById("liste");
+for (const s of sonuc) {
+  const li = document.createElement("li");
+  li.className = s.ok ? "gecti" : "kaldi";
+  li.textContent = (s.ok ? "✅ " : "❌ ") + s.ad + (s.hata ? " — " + s.hata : "");
+  ul.appendChild(li);
+}
+const ozet = `SONUÇ: ${gecen}/${sonuc.length} geçti` +
+  (gecen === sonuc.length ? " — HEPSİ GEÇTİ" : "\nKALANLAR:\n" +
+    sonuc.filter((s) => !s.ok).map((s) => `- ${s.ad}: ${s.hata}`).join("\n"));
+document.getElementById("ozet").textContent = ozet;
+window.__SONUC = { toplam: sonuc.length, gecen, detay: sonuc };
+</script>
+</body>
+</html>

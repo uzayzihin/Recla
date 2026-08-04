@@ -29,6 +29,17 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 // Motor köprüsü — kurallar `skill_chunks` tablosundan okunur, koda gömülmez.
 import { motorBlogu } from "./motor-kopru.ts";
 import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.65.0";
+// Denetim çekirdeği — lead sitesi denetimi + draft kapısı (implementation_audit_tool.md).
+import {
+  AUDIT_MAX_AGE_DAYS,
+  AUDIT_MAX_BATCH,
+  AUDIT_POOL,
+  auditSite,
+  buildDraftAuditBlock,
+  gateCheck,
+  renderAuditReport,
+  runPool,
+} from "./audit.js";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -818,6 +829,11 @@ SEKTÖRDEN BAĞIMSIZSIN: Sende ezberli "tavukçu maili", "kuaför maili", "e-tic
 
 SIKICA YASAK: "hocam/usta/abi/kanka/dostum/kardeş" · "Sayın Müşterimiz" · "%X indirim" · "kaçırmayın" · CAPS LOCK · "AI/yapay zeka/robot/otomasyon/platform" · "ürünümüz/hizmetimiz/çözüm sunuyoruz/değer katıyoruz" (ürünün adını + somut faydayı kullan) · şablon çevirisi (Google Translate kokan cümleler).
 
+DENETİM ZORUNLULUĞU (v-audit — iki zorunlu alan): Kullanıcı mesajında "SİTE DENETİMİ" bloğu varsa:
+1. GÖMÜLÜ GÜÇ: bloktaki güç adaylarından birini mesajın BAŞINDA teslim et — sitedeki cümleye sadık kal ("Sitenizin altında ... yazıyor, bu güçlü bir kanıt" gibi). Güç, arızadan ÖNCE söylenir; sadece arıza sayan mesaj saldırgan olur, önce gücü teslim eden danışman olur.
+2. DOĞRULANABİLİR TEK OLGU: bloktaki BİRİNCİL arızayı, alıcının 10 saniyede kendi telefonuyla test edebileceği dille yaz ("üstteki numaraya basın, başka yer arıyor" netliğinde). Mesajda EN FAZLA BİR arıza — liste yasak.
+Blokta OLMAYAN site iddiası kurmak YASAK. Blok yoksa site hakkında hiçbir iddia yazma; spesifik gözlemi lead'in Places verisinden (rating, yorum, site var/yok) al.
+
 ŞİMDİ — owner context + lead bilgisini al, tonu seç (samimi/profesyonel/ısrarcı değil/resmi), lead'in kendi verisinden spesifik gözlemle başla, DNA'daki proof + fiyat + itiraz cevabından uygun olanı ör, somut CTA ile bitir. Sadece mesajı döndür, ek açıklama yok.`;
 
 const scoreSystem = `Sen Recla'sın. Aşağıdaki lead'i kullanıcının ICP'sine ve sattığı pakete göre 0-100 arası skorla.
@@ -1340,6 +1356,19 @@ const reclaTools: any[] = [
     },
   },
   {
+    name: "recla_audit_site",
+    description:
+      "Lead'lerin web sitelerini DENETLER — mesaj yazılmadan önce ZORUNLU adım. Döndürdükleri: (1) doğrulanabilir arızalar KANITLA (tel: linki görünen numarayla uyuşmuyor mu, og etiketleri eksik mi, başlık >65 karakter mi, aynı metin 3+ kez tekrar mı, şablon artığı var mı), (2) GÖMÜLÜ GÜÇ adayları (footer/alt menüdeki distribütörlük, kaç yıllık, kendi markası, yetki belgesi — birebir alıntıyla). Sitesi olmayan lead'de 'site yok' bulgusu döner. Site ulaşılamaz/ölçülemezse bulgu ÜRETMEZ ve o lead'e mesaj üretilmez (ölçemedim ≠ arıza yok). recla_send_batch denetimsiz lead'i draft'lamaz — bu aracı recla_search_leads'ten hemen sonra, send_batch'ten ÖNCE çağır. Tek çağrıda 10 lead'e kadar paralel denetler.",
+    input_schema: {
+      type: "object",
+      properties: {
+        lead_ids: { type: "array", items: { type: "string" }, description: "Denetlenecek lead UUID'leri (1-10)" },
+        force: { type: "boolean", description: "True ise taze kayıt olsa bile yeniden denetle", default: false },
+      },
+      required: ["lead_ids"],
+    },
+  },
+  {
     name: "recla_get_leads",
     description: "Kullanıcının lead havuzundan filtreli liste döndürür. Filtre yoksa en yüksek skorlu 20'yi verir. v394: email + business_name filter destekli (spesifik lead aramak için ILIKE partial match). Kullanıcı 'yusuf@x.com maili olan lead' derse email filter'ı kullan; 'Test Kuaför adlı lead' derse business_name filter.",
     input_schema: {
@@ -1844,9 +1873,52 @@ async function executeReclaTool(
         }
 
         return {
-          content: `Tarama tamamlandı: "${textQuery}" için ${places.length} ham sonuç, ${rows.length - filteredRows.length > 0 ? `${rows.length - filteredRows.length} filtre eledi, ` : ""}${sorted.length} lead satışa hazır (skor ≥${minSalesScore}).${droppedNote}\n\nEn yüksek 5 kalifiye:\n${top}${enrichSummary}\n\n👉 SONRAKİ ADIM (kullanıcıya sormadan ÇAĞIR):\nrecla_send_batch({"channel": "email", "lead_ids": ${JSON.stringify(top5MailReady.length > 0 ? top5MailReady : top5Ids)}})\nDraft kuyruğa düşer, kullanıcı onaylar.`,
+          content: `Tarama tamamlandı: "${textQuery}" için ${places.length} ham sonuç, ${rows.length - filteredRows.length > 0 ? `${rows.length - filteredRows.length} filtre eledi, ` : ""}${sorted.length} lead satışa hazır (skor ≥${minSalesScore}).${droppedNote}\n\nEn yüksek 5 kalifiye:\n${top}${enrichSummary}\n\n👉 SONRAKİ ADIM (kullanıcıya sormadan ÇAĞIR):\nrecla_audit_site({"lead_ids": ${JSON.stringify(top5MailReady.length > 0 ? top5MailReady : top5Ids)}})\nSiteler denetlenir, doğrulanabilir arıza + gömülü güç döner. Denetimden geçenlere recla_send_batch ile draft hazırlanır — send_batch denetimsiz lead'i zaten draft'lamaz (kod kapısı).`,
           isError: false,
         };
+      }
+      case "recla_audit_site": {
+        // v-audit: lead sitelerini denetler + site_audits'e yazar. Ölçülemeyen
+        // site için bulgu ÜRETMEZ (ölçemedim ≠ arıza yok — sablonlar/20 dersi).
+        const idsRaw: string[] = Array.isArray(input.lead_ids) ? (input.lead_ids as string[]) : [];
+        const ids = idsRaw.slice(0, AUDIT_MAX_BATCH);
+        if (!ids.length) return { content: "lead_ids boş — denetlenecek lead yok.", isError: true };
+        const { data: auditLeadRows } = await ctx.admin
+          .from("leads").select("id, business_name, website, phone")
+          .in("id", ids).eq("owner_id", ctx.owner.id);
+        const auditLeads = auditLeadRows ?? [];
+        if (!auditLeads.length) return { content: "Lead bulunamadı veya bu kullanıcıya ait değil.", isError: true };
+        const { data: existingAudits } = await ctx.admin
+          .from("site_audits").select("lead_id, status, fetched_at, findings, strengths, url, meta")
+          .in("lead_id", auditLeads.map((l: any) => l.id)).eq("owner_id", ctx.owner.id);
+        const freshAudits = new Map<string, any>();
+        for (const a of existingAudits ?? []) {
+          if (!input.force && gateCheck(a, {}).gecer) freshAudits.set(a.lead_id, a);
+        }
+        const auditResults = await runPool(auditLeads, AUDIT_POOL, async (lead: any) => {
+          if (freshAudits.has(lead.id)) {
+            const a = freshAudits.get(lead.id);
+            return {
+              leadId: lead.id, businessName: lead.business_name, cached: true,
+              audit: { ...a, findings: a.findings ?? [], strengths: a.strengths ?? [], meta: a.meta ?? {} },
+            };
+          }
+          const audit = await auditSite(lead.website, { leadPhone: lead.phone });
+          await ctx.admin.from("site_audits").upsert({
+            owner_id: ctx.owner.id, lead_id: lead.id,
+            url: audit.url, final_url: audit.finalUrl, status: audit.status,
+            http_status: audit.httpStatus, findings: audit.findings,
+            strengths: audit.strengths, meta: audit.meta,
+            fetched_at: new Date().toISOString(),
+          }, { onConflict: "owner_id,lead_id" });
+          return { leadId: lead.id, businessName: lead.business_name, cached: false, audit };
+        });
+        const cachedNote = auditResults.some((r: any) => r.cached)
+          ? `\n(Bazı lead'lerde ≤${AUDIT_MAX_AGE_DAYS} günlük taze kayıt vardı, yeniden denetlenmedi — force=true ile zorlanır.)` : "";
+        const droppedAudit = idsRaw.length - ids.length;
+        const dropNote = droppedAudit > 0
+          ? `\n(⚠️ Tek çağrı sınırı ${AUDIT_MAX_BATCH} lead — ${droppedAudit} lead denetlenmedi, ayrı çağrıyla denetle.)` : "";
+        return { content: renderAuditReport(auditResults) + cachedNote + dropNote, isError: false };
       }
       case "recla_get_leads": {
         // v394: email + business_name filter destegi + SELECT'e email/sales_score/updated_at eklendi.
@@ -2010,6 +2082,22 @@ async function executeReclaTool(
         if (!lead.email) {
           return {
             content: `${lead.business_name ?? "Lead"} için email adresi yok (leads.email boş). Önce lead'e email ekleyin veya başka kanal seçin.`,
+            isError: true,
+          };
+        }
+
+        // ⛔ v-audit KAPI (3. nokta) — doğrudan gönderim de denetimsiz OLMAZ.
+        // send_batch'ten farkı: içerik burada zaten yazılmış geliyor, denetim
+        // şimdi koşulsa bile bulgular metne giremez. Bu yüzden otomatik denetim
+        // YOK: taze kayıt şart, yoksa önce recla_audit_site + mesajı bulgularla
+        // yeniden yaz. Sandbox yolundan da ÖNCE — test modu kapıyı atlamasın.
+        const { data: sendAuditRow } = await ctx.admin
+          .from("site_audits").select("lead_id, status, fetched_at")
+          .eq("owner_id", ctx.owner.id).eq("lead_id", input.lead_id).maybeSingle();
+        const sendGate = gateCheck(sendAuditRow ?? null, {});
+        if (!sendGate.gecer) {
+          return {
+            content: `⛔ Mail gönderilmedi — ${sendGate.sebep}. Akış: önce recla_audit_site({"lead_ids":["${input.lead_id}"]}), sonra mesajı denetim bulgularıyla (önce gömülü güç, sonra TEK doğrulanabilir arıza) yazıp tekrar dene.`,
             isError: true,
           };
         }
@@ -2204,6 +2292,49 @@ async function executeReclaTool(
           }
         }
 
+        // ⛔ v-audit KAPI (kod, prompt değil): denetimsiz lead draft ALAMAZ.
+        // Taze kaydı (≤AUDIT_MAX_AGE_DAYS gün) olmayan lead burada denetlenir;
+        // ölçülemeyen siteye mesaj üretilmez (RECLA-KABUL-TESTI madde 1-2).
+        const gateLeadIds = (input.lead_ids as string[]) ?? [];
+        const { data: gateLeadRows } = await ctx.admin
+          .from("leads").select("id, business_name, website, phone")
+          .in("id", gateLeadIds).eq("owner_id", ctx.owner.id);
+        const gateLeads = gateLeadRows ?? [];
+        const { data: gateAuditRows } = await ctx.admin
+          .from("site_audits").select("lead_id, status, fetched_at, findings, strengths, url, meta")
+          .in("lead_id", gateLeadIds).eq("owner_id", ctx.owner.id);
+        const auditByLead = new Map<string, any>();
+        for (const a of gateAuditRows ?? []) auditByLead.set(a.lead_id, a);
+        const needsAudit = gateLeads.filter((l: any) => !gateCheck(auditByLead.get(l.id) ?? null, {}).gecer);
+        if (needsAudit.length > 0) {
+          const newAudits = await runPool(needsAudit, AUDIT_POOL, async (lead: any) => {
+            const audit = await auditSite(lead.website, { leadPhone: lead.phone });
+            const row = {
+              owner_id: ctx.owner.id, lead_id: lead.id,
+              url: audit.url, final_url: audit.finalUrl, status: audit.status,
+              http_status: audit.httpStatus, findings: audit.findings,
+              strengths: audit.strengths, meta: audit.meta,
+              fetched_at: new Date().toISOString(),
+            };
+            await ctx.admin.from("site_audits").upsert(row, { onConflict: "owner_id,lead_id" });
+            return row;
+          });
+          for (const row of newAudits) auditByLead.set((row as any).lead_id, row);
+        }
+        const auditSkipped: string[] = [];
+        const auditPassIds = new Set<string>();
+        for (const l of gateLeads) {
+          const g = gateCheck(auditByLead.get(l.id) ?? null, {});
+          if (g.gecer) auditPassIds.add(l.id);
+          else auditSkipped.push(`${l.business_name ?? l.id}: ${g.sebep}`);
+        }
+        if (auditPassIds.size === 0) {
+          return {
+            content: `⛔ Batch oluşturulmadı — hiçbir lead denetim kapısından geçemedi.\n${auditSkipped.map((s) => "· " + s).join("\n")}\n\nKural: denetlenemeyen siteye mesaj üretilmez (ölçemedim ≠ arıza yok). Siteleri tarayıcıda elle kontrol edin ya da başka lead deneyin.`,
+            isError: true,
+          };
+        }
+
         const { data: batch, error: bErr } = await ctx.admin.from("batches").insert({
           owner_id: ctx.owner.id,
           system_id: (ctx.owner as any)?.meta?.active_system_id || null,
@@ -2213,7 +2344,7 @@ async function executeReclaTool(
         }).select().single();
         if (bErr) return { content: bErr.message, isError: true };
         await ctx.admin.from("batch_leads").insert(
-          (input.lead_ids as string[]).map((id) => ({ batch_id: batch.id, lead_id: id })),
+          gateLeadIds.filter((id) => auditPassIds.has(id)).map((id) => ({ batch_id: batch.id, lead_id: id })),
         );
 
         // v388: Direct response email — profesyonel satış copy. Generic AI mail
@@ -2246,6 +2377,9 @@ Subject hariç gövde + PS toplam 80-130 kelime maks. Daha uzun = okunmaz = atla
 ━━ SEKTÖRDEN BAĞIMSIZSIN ━━
 Sende ezberli "tavukçu maili", "kuaför maili", "e-ticaret maili" gibi şablon YOK. Sektörü owner.package_summary (kullanıcının sattığı ürün) + lead.segment (lead'in sektörü) belirler — sen her komboyu okuyup ONA özel yazarsın. Aynı zamanda her lead için farklı yazarsın (rating, review sayısı, site var/yok, IG etkileşim, districte özel sinyal — bu ham verilerden bir tanesini paragraf 1'in açılış cümlesine mutlaka koy; muğlak "İstanbul'da" gibi başlangıç YOK).
 
+━━ DENETİM ZORUNLULUĞU (v-audit — iki zorunlu alan) ━━
+Kullanıcı mesajında "SİTE DENETİMİ" bloğu varsa: (1) paragraf 1'deki spesifik gözlem = bloktaki BİRİNCİL arıza, alıcının 10 saniyede test edebileceği dille ("sitenizdeki numaraya basınca ... aranıyor" netliğinde) — EN FAZLA BİR arıza; (2) bloktaki GÖMÜLÜ GÜÇ adaylarından biri arızadan ÖNCE teslim edilir ("Sitenizin altında ... yazıyor — güçlü bir kanıt, ama görünmüyor" kalıbı). Blokta OLMAYAN site iddiası YASAK; blok yoksa site hakkında iddia kurma, gözlemi Places verisinden al.
+
 ━━ ŞİMDİ ━━
 owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabından uygun olanı ör, yukarıdaki YAPI (Subject → P1 → P2 → P3 → PS) ile mail yaz. Sadece mail metnini döndür (Subject: ile başlat). Açıklama, başlık, yorum YOK.`;
         const draftSys = channelType === "email" ? emailDraftSystem : draftSystem;
@@ -2253,8 +2387,9 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
           : channelType === "instagram" ? "Instagram DM" : "WhatsApp";
 
         const drafts: any[] = [];
-        const skipped: string[] = [];
+        const skipped: string[] = [...auditSkipped]; // kapıdan geçemeyenler + sebepleri
         for (const leadId of input.lead_ids as string[]) {
+          if (!auditPassIds.has(leadId)) continue; // sebep zaten skipped'te
           const { data: lead } = await ctx.admin
             .from("leads").select("*").eq("id", leadId).eq("owner_id", ctx.owner.id).maybeSingle();
           if (!lead) continue;
@@ -2262,10 +2397,17 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
             skipped.push(`${lead.business_name ?? leadId}: email yok`);
             continue;
           }
+          // v-audit: draft, denetim bloğu OLMADAN yazılamaz — kapının ikinci
+          // yarısı. Blok, doğrulanabilir arıza + gömülü güç alıntılarını taşır.
+          const auditBlock = buildDraftAuditBlock(auditByLead.get(leadId) ?? null);
+          if (!auditBlock) {
+            skipped.push(`${lead.business_name ?? leadId}: denetim bloğu üretilemedi — draft yazılmaz`);
+            continue;
+          }
           // v358: Recla Core ücretsiz akış — Gemini Free path öncelikli.
           // Anthropic'e fallback (key yoksa veya hata).
           const ownerBlk = ownerSystemBlock(ctx.owner);
-          const userPrompt = `Lead bilgisi: ${JSON.stringify(lead)}\nTon: ${ctx.owner.tone ?? "samimi"}\nGörev: ${channelLabel} açılış mesajı yaz.`;
+          const userPrompt = `Lead bilgisi: ${JSON.stringify(lead)}\n\n${auditBlock}\n\nTon: ${ctx.owner.tone ?? "samimi"}\nGörev: ${channelLabel} açılış mesajı yaz.`;
           let draft: string;
           if (GEMINI_API_KEY || ownerGeminiKey(ctx.owner)) {
             const gem = await geminiGenerate({
@@ -6569,10 +6711,37 @@ Deno.serve(async (req) => {
     if (path === "draft") {
       const { lead_id, tone } = body;
       if (!lead_id) return err("lead_id required");
-      const { owner, lead } = await getOwnerAndLead(authHeader, lead_id);
+      const { admin, owner, lead } = await getOwnerAndLead(authHeader, lead_id);
+      // ⛔ v-audit KAPI: taze denetim kaydı yoksa burada denetle; kapıdan
+      // geçmeyen siteye draft ÜRETİLMEZ (RECLA-KABUL-TESTI madde 1-2).
+      const { data: draftAuditRow } = await admin
+        .from("site_audits").select("lead_id, status, fetched_at, findings, strengths, url")
+        .eq("owner_id", owner.id).eq("lead_id", lead_id).maybeSingle();
+      let effAudit: any = draftAuditRow ?? null;
+      if (!gateCheck(effAudit, {}).gecer) {
+        const audit = await auditSite(lead.website, { leadPhone: lead.phone });
+        effAudit = {
+          lead_id, status: audit.status, fetched_at: new Date().toISOString(),
+          findings: audit.findings, strengths: audit.strengths, url: audit.url,
+        };
+        await admin.from("site_audits").upsert({
+          owner_id: owner.id, lead_id,
+          url: audit.url, final_url: audit.finalUrl, status: audit.status,
+          http_status: audit.httpStatus, findings: audit.findings,
+          strengths: audit.strengths, meta: audit.meta,
+          fetched_at: effAudit.fetched_at,
+        }, { onConflict: "owner_id,lead_id" });
+      }
+      const draftGate = gateCheck(effAudit, {});
+      if (!draftGate.gecer) {
+        return err(`Draft üretilmedi — ${draftGate.sebep}. Denetlenemeyen siteye mesaj yazılmaz (ölçemedim ≠ arıza yok).`, 412);
+      }
+      const auditBlock = buildDraftAuditBlock(effAudit);
+      if (!auditBlock) return err("Draft üretilmedi — denetim bloğu oluşturulamadı.", 412);
       const useTone = tone ?? owner.tone ?? "samimi";
       const userPrompt =
-        `Lead bilgisi: ${JSON.stringify(lead)}\n` +
+        `Lead bilgisi: ${JSON.stringify(lead)}\n\n` +
+        `${auditBlock}\n\n` +
         `Ton: ${useTone}\n` +
         `Görev: bu lead'e WhatsApp'tan ilk açılış mesajını yaz.`;
       const content = await callClaude({

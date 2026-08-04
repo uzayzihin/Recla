@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>recla_audit_site — gerçek site duman testi</title>
+<style>body{font:14px/1.5 -apple-system,sans-serif;margin:24px;max-width:960px}
+pre{background:#f5f5f5;padding:12px;white-space:pre-wrap}</style></head>
+<body>
+<h1>Gerçek site duman testi (deploy öncesi)</h1>
+<p>Siteler sablonlar/20'den — durumları 1-3 Ağustos'ta tarayıcıyla tespit edilmişti.
+Beklenti satır başında; gerçek sonuç araçtan geliyor. Proxy: <code>test/proxy.py</code> (port 8932).</p>
+<pre id="out">çalışıyor…</pre>
+<script type="module">
+import { auditSite, renderAuditReport } from "../supabase/functions/claude-proxy/audit.js";
+
+const proxyFetch = async (url, init) => {
+  const r = await fetch("http://localhost:8932/fetch?url=" + encodeURIComponent(url), { signal: init && init.signal });
+  const err = r.headers.get("X-Proxy-Error");
+  if (err) throw new Error(err);
+  const buf = await r.arrayBuffer();
+  return new Response(buf, {
+    status: Number(r.headers.get("X-Proxy-Status") || 200),
+    headers: { "content-type": r.headers.get("X-Proxy-Content-Type") || "" },
+  });
+};
+
+const SITES = [
+  { ad: "Motonomy Garage", url: "motonomygarage.com", beklenti: "ok + SIFIR/az bulgu (temiz model, eleme) + güç adayları (17 yıl vb.)" },
+  { ad: "Lider Class Garage", url: "liderclassgarage.com", beklenti: "unreachable (alan adı çözülmüyordu) — bulgu ÜRETİLMEMELİ" },
+  { ad: "Sağlam Çatı Yapı", url: "saglamcatiyapi.com", beklenti: "unreachable (SSL Privacy error) — bulgu ÜRETİLMEMELİ" },
+  { ad: "İstasyon Garage", url: "istasyongarage.com", beklenti: "http_error / parked / unmeasurable (hata sayfasıydı) — bulgu ÜRETİLMEMELİ" },
+];
+
+const out = [];
+const results = [];
+for (const s of SITES) {
+  const t0 = performance.now();
+  let a;
+  try {
+    a = await auditSite(s.url, { fetchImpl: proxyFetch });
+  } catch (e) {
+    a = { status: "HARNESS-HATASI", findings: [], strengths: [], meta: { hata: String(e && e.message || e) } };
+  }
+  const ms = Math.round(performance.now() - t0);
+  results.push({ leadId: s.url, businessName: s.ad, audit: a });
+  out.push(`━━ ${s.ad} (${s.url}) · ${ms}ms\n   BEKLENTİ: ${s.beklenti}\n   SONUÇ: status=${a.status} httpStatus=${a.httpStatus ?? "-"} bulgu=${a.findings.length} güç=${a.strengths.length}` +
+    (a.meta && a.meta.hata ? `\n   ağ notu: ${a.meta.hata}` : "") +
+    (a.findings.length ? "\n   " + a.findings.map((f) => `${f.seviye} ${f.type}: ${f.kanit}`).join("\n   ") : "") +
+    (a.strengths.length ? "\n   " + a.strengths.slice(0, 4).map((x) => `💎 [${x.etiket}·${x.yer}] "${x.alinti.slice(0, 90)}"`).join("\n   ") : ""));
+}
+out.push("\n══ ARAÇ RAPORU (modele dönen metin) ══\n" + renderAuditReport(results));
+document.getElementById("out").textContent = out.join("\n\n");
+window.__SMOKE = results;
+</script>
+</body>
+</html>
