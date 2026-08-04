@@ -2086,6 +2086,22 @@ async function executeReclaTool(
           };
         }
 
+        // ⛔ v-audit KAPI (3. nokta) — doğrudan gönderim de denetimsiz OLMAZ.
+        // send_batch'ten farkı: içerik burada zaten yazılmış geliyor, denetim
+        // şimdi koşulsa bile bulgular metne giremez. Bu yüzden otomatik denetim
+        // YOK: taze kayıt şart, yoksa önce recla_audit_site + mesajı bulgularla
+        // yeniden yaz. Sandbox yolundan da ÖNCE — test modu kapıyı atlamasın.
+        const { data: sendAuditRow } = await ctx.admin
+          .from("site_audits").select("lead_id, status, fetched_at")
+          .eq("owner_id", ctx.owner.id).eq("lead_id", input.lead_id).maybeSingle();
+        const sendGate = gateCheck(sendAuditRow ?? null, {});
+        if (!sendGate.gecer) {
+          return {
+            content: `⛔ Mail gönderilmedi — ${sendGate.sebep}. Akış: önce recla_audit_site({"lead_ids":["${input.lead_id}"]}), sonra mesajı denetim bulgularıyla (önce gömülü güç, sonra TEK doğrulanabilir arıza) yazıp tekrar dene.`,
+            isError: true,
+          };
+        }
+
         // SANDBOX guard: kullanıcı meta.sandbox_mode true ise gerçek send
         // tetiklenmez; messages tablosuna sandbox flag'li kayıt düşer + UI
         // "🧪 SANDBOX" badge gösterir.
