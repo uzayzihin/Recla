@@ -499,7 +499,7 @@ Kullanıcı "ateş et" deyince Reader Claud 9 `recla_*` tool'unu çağırarak me
 |---|---|---|---|
 | Supabase | Cloud (`ksbxeauuxzcwsccfjgpc`) | ✅ Project + migrations + secret hazır | EU region (Frankfurt) |
 | Anthropic Claude | API (Opus 4.7 + thinking + web search) | ✅ Key Supabase secret olarak set | Kullanıcının kişisel hesabı |
-| Vercel | recla.app hosting | ⚠️ Domain bağlı ama main boş → frontend canlı değil | Auto-deploy from main |
+| Vercel | recla.app hosting | ✅ CANLI — güncel main'i servis ediyor (9 Ağu 2026 doğrulandı: 1.014.760 bayt, v382 sürüm izleri ve başlık repo `index.html` ile birebir) | Auto-deploy from main |
 | GoDaddy + Cloudflare | DNS | ✅ recla.app delegated | infra/setup.md'de detay |
 | 360dialog | WhatsApp BSP | ❌ Başvurulmadı | v1 birincil kanal kararı |
 | n8n | Railway/Render | ❌ Host edilmedi | B-katmanı, sonraki tur |
