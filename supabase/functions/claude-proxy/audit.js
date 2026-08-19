@@ -498,8 +498,8 @@ export function buildDraftAuditBlock(auditRow) {
   const L = [`SİTE DENETİMİ (recla_audit_site · ${auditRow.fetched_at ?? ""} · ${auditRow.url ?? "site yok"}):`];
   L.push(`ADIM 1 — MESAJIN AÇILIŞI (önce bu gelir, arızadan ÖNCE):`);
   if (s.length) {
-    L.push(`GÖMÜLÜ GÜÇ ADAYLARI — birini seç, alıntıya sadık kal, ilk cümlede teslim et:`);
-    for (const x of s.slice(0, 3)) L.push(`- [${x.etiket}] "${x.alinti.slice(0, 140)}"`);
+    L.push(`GÖMÜLÜ GÜÇ ADAYLARI — birini seç ve ilk cümlede teslim et. Aşağıdakiler sitenin HAM metnidir: olguyu KENDİ cümlenle aktar, bu satırları birebir yapıştırma (yarım kalan alıntı amatör görünür). Tırnak kullanacaksan en fazla 3-5 kelime:`);
+    for (const x of s.slice(0, 3)) L.push(`- [${x.etiket}] ${x.alinti.slice(0, 140)}`);
   } else {
     L.push(`GÖMÜLÜ GÜÇ ADAYI YOK — güç uydurma; varsa Places verisinden (puan, yorum sayısı) güç teslim et.`);
   }

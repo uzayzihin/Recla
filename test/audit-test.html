@@ -17,10 +17,13 @@
 <ul id="liste"></ul>
 <pre id="ozet">çalışıyor…</pre>
 <script type="module">
-import {
+// Dinamik import + sürüm damgası: statik import ES modül önbelleğine takılıyor
+// ve düzeltilmiş audit.js yerine bayat kopya test ediliyordu (yanlış kırmızı /
+// daha kötüsü yanlış yeşil). Her koşum taze dosyayı okur.
+const {
   auditHtml, auditSite, gateCheck, buildDraftAuditBlock, renderAuditReport,
   extractTelLinks, GATE_OK_STATUSES,
-} from "../supabase/functions/claude-proxy/audit.js";
+} = await import("../supabase/functions/claude-proxy/audit.js?v=" + Date.now());
 
 const sonuc = [];
 function test(ad, fn) { return Promise.resolve().then(fn).then(
@@ -186,6 +189,12 @@ await test("K4 · blokta GÜÇ bölümü ARIZA bölümünden ÖNCE gelir (metin 
   const arizaIdx = blok.indexOf("DOĞRULANABİLİR ARIZA");
   assert(gucIdx > -1 && arizaIdx > -1, "iki bölüm de yok");
   assert(gucIdx < arizaIdx, `SIRA TERS: güç ${gucIdx}, arıza ${arizaIdx}`);
+});
+await test("K4 · blok, ham alıntının birebir yapıştırılmasını yasaklar", () => {
+  const a = auditHtml(F.gomuluGuc, { nowYear: YIL });
+  const blok = buildDraftAuditBlock({ status: "ok", findings: [], strengths: a.strengths, url: "x", fetched_at: "z" });
+  assert(blok.includes("birebir yapıştırma"), "birebir yapıştırma yasağı blokta yok");
+  assert(blok.includes("KENDİ cümlenle"), "kendi cümlenle aktarma talimatı yok");
 });
 await test("K4 · güç alıntısı kelime ortasından BAŞLAMAZ (kırık malzeme koruması)", () => {
   const html = `<html><head><title>T</title></head><body>${DOLGU}
