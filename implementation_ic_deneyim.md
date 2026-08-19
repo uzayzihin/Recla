@@ -1,0 +1,134 @@
+# implementation_ic_deneyim.md — recla.app ürün içi deneyim
+
+> **Neden bu dosya var:** 19 Ağustos 2026'da kullanıcı sırayı düzeltti —
+> *"önce recla.app'e giren adamı strategic-marketlemeliyiz, sonra dışarıyı."*
+> `strategic-marketing` motorunun **§1 DAL 0**'ı aynı sonucu veriyor:
+> kısıt pazarlama değil, **teslimat kırık** → *"daha çok lead zararı büyütür."*
+>
+> Kardeş dosya: `implementation_audit_tool.md` (recla_audit_site + kapı).
+
+---
+
+## 1. TEŞHİS — §0 taban metrikler `[KANIT]`
+
+RLS bypass sorgusuyla (dashboard, postgres rolü) ölçüldü:
+
+| owner | kayıt | sohbet | lead | giden mesaj | bağlı kanal |
+|---|---|---|---|---|---|
+| aa531e1f | 17 May | 0 | 0 | 0 | 1 |
+| c26b44a5 | 17 May | 0 | 0 | 0 | 0 |
+| 8dd40c16 | 1 Haz | 0 | 0 | 0 | 0 |
+| adb79079 | 2 Haz | 5* | 0 | 0 | 1 |
+
+\* o 5 mesaj 19 Ağu'da yapılan kapı testine ait. **Üç ayda dört kayıt, sıfır kullanım.**
+
+Dört owner'ın da adı "Recla" — dış kullanıcı `[KANIT]` **sıfır**.
+Belgelenmiş gerçek kullanıcı denemesi: **1** (PILOT_STATE:1072, 17 May,
+geliştiricinin kendi telefonu; sonucu 3 bug, biri kritik "chat cevap vermedi").
+
+### §1 dört dal
+
+| Dal | Durum | Kanıt |
+|---|---|---|
+| **DAL 0 — kısıt** | ⛔ **Pazarlama DEĞİL — teslimat kırık** | aşağıdaki üç kırık |
+| A — Erişim | `[ARAŞTIRILMADI]` | ziyaret sayısı ölçülmüyor, analytics yok |
+| B — Teklif | `[ARAŞTIRILMADI]` | fiyat sayfası var (`#/pricing`), dönüşüm verisi yok |
+| C — Kanal | `[ARAŞTIRILMADI]` | dış kullanıcı yok, kanal denenmemiş |
+| D — Mesaj | ölçülemez | ürün açılmadığı için mesaja sıra gelmiyor |
+
+**Tek cümlelik asıl problem:** *Ürün, giren kullanıcıya kendini göstermiyor ve
+yazdığı ilk cümleyi sessizce yutuyor.*
+
+---
+
+## 2. ÜÇ KIRIK — bulundu, düzeltildi, canlıda doğrulandı
+
+### Kırık 1 — giriş sonrası ekran açılmıyor (`ec41095`)
+`rcBaslangicKarti()` kartı oturum hydrate olmadan basıyor; sonra
+`if (zatenVar) return;` yüzünden bir daha çizmiyor. Kodu yazan sorunu sezmiş ve
+`[800, 2000, 4000]` ms tazeleme koymuş — **ama o denemeler de aynı `return`'e
+çarptığı için etkisiz.** Yarım kalmış düzeltme.
+
+- **Kullanıcı ne yaşıyor:** giriş yapıyor, ekran hâlâ "Google ile devam et" ve
+  "Girişten sonra bu ekran kendi işinle dolar" diyor. Ürün kendi vaadini
+  yalanlıyor → §5'teki **üçüncü hata** (*metnin kendi hatalarıyla seviyeleri
+  kazara düşürmek*), güven eşiği ilk 10 saniyede kırılıyor.
+- **Düzeltme:** kart hangi giriş durumuyla basıldığını damgalıyor
+  (`data-girisli`), durum değişince tazeleniyor; ayrıca `RECLA.live = true`
+  anında bir kez çağrılıyor.
+- **Canlı kanıt:** ekran artık *"ROBOT SEÇ · Hangi motorla çalışacağız?"*
+
+### Kırık 2 — sohbet kutusu ölü (`975b4aa`)
+`rcRobotaGonder()` `document.getElementById("chat")`'e yazıyor; `id="chat"`
+HTML'de **sıfır kez** geçiyor → `Cannot read properties of null (appendChild)`.
+Fonksiyon `async` olduğu için hata konsola bile düşmüyor. Aynı fonksiyon
+**üç yerden** çağrılıyor: sohbet kutusu + iki hızlı-başlangıç butonu grubu.
+
+- **Kullanıcı ne yaşıyor:** yazıyor → kutu temizleniyor → ekranda hiçbir şey →
+  **sunucuya istek gitmiyor** → hata da görünmüyor. Sessiz ölüm.
+- **Düzeltme:** çalışan akış motoru `window.__reclaSend` olarak açıldı; ölü
+  fonksiyon ona delege ediyor (üç çağrı yeri birden düzeliyor).
+
+### Kırık 3 — sohbet bütçesi sahte doluyor (`975b4aa` + `2d8443a`)
+İki ayrı hata üst üste:
+1. `usageWithCost`, Gemini turunun `cost_usd: 0` (Gemini Free) değerini spread
+   sırası yüzünden **eziyor** ve yeniden hesaplıyordu.
+2. Tarife tekti ve **Opus** (15/75), ama `isPremium` dört yerde `false` sabit →
+   chat/draft/reply **hep Sonnet**. Sonnet turu Opus fiyatıyla → **~5 kat şişme.**
+
+- **Kullanıcı ne yaşıyor:** ilk turda "Reader Claud bu sohbette geniş bir
+  araştırma yaptı, yeni sohbet açalım" duvarı; tek CTA ekranı temizliyor.
+- **Düzeltme:** sağlayıcı maliyeti bildirmişse korunuyor; tarife modele göre
+  (`opus`/`sonnet`/`haiku`) seçiliyor.
+- **Canlı kanıt:** tur maliyeti **$1.42 → $0.02967**, cap uyarısı **yok**,
+  Gemini turu `$0` + `gemini-2.5-flash` damgalı.
+
+### Uçtan uca canlı doğrulama (19 Ağu)
+İki bağımsız mesaj gönderildi, ikisine de gerçek cevap geldi. Örnek:
+> *"Merhaba — ben Reader Claud… Segment: toptan ayakkabı… **Google Places API
+> key**'i kontrol et… İstersen bunu başlatayım mı?"*
+
+**Ürün üç aydır ilk kez uçtan uca çalıştı.**
+
+---
+
+## 3. SIRADAKİ ENGEL — Recla'nın kendi tespiti `[KANIT]`
+
+> *"Google Cloud Console'da Places API'yi düzeltmen gerekiyor — şu an key
+> **403** (izin yok) hatası veriyor, bu yüzden lead taraması başlamıyor."*
+
+**Lead arama kapalı.** 50 mesaj (karar zinciri adım 2) bundan önce imkânsız.
+Kullanıcı: Google Cloud Console → Places API etkinleştir + key kısıtlarını
+(Application/API restriction) düzelt → sonra `recla_search_leads` denenecek.
+
+---
+
+## 4. HENÜZ DOKUNULMAYANLAR — teşhiste çıktı, sıraya girdi
+
+Tek değişken kuralı gereği bu turda **yalnız ürünü açan üç kırık** düzeltildi.
+Aşağıdakiler ölçülü, kanıtlı ve bekliyor:
+
+| Bulgu | Kanıt | Neden şimdi değil |
+|---|---|---|
+| **5 adımlı zorunlu form sihirbazı hâlâ canlıda** — kod yorumu "Onboarding wizard removed" diyor (index.html:10930) ama `renderHome` gate'i (3584) her yeni kullanıcıda açıyor. Atla/geri yok, sayaç "1/4" derken kod 5 sayıyor, son adımdaki kanal toggle'ı sahte | teşhis raporu | Ürün açılmadan sihirbazı tartışmak erken; önce gerçek kullanıcı akışı ölçülmeli |
+| Sohbet karşılaması ile sihirbaz **çarpışıyor** — "Selam, ben Recla" kartı basılıyor, saniyesinde form ezip gizliyor | index.html:11511 → 3584 | Aynı sebep |
+| **İsim karmaşası:** "Reader Claud'a giriş" / "Selam — ben Recla" / "Reader Claud Satış Robotu" — tek üründe üç isim | index.html:11073, 11515, 2439 | §2 avatar çalışmasıyla birlikte ele alınmalı |
+| **Ölü kod:** "İlk sistemi kur" pazar/niş kartı (8 örnek niş) birbirini dışlayan iki `if` yüzünden hiç render edilmiyor | teşhis raporu | Boş durum tasarımıyla birlikte |
+| `chatSystem`in **~%60'ı n8n/Coolify/Sheets kurulum ders notu** (36.318/60.414 karakter) — işletme sahibini ilgilendirmiyor, her turda token yakıyor | ölçüldü | Prompt küçültme ayrı bir tur; maliyet artık tavanı patlatmıyor, aciliyeti düştü |
+| Arayüzde teknik jargon: *"Opus 4.8 · Adaptive Thinking · Max Effort · Plan Mode…"* — `draftSystem` lead'lere "AI/otomasyon/platform deme" derken ürün kendi ekranında bunu yazıyor | index.html:2469 | Metin turu |
+| Vaat–gerçek boşluğu: *"Üç adım. Fazlası yok"* ama ilk mesaja ~10-11 adım; ürünün kendi yardım metni *"gerçek satış ortalama 12 günde çıkar"* diyor | index.html:8275 | §5 eşik çalışmasıyla |
+| iter-1'de araç çağrılırsa `done` gitmiyor | analiz 02 §2.3 | Ayrı düzeltme |
+
+---
+
+## 5. SIRA
+
+```
+0. Ürün açılsın            ✅ üç kırık düzeltildi, canlıda doğrulandı
+   └─ Places API 403       ⛔ kullanıcı düzeltecek — lead arama buna bağlı
+1. recla_audit_site + kapı ✅ canlıda, dört bypass testinden geçti
+2. 50 mesaj → CEVAP ORANI  ← asıl ölçüm
+3. Vaka çalışması
+4. KPM mimarisi (analiz/08)
+5. Ana sayfa (en son)
+```
