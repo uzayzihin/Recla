@@ -92,14 +92,55 @@ Fonksiyon `async` olduğu için hata konsola bile düşmüyor. Aynı fonksiyon
 
 ---
 
-## 3. SIRADAKİ ENGEL — Recla'nın kendi tespiti `[KANIT]`
+## 3. PLACES ENGELİ AŞILDI — zincir uçtan uca çalıştı `[KANIT]` (19 Ağu)
 
-> *"Google Cloud Console'da Places API'yi düzeltmen gerekiyor — şu an key
-> **403** (izin yok) hatası veriyor, bu yüzden lead taraması başlamıyor."*
+Recla'nın kendi tespiti (*"Places key 403 veriyor"*) doğruydu. Kullanıcı yeni
+Google Cloud projesi (`weighty-wonder-506012-u8`, `yusuf@recla.app`) kurdu,
+Places API (New) + fatura bağladı, yeni anahtarı **kendi terminalinde**
+`supabase secrets set` ile koydu (anahtar hiçbir aşamada sohbete/komut
+geçmişine girmedi), fonksiyon yeniden dağıtıldı.
 
-**Lead arama kapalı.** 50 mesaj (karar zinciri adım 2) bundan önce imkânsız.
-Kullanıcı: Google Cloud Console → Places API etkinleştir + key kısıtlarını
-(Application/API restriction) düzelt → sonra `recla_search_leads` denenecek.
+**Canlı zincir — ilk kez baştan sona:**
+
+1. `recla_search_leads` → **10 gerçek lead** (İstanbul toptan ayakkabı:
+   Fatih, Küçükçekmece, Güngören)
+2. `recla_audit_site` → 10 denetim:
+
+| Durum | Sayı | Bulgu üretti mi |
+|---|---|---|
+| `ok` | 6 | 0–4 bulgu |
+| `no_website` | 2 | 1 (site yok — kendisi bulgu) |
+| `unreachable` | 1 | **0** ✓ |
+| `unmeasurable` | 1 | **0** ✓ |
+
+⭐ **Ölü sayfa koruması sahada doğrulandı:** ulaşılamayan ve ölçülemeyen
+sitelerden tek bir iddia üretilmedi. Bir site dört testten temiz çıktı
+(0 bulgu) — eleme kuralı da çalıştı.
+
+3. `/draft` → NADİR AYAKKABICILIK için mesaj. **İki zorunlu alan yapı olarak
+   tuttu:** önce güç, sonra TEK doğrulanabilir olgu (*"metin altı kez
+   tekrarlanıyor"* — alıcı 10 saniyede sayar).
+
+## 3b. ⚠️ AÇIK KALAN KALİTE SORUNU — gömülü güç zayıf `[KANIT]`
+
+10 firmadan **yalnız 2'sinde** güç adayı bulundu, bulunanlar da jenerik:
+
+> `Garanti :: "…Yeni Ürünler ÖNEMLİ BİLGİLER Garanti ve İade"`
+
+Bu bir **menü listesi**, cümle değil — ve "garanti/iade koşulları var" her
+e-ticaret sitesinde bulunur, ayırt edici bir koz değil. Model bununla zorlama
+bir güç cümlesi kurdu (*"işinize verdiğiniz önemi gösteriyor"*).
+
+**Kök sebep:** `findStrengths` kalıpları oto detay / çatı / yerel hizmet
+sektöründen çıkarıldı (distribütörlük · N yıllık · tescilli marka · yetki
+belgesi). Toptan ayakkabıda bu kalıplar yok. Nitekim bu sitede **gerçek bir
+güç iddiası vardı ama yakalanmadı**: başlıktaki *"Türkiye'nin En Büyük Toptan
+Terlik ve Ayakkabı Tedarikçisi"*.
+
+**Karar bekliyor (kapsam):** güç kalıplarını sektör-bağımsız hale getirmek
+2. tur işi mi, yoksa 50 mesajdan önce mi? Ölçüt: gömülü güç, cevap oranının
+iki bileşeninden biri — zayıf güç, mesajı "sadece arıza sayan" tarafa iter
+(RECLA-KABUL-TESTI madde 4).
 
 ---
 
