@@ -10746,6 +10746,18 @@ async function rcRobotaGonder(metin, opts){
   if (!metin || !String(metin).trim()) return;
   metin = String(metin).trim();
 
+  // ⛔ v-fix (19 Ağu, canlıda doğrulandı): aşağıdaki gövde `chat` değişkenine
+  // yazıyor, ama o `document.getElementById("chat")` ve bu eleman DOM'dan
+  // kalkmış (index.html'de id="chat" yok). Her çağrı ilk appendChild'da
+  // "Cannot read properties of null" ile ölüyordu — üstelik async olduğu için
+  // konsola bile düşmeden. Kullanıcı yazıyor, kutu temizleniyor, ekranda
+  // hiçbir şey olmuyor, sunucuya istek GİTMİYOR. Sohbet kutusu ve tüm
+  // hızlı-başlangıç butonları bu yüzden sessizce ölüydü (3 ayda 4 kayıt,
+  // 0 sohbet). Çalışan akış motoruna (rc-stream) delege ediyoruz.
+  if (typeof window.__reclaSend === 'function') {
+    return window.__reclaSend(metin);
+  }
+
   if (!R || !R.supabase || !R.owner) {
     chat.appendChild(bubble("user", metin));
     chat.appendChild(bubble("bot", "Robotu çalıştırmak için Google ile giriş yapman gerekiyor."));
@@ -16087,6 +16099,10 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     e.preventDefault();
     send(input.value);
   });
+  // Çalışan akış motorunu dışarı aç: eski rcRobotaGonder() artık DOM'da
+  // olmayan #chat'e yazdığı için ölmüştü (bkz. rcRobotaGonder içindeki not).
+  // Sohbet kutusu ve hızlı-başlangıç butonları buraya delege ediyor.
+  window.__reclaSend = send;
   // Prompt history — kullanıcıyın son gönderdiği max 50 prompt'u arrow up/down
   // ile geri getirebilmesi için localStorage'da persist olur. Owner-bazlı
   // key (multi-user paylaşılan cihazda hesaplar karışmaz).

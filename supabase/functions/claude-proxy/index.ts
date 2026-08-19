@@ -373,6 +373,13 @@ function computeCostUsd(usage: any): number {
 }
 function usageWithCost(usage: any): any {
   if (!usage) return null;
+  // ⛔ v-fix (19 Ağu): sağlayıcı kendi maliyetini bildirdiyse ONA DOKUNMA.
+  // Gemini turu `cost_usd: 0` (Gemini Free) yazıyordu, ama buradaki spread
+  // sırası o sıfırı ezip Opus 4.8 tarifesiyle yeniden hesaplıyordu. Sistem
+  // promptu ~33k token olduğu için ÜCRETSİZ ilk tur ~$0.55 "harcamış"
+  // görünüyor ve $0.50'lik sohbet tavanı her sohbette ilk turda patlıyordu
+  // (canlıda ölçüldü: cap_hit · spent_usd 0.553). Gerçek maliyet $0.00.
+  if (typeof usage.cost_usd === "number") return { ...usage };
   return { ...usage, cost_usd: computeCostUsd(usage) };
 }
 
