@@ -200,6 +200,14 @@ await test("K4 · ölçek sayıları ve ihracat yakalanır (sektör-bağımsız 
     assert(etiketler.includes(bekle), `eksik: ${bekle} — bulunanlar: ${etiketler.join(", ")}`);
   }
 });
+// Retestte yakalanan yanlış pozitif: "%100 müşteri memnuniyeti" ölçek sayılıyordu.
+await test("K4 · '%100 müşteri memnuniyeti' ÖLÇEK sayılmaz (yanlış pozitif)", () => {
+  const html = `<html><head><title>Firma</title></head><body>${DOLGU}
+    <p>Kurulduğumuz günden bu yana %100 müşteri memnuniyeti odaklı hizmet vermekteyiz.</p></body></html>`;
+  const r = auditHtml(html, { nowYear: YIL });
+  const olcek = r.strengths.filter((s) => s.etiket === "Ölçek");
+  assert(olcek.length === 0, "yüzde ifadesi ölçek sayıldı: " + JSON.stringify(olcek.map((s) => s.alinti)));
+});
 await test("K4 · anahtar kelimesiz metin → güç adayı YOK (uydurma koruması)", () => {
   const r = auditHtml(F.telUyumlu, { nowYear: YIL });
   assert(r.strengths.length === 0, "aday uyduruldu: " + JSON.stringify(r.strengths));

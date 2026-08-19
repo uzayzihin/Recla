@@ -178,7 +178,9 @@ const STRENGTH_PATTERNS = [
   { etiket: "Üstünlük iddiası",      re: /en\s+(?:büyük|eski|köklü|kapsamlı|geniş|çok\s+tercih)|ilk\s+ve\s+tek|türkiye['’]?n[ıi]n\s+(?:ilk|tek|en)|dünyan[ıi]n\s+(?:ilk|tek|en)|sektörün\s+(?:lideri|öncüsü|en)|lider(?:i|iyiz|idir)?\b|öncü(?:sü|yüz|südür)?\b|1\s*numara/g },
   { etiket: "Tek/yetkili konum",     re: /tek\s+(?:yetkili|üretici|temsilci|distribütör|adres)|türkiye\s+(?:distribütörü|temsilcisi|mümessili)/g },
   // — ölçek sayıları (iddia değil, sayı: en doğrulanabilir güç)
-  { etiket: "Ölçek",                 re: /\d[\d.,]*\s*(?:\+|artı)?\s*(?:çeşit|model|ürün\s+çeşidi|kalem|şube|mağaza|bayi|m2|m²|metrekare|personel|çalışan|müşteri|marka)\b/g },
+  // (?<![%\d]) → "%100 müşteri memnuniyeti" ölçek DEĞİLDİR (retestte yakalandı);
+  // yüzde ifadeleri ve telefon/uzun sayı kuyrukları elenir.
+  { etiket: "Ölçek",                 re: /(?<![%\d])\d[\d.,]*\s*(?:\+|artı)?\s*(?:çeşit|model|ürün\s+çeşidi|kalem|şube|mağaza|bayi|m2|m²|metrekare|personel|çalışan|marka)\b/g },
   { etiket: "İhracat",               re: /\d+\s*(?:\+)?\s*ülke(?:ye|de)?\s*(?:ihracat|satış|gönderim)|ihracat\s+(?:yapıyoruz|yapmaktayız)|(?:yurt\s*dışı|global)\s+(?:satış|ihracat)/g },
   { etiket: "Üretim kapasitesi",     re: /(?:günlük|aylık|yıllık)\s+\d[\d.,]*\s*(?:adet|çift|ton|parça|ürün)|üretim\s+kapasite(?:si|miz)?\s*[:\s]*\d/g },
   { etiket: "Yılların birikimi",     re: /\d{1,3}\s*(?:yıllık|yıldır|yılı?\s+aşkın|yıl\s+(?:tecrübe|deneyim|boyunca))|(?:19|20)\d{2}['’]?\s*[dt][ae]n\s+(?:beri|bu\s+yana)|since\s+(?:19|20)\d{2}|kuruluş(?:u|umuz)?\s*[:.]?\s*(?:19|20)\d{2}/g },
