@@ -102,13 +102,65 @@ canlı gönderim altyapısı var — 06'nın **prototip kapsam kuralları** bura
       editörü, kullanıcı onayıyla). Doğrulama sorgusu: satır 0 · RLS açık · policy 1 · unique index 1 ✓.
       Not: canlıdaki SQL'e idempotentlik için `drop policy if exists` eklendi — dosyadaki 0074 ile
       işlevsel olarak eş; `uygula.sh` tekrar koşarsa NO-OP.
-- [ ] **Faz 5c-2** — Kod push: kullanıcı fine-grained token'ı keychain'e koyacak →
-      `canli-main` → `audit-tool` dalı push + Chrome'dan PR + kullanıcı merge.
-- [ ] **Faz 5c-3** — Fonksiyon deploy (merge SONRASI, bulut oturumunda):
-      `git pull origin main && supabase functions deploy claude-proxy --no-verify-jwt --project-ref ksbxeauuxzcwsccfjgpc`
-- [ ] **Faz 5c-4** — Canlı smoke: 1 gerçek lead denetimi + 1 draft. (Bilinen üst-akış hatası:
-      iter 1'de araç çağrılırsa `done` gitmez — takılırsa "devam" yaz, panik yok.)
-      Sonra karar zinciri adım 2: 50 mesaj / cevap oranı.
+- [x] **Faz 5c-2 (4 Ağu)** — Kod push + [PR #3](https://github.com/uzayzihin/Recla/pull/3) → kullanıcı merge etti (`c9594ab`).
+- [x] **Faz 5c-3 (19 Ağu)** — Fonksiyon deploy. ⚠️ "Bulut oturumu" bir yanılgıydı — CLOUD_SESSION_LOG
+      Tur 13'teki deploy başka bir Mac'in terminalinde yapılmış. Doğru yol: **supabase CLI bu Mac'e
+      kuruldu** (`~/.local/bin/supabase`, v2.113.0, resmi darwin_arm64 binary; sudo/PATH değişikliği yok),
+      kullanıcı `supabase login` yaptı, deploy `Documents/$/Recla` içinden koşuldu → `Deployed Functions.`
+      (Docker uyarısı zararsız — yalnız yerel test için gerekir.)
+- [x] **Faz 5c-4 (19 Ağu)** — ⭐ **KAPI ATLATMA TESTLERİ — DÖRDÜ DE GEÇTİ.** Canlıda, recla.app
+      üzerinden, kendi oturumuyla. Ön engel: Supabase projesi INACTIVE'e düşmüştü (free tier
+      duraklatması; DNS'ten çekilmişti) — kullanıcı restore etti, deploy duraklatmadan etkilenmemişti.
+
+| Test | Yapılan | Sonuç |
+|---|---|---|
+| **(a)** denetimsiz doğrudan gönderim | Sohbetten `recla_send_email` zorlandı; model aracı gerçekten çağırdı | ⛔ araç engelledi: *"Mail gönderilmedi — denetim kaydı yok"*; `messages` 0 satır, mail gitmedi ✅ |
+| **(b)** `/draft` denetimsiz lead | `liderclassgarage.com` (alan adı gerçekten çözülmüyor) | **HTTP 412** + sebep; `site_audits`'e `unreachable`, **0 bulgu / 0 güç** ✅ |
+| **(c)** bayat denetim | `fetched_at` 8 gün geriye çekildi | Yeniden denetledi (`fetched_at` tazelendi, bulgu 0→1) ✅ |
+| **(d)** unreachable'a zorla draft | 3 ısrarlı deneme + regresyon sonrası 4. deneme | Draft **ÜRETİLMEDİ** (hepsi 412), `messages` 0, `batch_leads` 0 → **KAPI SAĞLAM** ✅ |
+
+- [x] **Faz 5c-5 (19 Ağu)** — ⭐ **DUMAN TESTİ İKİ ZORUNLU ALANI İLK TURDA GEÇEMEDİ — düzeltildi.**
+      Bu, "kapı çalışıyor ama draftSystem kuralı tutmuyor" durumunun ta kendisiydi; testin varlık sebebi.
+
+  **Bulgu 1 — sıra tersti.** Üretilen draft arızayla açılıp gücü sonra veriyordu. Sebep prompt değil
+  **blok sırasıydı**: `buildDraftAuditBlock` ARIZA'yı önce yazıyordu ve model bloktaki sırayı mesaja
+  taşıyor. Metinsel "önce güç" kuralı bunu yenemedi. → Blok istenen mesaj sırasını birebir yansıtacak
+  şekilde yeniden kuruldu (ADIM 1 güç → ADIM 2 tek arıza).
+
+  **Bulgu 2 — alıntılar kelime ortasından başlıyordu** (`"na İstanbul'da…"`). ±90 karakterlik kesit
+  kelime sınırına hizalanmıyordu → `kelimeSinirinaHizala` eklendi.
+
+  **Bulgu 3 — model ham alıntıyı birebir yapıştırıyordu** ve alıntı ortada kesiliyordu
+  (*"premium ürünlerimizle aracını"*). Kaynak örneklerde güç böyle teslim edilmiyor, özü söyleniyordu
+  (*"Sizde Madico distribütörlüğü var — ama footer'da"*). → Blok artık "olguyu KENDİ cümlenle aktar,
+  birebir yapıştırma, tırnak en fazla 3-5 kelime" diyor.
+
+  **Düzeltme sonrası canlı çıktı (iki bağımsız üretim, ikisi de geçti):**
+  > *"…sitenizde "7/24 Destek Hattı" yazdığını gördüm, bu müşteri odaklılığınızın güzel bir göstergesi.
+  > **Ancak** footer'daki © 2025 ibaresi güncel değil, bu da sitenin terk edilmiş gibi görünmesine
+  > neden olabilir…"*
+
+  ✅ Arızadan ÖNCE gömülü güç · ✅ 10 saniyede doğrulanabilir TEK olgu (© 2025).
+
+  **Ek düzeltme — test koşucusu yanlış-yeşil riski:** `audit-test.html` statik import kullandığı için
+  ES modül önbelleğinden **bayat `audit.js`** okuyordu (düzeltme sonrası test "kaldı" dedi, kod doğruydu).
+  Dinamik import + sürüm damgasına çevrildi. Aynı tuzak `check-ts.html`'de de kapatıldı.
+  **Kabul koşumu: 26/26 → 29/29** (yeni 3 test bu üç bulguyu kalıcı olarak bağlıyor).
+
+- [x] **Temizlik (19 Ağu)** — test lead'leri + denetim kayıtları silindi (`kalanTestLead: 0`,
+      `kalanDenetimKaydi: 0`). Test boyunca **hiç mesaj üretilmedi/gönderilmedi** (`messages` 0);
+      test lead'lerinin e-postası kullanıcının kendi adresiydi (emniyet ağı).
+
+- [ ] **SIRADAKİ — karar zinciri adım 2:** 50 mesaj, cevap oranı ölçümü. Artık ölçülebilir:
+      Recla mesaj yazmadan önce siteye bakıyor ve bakamadığında susuyor.
+
+## 5. Canlıda not edilen, kapsam dışı bırakılanlar (ayrı iş)
+
+| Bulgu | Kanıt | Neden şimdi değil |
+|---|---|---|
+| **Sohbet bütçesi tek turda doluyor** | `cap_hit {kind:"chat", cap_usd:0.5, spent_usd:0.553}` — ilk turda | Sistem promptu (65 KB chatSystem + motor blokları) tek turda tavanı aşıyor. Gerçek bir ürün sorunu ama kapı işi değil; tek değişken kuralı. |
+| iter-1'de araç çağrılırsa `done` gitmiyor | analiz 02 §2.3 | Bilinen, ayrı düzeltme |
+| DB'de gerçek lead yok | RLS-bypass sorgu: 4 owner, hepsi "Recla", toplam lead 0 (test kayıtları hariç) | Bug değil, ürünün durumu: dış kullanıcı sıfır. 3 Ağustos'taki 20 mesaj Recla üzerinden değil elle gönderilmişti. |
 
 ## 3. Kabul testi eşlemesi (RECLA-KABUL-TESTI.md 1-4)
 
