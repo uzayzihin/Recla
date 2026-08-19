@@ -4557,12 +4557,24 @@ function rcBaslangicKarti(){
 
   // Sohbet başladıysa kartı kaldır — yerini gerçek içerik alır.
   if (mesajVar) { zatenVar?.remove(); return; }
-  if (zatenVar) return;
 
   const girisli = !!(window.RECLA && window.RECLA.live && window.RECLA.owner);
+  const damga = girisli ? '1' : '0';
+
+  // Oturum asenkron oturuyor (hydrate): kart girişsiz halde basılıyor, giriş
+  // sonradan geliyordu ve aşağıdaki [800,2000,4000] tazeleme denemeleri
+  // "zatenVar → return" yüzünden hiçbir şey yapmıyordu. Sonuç: giriş yapmış
+  // kullanıcı "Google ile devam et" ekranında kalıyor, ürünü hiç göremiyordu
+  // (canlıda 19 Ağu doğrulandı — 3 ayda 4 kayıt, 0 sohbet). Artık kartın
+  // hangi giriş durumuyla basıldığı damgalanıyor; durum değişmişse tazeleniyor.
+  if (zatenVar) {
+    if (zatenVar.dataset.girisli === damga) return;
+    zatenVar.remove();
+  }
 
   const kart = document.createElement('div');
   kart.className = 'rc-bas';
+  kart.dataset.girisli = damga;
 
   if (!girisli) {
     // Giriş yapılmamış: ne yapacağını ANLAT, tek dokunuşluk giriş ver.
@@ -11392,6 +11404,9 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       if (owner.city) window.CONFIG.CITY = owner.city;
       window.RECLA.owner = owner;
       window.RECLA.live = true;
+      // Giriş oturdu — başlangıç kartını hemen tazele. Zamanlayıcı denemelerini
+      // beklemeden: kullanıcı girişten sonra ürünü SANİYESİNDE görsün.
+      try { rcBaslangicKarti(); } catch (_) {}
       // Queue persist owner ID'ye bağlı — owner set olunca eski 'anon'
       // queue'sunu bu hesaba taşı + render et.
       try { window._reclaReloadQueue?.(); } catch (_) {}
