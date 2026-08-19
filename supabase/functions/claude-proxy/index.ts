@@ -347,15 +347,33 @@ async function getOwnerAndLead(authHeader: string | null, leadId: string) {
   return { admin, owner, lead };
 }
 
-// Opus 4.8 fiyat tarifesi — $/1M token (Anthropic ilan ettiği değerler).
-// Cache hits ucuz (0.10), cache writes input fiyatının %25 ek üzerine.
-// Cost hesaplama her chat_messages.usage write'ında yapılır.
-const PRICE_PER_M_INPUT = 15;
-const PRICE_PER_M_OUTPUT = 75;
-const PRICE_PER_M_CACHE_READ = 1.5;
-const PRICE_PER_M_CACHE_WRITE = 18.75;
-function computeCostUsd(usage: any): number {
+// Model başına fiyat tarifesi — $/1M token. Cache read input'un %10'u,
+// cache write %125'i.
+//
+// ⛔ v-fix (19 Ağu): burada TEK bir Opus tarifesi sabitti, ama `isPremium`
+// dört yerde `false` sabitlendiği için chat/draft/reply pratikte HEP
+// claude-sonnet-5'e düşüyor. Sonnet turu Opus tarifesiyle faturalanınca
+// maliyet ~5 kat şişiyor ve $0.50'lik sohbet tavanı ilk turda patlıyordu
+// (canlıda ölçüldü: tek tur $1.42 göründü, gerçekte ~$0.28). Artık tarife
+// kullanılan modele göre seçiliyor.
+const FIYAT_TARIFE: Record<string, { in: number; out: number; cr: number; cw: number }> = {
+  opus:   { in: 15, out: 75, cr: 1.5, cw: 18.75 },
+  sonnet: { in: 3,  out: 15, cr: 0.3, cw: 3.75 },
+  haiku:  { in: 1,  out: 5,  cr: 0.1, cw: 1.25 },
+};
+function tarifeSec(model?: string) {
+  const m = String(model ?? Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-5").toLowerCase();
+  if (m.includes("opus")) return FIYAT_TARIFE.opus;
+  if (m.includes("haiku")) return FIYAT_TARIFE.haiku;
+  return FIYAT_TARIFE.sonnet;
+}
+function computeCostUsd(usage: any, model?: string): number {
   if (!usage) return 0;
+  const T = tarifeSec(model ?? usage.model);
+  const PRICE_PER_M_INPUT = T.in;
+  const PRICE_PER_M_OUTPUT = T.out;
+  const PRICE_PER_M_CACHE_READ = T.cr;
+  const PRICE_PER_M_CACHE_WRITE = T.cw;
   const inT = usage.input_tokens || 0;
   const outT = usage.output_tokens || 0;
   const cacheRead = usage.cache_read_input_tokens || 0;
@@ -371,7 +389,7 @@ function computeCostUsd(usage: any): number {
     + cacheWrite * PRICE_PER_M_CACHE_WRITE) / 1_000_000;
   return Math.round(cost * 100000) / 100000; // 5 ondalık hane
 }
-function usageWithCost(usage: any): any {
+function usageWithCost(usage: any, model?: string): any {
   if (!usage) return null;
   // ⛔ v-fix (19 Ağu): sağlayıcı kendi maliyetini bildirdiyse ONA DOKUNMA.
   // Gemini turu `cost_usd: 0` (Gemini Free) yazıyordu, ama buradaki spread
@@ -380,7 +398,7 @@ function usageWithCost(usage: any): any {
   // görünüyor ve $0.50'lik sohbet tavanı her sohbette ilk turda patlıyordu
   // (canlıda ölçüldü: cap_hit · spent_usd 0.553). Gerçek maliyet $0.00.
   if (typeof usage.cost_usd === "number") return { ...usage };
-  return { ...usage, cost_usd: computeCostUsd(usage) };
+  return { ...usage, model: usage.model ?? model ?? null, cost_usd: computeCostUsd(usage, model) };
 }
 
 // Channel → minimum tier mapping. Free includes email, Pro adds instagram,
