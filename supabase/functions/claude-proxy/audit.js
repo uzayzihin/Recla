@@ -164,19 +164,53 @@ export function detectPlaceholder(text) {
 
 // ------------------------------------------------------- gömülü güç adayları
 
-/** Anahtar kalıplar → etiket. Aramalar trLower uzayında yapılır. */
+/**
+ * Anahtar kalıplar → etiket. Aramalar trLower uzayında yapılır.
+ *
+ * v2 (19 Ağu): ilk sürüm oto detay / çatı / yerel hizmet sektöründen
+ * çıkarılmıştı (distribütörlük · N yıllık · tescilli marka). Toptan ayakkabı
+ * taramasında 10 firmadan yalnız 2'sinde güç bulundu ve NADİR'in gerçek kozu
+ * — BAŞLIKTAKİ "Türkiye'nin En Büyük Toptan Terlik ve Ayakkabı Tedarikçisi" —
+ * hiç yakalanmadı. Aileler artık sektör-bağımsız (motorun kaldıraç listesi).
+ */
 const STRENGTH_PATTERNS = [
+  // — üstünlük / ilk-tek iddiası (sektörden bağımsız en güçlü aile)
+  { etiket: "Üstünlük iddiası",      re: /en\s+(?:büyük|eski|köklü|kapsamlı|geniş|çok\s+tercih)|ilk\s+ve\s+tek|türkiye['’]?n[ıi]n\s+(?:ilk|tek|en)|dünyan[ıi]n\s+(?:ilk|tek|en)|sektörün\s+(?:lideri|öncüsü|en)|lider(?:i|iyiz|idir)?\b|öncü(?:sü|yüz|südür)?\b|1\s*numara/g },
+  { etiket: "Tek/yetkili konum",     re: /tek\s+(?:yetkili|üretici|temsilci|distribütör|adres)|türkiye\s+(?:distribütörü|temsilcisi|mümessili)/g },
+  // — ölçek sayıları (iddia değil, sayı: en doğrulanabilir güç)
+  { etiket: "Ölçek",                 re: /\d[\d.,]*\s*(?:\+|artı)?\s*(?:çeşit|model|ürün\s+çeşidi|kalem|şube|mağaza|bayi|m2|m²|metrekare|personel|çalışan|müşteri|marka)\b/g },
+  { etiket: "İhracat",               re: /\d+\s*(?:\+)?\s*ülke(?:ye|de)?\s*(?:ihracat|satış|gönderim)|ihracat\s+(?:yapıyoruz|yapmaktayız)|(?:yurt\s*dışı|global)\s+(?:satış|ihracat)/g },
+  { etiket: "Üretim kapasitesi",     re: /(?:günlük|aylık|yıllık)\s+\d[\d.,]*\s*(?:adet|çift|ton|parça|ürün)|üretim\s+kapasite(?:si|miz)?\s*[:\s]*\d/g },
+  { etiket: "Yılların birikimi",     re: /\d{1,3}\s*(?:yıllık|yıldır|yılı?\s+aşkın|yıl\s+(?:tecrübe|deneyim|boyunca))|(?:19|20)\d{2}['’]?\s*[dt][ae]n\s+(?:beri|bu\s+yana)|since\s+(?:19|20)\d{2}|kuruluş(?:u|umuz)?\s*[:.]?\s*(?:19|20)\d{2}/g },
+  // — üretim ve mülkiyet
+  { etiket: "Kendi üretim/fabrika",  re: /kendi\s+(?:üretim|imalat|markas?ı|markamız|fabrika|atölye)|üreticisiyiz|imalatçı(?:sı|yız)?|üretim\s+tesisi|fabrikam[ıi]z|imalattan\s+(?:satış|direkt)|fabrikadan\s+(?:satış|direkt)/g },
+  { etiket: "Tescilli marka",        re: /tescilli(?:\s+marka)?|marka\s+tescil|®|™/g },
+  { etiket: "İthalatçılık",          re: /ithalatçı(?:sı|yız)?|ithalat\s+(?:yapıyoruz|yapmaktayız)/g },
+  // — yetki ve belge
   { etiket: "Distribütörlük",        re: /distribütör(?:lüğü|lük|ü)?/g },
   { etiket: "Yetkili bayi/servis",   re: /yetkili\s+(?:bayii?|satıcı|servis)|bayii?lik/g },
-  { etiket: "Yetki/faaliyet belgesi", re: /(?:yetki|faaliyet|hizmet\s+yeterlilik)\s+belgesi/g },
-  { etiket: "Sertifika/belge",       re: /sertifika(?:lı|sı)?|iso\s?\d{3,5}|tse\b|ce\s+belgesi/g },
-  { etiket: "Tescilli marka",        re: /tescilli(?:\s+marka)?|®|™/g },
-  { etiket: "Kendi üretim/marka",    re: /kendi\s+(?:üretim|imalat|markas?ı|markamız)|üreticisiyiz|imalatçı(?:sı)?|üretim\s+tesisi|fabrikamız/g },
-  { etiket: "İthalatçılık",          re: /ithalatçı(?:sı)?/g },
-  { etiket: "Garanti",               re: /\d*\s*(?:yıl|ay)?\s*garanti(?:li|si)?/g },
-  { etiket: "Yılların birikimi",     re: /\d{1,2}\s*(?:yıllık|yıldır|yılı?\s+aşkın|yıl\s+(?:tecrübe|deneyim))|(?:19|20)\d{2}['’]?\s*[dt]en\s+beri|since\s+(?:19|20)\d{2}|kuruluş(?:u)?\s*[:.]?\s*(?:19|20)\d{2}/g },
-  { etiket: "Düşük taahhütlü giriş", re: /ücretsiz\s+(?:keşif|analiz|danışmanlık|ekspertiz|inceleme|montaj|ön\s*görüşme)/g },
-  { etiket: "Ödül",                  re: /ödüll?ü|birincilik\s+ödülü/g },
+  { etiket: "Yetki/faaliyet belgesi", re: /(?:yetki|faaliyet|hizmet\s+yeterlilik|kapasite)\s+belgesi/g },
+  { etiket: "Sertifika/belge",       re: /iso\s?\d{3,5}|tse\b|ce\s+belgesi|sertifikam[ıi]z|sertifikal[ıi]\s+\w+/g },
+  // — sosyal kanıt ve mekanizma
+  { etiket: "Kurumsal referans",     re: /referanslar(?:ımız)?|müşterilerimiz\s+arasında|çalıştığımız\s+(?:markalar|firmalar|kurumlar)|(?:tedarikçisiyiz|tedarik\s+ediyoruz)/g },
+  { etiket: "Adlandırılmış süreç",   re: /\d+\s*(?:aşamalı|adımlı|kademeli)\s+\w+|(?:kendi|özel)\s+(?:yöntem|sistem|süreç)(?:imiz)?/g },
+  { etiket: "Ödül",                  re: /ödüll?ü|birincilik\s+ödülü|ödül\s+(?:aldık|kazandık)/g },
+  { etiket: "Düşük taahhütlü giriş", re: /ücretsiz\s+(?:keşif|analiz|danışmanlık|ekspertiz|inceleme|montaj|numune|ön\s*görüşme|deneme)/g },
+];
+
+/**
+ * ELEME LİSTESİ — bunlar "güç" değildir, her sitede bulunur. Alıntı bu
+ * kalıplardan birine denk geliyorsa aday listeye girmez.
+ * Gerekçe (19 Ağu): NADİR draft'ında model "garanti ve iade koşullarınız var"
+ * diye zorlama bir güç cümlesi kurdu — o bir menü kalemiydi, ayırt edici koz
+ * değil. Jenerik ticari zorunluluklar güç sayılmaz.
+ */
+const STRENGTH_BLACKLIST = [
+  /garanti\s+ve\s+iade/i, /iade\s+(?:ve\s+değişim|koşullar|şartlar)/i,
+  /mesafeli\s+satış/i, /gizlilik\s+(?:politikası|sözleşmesi)/i,
+  /çerez\s+politikası/i, /kullanım\s+koşullar/i, /teslimat\s+koşullar/i,
+  /ücretsiz\s+kargo|kargo\s+bedava/i, /güvenli\s+(?:alışveriş|ödeme)/i,
+  /müşteri\s+memnuniyeti(?:\s+odaklı)?$/i,
 ];
 
 /**
@@ -205,20 +239,28 @@ export function extractFooterText(html) {
  * modelde. Alıntı sitenin kendi cümlesi olduğu için mesajda kullanımı
  * doğrulanabilirdir. (sablonlar/20: "gözle aranır" — araç adayları çıkarır.)
  */
-export function findStrengths(fullText, footerText) {
+export function findStrengths(fullText, footerText, baslikMetni) {
   const out = [];
   const scan = (text, yer) => {
+    if (!text) return;
     const low = trLower(text);
     for (const { etiket, re } of STRENGTH_PATTERNS) {
       re.lastIndex = 0; let m;
       while ((m = re.exec(low)) !== null) {
         const s = Math.max(0, m.index - 90);
         const e = Math.min(text.length, m.index + m[0].length + 90);
-        out.push({ etiket, yer, alinti: kelimeSinirinaHizala(text, s, e, m.index) });
+        const alinti = kelimeSinirinaHizala(text, s, e, m.index);
+        // Jenerik ticari zorunluluklar güç değildir (bkz. STRENGTH_BLACKLIST).
+        if (STRENGTH_BLACKLIST.some((k) => k.test(alinti))) continue;
+        out.push({ etiket, yer, alinti });
         if (out.filter((x) => x.etiket === etiket).length >= 3) break; // etiket başına 3 aday yeter
       }
     }
   };
+  // Sıra = güç sırası. BAŞLIK önce: işletmenin kendi seçtiği en iddialı cümle
+  // orada durur ve ziyaretçinin ilk gördüğü yerdir (NADİR'in "Türkiye'nin En
+  // Büyük…" kozu gövdede değil, başlıktaydı — v1 bu yüzden kaçırmıştı).
+  scan(baslikMetni, "baslik");
   scan(footerText, "footer");
   scan(fullText, "govde");
   // aynı alıntının footer+govde çifte kaydını ele
@@ -336,7 +378,11 @@ export function auditHtml(html, opts = {}) {
   findings.sort((a, b) => sira.indexOf(a.type) - sira.indexOf(b.type));
 
   // gömülü güç adayları
-  const strengths = findStrengths(fullText, extractFooterText(html));
+  // Başlık bölgesi: <title> + og:title + h1'ler — işletmenin kendi seçtiği
+  // en iddialı cümleler burada durur, güç taraması önce buraya bakar.
+  const baslikMetni = [baslik, extractMetaContent(html, "og:title"), ...h1]
+    .filter(Boolean).join(" · ");
+  const strengths = findStrengths(fullText, extractFooterText(html), baslikMetni);
 
   // meta — Places numarası çapraz kontrolü YALNIZ aday notu (şubeler farklı olabilir)
   const meta = {

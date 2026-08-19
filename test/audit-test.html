@@ -170,6 +170,36 @@ await test("K4 · footer'daki distribütörlük/yıllar/tescil/belge adayları b
   const d = r.strengths.find((s) => s.etiket === "Distribütörlük");
   assert(d.alinti.includes("Madico"), "alıntı site cümlesini taşımıyor: " + d.alinti);
 });
+// ⭐ KABUL KRİTERİ (kullanıcı, 19 Ağu): NADİR'in gerçek başlığı yakalanmalı.
+// v1 bunu kaçırdı çünkü yalnız footer+gövde taranıyordu ve "en büyük" ailesi yoktu.
+await test("K4 · BAŞLIKTAKİ üstünlük iddiası yakalanır (NADİR canlı vakası)", () => {
+  const html = `<html><head>
+    <title>Türkiye'nin En Büyük Toptan Terlik ve Ayakkabı Tedarikçisi | Kaliteli ve Uygun Fiyatlı Ürünler</title>
+    <meta property="og:title" content="Türkiye'nin En Büyük Toptan Terlik Tedarikçisi"></head>
+    <body>${DOLGU}<footer><p>Garanti ve İade koşulları için tıklayın.</p></footer></body></html>`;
+  const r = auditHtml(html, { nowYear: YIL });
+  const ust = r.strengths.find((s) => s.etiket === "Üstünlük iddiası");
+  assert(ust, "üstünlük iddiası yakalanmadı — bulunanlar: " + JSON.stringify(r.strengths.map((s) => s.etiket)));
+  assert(/en büyük/i.test(ust.alinti), "alıntı iddiayı taşımıyor: " + ust.alinti);
+  assert(ust.yer === "baslik", "başlık bölgesinden gelmeli, geldi: " + ust.yer);
+});
+await test("K4 · jenerik 'garanti ve iade' güç SAYILMAZ (eleme listesi)", () => {
+  const html = `<html><head><title>Toptan Ayakkabı</title></head><body>${DOLGU}
+    <footer><p>Yeni Ürünler ÖNEMLİ BİLGİLER Garanti ve İade Ücretsiz Kargo Gizlilik Politikası</p></footer></body></html>`;
+  const r = auditHtml(html, { nowYear: YIL });
+  const kotu = r.strengths.filter((s) => /garanti\s+ve\s+iade|ücretsiz\s+kargo|gizlilik/i.test(s.alinti));
+  assert(kotu.length === 0, "jenerik ticari zorunluluk güç sayıldı: " + JSON.stringify(kotu));
+});
+await test("K4 · ölçek sayıları ve ihracat yakalanır (sektör-bağımsız aile)", () => {
+  const html = `<html><head><title>Firma</title></head><body>${DOLGU}
+    <p>5000 çeşit ürün, 12 ülkeye ihracat yapıyoruz, günlük 20.000 çift üretim kapasitesi.</p>
+    <p>Kendi fabrikamızda imalattan satış yapıyoruz.</p></body></html>`;
+  const r = auditHtml(html, { nowYear: YIL });
+  const etiketler = r.strengths.map((s) => s.etiket);
+  for (const bekle of ["Ölçek", "İhracat", "Üretim kapasitesi", "Kendi üretim/fabrika"]) {
+    assert(etiketler.includes(bekle), `eksik: ${bekle} — bulunanlar: ${etiketler.join(", ")}`);
+  }
+});
 await test("K4 · anahtar kelimesiz metin → güç adayı YOK (uydurma koruması)", () => {
   const r = auditHtml(F.telUyumlu, { nowYear: YIL });
   assert(r.strengths.length === 0, "aday uyduruldu: " + JSON.stringify(r.strengths));
