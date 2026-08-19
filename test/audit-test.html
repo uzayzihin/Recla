@@ -175,7 +175,27 @@ await test("K4 · draft bloğu gücü arızadan ÖNCE ve alıntıyla verir", () 
   const a = auditHtml(F.gomuluGuc, { nowYear: YIL });
   const blok = buildDraftAuditBlock({ status: "ok", findings: a.findings, strengths: a.strengths, url: "https://x.com", fetched_at: "2026-08-04T00:00:00Z" });
   assert(blok && blok.includes("GÖMÜLÜ GÜÇ ADAYLARI") && blok.includes("Madico"), "blok: " + blok);
-  assert(blok.includes("Önce güç, sonra TEK arıza"), "sıra kuralı blokta yok");
+  assert(blok.includes("ÖNCE güç"), "sıra kuralı blokta yok");
+});
+// 19 Ağu canlı duman testi: model bloktaki SIRAYI mesaja taşıyor. Arıza blokta
+// önce gelirse mesaj arızayla açılıyordu — metinsel kural yetmedi, sıra düzeldi.
+await test("K4 · blokta GÜÇ bölümü ARIZA bölümünden ÖNCE gelir (metin sırası)", () => {
+  const a = auditHtml(F.gomuluGuc, { nowYear: YIL });
+  const blok = buildDraftAuditBlock({ status: "ok", findings: [{ mesaj: "Test arıza", kanit: "kanıt" }], strengths: a.strengths, url: "x", fetched_at: "z" });
+  const gucIdx = blok.indexOf("GÖMÜLÜ GÜÇ ADAYLARI");
+  const arizaIdx = blok.indexOf("DOĞRULANABİLİR ARIZA");
+  assert(gucIdx > -1 && arizaIdx > -1, "iki bölüm de yok");
+  assert(gucIdx < arizaIdx, `SIRA TERS: güç ${gucIdx}, arıza ${arizaIdx}`);
+});
+await test("K4 · güç alıntısı kelime ortasından BAŞLAMAZ (kırık malzeme koruması)", () => {
+  const html = `<html><head><title>T</title></head><body>${DOLGU}
+    <footer><p>Kaliteli hizmet anlayışımızla İstanbul genelinde profesyonel pasta cila ve seramik kaplama sunuyoruz. Sertifikalı ekibimiz ve premium ürünlerimizle aracınıza en iyi bakımı garanti ediyoruz.</p></footer></body></html>`;
+  const r = auditHtml(html, { nowYear: YIL });
+  assert(r.strengths.length > 0, "güç adayı bulunamadı");
+  for (const s of r.strengths) {
+    const ilk = s.alinti.split(/\s+/)[0];
+    assert(html.includes(" " + ilk) || html.includes(">" + ilk), `alıntı kelime ortasından başlıyor: "${s.alinti.slice(0, 40)}"`);
+  }
 });
 
 // --------------------------------------------------------------------- K1: kapı

@@ -179,6 +179,19 @@ const STRENGTH_PATTERNS = [
   { etiket: "Ödül",                  re: /ödüll?ü|birincilik\s+ödülü/g },
 ];
 
+/**
+ * Kesiti kelime sınırına çeker — kelime ortasından başlayan alıntı ("na
+ * İstanbul'da…") modele kırık malzeme verir ve mesaja da kırık geçer.
+ * Anahtarın kendisi (anchor) kesitin dışında kalmamalı: sınır aramaları
+ * anahtarın solunda/sağında durur.
+ */
+function kelimeSinirinaHizala(text, bas, son, anchor) {
+  let b = bas, e = son;
+  if (b > 0) { const bosluk = text.indexOf(" ", b); if (bosluk !== -1 && bosluk < anchor) b = bosluk + 1; }
+  if (e < text.length) { const bosluk = text.lastIndexOf(" ", e); if (bosluk > anchor) e = bosluk; }
+  return text.slice(b, e).trim();
+}
+
 /** <footer> içeriği; yoksa gövdenin son %25'i (alt menü bölgesi yaklaşımı). */
 export function extractFooterText(html) {
   const m = dropNonContent(html).match(/<footer\b[^>]*>([\s\S]*?)<\/footer\s*>/i);
@@ -201,7 +214,7 @@ export function findStrengths(fullText, footerText) {
       while ((m = re.exec(low)) !== null) {
         const s = Math.max(0, m.index - 90);
         const e = Math.min(text.length, m.index + m[0].length + 90);
-        out.push({ etiket, yer, alinti: text.slice(s, e).trim() });
+        out.push({ etiket, yer, alinti: kelimeSinirinaHizala(text, s, e, m.index) });
         if (out.filter((x) => x.etiket === etiket).length >= 3) break; // etiket başına 3 aday yeter
       }
     }
@@ -478,19 +491,25 @@ export function buildDraftAuditBlock(auditRow) {
   if (!auditRow || !GATE_OK_STATUSES.includes(auditRow.status)) return null;
   const f = Array.isArray(auditRow.findings) ? auditRow.findings : [];
   const s = Array.isArray(auditRow.strengths) ? auditRow.strengths : [];
+  // SIRA ÖNEMLİ — canlı duman testi (19 Ağu) kanıtladı: model bloktaki sırayı
+  // mesaja taşıyor. Arıza önce yazılınca prompt "önce güç" dese de mesaj
+  // arızayla açıldı. Blok artık mesajın istenen sırasını birebir yansıtır:
+  // 1) GÜÇ (teslim) → 2) ARIZA (tek) → 3) kural.
   const L = [`SİTE DENETİMİ (recla_audit_site · ${auditRow.fetched_at ?? ""} · ${auditRow.url ?? "site yok"}):`];
-  if (f.length) {
-    L.push(`DOĞRULANABİLİR ARIZA — birincil (mesajda EN FAZLA BİR arıza kullan): ${f[0].mesaj} KANIT: ${f[0].kanit}`);
-    if (f[1]) L.push(`(yedek arıza, birincil uymuyorsa: ${f[1].mesaj} KANIT: ${f[1].kanit})`);
-  } else {
-    L.push(`ARIZA BULUNAMADI — site dört testten temiz. Mesajda arıza İDDİA ETME; gücü teslim eden farklı bir açı kur ya da bu lead'i atla.`);
-  }
+  L.push(`ADIM 1 — MESAJIN AÇILIŞI (önce bu gelir, arızadan ÖNCE):`);
   if (s.length) {
-    L.push(`GÖMÜLÜ GÜÇ ADAYLARI (mesajın BAŞINDA birini teslim et, alıntıya sadık kal):`);
+    L.push(`GÖMÜLÜ GÜÇ ADAYLARI — birini seç, alıntıya sadık kal, ilk cümlede teslim et:`);
     for (const x of s.slice(0, 3)) L.push(`- [${x.etiket}] "${x.alinti.slice(0, 140)}"`);
   } else {
     L.push(`GÖMÜLÜ GÜÇ ADAYI YOK — güç uydurma; varsa Places verisinden (puan, yorum sayısı) güç teslim et.`);
   }
-  L.push(`KURAL: Bu blokta olmayan hiçbir site iddiası kurulamaz. Önce güç, sonra TEK arıza, sonra teklif.`);
+  L.push(`ADIM 2 — ANCAK BUNDAN SONRA ARIZA (mesajda EN FAZLA BİR tane):`);
+  if (f.length) {
+    L.push(`DOĞRULANABİLİR ARIZA — birincil: ${f[0].mesaj} KANIT: ${f[0].kanit}`);
+    if (f[1]) L.push(`(yedek arıza, birincil uymuyorsa: ${f[1].mesaj} KANIT: ${f[1].kanit})`);
+  } else {
+    L.push(`ARIZA BULUNAMADI — site dört testten temiz. Mesajda arıza İDDİA ETME; gücü teslim eden farklı bir açı kur ya da bu lead'i atla.`);
+  }
+  L.push(`KURAL: Bu blokta olmayan hiçbir site iddiası kurulamaz. Mesajın sırası: ÖNCE güç (Adım 1), SONRA tek arıza (Adım 2), sonra teklif. Arızayla açılan mesaj saldırgan olur — sıra bozulamaz.`);
   return L.join("\n");
 }
