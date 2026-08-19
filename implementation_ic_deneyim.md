@@ -173,3 +173,36 @@ Aşağıdakiler ölçülü, kanıtlı ve bekliyor:
 4. KPM mimarisi (analiz/08)
 5. Ana sayfa (en son)
 ```
+
+---
+
+## 6. GÜÇ KALIPLARI v2 + HAVUZ (19 Ağu, kullanıcı onayıyla)
+
+**Kabul kriteri (kullanıcının adıyla koyduğu):** NADİR'in *"Türkiye'nin En
+Büyük Toptan Terlik ve Ayakkabı Tedarikçisi"* başlığı güç olarak yakalanacak.
+→ ✅ **Yakalandı** (`Üstünlük iddiası @baslik`).
+
+| Ölçüt | Önce | Sonra |
+|---|---|---|
+| Güç bulunan lead | 2/10 | **4/10** |
+| `ok` durumundakilerde | 2/6 | **4/6** |
+| Kabul testi | 29/29 | **33/33** |
+
+Yapılan: sektör-bağımsız aileler · başlık/og:title/h1 taraması (ÖNCE gelir) ·
+`STRENGTH_BLACKLIST` (garanti-iade, kargo, gizlilik…) · retestte çıkan
+"%100 müşteri memnuniyeti → Ölçek" yanlış pozitifi düzeltildi.
+
+**Havuz:** 106 lead (7 ilçe × toptan ayakkabı/imalatçı).
+
+### ⛔ Gönderim engeli — e-posta yok
+
+| Ne | Sayı |
+|---|---|
+| E-posta adresi olan lead | **5 / 106** |
+| Telefon numarası olan | **93 / 106** |
+| Bağlı kanal | email ✅ · WhatsApp ❌ · Instagram ❌ |
+
+Places e-posta vermiyor; Hunter enrichment %40 buluyor (10'da 4). 60 siteli
+lead'den ~24 e-posta çıkar → ilk 25'lik parti sınırda, 50 mesaj yetmez.
+**93 telefon** ise hazır bekliyor ama WA kanalı kapalı.
+Karar kullanıcıda: (A) Hunter'ı sürdür · (B) WhatsApp'ı aç · (C) ikisi birden.
