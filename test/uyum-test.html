@@ -13,6 +13,7 @@ m.9/4 (ret) + KVKK (kişisel veri ≠ tüzel kişi verisi).</p>
 const {
   iysKapisi, imzaBlogu, govdeyeImzaEkle, konuyaOnekEkle,
   kvkkFiltresi, kvkkFiltreleListe, retLinki, IYS_ONAYLI,
+  yerTutucuBul, yerTutuculariDoldur,
 } = await import("../supabase/functions/claude-proxy/uyum.js?v=" + Date.now());
 
 const sonuc = [];
@@ -121,6 +122,35 @@ await test("KVKK · geçersiz/boş adres elenir", () => {
   for (const e of ["", null, undefined, "firma.com", "@x.com"]) {
     assert(kvkkFiltresi(e).kabul === false, "geçersiz adres kabul: " + e);
   }
+});
+
+// ── YER TUTUCU KAPISI (20 Ağu canlı bulgusu: "Merhaba [Lead Adı],") ──────────
+await test("Yer tutucu · canlıdaki gerçek vaka yakalanır", () => {
+  const r = yerTutucuBul("Merhaba [Lead Adı],\n\nBağcılar'daki dükkanınızı inceledim.");
+  assert(r.temiz === false, "yer tutucu kaçtı");
+  assert(r.bulunanlar.includes("[Lead Adı]"), "bulunan: " + JSON.stringify(r.bulunanlar));
+});
+await test("Yer tutucu · süslü/açı parantez ve XXX de yakalanır", () => {
+  for (const m of ["Merhaba {{isim}},", "Sayın <Firma Adı>,", "Merhaba {firma},", "Tel: XXX"]) {
+    assert(yerTutucuBul(m).temiz === false, "kaçtı: " + m);
+  }
+});
+await test("Yer tutucu · temiz metin TEMİZ sayılır (yanlış pozitif yok)", () => {
+  const temiz = "Merhaba NADİR AYAKKABICILIK ekibi,\n\nSitenizde \"Türkiye'nin En Büyük\" ibaresini gördüm.\n\n—\nPCS Yazılım\nMERSİS: 0723082209700001\nListeden çıkmak için: https://recla.app/ret?t=abc123";
+  const r = yerTutucuBul(temiz);
+  assert(r.temiz === true, "temiz metinde yer tutucu sanıldı: " + JSON.stringify(r.bulunanlar));
+});
+await test("Yer tutucu · lead verisiyle doldurulur", () => {
+  const r = yerTutuculariDoldur("Merhaba [Lead Adı], [Şehir] bölgesindeki işiniz için.",
+    { business_name: "Başaran Saraciye", district: "Bağcılar" });
+  assert(r.temiz === true, "kalan: " + JSON.stringify(r.kalanlar));
+  assert(r.metin.includes("Başaran Saraciye") && r.metin.includes("Bağcılar"), "doldurulmadı: " + r.metin);
+});
+await test("Yer tutucu · doldurulamayan kalırsa TEMİZ SAYILMAZ (kuyruğa girmesin)", () => {
+  const r = yerTutuculariDoldur("Merhaba [Lead Adı], indirim kodunuz: [KOD-2026]",
+    { business_name: "X Firma" });
+  assert(r.temiz === false, "bilinmeyen yer tutucu temiz sayıldı");
+  assert(r.kalanlar.some((k) => /KOD-2026/.test(k)), "kalan: " + JSON.stringify(r.kalanlar));
 });
 
 const gecen = sonuc.filter((s) => s.ok).length;

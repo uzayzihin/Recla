@@ -47,6 +47,7 @@ import {
   iysKapisi,
   konuyaOnekEkle,
   kvkkFiltresi,
+  yerTutuculariDoldur,
 } from "./uyum.js";
 
 /** owner_compliance satırını okur (yoksa null). Kapı ve imza bunu kullanır. */
@@ -901,6 +902,8 @@ TON KILAVUZU (owner.tone ne ise):
 SEKTÖRDEN BAĞIMSIZSIN: Sende ezberli "tavukçu maili", "kuaför maili", "e-ticaret maili" gibi şablon YOK. Sektörü owner.package_summary (kullanıcının sattığı ürün) + lead.segment (lead'in sektörü) belirler — sen her komboyu okuyup ONA özel yazarsın. Aynı zamanda her lead için farklı yazarsın (rating, review sayısı, site var/yok, IG etkileşim, districte özel sinyal — bu verilerden bir tanesini paragraf 1'in açılış cümlesine mutlaka koy).
 
 SIKICA YASAK: "hocam/usta/abi/kanka/dostum/kardeş" · "Sayın Müşterimiz" · "%X indirim" · "kaçırmayın" · CAPS LOCK · "AI/yapay zeka/robot/otomasyon/platform" · "ürünümüz/hizmetimiz/çözüm sunuyoruz/değer katıyoruz" (ürünün adını + somut faydayı kullan) · şablon çevirisi (Google Translate kokan cümleler).
+
+⛔ YER TUTUCU MUTLAK YASAK: [Lead Adı] · [İşletme] · {{isim}} · <Firma> · XXX gibi doldurulmamış alan BIRAKMA. Lead'in adı sana verildi, doğrudan yaz; bilmiyorsan hitabı at ("Merhaba," yeterli). Yer tutucu içeren draft kodda reddedilir.
 
 DENETİM ZORUNLULUĞU (v-audit — iki zorunlu alan): Kullanıcı mesajında "SİTE DENETİMİ" bloğu varsa:
 1. GÖMÜLÜ GÜÇ: bloktaki güç adaylarından birini mesajın BAŞINDA teslim et — sitedeki cümleye sadık kal ("Sitenizin altında ... yazıyor, bu güçlü bir kanıt" gibi). Güç, arızadan ÖNCE söylenir; sadece arıza sayan mesaj saldırgan olur, önce gücü teslim eden danışman olur.
@@ -2472,6 +2475,9 @@ PS: <opsiyonel · DNA'daki "common_objection" cevabı tek cümle · veya küçü
 ━━ TON ━━
 owner.tone neyse o (samimi/profesyonel/ısrarcı değil/resmi). Türkçe doğal akıcı, "siz" dili. "Sayın yetkili" gibi şablon yok — direkt lead adıyla başla. Karar verici dilinde yaz (gatekeeper'a değil owner/manager'a).
 
+━━ ⛔ YER TUTUCU MUTLAK YASAK ━━
+Mesajda KÖŞELİ PARANTEZ, SÜSLÜ PARANTEZ veya AÇI PARANTEZİ içinde doldurulmamış alan BIRAKMA: [Lead Adı] · [İşletme] · {{isim}} · <Firma> · XXX — hiçbiri. Lead'in adı sana VERİLDİ, doğrudan yaz. Adı bilmiyorsan hitabı komple at ("Merhaba," yeterli), yer tutucu koyma. Yer tutucu içeren draft KODDA reddedilir ve o lead atlanır — mesaj hiç yazılmamış olur.
+
 ━━ KELİME KAPASİTESİ ━━
 Subject hariç gövde + PS toplam 80-130 kelime maks. Daha uzun = okunmaz = atlanır.
 
@@ -2548,9 +2554,19 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
           // kuyruğunu okuyan insan mesajın TAM halini görmeli (kullanıcı,
           // 20 Ağu: "imza bloklu TAM halleriyle"). govdeyeImzaEkle idempotent
           // olduğu için gönderim anındaki ikinci çağrı tekrar eklemez.
+          // ⛔ YER TUTUCU KAPISI — "Merhaba [Lead Adı]," kuyruğa GİRMEZ.
+          // Model prompt'a rağmen şablon artığı bırakabiliyor (20 Ağu, canlı).
+          // Önce lead verisiyle doldurmayı dene; hâlâ kalıyorsa bu lead'i ATLA.
+          // Kirli mesajı kuyruğa koymaktansa eksik bırakmak yeğdir: ürünün
+          // kendi denetim aracı bu kusuru lead sitelerinde arıyor.
+          const dolduruldu = yerTutuculariDoldur(draft, lead);
+          if (!dolduruldu.temiz) {
+            skipped.push(`${lead.business_name ?? leadId}: doldurulmamış yer tutucu (${dolduruldu.kalanlar.slice(0, 2).join(", ")}) — draft atlandı`);
+            continue;
+          }
           const draftUyum = await uyumKaydiniAl(ctx.admin, ctx.owner.id);
           const draftRetToken = await retTokenAl(ctx.admin, leadId);
-          let draftGovde = govdeyeImzaEkle(appendCtaToBody(draft, ctx.owner), draftUyum, draftRetToken);
+          let draftGovde = govdeyeImzaEkle(appendCtaToBody(dolduruldu.metin, ctx.owner), draftUyum, draftRetToken);
           // E-posta draft'ı "Subject: …" ile başlıyorsa konuya öneki burada koy.
           draftGovde = draftGovde.replace(
             /^Subject:\s*(.+?)(\r?\n)/,
