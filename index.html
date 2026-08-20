@@ -747,6 +747,18 @@ input{outline:none}
 .ch__list{flex:1;overflow-y:auto;padding:6px 16px 120px;display:flex;flex-direction:column}
 .ch__list::-webkit-scrollbar{width:0}
 .ch__empty{padding:32px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}
+/* Bos durum — urunun en yuksek kaldiracli ogretim ani. Kullanici tam
+   orada, dikkati tam, ekran bos (rekabet yok). "Sohbet yok" bir hata
+   mesajidir; asil is ona YAZACAK CUMLE vermektir. */
+.ch__bos{padding:36px 4px 24px;display:flex;flex-direction:column;gap:14px;text-align:left}
+.ch__bos-bas{font-family:'Fraunces',Georgia,serif;font-size:19px;font-weight:600;color:var(--ink);letter-spacing:-.01em;line-height:1.25}
+.ch__bos-gz{font:600 11px/1 'Inter',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ch__bos-liste{display:flex;flex-direction:column;gap:8px}
+.ch__ornek{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--hairline-2);color:var(--ink);font:500 14px/1.4 'Inter',system-ui,sans-serif;font-family:inherit;cursor:pointer}
+.ch__ornek:hover{border-color:var(--muted)}
+.ch__ornek:active{transform:scale(.99)}
+.ch__ornek-ok{margin-left:auto;flex-shrink:0;width:15px;height:15px;stroke:var(--muted);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ch__bos-not{font-size:13px;line-height:1.5;color:var(--muted)}
 .ch__row{display:flex;align-items:center;justify-content:space-between;padding:14px 4px;border-bottom:1px solid var(--hairline);cursor:pointer;background:transparent;border-left:0;border-right:0;border-top:0;text-align:left;font-family:inherit;width:100%}
 .ch__row:active{transform:scale(.99)}
 .ch__row-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
@@ -2383,7 +2395,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             </button>
           </header>
           <div class="ch__list" id="chatsList">
-            <div class="ch__empty" id="chatsEmpty">Sohbet yok. Aşağıdan "+ Yeni sohbet" ile başla.</div>
+            <div id="chatsEmpty"></div>
           </div>
           <button class="ch__new" id="chatsNewBtn" type="button">
             <span class="ch__new-plus">+</span> Yeni sohbet
@@ -3044,6 +3056,72 @@ async function reclaApi(path, opts = {}){
   return resp.json();
 }
 
+/* ═══ BOS DURUM — "Sohbet yok" yerine yazacak cumle ═══════════════════════
+   Eski metin ("Sohbet yok. Asagidan + Yeni sohbet ile basla.") URUNUN
+   DURUMUNU anlatiyordu: sohbet yok, dugme asagida. Kullaniciya NE
+   KAZANACAGINI soylemiyordu — sifir WIIFM. Kullanici ne yazacagini
+   bilmiyor; ona CUMLE vermek dugme gostermekten cok daha fazla is gorur.
+   Uc ornek, urunun uc adimini yansitir: bulur → yazar → olcer.        */
+const RC_BOS_ORNEKLER = [
+  "Kadıköy'deki kuaförlere temizlik hizmeti sat",
+  "Bu hafta sıcak olan 5 müşteriye mail at",
+  "Dün ne oldu, özetle",
+];
+function rcBosDurumHtml(){
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const ok = '<svg class="ch__ornek-ok" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+  return '<div class="ch__bos">'
+    + '<div class="ch__bos-bas">Henüz iş vermedin.</div>'
+    + '<div class="ch__bos-gz">Şunu dene</div>'
+    + '<div class="ch__bos-liste">'
+    + RC_BOS_ORNEKLER.map((t, i) =>
+        '<button class="ch__ornek" type="button" data-rc-ornek="' + i + '">'
+        + '<span>' + esc(t) + '</span>' + ok + '</button>').join('')
+    + '</div>'
+    + '<p class="ch__bos-not">Yazdığın an aramaya başlarım.</p>'
+    + '</div>';
+}
+/* Tiklayinca composer'a YAZILIR, GONDERILMEZ — kullanici metni gorsun ve
+   degistirebilsin. Onaysiz aksiyon bu urunun butun mantigina aykiri
+   (rcBaslangicKarti'ndaki data-rc-bas ile ayni kural).
+   Composer 'home' ekraninda yasiyor, bos durum 'chats' ekraninda; bu
+   yuzden yazdiktan sonra home'a geciyoruz, yoksa kullanici yazdigi
+   cumleyi goremez. */
+function rcBosDurumBagla(kok){
+  if (!kok) return;
+  kok.querySelectorAll('[data-rc-ornek]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const metin = RC_BOS_ORNEKLER[+btn.dataset.rcOrnek];
+      if (!metin) return;
+      const inp = document.getElementById('composerInput');
+      if (!inp) return;
+      try { if (typeof showScreen === 'function') showScreen('home'); } catch (_) {}
+      inp.value = metin;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      // Odak bir sonraki kareye birakiliyor: showScreen('home') ekrani yeni
+      // aktif etti, ayni turda focus() cagirinca renderHome odagi geri
+      // aliyordu ve imlec kutuda gorunmuyordu.
+      requestAnimationFrame(() => {
+        try {
+          inp.focus({ preventScroll: true });
+          inp.setSelectionRange(metin.length, metin.length);
+        } catch (_) {}
+      });
+      try { window._reclaHaptic?.(10); } catch (_) {}
+    });
+  });
+}
+window.rcBosDurumHtml = rcBosDurumHtml;
+window.rcBosDurumBagla = rcBosDurumBagla;
+/* Ilk boyama — renderChats() sunucudan donene kadar #chatsEmpty bos
+   kalmasin. renderChats zaten uzerine yaziyor; bu sadece ilk kare. */
+(() => {
+  const kutu = document.getElementById('chatsEmpty');
+  if (!kutu) return;
+  kutu.innerHTML = rcBosDurumHtml();
+  rcBosDurumBagla(kutu);
+})();
+
 async function renderChats(){
   const list = document.getElementById("chatsList");
   const empty = document.getElementById("chatsEmpty");
@@ -3059,7 +3137,8 @@ async function renderChats(){
     return;
   }
   if (!sessions.length) {
-    list.innerHTML = '<div class="ch__empty">Sohbet yok. Aşağıdan "+ Yeni sohbet" ile başla.</div>';
+    list.innerHTML = rcBosDurumHtml();
+    rcBosDurumBagla(list);
     return;
   }
   const activeId = reclaSessionId();
