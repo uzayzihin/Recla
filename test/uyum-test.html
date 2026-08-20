@@ -14,8 +14,9 @@ const {
   iysKapisi, imzaBlogu, govdeyeImzaEkle, konuyaOnekEkle,
   kvkkFiltresi, kvkkFiltreleListe, retLinki, IYS_ONAYLI,
   yerTutucuBul, yerTutuculariDoldur,
-  sosyalKanitKapisi, leadRakamiSizdiMi,
+  sosyalKanitKapisi, leadRakamiSizdiMi, olmayanKampanyaKapisi,
 } = await import("../supabase/functions/claude-proxy/uyum.js?v=" + Date.now());
+const { buildDraftAuditBlock } = await import("../supabase/functions/claude-proxy/audit.js?v=" + Date.now());
 
 const sonuc = [];
 const test = (ad, fn) => Promise.resolve().then(fn).then(
@@ -196,6 +197,57 @@ await test("⭐ 73 VAKASI · lead'in rakamı GÖZLEM olarak geçerse sızma DEĞ
   const lead = { business_name: "X", raw: { userRatingCount: 121, rating: 4.9 } };
   const gozlem = "Firmanızın 121 yorumla 4.9 puana ulaşması dikkat çekici.";
   assert(leadRakamiSizdiMi(gozlem, lead).sizdi === false, "gözlem sızma sanıldı");
+});
+
+// ── DÜZELTME 1 · olmayan indirimden bahsetme (canlı DRAFT 3 vakası) ─────────
+await test("Kampanya · 'indirimimiz olmasa da' REDDEDİLİR (canlı vaka)", () => {
+  const ps = "PS: Kurumsal zincirler için özel olarak geliştirdiğimiz Recla paketimizde, ilk ay için özel bir indirimimiz olmasa da kurulum ücretsizdir.";
+  const r = olmayanKampanyaKapisi(ps);
+  assert(r.gecer === false, "olmayan indirim bahsi geçti!");
+  assert(r.bulunanlar.length > 0, "bulunan yok");
+});
+await test("Kampanya · gerçek teklif cümlesi geçer (yanlış pozitif yok)", () => {
+  assert(olmayanKampanyaKapisi("PS: Kurulum ücretsizdir.").gecer === true, "temiz PS reddedildi");
+  assert(olmayanKampanyaKapisi("İlk ay %20 indirim uygulanır.").gecer === true, "gerçek indirim reddedildi");
+});
+
+// ── DÜZELTME 2 · arıza yoksa eksen değişir (canlı DRAFT 2 vakası) ───────────
+await test("Eksen · ARIZA YOK bloğu 'arıza bulamadım' demeyi YASAKLAR", () => {
+  const blok = buildDraftAuditBlock({
+    status: "ok", findings: [], strengths: [{ etiket: "Üstünlük iddiası", yer: "govde", alinti: "Dünya Trendleri Burada!" }],
+    url: "https://x.com", fetched_at: "2026-08-20T00:00:00Z",
+  });
+  assert(/ARIZA YOK/.test(blok), "arıza yok bölümü yok");
+  assert(/"arıza bulamadım"/.test(blok) && /DEME/.test(blok), "yasak cümlesi yok: " + blok.slice(0, 400));
+  assert(/MÜŞTERİ BULMAYA/.test(blok), "teklif ekseni müşteri bulmaya bağlanmamış");
+  assert(!/bu lead'i atla/.test(blok), "temiz site hâlâ 'atla' diyor — eleme kuralı kalkmalıydı");
+});
+await test("Eksen · arıza VARSA eski sıra korunur (güç → tek arıza)", () => {
+  const blok = buildDraftAuditBlock({
+    status: "ok", findings: [{ mesaj: "Metin 6 kez tekrarlanıyor", kanit: "6×" }],
+    strengths: [{ etiket: "Üstünlük", yer: "baslik", alinti: "Türkiye'nin En Büyük" }],
+    url: "x", fetched_at: "z",
+  });
+  const g = blok.indexOf("GÖMÜLÜ GÜÇ ADAYLARI"), a = blok.indexOf("DOĞRULANABİLİR ARIZA");
+  assert(g > -1 && a > -1 && g < a, "sıra bozuldu");
+  assert(!/ARIZA YOK/.test(blok), "arızalı sitede 'ARIZA YOK' metni çıkmış");
+});
+
+// ── DÜZELTME 3 · sahiplik çerçevesi (canlı DRAFT 1 vakası) ──────────────────
+await test("⭐ Sahiplik · 'sizin 73 yorumunuz' GÜÇ TESLİMİ, sızma değil", () => {
+  const lead = { business_name: "Başaran Saraciye", raw: { userRatingCount: 73 } };
+  const guc = "Google'da 73 yoruma ulaşmış bir işletmesiniz — bu ciddi bir güven göstergesi.";
+  assert(leadRakamiSizdiMi(guc, lead).sizdi === false, "güç teslimi sızma sanıldı");
+});
+await test("⭐ Sahiplik · 'bizim 73 müşterimiz' hâlâ SIZMA", () => {
+  const lead = { business_name: "X", raw: { userRatingCount: 73 } };
+  const kotu = "73 müşterimizin ortalama %30 daha fazla sipariş almasına yardımcı olduk.";
+  assert(leadRakamiSizdiMi(kotu, lead).sizdi === true, "sızma kaçtı");
+});
+await test("⭐ Sahiplik · 'çalıştığımız 73 firma' da SIZMA (biz çerçevesi)", () => {
+  const lead = { business_name: "X", raw: { userRatingCount: 73 } };
+  const kotu = "Çalıştığımız 73 firmaya benzer sonuçlar kazandırdık.";
+  assert(leadRakamiSizdiMi(kotu, lead).sizdi === true, "biz çerçevesi kaçtı");
 });
 
 const gecen = sonuc.filter((s) => s.ok).length;

@@ -551,13 +551,21 @@ export function buildDraftAuditBlock(auditRow) {
   } else {
     L.push(`GÖMÜLÜ GÜÇ ADAYI YOK — güç uydurma; varsa Places verisinden (puan, yorum sayısı) güç teslim et.`);
   }
-  L.push(`ADIM 2 — ANCAK BUNDAN SONRA ARIZA (mesajda EN FAZLA BİR tane):`);
   if (f.length) {
+    L.push(`ADIM 2 — ANCAK BUNDAN SONRA ARIZA (mesajda EN FAZLA BİR tane):`);
     L.push(`DOĞRULANABİLİR ARIZA — birincil: ${f[0].mesaj} KANIT: ${f[0].kanit}`);
     if (f[1]) L.push(`(yedek arıza, birincil uymuyorsa: ${f[1].mesaj} KANIT: ${f[1].kanit})`);
+    L.push(`KURAL: Bu blokta olmayan hiçbir site iddiası kurulamaz. Mesajın sırası: ÖNCE güç (Adım 1), SONRA tek arıza (Adım 2), sonra teklif. Arızayla açılan mesaj saldırgan olur — sıra bozulamaz.`);
   } else {
-    L.push(`ARIZA BULUNAMADI — site dört testten temiz. Mesajda arıza İDDİA ETME; gücü teslim eden farklı bir açı kur ya da bu lead'i atla.`);
+    // ⭐ EKSEN DEĞİŞİKLİĞİ (kullanıcı kararı, 20 Ağu): temiz site ELENMEZ.
+    // Canlı vaka: model "şu an sitenizde belirgin bir arıza bulamadım" diye
+    // YAZDI — denetim sürecini alıcıya anlatmak mesajı zayıflatıyor ve
+    // Recla'yı "arıza tamircisi" gibi gösteriyor. Recla'nın asıl işi
+    // MÜŞTERİ BULMAK. Arıza yoksa mesajın ekseni pozitif gözleme döner.
+    L.push(`ADIM 2 — ARIZA YOK: bu sitede doğrulanabilir arıza bulunamadı.`);
+    L.push(`⛔ "arıza bulamadım" / "sorun göremedim" / "her şey yolunda görünüyor" DEME. Denetim sürecini alıcıya anlatma — o senin iç işin.`);
+    L.push(`⭐ EKSENİ DEĞİŞTİR: mesaj arıza üzerine değil, Adım 1'deki GÜÇ üzerine kurulur. Kalıp: gücü teslim et → o gücün hak ettiği görünürlüğe/kurumsal alıcıya ULAŞMADIĞINI söyle → teklifi MÜŞTERİ BULMAYA bağla (Recla'nın işi müşteri bulmaktır, site tamiri değil) → somut ve tarihli tek adım.`);
+    L.push(`KURAL: Bu blokta olmayan hiçbir site iddiası kurulamaz. Site hakkında olumsuz bir şey UYDURMA; arıza yoksa yok.`);
   }
-  L.push(`KURAL: Bu blokta olmayan hiçbir site iddiası kurulamaz. Mesajın sırası: ÖNCE güç (Adım 1), SONRA tek arıza (Adım 2), sonra teklif. Arızayla açılan mesaj saldırgan olur — sıra bozulamaz.`);
   return L.join("\n");
 }

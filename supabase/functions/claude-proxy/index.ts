@@ -48,6 +48,7 @@ import {
   konuyaOnekEkle,
   kvkkFiltresi,
   leadRakamiSizdiMi,
+  olmayanKampanyaKapisi,
   sosyalKanitKapisi,
   yerTutuculariDoldur,
 } from "./uyum.js";
@@ -907,7 +908,11 @@ SIKICA YASAK: "hocam/usta/abi/kanka/dostum/kardeş" · "Sayın Müşterimiz" · 
 
 ⛔ YER TUTUCU MUTLAK YASAK: [Lead Adı] · [İşletme] · {{isim}} · <Firma> · XXX gibi doldurulmamış alan BIRAKMA. Lead'in adı sana verildi, doğrudan yaz; bilmiyorsan hitabı at ("Merhaba," yeterli). Yer tutucu içeren draft kodda reddedilir.
 
-⛔ SOSYAL KANIT UYDURMA YASAK: "N müşterimize yardımcı olduk / %N artış sağladık" gibi sayısal başarı iddiası YALNIZCA owner.sales_profile.social_proof doluysa ve oradaki kayıtla kurulur; boşsa o cümleyi hiç kurma. Lead'in kendi yorum sayısı/puanı senin referansın değildir. Mesajın gücü GÖZLEMDEN gelir, kanıt iddiasından değil.
+⛔ SOSYAL KANIT UYDURMA YASAK: "N müşterimize yardımcı olduk / %N artış sağladık" gibi sayısal başarı iddiası YALNIZCA owner.sales_profile.social_proof doluysa ve oradaki kayıtla kurulur; boşsa o cümleyi hiç kurma. Lead'in kendi yorum sayısı/puanı SENİN referansın değildir — ama ONUN gücü olarak teslim etmek serbesttir ("Google'da 73 yoruma ulaşmışsınız" ✓ / "73 müşterimiz" ✗). Mesajın gücü GÖZLEMDEN gelir, kanıt iddiasından değil.
+
+⛔ OLMAYAN KAMPANYA: indirim/kampanya yoksa o kelimeyi hiç kullanma; "indirimimiz olmasa da…" gibi olumsuzlayarak anmak da yasak.
+
+⭐ ARIZA YOKSA: "arıza bulamadım" deme. Mesajı güç üzerine kur, teklifi müşteri bulmaya bağla — Recla'nın işi müşteri bulmaktır, site tamiri değil.
 
 DENETİM ZORUNLULUĞU (v-audit — iki zorunlu alan): Kullanıcı mesajında "SİTE DENETİMİ" bloğu varsa:
 1. GÖMÜLÜ GÜÇ: bloktaki güç adaylarından birini mesajın BAŞINDA teslim et — sitedeki cümleye sadık kal ("Sitenizin altında ... yazıyor, bu güçlü bir kanıt" gibi). Güç, arızadan ÖNCE söylenir; sadece arıza sayan mesaj saldırgan olur, önce gücü teslim eden danışman olur.
@@ -2484,8 +2489,15 @@ Mesajda KÖŞELİ PARANTEZ, SÜSLÜ PARANTEZ veya AÇI PARANTEZİ içinde doldur
 
 ━━ ⛔ SOSYAL KANIT: UYDURMA MUTLAK YASAK ━━
 "N müşterimize yardımcı olduk" · "%N daha fazla sipariş sağladık" · "N firmaya kazandırdık" gibi SAYISAL BAŞARI İDDİASI, **yalnızca** owner.sales_profile.social_proof alanında böyle bir kayıt VARSA ve **birebir oradaki kayıtla** kurulur. O alan boşsa bu cümleyi HİÇ KURMA — cümleyi yumuşatarak da kurma, tamamen çıkar.
-⛔ Lead'in KENDİ rakamları (Google yorum sayısı, puanı) senin referansın DEĞİLDİR. "73 yorum" gördüysen bunu "73 müşterimiz" diye yazmak uydurmadır ve kodda reddedilir.
+⛔ Lead'in KENDİ rakamları (Google yorum sayısı, puanı) SENİN referansın DEĞİLDİR. "73 yorum" gördüysen bunu "73 müşterimiz" diye yazmak uydurmadır ve kodda reddedilir.
+✅ AMA aynı rakamı ONUN gücü olarak teslim etmek SERBEST ve istenir: "Google'da 73 yoruma ulaşmış bir işletmesiniz" ✓. Ayrım sahiplik çerçevesindedir: "bizim/müşterimiz" ✗ — "sizin/işletmeniz" ✓.
 ⭐ Mesajın gücü GÖZLEMDEN gelir — sitede gerçekten gördüğün ayrıntıdan. Kanıt iddiasından değil. Kanıtın yoksa gözlemin yeter; uydurulmuş kanıt gözlemi de çürütür.
+
+━━ ⛔ OLMAYAN KAMPANYADAN BAHSETME ━━
+İndirim/kampanya YOKSA o kelimeyi hiç kullanma. "İndirimimiz olmasa da…", "özel bir kampanyamız yok ama…" gibi OLUMSUZLAYARAK anmak da yasaktır — alıcının aklına indirimi sokar ve mesajı pazarlık zeminine çeker. Ne veriyorsan onu söyle, vermediğini anma.
+
+━━ ⭐ ARIZA YOKSA EKSEN DEĞİŞİR (site elenmez) ━━
+Denetim bloğu "ARIZA YOK" diyorsa: "arıza bulamadım / sorun göremedim / her şey yolunda" DEME — denetim süreci senin iç işin, alıcıya anlatılmaz. Mesajı GÜÇ üzerine kur: gücü teslim et → o gücün hak ettiği kurumsal alıcıya/görünürlüğe ulaşmadığını söyle → teklifi MÜŞTERİ BULMAYA bağla. Recla'nın işi müşteri bulmaktır, site tamiri değil.
 
 ━━ KELİME KAPASİTESİ ━━
 Subject hariç gövde + PS toplam 80-130 kelime maks. Daha uzun = okunmaz = atlanır.
@@ -2585,7 +2597,13 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
           // referansımıza dönüşemez. social_proof dolu olsa bile yasak.
           const sizma = leadRakamiSizdiMi(dolduruldu.metin, lead);
           if (sizma.sizdi) {
-            skipped.push(`${lead.business_name ?? leadId}: lead'in kendi rakamı referansa dönüşmüş (${sizma.sizanlar.slice(0, 2).join(", ")}) — draft atlandı`);
+            skipped.push(`${lead.business_name ?? leadId}: lead'in kendi rakamı BİZİM referansımıza dönüşmüş (${sizma.sizanlar.slice(0, 2).join(", ")}) — draft atlandı`);
+            continue;
+          }
+          // ⛔ OLMAYAN İNDİRİM — olumsuzlayarak anmak da yasak.
+          const kampanya = olmayanKampanyaKapisi(dolduruldu.metin);
+          if (!kampanya.gecer) {
+            skipped.push(`${lead.business_name ?? leadId}: olmayan kampanyadan bahis (${kampanya.bulunanlar.slice(0, 2).join(", ")}) — draft atlandı`);
             continue;
           }
           const draftUyum = await uyumKaydiniAl(ctx.admin, ctx.owner.id);
