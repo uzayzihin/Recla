@@ -2285,6 +2285,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 @keyframes rcMicPulse{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.55)}50%{box-shadow:0 0 0 6px rgba(192,57,43,0)}}
 .rc-mic svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .rc-model-pill{flex:1;font-size:12px;color:var(--muted);padding:5px 14px;background:transparent;border:1px solid var(--hairline-2);border-radius:99px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.005em}
+/* İŞ 5 — dar ekranda güven cümlesi kırpılmasın. Eski model satırı zaten
+   kırpılıyordu ve kırpılması önemli değildi (jargon); bu cümle ise
+   yarım okunursa işini yapmaz. 375px'te tam sığar. */
+@media (max-width:400px){ .rc-model-pill{font-size:11px;padding:5px 8px;letter-spacing:0} }
 .rc-send{background:var(--ink);color:var(--bg);width:34px;height:34px}
 .rc-send:active{transform:scale(.94)}
 .rc-send svg{width:14px;height:14px;stroke:var(--bg);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -2477,7 +2481,17 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
               <div class="rc-comp-row">
                 <button class="rc-plus" id="rc-plus" type="button" aria-label="Görsel ekle" title="Ürün görseli ekle">+</button>
                 <input type="file" id="rc-attach-input" accept="image/*" multiple hidden />
-                <span class="rc-model-pill" title="Reader Claud sabit ayar: bu kombinasyon dışında çalışmaz">Opus 4.8 · Adaptive Thinking · Max Effort · Plan Mode · Web Search · Deep Research · Claude Code</span>
+                <!-- İŞ 5 — burada eskiden model satırı duruyordu:
+                     "Opus 4.8 · Adaptive Thinking · Max Effort · Plan Mode · Web Search · Deep Research · Claude Code"
+                     Bir kuaför için buradaki anlaşılır kelime sayısı sıfırdı. O satır
+                     KESİNLİK kaldıracı olmak için konmuştu ("güçlü bir şey kullanıyoruz"),
+                     ama kaldıraç ancak anlaşılırsa çalışır; anlaşılmayan güç gösterisi
+                     kesinliği yükseltmez, YABANCILIK üretir. Üstelik flex:1 ile composer
+                     şeridinin en geniş yerini, her ekranda, sürekli kaplıyordu.
+                     Silinmedi — sayfanın altına taşındı (yukarıda engel, aşağıda kaldıraç).
+                     Yerine gelen cümle aynı işi anlaşılır biçimde yapıyor ve bu üründe
+                     asıl eksik olanı, GÜVENİ yükseltiyor. -->
+                <span class="rc-model-pill" title="Opus 4.8 · Adaptive Thinking · Max Effort · Plan Mode · Web Search · Deep Research · Claude Code">Sen onaylamadan gitmez</span>
                 <button class="rc-mic" id="rc-mic" type="button" aria-label="Mikrofon">
                   <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3"/></svg>
                 </button>
@@ -4792,7 +4806,13 @@ function rcBaslangicKarti(){
       + '</div>'
       + '<button class="rc-bas__giris" type="button" data-rc-bas-giris>Google ile devam et</button>'
       + '<p class="rc-bas__not">Google ile <b>10 saniyede</b> gir — sadece kimlik.<br>'
-      +   'Gmail\'i <b>göndermek istediğinde</b> bağlarsın; önce 20 lead\'ini gör.</p>';
+      +   'Gmail\'i <b>göndermek istediğinde</b> bağlarsın; önce 20 lead\'ini gör.</p>'
+      // İŞ 5 — model satırının yeni yeri: en altta, teknik meraklı için.
+      // Yukarıda engeldi (anlaşılmayan güç gösterisi), burada kaldıraç.
+      + '<div class="rc-teknik">'
+      +   '<div class="rc-teknik__gz">ÇALIŞTIRAN</div>'
+      +   '<div class="rc-teknik__satir">Opus 4.8 · Adaptive Thinking · Max Effort · Plan Mode · Web Search · Deep Research · Claude Code</div>'
+      + '</div>';
     /* eski blok:`
       <div class="rc-bas__baslik" hidden>Robot ne yapıyor?</div>
       <ul class="rc-bas__liste">
@@ -13666,6 +13686,10 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 .rc-ilkis__kutu:focus{border-color:var(--muted)}
 .rc-ilkis__alt{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
 .onb__carried{margin-top:10px;font:400 12.5px/1.45 'Inter',system-ui,sans-serif;color:var(--muted)}
+/* Teknik kunye — sayfanin en alti. Aranan kisi bulur, aranmayan takilmaz. */
+.rc-teknik{margin:26px 0 4px;padding-top:16px;border-top:1px solid var(--hairline-2);display:flex;flex-direction:column;gap:5px;text-align:center}
+.rc-teknik__gz{font:600 10px/1 'Inter',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);opacity:.75}
+.rc-teknik__satir{font-size:11.5px;line-height:1.5;color:var(--muted);opacity:.75}
 @media (prefers-reduced-motion:reduce){.rc-bas__giris,.rc-bas__kart{transition:none}}
 
 
