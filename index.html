@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-<title>Recla — işletmenin satış robotu</title>
-<meta name="description" content="Recla, işletmenin bağlı Gmail'inden lead'lere mesaj atan yapay zeka satış robotu. Reader Claud beyni, onay akışıyla çalışır, şeffaf. Classic ($0), Pro ($19), Business ($79). Recla ile her işletme büyür." />
+<title>Recla — müşterini bulur, mesajını yazar, sen onaylarsın</title>
+<meta name="description" content="Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez. Ücretsiz başla, Gmail'ini sonra bağla." />
 <meta name="author" content="PCS Yazılım ve Organizasyon Şirketi" />
 <meta name="keywords" content="satış robotu, AI asistan, lead bulma, işletme, esnaf, Türkiye, SaaS, Reader Claud, Recla" />
 <link rel="canonical" href="https://recla.app/" />
@@ -33,6 +33,70 @@
 <meta name="twitter:description" content="Lead bulur, mesaj atar — onay akışıyla gönderir. Beyni Reader Claud." />
 <meta name="twitter:image" content="https://recla.app/public/og-cover.png" />
 <meta name="twitter:image:alt" content="Müşterini Recla bulsun — sen gönder demeden hiçbir şey gitmez." />
+
+<!-- İŞ 8 — schema.org. Fiyatlar sayfadaki fiyat kartlarıyla BİREBİR:
+     Classic $0/ay · Pro $19/ay · Business $79/ay (index.html pricing__price).
+     Sayfada fiyat değişirse burası da değişmeli; uyuşmazlık Google
+     tarafında yapılandırılmış veri hatası sayılır. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://recla.app/#kurulus",
+      "name": "PCS Yazılım ve Organizasyon Şirketi",
+      "url": "https://recla.app/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://recla.app/public/og-cover.png",
+        "width": 1200,
+        "height": 630
+      },
+      "brand": { "@type": "Brand", "name": "Recla" },
+      "areaServed": { "@type": "Country", "name": "Türkiye" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://recla.app/#uygulama",
+      "name": "Recla",
+      "url": "https://recla.app/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "tr-TR",
+      "description": "Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez.",
+      "image": "https://recla.app/public/og-cover.png",
+      "publisher": { "@id": "https://recla.app/#kurulus" },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Classic",
+          "price": "0",
+          "priceCurrency": "USD",
+          "category": "Email",
+          "url": "https://recla.app/#/pricing"
+        },
+        {
+          "@type": "Offer",
+          "name": "Pro",
+          "price": "19",
+          "priceCurrency": "USD",
+          "category": "Email + Instagram DM",
+          "url": "https://recla.app/#/pricing"
+        },
+        {
+          "@type": "Offer",
+          "name": "Business",
+          "price": "79",
+          "priceCurrency": "USD",
+          "category": "Email + Instagram DM + WhatsApp Business",
+          "url": "https://recla.app/#/pricing"
+        }
+      ]
+    }
+  ]
+}
+</script>
 
 <!-- PWA / Add to Home Screen -->
 <meta name="apple-mobile-web-app-capable" content="yes" />
