@@ -206,3 +206,61 @@ Places e-posta vermiyor; Hunter enrichment %40 buluyor (10'da 4). 60 siteli
 lead'den ~24 e-posta çıkar → ilk 25'lik parti sınırda, 50 mesaj yetmez.
 **93 telefon** ise hazır bekliyor ama WA kanalı kapalı.
 Karar kullanıcıda: (A) Hunter'ı sürdür · (B) WhatsApp'ı aç · (C) ikisi birden.
+
+
+---
+
+## 7. DRAFT KALİTE KAPILARI — 20 Ağustos turu
+
+Okuma turları sonucunda **on kapı** birikti. Hepsi aynı desende: kural prompta
+YAZILIR ve koda GÖMÜLÜR; prompta yazılan ikna edilebilir, koda yazılan edilemez.
+
+| # | Kapı | Neden (canlı vaka) |
+|---|---|---|
+| 1 | Yer tutucu | "Merhaba [Lead Adı]," kuyruğa girmişti |
+| 2 | Uydurma sosyal kanıt | "73 müşterimize yardımcı olduk" — Recla'nın müşterisi yok |
+| 3 | Lead rakamı sızması | O 73, lead'in kendi Google yorum sayısıydı |
+| 4 | Olmayan kampanya | "indirimimiz olmasa da…" — olumsuzlayarak anmak da yasak |
+| 5 | Teklif taahhüdü | "ilk ay kurulum ücretsiz" — teklif görüşmede verilir |
+| 6 | Açılış (üç çapa) | ilk cümle bu mesajın sadece bu firmaya yazılabildiğini kanıtlar |
+| 7 | Paragraf (2–4) | tek blok sıkışık, beş paragraf mektup |
+| 8 | Tek gözlem | aynı bulgu iki paragrafta = baskı |
+| 9 | **Tek bulgu** | farklı bulguların birikmesi de yasak — ikincisi görüşme cephanesi |
+| 10 | Marka tekrarı | "Recla olarak … Recla ile" |
+
+### ⚠️ REGEN TURLARI KAPILARIN BEDELİDİR — ama bir eşik var
+
+Kullanıcı kararı (20 Ağu): *"25'lik partide bir kısmın elenip yeniden
+üretilmesi normaldir."* Doğru. **Ama 20 Ağu akşamı ölçülen şey bundan fazlası:**
+
+`Başaran Saraciye` draft'ı **üç ayrı denemede üç ayrı kapıya** takıldı —
+sırasıyla tek-gözlem → açılış → (üçüncüde de üretilemedi). Model on kapıyı
+aynı anda tutturamıyor.
+
+**Bu bir sinyaldir, tesadüf değil.** İki okuması var:
+1. Kapılar fazla sıkı ve birbirini kesiyor olabilir.
+2. Kapı reddettiğinde model **öğrenmiyor** — lead sessizce atlanıyor,
+   sebep `skipped`'e yazılıyor ama modele geri dönmüyor.
+
+**Önerilen çözüm (kullanıcı onayı bekliyor):** draft döngüsüne **geri
+bildirimli yeniden deneme** eklensin — kapı reddederse sebep modele verilip
+bir kez daha yazdırılsın (en fazla 1–2 tur). Bu, "regen turu"nun elle değil
+otomatik yapılmasıdır ve 25'lik partide elenme oranını düşürür.
+Alternatif: kapıları önem sırasına koyup bir kısmını "uyarı" seviyesine
+indirmek — ama bu, kuralların bağlayıcılığını zayıflatır.
+
+### Teknik borç turu (aynı gün, onaylı)
+
+`\b` taraması yapıldı. audit.js'teki `\b`'lerin çoğu HTML etiketi için
+(ASCII, güvenli). **İki gerçek mayın** bulundu ve temizlendi:
+- `BIZ_CERCEVESI` — "müşterimiz" ü ile başladığı için baştaki `\b` hiç
+  oluşmuyordu; kalıp yalnız "sağladık" gibi ASCII fiiller sayesinde çalışıyor
+  *görünüyordu*. Fiilsiz cümlede sızma kaçıyordu.
+- `öncü(?:sü)?\b` — "öncü" ü ile bittiği için sondaki `\b` oluşmuyordu;
+  "sektörün öncüsü" gibi güçlü bir üstünlük iddiası hiç yakalanmıyordu.
+
+Ayrıca **Türkçe morfolojisi** düzeltildi: `BULGU_CEKIRDEK` kalıpları köke
+indirgendi ("başlık" aranırken metinde "başlığınızı" vardı — k→ğ yumuşaması).
+
+> ⭐ **Kalıcı kural:** Türkçe üründe `\b` mayındır. `uyum.js` başındaki
+> `TR_ONCE` sabiti kullanılır. Bu oturumda **üç kez** aynı aileden bug çıktı.
