@@ -446,14 +446,14 @@ const ZINCIR_CTX = {
   auditRow: { strengths: [] },
 };
 await test("Zincir · temiz mesaj GEÇER", () => {
-  const iyi = `Subject: X\n\nBağcılar'da 73 yoruma ulaşmışsınız; sitenizde aynı metin üç kez tekrarlanıyor.\n\nBunu düzeltip kurumsal alıcıya daha görünür olabilirsiniz.\n\nPerşembe 11:00'de 15 dakika konuşalım mı?`;
+  const iyi = `Subject: 73 yorumla 4.8 puanınız\n\nBağcılar'da 73 yoruma ulaşmışsınız; sitenizde aynı metin üç kez tekrarlanıyor.\n\nBunu düzeltip kurumsal alıcıya daha görünür olabilirsiniz.\n\nPerşembe 11:00'de 15 dakika konuşalım mı?`;
   const r = draftKapilarindanGecir(iyi, ZINCIR_CTX);
   assert(r.gecer === true, "temiz mesaj reddedildi: " + r.kapi + " — " + r.sebep);
 });
 await test("Zincir · ilk reddeden kapıda durur ve SPESİFİK sebep döner", () => {
   // [Lead Adı] doldurulabilir bir yer tutucudur (zincir onu lead adıyla doldurur),
   // bu yüzden testte DOLDURULAMAYAN bir yer tutucu kullanılıyor.
-  const kotu = `Subject: X\n\nBağcılar'da 73 yoruma ulaşmışsınız, kodunuz: [KAMPANYA-KODU-2026].\n\nSitenizde metin tekrarı var.\n\nPerşembe 11:00?`;
+  const kotu = `Subject: 73 yorumla 4.8 puanınız\n\nBağcılar'da 73 yoruma ulaşmışsınız, kodunuz: [KAMPANYA-KODU-2026].\n\nSitenizde metin tekrarı var.\n\nPerşembe 11:00?`;
   const r = draftKapilarindanGecir(kotu, ZINCIR_CTX);
   assert(r.gecer === false && r.kapi === "yer_tutucu", "kapı: " + r.kapi);
   assert(r.sebep && r.sebep.length > 40, "sebep jenerik/kısa: " + r.sebep);
@@ -461,9 +461,9 @@ await test("Zincir · ilk reddeden kapıda durur ve SPESİFİK sebep döner", ()
 });
 await test("Zincir · her kapının sebebi NE YAPILACAĞINI söyler (geri bildirim kalitesi)", () => {
   const vakalar = [
-    [`Subject: X\n\nBağcılar'da 73 yoruma ulaşmışsınız.\n\n73 müşterimize %30 artış sağladık.\n\nPerşembe 11:00?`, "sosyal_kanit"],
-    [`Subject: X\n\nBağcılar'da 73 yoruma ulaşmışsınız.\n\nİlk ay kurulum ücretsiz.\n\nPerşembe 11:00?`, "teklif_taahhudu"],
-    [`Subject: X\n\nToptan sektöründe rekabet artıyor.\n\nSizinle çalışmak isteriz.\n\nPerşembe 11:00?`, "acilis"],
+    [`Subject: 73 yorumla 4.8 puanınız\n\nBağcılar'da 73 yoruma ulaşmışsınız.\n\n73 müşterimize %30 artış sağladık.\n\nPerşembe 11:00?`, "sosyal_kanit"],
+    [`Subject: 73 yorumla 4.8 puanınız\n\nBağcılar'da 73 yoruma ulaşmışsınız.\n\nİlk ay kurulum ücretsiz.\n\nPerşembe 11:00?`, "teklif_taahhudu"],
+    [`Subject: 73 yorumla 4.8 puanınız\n\nToptan sektöründe rekabet artıyor.\n\nSizinle çalışmak isteriz.\n\nPerşembe 11:00?`, "acilis"],
   ];
   for (const [metin, beklenenKapi] of vakalar) {
     const r = draftKapilarindanGecir(metin, ZINCIR_CTX);
@@ -491,7 +491,7 @@ await test("Soğuk mail · rakamsız DEĞER cümlesi serbest", () => {
   assert(teklifTaahhuduKapisi(deger, PRICE_DOLU, true).gecer === true, "değer cümlesi reddedildi");
 });
 await test("Zincir · soğuk varsayılan (ctx.soguk verilmezse) fiyat yasak", () => {
-  const m = `Subject: X\n\nBağcılar'da 73 yoruma ulaşmışsınız, sitenizde metin üç kez tekrarlanıyor.\n\nKurulum ücretsiz, hemen başlayabiliriz.\n\nPerşembe 11:00?`;
+  const m = `Subject: 73 yorumla 4.8 puanınız\n\nBağcılar'da 73 yoruma ulaşmışsınız, sitenizde metin üç kez tekrarlanıyor.\n\nKurulum ücretsiz, hemen başlayabiliriz.\n\nPerşembe 11:00?`;
   const r = draftKapilarindanGecir(m, { ...ZINCIR_CTX, salesProfile: PRICE_DOLU });
   assert(r.gecer === false && r.kapi === "teklif_taahhudu", "kapı: " + r.kapi);
 });
@@ -966,6 +966,82 @@ await test("⭐ ÖZ-KANIT · eklendikten sonra zincir hâlâ GEÇER", () => {
     acikKanallar: ["email"], markaAdi: "Recla",
   });
   assert(r.gecer, "öz-kanıtlı mesaj kapıda kaldı: " + r.kapi + " — " + r.sebep);
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ÖLÇÜLEN VERİ ÖNCELİĞİ — prompt ikna edilebilirdi, kapı edilemez
+// ═══════════════════════════════════════════════════════════════════════════
+
+await test("⭐ AÇILIŞ · CANLI VAKA D2 · slogan açılışı REDDEDİLİR (ölçüm varken)", () => {
+  const r = acilisKapisi(
+    'Subject: x\n\nToptan Ayakkabı Satış Merkezi Toptancımburada.com olarak, "Dünya Trendleri Burada!" sloganınızla sektörünüzdeki liderliğinizi vurguluyorsunuz.',
+    LEAD_D2,
+    { strengths: [{ alinti: "Dünya Trendleri Burada! Toptan Ayakkabı Satış Merkezi" }] },
+  );
+  assert(!r.gecer, "ölçülen veri varken slogan açılışı GEÇTİ");
+  assert(/121/.test(r.sebep), "sebep ölçülen veriyi söylemiyor: " + r.sebep);
+});
+
+await test("⭐ AÇILIŞ · ölçülen veriyle açılan cümle GEÇER", () => {
+  const r = acilisKapisi(
+    "Subject: x\n\nFatih'teki işletmenizde 121 yorumla 4.9 puana ulaşmışsınız.",
+    LEAD_D2, {},
+  );
+  assert(r.gecer, "ölçülen veri açılışı reddedildi: " + r.sebep);
+});
+
+await test("AÇILIŞ · D1'in mevcut açılışı hâlâ GEÇER (regresyon)", () => {
+  const r = acilisKapisi(
+    "Subject: x\n\nMerhaba,\n\nBağcılar'daki Başaran Saraciye'nin 4.8 puanla 73 yoruma ulaşmış bir işletme olduğunuzu görüyorum.",
+    LEAD_D1, {},
+  );
+  assert(r.gecer, "D1 açılışı kırıldı: " + r.sebep);
+});
+
+await test("AÇILIŞ · ölçüm YOKSA kapı eskisi gibi çalışır", () => {
+  const olcumsuz = { business_name: "Başaran Saraciye MKM", district: "Bağcılar", raw: {} };
+  assert(acilisKapisi("Subject: x\n\nBağcılar'daki Başaran Saraciye'ye yazıyorum.", olcumsuz, {}).gecer,
+    "ölçümsüz lead'de ad/ilçe çapası kırıldı");
+});
+
+await test("⭐ KONU · ÇİFT İKİ NOKTA reddedilir (canlı vaka D2)", () => {
+  const r = konuKancaKapisi(
+    "Subject: Tanıtım: Toptancımburada.com: Dünya Trendleri Burada, Peki Ya Kurumsal Alıcılar?\n\ngövde",
+    [], LEAD_D2,
+  );
+  assert(!r.gecer, "çift iki nokta geçti");
+  assert(/iki nokta/i.test(r.sebep), "sebep yanlış: " + r.sebep);
+});
+
+await test("⭐ KONU · alıntı yokken kanca VERİDEN kurulmalı", () => {
+  const r = konuKancaKapisi(
+    "Subject: Tanıtım: Dünya Trendleri Burada, peki ya kurumsal alıcılar?\n\ngövde",
+    [], LEAD_D2,
+  );
+  assert(!r.gecer, "sloganla kurulan konu geçti");
+  assert(/121/.test(r.sebep), "sebep ölçülen veriyi önermiyor");
+});
+
+await test("KONU · veriyle kurulan konu GEÇER", () => {
+  const r = konuKancaKapisi(
+    "Subject: Tanıtım: 121 yorumla 4.9 puanınız kurumsal alıcıya ulaşıyor mu\n\ngövde",
+    [], LEAD_D2,
+  );
+  assert(r.gecer, "veriyle kurulan konu reddedildi: " + r.sebep);
+});
+
+await test("KONU · D1'in konu satırı hâlâ GEÇER (regresyon)", () => {
+  const r = konuKancaKapisi(
+    'Subject: Tanıtım: Başaran Saraciye\'nin sitesinde "Buraya Başlık Gelecek" 3 kez tekrarlanıyor\n\ngövde',
+    [BULGU_D1], LEAD_D1,
+  );
+  assert(r.gecer, "D1 konu satırı kırıldı: " + r.sebep);
+});
+
+await test("KONU · ölçüm de alıntı da yoksa konu serbest", () => {
+  assert(konuKancaKapisi("Subject: Tanıtım: bir fikir\n\ngövde", [], { raw: {} }).gecer,
+    "verisiz lead'de konu kısıtlandı");
 });
 
 const gecen = sonuc.filter((s) => s.ok).length;

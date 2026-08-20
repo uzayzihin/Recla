@@ -471,6 +471,28 @@ export function acilisKapisi(metin, lead, auditRow) {
   }
   const ilkLow = ilk.toLocaleLowerCase("tr-TR");
 
+  // ⭐ ÖLÇÜLEN VERİ ÖNCELİĞİ (kullanıcı kararı, 21 Ağu — canlı vaka D2).
+  // Prompt "ölçülen veri varsa açılış onunla kurulur" diyordu ama model
+  // sloganı seçmeye devam etti: "Dünya Trendleri Burada!" ile açtı, 121
+  // yorum / 4.9 puan mesajda HİÇ geçmedi. Prompt kuralı ikna edilebilirdi —
+  // kapı edilemez. Slogan alıntısı GÜÇLÜDÜR ama ikinci cümlenin işidir:
+  // rakam doğrulanabilir ve rakibe kopyalanamaz, slogan ise onların zaten
+  // bildiği kendi sözleridir.
+  const olcum = [lead?.raw?.userRatingCount, lead?.raw?.rating]
+    .map(Number).filter((n) => Number.isFinite(n) && n >= 3);
+  if (olcum.length) {
+    const gecti = olcum.some((n) =>
+      new RegExp(`(?<![\\d.,])${String(n).replace(".", "[.,]")}(?![\\d.,])`).test(ilk));
+    if (!gecti) {
+      return {
+        gecer: false,
+        ilk,
+        capa: "",
+        sebep: `Bu lead'in ÖLÇÜLEN verisi var (${olcum.join(" · ")}) ama ilk cümlede geçmiyor. Açılışı bu rakamla kur — sahiplik çerçevesiyle ("${olcum[0]} yorumla ${olcum[1] ?? ""} puana ulaşmışsınız"). Siteden slogan alıntısı güçlüdür ama İKİNCİ cümlenin işidir: rakam doğrulanabilir ve kopyalanamaz, slogan onların zaten bildiği kendi sözüdür`,
+      };
+    }
+  }
+
   // (a) işletme adının AYIRT EDİCİ parçası. Jenerik sektör/tüzel kişilik
   // kelimeleri sayılmaz: "Toptan sektöründe…" gibi genel bir cümle, adında
   // "Toptan" geçen her firmada özgün sanılırdı (testte yakalandı).
@@ -789,10 +811,38 @@ export function konumUydurmaKapisi(metin, auditRow) {
  * @returns {{gecer:boolean, sebep:string, konu:string}}
  */
 export function konuKancaKapisi(metin, findings, lead) {
-  const konu = (String(metin ?? "").match(/^Subject:\s*(.+)$/im) ?? [])[1] ?? "";
-  if (!konu) return { gecer: true, sebep: "konu satırı yok", konu: "" };
+  const konuTam = (String(metin ?? "").match(/^Subject:\s*(.+)$/im) ?? [])[1] ?? "";
+  if (!konuTam) return { gecer: true, sebep: "konu satırı yok", konu: "" };
+  // m.8 yasal öneki ("Tanıtım:") sayılmaz — o bizim eklediğimiz.
+  const konu = konuTam.replace(/^\s*Tanıtım\s*:\s*/i, "").trim();
+
+  // 1 — ÇİFT İKİ NOKTA (canlı vaka D2: "Tanıtım: Toptancımburada.com: Dünya…")
+  if (konu.includes(":")) {
+    return {
+      gecer: false,
+      konu: konuTam,
+      sebep: `Konu satırında fazladan iki nokta var: "${konu}". Yasal önek zaten "Tanıtım:" ile başlıyor; ikinci bir iki nokta konuyu etikete çevirir ve okunmadan geçilir. Konuyu tek akıcı cümle olarak yaz, firma adını iki nokta ile ayırma.`,
+    };
+  }
+
   const alinti = verbatimAlinti((findings ?? [])[0]);
-  if (!alinti) return { gecer: true, sebep: "birebir alıntı yok — konu serbest", konu };
+
+  // 2 — ALINTI YOKSA kanca ÖLÇÜLEN VERİDEN kurulur, slogandan değil
+  if (!alinti) {
+    const olcum = [lead?.raw?.userRatingCount, lead?.raw?.rating]
+      .map(Number).filter((n) => Number.isFinite(n) && n >= 3);
+    if (!olcum.length) return { gecer: true, sebep: "ölçülen veri yok — konu serbest", konu: konuTam };
+    const tasiyor = olcum.some((n) =>
+      new RegExp(`(?<![\\d.,])${String(n).replace(".", "[.,]")}(?![\\d.,])`).test(konu));
+    if (!tasiyor) {
+      return {
+        gecer: false,
+        konu: konuTam,
+        sebep: `Konu satırı kancayı veriden kurmuyor: "${konu}". Denetimde birebir alıntı yok, elindeki en güçlü kanca lead'in ÖLÇÜLEN verisi (${olcum.join(" · ")}) — onu konuya koy. Lead'in kendi sloganını konu satırında geri okumak açma sebebi vermez; kendi sözünü duymak merak uyandırmaz.`,
+      };
+    }
+    return { gecer: true, sebep: "konu kancası veriden", konu: konuTam };
+  }
 
   const raw = lead?.raw ?? {};
   const carpisan = [];
@@ -806,11 +856,11 @@ export function konuKancaKapisi(metin, findings, lead) {
   if (carpisan.length) {
     return {
       gecer: false,
-      konu,
+      konu: konuTam,
       sebep: `Konu satırı iki alakasız olguyu birleştiriyor: Google verisi ${carpisan.join(", ")} ile sitedeki bulgu. Yorum sayısı bir site arızasını "gizlemez" — bu bağ kurulmaz. Birebir alıntı varken kanca ALINTININ KENDİSİ olsun, örn: Sitenizde "${alinti}" yazıyor — 3 yerde`,
     };
   }
-  return { gecer: true, sebep: "konu kancası temiz", konu };
+  return { gecer: true, sebep: "konu kancası temiz", konu: konuTam };
 }
 
 
