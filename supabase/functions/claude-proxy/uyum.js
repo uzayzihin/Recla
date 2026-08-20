@@ -573,7 +573,21 @@ const BULGU_CEKIRDEK = {
  * @returns {{gecer:boolean, sebep:string, gecenBulgular:string[]}}
  */
 export function tekBulguKapisi(metin, findings) {
-  const govde = safGovde(metin);
+  // ⚠️ BİREBİR ALINTI MASKELENİR (canlı vaka, 21 Ağu — iki kapı çarpışması).
+  // D1'in birincil bulgusu metin_tekrari, zorunlu alıntısı "Buraya Başlık
+  // Gelecek". Alıntıdaki "Başlık" kelimesi BULGU_CEKIRDEK.baslik_uzun ile
+  // eşleşiyor → kapı ikinci bir bulgu sanıp reddediyordu. Yani verbatimKapisi
+  // alıntıyı ZORUNLU kılarken tekBulguKapisi onu YASAKLIYORDU: kural çifti
+  // bu lead için birlikte sağlanamazdı (2 koşumda da t1/t2:tek_bulgu).
+  // Alıntı birincil bulgunun KANITIDIR, ayrı bir bulgu değil — sayımdan çıkar.
+  const alinti = verbatimAlinti((findings ?? [])[0]);
+  let govde = safGovde(metin);
+  if (alinti) {
+    govde = govde.replace(
+      new RegExp(alinti.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"),
+      " ",
+    );
+  }
   const gecen = [];
   for (const f of findings ?? []) {
     const re = BULGU_CEKIRDEK[f?.type];

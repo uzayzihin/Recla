@@ -783,6 +783,49 @@ await test("⭐ (a) blok · 0 bulguda 'ULAŞMADIĞINI söyle' TALEBİ KALKTI", (
   assert(/İLERİYE DÖNÜK/.test(blok), "pozitif eksen tarif edilmemiş");
 });
 
+
+await test("⭐ ÇARPIŞMA · zorunlu alıntıdaki 'Başlık' ikinci bulgu SAYILMAZ", () => {
+  // Canlı vaka (21 Ağu): verbatimKapisi "Buraya Başlık Gelecek" alıntısını
+  // ZORUNLU kılıyor; alıntıdaki "Başlık" kelimesi baslik_uzun bulgusuyla
+  // eşleşince tekBulguKapisi ikinci bulgu sanıp reddediyordu. İki kural
+  // birlikte sağlanamaz hâldeydi — D1 iki koşumda da t:tek_bulgu ile düştü.
+  const findings = [
+    BULGU_D1,
+    { type: "baslik_uzun", mesaj: "Google başlığı 65 karakterde kesiyor.", kanit: '"MKM TOPTAN | Kemer" (132 karakter)' },
+  ];
+  const govde = 'Merhaba,\n\nBağcılar\'da 4.8 puana ulaşmışsınız.\n\nSitenizde "Buraya Başlık Gelecek" ifadesi 3 yerde birebir tekrarlanıyor.\n\nPerşembe 11:00 uygun mu?';
+  const r = tekBulguKapisi(govde, findings);
+  assert(r.gecer, "alıntı ikinci bulgu sayıldı: " + r.sebep + " · " + JSON.stringify(r.gecenBulgular));
+  assert(!r.gecenBulgular.includes("baslik_uzun"), "baslik_uzun hâlâ sayılıyor");
+});
+
+await test("ÇARPIŞMA · GERÇEK ikinci bulgu hâlâ yakalanır (maskeleme fazla geniş değil)", () => {
+  const findings = [
+    BULGU_D1,
+    { type: "baslik_uzun", mesaj: "Google başlığı 65 karakterde kesiyor.", kanit: '"MKM TOPTAN" (132 karakter)' },
+  ];
+  const govde = 'Sitenizde "Buraya Başlık Gelecek" 3 yerde tekrarlanıyor. Ayrıca Google başlığınız 132 karakter, 65 karakterde kesiliyor.';
+  const r = tekBulguKapisi(govde, findings);
+  assert(!r.gecer, "gerçek ikinci bulgu kaçtı — maskeleme fazla geniş");
+});
+
+await test("⭐ ÇARPIŞMA · zincir uçtan uca: alıntılı D1 mesajı GEÇER", () => {
+  const r = draftKapilarindanGecir(
+    'Subject: Tanıtım: Sitenizde "Buraya Başlık Gelecek" yazıyor — 3 yerde\n\n' +
+    'Bağcılar\'da 4.8 puanla 73 yoruma ulaşmışsınız.\n\n' +
+    'Sitenizde "Buraya Başlık Gelecek" ifadesi 3 yerde birebir duruyor — şablon metni doldurulmamış.\n\n' +
+    'Perşembe 11:00 uygun mu?',
+    {
+      lead: LEAD_D1,
+      findings: [BULGU_D1, { type: "baslik_uzun", mesaj: "x", kanit: '"MKM" (132 karakter)' }],
+      auditRow: { findings: [BULGU_D1] },
+      acikKanallar: ["email"],
+      markaAdi: "Recla",
+    },
+  );
+  assert(r.gecer, "hedef D1 mesajı kapıda kaldı: " + r.kapi + " — " + r.sebep);
+});
+
 const gecen = sonuc.filter((s) => s.ok).length;
 const ul = document.getElementById("liste");
 for (const s of sonuc) {
