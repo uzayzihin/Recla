@@ -2679,7 +2679,9 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
             (pingPong.length ? `\n⚠️ PING-PONG UYARISI: ${pingPong.length} lead ardışık turlarda FARKLI kapılara takıldı (${pingPong.map((x) => `${x.lead.slice(0, 18)}: ${x.takildigi.join("→")}`).join(" | ")}). Bu, kapı tanımlarında çelişki olabileceğini gösterir — rapor edilmeli.` : "")
           : "";
         return {
-          content: `${drafts.length}/${input.lead_ids.length} ${channelLabel} mesajı draft edildi (batch ${batch.id}). GÖNDERİLMEDİ — kullanıcının onayı şart. Uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'onayla' diyene kadar bekler.${skippedNote}${verimNote}`,
+          // ⚠️ Araç sonucu istemciye 500 karakterde kırpılıyor (2872 civarı).
+          // Verim raporu SONA konunca kullanıcı onu hiç göremiyordu — başa alındı.
+          content: `${verimNote ? verimNote.trim() + "\n\n" : ""}${drafts.length}/${input.lead_ids.length} ${channelLabel} mesajı draft edildi (batch ${batch.id}). GÖNDERİLMEDİ — kullanıcının onayı şart. Uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'onayla' diyene kadar bekler.${skippedNote}`,
           isError: false,
         };
       }
