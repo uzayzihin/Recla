@@ -553,8 +553,16 @@ export function buildDraftAuditBlock(auditRow) {
   }
   if (f.length) {
     L.push(`ADIM 2 — ANCAK BUNDAN SONRA ARIZA (mesajda EN FAZLA BİR tane):`);
-    L.push(`DOĞRULANABİLİR ARIZA — birincil: ${f[0].mesaj} KANIT: ${f[0].kanit}`);
-    if (f[1]) L.push(`(yedek arıza, birincil uymuyorsa: ${f[1].mesaj} KANIT: ${f[1].kanit})`);
+    // ⭐ YALNIZ BİRİNCİL ARIZA VERİLİR (kullanıcı kararı, 20 Ağu).
+    // Blok eskiden "yedek arıza" da sunuyordu; bu, "tek bulgu kullan"
+    // kuralıyla ÇELİŞİYORDU — kural yasaklarken girdi ikinci arızayı
+    // gösteriyordu. Canlıda ölçüldü: dört bulgulu lead'de model her turda
+    // farklı bir arızaya kayıp kapılara takıldı, 6 koşumda geçemedi.
+    // Sözleşme–girdi hizalaması: modele tek malzeme verilir.
+    L.push(`DOĞRULANABİLİR ARIZA — bu mesajda kullanacağın TEK arıza: ${f[0].mesaj} KANIT: ${f[0].kanit}`);
+    if (f.length > 1) {
+      L.push(`(Denetimde ${f.length - 1} arıza daha var ama SANA VERİLMİYOR — onlar görüşme cephanesi. Bu mesajda yalnız yukarıdakini kullan.)`);
+    }
     L.push(`KURAL: Bu blokta olmayan hiçbir site iddiası kurulamaz. Mesajın sırası: ÖNCE güç (Adım 1), SONRA tek arıza (Adım 2), sonra teklif. Arızayla açılan mesaj saldırgan olur — sıra bozulamaz.`);
   } else {
     // ⭐ EKSEN DEĞİŞİKLİĞİ (kullanıcı kararı, 20 Ağu): temiz site ELENMEZ.

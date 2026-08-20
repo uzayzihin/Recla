@@ -536,6 +536,24 @@ await test("CTA · tek gün + tek saat + açık kanal GEÇER", () => {
   assert(ctaNetligiKapisi("Perşembe 11:00'de 15 dakikalık bir görüşme yapalım mı?", ["email"]).gecer === true, "temiz CTA reddedildi");
 });
 
+await test("⭐ Blok · YEDEK arıza modele VERİLMEZ (sözleşme–girdi hizalaması)", () => {
+  const blok = buildDraftAuditBlock({
+    status: "ok",
+    findings: [
+      { type: "metin_tekrari", mesaj: "Metin üç kez tekrarlanıyor", kanit: "3×" },
+      { type: "baslik_uzun", mesaj: "Başlık 88 karakter", kanit: "88" },
+      { type: "bayat_yil", mesaj: "© 2024", kanit: "2024" },
+    ],
+    strengths: [{ etiket: "Ölçek", yer: "govde", alinti: "73 yorum" }],
+    url: "x", fetched_at: "z",
+  });
+  assert(/TEK arıza/.test(blok), "tek arıza vurgusu yok");
+  assert(blok.includes("Metin üç kez tekrarlanıyor"), "birincil arıza yok");
+  assert(!blok.includes("Başlık 88 karakter"), "YEDEK ARIZA HÂLÂ VERİLİYOR: " + blok.slice(0, 400));
+  assert(!/yedek arıza/i.test(blok), "'yedek arıza' ifadesi duruyor");
+  assert(/görüşme cephanesi/.test(blok), "kalan arızaların nereye gittiği söylenmiyor");
+});
+
 const gecen = sonuc.filter((s) => s.ok).length;
 const ul = document.getElementById("liste");
 for (const s of sonuc) {
