@@ -16,7 +16,7 @@ const {
   yerTutucuBul, yerTutuculariDoldur,
   sosyalKanitKapisi, leadRakamiSizdiMi, olmayanKampanyaKapisi,
   acilisKapisi, paragrafKapisi, tekGozlemKapisi, ilkCumle,
-  teklifTaahhuduKapisi, markaTekrariKapisi, tekBulguKapisi,
+  teklifTaahhuduKapisi, markaTekrariKapisi, tekBulguKapisi, draftKapilarindanGecir,
 } = await import("../supabase/functions/claude-proxy/uyum.js?v=" + Date.now());
 const { buildDraftAuditBlock } = await import("../supabase/functions/claude-proxy/audit.js?v=" + Date.now());
 
@@ -429,6 +429,42 @@ await test("⚠️ \\b mayını · 'müşterimize' FİİLSİZ cümlede de sızma
   const lead = { business_name: "X", raw: { userRatingCount: 73 } };
   const m = "73 müşterimize ulaştırdık.";
   assert(leadRakamiSizdiMi(m, lead).sizdi === true, "müşterimiz kalıbı hâlâ kaçıyor");
+});
+
+// ── KAPI ZİNCİRİ + GERİ BİLDİRİM SEBEPLERİ ──────────────────────────────────
+const ZINCIR_CTX = {
+  lead: { business_name: "Başaran Saraciye MKM", district: "Bağcılar", raw: { userRatingCount: 73, rating: 4.8 } },
+  salesProfile: {},
+  markaAdi: "Recla",
+  findings: [{ type: "metin_tekrari" }, { type: "baslik_uzun" }],
+  auditRow: { strengths: [] },
+};
+await test("Zincir · temiz mesaj GEÇER", () => {
+  const iyi = `Subject: X\n\nBağcılar'da 73 yoruma ulaşmışsınız; sitenizde aynı metin üç kez tekrarlanıyor.\n\nBunu düzeltip kurumsal alıcıya daha görünür olabilirsiniz.\n\nPerşembe 11:00'de 15 dakika konuşalım mı?`;
+  const r = draftKapilarindanGecir(iyi, ZINCIR_CTX);
+  assert(r.gecer === true, "temiz mesaj reddedildi: " + r.kapi + " — " + r.sebep);
+});
+await test("Zincir · ilk reddeden kapıda durur ve SPESİFİK sebep döner", () => {
+  // [Lead Adı] doldurulabilir bir yer tutucudur (zincir onu lead adıyla doldurur),
+  // bu yüzden testte DOLDURULAMAYAN bir yer tutucu kullanılıyor.
+  const kotu = `Subject: X\n\nBağcılar'da 73 yoruma ulaşmışsınız, kodunuz: [KAMPANYA-KODU-2026].\n\nSitenizde metin tekrarı var.\n\nPerşembe 11:00?`;
+  const r = draftKapilarindanGecir(kotu, ZINCIR_CTX);
+  assert(r.gecer === false && r.kapi === "yer_tutucu", "kapı: " + r.kapi);
+  assert(r.sebep && r.sebep.length > 40, "sebep jenerik/kısa: " + r.sebep);
+  assert(!/tekrar dene/i.test(r.sebep), "sebep jenerik 'tekrar dene' içeriyor");
+});
+await test("Zincir · her kapının sebebi NE YAPILACAĞINI söyler (geri bildirim kalitesi)", () => {
+  const vakalar = [
+    [`Subject: X\n\nBağcılar'da 73 yoruma ulaşmışsınız.\n\n73 müşterimize %30 artış sağladık.\n\nPerşembe 11:00?`, "sosyal_kanit"],
+    [`Subject: X\n\nBağcılar'da 73 yoruma ulaşmışsınız.\n\nİlk ay kurulum ücretsiz.\n\nPerşembe 11:00?`, "teklif_taahhudu"],
+    [`Subject: X\n\nToptan sektöründe rekabet artıyor.\n\nSizinle çalışmak isteriz.\n\nPerşembe 11:00?`, "acilis"],
+  ];
+  for (const [metin, beklenenKapi] of vakalar) {
+    const r = draftKapilarindanGecir(metin, ZINCIR_CTX);
+    assert(r.gecer === false, `${beklenenKapi} vakası geçti`);
+    assert(r.kapi === beklenenKapi, `beklenen ${beklenenKapi}, gelen ${r.kapi} — ${r.sebep}`);
+    assert(/çıkar|yaz|kullan|geç|at\b|gider/i.test(r.sebep), `sebep eylem söylemiyor: ${r.sebep}`);
+  }
 });
 
 const gecen = sonuc.filter((s) => s.ok).length;

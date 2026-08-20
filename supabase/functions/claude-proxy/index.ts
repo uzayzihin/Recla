@@ -44,6 +44,7 @@ import {
 // owner_compliance 0047'den beri vardı ama bu dosya onu HİÇ okumuyordu.
 import {
   acilisKapisi,
+  draftKapilarindanGecir,
   govdeyeImzaEkle,
   iysKapisi,
   konuyaOnekEkle,
@@ -2548,6 +2549,9 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
 
         const drafts: any[] = [];
         const skipped: string[] = [...auditSkipped]; // kapıdan geçemeyenler + sebepleri
+        // Kalite kapısı verim kaydı: her lead kaç turda geçti, hangi kapılara
+        // takıldı. 25'lik partinin verim raporu buradan çıkar (kullanıcı şartı).
+        const kaliteLog: Array<{ lead: string; tur: number; takildigi: string[] }> = [];
         for (const leadId of input.lead_ids as string[]) {
           if (!auditPassIds.has(leadId)) continue; // sebep zaten skipped'te
           const { data: lead } = await ctx.admin
@@ -2567,117 +2571,78 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
           // v358: Recla Core ücretsiz akış — Gemini Free path öncelikli.
           // Anthropic'e fallback (key yoksa veya hata).
           const ownerBlk = ownerSystemBlock(ctx.owner);
-          const userPrompt = `Lead bilgisi: ${JSON.stringify(lead)}\n\n${auditBlock}\n\nTon: ${ctx.owner.tone ?? "samimi"}\nGörev: ${channelLabel} açılış mesajı yaz.`;
-          let draft: string;
-          if (GEMINI_API_KEY || ownerGeminiKey(ctx.owner)) {
-            const gem = await geminiGenerate({
-              model: GEMINI_MODEL_FAST,
-              system: `${draftSys}\n\n${ownerBlk}`,
-              user: userPrompt,
-              maxTokens: 800,
-              temperature: 0.6,
-              apiKey: ownerGeminiKey(ctx.owner),
-            });
-            if (gem && gem.text) {
-              draft = gem.text;
-              console.log(`[recla_send_batch] Gemini ✓ lead=${leadId} tokens=${gem.usage?.totalTokenCount ?? "?"}`);
-            } else {
-              console.log(`[recla_send_batch] Gemini fail → ${isSandbox(ctx.owner) ? "sandbox mock (Anthropic skip)" : "Anthropic fallback"} lead=${leadId}`);
-              draft = await callClaude({
-                model: MODEL_LIGHT,
-                system: draftSys,
-                ownerBlock: ownerBlk,
+          const temelPrompt = `Lead bilgisi: ${JSON.stringify(lead)}\n\n${auditBlock}\n\nTon: ${ctx.owner.tone ?? "samimi"}\nGörev: ${channelLabel} açılış mesajı yaz.`;
+
+          // ⭐ GERİ BİLDİRİMLİ YENİDEN DENEME (kullanıcı onayı, 20 Ağu).
+          // Kapı reddettiğinde lead'i sessizce atlamak yerine, kapının KENDİ
+          // yazdığı spesifik sebep modele aynen verilip bir kez daha yazdırılır.
+          // En fazla 2 tur; ikisinde de geçemezse SKIP — o lead'in verisi
+          // mesajı taşımıyordur (Toptan Al emsali), zorlama yok.
+          // Kapılar GEVŞEMEZ: emniyet supabı bu döngüdür, kapı ayarı değil.
+          const MAKS_TUR = 2;
+          const kapiGecmisi: Array<{ tur: number; kapi: string; sebep: string }> = [];
+          let kabulEdilenMetin: string | null = null;
+
+          for (let tur = 1; tur <= MAKS_TUR; tur++) {
+            const sonRed = kapiGecmisi[kapiGecmisi.length - 1];
+            const duzeltmeTalimati = sonRed
+              ? `\n\n⛔ ÖNCEKİ DENEMEN REDDEDİLDİ. Kalite kapısının gerekçesi (birebir):\n"${sonRed.sebep}"\n\nSADECE bu kusuru gider. Diğer kuralları bozma — mesajı baştan yaz, açıklama yapma, sadece düzeltilmiş mesajı döndür.`
+              : "";
+            const userPrompt = temelPrompt + duzeltmeTalimati;
+
+            let hamDraft: string;
+            if (GEMINI_API_KEY || ownerGeminiKey(ctx.owner)) {
+              const gem = await geminiGenerate({
+                model: GEMINI_MODEL_FAST,
+                system: `${draftSys}\n\n${ownerBlk}`,
                 user: userPrompt,
-                geminiKey: ownerGeminiKey(ctx.owner),
+                maxTokens: 800,
+                temperature: tur === 1 ? 0.6 : 0.4, // düzeltme turunda daha kararlı
+                apiKey: ownerGeminiKey(ctx.owner),
+              });
+              if (gem && gem.text) {
+                hamDraft = gem.text;
+              } else {
+                hamDraft = await callClaude({
+                  model: MODEL_LIGHT, system: draftSys, ownerBlock: ownerBlk,
+                  user: userPrompt, geminiKey: ownerGeminiKey(ctx.owner),
+                  sandbox: isSandbox(ctx.owner),
+                });
+              }
+            } else {
+              hamDraft = await callClaude({
+                model: MODEL_LIGHT, system: draftSys, ownerBlock: ownerBlk,
+                user: userPrompt, geminiKey: ownerGeminiKey(ctx.owner),
                 sandbox: isSandbox(ctx.owner),
               });
             }
-          } else {
-            draft = await callClaude({
-              model: MODEL_LIGHT,
-              system: draftSys,
-              ownerBlock: ownerBlk,
-              user: userPrompt,
-              geminiKey: ownerGeminiKey(ctx.owner),
-              sandbox: isSandbox(ctx.owner),
+
+            const kapiSonuc = draftKapilarindanGecir(hamDraft, {
+              lead,
+              salesProfile: (ctx.owner as any)?.sales_profile,
+              markaAdi: ctx.owner?.business_name,
+              findings: draftFindings,
+              auditRow: auditByLead.get(leadId) ?? null,
             });
+
+            if (kapiSonuc.gecer) {
+              kabulEdilenMetin = kapiSonuc.metin;
+              kaliteLog.push({ lead: lead.business_name ?? leadId, tur, takildigi: kapiGecmisi.map((x) => x.kapi) });
+              break;
+            }
+            kapiGecmisi.push({ tur, kapi: kapiSonuc.kapi!, sebep: kapiSonuc.sebep! });
           }
-          // MONEY IN: CTA otomatik garanti (LLM unutsa bile).
-          // + m.8/2 imza ve m.9/4 ret bağlantısı DRAFT ANINDA eklenir: onay
-          // kuyruğunu okuyan insan mesajın TAM halini görmeli (kullanıcı,
-          // 20 Ağu: "imza bloklu TAM halleriyle"). govdeyeImzaEkle idempotent
-          // olduğu için gönderim anındaki ikinci çağrı tekrar eklemez.
-          // ⛔ YER TUTUCU KAPISI — "Merhaba [Lead Adı]," kuyruğa GİRMEZ.
-          // Model prompt'a rağmen şablon artığı bırakabiliyor (20 Ağu, canlı).
-          // Önce lead verisiyle doldurmayı dene; hâlâ kalıyorsa bu lead'i ATLA.
-          // Kirli mesajı kuyruğa koymaktansa eksik bırakmak yeğdir: ürünün
-          // kendi denetim aracı bu kusuru lead sitelerinde arıyor.
-          const dolduruldu = yerTutuculariDoldur(draft, lead);
-          if (!dolduruldu.temiz) {
-            skipped.push(`${lead.business_name ?? leadId}: doldurulmamış yer tutucu (${dolduruldu.kalanlar.slice(0, 2).join(", ")}) — draft atlandı`);
+
+          if (!kabulEdilenMetin) {
+            const kapilar = kapiGecmisi.map((x) => `t${x.tur}:${x.kapi}`).join(" → ");
+            skipped.push(`${lead.business_name ?? leadId}: ${MAKS_TUR} turda kalite kapısını geçemedi (${kapilar}) — son sebep: ${kapiGecmisi[kapiGecmisi.length - 1]?.sebep ?? "?"}`);
+            kaliteLog.push({ lead: lead.business_name ?? leadId, tur: 0, takildigi: kapiGecmisi.map((x) => x.kapi) });
             continue;
           }
-          // ⛔ UYDURMA SOSYAL KANIT KAPISI — mesajın gücü GÖZLEMDEN gelir,
-          // kanıt iddiasından değil. sales_profile.social_proof boşken
-          // "N müşterimize %N sağladık" yazılamaz (20 Ağu canlı bulgusu).
-          const kanit = sosyalKanitKapisi(dolduruldu.metin, (ctx.owner as any)?.sales_profile);
-          if (!kanit.gecer) {
-            skipped.push(`${lead.business_name ?? leadId}: uydurma sosyal kanıt (${kanit.bulunanlar.slice(0, 2).join(", ")}) — draft atlandı`);
-            continue;
-          }
-          // ⛔ LEAD RAKAMI SIZMASI — lead'in kendi yorum sayısı/puanı bizim
-          // referansımıza dönüşemez. social_proof dolu olsa bile yasak.
-          const sizma = leadRakamiSizdiMi(dolduruldu.metin, lead);
-          if (sizma.sizdi) {
-            skipped.push(`${lead.business_name ?? leadId}: lead'in kendi rakamı BİZİM referansımıza dönüşmüş (${sizma.sizanlar.slice(0, 2).join(", ")}) — draft atlandı`);
-            continue;
-          }
-          // ⛔ OLMAYAN İNDİRİM — olumsuzlayarak anmak da yasak.
-          const kampanya = olmayanKampanyaKapisi(dolduruldu.metin);
-          if (!kampanya.gecer) {
-            skipped.push(`${lead.business_name ?? leadId}: olmayan kampanyadan bahis (${kampanya.bulunanlar.slice(0, 2).join(", ")}) — draft atlandı`);
-            continue;
-          }
-          // ⛔ AÇILIŞ · PARAGRAF · TEK GÖZLEM — mesaj biçimi kapıları (20 Ağu).
-          const acilis = acilisKapisi(dolduruldu.metin, lead, auditByLead.get(leadId) ?? null);
-          if (!acilis.gecer) {
-            skipped.push(`${lead.business_name ?? leadId}: açılış kuralı (${acilis.sebep}) — draft atlandı`);
-            continue;
-          }
-          const paragraf = paragrafKapisi(dolduruldu.metin);
-          if (!paragraf.gecer) {
-            skipped.push(`${lead.business_name ?? leadId}: ${paragraf.sebep} — draft atlandı`);
-            continue;
-          }
-          // ⛔ TEKLİF TAAHHÜDÜ — "ilk ay ücretsiz" mesajda verilmez, görüşmede.
-          const taahhut = teklifTaahhuduKapisi(dolduruldu.metin, (ctx.owner as any)?.sales_profile);
-          if (!taahhut.gecer) {
-            skipped.push(`${lead.business_name ?? leadId}: kayıtsız teklif taahhüdü (${taahhut.bulunanlar.slice(0, 2).join(", ")}) — draft atlandı`);
-            continue;
-          }
-          // ⛔ MARKA TEKRARI — aynı cümlede marka adı iki kez geçmesin.
-          const markaTek = markaTekrariKapisi(dolduruldu.metin, ctx.owner?.business_name);
-          if (!markaTek.gecer) {
-            skipped.push(`${lead.business_name ?? leadId}: ${markaTek.sebep} — draft atlandı`);
-            continue;
-          }
-          const draftFindings = (auditByLead.get(leadId)?.findings ?? []) as any[];
-          const tekGozlem = tekGozlemKapisi(dolduruldu.metin, draftFindings[0]?.type);
-          if (!tekGozlem.gecer) {
-            skipped.push(`${lead.business_name ?? leadId}: ${tekGozlem.sebep} — draft atlandı`);
-            continue;
-          }
-          // ⛔ TEK BULGU — farklı bulguların BİRİKMESİ de yasak. İkinci bulgu
-          // denetim kaydında kalır: görüşme cephanesi ("bir şey daha buldum").
-          const tekBulgu = tekBulguKapisi(dolduruldu.metin, draftFindings);
-          if (!tekBulgu.gecer) {
-            skipped.push(`${lead.business_name ?? leadId}: ${tekBulgu.sebep} — draft atlandı`);
-            continue;
-          }
+
           const draftUyum = await uyumKaydiniAl(ctx.admin, ctx.owner.id);
           const draftRetToken = await retTokenAl(ctx.admin, leadId);
-          let draftGovde = govdeyeImzaEkle(appendCtaToBody(dolduruldu.metin, ctx.owner), draftUyum, draftRetToken);
-          // E-posta draft'ı "Subject: …" ile başlıyorsa konuya öneki burada koy.
+          let draftGovde = govdeyeImzaEkle(appendCtaToBody(kabulEdilenMetin, ctx.owner), draftUyum, draftRetToken);
           draftGovde = draftGovde.replace(
             /^Subject:\s*(.+?)(\r?\n)/,
             (_m: string, k: string, nl: string) => `Subject: ${konuyaOnekEkle(k.trim())}${nl}`,
@@ -2695,8 +2660,24 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
         }
         if (drafts.length > 0) await ctx.admin.from("messages").insert(drafts);
         const skippedNote = skipped.length ? `\n\nAtlananlar (${skipped.length}): ${skipped.slice(0, 3).join("; ")}${skipped.length > 3 ? "…" : ""}` : "";
+        // ── KALİTE KAPISI VERİM RAPORU ────────────────────────────────────
+        const ilkTurda = kaliteLog.filter((x) => x.tur === 1).length;
+        const ikinciTurda = kaliteLog.filter((x) => x.tur === 2).length;
+        const elenen = kaliteLog.filter((x) => x.tur === 0).length;
+        const kapiSayaci: Record<string, number> = {};
+        for (const x of kaliteLog) for (const k of x.takildigi) kapiSayaci[k] = (kapiSayaci[k] ?? 0) + 1;
+        const enCok = Object.entries(kapiSayaci).sort((a, b) => b[1] - a[1]).slice(0, 3)
+          .map(([k, n]) => `${k}×${n}`).join(", ");
+        // ⚠️ PING-PONG: bir lead iki TURDA FARKLI kapılara takıldıysa, bir kapıyı
+        // tatmin etmek öbürünü bozuyor olabilir — kapı tanımlarında çelişki sinyali.
+        const pingPong = kaliteLog.filter((x) => x.takildigi.length >= 2 && new Set(x.takildigi).size >= 2);
+        const verimNote = kaliteLog.length
+          ? `\n\n📊 Kalite kapısı verimi: ${ilkTurda} ilk turda · ${ikinciTurda} düzeltme turunda · ${elenen} elendi.` +
+            (enCok ? ` En çok takılan: ${enCok}.` : "") +
+            (pingPong.length ? `\n⚠️ PING-PONG UYARISI: ${pingPong.length} lead ardışık turlarda FARKLI kapılara takıldı (${pingPong.map((x) => `${x.lead.slice(0, 18)}: ${x.takildigi.join("→")}`).join(" | ")}). Bu, kapı tanımlarında çelişki olabileceğini gösterir — rapor edilmeli.` : "")
+          : "";
         return {
-          content: `${drafts.length}/${input.lead_ids.length} ${channelLabel} mesajı draft edildi (batch ${batch.id}). GÖNDERİLMEDİ — kullanıcının onayı şart. Uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'onayla' diyene kadar bekler.${skippedNote}`,
+          content: `${drafts.length}/${input.lead_ids.length} ${channelLabel} mesajı draft edildi (batch ${batch.id}). GÖNDERİLMEDİ — kullanıcının onayı şart. Uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'onayla' diyene kadar bekler.${skippedNote}${verimNote}`,
           isError: false,
         };
       }
