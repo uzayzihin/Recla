@@ -16,7 +16,7 @@ const {
   yerTutucuBul, yerTutuculariDoldur,
   sosyalKanitKapisi, leadRakamiSizdiMi, olmayanKampanyaKapisi,
   acilisKapisi, paragrafKapisi, tekGozlemKapisi, ilkCumle,
-  teklifTaahhuduKapisi, markaTekrariKapisi,
+  teklifTaahhuduKapisi, markaTekrariKapisi, tekBulguKapisi,
 } = await import("../supabase/functions/claude-proxy/uyum.js?v=" + Date.now());
 const { buildDraftAuditBlock } = await import("../supabase/functions/claude-proxy/audit.js?v=" + Date.now());
 
@@ -398,6 +398,37 @@ await test("Paragraf · hitap satırı paragraf SAYILMAZ", () => {
   const r = paragrafKapisi(d);
   assert(r.gecer === true, "hitap sayıldı: " + r.sebep + " (" + r.paragrafSayisi + ")");
   assert(r.paragrafSayisi === 3, "paragraf sayısı: " + r.paragrafSayisi);
+});
+
+// ── TEK BULGU KURALI (canlı D1: metin tekrarı + başlık uzunluğu) ────────────
+const D1_BULGULAR = [
+  { type: "metin_tekrari", kanit: "3×" },
+  { type: "baslik_uzun", kanit: "88 karakter" },
+  { type: "og_eksik", kanit: "og:title" },
+];
+await test("Tek bulgu · İKİ ayrı bulgu taşıyan mesaj REDDEDİLİR (canlı D1 vakası)", () => {
+  const iki = `Subject: X\n\nBağcılar'da 73 yoruma ulaşmışsınız. Sitenizdeki metin tekrarını gidermeyi ve Google başlığınızı optimize etmeyi düşünebiliriz.\n\nBirlikte çalışabiliriz.\n\nPerşembe 11:00?`;
+  const r = tekBulguKapisi(iki, D1_BULGULAR);
+  assert(r.gecer === false, "iki bulgu geçti: " + JSON.stringify(r.gecenBulgular));
+  assert(r.gecenBulgular.length >= 2, "geçen bulgular: " + JSON.stringify(r.gecenBulgular));
+});
+await test("Tek bulgu · TEK bulgu taşıyan mesaj geçer", () => {
+  const tek = `Subject: X\n\nBağcılar'da 73 yoruma ulaşmışsınız, ancak sitenizde aynı metin üç kez tekrarlanıyor.\n\nBunu düzeltip kurumsal alıcıya ulaşabiliriz.\n\nPerşembe 11:00?`;
+  const r = tekBulguKapisi(tek, D1_BULGULAR);
+  assert(r.gecer === true, "tek bulgu reddedildi: " + r.sebep);
+});
+await test("Tek bulgu · hiç bulgu geçmeyen mesaj da geçer (arıza-yok ekseni)", () => {
+  const gucOdakli = `Subject: X\n\nGedikpaşa'da 121 yorumla 4.9 puana ulaşmışsınız.\n\nBu duruşu kurumsal alıcıyla buluşturabiliriz.\n\nPerşembe 11:00?`;
+  assert(tekBulguKapisi(gucOdakli, D1_BULGULAR).gecer === true, "güç odaklı mesaj reddedildi");
+});
+
+// ── \b MAYINI REGRESYONU (üç kez aynı aileden bug) ──────────────────────────
+await test("⚠️ \\b mayını · 'müşterimize' FİİLSİZ cümlede de sızma sayılır", () => {
+  // Eski hâlde bu yakalanmıyordu: BIZ_CERCEVESI'ndeki \\b "müşterimiz"de
+  // oluşmadığı için kalıp yalnız "sağladık" gibi ASCII fiiller sayesinde tutuyordu.
+  const lead = { business_name: "X", raw: { userRatingCount: 73 } };
+  const m = "73 müşterimize ulaştırdık.";
+  assert(leadRakamiSizdiMi(m, lead).sizdi === true, "müşterimiz kalıbı hâlâ kaçıyor");
 });
 
 const gecen = sonuc.filter((s) => s.ok).length;

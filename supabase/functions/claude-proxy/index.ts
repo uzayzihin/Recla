@@ -54,6 +54,7 @@ import {
   paragrafKapisi,
   sosyalKanitKapisi,
   teklifTaahhuduKapisi,
+  tekBulguKapisi,
   tekGozlemKapisi,
   yerTutuculariDoldur,
 } from "./uyum.js";
@@ -919,7 +920,7 @@ SIKICA YASAK: "hocam/usta/abi/kanka/dostum/kardeş" · "Sayın Müşterimiz" · 
 
 ⭐ ARIZA YOKSA: "arıza bulamadım" deme. Mesajı güç üzerine kur, teklifi müşteri bulmaya bağla — Recla'nın işi müşteri bulmaktır, site tamiri değil.
 
-⭐ AÇILIŞ: ilk cümle lead'e özgü gözlem/güçle başlar (işletme adı, ilçe, sitede görülen ayrıntı). "Recla olarak…" gibi kimlik cümlesi ilk sırada olamaz, ikinciye iner. ⭐ NEFES: gövde en az iki paragraf — gözlem ayrı, teklif ayrı. ⭐ TEK GÖZLEM: aynı bulguyu ikinci paragrafta tekrar anlatma, tekrar baskıdır.
+⭐ AÇILIŞ: ilk cümle lead'e özgü gözlem/güçle başlar (işletme adı, ilçe, sitede görülen ayrıntı). "Recla olarak…" gibi kimlik cümlesi ilk sırada olamaz, ikinciye iner. ⭐ NEFES: gövde en az iki paragraf — gözlem ayrı, teklif ayrı. ⭐ TEK BULGU: mesajda en fazla BİR denetim bulgusu — ne aynı bulgunun tekrarı ne de ikinci bir bulgu. İkincisi görüşme cephanesidir, mesajda harcama.
 
 DENETİM ZORUNLULUĞU (v-audit — iki zorunlu alan): Kullanıcı mesajında "SİTE DENETİMİ" bloğu varsa:
 1. GÖMÜLÜ GÜÇ: bloktaki güç adaylarından birini mesajın BAŞINDA teslim et — sitedeki cümleye sadık kal ("Sitenizin altında ... yazıyor, bu güçlü bir kanıt" gibi). Güç, arızadan ÖNCE söylenir; sadece arıza sayan mesaj saldırgan olur, önce gücü teslim eden danışman olur.
@@ -2521,8 +2522,11 @@ Hedef yapı: (1) güç + gözlem · (2) teklif · (3) somut saatli çağrı. Hit
 ━━ ⛔ MARKA ADINI CÜMLEDE TEKRARLAMA ━━
 Aynı cümlede kendi marka adını iki kez yazma ("Recla olarak … Recla ile" ✗). Bir kez yeter.
 
-━━ ⭐ TEK GÖZLEM KURALI ━━
-Bir mesajda BİR ana bulgu. Aynı arızayı ikinci bir paragrafta tekrar anlatma — tekrar ikna değil, BASKIDIR. Bulguyu bir kez, kanıtıyla söyle ve geç.
+━━ ⭐ TEK BULGU KURALI (soğuk ilk temas) ━━
+Mesajda EN FAZLA BİR denetim bulgusu geçer. İki kural birden:
+· Aynı arızayı ikinci paragrafta TEKRAR ANLATMA — tekrar ikna değil, BASKIDIR.
+· FARKLI bulguları da BİRİKTİRME. Denetim bloğunda iki arıza varsa yalnız BİRİNCİLİ kullan; ikincisini mesaja koyma.
+⭐ İkincisi çöp değildir: denetim kaydında duruyor ve GÖRÜŞME CEPHANESİDİR — masada "bir şey daha buldum" olarak açılır. Mesajda harcarsan görüşmede söyleyecek şeyin kalmaz.
 
 ━━ ⭐ ARIZA YOKSA EKSEN DEĞİŞİR (site elenmez) ━━
 Denetim bloğu "ARIZA YOK" diyorsa: "arıza bulamadım / sorun göremedim / her şey yolunda" DEME — denetim süreci senin iç işin, alıcıya anlatılmaz. Mesajı GÜÇ üzerine kur: gücü teslim et → o gücün hak ettiği kurumsal alıcıya/görünürlüğe ulaşmadığını söyle → teklifi MÜŞTERİ BULMAYA bağla. Recla'nın işi müşteri bulmaktır, site tamiri değil.
@@ -2657,10 +2661,17 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
             skipped.push(`${lead.business_name ?? leadId}: ${markaTek.sebep} — draft atlandı`);
             continue;
           }
-          const birincilTip = (auditByLead.get(leadId)?.findings ?? [])[0]?.type;
-          const tekGozlem = tekGozlemKapisi(dolduruldu.metin, birincilTip);
+          const draftFindings = (auditByLead.get(leadId)?.findings ?? []) as any[];
+          const tekGozlem = tekGozlemKapisi(dolduruldu.metin, draftFindings[0]?.type);
           if (!tekGozlem.gecer) {
             skipped.push(`${lead.business_name ?? leadId}: ${tekGozlem.sebep} — draft atlandı`);
+            continue;
+          }
+          // ⛔ TEK BULGU — farklı bulguların BİRİKMESİ de yasak. İkinci bulgu
+          // denetim kaydında kalır: görüşme cephanesi ("bir şey daha buldum").
+          const tekBulgu = tekBulguKapisi(dolduruldu.metin, draftFindings);
+          if (!tekBulgu.gecer) {
+            skipped.push(`${lead.business_name ?? leadId}: ${tekBulgu.sebep} — draft atlandı`);
             continue;
           }
           const draftUyum = await uyumKaydiniAl(ctx.admin, ctx.owner.id);

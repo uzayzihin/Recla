@@ -175,7 +175,7 @@ export function detectPlaceholder(text) {
  */
 const STRENGTH_PATTERNS = [
   // — üstünlük / ilk-tek iddiası (sektörden bağımsız en güçlü aile)
-  { etiket: "Üstünlük iddiası",      re: /en\s+(?:büyük|eski|köklü|kapsamlı|geniş|çok\s+tercih)|ilk\s+ve\s+tek|türkiye['’]?n[ıi]n\s+(?:ilk|tek|en)|dünyan[ıi]n\s+(?:ilk|tek|en)|sektörün\s+(?:lideri|öncüsü|en)|lider(?:i|iyiz|idir)?\b|öncü(?:sü|yüz|südür)?\b|1\s*numara/g },
+  { etiket: "Üstünlük iddiası",      re: /en\s+(?:büyük|eski|köklü|kapsamlı|geniş|çok\s+tercih)|ilk\s+ve\s+tek|türkiye['’]?n[ıi]n\s+(?:ilk|tek|en)|dünyan[ıi]n\s+(?:ilk|tek|en)|sektörün\s+(?:lideri|öncüsü|en)|lider(?:i|iyiz|idir)?|öncü(?:sü|yüz|südür)?|1\s*numara/g },
   { etiket: "Tek/yetkili konum",     re: /tek\s+(?:yetkili|üretici|temsilci|distribütör|adres)|türkiye\s+(?:distribütörü|temsilcisi|mümessili)/g },
   // — ölçek sayıları (iddia değil, sayı: en doğrulanabilir güç)
   // (?<![%\d]) → "%100 müşteri memnuniyeti" ölçek DEĞİLDİR (retestte yakalandı);
