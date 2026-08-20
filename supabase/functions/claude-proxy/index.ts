@@ -47,6 +47,8 @@ import {
   iysKapisi,
   konuyaOnekEkle,
   kvkkFiltresi,
+  leadRakamiSizdiMi,
+  sosyalKanitKapisi,
   yerTutuculariDoldur,
 } from "./uyum.js";
 
@@ -904,6 +906,8 @@ SEKTÖRDEN BAĞIMSIZSIN: Sende ezberli "tavukçu maili", "kuaför maili", "e-tic
 SIKICA YASAK: "hocam/usta/abi/kanka/dostum/kardeş" · "Sayın Müşterimiz" · "%X indirim" · "kaçırmayın" · CAPS LOCK · "AI/yapay zeka/robot/otomasyon/platform" · "ürünümüz/hizmetimiz/çözüm sunuyoruz/değer katıyoruz" (ürünün adını + somut faydayı kullan) · şablon çevirisi (Google Translate kokan cümleler).
 
 ⛔ YER TUTUCU MUTLAK YASAK: [Lead Adı] · [İşletme] · {{isim}} · <Firma> · XXX gibi doldurulmamış alan BIRAKMA. Lead'in adı sana verildi, doğrudan yaz; bilmiyorsan hitabı at ("Merhaba," yeterli). Yer tutucu içeren draft kodda reddedilir.
+
+⛔ SOSYAL KANIT UYDURMA YASAK: "N müşterimize yardımcı olduk / %N artış sağladık" gibi sayısal başarı iddiası YALNIZCA owner.sales_profile.social_proof doluysa ve oradaki kayıtla kurulur; boşsa o cümleyi hiç kurma. Lead'in kendi yorum sayısı/puanı senin referansın değildir. Mesajın gücü GÖZLEMDEN gelir, kanıt iddiasından değil.
 
 DENETİM ZORUNLULUĞU (v-audit — iki zorunlu alan): Kullanıcı mesajında "SİTE DENETİMİ" bloğu varsa:
 1. GÖMÜLÜ GÜÇ: bloktaki güç adaylarından birini mesajın BAŞINDA teslim et — sitedeki cümleye sadık kal ("Sitenizin altında ... yazıyor, bu güçlü bir kanıt" gibi). Güç, arızadan ÖNCE söylenir; sadece arıza sayan mesaj saldırgan olur, önce gücü teslim eden danışman olur.
@@ -2478,6 +2482,11 @@ owner.tone neyse o (samimi/profesyonel/ısrarcı değil/resmi). Türkçe doğal 
 ━━ ⛔ YER TUTUCU MUTLAK YASAK ━━
 Mesajda KÖŞELİ PARANTEZ, SÜSLÜ PARANTEZ veya AÇI PARANTEZİ içinde doldurulmamış alan BIRAKMA: [Lead Adı] · [İşletme] · {{isim}} · <Firma> · XXX — hiçbiri. Lead'in adı sana VERİLDİ, doğrudan yaz. Adı bilmiyorsan hitabı komple at ("Merhaba," yeterli), yer tutucu koyma. Yer tutucu içeren draft KODDA reddedilir ve o lead atlanır — mesaj hiç yazılmamış olur.
 
+━━ ⛔ SOSYAL KANIT: UYDURMA MUTLAK YASAK ━━
+"N müşterimize yardımcı olduk" · "%N daha fazla sipariş sağladık" · "N firmaya kazandırdık" gibi SAYISAL BAŞARI İDDİASI, **yalnızca** owner.sales_profile.social_proof alanında böyle bir kayıt VARSA ve **birebir oradaki kayıtla** kurulur. O alan boşsa bu cümleyi HİÇ KURMA — cümleyi yumuşatarak da kurma, tamamen çıkar.
+⛔ Lead'in KENDİ rakamları (Google yorum sayısı, puanı) senin referansın DEĞİLDİR. "73 yorum" gördüysen bunu "73 müşterimiz" diye yazmak uydurmadır ve kodda reddedilir.
+⭐ Mesajın gücü GÖZLEMDEN gelir — sitede gerçekten gördüğün ayrıntıdan. Kanıt iddiasından değil. Kanıtın yoksa gözlemin yeter; uydurulmuş kanıt gözlemi de çürütür.
+
 ━━ KELİME KAPASİTESİ ━━
 Subject hariç gövde + PS toplam 80-130 kelime maks. Daha uzun = okunmaz = atlanır.
 
@@ -2562,6 +2571,21 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
           const dolduruldu = yerTutuculariDoldur(draft, lead);
           if (!dolduruldu.temiz) {
             skipped.push(`${lead.business_name ?? leadId}: doldurulmamış yer tutucu (${dolduruldu.kalanlar.slice(0, 2).join(", ")}) — draft atlandı`);
+            continue;
+          }
+          // ⛔ UYDURMA SOSYAL KANIT KAPISI — mesajın gücü GÖZLEMDEN gelir,
+          // kanıt iddiasından değil. sales_profile.social_proof boşken
+          // "N müşterimize %N sağladık" yazılamaz (20 Ağu canlı bulgusu).
+          const kanit = sosyalKanitKapisi(dolduruldu.metin, (ctx.owner as any)?.sales_profile);
+          if (!kanit.gecer) {
+            skipped.push(`${lead.business_name ?? leadId}: uydurma sosyal kanıt (${kanit.bulunanlar.slice(0, 2).join(", ")}) — draft atlandı`);
+            continue;
+          }
+          // ⛔ LEAD RAKAMI SIZMASI — lead'in kendi yorum sayısı/puanı bizim
+          // referansımıza dönüşemez. social_proof dolu olsa bile yasak.
+          const sizma = leadRakamiSizdiMi(dolduruldu.metin, lead);
+          if (sizma.sizdi) {
+            skipped.push(`${lead.business_name ?? leadId}: lead'in kendi rakamı referansa dönüşmüş (${sizma.sizanlar.slice(0, 2).join(", ")}) — draft atlandı`);
             continue;
           }
           const draftUyum = await uyumKaydiniAl(ctx.admin, ctx.owner.id);

@@ -14,6 +14,7 @@ const {
   iysKapisi, imzaBlogu, govdeyeImzaEkle, konuyaOnekEkle,
   kvkkFiltresi, kvkkFiltreleListe, retLinki, IYS_ONAYLI,
   yerTutucuBul, yerTutuculariDoldur,
+  sosyalKanitKapisi, leadRakamiSizdiMi,
 } = await import("../supabase/functions/claude-proxy/uyum.js?v=" + Date.now());
 
 const sonuc = [];
@@ -151,6 +152,50 @@ await test("Yer tutucu · doldurulamayan kalırsa TEMİZ SAYILMAZ (kuyruğa girm
     { business_name: "X Firma" });
   assert(r.temiz === false, "bilinmeyen yer tutucu temiz sayıldı");
   assert(r.kalanlar.some((k) => /KOD-2026/.test(k)), "kalan: " + JSON.stringify(r.kalanlar));
+});
+
+// ── UYDURMA SOSYAL KANIT KAPISI (20 Ağu canlı bulgusu) ──────────────────────
+const CANLI_DRAFT = `Başaran Saraciye MKM'nin web sitesinde aynı başlık metninin üç kez tekrarlandığını fark ettim.
+
+Recla olarak, markanızın kurumsal kimliğini yansıtan web siteleri tasarlıyoruz. 73 müşterimizin ortalama %30 daha fazla kurumsal sipariş almasına yardımcı olduk.`;
+
+await test("Sosyal kanıt · social_proof BOŞken sayısal iddia REDDEDİLİR (canlı vaka)", () => {
+  const r = sosyalKanitKapisi(CANLI_DRAFT, {});
+  assert(r.gecer === false, "uydurma iddia geçti!");
+  assert(r.bulunanlar.some((b) => /73/.test(b)) || r.bulunanlar.some((b) => /%\s*30/.test(b)),
+    "bulunanlar: " + JSON.stringify(r.bulunanlar));
+});
+await test("Sosyal kanıt · social_proof DOLUYSA iddia serbest", () => {
+  const r = sosyalKanitKapisi(CANLI_DRAFT, { social_proof: "3 müşteride ortalama %22 dönüşüm artışı (2026 Q2)" });
+  assert(r.gecer === true, "dolu profilde iddia engellendi: " + r.sebep);
+});
+await test("Sosyal kanıt · iddia YOKSA temiz metin geçer (yanlış pozitif yok)", () => {
+  const temiz = `Sitenizde "Türkiye'nin En Büyük" ibaresini gördüm. Ancak footer'daki © 2024 güncel değil. 15 dakikalık bir görüşme yapalım mı?`;
+  assert(sosyalKanitKapisi(temiz, {}).gecer === true, "temiz metin reddedildi");
+});
+await test("Sosyal kanıt · lead'in kendi verisini ANLATMAK iddia sayılmaz", () => {
+  // "121 yorumla 4.9 puan" lead'in kendi verisi, bizim başarımız değil
+  const gozlem = "Gedikpaşa'daki firmanızın 121 yorumla 4.9 puana ulaşması dikkat çekici.";
+  assert(sosyalKanitKapisi(gozlem, {}).gecer === true, "gözlem cümlesi iddia sanıldı");
+});
+
+// ⭐ KULLANICININ İSTEDİĞİ ÖZEL TEST — 73 vakası
+await test("⭐ 73 VAKASI · lead'in yorum sayısı 'müşterimiz'e dönüşürse YAKALANIR", () => {
+  const lead = { business_name: "Başaran Saraciye", raw: { userRatingCount: 73, rating: 4.8 } };
+  const r = leadRakamiSizdiMi(CANLI_DRAFT, lead);
+  assert(r.sizdi === true, "lead rakamı sızması yakalanmadı");
+  assert(r.sizanlar.some((s) => /73/.test(s)), "sızanlar: " + JSON.stringify(r.sizanlar));
+});
+await test("⭐ 73 VAKASI · social_proof DOLU olsa bile sızma yasaktır", () => {
+  const lead = { business_name: "X", raw: { userRatingCount: 73 } };
+  // Kapı geçse bile sızma kontrolü ayrı çalışır — ikisi bağımsız
+  assert(sosyalKanitKapisi(CANLI_DRAFT, { social_proof: "gerçek kayıt" }).gecer === true, "kapı mantığı bozuldu");
+  assert(leadRakamiSizdiMi(CANLI_DRAFT, lead).sizdi === true, "sızma social_proof doluyken kaçtı");
+});
+await test("⭐ 73 VAKASI · lead'in rakamı GÖZLEM olarak geçerse sızma DEĞİL", () => {
+  const lead = { business_name: "X", raw: { userRatingCount: 121, rating: 4.9 } };
+  const gozlem = "Firmanızın 121 yorumla 4.9 puana ulaşması dikkat çekici.";
+  assert(leadRakamiSizdiMi(gozlem, lead).sizdi === false, "gözlem sızma sanıldı");
 });
 
 const gecen = sonuc.filter((s) => s.ok).length;
