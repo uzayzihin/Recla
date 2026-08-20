@@ -11342,7 +11342,16 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         // Owner doesn't need to know about Supabase; just see "Google ile devam".
         // Exception: public pages like #/pricing should NOT bounce to /connect,
         // they're meant to be browseable without an account.
-        const publicHashes = new Set(['#/pricing']);
+        // v-ic-pazarlama-1: ana sayfa ('', '#', '#/') da herkese acik.
+        // Gerekce: oturumsuz her ziyaretci ana sayfadan #/connect'e
+        // firlatiliyordu ve giris modali icerigin ustune biniyordu; boylece
+        // "MEKANIZMA - Uc adim. Fazlasi yok." karti, yani ziyaretciyi ikna
+        // edecek tek varlik, hic okunmadan giris isteniyordu. En yuksek
+        // esikli istek (Gmail erisimi) arzu kurulmadan once gelmez.
+        // Korunan ekranlar bu degisiklikten etkilenmez: /onay, /raporlar,
+        // /musteriler, /ayarlar, /sistemler opener'lari kendi icinde
+        // `if(!sb || !owner) return rcGirisKapisi(...)` kapisini calistirir.
+        const publicHashes = new Set(['#/pricing', '', '#', '#/']);
         if (!publicHashes.has(location.hash) && location.hash !== '#/connect') {
           location.hash = '#/connect';
         }
