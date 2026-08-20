@@ -2437,16 +2437,23 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
         <div class="onb">
           <div class="onb__topbar">
             <div class="onb__progress"><div class="onb__progress-fill" id="onbProgress"></div></div>
-            <div class="onb__step" id="onbStepLabel">1 / 4</div>
+            <!-- Bu dört metin renderOnboardingStep() tarafından her açılışta
+                 üzerine yazılıyor; burada duran değerler yalnızca ilk kare.
+                 Beş adımdan tek ekrana geçerken güncellenmemişlerdi: "1 / 4",
+                 "Hangi hizmetleri sunuyorsun?" ve "En az 3 tane seç" artık
+                 üründe olmayan bir akışı anlatıyordu. Ölü metin, yanlış
+                 metindir: yavaş bir cihazda bir kare boyunca görünür ve
+                 kaynakta okuyanı yanıltır. -->
+            <div class="onb__step" id="onbStepLabel"></div>
           </div>
           <div class="onb__hero">
-            <div class="onb__eyebrow" id="onbEyebrow">Kuruluyor</div>
-            <h1 class="onb__title" id="onbTitle">Hangi hizmetleri sunuyorsun?</h1>
-            <p class="onb__subtitle" id="onbSub">En az 3 tane seç. Robot bunlarla tanışacak.</p>
+            <div class="onb__eyebrow" id="onbEyebrow">Tek adım</div>
+            <h1 class="onb__title" id="onbTitle">Üç satır, sonra arıyorum</h1>
+            <p class="onb__subtitle" id="onbSub">Sadece aramak için gereken üç şey. Gerisini sonra, iş üstünde sorarım.</p>
             <div class="onb__body" id="onbBody"></div>
           </div>
           <div class="onb__cta-wrap">
-            <button class="onb__cta" id="onbCta" disabled>Devam</button>
+            <button class="onb__cta" id="onbCta" disabled>Aramaya başla</button>
             <div class="onb__hint" id="onbHint"></div>
           </div>
         </div>
@@ -4853,12 +4860,34 @@ function rcSatisDnaBos(){
 }
 /* Yazma niyeti — arama niyetinden ayırt edilir. "lead ara" DNA istemez,
    "mail at" ister. Şüphede kalırsak SORMUYORUZ: yanlış yere konan bir
-   kapı, hiç konmamış kapıdan daha çok zarar verir. */
+   kapı, hiç konmamış kapıdan daha çok zarar verir.
+
+   İKİ HATA DÜZELTİLDİ (canlıda yakalandı):
+
+   1) ÜNSÜZ YUMUŞAMASI. Kalıp yalnız "taslak" arıyordu; Türkçede ek
+      alınca k→ğ oluyor: "taslak" → "tasla**ğ**ı". Ürünün KENDİ ürettiği
+      komut ("En sıcak 5 lead'e email tasla**ğ**ı çıkar") bu yüzden
+      eşleşmiyordu — DNA formu hiç açılmıyor, mail DNA'sız yazılıyordu.
+      Yani kapının önlemek için var olduğu şey tam olarak oluyordu.
+
+   2) \b TÜRKÇE HARFLERDE ÇALIŞMAZ. \b ASCII sözcük sınırıdır; "çıkar"
+      sözcüğünün başındaki ç sözcük karakteri sayılmaz, bu yüzden
+      /\bçıkar\b/ hiç eşleşmiyordu. Ayrıca "salt arama" muafiyeti
+      fazla açtı: "lead" ve "çıkar" aynı cümlede geçen her yazma
+      isteğini yutuyordu. Muafiyet kaldırıldı — yazma işareti YOKSA
+      zaten false dönüyor, ayrı bir muafiyete gerek yok.
+
+   Türkçe ek almış gövdeleri kelime sınırıyla değil ÖN EK olarak
+   arıyoruz: "yaz" → yazar/yazsın/yazalım hepsini yakalar. */
 function rcYazmaNiyeti(metin){
-  const t = String(metin || '').toLowerCase();
+  const t = String(metin || '').toLocaleLowerCase('tr');
   if (!t) return false;
-  if (/\b(lead|liste)\b[^.]*\b(ara|bul|çıkar)\b/.test(t)) return false; // salt arama
-  return /(taslak|draft|mail at|mail yaz|mesaj yaz|mesaj at|e-?posta yaz|yazıp gönder|onaya|batch|kampanya yaz|dm at)/.test(t);
+  // 1) Tek başına yeterli işaretler
+  if (/(tasla[kğ]|draft|batch|onaya\s+(bırak|düş|gönder|ver)|onay\s+kuyru)/.test(t)) return true;
+  // 2) Yazma nesnesi + yazma fiili birlikte
+  const nesne = /(mail|e-?posta|mesaj|ileti|kampanya|yanıt|cevap|\bdm\b)/.test(t);
+  const fiil  = /(yaz|\bat\b|\batalım\b|çıkar|hazırla|gönder)/.test(t);
+  return nesne && fiil;
 }
 function rcSatisDnaMiniForm(devam){
   const eskiSheet = document.getElementById('rc-drawer-sheet');
