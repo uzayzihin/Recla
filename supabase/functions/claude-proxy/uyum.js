@@ -54,9 +54,24 @@ export function iysKapisi(c) {
 /**
  * Ret bağlantısı — owner'ın kendi taban adresi + lead'e özel token.
  * Token 64 hane hex (0056: ensure_unsub_token). Ham lead_id ASLA kullanılmaz.
+ *
+ * ⛔ BİÇİM QUERY'DİR, PATH DEĞİL: `/ret?t=<token>`.
+ * Canlıda ölçüldü (21 Ağu, sahte token ile — gerçek token GET'i ret'i
+ * tetikleyip lead'i listeden düşürürdü):
+ *     /ret?t=<token>       → 200 ✅   (ürettiğimiz biçim)
+ *     /ret.html?t=<token>  → 200 ✅   (varsayılan taban)
+ *     /ret/<token>         → 404 ⛔   (Vercel path-rewrite'ı çalışmıyor)
+ * 404 veren ret bağlantısı m.9/4'ü ihlal eder — tek tık, girişsiz çıkış
+ * hakkı fiilen yok demektir. Biçim testle kilitli; path biçimine dönmek
+ * için bilinçli bir değişiklik ve testin güncellenmesi gerekir.
+ *
+ * Sondaki eğik çizgi de kırpılır: `/ret/?t=` 308 yönlendirme veriyordu —
+ * çalışıyor ama gereksiz sıçrama, bazı katı tarayıcılar işaretliyor.
  */
 export function retLinki(compliance, token) {
-  const taban = String(compliance?.unsub_base_url ?? "https://recla.app/ret.html").replace(/[?#].*$/, "");
+  const taban = String(compliance?.unsub_base_url ?? "https://recla.app/ret.html")
+    .replace(/[?#].*$/, "")
+    .replace(/\/+$/, "");
   return `${taban}?t=${encodeURIComponent(token ?? "")}`;
 }
 
@@ -998,15 +1013,29 @@ const OZ_KANIT_IZI = /robotumuz\s+hazırladı|onaylayarak\s+gönderiyorum/i;
  */
 export function ozKanitEkle(metin) {
   const ham = String(metin ?? "");
-  if (!ham.trim() || OZ_KANIT_IZI.test(ham)) return ham;
+  if (!ham.trim()) return ham;
 
   // Subject: satırını ayır, gövdeye dokun
   const m = ham.match(/^(Subject:\s*.+?(?:\r?\n)+)([\s\S]*)$/i);
   const bas = m ? m[1] : "";
-  const govde = m ? m[2] : ham;
+  let govde = m ? m[2] : ham;
+
+  // ⚠️ YER NORMALİZASYONU (canlı vaka, 21 Ağu). Kapı öncesi hâl "zaten
+  // varsa dokunma" idi; model satırı promptu izleyip YAZDI ama CTA'dan
+  // SONRA, ayrı paragraf olarak koydu — istenen yer CTA'dan hemen ÖNCEYDİ.
+  // "Varsa dokunma" bu yüzden yetmiyor: satırın varlığı değil YERİ önemli.
+  // Artık nerede olursa olsun sökülür, doğru yere konur → yer deterministik,
+  // modelin yerleştirmesine bağlı değil.
+  govde = govde
+    .split(/\n{2,}/)
+    .map((par) =>
+      par.split("\n").filter((sat) => !OZ_KANIT_IZI.test(sat)).join("\n").trim()
+    )
+    .filter(Boolean)
+    .join("\n\n");
 
   const paragraflar = govde.split(/\n{2,}/);
-  if (!paragraflar.length) return ham;
+  if (!paragraflar.length || !paragraflar[0]) return ham;
   const son = paragraflar.length - 1;
   paragraflar[son] = `${OZ_KANIT}\n${paragraflar[son].trimStart()}`;
   return bas + paragraflar.join("\n\n");

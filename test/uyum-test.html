@@ -930,16 +930,32 @@ await test("⭐ ÖZ-KANIT · AYRI paragraf açmaz (paragraf bütçesi korunur)",
   assert(paragrafKapisi(ozKanitEkle(m)).gecer, "öz-kanıt eklenince paragraf kapısı kapandı");
 });
 
-await test("ÖZ-KANIT · İDEMPOTENT · model kendisi yazdıysa ikinci kez eklenmez", () => {
+await test("ÖZ-KANIT · İDEMPOTENT · doğru yerdeyse metin değişmez", () => {
   const m = "Subject: x\n\nGövde burada.\n\n" + OZ_KANIT + "\nPerşembe 11:00'de 15 dakika uygun mu?";
   const r = ozKanitEkle(m);
   assert(r === m, "metin değişti — idempotent değil");
   assert(r.split("robotumuz hazırladı").length - 1 === 1, "satır iki kez var");
 });
 
-await test("ÖZ-KANIT · farklı ifadeyle yazılmışsa da tekrar eklenmez", () => {
-  const m = "Subject: x\n\nGövde.\n\nBunu robotumuz hazırladı, ben onayladım.\nPerşembe 11:00 uygun mu?";
-  assert(ozKanitEkle(m) === m, "iz tanınmadı, satır ikilendi");
+await test("⭐ ÖZ-KANIT · YANLIŞ YERDEYSE TAŞINIR (canlı vaka: CTA'dan SONRA yazılmıştı)", () => {
+  // Model promptu izleyip satırı yazdı ama CTA'dan SONRA, ayrı paragraf
+  // olarak koydu. "Varsa dokunma" yetmiyordu: satırın varlığı değil YERİ
+  // önemli. Artık nerede olursa olsun sökülüp CTA'nın önüne konuyor.
+  const m = "Subject: x\n\nGövde burada ve otuz karakterden uzun.\n\nPerşembe 11:00'de 15 dakika uygun mu?\n\n" + OZ_KANIT;
+  const r = ozKanitEkle(m);
+  assert(r.split("robotumuz hazırladı").length - 1 === 1, "satır ikilendi");
+  const son = r.split(/\n{2,}/).pop();
+  assert(son.startsWith(OZ_KANIT), "satır CTA'nın önüne taşınmadı: " + JSON.stringify(son));
+  assert(son.includes("Perşembe 11:00"), "CTA kayboldu");
+  assert(!/\n{2,}\s*$/.test(r), "arkada boş paragraf kaldı");
+});
+
+await test("ÖZ-KANIT · farklı ifadeyle yazılmışsa SÖKÜLÜR, kanonik satır konur", () => {
+  const m = "Subject: x\n\nGövde otuz karakterden uzun bir metin.\n\nBunu robotumuz hazırladı, ben onayladım.\nPerşembe 11:00 uygun mu?";
+  const r = ozKanitEkle(m);
+  assert(!r.includes("ben onayladım"), "serbest ifade sökülmedi");
+  assert(r.includes(OZ_KANIT), "kanonik satır konmadı");
+  assert(r.split("robotumuz hazırladı").length - 1 === 1, "satır ikilendi");
 });
 
 await test("ÖZ-KANIT · Subject satırı bozulmaz", () => {
@@ -1042,6 +1058,50 @@ await test("KONU · D1'in konu satırı hâlâ GEÇER (regresyon)", () => {
 await test("KONU · ölçüm de alıntı da yoksa konu serbest", () => {
   assert(konuKancaKapisi("Subject: Tanıtım: bir fikir\n\ngövde", [], { raw: {} }).gecer,
     "verisiz lead'de konu kısıtlandı");
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// RET BAĞLANTISI BİÇİMİ — QUERY, path DEĞİL (m.9/4)
+// ═══════════════════════════════════════════════════════════════════════════
+// Canlı ölçüm (21 Ağu, sahte token): /ret?t=… → 200 · /ret/<token> → 404.
+// 404 veren ret bağlantısı tek-tık çıkış hakkını fiilen yok eder.
+
+const TOKEN64 = "a".repeat(64);
+
+await test("⭐ RET · biçim QUERY (?t=), PATH DEĞİL", () => {
+  const u = retLinki({ unsub_base_url: "https://recla.app/ret" }, TOKEN64);
+  assert(u === `https://recla.app/ret?t=${TOKEN64}`, "gelen: " + u);
+  assert(u.includes("?t="), "query biçimi değil");
+  assert(!new RegExp(`/ret/${TOKEN64}`).test(u), "PATH biçimi üretildi — canlıda 404");
+});
+
+await test("RET · sondaki eğik çizgi kırpılır (308 sıçraması olmasın)", () => {
+  const u = retLinki({ unsub_base_url: "https://recla.app/ret/" }, TOKEN64);
+  assert(u === `https://recla.app/ret?t=${TOKEN64}`, "gelen: " + u);
+});
+
+await test("RET · tabandaki mevcut query/fragment atılır", () => {
+  assert(retLinki({ unsub_base_url: "https://recla.app/ret?eski=1#x" }, TOKEN64)
+    === `https://recla.app/ret?t=${TOKEN64}`, "eski query taşındı");
+});
+
+await test("RET · taban yoksa varsayılan da QUERY biçimi", () => {
+  const u = retLinki({}, TOKEN64);
+  assert(u.includes("?t="), "varsayılan taban path biçimi verdi: " + u);
+});
+
+await test("RET · token URL-kodlanır, ham lead_id kullanılmaz", () => {
+  assert(retLinki({ unsub_base_url: "https://recla.app/ret" }, "a b&c")
+    === "https://recla.app/ret?t=a%20b%26c", "token kodlanmadı");
+});
+
+await test("⭐ RET · İMZA BLOĞUNDAKİ bağlantı da QUERY biçimi", () => {
+  const blok = imzaBlogu(ONAYLI, TOKEN64);
+  const m = blok.match(/Listeden çıkmak için:\s*(\S+)/);
+  assert(m, "imzada ret bağlantısı yok");
+  assert(m[1].includes("?t="), "imzadaki bağlantı QUERY değil: " + m[1]);
+  assert(!/\/ret\/[0-9a-f]{8}/.test(m[1]), "imzada PATH biçimi var: " + m[1]);
 });
 
 const gecen = sonuc.filter((s) => s.ok).length;
