@@ -2544,6 +2544,18 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
             });
           }
           // MONEY IN: CTA otomatik garanti (LLM unutsa bile).
+          // + m.8/2 imza ve m.9/4 ret bağlantısı DRAFT ANINDA eklenir: onay
+          // kuyruğunu okuyan insan mesajın TAM halini görmeli (kullanıcı,
+          // 20 Ağu: "imza bloklu TAM halleriyle"). govdeyeImzaEkle idempotent
+          // olduğu için gönderim anındaki ikinci çağrı tekrar eklemez.
+          const draftUyum = await uyumKaydiniAl(ctx.admin, ctx.owner.id);
+          const draftRetToken = await retTokenAl(ctx.admin, leadId);
+          let draftGovde = govdeyeImzaEkle(appendCtaToBody(draft, ctx.owner), draftUyum, draftRetToken);
+          // E-posta draft'ı "Subject: …" ile başlıyorsa konuya öneki burada koy.
+          draftGovde = draftGovde.replace(
+            /^Subject:\s*(.+?)(\r?\n)/,
+            (_m: string, k: string, nl: string) => `Subject: ${konuyaOnekEkle(k.trim())}${nl}`,
+          );
           drafts.push({
             owner_id: ctx.owner.id,
             system_id: (ctx.owner as any)?.meta?.active_system_id || null,
@@ -2551,7 +2563,7 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
             batch_id: batch.id,
             channel_id: chRow.id,
             direction: "out",
-            content: appendCtaToBody(draft, ctx.owner),
+            content: draftGovde,
             status: "drafted",
           });
         }
