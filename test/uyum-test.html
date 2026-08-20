@@ -19,6 +19,7 @@ const {
   teklifTaahhuduKapisi, markaTekrariKapisi, tekBulguKapisi, draftKapilarindanGecir,
   ctaTazele, randevuHesapla, ctaNetligiKapisi, saatEki,
   arizaDiliKapisi, verbatimKapisi, verbatimAlinti, konumUydurmaKapisi, konuKancaKapisi,
+  sektorTutarliligiKapisi, segmentBeyazListesi,
 } = await import("../supabase/functions/claude-proxy/uyum.js?v=" + Date.now());
 const { buildDraftAuditBlock } = await import("../supabase/functions/claude-proxy/audit.js?v=" + Date.now());
 
@@ -824,6 +825,87 @@ await test("⭐ ÇARPIŞMA · zincir uçtan uca: alıntılı D1 mesajı GEÇER",
     },
   );
   assert(r.gecer, "hedef D1 mesajı kapıda kaldı: " + r.kapi + " — " + r.sebep);
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SEKTÖR TUTARLILIĞI — alıcı tipi lead'in hattına uymalı
+// ═══════════════════════════════════════════════════════════════════════════
+
+const LEAD_D2 = { business_name: "Toptan Ayakkabı Satış Merkezi Toptancımburada.com",
+                  district: "Fatih", segment: "toptan ayakkabi magazasi",
+                  raw: { userRatingCount: 121, rating: 4.9 } };
+
+await test("⭐ SEKTÖR · CANLI VAKA D2 cümlesi REDDEDİLİR", () => {
+  const r = sektorTutarliligiKapisi(
+    'Recla olarak sizin bu gücü toptan alıcılara, restoran ve market zincirlerine doğru kanal ve reklam stratejisiyle taşıyoruz.',
+    LEAD_D2,
+  );
+  assert(!r.gecer, "ayakkabı toptancısına restoran/market alıcısı GEÇTİ");
+  assert(r.carpisan.includes("restoran"), "restoran yakalanmadı: " + JSON.stringify(r.carpisan));
+  assert(r.carpisan.includes("market"), "market yakalanmadı: " + JSON.stringify(r.carpisan));
+});
+
+await test("⭐ SEKTÖR · YANLIŞ POZİTİF · jenerik ticaret rolleri SERBEST", () => {
+  const jenerik = [
+    "Bu gücü daha fazla kurumsal alıcının önüne çıkarırız.",
+    "Zincir mağazalara ve bayilere görünürlüğünüzü artırırız.",
+    "Perakendeciler ve ihracatçılar sizi daha kolay bulur.",
+    "Butikler ve satın almacılar için daha görünür olursunuz.",
+    "Kurumsal satın almacılar sitenizi daha profesyonel görecek.",
+    "Toptancılar ve işletmeler arasında konumunuz güçlenir.",
+    "Kurumsal kanallar üzerinden yönlendirebiliriz.",
+  ];
+  for (const c of jenerik) {
+    const r = sektorTutarliligiKapisi(c, LEAD_D2);
+    assert(r.gecer, "jenerik ifade reddedildi (" + JSON.stringify(r.carpisan) + "): " + c);
+  }
+});
+
+await test("SEKTÖR · 'marketing' kelimesi market SANILMAZ", () => {
+  assert(sektorTutarliligiKapisi("Marketing tarafında da destek veriyoruz.", LEAD_D2).gecer,
+    "'marketing' market olarak yakalandı");
+});
+
+await test("SEKTÖR · lead GIDA toptancısıysa market/restoran SERBEST", () => {
+  const gida = { business_name: "Anadolu Gıda Toptan", segment: "toptan gida" };
+  const r = sektorTutarliligiKapisi("Market ve restoran zincirlerine ulaştırırız.", gida);
+  assert(r.gecer, "gıda toptancısına market/restoran reddedildi: " + JSON.stringify(r.carpisan));
+});
+
+await test("SEKTÖR · lead'in KENDİ adı dikeyi içeriyorsa serbest", () => {
+  const otelci = { business_name: "Mavi Otel Tekstil", segment: "toptan tekstil" };
+  assert(sektorTutarliligiKapisi("Otellere satışınızı artırırız.", otelci).gecer,
+    "lead adındaki dikey beyaz listeye girmedi");
+  assert(segmentBeyazListesi(otelci).has("otel"), "beyaz liste otel içermiyor");
+});
+
+await test("SEKTÖR · segment YOKSA kapı susar (ölçemediğini arıza sayma)", () => {
+  assert(sektorTutarliligiKapisi("Restoran zincirlerine ulaştırırız.", { business_name: "X" }).gecer,
+    "segmentsiz lead'de kapı çalıştı");
+});
+
+await test("⭐ SEKTÖR · zincir uçtan uca: D2 hatası kapıda yakalanır", () => {
+  const r = draftKapilarindanGecir(
+    'Subject: Tanıtım: Toptancımburada 121 yorumla kurumsal zincirlere\n\n' +
+    'Fatih\'teki toptan ayakkabı operasyonunuzda 121 yorumla 4.9 puana ulaşmışsınız.\n\n' +
+    'Recla olarak bu gücü toptan alıcılara, restoran ve market zincirlerine taşıyoruz.\n\n' +
+    'Perşembe 11:00 uygun mu?',
+    { lead: LEAD_D2, findings: [], auditRow: { findings: [] }, acikKanallar: ["email"], markaAdi: "Recla" },
+  );
+  assert(!r.gecer, "zincir sektör hatasını geçirdi");
+  assert(r.kapi === "sektor_tutarliligi", "yanlış kapı: " + r.kapi);
+});
+
+await test("⭐ SEKTÖR · zincir uçtan uca: jenerik D2 mesajı GEÇER", () => {
+  const r = draftKapilarindanGecir(
+    'Subject: Tanıtım: Toptancımburada 121 yorumla kurumsal zincirlere\n\n' +
+    'Fatih\'teki toptan ayakkabı operasyonunuzda 121 yorumla 4.9 puana ulaşmışsınız.\n\n' +
+    'Recla olarak bu gücü kurumsal alıcılara ve zincir mağazalara taşıyoruz.\n\n' +
+    'Perşembe 11:00 uygun mu?',
+    { lead: LEAD_D2, findings: [], auditRow: { findings: [] }, acikKanallar: ["email"], markaAdi: "Recla" },
+  );
+  assert(r.gecer, "jenerik D2 mesajı kapıda kaldı: " + r.kapi + " — " + r.sebep);
 });
 
 const gecen = sonuc.filter((s) => s.ok).length;

@@ -2543,6 +2543,12 @@ owner.sales_profile.price DOLU olabilir; bu, fiyatın MESAJA gireceği anlamına
 ━━ ⛔ MARKA ADINI CÜMLEDE TEKRARLAMA ━━
 Aynı cümlede kendi marka adını iki kez yazma ("Recla olarak … Recla ile" ✗). Bir kez yeter.
 
+━━ ⛔ ALICI TİPİ LEAD'İN HATTINA UYMALI ━━
+Mesajda "kime satacağız" derken SPESİFİK bir dikey adı geçiriyorsan, o dikey lead'in sektöründen mal ALABİLİYOR olmalı. Toptan ayakkabı satan bir firmaya "restoran ve market zincirlerine ulaştırırız" YAZILAMAZ — restoran ayakkabı almaz, alıcı bunu ilk okuyuşta görür ve mesajın geri kalanındaki doğru gözlemler de şüpheli hâle gelir.
+✅ JENERİK SERBEST: "kurumsal alıcılar", "zincir mağazalar", "bayiler", "perakendeciler", "ihracatçılar", "satın almacılar", "butikler" — bunlar her sektörde geçerli ticaret rolleridir, istediğin gibi kullan.
+⛔ SPESİFİK DİKEY RİSKLİ: restoran · market · kafe · otel · bakkal · eczane · hastane · okul · kuaför · oto servis … Bunlardan birini ancak lead'in kendi sektörü/adı onu içeriyorsa yazabilirsin (gıda toptancısına "market ve restoran" ✓, ayakkabı toptancısına ✗).
+⭐ EMİN DEĞİLSEN JENERİK KAL. "Kurumsal alıcılar" demek her zaman güvenlidir; uydurulmuş dikey ise geri alınamaz. Kodda reddedilir.
+
 ━━ ⭐ BİREBİR ALINTI KURALI (kanıt = alıntının kendisi) ━━
 Denetim bloğunda "BİREBİR ALINTI" satırı varsa, o ifadeyi bulgu cümlende TIRNAK İÇİNDE **aynen** kullan. Parafraz kanıt değildir.
 ✗ "sitenizde aynı metin 3 kez tekrarlanıyor" (genelleme — silinmiş kanıt)

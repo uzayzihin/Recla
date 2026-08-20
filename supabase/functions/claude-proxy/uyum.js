@@ -814,6 +814,112 @@ export function konuKancaKapisi(metin, findings, lead) {
 }
 
 
+// ═══════════════════════════════════════════════════════════════════════════
+// SEKTÖR TUTARLILIĞI — anılan ALICI TİPİ lead'in sektörüyle uyuşmalı
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// Canlı vaka (D2, 21 Ağu): lead `toptan ayakkabı mağazası`, mesaj ise
+//   "…toptan alıcılara, RESTORAN VE MARKET ZİNCİRLERİNE … taşıyoruz"
+// diyordu. Restoran ve market toptan ayakkabı almaz. Alıcının ilk fark
+// edeceği şey budur ve "gerçekten bakmış biri" izlenimini tam kurulduğu
+// yerde yıkar — üstelik mesajın geri kalanındaki doğru gözlemleri de
+// şüpheli yapar. Hiçbir kapı yakalamıyordu: kapılar denetim kaydını
+// kontrol ediyordu, lead.segment ile alıcı-tipi tutarlılığını değil.
+//
+// ⭐ TASARIM: kapı SEKTÖRDEN BAĞIMSIZ kalır — motorun kendi kuralı.
+// Beyaz liste sabit bir tablodan değil, LEAD'İN KENDİ verisinden türer:
+// segment ya da işletme adında geçen dikey serbesttir. Ürün kelimesiyle
+// alıcı kelimesinin ayrıştığı birkaç toptan hattı için küçük bir harita
+// var (gıda → market/restoran gibi), gerisi lead'in kendi metninden gelir.
+//
+// ⚠️ JENERİK TİCARET ROLLERİ KATALOĞA HİÇ GİRMEZ. "kurumsal alıcı",
+// "zincir", "bayi", "perakendeci", "ihracatçı", "butik", "mağaza",
+// "satın almacı", "toptancı", "işletme", "firma" — hepsi her segmentte
+// serbesttir. Kapı yalnız SPESİFİK DİKEY adlarını arar; yanlış pozitif
+// üretmek, yakalamamaktan daha pahalıdır (gereksiz regen turu demektir).
+
+const SPESIFIK_DIKEYLER = [
+  ["restoran", "restoran"],
+  ["market", "market(?!ing)"],
+  ["kafe", "kafe(?!s)"],
+  ["otel", "otel"],
+  ["bakkal", "bakkal"],
+  ["manav", "manav"],
+  ["kasap", "kasap"],
+  ["fırın", "fırın"],
+  ["pastane", "pasta(?:ne|hane)"],
+  ["eczane", "eczane"],
+  ["hastane", "hastane"],
+  ["klinik", "klinik"],
+  ["okul", "okul"],
+  ["üniversite", "üniversite"],
+  ["kreş", "kreş"],
+  ["kuaför", "kuaf[öo]r"],
+  ["berber", "berber"],
+  ["spor salonu", "spor salonu|fitness"],
+  ["veteriner", "veteriner"],
+  ["oto servis", "oto servis|oto tamir"],
+  ["oto galeri", "oto galeri|araç galeri"],
+  ["akaryakıt", "benzin istasyon|akaryakıt istasyon"],
+  ["düğün salonu", "düğün salonu|davet salonu"],
+  ["emlak", "emlakçı|emlak ofis"],
+  ["terzi", "terzi"],
+  ["kuyumcu", "kuyumcu"],
+];
+
+// Ürün kelimesi ile ALICI kelimesinin ayrıştığı toptan hatları.
+const SEGMENT_ALICI_HARITASI = [
+  [/gıda|gida|kuruyemiş|bakliyat|içecek|icecek|süt ürün|et ürün|unlu mamul/i,
+   ["market", "bakkal", "restoran", "kafe", "otel", "manav", "kasap", "fırın", "pastane"]],
+  [/temizlik|hijyen/i, ["otel", "hastane", "restoran", "okul"]],
+  [/medikal|tıbbi|tibbi|sarf malzeme/i, ["hastane", "eczane", "klinik", "veteriner"]],
+  [/kozmetik|saç bakım|berber malzeme/i, ["kuaför", "berber"]],
+  [/oto yedek|yedek parça|otomotiv/i, ["oto servis", "oto galeri"]],
+  [/kırtasiye|kirtasiye|okul malzeme/i, ["okul", "kreş", "üniversite"]],
+  [/mutfak ekipman|endüstriyel mutfak/i, ["restoran", "kafe", "otel", "pastane"]],
+];
+
+/** Lead'in KENDİ verisinden (segment + işletme adı) türeyen beyaz liste. */
+export function segmentBeyazListesi(lead) {
+  const kaynak = trLow(`${lead?.segment ?? ""} ${lead?.business_name ?? ""}`);
+  const beyaz = new Set();
+  if (!kaynak.trim()) return beyaz;
+  for (const [anahtar, kalip] of SPESIFIK_DIKEYLER) {
+    if (new RegExp(kalip, "i").test(kaynak)) beyaz.add(anahtar);
+  }
+  for (const [re, alicilar] of SEGMENT_ALICI_HARITASI) {
+    if (re.test(kaynak)) for (const a of alicilar) beyaz.add(a);
+  }
+  return beyaz;
+}
+
+/**
+ * @param {string} metin
+ * @param {{segment?:string, business_name?:string}} lead
+ * @returns {{gecer:boolean, sebep:string, carpisan:string[]}}
+ */
+export function sektorTutarliligiKapisi(metin, lead) {
+  const segment = String(lead?.segment ?? "").trim();
+  // Segment bilinmiyorsa kapı SUSAR — ölçemediğini arıza sayma.
+  if (!segment) return { gecer: true, sebep: "segment yok — kapı devre dışı", carpisan: [] };
+  const govde = safGovde(metin);
+  const beyaz = segmentBeyazListesi(lead);
+  const carpisan = [];
+  for (const [anahtar, kalip] of SPESIFIK_DIKEYLER) {
+    if (beyaz.has(anahtar)) continue;
+    if (new RegExp(TR_ONCE + kalip, "i").test(govde)) carpisan.push(anahtar);
+  }
+  if (carpisan.length) {
+    return {
+      gecer: false,
+      carpisan,
+      sebep: `Mesajda lead'in sektörüyle uyuşmayan ALICI TİPİ var: ${carpisan.slice(0, 3).join(", ")}. Bu lead "${segment}" hattında — o dikey ondan mal almaz. Alıcı bunu ilk okuyuşta fark eder ve "gerçekten bakmış biri" izlenimi tam kurulduğu yerde yıkılır. Ya lead'in kendi hattına uyan alıcıyı yaz (perakendeci, bayi, butik, ihracatçı gibi), ya da jenerik kal ("kurumsal alıcılar", "zincir mağazalar"). Jenerik ifade serbesttir — uydurma dikey değil.`,
+    };
+  }
+  return { gecer: true, sebep: "alıcı tipi tutarlı", carpisan: [] };
+}
+
+
 // ------------------------------------------------------------- KVKK filtresi
 
 /**
@@ -962,20 +1068,26 @@ export function draftKapilarindanGecir(metin, ctx) {
     return { gecer: false, metin: m, kapi: "konu_kancasi", sebep: kk.sebep };
   }
 
-  // 13 — açılış (üç çapa)
+  // 13 — sektör tutarlılığı (anılan alıcı tipi lead'in hattına uymalı)
+  const st = sektorTutarliligiKapisi(m, lead);
+  if (!st.gecer) {
+    return { gecer: false, metin: m, kapi: "sektor_tutarliligi", sebep: st.sebep };
+  }
+
+  // 14 — açılış (üç çapa)
   const a = acilisKapisi(m, lead, ctx?.auditRow);
   if (!a.gecer) {
     return { gecer: false, metin: m, kapi: "acilis",
       sebep: `${a.sebep}. İlk cümlen şu anda: "${a.ilk}". İlk cümle bu mesajın SADECE bu firmaya yazılabileceğini kanıtlamalı — işletme adının ayırt edici parçası, ilçesi, ya da kendi ölçülen verisi (yorum sayısı/puanı/siteden alıntı) ilk cümlede geçsin. Kendini tanıtan cümleyle açma.` };
   }
 
-  // 14 — CTA netliği (tek gün/saat + açık kanal)
+  // 15 — CTA netliği (tek gün/saat + açık kanal)
   const cta = ctaNetligiKapisi(m, ctx?.acikKanallar);
   if (!cta.gecer) {
     return { gecer: false, metin: m, kapi: "cta_netligi", sebep: cta.sebep };
   }
 
-  // 15 — paragraf yapısı
+  // 16 — paragraf yapısı
   const par = paragrafKapisi(m);
   if (!par.gecer) {
     return { gecer: false, metin: m, kapi: "paragraf",
