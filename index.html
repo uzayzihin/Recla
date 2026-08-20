@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-<title>Recla — işletmenin satış robotu</title>
-<meta name="description" content="Recla, işletmenin bağlı Gmail'inden lead'lere mesaj atan yapay zeka satış robotu. Reader Claud beyni, onay akışıyla çalışır, şeffaf. Classic ($0), Pro ($19), Business ($79). Recla ile her işletme büyür." />
+<title>Recla — müşterini bulur, mesajını yazar, sen onaylarsın</title>
+<meta name="description" content="Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez. Ücretsiz başla, Gmail'ini sonra bağla." />
 <meta name="author" content="PCS Yazılım ve Organizasyon Şirketi" />
 <meta name="keywords" content="satış robotu, AI asistan, lead bulma, işletme, esnaf, Türkiye, SaaS, Reader Claud, Recla" />
 <link rel="canonical" href="https://recla.app/" />
@@ -15,14 +15,88 @@
 <meta property="og:title" content="Recla — işletmenin satış robotu" />
 <meta property="og:description" content="Lead bulur, mesaj atar — onay akışıyla gönderir. Beyni Reader Claud, eli bağlı Gmail. PCS Yazılım ürünü." />
 <meta property="og:url" content="https://recla.app/" />
-<meta property="og:image" content="https://recla.app/icon.svg" />
+<!-- İŞ 7 — önce icon.svg idi. WhatsApp, LinkedIn ve Twitter/X SVG önizleme
+     GÖSTERMEZ: bağlantı paylaşıldığında kart görselsiz çıkıyordu, yani
+     paylaşımın en görünür yüzeyi boştu. 1200x630 PNG'ye çevrildi.
+     width/height etiketleri kartın görsel yüklenmeden önce doğru oranda
+     ayrılmasını sağlar (yükleme sırasında kırpılmış görünmez). -->
+<meta property="og:image" content="https://recla.app/public/og-cover.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Müşterini Recla bulsun — bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Sen gönder demeden hiçbir şey gitmez." />
 <meta property="og:locale" content="tr_TR" />
 
 <!-- Twitter/X Card -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Recla — işletmenin satış robotu" />
 <meta name="twitter:description" content="Lead bulur, mesaj atar — onay akışıyla gönderir. Beyni Reader Claud." />
-<meta name="twitter:image" content="https://recla.app/icon.svg" />
+<meta name="twitter:image" content="https://recla.app/public/og-cover.png" />
+<meta name="twitter:image:alt" content="Müşterini Recla bulsun — sen gönder demeden hiçbir şey gitmez." />
+
+<!-- İŞ 8 — schema.org. Fiyatlar sayfadaki fiyat kartlarıyla BİREBİR:
+     Classic $0/ay · Pro $19/ay · Business $79/ay (index.html pricing__price).
+     Sayfada fiyat değişirse burası da değişmeli; uyuşmazlık Google
+     tarafında yapılandırılmış veri hatası sayılır. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://recla.app/#kurulus",
+      "name": "PCS Yazılım ve Organizasyon Şirketi",
+      "url": "https://recla.app/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://recla.app/public/og-cover.png",
+        "width": 1200,
+        "height": 630
+      },
+      "brand": { "@type": "Brand", "name": "Recla" },
+      "areaServed": { "@type": "Country", "name": "Türkiye" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://recla.app/#uygulama",
+      "name": "Recla",
+      "url": "https://recla.app/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "tr-TR",
+      "description": "Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez.",
+      "image": "https://recla.app/public/og-cover.png",
+      "publisher": { "@id": "https://recla.app/#kurulus" },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Classic",
+          "price": "0",
+          "priceCurrency": "USD",
+          "category": "Email",
+          "url": "https://recla.app/#/pricing"
+        },
+        {
+          "@type": "Offer",
+          "name": "Pro",
+          "price": "19",
+          "priceCurrency": "USD",
+          "category": "Email + Instagram DM",
+          "url": "https://recla.app/#/pricing"
+        },
+        {
+          "@type": "Offer",
+          "name": "Business",
+          "price": "79",
+          "priceCurrency": "USD",
+          "category": "Email + Instagram DM + WhatsApp Business",
+          "url": "https://recla.app/#/pricing"
+        }
+      ]
+    }
+  ]
+}
+</script>
 
 <!-- PWA / Add to Home Screen -->
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -747,6 +821,18 @@ input{outline:none}
 .ch__list{flex:1;overflow-y:auto;padding:6px 16px 120px;display:flex;flex-direction:column}
 .ch__list::-webkit-scrollbar{width:0}
 .ch__empty{padding:32px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}
+/* Bos durum — urunun en yuksek kaldiracli ogretim ani. Kullanici tam
+   orada, dikkati tam, ekran bos (rekabet yok). "Sohbet yok" bir hata
+   mesajidir; asil is ona YAZACAK CUMLE vermektir. */
+.ch__bos{padding:36px 4px 24px;display:flex;flex-direction:column;gap:14px;text-align:left}
+.ch__bos-bas{font-family:'Fraunces',Georgia,serif;font-size:19px;font-weight:600;color:var(--ink);letter-spacing:-.01em;line-height:1.25}
+.ch__bos-gz{font:600 11px/1 'Inter',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ch__bos-liste{display:flex;flex-direction:column;gap:8px}
+.ch__ornek{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--hairline-2);color:var(--ink);font:500 14px/1.4 'Inter',system-ui,sans-serif;font-family:inherit;cursor:pointer}
+.ch__ornek:hover{border-color:var(--muted)}
+.ch__ornek:active{transform:scale(.99)}
+.ch__ornek-ok{margin-left:auto;flex-shrink:0;width:15px;height:15px;stroke:var(--muted);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ch__bos-not{font-size:13px;line-height:1.5;color:var(--muted)}
 .ch__row{display:flex;align-items:center;justify-content:space-between;padding:14px 4px;border-bottom:1px solid var(--hairline);cursor:pointer;background:transparent;border-left:0;border-right:0;border-top:0;text-align:left;font-family:inherit;width:100%}
 .ch__row:active{transform:scale(.99)}
 .ch__row-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
@@ -2273,6 +2359,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 @keyframes rcMicPulse{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.55)}50%{box-shadow:0 0 0 6px rgba(192,57,43,0)}}
 .rc-mic svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .rc-model-pill{flex:1;font-size:12px;color:var(--muted);padding:5px 14px;background:transparent;border:1px solid var(--hairline-2);border-radius:99px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.005em}
+/* İŞ 5 — dar ekranda güven cümlesi kırpılmasın. Eski model satırı zaten
+   kırpılıyordu ve kırpılması önemli değildi (jargon); bu cümle ise
+   yarım okunursa işini yapmaz. 375px'te tam sığar. */
+@media (max-width:400px){ .rc-model-pill{font-size:11px;padding:5px 8px;letter-spacing:0} }
 .rc-send{background:var(--ink);color:var(--bg);width:34px;height:34px}
 .rc-send:active{transform:scale(.94)}
 .rc-send svg{width:14px;height:14px;stroke:var(--bg);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -2383,7 +2473,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             </button>
           </header>
           <div class="ch__list" id="chatsList">
-            <div class="ch__empty" id="chatsEmpty">Sohbet yok. Aşağıdan "+ Yeni sohbet" ile başla.</div>
+            <div id="chatsEmpty"></div>
           </div>
           <button class="ch__new" id="chatsNewBtn" type="button">
             <span class="ch__new-plus">+</span> Yeni sohbet
@@ -2465,7 +2555,17 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
               <div class="rc-comp-row">
                 <button class="rc-plus" id="rc-plus" type="button" aria-label="Görsel ekle" title="Ürün görseli ekle">+</button>
                 <input type="file" id="rc-attach-input" accept="image/*" multiple hidden />
-                <span class="rc-model-pill" title="Reader Claud sabit ayar: bu kombinasyon dışında çalışmaz">Opus 4.8 · Adaptive Thinking · Max Effort · Plan Mode · Web Search · Deep Research · Claude Code</span>
+                <!-- İŞ 5 — burada eskiden model satırı duruyordu:
+                     "Opus 4.8 · Adaptive Thinking · Max Effort · Plan Mode · Web Search · Deep Research · Claude Code"
+                     Bir kuaför için buradaki anlaşılır kelime sayısı sıfırdı. O satır
+                     KESİNLİK kaldıracı olmak için konmuştu ("güçlü bir şey kullanıyoruz"),
+                     ama kaldıraç ancak anlaşılırsa çalışır; anlaşılmayan güç gösterisi
+                     kesinliği yükseltmez, YABANCILIK üretir. Üstelik flex:1 ile composer
+                     şeridinin en geniş yerini, her ekranda, sürekli kaplıyordu.
+                     Silinmedi — sayfanın altına taşındı (yukarıda engel, aşağıda kaldıraç).
+                     Yerine gelen cümle aynı işi anlaşılır biçimde yapıyor ve bu üründe
+                     asıl eksik olanı, GÜVENİ yükseltiyor. -->
+                <span class="rc-model-pill" title="Opus 4.8 · Adaptive Thinking · Max Effort · Plan Mode · Web Search · Deep Research · Claude Code">Sen onaylamadan gitmez</span>
                 <button class="rc-mic" id="rc-mic" type="button" aria-label="Mikrofon">
                   <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3"/></svg>
                 </button>
@@ -2645,12 +2745,12 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
         </button>
         <button class="rc-bnav__btn" data-bnav="approvals" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <span>Onay</span>
+          <span>Sen Onayla</span>
           <span class="rc-bnav__pill" id="rc-bnav-pill" hidden>0</span>
         </button>
         <button class="rc-bnav__btn" data-bnav="reports" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
-          <span>Rapor</span>
+          <span>Cevaplar</span>
         </button>
       </nav>
 
@@ -2710,9 +2810,10 @@ const i18n = {
     onb:{
       step:(i,n)=>`${i} / ${n}`,
       eyebrow:["Kuruluyor","Kuruluyor","Kuruluyor","Satış DNA'n","Son adım"],
-      titles:["Hangi hizmetleri sunuyorsun?","Kimi hedefliyoruz?","Hangi şehirde çalışıyorsun?","Senin satış formülün ne?","Robot hangi kanallardan ulaşsın?"],
-      subs:["En az 3 tane seç. Robot bunlarla tanışacak.","Bir cümleyle yaz ya da hazır seçeneklerden birini al.","Robot bu bölgedeki işletmelere ulaşacak.","Reader Claud her mail'i bu DNA'ya göre yazar. Yapay zeka kokmaz, generic değildir.","Şimdi kapalı olanları sonradan ayarlardan açabilirsin."],
+      titles:["Ne satıyorsun?","Kimi hedefliyoruz?","Hangi şehirde çalışıyorsun?","Senin satış formülün ne?","Robot hangi kanallardan ulaşsın?"],
+      subs:["Tek cümle yeter. Bunu yazınca sana bu işi alabilecek işletmeleri bulacağım.","Bir cümleyle yaz ya da hazır seçeneklerden birini al.","Robot bu bölgedeki işletmelere ulaşacak.","Reader Claud her mail'i bu DNA'ya göre yazar. Yapay zeka kokmaz, generic değildir.","Şimdi kapalı olanları sonradan ayarlardan açabilirsin."],
       services:["Web sitesi","Reklam yönetimi","Instagram","İçerik","Video / Reel","SEO","WhatsApp setup","Analitik"],
+      offerPh:"Örn: Kadıköy'de kuaförüm / KOBİ'lere web sitesi yapıyorum",
       audiencePh:"Örn: 25-45 yaş kadın müşteri / KOBİ'ler / yerel esnaf",
       audienceSugg:["Yerel esnaf / KOBİ","Kurumsal B2B karar vericisi","Genç profesyonel tüketici"],
       cityPh:"Şehir / ilçe",
@@ -2727,7 +2828,7 @@ const i18n = {
       channels:[{k:"whatsapp",t:"WhatsApp",m:"Mesaj ve randevu için"},{k:"instagram",t:"Instagram",m:"DM ile yumuşak temas"},{k:"email",t:"E-posta",m:"Toplu bültenler ve takip"}],
       cta:["Devam","Devam","Devam","Devam","Reader Claud'u kur"],
       hint:["","","","",""],
-      pickMore:"En az 3 hizmet seç",
+      offerNeeded:"Ne sattığını tek cümleyle yaz",
       typeAudience:"Hedefini yazmaya başla",
       cityNeeded:"Şehir gir",
       uspNeeded:"USP'n için en az 1 cümle gerek — Reader Claud'un yakıtı bu",
@@ -2870,7 +2971,7 @@ const defaultState = {
   lang: "tr",
   onboarded: false,
   onbStep: 0,
-  onb: { services: [], audience: "", city: CONFIG.CITY, channels: { ...CONFIG.CHANNELS }, salesProfile: { usp: "", price: "", proof: "", objection: "" } },
+  onb: { offer: "", services: [], audience: "", city: CONFIG.CITY, channels: { ...CONFIG.CHANNELS }, salesProfile: { usp: "", price: "", proof: "", objection: "" } },
   robotActive: CONFIG.ROBOT_ACTIVE,
   approvalQueue: CONFIG.APPROVAL_QUEUE,
   channels: { ...CONFIG.CHANNELS },
@@ -3044,6 +3145,72 @@ async function reclaApi(path, opts = {}){
   return resp.json();
 }
 
+/* ═══ BOS DURUM — "Sohbet yok" yerine yazacak cumle ═══════════════════════
+   Eski metin ("Sohbet yok. Asagidan + Yeni sohbet ile basla.") URUNUN
+   DURUMUNU anlatiyordu: sohbet yok, dugme asagida. Kullaniciya NE
+   KAZANACAGINI soylemiyordu — sifir WIIFM. Kullanici ne yazacagini
+   bilmiyor; ona CUMLE vermek dugme gostermekten cok daha fazla is gorur.
+   Uc ornek, urunun uc adimini yansitir: bulur → yazar → olcer.        */
+const RC_BOS_ORNEKLER = [
+  "Kadıköy'deki kuaförlere temizlik hizmeti sat",
+  "Bu hafta sıcak olan 5 müşteriye mail at",
+  "Dün ne oldu, özetle",
+];
+function rcBosDurumHtml(){
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const ok = '<svg class="ch__ornek-ok" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+  return '<div class="ch__bos">'
+    + '<div class="ch__bos-bas">Henüz iş vermedin.</div>'
+    + '<div class="ch__bos-gz">Şunu dene</div>'
+    + '<div class="ch__bos-liste">'
+    + RC_BOS_ORNEKLER.map((t, i) =>
+        '<button class="ch__ornek" type="button" data-rc-ornek="' + i + '">'
+        + '<span>' + esc(t) + '</span>' + ok + '</button>').join('')
+    + '</div>'
+    + '<p class="ch__bos-not">Yazdığın an aramaya başlarım.</p>'
+    + '</div>';
+}
+/* Tiklayinca composer'a YAZILIR, GONDERILMEZ — kullanici metni gorsun ve
+   degistirebilsin. Onaysiz aksiyon bu urunun butun mantigina aykiri
+   (rcBaslangicKarti'ndaki data-rc-bas ile ayni kural).
+   Composer 'home' ekraninda yasiyor, bos durum 'chats' ekraninda; bu
+   yuzden yazdiktan sonra home'a geciyoruz, yoksa kullanici yazdigi
+   cumleyi goremez. */
+function rcBosDurumBagla(kok){
+  if (!kok) return;
+  kok.querySelectorAll('[data-rc-ornek]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const metin = RC_BOS_ORNEKLER[+btn.dataset.rcOrnek];
+      if (!metin) return;
+      const inp = document.getElementById('composerInput');
+      if (!inp) return;
+      try { if (typeof showScreen === 'function') showScreen('home'); } catch (_) {}
+      inp.value = metin;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      // Odak bir sonraki kareye birakiliyor: showScreen('home') ekrani yeni
+      // aktif etti, ayni turda focus() cagirinca renderHome odagi geri
+      // aliyordu ve imlec kutuda gorunmuyordu.
+      requestAnimationFrame(() => {
+        try {
+          inp.focus({ preventScroll: true });
+          inp.setSelectionRange(metin.length, metin.length);
+        } catch (_) {}
+      });
+      try { window._reclaHaptic?.(10); } catch (_) {}
+    });
+  });
+}
+window.rcBosDurumHtml = rcBosDurumHtml;
+window.rcBosDurumBagla = rcBosDurumBagla;
+/* Ilk boyama — renderChats() sunucudan donene kadar #chatsEmpty bos
+   kalmasin. renderChats zaten uzerine yaziyor; bu sadece ilk kare. */
+(() => {
+  const kutu = document.getElementById('chatsEmpty');
+  if (!kutu) return;
+  kutu.innerHTML = rcBosDurumHtml();
+  rcBosDurumBagla(kutu);
+})();
+
 async function renderChats(){
   const list = document.getElementById("chatsList");
   const empty = document.getElementById("chatsEmpty");
@@ -3059,7 +3226,8 @@ async function renderChats(){
     return;
   }
   if (!sessions.length) {
-    list.innerHTML = '<div class="ch__empty">Sohbet yok. Aşağıdan "+ Yeni sohbet" ile başla.</div>';
+    list.innerHTML = rcBosDurumHtml();
+    rcBosDurumBagla(list);
     return;
   }
   const activeId = reclaSessionId();
@@ -3305,7 +3473,7 @@ window.rcInjectProactiveChips = function(bubble) {
   const foundLeads = /\b\d+\s*lead\b|\blead\s+(buldu[mn]?|hazır|bulundu)|draft\s+(hazır|oluşturdum|yazdım)/i.test(raw);
   const queueReady = /onay\s*kuyruğ|kuyru[ğg]un|bekleyen\s+(batch|mail|draft|taslak)|taslak(lar)?\s+hazır|kuyrukta hazır/i.test(raw);
   if ((foundLeads || queueReady) && !actions.some(a => a.sheet === 'approvals')) {
-    actions.push({ label: '📤 Onay Kuyruğunu Aç', kind: 'primary', sheet: 'approvals' });
+    actions.push({ label: '📤 Sen Onayla — aç', kind: 'primary', sheet: 'approvals' });
   }
   if (foundLeads && !actions.some(a => a.sheet === 'customers')) {
     actions.push({ label: '👥 Müşterileri Gör', kind: 'secondary', sheet: 'customers' });
@@ -3419,21 +3587,33 @@ function renderOnboardingStep(){
   onbHint.textContent = "";
 
   if(i === 0){
-    const grid = el("div", "chip-grid");
-    lang.onb.services.forEach((name, idx) => {
-      const c = el("button", "chip chip--green");
-      c.textContent = name;
-      if(S.onb.services.includes(idx)) c.classList.add("is-on");
-      c.onclick = () => {
-        const has = S.onb.services.includes(idx);
-        if(has) S.onb.services = S.onb.services.filter(x => x !== idx);
-        else S.onb.services.push(idx);
-        c.classList.toggle("is-on");
-        validateOnb();
-      };
-      grid.appendChild(c);
-    });
-    onbBody.appendChild(grid);
+    // İŞ 4 — eski hâli sekiz hizmet chip'i + "En az 3 tane seç. Robot bunlarla
+    // tanışacak." idi. Üç ayrı hata vardı: (1) değer görülmeden asgari şart,
+    // (2) ürün anlatımı ("robot tanışacak"), (3) toplanan veri HİÇBİR YERDE
+    // KULLANILMIYORDU — S.onb.services yalnız kendi doğrulamasında geçiyordu.
+    // Yerine tek serbest kutu: liste kullanıcıyı ürünün kategorilerine
+    // hapsediyordu, boş kutu kendi kelimesini veriyor — ve o kelime artık
+    // owners.package_summary'ye yazılıp Reader Claud'a yakıt oluyor.
+    //
+    // İŞ 2 ENTEGRASYONU: ana sayfada zaten yazdıysa aynı şey İKİNCİ KEZ
+    // SORULMAZ — kutu önceden dolu gelir. İki kutu, tek veri.
+    if (!(S.onb.offer || "").trim()) {
+      const tasinan = (typeof rcIlkIsOku === "function" ? rcIlkIsOku() : "")
+        || (window.RECLA?.owner?.package_summary || "");
+      if (tasinan) S.onb.offer = tasinan;
+    }
+    const field = el("div", "field");
+    const input = el("input");
+    input.placeholder = lang.onb.offerPh;
+    input.value = S.onb.offer || "";
+    input.oninput = () => { S.onb.offer = input.value; validateOnb(); };
+    field.appendChild(input);
+    onbBody.appendChild(field);
+    if ((S.onb.offer || "").trim()) {
+      const not = el("div", "onb__carried");
+      not.textContent = "Ana sayfada yazdığın cümle — değiştirebilirsin.";
+      onbBody.appendChild(not);
+    }
   }
   if(i === 1){
     const field = el("div", "field");
@@ -3507,7 +3687,7 @@ function validateOnb(){
   const lang = t();
   const i = S.onbStep;
   let ok = false, hint = "";
-  if(i === 0){ ok = S.onb.services.length >= 3; hint = ok ? "" : lang.onb.pickMore; }
+  if(i === 0){ ok = (S.onb.offer || "").trim().length >= 4; hint = ok ? "" : lang.onb.offerNeeded; }
   if(i === 1){ ok = (S.onb.audience || "").trim().length >= 4; hint = ok ? "" : lang.onb.typeAudience; }
   if(i === 2){ ok = (S.onb.city || "").trim().length >= 2; hint = ok ? "" : lang.onb.cityNeeded; }
   if(i === 3){
@@ -3556,6 +3736,9 @@ async function finishOnboarding(){
       // icp/city boşsa onboarding'den doldur (ileri akışta Reader Claud okur)
       if (!owner.icp && S.onb.audience) update.icp = S.onb.audience.trim();
       if (!owner.city && S.onb.city) update.city = S.onb.city.trim();
+      // İŞ 4 — adım 0'ın tek kutusu artık gerçekten bir yere gidiyor.
+      // Eskiden seçilen hizmet chip'leri hiçbir alana yazılmıyordu.
+      if (!owner.package_summary && S.onb.offer) update.package_summary = S.onb.offer.trim();
       await sb.from('owners').update(update).eq('id', owner.id);
       // RECLA cache'i de güncelle (sayfa reload olmadan Reader Claud kullansın)
       Object.assign(owner, update);
@@ -3563,7 +3746,40 @@ async function finishOnboarding(){
   } catch (_) { /* offline veya RLS hatası — sessizce geç, state localStorage'da kayıtlı */ }
   // Intro splash kaldırıldı — landing doğrudan hero. Direkt home'a geç.
   showScreen("home");
+  // İŞ 2 — kullanıcı ana sayfada işini yazıp girdiyse, girişten sonra
+  // gördüğü ilk şey boş bir kutu OLMAMALI: aramayı kendimiz kuruyoruz.
+  // GÖNDERMİYORUZ — komut kutuda hazır bekler, kullanıcı görür ve onaylar.
+  // Bu ürünün tamamı "sen onaylamadan hiçbir şey olmaz" üzerine kurulu;
+  // ilk saniyede bu kuralı bozmak, kurduğumuz güveni aynı anda yıkar.
+  try { rcIlkAramayiKur(); } catch (_) {}
 }
+
+/* İlk arama komutu — ana sayfadaki cümleden + onboarding'in hedef/şehir
+   cevaplarından kurulur. Kutuya yazılır, gönderilmez. Bir kez çalışır:
+   komut kurulduktan sonra taşınan metin silinir. */
+function rcIlkAramayiKur(){
+  const metin = (typeof rcIlkIsOku === "function") ? rcIlkIsOku() : "";
+  if (!metin) return;
+  const inp = document.getElementById("composerInput");
+  if (!inp) return;
+  if ((inp.value || "").trim()) return; // kullanıcı bir şey yazmışsa dokunma
+  const hedef = (S.onb.audience || "").trim();
+  const sehir = (S.onb.city || "").trim();
+  const nere = [hedef, sehir].filter(Boolean).join(" · ");
+  inp.value = nere
+    ? `${metin}. ${nere} için 20 yeni lead ara.`
+    : `${metin}. Bu işi alabilecek 20 yeni lead ara.`;
+  inp.dispatchEvent(new Event("input", { bubbles: true }));
+  requestAnimationFrame(() => {
+    try {
+      inp.focus({ preventScroll: true });
+      inp.setSelectionRange(inp.value.length, inp.value.length);
+      inp.scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (_) {}
+  });
+  rcIlkIsTemizle(); // tek sefer — ikinci girişte tekrar dolmasın
+}
+window.rcIlkAramayiKur = rcIlkAramayiKur;
 
 /* ---------- Home ---------- */
 function renderHome(){
@@ -3591,6 +3807,12 @@ function renderHome(){
   // Setup wizard mode: owner.icp empty → Reader Claud asks for the business
   // line up front. Composer placeholder + hero sub-line shift to guide that.
   const needsOnboarding = !!(owner && (!owner.icp || String(owner.icp).trim() === ''));
+
+  // İŞ 2 — onboarding'i geçmiş kullanıcı (sales_profile dolu) da ana sayfada
+  // bir cümle yazıp girmiş olabilir; o zaman finishOnboarding hiç çalışmaz.
+  // Komutu burada kuruyoruz. rcIlkAramayiKur kendi içinde tek-sefer ve
+  // "kutu boşsa" korumalı, iki yerden çağrılması güvenli.
+  if (owner) { try { rcIlkAramayiKur(); } catch (_) {} }
   if (ci) ci.placeholder = needsOnboarding
     ? "Ne satılıyor, kime? (senin işin bir cümlede)"
     : "Reader Claud'a yaz...";
@@ -4327,7 +4549,7 @@ const RC_GIRIS_EKRANLARI = {
     ],
   },
   onay: {
-    baslik: '📤 Onay Kuyruğu',
+    baslik: '📤 Sen Onayla',
     ozet: 'Robot yazar, sen okursun, sen gönderirsin. Onaysız tek ileti gitmez.',
     maddeler: [
       ['Giden her mesaj önce buraya düşer', 'Robot taslağı hazırlar; sen görmeden hiçbir şey gitmez.'],
@@ -4336,7 +4558,7 @@ const RC_GIRIS_EKRANLARI = {
     ],
   },
   rapor: {
-    baslik: '📊 Rapor',
+    baslik: '📊 Gelen Cevaplar',
     ozet: 'Kaç mesaj gitti, kaçı açıldı, kaçı cevap verdi, kaç satış oldu.',
     maddeler: [
       ['Sayılar, tahmin değil', 'Her rakam veritabanından gelir — "iyi gidiyor" yerine kaç tane.'],
@@ -4345,7 +4567,7 @@ const RC_GIRIS_EKRANLARI = {
     ],
   },
   sistemler: {
-    baslik: '⚡ Sistemler',
+    baslik: '⚡ Kurulum',
     ozet: 'Bir işletme birden çok Recla sistemi işletebilir — her biri ayrı saha.',
     maddeler: [
       ['Ayrı plan, ayrı kanal', 'Her sistemin kendi mesajı, kendi hedefi, kendi kanalı olur.'],
@@ -4548,6 +4770,64 @@ function rcRobotSecimHtml(){
     + 'İstediğin an değiştirirsin, değiştirince yeni sohbet açılır.</p>';
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   İLK İŞ — ana sayfada yazılan tek cümlenin girişten sonra taşınması
+   ---------------------------------------------------------------------------
+   Ziyaretçi ana sayfada "Kadıköy'de kuaförüm" yazıp Google'a gidiyor.
+   OAuth tarayıcıyı accounts.google.com'a götürüp geri getiriyor; bu tur
+   boyunca metnin yaşaması gerekiyor. Aynı sebeple `recla.binding` de
+   localStorage kullanıyor — onun izinden gidiyoruz.
+   TTL var: üç gün önce yazılmış bir cümle bugün arama başlatmasın.
+   ═══════════════════════════════════════════════════════════════════════════ */
+const RC_ILKIS_KEY = 'recla.ilk_is';
+const RC_ILKIS_TTL = 24 * 60 * 60 * 1000; // 24 saat
+function rcIlkIsYaz(metin){
+  const t = String(metin || '').trim();
+  if (t.length < 3) return;
+  try { localStorage.setItem(RC_ILKIS_KEY, JSON.stringify({ t, at: Date.now() })); } catch (_) {}
+}
+function rcIlkIsOku(){
+  try {
+    const ham = localStorage.getItem(RC_ILKIS_KEY);
+    if (!ham) return '';
+    const o = JSON.parse(ham);
+    if (!o || !o.t) return '';
+    if (Date.now() - (o.at || 0) > RC_ILKIS_TTL) { rcIlkIsTemizle(); return ''; }
+    return String(o.t);
+  } catch (_) { return ''; }
+}
+function rcIlkIsTemizle(){ try { localStorage.removeItem(RC_ILKIS_KEY); } catch (_) {} }
+window.rcIlkIsYaz = rcIlkIsYaz; window.rcIlkIsOku = rcIlkIsOku; window.rcIlkIsTemizle = rcIlkIsTemizle;
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   HUNİ SAYAÇLARI — owners.meta.funnel
+   ---------------------------------------------------------------------------
+   İŞ 2 sırayı değiştiriyor; sıranın işe yarayıp yaramadığı ölçülmeden
+   bilinmez. İki oran isteniyor:
+     (a) kayıt → ilk lead araması   = signed_up_at  → first_lead_at
+     (b) ilk lead → Gmail bağlama   = first_lead_at → gmail_bound_at
+   Ek olarak first_message_at, "hiç yazmadı" ile "yazdı ama lead çıkmadı"yı
+   ayırıyor — ikisi aynı sayıya düşerse teşhis yapılamaz.
+
+   Her damga OLAY anında değil, GÖZLEM anında basılıyor ve bir kez basılıyor
+   (ilk yazan kazanır). Çıkarım yok: her alan gerçekten olmuş bir şeyi
+   gösteriyor. meta JSONB olduğu için migration gerekmiyor.
+   ═══════════════════════════════════════════════════════════════════════════ */
+async function rcHuniDamga(alan){
+  try {
+    const sb = window.RECLA?.supabase;
+    const owner = window.RECLA?.owner;
+    if (!sb || !owner?.id || !alan) return;
+    const huni = (owner.meta && owner.meta.funnel) || {};
+    if (huni[alan]) return; // ilk yazan kazanır — üzerine yazma
+    const yeniHuni = Object.assign({}, huni, { [alan]: new Date().toISOString() });
+    const yeniMeta = Object.assign({}, owner.meta || {}, { funnel: yeniHuni });
+    owner.meta = yeniMeta; // yerel önbellek — aynı turda ikinci kez yazmayı önler
+    await sb.from('owners').update({ meta: yeniMeta }).eq('id', owner.id);
+  } catch (_) { /* ölçüm ürünü bloklamaz */ }
+}
+window.rcHuniDamga = rcHuniDamga;
+
 function rcBaslangicKarti(){
   const akis = document.getElementById('rc-stream');
   if (!akis) return;
@@ -4592,8 +4872,21 @@ function rcBaslangicKarti(){
       +     '<div class="rc-mek__ad">Onayına sunar</div>'
       +     '<div class="rc-mek__alt">Hiçbir mesaj sen görmeden gitmez. Onayla, düzelt ya da ele. <b>Karar hep sende.</b></div></div>'
       + '</div>'
+      + '<div class="rc-ilkis">'
+      +   '<label class="rc-ilkis__lbl" for="rc-ilkis-input">Ne satıyorsun?</label>'
+      +   '<input class="rc-ilkis__kutu" id="rc-ilkis-input" type="text" autocomplete="off"'
+      +     ' placeholder="Örn: Kadıköy&#39;de kuaförüm" />'
+      +   '<p class="rc-ilkis__alt">Bunu yazınca, girdikten hemen sonra sana bu işi alabilecek işletmeleri aramaya başlarım.</p>'
+      + '</div>'
       + '<button class="rc-bas__giris" type="button" data-rc-bas-giris>Google ile devam et</button>'
-      + '<p class="rc-bas__not">Girişten sonra bu ekran kendi işinle dolar.</p>';
+      + '<p class="rc-bas__not">Google ile <b>10 saniyede</b> gir — sadece kimlik.<br>'
+      +   'Gmail\'i <b>göndermek istediğinde</b> bağlarsın; önce 20 lead\'ini gör.</p>'
+      // İŞ 5 — model satırının yeni yeri: en altta, teknik meraklı için.
+      // Yukarıda engeldi (anlaşılmayan güç gösterisi), burada kaldıraç.
+      + '<div class="rc-teknik">'
+      +   '<div class="rc-teknik__gz">ÇALIŞTIRAN</div>'
+      +   '<div class="rc-teknik__satir">Opus 4.8 · Adaptive Thinking · Max Effort · Plan Mode · Web Search · Deep Research · Claude Code</div>'
+      + '</div>';
     /* eski blok:`
       <div class="rc-bas__baslik" hidden>Robot ne yapıyor?</div>
       <ul class="rc-bas__liste">
@@ -4604,7 +4897,20 @@ function rcBaslangicKarti(){
       <button class="rc-bas__giris" type="button" data-rc-bas-giris>Google ile devam et</button>
       <p class="rc-bas__not">Girişten sonra bu ekran kendi işinle dolar.</p>`; */
     akis.appendChild(kart);
+    // Yazilan cumleyi geri getir (OAuth'tan donmus ya da yarim birakmis olabilir)
+    const ilkKutu = kart.querySelector('#rc-ilkis-input');
+    if (ilkKutu) {
+      const eski = rcIlkIsOku();
+      if (eski) ilkKutu.value = eski;
+      // Her tusta sakla — kullanici Google'a giderken yazdigi kaybolmasin.
+      ilkKutu.addEventListener('input', () => rcIlkIsYaz(ilkKutu.value));
+      // Enter = girise devam. Kutuyu doldurup Enter'a basmak dogal refleks.
+      ilkKutu.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); kart.querySelector('[data-rc-bas-giris]')?.click(); }
+      });
+    }
     kart.querySelector('[data-rc-bas-giris]')?.addEventListener('click', () => {
+      if (ilkKutu) rcIlkIsYaz(ilkKutu.value);
       const g = document.getElementById('rc-google');
       if (g) { g.click(); return; }
       location.hash = '#/connect';
@@ -5112,7 +5418,7 @@ async function showReportsSheet(rangeDays){
   window.__rcRaporGun = rangeDays || 7;
   // Pencere uzunluğu — toggle ile değişebilir (7/30/90 gün). Default 7.
   const DAYS = [7, 30, 90].includes(rangeDays) ? rangeDays : 7;
-  const sheet = _reclaOpenSheet("📊 Raporlar", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'reports' });
+  const sheet = _reclaOpenSheet("📊 Gelen Cevaplar", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'reports' });
   const body = sheet.querySelector(".rc-ds__body");
 
   const weekAgo = new Date(Date.now() - DAYS * 86400 * 1000).toISOString();
@@ -7372,7 +7678,7 @@ async function showApprovalsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
   if(!sb || !owner){ return rcGirisKapisi("onay"); }
-  const sheet = _reclaOpenSheet("📤 Onay Kuyruğu", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'approvals' });
+  const sheet = _reclaOpenSheet("📤 Sen Onayla", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'approvals' });
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
@@ -7873,7 +8179,7 @@ async function showSystemsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
   if(!sb || !owner){ return rcGirisKapisi("sistemler"); }
-  const sheet = _reclaOpenSheet("⚡ Sistemler", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'systems' });
+  const sheet = _reclaOpenSheet("⚡ Kurulum", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'systems' });
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
@@ -11342,7 +11648,16 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         // Owner doesn't need to know about Supabase; just see "Google ile devam".
         // Exception: public pages like #/pricing should NOT bounce to /connect,
         // they're meant to be browseable without an account.
-        const publicHashes = new Set(['#/pricing']);
+        // v-ic-pazarlama-1: ana sayfa ('', '#', '#/') da herkese acik.
+        // Gerekce: oturumsuz her ziyaretci ana sayfadan #/connect'e
+        // firlatiliyordu ve giris modali icerigin ustune biniyordu; boylece
+        // "MEKANIZMA - Uc adim. Fazlasi yok." karti, yani ziyaretciyi ikna
+        // edecek tek varlik, hic okunmadan giris isteniyordu. En yuksek
+        // esikli istek (Gmail erisimi) arzu kurulmadan once gelmez.
+        // Korunan ekranlar bu degisiklikten etkilenmez: /onay, /raporlar,
+        // /musteriler, /ayarlar, /sistemler opener'lari kendi icinde
+        // `if(!sb || !owner) return rcGirisKapisi(...)` kapisini calistirir.
+        const publicHashes = new Set(['#/pricing', '', '#', '#/']);
         if (!publicHashes.has(location.hash) && location.hash !== '#/connect') {
           location.hash = '#/connect';
         }
@@ -11364,20 +11679,49 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         // yoksa "İşletme" (Reader Claud sonra düzeltir)
         const emailLocal = (session.user.email || '').split('@')[0];
         const displayName = emailLocal ? emailLocal.charAt(0).toUpperCase() + emailLocal.slice(1).toLowerCase() : 'İşletme';
+        // İŞ 2 — ana sayfada yazılan cümle varsa hesabın ilk anından itibaren
+        // burada. Girişten sonra aynı soruyu bir daha sormuyoruz.
+        const ilkIs = (typeof rcIlkIsOku === 'function') ? rcIlkIsOku() : '';
         const seed = {
           auth_user_id: session.user.id,
           business_name: displayName,
           city: null, // Reader Claud onboarding'de soracak
           icp: '', // boş → Reader Claud "ne satıyorsun?" diye başlatır
-          package_summary: null,
+          package_summary: ilkIs || null,
           tone: 'samimi-profesyonel',
           language: 'tr',
+          // (a) oranının başlangıç noktası: kayıt anı.
+          meta: { funnel: { signed_up_at: new Date().toISOString() } },
         };
         const { data: created, error: createErr } = await sb
           .from('owners').insert(seed).select('*, channels(type, status, active)').single();
         if (createErr) { console.warn('[recla] owner insert', createErr.message); return; }
         owner = created;
       }
+
+      // İŞ 2 — geç gelen taşıma: hesap daha önce açılmış ama package_summary
+      // boşsa (eski kullanıcı, ya da seed sırasında kutu henüz doldurulmamışsa)
+      // ana sayfadaki cümleyi şimdi işle. Dolu alanın üstüne YAZMIYORUZ.
+      try {
+        const ilkIsGec = (typeof rcIlkIsOku === 'function') ? rcIlkIsOku() : '';
+        if (ilkIsGec && !owner.package_summary) {
+          await sb.from('owners').update({ package_summary: ilkIsGec }).eq('id', owner.id);
+          owner.package_summary = ilkIsGec;
+        }
+        // Damgayı geriye dönük de bas — İŞ 2'den önce açılmış hesaplar
+        // (a) oranında "tarihsiz" görünmesin diye kayıt anı yerine
+        // gözlem anı yazılır; ayrımı created_at ile yapılır.
+        if (!owner?.meta?.funnel?.signed_up_at) {
+          const m = Object.assign({}, owner.meta || {}, {
+            funnel: Object.assign({}, owner.meta?.funnel || {}, {
+              signed_up_at: owner.created_at || new Date().toISOString(),
+              backfilled: true,
+            }),
+          });
+          owner.meta = m;
+          await sb.from('owners').update({ meta: m }).eq('id', owner.id);
+        }
+      } catch (_) { /* taşıma başarısız olursa onboarding zaten soracak */ }
 
       // Account-switch guard: if the previously cached owner_id differs
       // from this session's owner, wipe stale per-account state so the UI
@@ -11539,11 +11883,18 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             // Hero altında "ben Recla, sen kullanıcı" karşılama göster.
             const stream2 = document.getElementById('rc-stream');
             if (stream2 && stream2.children.length === 0) {
+              // İŞ 2/4 — kullanıcı ana sayfada işini zaten yazdıysa AYNI ŞEY
+              // İKİNCİ KEZ SORULMAZ. Cevabı elimizde: karşılama, soru yerine
+              // teyit olur ve komut composer'da hazır bekler.
+              const tasinanIs = String(owner.package_summary || '').trim();
+              const esc2 = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
               const intro = document.createElement('div');
               intro.className = 'rc-bub rc-a rc-welcome rc-onb-intro';
               intro.innerHTML = `
                 <div class="rc-welcome__hi">Selam — ben <b>Recla</b>.</div>
-                <div class="rc-onb-intro__body">Yazılım satmıyoruz, işine özel B2B satış sistemi kuruyoruz. Tek satır iş tanımıyla başlayalım.</div>
+                <div class="rc-onb-intro__body">${tasinanIs
+                  ? `&ldquo;<b>${esc2(tasinanIs)}</b>&rdquo; dedin — not aldım. Aşağıdaki komut hazır: gönderirsen bu işi alabilecek işletmeleri aramaya başlarım. Değiştirmek istersen kutudaki metni düzelt.`
+                  : 'Yazılım satmıyoruz, işine özel B2B satış sistemi kuruyoruz. Tek satır iş tanımıyla başlayalım.'}</div>
                 <div class="rc-onb-intro__chips">
                   <button class="rc-onb-intro__chip" type="button" data-prefill="Teknopark'ta yazılım firmam var, fizyoterapistlere otomatik randevu/onboarding sistemi kuruyorum, mail'den ulaşıyorum.">💻 Fizyoterapist Nişi</button>
                   <button class="rc-onb-intro__chip" type="button" data-prefill="Kadıköy'de tavukçuyum, bölgedeki butik burger restoranlarına dökme tavuk sağlıyorum, Instagram/WA ile yazıyorum.">🐔 Burger Restoran Nişi</button>
@@ -11638,23 +11989,36 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             // MONEY-IN-BLOCKER: Gmail bağlı değilse büyük CTA banner.
             // Yusuf 2026-06-04: "kod yazmadan cevap verme" → kullanıcıya
             // "Settings'ten bağla" demek yerine ana ekrana büyük blocker.
+            //
+            // İŞ 2 — artık LEAD ŞARTI VAR. Eskiden bu banner sıfır lead'i olan
+            // kullanıcıya da çıkıyordu: ürünün en yüksek eşikli isteği (Gmail
+            // erişimi), kullanıcı tek bir sonuç görmeden önce isteniyordu.
+            // Arzu kurulmadan eşik kapatılmaz. Lead listesi ekranda değilse
+            // banner basılmaz — istek, gönderilecek bir şey olduğunda gelir.
             try {
               const sbCh = window.RECLA?.supabase;
-              const { data: chRows } = await sbCh.from('channels')
-                .select('type, status, active, credentials').eq('owner_id', owner.id);
+              const [{ data: chRows }, { count: leadSayisi }] = await Promise.all([
+                sbCh.from('channels')
+                  .select('type, status, active, credentials').eq('owner_id', owner.id),
+                sbCh.from('leads')
+                  .select('id', { count: 'exact', head: true }).eq('owner_id', owner.id),
+              ]);
               const emailCh = (chRows || []).find(c => c.type === 'email');
               const gmailBound = !!(emailCh && emailCh.status === 'connected'
                 && emailCh.active && emailCh.credentials && emailCh.credentials.access_token);
-              if (!gmailBound) {
+              const leadVar = (leadSayisi || 0) > 0;
+              // (b) oranının başlangıç noktası: ilk lead ekrana düştüğü an.
+              if (leadVar) { try { rcHuniDamga('first_lead_at'); } catch (_) {} }
+              if (!gmailBound && leadVar) {
                 const blocker = document.createElement('div');
                 blocker.className = 'rc-mailgate';
                 blocker.style.cssText = 'margin:0 0 14px;padding:16px 18px;border-radius:14px;background:linear-gradient(135deg,#fff4e6,#ffd8a8);border:2px solid #f5a02b;display:flex;flex-direction:column;gap:12px';
                 blocker.innerHTML = `
                   <div style="font:600 15px/1.35 'Inter',sans-serif;color:#5a3a1a">
-                    ✉️ Mail kanalın yok — Reader Claud mail atamaz
+                    ✉️ Lead'lerin hazır — göndermek için Gmail'i bağla
                   </div>
                   <div style="font:400 13px/1.5 'Inter',sans-serif;color:#5a3a1a">
-                    Lead bulup mail atmak için <b>Gmail</b> bağlaman lazım. 1 click + Google izni → bitti. Recla mail'leri senin Sent klasöründe görünür.
+                    Aramayı ve yazmayı Gmail olmadan yaptım. Sıra <b>göndermeye</b> geldi; onun için Gmail izni gerekiyor. Giden her mesajı yine <b>sen onaylarsın</b> ve mailler <b>senin Sent klasöründe</b> durur.
                   </div>
                   <button type="button" id="rc-mailgate-btn" style="align-self:flex-start;padding:11px 22px;border-radius:999px;border:none;background:#C85A3A;color:#fff;font:600 14px/1 'Inter',sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(200,90,58,0.3)">
                     🟢 Gmail ile bağla (5 saniye)
@@ -11677,7 +12041,14 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 
             // Onboarding checklist — kullanıcı plan onayladıktan sonra
             // "sıradaki adım ne" karışmasın diye küçük progress kartı.
-            // Adımlar: email kanal bağla → ilk lead ara → ilk batch onayla.
+            //
+            // İŞ 2 — SIRA TERSİNE ÇEVRİLDİ.
+            // Eski: email kanal bağla → ilk lead ara → ilk batch onayla.
+            // Yeni: ilk lead'i ara → ilk taslağı hazırla → Gmail'i bağla.
+            // Eskisi en yüksek eşikli isteği (Gmail erişimi) BİRİNCİ sıraya
+            // koyuyordu. Arama Gmail'e ihtiyaç duymuyor, sadece gönderim
+            // duyuyor; bu ayrım artık arayüzde. Kullanıcı önce 20 lead'ini
+            // görür, sonra göndermek isteyip istemediğine karar verir.
             try {
               const sb2 = window.RECLA?.supabase;
               const [{ data: chans }, { count: leadCount }, { count: batchCount }] = await Promise.all([
@@ -11699,20 +12070,20 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                     <span class="rc-checklist__progress">${done}/${total}</span>
                   </div>
                   <div class="rc-checklist__bar"><div class="rc-checklist__bar-fill" style="width:${(done/total)*100}%"></div></div>
-                  <button class="rc-checklist__item${emailDone ? ' is-done' : ''}" data-step="email" type="button">
-                    <span class="rc-checklist__check">${emailDone ? '✓' : '○'}</span>
-                    <span class="rc-checklist__label">Email kanalını bağla</span>
-                    ${emailDone ? '' : '<span class="rc-checklist__arrow">›</span>'}
-                  </button>
                   <button class="rc-checklist__item${leadDone ? ' is-done' : ''}" data-step="lead" type="button">
                     <span class="rc-checklist__check">${leadDone ? '✓' : '○'}</span>
-                    <span class="rc-checklist__label">İlk lead'i ara</span>
+                    <span class="rc-checklist__label">İlk lead'ini bul</span>
                     ${leadDone ? '' : '<span class="rc-checklist__arrow">›</span>'}
                   </button>
                   <button class="rc-checklist__item${batchDone ? ' is-done' : ''}" data-step="batch" type="button">
                     <span class="rc-checklist__check">${batchDone ? '✓' : '○'}</span>
-                    <span class="rc-checklist__label">İlk batch'i onayla & gönder</span>
+                    <span class="rc-checklist__label">İlk taslağı hazırla ve onayla</span>
                     ${batchDone ? '' : '<span class="rc-checklist__arrow">›</span>'}
+                  </button>
+                  <button class="rc-checklist__item${emailDone ? ' is-done' : ''}" data-step="email" type="button">
+                    <span class="rc-checklist__check">${emailDone ? '✓' : '○'}</span>
+                    <span class="rc-checklist__label">Göndermek için Gmail'i bağla</span>
+                    ${emailDone ? '' : '<span class="rc-checklist__arrow">›</span>'}
                   </button>
                 `;
                 stream.appendChild(checklist);
@@ -12095,7 +12466,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               <div class="rc-welcome__chips">
                 <button class="rc-welcome__chip rc-welcome__chip--action" data-action="approvals">📤 Onay kuyruğu</button>
                 <button class="rc-welcome__chip rc-welcome__chip--action" data-action="customers">👥 Müşteriler</button>
-                <button class="rc-welcome__chip rc-welcome__chip--action" data-action="reports">📊 Raporlar</button>
+                <button class="rc-welcome__chip rc-welcome__chip--action" data-action="reports">📊 Gelen Cevaplar</button>
                 <button class="rc-welcome__chip rc-welcome__chip--action" data-action="settings">⚙️ Ayarlar</button>
               </div>
               <div class="rc-welcome__group-title">Agentic Team (lazer focus)</div>
@@ -12445,6 +12816,8 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         }));
     }
     if(error) throw error;
+    // (b) oranının bitiş noktası: Gmail gerçekten bağlandığı an.
+    if (type === 'email') { try { rcHuniDamga('gmail_bound_at'); } catch (_) {} }
     if(window.S?.channels){
       window.S.channels[type] = { status: 'connected', active: true };
       if(typeof window.saveState === 'function') window.saveState();
@@ -13376,6 +13749,21 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 .rc-bas__ik{font-size:19px;line-height:1;flex:0 0 auto}
 .rc-bas__et{flex:1;min-width:0}
 .rc-bas__not{margin:14px 0 0;font-size:13px;line-height:1.5;opacity:.6;text-align:center}
+/* Ilk is kutusu — en dusuk taahhutlu, en yuksek sahiplenmeli adim.
+   Kullanicinin KENDI cumlesi; baskasinin secenegi degil. */
+.rc-ilkis{margin:20px 0 14px;display:flex;flex-direction:column;gap:8px;text-align:left}
+.rc-ilkis__lbl{font:600 13px/1.2 'Inter',system-ui,sans-serif;color:var(--ink);letter-spacing:.01em}
+.rc-ilkis__kutu{width:100%;box-sizing:border-box;min-height:50px;padding:14px 16px;border-radius:14px;
+  border:1px solid var(--hairline-2);background:var(--surface);color:var(--ink);
+  font:400 15px/1.3 'Inter',system-ui,sans-serif;font-family:inherit;outline:none}
+.rc-ilkis__kutu::placeholder{color:var(--muted)}
+.rc-ilkis__kutu:focus{border-color:var(--muted)}
+.rc-ilkis__alt{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.onb__carried{margin-top:10px;font:400 12.5px/1.45 'Inter',system-ui,sans-serif;color:var(--muted)}
+/* Teknik kunye — sayfanin en alti. Aranan kisi bulur, aranmayan takilmaz. */
+.rc-teknik{margin:26px 0 4px;padding-top:16px;border-top:1px solid var(--hairline-2);display:flex;flex-direction:column;gap:5px;text-align:center}
+.rc-teknik__gz{font:600 10px/1 'Inter',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);opacity:.75}
+.rc-teknik__satir{font-size:11.5px;line-height:1.5;color:var(--muted);opacity:.75}
 @media (prefers-reduced-motion:reduce){.rc-bas__giris,.rc-bas__kart{transition:none}}
 
 
@@ -13808,12 +14196,12 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       </button>
       <button data-rc-d-nav="raporlar" type="button">
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/><line x1="15" y1="9" x2="15" y2="21"/></svg>
-        Raporlar
+        Gelen Cevaplar
       </button>
       <button data-rc-d-nav="systems" type="button">
         <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-        Sistemler
-        <span class="rc-d-pill" id="rc-d-system-pill">Consultant</span>
+        Kurulum
+        <span class="rc-d-pill" id="rc-d-system-pill">Satış</span>
       </button>
       <button data-rc-d-nav="customers" type="button">
         <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -13822,7 +14210,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       </button>
       <button data-rc-d-nav="approvals" type="button">
         <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        Onay Kuyruğu
+        Sen Onayla
         <span id="rc-d-approvals-pill" class="rc-d-pill" hidden></span>
       </button>
       <button data-rc-d-nav="wa-link" type="button">
@@ -14193,10 +14581,13 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
         const activeId = R.owner?.meta?.active_system_id;
         const sys = sysList.find(s => s?.id === activeId);
         if (sys) {
-          const lbl = { consultant: 'Consultant', reels: 'Reels', seo: 'SEO', web: 'Web', ads: 'Reklam' }[sys.kind] || sys.name || sys.kind;
+          // İŞ 6 — "Sistemler Consultant" Türkçe-İngilizce karışıktı ve esnafa
+          // hiçbir şey ifade etmiyordu. Ad "Kurulum" oldu; rozet de Türkçeleşti.
+          // Diğer sistem adları (Reels/SEO/Web) zaten tanınan terimler, kaldı.
+          const lbl = { consultant: 'Satış', reels: 'Reels', seo: 'SEO', web: 'Web', ads: 'Reklam' }[sys.kind] || sys.name || sys.kind;
           sysPill.textContent = lbl;
         } else {
-          sysPill.textContent = 'Consultant';
+          sysPill.textContent = 'Satış';
         }
       }
       // Plan rozeti: classic/pro/business
@@ -15781,6 +16172,11 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     // Görseller mesaja eklendi → attachment strip'i temizle.
     if (attUrls.length) window._reclaClearAttachments?.();
     const R = window.RECLA;
+    if (R?.live && R.supabase) {
+      // "hiç yazmadı" ile "yazdı ama lead çıkmadı" ayrımı. İkisi tek sayıya
+      // düşerse (a) oranındaki tıkanmanın nerede olduğu teşhis edilemez.
+      try { rcHuniDamga('first_message_at'); } catch (_) {}
+    }
     if (!R?.live || !R.supabase) {
       appendBubble('user', text);
       appendError("Önce Google ile giriş yap. Yönlendiriliyorsun…");

@@ -1,0 +1,11 @@
+# recla.app — robots.txt
+# Kök dizinde olmak ZORUNDA: tarayıcılar yalnızca /robots.txt adresini okur.
+
+User-agent: *
+Allow: /
+
+# Abonelikten çıkma bağlantısı — kişiye özel token taşır, indekslenmemeli.
+Disallow: /ret
+Disallow: /ret/
+
+Sitemap: https://recla.app/sitemap.xml
