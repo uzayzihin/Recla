@@ -16,6 +16,7 @@ const {
   yerTutucuBul, yerTutuculariDoldur,
   sosyalKanitKapisi, leadRakamiSizdiMi, olmayanKampanyaKapisi,
   acilisKapisi, paragrafKapisi, tekGozlemKapisi, ilkCumle,
+  teklifTaahhuduKapisi, markaTekrariKapisi,
 } = await import("../supabase/functions/claude-proxy/uyum.js?v=" + Date.now());
 const { buildDraftAuditBlock } = await import("../supabase/functions/claude-proxy/audit.js?v=" + Date.now());
 
@@ -351,6 +352,52 @@ await test("Çapa · kimlik cümlesi hâlâ yasak (çapa varsa bile)", () => {
 await test("⚠️ Sızma kuralı DEĞİŞMEDİ · '121 müşterimiz' hâlâ yasak", () => {
   const kotu = "121 müşterimize benzer sonuçlar sağladık.";
   assert(leadRakamiSizdiMi(kotu, TOPTANCI).sizdi === true, "sızma kuralı gevşemiş!");
+});
+
+// ── TEKLİF TAAHHÜDÜ (canlı DRAFT 1 PS'i) ────────────────────────────────────
+await test("Taahhüt · price BOŞken 'ilk ay kurulum ücretsiz' REDDEDİLİR", () => {
+  const ps = "PS: Kurumsal zincirlere özel olarak, ilk ay kurulum ücretsiz.";
+  const r = teklifTaahhuduKapisi(ps, {});
+  assert(r.gecer === false, "kayıtsız taahhüt geçti!");
+  assert(r.bulunanlar.some((b) => /ücretsiz/i.test(b)), "bulunanlar: " + JSON.stringify(r.bulunanlar));
+});
+await test("Taahhüt · price DOLUYSA teklif cümlesi serbest", () => {
+  const ps = "PS: Kurulum ücretsiz, aylık paket 4.500 TL.";
+  assert(teklifTaahhuduKapisi(ps, { price: "Aylık 4.500 TL, kurulum ücretsiz" }).gecer === true, "kayıtlı teklif engellendi");
+});
+await test("Taahhüt · %indirim ve 'ücretsiz deneme' de yakalanır", () => {
+  assert(teklifTaahhuduKapisi("Size %20 indirim uygulayabiliriz.", {}).gecer === false, "indirim kaçtı");
+  assert(teklifTaahhuduKapisi("İlk hafta ücretsiz deneme sunuyoruz.", {}).gecer === false, "deneme kaçtı");
+});
+await test("Taahhüt · taahhütsüz mesaj geçer (yanlış pozitif yok)", () => {
+  const temiz = "Perşembe 11:00'de 15 dakikalık bir görüşme yapalım mı?";
+  assert(teklifTaahhuduKapisi(temiz, {}).gecer === true, "temiz mesaj reddedildi");
+});
+
+// ── MARKA TEKRARI (canlı DRAFT 1) ───────────────────────────────────────────
+await test("Marka · aynı cümlede iki kez geçerse REDDEDİLİR (canlı vaka)", () => {
+  const kotu = `Subject: X\n\nRecla olarak, kurumsal zincirlere sunduğumuz Recla ile sitenizin sorunlarını gideriyoruz.\n\nPerşembe 11:00?`;
+  const r = markaTekrariKapisi(kotu, "Recla");
+  assert(r.gecer === false, "çift marka geçti");
+  assert(/2 kez/.test(r.sebep), "sebep: " + r.sebep);
+});
+await test("Marka · farklı cümlelerde geçmesi serbest", () => {
+  const iyi = `Subject: X\n\nSitenizde şunu gördüm. Recla ile bunu düzeltebiliriz.\n\nRecla olarak Perşembe 11:00'de görüşelim mi?`;
+  assert(markaTekrariKapisi(iyi, "Recla").gecer === true, "ayrı cümleler reddedildi");
+});
+
+// ── PARAGRAF ÜST SINIRI (canlı DRAFT 1: 5 paragraf) ─────────────────────────
+await test("Paragraf · 5 paragraflık gövde REDDEDİLİR (üst sınır)", () => {
+  const uzun = `Subject: X\n\n${"Bu bir paragraf cümlesidir ve otuz karakterden uzundur.\n\n".repeat(5)}`;
+  const r = paragrafKapisi(uzun);
+  assert(r.gecer === false, "5 paragraf geçti: " + r.paragrafSayisi);
+  assert(/en fazla/.test(r.sebep), "sebep: " + r.sebep);
+});
+await test("Paragraf · hitap satırı paragraf SAYILMAZ", () => {
+  const d = `Subject: X\n\nMerhaba Başaran Saraciye MKM Toptan Kemer Çanta ve Cüzdan ekibi,\n\nBağcılar'da 73 yorumla 4.8 puana ulaşmışsınız, sitenizde metin üç kez tekrarlanıyor.\n\nBunu birlikte düzeltip kurumsal alıcıya ulaşabiliriz.\n\nPerşembe 11:00'de 15 dakika görüşelim mi?`;
+  const r = paragrafKapisi(d);
+  assert(r.gecer === true, "hitap sayıldı: " + r.sebep + " (" + r.paragrafSayisi + ")");
+  assert(r.paragrafSayisi === 3, "paragraf sayısı: " + r.paragrafSayisi);
 });
 
 const gecen = sonuc.filter((s) => s.ok).length;

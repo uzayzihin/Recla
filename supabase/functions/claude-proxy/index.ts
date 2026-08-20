@@ -49,9 +49,11 @@ import {
   konuyaOnekEkle,
   kvkkFiltresi,
   leadRakamiSizdiMi,
+  markaTekrariKapisi,
   olmayanKampanyaKapisi,
   paragrafKapisi,
   sosyalKanitKapisi,
+  teklifTaahhuduKapisi,
   tekGozlemKapisi,
   yerTutuculariDoldur,
 } from "./uyum.js";
@@ -2510,8 +2512,14 @@ Mesajın İLK cümlesi, bu mesajın SADECE BU FİRMAYA yazılabileceğini kanıt
 ⛔ Çeşitlilik eş anlamlı kelime çevirmekle olmaz — her mesajın açılışı O LEAD'İN VERİSİNDEN gelir, o yüzden zaten farklı olur. Aynı kalıbı 25 kez tekrarlarsan alıcı şablonu görür.
 ⚠️ (c) çapasını kullanırken sahiplik çerçevesine dikkat: "121 yorumla 4.9 puana ulaşmışsınız" ✓ (onun gücü) — "121 müşterimiz" ✗ (bizim referansımız, uydurma).
 
-━━ ⭐ NEFES: EN AZ İKİ PARAGRAF ━━
-Gövde tek blokta sıkışmasın. Gözlem/güç kendi paragrafında, teklif ve çağrı ayrı paragrafta. Tek paragraflık gövde kodda reddedilir.
+━━ ⭐ NEFES: ÜÇ PARAGRAF ━━
+Hedef yapı: (1) güç + gözlem · (2) teklif · (3) somut saatli çağrı. Hitap satırı sayılmaz. En az 2, en fazla 4 paragraf — dışına çıkan draft kodda reddedilir. Mesaj mektuba dönmesin.
+
+━━ ⛔ TEKLİF TAAHHÜDÜ MESAJDA VERİLMEZ ━━
+"İlk ay kurulum ücretsiz", "%20 indirim", "ücretsiz deneme" gibi fiyat/ücretsizlik TAAHHÜDÜ mesajda YER ALMAZ — teklif GÖRÜŞMEDE, teşhisten sonra kurulur. Bu cümleyi ancak owner.sales_profile.price alanında kayıtlı bir teklif VARSA ve birebir oradaki kayıtla kurabilirsin; alan boşsa hiç kurma. Edilen taahhüt tutulmak zorundadır — kayıtsız taahhüt kodda reddedilir.
+
+━━ ⛔ MARKA ADINI CÜMLEDE TEKRARLAMA ━━
+Aynı cümlede kendi marka adını iki kez yazma ("Recla olarak … Recla ile" ✗). Bir kez yeter.
 
 ━━ ⭐ TEK GÖZLEM KURALI ━━
 Bir mesajda BİR ana bulgu. Aynı arızayı ikinci bir paragrafta tekrar anlatma — tekrar ikna değil, BASKIDIR. Bulguyu bir kez, kanıtıyla söyle ve geç.
@@ -2635,6 +2643,18 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
           const paragraf = paragrafKapisi(dolduruldu.metin);
           if (!paragraf.gecer) {
             skipped.push(`${lead.business_name ?? leadId}: ${paragraf.sebep} — draft atlandı`);
+            continue;
+          }
+          // ⛔ TEKLİF TAAHHÜDÜ — "ilk ay ücretsiz" mesajda verilmez, görüşmede.
+          const taahhut = teklifTaahhuduKapisi(dolduruldu.metin, (ctx.owner as any)?.sales_profile);
+          if (!taahhut.gecer) {
+            skipped.push(`${lead.business_name ?? leadId}: kayıtsız teklif taahhüdü (${taahhut.bulunanlar.slice(0, 2).join(", ")}) — draft atlandı`);
+            continue;
+          }
+          // ⛔ MARKA TEKRARI — aynı cümlede marka adı iki kez geçmesin.
+          const markaTek = markaTekrariKapisi(dolduruldu.metin, ctx.owner?.business_name);
+          if (!markaTek.gecer) {
+            skipped.push(`${lead.business_name ?? leadId}: ${markaTek.sebep} — draft atlandı`);
             continue;
           }
           const birincilTip = (auditByLead.get(leadId)?.findings ?? [])[0]?.type;
