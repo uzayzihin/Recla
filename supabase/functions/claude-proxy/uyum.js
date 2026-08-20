@@ -920,6 +920,49 @@ export function sektorTutarliligiKapisi(metin, lead) {
 }
 
 
+// ═══════════════════════════════════════════════════════════════════════════
+// ÖZ-KANIT — mesajın kendisi ürünün demosudur, bunu SÖYLE
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// Recla'nın vaadi "robot sitenizi inceler, mesajı yazar, siz onaylarsınız".
+// Alıcının elindeki mail TAM OLARAK bu sürecin çıktısıdır — söylenmezse
+// alıcı sıradan bir soğuk mail sanır ve en güçlü kanıt boşa gider.
+//
+// ⭐ KONUM: CTA paragrafının İÇİNDE, ilk satır olarak (tek \n ile bağlı).
+// Ayrı paragraf yapılmadı çünkü paragrafKapisi 4 paragrafla sınırlı;
+// ayrı paragraf olsaydı uzun CTA'lı draftlar 5'e çıkıp elenirdi — yani
+// kalıcı bir satır eklemek yeni bir eleme yolu açardı.
+//
+// Enjeksiyon İDEMPOTENT: model promptu izleyip kendisi yazdıysa dokunulmaz.
+// Prompt satırı yazdırır, bu fonksiyon garanti eder — model uymasa da düşmez.
+
+export const OZ_KANIT =
+  "Bu maili sitenizi inceleyen robotumuz hazırladı; ben okuyup onaylayarak gönderiyorum.";
+
+const OZ_KANIT_IZI = /robotumuz\s+hazırladı|onaylayarak\s+gönderiyorum/i;
+
+/**
+ * Öz-kanıt satırını CTA paragrafının başına ekler. Zaten varsa dokunmaz.
+ * @param {string} metin Subject: satırı dahil olabilir
+ * @returns {string}
+ */
+export function ozKanitEkle(metin) {
+  const ham = String(metin ?? "");
+  if (!ham.trim() || OZ_KANIT_IZI.test(ham)) return ham;
+
+  // Subject: satırını ayır, gövdeye dokun
+  const m = ham.match(/^(Subject:\s*.+?(?:\r?\n)+)([\s\S]*)$/i);
+  const bas = m ? m[1] : "";
+  const govde = m ? m[2] : ham;
+
+  const paragraflar = govde.split(/\n{2,}/);
+  if (!paragraflar.length) return ham;
+  const son = paragraflar.length - 1;
+  paragraflar[son] = `${OZ_KANIT}\n${paragraflar[son].trimStart()}`;
+  return bas + paragraflar.join("\n\n");
+}
+
+
 // ------------------------------------------------------------- KVKK filtresi
 
 /**

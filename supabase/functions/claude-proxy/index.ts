@@ -51,6 +51,7 @@ import {
   iysKapisi,
   konuyaOnekEkle,
   kvkkFiltresi,
+  ozKanitEkle,
   leadRakamiSizdiMi,
   markaTekrariKapisi,
   olmayanKampanyaKapisi,
@@ -2486,13 +2487,15 @@ yasakladığı beş şeyi ÖRNEK olarak veriyordu; model örneği izleyince kap�
 takılıyordu — sözleşme yasaklarken girdi emrediyordu. Artık her örnek
 kuralların içinden seçilmiştir.
 
-Subject: <6-10 kelime · lead'in işletme adı veya lokasyonu mutlaka geçer · merak uyandırır, klikbait değil · denetimde BİREBİR ALINTI varsa kanca odur: Sitenizde "…" yazıyor — 3 yerde · lead'in Google yorum sayısını/puanını site bulgusuyla BİRLEŞTİRME>
+Subject: <6-10 kelime · lead'in işletme adı veya lokasyonu mutlaka geçer · merak uyandırır, klikbait değil · ⭐ KANCA VERİDEN KURULUR: denetimde BİREBİR ALINTI varsa kanca odur (Sitenizde "…" yazıyor — 3 yerde), yoksa lead'in ÖLÇÜLEN verisidir (121 yorumla 4.9 puan) · ⛔ lead'in kendi SLOGANINI konu satırına geri okuma — "Toptancım: Dünya Trendleri Burada!" açma sebebi vermez, kendi sözünü duymak merak uyandırmaz · ⛔ çift iki nokta kullanma · ⛔ Google yorum sayısını/puanını site bulgusuyla BİRLEŞTİRME>
 
-<paragraf 1 — 1-2 cümle · lead'e SPESIFIK gözlem · üç çapadan biri ilk cümlede: işletme adının ayırt edici parçası / ilçe / lead'in kendi ölçülen verisi (yorum, puan, siteden alıntı) · "İstanbul'da" gibi muğlak başlangıç YOK · önce GÜCÜ teslim et>
+<paragraf 1 — 1-2 cümle · lead'e SPESIFIK gözlem · ⭐ ÇAPA SIRASI: ÖLÇÜLEN VERİ varsa (Google yorum sayısı + puan) açılış ONUNLA kurulur — sahiplik çerçevesiyle ("121 yorumla 4.9 puana ulaşmışsınız"). Siteden slogan alıntısı GÜÇLÜ ama İKİNCİ cümledir, açılış olamaz: rakam doğrulanabilir ve kopyalanamaz, slogan ise onların zaten bildiği şeydir. Ölçülen veri YOKSA sırayla: işletme adının ayırt edici parçası → ilçe → site alıntısı · "İstanbul'da" gibi muğlak başlangıç YOK · önce GÜCÜ teslim et>
 
-<paragraf 2 — 2-3 cümle · denetimdeki TEK arızayı birebir alıntısıyla ver, sonra Recla'nın ne yapacağını rakamsız anlat · ⛔ sosyal kanıt CÜMLESİ KURMA: owner.sales_profile.social_proof BOŞSA "N müşterimiz…" gibi hiçbir sayısal başarı iddiası yazılamaz, yumuşatarak da yazılamaz · ⛔ FİYAT YOK: sales_profile.price dolu olsa bile soğuk mailde rakam/aralık/"ücretsiz"/"indirim" geçmez · arıza yoksa bu paragraf tamamen pozitif kalır>
+<paragraf 2 — 2-3 cümle · denetimdeki TEK arızayı birebir alıntısıyla ver, sonra Recla'nın ne yapacağını SOMUT MEKANİZMAYLA anlat: robot alıcı işletmeleri bulur → onlara sizin adınıza yazar → siz okuyup onaylarsınız. ⛔ BOŞ BÜYÜTME CÜMLESİ YASAK: "potansiyelinizi büyütürüz", "doğru hedef kitleye ulaşarak artırırız", "görünürlüğünüzü güçlendiririz" gibi hiçbir şey söylemeyen cümleler kurma — okuyan hiçbir şey öğrenmez ve mesaj sıradanlaşır. Ne olacağını ADIM ADIM söyle. ⛔ Rakamlı sonuç vaadi yok (aylık N randevu gibi) — mekanizma anlatılır, sonuç vaat edilmez · ⛔ sosyal kanıt CÜMLESİ KURMA: owner.sales_profile.social_proof BOŞSA "N müşterimiz…" gibi hiçbir sayısal başarı iddiası yazılamaz, yumuşatarak da yazılamaz · ⛔ FİYAT YOK: sales_profile.price dolu olsa bile soğuk mailde rakam/aralık/"ücretsiz"/"indirim" geçmez · arıza yoksa bu paragraf tamamen pozitif kalır>
 
-<paragraf 3 — 1 cümle CTA · TEK gün + TEK saat + 15 dakika · doğru biçim: "Perşembe 11:00 uygun mu?" · ⛔ "Çar/Per" (iki gün) ✗ · "11:00-12:00 arası" (aralık) ✗ · "bu hafta / haftaya" (gönderim gecikince yanlışa döner) ✗ · "müsait olduğunuz zaman" ✗ · ⛔ yalnız AÇIK kanaldan temas vaat et — WhatsApp/Instagram bağlı değilse ANMA · tarihi ("25 Ağustos Pazartesi 11:00'de") gönderim anında sistem yazar, sen sade gün+saat yaz>
+<son paragraf — İKİ satır, aralarında tek satır sonu (boş satır DEĞİL):
+satır 1 — ÖZ-KANIT, aynen şu cümle: Bu maili sitenizi inceleyen robotumuz hazırladı; ben okuyup onaylayarak gönderiyorum.
+satır 2 — CTA · TEK gün + TEK saat + "15 dakika" ifadesi MUTLAKA geçsin · doğru biçim: "Perşembe 11:00'de 15 dakika uygun mu?" · ⛔ "Çar/Per" (iki gün) ✗ · "11:00-12:00 arası" (aralık) ✗ · "bu hafta / haftaya" (gönderim gecikince yanlışa döner) ✗ · "müsait olduğunuz zaman" ✗ · ⛔ yalnız AÇIK kanaldan temas vaat et — WhatsApp/Instagram bağlı değilse ANMA · tarihi ("25 Ağustos Pazartesi 11:00'de") gönderim anında sistem yazar, sen sade gün+saat yaz>
 
 ⛔ PS YAZMA. Hiçbir koşulda PS ekleme (kullanıcı kararı, 20 Ağu). PS'e konan şey ya olmayan bir kampanya ya kayıtsız bir taahhüt oluyordu; ikisi de kodda reddedilir. Mesaj üçüncü paragrafta biter.
 
@@ -2689,7 +2692,10 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
 
           const draftUyum = await uyumKaydiniAl(ctx.admin, ctx.owner.id);
           const draftRetToken = await retTokenAl(ctx.admin, leadId);
-          let draftGovde = govdeyeImzaEkle(appendCtaToBody(kabulEdilenMetin, ctx.owner), draftUyum, draftRetToken);
+          // ⭐ ÖZ-KANIT: mesajın kendisi ürünün demosudur — CTA'dan hemen önce
+            // tek satır. İdempotent: model promptu izleyip yazdıysa dokunmaz.
+            // Owner CTA'sından ÖNCE çalışır, yoksa satır yanlış yere düşer.
+            let draftGovde = govdeyeImzaEkle(appendCtaToBody(ozKanitEkle(kabulEdilenMetin), ctx.owner), draftUyum, draftRetToken);
           draftGovde = draftGovde.replace(
             /^Subject:\s*(.+?)(\r?\n)/,
             (_m: string, k: string, nl: string) => `Subject: ${konuyaOnekEkle(k.trim())}${nl}`,
