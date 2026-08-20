@@ -2502,8 +2502,13 @@ Mesajda KÖŞELİ PARANTEZ, SÜSLÜ PARANTEZ veya AÇI PARANTEZİ içinde doldur
 İndirim/kampanya YOKSA o kelimeyi hiç kullanma. "İndirimimiz olmasa da…", "özel bir kampanyamız yok ama…" gibi OLUMSUZLAYARAK anmak da yasaktır — alıcının aklına indirimi sokar ve mesajı pazarlık zeminine çeker. Ne veriyorsan onu söyle, vermediğini anma.
 
 ━━ ⭐ AÇILIŞ KURALI (ilk cümle lead'e aittir) ━━
-Mesajın İLK cümlesi lead'e özgü GÖZLEM ya da GÜÇ olmalı: onun işletme adı, ilçesi, sitesinde gördüğün ayrıntı, Google verisi. "Recla olarak…", "Biz…", "Firmamız…" gibi KENDİNİ TANITAN cümle ilk sırada OLAMAZ — ikinci cümleye ya da kapanışa iner. İlk cümlesi kimlikle başlayan draft kodda reddedilir.
+Mesajın İLK cümlesi, bu mesajın SADECE BU FİRMAYA yazılabileceğini kanıtlamalı. Üç çapadan EN AZ BİRİ ilk cümlede geçmeli:
+  (a) işletme adının ayırt edici parçası — jenerik kelimeler saymaz ("toptan", "ticaret", "ltd", "istanbul", sektör adı)
+  (b) ilçe/semt adı
+  (c) lead'in KENDİ ÖLÇÜLEN verisi: Google yorum sayısı, puanı, ya da sitesinden BİREBİR alıntı ("Dünya Trendleri Burada!")
+"Recla olarak…", "Biz…", "Firmamız…" gibi KENDİNİ TANITAN cümle ilk sırada OLAMAZ — ikinci cümleye ya da kapanışa iner. Kuralı çiğneyen draft kodda reddedilir.
 ⛔ Çeşitlilik eş anlamlı kelime çevirmekle olmaz — her mesajın açılışı O LEAD'İN VERİSİNDEN gelir, o yüzden zaten farklı olur. Aynı kalıbı 25 kez tekrarlarsan alıcı şablonu görür.
+⚠️ (c) çapasını kullanırken sahiplik çerçevesine dikkat: "121 yorumla 4.9 puana ulaşmışsınız" ✓ (onun gücü) — "121 müşterimiz" ✗ (bizim referansımız, uydurma).
 
 ━━ ⭐ NEFES: EN AZ İKİ PARAGRAF ━━
 Gövde tek blokta sıkışmasın. Gözlem/güç kendi paragrafında, teklif ve çağrı ayrı paragrafta. Tek paragraflık gövde kodda reddedilir.
@@ -2622,7 +2627,7 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
             continue;
           }
           // ⛔ AÇILIŞ · PARAGRAF · TEK GÖZLEM — mesaj biçimi kapıları (20 Ağu).
-          const acilis = acilisKapisi(dolduruldu.metin, lead);
+          const acilis = acilisKapisi(dolduruldu.metin, lead, auditByLead.get(leadId) ?? null);
           if (!acilis.gecer) {
             skipped.push(`${lead.business_name ?? leadId}: açılış kuralı (${acilis.sebep}) — draft atlandı`);
             continue;

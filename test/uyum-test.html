@@ -310,6 +310,49 @@ await test("⭐ ÇEŞİTLİLİK · üç draft'ın ilk cümleleri FARKLI ve her b
   assert(new Set(imzalar).size === 3, "ilk cümleler benzeşiyor: " + JSON.stringify(imzalar));
 });
 
+// ── ÜÇ ÇAPA (kullanıcı onayı, 20 Ağu) ───────────────────────────────────────
+const TOPTANCI = {
+  business_name: "Toptan Ayakkabı Satış Merkezi Toptancımburada.com İstanbul Gedikpaşa",
+  district: "Fatih",
+  raw: { userRatingCount: 121, rating: 4.9 },
+};
+const TOPTANCI_AUDIT = { strengths: [{ etiket: "Üstünlük iddiası", yer: "govde", alinti: "Dünya Trendleri Burada! Ticari Fırsatlar" }] };
+
+await test("Çapa (c) · '121 yorumla 4.9 puan' açılışı GEÇER (canlı vaka)", () => {
+  const d = `Subject: X\n\nGedikpaşa'da 121 yorumla 4.9 puana ulaşmış bir işletmesiniz.\n\nBu duruşu kurumsal alıcıyla buluşturabiliriz. Perşembe 11:00?`;
+  const r = acilisKapisi(d, { ...TOPTANCI, business_name: "Toptancımburada", district: "" }, TOPTANCI_AUDIT);
+  assert(r.gecer === true, "ölçülen veri çapası geçmedi: " + r.sebep);
+});
+await test("Çapa (c) · site alıntısıyla açılış GEÇER", () => {
+  const d = `Subject: X\n\nSitenizde "Dünya Trendleri Burada! Ticari Fırsatlar" ibaresini gördüm.\n\nBunu kurumsal alıcıya taşıyabiliriz. Perşembe 11:00?`;
+  const r = acilisKapisi(d, { business_name: "Bilinmeyen", district: "" }, TOPTANCI_AUDIT);
+  assert(r.gecer === true, "site alıntısı çapası geçmedi: " + r.sebep);
+  assert(r.capa === "c-site-alintisi", "çapa: " + r.capa);
+});
+await test("⚠️ Çapa (c) · veri İKİNCİ paragraftaysa açılış GEÇMEZ (ilk cümle şartı)", () => {
+  const d = `Subject: X\n\nToptan sektöründe dijitalleşme hız kazanıyor.\n\n121 yorumla 4.9 puana ulaşmışsınız, bu güçlü. Perşembe 11:00?`;
+  const r = acilisKapisi(d, { business_name: "Bilinmeyen", district: "", raw: TOPTANCI.raw }, TOPTANCI_AUDIT);
+  assert(r.gecer === false, "veri ikinci paragraftayken açılış geçti — ilk cümle şartı bozuk");
+});
+await test("Çapa (b) · ilçe adı açılışta GEÇER", () => {
+  const d = `Subject: X\n\nBağcılar'daki işletmenizin sitesini inceledim.\n\nBirlikte çalışabiliriz. Perşembe 11:00?`;
+  const r = acilisKapisi(d, { business_name: "Bilinmeyen Firma", district: "Bağcılar" }, null);
+  assert(r.gecer === true && r.capa === "b-ilce", "ilçe çapası: " + JSON.stringify(r));
+});
+await test("Çapa · üçü de yoksa REDDEDİLİR (jenerik açılış)", () => {
+  const d = `Subject: X\n\nToptan sektöründe dijital görünürlük her geçen gün önem kazanıyor.\n\nPerşembe 11:00?`;
+  const r = acilisKapisi(d, TOPTANCI, TOPTANCI_AUDIT);
+  assert(r.gecer === false, "jenerik açılış geçti: " + r.capa);
+});
+await test("Çapa · kimlik cümlesi hâlâ yasak (çapa varsa bile)", () => {
+  const d = `Subject: X\n\nRecla olarak Gedikpaşa'da 121 yorumlu işletmenize destek olabiliriz.\n\nPerşembe 11:00?`;
+  assert(acilisKapisi(d, TOPTANCI, TOPTANCI_AUDIT).gecer === false, "kimlik cümlesi çapayla birlikte geçti");
+});
+await test("⚠️ Sızma kuralı DEĞİŞMEDİ · '121 müşterimiz' hâlâ yasak", () => {
+  const kotu = "121 müşterimize benzer sonuçlar sağladık.";
+  assert(leadRakamiSizdiMi(kotu, TOPTANCI).sizdi === true, "sızma kuralı gevşemiş!");
+});
+
 const gecen = sonuc.filter((s) => s.ok).length;
 const ul = document.getElementById("liste");
 for (const s of sonuc) {
