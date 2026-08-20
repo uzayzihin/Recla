@@ -43,13 +43,16 @@ import {
 // Uyum katmanı — İYS kapısı, m.8/2 yasal imza, KVKK adres filtresi.
 // owner_compliance 0047'den beri vardı ama bu dosya onu HİÇ okumuyordu.
 import {
+  acilisKapisi,
   govdeyeImzaEkle,
   iysKapisi,
   konuyaOnekEkle,
   kvkkFiltresi,
   leadRakamiSizdiMi,
   olmayanKampanyaKapisi,
+  paragrafKapisi,
   sosyalKanitKapisi,
+  tekGozlemKapisi,
   yerTutuculariDoldur,
 } from "./uyum.js";
 
@@ -913,6 +916,8 @@ SIKICA YASAK: "hocam/usta/abi/kanka/dostum/kardeş" · "Sayın Müşterimiz" · 
 ⛔ OLMAYAN KAMPANYA: indirim/kampanya yoksa o kelimeyi hiç kullanma; "indirimimiz olmasa da…" gibi olumsuzlayarak anmak da yasak.
 
 ⭐ ARIZA YOKSA: "arıza bulamadım" deme. Mesajı güç üzerine kur, teklifi müşteri bulmaya bağla — Recla'nın işi müşteri bulmaktır, site tamiri değil.
+
+⭐ AÇILIŞ: ilk cümle lead'e özgü gözlem/güçle başlar (işletme adı, ilçe, sitede görülen ayrıntı). "Recla olarak…" gibi kimlik cümlesi ilk sırada olamaz, ikinciye iner. ⭐ NEFES: gövde en az iki paragraf — gözlem ayrı, teklif ayrı. ⭐ TEK GÖZLEM: aynı bulguyu ikinci paragrafta tekrar anlatma, tekrar baskıdır.
 
 DENETİM ZORUNLULUĞU (v-audit — iki zorunlu alan): Kullanıcı mesajında "SİTE DENETİMİ" bloğu varsa:
 1. GÖMÜLÜ GÜÇ: bloktaki güç adaylarından birini mesajın BAŞINDA teslim et — sitedeki cümleye sadık kal ("Sitenizin altında ... yazıyor, bu güçlü bir kanıt" gibi). Güç, arızadan ÖNCE söylenir; sadece arıza sayan mesaj saldırgan olur, önce gücü teslim eden danışman olur.
@@ -2496,6 +2501,16 @@ Mesajda KÖŞELİ PARANTEZ, SÜSLÜ PARANTEZ veya AÇI PARANTEZİ içinde doldur
 ━━ ⛔ OLMAYAN KAMPANYADAN BAHSETME ━━
 İndirim/kampanya YOKSA o kelimeyi hiç kullanma. "İndirimimiz olmasa da…", "özel bir kampanyamız yok ama…" gibi OLUMSUZLAYARAK anmak da yasaktır — alıcının aklına indirimi sokar ve mesajı pazarlık zeminine çeker. Ne veriyorsan onu söyle, vermediğini anma.
 
+━━ ⭐ AÇILIŞ KURALI (ilk cümle lead'e aittir) ━━
+Mesajın İLK cümlesi lead'e özgü GÖZLEM ya da GÜÇ olmalı: onun işletme adı, ilçesi, sitesinde gördüğün ayrıntı, Google verisi. "Recla olarak…", "Biz…", "Firmamız…" gibi KENDİNİ TANITAN cümle ilk sırada OLAMAZ — ikinci cümleye ya da kapanışa iner. İlk cümlesi kimlikle başlayan draft kodda reddedilir.
+⛔ Çeşitlilik eş anlamlı kelime çevirmekle olmaz — her mesajın açılışı O LEAD'İN VERİSİNDEN gelir, o yüzden zaten farklı olur. Aynı kalıbı 25 kez tekrarlarsan alıcı şablonu görür.
+
+━━ ⭐ NEFES: EN AZ İKİ PARAGRAF ━━
+Gövde tek blokta sıkışmasın. Gözlem/güç kendi paragrafında, teklif ve çağrı ayrı paragrafta. Tek paragraflık gövde kodda reddedilir.
+
+━━ ⭐ TEK GÖZLEM KURALI ━━
+Bir mesajda BİR ana bulgu. Aynı arızayı ikinci bir paragrafta tekrar anlatma — tekrar ikna değil, BASKIDIR. Bulguyu bir kez, kanıtıyla söyle ve geç.
+
 ━━ ⭐ ARIZA YOKSA EKSEN DEĞİŞİR (site elenmez) ━━
 Denetim bloğu "ARIZA YOK" diyorsa: "arıza bulamadım / sorun göremedim / her şey yolunda" DEME — denetim süreci senin iç işin, alıcıya anlatılmaz. Mesajı GÜÇ üzerine kur: gücü teslim et → o gücün hak ettiği kurumsal alıcıya/görünürlüğe ulaşmadığını söyle → teklifi MÜŞTERİ BULMAYA bağla. Recla'nın işi müşteri bulmaktır, site tamiri değil.
 
@@ -2604,6 +2619,23 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
           const kampanya = olmayanKampanyaKapisi(dolduruldu.metin);
           if (!kampanya.gecer) {
             skipped.push(`${lead.business_name ?? leadId}: olmayan kampanyadan bahis (${kampanya.bulunanlar.slice(0, 2).join(", ")}) — draft atlandı`);
+            continue;
+          }
+          // ⛔ AÇILIŞ · PARAGRAF · TEK GÖZLEM — mesaj biçimi kapıları (20 Ağu).
+          const acilis = acilisKapisi(dolduruldu.metin, lead);
+          if (!acilis.gecer) {
+            skipped.push(`${lead.business_name ?? leadId}: açılış kuralı (${acilis.sebep}) — draft atlandı`);
+            continue;
+          }
+          const paragraf = paragrafKapisi(dolduruldu.metin);
+          if (!paragraf.gecer) {
+            skipped.push(`${lead.business_name ?? leadId}: ${paragraf.sebep} — draft atlandı`);
+            continue;
+          }
+          const birincilTip = (auditByLead.get(leadId)?.findings ?? [])[0]?.type;
+          const tekGozlem = tekGozlemKapisi(dolduruldu.metin, birincilTip);
+          if (!tekGozlem.gecer) {
+            skipped.push(`${lead.business_name ?? leadId}: ${tekGozlem.sebep} — draft atlandı`);
             continue;
           }
           const draftUyum = await uyumKaydiniAl(ctx.admin, ctx.owner.id);

@@ -15,6 +15,7 @@ const {
   kvkkFiltresi, kvkkFiltreleListe, retLinki, IYS_ONAYLI,
   yerTutucuBul, yerTutuculariDoldur,
   sosyalKanitKapisi, leadRakamiSizdiMi, olmayanKampanyaKapisi,
+  acilisKapisi, paragrafKapisi, tekGozlemKapisi, ilkCumle,
 } = await import("../supabase/functions/claude-proxy/uyum.js?v=" + Date.now());
 const { buildDraftAuditBlock } = await import("../supabase/functions/claude-proxy/audit.js?v=" + Date.now());
 
@@ -248,6 +249,65 @@ await test("⭐ Sahiplik · 'çalıştığımız 73 firma' da SIZMA (biz çerçe
   const lead = { business_name: "X", raw: { userRatingCount: 73 } };
   const kotu = "Çalıştığımız 73 firmaya benzer sonuçlar kazandırdık.";
   assert(leadRakamiSizdiMi(kotu, lead).sizdi === true, "biz çerçevesi kaçtı");
+});
+
+// ── KARAR 1 · TEK GÖZLEM (canlı DRAFT 2: aynı arıza iki paragrafta) ─────────
+await test("Tek gözlem · aynı bulgu İKİ paragrafta anlatılırsa REDDEDİLİR", () => {
+  const kotu = `Subject: Tanıtım: X\n\nBağcılar'daki MKM'nin sitesinde metinlerin üç kez tekrarlandığını fark ettim.\n\nBu tekrar eden metinler, potansiyel müşterilerinizin ilgisini dağıtabilir.\n\nPerşembe 11:00 uygun mu?`;
+  const r = tekGozlemKapisi(kotu, "metin_tekrari");
+  assert(r.gecer === false, "tekrar geçti! geçen paragraf: " + r.gecenParagraf);
+});
+await test("Tek gözlem · bulgu bir kez geçerse geçer", () => {
+  const iyi = `Subject: Tanıtım: X\n\nBağcılar'daki MKM'nin sitesinde metinlerin üç kez tekrarlandığını fark ettim.\n\nKurumsal alıcılara daha görünür olmanız için birlikte çalışabiliriz.\n\nPerşembe 11:00 uygun mu?`;
+  assert(tekGozlemKapisi(iyi, "metin_tekrari").gecer === true, "tek gözlem reddedildi");
+});
+
+// ── KARAR 2 · NEFES (canlı DRAFT 3: tek paragraf) ───────────────────────────
+await test("Paragraf · tek bloklu gövde REDDEDİLİR", () => {
+  const tek = `Subject: Tanıtım: X\n\nGedikpaşa'da 121 yorumla 4.9 puana ulaşmış bir işletmesiniz, bu güçlü bir duruş. Ancak bu potansiyeli daha fazla kurumsal alıcıyla buluşturmak için destek olabiliriz. Perşembe 11:00 uygun mu?`;
+  assert(paragrafKapisi(tek).gecer === false, "tek paragraf geçti");
+});
+await test("Paragraf · iki paragraflı gövde geçer", () => {
+  const iki = `Subject: Tanıtım: X\n\nGedikpaşa'da 121 yorumla 4.9 puana ulaşmış bir işletmesiniz, toptan ayakkabıda güçlü bir oyuncusunuz.\n\nBu duruşu daha fazla kurumsal alıcıyla buluşturmak için birlikte çalışabiliriz. Perşembe 11:00 uygun mu?`;
+  assert(paragrafKapisi(iki).gecer === true, "iki paragraf reddedildi: " + paragrafKapisi(iki).sebep);
+});
+
+// ── KARAR 3 · AÇILIŞ KURALI + ÇEŞİTLİLİK ────────────────────────────────────
+const LEADLER = [
+  { business_name: "Başaran Saraciye MKM Toptan Kemer", district: "Bağcılar" },
+  { business_name: "Toptancımburada.com Gedikpaşa", district: "Fatih" },
+  { business_name: "Toptan Al Ltd. Şti. İstoç", district: "Bağcılar" },
+];
+await test("Açılış · 'Recla olarak…' ile başlayan mesaj REDDEDİLİR", () => {
+  const kotu = `Subject: Tanıtım: X\n\nRecla olarak kurumsal zincirlere satışta uzmanlaştık.\n\nBaşaran Saraciye için Perşembe 11:00 uygun mu?`;
+  const r = acilisKapisi(kotu, LEADLER[0]);
+  assert(r.gecer === false, "kimlik cümlesiyle açılan mesaj geçti");
+  assert(/kimlik/.test(r.sebep), "sebep: " + r.sebep);
+});
+await test("Açılış · lead'e özgü olmayan genel cümle REDDEDİLİR", () => {
+  const genel = `Subject: Tanıtım: X\n\nToptan sektöründe dijital görünürlük her geçen gün önem kazanıyor.\n\nPerşembe 11:00 uygun mu?`;
+  assert(acilisKapisi(genel, LEADLER[0]).gecer === false, "genel açılış geçti");
+});
+await test("Açılış · işletme adıyla açılan mesaj GEÇER (hitap atlanır)", () => {
+  const iyi = `Subject: Tanıtım: X\n\nMerhaba,\n\nBağcılar'daki Başaran Saraciye MKM'nin Google'da 73 yoruma ulaşması dikkatimi çekti.\n\nPerşembe 11:00 uygun mu?`;
+  const r = acilisKapisi(iyi, LEADLER[0]);
+  assert(r.gecer === true, "lead'e özgü açılış reddedildi: " + r.sebep + " | ilk: " + r.ilk);
+});
+await test("⭐ ÇEŞİTLİLİK · üç draft'ın ilk cümleleri FARKLI ve her biri kendi lead'ine özgü", () => {
+  const draftlar = [
+    `Subject: A\n\nBağcılar'daki Başaran Saraciye MKM'nin Google'da 73 yoruma ulaşması dikkatimi çekti.\n\nPerşembe 11:00?`,
+    `Subject: B\n\nGedikpaşa'da Toptancımburada.com'un 121 yorumla 4.9 puana ulaşması güçlü bir duruş.\n\nPerşembe 11:00?`,
+    `Subject: C\n\nToptan Al Ltd. Şti. İstoç'taki sitenizde ürün fiyatlarını açıkça yazmanız dikkat çekici.\n\nPerşembe 15:00?`,
+  ];
+  const ilkler = draftlar.map(ilkCumle);
+  // her biri kendi lead'ine özgü mü
+  draftlar.forEach((d, i) => {
+    const r = acilisKapisi(d, LEADLER[i]);
+    assert(r.gecer === true, `draft ${i + 1} lead'e özgü değil: ${r.sebep}`);
+  });
+  // birbirinden farklı mı (ilk 40 karakter aynıysa şablon demektir)
+  const imzalar = ilkler.map((c) => c.slice(0, 40).toLocaleLowerCase("tr-TR"));
+  assert(new Set(imzalar).size === 3, "ilk cümleler benzeşiyor: " + JSON.stringify(imzalar));
 });
 
 const gecen = sonuc.filter((s) => s.ok).length;
