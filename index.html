@@ -2809,11 +2809,17 @@ const i18n = {
     catalogTitle:"Katalog", settingsTitle:"Ayarlar", catAdd:"+ Hizmet ekle",
     onb:{
       step:(i,n)=>`${i} / ${n}`,
-      eyebrow:["Kuruluyor","Kuruluyor","Kuruluyor","Satış DNA'n","Son adım"],
-      titles:["Ne satıyorsun?","Kimi hedefliyoruz?","Hangi şehirde çalışıyorsun?","Senin satış formülün ne?","Robot hangi kanallardan ulaşsın?"],
-      subs:["Tek cümle yeter. Bunu yazınca sana bu işi alabilecek işletmeleri bulacağım.","Bir cümleyle yaz ya da hazır seçeneklerden birini al.","Robot bu bölgedeki işletmelere ulaşacak.","Reader Claud her mail'i bu DNA'ya göre yazar. Yapay zeka kokmaz, generic değildir.","Şimdi kapalı olanları sonradan ayarlardan açabilirsin."],
+      eyebrow:["Tek adım"],
+      titles:["Üç satır, sonra arıyorum"],
+      subs:["Sadece aramak için gereken üç şey. Gerisini sonra, iş üstünde sorarım."],
+      neLabel:"Ne satıyorsun?",
+      nePh:"Örn: temizlik hizmeti",
+      kimLabel:"Kime satıyorsun?",
+      kimPh:"Örn: kuaförler",
+      neredeLabel:"Nerede?",
+      neredePh:"Örn: Kadıköy",
       services:["Web sitesi","Reklam yönetimi","Instagram","İçerik","Video / Reel","SEO","WhatsApp setup","Analitik"],
-      offerPh:"Örn: Kadıköy'de kuaförüm / KOBİ'lere web sitesi yapıyorum",
+
       audiencePh:"Örn: 25-45 yaş kadın müşteri / KOBİ'ler / yerel esnaf",
       audienceSugg:["Yerel esnaf / KOBİ","Kurumsal B2B karar vericisi","Genç profesyonel tüketici"],
       cityPh:"Şehir / ilçe",
@@ -2825,14 +2831,19 @@ const i18n = {
       proofPh:"Örn: 'Klientimiz 3 ayda 30 yeni müşteri' — sektörsüz somut sayı",
       objectionLabel:"En sık duyduğun 'ama...' itirazı",
       objectionPh:"Örn: 'AI mi yazıyor', 'fiyat yüksek', 'zamanım yok'",
-      channels:[{k:"whatsapp",t:"WhatsApp",m:"Mesaj ve randevu için"},{k:"instagram",t:"Instagram",m:"DM ile yumuşak temas"},{k:"email",t:"E-posta",m:"Toplu bültenler ve takip"}],
-      cta:["Devam","Devam","Devam","Devam","Reader Claud'u kur"],
-      hint:["","","","",""],
-      offerNeeded:"Ne sattığını tek cümleyle yaz",
-      typeAudience:"Hedefini yazmaya başla",
-      cityNeeded:"Şehir gir",
+      // C — kanal adımı SİLİNDİ. Topladığı toggle'lar hiçbir yere yazılmıyordu:
+      // S.channels'a düşüyor, hydrate() bir sonraki açılışta channels
+      // tablosundan üzerine yazıyordu. Kullanıcı bir karar verdiğini
+      // sanıyordu, kararı kaydedilmiyordu. Gerçek kanal kararı zaten
+      // bağlama anında var ("Lead'lerin hazır — göndermek için Gmail'i bağla").
+      cta:["Aramaya başla"],
+      hint:[""],
+      ucuBirden:"Ana sayfada yazdığın cümleden çıkardım — yanlışsa düzelt.",
+      eksikAlan:"Üçünü de doldur — biri eksikse doğru yerde arayamam.",
+
+
       uspNeeded:"USP'n için en az 1 cümle gerek — Reader Claud'un yakıtı bu",
-      pickChannel:"En az bir kanal aç",
+
     },
     chat:{
       userQ:"Kadıköy'deki tavukçulara da yazalım mı?",
@@ -2889,30 +2900,22 @@ const i18n = {
     composerPh:"Dispatch any task",
     catalogTitle:"Catalog", settingsTitle:"Settings", catAdd:"+ Add service",
     onb:{
+      // C — TR ile aynı yapı: tek ekran, üç kutu. Alan adları birebir aynı
+      // olmalı, yoksa dil "en" iken renderOnboardingStep boş etiket basar.
       step:(i,n)=>`${i} / ${n}`,
-      eyebrow:["Setup","Setup","Setup","Sales DNA","Last step"],
-      titles:["What do you offer?","Who are we reaching?","Which city?","Your sales formula?","Which channels?"],
-      subs:["Pick at least 3. The robot learns from these.","One line or grab a suggestion.","Robot reaches businesses in this area.","Reader Claud writes every mail with this DNA. No generic AI replies.","Closed ones can be opened later in Settings."],
-      services:["Haircut","Hair color","Blow-dry","Manicure","Brow shaping","Hair care","Ombre","Keratin"],
-      audiencePh:"e.g. women 25-45",
-      audienceSugg:["Women 25-45","Nearby office workers","Pre-wedding & events"],
-      cityPh:"City / district",
-      uspLabel:"Your USP in one sentence",
-      uspPh:"e.g. 'AI sales robot — finds leads + mails 24/7'",
-      priceLabel:"Your price range",
-      pricePh:"e.g. '$49/mo' or '$2500 one-off'",
-      proofLabel:"One concrete customer win (numbers)",
-      proofPh:"e.g. 'Aydin chicken shop — 30 new customers in 3 months'",
-      objectionLabel:"Most common 'but...' objection",
-      objectionPh:"e.g. 'Is it AI?', 'Price too high', 'No time'",
-      channels:[{k:"whatsapp",t:"WhatsApp",m:"Messages and bookings"},{k:"instagram",t:"Instagram",m:"Gentle DM outreach"},{k:"email",t:"Email",m:"Newsletters and follow-ups"}],
-      cta:["Continue","Continue","Continue","Continue","Set up Reader Claud"],
-      hint:["","","","",""],
-      pickMore:"Pick at least 3",
-      typeAudience:"Type a target",
-      cityNeeded:"Add a city",
-      uspNeeded:"USP needs at least 1 sentence — Reader Claud's fuel",
-      pickChannel:"Enable one channel",
+      eyebrow:["One step"],
+      titles:["Three lines, then I search"],
+      subs:["Only what I need to search. The rest I'll ask while we work."],
+      neLabel:"What do you sell?",
+      nePh:"e.g. cleaning service",
+      kimLabel:"Who do you sell it to?",
+      kimPh:"e.g. hair salons",
+      neredeLabel:"Where?",
+      neredePh:"e.g. Kadıköy",
+      cta:["Start searching"],
+      hint:[""],
+      ucuBirden:"Taken from the sentence you wrote — fix it if it's wrong.",
+      eksikAlan:"Fill in all three — if one is missing I can't search the right place.",
     },
     chat:{
       userQ:"Should we write to boutique salons in Kadıköy too?",
@@ -3574,146 +3577,115 @@ const onbEyebrow = document.getElementById("onbEyebrow");
 const onbTitle = document.getElementById("onbTitle");
 const onbSub = document.getElementById("onbSub");
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   ONBOARDING — beş adımdan TEK EKRANA
+   ---------------------------------------------------------------------------
+   Eski yapı: 0 ne · 1 kim · 2 nerede · 3 satış DNA · 4 kanallar.
+   Değer görülmeden beş ekran; maliyet eşiği en baştan yükseliyordu.
+
+   Neyin nereye gittiğine bakınca üçü ayrıldı:
+     · 0-1-2  ARAMAK için gerekli → burada kalır, tek ekranda sorulur
+     · 3      YAZMAK için gerekli → ilk yazma niyetine ertelendi
+     · 4      HİÇBİR YERE gitmiyordu → tamamen silindi
+
+   Motorun kuralı: en yüksek eşikli istek, arzu kurulmadan önce gelmez.
+   Satış DNA'sı (USP, fiyat, kanıt, itiraz) dört soruluk bir bedeldir ve
+   karşılığı ancak mesaj yazılırken görünür. Arama için sorulması, bedeli
+   karşılığından önce tahsil etmekti.
+   ═══════════════════════════════════════════════════════════════════════════ */
 function renderOnboardingStep(){
   const lang = t();
-  const i = S.onbStep;
-  onbProgress.style.width = `${((i+1)/5)*100}%`;
-  onbStepLabel.textContent = lang.onb.step(i+1, 5);
-  onbEyebrow.textContent = lang.onb.eyebrow[i];
-  onbTitle.textContent = lang.onb.titles[i];
-  onbSub.textContent = lang.onb.subs[i];
-  onbCta.textContent = lang.onb.cta[i];
+  S.onbStep = 0; // tek ekran — adım kavramı kalmadı
+  onbProgress.style.width = "100%";
+  onbStepLabel.textContent = "";
+  onbEyebrow.textContent = lang.onb.eyebrow[0];
+  onbTitle.textContent = lang.onb.titles[0];
+  onbSub.textContent = lang.onb.subs[0];
+  onbCta.textContent = lang.onb.cta[0];
   onbBody.innerHTML = "";
   onbHint.textContent = "";
 
-  if(i === 0){
-    // İŞ 4 — eski hâli sekiz hizmet chip'i + "En az 3 tane seç. Robot bunlarla
-    // tanışacak." idi. Üç ayrı hata vardı: (1) değer görülmeden asgari şart,
-    // (2) ürün anlatımı ("robot tanışacak"), (3) toplanan veri HİÇBİR YERDE
-    // KULLANILMIYORDU — S.onb.services yalnız kendi doğrulamasında geçiyordu.
-    // Yerine tek serbest kutu: liste kullanıcıyı ürünün kategorilerine
-    // hapsediyordu, boş kutu kendi kelimesini veriyor — ve o kelime artık
-    // owners.package_summary'ye yazılıp Reader Claud'a yakıt oluyor.
-    //
-    // İŞ 2 ENTEGRASYONU: ana sayfada zaten yazdıysa aynı şey İKİNCİ KEZ
-    // SORULMAZ — kutu önceden dolu gelir. İki kutu, tek veri.
-    if (!(S.onb.offer || "").trim()) {
-      const tasinan = (typeof rcIlkIsOku === "function" ? rcIlkIsOku() : "")
-        || (window.RECLA?.owner?.package_summary || "");
-      if (tasinan) S.onb.offer = tasinan;
+  // Ana sayfadaki cümleyi üçe böl — aynı şey ikinci kez sorulmaz.
+  // Sadece BOŞ kutular doldurulur; kullanıcının kendi düzeltmesi korunur.
+  let ayristi = false;
+  const hamCumle = (typeof rcIlkIsOku === "function" ? rcIlkIsOku() : "")
+    || (window.RECLA?.owner?.package_summary || "");
+  const hicbiriDolu = !(S.onb.offer || "").trim() && !(S.onb.audience || "").trim() && !(S.onb.city || "").trim();
+  if (hamCumle && hicbiriDolu && typeof rcIsCumlesiniAyristir === "function") {
+    const a = rcIsCumlesiniAyristir(hamCumle);
+    if (a.guven !== "yok") {
+      S.onb.offer    = a.ne     || "";
+      S.onb.audience = a.kim    || "";
+      S.onb.city     = a.nerede || "";
+      ayristi = true;
     }
-    const field = el("div", "field");
+  }
+  // owner'da hazır alan varsa onu da kullan (ikinci giriş, yarım bırakılmış akış)
+  const o = window.RECLA?.owner;
+  if (o) {
+    if (!(S.onb.audience || "").trim() && o.icp)  S.onb.audience = o.icp;
+    if (!(S.onb.city || "").trim()     && o.city) S.onb.city     = o.city;
+  }
+
+  const kutu = (labelText, phText, anahtar) => {
+    const wrap = el("div", "onb__alan");
+    const lab = el("label", "onb__alan-lbl");
+    lab.textContent = labelText;
     const input = el("input");
-    input.placeholder = lang.onb.offerPh;
-    input.value = S.onb.offer || "";
-    input.oninput = () => { S.onb.offer = input.value; validateOnb(); };
-    field.appendChild(input);
-    onbBody.appendChild(field);
-    if ((S.onb.offer || "").trim()) {
-      const not = el("div", "onb__carried");
-      not.textContent = "Ana sayfada yazdığın cümle — değiştirebilirsin.";
-      onbBody.appendChild(not);
-    }
-  }
-  if(i === 1){
-    const field = el("div", "field");
-    const input = el("input"); input.placeholder = lang.onb.audiencePh; input.value = S.onb.audience;
-    input.oninput = () => { S.onb.audience = input.value; validateOnb(); };
-    field.appendChild(input);
-    onbBody.appendChild(field);
-    const sp = el("div"); sp.className = "spacer-md"; onbBody.appendChild(sp);
-    const grid = el("div", "chip-grid");
-    lang.onb.audienceSugg.forEach(text => {
-      const c = el("button", "chip chip--ghost");
-      c.textContent = text;
-      c.onclick = () => { input.value = text; S.onb.audience = text; validateOnb(); };
-      grid.appendChild(c);
+    input.type = "text";
+    input.placeholder = phText;
+    input.autocomplete = "off";
+    input.value = S.onb[anahtar] || "";
+    input.oninput = () => { S.onb[anahtar] = input.value; validateOnb(); };
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (!onbCta.disabled) onbCta.click();
+        else {
+          const bos = onbBody.querySelector("input:placeholder-shown");
+          if (bos) bos.focus();
+        }
+      }
     });
-    onbBody.appendChild(grid);
+    wrap.append(lab, input);
+    return wrap;
+  };
+
+  onbBody.appendChild(kutu(lang.onb.neLabel,     lang.onb.nePh,     "offer"));
+  onbBody.appendChild(kutu(lang.onb.kimLabel,    lang.onb.kimPh,    "audience"));
+  onbBody.appendChild(kutu(lang.onb.neredeLabel, lang.onb.neredePh, "city"));
+
+  if (ayristi) {
+    const not = el("div", "onb__carried");
+    not.textContent = lang.onb.ucuBirden;
+    onbBody.appendChild(not);
   }
-  if(i === 2){
-    const field = el("div", "field");
-    const input = el("input"); input.placeholder = lang.onb.cityPh; input.value = S.onb.city;
-    input.oninput = () => { S.onb.city = input.value; validateOnb(); };
-    field.appendChild(input);
-    onbBody.appendChild(field);
-  }
-  if(i === 3){
-    // v388: Satış DNA — Reader Claud her mail'i bu yakıtla yazar
-    const sp = S.onb.salesProfile = S.onb.salesProfile || { usp:"", price:"", proof:"", objection:"" };
-    const mkField = (labelText, phText, key, isTextarea) => {
-      const wrap = el("div"); wrap.style.cssText = "margin-bottom:14px;";
-      const lab = el("div"); lab.textContent = labelText;
-      lab.style.cssText = "font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink,#1d1410);";
-      const input = el(isTextarea ? "textarea" : "input");
-      input.placeholder = phText;
-      input.value = sp[key] || "";
-      input.style.cssText = "width:100%;padding:11px 13px;border:1px solid rgba(0,0,0,.12);border-radius:10px;font:inherit;background:#fff;box-sizing:border-box;";
-      if(isTextarea){ input.rows = 2; input.style.resize = "vertical"; input.style.minHeight = "52px"; }
-      input.oninput = () => { sp[key] = input.value; validateOnb(); };
-      wrap.append(lab, input);
-      return wrap;
-    };
-    onbBody.appendChild(mkField(lang.onb.uspLabel, lang.onb.uspPh, "usp", true));
-    onbBody.appendChild(mkField(lang.onb.priceLabel, lang.onb.pricePh, "price", false));
-    onbBody.appendChild(mkField(lang.onb.proofLabel, lang.onb.proofPh, "proof", true));
-    onbBody.appendChild(mkField(lang.onb.objectionLabel, lang.onb.objectionPh, "objection", false));
-  }
-  if(i === 4){
-    const list = el("div", "chan-list");
-    lang.onb.channels.forEach(ch => {
-      const row = el("div", `chan chan--${ch.k === "whatsapp" ? "wa" : ch.k === "instagram" ? "ig" : "em"}`);
-      const ic = el("div", "chan__icon"); ic.textContent = ch.k === "whatsapp" ? "✓" : ch.k === "instagram" ? "◎" : "✉";
-      const body = el("div", "chan__body");
-      const tt = el("div", "chan__title"); tt.textContent = ch.t;
-      const mm = el("div", "chan__meta"); mm.textContent = ch.m;
-      body.appendChild(tt); body.appendChild(mm);
-      const toggle = el("button", "toggle toggle--accent");
-      if(S.onb.channels[ch.k] === "connected") toggle.classList.add("is-on");
-      toggle.onclick = () => {
-        const on = toggle.classList.toggle("is-on");
-        S.onb.channels[ch.k] = on ? "connected" : "disconnected";
-        validateOnb();
-      };
-      row.append(ic, body, toggle);
-      list.appendChild(row);
-    });
-    onbBody.appendChild(list);
-  }
+
+  // Akış saati başlasın — "üç satır → lead listesi" süresi ölçülebilir olmalı.
+  try { rcAkisSaatiBaslat(); } catch (_) {}
+
   validateOnb();
 }
 
 function validateOnb(){
   const lang = t();
-  const i = S.onbStep;
-  let ok = false, hint = "";
-  if(i === 0){ ok = (S.onb.offer || "").trim().length >= 4; hint = ok ? "" : lang.onb.offerNeeded; }
-  if(i === 1){ ok = (S.onb.audience || "").trim().length >= 4; hint = ok ? "" : lang.onb.typeAudience; }
-  if(i === 2){ ok = (S.onb.city || "").trim().length >= 2; hint = ok ? "" : lang.onb.cityNeeded; }
-  if(i === 3){
-    // v388: USP zorunlu (Reader Claud yakıtı). price/proof/objection opsiyonel ama kuvvetle önerilir.
-    const sp = S.onb.salesProfile || {};
-    ok = (sp.usp || "").trim().length >= 8;
-    hint = ok ? "" : lang.onb.uspNeeded;
-  }
-  if(i === 4){ ok = Object.values(S.onb.channels).some(v => v === "connected"); hint = ok ? "" : lang.onb.pickChannel; }
+  const ne     = (S.onb.offer    || "").trim();
+  const kim    = (S.onb.audience || "").trim();
+  const nerede = (S.onb.city     || "").trim();
+  const ok = ne.length >= 3 && kim.length >= 3 && nerede.length >= 2;
   onbCta.disabled = !ok;
-  onbHint.textContent = hint;
+  onbHint.textContent = ok ? "" : lang.onb.eksikAlan;
 }
 
 onbCta.addEventListener("click", () => {
   if(onbCta.disabled) return;
-  if(S.onbStep < 4){
-    S.onbStep++;
-    saveState();
-    renderOnboardingStep();
-  } else {
-    finishOnboarding();
-  }
+  finishOnboarding(); // tek ekran — ilerlenecek adım yok
 });
 
 async function finishOnboarding(){
-  S.channels = { ...S.onb.channels };
+  // C — S.channels artık onboarding'den gelmiyor (kanal adımı silindi).
+  // hydrate() zaten channels tablosundan dolduruyor; buradan yazmak
+  // gerçek durumu geçici olarak yalanlıyordu.
   S.city = S.onb.city;
   S.onboarded = true;
   saveState();
@@ -3723,22 +3695,18 @@ async function finishOnboarding(){
     const sb = (typeof getSb === "function") ? getSb() : null;
     const owner = window.RECLA?.owner;
     if (sb && owner?.id) {
-      const sp = S.onb.salesProfile || {};
-      const update = {
-        sales_profile: {
-          usp: (sp.usp || "").trim(),
-          price: (sp.price || "").trim(),
-          social_proof: (sp.proof || "").trim(),
-          common_objection: (sp.objection || "").trim(),
-          captured_at: new Date().toISOString(),
-        },
-      };
-      // icp/city boşsa onboarding'den doldur (ileri akışta Reader Claud okur)
-      if (!owner.icp && S.onb.audience) update.icp = S.onb.audience.trim();
-      if (!owner.city && S.onb.city) update.city = S.onb.city.trim();
-      // İŞ 4 — adım 0'ın tek kutusu artık gerçekten bir yere gidiyor.
-      // Eskiden seçilen hizmet chip'leri hiçbir alana yazılmıyordu.
-      if (!owner.package_summary && S.onb.offer) update.package_summary = S.onb.offer.trim();
+      // C — sales_profile ARTIK BURADA YAZILMIYOR. Satış DNA'sı yazma
+      // niyetine ertelendi (rcSatisDnaMiniForm). Boş bir sales_profile
+      // yazmak, "soruldu ve cevaplanmadı" ile "hiç sorulmadı"yı aynı
+      // gösterirdi; mini-formun tetiği de bozulurdu.
+      const update = {};
+      // Üç alan da kullanıcının bu ekranda onayladığı hâliyle yazılır.
+      // Ayrıştırıcı yanılmış ve kullanıcı düzeltmişse doğru olan budur,
+      // bu yüzden "boşsa doldur" değil, düz yazım.
+      if (S.onb.audience) update.icp = S.onb.audience.trim();
+      if (S.onb.city) update.city = S.onb.city.trim();
+      if (S.onb.offer) update.package_summary = S.onb.offer.trim();
+      if (!Object.keys(update).length) throw new Error('bos');
       await sb.from('owners').update(update).eq('id', owner.id);
       // RECLA cache'i de güncelle (sayfa reload olmadan Reader Claud kullansın)
       Object.assign(owner, update);
@@ -3758,17 +3726,22 @@ async function finishOnboarding(){
    cevaplarından kurulur. Kutuya yazılır, gönderilmez. Bir kez çalışır:
    komut kurulduktan sonra taşınan metin silinir. */
 function rcIlkAramayiKur(){
-  const metin = (typeof rcIlkIsOku === "function") ? rcIlkIsOku() : "";
-  if (!metin) return;
   const inp = document.getElementById("composerInput");
   if (!inp) return;
   if ((inp.value || "").trim()) return; // kullanıcı bir şey yazmışsa dokunma
-  const hedef = (S.onb.audience || "").trim();
-  const sehir = (S.onb.city || "").trim();
-  const nere = [hedef, sehir].filter(Boolean).join(" · ");
-  inp.value = nere
-    ? `${metin}. ${nere} için 20 yeni lead ara.`
-    : `${metin}. Bu işi alabilecek 20 yeni lead ara.`;
+  const o = window.RECLA?.owner;
+  const ne     = (S.onb.offer    || o?.package_summary || "").trim();
+  const kim    = (S.onb.audience || o?.icp  || "").trim();
+  const nerede = (S.onb.city     || o?.city || "").trim();
+  const metin  = ne || ((typeof rcIlkIsOku === "function") ? rcIlkIsOku() : "");
+  if (!metin) return;
+  // C — komut artık ayrıştırılmış üç alandan kuruluyor: hedef ve yer
+  // ayrı ayrı belli olduğu için Reader Claud'a çok daha net bir arama
+  // veriyor ("kuaförler" + "Kadıköy" → Places segment + city).
+  inp.value = (kim && nerede)
+    ? `${nerede} bölgesindeki ${kim} için 20 yeni lead ara. Onlara ${metin} satıyorum.`
+    : (kim ? `${kim} için 20 yeni lead ara. Onlara ${metin} satıyorum.`
+           : `${metin}. Bu işi alabilecek 20 yeni lead ara.`);
   inp.dispatchEvent(new Event("input", { bubbles: true }));
   requestAnimationFrame(() => {
     try {
@@ -3793,12 +3766,19 @@ function renderHome(){
 
   const owner = window.RECLA?.owner;
 
-  // v395 MEGA FIX — Onboarding gate: kullanıcı Sales DNA'yı henüz doldurmadıysa
-  // (owner.sales_profile.usp bos) onboarding wizard'ı zorunlu aç. v388'de DNA
-  // schema eklendi ama gate yoktu → Yusuf hiç görmedi → tüm mail'ler DNA'sız
-  // (generic AI) yazıldı. Fix: home'a girer girmez guard, DNA yoksa onboarding.
-  const salesProfileEmpty = !owner?.sales_profile?.usp || String(owner.sales_profile.usp).trim().length < 8;
-  if (owner && salesProfileEmpty && !S.onboarded) {
+  // C — Onboarding kapısı artık SATIŞ DNA'sına değil, ARAMA İÇİN GEREKEN
+  // ÜÇ ALANA bakıyor.
+  //
+  // v395'te kapı `sales_profile.usp` boşsa açılıyordu. Doğru sorunu çözüyordu
+  // (DNA'sız generic mail) ama yanlış anda: kullanıcı tek lead görmeden dört
+  // soruya cevap vermek zorunda kalıyordu. DNA yazma anına taşındı
+  // (rcSatisDnaMiniForm) — kapı orada, burada değil.
+  //
+  // Buradaki kapının işi: arama yapılamayacak durumda kullanıcıyı boş
+  // ekranda bırakmamak. Üç alandan biri eksikse sorulur, hepsi varsa
+  // onboarding hiç görünmez.
+  const aramaAlanlariEksik = !owner?.package_summary || !owner?.icp || !owner?.city;
+  if (owner && aramaAlanlariEksik && !S.onboarded) {
     S.onbStep = 0;
     saveState();
     if (typeof showScreen === "function") { showScreen("onboarding"); return; }
@@ -4800,6 +4780,142 @@ function rcIlkIsTemizle(){ try { localStorage.removeItem(RC_ILKIS_KEY); } catch 
 window.rcIlkIsYaz = rcIlkIsYaz; window.rcIlkIsOku = rcIlkIsOku; window.rcIlkIsTemizle = rcIlkIsTemizle;
 
 /* ═══════════════════════════════════════════════════════════════════════════
+   İŞ CÜMLESİ AYRIŞTIRICI — tek cümleyi üç kutuya böler
+   ---------------------------------------------------------------------------
+   "Kadıköy'deki kuaförlere temizlik hizmeti sat"
+       → ne = "temizlik hizmeti" · kim = "kuaförler" · nerede = "Kadıköy"
+
+   Bu bir SEZGİSEL ayrıştırıcı, dil bilgisi çözümleyicisi değil. Bu yüzden
+   çıktısı KULLANICIYA GÖSTERİLİR ve düzeltilebilir; sessizce veritabanına
+   yazılmaz. Yanlış ayrıştırma, boş kutudan daha kötüdür — çünkü kullanıcı
+   doğru sanıp geçer.
+
+   Ayrıştıramazsa cümlenin tamamını "ne" kutusuna koyar: hiçbir şeyi
+   kaybetmez, sadece bölemediğini kabul eder.
+   ═══════════════════════════════════════════════════════════════════════════ */
+function rcIsCumlesiniAyristir(ham){
+  const bos = { ne:'', kim:'', nerede:'', guven:'yok' };
+  let m = String(ham || '').trim();
+  if (m.length < 3) return bos;
+  const B = "A-ZÇĞİÖŞÜ", K = "a-zçğıioöşü";
+
+  // NEREDE — "Kadıköy'deki" · "İstanbul'daki" · "Beşiktaş'ta" · "Kadıköy'de"
+  let nerede = '';
+  for (const re of [
+    new RegExp("([" + B + "][" + K + B + "]+)['’]?(?:de|da|te|ta)ki\\b", "u"),
+    new RegExp("([" + B + "][" + K + B + "]+)['’]?(?:de|da|te|ta)\\b", "u"),
+  ]) {
+    const g = m.match(re);
+    if (g) { nerede = g[1]; m = m.replace(g[0], ' '); break; }
+  }
+
+  // KİM — çoğul + yönelme: "kuaförlere" · "kliniklerine" (klinik+ler+i+n+e)
+  let kim = '';
+  const kimRe = new RegExp("([" + K + B + "]+(?:['’])?)(l[ea]r)([iıuü])?n?[ea]\\b", "u");
+  const kg = m.match(kimRe);
+  if (kg) {
+    kim = kg[1] + kg[2] + (kg[3] || '');
+    const esc = kg[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const og = m.match(new RegExp("([" + K + B + "]+)\\s+" + esc, "u"));
+    let tam = kg[0];
+    // Önündeki sıfatı da al: "diş kliniklerine" → "diş klinikleri"
+    if (og && !/^(ve|ile|için|bu|şu|o)$/i.test(og[1])) { kim = og[1] + ' ' + kim; tam = og[0]; }
+    m = m.replace(tam, ' ');
+  }
+
+  // NE — kalan; sondaki fiil ve dolgu atılır
+  const ne = m
+    .replace(/\b(sat|satıyorum|satarım|satmak|yapıyorum|yaparım|veriyorum|sunuyorum|sağlıyorum|işletiyorum|istiyorum)\b\.?\s*$/iu, ' ')
+    .replace(/\s+var\s*$/iu, ' ')
+    .replace(/\s+/g, ' ').trim()
+    .replace(/^[·,\-–—]+|[·,\-–—.]+$/g, '')
+    .replace(/^(bir|benim)\s+/i, '')
+    .trim();
+
+  const dolu = [ne, kim, nerede].filter(Boolean).length;
+  return { ne, kim, nerede, guven: dolu >= 3 ? 'yuksek' : dolu === 2 ? 'orta' : dolu === 1 ? 'dusuk' : 'yok' };
+}
+window.rcIsCumlesiniAyristir = rcIsCumlesiniAyristir;
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SATIŞ DNA — artık aramadan önce değil, YAZMADAN önce
+   ---------------------------------------------------------------------------
+   USP · fiyat · sosyal kanıt · sık itiraz: dördü de MESAJ YAZMAK için gerekli.
+   Aramak için hiçbiri gerekmiyor. Onboarding'de sorulduğunda kullanıcı bedeli
+   (dört soru) karşılığından (kişiselleşmiş mesaj) önce ödüyordu.
+
+   Yeni tetik: kullanıcı ilk kez taslak/mesaj istediğinde. O anda soru
+   retorik değil — "bu mesajı senin ağzından yazacağım, ağzın nasıl?"
+   ═══════════════════════════════════════════════════════════════════════════ */
+function rcSatisDnaBos(){
+  const usp = window.RECLA?.owner?.sales_profile?.usp;
+  return !usp || String(usp).trim().length < 8;
+}
+/* Yazma niyeti — arama niyetinden ayırt edilir. "lead ara" DNA istemez,
+   "mail at" ister. Şüphede kalırsak SORMUYORUZ: yanlış yere konan bir
+   kapı, hiç konmamış kapıdan daha çok zarar verir. */
+function rcYazmaNiyeti(metin){
+  const t = String(metin || '').toLowerCase();
+  if (!t) return false;
+  if (/\b(lead|liste)\b[^.]*\b(ara|bul|çıkar)\b/.test(t)) return false; // salt arama
+  return /(taslak|draft|mail at|mail yaz|mesaj yaz|mesaj at|e-?posta yaz|yazıp gönder|onaya|batch|kampanya yaz|dm at)/.test(t);
+}
+function rcSatisDnaMiniForm(devam){
+  const eskiSheet = document.getElementById('rc-drawer-sheet');
+  if (eskiSheet) eskiSheet.remove();
+  const A = [
+    ['usp',       "Rakipten farkın ne? <b>Tek cümle.</b>",        "Örn: 48 saatte teslim, memnun kalmazsan ücret yok", true],
+    ['price',     "Fiyat aralığın",                                "Örn: Aylık 4.500₺ / Tek seferlik 25.000₺",          false],
+    ['proof',     "Bir müşteri başarın — <b>somut, sayılı</b>",     "Örn: Bir müşterimiz 3 ayda 30 yeni müşteri aldı",  false],
+    ['objection', "En sık duyduğun “ama…”",              "Örn: fiyat yüksek / zamanım yok",                   false],
+  ];
+  const sheet = _reclaOpenSheet("📝 Mesajı senin ağzından yazacağım", `
+    <div class="rc-dna">
+      <p class="rc-dna__ozet">Lead'ler hazır. Mesajı yazmadan önce dört şey soruyorum —
+      <b>ilki şart, üçü isteğe bağlı.</b> Bunlar olmadan yazarsan mesaj yapay zeka kokar
+      ve cevap almaz.</p>
+      ${A.map(([k, lbl, ph, zorunlu]) => `
+        <div class="rc-dna__alan">
+          <label class="rc-dna__lbl">${lbl}${zorunlu ? ' <span class="rc-dna__zor">zorunlu</span>' : ''}</label>
+          <input class="rc-dna__kutu" data-dna="${k}" type="text" placeholder="${ph}" autocomplete="off" />
+        </div>`).join('')}
+      <button class="rc-dna__btn" type="button" data-dna-kaydet disabled>Kaydet ve yazmaya başla</button>
+      <p class="rc-dna__not">Sonra Ayarlar'dan değiştirebilirsin.</p>
+    </div>`, { kind: 'dna' });
+
+  const body = sheet.querySelector('.rc-ds__body');
+  const btn = body.querySelector('[data-dna-kaydet]');
+  const uspKutu = body.querySelector('[data-dna="usp"]');
+  const dogrula = () => { btn.disabled = (uspKutu.value || '').trim().length < 8; };
+  body.querySelectorAll('[data-dna]').forEach(i => i.addEventListener('input', dogrula));
+  uspKutu.focus();
+
+  btn.addEventListener('click', async () => {
+    btn.disabled = true; btn.textContent = 'Kaydediliyor…';
+    const al = (k) => (body.querySelector(`[data-dna="${k}"]`)?.value || '').trim();
+    const sp = {
+      usp: al('usp'), price: al('price'),
+      social_proof: al('proof'), common_objection: al('objection'),
+      captured_at: new Date().toISOString(),
+    };
+    try {
+      const sb = window.RECLA?.supabase, owner = window.RECLA?.owner;
+      if (sb && owner?.id) {
+        await sb.from('owners').update({ sales_profile: sp }).eq('id', owner.id);
+        owner.sales_profile = sp;
+      }
+    } catch (e) { /* çevrimdışı — devam et, mesaj yine yazılsın */ }
+    sheet.remove();
+    document.body.classList.remove('rc-page-active');
+    try { devam && devam(); } catch (_) {}
+  });
+  return sheet;
+}
+window.rcSatisDnaBos = rcSatisDnaBos;
+window.rcYazmaNiyeti = rcYazmaNiyeti;
+window.rcSatisDnaMiniForm = rcSatisDnaMiniForm;
+
+/* ═══════════════════════════════════════════════════════════════════════════
    HUNİ SAYAÇLARI — owners.meta.funnel
    ---------------------------------------------------------------------------
    İŞ 2 sırayı değiştiriyor; sıranın işe yarayıp yaramadığı ölçülmeden
@@ -4827,6 +4943,45 @@ async function rcHuniDamga(alan){
   } catch (_) { /* ölçüm ürünü bloklamaz */ }
 }
 window.rcHuniDamga = rcHuniDamga;
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   AKIŞ SAATİ — "üç satır → lead listesi" kaç saniye sürüyor
+   ---------------------------------------------------------------------------
+   Hız bir vaatse ölçülebilir olmalı. Saat onboarding ekranı basıldığında
+   başlar, ilk lead listesi görüldüğünde durur ve saniye olarak
+   owners.meta.funnel.ilk_lead_saniye alanına yazılır.
+
+   Tahmin değil, gerçek kullanıcı süresi: yazma süresi de, ağ süresi de,
+   Reader Claud'un düşünme süresi de içinde. Tek bir sayı, tek bir vaat.
+   ═══════════════════════════════════════════════════════════════════════════ */
+const RC_AKIS_T0 = 'recla.akis_t0';
+function rcAkisSaatiBaslat(){
+  try { if (!sessionStorage.getItem(RC_AKIS_T0)) sessionStorage.setItem(RC_AKIS_T0, String(Date.now())); } catch (_) {}
+}
+function rcAkisSaatiOku(){
+  try {
+    const t0 = parseInt(sessionStorage.getItem(RC_AKIS_T0) || '0', 10);
+    return t0 ? Math.round((Date.now() - t0) / 1000) : null;
+  } catch (_) { return null; }
+}
+async function rcAkisSaatiDurdur(){
+  const sn = rcAkisSaatiOku();
+  if (sn === null) return null;
+  try { sessionStorage.removeItem(RC_AKIS_T0); } catch (_) {}
+  try {
+    const sb = window.RECLA?.supabase, owner = window.RECLA?.owner;
+    if (sb && owner?.id && !owner?.meta?.funnel?.ilk_lead_saniye) {
+      const huni = Object.assign({}, owner.meta?.funnel || {}, { ilk_lead_saniye: sn });
+      const meta = Object.assign({}, owner.meta || {}, { funnel: huni });
+      owner.meta = meta;
+      await sb.from('owners').update({ meta }).eq('id', owner.id);
+    }
+  } catch (_) {}
+  return sn;
+}
+window.rcAkisSaatiBaslat = rcAkisSaatiBaslat;
+window.rcAkisSaatiOku = rcAkisSaatiOku;
+window.rcAkisSaatiDurdur = rcAkisSaatiDurdur;
 
 function rcBaslangicKarti(){
   const akis = document.getElementById('rc-stream');
@@ -4875,7 +5030,7 @@ function rcBaslangicKarti(){
       + '<div class="rc-ilkis">'
       +   '<label class="rc-ilkis__lbl" for="rc-ilkis-input">Ne satıyorsun?</label>'
       +   '<input class="rc-ilkis__kutu" id="rc-ilkis-input" type="text" autocomplete="off"'
-      +     ' placeholder="Örn: Kadıköy&#39;de kuaförüm" />'
+      +     ' placeholder="Örn: Kadıköy&#39;deki kuaförlere temizlik hizmeti satıyorum" />'
       +   '<p class="rc-ilkis__alt">Bunu yazınca, girdikten hemen sonra sana bu işi alabilecek işletmeleri aramaya başlarım.</p>'
       + '</div>'
       + '<button class="rc-bas__giris" type="button" data-rc-bas-giris>Google ile devam et</button>'
@@ -12008,7 +12163,11 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 && emailCh.active && emailCh.credentials && emailCh.credentials.access_token);
               const leadVar = (leadSayisi || 0) > 0;
               // (b) oranının başlangıç noktası: ilk lead ekrana düştüğü an.
-              if (leadVar) { try { rcHuniDamga('first_lead_at'); } catch (_) {} }
+              if (leadVar) {
+                try { rcHuniDamga('first_lead_at'); } catch (_) {}
+                // C — "üç satır → lead listesi" süresi burada duruyor.
+                try { rcAkisSaatiDurdur(); } catch (_) {}
+              }
               if (!gmailBound && leadVar) {
                 const blocker = document.createElement('div');
                 blocker.className = 'rc-mailgate';
@@ -13760,6 +13919,28 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 .rc-ilkis__kutu:focus{border-color:var(--muted)}
 .rc-ilkis__alt{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
 .onb__carried{margin-top:10px;font:400 12.5px/1.45 'Inter',system-ui,sans-serif;color:var(--muted)}
+/* C — tek ekranda uc kutu */
+.onb__alan{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.onb__alan-lbl{font:600 13px/1.2 'Inter',system-ui,sans-serif;color:var(--ink)}
+.onb__alan input{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--hairline-2);
+  border-radius:11px;background:var(--surface);color:var(--ink);font:400 15px/1.3 inherit;outline:none}
+.onb__alan input::placeholder{color:var(--muted)}
+.onb__alan input:focus{border-color:var(--muted)}
+/* C — satis DNA mini-formu */
+.rc-dna{display:flex;flex-direction:column;gap:4px}
+.rc-dna__ozet{margin:0 0 14px;font-size:13.5px;line-height:1.55;color:var(--ink)}
+.rc-dna__alan{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+.rc-dna__lbl{font:500 13px/1.35 'Inter',system-ui,sans-serif;color:var(--ink)}
+.rc-dna__zor{font:600 10px/1 'Inter',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);border:1px solid var(--hairline-2);border-radius:99px;padding:3px 7px;margin-left:6px}
+.rc-dna__kutu{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--hairline-2);
+  border-radius:11px;background:var(--surface);color:var(--ink);font:400 14.5px/1.3 inherit;outline:none}
+.rc-dna__kutu::placeholder{color:var(--muted)}
+.rc-dna__kutu:focus{border-color:var(--muted)}
+.rc-dna__btn{margin-top:6px;width:100%;min-height:50px;border:0;border-radius:13px;cursor:pointer;
+  background:var(--accent);color:var(--bg);font:600 15px/1 'Inter',system-ui,sans-serif}
+.rc-dna__btn:disabled{opacity:.45;cursor:default}
+.rc-dna__not{margin:10px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
 /* Teknik kunye — sayfanin en alti. Aranan kisi bulur, aranmayan takilmaz. */
 .rc-teknik{margin:26px 0 4px;padding-top:16px;border-top:1px solid var(--hairline-2);display:flex;flex-direction:column;gap:5px;text-align:center}
 .rc-teknik__gz{font:600 10px/1 'Inter',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);opacity:.75}
@@ -16176,6 +16357,21 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       // "hiç yazmadı" ile "yazdı ama lead çıkmadı" ayrımı. İkisi tek sayıya
       // düşerse (a) oranındaki tıkanmanın nerede olduğu teşhis edilemez.
       try { rcHuniDamga('first_message_at'); } catch (_) {}
+      // C — SATIŞ DNA KAPISI. Onboarding'den buraya taşındı: kullanıcı ilk
+      // kez MESAJ istediğinde soruluyor, aramadan önce değil. Mesaj tutulur,
+      // mini-form kapanınca aynı mesajla devam edilir — kullanıcı yazdığını
+      // tekrar yazmaz.
+      if (typeof rcYazmaNiyeti === 'function' && rcYazmaNiyeti(text)
+          && typeof rcSatisDnaBos === 'function' && rcSatisDnaBos()) {
+        const bekleyen = text;
+        rcSatisDnaMiniForm(() => {
+          input.value = bekleyen;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })), 60);
+        });
+        input.value = '';
+        return;
+      }
     }
     if (!R?.live || !R.supabase) {
       appendBubble('user', text);
