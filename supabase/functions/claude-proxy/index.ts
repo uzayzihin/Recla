@@ -44,6 +44,7 @@ import {
 // owner_compliance 0047'den beri vardı ama bu dosya onu HİÇ okumuyordu.
 import {
   acilisKapisi,
+  ctaNetligiKapisi,
   ctaTazele,
   draftKapilarindanGecir,
   govdeyeImzaEkle,
@@ -2517,6 +2518,13 @@ Mesajın İLK cümlesi, bu mesajın SADECE BU FİRMAYA yazılabileceğini kanıt
 ⛔ Çeşitlilik eş anlamlı kelime çevirmekle olmaz — her mesajın açılışı O LEAD'İN VERİSİNDEN gelir, o yüzden zaten farklı olur. Aynı kalıbı 25 kez tekrarlarsan alıcı şablonu görür.
 ⚠️ (c) çapasını kullanırken sahiplik çerçevesine dikkat: "121 yorumla 4.9 puana ulaşmışsınız" ✓ (onun gücü) — "121 müşterimiz" ✗ (bizim referansımız, uydurma).
 
+━━ ⭐ DİL KALİTESİ — MESAJ ÜRÜNÜN DEMOSUDUR ━━
+Biz lead'lere sitelerindeki kusurları gösteren mektuplar yazıyoruz. Kendi mesajımızda devrik, yarım ya da bozuk cümle OLAMAZ — mesajın kendisi işin kalitesinin kanıtıdır. Her cümleyi yazdıktan sonra oku: özne-yüklem yerinde mi, cümle tamamlanıyor mu? Emin olmadığın cümleyi kur ya da at, yarım bırakma.
+
+━━ ⭐ CTA: TEK GÜN, TEK SAAT, AÇIK KANAL ━━
+· TEK gün + TEK saat öner. "Çarşamba veya Perşembe" ✗ · "11:00-12:00 arası" ✗ · "Perşembe 11:00" ✓. Seçenek sunmak kararı erteletir.
+· Yalnızca AÇIK kanaldan temas vaat et. WhatsApp/Instagram bağlı değilse o kanalı ANMA — açık olmayan kanaldan temas vaat etmek tutulmayan vaattir. Kodda reddedilir.
+
 ━━ ⭐ NEFES: ÜÇ PARAGRAF ━━
 Hedef yapı: (1) güç + gözlem · (2) teklif · (3) somut saatli çağrı. Hitap satırı sayılmaz. En az 2, en fazla 4 paragraf — dışına çıkan draft kodda reddedilir. Mesaj mektuba dönmesin.
 
@@ -2551,6 +2559,12 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
         const draftSys = channelType === "email" ? emailDraftSystem : draftSystem;
         const channelLabel = channelType === "email" ? "email"
           : channelType === "instagram" ? "Instagram DM" : "WhatsApp";
+
+        // Bağlı ve aktif kanallar — CTA'da kapalı kanaldan temas vaat edilmesin.
+        const { data: acikKanalRows } = await ctx.admin
+          .from("channels").select("type, status, active")
+          .eq("owner_id", ctx.owner.id).eq("status", "connected").eq("active", true);
+        const acikKanallar: string[] = (acikKanalRows ?? []).map((c: any) => String(c.type).toLowerCase());
 
         const drafts: any[] = [];
         const skipped: string[] = [...auditSkipped]; // kapıdan geçemeyenler + sebepleri
@@ -2630,6 +2644,8 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
               markaAdi: ctx.owner?.business_name,
               findings: draftFindings,
               auditRow: auditByLead.get(leadId) ?? null,
+              acikKanallar,   // kapalı kanaldan temas vaat edilmesin
+              soguk: true,    // send_batch = soğuk ilk temas → fiyat yasak
             });
 
             if (kapiSonuc.gecer) {

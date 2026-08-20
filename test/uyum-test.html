@@ -17,7 +17,7 @@ const {
   sosyalKanitKapisi, leadRakamiSizdiMi, olmayanKampanyaKapisi,
   acilisKapisi, paragrafKapisi, tekGozlemKapisi, ilkCumle,
   teklifTaahhuduKapisi, markaTekrariKapisi, tekBulguKapisi, draftKapilarindanGecir,
-  ctaTazele, randevuHesapla,
+  ctaTazele, randevuHesapla, ctaNetligiKapisi,
 } = await import("../supabase/functions/claude-proxy/uyum.js?v=" + Date.now());
 const { buildDraftAuditBlock } = await import("../supabase/functions/claude-proxy/audit.js?v=" + Date.now());
 
@@ -513,6 +513,27 @@ await test("CTA · metindeki eski gün+saat gönderim anına göre tazelenir", (
 await test("CTA · 'Salı günü saat 14:30' biçimi de tazelenir", () => {
   const r = ctaTazele("Salı günü saat 14:30 uygun mu?", new Date("2026-08-18T09:00:00"));
   assert(/Çarşamba 11:00/.test(r.metin), "biçim yakalanmadı: " + r.metin);
+});
+
+// ── CTA NETLİĞİ (canlı D1 vakası) ───────────────────────────────────────────
+await test("CTA · iki gün seçeneği REDDEDİLİR (canlı vaka)", () => {
+  const r = ctaNetligiKapisi("Bu hafta Çarşamba veya Perşembe 11:00 görüşelim mi?", ["email"]);
+  assert(r.gecer === false, "iki gün geçti");
+  assert(/tek gün/i.test(r.sebep), "sebep: " + r.sebep);
+});
+await test("CTA · saat ARALIĞI reddedilir", () => {
+  assert(ctaNetligiKapisi("Perşembe 11:00-12:00 arası uygun mu?", ["email"]).gecer === false, "aralık geçti");
+});
+await test("CTA · KAPALI kanaldan temas vaadi reddedilir (WhatsApp bağlı değil)", () => {
+  const r = ctaNetligiKapisi("Perşembe 11:00'de WhatsApp üzerinden hızlı bir kontrol yapalım.", ["email"]);
+  assert(r.gecer === false, "kapalı kanal vaadi geçti");
+  assert(/whatsapp/i.test(r.sebep), "sebep: " + r.sebep);
+});
+await test("CTA · kanal AÇIKSA anmak serbest", () => {
+  assert(ctaNetligiKapisi("Perşembe 11:00'de WhatsApp'tan konuşalım.", ["email", "whatsapp"]).gecer === true, "açık kanal engellendi");
+});
+await test("CTA · tek gün + tek saat + açık kanal GEÇER", () => {
+  assert(ctaNetligiKapisi("Perşembe 11:00'de 15 dakikalık bir görüşme yapalım mı?", ["email"]).gecer === true, "temiz CTA reddedildi");
 });
 
 const gecen = sonuc.filter((s) => s.ok).length;
