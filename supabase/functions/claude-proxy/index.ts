@@ -2523,6 +2523,8 @@ Biz lead'lere sitelerindeki kusurları gösteren mektuplar yazıyoruz. Kendi mes
 
 ━━ ⭐ CTA: TEK GÜN, TEK SAAT, AÇIK KANAL ━━
 · TEK gün + TEK saat öner. "Çarşamba veya Perşembe" ✗ · "11:00-12:00 arası" ✗ · "Perşembe 11:00" ✓. Seçenek sunmak kararı erteletir.
+· ⛔ HAFTAYA GÖRELİ İFADE YASAK: "bu hafta", "haftaya", "önümüzdeki hafta" YAZMA. Draft günler sonra gönderilebilir; Cuma gönderilen "bu hafta Pazartesi" aslında GELECEK haftadır. Sade "Perşembe 11:00" yaz — tarihi ("25 Ağustos Pazartesi 11:00'de") gönderim anında sistem yazar. Kodda reddedilir.
+· ⭐ ÜNLÜ UYUMU: saate bulunma eki eklerken ekin doğrusunu yaz. "11:00'da" ✗ → "11:00'de" ✓ ("on bir" ince ünlüyle biter). "14:30'da" ✓ · "09:45'te" ✓ · "15:00'te" ✓. Kendi mesajımızda ek hatası olamaz — mesaj ürünün demosudur.
 · Yalnızca AÇIK kanaldan temas vaat et. WhatsApp/Instagram bağlı değilse o kanalı ANMA — açık olmayan kanaldan temas vaat etmek tutulmayan vaattir. Kodda reddedilir.
 
 ━━ ⭐ NEFES: ÜÇ PARAGRAF ━━
@@ -2536,6 +2538,14 @@ owner.sales_profile.price DOLU olabilir; bu, fiyatın MESAJA gireceği anlamına
 ━━ ⛔ MARKA ADINI CÜMLEDE TEKRARLAMA ━━
 Aynı cümlede kendi marka adını iki kez yazma ("Recla olarak … Recla ile" ✗). Bir kez yeter.
 
+━━ ⭐ BİREBİR ALINTI KURALI (kanıt = alıntının kendisi) ━━
+Denetim bloğunda "BİREBİR ALINTI" satırı varsa, o ifadeyi bulgu cümlende TIRNAK İÇİNDE **aynen** kullan. Parafraz kanıt değildir.
+✗ "sitenizde aynı metin 3 kez tekrarlanıyor" (genelleme — silinmiş kanıt)
+✓ Sitenizde "Buraya Başlık Gelecek" ifadesi 3 yerde duruyor (alıntı — 10 saniyede doğrulanabilir, kopyalanamaz)
+⛔ KONUM UYDURMA YASAK: arızanın sayfanın NERESİNDE olduğunu ancak denetim kaydı söylerse yazabilirsin. Kayıtta yoksa "ürün açıklamalarında", "ana sayfanızda", "menüde", "footer'da" gibi bir yer YAZMA. Kodda reddedilir.
+⭐ KONU SATIRI KANCASI: birebir alıntı varsa konu satırının kancası ALINTININ KENDİSİ olsun — örn: Sitenizde "Buraya Başlık Gelecek" yazıyor — 3 yerde
+⛔ Konu satırında İKİ ALAKASIZ OLGUYU BİRLEŞTİRME. Lead'in Google yorum sayısı/puanı ile sitedeki bulgu arasında bağ KURMA — yorumlar bir site arızasını "gizlemez". ✗ "73 yorumun altında gizli bir sorun var". Kodda reddedilir.
+
 ━━ ⭐ TEK BULGU KURALI (soğuk ilk temas) ━━
 Mesajda EN FAZLA BİR denetim bulgusu geçer. İki kural birden:
 · Aynı arızayı ikinci paragrafta TEKRAR ANLATMA — tekrar ikna değil, BASKIDIR.
@@ -2543,7 +2553,10 @@ Mesajda EN FAZLA BİR denetim bulgusu geçer. İki kural birden:
 ⭐ İkincisi çöp değildir: denetim kaydında duruyor ve GÖRÜŞME CEPHANESİDİR — masada "bir şey daha buldum" olarak açılır. Mesajda harcarsan görüşmede söyleyecek şeyin kalmaz.
 
 ━━ ⭐ ARIZA YOKSA EKSEN DEĞİŞİR (site elenmez) ━━
-Denetim bloğu "ARIZA YOK" diyorsa: "arıza bulamadım / sorun göremedim / her şey yolunda" DEME — denetim süreci senin iç işin, alıcıya anlatılmaz. Mesajı GÜÇ üzerine kur: gücü teslim et → o gücün hak ettiği kurumsal alıcıya/görünürlüğe ulaşmadığını söyle → teklifi MÜŞTERİ BULMAYA bağla. Recla'nın işi müşteri bulmaktır, site tamiri değil.
+Denetim bloğu "ARIZA YOK" diyorsa: "arıza bulamadım / sorun göremedim / her şey yolunda" DEME — denetim süreci senin iç işin, alıcıya anlatılmaz. Mesajı GÜÇ üzerine kur: gücü teslim et → Recla'nın İLERİYE DÖNÜK ne yapacağını söyle → teklifi MÜŞTERİ BULMAYA bağla. Recla'nın işi müşteri bulmaktır, site tamiri değil.
+⛔ ARIZA İDDİASI YASAK — ölçülmemiş kusur uydurulamaz. Denetim 0 bulgu verdiyse şu çerçevelerin HİÇBİRİ kurulamaz: "ulaşamıyorsunuz / ulaşmadığını görüyorum" · "görünmüyor" · "fark edilmiyor" · "eksik" · "yetersiz" · "zayıf" · "kaçırıyorsunuz" · "kaybediyorsunuz" · "sorun/arıza/problem" · "yeterince …değil" · "sınırlı kalıyor" · "tam potansiyelini göstermiyor". Kodda reddedilir.
+✅ DOĞRU AYRIM: onların şu an neyi BECEREMEDİĞİ hakkında iddia kurma (ölçmedin) — Recla'nın NE YAPACAĞINI anlat (bunu biliyorsun). ✗ "kurumsal alıcılara ulaşamadığınızı görüyorum" · ✓ "bu gücü daha fazla kurumsal alıcının önüne çıkarırız".
+⚠️ Bu kural ürünün ana vaadidir: biz yalnız DOĞRULANABİLİR gözlem satıyoruz. Uydurulmuş tek bir kusur iddiası, mesajın geri kalanındaki gerçek gözlemleri de şüpheli yapar.
 
 ━━ KELİME KAPASİTESİ ━━
 Subject hariç gövde + PS toplam 80-130 kelime maks. Daha uzun = okunmaz = atlanır.

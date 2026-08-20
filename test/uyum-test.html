@@ -17,7 +17,8 @@ const {
   sosyalKanitKapisi, leadRakamiSizdiMi, olmayanKampanyaKapisi,
   acilisKapisi, paragrafKapisi, tekGozlemKapisi, ilkCumle,
   teklifTaahhuduKapisi, markaTekrariKapisi, tekBulguKapisi, draftKapilarindanGecir,
-  ctaTazele, randevuHesapla, ctaNetligiKapisi,
+  ctaTazele, randevuHesapla, ctaNetligiKapisi, saatEki,
+  arizaDiliKapisi, verbatimKapisi, verbatimAlinti, konumUydurmaKapisi, konuKancaKapisi,
 } = await import("../supabase/functions/claude-proxy/uyum.js?v=" + Date.now());
 const { buildDraftAuditBlock } = await import("../supabase/functions/claude-proxy/audit.js?v=" + Date.now());
 
@@ -552,6 +553,234 @@ await test("⭐ Blok · YEDEK arıza modele VERİLMEZ (sözleşme–girdi hizala
   assert(!blok.includes("Başlık 88 karakter"), "YEDEK ARIZA HÂLÂ VERİLİYOR: " + blok.slice(0, 400));
   assert(!/yedek arıza/i.test(blok), "'yedek arıza' ifadesi duruyor");
   assert(/görüşme cephanesi/.test(blok), "kalan arızaların nereye gittiği söylenmiyor");
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// (a) ARIZA DİLİ — denetim 0 bulgu verdiyse arıza iddiası kurulamaz
+// ═══════════════════════════════════════════════════════════════════════════
+
+await test("⭐ (a) 0 bulgu · CANLI VAKA D2 cümlesi reddedilir", () => {
+  const r = arizaDiliKapisi(
+    'Toptancımburada olarak "Dünya Trendleri Burada!" sloganınızla dikkat çekiyorsunuz.\n\nAncak bu güçlü duruşunuzun, hedeflediğiniz kurumsal alıcılara tam olarak ulaşamadığını görüyorum.',
+    [],
+  );
+  assert(!r.gecer, "canlıda giden uydurma teşhis GEÇTİ");
+  assert(r.bulunanlar.length > 0, "hangi ifade yakalandığı bildirilmiyor");
+});
+
+await test("(a) 0 bulgu · eksiklik çerçevelerinin her biri yakalanır", () => {
+  const ornekler = [
+    "Sitenizde bir sorun var.",
+    "Bu güç yeterince görünmüyor.",
+    "Kurumsal alıcılar sizi fark edilmiyor.",
+    "Sayfanız tam potansiyelini göstermiyor.",
+    "Bu yüzden müşteri kaçırıyorsunuz.",
+    "Görünürlüğünüz yetersiz.",
+    "Sitenizde eksik bir şey var.",
+  ];
+  for (const o of ornekler) {
+    assert(!arizaDiliKapisi(o, []).gecer, "kaçtı: " + o);
+  }
+});
+
+await test("(a) 0 bulgu · İLERİYE DÖNÜK pozitif cümle GEÇER", () => {
+  const r = arizaDiliKapisi(
+    'Gedikpaşa\'da 4.9 puana ulaşmışsınız — sitenizde "Dünya Trendleri Burada!" diyorsunuz.\n\nRecla ile bu gücü daha fazla kurumsal alıcının önüne çıkarırız.',
+    [],
+  );
+  assert(r.gecer, "meşru pozitif mesaj reddedildi: " + r.sebep);
+});
+
+await test("(a) BULGU VARSA arıza dili meşrudur — kapı susar", () => {
+  const r = arizaDiliKapisi("Sitenizde bir sorun var: aynı metin 3 kez tekrarlanıyor.",
+    [{ type: "metin_tekrari" }]);
+  assert(r.gecer, "bulgu varken arıza dili engellendi — kapı fazla geniş");
+});
+
+await test("(a) yanlış pozitif · 'eksiksiz' ve 'sorunuz' tetiklemez", () => {
+  assert(arizaDiliKapisi("Kataloğunuz eksiksiz görünüyor.", []).gecer, "'eksiksiz' yakalandı");
+  assert(arizaDiliKapisi("Bir sorunuz olursa yazın.", []).gecer, "'sorunuz' yakalandı");
+});
+
+await test("⭐ (a) ZİNCİR · 0 bulguda uydurma teşhis kapıya takılır", () => {
+  const r = draftKapilarindanGecir(
+    'Subject: Tanıtım: Gedikpaşa\'daki 4.9 yıldızınız\n\nToptancımburada olarak "Dünya Trendleri Burada!" diyorsunuz.\n\nAncak kurumsal alıcılara ulaşamadığınızı görüyorum.\n\nPerşembe 11:00 uygun mu?',
+    { lead: { business_name: "Toptancımburada", district: "Fatih", raw: {} }, findings: [], acikKanallar: ["email"] },
+  );
+  assert(!r.gecer, "zincir uydurma teşhisi geçirdi");
+  assert(r.kapi === "ariza_dili", "yanlış kapı: " + r.kapi);
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// (b) VERBATIM + KONUM UYDURMA
+// ═══════════════════════════════════════════════════════════════════════════
+
+const BULGU_D1 = {
+  type: "metin_tekrari",
+  mesaj: "Aynı metin 3 kez birebir tekrarlanıyor.",
+  kanit: '3×: "Buraya Başlık Gelecek Buraya Başlık Gelecek Buraya Başlık Gelecek Buraya Başlık Gelecek"',
+};
+
+await test("⭐ (b) alıntı EN KISA TEKRAR BİRİMİNE indirgenir", () => {
+  assert(verbatimAlinti(BULGU_D1) === "Buraya Başlık Gelecek",
+    "beklenen 'Buraya Başlık Gelecek', gelen: " + verbatimAlinti(BULGU_D1));
+});
+
+await test("(b) tekrar değilse alıntı olduğu gibi kalır", () => {
+  assert(verbatimAlinti({ kanit: 'başlık: "MKM TOPTAN | Kemer | Cüzdan" (132 karakter)' })
+    === "MKM TOPTAN | Kemer | Cüzdan", "tek seferlik alıntı bozuldu");
+});
+
+await test("(b) tırnaklı kanıt yoksa kapı susar", () => {
+  assert(verbatimAlinti({ kanit: "88 karakter" }) === null, "tırnaksız kanıttan alıntı üretildi");
+  assert(verbatimKapisi("herhangi bir metin", [{ kanit: "88" }]).gecer, "alıntısız bulguda kapı kapandı");
+});
+
+await test("⭐ (b) CANLI VAKA D1 · genelleme reddedilir", () => {
+  const r = verbatimKapisi(
+    "Subject: x\n\nAma sitenizdeki ürün açıklamalarında aynı metin 3 kez birebir tekrarlanıyor.",
+    [BULGU_D1],
+  );
+  assert(!r.gecer, "kanıtı silen genelleme GEÇTİ");
+  assert(r.sebep.includes("Buraya Başlık Gelecek"), "sebep hangi alıntıyı istediğini söylemiyor");
+});
+
+await test("(b) alıntı aynen geçiyorsa GEÇER", () => {
+  const r = verbatimKapisi(
+    'Subject: x\n\nSitenizde "Buraya Başlık Gelecek" ifadesi 3 yerde duruyor.',
+    [BULGU_D1],
+  );
+  assert(r.gecer, "birebir alıntı taşıyan mesaj reddedildi: " + r.sebep);
+});
+
+await test("⭐ (b) KONUM UYDURMA · denetimde olmayan yer reddedilir", () => {
+  const kayit = { findings: [BULGU_D1], strengths: [] };
+  const r = konumUydurmaKapisi("Subject: x\n\nÜrün açıklamalarında aynı metin tekrarlanıyor.", kayit);
+  assert(!r.gecer, "uydurma konum geçti");
+  assert(r.uydurulan.some((x) => x.includes("ürün açıklama")), "yanlış konum bildirildi");
+});
+
+await test("(b) konum DENETİMDE varsa serbest", () => {
+  const kayit = { findings: [{ kanit: 'ana sayfa başlığı: "x"' }] };
+  assert(konumUydurmaKapisi("Ana sayfanızda şu duruyor.", kayit).gecer, "kayıttaki konum reddedildi");
+});
+
+await test("(b) konum anılmıyorsa GEÇER", () => {
+  const r = konumUydurmaKapisi('Sitenizde "Buraya Başlık Gelecek" ifadesi 3 yerde duruyor.',
+    { findings: [BULGU_D1] });
+  assert(r.gecer, "konumsuz cümle reddedildi: " + r.sebep);
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// (c) KONU KANCASI
+// ═══════════════════════════════════════════════════════════════════════════
+
+const LEAD_D1 = { business_name: "Başaran Saraciye MKM", district: "Bağcılar",
+                  raw: { userRatingCount: 73, rating: 4.8 } };
+
+await test("⭐ (c) CANLI VAKA D1 · konu satırındaki 73 yorum + arıza birleşimi reddedilir", () => {
+  const r = konuKancaKapisi(
+    "Subject: Tanıtım: Başaran Saraciye'nin sitesinde 73 yorumun altında gizli bir sorun var\n\ngövde",
+    [BULGU_D1], LEAD_D1,
+  );
+  assert(!r.gecer, "iki alakasız olgunun birleşimi geçti");
+  assert(r.sebep.includes("Buraya Başlık Gelecek"), "sebep doğru kancayı önermiyor");
+});
+
+await test("⭐ (c) kullanıcının önerdiği konu satırı GEÇER", () => {
+  const r = konuKancaKapisi(
+    'Subject: Tanıtım: Sitenizde "Buraya Başlık Gelecek" yazıyor — 3 yerde\n\ngövde',
+    [BULGU_D1], LEAD_D1,
+  );
+  assert(r.gecer, "hedef konu satırı reddedildi: " + r.sebep);
+});
+
+await test("(c) GÖVDEDEKİ yorum sayısı serbest — kural yalnız KONU satırı için", () => {
+  const r = konuKancaKapisi(
+    'Subject: Tanıtım: Sitenizde "Buraya Başlık Gelecek" yazıyor\n\nBağcılar\'da 73 yoruma ulaşmışsınız.',
+    [BULGU_D1], LEAD_D1,
+  );
+  assert(r.gecer, "gövdedeki lead verisi konu kapısını tetikledi");
+});
+
+await test("(c) birebir alıntı yoksa konu serbest", () => {
+  assert(konuKancaKapisi("Subject: 73 yorumunuz\n\ngövde", [{ kanit: "88" }], LEAD_D1).gecer,
+    "alıntısız bulguda konu kısıtlandı");
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// (d) DİL — ünlü uyumu · tarihli randevu · haftaya göreli ifade
+// ═══════════════════════════════════════════════════════════════════════════
+
+await test("⭐ (d) saat eki ünlü uyumu · 11:00'DE (11:00'da değil)", () => {
+  assert(saatEki("11:00") === "de", "11:00 → " + saatEki("11:00"));
+  assert(saatEki("14:30") === "da", "14:30 → " + saatEki("14:30"));
+  assert(saatEki("09:45") === "te", "09:45 → " + saatEki("09:45"));
+  assert(saatEki("15:00") === "te", "15:00 → " + saatEki("15:00"));
+  assert(saatEki("10:00") === "da", "10:00 → " + saatEki("10:00"));
+});
+
+await test("⭐ (d) randevu TARİHLİ yazılır — hafta göreliliği yok", () => {
+  const r = randevuHesapla(new Date(2026, 7, 20, 16, 0));   // Per 20 Ağu
+  assert(r.tam === "21 Ağustos Cuma 11:00'de", "gelen: " + r.tam);
+});
+
+await test("(d) hafta sonu atlanır, tarih doğru kalır", () => {
+  const r = randevuHesapla(new Date(2026, 7, 21, 16, 0));   // Cum 21 Ağu
+  assert(r.tam === "24 Ağustos Pazartesi 11:00'de", "gelen: " + r.tam);
+});
+
+await test("⭐ (d) CANLI VAKA D2 · 'Bu hafta Perşembe 11:00'da' → tarihli, ek düzelmiş", () => {
+  const r = ctaTazele("Bu hafta Perşembe 11:00'da 15 dakikalık bir görüşme yapalım mı?",
+    new Date(2026, 7, 20, 16, 0));
+  assert(r.metin === "21 Ağustos Cuma 11:00'de 15 dakikalık bir görüşme yapalım mı?",
+    "gelen: " + r.metin);
+  assert(!/bu hafta/i.test(r.metin), "'bu hafta' kaldı");
+  assert(!/11:00'de'/.test(r.metin), "çift ek oluştu");
+});
+
+await test("(d) CANLI VAKA D1 · 'Perşembe saat 11:00'de' tazelenir", () => {
+  const r = ctaTazele("Perşembe saat 11:00'de 15 dakika uygun mu?", new Date(2026, 7, 20, 16, 0));
+  assert(r.metin === "21 Ağustos Cuma 11:00'de 15 dakika uygun mu?", "gelen: " + r.metin);
+});
+
+await test("⭐ (d) KAPI · 'bu hafta' draft aşamasında reddedilir", () => {
+  const r = ctaNetligiKapisi("Bu hafta Perşembe 11:00 uygun mu?", ["email"]);
+  assert(!r.gecer, "haftaya göreli ifade geçti");
+  assert(/hafta/i.test(r.sebep), "sebep haftadan bahsetmiyor");
+});
+
+await test("(d) 'haftaya' da reddedilir", () => {
+  assert(!ctaNetligiKapisi("Haftaya Salı 11:00 uygun mu?", ["email"]).gecer, "'haftaya' geçti");
+});
+
+await test("(d) haftasız sade CTA GEÇER", () => {
+  assert(ctaNetligiKapisi("Perşembe 11:00 uygun mu?", ["email"]).gecer, "sade CTA reddedildi");
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GİRDİ KATMANI — blok artık alıntıyı verir, arıza dilini EMRETMEZ
+// ═══════════════════════════════════════════════════════════════════════════
+
+await test("⭐ (b) blok · BİREBİR ALINTI satırı basılır", () => {
+  const blok = buildDraftAuditBlock({
+    status: "ok", findings: [BULGU_D1], strengths: [], url: "x", fetched_at: "z",
+  });
+  assert(blok.includes('"Buraya Başlık Gelecek"'), "alıntı bloğa girmemiş");
+  assert(/KONUM UYDURMA/.test(blok), "konum uyarısı yok");
+  assert(/KONU SATIRI/.test(blok), "konu kancası yönlendirmesi yok");
+});
+
+await test("⭐ (a) blok · 0 bulguda 'ULAŞMADIĞINI söyle' TALEBİ KALKTI", () => {
+  const blok = buildDraftAuditBlock({
+    status: "ok", findings: [], url: "x", fetched_at: "z",
+    strengths: [{ etiket: "Üstünlük iddiası", yer: "govde", alinti: "Dünya Trendleri Burada!" }],
+  });
+  assert(!/ULAŞMADIĞINI/i.test(blok), "girdi HÂLÂ arıza iddiası emrediyor: " + blok.slice(0, 500));
+  assert(!/ulaşmadığını söyle/i.test(blok), "talep başka biçimde duruyor");
+  assert(/ARIZA İDDİASI YASAK/.test(blok), "yasak bloğa yazılmamış");
+  assert(/İLERİYE DÖNÜK/.test(blok), "pozitif eksen tarif edilmemiş");
 });
 
 const gecen = sonuc.filter((s) => s.ok).length;

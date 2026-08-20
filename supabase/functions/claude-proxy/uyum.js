@@ -602,6 +602,204 @@ export function tekGozlemKapisi(metin, birincilBulguTipi) {
   };
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// ARIZA DİLİ — denetim SIFIR bulgu verdiyse arıza İDDİASI kurulamaz
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// Canlı vaka (D2, 20 Ağu): Toptancımburada denetimi `status='ok'`, findings=[].
+// Mesaj yine de şunu yazdı:
+//   "…kurumsal alıcılara tam olarak ulaşamadığını GÖRÜYORUM."
+// Ölçülmemiş bir kusuru gözlem diliyle iddia etmek, Recla'nın ana vaadinin
+// (yalnız doğrulanabilir gözlem) tam tersidir.
+//
+// ⚠️ MODEL BUNU UYDURMADI. Hem denetim bloğu hem prompt ona birebir şunu
+// söylüyordu: "o gücün hak ettiği kurumsal alıcıya ULAŞMADIĞINI söyle".
+// Yedek-arıza vakasının aynısı: sözleşme yasaklarken GİRDİ emrediyordu.
+// Bu yüzden düzeltme üç katmanlı — girdi (audit.js), prompt (index.ts) ve
+// bu kapı. Kapı son emniyet; ilk iki katman zaten talebi kaldırdı.
+//
+// Kapı YALNIZ findings boşken çalışır: bulgu varsa arıza dili meşrudur.
+
+const ARIZA_DILI = [
+  ["ulaşa?m(?:ıyor|adı|ayan|az)", "ulaşamıyor/ulaşmadığı"],
+  ["görün(?:m[üu]yor|me(?:me|yiş))", "görünmüyor"],
+  ["fark\\s+edilm(?:iyor|eme)", "fark edilmiyor"],
+  ["eksik(?!siz)", "eksik"],
+  ["yetersiz", "yetersiz"],
+  ["zayıf", "zayıf"],
+  ["kaçır(?:ıyor|dığınız|makta)", "kaçırıyorsunuz"],
+  ["kaybed(?:iyor|ilen)", "kaybediyorsunuz"],
+  ["sorun(?!uz|suz)", "sorun"],
+  ["arıza", "arıza"],
+  ["problem", "problem"],
+  ["yeterince", "yeterince (…değil)"],
+  ["sınırlı\\s+kal", "sınırlı kalıyor"],
+  ["tam\\s+potansiyel", "tam potansiyel(ini)"],
+  ["göremiyorum", "göremiyorum"],
+  ["bulamadım", "bulamadım"],
+];
+
+/**
+ * @param {string} metin
+ * @param {Array<any>} findings denetim bulguları (boşsa kapı devrede)
+ * @returns {{gecer:boolean, sebep:string, bulunanlar:string[]}}
+ */
+export function arizaDiliKapisi(metin, findings) {
+  if ((findings ?? []).length > 0) {
+    return { gecer: true, sebep: "bulgu var — arıza dili meşru", bulunanlar: [] };
+  }
+  const govde = safGovde(metin);
+  const bulunanlar = [];
+  for (const [kalip, ad] of ARIZA_DILI) {
+    if (new RegExp(TR_ONCE + kalip, "i").test(govde)) bulunanlar.push(ad);
+  }
+  if (bulunanlar.length) {
+    return {
+      gecer: false,
+      bulunanlar,
+      sebep: `Denetim bu sitede SIFIR arıza buldu, ama mesajda arıza/eksiklik dili var: ${bulunanlar.slice(0, 3).join(", ")}. Ölçmediğin bir kusuru iddia etme — bu, ürünün "yalnız doğrulanabilir gözlem" vaadinin tersidir ve ilk cümlede güveni yıkar. Ekseni pozitif tut: gücü teslim et, sonra Recla'nın İLERİYE DÖNÜK ne yapacağını söyle ("bu gücü daha fazla kurumsal alıcının önüne çıkarırız"), onların şu an neyi BECEREMEDİĞİNİ değil.`,
+    };
+  }
+  return { gecer: true, sebep: "arıza dili yok", bulunanlar: [] };
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// VERBATIM — denetimde birebir alıntı varsa mesaj onu AYNEN taşır
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// Canlı vaka (D1, 20 Ağu): denetim kaydı şunu bulmuştu —
+//   3×: "Buraya Başlık Gelecek Buraya Başlık Gelecek …"
+// yani firma şablon yer tutucusunu doldurmamış. Draft bunu
+//   "ürün açıklamalarında aynı metin 3 kez birebir tekrarlanıyor"
+// diye GENELLEŞTİRDİ. İki kayıp aynı anda:
+//   1) Alıcının 10 saniyede kendi sitesinde arayıp doğrulayabileceği,
+//      kopyalanamaz kanıt silindi.
+//   2) "ürün açıklamalarında" denetimde YOK — uydurulmuş bir konum.
+// Alıntının kendisi kanıttır; parafrazı kanıt değildir.
+
+/** Kelime dizisinin en kısa tekrar birimi ("A B A B A B" → "A B"). */
+function enKisaTekrarBirimi(s) {
+  const k = String(s).trim().split(/\s+/).filter(Boolean);
+  for (let n = 1; n <= Math.floor(k.length / 2); n++) {
+    if (k.length % n !== 0) continue;
+    const birim = k.slice(0, n).join(" ");
+    let hepsi = true;
+    for (let i = n; i < k.length; i += n) {
+      if (k.slice(i, i + n).join(" ") !== birim) { hepsi = false; break; }
+    }
+    if (hepsi) return birim;
+  }
+  return k.join(" ");
+}
+
+/**
+ * Bulgunun `kanit` alanındaki tırnaklı ifadeyi çıkarır.
+ * Tekrarlayan metinde EN KISA TEKRAR BİRİMİ döner — mesaja
+ * "Buraya Başlık Gelecek" girer, dört kez yapıştırılmış hâli değil.
+ * @returns {string|null}
+ */
+export function verbatimAlinti(finding) {
+  const m = String(finding?.kanit ?? "").match(/"([^"]{4,})"/);
+  if (!m) return null;
+  const birim = enKisaTekrarBirimi(m[1]);
+  // Çok uzun alıntı mesaja sığmaz; 90 karakteri aşan kanıtı zorunlu tutmayız.
+  return birim.length > 90 ? null : birim;
+}
+
+const trLow = (x) => String(x ?? "").replace(/\s+/g, " ").toLocaleLowerCase("tr-TR");
+
+/**
+ * @param {string} metin
+ * @param {Array<any>} findings
+ * @returns {{gecer:boolean, sebep:string, alinti:string|null}}
+ */
+export function verbatimKapisi(metin, findings) {
+  const alinti = verbatimAlinti((findings ?? [])[0]);
+  if (!alinti) return { gecer: true, sebep: "birebir alıntı yok", alinti: null };
+  if (trLow(safGovde(metin)).includes(trLow(alinti))) {
+    return { gecer: true, sebep: "alıntı yerinde", alinti };
+  }
+  return {
+    gecer: false,
+    alinti,
+    sebep: `Denetim kaydında BİREBİR alıntı var ama mesajın gövdesi onu içermiyor: "${alinti}". Bulgu cümlesinde bu ifadeyi TIRNAK İÇİNDE aynen kullan. Alıntının kendisi kanıttır — "aynı metin tekrarlanıyor" diye genellemek en güçlü delili siler. Alıcı bunu 10 saniyede kendi sitesinde aratıp doğrulayabilmeli.`,
+  };
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// KONUM UYDURMA — arızanın YERİ ancak denetim kaydından gelir
+// ═══════════════════════════════════════════════════════════════════════════
+
+const KONUM_IFADELERI = [
+  "ürün açıklama", "ürün sayfa", "ürün başlık", "ana sayfa", "anasayfa",
+  "menü", "footer", "alt bilgi", "üst bilgi", "iletişim sayfa", "hakkımızda",
+  "blog", "kategori sayfa", "sepet", "banner", "slider", "galeri", "sidebar",
+];
+
+/**
+ * @param {string} metin
+ * @param {any} auditRow denetim kaydının tamamı (findings + strengths)
+ * @returns {{gecer:boolean, sebep:string, uydurulan:string[]}}
+ */
+export function konumUydurmaKapisi(metin, auditRow) {
+  const g = trLow(safGovde(metin));
+  const kayit = trLow(JSON.stringify(auditRow ?? {}));
+  const uydurulan = KONUM_IFADELERI.filter((k) => g.includes(k) && !kayit.includes(k));
+  if (uydurulan.length) {
+    return {
+      gecer: false,
+      uydurulan,
+      sebep: `Arızanın YERİNİ uydurmuşsun: ${uydurulan.slice(0, 3).map((x) => `"${x}"`).join(", ")}. Denetim kaydı arızanın sayfanın neresinde olduğunu SÖYLEMİYOR — söylemediği bir konumu yazamazsın. Konum ifadesini tamamen çıkar, yalnız birebir alıntıyı ver.`,
+    };
+  }
+  return { gecer: true, sebep: "konum uydurulmamış", uydurulan: [] };
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// KONU KANCASI — konu satırı iki alakasız olguyu birleştiremez
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// Canlı vaka (D1, 20 Ağu):
+//   "Başaran Saraciye'nin sitesinde 73 yorumun altında gizli bir sorun var"
+// 73 Google yorumu ile sitedeki şablon artığının birbiriyle ilgisi yok;
+// yorumlar bir arızayı "gizlemiyor". Birebir alıntı varken kanca ALINTININ
+// KENDİSİ olmalı: kopyalanamaz, 10 saniyede doğrulanabilir, utandırmadan net.
+
+/**
+ * @param {string} metin
+ * @param {Array<any>} findings
+ * @param {{raw?:any}} lead
+ * @returns {{gecer:boolean, sebep:string, konu:string}}
+ */
+export function konuKancaKapisi(metin, findings, lead) {
+  const konu = (String(metin ?? "").match(/^Subject:\s*(.+)$/im) ?? [])[1] ?? "";
+  if (!konu) return { gecer: true, sebep: "konu satırı yok", konu: "" };
+  const alinti = verbatimAlinti((findings ?? [])[0]);
+  if (!alinti) return { gecer: true, sebep: "birebir alıntı yok — konu serbest", konu };
+
+  const raw = lead?.raw ?? {};
+  const carpisan = [];
+  for (const [n, ad] of [[raw.userRatingCount, "yorum sayısı"], [raw.rating, "puan"]]) {
+    const s = Number(n);
+    if (!Number.isFinite(s) || s < 3) continue;
+    if (new RegExp(`(?<![\\d.,])${String(s).replace(".", "[.,]")}(?![\\d.,])`).test(konu)) {
+      carpisan.push(`${s} (${ad})`);
+    }
+  }
+  if (carpisan.length) {
+    return {
+      gecer: false,
+      konu,
+      sebep: `Konu satırı iki alakasız olguyu birleştiriyor: Google verisi ${carpisan.join(", ")} ile sitedeki bulgu. Yorum sayısı bir site arızasını "gizlemez" — bu bağ kurulmaz. Birebir alıntı varken kanca ALINTININ KENDİSİ olsun, örn: Sitenizde "${alinti}" yazıyor — 3 yerde`,
+    };
+  }
+  return { gecer: true, sebep: "konu kancası temiz", konu };
+}
+
+
 // ------------------------------------------------------------- KVKK filtresi
 
 /**
@@ -726,20 +924,44 @@ export function draftKapilarindanGecir(metin, ctx) {
       sebep: `${tb.sebep}. Yalnız BİRİNCİL bulguyu kullan; diğerini mesajdan tamamen çıkar (o görüşme cephanesi).` };
   }
 
-  // 9 — açılış (üç çapa)
+  // 9 — arıza dili (denetim 0 bulgu verdiyse arıza İDDİASI kurulamaz)
+  const ad = arizaDiliKapisi(m, findings);
+  if (!ad.gecer) {
+    return { gecer: false, metin: m, kapi: "ariza_dili", sebep: ad.sebep };
+  }
+
+  // 10 — verbatim (denetimde birebir alıntı varsa mesaj onu AYNEN taşır)
+  const vb = verbatimKapisi(m, findings);
+  if (!vb.gecer) {
+    return { gecer: false, metin: m, kapi: "verbatim", sebep: vb.sebep };
+  }
+
+  // 11 — konum uydurma (arızanın yeri ancak denetim kaydından gelir)
+  const ku = konumUydurmaKapisi(m, ctx?.auditRow);
+  if (!ku.gecer) {
+    return { gecer: false, metin: m, kapi: "konum_uydurma", sebep: ku.sebep };
+  }
+
+  // 12 — konu kancası (iki alakasız olgu birleştirilemez)
+  const kk = konuKancaKapisi(m, findings, lead);
+  if (!kk.gecer) {
+    return { gecer: false, metin: m, kapi: "konu_kancasi", sebep: kk.sebep };
+  }
+
+  // 13 — açılış (üç çapa)
   const a = acilisKapisi(m, lead, ctx?.auditRow);
   if (!a.gecer) {
     return { gecer: false, metin: m, kapi: "acilis",
       sebep: `${a.sebep}. İlk cümlen şu anda: "${a.ilk}". İlk cümle bu mesajın SADECE bu firmaya yazılabileceğini kanıtlamalı — işletme adının ayırt edici parçası, ilçesi, ya da kendi ölçülen verisi (yorum sayısı/puanı/siteden alıntı) ilk cümlede geçsin. Kendini tanıtan cümleyle açma.` };
   }
 
-  // 10 — CTA netliği (tek gün/saat + açık kanal)
+  // 14 — CTA netliği (tek gün/saat + açık kanal)
   const cta = ctaNetligiKapisi(m, ctx?.acikKanallar);
   if (!cta.gecer) {
     return { gecer: false, metin: m, kapi: "cta_netligi", sebep: cta.sebep };
   }
 
-  // 11 — paragraf yapısı
+  // 15 — paragraf yapısı
   const par = paragrafKapisi(m);
   if (!par.gecer) {
     return { gecer: false, metin: m, kapi: "paragraf",
@@ -760,14 +982,54 @@ export function draftKapilarindanGecir(metin, ctx) {
 // Kural: gönderim anı + 1 İŞ GÜNÜ, saat 11:00. Hafta sonu atlanır.
 
 const GUNLER = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+               "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 
-/** Gönderim anından sonraki ilk iş günü, 11:00. */
+// ── ÜNLÜ UYUMU: "11:00'da" DEĞİL "11:00'de" ────────────────────────────────
+// Canlı vaka (D2, 20 Ağu): mesajda "11:00'da" yazıyordu. Bulunma eki saatin
+// OKUNUŞUNA göre değişir — "on bir" ince ünlüyle biter → "-de"; ayrıca "üç,
+// dört, beş" sert ünsüzle biter → "-te". Biz lead'lere sitelerindeki kusuru
+// gösteren mektuplar yazıyoruz; kendi ekimiz yanlış olamaz. Mesaj demodur.
+const SAAT_EKI = {
+  0: "da", 1: "de", 2: "de", 3: "te", 4: "te", 5: "te", 6: "da", 7: "de",
+  8: "de", 9: "da", 10: "da", 11: "de", 12: "de", 13: "te", 14: "te",
+  15: "te", 16: "da", 17: "de", 18: "de", 19: "da", 20: "de", 21: "de",
+  22: "de", 23: "te",
+};
+// Dakika sıfır değilse ek DAKİKAYA takılır ("14:30'da", "09:45'te").
+const DAKIKA_EKI = {
+  5: "te", 10: "da", 15: "te", 20: "de", 25: "te", 30: "da",
+  35: "te", 40: "ta", 45: "te", 50: "de", 55: "te",
+};
+
+/** "11:00" → "de" · "14:30" → "da" · "09:45" → "te" */
+export function saatEki(saat) {
+  const m = String(saat ?? "").match(/(\d{1,2})[:.](\d{2})/);
+  if (!m) return "de";
+  const sa = Number(m[1]), dk = Number(m[2]);
+  if (dk !== 0) return DAKIKA_EKI[dk] ?? "da";
+  return SAAT_EKI[sa] ?? "de";
+}
+
+/**
+ * Gönderim anından sonraki ilk iş günü, 11:00.
+ * `tam` alanı TARİHLİDİR ("21 Ağustos Cuma 11:00'de") — bilerek:
+ * "bu hafta Perşembe" gibi haftaya göreli ifade, mesaj günler sonra
+ * gönderildiğinde YANLIŞ olur (Cuma gönderiminde "bu hafta Pazartesi"
+ * aslında gelecek haftadır). Tarih verilince cümle her an doğru kalır.
+ */
 export function randevuHesapla(simdi = new Date()) {
   const d = new Date(simdi.getTime());
   d.setHours(11, 0, 0, 0);
   d.setDate(d.getDate() + 1);                 // en az +1 gün
   while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); // hafta sonu atla
-  return { tarih: d, gun: GUNLER[d.getDay()], saat: "11:00" };
+  const saat = "11:00";
+  return {
+    tarih: d,
+    gun: GUNLER[d.getDay()],
+    saat,
+    tam: `${d.getDate()} ${AYLAR[d.getMonth()]} ${GUNLER[d.getDay()]} ${saat}'${saatEki(saat)}`,
+  };
 }
 
 /**
@@ -777,15 +1039,22 @@ export function randevuHesapla(simdi = new Date()) {
  * @returns {{metin:string, degisti:boolean, yeni:string}}
  */
 export function ctaTazele(metin, simdi = new Date()) {
-  const { gun, saat } = randevuHesapla(simdi);
-  const yeni = `${gun} ${saat}`;
+  const { tam } = randevuHesapla(simdi);
+  const yeni = tam;                    // "21 Ağustos Cuma 11:00'de"
   let degisti = false;
-  // "Perşembe günü saat 11:00" / "Perşembe 11:00" / "Perşembe günü 11:00"
-  const re = new RegExp(`(${GUNLER.join("|")})(\\s+günü)?(\\s+saat)?\\s*\\d{1,2}[:.]\\d{2}`, "gi");
+  // Gün+saat cümlesinin TAMAMINI değiştirir; varsa öndeki haftaya göreli
+  // ifadeyi ("Bu hafta …", "haftaya …") ve sondaki eski bulunma ekini
+  // ("'da"/"'te") de yutar — yoksa "21 Ağustos Cuma 11:00'de'da" çıkardı.
+  const onEk = `(?:(?:bu|önümüzdeki|gelecek)\\s+hafta\\s+|haftaya\\s+)?`;
+  const ek = `(?:['’](?:d|t)[ae])?`;
+  const re = new RegExp(
+    `${onEk}(?:${GUNLER.join("|")})(?:\\s+günü)?(?:\\s+saat)?\\s*\\d{1,2}[:.]\\d{2}${ek}`,
+    "gi",
+  );
   let m = String(metin ?? "").replace(re, () => { degisti = true; return yeni; });
-  // Gün adı yok, yalnız saat varsa ("11:00'de görüşelim") gün ekle
+  // Gün adı yok, yalnız saat varsa ("11:00'de görüşelim") tarihi komple yaz
   if (!degisti) {
-    const soloSaat = /(?<![\d:])\d{1,2}[:.]\d{2}(?![\d:])/;
+    const soloSaat = new RegExp(`${onEk}(?<![\\d:])\\d{1,2}[:.]\\d{2}${ek}(?![\\d:])`, "i");
     if (soloSaat.test(m)) { m = m.replace(soloSaat, yeni); degisti = true; }
   }
   return { metin: m, degisti, yeni };
@@ -821,7 +1090,12 @@ export function ctaNetligiKapisi(metin, acikKanallar) {
   if (/\d{1,2}[:.]\d{2}\s*[-–—]\s*\d{1,2}[:.]\d{2}/.test(govde)) {
     return { gecer: false, sebep: "CTA'da saat aralığı var — tek saat öner (örn '11:00'), aralık değil." };
   }
-  // 3 — KAPALI KANAL VAADİ
+  // 3 — HAFTAYA GÖRELİ İFADE (gönderim gecikince yanlışa döner)
+  if (new RegExp(TR_ONCE + "(?:(?:bu|önümüzdeki|gelecek)\\s+hafta|haftaya)", "i").test(govde)) {
+    return { gecer: false, sebep: `CTA'da "bu hafta / haftaya" gibi haftaya göreli ifade var. Draft günler sonra gönderilebilir; Cuma günü gönderilen "bu hafta Pazartesi" aslında GELECEK haftadır — tutulmayan bir randevu olur. Haftayı hiç anma; sade "Perşembe 11:00" yaz, tarihi gönderim anında sistem yazar.` };
+  }
+
+  // 4 — KAPALI KANAL VAADİ
   const acik = new Set((acikKanallar ?? []).map((k) => String(k).toLowerCase()));
   for (const [kanal, re] of Object.entries(KANAL_ADLARI)) {
     if (re.test(govde) && !acik.has(kanal)) {
