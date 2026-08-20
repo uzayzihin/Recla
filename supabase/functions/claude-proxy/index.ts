@@ -44,6 +44,7 @@ import {
 // owner_compliance 0047'den beri vardı ama bu dosya onu HİÇ okumuyordu.
 import {
   acilisKapisi,
+  ctaTazele,
   draftKapilarindanGecir,
   govdeyeImzaEkle,
   iysKapisi,
@@ -914,6 +915,8 @@ SEKTÖRDEN BAĞIMSIZSIN: Sende ezberli "tavukçu maili", "kuaför maili", "e-tic
 SIKICA YASAK: "hocam/usta/abi/kanka/dostum/kardeş" · "Sayın Müşterimiz" · "%X indirim" · "kaçırmayın" · CAPS LOCK · "AI/yapay zeka/robot/otomasyon/platform" · "ürünümüz/hizmetimiz/çözüm sunuyoruz/değer katıyoruz" (ürünün adını + somut faydayı kullan) · şablon çevirisi (Google Translate kokan cümleler).
 
 ⛔ YER TUTUCU MUTLAK YASAK: [Lead Adı] · [İşletme] · {{isim}} · <Firma> · XXX gibi doldurulmamış alan BIRAKMA. Lead'in adı sana verildi, doğrudan yaz; bilmiyorsan hitabı at ("Merhaba," yeterli). Yer tutucu içeren draft kodda reddedilir.
+
+⛔ SOĞUK MAİLDE FİYAT YOK: kayıtlı fiyatımız olsa bile rakam/"ücretsiz"/indirim/kurulum vaadi yazma. Değer cümlesi serbest, rakam değil. CTA yalnız 15 dk görüşme; teklif görüşmede açılır.
 
 ⛔ SOSYAL KANIT UYDURMA YASAK: "N müşterimize yardımcı olduk / %N artış sağladık" gibi sayısal başarı iddiası YALNIZCA owner.sales_profile.social_proof doluysa ve oradaki kayıtla kurulur; boşsa o cümleyi hiç kurma. Lead'in kendi yorum sayısı/puanı SENİN referansın değildir — ama ONUN gücü olarak teslim etmek serbesttir ("Google'da 73 yoruma ulaşmışsınız" ✓ / "73 müşterimiz" ✗). Mesajın gücü GÖZLEMDEN gelir, kanıt iddiasından değil.
 
@@ -2517,8 +2520,10 @@ Mesajın İLK cümlesi, bu mesajın SADECE BU FİRMAYA yazılabileceğini kanıt
 ━━ ⭐ NEFES: ÜÇ PARAGRAF ━━
 Hedef yapı: (1) güç + gözlem · (2) teklif · (3) somut saatli çağrı. Hitap satırı sayılmaz. En az 2, en fazla 4 paragraf — dışına çıkan draft kodda reddedilir. Mesaj mektuba dönmesin.
 
-━━ ⛔ TEKLİF TAAHHÜDÜ MESAJDA VERİLMEZ ━━
-"İlk ay kurulum ücretsiz", "%20 indirim", "ücretsiz deneme" gibi fiyat/ücretsizlik TAAHHÜDÜ mesajda YER ALMAZ — teklif GÖRÜŞMEDE, teşhisten sonra kurulur. Bu cümleyi ancak owner.sales_profile.price alanında kayıtlı bir teklif VARSA ve birebir oradaki kayıtla kurabilirsin; alan boşsa hiç kurma. Edilen taahhüt tutulmak zorundadır — kayıtsız taahhüt kodda reddedilir.
+━━ ⛔ SOĞUK MAİLDE FİYAT YOK — KAYITLI FİYATIMIZ OLSA BİLE ━━
+owner.sales_profile.price DOLU olabilir; bu, fiyatın MESAJA gireceği anlamına GELMEZ. Soğuk ilk temasta ŞUNLAR YASAK: rakam/fiyat aralığı · "ücretsiz" · "indirim" · "kurulum bedava" · "ilk ay …" gibi her türlü teklif ve ücretsizlik vaadi. Kodda reddedilir.
+✅ SERBEST: değer cümlesi — ne yaptığını ve neyin değişeceğini rakamsız anlatabilirsin ("kurumsal alıcıya daha görünür olursunuz").
+⭐ CTA yalnızca **15 dakikalık görüşme**dir. Teklif teşhisten SONRA, görüşmede açılır — mesajda harcanmaz.
 
 ━━ ⛔ MARKA ADINI CÜMLEDE TEKRARLAMA ━━
 Aynı cümlede kendi marka adını iki kez yazma ("Recla olarak … Recla ile" ✗). Bir kez yeter.
@@ -4445,6 +4450,14 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
       bodyText = bodyText.replace(/^Subject:\s*.+?(?:\r?\n\r?\n|\r?\n)/, "");
     }
     subject = konuyaOnekEkle(subject); // m.8 — ticari nitelik konuda görünür
+    // ⭐ CTA TAZELİĞİ: draft günler önce yazılmış olabilir. Randevu önerisi
+    // GÖNDERİM ANINDA yeniden hesaplanır (+1 iş günü, 11:00) — geçmiş ya da
+    // çok yakın bir slot öneren mesaj "gerçekten bakmış biri" izlenimini yıkar.
+    const ctaSonuc = ctaTazele(bodyText);
+    if (ctaSonuc.degisti) {
+      bodyText = ctaSonuc.metin;
+      console.log(`[dispatchEmail] CTA tazelendi → ${ctaSonuc.yeni} (lead ${lead.id})`);
+    }
     // MONEY IN: eski draft'larda CTA olmayabilir + owner CTA sonradan değişmiş
     // olabilir → her dispatch'te tekrar enjekte (idempotent — varsa atlar).
     bodyText = appendCtaToBody(bodyText, owner);

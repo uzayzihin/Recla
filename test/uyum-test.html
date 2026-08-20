@@ -17,6 +17,7 @@ const {
   sosyalKanitKapisi, leadRakamiSizdiMi, olmayanKampanyaKapisi,
   acilisKapisi, paragrafKapisi, tekGozlemKapisi, ilkCumle,
   teklifTaahhuduKapisi, markaTekrariKapisi, tekBulguKapisi, draftKapilarindanGecir,
+  ctaTazele, randevuHesapla,
 } = await import("../supabase/functions/claude-proxy/uyum.js?v=" + Date.now());
 const { buildDraftAuditBlock } = await import("../supabase/functions/claude-proxy/audit.js?v=" + Date.now());
 
@@ -361,9 +362,12 @@ await test("Taahhüt · price BOŞken 'ilk ay kurulum ücretsiz' REDDEDİLİR", 
   assert(r.gecer === false, "kayıtsız taahhüt geçti!");
   assert(r.bulunanlar.some((b) => /ücretsiz/i.test(b)), "bulunanlar: " + JSON.stringify(r.bulunanlar));
 });
-await test("Taahhüt · price DOLUYSA teklif cümlesi serbest", () => {
+await test("Taahhüt · price DOLUYSA teklif SADECE takipte serbest (soğukta değil)", () => {
   const ps = "PS: Kurulum ücretsiz, aylık paket 4.500 TL.";
-  assert(teklifTaahhuduKapisi(ps, { price: "Aylık 4.500 TL, kurulum ücretsiz" }).gecer === true, "kayıtlı teklif engellendi");
+  const kayit = { price: "Aylık 4.500 TL, kurulum ücretsiz" };
+  // 20 Ağu kural değişikliği: soğuk temasta price dolu olsa bile YASAK.
+  assert(teklifTaahhuduKapisi(ps, kayit, true).gecer === false, "soğuk temasta kayıtlı teklif geçti");
+  assert(teklifTaahhuduKapisi(ps, kayit, false).gecer === true, "takipte kayıtlı teklif engellendi");
 });
 await test("Taahhüt · %indirim ve 'ücretsiz deneme' de yakalanır", () => {
   assert(teklifTaahhuduKapisi("Size %20 indirim uygulayabiliriz.", {}).gecer === false, "indirim kaçtı");
@@ -465,6 +469,50 @@ await test("Zincir · her kapının sebebi NE YAPILACAĞINI söyler (geri bildir
     assert(r.kapi === beklenenKapi, `beklenen ${beklenenKapi}, gelen ${r.kapi} — ${r.sebep}`);
     assert(/çıkar|yaz|kullan|geç|at\b|gider/i.test(r.sebep), `sebep eylem söylemiyor: ${r.sebep}`);
   }
+});
+
+// ── SOĞUK MAİLDE FİYAT YASAĞI (price DOLU olsa bile) ────────────────────────
+const PRICE_DOLU = { price: "Kurulum + ilk kampanya: 4.500–7.500 TL · Tam paket: 9.000–15.000 TL" };
+await test("⭐ Soğuk mail · price DOLU olsa bile 'ücretsiz' REDDEDİLİR", () => {
+  const r = teklifTaahhuduKapisi("PS: İlk ay kurulum ücretsiz.", PRICE_DOLU, true);
+  assert(r.gecer === false, "soğuk mailde ücretsizlik geçti (price dolu diye)");
+  assert(/soğuk/i.test(r.sebep), "sebep soğuk temas demiyor: " + r.sebep);
+});
+await test("⭐ Soğuk mail · rakamlı fiyat da REDDEDİLİR", () => {
+  assert(teklifTaahhuduKapisi("Tam paket 9.000 TL'den başlıyor, ilk ay indirimli.", PRICE_DOLU, true).gecer === false, "fiyat geçti");
+});
+await test("Takip aşaması (soğuk DEĞİL) · price doluysa teklif serbest", () => {
+  assert(teklifTaahhuduKapisi("Kurulum ücretsiz, tam paket 9.000 TL.", PRICE_DOLU, false).gecer === true, "takipte kayıtlı teklif engellendi");
+});
+await test("Soğuk mail · rakamsız DEĞER cümlesi serbest", () => {
+  const deger = "Kurumsal alıcıya daha görünür olmanız için birlikte çalışabiliriz. Perşembe 11:00'de 15 dakika?";
+  assert(teklifTaahhuduKapisi(deger, PRICE_DOLU, true).gecer === true, "değer cümlesi reddedildi");
+});
+await test("Zincir · soğuk varsayılan (ctx.soguk verilmezse) fiyat yasak", () => {
+  const m = `Subject: X\n\nBağcılar'da 73 yoruma ulaşmışsınız, sitenizde metin üç kez tekrarlanıyor.\n\nKurulum ücretsiz, hemen başlayabiliriz.\n\nPerşembe 11:00?`;
+  const r = draftKapilarindanGecir(m, { ...ZINCIR_CTX, salesProfile: PRICE_DOLU });
+  assert(r.gecer === false && r.kapi === "teklif_taahhudu", "kapı: " + r.kapi);
+});
+
+// ── CTA TAZELİĞİ ────────────────────────────────────────────────────────────
+await test("CTA · randevu +1 İŞ GÜNÜ 11:00 (hafta sonu atlanır)", () => {
+  const cuma = new Date("2026-08-21T15:00:00");       // Cuma
+  const r = randevuHesapla(cuma);
+  assert(r.gun === "Pazartesi", "cuma+1 iş günü Pazartesi olmalı, geldi: " + r.gun);
+  assert(r.saat === "11:00", "saat: " + r.saat);
+  const sali = new Date("2026-08-18T09:00:00");
+  assert(randevuHesapla(sali).gun === "Çarşamba", "salı+1 Çarşamba olmalı");
+});
+await test("CTA · metindeki eski gün+saat gönderim anına göre tazelenir", () => {
+  const eski = "Bu hafta Perşembe 11:00'de 15 dakikalık bir görüşme yapalım mı?";
+  const r = ctaTazele(eski, new Date("2026-08-21T15:00:00")); // Cuma → Pazartesi
+  assert(r.degisti === true, "tazelenmedi");
+  assert(/Pazartesi 11:00/.test(r.metin), "yeni slot yok: " + r.metin);
+  assert(!/Perşembe/.test(r.metin), "eski gün duruyor: " + r.metin);
+});
+await test("CTA · 'Salı günü saat 14:30' biçimi de tazelenir", () => {
+  const r = ctaTazele("Salı günü saat 14:30 uygun mu?", new Date("2026-08-18T09:00:00"));
+  assert(/Çarşamba 11:00/.test(r.metin), "biçim yakalanmadı: " + r.metin);
 });
 
 const gecen = sonuc.filter((s) => s.ok).length;
