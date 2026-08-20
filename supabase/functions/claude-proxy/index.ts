@@ -2571,6 +2571,8 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
           // v358: Recla Core ücretsiz akış — Gemini Free path öncelikli.
           // Anthropic'e fallback (key yoksa veya hata).
           const ownerBlk = ownerSystemBlock(ctx.owner);
+          // Denetim bulguları: hem prompt bloğu hem kapı zinciri kullanır.
+          const draftFindings = ((auditByLead.get(leadId)?.findings ?? []) as any[]);
           const temelPrompt = `Lead bilgisi: ${JSON.stringify(lead)}\n\n${auditBlock}\n\nTon: ${ctx.owner.tone ?? "samimi"}\nGörev: ${channelLabel} açılış mesajı yaz.`;
 
           // ⭐ GERİ BİLDİRİMLİ YENİDEN DENEME (kullanıcı onayı, 20 Ağu).
