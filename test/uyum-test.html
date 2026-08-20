@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>Uyum katmanı — kabul testi</title>
+<style>body{font:14px/1.6 -apple-system,sans-serif;margin:24px;max-width:900px}
+.gecti{color:#0a7d33}.kaldi{color:#c22;font-weight:700}pre{background:#f5f5f5;padding:12px;white-space:pre-wrap}li{margin:2px 0}</style></head>
+<body>
+<h1>Uyum katmanı — İYS kapısı · yasal imza · KVKK filtresi</h1>
+<p>Kaynak: 6563 sy. Kanun ve Ticari İletişim Yönetmeliği m.6/6 (İYS), m.8/2 (kimlik),
+m.9/4 (ret) + KVKK (kişisel veri ≠ tüzel kişi verisi).</p>
+<ul id="liste"></ul>
+<pre id="ozet">çalışıyor…</pre>
+<script type="module">
+const {
+  iysKapisi, imzaBlogu, govdeyeImzaEkle, konuyaOnekEkle,
+  kvkkFiltresi, kvkkFiltreleListe, retLinki, IYS_ONAYLI,
+} = await import("../supabase/functions/claude-proxy/uyum.js?v=" + Date.now());
+
+const sonuc = [];
+const test = (ad, fn) => Promise.resolve().then(fn).then(
+  () => sonuc.push({ ad, ok: true }), (e) => sonuc.push({ ad, ok: false, hata: String(e && e.message || e) }));
+const assert = (k, m) => { if (!k) throw new Error(m); };
+
+const PCS = {
+  legal_name: "PCS Yazılım Organizasyon Limited Şirketi",
+  mersis_no: "0723082209700001",
+  address: "Halkalı Merkez Mah. Halkalı Cad. No: 281/24 İç Kapı No: 53, Küçükçekmece / İstanbul",
+  contact_phone: "0535 207 26 06",
+  unsub_base_url: "https://recla.app/ret.html",
+  iys_status: "pending",
+  iys_basvuru_no: "QL5UJ7B8",
+};
+const ONAYLI = { ...PCS, iys_status: "approved" };
+
+// ── İYS KAPISI ───────────────────────────────────────────────────────────────
+await test("İYS · pending → gönderim KAPALI (başvuru no sebepte görünür)", () => {
+  const g = iysKapisi(PCS);
+  assert(g.gecer === false, "pending geçti!");
+  assert(/QL5UJ7B8/.test(g.sebep), "başvuru no sebepte yok: " + g.sebep);
+});
+await test("İYS · uyum kaydı YOK → gönderim KAPALI", () => {
+  assert(iysKapisi(null).gecer === false, "kayıtsız owner geçti!");
+});
+await test("İYS · none → KAPALI", () => {
+  assert(iysKapisi({ ...PCS, iys_status: "none" }).gecer === false, "none geçti!");
+});
+await test("İYS · approved + kimlik tam → AÇIK", () => {
+  const g = iysKapisi(ONAYLI);
+  assert(g.gecer === true, "onaylı geçmedi: " + g.sebep);
+});
+await test("İYS · approved ama MERSİS boş → yine KAPALI (m.8/2)", () => {
+  const g = iysKapisi({ ...ONAYLI, mersis_no: "" });
+  assert(g.gecer === false, "kimliksiz onaylı geçti!");
+  assert(/mersis/i.test(g.sebep), "sebep MERSİS demiyor: " + g.sebep);
+});
+await test("İYS · 'approve' benzeri değerler geçmez (tam eşleşme)", () => {
+  for (const v of ["Approved", "approved ", "onayli", "true", "1"]) {
+    assert(iysKapisi({ ...PCS, iys_status: v }).gecer === false, `"${v}" geçti!`);
+  }
+  assert(IYS_ONAYLI === "approved", "tek geçerli değer değişmiş");
+});
+
+// ── YASAL İMZA (çok kiracılı) ────────────────────────────────────────────────
+await test("İmza · dört zorunlu alan + ret linki basılıyor", () => {
+  const b = imzaBlogu(PCS, "a".repeat(64));
+  for (const p of [PCS.legal_name, PCS.mersis_no, PCS.address, PCS.contact_phone]) {
+    assert(b.includes(p), "imzada eksik: " + p.slice(0, 30));
+  }
+  assert(b.includes("Bu ileti ticari elektronik iletidir"), "ticari ileti ibaresi yok");
+  assert(b.includes("?t=" + "a".repeat(64)), "ret linki token taşımıyor");
+});
+await test("İmza · ÇOK KİRACILI — başka owner'da PCS bilgisi ASLA görünmez", () => {
+  const digerKiraci = {
+    legal_name: "Örnek Tekstil A.Ş.", mersis_no: "1111111111111111",
+    address: "Bursa", contact_phone: "0224 000 00 00",
+    unsub_base_url: "https://recla.app/ret.html", iys_status: "approved",
+  };
+  const b = imzaBlogu(digerKiraci, "b".repeat(64));
+  assert(b.includes("Örnek Tekstil"), "kendi unvanı yok");
+  assert(!/PCS|0723082209700001|Halkalı|0535/.test(b), "BAŞKA KİRACININ BİLGİSİ SIZDI: " + b);
+});
+await test("İmza · gövdeye eklenir, İKİ KEZ eklenmez", () => {
+  const g1 = govdeyeImzaEkle("Merhaba, sitenizde şunu gördüm.", PCS, "c".repeat(64));
+  const g2 = govdeyeImzaEkle(g1, PCS, "c".repeat(64));
+  assert(g1.includes("MERSİS"), "imza eklenmedi");
+  assert(g1 === g2, "imza ikinci kez eklendi (çift imza)");
+});
+await test("İmza · uyum kaydı yoksa gövde DEĞİŞMEZ (sessiz uydurma yok)", () => {
+  const g = govdeyeImzaEkle("metin", null, "t");
+  assert(g === "metin", "kayıtsız owner'da imza uyduruldu: " + g);
+});
+await test("Ret linki · taban adresteki eski query/hash temizlenir", () => {
+  const l = retLinki({ unsub_base_url: "https://recla.app/ret.html?eski=1#x" }, "d".repeat(64));
+  assert(l === "https://recla.app/ret.html?t=" + "d".repeat(64), "link bozuk: " + l);
+});
+
+// ── KONU ÖNEKİ ───────────────────────────────────────────────────────────────
+await test("Konu · 'Tanıtım: ' öneki eklenir, tekrarlanmaz", () => {
+  const k1 = konuyaOnekEkle("Fatih'teki toptan ayakkabı işiniz için");
+  assert(k1.startsWith("Tanıtım: "), "önek yok: " + k1);
+  assert(konuyaOnekEkle(k1) === k1, "önek ikinci kez eklendi");
+});
+
+// ── KVKK FİLTRESİ ────────────────────────────────────────────────────────────
+await test("KVKK · kurumsal rol kutuları KABUL", () => {
+  for (const e of ["info@firma.com", "bilgi@firma.com.tr", "iletisim@x.com", "satis@x.com", "siparis@toptanal.com", "export@y.com"]) {
+    assert(kvkkFiltresi(e).kabul === true, "kurumsal kutu elendi: " + e);
+  }
+});
+await test("KVKK · kişisel adresler ELENİR (Şevket Bolat vakası dahil)", () => {
+  for (const e of ["sbolat@gezer.com", "mehmet.yilmaz@firma.com", "ahmet@firma.com", "a.kaya@x.com"]) {
+    assert(kvkkFiltresi(e).kabul === false, "KİŞİSEL ADRES KABUL EDİLDİ: " + e);
+  }
+});
+await test("KVKK · liste filtresi kabul/elenen ayırıyor", () => {
+  const r = kvkkFiltreleListe(["info@a.com", "sbolat@b.com", "satis@c.com", "veli.demir@d.com"]);
+  assert(r.kabul.length === 2, "kabul sayısı: " + r.kabul.length);
+  assert(r.elenen.length === 2, "elenen sayısı: " + r.elenen.length);
+  assert(r.elenen.every((x) => /KVKK/.test(x.sebep)), "eleme sebebi KVKK demiyor");
+});
+await test("KVKK · geçersiz/boş adres elenir", () => {
+  for (const e of ["", null, undefined, "firma.com", "@x.com"]) {
+    assert(kvkkFiltresi(e).kabul === false, "geçersiz adres kabul: " + e);
+  }
+});
+
+const gecen = sonuc.filter((s) => s.ok).length;
+const ul = document.getElementById("liste");
+for (const s of sonuc) {
+  const li = document.createElement("li");
+  li.className = s.ok ? "gecti" : "kaldi";
+  li.textContent = (s.ok ? "✅ " : "❌ ") + s.ad + (s.hata ? " — " + s.hata : "");
+  ul.appendChild(li);
+}
+document.getElementById("ozet").textContent =
+  `SONUÇ: ${gecen}/${sonuc.length} geçti` +
+  (gecen === sonuc.length ? " — HEPSİ GEÇTİ" : "\nKALANLAR:\n" + sonuc.filter((s) => !s.ok).map((s) => `- ${s.ad}: ${s.hata}`).join("\n"));
+window.__SONUC = { toplam: sonuc.length, gecen };
+</script>
+</body>
+</html>

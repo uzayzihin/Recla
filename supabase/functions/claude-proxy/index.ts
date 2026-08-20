@@ -40,6 +40,54 @@ import {
   renderAuditReport,
   runPool,
 } from "./audit.js";
+// Uyum katmanı — İYS kapısı, m.8/2 yasal imza, KVKK adres filtresi.
+// owner_compliance 0047'den beri vardı ama bu dosya onu HİÇ okumuyordu.
+import {
+  govdeyeImzaEkle,
+  iysKapisi,
+  konuyaOnekEkle,
+  kvkkFiltresi,
+} from "./uyum.js";
+
+/** owner_compliance satırını okur (yoksa null). Kapı ve imza bunu kullanır. */
+async function uyumKaydiniAl(admin: any, ownerId: string): Promise<any | null> {
+  const { data } = await admin
+    .from("owner_compliance")
+    .select("owner_id, legal_name, mersis_no, address, contact_phone, unsub_base_url, iys_status, iys_basvuru_no")
+    .eq("owner_id", ownerId).maybeSingle();
+  return data ?? null;
+}
+
+/** Lead'in ret token'ı — 0056'daki ensure_unsub_token RPC'si üretir/döndürür. */
+async function retTokenAl(admin: any, leadId: string): Promise<string | null> {
+  try {
+    // 0047:259 — ensure_unsub_token(p_lead_id uuid) returns text
+    const { data } = await admin.rpc("ensure_unsub_token", { p_lead_id: leadId });
+    return typeof data === "string" ? data : (data?.token ?? null);
+  } catch { return null; }
+}
+
+/**
+ * ⛔ BASTIRMA (ret) KONTROLÜ — "DUR" diyen DURDURULUR.
+ * BULUNUŞ (20 Ağu): bu kontrol yalnız n8n `mail-outbound.json` içinde vardı;
+ * `claude-proxy` içinde tek satır yoktu (grep: 0). Yani ret sayfasından ret
+ * veren birine, edge function'ın Gmail yolundan mail gidebiliyordu.
+ * 0051:356 is_contact_suppressed('email', addr, owner) — global + owner kapsamı.
+ */
+async function retVerdiMi(admin: any, email: string | null, ownerId: string): Promise<boolean> {
+  if (!email) return false;
+  try {
+    const { data } = await admin.rpc("is_contact_suppressed", {
+      p_channel: "email", p_addr: email, p_owner_id: ownerId,
+    });
+    if (data === true) return true;
+  } catch { /* RPC yoksa aşağıdaki doğrudan okumaya düş */ }
+  try {
+    const { data } = await admin.from("email_suppressions")
+      .select("email").ilike("email", email).limit(1);
+    return Array.isArray(data) && data.length > 0;
+  } catch { return false; }
+}
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -1850,19 +1898,21 @@ async function executeReclaTool(
                 const data = await resp.json();
                 const emails: any[] = data?.data?.emails ?? [];
                 if (emails.length === 0) return { lead_id: lead.id, business_name: lead.business_name, found: false };
-                const priorityKeywords = ["owner", "founder", "ceo", "manager", "sahibi", "müdür", "satış", "sales"];
-                const scored = emails.map((e: any) => {
-                  let s = e.confidence ?? 0;
-                  const pos = (e.position ?? "").toLowerCase();
-                  if (priorityKeywords.some(k => pos.includes(k))) s += 20;
-                  return { ...e, _score: s };
-                }).sort((a: any, b: any) => b._score - a._score);
+                // ⛔ KVKK FİLTRESİ — kişisel adres listeye GİRMEZ. Karar verici
+                // kutusu daha "değerli" olsa bile alınmaz: gerçek kişiye ait
+                // adres ayrı hukuki rejimdir (açık rıza ister). Yalnız kurumsal
+                // rol kutuları (info@, satis@, iletisim@…) kabul edilir.
+                const kurumsal = emails.filter((e: any) => kvkkFiltresi(e.value).kabul);
+                if (kurumsal.length === 0) {
+                  return { lead_id: lead.id, business_name: lead.business_name, found: false, kvkk_elendi: emails.length };
+                }
+                const scored = kurumsal.map((e: any) => ({ ...e, _score: e.confidence ?? 0 }))
+                  .sort((a: any, b: any) => b._score - a._score);
                 const best = scored[0];
-                await ctx.admin.from("leads").update({
-                  email: best.value,
-                  contact_name: [best.first_name, best.last_name].filter(Boolean).join(" ") || null,
-                }).eq("id", lead.id).eq("owner_id", ctx.owner.id);
-                return { lead_id: lead.id, business_name: lead.business_name, found: true, email: best.value, confidence: best.confidence };
+                // contact_name YAZILMAZ: kişi adı da kişisel veridir.
+                await ctx.admin.from("leads").update({ email: best.value })
+                  .eq("id", lead.id).eq("owner_id", ctx.owner.id);
+                return { lead_id: lead.id, business_name: lead.business_name, found: true, email: best.value, confidence: best.confidence, kvkk_elendi: emails.length - kurumsal.length };
               } catch (e) {
                 return { lead_id: lead.id, business_name: lead.business_name, error: String((e as Error).message ?? e) };
               }
@@ -2111,6 +2161,27 @@ async function executeReclaTool(
           };
         }
 
+        // ⛔ İYS KAPISI (m.6/6) — onay gelmeden tek ileti çıkmaz, owner başına.
+        // Bu yol Gmail'e DOĞRUDAN çıkıyor (n8n'e uğramıyor), yani n8n'deki
+        // uyum kontrolleri burada geçerli değil — kilit burada olmak zorunda.
+        const uyumSend = await uyumKaydiniAl(ctx.admin, ctx.owner.id);
+        const iysSend = iysKapisi(uyumSend);
+        if (!iysSend.gecer) {
+          return {
+            content: `⛔ Mail gönderilmedi — ${iysSend.sebep}.\n\nTicari elektronik ileti için İYS onayı ve yasal kimlik (unvan · MERSİS · adres · telefon) zorunlu. Onay geldiğinde Ayarlar → Uyum ekranından işaretlenecek, sonra gönderim açılır. Draft hazırlamak serbest: recla_send_batch ile kuyruğa alabilirsin.`,
+            isError: true,
+          };
+        }
+
+        // ⛔ RET KONTROLÜ — "DUR" diyen DURDURULUR. Bu kontrol daha önce
+        // yalnız n8n tarafındaydı; Gmail'e doğrudan çıkan bu yol açıktaydı.
+        if (await retVerdiMi(ctx.admin, lead.email, ctx.owner.id)) {
+          return {
+            content: `⛔ Mail gönderilmedi — ${lead.email} bastırma listesinde (ret vermiş ya da bounce/şikâyet kaydı var). Bu adrese bir daha ileti gitmez.`,
+            isError: true,
+          };
+        }
+
         // ⛔ v-audit KAPI (3. nokta) — doğrudan gönderim de denetimsiz OLMAZ.
         // send_batch'ten farkı: içerik burada zaten yazılmış geliyor, denetim
         // şimdi koşulsa bile bulgular metne giremez. Bu yüzden otomatik denetim
@@ -2164,11 +2235,16 @@ async function executeReclaTool(
         const cred = (channel.credentials || {}) as any;
         const accessToken: string = cred.access_token;
 
-        const subject = String(input.subject ?? "").trim();
+        const subjectRaw = String(input.subject ?? "").trim();
         const bodyRaw = String(input.body ?? "").trim();
-        if (!subject || !bodyRaw) return { content: "subject ve body gerekli", isError: true };
+        if (!subjectRaw || !bodyRaw) return { content: "subject ve body gerekli", isError: true };
+        // m.8 — iletinin ticari niteliği konudan anlaşılmalı.
+        const subject = konuyaOnekEkle(subjectRaw);
         // MONEY IN: CTA otomatik garanti edilir (LLM unutsa bile).
-        const body = appendCtaToBody(bodyRaw, ctx.owner);
+        // m.8/2 — unvan · MERSİS · adres · telefon + m.9/4 ret bağlantısı.
+        // Değerler owner_compliance'tan: başka kiracı KENDİ kimliğini basar.
+        const retTokenSend = await retTokenAl(ctx.admin, lead.id);
+        const body = govdeyeImzaEkle(appendCtaToBody(bodyRaw, ctx.owner), uyumSend, retTokenSend);
 
         const fromAddr = channel.identifier || cred.user_email || "me";
         const subjectEnc = `=?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`;
@@ -2487,6 +2563,18 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
         };
       }
       case "recla_approve_batch": {
+        // ⛔ İYS KAPISI — kuyruğu ateşleyen nokta. Draft üretimi serbesttir,
+        // GÖNDERİM değil: kullanıcının kuralı "onay gelene kadar hiçbir
+        // gönderim yok". Bu yüzden kilit send_batch'te (draft) değil, burada
+        // ve dispatch'te duruyor — kuyruk dolar, kapı açılınca akar.
+        const uyumOnay = await uyumKaydiniAl(ctx.admin, ctx.owner.id);
+        const iysOnay = iysKapisi(uyumOnay);
+        if (!iysOnay.gecer) {
+          return {
+            content: `⛔ Batch ateşlenmedi — ${iysOnay.sebep}.\n\nDraft'lar kuyrukta duruyor, silinmedi. İYS onayı geldiğinde owner_compliance.iys_status='approved' yapılır ve aynı batch onaylanabilir.`,
+            isError: true,
+          };
+        }
         // Kullanıcı onay verdi — şimdi gerçekten fire.
         const { data: batch, error: bErr } = await ctx.admin
           .from("batches")
@@ -2583,28 +2671,31 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
             if (emails.length === 0) {
               return { lead_id: lead.id, business_name: lead.business_name, domain, found: false };
             }
-            // Best email: priority position bonus + confidence
-            const priorityKeywords = ["owner", "founder", "ceo", "manager", "sahibi", "müdür", "satış", "sales"];
-            const scored = emails.map((e: any) => {
-              let s = e.confidence ?? 0;
-              const pos = (e.position ?? "").toLowerCase();
-              if (priorityKeywords.some(k => pos.includes(k))) s += 20;
-              return { ...e, _score: s };
-            }).sort((a: any, b: any) => b._score - a._score);
+            // ⛔ KVKK FİLTRESİ — yalnız kurumsal rol kutuları. Kişiye ait
+            // adres (ad.soyad@, sbolat@) ve kişi adı ALINMAZ; "karar verici"
+            // önceliği bilinçli olarak kaldırıldı — o öncelik tam da kişisel
+            // adresi seçtiriyordu (20 Ağu kararı).
+            const kurumsalE = emails.filter((e: any) => kvkkFiltresi(e.value).kabul);
+            if (kurumsalE.length === 0) {
+              return {
+                lead_id: lead.id, business_name: lead.business_name, domain,
+                found: false, kvkk_elendi: emails.length,
+                not: "Hunter adres buldu ama hepsi kişisel — KVKK gereği alınmadı",
+              };
+            }
+            const scored = kurumsalE.map((e: any) => ({ ...e, _score: e.confidence ?? 0 }))
+              .sort((a: any, b: any) => b._score - a._score);
             const best = scored[0];
-            await ctx.admin.from("leads").update({
-              email: best.value,
-              contact_name: [best.first_name, best.last_name].filter(Boolean).join(" ") || null,
-            }).eq("id", lead.id).eq("owner_id", ctx.owner.id);
+            await ctx.admin.from("leads").update({ email: best.value })
+              .eq("id", lead.id).eq("owner_id", ctx.owner.id);
             return {
               lead_id: lead.id,
               business_name: lead.business_name,
               domain,
               found: true,
               email: best.value,
-              contact: [best.first_name, best.last_name].filter(Boolean).join(" ") || null,
-              position: best.position ?? null,
               confidence: best.confidence,
+              kvkk_elendi: emails.length - kurumsalE.length,
             };
           } catch (e) {
             return { lead_id: lead.id, business_name: lead.business_name, error: String((e as Error).message ?? e) };
@@ -4137,6 +4228,14 @@ async function dispatchWhatsAppBaileys(batch: any, workerUrl: string, workerSecr
 }
 
 async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: any) {
+  // ⛔ İYS KAPISI — son çıkış. approve_batch'te de kontrol var ama dispatch
+  // n8n/cron üzerinden de tetiklenebiliyor; kilit her çıkışta tekrar edilir.
+  // "Hiçbir çıkış açıkta kalmasın" (kullanıcı, 20 Ağu).
+  const uyumDisp = await uyumKaydiniAl(admin, owner.id);
+  const iysDisp = iysKapisi(uyumDisp);
+  if (!iysDisp.gecer) {
+    return { batch_id: batch.id, channel: "email", sent: 0, errors: [`İYS kapısı kapalı — ${iysDisp.sebep}`] };
+  }
   if (!channel.active || channel.status !== "connected") {
     return { batch_id: batch.id, channel: "email", sent: 0, errors: ["email kanalı bağlı/aktif değil"] };
   }
@@ -4199,6 +4298,12 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
       .eq("id", link.lead_id).maybeSingle();
     if (!lead) { errors.push(`lead ${link.lead_id}: bulunamadı`); continue; }
     if (!lead.email) { errors.push(`${lead.business_name ?? "lead"}: email yok`); continue; }
+    // ⛔ RET KONTROLÜ — kuyruğa girdikten sonra ret vermiş olabilir; kontrol
+    // draft anında değil GÖNDERİM anında yapılır.
+    if (await retVerdiMi(admin, lead.email, owner.id)) {
+      errors.push(`${lead.business_name ?? "lead"}: bastırma listesinde (ret) — atlandı`);
+      continue;
+    }
 
     const { data: msg } = await admin.from("messages")
       .select("id, content, status")
@@ -4216,9 +4321,12 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
       subject = subjMatch[1].trim();
       bodyText = bodyText.replace(/^Subject:\s*.+?(?:\r?\n\r?\n|\r?\n)/, "");
     }
+    subject = konuyaOnekEkle(subject); // m.8 — ticari nitelik konuda görünür
     // MONEY IN: eski draft'larda CTA olmayabilir + owner CTA sonradan değişmiş
     // olabilir → her dispatch'te tekrar enjekte (idempotent — varsa atlar).
     bodyText = appendCtaToBody(bodyText, owner);
+    // m.8/2 kimlik + m.9/4 ret bağlantısı — owner'ın KENDİ kimliğiyle.
+    bodyText = govdeyeImzaEkle(bodyText, uyumDisp, await retTokenAl(admin, lead.id));
 
     const fromAddr = channel.identifier || cred.user_email || "me";
     const subjEnc = `=?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`;
