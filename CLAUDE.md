@@ -46,7 +46,8 @@ Bu depoda üç yardımcı var, `index.html` içinde — **elle regex yazma, bunl
 
 | Yardımcı | İşi |
 |---|---|
-| `rcTrKucuk(metin)` | Türkçe yerelinde küçültme (`İ` → `i`, `I` → `ı`) |
+| `rcTrKatla(metin)` | **Karşılaştırma/arama normalleştirmesi** — §2. Şüphedeysen bu |
+| `rcTrKucuk(metin)` | Türkçe yerelinde küçültme — yalnız **görüntüleme** |
 | `rcTrIcerir(metin, [gövdeler])` | Gövde/ön-ek araması + otomatik ünsüz yumuşaması |
 | `rcTrNiyet(metin, {kesin, nesne, fiil})` | İki katmanlı niyet eşleştirici |
 
@@ -62,10 +63,53 @@ rcTrNiyet(metin, {
 Listeye **RegExp** koyabilirsin; olduğu gibi kullanılır. ASCII sözcüklerde
 (`at`, `dm`) `\b` **serbesttir** — kural yalnız Türkçe harfli sözcükler için.
 
-### Yan kural: `toLowerCase()` yerine `rcTrKucuk()`
+---
 
-`"İ".toLowerCase()` → `"i̇"` (birleşen noktalı i) — bu, `"i"` ile **eşleşmez.**
-Karşılaştırma amaçlı her küçültmede `rcTrKucuk()` kullan.
+## 2. Karşılaştırmada `toLowerCase()` de `toLocaleLowerCase('tr')` de YANLIŞ
+
+> **Kural:** İki metni karşılaştırıyorsan **`rcTrKatla()`** kullan ve **iki tarafa
+> da** uygula. Küçültme (`rcTrKucuk`) yalnız **görüntüleme** içindir.
+
+İkisi de ters yönde kırılıyor:
+
+```js
+"İŞLETME".toLowerCase()           // "i̇şletme"  ✗ "işletme" ile eşleşmez
+"EMAIL".toLocaleLowerCase('tr')   // "emaıl"    ✗ "email"   ile eşleşmez
+```
+
+Türkçe yerel, Türkçe metni düzeltirken **ASCII metni bozuyor** (`I` → `ı`).
+Aynı listede hem `işletme` hem `email` arayan bir eşleştirici — CSV başlık
+eşleme tam olarak budur — hangisini seçerse seçsin yarısını kaybediyor.
+
+`rcTrKatla()` iki tarafı da aynı uzaya indirir: aksan silinir,
+`İ · I · i · ı` hepsi `i` olur, `ş→s ğ→g ç→c ö→o ü→u`.
+
+```
+"İŞLETME" · "işletme" · "Işletme"  →  "isletme"
+"EMAIL"   · "email"                →  "email"
+"Sağlık"  · "saglik"               →  "saglik"
+```
+
+Aksanın silinmesi arama için **özelliktir**: kullanıcı `saglik` yazıp
+`Sağlık`ı bulur. Görüntülenecek metni katlama.
+
+**Katlanmış metinle eşleşen elle yazılmış RegExp de katlanmış yazılır** —
+`/onaya\s+(birak|dus|gonder)/`, `bırak` değil. Düz gövdeler katlamayı
+kendileri halleder; elle yazılan regex halletmez.
+
+### Bu kural nereden çıktı
+
+`toLowerCase()` taraması (17 çağrı) dört gerçek arıza buldu:
+
+| Yer | Arıza |
+|---|---|
+| Müşteri arama | `istanbul` yazan kullanıcı `İstanbul Diş Kliniği`yi **bulamıyordu** |
+| Sohbet arama | `izmir` yazan `İzmir kuaför planı`nı bulamıyordu |
+| **CSV içe aktarma** | `İŞLETME` başlığı eşleşmiyor → sütun **sessizce boş** geçiliyordu |
+| `rcYazmaNiyeti` | `rcTrKucuk` yüzünden `MAIL AT` → `maıl at` → **eşleşmiyordu** |
+
+Sonuncusu §1'i düzeltirken **eklenmişti**: Türkçe yerel doğru sanılıp ASCII
+sözcükler bozuldu. Kural yarım uygulanınca hatayı yön değiştirtir, yok etmez.
 
 ### Bu kural nereden çıktı
 
@@ -83,7 +127,9 @@ Karşılaştırma amaçlı her küçültmede `rcTrKucuk()` kullan.
 
 ---
 
-## Değişiklik yaparken
+---
+
+## 3. Değişiklik yaparken
 
 - **Kapsam:** `index.html` ile `supabase/functions/claude-proxy/*` çoğu zaman
   **ayrı oturumlarda** düzenlenir. Kendi dosyan dışına çıkma; çıkman gerekiyorsa
