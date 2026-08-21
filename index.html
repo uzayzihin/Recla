@@ -3466,7 +3466,6 @@ window.rcInjectProactiveChips = function(bubble) {
   if (bubble.querySelector('.rc-bub__action-card')) return; // çift inject yok
   const raw = (bubble.dataset.raw || bubble.textContent || '').trim();
   if (!raw || raw.length < 6) return;
-  const lower = raw.toLowerCase();
 
   const actions = []; // {label, kind, fill?, sheet?, special?}
 
@@ -4787,18 +4786,50 @@ function rcRobotSecimHtml(){
    geçir, yeni regex yazma.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* Türkçe yerelinde küçültme. Neden gerekli: "İ".toLowerCase() → "i̇"
-   (birleşen noktalı i) ve bu "i" ile EŞLEŞMEZ. */
+/* Türkçe yerelinde küçültme. GÖRÜNTÜLEME içindir.
+   Neden gerekli: "İ".toLowerCase() → "i̇" (birleşen noktalı i).
+   ⚠️ KARŞILAŞTIRMA için bunu KULLANMA — rcTrKatla() kullan. Sebebi altta. */
 function rcTrKucuk(metin){
   return String(metin ?? '').toLocaleLowerCase('tr');
 }
 
+/* KATLAMA — karşılaştırma/arama için tek doğru normalleştirme.
+   ---------------------------------------------------------------------------
+   Ne toLowerCase() ne de toLocaleLowerCase('tr') tek başına yeterli; ikisi de
+   ters yönde kırılıyor:
+
+     "İŞLETME".toLowerCase()              → "i̇şletme"  ✗ "işletme" ile eşleşmez
+     "EMAIL".toLocaleLowerCase('tr')      → "emaıl"    ✗ "email" ile eşleşmez
+
+   Yani Türkçe yerel Türkçe metni düzeltirken ASCII metni bozuyor. Aynı
+   listede hem "işletme" hem "email" arayan bir eşleştirici (CSV başlıkları)
+   hangisini seçerse seçsin yarısını kaybediyor.
+
+   Çözüm: iki tarafı da AYNI katlanmış uzaya indir. Aksan ve Türkçe'ye özgü
+   harf ayrımı silinir; İ · I · i · ı hepsi "i" olur, ş→s, ğ→g, ç→c, ö→o, ü→u.
+
+     "İŞLETME" · "işletme" · "Işletme"  → hepsi "isletme"
+     "EMAIL"   · "email"                → hepsi "email"
+     "Sağlık"  · "saglik"               → hepsi "saglik"
+
+   Aksan silinmesi arama için ÖZELLİK: kullanıcı "saglik" yazıp "Sağlık"ı
+   bulur. Görüntülenecek metni katlama — orada rcTrKucuk var. */
+function rcTrKatla(metin){
+  return String(metin ?? '')
+    .normalize('NFD')                       // İ→I+nokta, ş→s+çengel, ğ→g+kısaltma…
+    .replace(/[̀-ͯ]/g, '')        // birleşen işaretleri at
+    .replace(/ı/g, 'i')                     // ı'nın birleşen işareti yok, elle
+    .toLowerCase();                         // artık saf ASCII — yerel tuzağı yok
+}
+
 /* Gövdeyi regex kaynağına çevirir ve son ünsüzü yumuşatır.
-   taslak → tasla[kğ] · kitap → kita[pb] · yaz → yaz (z yumuşamaz)
+   Gövde de metin de KATLANMIŞ uzayda olduğu için yumuşama karşılıkları
+   katlanmış hâlleriyle yazılır: ğ katlanınca g olur, ç katlanınca c.
+   taslak → tasla[kg] · kitap → kita[pb] · yaz → yaz (z yumuşamaz)
    Kısa gövdeler (<4) yumuşatılmaz: "at" → "a[dt]" olsaydı "ad"ı da yakalardı. */
-const RC_TR_YUMUSAMA = { 'k':'[kğ]', 'p':'[pb]', 't':'[dt]', 'ç':'[çc]' };
+const RC_TR_YUMUSAMA = { 'k':'[kg]', 'p':'[pb]', 't':'[dt]' };
 function rcTrGovde(kelime){
-  const g = rcTrKucuk(kelime);
+  const g = rcTrKatla(kelime);
   const kacir = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   if (g.length < 4) return kacir(g);
   const son = g.slice(-1);
@@ -4812,7 +4843,7 @@ function rcTrGovde(kelime){
    (\bat\b, \bdm\b) \b serbesttir, kural yalnız Türkçe harfliler için. */
 const _rcTrOnbellek = new Map();
 function rcTrIcerir(metin, govdeler){
-  const t = rcTrKucuk(metin);
+  const t = rcTrKatla(metin);
   if (!t) return false;
   for (const g of (govdeler || [])) {
     if (g instanceof RegExp) { if (g.test(t)) return true; continue; }
@@ -4829,13 +4860,14 @@ function rcTrIcerir(metin, govdeler){
    Şüphede kalınca false döner: yanlış yere konan bir kapı, hiç konmamış
    kapıdan daha çok zarar verir. */
 function rcTrNiyet(metin, { kesin = [], nesne = [], fiil = [] } = {}){
-  const t = rcTrKucuk(metin);
+  const t = rcTrKatla(metin);
   if (!t) return false;
   if (kesin.length && rcTrIcerir(t, kesin)) return true;
   if (!nesne.length || !fiil.length) return false;
   return rcTrIcerir(t, nesne) && rcTrIcerir(t, fiil);
 }
 window.rcTrKucuk = rcTrKucuk;
+window.rcTrKatla = rcTrKatla;
 window.rcTrGovde = rcTrGovde;
 window.rcTrIcerir = rcTrIcerir;
 window.rcTrNiyet = rcTrNiyet;
@@ -4949,10 +4981,13 @@ function rcSatisDnaBos(){
    kapıdan daha çok zarar verir. */
 const RC_YAZMA_SOZLUK = {
   // Tek başına yeterli — bunlardan biri geçiyorsa niyet yazmaktır.
-  kesin: ['taslak', 'draft', 'batch', /onaya\s+(bırak|düş|gönder|ver)/, /onay\s+kuyru/],
+  // NOT: RegExp'ler KATLANMIŞ metinle eşleşir — Türkçe harf yazma
+  // ("bırak" değil "birak", "düş" değil "dus"). Düz gövdeler katlanmayı
+  // kendileri hallediyor, elle yazılan regex halletmez.
+  kesin: ['taslak', 'draft', 'batch', /onaya\s+(birak|dus|gonder|ver)/, /onay\s+kuyru/],
   // Aşağıdaki ikisi BİRLİKTE geçmeli.
-  nesne: ['mail', /e-?posta/, 'mesaj', 'ileti', 'kampanya', 'yanıt', 'cevap', /\bdm\b/],
-  fiil:  ['yaz', 'çıkar', 'hazırla', 'gönder', /\bat\b/, /\batalım\b/],
+  nesne: ['mail', /e-?posta/, 'mesaj', 'ileti', 'kampanya', 'yanit', 'cevap', /\bdm\b/],
+  fiil:  ['yaz', 'cikar', 'hazirla', 'gonder', /\bat\b/, /\batalim\b/],
 };
 function rcYazmaNiyeti(metin){
   return rcTrNiyet(metin, RC_YAZMA_SOZLUK);
@@ -6273,13 +6308,16 @@ async function showCustomersSheet(opts){
     // İleride kullanıcı 'sadece bu sistem' diye ek toggle istiyorsa eklenir.
     const activeSysId = window.RECLA?.owner?.meta?.active_system_id || null;
     // Apply current filter + search to a copy before rendering.
-    const q = (filterQuery || '').trim().toLowerCase();
+    // CLAUDE.md §1: arama iki tarafı da KATLANMIŞ uzayda karşılaştırır.
+    // Eskiden .toLowerCase() idi: "istanbul" yazan kullanıcı "İstanbul Diş
+    // Kliniği"ni BULAMIYORDU ("İ".toLowerCase() → birleşen noktalı i).
+    const q = rcTrKatla((filterQuery || '').trim());
     const filtered = (leads || []).filter(l => {
       // Sistem filtresi: aktif sistem varsa o sistemin lead'leri + legacy NULL'lar
       if (activeSysId && l.system_id && l.system_id !== activeSysId) return false;
       if (filterStatus !== 'all' && l.status !== filterStatus) return false;
       if (q) {
-        const hay = `${l.business_name || ''} ${l.segment || ''} ${l.district || ''} ${l.phone || ''} ${l.email || ''}`.toLowerCase();
+        const hay = rcTrKatla(`${l.business_name || ''} ${l.segment || ''} ${l.district || ''} ${l.phone || ''} ${l.email || ''}`);
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -6568,10 +6606,15 @@ async function showCustomersSheet(opts){
         const text = await file.text();
         const rows = _reclaParseCsv(text);
         if (rows.length === 0) { rcToast('CSV boş veya okunamadı.', 'error'); return; }
-        const header = rows[0].map(h => h.toLowerCase().trim());
+        // CLAUDE.md §1. Eskiden .toLowerCase() idi ve iki yönlü kırıktı:
+        // "İŞLETME" → "i̇şletme" (aranan "işletme" ile eşleşmez) — sütun
+        // bulunamıyor, içe aktarma o alanı SESSİZCE boş bırakıyordu.
+        // Türkçe yerele geçmek de çözmezdi: "EMAIL" → "emaıl" olurdu.
+        // Katlama iki tarafı da aynı uzaya indiriyor.
+        const header = rows[0].map(h => rcTrKatla(h).trim());
         const findCol = (...names) => {
           for (const n of names) {
-            const i = header.indexOf(n);
+            const i = header.indexOf(rcTrKatla(n).trim());
             if (i >= 0) return i;
           }
           return -1;
@@ -14943,7 +14986,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
               const isPlan = (s.title || '').startsWith('Plan:');
               const title = (s.title || 'Yeni sohbet');
               const isActive = activeSid && s.id === activeSid;
-              return `<div class="rc-d-sess-row${isActive ? ' is-active' : ''}" data-d-search-q="${esc(title.toLowerCase())}">
+              return `<div class="rc-d-sess-row${isActive ? ' is-active' : ''}" data-d-search-q="${esc(rcTrKatla(title))}">
                 <button data-rc-d-sess="${esc(s.id)}" type="button" class="rc-d-sess-main"><span class="rc-d-recent-dot${isPlan ? ' rc-d-recent-dot--plan' : ''}"></span>${esc(title)}</button>
                 <button data-rc-d-sess-exp="${esc(s.id)}" data-rc-d-sess-title="${esc(title)}" type="button" class="rc-d-sess-exp" aria-label="Sohbeti indir" title="İndir (.txt)">↓</button>
                 <button data-rc-d-sess-del="${esc(s.id)}" data-rc-d-sess-title="${esc(title)}" type="button" class="rc-d-sess-del" aria-label="Oturumu sil" title="Sil">×</button>
@@ -14973,7 +15016,9 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
         const searchInput = recentsList.querySelector('[data-d-search]');
         if (searchInput) {
           searchInput.addEventListener('input', () => {
-            const q = searchInput.value.trim().toLowerCase();
+            // CLAUDE.md §1 — "izmir" yazan kullanıcı "İzmir kuaför planı"nı
+            // bulamıyordu. İki taraf da katlanmış uzayda.
+            const q = rcTrKatla(searchInput.value.trim());
             recentsList.querySelectorAll('.rc-d-sess-row').forEach(row => {
               const text = row.dataset.dSearchQ || '';
               row.style.display = (!q || text.includes(q)) ? '' : 'none';
@@ -16837,8 +16882,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   let slashFiltered = [];
   function slashOpen(q) {
     if (!slashEl) return;
-    const term = (q || '').toLowerCase();
-    slashFiltered = SLASH_COMMANDS.filter(c => !term || c.cmd.includes(term) || c.label.toLowerCase().includes(term));
+    const term = rcTrKatla(q || '');
+    slashFiltered = SLASH_COMMANDS.filter(c => !term || rcTrKatla(c.cmd).includes(term) || rcTrKatla(c.label).includes(term));
     if (slashFiltered.length === 0) { slashClose(); return; }
     if (slashIdx >= slashFiltered.length) slashIdx = 0;
     slashEl.hidden = false;
