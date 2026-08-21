@@ -911,6 +911,22 @@ input{outline:none}
   box-shadow:0 -20px 60px rgba(0,0,0,0.15);
 }
 .sheet.is-open{transform:translateY(0)}
+/* ⛔ KAPALIYKEN TIKLAMA YAKALAMASIN.
+   .sheet eski prototipin katalog kartı (💇‍♀️ · fiyat · "Düzenle" /
+   "Robot'a tanıt"). Gerçek uygulamada hiç açılmıyor — openSheet() yalnız
+   renderCatalog()'tan çağrılıyor, ona da gidilmiyor. Ama kapalı hâli
+   YALNIZCA transform ile itiliyordu: translateY(110%) elemanı taşır,
+   HİT ALANINDAN ÇIKARMAZ. position:absolute + bottom:0 + z-index:21
+   olduğu için canlıda ana ekranın altında 315px'lik görünür ve
+   TIKLAMA YUTAN bir katman olarak duruyordu — Ayarlar'a giden yolu
+   kesti, gönderim engeline dönüştü.
+   Markup silinemez: `const sheet = document.getElementById("sheet")` ve
+   sheetBackdrop.addEventListener modül düzeyinde çalışıyor; eleman
+   yoksa script bloğu yükte patlar. Bu yüzden görünürlük ve tıklama
+   kapalıyken kesiliyor, DOM'a dokunulmuyor.
+   Ölü katalog akışının tamamen sökülmesi ayrı bir temizlik işi. */
+.sheet:not(.is-open){pointer-events:none;visibility:hidden}
+.sheet-backdrop:not(.is-open){visibility:hidden}
 .sheet__grab{
   width:36px;height:4px;border-radius:2px;background:var(--hairline-2);
   margin:0 auto 16px;
