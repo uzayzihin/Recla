@@ -574,7 +574,12 @@ export function buildDraftAuditBlock(auditRow) {
     if (alinti) {
       L.push(`BİREBİR ALINTI — bu ifadeyi bulgu cümlesinde TIRNAK İÇİNDE aynen kullan: "${alinti}"`);
       L.push(`Alıntının kendisi kanıttır: alıcı 10 saniyede kendi sitesinde aratıp doğrulayabilir, hiçbir rakip mesajına kopyalayamaz. Genellersen ("aynı metin tekrarlanıyor") mesajın tek somut delilini silmiş olursun.`);
-      L.push(`⭐ KONU SATIRI: kanca ALINTININ KENDİSİ olsun. Konu satırında lead'in Google yorum sayısını/puanını bu bulguyla BİRLEŞTİRME — ikisi alakasız, yorumlar bir site arızasını "gizlemez".`);
+      // ⛔ DÜZELTME (21 Ağu): bu satır eskiden "kanca ALINTININ KENDİSİ olsun"
+      // diyordu — yeni kural tam tersini istiyor (şablon metni konuda
+      // alıntılanamaz). Girdi, kapının yasakladığını emrediyordu: yedek-arıza,
+      // "ULAŞMADIĞINI söyle" ve FORMAT bloğu vakalarının dördüncüsü.
+      L.push(`⛔ KONU SATIRI: yukarıdaki alıntıyı KONUYA KOYMA. Şablon/yer-tutucu metni ("Buraya Başlık Gelecek" sınıfı) konu satırında alıcının kutusunda BİZİM şablonumuz bozukmuş gibi okunur, üstelik "önce güç sonra arıza" sırasını mesaj açılmadan bozar. Alıntı GÖVDEDE kalır, konuda değil.`);
+      L.push(`⭐ KONU SATIRI = VERİ ÇAPASI: lead'in ölçülen verisiyle kur ve bulgunun VARLIĞINI ima et, içeriğini açma. Örn: "Bağcılar'da 73 yoruma ulaşan sitenizde tek bulgu". Rakamı kullanmak serbest; sadece bulguyu ona nedensel olarak BAĞLAMA ("73 yorumun altında gizli sorun" ✗ — yorumlar arıza gizlemez).`);
     }
     L.push(`⛔ KONUM UYDURMA: yukarıdaki kayıt arızanın sayfanın NERESİNDE olduğunu söylemiyor. "ürün açıklamalarında", "ana sayfanızda", "menüde" gibi bir yer YAZMA — kayıtta olmayan konum uydurmadır ve kodda reddedilir.`);
     if (f.length > 1) {

@@ -680,26 +680,29 @@ await test("(b) konum anılmıyorsa GEÇER", () => {
 const LEAD_D1 = { business_name: "Başaran Saraciye MKM", district: "Bağcılar",
                   raw: { userRatingCount: 73, rating: 4.8 } };
 
-await test("⭐ (c) CANLI VAKA D1 · konu satırındaki 73 yorum + arıza birleşimi reddedilir", () => {
+await test("⭐ (c) CANLI VAKA D1 · yorum sayısı ile arıza arasında NEDENSELLİK reddedilir", () => {
   const r = konuKancaKapisi(
     "Subject: Tanıtım: Başaran Saraciye'nin sitesinde 73 yorumun altında gizli bir sorun var\n\ngövde",
     [BULGU_D1], LEAD_D1,
   );
-  assert(!r.gecer, "iki alakasız olgunun birleşimi geçti");
-  assert(r.sebep.includes("Buraya Başlık Gelecek"), "sebep doğru kancayı önermiyor");
+  assert(!r.gecer, "'yorumun altında gizli sorun' iddiası geçti");
+  assert(/NEDENSELLİK|gizle/i.test(r.sebep), "sebep nedenselliği işaret etmiyor: " + r.sebep);
 });
 
-await test("⭐ (c) kullanıcının önerdiği konu satırı GEÇER", () => {
-  const r = konuKancaKapisi(
-    'Subject: Tanıtım: Sitenizde "Buraya Başlık Gelecek" yazıyor — 3 yerde\n\ngövde',
-    [BULGU_D1], LEAD_D1,
-  );
-  assert(r.gecer, "hedef konu satırı reddedildi: " + r.sebep);
+await test("⭐ (c) KURAL DEĞİŞTİ · alıntılı konu artık YASAK, veri çapası GEÇER", () => {
+  // 21 Ağu: eski hedef 'Sitenizde "Buraya Başlık Gelecek" yazıyor' idi.
+  // Kullanıcı tersine çevirdi — şablon metni konuda BİZİM şablonumuz bozuk
+  // sanılır ve "önce güç" sırasını mesaj açılmadan deler.
+  assert(!konuKancaKapisi('Subject: Tanıtım: Sitenizde "Buraya Başlık Gelecek" yazıyor — 3 yerde\n\ngövde',
+    [BULGU_D1], LEAD_D1).gecer, "eski alıntılı konu hâlâ geçiyor");
+  const r = konuKancaKapisi("Subject: Tanıtım: Bağcılar'da 73 yoruma ulaşan sitenizde tek bulgu\n\ngövde",
+    [BULGU_D1], LEAD_D1);
+  assert(r.gecer, "yeni hedef konu reddedildi: " + r.sebep);
 });
 
 await test("(c) GÖVDEDEKİ yorum sayısı serbest — kural yalnız KONU satırı için", () => {
   const r = konuKancaKapisi(
-    'Subject: Tanıtım: Sitenizde "Buraya Başlık Gelecek" yazıyor\n\nBağcılar\'da 73 yoruma ulaşmışsınız.',
+    "Subject: Tanıtım: Bağcılar'da 73 yoruma ulaşan sitenizde tek bulgu\n\nBağcılar'da 73 yoruma ulaşmışsınız.",
     [BULGU_D1], LEAD_D1,
   );
   assert(r.gecer, "gövdedeki lead verisi konu kapısını tetikledi");
@@ -812,8 +815,8 @@ await test("ÇARPIŞMA · GERÇEK ikinci bulgu hâlâ yakalanır (maskeleme fazl
 
 await test("⭐ ÇARPIŞMA · zincir uçtan uca: alıntılı D1 mesajı GEÇER", () => {
   const r = draftKapilarindanGecir(
-    'Subject: Tanıtım: Sitenizde "Buraya Başlık Gelecek" yazıyor — 3 yerde\n\n' +
-    'Bağcılar\'da 4.8 puanla 73 yoruma ulaşmışsınız.\n\n' +
+    "Subject: Tanıtım: Bağcılar'da 73 yoruma ulaşan sitenizde tek bulgu\n\n" +
+    "Bağcılar'da 4.8 puanla 73 yoruma ulaşmışsınız.\n\n" +
     'Sitenizde "Buraya Başlık Gelecek" ifadesi 3 yerde birebir duruyor — şablon metni doldurulmamış.\n\n' +
     'Perşembe 11:00 uygun mu?',
     {
@@ -1047,12 +1050,18 @@ await test("KONU · veriyle kurulan konu GEÇER", () => {
   assert(r.gecer, "veriyle kurulan konu reddedildi: " + r.sebep);
 });
 
-await test("KONU · D1'in konu satırı hâlâ GEÇER (regresyon)", () => {
-  const r = konuKancaKapisi(
-    'Subject: Tanıtım: Başaran Saraciye\'nin sitesinde "Buraya Başlık Gelecek" 3 kez tekrarlanıyor\n\ngövde',
-    [BULGU_D1], LEAD_D1,
-  );
-  assert(r.gecer, "D1 konu satırı kırıldı: " + r.sebep);
+await test("⭐ KONU · D1'in ESKİ konusu artık reddedilir, YENİSİ geçer (kural değişimi)", () => {
+  // Bu test önce "D1'in konusu hâlâ geçer" diyordu. 21 Ağu'da kullanıcı kuralı
+  // tersine çevirdi: şablon metni konuda alıntılanamaz. Eski beklenti artık
+  // YANLIŞ olanı savunuyordu — testi gevşetmedik, gerçeği güncelledik.
+  const eskiKonu = 'Subject: Tanıtım: Başaran Saraciye\'nin sitesinde "Buraya Başlık Gelecek" 3 kez tekrarlanıyor\n\ngövde';
+  const r1 = konuKancaKapisi(eskiKonu, [BULGU_D1], LEAD_D1);
+  assert(!r1.gecer, "eski D1 konusu hâlâ geçiyor — kesme işareti tırnak eşlemesini bozuyor olabilir");
+  assert(/şablon|yer-tutucu/i.test(r1.sebep), "yanlış sebep: " + r1.sebep);
+
+  const yeniKonu = "Subject: Tanıtım: Bağcılar'da 73 yoruma ulaşan sitenizde tek bulgu\n\ngövde";
+  const r2 = konuKancaKapisi(yeniKonu, [BULGU_D1], LEAD_D1);
+  assert(r2.gecer, "yeni D1 konusu reddedildi: " + r2.sebep);
 });
 
 await test("KONU · ölçüm de alıntı da yoksa konu serbest", () => {
@@ -1102,6 +1111,65 @@ await test("⭐ RET · İMZA BLOĞUNDAKİ bağlantı da QUERY biçimi", () => {
   assert(m, "imzada ret bağlantısı yok");
   assert(m[1].includes("?t="), "imzadaki bağlantı QUERY değil: " + m[1]);
   assert(!/\/ret\/[0-9a-f]{8}/.test(m[1]), "imzada PATH biçimi var: " + m[1]);
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// KONU · ŞABLON/YER-TUTUCU METNİ ALINTILANAMAZ
+// ═══════════════════════════════════════════════════════════════════════════
+
+await test("⭐ KONU · CANLI VAKA D1 · şablon metni konuda REDDEDİLİR", () => {
+  const r = konuKancaKapisi(
+    'Subject: Tanıtım: Başaran Saraciye\'nin sitesinde "Buraya Başlık Gelecek" 3 kez tekrarlanıyor\n\ngövde',
+    [BULGU_D1], LEAD_D1,
+  );
+  assert(!r.gecer, "şablon metni konu satırında GEÇTİ");
+  assert(/şablon|yer-tutucu/i.test(r.sebep), "sebep yanlış: " + r.sebep);
+  assert(/73/.test(r.sebep), "sebep veri çapası önermiyor");
+});
+
+await test("⭐ KONU · kullanıcının önerdiği veri çapalı konu GEÇER", () => {
+  const r = konuKancaKapisi(
+    "Subject: Tanıtım: Bağcılar'da 73 yoruma ulaşan sitenizde tek bulgu\n\ngövde",
+    [BULGU_D1], LEAD_D1,
+  );
+  assert(r.gecer, "hedef konu reddedildi: " + r.sebep);
+});
+
+await test("KONU · şablon aileleri yakalanır", () => {
+  for (const k of ['"Lorem ipsum dolor"', '"örnek metin buraya"', '"Buraya Başlık Gelecek"', '"XXXX"', '"Your text here"']) {
+    const r = konuKancaKapisi(`Subject: Tanıtım: sitenizde ${k} var\n\ngövde`, [BULGU_D1], LEAD_D1);
+    assert(!r.gecer, "kaçtı: " + k);
+  }
+});
+
+await test("KONU · ŞABLON OLMAYAN alıntı konuda serbest (yanlış pozitif)", () => {
+  const r = konuKancaKapisi(
+    'Subject: Tanıtım: 73 yorumla "Dünya Trendleri Burada" diyen sitenizde tek bulgu\n\ngövde',
+    [BULGU_D1], LEAD_D1,
+  );
+  assert(r.gecer, "gerçek slogan alıntısı şablon sanıldı: " + r.sebep);
+});
+
+await test("⭐ KONU · GÖVDEDEKİ şablon alıntısı ETKİLENMEZ (verbatim korunur)", () => {
+  const m = 'Subject: Tanıtım: Bağcılar\'da 73 yoruma ulaşan sitenizde tek bulgu\n\n' +
+            'Bağcılar\'da 4.8 puanla 73 yoruma ulaşmışsınız.\n\n' +
+            'Sitenizde "Buraya Başlık Gelecek" ifadesi 3 yerde birebir duruyor.\n\n' +
+            'Perşembe 11:00\'de 15 dakika uygun mu?';
+  assert(konuKancaKapisi(m, [BULGU_D1], LEAD_D1).gecer, "konu kapısı gövdeye takıldı");
+  assert(verbatimKapisi(m, [BULGU_D1]).gecer, "gövdedeki zorunlu alıntı bozuldu");
+});
+
+await test("⭐ KONU · zincir uçtan uca: D1'in YENİ konusu 16 kapıdan geçer", () => {
+  const r = draftKapilarindanGecir(
+    'Subject: Tanıtım: Bağcılar\'da 73 yoruma ulaşan sitenizde tek bulgu\n\n' +
+    'Bağcılar\'da 4.8 puanla 73 yoruma ulaşmışsınız.\n\n' +
+    'Sitenizde "Buraya Başlık Gelecek" ifadesi 3 yerde birebir duruyor — şablon metni doldurulmamış.\n\n' +
+    'Perşembe 11:00\'de 15 dakika uygun mu?',
+    { lead: LEAD_D1, findings: [BULGU_D1], auditRow: { findings: [BULGU_D1] },
+      acikKanallar: ["email"], markaAdi: "Recla" },
+  );
+  assert(r.gecer, "yeni D1 konusu kapıda kaldı: " + r.kapi + " — " + r.sebep);
 });
 
 const gecen = sonuc.filter((s) => s.ok).length;

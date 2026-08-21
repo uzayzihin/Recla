@@ -840,9 +840,35 @@ export function konuKancaKapisi(metin, findings, lead) {
     };
   }
 
+  // 2 — ŞABLON/YER-TUTUCU METNİ KONUDA ALINTILANAMAZ (kullanıcı kararı, 21 Ağu)
+  // Canlı vaka D1: konu satırı 'Sitenizde "Buraya Başlık Gelecek" 3 kez
+  // tekrarlanıyor' idi. İki ayrı zarar:
+  //   1) Alıcı kutusunda BİZİM şablonumuz bozuk sanılır — doldurulmamış yer
+  //      tutucu taşıyan bir konu satırı, gönderenin amatörlüğü gibi okunur.
+  //      Kanıt gövdede ikna eder, konuda kendimizi vurur.
+  //   2) Gövdenin GÜÇ-ÖNCE sırasını deler: mesaj "önce gücü teslim et, sonra
+  //      tek arıza" diye kuruluyor; konu arızayla açınca sıra daha okunmadan
+  //      bozulmuş oluyor.
+  // ⚠️ GÖVDEDEKİ alıntı serbesttir ve ZORUNLUDUR (verbatimKapisi) — kural
+  // yalnız konu satırı içindir.
+  // ⚠️ TIRNAK EŞLEMESİ KULLANILMAZ (testte yakalandı): Türkçede kesme
+  // işareti iyelik ekinde sürekli geçiyor ("Saraciye'nin"), tırnak sanılınca
+  // eşleme kayıyor ve asıl şablon metni HİÇ yakalanmıyordu. \b hatasının
+  // tırnak sürümü. Çözüm: eşleme yok — konu satırının TAMAMI taranır.
+  // Zaten tırnaksız yazılmış bir şablon metni de aynı derecede zararlı.
+  const sablonIzi = /buraya\s+\S+\s+gelecek|(?:başlık|metin|yazı|görsel)\s+gelecek|lorem ipsum|dummy text|örnek\s+(?:metin|başlık)|placeholder|title here|(?:your|sample)\s+text|text here|x{3,}/i;
+  const sablonlu = sablonIzi.exec(konu);
+  if (sablonlu) {
+    return {
+      gecer: false,
+      konu: konuTam,
+      sebep: `Konu satırında şablon/yer-tutucu metni var: "${sablonlu[0]}". Bu, alıcının kutusunda BİZİM şablonumuz bozukmuş gibi okunur — kanıt gövdede ikna eder, konuda kendimizi vurur. Ayrıca konu arızayla açılınca gövdenin "önce güç, sonra tek arıza" sırası daha mesaj açılmadan bozulur. Konuyu VERİ ÇAPASIYLA kur, örn: "Bağcılar'da 73 yoruma ulaşan sitenizde tek bulgu". Gövdedeki birebir alıntıya DOKUNMA — o kalacak.`,
+    };
+  }
+
   const alinti = verbatimAlinti((findings ?? [])[0]);
 
-  // 2 — ALINTI YOKSA kanca ÖLÇÜLEN VERİDEN kurulur, slogandan değil
+  // 3 — ALINTI YOKSA kanca ÖLÇÜLEN VERİDEN kurulur, slogandan değil
   if (!alinti) {
     const olcum = [lead?.raw?.userRatingCount, lead?.raw?.rating]
       .map(Number).filter((n) => Number.isFinite(n) && n >= 3);
@@ -859,6 +885,14 @@ export function konuKancaKapisi(metin, findings, lead) {
     return { gecer: true, sebep: "konu kancası veriden", konu: konuTam };
   }
 
+  // ⚠️ KURAL DARALTILDI (21 Ağu). Eskiden konu satırında lead'in yorum
+  // sayısı/puanı GEÇMESİ bile reddediliyordu. Ama kullanıcının yeni hedef
+  // konusu tam da bunu yapıyor ve doğru: "Bağcılar'da 73 yoruma ulaşan
+  // sitenizde tek bulgu". Asıl zarar rakam ile bulgunun YAN YANA GELMESİ
+  // değil, aralarında NEDENSELLİK kurulmasıydı — canlı vaka:
+  // "73 yorumun ALTINDA GİZLİ bir sorun var". Yorumlar bir arızayı gizlemez;
+  // bu bağ uydurmadır. Artık yalnız o iddia reddediliyor.
+  const GIZLEME = /gizli|saklı|gizlen|maskel|örtbas|ardında|altında yat/i;
   const raw = lead?.raw ?? {};
   const carpisan = [];
   for (const [n, ad] of [[raw.userRatingCount, "yorum sayısı"], [raw.rating, "puan"]]) {
@@ -868,11 +902,11 @@ export function konuKancaKapisi(metin, findings, lead) {
       carpisan.push(`${s} (${ad})`);
     }
   }
-  if (carpisan.length) {
+  if (carpisan.length && GIZLEME.test(konu)) {
     return {
       gecer: false,
       konu: konuTam,
-      sebep: `Konu satırı iki alakasız olguyu birleştiriyor: Google verisi ${carpisan.join(", ")} ile sitedeki bulgu. Yorum sayısı bir site arızasını "gizlemez" — bu bağ kurulmaz. Birebir alıntı varken kanca ALINTININ KENDİSİ olsun, örn: Sitenizde "${alinti}" yazıyor — 3 yerde`,
+      sebep: `Konu satırı Google verisi (${carpisan.join(", ")}) ile sitedeki bulgu arasında NEDENSELLİK kuruyor: yorumların arızayı "gizlediğini" ima ediyor. Yorumlar bir site arızasını gizlemez — bu bağ uydurmadır. Rakamı kullanman serbest, hatta istenir; sadece bulguyu ona BAĞLAMA. Doğru desen: "Bağcılar'da ${carpisan[0].split(" ")[0]} yoruma ulaşan sitenizde tek bulgu"`,
     };
   }
   return { gecer: true, sebep: "konu kancası temiz", konu: konuTam };

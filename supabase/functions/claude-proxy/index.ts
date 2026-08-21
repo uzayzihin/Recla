@@ -484,24 +484,82 @@ function planAllowsChannel(plan: string | undefined, channel: string): boolean {
 // the same client credentials Supabase Auth's Google provider already uses.
 // Returns null if secrets are missing, refresh_token is missing, or Google
 // rejects the request (refresh tokens can be revoked).
-async function refreshGoogleAccessToken(refreshToken: string | null | undefined): Promise<string | null> {
-  if (!refreshToken) return null;
+// ⚠️ SESSİZ NULL DÜZELTMESİ (21 Ağu). Eski hâli DÖRT ayrı arızada da
+// `null` dönüyordu: refresh_token yok · istemci sırları yok · Google
+// reddetti · yanıtta access_token yok. Dördü de kullanıcıya aynı
+// "Ayarlar'dan tekrar bağlayın" mesajını veriyordu, yani hangisi olduğu
+// ölçülemiyordu. Canlı vaka: Gmail 52 gündür ölüydü ve sebebi (invalid_grant
+// mı invalid_client mi) ancak hipotezle tahmin edilebildi — biri "yeniden
+// bağlan" ile çözülür, diğeri çözülmez.
+// Deponun kendi ilkesi: ölçüm aracının bir de "ölçemedim" durumu vardır.
+// Artık sebep hem loga hem çağırana dönüyor. `sebep` alanı Google'ın kendi
+// error kodudur; refresh_token/secret DEĞERLERİ asla loglanmaz.
+type GoogleYenilemeSonuc = { token: string | null; sebep: string };
+
+async function refreshGoogleAccessTokenDetayli(
+  refreshToken: string | null | undefined,
+): Promise<GoogleYenilemeSonuc> {
+  if (!refreshToken) {
+    return { token: null, sebep: "refresh_token yok — kanal hiç offline yetki almamış" };
+  }
   const clientId = Deno.env.get("GOOGLE_OAUTH_CLIENT_ID");
   const clientSecret = Deno.env.get("GOOGLE_OAUTH_CLIENT_SECRET");
-  if (!clientId || !clientSecret) return null;
-  const resp = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      client_id: clientId,
-      client_secret: clientSecret,
-      refresh_token: refreshToken,
-      grant_type: "refresh_token",
-    }),
-  });
-  if (!resp.ok) return null;
-  const data = await resp.json();
-  return data?.access_token ?? null;
+  if (!clientId || !clientSecret) {
+    const eksik = [!clientId && "GOOGLE_OAUTH_CLIENT_ID", !clientSecret && "GOOGLE_OAUTH_CLIENT_SECRET"]
+      .filter(Boolean).join(" + ");
+    return { token: null, sebep: `sunucu yapılandırması eksik: ${eksik} tanımlı değil` };
+  }
+  let resp: Response;
+  try {
+    resp = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: clientId,
+        client_secret: clientSecret,
+        refresh_token: refreshToken,
+        grant_type: "refresh_token",
+      }),
+    });
+  } catch (e) {
+    return { token: null, sebep: `Google'a ulaşılamadı: ${String((e as Error)?.message ?? e).slice(0, 120)}` };
+  }
+  const govde = await resp.text();
+  if (!resp.ok) {
+    let kod = "", aciklama = "";
+    try {
+      const j = JSON.parse(govde);
+      kod = String(j.error ?? "");
+      aciklama = String(j.error_description ?? "");
+    } catch { /* JSON değilse ham gövdeyi kırpıp kullan */ }
+    // İki arızanın ayrımı — çözümleri FARKLI:
+    //   invalid_grant  → refresh token ölü/iptal (Testing modunda 7 günde
+    //                    sönüyor). Çözüm: kullanıcı yeniden bağlanır.
+    //   invalid_client → istemci kimliği/sırrı yanlış ya da silinmiş.
+    //                    Çözüm: yeniden bağlanmak İŞE YARAMAZ; önce
+    //                    GOOGLE_OAUTH_CLIENT_ID/SECRET düzeltilmeli.
+    const insan = kod === "invalid_grant"
+      ? "yetki iptal olmuş ya da süresi dolmuş (Testing modundaki uygulamalarda refresh token 7 günde söner) — Ayarlar'dan yeniden bağlanmak çözer"
+      : kod === "invalid_client"
+      ? "OAuth istemci kimliği/sırrı Google'da geçersiz — YENİDEN BAĞLANMAK ÇÖZMEZ, önce GOOGLE_OAUTH_CLIENT_ID/SECRET güncellenmeli"
+      : `Google reddetti (HTTP ${resp.status})`;
+    const sebep = `${kod || "bilinmeyen"}: ${insan}${aciklama ? ` · Google: ${aciklama.slice(0, 160)}` : ""}`;
+    console.error(`[gmail-refresh] BAŞARISIZ · ${sebep}`);
+    return { token: null, sebep };
+  }
+  let data: any = null;
+  try { data = JSON.parse(govde); } catch { /* ignore */ }
+  if (!data?.access_token) {
+    const sebep = "Google 200 döndü ama yanıtta access_token yok";
+    console.error(`[gmail-refresh] BAŞARISIZ · ${sebep}`);
+    return { token: null, sebep };
+  }
+  return { token: data.access_token, sebep: "yenilendi" };
+}
+
+/** Geriye dönük sarmalayıcı — sebebi umursamayan çağrı yerleri için. */
+async function refreshGoogleAccessToken(refreshToken: string | null | undefined): Promise<string | null> {
+  return (await refreshGoogleAccessTokenDetayli(refreshToken)).token;
 }
 
 // Meta Graph API ile Instagram Business hesabından DM gönder.
@@ -2556,7 +2614,9 @@ Denetim bloğunda "BİREBİR ALINTI" satırı varsa, o ifadeyi bulgu cümlende T
 ✗ "sitenizde aynı metin 3 kez tekrarlanıyor" (genelleme — silinmiş kanıt)
 ✓ Sitenizde "Buraya Başlık Gelecek" ifadesi 3 yerde duruyor (alıntı — 10 saniyede doğrulanabilir, kopyalanamaz)
 ⛔ KONUM UYDURMA YASAK: arızanın sayfanın NERESİNDE olduğunu ancak denetim kaydı söylerse yazabilirsin. Kayıtta yoksa "ürün açıklamalarında", "ana sayfanızda", "menüde", "footer'da" gibi bir yer YAZMA. Kodda reddedilir.
-⭐ KONU SATIRI KANCASI: birebir alıntı varsa konu satırının kancası ALINTININ KENDİSİ olsun — örn: Sitenizde "Buraya Başlık Gelecek" yazıyor — 3 yerde
+⛔ KONU SATIRINDA ŞABLON/YER-TUTUCU METNİ ALINTILAMA. Bulgu doldurulmamış bir şablon metniyse ("Buraya Başlık Gelecek", "Lorem ipsum", "örnek metin", "XXX" sınıfı), o ifadeyi KONU SATIRINA koyma. İki zararı var: (1) alıcının kutusunda BİZİM şablonumuz bozukmuş gibi okunur — kanıt gövdede ikna eder, konuda kendimizi vurur; (2) konu arızayla açılınca gövdenin "önce güç, sonra tek arıza" sırası mesaj daha açılmadan bozulur.
+⭐ KONU SATIRI KANCASI = VERİ ÇAPASI. Lead'in ölçülen verisiyle kur: "Bağcılar'da 73 yoruma ulaşan sitenizde tek bulgu" · "121 yorumla 4.9 puan — kurumsal alıcılara ulaşıyor mu". Bulgu varlığını ima et, içeriğini konuda açma.
+⚠️ GÖVDEDEKİ birebir alıntı ZORUNLUDUR ve değişmez — bu kural yalnız konu satırı içindir.
 ⛔ Konu satırında İKİ ALAKASIZ OLGUYU BİRLEŞTİRME. Lead'in Google yorum sayısı/puanı ile sitedeki bulgu arasında bağ KURMA — yorumlar bir site arızasını "gizlemez". ✗ "73 yorumun altında gizli bir sorun var". Kodda reddedilir.
 
 ━━ ⭐ TEK BULGU KURALI (soğuk ilk temas) ━━
@@ -4551,22 +4611,23 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
     );
 
     let resp = await sendOnce(accessToken);
-    let refreshFailed = false;
+    let yenilemeSebebi = "";
     if (resp.status === 401) {
-      const refreshed = await refreshGoogleAccessToken(cred.refresh_token ?? null);
-      if (refreshed) {
-        accessToken = refreshed;
-        cred = { ...cred, access_token: refreshed, refreshed_at: new Date().toISOString() };
+      const y = await refreshGoogleAccessTokenDetayli(cred.refresh_token ?? null);
+      if (y.token) {
+        accessToken = y.token;
+        cred = { ...cred, access_token: y.token, refreshed_at: new Date().toISOString() };
         await admin.from("channels").update({ credentials: cred }).eq("id", channel.id);
-        resp = await sendOnce(refreshed);
+        resp = await sendOnce(y.token);
       } else {
-        refreshFailed = true;
+        // Sebep artık taşınıyor: "tekrar bağlayın" kimi arızada yanlış tavsiye.
+        yenilemeSebebi = y.sebep;
       }
     }
     if (!resp.ok) {
       const txt = await resp.text();
-      const errMsg = refreshFailed
-        ? `Gmail token süresi dolmuş — Ayarlar'dan tekrar bağlayın`
+      const errMsg = yenilemeSebebi
+        ? `Gmail yetkisi yenilenemedi — ${yenilemeSebebi}`
         : `Gmail ${resp.status}: ${txt.slice(0, 120)}`;
       errors.push(`${lead.business_name}: ${errMsg}`);
       // KRİTİK: UI 'sent' yalanı görmesin → message.status='failed' + error logla
