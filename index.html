@@ -4766,6 +4766,80 @@ function rcRobotSecimHtml(){
    localStorage kullanıyor — onun izinden gidiyoruz.
    TTL var: üç gün önce yazılmış bir cümle bugün arama başlatmasın.
    ═══════════════════════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════════════
+   TÜRKÇE METİN EŞLEŞTİRME — ortak yardımcılar
+   ---------------------------------------------------------------------------
+   Kural (CLAUDE.md §1): Türkçe sözcük ararken \b KULLANILMAZ.
+   İki sebep, ikisi de sessiz hataya yol açar:
+
+     (a) \b ASCII sözcük sınırıdır. ç ğ ı ö ş ü sözcük karakteri sayılmaz,
+         bu yüzden /\bçıkar\b/ hiçbir zaman eşleşmez — patlamaz, sadece
+         hep false döner.
+     (b) Türkçe sondan eklemelidir; aranan şey sözcüğün tamamı değil
+         GÖVDESİDİR: yaz → yazar/yazsın/yazalım.
+
+   Üstüne ünsüz yumuşaması var: ek alınca son ünsüz değişir
+   (taslak → taslağı, kitap → kitabı). Gövde araması bunu kendisi
+   halleder; elle yazılan kalıp halletmez ve kullanıcıyı görmez.
+
+   Bu yardımcılar rcYazmaNiyeti'nden çıkarıldı: aynı kalıbın dördüncü kez
+   elle yazılmaması için. Yeni bir Türkçe eşleştirme gerekirse buradan
+   geçir, yeni regex yazma.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Türkçe yerelinde küçültme. Neden gerekli: "İ".toLowerCase() → "i̇"
+   (birleşen noktalı i) ve bu "i" ile EŞLEŞMEZ. */
+function rcTrKucuk(metin){
+  return String(metin ?? '').toLocaleLowerCase('tr');
+}
+
+/* Gövdeyi regex kaynağına çevirir ve son ünsüzü yumuşatır.
+   taslak → tasla[kğ] · kitap → kita[pb] · yaz → yaz (z yumuşamaz)
+   Kısa gövdeler (<4) yumuşatılmaz: "at" → "a[dt]" olsaydı "ad"ı da yakalardı. */
+const RC_TR_YUMUSAMA = { 'k':'[kğ]', 'p':'[pb]', 't':'[dt]', 'ç':'[çc]' };
+function rcTrGovde(kelime){
+  const g = rcTrKucuk(kelime);
+  const kacir = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (g.length < 4) return kacir(g);
+  const son = g.slice(-1);
+  return RC_TR_YUMUSAMA[son]
+    ? kacir(g.slice(0, -1)) + RC_TR_YUMUSAMA[son]
+    : kacir(g);
+}
+
+/* Metin, verilen gövdelerden herhangi birini içeriyor mu.
+   Liste elemanı RegExp ise olduğu gibi kullanılır — ASCII sözcüklerde
+   (\bat\b, \bdm\b) \b serbesttir, kural yalnız Türkçe harfliler için. */
+const _rcTrOnbellek = new Map();
+function rcTrIcerir(metin, govdeler){
+  const t = rcTrKucuk(metin);
+  if (!t) return false;
+  for (const g of (govdeler || [])) {
+    if (g instanceof RegExp) { if (g.test(t)) return true; continue; }
+    let re = _rcTrOnbellek.get(g);
+    if (!re) { re = new RegExp(rcTrGovde(g)); _rcTrOnbellek.set(g, re); }
+    if (re.test(t)) return true;
+  }
+  return false;
+}
+
+/* İki katmanlı niyet eşleştirici.
+     kesin — tek başına yeterli işaretler
+     nesne + fiil — ikisi BİRLİKTE geçerse niyet var sayılır
+   Şüphede kalınca false döner: yanlış yere konan bir kapı, hiç konmamış
+   kapıdan daha çok zarar verir. */
+function rcTrNiyet(metin, { kesin = [], nesne = [], fiil = [] } = {}){
+  const t = rcTrKucuk(metin);
+  if (!t) return false;
+  if (kesin.length && rcTrIcerir(t, kesin)) return true;
+  if (!nesne.length || !fiil.length) return false;
+  return rcTrIcerir(t, nesne) && rcTrIcerir(t, fiil);
+}
+window.rcTrKucuk = rcTrKucuk;
+window.rcTrGovde = rcTrGovde;
+window.rcTrIcerir = rcTrIcerir;
+window.rcTrNiyet = rcTrNiyet;
+
 const RC_ILKIS_KEY = 'recla.ilk_is';
 const RC_ILKIS_TTL = 24 * 60 * 60 * 1000; // 24 saat
 function rcIlkIsYaz(metin){
@@ -4859,36 +4933,31 @@ function rcSatisDnaBos(){
   return !usp || String(usp).trim().length < 8;
 }
 /* Yazma niyeti — arama niyetinden ayırt edilir. "lead ara" DNA istemez,
-   "mail at" ister. Şüphede kalırsak SORMUYORUZ: yanlış yere konan bir
-   kapı, hiç konmamış kapıdan daha çok zarar verir.
+   "mail at" ister.
 
-   İKİ HATA DÜZELTİLDİ (canlıda yakalandı):
+   Eşleştirme rcTrNiyet'e devredildi (CLAUDE.md §1): Türkçe gövdeler
+   \b ile değil ÖN EK olarak aranır ve ünsüz yumuşaması otomatiktir.
+   Burada artık yalnızca SÖZLÜK duruyor — kalıp mantığı yardımcıda.
 
-   1) ÜNSÜZ YUMUŞAMASI. Kalıp yalnız "taslak" arıyordu; Türkçede ek
-      alınca k→ğ oluyor: "taslak" → "tasla**ğ**ı". Ürünün KENDİ ürettiği
-      komut ("En sıcak 5 lead'e email tasla**ğ**ı çıkar") bu yüzden
-      eşleşmiyordu — DNA formu hiç açılmıyor, mail DNA'sız yazılıyordu.
-      Yani kapının önlemek için var olduğu şey tam olarak oluyordu.
+   Bu fonksiyon iki kez kırıldı, ikisi de sessizdi:
+     · "taslak" arıyordu, kullanıcı "taslağı" yazıyordu (k→ğ)
+     · /\bçıkar\b/ hiç eşleşmiyordu (\b Türkçe harfte sınır kurmaz)
+   Sonuç: satış DNA formu açılmıyor, mail DNA'sız yazılıyordu — kapının
+   önlemek için var olduğu şey tam olarak oluyordu.
 
-   2) \b TÜRKÇE HARFLERDE ÇALIŞMAZ. \b ASCII sözcük sınırıdır; "çıkar"
-      sözcüğünün başındaki ç sözcük karakteri sayılmaz, bu yüzden
-      /\bçıkar\b/ hiç eşleşmiyordu. Ayrıca "salt arama" muafiyeti
-      fazla açtı: "lead" ve "çıkar" aynı cümlede geçen her yazma
-      isteğini yutuyordu. Muafiyet kaldırıldı — yazma işareti YOKSA
-      zaten false dönüyor, ayrı bir muafiyete gerek yok.
-
-   Türkçe ek almış gövdeleri kelime sınırıyla değil ÖN EK olarak
-   arıyoruz: "yaz" → yazar/yazsın/yazalım hepsini yakalar. */
+   Şüphede kalırsak SORMUYORUZ: yanlış yere konan bir kapı, hiç konmamış
+   kapıdan daha çok zarar verir. */
+const RC_YAZMA_SOZLUK = {
+  // Tek başına yeterli — bunlardan biri geçiyorsa niyet yazmaktır.
+  kesin: ['taslak', 'draft', 'batch', /onaya\s+(bırak|düş|gönder|ver)/, /onay\s+kuyru/],
+  // Aşağıdaki ikisi BİRLİKTE geçmeli.
+  nesne: ['mail', /e-?posta/, 'mesaj', 'ileti', 'kampanya', 'yanıt', 'cevap', /\bdm\b/],
+  fiil:  ['yaz', 'çıkar', 'hazırla', 'gönder', /\bat\b/, /\batalım\b/],
+};
 function rcYazmaNiyeti(metin){
-  const t = String(metin || '').toLocaleLowerCase('tr');
-  if (!t) return false;
-  // 1) Tek başına yeterli işaretler
-  if (/(tasla[kğ]|draft|batch|onaya\s+(bırak|düş|gönder|ver)|onay\s+kuyru)/.test(t)) return true;
-  // 2) Yazma nesnesi + yazma fiili birlikte
-  const nesne = /(mail|e-?posta|mesaj|ileti|kampanya|yanıt|cevap|\bdm\b)/.test(t);
-  const fiil  = /(yaz|\bat\b|\batalım\b|çıkar|hazırla|gönder)/.test(t);
-  return nesne && fiil;
+  return rcTrNiyet(metin, RC_YAZMA_SOZLUK);
 }
+
 function rcSatisDnaMiniForm(devam){
   const eskiSheet = document.getElementById('rc-drawer-sheet');
   if (eskiSheet) eskiSheet.remove();
