@@ -8,4 +8,20 @@ Allow: /
 Disallow: /ret
 Disallow: /ret/
 
+# Uygulama içi ekranlar. SPA geri düşüşü açıldıktan sonra bu yolların
+# HEPSİ 200 + index.html döndürüyor; içerikleri aynı olduğu için taranırsa
+# yinelenen içerik üretirler. Girişsiz zaten veri göstermiyorlar
+# (rcGirisKapisi), yani taranmalarının hiçbir faydası yok.
+Disallow: /onay
+Disallow: /musteriler
+Disallow: /raporlar
+Disallow: /sistemler
+Disallow: /whatsapp
+Disallow: /yardim
+Disallow: /ayarlar
+Disallow: /admin
+Disallow: /reader-claud
+Disallow: /plan
+Disallow: /auth
+
 Sitemap: https://recla.app/sitemap.xml
