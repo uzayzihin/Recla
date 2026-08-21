@@ -462,8 +462,14 @@ input{outline:none}
 
 /* ---------- App shell ---------- */
 #app{
+  /* overflow:clip — #app'in KAYDIRILABİLİR OLMASINI engeller.
+     overflow:hidden bir kaydırma kabı YARATIR: scrollTop programatik
+     olarak (scrollIntoView, focus, anchor) değiştirilebilir ve tüm
+     uygulama kabuğu kayar. Bu tam olarak yaşandı — 346px ölü boşluk.
+     clip kap yaratmaz, scrollTop hiç mümkün olmaz. Anlamayan tarayıcı
+     bir önceki overflow:hidden'da kalır (aynı kırpma, eski davranış). */
   position:relative;width:100%;height:100%;
-  background:var(--bg);overflow:hidden;
+  background:var(--bg);overflow:hidden;overflow:clip;
   display:flex;flex-direction:column;
 }
 
@@ -922,11 +928,20 @@ input{outline:none}
    kesti, gönderim engeline dönüştü.
    Markup silinemez: `const sheet = document.getElementById("sheet")` ve
    sheetBackdrop.addEventListener modül düzeyinde çalışıyor; eleman
-   yoksa script bloğu yükte patlar. Bu yüzden görünürlük ve tıklama
-   kapalıyken kesiliyor, DOM'a dokunulmuyor.
+   yoksa script bloğu yükte patlar. Bu yüzden DOM'a dokunulmuyor,
+   eleman CSS ile kapatılıyor.
+
+   ⚠️ İLK DENEMEDE visibility:hidden KULLANILDI VE YETMEDİ.
+   visibility:hidden boyamayı ve tıklamayı keser ama elemanı DÜZENDEN
+   ÇIKARMAZ: .sheet position:absolute + bottom:0 + translateY(110%)
+   olduğu için #app'in KAYDIRILABİLİR TAŞMA ALANINI 346px büyütmeye
+   devam etti (scrollHeight 1434 / clientHeight 1088). Sonra herhangi
+   bir scrollIntoView #app'i o 346px'e kaydırdı ve tüm uygulama kabuğu
+   yukarı kaydı — composer ekranın ortasında, altı bomboş.
+   display:none taşmayı da sıfırlar; ölçüldü: scrollHeight === clientHeight.
    Ölü katalog akışının tamamen sökülmesi ayrı bir temizlik işi. */
-.sheet:not(.is-open){pointer-events:none;visibility:hidden}
-.sheet-backdrop:not(.is-open){visibility:hidden}
+.sheet:not(.is-open){display:none}
+.sheet-backdrop:not(.is-open){display:none}
 .sheet__grab{
   width:36px;height:4px;border-radius:2px;background:var(--hairline-2);
   margin:0 auto 16px;
@@ -3769,7 +3784,7 @@ function rcIlkAramayiKur(){
     try {
       inp.focus({ preventScroll: true });
       inp.setSelectionRange(inp.value.length, inp.value.length);
-      inp.scrollIntoView({ behavior: "smooth", block: "center" });
+      inp.scrollIntoView({ block: "nearest" });
     } catch (_) {}
   });
   rcIlkIsTemizle(); // tek sefer — ikinci girişte tekrar dolmasın
@@ -8712,7 +8727,7 @@ async function showSystemsSheet(){
       const composer = document.getElementById('composerInput');
       if (composer) {
         composer.focus();
-        composer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        composer.scrollIntoView({ block: 'nearest' });
       }
     });
   });
@@ -10909,7 +10924,7 @@ async function showRobotsSheet(){
       const composer = document.getElementById('composerInput');
       if (composer) {
         composer.focus();
-        composer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        composer.scrollIntoView({ block: 'nearest' });
       }
     });
   });
@@ -12430,7 +12445,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                       // Enter'a basmasın diye.
                       composer.value = icpSnippet2 ? `${icpSnippet2} segmentinde 10 yeni lead ara` : 'Yeni lead ara';
                       composer.focus();
-                      composer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      composer.scrollIntoView({ block: 'nearest' });
                       const frm1 = document.getElementById('rc-comp');
                       setTimeout(() => frm1?.dispatchEvent(new Event('submit', { cancelable: true })), 80);
                     } else if (step === 'batch') {
@@ -12438,7 +12453,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                       // ANINDA batch hazırlamaya başlasın, Yusuf onay kuyruğunu görsün.
                       composer.value = "En sıcak 5 lead'e email taslağı çıkar, onaya bırak.";
                       composer.focus();
-                      composer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      composer.scrollIntoView({ block: 'nearest' });
                       const frm2 = document.getElementById('rc-comp');
                       setTimeout(() => frm2?.dispatchEvent(new Event('submit', { cancelable: true })), 80);
                     }
@@ -12482,7 +12497,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                     composer.value = p.text;
                     composer.focus();
                     composer.dispatchEvent(new Event('input', { bubbles: true }));
-                    composer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    composer.scrollIntoView({ block: 'nearest' });
                   });
                 });
               }
