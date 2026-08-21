@@ -8822,6 +8822,36 @@ async function showWaLinkSheet(){
       return;
     }
 
+    // ── ÖZELLİK AÇIK MI ─────────────────────────────────────────────────
+    // Sunucu RECLA_WA_NUMBER ayarlı değilse yer tutucuya düşüyor:
+    //   const reclaWaNumber = Deno.env.get("RECLA_WA_NUMBER") || "+90XXXXXXXXX";
+    // O hâlde ekranda üç adımlık bir sihirbaz gösteriliyordu ve İKİNCİ ADIM
+    // ÖLÜYDÜ: yapıştırılacak numara "+90XXXXXXXXX", "WhatsApp'ta aç" düğmesi
+    // de wa.me/90 adresine gidiyordu (rakam olmayanlar silinince "90" kalıyor).
+    // Kullanıcı kodu kopyalıyor, gönderecek yer bulamıyor, kod 10 dakika
+    // boşuna sayıyor.
+    // Numara sunucu tarafında; buradan dolduramayız. Yapabileceğimiz tek
+    // dürüst şey: çalışmayan bir akışı çalışıyormuş gibi göstermemek.
+    const waNumaraHam = String(codeInfo.recla_wa_number || '');
+    const waRakam = waNumaraHam.replace(/\D/g, '');
+    const waHazir = waRakam.length >= 10 && !/[Xx]{2,}/.test(waNumaraHam);
+    if (!waHazir) {
+      body.innerHTML = `
+        <div class="rc-wa__yakinda">
+          <div class="rc-wa__yakinda-baslik">WhatsApp bağlantısı henüz açık değil</div>
+          <p class="rc-wa__yakinda-ozet">Bu ekran açıldığında Recla'ya <b>telefonundan</b> yazabileceksin —
+          uygulamayı açmadan, WhatsApp'tan.</p>
+          <ul class="rc-wa__yakinda-liste">
+            <li><b>"kaç lead var?"</b> · sayıyı yazar</li>
+            <li><b>"bekleyenleri göster"</b> · onay bekleyenleri getirir</li>
+            <li><b>"son raporu özetle"</b> · günün özetini çıkarır</li>
+          </ul>
+          <p class="rc-wa__yakinda-not">Açıldığında burada haber vereceğiz. O zamana kadar aynı işleri
+          uygulamadan yapabilirsin.</p>
+        </div>`;
+      return;
+    }
+
     const linked = codeInfo.already_linked && codeInfo.linked_phone;
     body.innerHTML = `
       <div class="rc-set__hint" style="margin-bottom:12px">Reader Claud'la PWA dışından, telefonundan WhatsApp üzerinden konuş. Ana ekrandan ikona dokunmadan, WhatsApp'tan tek tuşla "kaç lead var?", "son raporu özetle", "bekleyenleri göster" yazabilirsin.</div>
@@ -14116,6 +14146,13 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 .rc-teknik{margin:26px 0 4px;padding-top:16px;border-top:1px solid var(--hairline-2);display:flex;flex-direction:column;gap:5px;text-align:center}
 .rc-teknik__gz{font:600 10px/1 'Inter',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);opacity:.75}
 .rc-teknik__satir{font-size:11.5px;line-height:1.5;color:var(--muted);opacity:.75}
+/* WhatsApp — ozellik acik degilken durust durum */
+.rc-wa__yakinda{padding:6px 2px}
+.rc-wa__yakinda-baslik{font-family:'Fraunces',Georgia,serif;font-size:18px;font-weight:600;color:var(--ink);margin-bottom:10px;letter-spacing:-.01em}
+.rc-wa__yakinda-ozet{margin:0 0 14px;font-size:14px;line-height:1.55;color:var(--ink)}
+.rc-wa__yakinda-liste{margin:0 0 14px;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.rc-wa__yakinda-liste li{padding:11px 13px;border-radius:11px;background:var(--surface);border:1px solid var(--hairline-2);font-size:13.5px;line-height:1.45;color:var(--ink)}
+.rc-wa__yakinda-not{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.rc-bas__giris,.rc-bas__kart{transition:none}}
 
 
