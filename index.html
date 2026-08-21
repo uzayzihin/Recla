@@ -5343,6 +5343,32 @@ function rcBaslangicKarti(){
   });
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   SOHBET HENÜZ BAŞLAMADI MI
+   ---------------------------------------------------------------------------
+   Ana ekranın karşılama bölgesi (selam · huni çubukları · Durum şeridi ·
+   onboarding checklist · Gmail bannerı · hızlı senaryolar · sandbox bandı —
+   toplam ~800 satır) `#rc-stream` BOŞ olma şartına bağlıydı:
+
+       if (stream && stream.children.length === 0 && composer) { ... }
+
+   Ama hemen üstünde rcBaslangicKarti() çalışıyor ve akışa `.rc-bas` kartını
+   EKLİYOR. Yani şart hiçbir zaman sağlanmıyordu; bölge canlıda HİÇ
+   basılmadı. Üstelik aşağıdaki MutationObserver akış her değiştiğinde kartı
+   geri koyuyor, dolayısıyla "önce temizle" tarzı bir çözüm de tutmazdı.
+
+   Doğru soru "akış boş mu" değil, "KULLANICI HENÜZ KONUŞMADI MI". Başlangıç
+   kartı bir sohbet mesajı değil, bir karşılama öğesi — sayılmamalı.
+   ═══════════════════════════════════════════════════════════════════════════ */
+const RC_KARSILAMA_SINIFLARI = ['rc-bas', 'rc-welcome', 'rc-onbintro', 'rc-onb-intro',
+                                'rc-draft-chip', 'rc-checklist', 'rc-mailgate', 'rc-sandbox-banner'];
+function rcSohbetBaslamadiMi(akis){
+  if (!akis) return false;
+  return ![...akis.children].some(e =>
+    !RC_KARSILAMA_SINIFLARI.some(c => e.classList.contains(c)));
+}
+window.rcSohbetBaslamadiMi = rcSohbetBaslamadiMi;
+
 // Akış değişince kartı tazele — mesaj gelince kendiliğinden kalkar.
 (function rcBaslangicBagla(){
   const kur = () => {
@@ -12038,7 +12064,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         const meta = owner.meta || {};
         if (meta.draft_plan && meta.draft_session_id && !owner.icp) {
           const stream = document.getElementById('rc-stream');
-          if (stream && stream.children.length === 0) {
+          if (stream && rcSohbetBaslamadiMi(stream)) {
             const chip = document.createElement('button');
             chip.type = 'button';
             chip.className = 'rc-draft-chip';
@@ -12132,7 +12158,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             // Kullanıcı ilk kez: setup yapılmamış, in-flight yok, draft_plan yok.
             // Hero altında "ben Recla, sen kullanıcı" karşılama göster.
             const stream2 = document.getElementById('rc-stream');
-            if (stream2 && stream2.children.length === 0) {
+            if (stream2 && rcSohbetBaslamadiMi(stream2)) {
               // İŞ 2/4 — kullanıcı ana sayfada işini zaten yazdıysa AYNI ŞEY
               // İKİNCİ KEZ SORULMAZ. Cevabı elimizde: karşılama, soru yerine
               // teyit olur ve komut composer'da hazır bekler.
@@ -12171,7 +12197,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
           // composer'ı doldurur, kullanıcı Enter'a basana kadar Opus call yok.
           const stream = document.getElementById('rc-stream');
           const composer = document.getElementById('composerInput');
-          if (stream && stream.children.length === 0 && composer) {
+          if (stream && rcSohbetBaslamadiMi(stream) && composer) {
             // Plan henüz onaylanmamış (owner.icp boş) — welcome bubble
             // yerine onboarding intro card. Kullanıcının ne yapması gerektiği
             // tek karta indirgenir.
@@ -12970,7 +12996,13 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             }
           }
         }
-      } catch (_) {}
+      } catch (e) {
+            // Karşılama bölgesi ~800 satır ve uzun süre HİÇ koşmadı (kapısı
+            // kapalıydı). Sessiz yutmak, canlandırdıktan sonra içindeki bir
+            // arızayı görünmez yapardı — bölge yine basılmaz, sebebi de
+            // bilinmezdi. Uygulamayı bloklamıyoruz ama izi bırakıyoruz.
+            console.warn('[recla] karşılama bölgesi basılamadı:', e);
+          }
       $('rc-live').hidden = false;
       // Approvals badge — initial fetch + realtime subscribe so the
       // drawer pill updates the moment Recla drops a new batch into the
