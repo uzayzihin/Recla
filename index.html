@@ -12454,6 +12454,16 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 
             // Bu hafta sayılar — welcome bubble'da dynamic özet.
             // best-effort, hata olursa rakamlar atlanır.
+            // ⚠️ Bu üç değişken (teamHtml · paceHtml · reachChipHtml) daha
+            // aşağıda, iç bloklarda `let` ile tanımlanmıştı; welcome.innerHTML
+            // şablonu ise DIŞ kapsamda. Blok kapsamı yüzünden şablon
+            // çalıştığında "reachChipHtml is not defined" fırlatıyor ve
+            // KARŞILAMA BÖLGESİNİN TAMAMI düşüyordu. Bölgenin kapısı kapalı
+            // olduğu için (madde 4 adım 1) bu hata bugüne kadar hiç görülmedi.
+            // Tanım dışarı alındı; iç bloklar artık yalnız ATAMA yapıyor.
+            let teamHtml = '';
+            let paceHtml = '';
+            let reachChipHtml = '';
             let weeklySummary = '';
             let followupAlert = '';
             let pipelineHtml = '';
@@ -12497,7 +12507,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               const planFocusTags = Array.isArray(ownerMeta?.meta?.recla_plan?.focus_tags)
                 ? ownerMeta.meta.recla_plan.focus_tags.map(t => String(t || '').replace(/\s+/g, '').toUpperCase().slice(0, 10)).filter(Boolean).slice(0, 6)
                 : [];
-              let teamHtml = '';
+              teamHtml = '';   // ← dış kapsamda tanımlı (aşağıdaki nota bak)
               if (planFocusTags.length >= 3) {
                 const tagList = planFocusTags.join(', ');
                 const escAttr = (s) => String(s ?? '').replace(/"/g, '&quot;');
@@ -12517,7 +12527,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                   if (Number.isFinite(dv) && dv > 0) weeklyTarget += dv * 7;
                 }
               }
-              let paceHtml = '';
+              paceHtml = '';   // ← dış kapsamda tanımlı (aşağıdaki nota bak)
               let paceStatus = '';
               let paceActual = 0;
               let paceTarget = 0;
@@ -12604,7 +12614,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 }
               } catch (_) { /* bgActivity best-effort */ }
               // Reach özet chip — kompakt günlük cap durumu (bağlı kanallar)
-              let reachChipHtml = '';
+              reachChipHtml = '';   // ← dış kapsamda tanımlı (aşağıdaki nota bak)
               try {
                 const { data: { session } } = await sb3.auth.getSession();
                 const supaUrl = localStorage.getItem('recla.supabase_url');
