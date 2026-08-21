@@ -129,7 +129,49 @@ sözcükler bozuldu. Kural yarım uygulanınca hatayı yön değiştirtir, yok e
 
 ---
 
-## 3. Değişiklik yaparken
+## 3. "Kod doğru" kanıt değildir — "canlıda görünüyor" kanıttır
+
+> **Kural:** bir arayüz değişikliği, **canlıda o ekranı görüp** doğrulanmadan
+> bitmiş sayılmaz. Doğru yazılmış kod, erişilemeyen bir yerde durabilir.
+
+### Bu kural nereden çıktı
+
+Ana ekranın karşılama bölgesi — selam · huni çubukları · Durum şeridi ·
+onboarding checklist · Gmail bannerı · hızlı senaryolar · sandbox bandı,
+**~800 satır** — şu şarta bağlıydı:
+
+```js
+if (stream && stream.children.length === 0 && composer) { ... }
+```
+
+Hemen üstünde `rcBaslangicKarti()` akışa bir kart ekliyordu. Şart hiçbir
+zaman sağlanmadı; bölge canlıda **hiç basılmadı.**
+
+Bunu fark etmeden önce o bölgeye **üç ayrı düzeltme** yapıldı:
+
+| Düzeltme | Sonuç |
+|---|---|
+| Gmail bannerına `leadCount > 0` kapısı | hiç çalışmadı |
+| Onboarding checklist sırasının ters çevrilmesi | hiç görünmedi |
+| Durum şeridindeki yanlış uyarı chip'lerinin temizlenmesi | hiç basılmadı |
+
+Üçünde de kod doğruydu. Üçü de **ölü bölgedeydi.** Doğrulama "kalıp
+dosyada mı" ile bitirildiği için hiçbiri yakalanmadı.
+
+### Uygulaması
+
+- Arayüz değişikliğinden sonra **o ekranı aç ve gör.** Girişli ekran için
+  girişli oturum gerekir; oturumsuz görüntü o ekranın kanıtı değildir.
+- Yerel dalda oturum yoksa kanıt **merge sonrası canlıdan** alınır. Sorun
+  çıkarsa geri alınır. Kanıtı atlamak seçenek değil.
+- `grep` ile "metin dosyada var mı" bakmak **ön kontroldür**, kanıt değildir.
+- Bir kod bloğunun koştuğundan emin değilsen, **koşup koşmadığını ölç**
+  (konsola iz bırak, DOM'da öğesini ara). Sessiz `catch (_) {}` bunu
+  imkânsızlaştırır — canlandırılan bir bölgede catch'i görünür yap.
+
+---
+
+## 4. Değişiklik yaparken
 
 - **Kapsam:** `index.html` ile `supabase/functions/claude-proxy/*` çoğu zaman
   **ayrı oturumlarda** düzenlenir. Kendi dosyan dışına çıkma; çıkman gerekiyorsa
