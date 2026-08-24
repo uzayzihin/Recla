@@ -103,7 +103,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Recla" />
-<meta name="theme-color" content="#F3EFE7" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#F4F2ED" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#1A1714" media="(prefers-color-scheme: dark)" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="color-scheme" content="light" />
@@ -298,20 +298,45 @@
 <style>
 /* ---------- Design tokens ---------- */
 :root{
-  /* Warm Claude-iPhone cream baseline. Owner clarified the "siyah beyaz
-     gri" was about the robot mascot (üçgen kafalı, 2 köşesi yukarıda),
-     not the page palette — page stays light cream. */
-  --bg:#F3EFE7;
-  --surface:#FAF7F1;
-  --surface-2:#ECE7DD;
-  --ink:#1A1714;
-  --muted:#8A8278;
-  --faint:#B8B0A4;
-  --accent:#1A1714;
-  --accent-soft:rgba(26,23,20,0.06);
-  --live:#1A1714;
-  --hairline:rgba(26,23,20,0.06);
-  --hairline-2:rgba(26,23,20,0.10);
+  /* ══ CLAUDE iOS ANATOMİSİ — tasarım token'ları ══════════════════════════
+     Kaynak: design_handoff_recla_claude_anatomisi/README.md ("Design
+     Token'ları" bölümü, final). Eski "warm cream" paleti aynı ailedendi;
+     buradaki değerler onun prototipte ölçülen kesin hâli. Mevcut generic
+     değişkenler (--bg/--surface/--ink/--muted) tasarımın rol karşılığına
+     çekildi ki bin yerde kullanılan iç ekranlar da aynı zemine otursun. */
+  --bg:#F4F2ED;            /* app zemini */
+  --surface:#FCFBF8;       /* beyaz kart */
+  --surface-2:#ECEAE3;     /* gri kart/chip */
+  --ink:#1E1D1A;
+  --muted:#98958C;         /* soluk metin */
+  --faint:#B8B5AC;         /* en soluk */
+  --accent:#1C1B18;        /* siyah pill */
+  --accent-soft:rgba(30,29,26,0.06);
+  --live:#1E1D1A;
+  --hairline:rgba(0,0,0,.05);
+  --hairline-2:rgba(0,0,0,.12);
+  /* Tasarımın kendi adlarıyla ek token'lar (yeni kabuk bunları kullanır) */
+  --dz-sidebar:#E9E6DF;    /* sidebar zemini */
+  --dz-sheet:#F6F4EF;      /* sheet zemini */
+  --dz-nav-active:#DDDAD2; /* aktif nav satırı */
+  --dz-chip:#EFEDE7;       /* açık gri chip/karo */
+  --dz-ink2:#6B6960;       /* ikincil metin */
+  --dz-gri:#8A887F;        /* gri metin/ikon */
+  --dz-terra:#C85A3A;      /* terracotta: işaret · ✳ · gönder */
+  --dz-terra-soft:#E8B29E;
+  --dz-blue:#2E7CD6;       /* toggle · link · seçim */
+  --dz-blue-bg:#CFE0F5;
+  --dz-green:#1f7a3a;
+  --dz-yellow:#E8A93C;
+  --dz-red:#B0402B;
+  --dz-black:#1C1B18;      /* siyah pill zemini */
+  --dz-black-ink:#F6F4EF;  /* siyah pill metni */
+  --dz-spring:cubic-bezier(.32,.72,.33,1);
+  --dz-sh-float:0 1px 4px rgba(0,0,0,.07);   /* yüzen buton */
+  --dz-sh-card:0 1px 3px rgba(0,0,0,.05);    /* kart */
+  --dz-sh-comp:0 2px 14px rgba(0,0,0,.08);   /* composer */
+  --dz-sh-pill:0 8px 24px rgba(0,0,0,.25);   /* siyah pill */
+  --dz-sh-push:0 0 60px rgba(0,0,0,.18);     /* itilen main */
   /* 4th resmi renk: Recla Gold — sadece marka kelimeleri için
      ("Recla" tüm yazılarda; "Reader Claud"da Re ve Cla harfleri).
      Consultant + actual seller — sıcak, profesyonel altın. */
@@ -14177,20 +14202,16 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
    Bu blok stil dosyasının EN SONUNDA durur: kaynak sırasında son gelen kazanır,
    böylece mevcut kuralları söküp atmadan üstüne yazar.
    ═══════════════════════════════════════════════════════════════════════════ */
+/* ── TEMA KATMANI TAŞINDI (Claude-anatomisi el-teslimi, 25 Ağu 2026) ──
+   Burada duran koyu palet override'ı KALDIRILDI: yeni handoff
+   (design_handoff_recla_claude_anatomisi/README.md) açık paleti final
+   ilan ediyor ve token'lar artık dosyanın başındaki :root'ta yaşıyor.
+   Aşağıdaki bileşen kuralları değişkenlerle çalıştığı için aynen
+   kaldı — yalnız koyu zemine gömülü sabit renkler düzeltildi. */
 :root, html, body{
-  --bg:#0E0C0B;            /* sayfa zemini */
-  --surface:#171310;       /* kart */
-  --surface-2:#1E1815;     /* iç kart / girinti */
-  --ink:#F2EFEC;           /* ana metin */
-  --muted:#9A928C;         /* ikincil metin */
-  --faint:#6E6660;         /* en soluk */
-  --hairline:rgba(255,255,255,.075);
-  --hairline-2:rgba(255,255,255,.12);
-  --accent:#E2683F;        /* tek vurgu */
-  --gold:#E2683F;
-  --live:#4E9E72;          /* geçti / açık */
-  --danger:#C9503E;        /* kapalı / engel */
-  color-scheme: dark;
+  --danger:#B0402B;        /* kapalı / engel — tasarımın kırmızısı */
+  --live:#1f7a3a;          /* geçti / açık — tasarımın yeşili */
+  color-scheme: light;
 }
 body{background:var(--bg);color:var(--ink)}
 
@@ -14220,8 +14241,8 @@ body{background:var(--bg);color:var(--ink)}
 .rc-bas__giris{background:var(--accent)}
 
 /* durum rozetleri — yeşil geçti, kırmızı kapalı */
-.rc-hero-status{background:rgba(78,158,114,.12);border:1px solid rgba(78,158,114,.3)}
-.rc-hero-status__text{color:#7FCFA0}
+.rc-hero-status{background:rgba(31,122,58,.10);border:1px solid rgba(31,122,58,.25)}
+.rc-hero-status__text{color:var(--dz-green)}
 
 /* alt bar */
 #rc-bottomnav{background:color-mix(in srgb, var(--surface) 92%, transparent);
@@ -14293,7 +14314,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 .rc-kr__li:last-child{border-bottom:0}
 .rc-kr__tik{flex:0 0 auto;width:20px;height:20px;border-radius:5px;margin-top:2px;
   display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;
-  background:rgba(78,158,114,.16);color:#7FCFA0}
+  background:rgba(31,122,58,.12);color:var(--dz-green)}
 .rc-kr__mt{display:flex;flex-direction:column;gap:3px;min-width:0}
 .rc-kr__mt b{font-size:14px;font-weight:650;line-height:1.3}
 .rc-kr__mt span{font-size:12.5px;line-height:1.5;color:var(--muted);
