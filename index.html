@@ -17907,8 +17907,20 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     let d = 0;
     (function adDoldur(){
       d++;
-      const ad = window.RECLA?.owner?.business_name;
-      if (ad) { const el = $('dz-greet-text'); if (el) el.textContent = ad.trim().split(/\s+/)[0] + ' döndü!'; return; }
+      // Selamlama KİŞİYE seslenir, işletmeye değil. Eski kaynak
+      // owner.business_name idi ve işletme adı "Recla" olunca ekranda
+      // "Recla döndü!" yazıyordu — ürün kendi kendini selamlıyordu.
+      // Doğru kaynak, karşılama balonunun da kullandığı Google hesabı adı.
+      // Ad bulunamazsa varsayılan metin ("Hoş geldin!") olduğu gibi kalır.
+      const sb = window.RECLA?.supabase;
+      if (sb) {
+        sb.auth.getUser().then(({ data }) => {
+          const tam = data?.user?.user_metadata?.full_name || data?.user?.user_metadata?.name || '';
+          const ad = String(tam).trim().split(/\s+/)[0];
+          if (ad) { const el = $('dz-greet-text'); if (el) el.textContent = ad + ' döndü!'; }
+        }).catch(() => {});
+        return;
+      }
       if (d < 8) setTimeout(adDoldur, 1500);
     })();
   })();
