@@ -103,7 +103,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Recla" />
-<meta name="theme-color" content="#F3EFE7" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#F4F2ED" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#1A1714" media="(prefers-color-scheme: dark)" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="color-scheme" content="light" />
@@ -298,20 +298,45 @@
 <style>
 /* ---------- Design tokens ---------- */
 :root{
-  /* Warm Claude-iPhone cream baseline. Owner clarified the "siyah beyaz
-     gri" was about the robot mascot (üçgen kafalı, 2 köşesi yukarıda),
-     not the page palette — page stays light cream. */
-  --bg:#F3EFE7;
-  --surface:#FAF7F1;
-  --surface-2:#ECE7DD;
-  --ink:#1A1714;
-  --muted:#8A8278;
-  --faint:#B8B0A4;
-  --accent:#1A1714;
-  --accent-soft:rgba(26,23,20,0.06);
-  --live:#1A1714;
-  --hairline:rgba(26,23,20,0.06);
-  --hairline-2:rgba(26,23,20,0.10);
+  /* ══ CLAUDE iOS ANATOMİSİ — tasarım token'ları ══════════════════════════
+     Kaynak: design_handoff_recla_claude_anatomisi/README.md ("Design
+     Token'ları" bölümü, final). Eski "warm cream" paleti aynı ailedendi;
+     buradaki değerler onun prototipte ölçülen kesin hâli. Mevcut generic
+     değişkenler (--bg/--surface/--ink/--muted) tasarımın rol karşılığına
+     çekildi ki bin yerde kullanılan iç ekranlar da aynı zemine otursun. */
+  --bg:#F4F2ED;            /* app zemini */
+  --surface:#FCFBF8;       /* beyaz kart */
+  --surface-2:#ECEAE3;     /* gri kart/chip */
+  --ink:#1E1D1A;
+  --muted:#98958C;         /* soluk metin */
+  --faint:#B8B5AC;         /* en soluk */
+  --accent:#1C1B18;        /* siyah pill */
+  --accent-soft:rgba(30,29,26,0.06);
+  --live:#1E1D1A;
+  --hairline:rgba(0,0,0,.05);
+  --hairline-2:rgba(0,0,0,.12);
+  /* Tasarımın kendi adlarıyla ek token'lar (yeni kabuk bunları kullanır) */
+  --dz-sidebar:#E9E6DF;    /* sidebar zemini */
+  --dz-sheet:#F6F4EF;      /* sheet zemini */
+  --dz-nav-active:#DDDAD2; /* aktif nav satırı */
+  --dz-chip:#EFEDE7;       /* açık gri chip/karo */
+  --dz-ink2:#6B6960;       /* ikincil metin */
+  --dz-gri:#8A887F;        /* gri metin/ikon */
+  --dz-terra:#C85A3A;      /* terracotta: işaret · ✳ · gönder */
+  --dz-terra-soft:#E8B29E;
+  --dz-blue:#2E7CD6;       /* toggle · link · seçim */
+  --dz-blue-bg:#CFE0F5;
+  --dz-green:#1f7a3a;
+  --dz-yellow:#E8A93C;
+  --dz-red:#B0402B;
+  --dz-black:#1C1B18;      /* siyah pill zemini */
+  --dz-black-ink:#F6F4EF;  /* siyah pill metni */
+  --dz-spring:cubic-bezier(.32,.72,.33,1);
+  --dz-sh-float:0 1px 4px rgba(0,0,0,.07);   /* yüzen buton */
+  --dz-sh-card:0 1px 3px rgba(0,0,0,.05);    /* kart */
+  --dz-sh-comp:0 2px 14px rgba(0,0,0,.08);   /* composer */
+  --dz-sh-pill:0 8px 24px rgba(0,0,0,.25);   /* siyah pill */
+  --dz-sh-push:0 0 60px rgba(0,0,0,.18);     /* itilen main */
   /* 4th resmi renk: Recla Gold — sadece marka kelimeleri için
      ("Recla" tüm yazılarda; "Reader Claud"da Re ve Cla harfleri).
      Consultant + actual seller — sıcak, profesyonel altın. */
@@ -2463,6 +2488,38 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 
     <main id="app">
 
+    <!-- ══ CLAUDE-ANATOMİSİ KABUK · SIDEBAR ═══════════════════════════════
+         Overlay DEĞİL: sabit katman olarak en altta durur; #rc-main üzerine
+         translateX(326px) ile İTİLİR (README §1). Ölçüler prototipten. -->
+    <div id="rc-side" class="rc3dz" aria-hidden="true">
+      <div class="dz-side__top">
+        <div class="dz-side__mark">Recla</div>
+        <button type="button" class="dz-round dz-round--sheet" data-dz-sheet="settings" aria-label="Hediye"><svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:#1E1D1A;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 12h18M12 8v12M12 8s0-4 3-4c2 0 2 4-3 4zm0 0s0-4-3-4c-2 0-2 4 3 4z"/></svg></button>
+      </div>
+      <div style="height:22px"></div>
+      <button type="button" class="dz-nav" data-dz-go="chats"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#1E1D1A;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto"><path d="M20 11a8 8 0 0 1-8 8H4l1.5-2.5A8 8 0 1 1 20 11z"/><path d="M14 15c3 0 5.5 1.8 6.5 4.5L22 22h-5"/></svg>Strategic-Marketing</button>
+      <button type="button" class="dz-nav" data-dz-go="dz-projects"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#1E1D1A;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto"><path d="M4 8h16l-1.5 11a2 2 0 0 1-2 1.8h-9A2 2 0 0 1 5.5 19z"/><path d="M4 8l1-3h14l1 3"/></svg>Projeler</button>
+      <button type="button" class="dz-nav" data-dz-go="dz-code"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#1E1D1A;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto"><polyline points="8 6 3 12 8 18"/><polyline points="16 6 21 12 16 18"/></svg>AI-Automation</button>
+      <button type="button" class="dz-nav" data-dz-go="dz-artifacts"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#1E1D1A;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto"><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/><path d="M10 17h4M7 14V7h10v7"/></svg>Çıktılar</button>
+      <button type="button" class="dz-nav" data-dz-go="dz-dispatch"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#1E1D1A;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto"><rect x="5" y="6" width="14" height="14" rx="2"/><path d="M9 6V4h6v2M9 12h6M9 16h4"/></svg>Onay-Komuta</button>
+      <button type="button" class="dz-nav" data-dz-go="dz-cowork"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#1E1D1A;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto"><rect x="4" y="5" width="4" height="4" rx="1"/><path d="M11 6h9M11 12h9M11 18h9"/><rect x="4" y="11" width="4" height="4" rx="1"/></svg>Business-Mastery</button>
+      <!-- İşlev koruma: eski çekmecedeki ekranlar tasarımda yok ama işlevleri
+           yaşamalı — tasarım dilinde bir grup olarak buradalar. -->
+      <div class="dz-side__lbl">Araçlar</div>
+      <button type="button" class="dz-recent" data-dz-sheet="approvals">Sen Onayla</button>
+      <button type="button" class="dz-recent" data-dz-sheet="reports">Gelen Cevaplar</button>
+      <button type="button" class="dz-recent" data-dz-sheet="customers">Müşteriler</button>
+      <button type="button" class="dz-recent" data-dz-sheet="help">Yardım</button>
+      <div class="dz-side__lbl" id="dz-side-ses-lbl" hidden>Son sohbetler</div>
+      <div id="dz-side-sessions"></div>
+      <div class="dz-side__foot">
+        <button type="button" class="dz-avatar" id="dz-side-avatar" data-dz-sheet="settings" aria-label="Ayarlar">Y</button>
+        <button type="button" class="dz-blackpill" id="dz-side-new"><span class="dz-blackpill__plus">+</span> Yeni sohbet</button>
+      </div>
+    </div>
+    <div id="rc-main">
+      <div id="dz-shield" hidden></div>
+
       <!-- Onboarding -->
       <section class="screen" data-screen="onboarding">
         <div class="onb">
@@ -2505,7 +2562,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             <button class="iconbtn" id="chatsMenuBtn" aria-label="Menü">
               <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg>
             </button>
-            <h2 class="ch__title">Chats</h2>
+            <h2 class="ch__title">Strategic-Marketing</h2>
             <button class="iconbtn" id="chatsFilterBtn" aria-label="Filtre" disabled>
               <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.5 10 19 14 21 14 12.5 22 3"/></svg>
             </button>
@@ -2518,7 +2575,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
           </button>
           <div class="ch__search">
             <svg viewBox="0 0 24 24" class="ch__search-icon"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
-            <input class="ch__search-input" placeholder="Search" disabled />
+            <input class="ch__search-input" placeholder="Ara" disabled />
           </div>
         </div>
       </section>
@@ -2563,6 +2620,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
                 </g>
               </svg>
             </div>
+            <div class="dz-greet" id="dz-greet">
+              <svg viewBox="0 0 7 10" class="dz-greet__mark"><polygon points="2,1 2,4 5,4"/></svg>
+              <div class="dz-greet__text" id="dz-greet-text">Hoş geldin!</div>
+            </div>
             <div class="rc-hero-name" id="rc-hero-name">Recla</div>
             <div class="rc-hero-sub">Reader Claud Satış Robotu</div>
             <!-- v381: Canlı status pill — mascot mode'una bağlı dinamik metin -->
@@ -2587,7 +2648,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             <div class="rc-mention" id="rc-mention" hidden role="listbox" aria-label="Lead seç"></div>
             <div class="rc-comp-inner">
               <div class="rc-msg-wrap">
-                <textarea class="rc-msg" id="composerInput" placeholder="Reader Claud'a yaz..." autocomplete="off" autocapitalize="sentences" spellcheck="false" rows="1"></textarea>
+                <textarea class="rc-msg" id="composerInput" placeholder="Recla ile konuş" autocomplete="off" autocapitalize="sentences" spellcheck="false" rows="1"></textarea>
                 <button class="rc-msg-clear" id="composerClear" type="button" aria-label="Temizle" hidden>×</button>
               </div>
               <div class="rc-comp-row">
@@ -2603,12 +2664,14 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
                      Silinmedi — sayfanın altına taşındı (yukarıda engel, aşağıda kaldıraç).
                      Yerine gelen cümle aynı işi anlaşılır biçimde yapıyor ve bu üründe
                      asıl eksik olanı, GÜVENİ yükseltiyor. -->
-                <span class="rc-model-pill" title="Opus 4.8 · Adaptive Thinking · Max Effort · Plan Mode · Web Search · Deep Research · Claude Code">Sen onaylamadan gitmez</span>
+                <span class="rc-model-pill" title="Sen onaylamadan gitmez — Opus 4.8 · Adaptive Thinking · Max Effort">Reader Claud <span class="dz-pro">Pro</span></span>
                 <button class="rc-mic" id="rc-mic" type="button" aria-label="Mikrofon">
                   <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3"/></svg>
                 </button>
                 <button class="rc-send" id="composerSend" type="submit" aria-label="Gönder">
-                  <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="6" y2="9"/><line x1="3" y1="12" x2="6" y2="15"/><line x1="9" y1="9" x2="9" y2="15"/><line x1="13" y1="7" x2="13" y2="17"/><line x1="17" y1="9" x2="17" y2="15"/><line x1="21" y1="11" x2="21" y2="13"/></svg>
+                  <!-- boşken: sesli-mod (4 çubuk, siyah zemin) · yazınca: terracotta ↑ -->
+                  <svg viewBox="0 0 24 24" class="dz-ic-voice"><line x1="5" y1="9" x2="5" y2="15"/><line x1="9.5" y1="6" x2="9.5" y2="18"/><line x1="14.5" y1="9" x2="14.5" y2="15"/><line x1="19" y1="7" x2="19" y2="17"/></svg>
+                  <svg viewBox="0 0 24 24" class="dz-ic-send"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="6 11 12 5 18 11"/></svg>
                 </button>
               </div>
             </div>
@@ -2792,6 +2855,89 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
         </button>
       </nav>
 
+
+      <section class="screen" data-screen="dz-projects">
+        <div class="dz-top">
+          <button type="button" class="dz-round" data-dz-burger aria-label="Menü"><svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:#1E1D1A;stroke-width:1.9;fill:none;stroke-linecap:round"><line x1="4" y1="7" x2="17" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg></button>
+          <div class="dz-top__title">Projeler</div>
+          <div style="width:44px"></div>
+        </div>
+        <div class="dz-body" data-dz-body="dz-projects">
+        <div class="dz-empty">
+          <div class="dz-empty__ring"><svg viewBox="0 0 24 24" style="width:30px;height:30px;stroke:#8A887F;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round"><path d="M4 8h16l-1.5 11a2 2 0 0 1-2 1.8h-9A2 2 0 0 1 5.5 19z"/><path d="M4 8l1-3h14l1 3"/></svg></div>
+          <div class="dz-empty__t">Henüz proje yok</div>
+          <div class="dz-empty__s">Projeler yakında — sohbetlerini konuya göre gruplayacaksın.</div>
+        </div></div>
+      </section>
+      <section class="screen" data-screen="dz-code">
+        <div class="dz-top">
+          <button type="button" class="dz-round" data-dz-burger aria-label="Menü"><svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:#1E1D1A;stroke-width:1.9;fill:none;stroke-linecap:round"><line x1="4" y1="7" x2="17" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg></button>
+          <div class="dz-top__title">AI-Automation</div>
+          <div style="width:44px"></div>
+        </div>
+        <div class="dz-body" data-dz-body="dz-code">
+        <div class="dz-sec" style="display:flex;align-items:center;justify-content:space-between;padding:22px 20px 12px"><span>Oturumlar</span></div>
+        <div id="dz-code-liste" style="display:flex;flex-direction:column;gap:12px;padding:0 16px 150px">
+          <div class="dz-empty__s" style="padding:8px 4px">Oturumlar yükleniyor…</div>
+        </div></div>
+      </section>
+      <section class="screen" data-screen="dz-artifacts">
+        <div class="dz-top">
+          <button type="button" class="dz-round" data-dz-burger aria-label="Menü"><svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:#1E1D1A;stroke-width:1.9;fill:none;stroke-linecap:round"><line x1="4" y1="7" x2="17" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg></button>
+          <div class="dz-top__title">Çıktılar</div>
+          <div style="width:44px"></div>
+        </div>
+        <div class="dz-body" data-dz-body="dz-artifacts">
+        <div class="dz-empty">
+          <div class="dz-empty__ring"><svg viewBox="0 0 24 24" style="width:30px;height:30px;stroke:#8A887F;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round"><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/><path d="M10 17h4M7 14V7h10v7"/></svg></div>
+          <div class="dz-empty__t">Henüz çıktı yok</div>
+          <div class="dz-empty__s">Recla karne ve rapor üretince burada birikecek.</div>
+        </div></div>
+      </section>
+      <section class="screen" data-screen="dz-dispatch">
+        <div class="dz-top">
+          <button type="button" class="dz-round" data-dz-burger aria-label="Menü"><svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:#1E1D1A;stroke-width:1.9;fill:none;stroke-linecap:round"><line x1="4" y1="7" x2="17" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg></button>
+          <div class="dz-top__title">Onay-Komuta</div>
+          <div style="width:44px"></div>
+        </div>
+        <div class="dz-body" data-dz-body="dz-dispatch">
+        <div class="dz-disp">
+          <div class="dz-disp__orta">
+            <svg viewBox="0 0 11 8" style="width:110px;height:80px">
+              <g fill="#C86A4B"><rect x="3" y="1" width="5" height="1"/><rect x="2" y="2" width="7" height="2"/><rect x="1" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="3" y="4" width="5" height="1"/><rect x="3" y="5" width="1" height="2"/><rect x="5" y="5" width="1" height="2"/><rect x="7" y="5" width="1" height="2"/></g>
+              <rect x="4" y="2" width="0.8" height="0.8" fill="#1E1D1A"/><rect x="6.4" y="2" width="0.8" height="0.8" fill="#1E1D1A"/>
+            </svg>
+          </div>
+          <div class="dz-disp__alt">
+            <div class="dz-disp__pill">
+              <span class="dz-disp__plus">+</span>
+              <input id="dz-disp-input" type="text" placeholder="Herhangi bir görev gönder" autocomplete="off"/>
+              <button type="button" id="dz-disp-git" aria-label="Composer'a taşı">
+                <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#fff;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="6 11 12 5 18 11"/></svg>
+              </button>
+            </div>
+            <div class="dz-disp__not">Görev composer'a yazılır — sen onaylamadan gitmez.</div>
+          </div>
+        </div></div>
+      </section>
+      <section class="screen" data-screen="dz-cowork">
+        <div class="dz-top">
+          <button type="button" class="dz-round" data-dz-burger aria-label="Menü"><svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:#1E1D1A;stroke-width:1.9;fill:none;stroke-linecap:round"><line x1="4" y1="7" x2="17" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg></button>
+          <div class="dz-top__title">Business-Mastery</div>
+          <div style="width:44px"></div>
+        </div>
+        <div class="dz-body" data-dz-body="dz-cowork">
+        <div class="dz-cw">
+          <svg viewBox="0 0 24 24" style="width:66px;height:66px;stroke:#1E1D1A;stroke-width:1.1;fill:none;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="4" width="6" height="6" rx="1" fill="#EAD9C4"/><polyline points="4.6 7 6 8.4 8.6 5.4" stroke-width="1.4"/><line x1="12" y1="6" x2="21" y2="6"/><rect x="3" y="14" width="6" height="6" rx="1"/><line x1="12" y1="17" x2="21" y2="17"/></svg>
+          <div class="dz-cw__t">Bugün satış için ne yapayım?</div>
+          <div class="dz-cw__pills">
+            <button type="button" class="dz-cw__pill" data-dz-komut="50 mesajlık kampanya planla — hedef segmentimden başla.">50 mesajlık kampanya planla<svg viewBox="0 0 24 24" class="dz-chev"><polyline points="9 5 16 12 9 19"/></svg></button>
+            <button type="button" class="dz-cw__pill" data-dz-komut="Her sabah 9'da brifing kur.">Her sabah 9'da brifing kur<svg viewBox="0 0 24 24" class="dz-chev"><polyline points="9 5 16 12 9 19"/></svg></button>
+            <button type="button" class="dz-cw__pill" data-dz-komut="Cevapsız firmalara takip planla.">Cevapsız firmalara takip planla<svg viewBox="0 0 24 24" class="dz-chev"><polyline points="9 5 16 12 9 19"/></svg></button>
+          </div>
+        </div></div>
+      </section>
+    </div><!-- /#rc-main -->
     </main>
   </div>
 </div>
@@ -14177,20 +14323,16 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
    Bu blok stil dosyasının EN SONUNDA durur: kaynak sırasında son gelen kazanır,
    böylece mevcut kuralları söküp atmadan üstüne yazar.
    ═══════════════════════════════════════════════════════════════════════════ */
+/* ── TEMA KATMANI TAŞINDI (Claude-anatomisi el-teslimi, 25 Ağu 2026) ──
+   Burada duran koyu palet override'ı KALDIRILDI: yeni handoff
+   (design_handoff_recla_claude_anatomisi/README.md) açık paleti final
+   ilan ediyor ve token'lar artık dosyanın başındaki :root'ta yaşıyor.
+   Aşağıdaki bileşen kuralları değişkenlerle çalıştığı için aynen
+   kaldı — yalnız koyu zemine gömülü sabit renkler düzeltildi. */
 :root, html, body{
-  --bg:#0E0C0B;            /* sayfa zemini */
-  --surface:#171310;       /* kart */
-  --surface-2:#1E1815;     /* iç kart / girinti */
-  --ink:#F2EFEC;           /* ana metin */
-  --muted:#9A928C;         /* ikincil metin */
-  --faint:#6E6660;         /* en soluk */
-  --hairline:rgba(255,255,255,.075);
-  --hairline-2:rgba(255,255,255,.12);
-  --accent:#E2683F;        /* tek vurgu */
-  --gold:#E2683F;
-  --live:#4E9E72;          /* geçti / açık */
-  --danger:#C9503E;        /* kapalı / engel */
-  color-scheme: dark;
+  --danger:#B0402B;        /* kapalı / engel — tasarımın kırmızısı */
+  --live:#1f7a3a;          /* geçti / açık — tasarımın yeşili */
+  color-scheme: light;
 }
 body{background:var(--bg);color:var(--ink)}
 
@@ -14220,8 +14362,8 @@ body{background:var(--bg);color:var(--ink)}
 .rc-bas__giris{background:var(--accent)}
 
 /* durum rozetleri — yeşil geçti, kırmızı kapalı */
-.rc-hero-status{background:rgba(78,158,114,.12);border:1px solid rgba(78,158,114,.3)}
-.rc-hero-status__text{color:#7FCFA0}
+.rc-hero-status{background:rgba(31,122,58,.10);border:1px solid rgba(31,122,58,.25)}
+.rc-hero-status__text{color:var(--dz-green)}
 
 /* alt bar */
 #rc-bottomnav{background:color-mix(in srgb, var(--surface) 92%, transparent);
@@ -14293,7 +14435,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 .rc-kr__li:last-child{border-bottom:0}
 .rc-kr__tik{flex:0 0 auto;width:20px;height:20px;border-radius:5px;margin-top:2px;
   display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;
-  background:rgba(78,158,114,.16);color:#7FCFA0}
+  background:rgba(31,122,58,.12);color:var(--dz-green)}
 .rc-kr__mt{display:flex;flex-direction:column;gap:3px;min-width:0}
 .rc-kr__mt b{font-size:14px;font-weight:650;line-height:1.3}
 .rc-kr__mt span{font-size:12.5px;line-height:1.5;color:var(--muted);
@@ -15166,7 +15308,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   // Composer boş + idle iken ~7s'de bir döner. Aktif batch varsa state-based
   // bir öneri ilk göründür (onay kuyruğu); yoksa rastgele hint listesinden.
   const IDLE_HINTS = [
-    "Reader Claud'a yaz…",
+    "Recla ile konuş",
     "Yeni segment ara: '[şehir] [ICP'in] 50 lead'",
     "Görsel at: ürün fotoğrafımı analiz et",
     "Bugünü özetle — sayılar + bekleyen işler",
@@ -17586,5 +17728,483 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     }).catch(() => {});
   }
 </script>
+
+
+<!-- ══ CLAUDE-ANATOMİSİ · AYARLAR SHEET (adım 5) ══════════════════════════
+     Görünüm prototipten; VERİ dürüst: email/plan/kanallar/tema gerçek,
+     karşılığı olmayan bölümler "yakında" der — sahte durum bildirmez. -->
+<div id="dz-set" hidden>
+  <div class="dz-set__bd" data-dz-set-kapat></div>
+  <div class="dz-set__sheet rc3dz">
+    <div class="dz-set__head">
+      <button type="button" class="dz-round" data-dz-set-kapat aria-label="Kapat"><span style="font-size:20px;line-height:0">×</span></button>
+      <div class="dz-set__title" id="dz-set-title">Ayarlar</div>
+      <div style="width:44px"></div>
+    </div>
+    <div class="dz-set__page" data-dz-page="ana">
+      <div class="dz-cell" id="dz-set-email">—</div>
+      <div class="dz-lbl">Hesap</div>
+      <div class="dz-group">
+        <button type="button" class="dz-row" data-dz-alt="profil"><span class="dz-row__l">Profil</span><span class="dz-row__v" id="dz-set-adv"></span><svg viewBox="0 0 24 24" class="dz-chev"><polyline points="9 5 16 12 9 19"/></svg></button>
+        <button type="button" class="dz-row" data-dz-alt="fatura"><span class="dz-row__l">Faturalama</span><span class="dz-row__v" id="dz-set-plan">—</span><svg viewBox="0 0 24 24" class="dz-chev"><polyline points="9 5 16 12 9 19"/></svg></button>
+        <button type="button" class="dz-row" data-dz-alt="baglanti"><span class="dz-row__l">Bağlantılar</span><span class="dz-row__v" id="dz-set-chans"></span><svg viewBox="0 0 24 24" class="dz-chev"><polyline points="9 5 16 12 9 19"/></svg></button>
+      </div>
+      <div class="dz-lbl">Uygulama</div>
+      <div class="dz-group">
+        <button type="button" class="dz-row" data-dz-eski><span class="dz-row__l">Gelişmiş ayarlar</span><span class="dz-row__v">teknik</span><svg viewBox="0 0 24 24" class="dz-chev"><polyline points="9 5 16 12 9 19"/></svg></button>
+      </div>
+      <div class="dz-lbl">Görünüm</div>
+      <div class="dz-group" style="padding:16px;display:flex;gap:12px">
+        <div class="dz-theme"><div class="dz-theme__card dz-theme__card--acik" style="outline:2px solid var(--dz-blue);outline-offset:2px"></div><span style="color:var(--dz-blue)">Açık</span></div>
+        <div class="dz-theme"><div class="dz-theme__card dz-theme__card--koyu"></div><span>Koyu</span></div>
+        <div class="dz-theme"><div class="dz-theme__card dz-theme__card--sistem"></div><span>Yakında</span></div>
+      </div>
+      <button type="button" class="dz-cell dz-cell--cikis" id="dz-set-cikis">
+        <svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:var(--dz-red);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Çıkış yap
+      </button>
+    </div>
+    <div class="dz-set__page" data-dz-page="profil" hidden>
+      <div class="dz-group">
+        <div class="dz-row"><span class="dz-row__k">Ad</span><span class="dz-row__l" id="dz-prof-ad">—</span></div>
+      </div>
+      <div class="dz-note">Recla sohbette sana bu adla seslenir. Takma ad ve talimatlar yakında.</div>
+    </div>
+    <div class="dz-set__page" data-dz-page="fatura" hidden>
+      <div class="dz-group"><div class="dz-row"><span class="dz-row__l">Hesap planı</span><span class="dz-row__v" id="dz-fat-plan">—</span></div></div>
+      <div class="dz-group" style="margin-top:14px">
+        <button type="button" class="dz-row" data-dz-eski><span class="dz-row__l">Aboneliği yönet</span><span class="dz-row__v">Gelişmiş ayarlarda</span><svg viewBox="0 0 24 24" class="dz-chev"><polyline points="9 5 16 12 9 19"/></svg></button>
+      </div>
+    </div>
+    <div class="dz-set__page" data-dz-page="baglanti" hidden>
+      <div class="dz-group" id="dz-bag-liste"><!-- gerçek kanal durumları JS --></div>
+      <div class="dz-note">Kanal bağlama ve ayrıntılar Gelişmiş ayarlarda.</div>
+    </div>
+  </div>
+</div>
+
+<script id="dz-shell-js">
+/* ══ CLAUDE-ANATOMİSİ KABUK — davranış ══════════════════════════════════
+   Sidebar push aç/kapa · nav yönlendirme · gerçek oturum listesi ·
+   eski açıcıların devri. Mevcut fonksiyonlara DOKUNMAZ, onları çağırır. */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const shield = $('dz-shield');
+  const side = $('rc-side');
+
+  function ac(){
+    document.body.classList.add('dz-side-open');
+    side?.setAttribute('aria-hidden','false');
+    if (shield) shield.hidden = false;
+    guncelle();
+    try { window._reclaHaptic?.(8); } catch(_) {}
+  }
+  function kapat(){
+    document.body.classList.remove('dz-side-open');
+    side?.setAttribute('aria-hidden','true');
+    if (shield) shield.hidden = true;
+    try { window._reclaHaptic?.(4); } catch(_) {}
+  }
+  function toggle(){ document.body.classList.contains('dz-side-open') ? kapat() : ac(); }
+  window.dzSideToggle = toggle; window.dzSideKapat = kapat;
+  shield?.addEventListener('click', kapat);
+
+  // Aktif nav vurgusu — ekran adına göre
+  function guncelle(){
+    const aktif = document.querySelector('.screen.is-active')?.dataset.screen;
+    document.querySelectorAll('.dz-nav').forEach(b =>
+      b.classList.toggle('is-active', b.dataset.dzGo === aktif));
+  }
+
+  // Nav satırları → showScreen
+  document.querySelectorAll('[data-dz-go]').forEach(b => {
+    b.addEventListener('click', () => {
+      const hedef = b.dataset.dzGo;
+      try { window.showScreen?.(hedef); } catch(_) {}
+      guncelle(); kapat();
+    });
+  });
+
+  // Araç satırları → mevcut sheet fonksiyonları (işlev koruma)
+  const SHEET = {
+    approvals: () => window.showApprovalsSheet?.(),
+    reports:   () => window.showReportsSheet?.(),
+    customers: () => window.showCustomersSheet?.(),
+    help:      () => window.showHelpSheet?.(),
+    settings:  () => window.showSettingsSheet?.(),   /* adım 5'te yeni sheet'e bağlanacak */
+  };
+  document.querySelectorAll('[data-dz-sheet]').forEach(b => {
+    b.addEventListener('click', () => { kapat(); setTimeout(() => SHEET[b.dataset.dzSheet]?.(), 120); });
+  });
+
+  // Yeni bölüm ekranlarındaki ☰
+  document.querySelectorAll('[data-dz-burger]').forEach(b => b.addEventListener('click', toggle));
+
+  // Eski açıcıların devri: #goCatalog (home ☰) ve #chatsMenuBtn eski
+  // çekmeceyi capture-phase dinleyiciyle açıyordu. Klonlayıp değiştirince
+  // eski dinleyiciler düşer; yenisi sidebar'ı açar. Eski çekmece kodu
+  // durur ama artık hiçbir buton onu açmaz.
+  ['goCatalog','chatsMenuBtn'].forEach(id => {
+    const eski = $(id); if (!eski) return;
+    const yeni = eski.cloneNode(true);
+    eski.parentNode.replaceChild(yeni, eski);
+    yeni.addEventListener('click', (e) => { e.stopImmediatePropagation(); toggle(); });
+  });
+
+  // Yeni sohbet — mevcut akış: oturumu sıfırla, akışı temizle, home'a dön
+  $('dz-side-new')?.addEventListener('click', () => {
+    try { window.setReclaSessionId?.(null); } catch(_) {}
+    const st = $('rc-stream'); if (st) st.innerHTML = '';
+    $('rc-hero')?.classList.remove('is-collapsed');
+    try { window.showScreen?.('home'); } catch(_) {}
+    kapat();
+    setTimeout(() => $('composerInput')?.focus({ preventScroll:true }), 300);
+  });
+
+  // Avatar baş harfi + son sohbetler: hydrate oturumu geç kurar, aralıklı dene.
+  let deneme = 0;
+  function doldur(){
+    deneme++;
+    const R = window.RECLA;
+    if (R?.owner?.business_name) {
+      const harf = String(R.owner.business_name).trim().charAt(0).toUpperCase();
+      if (harf && $('dz-side-avatar')) $('dz-side-avatar').textContent = harf;
+    }
+    if (R?.live && typeof window.reclaApi === 'function') {
+      window.reclaApi('/chat/sessions').then(r => {
+        const liste = (r?.sessions || []).slice(0, 6);
+        const kok = $('dz-side-sessions'); if (!kok) return;
+        kok.innerHTML = '';
+        liste.forEach(ses => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'dz-recent';
+          b.textContent = ses.title || 'Yeni sohbet';
+          b.addEventListener('click', async () => {
+            kapat();
+            try {
+              window.setReclaSessionId?.(ses.id);
+              await window.loadSessionIntoHome?.(ses.id);
+              window.showScreen?.('home');
+            } catch(_) {}
+          });
+          kok.appendChild(b);
+        });
+        const lbl = $('dz-side-ses-lbl'); if (lbl) lbl.hidden = liste.length === 0;
+      }).catch(() => {});
+      return; // canlı — tekrar deneme
+    }
+    if (deneme < 8) setTimeout(doldur, 1500);
+  }
+  setTimeout(doldur, 800);
+
+  // ── Adım 3: composer durum makinesi + selamlama adı ─────────────────
+  (function(){
+    const form = $('rc-comp'), inp = $('composerInput');
+    if (form && inp) {
+      const senkron = () => form.classList.toggle('dz-has', !!inp.value.trim());
+      inp.addEventListener('input', senkron); senkron();
+    }
+    let d = 0;
+    (function adDoldur(){
+      d++;
+      const ad = window.RECLA?.owner?.business_name;
+      if (ad) { const el = $('dz-greet-text'); if (el) el.textContent = ad.trim().split(/\s+/)[0] + ' döndü!'; return; }
+      if (d < 8) setTimeout(adDoldur, 1500);
+    })();
+  })();
+
+  // ── Adım 5: Ayarlar sheet ───────────────────────────────────────────
+  (function(){
+    const kok = $('dz-set'); if (!kok) return;
+    function sayfa(ad){
+      kok.querySelectorAll('.dz-set__page').forEach(pg => pg.hidden = pg.dataset.dzPage !== ad);
+      $('dz-set-title').textContent = ({ana:'Ayarlar',profil:'Profil',fatura:'Faturalama',baglanti:'Bağlantılar'})[ad] || 'Ayarlar';
+    }
+    function doldur(){
+      const R = window.RECLA || {};
+      try { R.supabase?.auth.getSession().then(({data}) => {
+        const em = data?.session?.user?.email; if (em) $('dz-set-email').textContent = em; }); } catch(_) {}
+      const plan = ({free:'Classic',pro:'Pro',business:'Business'})[R.owner?.plan] || (R.owner?.plan || '—');
+      $('dz-set-plan').textContent = plan; $('dz-fat-plan').textContent = plan;
+      $('dz-prof-ad').textContent = R.owner?.business_name || '—';
+      const kanallar = Array.isArray(R.owner?.channels) ? R.owner.channels : [];
+      const etiket = {email:'Gmail', whatsapp:'WhatsApp Business', instagram:'Instagram DM'};
+      const bagli = kanallar.filter(c => c.status === 'connected');
+      $('dz-set-chans').textContent = bagli.length ? bagli.map(c => etiket[c.type]||c.type).join(' · ') : 'bağlı kanal yok';
+      const liste = $('dz-bag-liste');
+      if (liste) liste.innerHTML = ['email','whatsapp','instagram'].map(t => {
+        const k = kanallar.find(c => c.type === t);
+        const on = k && k.status === 'connected';
+        return `<div class="dz-row"><span class="dz-row__l">${etiket[t]}</span>
+          <span class="dz-row__v" style="${on?'color:var(--dz-green)':''}">${on ? 'Bağlı' : 'Bağlı değil'}</span></div>`;
+      }).join('');
+    }
+    window.dzSettingsAc = function(){ doldur(); sayfa('ana'); kok.hidden = false; };
+    function kapatSheet(){
+      // alt sayfadaysak ana listeye dön; ana listedeysek sheet'i kapat
+      const acik = [...kok.querySelectorAll('.dz-set__page')].find(pg => !pg.hidden)?.dataset.dzPage;
+      if (acik && acik !== 'ana') { sayfa('ana'); return; }
+      kok.hidden = true;
+    }
+    kok.querySelectorAll('[data-dz-set-kapat]').forEach(b => b.addEventListener('click', kapatSheet));
+    kok.querySelectorAll('[data-dz-alt]').forEach(b => b.addEventListener('click', () => sayfa(b.dataset.dzAlt)));
+    kok.querySelectorAll('[data-dz-eski]').forEach(b => b.addEventListener('click', () => {
+      kok.hidden = true; setTimeout(() => window.showSettingsSheet?.(), 120);
+    }));
+    $('dz-set-cikis')?.addEventListener('click', async () => {
+      const eski = $('rc-signout');
+      if (eski) { eski.click(); return; }               // mevcut çıkış akışı
+      try { await window.RECLA?.supabase?.auth.signOut(); } catch(_) {}
+      location.reload();
+    });
+    // Sidebar'daki settings girişleri artık yeni sheet'e
+    SHEET.settings = () => window.dzSettingsAc();
+  })();
+
+  // ── Adım 6: bölüm ekranı davranışları ───────────────────────────────
+  (function(){
+    // Cowork pilleri + dispatch görevi → composer'a YAZILIR, gönderilmez.
+    function composeraTasi(metin){
+      const inp = $('composerInput'); if (!inp) return;
+      try { window.showScreen?.('home'); } catch(_) {}
+      inp.value = metin;
+      inp.dispatchEvent(new Event('input', { bubbles:true }));
+      setTimeout(() => { try { inp.focus({preventScroll:true}); inp.setSelectionRange(metin.length, metin.length); } catch(_){} }, 250);
+    }
+    document.querySelectorAll('[data-dz-komut]').forEach(b =>
+      b.addEventListener('click', () => composeraTasi(b.dataset.dzKomut)));
+    const di = $('dz-disp-input');
+    if (di) {
+      di.addEventListener('input', () => di.closest('.dz-disp__pill').classList.toggle('dz-has', !!di.value.trim()));
+      const gonder = () => { const v = di.value.trim(); if (!v) return; di.value=''; composeraTasi(v); };
+      $('dz-disp-git')?.addEventListener('click', gonder);
+      di.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); gonder(); } });
+    }
+    // AI-Automation: GERÇEK oturum listesi (sidebar ile aynı kaynak)
+    let cd = 0;
+    (function codeListe(){
+      cd++;
+      const R = window.RECLA;
+      const kok = $('dz-code-liste'); if (!kok) return;
+      if (R?.live && typeof window.reclaApi === 'function') {
+        window.reclaApi('/chat/sessions').then(r => {
+          const liste = (r?.sessions || []);
+          if (!liste.length) { kok.innerHTML = '<div class="dz-empty__s" style="padding:8px 4px">Henüz oturum yok.</div>'; return; }
+          kok.innerHTML = '';
+          liste.slice(0, 12).forEach(ses => {
+            const b = document.createElement('button');
+            b.type='button'; b.className='dz-ses-kart';
+            b.innerHTML = `<span class="dz-ses-kart__karo"><svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:#8A887F;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-dasharray:3 3"><circle cx="12" cy="12" r="8"/></svg></span>
+              <span style="flex:1;min-width:0"><span class="dz-ses-kart__ad">${(ses.title||'Yeni sohbet').replace(/[<>&]/g,'')}</span></span>
+              <span class="dz-ses-kart__zaman">${(window._rcRelTime?.(ses.updated_at) || '')}</span>`;
+            b.addEventListener('click', async () => {
+              try { window.setReclaSessionId?.(ses.id); await window.loadSessionIntoHome?.(ses.id); window.showScreen?.('home'); } catch(_){}
+            });
+            kok.appendChild(b);
+          });
+        }).catch(() => { kok.innerHTML = '<div class="dz-empty__s" style="padding:8px 4px">Oturumlar yüklenemedi.</div>'; });
+        return;
+      }
+      if (cd < 8) setTimeout(codeListe, 1500);
+      else kok.innerHTML = '<div class="dz-empty__s" style="padding:8px 4px">Oturumları görmek için giriş yap.</div>';
+    })();
+  })();
+})();
+</script>
+
+<style id="dz-shell-css">
+/* ══ CLAUDE-ANATOMİSİ KABUK — sidebar push mekaniği (README §1, ölçüler final)
+   Kaynak sırasında EN SON stil bloğu: kimse ezemez. ══ */
+.rc3dz::-webkit-scrollbar{display:none}
+#rc-side{position:absolute;top:0;bottom:0;left:0;width:326px;box-sizing:border-box;
+  padding:calc(env(safe-area-inset-top,0px) + 66px) 20px 26px;display:flex;flex-direction:column;
+  overflow-y:auto;background:var(--dz-sidebar);z-index:1}
+#rc-main{position:absolute;inset:0;z-index:10;background:var(--bg);overflow:clip;
+  transition:transform .38s var(--dz-spring),border-radius .38s var(--dz-spring),box-shadow .38s var(--dz-spring)}
+body.dz-side-open #rc-main{transform:translateX(326px);border-radius:40px;box-shadow:var(--dz-sh-push)}
+#dz-shield{position:absolute;inset:0;z-index:400;cursor:pointer}
+/* sidebar içi */
+.dz-side__top{display:flex;align-items:center;justify-content:space-between}
+.dz-side__mark{font:500 26px/1 'Fraunces',Georgia,serif;letter-spacing:-.02em;color:#1E1D1A}
+.dz-round{width:44px;height:44px;border-radius:50%;border:0;background:var(--surface);
+  box-shadow:var(--dz-sh-float);display:grid;place-items:center;cursor:pointer;flex:0 0 auto;-webkit-tap-highlight-color:transparent}
+#rc-side .dz-round{background:var(--dz-sheet);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.dz-nav{display:flex;align-items:center;gap:14px;width:100%;padding:15px 14px;border:0;border-radius:99px;
+  cursor:pointer;font:500 17px/1 'Inter',sans-serif;color:#1E1D1A;text-align:left;background:none;
+  font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent}
+.dz-nav.is-active{background:var(--dz-nav-active);font-weight:600}
+.dz-side__lbl{font:500 14px/1 'Inter',sans-serif;color:#98958C;padding:18px 14px 10px}
+.dz-recent{display:block;width:100%;padding:11px 14px;border:0;background:none;cursor:pointer;
+  font:400 16px/1.4 'Inter',sans-serif;color:#1E1D1A;text-align:left;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;border-radius:12px;-webkit-tap-highlight-color:transparent}
+.dz-side__foot{margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dz-avatar{width:52px;height:52px;border-radius:50%;border:0;background:var(--dz-sheet);
+  box-shadow:0 1px 4px rgba(0,0,0,.08);display:grid;place-items:center;cursor:pointer;
+  font:600 17px/1 'Inter',sans-serif;color:#1E1D1A}
+.dz-blackpill{flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;background:var(--dz-black);
+  color:var(--dz-black-ink);border:0;border-radius:99px;padding:17px 24px;font:600 17px/1 'Inter',sans-serif;
+  cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.dz-blackpill__plus{font-size:21px;font-weight:400;line-height:0}
+/* yeni bölüm ekranı iskeleti */
+.dz-top{flex:0 0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 0;
+  height:54px;display:flex;align-items:center;gap:10px}
+.dz-top__title{flex:1;min-width:0;text-align:center;font:700 19px/1.2 'Inter',sans-serif;color:#1E1D1A}
+.dz-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+/* eski gezinme katmanları — kabuğun yerini aldıkları için gizli */
+#rc-bottomnav{display:none !important}
+
+/* ══ ADIM 3 · Strategic-Marketing listesi · boş sohbet · composer ══ */
+/* — sohbet listesi: üst çubuk — */
+.ch__top{padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 0;height:54px;box-sizing:content-box}
+.ch__top .iconbtn{width:44px;height:44px;background:var(--surface);border:0;box-shadow:var(--dz-sh-float)}
+.ch__top .iconbtn:disabled{opacity:1}
+.ch__title{font:700 19px/1.2 'Inter',sans-serif !important;letter-spacing:0;color:#1E1D1A}
+/* — kartlar — */
+.ch__list{padding:10px 16px 170px;gap:12px}
+.ch__row{background:var(--surface);border-radius:22px;padding:16px;box-shadow:var(--dz-sh-card);
+  border-bottom:0;gap:14px;margin:0}
+.ch__row::before{content:'';flex:0 0 auto;width:52px;height:52px;border-radius:16px;background:var(--dz-chip)
+  url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%238A887F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 1-8 8H4l1.5-2.5A8 8 0 1 1 20 11z"/></svg>') center/22px no-repeat}
+.ch__row-title{font:600 16px/1.35 'Inter',sans-serif;letter-spacing:0}
+.ch__row-time{font:400 13.5px/1.3 'Inter',sans-serif;color:#98958C;margin-top:3px}
+.ch__row-arrow{display:none}
+/* — siyah pill + arama — */
+.ch__new{right:16px;bottom:118px;background:var(--dz-black);color:var(--dz-black-ink);
+  padding:16px 22px;font:600 16px/1 'Inter',sans-serif;box-shadow:var(--dz-sh-pill)}
+.ch__search{left:16px;right:16px;bottom:44px;background:var(--surface);border:0;
+  box-shadow:0 2px 10px rgba(0,0,0,.07);padding:16px 20px}
+.ch__search-input{font:400 16px/1 'Inter',sans-serif;color:#98958C}
+/* — boş sohbet: selamlama — */
+.dz-greet{display:flex;flex-direction:column;align-items:center;gap:18px;padding:8px 30px 6px}
+.dz-greet__mark{width:30px !important;height:43px !important;fill:var(--dz-terra)}
+.dz-greet__text{font:500 30px/1.2 'Fraunces',Georgia,serif;letter-spacing:-.01em;text-align:center;text-wrap:balance;color:#1E1D1A}
+.rc-hero-figure,.rc-hero-name,.rc-hero-sub,.rc-hero-status,#rc-mark{display:none !important}
+.rc-hero.is-collapsed .dz-greet{display:none}
+.rc-hero{background:transparent}
+/* home üst butonlar yüzen görünüme */
+.rc-home__top{padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 0;height:54px}
+.rc-home__top .iconbtn{width:44px;height:44px;background:var(--surface);border:0;box-shadow:var(--dz-sh-float)}
+/* — composer kartı — */
+.rc-comp{padding:0 14px calc(env(safe-area-inset-bottom,0px) + 22px);background:transparent}
+.rc-comp-inner{background:var(--surface);border:0;border-radius:28px;
+  padding:16px 12px 12px 18px;box-shadow:var(--dz-sh-comp)}
+.rc-msg{font:400 17px/1.35 'Inter',sans-serif;color:#1E1D1A;padding:0 8px 14px 0}
+.rc-msg::placeholder{color:#98958C}
+.rc-comp-row{gap:7px}
+.rc-plus{width:40px;height:40px;border-radius:50%;border:0;background:var(--dz-chip);
+  color:#1E1D1A;font-size:22px;font-weight:300}
+.rc-model-pill{flex:0 0 auto;height:40px;padding:0 15px;border-radius:99px;border:0;
+  background:var(--dz-chip);display:inline-flex;align-items:center;gap:5px;
+  font:500 14.5px/1 'Inter',sans-serif;color:#1E1D1A;width:auto;overflow:visible}
+.rc-model-pill .dz-pro{color:#98958C}
+.rc-comp-row > .rc-model-pill{margin-right:auto}
+#rc-mic{width:42px;height:42px;border-radius:50%;border:0;background:var(--dz-chip)}
+#rc-mic svg{stroke:#1E1D1A}
+/* sağ dinamik buton: boş = siyah sesli-mod · yazı = terracotta ↑ */
+.rc-send{width:42px;height:42px;border-radius:50%;border:0;background:var(--dz-black);display:grid;place-items:center}
+.rc-send svg{width:18px;height:18px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rc-send .dz-ic-voice{display:block;stroke:var(--dz-black-ink);stroke-width:2}
+.rc-send .dz-ic-send{display:none;stroke:#fff;stroke-width:2.2}
+.rc-comp.dz-has .rc-send{background:var(--dz-terra)}
+.rc-comp.dz-has .rc-send .dz-ic-voice{display:none}
+.rc-comp.dz-has .rc-send .dz-ic-send{display:block}
+
+/* ══ ADIM 4 · Sohbet içi — düz serif akış + izin kartı ══ */
+/* Robot cevapları balonsuz akış metnidir (README §4) */
+.rc-stream .rc-bub.rc-a{background:none;border:0;border-radius:0;max-width:100%;
+  padding:2px 2px 2px 2px;font:400 17px/1.65 'Fraunces',Georgia,serif;color:#1E1D1A;
+  text-wrap:pretty}
+.rc-stream .rc-bub.rc-a .rc-bub__avatar{display:none}
+/* Kullanıcı: sağa yaslı gri pill */
+.rc-stream .rc-bub.rc-u{background:var(--surface-2);color:#1E1D1A;border-radius:22px;
+  border-bottom-right-radius:22px;padding:14px 20px;max-width:86%;
+  font:400 16px/1.4 'Inter',sans-serif}
+/* Durum satırı ✳ — terracotta nabız */
+.typing{color:var(--dz-terra) !important}
+@keyframes dzPulse{0%,100%{opacity:.5}50%{opacity:1}}
+.typing .typing__star,.typing::first-letter{animation:dzPulse 1.4s ease-in-out infinite}
+/* İZİN KARTI = onay akışı (plan onay kartına uygulanır; approve mevcut) */
+.rc-plan{background:var(--surface);border:0;border-radius:24px;
+  box-shadow:0 2px 14px rgba(0,0,0,.07);padding:20px 18px 16px}
+.rc-plan__title{font:700 17px/1.3 'Inter',sans-serif;letter-spacing:0}
+.rc-plan__v--quote{background:var(--dz-chip);border-radius:14px;padding:13px 14px;
+  font:400 13.5px/1.55 ui-monospace,'SF Mono',Menlo,monospace;font-style:normal;color:#1E1D1A}
+.rc-plan__cta{width:100%;border-radius:99px;padding:16px;background:var(--dz-black);
+  color:var(--dz-black-ink);font:600 16px/1 'Inter',sans-serif}
+.rc-plan__cta:hover:not(:disabled){background:var(--dz-black);filter:brightness(1.15)}
+/* Onay zili — izin kartı diliyle */
+.rc-bell{background:var(--surface);border:0;border-radius:99px;box-shadow:var(--dz-sh-comp);
+  color:#1E1D1A;font:600 14px/1 'Inter',sans-serif}
+/* Gönderildi onayı satırı */
+.dz-sent{font:500 15px/1.4 'Inter',sans-serif;color:var(--dz-green)}
+
+/* ══ ADIM 5 · Ayarlar sheet ══ */
+#dz-set{position:fixed;inset:0;z-index:9999}
+.dz-set__bd{position:absolute;inset:0;background:rgba(0,0,0,.28)}
+.dz-set__sheet{position:absolute;left:0;right:0;bottom:0;top:44px;background:var(--dz-sheet);
+  border-radius:34px 34px 0 0;overflow-y:auto;padding:18px 18px 40px;
+  animation:dzUp .34s var(--dz-spring) both}
+@keyframes dzUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.dz-set__head{display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:var(--dz-sheet);padding:4px 0 10px;z-index:2}
+.dz-set__title{font:700 19px/1 'Inter',sans-serif;color:#1E1D1A}
+.dz-cell{background:var(--surface-2);border:0;border-radius:18px;padding:17px 18px;
+  font:500 16px/1 'Inter',sans-serif;color:#1E1D1A;margin-top:8px;width:100%;
+  box-sizing:border-box;text-align:left;display:flex;align-items:center;gap:11px}
+.dz-cell--cikis{color:var(--dz-red);cursor:pointer;margin-top:14px}
+.dz-lbl{font:500 15px/1 'Inter',sans-serif;color:#98958C;padding:22px 4px 10px}
+.dz-group{background:var(--surface-2);border-radius:22px;overflow:hidden}
+.dz-row{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;
+  padding:17px 18px;border:0;background:none;cursor:pointer;text-align:left;
+  font-family:'Inter',sans-serif}
+.dz-row + .dz-row{border-top:1px solid rgba(0,0,0,.05)}
+.dz-row__l{flex:1;font:500 16px/1.3 'Inter',sans-serif;color:#1E1D1A}
+.dz-row__k{font:500 16px/1.3 'Inter',sans-serif;color:var(--dz-ink2);width:90px}
+.dz-row__v{font:400 15px/1 'Inter',sans-serif;color:#98958C}
+.dz-chev{width:16px;height:16px;stroke:#98958C;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.dz-note{font:400 14px/1.5 'Inter',sans-serif;color:var(--dz-gri);padding:10px 6px 0}
+.dz-theme{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;font:500 13.5px/1 'Inter',sans-serif;color:#1E1D1A}
+.dz-theme__card{width:100%;height:64px;border-radius:14px}
+.dz-theme__card--acik{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.dz-theme__card--koyu{background:var(--dz-black)}
+.dz-theme__card--sistem{background:linear-gradient(135deg,var(--surface) 49.5%,var(--dz-black) 50%);opacity:.55}
+
+/* ══ ADIM 6 · Bölüm ekranları ══ */
+.dz-empty{display:flex;flex-direction:column;align-items:center;gap:14px;padding:150px 20px 0;text-align:center}
+.dz-empty__ring{width:96px;height:96px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center}
+.dz-empty__t{font:600 19px/1.3 'Inter',sans-serif;color:var(--dz-ink2)}
+.dz-empty__s{font:400 15.5px/1.4 'Inter',sans-serif;color:#98958C}
+.dz-sec{font:600 20px/1 'Inter',sans-serif;color:#1E1D1A}
+.dz-ses-kart{display:flex;align-items:center;gap:14px;background:var(--surface);border:0;border-radius:22px;
+  padding:15px 16px;cursor:pointer;text-align:left;font-family:'Inter',sans-serif;color:#1E1D1A;box-shadow:var(--dz-sh-card);width:100%;box-sizing:border-box}
+.dz-ses-kart__karo{flex:0 0 auto;width:50px;height:50px;border-radius:16px;background:var(--dz-chip);display:grid;place-items:center}
+.dz-ses-kart__ad{font:600 16px/1.3 'Inter',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dz-ses-kart__zaman{flex:0 0 auto;font:400 14px/1 'Inter',sans-serif;color:#98958C;align-self:flex-start;margin-top:4px}
+/* dispatch */
+.dz-disp{flex:1;display:flex;flex-direction:column;min-height:0;
+  background-image:linear-gradient(to bottom,rgba(200,90,58,0) 55%,rgba(200,90,58,.09)),
+  repeating-linear-gradient(0deg,rgba(0,0,0,.045) 0 1px,transparent 1px 30px),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.045) 0 1px,transparent 1px 30px)}
+.dz-body[data-dz-body="dz-dispatch"]{display:flex;flex-direction:column}
+.dz-disp__orta{flex:1;display:grid;place-items:center}
+.dz-disp__alt{flex:0 0 auto;padding:0 14px 22px}
+.dz-disp__pill{background:rgba(252,251,248,.8);backdrop-filter:blur(6px);border-radius:99px;
+  box-shadow:var(--dz-sh-comp);display:flex;align-items:center;gap:10px;padding:9px 9px 9px 12px}
+.dz-disp__plus{width:40px;height:40px;border-radius:50%;background:var(--dz-chip);display:grid;
+  place-items:center;color:#1E1D1A;font-size:22px;font-weight:300;line-height:0;flex:0 0 auto}
+.dz-disp__pill input{flex:1;border:0;background:none;outline:none;font:400 16.5px/1 'Inter',sans-serif;color:#1E1D1A}
+.dz-disp__pill input::placeholder{color:#98958C}
+#dz-disp-git{width:42px;height:42px;border-radius:50%;border:0;background:var(--dz-terra-soft);
+  display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.dz-disp__pill.dz-has #dz-disp-git{background:var(--dz-terra)}
+.dz-disp__not{font:400 12.5px/1.4 'Inter',sans-serif;color:#98958C;text-align:center;padding-top:10px}
+/* cowork */
+.dz-cw{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:0 24px 40px}
+.dz-body[data-dz-body="dz-cowork"]{display:flex;flex-direction:column}
+.dz-cw__t{font:500 29px/1.25 'Fraunces',Georgia,serif;letter-spacing:-.01em;text-align:center;text-wrap:balance;color:#1E1D1A}
+.dz-cw__pills{display:flex;flex-direction:column;gap:12px;width:100%;align-items:center}
+.dz-cw__pill{display:inline-flex;align-items:center;gap:10px;background:var(--surface);border:0;border-radius:99px;
+  padding:14px 18px;font:500 15.5px/1 'Inter',sans-serif;color:#1E1D1A;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+</style>
 </body>
 </html>
