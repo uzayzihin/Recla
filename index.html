@@ -2488,6 +2488,38 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 
     <main id="app">
 
+    <!-- ══ CLAUDE-ANATOMİSİ KABUK · SIDEBAR ═══════════════════════════════
+         Overlay DEĞİL: sabit katman olarak en altta durur; #rc-main üzerine
+         translateX(326px) ile İTİLİR (README §1). Ölçüler prototipten. -->
+    <div id="rc-side" class="rc3dz" aria-hidden="true">
+      <div class="dz-side__top">
+        <div class="dz-side__mark">Recla</div>
+        <button type="button" class="dz-round dz-round--sheet" data-dz-sheet="settings" aria-label="Hediye"><svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:#1E1D1A;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 12h18M12 8v12M12 8s0-4 3-4c2 0 2 4-3 4zm0 0s0-4-3-4c-2 0-2 4 3 4z"/></svg></button>
+      </div>
+      <div style="height:22px"></div>
+      <button type="button" class="dz-nav" data-dz-go="chats"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#1E1D1A;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto"><path d="M20 11a8 8 0 0 1-8 8H4l1.5-2.5A8 8 0 1 1 20 11z"/><path d="M14 15c3 0 5.5 1.8 6.5 4.5L22 22h-5"/></svg>Strategic-Marketing</button>
+      <button type="button" class="dz-nav" data-dz-go="dz-projects"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#1E1D1A;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto"><path d="M4 8h16l-1.5 11a2 2 0 0 1-2 1.8h-9A2 2 0 0 1 5.5 19z"/><path d="M4 8l1-3h14l1 3"/></svg>Projeler</button>
+      <button type="button" class="dz-nav" data-dz-go="dz-code"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#1E1D1A;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto"><polyline points="8 6 3 12 8 18"/><polyline points="16 6 21 12 16 18"/></svg>AI-Automation</button>
+      <button type="button" class="dz-nav" data-dz-go="dz-artifacts"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#1E1D1A;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto"><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/><path d="M10 17h4M7 14V7h10v7"/></svg>Çıktılar</button>
+      <button type="button" class="dz-nav" data-dz-go="dz-dispatch"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#1E1D1A;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto"><rect x="5" y="6" width="14" height="14" rx="2"/><path d="M9 6V4h6v2M9 12h6M9 16h4"/></svg>Onay-Komuta</button>
+      <button type="button" class="dz-nav" data-dz-go="dz-cowork"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#1E1D1A;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto"><rect x="4" y="5" width="4" height="4" rx="1"/><path d="M11 6h9M11 12h9M11 18h9"/><rect x="4" y="11" width="4" height="4" rx="1"/></svg>Business-Mastery</button>
+      <!-- İşlev koruma: eski çekmecedeki ekranlar tasarımda yok ama işlevleri
+           yaşamalı — tasarım dilinde bir grup olarak buradalar. -->
+      <div class="dz-side__lbl">Araçlar</div>
+      <button type="button" class="dz-recent" data-dz-sheet="approvals">Sen Onayla</button>
+      <button type="button" class="dz-recent" data-dz-sheet="reports">Gelen Cevaplar</button>
+      <button type="button" class="dz-recent" data-dz-sheet="customers">Müşteriler</button>
+      <button type="button" class="dz-recent" data-dz-sheet="help">Yardım</button>
+      <div class="dz-side__lbl" id="dz-side-ses-lbl" hidden>Son sohbetler</div>
+      <div id="dz-side-sessions"></div>
+      <div class="dz-side__foot">
+        <button type="button" class="dz-avatar" id="dz-side-avatar" data-dz-sheet="settings" aria-label="Ayarlar">Y</button>
+        <button type="button" class="dz-blackpill" id="dz-side-new"><span class="dz-blackpill__plus">+</span> Yeni sohbet</button>
+      </div>
+    </div>
+    <div id="rc-main">
+      <div id="dz-shield" hidden></div>
+
       <!-- Onboarding -->
       <section class="screen" data-screen="onboarding">
         <div class="onb">
@@ -2817,6 +2849,48 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
         </button>
       </nav>
 
+
+      <section class="screen" data-screen="dz-projects">
+        <div class="dz-top">
+          <button type="button" class="dz-round" data-dz-burger aria-label="Menü"><svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:#1E1D1A;stroke-width:1.9;fill:none;stroke-linecap:round"><line x1="4" y1="7" x2="17" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg></button>
+          <div class="dz-top__title">Projeler</div>
+          <div style="width:44px"></div>
+        </div>
+        <div class="dz-body" data-dz-body="dz-projects"><!-- adım 6 dolduracak --></div>
+      </section>
+      <section class="screen" data-screen="dz-code">
+        <div class="dz-top">
+          <button type="button" class="dz-round" data-dz-burger aria-label="Menü"><svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:#1E1D1A;stroke-width:1.9;fill:none;stroke-linecap:round"><line x1="4" y1="7" x2="17" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg></button>
+          <div class="dz-top__title">AI-Automation</div>
+          <div style="width:44px"></div>
+        </div>
+        <div class="dz-body" data-dz-body="dz-code"><!-- adım 6 dolduracak --></div>
+      </section>
+      <section class="screen" data-screen="dz-artifacts">
+        <div class="dz-top">
+          <button type="button" class="dz-round" data-dz-burger aria-label="Menü"><svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:#1E1D1A;stroke-width:1.9;fill:none;stroke-linecap:round"><line x1="4" y1="7" x2="17" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg></button>
+          <div class="dz-top__title">Çıktılar</div>
+          <div style="width:44px"></div>
+        </div>
+        <div class="dz-body" data-dz-body="dz-artifacts"><!-- adım 6 dolduracak --></div>
+      </section>
+      <section class="screen" data-screen="dz-dispatch">
+        <div class="dz-top">
+          <button type="button" class="dz-round" data-dz-burger aria-label="Menü"><svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:#1E1D1A;stroke-width:1.9;fill:none;stroke-linecap:round"><line x1="4" y1="7" x2="17" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg></button>
+          <div class="dz-top__title">Onay-Komuta</div>
+          <div style="width:44px"></div>
+        </div>
+        <div class="dz-body" data-dz-body="dz-dispatch"><!-- adım 6 dolduracak --></div>
+      </section>
+      <section class="screen" data-screen="dz-cowork">
+        <div class="dz-top">
+          <button type="button" class="dz-round" data-dz-burger aria-label="Menü"><svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:#1E1D1A;stroke-width:1.9;fill:none;stroke-linecap:round"><line x1="4" y1="7" x2="17" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg></button>
+          <div class="dz-top__title">Business-Mastery</div>
+          <div style="width:44px"></div>
+        </div>
+        <div class="dz-body" data-dz-body="dz-cowork"><!-- adım 6 dolduracak --></div>
+      </section>
+    </div><!-- /#rc-main -->
     </main>
   </div>
 </div>
@@ -17607,5 +17681,163 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     }).catch(() => {});
   }
 </script>
+
+
+<script id="dz-shell-js">
+/* ══ CLAUDE-ANATOMİSİ KABUK — davranış ══════════════════════════════════
+   Sidebar push aç/kapa · nav yönlendirme · gerçek oturum listesi ·
+   eski açıcıların devri. Mevcut fonksiyonlara DOKUNMAZ, onları çağırır. */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const shield = $('dz-shield');
+  const side = $('rc-side');
+
+  function ac(){
+    document.body.classList.add('dz-side-open');
+    side?.setAttribute('aria-hidden','false');
+    if (shield) shield.hidden = false;
+    guncelle();
+    try { window._reclaHaptic?.(8); } catch(_) {}
+  }
+  function kapat(){
+    document.body.classList.remove('dz-side-open');
+    side?.setAttribute('aria-hidden','true');
+    if (shield) shield.hidden = true;
+    try { window._reclaHaptic?.(4); } catch(_) {}
+  }
+  function toggle(){ document.body.classList.contains('dz-side-open') ? kapat() : ac(); }
+  window.dzSideToggle = toggle; window.dzSideKapat = kapat;
+  shield?.addEventListener('click', kapat);
+
+  // Aktif nav vurgusu — ekran adına göre
+  function guncelle(){
+    const aktif = document.querySelector('.screen.is-active')?.dataset.screen;
+    document.querySelectorAll('.dz-nav').forEach(b =>
+      b.classList.toggle('is-active', b.dataset.dzGo === aktif));
+  }
+
+  // Nav satırları → showScreen
+  document.querySelectorAll('[data-dz-go]').forEach(b => {
+    b.addEventListener('click', () => {
+      const hedef = b.dataset.dzGo;
+      try { window.showScreen?.(hedef); } catch(_) {}
+      guncelle(); kapat();
+    });
+  });
+
+  // Araç satırları → mevcut sheet fonksiyonları (işlev koruma)
+  const SHEET = {
+    approvals: () => window.showApprovalsSheet?.(),
+    reports:   () => window.showReportsSheet?.(),
+    customers: () => window.showCustomersSheet?.(),
+    help:      () => window.showHelpSheet?.(),
+    settings:  () => window.showSettingsSheet?.(),   /* adım 5'te yeni sheet'e bağlanacak */
+  };
+  document.querySelectorAll('[data-dz-sheet]').forEach(b => {
+    b.addEventListener('click', () => { kapat(); setTimeout(() => SHEET[b.dataset.dzSheet]?.(), 120); });
+  });
+
+  // Yeni bölüm ekranlarındaki ☰
+  document.querySelectorAll('[data-dz-burger]').forEach(b => b.addEventListener('click', toggle));
+
+  // Eski açıcıların devri: #goCatalog (home ☰) ve #chatsMenuBtn eski
+  // çekmeceyi capture-phase dinleyiciyle açıyordu. Klonlayıp değiştirince
+  // eski dinleyiciler düşer; yenisi sidebar'ı açar. Eski çekmece kodu
+  // durur ama artık hiçbir buton onu açmaz.
+  ['goCatalog','chatsMenuBtn'].forEach(id => {
+    const eski = $(id); if (!eski) return;
+    const yeni = eski.cloneNode(true);
+    eski.parentNode.replaceChild(yeni, eski);
+    yeni.addEventListener('click', (e) => { e.stopImmediatePropagation(); toggle(); });
+  });
+
+  // Yeni sohbet — mevcut akış: oturumu sıfırla, akışı temizle, home'a dön
+  $('dz-side-new')?.addEventListener('click', () => {
+    try { window.setReclaSessionId?.(null); } catch(_) {}
+    const st = $('rc-stream'); if (st) st.innerHTML = '';
+    $('rc-hero')?.classList.remove('is-collapsed');
+    try { window.showScreen?.('home'); } catch(_) {}
+    kapat();
+    setTimeout(() => $('composerInput')?.focus({ preventScroll:true }), 300);
+  });
+
+  // Avatar baş harfi + son sohbetler: hydrate oturumu geç kurar, aralıklı dene.
+  let deneme = 0;
+  function doldur(){
+    deneme++;
+    const R = window.RECLA;
+    if (R?.owner?.business_name) {
+      const harf = String(R.owner.business_name).trim().charAt(0).toUpperCase();
+      if (harf && $('dz-side-avatar')) $('dz-side-avatar').textContent = harf;
+    }
+    if (R?.live && typeof window.reclaApi === 'function') {
+      window.reclaApi('/chat/sessions').then(r => {
+        const liste = (r?.sessions || []).slice(0, 6);
+        const kok = $('dz-side-sessions'); if (!kok) return;
+        kok.innerHTML = '';
+        liste.forEach(ses => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'dz-recent';
+          b.textContent = ses.title || 'Yeni sohbet';
+          b.addEventListener('click', async () => {
+            kapat();
+            try {
+              window.setReclaSessionId?.(ses.id);
+              await window.loadSessionIntoHome?.(ses.id);
+              window.showScreen?.('home');
+            } catch(_) {}
+          });
+          kok.appendChild(b);
+        });
+        const lbl = $('dz-side-ses-lbl'); if (lbl) lbl.hidden = liste.length === 0;
+      }).catch(() => {});
+      return; // canlı — tekrar deneme
+    }
+    if (deneme < 8) setTimeout(doldur, 1500);
+  }
+  setTimeout(doldur, 800);
+})();
+</script>
+<style id="dz-shell-css">
+/* ══ CLAUDE-ANATOMİSİ KABUK — sidebar push mekaniği (README §1, ölçüler final)
+   Kaynak sırasında EN SON stil bloğu: kimse ezemez. ══ */
+.rc3dz::-webkit-scrollbar{display:none}
+#rc-side{position:absolute;top:0;bottom:0;left:0;width:326px;box-sizing:border-box;
+  padding:calc(env(safe-area-inset-top,0px) + 66px) 20px 26px;display:flex;flex-direction:column;
+  overflow-y:auto;background:var(--dz-sidebar);z-index:1}
+#rc-main{position:absolute;inset:0;z-index:10;background:var(--bg);overflow:clip;
+  transition:transform .38s var(--dz-spring),border-radius .38s var(--dz-spring),box-shadow .38s var(--dz-spring)}
+body.dz-side-open #rc-main{transform:translateX(326px);border-radius:40px;box-shadow:var(--dz-sh-push)}
+#dz-shield{position:absolute;inset:0;z-index:400;cursor:pointer}
+/* sidebar içi */
+.dz-side__top{display:flex;align-items:center;justify-content:space-between}
+.dz-side__mark{font:500 26px/1 'Fraunces',Georgia,serif;letter-spacing:-.02em;color:#1E1D1A}
+.dz-round{width:44px;height:44px;border-radius:50%;border:0;background:var(--surface);
+  box-shadow:var(--dz-sh-float);display:grid;place-items:center;cursor:pointer;flex:0 0 auto;-webkit-tap-highlight-color:transparent}
+#rc-side .dz-round{background:var(--dz-sheet);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.dz-nav{display:flex;align-items:center;gap:14px;width:100%;padding:15px 14px;border:0;border-radius:99px;
+  cursor:pointer;font:500 17px/1 'Inter',sans-serif;color:#1E1D1A;text-align:left;background:none;
+  font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent}
+.dz-nav.is-active{background:var(--dz-nav-active);font-weight:600}
+.dz-side__lbl{font:500 14px/1 'Inter',sans-serif;color:#98958C;padding:18px 14px 10px}
+.dz-recent{display:block;width:100%;padding:11px 14px;border:0;background:none;cursor:pointer;
+  font:400 16px/1.4 'Inter',sans-serif;color:#1E1D1A;text-align:left;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;border-radius:12px;-webkit-tap-highlight-color:transparent}
+.dz-side__foot{margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dz-avatar{width:52px;height:52px;border-radius:50%;border:0;background:var(--dz-sheet);
+  box-shadow:0 1px 4px rgba(0,0,0,.08);display:grid;place-items:center;cursor:pointer;
+  font:600 17px/1 'Inter',sans-serif;color:#1E1D1A}
+.dz-blackpill{flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;background:var(--dz-black);
+  color:var(--dz-black-ink);border:0;border-radius:99px;padding:17px 24px;font:600 17px/1 'Inter',sans-serif;
+  cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.dz-blackpill__plus{font-size:21px;font-weight:400;line-height:0}
+/* yeni bölüm ekranı iskeleti */
+.dz-top{flex:0 0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 0;
+  height:54px;display:flex;align-items:center;gap:10px}
+.dz-top__title{flex:1;min-width:0;text-align:center;font:700 19px/1.2 'Inter',sans-serif;color:#1E1D1A}
+.dz-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+/* eski gezinme katmanları — kabuğun yerini aldıkları için gizli */
+#rc-bottomnav{display:none !important}
+</style>
 </body>
 </html>
