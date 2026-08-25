@@ -17689,6 +17689,59 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 </script>
 
 
+<!-- ══ CLAUDE-ANATOMİSİ · AYARLAR SHEET (adım 5) ══════════════════════════
+     Görünüm prototipten; VERİ dürüst: email/plan/kanallar/tema gerçek,
+     karşılığı olmayan bölümler "yakında" der — sahte durum bildirmez. -->
+<div id="dz-set" hidden>
+  <div class="dz-set__bd" data-dz-set-kapat></div>
+  <div class="dz-set__sheet rc3dz">
+    <div class="dz-set__head">
+      <button type="button" class="dz-round" data-dz-set-kapat aria-label="Kapat"><span style="font-size:20px;line-height:0">×</span></button>
+      <div class="dz-set__title" id="dz-set-title">Ayarlar</div>
+      <div style="width:44px"></div>
+    </div>
+    <div class="dz-set__page" data-dz-page="ana">
+      <div class="dz-cell" id="dz-set-email">—</div>
+      <div class="dz-lbl">Hesap</div>
+      <div class="dz-group">
+        <button type="button" class="dz-row" data-dz-alt="profil"><span class="dz-row__l">Profil</span><span class="dz-row__v" id="dz-set-adv"></span><svg viewBox="0 0 24 24" class="dz-chev"><polyline points="9 5 16 12 9 19"/></svg></button>
+        <button type="button" class="dz-row" data-dz-alt="fatura"><span class="dz-row__l">Faturalama</span><span class="dz-row__v" id="dz-set-plan">—</span><svg viewBox="0 0 24 24" class="dz-chev"><polyline points="9 5 16 12 9 19"/></svg></button>
+        <button type="button" class="dz-row" data-dz-alt="baglanti"><span class="dz-row__l">Bağlantılar</span><span class="dz-row__v" id="dz-set-chans"></span><svg viewBox="0 0 24 24" class="dz-chev"><polyline points="9 5 16 12 9 19"/></svg></button>
+      </div>
+      <div class="dz-lbl">Uygulama</div>
+      <div class="dz-group">
+        <button type="button" class="dz-row" data-dz-eski><span class="dz-row__l">Gelişmiş ayarlar</span><span class="dz-row__v">teknik</span><svg viewBox="0 0 24 24" class="dz-chev"><polyline points="9 5 16 12 9 19"/></svg></button>
+      </div>
+      <div class="dz-lbl">Görünüm</div>
+      <div class="dz-group" style="padding:16px;display:flex;gap:12px">
+        <div class="dz-theme"><div class="dz-theme__card dz-theme__card--acik" style="outline:2px solid var(--dz-blue);outline-offset:2px"></div><span style="color:var(--dz-blue)">Açık</span></div>
+        <div class="dz-theme"><div class="dz-theme__card dz-theme__card--koyu"></div><span>Koyu</span></div>
+        <div class="dz-theme"><div class="dz-theme__card dz-theme__card--sistem"></div><span>Yakında</span></div>
+      </div>
+      <button type="button" class="dz-cell dz-cell--cikis" id="dz-set-cikis">
+        <svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:var(--dz-red);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Çıkış yap
+      </button>
+    </div>
+    <div class="dz-set__page" data-dz-page="profil" hidden>
+      <div class="dz-group">
+        <div class="dz-row"><span class="dz-row__k">Ad</span><span class="dz-row__l" id="dz-prof-ad">—</span></div>
+      </div>
+      <div class="dz-note">Recla sohbette sana bu adla seslenir. Takma ad ve talimatlar yakında.</div>
+    </div>
+    <div class="dz-set__page" data-dz-page="fatura" hidden>
+      <div class="dz-group"><div class="dz-row"><span class="dz-row__l">Hesap planı</span><span class="dz-row__v" id="dz-fat-plan">—</span></div></div>
+      <div class="dz-group" style="margin-top:14px">
+        <button type="button" class="dz-row" data-dz-eski><span class="dz-row__l">Aboneliği yönet</span><span class="dz-row__v">Gelişmiş ayarlarda</span><svg viewBox="0 0 24 24" class="dz-chev"><polyline points="9 5 16 12 9 19"/></svg></button>
+      </div>
+    </div>
+    <div class="dz-set__page" data-dz-page="baglanti" hidden>
+      <div class="dz-group" id="dz-bag-liste"><!-- gerçek kanal durumları JS --></div>
+      <div class="dz-note">Kanal bağlama ve ayrıntılar Gelişmiş ayarlarda.</div>
+    </div>
+  </div>
+</div>
+
 <script id="dz-shell-js">
 /* ══ CLAUDE-ANATOMİSİ KABUK — davranış ══════════════════════════════════
    Sidebar push aç/kapa · nav yönlendirme · gerçek oturum listesi ·
@@ -17818,8 +17871,57 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       if (d < 8) setTimeout(adDoldur, 1500);
     })();
   })();
+
+  // ── Adım 5: Ayarlar sheet ───────────────────────────────────────────
+  (function(){
+    const kok = $('dz-set'); if (!kok) return;
+    function sayfa(ad){
+      kok.querySelectorAll('.dz-set__page').forEach(pg => pg.hidden = pg.dataset.dzPage !== ad);
+      $('dz-set-title').textContent = ({ana:'Ayarlar',profil:'Profil',fatura:'Faturalama',baglanti:'Bağlantılar'})[ad] || 'Ayarlar';
+    }
+    function doldur(){
+      const R = window.RECLA || {};
+      try { R.supabase?.auth.getSession().then(({data}) => {
+        const em = data?.session?.user?.email; if (em) $('dz-set-email').textContent = em; }); } catch(_) {}
+      const plan = ({free:'Classic',pro:'Pro',business:'Business'})[R.owner?.plan] || (R.owner?.plan || '—');
+      $('dz-set-plan').textContent = plan; $('dz-fat-plan').textContent = plan;
+      $('dz-prof-ad').textContent = R.owner?.business_name || '—';
+      const kanallar = Array.isArray(R.owner?.channels) ? R.owner.channels : [];
+      const etiket = {email:'Gmail', whatsapp:'WhatsApp Business', instagram:'Instagram DM'};
+      const bagli = kanallar.filter(c => c.status === 'connected');
+      $('dz-set-chans').textContent = bagli.length ? bagli.map(c => etiket[c.type]||c.type).join(' · ') : 'bağlı kanal yok';
+      const liste = $('dz-bag-liste');
+      if (liste) liste.innerHTML = ['email','whatsapp','instagram'].map(t => {
+        const k = kanallar.find(c => c.type === t);
+        const on = k && k.status === 'connected';
+        return `<div class="dz-row"><span class="dz-row__l">${etiket[t]}</span>
+          <span class="dz-row__v" style="${on?'color:var(--dz-green)':''}">${on ? 'Bağlı' : 'Bağlı değil'}</span></div>`;
+      }).join('');
+    }
+    window.dzSettingsAc = function(){ doldur(); sayfa('ana'); kok.hidden = false; };
+    function kapatSheet(){
+      // alt sayfadaysak ana listeye dön; ana listedeysek sheet'i kapat
+      const acik = [...kok.querySelectorAll('.dz-set__page')].find(pg => !pg.hidden)?.dataset.dzPage;
+      if (acik && acik !== 'ana') { sayfa('ana'); return; }
+      kok.hidden = true;
+    }
+    kok.querySelectorAll('[data-dz-set-kapat]').forEach(b => b.addEventListener('click', kapatSheet));
+    kok.querySelectorAll('[data-dz-alt]').forEach(b => b.addEventListener('click', () => sayfa(b.dataset.dzAlt)));
+    kok.querySelectorAll('[data-dz-eski]').forEach(b => b.addEventListener('click', () => {
+      kok.hidden = true; setTimeout(() => window.showSettingsSheet?.(), 120);
+    }));
+    $('dz-set-cikis')?.addEventListener('click', async () => {
+      const eski = $('rc-signout');
+      if (eski) { eski.click(); return; }               // mevcut çıkış akışı
+      try { await window.RECLA?.supabase?.auth.signOut(); } catch(_) {}
+      location.reload();
+    });
+    // Sidebar'daki settings girişleri artık yeni sheet'e
+    SHEET.settings = () => window.dzSettingsAc();
+  })();
 })();
 </script>
+
 <style id="dz-shell-css">
 /* ══ CLAUDE-ANATOMİSİ KABUK — sidebar push mekaniği (README §1, ölçüler final)
    Kaynak sırasında EN SON stil bloğu: kimse ezemez. ══ */
@@ -17945,6 +18047,37 @@ body.dz-side-open #rc-main{transform:translateX(326px);border-radius:40px;box-sh
   color:#1E1D1A;font:600 14px/1 'Inter',sans-serif}
 /* Gönderildi onayı satırı */
 .dz-sent{font:500 15px/1.4 'Inter',sans-serif;color:var(--dz-green)}
+
+/* ══ ADIM 5 · Ayarlar sheet ══ */
+#dz-set{position:fixed;inset:0;z-index:9999}
+.dz-set__bd{position:absolute;inset:0;background:rgba(0,0,0,.28)}
+.dz-set__sheet{position:absolute;left:0;right:0;bottom:0;top:44px;background:var(--dz-sheet);
+  border-radius:34px 34px 0 0;overflow-y:auto;padding:18px 18px 40px;
+  animation:dzUp .34s var(--dz-spring) both}
+@keyframes dzUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.dz-set__head{display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:var(--dz-sheet);padding:4px 0 10px;z-index:2}
+.dz-set__title{font:700 19px/1 'Inter',sans-serif;color:#1E1D1A}
+.dz-cell{background:var(--surface-2);border:0;border-radius:18px;padding:17px 18px;
+  font:500 16px/1 'Inter',sans-serif;color:#1E1D1A;margin-top:8px;width:100%;
+  box-sizing:border-box;text-align:left;display:flex;align-items:center;gap:11px}
+.dz-cell--cikis{color:var(--dz-red);cursor:pointer;margin-top:14px}
+.dz-lbl{font:500 15px/1 'Inter',sans-serif;color:#98958C;padding:22px 4px 10px}
+.dz-group{background:var(--surface-2);border-radius:22px;overflow:hidden}
+.dz-row{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;
+  padding:17px 18px;border:0;background:none;cursor:pointer;text-align:left;
+  font-family:'Inter',sans-serif}
+.dz-row + .dz-row{border-top:1px solid rgba(0,0,0,.05)}
+.dz-row__l{flex:1;font:500 16px/1.3 'Inter',sans-serif;color:#1E1D1A}
+.dz-row__k{font:500 16px/1.3 'Inter',sans-serif;color:var(--dz-ink2);width:90px}
+.dz-row__v{font:400 15px/1 'Inter',sans-serif;color:#98958C}
+.dz-chev{width:16px;height:16px;stroke:#98958C;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.dz-note{font:400 14px/1.5 'Inter',sans-serif;color:var(--dz-gri);padding:10px 6px 0}
+.dz-theme{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;font:500 13.5px/1 'Inter',sans-serif;color:#1E1D1A}
+.dz-theme__card{width:100%;height:64px;border-radius:14px}
+.dz-theme__card--acik{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.dz-theme__card--koyu{background:var(--dz-black)}
+.dz-theme__card--sistem{background:linear-gradient(135deg,var(--surface) 49.5%,var(--dz-black) 50%);opacity:.55}
 </style>
 </body>
 </html>
