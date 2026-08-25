@@ -2562,7 +2562,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             <button class="iconbtn" id="chatsMenuBtn" aria-label="Menü">
               <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg>
             </button>
-            <h2 class="ch__title">Chats</h2>
+            <h2 class="ch__title">Strategic-Marketing</h2>
             <button class="iconbtn" id="chatsFilterBtn" aria-label="Filtre" disabled>
               <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.5 10 19 14 21 14 12.5 22 3"/></svg>
             </button>
@@ -2575,7 +2575,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
           </button>
           <div class="ch__search">
             <svg viewBox="0 0 24 24" class="ch__search-icon"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
-            <input class="ch__search-input" placeholder="Search" disabled />
+            <input class="ch__search-input" placeholder="Ara" disabled />
           </div>
         </div>
       </section>
@@ -2620,6 +2620,10 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
                 </g>
               </svg>
             </div>
+            <div class="dz-greet" id="dz-greet">
+              <svg viewBox="0 0 7 10" class="dz-greet__mark"><polygon points="2,1 2,4 5,4"/></svg>
+              <div class="dz-greet__text" id="dz-greet-text">Hoş geldin!</div>
+            </div>
             <div class="rc-hero-name" id="rc-hero-name">Recla</div>
             <div class="rc-hero-sub">Reader Claud Satış Robotu</div>
             <!-- v381: Canlı status pill — mascot mode'una bağlı dinamik metin -->
@@ -2644,7 +2648,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
             <div class="rc-mention" id="rc-mention" hidden role="listbox" aria-label="Lead seç"></div>
             <div class="rc-comp-inner">
               <div class="rc-msg-wrap">
-                <textarea class="rc-msg" id="composerInput" placeholder="Reader Claud'a yaz..." autocomplete="off" autocapitalize="sentences" spellcheck="false" rows="1"></textarea>
+                <textarea class="rc-msg" id="composerInput" placeholder="Recla ile konuş" autocomplete="off" autocapitalize="sentences" spellcheck="false" rows="1"></textarea>
                 <button class="rc-msg-clear" id="composerClear" type="button" aria-label="Temizle" hidden>×</button>
               </div>
               <div class="rc-comp-row">
@@ -2660,12 +2664,14 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
                      Silinmedi — sayfanın altına taşındı (yukarıda engel, aşağıda kaldıraç).
                      Yerine gelen cümle aynı işi anlaşılır biçimde yapıyor ve bu üründe
                      asıl eksik olanı, GÜVENİ yükseltiyor. -->
-                <span class="rc-model-pill" title="Opus 4.8 · Adaptive Thinking · Max Effort · Plan Mode · Web Search · Deep Research · Claude Code">Sen onaylamadan gitmez</span>
+                <span class="rc-model-pill" title="Sen onaylamadan gitmez — Opus 4.8 · Adaptive Thinking · Max Effort">Reader Claud <span class="dz-pro">Pro</span></span>
                 <button class="rc-mic" id="rc-mic" type="button" aria-label="Mikrofon">
                   <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3"/></svg>
                 </button>
                 <button class="rc-send" id="composerSend" type="submit" aria-label="Gönder">
-                  <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="6" y2="9"/><line x1="3" y1="12" x2="6" y2="15"/><line x1="9" y1="9" x2="9" y2="15"/><line x1="13" y1="7" x2="13" y2="17"/><line x1="17" y1="9" x2="17" y2="15"/><line x1="21" y1="11" x2="21" y2="13"/></svg>
+                  <!-- boşken: sesli-mod (4 çubuk, siyah zemin) · yazınca: terracotta ↑ -->
+                  <svg viewBox="0 0 24 24" class="dz-ic-voice"><line x1="5" y1="9" x2="5" y2="15"/><line x1="9.5" y1="6" x2="9.5" y2="18"/><line x1="14.5" y1="9" x2="14.5" y2="15"/><line x1="19" y1="7" x2="19" y2="17"/></svg>
+                  <svg viewBox="0 0 24 24" class="dz-ic-send"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="6 11 12 5 18 11"/></svg>
                 </button>
               </div>
             </div>
@@ -15261,7 +15267,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   // Composer boş + idle iken ~7s'de bir döner. Aktif batch varsa state-based
   // bir öneri ilk göründür (onay kuyruğu); yoksa rastgele hint listesinden.
   const IDLE_HINTS = [
-    "Reader Claud'a yaz…",
+    "Recla ile konuş",
     "Yeni segment ara: '[şehir] [ICP'in] 50 lead'",
     "Görsel at: ürün fotoğrafımı analiz et",
     "Bugünü özetle — sayılar + bekleyen işler",
@@ -17796,6 +17802,22 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     if (deneme < 8) setTimeout(doldur, 1500);
   }
   setTimeout(doldur, 800);
+
+  // ── Adım 3: composer durum makinesi + selamlama adı ─────────────────
+  (function(){
+    const form = $('rc-comp'), inp = $('composerInput');
+    if (form && inp) {
+      const senkron = () => form.classList.toggle('dz-has', !!inp.value.trim());
+      inp.addEventListener('input', senkron); senkron();
+    }
+    let d = 0;
+    (function adDoldur(){
+      d++;
+      const ad = window.RECLA?.owner?.business_name;
+      if (ad) { const el = $('dz-greet-text'); if (el) el.textContent = ad.trim().split(/\s+/)[0] + ' döndü!'; return; }
+      if (d < 8) setTimeout(adDoldur, 1500);
+    })();
+  })();
 })();
 </script>
 <style id="dz-shell-css">
@@ -17838,6 +17860,61 @@ body.dz-side-open #rc-main{transform:translateX(326px);border-radius:40px;box-sh
 .dz-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 /* eski gezinme katmanları — kabuğun yerini aldıkları için gizli */
 #rc-bottomnav{display:none !important}
+
+/* ══ ADIM 3 · Strategic-Marketing listesi · boş sohbet · composer ══ */
+/* — sohbet listesi: üst çubuk — */
+.ch__top{padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 0;height:54px;box-sizing:content-box}
+.ch__top .iconbtn{width:44px;height:44px;background:var(--surface);border:0;box-shadow:var(--dz-sh-float)}
+.ch__top .iconbtn:disabled{opacity:1}
+.ch__title{font:700 19px/1.2 'Inter',sans-serif !important;letter-spacing:0;color:#1E1D1A}
+/* — kartlar — */
+.ch__list{padding:10px 16px 170px;gap:12px}
+.ch__row{background:var(--surface);border-radius:22px;padding:16px;box-shadow:var(--dz-sh-card);
+  border-bottom:0;gap:14px;margin:0}
+.ch__row::before{content:'';flex:0 0 auto;width:52px;height:52px;border-radius:16px;background:var(--dz-chip)
+  url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%238A887F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 1-8 8H4l1.5-2.5A8 8 0 1 1 20 11z"/></svg>') center/22px no-repeat}
+.ch__row-title{font:600 16px/1.35 'Inter',sans-serif;letter-spacing:0}
+.ch__row-time{font:400 13.5px/1.3 'Inter',sans-serif;color:#98958C;margin-top:3px}
+.ch__row-arrow{display:none}
+/* — siyah pill + arama — */
+.ch__new{right:16px;bottom:118px;background:var(--dz-black);color:var(--dz-black-ink);
+  padding:16px 22px;font:600 16px/1 'Inter',sans-serif;box-shadow:var(--dz-sh-pill)}
+.ch__search{left:16px;right:16px;bottom:44px;background:var(--surface);border:0;
+  box-shadow:0 2px 10px rgba(0,0,0,.07);padding:16px 20px}
+.ch__search-input{font:400 16px/1 'Inter',sans-serif;color:#98958C}
+/* — boş sohbet: selamlama — */
+.dz-greet{display:flex;flex-direction:column;align-items:center;gap:18px;padding:8px 30px 6px}
+.dz-greet__mark{width:30px !important;height:43px !important;fill:var(--dz-terra)}
+.dz-greet__text{font:500 30px/1.2 'Fraunces',Georgia,serif;letter-spacing:-.01em;text-align:center;text-wrap:balance;color:#1E1D1A}
+.rc-hero-figure,.rc-hero-name,.rc-hero-sub,.rc-hero-status,#rc-mark{display:none !important}
+.rc-hero{background:transparent}
+/* home üst butonlar yüzen görünüme */
+.rc-home__top{padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 0;height:54px}
+.rc-home__top .iconbtn{width:44px;height:44px;background:var(--surface);border:0;box-shadow:var(--dz-sh-float)}
+/* — composer kartı — */
+.rc-comp{padding:0 14px calc(env(safe-area-inset-bottom,0px) + 22px);background:transparent}
+.rc-comp-inner{background:var(--surface);border:0;border-radius:28px;
+  padding:16px 12px 12px 18px;box-shadow:var(--dz-sh-comp)}
+.rc-msg{font:400 17px/1.35 'Inter',sans-serif;color:#1E1D1A;padding:0 8px 14px 0}
+.rc-msg::placeholder{color:#98958C}
+.rc-comp-row{gap:7px}
+.rc-plus{width:40px;height:40px;border-radius:50%;border:0;background:var(--dz-chip);
+  color:#1E1D1A;font-size:22px;font-weight:300}
+.rc-model-pill{flex:0 0 auto;height:40px;padding:0 15px;border-radius:99px;border:0;
+  background:var(--dz-chip);display:inline-flex;align-items:center;gap:5px;
+  font:500 14.5px/1 'Inter',sans-serif;color:#1E1D1A;width:auto;overflow:visible}
+.rc-model-pill .dz-pro{color:#98958C}
+.rc-comp-row > .rc-model-pill{margin-right:auto}
+#rc-mic{width:42px;height:42px;border-radius:50%;border:0;background:var(--dz-chip)}
+#rc-mic svg{stroke:#1E1D1A}
+/* sağ dinamik buton: boş = siyah sesli-mod · yazı = terracotta ↑ */
+.rc-send{width:42px;height:42px;border-radius:50%;border:0;background:var(--dz-black);display:grid;place-items:center}
+.rc-send svg{width:18px;height:18px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rc-send .dz-ic-voice{display:block;stroke:var(--dz-black-ink);stroke-width:2}
+.rc-send .dz-ic-send{display:none;stroke:#fff;stroke-width:2.2}
+.rc-comp.dz-has .rc-send{background:var(--dz-terra)}
+.rc-comp.dz-has .rc-send .dz-ic-voice{display:none}
+.rc-comp.dz-has .rc-send .dz-ic-send{display:block}
 </style>
 </body>
 </html>
