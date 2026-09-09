@@ -5324,26 +5324,28 @@ function rcBaslangicKarti(){
   if (!girisli) {
     // Giriş yapılmamış: ne yapacağını ANLAT, tek dokunuşluk giriş ver.
     kart.innerHTML = ''
-      + '<div class="rc-bas__gz">MEKANİZMA</div>'
-      + '<div class="rc-bas__baslik">Üç adım. Fazlası yok.</div>'
+      // 4b — metin: Masters/strategic-marketing/proje/recla/RECLA-4A-02-SITE-METNI-TEKLIF-OUTREACH.md §1.5 [HİPOTEZ + TEST]
+      + '<div class="rc-bas__gz rc-bas__gz--nis">Klinik · B2B hizmet ve yazılım · ihracatçı KOBİ · gayrimenkul · eğitim — müşteri başına değeri yüksek işler için</div>'
+      + '<div class="rc-bas__baslik">Yeni müşteriyi robot bulur, mesajı o yazar — sen onaylamadan tek satır gitmez.</div>'
+      + '<p class="rc-bas__altbaslik">Her alıcıya, sitesinde gerçekten gördüğü bir ayrıntıyla yazar. Göremediyse o alıcıyı atlar.</p>'
       + '<div class="rc-bas__grid--mek">'
       +   '<div class="rc-mek"><span class="rc-mek__no">01</span>'
-      +     '<div class="rc-mek__ad">Bulur</div>'
-      +     '<div class="rc-mek__alt">Seçtiğin ilçe ve segmentteki firmaları çıkarır. Her kayda kaynak bağlantısı iliştirir — <b>uydurma satır yazmaz.</b></div></div>'
+      +     '<div class="rc-mek__ad">Bulur ve yazar</div>'
+      +     '<div class="rc-mek__alt">Yeni müşteri gelmiyor, geleni arayacak vaktin yok mu? Aramayı da ilk mesajı da o yapar; <b>sen bakıp onaylarsın.</b></div></div>'
       +   '<div class="rc-mek"><span class="rc-mek__no">02</span>'
-      +     '<div class="rc-mek__ad">Yazar</div>'
-      +     '<div class="rc-mek__alt">Her firmaya, o firmanın sitesinde <b>gerçekten gördüğü</b> bir ayrıntıyla yazar. Göremediyse o firmayı atlar.</div></div>'
+      +     '<div class="rc-mek__ad">Sen görürsün</div>'
+      +     '<div class="rc-mek__alt">Ajans, reklam, satış elemanı — hepsi senin adına konuştu, sen görmedin. Burada tersi: <b>her mesajı gitmeden önce ekranda görürsün.</b></div></div>'
       +   '<div class="rc-mek"><span class="rc-mek__no">03</span>'
-      +     '<div class="rc-mek__ad">Onayına sunar</div>'
-      +     '<div class="rc-mek__alt">Hiçbir mesaj sen görmeden gitmez. Onayla, düzelt ya da ele. <b>Karar hep sende.</b></div></div>'
+      +     '<div class="rc-mek__ad">Kendimiz de kullanıyoruz</div>'
+      +     '<div class="rc-mek__alt">Kendi müşterilerimizi de bu robotla arıyoruz. Bu sayfaya bir e-postadan geldiysen <b>o maili Recla yazdı</b>; sitendeki bulguyu o buldu.</div></div>'
       + '</div>'
       + '<div class="rc-ilkis">'
       +   '<label class="rc-ilkis__lbl" for="rc-ilkis-input">Ne satıyorsun?</label>'
       +   '<input class="rc-ilkis__kutu" id="rc-ilkis-input" type="text" autocomplete="off"'
-      +     ' placeholder="Örn: Kadıköy&#39;deki kuaförlere temizlik hizmeti satıyorum" />'
-      +   '<p class="rc-ilkis__alt">Bunu yazınca, girdikten hemen sonra sana bu işi alabilecek işletmeleri aramaya başlarım.</p>'
+      +     ' placeholder="Örn: Nişantaşı&#39;nda diş kliniği · Tuzla&#39;da B2B ambalaj" />'
       + '</div>'
-      + '<button class="rc-bas__giris" type="button" data-rc-bas-giris>Google ile devam et</button>'
+      + '<button class="rc-bas__giris" type="button" data-rc-bas-giris>Aramaya başla</button>'
+      + '<p class="rc-bas__cta-alt">Ücretsiz · kart yok · sen onaylamadan hiçbir mesaj gitmez</p>'
       + '<p class="rc-bas__not">Google ile <b>10 saniyede</b> gir — sadece kimlik.<br>'
       +   'Gmail\'i <b>göndermek istediğinde</b> bağlarsın; önce 20 lead\'ini gör.</p>'
       // İŞ 5 — model satırının yeni yeri: en altta, teknik meraklı için.
@@ -14548,6 +14550,10 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 
 
 .rc-bas__gz{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent,#E2683F);font-weight:600;margin-bottom:8px}
+/* 4b — niş göz satırı: cümle, bağırmaz (uppercase Türkçe İ/ı bozar) */
+.rc-bas__gz--nis{font-family:inherit;font-size:12.5px;letter-spacing:.01em;text-transform:none;line-height:1.45}
+.rc-bas__altbaslik{margin:-8px 0 16px;font-size:14.5px;line-height:1.5;color:var(--muted)}
+.rc-bas__cta-alt{margin:8px 0 0;font-size:12.5px;line-height:1.4;opacity:.65;text-align:center}
 .rc-bas__baslik{font-size:21px;font-weight:650;letter-spacing:-.015em;line-height:1.22;margin:0 0 16px}
 
 /* ═══ ZAMAN ÇİZELGESİ — prototipteki HIZ bölümü, gerçek veriyle ═════════ */
