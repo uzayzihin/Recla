@@ -35,7 +35,7 @@ Hetzner VPS üzerinde n8n self-host'a import edilecek workflow taslakları.
 | `channel-connect.json` | Webhook `/webhook/channel-connect` | Universal channel connect — type switch (gmail OAuth code exchange / resend key validate / IG Meta token validate / WA Baileys init), `channels` row upsert |
 | `channel-disconnect.json` | Webhook `/webhook/channel-disconnect` | Universal channel disconnect — type switch (Gmail revoke / IG Meta revoke / WA Baileys logout best-effort), `channels` row DELETE |
 | `wa-command-panel.json` | Webhook `/webhook/wa-command` | Yusuf/kullanıcı ↔ Recla WhatsApp komut paneli |
-| `teshis-formu.json` | Webhook POST `/webhook/teshis-formu` (header auth) | recla.app/teshis formu → Recla lead (owner Recla, source `teshis_formu`) + `iys_consents` (call; e-posta verildiyse email) + hello@ bildirimi + anında onay e-postası (`messages` queued → `mail-outbound`). Çağıran: Vercel `api/teshis.js` |
+| `teshis-formu.json` | Webhook POST `/webhook/teshis-formu` (header auth) | recla.app/teshis formu → Recla lead (owner Recla, source `teshis_formu`) + `iys_consents` (call; e-posta verildiyse email) + hello@ bildirimi + anında onay e-postası (`messages` queued → `mail-outbound`). Çağıran: Vercel `api/teshis.js` (env `N8N_TESHIS_WEBHOOK_URL`). Webhook'ta kimlik doğrulaması yok (form halka açık; istenirse Header Auth + `N8N_TESHIS_SECRET`) |
 
 ## Import nasıl yapılır?
 
@@ -56,6 +56,5 @@ Hetzner VPS üzerinde n8n self-host'a import edilecek workflow taslakları.
 | `recla-anthropic` | Claude API (Reader Claud tool calls) | PCS Anthropic Console |
 | `recla-resend` | Resend mail (outbound + inbound webhook) | PCS Resend Dashboard |
 | `recla-baileys-internal` | Baileys worker auth (Hetzner içinde) | n8n auto-generate |
-| `recla-teshis-webhook` | Header Auth `x-recla-teshis-key` — `teshis-formu` webhook'unu yalnız Vercel `/api/teshis` çağırabilsin | Değer Vercel env `N8N_TESHIS_SECRET` ile aynı |
 
 **NOT**: Kullanıcının BYO key'leri (Google Places, Hunter, vs) **n8n credential olarak DEĞİL**, **Postgres'ten dinamik okunur**. Çünkü her kullanıcının kendi key'i var.

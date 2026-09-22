@@ -20,8 +20,7 @@
         "httpMethod": "POST",
         "path": "teshis-formu",
         "responseMode": "responseNode",
-        "options": {},
-        "authentication": "headerAuth"
+        "options": {}
       },
       "id": "webhook-trigger",
       "name": "Webhook POST /teshis-formu",
@@ -31,13 +30,7 @@
         200,
         300
       ],
-      "webhookId": "teshis-formu",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "recla-teshis-webhook",
-          "name": "Recla Teshis Webhook Header Auth"
-        }
-      }
+      "webhookId": "teshis-formu"
     },
     {
       "parameters": {
@@ -240,7 +233,7 @@
     },
     {
       "parameters": {
-        "content": "## TEST EDILMEDI — nasil dogrulanir\n\nBu dosya **hic calistirilmadi**: yazildigi ortamda n8n de, canli veritabani da yok.\nSorgu, SEMA KOPYASI uzerinde (owners · leads · iys_consents · messages · recla_norm_addr)\nyerel Postgres'te calistirildi: ilk gonderim yeni lead + 2 riza satiri, ikinci gonderim ayni\nlead'i gunceller (yeni=false). Canlida ilk formdan sonra asagidaki 4 kontrol yapilir.\n\n**On kosul:** `0001` (leads, messages) · `0047` (iys_consents) · `0051` (recla_norm_addr) ·\n`0073`/`0075` (send_allowed, owner_compliance: Recla satiri) · `mail-outbound.json` aktif.\n\n**Credential / ortam:**\n- Webhook dugumu → Header Auth: ad `x-recla-teshis-key`, deger = Vercel'deki `N8N_TESHIS_SECRET`.\n- Postgres: `Recla Supabase Postgres` (diger akislarla ayni).\n- `RESEND_API_KEY` n8n Environment'ta (mail-outbound ile ayni ad). Gonderici alan adi\n  `send.recla.app` Resend'de dogrulanmis olmali (mail-outbound'un varsayilani).\n- `mail-outbound'a ver` dugumu kendi n8n'ine HTTP ile gider: https://n8n.recla.app/webhook/send-mail\n  (kapi mesaji bloklarsa 409/422 doner; bu akis DURMAZ, onay ekrani zaten gitti).\n\n| # | Kontrol | Beklenen |\n|---|---|---|\n| 1 | `curl -X POST https://n8n.recla.app/webhook/teshis-formu -H 'content-type: application/json' -H 'x-recla-teshis-key: …' -d '{\"ad\":\"Test\",\"telefon\":\"0532 111 22 33\",\"isletme\":\"Test Klima\",\"eposta\":\"\",\"iys_eposta\":false,\"dil\":\"tr\"}'` | `{\"ok\":true,\"lead_id\":…,\"yeni\":true}` |\n| 2 | `select contact_name, phone, status, source, raw->'form' from leads where source='teshis_formu' order by created_at desc limit 1` | telefon `+905321112233`, status `replied` |\n| 3 | `select channel, state, source from iys_consents where address in ('+905321112233')` | `call · opt_in · manual` |\n| 4 | Ayni curl bir daha | `yeni:false`, leads'te ikinci satir YOK |\n| 5 | hello@recla.app gelen kutusu | \"Teşhis isteği: Test Klima · 5 dk sayacı başladı\" |\n| 6 | E-postali gonderim → `messages` (kind notice, status queued→sent/blocked) + gelen kutuda \"Bilgilendirme: Test Klima için teşhis saatin\" ve alt bilgide **calisan** ret linki (eYc0AuQE arizasi) | |\n\nYapilmayan: SMS yok (KARAR §b6), WhatsApp bildirimi yok (iletisim.html \"yakinda\"), Cal.com linki bos\n(TAKVIM sabiti, Payload parse dugumunde).",
+        "content": "## TEST EDILMEDI — nasil dogrulanir\n\nBu dosya **hic calistirilmadi**: yazildigi ortamda n8n de, canli veritabani da yok.\nSorgu, SEMA KOPYASI uzerinde (owners · leads · iys_consents · messages · recla_norm_addr)\nyerel Postgres'te calistirildi: ilk gonderim yeni lead + 2 riza satiri, ikinci gonderim ayni\nlead'i gunceller (yeni=false). Canlida ilk formdan sonra asagidaki 4 kontrol yapilir.\n\n**On kosul:** `0001` (leads, messages) · `0047` (iys_consents) · `0051` (recla_norm_addr) ·\n`0073`/`0075` (send_allowed, owner_compliance: Recla satiri) · `mail-outbound.json` aktif.\n\n**Credential / ortam:**\n- Webhook dugumunde kimlik dogrulamasi YOK (send-mail, lead-search ile ayni): form zaten halka acik,\n  suzgec = Vercel'deki alan dogrulamasi + bal kupu. Istenirse Header Auth eklenir; `api/teshis.js`\n  `N8N_TESHIS_SECRET` ortam degiskenini `x-recla-teshis-key` basliginda zaten gonderir.\n- Postgres: `Recla Supabase Postgres` (diger akislarla ayni).\n- `RESEND_API_KEY` n8n Environment'ta (mail-outbound ile ayni ad). Gonderici alan adi\n  `send.recla.app` Resend'de dogrulanmis olmali (mail-outbound'un varsayilani).\n- `mail-outbound'a ver` dugumu kendi n8n'ine HTTP ile gider: https://n8n.recla.app/webhook/send-mail\n  (kapi mesaji bloklarsa 409/422 doner; bu akis DURMAZ, onay ekrani zaten gitti).\n\n| # | Kontrol | Beklenen |\n|---|---|---|\n| 1 | `curl -X POST https://n8n.recla.app/webhook/teshis-formu -H 'content-type: application/json' -H 'x-recla-teshis-key: …' -d '{\"ad\":\"Test\",\"telefon\":\"0532 111 22 33\",\"isletme\":\"Test Klima\",\"eposta\":\"\",\"iys_eposta\":false,\"dil\":\"tr\"}'` | `{\"ok\":true,\"lead_id\":…,\"yeni\":true}` |\n| 2 | `select contact_name, phone, status, source, raw->'form' from leads where source='teshis_formu' order by created_at desc limit 1` | telefon `+905321112233`, status `replied` |\n| 3 | `select channel, state, source from iys_consents where address in ('+905321112233')` | `call · opt_in · manual` |\n| 4 | Ayni curl bir daha | `yeni:false`, leads'te ikinci satir YOK |\n| 5 | hello@recla.app gelen kutusu | \"Teşhis isteği: Test Klima · 5 dk sayacı başladı\" |\n| 6 | E-postali gonderim → `messages` (kind notice, status queued→sent/blocked) + gelen kutuda \"Bilgilendirme: Test Klima için teşhis saatin\" ve alt bilgide **calisan** ret linki (eYc0AuQE arizasi) | |\n\nYapilmayan: SMS yok (KARAR §b6), WhatsApp bildirimi yok (iletisim.html \"yakinda\"), Cal.com linki bos\n(TAKVIM sabiti, Payload parse dugumunde).",
         "height": 640,
         "width": 700
       },

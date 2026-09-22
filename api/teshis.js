@@ -10,7 +10,8 @@
 // Ortam değişkenleri (Vercel → Settings → Environment Variables):
 //   N8N_TESHIS_WEBHOOK_URL  tam adres, ör. https://n8n.recla.app/webhook/teshis-formu
 //   N8N_WEBHOOK_URL         (alternatif) n8n kökü; sonuna /webhook/teshis-formu eklenir
-//   N8N_TESHIS_SECRET       n8n Webhook düğümündeki header-auth değeri (x-recla-teshis-key)
+//   N8N_TESHIS_SECRET       (isteğe bağlı) n8n Webhook düğümüne Header Auth eklenirse aynı değer;
+//                           yoksa başlık boş gider ve n8n tarafında doğrulama yoktur
 'use strict';
 
 const SINIR = { ad: 80, telefon: 24, isletme: 120, eposta: 120, kaynak: 300, web: 200 };
