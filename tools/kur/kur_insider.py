@@ -335,8 +335,8 @@ M = {
     "hata": ("Kaydedilemedi, tekrar dene.", "Couldn't save it. Try again."),
     "hata_hiz": ("Kaydedilemedi: kısa sürede çok deneme oldu. Birkaç dakika sonra tekrar dene.",
                  "Couldn't save it: too many tries in a short time. Try again in a few minutes."),
-    "kvkk": ("Kaydedilen: dokunuşların, seçime kadar geçen süre, ekran düzeni, bağlantı etiketi ve yazdıysan bu cümle. Ad, telefon, e-posta ve IP adresi kayda girmez.",
-             "Saved: your taps, the time to your pick, the screen layout, the link tag and this sentence if you write one. No name, phone, email or IP address goes into the record."),
+    "kvkk": ("Yalnız bu düğmeye basınca kaydedilir: dokunuşların, seçime kadar geçen süre, ekran düzeni, bağlantı etiketi ve yazdıysan bu cümle. Ad, telefon, e-posta ve IP adresi kayda girmez.",
+             "Saved only when you press this button: your taps, the time to your pick, the screen layout, the link tag and this sentence if you write one. No name, phone, email or IP address goes into the record."),
     "gizlilik": ("Gizlilik", "Privacy"),
     "son_baslik": ("Seçimin kaydedildi. Teşekkürler.", "Your pick is saved. Thank you."),
     "son_metin": ("Sonuçlar bu sayfada gösterilmez; kimsenin seçimi bir başkasınınkini etkilemesin.",
@@ -409,8 +409,8 @@ if (q.has('k') && window.history && history.replaceState) {
   history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
 }
 
-var durum = { rol: '', sira: '', secim: '', secimDil: '', duzen: '', tGoster: 0, sure: 0, cip: [], acik: {},
-  kaydedildi: false, mesgul: false, ayrilis: false };
+var durum = { rol: '', sira: '', secim: '', secimDil: '', duzen: '', tGoster: 0, sure: 0, cip: [], cipAcik: false,
+  kaydedildi: false, mesgul: false };
 
 function metinleriUygula(){
   document.documentElement.lang = dil;
@@ -478,7 +478,7 @@ if (sakli.length === idler.length && sakli.split('').sort().join('') === idler.s
   durum.sira = a.join('');
   yaz(ss, 'insider-sira-' + test.slug, durum.sira);
 }
-// Yanıt no: yalnız aynı yanıtın iki satırını (ayrılış + kayıt) eşlemek için; kimlik değil
+// Yanıt no: aynı yanıtın yinelenen gönderimlerini eşlemek için; kimlik değil, sekmeyle ölür
 var yanitNo = oku(ss, 'insider-no-' + test.slug) || '';
 if (!/^[0-9a-f]{12}$/.test(yanitNo)) {
   var b6 = new Uint8Array(6);
@@ -504,12 +504,17 @@ function kartlariBas(){
       var b = el('button', 'cip'); b.type = 'button';
       b.appendChild(el('span', '', cip.slice(0, i))); b.appendChild(el('span', 'ayrac', '·')); b.appendChild(el('code', '', cip.slice(i + 3)));
       var ac = el('p', 'acilir', tm(x, 'acilan_talimat')); ac.id = 'acilir-' + id;
-      var acik = !!durum.acik[id];
+      var acik = !!durum.cipAcik;
       b.setAttribute('aria-expanded', acik ? 'true' : 'false'); b.setAttribute('aria-controls', ac.id); ac.hidden = !acik;
+      // Yanlılık kapısı (UavVPv1V, öz-denetim 1. tur C1): talimat iki kartta aynı; bir çip açılınca
+      // İKİSİ birlikte açılır, hiçbir kart seçimden önce renk ya da hacimle öne çıkmaz.
+      // Kayda yalnız hangi karttaki çipe dokunulduğu girer (davranış, dkgzCY1z).
       b.addEventListener('click', function(){
-        var y = b.getAttribute('aria-expanded') !== 'true';
-        b.setAttribute('aria-expanded', y ? 'true' : 'false'); ac.hidden = !y; durum.acik[id] = y;
+        var y = !durum.cipAcik;
+        durum.cipAcik = y;
         if (y && !durum.kaydedildi && durum.cip.indexOf(id) < 0) durum.cip.push(id);
+        $$('.kartcik .on .cip').forEach(function(c){ c.setAttribute('aria-expanded', y ? 'true' : 'false'); });
+        $$('.kartcik .on .acilir').forEach(function(a){ a.hidden = !y; });
       });
       on.appendChild(b); on.appendChild(ac);
     }
@@ -567,7 +572,7 @@ function govde(kanal){
   var once = parseInt(oku(ls, SAYI) || '0', 10) || 0;
   return JSON.stringify({ test: test.slug, secim: durum.secim, sira: durum.sira, sure_ms: durum.sure, rol: durum.rol,
     neden: ta.value.slice(0, 200), k: k, dil: durum.secimDil || dil, duzen: durum.duzen, cip: durum.cip, kanal: kanal,
-    yanit_no: yanitNo, onceki: once, web: $('.bal').value, kaynak: location.origin + location.pathname });
+    yanit_no: yanitNo, onceki: once, web: $('.bal').value });
 }
 
 // 6 · Kayıt: yalnız sunucu "kaydedildi" derse teşekkür (sessiz başarı yok, Recla/CLAUDE.md §3)
@@ -599,13 +604,8 @@ btn.addEventListener('click', function(){
     .catch(function(){ hata('hata'); });
 });
 
-// Seçip kaydetmeden ayrılana: seçim yine yazılır (davranış en dürüst sinyal, dkgzCY1z · uXtGZH00).
-// Aynı yanıt sonra kaydedilirse iki satır aynı yanit_no'yu taşır.
-window.addEventListener('pagehide', function(){
-  if (!durum.secim || durum.kaydedildi || durum.mesgul || durum.ayrilis) return;
-  durum.ayrilis = true;
-  try { fetch(UC, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: govde('ayrilis') }); } catch (_) {}
-});
+// Kayıt YALNIZ "Seçimimi kaydet" ile olur. Kaydetmeden ayrılanın seçimi yazılmaz: sayfanın söylediği
+// ile yazdığı kayıt aynı kalsın (öz-denetim 1. tur D1; ayrılış kanalı ölçüldü ve kaldırıldı, events #35).
 })();"""
 
 
@@ -643,9 +643,9 @@ def sayfa_bas(testler):
         '</section>\n'
         '<section class="neden" data-akis hidden>'
         '<label for="neden" data-i18n="neden">' + e(M["neden"][0]) + '</label>'
-        '<textarea id="neden" maxlength="200" rows="3" autocomplete="off" data-i18n-ph="neden_ph" placeholder="'
+        '<textarea id="neden" maxlength="200" rows="3" autocomplete="off" aria-describedby="neden-ipucu neden-sayac" data-i18n-ph="neden_ph" placeholder="'
         + e(M["neden_ph"][0]) + '"></textarea>'
-        '<div class="ipucu">' + s("neden_ipucu") + '<span data-sayac aria-hidden="true">0/200</span></div>'
+        '<div class="ipucu">' + s("neden_ipucu", "span", ' id="neden-ipucu"') + '<span id="neden-sayac" data-sayac>0/200</span></div>'
         '<input class="bal" type="text" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">'
         '<button type="button" class="pill" data-kaydet data-i18n="kaydet">' + e(M["kaydet"][0]) + '</button>'
         '<p class="durum" data-durum role="status" aria-live="polite"></p>'
@@ -1150,6 +1150,14 @@ const KAPI = 'Kapı: anahtar + alan + günlük tavan';
     process.env.N8N_INSIDER_WEBHOOK_URL = 'http://127.0.0.1:9/webhook/insider-test';
     const r = cevap(); await uc(istek(iyi, { ip: '10.0.0.9' }), r); assert.strictEqual(r.statusCode, 502);
   });
+  await t('bal küpü de hız sayacına girer: 13. bal küpü isteği 429', async () => {
+    let son = 0; for (let i = 0; i < 13; i++) { const r = cevap(); await uc(istek(yeni({ web: 'x' }), { ip: '10.8.8.8' }), r); son = r.statusCode; }
+    assert.strictEqual(son, 429);
+  });
+  await t('n8n yükünde sayfa adresi yok (ölü alan kaldırıldı), yalnız submitted_at', () => sahte(200, { ok: true, event_id: 8 }, async (s) => {
+    const r = cevap(); await uc(istek(Object.assign(yeni(), { kaynak: 'https://kotu.example/x' }), { ip: '10.0.1.5' }), r);
+    assert.deepStrictEqual(Object.keys(s.son.b.meta), ['submitted_at']); assert(!JSON.stringify(s.son.b).includes('kotu.example'));
+  }));
   await t('IP hız sınırı: 13. istek 429', async () => {
     process.env.N8N_INSIDER_WEBHOOK_URL = 'http://127.0.0.1:9/x';
     let son = 0; for (let i = 0; i < 13; i++) { const r = cevap(); await uc(istek(iyi, { ip: '10.9.9.9' }), r); son = r.statusCode; }

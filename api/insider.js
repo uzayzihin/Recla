@@ -44,7 +44,7 @@ const HIZ_ESIGI = 12;                     // IP başına 10 dakikada en çok 12 
 const hizSayaci = new Map();
 
 const ROLLER = ['isletme', 'kurum', 'diger'];
-const KANALLAR = ['buton', 'ayrilis'];
+const KANALLAR = ['buton', 'ayrilis']; // 'ayrilis' 23 Eyl 02:4x'ten beri sayfadan gelmez (eski istemci için tolerans)
 const DUZENLER = ['yan-yana', 'alt-alta'];
 
 // Yayındaki testler ve seçenekleri. ELLE DÜZENLENMEZ: `python3 tools/kur/kur_insider.py`
@@ -205,14 +205,15 @@ async function handler(req, res) {
   if (govde === 'buyuk') return yanit(res, 413, { ok: false, reason: 'body' });
   if (govde === 'bozuk') return yanit(res, 400, { ok: false, reason: 'body' });
 
+  // Hız sınırı bal küpünden ÖNCE: bal küpünü dolduran bot da sayaca girer (öz-denetim 1. tur D4).
+  const ip = ipAl(req);
+  if (hizAsildiMi(ip)) return yanit(res, 429, { ok: false, reason: 'rate' });
+
   // Bal küpü: gizli alan yalnız botlar doldurur → sessiz kabul, iletilmez
   // (iki ad: api/teshis.js'te ölçülen tuzak).
   if (metin(govde.website, 10) || metin(govde.web, 10)) {
     return yanit(res, 200, { ok: true, dropped: true });
   }
-
-  const ip = ipAl(req);
-  if (hizAsildiMi(ip)) return yanit(res, 429, { ok: false, reason: 'rate' });
 
   const d = dogrula(govde);
   if (!d.ok) return yanit(res, 400, { ok: false, reason: 'validation', hatalar: d.hatalar });
@@ -227,10 +228,7 @@ async function handler(req, res) {
 
   const yuk = {
     ...d.veri,
-    meta: {
-      submitted_at: new Date().toISOString(),
-      page: metin(govde.kaynak, 200) || 'https://recla.app/insider-test',
-    },
+    meta: { submitted_at: new Date().toISOString() },
   };
 
   const ctrl = new AbortController();

@@ -53,8 +53,8 @@
   "dersler": [
     {
       "kimlik": "fKqscbp8",
-      "tr": "İki kart yan yana gösterildi, hiçbiri tek başına değil; test, hazırlayanın kendi pürüzünü söylemesiyle açıldı.",
-      "en": "Two cards side by side, never one alone; the test opened with its maker admitting the rough edges.",
+      "tr": "İki kart birlikte gösterildi, hiçbiri tek başına değil; test, hazırlayanın kendi pürüzünü söylemesiyle açıldı.",
+      "en": "Both cards were shown together, never one alone; the test opened with its maker admitting the rough edges.",
       "soz": "Watch their reactions. Ask why. Never show yours in isolation"
     },
     {
@@ -78,8 +78,8 @@
   ],
   "turetilen": [
     {
-      "tr": "Kartların sol ve sağ yeri her ziyaretçide rastgele; sıra etkisini kesmek için.",
-      "en": "Which card sits left or right is random for each visitor, to cancel order effects.",
+      "tr": "Hangi kartın önde (solda ya da üstte) durduğu her ziyaretçide rastgele; sıra etkisini kesmek için.",
+      "en": "Which card comes first (left or on top) is random for each visitor, to cancel order effects.",
       "kaynak": "MEKANIZMA-ADI.md §4.5: [TÜRETİLDİ], derste yok"
     }
   ]

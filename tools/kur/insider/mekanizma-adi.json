@@ -76,8 +76,8 @@
   "dersler": [
     {
       "kimlik": "fKqscbp8",
-      "tr": "İki kart yan yana gösterildi, hiçbiri tek başına değil; test, hazırlayanın kendi pürüzünü söylemesiyle açıldı.",
-      "en": "Two cards side by side, never one alone; the test opened with its maker admitting the rough edges.",
+      "tr": "İki kart birlikte gösterildi, hiçbiri tek başına değil; test, hazırlayanın kendi pürüzünü söylemesiyle açıldı.",
+      "en": "Both cards were shown together, never one alone; the test opened with its maker admitting the rough edges.",
       "soz": "Watch their reactions. Ask why. Never show yours in isolation"
     },
     {
@@ -106,14 +106,14 @@
     },
     {
       "kimlik": "nSXpxs1a",
-      "tr": "Yazdığın cümle kelimesi kelimesine saklandı; yalnız e-posta ya da telefon yazılırsa o kısım silinir.",
-      "en": "Your sentence was kept word for word; only an email or phone number, if written, is removed.",
+      "tr": "Yazdığın cümle kendi kelimelerinle saklandı; e-postaya ya da telefona benzeyen kısım silinir.",
+      "en": "Your sentence was kept in your own words; anything that looks like an email or phone number is removed.",
       "soz": "The draft used the right category but the wrong word."
     },
     {
       "kimlik": "dkgzCY1z",
-      "tr": "Sözden çok davranışa bakıldı: seçime kadar geçen süre ve dokunduğun yerler kaydedildi. Sonuç netleşene kadar test 2 ya da 3 tur tekrarlanır.",
-      "en": "Behaviour counted more than words: the time to your pick and where you tapped were saved. The test repeats for 2 or 3 rounds until the result is clear.",
+      "tr": "Sözden çok davranışa bakıldı: seçime kadar geçen süre ve hangi karttaki talimata dokunduğun kaydedildi. Sonuç netleşene kadar test 2 ya da 3 tur tekrarlanır.",
+      "en": "Behaviour counted more than words: the time to your pick and which card's rule you tapped were saved. The test repeats for 2 or 3 rounds until the result is clear.",
       "soz": "you might have to go through this process TWO OR THREE TIMES."
     },
     {
@@ -131,8 +131,8 @@
   ],
   "turetilen": [
     {
-      "tr": "Kartların sol ve sağ yeri her ziyaretçide rastgele; sıra etkisini kesmek için.",
-      "en": "Which card sits left or right is random for each visitor, to cancel order effects.",
+      "tr": "Hangi kartın önde (solda ya da üstte) durduğu her ziyaretçide rastgele; sıra etkisini kesmek için.",
+      "en": "Which card comes first (left or on top) is random for each visitor, to cancel order effects.",
       "kaynak": "MEKANIZMA-ADI.md §4.5: [TÜRETİLDİ], derste yok"
     },
     {
