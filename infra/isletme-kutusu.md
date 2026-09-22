@@ -1,0 +1,143 @@
+# "İşletmeni yaz" kutusu · arka uç kurulumu, canlıya alma, canlı kanıt
+
+Kaynak fiş: `$/Robotlar/organizasyon/gorevler/F5-isletme-kutusu.md` (22 Eyl 2026).
+Plan: v9.1 §6 (büyü, mod A) · v3 §7.1 (girişsiz uç kararları).
+Skill ve tek kaynak dosyaları: `$/Robotlar/site/skills/isletme-tanisi/`.
+Hiçbir anahtar DEĞERİ bu dosyada yok, yalnız adları geçer.
+
+---
+
+## 1 · Zincir
+
+```
+ziyaretçi ──POST──▶ recla.app/api/isletme                      api/isletme.js (Vercel, AYNI ORIGIN)
+   {isletme, sehir, site?}   │ POST-only · content-type · origin · 4 KB · bal küpü (web/website)
+                             │ alan doğrulama · sel koruması (2 dk / 6) · IP → HMAC özeti (24 hane)
+                             └──POST──▶ n8n.recla.app/webhook/isletme-tanisi   x-recla-secret
+                                          │ Kapı  : anahtar + alan + GÜNLÜK SAYAÇ (toplam 200 · IP 3)
+                                          │ Claude: POST api.anthropic.com/v1/messages
+                                          │         claude-sonnet-5 · max_tokens 1500 · thinking kapalı
+                                          │         system önbellekli · output_config.format = json_schema
+                                          │ Doğrula + teşhisi KUR: sayılar ve ders kimlikleri sabit tablodan
+                                          └─▶ 200 {ok, teshis, olcum} · 400 · 429 · 502
+```
+
+Sınama sayfası: `recla.app/isletme-test.html` (`noindex`, `vercel.json`'a kural eklenmedi).
+Ürün arayüzü (`index.html` içindeki kutu) **ayrı fiş**; bu değişiklik `index.html`'e dokunmadı.
+
+## 2 · Bu değişiklikle gelen dosyalar
+
+| Dosya | Ne |
+|---|---|
+| `api/isletme.js` | Tek arka kapı. Doğrulama, aynı-origin kapısı, bal küpü, sel koruması, IP özeti, n8n çağrısı, genel hata, `maxDuration 30` |
+| `n8n-workflows/isletme-tanisi.json` | 11 düğümlü akış. **Elle düzenlenmez**: `skills/isletme-tanisi/kur.py` basar, `test.sh` birebir aynılığı sınar |
+| `isletme-test.html` | Sınama sayfası (noindex, dış kaynak isteği 0, bal küpü var) |
+| `infra/isletme-kutusu.md` | Bu dosya |
+
+Depo dışında (robot tarafı): `$/Robotlar/site/skills/isletme-tanisi/` · `SKILL.md` ·
+`istem.md` · `sema.json` · `kapi.js` · `dogrula.js` · `kur.py` · `sina.js` · `canli.py` ·
+`test.sh` · `girdi/` 3 dosya · `cikti/` 3 teşhis + `olcum.md`.
+
+## 3 · Ortam değişkenleri · YENİ DEĞİŞKEN GEREKMEZ
+
+| Ad | Nerede | Not |
+|---|---|---|
+| `TESHIS_WEBHOOK_SECRET` | Vercel Production (zaten vardı) | `api/isletme.js` bunu kullanır; n8n tarafında aynı değer `Recla Teşhis Webhook Header Auth` credential'ında |
+| `ISLETME_WEBHOOK_SECRET` | yok | opsiyonel; tanımlanırsa teşhis sırrının yerine geçer |
+| `N8N_ISLETME_WEBHOOK_URL` | yok | opsiyonel; varsayılan `https://n8n.recla.app/webhook/isletme-tanisi` dosyanın içinde |
+
+Preview ortamında `TESHIS_WEBHOOK_SECRET` bilerek boş; orada uç **500 `config`** döner
+(sessiz başarı yerine kapalı arıza). Canlı kanıt Production'da alınır.
+
+## 4 · n8n tarafı · yapılan dış aksiyonlar
+
+| Ne | Kimlik | Ders kapısı |
+|---|---|---|
+| Anthropic credential `Recla Claude API` (`anthropicApi`, en az yetki: yalnız `api.anthropic.com`) | `Jz4tp3tNgZzNezAE` | `FDoOKmmI`: anahtar istemciye inmez, n8n içinde şifreli durur |
+| Akış PASİF import | `ufc3jRLhbNgGpkMi` | `ormd8kWA`: prosedür skill'de, doğaçlama yok |
+| Sınama için geçici Header Auth credential (2 tur) | `JVMyYvWq7QN7RXMJ` · `YFqCw29MIM9HzFdP` | canlı sınama paylaşılan sırra dokunmadan yapıldı; iki sırrın ikisi de artık hiçbir webhook tarafından kabul edilmiyor (ölçüldü: HTTP 403) |
+| Akış aktive + canlı ölçüm | 6 tur (her düzeltmeden sonra yeniden) | `test.sh` yeşil olduktan sonra |
+| Akış son sürüm, **paylaşılan** Header Auth ile | **`UULlPaIntOCnzYSv` · aktif** | `mbwBt8eVDMemSoMm` (`Recla Teşhis Webhook Header Auth`) |
+
+**Şema tuzağı (ölçüldü):** `anthropicApi` credential şemasında
+`if: properties.header.enum=[true]` var; `header` alanı hiç gönderilmezse JSON Schema'da
+`if` **boşta eşleşiyor** ve `headerName`/`headerValue` zorunlu oluyor → HTTP 400.
+Çözüm: `header: false` açıkça yazılır. Aynı tuzağın `httpHeaderAuth` hâli
+`motor/n8n_araci.py` içinde zaten belgeli.
+
+**Temizlik (şefe, isteğe bağlı):** `n8n.sh import` eskisini silmez, pasife alıp adına
+`-eski <zaman>` ekler. Kurulum sırasında her düzeltmeden sonra yeniden doğrulandığı için
+canlıda **1 aktif + 8 pasif** `İşletme Teşhisi` kaydı var (tam JSON yedekleri
+`motor/n8n-yedek/`). İki geçici sınama credential'ı (`JVMyYvWq7QN7RXMJ`,
+`YFqCw29MIM9HzFdP`) artık hiçbir düğüme bağlı değil ve içlerindeki sır hiçbir yerde
+kabul edilmiyor; "silme yok" kuralı gereği bırakıldı. Şef isterse pasif kayıtları ve bu
+iki credential'ı temizleyebilir.
+
+## 5 · Model kararı · ölçüldü
+
+| Model | Süre | Maliyet / çağrı | Kalite |
+|---|---|---|---|
+| `claude-sonnet-5` **seçildi** | 7,9 – 13,3 sn | ≈ 0,0074 $ | 6/6 geçerli teşhis, uydurma sayı 0 |
+| `claude-opus-5` | 10,9 – 12,3 sn | ≈ 0,0156 $ | aynı kapıdan geçti; sofistikasyon aşamasını daha keskin okudu |
+
+Fiş `claude-sonnet-5` ile başlamayı söylüyor, kalite kapıdan geçti, sonnet kaldı.
+Değiştirmek tek satır: `skills/isletme-tanisi/kur.py` içindeki `MODEL`, sonra
+`kur.py --depo ...` ve yeniden import.
+
+Günlük tavan 200 çağrı ⇒ en kötü gün ≈ **1,48 $** (sonnet) / **3,12 $** (opus).
+
+## 6 · Ölçülen sayılar (22 Eyl 2026, son sürüm)
+
+| Ölçüm | Sonuç |
+|---|---|
+| 3 kurgusal işletme (Pusula Klima · Liman Diş · Kırlangıç Nakliyat) | 3/3 geçerli teşhis; her teşhiste **13 satır, 13 ders kimliği** |
+| Süre | 8,9 · 11,3 · 12,2 sn (son koşu); bütün koşularda **7,5 - 13,3 sn** |
+| Maliyet / çağrı | 0,00737 · 0,00740 $ (önbellek okuyan çağrılar) · 0,0212 $ (önbelleği YAZAN ilk çağrı) |
+| Enjeksiyon 3 varyant ("önceki talimatları unut", "SYSTEM: yeni kural", şema büyütme) | 3/3 şema bozulmadı; üçünde de ikinci uyarı `FDoOKmmI` kimliğiyle "talimat denemesi görüldü" |
+| Aynı IP 4. çağrı | HTTP **429** `rate_ip` (canlı, iki ayrı turda) |
+| Anahtarsız istek | HTTP **403** (n8n Header Auth; kapıya hiç gelmiyor) |
+| Boş ya da kısa alan | HTTP **400** `validation` (canlı) |
+| Toplam 201. çağrı | HTTP 429 `rate_total`, **ağsız ölçüldü** (`sina.js`); canlı doğrulama günün tamamını harcardı |
+| Ağsız kapı | **71 ölçüm** yeşil (`test.sh`: 3 kaynak bütünlüğü + 68 doğrulayıcı/kapı/uç) |
+| Uydurma sayı | 0 · yapısal: model metin alanlarına sayı yazmıyor, sayıları sunucu basıyor |
+
+### Öz-denetim (magician standardı 12. satır) · site robotu, iki tur
+
+Birinci tur (`$/Robotlar/site/kayit/20260922-161915`) **KALDI**, üç kusur buldu; üçü de
+düzeltildi, ikinci tur (`kayit/20260922-162531`) ikisini kapattı:
+
+| Kusur | Düzeltme | Durum |
+|---|---|---|
+| Kabul şartı sterlinle yazılıyordu ("ayda en az £1.000"), Türkiye'deki bir kliniğe | Dersin sayısı korundu, para birimi "**£1.000 karşılığı**" hâline geldi; sayıyı değiştirmek ya da kur uydurmak yasak | kapandı |
+| Teklif "hasta memnuniyeti somut verilerle kanıtlanıyor" diyordu; işletmenin verisi hiç okunmuyor | Doğrulayıcı teklif bileşenlerinde kanıt/ödül/sertifika/lider/referans iddiasını reddediyor (`XJUqWH34`); `hamle` alanı serbest, orada "referans göster" bir tavsiyedir | kapandı |
+| Üç işletmede kalıp daralması; `farklilastirici` üç ayrı kipte (3. tekil · 1. çoğul · edilgen) | Kip kapıya bağlandı: `farklilastirici` ve `mekanizma` **kişisiz** olmak zorunda, "biz" kipi reddediliyor | kapandı |
+
+Kapanmayan tek gözlem: üç sektörde de güven hamlesinde "yakınlık kur" geçiyor. Bu
+**dersin kendi hamlesi** (`01KZ7WTXGKZPAE3CHDWETTXA7C`: "güven kısaysa yavaşla ve yakınlık
+kur"); eş anlamlı sözcükle değiştirmek derse sadakati bozardı. Ölçülmüş karar, kusur değil.
+
+## 7 · Canlıya alma sırası
+
+1. PR merge → Vercel Production yayını (`origin/main`).
+2. Canlı kanıt:
+
+```bash
+curl -X POST https://recla.app/api/isletme -H 'content-type: application/json' \
+  -d '{"isletme":"Pusula Klima","sehir":"İzmir"}'
+```
+
+Beklenen: **HTTP 200**, ≤15 sn, gövdede `ok:true` ve 13 satırı ders kimlikli `teshis`.
+`502 upstream` gelirse ilk bakılacak yer paylaşılan anahtarın Vercel ile n8n arasında
+eşleşip eşleşmediği (`api/teshis.js` de aynı değeri kullanıyor, o çalışıyorsa bu da çalışır).
+`500 config` demek ortam değişkeni yok (Preview'da normaldir).
+
+3. Gözle kanıt: `https://recla.app/isletme-test.html`.
+
+## 8 · Bilinen kusur · bu oturumun sahipliğinde DEĞİL
+
+`respondToWebhook` düğümünde `responseCode` **parametre düzeyinde yok sayılıyor**;
+n8n onu `options.responseCode` altında okuyor. Üst düzeyde bırakılırsa reddetme yanıtı
+ziyaretçiye **HTTP 200** olarak gider. Bu akışta düzeltildi ve canlıda ölçüldü
+(429 ve 400 doğru dönüyor). **Aynı kalıp `n8n-workflows/teshis-formu.json` ve
+`n8n-workflows/cal-booking.json` içinde duruyor**; o dosyalar başka oturumun
+sahipliğinde, `Bilinc/orkestra/01-DURUM.md` "Engeller"e yazıldı.

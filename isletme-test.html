@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>İşletme teşhisi · uç sınama</title>
+<!--
+  SINAMA SAYFASI. Ürün arayüzü DEĞİL: "İşletmeni yaz" kutusunun asıl arayüzü
+  index.html'e ayrı bir fişle girer (bu oturum index.html'e dokunmadı).
+  Burada tek iş /api/isletme ucunun canlıda gerçekten teşhis döndürdüğünü
+  gözle görmek. noindex taşır, vercel.json'a kural EKLENMEDİ (cleanUrls ile
+  /isletme-test.html doğrudan servis edilir).
+-->
+<style>
+  :root{--kagit:#fbfaf8;--murekkep:#17171a;--soluk:#5b5b66;--cizgi:#e3e1dc;--vurgu:#1b4de4;--kotu:#a3282f;--kart:#fff}
+  @media (prefers-color-scheme:dark){:root{--kagit:#101014;--murekkep:#f2f1ee;--soluk:#a2a2ae;--cizgi:#2a2a33;--vurgu:#7aa2ff;--kotu:#ff8f95;--kart:#17171d}}
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px 16px 64px;background:var(--kagit);color:var(--murekkep);
+       font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  main{max-width:720px;margin:0 auto}
+  .bant{border:1px solid var(--cizgi);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--soluk);margin-bottom:20px}
+  h1{font-size:24px;margin:0 0 6px}
+  p.alt{color:var(--soluk);margin:0 0 20px}
+  form{display:grid;gap:10px;background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;padding:16px}
+  label{font-size:13px;color:var(--soluk)}
+  input{width:100%;padding:11px 12px;border:1px solid var(--cizgi);border-radius:10px;
+        background:var(--kagit);color:var(--murekkep);font:inherit;min-height:44px}
+  button{min-height:48px;border:0;border-radius:10px;background:var(--vurgu);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+  button[disabled]{opacity:.55;cursor:progress}
+  .bal{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0}
+  .durum{min-height:22px;font-size:14px;color:var(--soluk);margin-top:14px}
+  .durum.hata{color:var(--kotu)}
+  section{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;padding:16px;margin-top:16px}
+  h2{font-size:15px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em;color:var(--soluk)}
+  .satir{padding:9px 0;border-top:1px solid var(--cizgi)}
+  .satir:first-of-type{border-top:0}
+  .ders{display:inline-block;font:11px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;
+        color:var(--soluk);border:1px solid var(--cizgi);border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:1px}
+  .olcu{font-size:13px;color:var(--soluk);margin-top:12px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td{padding:7px 0;border-top:1px solid var(--cizgi);vertical-align:top}
+  td:first-child{width:96px;color:var(--soluk)}
+</style>
+</head>
+<body>
+<main>
+  <div class="bant">Bu bir <strong>sınama sayfası</strong>. Ürün arayüzü değil, <code>/api/isletme</code>
+    ucunun canlı kanıtı. Aşağıdaki teşhis kurgusal ya da gerçek bir işletme adı için üretilir;
+    işletmenin kendi verisi okunmaz, yalnız adı ve şehri kullanılır.</div>
+
+  <h1>İşletmeni yaz</h1>
+  <p class="alt">İşletmenin adını ve şehrini yaz. Teşhis on beş saniyede gelir; her satırın
+    yanındaki kod, o satırın hangi dersten geldiğini söyler.</p>
+
+  <form id="f" novalidate autocomplete="off">
+    <div><label for="isletme">İşletme</label><input id="isletme" name="isletme" required maxlength="120" placeholder="Pusula Klima"></div>
+    <div><label for="sehir">Şehir</label><input id="sehir" name="sehir" required maxlength="80" placeholder="İzmir"></div>
+    <div><label for="site">Site (isteğe bağlı)</label><input id="site" name="site" maxlength="200" placeholder="pusulaklima.com"></div>
+    <div class="bal" aria-hidden="true"><label for="web">Web</label><input id="web" name="web" tabindex="-1"></div>
+    <button id="btn" type="submit">Teşhisi getir</button>
+  </form>
+  <div class="durum" id="durum" role="status" aria-live="polite"></div>
+  <div id="cikti"></div>
+</main>
+<script>
+(function () {
+  var f = document.getElementById('f'), btn = document.getElementById('btn');
+  var durum = document.getElementById('durum'), cikti = document.getElementById('cikti');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function ders(k) { return k ? '<span class="ders">' + esc(k) + '</span>' : ''; }
+  function satir(baslik, govde, k) {
+    return '<div class="satir"><strong>' + esc(baslik) + '</strong> ' + esc(govde) + ders(k) + '</div>';
+  }
+  function bas(t, o) {
+    var h = '';
+    h += '<section><h2>' + esc(t.isletme) + ' · ' + esc(t.sehir) + '</h2>'
+       + '<table><tr><td>Sektör</td><td>' + esc(t.sektor) + '</td></tr>'
+       + '<tr><td>Hat</td><td>' + esc(t.hat) + '</td></tr></table></section>';
+    h += '<section><h2>Müşteri nerede</h2>'
+       + satir('Farkındalık ' + t.farkindalik.seviye + ' · ' + t.farkindalik.ad + '.', t.farkindalik.neden, t.farkindalik.ders)
+       + satir('Sofistikasyon ' + t.sofistikasyon.asama + ' · ' + t.sofistikasyon.ad + '.', t.sofistikasyon.neden, t.sofistikasyon.ders)
+       + satir('Eşleşme.', t.eslesme.cumle, t.eslesme.ders) + '</section>';
+    h += '<section><h2>Üç gösterge</h2>';
+    t.gostergeler.forEach(function (g) {
+      h += satir(g.ad + ' ' + g.baslangic + ' → ' + g.cita + (g.en_kisa ? ' (en kısa kalan)' : '') + '.',
+                 g.neden + ' Hamle: ' + g.hamle, g.ders);
+    });
+    h += '</section>';
+    h += '<section><h2>İlk proje</h2>'
+       + satir(t.proje.ad + '.', t.proje.neden, t.proje.ders)
+       + satir('Kabul şartı.', t.proje.kabul_sarti.metin, t.proje.kabul_sarti.ders)
+       + satir('Günlük bütçe.', t.proje.gunluk_butce.metin, t.proje.gunluk_butce.ders) + '</section>';
+    h += '<section><h2>On beş saniyelik teklif</h2>'
+       + '<div class="satir">' + esc(t.teklif_15sn.metin) + ders(t.teklif_15sn.ders) + '</div></section>';
+    h += '<section><h2>Paket ve uyarılar</h2>'
+       + satir(t.paket.ad + ' · ' + t.paket.ucret + '.', 'Sonrası: ' + t.paket.sonrasi, t.paket.ders);
+    t.uyarilar.forEach(function (u) { h += satir('Uyarı.', u.metin, u.ders); });
+    h += '</section>';
+    if (o) h += '<div class="olcu">Ölçüm: ' + esc(o.model || '?') + ' · '
+              + Math.round((o.sure_ms || 0) / 100) / 10 + ' sn</div>';
+    cikti.innerHTML = h;
+  }
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    cikti.innerHTML = '';
+    durum.className = 'durum';
+    durum.textContent = 'Teşhis hazırlanıyor, on beş saniye kadar sürer.';
+    btn.disabled = true;
+    var veri = { isletme: f.isletme.value, sehir: f.sehir.value, site: f.site.value,
+                 web: f.web.value, kaynak: location.href };
+    fetch('/api/isletme', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(veri) })
+      .then(function (r) { return r.json().then(function (j) { return { kod: r.status, j: j }; }); })
+      .then(function (s) {
+        btn.disabled = false;
+        if (s.kod === 429) { durum.className = 'durum hata'; durum.textContent = 'Günlük teşhis hakkı doldu. Yarın yeniden dene.'; return; }
+        if (s.kod === 400) { durum.className = 'durum hata'; durum.textContent = 'İşletme adı ve şehir gerekiyor.'; return; }
+        if (!s.j || s.j.ok !== true || !s.j.teshis) {
+          durum.className = 'durum hata';
+          durum.textContent = 'Teşhis üretilemedi. Biraz sonra yeniden dene.';
+          return;
+        }
+        durum.textContent = 'Teşhis geldi.';
+        bas(s.j.teshis, s.j.olcum);
+      })
+      .catch(function () {
+        btn.disabled = false;
+        durum.className = 'durum hata';
+        durum.textContent = 'Teşhis üretilemedi. Biraz sonra yeniden dene.';
+      });
+  });
+})();
+</script>
+</body>
+</html>
