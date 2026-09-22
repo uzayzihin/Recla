@@ -117,13 +117,17 @@ html.js .acil.goruldu{opacity:1;transform:none;transition:opacity .6s ease-out,t
 .sema .hat{fill:none;stroke:var(--vurgu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
 .sema .dugum{fill:var(--kart);stroke:var(--murekkep);stroke-width:1.5}
 .sema .dugum.robot{stroke:var(--vurgu)}
+.sema .okucu{fill:var(--vurgu)}
+/* Ok ucu, çizgi çizilmeden görünmesin (çizgiyi dasharray gizler, işaretçiyi gizlemez) */
+html.js .sema:not(.cizildi) .hat{marker-end:none}
+.sema-alt{font-size:13.5px;line-height:1.5;color:var(--soluk);margin:8px auto 0;max-width:360px;text-align:left}
 html.js .sema:not(.cizildi) .hat{stroke-dashoffset:1}
 html.js .sema.cizildi .hat{transition:stroke-dashoffset .8s ease-out;transition-delay:calc(var(--i,0)*90ms)}
 @media (prefers-reduced-motion:reduce){html.js .sema:not(.cizildi) .hat{stroke-dashoffset:0}html.js .sema.cizildi .hat{transition:none}}
 /* b1/b2 · koşu şeridi: gerçek denetçi hükümleri; ilk üç satır 400 ms arayla belirir, gerisi tık (O77lZXzD demonstration · XJUqWH34) */
 .kosu{margin-top:16px;background:var(--kart);border-radius:22px;padding:14px 16px;box-shadow:var(--golge)}
 .kosu-ust{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;color:var(--soluk);margin-bottom:6px}
-.kosu-ust .cip{font-weight:600;color:var(--murekkep)}
+.kosu-ust .rozetli{font-size:11.5px}
 .kosu-liste{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.45}
 .kosu-liste li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--cizgi)}
 .kosu-liste li:first-child{border-top:0}

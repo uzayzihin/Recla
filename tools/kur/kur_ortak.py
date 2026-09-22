@@ -180,19 +180,20 @@ def sayac(deger):
     """a3 · sayaç: bitiş değeri HTML'de BASILI durur (olcum()); JS yoksa da sayı görünür."""
     return '<b data-sayac>%d</b>' % deger
 
-def sema(m, en_ust=False):
-    """a2 · canlı şema: üç robot düğümü + 6 akış çizgisi, görünür alana girince 90 ms arayla çizilir.
-    Ders: M71SLJTB ("Live System Schematic" kabul edilen öneri) · 01M0TQGYYMDBQXXVBNE8J3BB46 (çizgi-çizimi
-    90 ms arayla, rezerve yükseklik = sıçrama yok) · MyrEnYxu (hareket + kontrast = iki ipucu) ·
-    OULS5Fpu (kolay özümseme: okunmayan görsel görsel değildir).
+def sema(m):
+    """a2 · canlı şema: üç robot düğümü + 6 akış çizgisi (4 ileri, 2 geri besleme), görünür alana
+    girince 90 ms arayla çizilir. Ok uçları yönü söyler; çizgiler çizilmeden ok ucu görünmez.
+    Ders: M71SLJTB ("Live System Schematic") · 01M0TQGYYMDBQXXVBNE8J3BB46 (90 ms arayla çizim,
+    rezerve yükseklik) · OULS5Fpu (kolay özümseme, dağınıklık yok) · MyrEnYxu (hareket + kontrast).
 
-    DİKEY düzen, ölçümle seçildi: yatay 640x220 düzende şema dar kolona sığdırılınca yazı
-    375 pikselde 6 px'e, yatırımcı sütununda 6,6 px'e düşüyordu (Playwright ölçümü). Dikey düzen
-    360 piksel genişlikte sabit kalıyor, yazı her yerde 12,5 px. Görsel dosya yok, satır içi SVG (f5)."""
+    DİKEY düzen, ölçümle seçildi: yatay 640x220 düzende yazı 375 pikselde 6 px'e düşüyordu.
+    Geri besleme çizgilerinin YAZILI etiketi SVG'den çıkarıldı, çünkü ölçüldü: Türkçe etiket
+    çizgiyi kesiyordu, İngilizce "the measurement" viewBox'ın 10 birim dışına taşıyordu.
+    Anlamı taşıyan cümle SVG'nin altına HTML olarak basılır; orada dil uzunluğu sorun değil."""
     kimlik = m.ph_id        # bir kez alınır: aria-labelledby ile <title id> aynı olmalı
     G, Y = 360, 424
     KUTU_X, KUTU_G, KUTU_Y = 96, 168, 46
-    ust = lambda i: 12 + i * 90                      # beş düğümün üst kenarı
+    ust = lambda i: 12 + i * 90
     kutu = lambda i, robot=False: ('<rect x="%d" y="%d" width="%d" height="%d" rx="14" class="dugum%s"/>'
                                    % (KUTU_X, ust(i), KUTU_G, KUTU_Y, " robot" if robot else ""))
     def yazi(i, tr_ad, en_ad, tr_not, en_not):
@@ -200,33 +201,30 @@ def sema(m, en_ust=False):
                 '<text x="%d" y="%d" class="not" data-i18n="%s">%s</text>'
                 % (KUTU_X + 14, ust(i) + 20, m.ph(tr_ad, en_ad), tr_ad,
                    KUTU_X + 14, ust(i) + 36, m.ph(tr_not, en_not), tr_not))
-    hat = lambda i, d: '<path class="hat" style="--i:%d" pathLength="1" d="%s"/>' % (i, d)
-    ileri = [hat(i, "M180 %d V%d" % (ust(i) + KUTU_Y, ust(i + 1))) for i in range(4)]
-    # geri besleme: systemized → organized (tekrar ettirir) solda · optimized → organized (ölçüm) sağda
-    geri = [hat(4, "M%d %d H40 V%d H%d" % (KUTU_X, ust(3) + 23, ust(1) + 23, KUTU_X)),
-            hat(5, "M%d %d H320 V%d H%d" % (KUTU_X + KUTU_G, ust(2) + 23, ust(1) + 23, KUTU_X + KUTU_G))]
-    etiket = ('<text x="4" y="%d" class="not" data-i18n="%s">%s</text>'
-              '<text x="4" y="%d" class="not" data-i18n="%s">%s</text>'
-              % (ust(2) + 10, m.ph("tekrar", "and it"), "tekrar",
-                 ust(2) + 24, m.ph("ettirir", "repeats"), "ettirir")
-              + '<text x="268" y="%d" class="not" data-i18n="%s">%s</text>'
-                '<text x="268" y="%d" class="not" data-i18n="%s">%s</text>'
-              % (ust(1) + 44, m.ph("ölçüm", "the measurement"), "ölçüm",
-                 ust(1) + 58, m.ph("geri döner", "returns"), "geri döner"))
-    return ('<svg class="sema%s" viewBox="0 0 %d %d" role="img" aria-labelledby="%s" xmlns="http://www.w3.org/2000/svg">'
-      % (" ust" if en_ust else "", G, Y, kimlik)
+    hat = lambda i, d: '<path class="hat" style="--i:%d" pathLength="1" marker-end="url(#rc-ok)" d="%s"/>' % (i, d)
+    ileri = [hat(i, "M180 %d V%d" % (ust(i) + KUTU_Y, ust(i + 1) - 6)) for i in range(4)]
+    geri = [hat(4, "M%d %d H40 V%d H%d" % (KUTU_X, ust(3) + 23, ust(1) + 23, KUTU_X - 6)),
+            hat(5, "M%d %d H320 V%d H%d" % (KUTU_X + KUTU_G, ust(2) + 23, ust(1) + 23, KUTU_X + KUTU_G + 6))]
+    ok = ('<defs><marker id="rc-ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">'
+          '<path class="okucu" d="M0 0 L8 4 L0 8 z"/></marker></defs>')
+    return ('<svg class="sema" viewBox="0 0 %d %d" role="img" aria-labelledby="%s" xmlns="http://www.w3.org/2000/svg">'
+      % (G, Y, kimlik)
       + '<title id="%s" data-i18n="%s">%s</title>' % (kimlik, m.ph(
-          "Recla'nın akışı: işletme gelir, üç robot sırayla çalışır, müşteri geri döner.",
-          "Recla's flow: a business arrives, three robots work in sequence, a customer comes back."),
-          "Recla'nın akışı: işletme gelir, üç robot sırayla çalışır, müşteri geri döner.")
-      + kutu(0) + kutu(1, True) + kutu(2, True) + kutu(3, True) + kutu(4)
+          "Recla'nın akışı: işletme gelir, üç robot sırayla çalışır, müşteri geri döner. İki çizgi organized'a geri döner: ölçüm ve tekrar.",
+          "Recla's flow: a business arrives, three robots work in sequence, a customer comes back. Two lines return to organized: the measurement and the repeat."),
+          "Recla'nın akışı: işletme gelir, üç robot sırayla çalışır, müşteri geri döner. İki çizgi organized'a geri döner: ölçüm ve tekrar.")
+      + ok + kutu(0) + kutu(1, True) + kutu(2, True) + kutu(3, True) + kutu(4)
       + "".join(ileri) + "".join(geri)
       + yazi(0, "İşletme", "Business", "adı ve şehri", "name and city")
       + yazi(1, "organized", "organized", "teşhis eder", "diagnoses")
       + yazi(2, "optimized", "optimized", "kurar", "builds")
       + yazi(3, "systemized", "systemized", "bulur, arar", "finds, calls")
       + yazi(4, "Müşteri", "Customer", "geri döner", "comes back")
-      + etiket + "</svg>")
+      + "</svg>"
+      + '<p class="sema-alt">' + m.s(
+          "Soldaki çizgi tekrarı, sağdaki ölçümü organized'a geri götürür; ikisi de her ay yeniden koşar.",
+          "The line on the left carries the repeat back to organized, the one on the right carries the measurement; both run again every month.")
+        + " " + k("XWobK9US", "IcFneFCE") + "</p>")
 
 def kosu_seridi(m, bolum=True):
     """b1 · koşu şeridi: GERÇEK denetçi hükümlerinden 6 satır (kur_kosu.veri()).
@@ -249,7 +247,7 @@ def kosu_seridi(m, bolum=True):
     kalan = "".join(satir(x, None) for x in v["satirlar"][3:])
     d = v["dagilim"]
     ic = ('<div class="kosu acil">'
-      '<div class="kosu-ust"><span class="cip">'
+      '<div class="kosu-ust"><span class="rozetli olcum" role="note" aria-label="Recla\'nın kendi ölçümü">'
       + S("%d hükümden %d'%s geçti" % (v["toplam"], d["aligned"], sayi_eki(d["aligned"])),
             "%d of %d verdicts passed" % (d["aligned"], v["toplam"]))
       + '</span><span>'
@@ -266,7 +264,8 @@ def kosu_seridi(m, bolum=True):
       + " " + k("ormd8kWA", "XJUqWH34", "UlyZHxIs") + "</p></div>")
     if not bolum:
         return ic, v
-    return ('<section class="bolum"><h2 class="gozetim">' + S("Robotlar en son ne yaptı", "What the robots did last")
+    return ('<section class="bolum"><h2 class="gozetim">'
+            + S("Denetçi robot en son ne dedi", "What the auditor robot said last")
             + "</h2>" + ic + "</section>"), v
 
 class HareketKapisi(SystemExit):
