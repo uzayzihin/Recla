@@ -533,16 +533,17 @@ ESKI_KUNYE = ("İç Kapı", "No: 281/24")                           # kaşeden �
 # Ham metin taranır (öznitelik, yorum, JSON dahil). 10. tur c1: ayırıcıyı beyaz listeye almak (boşluk/tire/etiket) eski
 # kapıdan ZAYIFTI: sitenin kendi künye ayırıcısı " · ", en/em dash, "/", ":", parantez, soft hyphen geçiyordu. Şimdi iki
 # sözcük arasında harf/rakam DIŞINDAKİ her şey ve etiket ayırıcı sayılır. Tek istisna ÖZEL AD kuralı: kurum adı büyük
-# harfle yazılır ("Teknopark"); kaynakta küçük harfli "teknopark" (cins isim) ile "İstanbul" arasında cümle ya da yan cümle
-# noktalaması (. , ; ! ?) varsa yanlış kurum sayılmaz ("bir teknopark. İstanbul'da", "Halkalı teknopark, İstanbul").
+# harfle yazılır ("Teknopark"); kaynakta küçük harfli "teknopark" (cins isim) ile "İstanbul" arasında DÜZYAZI noktalaması
+# (. , ; ! ? ve ardından boşluk) varsa yanlış kurum sayılmaz ("bir teknopark. İstanbul'da", "Halkalı teknopark, İstanbul").
+# 11. tur c1: boşluk şartı yokken alan adı biçimi "teknopark.istanbul" (href, e-posta, canonical, og:url) geçiyordu;
+# düzyazıda noktalamadan sonra boşluk gelir, tanımlayıcıda gelmez.
 # Önündeki sözcük (etiketler boşluk sayılarak) "zaim" ise kurum doğrudur. "teknoparkistanbul" (alan adı) her zaman durur.
 _KATLA_TR = str.maketrans("ÇĞIİÖŞÜÂÎÛçğıöşüâîû", "cgiiosuaiucgiosuaiu")
 _KURUM_KALIP = re.compile(r"teknopark((?:[^a-z0-9<]|<[^>]*>)*)istanbul|teknoparkistanbul")
 def yanlis_kurum(doc):
     import html as _html
     ham = _html.unescape(_html.unescape(doc))
-    kat = ham.translate(_KATLA_TR).lower()
-    ayni_uzunluk = len(kat) == len(ham)              # değilse büyük/küçük harf ayrımına güvenilmez: sıkı davran
+    kat = ham.translate(_KATLA_TR).lower()           # uzunluk korunur: 11. tur bütün Unicode'u taradı, değiştiren karakter 0
     for m_ in _KURUM_KALIP.finditer(kat):
         if m_.group(0) == "teknoparkistanbul":
             return m_.group(0)
@@ -550,8 +551,8 @@ def yanlis_kurum(doc):
         if onceki and onceki[-1] == "zaim":
             continue
         ara = re.sub(r"<[^>]*>", " ", m_.group(1))
-        if ayni_uzunluk and ham[m_.start()] == "t" and re.search(r"[.,;!?]", ara):
-            continue                                   # cins isim + noktalama sınırı
+        if ham[m_.start()] == "t" and re.search(r"[.,;!?]\s", ara):
+            continue                                   # cins isim + düzyazı noktalaması
         return m_.group(0)
     return None
 def kunye_kapisi(doc, ad="sayfa", altbilgi=True, org_sart=True):
@@ -582,6 +583,11 @@ def kunye_kapisi(doc, ad="sayfa", altbilgi=True, org_sart=True):
     if org_sart and not org: kotu.append("Organization JSON-LD yok")
     for n in org:
         a = n.get("address") or {}
+        # 11. tur c3: address dizi/dizge/sayı olunca çıplak AttributeError veriyordu. Dizi olağan JSON-LD'dir: ilk nesne ölçülür.
+        if isinstance(a, list):
+            a = next((x for x in a if isinstance(x, dict)), None)
+        if not isinstance(a, dict):
+            kotu.append("beklenmeyen address biçimi (%s)" % type(a).__name__); continue
         if (n.get("legalName"), n.get("taxID"), a.get("name"), a.get("streetAddress")) != (KASE["yasal"], KASE["vkn"], KASE["yer"], KASE["sokak"]):
             kotu.append("Organization künyesi kaşeyle tutmuyor: %r" % ((n.get("legalName"), n.get("taxID"), a.get("name"), a.get("streetAddress")),))
     if kotu:

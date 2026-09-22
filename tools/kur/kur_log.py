@@ -544,7 +544,8 @@ def _sayilar(ad, m, v):
     an_en = " (%s)" % an[1] if an else ""
     ek = lambda x: sayi_eki(x)
     # Başlığın birimi tek kaynaktan (kur_ortak.KAYIT_BIRIM; 9. tur c1: beş dalda ayrı ayrı gömülüydü)
-    h1 = ("%s · %d %s" % (AD[ad][2], n, O.kayit_birimi(ad)[0]), "%s · %d %s" % (AD[ad][3], n, O.kayit_birimi(ad)[1]))
+    h1 = ("%s · %d %s" % (AD[ad][2], n, O.kayit_birimi(ad)[0]),
+          "%s · %d %s" % (AD[ad][3], n, O.kayit_birimi(ad)[1][:-1] if n == 1 else O.kayit_birimi(ad)[1]))   # EN tekil (11. tur)
     vekil = ("Müşteri sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
              "Client results are still zero: these records are proxy evidence from robots working on Recla's own work.")
     if ad == "organizasyon":
