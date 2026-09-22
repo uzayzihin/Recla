@@ -133,7 +133,7 @@ html.js .sema.cizildi .hat{transition:stroke-dashoffset .8s ease-out;transition-
 .kosu-liste li:first-child{border-top:0}
 .kosu-liste time{font-family:var(--mono);font-size:12.5px;color:var(--soluk);font-variant-numeric:tabular-nums}
 .kosu-liste .robot-adi{font-weight:600;font-size:13px}
-.kosu-liste .hukum{justify-self:end;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 6px;white-space:nowrap;font-style:normal}
+.kosu-liste .hukum{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 6px;white-space:nowrap;font-style:normal}
 .kosu-liste .is{grid-column:1/-1;min-width:0}
 .kosu-liste .k{grid-column:1/-1;justify-self:start}
 .hukum.h-aligned{color:var(--iyi);border:1px solid var(--iyi)}
@@ -141,7 +141,9 @@ html.js .sema.cizildi .hat{transition:stroke-dashoffset .8s ease-out;transition-
 .hukum.h-incomplete{color:var(--soluk);border:1px solid var(--cizgi);background:var(--cip)}
 /* b1 · ilk üç satır 400 ms arayla belirir; kalan üç satır tık arkasında (fsOHWDD4: kapatılmamış boşluk). Dolgu both: animasyon patlasa da satır görünür */
 @media (prefers-reduced-motion:no-preference){
-  .kosu-liste li[data-n]{animation:gir .55s ease-out both;animation-delay:calc(var(--n,0)*400ms)}
+  /* Kademe, şerit GÖRÜNÜR ALANA GİRİNCE başlar. Önce sayfa yüklenince koşuyordu: şerit kat altındayken
+     animasyon bitiyordu, ziyaretçi hiç görmüyordu (öz-denetim 2. tur, Y2). */
+  html.js .kosu.goruldu .kosu-liste li[data-n]{animation:gir .55s ease-out both;animation-delay:calc(var(--n,0)*400ms)}
 }
 .kosu details.tik{margin-top:10px;box-shadow:none;border:1px solid var(--cizgi)}
 .kosu .aciklama{margin-top:10px}
