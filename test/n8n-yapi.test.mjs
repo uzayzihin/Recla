@@ -14,11 +14,9 @@ const dosyalar = fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).sort();
 
 function oku(f) { return JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')); }
 
-// Bu test yazılırken YAKALANAN, bu PR'ın kapsamı dışında bırakılan eski kusurlar.
+// Bilinen, henüz düzeltilmemiş eski kusurlar (dosya adı → sebep). Şu an BOŞ: her dosya tam sert denetlenir.
 // `todo` = kırmızı ama beklenen; düzeltilince buradan silinir, test kendiliğinden sertleşir.
-const BILINEN_KUSUR = {
-  'mail-bounce.json': "$('Parse bounce event') düğümü dosyada yok — ifade canlıda çalışma anında patlar; düğüm adı düzeltilmeli",
-};
+const BILINEN_KUSUR = {};
 
 for (const f of dosyalar) {
   test(`${f}: JSON + düğüm/bağlantı bütünlüğü + $() başvuruları`, { todo: BILINEN_KUSUR[f] }, () => {
