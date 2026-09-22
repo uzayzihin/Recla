@@ -80,7 +80,9 @@ KARTLAR  = _OLCUM_KOK/"Bilinc"/"kartlar"
 KAYITLI_KART  = {"strategic-marketing": 191, "ai-automation": 320}
 # Kurulu sistem sayısı da kayıtlıdır: sayfa kendiliğinden büyümez, şef karar verir.
 # 22 Eyl 16:17: `site/skills/isletme-tanisi/SKILL.md` (F5) yazıldı → 12'den 13'e (şef eki, F6 fişi Adım 0).
-KAYITLI_SKILL = 13
+# 22 Eyl 21:24: `organizasyon/skills/vaka/SKILL.md` (S16) yazıldı → 13'ten 14'e (F7: /vaka sayfaları bu skill'in çıktısı;
+# şefe 22:2x'te soruldu, cevap gelene kadar varsayım olarak işlendi; /robots'ta satırı var).
+KAYITLI_SKILL = 14
 # Sonradan kaldırılmış ders sayısı. DİSKTEN TÜRETİLEMİYOR: kartlardaki "kaldırılmış" ifadeleri
 # yapısal alan değil, düz metin; tarama 3 değil 10 eşleşme veriyor (çoğu kaldırmayı ANLATAN kart).
 # Bu yüzden SABİT. Kaynak: 01-DURUM "Son kararlar" · 22 Eyl. "İçerikli kart" bundan TÜRETİLİR,
@@ -121,7 +123,9 @@ def olcum():
     # kayıtlı koşu: benzersiz zaman damgalı klasör (bazı koşular iki klasör yazıyor)
     damga = set()
     for d in ROBOTLAR.glob("*/kayit/*"):
-        m = re.match(r"(\d{8}-\d{6})", d.name)
+        # Damga 6 ya da 4 haneli saat taşıyabilir (kurulum: "20260922-2058-geo-…"; önce 6 hane aranıyordu, bu koşular
+        # sayıma girmiyordu, F7 log ajanı ölçtü). Aynı damga = aynı koşu.
+        m = re.match(r"(\d{8}-\d{4,6})", d.name)
         if d.is_dir() and m: damga.add(m.group(1))
 
     an = datetime.datetime.fromtimestamp(max(q.stat().st_mtime for q in kaynaklar))
@@ -173,6 +177,14 @@ def sayi_eki(n):
     if n % 1000: return _EK[100]      # 100, 200 ... "yüz" ile biter
     return _EK[1000]                  # 1000, 2000 ... "bin" ile biter
 
+# Başlıkta geçen sayılar yazıyla (1-16): "sekiz soru", "beş şey". Sayı listeden sayılır, yazısı buradan.
+_YAZI_TR = {1:"bir",2:"iki",3:"üç",4:"dört",5:"beş",6:"altı",7:"yedi",8:"sekiz",9:"dokuz",10:"on",
+            11:"on bir",12:"on iki",13:"on üç",14:"on dört",15:"on beş",16:"on altı"}
+_YAZI_EN = {1:"one",2:"two",3:"three",4:"four",5:"five",6:"six",7:"seven",8:"eight",9:"nine",10:"ten",
+            11:"eleven",12:"twelve",13:"thirteen",14:"fourteen",15:"fifteen",16:"sixteen"}
+def sayi_yazi(n, en=False):
+    return (_YAZI_EN if en else _YAZI_TR)[int(n)]
+
 def giris(n):
     """a1 · kademeli hero girişi: 1..6 → 0/90/180/220/270/360 ms (01M0TQG9FQKWCRR7VQH2SQ4GDR ölçümü)."""
     return ' data-giris="%d"' % n
@@ -181,56 +193,105 @@ def sayac(deger):
     """a3 · sayaç: bitiş değeri HTML'de BASILI durur (olcum()); JS yoksa da sayı görünür."""
     return '<b data-sayac>%d</b>' % deger
 
+# a2 ikinci kat (F7): şemanın robot düğümleri CANLI veri taşır ve robotun kaydına bağlanır.
+# Rol ↔ robot dizini, /robots sayfasının gruplamasından ÖLÇÜLDÜ (kur_r.py grup() blokları, 22 Eyl 22:1x):
+#   organized: satis + organizasyon skill'leri · optimized: site + kurulum · systemized: musteri-bulma.
+# Koşu sayısı = rolün KADRO robotunun kayıt dizini (satis · kurulum · musteri-bulma); bağlantı o robotun günlüğü.
+ROL = (("organized", ("satis", "organizasyon"), "satis"),
+       ("optimized", ("site", "kurulum"), "kurulum"),
+       ("systemized", ("musteri-bulma",), "musteri-bulma"))
+class KatDurdu(SystemExit):
+    """Şemanın canlı katı ölçümle tutmuyor. Sayfa BASILMAZ."""
+def kosu_sayisi(robot):
+    """Robotun kayıt dizinindeki koşu sayısı: zaman damgalı dizin benzersiz sayılır (bir koşu iki dizin
+    yazabiliyor), damgasız dizin (musteri-bulma) tek tek; `_` ile başlayan arşiv dizini sayılmaz."""
+    damga, damgasiz = set(), 0
+    kok = ROBOTLAR/robot/"kayit"
+    if not kok.is_dir():
+        raise KatDurdu("kayıt dizini yok: %s" % kok)
+    for d in kok.iterdir():
+        if not d.is_dir() or d.name.startswith("_"): continue
+        m_ = re.match(r"(\d{8}-\d{4,6})", d.name)
+        if m_: damga.add(m_.group(1))
+        else: damgasiz += 1
+    return len(damga) + damgasiz
+def canli_kat():
+    kat = {}
+    for rol, dizinler, robot in ROL:
+        kat[rol] = {"skill": sum(1 for s in OLCUM["skiller"] if s.split("/")[0] in dizinler),
+                    "kosu": kosu_sayisi(robot), "log": "/robots/%s/log" % robot}
+    # KAPI: rollerin skill toplamı diskteki kurulu sisteme eşit olmalı (bir skill iki role ya da hiçbir role düşmesin)
+    if sum(v["skill"] for v in kat.values()) != OLCUM["skill"]:
+        raise KatDurdu("rol skill toplamı %d ≠ kurulu sistem %d; ROL eşlemesi güncellenmeli. BASILMADI"
+                       % (sum(v["skill"] for v in kat.values()), OLCUM["skill"]))
+    return kat
+
 def sema(m):
     """a2 · canlı şema: üç robot düğümü + 6 akış çizgisi (4 ileri, 2 geri besleme), görünür alana
-    girince 90 ms arayla çizilir. Ok uçları yönü söyler; çizgiler çizilmeden ok ucu görünmez.
+    girince 90 ms arayla çizilir. Ok uçları yolun parçası; çizgiler çizilmeden ok ucu görünmez.
+    İKİNCİ KAT (F7): her robot düğümü diskten ölçülmüş iki sayı taşır (kurulu sistem · koşu) ve o
+    robotun yapım günlüğüne bağlanır. Böylece şema süs değil, sistemin kendisi: tıkla, kaydı gör.
     Ders: M71SLJTB ("Live System Schematic") · 01M0TQGYYMDBQXXVBNE8J3BB46 (90 ms arayla çizim,
-    rezerve yükseklik) · OULS5Fpu (kolay özümseme, dağınıklık yok) · MyrEnYxu (hareket + kontrast).
+    rezerve yükseklik) · OULS5Fpu (kolay özümseme) · MyrEnYxu (hareket + kontrast) · SJ9l98kf (paper trail).
 
     DİKEY düzen, ölçümle seçildi: yatay 640x220 düzende yazı 375 pikselde 6 px'e düşüyordu.
-    Geri besleme çizgilerinin YAZILI etiketi SVG'den çıkarıldı, çünkü ölçüldü: Türkçe etiket
-    çizgiyi kesiyordu, İngilizce "the measurement" viewBox'ın 10 birim dışına taşıyordu.
-    Anlamı taşıyan cümle SVG'nin altına HTML olarak basılır; orada dil uzunluğu sorun değil."""
+    Geri besleme çizgilerinin YAZILI etiketi SVG'de değil, altındaki HTML cümlesinde (dil taşması, F6)."""
     kimlik = m.ph_id        # bir kez alınır: aria-labelledby ile <title id> aynı olmalı
-    G, Y = 360, 424
-    KUTU_X, KUTU_G, KUTU_Y = 96, 168, 46
-    ust = lambda i: 12 + i * 90
-    kutu = lambda i, robot=False: ('<rect x="%d" y="%d" width="%d" height="%d" rx="14" class="dugum%s"/>'
-                                   % (KUTU_X, ust(i), KUTU_G, KUTU_Y, " robot" if robot else ""))
+    kat = canli_kat()
+    G = 360
+    KUTU_X, KUTU_G = 96, 168
+    H = (46, 60, 60, 60, 46)                      # robot düğümleri üç satırlık (ad · iş · canlı sayı)
+    ARA = 44
+    UST = [12]
+    for h in H[:-1]: UST.append(UST[-1] + h + ARA)
+    Y = UST[-1] + H[-1] + 12
+    orta = lambda i: UST[i] + H[i] // 2
+    def kutu(i, robot=False):
+        return ('<rect x="%d" y="%d" width="%d" height="%d" rx="14" class="dugum%s"/>'
+                % (KUTU_X, UST[i], KUTU_G, H[i], " robot" if robot else ""))
     def yazi(i, tr_ad, en_ad, tr_not, en_not):
         return ('<text x="%d" y="%d" class="ad" data-i18n="%s">%s</text>'
                 '<text x="%d" y="%d" class="not" data-i18n="%s">%s</text>'
-                % (KUTU_X + 14, ust(i) + 20, m.ph(tr_ad, en_ad), tr_ad,
-                   KUTU_X + 14, ust(i) + 36, m.ph(tr_not, en_not), tr_not))
-    # Ok ucu YOLUN PARÇASI: `marker-end` dash animasyonundan etkilenmiyordu ve çizgiden önce
-    # boyanıyordu (denetçi ölçtü: 48 piksel ok ucu, 0 piksel çizgi). Uç, yolun sonuna çizilen iki
-    # kısa çizgi olarak eklendi; aynı `stroke-dashoffset` ile en son ortaya çıkıyor.
+                % (KUTU_X + 14, UST[i] + 20, m.ph(tr_ad, en_ad), tr_ad,
+                   KUTU_X + 14, UST[i] + 36, m.ph(tr_not, en_not), tr_not))
+    def robot(i, rol, tr_not, en_not):
+        v = kat[rol]
+        tr = "%d sistem · %d koşu" % (v["skill"], v["kosu"])
+        en = "%d systems · %d runs" % (v["skill"], v["kosu"])
+        etiket_tr = "run %s kaydı: %d kurulu sistem, %d koşu" % (rol, v["skill"], v["kosu"])
+        etiket_en = "run %s log: %d installed systems, %d runs" % (rol, v["skill"], v["kosu"])
+        return ('<a href="%s" class="dugum-bag" aria-label="%s" data-i18n-aria="%s">' % (v["log"], etiket_tr, m.ph(etiket_tr, etiket_en))
+                + kutu(i, True) + yazi(i, rol, rol, tr_not, en_not)
+                + '<circle cx="%d" cy="%d" r="3" class="nokta"/>' % (KUTU_X + 17, UST[i] + 48)
+                + '<text x="%d" y="%d" class="sayi" data-i18n="%s">%s</text>' % (KUTU_X + 25, UST[i] + 52, m.ph(tr, en), tr)
+                + "</a>")
     OK_ASAGI = " l -4 -6 m 4 6 l 4 -6"
     OK_SAGA  = " l -6 -4 m 6 4 l -6 4"
     OK_SOLA  = " l 6 -4 m -6 4 l 6 4"
     hat = lambda i, d: '<path class="hat" style="--i:%d" pathLength="1" d="%s"/>' % (i, d)
-    ileri = [hat(i, "M180 %d V%d%s" % (ust(i) + KUTU_Y, ust(i + 1) - 4, OK_ASAGI)) for i in range(4)]
-    geri = [hat(4, "M%d %d H40 V%d H%d%s" % (KUTU_X, ust(3) + 23, ust(1) + 23, KUTU_X - 4, OK_SAGA)),
-            hat(5, "M%d %d H320 V%d H%d%s" % (KUTU_X + KUTU_G, ust(2) + 23, ust(1) + 23, KUTU_X + KUTU_G + 4, OK_SOLA))]
-    ok = ""
-    return ('<svg class="sema" viewBox="0 0 %d %d" role="img" aria-labelledby="%s" xmlns="http://www.w3.org/2000/svg">'
-      % (G, Y, kimlik)
-      + '<title id="%s" data-i18n="%s">%s</title>' % (kimlik, m.ph(
-          "Recla'nın akışı: işletme gelir, üç robot sırayla çalışır, müşteri geri döner. İki çizgi organized'a geri döner: ölçüm ve tekrar.",
-          "Recla's flow: a business arrives, three robots work in sequence, a customer comes back. Two lines return to organized: the measurement and the repeat."),
-          "Recla'nın akışı: işletme gelir, üç robot sırayla çalışır, müşteri geri döner. İki çizgi organized'a geri döner: ölçüm ve tekrar.")
-      + ok + kutu(0) + kutu(1, True) + kutu(2, True) + kutu(3, True) + kutu(4)
+    ileri = [hat(i, "M180 %d V%d%s" % (UST[i] + H[i], UST[i + 1] - 4, OK_ASAGI)) for i in range(4)]
+    geri = [hat(4, "M%d %d H40 V%d H%d%s" % (KUTU_X, orta(3), orta(1), KUTU_X - 4, OK_SAGA)),
+            hat(5, "M%d %d H320 V%d H%d%s" % (KUTU_X + KUTU_G, orta(2), orta(1), KUTU_X + KUTU_G + 4, OK_SOLA))]
+    baslik_tr = ("Recla'nın akışı: işletme gelir, üç robot sırayla çalışır, müşteri geri döner. İki çizgi organized'a geri döner: ölçüm ve tekrar. "
+                 "Her robot düğümü kurulu sistem ve koşu sayısını taşır, robotun kaydına bağlanır.")
+    baslik_en = ("Recla's flow: a business arrives, three robots work in sequence, a customer comes back. Two lines return to organized: the measurement and the repeat. "
+                 "Each robot node carries its installed systems and run count, and links to the robot's log.")
+    return ('<svg class="sema" viewBox="0 0 %d %d" style="aspect-ratio:%d/%d" role="img" aria-labelledby="%s" xmlns="http://www.w3.org/2000/svg">'
+      % (G, Y, G, Y, kimlik)
+      + '<title id="%s" data-i18n="%s">%s</title>' % (kimlik, m.ph(baslik_tr, baslik_en), baslik_tr)
+      + kutu(0) + kutu(4)
       + "".join(ileri) + "".join(geri)
       + yazi(0, "İşletme", "Business", "adı ve şehri", "name and city")
-      + yazi(1, "organized", "organized", "teşhis eder", "diagnoses")
-      + yazi(2, "optimized", "optimized", "kurar", "builds")
-      + yazi(3, "systemized", "systemized", "bulur, arar", "finds, calls")
+      + robot(1, "organized", "teşhis eder", "diagnoses")
+      + robot(2, "optimized", "kurar", "builds")
+      + robot(3, "systemized", "bulur, arar", "finds, calls")
       + yazi(4, "Müşteri", "Customer", "geri döner", "comes back")
       + "</svg>"
       + '<p class="sema-alt">' + m.s(
           "Üç robot sırayla çalışır: bulan, kuran, arayan; teşhis hepsinin önünde gelir. Soldaki çizgi tekrarı, sağdaki ölçümü geri götürür.",
           "Three robots work in sequence: the finder, the builder, the caller; the diagnosis comes before all of them. The line on the left carries the repeat back, the one on the right the measurement.")
-        + " " + k("XWobK9US", "IcFneFCE") + "</p>")
+        + " " + k("XWobK9US", "IcFneFCE")
+        + " " + m.s("Düğüme dokun: o robotun kaydı açılır.", "Tap a node: that robot's log opens.") + " " + k("SJ9l98kf") + "</p>")
 
 def kosu_seridi(m, bolum=True):
     """b1 · koşu şeridi: GERÇEK denetçi hükümlerinden 6 satır (kur_kosu.veri()).
@@ -268,7 +329,9 @@ def kosu_seridi(m, bolum=True):
       + '<p class="aciklama">' + S(
         "Bu satırlar Recla'nın kendi denetçi robotunun hükümleri; işi yapan robot değil, ayrı bir denetçi yazdı. Geçmeyenler de burada duruyor. Müşteri sonucu hâlâ sıfır, bu kayıtlar vekil kanıttır.",
         "These lines are the verdicts of Recla's own auditor robot; a separate auditor wrote them, not the robot that did the work. The ones that did not pass are here too. Client results are still zero; these records are proxy evidence.")
-      + " " + k("ormd8kWA", "XJUqWH34", "UlyZHxIs") + "</p></div>")
+      + " " + k("ormd8kWA", "XJUqWH34", "UlyZHxIs") + "</p>"
+      # b5 · şerit yapım günlüğüne bağlanır: görünen 6 satır kapatılmamış boşluk, kalanı tık (fsOHWDD4)
+      + '<p class="kayit-bag"><a href="/robots/organizasyon/log">' + S("Denetçinin tüm kaydı: %d hüküm" % v["toplam"], "The auditor's full log: %d verdicts" % v["toplam"]) + "</a></p></div>")
     if not bolum:
         return ic, v
     return ('<section class="bolum"><h2 class="gozetim">'
@@ -435,6 +498,7 @@ TOGGLE="""
   function uygula(l){ var d=l==="en"?EN:TR;
     document.querySelectorAll("[data-i18n]").forEach(function(e){ var kk=e.getAttribute("data-i18n"); if(d[kk]!=null) e.innerHTML=d[kk]; });
     document.querySelectorAll("[data-i18n-ph]").forEach(function(e){ var kk=e.getAttribute("data-i18n-ph"); if(d[kk]!=null) e.setAttribute("placeholder",d[kk]); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function(e){ var kk=e.getAttribute("data-i18n-aria"); if(d[kk]!=null) e.setAttribute("aria-label",d[kk]); });
     document.documentElement.lang=l;
     document.querySelectorAll("[data-dil]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-dil")===l?"true":"false"); });
     try{ localStorage.setItem("rc-dil",l); }catch(e){}
@@ -495,3 +559,151 @@ def yaz(html,ad):
         srv=pathlib.Path(srv); srv.mkdir(parents=True, exist_ok=True)
         (srv/ad.replace("sunum-","")).write_text(wrap,encoding="utf-8")
     return str(out), len(html)
+
+
+# ——— Yeni sayfa tipleri (F7) için ortak parçalar ————————————————————————————————————————
+# Her sayfa aynı <head> metasını buradan alır (bas.py da). Kimlik kuralı: tek marka, tek kaynak.
+def meta(url, robots, title, desc, ogt):
+    return ('<!doctype html><html lang="tr"><head><meta charset="utf-8">'
+      '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+      '<link rel="canonical" href="'+url+'"><meta name="robots" content="'+robots+'">'
+      '<meta property="og:type" content="website"><meta property="og:url" content="'+url+'">'
+      '<meta property="og:title" content="'+ogt+'"><meta property="og:description" content="'+desc+'">'
+      '<meta property="og:image" content="'+KURUM["gorsel"]+'">'
+      '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+      '<meta property="og:locale" content="tr_TR"><meta property="og:locale:alternate" content="en_US">'
+      '<meta name="twitter:card" content="summary_large_image">'
+      '<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">'
+      '<meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">'
+      '<link rel="icon" type="image/svg+xml" href="/icon.svg">'
+      '<link rel="apple-touch-icon" href="/apple-touch-icon.png">'
+      '<style>:root{color-scheme:light dark}html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n')
+
+# ÖLÜ ÇİP KAPISI (her sayfa için; önce yalnız kur_r.py'de vardı): sayfada anılan her ders kimliği
+# baloncuk sözlüğünde (kimlikler3.js RC_KIMLIK) olmalı. JS'teki bul() ile aynı kural: tam kimlik,
+# boşluktan önceki ilk parça ya da "CS" öneki. Eksik kimlik = ziyaretçi boş çipe tıklar (SJ9l98kf paper trail kırılır).
+def kimlik_sozlugu():
+    m_ = re.search(r"window\.RC_KIMLIK = (\{.*?\});\n", KIM, re.S)
+    return json.loads(m_.group(1))
+class CipDurdu(SystemExit):
+    """Sözlükte olmayan ders kimliği basılacaktı. Sayfa BASILMAZ."""
+def cip_kapisi(doc, ad="sayfa", sozluk=None):
+    """sozluk: sayfanın kendi baloncuk sözlüğü (/robots kur_r.KIM taşır); verilmezse kimlikler3.js."""
+    T = sozluk if sozluk is not None else kimlik_sozlugu()
+    govde = re.sub(r"<script\b.*?</script>", "", doc.split("</style>", 1)[-1], flags=re.S)  # JS şablon dizgesi çip değil
+    olu = sorted({i for i in re.findall(r'<code class="k">([^<]+)</code>', govde)
+                  if not (i in T or i.split()[0] in T or i.startswith("CS"))})
+    if olu:
+        raise CipDurdu("%s: sözlükte olmayan %d ders kimliği: %s. `python3 tools/kur/kimlik_ekle.py <kimlik>` "
+                       "karttan ekler. BASILMADI" % (ad, len(olu), ", ".join(olu)))
+    return len(re.findall(r'<code class="k">', govde))
+
+
+# ——— b4 · satış karnesi çubukları (F7) ——————————————————————————————————————————————————
+# Veri: kur_karne.veri() (beyaz liste: blok kısa adı · yüzde · ders; işletme/kişi/slug ASLA, kendi kapısı var).
+# Dürüstlük: üç karnenin üçü de KURGUSAL sınama notundan (notlarda `_kurgusal` damgası) → rozet "kurgusal", gerçek görüşme 0.
+# Ders: RPM72U4M (karne) · O77lZXzD (gösterim) · VD3XtFoP (kurgusal etiketlenir) · XJUqWH34 (proxy, yalan yok) · LG9ItYRy (üç çıkış).
+CIKIS = {"ADVANCE": ("ilerlet", "advance"), "CLOSE THE LOOP": ("döngüyü kapat", "close the loop"),
+         "DISQUALIFY": ("diskalifiye et", "disqualify")}
+_CIKIS_SIRA = ("ADVANCE", "CLOSE THE LOOP", "DISQUALIFY")
+def karne_bolumu(m):
+    import kur_karne
+    S = m.s
+    v = kur_karne.veri()
+    for x in v:
+        if x["cikis"] not in CIKIS: raise kur_karne.KarneDurdu("bilinmeyen çıkış: %r" % x["cikis"])
+    v = sorted(v, key=lambda x: (_CIKIS_SIRA.index(x["cikis"]), x["gun"], x["zaman"]))
+    harf = "ABCDEFG"[:len(v)]
+    kurgusal = sum(1 for x in v if x["kurgusal"])
+    bloklar = [b["anahtar"] for b in v[0]["bloklar"]]
+    for x in v:
+        if [b["anahtar"] for b in x["bloklar"]] != bloklar: raise kur_karne.KarneDurdu("karnelerin blokları aynı değil")
+    tr_sayi = lambda y: ("%.1f" % y).rstrip("0").rstrip(".").replace(".", ",")
+    en_sayi = lambda y: ("%.1f" % y).rstrip("0").rstrip(".")
+    lejant = "".join('<span><b>%s</b> %s</span>' % (h, S("%s · toplam %%%s" % (CIKIS[x["cikis"]][0], tr_sayi(x["toplam_yuzde"])),
+                                                         "%s · total %s%%" % (CIKIS[x["cikis"]][1], en_sayi(x["toplam_yuzde"]))))
+                     for h, x in zip(harf, v))
+    satirlar = ""
+    for i, anahtar in enumerate(bloklar):
+        b0 = v[0]["bloklar"][i]
+        cubuk = "".join('<div class="karne-cubuk"><span aria-hidden="true">%s</span><div class="karne-ray"><i style="--y:%s%%;--s:%d"></i></div><b>%s</b></div>'
+                        % (h, en_sayi(x["bloklar"][i]["yuzde"]), i, S("%%%s" % tr_sayi(x["bloklar"][i]["yuzde"]), "%s%%" % en_sayi(x["bloklar"][i]["yuzde"])))
+                        for h, x in zip(harf, v))
+        satirlar += ('<div class="karne-satir"><div class="karne-ad">%s %s</div><div>%s</div></div>'
+                     % (b0["ad_kisa"], k(b0["ders"]), cubuk))
+    toplam_kosu = kosu_sayisi("satis")
+    return ('<section class="bolum karne-bolum"><h2 class="bas">' + S("Satış robotu bir görüşmeyi nasıl puanlıyor?", "How does the sales robot score a call?") + "</h2>"
+      '<p class="duz">' + S("Görüşmeyi insan yapar; robot önce hazırlar, bitince %s blokta puanlar. Aşağıdaki %s görüşmenin %s kurgusal sınama notudur; gerçek görüşme karnesi henüz sıfır."
+                            % (sayi_yazi(len(bloklar)), sayi_yazi(len(v)), "hepsi" if kurgusal == len(v) else "%s tanesi" % sayi_yazi(kurgusal)),
+                            "A person makes the call; the robot prepares it first and, when it ends, scores it in %s blocks. %s calls below are fictional test notes; real call scorecards: still zero."
+                            % (sayi_yazi(len(bloklar), True), ("All %s" % sayi_yazi(len(v), True)) if kurgusal == len(v) else ("%s of the %s" % (sayi_yazi(kurgusal, True).capitalize(), sayi_yazi(len(v), True)))))
+      + " " + k("RPM72U4M", "LG9ItYRy", "VD3XtFoP") + " " + rozet(m, "kurgusal", "fictional") + "</p>"
+      '<div class="karne acil"><div class="karne-lejant">' + lejant + "</div>" + satirlar + "</div>"
+      '<p class="aciklama">' + S("Çubuk, bloğun maddelerinden kaçının geçtiğini gösterir. Karne operatörü ölçer, görüşmenin sonucunu değil; işletme adı ve görüşme içeriği basılmaz.",
+                                 "Each bar shows how many of the block's items passed. The scorecard measures the operator, not the outcome of the call; business names and call content are not printed.")
+      + " " + k("XJUqWH34", "SJ9l98kf") + "</p>"
+      '<p class="kayit-bag"><a href="/robots/satis/log">' + S("Satış robotunun tüm kaydı: %d koşu" % toplam_kosu, "The sales robot's full log: %d runs" % toplam_kosu) + "</a></p>"
+      "</section>")
+
+class KarneSizdi(SystemExit):
+    """Sayfada karne kaynağındaki bir işletme ya da kişi adı geçiyor. Sayfa BASILMAZ."""
+def karne_sayfa_kapisi(doc, ad="sayfa"):
+    """Sayfanın GÖRÜNÜR metninde karne kaynaklarındaki tam işletme/kişi adı 0 olmalı (b4: 'işletme adı hiç alınmaz').
+    Tek kelime değil TAM ad aranır: 'klima' gibi kelimeler sayfanın kendi örneğinde meşru geçiyor (ör. yer tutucu)."""
+    import kur_karne
+    govde = re.sub(r"<script\b.*?</script>", " ", doc.split("</style>", 1)[-1], flags=re.S)
+    metin = " " + kur_karne.katla(re.sub(r"<[^>]+>", " ", govde)) + " "
+    bulunan = []
+    for f in kur_karne.kaynaklar():
+        f = pathlib.Path(f)
+        if f.suffix == ".json" and f.is_file():
+            d = json.loads(f.read_text(encoding="utf-8"))
+            for anahtar in kur_karne.GIZLI_ANAHTAR:
+                for deger in kur_karne._degerler(d, anahtar):
+                    if " " + kur_karne.katla(deger) + " " in metin: bulunan.append(kur_karne.maske(deger))
+    if bulunan:
+        raise KarneSizdi("%s: karne kaynağındaki %d ad sayfada: %s. BASILMADI" % (ad, len(bulunan), ", ".join(sorted(set(bulunan)))))
+    return 0
+
+
+# ——— Ölü CSS ayıklayıcı (F7 · öz-denetim 3. tur D7: /robots kullanmadığı 37 sınıfı taşıyordu) ——————————
+# Kural düzeyinde: bir seçicideki HER sınıf gövdede (ya da JS'in eklediği dinamik listede) geçmiyorsa o seçici düşer;
+# kuralın bütün seçicileri düşerse kural düşer. @media/@supports içine girilir; @keyframes olduğu gibi kalır.
+# YALNIZ çalışma anında sınıf üretmeyen sayfaya uygulanır (/robots). /'de kutu.js "rc-*" sınıflarını sonradan basar.
+DINAMIK_SINIF = {"js", "acik", "soz", "k-balon", "alt", "goruldu", "cizildi", "nabiz", "hata"}
+def _css_bloklari(css):
+    i, n, out = 0, len(css), []
+    while i < n:
+        j = css.find("{", i)
+        if j < 0: break
+        on = css[i:j].strip(); d, k2 = 1, j + 1
+        while k2 < n and d:
+            if css[k2] == "{": d += 1
+            elif css[k2] == "}": d -= 1
+            k2 += 1
+        out.append((on, css[j + 1:k2 - 1])); i = k2
+    return out
+def css_ayikla(css, kullanilan, dinamik=DINAMIK_SINIF):
+    tamam = set(kullanilan) | set(dinamik)
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    parca = []
+    for on, ic in _css_bloklari(css):
+        if on.startswith("@keyframes"):
+            parca.append("%s{%s}" % (on, ic))
+        elif on.startswith("@media") or on.startswith("@supports"):
+            ici = css_ayikla(ic, kullanilan, dinamik)
+            if ici.strip(): parca.append("%s{%s}" % (on, ici))
+        else:
+            kalan = [s.strip() for s in on.split(",") if all(c in tamam for c in re.findall(r"\.([A-Za-z_][A-Za-z0-9_-]*)", s))]
+            if kalan: parca.append("%s{%s}" % (",".join(kalan), ic))
+    return "\n".join(parca)
+def govde_siniflari(doc):
+    govde = doc.split("</head>", 1)[-1]
+    s = set()
+    for c in re.findall(r'class="([^"]*)"', govde): s |= set(c.split())
+    return s
+def olu_siniflar(doc, dinamik=DINAMIK_SINIF):
+    """Ölçü (D7 ile aynı): <style>'da tanımlı ama gövdede geçmeyen STATİK sınıflar (dinamikler hariç)."""
+    stil = re.sub(r"/\*.*?\*/", "", "".join(re.findall(r"<style[^>]*>(.*?)</style>", doc, re.S)), flags=re.S)
+    tanimli = {c for c in re.findall(r"\.([A-Za-z_][A-Za-z0-9_-]*)", re.sub(r"\{[^{}]*\}", "{}", stil))}
+    return sorted(tanimli - govde_siniflari(doc) - set(dinamik))

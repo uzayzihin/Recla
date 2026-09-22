@@ -2,7 +2,16 @@
 from kur_ortak import *
 MAIL="hello@recla.app"; TEL_GORUNEN="0535 207 26 06"; TEL_HREF="tel:+905352072606"
 def secim(kon): return 'mailto:'+MAIL+'?subject='+kon.replace(" ","%20")
+# Envanterdeki iki koşu kaydının satır sayısı DOSYADAN (önce elle "808 · 132" yazılıydı; ölçüldü 22 Eyl 22:2x: ikisi de tuttu).
+_ENV_DOSYA = {"teklif": ROBOTLAR.parent/"Bilinc"/"recla"/"TEKLIF-01-ai-automation-robotu.md",
+              "denetim": ROBOTLAR/"site"/"kayit"/"canli-dogrulama-02.md"}
+def _env():
+    for ad, f in _ENV_DOSYA.items():
+        if not f.exists(): raise OlcumDurdu("envanter kaynağı yok: %s. Sayfa BASILMADI" % f)
+    return {ad: len(f.read_text(encoding="utf-8").splitlines()) for ad, f in _ENV_DOSYA.items()}
 def yatirimci():
+    global ENV
+    ENV = _env()
     m=Metin(); S=m.s
     def R(tr,en,olcum=False): return rozet(m,tr,en,olcum)
     h=kafa("Recla Yatırımcı Sayfası","Teknopark İstanbul ve ASKON için Recla: on beş saniye, dert ve pazar sayıları, mekanizma, değer, dürüst kanıt, itirazlar, karar yolu ve üç seçenek; her cümlenin yanında dersi.",kutu=True)
@@ -16,7 +25,7 @@ def yatirimci():
       '<p class="gundem" data-giris="3">'+S("Bu sayfa iki buçuk dakika. Sonunda üç seçenekten birini seçeceksiniz ve bir isim vereceksiniz.","This page takes two and a half minutes. At the end you'll pick one of three options and give one name.")+' '+k("RPM72U4M","ev343gwu")+'</p>'+legend(m)+'</div>'
       '<div class="hero-sag" data-giris="4">'+sema(m)+kosu_seridi(m,bolum=False)[0]+'</div>'
       '</section>')
-    b.append('<section class="bolum"><h2 class="gozetim">'+S("Dert","The problem")+'</h2>'
+    b.append('<section class="bolum"><h2 class="bas">'+S("Bir işletme ayda kaç müşteriyi kaçırıyor?","How many customers does a business lose each month?")+'</h2>'
       '<p class="gorunen">'+S("Bir işletme sahibi ayda kaç müşteriyi kaçırdığını bilmiyor.","A business owner doesn't know how many customers slip away each month.")+' '+k("kpOkVpSC","B7qro138")+'</p>'
       '<p class="gorunen">'+S("Reklam veriyor, sayfa dönüştürmüyor; arama geliyor, geç dönülüyor.","They run ads, the page doesn't convert; calls come in, the callback is late.")+' '+k("CS Triage §2","CS Triage §3")+'</p>'
       '<p class="duz" style="margin-top:12px">'+S("Bu kayıp dört kutudan ikisine giriyor: para ve itibar.","This loss falls into two of the four boxes: money and reputation.")+' '+k("kpOkVpSC")+'</p>'
@@ -39,7 +48,7 @@ def yatirimci():
       '<li>'+S("Temizlik firması: iptal yüzde 40'tan yüzde 16'ya, üç mesajla; ayda 2.880 dolar.","A cleaning company: cancellations from 40 to 16 percent with three messages; $2,880 a month.")+' '+k("gRINE67S")+'</li>'
       '<li>'+S("Çöp toplama: eski müşteriye takip dizisi; ayda 5.720 dolar.","A junk-removal business: a follow-up sequence to past customers; $5,720 a month.")+' '+k("e6OEMSgt")+'</li></ul>'
       '<p style="margin-top:10px">'+S("Bu üç vaka derslerin kendi kaydı, Recla'nın müşterisi değil.","These three cases are the lessons' own records, not Recla clients.")+' '+k("XJUqWH34")+'</p></div></details></section>')
-    b.append('<section class="bolum"><h2 class="gozetim">'+S("Nasıl çözüyoruz","How we fix it")+'</h2>'
+    b.append('<section class="bolum"><h2 class="bas">'+S("Tek proje nasıl seçilir, nasıl kurulur?","How is the one project chosen and built?")+'</h2>'
       '<p class="gorunen">'+S("Önce işletmenin müşterisini onun kelimeleriyle anlıyor, parayı getiren tek projeyi seçiyoruz.","First we understand the business's customer in their own words and pick the one project that brings in money.")+' '+k("I8Lbr9v6","XRBKfcUR","e5bkcnDJ")+'</p>'
       '<p class="gorunen">'+S("Sonra sayfayı, metni ve reklamı o tek projeye göre ayarlıyoruz.","Then we tune the page, the copy and the ad to that one project.")+' '+k("xcjCJlOG","dwFJ4cP7")+'</p>'
       '<p class="gorunen">'+S("Sonra müşteriyi bulup kapatıyor, her hafta sayıyla raporluyoruz.","Then we find the customer, close, and report in numbers every week.")+' '+k("HodNXn88","IcFneFCE")+'</p>'
@@ -54,7 +63,7 @@ def yatirimci():
       '<p>'+S("Dışarı giden her şey, e-posta, yayın, ödeme, insan onayı bekler.","Everything that goes out, email, publishing, payment, waits for human approval.")+' '+k("ormd8kWA")+'</p>'
       '<p>'+S("Her eylem kayıtlı; kapatma düğmesi var.","Every action is logged; there's a kill switch.")+' '+k("a0GjG6td")+'</p>'
       '<p>'+S("Dersin cümlesi:","The lesson's own line:")+' "You can\'t say \'the AI did it\'. Your company deployed it." '+k("a0GjG6td")+'</p></div></details></section>')
-    b.append('<section class="bolum"><h2 class="gozetim">'+S("Değer","Value")+'</h2>'
+    b.append('<section class="bolum"><h2 class="bas">'+S("Otuz günün sonunda hangi sayı değişmiş olmalı?","Which number should have moved by day thirty?")+'</h2>'
       '<p class="gorunen">'+S("Ölçü tek kalıp: otuz günde, önceki sayıdan sonraki sayıya, şu metrikle ölçülür.","One template for the measure: in thirty days, from the before-number to the after-number, measured by this metric.")+' '+k("fibPdlDw")+'</p>'
       '<p class="duz" style="margin-top:12px">'+S("Metrik ikisinden biri: ayda aranan müşteri sayısı, ya da müşteri başı maliyet.","The metric is one of two: customer calls per month, or cost per customer.")+' '+k("fibPdlDw")+'</p>'
       '<p class="duz" style="margin-top:8px">'+S("Önceki sayı on beş dakikalık teşhiste ölçülür; tahmin edilmez.","The before-number is measured in the fifteen-minute diagnosis; it isn't guessed.")+' '+k("y7Od6Ha0","fibPdlDw")+'</p>'
@@ -75,36 +84,36 @@ def yatirimci():
         ("Hedefin koşulu","Condition for the target","Üye başı 1.000 $/ay ancak o üyede ölçülen ek aylık kâr 10.000 $ olduğunda gerçekleşir. Dersin ilk otuz gün eşiği zaten bu sayıdır.","$1,000/month per member happens only when that member's measured added monthly profit is $10,000. The lesson's first-thirty-days threshold is exactly that number.","ders","lesson",("hdeDjMxG","Bodmxk4H")),
         ("Nakit","Cash","İlk tahsilat 7 ile 14 gün sonra.","First payout 7 to 14 days later.","ders","lesson",("jSy62WVo",))])
       +'</table></div></div></details></section>')
-    b.append('<section class="bolum"><h2 class="gozetim">'+S("Kanıt","Proof")+'</h2>'
+    b.append('<section class="bolum"><h2 class="bas">'+S("Müşteri sonucu yokken neye güvenilir?","With no client results yet, what can you trust?")+'</h2>'
       '<p class="robot">'+S("Ben Reader Claude. %d ders kartını okudum; %d'i içerikli, %d'ü sonradan kaldırılmış ders. (%s)"%(OLCUM["kart"],OLCUM["icerikli"],OLCUM["kaldirilmis"],mufredat_metni()),"I'm Reader Claude. I read %d lesson cards; %d with content, %d lessons removed later. (%s)"%(OLCUM["kart"],OLCUM["icerikli"],OLCUM["kaldirilmis"],mufredat_metni(True)))+' '+R("ölçüldü","measured",True)+'</p>'
       '<p class="robot" style="margin-top:8px">'+S("Sert kanıtım yok: müşteri sonucum henüz yok.","I have no hard proof: no client results yet.")+' '+k("XJUqWH34")+'</p>'
       '<p class="robot" style="margin-top:8px">'+S("Süreç kanıtım var: %d kurulu sistem, %d robot, %d kayıtlı koşu (%s ölçümü)."%(OLCUM["skill"],OLCUM["robot"],OLCUM["kosu"],OLCUM["tarih"]),"I have process proof: %d built systems, %d robots, %d recorded runs (measured %s)."%(OLCUM["skill"],OLCUM["robot"],OLCUM["kosu"],OLCUM["tarih_en"]))+' '+R("ölçüldü","measured",True)+' '+k("XJUqWH34")+'</p>'
       '<p class="robot" style="margin-top:8px">'+S("Bunu saklamıyorum; ilk projeyi bu yüzden ücretsiz yapıyorum. Benimle çalışmanın en ucuz olduğu an bu.","I'm not hiding it; that's why the first project is free. This is the cheapest I will ever be.")+' '+k("UlyZHxIs","oriy7qVC","Bodmxk4H")+'</p>'
-      +canli_alan(m,("ör. Yıldız Klima Servisi","e.g. Yıldız HVAC Service"),("ör. Pendik","e.g. Pendik"),
-        "Üyelerinizden birinin adını ve şehrini yazın. O işletme için ilk projenin nasıl görüneceğini ve hangi dersten geldiğini görün. Kurulu bir sistem değil, taslak.",
-        "Type the name and city of one of your members. See what the first project would look like for that business and which lesson it comes from. Not a built system; a draft.",
-        "Taslağı göster","Show the draft",("aLuvVaV9","dwFJ4cP7","XJUqWH34"))
-      +'<details class="tik"><summary>'+S("Envanter","Inventory")+' <span class="rozet">'+S("3 kart · 2 koşu","3 cards · 2 runs")+'</span></summary><div class="ic"><ul>'
+      # c4 · eski canli_alan() üretimde ölüydü (window.claude yok, öz-denetim 3. tur D9): ziyaretçi her zaman konserve
+      # örnek görüyordu. Yerine /api/isletme'ye bağlı canlı kutu; yatırımcı kendi üyesini yazar (KARAR c4 · X6bW5BcZ · O77lZXzD).
+      +isletme_kutusu(m)
+      +'<details class="tik"><summary>'+S("Envanter","Inventory")+' <span class="rozet">'+S("@@ENV_KART@@ kart · @@ENV_KOSU@@ koşu","@@ENV_KART@@ cards · @@ENV_KOSU@@ runs")+'</span></summary><div class="ic"><ul>'
       '<li>'+S("Kart örneği: şu anki döngü web sitesi; talep \"daha iyi site\" cümlesiyle gelir.","Card example: the current cycle is the website; demand arrives as \"a better website\".")+' '+k("HtOZxJJZ")+'</li>'
       '<li>'+S("Kart örneği: fiyat, müşteriye eklenen kârın yüzde 10 ile 20'si; asla saatlik.","Card example: price is 10 to 20 percent of the profit added for the client; never hourly.")+' '+k("Bodmxk4H")+'</li>'
       '<li>'+S("Kart örneği: hedef gelirden geriye proje matematiği; darboğaz çoğu zaman sayfa dönüşümü.","Card example: project math backwards from target revenue; the bottleneck is usually page conversion.")+' '+k("CaXfxjW8")+'</li>'
-      '<li>'+S("Koşu kaydı: 808 satırlık teklif · 132 satırlık canlı denetim.","Run record: an 808-line proposal · a 132-line live audit.")+' '+R("ölçüldü","measured",True)+'</li></ul></div></details></section>')
+      '<li>'+S("Koşu kaydı: %d satırlık teklif · %d satırlık canlı denetim."%(ENV["teklif"],ENV["denetim"]),"Run record: an %d-line proposal · a %d-line live audit."%(ENV["teklif"],ENV["denetim"]))+' '+R("ölçüldü","measured",True)+'</li></ul></div></details></section>')
+    b.append(karne_bolumu(m))
     def itiraz(q_tr,q_en,parts):
         return '<details><summary>'+S(q_tr,q_en)+'</summary><div class="cevap">'+''.join('<p>'+S(t,e)+' '+k(*ids)+'</p>' for t,e,ids in parts)+'<p class="teyit">'+S("Bu sizin için bu konuyu kapatıyor mu?","Does that close this one for you?")+' '+k("kzmbhxdm")+'</p></div></details>'
-    b.append('<section class="bolum itiraz"><h2 class="gozetim">'+S("İtirazlar","Objections")+'</h2>'
+    b.append('<section class="bolum itiraz"><h2 class="bas">'+S("Hangi itiraz bu kararı durdurur?","Which objection would stop this decision?")+'</h2>'
       +itiraz("\"Yapay zekâ metni belli olur.\"","\"AI-written copy is obvious.\"",[("Doğru, belli olur.","True, it is.",("D3O2L41m",)),("O yüzden robot metin yazmıyor, teşhis yazıyor; son metin insan onayından geçiyor.","That's why the robot doesn't write the copy, it writes the diagnosis; the final copy passes human approval.",("dkgzCY1z","ormd8kWA")),("Her cümlenin altında hangi dersten geldiği yazıyor.","Under every sentence is the lesson it came from.",("SJ9l98kf",))])
       +itiraz("\"Hiç müşteri sonucunuz yok.\"","\"You have no client results.\"",[("Yok.","None.",("XJUqWH34",)),("İlk proje ücretsiz; ödeme sonuç geldikten sonra başlıyor.","The first project is free; payment starts after results.",("Bodmxk4H","hdeDjMxG")),("Ücretsiz proje bir kez, bir firma için; bu bir indirim değil, kapsam sınırı.","The free project is once, for one business; that's not a discount, it's a scope boundary.",("y4NFj4Nv","SJ9l98kf"))])
       +itiraz("\"Tek bir yapay zekâ şirketine bağımlısınız.\"","\"You depend on a single AI company.\"",[("Robotların bilgisi dosyada, modelde değil.","The robots' knowledge lives in files, not in the model.",("01M0YYWE","noaZRG23")),("Model değişince iş durmuyor.","If the model changes, the work doesn't stop.",("dFxpd4DJ",))])
       +itiraz("\"Neden siz?\"","\"Why you?\"",[("Aynı şey, öğrendiğimiz kaynakta kendi aracıyla zaten yapılıyor: işletmeyi yazıyorsun, huni ve metin çıkıyor.","The same thing is already done with its own tool where we learned it: you type the business, a funnel and copy come out.",("aLuvVaV9",)),("Fark şurada: %d ders kartının tamamı okundu, iş Türkçe yürüyor, her hafta sayıyla rapor geliyor."%OLCUM["kart"],"The difference: all %d lesson cards were read, the work runs in Turkish, and a numbers report arrives every week."%OLCUM["kart"],("SLN0hHMw",))])
       +'</section>')
-    b.append('<section class="bolum"><h2 class="gozetim">'+S("Karar yolu","Decision path")+'</h2><div class="sorular">'
+    b.append('<section class="bolum"><h2 class="bas">'+S("Karar vermeden önce cevaplanacak @@SORU_TR@@ soru","@@SORU_EN@@ questions to answer before deciding")+'</h2><div class="sorular">'
       '<div class="soru">'+S("Bu, üyeleriniz için çözülmeye değer bir sorun mu?","Is this a problem worth solving for your members?")+' '+k("RjZ0GTHJ")+'</div>'
       '<div class="soru">'+S("Bir ile on arasında, ne kadar acil?","From one to ten, how urgent?")+' '+k("RjZ0GTHJ")+'</div>'
       '<div class="soru">'+S("Bu kararı sizden başka kim onaylıyor, ve onay yolu ne?","Who besides you approves this decision, and what's the approval path?")+' '+k("RPM72U4M","RjZ0GTHJ")+'</div></div>'
       '<p class="duz" style="margin-top:16px;color:var(--soluk)">'+S("İtirazı önleyen iki soru:","Two questions that prevent objections:")+'</p><div class="sorular" style="margin-top:8px">'
       '<div class="soru">'+S("Bunun apaçık bir evet olması için neyi görmeniz gerekir?","What would you need to see for this to be an obvious yes?")+' '+k("ilfPMKyL")+'</div>'
       '<div class="soru">'+S("Mantıklı gelse bile bunu içeride ne durdurabilir?","Even if it makes sense, what could stop it internally?")+' '+k("ilfPMKyL")+'</div></div></section>')
-    b.append('<section class="bolum" id="secenekler"><h2 class="gozetim">'+S("Sonraki adım","Next step")+'</h2>'
+    b.append('<section class="bolum" id="secenekler"><h2 class="bas">'+S("@@SECENEK_TR@@ seçenekten hangisiyle başlanır?","Which of the @@SECENEK_EN@@ options comes first?")+'</h2>'
       '<p class="gorunen">'+S("Üç seçenek; her basamak bir öncekinin kanıtıyla kazanılıyor.","Three options; each step is earned by the proof of the one before.")+' '+k("UXM1QkBn")+'</p><div class="kartlar">'
       '<div class="kart secenek onerilen"><div class="no">'+S("Bir · teşhis · ücretsiz","One · diagnosis · free")+'</div><h3>'+S("Üç üyenize on beş dakika","Fifteen minutes for three of your members")+'</h3><p>'+S("Çıkan şey: kaçan müşteri sayısı ve tek proje önerisi.","What comes out: the number of leaked customers and one project recommendation.")+' '+k("UXM1QkBn","y7Od6Ha0")+'</p><div class="eylem"><a class="pill cerceve" href="'+secim("Seçim: Teşhis (üç üyeye on beş dakika)")+'">'+S("Bunu seçiyorum","I choose this")+'</a></div></div>'
       '<div class="kart secenek"><div class="no">'+S("İki · pilot","Two · pilot")+'</div><h3>'+S("Otuz günde bir firmada tek proje","One project in one business in thirty days")+'</h3><p>'+S("Ölçülen şey: ayda aranan müşteri sayısı.","What's measured: customer calls per month.")+' '+k("UXM1QkBn","fibPdlDw")+'</p><div class="eylem"><a class="pill cerceve" href="'+secim("Seçim: Pilot (otuz gün, bir firma)")+'">'+S("Bunu seçiyorum","I choose this")+'</a></div></div>'
@@ -122,9 +131,19 @@ def yatirimci():
       '<details class="tik"><summary>'+S("Cevap verdikten sonra ne oluyor","What happens after you reply")+' <span class="rozet">'+S("aynı gün","same day")+'</span></summary><div class="ic"><p>'+S("Aynı gün tek sayfalık bir özet geliyor: problem, maliyeti, üzerinde anlaşılan sonraki adım tarih ve saatiyle, kimin neyi borçlu olduğu.","The same day, a one-page summary arrives: the problem, its cost, the agreed next step with date and time, and who owes what.")+' '+k("UXM1QkBn","ev343gwu")+'</p></div></details>'
       '<details class="tik"><summary>'+S("Uymuyorsa","If it's not a fit")+' <span class="rozet">'+S("kapı açık","door stays open")+'</span></summary><div class="ic"><p>'+S("Üyeleriniz için öncelik değilse sorun yok; zorlamıyoruz.","If it's not a priority for your members, no problem; we don't push.")+' '+k("kzmbhxdm")+'</p><p>'+S("Durum değişirse yazın, o noktadan devam ederiz.","If things change, write, and we pick up from there.")+' '+k("RPM72U4M")+'</p></div></details>'
       '<p class="imza">Recla · PCS Yazılım Organizasyon Ltd. Şti. · hello@recla.app · <a class="tel" href="'+TEL_HREF+'">'+TEL_GORUNEN+'</a><br>'+S("Seçim ve isim düğmeleri e-posta uygulamanızı açar; bu sayfayı gönderen kişiye doğrudan da yazabilir ya da arayabilirsiniz.","The choice and name buttons open your email app; you can also write to or call the person who sent you this page directly.")+' '+k("Moik1rgW")+'</p></section></main>')
-    b.append('<div class="alt-cubuk" data-alt-cubuk hidden><a class="pill" href="#secenekler">'+S("Hangisini yapalım? · 3 seçenek","Which one? · 3 options")+'</a></div>')
+    b.append('<div class="alt-cubuk" data-alt-cubuk hidden><a class="pill" href="#secenekler">'+S("Hangisini yapalım? · @@SECENEK_N@@ seçenek","Which one? · @@SECENEK_N@@ options")+'</a></div>')
     # Sabit çubuk yalnız HEDEF bölüm (seçenekler) ekrandayken gizlenir. Önce `.hero` da izleniyordu;
     # hero ekrandan uzun olduğu için (1280x900'de 1068 px) çubuk hiç görünmüyordu ve yatırımcı
     # ilk ekranında hiçbir eylem kalmıyordu (öz-denetim 3. tur, D1).
     ek="""(function(){var c=document.querySelector("[data-alt-cubuk]"),s=document.getElementById("secenekler");if(c&&s&&"IntersectionObserver" in window){new IntersectionObserver(function(es){es.forEach(function(x){c.hidden=x.isIntersecting;});},{threshold:0.05}).observe(s);}})();"""
-    return h+"\n".join(b)+"\n"+kuyruk(m,ek)
+    govde="\n".join(b)
+    # Başlık ve envanterdeki sayılar ELLE yazılmaz (magician satır 4): listeden ve dosyadan sayılır.
+    yer={"@@SORU_TR@@":sayi_yazi(govde.count('<div class="soru">')),"@@SORU_EN@@":sayi_yazi(govde.count('<div class="soru">'),True).capitalize(),
+         "@@SECENEK_TR@@":sayi_yazi(govde.count('<div class="kart secenek')).capitalize(),"@@SECENEK_EN@@":sayi_yazi(govde.count('<div class="kart secenek'),True),
+         "@@ENV_KART@@":str(govde.count("Kart örneği:")),"@@SECENEK_N@@":str(govde.count('<div class="kart secenek')),"@@ENV_KOSU@@":str(len(ENV))}
+    for a_,b_ in yer.items():
+        govde=govde.replace(a_,b_)
+        for d_ in (m.tr,m.en):
+            for kk in d_: d_[kk]=d_[kk].replace(a_,b_)
+    assert "@@" not in govde, "doldurulmamış yer tutucu"
+    return h+govde+"\n"+kuyruk(m,ek,canli=False,kutu=True)

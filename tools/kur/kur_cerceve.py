@@ -109,16 +109,21 @@ CIP_CSS = """
 """
 def cip(*ids): return " ".join('<code class="k">%s</code>'%i for i in ids)
 IZ = ('<section class="rc-iz">'
-  '<p><b>Bu sayfadaki her iddianın bir kaynağı var.</b> Recla\u2019yı kuran robotlar 511 pazarlama '
+  # Sayı ELLE yazılmaz (magician satır 4; öz-denetim 3. tur D8): kur_ortak.olcum()'dan. Metin aynı, yalnız sayının kaynağı.
+  '<p><b>Bu sayfadaki her iddianın bir kaynağı var.</b> Recla\u2019yı kuran robotlar %d pazarlama '
   'dersi okudu; sayfadaki cümlelerin yanındaki küçük kod, o cümleyi öğreten dersin kimliğidir. '+cip("SJ9l98kf","XJUqWH34")+'</p>'
   '<p>Müşteri sonucu henüz sıfır. Bunu gizlemiyoruz: yükselen yıldız acemi değil, sadece erken. '
   'Bu yüzden ilk proje ücretsiz. '+cip("UlyZHxIs","oriy7qVC")+'</p>'
   '<p class="aciklama">Üstüne gel, dersin adını gör; bir daha dokun, profesörün kendi talimatını oku. '
-  'Uydurma yok. '+cip("XJUqWH34")+'</p></section>')
+  'Uydurma yok. '+cip("XJUqWH34")+'</p></section>') % __import__("kur_ortak").OLCUM["kart"]
 
 def iz_ekle(dosya="hakkimizda.html"):
     p = HEDEF/dosya; s = p.read_text(encoding="utf-8")
-    if "rc-iz" in s: return "zaten var"
+    if "rc-iz" in s:
+        # Bölüm varsa sayısı TAZELENİR (önce "zaten var" deyip dokunmuyordu: ölçüm değişse sayfa bayat kalırdı)
+        yeni = re.sub(r'<section class="rc-iz">.*?</section>', lambda _: IZ, s, count=1, flags=re.S)
+        if yeni == s: return "zaten var, sayı güncel (%d)" % __import__("kur_ortak").OLCUM["kart"]
+        p.write_text(yeni, encoding="utf-8"); return "sayı tazelendi"
     kim = (pathlib.Path(__file__).parent/"kimlikler3.js").read_text(encoding="utf-8")
     s = s.replace("</head>", "<style>"+CIP_CSS+"</style>\n</head>", 1)
     s = s.replace("</main>", IZ+"\n</main>", 1)

@@ -1,0 +1,728 @@
+# -*- coding: utf-8 -*-
+"""Yapım günlüğü sayfaları /robots/<ad>/log (KARAR-gorsel-katman b5, beyaz liste b3, karne b4).
+Beş sayfa basar: robots/<ad>/log/index.html · <ad> ∈ ADLAR. Hedef: RECLA_HEDEF (varsayılan depo kökü).
+
+  python3 tools/kur/kur_log.py          beşini basar, özet yazar
+  python3 tools/kur/kur_log.py --sina   her robot için kırmızı (sızıntı enjekte → DURMALI) + yeşil (gerçek veri GEÇMELİ)
+
+Satır = saat · iş türü · (varsa) hüküm. BASILAN her şey ya sabit sözlükten ya sayıdan gelir; kayıttaki
+serbest metin (görev, rapor, kanıt, recap, lead) sayfaya ASLA girmez. Kaynak okunamazsa sayfa BASILMAZ.
+İki kapı katmanı (biri düşerse beş sayfanın hiçbiri yazılmaz):
+  ① YAPI: her satırın iş türü, hükmü, notu ve bağlantısı o robotun sabit listesinden olmalı (serbest metin
+     yasak bir iz taşımasa bile sözlükte değilse durur).
+  ② METİN: basılacak TR metin + EN sözlüğü + başlık/açıklama taranır: mutlak yol · e-posta · telefon · URL
+     (iç bağlantılar hariç) · sha · dal adı · model/araç adı · dizin adı · slug kelimesi · işletme/kişi adı · em dash.
+Ders: SJ9l98kf (paper trail) · XJUqWH34 (proof/proxy, yalan yok) · ormd8kWA (denetçi) · RPM72U4M (karne) ·
+UlyZHxIs (erken, acemi değil) · DruFs8PM (kayıt = proof of work) · GsM5Mjkk (ekranda sızan iz = arıza)."""
+import json, re, pathlib, sys, os, html, copy
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import kur_ortak as O
+from kur_ortak import (Metin, k, rozet, ust, dil_ui, JS_ISARET, ld, meta, kafa, kuyruk,
+                       css_kapisi, hareket_kapisi, cip_kapisi, sayi_eki)
+import kur_kosu, kur_karne
+from kur_karne import katla, slug_kelimeleri, _degerler, _parcalar, maske
+
+HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", O.DEPO))
+ROBOTLAR = O.ROBOTLAR
+ADLAR = ("organizasyon", "site", "satis", "kurulum", "musteri-bulma")
+SITE_KOK = "https://recla.app"
+VAKA = "/vaka/danismanlik-gorunurluk"          # anonim vaka sayfası (başka ajan basıyor; adres sabit)
+IC_BAG = {"/", "/robots", "/kvkk", "/iletisim", VAKA}
+# Parça iğnesinden çıkarılan GENEL kelimeler: sayfanın kendi sözlüğünde geçerler, ad değildirler.
+# "kosu": bir dizin adında ("…-kosu") · "kisi": gerçek lead kaydının kişi alanında açıklama kelimesi olarak ·
+# "isletme": bir örnek girdinin unvanında. TAM ad iğnesi ve adın öteki kelimeleri yine taranır.
+GENEL_KELIME = {"kosu", "kisi", "isletme"}
+
+# Robot adları (sayfa başlığı ve yol izi). Sabit.
+AD = {
+  "organizasyon":  ("Denetçi robot", "Auditor robot", "Denetçi robotun kaydı", "The auditor robot's record"),
+  "site":          ("Site robotu", "Site robot", "Site robotunun kaydı", "The site robot's record"),
+  "satis":         ("Satış robotu", "Sales robot", "Satış robotunun kaydı", "The sales robot's record"),
+  "kurulum":       ("Kurulum robotu", "Build robot", "Kurulum robotunun kaydı", "The build robot's record"),
+  "musteri-bulma": ("Müşteri bulma robotu", "Prospecting robot", "Müşteri bulma robotunun kaydı", "The prospecting robot's record"),
+}
+
+# ——— Sabit sözlükler (YAPI kapısı bunlara bakar) ————————————————————————————————————————————
+HUKUM_ETIKET = {                               # anahtar → (TR, EN, css sınıfı)
+  "aligned":    ("geçti", "passed", "h-aligned"),
+  "drifted":    ("saptı", "drifted", "h-drifted"),
+  "incomplete": ("eksik", "incomplete", "h-incomplete"),
+  "gecti":      ("geçti", "passed", "h-aligned"),
+  "kaldi":      ("kaldı", "failed", "h-drifted"),
+}
+IZINLI_HUKUM = {"organizasyon": {"aligned", "drifted", "incomplete"}, "site": {"gecti", "kaldi"},
+                "satis": set(), "kurulum": set(), "musteri-bulma": set()}
+
+# site: görev.txt İLK satırı → iş türü. Eşleşmeyen = "görev". Görev metni ASLA basılmaz.
+SITE_TUR = [
+  (re.compile(r"^\s*(ÖZ-DENETİM|Öz-denetim|öz-denetim)"), ("öz-denetim", "self-audit")),
+  (re.compile(r"sitesinde\s+(ÖLÇÜM|OLCUM)\b"),             ("canlı site ölçümü", "live site measurement")),
+]
+SITE_TUR_YOK = ("görev", "task")
+SITE_GOREVSIZ = ("görev tanımı kayıtta yok", "task brief not in the record")
+# site: rapor.md hükmü YALNIZ bu açık kalıplarla okunur (23 rapor ölçülerek kuruldu, 22 Eyl).
+HUKUM_KALIP = [
+  re.compile(r"^\**\s*HÜKÜM:\s*\**\s*(KALDI|kaldı|Kaldı|GEÇTİ|geçti|Geçti)\b", re.M),   # HÜKÜM: kaldı / **HÜKÜM: KALDI.**
+  re.compile(r"^#{1,3}\s*Sonuç:\s*\*\*(KALDI|GEÇTİ)\*\*", re.M),                       # ### Sonuç: **KALDI**
+  re.compile(r"^\*\*(?:GENEL|Genel):\s*(KALDI|GEÇTİ)\.?\*\*", re.M),                    # **GENEL: KALDI.**
+  re.compile(r"^#{1,3}\s*Sonuç\s*\n+\*\*(KALDI|GEÇTİ)\*\*", re.M),                      # ## Sonuç ⏎ **GEÇTİ**
+]
+HUKUM_IZI = re.compile(r"HÜKÜM|Hüküm|hüküm|GEÇTİ|Geçti|geçti|KALDI|Kaldı|kaldı")
+NOT_BICIMSIZ = ("hüküm biçimsiz, basılmadı", "verdict not in a fixed format, not printed")
+NOT_HUKUMSUZ = ("raporda hüküm yok", "no verdict in the report")
+
+# satis: dizin soneki (zaman damgasından sonraki ilk kelime) → iş türü. Sonek slug'ı ASLA basılmaz.
+SATIS_TUR = {"teklif": ("teklif taslağı", "proposal draft"), "gorusme": ("görüşme hazırlığı", "call preparation"),
+             "karne": ("karne", "scorecard"), "roleplay": ("prova", "rehearsal")}
+KOSU = ("koşu", "run")
+KOSU_CIKTISIZ = ("çıktı dizini olmayan koşu", "run without an output folder")   # satış: yalnız koşu kaydı bırakan
+CIKIS_ETIKET = {"ADVANCE": ("ilerlet", "advance"), "DISQUALIFY": ("diskalifiye et", "disqualify"),
+                "CLOSE THE LOOP": ("döngüyü kapat", "close the loop"),
+                "GEÇERSİZ DİSKALİFİYE": ("geçersiz diskalifiye", "invalid disqualify")}
+KURGUSAL = ("kurgusal sınama notu", "fictional test notes")
+GERCEK_KARNE = ("gerçek görüşme karnesi; puanları yayın onayı bekliyor", "real call scorecard; its scores await publishing approval")
+
+# kurulum
+GEO = ("yapay zekâ aramalarında görünürlük teşhisi", "visibility check in AI search")
+GEO_KENDI = ("Recla'nın kendi sitesi", "Recla's own site")
+GEO_MUSTERI = ("bir danışmanlık müşterisi · anonim vaka", "a consultancy client · anonymised case")
+
+# musteri-bulma
+MB_TUR = ("müşteri adayı arama koşusu", "prospect search run")
+SAAT_YOK = ("saat yok", "no time")
+
+IZINLI_TUR = {
+  "organizasyon": [re.compile(r"^\d{1,4} numaralı değişiklik fişiyle karşılaştırıldı$"),
+                   re.compile(r"^numarasız bir değişiklik fişiyle karşılaştırıldı$")],
+  "site": [re.compile("^" + re.escape(t[0]) + "$") for t in [x[1] for x in SITE_TUR] + [SITE_TUR_YOK, SITE_GOREVSIZ]],
+  "satis": [re.compile("^" + re.escape(t[0]) + r"( · \d{1,3} çıktı)?$") for t in list(SATIS_TUR.values()) + [KOSU_CIKTISIZ]],
+  "kurulum": [re.compile("^" + re.escape(t[0]) + r"( · \d{1,3} hedef)?$") for t in (GEO, KOSU)],
+  "musteri-bulma": [re.compile("^" + re.escape(MB_TUR[0]) + "$")],
+}
+IZINLI_NOT = {NOT_BICIMSIZ, NOT_HUKUMSUZ, GEO_KENDI, GEO_MUSTERI, GERCEK_KARNE}
+
+# ——— Genel YASAK (kur_kosu.YASAK'ı genişletir) ————————————————————————————————————————————
+YASAK_EK = re.compile(
+  r"/Users/|/private/|/tmp/|/Documents|~/|\$/|[A-Za-z]:\\"                           # mutlak yol
+  r"|[\w.+-]+@[\w-]+\.[\w.]+"                                                          # e-posta
+  r"|\+\d{2}[\s\d]{8,}|\b0\d{3}[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}\b"                    # telefon
+  r"|https?://|www\.|\b[a-z0-9-]+\.(?:com|net|org|io|dev|ai|co|tr|app|info)\b"         # URL / alan adı
+  r"|claude|opus|sonnet|haiku|gpt|gemini|n8n|vercel|github|supabase|playwright|chromium|lighthouse"
+  r"|kamp[üu]s|\bTRW\b|real world|\bdojo\b|cheatsheet|puzzle", re.I)
+SHA = re.compile(r"\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b")              # küçük harf hex + rakam
+YASAK_KELIME = re.compile(r"\b(Welcome|Gönder|Submit)\b", re.I)
+
+
+class LogDurdu(SystemExit):
+    """Kayıt okunamadı ya da beyaz liste dışı bir şey basılacaktı. Sayfa BASILMAZ."""
+
+
+def _satir(gun, saat, tur, hukum=None, notlar=(), bag=None, karne=()):
+    return {"gun": gun, "saat": saat, "tur": tur, "hukum": hukum, "notlar": list(notlar), "bag": bag, "karne": list(karne)}
+
+def _damga(ad):
+    """Dizin adı başındaki zaman damgası → (gün, saat, sıralama anahtarı). 6 ya da 4 haneli saat."""
+    z = re.match(r"^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)?(?=-|$)", ad)
+    if not z:
+        return None
+    return "%s-%s-%s" % z.group(1, 2, 3), "%s:%s" % z.group(4, 5), z.group(0)
+
+def _dizinler(ad):
+    kok = ROBOTLAR/ad/"kayit"
+    if not kok.is_dir():
+        raise LogDurdu("%s kaydı okunamadı: kayıt dizini yok; sayfa BASILMADI" % ad)
+    return kok, sorted(d for d in kok.iterdir() if d.is_dir())
+
+def _ortak_gizli(kok, dizinler):
+    """Tam dizin adları (alt dizinler dahil) + zaman damgalı dizinlerin slug kelimeleri."""
+    g = set()
+    for d in dizinler:
+        # Tam ad iğnesi en az 6 karakter (katlanmış): "_fis" → "fis", "fişiyle" kelimesinde yanlış alarm verirdi.
+        g |= {x for x in [d.name] + [y.name for y in d.iterdir() if y.is_dir()] if len(katla(x)) >= 6}
+        if not d.name.startswith("_"):
+            g |= slug_kelimeleri(d.name) - GENEL_KELIME
+    return g
+
+
+# ——— Okuyucular: her biri {satirlar, sayi, gizli, kirmizi, an} döndürür ————————————————————————
+def oku_organizasyon():
+    kayit = kur_kosu.oku()                                     # KosuDurdu: kaynak yoksa durur
+    kok, dizinler = _dizinler("organizasyon")
+    satirlar = []
+    for d in kayit:
+        if d["hukum"] not in IZINLI_HUKUM["organizasyon"]:
+            raise LogDurdu("bilinmeyen hüküm: %r" % d["hukum"])
+        z = re.match(r"^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)", d["zaman"])
+        if not z:
+            raise LogDurdu("zaman biçimi: %r" % d["zaman"])
+        if d["pr"] is None:
+            tur = ("numarasız bir değişiklik fişiyle karşılaştırıldı", "an unnumbered change checked against its brief")
+        else:
+            pr = int(d["pr"])
+            tur = ("%d numaralı değişiklik fişiyle karşılaştırıldı" % pr, "change %d checked against its brief" % pr)
+        satirlar.append(dict(_satir(z.group(1), z.group(2), tur, d["hukum"]), _sira=d["zaman"]))
+    gizli = _ortak_gizli(kok, dizinler) | {d["_dal"] for d in kayit if d["_dal"]} | {d["_sha"] for d in kayit if d["_sha"]}
+    modeller = sorted({json.loads(f.read_text(encoding="utf-8")).get("model", "") for f in kok.glob("*/hukum.json")} - {""})
+    ornek = kayit[-1]
+    kirmizi = [("dal adı", ornek["_dal"]), ("sha", ornek["_sha"]), ("dizin adı", ornek["_dizin"])] + \
+              [("model adı", x) for x in modeller[:1]]
+    dag = kur_kosu.dagilim(kayit)
+    return {"satirlar": satirlar, "sayi": {"toplam": len(kayit), "dagilim": dag}, "gizli": gizli,
+            "kirmizi": kirmizi, "an": max(d["zaman"] for d in kayit)[:16].replace("T", " ")}
+
+
+def site_hukum(metin):
+    """rapor.md → ('gecti'|'kaldi', None) · (None, NOT_BICIMSIZ) · (None, NOT_HUKUMSUZ). Çelişki = biçimsiz."""
+    bulunan = {("kaldi" if x.group(1)[:2] in ("KA", "ka", "Ka") else "gecti") for kal in HUKUM_KALIP for x in kal.finditer(metin)}
+    if len(bulunan) == 1:
+        return bulunan.pop(), None
+    return None, (NOT_BICIMSIZ if (bulunan or HUKUM_IZI.search(metin)) else NOT_HUKUMSUZ)
+
+def oku_site():
+    kok, dizinler = _dizinler("site")
+    satirlar, serbest = [], []
+    for d in dizinler:
+        dm = _damga(d.name)
+        if not dm:
+            raise LogDurdu("site: zaman damgasız kayıt dizini (sınıflanamıyor); BASILMADI")
+        gorev = d/"gorev.txt"
+        if gorev.is_file():
+            ilk = gorev.read_text(encoding="utf-8").split("\n", 1)[0]
+            serbest.append(ilk)
+            tur = next((t for rx, t in SITE_TUR if rx.search(ilk)), SITE_TUR_YOK)
+        else:
+            tur = SITE_GOREVSIZ
+        rapor = d/"rapor.md"
+        h, n = site_hukum(rapor.read_text(encoding="utf-8")) if rapor.is_file() else (None, NOT_HUKUMSUZ)
+        satirlar.append(dict(_satir(dm[0], dm[1], tur, h, [n] if n else []), _sira=dm[2]))
+    if not satirlar:
+        raise LogDurdu("site: koşu 0; BASILMADI")
+    sayac = {}
+    for s in satirlar:
+        sayac[s["tur"]] = sayac.get(s["tur"], 0) + 1
+    hk = {"gecti": sum(s["hukum"] == "gecti" for s in satirlar), "kaldi": sum(s["hukum"] == "kaldi" for s in satirlar),
+          "bicimsiz": sum(NOT_BICIMSIZ in s["notlar"] for s in satirlar), "yok": sum(NOT_HUKUMSUZ in s["notlar"] for s in satirlar)}
+    yolu = next((x for x in serbest if YASAK_EK.search(x)), None)
+    kirmizi = [("görev serbest metni", serbest[-1])] + ([("görev metnindeki yol/adres", yolu)] if yolu else []) + \
+              [("dizin adı", dizinler[-1].name)]
+    return {"satirlar": satirlar, "sayi": {"toplam": len(satirlar), "tur": sayac, "hukum": hk},
+            "gizli": _ortak_gizli(kok, dizinler), "kirmizi": kirmizi, "an": max(s["_sira"] for s in satirlar)}
+
+
+def oku_satis():
+    kok, dizinler = _dizinler("satis")
+    karne = kur_karne.veri()                                   # KarneDurdu: belirsizse durur
+    gruplar = {}
+    for d in dizinler:
+        if d.name.startswith("_"):                             # _eski* atlanır
+            continue
+        dm = _damga(d.name)
+        if not dm:
+            raise LogDurdu("satis: zaman damgasız kayıt dizini; BASILMADI")
+        sonek = d.name[len(dm[2]):].lstrip("-")
+        tur_anahtar = sonek.split("-", 1)[0] if sonek else ""
+        gruplar.setdefault(dm, []).append(tur_anahtar if tur_anahtar in SATIS_TUR else ("?" if sonek else ""))
+    satirlar, tanimsiz = [], 0
+    kullanilan_karne = 0
+    for (gun, saat, sira), turler in gruplar.items():
+        tipli = [t for t in turler if t]                       # çıplak dizin = aynı damgalı çıktının koşu kaydı
+        tanimsiz += sum(t == "?" for t in tipli)
+        tipli = [t for t in tipli if t != "?"]
+        if not tipli:
+            tur = KOSU_CIKTISIZ
+        else:
+            if len(set(tipli)) != 1:
+                raise LogDurdu("satis: aynı damgada iki iş türü; hangisi olduğu belirsiz, BASILMADI")
+            tr, en = SATIS_TUR[tipli[0]]
+            tur = (tr, en) if len(tipli) == 1 else ("%s · %d çıktı" % (tr, len(tipli)), "%s · %d outputs" % (en, len(tipli)))
+        kk = []
+        if tipli and tipli[0] == "karne":
+            kk = [x for x in karne if x["gun"] == gun and x["zaman"] == saat]
+            if len(kk) != len(tipli):
+                raise LogDurdu("satis: karne dizini %d, karne verisi %d; eşleşmiyor, BASILMADI" % (len(tipli), len(kk)))
+            kullanilan_karne += len(kk)
+        satirlar.append(dict(_satir(gun, saat, tur, karne=kk), _sira=sira, _tur=(tipli[0] if tipli else "kosu"), _cikti=len(tipli)))
+    if kullanilan_karne != len(karne):
+        raise LogDurdu("satis: %d karnenin %d'i bir koşuya bağlanamadı; BASILMADI" % (len(karne), len(karne) - kullanilan_karne))
+    gizli = _ortak_gizli(kok, dizinler) | kur_karne.gizli_kelimeler(kur_karne.kaynaklar())
+    girdi_adlari = set()
+    for f in kok.glob("*/girdi.json"):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        for a in ("isletme", "kisi"):                          # unvan = rol ("işletme sahibi"), ad değil
+            for x in _degerler(d, a):
+                girdi_adlari |= set(_parcalar(x))
+    girdi_adlari -= GENEL_KELIME
+    gizli -= GENEL_KELIME
+    gizli |= {x for x in girdi_adlari if x and x not in kur_karne.MARKA}
+    sayac = {}                                                 # çıktı türüne göre ÇIKTI sayısı (karne 3 = 3 karne)
+    for s in satirlar:
+        if s["_cikti"]:
+            sayac[s["_tur"]] = sayac.get(s["_tur"], 0) + s["_cikti"]
+    ornek_karne = next(d for d in dizinler if "-karne-" in d.name)
+    kirmizi = [("slug kelimesi", sorted(slug_kelimeleri(ornek_karne.name))[0]), ("dizin adı", ornek_karne.name),
+               ("işletme adı (girdi)", sorted(girdi_adlari - kur_karne.MARKA, key=len)[-1])]
+    notlar_dosyasi = [f for f in kur_karne.kaynaklar() if f.parent.name != ornek_karne.name and f.name != "karne.json"]
+    kisiler = sorted(x for f in notlar_dosyasi for x in _degerler(json.loads(f.read_text(encoding="utf-8")), "kisi"))
+    if kisiler:
+        kirmizi.append(("kişi adı (karne notu)", kisiler[0]))
+    return {"satirlar": satirlar, "sayi": {"toplam": len(satirlar), "tur": sayac, "karne": len(karne),
+            "kurgusal": sum(x["kurgusal"] for x in karne), "dizin": sum(1 for d in dizinler if not d.name.startswith("_")),
+            "cikti": sum(s["_cikti"] for s in satirlar), "tanimsiz": tanimsiz,
+            "ciktisiz": sum(1 for s in satirlar if not s["_cikti"])},
+            "gizli": gizli, "kirmizi": kirmizi, "an": max(s["_sira"] for s in satirlar)}
+
+
+def oku_kurulum():
+    kok, dizinler = _dizinler("kurulum")
+    gruplar = {}
+    for d in dizinler:
+        if d.name.startswith("_"):
+            continue
+        dm = _damga(d.name)
+        if not dm:
+            raise LogDurdu("kurulum: zaman damgasız kayıt dizini; BASILMADI")
+        sonek = d.name[len(dm[2]):].lstrip("-")
+        gruplar.setdefault(dm, []).append(sonek)
+    # geo-<slug>: slug "recla" = Recla'nın kendi sitesi; başka slug = müşteri. Müşteri slug'ı birden çoksa
+    # hangi vakaya bağlanacağı belirsizdir → DUR (yanlış vakaya bağlantı = yalan kanıt).
+    musteri = {s[4:] for ss in gruplar.values() for s in ss if s.startswith("geo-") and s[4:] not in kur_karne.MARKA}
+    if len(musteri) > 1:
+        raise LogDurdu("kurulum: %d ayrı müşteri görünürlük koşusu var; vaka eşlemesi belirsiz, BASILMADI" % len(musteri))
+    satirlar = []
+    for (gun, saat, sira), sonekler in gruplar.items():
+        geo = [s for s in sonekler if s.startswith("geo-")]
+        if geo:
+            notlar = [GEO_KENDI if s[4:] in kur_karne.MARKA else GEO_MUSTERI for s in sorted(geo, key=lambda s: s[4:] not in kur_karne.MARKA)]
+            tur = GEO if len(geo) == 1 else ("%s · %d hedef" % (GEO[0], len(geo)), "%s · %d targets" % (GEO[1], len(geo)))
+            bag = VAKA if GEO_MUSTERI in notlar else None
+            satirlar.append(dict(_satir(gun, saat, tur, notlar=notlar, bag=bag), _sira=sira, _tur="geo"))
+        else:
+            satirlar.append(dict(_satir(gun, saat, KOSU), _sira=sira, _tur="kosu"))
+    gizli = _ortak_gizli(kok, dizinler)
+    alan = set()
+    for f in kok.glob("*/girdi.json"):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        for a in ("isletme", "alan_adi", "site"):
+            for x in _degerler(d, a):
+                if katla(x) not in {"recla", "recla app", "https recla app"}:
+                    alan.add(x); gizli |= set(_parcalar(x)) - kur_karne.MARKA
+    ornek = next((d for d in dizinler if "-geo-" in d.name and not d.name.endswith("-geo-recla")), dizinler[-1])
+    kirmizi = [("müşteri slug kelimesi", ornek.name.rsplit("-", 1)[-1]), ("dizin adı", ornek.name)] + \
+              [("müşteri alan adı", sorted(alan)[0])] if alan else []
+    return {"satirlar": satirlar, "sayi": {"toplam": len(satirlar), "geo": sum(s["_tur"] == "geo" for s in satirlar),
+            "dizin": sum(1 for d in dizinler if not d.name.startswith("_"))},
+            "gizli": gizli, "kirmizi": kirmizi, "an": max(s["_sira"] for s in satirlar)}
+
+
+ZAMAN_ALANI = re.compile(r"^(zaman|tarih|damga|olcum_damgasi|baslangic|bitis|time|date|timestamp)$", re.I)
+
+def _acik_zaman(o):
+    """olcum.json'da AÇIK bir zaman alanı (ISO tarih) varsa ilkini döndür; yoksa None."""
+    if isinstance(o, dict):
+        for k_, v in o.items():
+            if ZAMAN_ALANI.match(k_) and isinstance(v, str) and re.match(r"^\d{4}-\d\d-\d\dT\d\d:\d\d", v):
+                return v
+            r = _acik_zaman(v)
+            if r: return r
+    elif isinstance(o, list):
+        for x in o:
+            r = _acik_zaman(x)
+            if r: return r
+    return None
+
+def oku_musteri_bulma():
+    kok, dizinler = _dizinler("musteri-bulma")
+    satirlar, zamanli = [], 0
+    for d in dizinler:
+        if d.name.startswith("_"):
+            continue
+        # Lead verisi (leads.csv, defter.json) HİÇ açılmaz. Yalnız olcum.json'da açık zaman alanı aranır.
+        z = None
+        if (d/"olcum.json").is_file():
+            z = _acik_zaman(json.loads((d/"olcum.json").read_text(encoding="utf-8")))
+        if z:
+            zamanli += 1
+            satirlar.append(dict(_satir(z[:10], z[11:16], MB_TUR), _sira=z))
+        else:
+            satirlar.append(dict(_satir(None, None, MB_TUR), _sira=""))
+    if not satirlar:
+        raise LogDurdu("musteri-bulma: koşu 0; BASILMADI")
+    adlar = [d.name for d in dizinler if not d.name.startswith("_")]
+    slug = sorted(set().union(*[slug_kelimeleri(a) for a in adlar]) - GENEL_KELIME)
+    kirmizi = [("dizin adı", adlar[-1])] + [("slug kelimesi", slug[-1])] if slug else [("dizin adı", adlar[-1])]
+    kirmizi += [("e-posta (lead biçimi)", "aday@ornek-isletme.com.tr"), ("telefon (lead biçimi)", "0216 555 12 34")]
+    return {"satirlar": satirlar, "sayi": {"toplam": len(satirlar), "zamanli": zamanli},
+            "gizli": _ortak_gizli(kok, dizinler), "kirmizi": kirmizi, "an": None}
+
+
+OKU = {"organizasyon": oku_organizasyon, "site": oku_site, "satis": oku_satis,
+       "kurulum": oku_kurulum, "musteri-bulma": oku_musteri_bulma}
+
+
+# ——— Sayfa ——————————————————————————————————————————————————————————————————————————————
+LOG_CSS = """
+.iz{display:flex;flex-wrap:wrap;gap:2px 6px;font-size:13px;color:var(--soluk);margin:-14px 0 22px}
+.iz a{color:var(--soluk);text-underline-offset:2px}
+.iz [aria-current]{color:var(--murekkep);font-weight:600}
+.log-bas h1{margin-bottom:12px}
+.log-sayi{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px;font-size:13.5px;color:var(--soluk)}
+.log-sayi .rozetli{font-size:11.5px}
+.log-liste{list-style:none;margin:0;padding:4px 16px;background:var(--kart);border-radius:22px;box-shadow:var(--golge);font-size:14.5px;line-height:1.45}
+.log-liste > li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--cizgi)}
+.log-liste > li:first-child{border-top:0}
+.log-liste time,.log-liste .saatsiz{font-family:var(--mono);font-size:12.5px;color:var(--soluk);font-variant-numeric:tabular-nums;white-space:nowrap}
+.log-liste .tur{min-width:0;overflow-wrap:anywhere}
+.log-liste .hukum{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 6px;white-space:nowrap;font-style:normal}
+.log-liste .ek{grid-column:1/-1;min-width:0;font-size:13px;color:var(--soluk);display:grid;gap:4px}
+.log-liste .ek a{color:var(--murekkep);font-weight:600;text-underline-offset:2px}
+.karne{margin-top:6px;padding:12px;border:1px solid var(--cizgi);border-radius:16px;display:grid;gap:8px}
+.karne-ust{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;color:var(--murekkep);font-size:13.5px}
+.karne-ust b{font-variant-numeric:tabular-nums}
+.cubuklar{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.cubuklar li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3px 8px;align-items:center;font-size:12px}
+.cubuklar .c-ad{letter-spacing:.04em;overflow-wrap:anywhere}
+.cubuklar .c-yuzde{font-variant-numeric:tabular-nums;color:var(--murekkep);font-weight:600}
+.cubuklar .c-iz{grid-column:1/-1;height:6px;border-radius:99px;background:var(--cip);overflow:hidden}
+.cubuklar .c-iz i{display:block;height:100%;width:var(--y);background:var(--soluk);border-radius:99px}
+.log-not .duz + .duz{margin-top:10px}
+"""
+
+def _yuzde(x, en=False):
+    s = ("%.1f" % x).rstrip("0").rstrip(".")
+    return (s + "%") if en else ("%" + s.replace(".", ","))
+
+def _tarih(gun, en=False):
+    y, a, g = int(gun[:4]), int(gun[5:7]), int(gun[8:10])
+    return ("%d %s %d" % (g, O._AY_EN[a], y)) if en else ("%d %s %d" % (g, O._AY[a], y))
+
+def _an(an):
+    """'2026-09-22 20:22' ya da '20260922-202235' → ('22 Eyl 20:22', 'Sep 22, 20:22')."""
+    z = re.match(r"^(\d{4})-?(\d\d)-?(\d\d)[ T-](\d\d):?(\d\d)", an or "")
+    if not z:
+        return None
+    a, g, hm = int(z.group(2)), int(z.group(3)), "%s:%s" % z.group(4, 5)
+    return "%d %s %s" % (g, O._AY_KISA[a], hm), "%s %d, %s" % (O._AY_KISA_EN[a], g, hm)
+
+def _yapi_kapisi(ad, v):
+    """① YAPI: basılacak her alan sabit listeden (ya da sayı). Serbest metin yasak iz taşımasa da durur."""
+    for s in v["satirlar"]:
+        if s["gun"] is not None and not re.match(r"^\d{4}-\d\d-\d\d$", s["gun"]):
+            raise LogDurdu("%s: gün biçimi dışı değer basılacaktı" % ad)
+        if s["saat"] is not None and not re.match(r"^\d\d:\d\d$", s["saat"]):
+            raise LogDurdu("%s: saat biçimi dışı değer basılacaktı" % ad)
+        if not any(rx.match(s["tur"][0]) for rx in IZINLI_TUR[ad]):
+            raise LogDurdu("%s: sözlük dışı iş türü basılacaktı (serbest metin?): %s" % (ad, maske(katla(s["tur"][0]))))
+        if s["hukum"] is not None and s["hukum"] not in IZINLI_HUKUM[ad]:
+            raise LogDurdu("%s: sözlük dışı hüküm basılacaktı" % ad)
+        if any(tuple(n) not in IZINLI_NOT for n in s["notlar"]):
+            raise LogDurdu("%s: sözlük dışı not basılacaktı" % ad)
+        if s["bag"] is not None and s["bag"] not in IC_BAG:
+            raise LogDurdu("%s: iç bağlantı listesinde olmayan adres basılacaktı" % ad)
+        if s["karne"] and ad != "satis":
+            raise LogDurdu("%s: karne yalnız satış sayfasında basılır" % ad)
+        if s["karne"]:
+            kur_karne._yapi(s["karne"])
+
+def _metin(doc, m):
+    """Kapının taradığı METİN: <main> içindeki görünür TR yazı (marka başlığı, imza, ders çipi ve etiketler
+    hariç) + EN sözlüğünün tamamı + <title> + description. Etiket öznitelikleri (href dahil) taranmaz."""
+    govde = doc.split('<main class="sayfa">', 1)[-1].split("</main>", 1)[0]
+    govde = re.sub(r'<header class="ust[^"]*">.*?</header>', " ", govde, flags=re.S)
+    govde = re.sub(r'<p class="imza">.*?</p>', " ", govde, flags=re.S)
+    govde = re.sub(r'<code class="k">[^<]*</code>', " ", govde)
+    duz = lambda h: html.unescape(re.sub(r"<[^>]+>", " ", h))
+    bas = re.search(r"<title>(.*?)</title>", doc, re.S)
+    ac = re.search(r'<meta name="description" content="([^"]*)"', doc)
+    return " \n".join([duz(govde), " \n".join(duz(x) for x in m.en.values()),
+                       html.unescape(bas.group(1) if bas else ""), html.unescape(ac.group(1) if ac else "")])
+
+def _metin_kapisi(ad, doc, m, gizli):
+    """② METİN: yasak kalıp · em dash · yasak kelime · gizli iğne (dizin, slug, dal, sha, ad) · dış bağlantı."""
+    metin = _metin(doc, m)
+    temiz = metin.replace("recla.app", " ")                   # sitenin kendi adı yol izinde: izinli iç adres
+    for rx in (kur_kosu.YASAK, YASAK_EK, SHA):
+        x = rx.search(temiz)
+        if x:
+            raise LogDurdu("%s: beyaz liste dışı iz basılacaktı: %s" % (ad, maske(x.group(0))))
+    if "—" in metin:
+        raise LogDurdu("%s: sayfa metninde em dash var" % ad)
+    x = YASAK_KELIME.search(metin)
+    if x:
+        raise LogDurdu("%s: yasak düğme kelimesi: %r" % (ad, x.group(0)))
+    samanlik = " " + katla(metin) + " "
+    for g in sorted(gizli, key=len, reverse=True):
+        kg = katla(g)
+        if kg and kg in samanlik:
+            raise LogDurdu("%s: kayıttan gizli bir değer (dizin/slug/dal/sha/ad) basılacaktı: %s" % (ad, maske(kg)))
+    govde = doc.split('<main class="sayfa">', 1)[-1].split("</main>", 1)[0]
+    dis = [h for h in re.findall(r'href="([^"]*)"', govde) if h not in IC_BAG]
+    if dis:
+        raise LogDurdu("%s: iç bağlantı listesinde olmayan href: %s" % (ad, maske(dis[0])))
+    return True
+
+
+def _satir_html(m, s):
+    S = m.s
+    zaman = ('<time datetime="%sT%s">%s</time>' % (s["gun"], s["saat"], s["saat"]) if s["saat"]
+             else '<span class="saatsiz">' + S(*SAAT_YOK) + "</span>")
+    h = ""
+    if s["hukum"]:
+        tr, en, cls = HUKUM_ETIKET[s["hukum"]]
+        h = '<i class="hukum %s">%s</i>' % (cls, S(tr, en))
+    ek = []
+    for n in s["notlar"]:
+        if n == GEO_MUSTERI and s["bag"]:
+            parca = n[0].split(" · "), n[1].split(" · ")
+            ek.append("<span>" + S(parca[0][0], parca[1][0]) + ' · <a href="' + s["bag"] + '">'
+                      + S(parca[0][1], parca[1][1]) + "</a></span>")
+        else:
+            ek.append("<span>" + S(*n) + "</span>")
+    for i, x in enumerate(s["karne"], 1):
+        if not x["kurgusal"]:                                  # gerçek görüşme: puan basılmaz (yayın kararı insanın)
+            ek.append('<div class="karne"><p class="karne-ust">' + S(*GERCEK_KARNE) + "</p></div>")
+            continue
+        tr_c, en_c = CIKIS_ETIKET[x["cikis"]]
+        bloklar = "".join(
+            '<li><span class="c-ad">%s</span><span class="c-yuzde">%s</span>%s'
+            '<span class="c-iz" aria-hidden="true"><i style="--y:%s%%"></i></span></li>'
+            % (b["ad_kisa"], S(_yuzde(b["yuzde"]), _yuzde(b["yuzde"], True)), k(b["ders"]), ("%.1f" % b["yuzde"]).rstrip("0").rstrip("."))
+            for b in x["bloklar"])
+        ek.append('<div class="karne"><p class="karne-ust">'
+                  + S("Karne %d: toplam <b>%s</b> · çıkış: %s" % (i, _yuzde(x["toplam_yuzde"]), tr_c),
+                      "Scorecard %d: total <b>%s</b> · outcome: %s" % (i, _yuzde(x["toplam_yuzde"], True), en_c))
+                  + " " + k("LG9ItYRy") + " " + rozet(m, *KURGUSAL) + "</p>"
+                  + '<ul class="cubuklar">' + bloklar + "</ul></div>")
+    return ("<li>" + zaman + '<span class="tur">' + S(*s["tur"]) + "</span>" + h
+            + ('<div class="ek">' + "".join(ek) + "</div>" if ek else "") + "</li>")
+
+
+def _liste(m, satirlar):
+    """Güne göre gruplu, en yeni üstte. Tarihsiz satırlar ayrı grupta, en altta."""
+    S = m.s
+    gunler = sorted({s["gun"] for s in satirlar if s["gun"]}, reverse=True)
+    out = []
+    for g in gunler + ([None] if any(s["gun"] is None for s in satirlar) else []):
+        grup = sorted([s for s in satirlar if s["gun"] == g], key=lambda s: s["_sira"], reverse=True)
+        n = len(grup)
+        if g:
+            bas = S("%s · %d kayıt" % (_tarih(g), n), "%s · %d %s" % (_tarih(g, True), n, "record" if n == 1 else "records"))
+        else:
+            bas = S("Tarihi kayıtta yok · %d kayıt" % n, "Date not in the record · %d %s" % (n, "record" if n == 1 else "records"))
+        out.append('<section class="bolum"><h2 class="gozetim">' + bas + '</h2><ul class="log-liste">'
+                   + "".join(_satir_html(m, s) for s in grup) + "</ul></section>")
+    return "".join(out)
+
+
+def _sayilar(ad, m, v):
+    """Başlık sayısı · açıklama cümlesi · sayı satırı · dürüstlük notu. Hepsi veriden; elle sayı yok."""
+    S, n, sy = m.s, v["sayi"]["toplam"], v["sayi"]
+    an = _an(v["an"])
+    an_tr = " (%s)" % an[0] if an else ""
+    an_en = " (%s)" % an[1] if an else ""
+    ek = lambda x: sayi_eki(x)
+    vekil = ("Müşteri sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+             "Client results are still zero: these records are proxy evidence from robots working on Recla's own work.")
+    if ad == "organizasyon":
+        d = sy["dagilim"]
+        h1 = ("%s · %d hüküm" % (AD[ad][2], n), "%s · %d verdicts" % (AD[ad][3], n))
+        ne = S("Recla'da bir robotun yaptığı her değişikliği, işi yapan robot değil ayrı bir denetçi robot fişiyle karşılaştırır ve hükmünü yazar. Bu sayfa o hükümlerin tamamı, en yenisi üstte.",
+               "At Recla, every change a robot makes is checked against its brief by a separate auditor robot, not by the robot that did the work, and the verdict is written down. This page lists all of those verdicts, newest first.") + " " + k("ormd8kWA", "SJ9l98kf")
+        sayi = (rozet(m, "%d hükümden %d'%s geçti%s" % (n, d["aligned"], ek(d["aligned"]), an_tr),
+                      "%d of %d verdicts passed%s" % (d["aligned"], n, an_en), olcum=True)
+                + "<span>" + S("%d saptı · %d eksik" % (d["drifted"], d["incomplete"]),
+                               "%d drifted · %d incomplete" % (d["drifted"], d["incomplete"])) + "</span>" + k("XJUqWH34"))
+        notlar = [(("Geçmeyen hükümler de burada; hiçbiri ayıklanmadı. " + vekil[0]),
+                   ("The verdicts that did not pass are here too; none were filtered out. " + vekil[1]), ("XJUqWH34", "UlyZHxIs", "DruFs8PM")),
+                  ("Kayıttaki dal adları, dosya yolları, kanıt metinleri ve kullanılan araç adı bu sayfaya basılmaz; yalnız saat, değişiklik numarası ve hüküm basılır.",
+                   "Branch names, file paths, evidence text and the tool used are in the record but are not printed here; only the time, the change number and the verdict are.", ("GsM5Mjkk",))]
+        desc = ("Recla'nın denetçi robotunun %d hükmünün tamamı, en yenisi üstte: saat, değişiklik numarası, hüküm. Geçmeyenler de listede; ayıklama yok." % n)
+    elif ad == "site":
+        hk, t = sy["hukum"], sy["tur"]
+        h1 = ("%s · %d koşu" % (AD[ad][2], n), "%s · %d runs" % (AD[ad][3], n))
+        ne = S("Site robotu Recla'nın sayfalarını canlıda ölçer ve her değişiklikten sonra işi ayrıca denetler. Bu sayfa koşuların tamamı, en yenisi üstte.",
+               "The site robot measures Recla's pages live and audits the work again after every change. This page lists every run, newest first.") + " " + k("SJ9l98kf", "fKqscbp8")
+        acik = hk["gecti"] + hk["kaldi"]
+        turler = sorted(t.items(), key=lambda x: -x[1])
+        sayi = (rozet(m, "%d raporda açık hüküm: %d geçti · %d kaldı%s" % (acik, hk["gecti"], hk["kaldi"], an_tr),
+                      "explicit verdict in %d reports: %d passed · %d failed%s" % (acik, hk["gecti"], hk["kaldi"], an_en), olcum=True)
+                + "<span>" + S(" · ".join("%d %s" % (c, tt[0]) for tt, c in turler),
+                               " · ".join("%d %s" % (c, tt[1]) for tt, c in turler)) + "</span>"
+                + "<span>" + S("%d raporda hüküm biçimsiz · %d raporda hüküm yok" % (hk["bicimsiz"], hk["yok"]),
+                               "%d reports with an unformatted verdict · %d with none" % (hk["bicimsiz"], hk["yok"])) + "</span>" + k("XJUqWH34"))
+        notlar = [("Hüküm yalnız raporda açık bir kalıpla yazılmışsa basılır; kalıba uymayan raporun hükmü tahminle doldurulmaz. " + vekil[0],
+                   "A verdict is printed only when the report states it in a fixed pattern; an unformatted verdict is not filled in by guesswork. " + vekil[1], ("XJUqWH34", "UlyZHxIs")),
+                  ("Görev metinleri serbest yazıdır ve bu sayfaya basılmaz; iş türü görev metninin ilk satırından sabit bir sözlükle seçilir, eşleşmeyen satır yalnız \"görev\" diye yazılır.",
+                   "Task briefs are free text and are not printed here; the job type is picked from a fixed list using the brief's first line, and anything that does not match is written only as \"task\".", ("GsM5Mjkk",))]
+        desc = ("Recla'nın site robotunun %d koşusunun tamamı, en yenisi üstte: saat, iş türü ve raporda açıkça yazılmışsa hüküm. Biçimsiz hüküm tahminle basılmaz." % n)
+    elif ad == "satis":
+        t, kr = sy["tur"], sy["karne"]
+        h1 = ("%s · %d koşu" % (AD[ad][2], n), "%s · %d runs" % (AD[ad][3], n))
+        ne = S("Satış robotu teklif taslağı yazar, görüşme hazırlar, prova yapar ve görüşmeyi karneyle puanlar. Bu sayfa koşuların tamamı, en yenisi üstte.",
+               "The sales robot drafts proposals, prepares calls, runs rehearsals and scores the call with a scorecard. This page lists every run, newest first.") + " " + k("SJ9l98kf", "RPM72U4M")
+        ad_tr = SATIS_TUR
+        turler = sorted(t.items(), key=lambda x: (-x[1], x[0]))
+        sayi = (rozet(m, "%d koşu · %d çıktı%s" % (n, sy["cikti"], an_tr), "%d runs · %d outputs%s" % (n, sy["cikti"], an_en), olcum=True)
+                + "<span>" + S(" · ".join("%d %s" % (c, ad_tr[x][0]) for x, c in turler),
+                               " · ".join("%d %s" % (c, ad_tr[x][1]) for x, c in turler)) + "</span>"
+                + "<span>" + S("%d koşunun çıktı dizini yok · aynı saniyede açılan dizinler tek koşu sayılır" % sy["ciktisiz"],
+                               "%d runs have no output folder · folders opened in the same second count as one run" % sy["ciktisiz"]) + "</span>" + k("SJ9l98kf"))
+        notlar = [("%d karnenin %d'%s uydurma görüşme notlarıyla yapılmış sınamadır; gerçek bir görüşmenin puanı değildir. " % (kr, sy["kurgusal"], ek(sy["kurgusal"])) + vekil[0],
+                   "%d of %d scorecards are tests run on made-up call notes, not the score of a real call. " % (sy["kurgusal"], kr) + vekil[1], ("VD3XtFoP", "XJUqWH34", "UlyZHxIs")),
+                  ("İşletme ve kişi adları, görüşme özeti, teklif metni ve kayıt dizinlerinin adı bu sayfaya basılmaz; yalnız saat, iş türü ve karnenin blok puanları basılır.",
+                   "Business and person names, call summaries, proposal text and record folder names are not printed here; only the time, the job type and the scorecard's block scores are.", ("GsM5Mjkk", "RPM72U4M"))]
+        desc = ("Recla'nın satış robotunun %d koşusunun tamamı, en yenisi üstte: saat, iş türü ve karnelerin blok puanları. İşletme ve kişi adı basılmaz." % n)
+    elif ad == "kurulum":
+        h1 = ("%s · %d koşu" % (AD[ad][2], n), "%s · %d runs" % (AD[ad][3], n))
+        ne = S("Kurulum robotu Recla'nın ve müşterinin sistemlerini kurar, sonra ölçer. Bu sayfa koşuların tamamı, en yenisi üstte.",
+               "The build robot sets up Recla's and the client's systems, then measures them. This page lists every run, newest first.") + " " + k("SJ9l98kf")
+        sayi = (rozet(m, "%d koşu%s" % (n, an_tr), "%d runs%s" % (n, an_en), olcum=True)
+                + "<span>" + S("%d %s · %d %s" % (sy["geo"], GEO[0], n - sy["geo"], "diğer koşu"),
+                               "%d %s · %d %s" % (sy["geo"], GEO[1], n - sy["geo"], "other runs")) + "</span>" + k("SJ9l98kf"))
+        notlar = [("Müşterinin adı, sitesi ve iletişim bilgisi bu sayfaya basılmaz; o teşhisin adı çıkarılmış hâli vaka sayfasında. Teşhis bir ölçümdür, sonuç değildir: ölçülmüş müşteri sonucu hâlâ sıfır.",
+                   "The client's name, site and contact details are not printed here; the anonymised version of that check is on the case page. A check is a measurement, not a result: measured client results are still zero.", ("XJUqWH34", "UlyZHxIs")),
+                  ("Aynı dakikada açılan kayıtlar tek koşu sayılır ve hedefleri satırın altında yazılır.",
+                   "Records opened in the same minute count as one run, and their targets are listed under the row.", ("SJ9l98kf",))]
+        desc = ("Recla'nın kurulum robotunun %d koşusunun tamamı, en yenisi üstte: saat ve iş türü. Müşteri adı basılmaz; görünürlük teşhisinin anonim vakasına bağlantı var." % n)
+    else:
+        h1 = ("%s · %d koşu" % (AD[ad][2], n), "%s · %d runs" % (AD[ad][3], n))
+        ne = S("Müşteri bulma robotu hedef tarife uyan işletmeleri arar ve iletişim bilgisini doğrular. Bu sayfa koşuların tamamı.",
+               "The prospecting robot searches for businesses that fit the target description and checks their contact details. This page lists every run.") + " " + k("SJ9l98kf")
+        sayi = (rozet(m, "%d koşu" % n, "%d runs" % n, olcum=True)
+                + "<span>" + S("%d koşunun tarihi kayıtta" % sy["zamanli"] if sy["zamanli"] else "koşuların tarihi kayıtta yok",
+                               "%d runs have a date in the record" % sy["zamanli"] if sy["zamanli"] else "the runs have no date in the record") + "</span>" + k("XJUqWH34"))
+        notlar = [("Bu robotun kayıtlarında tarih alanı yok; tarih dosya saatinden tahmin edilmez, \"tarihi kayıtta yok\" yazılır. " + vekil[0],
+                   "This robot's records have no date field; the date is not guessed from file times, \"date not in the record\" is written instead. " + vekil[1], ("XJUqWH34", "UlyZHxIs")),
+                  ("Bulunan adayların adı, iletişim bilgisi ve listesi bu sayfaya basılmaz; yalnız koşu sayısı basılır.",
+                   "The names, contact details and list of prospects found are not printed here; only the number of runs is.", ("GsM5Mjkk",))]
+        desc = ("Recla'nın müşteri bulma robotunun %d koşusu. Adayların adı ve iletişim bilgisi basılmaz; kayıtta tarih alanı olmadığı için tarih yazılmaz." % n)
+    return h1, ne, sayi, notlar, desc
+
+
+def sayfa(ad, v):
+    """Tek sayfa: yapı kapısı → HTML → css · hareket · çip · metin kapıları. Biri düşerse istisna, dosya yok."""
+    _yapi_kapisi(ad, v)
+    m = Metin()
+    S = m.s
+    h1, ne, sayi, notlar, desc = _sayilar(ad, m, v)
+    url = "%s/robots/%s/log" % (SITE_KOK, ad)
+    title = "%s · Recla" % h1[0]
+    esc = lambda x: html.escape(x, quote=True)
+    iz = ('<nav class="iz" aria-label="' + esc("Konum") + '"><a href="/">recla.app</a><span aria-hidden="true">›</span>'
+          '<a href="/robots">' + S("robotlar", "robots") + '</a><span aria-hidden="true">›</span>'
+          "<span>" + S(AD[ad][0].lower(), AD[ad][1].lower()) + '</span><span aria-hidden="true">›</span>'
+          '<span aria-current="page">' + S("kayıt", "record") + "</span></nav>")
+    govde = ('<section class="bolum log-bas"><h1>' + S(*h1) + "</h1>"
+             '<p class="duz">' + ne + "</p>"
+             '<div class="log-sayi">' + sayi + "</div></section>"
+             + _liste(m, v["satirlar"])
+             + '<section class="bolum log-not"><h2 class="gozetim">' + S("Bu kayıt neyi kanıtlar, neyi kanıtlamaz", "What this record proves and what it does not") + "</h2>"
+             + "".join('<p class="duz">' + S(tr, en) + " " + k(*ids) + "</p>" for tr, en, ids in notlar) + "</section>"
+             + '<p class="imza">Recla · PCS Yazılım Organizasyon Ltd. Şti. · hello@recla.app · <a href="/kvkk">KVKK</a> · <a href="/iletisim">'
+             + S("İletişim", "Contact") + "</a></p>")
+    sayfa_dugumu = {"@type": "WebPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc,
+                    "inLanguage": "tr", "isPartOf": {"@id": SITE_KOK + "/#site"}, "about": {"@id": SITE_KOK + "/#kurum"},
+                    "breadcrumb": {"@id": url + "#iz"}}
+    iz_ld = {"@type": "BreadcrumbList", "@id": url + "#iz", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Recla", "item": SITE_KOK + "/"},
+        {"@type": "ListItem", "position": 2, "name": "Robotlar", "item": SITE_KOK + "/robots"},
+        {"@type": "ListItem", "position": 3, "name": h1[0].split(" · ")[0], "item": url}]}
+    doc = (meta(url, "index,follow", esc(title), esc(desc), esc(title)) + kafa(esc(title), esc(desc), LOG_CSS)
+           + ld(sayfa=sayfa_dugumu, ekstra=[iz_ld]) + "</head><body>" + JS_ISARET + dil_ui()
+           + '<main class="sayfa">' + ust(m) + iz + govde + "</main>"
+           + kuyruk(m, "", canli=False, kutu=False) + "</body></html>")
+    yer = "robots/%s/log/index.html" % ad
+    css_kapisi(doc, yer); hareket_kapisi(doc, yer); cip_kapisi(doc, yer)
+    _metin_kapisi(ad, doc, m, v["gizli"])
+    if doc.count("<h1") != 1:
+        raise LogDurdu("%s: h1 sayısı %d" % (ad, doc.count("<h1")))
+    return doc, m
+
+
+def bas():
+    """Beşini oku + kur + kapılardan geçir; HEPSİ geçerse yaz (yarım basım yok)."""
+    hazir = []
+    for ad in ADLAR:
+        v = OKU[ad]()
+        doc, m = sayfa(ad, v)
+        hazir.append((ad, v, doc))
+    for ad, v, doc in hazir:
+        yol = HEDEF/"robots"/ad/"log"/"index.html"
+        yol.parent.mkdir(parents=True, exist_ok=True)
+        yol.write_text(doc, encoding="utf-8")
+        sy = v["sayi"]
+        dag = {"organizasyon": lambda: sy["dagilim"],
+               "site": lambda: dict(sy["hukum"], tur={t[0]: c for t, c in sy["tur"].items()}),
+               "satis": lambda: dict(cikti_tur=sy["tur"], karne=sy["karne"], kurgusal=sy["kurgusal"], dizin=sy["dizin"], cikti=sy["cikti"], ciktisiz=sy["ciktisiz"], tanimsiz=sy["tanimsiz"]),
+               "kurulum": lambda: dict(geo=sy["geo"], diger=sy["toplam"] - sy["geo"], dizin=sy["dizin"]),
+               "musteri-bulma": lambda: dict(zamanli=sy["zamanli"])}[ad]()
+        print("%-40s %7d bayt · satır %3d · çip %3d · i18n %3d · em dash %d · %s" % (
+            "robots/%s/log/index.html" % ad, len(doc), sy["toplam"], doc.count('<code class="k">'),
+            doc.count("data-i18n="), doc.count("—"), json.dumps(dag, ensure_ascii=False)))
+    print("hedef: %s" % HEDEF)
+
+
+KATMAN = ("yapı", "TR metin", "EN sözlük")
+
+def _kirmizi_dene(ad, v, iz, katman):
+    """Bir izi bir katmana enjekte et; kapı durursa True."""
+    vv = copy.deepcopy(v)
+    ilk = vv["satirlar"][0]
+    ek_kalip = None
+    try:
+        if katman == 0:                                        # satırın iş türü = serbest metin → yapı kapısı
+            ilk["tur"] = (iz, iz)
+            sayfa(ad, vv)
+        elif katman == 1:                                      # izinli türün arkasına eklenmiş iz → TR metin taraması
+            ilk["tur"] = (ilk["tur"][0] + " " + iz, ilk["tur"][1])
+            ek_kalip = re.compile("^" + re.escape(ilk["tur"][0]) + "$")
+            IZINLI_TUR[ad].append(ek_kalip)                    # yapı kapısını bilerek aç: yalnız metin kapısı sınanır
+            sayfa(ad, vv)
+        else:                                                  # yalnız EN sözlüğüne sızan iz → EN taraması
+            doc, m = sayfa(ad, vv)
+            m.en["sizinti"] = iz
+            _metin_kapisi(ad, doc, m, vv["gizli"])
+        return False
+    except SystemExit:
+        return True
+    finally:
+        if ek_kalip is not None:
+            IZINLI_TUR[ad].remove(ek_kalip)
+
+
+def sina():
+    """Her robot için yeşil (gerçek veri) GEÇMELİ; her kırmızı iz üç katmanda ayrı ayrı DURMALI.
+    İzler kayıttan alınır (dal, sha, model, dizin, slug, işletme adı, görev metni) + lead biçimli ve genel izler.
+    İstisna: iz yasak bir kalıp taşımayan serbest metinse (ör. yolsuz görev satırı) metin taraması onu tanıyamaz;
+    koruma yapı kapısındadır. Bu beklenti açıkça işaretlenir ve raporlanır, gizlenmez. Dosya yazılmaz."""
+    genel = [("mutlak yol", "/Users/ornek/kayit/rapor.md"), ("URL", "https://ornek-isletme.com"), ("em dash", "iş bitti — geçti")]
+    top_bek, top_dur, yalniz_yapi = 0, 0, []
+    for ad in ADLAR:
+        v = OKU[ad]()
+        sayfa(ad, v)                                           # yeşil: istisna yoksa geçti
+        bek = dur = 0
+        for etiket, iz in v["kirmizi"] + genel:
+            serbest = not (YASAK_EK.search(iz) or kur_kosu.YASAK.search(iz) or SHA.search(iz) or "—" in iz
+                           or any(katla(g) and katla(g) in " " + katla(iz) + " " for g in v["gizli"]))
+            sonuc = [_kirmizi_dene(ad, v, iz, i) for i in range(3)]
+            beklenen = [True, not serbest, not serbest]
+            bek += sum(beklenen); dur += sum(a and b for a, b in zip(sonuc, beklenen))
+            kacti = [KATMAN[i] for i in range(3) if beklenen[i] and not sonuc[i]]
+            if serbest:
+                yalniz_yapi.append("%s/%s" % (ad, etiket))
+            print("  %-14s %-26s %s%s" % (ad, etiket, " · ".join("%s %s" % (KATMAN[i], "durdu" if sonuc[i] else "geçti")
+                                                                  for i in range(3)),
+                                          ("  KAÇTI: " + ", ".join(kacti)) if kacti else ""))
+        top_bek += bek; top_dur += dur
+        print("%-14s yeşil geçti · kırmızı %d/%d beklenen durdu" % (ad, dur, bek))
+    print("kur_log sınama: kırmızı %d/%d durdu · yeşil 5/5 geçti · yalnız yapı kapısının tuttuğu serbest metin: %s"
+          % (top_dur, top_bek, ", ".join(yalniz_yapi) or "yok"))
+    if top_dur != top_bek:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    if "--sina" in sys.argv:
+        sina()
+    else:
+        bas()

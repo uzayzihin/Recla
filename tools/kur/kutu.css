@@ -5,6 +5,7 @@
 .canli .baslik{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:6px}
 .canli .baslik i{width:10px;height:10px;border-radius:50%;background:var(--vurgu);display:inline-block;animation:nabiz 1.4s ease-in-out infinite}
 @keyframes nabiz{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.canli .baslik i{animation:none}}
 .canli .durum{font-size:13.5px;color:var(--soluk);min-height:18px;margin-top:8px}
 .rc-sonuc{margin-top:16px;border-top:1px solid var(--cizgi);padding-top:14px}
 .rc-sonuc-ust{font-size:15px;margin-bottom:10px}

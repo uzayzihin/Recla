@@ -9,7 +9,12 @@ Sayfayı elle düzenlemek yanlıştır; bir sonraki basımda kaybolur. Metni ya 
 python3 tools/kur/bas.py                      # index.html + yatirimci.html
 python3 tools/kur/kur_r.py robots.html        # robots.html
 python3 tools/kur/kur_cerceve.py              # statik sayfaların ortak çerçevesi + AA renkleri
+python3 tools/kur/kur_log.py                  # robots/<ad>/log/index.html × 5 (yapım günlüğü)
+python3 tools/kur/kur_vaka.py                 # vaka/<slug>/index.html (anonim; adlı sürüm yalnız izin dosyasıyla)
+python3 tools/kur/kimlik_ekle.py <kimlik>...  # baloncuk sözlüğüne eksik ders kimliğini KARTTAN ekler
 ```
+
+Her üretici `--sina` ile kırmızı/yeşil sınanır: `kur_kosu.py` · `kur_karne.py` · `kur_log.py` · `kur_vaka.py`.
 
 Varsayılan hedef **depo köküdür**. Başka yere basmak için:
 
@@ -33,9 +38,14 @@ RECLA_HEDEF=/bir/yol python3 tools/kur/bas.py
 | Kapı | Nerede | Kural |
 |---|---|---|
 | Bitmiş külliyat | `kur_ortak.olcum()` | kart sayısı kayıtla tutmalı (`KAYITLI_KART`: Strategic Marketing 191 · AI Automation 320). Tutmazsa `OlcumDurdu` |
-| Kurulu sistem | `kur_ortak.olcum()` | `SKILL.md` sayısı `KAYITLI_SKILL` (22 Eyl: 13) ile tutmalı. Yeni skill eklendiyse sabit güncellenir (karar insanın) |
+| Kurulu sistem | `kur_ortak.olcum()` | `SKILL.md` sayısı `KAYITLI_SKILL` (22 Eyl 21:24: 14) ile tutmalı. Yeni skill eklendiyse sabit güncellenir (karar insanın) |
 | Geçersiz CSS | `kur_ortak.css_kapisi()` | `<style>` içinde `#` + boşluk ile başlayan satır **0**. Python yorumu CSS'e sızarsa ayrıştırıcı ardındaki kuralı da düşürür |
-| Ölü çip | `kur_r.py` | sayfada anılan her ders kimliği sözlükte olmalı |
+| Ölü çip | `kur_ortak.cip_kapisi()` (her sayfa; `/robots` kendi sözlüğüyle) | sayfada anılan her ders kimliği sözlükte olmalı |
+| Karne sızıntısı | `kur_karne.kapi()` + `kur_ortak.karne_sayfa_kapisi()` | karne kaynağındaki işletme/kişi adı ve dizin slug'ı sayfada 0 |
+| Canlı kat | `kur_ortak.canli_kat()` | şemanın rol skill toplamı diskteki kurulu sisteme eşit |
+| Log beyaz liste | `kur_log.py` | yol, sha, dal, model/araç adı, dizin adı, slug, işletme/kişi adı basılacaksa durur |
+| Vaka maskesi + izin | `kur_vaka.py` | maskelenen ad sayfada/adreste 0; adlı sürüm yalnız `<ad>.izin.json` + md'de "yazılı, alındı" |
+| Ölü CSS | `kur_ortak.css_ayikla()` (`/robots`) | gövdede geçmeyen sınıfın kuralı basılmaz; kalan ölü sınıf 0 |
 | Kurulu ↔ disk | `kur_r.py` | sayfada "kurulu" denen her skill diskte olmalı, sayıları eşit olmalı |
 | Yer tutucu | `kur_r.py` | `@@` kalmamalı |
 
@@ -48,7 +58,7 @@ Sayfadaki **hiçbir sayı elle yazılmaz**. Hepsi `kur_ortak.olcum()`'dan:
 | ders kartı (511) | `Bilinc/kartlar/{strategic-marketing,ai-automation}/*.md` sayımı |
 | içerikli (508) | `kart − kaldirilmis` (türetilir) |
 | kaldırılmış (3) | **sabit** `KAYITLI_KALDIRILMIS`; diskten türetilemiyor, kaynağı `01-DURUM` |
-| kurulu sistem (13) | `Robotlar/*/skills/*/SKILL.md` sayımı |
+| kurulu sistem (14) | `Robotlar/*/skills/*/SKILL.md` sayımı |
 | robot (3) | `KADRO` dizinlerinde `KIMLIK.md` sayımı (`organizasyon` ve `site` üst rol, sayılmaz) |
 | kayıtlı koşu | `Robotlar/*/kayit/<zaman damgası>` benzersiz sayımı |
 | ölçüm tarihi | kaynak dosyaların en yeni `mtime`'ı |
@@ -62,6 +72,9 @@ Sayfadaki **hiçbir sayı elle yazılmaz**. Hepsi `kur_ortak.olcum()`'dan:
 | `kur_k.py` | kullanıcı sayfasının metni ve teşhis formu |
 | `kur_y.py` | yatırımcı sayfasının metni |
 | `kur_r.py` | `robots.html` (kadro sayfası), dört kapılı |
+| `kur_log.py` · `kur_karne.py` | robot başına yapım günlüğü · satış karnesi veri katmanı (beyaz liste) |
+| `kur_vaka.py` | anonim vaka sayfası (`Bilinc/recla/vakalar/*-anonim.md`) |
+| `kimlik_ekle.py` | eksik ders kimliğini karttan sözlüğe ekler |
 | `kur_cerceve.py` | statik sayfaların ortak başlık/altbilgi, AA renkleri, em dash temizliği |
 | `kimlikler3.js` | ders kimliği → ders adı ve profesörün kendi talimatı (baloncuk) |
 | `ortak.css` · `canli2.js` | ortak tasarım katmanı · canlı teşhis alanı |
