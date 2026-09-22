@@ -9,6 +9,7 @@
   "rewrites": [
     { "source": "/ret", "destination": "/ret.html" },
     { "source": "/ret/:token", "destination": "/ret.html" },
+    { "source": "/p/:slug", "destination": "/p/:slug/index.html" },
     { "source": "/app", "destination": "/app/index.html" }
   ],
   "headers": [
