@@ -120,11 +120,17 @@ details.tik th{color:var(--soluk);font-weight:500;font-size:12.5px;letter-spacin
   .giris:nth-child(2){animation-delay:.08s}.giris:nth-child(3){animation-delay:.16s}.giris:nth-child(4){animation-delay:.24s}
   @keyframes gir{from{opacity:.4;transform:translateY(10px)}to{opacity:1;transform:none}}
 }
-
-.dil{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:20;display:flex;background:var(--kart);border-radius:99px;box-shadow:var(--golge);padding:3px}
-.dil button{border:0;background:transparent;color:var(--soluk);font:600 13px/1 var(--sans);padding:8px 12px;border-radius:99px;cursor:pointer;min-height:32px}
+/* Dil anahtarı · TEK KAYNAK. Üç sayfa (index · yatirimci · robots) buradan alır.
+   Sönük görünüm RENKLE verilir, opacity ile DEĞİL: opacity:.55 iki durumu da AA'nın
+   altına düşürüyordu (axe: TR 3,74 · EN 2,53; gerekli 4,5). Ders hükmü korunur
+   (kat üstünde tek şey, MyrEnYxu enerji maliyeti): küçük boy, ince çerçeve,
+   gölge yalnız üstüne gelince. */
+.dil{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:20;display:flex;background:var(--kart);border-radius:99px;border:1px solid var(--cizgi);padding:2px;transition:box-shadow .18s}
+.dil:hover,.dil:focus-within{box-shadow:var(--golge)}
+.dil button{border:0;background:transparent;color:var(--soluk);font:600 12px/1 var(--sans);padding:8px 11px;border-radius:99px;cursor:pointer;min-height:32px}
 .dil button[aria-pressed="true"]{background:var(--pill);color:var(--pill-yazi)}
 .dil button:focus-visible{outline:2px solid var(--vurgu)}
+
 .sayfa{padding-top:52px}
 .hero{padding-block:6px 26px}
 .hero h1{margin-bottom:14px}
