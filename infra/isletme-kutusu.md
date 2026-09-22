@@ -168,7 +168,9 @@ curl -X POST https://recla.app/api/isletme -H 'content-type: application/json' \
   -d '{"isletme":"Pusula Klima","sehir":"İzmir"}'
 ```
 
-Beklenen: **HTTP 200**, ≤15 sn, gövdede `ok:true` ve 13 satırı ders kimlikli `teshis`.
+Beklenen: **HTTP 200**, ≤15 sn, gövdede `ok:true` ve **15 satırı ders kimlikli** `teshis`
+(iş tipi · farkındalık · sofistikasyon · eşleşme · çıta gerekçesi · 3 gösterge · proje ·
+kabul şartı · günlük bütçe · teklif · paket · 2 uyarı). Kabul kontrolü bu sayıya bakar.
 `502 upstream` gelirse ilk bakılacak yer paylaşılan anahtarın Vercel ile n8n arasında
 eşleşip eşleşmediği (`api/teshis.js` de aynı değeri kullanıyor, o çalışıyorsa bu da çalışır).
 `500 config` demek ortam değişkeni yok (Preview'da normaldir).
