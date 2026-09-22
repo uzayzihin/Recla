@@ -1,0 +1,479 @@
+# -*- coding: utf-8 -*-
+# NE ÜRETİR: recla.app/robots — kadro sayfası (3 robot × 25 sistem, durumlar diskten ölçülü, TR/EN,
+#   ders kimliği baloncukları, SSS + JSON-LD). Tek dosya çıkarır, dış istek yoktur.
+# DÖRT KAPI (hiçbiri geçmezse sayfa BASILMAZ): (1) diskte kurulu olup sayfada satırı olmayan skill var mı,
+#   (2) kurulu satır sayısı = diskteki SKILL.md sayısı mı, (3) grup sayaçları toplamı = genel toplam mı,
+#   (4) bitmiş külliyatın kart sayısı kayıtla (SM 191 · AI 320) tutuyor mu.
+# NASIL KOŞAR: python3 kur_r.py <cikti/robots.html>   (yol verilmezse durur; eski bir kopyayı ezmesin diye)
+# SABİTLERİN KAYNAĞI: `Bilinc/orkestra/01-DURUM.md` → "Son kararlar" → 22 Eyl 2026 10:16 · Şef ·
+#   "511 ders" tanımı = iki alanın MÜFREDATI (SM 10 kategori 117 + 74 alıştırma = 191 · AI 6 kategori = 320).
+# NOT (S12'ye): sözlük aşağıda gömülü duruyor (kimlikler3.js'in küratörlü kayıtları + kart dosyalarından
+#   ölçülmüş 46 ders adı). S12 bunu `olcum()` ile birleştirecekse ders adları yine ÖLÇÜLMELİ, uydurulmamalı.
+
+KIMLIK_JSON = r"""{"X6bW5BcZ": "15 Second Offer Test · Offer Blueprint · AI Automation", "jmTJB6AG": "Google Ads Walkthrough · Strategic Marketing", "UlyZHxIs": "You Are A Rising Star · Strategic Marketing", "SJ9l98kf": "Gearing Up For Launch · Strategic Marketing", "HK7J3lxd": "Master Key of Modeling · Strategic Marketing", "UXM1QkBn": "Commitment Engineering · Decision Call · AI Automation", "XWobK9US": "Money Loves Speed · Lead Finder · AI Automation", "jn2JStve": "The Text · Strategic Marketing", "V0COES6K": "Master Sales · Strategic Marketing", "qSMgFypg": "Sales Order · AI Automation", "kpOkVpSC": "Choose One Pain · Offer Blueprint · AI Automation", "B7qro138": "Quantify · Decision Call · AI Automation", "y7Od6Ha0": "Diagnosis First · Decision Call · AI Automation", "n69uvLa0": "Competitor Analysis: Search Funnel · Strategic Marketing", "HtOZxJJZ": "What Is The Current Cycle · AI Automation", "MT1mRaWD": "The Barber Case · Strategic Marketing", "gRINE67S": "The 40% Cancellation Case · Strategic Marketing", "e6OEMSgt": "The Second Job Case · Strategic Marketing", "I8Lbr9v6": "The Market Walk · Strategic Marketing", "XRBKfcUR": "The CIA Method · Strategic Marketing", "e5bkcnDJ": "What Is a MONEY IN Project · Strategic Marketing", "dwFJ4cP7": "Only 3 MONEY IN Projects · Strategic Marketing", "IcFneFCE": "Client Update Format · Strategic Marketing", "jIrinAUP": "Meta Ads Walkthrough · Strategic Marketing", "rRE438X3": "The Offer · Offer Blueprint · AI Automation", "xcjCJlOG": "Calibration · AI Automation", "Fmh06z0L": "Winner's Writing Process · Strategic Marketing", "HodNXn88": "Money Printer Go Brrr · Lead Finder · AI Automation", "reNTvFS0": "Outreach Cadence Map · AI Automation", "ormd8kWA": "Agents & Skills Masterclass · AI Automation", "a0GjG6td": "AI Graph Engineering · AI Automation", "01M080C5": "Command Your Subagents Army · AI Automation", "fibPdlDw": "Define The Outcome · Offer Blueprint · AI Automation", "jnEoe8Hn": "Client Management 101 & Upsells · Strategic Marketing", "FKndB1AL": "Pricing Gravity · Offer Blueprint · AI Automation", "Bodmxk4H": "Pricing · Strategic Marketing", "Qd21eHXY": "She Charged By The Hour · Strategic Marketing", "sfPMDbIt": "Logistics Operator Dashboard · AI Automation", "jSy62WVo": "Stripe Implementation · AI Automation", "XJUqWH34": "Proof Stack / Proxy · Offer Blueprint · AI Automation", "oriy7qVC": "Trust & Authority · Strategic Marketing", "aLuvVaV9": "Cheat with AI: Google Search Ads · Strategic Marketing", "01KZ7WTX": "The Triggers & Effects Game · Strategic Marketing", "D3O2L41m": "Web Design Walkthrough · Strategic Marketing", "dkgzCY1z": "Timeline of a Super Successful Project, Part 3 · Strategic Marketing", "hdeDjMxG": "First Clients · Strategic Marketing", "01M0YYWE": "Deploy Your Subagents Army · AI Automation", "noaZRG23": "Bifrost Gateway · AI Automation", "dFxpd4DJ": "Hermes · AI Automation", "SLN0hHMw": "Cheat with AI: Meta Ads · Strategic Marketing", "FgQyJrmB": "Phase 5: Close · Strategic Marketing", "AbonXM16": "Warm Outreach · Strategic Marketing", "x4IuPyAu": "The People Business · Strategic Marketing", "y4NFj4Nv": "Set Scope Boundaries · Offer Blueprint · AI Automation", "fJspeuWM": "Market Research: Deciding Factor · Strategic Marketing", "OPN4maSV": "AI Inception · AI Automation", "QaqyxM6Q": "Belief · Strategic Marketing", "BqtrxpjV": "Intro Offer: Positioned Name · Strategic Marketing", "RsUIlRLY": "Intro Offer: Naming · Strategic Marketing", "qfuuvKcC": "Speed To Lead · AI Automation", "H8bobrFE": "Final Reckoning · Strategic Marketing", "iSi7sGMF": "Demolish Objections · Strategic Marketing", "KE0PTJka": "Intro Offer: Local Service Filtering · Strategic Marketing", "ahzoaYx8": "The 47 Choices Case · Strategic Marketing", "ftqgtVtq": "Cheat with AI: E-commerce · Strategic Marketing", "kETG9fgX": "Google Business Profile + SEO Walkthrough · Strategic Marketing", "biCkn4qo": "GEO 101 · Strategic Marketing", "tgbi10vb": "SEO, AEO, GEO · AI Automation", "JyW8M2wX": "Anti-Spam Law · Outreach Engine · AI Automation", "xStRR0oy": "Nurture Or Close Rule · Outreach Engine · AI Automation", "VD3XtFoP": "Prototype Rules · AI Automation", "iycsZcQC": "Generalist vs Specialist · AI Automation", "c222SgTu": "Awareness & Sophistication · Strategic Marketing", "CaXfxjW8": "Track Numbers & Max Profit · Strategic Marketing", "MUrZD2O8": "Handling Objections · Strategic Marketing", "zwJyUuIr": "Market Awareness · Strategic Marketing", "SiMKdsr2": "Market Sophistication · Strategic Marketing", "kzmbhxdm": "Objection Handling · Decision Call · AI Automation", "ilfPMKyL": "Objection Prevention · Decision Call · AI Automation", "RPM72U4M": "Decision Call Scorecard · AI Automation", "ev343gwu": "Pure-Call Flow · Decision Call · AI Automation", "uhgWRc4g": "Create The Mechanism · Offer Blueprint · AI Automation", "nYVX3c2i": "Phase 3: Find & Amplify Pain · Strategic Marketing", "TK8v52Wh": "Good Starter Client · Strategic Marketing", "01M02GSQ": "Global AI & Outreach Regulations · AI Automation", "rIteXPSs": "AI Inbound Phone Caller · AI Automation", "RjZ0GTHJ": "Qualification · Decision Call · AI Automation", "yyEb2XrU": "Proposal Discipline · Decision Call · AI Automation", "TBhS34km": "Implementation Plan First · AI Automation", "RKa68Y2a": "How To Get Them To Buy · Strategic Marketing", "M99JxKgy": "Pick Winning Businesses · Strategic Marketing", "IleSxw3m": "Prototype, Not A Full System · AI Automation", "FDoOKmmI": "Webhook Implementation · AI Automation", "01M1A5A5": "How To Sell A Website · AI Automation", "01M1W064": "How To Sell AI Phone Agents · AI Automation", "01M2DHQV": "How To Sell Automated Messaging · AI Automation", "01M1W064P8SNBM25KKR1Y6VGPE": "How To Sell AI Phone Agents · AI Automation", "01M2DHQVBY26B137FTBEAWHT2F": "How To Sell Automated Messaging · AI Automation", "01KZ7X0PW261A379J0J0DAE4C4": "Pricing Calculator · Strategic Marketing", "01KZRKNR8F": "Contract Trap · AI Automation", "KSM5bWrT": "What Is AI? · AI Automation", "NkXbL0T5": "Intro Offer: Add Urgency · Strategic Marketing", "NYO8E9eD": "Outreach #1 Variables · Outreach Engine · AI Automation", "oAsDFGO7": "Value Frame · Decision Call · AI Automation", "fKqscbp8": "Drafting and Review · Strategic Marketing", "O77lZXzD": "Will They Buy? · Strategic Marketing", "tyFjpIeg": "Tailored Emails · AI Automation", "Moik1rgW": "Intro to Webhook · AI Automation", "vi8KIeQK": "Calendly Installation · AI Automation", "thsqO2n9": "Calendly · AI Automation", "A7xKdtVS": "Cal.com Overview · AI Automation", "CS": "Strategic Marketing · reference module", "CS Triage": "Project Triage · Strategic Marketing", "CS Triage §2": "Project Triage, section 2: page conversion · Strategic Marketing", "CS Triage §3": "Project Triage, section 3: closing · Strategic Marketing", "CS Website": "Website Setup Walkthrough · Strategic Marketing", "CS Website E": "Website Setup: conversion structure · Strategic Marketing", "CS Sales L3": "Sales Calls, lesson 3: SPIN · Strategic Marketing", "CS Sales L7": "Sales Calls, lesson 7: objections · Strategic Marketing", "CS Sales L10": "Sales Calls, lesson 10: delivery · Strategic Marketing", "CS Sales L11": "Sales Calls, lesson 11: scaling · Strategic Marketing", "CS FC L4": "Get Your First Client, lesson 4 · Strategic Marketing", "CS Meta/Google/Website": "Setup Walkthroughs: roles · Strategic Marketing", "sales-calls.md L11": "Sales Calls, lesson 11: scaling · Strategic Marketing", "PS": "Profit Systems", "UIW8S9SA": "Pick One Buyer · Offer Blueprint · AI Automation", "HShFAwmk": "The Uncomfortable Question · Strategic Marketing", "zfp9ySbk": "Top Player Analysis - Identifying the RIGHT Big-City Players · Strategic Marketing", "dO3z1G5V": "Top Player Analysis - Translation Test · Strategic Marketing", "bDTiubjH": "GitHub Overview · Project Management · AI Automation", "atNaOEp1": "GitHub MCP · Project Management · AI Automation", "QEE5jQzt": "Timeline of a Super Successful Project Part. 2 · Writing for Influence · Strategic Marketing", "DkbEFBDI": "Cursor · Building The Current AI Awareness Cycle · AI Automation", "LjQsq9C8": "Back In Vercel · Building The Current AI Awareness Cycle · AI Automation", "GsM5Mjkk": "Metadata · Building The Current AI Awareness Cycle · AI Automation", "nbjnnQSi": "Website Code Review · Website Engine Optimizations · AI Automation", "BitpU5y9": "Measurement · WEO · AI Automation", "eYc0AuQE": "Custom Unsubscribe · Backend Email Automation · AI Automation", "JlVREmr7": "Setups & Warm-Up Part 1 · Outreach Engine - Written Pathway · AI Automation", "Buqhb2Ij": "Booking CRM Planning · Backend Booking CRM · AI Automation", "jUr8cr0P": "Stripe Plan · Processing Payments · AI Automation", "tmGQWDH0": "How-to Migrate A Website Without Killing Traffic · Build-With-Me Workshops · AI Automation", "DruFs8PM": "Google Analytics & UI Design · Build-With-Me Workshops · AI Automation", "bnMfjCpP": "Finding Business With Gemini · The Lean Mean Lead Finder Machine · AI Automation", "XiV0bImT": "Google Places API · Troubleshooting Your First AI System · AI Automation", "hyPcJJpW": "Validate Emails · Lean Mean Lead Finder Machine: Finding Persons · AI Automation", "nlun6CvF": "Loop Items · The Lean Mean Lead Finder Machine · AI Automation", "pxc0C958": "No Emails Found! · The Lean Mean Lead Finder Machine · AI Automation", "WeGOs99b": "Outreach #1 Email X · Outreach Engine - Written Pathway · AI Automation", "NxPwYXua": "Follow-up #4 Email X · Outreach Engine - Written Pathway · AI Automation", "s3Wbjw78": "Reply Branches · Outreach Engine - Introduction · AI Automation", "djbTXA5U": "Subject Line · Outreach Engine - Written Pathway · AI Automation", "hvcj0D2C": "Build Your Own Outreach & Copy Check Tool · Previous AI Awareness Cycles · AI Automation", "rZvcYx40": "The Call State Engine · Outreach Engine - Call Pathway · AI Automation", "waxH48FI": "Post-Call Follow Through · The Decision Call · AI Automation", "vnigEOnG": "GET PAID NOW 💰 · Strategic Marketing", "qfoPeG62": "Vendor Risk & Email Security · Previous AI Awareness Cycles · AI Automation", "XXNjhRAM": "Claude E-commerce · Previous AI Awareness Cycles · AI Automation", "UPb4iIxy": "Voice to Invoice Creator · Previous AI Awareness Cycles · AI Automation", "QVxNjMuR": "Speed Monitoring · Previous AI Awareness Cycles · AI Automation", "YctmS3iZ": "AI Inspector That Roasts Any Page · Build-With-Me Workshops · AI Automation", "K4guyxQH": "Building A Property Listing Platform · Previous AI Awareness Cycles · AI Automation", "I85R6hkK": "Building A Customer Profiling Algorithm For An E-Commerce Store · Previous AI Awareness Cycles · AI Automation", "M6IkHr49": "Build An AI E-Commerce Store With Me · Previous AI Awareness Cycles · AI Automation", "mBKmbAf3": "Logistics - PWA & Driver App · Previous AI Awareness Cycles · AI Automation", "lA9VGaNT": "Lead Capture Customer Support Appointment Setting Agents · Previous AI Awareness Cycles · AI Automation", "iJAXvjbZ": "Build A Custom Outreach Tool (Paid) · Previous AI Awareness Cycles · AI Automation", "B8AaLbl6": "Automated AI Outreach · Previous AI Awareness Cycles · AI Automation", "F0P3yCiK": "Specialized Agent Skills · Previous AI Awareness Cycles · AI Automation", "n59XOLgp": "Sell Me This Pen · Everything Is Sales · AI Automation", "jwarKBxg": "Method To The Madness · The Lean Mean Lead Finder Machine · AI Automation", "lX9YlG3M": "Loops For Agentic Systems · AI Workshops · AI Automation"}"""
+SOZ_JSON = r"""{"jn2JStve": "A target market definition that skips the emotional layer gives you nothing to write with.", "H8bobrFE": "Rewriting an ad after one day is panic dressed as strategy.", "D3O2L41m": "If you're the guy that can make a page convert, the world is yours.", "e5bkcnDJ": "A MONEY IN project brings traffic and conversion. A redesign without traffic is not one.", "dwFJ4cP7": "One project type for one business type, run successfully, gets you to mid-six figures.", "O77lZXzD": "The bigger the distance between threshold and level, the easier the sale.", "BqtrxpjV": "Name it with a duration, a topic and a format. 'Free consultation' is not a name.", "CS Website": "The blank canvas is the trap.", "CS Triage §3": "A lead that filled out a form 5 minutes ago is hot. A lead from yesterday is warm at best.", "CS Triage §2": "The ad worked. The page broke the promise.", "CS Triage": "Don't guess. Diagnose.", "CS Sales L3": "You didn't tell them that. They realized it themselves.", "CS Sales L7": "Every objection is a question in disguise.", "CS Sales L10": "Results without presentation are invisible.", "CS Sales L11": "Sales is service. Delivery is reputation. Relationships are revenue.", "CS FC L4": "Never send more than one follow-up.", "CS Meta/Google/Website": "Never their personal account. Never their password.", "JyW8M2wX": "We earn access, not replies. We protect reputation at scale.", "SJ9l98kf": "That is not a pitch. That is a paper trail.", "qfuuvKcC": "AI can do almost a hundred percent of the work. The brain power comes from the implementation plan.", "RKa68Y2a": "Surface first. Meaning second.", "jmTJB6AG": "The first ninety days, you're buying the data.", "SiMKdsr2": "Why is your version better? That is the only question a sophisticated market still asks.", "zwJyUuIr": "Meet them at their level of awareness. Avoid mismatches.", "aLuvVaV9": "They're gonna pay for that budget, not you.", "IcFneFCE": "What we did. What we learned. Next move.", "Bodmxk4H": "Never have them pay you hourly.", "QaqyxM6Q": "None of these things will fix a bad product.", "y7Od6Ha0": "Diagnosis earns the right to propose. Buyers don't fund guesses.", "TBhS34km": "Check the code base, don't code.", "fibPdlDw": "In [timeframe] we go from [before] to [after], measured by [metric].", "y4NFj4Nv": "If it's not written, it will be assumed.", "UlyZHxIs": "You are not really a beginner. You are a rising star, just simply early.", "oriy7qVC": "In a post-truth world, everything else has to be perfect.", "hdeDjMxG": "Your biggest lever is your previous track record.", "KE0PTJka": "Better leads, not more leads.", "01M1W064": "What happens when the phone rings on a Friday night?", "uhgWRc4g": "We do a simple process so that an outcome happens, without the pain. No tool names. No AI.", "FKndB1AL": "Pricing never moves down because of the pressure.", "xcjCJlOG": "Sell the direction, build the destination after.", "HodNXn88": "Money doesn't start at the sales call. Money starts with access.", "01M2DHQV": "An objection named before it has to be raised is just information.", "ormd8kWA": "The auditor flags. The builder fixes. The auditor re-checks.", "UXM1QkBn": "People don't commit to big, they commit to clear.", "ahzoaYx8": "They wanted the decision made for them.", "VD3XtFoP": "No back end, no email systems, no dashboards. Just structure, layout and design logic.", "jIrinAUP": "Testing means do nothing.", "ftqgtVtq": "Buyer, product, channel. Three questions before a single ad.", "kETG9fgX": "A compounding asset.", "biCkn4qo": "What does the platform want?", "tgbi10vb": "SEO makes you discoverable. AEO makes you answer-ready. GEO makes you citation-ready.", "XWobK9US": "You don't build a product. You install a system.", "XJUqWH34": "Proof is best. Proxies are acceptable. Lying is never allowed.", "iSi7sGMF": "Handling is weak. I like to demolish.", "dkgzCY1z": "Does it sound super salesy? Super generated by AI?", "xStRR0oy": "Clarity over comfort. Always.", "M99JxKgy": "Businesses that close fast, are hungry, already work, and have a budget.", "TK8v52Wh": "Easy to market good products. Almost impossible to market bad products.", "yyEb2XrU": "Proposals don't close deals. Decisions close deals.", "Qd21eHXY": "Price the transformation, not the time.", "FDoOKmmI": "Keep the webhook out of the client.", "Moik1rgW": "Not everyone likes to use an email app directly from a website.", "rRE438X3": "Buyers do not buy effort. They buy relief, certainty, a result.", "UIW8S9SA": "A buyer is a person inside the business who has three powers.", "X6bW5BcZ": "Long offers are earned. Short offers is what gets you in the door.", "HK7J3lxd": "Don't try and reinvent the wheel.", "RPM72U4M": "Did I capture it right?", "ev343gwu": "If you don't control the first 60 seconds, you spend the next 30 minutes trying to get it back.", "kpOkVpSC": "You're not selling AI. You're selling relief from a specific pain.", "B7qro138": "Sellers who can quantify don't convince, they reveal.", "n69uvLa0": "Start with the businesses ranking in the top 3 of Google Maps.", "HtOZxJJZ": "They don't say we need AI. They say we need a better website.", "MT1mRaWD": "Fully booked and turning people away means the price is too low.", "gRINE67S": "Confirm, clarify, and remind before they have a reason to cancel.", "e6OEMSgt": "Build the follow-up before buying more ads.", "I8Lbr9v6": "Negative reviews are a gold mine.", "XRBKfcUR": "Trigger. Search. Questions. Decide.", "Fmh06z0L": "No guessing. No winging it. Engineer the experience.", "reNTvFS0": "We run cadence, not emotion.", "a0GjG6td": "You can't say 'the AI did it'. Your company deployed it.", "01M1A5A5": "Price after scope.", "jSy62WVo": "The payout arrives seven to fourteen days after the first payment.", "CaXfxjW8": "Don't interpret anything under fifty page views.", "kzmbhxdm": "Never answer an unclear objection.", "01M0YYWE": "Eighty percent thinking and plan, twenty percent code.", "noaZRG23": "Code written is not code deployed.", "dFxpd4DJ": "A model that's already been downloaded can't be blocked by any government.", "SLN0hHMw": "Traffic to the homepage kills conversion.", "RjZ0GTHJ": "Priority is not what they say. Priority is what they do.", "ilfPMKyL": "You removed the soil they grow in.", "FgQyJrmB": "Which of those do you want to do?", "AbonXM16": "Do you know a business owner who'd like some free marketing help?", "x4IuPyAu": "You're in the people business.", "01KZ7WTX": "An objection is just a threshold that came up short.", "c222SgTu": "Awareness is one customer. Sophistication is the whole market.", "iycsZcQC": "Generalists struggle. Specialists get paid.", "NkXbL0T5": "Only 12 inspection slots left this week beats limited time only.", "CS": "Study the material. Do the work. Win."}"""
+
+import pathlib, json, re, sys
+
+KUR = pathlib.Path(__file__).resolve().parent
+if len(sys.argv) < 2:
+    raise SystemExit("kullanım: python3 kur_r.py <cikti/robots.html>")
+CIKTI = pathlib.Path(sys.argv[1])
+CSS = (KUR / "ortak.css").read_text(encoding="utf-8").replace("opacity:.001", "opacity:.4")
+KIMJS = (KUR / "kimlikler3.js").read_text(encoding="utf-8")
+KIM = json.loads(KIMLIK_JSON)
+
+# Kart dosyalarından ölçülen modül adları ham yol adlarıdır ("Previous AI Awareness Cycles" gibi).
+# Sözlüğün küratörlü biçimine indirilir: ya kısa ve anlaşılır bir ad, ya hiç. Ders ADI hiç değişmez.
+MODUL_SADELES = {
+ "Outreach Engine - Written Pathway": "Outreach Engine", "Outreach Engine - Call Pathway": "Outreach Engine",
+ "Outreach Engine - Introduction": "Outreach Engine", "The Lean Mean Lead Finder Machine": "Lead Finder",
+ "Lean Mean Lead Finder Machine: Finding Persons": "Lead Finder", "The Decision Call": "Decision Call",
+ "Backend Booking CRM": "Booking CRM", "Backend Email Automation": "Email Automation",
+ "Processing Payments": "Payments", "Website Engine Optimizations": "Website Engineering",
+ "Project Management": "Project Management", "WEO": "Website Engineering",
+}
+MODUL_AT = {"Previous AI Awareness Cycles", "Building The Current AI Awareness Cycle", "Build-With-Me Workshops",
+            "Troubleshooting Your First AI System", "Strategic Marketing Bootcamp", "Writing for Influence",
+            "AI Workshops", "Everything Is Sales", "Archived Content"}
+
+def sadelestir(ad):
+    parcalar = [x.strip() for x in ad.split("·")]
+    if len(parcalar) == 3:
+        modul = parcalar[1]
+        if modul in MODUL_AT:
+            parcalar = [parcalar[0], parcalar[2]]
+        else:
+            parcalar[1] = MODUL_SADELES.get(modul, modul)
+    return " · ".join(parcalar)
+
+KIM = {i: sadelestir(a) for i, a in KIM.items()}
+SOZ = json.loads(SOZ_JSON)
+DAVRANIS = KIMJS.split("};", 2)[2]  # iki sözlükten sonraki IIFE (davranış aynen korunur)
+
+# TEK ÖLÇÜM KAYNAĞI: kur_ortak.olcum(). Kendi olc()'si kaldırıldı; üç sayfa (/ · /yatirimci ·
+# /robots) artık AYNI fonksiyondan basılıyor. Kapılar da oraya taşındı: bitmiş külliyat kart
+# sayısı kayıtla tutmazsa ve kurulu skill sayısı kayıtla tutmazsa üretici DURUR.
+import sys as _sys
+_sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from kur_ortak import OLCUM as O, mufredat_metni, css_kapisi
+
+KART = O["kart"]
+KART_BITEN = O["kart_biten"]
+KART_SUREN = O["kart_suren"]
+OLCUM_TR, OLCUM_EN, SAAT = O["tarih_tr_uzun"], O["tarih_en_uzun"], O["saat"]
+KULLANILAN = set()   # sayfada anılan skill yolları; sonda diskle karşılaştırılır
+
+EK_CSS = """
+.sayfa{padding-top:52px}
+.hero{padding-block:6px 26px}
+.hero h1{margin-bottom:14px}
+.hero .alt{font-size:17px;line-height:1.55;max-width:56ch}
+.aciklama{font-size:13.5px;color:var(--soluk);margin-top:14px;line-height:1.5}
+.rol{background:var(--kart);border-radius:22px;padding:16px 18px;box-shadow:var(--golge);margin-top:12px}
+.rol h3{font-family:var(--sans);font-size:16.5px;font-weight:600;margin-bottom:4px}
+.rol p{font-size:15.5px}
+.robot-bas{margin-top:6px}
+.robot-ad{font-family:var(--mono);font-size:13px;letter-spacing:.02em;color:var(--vurgu-metin);background:var(--vurgu-acik);border-radius:8px;padding:3px 9px;display:inline-block}
+.robot-is{font-family:var(--serif);font-size:clamp(18px,4.4vw,21px);line-height:1.45;font-weight:500;margin-top:10px}
+.sayac{font-size:13px;color:var(--soluk);margin-top:8px;font-variant-numeric:tabular-nums}
+.sistemler{margin-top:14px}
+.sistem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;padding:13px 0;border-top:1px solid var(--cizgi)}
+.sistem .ad{font-size:16px;font-weight:600;line-height:1.35;min-width:0}
+.sistem .not{grid-column:1/-1;font-size:14.5px;color:var(--soluk);line-height:1.5}
+.sistem .kaynak{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.durum{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:3px 7px;white-space:nowrap;justify-self:end}
+.durum.kurulu{color:var(--iyi);border:1px solid var(--iyi)}
+.durum.insa{color:var(--soluk);background:var(--cip)}
+.durum.yok{color:var(--soluk);background:transparent;border:1px dashed var(--cizgi)}
+.raf-bas{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.raf-bas .robot-ad{font-family:var(--mono);font-size:13px}
+.raf{margin-top:16px}
+.raf li{margin-bottom:10px}
+.raf .urun{font-weight:600}
+.durustluk{background:var(--vurgu-acik);border-radius:22px;padding:18px;margin-top:16px}
+.durustluk p{font-family:var(--serif);font-size:18px;line-height:1.45;font-weight:500}
+.durustluk p + p{margin-top:10px}
+.sifir{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:14px}
+.sifir div{min-width:96px}
+.sifir b{display:block;font-family:var(--serif);font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.sifir span{font-size:13.5px;color:var(--soluk)}
+.son{text-align:center;padding-block:34px 8px}
+.son .pill{width:100%;max-width:520px}
+.son .altyazi{font-size:14px;color:var(--soluk);margin-top:12px}
+.imza{font-size:13px;color:var(--soluk);text-align:center;margin-top:26px;line-height:1.6}
+.sss details,.itiraz details{border-top:1px solid var(--cizgi);padding:4px 0}
+.sss summary,.itiraz summary{list-style:none;cursor:pointer;padding:12px 0;font-weight:600;font-size:16.5px;display:flex;gap:10px;align-items:center}
+.sss summary::-webkit-details-marker,.itiraz summary::-webkit-details-marker{display:none}
+.sss summary::before,.itiraz summary::before{content:"+";color:var(--vurgu);font-weight:500;font-size:20px;width:18px;flex:none}
+.sss details[open] summary::before,.itiraz details[open] summary::before{content:"–"}
+.sss .cevap,.itiraz .cevap{padding:0 0 14px 28px;font-size:16px;line-height:1.6;display:grid;gap:6px}
+@media (max-width:420px){.sistem{grid-template-columns:minmax(0,1fr)}.durum{justify-self:start;margin-top:2px}}
+"""
+
+class M:
+    def __init__(self): self.tr = {}; self.en = {}; self.n = 0
+    def s(self, tr, en):
+        self.n += 1; k = "k%d" % self.n; self.tr[k] = tr; self.en[k] = en
+        return '<span data-i18n="%s">%s</span>' % (k, tr)
+m = M()
+
+def k(*ids):
+    for i in ids:
+        assert i in KIM, "sözlükte yok: " + i
+    return '<span class="kaynak">' + "".join('<code class="k">%s</code>' % i for i in ids) + "</span>"
+
+SISTEMLER = []   # (grup, ad_tr, skill_yolu|None, kurulu)
+GRUP = "?"
+
+def grup(ad):
+    """Bölüm başında çağrılır; sonraki sistem satırları bu gruba yazılır. HTML'e hiçbir şey eklemez."""
+    global GRUP
+    GRUP = ad
+    return ""
+
+def sistem(ad_tr, ad_en, not_tr, not_en, skill, ids):
+    """skill = `Robotlar/` altındaki yol ya da None. Kurulu olup olmadığını DİSK söyler."""
+    kurulu = False
+    if skill:
+        kurulu = skill in O["skiller"]
+        assert kurulu, "sayfada kurulu diye anılan skill diskte yok: " + skill
+        KULLANILAN.add(skill)
+    SISTEMLER.append((GRUP, ad_tr, skill, kurulu))
+    d = ('<span class="durum kurulu">' + m.s("kurulu", "installed") + "</span>") if kurulu else \
+        ('<span class="durum insa">' + m.s("inşa ediliyor", "being built") + "</span>")
+    return ('<div class="sistem"><div class="ad">' + m.s(ad_tr, ad_en) + "</div>" + d +
+            '<div class="not">' + m.s(not_tr, not_en) + "</div>" + k(*ids) + "</div>")
+
+# ————— içerik —————
+P = []
+P.append('<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>')
+P.append('<main class="sayfa">')
+P.append('<header class="ust giris"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'
+         '<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>')
+
+# hero
+P.append('<section class="hero">'
+  '<h1 class="giris">' + m.s("Recla’yı Recla’nın robotları kuruyor.", "Recla is being built by Recla’s own robots.") + "</h1>" + k("a0GjG6td", "XJUqWH34") +
+  '<p class="alt giris">' + m.s(
+     "Üç robot, iki üst rol. Aşağıdaki @@TOPLAM@@ sistemin her birinin yanında ya “kurulu” ya “inşa ediliyor” yazar; ikisi arasında bir şey yok. Her satırın geldiği dersin kimliği de yanında.",
+     "Three robots, two roles above them. Each of the @@TOPLAM@@ systems below says either “installed” or “being built”; there is nothing in between. Each line carries the ID of the lesson it came from.") + "</p>" + k("UlyZHxIs", "XJUqWH34") +
+  '<div class="sifir giris">'
+    '<div><b>@@KURULU@@</b><span>' + m.s("kurulu sistem", "installed systems") + "</span></div>"
+    '<div><b>@@ROBOT@@</b><span>' + m.s("robot", "robots") + "</span></div>"
+    '<div><b>' + str(KART) + '</b><span>' + m.s("ders kartı · " + mufredat_metni(), "lesson cards · " + mufredat_metni(True)) + "</span></div>"
+    '<div><b>0</b><span>' + m.s("müşteri sonucu", "client results") + "</span></div>"
+    '<div><b>' + str(sum(KART_SUREN.values())) + '</b><span>' + m.s("Business Mastery kartı, okuma sürüyor", "Business Mastery cards, still being read") + "</span></div>"
+  "</div>"
+  '<p class="aciklama giris">' + m.s(
+     "Bu sayıları robot " + OLCUM_TR + " günü diskten saydı; sayfayı da aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. Business Mastery kartları ayrı sayılıyor, çünkü o alanın okuması sürüyor. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız dersin kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod, o cümlenin geldiği dersin kimliği; üstüne gel, dersin adını gör.",
+     "The robot counted these numbers from disk on " + OLCUM_EN + " and printed the page from that same count. “Installed” means that system has a runnable file. Business Mastery cards are counted separately because that field is still being read. Installed rows tell you what they give you; the ones being built only state the lesson’s rule, because there is nothing to promise yet. The small code beside each sentence is the ID of the lesson it comes from; hover to see the lesson’s name.") + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
+  "</section>")
+
+# üst roller
+P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Üstteki iki rol", "The two roles above") + "</h2>"
+  '<div class="rol"><h3>Reader Claude</h3><p>' + m.s(
+     "Dersi okur ve kart çıkarır. O kartlardan çalışan sistem yazan da odur; robotların bildiği her şey onun elinden geçti.",
+     "It reads the lessons and turns them into cards. It is also the one that turns those cards into working systems, so everything the robots know passed through its hands.") + "</p>" + k("01M080C5", "lX9YlG3M") + "</div>"
+  '<div class="rol"><h3>' + m.s("Şef", "The conductor") + "</h3><p>" + m.s(
+     "İşi tek sonuçlu görevlere böler. Hangi robotun hangi dosyayı tuttuğunu bilir ve çıkan işi ayrı bir denetçiye kontrol ettirir. Hiçbir iş kendi kendini onaylamaz.",
+     "It splits work into single-outcome tasks. It knows which robot holds which file, and it has a separate auditor check the result. No work certifies itself.") + "</p>" + k("01M0YYWE", "a0GjG6td", "ormd8kWA") + "</div>"
+  "</section>")
+
+# run organized
+P.append('<section class="bolum"><div class="robot-bas"><h2 class="robot-ad">run organized</h2></div>'
+  '<p class="robot-is">' + m.s("Teşhis eder, teklifi kurar, düzeni tutar.", "Diagnoses, builds the offer, keeps order.") + "</p>" + k("y7Od6Ha0") +
+  '<p class="sayac">' + m.s("@@ORGANIZED-TR@@", "@@ORGANIZED-EN@@") + "</p>"
+  '<div class="sistemler">' + grup("organized") +
+  sistem("Teklif kurma", "Offer building",
+         "İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur. Çalıştırıldı, 43 sınamanın hepsi geçti.",
+         "The business’s own numbers turn into a single offer document. What you get and where your price came from sit on the same page. It has been run, and all 43 checks passed.",
+         "satis/skills/teklif", ("X6bW5BcZ", "rRE438X3", "XJUqWH34", "CaXfxjW8")) +
+  sistem("Karar görüşmesi", "Decision call",
+         "Robot görüşmeden önce soruları, rakamı ve itiraz karşılıklarını hazırlar. Görüşme bitince ne olduğunu ve neden olduğunu karneden okursun.",
+         "Before the call, the robot prepares the questions, the numbers and the answers to objections. When it ends, a scorecard tells you what happened and why.",
+         "satis/skills/karar-gorusmesi", ("ev343gwu", "RPM72U4M", "UXM1QkBn")) +
+  sistem("Görev fişi", "Task brief",
+         "Sana verilen söz baştan yazılıdır. Tek bir sonuç, bir de işin hangi ölçüte göre kabul edileceği.",
+         "The promise made to you is written down before anything starts. One outcome, plus the test the work has to pass.",
+         "organizasyon/skills/fis", ("bDTiubjH", "atNaOEp1")) +
+  sistem("İlerleme raporu", "Progress report",
+         "Her işin sonunda üç satır alırsın. Ne yapıldı, ne öğrenildi, sırada ne var.",
+         "At the end of every job you get three lines. What was done, what was learned, what comes next.",
+         "organizasyon/skills/rapor", ("IcFneFCE",)) +
+  sistem("Denetçi", "Auditor",
+         "İşi yapan robotun onayına kalmazsın. Ayrı bir denetçi çıkan işi sana verilen sözle karşılaştırır ve hükmünü yazar. Kusuru bulan robot onu düzeltmez.",
+         "You are not left with the builder’s own sign-off. A separate auditor compares the result against your promise and writes a verdict. The robot that finds a defect does not fix it.",
+         "organizasyon/skills/denetci", ("ormd8kWA",)) +
+  sistem("Pazar yürüyüşü", "Market walk",
+         "İki hatta beş kutu ve üç eşik var. Müşterinin farkındalığı pazarın olgunluğuyla karşılaştırılır. Henüz robotun elinde değil.",
+         "Two lanes hold five boxes and three thresholds. The customer’s awareness is set against the market’s sophistication. Not yet in the robot’s hands.",
+         None, ("I8Lbr9v6", "HShFAwmk", "c222SgTu", "zwJyUuIr", "RKa68Y2a", "O77lZXzD")) +
+  sistem("Önde giden rakip analizi", "Top player analysis",
+         "Parayla reklam veren rakip, işe yaradığının kanıtıdır; haritadaki ilk üç okunur ve ilke işletmeye tercüme edilir.",
+         "A competitor paying for ads is proof that something works; the top three on the map get read and the principle is translated to the business.",
+         None, ("zfp9ySbk", "n69uvLa0", "dO3z1G5V")) +
+  sistem("Para getiren iş süzgeci", "MONEY IN filter",
+         "Bir iş ancak trafik ya da dönüşüm getiriyorsa alınır. İyi bir ilk müşteri yedi soruyla ayıklanır.",
+         "A job is taken only if it brings traffic or conversion. A good first client is filtered out with seven questions.",
+         None, ("e5bkcnDJ", "TK8v52Wh")) +
+  sistem("İçeriden görüşme", "Insider interview",
+         "Robot altı bilgiyi ve zorunlu kıyas sorusunu hazırlar, görüşmeyi insan yapar.",
+         "The robot prepares six facts and the mandatory comparison question; a human runs the interview.",
+         None, ("XRBKfcUR", "QEE5jQzt")) +
+  "</div></section>")
+
+# run optimized
+P.append('<section class="bolum"><div class="robot-bas"><h2 class="robot-ad">run optimized</h2></div>'
+  '<p class="robot-is">' + m.s("Sayfayı, metni, reklamı, kurulumu dönüşüme ayarlar.", "Tunes the page, the copy, the ads and the setup for conversion.") + "</p>" + k("xcjCJlOG") +
+  '<p class="sayac">' + m.s("@@OPTIMIZED-TR@@", "@@OPTIMIZED-EN@@") + "</p>"
+  '<div class="sistemler">' + grup("optimized") +
+  sistem("Prototip sayfası", "Prototype page",
+         "Elinde anlatacak bir metin değil, gösterecek bir sayfa olur. İşletmen için tek sayfalık, tek düğmeli bir örnek. Dört sayfa üretildi, kapı kusur bulmadı.",
+         "What you hold is not a description but a page to show. A one-page, one-button example for your business. Four pages were produced, and the gate found no defects.",
+         "site/skills/prototip", ("VD3XtFoP", "DkbEFBDI", "LjQsq9C8", "GsM5Mjkk")) +
+  sistem("Site kurulumu", "Website setup",
+         "Sayfan yayına çıkmadan üç sınavdan geçer. Telefonda nasıl göründüğüne, ne kadar hızlı açıldığına ve formun gerçekten çalışıp çalışmadığına bakılır.",
+         "Your page passes three tests before it goes live. What gets checked is how it looks on a phone, how fast it opens, and whether the form really works.",
+         "kurulum/skills/site", ("nbjnnQSi", "BitpU5y9")) +
+  sistem("Yazma süreci", "Writing process",
+         "Sekiz hücrelik çerçeve. Modellenecek şey en eski yayında olan reklamdır: para hâlâ harcanıyorsa çalışıyordur.",
+         "An eight-cell frame. The thing to model is the oldest ad still running: if money is still going in, it works.",
+         None, ("Fmh06z0L", "HK7J3lxd", "fKqscbp8")) +
+  sistem("Meta reklam kurulumu", "Meta ads setup",
+         "Bütçen formülle çıkar ve kampanya ilk yedi gün rahat bırakılır. Erken müdahale ölçümü bozduğu için o hafta pazarlık konusu değil. Yayına, izlemenin çalıştığı görüldükten sonra geçersin. Robot reklamı kendi hesabından yürütür.",
+         "Your budget comes out of a formula and the campaign is left alone for the first seven days. Early meddling ruins the measurement, so that week is not up for negotiation. You go live once tracking is seen working. The robot runs the ads from its own account.",
+         "kurulum/skills/meta-ads", ("jIrinAUP",)) +
+  sistem("Google reklam kurulumu", "Google ads setup",
+         "Önce şehrindeki arama hacmi ölçülür. Eşiğin altındaysa bu kanal sana önerilmez. Üstündeyse bütçen tıklama maliyetinden çıkar ve ilk doksan gün veri satın alınır.",
+         "First the search volume in your city is measured. Below the threshold, this channel is not recommended to you. Above it, your budget comes out of click cost and the first ninety days buy data.",
+         "kurulum/skills/google-ads", ("jmTJB6AG",)) +
+  sistem("İşletme profili ve harita sıralaması", "Business profile and map ranking",
+         "Hedefin, “hizmet + şehir” aramasında harita listesinin ilk üçü. Yerine müşteri gelen işletmelerde işe yarar, elemeyi geçen sıraya girer.",
+         "Your target is the top three of the map listing for a “service + city” search. It works for businesses customers come to, and whoever passes the screening goes in the queue.",
+         "kurulum/skills/gmb-seo", ("kETG9fgX",)) +
+  sistem("Yapay zekâya kaynak olmak", "Becoming a source for AI",
+         "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın kaynak gösterebilmesi. Robot üçüncüsünü henüz yapamıyor.",
+         "Being discoverable and being answer-ready are different jobs; the third is an AI being able to cite the business. The robot cannot do the third one yet.",
+         None, ("biCkn4qo", "tgbi10vb")) +
+  sistem("Randevu, takvim ve ödeme", "Booking, calendar and payments",
+         "Randevu sayfası, hatırlatma akışı ve ödeme bağlantısı. Anahtarlar işletmenin kendi hesabında kalır.",
+         "The booking page, the reminder flow and the payment link. The keys stay in the business’s own account.",
+         None, ("Buqhb2Ij", "A7xKdtVS", "vi8KIeQK", "jUr8cr0P")) +
+  sistem("E-posta düzeni", "Email setup",
+         "Karşılama dizisi ve teslim edilebilirlik. Tek tıkla çıkma bağlantısı her mektupta bulunur.",
+         "The welcome sequence and deliverability. A one-click unsubscribe link appears in every message.",
+         None, ("eYc0AuQE", "JlVREmr7")) +
+  sistem("Site taşıma ve ölçüm", "Migration and measurement",
+         "Adres değişince trafiğin ölmemesi için yönlendirme haritası çıkarılır.",
+         "When addresses change, a redirect map is drawn so the traffic survives.",
+         None, ("tmGQWDH0", "DruFs8PM")) +
+  "</div></section>")
+
+# run systemized
+P.append('<section class="bolum"><div class="robot-bas"><h2 class="robot-ad">run systemized</h2></div>'
+  '<p class="robot-is">' + m.s("Müşteri bulur, ulaşır, kapatır, tekrar ettirir.", "Finds clients, reaches them, closes, and makes it repeat.") + "</p>" + k("HodNXn88") +
+  '<p class="sayac">' + m.s("@@SYSTEMIZED-TR@@", "@@SYSTEMIZED-EN@@") + "</p>"
+  '<div class="sistemler">' + grup("systemized") +
+  sistem("Lead makinesi", "Lead machine",
+         "Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir. Gönderme işi başka sistemde.",
+         "You name a niche and a city, and back comes a list of decision makers with verified addresses. Sending is a different system’s job.",
+         "musteri-bulma/skills/lead-makinesi", ("bnMfjCpP", "XiV0bImT", "nlun6CvF", "pxc0C958", "hyPcJJpW", "HodNXn88")) +
+  sistem("Ulaşma motoru", "Outreach engine",
+         "Elindeki ritim on dört gün sürer ve dört e-posta iskeletiyle gelir. Her yol üç çıkıştan birine gider: ilerler, durur ya da kapanır. Türkiye’nin izin kuralları ayrı bir kapıdan geçer.",
+         "The rhythm you get runs fourteen days and arrives with four email skeletons. Every path ends in one of three exits: it advances, it stops, or it closes. Türkiye’s consent rules go through a separate gate.",
+         "musteri-bulma/skills/outreach", ("reNTvFS0", "NYO8E9eD", "WeGOs99b", "NxPwYXua", "s3Wbjw78", "JyW8M2wX")) +
+  sistem("Konu satırı ve metin denetimi", "Subject line and copy check",
+         "Açılmayan e-postanın içeriği önemsizdir.",
+         "The body of an unopened email does not matter.",
+         None, ("djbTXA5U", "hvcj0D2C")) +
+  sistem("Gelen arama ajanı", "Inbound call agent",
+         "Yalnız gelen ve sıcak aramalar için; soğuk aramayı insan yapar.",
+         "For inbound and warm calls only; cold calling stays with a human.",
+         None, ("rZvcYx40", "qfuuvKcC", "rIteXPSs")) +
+  sistem("Görüşme sonrası takip", "Post-call follow-through",
+         "Dönüş beş dakika içinde yapılır. Özet aynı gün yazılır ve taahhüt küçük basamaklarla büyür.",
+         "The callback happens within five minutes. The recap goes out the same day, and commitment grows in small steps.",
+         None, ("waxH48FI", "UXM1QkBn", "kzmbhxdm")) +
+  sistem("Müşteriyi tutma ve büyütme", "Keeping and growing the client",
+         "İlk iş bittikten sonrası baştan bellidir: ilişki ya beslenir ya kapanışa gider.",
+         "What comes after the first job is settled up front: the relationship is either nurtured or taken to a close.",
+         None, ("vnigEOnG", "jnEoe8Hn", "xStRR0oy")) +
+  "</div></section>")
+
+# raf
+RAF = [
+ ("Tedarikçi risk taraması", "Vendor risk screening", "qfoPeG62"),
+ ("Trend panosu", "Trends dashboard", "XXNjhRAM"),
+ ("Sesten faturaya", "Voice to invoice", "UPb4iIxy"),
+ ("Site hızı izleme", "Site speed monitoring", "QVxNjMuR"),
+ ("Sayfa denetleyici", "Page inspector", "YctmS3iZ"),
+ ("İlan platformu", "Listing platform", "K4guyxQH"),
+ ("Müşteri profilleme", "Customer profiling", "I85R6hkK"),
+ ("E-ticaret kurulumu", "E-commerce build", "M6IkHr49"),
+ ("Lojistik panosu ve sürücü uygulaması", "Logistics dashboard and driver app", "sfPMDbIt"),
+ ("Sözleşme tuzağı denetimi", "Contract trap review", "01KZRKNR8F"),
+ ("Üç sesli ajan", "Three voice agents", "lA9VGaNT"),
+ ("Özel ulaşma aracı", "Custom outreach tool", "iJAXvjbZ"),
+ ("Otomatik ulaşma makinesi", "Automated outreach machine", "B8AaLbl6"),
+ ("Kendi işini kovalayan ajan", "An agent that chases its own work", "F0P3yCiK"),
+]
+raf_html = "".join('<li><span class="urun">' + m.s(a, b) + "</span> " + k(i) + "</li>" for a, b, i in RAF)
+P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Rafın geri kalanı", "The rest of the shelf") + "</h2>"
+  '<div class="raf-bas"><h3 class="robot-ad">building by Recla’s robots</h3>'
+  '<span class="durum yok">' + m.s("başlanmadı", "not started") + '</span></div>'
+  '<p class="duz" style="margin-top:8px">' + m.s(
+     "Derslerin öğrettiği on dört satılabilir ürün daha var. Hiçbiri canlı müşteri sonucu olmadan “vaka” diye anlatılmaz; hepsi ders sistemi olarak durur.",
+     "There are fourteen more sellable products the lessons teach. None of them is presented as a “case” without a live client result; they stand as lesson systems.") + "</p>" + k("XJUqWH34") +
+  '<details class="tik"><summary>' + m.s("On dört ürün", "The fourteen products") +
+  '<span class="rozet">' + m.s("hiçbiri başlamadı", "none started") + "</span></summary>"
+  '<div class="ic"><ul class="raf">' + raf_html + "</ul></div></details></section>")
+
+# dürüstlük
+P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Söylemediğimiz şey yok", "Nothing left unsaid") + "</h2>"
+  '<div class="durustluk">'
+  "<p>" + m.s("Bugüne kadar hiçbir müşteriye sonuç üretmedik. Kurulu @@KURULU-YAZI-TR@@ sistemin kanıtı, Recla’nın kendi işinde çalışmış olmaları; bu bir vekil kanıttır, müşteri sonucu değildir.",
+              "We have produced results for no client yet. The proof for the @@KURULU-YAZI-EN@@ installed systems is that they ran on Recla’s own work; that is a proxy, not a client result.") + "</p>"
+  "<p>" + m.s("Acemi değiliz, erkeniz. Aradaki farkı sayfanın kendisi gösteriyor: yukarıdaki her satırın yanında hangi dersten geldiği yazıyor.",
+              "We are not beginners, we are early. The page itself shows the difference: every line above says which lesson it came from.") + "</p>"
+  "</div>" + k("UlyZHxIs", "XJUqWH34") +
+  '<p class="aciklama">' + m.s(
+     "Bu sayfayı bir robot üretti. Sayıları diskten kendisi saydı ve satırları yazdı; sonra ayrı bir denetçi robot çıkan işi fişiyle karşılaştırdı. Her işin fişi ve denetçi raporu yapım günlüğünde duruyor. Günlük şimdilik dışarı açık olmadığı için buradan bağlantı vermiyoruz.",
+     "A robot produced this page. It counted the numbers from disk itself and wrote the rows; then a separate auditor robot compared the result against the brief. Every brief and audit report is kept in the build log. The log is not public yet, so we are not linking to it from here.") + " " + k("ormd8kWA", "IcFneFCE") + "</p>" +
+  '<p class="aciklama">' + m.s(
+     "Sistemlerin kurulma sırası da bize ait değil: önce teklif, sonra karar görüşmesi, sonra ulaşma. Derslerin üç ayrı yerde verdiği sıra bu.",
+     "Even the order in which systems get built is not ours: offer first, then the decision call, then outreach. That is the order the lessons give in three separate places.") + " " + k("n59XOLgp", "jwarKBxg", "qSMgFypg") + "</p>"
+  "</section>")
+
+# SSS — sayfaya gelenin gerçekten sorduğu dört soru (satır 2) + FAQPage kaynağı (satır 13)
+SSS = [
+ ("Bu sistemleri kim kurdu?", "Who built these systems?",
+  "Reader Claude dersi okur ve karta çevirir. Sistemi üç robot kurar. Şef işi tek sonuçlu görevlere bölüp her birini ayrı bir denetçiye kontrol ettirir. İnsanın yaptığı tek şey onay vermek.",
+  "Reader Claude reads the lessons and turns them into cards. The three robots build the systems. The conductor splits the work into single-outcome tasks and has a separate auditor check each one. The only thing a human does is approve.",
+  ("01M080C5", "ormd8kWA")),
+ ("“Kurulu” tam olarak ne demek?", "What exactly does “installed” mean?",
+  "O sistemin çalıştırılabilir bir dosyası var demek. Sayfadaki sayıları robot diskten sayar; kurulu satır sayısı diskteki dosya sayısına eşit değilse sayfa basılmaz, üretici durur.",
+  "It means that system has a runnable file. The robot counts the numbers on this page from disk; if the number of installed rows does not equal the number of files on disk, the page is not printed and the generator stops.",
+  ("lX9YlG3M",)),
+ ("Müşteri sonucu neden sıfır?", "Why are client results zero?",
+  "Çünkü bu sistemler henüz hiçbir müşteriye teslim edilmedi. Elimizdeki kanıt vekil kanıt: sistemler Recla’nın kendi işinde çalıştı. Vekil kanıt kabul edilir, yalan hiçbir koşulda edilmez.",
+  "Because these systems have not been delivered to any client yet. What we have is proxy evidence: the systems ran on Recla’s own work. A proxy is acceptable; a lie is not.",
+  ("XJUqWH34", "UlyZHxIs")),
+ ("Beni robot mu arayacak?", "Will a robot call me?",
+  "Hayır. Teşhisi robot hazırlar, görüşmeyi insan yapar. Sesli ajan yalnız gelen ve sıcak aramalarda çalışır; soğuk arama robot işi değil.",
+  "No. The robot prepares the diagnosis; a human runs the call. The voice agent works on inbound and warm calls only; cold calling is not a robot’s job.",
+  ("rIteXPSs", "qfuuvKcC")),
+]
+sss_html = "".join(
+  "<details><summary>" + m.s(q_tr, q_en) + "</summary><div class=\"cevap\">" + m.s(c_tr, c_en) + " " + k(*ids) + "</div></details>"
+  for q_tr, q_en, c_tr, c_en, ids in SSS)
+P.append('<section class="bolum sss"><h2 class="gozetim">' + m.s("Sık sorulanlar", "Frequently asked") + "</h2>" + sss_html + "</section>")
+
+# CTA
+P.append('<section class="son">'
+  '<a class="pill" href="/#teshis-formu">' + m.s("On beş dakikalık teşhis", "The fifteen-minute diagnosis") + "</a>"
+  '<p class="altyazi">' + m.s(
+     "Ad, telefon ve işletme adı yeter. Teşhisi yukarıdaki robotlar hazırlar, görüşmeyi insan yapar. Beş dakika içinde dönülür.",
+     "Your name, phone and business name are enough. The robots above prepare the diagnosis; a human runs the call. You are called back within five minutes.") + " " + k("qfuuvKcC", "UXM1QkBn") + "</p></section>")
+
+P.append('<p class="imza">' + m.s(
+   "Bu sayfadaki sayılar, sayılan dosyaların " + OLCUM_TR + " saat " + SAAT + " durumunu gösterir. Robotlar sistem ekledikçe sayfa yeniden sayılarak basılır.",
+   "The numbers on this page show the state of the counted files as of " + OLCUM_EN + ", " + SAAT + ". As the robots add systems, the page is counted again and reprinted.") + "</p>")
+P.append("</main>")
+
+TOGGLE = """
+(function(){
+  var TR=__TR__, EN=__EN__;
+  function uygula(l){ var d=l==="en"?EN:TR;
+    document.querySelectorAll("[data-i18n]").forEach(function(e){ var kk=e.getAttribute("data-i18n"); if(d[kk]!=null) e.innerHTML=d[kk]; });
+    document.documentElement.lang=l;
+    document.querySelectorAll("[data-dil]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-dil")===l?"true":"false"); });
+    try{ localStorage.setItem("rc-dil",l); }catch(e){}
+  }
+  var l="tr"; try{ l=localStorage.getItem("rc-dil")||"tr"; }catch(e){}
+  document.documentElement.lang="tr"; if(l==="en") uygula("en");
+  document.querySelectorAll("[data-dil]").forEach(function(b){ b.addEventListener("click",function(){ uygula(b.getAttribute("data-dil")); }); });
+})();
+"""
+
+BASLIK = "Recla’nın kadrosu"
+DESC = ("Recla’yı kuran üç robot ve sistemleri. Hangisinin kurulu hangisinin inşa halinde olduğu yazılı ve "
+        "her satır geldiği dersin kimliğini taşıyor. Müşteri sonucu henüz yok.")
+head = ('<!doctype html><html lang="tr"><head><meta charset="utf-8">'
+  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+  '<link rel="canonical" href="https://recla.app/robots"><meta name="robots" content="index,follow">'
+  '<meta property="og:type" content="website"><meta property="og:url" content="https://recla.app/robots">'
+  '<meta property="og:title" content="' + BASLIK + ' · Recla"><meta property="og:description" content="' + DESC + '">'
+  '<meta property="og:image" content="https://recla.app/public/og-cover.png"><meta name="twitter:card" content="summary_large_image">'
+  '<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">'
+  '<meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">'
+  '<link rel="icon" type="image/svg+xml" href="/icon.svg">'
+  '<style>:root{color-scheme:light dark}html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n'
+  "<title>" + BASLIK + " · Recla</title>\n"
+  '<meta name="description" content="' + DESC + '">\n'
+  "<style>\n" + CSS + EK_CSS + "</style></head><body>\n")
+
+def jsonld():
+    org = {"@context": "https://schema.org", "@type": "Organization", "name": "Recla",
+           "url": "https://recla.app/", "logo": "https://recla.app/icon.svg",
+           "description": DESC, "email": "hello@recla.app", "areaServed": "TR"}
+    sayfa = {"@context": "https://schema.org", "@type": "WebPage", "name": BASLIK,
+             "url": "https://recla.app/robots", "description": DESC, "inLanguage": ["tr", "en"],
+             "isPartOf": {"@type": "WebSite", "name": "Recla", "url": "https://recla.app/"},
+             "dateModified": "%04d-%02d-%02d" % (__import__("datetime").date.today().timetuple()[:3])}
+    sss = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q_tr,
+         "acceptedAnswer": {"@type": "Answer", "text": c_tr}} for q_tr, q_en, c_tr, c_en, ids in SSS]}
+    hizmet = {"@context": "https://schema.org", "@type": "Service",
+              "name": "On beş dakikalık müşteri kaçağı teşhisi",
+              "serviceType": "Pazarlama teşhisi", "provider": {"@type": "Organization", "name": "Recla"},
+              "areaServed": "TR", "url": "https://recla.app/#teshis-formu",
+              "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY",
+                         "description": "Teşhis ücretsizdir; kurulum ayrı fiyatlanır."}}
+    return "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False) + "</script>\n"
+                   for x in (org, sayfa, sss, hizmet))
+
+kuyruk = (jsonld() + "<script>\nwindow.RC_KIMLIK = " + json.dumps(KIM, ensure_ascii=False) + ";\n"
+          "window.RC_SOZ = " + json.dumps(SOZ, ensure_ascii=False) + ";\n" + DAVRANIS + "\n</script>\n"
+          "<script>\n" + TOGGLE.replace("__TR__", json.dumps(m.tr, ensure_ascii=False)).replace("__EN__", json.dumps(m.en, ensure_ascii=False)) + "\n</script>\n")
+
+YAZI_TR = {1:"bir",2:"iki",3:"üç",4:"dört",5:"beş",6:"altı",7:"yedi",8:"sekiz",9:"dokuz",10:"on",
+           11:"on bir",12:"on iki",13:"on üç",14:"on dört",15:"on beş",16:"on altı"}
+YAZI_EN = {1:"one",2:"two",3:"three",4:"four",5:"five",6:"six",7:"seven",8:"eight",9:"nine",10:"ten",
+           11:"eleven",12:"twelve",13:"thirteen",14:"fourteen",15:"fifteen",16:"sixteen"}
+SAY = {"kurulu": sum(1 for g, a, sk, k in SISTEMLER if k), "toplam": len(SISTEMLER)}
+for g in ("organized", "optimized", "systemized"):
+    satirlar = [x for x in SISTEMLER if x[0] == g]
+    SAY[g] = (sum(1 for x in satirlar if x[3]), len(satirlar))
+
+# KAPI 1: sayfada anılan skill kümesi ile diskteki küme birebir olmalı (08:06 tuzağı bir daha olmasın)
+fazla = O["skiller"] - KULLANILAN
+assert not fazla, "diskte kurulu skill var ama sayfada satırı yok: " + ", ".join(sorted(fazla))
+# KAPI 2: kurulu satır sayısı = diskteki skill sayısı
+assert SAY["kurulu"] == len(O["skiller"]), "kurulu satır %d ≠ diskteki skill %d" % (SAY["kurulu"], len(O["skiller"]))
+# KAPI 3: grup sayaçları toplamı genel toplamı vermeli
+assert sum(SAY[g][1] for g in ("organized", "optimized", "systemized")) == SAY["toplam"]
+assert sum(SAY[g][0] for g in ("organized", "optimized", "systemized")) == SAY["kurulu"]
+
+doc = head + "\n".join(P) + "\n" + kuyruk + "</body></html>\n"
+YER = {
+  "@@KURULU@@": str(SAY["kurulu"]),
+  "@@KURULU-YAZI-TR@@": YAZI_TR[SAY["kurulu"]],
+  "@@KURULU-YAZI-EN@@": YAZI_EN[SAY["kurulu"]],
+  "@@ROBOT@@": str(len({g for g, a, sk, kk in SISTEMLER})),
+  "@@TOPLAM@@": str(SAY["toplam"]),
+}
+for g, etiket in (("organized", "ORGANIZED"), ("optimized", "OPTIMIZED"), ("systemized", "SYSTEMIZED")):
+    k, t = SAY[g]
+    YER["@@%s-TR@@" % etiket] = "%d sistemden %s kurulu" % (t, {1: "1’i", 2: "2’si", 3: "3’ü", 4: "4’ü", 5: "5’i", 6: "6’sı", 7: "7’si", 8: "8’i", 9: "9’u", 10: "10’u"}[k])
+    YER["@@%s-EN@@" % etiket] = "%d of %d systems installed" % (k, t)
+for a, b in YER.items():
+    doc = doc.replace(a, b)
+assert "@@" not in doc, "doldurulmamış yer tutucu kaldı"
+css_kapisi(doc, "robots.html")
+CIKTI.write_text(doc, encoding="utf-8")
+
+sizinti = re.findall(r"TRW|The Real World|Real World|kamp[üu]s|Dojo|puzzle|cheatsheet", doc, re.I)
+print("robots.html: %d karakter · ders kimliği %d · i18n %d · sızıntı %d · em dash %d" %
+      (len(doc), len(re.findall(r'<code class="k">', doc)), len(re.findall(r'data-i18n=', doc)), len(sizinti), doc.count("—")))
+if sizinti: print("SIZINTI:", set(sizinti))

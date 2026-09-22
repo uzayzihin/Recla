@@ -1,0 +1,203 @@
+# Kullanıcı sayfası — metin v3 (SUNUM-kullanici-v3.md) + kurulum robotu D1–D7 + iki dil
+from kur_ortak import *
+
+FORM_CSS = """
+.teshis{background:var(--kart);border-radius:28px;padding:20px;box-shadow:var(--golge);margin-top:22px}
+.teshis label{font-size:13px;color:var(--soluk)}
+.teshis input[aria-invalid="true"]{outline:2px solid var(--kotu);border-color:transparent}
+.teshis .bal{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0}
+.teshis .kvkk{margin-top:2px}
+.teshis .kutu{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--soluk);cursor:pointer}
+.teshis .kutu input{width:18px;height:18px;margin:3px 0 0;flex:none;accent-color:var(--vurgu)}
+.teshis button.pill{width:100%;margin-top:6px}
+.teshis .durum{font-size:14px;min-height:18px;color:var(--soluk)}
+.teshis .durum.hata{color:var(--kotu)}
+.teshis small{font-size:14px;color:var(--soluk);display:block}
+.onay{background:var(--kart);border-radius:28px;padding:22px;box-shadow:var(--golge);margin-top:22px;display:grid;gap:12px;outline:2px solid var(--vurgu)}
+.onay p{font-size:16.5px;line-height:1.55}
+.onay .pill{margin-top:4px}
+:root{--kotu:#B3261E}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--kotu:#F28B82} }
+:root[data-theme="dark"]{--kotu:#F28B82}
+"""
+def teshis_formu(m,S,cta_tr,cta_en,takvim=""):
+    return ('<form class="form teshis giris" id="teshis-formu" data-teshis novalidate>'
+      '<label for="t-ad">'+S("Adın","Your name")+'</label><input id="t-ad" name="ad" type="text" required autocomplete="name" maxlength="80" enterkeyhint="next">'
+      '<label for="t-tel">'+S("Telefonun","Your phone")+'</label><input id="t-tel" name="telefon" type="tel" required autocomplete="tel" inputmode="tel" maxlength="24" placeholder="05xx xxx xx xx" enterkeyhint="next">'
+      '<label for="t-is">'+S("İşletmenin adı","Your business name")+'</label><input id="t-is" name="isletme" type="text" required autocomplete="organization" maxlength="120" enterkeyhint="next">'
+      '<label for="t-ep">'+S("E-posta (isteğe bağlı)","Email (optional)")+'</label><input id="t-ep" name="eposta" type="email" autocomplete="email" inputmode="email" maxlength="120" enterkeyhint="send">'
+      '<div class="bal" aria-hidden="true"><label for="t-web">Web</label><input id="t-web" name="web" type="text" tabindex="-1" autocomplete="off"></div>'
+      '<p class="aciklama kvkk">'+S("Ad, telefon ve işletme adın yalnız bu teşhis görüşmesi için işlenir; üçüncü kişiye satılmaz.","Your name, phone and business name are processed only for this diagnosis call; nothing is sold to third parties.")+' <a href="/kvkk">'+S("KVKK aydınlatma metni","Privacy notice (KVKK)")+'</a></p>'
+      '<label class="kutu"><input type="checkbox" name="iys_eposta" value="1"><span>'+S("Teşhis dışında Recla'dan e-postayla haber almak istiyorum. İsteğe bağlı; her e-postada tek tıkla çıkış var.","I'd also like to hear from Recla by email. Optional; every email has a one-click unsubscribe.")+'</span></label>'
+      '<button class="pill" type="submit" data-gonder>'+S(cta_tr,cta_en)+'</button>'
+      '<div class="durum" data-durum role="status" aria-live="polite"></div>'
+      '<small>'+S("Beş dakika içinde bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.","You get one call within five minutes; if there's no answer, one reminder the same day, then it stops.")+' '+k("CS Triage §3","JyW8M2wX")+'</small>'
+      '</form>'
+      '<div class="onay" data-onay hidden data-takvim="'+takvim+'"><p class="gorunen" data-onay-1></p><p data-onay-2></p><p data-onay-3></p><p class="aciklama" data-onay-4></p></div>')
+
+FORM_JS = r"""(function(){
+  var f=document.querySelector("[data-teshis]"); if(!f) return;
+  var onay=document.querySelector("[data-onay]"), durum=f.querySelector("[data-durum]"), btn=f.querySelector("[data-gonder]"), altCubuk=document.querySelector("[data-alt-cubuk]");
+  var T={
+    tr:{gonder:"Gönderiliyor…", eksik:"Üç alan gerekli: ad, telefon, işletme adı.", tel:"Telefon numarası eksik görünüyor; en az on rakam gerekir.", eposta:"E-posta adresi bu haliyle geçersiz.", kutu:"E-postayla haber almak için e-posta adresi gerekir; adres yoksa kutu boş sayılır.",
+        hata:'Gönderilemedi. Bir daha dene ya da ara: <a class="tel" href="tel:+905352072606">0535 207 26 06</a>',
+        o1:"Alındı, <b>{ad}</b>. <b>{is}</b> için teşhis sırasına girdin.", o2:"Beş dakika içinde <b>{tel}</b> numarasından aranacaksın.",
+        o3a:'Şimdi konuşamıyorsan kendine saat seç: <a class="pill cerceve" href="{takvim}" target="_blank" rel="noopener">15 dakikalık teşhis saati seç</a>', o3b:"Şimdi konuşamıyorsan aramada söyle; saat birlikte seçilir.",
+        o4:"Aramadan önce {is} adına açık kaynaklardan bakılır; görüşmede ne bulunduğu konuşulur."},
+    en:{gonder:"Sending…", eksik:"Three fields are required: name, phone, business name.", tel:"The phone number looks incomplete; at least ten digits are needed.", eposta:"That email address doesn't look valid.", kutu:"To hear from us by email, an email address is needed; without one the box counts as unticked.",
+        hata:'Couldn’t send. Try again or call: <a class="tel" href="tel:+905352072606">+90 535 207 26 06</a>',
+        o1:"Received, <b>{ad}</b>. <b>{is}</b> is in the diagnosis queue.", o2:"You’ll get a call at <b>{tel}</b> within five minutes.",
+        o3a:'Can’t talk right now? Pick a time: <a class="pill cerceve" href="{takvim}" target="_blank" rel="noopener">Choose a 15-minute diagnosis slot</a>', o3b:"Can’t talk right now? Say so on the call; we’ll pick a time together.",
+        o4:"Before the call, {is} is looked up in public sources; what was found is discussed on the call."}
+  };
+  function dil(){ return document.documentElement.lang==="en"?"en":"tr"; }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  function doldur(t,v){ return t.replace(/\{ad\}/g,esc(v.ad)).replace(/\{is\}/g,esc(v.isletme)).replace(/\{tel\}/g,esc(v.telefonGoster)).replace(/\{takvim\}/g,esc(v.takvim)); }
+  var son=null;
+  function onayYaz(){ if(!son) return; var d=T[dil()];
+    onay.querySelector("[data-onay-1]").innerHTML=doldur(d.o1,son); onay.querySelector("[data-onay-2]").innerHTML=doldur(d.o2,son);
+    onay.querySelector("[data-onay-3]").innerHTML=doldur(son.takvim?d.o3a:d.o3b,son); onay.querySelector("[data-onay-4]").innerHTML=doldur(d.o4,son); }
+  window.RC_CANLI_YENILE=onayYaz;
+  var TEL=/^\+\d{10,15}$/, EP=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  function telNorm(t){ var x=String(t||"").replace(/[^\d+]/g,""); if(x.indexOf("00")===0) x="+"+x.slice(2); if(/^0\d{10}$/.test(x)) x="+90"+x.slice(1); else if(/^5\d{9}$/.test(x)) x="+90"+x; else if(/^90\d{10}$/.test(x)) x="+"+x; return x; }
+  function telGoster(x){ return /^\+90\d{10}$/.test(x) ? "0"+x.slice(3,6)+" "+x.slice(6,9)+" "+x.slice(9,11)+" "+x.slice(11,13) : x; }
+  function isaretle(el,kotu){ el.setAttribute("aria-invalid",kotu?"true":"false"); }
+  function mesaj(html,hata){ durum.innerHTML=html||""; durum.classList.toggle("hata",!!hata); }
+  f.addEventListener("submit",function(e){ e.preventDefault();
+    var d=T[dil()], ad=f.ad.value.trim(), tel=telNorm(f.telefon.value), is=f.isletme.value.trim(), ep=f.eposta.value.trim().toLowerCase(), kutu=f.iys_eposta.checked;
+    isaretle(f.ad,ad.length<2); isaretle(f.isletme,is.length<2); isaretle(f.telefon,!TEL.test(tel)); isaretle(f.eposta,!!ep&&!EP.test(ep));
+    if(ad.length<2||is.length<2){ mesaj(d.eksik,true); (ad.length<2?f.ad:f.isletme).focus(); return; }
+    if(!TEL.test(tel)){ mesaj(d.tel,true); f.telefon.focus(); return; }
+    if(ep&&!EP.test(ep)){ mesaj(d.eposta,true); f.eposta.focus(); return; }
+    var veri={ad:ad,telefon:tel,isletme:is,eposta:ep||null,iys_eposta:!!(kutu&&ep),dil:dil(),web:f.web.value,kaynak:location.href.split("#")[0]};
+    btn.disabled=true; mesaj(d.gonder,false);
+    var ac=("AbortController" in window)?new AbortController():null; var zam=ac?setTimeout(function(){ ac.abort(); },15000):null;
+    fetch("/api/teshis",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(veri),signal:ac?ac.signal:undefined})
+      .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+      .then(function(j){ if(!j||j.success!==true) throw new Error("success yok");
+        son={ad:ad,isletme:is,telefonGoster:telGoster(tel),takvim:onay.getAttribute("data-takvim")||""};
+        onayYaz(); f.hidden=true; onay.hidden=false; if(altCubuk){ altCubuk.hidden=true; altCubuk.setAttribute("data-kapali","1"); }
+        onay.setAttribute("tabindex","-1"); onay.scrollIntoView({block:"start",behavior:"smooth"}); onay.focus({preventScroll:true}); })
+      .catch(function(){ mesaj(d.hata,true); })
+      .then(function(){ if(zam) clearTimeout(zam); if(!son) btn.disabled=false; });
+  });
+  f.iys_eposta.addEventListener("change",function(){ var d=T[dil()]; if(f.iys_eposta.checked&&!f.eposta.value.trim()) mesaj(d.kutu,false); else if(durum.textContent===T.tr.kutu||durum.textContent===T.en.kutu) mesaj("",false); });
+})();"""
+SON_METIN=None
+def kullanici(FORM_URL="https://recla.app/teshis",form_ici=False,takvim=""):
+    m=Metin(); S=m.s
+    def R(tr,en,olcum=False): return rozet(m,tr,en,olcum)
+    cta_tr="On beş dakikalık müşteri kaçağı teşhisini al"; cta_en="Get the fifteen-minute customer-leak diagnosis"
+    h=kafa("Recla Müşteri Kaçağı Teşhisi","Recla: işletmen için parayı getiren tek projeyi seçip kuran üç robot. On beş dakikalık ücretsiz teşhis.",KONUM_CSS)
+    b=[dil_ui(),'<main class="sayfa">',ust(m)]
+    b.append('<section class="hero"><h1 class="giris">'+S("Müşteri gelmiyor. Sorun reklamda değil, reklamdan sonrasında.","Customers aren't coming. The problem isn't the ad. It's what happens after the ad.")+' '+k("jn2JStve","H8bobrFE","D3O2L41m")+'</h1>'
+      '<p class="alt giris">'+S("%d dersi karta döküp %d sistemi kurduk. İşletmende parayı getiren tek projeyi seçip kuruyoruz."%(OLCUM["kart"],OLCUM["skill"]),"We turned %d lessons into cards and built %d systems. We pick the one project that brings your business money, and we build it."%(OLCUM["kart"],OLCUM["skill"]))+' '+k("e5bkcnDJ","dwFJ4cP7","X6bW5BcZ")+' '+R("ölçüldü: 511 ders · %d sistem"%OLCUM["skill"] if OLCUM["olculdu"] else "ölçüldü: 511 ders","measured: 511 lessons · %d systems"%OLCUM["skill"] if OLCUM["olculdu"] else "measured: 511 lessons",True)+'</p>'
+      '<div class="serit giris"><span><b>%d</b> '%OLCUM["kart"]+S("ders","lessons")+' <span class="mufredat" title="'+mufredat_metni()+'">'+S(mufredat_metni(),mufredat_metni(True))+'</span></span>'
+      +('<span><b>%d</b> '%OLCUM["skill"]+S("kurulu sistem (%s)"%OLCUM["tarih"],"built systems (%s)"%OLCUM["tarih_en"])+'</span>' if OLCUM["olculdu"] else '')
+      +'<span><b>%d</b> '%OLCUM["robot"]+S("robot","robots")+'</span></div>'
+      +(teshis_formu(m,S,cta_tr,cta_en,takvim) if form_ici else
+      '<div class="eylem giris"><a class="pill" href="'+FORM_URL+'">'+S(cta_tr,cta_en)+'</a>'
+      '<small>'+S("Ad, telefon, işletme adı. Üç alan; başkası sorulmaz.","Name, phone, business name. Three fields; nothing else is asked.")+' '+k("O77lZXzD","BqtrxpjV","CS Website")+'</small>'
+      '<small>'+S("Beş dakika içinde bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.","You get one call within five minutes; if there's no answer, one reminder the same day, then it stops.")+' '+k("CS Triage §3","JyW8M2wX")+'</small></div>')
+      +'<div class="konum giris">'
+      '<p class="satir">'+S("Recla kurar <span class=\"ayrac\">·</span> Recla arama sıralamasını ayarlar <span class=\"ayrac\">·</span> Recla yükselen yıldıza taşır","Recla builds it <span class=\"ayrac\">·</span> Recla ranks it <span class=\"ayrac\">·</span> Recla powers it to the rising star")+'</p>'
+      '<p class="not">'+S("Adı konmuş tek yol: kaçağı bul, tek projeyi kur, beş dakikada ara. İşletmeler \u201cyapay zekâ istiyoruz\u201d demez; \u201cdaha iyi bir site lazım\u201d der. Hızlı pazarda yetenek değil tutarlılık kazanır.","One named path: find the leak, build the one project, call within five minutes. Businesses don\u2019t say they need AI; they say they need a better website. In fast markets, consistency wins, not talent.")+' '+k("c222SgTu","fsOHWDD4","HtOZxJJZ","zqLg8vtp")+'</p>'
+      '<p class="not">'+S("Yükselen yıldız acemi değil, sadece erken: müşteri sonucu henüz sıfır, ve bu sayfada her cümlenin kaynağı yazılı.","A rising star isn\u2019t a beginner, just early: client results are still zero, and on this page every sentence has its source written down.")+' '+k("UlyZHxIs","SJ9l98kf","XJUqWH34")+'</p></div>'
+      +legend(m)+'</section>')
+    b.append('<section class="bolum"><h2 class="gozetim">'+S("Dert","The problem")+'</h2>'
+      '<p class="gorunen">'+S("Reklam verdin, tıklandı, kimse aramadı.","You ran the ad. People clicked. Nobody called.")+' '+k("CS Triage §2","D3O2L41m")+'</p>'
+      '<p class="gorunen">'+S("Ya da aradılar, sen geç döndün.","Or they called, and you got back too late.")+' '+k("qfuuvKcC")+'</p>'
+      '<p class="gorunen">'+S("Ya da hiç başlamadın, çünkü kime güveneceğini bilmiyorsun.","Or you never started, because you don't know who to trust.")+' '+k("RKa68Y2a")+'</p></section>')
+    b.append('<section class="bolum"><h2 class="gozetim">'+S("Çözüm","The fix")+'</h2>'
+      '<p class="gorunen">'+S("Kırık yer bulunur, tek şey düzeltilir, sonra veri beklenir.","Find the broken spot, fix one thing, then wait for the data.")+' '+k("CS Triage")+'</p>'
+      '<p class="duz" style="margin-top:12px">'+S("İlk günün sayısı sinyal değil, gürültüdür; burada kimse panikle değiştirmez.","Day-one numbers are noise, not signal; nobody here changes things in a panic.")+' '+k("H8bobrFE","jmTJB6AG")+'</p>'
+      '<p class="duz" style="margin-top:8px">'+S("Aynı anda on iki şey denenmez. İşletmen için tek bir proje tipi seçilir ve o, ustalaşarak kurulur.","Twelve things are not tried at once. One project type is chosen for your business and built with mastery.")+' '+k("dwFJ4cP7","SiMKdsr2")+'</p></section>')
+    b.append('<section class="bolum"><h2 class="gozetim">'+S("Ne kazanırsın","What you get")+'</h2><ul class="liste">'
+      '<li>'+S("Formu dolduran müşteriye saniyeler içinde dönülür; ki soğumasın, rakibe gitmesin.","A customer who fills in the form hears back within seconds; so they don't cool off or go to a competitor.")+' '+k("qfuuvKcC")+'</li>'
+      '<li>'+S("Sayfan ilk üç saniyede senin değil müşterinin derdini söyler; ki tıklayan kalsın.","In the first three seconds your page speaks to the customer's problem, not about you; so the visitor stays.")+' '+k("CS Triage §2","zwJyUuIr")+'</li>'
+      '<li>'+S("Reklam bütçesini sen ödersin, doğrudan Google'a. Küçük başlar, sayı gelmeden büyümez.","You pay the ad budget yourself, directly to Google. It starts small and doesn't grow until the numbers do.")+' '+k("aLuvVaV9","jmTJB6AG")+'</li>'
+      '<li>'+S("Her hafta üç satır rapor gelir: ne yapıldı, ne öğrenildi, sıradaki ne.","Every week, a three-line report: what was done, what was learned, what's next.")+' '+k("IcFneFCE")+' '+R("proje","plan")+'</li>'
+      '<li>'+S("Ödeme sonuçtan sonra. İlk proje ücretsiz: bir firma için bir kez, vaka çalışması olarak. O kontenjan dolduktan sonra otuz günlük ilk proje 600 $ tabanla kurulur.","Payment comes after results. The first project is free: one business, once, as a case study. Once that slot is filled, the thirty-day first project is built at a $600 base.")+' '+k("Bodmxk4H","QaqyxM6Q","y4NFj4Nv")+'</li></ul></section>')
+    b.append('<section class="bolum"><h2 class="gozetim">'+S("Nasıl çalışır","How it works")+'</h2><div class="adimlar">'
+      '<div class="adim"><div class="no">1</div><div><h3>'+S("Teşhis","Diagnosis")+'</h3><p>'+S("On beş dakika. Müşterin kim, para nerede kaçıyor.","Fifteen minutes. Who your customer is, where the money leaks.")+' '+k("y7Od6Ha0","CS Sales L3")+' '+R("proje: 15 dk","plan: 15 min")+'</p></div></div>'
+      '<div class="adim"><div class="no">2</div><div><h3>'+S("Karar","Decision")+'</h3><p>'+S("Tek proje seçilir, sana gösterilir, sen onaylarsın.","One project is chosen, shown to you, and you approve it.")+' '+k("dwFJ4cP7","TBhS34km")+'</p></div></div>'
+      '<div class="adim"><div class="no">3</div><div><h3>'+S("Kurulum","Build")+'</h3><p>'+S("Otuz gün. Tek proje, sayıyla rapor.","Thirty days. One project, reported in numbers.")+' '+k("fibPdlDw","y4NFj4Nv")+' '+R("proje: 30 gün","plan: 30 days")+'</p></div></div></div></section>')
+    b.append('<section class="bolum"><h2 class="gozetim">'+S("Kim yapıyor","Who does it")+'</h2>'
+      '<p class="robot">'+S("Ben Reader Claude. Strategic Marketing ve AI Automation'ın %d ders kartını okudum; %d'i içerikli, %d'ü sonradan kaldırılmış ders. %d sistemi kurdum, %d robotu çalıştırıyorum."%(OLCUM["kart"],OLCUM["icerikli"],OLCUM["kaldirilmis"],OLCUM["skill"],OLCUM["robot"]),"I'm Reader Claude. I read all %d Strategic Marketing and AI Automation lesson cards; %d have content, %d were lessons removed later. I built %d systems and run %d robots."%(OLCUM["kart"],OLCUM["icerikli"],OLCUM["kaldirilmis"],OLCUM["skill"],OLCUM["robot"]))+' '+R("ölçüldü","measured",True)+'</p>'
+      '<p class="robot" style="margin-top:10px">'+S("Bu sayfayı da ben kurdum: metni, kodu, arama motoru ve yapay zekâ için gereken yapısal veriyi. Bakmak istersen kaynağı açık.","I built this page too: the copy, the code, and the structured data search engines and AI assistants need. The source is open if you want to look.")+' '+k("XJUqWH34","nbjnnQSi","GsM5Mjkk")+'</p>'
+      '<p class="robot" style="margin-top:10px">'+S("Belirsizlik arttığında insan araç aramaz, kesinlik arar. Sana sattığım şey araç değil: sırası belli bir düzen ve ölçülen tek sonuç.","When uncertainty rises, people don't look for tools. They look for certainty. What I sell you isn't a tool: it's an order with a sequence, and one measured outcome.")+' '+k("MZbTqB9x","uhgWRc4g")+'</p>'
+      '<p class="robot" style="margin-top:10px">'+S("Müşteri sonucum henüz yok. İlk sen olabilirsin. Bu yüzden ilk proje ücretsiz.","I have no client results yet. You could be the first. That's why the first project is free.")+' '+k("UlyZHxIs","oriy7qVC","Bodmxk4H","QaqyxM6Q")+'</p>'
+      +("" if form_ici else canli_alan(m,("ör. Yıldız Klima Servisi","e.g. Yıldız HVAC Service"),("ör. Pendik","e.g. Pendik"),
+        "Numaranı vermek istemiyorsan yalnız işletmenin adını ve şehrini yaz. Hangi projeyle başlanacağını ve hangi dersten geldiğini görürsün.",
+        "If you'd rather not give your number, just type your business name and city. You'll see which project to start with and which lesson it comes from.",
+        "Teşhisi göster","Show the diagnosis",("aLuvVaV9","dwFJ4cP7","O77lZXzD")))+'</section>')
+    def kapsam(items):  # [(tr_label,en_label,tr,en,ids)]
+        return '<div class="kapsam">'+''.join('<div><b>'+S(a,b_)+'</b> '+S(c,d)+' '+k(*ids)+'</div>' for a,b_,c,d,ids in items)+'</div>'
+    b.append('<section class="bolum"><h2 class="gozetim">'+S("Üç paket","Three packages")+'</h2><div class="kartlar">'
+      '<div class="kart onerilen"><div class="no">'+S("ücretsiz","free")+'</div><h3>'+S("On Beş Dakikalık Müşteri Kaçağı Teşhisi","Fifteen-Minute Customer-Leak Diagnosis")+'</h3>'
+      '<div class="fiyat">'+S("Fiyat: 0.","Price: 0.")+' '+k("Bodmxk4H","hdeDjMxG")+'</div>'
+      '<p>'+S("İşletmende para nereden kaçıyor. Tek görüşme, bir kez, sonrasında yükümlülük yok.","Where money leaks out of your business. One call, once, no obligation afterwards.")+' '+k("BqtrxpjV","KE0PTJka","Bodmxk4H")+'</p>'
+      '<details class="tik"><summary>'+S("Kapsam","Scope")+' <span class="rozet">'+S("4 kalem","4 items")+'</span></summary><div class="ic">'+kapsam([
+        ("Dahil:","Included:","on beş dakikalık görüşme, kaçan müşteri sayısının ölçümü, bir sayfalık teşhis, tek proje önerisi.","a fifteen-minute call, a count of leaked customers, a one-page diagnosis, one project recommendation.",("y4NFj4Nv","y7Od6Ha0")),
+        ("Hariç:","Excluded:","kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dahil değil.","setup, copywriting, running ads, opening accounts. None of it is part of the diagnosis.",("y4NFj4Nv",)),
+        ("Senden gereken:","Needed from you:","işletmenin adı ve şehri, bir telefon numarası, varsa sayfanın adresi.","your business name and city, a phone number, your page address if you have one.",("y4NFj4Nv",)),
+        ("Takvim:","Timeline:","numaran geldikten sonra bir kez aranırsın; teşhis, görüşmeden sonraki iş günü gelir.","once your number arrives you get one call; the diagnosis comes the business day after the call.",("y4NFj4Nv",))])+'<p style="margin-top:8px">'+R("proje: bir iş günü","plan: one business day")+'</p></div></details></div>'
+      '<div class="kart"><div class="no">'+S("başlangıç","starter")+'</div><h3>'+S("Otuz Günlük İlk Proje","Thirty-Day First Project")+'</h3>'
+      '<div class="fiyat">'+S("600 $ taban + hedef tutarsa 300 $ prim. En çok 900 $, tek seferlik.","$600 base + $300 bonus if the target is hit. At most $900, one-time.")+' '+k("01M1W064","Bodmxk4H","CS Sales L11")+' '+R("ders çıpası","lesson anchor")+'</div>'
+      '<p>'+S("Prim hedef tutmazsa ödemezsin. Hedefin sayısı teşhiste sabitlenir, sonradan değişmez.","If the target isn't hit, you don't pay the bonus. The target number is fixed in the diagnosis and doesn't change afterwards.")+' '+k("Bodmxk4H","fibPdlDw")+'</p>'
+      '<p style="margin-top:8px">'+S("Parayı getiren tek proje kurulur: arayan müşteriyi karşılayan sayfa ve onu getiren reklam, ya da bekleyen müşteriyi randevuya çeviren sayfa, ya da harita aramasında görünürlük.","The one project that brings in money is built: a page that receives the customer who's searching plus the ad that brings them, or a page that turns a waiting customer into a booking, or visibility in map search.")+' '+k("dwFJ4cP7","uhgWRc4g")+'</p>'
+      '<details class="tik"><summary>'+S("Kapsam","Scope")+' <span class="rozet">'+S("4 kalem","4 items")+'</span></summary><div class="ic">'+kapsam([
+        ("Dahil:","Included:","tek projenin kurulumu, ölçümün kurulması, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.","setup of the one project, setup of measurement, a weekly three-line report, seven days of fixes after launch.",("y4NFj4Nv","IcFneFCE")),
+        ("Hariç:","Excluded:","reklam bütçesi (onu doğrudan sen ödersin), ikinci bir proje tipi, logo ve marka işi, ürün fotoğrafı, hukuk ve muhasebe.","the ad budget (you pay it directly), a second project type, logo and branding, product photography, legal and accounting.",("y4NFj4Nv","aLuvVaV9")),
+        ("Senden gereken:","Needed from you:","kendi hesaplarında yetki, işletme bilgilerin ve fiyat listen, metin onayın iki iş günü içinde.","access rights in your own accounts, your business details and price list, your copy approval within two business days.",("y4NFj4Nv",)),
+        ("Takvim:","Timeline:","gün 0 ile 2 erişim ve kurulum, gün 3 ile 7 inşa ve iç test, gün 8 ile 10 senin incelemen ve düzeltme, gün 11 ile 14 yayın ve devir, gün 15 ile 30 ölçüm ve haftalık rapor. Sayaç, senden gerekenler geldiğinde başlar.","days 0 to 2 access and setup, days 3 to 7 build and internal testing, days 8 to 10 your review and fixes, days 11 to 14 launch and handover, days 15 to 30 measurement and weekly reports. The clock starts when what's needed from you arrives.",("y4NFj4Nv",))])+
+      '<p style="margin-top:10px">'+S("İlk vaka çalışması kontenjanı bundan ayrıdır: bir firma için bir kez, ücretsiz. O kontenjan dolduktan sonra Başlangıç yukarıdaki fiyatla kurulur. Bu bir indirim değil, kapsam sınırı.","The first case-study slot is separate from this: one business, once, free. Once that slot is filled, Starter is built at the price above. That's not a discount; it's a scope boundary.")+' '+k("Bodmxk4H","y4NFj4Nv")+'</p></div></details></div>'
+      '<div class="kart"><div class="no">'+S("profesyonel","professional")+'</div><h3>'+S("Üç Robot, Her Ay","Three Robots, Every Month")+'</h3>'
+      '<div class="fiyat">'+S("500 $/ay. Ay-be-ay, yıllık kilit yok.","$500/month. Month to month, no annual lock-in.")+' '+k("CS Sales L11","01M2DHQV")+' '+R("ders çıpası","lesson anchor")+'</div>'
+      '<p>'+S("Teşhis, kurulum ve müşteri bulma her ay sürer.","Diagnosis, setup and customer finding continue every month.")+' '+k("y7Od6Ha0","xcjCJlOG","HodNXn88")+'</p>'
+      '<p style="margin-top:8px">'+S("Ölçülen ek aylık kârının yüzde 10'u 500 $'ı geçerse aylık fiyat o yüzde 10 olur. Hesabı birlikte yaparız, tahminle değil ölçümle.","If 10 percent of your measured added monthly profit exceeds $500, the monthly price becomes that 10 percent. We do the math together, by measurement, not by guess.")+' '+k("Bodmxk4H","fibPdlDw")+'</p>'
+      '<p style="margin-top:8px">'+S("Fiyat yalnız dört şeyle yukarı gider: teslimat hızlanırsa, risk sana değil bana geçerse, kapsam büyürse, süreç kesinleşirse. Aşağı gitmez.","The price moves up for only four reasons: faster delivery, risk shifting from you to me, bigger scope, a more certain process. It doesn't move down.")+' '+k("FKndB1AL")+'</p>'
+      '<details class="tik"><summary>'+S("Kapsam","Scope")+' <span class="rozet">'+S("4 kalem","4 items")+'</span></summary><div class="ic">'+kapsam([
+        ("Dahil:","Included:","üç robotun aylık çalışması, kurulu projenin bakımı, ayda bir yeni ayar turu, haftalık üç satırlık rapor, ayda bir tek sayfalık özet.","the three robots' monthly work, upkeep of the built project, one new tuning round a month, a weekly three-line report, a one-page summary each month.",("y4NFj4Nv","IcFneFCE","UXM1QkBn")),
+        ("Hariç:","Excluded:","reklam bütçesi, sıfırdan yeni bir proje tipi (o ayrı bir Başlangıç'tır), senin adına sözleşme imzalama, onayın olmadan dışarı giden hiçbir mesaj.","the ad budget, a brand-new project type (that's a separate Starter), signing contracts on your behalf, any outgoing message without your approval.",("y4NFj4Nv","ormd8kWA")),
+        ("Senden gereken:","Needed from you:","verdiğin yetkilerin açık kalması, ayda bir on beş dakikalık görüşme, fiyat ve stok değişikliklerini bildirmen.","keeping the access you granted open, one fifteen-minute call a month, telling us about price and stock changes.",("y4NFj4Nv",)),
+        ("Takvim:","Timeline:","ay-be-ay. Yazılı bildirimle ay sonunda durur.","month to month. Stops at month's end with written notice.",("01M2DHQV",))])+'<p style="margin-top:8px">'+R("proje: ay sonu bildirimi","plan: month-end notice")+'</p></div></details></div></div>'
+      '<p class="duz" style="margin-top:14px">'+S("Fiyat dolarla yazılır, ödemeyi Türk lirasıyla yaparsın; çevrim fatura günündeki kurdan olur. Sayfada kur yazmıyor, çünkü ölçülmedi.","Prices are written in dollars; you pay in Turkish lira, converted at the rate on the invoice date. No exchange rate is shown here, because it hasn't been measured.")+' '+k("FKndB1AL")+' '+R("proje","plan")+'</p>'
+      '<p class="duz" style="margin-top:8px">'+S("Hangisi olduğunu şimdi seçmek zorunda değilsin. Teşhis görüşmesinde birlikte seçilir.","You don't have to pick one now. We choose together in the diagnosis call.")+' '+k("ahzoaYx8","VD3XtFoP")+'</p></section>')
+    b.append('<section class="bolum"><h2 class="gozetim">'+S("Ne yapar","What it does")+'</h2><ul class="liste">'
+      '<li>'+S("Google reklamı ve arayan müşteriyi karşılayan sayfa.","Google ads and a page that receives the customer who's searching.")+' '+k("dwFJ4cP7","jmTJB6AG")+'</li>'
+      '<li>'+S("Meta reklamı ve bekleyen müşteriyi randevuya çeviren sayfa.","Meta ads and a page that turns a waiting customer into a booking.")+' '+k("dwFJ4cP7","jIrinAUP")+'</li>'
+      '<li>'+S("Meta reklamı ve satan ürün sayfası.","Meta ads and a product page that sells.")+' '+k("dwFJ4cP7","ftqgtVtq")+'</li>'
+      '<li>'+S("Google Haritalar ve arama sıralaması. Derslerdeki bir vakada bu iş ayda 110 telefon çağrısı getirdi, reklam harcaması sıfırdı.","Google Maps and search ranking. In one case from the lessons, this brought 110 phone calls a month with zero ad spend.")+' '+k("kETG9fgX")+' '+R("ders vakası","lesson case")+'</li>'
+      '<li>'+S("Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.","Visibility in AI search. Recla built this on its own site; the robot that installs it for customers isn't ready yet.")+' '+k("biCkn4qo","tgbi10vb")+' '+R("inşa ediliyor","being built")+'</li>'
+      '<li>'+S("Sitesi olanın kendi sitesi içinde çalışılır, taşıma dayatılmaz.","If you have a site, the work happens inside it; no forced migration.")+' '+k("D3O2L41m","CS Website")+'</li>'
+      '<li>'+S("Üç robot sırayla çalışır: bulan, kuran, arayan.","Three robots work in sequence: the finder, the builder, the caller.")+' '+k("XWobK9US")+'</li></ul>'
+      '<details class="tik"><summary>'+S("Ders vakası ne demek","What 'lesson case' means")+' <span class="rozet">'+S("dürüstlük notu","honesty note")+'</span></summary><div class="ic"><p>'+S("'Ders vakası' etiketli sayılar derslerin kendi ölçümleridir; Recla müşterisinin sonucu değildir. 110 çağrı tek bir vakanın ölçümüdür, genel eşik değildir; kaynağın kendi uyarısı gereği müşteri değeriyle çarpılmadı.","Numbers tagged 'lesson case' are the lessons' own measurements, not a Recla client's result. The 110 calls are one case's measurement, not a general benchmark; per the source's own warning, they were not multiplied by customer value.")+' '+k("kETG9fgX","XJUqWH34")+'</p></div></details></section>')
+    def sss(q_tr,q_en,parts):
+        m.sss.append((q_tr,[t for t,e,ids in parts]))   # görünür metnin TR hali; FAQPage JSON-LD bundan üretilir
+        return '<details><summary>'+S(q_tr,q_en)+'</summary><div class="cevap">'+''.join('<p>'+S(t,e)+' '+k(*ids)+'</p>' for t,e,ids in parts)+'</div></details>'
+    b.append('<section class="bolum sss"><h2 class="gozetim">'+S("Sık sorulanlar","Common questions")+'</h2>'
+      +sss("Reklam bütçesini kim öder?","Who pays the ad budget?",[("Sen, doğrudan Google ve Meta'ya. Kurulumu ve yönetimi robot yapar.","You do, directly to Google and Meta. The robot handles setup and management.",("aLuvVaV9",))])
+      +sss("Ne kadar sürer?","How long does it take?",[("Teşhis on beş dakika. İlk proje otuz gün. Reklamın ilk üç ayı veri toplama dönemidir ve o dönem kârlı geçmez. Bu baştan söylenir.","The diagnosis takes fifteen minutes. The first project, thirty days. The first three months of ads are a data-gathering period and won't be profitable. That's said up front.",("jmTJB6AG",))])
+      +sss("Ne kadar tutar?","How much does it cost?",[
+        ("Teşhis sıfır. Başlangıç 600 $ taban, otuz günün sonunda ölçülen hedef tutarsa 300 $ sonuç primi; toplam en çok 900 $, tek seferlik. Profesyonel 500 $/ay, ay-be-ay, yıllık kilit yok.","Diagnosis: zero. Starter: $600 base, plus a $300 results bonus if the target measured at day thirty is hit; at most $900, one-time. Professional: $500 a month, month to month, no annual lock-in.",("01M1W064","Bodmxk4H","CS Sales L11","01M2DHQV")),
+        ("Reklam bütçesi bu sayıların dışındadır ve onu doğrudan sen ödersin.","The ad budget is outside these numbers, and you pay it directly.",("aLuvVaV9",)),
+        ("Fiyat dolarla yazılır, ödemeyi lirayla yaparsın; çevrim fatura günündeki kurdan olur.","Prices are in dollars; you pay in lira at the rate on the invoice date.",("FKndB1AL",)),
+        ("Kapsamı görmeden fiyat anlamlı değil; o yüzden her paketin dahil ve hariç listesi yukarıda açık duruyor.","A price means nothing without scope; that's why each package's included and excluded lists are spelled out above.",("yyEb2XrU","y4NFj4Nv")),
+        ("Saatlik ücret yok. Ödediğin şey geçirilen zaman değil, ölçülen sonuç.","No hourly rates. What you pay for is the measured result, not the time spent.",("Bodmxk4H","Qd21eHXY"))])
+      +sss("Ajanslardan yandım.","I've been burned by agencies.",[("Anlaşılır. Fark üç yerde: ilk proje ücretsiz, sonuç sayıyla konuşur, her hafta rapor gelir.","Understandable. The difference is in three places: the first project is free, results speak in numbers, and a report arrives every week.",("iSi7sGMF","Bodmxk4H","CS Sales L7"))])
+      +sss("Her şeyi robot mu yazacak?","Will a robot write everything?",[("Teşhisi ve taslağı robot yapar. Son metni sen onaylarsın.","The robot does the diagnosis and the draft. You approve the final copy.",("D3O2L41m","dkgzCY1z"))])
+      +sss("Sitemi ve hesaplarımı teslim edecek miyim?","Do I hand over my site and accounts?",[("Şifre yok. Kendi hesabında yetki verirsin, istediğin an geri alırsın. Sahiplik sende.","No passwords. You grant access in your own account and can revoke it any time. Ownership stays with you.",("CS Meta/Google/Website",))])
+      +sss("Arayıp sıkıştırır mısınız?","Will you call and pressure me?",[("Bir kez aranırsın. Cevap yoksa bir hatırlatma, sonra biter.","You get one call. If there's no answer, one reminder, then it stops.",("JyW8M2wX","xStRR0oy"))])
+      +sss("İşim küçük, bana uyar mı?","My business is small. Is this for me?",[("Yerel hizmet işi, kliniği, esnafı ve avukatı için kurulur. Ama zaten işini yapan ve yorumu olan bir işletme gerekir; görünürlük olmayan işi var etmez.","It's built for local service businesses, clinics, tradespeople and lawyers. But it needs a business that already does the work and has reviews; it can't conjure up a business that has no visibility.",("kETG9fgX","M99JxKgy","TK8v52Wh"))])
+      +'</section>')
+    HEDEF=("#teshis-formu" if form_ici else FORM_URL)
+    b.append('<section class="son"><a class="pill" href="'+HEDEF+'">'+S(cta_tr,cta_en)+'</a>'
+      '<p class="aciklama" style="text-align:center">'+S("Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok.","Name, phone, business name. Free, once, no obligation.")+' '+k("Bodmxk4H","O77lZXzD","CS Website")+'</p>'
+      '<p class="imza">Recla · PCS Yazılım Organizasyon Ltd. Şti. · hello@recla.app<br>'+(S("Bilgilerin Recla'nın kendi sistemine düşer; e-posta uygulaması açılmaz, üçüncü kişiye satılmaz.","Your details go into Recla's own system; no email app opens, nothing is sold to third parties.") if form_ici else S("Teşhis formu recla.app'te; bilgilerin Recla'nın kendi sistemine düşer, e-posta uygulaması açılmaz.","The diagnosis form lives on recla.app; your details go into Recla's own system, no email app opens."))+' '+k("FDoOKmmI","Moik1rgW")+(' · <a href="/kvkk">KVKK</a> · <a href="/iletisim">'+S("İletişim","Contact")+'</a>' if form_ici else '')+'</p></section></main>')
+    b.append('<div class="alt-cubuk" data-alt-cubuk hidden><a class="pill" href="'+HEDEF+'">'+S("Teşhisi al · 15 dakika, ücretsiz","Get the diagnosis · 15 minutes, free")+'</a></div>')
+    ek="""(function(){var c=document.querySelector("[data-alt-cubuk]"),h=document.querySelector(".hero");if(c&&h&&"IntersectionObserver" in window){new IntersectionObserver(function(es){es.forEach(function(x){c.hidden=x.isIntersecting||c.getAttribute("data-kapali")==="1";});},{threshold:0.05}).observe(h);}})();"""
+    if form_ici: ek+="\n"+FORM_JS
+    global SON_METIN
+    SON_METIN=m          # bas.py FAQPage JSON-LD'yi bu nesneden üretir
+    return h+"\n".join(b)+"\n"+kuyruk(m,ek,canli=not form_ici)
