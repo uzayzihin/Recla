@@ -7,6 +7,7 @@
     { "source": "/teshis/", "destination": "/", "permanent": true }
   ],
   "rewrites": [
+    { "source": "/randevu", "destination": "/randevu.html" },
     { "source": "/ret", "destination": "/ret.html" },
     { "source": "/ret/:token", "destination": "/ret.html" },
     { "source": "/p/:slug", "destination": "/p/:slug/index.html" },
