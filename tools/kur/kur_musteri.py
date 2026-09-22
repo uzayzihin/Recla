@@ -1,16 +1,17 @@
 # -*- coding: utf-8 -*-
 """Müşteri sayfaları üreticisi · recla.app/<müşteri> + üç alt sayfa.
 
-    python3 tools/kur/kur_musteri.py supervise            # dört sayfayı basar
+    python3 tools/kur/kur_musteri.py supervise            # beş sayfayı basar
     python3 tools/kur/kur_musteri.py supervise --sina     # kapıları kırmızı + yeşil örnekle sınar, yazmaz
     python3 tools/kur/kur_musteri.py supervise --maliyet  # çalışma sayfasına robot maliyeti sütunu (varsayılan KAPALI)
 
-Basılan yollar (cleanUrls): /<slug> · /<slug>/musteri-ozet · /<slug>/next-steps · /<slug>/working-robots
+Basılan yollar (cleanUrls): /<slug>/e-posta · /<slug> · /<slug>/musteri-ozet · /<slug>/next-steps · /<slug>/working-robots
 
 Kurallar (her biri aşağıda KAPI ile ölçülür, biri kalırsa sayfa BASILMAZ):
   · Sayfadaki her sayı kayıttan okunur. Sayılar N()/V() ile basılır ve kaydedilir; sayfa metninde kayıtsız rakam = DUR.
   · noindex,nofollow · sitemap'te yok · başka sayfadan bağlantı yok (yalnız e-postayla paylaşılır).
-  · Kişi adı yok (karar veren = "genel müdür"), e-posta/telefon yok, fiyat yok (fiyat görüşmede: yyEb2XrU · FgQyJrmB).
+  · Kişi adı yok (karar veren = "genel müdür"), fiyat yok (fiyat görüşmede: yyEb2XrU · FgQyJrmB).
+  · İletişim bilgisi yalnız /e-posta imzasında ve yalnız OLGULAR.md'deki Recla değerleri; başka her e-posta/telefon = DUR.
   · Araç adı yok; ölçülen motor adları (ChatGPT · Claude · Gemini · Grok · Perplexity) serbest.
   · "Biz" dili yok, em dash yok (ders alıntıları muaf), tek h1, tek CTA hedefi, ölü ders çipi yok.
   · Robot maliyeti müşteriye varsayılan olarak gösterilmez: teklif §3.3, `Bodmxk4H` ("don't share the screen").
@@ -38,6 +39,7 @@ MUSTERI = {
         "ad": "Supervise",
         "alan_adi": "supervise.com.tr",
         "karar_veren": "genel müdür",                 # kişi adı YAZILMAZ (kapı: telefon kaydındaki ad sayfada 0)
+        "hitap": "Sayın Genel Müdürüm",               # mektubun hitabı: adsız ama kişiye (rol); ad yasak olduğu için rolle seslenilir
         "elle": KAYIT / "20260922-2058-geo-supervise",        # ilk teşhis (tek motor, elle koşu)
         "skill": KAYIT / "20260922-2206-geo-supervise",       # skill ile yeniden ölçüm + çürütme
         "motorlar": KAYIT / "20260922-geo-supervise-motorlar",  # ChatGPT · Gemini · Grok (koşuyor olabilir)
@@ -196,6 +198,8 @@ def teshis_elle(c):
         "iki_host": "200" in d["altyapi"]["host_politikasi"]["www"] and d["altyapi"]["host_politikasi"]["www_suz"].startswith("200"),
         "rakip_denenen": len(d["rakip_olcumu"]["siteler"]),
         "rakip_olculen": sum(1 for x in d["rakip_olcumu"]["siteler"] if x.get("http") == 200),
+        # açılmayan rakip sitelerin HTTP kodu (kayıt yalnız kodu veriyor; sebep yazılmaz, "ölçülemedi" denir)
+        "rakip_hata": [str(x.get("http")) for x in d["rakip_olcumu"]["siteler"] if x.get("http") != 200],
         "referans_kelime": next((p["kelime"] for p in P if "referans" in p["url"]), None),
         "armut": d["ai_gorunurluk_sondasi"]["motorun_okudugu_alan_adlari"].get("armut.com"),
     }
@@ -346,6 +350,15 @@ def teklif_oku(c):
     dahil = tablo("Pilot · DAHİL")
     haric = tablo("Pilot · HARİÇ")
     gerek = tablo("Pilot · MÜŞTERİDEN GEREKENLER")
+    # Müşteriden gerekenler üç sınıftır; sayfa hepsini sayar, hiçbirini sessizce kesmez (öz-denetim 23 Eyl 01:3x, Y5):
+    #   erişim   · pilotun başlaması için gereken girdiler (liste olarak basılır)
+    #   karşılık · fiyat bölümüne (§3) bağlı kalem: içeriği sayfaya girmez, "incelemede yazıya geçer" diye sayılır
+    #   son gün  · girdiler için hafif son tarih (waxH48FI pro hamle 2): gün uydurulmaz, incelemede birlikte konur
+    karsilik = [r for r in gerek if "§3" in r[0]]
+    son_gun = [r for r in gerek if "son tarih" in katla(r[0]) and r not in karsilik]
+    erisim = [r for r in gerek if r not in karsilik and r not in son_gun]
+    if len(karsilik) > 1 or len(son_gun) > 1 or not erisim:
+        raise OlcumDurdu("teklifin MÜŞTERİDEN GEREKENLER tablosu tanınan sınıflara ayrılmadı: %r" % [r[0][:40] for r in gerek])
     m = re.search(r"\| Recla'nın kanıtı \| ödeyen müşteri (\d+), vaka (\d+) \|", t)
     if not m:
         raise OlcumDurdu("teklifte 'Recla'nın kanıtı' satırı okunamadı")
@@ -364,7 +377,8 @@ def teklif_oku(c):
     # Çalışma seçeneği SAYISI (fiyatları okunmaz, yalnız satır başı sayılır) ve "hedef tutmazsa kapsam genişlemez" kuralı (ADIM 8)
     secenek = len(re.findall(r"^\| \*\*Seçenek [A-Z]", t, re.M))
     genislemez = bool(re.search(r"tutmadıysa kapsam genişletilmez", t))
-    return {"dahil": dahil, "haric": haric, "gerek": gerek, "odeyen": int(m.group(1)), "an": an,
+    return {"dahil": dahil, "haric": haric, "gerek": gerek, "erisim": erisim, "karsilik": karsilik, "son_gun": son_gun,
+            "odeyen": int(m.group(1)), "an": an,
             "secenek": secenek, "genislemez": genislemez}
 
 def telefon(c):
@@ -454,6 +468,19 @@ def kimlik_js():
     b2 = s.index("};", a2) + 1
     davranis = s[s.index("(function(){", b2):]
     return json.loads(s[a:b]), json.loads(s[a2:b2]), davranis
+
+# Çip davranışı ortak dosyadan (kimlikler3.js, F7'nin) okunur, dosya DEĞİŞTİRİLMEZ. Bu sayfalarda tek yerel uyarlama:
+# erişilebilir ad görünen kimliği de içerir (WCAG 2.5.3 "Label in Name"; öz-denetim 23 Eyl 01:3x Y8, Lighthouse
+# label-content-name-mismatch 5/5). Ortak kod değişir de kalıp bulunamazsa DUR: uyarlama sessizce düşmesin.
+_ARIA_ESKI = 'el.setAttribute("aria-label",bul(M,id));'
+_ARIA_YENI = 'el.setAttribute("aria-label",id+" · "+bul(M,id));'
+def cip_davranisi():
+    d = kimlik_js()[2]
+    if _ARIA_YENI in d:
+        return d
+    if d.count(_ARIA_ESKI) != 1:
+        raise OlcumDurdu("kimlikler3.js çip davranışında aria-label kalıbı bulunamadı; erişilebilir ad uyarlaması güncellenmeli")
+    return d.replace(_ARIA_ESKI, _ARIA_YENI)
 
 def kart_yolu(kid):
     yol = list(KARTLAR.glob("*/%s.md" % kid))
@@ -714,7 +741,7 @@ def iskelet(S, anahtar, title, desc, govde, cta_metin, an_metin, ders_ad, ders_s
         + "</main>"
         + '<div class="alt-cubuk"><a class="pill" href="' + c["randevu"] + '">' + cta_metin + "</a></div>"
         + "<script>\nwindow.RC_KIMLIK=" + json.dumps(ders_ad, ensure_ascii=False) + ";\nwindow.RC_SOZ="
-        + json.dumps(ders_soz, ensure_ascii=False) + ";\n" + kimlik_js()[2] + "\n</script>\n"
+        + json.dumps(ders_soz, ensure_ascii=False) + ";\n" + cip_davranisi() + "\n</script>\n"
         + "<script>\n" + HAREKET + "\n</script>\n<script>\n" + JS_YENI + "\n</script>\n"
         + (("<script>\n" + ek_js + "\n</script>\n") if ek_js else "") + "</body></html>\n")
 
@@ -867,7 +894,7 @@ def sayfa_index(S, v):
         ("musteri-ozet", N(e["tekil"]), "Müşteri özeti",
          "Aramada dönen %s tekil kaynak sayfanın %s'%s supervise.com.tr. Motor motor tablo ve sizin yerinize sayılan firmalar." % (N(e["tekil"]), N(e["tekil_alan"]), ek(e["tekil_alan"]))),
         ("next-steps", "%s/%s" % (N(biten), N(len(adim))), "Sonraki adımlar",
-         "Teşhis bitti. Sırada %s soruya %s cevap sayfası; sizden gereken %s şey." % (A, A, N(len(t["gerek"][:3])))),
+         "Teşhis bitti. Sırada %s soruya %s cevap sayfası; başlamak için sizden gereken %s şey." % (A, A, N(len(t["erisim"])))),
         ("working-robots", N(len(akis_satirlari(S, v))), "Çalışan robotlar",
          "Bu iş için koşan robotların kayıtları: saat, iş, süre, sonuç. Ölçülemeyenler de listede."),
     ]
@@ -919,7 +946,11 @@ def sayfa_eposta(S, v):
     olcum_metin = ", ".join("%s %s" % (ad_, oran(a, b)) for ad_, a, b in motorlar)
     havuz = [(no, x) for no, x in sorted(ch.get("havuz", {}).items()) if x] if ch["durum"] == "olculdu" else []
     birincil_olcum = [(ad_, a, b) for ad_, a, b in motorlar if ad_ in mm.get("birincil", [])]
-    kalem = len(t["dahil"]); gerek = len(t["gerek"][:3]); dk = N(onbes(t))
+    # İlk ekran: müşterinin ölçütündeki motorlar + tek olumlu ölçüm (ChatGPT'nin arama sonuçlarında bulunan sayfalar).
+    # Aynı 0/6 üç kutuda tekrar etmez (öz-denetim b/1); havuz ölçülmediyse ölçülen bütün motorlar basılır.
+    havuz_kutu = bool(havuz) and len(birincil_olcum) >= 2
+    ust_kutu = birincil_olcum if havuz_kutu else motorlar
+    kalem = len(t["dahil"]); gerek = len(t["erisim"]); dk = N(onbes(t))
     siz_is = [x.strip() for x in re.split(r",\s*(?![^()]*\))", oz["siz_is"])]
     if len(siz_is) != gerek:
         raise OlcumDurdu("telefon özetinde sizden istenen %d şey, teklifte %d; iki kaynak eşitlenmeli" % (len(siz_is), gerek))
@@ -956,15 +987,16 @@ def sayfa_eposta(S, v):
             (" Grok ölçülemedi: %s." % gr["kisa"]) if gr["durum"] == "olculemedi" and "Grok" in ikincil else ""),
          ("yyEb2XrU", "BitpU5y9")),
         ("Sonraki adım",
-         "Pilot (%s kalem) yazılı onayınızla başlar: önce adres ve başlık düzeni, sonra %s soru için %s cevap sayfası, soru-cevap bölümleri, "
-         "etiket katmanı ve arama motoru kaydı, en son aynı soruların yeniden sorulması. Ürettiği şey: yeni sayfalar ve öncesi ve sonrası tablosu."
+         "Pilot (%s kalem) yazılı onayınızla başlar. Önce adres ve başlık düzeni. Sonra %s soru için %s cevap sayfası, soru-cevap bölümleri, "
+         "etiket katmanı ve arama motoru kaydı. En son aynı soruların yeniden sorulması. Ürettiği şey: yeni sayfalar ve öncesi ve sonrası tablosu."
          % (N(kalem), N(n), N(v["pilot_sayfa"])), ("UXM1QkBn", "TBhS34km")),
         ("Kim ne yapar",
          "Recla'nın robotları: %s. Siz: %s. Pilotun süresi bu %s şey geldiğinde başlar."
          % (html.escape(recla_is, quote=False), html.escape(oz["siz_is"], quote=False), N(gerek)), ("y4NFj4Nv", "UXM1QkBn")),
         ("Sonraki görüşme",
-         "Henüz bir randevu yok. Önerilen: %s dakikalık inceleme; pilotun kapsamı ve çalışma biçimi birlikte yürünür. Gün ve saati siz seçersiniz."
-         % dk, ("yyEb2XrU",)),
+         "Henüz bir randevu yok. Önerilen: %s dakikalık inceleme; %s birlikte yazıya geçer. Gün ve saati siz seçersiniz."
+         % (dk, ", ".join(["pilotun kapsamı"] + (["karşılığı"] if t["karsilik"] else []))
+                + (" ve girdiler için son gün" if t["son_gun"] else "")), ("yyEb2XrU", "waxH48FI")),
     ]
     if len(satirlar) != len(OZET_BASLIK):
         raise OlcumDurdu("mektup %d satır, özet kalıbı %d" % (len(satirlar), len(OZET_BASLIK)))
@@ -982,9 +1014,12 @@ def sayfa_eposta(S, v):
              % (html.escape(ol["kurucu"]), c["ad"], c["karar_veren"], N.tarih(ozet_an, saat=True))
              + '<div class="m-sayilar uc" data-giris="4">' + "".join(
                  '<div class="m-sayi%s"><b>%s</b><span>%s cevabında Supervise</span></div>' % (" sifir" if not a else "", oran(a, b), ad_)
-                 for ad_, a, b in motorlar) + "</div></section>")
+                 for ad_, a, b in ust_kutu)
+             + (('<div class="m-sayi bulundu"><b>%s</b><span>sayfanız ChatGPT\'nin okuduğu sonuçlarda; cevaba seçilmedi</span></div>'
+                 % N(sum(x for _, x in havuz))) if havuz_kutu else "")
+             + "</div></section>")
     g.append('<section class="bolum"><article class="m-mektup acil" aria-label="Görüşme özeti">'
-             '<p class="m-hitap">Merhaba,</p><p class="m-giris">Görüşmenin özeti ve sonraki adım, %s satırda:</p><ol class="m-satirlar">' % N(len(satirlar))
+             '<p class="m-hitap">%s,</p><p class="m-giris">' % html.escape(c.get("hitap") or "Merhaba") + 'Görüşmenin özeti ve sonraki adım, %s satırda:</p><ol class="m-satirlar">' % N(len(satirlar))
              + "".join('<li><span class="no" aria-hidden="true">%s</span><div><b>%s</b><p>%s %s</p></div></li>'
                        % (N(i + 1), bas, metin, k(*ders)) for i, (bas, metin, ders) in enumerate(satirlar))
              + '</ol><div class="m-ilet"><div class="m-ilet-ust"><b>Ekipte başka biri varsa, iletilebilir tek paragraf</b>'
@@ -1002,14 +1037,22 @@ def sayfa_eposta(S, v):
     iz = [
         (e["bas"], "kurulum", "İlk teşhis: sitenizin %s sayfası ölçüldü, %s soru Claude'a soruldu; aramalarda %s tekil kaynak sayfa döndü, %s'%s sizin."
          % (N(e["sayfa"]), N(n), N(e["tekil"]), N(e["tekil_alan"]), ek(e["tekil_alan"])), "kullanan: %s. satır" % N(3), ("BitpU5y9",)),
-        (s["bas"], "kurulum", "Yeniden ölçüm: aynı %s soru %s motora soruldu; %s." % (N(n), N(len(motorlar)), olcum_metin),
+        (s["api_bas"], "kurulum", "Yeniden ölçüm: aynı %s soru Claude'a ikinci kez soruldu; Claude %s." % (N(n), oran(s["claude"]["cevapta"], s["claude"]["sorgu"])),
          "kullanan: %s. ve %s. satır, paragraf" % (N(2), N(5)), ("BitpU5y9", "XJUqWH34")),
-        (t["an"], "satış", "Kapsam yazıldı: pilotta %s kalem, sizden %s girdi." % (N(kalem), N(gerek)),
+        (s["tar_bas"], "kurulum", "Perplexity: aynı %s soru oturum açmadan soruldu; Perplexity %s." % (N(s["perplexity"]["sorgu"]), oran(s["perplexity"]["cevapta"], s["perplexity"]["sorgu"])),
+         "kullanan: %s. satır" % N(2), ("BitpU5y9",)),
+    ] + ([
+        (ch["an"], "kurulum", "ChatGPT: aynı %s soru web araması açık, her biri yeni sohbette soruldu; ChatGPT %s.%s"
+         % (N(ch["olculen"]), oran(ch["anilan"], ch["olculen"]),
+            (" Sitenizin %s sayfası arama sonuçlarında vardı, cevaba seçilmedi." % N(sum(x for _, x in havuz))) if havuz else ""),
+         "kullanan: %s., %s. ve %s. satır, paragraf" % (N(2), N(3), N(5)), ("BitpU5y9", "tgbi10vb")),
+    ] if ch["durum"] == "olculdu" else []) + [
+        (t["an"], "satış", "Kapsam yazıldı: pilotta %s kalem; başlamak için sizden %s girdi, incelemede yazıya geçecek %s madde daha." % (N(kalem), N(gerek), N(len(t["gerek"]) - gerek)),
          "kullanan: %s. ve %s. satır" % (N(6), N(7)), ("y4NFj4Nv",)),
         (v["tel"]["an"], "kurucu", "Telefon görüşmesi kayda geçti: sizin cümleniz ve \"oldu\" ölçütünüz.",
          "kullanan: %s. ve %s. satır" % (N(1), N(5)), ("waxH48FI",)),
         (ozet_an, "kurulum", "Bu özet kayıtlardan yazıldı: %s satır, maliyet satırında sayı, iletilebilir tek paragraf." % N(len(satirlar)),
-         ("denetçi %s kez denetledi, geçti" % N(oz["denetim"])) if oz["denetim"] else "denetim kaydı yok", ("waxH48FI", "ormd8kWA")),
+         ("özet kontrolünden %s kez geçti" % N(oz["denetim"])) if oz["denetim"] else "kontrol kaydı yok", ("waxH48FI", "ormd8kWA")),
         (v["simdi"], "site", "Bu sayfa basıldı: özetteki her sonuç ölçüm kaydıyla karşılaştırıldı; çelişen özet basılamaz.", "",
          ("LjQsq9C8", "SJ9l98kf")),
     ]
@@ -1035,6 +1078,13 @@ JS_KOPYALA = """(function(){
     }).catch(function(){ b.textContent="Seçip kopyalayın"; });
   });
 })();"""
+
+def kalan_cumle(N, t):
+    """Müşteriden gerekenlerin listelenmeyen kısmı: sayılır, nerede yazıya geçeceği söylenir (içeriği fiyata bağlı olabilir)."""
+    ad = (["pilotun karşılığı"] if t["karsilik"] else []) + (["bu girdiler için son gün"] if t["son_gun"] else [])
+    if not ad:
+        return ""
+    return " Kalan %s madde, %s, %s dakikalık incelemede yazıya geçer." % (N(len(ad)), " ve ".join(ad), N(onbes(t)))
 
 def havuz_cumle(N, ch):
     if ch.get("durum") != "olculdu":
@@ -1152,10 +1202,18 @@ def sayfa_ozet(S, v):
              + '<p class="m-not">Cevabı yazan sistem önce kaynak okur, sonra seçip alıntılar. Bu ölçümde kaynak listesinde sitenizin tek bir sayfası yoktu. %s</p></div></section>'
              % k("tgbi10vb", "biCkn4qo"))
     # firmalar
-    ust = v["firmalar"][:8]
+    # En çok 8 çubuk; sınırda eşitlik varsa o eşit grup bütünüyle dışarıda kalır (kuralsız seçim yok, öz-denetim Y1).
+    F = v["firmalar"]
+    ust = F[:8]
+    if len(F) > 8 and F[7][1] == F[8][1]:
+        ust = [f for f in ust if f[1] > F[8][1]]
+    if not ust:
+        raise OlcumDurdu("firma çubukları: eşitlik kesimi sonrası liste boş")
+    # Taban: iki ölçümün cevapları, aramasız yazılan cevap(lar) hariç (öz-denetim Y2: ilan edilen taban hesapla aynı olmalı)
+    cevap_taban = v["claude_olcum"] * n - sum(1 for x in e["kota"] if x)
     g.append('<section class="bolum"><h2 class="gozetim">Sizin yerinize sayılan firmalar</h2>'
-             '<p class="duz">%s Claude ölçümünün %s cevabında en sık sayılan firmalar. Çubuk, firmanın %s sorunun kaçında (ölçümlerden en az birinde) sayıldığını gösterir; aynı firmanın farklı yazılışları (ör. "Alkaze" ve "Alkaze Danışmanlık") bir sayılır; aramasız yazılan cevabın listesi sayılmaz. %s</p>'
-             % (N.soz(v["claude_olcum"], buyuk=True), N(v["claude_olcum"] * n), N(n), k("c222SgTu", "zwJyUuIr"))
+             '<p class="duz">%s Claude ölçümünün, aramayla yazılan %s cevabında en sık sayılan %s firma (her biri en az %s soruda). Çubuk, firmanın %s sorunun kaçında (ölçümlerden en az birinde) sayıldığını gösterir; aynı firmanın farklı yazılışları (ör. "Alkaze" ve "Alkaze Danışmanlık") bir sayılır; aramasız yazılan cevabın listesi sayılmaz. %s</p>'
+             % (N.soz(v["claude_olcum"], buyuk=True), N(cevap_taban), N(len(ust)), N(min(x for _, x in ust)), N(n), k("c222SgTu", "zwJyUuIr"))
              + '<ol class="m-cubuklar acil">' + "".join(
                  '<li><span class="ad">%s</span><span class="cubuk"><i style="--w:%.1f%%"></i></span><b>%s/%s</b></li>'
                  % (N.metin(ad), 100.0 * adet / n, N(adet), N(n)) for ad, adet in ust)
@@ -1222,7 +1280,7 @@ def sayfa_adimlar(S, v):
     temiz = lambda x: re.sub(r"\s*\([^)]*\)", "", x).strip()
     # "ücretli" sözcüğü fiyat kapısına takılır; anlam korunarak "parayla yapılan" yazılır (fiyat bilgisi değil, kapsam)
     haric = [temiz(t["haric"][0][0]), temiz(t["haric"][2][0]).replace("ücretli dizin kaydı", "parayla yapılan dizin kaydı"), temiz(t["haric"][3][0])]
-    gerek = [r[0] for r in t["gerek"][:3]]
+    gerek = [r[0] for r in t["erisim"]]
     # Pilotun üç evresi: teklifin ADIM SIRASI (teknik taban → sayfalar, şema, kayıt → yeniden ölçüm). İndeksler DAHİL
     # tablosunun (BEKLENEN ile doğrulanmış) sırasıdır; her kalem bir kez, eksiksiz.
     A = N.soz(n)
@@ -1270,9 +1328,9 @@ def sayfa_adimlar(S, v):
              '<ul class="m-liste soluk">%s</ul><p class="m-not">%s %s</p></div>'
              % (N(3), "".join("<li>%s</li>" % (x[0].upper() + x[1:]) for x in otorite), otorite_not, k("UXM1QkBn", "XJUqWH34", "kETG9fgX"))
              + "</div></section>")
-    g.append('<section class="bolum"><h2 class="gozetim">Sizden gereken %s şey</h2><ul class="m-liste acil">%s</ul>'
-             '<p class="m-not">Erişim sizin kontrolünüzde kalan ortak bir hesapla verilir. Sayaç bu %s şey geldiğinde başlar. %s</p></section>'
-             % (N(len(gerek)), "".join("<li>%s</li>" % x for x in gerek), N(len(gerek)), k("y4NFj4Nv")))
+    g.append('<section class="bolum"><h2 class="gozetim">Başlamak için sizden gereken %s şey</h2><ul class="m-liste acil">%s</ul>'
+             '<p class="m-not">Erişim sizin kontrolünüzde kalan ortak bir hesapla verilir. Sayaç bu %s şey geldiğinde başlar.%s %s</p></section>'
+             % (N(len(gerek)), "".join("<li>%s</li>" % x for x in gerek), N(len(gerek)), kalan_cumle(N, t), k("y4NFj4Nv", "waxH48FI")))
     g.append('<section class="bolum"><h2 class="gozetim">Pilotun dışında</h2><ul class="m-liste soluk acil">%s</ul>'
              '<p class="m-not">Yazılı olmayan şey varsayılır; bu yüzden dışarıda kalanlar da yazılıdır. %s</p></section>'
              % ("".join("<li>%s</li>" % N.metin(x) for x in haric), k("y4NFj4Nv")))
@@ -1304,8 +1362,10 @@ def akis_satirlari(S, v):
             sure, sn = sure
         R.append({"an": an.replace(tzinfo=None) if an.tzinfo else an, "robot": robot, "is": is_, "sure": sure, "sn": sn, "olcu": olcu,
                   "ders": ders, "durum": durum, "maliyet": maliyet})
-    satir(e["bas"], "kurulum", "İlk teşhis: sitenin %s sayfası ölçüldü; %s soru web araması yapan Claude'a soruldu; %s rakip ana sayfası denendi, %s'%s ölçüldü, biri robot isteğini reddetti."
-          % (N(e["sayfa"]), N(n), N(e["rakip_denenen"]), N(e["rakip_olculen"]), ek(e["rakip_olculen"])),
+    satir(e["bas"], "kurulum", "İlk teşhis: sitenin %s sayfası ölçüldü; %s soru web araması yapan Claude'a soruldu; %s rakip ana sayfası denendi, %s'%s ölçüldü%s."
+          % (N(e["sayfa"]), N(n), N(e["rakip_denenen"]), N(e["rakip_olculen"]), ek(e["rakip_olculen"]),
+             ("; %s'%s açılmadı (HTTP %s), sebebi ölçülemedi" % (N(len(e["rakip_hata"])), ek(len(e["rakip_hata"])), ", ".join(N.metin(x) for x in e["rakip_hata"])))
+             if e["rakip_hata"] else ""),
           su((e["bit"] - e["bas"]).total_seconds()), "%s çağrı · %s arama · %s tekil kaynak · Supervise %s/%s"
           % (N(e["cagri"]), N(e["arama"]), N(e["tekil"]), N(sum(e["cevapta"])), N(n)),
           ("BitpU5y9", "nbjnnQSi"), "aligned", e["maliyet"])
@@ -1329,7 +1389,7 @@ def akis_satirlari(S, v):
     ko = s["kontrol"]
     satir(ko["damga"], "kurulum", "Site ikinci kez ölçüldü: %s adres, hız %s kez." % (N(ko["adres"]), N(ko["lh_kosu"])),
           su(ko["sure"]), "%s istek" % N(ko["istek"]), ("scUvUjUp", "TBhS34km"), "aligned")
-    satir(t["an"], "satış", "Kapsam yazıldı: pilotta %s kalem dahil, %s başlık hariç, sizden %s girdi." % (N(len(t["dahil"])), N(len(t["haric"])), N(len(t["gerek"][:3]))),
+    satir(t["an"], "satış", "Kapsam yazıldı: pilotta %s kalem dahil, %s başlık hariç; başlamak için sizden %s girdi, incelemede yazıya geçecek %s madde daha." % (N(len(t["dahil"])), N(len(t["haric"])), N(len(t["erisim"])), N(len(t["gerek"]) - len(t["erisim"]))),
           "", "", ("y4NFj4Nv", "UXM1QkBn"), "aligned")
     satir(s["karsilastirma_an"], "kurulum", "%s Claude ölçümü yan yana kondu: %s sorunun %s'%s sonuç aynı." % (N.soz(v["claude_olcum"], buyuk=True), N(n), N(v["ayni_sonuc"]), bulunma(v["ayni_sonuc"])), "", "", ("XJUqWH34",), "aligned")
     cu = s["curutme"]
