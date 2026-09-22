@@ -249,6 +249,10 @@ def kosu_seridi(m, bolum=True):
                 % (' data-n="%d"' % i if i is not None else "", i or 0, x["saat"],
                    x["hukum"], S(x["hukum_tr"], x["hukum_en"]),
                    S(x["robot_tr"], x["robot_en"]), S(x["is_tr"], x["is_en"]), k(x["ders"])))
+    # b1-b3 · ALTI SATIR DA AÇIK. Önce son üçü `<details>` içinde kapalıydı; o üçünün üçü de "eksik"
+    # hükmüydü, yani sayfa geçmeyenleri tıkın arkasına koymuş oluyordu. Fişin şartı bunun tersi:
+    # "saptı ve eksik satırlar da görünür". Kademe yalnız ilk üçte kalıyor (hepsi kademelenirse
+    # son satır 2 saniye sonra gelirdi); dördüncüden sonrası anında görünür.
     ilk = "".join(satir(x, i) for i, x in enumerate(v["satirlar"][:3]))
     kalan = "".join(satir(x, None) for x in v["satirlar"][3:])
     d = v["dagilim"]
@@ -260,11 +264,8 @@ def kosu_seridi(m, bolum=True):
       # Dürüstlük: burada 39 hükmün 6'sı basılıyor; "hepsi aşağıda" demek sayıyı olduğundan çok gösterirdi.
       + S("%d saptı · %d eksik · en son altısı aşağıda" % (d["drifted"], d["incomplete"]),
           "%d drifted · %d incomplete · the latest six are below" % (d["drifted"], d["incomplete"]))
-      + '</span></div><ul class="kosu-liste">' + ilk + '</ul>'
-      '<details class="tik"><summary>' + S("Önceki üç denetim", "The previous three audits")
-      + '<span class="rozet">' + S("aynı listeden", "from the same list") + '</span></summary>'
-      '<div class="ic"><ul class="kosu-liste">' + kalan + '</ul></div></details>'
-      '<p class="aciklama">' + S(
+      + '</span></div><ul class="kosu-liste">' + ilk + kalan + '</ul>'
+      + '<p class="aciklama">' + S(
         "Bu satırlar Recla'nın kendi denetçi robotunun hükümleri; işi yapan robot değil, ayrı bir denetçi yazdı. Geçmeyenler de burada duruyor. Müşteri sonucu hâlâ sıfır, bu kayıtlar vekil kanıttır.",
         "These lines are the verdicts of Recla's own auditor robot; a separate auditor wrote them, not the robot that did the work. The ones that did not pass are here too. Client results are still zero; these records are proxy evidence.")
       + " " + k("ormd8kWA", "XJUqWH34", "UlyZHxIs") + "</p></div>")
