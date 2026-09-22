@@ -1,0 +1,369 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)"><link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>Supervise · müşteri özeti: bugün ölçülen · Recla</title>
+<meta name="description" content="Altı hizmet sorusunda motor motor ölçüm, sayılan firmalar ve sitede ölçülen bulgular.">
+<style>:root{color-scheme:light dark}html,body{margin:0}[hidden]{display:none!important}
+/* Recla sunum sayfaları · ortak tasarım katmanı. Yazı tipi: sistem (iPhone SF); kırık beyaz zemin, terracotta vurgu, 22–28px köşe, siyah pill buton. */
+:root{
+  --zemin:#F6F4EF; --kart:#FCFBF8; --cip:#EFEDE7; --cip2:#ECEAE3; --murekkep:#1E1D1A; --soluk:#5B564F; --cizgi:rgba(30,29,26,.10);
+  --vurgu:#C85A3A; --vurgu-metin:#A03F24; --vurgu-acik:#F3DCD3; --iyi:#1F7A3A; --pill:#1C1B18; --pill-yazi:#F6F4EF;
+  --golge:0 2px 14px rgba(0,0,0,.07); --golge-buyuk:0 6px 20px rgba(0,0,0,.14);
+  --serif:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --zemin:#1B1A17; --kart:#232220; --cip:#2E2C28; --cip2:#33312C; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.12);
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --iyi:#6FC48A; --pill:#F6F4EF; --pill-yazi:#1B1A17;
+  --golge:0 2px 14px rgba(0,0,0,.35); --golge-buyuk:0 6px 20px rgba(0,0,0,.5);
+}}
+:root[data-theme="dark"]{
+  --zemin:#1B1A17; --kart:#232220; --cip:#2E2C28; --cip2:#33312C; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.12);
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --iyi:#6FC48A; --pill:#F6F4EF; --pill-yazi:#1B1A17;
+  --golge:0 2px 14px rgba(0,0,0,.35); --golge-buyuk:0 6px 20px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--zemin);color:var(--murekkep);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.sayfa{max-width:680px;margin:0 auto;padding-inline:20px;padding-block:28px 140px}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,6.6vw,40px);line-height:1.12}
+h2{font-size:clamp(22px,5vw,27px);line-height:1.25}
+p{margin:0}
+/* üst: işaret + wordmark */
+.ust{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+.ust svg{width:22px;height:32px;flex:none}
+.ust .marka{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:-.02em}
+.ust .alt{font-size:14px;color:var(--soluk)}
+/* bölüm */
+.bolum{padding-block:30px;border-top:1px solid var(--cizgi)}
+.bolum:first-of-type{border-top:0;padding-top:0}
+.gozetim{display:block;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin-bottom:12px}
+.gorunen{font-family:var(--serif);font-size:clamp(18px,4.4vw,21px);line-height:1.45;font-weight:500;letter-spacing:-.01em}
+.gorunen + .gorunen{margin-top:10px}
+.gorunen b{font-weight:600}
+.robot{font-family:var(--serif);font-size:18px;line-height:1.6;font-weight:500}
+.duz{font-size:16px;line-height:1.6}
+/* ders kimliği = parmak izi */
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--soluk);background:var(--cip);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
+.k:hover,.k:focus,.k.acik{color:var(--murekkep);background:var(--cip2);outline:none}
+.k.soz{background:var(--vurgu-acik);color:var(--vurgu-metin)}
+.k .k-balon{display:none;position:absolute;left:0;bottom:calc(100% + 8px);background:var(--pill);color:var(--pill-yazi);font-family:var(--sans);font-size:13px;line-height:1.4;padding:10px 12px;border-radius:12px;white-space:normal;width:max-content;max-width:300px;box-shadow:var(--golge-buyuk);z-index:30;letter-spacing:0;text-align:left;font-weight:400;cursor:default}
+.k.acik .k-balon{display:block;animation:k-gir .18s ease-out}
+.k .k-balon.alt{bottom:auto;top:calc(100% + 8px)}
+.k .k-balon b{display:block;font-weight:600}
+.k .k-balon u{display:block;margin-top:6px;text-decoration:none;opacity:.6;font-size:11.5px}
+.k .k-balon i{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18);font-style:italic;font-size:14.5px;line-height:1.45}
+.k .k-balon i::before{content:"";display:inline-block;width:8px;height:10px;margin-right:6px;background:var(--vurgu);clip-path:polygon(0 0,0 100%,100% 100%);vertical-align:-1px}
+@keyframes k-gir{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.k.acik .k-balon{animation:none}}
+/* tık = ayrıntı */
+details.tik{margin-top:14px;background:var(--kart);border-radius:22px;box-shadow:var(--golge);overflow:hidden}
+details.tik summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 18px;font-weight:600;font-size:15.5px}
+details.tik summary::-webkit-details-marker{display:none}
+details.tik summary .rozet{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--soluk);background:var(--cip);border-radius:99px;padding:4px 10px;white-space:nowrap}
+details.tik summary::after{content:"›";font-size:20px;color:var(--soluk);transform:rotate(90deg);transition:transform .2s;margin-left:6px}
+details.tik[open] summary::after{transform:rotate(-90deg)}
+details.tik .ic{padding:0 18px 18px;font-size:15.5px;line-height:1.6}
+details.tik .ic p{margin:0 0 10px}
+details.tik .ic ul{margin:0;padding-left:18px}
+details.tik .ic li{margin-bottom:8px}
+details.tik table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+details.tik td,details.tik th{text-align:left;vertical-align:top;padding:8px 6px;border-top:1px solid var(--cizgi)}
+details.tik th{color:var(--soluk);font-weight:500;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;border-top:0}
+.tablo-kutu{overflow-x:auto}
+.rozetli{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--vurgu-metin);background:var(--vurgu-acik);border-radius:6px;padding:2px 6px;vertical-align:middle}
+.rozetli.olcum{color:var(--iyi);background:transparent;border:1px solid var(--iyi)}
+/* kartlar: seçenek / paket / fayda */
+.kartlar{display:grid;gap:12px;margin-top:16px}
+.kart{background:var(--kart);border-radius:22px;padding:18px;box-shadow:var(--golge)}
+.kart .no{font-family:var(--mono);font-size:12px;color:var(--vurgu-metin);margin-bottom:6px}
+.kart h3{font-family:var(--sans);font-size:17px;font-weight:600;margin-bottom:6px}
+.kart p{font-size:15px;color:var(--murekkep)}
+.kart.onerilen{outline:2px solid var(--vurgu)}
+.kart .ucret{font-size:13px;color:var(--soluk);margin-top:8px}
+/* butonlar */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--pill);color:var(--pill-yazi);border:0;border-radius:99px;padding:15px 24px;font:600 16px/1 var(--sans);cursor:pointer;box-shadow:var(--golge-buyuk);text-decoration:none;min-height:48px}
+.pill.cerceve{background:transparent;color:var(--murekkep);box-shadow:none;border:1px solid var(--cizgi)}
+.pill.vurgu{background:var(--vurgu);color:#fff}
+.pill:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+/* sabit alt çubuk */
+.alt-cubuk{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--zemin) 70%,transparent);display:flex;justify-content:center;z-index:9}
+.alt-cubuk .pill{width:min(100%,640px)}
+/* form */
+.form{display:grid;gap:10px;margin-top:14px}
+.form input{width:100%;font:16px var(--sans);padding:14px 16px;border-radius:16px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep)}
+.form input:focus{outline:2px solid var(--vurgu);border-color:transparent}
+.form label{font-size:13px;color:var(--soluk)}
+/* güven şeridi */
+.serit{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;color:var(--soluk);margin-top:16px}
+.serit b{color:var(--murekkep);font-weight:600}
+/* --- Görsel katman Faz 1 · KARAR-gorsel-katman (a1 a2 a3 b1 b2 e1 e2 e4 f1 f2 f3 f5) ---
+   Görsel dil, yazılı hâli (DruFs8PM 60-30-10 · OULS5Fpu): --zemin %60 · --kart/--cip %30 · --vurgu %10 (yalnız CTA ve tek vurgu).
+   Yeni renk 0 · web fontu 0 (sistem yığını) · görsel dosya 0 (yalnız satır içi svg) · tek marka (wordmark üçgeni, ust).
+   Hareketin üç kuralı: temel durum GÖRÜNÜR (gizleme yalnız html.js altında ve animasyonla) ·
+   prefers-reduced-motion: reduce → hareket 0, içerik anında · gözlemci 400 ms içinde ateşlenmezse içerik yine açılır (hareket.js). */
+/* a1 · kademeli giriş 0/90/180/220/270/360 ms (01M0TQG9FQKWCRR7VQH2SQ4GDR; MyrEnYxu hareket ipucu). Dolgu both: animasyon patlasa da öğe görünür. */
+@media (prefers-reduced-motion:no-preference){
+  [data-giris]{animation:gir .7s cubic-bezier(.32,.72,.33,1) both}
+  [data-giris="2"]{animation-delay:90ms}[data-giris="3"]{animation-delay:180ms}[data-giris="4"]{animation-delay:220ms}
+  [data-giris="5"]{animation-delay:270ms}[data-giris="6"]{animation-delay:360ms}
+  @keyframes gir{from{opacity:.4;transform:translateY(10px)}to{opacity:1;transform:none}}
+}
+/* e1/e2/e4 · bölüm ödülü: bölümün ilk bloğu kaydırınca belirir (hareket + kontrast = iki ipucu). JS yoksa html.js yok → her şey görünür */
+html.js .acil{opacity:0;transform:translateY(12px)}
+html.js .acil.goruldu{opacity:1;transform:none;transition:opacity .6s ease-out,transform .6s cubic-bezier(.32,.72,.33,1)}
+@media (prefers-reduced-motion:reduce){html.js .acil{opacity:1;transform:none;transition:none}}
+/* a3 · sayaç: rakamlar tablo hizalı; genişliği hareket.js sabitler (CLS 0) */
+[data-sayac]{font-variant-numeric:tabular-nums}
+/* a2 · canlı şema (M71SLJTB “Live System Schematic”): satır içi svg, oran rezerve (CLS 0), çizgiler pathLength=1 ile çizilir (01M0TQGYYMDBQXXVBNE8J3BB46) */
+.sema{display:block;width:100%;max-width:360px;height:auto;aspect-ratio:360/424;margin:18px auto 0;overflow:visible}
+.sema text{font-family:var(--sans);font-size:13.5px;fill:var(--murekkep)}
+.sema .ad{font-weight:600;font-size:13.5px;letter-spacing:.02em}
+.sema .not{fill:var(--soluk);font-size:12.5px}
+.sema .hat{fill:none;stroke:var(--vurgu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+.sema .dugum{fill:var(--kart);stroke:var(--murekkep);stroke-width:1.5}
+.sema .dugum.robot{stroke:var(--vurgu)}
+.sema-alt{font-size:13.5px;line-height:1.5;color:var(--soluk);margin:8px auto 0;max-width:360px;text-align:left}
+html.js .sema:not(.cizildi) .hat{stroke-dashoffset:1}
+html.js .sema.cizildi .hat{transition:stroke-dashoffset .8s ease-out;transition-delay:calc(var(--i,0)*90ms)}
+@media (prefers-reduced-motion:reduce){html.js .sema:not(.cizildi) .hat{stroke-dashoffset:0}html.js .sema.cizildi .hat{transition:none}}
+/* b1/b2 · koşu şeridi: gerçek denetçi hükümleri; ilk üç satır 400 ms arayla belirir, gerisi tık (O77lZXzD demonstration · XJUqWH34) */
+.kosu{margin-top:16px;background:var(--kart);border-radius:22px;padding:14px 16px;box-shadow:var(--golge)}
+.kosu-ust{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;color:var(--soluk);margin-bottom:6px}
+.kosu-ust .rozetli{font-size:11.5px}
+.kosu-liste{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.45}
+.kosu-liste li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--cizgi)}
+.kosu-liste li:first-child{border-top:0}
+.kosu-liste time{font-family:var(--mono);font-size:12.5px;color:var(--soluk);font-variant-numeric:tabular-nums}
+.kosu-liste .robot-adi{font-weight:600;font-size:13px}
+.kosu-liste .hukum{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 6px;white-space:nowrap;font-style:normal}
+.kosu-liste .is{grid-column:1/-1;min-width:0}
+.kosu-liste .k{grid-column:1/-1;justify-self:start}
+.hukum.h-aligned{color:var(--iyi);border:1px solid var(--iyi)}
+.hukum.h-drifted{color:var(--vurgu-metin);border:1px solid var(--vurgu-metin)}
+.hukum.h-incomplete{color:var(--soluk);border:1px solid var(--cizgi);background:var(--cip)}
+/* b1 · ilk üç satır 400 ms arayla belirir; kalan üç satır tık arkasında (fsOHWDD4: kapatılmamış boşluk). Dolgu both: animasyon patlasa da satır görünür */
+@media (prefers-reduced-motion:no-preference){
+  /* Kademe, şerit GÖRÜNÜR ALANA GİRİNCE başlar. Önce sayfa yüklenince koşuyordu: şerit kat altındayken
+     animasyon bitiyordu, ziyaretçi hiç görmüyordu (öz-denetim 2. tur, Y2). */
+  html.js .kosu.goruldu .kosu-liste li[data-n]{animation:gir .55s ease-out both;animation-delay:calc(var(--n,0)*400ms)}
+}
+.kosu details.tik{margin-top:10px;box-shadow:none;border:1px solid var(--cizgi)}
+.kosu .aciklama{margin-top:10px}
+/* d1/d2 · yatırımcı hero: teklif solda sabit, gösterim (şema + şerit) sağda; ≥1000px'te yan yana, altında üst üste (FFPezCVK “side by side”) */
+.hero-sag{margin-top:22px}
+@media (min-width:1120px){
+  /* 680px'lik kolonun dışına taşar; 1120'de sol boşluk 220px > 160px, yatay taşma yok (ölçüldü) */
+  .hero-y{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;align-items:start;width:960px;margin-left:-160px}
+  .hero-y .hero-sag{margin-top:0}
+  .hero-y .hero-sag .sema{margin-top:0}
+  .hero-y .hero-sag .kosu{margin-top:14px}
+}
+/* Dil anahtarı · TEK KAYNAK. Üç sayfa (index · yatirimci · robots) buradan alır.
+   Sönük görünüm RENKLE verilir, opacity ile DEĞİL: opacity:.55 iki durumu da AA'nın
+   altına düşürüyordu (axe: TR 3,74 · EN 2,53; gerekli 4,5). Ders hükmü korunur
+   (kat üstünde tek şey, MyrEnYxu enerji maliyeti): küçük boy, ince çerçeve,
+   gölge yalnız üstüne gelince. */
+.dil{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:20;display:flex;background:var(--kart);border-radius:99px;border:1px solid var(--cizgi);padding:2px;transition:box-shadow .18s}
+.dil:hover,.dil:focus-within{box-shadow:var(--golge)}
+.dil button{border:0;background:transparent;color:var(--soluk);font:600 12px/1 var(--sans);padding:8px 13px;border-radius:99px;cursor:pointer;min-height:44px;min-width:44px}
+.dil button[aria-pressed="true"]{background:var(--pill);color:var(--pill-yazi)}
+.dil button:focus-visible{outline:2px solid var(--vurgu)}
+
+.sayfa{padding-top:30px}
+.ust{margin-bottom:18px}
+.m-bant{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13.5px;color:var(--soluk);margin:0 0 14px}
+.m-yol{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 26px;padding:0;list-style:none}
+.m-yol a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:99px;background:var(--cip);font-size:14px;font-weight:600;text-decoration:none;color:var(--murekkep)}
+.m-yol a[aria-current="page"]{background:var(--pill);color:var(--pill-yazi)}
+.m-yol a:focus-visible,a.m-kart:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+.m-hero{padding-bottom:28px}
+.m-hero h1{margin-bottom:14px}
+.m-hero .alt{font-size:17px;line-height:1.55;max-width:60ch}
+.m-hero .alt + .alt{margin-top:10px}
+.m-asama{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.m-asama li{background:var(--kart);border-radius:18px;padding:12px;box-shadow:var(--golge);min-width:0}
+.m-asama .cizgi{display:block;height:6px;border-radius:99px;background:var(--cip);margin-bottom:10px;overflow:hidden}
+.m-asama .cizgi i{display:block;height:100%;background:var(--vurgu);width:0}
+.m-asama li.bitti .cizgi i{width:100%}
+.m-asama li.simdi{outline:2px dashed var(--vurgu);outline-offset:-2px}
+.m-asama b{display:block;font-size:14.5px;line-height:1.3}
+.m-asama small{display:block;font-size:12.5px;line-height:1.35;color:var(--soluk);margin-top:3px}
+.m-sayilar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+@media (min-width:600px){.m-sayilar{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.m-sayi{background:var(--kart);border-radius:18px;padding:14px;box-shadow:var(--golge);min-width:0}
+.m-sayi b{display:block;font-size:clamp(28px,8vw,38px);line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.m-sayi span{display:block;font-size:13.5px;color:var(--soluk);margin-top:6px;line-height:1.35}
+.m-sayi.sifir b{color:var(--vurgu-metin)}
+.m-matris{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14.5px;margin-top:14px;font-variant-numeric:tabular-nums}
+.m-matris th,.m-matris td{padding:10px 6px;border-top:1px solid var(--cizgi);text-align:left;vertical-align:middle;overflow-wrap:anywhere}
+.m-matris thead th{border-top:0;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--soluk);font-weight:600;vertical-align:bottom}
+.m-matris thead th small{display:block;text-transform:none;letter-spacing:0;font-weight:500}
+.m-matris td.h,.m-matris th.h{text-align:center}
+.m-matris thead th.h{text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--murekkep);overflow-wrap:normal}
+.m-hucre{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.m-hucre.yok{color:var(--vurgu-metin);background:var(--vurgu-acik)}
+.m-hucre.var{color:var(--iyi);border:1px solid var(--iyi)}
+.m-hucre.bekliyor{color:var(--soluk);background:var(--cip)}
+@media (max-width:420px){.m-matris{font-size:13px}.m-matris th,.m-matris td{padding:8px 3px}.m-hucre{font-size:11px;padding:2px 5px}.m-matris thead th{font-size:11px}}
+.m-not{font-size:13.5px;line-height:1.5;color:var(--soluk);margin-top:10px}
+.m-noktalar{display:block;width:100%;max-width:520px;height:auto;margin:16px auto 0}
+.m-noktalar circle{fill:var(--cip2);stroke:var(--soluk);stroke-width:.6}
+.m-noktalar circle.r{fill:var(--vurgu);stroke:none}
+.m-noktalar circle.bos{fill:none;stroke:var(--vurgu-metin);stroke-width:1.4;stroke-dasharray:2 2}
+.m-noktalar text{font-family:var(--sans);font-size:11px;fill:var(--murekkep)}
+html.js .acil:not(.goruldu) .m-noktalar circle{opacity:0}
+html.js .acil.goruldu .m-noktalar circle{transition:opacity .35s ease-out;transition-delay:calc(var(--i,0)*4ms)}
+.m-lejant{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--soluk);margin-top:10px;justify-content:center}
+.m-lejant i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--cip2);border:1px solid var(--soluk)}
+.m-lejant i.r{background:var(--vurgu);border:0}
+.m-lejant i.bos{background:transparent;border:1.4px dashed var(--vurgu-metin)}
+.m-cubuklar{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.m-cubuklar li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14.5px}
+.m-cubuklar .ad{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-cubuklar .cubuk{display:block;height:12px;border-radius:99px;background:var(--cip);overflow:hidden}
+.m-cubuklar .cubuk i{display:block;height:100%;border-radius:99px;background:var(--murekkep);width:var(--w)}
+.m-cubuklar b{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.m-cubuklar li.siz{font-weight:700}
+.m-cubuklar li.siz .cubuk{outline:1.5px dashed var(--vurgu-metin);outline-offset:1px}
+.m-cubuklar li.siz b{color:var(--vurgu-metin)}
+html.js .acil:not(.goruldu) .m-cubuklar .cubuk i{width:0}
+html.js .acil.goruldu .m-cubuklar .cubuk i{transition:width .9s cubic-bezier(.32,.72,.33,1)}
+.m-bulgular{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.m-bulgu{background:var(--kart);border-radius:18px;padding:14px;box-shadow:var(--golge);min-width:0}
+.m-bulgu b{display:block;font-size:26px;line-height:1.1;font-weight:700;color:var(--vurgu-metin);font-variant-numeric:tabular-nums}
+.m-bulgu h3{font-size:15px;font-weight:600;margin:6px 0 4px;font-family:var(--sans)}
+.m-bulgu p{font-size:14px;line-height:1.45;color:var(--soluk)}
+@media (max-width:380px){.m-bulgular{grid-template-columns:1fr}}
+.m-kartlar{display:grid;gap:12px;margin-top:16px}
+@media (min-width:640px){.m-kartlar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+a.m-kart{display:block;background:var(--kart);border-radius:22px;padding:16px 18px;box-shadow:var(--golge);text-decoration:none;color:var(--murekkep)}
+a.m-kart .no{font-family:var(--mono);font-size:12px;color:var(--vurgu-metin)}
+a.m-kart b{display:block;font-size:30px;line-height:1.1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+a.m-kart h3{font-family:var(--sans);font-size:16.5px;font-weight:600}
+a.m-kart p{font-size:14.5px;color:var(--soluk);margin-top:4px}
+a.m-kart .git{display:block;margin-top:10px;font-size:14px;font-weight:600}
+.m-uc{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.m-uc li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:12px;align-items:start;background:var(--kart);border-radius:18px;padding:12px 14px;box-shadow:var(--golge)}
+.m-uc li > span{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soluk);padding-top:3px}
+.m-uc li p{font-size:15.5px;line-height:1.5}
+@media (max-width:400px){.m-uc li{grid-template-columns:1fr;gap:2px}}
+.m-sekiz{margin:0;padding-left:22px;display:grid;gap:10px;font-size:15.5px;line-height:1.55}
+.m-sekiz b{font-weight:600}
+q.musteri{font-style:italic;quotes:"\201C" "\201D"}
+.m-adimlar{display:grid;gap:12px;margin-top:14px}
+.m-adim{background:var(--kart);border-radius:22px;padding:16px 18px;box-shadow:var(--golge)}
+.m-adim .ust-satir{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:8px}
+.m-adim .no{font-family:var(--serif);font-size:26px;line-height:1;color:var(--vurgu-metin);font-weight:700}
+.m-adim h3{font-family:var(--sans);font-size:17px;font-weight:600}
+.m-adim .rozetli{margin-left:auto}
+.m-adim.bitti{outline:2px solid var(--iyi);outline-offset:-2px}
+.m-adim.simdi{outline:2px dashed var(--vurgu);outline-offset:-2px}
+.m-liste{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:9px}
+.m-liste li{padding-left:18px;position:relative;font-size:15.5px;line-height:1.5}
+.m-liste li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--vurgu)}
+.m-liste.soluk li::before{background:var(--soluk)}
+.sema.m-merdiven{aspect-ratio:360/170;max-width:440px}
+.sema.m-merdiven text.not{font-size:12px}
+.sema.m-merdiven .basamak{fill:var(--kart);stroke:var(--murekkep);stroke-width:1.5}
+.sema.m-merdiven .basamak.bitti{fill:var(--vurgu-acik);stroke:var(--vurgu);stroke-width:2}
+.sema.m-merdiven .basamak.simdi{stroke:var(--vurgu);stroke-dasharray:5 4}
+.m-akis .kosu-liste li{grid-template-columns:auto auto minmax(0,1fr)}
+.m-akis .m-olcu{grid-column:1/-1;font-size:13px;color:var(--soluk);font-variant-numeric:tabular-nums}
+.m-akis .maliyet{color:var(--murekkep)}
+.m-akis .m-kler{grid-column:1/-1}
+.hukum.h-suruyor{color:var(--vurgu-metin);border:1px solid var(--vurgu-metin);position:relative;padding-left:16px}
+.hukum.h-suruyor::before{content:"";position:absolute;left:5px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--vurgu)}
+@media (prefers-reduced-motion:no-preference){.hukum.h-suruyor::before{animation:m-nabiz 1.6s ease-in-out infinite}}
+@keyframes m-nabiz{0%,100%{opacity:1}50%{opacity:.25}}
+.m-dagilim{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:12px 0 8px;background:var(--cip)}
+.m-dagilim i{display:block;height:100%}
+.m-dagilim .d-aligned{background:var(--iyi)}
+.m-dagilim .d-drifted{background:var(--vurgu-metin)}
+.m-dagilim .d-incomplete{background:var(--soluk)}
+.m-dagilim .d-suruyor{background:var(--vurgu)}
+.m-son{text-align:center;padding-block:34px 8px}
+.m-son p{font-size:15.5px;color:var(--soluk);margin-bottom:14px}
+.m-son .pill{width:100%;max-width:520px}
+.m-imza{font-size:13px;color:var(--soluk);text-align:center;margin-top:28px;line-height:1.6}
+</style>
+<script>document.documentElement.className+=" js"</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://recla.app/supervise/musteri-ozet","name":"Supervise · müşteri özeti: bugün ölçülen · Recla","inLanguage":"tr","isPartOf":{"@id":"https://recla.app/#site"},"about":{"@type":"Organization","name":"Supervise","url":"https://www.supervise.com.tr"}}</script>
+</head><body><main class="sayfa"><header class="ust giris"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg><div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header><p class="m-bant"><span class="rozetli olcum" role="note" aria-label="Recla'nın kendi ölçümü">ölçüldü</span><span>Supervise için · son kayıt 22 Eylül 2026 23:22 · basım 23:32</span></p><nav aria-label="Supervise sayfaları"><ul class="m-yol"><li><a href="/supervise">Durum</a></li><li><a href="/supervise/musteri-ozet" aria-current="page">Müşteri özeti</a></li><li><a href="/supervise/next-steps">Sonraki adımlar</a></li><li><a href="/supervise/working-robots">Çalışan robotlar</a></li></ul></nav><section class="m-hero bolum"><span class="gozetim" data-giris="1">Bugün ölçülen</span><h1 data-giris="2">6 soru, 191 kaynak sayfa. Supervise: 0.</h1><p class="alt" data-giris="3">Altı hizmet sorusu 3 ayrı yapay zekâya soruldu. Claude altı sorunun altısında firma saydı ve cevabı hazırlarken yaptığı aramalarda 191 tekil kaynak sayfa döndü; hiçbiri supervise.com.tr değildi. Hiçbir motorun cevabında Supervise yok. <code class="k">BitpU5y9</code> <code class="k">tgbi10vb</code></p><div class="m-sayilar" data-giris="4"><div class="m-sayi"><b>6</b><span>hizmet sorusu</span></div><div class="m-sayi sifir"><b>0/6</b><span>Claude cevabında Supervise</span></div><div class="m-sayi sifir"><b>0/6</b><span>ChatGPT cevabında Supervise</span></div><div class="m-sayi"><b data-sayac>191</b><span>Claude'un okuduğu tekil kaynak sayfa; supervise.com.tr 0</span></div></div></section><section class="bolum"><h2 class="gozetim">Motor motor, soru soru</h2><div class="acil"><table class="m-matris"><colgroup><col style="width:43%"><col><col><col></colgroup><thead><tr><th scope="col">Müşterinizin sorusu</th><th scope="col" class="h">Claude<small>2 ölçüm</small></th><th scope="col" class="h">Perplexity<small>1 ölçüm</small></th><th scope="col" class="h">ChatGPT<small>1 ölçüm</small></th></tr></thead><tbody><tr><td>teknopark danışmanlık hizmeti veren şirketler</td><td class="h"><span class="m-hucre yok">Hayır</span></td><td class="h"><span class="m-hucre yok">Hayır</span></td><td class="h"><span class="m-hucre yok">Hayır</span></td></tr><tr><td>TÜBİTAK danışmanlığı hizmeti</td><td class="h"><span class="m-hucre yok">Hayır</span></td><td class="h"><span class="m-hucre yok">Hayır</span></td><td class="h"><span class="m-hucre yok">Hayır</span></td></tr><tr><td>KOSGEB danışmanlığı hizmeti</td><td class="h"><span class="m-hucre yok">Hayır</span></td><td class="h"><span class="m-hucre yok">Hayır</span></td><td class="h"><span class="m-hucre yok">Hayır</span></td></tr><tr><td>Ar-Ge merkezi danışmanlığı</td><td class="h"><span class="m-hucre yok">Hayır</span></td><td class="h"><span class="m-hucre yok">Hayır</span></td><td class="h"><span class="m-hucre yok">Hayır</span></td></tr><tr><td>tasarım merkezi danışmanlığı *</td><td class="h"><span class="m-hucre yok">Hayır</span></td><td class="h"><span class="m-hucre yok">Hayır</span></td><td class="h"><span class="m-hucre yok">Hayır</span></td></tr><tr><td>muafiyet raporlama danışmanlığı</td><td class="h"><span class="m-hucre yok">Hayır</span></td><td class="h"><span class="m-hucre yok">Hayır</span></td><td class="h"><span class="m-hucre yok">Hayır</span></td></tr></tbody></table><p class="m-not">* 5. soruda ilk ölçümde motorun arama hakkı doldu ve cevabı aramasız yazdı; ikinci ölçümde arama yaparak cevapladı, sonuç yine Hayır.</p><p class="m-not">Hücre, cevapta Supervise geçti mi sorusunun cevabıdır. Claude sütunu iki ayrı ölçümün ikisinde de aynı: 6 sorunun 6'sında sonuç değişmedi. <code class="k">BitpU5y9</code> <code class="k">XJUqWH34</code></p><ul class="m-liste soluk"><li>Gemini: erişim engeli: motorun sağlayıcısı bu projeye izin vermedi (son deneme 23:04)</li><li>Grok: giriş gerekli; hesap açmak robota yasak (23:05)</li><li>Google yapay zekâ özeti: arama sayfası robot doğrulaması istedi; doğrulama robotlara yasak, çözülmedi (22:08)</li></ul></div></section><section class="bolum"><h2 class="gozetim">ChatGPT: bulundu, seçilmedi</h2><p class="gorunen acil">ChatGPT 6 cevapta 28 kaynak gösterdi (19 tekil); 0'ı supervise.com.tr. Ama 1. soruda sitenizin 2 sayfası ChatGPT'nin arama havuzuna girdi: model okudu, cevaba seçmedi. Bulunabilir olmak yetmiyor; cevaba alıntılanabilir olmak gerekiyor. <code class="k">tgbi10vb</code> <code class="k">biCkn4qo</code></p><p class="m-not">ChatGPT'nin firma saydığı 3 cevabın 3'ünde liste web sitelerinden değil, harita ve işletme kayıtlarından geldi. <code class="k">kETG9fgX</code></p></section><section class="bolum"><h2 class="gozetim">Claude'un kaynak sayfaları: 191 nokta, 0 tanesi sizin</h2><div class="acil"><svg class="m-noktalar" viewBox="0 0 320 246" role="img" aria-label="Aramada dönen 191 tekil kaynak sayfa: her nokta bir sayfa. Dolu noktalar ölçülen 7 rakip alan adından (43 sayfa). Kesikli daire supervise.com.tr: 0 sayfa." xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="6" class="r" style="--i:0"/><circle cx="30" cy="10" r="6" class="r" style="--i:1"/><circle cx="50" cy="10" r="6" class="r" style="--i:2"/><circle cx="70" cy="10" r="6" class="r" style="--i:3"/><circle cx="90" cy="10" r="6" class="r" style="--i:4"/><circle cx="110" cy="10" r="6" class="r" style="--i:5"/><circle cx="130" cy="10" r="6" class="r" style="--i:6"/><circle cx="150" cy="10" r="6" class="r" style="--i:7"/><circle cx="170" cy="10" r="6" class="r" style="--i:8"/><circle cx="190" cy="10" r="6" class="r" style="--i:9"/><circle cx="210" cy="10" r="6" class="r" style="--i:10"/><circle cx="230" cy="10" r="6" class="r" style="--i:11"/><circle cx="250" cy="10" r="6" class="r" style="--i:12"/><circle cx="270" cy="10" r="6" class="r" style="--i:13"/><circle cx="290" cy="10" r="6" class="r" style="--i:14"/><circle cx="310" cy="10" r="6" class="r" style="--i:15"/><circle cx="10" cy="30" r="6" class="r" style="--i:16"/><circle cx="30" cy="30" r="6" class="r" style="--i:17"/><circle cx="50" cy="30" r="6" class="r" style="--i:18"/><circle cx="70" cy="30" r="6" class="r" style="--i:19"/><circle cx="90" cy="30" r="6" class="r" style="--i:20"/><circle cx="110" cy="30" r="6" class="r" style="--i:21"/><circle cx="130" cy="30" r="6" class="r" style="--i:22"/><circle cx="150" cy="30" r="6" class="r" style="--i:23"/><circle cx="170" cy="30" r="6" class="r" style="--i:24"/><circle cx="190" cy="30" r="6" class="r" style="--i:25"/><circle cx="210" cy="30" r="6" class="r" style="--i:26"/><circle cx="230" cy="30" r="6" class="r" style="--i:27"/><circle cx="250" cy="30" r="6" class="r" style="--i:28"/><circle cx="270" cy="30" r="6" class="r" style="--i:29"/><circle cx="290" cy="30" r="6" class="r" style="--i:30"/><circle cx="310" cy="30" r="6" class="r" style="--i:31"/><circle cx="10" cy="50" r="6" class="r" style="--i:32"/><circle cx="30" cy="50" r="6" class="r" style="--i:33"/><circle cx="50" cy="50" r="6" class="r" style="--i:34"/><circle cx="70" cy="50" r="6" class="r" style="--i:35"/><circle cx="90" cy="50" r="6" class="r" style="--i:36"/><circle cx="110" cy="50" r="6" class="r" style="--i:37"/><circle cx="130" cy="50" r="6" class="r" style="--i:38"/><circle cx="150" cy="50" r="6" class="r" style="--i:39"/><circle cx="170" cy="50" r="6" class="r" style="--i:40"/><circle cx="190" cy="50" r="6" class="r" style="--i:41"/><circle cx="210" cy="50" r="6" class="r" style="--i:42"/><circle cx="230" cy="50" r="6" style="--i:43"/><circle cx="250" cy="50" r="6" style="--i:44"/><circle cx="270" cy="50" r="6" style="--i:45"/><circle cx="290" cy="50" r="6" style="--i:46"/><circle cx="310" cy="50" r="6" style="--i:47"/><circle cx="10" cy="70" r="6" style="--i:48"/><circle cx="30" cy="70" r="6" style="--i:49"/><circle cx="50" cy="70" r="6" style="--i:50"/><circle cx="70" cy="70" r="6" style="--i:51"/><circle cx="90" cy="70" r="6" style="--i:52"/><circle cx="110" cy="70" r="6" style="--i:53"/><circle cx="130" cy="70" r="6" style="--i:54"/><circle cx="150" cy="70" r="6" style="--i:55"/><circle cx="170" cy="70" r="6" style="--i:56"/><circle cx="190" cy="70" r="6" style="--i:57"/><circle cx="210" cy="70" r="6" style="--i:58"/><circle cx="230" cy="70" r="6" style="--i:59"/><circle cx="250" cy="70" r="6" style="--i:60"/><circle cx="270" cy="70" r="6" style="--i:61"/><circle cx="290" cy="70" r="6" style="--i:62"/><circle cx="310" cy="70" r="6" style="--i:63"/><circle cx="10" cy="90" r="6" style="--i:64"/><circle cx="30" cy="90" r="6" style="--i:65"/><circle cx="50" cy="90" r="6" style="--i:66"/><circle cx="70" cy="90" r="6" style="--i:67"/><circle cx="90" cy="90" r="6" style="--i:68"/><circle cx="110" cy="90" r="6" style="--i:69"/><circle cx="130" cy="90" r="6" style="--i:70"/><circle cx="150" cy="90" r="6" style="--i:71"/><circle cx="170" cy="90" r="6" style="--i:72"/><circle cx="190" cy="90" r="6" style="--i:73"/><circle cx="210" cy="90" r="6" style="--i:74"/><circle cx="230" cy="90" r="6" style="--i:75"/><circle cx="250" cy="90" r="6" style="--i:76"/><circle cx="270" cy="90" r="6" style="--i:77"/><circle cx="290" cy="90" r="6" style="--i:78"/><circle cx="310" cy="90" r="6" style="--i:79"/><circle cx="10" cy="110" r="6" style="--i:80"/><circle cx="30" cy="110" r="6" style="--i:81"/><circle cx="50" cy="110" r="6" style="--i:82"/><circle cx="70" cy="110" r="6" style="--i:83"/><circle cx="90" cy="110" r="6" style="--i:84"/><circle cx="110" cy="110" r="6" style="--i:85"/><circle cx="130" cy="110" r="6" style="--i:86"/><circle cx="150" cy="110" r="6" style="--i:87"/><circle cx="170" cy="110" r="6" style="--i:88"/><circle cx="190" cy="110" r="6" style="--i:89"/><circle cx="210" cy="110" r="6" style="--i:90"/><circle cx="230" cy="110" r="6" style="--i:91"/><circle cx="250" cy="110" r="6" style="--i:92"/><circle cx="270" cy="110" r="6" style="--i:93"/><circle cx="290" cy="110" r="6" style="--i:94"/><circle cx="310" cy="110" r="6" style="--i:95"/><circle cx="10" cy="130" r="6" style="--i:96"/><circle cx="30" cy="130" r="6" style="--i:97"/><circle cx="50" cy="130" r="6" style="--i:98"/><circle cx="70" cy="130" r="6" style="--i:99"/><circle cx="90" cy="130" r="6" style="--i:100"/><circle cx="110" cy="130" r="6" style="--i:101"/><circle cx="130" cy="130" r="6" style="--i:102"/><circle cx="150" cy="130" r="6" style="--i:103"/><circle cx="170" cy="130" r="6" style="--i:104"/><circle cx="190" cy="130" r="6" style="--i:105"/><circle cx="210" cy="130" r="6" style="--i:106"/><circle cx="230" cy="130" r="6" style="--i:107"/><circle cx="250" cy="130" r="6" style="--i:108"/><circle cx="270" cy="130" r="6" style="--i:109"/><circle cx="290" cy="130" r="6" style="--i:110"/><circle cx="310" cy="130" r="6" style="--i:111"/><circle cx="10" cy="150" r="6" style="--i:112"/><circle cx="30" cy="150" r="6" style="--i:113"/><circle cx="50" cy="150" r="6" style="--i:114"/><circle cx="70" cy="150" r="6" style="--i:115"/><circle cx="90" cy="150" r="6" style="--i:116"/><circle cx="110" cy="150" r="6" style="--i:117"/><circle cx="130" cy="150" r="6" style="--i:118"/><circle cx="150" cy="150" r="6" style="--i:119"/><circle cx="170" cy="150" r="6" style="--i:120"/><circle cx="190" cy="150" r="6" style="--i:121"/><circle cx="210" cy="150" r="6" style="--i:122"/><circle cx="230" cy="150" r="6" style="--i:123"/><circle cx="250" cy="150" r="6" style="--i:124"/><circle cx="270" cy="150" r="6" style="--i:125"/><circle cx="290" cy="150" r="6" style="--i:126"/><circle cx="310" cy="150" r="6" style="--i:127"/><circle cx="10" cy="170" r="6" style="--i:128"/><circle cx="30" cy="170" r="6" style="--i:129"/><circle cx="50" cy="170" r="6" style="--i:130"/><circle cx="70" cy="170" r="6" style="--i:131"/><circle cx="90" cy="170" r="6" style="--i:132"/><circle cx="110" cy="170" r="6" style="--i:133"/><circle cx="130" cy="170" r="6" style="--i:134"/><circle cx="150" cy="170" r="6" style="--i:135"/><circle cx="170" cy="170" r="6" style="--i:136"/><circle cx="190" cy="170" r="6" style="--i:137"/><circle cx="210" cy="170" r="6" style="--i:138"/><circle cx="230" cy="170" r="6" style="--i:139"/><circle cx="250" cy="170" r="6" style="--i:140"/><circle cx="270" cy="170" r="6" style="--i:141"/><circle cx="290" cy="170" r="6" style="--i:142"/><circle cx="310" cy="170" r="6" style="--i:143"/><circle cx="10" cy="190" r="6" style="--i:144"/><circle cx="30" cy="190" r="6" style="--i:145"/><circle cx="50" cy="190" r="6" style="--i:146"/><circle cx="70" cy="190" r="6" style="--i:147"/><circle cx="90" cy="190" r="6" style="--i:148"/><circle cx="110" cy="190" r="6" style="--i:149"/><circle cx="130" cy="190" r="6" style="--i:150"/><circle cx="150" cy="190" r="6" style="--i:151"/><circle cx="170" cy="190" r="6" style="--i:152"/><circle cx="190" cy="190" r="6" style="--i:153"/><circle cx="210" cy="190" r="6" style="--i:154"/><circle cx="230" cy="190" r="6" style="--i:155"/><circle cx="250" cy="190" r="6" style="--i:156"/><circle cx="270" cy="190" r="6" style="--i:157"/><circle cx="290" cy="190" r="6" style="--i:158"/><circle cx="310" cy="190" r="6" style="--i:159"/><circle cx="10" cy="210" r="6" style="--i:160"/><circle cx="30" cy="210" r="6" style="--i:161"/><circle cx="50" cy="210" r="6" style="--i:162"/><circle cx="70" cy="210" r="6" style="--i:163"/><circle cx="90" cy="210" r="6" style="--i:164"/><circle cx="110" cy="210" r="6" style="--i:165"/><circle cx="130" cy="210" r="6" style="--i:166"/><circle cx="150" cy="210" r="6" style="--i:167"/><circle cx="170" cy="210" r="6" style="--i:168"/><circle cx="190" cy="210" r="6" style="--i:169"/><circle cx="210" cy="210" r="6" style="--i:170"/><circle cx="230" cy="210" r="6" style="--i:171"/><circle cx="250" cy="210" r="6" style="--i:172"/><circle cx="270" cy="210" r="6" style="--i:173"/><circle cx="290" cy="210" r="6" style="--i:174"/><circle cx="310" cy="210" r="6" style="--i:175"/><circle cx="10" cy="230" r="6" style="--i:176"/><circle cx="30" cy="230" r="6" style="--i:177"/><circle cx="50" cy="230" r="6" style="--i:178"/><circle cx="70" cy="230" r="6" style="--i:179"/><circle cx="90" cy="230" r="6" style="--i:180"/><circle cx="110" cy="230" r="6" style="--i:181"/><circle cx="130" cy="230" r="6" style="--i:182"/><circle cx="150" cy="230" r="6" style="--i:183"/><circle cx="170" cy="230" r="6" style="--i:184"/><circle cx="190" cy="230" r="6" style="--i:185"/><circle cx="210" cy="230" r="6" style="--i:186"/><circle cx="230" cy="230" r="6" style="--i:187"/><circle cx="250" cy="230" r="6" style="--i:188"/><circle cx="270" cy="230" r="6" style="--i:189"/><circle cx="290" cy="230" r="6" style="--i:190"/><circle cx="310" cy="230" r="6" class="bos" style="--i:191"/></svg><p class="m-lejant"><span><i class="r"></i>ölçülen 7 rakip: 43 sayfa</span><span><i></i>diğer kaynaklar: 148</span><span><i class="bos"></i>supervise.com.tr: 0</span></p><p class="m-not">Cevabı yazan sistem önce kaynak okur, sonra alıntılar. Kaynak listesinde olmayan firma cevaba giremez. <code class="k">tgbi10vb</code> <code class="k">biCkn4qo</code></p></div></section><section class="bolum"><h2 class="gozetim">Sizin yerinize sayılan firmalar</h2><p class="duz">İki Claude ölçümünün 12 cevabında toplam 67 farklı firma sayıldı. Çubuk, firmanın 6 sorunun kaçında sayıldığını gösterir. <code class="k">c222SgTu</code> <code class="k">zwJyUuIr</code></p><ol class="m-cubuklar acil"><li><span class="ad">Alkaze</span><span class="cubuk"><i style="--w:83.3%"></i></span><b>5/6</b></li><li><span class="ad">Albert Solino</span><span class="cubuk"><i style="--w:66.7%"></i></span><b>4/6</b></li><li><span class="ad">Oksijen</span><span class="cubuk"><i style="--w:66.7%"></i></span><b>4/6</b></li><li><span class="ad">PwC</span><span class="cubuk"><i style="--w:66.7%"></i></span><b>4/6</b></li><li><span class="ad">Sistem Global</span><span class="cubuk"><i style="--w:66.7%"></i></span><b>4/6</b></li><li><span class="ad">EY</span><span class="cubuk"><i style="--w:50.0%"></i></span><b>3/6</b></li><li><span class="ad">PKF</span><span class="cubuk"><i style="--w:50.0%"></i></span><b>3/6</b></li><li><span class="ad">SER</span><span class="cubuk"><i style="--w:50.0%"></i></span><b>3/6</b></li><li class="siz"><span class="ad">Supervise</span><span class="cubuk"><i style="--w:0%"></i></span><b>0/6</b></li></ol><p class="m-not">Altı sorunun altısı "bunu kim yapıyor" sorusudur: çözümü bilen, firmayı arayan, satın almaya en yakın kişinin sorusu. <code class="k">zwJyUuIr</code></p></section><section class="bolum"><h2 class="gozetim">Sitenizde ölçülenler · 18 sayfa</h2><div class="m-bulgular acil"><div class="m-bulgu"><b>18/18</b><h3>Makinenin okuduğu etiket yok</h3><p>"Bu bir şirkettir, şu hizmeti verir" diyen yapısal veri 18 sayfanın hiçbirinde yok. <code class="k">nbjnnQSi</code></p></div><div class="m-bulgu"><b>18/18</b><h3>Tercih edilen adres yazılı değil</h3><p>Hiçbir sayfa "asıl adresim bu" demiyor; www'lu ve www'suz iki hâl de açılıyor, sinyal bölünüyor. <code class="k">scUvUjUp</code></p></div><div class="m-bulgu"><b>10</b><h3>sayfa aynı başlıkta</h3><p>10 kurumsal sayfanın sekme başlığı aynı tek kelime; arama sistemleri için birbirinden ayırt edilemeyen kopyalar. <code class="k">TBhS34km</code></p></div><div class="m-bulgu"><b>8</b><h3>ana başlık ana sayfada</h3><p>Ana sayfada 8 ayrı ana başlık var; sayfanın neyle ilgili olduğu bölünüyor. <code class="k">biCkn4qo</code></p></div></div><p class="m-not">Görünen taraf da ölçüldü: adınızla arayan sizi buluyor, site marka aramasında 2. sırada. Sorun "site bulunamıyor" değil; adınızı bilmeyen bulamıyor. <code class="k">tgbi10vb</code></p></section><p class="m-imza">Bu sayfa yalnız Supervise için hazırlandı; arama motorlarına kapalıdır ve başka bir sayfadan bağlantı almaz. Cümlelerin yanındaki küçük kod, o cümleyi öğreten dersin kimliğidir: üstüne gelince dersin adı, bir daha dokununca profesörün kendi talimatı açılır. <code class="k">SJ9l98kf</code> <code class="k">LjQsq9C8</code></p></main><div class="alt-cubuk"><a class="pill" href="https://recla.app/randevu">15 dakikalık inceleme</a></div><script>
+window.RC_KIMLIK={"01M0NN6T75ASMN56TZDXAKKQAB": "KANBAN CRM · AI Automation", "BitpU5y9": "Measurement · AI Automation", "DruFs8PM": "Google Analytics & UI Design · AI Automation", "FgQyJrmB": "Phase 5: Close · Strategic Marketing", "HtOZxJJZ": "What Is The Current Cycle · AI Automation", "IcFneFCE": "Client Update Format · Strategic Marketing", "LjQsq9C8": "Back In Vercel · AI Automation", "SJ9l98kf": "Gearing Up For Launch · Strategic Marketing", "TBhS34km": "Implementation Plan First · AI Automation", "TD5WeDXC": "Google Search Console · AI Automation", "UXM1QkBn": "Commitment Engineering · Decision Call · AI Automation", "UlyZHxIs": "You Are A Rising Star · Strategic Marketing", "XJUqWH34": "Proof Stack / Proxy · Offer Blueprint · AI Automation", "biCkn4qo": "GEO 101 · Strategic Marketing", "c222SgTu": "Awareness & Sophistication · Strategic Marketing", "kETG9fgX": "Google Business Profile + SEO Walkthrough · Strategic Marketing", "mKtyYa7N": "Bing Webmaster · AI Automation", "nbjnnQSi": "Website Code Review · AI Automation", "oAsDFGO7": "Value Frame · Decision Call · AI Automation", "ormd8kWA": "Agents & Skills Masterclass · AI Automation", "scUvUjUp": "Robots & Sitemap · AI Automation", "tgbi10vb": "SEO, AEO, GEO · AI Automation", "waxH48FI": "Post-Call Follow Through · AI Automation", "y4NFj4Nv": "Set Scope Boundaries · Offer Blueprint · AI Automation", "yyEb2XrU": "Proposal Discipline · Decision Call · AI Automation", "zwJyUuIr": "Market Awareness · Strategic Marketing", "CS Sales L10": "Sales Calls, lesson 10: delivery · Strategic Marketing"};
+window.RC_SOZ={"BitpU5y9": "But take any information that you get from these reports to then go back to your website and make those updates, those improvements to increase the indexing results of your website.", "DruFs8PM": "This will give you proof of work.", "FgQyJrmB": "Which of those do you want to do?", "HtOZxJJZ": "They don't say we need AI. They say we need a better website.", "IcFneFCE": "What we did. What we learned. Next move.", "LjQsq9C8": "Build it so your prospect only sees your website.", "SJ9l98kf": "That is not a pitch. That is a paper trail.", "TBhS34km": "Check the code base, don't code.", "UXM1QkBn": "People don't commit to big, they commit to clear.", "UlyZHxIs": "You are not really a beginner. You are a rising star, just simply early.", "XJUqWH34": "Proof is best. Proxies are acceptable. Lying is never allowed.", "biCkn4qo": "What does the platform want?", "c222SgTu": "Awareness is one customer. Sophistication is the whole market.", "kETG9fgX": "A compounding asset.", "mKtyYa7N": "Once this is done, what you can do as well is check the performance, not only for search, but also for AI.", "nbjnnQSi": "we also see an FAQ section with our 10 FAQs as we requested and collapsible.", "oAsDFGO7": "Outcome first, mechanism second, tool talk last, if ever.", "ormd8kWA": "The auditor flags. The builder fixes. The auditor re-checks.", "scUvUjUp": "So we have to avoid a few mistakes that quietly kill visibility.", "tgbi10vb": "SEO makes you discoverable. AEO makes you answer-ready. GEO makes you citation-ready.", "waxH48FI": "Your recap is not gratitude. Your recap is control. A good recap makes the next step inevitable.", "y4NFj4Nv": "If it's not written, it will be assumed.", "yyEb2XrU": "Proposals don't close deals. Decisions close deals.", "zwJyUuIr": "Meet them at their level of awareness. Avoid mismatches.", "CS Sales L10": "Results without presentation are invisible."};
+(function(){
+  var M=window.RC_KIMLIK||{}, Q=window.RC_SOZ||{}, acik=null;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function bul(T,id){ return T[id]||T[id.split(/\s/)[0]]||(id.indexOf("CS")===0?T.CS:null); }
+  function balon(el){ var b=el.querySelector(".k-balon"); if(!b){ b=document.createElement("span"); b.className="k-balon"; b.setAttribute("role","tooltip"); el.appendChild(b);} return b; }
+  function yerlestir(el,b){ b.classList.remove("alt"); var r=el.getBoundingClientRect(); var vw=window.innerWidth; var w=Math.min(300, vw-24); b.style.width=w+"px"; b.style.maxWidth=w+"px"; var abs=Math.min(Math.max(r.left,12), vw-12-w); b.style.left=(abs-r.left)+"px"; b.style.right="auto"; if(r.top<130) b.classList.add("alt"); }
+  function goster(el,sv){ var id=el.getAttribute("data-id"), a=bul(M,id); if(!a) return; var b=balon(el); var s=bul(Q,id);
+    b.innerHTML='<b>'+esc(a)+'</b>'+((sv>=2&&s)?'<i>\u201c'+esc(s)+'\u201d</i>':(s?'<u>'+(document.documentElement.lang==="en"?"tap again for the professor\u2019s own instruction":"bir daha dokun: profesörün kendi talimatı")+'</u>':''));
+    yerlestir(el,b); el.classList.add("acik"); el.classList.toggle("soz",sv>=2); el.setAttribute("data-seviye",String(sv)); }
+  function kapat(el){ if(!el) return; el.classList.remove("acik","soz"); el.removeAttribute("data-seviye"); el.removeAttribute("data-kilit"); if(acik===el) acik=null; }
+  document.querySelectorAll("code.k").forEach(function(el){
+    var id=(el.textContent||"").trim(); if(!bul(M,id)) return;
+    el.setAttribute("data-id",id); el.setAttribute("tabindex","0"); el.setAttribute("role","button"); el.setAttribute("aria-label",bul(M,id)); el.setAttribute("aria-haspopup","true");
+    el.addEventListener("mouseenter",function(){ if(!el.getAttribute("data-kilit")) goster(el,1); });
+    el.addEventListener("mouseleave",function(){ if(!el.getAttribute("data-kilit")) kapat(el); });
+    el.addEventListener("click",function(e){ e.stopPropagation(); e.preventDefault();
+      var kilit=el.getAttribute("data-kilit")==="1", sv=+el.getAttribute("data-seviye")||0;
+      if(acik&&acik!==el) kapat(acik);
+      if(!kilit){ goster(el,1); el.setAttribute("data-kilit","1"); acik=el; }
+      else if(sv<2){ goster(el,2); }
+      else { kapat(el); } });
+    el.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); el.click(); } else if(e.key==="Escape"){ kapat(el); } });
+  });
+  document.addEventListener("click",function(){ if(acik) kapat(acik); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&acik) kapat(acik); });
+  window.addEventListener("resize",function(){ if(acik) yerlestir(acik,balon(acik)); });
+})();
+
+</script>
+<script>
+/* Görsel katman Faz 1 · hareket (KARAR-gorsel-katman a2 · a3 · b1 · e1 · e2 · e4).
+   Üç kural: (1) temel durum görünür; gizleme yalnız html.js altında (bu dosya çalışmazsa sayfa tam görünür)
+   (2) prefers-reduced-motion: reduce → hareket 0, son değerler anında
+   (3) gözlemci 400 ms içinde ateşlenmezse görünür alandaki içerik yine açılır; kaydırmada ikinci emniyet (01M0TQER954B12GZPNR0K228JT). */
+(function(){
+  var R=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var IO="IntersectionObserver" in window;
+  function gorunurde(el){ var r=el.getBoundingClientRect(); return r.top<window.innerHeight&&r.bottom>0; }
+  function kur(secici, ac, esik){
+    var liste=[].slice.call(document.querySelectorAll(secici));
+    if(!liste.length) return;
+    if(!IO||R){ liste.forEach(ac); return; }
+    var io=new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting){ ac(x.target); io.unobserve(x.target); } }); },{threshold:esik,rootMargin:"0px 0px -6% 0px"});
+    liste.forEach(function(el){ io.observe(el); });
+    setTimeout(function(){ liste.forEach(function(el){ if(!el.getAttribute("data-acildi")&&gorunurde(el)) ac(el); }); },400);
+    var bekle=false;
+    window.addEventListener("scroll",function(){ if(bekle) return; bekle=true; requestAnimationFrame(function(){ bekle=false; liste.forEach(function(el){ if(!el.getAttribute("data-acildi")&&gorunurde(el)) ac(el); }); }); },{passive:true});
+  }
+  /* e1/e4 · bölüm ödülü: kaydırınca beliren blok */
+  kur(".acil",function(el){ el.setAttribute("data-acildi","1"); el.classList.add("goruldu"); },0.05);
+  /* a2 · canlı şema: görünür alana girince çizgiler 90 ms arayla çizilir */
+  kur(".sema",function(el){ el.setAttribute("data-acildi","1"); el.classList.add("cizildi"); },0.2);
+  /* a3 · sayaç: bitiş değeri HTML'de basılı (olcum()); görünür alana girince 0'dan sayar. Genişlik sabitlenir → CLS 0 */
+  kur("[data-sayac]",function(b){
+    b.setAttribute("data-acildi","1");
+    if(R||!("requestAnimationFrame" in window)) return;
+    var hedef=parseInt(String(b.textContent).replace(/\D/g,""),10);
+    /* Küçük sayı sayılmaz: "0 robot" ya da "1 kurulu sistem" ara değeri, hemen üstündeki yeşil
+       "ölçüldü" rozetinin altında YANLIŞ bilgi olur (XJUqWH34). Eşik 50: 511 ve 175 sayılır,
+       13 · 3 · 0 doğrudan basılı kalır. (Ölçüldü: öz-denetim 3. tur, D4.) */
+    if(!(hedef>=50)) return;
+    /* CLS 0 şartı: kutu ÖLÇÜSÜ değişmemeli. Blok öğede metin değişimi kutuyu değiştirmez, dokunma.
+       Satır içi öğede genişlik metinle değişir → yalnız orada genişlik rezerve edilir.
+       (Ölçüldü: display'i koşulsuz inline-block yapmak /robots sayaçlarında CLS 0,062 üretti.) */
+    var d=getComputedStyle(b).display;
+    if(d==="inline"||d==="inline-block"){
+      var w=b.getBoundingClientRect().width;
+      b.style.display="inline-block"; b.style.minWidth=Math.ceil(w)+"px"; b.style.textAlign="right";
+    }
+    var t0=null, sure=900;
+    function adim(t){ if(t0===null) t0=t; var k=Math.min(1,(t-t0)/sure); var e=1-Math.pow(1-k,3);
+      b.textContent=String(Math.round(hedef*e)); if(k<1) requestAnimationFrame(adim); else b.textContent=String(hedef); }
+    b.textContent="0"; requestAnimationFrame(adim);
+  },0.5);
+})();
+
+</script>
+</body></html>
