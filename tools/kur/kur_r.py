@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# NE ÜRETİR: recla.app/robots — kadro sayfası (3 robot × 25 sistem, durumlar diskten ölçülü, TR/EN,
+# NE ÜRETİR: recla.app/robots — kadro sayfası (3 robot × 59 sistem; 22 Eyl F6 Adım 0'a kadar 25, durumlar diskten ölçülü, TR/EN,
 #   ders kimliği baloncukları, SSS + JSON-LD). Tek dosya çıkarır, dış istek yoktur.
 # DÖRT KAPI (hiçbiri geçmezse sayfa BASILMAZ): (1) diskte kurulu olup sayfada satırı olmayan skill var mı,
 #   (2) kurulu satır sayısı = diskteki SKILL.md sayısı mı, (3) grup sayaçları toplamı = genel toplam mı,
@@ -21,7 +21,49 @@ if len(sys.argv) < 2:
 CIKTI = pathlib.Path(sys.argv[1])
 CSS = (KUR / "ortak.css").read_text(encoding="utf-8").replace("opacity:.001", "opacity:.4")
 KIMJS = (KUR / "kimlikler3.js").read_text(encoding="utf-8")
+# Ölçülmüş ders adları (22 Eyl 2026, F6 Adım 0): `Bilinc/kartlar/<alan>/<kimlik>.md` ilk satırından okundu
+# (`scratchpad/kimlik_adlari.py`), uydurulmadı. Yalnız KIMLIK_JSON'da OLMAYAN kimlikler; var olan küratörlü adlar korunur.
+KIMLIK_EK = {
+ "01KYKP0G1B7BG3643KVPC13X56": "Ways to Find Clients for SMM · Email Marketing Monetization · Profit Systems",
+ "01KYKP0G1C7GDA3JZY8Q6QQEM0": "Steps 1-2: Analysis & Understanding · Build First Offer · Profit Systems",
+ "01KYKP0G1Z2W8PJ6R843NSP55A": "How to Turn Testimonials into Emails With AI · Engaging Content · Profit Systems",
+ "01KYKP0G1Z4QM7GP9PXJ7RCS6N": "What is an Email Campaign? · Email Marketing · Profit Systems",
+ "01KYKP0G1Z5D866T51F9W6PRVA": "How to Transfer Ownership of the Carrd Page · Work Fulfillment · Profit Systems",
+ "01KYKP0G1ZCNZW18MFDGG99JAD": "What Makes a Successful Email List · Sending Emails · Profit Systems",
+ "01KYKP0G1ZGQG1JBXVJ19XRHGY": "How to Overdeliver · Landing Page Builder · Profit Systems",
+ "01KYKP0G1ZW52501KF6JB523H8": "How to Price Your Landing Page Service · Work Fulfillment · Profit Systems",
+ "01KYKP0G1ZZ7DKGTMMHPXRB3D7": "How to Identify Problems on a Landing Page · Work Fulfillment · Profit Systems",
+ "01KYKP0G226AXYM7Z35Q804YRN": "Part 1: Instagram Lead Scraper Modules 0 to 9 · Instagram Lead Scraper · Profit Systems",
+ "01M0TQ9YAACKRPRNQSFG1SJ1HN": "Craft Your Offer - Part 3 · Craft Your Offer · Profit Systems",
+ "01M0TQDHPF41A79PKSZJFXQ0W4": "Build Your LP - Part 2 · Claude Code Masterclass · Profit Systems",
+ "01M0TQE13BVPH5V7D2EETKW4KY": "Build Your LP - Part 3 · Claude Code Masterclass · Profit Systems",
+ "01M0TQER954B12GZPNR0K228JT": "Build Your LP - Part 4 · Claude Code Masterclass · Profit Systems",
+ "01M0TQFBZYER9W5JSWEFADKA69": "Build Your LP - Part 5 · Claude Code Masterclass · Profit Systems",
+ "01M0TQGYYMDBQXXVBNE8J3BB46": "Build Your LP - Part 7 · Claude Code Masterclass · Profit Systems",
+ "01M0TQHGA891R175Y8RMWC1Q5B": "Build Your LP - Part 8 · Claude Code Masterclass · Profit Systems",
+ "01M0TQJQNTGJHSKVHM4EHPJH5P": "Deploy Your LP - Part 1 · Deploy Your LP · Profit Systems",
+ "01M0TQKCS0HAHSPQ3SRSGVNGZ5": "Deploy Your LP - Part 2 · Deploy Your LP · Profit Systems",
+ "01M0TQYAQ1GEFZKBXNRQXMPNVV": "Trend Niche Radar · Live Calls · Profit Systems",
+ "01M0TR2ZJVYBQAS4THT9VP96ZG": "Personal Graphic Designer · Live Calls · Profit Systems",
+ "FA7aQZyU": "High Ticket Closing 05: Ask the Right Questions · High Ticket Closing · Business Mastery",
+ "PKWwZ0FG": "Sales Mastery: 20 - Opening the Call · Phase 2 · Business Mastery",
+ "RpEZoTy4": "Sales Mastery: 25 - PAS Formula · Phase 2 · Business Mastery",
+ "XP1TXK4r": "Sales Mastery: 23 - Getting Commitment · Phase 2 · Business Mastery",
+ "ZxsnZoDY": "Google Sheets & Google Drive · Lean Mean Lead Finder Machine: Using Google To Find Business · AI Automation",
+ "aX80eBu0": "Sales Mastery: 28 - It costs too much · Phase 2 · Business Mastery",
+ "gHbs4M6D": "High Ticket Closing 02: High Ticket Closing is not High Ticket Closing · High Ticket Closing · Business Mastery",
+ "hFhGaa4m": "Sales Mastery Phase 01: Milestones Review 8 · Milestone Reviews · Business Mastery",
+ "iBfWjTFg": "Call Control · Call Control · AI Automation",
+ "l3yoA0Ep": "Sales Mastery: 31 - How to close the sale · Phase 2 · Business Mastery",
+ "lmoh62rA": "Sales Mastery: 18 - Milestones · Phase 1 · Business Mastery",
+ "mclubWq1": "Sales Mastery: 4 - Numbers Game · Phase 1 · Business Mastery",
+ "n5sxiqNq": "No Show Recovery · The Three Pathways · AI Automation",
+ "oojHJv6P": "Sales Mastery: 13 - Prospecting Methods · Phase 1 · Business Mastery",
+ "wCpfDtN8": "High Ticket Closing 04: Find the Pain - Sell the Need · High Ticket Closing · Business Mastery"
+}
 KIM = json.loads(KIMLIK_JSON)
+for _i, _a in KIMLIK_EK.items():
+    KIM.setdefault(_i, _a)
 
 # Kart dosyalarından ölçülen modül adları ham yol adlarıdır ("Previous AI Awareness Cycles" gibi).
 # Sözlüğün küratörlü biçimine indirilir: ya kısa ve anlaşılır bir ad, ya hiç. Ders ADI hiç değişmez.
@@ -145,6 +187,161 @@ def sistem(ad_tr, ad_en, not_tr, not_en, skill, ids):
     return ('<div class="sistem"><div class="ad">' + m.s(ad_tr, ad_en) + "</div>" + d +
             '<div class="not">' + m.s(not_tr, not_en) + "</div>" + k(*ids) + "</div>")
 
+# ADIM 0 (F6, 22 Eyl 2026 16:26 şef eki): iki uzman yerleşiminden gelen 34 “inşa ediliyor” satırı.
+# Kaynak (veri, kod değil): `Bilinc/kampus/business-mastery/SALES-MASTERY-yerlesim.md` §3.2 (12 satır: organized 7 · systemized 5)
+#   ve `Bilinc/kampus/profit-systems/SITE-ALT-KUMESI-yerlesim.md` §3.2 (22 satır: organized 6 · optimized 14 · systemized 2).
+# Hiçbirinin diskte SKILL.md'si yok → skill=None, durum diskten “inşa ediliyor”. Metin TR kaynaktan birebir; EN çevirisi bu dosyada.
+# Yerleşim hükmü değişirse satır burada düzeltilir (veri), kod değil. Beklenen toplam: organized 22 · optimized 24 · systemized 13 = 59.
+EK_SATIRLAR = {
+ "organized": [
+  ("Teşhis soruları", "Diagnosis questions",
+   "Sana bir şey önerilmeden önce dokuz soru sorulur: neden bugün, şimdiye kadar nasıl idare ettin, denediklerinden ne işe yaradı, düzelmezse ne olur. Cevaplar senin kendi cümlelerinle kaydedilir.",
+   "Before anything is proposed to you, nine questions are asked: why today, how you have managed so far, what worked among the things you tried, what happens if it isn't fixed. The answers are recorded in your own words.",
+   None, ["FA7aQZyU", "y7Od6Ha0"]),
+  ("Acının ölçüsü", "The measure of the pain",
+   "Küçük görünen bir aksaklık sıfırla on arasında bir yere oturtulur. Korkutma yok, yalnız soru: bu daha önce oldu mu, yedeğin var mı, olmazsa nasıl idare edersin.",
+   "A glitch that looks small is placed somewhere between zero and ten. No scare tactics, only questions: has this happened before, do you have a backup, how would you cope without one.",
+   None, ["wCpfDtN8", "RjZ0GTHJ"]),
+  ("Görüşmenin ilk dakikası", "The first minute of the call",
+   "İlk dakika baştan yazılıdır: selam, kısa sohbet, aramanın sebebi, elde ne bilgi olduğunun özeti ve “yanlışsam düzelt”. Uzayan sohbet görüşmeyi yer.",
+   "The first minute is written in advance: a greeting, brief small talk, the reason for the call, a summary of what is already known, and “correct me if I'm wrong”. Small talk that runs long eats the call.",
+   None, ["PKWwZ0FG", "iBfWjTFg"]),
+  ("Teklifin konuşma hâli", "The spoken form of the offer",
+   "Teklifin sesli hâli sorunu senin cümlelerinle açar, seçenekleri eler ve beş dakikada, en çok onda biter.",
+   "The spoken offer opens the problem in your own words, narrows the options, and ends in five minutes, ten at most.",
+   None, ["RpEZoTy4", "X6bW5BcZ"]),
+  ("İtiraz karşılığı", "Answering the objection",
+   "“Pahalı” denince önce soru olarak geri verilir ve susulur. Sonra hemfikir olunur, sonra yalnızlaştırılır: bunun dışında seni durduran başka bir şey var mı.",
+   "When you say “too expensive”, it is first handed back as a question, followed by silence. Then it is agreed with, then isolated: apart from this, is there anything else stopping you.",
+   None, ["aX80eBu0", "kzmbhxdm"]),
+  ("Aramaya çıkma sınavı", "The exam before calling",
+   "Telefonu eline almadan önce üç parça istenir: kimi arayacağın, iyi müşteriyi neyden tanıyacağın (en az beş şey) ve otuz saniyelik tanıtımın. Kaydı bir insan dinler ve hükmü o verir.",
+   "Before picking up the phone, three pieces are required: who you will call, how you will recognise a good client (at least five signs), and your thirty-second introduction. A human listens to the recording and gives the verdict.",
+   None, ["lmoh62rA", "ormd8kWA"]),
+  ("Tek görüşmede biter mi", "Does it close in one call",
+   "İşin büyüklüğü ve karar süresi baştan ölçülür: küçük iş tek görüşmede kapanır, büyük iş çok adım ister.",
+   "The size of the deal and the decision time are measured up front: a small job closes in one call, a big one takes several steps.",
+   None, ["gHbs4M6D", "FKndB1AL"]),
+  ("Teklifin ilk kaydı", "The first record of your offer",
+   "Teklifini anlatman yeter: birkaç dakika serbestçe konuşursun, o konuşma dokuz başlıklı bir karar dosyasına çevrilir. Emin olunamayan isimler işaretlenir ve sana sorulur, eksik kalan yerler gizlenmez, ayrı bir başlık altında açıkta durur.",
+   "Describing your offer is enough: you talk freely for a few minutes, and that talk is turned into a nine-part decision file. Names that can't be confirmed are flagged and asked back to you; gaps aren't hidden, they sit in the open under their own heading.",
+   None, ["01M0TQ9YAACKRPRNQSFG1SJ1HN", "X6bW5BcZ"]),
+  ("Paket kademeleri", "Package tiers",
+   "Üç kademe olur: referans karşılığı ücretsiz keşif, orta paket, üst paket. Her kademenin içinde ne olduğu sayıyla yazılır: kaç düzeltme, kaç sayfa, hangi destek. Teslim süresi baştan net söylenir ve iş mümkünse erken teslim edilir.",
+   "There are three tiers: a free discovery in exchange for a referral, a middle package, a top package. What each tier contains is written in numbers: how many revisions, how many pages, which support. The delivery time is stated clearly up front, and the work is delivered early when possible.",
+   None, ["01KYKP0G1ZW52501KF6JB523H8", "CaXfxjW8"]),
+  ("Hizmet paketinin kurulması", "Building the service package",
+   "İlk görüşmede sekiz şey sorulur: hedef, kitle, bugünkü durum, bütçe, rakipler, şu an ne işe yarıyor. Cevaplar tek bir pakete ve tek bir fiyata iner. Trafik ya da satış getirmeyen kalem pakete girmez.",
+   "Eight things are asked in the first call: the goal, the audience, today's situation, the budget, the competitors, what works right now. The answers come down to one package and one price. Nothing that brings neither traffic nor sales goes into the package.",
+   None, ["01KYKP0G1C7GDA3JZY8Q6QQEM0", "e5bkcnDJ"]),
+  ("Kanıt disiplini", "Proof discipline",
+   "Sana “çalışıyor” denmez, ölçüm gösterilir. Görünmeyen bir davranış doğrulanamıyorsa geçici olarak zorlanır, sayıyla ölçülür, sonra o geçici kod geri alınır. Ölçüm tuhaf bir sonuç verdiyse önce ölçümün kendisi sorgulanır.",
+   "You're not told “it works”; you're shown the measurement. If an invisible behaviour can't be verified, it is forced temporarily, measured in numbers, then that temporary code is removed. If a measurement gives a strange result, the measurement itself is questioned first.",
+   None, ["01M0TQER954B12GZPNR0K228JT", "ormd8kWA"]),
+  ("Teslim öncesi son okuma", "The final read before delivery",
+   "Sayfa sana gönderilmeden önce bir kez de gözle okunur: yazım, her butonun gerçekten çalışması, doğru fiyatı göstermesi, masaüstü ve telefon ayrı ayrı. Bu okumayı sayfayı yapan robot değil, ayrı bir denetçi yapar.",
+   "Before the page is sent to you it is read once more by eye: spelling, every button actually working, the right price showing, desktop and phone separately. A separate auditor does this reading, not the robot that built the page.",
+   None, ["01KYKP0G1ZZ7DKGTMMHPXRB3D7", "ormd8kWA"]),
+  ("Araştırma turu", "The research round",
+   "Bir konu dört ila altı alt başlığa bölünür, her başlığa beş sekiz gerçek örnek linkiyle toplanır, tekrar eden örüntü çıkarılır. Kitle yaşına göre değil, ne istediğine göre tarif edilir. Maliyeti baştan ölçülür.",
+   "A topic is split into four to six sub-headings, five to eight real examples are collected for each with their links, and the recurring pattern is drawn out. The audience is described by what it wants, not by its age. The cost is measured up front.",
+   None, ["01M0TQYAQ1GEFZKBXNRQXMPNVV", "I8Lbr9v6"]),
+ ],
+ "optimized": [
+  ("Sayfanın bölüm sırası", "The page's section order",
+   "Üst bölüm üç iş yapar: vaat, anında güven, tek net eylem. Altında sıra sabittir: sorun, çözüm, faydalar, nasıl işliyor, kanıt, teklif, itirazlar, sık sorulanlar, son çağrı. Sayfa üç soruyla kabul edilir: beş saniyede ne, kime ve hangi tık net mi.",
+   "The top section does three jobs: the promise, instant trust, one clear action. Below it the order is fixed: problem, solution, benefits, how it works, proof, offer, objections, common questions, final call. The page is accepted with three questions: within five seconds, is it clear what, for whom, and which click.",
+   None, ["01M0TQE13BVPH5V7D2EETKW4KY", "VD3XtFoP"]),
+  ("Metnin satan hâli", "The copy that sells",
+   "Kaba metin bölüm bölüm yeniden yazılır. Fayda satırları senin sonucunla başlar, “böylece…” testinden geçer; “biz” dili “sen” diline çevrilir. Hiçbir değişiklik sana gösterilmeden dosyaya yazılmaz: önce hâli, sonra hâli ve gerekçesi yan yana durur.",
+   "The rough copy is rewritten section by section. Benefit lines start with your outcome and pass the “so that…” test; “we” language becomes “you” language. No change is written to the file before you see it: the before, the after and the reason sit side by side.",
+   None, ["01M0TQER954B12GZPNR0K228JT", "fKqscbp8"]),
+  ("Tasarım yönü", "Design direction",
+   "Beğendiğin üç beş siteyi verirsin; oradan metin ya da görsel değil, yalnız yerleşim, boşluk ve yazı ritmi alınır. Senin logon ve rengin çapadır, çatışma olursa uzlaştırma önerilir. Çıkan tasarım kararları tek bir dosyada toplanır ve koda geçilmeden önce onayına sunulur.",
+   "You name three to five sites you like; only layout, spacing and type rhythm are taken from them, not copy or images. Your logo and colour are the anchor; if there's a clash, a reconciliation is proposed. The resulting design decisions are gathered in one file and put to you for approval before any code.",
+   None, ["01M0TQDHPF41A79PKSZJFXQ0W4", "DruFs8PM"]),
+  ("Son cila", "The final polish",
+   "Sayfa önce telefonda düzeltilir, sonra masaüstünde. Taşan her yer, küçük kalan her dokunma alanı, okunmayan her punto teker teker ölçülür. Hareket varsa ölçülüdür ve hiçbir koşulda içeriği gizleyemez: animasyon hiç çalışmasa bile yazı yerinde durur.",
+   "The page is fixed on the phone first, then on desktop. Every overflow, every tap target that's too small, every unreadable font size is measured one by one. Any motion is restrained and can never hide content: even if the animation never runs, the text stays in place.",
+   None, ["01M0TQFBZYER9W5JSWEFADKA69", "D3O2L41m"]),
+  ("Formdan gelen kutusuna", "From the form to the inbox",
+   "Ziyaretçi dört alan doldurur (ad, e-posta, şirket, bir eleyici soru); gizli alan ve hız sınırı yığın gönderimi eler.",
+   "The visitor fills in four fields (name, email, company, one qualifying question); a hidden field and a rate limit screen out bulk submissions.",
+   None, ["01M0TQGYYMDBQXXVBNE8J3BB46", "Buqhb2Ij"]),
+  ("Bulunurluk ve erişilebilirlik kapısı", "The findability and accessibility gate",
+   "Yayından önce başlık sırası, görsel karşılıkları, sayıyla raporlanan renk karşıtlığı ve klavye erişimi ölçülür; sahte puan işaretlemesi eklenmez.",
+   "Before launch, heading order, image alternatives, colour contrast reported in numbers, and keyboard access are measured; no fake rating markup is added.",
+   None, ["01M0TQHGA891R175Y8RMWC1Q5B", "kETG9fgX"]),
+  ("Kendi adresinde yayın", "Publishing at your own address",
+   "Sayfa senin adresinde yayına çıkar ve kod senin kalır. Dışarı çıkmadan önce gizli bilgiler üç ayrı yöntemle aranır: kural gerçekten çalışıyor mu, gönderilecek dosyaların içinde gizli dosya var mı, dosyaların içinde gerçek bir anahtar geçiyor mu. Üçü de temiz değilse gönderilmez.",
+   "The page goes live at your address and the code stays yours. Before anything leaves, secrets are searched for in three separate ways: does the rule really work, is there a hidden file among the files to be sent, does a real key appear inside the files. If all three aren't clean, nothing is sent.",
+   None, ["01M0TQJQNTGJHSKVHM4EHPJH5P", "LjQsq9C8"]),
+  ("Haftalık düzeltme turu", "The weekly fix round",
+   "Son iki haftanın verisiyle tek değişiklik denenir; düşüşte üç olasılık sıraya dizilir, yeterli ziyaret olmadan hüküm verilmez.",
+   "One change is tried with the last two weeks' data; on a drop, three possibilities are ranked, and no verdict is given without enough visits.",
+   None, ["01M0TQKCS0HAHSPQ3SRSGVNGZ5", "D3O2L41m"]),
+  ("Hazır örnek ve ilham defteri", "The ready example and the inspiration book",
+   "Tek alana tek hazır örnek konuşmadan önce bekler; sana özel örnek ancak ilgi gösterdikten sonra yapılır.",
+   "One ready example per field waits before any conversation; an example made for you comes only after you've shown interest.",
+   None, ["01KYKP0G1ZGQG1JBXVJ19XRHGY", "jwarKBxg"]),
+  ("Sayfanın sana devri", "Handing the page over to you",
+   "İş bitince sayfa senin hesabına geçer. Ücretsiz bir hesap açman, adresinin devir alanına girilmesi ve isteği kabul etmen yeter. Devir tek yönlüdür: kabul ettiğin anda sayfa yalnız senin hesabından açılır, o yüzden son kontrol devirden önce yapılır.",
+   "When the work is done, the page moves to your account. Opening a free account, entering your address in the transfer field and accepting the request is enough. The handover is one-way: the moment you accept, the page opens only from your account, so the final check happens before the handover.",
+   None, ["01KYKP0G1Z5D866T51F9W6PRVA", "ZxsnZoDY"]),
+  ("Elindeki içerikten e-posta", "Email from the content you already have",
+   "Yeni konu aranmaz; elindeki referans ve en çok ilgi görmüş paylaşım mektuba çevrilir, onayın olmadan gönderilmez.",
+   "No new topic is hunted for; the testimonial you already have and your most engaging post are turned into a letter, and nothing is sent without your approval.",
+   None, ["01KYKP0G1Z2W8PJ6R843NSP55A", "eYc0AuQE"]),
+  ("Kampanya türleri", "Campaign types",
+   "Tanıtım, bülten, kayıt sonrası dizi, etkinlik ve geri bildirim ayrılır; acelede indirim değil bonus ve net tarih konur.",
+   "Promotion, newsletter, post-signup sequence, event and feedback are kept apart; for urgency, a bonus and a clear date are used, not a discount.",
+   None, ["01KYKP0G1Z4QM7GP9PXJ7RCS6N", "eYc0AuQE"]),
+  ("Liste sağlığı", "List health",
+   "Açılma oranı yüksek ama satış yoksa bu başarı sayılmaz. Listenin büyüklüğü değil, hangi tek soruna odaklandığı ölçülür. Gönderim sıklığı net seçilir ve sabitlenir; “üç ile beş arası” gibi belirsiz bir aralık bırakılmaz.",
+   "A high open rate with no sales doesn't count as success. What's measured isn't the size of the list but which single problem it focuses on. The sending frequency is chosen clearly and fixed; no vague range like “three to five” is left open.",
+   None, ["01KYKP0G1ZCNZW18MFDGG99JAD", "JlVREmr7"]),
+  ("Görsellerin üretimi", "Producing the visuals",
+   "Logon, renklerin ve ses tonun bir kez tanımlanır; her iş için başlık seçenekleri çıkar, son rötuşu sen yaparsın.",
+   "Your logo, colours and tone of voice are defined once; headline options come out for every job, and you do the final touch.",
+   None, ["01M0TR2ZJVYBQAS4THT9VP96ZG", "jIrinAUP"]),
+ ],
+ "systemized": [
+  ("Kanal merdiveni", "The channel ladder",
+   "Önce nişe ulaşılabilirlik ölçülür, sonra sırayla gidilir: mesaj, e-posta, telefon; posta ve ziyaret açık onayınla yapılır.",
+   "First, how reachable the niche is gets measured; then the channels go in order: message, email, phone; mail and visits happen only with your explicit approval.",
+   None, ["oojHJv6P", "reNTvFS0"]),
+  ("Açılış denetimi", "Opening-line check",
+   "Yazdığın ilk cümleler gönderilmeden önce on üç kırmızı kurala karşı taranır: özür, vakit isteme, slogan, cevabı belli soru, karşılık beklemeden süren monolog. Tek ölçü: bunu barda birine söyler miydin.",
+   "Before your first lines are sent, they are scanned against thirteen red rules: apologising, asking for time, slogans, questions with obvious answers, a monologue that never waits for a reply. One test: would you say this to someone at a bar.",
+   None, ["hFhGaa4m", "djbTXA5U"]),
+  ("Randevunun tutması", "Making the appointment stick",
+   "Gelmeyen randevu kurtarılmaz, önlenir: sorunun ciddiyeti mi çözüm güveni mi eksik, randevudan önce kapatılır.",
+   "A no-show is prevented, not rescued: whether it's the seriousness of the problem or trust in the solution that's missing gets settled before the appointment.",
+   None, ["XP1TXK4r", "n5sxiqNq"]),
+  ("Sayı teşhisi", "Diagnosing the numbers",
+   "“Cevap gelmiyor” denince önce metne değil sayıya bakılır: kaç kişiye ulaşıldı, sayı düşükse sorun mesaj değildir.",
+   "When “nobody replies” comes up, the numbers are checked before the copy: how many people were reached; if the number is low, the message isn't the problem.",
+   None, ["mclubWq1", "HodNXn88"]),
+  ("Kapanış", "The close",
+   "Sunum biter bitmez durulmaz; evrak çıkar, isim sorulur, imza ve gönderim onayı senin kalır.",
+   "There's no pause when the presentation ends; the paperwork comes out, the name is asked for, and the signature and the send approval stay yours.",
+   None, ["l3yoA0Ep", "UXM1QkBn"]),
+  ("Sosyal hesaplardan aday listesi", "A prospect list from social accounts",
+   "Bir alan seçilir ve o alandaki hesaplar sayısal ölçülerle elenir: takipçi aralığı, ne sıklıkla paylaştığı, etkileşimi, hesabın yaşı. Kalanlar sıfırla yüz arasında puanlanır ve sıcak olanlar ayrı bir sekmede durur. Hesap girişini sen kendi elinle yaparsın; hiçbir şifre koda girmez.",
+   "A field is chosen and the accounts in it are screened by numeric measures: follower range, how often they post, engagement, the age of the account. The rest are scored from zero to a hundred, and the warm ones sit in a separate tab. You log in to the account with your own hands; no password ever goes into the code.",
+   None, ["01KYKP0G226AXYM7Z35Q804YRN", "HodNXn88"]),
+  ("İlk müşteri merdiveni", "The first-client ladder",
+   "Sıra deneyimsizden deneyimliye kurulur: önce tanıdık çevre, sonra şehrindeki işletmeler, online'a ancak bir üç referansla geçilir.",
+   "The order runs from inexperienced to experienced: first people you know, then businesses in your city; you move online only with one to three referrals.",
+   None, ["01KYKP0G1B7BG3643KVPC13X56", "reNTvFS0"]),
+ ],
+}
+def ek_satirlar(grup_adi):
+    """Yerleşim satırlarını o bölümün sonuna basar; sistem() her satırı SISTEMLER'e kaydeder (kapılar sayar)."""
+    return "".join(sistem(*s) for s in EK_SATIRLAR[grup_adi])
+# 13. kurulu satır (F5, `site/skills/isletme-tanisi/SKILL.md` 22 Eyl 16:17'de yazıldı); kurulu satırlar listede önce gelir.
+KURULU_ISLETME = ["“İşletmeni yaz” canlı teşhisi", "“Type your business” live diagnosis", "İşletmenin adı ve şehrinden on beş saniyede ders kimlikli bir teşhis çıkar: müşterin nerede, üç gösterge, ilk proje, on beş saniyelik teklif, ilk paket. Sayıları ve ders kimliklerini model değil sunucu basar; üç kurgusal işletmede canlıda ölçüldü. Sitedeki kutusu hazırlanıyor.", "From your business name and city, a lesson-tagged diagnosis comes out in fifteen seconds: where your customer is, three gauges, the first project, the fifteen-second offer, the first package. The numbers and lesson IDs are printed by the server, not the model; measured live on three fictional businesses. Its box on the site is being prepared.", "site/skills/isletme-tanisi"] + [["X6bW5BcZ", "y7Od6Ha0", "O77lZXzD", "SJ9l98kf"]]
+
 # ————— içerik —————
 P = []
 P.append('<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>')
@@ -221,6 +418,7 @@ P.append('<section class="bolum"><div class="robot-bas"><h2 class="robot-ad">run
          "Robot altı bilgiyi ve zorunlu kıyas sorusunu hazırlar, görüşmeyi insan yapar.",
          "The robot prepares six facts and the mandatory comparison question; a human runs the interview.",
          None, ("XRBKfcUR", "QEE5jQzt")) +
+  ek_satirlar("organized") +
   "</div></section>")
 
 # run optimized
@@ -232,6 +430,7 @@ P.append('<section class="bolum"><div class="robot-bas"><h2 class="robot-ad">run
          "Elinde anlatacak bir metin değil, gösterecek bir sayfa olur. İşletmen için tek sayfalık, tek düğmeli bir örnek. Dört sayfa üretildi, kapı kusur bulmadı.",
          "What you hold is not a description but a page to show. A one-page, one-button example for your business. Four pages were produced, and the gate found no defects.",
          "site/skills/prototip", ("VD3XtFoP", "DkbEFBDI", "LjQsq9C8", "GsM5Mjkk")) +
+  sistem(*KURULU_ISLETME) +
   sistem("Site kurulumu", "Website setup",
          "Sayfan yayına çıkmadan üç sınavdan geçer. Telefonda nasıl göründüğüne, ne kadar hızlı açıldığına ve formun gerçekten çalışıp çalışmadığına bakılır.",
          "Your page passes three tests before it goes live. What gets checked is how it looks on a phone, how fast it opens, and whether the form really works.",
@@ -268,6 +467,7 @@ P.append('<section class="bolum"><div class="robot-bas"><h2 class="robot-ad">run
          "Adres değişince trafiğin ölmemesi için yönlendirme haritası çıkarılır.",
          "When addresses change, a redirect map is drawn so the traffic survives.",
          None, ("tmGQWDH0", "DruFs8PM")) +
+  ek_satirlar("optimized") +
   "</div></section>")
 
 # run systemized
@@ -299,6 +499,7 @@ P.append('<section class="bolum"><div class="robot-bas"><h2 class="robot-ad">run
          "İlk iş bittikten sonrası baştan bellidir: ilişki ya beslenir ya kapanışa gider.",
          "What comes after the first job is settled up front: the relationship is either nurtured or taken to a close.",
          None, ("vnigEOnG", "jnEoe8Hn", "xStRR0oy")) +
+  ek_satirlar("systemized") +
   "</div></section>")
 
 # raf

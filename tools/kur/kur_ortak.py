@@ -76,7 +76,8 @@ KARTLAR  = _OLCUM_KOK/"Bilinc"/"kartlar"
 # 320 = AI Automation kampüsünün tamamı. Kaynak: 01-DURUM "Son kararlar" 22 Eyl 10:16.
 KAYITLI_KART  = {"strategic-marketing": 191, "ai-automation": 320}
 # Kurulu sistem sayısı da kayıtlıdır: sayfa kendiliğinden büyümez, şef karar verir.
-KAYITLI_SKILL = 12
+# 22 Eyl 16:17: `site/skills/isletme-tanisi/SKILL.md` (F5) yazıldı → 12'den 13'e (şef eki, F6 fişi Adım 0).
+KAYITLI_SKILL = 13
 # Sonradan kaldırılmış ders sayısı. DİSKTEN TÜRETİLEMİYOR: kartlardaki "kaldırılmış" ifadeleri
 # yapısal alan değil, düz metin; tarama 3 değil 10 eşleşme veriyor (çoğu kaldırmayı ANLATAN kart).
 # Bu yüzden SABİT. Kaynak: 01-DURUM "Son kararlar" · 22 Eyl. "İçerikli kart" bundan TÜRETİLİR,
