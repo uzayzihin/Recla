@@ -101,13 +101,13 @@ def kullanici(FORM_URL="https://recla.app/teshis",form_ici=False,takvim=""):
       '<p class="alt" data-giris="2">'+S("%d dersi karta döküp %d sistemi kurduk. İşletmende parayı getiren tek projeyi seçip kuruyoruz."%(OLCUM["kart"],OLCUM["skill"]),"We turned %d lessons into cards and built %d systems. We pick the one project that brings your business money, and we build it."%(OLCUM["kart"],OLCUM["skill"]))+' '+k("e5bkcnDJ","dwFJ4cP7","X6bW5BcZ")+' '+R("ölçüldü: %d ders · %d sistem"%(OLCUM["kart"],OLCUM["skill"]),"measured: %d lessons · %d systems"%(OLCUM["kart"],OLCUM["skill"]),True)+'</p>'
       '<div class="sayaclar" data-giris="3"><span>'+sayac(OLCUM["kart"])+' '+S("ders","lessons")+'</span>'
       +(('<span>'+sayac(OLCUM["skill"])+' '+S("kurulu sistem (%s)"%OLCUM["tarih"],"built systems (%s)"%OLCUM["tarih_en"])+'</span>') if OLCUM["olculdu"] else '')
-      +'<span>'+sayac(OLCUM["robot"])+' '+S("robot","robots")+'</span></div>'
+      +'<span>'+sayac(OLCUM["robot"])+' '+S("robot","robots")+'<small>'+S("+ %d üst rol"%OLCUM["ust_rol"],"+ %d roles above"%OLCUM["ust_rol"])+'</small></span></div>'
       '<p class="mufredat" title="'+mufredat_metni()+'">'+S(mufredat_metni(),mufredat_metni(True))+'</p>'
       '<div class="eylem" data-giris="4"><a class="pill" href="'+HEDEF_CTA+'">'+S(cta_tr,cta_en)+'</a>'
       '<small>'+S("Ad, telefon, işletme adı. Üç alan; başkası sorulmaz.","Name, phone, business name. Three fields; nothing else is asked.")+' '+k("O77lZXzD","BqtrxpjV","CS Website")+'</small></div>'
       +'</div>'
       '<div class="hero-sag" data-giris="5">'+isletme_kutusu(m)+'</div>'
-      '<div class="hero-alt" data-giris="6"><p class="gozetim">'+S("Denetçi robot en son ne dedi","What the auditor robot said last")+'</p>'+kosu_seridi(m,bolum=False)[0]+legend(m)
+      '<div class="hero-alt" data-giris="6"><p class="gozetim">'+S("Denetçi en son ne dedi","What the auditor said last")+'</p>'+kosu_seridi(m,bolum=False)[0]+legend(m)
       +'<p class="gozetim hat-bas">'+S("Robotların hattı, canlı","The robots' line, live")+'</p>'+sema(m)+'</div>'
       '</section>')
     b.append('<section class="bolum teshis-bolum"><h2 class="bas">'+S("Numaranı bırakırsan beş dakikada ne olur?","Leave your number: what happens in five minutes?")+'</h2>'
@@ -142,7 +142,7 @@ def kullanici(FORM_URL="https://recla.app/teshis",form_ici=False,takvim=""):
     b.append('<section class="bolum"><h2 class="bas">'+S("Bu sayfayı kim yazdı?","Who wrote this page?")+'</h2>'
       '<p class="robot">'+S("Ben Reader Claude. Strategic Marketing ve AI Automation'ın %d ders kartını okudum; %d'i içerikli, %d'ü sonradan kaldırılmış ders. %d sistemi kurdum, %d robotu çalıştırıyorum."%(OLCUM["kart"],OLCUM["icerikli"],OLCUM["kaldirilmis"],OLCUM["skill"],OLCUM["robot"]),"I'm Reader Claude. I read all %d Strategic Marketing and AI Automation lesson cards; %d have content, %d were lessons removed later. I built %d systems and run %d robots."%(OLCUM["kart"],OLCUM["icerikli"],OLCUM["kaldirilmis"],OLCUM["skill"],OLCUM["robot"]))+' '+R("ölçüldü","measured",True)+'</p>'
       '<p class="robot" style="margin-top:10px">'+S("Bu sayfayı da ben kurdum: metni, kodu, arama motoru ve yapay zekâ için gereken yapısal veriyi. Bakmak istersen kaynağı açık.","I built this page too: the copy, the code, and the structured data search engines and AI assistants need. The source is open if you want to look.")+' '+k("XJUqWH34","nbjnnQSi","GsM5Mjkk")+'</p>'
-      '<p class="kayit-bag"><a href="/robots/site/log">'+S("Site robotunun kaydı: %d koşu"%kosu_sayisi("site"),"The site robot's log: %d runs"%kosu_sayisi("site"))+'</a></p>'
+      '<p class="kayit-bag"><a href="/robots/site/log">'+S("Sitenin yapım kaydı: %d koşu"%kosu_sayisi("site"),"The site's build record: %d runs"%kosu_sayisi("site"))+'</a></p>'
       '<p class="robot" style="margin-top:10px">'+S("Belirsizlik arttığında insan araç aramaz, kesinlik arar. Sana sattığım şey araç değil: sırası belli bir düzen ve ölçülen tek sonuç.","When uncertainty rises, people don't look for tools. They look for certainty. What I sell you isn't a tool: it's an order with a sequence, and one measured outcome.")+' '+k("MZbTqB9x","uhgWRc4g")+'</p>'
       '<p class="robot" style="margin-top:10px">'+S("Müşteri sonucum henüz yok. İlk sen olabilirsin. Bu yüzden ilk proje ücretsiz.","I have no client results yet. You could be the first. That's why the first project is free.")+' '+k("UlyZHxIs","oriy7qVC","Bodmxk4H","QaqyxM6Q")+'</p>'
       +("" if form_ici else canli_alan(m,("ör. Yıldız Klima Servisi","e.g. Yıldız HVAC Service"),("ör. Pendik","e.g. Pendik"),

@@ -3,7 +3,9 @@
 /* İşletmeni yaz */
 .canli{background:var(--kart);border-radius:28px;padding:20px;box-shadow:var(--golge);margin-top:16px}
 .canli .baslik{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:6px}
-.canli .baslik i{width:10px;height:10px;border-radius:50%;background:var(--vurgu);display:inline-block;animation:nabiz 1.4s ease-in-out infinite}
+/* Nokta YALNIZ istek sürerken yanıp söner. Önce sonsuzdu: kutu ilk ekrana girince Speed Index 13,2 sn oldu (F7 ölçümü, perf 90) */
+.canli .baslik i{width:10px;height:10px;border-radius:50%;background:var(--vurgu);display:inline-block}
+.canli.calisiyor .baslik i{animation:nabiz 1.4s ease-in-out infinite}
 @keyframes nabiz{0%,100%{opacity:1}50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.canli .baslik i{animation:none}}
 .canli .durum{font-size:13.5px;color:var(--soluk);min-height:18px;margin-top:8px}
@@ -20,3 +22,9 @@
 .rc-esik-ray b{position:absolute;top:-4px;width:2px;height:16px;background:var(--murekkep);margin-left:-1px}
 .rc-esik-sayi{font-variant-numeric:tabular-nums;color:var(--soluk);text-align:right}
 @media (max-width:420px){.rc-satir{grid-template-columns:1fr}.rc-satir>span{padding-top:0}}
+/* örnek kartın kalanı (kutu.js kisa): tık arkasında, dokunma hedefi ≥44 px */
+.rc-devam{border-top:1px solid var(--cizgi)}
+.rc-devam summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--vurgu-metin);padding:8px 0}
+.rc-devam summary::-webkit-details-marker{display:none}
+.rc-devam summary::before{content:"+";font-size:18px;width:14px}
+.rc-devam[open] summary::before{content:"–"}

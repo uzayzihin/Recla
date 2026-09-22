@@ -372,18 +372,19 @@ P.append('<section class="hero">'
 P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Üstteki iki rol", "The two roles above") + "</h2>"
   '<div class="rol"><h3>Reader Claude</h3><p>' + m.s(
      "Dersi okur ve kart çıkarır. O kartlardan çalışan sistem yazan da odur; robotların bildiği her şey onun elinden geçti.",
-     "It reads the lessons and turns them into cards. It is also the one that turns those cards into working systems, so everything the robots know passed through its hands.") + "</p>" + k("01M080C5", "lX9YlG3M") + "</div>"
+     "It reads the lessons and turns them into cards. It is also the one that turns those cards into working systems, so everything the robots know passed through its hands.") + "</p>" + k("01M080C5", "lX9YlG3M")
+  + '<p class="kayit-bag"><a href="/robots/site/log">' + m.s("Sitenin yapım kaydı: %d koşu" % __import__("kur_ortak").kosu_sayisi("site"), "The site's build record: %d runs" % __import__("kur_ortak").kosu_sayisi("site")) + "</a></p>" + "</div>"
   '<div class="rol"><h3>' + m.s("Şef", "The conductor") + "</h3><p>" + m.s(
      "İşi tek sonuçlu görevlere böler. Hangi robotun hangi dosyayı tuttuğunu bilir ve çıkan işi ayrı bir denetçiye kontrol ettirir. Hiçbir iş kendi kendini onaylamaz.",
-     "It splits work into single-outcome tasks. It knows which robot holds which file, and it has a separate auditor check the result. No work certifies itself.") + "</p>" + k("01M0YYWE", "a0GjG6td", "ormd8kWA") + "</div>"
+     "It splits work into single-outcome tasks. It knows which robot holds which file, and it has a separate auditor check the result. No work certifies itself.") + "</p>" + k("01M0YYWE", "a0GjG6td", "ormd8kWA")
+  + '<p class="kayit-bag"><a href="/robots/organizasyon/log">' + m.s("Denetçinin kaydı: %d hüküm" % __import__("kur_kosu").veri()["toplam"], "The auditor's record: %d verdicts" % __import__("kur_kosu").veri()["toplam"]) + "</a></p>" + "</div>"
   "</section>")
 
 # run organized
-P.append('<section class="bolum"><div class="robot-bas"><h2 class="robot-ad">run organized</h2></div>'
+P.append('<section class="bolum" id="organized"><div class="robot-bas"><h2 class="robot-ad">run organized</h2></div>'
   '<p class="robot-is">' + m.s("Teşhis eder, teklifi kurar, düzeni tutar.", "Diagnoses, builds the offer, keeps order.") + "</p>" + k("y7Od6Ha0") +
   '<p class="sayac">' + m.s("@@ORGANIZED-TR@@", "@@ORGANIZED-EN@@") + "</p>"
   '<p class="kayit-bag"><a href="/robots/satis/log">' + m.s("Satış robotunun kaydı: %d koşu" % __import__("kur_ortak").kosu_sayisi("satis"), "The sales robot's log: %d runs" % __import__("kur_ortak").kosu_sayisi("satis")) + "</a></p>"
-  '<p class="kayit-bag"><a href="/robots/organizasyon/log">' + m.s("Denetçi robotun kaydı: %d koşu" % __import__("kur_ortak").kosu_sayisi("organizasyon"), "The auditor robot's log: %d runs" % __import__("kur_ortak").kosu_sayisi("organizasyon")) + "</a></p>"
   '<div class="sistemler">' + grup("organized") +
   sistem("Teklif kurma", "Offer building",
          "İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur. Çalıştırıldı, 43 sınamanın hepsi geçti.",
@@ -429,11 +430,10 @@ P.append('<section class="bolum"><div class="robot-bas"><h2 class="robot-ad">run
   "</div></section>")
 
 # run optimized
-P.append('<section class="bolum"><div class="robot-bas"><h2 class="robot-ad">run optimized</h2></div>'
+P.append('<section class="bolum" id="optimized"><div class="robot-bas"><h2 class="robot-ad">run optimized</h2></div>'
   '<p class="robot-is">' + m.s("Sayfayı, metni, reklamı, kurulumu dönüşüme ayarlar.", "Tunes the page, the copy, the ads and the setup for conversion.") + "</p>" + k("xcjCJlOG") +
   '<p class="sayac">' + m.s("@@OPTIMIZED-TR@@", "@@OPTIMIZED-EN@@") + "</p>"
   '<p class="kayit-bag"><a href="/robots/kurulum/log">' + m.s("Kurulum robotunun kaydı: %d koşu" % __import__("kur_ortak").kosu_sayisi("kurulum"), "The setup robot's log: %d runs" % __import__("kur_ortak").kosu_sayisi("kurulum")) + "</a></p>"
-  '<p class="kayit-bag"><a href="/robots/site/log">' + m.s("Site robotunun kaydı: %d koşu" % __import__("kur_ortak").kosu_sayisi("site"), "The site robot's log: %d runs" % __import__("kur_ortak").kosu_sayisi("site")) + "</a></p>"
   '<div class="sistemler">' + grup("optimized") +
   sistem("Prototip sayfası", "Prototype page",
          "Elinde anlatacak bir metin değil, gösterecek bir sayfa olur. İşletmen için tek sayfalık, tek düğmeli bir örnek. Dört sayfa üretildi, kapı kusur bulmadı.",
@@ -460,6 +460,10 @@ P.append('<section class="bolum"><div class="robot-bas"><h2 class="robot-ad">run
          "Hedefin, “hizmet + şehir” aramasında harita listesinin ilk üçü. Yerine müşteri gelen işletmelerde işe yarar, elemeyi geçen sıraya girer.",
          "Your target is the top three of the map listing for a “service + city” search. It works for businesses customers come to, and whoever passes the screening goes in the queue.",
          "kurulum/skills/gmb-seo", ("kETG9fgX",)) +
+  sistem("Yapay zekâ görünürlüğü teşhisi", "AI visibility diagnosis",
+         "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını ders eşiklerine karşı kontrol eder ve teşhisle planı çıkarır. Siteye yazmaz; ilk teşhisin adı çıkarılmış vakası yayında.",
+         "It measures whether the business is mentioned in AI search, checks the site's readiness against the lessons' thresholds, and produces a diagnosis and a plan. It does not write to the site; the first diagnosis is published as an anonymised case.",
+         "kurulum/skills/geo", ("biCkn4qo", "tgbi10vb", "nbjnnQSi", "hdeDjMxG")) +
   sistem("Yapay zekâya kaynak olmak", "Becoming a source for AI",
          "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın kaynak gösterebilmesi. Robot üçüncüsünü henüz yapamıyor.",
          "Being discoverable and being answer-ready are different jobs; the third is an AI being able to cite the business. The robot cannot do the third one yet.",
@@ -480,7 +484,7 @@ P.append('<section class="bolum"><div class="robot-bas"><h2 class="robot-ad">run
   "</div></section>")
 
 # run systemized
-P.append('<section class="bolum"><div class="robot-bas"><h2 class="robot-ad">run systemized</h2></div>'
+P.append('<section class="bolum" id="systemized"><div class="robot-bas"><h2 class="robot-ad">run systemized</h2></div>'
   '<p class="robot-is">' + m.s("Müşteri bulur, ulaşır, kapatır, tekrar ettirir.", "Finds clients, reaches them, closes, and makes it repeat.") + "</p>" + k("HodNXn88") +
   '<p class="sayac">' + m.s("@@SYSTEMIZED-TR@@", "@@SYSTEMIZED-EN@@") + "</p>"
   '<p class="kayit-bag"><a href="/robots/musteri-bulma/log">' + m.s("Müşteri bulma robotunun kaydı: %d koşu" % __import__("kur_ortak").kosu_sayisi("musteri-bulma"), "The customer-finding robot's log: %d runs" % __import__("kur_ortak").kosu_sayisi("musteri-bulma")) + "</a></p>"
@@ -683,14 +687,9 @@ for a, b in YER.items():
     doc = doc.replace(a, b)
 assert "@@" not in doc, "doldurulmamış yer tutucu kaldı"
 # Ölü CSS (öz-denetim 3. tur D7): ortak.css üç sayfanın; /robots kullanmadığını taşımaz. Ayıklama basılı gövdeye göre.
-from kur_ortak import css_ayikla, govde_siniflari, olu_siniflar
-_once = len(olu_siniflar(doc))
-_bas, _stil_son = doc.index("<style>\n" + CSS), None
-_stil_son = doc.index("</style>", _bas)
-doc = doc[:_bas] + "<style>\n" + css_ayikla(doc[_bas + len("<style>\n"):_stil_son], govde_siniflari(doc)) + doc[_stil_son:]
-_sonra = olu_siniflar(doc)
-assert not _sonra, "ayıklamadan sonra ölü sınıf kaldı: %s" % _sonra
-print("robots.html ölü CSS sınıfı: %d → %d" % (_once, len(_sonra)))
+from kur_ortak import sayfa_ayikla
+doc, _once = sayfa_ayikla(doc, "robots.html")
+print("robots.html ölü CSS sınıfı: %d → 0" % _once)
 css_kapisi(doc, "robots.html")
 hareket_kapisi(doc, "robots.html")
 CIKTI.write_text(doc, encoding="utf-8")

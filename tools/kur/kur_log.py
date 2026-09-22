@@ -36,8 +36,10 @@ GENEL_KELIME = {"kosu", "kisi", "isletme"}
 
 # Robot adları (sayfa başlığı ve yol izi). Sabit.
 AD = {
-  "organizasyon":  ("Denetçi robot", "Auditor robot", "Denetçi robotun kaydı", "The auditor robot's record"),
-  "site":          ("Site robotu", "Site robot", "Site robotunun kaydı", "The site robot's record"),
+  # organizasyon ve site kadroda sayılmaz (plan v9.1 §5 "üst rol"; /robots "Üç robot, iki üst rol": Şef ve Reader Claude).
+  # Sayfa "3 robot" derken bu ikisine "robot" demek çelişkiydi (F7 öz-denetim 1. tur K1).
+  "organizasyon":  ("Şefin denetçisi", "The conductor's auditor", "Denetçinin kaydı", "The auditor's record"),
+  "site":          ("Site kurucusu", "Site builder", "Sitenin yapım kaydı", "The site's build record"),
   "satis":         ("Satış robotu", "Sales robot", "Satış robotunun kaydı", "The sales robot's record"),
   "kurulum":       ("Kurulum robotu", "Build robot", "Kurulum robotunun kaydı", "The build robot's record"),
   "musteri-bulma": ("Müşteri bulma robotu", "Prospecting robot", "Müşteri bulma robotunun kaydı", "The prospecting robot's record"),
@@ -526,8 +528,8 @@ def _sayilar(ad, m, v):
     if ad == "organizasyon":
         d = sy["dagilim"]
         h1 = ("%s · %d hüküm" % (AD[ad][2], n), "%s · %d verdicts" % (AD[ad][3], n))
-        ne = S("Recla'da bir robotun yaptığı her değişikliği, işi yapan robot değil ayrı bir denetçi robot fişiyle karşılaştırır ve hükmünü yazar. Bu sayfa o hükümlerin tamamı, en yenisi üstte.",
-               "At Recla, every change a robot makes is checked against its brief by a separate auditor robot, not by the robot that did the work, and the verdict is written down. This page lists all of those verdicts, newest first.") + " " + k("ormd8kWA", "SJ9l98kf")
+        ne = S("Recla'da bir robotun yaptığı her değişikliği, işi yapan robot değil şefin ayrı denetçisi fişiyle karşılaştırır ve hükmünü yazar. Denetçi üç robotluk kadroda sayılmaz; üstteki iki rolden şefe bağlıdır. Bu sayfa o hükümlerin tamamı, en yenisi üstte.",
+               "At Recla, every change a robot makes is checked against its brief by the conductor's separate auditor, not by the robot that did the work, and the verdict is written down. The auditor is not counted in the three-robot crew; it belongs to the conductor, one of the two roles above it. This page lists all of those verdicts, newest first.") + " " + k("ormd8kWA", "SJ9l98kf")
         sayi = (rozet(m, "%d hükümden %d'%s geçti%s" % (n, d["aligned"], ek(d["aligned"]), an_tr),
                       "%d of %d verdicts passed%s" % (d["aligned"], n, an_en), olcum=True)
                 + "<span>" + S("%d saptı · %d eksik" % (d["drifted"], d["incomplete"]),
@@ -536,12 +538,12 @@ def _sayilar(ad, m, v):
                    ("The verdicts that did not pass are here too; none were filtered out. " + vekil[1]), ("XJUqWH34", "UlyZHxIs", "DruFs8PM")),
                   ("Kayıttaki dal adları, dosya yolları, kanıt metinleri ve kullanılan araç adı bu sayfaya basılmaz; yalnız saat, değişiklik numarası ve hüküm basılır.",
                    "Branch names, file paths, evidence text and the tool used are in the record but are not printed here; only the time, the change number and the verdict are.", ("GsM5Mjkk",))]
-        desc = ("Recla'nın denetçi robotunun %d hükmünün tamamı, en yenisi üstte: saat, değişiklik numarası, hüküm. Geçmeyenler de listede; ayıklama yok." % n)
+        desc = ("Recla şefinin denetçisinin %d hükmünün tamamı, en yenisi üstte: saat, değişiklik numarası, hüküm. Geçmeyenler de listede; ayıklama yok." % n)
     elif ad == "site":
         hk, t = sy["hukum"], sy["tur"]
         h1 = ("%s · %d koşu" % (AD[ad][2], n), "%s · %d runs" % (AD[ad][3], n))
-        ne = S("Site robotu Recla'nın sayfalarını canlıda ölçer ve her değişiklikten sonra işi ayrıca denetler. Bu sayfa koşuların tamamı, en yenisi üstte.",
-               "The site robot measures Recla's pages live and audits the work again after every change. This page lists every run, newest first.") + " " + k("SJ9l98kf", "fKqscbp8")
+        ne = S("Site kurucusu Recla'nın sayfalarını kurar ve canlıda ölçer; her değişiklikten sonra iş ayrıca denetlenir. Site işi üç robotluk kadroda sayılmaz; üstteki iki rolden birinin işidir. Bu sayfa koşuların tamamı, en yenisi üstte.",
+               "The site builder builds Recla's pages and measures them live; after every change the work is audited again. Site work is not counted in the three-robot crew; it belongs to one of the two roles above it. This page lists every run, newest first.") + " " + k("SJ9l98kf", "fKqscbp8")
         acik = hk["gecti"] + hk["kaldi"]
         turler = sorted(t.items(), key=lambda x: -x[1])
         sayi = (rozet(m, "%d raporda açık hüküm: %d geçti · %d kaldı%s" % (acik, hk["gecti"], hk["kaldi"], an_tr),
@@ -554,7 +556,7 @@ def _sayilar(ad, m, v):
                    "A verdict is printed only when the report states it in a fixed pattern; an unformatted verdict is not filled in by guesswork. " + vekil[1], ("XJUqWH34", "UlyZHxIs")),
                   ("Görev metinleri serbest yazıdır ve bu sayfaya basılmaz; iş türü görev metninin ilk satırından sabit bir sözlükle seçilir, eşleşmeyen satır yalnız \"görev\" diye yazılır.",
                    "Task briefs are free text and are not printed here; the job type is picked from a fixed list using the brief's first line, and anything that does not match is written only as \"task\".", ("GsM5Mjkk",))]
-        desc = ("Recla'nın site robotunun %d koşusunun tamamı, en yenisi üstte: saat, iş türü ve raporda açıkça yazılmışsa hüküm. Biçimsiz hüküm tahminle basılmaz." % n)
+        desc = ("Recla sitesinin yapım kaydındaki %d koşunun tamamı, en yenisi üstte: saat, iş türü ve raporda açıkça yazılmışsa hüküm. Biçimsiz hüküm tahminle basılmaz." % n)
     elif ad == "satis":
         t, kr = sy["tur"], sy["karne"]
         h1 = ("%s · %d koşu" % (AD[ad][2], n), "%s · %d runs" % (AD[ad][3], n))
@@ -632,6 +634,7 @@ def sayfa(ad, v):
            + '<main class="sayfa">' + ust(m) + iz + govde + "</main>"
            + kuyruk(m, "", canli=False, kutu=False) + "</body></html>")
     yer = "robots/%s/log/index.html" % ad
+    doc, _ = O.sayfa_ayikla(doc, yer)          # ölü CSS 0 (F7 öz-denetim 1. tur K2)
     css_kapisi(doc, yer); hareket_kapisi(doc, yer); cip_kapisi(doc, yer)
     _metin_kapisi(ad, doc, m, v["gizli"])
     if doc.count("<h1") != 1:

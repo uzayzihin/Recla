@@ -22,7 +22,7 @@ def yatirimci():
       '<div class="p"><span>'+S("Mekanizma","Mechanism")+'</span><p>'+S("Bunu Reader Claude yapıyor: teşhis eder, sayfayı ve reklamı ayarlar, müşteri bulup kapatır.","Reader Claude does it: diagnoses, tunes the page and the ad, finds the customer and closes.")+' '+k("uhgWRc4g","rRE438X3")+'</p></div>'
       '<div class="p"><span>'+S("Neden işe yarıyor","Why it works")+'</span><p>'+S("Çünkü her adım bir dersten geliyor, tahminden değil.","Because every step comes from a lesson, not a guess.")+' '+k("SJ9l98kf","HK7J3lxd","X6bW5BcZ")+'</p></div>'
       '<div class="p"><span>'+S("Sonraki adım","Next step")+'</span><p>'+S("Üyelerinizden üçüne on beş dakikalık teşhis.","A fifteen-minute diagnosis for three of your members.")+' '+k("UXM1QkBn","X6bW5BcZ")+'</p></div></div>'
-      '<p class="gundem" data-giris="3">'+S("Bu sayfa iki buçuk dakika. Sonunda üç seçenekten birini seçeceksiniz ve bir isim vereceksiniz.","This page takes two and a half minutes. At the end you'll pick one of three options and give one name.")+' '+k("RPM72U4M","ev343gwu")+'</p>'+legend(m)+'</div>'
+      '<p class="gundem" data-giris="3">'+S("Bu sayfa iki buçuk dakika. Sonunda @@SECENEK_K@@ seçenekten birini seçeceksiniz ve bir isim vereceksiniz.","This page takes two and a half minutes. At the end you'll pick one of @@SECENEK_EN@@ options and give one name.")+' '+k("RPM72U4M","ev343gwu")+'</p>'+legend(m)+'</div>'
       '<div class="hero-sag" data-giris="4">'+sema(m)+kosu_seridi(m,bolum=False)[0]+'</div>'
       '</section>')
     b.append('<section class="bolum"><h2 class="bas">'+S("Bir işletme ayda kaç müşteriyi kaçırıyor?","How many customers does a business lose each month?")+'</h2>'
@@ -114,7 +114,7 @@ def yatirimci():
       '<div class="soru">'+S("Bunun apaçık bir evet olması için neyi görmeniz gerekir?","What would you need to see for this to be an obvious yes?")+' '+k("ilfPMKyL")+'</div>'
       '<div class="soru">'+S("Mantıklı gelse bile bunu içeride ne durdurabilir?","Even if it makes sense, what could stop it internally?")+' '+k("ilfPMKyL")+'</div></div></section>')
     b.append('<section class="bolum" id="secenekler"><h2 class="bas">'+S("@@SECENEK_TR@@ seçenekten hangisiyle başlanır?","Which of the @@SECENEK_EN@@ options comes first?")+'</h2>'
-      '<p class="gorunen">'+S("Üç seçenek; her basamak bir öncekinin kanıtıyla kazanılıyor.","Three options; each step is earned by the proof of the one before.")+' '+k("UXM1QkBn")+'</p><div class="kartlar">'
+      '<p class="gorunen">'+S("@@SECENEK_TR@@ seçenek; her basamak bir öncekinin kanıtıyla kazanılıyor.","@@SECENEK_EN_B@@ options; each step is earned by the proof of the one before.")+' '+k("UXM1QkBn")+'</p><div class="kartlar">'
       '<div class="kart secenek onerilen"><div class="no">'+S("Bir · teşhis · ücretsiz","One · diagnosis · free")+'</div><h3>'+S("Üç üyenize on beş dakika","Fifteen minutes for three of your members")+'</h3><p>'+S("Çıkan şey: kaçan müşteri sayısı ve tek proje önerisi.","What comes out: the number of leaked customers and one project recommendation.")+' '+k("UXM1QkBn","y7Od6Ha0")+'</p><div class="eylem"><a class="pill cerceve" href="'+secim("Seçim: Teşhis (üç üyeye on beş dakika)")+'">'+S("Bunu seçiyorum","I choose this")+'</a></div></div>'
       '<div class="kart secenek"><div class="no">'+S("İki · pilot","Two · pilot")+'</div><h3>'+S("Otuz günde bir firmada tek proje","One project in one business in thirty days")+'</h3><p>'+S("Ölçülen şey: ayda aranan müşteri sayısı.","What's measured: customer calls per month.")+' '+k("UXM1QkBn","fibPdlDw")+'</p><div class="eylem"><a class="pill cerceve" href="'+secim("Seçim: Pilot (otuz gün, bir firma)")+'">'+S("Bunu seçiyorum","I choose this")+'</a></div></div>'
       '<div class="kart secenek"><div class="no">'+S("Üç · yaygınlaştırma","Three · rollout")+'</div><h3>'+S("Aynı sistemi birden çok üyeye","The same system for several members")+'</h3><p>'+S("Pilot sayıyı tutturduysa; ödeme aylık üyelik.","If the pilot hit its number; paid as monthly membership.")+' '+k("UXM1QkBn")+'</p><div class="eylem"><a class="pill cerceve" href="'+secim("Seçim: Yaygınlaştırma (birden çok üye)")+'">'+S("Bunu seçiyorum","I choose this")+'</a></div></div></div>'
@@ -140,6 +140,7 @@ def yatirimci():
     # Başlık ve envanterdeki sayılar ELLE yazılmaz (magician satır 4): listeden ve dosyadan sayılır.
     yer={"@@SORU_TR@@":sayi_yazi(govde.count('<div class="soru">')),"@@SORU_EN@@":sayi_yazi(govde.count('<div class="soru">'),True).capitalize(),
          "@@SECENEK_TR@@":sayi_yazi(govde.count('<div class="kart secenek')).capitalize(),"@@SECENEK_EN@@":sayi_yazi(govde.count('<div class="kart secenek'),True),
+         "@@SECENEK_K@@":sayi_yazi(govde.count('<div class="kart secenek')),"@@SECENEK_EN_B@@":sayi_yazi(govde.count('<div class="kart secenek'),True).capitalize(),
          "@@ENV_KART@@":str(govde.count("Kart örneği:")),"@@SECENEK_N@@":str(govde.count('<div class="kart secenek')),"@@ENV_KOSU@@":str(len(ENV))}
     for a_,b_ in yer.items():
         govde=govde.replace(a_,b_)

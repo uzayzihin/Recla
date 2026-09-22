@@ -82,7 +82,9 @@ KAYITLI_KART  = {"strategic-marketing": 191, "ai-automation": 320}
 # 22 Eyl 16:17: `site/skills/isletme-tanisi/SKILL.md` (F5) yazıldı → 12'den 13'e (şef eki, F6 fişi Adım 0).
 # 22 Eyl 21:24: `organizasyon/skills/vaka/SKILL.md` (S16) yazıldı → 13'ten 14'e (F7: /vaka sayfaları bu skill'in çıktısı;
 # şefe 22:2x'te soruldu, cevap gelene kadar varsayım olarak işlendi; /robots'ta satırı var).
-KAYITLI_SKILL = 14
+# 22 Eyl 22:29: `kurulum/skills/geo/SKILL.md` (S8, şefin fişi) yazıldı → 14'ten 15'e (F7 öz-denetim 1. tur K5: üretici
+# doğru olarak durdu). /robots'ta "Yapay zekâ görünürlüğü teşhisi" kurulu satırı; "kaynak olmak" satırı inşa hâlinde kalır.
+KAYITLI_SKILL = 15
 # Sonradan kaldırılmış ders sayısı. DİSKTEN TÜRETİLEMİYOR: kartlardaki "kaldırılmış" ifadeleri
 # yapısal alan değil, düz metin; tarama 3 değil 10 eşleşme veriyor (çoğu kaldırmayı ANLATAN kart).
 # Bu yüzden SABİT. Kaynak: 01-DURUM "Son kararlar" · 22 Eyl. "İçerikli kart" bundan TÜRETİLİR,
@@ -133,6 +135,9 @@ def olcum():
         "skill": len(skiller), "skiller": skiller, "kosu": len(damga),
         "kart": sum(kart_biten.values()), "kart_biten": kart_biten, "kart_suren": kart_suren,
         "robot": sum(1 for d in KADRO if (ROBOTLAR/d/"KIMLIK.md").exists()),
+        # üst rol (plan v9.1 §5: organizasyon ve site kadroda sayılmaz). "3 robot" yazan sayfa 5 günlüğe bağlandığı için
+        # sayfada ayrıca basılır (F7 öz-denetim 1. tur K1). Diskten: KIMLIK.md taşıyan, KADRO'da olmayan dizin.
+        "ust_rol": sum(1 for d in ROBOTLAR.iterdir() if (d/"KIMLIK.md").exists() and d.name not in KADRO),
         "icerikli": sum(kart_biten.values()) - KAYITLI_KALDIRILMIS,
         "kaldirilmis": KAYITLI_KALDIRILMIS, "olculdu": True,
         "tarih":    "%d %s" % (an.day, _AY_KISA[an.month]),
@@ -218,8 +223,11 @@ def kosu_sayisi(robot):
 def canli_kat():
     kat = {}
     for rol, dizinler, robot in ROL:
+        # Koşu rolün BÜTÜN dizinlerinden sayılır (sistem sayısı gibi). Önce yalnız kadro robotu sayılıyordu:
+        # "optimized · 6 sistem · 4 koşu" site dizininin 23 koşusunu dışarıda bırakıyordu (F7 öz-denetim 1. tur K3).
+        # Bağlantı rolün /robots bölümüne: orada rolün iki günlüğü de ayrı ayrı sayısıyla duruyor.
         kat[rol] = {"skill": sum(1 for s in OLCUM["skiller"] if s.split("/")[0] in dizinler),
-                    "kosu": kosu_sayisi(robot), "log": "/robots/%s/log" % robot}
+                    "kosu": sum(kosu_sayisi(d) for d in dizinler), "log": "/robots#%s" % rol}
     # KAPI: rollerin skill toplamı diskteki kurulu sisteme eşit olmalı (bir skill iki role ya da hiçbir role düşmesin)
     if sum(v["skill"] for v in kat.values()) != OLCUM["skill"]:
         raise KatDurdu("rol skill toplamı %d ≠ kurulu sistem %d; ROL eşlemesi güncellenmeli. BASILMADI"
@@ -258,8 +266,8 @@ def sema(m):
         v = kat[rol]
         tr = "%d sistem · %d koşu" % (v["skill"], v["kosu"])
         en = "%d systems · %d runs" % (v["skill"], v["kosu"])
-        etiket_tr = "run %s kaydı: %d kurulu sistem, %d koşu" % (rol, v["skill"], v["kosu"])
-        etiket_en = "run %s log: %d installed systems, %d runs" % (rol, v["skill"], v["kosu"])
+        etiket_tr = "run %s: %d kurulu sistem, %d koşu; kadro sayfasındaki bölümü" % (rol, v["skill"], v["kosu"])
+        etiket_en = "run %s: %d installed systems, %d runs; its section on the crew page" % (rol, v["skill"], v["kosu"])
         return ('<a href="%s" class="dugum-bag" aria-label="%s" data-i18n-aria="%s">' % (v["log"], etiket_tr, m.ph(etiket_tr, etiket_en))
                 + kutu(i, True) + yazi(i, rol, rol, tr_not, en_not)
                 + '<circle cx="%d" cy="%d" r="3" class="nokta"/>' % (KUTU_X + 17, UST[i] + 48)
@@ -291,7 +299,7 @@ def sema(m):
           "Üç robot sırayla çalışır: bulan, kuran, arayan; teşhis hepsinin önünde gelir. Soldaki çizgi tekrarı, sağdaki ölçümü geri götürür.",
           "Three robots work in sequence: the finder, the builder, the caller; the diagnosis comes before all of them. The line on the left carries the repeat back, the one on the right the measurement.")
         + " " + k("XWobK9US", "IcFneFCE")
-        + " " + m.s("Düğüme dokun: o robotun kaydı açılır.", "Tap a node: that robot's log opens.") + " " + k("SJ9l98kf") + "</p>")
+        + " " + m.s("Düğüme dokun: o robotun sistemleri ve kayıtları açılır.", "Tap a node: that robot's systems and logs open.") + " " + k("SJ9l98kf") + "</p>")
 
 def kosu_seridi(m, bolum=True):
     """b1 · koşu şeridi: GERÇEK denetçi hükümlerinden 6 satır (kur_kosu.veri()).
@@ -327,15 +335,15 @@ def kosu_seridi(m, bolum=True):
           "%d drifted · %d incomplete · the latest six are below" % (d["drifted"], d["incomplete"]))
       + '</span></div><ul class="kosu-liste">' + ilk + kalan + '</ul>'
       + '<p class="aciklama">' + S(
-        "Bu satırlar Recla'nın kendi denetçi robotunun hükümleri; işi yapan robot değil, ayrı bir denetçi yazdı. Geçmeyenler de burada duruyor. Müşteri sonucu hâlâ sıfır, bu kayıtlar vekil kanıttır.",
-        "These lines are the verdicts of Recla's own auditor robot; a separate auditor wrote them, not the robot that did the work. The ones that did not pass are here too. Client results are still zero; these records are proxy evidence.")
+        "Bu satırlar Recla'nın kendi denetçisinin hükümleri; işi yapan robot değil, ayrı bir denetçi yazdı. Geçmeyenler de burada duruyor. Müşteri sonucu hâlâ sıfır, bu kayıtlar vekil kanıttır.",
+        "These lines are the verdicts of Recla's own auditor; a separate auditor wrote them, not the robot that did the work. The ones that did not pass are here too. Client results are still zero; these records are proxy evidence.")
       + " " + k("ormd8kWA", "XJUqWH34", "UlyZHxIs") + "</p>"
       # b5 · şerit yapım günlüğüne bağlanır: görünen 6 satır kapatılmamış boşluk, kalanı tık (fsOHWDD4)
       + '<p class="kayit-bag"><a href="/robots/organizasyon/log">' + S("Denetçinin tüm kaydı: %d hüküm" % v["toplam"], "The auditor's full log: %d verdicts" % v["toplam"]) + "</a></p></div>")
     if not bolum:
         return ic, v
     return ('<section class="bolum"><h2 class="gozetim">'
-            + S("Denetçi robot en son ne dedi", "What the auditor robot said last")
+            + S("Denetçi en son ne dedi", "What the auditor said last")
             + "</h2>" + ic + "</section>"), v
 
 
@@ -707,3 +715,25 @@ def olu_siniflar(doc, dinamik=DINAMIK_SINIF):
     stil = re.sub(r"/\*.*?\*/", "", "".join(re.findall(r"<style[^>]*>(.*?)</style>", doc, re.S)), flags=re.S)
     tanimli = {c for c in re.findall(r"\.([A-Za-z_][A-Za-z0-9_-]*)", re.sub(r"\{[^{}]*\}", "{}", stil))}
     return sorted(tanimli - govde_siniflari(doc) - set(dinamik))
+
+def betik_kelimeleri(doc):
+    """Sayfadaki <script> içeriğinde geçen her kelime (sınıf adı olabilecek). Betik çalışma anında sınıf basıyorsa
+    (kutu.js "rc-satir", form "hata", hareket "goruldu") o sınıfın kuralı ayıklamada KORUNUR. Tutucu: fazla korur, eksik değil."""
+    s = set()
+    for b in re.findall(r"<script\b[^>]*>(.*?)</script>", doc, re.S):
+        s |= set(re.findall(r"[A-Za-z_][A-Za-z0-9_-]*", b))
+    return s
+def sayfa_ayikla(doc, ad="sayfa"):
+    """Her <style> bloğundan gövdede ve betikte geçmeyen sınıfın kuralını düşürür; sonra ölü sınıf 0 olmalı (KAPI).
+    F7 öz-denetim 1. tur K2: /robots temizlenirken yeni sayfalar 493 ölü sınıf taşıyordu."""
+    kullanilan = govde_siniflari(doc) | betik_kelimeleri(doc)
+    once = len(olu_siniflar(doc, DINAMIK_SINIF | betik_kelimeleri(doc)))
+    if _os.environ.get("RECLA_AYIKLAMA") == "0":      # YALNIZ A/B sınaması: ayıklamasız basım, görünüm karşılaştırması için
+        return doc, once
+    bas, govde = doc.split("</head>", 1)
+    bas = re.sub(r"(<style[^>]*>)(.*?)(</style>)", lambda m_: m_.group(1) + "\n" + css_ayikla(m_.group(2), kullanilan) + "\n" + m_.group(3), bas, flags=re.S)
+    yeni = bas + "</head>" + govde
+    kalan = olu_siniflar(yeni, DINAMIK_SINIF | betik_kelimeleri(yeni))
+    if kalan:
+        raise CssGecersiz("%s: ayıklamadan sonra ölü sınıf kaldı: %s. BASILMADI" % (ad, kalan))
+    return yeni, once

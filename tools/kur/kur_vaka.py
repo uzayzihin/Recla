@@ -411,6 +411,8 @@ def sayfa_html(v, slug, adli, c):
         '<a href="/iletisim">İletişim</a></p>' % KURUM["mail"]
       + "</main>"
       + "<script>\n" + KIM + "\n</script>\n<script>\n" + HAREKET + "\n</script>\n</body></html>")
+    import kur_ortak as _O
+    doc, _ = _O.sayfa_ayikla(doc, "vaka")      # ölü CSS 0 (F7 öz-denetim 1. tur K2)
     return doc, url, say
 
 

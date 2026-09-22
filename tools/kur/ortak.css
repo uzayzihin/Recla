@@ -194,6 +194,7 @@ html.js .sema.cizildi .hat{transition:stroke-dashoffset .8s ease-out;transition-
 .sayaclar > span{background:var(--kart);border-radius:18px;padding:12px 14px;box-shadow:var(--golge);font-size:13px;line-height:1.35;color:var(--soluk)}
 .sayaclar b{display:block;font-family:var(--serif);font-size:clamp(26px,6vw,34px);line-height:1.05;font-weight:700;letter-spacing:-.02em;color:var(--murekkep);margin-bottom:4px}
 .hero-k .mufredat{margin-top:8px;font-size:12px}
+.sayaclar small{display:block;font-size:12px;margin-top:2px}
 /* formu doldurunca ne olur: form + canlı şema yan yana */
 .teshis-izgara{display:grid;gap:8px}
 .teshis-izgara .teshis{margin-top:14px}
