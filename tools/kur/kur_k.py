@@ -88,7 +88,7 @@ def kullanici(FORM_URL="https://recla.app/teshis",form_ici=False,takvim=""):
     m=Metin(); S=m.s
     def R(tr,en,olcum=False): return rozet(m,tr,en,olcum)
     cta_tr="On beş dakikalık müşteri kaçağı teşhisini al"; cta_en="Get the fifteen-minute customer-leak diagnosis"
-    h=kafa("Recla Müşteri Kaçağı Teşhisi","Recla: işletmen için parayı getiren tek projeyi seçip kuran üç robot. On beş dakikalık ücretsiz teşhis.",KONUM_CSS,kutu=not form_ici)
+    h=kafa("Recla Müşteri Kaçağı Teşhisi","Recla: işletmen için parayı getiren tek projeyi seçip kuran üç robot. On beş dakikalık ücretsiz teşhis.",KONUM_CSS,kutu=True)
     b=[JS_ISARET,dil_ui(),'<main class="sayfa">',ust(m)]
     b.append('<section class="hero"><h1 data-giris="1">'+S("Müşteri gelmiyor. Sorun reklamda değil, reklamdan sonrasında.","Customers aren't coming. The problem isn't the ad. It's what happens after the ad.")+' '+k("jn2JStve","H8bobrFE","D3O2L41m")+'</h1>'
       '<p class="alt" data-giris="2">'+S("%d dersi karta döküp %d sistemi kurduk. İşletmende parayı getiren tek projeyi seçip kuruyoruz."%(OLCUM["kart"],OLCUM["skill"]),"We turned %d lessons into cards and built %d systems. We pick the one project that brings your business money, and we build it."%(OLCUM["kart"],OLCUM["skill"]))+' '+k("e5bkcnDJ","dwFJ4cP7","X6bW5BcZ")+' '+R("ölçüldü: %d ders · %d sistem"%(OLCUM["kart"],OLCUM["skill"]),"measured: %d lessons · %d systems"%(OLCUM["kart"],OLCUM["skill"]),True)+'</p>'
@@ -105,6 +105,7 @@ def kullanici(FORM_URL="https://recla.app/teshis",form_ici=False,takvim=""):
       '<p class="not">'+S("Adı konmuş tek yol: kaçağı bul, tek projeyi kur, beş dakikada ara. İşletmeler \u201cyapay zekâ istiyoruz\u201d demez; \u201cdaha iyi bir site lazım\u201d der. Hızlı pazarda yetenek değil tutarlılık kazanır.","One named path: find the leak, build the one project, call within five minutes. Businesses don\u2019t say they need AI; they say they need a better website. In fast markets, consistency wins, not talent.")+' '+k("c222SgTu","fsOHWDD4","HtOZxJJZ","zqLg8vtp")+'</p>'
       '<p class="not">'+S("Yükselen yıldız acemi değil, sadece erken: müşteri sonucu henüz sıfır, ve bu sayfada her cümlenin kaynağı yazılı.","A rising star isn\u2019t a beginner, just early: client results are still zero, and on this page every sentence has its source written down.")+' '+k("UlyZHxIs","SJ9l98kf","XJUqWH34")+'</p></div>'
       +legend(m)+'</section>')
+    b.append('<section class="bolum" style="padding-top:22px">'+isletme_kutusu(m)+'</section>')
     b.append('<section class="bolum"><h2 class="gozetim">'+S("Dert","The problem")+'</h2>'
       '<p class="gorunen">'+S("Reklam verdin, tıklandı, kimse aramadı.","You ran the ad. People clicked. Nobody called.")+' '+k("CS Triage §2","D3O2L41m")+'</p>'
       '<p class="gorunen">'+S("Ya da aradılar, sen geç döndün.","Or they called, and you got back too late.")+' '+k("qfuuvKcC")+'</p>'
@@ -204,4 +205,4 @@ def kullanici(FORM_URL="https://recla.app/teshis",form_ici=False,takvim=""):
     if form_ici: ek+="\n"+FORM_JS
     global SON_METIN
     SON_METIN=m          # bas.py FAQPage JSON-LD'yi bu nesneden üretir
-    return h+"\n".join(b)+"\n"+kuyruk(m,ek,canli=not form_ici)
+    return h+"\n".join(b)+"\n"+kuyruk(m,ek,canli=not form_ici,kutu=True)
