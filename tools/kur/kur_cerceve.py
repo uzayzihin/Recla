@@ -1,0 +1,510 @@
+# Statik sayfaların ORTAK ÇERÇEVESİ: marka işareti + wordmark başlık, altbilgi, palet.
+# Kaynak doğruluk: landing (ortak.css --vurgu #C85A3A terracotta + karanlık mod).
+# Hukuk sayfaları ve satin-al altın (#B8893A) ve karanlık modsuzdu; ret.html zaten terracottaydı.
+# Kullanım:  RECLA_HEDEF=/yol/dal python3 kur_cerceve.py
+import os, pathlib, re
+
+# Varsayılan hedef: DEPO KÖKÜ (tools/kur/../..). Başka yere basmak için RECLA_HEDEF.
+HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", pathlib.Path(__file__).resolve().parent.parent.parent))
+ISARET = '<svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>'
+ALT_METIN = "Strategic Marketing · Reader Claude"
+
+# Her sayfada AYNI gezinme; bulunduğun sayfa aria-current ile işaretli.
+NAV = [("/", "Ana sayfa"), ("/hakkimizda", "Hakkımızda"), ("/satin-al", "Plan"), ("/iletisim", "İletişim")]
+ALT_BAG = [("/kvkk","KVKK"),("/gizlilik","Gizlilik"),("/kosullar","Koşullar"),("/iletisim","İletişim")]
+
+SAYFALAR = {   # dosya: (kendi yolu, gezinme var mı)
+ "hakkimizda.html":("/hakkimizda",True), "iletisim.html":("/iletisim",True),
+ "kvkk.html":("/kvkk",True), "kosullar.html":("/kosullar",True),
+ "gizlilik.html":("/gizlilik",True), "satin-al.html":("/satin-al",True),
+ "ret.html":("/ret",False),        # işlemsel sayfa: marka var, gezinme YOK (kişiye özel jeton taşır)
+}
+
+def ust(kendi, nav=True):
+    g=""
+    if nav:
+        g='<nav class="rc-legal__nav">'+"".join(
+          '<a href="%s"%s>%s</a>'%(y," aria-current=\"page\"" if y==kendi else "",a) for y,a in NAV)+'</nav>'
+    return ('<header class="rc-legal__top">'
+      '<a class="rc-legal__brand" href="/">'+ISARET+
+      '<span class="rc-legal__brand-text"><b>Recla</b><small>'+ALT_METIN+'</small></span></a>'+g+'</header>')
+
+def alt(kendi):
+    return ('<footer class="rc-legal__foot">'
+      '<div class="rc-legal__foot-brand">'+ISARET+'<span>Recla<small>PCS Yazılım Organizasyon Ltd. Şti.</small></span></div>'
+      '<div class="rc-legal__foot-links">'+"".join(
+        '<a href="%s"%s>%s</a>'%(y," aria-current=\"page\"" if y==kendi else "",a) for y,a in ALT_BAG)+'</div>'
+      '<div class="rc-legal__foot-copy">© 2026 PCS Yazılım Organizasyon Limited Şirketi · '
+      '<a href="mailto:hello@recla.app">hello@recla.app</a></div></footer>')
+
+# --- Palet: landing ile birebir, karanlık mod dahil (legal.css'in değişken ADLARI korunur) ---
+PALET = """/* recla-palet-v1 · landing ile birebir, karanlık mod dahil */
+:root {
+  --gold: #C85A3A;
+  --gold-metin: #A03F24;
+  --gold-dark: #A8482C;
+  --gold-soft: #F3DCD3;
+  --bg: #F6F4EF;
+  --surface: #FCFBF8;
+  --ink: #1E1D1A;
+  --muted: #5B564F;
+  --hairline: rgba(30,23,20,0.10);
+  --hairline-2: rgba(30,23,20,0.06);
+  --green: #1F7A3A;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #4A2A20;
+  --bg: #1B1A17; --surface: #232220; --ink: #F6F4EF; --muted: #A9A69C;
+  --hairline: rgba(246,244,239,0.12); --hairline-2: rgba(246,244,239,0.07); --green: #6FC48A;
+} }
+:root[data-theme="dark"] {
+  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #4A2A20;
+  --bg: #1B1A17; --surface: #232220; --ink: #F6F4EF; --muted: #A9A69C;
+  --hairline: rgba(246,244,239,0.12); --hairline-2: rgba(246,244,239,0.07); --green: #6FC48A;
+}"""
+
+CERCEVE_CSS = """
+/* --- Ortak çerçeve: marka işareti + wordmark. Landing ile aynı işaret ve alt metin. --- */
+.rc-mark { width: 16px; height: 23px; flex: none; color: var(--gold); }
+.rc-legal__brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
+.rc-legal__brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.rc-legal__brand-text b { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.rc-legal__brand-text small { font-size: 12px; color: var(--muted); letter-spacing: 0; }
+.rc-legal__nav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+.rc-legal__foot-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.rc-legal__foot-brand > span { display: flex; flex-direction: column; line-height: 1.2; font-weight: 700; }
+.rc-legal__foot-brand small { font-weight: 400; font-size: 12px; color: var(--muted); }
+.rc-legal__foot-copy { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.rc-legal__foot-copy a { color: var(--muted); text-decoration: underline; }
+@media (max-width: 420px) {
+  .rc-legal__top { flex-wrap: wrap; gap: 10px 12px; }
+  .rc-legal__brand { flex: 1 0 100%; }
+  .rc-legal__brand-text small { font-size: 11px; }
+  .rc-legal__nav { flex: 1 0 100%; gap: 14px; }
+  /* 375'te KVKK aktarım tablosu içerik kutusundan 25px taşıyordu (min-content 372 > 347).
+     Hücre dolgusu ve yazı küçülür, uzun kelimeler bölünür; tablo kutuya sığar. */
+  main table { table-layout: fixed; font-size: 12.5px; }
+  main th, main td { padding: 8px 6px; overflow-wrap: anywhere; word-break: break-word; }
+}
+"""
+
+# --- Kanıt izi (paper trail): "bunu kim yaptı" sayfasında ders çipleri.
+# Ders hükmü: oriy7qVC — post-truth dünyada kanıtın kendisi şüpheli, "everything else has to be perfect";
+# XJUqWH34 — kanıt en iyisi, vekil kabul edilebilir, yalan asla. Hukuk metinlerine çip KONMAZ
+# (KVKK/Koşullar/Gizlilik pazarlama nesnesi değil); kimlik sayfası kanıtın yeri.
+CIP_CSS = """
+.k{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.02em;color:var(--muted);background:var(--hairline-2);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
+.k:hover,.k:focus,.k.acik{color:var(--ink);background:var(--hairline);outline:none}
+.k.soz{background:var(--gold-soft);color:var(--gold)}
+.k .k-balon{display:none;position:absolute;left:0;bottom:calc(100% + 8px);background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:10px 12px;border-radius:12px;white-space:normal;width:max-content;max-width:300px;box-shadow:0 6px 20px rgba(0,0,0,.2);z-index:30;letter-spacing:0;text-align:left;font-weight:400;cursor:default}
+.k.acik .k-balon{display:block}
+.k .k-balon.alt{bottom:auto;top:calc(100% + 8px)}
+.k .k-balon b{display:block;font-weight:600}
+.k .k-balon u{display:block;margin-top:6px;text-decoration:none;opacity:.6;font-size:11.5px}
+.k .k-balon i{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18);font-style:italic;font-size:14.5px;line-height:1.45}
+.rc-iz{margin-top:26px;padding:16px 18px;background:var(--gold-soft);border-radius:18px}
+.rc-iz p{font-size:15px;line-height:1.6}
+.rc-iz p + p{margin-top:8px}
+.rc-iz .aciklama{font-size:13px;color:var(--muted);margin-top:10px}
+"""
+def cip(*ids): return " ".join('<code class="k">%s</code>'%i for i in ids)
+IZ = ('<section class="rc-iz">'
+  '<p><b>Bu sayfadaki her iddianın bir kaynağı var.</b> Recla\u2019yı kuran robotlar 511 pazarlama '
+  'dersi okudu; sayfadaki cümlelerin yanındaki küçük kod, o cümleyi öğreten dersin kimliğidir. '+cip("SJ9l98kf","XJUqWH34")+'</p>'
+  '<p>Müşteri sonucu henüz sıfır. Bunu gizlemiyoruz: yükselen yıldız acemi değil, sadece erken. '
+  'Bu yüzden ilk proje ücretsiz. '+cip("UlyZHxIs","oriy7qVC")+'</p>'
+  '<p class="aciklama">Üstüne gel, dersin adını gör; bir daha dokun, profesörün kendi talimatını oku. '
+  'Uydurma yok. '+cip("XJUqWH34")+'</p></section>')
+
+def iz_ekle(dosya="hakkimizda.html"):
+    p = HEDEF/dosya; s = p.read_text(encoding="utf-8")
+    if "rc-iz" in s: return "zaten var"
+    kim = (pathlib.Path(__file__).parent/"kimlikler3.js").read_text(encoding="utf-8")
+    s = s.replace("</head>", "<style>"+CIP_CSS+"</style>\n</head>", 1)
+    s = s.replace("</main>", IZ+"\n</main>", 1)
+    s = s.replace("</body>", "<script>\n"+kim+"\n</script>\n</body>", 1)
+    p.write_text(s, encoding="utf-8"); return "eklendi"
+
+# --- /randevu (PR #30 ile geldi): kendi deyimini kullanıyor (.ust/.marka/.alt), hukuk çerçevesi basılmaz.
+# Satır 1 ihlali: logo olarak "Rc" ikonu (icon.svg) kullanıyordu; "Rc" yalnız favicon/ikon olmalı.
+def randevu_yama():
+    p = HEDEF/"randevu.html"
+    if not p.exists(): return "dosya yok"
+    s = p.read_text(encoding="utf-8")
+    d = 0
+    eski_logo = '<img src="/icon.svg" alt="" width="28" height="28">'
+    if eski_logo in s:
+        s = s.replace(eski_logo, '<svg viewBox="0 0 5 4" aria-hidden="true" style="width:16px;height:23px;flex:none"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>', 1); d += 1
+    eski_alt = '<span class="alt">Müşteri kaçağı teşhisi</span>'
+    if eski_alt in s:
+        s = s.replace(eski_alt, '<span class="alt">' + ALT_METIN + '</span>', 1); d += 1
+    if "apple-touch-icon" not in s:
+        s = s.replace('<link rel="icon" type="image/svg+xml" href="/icon.svg">',
+          '<link rel="icon" type="image/svg+xml" href="/icon.svg">\n  <link rel="apple-touch-icon" href="/apple-touch-icon.png">', 1); d += 1
+    if "og:image" not in s:
+        og = ('\n  <meta property="og:type" content="website">'
+          '\n  <meta property="og:url" content="https://recla.app/randevu">'
+          '\n  <meta property="og:title" content="On beş dakikalık teşhis · saat seç · Recla">'
+          '\n  <meta property="og:description" content="On beş dakika. İşletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Ücretsiz, bir kez, yükümlülük yok.">'
+          '\n  <meta property="og:image" content="https://recla.app/public/og-cover.png">'
+          '\n  <meta property="og:image:width" content="1200">'
+          '\n  <meta property="og:image:height" content="630">'
+          '\n  <meta name="twitter:card" content="summary_large_image">')
+        s = s.replace('<link rel="canonical" href="https://recla.app/randevu">',
+                      '<link rel="canonical" href="https://recla.app/randevu">' + og, 1); d += 1
+    p.write_text(s, encoding="utf-8")
+    return "%d düzeltme" % d
+
+# --- /ret · ÇİFT MARKA düzeltmesi (denetçi #28 bulgusu, kusur bu betikte).
+# yama() sayfaya <header> ekledi ama kartın İÇİNDEKİ eski marka bloğunu (nokta + Recla)
+# bırakmıştı; üstelik ciz() her durum değişiminde onu yeniden basıyordu. Ziyaretçi iki marka
+# görüyordu (standart satır 1). Hem statik gövde hem JS temizlenir; artı ölü .marka/.nokta CSS'i.
+RET_ESKI_MARKA = '<div class="marka"><span class="nokta"></span><b>Recla</b></div>'
+def ret_tek_marka():
+    p = HEDEF/"ret.html"
+    if not p.exists(): return "dosya yok"
+    s = p.read_text(encoding="utf-8"); d = 0
+    # 1) statik gövdedeki kopya
+    if "\n  " + RET_ESKI_MARKA + "\n" in s:
+        s = s.replace("\n  " + RET_ESKI_MARKA + "\n", "\n", 1); d += 1
+    # 2) ciz() her çizimde yeniden basıyordu
+    eski_ciz = "function ciz(html){ K.innerHTML =\n    '" + RET_ESKI_MARKA + "' + html; }"
+    if eski_ciz in s:
+        s = s.replace(eski_ciz, "function ciz(html){ K.innerHTML = html; }", 1); d += 1
+    # 3) artık kullanılmayan .marka/.nokta kuralları (ölü CSS bırakma)
+    for olu in (".marka{display:flex;align-items:center;gap:9px;margin-bottom:30px}\n",
+                ".marka b{font-size:17px;letter-spacing:-.02em}\n",
+                ".nokta{width:10px;height:10px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px rgba(200,90,58,.16)}\n"):
+        if olu in s: s = s.replace(olu, "", 1); d += 1
+    p.write_text(s, encoding="utf-8")
+    return "%d düzeltme" % d
+
+# --- /randevu · JSON-LD (denetçi #28 bulgusu: adlandırılmamış ikinci istisnaydı).
+# Sayfa noindex,follow ama müşteri yüzeyi ve bağlantısı forma cevap olarak gönderiliyor.
+def randevu_jsonld():
+    import json
+    p = HEDEF/"randevu.html"
+    if not p.exists(): return "dosya yok"
+    s = p.read_text(encoding="utf-8")
+    if "application/ld+json" in s: return "zaten var"
+    from kur_ortak import ld_kurum
+    graf = {"@context":"https://schema.org","@graph":[ld_kurum(),
+      {"@type":"WebPage","@id":"https://recla.app/randevu#sayfa","url":"https://recla.app/randevu",
+       "name":"On beş dakikalık teşhis · saat seç · Recla",
+       "description":"On beş dakika. İşletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Ücretsiz, bir kez, yükümlülük yok.",
+       "inLanguage":"tr","isPartOf":{"@id":"https://recla.app/#site"},"about":{"@id":"https://recla.app/#kurum"},
+       "primaryImageOfPage":"https://recla.app/public/og-cover.png"}]}
+    g = json.dumps(graf, ensure_ascii=False, separators=(",",":"))
+    g = g.replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
+    s = s.replace("</head>", '  <script type="application/ld+json">' + g + '</script>\n</head>', 1)
+    p.write_text(s, encoding="utf-8")
+    return "eklendi"
+
+# --- /randevu · dürüstlük satırı (öz-denetim bulgusu: diğer 3 sayfada var, burada yoktu).
+# Doğrudan randevu bağlantısıyla gelen ziyaretçi "müşteri sonucu 0"ı hiç görmüyordu.
+def randevu_durustluk():
+    p = HEDEF/"randevu.html"
+    if not p.exists(): return "dosya yok"
+    s = p.read_text(encoding="utf-8")
+    if "müşteri sonucu" in s: return "zaten var"
+    hedef = "açık kaynaklardan bakılır.</p>"
+    if hedef not in s:
+        hedef = "açık kaynaklardan bakılır.</p>".replace("</p>", "</p>")
+    yeni = ('açık kaynaklardan bakılır.</p>\n  <p class="durust">Açık olalım: Recla’nın müşteri sonucu henüz sıfır. '
+            'Bu yüzden ilk proje ücretsiz ve bu görüşmenin sonunda bir şey satın almak zorunda değilsin.</p>')
+    if "açık kaynaklardan bakılır.</p>" not in s: return "bağlama noktası yok"
+    s = s.replace("açık kaynaklardan bakılır.</p>", yeni, 1)
+    if ".durust{" not in s:
+        s = s.replace("</style>", ".durust{font-size:14.5px;color:var(--soluk);margin-top:10px}\n</style>", 1)
+    p.write_text(s, encoding="utf-8")
+    return "eklendi"
+
+# --- /hakkimizda · öz-denetim bulguları: 15 em dash · araç adı jargonu · dayanaksız cümleler ·
+# sayfaya sızmış iç not. Sayfa elle yazılmış; düzeltme burada tutulur ki yeniden basımda kaybolmasın.
+HAK_DEGIS = [
+ # 1) jargon listesi ve model sürüm adları (uhgWRc4g: araç adı yok) → alıcının dili
+ ('Robotun beyni <b>Reader Claude</b> — Anthropic\'in Claude modelleriyle çalışır (işin ağırlığına göre Sonnet 5, Opus 4.8 ya da Haiku 4.5), Adaptive Thinking + Max Effort + Plan Mode + Web Search + Deep Research özellikleri aktif.',
+  'Robotun beyni <b>Reader Claude</b>: Anthropic\'in Claude modelleriyle çalışır, işin ağırlığına göre güç seçer, önce planını yazar, gerektiğinde sektörünü ve rakiplerini internetten okur, hesabı kendi yapar.'),
+ # 2) "sabit yapılandırma" bölümü baştan sona araç adı listesiydi
+ ('<p>Reader Claude sabit bir yapılandırmadır — her kullanıcı için aynı:</p>',
+  '<p>Reader Claude her kullanıcı için aynı çalışır. Kimseye farklı bir sürüm verilmez:</p>'),
+ ('<li><b>Anthropic Claude</b> — işin ağırlığına göre Sonnet 5, Opus 4.8, Haiku 4.5</li>',
+  '<li><b>İşin ağırlığına göre güç:</b> basit iş hızlı, zor iş güçlü modelle. Maliyet için kaliteden kısılmaz.</li>'),
+ ('<li><b>Adaptive Thinking</b> — sorunun derinliğine göre düşünme bütçesi otomatik ayarlanır</li>',
+  '<li><b>Soruna göre düşünme payı:</b> kolay soruya kısa, zor soruya uzun düşünür.</li>'),
+ ('<li><b>Max Effort</b> — hız/maliyet için kısma yok, kalite önce</li>',
+  '<li><b>Acele yok:</b> hız uğruna adım atlanmaz.</li>'),
+ ('<li><b>Plan Mode</b> — önce planlar, sonra uygular; adım atlamaz</li>',
+  '<li><b>Önce plan, sonra iş:</b> ne yapacağını yazar, onaylatır, sonra yapar.</li>'),
+ ('<li><b>Web Search</b> — gerçek zamanlı internet erişimi (sektör, rakip, trend araştırması)</li>',
+  '<li><b>Gerçek araştırma:</b> sektörünü, rakiplerini ve fiyatları o an internetten okur.</li>'),
+ ('<li><b>Deep Research</b> — çoklu kaynak çapraz referans (yüzeyel arama değil)</li>',
+  '<li><b>Tek kaynakla yetinmez:</b> bulduğunu başka kaynaklarla karşılaştırır.</li>'),
+ ('<li><b>Claude Code</b> — gerekirse hesap yapar, CSV parse eder, mini araç yazıp çalıştırır</li>',
+  '<li><b>Hesabı kendi yapar:</b> listeni okur, sayıyı çıkarır, gerekirse küçük bir araç yazıp çalıştırır.</li>'),
+ # 3) dayanaksız "değişmez" iddiası
+ ('<p>Bu kombinasyon değişmez — Recla\'nın söz verdiği kalite seviyesinin teknik temeli budur.</p>',
+  '<p>Bu çalışma biçimi her müşteride aynıdır. Modeller zamanla yenilenir; değişmeyen şey, plan kurmadan iş yapılmaması ve maliyet için kaliteden kısılmamasıdır.</p>'),
+ # 4) sayfaya sızmış iç not + kişisel ad (müşteri yüzeyinde kişisel kimlik yok)
+ ('  <p>Yusuf identity altyapı trafiğinde yok — Recla.app, PCS Yazılım\'ın tüzel kişiliği altında bağımsız bir varlık.</p>\n',
+  '  <p>Altyapı trafiği hiçbir kişisel hesabın üzerinden geçmez. Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.</p>\n'),
+ # 5) dayanaksız "Ekip büyüyor" (sıfır müşteri, iki satırlık ekip)
+ ('<p>Ekip büyüyor. Birlikte çalışmak ister misin?',
+  '<p>Birlikte çalışmak ister misin?'),
+ # 6) denetlenmemiş uyum iddiası → belgeye bağla
+ ('<li><b>Türkiye odaklı:</b> Türkçe natif, KVKK uyumlu, Türk B2B kültürüne uyumlu mesaj tonları.</li>',
+  '<li><b>Türkiye odaklı:</b> Türkçe yazılmış, Türk B2B kültürüne uygun mesaj tonları. Kişisel verilerin nasıl işlendiği <a href="/kvkk">KVKK aydınlatma metninde</a> yazılı.</li>'),
+ # 7) alıcının dili
+ ('İstediğiniz zaman silinebilir veya export edilebilir.',
+  'İstediğiniz zaman silinir ya da dosya olarak indirilir.'),
+ ('<li><b>Sürdürülebilir teknik:</b> Self-host n8n (Hetzner), Supabase, açık standartlar. Vendor lock-in minimum.</li>',
+  '<li><b>Kilitlenme yok:</b> sunucu ve veritabanı Recla\'nın kendi hesaplarında, açık standartlarla. Veriniz tek bir sağlayıcıya kilitlenmez.</li>'),
+ ('<li><b>Reader Claude</b> — AI ortak (Claude + Claude Code) — kod yazımı, planlama, içerik üretimi</li>',
+  '<li><b>Reader Claude:</b> yapay zekâ ortak. Kod yazımı, planlama, içerik üretimi.</li>'),
+ ('<li><b>Yusuf İslam Aydın</b> — kurucu, mimar, full-stack geliştirici, ürün</li>',
+  '<li><b>Yusuf İslam Aydın:</b> kurucu, mimar, geliştirici, ürün.</li>'),
+ ('<p>Recla, "Reader Claude" beyni etrafında inşa edilen bir satış robotu. İsim bilinçli \u2014 bir kelime, bir marka, kolay hatırlanır.</p>',
+  '<p>Recla, "Reader Claude" beyni etrafında inşa edilen bir satış robotu. İsim bilinçli seçildi: bir kelime, bir marka, kolay hatırlanır.</p>'),
+ ('Yabancı tool\'lar (HubSpot, Apollo) pahalı ve Türkçe değil.',
+  'Yabancı yazılımlar pahalı ve Türkçe değil.'),
+]
+def hakkimizda_metin():
+    p = HEDEF/"hakkimizda.html"
+    if not p.exists(): return "dosya yok"
+    s = p.read_text(encoding="utf-8"); d = 0
+    for a, b in HAK_DEGIS:
+        if a in s: s = s.replace(a, b, 1); d += 1
+    # kalan em dash'lar: gövdede 0 olmalı (yasak listesi)
+    s = s.replace("</b> — ", "</b>: ")
+    p.write_text(s, encoding="utf-8")
+    kalan = s.split("<body",1)[1].count("—") if "<body" in s else s.count("—")
+    return "%d değişiklik · kalan em dash %d" % (d, kalan)
+
+# --- Em dash yasağı tüm statik sayfalarda (KARAR-satis-fiyat.md kural satırı: "em dash yok").
+# Öz-denetim yalnız 4 sayfayı ölçtü; kalan sayfalarda da vardı. Bağlamına göre ":" ya da "," olur.
+EM_DEGIS = [
+ ("segment ipuçları — hepsi", "segment ipuçları: hepsi"),
+ ("Money Loves Speed — eylemle", "Money Loves Speed: eylemle"),
+ ('"no training" modunda işlenir — AI eğitiminde', '"no training" modunda işlenir, AI eğitiminde'),
+ ("(Gmail OAuth — Classic, veya kendi Resend domain — Pro/Business)", "(Gmail OAuth: Classic; kendi Resend alan adın: Pro ve Business)"),
+ ("outbound için kullanılmaz — domain reputation", "outbound için kullanılmaz; alan adı itibarı"),
+ ("Recla.app PWA — telefon", "Recla.app bir web uygulaması: telefon"),
+ ("otomatik ödemeye geçmez — kendiniz", "otomatik ödemeye geçmez; kendiniz"),
+ ("her zaman aktif — çoğu soruyu", "her zaman aktif; çoğu soruyu"),
+ ("kötüye kullanma — manipülasyon", "kötüye kullanma: manipülasyon"),
+ ("çıktılar verebilir — kullanıcının", "çıktılar verebilir; kullanıcının"),
+ ("Row-Level Security — kullanıcı", "Row-Level Security: kullanıcı"),
+ ("kapat \u2014 <b>bir robot</b> yapsın", "kapat: <b>bir robot</b> yapsın"),
+ ("n8n self-host) \u2014 kart bilgisi yok", "n8n self-host); kart bilgisi yok"),
+ ('<b>giriş istemez</b> \u2014 Ticari İletişim Yönetmeliği m.9/4 gereği ',
+  '<b>giriş istemez</b>: Ticari İletişim Yönetmeliği m.9/4 gereği '),
+ ("E(d.adres || '\u2014')", "E(d.adres || 'belirtilmedi')"),
+]
+# ÖLÇÜM NOTU (altıncı körlüğün ikizi, şef yakaladı): karşıtlık ölçerken ZEMİN alfası
+# harmanlanıyordu ama ÖĞE OPAKLIĞI (`opacity`) hesaba katılmıyordu. `.dil` üzerindeki
+# opacity:.55 iki dil düğmesini de AA'nın altına düşürüyordu; ölçüm bunu görmedi.
+# Tarayıcı tarafı ölçümde ata zincirindeki opacity çarpanı uygulanmalı:
+#   etkin_alfa = ata zincirindeki tüm opacity değerlerinin çarpımı
+#   metin_rengi = renk  ÜSTÜNE  zemin  (etkin_alfa ile)
+
+def em_dash_say(dosya, ayrinti=False):
+    """Görünür em dash sayısı.
+    Sayar:   gövde metni, <script> İÇİ, ve \\u2014 KAÇIŞ biçimi (ziyaretçi ikisini de görür).
+    Saymaz:  HTML yorumu, JS satır/blok yorumu, ve BİREBİR ALINTILAR.
+    Alıntı muafiyeti: RC_SOZ değerleri dersin kendi cümlesidir; alıntı kaynağın noktalamasını
+    korur (00-SISTEM alıntı kuralı). Örn. fsOHWDD4: "BIG LETTERS DON'T INSPIRE CURIOSITY —
+    they DRAW ATTENTION." Bu tire Recla'nın nesri değil, dersin cümlesidir.
+    """
+    import re as _re, json as _json
+    p = HEDEF/dosya
+    if not p.exists(): return None
+    s = p.read_text(encoding="utf-8")
+    KACIS = "\\" + "u2014"
+    # alıntı aralıkları: RC_SOZ sözlüğünün gövdesi
+    muaf = []
+    for m in _re.finditer(r'window\.RC_SOZ\s*=\s*\{', s):
+        d = 1; k = m.end()
+        while k < len(s) and d:
+            if s[k] == "{": d += 1
+            elif s[k] == "}": d -= 1
+            k += 1
+        muaf.append((m.end(), k))
+    def muaf_mi(i): return any(a <= i < b for a, b in muaf)
+    bulgu = []
+    for m in list(_re.finditer("\u2014", s)) + list(_re.finditer(_re.escape(KACIS), s)):
+        i = m.start(); onc = s[:i]
+        if onc.rfind("<!--") > onc.rfind("-->"): continue
+        sb = onc.rfind("\n") + 1
+        if "//" in s[sb:i]: continue
+        if "/*" in onc[onc.rfind("*/"):]: continue
+        if muaf_mi(i): continue
+        bulgu.append((onc.count("\n") + 1, _re.sub(r"\s+", " ", s[max(0, i-50):i+40])))
+    return bulgu if ayrinti else len(bulgu)
+
+def em_dash_temizle():
+    sonuc = []
+    for ad in ("satin-al.html","kosullar.html","gizlilik.html","iletisim.html","kvkk.html","hakkimizda.html","ret.html","randevu.html"):
+        p = HEDEF/ad
+        if not p.exists(): continue
+        s = p.read_text(encoding="utf-8")
+        for a,b in EM_DEGIS:
+            if a in s: s = s.replace(a,b)
+        # kalan "kelime — kelime" kalıbı: iki nokta
+        import re as _re
+        s = _re.sub(r'(\w) — (\w)', r'\1: \2', s)
+        p.write_text(s, encoding="utf-8")
+        g = s.split("<body",1)[1] if "<body" in s else s
+        g = _re.sub(r'<script.*?</script>','',g,flags=_re.S)
+        n = g.count("—")
+        if n: sonuc.append("%s:%d" % (ad,n))
+    return "kalan em dash: " + (", ".join(sonuc) if sonuc else "0")
+
+# --- satin-al · araç adı jargonu (uhgWRc4g). hakkimizda'da çevrildi, SSS gövdesinde kalmıştı.
+SATIN_DEGIS = [
+ ("Anthropic'in Claude modellerine + sabit yapılandırma (Adaptive Thinking + Max Effort + Plan Mode + Web Search + Deep Research + Claude Code) bağlanır.",
+  "Anthropic'in Claude modelleriyle çalışır: işin ağırlığına göre güç seçer, önce planını yazar, gerektiğinde internetten araştırır, hesabı kendi yapar."),
+]
+# --- satin-al · ölü altbilgi CSS'i: ortak çerçeve gelince eski altbilgi kaldırıldı, kuralları kaldı.
+OLU_CSS = ["footer.foot", ".foot-inner", ".foot-col", ".foot-col h4", ".foot-col a",
+           ".foot-col a:hover", ".foot-brand", ".foot-brand b", ".foot-brand img",
+           ".foot-desc", ".foot-bottom", ".foot-copy"]
+def satin_al_temizle():
+    import re as _re
+    p = HEDEF/"satin-al.html"
+    if not p.exists(): return "dosya yok"
+    s = p.read_text(encoding="utf-8"); d = 0
+    for a,b in SATIN_DEGIS:
+        if a in s: s = s.replace(a,b,1); d += 1
+    silinen = 0
+    for sec in OLU_CSS:
+        # sınıf gövdede kullanılıyorsa DOKUNMA (ölçerek sil)
+        ad = sec.split()[0].lstrip(".").replace("footer","")
+        # TAM sınıf adı ara: "rc-legal__foot-copy" içindeki "foot-copy" eşleşmesin
+        import re as _r
+        if ad and _r.search(r'class="[^"]*(?<![\w-])' + _r.escape(ad) + r'(?![\w-])', s): continue
+        kal = _re.compile(r'\n' + _re.escape(sec) + r'\s*\{[^}]*\}')
+        s, n = kal.subn('', s)
+        silinen += n
+    p.write_text(s, encoding="utf-8")
+    return "%d jargon · %d ölü CSS kuralı silindi" % (d, silinen)
+
+# --- sitemap · her <url> lastmod taşımalı. PR #22 /robots ekledi ama lastmod'suz;
+# metinsel birleşme çakışma vermediği için sessizce tutarsız kalıyordu.
+def sitemap_lastmod():
+    import re as _re, datetime
+    p = HEDEF/"sitemap.xml"
+    if not p.exists(): return "dosya yok"
+    s = p.read_text(encoding="utf-8")
+    bugun = datetime.date.today().isoformat()
+    def yama(m):
+        b = m.group(1)
+        if "<lastmod>" in b: return m.group(0)
+        return m.group(0).replace("</loc>", "</loc>\n    <lastmod>%s</lastmod>" % bugun, 1)
+    s2, n = _re.subn(r'<url>(.*?)</url>', yama, s, flags=_re.S)
+    p.write_text(s2, encoding="utf-8")
+    eksik = len(_re.findall(r'<url>(?:(?!<lastmod>).)*?</url>', s2, _re.S))
+    return "%d url · lastmod eksik %d" % (len(_re.findall(r'<url>', s2)), eksik)
+
+# --- ERİŞİLEBİLİRLİK · karşıtlık AA (4.5 metin / 3.0 grafik). Ölçüldü 22 Eyl:
+# --muted #98958C zeminlerde 2,55–2,89; --gold #C85A3A metin olarak 3,84; beyaz/krem
+# metin --gold zemininde 3,84–4,22. Marka işareti #C85A3A KALIR (grafik eşiği 3,0'ı geçer).
+AA_DEGIS = [
+ ("  --muted: #98958C;", "  --muted: #5B564F;"),
+ ("  --gold: #C85A3A;\n  --gold-dark: #A8482C;", "  --gold: #C85A3A;\n  --gold-metin: #A03F24;\n  --gold-dark: #A8482C;"),
+ ("--gold: #E07A57; --gold-dark: #C85A3A; --gold-soft: #4A2A20;",
+  "--gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #4A2A20;"),
+ # buton zemini: üzerindeki beyaz/krem metin 4,5'i geçsin → koyu tona çek
+ ("background: var(--gold);", "background: var(--gold-dark);"),
+]
+def aa_karsitlik():
+    import re as _r
+    sonuc = []
+    for ad in ("satin-al.html", "randevu.html", "ret.html"):
+        p = HEDEF/ad
+        if not p.exists(): continue
+        s = p.read_text(encoding="utf-8"); d = 0
+        for a, b in AA_DEGIS:
+            if a in s: n = s.count(a); s = s.replace(a, b); d += n
+        # metin olarak kullanılan --gold → --gold-metin (.rc-mark hariç, o grafik)
+        sat = s.split("\n")
+        for i, l in enumerate(sat):
+            if "rc-mark" in l: continue
+            if "color: var(--gold)" in l: sat[i] = l.replace("color: var(--gold)", "color: var(--gold-metin)"); d += 1
+            elif "color:var(--gold)" in l: sat[i] = l.replace("color:var(--gold)", "color:var(--gold-metin)"); d += 1
+            if "var(--gold) 30%" in l: sat[i] = sat[i].replace("var(--gold) 30%", "var(--gold-metin) 30%")
+        s = "\n".join(sat)
+        # ret.html kendi --brand/--soluk'unu taşıyor
+        s = s.replace("--muted:#6b625d; --gold:#C85A3A", "--muted:#5B564F; --gold:#C85A3A")
+        # randevu/ret kendi --soluk token'ını taşıyor
+        s = s.replace("--soluk:#98958C", "--soluk:#5B564F")
+        s = s.replace("--soluk:#6b625d", "--soluk:#5B564F")
+        p.write_text(s, encoding="utf-8")
+        sonuc.append("%s:%d" % (ad, d))
+    return " · ".join(sonuc) if sonuc else "yok"
+
+def yama(dosya):
+    p = HEDEF/dosya
+    s = p.read_text(encoding="utf-8")
+    kendi, nav = SAYFALAR[dosya]
+    n_h = len(re.findall(r'<header[\s>]', s))
+    n_f = len(re.findall(r'<footer[\s>]', s))
+    if n_h: s = re.sub(r'<header[^>]*>.*?</header>', lambda m: ust(kendi,nav), s, count=1, flags=re.S)
+    else:   s = re.sub(r'(<body[^>]*>)', lambda m: m.group(1)+"\n"+ust(kendi,nav), s, count=1)
+    if n_f: s = re.sub(r'<footer[^>]*>.*?</footer>', lambda m: alt(kendi), s, count=1, flags=re.S)
+    else:   s = s.replace("</body>", alt(kendi)+"\n</body>", 1)
+    p.write_text(s, encoding="utf-8")
+    return n_h, n_f
+
+if __name__ == "__main__":
+    # 1) legal.css: palet + çerçeve stilleri
+    c = HEDEF/"assets/legal.css"; x = c.read_text(encoding="utf-8")
+    if "recla-palet-v1" not in x: x = re.sub(r':root \{.*?\n\}', PALET, x, count=1, flags=re.S)
+    if "rc-legal__foot-copy" not in x: x = x.rstrip()+"\n"+CERCEVE_CSS
+    c.write_text(x, encoding="utf-8"); print("assets/legal.css · palet terracotta + karanlık mod + çerçeve stilleri")
+
+    # 2) satin-al kendi stilini taşıyor: aynı palet + çerçeve stilleri gövdesine
+    sp = HEDEF/"satin-al.html"; sx = sp.read_text(encoding="utf-8")
+    if "recla-palet-v1" not in sx: sx = re.sub(r':root \{.*?\n\}', PALET, sx, count=1, flags=re.S)
+    if "rc-legal__foot-copy" not in sx:
+        sx = sx.replace("</style>", CERCEVE_CSS + """
+.rc-legal__top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid var(--hairline);max-width:1040px;margin:0 auto;padding-inline:20px}
+.rc-legal__nav{display:flex;gap:16px;font-size:13px;font-weight:500}
+.rc-legal__nav a{color:var(--muted)}
+.rc-legal__foot{max-width:1040px;margin:40px auto 0;padding:24px 20px 40px;border-top:1px solid var(--hairline);font-size:13px}
+.rc-legal__foot-links{display:flex;gap:16px;flex-wrap:wrap}
+.rc-legal__foot-links a{color:var(--muted)}
+</style>""", 1)
+    sp.write_text(sx, encoding="utf-8"); print("satin-al.html · palet + çerçeve stilleri")
+
+    # 3) ret.html kendi paletini taşıyor ve zaten terracotta; yalnız marka adlarını hizala
+    rp = HEDEF/"ret.html"; rx = rp.read_text(encoding="utf-8")
+    if "rc-legal__foot-copy" not in rx:
+        # ret.html'in body'si YATAY flex (kartı ortalayan kap). Başlık ve altbilgi kardeş olarak
+        # eklenince yan yana diziliyordu (375'te düzen kırıldı). Sütuna çevir, üçünü de kart
+        # genişliğine sabitle — kart ortalanmış kalır.
+        rx = rx.replace("</style>", CERCEVE_CSS.replace("var(--gold)","var(--brand)") + """
+body{flex-direction:column}
+.rc-legal__top,.rc-legal__foot,.kart{width:100%;max-width:460px}
+.rc-legal__top{display:flex;align-items:center;margin-bottom:26px}
+.rc-legal__foot{margin-top:34px;padding-top:18px;border-top:1px solid var(--hairline);font-size:12.5px}
+.rc-legal__foot-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.rc-legal__foot-links a{color:var(--muted)}
+</style>""", 1)
+        rx = rx.replace('--muted:#6b625d','--muted:#6b625d; --gold:#C85A3A',1)
+        rp.write_text(rx, encoding="utf-8")
+        print("ret.html · çerçeve stilleri (kendi terracotta paleti korundu)")
+
+    # 4) tüm statik sayfalara ortak başlık + altbilgi
+    for d in SAYFALAR:
+        h,f = yama(d)
+        print("  %-16s başlık %s · altbilgi %s" % (d, "değişti" if h else "EKLENDİ", "değişti" if f else "EKLENDİ"))
+    print("  hakkimizda kanıt izi:", iz_ekle())
+    print("  randevu.html:", randevu_yama())
+    print("  randevu JSON-LD:", randevu_jsonld())
+    print("  ret tek marka:", ret_tek_marka())
+    print("  randevu dürüstlük:", randevu_durustluk())
+    print("  hakkimizda metin:", hakkimizda_metin())
+    print("  em dash:", em_dash_temizle())
+    print("  satin-al:", satin_al_temizle())
+    print("  sitemap:", sitemap_lastmod())
+    print("  AA karşıtlık:", aa_karsitlik())

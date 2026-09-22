@@ -58,3 +58,10 @@ Satılan paket: web sitesi + reklam + Instagram + içerik + video + full-stack i
 Veri modeli: baştan multi-tenant — v2'de ikinci pilot tek SQL insert'le açılır.
 
 Detaylı yol haritası: `/root/.claude/plans/selam-create-a-new-witty-peacock.md` (plan dosyası).
+
+## Üretici · sayfalar elle yazılmaz
+
+`index.html` · `yatirimci.html` · `robots.html` **basılır**, elle düzenlenmez: bir sonraki basımda kaybolur.
+Üretici `tools/kur/` altında; nasıl basılacağı, ortam değişkenleri ve kapılar `tools/kur/README.md`'de.
+Sayfadaki hiçbir sayı elle yazılmaz; hepsi `kur_ortak.olcum()` ile diskten sayılır ve sayım kayıtla
+tutmazsa üretici durur.
