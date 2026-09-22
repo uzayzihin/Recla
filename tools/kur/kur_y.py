@@ -14,7 +14,7 @@ def yatirimci():
     ENV = _env()
     m=Metin(); S=m.s
     def R(tr,en,olcum=False): return rozet(m,tr,en,olcum)
-        # açıklama bas.py SAYFA[..]['desc']'ten basılır (tek kaynak); burada yazılan sayfaya çıkmıyordu (öz-denetim 2. tur Y5)
+    # açıklama bas.py SAYFA[..]['desc']'ten basılır (tek kaynak); burada yazılan sayfaya çıkmıyordu (öz-denetim 2. tur Y5)
     h=kafa("Recla Yatırımcı Sayfası","",kutu=True)
     b=[JS_ISARET,dil_ui(),'<main class="sayfa">',ust(m)]
     b.append('<section class="hero hero-y"><div class="hero-sol"><h1 data-giris="1">'+S("Üye işletmelerinize müşteri getiren üç robot. Her adımı bir dersten.","Three robots that bring customers to your member businesses. Every step comes from a lesson.")+' '+k("e5bkcnDJ","SJ9l98kf","rRE438X3","UIW8S9SA")+'</h1>'

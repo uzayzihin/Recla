@@ -34,16 +34,24 @@ IC_BAG = {"/", "/robots", "/kvkk", "/iletisim", VAKA}
 # "isletme": bir örnek girdinin unvanında. TAM ad iğnesi ve adın öteki kelimeleri yine taranır.
 GENEL_KELIME = {"kosu", "kisi", "isletme"}
 
-# Robot adları (sayfa başlığı ve yol izi). Sabit.
-AD = {
-  # organizasyon ve site kadroda sayılmaz (plan v9.1 §5 "üst rol"; /robots "Üç robot, iki üst rol": Şef ve Reader Claude).
-  # Sayfa "3 robot" derken bu ikisine "robot" demek çelişkiydi (F7 öz-denetim 1. tur K1).
-  "organizasyon":  ("Şef · denetçi", "Conductor · auditor", "Denetçinin kaydı", "The auditor's record"),
-  "site":          ("Reader Claude · site", "Reader Claude · site", "Sitenin yapım kaydı", "The site's build record"),
-  "satis":         ("Satış robotu", "Sales robot", "Satış robotunun kaydı", "The sales robot's record"),
-  "kurulum":       ("Kurulum robotu", "Build robot", "Kurulum robotunun kaydı", "The build robot's record"),
-  "musteri-bulma": ("Müşteri bulma robotu", "Prospecting robot", "Müşteri bulma robotunun kaydı", "The prospecting robot's record"),
+# Robot adları (sayfa başlığı ve yol izi). KISA AD TEK KAYNAKTAN: kur_ortak.KAYIT_AD (/robots rol dökümü de oradan basar).
+# F7 öz-denetim 3. tur Y6/Y7: ad iki sözlükte ayrı yazılıydı; İngilizcede /robots "setup robot" derken indiği sayfa
+# "build robot" diyordu. Burada yalnız sayfa başlığı ("…nun kaydı") yerel; kapı aşağıda ikisini karşılaştırır.
+# organizasyon ve site kadroda sayılmaz (plan v9.1 §5 "üst rol"; /robots "Üç robot, iki üst rol": Şef ve Reader Claude).
+_KAYIT_BASLIK = {
+  "organizasyon":  ("Denetçinin kaydı", "The auditor's record"),
+  "site":          ("Sitenin yapım kaydı", "The site's build record"),
+  "satis":         ("Satış robotunun kaydı", "The sales robot's record"),
+  "kurulum":       ("Kurulum robotunun kaydı", "The setup robot's record"),
+  "musteri-bulma": ("Müşteri bulma robotunun kaydı", "The customer-finding robot's record"),
 }
+_ilk_buyuk = lambda s: s[:1].upper() + s[1:]
+AD = {d: (_ilk_buyuk(O.KAYIT_AD[d][0]), _ilk_buyuk(O.KAYIT_AD[d][1])) + _KAYIT_BASLIK[d] for d in _KAYIT_BASLIK}
+# KAPI (Y7): başlıktaki robot adı kısa adla aynı kökü taşımalı (kadro robotu için); tutmazsa sayfa basılmaz.
+for _d, (_tr, _en, _btr, _ben) in AD.items():
+    if not O.KAYIT_AD[_d][2]:
+        assert _btr.lower().startswith(_tr.lower()[:-1]) and _tr.lower().split()[-1][:-1] in _btr.lower(), "ad ↔ başlık (TR) tutmuyor: %s" % _d
+        assert _en.lower() in _ben.lower().replace("'s", ""), "ad ↔ başlık (EN) tutmuyor: %s" % _d
 
 # ——— Sabit sözlükler (YAPI kapısı bunlara bakar) ————————————————————————————————————————————
 HUKUM_ETIKET = {                               # anahtar → (TR, EN, css sınıfı)
@@ -69,6 +77,7 @@ HUKUM_KALIP = [
   re.compile(r"^#{1,3}\s*Sonuç:\s*\*\*(KALDI|GEÇTİ)\*\*", re.M),                       # ### Sonuç: **KALDI**
   re.compile(r"^\*\*(?:GENEL|Genel):\s*(KALDI|GEÇTİ)\.?\*\*", re.M),                    # **GENEL: KALDI.**
   re.compile(r"^#{1,3}\s*Sonuç\s*\n+\*\*(KALDI|GEÇTİ)\*\*", re.M),                      # ## Sonuç ⏎ **GEÇTİ**
+  re.compile(r"^#{1,3}\s*\(d\)\s*Hüküm\s*\n+\*\*(KALDI|GEÇTİ)\*\*", re.M),            # ## (d) Hüküm ⏎ **KALDI** (öz-denetim, F7)
 ]
 HUKUM_IZI = re.compile(r"HÜKÜM|Hüküm|hüküm|GEÇTİ|Geçti|geçti|KALDI|Kaldı|kaldı")
 NOT_BICIMSIZ = ("hüküm biçimsiz, basılmadı", "verdict not in a fixed format, not printed")
@@ -582,7 +591,7 @@ def _sayilar(ad, m, v):
     elif ad == "kurulum":
         h1 = ("%s · %d koşu" % (AD[ad][2], n), "%s · %d runs" % (AD[ad][3], n))
         ne = S("Kurulum robotu Recla'nın ve müşterinin sistemlerini kurar, sonra ölçer. Bu sayfa koşuların tamamı, en yenisi üstte.",
-               "The build robot sets up Recla's and the client's systems, then measures them. This page lists every run, newest first.") + " " + k("SJ9l98kf")
+               "The setup robot sets up Recla's and the client's systems, then measures them. This page lists every run, newest first.") + " " + k("SJ9l98kf")
         sayi = (rozet(m, "%d koşu%s" % (n, an_tr), "%d runs%s" % (n, an_en), olcum=True)
                 + "<span>" + S("%d %s · %d %s" % (sy["geo"], GEO[0], n - sy["geo"], "diğer koşu"),
                                "%d %s · %d %s" % (sy["geo"], GEO[1], n - sy["geo"], "other runs")) + "</span>" + k("SJ9l98kf"))
@@ -594,7 +603,7 @@ def _sayilar(ad, m, v):
     else:
         h1 = ("%s · %d koşu" % (AD[ad][2], n), "%s · %d runs" % (AD[ad][3], n))
         ne = S("Müşteri bulma robotu hedef tarife uyan işletmeleri arar ve iletişim bilgisini doğrular. Bu sayfa koşuların tamamı.",
-               "The prospecting robot searches for businesses that fit the target description and checks their contact details. This page lists every run.") + " " + k("SJ9l98kf")
+               "The customer-finding robot searches for businesses that fit the target description and checks their contact details. This page lists every run.") + " " + k("SJ9l98kf")
         sayi = (rozet(m, "%d koşu" % n, "%d runs" % n, olcum=True)
                 + "<span>" + S("%d koşunun tarihi kayıtta" % sy["zamanli"] if sy["zamanli"] else "koşuların tarihi kayıtta yok",
                                "%d runs have a date in the record" % sy["zamanli"] if sy["zamanli"] else "the runs have no date in the record") + "</span>" + k("XJUqWH34"))
