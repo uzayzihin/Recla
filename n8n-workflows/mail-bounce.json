@@ -4,6 +4,22 @@
   "nodes": [
     {
       "parameters": {
+        "content": "## TEST EDİLMEDİ — nasıl doğrulanır\n\nBu dosya bu ortamda **hiç çalıştırılmadı** (veritabanı yok, ağ yok). Canlıda `n8n.recla.app/webhook/resend-bounce` **AKTİF** ve eski sürümü koşuyor: `Respond OK` düğümündeki ifade dosyada olmayan **Parse bounce event** adlı bir düğüme başvuruyordu (doğru ad: **Bounce event parse**) → n8n çalışma anında patlar, Resend 200 alamaz ve olayı yeniden dener. Suppression satırı yine yazılır (upsert düğümü `Respond OK`'tan önce koşar); kırılan şey yanıt. Düzeltme, bu dosya n8n'e **yeniden import edilmeden** (eski workflow'un üzerine) canlıya geçmez.\n\n**Ön koşul:** `0024` (email_suppressions + `lower(email)` tekil indeksi) · `0044` (`message_status.'bounced'`) · mail-outbound aktif (9. adım için).\n**Resend tarafı:** Dashboard → Webhooks → Endpoint `https://n8n.recla.app/webhook/resend-bounce` · Events `email.bounced` + `email.complained`. Aşağıda `N8N=https://n8n.recla.app`.\n\n| # | Komut | Beklenen |\n|---|---|---|\n| 1 | `node --test test/n8n-yapi.test.mjs` | `mail-bounce.json` satırı **geçer** (todo değil): her düğüm başvurusu (`$(ad)` ifadeleri) var olan bir düğüme gidiyor |\n| 2 | n8n UI → Import from File (eski sürümün üzerine) → Postgres credential bağla → Activate | 7 düğüm + 1 sticky, kırmızı düğüm yok; `Respond OK` ifadesinde `$('Bounce event parse')` |\n| 3 | **Yapay hard bounce:** `curl -i -X POST $N8N/webhook/resend-bounce -H 'Content-Type: application/json' -d '{\"type\":\"email.bounced\",\"data\":{\"to\":[\"<LEAD_EMAIL>\"],\"bounce\":{\"type\":\"hard\",\"message\":\"test 550\"}}}'` | HTTP 200 `{\"ok\":true,\"suppressed\":\"<LEAD_EMAIL>\",\"reason\":\"hard_bounce\"}` · n8n Executions: **yeşil** (eski sürümde `Respond OK` kırmızıydı) |\n| 4 | `select reason, metadata, scope from email_suppressions where lower(email)=lower('<LEAD_EMAIL>');` | 1 satır: `hard_bounce` · `{\"bounceMsg\":\"test 550\",\"eventType\":\"email.bounced\"}` · `global` |\n| 5 | `select id, status, error from messages where owner_id in (select owner_id from leads where email='<LEAD_EMAIL>') and status in ('sent','bounced') order by sent_at desc limit 2;` | **Güncellenmez — bilinen kusur, n8n kaynağından doğrulandı:** bu düğümün girdisi upsert düğümünün çıktısı `{\"success\":true}` (Postgres v2.4, RETURNING'siz INSERT/UPDATE tek `{success:true}` öğesi verir); `$json.email` ve `$json.bounceMsg` boş string'e çözülür → `WHERE email=''` → 0 satır. Akış yine `Respond OK`'a ulaşır. Kodun niyeti: owner'ın en son `sent` mesajı `bounced` (adrese değil owner'a bakar). Çözüm ayrı PR: `$('Bounce event parse').item.json.email` |\n| 6 | 3'ü aynı adresle tekrarla | ikinci satır **yok** (`ON CONFLICT (lower(email))` günceller) · yine HTTP 200 |\n| 7 | **Şikâyet:** 3'te `\"type\":\"email.complained\"`, `bounce` alanı yok | HTTP 200 `reason:\"complaint\"` · `email_suppressions.reason='complaint'` |\n| 8 | **Suppression dışı olay:** `{\"type\":\"email.opened\",\"data\":{\"to\":[\"<LEAD_EMAIL2>\"]}}` | HTTP 200 `{\"ok\":true,\"skipped\":\"non-suppression event (open/click/delivery_delayed)\"}` · `email_suppressions`'ta `<LEAD_EMAIL2>` **yok** |\n| 9 | **UÇTAN UCA (gerçek Resend):** e-postası `bounced+recla@resend.dev` olan bir lead için mesaj üret, `curl -X POST $N8N/webhook/send-mail -d '{\"message_id\":\"<M>\"}'` (mail-outbound tablosu satır 5) | Resend, `resend.dev` simülatöründen 550 5.1.1 alır → `email.bounced` olayını bu webhook'a POST eder → Resend Dashboard → Webhooks → Messages: teslimat **succeeded (200)**, tekrar deneme yok · n8n Executions: yeşil kayıt · `email_suppressions`'ta `bounced+recla@resend.dev` satırı (`reason` için alttaki nota bak) · `messages` `<M>` **`sent` kalır** (5. adımdaki kusur) · aynı adrese ikinci `send-mail` → HTTP 409 `suppressed` (zincir kapandı) |\n| 10 | Geri alma | Akışı devre dışı bırak; eski `n8n-workflows/mail-bounce.json`'ı yükle. Test artıkları: `delete from email_suppressions where lower(email) in (lower('<LEAD_EMAIL>'),'bounced+recla@resend.dev');` · `update messages set status='sent', error=null where id='<M>';` |\n\n**Bilinen ayrı kusur (bu sürümde düzeltilmedi):** Resend gerçek olayda `bounce.type` = `Permanent` / `Transient` / `Undetermined` gönderir (doküman örneği: `\"type\":\"Permanent\",\"subType\":\"Suppressed\"`); kod `'hard'` arıyor → gerçek hard bounce `soft_bounce_max` yazılır. Adres yine bloklanır (mail-outbound `reason`a değil satırın varlığına bakar), yalnız etiket yanlış. 9. adımda beklenen `reason`: **`soft_bounce_max`**.\n**Bu sürümde YOK:** `svix-signature` imza doğrulaması (uç kimliksiz — herkes adres suppress edebilir) · Postgres sorguları `{{ $json }}` ile kurulu, parametreli değil (`teshis-formu.json` standardı: `$1::tip` + `queryReplacement`) · `En son mesajı bounced işaretle` veri akışı (5. adım). Üçü de ayrı iş kalemi.\n\n**KOŞTURULAMADI (bu ortamda):** n8n import, Postgres bağlantısı, Resend olay teslimatı. SQL'ler bir önceki oturumda `supabase/tests/n8n_sql_denetimi.py` ile şemaya karşı doğrulanmıştı (`infra/teshis-kurulum.md` §7: 46/46); bu PR SQL'e dokunmadı.\n**Sır politikası:** bu dosyada hiçbir anahtar DEĞERİ yok.",
+        "height": 1300,
+        "width": 1100,
+        "color": 3
+      },
+      "id": "sticky-test",
+      "name": "TEST EDİLMEDİ - nasıl doğrulanır",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -1380
+      ]
+    },
+    {
+      "parameters": {
         "httpMethod": "POST",
         "path": "resend-bounce",
         "responseMode": "responseNode"
@@ -94,7 +110,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={ \"ok\": true, \"suppressed\": \"{{ $('Parse bounce event').item.json.email }}\", \"reason\": \"{{ $('Parse bounce event').item.json.suppressionReason }}\" }"
+        "responseBody": "={ \"ok\": true, \"suppressed\": \"{{ $('Bounce event parse').item.json.email }}\", \"reason\": \"{{ $('Bounce event parse').item.json.suppressionReason }}\" }"
       },
       "id": "respond-suppressed",
       "name": "Respond OK",
