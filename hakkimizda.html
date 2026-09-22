@@ -3,75 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hakkımızda · Recla</title>
-<meta name="description" content="Recla, PCS Yazılım tarafından geliştirilen Reader Claud destekli B2B satış robotu.">
-<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<title>Hakkımızda · Recla'yı kim kurdu, nasıl çalışır · Recla</title>
+<meta name="description" content="Recla'yı PCS Yazılım kurdu. Reader Claude planı kurar, hedef kitleyi bulur, mesajı yazar; gönderim yalnız sen onayladıktan sonra olur. Kim, ne, hangi altyapı.">
+
+  <link rel="canonical" href="https://recla.app/hakkimizda">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://recla.app/hakkimizda">
+  <meta property="og:title" content="Hakkımızda · Recla'yı kim kurdu, nasıl çalışır · Recla">
+  <meta property="og:description" content="Recla'yı PCS Yazılım kurdu. Reader Claude planı kurar, hedef kitleyi bulur, mesajı yazar; gönderim yalnız sen onayladıktan sonra olur. Kim, ne, hangi altyapı.">
+  <meta property="og:image" content="https://recla.app/public/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="tr_TR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="stylesheet" href="/assets/legal.css">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://recla.app/#kurum","name":"Recla","legalName":"PCS Yazılım Organizasyon Limited Şirketi","url":"https://recla.app/","logo":"https://recla.app/icon.svg","image":"https://recla.app/public/og-cover.png","email":"hello@recla.app","telephone":"+90 535 207 26 06","sameAs":["https://www.instagram.com/recla.app/","https://www.linkedin.com/company/pcssoft/"],"address":{"@type":"PostalAddress","streetAddress":"Halkalı Merkez Mah. Halkalı Cad. No: 281/24 İç Kapı No: 53","addressLocality":"Küçükçekmece","addressRegion":"İstanbul","postalCode":"34303","addressCountry":"TR"},"contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"hello@recla.app","telephone":"+90 535 207 26 06","availableLanguage":["tr","en"]}]},{"@type":"AboutPage","@id":"https://recla.app/hakkimizda#sayfa","url":"https://recla.app/hakkimizda","name":"Hakkımızda · Recla'yı kim kurdu, nasıl çalışır · Recla","description":"Recla'yı PCS Yazılım kurdu. Reader Claude planı kurar, hedef kitleyi bulur, mesajı yazar; gönderim yalnız sen onayladıktan sonra olur. Kim, ne, hangi altyapı.","inLanguage":"tr","isPartOf":{"@id":"https://recla.app/#site"},"about":{"@id":"https://recla.app/#kurum"}}]}</script>
+<style>
+.k{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.02em;color:var(--muted);background:var(--hairline-2);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
+.k:hover,.k:focus,.k.acik{color:var(--ink);background:var(--hairline);outline:none}
+.k.soz{background:var(--gold-soft);color:var(--gold)}
+.k .k-balon{display:none;position:absolute;left:0;bottom:calc(100% + 8px);background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:10px 12px;border-radius:12px;white-space:normal;width:max-content;max-width:300px;box-shadow:0 6px 20px rgba(0,0,0,.2);z-index:30;letter-spacing:0;text-align:left;font-weight:400;cursor:default}
+.k.acik .k-balon{display:block}
+.k .k-balon.alt{bottom:auto;top:calc(100% + 8px)}
+.k .k-balon b{display:block;font-weight:600}
+.k .k-balon u{display:block;margin-top:6px;text-decoration:none;opacity:.6;font-size:11.5px}
+.k .k-balon i{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18);font-style:italic;font-size:14.5px;line-height:1.45}
+.rc-iz{margin-top:26px;padding:16px 18px;background:var(--gold-soft);border-radius:18px}
+.rc-iz p{font-size:15px;line-height:1.6}
+.rc-iz p + p{margin-top:8px}
+.rc-iz .aciklama{font-size:13px;color:var(--muted);margin-top:10px}
+</style>
 </head>
 <body>
 
-<header class="rc-legal__top">
-  <a class="rc-legal__brand" href="/">
-    <img class="rc-legal__brand-icon" src="/icon.svg" alt="Recla">
-    <div class="rc-legal__brand-text">Re<b>cla</b></div>
-  </a>
-  <nav class="rc-legal__nav">
-    <a href="/">Ana sayfa</a>
-    <a href="/satin-al">Plan</a>
-    <a href="/iletisim">İletişim</a>
-  </nav>
-</header>
+<header class="rc-legal__top"><a class="rc-legal__brand" href="/"><svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg><span class="rc-legal__brand-text"><b>Recla</b><small>Strategic Marketing · Reader Claude</small></span></a><nav class="rc-legal__nav"><a href="/">Ana sayfa</a><a href="/hakkimizda" aria-current="page">Hakkımızda</a><a href="/satin-al">Plan</a><a href="/iletisim">İletişim</a></nav></header>
 
 <main>
   <h1>Hakkımızda</h1>
   <p class="rc-legal__sub">Recla nedir, kim yapar, nereden gelir.</p>
 
   <h2>Recla nedir?</h2>
-  <p><b>Recla</b>, Türk B2B KOBİ'sinin "müşteri bulma + ulaşma + takip" işini bir robota devrettiği bir SaaS ürünüdür. Robotun beyni <b>Reader Claud</b> — Anthropic'in en güçlü modeli Claude Opus 4.7 ile çalışır, Adaptive Thinking + Max Effort + Plan Mode + Web Search + Deep Research özellikleri aktif.</p>
+  <p><b>Recla</b>, Türk B2B KOBİ'sinin "müşteri bulma + ulaşma + takip" işini bir robota devrettiği bir SaaS ürünüdür. Robotun beyni <b>Reader Claude</b>: Anthropic'in Claude modelleriyle çalışır, işin ağırlığına göre güç seçer, önce planını yazar, gerektiğinde sektörünü ve rakiplerini internetten okur, hesabı kendi yapar.</p>
 
   <p>Kullanıcı Recla.app'e bir satır iş tanımı yazar:</p>
   <div class="rc-legal__callout">
     "Bursa'da atkı bere toptan satıcısıyım, butik mağazalara ulaşıyorum."
   </div>
-  <p>Reader Claud planı kurar → hedef kitleyi bulur → kişiselleştirilmiş mesajlar yazar → kullanıcı onaylar → mail/WhatsApp/Instagram'dan gönderim olur → cevaplar tek yerde toplanır.</p>
+  <p>Reader Claude planı kurar → hedef kitleyi bulur → kişiselleştirilmiş mesajlar yazar → kullanıcı onaylar → mail/WhatsApp/Instagram'dan gönderim olur → cevaplar tek yerde toplanır.</p>
 
   <h2>Kim yapıyor?</h2>
   <p><b>PCS Yazılım Organizasyon Limited Şirketi</b>, İstanbul Halkalı merkezli bir yazılım şirketi. 2023'ten beri B2B yazılım hizmetleri sunuyor. CryptoHighway oyunu Apple App Store + Google Play'de yayında.</p>
 
-  <p>Recla 2026'da Yusuf İslam Aydın (kurucu) tarafından geliştirilmeye başlandı. Motivasyon basit: Türk KOBİ'sinin satış altyapısı geride. Yabancı tool'lar (HubSpot, Apollo) pahalı ve Türkçe değil. Recla Türkiye için, Türkçe, mobile-first.</p>
+  <p>Recla 2026'da Yusuf İslam Aydın (kurucu) tarafından geliştirilmeye başlandı. Motivasyon basit: Türk KOBİ'sinin satış altyapısı geride. Yabancı yazılımlar pahalı ve Türkçe değil. Recla Türkiye için, Türkçe, mobile-first.</p>
 
   <h2>Niye "Recla"?</h2>
-  <p>Recla, "Reader Claud" beyni etrafında inşa edilen bir satış robotu. İsim bilinçli — bir kelime, bir marka, kolay hatırlanır.</p>
+  <p>Recla, "Reader Claude" beyni etrafında inşa edilen bir satış robotu. İsim bilinçli seçildi: bir kelime, bir marka, kolay hatırlanır.</p>
 
   <ul>
     <li><b>Recla</b> = ürün (yazılım + robot bir bütün)</li>
     <li><b>Recla.app</b> = ürünün yaşadığı yer (web/PWA arayüzü)</li>
-    <li><b>Reader Claud</b> = Recla'nın beyni (Anthropic Claude Opus 4.7 + sabit yapılandırma)</li>
+    <li><b>Reader Claude</b> = Recla'nın beyni (Anthropic Claude modelleri + sabit yapılandırma)</li>
   </ul>
 
   <h2>Felsefe</h2>
   <ul>
-    <li><b>Şeffaflık:</b> Reader Claud asla kullanıcının onayı olmadan mesaj göndermez. Onay Kuyruğu her batch'i gösterir.</li>
-    <li><b>Veri sahipliği:</b> Verileriniz size aittir. AI eğitimi için kullanılmaz. İstediğiniz zaman silinebilir veya export edilebilir.</li>
-    <li><b>Türkiye odaklı:</b> Türkçe natif, KVKK uyumlu, Türk B2B kültürüne uyumlu mesaj tonları.</li>
-    <li><b>Sürdürülebilir teknik:</b> Self-host n8n (Hetzner), Supabase, açık standartlar. Vendor lock-in minimum.</li>
-    <li><b>Pragmatik:</b> Sıfırdan AI değil, en güçlü AI'ı (Claude Opus 4.7) doğru yerde kullanmak.</li>
+    <li><b>Şeffaflık:</b> Reader Claude asla kullanıcının onayı olmadan mesaj göndermez. Onay Kuyruğu her batch'i gösterir.</li>
+    <li><b>Veri sahipliği:</b> Verileriniz size aittir. AI eğitimi için kullanılmaz. İstediğiniz zaman silinir ya da dosya olarak indirilir.</li>
+    <li><b>Türkiye odaklı:</b> Türkçe yazılmış, Türk B2B kültürüne uygun mesaj tonları. Kişisel verilerin nasıl işlendiği <a href="/kvkk">KVKK aydınlatma metninde</a> yazılı.</li>
+    <li><b>Kilitlenme yok:</b> sunucu ve veritabanı Recla'nın kendi hesaplarında, açık standartlarla. Veriniz tek bir sağlayıcıya kilitlenmez.</li>
+    <li><b>Pragmatik:</b> Sıfırdan model eğitmek değil, hazır güçlü modelleri doğru yerde kullanmak.</li>
   </ul>
 
-  <h2>Reader Claud yapılandırması</h2>
-  <p>Reader Claud sabit bir yapılandırmadır — her kullanıcı için aynı:</p>
+  <h2>Reader Claude yapılandırması</h2>
+  <p>Reader Claude her kullanıcı için aynı çalışır. Kimseye farklı bir sürüm verilmez:</p>
   <ul>
-    <li><b>Claude Opus 4.7</b> — Anthropic'in 2026 üst düzey modeli</li>
-    <li><b>Adaptive Thinking</b> — sorunun derinliğine göre düşünme bütçesi otomatik ayarlanır</li>
-    <li><b>Max Effort</b> — hız/maliyet için kısma yok, kalite önce</li>
-    <li><b>Plan Mode</b> — önce planlar, sonra uygular; adım atlamaz</li>
-    <li><b>Web Search</b> — gerçek zamanlı internet erişimi (sektör, rakip, trend araştırması)</li>
-    <li><b>Deep Research</b> — çoklu kaynak çapraz referans (yüzeyel arama değil)</li>
-    <li><b>Claude Code</b> — gerekirse hesap yapar, CSV parse eder, mini araç yazıp çalıştırır</li>
+    <li><b>İşin ağırlığına göre güç:</b> basit iş hızlı, zor iş güçlü modelle. Maliyet için kaliteden kısılmaz.</li>
+    <li><b>Soruna göre düşünme payı:</b> kolay soruya kısa, zor soruya uzun düşünür.</li>
+    <li><b>Acele yok:</b> hız uğruna adım atlanmaz.</li>
+    <li><b>Önce plan, sonra iş:</b> ne yapacağını yazar, onaylatır, sonra yapar.</li>
+    <li><b>Gerçek araştırma:</b> sektörünü, rakiplerini ve fiyatları o an internetten okur.</li>
+    <li><b>Tek kaynakla yetinmez:</b> bulduğunu başka kaynaklarla karşılaştırır.</li>
+    <li><b>Hesabı kendi yapar:</b> listeni okur, sayıyı çıkarır, gerekirse küçük bir araç yazıp çalıştırır.</li>
   </ul>
 
-  <p>Bu kombinasyon değişmez — Recla'nın söz verdiği kalite seviyesinin teknik temeli budur.</p>
+  <p>Bu çalışma biçimi her müşteride aynıdır. Modeller zamanla yenilenir; değişmeyen şey, plan kurmadan iş yapılmaması ve maliyet için kaliteden kısılmamasıdır.</p>
 
   <h2>Altyapı</h2>
   <p>Recla, kendi sunucusu olmayan dağıtık bir sistem:</p>
@@ -79,22 +99,22 @@
     <li><b>Frontend:</b> Vercel CDN (global, statik HTML/JS)</li>
     <li><b>Sunucu:</b> Hetzner Cloud Almanya (n8n self-host)</li>
     <li><b>Veritabanı:</b> Supabase Postgres</li>
-    <li><b>AI:</b> Anthropic Claude API (Reader Claud beyni)</li>
+    <li><b>AI:</b> Anthropic Claude API (Reader Claude beyni)</li>
     <li><b>E-posta:</b> Resend altyapı</li>
     <li><b>WhatsApp:</b> Meta WhatsApp Business Cloud API (kullanıcının kendi business hesabı)</li>
     <li><b>Instagram DM:</b> Meta Graph API (kullanıcının kendi IG Business)</li>
   </ul>
 
-  <p>Yusuf identity altyapı trafiğinde yok — Recla.app, PCS Yazılım'ın tüzel kişiliği altında bağımsız bir varlık.</p>
+  <p>Altyapı trafiği hiçbir kişisel hesabın üzerinden geçmez. Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.</p>
 
   <h2>Ekip</h2>
   <p>Şu an Recla'yı geliştiren çekirdek ekip:</p>
   <ul>
-    <li><b>Yusuf İslam Aydın</b> — kurucu, mimar, full-stack geliştirici, ürün</li>
-    <li><b>Reader Claud</b> — AI ortak (Claude Opus 4.7 + Claude Code) — kod yazımı, planlama, içerik üretimi</li>
+    <li><b>Yusuf İslam Aydın:</b> kurucu, mimar, geliştirici, ürün.</li>
+    <li><b>Reader Claude:</b> yapay zekâ ortak. Kod yazımı, planlama, içerik üretimi.</li>
   </ul>
 
-  <p>Ekip büyüyor. Birlikte çalışmak ister misin? <a href="mailto:hello@recla.app">hello@recla.app</a></p>
+  <p>Birlikte çalışmak ister misin? <a href="mailto:hello@recla.app">hello@recla.app</a></p>
 
   <h2>İletişim</h2>
   <div class="rc-legal__company">
@@ -107,17 +127,43 @@
     <br>
     Yasal: <a href="/kvkk">KVKK</a> · <a href="/gizlilik">Gizlilik</a> · <a href="/kosullar">Koşullar</a>
   </div>
+<section class="rc-iz"><p><b>Bu sayfadaki her iddianın bir kaynağı var.</b> Recla’yı kuran robotlar 511 pazarlama dersi okudu; sayfadaki cümlelerin yanındaki küçük kod, o cümleyi öğreten dersin kimliğidir. <code class="k">SJ9l98kf</code> <code class="k">XJUqWH34</code></p><p>Müşteri sonucu henüz sıfır. Bunu gizlemiyoruz: yükselen yıldız acemi değil, sadece erken. Bu yüzden ilk proje ücretsiz. <code class="k">UlyZHxIs</code> <code class="k">oriy7qVC</code></p><p class="aciklama">Üstüne gel, dersin adını gör; bir daha dokun, profesörün kendi talimatını oku. Uydurma yok. <code class="k">XJUqWH34</code></p></section>
 </main>
 
-<footer class="rc-legal__foot">
-  <div>© 2026 PCS Yazılım Organizasyon Ltd. Şti.</div>
-  <div class="rc-legal__foot-links">
-    <a href="/kvkk">KVKK</a>
-    <a href="/gizlilik">Gizlilik</a>
-    <a href="/kosullar">Koşullar</a>
-    <a href="/iletisim">İletişim</a>
-  </div>
-</footer>
+<footer class="rc-legal__foot"><div class="rc-legal__foot-brand"><svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg><span>Recla<small>PCS Yazılım Organizasyon Ltd. Şti.</small></span></div><div class="rc-legal__foot-links"><a href="/kvkk">KVKK</a><a href="/gizlilik">Gizlilik</a><a href="/kosullar">Koşullar</a><a href="/iletisim">İletişim</a></div><div class="rc-legal__foot-copy">© 2026 PCS Yazılım Organizasyon Limited Şirketi · <a href="mailto:hello@recla.app">hello@recla.app</a></div></footer>
 
+<script>
+/* Ders kimliği → ders adı ve profesörün kendi talimatı. Kaynağın özel adları yok. Davranış: üstüne gel = ad · tıkla = sabit · tekrar tıkla = söz · dışarı tıkla = kapan. */
+window.RC_KIMLIK = {"X6bW5BcZ": "15 Second Offer Test · Offer Blueprint · AI Automation", "jmTJB6AG": "Google Ads Walkthrough · Strategic Marketing", "UlyZHxIs": "You Are A Rising Star · Strategic Marketing", "SJ9l98kf": "Gearing Up For Launch · Strategic Marketing", "HK7J3lxd": "Master Key of Modeling · Strategic Marketing", "UXM1QkBn": "Commitment Engineering · Decision Call · AI Automation", "XWobK9US": "Money Loves Speed · Lead Finder · AI Automation", "jn2JStve": "The Text · Strategic Marketing", "V0COES6K": "Master Sales · Strategic Marketing", "qSMgFypg": "Sales Order · AI Automation", "kpOkVpSC": "Choose One Pain · Offer Blueprint · AI Automation", "B7qro138": "Quantify · Decision Call · AI Automation", "y7Od6Ha0": "Diagnosis First · Decision Call · AI Automation", "n69uvLa0": "Competitor Analysis: Search Funnel · Strategic Marketing", "HtOZxJJZ": "What Is The Current Cycle · AI Automation", "MT1mRaWD": "The Barber Case · Strategic Marketing", "gRINE67S": "The 40% Cancellation Case · Strategic Marketing", "e6OEMSgt": "The Second Job Case · Strategic Marketing", "I8Lbr9v6": "The Market Walk · Strategic Marketing", "XRBKfcUR": "The CIA Method · Strategic Marketing", "e5bkcnDJ": "What Is a MONEY IN Project · Strategic Marketing", "dwFJ4cP7": "Only 3 MONEY IN Projects · Strategic Marketing", "IcFneFCE": "Client Update Format · Strategic Marketing", "jIrinAUP": "Meta Ads Walkthrough · Strategic Marketing", "rRE438X3": "The Offer · Offer Blueprint · AI Automation", "xcjCJlOG": "Calibration · AI Automation", "Fmh06z0L": "Winner's Writing Process · Strategic Marketing", "HodNXn88": "Money Printer Go Brrr · Lead Finder · AI Automation", "reNTvFS0": "Outreach Cadence Map · AI Automation", "ormd8kWA": "Agents & Skills Masterclass · AI Automation", "a0GjG6td": "AI Graph Engineering · AI Automation", "01M080C5": "Command Your Subagents Army · AI Automation", "fibPdlDw": "Define The Outcome · Offer Blueprint · AI Automation", "jnEoe8Hn": "Client Management 101 & Upsells · Strategic Marketing", "FKndB1AL": "Pricing Gravity · Offer Blueprint · AI Automation", "Bodmxk4H": "Pricing · Strategic Marketing", "Qd21eHXY": "She Charged By The Hour · Strategic Marketing", "sfPMDbIt": "Logistics Operator Dashboard · AI Automation", "jSy62WVo": "Stripe Implementation · AI Automation", "XJUqWH34": "Proof Stack / Proxy · Offer Blueprint · AI Automation", "oriy7qVC": "Trust & Authority · Strategic Marketing", "aLuvVaV9": "Cheat with AI: Google Search Ads · Strategic Marketing", "01KZ7WTX": "The Triggers & Effects Game · Strategic Marketing", "D3O2L41m": "Web Design Walkthrough · Strategic Marketing", "dkgzCY1z": "Timeline of a Super Successful Project, Part 3 · Strategic Marketing", "hdeDjMxG": "First Clients · Strategic Marketing", "01M0YYWE": "Deploy Your Subagents Army · AI Automation", "noaZRG23": "Bifrost Gateway · AI Automation", "dFxpd4DJ": "Hermes · AI Automation", "SLN0hHMw": "Cheat with AI: Meta Ads · Strategic Marketing", "FgQyJrmB": "Phase 5: Close · Strategic Marketing", "AbonXM16": "Warm Outreach · Strategic Marketing", "x4IuPyAu": "The People Business · Strategic Marketing", "y4NFj4Nv": "Set Scope Boundaries · Offer Blueprint · AI Automation", "fJspeuWM": "Market Research: Deciding Factor · Strategic Marketing", "OPN4maSV": "AI Inception · AI Automation", "QaqyxM6Q": "Belief · Strategic Marketing", "BqtrxpjV": "Intro Offer: Positioned Name · Strategic Marketing", "RsUIlRLY": "Intro Offer: Naming · Strategic Marketing", "qfuuvKcC": "Speed To Lead · AI Automation", "H8bobrFE": "Final Reckoning · Strategic Marketing", "iSi7sGMF": "Demolish Objections · Strategic Marketing", "KE0PTJka": "Intro Offer: Local Service Filtering · Strategic Marketing", "ahzoaYx8": "The 47 Choices Case · Strategic Marketing", "ftqgtVtq": "Cheat with AI: E-commerce · Strategic Marketing", "kETG9fgX": "Google Business Profile + SEO Walkthrough · Strategic Marketing", "biCkn4qo": "GEO 101 · Strategic Marketing", "tgbi10vb": "SEO, AEO, GEO · AI Automation", "JyW8M2wX": "Anti-Spam Law · Outreach Engine · AI Automation", "xStRR0oy": "Nurture Or Close Rule · Outreach Engine · AI Automation", "VD3XtFoP": "Prototype Rules · AI Automation", "iycsZcQC": "Generalist vs Specialist · AI Automation", "c222SgTu": "Awareness & Sophistication · Strategic Marketing", "CaXfxjW8": "Track Numbers & Max Profit · Strategic Marketing", "MUrZD2O8": "Handling Objections · Strategic Marketing", "zwJyUuIr": "Market Awareness · Strategic Marketing", "SiMKdsr2": "Market Sophistication · Strategic Marketing", "kzmbhxdm": "Objection Handling · Decision Call · AI Automation", "ilfPMKyL": "Objection Prevention · Decision Call · AI Automation", "RPM72U4M": "Decision Call Scorecard · AI Automation", "ev343gwu": "Pure-Call Flow · Decision Call · AI Automation", "uhgWRc4g": "Create The Mechanism · Offer Blueprint · AI Automation", "nYVX3c2i": "Phase 3: Find & Amplify Pain · Strategic Marketing", "TK8v52Wh": "Good Starter Client · Strategic Marketing", "01M02GSQ": "Global AI & Outreach Regulations · AI Automation", "rIteXPSs": "AI Inbound Phone Caller · AI Automation", "RjZ0GTHJ": "Qualification · Decision Call · AI Automation", "yyEb2XrU": "Proposal Discipline · Decision Call · AI Automation", "TBhS34km": "Implementation Plan First · AI Automation", "RKa68Y2a": "How To Get Them To Buy · Strategic Marketing", "M99JxKgy": "Pick Winning Businesses · Strategic Marketing", "IleSxw3m": "Prototype, Not A Full System · AI Automation", "FDoOKmmI": "Webhook Implementation · AI Automation", "01M1A5A5": "How To Sell A Website · AI Automation", "01M1W064": "How To Sell AI Phone Agents · AI Automation", "01M2DHQV": "How To Sell Automated Messaging · AI Automation", "01M1W064P8SNBM25KKR1Y6VGPE": "How To Sell AI Phone Agents · AI Automation", "01M2DHQVBY26B137FTBEAWHT2F": "How To Sell Automated Messaging · AI Automation", "01KZ7X0PW261A379J0J0DAE4C4": "Pricing Calculator · Strategic Marketing", "01KZRKNR8F": "Contract Trap · AI Automation", "KSM5bWrT": "What Is AI? · AI Automation", "NkXbL0T5": "Intro Offer: Add Urgency · Strategic Marketing", "NYO8E9eD": "Outreach #1 Variables · Outreach Engine · AI Automation", "oAsDFGO7": "Value Frame · Decision Call · AI Automation", "fKqscbp8": "Drafting and Review · Strategic Marketing", "O77lZXzD": "Will They Buy? · Strategic Marketing", "tyFjpIeg": "Tailored Emails · AI Automation", "Moik1rgW": "Intro to Webhook · AI Automation", "vi8KIeQK": "Calendly Installation · AI Automation", "thsqO2n9": "Calendly · AI Automation", "A7xKdtVS": "Cal.com Overview · AI Automation", "CS": "Strategic Marketing · reference module", "CS Triage": "Project Triage · Strategic Marketing", "CS Triage §2": "Project Triage, section 2: page conversion · Strategic Marketing", "CS Triage §3": "Project Triage, section 3: closing · Strategic Marketing", "CS Website": "Website Setup Walkthrough · Strategic Marketing", "CS Website E": "Website Setup: conversion structure · Strategic Marketing", "CS Sales L3": "Sales Calls, lesson 3: SPIN · Strategic Marketing", "CS Sales L7": "Sales Calls, lesson 7: objections · Strategic Marketing", "CS Sales L10": "Sales Calls, lesson 10: delivery · Strategic Marketing", "CS Sales L11": "Sales Calls, lesson 11: scaling · Strategic Marketing", "CS FC L4": "Get Your First Client, lesson 4 · Strategic Marketing", "CS Meta/Google/Website": "Setup Walkthroughs: roles · Strategic Marketing", "sales-calls.md L11": "Sales Calls, lesson 11: scaling · Strategic Marketing", "PS": "Profit Systems", "UIW8S9SA": "Pick One Buyer · Offer Blueprint · AI Automation", "fsOHWDD4": "Live Beginner Call #12: Create Curiosity · Strategic Marketing", "zqLg8vtp": "AI Systems · AI Automation", "nbjnnQSi": "Website Code Review · AI Automation", "GsM5Mjkk": "Metadata · AI Automation", "MyrEnYxu": "Live Beginner Call #9: How To Control Human Attention · Strategic Marketing", "OULS5Fpu": "Design Mini Course · Strategic Marketing"};
+window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotional layer gives you nothing to write with.", "H8bobrFE": "Rewriting an ad after one day is panic dressed as strategy.", "D3O2L41m": "If you're the guy that can make a page convert, the world is yours.", "e5bkcnDJ": "A MONEY IN project brings traffic and conversion. A redesign without traffic is not one.", "dwFJ4cP7": "One project type for one business type, run successfully, gets you to mid-six figures.", "O77lZXzD": "The bigger the distance between threshold and level, the easier the sale.", "BqtrxpjV": "Name it with a duration, a topic and a format. 'Free consultation' is not a name.", "CS Website": "The blank canvas is the trap.", "CS Triage §3": "A lead that filled out a form 5 minutes ago is hot. A lead from yesterday is warm at best.", "CS Triage §2": "The ad worked. The page broke the promise.", "CS Triage": "Don't guess. Diagnose.", "CS Sales L3": "You didn't tell them that. They realized it themselves.", "CS Sales L7": "Every objection is a question in disguise.", "CS Sales L10": "Results without presentation are invisible.", "CS Sales L11": "Sales is service. Delivery is reputation. Relationships are revenue.", "CS FC L4": "Never send more than one follow-up.", "CS Meta/Google/Website": "Never their personal account. Never their password.", "JyW8M2wX": "We earn access, not replies. We protect reputation at scale.", "SJ9l98kf": "That is not a pitch. That is a paper trail.", "qfuuvKcC": "AI can do almost a hundred percent of the work. The brain power comes from the implementation plan.", "RKa68Y2a": "Surface first. Meaning second.", "jmTJB6AG": "The first ninety days, you're buying the data.", "SiMKdsr2": "Why is your version better? That is the only question a sophisticated market still asks.", "zwJyUuIr": "Meet them at their level of awareness. Avoid mismatches.", "aLuvVaV9": "They're gonna pay for that budget, not you.", "IcFneFCE": "What we did. What we learned. Next move.", "Bodmxk4H": "Never have them pay you hourly.", "QaqyxM6Q": "None of these things will fix a bad product.", "y7Od6Ha0": "Diagnosis earns the right to propose. Buyers don't fund guesses.", "TBhS34km": "Check the code base, don't code.", "fibPdlDw": "In [timeframe] we go from [before] to [after], measured by [metric].", "y4NFj4Nv": "If it's not written, it will be assumed.", "UlyZHxIs": "You are not really a beginner. You are a rising star, just simply early.", "oriy7qVC": "In a post-truth world, everything else has to be perfect.", "hdeDjMxG": "Your biggest lever is your previous track record.", "KE0PTJka": "Better leads, not more leads.", "01M1W064": "What happens when the phone rings on a Friday night?", "uhgWRc4g": "We do a simple process so that an outcome happens, without the pain. No tool names. No AI.", "FKndB1AL": "Pricing never moves down because of the pressure.", "xcjCJlOG": "Sell the direction, build the destination after.", "HodNXn88": "Money doesn't start at the sales call. Money starts with access.", "01M2DHQV": "An objection named before it has to be raised is just information.", "ormd8kWA": "The auditor flags. The builder fixes. The auditor re-checks.", "UXM1QkBn": "People don't commit to big, they commit to clear.", "ahzoaYx8": "They wanted the decision made for them.", "VD3XtFoP": "No back end, no email systems, no dashboards. Just structure, layout and design logic.", "jIrinAUP": "Testing means do nothing.", "ftqgtVtq": "Buyer, product, channel. Three questions before a single ad.", "kETG9fgX": "A compounding asset.", "biCkn4qo": "What does the platform want?", "tgbi10vb": "SEO makes you discoverable. AEO makes you answer-ready. GEO makes you citation-ready.", "XWobK9US": "You don't build a product. You install a system.", "XJUqWH34": "Proof is best. Proxies are acceptable. Lying is never allowed.", "iSi7sGMF": "Handling is weak. I like to demolish.", "dkgzCY1z": "Does it sound super salesy? Super generated by AI?", "xStRR0oy": "Clarity over comfort. Always.", "M99JxKgy": "Businesses that close fast, are hungry, already work, and have a budget.", "TK8v52Wh": "Easy to market good products. Almost impossible to market bad products.", "yyEb2XrU": "Proposals don't close deals. Decisions close deals.", "Qd21eHXY": "Price the transformation, not the time.", "FDoOKmmI": "Keep the webhook out of the client.", "Moik1rgW": "Not everyone likes to use an email app directly from a website.", "rRE438X3": "Buyers do not buy effort. They buy relief, certainty, a result.", "UIW8S9SA": "A buyer is a person inside the business who has three powers.", "X6bW5BcZ": "Long offers are earned. Short offers is what gets you in the door.", "HK7J3lxd": "Don't try and reinvent the wheel.", "RPM72U4M": "Did I capture it right?", "ev343gwu": "If you don't control the first 60 seconds, you spend the next 30 minutes trying to get it back.", "kpOkVpSC": "You're not selling AI. You're selling relief from a specific pain.", "B7qro138": "Sellers who can quantify don't convince, they reveal.", "n69uvLa0": "Start with the businesses ranking in the top 3 of Google Maps.", "HtOZxJJZ": "They don't say we need AI. They say we need a better website.", "MT1mRaWD": "Fully booked and turning people away means the price is too low.", "gRINE67S": "Confirm, clarify, and remind before they have a reason to cancel.", "e6OEMSgt": "Build the follow-up before buying more ads.", "I8Lbr9v6": "Negative reviews are a gold mine.", "XRBKfcUR": "Trigger. Search. Questions. Decide.", "Fmh06z0L": "No guessing. No winging it. Engineer the experience.", "reNTvFS0": "We run cadence, not emotion.", "a0GjG6td": "You can't say 'the AI did it'. Your company deployed it.", "01M1A5A5": "Price after scope.", "jSy62WVo": "The payout arrives seven to fourteen days after the first payment.", "CaXfxjW8": "Don't interpret anything under fifty page views.", "kzmbhxdm": "Never answer an unclear objection.", "01M0YYWE": "Eighty percent thinking and plan, twenty percent code.", "noaZRG23": "Code written is not code deployed.", "dFxpd4DJ": "A model that's already been downloaded can't be blocked by any government.", "SLN0hHMw": "Traffic to the homepage kills conversion.", "RjZ0GTHJ": "Priority is not what they say. Priority is what they do.", "ilfPMKyL": "You removed the soil they grow in.", "FgQyJrmB": "Which of those do you want to do?", "AbonXM16": "Do you know a business owner who'd like some free marketing help?", "x4IuPyAu": "You're in the people business.", "01KZ7WTX": "An objection is just a threshold that came up short.", "c222SgTu": "Awareness is one customer. Sophistication is the whole market.", "iycsZcQC": "Generalists struggle. Specialists get paid.", "NkXbL0T5": "Only 12 inspection slots left this week beats limited time only.", "CS": "Study the material. Do the work. Win.", "MyrEnYxu": "The brain is looking at how much energy it's going to put in. If it's too much, it cuts ties and runs.", "OULS5Fpu": "The more space there is around something, the more emphasis that is drawn to that.", "fsOHWDD4": "BIG LETTERS DON'T INSPIRE CURIOSITY \u2014 they DRAW ATTENTION.", "zqLg8vtp": "In fast markets, talent doesn't win. Consistency wins.", "GsM5Mjkk": "Now go build, publish, clean and sell."};
+(function(){
+  var M=window.RC_KIMLIK||{}, Q=window.RC_SOZ||{}, acik=null;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function bul(T,id){ return T[id]||T[id.split(/\s/)[0]]||(id.indexOf("CS")===0?T.CS:null); }
+  function balon(el){ var b=el.querySelector(".k-balon"); if(!b){ b=document.createElement("span"); b.className="k-balon"; b.setAttribute("role","tooltip"); el.appendChild(b);} return b; }
+  function yerlestir(el,b){ b.classList.remove("alt"); var r=el.getBoundingClientRect(); var vw=window.innerWidth; var w=Math.min(300, vw-24); b.style.width=w+"px"; b.style.maxWidth=w+"px"; var abs=Math.min(Math.max(r.left,12), vw-12-w); b.style.left=(abs-r.left)+"px"; b.style.right="auto"; if(r.top<130) b.classList.add("alt"); }
+  function goster(el,sv){ var id=el.getAttribute("data-id"), a=bul(M,id); if(!a) return; var b=balon(el); var s=bul(Q,id);
+    b.innerHTML='<b>'+esc(a)+'</b>'+((sv>=2&&s)?'<i>\u201c'+esc(s)+'\u201d</i>':(s?'<u>'+(document.documentElement.lang==="en"?"tap again for the professor\u2019s own instruction":"bir daha dokun: profesörün kendi talimatı")+'</u>':''));
+    yerlestir(el,b); el.classList.add("acik"); el.classList.toggle("soz",sv>=2); el.setAttribute("data-seviye",String(sv)); }
+  function kapat(el){ if(!el) return; el.classList.remove("acik","soz"); el.removeAttribute("data-seviye"); el.removeAttribute("data-kilit"); if(acik===el) acik=null; }
+  document.querySelectorAll("code.k").forEach(function(el){
+    var id=(el.textContent||"").trim(); if(!bul(M,id)) return;
+    el.setAttribute("data-id",id); el.setAttribute("tabindex","0"); el.setAttribute("role","button"); el.setAttribute("aria-label",bul(M,id)); el.setAttribute("aria-haspopup","true");
+    el.addEventListener("mouseenter",function(){ if(!el.getAttribute("data-kilit")) goster(el,1); });
+    el.addEventListener("mouseleave",function(){ if(!el.getAttribute("data-kilit")) kapat(el); });
+    el.addEventListener("click",function(e){ e.stopPropagation(); e.preventDefault();
+      var kilit=el.getAttribute("data-kilit")==="1", sv=+el.getAttribute("data-seviye")||0;
+      if(acik&&acik!==el) kapat(acik);
+      if(!kilit){ goster(el,1); el.setAttribute("data-kilit","1"); acik=el; }
+      else if(sv<2){ goster(el,2); }
+      else { kapat(el); } });
+    el.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); el.click(); } else if(e.key==="Escape"){ kapat(el); } });
+  });
+  document.addEventListener("click",function(){ if(acik) kapat(acik); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&acik) kapat(acik); });
+  window.addEventListener("resize",function(){ if(acik) yerlestir(acik,balon(acik)); });
+})();
+
+</script>
 </body>
 </html>
