@@ -9,7 +9,7 @@ import os as _os
 _OLCUM_KOK=pathlib.Path(_os.environ.get("RECLA_OLCUM_KOK", pathlib.Path.home()/"Documents"/"$"))
 CSS=(BASE/"ortak.css").read_text(encoding="utf-8").replace("opacity:.001","opacity:.4")
 KIM=(BASE/"kimlikler3.js").read_text(encoding="utf-8")
-CANLI=(BASE/"canli2.js").read_text(encoding="utf-8")
+CANLI=(BASE/"canli2.js").read_text(encoding="utf-8")   # @@KART@@ yer tutucusu kuyruk()'ta olcum()'dan doldurulur
 HAREKET=(BASE/"hareket.js").read_text(encoding="utf-8")     # görsel katman Faz 1: giriş · şema · sayaç · reveal
 KUTU_CSS=(BASE/"kutu.css").read_text(encoding="utf-8")      # yalnız kutunun BASILDIĞI sayfaya eklenir (ölü CSS yok)
 KUTU_JS=(BASE/"kutu.js").read_text(encoding="utf-8")        # canlı teşhis kutusu; F5 sözleşmesi (/api/isletme)
@@ -223,8 +223,8 @@ def sema(m):
       + yazi(4, "Müşteri", "Customer", "geri döner", "comes back")
       + "</svg>"
       + '<p class="sema-alt">' + m.s(
-          "Soldaki çizgi tekrarı, sağdaki ölçümü organized'a geri götürür; ikisi de her ay yeniden koşar.",
-          "The line on the left carries the repeat back to organized, the one on the right carries the measurement; both run again every month.")
+          "Üç robot sırayla çalışır: bulan, kuran, arayan; teşhis hepsinin önünde gelir. Soldaki çizgi tekrarı, sağdaki ölçümü geri götürür.",
+          "Three robots work in sequence: the finder, the builder, the caller; the diagnosis comes before all of them. The line on the left carries the repeat back, the one on the right the measurement.")
         + " " + k("XWobK9US", "IcFneFCE") + "</p>")
 
 def kosu_seridi(m, bolum=True):
@@ -474,7 +474,7 @@ def kafa(title,desc,ek_css="",kutu=False):
       '<style>\n'+CSS+EK_CSS+(KUTU_CSS if kutu else "")+ek_css+'</style>\n')
 def kuyruk(m,ek_js="",canli=True,kutu=False):
     # hareket.js en sonda: DOM hazır, ve JS düşerse sayfa yine tam görünür (fail-safe CSS'te değil, gizleme `html.js` altında)
-    return ('<script>\n'+KIM+'\n</script>\n'+(('<script>\n'+CANLI+'\n</script>\n') if canli else '')+'<script>\n'+TOGGLE.replace("__TR__",json.dumps(m.tr,ensure_ascii=False)).replace("__EN__",json.dumps(m.en,ensure_ascii=False))+'\n</script>\n'+('<script>\n'+ek_js+'\n</script>\n' if ek_js else '')+(('<script>\n'+KUTU_JS+'\n</script>\n') if kutu else '')+'<script>\n'+HAREKET+'\n</script>\n')
+    return ('<script>\n'+KIM+'\n</script>\n'+(('<script>\n'+CANLI.replace('@@KART@@', str(OLCUM['kart']))+'\n</script>\n') if canli else '')+'<script>\n'+TOGGLE.replace("__TR__",json.dumps(m.tr,ensure_ascii=False)).replace("__EN__",json.dumps(m.en,ensure_ascii=False))+'\n</script>\n'+('<script>\n'+ek_js+'\n</script>\n' if ek_js else '')+(('<script>\n'+KUTU_JS+'\n</script>\n') if kutu else '')+'<script>\n'+HAREKET+'\n</script>\n')
 def yaz(html,ad):
     out=pathlib.Path(_os.environ.get("RECLA_ARTIFACT", _OLCUM_KOK/"Bilinc"/"recla"))/ad
     eski=out.parent/"_eski"; eski.mkdir(parents=True, exist_ok=True)
