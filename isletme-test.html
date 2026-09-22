@@ -75,9 +75,11 @@
   }
   function bas(t, o) {
     var h = '';
+    // Sektör ve hat bir OKUMA, yani iddia: ders kimliği taşımak zorunda (magician satır 5).
+    // İkisi de `is_tipi` bloğunda ve kimliği sunucu basıyor (dwFJ4cP7: bir iş tipi, bir proje tipi).
     h += '<section><h2>' + esc(t.isletme) + ' · ' + esc(t.sehir) + '</h2>'
-       + '<table><tr><td>Sektör</td><td>' + esc(t.sektor) + '</td></tr>'
-       + '<tr><td>Hat</td><td>' + esc(t.hat) + '</td></tr></table></section>';
+       + '<div class="satir"><strong>İş tipi.</strong> ' + esc(t.is_tipi.sektor)
+       + ' · hat: ' + esc(t.is_tipi.hat) + ders(t.is_tipi.ders) + '</div></section>';
     h += '<section><h2>Müşteri nerede</h2>'
        + satir('Farkındalık ' + t.farkindalik.seviye + ' · ' + t.farkindalik.ad + '.', t.farkindalik.neden, t.farkindalik.ders)
        + satir('Sofistikasyon ' + t.sofistikasyon.asama + ' · ' + t.sofistikasyon.ad + '.', t.sofistikasyon.neden, t.sofistikasyon.ders)
@@ -87,6 +89,8 @@
       h += satir(g.ad + ' ' + g.baslangic + ' → ' + g.cita + (g.en_kisa ? ' (en kısa kalan)' : '') + '.',
                  g.neden + ' Hamle: ' + g.hamle, g.ders);
     });
+    // Çıtanın neden 40 olduğu da bir iddia: gerekçesi ve kimliği sunucudan geliyor.
+    h += satir('Çıta neden 40.', t.cita_gerekce.metin, t.cita_gerekce.ders);
     h += '</section>';
     h += '<section><h2>İlk proje</h2>'
        + satir(t.proje.ad + '.', t.proje.neden, t.proje.ders)
@@ -98,8 +102,11 @@
        + satir(t.paket.ad + ' · ' + t.paket.ucret + '.', 'Sonrası: ' + t.paket.sonrasi, t.paket.ders);
     t.uyarilar.forEach(function (u) { h += satir('Uyarı.', u.metin, u.ders); });
     h += '</section>';
-    if (o) h += '<div class="olcu">Ölçüm: ' + esc(o.model || '?') + ' · '
-              + Math.round((o.sure_ms || 0) / 100) / 10 + ' sn</div>';
+    // Bu satır bir İDDİA DEĞİL, bu çağrının ölçüsü; o yüzden ders kimliği taşımaz ve
+    // ölçü olduğu açıkça yazar (magician satır 5: kimliksiz cümle kalmasın diye etiketli).
+    if (o) h += '<div class="olcu">Ölçü (iddia değil, bu çağrının kendi sayısı): '
+              + esc(o.model || '?') + ' · ' + Math.round((o.sure_ms || 0) / 100) / 10
+              + ' sn</div>';
     cikti.innerHTML = h;
   }
   f.addEventListener('submit', function (e) {

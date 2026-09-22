@@ -18,9 +18,21 @@
 // (200/gün · IP başına 3/gün) orada, akışın kalıcı sayacında; buradaki sınır
 // yalnız ani sel içindir (Vercel örneği başına bellekte, en iyi çaba).
 //
-// Ortam değişkenleri: yeni env GEREKMEZ.
-//   N8N_ISLETME_WEBHOOK_URL   (opsiyonel) varsayılan aşağıda
+// Ortam değişkenleri: YENİ env GEREKMEZ, ama sıfır env ile de çalışmaz.
+//   N8N_ISLETME_WEBHOOK_URL   (opsiyonel) yoksa VARSAYILAN_WEBHOOK kullanılır → adres
+//                             gerçekten kodda, Vercel'e yazılması gerekmiyor
 //   ISLETME_WEBHOOK_SECRET    (opsiyonel) yoksa TESHIS_WEBHOOK_SECRET kullanılır
+//
+// ⚠️ Paylaşılan anahtar ŞART ve bilerek şart: n8n webhook'u Header Auth ile korunuyor.
+// Anahtarsız çalışan bir sürüm, herkesin Recla'nın Claude bütçesini harcayabildiği bir
+// uç demek olurdu. Bu yüzden anahtar yoksa uç 200 dönmez, 500 `config` döner.
+//   · Production: `TESHIS_WEBHOOK_SECRET` TANIMLI (ölçüldü 22 Eyl 17:4x, `vercel env ls`:
+//     "TESHIS_WEBHOOK_SECRET · Encrypted · Production"). Aynı değer n8n'de
+//     `Recla Teşhis Webhook Header Auth` credential'ında; bu akışın webhook düğümü de
+//     AYNI credential'ı kullanıyor. `api/teshis.js` de aynı değişkeni okuyor ve
+//     üretimde n8n kapısını geçtiği ölçüldü (01-DURUM 22 Eyl: "kapı OK").
+//   · Preview: değişken BİLEREK boş (önizlemeden gerçek çağrı düşmesin) → 500 `config`.
+//     Bu bir arıza değil, `api/teshis.js` ile aynı davranış.
 // Sır politikası: bu dosyada hiçbir anahtar DEĞERİ yok, yalnız adları geçer.
 // =============================================================================
 
@@ -109,8 +121,8 @@ function govdeyiOku(req) {
 function teshisMi(js) {
   if (!js || js.ok !== true || !js.teshis || typeof js.teshis !== 'object') return false;
   const t = js.teshis;
-  return typeof t.sektor === 'string'
-    && !!t.farkindalik && !!t.sofistikasyon
+  return !!t.is_tipi && typeof t.is_tipi.sektor === 'string'
+    && !!t.farkindalik && !!t.sofistikasyon && !!t.cita_gerekce
     && Array.isArray(t.gostergeler) && t.gostergeler.length === 3
     && !!t.proje && !!t.teklif_15sn && !!t.paket
     && Array.isArray(t.uyarilar) && t.uyarilar.length === 2;

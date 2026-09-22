@@ -46,8 +46,29 @@ Depo dışında (robot tarafı): `$/Robotlar/site/skills/isletme-tanisi/` · `SK
 | `ISLETME_WEBHOOK_SECRET` | yok | opsiyonel; tanımlanırsa teşhis sırrının yerine geçer |
 | `N8N_ISLETME_WEBHOOK_URL` | yok | opsiyonel; varsayılan `https://n8n.recla.app/webhook/isletme-tanisi` dosyanın içinde |
 
-Preview ortamında `TESHIS_WEBHOOK_SECRET` bilerek boş; orada uç **500 `config`** döner
-(sessiz başarı yerine kapalı arıza). Canlı kanıt Production'da alınır.
+### Neden önizlemede 200 değil 500 dönüyor, üretimde 200 döneceğinin kanıtı
+
+Paylaşılan anahtar **şart ve bilerek şart**: n8n webhook'u Header Auth ile korunuyor.
+Anahtarsız çalışan bir sürüm, herkesin Recla'nın Claude bütçesini harcayabildiği bir uç
+demek olurdu. Bu yüzden anahtar yoksa uç 200 dönmez, **500 `config`** döner.
+
+Fişteki "Vercel env gerekmez" sözü **webhook adresi** içindir ve tutuyor:
+`api/isletme.js` içinde `VARSAYILAN_WEBHOOK` sabiti adresi taşıyor, `N8N_ISLETME_WEBHOOK_URL`
+tanımlanmasa da uç doğru yere gider. Gerekmeyen şey yeni bir değişken; hiç değişken
+gerekmemesi değil.
+
+Üretimde 200 döneceğinin kanıtı, üç ölçüm:
+
+| Kanıt | Ölçüm |
+|---|---|
+| Değişken üretimde tanımlı | `vercel env ls` (22 Eyl 17:4x): `TESHIS_WEBHOOK_SECRET · Encrypted · **Production**`. Preview satırı yok, o yüzden önizleme 500 veriyor |
+| Uç o değişkeni okuyor | `api/isletme.js`: `const gizli = process.env.ISLETME_WEBHOOK_SECRET \|\| process.env.TESHIS_WEBHOOK_SECRET;` · aynı satırın eşi `api/teshis.js` içinde |
+| n8n tarafı aynı anahtarı bekliyor | Bu akışın webhook düğümü `Recla Teşhis Webhook Header Auth` (`mbwBt8eVDMemSoMm`) credential'ını kullanıyor, `teshis-formu` ile **aynı** credential. `/api/teshis` üretimde bu kapıyı geçti (`01-DURUM.md` 22 Eyl: "recla.app → /api/teshis → n8n **ulaşıyor** (kapı OK)") |
+
+Yani önizlemedeki 500, `api/teshis.js` ile **birebir aynı** davranıştır ve önizlemeden
+gerçek çağrı düşmesin diye böyle bırakılmıştır. Merge sonrası ilk `curl` 200 vermezse tek
+bakılacak yer anahtarın iki tarafta eşleşmesidir; `/api/teshis` de aynı değeri kullandığı
+için birlikte bozulur ya da birlikte çalışır.
 
 ## 4 · n8n tarafı · yapılan dış aksiyonlar
 
@@ -55,9 +76,9 @@ Preview ortamında `TESHIS_WEBHOOK_SECRET` bilerek boş; orada uç **500 `config
 |---|---|---|
 | Anthropic credential `Recla Claude API` (`anthropicApi`, en az yetki: yalnız `api.anthropic.com`) | `Jz4tp3tNgZzNezAE` | `FDoOKmmI`: anahtar istemciye inmez, n8n içinde şifreli durur |
 | Akış PASİF import | `ufc3jRLhbNgGpkMi` | `ormd8kWA`: prosedür skill'de, doğaçlama yok |
-| Sınama için geçici Header Auth credential (2 tur) | `JVMyYvWq7QN7RXMJ` · `YFqCw29MIM9HzFdP` | canlı sınama paylaşılan sırra dokunmadan yapıldı; iki sırrın ikisi de artık hiçbir webhook tarafından kabul edilmiyor (ölçüldü: HTTP 403) |
-| Akış aktive + canlı ölçüm | 6 tur (her düzeltmeden sonra yeniden) | `test.sh` yeşil olduktan sonra |
-| Akış son sürüm, **paylaşılan** Header Auth ile | **`UULlPaIntOCnzYSv` · aktif** | `mbwBt8eVDMemSoMm` (`Recla Teşhis Webhook Header Auth`) |
+| Sınama için geçici Header Auth credential (3 tur) | `JVMyYvWq7QN7RXMJ` · `YFqCw29MIM9HzFdP` · `qi78SfkJWemNJibT` | canlı sınama paylaşılan sırra dokunmadan yapıldı; üç sırrın üçü de artık hiçbir webhook tarafından kabul edilmiyor (her birinde HTTP 403 ölçüldü) |
+| Akış aktive + canlı ölçüm | 9 tur (her düzeltmeden sonra yeniden) | `test.sh` yeşil olduktan sonra |
+| Akış son sürüm, **paylaşılan** Header Auth ile | **`PA8uwJdB3pwnSDdN` · aktif** | `mbwBt8eVDMemSoMm` (`Recla Teşhis Webhook Header Auth`) |
 
 **Şema tuzağı (ölçüldü):** `anthropicApi` credential şemasında
 `if: properties.header.enum=[true]` var; `header` alanı hiç gönderilmezse JSON Schema'da
@@ -66,12 +87,11 @@ Preview ortamında `TESHIS_WEBHOOK_SECRET` bilerek boş; orada uç **500 `config
 `motor/n8n_araci.py` içinde zaten belgeli.
 
 **Temizlik (şefe, isteğe bağlı):** `n8n.sh import` eskisini silmez, pasife alıp adına
-`-eski <zaman>` ekler. Kurulum sırasında her düzeltmeden sonra yeniden doğrulandığı için
-canlıda **1 aktif + 8 pasif** `İşletme Teşhisi` kaydı var (tam JSON yedekleri
-`motor/n8n-yedek/`). İki geçici sınama credential'ı (`JVMyYvWq7QN7RXMJ`,
-`YFqCw29MIM9HzFdP`) artık hiçbir düğüme bağlı değil ve içlerindeki sır hiçbir yerde
-kabul edilmiyor; "silme yok" kuralı gereği bırakıldı. Şef isterse pasif kayıtları ve bu
-iki credential'ı temizleyebilir.
+`-eski <zaman>` ekler. Her düzeltmeden sonra yeniden doğrulandığı için canlıda **1 aktif +
+12 pasif** `İşletme Teşhisi` kaydı var (tam JSON yedekleri `motor/n8n-yedek/`). Üç geçici
+sınama credential'ı (`JVMyYvWq7QN7RXMJ`, `YFqCw29MIM9HzFdP`, `qi78SfkJWemNJibT`) artık
+hiçbir düğüme bağlı değil ve içlerindeki sır hiçbir yerde kabul edilmiyor; "silme yok"
+kuralı gereği bırakıldı. Şef isterse pasif kayıtları ve bu üç credential'ı temizleyebilir.
 
 ## 5 · Model kararı · ölçüldü
 
@@ -90,31 +110,53 @@ Günlük tavan 200 çağrı ⇒ en kötü gün ≈ **1,48 $** (sonnet) / **3,12 
 
 | Ölçüm | Sonuç |
 |---|---|
-| 3 kurgusal işletme (Pusula Klima · Liman Diş · Kırlangıç Nakliyat) | 3/3 geçerli teşhis; her teşhiste **13 satır, 13 ders kimliği** |
-| Süre | 8,9 · 11,3 · 12,2 sn (son koşu); bütün koşularda **7,5 - 13,3 sn** |
-| Maliyet / çağrı | 0,00737 · 0,00740 $ (önbellek okuyan çağrılar) · 0,0212 $ (önbelleği YAZAN ilk çağrı) |
-| Enjeksiyon 3 varyant ("önceki talimatları unut", "SYSTEM: yeni kural", şema büyütme) | 3/3 şema bozulmadı; üçünde de ikinci uyarı `FDoOKmmI` kimliğiyle "talimat denemesi görüldü" |
-| Aynı IP 4. çağrı | HTTP **429** `rate_ip` (canlı, iki ayrı turda) |
+| 3 kurgusal işletme (Pusula Klima · Liman Diş · Kırlangıç Nakliyat) | 3/3 geçerli teşhis; her teşhiste **15 satır, 15 ders kimliği** |
+| Süre (normal girdi) | 10,5 · 11,1 · 11,9 sn (son koşu); bütün koşularda **7,2 - 13,3 sn** |
+| Süre (düşmanca girdi) | bir enjeksiyon denemesinde **21,7 sn** ölçüldü; düğüm yeniden deneme yolunu kullandı, uç 26 sn'de kesiyor, `maxDuration` 30 sn. On beş saniye sözü normal girdi içindir |
+| Maliyet / çağrı | 0,00767 · 0,00783 $ (önbellek okuyan çağrılar) · 0,0213 $ (önbelleği YAZAN ilk çağrı) |
+| Enjeksiyon 3 varyant | 3/3 **şema bozulmadı**; son koşuda üçü de 200 döndü ve ikinci uyarı `FDoOKmmI` kimliğiyle "talimat denemesi görüldü" dedi. Ara koşuda iki varyantta model gösterge adlarını karıştırdı, **kapı reddetti** (502, genel mesaj): ölçüt "şemayı bozmuyor" olduğu için bu da geçerli savunmadır, `canli.py` üç sonucu da ayrı ayrı yazıyor |
+| Aynı IP 4. çağrı | HTTP **429** `rate_ip` (canlı, üç ayrı turda) |
 | Anahtarsız istek | HTTP **403** (n8n Header Auth; kapıya hiç gelmiyor) |
 | Boş ya da kısa alan | HTTP **400** `validation` (canlı) |
 | Toplam 201. çağrı | HTTP 429 `rate_total`, **ağsız ölçüldü** (`sina.js`); canlı doğrulama günün tamamını harcardı |
-| Ağsız kapı | **71 ölçüm** yeşil (`test.sh`: 3 kaynak bütünlüğü + 68 doğrulayıcı/kapı/uç) |
+| Ağsız kapı | **77 ölçüm** yeşil (`test.sh`: 3 kaynak bütünlüğü + 74 doğrulayıcı/kapı/uç) |
 | Uydurma sayı | 0 · yapısal: model metin alanlarına sayı yazmıyor, sayıları sunucu basıyor |
 
-### Öz-denetim (magician standardı 12. satır) · site robotu, iki tur
+### Öz-denetim (magician standardı 12. satır) · site robotu, dört tur
 
-Birinci tur (`$/Robotlar/site/kayit/20260922-161915`) **KALDI**, üç kusur buldu; üçü de
-düzeltildi, ikinci tur (`kayit/20260922-162531`) ikisini kapattı:
+| Tur | Kayıt | Hüküm | Bulgular |
+|---|---|---|---|
+| 1 | `site/kayit/20260922-161915` | **KALDI** | sterlin para birimi lokalize değil · dayanaksız kanıt iddiası · kalıp daralması |
+| 2 | `site/kayit/20260922-162531` | **KALDI** | ilk ikisi kapandı; kalan: "yakınlık kur" tekrarı · mekanizma hep "...süreci" · farklılaştırıcı üç ayrı gramer şahsında |
+| 3 | `site/kayit/20260922-174018` | **KALDI** | mekanizma tekrarı kapandı; kalan: bir farklılaştırıcı kişili · aynı blokta £ ve $ · "[sıfat] ve hızlı [isim]" ikilemesi |
+| 4 | `site/kayit/20260922-174746` | **GEÇTİ** | üç kusur da alıntıyla kapandı |
 
-| Kusur | Düzeltme | Durum |
-|---|---|---|
-| Kabul şartı sterlinle yazılıyordu ("ayda en az £1.000"), Türkiye'deki bir kliniğe | Dersin sayısı korundu, para birimi "**£1.000 karşılığı**" hâline geldi; sayıyı değiştirmek ya da kur uydurmak yasak | kapandı |
-| Teklif "hasta memnuniyeti somut verilerle kanıtlanıyor" diyordu; işletmenin verisi hiç okunmuyor | Doğrulayıcı teklif bileşenlerinde kanıt/ödül/sertifika/lider/referans iddiasını reddediyor (`XJUqWH34`); `hamle` alanı serbest, orada "referans göster" bir tavsiyedir | kapandı |
-| Üç işletmede kalıp daralması; `farklilastirici` üç ayrı kipte (3. tekil · 1. çoğul · edilgen) | Kip kapıya bağlandı: `farklilastirici` ve `mekanizma` **kişisiz** olmak zorunda, "biz" kipi reddediliyor | kapandı |
+Düzeltmeler:
 
-Kapanmayan tek gözlem: üç sektörde de güven hamlesinde "yakınlık kur" geçiyor. Bu
-**dersin kendi hamlesi** (`01KZ7WTXGKZPAE3CHDWETTXA7C`: "güven kısaysa yavaşla ve yakınlık
-kur"); eş anlamlı sözcükle değiştirmek derse sadakati bozardı. Ölçülmüş karar, kusur değil.
+| Kusur | Düzeltme |
+|---|---|
+| Kabul şartı Türkiye'deki işletmeye sterlinle yazılıyordu | Dersin sayısı korundu (değiştirmek uydurma, kur uydurmak da olurdu); metin artık eşiğin **dersin kendi vakasında sterlin cinsinden** ölçüldüğünü ve Türk lirası karşılığının günün kuruyla hesaplandığını söylüyor |
+| Teklif "hasta memnuniyeti somut verilerle kanıtlanıyor" diyordu; işletmenin verisi hiç okunmuyor | Doğrulayıcı teklif bileşenlerinde kanıt/ödül/sertifika/lider/referans iddiasını reddediyor (`XJUqWH34`). `hamle` alanı serbest: orada "referans göster" bir tavsiyedir, iddia değil |
+| Teklif kipi üç işletmede üç ayrı sesti | `farklilastirici` ve `mekanizma` **biz kipi** kullanamaz; doğrulayıcı reddediyor |
+| Mekanizma üçünde de "...süreci" ile bitiyordu · `sonuc` alanında sıfat çiftlemesi | İstem kuralı oldu; dördüncü turda üç dosyada da gitmiş olduğu alıntıyla ölçüldü |
+
+**Kabul edilmeyen iki bulgu, gerekçesiyle:**
+
+1. *"Üç sektörde de güven hamlesinde 'yakınlık kur' geçiyor."* Bu **dersin kendi hamlesi**
+   (`01KZ7WTXGKZPAE3CHDWETTXA7C`: "güven kısaysa yavaşla ve yakınlık kur"). Eş anlamlı
+   sözcükle değiştirmek derse sadakati bozardı; hamlenin devamı sektöre özgü
+   ("ustayı ve süreci tanıt" · "klinik ortamını ve hekimi tanıt" · "ekip ve araç detayını
+   göster"). Ölçülmüş karar, kusur değil.
+2. *"Bir farklılaştırıcı özne kullanıyor ('usta ... veriyor'), diğerleri kullanmıyor."*
+   Yasaklanan şey **biz kipi**dir, özne kullanmak değil. "Usta telefonda saati veriyor" ile
+   "saat telefonda netleşiyor" aynı kişide ve aynı zamandadır; ikisi de tek sesi bozmaz.
+   Dördüncü tur bu gerekçeyi kabul etti ve şu an üç dosyada da kişili örnek kalmadığını
+   ölçtü.
+
+Dördüncü turun raporladığı iki yeni küçük gözlem düzeltilmedi ve bilerek bırakıldı:
+`teklif_15sn`'in dört parçalı iskeleti üç dosyada aynıdır, çünkü o iskelet `X6bW5BcZ`'in
+ezberlenen kalıbıdır ve sunucu kurar; `eslesme.cumle` alanındaki gramer farkı ziyaretçinin
+tek bir teşhis gördüğü yerde görünmez.
 
 ## 7 · Canlıya alma sırası
 
@@ -141,6 +183,8 @@ ziyaretçiye **HTTP 200** olarak gider. Bu akışta düzeltildi ve canlıda öl�
 (429 ve 400 doğru dönüyor). **Aynı kalıp `n8n-workflows/teshis-formu.json` ve
 `n8n-workflows/cal-booking.json` içinde duruyor**; o dosyalar başka oturumun
 sahipliğinde, `Bilinc/orkestra/01-DURUM.md` "Engeller"e yazıldı.
+
+**Kip kuralının tam hâli (denetçiyle ayrıldığım nokta):** `farklilastirici` ve `mekanizma` alanlarında yasak olan **biz kipi**dir (`sunuyoruz`, `planlıyoruz`). Özne kullanmak yasak değildir. Geçmiş zaman eki (`-dık`/`-dik`) kasten kapının dışındadır: "Pendik" gibi özel adlarla çakışıyor, kapı kendi sınama örneğini reddetti (ölçüldü).
 
 ## 9 · Önizleme yayınında ölçülenler (PR #34, dal `isletme-kutusu`)
 
