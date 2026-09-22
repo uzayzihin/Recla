@@ -5,15 +5,17 @@ def secim(kon): return 'mailto:'+MAIL+'?subject='+kon.replace(" ","%20")
 def yatirimci():
     m=Metin(); S=m.s
     def R(tr,en,olcum=False): return rozet(m,tr,en,olcum)
-    h=kafa("Recla Yatırımcı Sayfası","Teknopark İstanbul ve ASKON için Recla: on beş saniye, dert ve pazar sayıları, mekanizma, değer, dürüst kanıt, itirazlar, karar yolu ve üç seçenek; her cümlenin yanında dersi.")
-    b=[dil_ui(),'<main class="sayfa">',ust(m)]
-    b.append('<section class="hero"><h1 class="giris">'+S("Üye işletmelerinize müşteri getiren üç robot. Her adımı bir dersten.","Three robots that bring customers to your member businesses. Every step comes from a lesson.")+' '+k("e5bkcnDJ","SJ9l98kf","rRE438X3","UIW8S9SA")+'</h1>'
-      '<div class="onbes giris">'
+    h=kafa("Recla Yatırımcı Sayfası","Teknopark İstanbul ve ASKON için Recla: on beş saniye, dert ve pazar sayıları, mekanizma, değer, dürüst kanıt, itirazlar, karar yolu ve üç seçenek; her cümlenin yanında dersi.",kutu=True)
+    b=[JS_ISARET,dil_ui(),'<main class="sayfa">',ust(m)]
+    b.append('<section class="hero hero-y"><div class="hero-sol"><h1 data-giris="1">'+S("Üye işletmelerinize müşteri getiren üç robot. Her adımı bir dersten.","Three robots that bring customers to your member businesses. Every step comes from a lesson.")+' '+k("e5bkcnDJ","SJ9l98kf","rRE438X3","UIW8S9SA")+'</h1>'
+      '<div class="onbes" data-giris="2">'
       '<div class="p"><span>'+S("Sonuç","Outcome")+'</span><p>'+S("Üye işletmelerinize, reklam bütçesini büyütmeden, ölçülebilir müşteri kazandırıyoruz.","We bring your member businesses measurable customers, without growing their ad budgets.")+' '+k("X6bW5BcZ","jmTJB6AG")+'</p></div>'
       '<div class="p"><span>'+S("Mekanizma","Mechanism")+'</span><p>'+S("Bunu Reader Claude yapıyor: teşhis eder, sayfayı ve reklamı ayarlar, müşteri bulup kapatır.","Reader Claude does it: diagnoses, tunes the page and the ad, finds the customer and closes.")+' '+k("uhgWRc4g","rRE438X3")+'</p></div>'
       '<div class="p"><span>'+S("Neden işe yarıyor","Why it works")+'</span><p>'+S("Çünkü her adım bir dersten geliyor, tahminden değil.","Because every step comes from a lesson, not a guess.")+' '+k("SJ9l98kf","HK7J3lxd","X6bW5BcZ")+'</p></div>'
       '<div class="p"><span>'+S("Sonraki adım","Next step")+'</span><p>'+S("Üyelerinizden üçüne on beş dakikalık teşhis.","A fifteen-minute diagnosis for three of your members.")+' '+k("UXM1QkBn","X6bW5BcZ")+'</p></div></div>'
-      '<p class="gundem giris">'+S("Bu sayfa iki buçuk dakika. Sonunda üç seçenekten birini seçeceksiniz ve bir isim vereceksiniz.","This page takes two and a half minutes. At the end you'll pick one of three options and give one name.")+' '+k("RPM72U4M","ev343gwu")+'</p>'+legend(m)+'</section>')
+      '<p class="gundem" data-giris="3">'+S("Bu sayfa iki buçuk dakika. Sonunda üç seçenekten birini seçeceksiniz ve bir isim vereceksiniz.","This page takes two and a half minutes. At the end you'll pick one of three options and give one name.")+' '+k("RPM72U4M","ev343gwu")+'</p>'+legend(m)+'</div>'
+      '<div class="hero-sag" data-giris="4">'+sema(m)+kosu_seridi(m,bolum=False)[0]+'</div>'
+      '</section>')
     b.append('<section class="bolum"><h2 class="gozetim">'+S("Dert","The problem")+'</h2>'
       '<p class="gorunen">'+S("Bir işletme sahibi ayda kaç müşteriyi kaçırdığını bilmiyor.","A business owner doesn't know how many customers slip away each month.")+' '+k("kpOkVpSC","B7qro138")+'</p>'
       '<p class="gorunen">'+S("Reklam veriyor, sayfa dönüştürmüyor; arama geliyor, geç dönülüyor.","They run ads, the page doesn't convert; calls come in, the callback is late.")+' '+k("CS Triage §2","CS Triage §3")+'</p>'

@@ -21,7 +21,7 @@ FORM_CSS = """
 :root[data-theme="dark"]{--kotu:#F28B82}
 """
 def teshis_formu(m,S,cta_tr,cta_en,takvim=""):
-    return ('<form class="form teshis giris" id="teshis-formu" data-teshis novalidate>'
+    return ('<form class="form teshis" data-giris="5" id="teshis-formu" data-teshis novalidate>'
       '<label for="t-ad">'+S("Adın","Your name")+'</label><input id="t-ad" name="ad" type="text" required autocomplete="name" maxlength="80" enterkeyhint="next">'
       '<label for="t-tel">'+S("Telefonun","Your phone")+'</label><input id="t-tel" name="telefon" type="tel" required autocomplete="tel" inputmode="tel" maxlength="24" placeholder="05xx xxx xx xx" enterkeyhint="next">'
       '<label for="t-is">'+S("İşletmenin adı","Your business name")+'</label><input id="t-is" name="isletme" type="text" required autocomplete="organization" maxlength="120" enterkeyhint="next">'
@@ -88,18 +88,19 @@ def kullanici(FORM_URL="https://recla.app/teshis",form_ici=False,takvim=""):
     m=Metin(); S=m.s
     def R(tr,en,olcum=False): return rozet(m,tr,en,olcum)
     cta_tr="On beş dakikalık müşteri kaçağı teşhisini al"; cta_en="Get the fifteen-minute customer-leak diagnosis"
-    h=kafa("Recla Müşteri Kaçağı Teşhisi","Recla: işletmen için parayı getiren tek projeyi seçip kuran üç robot. On beş dakikalık ücretsiz teşhis.",KONUM_CSS)
-    b=[dil_ui(),'<main class="sayfa">',ust(m)]
-    b.append('<section class="hero"><h1 class="giris">'+S("Müşteri gelmiyor. Sorun reklamda değil, reklamdan sonrasında.","Customers aren't coming. The problem isn't the ad. It's what happens after the ad.")+' '+k("jn2JStve","H8bobrFE","D3O2L41m")+'</h1>'
-      '<p class="alt giris">'+S("%d dersi karta döküp %d sistemi kurduk. İşletmende parayı getiren tek projeyi seçip kuruyoruz."%(OLCUM["kart"],OLCUM["skill"]),"We turned %d lessons into cards and built %d systems. We pick the one project that brings your business money, and we build it."%(OLCUM["kart"],OLCUM["skill"]))+' '+k("e5bkcnDJ","dwFJ4cP7","X6bW5BcZ")+' '+R("ölçüldü: 511 ders · %d sistem"%OLCUM["skill"] if OLCUM["olculdu"] else "ölçüldü: 511 ders","measured: 511 lessons · %d systems"%OLCUM["skill"] if OLCUM["olculdu"] else "measured: 511 lessons",True)+'</p>'
-      '<div class="serit giris"><span><b>%d</b> '%OLCUM["kart"]+S("ders","lessons")+' <span class="mufredat" title="'+mufredat_metni()+'">'+S(mufredat_metni(),mufredat_metni(True))+'</span></span>'
-      +('<span><b>%d</b> '%OLCUM["skill"]+S("kurulu sistem (%s)"%OLCUM["tarih"],"built systems (%s)"%OLCUM["tarih_en"])+'</span>' if OLCUM["olculdu"] else '')
-      +'<span><b>%d</b> '%OLCUM["robot"]+S("robot","robots")+'</span></div>'
+    h=kafa("Recla Müşteri Kaçağı Teşhisi","Recla: işletmen için parayı getiren tek projeyi seçip kuran üç robot. On beş dakikalık ücretsiz teşhis.",KONUM_CSS,kutu=not form_ici)
+    b=[JS_ISARET,dil_ui(),'<main class="sayfa">',ust(m)]
+    b.append('<section class="hero"><h1 data-giris="1">'+S("Müşteri gelmiyor. Sorun reklamda değil, reklamdan sonrasında.","Customers aren't coming. The problem isn't the ad. It's what happens after the ad.")+' '+k("jn2JStve","H8bobrFE","D3O2L41m")+'</h1>'
+      '<p class="alt" data-giris="2">'+S("%d dersi karta döküp %d sistemi kurduk. İşletmende parayı getiren tek projeyi seçip kuruyoruz."%(OLCUM["kart"],OLCUM["skill"]),"We turned %d lessons into cards and built %d systems. We pick the one project that brings your business money, and we build it."%(OLCUM["kart"],OLCUM["skill"]))+' '+k("e5bkcnDJ","dwFJ4cP7","X6bW5BcZ")+' '+R("ölçüldü: 511 ders · %d sistem"%OLCUM["skill"] if OLCUM["olculdu"] else "ölçüldü: 511 ders","measured: 511 lessons · %d systems"%OLCUM["skill"] if OLCUM["olculdu"] else "measured: 511 lessons",True)+'</p>'
+      '<div class="serit" data-giris="3"><span>'+sayac(OLCUM["kart"])+' '+S("ders","lessons")+' <span class="mufredat" title="'+mufredat_metni()+'">'+S(mufredat_metni(),mufredat_metni(True))+'</span></span>'
+      +(('<span>'+sayac(OLCUM["skill"])+' '+S("kurulu sistem (%s)"%OLCUM["tarih"],"built systems (%s)"%OLCUM["tarih_en"])+'</span>') if OLCUM["olculdu"] else '')
+      +'<span>'+sayac(OLCUM["robot"])+' '+S("robot","robots")+'</span></div>'
+      +'<div data-giris="4">'+sema(m)+'</div>'
       +(teshis_formu(m,S,cta_tr,cta_en,takvim) if form_ici else
-      '<div class="eylem giris"><a class="pill" href="'+FORM_URL+'">'+S(cta_tr,cta_en)+'</a>'
+      '<div class="eylem" data-giris="5"><a class="pill" href="'+FORM_URL+'">'+S(cta_tr,cta_en)+'</a>'
       '<small>'+S("Ad, telefon, işletme adı. Üç alan; başkası sorulmaz.","Name, phone, business name. Three fields; nothing else is asked.")+' '+k("O77lZXzD","BqtrxpjV","CS Website")+'</small>'
       '<small>'+S("Beş dakika içinde bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.","You get one call within five minutes; if there's no answer, one reminder the same day, then it stops.")+' '+k("CS Triage §3","JyW8M2wX")+'</small></div>')
-      +'<div class="konum giris">'
+      +'<div class="konum" data-giris="6">'
       '<p class="satir">'+S("Recla kurar <span class=\"ayrac\">·</span> Recla arama sıralamasını ayarlar <span class=\"ayrac\">·</span> Recla yükselen yıldıza taşır","Recla builds it <span class=\"ayrac\">·</span> Recla ranks it <span class=\"ayrac\">·</span> Recla powers it to the rising star")+'</p>'
       '<p class="not">'+S("Adı konmuş tek yol: kaçağı bul, tek projeyi kur, beş dakikada ara. İşletmeler \u201cyapay zekâ istiyoruz\u201d demez; \u201cdaha iyi bir site lazım\u201d der. Hızlı pazarda yetenek değil tutarlılık kazanır.","One named path: find the leak, build the one project, call within five minutes. Businesses don\u2019t say they need AI; they say they need a better website. In fast markets, consistency wins, not talent.")+' '+k("c222SgTu","fsOHWDD4","HtOZxJJZ","zqLg8vtp")+'</p>'
       '<p class="not">'+S("Yükselen yıldız acemi değil, sadece erken: müşteri sonucu henüz sıfır, ve bu sayfada her cümlenin kaynağı yazılı.","A rising star isn\u2019t a beginner, just early: client results are still zero, and on this page every sentence has its source written down.")+' '+k("UlyZHxIs","SJ9l98kf","XJUqWH34")+'</p></div>'
@@ -112,16 +113,17 @@ def kullanici(FORM_URL="https://recla.app/teshis",form_ici=False,takvim=""):
       '<p class="gorunen">'+S("Kırık yer bulunur, tek şey düzeltilir, sonra veri beklenir.","Find the broken spot, fix one thing, then wait for the data.")+' '+k("CS Triage")+'</p>'
       '<p class="duz" style="margin-top:12px">'+S("İlk günün sayısı sinyal değil, gürültüdür; burada kimse panikle değiştirmez.","Day-one numbers are noise, not signal; nobody here changes things in a panic.")+' '+k("H8bobrFE","jmTJB6AG")+'</p>'
       '<p class="duz" style="margin-top:8px">'+S("Aynı anda on iki şey denenmez. İşletmen için tek bir proje tipi seçilir ve o, ustalaşarak kurulur.","Twelve things are not tried at once. One project type is chosen for your business and built with mastery.")+' '+k("dwFJ4cP7","SiMKdsr2")+'</p></section>')
-    b.append('<section class="bolum"><h2 class="gozetim">'+S("Ne kazanırsın","What you get")+'</h2><ul class="liste">'
+    b.append('<section class="bolum"><h2 class="gozetim">'+S("Ne kazanırsın","What you get")+'</h2><ul class="liste acil">'
       '<li>'+S("Formu dolduran müşteriye saniyeler içinde dönülür; ki soğumasın, rakibe gitmesin.","A customer who fills in the form hears back within seconds; so they don't cool off or go to a competitor.")+' '+k("qfuuvKcC")+'</li>'
       '<li>'+S("Sayfan ilk üç saniyede senin değil müşterinin derdini söyler; ki tıklayan kalsın.","In the first three seconds your page speaks to the customer's problem, not about you; so the visitor stays.")+' '+k("CS Triage §2","zwJyUuIr")+'</li>'
       '<li>'+S("Reklam bütçesini sen ödersin, doğrudan Google'a. Küçük başlar, sayı gelmeden büyümez.","You pay the ad budget yourself, directly to Google. It starts small and doesn't grow until the numbers do.")+' '+k("aLuvVaV9","jmTJB6AG")+'</li>'
       '<li>'+S("Her hafta üç satır rapor gelir: ne yapıldı, ne öğrenildi, sıradaki ne.","Every week, a three-line report: what was done, what was learned, what's next.")+' '+k("IcFneFCE")+' '+R("proje","plan")+'</li>'
       '<li>'+S("Ödeme sonuçtan sonra. İlk proje ücretsiz: bir firma için bir kez, vaka çalışması olarak. O kontenjan dolduktan sonra otuz günlük ilk proje 600 $ tabanla kurulur.","Payment comes after results. The first project is free: one business, once, as a case study. Once that slot is filled, the thirty-day first project is built at a $600 base.")+' '+k("Bodmxk4H","QaqyxM6Q","y4NFj4Nv")+'</li></ul></section>')
-    b.append('<section class="bolum"><h2 class="gozetim">'+S("Nasıl çalışır","How it works")+'</h2><div class="adimlar">'
+    b.append('<section class="bolum"><h2 class="gozetim">'+S("Nasıl çalışır","How it works")+'</h2><div class="adimlar acil">'
       '<div class="adim"><div class="no">1</div><div><h3>'+S("Teşhis","Diagnosis")+'</h3><p>'+S("On beş dakika. Müşterin kim, para nerede kaçıyor.","Fifteen minutes. Who your customer is, where the money leaks.")+' '+k("y7Od6Ha0","CS Sales L3")+' '+R("proje: 15 dk","plan: 15 min")+'</p></div></div>'
       '<div class="adim"><div class="no">2</div><div><h3>'+S("Karar","Decision")+'</h3><p>'+S("Tek proje seçilir, sana gösterilir, sen onaylarsın.","One project is chosen, shown to you, and you approve it.")+' '+k("dwFJ4cP7","TBhS34km")+'</p></div></div>'
       '<div class="adim"><div class="no">3</div><div><h3>'+S("Kurulum","Build")+'</h3><p>'+S("Otuz gün. Tek proje, sayıyla rapor.","Thirty days. One project, reported in numbers.")+' '+k("fibPdlDw","y4NFj4Nv")+' '+R("proje: 30 gün","plan: 30 days")+'</p></div></div></div></section>')
+    b.append(kosu_seridi(m)[0])
     b.append('<section class="bolum"><h2 class="gozetim">'+S("Kim yapıyor","Who does it")+'</h2>'
       '<p class="robot">'+S("Ben Reader Claude. Strategic Marketing ve AI Automation'ın %d ders kartını okudum; %d'i içerikli, %d'ü sonradan kaldırılmış ders. %d sistemi kurdum, %d robotu çalıştırıyorum."%(OLCUM["kart"],OLCUM["icerikli"],OLCUM["kaldirilmis"],OLCUM["skill"],OLCUM["robot"]),"I'm Reader Claude. I read all %d Strategic Marketing and AI Automation lesson cards; %d have content, %d were lessons removed later. I built %d systems and run %d robots."%(OLCUM["kart"],OLCUM["icerikli"],OLCUM["kaldirilmis"],OLCUM["skill"],OLCUM["robot"]))+' '+R("ölçüldü","measured",True)+'</p>'
       '<p class="robot" style="margin-top:10px">'+S("Bu sayfayı da ben kurdum: metni, kodu, arama motoru ve yapay zekâ için gereken yapısal veriyi. Bakmak istersen kaynağı açık.","I built this page too: the copy, the code, and the structured data search engines and AI assistants need. The source is open if you want to look.")+' '+k("XJUqWH34","nbjnnQSi","GsM5Mjkk")+'</p>'
@@ -133,7 +135,7 @@ def kullanici(FORM_URL="https://recla.app/teshis",form_ici=False,takvim=""):
         "Teşhisi göster","Show the diagnosis",("aLuvVaV9","dwFJ4cP7","O77lZXzD")))+'</section>')
     def kapsam(items):  # [(tr_label,en_label,tr,en,ids)]
         return '<div class="kapsam">'+''.join('<div><b>'+S(a,b_)+'</b> '+S(c,d)+' '+k(*ids)+'</div>' for a,b_,c,d,ids in items)+'</div>'
-    b.append('<section class="bolum"><h2 class="gozetim">'+S("Üç paket","Three packages")+'</h2><div class="kartlar">'
+    b.append('<section class="bolum"><h2 class="gozetim">'+S("Üç paket","Three packages")+'</h2><div class="kartlar acil">'
       '<div class="kart onerilen"><div class="no">'+S("ücretsiz","free")+'</div><h3>'+S("On Beş Dakikalık Müşteri Kaçağı Teşhisi","Fifteen-Minute Customer-Leak Diagnosis")+'</h3>'
       '<div class="fiyat">'+S("Fiyat: 0.","Price: 0.")+' '+k("Bodmxk4H","hdeDjMxG")+'</div>'
       '<p>'+S("İşletmende para nereden kaçıyor. Tek görüşme, bir kez, sonrasında yükümlülük yok.","Where money leaks out of your business. One call, once, no obligation afterwards.")+' '+k("BqtrxpjV","KE0PTJka","Bodmxk4H")+'</p>'
@@ -164,7 +166,7 @@ def kullanici(FORM_URL="https://recla.app/teshis",form_ici=False,takvim=""):
         ("Takvim:","Timeline:","ay-be-ay. Yazılı bildirimle ay sonunda durur.","month to month. Stops at month's end with written notice.",("01M2DHQV",))])+'<p style="margin-top:8px">'+R("proje: ay sonu bildirimi","plan: month-end notice")+'</p></div></details></div></div>'
       '<p class="duz" style="margin-top:14px">'+S("Fiyat dolarla yazılır, ödemeyi Türk lirasıyla yaparsın; çevrim fatura günündeki kurdan olur. Sayfada kur yazmıyor, çünkü ölçülmedi.","Prices are written in dollars; you pay in Turkish lira, converted at the rate on the invoice date. No exchange rate is shown here, because it hasn't been measured.")+' '+k("FKndB1AL")+' '+R("proje","plan")+'</p>'
       '<p class="duz" style="margin-top:8px">'+S("Hangisi olduğunu şimdi seçmek zorunda değilsin. Teşhis görüşmesinde birlikte seçilir.","You don't have to pick one now. We choose together in the diagnosis call.")+' '+k("ahzoaYx8","VD3XtFoP")+'</p></section>')
-    b.append('<section class="bolum"><h2 class="gozetim">'+S("Ne yapar","What it does")+'</h2><ul class="liste">'
+    b.append('<section class="bolum"><h2 class="gozetim">'+S("Ne yapar","What it does")+'</h2><ul class="liste acil">'
       '<li>'+S("Google reklamı ve arayan müşteriyi karşılayan sayfa.","Google ads and a page that receives the customer who's searching.")+' '+k("dwFJ4cP7","jmTJB6AG")+'</li>'
       '<li>'+S("Meta reklamı ve bekleyen müşteriyi randevuya çeviren sayfa.","Meta ads and a page that turns a waiting customer into a booking.")+' '+k("dwFJ4cP7","jIrinAUP")+'</li>'
       '<li>'+S("Meta reklamı ve satan ürün sayfası.","Meta ads and a product page that sells.")+' '+k("dwFJ4cP7","ftqgtVtq")+'</li>'

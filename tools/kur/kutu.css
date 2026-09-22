@@ -1,0 +1,21 @@
+/* “İşletmeni yaz” kutusu · yalnız kutunun BASILDIĞI sayfaya eklenir (ölü CSS yok; KARAR-gorsel-katman §1/4, Recla/CLAUDE.md §3).
+   22 Eyl'e kadar ortak.css'in içindeydi ve kutusuz sayfaya da basılıyordu. */
+/* İşletmeni yaz */
+.canli{background:var(--kart);border-radius:28px;padding:20px;box-shadow:var(--golge);margin-top:16px}
+.canli .baslik{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:6px}
+.canli .baslik i{width:10px;height:10px;border-radius:50%;background:var(--vurgu);display:inline-block;animation:nabiz 1.4s ease-in-out infinite}
+@keyframes nabiz{0%,100%{opacity:1}50%{opacity:.35}}
+.canli .durum{font-size:13.5px;color:var(--soluk);min-height:18px;margin-top:8px}
+.rc-sonuc{margin-top:16px;border-top:1px solid var(--cizgi);padding-top:14px}
+.rc-sonuc-ust{font-size:15px;margin-bottom:10px}
+.rc-etiket{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soluk);background:var(--cip);border-radius:6px;padding:2px 6px;margin-left:6px}
+.rc-satir{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--cizgi);font-size:15px}
+.rc-satir>span{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soluk);padding-top:3px}
+.rc-teklif{font-family:var(--serif);font-size:16px;line-height:1.5;font-weight:500}
+.rc-kaynak code{font-family:var(--mono);font-size:11px;background:var(--cip);border-radius:6px;padding:1px 6px;margin-right:4px}
+.rc-esik{display:grid;grid-template-columns:52px 1fr 64px;align-items:center;gap:8px;font-size:13px;margin:4px 0}
+.rc-esik-ray{position:relative;height:8px;border-radius:99px;background:var(--cip)}
+.rc-esik-ray i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--vurgu)}
+.rc-esik-ray b{position:absolute;top:-4px;width:2px;height:16px;background:var(--murekkep);margin-left:-1px}
+.rc-esik-sayi{font-variant-numeric:tabular-nums;color:var(--soluk);text-align:right}
+@media (max-width:420px){.rc-satir{grid-template-columns:1fr}.rc-satir>span{padding-top:0}}

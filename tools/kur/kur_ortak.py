@@ -10,6 +10,8 @@ _OLCUM_KOK=pathlib.Path(_os.environ.get("RECLA_OLCUM_KOK", pathlib.Path.home()/"
 CSS=(BASE/"ortak.css").read_text(encoding="utf-8").replace("opacity:.001","opacity:.4")
 KIM=(BASE/"kimlikler3.js").read_text(encoding="utf-8")
 CANLI=(BASE/"canli2.js").read_text(encoding="utf-8")
+HAREKET=(BASE/"hareket.js").read_text(encoding="utf-8")     # görsel katman Faz 1: giriş · şema · sayaç · reveal
+KUTU_CSS=(BASE/"kutu.css").read_text(encoding="utf-8")      # yalnız kutunun BASILDIĞI sayfaya eklenir (ölü CSS yok)
 ISARET='<svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'
 EK_CSS="""
 .sayfa{padding-top:52px}
@@ -107,7 +109,7 @@ def olcum():
     # KAPI 1 · bitmiş külliyatın kart sayısı kayıtla birebir tutmalı
     sapma = {k: (kart_biten.get(k), v) for k, v in KAYITLI_KART.items() if kart_biten.get(k) != v}
     if sapma:
-        raise OlcumDurdu("bitmiş külliyat kayıtla tutmuyor (diskte, kayıtlı): %s — okuma hattı "
+        raise OlcumDurdu("bitmiş külliyat kayıtla tutmuyor (diskte, kayıtlı): %s - okuma hattı "
                          "bu klasöre yazıyorsa şef karar vermeli. Sayfa BASILMADI." % sapma)
     # KAPI 2 · kurulu sistem sayısı kayıtla birebir tutmalı
     if len(skiller) != KAYITLI_SKILL:
@@ -146,8 +148,152 @@ def mufredat_metni(en=False):
     # alan adları ("Strategic Marketing", "AI Automation") serbest.
     return ("two fields' curriculum: " if en else "iki alanın müfredatı: ") + parca
 
+
+# --- Görsel katman Faz 1 · KARAR-gorsel-katman.md §2 (a1 a2 a3 b1 b2 b3 e1 e2 e4 f1 f2 f3 f5) ---
+# Değişmez üç kural, üçü de aşağıda KAPI ile ölçülür:
+#   ① İçerik JS olmadan görünür. Gizleyen her kural `html.js` altında; işaret aşağıdaki tek satırlık script.
+#   ② `prefers-reduced-motion: reduce` → hareket 0 (CSS), son değerler anında (hareket.js).
+#   ③ Gözlemci ateşlenmezse 400 ms sonra içerik yine açılır (01M0TQER954B12GZPNR0K228JT fail-safe).
+JS_ISARET = '<script>document.documentElement.className+=" js"</script>'
+
+
+# Türkçe belirtme hâli eki, sayının OKUNUŞUNA göre. Sabit bir ek ("'i") her sayıda yanlış:
+# 19 "on dokuz" → 19'u · 13 "on üç" → 13'ü · 40 "kırk" → 40'ı. Sayfada sayı üretici basar, dolayısıyla
+# eki de üretici bilmek zorunda (elle yazılmış metin yok).
+_EK = {1:"i",2:"yi",3:"ü",4:"ü",5:"i",6:"yı",7:"yi",8:"i",9:"u",10:"u",20:"yi",30:"u",40:"ı",
+       50:"yi",60:"ı",70:"i",80:"i",90:"ı",100:"ü",1000:"i"}
+def sayi_eki(n):
+    """Sayının son okunan öbeğine göre ek: 39 → 'u (dokuz) · 30 → 'u (otuz) · 100 → 'ü (yüz)."""
+    n = int(n)
+    son = n % 10
+    if son: return _EK[son]
+    yuz = n % 100
+    if yuz: return _EK[yuz]
+    if n % 1000: return _EK[100]      # 100, 200 ... "yüz" ile biter
+    return _EK[1000]                  # 1000, 2000 ... "bin" ile biter
+
+def giris(n):
+    """a1 · kademeli hero girişi: 1..6 → 0/90/180/220/270/360 ms (01M0TQG9FQKWCRR7VQH2SQ4GDR ölçümü)."""
+    return ' data-giris="%d"' % n
+
+def sayac(deger):
+    """a3 · sayaç: bitiş değeri HTML'de BASILI durur (olcum()); JS yoksa da sayı görünür."""
+    return '<b data-sayac>%d</b>' % deger
+
+def sema(m, en_ust=False):
+    """a2 · canlı şema: üç robot düğümü + 6 akış çizgisi, görünür alana girince 90 ms arayla çizilir.
+    Ders: M71SLJTB ("Live System Schematic" kabul edilen öneri) · 01M0TQGYYMDBQXXVBNE8J3BB46 (çizgi-çizimi 90 ms,
+    rezerve yükseklik = sıçrama yok) · MyrEnYxu (hareket + kontrast = iki ipucu).
+    Görsel dosya yok, satır içi SVG (f5). Oran CSS'te rezerve → CLS 0."""
+    t = lambda x, y, sinif, tr, en: '<text x="%d" y="%d" class="%s" data-i18n="%s">%s</text>' % (x, y, sinif, m.ph(tr, en), tr)
+    # düğümler: işletme → üç robot → müşteri
+    kutu = lambda x, robot=False: ('<rect x="%d" y="78" width="104" height="52" rx="16" class="dugum%s"/>'
+                                   % (x, " robot" if robot else ""))
+    # 6 akış çizgisi (pathLength=1 → stroke-dasharray:1 ile çizilir); --i sırayla 90 ms gecikme
+    hat = lambda i, d: '<path class="hat" style="--i:%d" pathLength="1" d="%s"/>' % (i, d)
+    oklar = (
+      hat(0, "M96 104 H130"),                       # işletme → organized
+      hat(1, "M234 104 H268"),                      # organized → optimized
+      hat(2, "M372 104 H406"),                      # optimized → systemized
+      hat(3, "M510 104 H544"),                      # systemized → müşteri
+      hat(4, "M458 130 V164 H182 V130"),            # systemized → organized (tekrar ettirir)
+      hat(5, "M320 78 V44 H182 V78"),               # optimized → organized (ölçüm geri besleme)
+    )
+    kimlik = m.ph_id        # bir kez alınır: aria-labelledby ile <title id> aynı olmalı
+    return ('<svg class="sema%s" viewBox="0 0 640 220" role="img" aria-labelledby="%s" xmlns="http://www.w3.org/2000/svg">'
+      % (" ust" if en_ust else "", kimlik)
+      + '<title id="%s" data-i18n="%s">%s</title>' % (kimlik, m.ph(
+          "Recla'nın akışı: işletme gelir, üç robot sırayla çalışır, müşteri döner.",
+          "Recla's flow: a business arrives, three robots work in sequence, a customer comes back."),
+          "Recla'nın akışı: işletme gelir, üç robot sırayla çalışır, müşteri döner.")
+      + kutu(-8) + kutu(130, True) + kutu(268, True) + kutu(406, True) + kutu(544)
+      + "".join(oklar)
+      + t(10, 100, "ad", "İşletme", "Business") + t(10, 118, "not", "adı ve şehri", "name and city")
+      + t(140, 100, "ad", "organized", "organized") + t(140, 118, "not", "teşhis eder", "diagnoses")
+      + t(278, 100, "ad", "optimized", "optimized") + t(278, 118, "not", "kurar", "builds")
+      + t(416, 100, "ad", "systemized", "systemized") + t(416, 118, "not", "bulur, arar", "finds, calls")
+      + t(554, 100, "ad", "Müşteri", "Customer") + t(554, 118, "not", "geri döner", "comes back")
+      + t(196, 40, "not", "ölçüm geri döner", "the measurement returns")
+      + t(196, 180, "not", "tekrar ettirir", "and it repeats")
+      + "</svg>")
+
+def kosu_seridi(m, bolum=True):
+    """b1 · koşu şeridi: GERÇEK denetçi hükümlerinden 6 satır (kur_kosu.veri()).
+    b2 · dürüstlük çipi: hüküm dağılımı yazılır, saptı ve eksik satırlar da görünür, ayıklama yok.
+    b3 · beyaz liste: yalnız saat · iş cümlesi · hüküm · ders kimliği basılır; kapı kur_kosu.kapi().
+    Ders: O77lZXzD (sonucun canlı gösterimi) · XJUqWH34 (proof/proxy, yalan yok) · UlyZHxIs (erken, acemi değil) ·
+    DruFs8PM (kayıt = proof of work) · fsOHWDD4 (görünen 3 satır, kalanı tık = kapatılmamış boşluk)."""
+    import kur_kosu
+    v = kur_kosu.veri(6)
+    S = m.s
+    def satir(x, i):
+        return ('<li%s style="--n:%d"><time>%s</time>'
+                '<i class="hukum h-%s">%s</i>'
+                '<span class="robot-adi">%s</span>'
+                '<span class="is">%s</span>%s</li>'
+                % (' data-n="%d"' % i if i is not None else "", i or 0, x["saat"],
+                   x["hukum"], S(x["hukum_tr"], x["hukum_en"]),
+                   S(x["robot_tr"], x["robot_en"]), S(x["is_tr"], x["is_en"]), k(x["ders"])))
+    ilk = "".join(satir(x, i) for i, x in enumerate(v["satirlar"][:3]))
+    kalan = "".join(satir(x, None) for x in v["satirlar"][3:])
+    d = v["dagilim"]
+    ic = ('<div class="kosu acil">'
+      '<div class="kosu-ust"><span class="cip">'
+      + S("%d hükümden %d'%s geçti" % (v["toplam"], d["aligned"], sayi_eki(d["aligned"])),
+            "%d of %d verdicts passed" % (d["aligned"], v["toplam"]))
+      + '</span><span>'
+      # Dürüstlük: burada 39 hükmün 6'sı basılıyor; "hepsi aşağıda" demek sayıyı olduğundan çok gösterirdi.
+      + S("%d saptı · %d eksik · en son altısı aşağıda" % (d["drifted"], d["incomplete"]),
+          "%d drifted · %d incomplete · the latest six are below" % (d["drifted"], d["incomplete"]))
+      + '</span></div><ul class="kosu-liste">' + ilk + '</ul>'
+      '<details class="tik"><summary>' + S("Önceki üç denetim", "The previous three audits")
+      + '<span class="rozet">' + S("aynı listeden", "from the same list") + '</span></summary>'
+      '<div class="ic"><ul class="kosu-liste">' + kalan + '</ul></div></details>'
+      '<p class="aciklama">' + S(
+        "Bu satırlar Recla'nın kendi denetçi robotunun hükümleri; işi yapan robot değil, ayrı bir denetçi yazdı. Geçmeyenler de burada duruyor. Müşteri sonucu hâlâ sıfır, bu kayıtlar vekil kanıttır.",
+        "These lines are the verdicts of Recla's own auditor robot; a separate auditor wrote them, not the robot that did the work. The ones that did not pass are here too. Client results are still zero; these records are proxy evidence.")
+      + " " + k("ormd8kWA", "XJUqWH34", "UlyZHxIs") + "</p></div>")
+    if not bolum:
+        return ic, v
+    return ('<section class="bolum"><h2 class="gozetim">' + S("Robotlar en son ne yaptı", "What the robots did last")
+            + "</h2>" + ic + "</section>"), v
+
+class HareketKapisi(SystemExit):
+    """Hareket kuralı ihlali. Sayfa BASILMAZ."""
+
+def hareket_kapisi(doc, ad="sayfa"):
+    """ÜÇ KAPI (hiçbiri geçmezse sayfa basılmaz) - 22 Eyl F6:
+    ① JS işareti var mı (yoksa `html.js` kuralları hiç açılmaz, içerik gizli kalırdı)
+    ② İçeriği gizleyen her CSS kuralı `html.js` ile başlamalı (JS kapalıyken sayfa tam görünür)
+    ③ Bölüm başına ödül (`.acil`) en çok 1 (e1: fazlası gürültü)."""
+    import re as _re
+    if JS_ISARET not in doc:
+        raise HareketKapisi("%s: JS işareti yok; gizleme kuralları açılmazdı. BASILMADI" % ad)
+    # Yalnız HAREKET öğelerine (reveal · şema · kademeli giriş) bakılır. Bal küpü alanı (.bal) ve
+    # @keyframes'in `from` karesi içeriği gizlemez; kapı onları eleyemezse yanlış alarm verir
+    # (robot-kosu-tuzaklari: yalancı alarm veren denetçi denetçi değildir).
+    HAREKET_SECICI = _re.compile(r"\.acil\b|\.sema\b|data-giris|\.kosu-liste")
+    GIZLER = _re.compile(r"opacity\s*:\s*0(?![.\d])|visibility\s*:\s*hidden|display\s*:\s*none")
+    for blok in _re.findall(r"<style[^>]*>(.*?)</style>", doc, _re.S):
+        for kural in _re.findall(r"([^{}@]+)\{([^{}]*)\}", blok):
+            sec, govde = kural[0].strip().splitlines()[-1].strip(), kural[1]
+            if HAREKET_SECICI.search(sec) and GIZLER.search(govde) and "html.js" not in sec:
+                raise HareketKapisi("%s: hareket öğesini gizleyen kural `html.js` altında değil: %r. BASILMADI" % (ad, sec[:70]))
+    govde = doc.split("</style>", 1)[-1]
+    for bol in _re.findall(r"<section\b.*?</section>", govde, _re.S):
+        n = len(_re.findall(r'class="[^"]*\bacil\b', bol))
+        if n > 1:
+            bas = _re.search(r'gozetim">(?:<span[^>]*>)?([^<]{0,40})', bol)
+            raise HareketKapisi("%s: bir bölümde %d ödül var (en çok 1): %s. BASILMADI"
+                                % (ad, n, bas.group(1) if bas else bol[:60]))
+    return True
+
 class Metin:
-    def __init__(self): self.tr={}; self.en={}; self.n=0; self.sss=[]
+    def __init__(self): self.tr={}; self.en={}; self.n=0; self.sss=[]; self._svg=0
+    @property
+    def ph_id(self):
+        """SVG <title> kimliği; aynı sayfada iki şema olursa çakışmasın."""
+        self._svg += 1; return "sema-baslik-%d" % self._svg
     def s(self,tr,en=None):
         self.n+=1; key="k%d"%self.n; self.tr[key]=tr; self.en[key]=en if en is not None else tr
         return '<span data-i18n="%s">%s</span>'%(key,tr)
@@ -256,11 +402,14 @@ def css_kapisi(doc, ad="sayfa"):
                           % (ad, len(kotu), "\n  ".join(kotu[:3])))
     return len(kotu)
 
-def kafa(title,desc,ek_css=""):
+def kafa(title,desc,ek_css="",kutu=False):
+    # kutu=False iken "İşletmeni yaz" CSS'i BASILMAZ. 22 Eyl ölçümü: kutusuz sayfaya kutunun CSS'i basılıyordu
+    # (KARAR-gorsel-katman §1/4 "büyü ölü bölgede"); ölü CSS = ölü bölge işareti.
     return ('<title>'+title+'</title>\n<meta name="description" content="'+desc+'">\n'
-      '<style>\n'+CSS+EK_CSS+ek_css+'</style>\n')
+      '<style>\n'+CSS+EK_CSS+(KUTU_CSS if kutu else "")+ek_css+'</style>\n')
 def kuyruk(m,ek_js="",canli=True):
-    return ('<script>\n'+KIM+'\n</script>\n'+(('<script>\n'+CANLI+'\n</script>\n') if canli else '')+'<script>\n'+TOGGLE.replace("__TR__",json.dumps(m.tr,ensure_ascii=False)).replace("__EN__",json.dumps(m.en,ensure_ascii=False))+'\n</script>\n'+('<script>\n'+ek_js+'\n</script>\n' if ek_js else ''))
+    # hareket.js en sonda: DOM hazır, ve JS düşerse sayfa yine tam görünür (fail-safe CSS'te değil, gizleme `html.js` altında)
+    return ('<script>\n'+KIM+'\n</script>\n'+(('<script>\n'+CANLI+'\n</script>\n') if canli else '')+'<script>\n'+TOGGLE.replace("__TR__",json.dumps(m.tr,ensure_ascii=False)).replace("__EN__",json.dumps(m.en,ensure_ascii=False))+'\n</script>\n'+('<script>\n'+ek_js+'\n</script>\n' if ek_js else '')+'<script>\n'+HAREKET+'\n</script>\n')
 def yaz(html,ad):
     out=pathlib.Path(_os.environ.get("RECLA_ARTIFACT", _OLCUM_KOK/"Bilinc"/"recla"))/ad
     eski=out.parent/"_eski"; eski.mkdir(parents=True, exist_ok=True)

@@ -2,7 +2,7 @@
 # Kullanım:  RECLA_HEDEF=/yol/dal python3 bas.py
 import os, pathlib, sys, re
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from kur_ortak import ld, KURUM, SOSYAL, css_kapisi
+from kur_ortak import ld, KURUM, SOSYAL, css_kapisi, hareket_kapisi
 from kur_k import kullanici, FORM_CSS
 from kur_y import yatirimci
 
@@ -72,7 +72,7 @@ def bas_yatirimci():
 if __name__=="__main__":
     HEDEF.mkdir(parents=True, exist_ok=True)
     for ad,uret in (("index.html",bas_index),("yatirimci.html",bas_yatirimci)):
-        d=uret(); css_kapisi(d, ad); (HEDEF/ad).write_text(d,encoding="utf-8")
+        d=uret(); css_kapisi(d, ad); hareket_kapisi(d, ad); (HEDEF/ad).write_text(d,encoding="utf-8")
         kaynak=len(re.findall(r'(?i)kampüs|TRW|Real World|Dojo|cheatsheet|puzzle', d.split("</style>",1)[1]))
         print("%-15s %7d bayt · çip %3d · i18n %3d · ld+json %d · sızıntı %d" % (
           ad, len(d), d.count('<code class="k">'), d.count('data-i18n='),

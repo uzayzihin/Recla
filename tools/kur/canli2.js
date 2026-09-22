@@ -1,4 +1,4 @@
-/* "İşletmeni yaz" alanı — iki dilli. Kaynak: aLuvVaV9 · 01KZ7WTX · dwFJ4cP7 · zwJyUuIr · SiMKdsr2 · X6bW5BcZ · BqtrxpjV · VD3XtFoP */
+/* "İşletmeni yaz" alanı - iki dilli. Kaynak: aLuvVaV9 · 01KZ7WTX · dwFJ4cP7 · zwJyUuIr · SiMKdsr2 · X6bW5BcZ · BqtrxpjV · VD3XtFoP */
 (function(){
   var ORN={tr:[
     {isletme:"Işık Diş Kliniği", sehir:"Ümraniye", seviye:"Problem aware", asama:"4. aşama: herkes 'ağrısız tedavi' diyor", esik:{guven:38,arzu:52,inanc:41}, cita:64, proje:"Google reklamı → randevu sayfası", neden:"Diş ağrısı aranarak bulunur; arama niyeti yüksek.", butce:"Küçük başlar; ders örneğinde günde 10–20 dolar bandı. Sayı gelmeden büyümez.", teklif:"Ümraniye'deki diş kliniklerine, reklam bütçesini büyütmeden, aranan hasta kazandırıyoruz. Bunu tek bir randevu sayfası ve arama reklamıyla yapıyoruz. İşe yarıyor, çünkü hasta zaten arıyor. Sonraki adım: on beş dakikalık teşhis.", paket:"On Beş Dakikalık Randevu Kaçağı Teşhisi", kaynak:["dwFJ4cP7","jmTJB6AG","aLuvVaV9","BqtrxpjV"]},

@@ -98,7 +98,7 @@ DAVRANIS = KIMJS.split("};", 2)[2]  # iki sözlükten sonraki IIFE (davranış a
 # sayısı kayıtla tutmazsa ve kurulu skill sayısı kayıtla tutmazsa üretici DURUR.
 import sys as _sys
 _sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from kur_ortak import OLCUM as O, mufredat_metni, css_kapisi
+from kur_ortak import OLCUM as O, mufredat_metni, css_kapisi, hareket_kapisi, JS_ISARET, sayac
 
 KART = O["kart"]
 KART_BITEN = O["kart_biten"]
@@ -344,6 +344,7 @@ KURULU_ISLETME = ["“İşletmeni yaz” canlı teşhisi", "“Type your busines
 
 # ————— içerik —————
 P = []
+P.append(JS_ISARET)
 P.append('<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>')
 P.append('<main class="sayfa">')
 P.append('<header class="ust giris"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'
@@ -356,11 +357,11 @@ P.append('<section class="hero">'
      "Üç robot, iki üst rol. Aşağıdaki @@TOPLAM@@ sistemin her birinin yanında ya “kurulu” ya “inşa ediliyor” yazar; ikisi arasında bir şey yok. Her satırın geldiği dersin kimliği de yanında.",
      "Three robots, two roles above them. Each of the @@TOPLAM@@ systems below says either “installed” or “being built”; there is nothing in between. Each line carries the ID of the lesson it came from.") + "</p>" + k("UlyZHxIs", "XJUqWH34") +
   '<div class="sifir giris">'
-    '<div><b>@@KURULU@@</b><span>' + m.s("kurulu sistem", "installed systems") + "</span></div>"
-    '<div><b>@@ROBOT@@</b><span>' + m.s("robot", "robots") + "</span></div>"
-    '<div><b>' + str(KART) + '</b><span>' + m.s("ders kartı · " + mufredat_metni(), "lesson cards · " + mufredat_metni(True)) + "</span></div>"
+    '<div><b data-sayac>@@KURULU@@</b><span>' + m.s("kurulu sistem", "installed systems") + "</span></div>"
+    '<div><b data-sayac>@@ROBOT@@</b><span>' + m.s("robot", "robots") + "</span></div>"
+    '<div><b data-sayac>' + str(KART) + '</b><span>' + m.s("ders kartı · " + mufredat_metni(), "lesson cards · " + mufredat_metni(True)) + "</span></div>"
     '<div><b>0</b><span>' + m.s("müşteri sonucu", "client results") + "</span></div>"
-    '<div><b>' + str(sum(KART_SUREN.values())) + '</b><span>' + m.s("Business Mastery kartı, okuma sürüyor", "Business Mastery cards, still being read") + "</span></div>"
+    '<div><b data-sayac>' + str(sum(KART_SUREN.values())) + '</b><span>' + m.s("Business Mastery kartı, okuma sürüyor", "Business Mastery cards, still being read") + "</span></div>"
   "</div>"
   '<p class="aciklama giris">' + m.s(
      "Bu sayıları robot " + OLCUM_TR + " günü diskten saydı; sayfayı da aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. Business Mastery kartları ayrı sayılıyor, çünkü o alanın okuması sürüyor. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız dersin kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod, o cümlenin geldiği dersin kimliği; üstüne gel, dersin adını gör.",
@@ -636,7 +637,8 @@ def jsonld():
 
 kuyruk = (jsonld() + "<script>\nwindow.RC_KIMLIK = " + json.dumps(KIM, ensure_ascii=False) + ";\n"
           "window.RC_SOZ = " + json.dumps(SOZ, ensure_ascii=False) + ";\n" + DAVRANIS + "\n</script>\n"
-          "<script>\n" + TOGGLE.replace("__TR__", json.dumps(m.tr, ensure_ascii=False)).replace("__EN__", json.dumps(m.en, ensure_ascii=False)) + "\n</script>\n")
+          "<script>\n" + TOGGLE.replace("__TR__", json.dumps(m.tr, ensure_ascii=False)).replace("__EN__", json.dumps(m.en, ensure_ascii=False)) + "\n</script>\n" +
+          "<script>\n" + __import__("kur_ortak").HAREKET + "\n</script>\n")
 
 YAZI_TR = {1:"bir",2:"iki",3:"üç",4:"dört",5:"beş",6:"altı",7:"yedi",8:"sekiz",9:"dokuz",10:"on",
            11:"on bir",12:"on iki",13:"on üç",14:"on dört",15:"on beş",16:"on altı"}
@@ -672,6 +674,7 @@ for a, b in YER.items():
     doc = doc.replace(a, b)
 assert "@@" not in doc, "doldurulmamış yer tutucu kaldı"
 css_kapisi(doc, "robots.html")
+hareket_kapisi(doc, "robots.html")
 CIKTI.write_text(doc, encoding="utf-8")
 
 sizinti = re.findall(r"TRW|The Real World|Real World|kamp[üu]s|Dojo|puzzle|cheatsheet", doc, re.I)
