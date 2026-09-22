@@ -133,6 +133,9 @@ function sahteFetch(senaryo) {
     if (senaryo === 'ag') throw new TypeError('fetch failed');
     if (senaryo === 'n8n500') return { ok: false, status: 500, text: async () => '{"ok":false,"reason":"boom"}' };
     if (senaryo === 'n8n401') return { ok: false, status: 401, text: async () => '{"ok":false,"reason":"unauthorized"}' };
+    // Canlıda ölçülen tuzak: akış bir düğümde patlar, n8n yine 2xx + boş gövde döner
+    if (senaryo === 'bos2xx') return { ok: true, status: 200, text: async () => '' };
+    if (senaryo === 'isaretsiz2xx') return { ok: true, status: 200, text: async () => '{"message":"Workflow executed"}' };
     return { ok: true, status: 200, text: async () => JSON.stringify({ ok: true, lead_id: '11111111-1111-1111-1111-111111111111', existed: false, email: { sent: !!cagrilar[0].body.eposta } }) };
   };
 }
@@ -228,6 +231,17 @@ test('handler: n8n 5xx / 401 / ağ hatası → 502 genel mesaj, ayrıntı yanıt
     sahteFetch(s);
     const r = yanit(); await handler(istek(), r);
     assert.equal(r.statusCode, 502, `senaryo ${s}`);
+    assert.deepEqual(r.js(), { ok: false, reason: 'upstream' }, `senaryo ${s}`);
+  }
+});
+
+test('handler: n8n 2xx ama başarı işareti yoksa 502 — sessiz "Alındı" YASAK', async () => {
+  ortamKur();
+  for (const s of ['bos2xx', 'isaretsiz2xx']) {
+    sahteFetch(s);
+    const r = yanit();
+    await handler(istek(), r);
+    assert.equal(r.statusCode, 502, `senaryo ${s}: akış düştüyse başarı dönmemeli`);
     assert.deepEqual(r.js(), { ok: false, reason: 'upstream' }, `senaryo ${s}`);
   }
 });

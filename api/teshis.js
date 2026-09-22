@@ -196,6 +196,15 @@ async function handler(req, res) {
       console.error('teshis: n8n HTTP', r.status, ham.slice(0, 500));
       return yanit(res, 502, { ok: false, reason: 'upstream' });
     }
+    // ⚠️ 2xx YETMEZ. ÖLÇÜLDÜ 22 Eyl: akış `responseMode: responseNode` ile kurulu; bir düğüm
+    // patladığında (canlıda Postgres "Host not found") n8n yine 2xx + BOŞ gövde döndü. Yalnız
+    // HTTP koduna bakan sürüm, hiçbir şey kaydedilmemişken ziyaretçiye "Alındı" yazdırdı —
+    // tam olarak CLAUDE.md §3'ün yasakladığı sessiz başarı. Akışın "Respond OK" düğümü
+    // `{ok:true, lead_id, …}` basar; işaret yoksa bu bir arızadır.
+    if (js.ok !== true) {
+      console.error('teshis: n8n 2xx ama başarı işareti yok', r.status, ham.slice(0, 500));
+      return yanit(res, 502, { ok: false, reason: 'upstream' });
+    }
     console.log('teshis: alındı', { existed: js.existed === true, email_sent: !!(js.email && js.email.sent) });
     // `ok` ve `success` AYNI anlamda, ikisi de basılır: eski `teshis.html` `ok`e bakıyordu,
     // üreticinin sayfası (`kur_k.py` FORM_JS) `j.success !== true` ise hata gösteriyor.
