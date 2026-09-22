@@ -21,16 +21,16 @@
 <meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">
 <!--
   RANDEVU · recla.app/randevu
-  Ders LjQsq9C8: teslim edilen yüzey "professional, brand-free" olmalı — kullandığın aracı
+  Ders LjQsq9C8: teslim edilen yüzey "professional, brand-free" olmalı: kullandığın aracı
     ve kişisel kimliği müşteriye reklam etme. Bu yüzden ziyaretçi recla.app'ten çıkmaz ve
     hiçbir yerde ham Cal.com adresi ya da hesabın kişisel kullanıcı adı GÖSTERİLMEZ.
   Ders A7xKdtVS: Cal.com ücretsiz katmanda HTML embed dahildir; widget etkinlik linkinden
     "embed code" ile alınır (inline / floating / pop-up).
-  Ders vi8KIeQK: ücretsiz katmanın marka sınırı gerçektir — renk gönderimi sessizce yok
+  Ders vi8KIeQK: ücretsiz katmanın marka sınırı gerçektir: renk gönderimi sessizce yok
     sayılabilir. Bu yüzden sayfanın kendi çerçevesi (başlık, zemin, dipnot) Recla'nındır;
     marka yalnız widget'a bırakılmaz.
   ⚠️ Dürüst düşme: widget yüklenmezse ziyaretçi boş ekranla kalmaz; telefon ve e-posta
-    görünür (CLAUDE.md §3 — sessizce çalışmayan yüzey yanlış yüzeydir).
+    görünür (CLAUDE.md §3: sessizce çalışmayan yüzey yanlış yüzeydir).
 -->
 <style>
 :root{
@@ -67,6 +67,7 @@ p{margin:0}
 .dip nav{display:flex;gap:12px}
 .dip a{text-decoration:none;color:var(--soluk)}
 .dip a:hover{color:var(--vurgu)}
+.durust{font-size:14.5px;color:var(--soluk);margin-top:10px}
 </style>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://recla.app/#kurum","name":"Recla","legalName":"PCS Yazılım Organizasyon Limited Şirketi","url":"https://recla.app/","logo":"https://recla.app/icon.svg","image":"https://recla.app/public/og-cover.png","email":"hello@recla.app","telephone":"+90 535 207 26 06","sameAs":["https://www.instagram.com/recla.app/","https://www.linkedin.com/company/pcssoft/"],"address":{"@type":"PostalAddress","streetAddress":"Halkalı Merkez Mah. Halkalı Cad. No: 281/24 İç Kapı No: 53","addressLocality":"Küçükçekmece","addressRegion":"İstanbul","postalCode":"34303","addressCountry":"TR"},"contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"hello@recla.app","telephone":"+90 535 207 26 06","availableLanguage":["tr","en"]}]},{"@type":"WebPage","@id":"https://recla.app/randevu#sayfa","url":"https://recla.app/randevu","name":"On beş dakikalık teşhis · saat seç · Recla","description":"On beş dakika. İşletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Ücretsiz, bir kez, yükümlülük yok.","inLanguage":"tr","isPartOf":{"@id":"https://recla.app/#site"},"about":{"@id":"https://recla.app/#kurum"},"primaryImageOfPage":"https://recla.app/public/og-cover.png"}]}</script>
 </head>
@@ -81,6 +82,7 @@ p{margin:0}
   <p class="giris"><b>On beş dakika.</b> İşletmende müşterinin nereden kaçtığı konuşulur ve parayı
   getiren tek proje önerilir. Ücretsiz, bir kez, yükümlülük yok. Görüşmeden önce işletmen adına
   açık kaynaklardan bakılır.</p>
+  <p class="durust">Açık olalım: Recla’nın müşteri sonucu henüz sıfır. Bu yüzden ilk proje ücretsiz ve bu görüşmenin sonunda bir şey satın almak zorunda değilsin.</p>
 
   <div class="kutu">
     <div class="bekle" id="bekle">Takvim yükleniyor…</div>
@@ -147,11 +149,11 @@ p{margin:0}
       calLink: ETKINLIK,
       config: { theme: 'auto' },
     });
-    // Marka: renk BİZİM sayfamızdan geçirilir (vi8KIeQK — ücretsiz katmanda marka sınırı var,
+    // Marka: renk BİZİM sayfamızdan geçirilir (vi8KIeQK: ücretsiz katmanda marka sınırı var,
     // uygulanmazsa sayfanın kendi çerçevesi yine Recla'nın).
     Cal('ui', { styles: { branding: { brandColor: '#C85A3A' } }, hideEventTypeDetails: false, theme: 'auto' });
 
-    // Widget gerçekten çizildi mi — ölç, varsay. 8 saniyede iframe yoksa yedeğe düş.
+    // Widget gerçekten çizildi mi: ölç, varsay. 8 saniyede iframe yoksa yedeğe düş.
     var sayac = setInterval(function () {
       if (kutu.querySelector('iframe')) {
         yuklendi = true; clearInterval(sayac);

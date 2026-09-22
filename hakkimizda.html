@@ -48,7 +48,7 @@
   <p class="rc-legal__sub">Recla nedir, kim yapar, nereden gelir.</p>
 
   <h2>Recla nedir?</h2>
-  <p><b>Recla</b>, Türk B2B KOBİ'sinin "müşteri bulma + ulaşma + takip" işini bir robota devrettiği bir SaaS ürünüdür. Robotun beyni <b>Reader Claude</b> — Anthropic'in Claude modelleriyle çalışır (işin ağırlığına göre Sonnet 5, Opus 4.8 ya da Haiku 4.5), Adaptive Thinking + Max Effort + Plan Mode + Web Search + Deep Research özellikleri aktif.</p>
+  <p><b>Recla</b>, Türk B2B KOBİ'sinin "müşteri bulma + ulaşma + takip" işini bir robota devrettiği bir SaaS ürünüdür. Robotun beyni <b>Reader Claude</b>: Anthropic'in Claude modelleriyle çalışır, işin ağırlığına göre güç seçer, önce planını yazar, gerektiğinde sektörünü ve rakiplerini internetten okur, hesabı kendi yapar.</p>
 
   <p>Kullanıcı Recla.app'e bir satır iş tanımı yazar:</p>
   <div class="rc-legal__callout">
@@ -59,10 +59,10 @@
   <h2>Kim yapıyor?</h2>
   <p><b>PCS Yazılım Organizasyon Limited Şirketi</b>, İstanbul Halkalı merkezli bir yazılım şirketi. 2023'ten beri B2B yazılım hizmetleri sunuyor. CryptoHighway oyunu Apple App Store + Google Play'de yayında.</p>
 
-  <p>Recla 2026'da Yusuf İslam Aydın (kurucu) tarafından geliştirilmeye başlandı. Motivasyon basit: Türk KOBİ'sinin satış altyapısı geride. Yabancı tool'lar (HubSpot, Apollo) pahalı ve Türkçe değil. Recla Türkiye için, Türkçe, mobile-first.</p>
+  <p>Recla 2026'da Yusuf İslam Aydın (kurucu) tarafından geliştirilmeye başlandı. Motivasyon basit: Türk KOBİ'sinin satış altyapısı geride. Yabancı yazılımlar pahalı ve Türkçe değil. Recla Türkiye için, Türkçe, mobile-first.</p>
 
   <h2>Niye "Recla"?</h2>
-  <p>Recla, "Reader Claude" beyni etrafında inşa edilen bir satış robotu. İsim bilinçli — bir kelime, bir marka, kolay hatırlanır.</p>
+  <p>Recla, "Reader Claude" beyni etrafında inşa edilen bir satış robotu. İsim bilinçli seçildi: bir kelime, bir marka, kolay hatırlanır.</p>
 
   <ul>
     <li><b>Recla</b> = ürün (yazılım + robot bir bütün)</li>
@@ -73,25 +73,25 @@
   <h2>Felsefe</h2>
   <ul>
     <li><b>Şeffaflık:</b> Reader Claude asla kullanıcının onayı olmadan mesaj göndermez. Onay Kuyruğu her batch'i gösterir.</li>
-    <li><b>Veri sahipliği:</b> Verileriniz size aittir. AI eğitimi için kullanılmaz. İstediğiniz zaman silinebilir veya export edilebilir.</li>
-    <li><b>Türkiye odaklı:</b> Türkçe natif, KVKK uyumlu, Türk B2B kültürüne uyumlu mesaj tonları.</li>
-    <li><b>Sürdürülebilir teknik:</b> Self-host n8n (Hetzner), Supabase, açık standartlar. Vendor lock-in minimum.</li>
+    <li><b>Veri sahipliği:</b> Verileriniz size aittir. AI eğitimi için kullanılmaz. İstediğiniz zaman silinir ya da dosya olarak indirilir.</li>
+    <li><b>Türkiye odaklı:</b> Türkçe yazılmış, Türk B2B kültürüne uygun mesaj tonları. Kişisel verilerin nasıl işlendiği <a href="/kvkk">KVKK aydınlatma metninde</a> yazılı.</li>
+    <li><b>Kilitlenme yok:</b> sunucu ve veritabanı Recla'nın kendi hesaplarında, açık standartlarla. Veriniz tek bir sağlayıcıya kilitlenmez.</li>
     <li><b>Pragmatik:</b> Sıfırdan model eğitmek değil, hazır güçlü modelleri doğru yerde kullanmak.</li>
   </ul>
 
   <h2>Reader Claude yapılandırması</h2>
-  <p>Reader Claude sabit bir yapılandırmadır — her kullanıcı için aynı:</p>
+  <p>Reader Claude her kullanıcı için aynı çalışır. Kimseye farklı bir sürüm verilmez:</p>
   <ul>
-    <li><b>Anthropic Claude</b> — işin ağırlığına göre Sonnet 5, Opus 4.8, Haiku 4.5</li>
-    <li><b>Adaptive Thinking</b> — sorunun derinliğine göre düşünme bütçesi otomatik ayarlanır</li>
-    <li><b>Max Effort</b> — hız/maliyet için kısma yok, kalite önce</li>
-    <li><b>Plan Mode</b> — önce planlar, sonra uygular; adım atlamaz</li>
-    <li><b>Web Search</b> — gerçek zamanlı internet erişimi (sektör, rakip, trend araştırması)</li>
-    <li><b>Deep Research</b> — çoklu kaynak çapraz referans (yüzeyel arama değil)</li>
-    <li><b>Claude Code</b> — gerekirse hesap yapar, CSV parse eder, mini araç yazıp çalıştırır</li>
+    <li><b>İşin ağırlığına göre güç:</b> basit iş hızlı, zor iş güçlü modelle. Maliyet için kaliteden kısılmaz.</li>
+    <li><b>Soruna göre düşünme payı:</b> kolay soruya kısa, zor soruya uzun düşünür.</li>
+    <li><b>Acele yok:</b> hız uğruna adım atlanmaz.</li>
+    <li><b>Önce plan, sonra iş:</b> ne yapacağını yazar, onaylatır, sonra yapar.</li>
+    <li><b>Gerçek araştırma:</b> sektörünü, rakiplerini ve fiyatları o an internetten okur.</li>
+    <li><b>Tek kaynakla yetinmez:</b> bulduğunu başka kaynaklarla karşılaştırır.</li>
+    <li><b>Hesabı kendi yapar:</b> listeni okur, sayıyı çıkarır, gerekirse küçük bir araç yazıp çalıştırır.</li>
   </ul>
 
-  <p>Bu kombinasyon değişmez — Recla'nın söz verdiği kalite seviyesinin teknik temeli budur.</p>
+  <p>Bu çalışma biçimi her müşteride aynıdır. Modeller zamanla yenilenir; değişmeyen şey, plan kurmadan iş yapılmaması ve maliyet için kaliteden kısılmamasıdır.</p>
 
   <h2>Altyapı</h2>
   <p>Recla, kendi sunucusu olmayan dağıtık bir sistem:</p>
@@ -105,16 +105,16 @@
     <li><b>Instagram DM:</b> Meta Graph API (kullanıcının kendi IG Business)</li>
   </ul>
 
-  <p>Yusuf identity altyapı trafiğinde yok — Recla.app, PCS Yazılım'ın tüzel kişiliği altında bağımsız bir varlık.</p>
+  <p>Altyapı trafiği hiçbir kişisel hesabın üzerinden geçmez. Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.</p>
 
   <h2>Ekip</h2>
   <p>Şu an Recla'yı geliştiren çekirdek ekip:</p>
   <ul>
-    <li><b>Yusuf İslam Aydın</b> — kurucu, mimar, full-stack geliştirici, ürün</li>
-    <li><b>Reader Claude</b> — AI ortak (Claude + Claude Code) — kod yazımı, planlama, içerik üretimi</li>
+    <li><b>Yusuf İslam Aydın:</b> kurucu, mimar, geliştirici, ürün.</li>
+    <li><b>Reader Claude:</b> yapay zekâ ortak. Kod yazımı, planlama, içerik üretimi.</li>
   </ul>
 
-  <p>Ekip büyüyor. Birlikte çalışmak ister misin? <a href="mailto:hello@recla.app">hello@recla.app</a></p>
+  <p>Birlikte çalışmak ister misin? <a href="mailto:hello@recla.app">hello@recla.app</a></p>
 
   <h2>İletişim</h2>
   <div class="rc-legal__company">
