@@ -1,0 +1,26 @@
+# Repo kökündeki iç karar/denetim belgeleri ve dahili klasörler.
+# vercel.json'daki catch-all rewrite bunları statik dosya olarak
+# yayınlıyordu (22 Eyl 2026 ölçümü: hepsi https://recla.app/<yol> → 200).
+# .gitignore ile karıştırma: buradakiler REPODA KALIR, yalnız Vercel
+# derlemesine (ve dolayısıyla canlı sunuma) dahil edilmez.
+# Sözdizimi .gitignore ile aynı (bkz. Vercel .vercelignore dokümanı).
+
+00-KARAR-DUZELTME.md
+90-KOD-DENETIMI.md
+91-SKILL-SADAKATI.md
+IYS-ONAY-GUNU.md
+WA-KANAL-KARARI.md
+SKILL-PATCH-README.md
+implementation_audit_tool.md
+implementation_ic_deneyim.md
+recla-patch.zip
+
+.github/
+n8n/
+n8n-workflows/
+supabase/
+test/
+infra/
+docs/
+outputs/
+wa-worker/
