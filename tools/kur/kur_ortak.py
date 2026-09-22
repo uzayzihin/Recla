@@ -182,40 +182,51 @@ def sayac(deger):
 
 def sema(m, en_ust=False):
     """a2 · canlı şema: üç robot düğümü + 6 akış çizgisi, görünür alana girince 90 ms arayla çizilir.
-    Ders: M71SLJTB ("Live System Schematic" kabul edilen öneri) · 01M0TQGYYMDBQXXVBNE8J3BB46 (çizgi-çizimi 90 ms,
-    rezerve yükseklik = sıçrama yok) · MyrEnYxu (hareket + kontrast = iki ipucu).
-    Görsel dosya yok, satır içi SVG (f5). Oran CSS'te rezerve → CLS 0."""
-    t = lambda x, y, sinif, tr, en: '<text x="%d" y="%d" class="%s" data-i18n="%s">%s</text>' % (x, y, sinif, m.ph(tr, en), tr)
-    # düğümler: işletme → üç robot → müşteri
-    kutu = lambda x, robot=False: ('<rect x="%d" y="78" width="104" height="52" rx="16" class="dugum%s"/>'
-                                   % (x, " robot" if robot else ""))
-    # 6 akış çizgisi (pathLength=1 → stroke-dasharray:1 ile çizilir); --i sırayla 90 ms gecikme
-    hat = lambda i, d: '<path class="hat" style="--i:%d" pathLength="1" d="%s"/>' % (i, d)
-    oklar = (
-      hat(0, "M96 104 H130"),                       # işletme → organized
-      hat(1, "M234 104 H268"),                      # organized → optimized
-      hat(2, "M372 104 H406"),                      # optimized → systemized
-      hat(3, "M510 104 H544"),                      # systemized → müşteri
-      hat(4, "M458 130 V164 H182 V130"),            # systemized → organized (tekrar ettirir)
-      hat(5, "M320 78 V44 H182 V78"),               # optimized → organized (ölçüm geri besleme)
-    )
+    Ders: M71SLJTB ("Live System Schematic" kabul edilen öneri) · 01M0TQGYYMDBQXXVBNE8J3BB46 (çizgi-çizimi
+    90 ms arayla, rezerve yükseklik = sıçrama yok) · MyrEnYxu (hareket + kontrast = iki ipucu) ·
+    OULS5Fpu (kolay özümseme: okunmayan görsel görsel değildir).
+
+    DİKEY düzen, ölçümle seçildi: yatay 640x220 düzende şema dar kolona sığdırılınca yazı
+    375 pikselde 6 px'e, yatırımcı sütununda 6,6 px'e düşüyordu (Playwright ölçümü). Dikey düzen
+    360 piksel genişlikte sabit kalıyor, yazı her yerde 12,5 px. Görsel dosya yok, satır içi SVG (f5)."""
     kimlik = m.ph_id        # bir kez alınır: aria-labelledby ile <title id> aynı olmalı
-    return ('<svg class="sema%s" viewBox="0 0 640 220" role="img" aria-labelledby="%s" xmlns="http://www.w3.org/2000/svg">'
-      % (" ust" if en_ust else "", kimlik)
+    G, Y = 360, 424
+    KUTU_X, KUTU_G, KUTU_Y = 96, 168, 46
+    ust = lambda i: 12 + i * 90                      # beş düğümün üst kenarı
+    kutu = lambda i, robot=False: ('<rect x="%d" y="%d" width="%d" height="%d" rx="14" class="dugum%s"/>'
+                                   % (KUTU_X, ust(i), KUTU_G, KUTU_Y, " robot" if robot else ""))
+    def yazi(i, tr_ad, en_ad, tr_not, en_not):
+        return ('<text x="%d" y="%d" class="ad" data-i18n="%s">%s</text>'
+                '<text x="%d" y="%d" class="not" data-i18n="%s">%s</text>'
+                % (KUTU_X + 14, ust(i) + 20, m.ph(tr_ad, en_ad), tr_ad,
+                   KUTU_X + 14, ust(i) + 36, m.ph(tr_not, en_not), tr_not))
+    hat = lambda i, d: '<path class="hat" style="--i:%d" pathLength="1" d="%s"/>' % (i, d)
+    ileri = [hat(i, "M180 %d V%d" % (ust(i) + KUTU_Y, ust(i + 1))) for i in range(4)]
+    # geri besleme: systemized → organized (tekrar ettirir) solda · optimized → organized (ölçüm) sağda
+    geri = [hat(4, "M%d %d H40 V%d H%d" % (KUTU_X, ust(3) + 23, ust(1) + 23, KUTU_X)),
+            hat(5, "M%d %d H320 V%d H%d" % (KUTU_X + KUTU_G, ust(2) + 23, ust(1) + 23, KUTU_X + KUTU_G))]
+    etiket = ('<text x="4" y="%d" class="not" data-i18n="%s">%s</text>'
+              '<text x="4" y="%d" class="not" data-i18n="%s">%s</text>'
+              % (ust(2) + 10, m.ph("tekrar", "and it"), "tekrar",
+                 ust(2) + 24, m.ph("ettirir", "repeats"), "ettirir")
+              + '<text x="268" y="%d" class="not" data-i18n="%s">%s</text>'
+                '<text x="268" y="%d" class="not" data-i18n="%s">%s</text>'
+              % (ust(1) + 44, m.ph("ölçüm", "the measurement"), "ölçüm",
+                 ust(1) + 58, m.ph("geri döner", "returns"), "geri döner"))
+    return ('<svg class="sema%s" viewBox="0 0 %d %d" role="img" aria-labelledby="%s" xmlns="http://www.w3.org/2000/svg">'
+      % (" ust" if en_ust else "", G, Y, kimlik)
       + '<title id="%s" data-i18n="%s">%s</title>' % (kimlik, m.ph(
-          "Recla'nın akışı: işletme gelir, üç robot sırayla çalışır, müşteri döner.",
+          "Recla'nın akışı: işletme gelir, üç robot sırayla çalışır, müşteri geri döner.",
           "Recla's flow: a business arrives, three robots work in sequence, a customer comes back."),
-          "Recla'nın akışı: işletme gelir, üç robot sırayla çalışır, müşteri döner.")
-      + kutu(-8) + kutu(130, True) + kutu(268, True) + kutu(406, True) + kutu(544)
-      + "".join(oklar)
-      + t(10, 100, "ad", "İşletme", "Business") + t(10, 118, "not", "adı ve şehri", "name and city")
-      + t(140, 100, "ad", "organized", "organized") + t(140, 118, "not", "teşhis eder", "diagnoses")
-      + t(278, 100, "ad", "optimized", "optimized") + t(278, 118, "not", "kurar", "builds")
-      + t(416, 100, "ad", "systemized", "systemized") + t(416, 118, "not", "bulur, arar", "finds, calls")
-      + t(554, 100, "ad", "Müşteri", "Customer") + t(554, 118, "not", "geri döner", "comes back")
-      + t(196, 40, "not", "ölçüm geri döner", "the measurement returns")
-      + t(196, 180, "not", "tekrar ettirir", "and it repeats")
-      + "</svg>")
+          "Recla'nın akışı: işletme gelir, üç robot sırayla çalışır, müşteri geri döner.")
+      + kutu(0) + kutu(1, True) + kutu(2, True) + kutu(3, True) + kutu(4)
+      + "".join(ileri) + "".join(geri)
+      + yazi(0, "İşletme", "Business", "adı ve şehri", "name and city")
+      + yazi(1, "organized", "organized", "teşhis eder", "diagnoses")
+      + yazi(2, "optimized", "optimized", "kurar", "builds")
+      + yazi(3, "systemized", "systemized", "bulur, arar", "finds, calls")
+      + yazi(4, "Müşteri", "Customer", "geri döner", "comes back")
+      + etiket + "</svg>")
 
 def kosu_seridi(m, bolum=True):
     """b1 · koşu şeridi: GERÇEK denetçi hükümlerinden 6 satır (kur_kosu.veri()).
