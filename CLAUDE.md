@@ -1,5 +1,12 @@
 # Recla — kod standartları
 
+> **§0 · Oturum başlangıcı (her oturum, her model, worktree dahil).** Önce
+> `/Users/thereader/Documents/$/Bilinc/orkestra/00-SEF.md` §0 canlanma sırasını uygula:
+> `01-DURUM.md` (nerede kaldık) → `02-OTURUMLAR.md` (sahiplik; düzenlemeden önce satırını yaz) →
+> hafıza → `05-KAYNAKLAR.md` → `git fetch`. Bitişte `01-DURUM.md`'ye devir kaydı
+> (`tarih · oturum · yaptı → öğrendi → sıradaki · engel`). Model ve effort fişte yazar; yazmıyorsa
+> `04-MODEL-POLITIKASI.md`. Bu klasör yoksa (başka makine) `Bilinc/orkestra/plan-anlik/` yedeğinden başla.
+
 Bu dosya, aynı hatanın tekrar yazılmaması için tutulur. Her madde, **canlıda
 yakalanmış** bir arızadan çıkmıştır; kuralın altında hangi arıza olduğu yazar.
 
