@@ -249,8 +249,8 @@ def kosu_seridi(m, bolum=True):
     d = v["dagilim"]
     ic = ('<div class="kosu acil">'
       '<div class="kosu-ust"><span class="rozetli olcum" role="note" aria-label="Recla\'nın kendi ölçümü">'
-      + S("%d hükümden %d'%s geçti" % (v["toplam"], d["aligned"], sayi_eki(d["aligned"])),
-            "%d of %d verdicts passed" % (d["aligned"], v["toplam"]))
+      + S("%d hükümden %d'%s geçti (%s)" % (v["toplam"], d["aligned"], sayi_eki(d["aligned"]), v["an_tr"]),
+            "%d of %d verdicts passed (%s)" % (d["aligned"], v["toplam"], v["an_en"]))
       + '</span><span>'
       # Dürüstlük: burada 39 hükmün 6'sı basılıyor; "hepsi aşağıda" demek sayıyı olduğundan çok gösterirdi.
       + S("%d saptı · %d eksik · en son altısı aşağıda" % (d["drifted"], d["incomplete"]),

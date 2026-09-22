@@ -62,9 +62,15 @@ def kapi(satirlar_):
             if gizli and gizli in metin: raise KosuDurdu("beyaz liste dışı alan (dal/sha/dizin) basılacaktı: %r" % gizli)
     return True
 
+_AY_KISA    = {1:"Oca",2:"Şub",3:"Mar",4:"Nis",5:"May",6:"Haz",7:"Tem",8:"Ağu",9:"Eyl",10:"Eki",11:"Kas",12:"Ara"}
+_AY_KISA_EN = {1:"Jan",2:"Feb",3:"Mar",4:"Apr",5:"May",6:"Jun",7:"Jul",8:"Aug",9:"Sep",10:"Oct",11:"Nov",12:"Dec"}
+
 def veri(n=6):
     k = oku(); s = satirlar(k, n); kapi(s); d = dagilim(k)
+    en_yeni = max(x["zaman"] for x in k)          # ölçümün ANI: sayfadaki sayı bu ana aittir
+    ay, gun, saat = int(en_yeni[5:7]), int(en_yeni[8:10]), en_yeni[11:16]
     return {"satirlar": s, "dagilim": d, "toplam": len(k), "gecti": d["aligned"],
+            "an_tr": "%d %s %s" % (gun, _AY_KISA[ay], saat), "an_en": "%s %d, %s" % (_AY_KISA_EN[ay], gun, saat),
             "kaynak": [x["_dizin"] for x in s]}   # PR gövdesi için kayıt dizini adları (sayfaya basılmaz)
 
 def sina():
