@@ -239,7 +239,8 @@ def canli_kat():
         # "optimized · 6 sistem · 4 koşu" site dizininin 23 koşusunu dışarıda bırakıyordu (F7 öz-denetim 1. tur K3).
         # Bağlantı rolün /robots bölümüne: orada rolün iki günlüğü de ayrı ayrı sayısıyla duruyor.
         kat[rol] = {"skill": sum(1 for s in OLCUM["skiller"] if s.split("/")[0] in dizinler),
-                    "kosu": sum(kayit_sayisi(d) for d in dizinler), "log": "/robots#%s" % rol}
+                    "kosu": sum(kayit_sayisi(d) for d in dizinler), "log": "/robots#%s" % rol,
+                    "birim": toplam_birimi(dizinler)}
     # KAPI: rollerin skill toplamı diskteki kurulu sisteme eşit olmalı (bir skill iki role ya da hiçbir role düşmesin)
     if sum(v["skill"] for v in kat.values()) != OLCUM["skill"]:
         raise KatDurdu("rol skill toplamı %d ≠ kurulu sistem %d; ROL eşlemesi güncellenmeli. BASILMADI"
@@ -276,11 +277,12 @@ def sema(m):
                    KUTU_X + 14, UST[i] + 36, m.ph(tr_not, en_not), tr_not))
     def robot(i, rol, tr_not, en_not):
         v = kat[rol]
-        # "kayıt": rolün toplamı koşu ile hükmü birlikte sayar; /robots#<rol> dökümü aynı sözcüğü basar (8. tur c2)
-        tr = "%d sistem · %d kayıt" % (v["skill"], v["kosu"])
-        en = "%d systems · %d records" % (v["skill"], v["kosu"])
-        etiket_tr = "run %s: %d kurulu sistem, %d kayıt; kadro sayfasındaki bölümü" % (rol, v["skill"], v["kosu"])
-        etiket_en = "run %s: %d installed systems, %d records; its section on the crew page" % (rol, v["skill"], v["kosu"])
+        # birim canli_kat()'tan: karışık rolde "kayıt", tek günlüklü rolde günlüğün kendi birimi (8. tur c2 · 10. tur c3)
+        btr, ben = v["birim"]
+        tr = "%d sistem · %d %s" % (v["skill"], v["kosu"], btr)
+        en = "%d systems · %d %s" % (v["skill"], v["kosu"], ben)
+        etiket_tr = "run %s: %d kurulu sistem, %d %s; kadro sayfasındaki bölümü" % (rol, v["skill"], v["kosu"], btr)
+        etiket_en = "run %s: %d installed systems, %d %s; its section on the crew page" % (rol, v["skill"], v["kosu"], ben)
         return ('<a href="%s" class="dugum-bag" aria-label="%s" data-i18n-aria="%s">' % (v["log"], etiket_tr, m.ph(etiket_tr, etiket_en))
                 + kutu(i, True) + yazi(i, rol, rol, tr_not, en_not)
                 + '<circle cx="%d" cy="%d" r="3" class="nokta"/>' % (KUTU_X + 17, UST[i] + 48)
@@ -528,18 +530,29 @@ ESKI_KUNYE = ("İç Kapı", "No: 281/24")                           # kaşeden �
 # çözülür (&amp;nbsp;), aranan iki sözcüğün ARASINDA yalnız boşluk, tire ya da etiket olabilir. 8. tur: katlamasız kalıp
 # "TEKNOPARK İSTANBUL"u kaçırıyordu. 9. tur c2: harf/rakam dışını boşluğa indiren katla() etiketi sözcüğe çeviriyor
 # ("<b>Teknopark</b> <i>İstanbul</i>" kaçıyordu) ve noktalamayı siliyordu ("bir teknopark. İstanbul'da" yanlış alarm).
-# Ham metin taranır (öznitelik, yorum, JSON dahil); etiket kalıpta iki sözcüğün ARASINDA kabul edilir. Etiketi boşluksuz
-# silen ikinci geçiş "2025</td><td>Zaim"i "2025zaim" yapıp yanlış alarm veriyordu (kırmızı/yeşil sınamada yakalandı).
-# Önündeki sözcük (etiketler boşluk sayılarak) "zaim" ise kurum doğrudur.
+# Ham metin taranır (öznitelik, yorum, JSON dahil). 10. tur c1: ayırıcıyı beyaz listeye almak (boşluk/tire/etiket) eski
+# kapıdan ZAYIFTI: sitenin kendi künye ayırıcısı " · ", en/em dash, "/", ":", parantez, soft hyphen geçiyordu. Şimdi iki
+# sözcük arasında harf/rakam DIŞINDAKİ her şey ve etiket ayırıcı sayılır. Tek istisna ÖZEL AD kuralı: kurum adı büyük
+# harfle yazılır ("Teknopark"); kaynakta küçük harfli "teknopark" (cins isim) ile "İstanbul" arasında cümle ya da yan cümle
+# noktalaması (. , ; ! ?) varsa yanlış kurum sayılmaz ("bir teknopark. İstanbul'da", "Halkalı teknopark, İstanbul").
+# Önündeki sözcük (etiketler boşluk sayılarak) "zaim" ise kurum doğrudur. "teknoparkistanbul" (alan adı) her zaman durur.
 _KATLA_TR = str.maketrans("ÇĞIİÖŞÜÂÎÛçğıöşüâîû", "cgiiosuaiucgiosuaiu")
-_KURUM_KALIP = re.compile(r"teknopark(?:[\s\-_]|<[^>]*>)*istanbul|teknoparkistanbul")
+_KURUM_KALIP = re.compile(r"teknopark((?:[^a-z0-9<]|<[^>]*>)*)istanbul|teknoparkistanbul")
 def yanlis_kurum(doc):
     import html as _html
-    ham = _html.unescape(_html.unescape(doc)).translate(_KATLA_TR).lower()
-    for m_ in _KURUM_KALIP.finditer(ham):
-        onceki = re.findall(r"[a-z0-9]+", re.sub(r"<[^>]*>", " ", ham[max(0, m_.start() - 60):m_.start()]))
-        if m_.group(0) == "teknoparkistanbul" or not (onceki and onceki[-1] == "zaim"):
+    ham = _html.unescape(_html.unescape(doc))
+    kat = ham.translate(_KATLA_TR).lower()
+    ayni_uzunluk = len(kat) == len(ham)              # değilse büyük/küçük harf ayrımına güvenilmez: sıkı davran
+    for m_ in _KURUM_KALIP.finditer(kat):
+        if m_.group(0) == "teknoparkistanbul":
             return m_.group(0)
+        onceki = re.findall(r"[a-z0-9]+", re.sub(r"<[^>]*>", " ", kat[max(0, m_.start() - 60):m_.start()]))
+        if onceki and onceki[-1] == "zaim":
+            continue
+        ara = re.sub(r"<[^>]*>", " ", m_.group(1))
+        if ayni_uzunluk and ham[m_.start()] == "t" and re.search(r"[.,;!?]", ara):
+            continue                                   # cins isim + noktalama sınırı
+        return m_.group(0)
     return None
 def kunye_kapisi(doc, ad="sayfa", altbilgi=True, org_sart=True):
     """KAPI: görünür künye kaşeyle birebir (altbilgi=True ise), eski biçim 0, Organization JSON-LD'de legalName + taxID +
@@ -558,8 +571,14 @@ def kunye_kapisi(doc, ad="sayfa", altbilgi=True, org_sart=True):
         for x in (d if isinstance(d, list) else [d]):
             if not isinstance(x, dict):
                 kotu.append("beklenmeyen JSON-LD biçimi (%s)" % type(x).__name__); continue
-            for n in (x.get("@graph") or [x]):
-                if isinstance(n, dict) and n.get("@type") == "Organization": org.append(n)
+            gr = x.get("@graph", [x])                  # 10. tur c2: {"@graph": 123} çıplak TypeError veriyordu
+            gr = [gr] if isinstance(gr, dict) else gr
+            if not isinstance(gr, list):
+                kotu.append("beklenmeyen @graph biçimi (%s)" % type(gr).__name__); continue
+            for n in gr:
+                if not isinstance(n, dict):
+                    kotu.append("beklenmeyen @graph öğesi (%s)" % type(n).__name__); continue
+                if n.get("@type") == "Organization": org.append(n)
     if org_sart and not org: kotu.append("Organization JSON-LD yok")
     for n in org:
         a = n.get("address") or {}
@@ -881,6 +900,11 @@ def kayit_yolu(robot):
 KAYIT_BIRIM = {"organizasyon": ("hüküm", "verdicts")}
 def kayit_birimi(robot):
     return KAYIT_BIRIM.get(robot, ("koşu", "runs"))
+def toplam_birimi(dizinler):
+    """Birden çok günlüğün toplamının birimi (10. tur c3): hepsi aynı birimdeyse o birim, karışıksa "kayıt". Şema düğümü ve
+    /robots#<rol> dökümü AYNI fonksiyonu kullanır; önce düğüm "2 kayıt" derken hedefi "2 koşu" diyordu."""
+    b = {kayit_birimi(d) for d in dizinler}
+    return b.pop() if len(b) == 1 else ("kayıt", "records")
 def kayit_sayisi(robot):
     """Günlüğün sayısı: kayıt dizini (kosu_sayisi). Denetçide her dizin bir hüküm yazar; ikisi ayrışırsa sayfa BASILMAZ."""
     n = kosu_sayisi(robot)
@@ -920,8 +944,8 @@ kume_kapisi("kur_ortak", KAYIT_AD=KAYIT_AD, KAYIT_BASLIK=KAYIT_BASLIK, ROL=_rol_
 if len(_rol_dizin) != len(set(_rol_dizin)) or {k_ for _r, _d, k_ in ROL} != set(KADRO):
     raise KumeDurdu("kur_ortak: ROL'de bir robot iki rolde ya da rolün kadro robotu KADRO'yla tutmuyor: %r. BASILMADI" % (ROL,))
 def rol_kosu_satiri(m, rol):
-    """/robots#<rol> dökümü. Her günlük kayit_bag() ile AYNI metinle anılır (8. tur c2 · 6. tur Y1); rolün toplamı birimleri
-    karışabildiği için (koşu + hüküm) "kayıt" sayılır, şema düğümü de aynı sözcüğü basar."""
+    """/robots#<rol> dökümü. Her günlük kayit_bag() ile AYNI metinle anılır (8. tur c2 · 6. tur Y1); rolün toplamının birimi
+    toplam_birimi()'nden (karışıksa "kayıt"), şema düğümü de aynı fonksiyonu kullanır (10. tur c3)."""
     dizinler = dict((r, d) for r, d, _ in ROL)[rol]
     if len(dizinler) == 1:
         return kayit_bag(m, dizinler[0])
@@ -930,5 +954,6 @@ def rol_kosu_satiri(m, rol):
         top += kayit_sayisi(d); tr, en = _kayit_metni(d); ust_ = KAYIT_AD[d][2]
         parca_tr.append('<a href="%s">%s</a>%s' % (kayit_yolu(d), tr, " (üst rol)" if ust_ else ""))
         parca_en.append('<a href="%s">%s</a>%s' % (kayit_yolu(d), en, " (role above)" if ust_ else ""))
-    return ('<p class="kayit-bag">' + m.s("Bu bölümün %s kaydı, toplam %d kayıt: " % (sayi_yazi(len(dizinler)), top) + " · ".join(parca_tr),
-                                          "This section's %s logs, %d records in total: " % (sayi_yazi(len(dizinler), True), top) + " · ".join(parca_en)) + "</p>")
+    btr, ben = toplam_birimi(dizinler)
+    return ('<p class="kayit-bag">' + m.s("Bu bölümün %s kaydı, toplam %d %s: " % (sayi_yazi(len(dizinler)), top, btr) + " · ".join(parca_tr),
+                                          "This section's %s logs, %d %s in total: " % (sayi_yazi(len(dizinler), True), top, ben) + " · ".join(parca_en)) + "</p>")
