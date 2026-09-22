@@ -764,7 +764,8 @@ def sayfa_index(S, v):
              % (N.soz(3, buyuk=True), N(e["sayfa"]), N(n), N.soz(v["claude_olcum"]), N(motor_denenen(v)), k("IcFneFCE", "DruFs8PM"),
                 havuz_cumle(N, ch), N(e["sayfa"]), kacinda(N, e["jsonld_yok"], e["sayfa"]), k("tgbi10vb", "nbjnnQSi"),
                 A, A, k("UXM1QkBn", "biCkn4qo"), k("CS Sales L9", "IcFneFCE")))
-    g.append('<section class="bolum"><h2 class="gozetim">Açık kart</h2><p class="gorunen acil">Recla erken: ödeyen bir müşteriden gelmiş sonuç bugün %s. '
+    # Açık kart CTA'dan uzakta, "oldu" ölçütünün hemen ardında durur (öz-denetim 23:40 · üçüncü soru): dürüstlük saklanmaz, son argüman da olmaz.
+    g.insert(2, '<section class="bolum"><h2 class="gozetim">Açık kart</h2><p class="gorunen acil">Recla erken: ödeyen bir müşteriden gelmiş sonuç bugün %s. '
              'Bu yüzden burada her cümle bir kayda dayanır; ölçülemeyen şey "ölçülemedi" diye yazılır. %s</p></section>'
              % (N(t["odeyen"]), k("UlyZHxIs", "XJUqWH34")))
     # waxH48FI · telefon sonrası 8 satır (kişi adı yok; müşterinin cümlesi tırnak içinde)
