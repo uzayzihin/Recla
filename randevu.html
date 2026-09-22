@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teşhis saati seç · Recla</title>
+<meta name="description" content="On beş dakikalık müşteri kaçağı teşhisi için kendine saat seç. Ücretsiz, bir kez, yükümlülük yok.">
+<link rel="canonical" href="https://recla.app/randevu">
+<meta name="robots" content="noindex,follow">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">
+<!--
+  RANDEVU · recla.app/randevu
+  Ders LjQsq9C8: teslim edilen yüzey "professional, brand-free" olmalı — kullandığın aracı
+    ve kişisel kimliği müşteriye reklam etme. Bu yüzden ziyaretçi recla.app'ten çıkmaz ve
+    hiçbir yerde ham Cal.com adresi ya da hesabın kişisel kullanıcı adı GÖSTERİLMEZ.
+  Ders A7xKdtVS: Cal.com ücretsiz katmanda HTML embed dahildir; widget etkinlik linkinden
+    "embed code" ile alınır (inline / floating / pop-up).
+  Ders vi8KIeQK: ücretsiz katmanın marka sınırı gerçektir — renk gönderimi sessizce yok
+    sayılabilir. Bu yüzden sayfanın kendi çerçevesi (başlık, zemin, dipnot) Recla'nındır;
+    marka yalnız widget'a bırakılmaz.
+  ⚠️ Dürüst düşme: widget yüklenmezse ziyaretçi boş ekranla kalmaz; telefon ve e-posta
+    görünür (CLAUDE.md §3 — sessizce çalışmayan yüzey yanlış yüzeydir).
+-->
+<style>
+:root{
+  --zemin:#F6F4EF; --kart:#FCFBF8; --cip:#EFEDE7; --murekkep:#1E1D1A; --soluk:#98958C;
+  --cizgi:rgba(30,29,26,.10); --vurgu:#C85A3A; --golge:0 2px 14px rgba(0,0,0,.07);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --zemin:#1B1A17; --kart:#232220; --cip:#2E2C28; --murekkep:#F6F4EF; --soluk:#A9A69C;
+  --cizgi:rgba(246,244,239,.12); --vurgu:#E07A57; --golge:0 2px 14px rgba(0,0,0,.35);
+}}
+:root[data-theme="dark"]{
+  --zemin:#1B1A17; --kart:#232220; --cip:#2E2C28; --murekkep:#F6F4EF; --soluk:#A9A69C;
+  --cizgi:rgba(246,244,239,.12); --vurgu:#E07A57; --golge:0 2px 14px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--zemin);color:var(--murekkep);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.sayfa{max-width:1000px;margin:0 auto;padding:28px 20px calc(48px + env(safe-area-inset-bottom,0px))}
+.ust{display:flex;align-items:center;gap:12px;margin-bottom:26px;text-decoration:none;color:inherit}
+.ust img{width:28px;height:28px;flex:none}
+.ust .marka{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.ust .alt{font-size:14px;color:var(--soluk)}
+h1{font-size:clamp(24px,5.4vw,31px);line-height:1.18;letter-spacing:-.02em;font-weight:700;margin:0 0 10px;text-wrap:balance}
+p{margin:0}
+.giris{font-size:16.5px;color:var(--murekkep);max-width:60ch}
+.giris b{font-weight:600}
+.kutu{margin-top:22px;background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:8px;min-height:560px;position:relative}
+#cal-inline{width:100%;min-height:560px;overflow:auto}
+.yedek{padding:26px 22px;text-align:center}
+.yedek p{margin-bottom:10px}
+.yedek a.tel{display:inline-block;margin-top:6px;font-weight:700;font-size:19px;color:var(--murekkep);text-decoration:none;border-bottom:2px solid var(--vurgu)}
+.bekle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soluk);font-size:15px;pointer-events:none}
+.dip{margin-top:34px;padding-top:18px;border-top:1px solid var(--cizgi);font-size:12.5px;line-height:1.7;color:var(--soluk);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dip nav{display:flex;gap:12px}
+.dip a{text-decoration:none;color:var(--soluk)}
+.dip a:hover{color:var(--vurgu)}
+</style>
+</head>
+<body>
+<main class="sayfa">
+  <a class="ust" href="/">
+    <img src="/icon.svg" alt="" width="28" height="28">
+    <span><span class="marka">Recla</span><br><span class="alt">Müşteri kaçağı teşhisi</span></span>
+  </a>
+
+  <h1>Kendine bir saat seç</h1>
+  <p class="giris"><b>On beş dakika.</b> İşletmende müşterinin nereden kaçtığı konuşulur ve parayı
+  getiren tek proje önerilir. Ücretsiz, bir kez, yükümlülük yok. Görüşmeden önce işletmen adına
+  açık kaynaklardan bakılır.</p>
+
+  <div class="kutu">
+    <div class="bekle" id="bekle">Takvim yükleniyor…</div>
+    <div id="cal-inline"></div>
+    <div class="yedek" id="yedek" hidden>
+      <p><b>Takvim açılmadı.</b> Bu sayfa yerine doğrudan arayabilirsin; aynı görüşme.</p>
+      <a class="tel" href="tel:+905352072606">0535 207 26 06</a>
+      <p style="margin-top:14px;font-size:14px;color:var(--soluk)">Ya da yaz:
+        <a href="mailto:hello@recla.app" style="color:inherit">hello@recla.app</a></p>
+    </div>
+  </div>
+
+  <footer class="dip">
+    <div>Recla · PCS Yazılım Organizasyon Ltd. Şti. · hello@recla.app</div>
+    <nav><a href="/">Ana sayfa</a><a href="/kvkk">KVKK</a><a href="/iletisim">İletişim</a></nav>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  // Cal.com resmî gömme betiği (A7xKdtVS: ücretsiz katmanda HTML embed dahil).
+  // Ziyaretçi recla.app'te kalır; adres çubuğunda Cal.com ve kişisel kullanıcı adı görünmez.
+  var ETKINLIK = 'yusuf-islam-aydın-aakwfi/teshis-15dk';   // hesap adı yalnız burada; ekranda YOK
+  var bekle = document.getElementById('bekle');
+  var yedek = document.getElementById('yedek');
+  var kutu = document.getElementById('cal-inline');
+  var yuklendi = false;
+
+  function dus(sebep) {                 // dürüst düşme: boş kutu bırakma
+    if (yuklendi) return;
+    console.error('randevu: takvim yüklenemedi', sebep);
+    if (bekle) bekle.hidden = true;
+    kutu.hidden = true;
+    yedek.hidden = false;
+  }
+
+  try {
+    (function (C, A, L) {
+      var p = function (a, ar) { a.q.push(ar); };
+      var d = C.document;
+      C.Cal = C.Cal || function () {
+        var cal = C.Cal; var ar = arguments;
+        if (!cal.loaded) {
+          cal.ns = {}; cal.q = cal.q || [];
+          var s = d.createElement('script'); s.src = A;
+          s.onerror = function () { dus('betik indirilemedi'); };
+          d.head.appendChild(s); cal.loaded = true;
+        }
+        if (ar[0] === L) {
+          var api = function () { p(api, arguments); };
+          var ns = ar[1]; api.q = api.q || [];
+          if (typeof ns === 'string') { cal.ns[ns] = cal.ns[ns] || api; p(cal.ns[ns], ar); p(cal, ['initNamespace', ns]); }
+          else p(cal, ar);
+          return;
+        }
+        p(cal, ar);
+      };
+    })(window, 'https://app.cal.com/embed/embed.js', 'init');
+
+    Cal('init', { origin: 'https://cal.com' });
+    Cal('inline', {
+      elementOrSelector: '#cal-inline',
+      calLink: ETKINLIK,
+      config: { theme: 'auto' },
+    });
+    // Marka: renk BİZİM sayfamızdan geçirilir (vi8KIeQK — ücretsiz katmanda marka sınırı var,
+    // uygulanmazsa sayfanın kendi çerçevesi yine Recla'nın).
+    Cal('ui', { styles: { branding: { brandColor: '#C85A3A' } }, hideEventTypeDetails: false, theme: 'auto' });
+
+    // Widget gerçekten çizildi mi — ölç, varsay. 8 saniyede iframe yoksa yedeğe düş.
+    var sayac = setInterval(function () {
+      if (kutu.querySelector('iframe')) {
+        yuklendi = true; clearInterval(sayac);
+        if (bekle) bekle.hidden = true;
+      }
+    }, 250);
+    setTimeout(function () { clearInterval(sayac); if (!yuklendi) dus('8 sn içinde iframe çizilmedi'); }, 8000);
+  } catch (e) {
+    dus(e && e.message);
+  }
+})();
+</script>
+</body>
+</html>
