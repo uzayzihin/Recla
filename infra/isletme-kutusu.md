@@ -22,7 +22,7 @@ ziyaretçi ──POST──▶ recla.app/api/isletme                      api/is
                                           └─▶ 200 {ok, teshis, olcum} · 400 · 429 · 502
 ```
 
-Sınama sayfası: `recla.app/isletme-test.html` (`noindex`, `vercel.json`'a kural eklenmedi).
+Sınama sayfası: **`recla.app/isletme-test`** (`noindex`; `vercel.json`'a kural eklenmedi. `cleanUrls: true` olduğu için `.html` uzantılı adres 308 ile uzantısız adrese döner, ölçüldü).
 Ürün arayüzü (`index.html` içindeki kutu) **ayrı fiş**; bu değişiklik `index.html`'e dokunmadı.
 
 ## 2 · Bu değişiklikle gelen dosyalar
@@ -131,7 +131,7 @@ Beklenen: **HTTP 200**, ≤15 sn, gövdede `ok:true` ve 13 satırı ders kimlikl
 eşleşip eşleşmediği (`api/teshis.js` de aynı değeri kullanıyor, o çalışıyorsa bu da çalışır).
 `500 config` demek ortam değişkeni yok (Preview'da normaldir).
 
-3. Gözle kanıt: `https://recla.app/isletme-test.html`.
+3. Gözle kanıt: `https://recla.app/isletme-test` (uzantılı adres 308 ile buraya döner).
 
 ## 8 · Bilinen kusur · bu oturumun sahipliğinde DEĞİL
 
@@ -141,3 +141,16 @@ ziyaretçiye **HTTP 200** olarak gider. Bu akışta düzeltildi ve canlıda öl�
 (429 ve 400 doğru dönüyor). **Aynı kalıp `n8n-workflows/teshis-formu.json` ve
 `n8n-workflows/cal-booking.json` içinde duruyor**; o dosyalar başka oturumun
 sahipliğinde, `Bilinc/orkestra/01-DURUM.md` "Engeller"e yazıldı.
+
+## 9 · Önizleme yayınında ölçülenler (PR #34, dal `isletme-kutusu`)
+
+| İstek | Sonuç | Neden doğru |
+|---|---|---|
+| `GET /api/isletme` | **405** | yalnız POST |
+| `POST /api/isletme` geçerli gövde | **500 `config`** | Preview'da `TESHIS_WEBHOOK_SECRET` bilerek boş; uç "teşhis yok" demek yerine kapalı arıza veriyor |
+| `POST /api/isletme` eksik alan | **400 `validation`** + alan bazlı hata | doğrulama Preview'da da çalışıyor |
+| `GET /isletme-test` | **200**, `noindex,nofollow` | sayfa yayına girdi, arama sonucuna girmiyor |
+| `GET /isletme-test.html` | **308 → /isletme-test** | `cleanUrls` |
+
+Bu ölçüm işlevin Vercel'de **derlendiğini ve koştuğunu** kanıtlar; teşhisin kendisi Production
+anahtarı gerektirdiği için §7'deki `curl` merge sonrası alınır.
