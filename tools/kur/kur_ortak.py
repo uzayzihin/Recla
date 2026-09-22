@@ -196,6 +196,17 @@ def sayi_eki(n):
     if n % 1000: return _EK[100]      # 100, 200 ... "yüz" ile biter
     return _EK[1000]                  # 1000, 2000 ... "bin" ile biter
 
+# Ayrılma hâli eki de okunuştan (F7b: Hakkımızda "2021'den beri"; sabit "'ten" 2023'te doğru, 2021'de yanlış olurdu).
+_AYRILMA = {1:"den",2:"den",3:"ten",4:"ten",5:"ten",6:"dan",7:"den",8:"den",9:"dan",10:"dan",20:"den",30:"dan",40:"tan",
+            50:"den",60:"tan",70:"ten",80:"den",90:"dan",100:"den",1000:"den"}
+def sayi_ayrilma_eki(n):
+    """2021 → 'den (bir) · 2023 → 'ten (üç) · 2030 → 'dan (otuz) · 2000 → 'den (bin)."""
+    n = int(n)
+    if n % 10: return _AYRILMA[n % 10]
+    if n % 100: return _AYRILMA[n % 100]
+    if n % 1000: return _AYRILMA[100]
+    return _AYRILMA[1000]
+
 # Başlıkta geçen sayılar yazıyla (1-16): "sekiz soru", "beş şey". Sayı listeden sayılır, yazısı buradan.
 _YAZI_TR = {1:"bir",2:"iki",3:"üç",4:"dört",5:"beş",6:"altı",7:"yedi",8:"sekiz",9:"dokuz",10:"on",
             11:"on bir",12:"on iki",13:"on üç",14:"on dört",15:"on beş",16:"on altı"}
@@ -228,7 +239,7 @@ def canli_kat():
         # "optimized · 6 sistem · 4 koşu" site dizininin 23 koşusunu dışarıda bırakıyordu (F7 öz-denetim 1. tur K3).
         # Bağlantı rolün /robots bölümüne: orada rolün iki günlüğü de ayrı ayrı sayısıyla duruyor.
         kat[rol] = {"skill": sum(1 for s in OLCUM["skiller"] if s.split("/")[0] in dizinler),
-                    "kosu": sum(kosu_sayisi(d) for d in dizinler), "log": "/robots#%s" % rol}
+                    "kosu": sum(kayit_sayisi(d) for d in dizinler), "log": "/robots#%s" % rol}
     # KAPI: rollerin skill toplamı diskteki kurulu sisteme eşit olmalı (bir skill iki role ya da hiçbir role düşmesin)
     if sum(v["skill"] for v in kat.values()) != OLCUM["skill"]:
         raise KatDurdu("rol skill toplamı %d ≠ kurulu sistem %d; ROL eşlemesi güncellenmeli. BASILMADI"
@@ -265,10 +276,11 @@ def sema(m):
                    KUTU_X + 14, UST[i] + 36, m.ph(tr_not, en_not), tr_not))
     def robot(i, rol, tr_not, en_not):
         v = kat[rol]
-        tr = "%d sistem · %d koşu" % (v["skill"], v["kosu"])
-        en = "%d systems · %d runs" % (v["skill"], v["kosu"])
-        etiket_tr = "run %s: %d kurulu sistem, %d koşu; kadro sayfasındaki bölümü" % (rol, v["skill"], v["kosu"])
-        etiket_en = "run %s: %d installed systems, %d runs; its section on the crew page" % (rol, v["skill"], v["kosu"])
+        # "kayıt": rolün toplamı koşu ile hükmü birlikte sayar; /robots#<rol> dökümü aynı sözcüğü basar (8. tur c2)
+        tr = "%d sistem · %d kayıt" % (v["skill"], v["kosu"])
+        en = "%d systems · %d records" % (v["skill"], v["kosu"])
+        etiket_tr = "run %s: %d kurulu sistem, %d kayıt; kadro sayfasındaki bölümü" % (rol, v["skill"], v["kosu"])
+        etiket_en = "run %s: %d installed systems, %d records; its section on the crew page" % (rol, v["skill"], v["kosu"])
         return ('<a href="%s" class="dugum-bag" aria-label="%s" data-i18n-aria="%s">' % (v["log"], etiket_tr, m.ph(etiket_tr, etiket_en))
                 + kutu(i, True) + yazi(i, rol, rol, tr_not, en_not)
                 + '<circle cx="%d" cy="%d" r="3" class="nokta"/>' % (KUTU_X + 17, UST[i] + 48)
@@ -282,9 +294,9 @@ def sema(m):
     geri = [hat(4, "M%d %d H40 V%d H%d%s" % (KUTU_X, orta(3), orta(1), KUTU_X - 4, OK_SAGA)),
             hat(5, "M%d %d H320 V%d H%d%s" % (KUTU_X + KUTU_G, orta(2), orta(1), KUTU_X + KUTU_G + 4, OK_SOLA))]
     baslik_tr = ("Recla'nın akışı: işletme gelir, üç robot sırayla çalışır, müşteri geri döner. İki çizgi organized'a geri döner: ölçüm ve tekrar. "
-                 "Her robot düğümü kurulu sistem ve koşu sayısını taşır, robotun kaydına bağlanır.")
+                 "Her robot düğümü kurulu sistem ve kayıt sayısını taşır, robotun kaydına bağlanır.")
     baslik_en = ("Recla's flow: a business arrives, three robots work in sequence, a customer comes back. Two lines return to organized: the measurement and the repeat. "
-                 "Each robot node carries its installed systems and run count, and links to the robot's log.")
+                 "Each robot node carries its installed systems and record count, and links to the robot's log.")
     return ('<svg class="sema" viewBox="0 0 %d %d" style="aspect-ratio:%d/%d" role="img" aria-labelledby="%s" xmlns="http://www.w3.org/2000/svg">'
       % (G, Y, G, Y, kimlik)
       + '<title id="%s" data-i18n="%s">%s</title>' % (kimlik, m.ph(baslik_tr, baslik_en), baslik_tr)
@@ -340,7 +352,7 @@ def kosu_seridi(m, bolum=True):
         "These lines are the verdicts of Recla's own auditor; a separate auditor wrote them, not the robot that did the work. The ones that did not pass are here too. Client results are still zero; these records are proxy evidence.")
       + " " + k("ormd8kWA", "XJUqWH34", "UlyZHxIs") + "</p>"
       # b5 · şerit yapım günlüğüne bağlanır: görünen 6 satır kapatılmamış boşluk, kalanı tık (fsOHWDD4)
-      + kayit_bag(m, "organizasyon", v["toplam"], "hüküm", "verdicts") + "</div>")
+      + kayit_bag(m, "organizasyon") + "</div>")
     if not bolum:
         return ic, v
     return ('<section class="bolum"><h2 class="gozetim">'
@@ -518,10 +530,18 @@ def kunye_kapisi(doc, ad="sayfa", altbilgi=True, org_sart=True):
     kotu = []
     if altbilgi and kunye() not in doc: kotu.append("görünür künye yok")
     kotu += ["eski künye biçimi: %r" % e for e in ESKI_KUNYE if e in doc]
-    if re.search(r"(?<!Zaim )Teknopark İstanbul|teknoparkistanbul", doc): kotu.append("yanlış kurum (Teknopark İstanbul)")
+    # Yanlış kurum KATLANARAK aranır (CLAUDE.md §2; öz-denetim 8. tur: "TEKNOPARK İSTANBUL", "Teknopark Istanbul",
+    # çift boşluk ve büyük harfli alan adı katlamasız kalıptan geçiyordu). katla(): İ·I·ı → i, harf/rakam dışı → tek boşluk.
+    # HTML varlıkları önce çözülür ("Teknopark&nbsp;İstanbul" da yakalansın).
+    from kur_karne import katla
+    import html as _html
+    if re.search(r"(?<!zaim )teknopark istanbul|teknoparkistanbul", katla(_html.unescape(doc))): kotu.append("yanlış kurum (Teknopark İstanbul)")
     org = []
     for g in re.findall(r'<script type="application/ld\+json">(.*?)</script>', doc, re.S):
-        d = json.loads(g)
+        try:
+            d = json.loads(g)
+        except ValueError as e:                      # 8. tur: bozuk JSON-LD çıplak JSONDecodeError veriyordu
+            kotu.append("geçersiz JSON-LD (%s)" % e); continue
         for n in (d.get("@graph") or [d]):
             if n.get("@type") == "Organization": org.append(n)
     if org_sart and not org: kotu.append("Organization JSON-LD yok")
@@ -718,7 +738,6 @@ def karne_bolumu(m):
                         for h, x in zip(harf, v))
         satirlar += ('<div class="karne-satir"><div class="karne-ad">%s %s</div><div>%s</div></div>'
                      % (b0["ad_kisa"], k(b0["ders"]), cubuk))
-    toplam_kosu = kosu_sayisi("satis")
     return ('<section class="bolum karne-bolum"><h2 class="bas">' + S("Satış robotu bir görüşmeyi nasıl puanlıyor?", "How does the sales robot score a call?") + "</h2>"
       '<p class="duz">' + S("Görüşmeyi insan yapar; robot önce hazırlar, bitince %s blokta puanlar. Aşağıdaki %s görüşmenin %s kurgusal sınama notudur; gerçek görüşme karnesi henüz sıfır."
                             % (sayi_yazi(len(bloklar)), sayi_yazi(len(v)), "hepsi" if kurgusal == len(v) else "%s tanesi" % sayi_yazi(kurgusal)),
@@ -729,7 +748,7 @@ def karne_bolumu(m):
       '<p class="aciklama">' + S("Çubuk, bloğun maddelerinden kaçının geçtiğini gösterir. Karne operatörü ölçer, görüşmenin sonucunu değil; işletme adı ve görüşme içeriği basılmaz.",
                                  "Each bar shows how many of the block's items passed. The scorecard measures the operator, not the outcome of the call; business names and call content are not printed.")
       + " " + k("XJUqWH34", "SJ9l98kf") + "</p>"
-      + kayit_bag(m, "satis", toplam_kosu, "koşu", "runs")
+      + kayit_bag(m, "satis")
       + "</section>")
 
 class KarneSizdi(SystemExit):
@@ -841,14 +860,30 @@ def robot_kumesi():
 def kayit_yolu(robot):
     """Robot günlüğünün adresi tek yerde (öz-denetim 5. tur K3). F7b: elle yazılı dört adres de buraya bağlandı (6. tur Y3)."""
     return "/robots/%s/log" % robot
-def kayit_bag(m, robot, n, birim_tr, birim_en):
-    """Günlüğe giden TEK bağlantı biçimi (öz-denetim 6. tur Y1): kardeş bağlantılar aynı gramerle; başlık KAYIT_BASLIK'tan,
-    adres kayit_yolu()'ndan. Önce aynı sayfada üç biçim vardı: "Denetçinin kaydı (tamamı)" · "Satış robotunun tüm kaydı" ·
-    "Sitenin yapım kaydı". "(tamamı)": bağlantı kaydın tamamına gider; sayfada ondan en çok bir parça durur (şerit 6 satır,
-    karne 3 not). /robots'taki iki kart da aynı biçimi alır: bir sitede tek gramer."""
-    tr, en = KAYIT_BASLIK[robot]
-    return ('<p class="kayit-bag"><a href="%s">' % kayit_yolu(robot)
-            + m.s("%s (tamamı): %d %s" % (tr, n, birim_tr), "%s (all of it): %d %s" % (en, n, birim_en)) + "</a></p>")
+# Her günlüğün BİRİMİ tek yerde (öz-denetim 8. tur c2): denetçinin kaydı hüküm sayar (her koşusu bir hukum.json yazar,
+# günlük sayfasının başlığı "… · N hüküm"), ötekiler koşu. Önce /robots'ta aynı kayıt tek ekranda "46 hüküm" ve "46 koşu" idi.
+KAYIT_BIRIM = {"organizasyon": ("hüküm", "verdicts")}
+def kayit_birimi(robot):
+    return KAYIT_BIRIM.get(robot, ("koşu", "runs"))
+def kayit_sayisi(robot):
+    """Günlüğün sayısı: kayıt dizini (kosu_sayisi). Denetçide her dizin bir hüküm yazar; ikisi ayrışırsa sayfa BASILMAZ."""
+    n = kosu_sayisi(robot)
+    if robot == "organizasyon":
+        import kur_kosu
+        h = len(kur_kosu.oku())
+        if h != n:
+            raise KatDurdu("denetçi: kayıt dizini %d ≠ hüküm %d; 'hüküm' birimi sayıyı taşımıyor. BASILMADI" % (n, h))
+    return n
+def _kayit_metni(robot):
+    tr, en = KAYIT_BASLIK[robot]; n = kayit_sayisi(robot); btr, ben = kayit_birimi(robot)
+    return "%s (tamamı): %d %s" % (tr, n, btr), "%s (all of it): %d %s" % (en, n, ben)
+def kayit_bag(m, robot):
+    """Günlüğe giden TEK bağlantı biçimi (öz-denetim 6. tur Y1 · 8. tur c2): "‹başlık› (tamamı): N ‹birim›"; başlık KAYIT_BASLIK'tan,
+    adres kayit_yolu()'ndan, sayı ve birim kayit_sayisi()/kayit_birimi()'nden. Önce aynı sayfada üç biçim vardı ("Denetçinin
+    kaydı (tamamı)" · "Satış robotunun tüm kaydı" · "Sitenin yapım kaydı"). "(tamamı)": bağlantı kaydın tamamına gider; sayfada
+    ondan en çok bir parça durur. /robots'un bölüm dökümü de (rol_kosu_satiri) aynı metni basar: bir sitede tek gramer."""
+    tr, en = _kayit_metni(robot)
+    return '<p class="kayit-bag"><a href="%s">' % kayit_yolu(robot) + m.s(tr, en) + "</a></p>"
 
 class KumeDurdu(SystemExit):
     """Robot adı listesi bir sözlükte diskteki kümeden sapıyor. Sayfa BASILMAZ."""
@@ -869,13 +904,15 @@ kume_kapisi("kur_ortak", KAYIT_AD=KAYIT_AD, KAYIT_BASLIK=KAYIT_BASLIK, ROL=_rol_
 if len(_rol_dizin) != len(set(_rol_dizin)) or {k_ for _r, _d, k_ in ROL} != set(KADRO):
     raise KumeDurdu("kur_ortak: ROL'de bir robot iki rolde ya da rolün kadro robotu KADRO'yla tutmuyor: %r. BASILMADI" % (ROL,))
 def rol_kosu_satiri(m, rol):
+    """/robots#<rol> dökümü. Her günlük kayit_bag() ile AYNI metinle anılır (8. tur c2 · 6. tur Y1); rolün toplamı birimleri
+    karışabildiği için (koşu + hüküm) "kayıt" sayılır, şema düğümü de aynı sözcüğü basar."""
     dizinler = dict((r, d) for r, d, _ in ROL)[rol]
+    if len(dizinler) == 1:
+        return kayit_bag(m, dizinler[0])
     parca_tr, parca_en, top = [], [], 0
     for d in dizinler:
-        n = kosu_sayisi(d); top += n; tr, en, ust_ = KAYIT_AD[d]
-        parca_tr.append('<a href="%s">%s: %d koşu</a>%s' % (kayit_yolu(d), tr, n, " (üst rol)" if ust_ else ""))
-        parca_en.append('<a href="%s">%s: %d runs</a>%s' % (kayit_yolu(d), en, n, " (role above)" if ust_ else ""))
-    if len(dizinler) > 1:
-        return ('<p class="kayit-bag">' + m.s("Bu bölümün kayıtları, toplam %d koşu: " % top + " · ".join(parca_tr),
-                                              "This section's logs, %d runs in total: " % top + " · ".join(parca_en)) + "</p>")
-    return '<p class="kayit-bag">' + m.s("Bu bölümün kaydı: " + parca_tr[0], "This section's log: " + parca_en[0]) + "</p>"
+        top += kayit_sayisi(d); tr, en = _kayit_metni(d); ust_ = KAYIT_AD[d][2]
+        parca_tr.append('<a href="%s">%s</a>%s' % (kayit_yolu(d), tr, " (üst rol)" if ust_ else ""))
+        parca_en.append('<a href="%s">%s</a>%s' % (kayit_yolu(d), en, " (role above)" if ust_ else ""))
+    return ('<p class="kayit-bag">' + m.s("Bu bölümün %s kaydı, toplam %d kayıt: " % (sayi_yazi(len(dizinler)), top) + " · ".join(parca_tr),
+                                          "This section's %s logs, %d records in total: " % (sayi_yazi(len(dizinler), True), top) + " · ".join(parca_en)) + "</p>")

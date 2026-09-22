@@ -2,7 +2,7 @@
 # Kullanım:  RECLA_HEDEF=/yol/dal python3 bas.py
 import os, pathlib, sys, re
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from kur_ortak import ld, KURUM, KASE, SOSYAL, css_kapisi, hareket_kapisi, meta, cip_kapisi, karne_sayfa_kapisi, sayfa_ayikla, kunye_kapisi
+from kur_ortak import ld, KURUM, KASE, css_kapisi, hareket_kapisi, meta, cip_kapisi, karne_sayfa_kapisi, sayfa_ayikla, kunye_kapisi
 from kur_k import kullanici, FORM_CSS
 from kur_y import yatirimci
 

@@ -110,8 +110,8 @@ DAVRANIS = KIMJS.split("};", 2)[2]  # iki sözlükten sonraki IIFE (davranış a
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 # kur_ortak içe aktarılırken robot KÜME KAPISI koşar (KAYIT_AD · KAYIT_BASLIK · ROL ↔ diskteki KIMLIK.md); kayma varsa
 # /robots da basılmaz (öz-denetim 6. tur Y2: önce yalnız kur_log duruyordu, bu üretici rc=0 ile eksik kadro basıyordu).
-from kur_ortak import (OLCUM as O, mufredat_metni, css_kapisi, hareket_kapisi, JS_ISARET, sayac,
-                       kayit_bag, kosu_sayisi, ld_kurum, kunye, kunye_kapisi)
+from kur_ortak import (OLCUM as O, mufredat_metni, css_kapisi, hareket_kapisi, JS_ISARET,
+                       kayit_bag, ld_kurum, kunye, kunye_kapisi)
 
 KART = O["kart"]
 KART_BITEN = O["kart_biten"]
@@ -386,11 +386,11 @@ P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Üstteki iki rol",
   '<div class="rol"><h3>Reader Claude</h3><p>' + m.s(
      "Dersi okur ve kart çıkarır. O kartlardan çalışan sistem yazan da odur; robotların bildiği her şey onun elinden geçti.",
      "It reads the lessons and turns them into cards. It is also the one that turns those cards into working systems, so everything the robots know passed through its hands.") + "</p>" + k("01M080C5", "lX9YlG3M")
-  + kayit_bag(m, "site", kosu_sayisi("site"), "koşu", "runs") + "</div>"
+  + kayit_bag(m, "site") + "</div>"
   '<div class="rol"><h3>' + m.s("Şef", "The conductor") + "</h3><p>" + m.s(
      "İşi tek sonuçlu görevlere böler. Hangi robotun hangi dosyayı tuttuğunu bilir ve çıkan işi ayrı bir denetçiye kontrol ettirir. Hiçbir iş kendi kendini onaylamaz.",
      "It splits work into single-outcome tasks. It knows which robot holds which file, and it has a separate auditor check the result. No work certifies itself.") + "</p>" + k("01M0YYWE", "a0GjG6td", "ormd8kWA")
-  + kayit_bag(m, "organizasyon", __import__("kur_kosu").veri()["toplam"], "hüküm", "verdicts") + "</div>"
+  + kayit_bag(m, "organizasyon") + "</div>"
   "</section>")
 
 # run organized

@@ -6,7 +6,7 @@ import os, pathlib, re, sys, json
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 # Künye TEK kaynaktan (F7b): kaşe OLGULAR.md'den kur_ortak.KASE'ye okunur; altbilgi, hukuk metinlerindeki şirket bloğu ve
 # JSON-LD kurum düğümü aynı dizgeyi basar (kETG9fgX NAP birebir).
-from kur_ortak import KASE, kunye, ld_kurum, kunye_kapisi, KunyeDurdu
+from kur_ortak import KASE, kunye, ld_kurum, kunye_kapisi, KunyeDurdu, sayi_ayrilma_eki
 
 # Varsayılan hedef: DEPO KÖKÜ (tools/kur/../..). Başka yere basmak için RECLA_HEDEF.
 HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", pathlib.Path(__file__).resolve().parent.parent.parent))
@@ -324,7 +324,7 @@ def em_dash_say(dosya, ayrinti=False):
     korur (00-SISTEM alıntı kuralı). Örn. fsOHWDD4: "BIG LETTERS DON'T INSPIRE CURIOSITY —
     they DRAW ATTENTION." Bu tire Recla'nın nesri değil, dersin cümlesidir.
     """
-    import re as _re, json as _json
+    import re as _re
     p = HEDEF/dosya
     if not p.exists(): return None
     s = p.read_text(encoding="utf-8")
@@ -484,6 +484,11 @@ def kunye_hizala():
         s = s.replace("<div>Recla · PCS Yazılım Organizasyon Ltd. Şti. · hello@recla.app</div>",
                       "<div>Recla · hello@recla.app<br>%s</div>" % kunye())
         s = _ld_tazele(s)
+        # Kuruluş yılı OLGULAR'dan (şef 23 Eyl 01:1x: Hakkımızda "2023'ten beri" yanlış olgu; metnin geri kalanı F8'de).
+        s = re.sub(r"\d{4}'(?:ten|tan|den|dan) beri B2B", "%s'%s beri B2B" % (KASE["kurulus"], sayi_ayrilma_eki(KASE["kurulus"])), s)
+        yillar = set(re.findall(r"(\d{4})'(?:ten|tan|den|dan) beri", s))
+        if yillar - {KASE["kurulus"]}:
+            raise KunyeDurdu("%s: kuruluş yılı OLGULAR'la (%s) tutmuyor: %s. BASILMADI" % (ad, KASE["kurulus"], sorted(yillar)))
         kunye_kapisi(s, ad, org_sart=ad not in JSONLD_YOK)     # geçmezse KunyeDurdu: hiçbir sayfa yazılmaz
         yeni[ad] = s; d += s != eski
     for ad, s in yeni.items():
