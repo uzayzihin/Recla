@@ -12,6 +12,7 @@ KIM=(BASE/"kimlikler3.js").read_text(encoding="utf-8")
 CANLI=(BASE/"canli2.js").read_text(encoding="utf-8")
 HAREKET=(BASE/"hareket.js").read_text(encoding="utf-8")     # görsel katman Faz 1: giriş · şema · sayaç · reveal
 KUTU_CSS=(BASE/"kutu.css").read_text(encoding="utf-8")      # yalnız kutunun BASILDIĞI sayfaya eklenir (ölü CSS yok)
+KUTU_JS=(BASE/"kutu.js").read_text(encoding="utf-8")        # canlı teşhis kutusu; F5 sözleşmesi (/api/isletme)
 ISARET='<svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'
 EK_CSS="""
 .sayfa{padding-top:52px}
@@ -268,6 +269,60 @@ def kosu_seridi(m, bolum=True):
             + S("Denetçi robot en son ne dedi", "What the auditor robot said last")
             + "</h2>" + ic + "</section>"), v
 
+
+# ——— c1 · c2 · c3 · "İşletmeni yaz" kutusu ———————————————————————————————————————
+# DURUM: HAZIR AMA BASILMIYOR. F5 (`api/isletme.js`, PR #34) main'e girene kadar `isletme_kutusu()`
+# hiçbir sayfadan çağrılmaz; çağrılmadığı için CSS'i ve JS'i de sayfaya girmez (ölü bölge 0,
+# Recla/CLAUDE.md §3). F5 merge edilince tek satır: hero'nun altına `isletme_kutusu(m)` eklenir.
+# Sözleşme (F5 `infra/isletme-kutusu.md` §1): POST /api/isletme {isletme, sehir} → {ok, teshis, olcum}
+#   · 200 teşhis · 400 doğrulama · 429 günlük tavan · 502 yukarı akış. Sayıları ve ders kimliklerini
+#   SUNUCU basar, model değil; bu katman yalnız gelen JSON'u gösterir.
+# ÖRNEK KARTLAR: F5'in canlıda ÖLÇTÜĞÜ üç kurgusal işletmenin gerçek çıktısı
+#   (`Robotlar/site/skills/isletme-tanisi/cikti/*.json`). Uydurulmadı; rozeti "örnek · kurgusal işletme"
+#   (c3 · VD3XtFoP: kurgusal persona etiketlenir).
+ORNEK_TESHIS_KOK = _OLCUM_KOK/"Robotlar"/"site"/"skills"/"isletme-tanisi"/"cikti"
+
+class KutuDurdu(SystemExit):
+    """Örnek teşhisler okunamadı ya da beklenen alanları taşımıyor. Kutu BASILMAZ."""
+
+def ornek_teshisler():
+    ALANLAR = ("isletme", "sehir", "farkindalik", "sofistikasyon", "eslesme", "gostergeler",
+               "proje", "teklif_15sn", "paket", "uyarilar")
+    out = []
+    for f in sorted(ORNEK_TESHIS_KOK.glob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        t = d.get("teshis", d)
+        eksik = [a for a in ALANLAR if a not in t]
+        if eksik:
+            raise KutuDurdu("örnek teşhis eksik alan taşıyor (%s): %s" % (f.name, eksik))
+        if len(t["gostergeler"]) != 3 or len(t["uyarilar"]) != 2:
+            raise KutuDurdu("örnek teşhis şemaya uymuyor: %s" % f.name)
+        out.append({a: t[a] for a in ALANLAR})
+    if not out:
+        raise KutuDurdu("örnek teşhis okunamadı: %s" % ORNEK_TESHIS_KOK)
+    return out
+
+def isletme_kutusu(m, yem=("", "")):
+    """Hero'nun hemen altına giren canlı teşhis kutusu. `yem` = önceden doldurulmuş örnek (c4, yatırımcı)."""
+    S = m.s
+    p1 = m.ph("ör. Yıldız Klima Servisi", "e.g. Yıldız HVAC Service")
+    p2 = m.ph("ör. Pendik", "e.g. Pendik")
+    ornek = json.dumps(ornek_teshisler(), ensure_ascii=False).replace('"', "&quot;")
+    return ('<div class="canli" data-isletme-kutusu data-ornek="' + ornek + '">'
+      '<div class="baslik"><i></i> ' + S("İşletmeni yaz", "Type your business") + "</div>"
+      '<p class="duz">' + S(
+        "İşletmenin adını ve şehrini yaz. On beş saniyede müşterinin nerede olduğunu, hangi projeyle başlanacağını ve bunların hangi dersten geldiğini gör.",
+        "Type your business name and city. In fifteen seconds, see where your customer is, which project to start with, and which lesson each line comes from.")
+      + " " + k("X6bW5BcZ", "dwFJ4cP7", "O77lZXzD") + "</p>"
+      '<div class="form" style="margin-top:12px">'
+      '<label for="k-isletme">' + S("İşletme", "Business") + '</label>'
+      '<input id="k-isletme" data-isletme type="text" data-i18n-ph="' + p1 + '" placeholder="ör. Yıldız Klima Servisi" autocomplete="organization" maxlength="120" value="' + yem[0] + '">'
+      '<label for="k-sehir">' + S("Şehir / ilçe", "City / district") + '</label>'
+      '<input id="k-sehir" data-sehir type="text" data-i18n-ph="' + p2 + '" placeholder="ör. Pendik" autocomplete="address-level2" maxlength="80" value="' + yem[1] + '">'
+      '<div><button class="pill cerceve" type="button" data-calistir>' + S("Teşhisi göster", "Show the diagnosis") + "</button></div>"
+      '<div class="durum" data-durum role="status" aria-live="polite"></div></div>'
+      '<div data-cikti></div></div>')
+
 class HareketKapisi(SystemExit):
     """Hareket kuralı ihlali. Sayfa BASILMAZ."""
 
@@ -417,9 +472,9 @@ def kafa(title,desc,ek_css="",kutu=False):
     # (KARAR-gorsel-katman §1/4 "büyü ölü bölgede"); ölü CSS = ölü bölge işareti.
     return ('<title>'+title+'</title>\n<meta name="description" content="'+desc+'">\n'
       '<style>\n'+CSS+EK_CSS+(KUTU_CSS if kutu else "")+ek_css+'</style>\n')
-def kuyruk(m,ek_js="",canli=True):
+def kuyruk(m,ek_js="",canli=True,kutu=False):
     # hareket.js en sonda: DOM hazır, ve JS düşerse sayfa yine tam görünür (fail-safe CSS'te değil, gizleme `html.js` altında)
-    return ('<script>\n'+KIM+'\n</script>\n'+(('<script>\n'+CANLI+'\n</script>\n') if canli else '')+'<script>\n'+TOGGLE.replace("__TR__",json.dumps(m.tr,ensure_ascii=False)).replace("__EN__",json.dumps(m.en,ensure_ascii=False))+'\n</script>\n'+('<script>\n'+ek_js+'\n</script>\n' if ek_js else '')+'<script>\n'+HAREKET+'\n</script>\n')
+    return ('<script>\n'+KIM+'\n</script>\n'+(('<script>\n'+CANLI+'\n</script>\n') if canli else '')+'<script>\n'+TOGGLE.replace("__TR__",json.dumps(m.tr,ensure_ascii=False)).replace("__EN__",json.dumps(m.en,ensure_ascii=False))+'\n</script>\n'+('<script>\n'+ek_js+'\n</script>\n' if ek_js else '')+(('<script>\n'+KUTU_JS+'\n</script>\n') if kutu else '')+'<script>\n'+HAREKET+'\n</script>\n')
 def yaz(html,ad):
     out=pathlib.Path(_os.environ.get("RECLA_ARTIFACT", _OLCUM_KOK/"Bilinc"/"recla"))/ad
     eski=out.parent/"_eski"; eski.mkdir(parents=True, exist_ok=True)
