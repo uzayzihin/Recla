@@ -2,7 +2,11 @@
 # Kaynak doğruluk: landing (ortak.css --vurgu #C85A3A terracotta + karanlık mod).
 # Hukuk sayfaları ve satin-al altın (#B8893A) ve karanlık modsuzdu; ret.html zaten terracottaydı.
 # Kullanım:  RECLA_HEDEF=/yol/dal python3 kur_cerceve.py
-import os, pathlib, re
+import os, pathlib, re, sys, json
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+# Künye TEK kaynaktan (F7b): kaşe OLGULAR.md'den kur_ortak.KASE'ye okunur; altbilgi, hukuk metinlerindeki şirket bloğu ve
+# JSON-LD kurum düğümü aynı dizgeyi basar (kETG9fgX NAP birebir).
+from kur_ortak import KASE, kunye, ld_kurum, kunye_kapisi, KunyeDurdu
 
 # Varsayılan hedef: DEPO KÖKÜ (tools/kur/../..). Başka yere basmak için RECLA_HEDEF.
 HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", pathlib.Path(__file__).resolve().parent.parent.parent))
@@ -31,10 +35,10 @@ def ust(kendi, nav=True):
 
 def alt(kendi):
     return ('<footer class="rc-legal__foot">'
-      '<div class="rc-legal__foot-brand">'+ISARET+'<span>Recla<small>PCS Yazılım Organizasyon Ltd. Şti.</small></span></div>'
+      '<div class="rc-legal__foot-brand">'+ISARET+'<span>Recla<small>'+KASE["unvan"]+'</small></span></div>'
       '<div class="rc-legal__foot-links">'+"".join(
         '<a href="%s"%s>%s</a>'%(y," aria-current=\"page\"" if y==kendi else "",a) for y,a in ALT_BAG)+'</div>'
-      '<div class="rc-legal__foot-copy">© 2026 PCS Yazılım Organizasyon Limited Şirketi · '
+      '<div class="rc-legal__foot-copy">© 2026 '+kunye()+' · '
       '<a href="mailto:hello@recla.app">hello@recla.app</a></div></footer>')
 
 # --- Palet: landing ile birebir, karanlık mod dahil (legal.css'in değişken ADLARI korunur) ---
@@ -447,6 +451,45 @@ def aa_karsitlik():
         sonuc.append("%s:%d" % (ad, d))
     return " · ".join(sonuc) if sonuc else "yok"
 
+# --- KAŞE KÜNYESİ (F7b · D6 + NAP): statik sayfaların şirket bloğu, veri sorumlusu satırı, /randevu altbilgisi ve JSON-LD
+# kurum düğümü kaşeyle birebir olur. Önce adres "No: 281/24 İç Kapı No: 53" biçimindeydi ve "Zaim Teknopark" geçmiyordu.
+# Hepsi bellekte hazırlanır, her sayfa kunye_kapisi()'ndan geçer, ANCAK hepsi geçerse yazılır (yarım basım yok).
+# Tekrar koşturulabilir: ikinci koşuda değişiklik 0.
+KUNYE_SAYFA = ("hakkimizda.html", "iletisim.html", "kvkk.html", "kosullar.html", "gizlilik.html",
+               "satin-al.html", "randevu.html", "ret.html")
+JSONLD_YOK = {"ret.html"}      # işlemsel sayfa (kişiye özel jeton, noindex): yapısal veri taşımaz; görünür künye yine şart
+def _kunye_blok():
+    return KASE["tam"] + "<br>\n    Posta kodu: 34303<br>\n    MERSİS " + KASE["mersis"] + "<br>"
+def _ld_tazele(s):
+    def tazele(m_):
+        d = json.loads(m_.group(1))
+        dugum = d.get("@graph") or [d]
+        for i, n in enumerate(dugum):
+            if n.get("@id") == "https://recla.app/#kurum":
+                dugum[i] = ld_kurum()
+        g = json.dumps(d, ensure_ascii=False, separators=(",", ":"))
+        g = g.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+        return '<script type="application/ld+json">' + g + "</script>"
+    return re.sub(r'<script type="application/ld\+json">(.*?)</script>', tazele, s, flags=re.S)
+def kunye_hizala():
+    yeni, d = {}, 0
+    for ad in KUNYE_SAYFA:
+        p = HEDEF/ad
+        if not p.exists(): continue
+        s = eski = p.read_text(encoding="utf-8")
+        s = re.sub(r"Halkalı Merkez Mah\. Halkalı Cad\. No: 281/24 İç Kapı No: 53<br>\s*Küçükçekmece / İstanbul 34303<br>",
+                   lambda _: _kunye_blok(), s)
+        s = s.replace("Veri sorumlusu: <b>PCS Yazılım Organizasyon Limited Şirketi</b> (Türkiye, İstanbul).",
+                      "Veri sorumlusu: <b>%s</b> (%s · MERSİS %s)." % (KASE["yasal"], KASE["tam"], KASE["mersis"]))
+        s = s.replace("<div>Recla · PCS Yazılım Organizasyon Ltd. Şti. · hello@recla.app</div>",
+                      "<div>Recla · hello@recla.app<br>%s</div>" % kunye())
+        s = _ld_tazele(s)
+        kunye_kapisi(s, ad, org_sart=ad not in JSONLD_YOK)     # geçmezse KunyeDurdu: hiçbir sayfa yazılmaz
+        yeni[ad] = s; d += s != eski
+    for ad, s in yeni.items():
+        (HEDEF/ad).write_text(s, encoding="utf-8")
+    return "%d sayfa künye kapısından geçti · %d sayfa değişti" % (len(yeni), d)
+
 def yama(dosya):
     p = HEDEF/dosya
     s = p.read_text(encoding="utf-8")
@@ -513,3 +556,4 @@ body{flex-direction:column}
     print("  satin-al:", satin_al_temizle())
     print("  sitemap:", sitemap_lastmod())
     print("  AA karşıtlık:", aa_karsitlik())
+    print("  kaşe künyesi:", kunye_hizala())

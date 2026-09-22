@@ -17,10 +17,15 @@ KAPILAR (biri düşerse HİÇBİR sayfa yazılmaz, çıkış kodu 0 değil):
 
 Sınama: `python3 tools/kur/kur_vaka.py --sina` kırmızı ve yeşil örnekler, geçici dizinde ($/Bilinc'e yazmaz).
 """
-import os, sys, re, json, html, shutil, pathlib, tempfile, unicodedata
+import os, sys, re, json, html, shutil, pathlib, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from kur_ortak import (KAYIT_BASLIK, kayit_yolu, meta, kafa, KIM, HAREKET, k, ust, giris, JS_ISARET, ld, KURUM, Metin, DEPO, _AY,
-                       _OLCUM_KOK, css_kapisi, hareket_kapisi, cip_kapisi, kimlik_sozlugu)
+                       _OLCUM_KOK, css_kapisi, hareket_kapisi, cip_kapisi, kimlik_sozlugu, kunye, kunye_kapisi)
+# Karşılaştırma reçetesi TEK: kur_karne.katla (CLAUDE.md §2: İ·I·i·ı → i, aksan düşer, harf/rakam dışı → boşluk).
+# F7b · öz-denetim 6. tur Y3: burada ikinci bir katla() vardı ve aynı şeyi yapmıyordu (aksanı korurdu: "Sağlık" → "sağlik"),
+# commit başlığı ise "katlama tek reçete" diyordu. Maske kapısı artık kur_karne ile aynı katlamayla ölçer (daha sıkı:
+# "Foo-Bar" ile "foo bar" da eşleşir).
+from kur_karne import katla
 
 VAKA_KOK = _OLCUM_KOK/"Bilinc"/"recla"/"vakalar"
 ROBOTLAR = _OLCUM_KOK/"Robotlar"
@@ -70,14 +75,6 @@ def esc(s):
 
 def attr(s):
     return html.escape(s, quote=True)
-
-def katla(s):
-    """Büyük/küçük harf duyarsız karşılaştırma, Türkçe dahil: İ I ı i hepsi i olur."""
-    s = unicodedata.normalize("NFKC", s)
-    for a, b in (("İ", "i"), ("I", "i"), ("ı", "i"), ("\u0307", "")):
-        s = s.replace(a, b)
-    return s.lower()
-
 
 # --- İZİN (kural 1) ------------------------------------------------------------------------------
 def izin_bolumu(metin):
@@ -411,8 +408,8 @@ def sayfa_html(v, slug, adli, c):
         % (giris(2), zaman, rozet, k(*surum_ids))
       + "".join('<p class="alt"%s>%s</p>' % (giris(3), satir_ici(g_, c)) for g_ in v["giris"])
       + "</section>" + bolumler
-      + '<p class="imza">Recla · PCS Yazılım Organizasyon Ltd. Şti. · %s · <a href="/kvkk">KVKK</a> · '
-        '<a href="/iletisim">İletişim</a></p>' % KURUM["mail"]
+      + '<p class="imza">Recla · %s · <a href="/kvkk">KVKK</a> · '
+        '<a href="/iletisim">İletişim</a><br>%s</p>' % (KURUM["mail"], kunye())
       + "</main>"
       + "<script>\n" + KIM + "\n</script>\n<script>\n" + HAREKET + "\n</script>\n</body></html>")
     import kur_ortak as _O
@@ -495,6 +492,7 @@ def kapilar(doc, v, md_metin, slug, yol, maske, c, ad):
     css_kapisi(doc, ad)
     hareket_kapisi(doc, ad)
     n_cip = cip_kapisi(doc, ad)
+    kunye_kapisi(doc, ad)
     return {"cip": n_cip, "olculmedi": n_s}
 
 

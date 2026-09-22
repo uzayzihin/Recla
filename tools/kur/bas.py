@@ -2,7 +2,7 @@
 # Kullanım:  RECLA_HEDEF=/yol/dal python3 bas.py
 import os, pathlib, sys, re
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from kur_ortak import ld, KURUM, SOSYAL, css_kapisi, hareket_kapisi, meta, cip_kapisi, karne_sayfa_kapisi, sayfa_ayikla
+from kur_ortak import ld, KURUM, KASE, SOSYAL, css_kapisi, hareket_kapisi, meta, cip_kapisi, karne_sayfa_kapisi, sayfa_ayikla, kunye_kapisi
 from kur_k import kullanici, FORM_CSS
 from kur_y import yatirimci
 
@@ -22,7 +22,8 @@ SAYFA = {
  "yatirimci.html": dict(
    url="https://recla.app/yatirimci", robots="noindex,nofollow",
    title="Yatırımcı sayfası · üç robot, ölçülen sayılar · Recla",
-   desc="Teknopark İstanbul ve ASKON için Recla: dert ve pazar sayıları, adlandırılmış mekanizma, dürüst kanıt, itirazlar ve karar yolu; her cümlenin yanında dersi.",
+   # Kurum adı OLGULAR.md'den (F7b P0: önce "Teknopark İstanbul", yanlış kurum).
+   desc=KASE["yatirimci_kurum"]+" ve ASKON için Recla: dert ve pazar sayıları, adlandırılmış mekanizma, dürüst kanıt, itirazlar ve karar yolu; her cümlenin yanında dersi.",
    ogt="Recla · yatırımcı sayfası"),
 }
 
@@ -58,8 +59,14 @@ def bas_yatirimci():
 
 if __name__=="__main__":
     HEDEF.mkdir(parents=True, exist_ok=True)
+    # İki sayfa da BÜTÜN kapılardan geçer, ANCAK ikisi de geçerse yazılır (yarım basım yok). F7b kırmızı sınaması: yatırımcı
+    # sayfası künye kapısında durduğunda index.html çoktan yazılmış oluyordu.
+    basim = []
     for ad,uret in (("index.html",bas_index),("yatirimci.html",bas_yatirimci)):
-        d, olu_once = sayfa_ayikla(uret(), ad); css_kapisi(d, ad); hareket_kapisi(d, ad); cip_kapisi(d, ad); karne_sayfa_kapisi(d, ad); (HEDEF/ad).write_text(d,encoding="utf-8")
+        d, olu_once = sayfa_ayikla(uret(), ad); css_kapisi(d, ad); hareket_kapisi(d, ad); cip_kapisi(d, ad); karne_sayfa_kapisi(d, ad); kunye_kapisi(d, ad)
+        basim.append((ad, d, olu_once))
+    for ad, d, olu_once in basim:
+        (HEDEF/ad).write_text(d,encoding="utf-8")
         kaynak=len(re.findall(r'(?i)kampüs|TRW|Real World|Dojo|cheatsheet|puzzle', d.split("</style>",1)[1]))
         print("%-15s %7d bayt · çip %3d · i18n %3d · ld+json %d · sızıntı %d · ölü CSS sınıfı %d → 0" % (
           ad, len(d), d.count('<code class="k">'), d.count('data-i18n='),

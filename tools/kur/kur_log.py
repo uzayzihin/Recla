@@ -26,6 +26,11 @@ from kur_karne import katla, slug_kelimeleri, _degerler, _parcalar, maske
 HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", O.DEPO))
 ROBOTLAR = O.ROBOTLAR
 ADLAR = ("organizasyon", "site", "satis", "kurulum", "musteri-bulma")
+# KÜME KAPISI (öz-denetim 5. tur K5 → 6. tur Y2/Y5): KAYIT_AD · KAYIT_BASLIK · ROL kur_ortak İÇE AKTARILIRKEN diskle
+# karşılaştırıldı (yukarıdaki import satırı); bu dosyanın dört sözlüğü de TANIMLANDIĞI satırın hemen altında, kullanılmadan
+# önce kayıt olur. Önce kapı `AD = {…}` satırının altındaydı: KAYIT_BASLIK'ta olup KAYIT_AD'da olmayan anahtar kapıya varmadan
+# çıplak KeyError veriyordu (6. tur Y5).
+O.kume_kapisi("kur_log", ADLAR=ADLAR)
 SITE_KOK = "https://recla.app"
 VAKA = "/vaka/danismanlik-gorunurluk"          # anonim vaka sayfası (başka ajan basıyor; adres sabit)
 IC_BAG = {"/", "/robots", "/kvkk", "/iletisim", VAKA}
@@ -42,11 +47,6 @@ AD = {d: O.KAYIT_AD[d][:2] + O.KAYIT_BASLIK[d] for d in O.KAYIT_BASLIK}
 # KAPI (Y7): kadro robotunun sayfa başlığı kısa adıyla başlamalı ("satış robotu" → "Satış robotunun kaydı"); üst rolün
 # başlığı rolün kendi adını taşımaz, o yüzden onlar /robots kartındaki bağlantıyla aynı KAYIT_BASLIK dizgesinden basılır.
 # assert değil: `python3 -O` kapıyı düşürmesin (öz-denetim 4. tur C3/C4).
-# KÜME KAPISI (öz-denetim 5. tur K5): robot adı listesi birkaç sözlükte duruyor; hepsi diskteki KIMLIK.md kümesiyle
-# birebir aynı olmalı. Bir sözlüğe robot eklenip ötekine eklenmezse sayfa basılmaz (önce kesişim sessizce düşüyordu).
-_kumeler = {"disk KIMLIK.md": O.robot_kumesi(), "KAYIT_AD": set(O.KAYIT_AD), "KAYIT_BASLIK": set(O.KAYIT_BASLIK), "ADLAR": set(ADLAR)}
-if len({frozenset(v) for v in _kumeler.values()}) != 1:
-    raise SystemExit("kur_log: robot kümeleri tutmuyor: %s. BASILMADI" % {k_: sorted(v) for k_, v in _kumeler.items()})
 for _d, (_tr, _en, _btr, _ben) in AD.items():
     if not O.KAYIT_AD[_d][2]:
         # katla(): CLAUDE.md §2 reçetesi (İ·I·i·ı → i, aksan düşer); yarım küçültme "EMAIL"i "emaıl" yapıyordu (5. tur K1)
@@ -63,6 +63,7 @@ HUKUM_ETIKET = {                               # anahtar → (TR, EN, css sını
 }
 IZINLI_HUKUM = {"organizasyon": {"aligned", "drifted", "incomplete"}, "site": {"gecti", "kaldi"},
                 "satis": set(), "kurulum": set(), "musteri-bulma": set()}
+O.kume_kapisi("kur_log", IZINLI_HUKUM=IZINLI_HUKUM)
 
 # site: görev.txt İLK satırı → iş türü. Eşleşmeyen = "görev". Görev metni ASLA basılmaz.
 SITE_TUR = [
@@ -111,6 +112,7 @@ IZINLI_TUR = {
   "kurulum": [re.compile("^" + re.escape(t[0]) + r"( · \d{1,3} hedef)?$") for t in (GEO, KOSU)],
   "musteri-bulma": [re.compile("^" + re.escape(MB_TUR[0]) + "$")],
 }
+O.kume_kapisi("kur_log", IZINLI_TUR=IZINLI_TUR)
 IZINLI_NOT = {NOT_BICIMSIZ, NOT_HUKUMSUZ, GEO_KENDI, GEO_MUSTERI, GERCEK_KARNE}
 
 # ——— Genel YASAK (kur_kosu.YASAK'ı genişletir) ————————————————————————————————————————————
@@ -371,6 +373,7 @@ def oku_musteri_bulma():
 
 OKU = {"organizasyon": oku_organizasyon, "site": oku_site, "satis": oku_satis,
        "kurulum": oku_kurulum, "musteri-bulma": oku_musteri_bulma}
+O.kume_kapisi("kur_log", OKU=OKU)
 
 
 # ——— Sayfa ——————————————————————————————————————————————————————————————————————————————
@@ -621,7 +624,7 @@ def sayfa(ad, v):
     m = Metin()
     S = m.s
     h1, ne, sayi, notlar, desc = _sayilar(ad, m, v)
-    url = "%s/robots/%s/log" % (SITE_KOK, ad)
+    url = SITE_KOK + O.kayit_yolu(ad)
     title = "%s · Recla" % h1[0]
     esc = lambda x: html.escape(x, quote=True)
     iz = ('<nav class="iz" aria-label="' + esc("Konum") + '"><a href="/">recla.app</a><span aria-hidden="true">›</span>'
@@ -634,8 +637,8 @@ def sayfa(ad, v):
              + _liste(m, v["satirlar"])
              + '<section class="bolum log-not"><h2 class="gozetim">' + S("Bu kayıt neyi kanıtlar, neyi kanıtlamaz", "What this record proves and what it does not") + "</h2>"
              + "".join('<p class="duz">' + S(tr, en) + " " + k(*ids) + "</p>" for tr, en, ids in notlar) + "</section>"
-             + '<p class="imza">Recla · PCS Yazılım Organizasyon Ltd. Şti. · hello@recla.app · <a href="/kvkk">KVKK</a> · <a href="/iletisim">'
-             + S("İletişim", "Contact") + "</a></p>")
+             + '<p class="imza">Recla · hello@recla.app · <a href="/kvkk">KVKK</a> · <a href="/iletisim">'
+             + S("İletişim", "Contact") + "</a><br>" + O.kunye() + "</p>")
     sayfa_dugumu = {"@type": "WebPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc,
                     "inLanguage": "tr", "isPartOf": {"@id": SITE_KOK + "/#site"}, "about": {"@id": SITE_KOK + "/#kurum"},
                     "breadcrumb": {"@id": url + "#iz"}}
@@ -649,7 +652,7 @@ def sayfa(ad, v):
            + kuyruk(m, "", canli=False, kutu=False) + "</body></html>")
     yer = "robots/%s/log/index.html" % ad
     doc, _ = O.sayfa_ayikla(doc, yer)          # ölü CSS 0 (F7 öz-denetim 1. tur K2)
-    css_kapisi(doc, yer); hareket_kapisi(doc, yer); cip_kapisi(doc, yer)
+    css_kapisi(doc, yer); hareket_kapisi(doc, yer); cip_kapisi(doc, yer); O.kunye_kapisi(doc, yer)
     _metin_kapisi(ad, doc, m, v["gizli"])
     if doc.count("<h1") != 1:
         raise LogDurdu("%s: h1 sayısı %d" % (ad, doc.count("<h1")))

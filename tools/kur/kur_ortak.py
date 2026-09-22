@@ -58,6 +58,10 @@ EK_CSS="""
 .kapanis p{font-family:var(--serif);font-size:19px;line-height:1.4;font-weight:600}
 .kapanis .eylem{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
 a.tel{color:var(--murekkep);font-weight:600;white-space:nowrap}
+/* Dokunma hedefi en az 24 px (WCAG 2.5.8). F7 öz-denetim 6. tur Y6: 375'te sayfa başına 2-7 bağlantı 16-20 px'ti (imza,
+   yol izi, telefon, KVKK, vaka). Satır içi bağlantının kutusu yazı kadardır; inline-block + 24 px satır yüksekliği
+   yazıyı büyütmeden hedefi büyütür. */
+.imza a,a.tel,.kvkk a,.iz a,.log-liste .ek a{display:inline-block;min-height:24px;line-height:24px}
 .mufredat{display:block;font-size:11.5px;font-weight:400;color:var(--soluk);letter-spacing:0;margin-top:2px}
 /* 375'te tablolar içerik kutusundan taşıyordu (min-content > kutu). Dolgu ve yazı küçülür,
    uzun kelimeler bölünür; tablo kutuya sığar. Ölçüldü: yatırımcı 2 tablo, 52 öğe taşıyordu. */
@@ -336,7 +340,7 @@ def kosu_seridi(m, bolum=True):
         "These lines are the verdicts of Recla's own auditor; a separate auditor wrote them, not the robot that did the work. The ones that did not pass are here too. Client results are still zero; these records are proxy evidence.")
       + " " + k("ormd8kWA", "XJUqWH34", "UlyZHxIs") + "</p>"
       # b5 · şerit yapım günlüğüne bağlanır: görünen 6 satır kapatılmamış boşluk, kalanı tık (fsOHWDD4)
-      + '<p class="kayit-bag"><a href="' + kayit_yolu("organizasyon") + '">' + S("%s (tamamı): %d hüküm" % (KAYIT_BASLIK["organizasyon"][0], v["toplam"]), "%s (all of it): %d verdicts" % (KAYIT_BASLIK["organizasyon"][1], v["toplam"])) + "</a></p></div>")
+      + kayit_bag(m, "organizasyon", v["toplam"], "hüküm", "verdicts") + "</div>")
     if not bolum:
         return ic, v
     return ('<section class="bolum"><h2 class="gozetim">'
@@ -456,21 +460,99 @@ def canli_alan(m,ph_is,ph_sehir,metin_tr,metin_en,buton_tr,buton_en,kaynaklar):
 # --- Sosyal hesaplar: 22 Eyl 2026 ölçüldü (Instagram profili tarayıcıda görüldü, LinkedIn 200 + sahte şirket 404 ile alet sınandı).
 # Ölçülmeyen hesap buraya YAZILMAZ (uydurma yok).
 SOSYAL=["https://www.instagram.com/recla.app/","https://www.linkedin.com/company/pcssoft/"]
-KURUM={"ad":"Recla","yasal":"PCS Yazılım Organizasyon Limited Şirketi","site":"https://recla.app/",
+
+# ——— KAŞE KÜNYESİ (F7b) · tek kaynak `Bilinc/recla/OLGULAR.md` (şefin dosyası; kullanıcı 23 Eyl 00:2x kaşeden verdi) ———
+# Şirket olgusu yalnız oradan basılır (12-MAGICIAN §3, 15:56). Önce adres burada elle yazılıydı ve kaşeyle birebir
+# değildi ("No: 281/24 İç Kapı No: 53", "Zaim Teknopark" yok). Dosya okunamaz ya da satır biçimi bozulursa KunyeDurdu:
+# sayfa BASILMAZ (uydurma künye yerine sessizlik). Ders: kETG9fgX (NAP her yerde birebir) · nbjnnQSi (Organization her
+# sayfada) · biCkn4qo (EEAT: tüzel ad, kuruluş, kurucu).
+OLGULAR = _OLCUM_KOK/"Bilinc"/"recla"/"OLGULAR.md"
+class KunyeDurdu(SystemExit):
+    """Künye OLGULAR.md'den okunamadı ya da sayfada kaşeyle birebir değil. Sayfa BASILMAZ."""
+def _olgu(metin, ad):
+    for l in metin.splitlines():
+        h = [x.strip() for x in l.strip().strip("|").split("|")]
+        if len(h) >= 3 and h[0] == ad and h[1]:
+            return re.sub(r"\*\*", "", h[1])
+    raise KunyeDurdu("OLGULAR.md'de '%s' satırı yok ya da boş. BASILMADI" % ad)
+def kase():
+    try:
+        t = OLGULAR.read_text(encoding="utf-8")
+    except OSError as e:
+        raise KunyeDurdu("OLGULAR.md okunamadı (%s). BASILMADI" % e)
+    s = [x.strip() for x in _olgu(t, "Kaşe (birebir)").split(" / ")]
+    if len(s) != 7:
+        raise KunyeDurdu("kaşe satırı 7 satır olmalı, %d: %r. BASILMADI" % (len(s), s))
+    vd = re.fullmatch(r"(.+ V\.D\.): ([\d ]{10,13})", s[5])
+    ms = re.fullmatch(r"Mersis No: (\d{16})", s[6])
+    son = re.fullmatch(r"(.+) (\S+)/(\S+)", s[4])                     # "281/24 No:53 Küçükçekmece/İSTANBUL"
+    acik = re.search(r"açık hâli: ([^)]+)\)", _olgu(t, "Tüzel ad"))
+    if not (vd and ms and son and acik):
+        raise KunyeDurdu("kaşe satırı beklenen biçimde değil: %r. BASILMADI" % s)
+    vkn = vd.group(2).replace(" ", "")
+    if ms.group(1) != "0" + vkn + "00001":                             # MERSİS = 0 + VKN + 00001 (OLGULAR'da da ölçülmüş)
+        raise KunyeDurdu("MERSİS ↔ VKN tutmuyor: %s ↔ %s. BASILMADI" % (ms.group(1), vkn))
+    k_ = {"unvan": s[0] + " " + s[1], "yer": s[2], "adres": s[3] + " " + s[4], "vd": vd.group(1), "vkn": vkn,
+          "mersis": ms.group(1), "sokak": s[3] + " " + son.group(1), "ilce": son.group(2),
+          "il": son.group(3)[0] + son.group(3)[1:].lower(),            # "İSTANBUL" → "İstanbul" (Python lower() İ'yi bozar)
+          "yasal": acik.group(1).strip(), "kurulus": re.search(r"\d{4}", _olgu(t, "Şirket kuruluş yılı")).group(0),
+          "kurucu": _olgu(t, "Kurucu"), "egitim": _olgu(t, "Kurucu eğitimi"),
+          "yatirimci_kurum": _olgu(t, "Yatırımcı sayfasının kurumu").split("(")[0].strip()}
+    k_["tam"] = k_["yer"] + " · " + k_["adres"]
+    if _olgu(t, "Adres") != k_["tam"]:                                  # Adres satırı kaşeyle aynı olmalı
+        raise KunyeDurdu("OLGULAR 'Adres' satırı kaşeyle birebir değil: %r ↔ %r. BASILMADI" % (_olgu(t, "Adres"), k_["tam"]))
+    return k_
+KASE = kase()
+KURUM={"ad":"Recla","yasal":KASE["yasal"],"site":"https://recla.app/",
   "logo":"https://recla.app/icon.svg","gorsel":"https://recla.app/public/og-cover.png",
   "mail":"hello@recla.app","tel":"+90 535 207 26 06",
-  "sokak":"Halkalı Merkez Mah. Halkalı Cad. No: 281/24 İç Kapı No: 53","ilce":"Küçükçekmece","il":"İstanbul","posta":"34303","ulke":"TR"}
+  # posta kodu kaşede yok; canlı JSON-LD'deki değer korunur (F7b fişi; hazir/jsonld-kurum-ek.json `_kaynak_alan`)
+  "sokak":KASE["sokak"],"ilce":KASE["ilce"],"il":KASE["il"],"posta":"34303","ulke":"TR"}
+def kunye():
+    """Görünür künye satırı (alt bilgi): kaşe unvanı · kaşe adresi · MERSİS. Her sayfada aynı dizge (kETG9fgX)."""
+    return "%s · %s · MERSİS %s" % (KASE["unvan"], KASE["tam"], KASE["mersis"])
+ESKI_KUNYE = ("İç Kapı", "No: 281/24")                           # kaşeden önceki adres biçimi: basılı sayfada 0
+def kunye_kapisi(doc, ad="sayfa", altbilgi=True, org_sart=True):
+    """KAPI: görünür künye kaşeyle birebir (altbilgi=True ise), eski biçim 0, Organization JSON-LD'de legalName + taxID +
+    kaşe adresi. Geçmezse sayfa BASILMAZ. Yatırımcı kurumu kuralı da burada: 'Teknopark İstanbul' Zaim'siz 0."""
+    kotu = []
+    if altbilgi and kunye() not in doc: kotu.append("görünür künye yok")
+    kotu += ["eski künye biçimi: %r" % e for e in ESKI_KUNYE if e in doc]
+    if re.search(r"(?<!Zaim )Teknopark İstanbul|teknoparkistanbul", doc): kotu.append("yanlış kurum (Teknopark İstanbul)")
+    org = []
+    for g in re.findall(r'<script type="application/ld\+json">(.*?)</script>', doc, re.S):
+        d = json.loads(g)
+        for n in (d.get("@graph") or [d]):
+            if n.get("@type") == "Organization": org.append(n)
+    if org_sart and not org: kotu.append("Organization JSON-LD yok")
+    for n in org:
+        a = n.get("address") or {}
+        if (n.get("legalName"), n.get("taxID"), a.get("name"), a.get("streetAddress")) != (KASE["yasal"], KASE["vkn"], KASE["yer"], KASE["sokak"]):
+            kotu.append("Organization künyesi kaşeyle tutmuyor: %r" % ((n.get("legalName"), n.get("taxID"), a.get("name"), a.get("streetAddress")),))
+    if kotu:
+        raise KunyeDurdu("%s: %s. BASILMADI" % (ad, " · ".join(kotu)))
+    return len(org)
 def _jsonyaz(veri):
     # <script> içinde güvenli: < > & kaçırılır, böylece etiket erken kapanamaz.
     g=json.dumps(veri,ensure_ascii=False,separators=(",",":"))
     g=g.replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
     return '<script type="application/ld+json">'+g+'</script>'
+# D6 (GEO düzeltme listesi, hazir/jsonld-kurum-ek.json): knowsAbout sitenin kendi hizmet adlarından ve /robots'un KURULU
+# satırından; GEO satırı /robots'ta "kurulu" olana dek girmez. Kimlik alanları KASE'den (OLGULAR.md).
+KNOWS_ABOUT = ["Müşteri kaçağı teşhisi", "Pazarlama teşhisi ve dijital pazarlama kurulumu",
+               "Lead makinesi: doğrulanmış karar verici listesi"]
 def ld_kurum():
+    uni, bolum = [x.strip() for x in KASE["egitim"].split(",", 1)]
+    uni = re.sub(r"^İstanbul ", "", uni)                               # kurumun adı "Özyeğin Üniversitesi"; şehir adın parçası değil
     return {"@type":"Organization","@id":"https://recla.app/#kurum","name":KURUM["ad"],"legalName":KURUM["yasal"],
       "url":KURUM["site"],"logo":KURUM["logo"],"image":KURUM["gorsel"],"email":KURUM["mail"],"telephone":KURUM["tel"],
       "sameAs":SOSYAL,
-      "address":{"@type":"PostalAddress","streetAddress":KURUM["sokak"],"addressLocality":KURUM["ilce"],
+      "address":{"@type":"PostalAddress","name":KASE["yer"],"streetAddress":KURUM["sokak"],"addressLocality":KURUM["ilce"],
         "addressRegion":KURUM["il"],"postalCode":KURUM["posta"],"addressCountry":KURUM["ulke"]},
+      "taxID":KASE["vkn"],"foundingDate":KASE["kurulus"],
+      "founder":{"@type":"Person","name":KASE["kurucu"],"alumniOf":{"@type":"CollegeOrUniversity","name":uni,
+        "department":{"@type":"Organization","name":bolum}}},
+      "knowsAbout":KNOWS_ABOUT,"areaServed":{"@type":"Country","name":"Türkiye"},
       "contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":KURUM["mail"],
         "telephone":KURUM["tel"],"availableLanguage":["tr","en"]}]}
 def ld_sss(m):
@@ -647,8 +729,8 @@ def karne_bolumu(m):
       '<p class="aciklama">' + S("Çubuk, bloğun maddelerinden kaçının geçtiğini gösterir. Karne operatörü ölçer, görüşmenin sonucunu değil; işletme adı ve görüşme içeriği basılmaz.",
                                  "Each bar shows how many of the block's items passed. The scorecard measures the operator, not the outcome of the call; business names and call content are not printed.")
       + " " + k("XJUqWH34", "SJ9l98kf") + "</p>"
-      '<p class="kayit-bag"><a href="/robots/satis/log">' + S("Satış robotunun tüm kaydı: %d koşu" % toplam_kosu, "The sales robot's full log: %d runs" % toplam_kosu) + "</a></p>"
-      "</section>")
+      + kayit_bag(m, "satis", toplam_kosu, "koşu", "runs")
+      + "</section>")
 
 class KarneSizdi(SystemExit):
     """Sayfada karne kaynağındaki bir işletme ya da kişi adı geçiyor. Sayfa BASILMAZ."""
@@ -757,8 +839,35 @@ KAYIT_BASLIK = {
 def robot_kumesi():
     return {d.name for d in ROBOTLAR.iterdir() if (d/"KIMLIK.md").exists()}
 def kayit_yolu(robot):
-    """Robot günlüğünün adresi tek yerde (öz-denetim 5. tur K3)."""
+    """Robot günlüğünün adresi tek yerde (öz-denetim 5. tur K3). F7b: elle yazılı dört adres de buraya bağlandı (6. tur Y3)."""
     return "/robots/%s/log" % robot
+def kayit_bag(m, robot, n, birim_tr, birim_en):
+    """Günlüğe giden TEK bağlantı biçimi (öz-denetim 6. tur Y1): kardeş bağlantılar aynı gramerle; başlık KAYIT_BASLIK'tan,
+    adres kayit_yolu()'ndan. Önce aynı sayfada üç biçim vardı: "Denetçinin kaydı (tamamı)" · "Satış robotunun tüm kaydı" ·
+    "Sitenin yapım kaydı". "(tamamı)": bağlantı kaydın tamamına gider; sayfada ondan en çok bir parça durur (şerit 6 satır,
+    karne 3 not). /robots'taki iki kart da aynı biçimi alır: bir sitede tek gramer."""
+    tr, en = KAYIT_BASLIK[robot]
+    return ('<p class="kayit-bag"><a href="%s">' % kayit_yolu(robot)
+            + m.s("%s (tamamı): %d %s" % (tr, n, birim_tr), "%s (all of it): %d %s" % (en, n, birim_en)) + "</a></p>")
+
+class KumeDurdu(SystemExit):
+    """Robot adı listesi bir sözlükte diskteki kümeden sapıyor. Sayfa BASILMAZ."""
+def kume_kapisi(kaynak, **kumeler):
+    """KÜME KAPISI (öz-denetim 5. tur K5 → 6. tur Y2/Y5): robot adları birkaç sözlükte elle duruyor; her biri diskteki
+    KIMLIK.md kümesiyle BİREBİR aynı olmalı. Önce kapı yalnız kur_log'daydı: kayma varken bas.py ve kur_r.py sayfa basıyordu,
+    `ROL`'den bir robot düşünce /robots kendi kadrosunu sessizce eksiltiyordu. Artık ortak katman İÇE AKTARILIRKEN koşar
+    (beş üreticinin beşi de kur_ortak'ı içe aktarır); üreticiye özel sözlük (kur_log: ADLAR · OKU · IZINLI_*) kendi
+    dosyasında, sözlüğü KULLANAN ilk satırdan önce buraya kayıt olur. `raise`, assert değil: `python3 -O` kapıyı düşürmez."""
+    disk = robot_kumesi()
+    sapan = {ad: sorted(set(v) ^ disk) for ad, v in kumeler.items() if set(v) != disk}
+    if sapan:
+        raise KumeDurdu("%s: robot kümesi diskteki KIMLIK.md kümesiyle %s tutmuyor, fark: %s. BASILMADI"
+                        % (kaynak, sorted(disk), sapan))
+    return disk
+_rol_dizin = [d for _r, ds, _k in ROL for d in ds]
+kume_kapisi("kur_ortak", KAYIT_AD=KAYIT_AD, KAYIT_BASLIK=KAYIT_BASLIK, ROL=_rol_dizin)
+if len(_rol_dizin) != len(set(_rol_dizin)) or {k_ for _r, _d, k_ in ROL} != set(KADRO):
+    raise KumeDurdu("kur_ortak: ROL'de bir robot iki rolde ya da rolün kadro robotu KADRO'yla tutmuyor: %r. BASILMADI" % (ROL,))
 def rol_kosu_satiri(m, rol):
     dizinler = dict((r, d) for r, d, _ in ROL)[rol]
     parca_tr, parca_en, top = [], [], 0
