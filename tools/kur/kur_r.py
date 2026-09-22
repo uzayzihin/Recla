@@ -498,7 +498,7 @@ P.append('<section class="bolum" id="optimized"><div class="robot-bas"><h2 class
 
 # run systemized
 P.append('<section class="bolum" id="systemized"><div class="robot-bas"><h2 class="robot-ad">run systemized</h2></div>'
-  '<p class="robot-is">' + m.s("Müşteri bulur, ulaşır, kapatır, tekrar ettirir.", "Finds clients, reaches them, closes, and makes it repeat.") + "</p>" + k("HodNXn88") +
+  '<p class="robot-is">' + m.s("Gelen müşteriyi takip eder, tekrar ettirir; Recla’nın kendi müşterisini de bulur, ulaşır, kapatır.", "Follows up with incoming customers and brings them back; for Recla’s own sales it also finds, reaches and closes customers.") + "</p>" + k("uhgWRc4g", "qSMgFypg", "HodNXn88") +  # özne kuralı: şef 23 Eyl 01:1x · Karar 5 §2 satır 2
   '<p class="sayac">' + m.s("@@SYSTEMIZED-TR@@", "@@SYSTEMIZED-EN@@") + "</p>"
   '' + __import__("kur_ortak").rol_kosu_satiri(m, "systemized") + ''
   '<div class="sistemler">' + grup("systemized") +

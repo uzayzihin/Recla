@@ -524,26 +524,42 @@ def kunye():
     """Görünür künye satırı (alt bilgi): kaşe unvanı · kaşe adresi · MERSİS. Her sayfada aynı dizge (kETG9fgX)."""
     return "%s · %s · MERSİS %s" % (KASE["unvan"], KASE["tam"], KASE["mersis"])
 ESKI_KUNYE = ("İç Kapı", "No: 281/24")                           # kaşeden önceki adres biçimi: basılı sayfada 0
+# Yanlış kurum (F7b P0) kapının DİLİNDE aranır: Türkçe harf katlanır (İ·I·ı → i; CLAUDE.md §2), HTML varlıkları iki kez
+# çözülür (&amp;nbsp;), aranan iki sözcüğün ARASINDA yalnız boşluk, tire ya da etiket olabilir. 8. tur: katlamasız kalıp
+# "TEKNOPARK İSTANBUL"u kaçırıyordu. 9. tur c2: harf/rakam dışını boşluğa indiren katla() etiketi sözcüğe çeviriyor
+# ("<b>Teknopark</b> <i>İstanbul</i>" kaçıyordu) ve noktalamayı siliyordu ("bir teknopark. İstanbul'da" yanlış alarm).
+# Ham metin taranır (öznitelik, yorum, JSON dahil); etiket kalıpta iki sözcüğün ARASINDA kabul edilir. Etiketi boşluksuz
+# silen ikinci geçiş "2025</td><td>Zaim"i "2025zaim" yapıp yanlış alarm veriyordu (kırmızı/yeşil sınamada yakalandı).
+# Önündeki sözcük (etiketler boşluk sayılarak) "zaim" ise kurum doğrudur.
+_KATLA_TR = str.maketrans("ÇĞIİÖŞÜÂÎÛçğıöşüâîû", "cgiiosuaiucgiosuaiu")
+_KURUM_KALIP = re.compile(r"teknopark(?:[\s\-_]|<[^>]*>)*istanbul|teknoparkistanbul")
+def yanlis_kurum(doc):
+    import html as _html
+    ham = _html.unescape(_html.unescape(doc)).translate(_KATLA_TR).lower()
+    for m_ in _KURUM_KALIP.finditer(ham):
+        onceki = re.findall(r"[a-z0-9]+", re.sub(r"<[^>]*>", " ", ham[max(0, m_.start() - 60):m_.start()]))
+        if m_.group(0) == "teknoparkistanbul" or not (onceki and onceki[-1] == "zaim"):
+            return m_.group(0)
+    return None
 def kunye_kapisi(doc, ad="sayfa", altbilgi=True, org_sart=True):
     """KAPI: görünür künye kaşeyle birebir (altbilgi=True ise), eski biçim 0, Organization JSON-LD'de legalName + taxID +
     kaşe adresi. Geçmezse sayfa BASILMAZ. Yatırımcı kurumu kuralı da burada: 'Teknopark İstanbul' Zaim'siz 0."""
     kotu = []
     if altbilgi and kunye() not in doc: kotu.append("görünür künye yok")
     kotu += ["eski künye biçimi: %r" % e for e in ESKI_KUNYE if e in doc]
-    # Yanlış kurum KATLANARAK aranır (CLAUDE.md §2; öz-denetim 8. tur: "TEKNOPARK İSTANBUL", "Teknopark Istanbul",
-    # çift boşluk ve büyük harfli alan adı katlamasız kalıptan geçiyordu). katla(): İ·I·ı → i, harf/rakam dışı → tek boşluk.
-    # HTML varlıkları önce çözülür ("Teknopark&nbsp;İstanbul" da yakalansın).
-    from kur_karne import katla
-    import html as _html
-    if re.search(r"(?<!zaim )teknopark istanbul|teknoparkistanbul", katla(_html.unescape(doc))): kotu.append("yanlış kurum (Teknopark İstanbul)")
+    if yanlis_kurum(doc): kotu.append("yanlış kurum (Teknopark İstanbul)")
     org = []
     for g in re.findall(r'<script type="application/ld\+json">(.*?)</script>', doc, re.S):
         try:
             d = json.loads(g)
         except ValueError as e:                      # 8. tur: bozuk JSON-LD çıplak JSONDecodeError veriyordu
             kotu.append("geçersiz JSON-LD (%s)" % e); continue
-        for n in (d.get("@graph") or [d]):
-            if n.get("@type") == "Organization": org.append(n)
+        # 9. tur c3: geçerli ama üst düzeyi dizi olan blok (JSON-LD'de olağan) çıplak AttributeError veriyordu
+        for x in (d if isinstance(d, list) else [d]):
+            if not isinstance(x, dict):
+                kotu.append("beklenmeyen JSON-LD biçimi (%s)" % type(x).__name__); continue
+            for n in (x.get("@graph") or [x]):
+                if isinstance(n, dict) and n.get("@type") == "Organization": org.append(n)
     if org_sart and not org: kotu.append("Organization JSON-LD yok")
     for n in org:
         a = n.get("address") or {}

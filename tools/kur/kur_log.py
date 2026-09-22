@@ -516,7 +516,7 @@ def _satir_html(m, s):
             + ('<div class="ek">' + "".join(ek) + "</div>" if ek else "") + "</li>")
 
 
-def _liste(m, satirlar):
+def _liste(m, satirlar, ad):
     """Güne göre gruplu, en yeni üstte. Tarihsiz satırlar ayrı grupta, en altta."""
     S = m.s
     gunler = sorted({s["gun"] for s in satirlar if s["gun"]}, reverse=True)
@@ -524,10 +524,13 @@ def _liste(m, satirlar):
     for g in gunler + ([None] if any(s["gun"] is None for s in satirlar) else []):
         grup = sorted([s for s in satirlar if s["gun"] == g], key=lambda s: s["_sira"], reverse=True)
         n = len(grup)
+        # Gün başlığı günlüğün KENDİ birimiyle (öz-denetim 9. tur c1: başlık "2 koşu" derken gün başlığı "2 kayıt" diyordu)
+        btr, ben = O.kayit_birimi(ad)
+        ben = ben[:-1] if n == 1 else ben
         if g:
-            bas = S("%s · %d kayıt" % (_tarih(g), n), "%s · %d %s" % (_tarih(g, True), n, "record" if n == 1 else "records"))
+            bas = S("%s · %d %s" % (_tarih(g), n, btr), "%s · %d %s" % (_tarih(g, True), n, ben))
         else:
-            bas = S("Tarihi kayıtta yok · %d kayıt" % n, "Date not in the record · %d %s" % (n, "record" if n == 1 else "records"))
+            bas = S("Tarihi kayıtta yok · %d %s" % (n, btr), "Date not in the record · %d %s" % (n, ben))
         out.append('<section class="bolum"><h2 class="gozetim">' + bas + '</h2><ul class="log-liste">'
                    + "".join(_satir_html(m, s) for s in grup) + "</ul></section>")
     return "".join(out)
@@ -540,11 +543,12 @@ def _sayilar(ad, m, v):
     an_tr = " (%s)" % an[0] if an else ""
     an_en = " (%s)" % an[1] if an else ""
     ek = lambda x: sayi_eki(x)
+    # Başlığın birimi tek kaynaktan (kur_ortak.KAYIT_BIRIM; 9. tur c1: beş dalda ayrı ayrı gömülüydü)
+    h1 = ("%s · %d %s" % (AD[ad][2], n, O.kayit_birimi(ad)[0]), "%s · %d %s" % (AD[ad][3], n, O.kayit_birimi(ad)[1]))
     vekil = ("Müşteri sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
              "Client results are still zero: these records are proxy evidence from robots working on Recla's own work.")
     if ad == "organizasyon":
         d = sy["dagilim"]
-        h1 = ("%s · %d hüküm" % (AD[ad][2], n), "%s · %d verdicts" % (AD[ad][3], n))
         ne = S("Recla'da bir robotun yaptığı her değişikliği, işi yapan robot değil şefin ayrı denetçisi fişiyle karşılaştırır ve hükmünü yazar. Denetçi üç robotluk kadroda sayılmaz; üstteki iki rolden şefe bağlıdır. Bu sayfa o hükümlerin tamamı, en yenisi üstte.",
                "At Recla, every change a robot makes is checked against its brief by the conductor's separate auditor, not by the robot that did the work, and the verdict is written down. The auditor is not counted in the three-robot crew; it belongs to the conductor, one of the two roles above it. This page lists all of those verdicts, newest first.") + " " + k("ormd8kWA", "SJ9l98kf")
         sayi = (rozet(m, "%d hükümden %d'%s geçti%s" % (n, d["aligned"], ek(d["aligned"]), an_tr),
@@ -558,7 +562,6 @@ def _sayilar(ad, m, v):
         desc = ("Recla şefinin denetçisinin %d hükmünün tamamı, en yenisi üstte: saat, değişiklik numarası, hüküm. Geçmeyenler de listede; ayıklama yok." % n)
     elif ad == "site":
         hk, t = sy["hukum"], sy["tur"]
-        h1 = ("%s · %d koşu" % (AD[ad][2], n), "%s · %d runs" % (AD[ad][3], n))
         ne = S("Reader Claude Recla'nın sayfalarını kurar ve canlıda ölçer; her değişiklikten sonra iş ayrıca denetlenir. Site işi üç robotluk kadroda sayılmaz; üstteki iki rolden Reader Claude'undur. Bu sayfa koşuların tamamı, en yenisi üstte.",
                "Reader Claude builds Recla's pages and measures them live; after every change the work is audited again. Site work is not counted in the three-robot crew; it belongs to Reader Claude, one of the two roles above it. This page lists every run, newest first.") + " " + k("SJ9l98kf", "fKqscbp8")
         acik = hk["gecti"] + hk["kaldi"]
@@ -576,7 +579,6 @@ def _sayilar(ad, m, v):
         desc = ("Recla sitesinin yapım kaydındaki %d koşunun tamamı, en yenisi üstte: saat, iş türü ve raporda açıkça yazılmışsa hüküm. Biçimsiz hüküm tahminle basılmaz." % n)
     elif ad == "satis":
         t, kr = sy["tur"], sy["karne"]
-        h1 = ("%s · %d koşu" % (AD[ad][2], n), "%s · %d runs" % (AD[ad][3], n))
         ne = S("Satış robotu teklif taslağı yazar, görüşme hazırlar, prova yapar ve görüşmeyi karneyle puanlar. Bu sayfa koşuların tamamı, en yenisi üstte.",
                "The sales robot drafts proposals, prepares calls, runs rehearsals and scores the call with a scorecard. This page lists every run, newest first.") + " " + k("SJ9l98kf", "RPM72U4M")
         ad_tr = SATIS_TUR
@@ -592,7 +594,6 @@ def _sayilar(ad, m, v):
                    "Business and person names, call summaries, proposal text and record folder names are not printed here; only the time, the job type and the scorecard's block scores are.", ("GsM5Mjkk", "RPM72U4M"))]
         desc = ("Recla'nın satış robotunun %d koşusunun tamamı, en yenisi üstte: saat, iş türü ve karnelerin blok puanları. İşletme ve kişi adı basılmaz." % n)
     elif ad == "kurulum":
-        h1 = ("%s · %d koşu" % (AD[ad][2], n), "%s · %d runs" % (AD[ad][3], n))
         ne = S("Kurulum robotu Recla'nın ve müşterinin sistemlerini kurar, sonra ölçer. Bu sayfa koşuların tamamı, en yenisi üstte.",
                "The setup robot sets up Recla's and the client's systems, then measures them. This page lists every run, newest first.") + " " + k("SJ9l98kf")
         sayi = (rozet(m, "%d koşu%s" % (n, an_tr), "%d runs%s" % (n, an_en), olcum=True)
@@ -604,7 +605,6 @@ def _sayilar(ad, m, v):
                    "Records opened in the same minute count as one run, and their targets are listed under the row.", ("SJ9l98kf",))]
         desc = ("Recla'nın kurulum robotunun %d koşusunun tamamı, en yenisi üstte: saat ve iş türü. Müşteri adı basılmaz; görünürlük teşhisinin anonim vakasına bağlantı var." % n)
     else:
-        h1 = ("%s · %d koşu" % (AD[ad][2], n), "%s · %d runs" % (AD[ad][3], n))
         ne = S("Müşteri bulma robotu hedef tarife uyan işletmeleri arar ve iletişim bilgisini doğrular. Bu sayfa koşuların tamamı.",
                "The customer-finding robot searches for businesses that fit the target description and checks their contact details. This page lists every run.") + " " + k("SJ9l98kf")
         sayi = (rozet(m, "%d koşu" % n, "%d runs" % n, olcum=True)
@@ -634,7 +634,7 @@ def sayfa(ad, v):
     govde = ('<section class="bolum log-bas"><h1>' + S(*h1) + "</h1>"
              '<p class="duz">' + ne + "</p>"
              '<div class="log-sayi">' + sayi + "</div></section>"
-             + _liste(m, v["satirlar"])
+             + _liste(m, v["satirlar"], ad)
              + '<section class="bolum log-not"><h2 class="gozetim">' + S("Bu kayıt neyi kanıtlar, neyi kanıtlamaz", "What this record proves and what it does not") + "</h2>"
              + "".join('<p class="duz">' + S(tr, en) + " " + k(*ids) + "</p>" for tr, en, ids in notlar) + "</section>"
              + '<p class="imza">Recla · hello@recla.app · <a href="/kvkk">KVKK</a> · <a href="/iletisim">'
