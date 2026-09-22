@@ -1,0 +1,184 @@
+{
+  "name": "Recla - Cal.com Booking (randevu → lead booked + olay)",
+  "description": "Cal.com webhook (Booking Created/Cancelled/Rescheduled) → paylaşılan anahtar kapısı → Recla lead eşle (e-posta, sonra telefon) → status booked/qualified + raw.cal_booking + events. Kaynak: KARAR-kurulum-form.md §b7.",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## TEST EDİLMEDİ — nasıl doğrulanır (Cal.com hesabı DİSKTE YOK)\n\nKaynak: `KARAR-kurulum-form.md` §b7 (`A7xKdtVS`: Cal.com ücretsiz katmanda webhook + API) ve §e [ARAŞTIRILMADI] 7.\nCal.com → Settings → Developer → Webhooks → Subscriber URL:\n`https://n8n.recla.app/webhook/cal-booking?k=<CAL_WEBHOOK_SECRET>` · Triggers: Booking Created, Cancelled, Rescheduled.\n\n**İmza doğrulaması (X-Cal-Signature-256) BU SÜRÜMDE YOK** — hiçbir ders göstermiyor, varsayılmadı.\nYerine paylaşılan anahtar sorgu parametresi (`?k=`). Kapalı arıza: `CAL_WEBHOOK_SECRET` tanımsızsa hiçbir çağrı kabul edilmez.\nAnahtar n8n execution loglarında görünür; HMAC doğrulaması hesap açılınca ayrı iş kalemi.\n\n| # | Komut | Beklenen |\n|---|---|---|\n| 1 | `python3 -c \"import json;json.load(open('cal-booking.json'))\"` | hata yok |\n| 2 | n8n UI → Import from File | 5 düğüm + 1 sticky |\n| 3 | `curl -X POST \"$N8N/webhook/cal-booking\" -d '{}'` (anahtarsız) | HTTP 401 `unauthorized` |\n| 4 | `curl -X POST \"$N8N/webhook/cal-booking?k=$K\" -H 'Content-Type: application/json' -d '{\"triggerEvent\":\"BOOKING_CREATED\",\"payload\":{\"uid\":\"t1\",\"startTime\":\"2026-09-23T10:00:00Z\",\"endTime\":\"2026-09-23T10:15:00Z\",\"attendees\":[{\"email\":\"<teshis formundaki e-posta>\",\"name\":\"Test\"}]}}'` | HTTP 200 `{\"ok\":true,\"matched\":true}` · `leads.status='booked'` · `raw.cal_booking` dolu · events `teshis.cal_booked` |\n| 5 | Aynı çağrı bilinmeyen e-postayla | HTTP 200 `matched:false` · events `teshis.cal_booked` severity=warn (lead eşleşmedi) |\n| 6 | `BOOKING_CANCELLED` (lead booked iken) | status → `qualified`, events `teshis.cal_cancelled` |\n| 7 | Cal.com'dan gerçek rezervasyon (15 dk etkinlik) | 4 ile aynı; Cal.com webhook logunda 200 |\n\n**Sır politikası:** anahtar DEĞERİ bu dosyada yok. Geçen ad: `CAL_WEBHOOK_SECRET`.",
+        "height": 620,
+        "width": 900,
+        "color": 3
+      },
+      "id": "sticky-test",
+      "name": "TEST EDİLMEDİ - nasıl doğrulanır",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cal-booking",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-cal",
+      "name": "Webhook POST /cal-booking",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        300
+      ],
+      "webhookId": "cal-booking"
+    },
+    {
+      "parameters": {
+        "jsCode": "// =============================================================================\n// Cal.com webhook (A7xKdtVS): rezervasyon olayı → n8n → Supabase.\n// İmza doğrulaması (X-Cal-Signature-256) BU SÜRÜMDE YOK (KARAR §e [ARAŞTIRILMADI] 7,\n// varsayılmadı). Yerine abone URL'sine ?k=<anahtar> eklenir ve burada karşılaştırılır.\n// Kapalı arıza: CAL_WEBHOOK_SECRET tanımsızsa hiçbir çağrı kabul edilmez.\n// =============================================================================\nconst w = $json || {};\nconst q = w.query || {};\nconst b = (w.body && typeof w.body === 'object') ? w.body : {};\nfunction red(reason, code) { return [{ json: { ok: false, reason, code } }]; }\n\nlet beklenen = null;\ntry { beklenen = $env.CAL_WEBHOOK_SECRET; } catch (e) { return red('env_access_blocked', 500); }\nif (!beklenen) return red('secret_not_configured', 500);\nif (String(q.k || '') !== String(beklenen)) return red('unauthorized', 401);\n\nconst ev = String(b.triggerEvent || '').toUpperCase();\nconst p = (b.payload && typeof b.payload === 'object') ? b.payload : {};\nconst att = (Array.isArray(p.attendees) && p.attendees.length) ? p.attendees[0] : {};\nconst resp = (p.responses && typeof p.responses === 'object') ? p.responses : {};\nfunction val(x) { return (x && typeof x === 'object' && 'value' in x) ? x.value : x; }\n\nconst email = (String(val(resp.email) || att.email || '').trim().toLowerCase()) || null;\nconst name = (String(val(resp.name) || att.name || '').trim()) || null;\nlet loc = val(resp.location);\nif (loc && typeof loc === 'object') loc = loc.optionValue || loc.value || '';\nconst phoneRaw = val(resp.phone) || val(resp.attendeePhoneNumber) || (typeof loc === 'string' && /^\\+?\\d/.test(loc) ? loc : '') || '';\nconst digits = String(phoneRaw).replace(/[^0-9]/g, '');\nconst phone_digits = digits.length >= 8 ? digits : null;\n\nconst durum = ev === 'BOOKING_CREATED' ? 'booked'\n            : ev === 'BOOKING_CANCELLED' ? 'cancelled'\n            : ev === 'BOOKING_RESCHEDULED' ? 'rescheduled' : 'other';\nconst cal = {\n  event: ev || 'UNKNOWN', uid: p.uid || null, start: p.startTime || null, end: p.endTime || null,\n  title: p.title || null, email, name, status: p.status || null,\n  cancellationReason: p.cancellationReason || null, received_at: new Date().toISOString(),\n};\nreturn [{ json: { ok: true, event: ev || 'UNKNOWN', durum, email, name, phone_digits, cal } }];\n"
+      },
+      "id": "kapi",
+      "name": "Kapı: paylaşılan anahtar + olay çözümleme",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.ok }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "gecerli-mi",
+      "name": "Geçerli mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": "={{ $json.code || 400 }}",
+        "responseBody": "={{ JSON.stringify({ ok: false, reason: $json.reason }) }}"
+      },
+      "id": "respond-red",
+      "name": "Respond: reddedildi",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        860,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Randevu → lead. Eşleme sırası: e-posta, sonra telefon (rakamlar). Eşleşme yoksa da\n-- olay yazılır (Recla owner altında, severity=warn) ve 200 döner: Cal.com 2xx dışını\n-- yeniden dener, aynı olay ikinci kez işlenmesin. Sorgu HER ZAMAN 1 satır döner.\n-- Parametreler: $1 e-posta · $2 telefon rakamları · $3 durum (booked/cancelled/rescheduled/other)\n--               $4 cal (jsonb) · $5 ham olay adı\nwith o as (\n  select id as owner_id\n    from owners\n   where business_name = 'Recla'\n   order by created_at\n   limit 1\n),\naday as (\n  select l.id\n    from leads l\n    join o on o.owner_id = l.owner_id\n   where (nullif($1::text, '') is not null and lower(coalesce(l.email, '')) = lower($1::text))\n      or (nullif($2::text, '') is not null\n          and regexp_replace(coalesce(l.phone, ''), '[^0-9]', '', 'g') = $2::text)\n   order by (lower(coalesce(l.email, '')) = lower(coalesce($1::text, ''))) desc, l.updated_at desc\n   limit 1\n),\nguncel as (\n  update leads l\n     set status = case\n                    when $3::text = 'booked' then 'booked'::lead_status\n                    when $3::text = 'cancelled' and l.status = 'booked' then 'qualified'::lead_status\n                    else l.status\n                  end,\n         raw = coalesce(l.raw, '{}'::jsonb) || jsonb_build_object('cal_booking', $4::jsonb),\n         notes = concat_ws(E'\\n', l.notes,\n                   'Cal.com ' || $5::text || ' · ' || coalesce(($4::jsonb)->>'start', '?')),\n         updated_at = now()\n    from aday\n   where l.id = aday.id\n  returning l.id\n),\nolay as (\n  select log_event(o.owner_id, 'teshis.cal_' || lower($3::text), (select id from guncel),\n           jsonb_build_object('workflow', 'cal-booking', 'event', $5::text,\n                              'matched', (select id from guncel) is not null, 'cal', $4::jsonb),\n           'system',\n           case when (select id from guncel) is null then 'warn' else 'info' end) as event_id\n    from o\n)\nselect (select id from guncel)       as lead_id,\n       (select event_id from olay)   as event_id,\n       o.owner_id\n  from (select 1) k\n  left join o on true;",
+        "options": {
+          "queryReplacement": "={{ [ $json.email || '', $json.phone_digits || '', $json.durum, JSON.stringify($json.cal), $json.event ] }}"
+        }
+      },
+      "id": "lead-esle",
+      "name": "Lead eşle + durum + olay",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        860,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, matched: !!$json.lead_id, event: $('Kapı: paylaşılan anahtar + olay çözümleme').first().json.event }) }}"
+      },
+      "id": "respond-ok",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook POST /cal-booking": {
+      "main": [
+        [
+          {
+            "node": "Kapı: paylaşılan anahtar + olay çözümleme",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kapı: paylaşılan anahtar + olay çözümleme": {
+      "main": [
+        [
+          {
+            "node": "Geçerli mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Geçerli mi?": {
+      "main": [
+        [
+          {
+            "node": "Lead eşle + durum + olay",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: reddedildi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead eşle + durum + olay": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": [],
+  "active": false
+}

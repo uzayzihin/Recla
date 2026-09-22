@@ -35,6 +35,15 @@ Hetzner VPS üzerinde n8n self-host'a import edilecek workflow taslakları.
 | `channel-connect.json` | Webhook `/webhook/channel-connect` | Universal channel connect — type switch (gmail OAuth code exchange / resend key validate / IG Meta token validate / WA Baileys init), `channels` row upsert |
 | `channel-disconnect.json` | Webhook `/webhook/channel-disconnect` | Universal channel disconnect — type switch (Gmail revoke / IG Meta revoke / WA Baileys logout best-effort), `channels` row DELETE |
 | `wa-command-panel.json` | Webhook `/webhook/wa-command` | Yusuf/kullanıcı ↔ Recla WhatsApp komut paneli |
+| `teshis-formu.json` | Webhook POST `/webhook/teshis-formu` | recla.app/teshis → `/api/teshis` (Vercel) → Recla owner altına lead (telefonla dedupe) + `iys_consents` (call opt_in; kutu işaretliyse email opt_in) + `events`; e-posta verildiyse `messages` (kind=notice, meta.html) → `send-mail`; operatöre Resend bildirimi (5 dk sayacı). Kaynak: `$/Bilinc/recla/KARAR-kurulum-form.md` §b3–b4 |
+| `cal-booking.json` | Webhook POST `/webhook/cal-booking?k=<CAL_WEBHOOK_SECRET>` | Cal.com rezervasyon olayı → lead eşle (e-posta, sonra telefon) → status `booked`/`qualified` + `raw.cal_booking` + `events`. İmza doğrulaması yok (paylaşılan anahtar), KARAR §e [ARAŞTIRILMADI] 7 |
+
+**Teşhis formu sırları:** `teshis-formu` webhook'u **Header Auth credential** ile korunur ("Recla Teşhis
+Webhook Header Auth", başlık `x-recla-secret`, değeri Vercel `TESHIS_WEBHOOK_SECRET` ile aynı; host env
+gerekmez). n8n Environment: `TESHIS_BILDIRIM_EMAIL` (opsiyonel; boşsa hello@recla.app) · `CAL_WEBHOOK_SECRET`
+(Cal.com açılınca). `send-mail` iç çağrısı `https://n8n.recla.app/webhook/send-mail`. `mail-outbound.json`
+artık `messages.meta.html` varsa HTML gövdeyi de gönderir (m.8/2 footer + ret bağlantısı HTML'e de basılır);
+`meta.html` yoksa davranış eskisiyle birebir aynı.
 
 ## Import nasıl yapılır?
 

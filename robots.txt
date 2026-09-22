@@ -8,4 +8,7 @@ Allow: /
 Disallow: /ret
 Disallow: /ret/
 
+# Sunucu uçları (teşhis formu arka kapısı) — sayfa değil, indekslenmemeli.
+Disallow: /api/
+
 Sitemap: https://recla.app/sitemap.xml
