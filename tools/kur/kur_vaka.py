@@ -19,9 +19,7 @@ Sınama: `python3 tools/kur/kur_vaka.py --sina` kırmızı ve yeşil örnekler, 
 """
 import os, sys, re, json, html, shutil, pathlib, tempfile, unicodedata
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import kur_ortak as _O_
-_O_BASLIK = _O_.KAYIT_BASLIK["kurulum"][0]   # C5: vaka sayfası geldiği günlüğe döner
-from kur_ortak import (meta, kafa, KIM, HAREKET, k, ust, giris, JS_ISARET, ld, KURUM, Metin, DEPO, _AY,
+from kur_ortak import (KAYIT_BASLIK, kayit_yolu, meta, kafa, KIM, HAREKET, k, ust, giris, JS_ISARET, ld, KURUM, Metin, DEPO, _AY,
                        _OLCUM_KOK, css_kapisi, hareket_kapisi, cip_kapisi, kimlik_sozlugu)
 
 VAKA_KOK = _OLCUM_KOK/"Bilinc"/"recla"/"vakalar"
@@ -381,8 +379,9 @@ def sayfa_html(v, slug, adli, c):
                "breadcrumb": {"@id": url + "#iz"}, "primaryImageOfPage": KURUM["gorsel"]}
     iz_d = {"@type": "BreadcrumbList", "@id": url + "#iz", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "recla.app", "item": SITE + "/"},
-        {"@type": "ListItem", "position": 2, "name": _O_BASLIK, "item": SITE + "/robots/kurulum/log"},
-        {"@type": "ListItem", "position": 3, "name": "vaka", "item": url}]}
+        {"@type": "ListItem", "position": 2, "name": "Robotlar", "item": SITE + "/robots"},
+        {"@type": "ListItem", "position": 3, "name": KAYIT_BASLIK["kurulum"][0], "item": SITE + kayit_yolu("kurulum")},
+        {"@type": "ListItem", "position": 4, "name": "vaka", "item": url}]}
     say = {"tablo": [], "madde": 0, "dusen_sutun": 0}
     bolumler = "".join(bolum_html(b, c, adli, say) for b in v["bolumler"])
     surum_ids = re.findall(r"`([^`]+)`", v["surum_ham"].split("**sürüm:**")[-1] if adli else v["surum_ham"])
@@ -403,7 +402,8 @@ def sayfa_html(v, slug, adli, c):
     doc = (bas + kafa(attr(title), attr(desc), VAKA_CSS) + ld(sayfa=sayfa_d, ekstra=[iz_d])
       + "</head><body>" + JS_ISARET + '<main class="sayfa">' + ust(m)
       + '<nav class="iz" aria-label="Sayfa yolu"><ol><li><a href="/">recla.app</a></li>'
-        '<li><a href="/robots/kurulum/log">' + esc(_O_BASLIK) + '</a></li>'
+        '<li><a href="/robots">robotlar</a></li>'
+        '<li><a href="' + kayit_yolu("kurulum") + '">' + esc(KAYIT_BASLIK["kurulum"][0]) + '</a></li>'
         '<li aria-current="page">vaka</li></ol></nav>'
       + '<section class="hero">'
       + "<h1%s>%s</h1>" % (giris(1), esc(v["h1"]))

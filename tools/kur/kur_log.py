@@ -42,9 +42,15 @@ AD = {d: O.KAYIT_AD[d][:2] + O.KAYIT_BASLIK[d] for d in O.KAYIT_BASLIK}
 # KAPI (Y7): kadro robotunun sayfa başlığı kısa adıyla başlamalı ("satış robotu" → "Satış robotunun kaydı"); üst rolün
 # başlığı rolün kendi adını taşımaz, o yüzden onlar /robots kartındaki bağlantıyla aynı KAYIT_BASLIK dizgesinden basılır.
 # assert değil: `python3 -O` kapıyı düşürmesin (öz-denetim 4. tur C3/C4).
+# KÜME KAPISI (öz-denetim 5. tur K5): robot adı listesi birkaç sözlükte duruyor; hepsi diskteki KIMLIK.md kümesiyle
+# birebir aynı olmalı. Bir sözlüğe robot eklenip ötekine eklenmezse sayfa basılmaz (önce kesişim sessizce düşüyordu).
+_kumeler = {"disk KIMLIK.md": O.robot_kumesi(), "KAYIT_AD": set(O.KAYIT_AD), "KAYIT_BASLIK": set(O.KAYIT_BASLIK), "ADLAR": set(ADLAR)}
+if len({frozenset(v) for v in _kumeler.values()}) != 1:
+    raise SystemExit("kur_log: robot kümeleri tutmuyor: %s. BASILMADI" % {k_: sorted(v) for k_, v in _kumeler.items()})
 for _d, (_tr, _en, _btr, _ben) in AD.items():
     if not O.KAYIT_AD[_d][2]:
-        if not O.tr_kucuk(_btr).startswith(O.tr_kucuk(_tr)[:-1]) or _en.lower() not in _ben.lower():
+        # katla(): CLAUDE.md §2 reçetesi (İ·I·i·ı → i, aksan düşer); yarım küçültme "EMAIL"i "emaıl" yapıyordu (5. tur K1)
+        if not katla(_btr).startswith(katla(_tr)[:-1]) or _en.lower() not in _ben.lower():
             raise SystemExit("kur_log: ad ↔ başlık tutmuyor: %s (%r ↔ %r · %r ↔ %r). BASILMADI" % (_d, _tr, _btr, _en, _ben))
 
 # ——— Sabit sözlükler (YAPI kapısı bunlara bakar) ————————————————————————————————————————————

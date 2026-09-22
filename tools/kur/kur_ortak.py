@@ -335,7 +335,7 @@ def kosu_seridi(m, bolum=True):
         "These lines are the verdicts of Recla's own auditor; a separate auditor wrote them, not the robot that did the work. The ones that did not pass are here too. Client results are still zero; these records are proxy evidence.")
       + " " + k("ormd8kWA", "XJUqWH34", "UlyZHxIs") + "</p>"
       # b5 · şerit yapım günlüğüne bağlanır: görünen 6 satır kapatılmamış boşluk, kalanı tık (fsOHWDD4)
-      + '<p class="kayit-bag"><a href="/robots/organizasyon/log">' + S("%s: %d hüküm" % (KAYIT_BASLIK["organizasyon"][0], v["toplam"]), "%s: %d verdicts" % (KAYIT_BASLIK["organizasyon"][1], v["toplam"])) + "</a></p></div>")
+      + '<p class="kayit-bag"><a href="' + kayit_yolu("organizasyon") + '">' + S("%s (tamamı): %d hüküm" % (KAYIT_BASLIK["organizasyon"][0], v["toplam"]), "%s (all of it): %d verdicts" % (KAYIT_BASLIK["organizasyon"][1], v["toplam"])) + "</a></p></div>")
     if not bolum:
         return ic, v
     return ('<section class="bolum"><h2 class="gozetim">'
@@ -752,16 +752,19 @@ KAYIT_BASLIK = {
   "kurulum":       ("Kurulum robotunun kaydı", "The setup robot's record"),
   "musteri-bulma": ("Müşteri bulma robotunun kaydı", "The customer-finding robot's record"),
 }
-def tr_kucuk(s):
-    """Türkçe güvenli küçük harf (CLAUDE.md §2: ASCII kasa kuralı Türkçede İ/I'yı bozar)."""
-    return s.replace("İ", "i").replace("I", "ı").lower()
+# Robot kümesi: diskteki KIMLIK.md dizinleri. Aşağıdaki sözlükler bu kümeyle karşılaştırılır (öz-denetim 5. tur K5).
+def robot_kumesi():
+    return {d.name for d in ROBOTLAR.iterdir() if (d/"KIMLIK.md").exists()}
+def kayit_yolu(robot):
+    """Robot günlüğünün adresi tek yerde (öz-denetim 5. tur K3)."""
+    return "/robots/%s/log" % robot
 def rol_kosu_satiri(m, rol):
     dizinler = dict((r, d) for r, d, _ in ROL)[rol]
     parca_tr, parca_en, top = [], [], 0
     for d in dizinler:
         n = kosu_sayisi(d); top += n; tr, en, ust_ = KAYIT_AD[d]
-        parca_tr.append('<a href="/robots/%s/log">%s: %d koşu</a>%s' % (d, tr, n, " (üst rol)" if ust_ else ""))
-        parca_en.append('<a href="/robots/%s/log">%s: %d runs</a>%s' % (d, en, n, " (role above)" if ust_ else ""))
+        parca_tr.append('<a href="%s">%s: %d koşu</a>%s' % (kayit_yolu(d), tr, n, " (üst rol)" if ust_ else ""))
+        parca_en.append('<a href="%s">%s: %d runs</a>%s' % (kayit_yolu(d), en, n, " (role above)" if ust_ else ""))
     if len(dizinler) > 1:
         return ('<p class="kayit-bag">' + m.s("Bu bölümün kayıtları, toplam %d koşu: " % top + " · ".join(parca_tr),
                                               "This section's logs, %d runs in total: " % top + " · ".join(parca_en)) + "</p>")
