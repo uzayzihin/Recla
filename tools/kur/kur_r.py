@@ -384,7 +384,7 @@ P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Üstteki iki rol",
 P.append('<section class="bolum" id="organized"><div class="robot-bas"><h2 class="robot-ad">run organized</h2></div>'
   '<p class="robot-is">' + m.s("Teşhis eder, teklifi kurar, düzeni tutar.", "Diagnoses, builds the offer, keeps order.") + "</p>" + k("y7Od6Ha0") +
   '<p class="sayac">' + m.s("@@ORGANIZED-TR@@", "@@ORGANIZED-EN@@") + "</p>"
-  '<p class="kayit-bag"><a href="/robots/satis/log">' + m.s("Satış robotunun kaydı: %d koşu" % __import__("kur_ortak").kosu_sayisi("satis"), "The sales robot's log: %d runs" % __import__("kur_ortak").kosu_sayisi("satis")) + "</a></p>"
+  '' + __import__("kur_ortak").rol_kosu_satiri(m, "organized") + ''
   '<div class="sistemler">' + grup("organized") +
   sistem("Teklif kurma", "Offer building",
          "İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur. Çalıştırıldı, 43 sınamanın hepsi geçti.",
@@ -433,7 +433,7 @@ P.append('<section class="bolum" id="organized"><div class="robot-bas"><h2 class
 P.append('<section class="bolum" id="optimized"><div class="robot-bas"><h2 class="robot-ad">run optimized</h2></div>'
   '<p class="robot-is">' + m.s("Sayfayı, metni, reklamı, kurulumu dönüşüme ayarlar.", "Tunes the page, the copy, the ads and the setup for conversion.") + "</p>" + k("xcjCJlOG") +
   '<p class="sayac">' + m.s("@@OPTIMIZED-TR@@", "@@OPTIMIZED-EN@@") + "</p>"
-  '<p class="kayit-bag"><a href="/robots/kurulum/log">' + m.s("Kurulum robotunun kaydı: %d koşu" % __import__("kur_ortak").kosu_sayisi("kurulum"), "The setup robot's log: %d runs" % __import__("kur_ortak").kosu_sayisi("kurulum")) + "</a></p>"
+  '' + __import__("kur_ortak").rol_kosu_satiri(m, "optimized") + ''
   '<div class="sistemler">' + grup("optimized") +
   sistem("Prototip sayfası", "Prototype page",
          "Elinde anlatacak bir metin değil, gösterecek bir sayfa olur. İşletmen için tek sayfalık, tek düğmeli bir örnek. Dört sayfa üretildi, kapı kusur bulmadı.",
@@ -487,7 +487,7 @@ P.append('<section class="bolum" id="optimized"><div class="robot-bas"><h2 class
 P.append('<section class="bolum" id="systemized"><div class="robot-bas"><h2 class="robot-ad">run systemized</h2></div>'
   '<p class="robot-is">' + m.s("Müşteri bulur, ulaşır, kapatır, tekrar ettirir.", "Finds clients, reaches them, closes, and makes it repeat.") + "</p>" + k("HodNXn88") +
   '<p class="sayac">' + m.s("@@SYSTEMIZED-TR@@", "@@SYSTEMIZED-EN@@") + "</p>"
-  '<p class="kayit-bag"><a href="/robots/musteri-bulma/log">' + m.s("Müşteri bulma robotunun kaydı: %d koşu" % __import__("kur_ortak").kosu_sayisi("musteri-bulma"), "The customer-finding robot's log: %d runs" % __import__("kur_ortak").kosu_sayisi("musteri-bulma")) + "</a></p>"
+  '' + __import__("kur_ortak").rol_kosu_satiri(m, "systemized") + ''
   '<div class="sistemler">' + grup("systemized") +
   sistem("Lead makinesi", "Lead machine",
          "Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir. Gönderme işi başka sistemde.",

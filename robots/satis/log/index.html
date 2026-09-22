@@ -38,7 +38,6 @@ p{margin:0}
 .bolum{padding-block:30px;border-top:1px solid var(--cizgi)}
 .bolum:first-of-type{border-top:0;padding-top:0}
 .gozetim{display:block;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin-bottom:12px}
-.robot{font-family:var(--serif);font-size:18px;line-height:1.6;font-weight:500}
 .duz{font-size:16px;line-height:1.6}
 .k{font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--soluk);background:var(--cip);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
 .k:hover,.k:focus,.k.acik{color:var(--murekkep);background:var(--cip2);outline:none}
@@ -54,10 +53,6 @@ p{margin:0}
 @media (prefers-reduced-motion:reduce){.k.acik .k-balon{animation:none}}
 .rozetli{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--vurgu-metin);background:var(--vurgu-acik);border-radius:6px;padding:2px 6px;vertical-align:middle}
 .rozetli.olcum{color:var(--iyi);background:transparent;border:1px solid var(--iyi)}
-.form{display:grid;gap:10px;margin-top:14px}
-.form input{width:100%;font:16px var(--sans);padding:14px 16px;border-radius:16px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep)}
-.form input:focus{outline:2px solid var(--vurgu);border-color:transparent}
-.form label{font-size:13px;color:var(--soluk)}
 @media (prefers-reduced-motion:no-preference){[data-giris]{animation:gir .7s cubic-bezier(.32,.72,.33,1) both}
 [data-giris="2"]{animation-delay:90ms}
 [data-giris="3"]{animation-delay:180ms}
@@ -65,32 +60,16 @@ p{margin:0}
 [data-giris="5"]{animation-delay:270ms}
 [data-giris="6"]{animation-delay:360ms}
 @keyframes gir{from{opacity:.4;transform:translateY(10px)}to{opacity:1;transform:none}}}
-html.js .acil{opacity:0;transform:translateY(12px)}
-html.js .acil.goruldu{opacity:1;transform:none;transition:opacity .6s ease-out,transform .6s cubic-bezier(.32,.72,.33,1)}
-@media (prefers-reduced-motion:reduce){html.js .acil{opacity:1;transform:none;transition:none}}
 [data-sayac]{font-variant-numeric:tabular-nums}
-.sema{display:block;width:100%;max-width:360px;height:auto;aspect-ratio:360/424;margin:18px auto 0;overflow:visible}
-.sema text{font-family:var(--sans);font-size:13.5px;fill:var(--murekkep)}
-.sema .ad{font-weight:600;font-size:13.5px;letter-spacing:.02em}
-.sema .not{fill:var(--soluk);font-size:12.5px}
 .dil{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:20;display:flex;background:var(--kart);border-radius:99px;border:1px solid var(--cizgi);padding:2px;transition:box-shadow .18s}
 .dil:hover,.dil:focus-within{box-shadow:var(--golge)}
 .dil button{border:0;background:transparent;color:var(--soluk);font:600 12px/1 var(--sans);padding:8px 13px;border-radius:99px;cursor:pointer;min-height:44px;min-width:44px}
 .dil button[aria-pressed="true"]{background:var(--pill);color:var(--pill-yazi)}
 .dil button:focus-visible{outline:2px solid var(--vurgu)}
-h2.bas{margin-bottom:16px}
 .karne{margin-top:16px;background:var(--kart);border-radius:22px;padding:14px 16px;box-shadow:var(--golge)}
 @media (prefers-reduced-motion:no-preference){.k.nabiz{animation:k-nabiz 1.3s ease-out 1}
 @keyframes k-nabiz{0%{box-shadow:0 0 0 0 var(--vurgu);color:var(--vurgu-metin)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}}
 .sayfa{padding-top:52px}
-.liste{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:12px}
-.liste li{padding-left:18px;position:relative;font-size:16.5px;line-height:1.55}
-.liste li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--vurgu)}
-.adim{background:var(--kart);border-radius:22px;padding:16px 18px;box-shadow:var(--golge);display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
-.adim .no{font-family:var(--serif);font-size:26px;color:var(--vurgu-metin);line-height:1}
-.adim h3{font-family:var(--sans);font-size:16.5px;font-weight:600;margin-bottom:4px}
-.adim p{font-size:15.5px}
-.son{text-align:center;padding-block:36px 8px}
 .imza{font-size:13px;color:var(--soluk);text-align:center;margin-top:28px;line-height:1.6}
 @media (max-width:420px){table{table-layout:fixed;width:100%;font-size:12.5px}
 th,td{padding:8px 6px;overflow-wrap:anywhere;word-break:break-word}}

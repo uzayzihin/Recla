@@ -38,8 +38,8 @@ GENEL_KELIME = {"kosu", "kisi", "isletme"}
 AD = {
   # organizasyon ve site kadroda sayılmaz (plan v9.1 §5 "üst rol"; /robots "Üç robot, iki üst rol": Şef ve Reader Claude).
   # Sayfa "3 robot" derken bu ikisine "robot" demek çelişkiydi (F7 öz-denetim 1. tur K1).
-  "organizasyon":  ("Şefin denetçisi", "The conductor's auditor", "Denetçinin kaydı", "The auditor's record"),
-  "site":          ("Site kurucusu", "Site builder", "Sitenin yapım kaydı", "The site's build record"),
+  "organizasyon":  ("Şef · denetçi", "Conductor · auditor", "Denetçinin kaydı", "The auditor's record"),
+  "site":          ("Reader Claude · site", "Reader Claude · site", "Sitenin yapım kaydı", "The site's build record"),
   "satis":         ("Satış robotu", "Sales robot", "Satış robotunun kaydı", "The sales robot's record"),
   "kurulum":       ("Kurulum robotu", "Build robot", "Kurulum robotunun kaydı", "The build robot's record"),
   "musteri-bulma": ("Müşteri bulma robotu", "Prospecting robot", "Müşteri bulma robotunun kaydı", "The prospecting robot's record"),
@@ -125,10 +125,11 @@ def _satir(gun, saat, tur, hukum=None, notlar=(), bag=None, karne=()):
 
 def _damga(ad):
     """Dizin adı başındaki zaman damgası → (gün, saat, sıralama anahtarı). 6 ya da 4 haneli saat."""
-    z = re.match(r"^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)?(?=-|$)", ad)
+    # Saat kısmı yoksa (ölçüldü 22 Eyl 23:05: "20260922-geo-supervise-motorlar") gün yazılır, saat "kayıtta yok".
+    z = re.match(r"^(\d{4})(\d\d)(\d\d)(?:-(\d\d)(\d\d)(\d\d)?)?(?=-|$)", ad)
     if not z:
         return None
-    return "%s-%s-%s" % z.group(1, 2, 3), "%s:%s" % z.group(4, 5), z.group(0)
+    return "%s-%s-%s" % z.group(1, 2, 3), ("%s:%s" % z.group(4, 5)) if z.group(4) else None, z.group(0)
 
 def _dizinler(ad):
     kok = ROBOTLAR/ad/"kayit"
@@ -288,14 +289,15 @@ def oku_kurulum():
         gruplar.setdefault(dm, []).append(sonek)
     # geo-<slug>: slug "recla" = Recla'nın kendi sitesi; başka slug = müşteri. Müşteri slug'ı birden çoksa
     # hangi vakaya bağlanacağı belirsizdir → DUR (yanlış vakaya bağlantı = yalan kanıt).
-    musteri = {s[4:] for ss in gruplar.values() for s in ss if s.startswith("geo-") and s[4:] not in kur_karne.MARKA}
+    # Müşteri anahtarı "geo-"dan sonraki İLK parça: aynı müşterinin ek koşusu ("geo-<ad>-motorlar") ayrı müşteri sayılmaz.
+    musteri = {s[4:].split("-")[0] for ss in gruplar.values() for s in ss if s.startswith("geo-") and s[4:].split("-")[0] not in kur_karne.MARKA}
     if len(musteri) > 1:
         raise LogDurdu("kurulum: %d ayrı müşteri görünürlük koşusu var; vaka eşlemesi belirsiz, BASILMADI" % len(musteri))
     satirlar = []
     for (gun, saat, sira), sonekler in gruplar.items():
         geo = [s for s in sonekler if s.startswith("geo-")]
         if geo:
-            notlar = [GEO_KENDI if s[4:] in kur_karne.MARKA else GEO_MUSTERI for s in sorted(geo, key=lambda s: s[4:] not in kur_karne.MARKA)]
+            notlar = [GEO_KENDI if s[4:].split("-")[0] in kur_karne.MARKA else GEO_MUSTERI for s in sorted(geo, key=lambda s: s[4:].split("-")[0] not in kur_karne.MARKA)]
             tur = GEO if len(geo) == 1 else ("%s · %d hedef" % (GEO[0], len(geo)), "%s · %d targets" % (GEO[1], len(geo)))
             bag = VAKA if GEO_MUSTERI in notlar else None
             satirlar.append(dict(_satir(gun, saat, tur, notlar=notlar, bag=bag), _sira=sira, _tur="geo"))
@@ -443,6 +445,9 @@ def _metin_kapisi(ad, doc, m, gizli):
     """② METİN: yasak kalıp · em dash · yasak kelime · gizli iğne (dizin, slug, dal, sha, ad) · dış bağlantı."""
     metin = _metin(doc, m)
     temiz = metin.replace("recla.app", " ")                   # sitenin kendi adı yol izinde: izinli iç adres
+    # "Reader Claude" sitenin kendi persona adı (her sayfanın başlığında, /robots "Üstteki iki rol"). Tam ifade izinli;
+    # tek başına model adı ("claude", "opus" …) yine yasak (öz-denetim 2. tur Y4: aynı rol üç yüzeyde üç adla anılıyordu).
+    temiz = re.sub(r"(?i)reader claude", " ", temiz)
     for rx in (kur_kosu.YASAK, YASAK_EK, SHA):
         x = rx.search(temiz)
         if x:
@@ -542,8 +547,8 @@ def _sayilar(ad, m, v):
     elif ad == "site":
         hk, t = sy["hukum"], sy["tur"]
         h1 = ("%s · %d koşu" % (AD[ad][2], n), "%s · %d runs" % (AD[ad][3], n))
-        ne = S("Site kurucusu Recla'nın sayfalarını kurar ve canlıda ölçer; her değişiklikten sonra iş ayrıca denetlenir. Site işi üç robotluk kadroda sayılmaz; üstteki iki rolden birinin işidir. Bu sayfa koşuların tamamı, en yenisi üstte.",
-               "The site builder builds Recla's pages and measures them live; after every change the work is audited again. Site work is not counted in the three-robot crew; it belongs to one of the two roles above it. This page lists every run, newest first.") + " " + k("SJ9l98kf", "fKqscbp8")
+        ne = S("Reader Claude Recla'nın sayfalarını kurar ve canlıda ölçer; her değişiklikten sonra iş ayrıca denetlenir. Site işi üç robotluk kadroda sayılmaz; üstteki iki rolden Reader Claude'undur. Bu sayfa koşuların tamamı, en yenisi üstte.",
+               "Reader Claude builds Recla's pages and measures them live; after every change the work is audited again. Site work is not counted in the three-robot crew; it belongs to Reader Claude, one of the two roles above it. This page lists every run, newest first.") + " " + k("SJ9l98kf", "fKqscbp8")
         acik = hk["gecti"] + hk["kaldi"]
         turler = sorted(t.items(), key=lambda x: -x[1])
         sayi = (rozet(m, "%d raporda açık hüküm: %d geçti · %d kaldı%s" % (acik, hk["gecti"], hk["kaldi"], an_tr),
@@ -612,7 +617,7 @@ def sayfa(ad, v):
     esc = lambda x: html.escape(x, quote=True)
     iz = ('<nav class="iz" aria-label="' + esc("Konum") + '"><a href="/">recla.app</a><span aria-hidden="true">›</span>'
           '<a href="/robots">' + S("robotlar", "robots") + '</a><span aria-hidden="true">›</span>'
-          "<span>" + S(AD[ad][0].lower(), AD[ad][1].lower()) + '</span><span aria-hidden="true">›</span>'
+          "<span>" + S(*((AD[ad][0], AD[ad][1]) if AD[ad][0].startswith(("Reader", "Şef")) else (AD[ad][0].lower(), AD[ad][1].lower()))) + '</span><span aria-hidden="true">›</span>'
           '<span aria-current="page">' + S("kayıt", "record") + "</span></nav>")
     govde = ('<section class="bolum log-bas"><h1>' + S(*h1) + "</h1>"
              '<p class="duz">' + ne + "</p>"

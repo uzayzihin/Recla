@@ -102,6 +102,19 @@ _AY_KISA_EN = {1:"Jan",2:"Feb",3:"Mar",4:"Apr",5:"May",6:"Jun",7:"Jul",8:"Aug",9
 class OlcumDurdu(SystemExit):
     """Sayım kayıtla tutmuyor. Sayfa BASILMAZ; sayı sessizce değişmesin diye üretici durur."""
 
+def kosu_sayisi(robot):
+    """Robotun kayıt dizinindeki koşu sayısı: zaman damgalı dizin benzersiz sayılır (bir koşu iki dizin
+    yazabiliyor), damgasız dizin (musteri-bulma) tek tek; `_` ile başlayan arşiv dizini sayılmaz."""
+    damga, damgasiz = set(), 0
+    kok = ROBOTLAR/robot/"kayit"
+    if not kok.is_dir():
+        raise OlcumDurdu("kayıt dizini yok: %s" % kok)
+    for d in kok.iterdir():
+        if not d.is_dir() or d.name.startswith("_"): continue
+        m_ = re.match(r"(\d{8}(?:-\d{4,6})?)(?=-|$)", d.name)      # saatsiz gün damgası da damgadır (kur_log._damga ile aynı)
+        if m_: damga.add(m_.group(1))
+        else: damgasiz += 1
+    return len(damga) + damgasiz
 def olcum():
     skiller   = {str(q.parent.relative_to(ROBOTLAR)) for q in ROBOTLAR.glob("*/skills/*/SKILL.md")}
     kart_biten = {k: sum(1 for _ in (KARTLAR/k).glob("*.md")) for k in KAYITLI_KART}
@@ -122,17 +135,13 @@ def olcum():
                          "Yeni skill eklendiyse kur_ortak.KAYITLI_SKILL güncellenmeli (şef kararı). "
                          "Sayfa BASILMADI." % (len(skiller), KAYITLI_SKILL))
 
-    # kayıtlı koşu: benzersiz zaman damgalı klasör (bazı koşular iki klasör yazıyor)
-    damga = set()
-    for d in ROBOTLAR.glob("*/kayit/*"):
-        # Damga 6 ya da 4 haneli saat taşıyabilir (kurulum: "20260922-2058-geo-…"; önce 6 hane aranıyordu, bu koşular
-        # sayıma girmiyordu, F7 log ajanı ölçtü). Aynı damga = aynı koşu.
-        m = re.match(r"(\d{8}-\d{4,6})", d.name)
-        if d.is_dir() and m: damga.add(m.group(1))
+    # kayıtlı koşu: TEK tanım, robot başına kosu_sayisi() toplamı (şema düğümleri de aynı fonksiyonu toplar).
+    # F7 öz-denetim 2. tur Y3: önce burada ayrı bir sayım vardı (damgasız dizini saymıyordu), aynı sayfada 90 ↔ 92 çıktı.
+    damga = sum(kosu_sayisi(d.name) for d in ROBOTLAR.iterdir() if (d/"kayit").is_dir())
 
     an = datetime.datetime.fromtimestamp(max(q.stat().st_mtime for q in kaynaklar))
     return {
-        "skill": len(skiller), "skiller": skiller, "kosu": len(damga),
+        "skill": len(skiller), "skiller": skiller, "kosu": damga,
         "kart": sum(kart_biten.values()), "kart_biten": kart_biten, "kart_suren": kart_suren,
         "robot": sum(1 for d in KADRO if (ROBOTLAR/d/"KIMLIK.md").exists()),
         # üst rol (plan v9.1 §5: organizasyon ve site kadroda sayılmaz). "3 robot" yazan sayfa 5 günlüğe bağlandığı için
@@ -207,19 +216,6 @@ ROL = (("organized", ("satis", "organizasyon"), "satis"),
        ("systemized", ("musteri-bulma",), "musteri-bulma"))
 class KatDurdu(SystemExit):
     """Şemanın canlı katı ölçümle tutmuyor. Sayfa BASILMAZ."""
-def kosu_sayisi(robot):
-    """Robotun kayıt dizinindeki koşu sayısı: zaman damgalı dizin benzersiz sayılır (bir koşu iki dizin
-    yazabiliyor), damgasız dizin (musteri-bulma) tek tek; `_` ile başlayan arşiv dizini sayılmaz."""
-    damga, damgasiz = set(), 0
-    kok = ROBOTLAR/robot/"kayit"
-    if not kok.is_dir():
-        raise KatDurdu("kayıt dizini yok: %s" % kok)
-    for d in kok.iterdir():
-        if not d.is_dir() or d.name.startswith("_"): continue
-        m_ = re.match(r"(\d{8}-\d{4,6})", d.name)
-        if m_: damga.add(m_.group(1))
-        else: damgasiz += 1
-    return len(damga) + damgasiz
 def canli_kat():
     kat = {}
     for rol, dizinler, robot in ROL:
@@ -678,7 +674,7 @@ def karne_sayfa_kapisi(doc, ad="sayfa"):
 # Kural düzeyinde: bir seçicideki HER sınıf gövdede (ya da JS'in eklediği dinamik listede) geçmiyorsa o seçici düşer;
 # kuralın bütün seçicileri düşerse kural düşer. @media/@supports içine girilir; @keyframes olduğu gibi kalır.
 # YALNIZ çalışma anında sınıf üretmeyen sayfaya uygulanır (/robots). /'de kutu.js "rc-*" sınıflarını sonradan basar.
-DINAMIK_SINIF = {"js", "acik", "soz", "k-balon", "alt", "goruldu", "cizildi", "nabiz", "hata"}
+DINAMIK_SINIF = {"js", "acik", "soz", "k-balon", "alt", "goruldu", "cizildi", "nabiz", "hata", "calisiyor"}
 def _css_bloklari(css):
     i, n, out = 0, len(css), []
     while i < n:
@@ -716,24 +712,46 @@ def olu_siniflar(doc, dinamik=DINAMIK_SINIF):
     tanimli = {c for c in re.findall(r"\.([A-Za-z_][A-Za-z0-9_-]*)", re.sub(r"\{[^{}]*\}", "{}", stil))}
     return sorted(tanimli - govde_siniflari(doc) - set(dinamik))
 
-def betik_kelimeleri(doc):
-    """Sayfadaki <script> içeriğinde geçen her kelime (sınıf adı olabilecek). Betik çalışma anında sınıf basıyorsa
-    (kutu.js "rc-satir", form "hata", hareket "goruldu") o sınıfın kuralı ayıklamada KORUNUR. Tutucu: fazla korur, eksik değil."""
+def betik_siniflari(doc):
+    """Sayfanın betiklerinin çalışma anında bastığı sınıflar, YALNIZ sınıf bağlamından: `class="…"` dizgesi
+    (kutu.js "rc-satir"), `classList.add/remove/toggle/contains(…)` (hareket "goruldu", form "hata"), `className=`
+    (sözlük "k-balon", işaret " js"). F7 öz-denetim 2. tur Y1: önce betikteki HER kelime korunuyordu; Türkçe "basılmaz"
+    ASCII kalıpta `bas`, "adı" `ad` oluyor, JS değişkeni `liste`, ders alıntısı "not" sınıf sayılıyordu. Kapı ihlal bulamıyordu."""
     s = set()
     for b in re.findall(r"<script\b[^>]*>(.*?)</script>", doc, re.S):
-        s |= set(re.findall(r"[A-Za-z_][A-Za-z0-9_-]*", b))
-    return s
+        for m_ in re.finditer(r'class=\\?"([^"\\]*)', b): s |= set(m_.group(1).split())
+        for m_ in re.finditer(r"classList\.(?:add|remove|toggle|contains)\(([^)]*)\)", b):
+            s |= set(re.findall(r"[\"']([A-Za-z_][A-Za-z0-9_-]*)[\"']", m_.group(1)))
+        for m_ in re.finditer(r"className\s*\+?=\s*[\"']([^\"']*)[\"']", b): s |= set(m_.group(1).split())
+    return {x for x in s if re.match(r"^[A-Za-z_][A-Za-z0-9_-]*$", x)}
 def sayfa_ayikla(doc, ad="sayfa"):
     """Her <style> bloğundan gövdede ve betikte geçmeyen sınıfın kuralını düşürür; sonra ölü sınıf 0 olmalı (KAPI).
     F7 öz-denetim 1. tur K2: /robots temizlenirken yeni sayfalar 493 ölü sınıf taşıyordu."""
-    kullanilan = govde_siniflari(doc) | betik_kelimeleri(doc)
-    once = len(olu_siniflar(doc, DINAMIK_SINIF | betik_kelimeleri(doc)))
+    kullanilan = govde_siniflari(doc) | betik_siniflari(doc)
+    once = len(olu_siniflar(doc, DINAMIK_SINIF))
     if _os.environ.get("RECLA_AYIKLAMA") == "0":      # YALNIZ A/B sınaması: ayıklamasız basım, görünüm karşılaştırması için
         return doc, once
     bas, govde = doc.split("</head>", 1)
     bas = re.sub(r"(<style[^>]*>)(.*?)(</style>)", lambda m_: m_.group(1) + "\n" + css_ayikla(m_.group(2), kullanilan) + "\n" + m_.group(3), bas, flags=re.S)
     yeni = bas + "</head>" + govde
-    kalan = olu_siniflar(yeni, DINAMIK_SINIF | betik_kelimeleri(yeni))
+    kalan = olu_siniflar(yeni, DINAMIK_SINIF | betik_siniflari(yeni))
     if kalan:
         raise CssGecersiz("%s: ayıklamadan sonra ölü sınıf kaldı: %s. BASILMADI" % (ad, kalan))
     return yeni, once
+
+# Y2 (öz-denetim 2. tur): şema düğümü rolün BÜTÜN dizinlerinin koşusunu sayar ve /robots#<rol>'e iner; o bölüm
+# aynı toplamı dökümüyle göstermeli, yoksa ziyaretçi "28" diyen düğümden "4" diyen bölüme düşer.
+KAYIT_AD = {"satis": ("satış robotu", "sales robot", False), "organizasyon": ("Şef · denetçi", "Conductor · auditor", True),
+            "kurulum": ("kurulum robotu", "setup robot", False), "site": ("Reader Claude · site", "Reader Claude · site", True),
+            "musteri-bulma": ("müşteri bulma robotu", "customer-finding robot", False)}
+def rol_kosu_satiri(m, rol):
+    dizinler = dict((r, d) for r, d, _ in ROL)[rol]
+    parca_tr, parca_en, top = [], [], 0
+    for d in dizinler:
+        n = kosu_sayisi(d); top += n; tr, en, ust_ = KAYIT_AD[d]
+        parca_tr.append('<a href="/robots/%s/log">%s: %d koşu</a>%s' % (d, tr, n, " (üst rol)" if ust_ else ""))
+        parca_en.append('<a href="/robots/%s/log">%s: %d runs</a>%s' % (d, en, n, " (role above)" if ust_ else ""))
+    if len(dizinler) > 1:
+        return ('<p class="kayit-bag">' + m.s("Bu bölümün kayıtları, toplam %d koşu: " % top + " · ".join(parca_tr),
+                                              "This section's logs, %d runs in total: " % top + " · ".join(parca_en)) + "</p>")
+    return '<p class="kayit-bag">' + m.s("Bu bölümün kaydı: " + parca_tr[0], "This section's log: " + parca_en[0]) + "</p>"

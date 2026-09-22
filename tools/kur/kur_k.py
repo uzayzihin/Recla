@@ -89,7 +89,8 @@ def kullanici(FORM_URL="https://recla.app/teshis",form_ici=False,takvim=""):
     m=Metin(); S=m.s
     def R(tr,en,olcum=False): return rozet(m,tr,en,olcum)
     cta_tr="On beş dakikalık müşteri kaçağı teşhisini al"; cta_en="Get the fifteen-minute customer-leak diagnosis"
-    h=kafa("Recla Müşteri Kaçağı Teşhisi","Recla: işletmen için parayı getiren tek projeyi seçip kuran üç robot. On beş dakikalık ücretsiz teşhis.",KONUM_CSS,kutu=True)
+        # açıklama bas.py SAYFA[..]['desc']'ten basılır (tek kaynak); burada yazılan sayfaya çıkmıyordu (öz-denetim 2. tur Y5)
+    h=kafa("Recla Müşteri Kaçağı Teşhisi","",KONUM_CSS,kutu=True)
     b=[JS_ISARET,dil_ui(),'<main class="sayfa">',ust(m)]
     # F7 · İLK EKRAN (KARAR-gorsel-katman §2 e · f; öz-denetim 3. tur C1-C3 `site/kayit/20260922-184355`):
     # tek 680 px sütun kırıldı. ≥1100 px'te hero iki sütun: solda teklif + sayaçlar + tek CTA, sağda canlı kutu
