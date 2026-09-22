@@ -165,7 +165,13 @@ def teshis_elle(c):
     gun, yil = int(m.group(1)), int(m.group(2))
     bas = datetime.datetime.strptime("%d-09-%02d %s" % (yil, gun, m.group(3)), "%Y-%m-%d %H:%M")
     bit = datetime.datetime.strptime("%d-09-%02d %s" % (yil, gun, m.group(4)), "%Y-%m-%d %H:%M")
+    # Sondanın modele verdiği yönerge: "firmaları adıyla say" varsa sayfa bunu SÖYLER (proof/proxy, XJUqWH34).
+    sonda = oku_metin(c["elle"] / "sonda.py")
+    ms = re.search(r'^SISTEM\s*=\s*\((.*?)\)\s*$', sonda, re.M | re.S)
+    if not ms:
+        raise OlcumDurdu("ilk sondanın yönergesi (sonda.py SISTEM) okunamadı")
     return {
+        "firma_istendi": "firmalari adiyla say" in katla(ms.group(1)),
         "damga": zaman(d["ai_gorunurluk_sondasi"]["damga"]),
         "bas": bas, "bit": bit,
         "sorgular": [s["sorgu"] for s in sorgular],
@@ -242,6 +248,9 @@ def teshis_skill(c):
         "olculemeyen": olculemeyen, "ilk_deneme": ilk_deneme,
         "karsilastirma_an": mtime(c["skill"] / "karsilastirma.json"),
         "maliyet": d["toplam"]["maliyet_usd"],
+        "firma_istendi": "firmalari adiyla say" in katla(d.get("ayar", {}).get("sistem", "")),
+        "claude_api": oz["claude"].get("yontem") == "api",
+        "per_oturumsuz": "oturumsuz" in katla(oz["perplexity"].get("model", "")),
         "musteri_motorlari": g.get("musteri_motorlari", {}),
         "rakipler": g.get("rakipler", {}),
         "karsilastirma": k,
@@ -284,7 +293,11 @@ def motor_durumu(c):
                            "alintida": oz.get("supervise_alintida"),
                            "havuz": {int(s_["no"]): len(s_.get("supervise_havuzda") or []) for s_, _ in olculen},
                            "harita": sum(1 for s_, _ in olculen if katla(s_.get("firma_kaynagi", "")).startswith("harita")),
-                           "firma_sayan": sum(1 for s_, _ in olculen if s_.get("firmalar"))}
+                           "firma_sayan": sum(1 for s_, _ in olculen if s_.get("firmalar")),
+                           # nasıl soruldu: kaydın 'mod' alanından (hesapsız · web araması açık · her soru yeni sohbet)
+                           "hesapsiz": "girissiz" in katla(d.get("mod", "")),
+                           "web_acik": "web search" in katla(d.get("mod", "")),
+                           "taze": "taze sohbet" in katla(d.get("mod", ""))}
             else:
                 sebep = str(d.get("sebep") or d.get("olculemedi") or "")
                 if "403" in sebep or "denied" in sebep:
@@ -669,6 +682,12 @@ def topla(slug):
     v["rakip_alan"] = len(rakip)
     v["simdi"] = datetime.datetime.now()
     v["claude_olcum"] = 1 + (1 if v["skill"]["sonuc"].get("claude") else 0)     # elle koşu + skill koşusu
+    # Claude'a verilen yönerge iki ölçümde aynı olmalı; ayrışırsa tek cümleyle anlatılamaz → DUR (okuyucu güncellenir).
+    if v["elle"]["firma_istendi"] != v["skill"]["firma_istendi"]:
+        raise OlcumDurdu("iki Claude ölçümünün yönergesi ayrışıyor (firma sayma isteği); cümle güncellenmeli")
+    v["firma_istendi"] = v["elle"]["firma_istendi"]
+    # ölçülen motor: en az bir soruda cevabı kayda geçen (Claude · Perplexity · ChatGPT); denenen ayrı sayılır
+    v["olculen_motor"] = 2 + (1 if v["motor"]["chatgpt"]["durum"] == "olculdu" else 0)
     m = re.search(r"(\d+) sayfa", v["teklif"]["dahil"][0][2])
     if not m:
         raise OlcumDurdu("teklif DAHİL 1. satırında sayfa sayısı yok")
@@ -728,10 +747,11 @@ def sayfa_index(S, v):
              + '<h1 data-giris="2">Yapay zekâya "bunu kim yapıyor" diye soruldu: %s sorunun %s\'%s Supervise yok.</h1>'
              % (N(n), N(n - anilan), bulunma(n - anilan))
              + '<p class="alt" data-giris="3">%s hizmet sorusu, Türkiye\'den yazan bir kullanıcı gibi, web araması yapan yapay zekâya soruldu. '
-               'Claude %s cevabın %s\'%s firma saydı; Supervise hiçbirinde yoktu. Ölçüm %s dakika arayla tekrarlandı, sonuç değişmedi%s. %s</p>'
-             % (AB, N(n), N(firma_sayan), bulunma(firma_sayan),
+               '%s %s cevabın %s\'%s firma saydı; Supervise hiçbirinde yoktu. Ölçüm %s dakika arayla tekrarlandı, sonuç değişmedi%s. %s</p>'
+             % (AB, "Claude'dan hizmeti veren firmaları adıyla sayması istendi:" if v["firma_istendi"] else "Claude",
+                N(n), N(firma_sayan), bulunma(firma_sayan),
                 N(int((s["api_bas"].replace(tzinfo=None) - e["damga"].replace(tzinfo=None)).total_seconds() // 60)),
-                ("; ChatGPT'de de %s/%s" % (N(ch["anilan"]), N(ch["olculen"]))) if ch["durum"] == "olculdu" else "", k("oAsDFGO7", "BitpU5y9"))
+                ("; soruyu olduğu gibi alan ChatGPT'de de %s/%s" % (N(ch["anilan"]), N(ch["olculen"]))) if ch["durum"] == "olculdu" else "", k("oAsDFGO7", "BitpU5y9"))
              + '<ol class="m-asama" data-giris="4" aria-label="Aşamalar">' + "".join(
                  '<li class="%s"><span class="cizgi"><i></i></span><b>%s</b><small>%s</small></li>' % (cl, ad, dr) for ad, dr, cl in adim)
              + "</ol>"
@@ -757,11 +777,13 @@ def sayfa_index(S, v):
         '<a class="m-kart" href="%s"><span class="no">%s</span><b>%s</b><h3>%s</h3><p>%s</p><span class="git">Aç ›</span></a>'
         % (S.yol(a), S.yol(a), sayi, bas, ac) for a, sayi, bas, ac in ozet_kart) + "</div></section>")
     g.append('<section class="bolum"><h2 class="gozetim">%s cümlede durum: yapılan · öğrenilen · sıradaki</h2><ul class="m-uc acil">'
-             '<li><span>Yapılan</span><p>Sitenizin %s sayfası tek tek ölçüldü; %s soru %s ayrı ölçümde soruldu; %s motor denendi. %s</p></li>'
+             '<li><span>Yapılan</span><p>Sitenizin %s sayfası tek tek ölçüldü; %s soru Claude\'a %s kez, %s; %s motor denendi, %s\'%s cevap alındı. %s</p></li>'
              '<li><span>Öğrenilen</span><p>%sHizmetlerin hiçbirinin kendi sayfası yok ve makinenin okuduğu etiket katmanı %s sayfanın %s yok. %s</p></li>'
              '<li><span>Sıradaki</span><p>Pilot: %s soruya %s cevap sayfası. Ardından aynı sorular yeniden sorulur ve öncesi ile sonrası yan yana konur; tarih verilmez. %s</p></li>'
-             '</ul><p class="m-not">Her hafta aynı biçimde, üç cümleyle. %s</p></section>'
-             % (N.soz(3, buyuk=True), N(e["sayfa"]), N(n), N.soz(v["claude_olcum"]), N(motor_denenen(v)), k("IcFneFCE", "DruFs8PM"),
+             '</ul><p class="m-not">Bu üç cümle, yeni bir kayıt düştükçe aynı biçimde yeniden basılır: ne yapıldı, ne öğrenildi, sırada ne var. %s</p></section>'
+             % (N.soz(3, buyuk=True), N(e["sayfa"]), N(n), N.soz(v["claude_olcum"]),
+                ("ChatGPT ve Perplexity'ye birer kez soruldu" if ch["durum"] == "olculdu" else "Perplexity'ye bir kez soruldu"),
+                N(motor_denenen(v)), N(v["olculen_motor"]), ek(v["olculen_motor"]) + "nden", k("IcFneFCE", "DruFs8PM"),
                 havuz_cumle(N, ch), N(e["sayfa"]), kacinda(N, e["jsonld_yok"], e["sayfa"]), k("tgbi10vb", "nbjnnQSi"),
                 A, A, k("UXM1QkBn", "biCkn4qo"), k("CS Sales L9", "IcFneFCE")))
     # Açık kart CTA'dan uzakta, "oldu" ölçütünün hemen ardında durur (öz-denetim 23:40 · üçüncü soru): dürüstlük saklanmaz, son argüman da olmaz.
@@ -772,9 +794,10 @@ def sayfa_index(S, v):
     soz = ('<q class="musteri">%s</q>' % html.escape(tel["soz"])) if tel["soz"] else "yapay zekâ aramasında firmanızın görünmediği"
     sekiz = [
         ("Neden konuşuldu", "Bir gün önce yüz yüze görüşmede Recla konuşuldu; ertesi gün %s olarak siz aradınız: %s" % (c["karar_veren"], soz)),
-        ("Sorun", ("Hedef aldığınız %s hizmet sorusunun %s'%s Supervise sayılmıyor. Ölçüm: Claude %s/%s, Perplexity %s/%s."
-         % (N(n), N(n - anilan), bulunma(n - anilan), N(anilan), N(n), N(s["perplexity"]["cevapta"]), N(s["perplexity"]["sorgu"])))
-         + ((" ChatGPT %s/%s." % (N(ch["anilan"]), N(ch["olculen"]))) if ch["durum"] == "olculdu" else "")),
+        ("Sorun", "Hedef aldığınız %s hizmet sorusunun %s'%s Supervise sayılmıyor. Ölçüm: Claude %s/%s%s, Perplexity %s/%s."
+         % (N(n), N(n - anilan), bulunma(n - anilan), N(anilan), N(n),
+            (", ChatGPT %s/%s" % (N(ch["anilan"]), N(ch["olculen"]))) if ch["durum"] == "olculdu" else "",
+            N(s["perplexity"]["cevapta"]), N(s["perplexity"]["sorgu"]))),
         ("Bugünkü maliyet", "Bu soruların cevabında başka firmalar sayılıyor; aramada dönen %s kaynak sayfanın %s'%s sizin. Para karşılığı ölçülmedi, yazılmıyor." % (N(e["tekil"]), N(e["tekil_alan"]), ek(e["tekil_alan"]))),
         ("İstenen sonuç", "Yapay zekâya \"teknopark danışmanlığı\" ve diğer %s soru yazılınca Supervise'ın çıkması." % N(n - 1)),
         ("Karar ölçütü", "%s'da görünmek%s." % (birincil, ("; sektör kullanıyorsa " + ikincil) if ikincil else "")),
@@ -815,8 +838,9 @@ def sayfa_ozet(S, v):
     motor_say = 2 + (1 if ch["durum"] == "olculdu" else 0)
     g.append('<section class="m-hero bolum"><span class="gozetim" data-giris="1">Bugün ölçülen</span>'
              '<h1 data-giris="2">%s soru, %s kaynak sayfa. Supervise: %s.</h1>' % (N(n), N(e["tekil"]), N(e["tekil_alan"]))
-             + '<p class="alt" data-giris="3">%s hizmet sorusu %s ayrı yapay zekâya soruldu. Claude %s sorunun %s\'%s firma saydı ve cevabı hazırlarken yaptığı aramalarda %s tekil kaynak sayfa döndü; hiçbiri supervise.com.tr değildi. Hiçbir motorun cevabında Supervise yok. %s</p>'
-             % (N.soz(n, buyuk=True), N.soz(motor_say), N(n), N(s["claude"]["firma_sayan_cevap"]), bulunma(s["claude"]["firma_sayan_cevap"]), N(e["tekil"]), k("BitpU5y9", "tgbi10vb"))
+             + '<p class="alt" data-giris="3">%s hizmet sorusu %s ayrı yapay zekâya soruldu. Claude %s sorunun %s\'%s firma saydı ve cevabı hazırlarken yaptığı aramalarda %s tekil kaynak sayfa döndü; hiçbiri supervise.com.tr değildi. Ölçülen %s motorun hiçbirinin cevabında Supervise yok. %s</p>'
+             % (N.soz(n, buyuk=True), N.soz(motor_say), N(n), N(s["claude"]["firma_sayan_cevap"]), bulunma(s["claude"]["firma_sayan_cevap"]), N(e["tekil"]),
+                N.soz(motor_say), k("BitpU5y9", "tgbi10vb"))
              + '<div class="m-sayilar" data-giris="4">'
              + '<div class="m-sayi"><b>%s</b><span>hizmet sorusu</span></div>' % N(n)
              + '<div class="m-sayi sifir"><b>%s/%s</b><span>Claude cevabında Supervise</span></div>' % (N(anilan), N(n))
@@ -843,6 +867,16 @@ def sayfa_ozet(S, v):
         kota_not = ('<p class="m-not">* %s. soruda ilk ölçümde motorun arama hakkı doldu ve cevabı aramasız yazdı; ikinci ölçümde arama yaparak cevapladı, sonuç yine Hayır.</p>'
                     % ", ".join(N(i + 1) for i in kota))
     ch_bas = {"suruyor": "ölçülüyor", "olculdu": "%s ölçüm" % N(1), "olculemedi": "ölçülemedi", "yok": "bekliyor"}[ch["durum"]]
+    # Nasıl soruldu: her motorun yöntemi kayıttan. Cevabı yönlendiren yönerge saklanmaz (proof/proxy, XJUqWH34).
+    nasil = []
+    if s["claude_api"]:
+        nasil.append("Claude'a web araması açık bir bağlantıyla soruldu%s; bu, Claude uygulamasının birebir aynısı değildir"
+                     % (" ve hizmeti veren firmaları adıyla sayması istendi" if v["firma_istendi"] else ""))
+    if ch["durum"] == "olculdu":
+        ch_yol = [x for x, b in (("hesapsız", ch.get("hesapsiz")), ("web araması açık", ch.get("web_acik")), ("her soru yeni sohbette", ch.get("taze"))) if b]
+        nasil.append("ChatGPT'ye soru olduğu gibi soruldu%s" % ((": " + ", ".join(ch_yol)) if ch_yol else ""))
+    nasil.append("Perplexity'ye soru olduğu gibi soruldu%s" % (", oturum açmadan" if s["per_oturumsuz"] else ""))
+    nasil_html = '<p class="m-not"><b>Nasıl soruldu.</b> %s.</p>' % ". ".join(nasil)
     olc = s["olculemeyen"]; mo = v["motor"]
     olcmeyen = []
     if mo["gemini"]["durum"] == "olculemedi":
@@ -860,7 +894,7 @@ def sayfa_ozet(S, v):
              '<tbody>%s</tbody></table>%s'
              '<p class="m-not">Hücre, cevapta Supervise geçti mi sorusunun cevabıdır. Claude ve ChatGPT sizin "oldu" ölçütünüz. Claude sütunu %s ayrı ölçümün ikisinde de aynı: %s sorunun %s\'%s sonuç değişmedi. %s</p>'
              '<ul class="m-liste soluk">%s</ul></div></section>'
-             % (N(v["claude_olcum"]), ch_bas, N(1), satir, kota_not, N.soz(v["claude_olcum"]), N(n), N(v["ayni_sonuc"]), bulunma(v["ayni_sonuc"]), k("BitpU5y9", "XJUqWH34"),
+             % (N(v["claude_olcum"]), ch_bas, N(1), satir, kota_not + nasil_html, N.soz(v["claude_olcum"]), N(n), N(v["ayni_sonuc"]), bulunma(v["ayni_sonuc"]), k("BitpU5y9", "XJUqWH34"),
                 "".join("<li>%s</li>" % x for x in olcmeyen)))
     # 191 nokta
     kol = 16
@@ -907,12 +941,15 @@ def sayfa_ozet(S, v):
              + '<p class="m-not">%s sorunun %s "bunu kim yapıyor" sorusudur: çözümü bilen, firmayı arayan, satın almaya en yakın kişinin sorusu. %s</p></section>'
              % (N.soz(n, buyuk=True), N.sozu(n), k("zwJyUuIr")))
     # site bulguları
+    # Kesir "var olan / ölçülen" biçiminde: 0/18 = hiçbirinde yok (0/6 ile aynı okuma yönü; 18/18 "hepsi tamam" diye okunabiliyordu)
     bulgu = [
-        ("%s/%s" % (N(e["jsonld_yok"]), N(e["sayfa"])), "Makinenin okuduğu etiket yok",
-         "\"Bu bir şirkettir, şu hizmeti verir\" diyen yapısal veri %s sayfanın hiçbirinde yok." % N(e["sayfa"]), "nbjnnQSi"),
-        ("%s/%s" % (N(e["canonical_yok"]), N(e["sayfa"])), "Tercih edilen adres yazılı değil",
-         "Hiçbir sayfa \"asıl adresim bu\" demiyor; www'lu ve www'suz %s hâl de açılıyor, sinyal bölünüyor." % N.soz(2) if e["iki_host"] else
-         "Hiçbir sayfa \"asıl adresim bu\" demiyor.", "scUvUjUp"),
+        ("%s/%s" % (N(e["sayfa"] - e["jsonld_yok"]), N(e["sayfa"])), "sayfada makinenin okuduğu etiket",
+         "\"Bu bir şirkettir, şu hizmeti verir\" diyen yapısal veri %s." % (("%s sayfanın hiçbirinde yok" % N(e["sayfa"])) if e["jsonld_yok"] == e["sayfa"]
+                                                                              else "%s sayfanın %s yok" % (N(e["sayfa"]), kacinda(N, e["jsonld_yok"], e["sayfa"]))), "nbjnnQSi"),
+        ("%s/%s" % (N(e["sayfa"] - e["canonical_yok"]), N(e["sayfa"])), "sayfa asıl adresini söylüyor",
+         ("Hiçbir sayfa" if e["canonical_yok"] == e["sayfa"] else "%s sayfa" % N(e["canonical_yok"]))
+         + (" \"asıl adresim bu\" demiyor; www'lu ve www'suz %s hâl de açılıyor, sinyal bölünüyor." % N.soz(2) if e["iki_host"] else
+            " \"asıl adresim bu\" demiyor."), "scUvUjUp"),
         (N(e["ayni_baslik"]), "sayfa aynı başlıkta",
          "%s kurumsal sayfanın sekme başlığı aynı tek kelime; arama sistemleri için birbirinden ayırt edilemeyen kopyalar." % N(e["ayni_baslik"]), "TBhS34km"),
         (N(e["ana_h1"]), "ana başlık ana sayfada",
@@ -1227,6 +1264,9 @@ def kapilar(doc, ad, N, v, sozluk_ad):
             hata.append("ölü çip: %s" % kid)
     if isaret() not in doc:
         hata.append("tek marka: landing wordmark bloğu yok")
+    # Claude'a "firmaları say" yönergesi verildiyse, firma sayımını anlatan iki sayfa bunu söylemeli (XJUqWH34: proxy saklanmaz)
+    if v.get("firma_istendi") and ad in ("index", "musteri-ozet") and "adıyla sayması istendi" not in gm:
+        hata.append("yönerge gizli: Claude'dan firma sayması istendiği yazılmamış")
     # kayıtsız sayı: görünen metindeki her rakam öbeği N()/V() ile basılmış olmalı
     kayitsiz = sorted({t for t in re.findall(r"\d+(?:[.,:]\d+)*", gm) if t not in N.kayit})
     if kayitsiz:
@@ -1346,7 +1386,16 @@ def sina(slug):
             durdu += 1
         else:
             print("  YANLIŞ SEBEPLE DURDU: yazıyla sayı → %s" % str(hata)[:120])
-    ekstra = 1
+    ekstra = 2
+    # yönerge kapısı: Claude'a verilen "firmaları say" yönergesi sayfadan silinirse kapı DURMALI
+    try:
+        kapilar(temel.replace("Claude'dan hizmeti veren firmaları adıyla sayması istendi:", "Claude", 1), "index", N, v, ad_)
+        print("  KAÇIRDI: gizli yönerge")
+    except KapiKaldi as hata:
+        if "yönerge gizli" in str(hata):
+            durdu += 1
+        else:
+            print("  YANLIŞ SEBEPLE DURDU: gizli yönerge → %s" % str(hata)[:120])
     # veri kapısı: bozuk teklif tablosu → okuyucu DURMALI
     try:
         c = dict(MUSTERI[slug]); c["teklif"] = pathlib.Path("/yok/teklif.md"); teklif_oku(c)
