@@ -161,7 +161,10 @@ function hizAsildiMi(ip) {
 // burada çözülür. Dönüş: nesne · 'buyuk' · 'bozuk'. (api/isletme.js ile aynı; boş gövde
 // burada 'bozuk' sayılır, çünkü bu uçta boş gövdenin geçerli bir anlamı yok.)
 function govdeyiOku(req) {
-  let b = req.body;
+  // Vercel bozuk JSON'da req.body okunurken HATA fırlatıyor (önizlemede ölçüldü 23 Eyl 02:27:
+  // gövdesiz 400). Hata burada yakalanır; cevap uçun kendi biçiminde döner.
+  let b;
+  try { b = req.body; } catch (_) { return 'bozuk'; }
   if (Buffer.isBuffer(b)) b = b.toString('utf8');
   if (typeof b === 'string') {
     if (Buffer.byteLength(b, 'utf8') > EN_BUYUK_GOVDE) return 'buyuk';

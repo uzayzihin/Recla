@@ -1120,6 +1120,7 @@ const KAPI = 'Kapı: anahtar + alan + günlük tavan';
   await t('içerik tipi 415', async () => { const r = cevap(); await uc(istek(iyi, { headers: { 'content-type': 'text/plain' } }), r); assert.strictEqual(r.statusCode, 415); });
   await t('yabancı origin 403', async () => { const r = cevap(); await uc(istek(iyi, { headers: { origin: 'https://kotu.example' } }), r); assert.strictEqual(r.statusCode, 403); });
   await t('bozuk JSON 400', async () => { const r = cevap(); await uc(istek('{bozuk', { ip: '10.0.0.2' }), r); assert.strictEqual(r.statusCode, 400); });
+  await t('Vercel gövde ayrıştırıcısı fırlatırsa 400 body', async () => { const q = istek(iyi, { ip: '10.0.0.2' }); Object.defineProperty(q, 'body', { get() { throw new Error('Invalid JSON'); } }); const r = cevap(); await uc(q, r); assert.strictEqual(r.statusCode, 400); assert.strictEqual(r.j.reason, 'body'); });
   await t('boş gövde 400', async () => { const r = cevap(); await uc(istek('', { ip: '10.0.0.2' }), r); assert.strictEqual(r.statusCode, 400); });
   await t('4 KB üstü 413', async () => { const r = cevap(); await uc(istek(JSON.stringify(yeni({ x: 'a'.repeat(5000) })), { ip: '10.0.0.2' }), r); assert.strictEqual(r.statusCode, 413); });
   await t('alan hatası 400', async () => { const r = cevap(); await uc(istek(yeni({ test: 'yok' }), { ip: '10.0.0.2' }), r); assert.strictEqual(r.statusCode, 400); assert.strictEqual(r.j.reason, 'validation'); });
