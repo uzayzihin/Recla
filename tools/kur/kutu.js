@@ -23,7 +23,10 @@
     return '<div class="rc-satir"><span>' + esc(baslik) + "</span><p>" + esc(govde) + ders(k) + "</p></div>";
   }
   function bar(g, azHareket) {
-    var d = Math.max(0, Math.min(100, +g.baslangic || 38)), c = Math.max(0, Math.min(100, +g.cita || 40));
+    // Sunucu sayıyı vermediyse çubuk BASILMAZ. Varsayılan koymak (38/40) uydurma sayı demekti;
+    // kutu yalnız gelen JSON'u gösterir, kendi sayısını yazmaz (XJUqWH34).
+    if (typeof g.baslangic !== "number" || typeof g.cita !== "number") return "";
+    var d = Math.max(0, Math.min(100, g.baslangic)), c = Math.max(0, Math.min(100, g.cita));
     return '<div class="rc-esik"><span class="rc-esik-ad">' + esc(g.ad) + (g.en_kisa ? " ·" : "") + '</span>'
       + '<span class="rc-esik-ray"><i style="width:' + (azHareket ? d : 0) + '%" data-hedef="' + d + '"></i>'
       + '<b style="left:' + c + '%"></b></span>'
