@@ -25,23 +25,24 @@
 /* recla-palet-v1 · landing ile birebir, karanlık mod dahil */
 :root {
   --gold: #C85A3A;
+  --gold-metin: #A03F24;
   --gold-dark: #A8482C;
   --gold-soft: #F3DCD3;
   --bg: #F6F4EF;
   --surface: #FCFBF8;
   --ink: #1E1D1A;
-  --muted: #98958C;
+  --muted: #5B564F;
   --hairline: rgba(30,23,20,0.10);
   --hairline-2: rgba(30,23,20,0.06);
   --green: #1F7A3A;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --gold: #E07A57; --gold-dark: #C85A3A; --gold-soft: #4A2A20;
+  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #4A2A20;
   --bg: #1B1A17; --surface: #232220; --ink: #F6F4EF; --muted: #A9A69C;
   --hairline: rgba(246,244,239,0.12); --hairline-2: rgba(246,244,239,0.07); --green: #6FC48A;
 } }
 :root[data-theme="dark"] {
-  --gold: #E07A57; --gold-dark: #C85A3A; --gold-soft: #4A2A20;
+  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #4A2A20;
   --bg: #1B1A17; --surface: #232220; --ink: #F6F4EF; --muted: #A9A69C;
   --hairline: rgba(246,244,239,0.12); --hairline-2: rgba(246,244,239,0.07); --green: #6FC48A;
 }
@@ -54,7 +55,7 @@ html, body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
-a { color: var(--gold); text-decoration: none; }
+a { color: var(--gold-metin); text-decoration: none; }
 button, .cta { font: inherit; cursor: pointer; }
 
 /* Top bar */
@@ -83,7 +84,7 @@ button, .cta { font: inherit; cursor: pointer; }
   letter-spacing: -0.02em;
 }
 .brand img { width: 30px; height: 30px; }
-.brand b { color: var(--gold); }
+.brand b { color: var(--gold-metin); }
 .top-nav { display: flex; gap: 22px; font: 500 14px -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; }
 .top-nav a { color: var(--muted); }
 .top-nav a:hover { color: var(--ink); }
@@ -111,7 +112,7 @@ button, .cta { font: inherit; cursor: pointer; }
   margin-left: auto;
   margin-right: auto;
 }
-.hero h1 b { color: var(--gold); }
+.hero h1 b { color: var(--gold-metin); }
 .hero p {
   font-size: 19px;
   color: var(--muted);
@@ -122,7 +123,7 @@ button, .cta { font: inherit; cursor: pointer; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--gold);
+  background: var(--gold-dark);
   color: white;
   padding: 16px 32px;
   border-radius: 99px;
@@ -165,7 +166,7 @@ button, .cta { font: inherit; cursor: pointer; }
   background: var(--bg);
   margin-right: 40px;
 }
-.hero-demo-msg b { color: var(--gold); }
+.hero-demo-msg b { color: var(--gold-metin); }
 
 /* Niye bölümü */
 .niye {
@@ -252,7 +253,7 @@ button, .cta { font: inherit; cursor: pointer; }
 }
 .akis-step-num {
   font: 800 28px/1 serif;
-  color: var(--gold);
+  color: var(--gold-metin);
   margin-bottom: 8px;
 }
 .akis-step h3 {
@@ -300,7 +301,7 @@ button, .cta { font: inherit; cursor: pointer; }
   position: relative;
 }
 .plan-card.featured {
-  border-color: var(--gold);
+  border-color: var(--gold-metin);
   border-width: 2px;
   box-shadow: 0 8px 24px rgba(184,137,58,0.12);
 }
@@ -310,7 +311,7 @@ button, .cta { font: inherit; cursor: pointer; }
   top: -10px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--gold);
+  background: var(--gold-dark);
   color: white;
   font: 600 11px -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   padding: 3px 10px;
@@ -368,7 +369,7 @@ button, .cta { font: inherit; cursor: pointer; }
   border: 0;
 }
 .plan-card.featured .plan-cta {
-  background: var(--gold);
+  background: var(--gold-dark);
 }
 @media (max-width: 980px) {
   .plan-grid { grid-template-columns: 1fr 1fr; }
@@ -413,7 +414,7 @@ button, .cta { font: inherit; cursor: pointer; }
   content: '+';
   float: right;
   font: 700 20px -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
-  color: var(--gold);
+  color: var(--gold-metin);
   margin-top: -3px;
 }
 .sss details[open] summary::after { content: '−'; }
@@ -608,7 +609,7 @@ button, .cta { font: inherit; cursor: pointer; }
       <a class="plan-cta" href="/">Business'a geç</a>
     </div>
   </div>
-  <p class="plan-sub" style="margin-top:18px;font-size:14px;color:var(--muted)">Üst düzey kurumsal ihtiyaçlar için <a href="/iletisim?konu=enterprise" style="color:var(--gold)">iletişime geç</a>.</p>
+  <p class="plan-sub" style="margin-top:18px;font-size:14px;color:var(--muted)">Üst düzey kurumsal ihtiyaçlar için <a href="/iletisim?konu=enterprise" style="color:var(--gold-metin)">iletişime geç</a>.</p>
 </section>
 
 <section class="sss" id="sss">
