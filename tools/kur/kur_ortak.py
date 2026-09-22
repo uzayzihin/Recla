@@ -81,9 +81,10 @@ KAYITLI_KART  = {"strategic-marketing": 191, "ai-automation": 320}
 # Kurulu sistem sayısı da kayıtlıdır: sayfa kendiliğinden büyümez, şef karar verir.
 # 22 Eyl 16:17: `site/skills/isletme-tanisi/SKILL.md` (F5) yazıldı → 12'den 13'e (şef eki, F6 fişi Adım 0).
 # 22 Eyl 21:24: `organizasyon/skills/vaka/SKILL.md` (S16) yazıldı → 13'ten 14'e (F7: /vaka sayfaları bu skill'in çıktısı;
-# şefe 22:2x'te soruldu, cevap gelene kadar varsayım olarak işlendi; /robots'ta satırı var).
+# şef 23 Eyl 00:3x'te onayladı; /robots'ta satırı var).
 # 22 Eyl 22:29: `kurulum/skills/geo/SKILL.md` (S8, şefin fişi) yazıldı → 14'ten 15'e (F7 öz-denetim 1. tur K5: üretici
 # doğru olarak durdu). /robots'ta "Yapay zekâ görünürlüğü teşhisi" kurulu satırı; "kaynak olmak" satırı inşa hâlinde kalır.
+# İkisi de ŞEF KARARI: 01-DURUM "Son kararlar" 23 Eyl 00:3x satırı (13→14 vaka, 14→15 geo; basımdan hemen önce diskten sayıldı).
 KAYITLI_SKILL = 15
 # Sonradan kaldırılmış ders sayısı. DİSKTEN TÜRETİLEMİYOR: kartlardaki "kaldırılmış" ifadeleri
 # yapısal alan değil, düz metin; tarama 3 değil 10 eşleşme veriyor (çoğu kaldırmayı ANLATAN kart).
@@ -288,13 +289,13 @@ def sema(m):
       + yazi(0, "İşletme", "Business", "adı ve şehri", "name and city")
       + robot(1, "organized", "teşhis eder", "diagnoses")
       + robot(2, "optimized", "kurar", "builds")
-      + robot(3, "systemized", "bulur, arar", "finds, calls")
+      + robot(3, "systemized", "takip eder", "follows up")      # ders kararı 5 (Bilinc/recla/kararlar-22eyl/5-uc-adim-cumlesi.md §4)
       + yazi(4, "Müşteri", "Customer", "geri döner", "comes back")
       + "</svg>"
       + '<p class="sema-alt">' + m.s(
-          "Üç robot sırayla çalışır: bulan, kuran, arayan; teşhis hepsinin önünde gelir. Soldaki çizgi tekrarı, sağdaki ölçümü geri götürür.",
-          "Three robots work in sequence: the finder, the builder, the caller; the diagnosis comes before all of them. The line on the left carries the repeat back, the one on the right the measurement.")
-        + " " + k("XWobK9US", "IcFneFCE")
+          "Üç robot sırayla çalışır: biri kaçağı teşhis eder, biri kapatan sistemi kurar, biri gelen müşteriyi takip eder. Soldaki çizgi tekrarı, sağdaki ölçümü geri götürür.",
+          "Three robots work in sequence: one diagnoses the leak, one builds what closes it, one follows up with incoming customers. The line on the left carries the repeat back, the one on the right the measurement.")
+        + " " + k("y7Od6Ha0", "uhgWRc4g", "IcFneFCE")          # ders kararı 5 (§5): XWobK9US sıra vermiyor, çıktı
         + " " + m.s("Düğüme dokun: o robotun sistemleri ve kayıtları açılır.", "Tap a node: that robot's systems and logs open.") + " " + k("SJ9l98kf") + "</p>")
 
 def kosu_seridi(m, bolum=True):
