@@ -40,6 +40,7 @@ sw.js                          service worker (shell cache + font SWR)
 icon.svg                       512×512 Rc monogram
 CNAME                          recla.app (GitHub Pages için)
 vercel.json                    cache headers + Permissions-Policy
+.vercelignore                  iç karar/denetim belgeleri + n8n/supabase/test/infra/docs/outputs/wa-worker canlıya gitmesin
 outputs/                       v3 single-file snapshot (file:// için)
 supabase/migrations/           multi-tenant Postgres şeması + RLS
 supabase/functions/claude-proxy/   Edge Function — draft + score + reply uçları
