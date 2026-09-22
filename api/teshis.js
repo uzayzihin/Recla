@@ -8,8 +8,8 @@
 // mesaj; ayrıntı YALNIZ sunucu günlüğüne yazılır.
 //
 // Ortam değişkenleri (Vercel → Settings → Environment Variables):
-//   N8N_TESHIS_WEBHOOK_URL  tam adres, ör. https://n8n.recla.app/webhook/teshis-formu
-//   N8N_WEBHOOK_URL         (alternatif) n8n kökü; sonuna /webhook/teshis-formu eklenir
+//   N8N_TESHIS_WEBHOOK_URL  (isteğe bağlı) tam adres; yoksa N8N_WEBHOOK_URL kökü + /webhook/teshis-formu;
+//                           o da yoksa VARSAYILAN_WEBHOOK (https://n8n.recla.app/webhook/teshis-formu)
 //   N8N_TESHIS_SECRET       (isteğe bağlı) n8n Webhook düğümüne Header Auth eklenirse aynı değer;
 //                           yoksa başlık boş gider ve n8n tarafında doğrulama yoktur
 'use strict';
@@ -18,6 +18,7 @@ const SINIR = { ad: 80, telefon: 24, isletme: 120, eposta: 120, kaynak: 300, web
 const TEL = /^\+\d{10,15}$/;
 const EPOSTA = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const KONTROL = /[\x00-\x1f\x7f]/g;
+const VARSAYILAN_WEBHOOK = 'https://n8n.recla.app/webhook/teshis-formu';
 
 function metin(v, n) {
   return String(v == null ? '' : v).replace(KONTROL, ' ').trim().slice(0, n);
@@ -77,12 +78,9 @@ module.exports = async (req, res) => {
   if (eposta && !EPOSTA.test(eposta)) hatali.push('eposta');
   if (hatali.length) return cevap(res, 400, { success: false, alanlar: hatali });
 
+  // Adres sır değil (n8n kökü index.html'de zaten açık); ortam değişkeni yalnız taşınabilirlik için.
   const kok = process.env.N8N_WEBHOOK_URL ? String(process.env.N8N_WEBHOOK_URL).replace(/\/+$/, '') : '';
-  const url = process.env.N8N_TESHIS_WEBHOOK_URL || (kok ? kok + '/webhook/teshis-formu' : '');
-  if (!url) {
-    console.error('[teshis] N8N_TESHIS_WEBHOOK_URL / N8N_WEBHOOK_URL tanımsız; form iletilmedi');
-    return cevap(res, 502, { success: false });
-  }
+  const url = process.env.N8N_TESHIS_WEBHOOK_URL || (kok ? kok + '/webhook/teshis-formu' : VARSAYILAN_WEBHOOK);
 
   const veri = {
     ad,
