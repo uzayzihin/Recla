@@ -609,14 +609,31 @@ btn.addEventListener('click', function(){
 })();"""
 
 
+def kart_yuzu(x):
+    """Kartın yüzü, JS'nin kartlariBas() ile AYNI yapıda (TR). Yalnız yer tutucu: ilk boyamada kartın boyu
+    hazır olsun, JS dolunca kayma olmasın (Lighthouse CLS 0,041 ölçüldü, 23 Eyl 02:5x). Yüz kapalı
+    (arka yüz görünür, inert + aria-hidden); JS sırayı karıştırıp yeniden basar, seçim öncesi hiçbir şey görünmez."""
+    h = '<span class="isaret">' + e(M["isaret"][0]) + '</span>'
+    h += '<p class="govde">' + e(" ".join(x["metin_tr"])) + '</p>'
+    if x.get("cip_tr"):
+        ad, _, kod = x["cip_tr"].rpartition(" · ")
+        h += ('<button type="button" class="cip" aria-expanded="false"><span>' + e(ad) + '</span><span class="ayrac">·</span><code>'
+              + e(kod) + '</code></button><p class="acilir" hidden>' + e(x["acilan_talimat_tr"]) + '</p>')
+    if x.get("alt_tr"):
+        h += '<p class="alt">' + e(" ".join(x["alt_tr"])) + '</p>'
+    h += '<button type="button" class="pill sec">' + e(M["sec"][0]) + '</button>'
+    return h
+
+
 def sayfa_bas(testler):
     vs = varsayilan(testler)
     vt = [t for t in testler if t["slug"] == vs][0]
     giris0 = vt.get("giris_tr", "")
     arka = '<div class="yuz arka">' + ISARET + '<span class="gizli-metin">%s</span></div>'
+    yuzler = [kart_yuzu(x) for x in vt.get("secenekler", [])] or ["", ""]
     kartlar = "".join(
-        '<div class="kartcik" data-yuva="%d"><div class="ic">%s<div class="yuz on" role="group" inert aria-hidden="true"></div></div></div>'
-        % (n, arka % s("arka")) for n in range(2))
+        '<div class="kartcik" data-yuva="%d"><div class="ic">%s<div class="yuz on" role="group" inert aria-hidden="true">%s</div></div></div>'
+        % (n, arka % s("arka"), yuzler[n]) for n in range(2))
     rol_dugmeleri = "".join(
         '<button type="button" class="secme" data-rol="%s" aria-pressed="false">%s</button>' % (r, s("rol_" + r))
         for r, _, _ in ROLLER)
