@@ -3,14 +3,20 @@
   "short_name": "Recla",
   "description": "Küçük işletme sahibinin elindeki satış robotu.",
   "lang": "tr",
-  "start_url": "/",
+  "start_url": "/app/",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "background_color": "#F5F0E8",
   "theme_color": "#F5F0E8",
-  "categories": ["business", "productivity"],
+  "categories": [
+    "business",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "/icon.svg",
@@ -24,15 +30,27 @@
       "name": "Yeni tarama",
       "short_name": "Tarama",
       "description": "Recla yeni lead tarar",
-      "url": "/?rc=scan",
-      "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "url": "/app/?rc=scan",
+      "icons": [
+        {
+          "src": "/icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
     },
     {
       "name": "Sohbetler",
       "short_name": "Sohbetler",
       "description": "Tüm konuşmaları aç",
-      "url": "/?rc=convos",
-      "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "url": "/app/?rc=convos",
+      "icons": [
+        {
+          "src": "/icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
     }
   ]
 }

@@ -3,7 +3,10 @@
 // freshest shell (no "Cmd+Shift+R / private window" dance after a
 // deploy). Static assets (icons, fonts, manifest) stay cache-first so
 // offline launch still works. Bump CACHE when SHELL contents change.
-const CACHE = 'recla-shell-v395';
+// v396: kök (`/`) artık kullanıcı sayfası, uygulama `/app/`e taşındı. Sürüm atlanmazsa
+// eski ziyaretçide v395 önbelleğindeki ESKİ uygulama kabuğu `/` anahtarıyla kalır;
+// activate sırasında eski anahtarlar siliniyor, yeni kök taze gelir.
+const CACHE = 'recla-shell-v396';
 const SHELL = ['/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
