@@ -131,7 +131,7 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
   function ciz(html){ K.innerHTML = html; }
 
   function dipnot(gonderen){
-    return '<div class="dip">Bu sayfa <b>giriş istemez</b> — Ticari İletişim Yönetmeliği m.9/4 gereği ' +
+    return '<div class="dip">Bu sayfa <b>giriş istemez</b>: Ticari İletişim Yönetmeliği m.9/4 gereği ' +
            'ret imkânı giriş şartına bağlanamaz.' +
            (gonderen ? '<br>Gönderen: <b>' + E(gonderen) + '</b>' : '') +
            '<br>Sorun olursa: <b>' + 'iletisim' + '@recla.app</b></div>';
@@ -170,7 +170,7 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
 
     ciz('<h1>İleti almayı bırakmak istiyor musun?</h1>' +
         '<p>Aşağıdaki adrese gönderilen ticari iletiler durdurulacak.</p>' +
-        '<div class="adres">' + E(d.adres || '—') +
+        '<div class="adres">' + E(d.adres || 'belirtilmedi') +
         (d.firma ? '<i>' + E(d.firma) + '</i>' : '') + '</div>' +
         '<button id="btn" type="button">Evet, listeden çıkar</button>' +
         '<button class="geri" id="vaz" type="button">Vazgeç, iletileri almaya devam et</button>' +
