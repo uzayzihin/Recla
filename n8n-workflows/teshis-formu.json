@@ -1,0 +1,359 @@
+{
+  "meta": {
+    "description": "recla.app/teshis formu → Recla'nın kendi lead'i + rıza (call/email) + hello@ bildirimi + anında onay e-postası (mail-outbound üzerinden). Kaynak karar: Bilinc/recla/KARAR-kurulum-form.md §b1–b8.",
+    "version": "1.0-teshis",
+    "requires_sql": [
+      "0001",
+      "0047",
+      "0051",
+      "0073",
+      "0075"
+    ],
+    "cagiran": "Vercel api/teshis.js (aynı origin; N8N_TESHIS_WEBHOOK_URL + N8N_TESHIS_SECRET)",
+    "test_edilmedi": "Yapışkan nota bak: canlıda hiç çalışmadı; sorgu şema kopyası üzerinde yerel Postgres'te doğrulandı."
+  },
+  "id": "teshis-formu",
+  "name": "Recla - Teşhis Formu (recla.app/teshis → lead + rıza + bildirim) [TR uyum]",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "teshis-formu",
+        "responseMode": "responseNode",
+        "options": {},
+        "authentication": "headerAuth"
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook POST /teshis-formu",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        300
+      ],
+      "webhookId": "teshis-formu",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "recla-teshis-webhook",
+          "name": "Recla Teshis Webhook Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Form → temiz alanlar. Vercel /api/teshis zaten doğruladı; burası ikinci hat (webhook doğrudan çağrılırsa).\nconst b = ($json.body && typeof $json.body === 'object') ? $json.body : ($json || {});\nconst s = (v, n) => String(v == null ? '' : v).replace(/[\\x00-\\x1f\\x7f]/g, ' ').trim().slice(0, n);\nconst ad = s(b.ad, 80), isletme = s(b.isletme, 120), eposta = s(b.eposta, 120).toLowerCase();\nlet tel = s(b.telefon, 24).replace(/[^\\d+]/g, '');\nif (tel.startsWith('00')) tel = '+' + tel.slice(2);\nif (/^0\\d{10}$/.test(tel)) tel = '+90' + tel.slice(1);\nelse if (/^5\\d{9}$/.test(tel)) tel = '+90' + tel;\nelse if (/^90\\d{10}$/.test(tel)) tel = '+' + tel;\nconst gecerli = ad.length >= 2 && isletme.length >= 2 && /^\\+\\d{10,15}$/.test(tel)\n  && (!eposta || /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(eposta));\nconst dil = b.dil === 'en' ? 'en' : 'tr';\nconst iys_eposta = b.iys_eposta === true && !!eposta;\n// Cal.com 15 dk etkinlik linki hazır olunca buraya (KARAR-kurulum-form.md §b7). Boşken e-posta \"aramada söyle\" der.\nconst TAKVIM = '';\nconst telGoster = /^\\+90\\d{10}$/.test(tel)\n  ? '0' + tel.slice(3, 6) + ' ' + tel.slice(6, 9) + ' ' + tel.slice(9, 11) + ' ' + tel.slice(11, 13) : tel;\nconst alindi = s(b.alindi, 40) || new Date().toISOString();\nconst raw = { kaynak: 'teshis_formu', form: { ad, telefon: tel, isletme, eposta: eposta || null, iys_eposta, dil,\n  ulke: s(b.ulke, 8) || null, kaynak_url: s(b.kaynak, 300) || null, alindi } };\n// Anında e-posta metni (KARAR §b4 kalıbı, birebir). Alt bilgi (m.8/2 + ret) mail-outbound ekler; burada yazılmaz.\nconst konu = dil === 'en' ? isletme + ': your diagnosis call' : isletme + ' için teşhis saatin';\nconst govde = dil === 'en'\n  ? [ad + ', your diagnosis request has been received.',\n     'You will get a call at ' + telGoster + ' within five minutes. ' + (TAKVIM ? 'Not a good time? Pick your own slot: ' + TAKVIM : 'Not a good time? Say so on the call; we will pick a time together.'),\n     'What comes out of the call: where customers leak out of your business, and the one project that brings in money.',\n     'You get one call; if there is no answer, one reminder the same day, then it stops.'].join('\\n\\n')\n  : [ad + ', teşhis isteğin alındı.',\n     'Beş dakika içinde ' + telGoster + ' numarasından aranacaksın. ' + (TAKVIM ? 'Uygun değilse saatini kendin seç: ' + TAKVIM : 'Uygun değilse aramada söyle; saati birlikte seçeriz.'),\n     'Görüşmede çıkacak şey: işletmende müşterinin nereden kaçtığı ve parayı getiren tek proje önerisi.',\n     'Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.'].join('\\n\\n');\nreturn [{ json: { gecerli, ad, isletme, telefon: tel, telefon_goster: telGoster, eposta: eposta || null, iys_eposta, dil,\n  kaynak_url: raw.form.kaynak_url || 'https://recla.app/teshis', ulke: raw.form.ulke, raw_json: JSON.stringify(raw), konu, govde, alindi } }];"
+      },
+      "id": "parse",
+      "name": "Payload parse + normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.gecerli }}",
+              "value2": "true"
+            }
+          ]
+        }
+      },
+      "id": "if-gecerli",
+      "name": "Gecerli mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Teşhis formu → Recla'nın KENDİ lead'i + rıza satırları. TEK ifade: yarım kayıt kalmaz.\n-- Owner = owners.business_name 'Recla' (0075 ile aynı seçim). Telefon eşlemesi recla_norm_addr\n-- ('whatsapp' kanalı = son 10 hane; 0051) — 0025'ten beri leads'te telefon/e-posta unique index\n-- YOK, bu yüzden on conflict değil \"bul → güncelle, yoksa ekle\".\n-- Rıza (0047): arama için channel='call' (talep kaydı, kanıt = form sayfası); e-posta verildiyse\n-- channel='email', kutu işaretliyse opt_in, değilse unknown; var olan opt_out ASLA opt_in'e\n-- çevrilmez (yalnız kutu işaretliyse, o da yeni bir onaydır).\nwith o as (\n  select id from owners where business_name = 'Recla' order by created_at limit 1\n), mevcut as (\n  select l.id\n    from leads l, o\n   where l.owner_id = o.id\n     and recla_norm_addr('whatsapp', l.phone) = recla_norm_addr('whatsapp', $3)\n   order by l.created_at desc\n   limit 1\n), guncel as (\n  update leads l\n     set contact_name  = $1,\n         business_name = $2,\n         email         = coalesce(nullif($4, ''), l.email),\n         source        = coalesce(l.source, 'teshis_formu'),\n         raw           = coalesce(l.raw, '{}'::jsonb) || $5::jsonb,\n         status        = case when l.status in ('won','lost','rejected','unsubscribed') then l.status else 'replied' end,\n         updated_at    = now()\n   where l.id = (select id from mevcut)\n  returning l.id, l.owner_id\n), yeni as (\n  insert into leads (owner_id, business_name, contact_name, phone, email, source, status, raw)\n  select o.id, $2, $1, $3, nullif($4, ''), 'teshis_formu', 'replied', $5::jsonb\n    from o\n   where not exists (select 1 from mevcut)\n  returning id, owner_id\n), l as (\n  select id, owner_id, false as yeni from guncel\n  union all\n  select id, owner_id, true  as yeni from yeni\n), c_call as (\n  insert into iys_consents (owner_id, channel, address, state, source, evidence_url, evidence_at, checked_at)\n  select owner_id, 'call', $3, 'opt_in'::iys_state, 'manual', $6, now(), now() from l\n  on conflict (owner_id, channel, lower(address)) do update\n     set state = 'opt_in', source = 'manual', evidence_url = excluded.evidence_url, evidence_at = now(), checked_at = now()\n  returning id\n), c_mail as (\n  insert into iys_consents (owner_id, channel, address, state, source, evidence_url, evidence_at, checked_at)\n  select owner_id, 'email', $4, (case when $7::boolean then 'opt_in' else 'unknown' end)::iys_state, 'manual', $6, now(), now()\n    from l\n   where nullif($4, '') is not null\n  on conflict (owner_id, channel, lower(address)) do update\n     set state = case when excluded.state = 'opt_in' then 'opt_in'::iys_state else iys_consents.state end,\n         source = 'manual', evidence_url = excluded.evidence_url, evidence_at = now(), checked_at = now()\n  returning id\n)\nselect l.id as lead_id, l.owner_id, l.yeni,\n       (select count(*) from c_call) as call_riza,\n       (select count(*) from c_mail) as email_riza\n  from l",
+        "options": {
+          "queryReplacement": "={{ [ $json.ad, $json.isletme, $json.telefon, $json.eposta || '', $json.raw_json, $json.kaynak_url, $json.iys_eposta ] }}"
+        }
+      },
+      "id": "lead-upsert",
+      "name": "Recla owner + lead + riza (tek sorgu)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        940,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, lead_id: $json.lead_id, yeni: $json.yeni }) }}",
+        "options": {}
+      },
+      "id": "respond-ok",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.resend.com/emails",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.RESEND_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  from: 'Recla Teşhis <sistem@send.recla.app>',\n  to: ['hello@recla.app'],\n  reply_to: $('Payload parse + normalize').item.json.eposta || undefined,\n  subject: 'Teşhis isteği: ' + $('Payload parse + normalize').item.json.isletme + ' · 5 dk sayacı başladı',\n  text: [\n    'Ad: ' + $('Payload parse + normalize').item.json.ad,\n    'Telefon: ' + $('Payload parse + normalize').item.json.telefon_goster + '  (' + $('Payload parse + normalize').item.json.telefon + ')',\n    'İşletme: ' + $('Payload parse + normalize').item.json.isletme,\n    'E-posta: ' + ($('Payload parse + normalize').item.json.eposta || 'verilmedi'),\n    'Haber kutusu: ' + ($('Payload parse + normalize').item.json.iys_eposta ? 'işaretli (e-posta opt_in)' : 'boş'),\n    'Dil: ' + $('Payload parse + normalize').item.json.dil + ' · Ülke: ' + ($('Payload parse + normalize').item.json.ulke || '?'),\n    'Alındı: ' + new Date($('Payload parse + normalize').item.json.alindi).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' }) + ' (İstanbul)',\n    'Lead: ' + $('Recla owner + lead + riza (tek sorgu)').item.json.lead_id + ($('Recla owner + lead + riza (tek sorgu)').item.json.yeni ? ' (yeni)' : ' (mevcut lead güncellendi)'),\n    '',\n    'Sayfa vaadi: beş dakika içinde bir arama; cevap yoksa aynı gün bir hatırlatma, sonra biter (CS Triage §3, JyW8M2wX).'\n  ].join('\\n')\n}) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "notify-yusuf",
+      "name": "Yusuf'a bildirim (Resend)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1460,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $('Payload parse + normalize').item.json.eposta || '' }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "if-eposta",
+      "name": "E-posta verildi mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1720,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Anında onay e-postası: yalnız taslak + kuyruk. Gönderim, kapı (ret / İYS / yasal kimlik) ve\n-- m.8/m.9 alt bilgisi mail-outbound'da (KARAR-kurulum-form.md §b4, §b8). kind='notice' →\n-- konu öneki \"Bilgilendirme:\" (mail-outbound NITELIK haritası).\ninsert into messages (owner_id, lead_id, direction, content, status, channel_type, kind, meta, created_at)\nvalues ($1::uuid, $2::uuid, 'out', $3::text, 'queued', 'email', 'notice', $4::jsonb, now())\nreturning id",
+        "options": {
+          "queryReplacement": "={{ [ $('Recla owner + lead + riza (tek sorgu)').item.json.owner_id, $('Recla owner + lead + riza (tek sorgu)').item.json.lead_id, $('Payload parse + normalize').item.json.govde, JSON.stringify({ subject: $('Payload parse + normalize').item.json.konu, teshis_formu: true }) ] }}"
+        }
+      },
+      "id": "msg-insert",
+      "name": "messages.out (teshis onayi, queued)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        1980,
+        100
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://n8n.recla.app/webhook/send-mail",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message_id: $json.id, subject: $('Payload parse + normalize').item.json.konu }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "send-mail",
+      "name": "mail-outbound'a ver (/webhook/send-mail)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2240,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 422,
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'gecersiz_alan' }) }}",
+        "options": {}
+      },
+      "id": "respond-422",
+      "name": "Respond 422: gecersiz alan",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        940,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## TEST EDILMEDI — nasil dogrulanir\n\nBu dosya **hic calistirilmadi**: yazildigi ortamda n8n de, canli veritabani da yok.\nSorgu, SEMA KOPYASI uzerinde (owners · leads · iys_consents · messages · recla_norm_addr)\nyerel Postgres'te calistirildi: ilk gonderim yeni lead + 2 riza satiri, ikinci gonderim ayni\nlead'i gunceller (yeni=false). Canlida ilk formdan sonra asagidaki 4 kontrol yapilir.\n\n**On kosul:** `0001` (leads, messages) · `0047` (iys_consents) · `0051` (recla_norm_addr) ·\n`0073`/`0075` (send_allowed, owner_compliance: Recla satiri) · `mail-outbound.json` aktif.\n\n**Credential / ortam:**\n- Webhook dugumu → Header Auth: ad `x-recla-teshis-key`, deger = Vercel'deki `N8N_TESHIS_SECRET`.\n- Postgres: `Recla Supabase Postgres` (diger akislarla ayni).\n- `RESEND_API_KEY` n8n Environment'ta (mail-outbound ile ayni ad). Gonderici alan adi\n  `send.recla.app` Resend'de dogrulanmis olmali (mail-outbound'un varsayilani).\n- `mail-outbound'a ver` dugumu kendi n8n'ine HTTP ile gider: https://n8n.recla.app/webhook/send-mail\n  (kapi mesaji bloklarsa 409/422 doner; bu akis DURMAZ, onay ekrani zaten gitti).\n\n| # | Kontrol | Beklenen |\n|---|---|---|\n| 1 | `curl -X POST https://n8n.recla.app/webhook/teshis-formu -H 'content-type: application/json' -H 'x-recla-teshis-key: …' -d '{\"ad\":\"Test\",\"telefon\":\"0532 111 22 33\",\"isletme\":\"Test Klima\",\"eposta\":\"\",\"iys_eposta\":false,\"dil\":\"tr\"}'` | `{\"ok\":true,\"lead_id\":…,\"yeni\":true}` |\n| 2 | `select contact_name, phone, status, source, raw->'form' from leads where source='teshis_formu' order by created_at desc limit 1` | telefon `+905321112233`, status `replied` |\n| 3 | `select channel, state, source from iys_consents where address in ('+905321112233')` | `call · opt_in · manual` |\n| 4 | Ayni curl bir daha | `yeni:false`, leads'te ikinci satir YOK |\n| 5 | hello@recla.app gelen kutusu | \"Teşhis isteği: Test Klima · 5 dk sayacı başladı\" |\n| 6 | E-postali gonderim → `messages` (kind notice, status queued→sent/blocked) + gelen kutuda \"Bilgilendirme: Test Klima için teşhis saatin\" ve alt bilgide **calisan** ret linki (eYc0AuQE arizasi) | |\n\nYapilmayan: SMS yok (KARAR §b6), WhatsApp bildirimi yok (iletisim.html \"yakinda\"), Cal.com linki bos\n(TAKVIM sabiti, Payload parse dugumunde).",
+        "height": 640,
+        "width": 700
+      },
+      "id": "sticky-test",
+      "name": "TEST EDILMEDI - nasil dogrulanir",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -420
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook POST /teshis-formu": {
+      "main": [
+        [
+          {
+            "node": "Payload parse + normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payload parse + normalize": {
+      "main": [
+        [
+          {
+            "node": "Gecerli mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gecerli mi?": {
+      "main": [
+        [
+          {
+            "node": "Recla owner + lead + riza (tek sorgu)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 422: gecersiz alan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recla owner + lead + riza (tek sorgu)": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond OK": {
+      "main": [
+        [
+          {
+            "node": "Yusuf'a bildirim (Resend)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yusuf'a bildirim (Resend)": {
+      "main": [
+        [
+          {
+            "node": "E-posta verildi mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "E-posta verildi mi?": {
+      "main": [
+        [
+          {
+            "node": "messages.out (teshis onayi, queued)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "messages.out (teshis onayi, queued)": {
+      "main": [
+        [
+          {
+            "node": "mail-outbound'a ver (/webhook/send-mail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
