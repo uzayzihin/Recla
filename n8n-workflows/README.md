@@ -25,7 +25,7 @@ Hetzner VPS üzerinde n8n self-host'a import edilecek workflow taslakları.
 | `enrich-lead.json` | Webhook `/webhook/enrich-lead` | Hunter.io (kullanıcı BYO key) → mail/telefon zenginleştir |
 | `mail-outbound.json` | Webhook `/webhook/send-mail` | Resend API → batch mesaj gönder, suppression check |
 | `mail-inbound.json` | Webhook `/webhook/resend-inbound` | Resend inbound → parse → lead match → forward |
-| `mail-bounce.json` | Webhook `/webhook/resend-bounce` | Bounce/complaint → email_suppressions insert |
+| `mail-bounce.json` | Webhook POST `/webhook/resend-bounce` | Resend `email.bounced`/`email.complained` → svix imza kapısı (`RESEND_WEBHOOK_SECRET`) → `email_suppressions` upsert (`Permanent`→hard_bounce, `Transient`/`Undetermined`→soft_bounce_max, complaint) → olayın mesajı `bounced` (`provider_message_id`, yoksa adres). Postgres sorguları parametreli |
 | `cron-followup.json` | Schedule daily 06:00 UTC | Stale lead'lere otomatik takip draft |
 | `cron-retry.json` | Schedule daily 05:30 UTC | Queued mesajları yeniden dene |
 | `wa-outbound.json` | Webhook `/webhook/send-wa` | Baileys worker'a forward (kullanıcının kendi numarası) |
@@ -44,6 +44,12 @@ gerekmez). n8n Environment: `TESHIS_BILDIRIM_EMAIL` (opsiyonel; boşsa hello@rec
 (Cal.com açılınca). `send-mail` iç çağrısı `https://n8n.recla.app/webhook/send-mail`. `mail-outbound.json`
 artık `messages.meta.html` varsa HTML gövdeyi de gönderir (m.8/2 footer + ret bağlantısı HTML'e de basılır);
 `meta.html` yoksa davranış eskisiyle birebir aynı.
+
+**Mail bounce sırrı:** `mail-bounce.json` Resend webhook imzasını (`svix-id` · `svix-timestamp` · `svix-signature`,
+HMAC-SHA256) doğrular; n8n Environment `RESEND_WEBHOOK_SECRET` = Resend Dashboard → Webhooks → endpoint → Signing
+Secret (`whsec_…`). Tanımsızsa kapı 500 verir ve hiçbir olay yazılmaz (kapalı arıza, cal-booking ile aynı). Webhook
+düğümünde Options → Raw Body açık olmalı (imza ham gövde üzerinden hesaplanır). Değişiklik canlıya yalnız n8n'e
+yeniden import ile geçer; adımlar dosyadaki sticky'de.
 
 ## Import nasıl yapılır?
 

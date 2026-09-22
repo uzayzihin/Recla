@@ -4,9 +4,9 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## TEST EDİLMEDİ — nasıl doğrulanır\n\nBu dosya bu ortamda **hiç çalıştırılmadı** (veritabanı yok, ağ yok). Canlıda `n8n.recla.app/webhook/resend-bounce` **AKTİF** ve eski sürümü koşuyor: `Respond OK` düğümündeki ifade dosyada olmayan **Parse bounce event** adlı bir düğüme başvuruyordu (doğru ad: **Bounce event parse**) → n8n çalışma anında patlar, Resend 200 alamaz ve olayı yeniden dener. Suppression satırı yine yazılır (upsert düğümü `Respond OK`'tan önce koşar); kırılan şey yanıt. Düzeltme, bu dosya n8n'e **yeniden import edilmeden** (eski workflow'un üzerine) canlıya geçmez.\n\n**Ön koşul:** `0024` (email_suppressions + `lower(email)` tekil indeksi) · `0044` (`message_status.'bounced'`) · mail-outbound aktif (9. adım için).\n**Resend tarafı:** Dashboard → Webhooks → Endpoint `https://n8n.recla.app/webhook/resend-bounce` · Events `email.bounced` + `email.complained`. Aşağıda `N8N=https://n8n.recla.app`.\n\n| # | Komut | Beklenen |\n|---|---|---|\n| 1 | `node --test test/n8n-yapi.test.mjs` | `mail-bounce.json` satırı **geçer** (todo değil): her düğüm başvurusu (`$(ad)` ifadeleri) var olan bir düğüme gidiyor |\n| 2 | n8n UI → Import from File (eski sürümün üzerine) → Postgres credential bağla → Activate | 7 düğüm + 1 sticky, kırmızı düğüm yok; `Respond OK` ifadesinde `$('Bounce event parse')` |\n| 3 | **Yapay hard bounce:** `curl -i -X POST $N8N/webhook/resend-bounce -H 'Content-Type: application/json' -d '{\"type\":\"email.bounced\",\"data\":{\"to\":[\"<LEAD_EMAIL>\"],\"bounce\":{\"type\":\"hard\",\"message\":\"test 550\"}}}'` | HTTP 200 `{\"ok\":true,\"suppressed\":\"<LEAD_EMAIL>\",\"reason\":\"hard_bounce\"}` · n8n Executions: **yeşil** (eski sürümde `Respond OK` kırmızıydı) |\n| 4 | `select reason, metadata, scope from email_suppressions where lower(email)=lower('<LEAD_EMAIL>');` | 1 satır: `hard_bounce` · `{\"bounceMsg\":\"test 550\",\"eventType\":\"email.bounced\"}` · `global` |\n| 5 | `select id, status, error from messages where owner_id in (select owner_id from leads where email='<LEAD_EMAIL>') and status in ('sent','bounced') order by sent_at desc limit 2;` | **Güncellenmez — bilinen kusur, n8n kaynağından doğrulandı:** bu düğümün girdisi upsert düğümünün çıktısı `{\"success\":true}` (Postgres v2.4, RETURNING'siz INSERT/UPDATE tek `{success:true}` öğesi verir); `$json.email` ve `$json.bounceMsg` boş string'e çözülür → `WHERE email=''` → 0 satır. Akış yine `Respond OK`'a ulaşır. Kodun niyeti: owner'ın en son `sent` mesajı `bounced` (adrese değil owner'a bakar). Çözüm ayrı PR: `$('Bounce event parse').item.json.email` |\n| 6 | 3'ü aynı adresle tekrarla | ikinci satır **yok** (`ON CONFLICT (lower(email))` günceller) · yine HTTP 200 |\n| 7 | **Şikâyet:** 3'te `\"type\":\"email.complained\"`, `bounce` alanı yok | HTTP 200 `reason:\"complaint\"` · `email_suppressions.reason='complaint'` |\n| 8 | **Suppression dışı olay:** `{\"type\":\"email.opened\",\"data\":{\"to\":[\"<LEAD_EMAIL2>\"]}}` | HTTP 200 `{\"ok\":true,\"skipped\":\"non-suppression event (open/click/delivery_delayed)\"}` · `email_suppressions`'ta `<LEAD_EMAIL2>` **yok** |\n| 9 | **UÇTAN UCA (gerçek Resend):** e-postası `bounced+recla@resend.dev` olan bir lead için mesaj üret, `curl -X POST $N8N/webhook/send-mail -d '{\"message_id\":\"<M>\"}'` (mail-outbound tablosu satır 5) | Resend, `resend.dev` simülatöründen 550 5.1.1 alır → `email.bounced` olayını bu webhook'a POST eder → Resend Dashboard → Webhooks → Messages: teslimat **succeeded (200)**, tekrar deneme yok · n8n Executions: yeşil kayıt · `email_suppressions`'ta `bounced+recla@resend.dev` satırı (`reason` için alttaki nota bak) · `messages` `<M>` **`sent` kalır** (5. adımdaki kusur) · aynı adrese ikinci `send-mail` → HTTP 409 `suppressed` (zincir kapandı) |\n| 10 | Geri alma | Akışı devre dışı bırak; eski `n8n-workflows/mail-bounce.json`'ı yükle. Test artıkları: `delete from email_suppressions where lower(email) in (lower('<LEAD_EMAIL>'),'bounced+recla@resend.dev');` · `update messages set status='sent', error=null where id='<M>';` |\n\n**Bilinen ayrı kusur (bu sürümde düzeltilmedi):** Resend gerçek olayda `bounce.type` = `Permanent` / `Transient` / `Undetermined` gönderir (doküman örneği: `\"type\":\"Permanent\",\"subType\":\"Suppressed\"`); kod `'hard'` arıyor → gerçek hard bounce `soft_bounce_max` yazılır. Adres yine bloklanır (mail-outbound `reason`a değil satırın varlığına bakar), yalnız etiket yanlış. 9. adımda beklenen `reason`: **`soft_bounce_max`**.\n**Bu sürümde YOK:** `svix-signature` imza doğrulaması (uç kimliksiz — herkes adres suppress edebilir) · Postgres sorguları `{{ $json }}` ile kurulu, parametreli değil (`teshis-formu.json` standardı: `$1::tip` + `queryReplacement`) · `En son mesajı bounced işaretle` veri akışı (5. adım). Üçü de ayrı iş kalemi.\n\n**KOŞTURULAMADI (bu ortamda):** n8n import, Postgres bağlantısı, Resend olay teslimatı. SQL'ler bir önceki oturumda `supabase/tests/n8n_sql_denetimi.py` ile şemaya karşı doğrulanmıştı (`infra/teshis-kurulum.md` §7: 46/46); bu PR SQL'e dokunmadı.\n**Sır politikası:** bu dosyada hiçbir anahtar DEĞERİ yok.",
-        "height": 1300,
-        "width": 1100,
+        "content": "## TEST EDİLMEDİ — nasıl doğrulanır\n\nBu dosya bu ortamda **hiç çalıştırılmadı** (n8n yok, Resend yok). Canlıda `n8n.recla.app/webhook/resend-bounce` **AKTİF** ve eski sürümü koşuyor. Bu sürüm dört şeyi değiştirir; hiçbiri bu dosya n8n'e **yeniden import edilmeden** (eski workflow'un üzerine) canlıya geçmez:\n\n1. **`En son mesajı bounced işaretle` artık günceller.** Eski sürümde girdisi upsert düğümünün `{\"success\":true}` çıktısıydı (Postgres v2.4, RETURNING'siz INSERT/UPDATE) → `$json.email` boş string → `WHERE email=''` → 0 satır. Şimdi değerler `$('Bounce event parse').first()`'ten gelir (webhook = tek olay = tek öğe; `.first()` paired-item zincirine bağlı değil). Eşleşme: önce Resend `email_id` = `messages.provider_message_id` (mail-outbound gönderimde yazar → bounce olan mesajın **kendisi**), o yoksa bu **adrese** sahip lead'in en son `sent` e-posta mesajı. Owner üzerinden DEĞİL: eski sorgu owner'ın son `sent` mesajını işaretliyordu, o mesaj başka bir lead'e gitmiş olabilirdi. Sorgu her zaman 1 satır döner (`marked_message_id`, eşleşme yoksa `null`); 0 satır dönen Postgres düğümü ardındaki `Respond OK`'u hiç çalıştırmazdı.\n2. **Resend bounce tipleri.** Gerçek olayda `data.bounce.type` = `Permanent` / `Transient` (bir doküman örneğinde `Temporary`) / `Undetermined`; eski kod `'hard'` arıyordu → gerçek hard bounce `soft_bounce_max` yazılıyordu. Şimdi `Permanent` → `hard_bounce`, diğerleri → `soft_bounce_max`; eski `hard`/`soft` de kabul. Ham tip `metadata.bounceType`'a, Resend kimliği `metadata.emailId`'ye yazılır.\n3. **Parametreli SQL.** İki Postgres sorgusu da `$1::tip` + `queryReplacement` (teshis-formu standardı); adres/mesaj SQL'e string olarak gömülmez (enjeksiyon kapalı).\n4. **Svix imza kapısı.** `svix-id` · `svix-timestamp` · `svix-signature` doğrulanır (HMAC-SHA256 saf JS, Webhook düğümü **Raw Body** açık). İmzasız/bozuk/5 dk'dan eski istek → 401; sır tanımsız → 500; hiçbirinde veritabanına yazılmaz. Sır DEĞERİ bu dosyada yok.\n\n**Ön koşul:** `0024` (email_suppressions + `lower(email)` tekil indeksi) · `0044` (`message_status.'bounced'`) · `0047` (`email_suppressions.scope`) · mail-outbound aktif (9. adım) · **n8n Environment `RESEND_WEBHOOK_SECRET`** = Resend Dashboard → Webhooks → endpoint → Signing Secret (`whsec_…`). `N8N_BLOCK_ENV_ACCESS_IN_NODE` açık olmamalı (cal-booking ile aynı; kapı `env_access_blocked` 500 verir).\n**Resend tarafı:** Dashboard → Webhooks → Endpoint `https://n8n.recla.app/webhook/resend-bounce` · Events `email.bounced` + `email.complained`. Aşağıda `N8N=https://n8n.recla.app`.\n**İmzalı yapay istek üretici** (3 · 6 · 7 · 8 · 10 · 11 için; `RESEND_WEBHOOK_SECRET` kabukta tanımlı):\n\n```\nBODY='<JSON>'; ID=msg_test_$RANDOM; TS=$(date +%s)\nSIG=$(node -e 'const c=require(\"crypto\");const [id,ts,body,sec]=process.argv.slice(1);const k=Buffer.from(sec.replace(/^whsec_/,\"\"),\"base64\");console.log(\"v1,\"+c.createHmac(\"sha256\",k).update(`${id}.${ts}.${body}`).digest(\"base64\"))' \"$ID\" \"$TS\" \"$BODY\" \"$RESEND_WEBHOOK_SECRET\")\ncurl -i -X POST $N8N/webhook/resend-bounce -H 'Content-Type: application/json' -H \"svix-id: $ID\" -H \"svix-timestamp: $TS\" -H \"svix-signature: $SIG\" --data-binary \"$BODY\"\n```\n\n`--data-binary` şart: imzalanan baytlar gövdeyle birebir aynı olmalı (`-d` de aynı baytları yollar ama boşluk/yeni satır düzenlemez; `BODY`'yi imzaladıktan sonra değiştirme).\n\n| # | Komut | Beklenen |\n|---|---|---|\n| 1 | `node --test test/n8n-yapi.test.mjs` | `mail-bounce.json` blokları **geçer**: her düğüm başvurusu var olan düğüme gider · iki Postgres sorgusu parametreli (`$1::`, `queryReplacement`, `{{ $json` yok, credential `recla-postgres`) · `Permanent`→`hard_bounce` / `Transient`·`Undetermined`→`soft_bounce_max` / eski `hard`→`hard_bounce` · imza kapısı: Node `crypto` ile imzalanmış istek kabul, imzasız/bozuk/eski/yanlış sır red, sır tanımsız 500 · her dal Respond ile biter |\n| 2 | n8n UI → Import from File (eski sürümün üzerine) → Postgres credential bağla → n8n Environment'a `RESEND_WEBHOOK_SECRET` (yeniden başlatma gerekir) → Activate | 10 düğüm + 1 sticky, kırmızı düğüm yok; Webhook düğümü Options → **Raw Body açık**; `Respond OK` ve `En son mesajı bounced işaretle` ifadelerinde `$('Bounce event parse').first()` |\n| 3 | **Yapay hard bounce (imzalı):** üreticide `BODY='{\"type\":\"email.bounced\",\"data\":{\"email_id\":\"<RESEND_ID>\",\"to\":[\"<LEAD_EMAIL>\"],\"bounce\":{\"type\":\"Permanent\",\"subType\":\"General\",\"message\":\"test 550\"}}}'` — `<RESEND_ID>` = `<M>` mesajının `provider_message_id`'si (`select provider_message_id from messages where id='<M>';`); yoksa `\"email_id\":\"\"` bırak, adresle eşleşir | HTTP 200 `{\"ok\":true,\"suppressed\":\"<LEAD_EMAIL>\",\"reason\":\"hard_bounce\",\"marked_message_id\":\"<M>\"}` · n8n Executions: **yeşil** |\n| 4 | `select reason, metadata, scope from email_suppressions where lower(email)=lower('<LEAD_EMAIL>');` | 1 satır: `hard_bounce` · `{\"emailId\": \"<RESEND_ID>\", \"bounceMsg\": \"test 550\", \"eventType\": \"email.bounced\", \"bounceType\": \"Permanent\", \"bounceSubType\": \"General\"}` (jsonb anahtar sırası) · `global` |\n| 5 | `select id, status, error, provider_message_id from messages where id='<M>';` | **`bounced` · `test 550`** — eski sürümde güncellenmiyordu (1. madde). `<RESEND_ID>` verilmediyse adresle eşleşen en son `sent` e-posta mesajı `bounced` olur; hangisi olduğunu 3'ün yanıtındaki `marked_message_id` söyler (`null` = eşleşen mesaj yok; akış yine 200, suppression yine yazılır) |\n| 6 | 3'ü aynı adresle tekrarla (yeni `ID`/`TS`/`SIG`) | ikinci satır **yok** (`ON CONFLICT (lower(email))` günceller) · yine HTTP 200 |\n| 7 | **Şikâyet:** 3'te `\"type\":\"email.complained\"`, `bounce` alanı yok (yeniden imzala) | HTTP 200 `reason:\"complaint\"` · `email_suppressions.reason='complaint'` · `metadata.bounceType` `null` · eşleşen mesajda `status='bounced'`, `error='complaint'` |\n| 8 | **Suppression dışı olay:** `BODY='{\"type\":\"email.opened\",\"data\":{\"to\":[\"<LEAD_EMAIL2>\"]}}'` (imzalı) | HTTP 200 `{\"ok\":true,\"skipped\":\"non-suppression event (open/click/delivery_delayed)\"}` · `email_suppressions`'ta `<LEAD_EMAIL2>` **yok** · `messages` değişmez |\n| 9 | **UÇTAN UCA (gerçek Resend):** e-postası `bounced+recla@resend.dev` olan bir lead için mesaj üret, `curl -X POST $N8N/webhook/send-mail -d '{\"message_id\":\"<M>\"}'` (mail-outbound tablosu satır 5) | Resend, `resend.dev` simülatöründen 550 5.1.1 alır → `email.bounced` (`bounce.type: \"Permanent\"`) olayını **imzalı** POST eder → Resend Dashboard → Webhooks → Messages: teslimat **succeeded (200)**, tekrar deneme yok · n8n Executions: yeşil · `email_suppressions`: `bounced+recla@resend.dev` satırı, **`reason='hard_bounce'`** (eski sürümde `soft_bounce_max` çıkıyordu), `metadata.emailId` = Resend id · `messages` `<M>` **`status='bounced'`**, `error` = Resend bounce mesajı, yanıtta `marked_message_id=\"<M>\"` (`provider_message_id` eşleşmesi; eski sürümde `sent` kalıyordu) · aynı adrese ikinci `send-mail` → HTTP 409 `suppressed` (zincir kapandı) |\n| 10 | **İmza negatifleri:** (a) 3'ün curl'ü `svix-*` başlıkları olmadan · (b) imzaladıktan sonra `BODY`'de bir karakter değiştir · (c) `TS=$(( $(date +%s) - 900 ))` ile imzala · (d) opsiyonel: `RESEND_WEBHOOK_SECRET`'ı geçici kaldırıp n8n'i yeniden başlat | (a) HTTP 401 `{\"ok\":false,\"reason\":\"missing_signature_headers\"}` · (b) 401 `invalid_signature` · (c) 401 `stale_timestamp` · (d) 500 `secret_not_configured` · hiçbirinde `email_suppressions`/`messages` değişmez · n8n Executions: yeşil (kapı reddi normal akıştır, hata değil) · kapı `raw_body_missing` 500 verirse Webhook düğümünde Options → Raw Body'yi elle aç (import seçeneği düşürmüş demektir) |\n| 11 | **Tip eşlemesi:** 3'te `\"type\":\"Transient\"` · `\"Undetermined\"` · `\"hard\"` (eski biçim) · `\"soft\"` (her biri yeniden imzalı, aynı adres) | sırasıyla `reason`: `soft_bounce_max` · `soft_bounce_max` · `hard_bounce` · `soft_bounce_max` (aynı satır güncellenir); `metadata.bounceType` ham değeri taşır |\n| 12 | Geri alma | Akışı devre dışı bırak; eski `n8n-workflows/mail-bounce.json`'ı (git: bu commit'ten önceki sürüm) yükle. Test artıkları: `delete from email_suppressions where lower(email) in (lower('<LEAD_EMAIL>'),lower('<LEAD_EMAIL2>'),'bounced+recla@resend.dev');` · `update messages set status='sent', error=null where id='<M>';` |\n\n**KOŞTURULDU (bu ortamda):** `node --test test/n8n-yapi.test.mjs` — kapı ve parse Code düğümlerinin kodu dosyadan okunup gerçek girdilerle çalıştırıldı (imza: Node `crypto` oracle + docs.svix.com test vektörü) · iki SQL, migration'lardan kurulmuş yalıtılmış PostgreSQL 16 şemasına karşı `supabase/tests/n8n_sql_denetimi.py` ile (PREPARE, tipli parametre) geçti.\n**KOŞTURULAMADI:** n8n import · Resend olay teslimatı · Webhook düğümü Raw Body seçeneğinin Code düğümüne `binary.data.data` (base64) vermesi — n8n Webhook v2 kaynağına göre yazıldı, canlıda 3. adım kanıtlar.\n**Sır politikası:** bu dosyada hiçbir anahtar DEĞERİ yok; yalnız `RESEND_WEBHOOK_SECRET` adı.",
+        "height": 1800,
+        "width": 1300,
         "color": 3
       },
       "id": "sticky-test",
@@ -15,14 +15,17 @@
       "typeVersion": 1,
       "position": [
         200,
-        -1380
+        -1880
       ]
     },
     {
       "parameters": {
         "httpMethod": "POST",
         "path": "resend-bounce",
-        "responseMode": "responseNode"
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
       },
       "id": "webhook-trigger",
       "name": "Webhook POST /resend-bounce",
@@ -36,14 +39,47 @@
     },
     {
       "parameters": {
-        "jsCode": "// Resend bounce/complaint event types:\n// - 'email.bounced' (hard veya soft)\n// - 'email.complained' (kullanıcı şikayet etti)\n// - 'email.delivery_delayed' (transient)\n// - 'email.opened' / 'email.clicked' (engagement, suppression değil)\nconst payload = $json.body || $json;\nconst data = payload.data || payload;\nconst type = payload.type || data.type || '';\nconst to = (data.to && data.to[0]) || data.email || '';\nconst bounceType = data.bounce?.type || '';  // 'hard' veya 'soft'\nconst bounceMsg = data.bounce?.message || '';\n\nlet suppressionReason = null;\nif (type === 'email.bounced') {\n  suppressionReason = bounceType === 'hard' ? 'hard_bounce' : 'soft_bounce_max';\n} else if (type === 'email.complained') {\n  suppressionReason = 'complaint';\n}\n\nreturn [{ json: {\n  email: to,\n  type,\n  bounceType,\n  bounceMsg,\n  suppressionReason,\n  shouldSuppress: !!suppressionReason,\n  raw: payload,\n} }];"
+        "jsCode": "// =============================================================================\n// KAPI — Resend webhook imzası (Svix). Buraya kadar hiçbir şey yazılmadı.\n// Resend her olayı svix-id · svix-timestamp · svix-signature başlıklarıyla imzalar:\n//   imza = base64( HMAC-SHA256( base64decode(sırrın \"whsec_\" sonrası),\n//                               `${svix-id}.${svix-timestamp}.${HAM gövde}` ) )\n// Kaynak: resend.com/docs/dashboard/webhooks/verify-webhooks-requests →\n//         docs.svix.com/receiving/verifying-payloads/how-manual\n// Ham gövde: Webhook düğümü Options → Raw Body açık → $input.first().binary.data.data (base64).\n// Parse edilmiş gövdeyi yeniden stringify etmek imzayı bozar; o yüzden ham bayt kullanılır.\n// HMAC-SHA256 saf JS: self-host n8n'de `require('crypto')` NODE_FUNCTION_ALLOW_BUILTIN ayarına\n// bağlıdır; bu düğüm o ayara bağımlı olmasın diye kendi SHA-256'sını taşır\n// (test/n8n-yapi.test.mjs bunu Node crypto ile karşılaştırır).\n// Kapalı arıza (cal-booking ile aynı): RESEND_WEBHOOK_SECRET tanımsızsa hiçbir çağrı kabul edilmez.\n// Sır DEĞERİ bu dosyada yok; yalnız env adı.\n// =============================================================================\nconst item = $input.first() || {};\nconst w = item.json || {};\nconst headers = w.headers || {};\nconst body = (w.body && typeof w.body === 'object') ? w.body : {};\nfunction red(reason, code) { return [{ json: { ok: false, reason, code } }]; }\n\nlet secret = null;\ntry { secret = $env.RESEND_WEBHOOK_SECRET; } catch (e) { return red('env_access_blocked', 500); }\nif (!secret) return red('secret_not_configured', 500);\n\nconst bin = item.binary && item.binary.data;\nif (!bin || typeof bin.data !== 'string') return red('raw_body_missing', 500); // Webhook düğümünde Raw Body kapalı\n\nfunction hdr(n) {\n  const v = headers['svix-' + n] !== undefined ? headers['svix-' + n] : headers['webhook-' + n]; // Svix beyaz etiket öneki\n  const s = Array.isArray(v) ? v[0] : v;\n  return (s === undefined || s === null) ? '' : String(s).trim();\n}\nconst id = hdr('id'), ts = hdr('timestamp'), sigHeader = hdr('signature');\nif (!id || !ts || !sigHeader) return red('missing_signature_headers', 401);\nif (!/^\\d+$/.test(ts)) return red('invalid_timestamp', 401);\nconst TOLERANS_SN = 300; // Svix kütüphaneleri: 5 dakika (tekrar oynatmaya karşı)\nif (Math.abs(Math.floor(Date.now() / 1000) - Number(ts)) > TOLERANS_SN) return red('stale_timestamp', 401);\n\n// ---- base64 · utf8 · sha256 · hmac (saf JS, dış modül yok) ----\nconst B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';\nfunction b64decode(s) {\n  s = String(s).replace(/-/g, '+').replace(/_/g, '/').replace(/[^A-Za-z0-9+/]/g, '');\n  const out = [];\n  let acc = 0, bits = 0;\n  for (let i = 0; i < s.length; i++) {\n    acc = ((acc << 6) | B64.indexOf(s[i])) >>> 0; bits += 6;\n    if (bits >= 8) { bits -= 8; out.push((acc >>> bits) & 255); acc &= (1 << bits) - 1; }\n  }\n  return Uint8Array.from(out);\n}\nfunction utf8(str) {\n  const out = [];\n  for (let i = 0; i < str.length; i++) {\n    let c = str.charCodeAt(i);\n    if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {\n      const d = str.charCodeAt(i + 1);\n      if (d >= 0xdc00 && d <= 0xdfff) { c = 0x10000 + ((c - 0xd800) << 10) + (d - 0xdc00); i++; }\n    }\n    if (c < 0x80) out.push(c);\n    else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));\n    else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));\n    else out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));\n  }\n  return Uint8Array.from(out);\n}\nconst K = [\n  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,\n  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,\n  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,\n  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,\n  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,\n  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,\n  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,\n  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,\n];\nfunction rotr(x, n) { return (x >>> n) | (x << (32 - n)); }\nfunction sha256(msg) {\n  const l = msg.length;\n  const padLen = (((l + 9) + 63) >> 6) << 6;\n  const buf = new Uint8Array(padLen);\n  buf.set(msg); buf[l] = 0x80;\n  const bitHi = Math.floor(l / 0x20000000), bitLo = (l * 8) >>> 0;\n  buf[padLen - 8] = (bitHi >>> 24) & 255; buf[padLen - 7] = (bitHi >>> 16) & 255;\n  buf[padLen - 6] = (bitHi >>> 8) & 255;  buf[padLen - 5] = bitHi & 255;\n  buf[padLen - 4] = (bitLo >>> 24) & 255; buf[padLen - 3] = (bitLo >>> 16) & 255;\n  buf[padLen - 2] = (bitLo >>> 8) & 255;  buf[padLen - 1] = bitLo & 255;\n  let H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];\n  const w = new Array(64);\n  for (let off = 0; off < padLen; off += 64) {\n    for (let i = 0; i < 16; i++) {\n      const j = off + i * 4;\n      w[i] = ((buf[j] << 24) | (buf[j + 1] << 16) | (buf[j + 2] << 8) | buf[j + 3]) >>> 0;\n    }\n    for (let i = 16; i < 64; i++) {\n      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);\n      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);\n      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;\n    }\n    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];\n    for (let i = 0; i < 64; i++) {\n      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);\n      const ch = (e & f) ^ (~e & g);\n      const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;\n      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);\n      const maj = (a & b) ^ (a & c) ^ (b & c);\n      const t2 = (S0 + maj) >>> 0;\n      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;\n    }\n    H = [(H[0] + a) >>> 0, (H[1] + b) >>> 0, (H[2] + c) >>> 0, (H[3] + d) >>> 0,\n         (H[4] + e) >>> 0, (H[5] + f) >>> 0, (H[6] + g) >>> 0, (H[7] + h) >>> 0];\n  }\n  const out = new Uint8Array(32);\n  for (let i = 0; i < 8; i++) {\n    out[i * 4] = (H[i] >>> 24) & 255; out[i * 4 + 1] = (H[i] >>> 16) & 255;\n    out[i * 4 + 2] = (H[i] >>> 8) & 255; out[i * 4 + 3] = H[i] & 255;\n  }\n  return out;\n}\nfunction birlestir(a, b) { const o = new Uint8Array(a.length + b.length); o.set(a); o.set(b, a.length); return o; }\nfunction hmacSha256(key, msg) {\n  if (key.length > 64) key = sha256(key);\n  const k = new Uint8Array(64); k.set(key);\n  const ipad = new Uint8Array(64), opad = new Uint8Array(64);\n  for (let i = 0; i < 64; i++) { ipad[i] = k[i] ^ 0x36; opad[i] = k[i] ^ 0x5c; }\n  return sha256(birlestir(opad, sha256(birlestir(ipad, msg))));\n}\nfunction sabitZamandaEsit(a, b) {\n  if (a.length !== b.length) return false;\n  let fark = 0;\n  for (let i = 0; i < a.length; i++) fark |= a[i] ^ b[i];\n  return fark === 0;\n}\n\n// ---- doğrulama ----\nconst anahtar = b64decode(String(secret).replace(/^whsec_/, ''));\nif (!anahtar.length) return red('secret_malformed', 500);\nconst hamGovde = b64decode(bin.data);\nconst beklenen = hmacSha256(anahtar, birlestir(utf8(id + '.' + ts + '.'), hamGovde));\nlet gecerli = false;\nfor (const parca of sigHeader.split(/\\s+/)) { // \"v1,<b64> v1,<b64>\" — biri tutarsa yeter\n  const ayrac = parca.indexOf(',');\n  if (ayrac < 0 || parca.slice(0, ayrac) !== 'v1') continue;\n  if (sabitZamandaEsit(b64decode(parca.slice(ayrac + 1)), beklenen)) gecerli = true;\n}\nif (!gecerli) return red('invalid_signature', 401);\nreturn [{ json: { ok: true, body, svix_id: id } }];\n"
+      },
+      "id": "kapi-imza",
+      "name": "Kapı: Resend imzası (svix)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.ok }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "imza-gecerli-mi",
+      "name": "İmza geçerli mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        600,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Resend olay türleri (resend.com/docs/webhooks/emails/bounced · /docs/dashboard/emails/email-bounces):\n// - 'email.bounced'   → data.bounce.type: 'Permanent' (hard) | 'Transient' (soft; bir doküman örneğinde 'Temporary') | 'Undetermined'\n// - 'email.complained' (alıcı şikâyet etti)\n// - 'email.delivery_delayed' / 'email.opened' / 'email.clicked' / 'email.delivered' → suppression DEĞİL\n// email_suppressions.reason CHECK (0024): hard_bounce · soft_bounce_max · complaint · unsubscribe · manual\n// Girdi: imza kapısının çıktısı ({ ok: true, body }) — ham olay $json.body içinde.\nconst payload = $json.body || $json;\nconst data = payload.data || payload;\nconst type = String(payload.type || data.type || '');\nconst email = String((Array.isArray(data.to) && data.to[0]) || data.email || '').trim();\nconst bounce = (data.bounce && typeof data.bounce === 'object') ? data.bounce : {};\nconst bounceType = String(bounce.type || '');      // ham Resend değeri; metadata'ya olduğu gibi yazılır\nconst bounceSubType = String(bounce.subType || '');\nconst bounceMsg = String(bounce.message || '');\nconst emailId = String(data.email_id || '');       // Resend e-posta kimliği = messages.provider_message_id (mail-outbound yazar)\n\nlet suppressionReason = null;\nif (type === 'email.bounced') {\n  // Permanent → hard_bounce. Transient / Temporary / Undetermined / bilinmeyen → soft_bounce_max (adres yine bloklanır;\n  // mail-outbound reason'a değil satırın varlığına bakar). Geriye dönük: eski yapay testlerin 'hard' / 'soft' değerleri.\n  // Değerler ASCII enum; /i yalnız bunun için (CLAUDE.md §2 Türkçe metne dairdir, burada Türkçe harf yok).\n  suppressionReason = /^(permanent|hard)$/i.test(bounceType) ? 'hard_bounce' : 'soft_bounce_max';\n} else if (type === 'email.complained') {\n  suppressionReason = 'complaint';\n}\nconst shouldSuppress = !!suppressionReason && !!email;\nconst skipReason = !suppressionReason ? 'non-suppression event (open/click/delivery_delayed)'\n                 : !email ? 'no recipient address in event' : null;\n\nreturn [{ json: {\n  email,\n  type,\n  bounceType,\n  bounceSubType,\n  bounceMsg,\n  emailId,\n  suppressionReason,\n  shouldSuppress,\n  skipReason,\n  // messages.error için metin: bounce mesajı; şikâyette 'complaint'\n  markError: suppressionReason === 'complaint' ? 'complaint' : (bounceMsg || bounceType || 'bounce'),\n  metadata: { bounceMsg, eventType: type, bounceType: bounceType || null, bounceSubType: bounceSubType || null, emailId: emailId || null },\n  raw: payload,\n} }];\n"
       },
       "id": "parse-bounce",
       "name": "Bounce event parse",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        400,
+        800,
         300
       ]
     },
@@ -63,21 +99,24 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
-        600,
+        1000,
         300
       ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO email_suppressions (email, reason, metadata) VALUES ('{{ $json.email }}', '{{ $json.suppressionReason }}', '{{ JSON.stringify({ bounceMsg: $json.bounceMsg, eventType: $json.type }) }}'::jsonb) ON CONFLICT ((lower(email))) DO UPDATE SET reason = EXCLUDED.reason, metadata = EXCLUDED.metadata"
+        "query": "-- Suppression satırı. Parametreler: $1 e-posta · $2 reason (0024 CHECK: hard_bounce | soft_bounce_max | complaint) · $3 metadata (jsonb)\n-- Bağlı parametre (teshis-formu standardı): adres/mesaj SQL'e string olarak gömülmez → enjeksiyon kapalı.\n-- RETURNING: düğüm her zaman tam 1 satır verir (ON CONFLICT DO UPDATE her durumda satır döndürür) — çalışma günlüğünde ne yazıldığı görünür.\ninsert into email_suppressions (email, reason, metadata)\nvalues ($1::text, $2::text, $3::jsonb)\non conflict ((lower(email))) do update\n   set reason = excluded.reason, metadata = excluded.metadata\nreturning id, email, reason;",
+        "options": {
+          "queryReplacement": "={{ [ $json.email, $json.suppressionReason, JSON.stringify($json.metadata) ] }}"
+        }
       },
       "id": "insert-suppression",
       "name": "email_suppressions upsert",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        800,
+        1200,
         200
       ],
       "credentials": {
@@ -90,14 +129,17 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE messages SET status = 'bounced', error = '{{ $json.bounceMsg }}' WHERE id IN (SELECT id FROM messages WHERE owner_id IN (SELECT owner_id FROM leads WHERE email = '{{ $json.email }}') AND status = 'sent' ORDER BY sent_at DESC LIMIT 1)"
+        "query": "-- Bounce/şikâyet olan mesajı işaretle. Değerler $('Bounce event parse').first()'ten gelir; upsert düğümünün\n-- çıktısından ($json) DEĞİL — eski sürüm oradan okuyordu ve {\"success\":true} öğesinde email yoktu (WHERE email='' → 0 satır).\n-- Eşleşme sırası:\n--   1) $2 = Resend email_id = messages.provider_message_id (mail-outbound gönderimde yazar) → KESİN: olayın kendi mesajı.\n--   2) email_id yoksa / eşleşmezse (yapay test, eski kayıt): bu ADRESE sahip lead'in en son 'sent' e-posta mesajı.\n--      Adres üzerinden, owner üzerinden DEĞİL: eski sorgu owner'ın son 'sent' mesajını işaretliyordu; o mesaj başka bir\n--      lead'e gitmiş olabilirdi. Suppression da adres bazlı (0024), eşleşme de öyle olmalı.\n-- Bu sorgu HER ZAMAN tam 1 satır döner: 0 satır dönen Postgres düğümü ardındaki Respond OK'u HİÇ çalıştırmaz.\n-- Parametreler: $1 e-posta · $2 Resend email_id ('' = yok) · $3 hata metni (bounce mesajı / 'complaint')\nwith kesin as (\n  select id\n    from messages\n   where $2::text <> ''\n     and provider_message_id = $2::text\n     and direction = 'out'\n   limit 1\n),\nadresle as (\n  select m.id\n    from messages m\n    join leads l on l.id = m.lead_id\n   where lower(l.email) = lower($1::text)\n     and m.direction = 'out'\n     and m.status = 'sent'\n     and coalesce(m.channel_type::text, 'email') = 'email'\n   order by m.sent_at desc nulls last, m.created_at desc\n   limit 1\n),\nisaret as (\n  update messages\n     set status = 'bounced',\n         error  = $3::text\n   where id = coalesce((select id from kesin), (select id from adresle))\n  returning id\n)\nselect (select id from isaret) as marked_message_id;",
+        "options": {
+          "queryReplacement": "={{ [ $('Bounce event parse').first().json.email, $('Bounce event parse').first().json.emailId, $('Bounce event parse').first().json.markError ] }}"
+        }
       },
       "id": "mark-bounced",
       "name": "En son mesajı bounced işaretle",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1000,
+        1400,
         200
       ],
       "credentials": {
@@ -110,29 +152,44 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={ \"ok\": true, \"suppressed\": \"{{ $('Bounce event parse').item.json.email }}\", \"reason\": \"{{ $('Bounce event parse').item.json.suppressionReason }}\" }"
+        "responseBody": "={{ JSON.stringify({ ok: true, suppressed: $('Bounce event parse').first().json.email, reason: $('Bounce event parse').first().json.suppressionReason, marked_message_id: $json.marked_message_id || null }) }}"
       },
       "id": "respond-suppressed",
       "name": "Respond OK",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        1200,
+        1600,
         200
       ]
     },
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "{ \"ok\": true, \"skipped\": \"non-suppression event (open/click/delivery_delayed)\" }"
+        "responseBody": "={{ JSON.stringify({ ok: true, skipped: $json.skipReason || 'non-suppression event (open/click/delivery_delayed)' }) }}"
       },
       "id": "respond-skip",
       "name": "Respond: skip",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        800,
+        1200,
         400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": "={{ $json.code || 401 }}",
+        "responseBody": "={{ JSON.stringify({ ok: false, reason: $json.reason }) }}"
+      },
+      "id": "respond-red",
+      "name": "Respond: reddedildi",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        800,
+        500
       ]
     }
   ],
@@ -141,7 +198,36 @@
       "main": [
         [
           {
+            "node": "Kapı: Resend imzası (svix)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kapı: Resend imzası (svix)": {
+      "main": [
+        [
+          {
+            "node": "İmza geçerli mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "İmza geçerli mi?": {
+      "main": [
+        [
+          {
             "node": "Bounce event parse",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: reddedildi",
             "type": "main",
             "index": 0
           }
@@ -204,7 +290,7 @@
     "executionOrder": "v1"
   },
   "meta": {
-    "description": "Resend bounce/complaint webhook → email_suppressions upsert (hard_bounce, soft_bounce_max, complaint). messages.status = bounced. open/click/delay event'leri skip.",
-    "version": "1.0"
+    "description": "Resend bounce/complaint webhook → svix imza kapısı (RESEND_WEBHOOK_SECRET) → email_suppressions upsert (Permanent→hard_bounce, Transient/Undetermined→soft_bounce_max, complaint) → messages.status = bounced (provider_message_id, yoksa adres). open/click/delay event'leri skip. Postgres sorguları parametreli.",
+    "version": "1.1"
   }
 }
