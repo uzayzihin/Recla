@@ -23,7 +23,7 @@
 -->
 <style>
 :root{
-  --bg:#faf8f5; --ink:#1a1715; --muted:#6b625d; --hairline:#e2ddd6;
+  --bg:#faf8f5; --ink:#1a1715; --muted:#6b625d; --gold:#C85A3A; --hairline:#e2ddd6;
   --brand:#C85A3A; --ok:#5c9e6f; --stop:#b5453a;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
@@ -72,9 +72,34 @@ button:disabled{opacity:.45;cursor:default}
 }
 .dip b{color:var(--ink);font-weight:600}
 .yukleniyor{color:var(--muted);font-size:14px}
+
+/* --- Ortak çerçeve: marka işareti + wordmark. Landing ile aynı işaret ve alt metin. --- */
+.rc-mark { width: 16px; height: 23px; flex: none; color: var(--brand); }
+.rc-legal__brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
+.rc-legal__brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.rc-legal__brand-text b { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.rc-legal__brand-text small { font-size: 12px; color: var(--muted); letter-spacing: 0; }
+.rc-legal__nav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+.rc-legal__foot-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.rc-legal__foot-brand > span { display: flex; flex-direction: column; line-height: 1.2; font-weight: 700; }
+.rc-legal__foot-brand small { font-weight: 400; font-size: 12px; color: var(--muted); }
+.rc-legal__foot-copy { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.rc-legal__foot-copy a { color: var(--muted); text-decoration: underline; }
+@media (max-width: 420px) {
+  .rc-legal__top { flex-wrap: wrap; gap: 10px 12px; }
+  .rc-legal__brand { flex: 1 0 100%; }
+  .rc-legal__brand-text small { font-size: 11px; }
+  .rc-legal__nav { flex: 1 0 100%; gap: 14px; }
+}
+
+.rc-legal__top{display:flex;align-items:center;margin-bottom:26px}
+.rc-legal__foot{margin-top:34px;padding-top:18px;border-top:1px solid var(--hairline);font-size:12.5px}
+.rc-legal__foot-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.rc-legal__foot-links a{color:var(--muted)}
 </style>
 </head>
 <body>
+<header class="rc-legal__top"><a class="rc-legal__brand" href="/"><svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg><span class="rc-legal__brand-text"><b>Recla</b><small>Strategic Marketing · Reader Claude</small></span></a></header>
 <main class="kart" id="kart">
   <div class="marka"><span class="nokta"></span><b>Recla</b></div>
   <p class="yukleniyor" id="ilk">Yükleniyor…</p>
@@ -176,5 +201,6 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
   });
 })();
 </script>
+<footer class="rc-legal__foot"><div class="rc-legal__foot-brand"><svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg><span>Recla<small>PCS Yazılım Organizasyon Ltd. Şti.</small></span></div><div class="rc-legal__foot-links"><a href="/kvkk">KVKK</a><a href="/gizlilik">Gizlilik</a><a href="/kosullar">Koşullar</a><a href="/iletisim">İletişim</a></div><div class="rc-legal__foot-copy">© 2026 PCS Yazılım Organizasyon Limited Şirketi · <a href="mailto:hello@recla.app">hello@recla.app</a></div></footer>
 </body>
 </html>

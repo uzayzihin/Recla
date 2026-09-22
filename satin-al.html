@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Planlar ve fiyatlar · 14 gün ücretsiz dene · Recla</title>
-<meta name="description" content="Türk B2B KOBİ'si için müşteri bulma, ulaşma ve takip robotu. Reader Claud lead bulur, mesajı yazar, sen onaylarsın. Planlar, fiyatlar ve sık sorulanlar burada.">
+<meta name="description" content="Türk B2B KOBİ'si için müşteri bulma, ulaşma ve takip robotu. Reader Claude lead bulur, mesajı yazar, sen onaylarsın. Planlar, fiyatlar ve sık sorulanlar burada.">
 
   <link rel="canonical" href="https://recla.app/satin-al">
   <meta name="robots" content="index,follow">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://recla.app/satin-al">
   <meta property="og:title" content="Planlar ve fiyatlar · 14 gün ücretsiz dene · Recla">
-  <meta property="og:description" content="Türk B2B KOBİ'si için müşteri bulma, ulaşma ve takip robotu. Reader Claud lead bulur, mesajı yazar, sen onaylarsın. Planlar, fiyatlar ve sık sorulanlar burada.">
+  <meta property="og:description" content="Türk B2B KOBİ'si için müşteri bulma, ulaşma ve takip robotu. Reader Claude lead bulur, mesajı yazar, sen onaylarsın. Planlar, fiyatlar ve sık sorulanlar burada.">
   <meta property="og:image" content="https://recla.app/public/og-cover.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -22,17 +22,28 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <style>
+/* recla-palet-v1 · landing ile birebir, karanlık mod dahil */
 :root {
-  --gold: #B8893A;
-  --gold-dark: #8E6A2C;
-  --gold-soft: color-mix(in srgb, #B8893A 12%, #FAF7F0);
-  --bg: #FAF7F0;
-  --surface: #FFFDF7;
-  --ink: #1a1714;
-  --muted: #6b665d;
-  --hairline: rgba(26,23,20,0.10);
-  --hairline-2: rgba(26,23,20,0.06);
-  --green: #1d6b3a;
+  --gold: #C85A3A;
+  --gold-dark: #A8482C;
+  --gold-soft: #F3DCD3;
+  --bg: #F6F4EF;
+  --surface: #FCFBF8;
+  --ink: #1E1D1A;
+  --muted: #98958C;
+  --hairline: rgba(30,23,20,0.10);
+  --hairline-2: rgba(30,23,20,0.06);
+  --green: #1F7A3A;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --gold: #E07A57; --gold-dark: #C85A3A; --gold-soft: #4A2A20;
+  --bg: #1B1A17; --surface: #232220; --ink: #F6F4EF; --muted: #A9A69C;
+  --hairline: rgba(246,244,239,0.12); --hairline-2: rgba(246,244,239,0.07); --green: #6FC48A;
+} }
+:root[data-theme="dark"] {
+  --gold: #E07A57; --gold-dark: #C85A3A; --gold-soft: #4A2A20;
+  --bg: #1B1A17; --surface: #232220; --ink: #F6F4EF; --muted: #A9A69C;
+  --hairline: rgba(246,244,239,0.12); --hairline-2: rgba(246,244,239,0.07); --green: #6FC48A;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
@@ -464,30 +475,42 @@ footer.foot {
   color: rgba(250,247,240,0.5);
   text-align: center;
 }
+
+/* --- Ortak çerçeve: marka işareti + wordmark. Landing ile aynı işaret ve alt metin. --- */
+.rc-mark { width: 16px; height: 23px; flex: none; color: var(--gold); }
+.rc-legal__brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
+.rc-legal__brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.rc-legal__brand-text b { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.rc-legal__brand-text small { font-size: 12px; color: var(--muted); letter-spacing: 0; }
+.rc-legal__nav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+.rc-legal__foot-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.rc-legal__foot-brand > span { display: flex; flex-direction: column; line-height: 1.2; font-weight: 700; }
+.rc-legal__foot-brand small { font-weight: 400; font-size: 12px; color: var(--muted); }
+.rc-legal__foot-copy { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.rc-legal__foot-copy a { color: var(--muted); text-decoration: underline; }
+@media (max-width: 420px) {
+  .rc-legal__top { flex-wrap: wrap; gap: 10px 12px; }
+  .rc-legal__brand { flex: 1 0 100%; }
+  .rc-legal__brand-text small { font-size: 11px; }
+  .rc-legal__nav { flex: 1 0 100%; gap: 14px; }
+}
+
+.rc-legal__top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid var(--hairline);max-width:1040px;margin:0 auto;padding-inline:20px}
+.rc-legal__nav{display:flex;gap:16px;font-size:13px;font-weight:500}
+.rc-legal__nav a{color:var(--muted)}
+.rc-legal__foot{max-width:1040px;margin:40px auto 0;padding:24px 20px 40px;border-top:1px solid var(--hairline);font-size:13px}
+.rc-legal__foot-links{display:flex;gap:16px;flex-wrap:wrap}
+.rc-legal__foot-links a{color:var(--muted)}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://recla.app/#kurum","name":"Recla","legalName":"PCS Yazılım Organizasyon Limited Şirketi","url":"https://recla.app/","logo":"https://recla.app/icon.svg","image":"https://recla.app/public/og-cover.png","email":"hello@recla.app","telephone":"+90 535 207 26 06","sameAs":["https://www.instagram.com/recla.app/","https://www.linkedin.com/company/pcssoft/"],"address":{"@type":"PostalAddress","streetAddress":"Halkalı Merkez Mah. Halkalı Cad. No: 281/24 İç Kapı No: 53","addressLocality":"Küçükçekmece","addressRegion":"İstanbul","postalCode":"34303","addressCountry":"TR"},"contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"hello@recla.app","telephone":"+90 535 207 26 06","availableLanguage":["tr","en"]}]},{"@type":"WebPage","@id":"https://recla.app/satin-al#sayfa","url":"https://recla.app/satin-al","name":"Planlar ve fiyatlar · 14 gün ücretsiz dene · Recla","description":"Türk B2B KOBİ'si için müşteri bulma, ulaşma ve takip robotu. Reader Claud lead bulur, mesajı yazar, sen onaylarsın. Planlar, fiyatlar ve sık sorulanlar burada.","inLanguage":"tr","isPartOf":{"@id":"https://recla.app/#site"},"about":{"@id":"https://recla.app/#kurum"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://recla.app/#kurum","name":"Recla","legalName":"PCS Yazılım Organizasyon Limited Şirketi","url":"https://recla.app/","logo":"https://recla.app/icon.svg","image":"https://recla.app/public/og-cover.png","email":"hello@recla.app","telephone":"+90 535 207 26 06","sameAs":["https://www.instagram.com/recla.app/","https://www.linkedin.com/company/pcssoft/"],"address":{"@type":"PostalAddress","streetAddress":"Halkalı Merkez Mah. Halkalı Cad. No: 281/24 İç Kapı No: 53","addressLocality":"Küçükçekmece","addressRegion":"İstanbul","postalCode":"34303","addressCountry":"TR"},"contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"hello@recla.app","telephone":"+90 535 207 26 06","availableLanguage":["tr","en"]}]},{"@type":"WebPage","@id":"https://recla.app/satin-al#sayfa","url":"https://recla.app/satin-al","name":"Planlar ve fiyatlar · 14 gün ücretsiz dene · Recla","description":"Türk B2B KOBİ'si için müşteri bulma, ulaşma ve takip robotu. Reader Claude lead bulur, mesajı yazar, sen onaylarsın. Planlar, fiyatlar ve sık sorulanlar burada.","inLanguage":"tr","isPartOf":{"@id":"https://recla.app/#site"},"about":{"@id":"https://recla.app/#kurum"}}]}</script>
 </head>
 <body>
 
-<header class="top">
-  <div class="top-inner">
-    <a class="brand" href="/">
-      <img src="/icon.svg" alt="Recla">
-      Re<b>cla</b>
-    </a>
-    <nav class="top-nav">
-      <a href="/hakkimizda">Hakkımızda</a>
-      <a href="#plan">Plan</a>
-      <a href="#sss">SSS</a>
-      <a href="/iletisim">İletişim</a>
-    </nav>
-    <a class="top-cta" href="/">14 gün ücretsiz dene</a>
-  </div>
-</header>
+<header class="rc-legal__top"><a class="rc-legal__brand" href="/"><svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg><span class="rc-legal__brand-text"><b>Recla</b><small>Strategic Marketing · Reader Claude</small></span></a><nav class="rc-legal__nav"><a href="/">Ana sayfa</a><a href="/hakkimizda">Hakkımızda</a><a href="/satin-al" aria-current="page">Plan</a><a href="/iletisim">İletişim</a></nav></header>
 
 <section class="hero">
   <h1>Müşterini bul, ulaş, kapat — <b>bir robot</b> yapsın.</h1>
-  <p>Yazılım satın almıyorsunuz, işletmenize özel çalışan bir B2B satış sistemi kuruyorsunuz. Reader Claud her gün 30-1000 müşteri adayını arar, kişiselleştirilmiş mesaj yazar, mail/WhatsApp/Instagram'dan ulaşır. Sen sadece onaylarsın.</p>
+  <p>Yazılım satın almıyorsunuz, işletmenize özel çalışan bir B2B satış sistemi kuruyorsunuz. Reader Claude her gün 30-1000 müşteri adayını arar, kişiselleştirilmiş mesaj yazar, mail/WhatsApp/Instagram'dan ulaşır. Sen sadece onaylarsın.</p>
 
   <a class="hero-cta" href="/">
     14 gün ücretsiz dene
@@ -498,10 +521,10 @@ footer.foot {
   <div class="hero-demo">
     <div class="hero-demo-chat">
       <div class="hero-demo-msg usr">İstanbul Maslak'ta 50 plaza şirketi bul, catering teklif edeceğim.</div>
-      <div class="hero-demo-msg bot"><b>Reader Claud</b> 🔍 Google Places ile 50 plaza firması tarandı. 12 Karar Verici (Operations Manager/Owner) tespit edildi. Reach kademen 'New' (30/gün).</div>
-      <div class="hero-demo-msg bot"><b>Reader Claud</b> ✏️ Kişiselleştirilmiş 30 mail draftı hazır. <b>Onay kuyruğunda</b> seni bekliyor.</div>
+      <div class="hero-demo-msg bot"><b>Reader Claude</b> 🔍 Google Places ile 50 plaza firması tarandı. 12 Karar Verici (Operations Manager/Owner) tespit edildi. Reach kademen 'New' (30/gün).</div>
+      <div class="hero-demo-msg bot"><b>Reader Claude</b> ✏️ Kişiselleştirilmiş 30 mail draftı hazır. <b>Onay kuyruğunda</b> seni bekliyor.</div>
       <div class="hero-demo-msg usr">/onay</div>
-      <div class="hero-demo-msg bot"><b>Reader Claud</b> 📤 30 mail gönderildi. Cevap geldiğinde haber veririm.</div>
+      <div class="hero-demo-msg bot"><b>Reader Claude</b> 📤 30 mail gönderildi. Cevap geldiğinde haber veririm.</div>
     </div>
   </div>
 </section>
@@ -524,7 +547,7 @@ footer.foot {
     <div class="niye-card">
       <div class="niye-card-icon">📱</div>
       <h3>Mobil-first PWA</h3>
-      <p>Telefondan yatakta yönet. WhatsApp'tan komut at, Reader Claud cevap verir. Her yerden Recla.</p>
+      <p>Telefondan yatakta yönet. WhatsApp'tan komut at, Reader Claude cevap verir. Her yerden Recla.</p>
     </div>
     <div class="niye-card">
       <div class="niye-card-icon">✓</div>
@@ -553,22 +576,22 @@ footer.foot {
       <div class="akis-step">
         <div class="akis-step-num">1</div>
         <h3>Kayıt + iş tanımı</h3>
-        <p>30 saniye. Tek satır iş tanımı yaz — Reader Claud anlar.</p>
+        <p>30 saniye. Tek satır iş tanımı yaz — Reader Claude anlar.</p>
       </div>
       <div class="akis-step">
         <div class="akis-step-num">2</div>
         <h3>Kanal bağla</h3>
-        <p>Mail (Resend), WhatsApp (Meta Cloud), Instagram (Meta Graph). Reader Claud sırayla rehberlik eder.</p>
+        <p>Mail (Resend), WhatsApp (Meta Cloud), Instagram (Meta Graph). Reader Claude sırayla rehberlik eder.</p>
       </div>
       <div class="akis-step">
         <div class="akis-step-num">3</div>
         <h3>Lead arama</h3>
-        <p>"İstanbul kuaförler" gibi yaz. Reader Claud bulur, skorlar, mesaj draftları yazar.</p>
+        <p>"İstanbul kuaförler" gibi yaz. Reader Claude bulur, skorlar, mesaj draftları yazar.</p>
       </div>
       <div class="akis-step">
         <div class="akis-step-num">4</div>
         <h3>Onay + gönderim</h3>
-        <p>Onay Kuyruğunda tek bakışla incele, onayla. Mesajlar gider. Cevaplar geri gelince Reader Claud cevap önerir.</p>
+        <p>Onay Kuyruğunda tek bakışla incele, onayla. Mesajlar gider. Cevaplar geri gelince Reader Claude cevap önerir.</p>
       </div>
     </div>
   </div>
@@ -585,7 +608,7 @@ footer.foot {
       <div class="plan-desc">Money Loves Speed — eylemle doğrula, ilk satış sonrası büyüt.</div>
       <ul class="plan-features">
         <li>Gmail OAuth bağla (kendi Sent klasöründe)</li>
-        <li>Reader Claud sınırsız sohbet</li>
+        <li>Reader Claude sınırsız sohbet</li>
         <li>Google Places lead arama (BYO key)</li>
         <li>Hunter Free 50 mail/ay (BYO key)</li>
         <li>30 mail/gün Reach kademe</li>
@@ -608,7 +631,7 @@ footer.foot {
         <li>100 mail/gün Reach kademe</li>
         <li>3 sistem (multi-niş)</li>
         <li>Resend bağlama (kendi domain)</li>
-        <li>Onay Kuyruğu + Reader Claud auto-pilot</li>
+        <li>Onay Kuyruğu + Reader Claude auto-pilot</li>
       </ul>
       <a class="plan-cta" href="/">Pro'ya başla</a>
     </div>
@@ -639,7 +662,7 @@ footer.foot {
 
     <details>
       <summary>Recla nedir, neye yarar?</summary>
-      <div class="sss-body">B2B satış işinin "müşteri bulma + ulaşma + takip" katmanını otomatize eder. Reader Claud (Recla Core 47 ders mantığı, Gemini Free + Anthropic fallback) lead bulur, mesaj yazar, sen onaylar, mail/WhatsApp/Instagram'dan gider. Cevaplar Recla'da toplanır.</div>
+      <div class="sss-body">B2B satış işinin "müşteri bulma + ulaşma + takip" katmanını otomatize eder. Reader Claude (Recla Core 47 ders mantığı, Gemini Free + Anthropic fallback) lead bulur, mesaj yazar, sen onaylar, mail/WhatsApp/Instagram'dan gider. Cevaplar Recla'da toplanır.</div>
     </details>
 
     <details>
@@ -654,12 +677,12 @@ footer.foot {
 
     <details>
       <summary>Müşteri ararken Google Places dışındaki kaynakları da kullanabilir miyim?</summary>
-      <div class="sss-body">Evet. Recla yerleşik olarak Google Places API'yi kullanıp 20'li hatasız gruplarla arama yapabildiği gibi; Reader Claud'a talimat vererek Microsoft Copilot / Bing altyapısını kullanarak da internetten lead toplayabilirsiniz. Çıktıları e-tablolara aktarırken sütun sırasını korumaya dikkat edin ve telefon numaralarının bozulmaması için Recla'nın yerleşik "Phone Formula Aikido" (başlarına ' kesme işareti ekleme) özelliğinden faydalanın.</div>
+      <div class="sss-body">Evet. Recla yerleşik olarak Google Places API'yi kullanıp 20'li hatasız gruplarla arama yapabildiği gibi; Reader Claude'a talimat vererek Microsoft Copilot / Bing altyapısını kullanarak da internetten lead toplayabilirsiniz. Çıktıları e-tablolara aktarırken sütun sırasını korumaya dikkat edin ve telefon numaralarının bozulmaması için Recla'nın yerleşik "Phone Formula Aikido" (başlarına ' kesme işareti ekleme) özelliğinden faydalanın.</div>
     </details>
 
     <details>
-      <summary>Reader Claud nedir? Neden Claude?</summary>
-      <div class="sss-body">Reader Claud, Recla'nın beynidir. Anthropic'in Claude Opus 4.7 modeline + sabit yapılandırma (Adaptive Thinking + Max Effort + Plan Mode + Web Search + Deep Research + Claude Code) bağlanır. Ancak Recla'nın temel felsefesi "Model Bağımsızlığı" (Model Agnosticism) üzerine kuruludur; asıl olan belirli bir yapay zeka modeli değil, arkasındaki hatasız ve sonuç odaklı B2B satış sisteminin işleyiş mantığıdır. Teknolojiler geliştikçe Recla arka planda en güncel ve en karlı modelleri sizin yerinize adapte eder.</div>
+      <summary>Reader Claude nedir? Neden Claude?</summary>
+      <div class="sss-body">Reader Claude, Recla'nın beynidir. Anthropic'in Claude modellerine + sabit yapılandırma (Adaptive Thinking + Max Effort + Plan Mode + Web Search + Deep Research + Claude Code) bağlanır. Ancak Recla'nın temel felsefesi "Model Bağımsızlığı" (Model Agnosticism) üzerine kuruludur; asıl olan belirli bir yapay zeka modeli değil, arkasındaki hatasız ve sonuç odaklı B2B satış sisteminin işleyiş mantığıdır. Teknolojiler geliştikçe Recla arka planda en güncel ve en karlı modelleri sizin yerinize adapte eder.</div>
     </details>
 
     <details>
@@ -693,7 +716,7 @@ footer.foot {
     </details>
 
     <details>
-      <summary>Reader Claud Türkçe konuşur mu?</summary>
+      <summary>Reader Claude Türkçe konuşur mu?</summary>
       <div class="sss-body">Evet, Türkçe natif. Mesaj tonları (samimi, profesyonel, kısa) Türk B2B kültürüne uyumlu. Hedef Türkiye pazarı için optimize.</div>
     </details>
 
@@ -709,42 +732,12 @@ footer.foot {
 
     <details>
       <summary>Destek nasıl alırım?</summary>
-      <div class="sss-body">Recla.app içinde Reader Claud her zaman aktif — çoğu soruyu anında cevaplar. Daha karmaşık konular için <a href="mailto:destek@recla.app">destek@recla.app</a> (4 saat dönüş, mesai). Pro/Business tier öncelikli destek.</div>
+      <div class="sss-body">Recla.app içinde Reader Claude her zaman aktif — çoğu soruyu anında cevaplar. Daha karmaşık konular için <a href="mailto:destek@recla.app">destek@recla.app</a> (4 saat dönüş, mesai). Pro/Business tier öncelikli destek.</div>
     </details>
   </div>
 </section>
 
-<footer class="foot">
-  <div class="foot-inner">
-    <div class="foot-col">
-      <div class="foot-brand">Re<b>cla</b></div>
-      <div class="foot-desc">Türk B2B KOBİ'sinin satış altyapısı. Reader Claud (Claude Opus 4.7) destekli, Türkçe, mobile-first.</div>
-    </div>
-    <div class="foot-col">
-      <h4>Ürün</h4>
-      <a href="/">Ana sayfa</a>
-      <a href="#plan">Plan</a>
-      <a href="#sss">SSS</a>
-      <a href="/satin-al">14 gün dene</a>
-    </div>
-    <div class="foot-col">
-      <h4>Şirket</h4>
-      <a href="/hakkimizda">Hakkımızda</a>
-      <a href="/iletisim">İletişim</a>
-      <a href="mailto:satis@recla.app">Satış</a>
-      <a href="mailto:basin@recla.app">Basın</a>
-    </div>
-    <div class="foot-col">
-      <h4>Yasal</h4>
-      <a href="/kvkk">KVKK</a>
-      <a href="/gizlilik">Gizlilik</a>
-      <a href="/kosullar">Koşullar</a>
-    </div>
-  </div>
-  <div class="foot-copy">
-    © 2026 PCS Yazılım Organizasyon Ltd. Şti. · Halkalı/İstanbul · Türkiye
-  </div>
-</footer>
+<footer class="rc-legal__foot"><div class="rc-legal__foot-brand"><svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg><span>Recla<small>PCS Yazılım Organizasyon Ltd. Şti.</small></span></div><div class="rc-legal__foot-links"><a href="/kvkk">KVKK</a><a href="/gizlilik">Gizlilik</a><a href="/kosullar">Koşullar</a><a href="/iletisim">İletişim</a></div><div class="rc-legal__foot-copy">© 2026 PCS Yazılım Organizasyon Limited Şirketi · <a href="mailto:hello@recla.app">hello@recla.app</a></div></footer>
 
 </body>
 </html>
