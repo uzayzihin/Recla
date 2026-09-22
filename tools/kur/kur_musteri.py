@@ -1015,7 +1015,7 @@ def sayfa_eposta(S, v):
              + '<div class="m-sayilar uc" data-giris="4">' + "".join(
                  '<div class="m-sayi%s"><b>%s</b><span>%s cevabında Supervise</span></div>' % (" sifir" if not a else "", oran(a, b), ad_)
                  for ad_, a, b in ust_kutu)
-             + (('<div class="m-sayi bulundu"><b>%s</b><span>sayfanız ChatGPT\'nin okuduğu sonuçlarda; cevaba seçilmedi</span></div>'
+             + (('<div class="m-sayi bulundu"><b>%s</b><span>sayfanız ChatGPT\'de bulundu, seçilmedi</span></div>'
                  % N(sum(x for _, x in havuz))) if havuz_kutu else "")
              + "</div></section>")
     g.append('<section class="bolum"><article class="m-mektup acil" aria-label="Görüşme özeti">'
