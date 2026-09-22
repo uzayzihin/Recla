@@ -373,11 +373,11 @@ P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Üstteki iki rol",
   '<div class="rol"><h3>Reader Claude</h3><p>' + m.s(
      "Dersi okur ve kart çıkarır. O kartlardan çalışan sistem yazan da odur; robotların bildiği her şey onun elinden geçti.",
      "It reads the lessons and turns them into cards. It is also the one that turns those cards into working systems, so everything the robots know passed through its hands.") + "</p>" + k("01M080C5", "lX9YlG3M")
-  + '<p class="kayit-bag"><a href="/robots/site/log">' + m.s("Sitenin yapım kaydı: %d koşu" % __import__("kur_ortak").kosu_sayisi("site"), "The site's build record: %d runs" % __import__("kur_ortak").kosu_sayisi("site")) + "</a></p>" + "</div>"
+  + '<p class="kayit-bag"><a href="/robots/site/log">' + m.s("%s: %d koşu" % (__import__("kur_ortak").KAYIT_BASLIK["site"][0], __import__("kur_ortak").kosu_sayisi("site")), "%s: %d runs" % (__import__("kur_ortak").KAYIT_BASLIK["site"][1], __import__("kur_ortak").kosu_sayisi("site"))) + "</a></p>" + "</div>"
   '<div class="rol"><h3>' + m.s("Şef", "The conductor") + "</h3><p>" + m.s(
      "İşi tek sonuçlu görevlere böler. Hangi robotun hangi dosyayı tuttuğunu bilir ve çıkan işi ayrı bir denetçiye kontrol ettirir. Hiçbir iş kendi kendini onaylamaz.",
      "It splits work into single-outcome tasks. It knows which robot holds which file, and it has a separate auditor check the result. No work certifies itself.") + "</p>" + k("01M0YYWE", "a0GjG6td", "ormd8kWA")
-  + '<p class="kayit-bag"><a href="/robots/organizasyon/log">' + m.s("Denetçinin kaydı: %d hüküm" % __import__("kur_kosu").veri()["toplam"], "The auditor's record: %d verdicts" % __import__("kur_kosu").veri()["toplam"]) + "</a></p>" + "</div>"
+  + '<p class="kayit-bag"><a href="/robots/organizasyon/log">' + m.s("%s: %d hüküm" % (__import__("kur_ortak").KAYIT_BASLIK["organizasyon"][0], __import__("kur_kosu").veri()["toplam"]), "%s: %d verdicts" % (__import__("kur_ortak").KAYIT_BASLIK["organizasyon"][1], __import__("kur_kosu").veri()["toplam"])) + "</a></p>" + "</div>"
   "</section>")
 
 # run organized

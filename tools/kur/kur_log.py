@@ -38,20 +38,14 @@ GENEL_KELIME = {"kosu", "kisi", "isletme"}
 # F7 öz-denetim 3. tur Y6/Y7: ad iki sözlükte ayrı yazılıydı; İngilizcede /robots "setup robot" derken indiği sayfa
 # "build robot" diyordu. Burada yalnız sayfa başlığı ("…nun kaydı") yerel; kapı aşağıda ikisini karşılaştırır.
 # organizasyon ve site kadroda sayılmaz (plan v9.1 §5 "üst rol"; /robots "Üç robot, iki üst rol": Şef ve Reader Claude).
-_KAYIT_BASLIK = {
-  "organizasyon":  ("Denetçinin kaydı", "The auditor's record"),
-  "site":          ("Sitenin yapım kaydı", "The site's build record"),
-  "satis":         ("Satış robotunun kaydı", "The sales robot's record"),
-  "kurulum":       ("Kurulum robotunun kaydı", "The setup robot's record"),
-  "musteri-bulma": ("Müşteri bulma robotunun kaydı", "The customer-finding robot's record"),
-}
-_ilk_buyuk = lambda s: s[:1].upper() + s[1:]
-AD = {d: (_ilk_buyuk(O.KAYIT_AD[d][0]), _ilk_buyuk(O.KAYIT_AD[d][1])) + _KAYIT_BASLIK[d] for d in _KAYIT_BASLIK}
-# KAPI (Y7): başlıktaki robot adı kısa adla aynı kökü taşımalı (kadro robotu için); tutmazsa sayfa basılmaz.
+AD = {d: O.KAYIT_AD[d][:2] + O.KAYIT_BASLIK[d] for d in O.KAYIT_BASLIK}
+# KAPI (Y7): kadro robotunun sayfa başlığı kısa adıyla başlamalı ("satış robotu" → "Satış robotunun kaydı"); üst rolün
+# başlığı rolün kendi adını taşımaz, o yüzden onlar /robots kartındaki bağlantıyla aynı KAYIT_BASLIK dizgesinden basılır.
+# assert değil: `python3 -O` kapıyı düşürmesin (öz-denetim 4. tur C3/C4).
 for _d, (_tr, _en, _btr, _ben) in AD.items():
     if not O.KAYIT_AD[_d][2]:
-        assert _btr.lower().startswith(_tr.lower()[:-1]) and _tr.lower().split()[-1][:-1] in _btr.lower(), "ad ↔ başlık (TR) tutmuyor: %s" % _d
-        assert _en.lower() in _ben.lower().replace("'s", ""), "ad ↔ başlık (EN) tutmuyor: %s" % _d
+        if not O.tr_kucuk(_btr).startswith(O.tr_kucuk(_tr)[:-1]) or _en.lower() not in _ben.lower():
+            raise SystemExit("kur_log: ad ↔ başlık tutmuyor: %s (%r ↔ %r · %r ↔ %r). BASILMADI" % (_d, _tr, _btr, _en, _ben))
 
 # ——— Sabit sözlükler (YAPI kapısı bunlara bakar) ————————————————————————————————————————————
 HUKUM_ETIKET = {                               # anahtar → (TR, EN, css sınıfı)
@@ -97,7 +91,7 @@ GERCEK_KARNE = ("gerçek görüşme karnesi; puanları yayın onayı bekliyor", 
 # kurulum
 GEO = ("yapay zekâ aramalarında görünürlük teşhisi", "visibility check in AI search")
 GEO_KENDI = ("Recla'nın kendi sitesi", "Recla's own site")
-GEO_MUSTERI = ("bir danışmanlık müşterisi · anonim vaka", "a consultancy client · anonymised case")
+GEO_MUSTERI = ("bir danışmanlık müşterisi · anonim vaka", "a consultancy client · anonymised case (page in Turkish)")   # C5: İngilizceden Türkçe sayfaya uyarısız düşülmesin
 
 # musteri-bulma
 MB_TUR = ("müşteri adayı arama koşusu", "prospect search run")
@@ -626,7 +620,7 @@ def sayfa(ad, v):
     esc = lambda x: html.escape(x, quote=True)
     iz = ('<nav class="iz" aria-label="' + esc("Konum") + '"><a href="/">recla.app</a><span aria-hidden="true">›</span>'
           '<a href="/robots">' + S("robotlar", "robots") + '</a><span aria-hidden="true">›</span>'
-          "<span>" + S(*((AD[ad][0], AD[ad][1]) if AD[ad][0].startswith(("Reader", "Şef")) else (AD[ad][0].lower(), AD[ad][1].lower()))) + '</span><span aria-hidden="true">›</span>'
+          "<span>" + S(AD[ad][0], AD[ad][1]) + '</span><span aria-hidden="true">›</span>'
           '<span aria-current="page">' + S("kayıt", "record") + "</span></nav>")
     govde = ('<section class="bolum log-bas"><h1>' + S(*h1) + "</h1>"
              '<p class="duz">' + ne + "</p>"

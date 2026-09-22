@@ -45,7 +45,9 @@ RECLA_HEDEF=/bir/yol python3 tools/kur/bas.py
 | Canlı kat | `kur_ortak.canli_kat()` | şemanın rol skill toplamı diskteki kurulu sisteme eşit |
 | Log beyaz liste | `kur_log.py` | yol, sha, dal, model/araç adı, dizin adı, slug, işletme/kişi adı basılacaksa durur |
 | Vaka maskesi + izin | `kur_vaka.py` | maskelenen ad sayfada/adreste 0; adlı sürüm yalnız `<ad>.izin.json` + md'de "yazılı, alındı" |
-| Ölü CSS | `kur_ortak.css_ayikla()` (`/robots`) | gövdede geçmeyen sınıfın kuralı basılmaz; kalan ölü sınıf 0 |
+| Ölü CSS | `kur_ortak.sayfa_ayikla()` (her sayfa) | gövdede ve betiğin sınıf bağlamında (`class="…"`, `classList`, `className`) geçmeyen sınıfın kuralı basılmaz; kalan ölü sınıf 0 |
+| Rol adı ↔ başlık | `kur_log.py` (modül başı) | günlük kısa adı ve başlığı `kur_ortak.KAYIT_AD` / `KAYIT_BASLIK`'tan; kadro robotunun başlığı kısa adıyla başlamazsa durur (`-O` ile düşmez) |
+| Tek koşu tanımı | `kur_ortak.kosu_sayisi()` | kayıtlı koşu, şema düğümü ve rol dökümü aynı fonksiyonu toplar |
 | Kurulu ↔ disk | `kur_r.py` | sayfada "kurulu" denen her skill diskte olmalı, sayıları eşit olmalı |
 | Yer tutucu | `kur_r.py` | `@@` kalmamalı |
 

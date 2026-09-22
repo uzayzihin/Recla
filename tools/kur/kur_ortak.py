@@ -335,7 +335,7 @@ def kosu_seridi(m, bolum=True):
         "These lines are the verdicts of Recla's own auditor; a separate auditor wrote them, not the robot that did the work. The ones that did not pass are here too. Client results are still zero; these records are proxy evidence.")
       + " " + k("ormd8kWA", "XJUqWH34", "UlyZHxIs") + "</p>"
       # b5 · şerit yapım günlüğüne bağlanır: görünen 6 satır kapatılmamış boşluk, kalanı tık (fsOHWDD4)
-      + '<p class="kayit-bag"><a href="/robots/organizasyon/log">' + S("Denetçinin tüm kaydı: %d hüküm" % v["toplam"], "The auditor's full log: %d verdicts" % v["toplam"]) + "</a></p></div>")
+      + '<p class="kayit-bag"><a href="/robots/organizasyon/log">' + S("%s: %d hüküm" % (KAYIT_BASLIK["organizasyon"][0], v["toplam"]), "%s: %d verdicts" % (KAYIT_BASLIK["organizasyon"][1], v["toplam"])) + "</a></p></div>")
     if not bolum:
         return ic, v
     return ('<section class="bolum"><h2 class="gozetim">'
@@ -744,6 +744,17 @@ def sayfa_ayikla(doc, ad="sayfa"):
 KAYIT_AD = {"satis": ("satış robotu", "sales robot", False), "organizasyon": ("Şef · denetçi", "Conductor · auditor", True),
             "kurulum": ("kurulum robotu", "setup robot", False), "site": ("Reader Claude · site", "Reader Claude · site", True),
             "musteri-bulma": ("müşteri bulma robotu", "customer-finding robot", False)}
+# Kayıt sayfasının BAŞLIĞI da tek kaynakta (öz-denetim 4. tur Y7/C1): günlük h1'i, /robots ve / bağlantıları buradan.
+KAYIT_BASLIK = {
+  "organizasyon":  ("Denetçinin kaydı", "The auditor's record"),
+  "site":          ("Sitenin yapım kaydı", "The site's build record"),
+  "satis":         ("Satış robotunun kaydı", "The sales robot's record"),
+  "kurulum":       ("Kurulum robotunun kaydı", "The setup robot's record"),
+  "musteri-bulma": ("Müşteri bulma robotunun kaydı", "The customer-finding robot's record"),
+}
+def tr_kucuk(s):
+    """Türkçe güvenli küçük harf (CLAUDE.md §2: ASCII kasa kuralı Türkçede İ/I'yı bozar)."""
+    return s.replace("İ", "i").replace("I", "ı").lower()
 def rol_kosu_satiri(m, rol):
     dizinler = dict((r, d) for r, d, _ in ROL)[rol]
     parca_tr, parca_en, top = [], [], 0
