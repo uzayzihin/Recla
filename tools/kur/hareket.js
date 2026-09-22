@@ -25,7 +25,10 @@
     b.setAttribute("data-acildi","1");
     if(R||!("requestAnimationFrame" in window)) return;
     var hedef=parseInt(String(b.textContent).replace(/\D/g,""),10);
-    if(!(hedef>0)) return;
+    /* Küçük sayı sayılmaz: "0 robot" ya da "1 kurulu sistem" ara değeri, hemen üstündeki yeşil
+       "ölçüldü" rozetinin altında YANLIŞ bilgi olur (XJUqWH34). Eşik 50: 511 ve 175 sayılır,
+       13 · 3 · 0 doğrudan basılı kalır. (Ölçüldü: öz-denetim 3. tur, D4.) */
+    if(!(hedef>=50)) return;
     /* CLS 0 şartı: kutu ÖLÇÜSÜ değişmemeli. Blok öğede metin değişimi kutuyu değiştirmez, dokunma.
        Satır içi öğede genişlik metinle değişir → yalnız orada genişlik rezerve edilir.
        (Ölçüldü: display'i koşulsuz inline-block yapmak /robots sayaçlarında CLS 0,062 üretti.) */

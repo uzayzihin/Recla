@@ -19,7 +19,7 @@ KUR = pathlib.Path(__file__).resolve().parent
 if len(sys.argv) < 2:
     raise SystemExit("kullanım: python3 kur_r.py <cikti/robots.html>")
 CIKTI = pathlib.Path(sys.argv[1])
-CSS = (KUR / "ortak.css").read_text(encoding="utf-8").replace("opacity:.001", "opacity:.4")
+CSS = (KUR / "ortak.css").read_text(encoding="utf-8")   # sessiz değiştirme yok: kaynak CSS basılan CSS'tir
 KIMJS = (KUR / "kimlikler3.js").read_text(encoding="utf-8")
 # Ölçülmüş ders adları (22 Eyl 2026, F6 Adım 0): `Bilinc/kartlar/<alan>/<kimlik>.md` ilk satırından okundu
 # (`scratchpad/kimlik_adlari.py`), uydurulmadı. Yalnız KIMLIK_JSON'da OLMAYAN kimlikler; var olan küratörlü adlar korunur.

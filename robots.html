@@ -121,9 +121,6 @@ html.js .acil.goruldu{opacity:1;transform:none;transition:opacity .6s ease-out,t
 .sema .hat{fill:none;stroke:var(--vurgu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
 .sema .dugum{fill:var(--kart);stroke:var(--murekkep);stroke-width:1.5}
 .sema .dugum.robot{stroke:var(--vurgu)}
-.sema .okucu{fill:var(--vurgu)}
-/* Ok ucu, çizgi çizilmeden görünmesin (çizgiyi dasharray gizler, işaretçiyi gizlemez) */
-html.js .sema:not(.cizildi) .hat{marker-end:none}
 .sema-alt{font-size:13.5px;line-height:1.5;color:var(--soluk);margin:8px auto 0;max-width:360px;text-align:left}
 html.js .sema:not(.cizildi) .hat{stroke-dashoffset:1}
 html.js .sema.cizildi .hat{transition:stroke-dashoffset .8s ease-out;transition-delay:calc(var(--i,0)*90ms)}
@@ -167,7 +164,7 @@ html.js .sema.cizildi .hat{transition:stroke-dashoffset .8s ease-out;transition-
    gölge yalnız üstüne gelince. */
 .dil{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:20;display:flex;background:var(--kart);border-radius:99px;border:1px solid var(--cizgi);padding:2px;transition:box-shadow .18s}
 .dil:hover,.dil:focus-within{box-shadow:var(--golge)}
-.dil button{border:0;background:transparent;color:var(--soluk);font:600 12px/1 var(--sans);padding:8px 11px;border-radius:99px;cursor:pointer;min-height:32px}
+.dil button{border:0;background:transparent;color:var(--soluk);font:600 12px/1 var(--sans);padding:8px 13px;border-radius:99px;cursor:pointer;min-height:44px;min-width:44px}
 .dil button[aria-pressed="true"]{background:var(--pill);color:var(--pill-yazi)}
 .dil button:focus-visible{outline:2px solid var(--vurgu)}
 
@@ -312,7 +309,10 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
     b.setAttribute("data-acildi","1");
     if(R||!("requestAnimationFrame" in window)) return;
     var hedef=parseInt(String(b.textContent).replace(/\D/g,""),10);
-    if(!(hedef>0)) return;
+    /* Küçük sayı sayılmaz: "0 robot" ya da "1 kurulu sistem" ara değeri, hemen üstündeki yeşil
+       "ölçüldü" rozetinin altında YANLIŞ bilgi olur (XJUqWH34). Eşik 50: 511 ve 175 sayılır,
+       13 · 3 · 0 doğrudan basılı kalır. (Ölçüldü: öz-denetim 3. tur, D4.) */
+    if(!(hedef>=50)) return;
     /* CLS 0 şartı: kutu ÖLÇÜSÜ değişmemeli. Blok öğede metin değişimi kutuyu değiştirmez, dokunma.
        Satır içi öğede genişlik metinle değişir → yalnız orada genişlik rezerve edilir.
        (Ölçüldü: display'i koşulsuz inline-block yapmak /robots sayaçlarında CLS 0,062 üretti.) */

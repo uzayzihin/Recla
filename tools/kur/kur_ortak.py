@@ -7,7 +7,7 @@ import os as _os
 # değişkeniyle verilir; varsayılan kullanıcının çalışma kökü. Okunamazsa olcum()
 # OlcumDurdu fırlatır ve sayfa BASILMAZ (uydurma sayı yerine sessizlik).
 _OLCUM_KOK=pathlib.Path(_os.environ.get("RECLA_OLCUM_KOK", pathlib.Path.home()/"Documents"/"$"))
-CSS=(BASE/"ortak.css").read_text(encoding="utf-8").replace("opacity:.001","opacity:.4")
+CSS=(BASE/"ortak.css").read_text(encoding="utf-8")   # sessiz değiştirme yok: kaynak CSS basılan CSS'tir
 KIM=(BASE/"kimlikler3.js").read_text(encoding="utf-8")
 CANLI=(BASE/"canli2.js").read_text(encoding="utf-8")   # @@KART@@ yer tutucusu kuyruk()'ta olcum()'dan doldurulur
 HAREKET=(BASE/"hareket.js").read_text(encoding="utf-8")     # görsel katman Faz 1: giriş · şema · sayaç · reveal
@@ -202,12 +202,17 @@ def sema(m):
                 '<text x="%d" y="%d" class="not" data-i18n="%s">%s</text>'
                 % (KUTU_X + 14, ust(i) + 20, m.ph(tr_ad, en_ad), tr_ad,
                    KUTU_X + 14, ust(i) + 36, m.ph(tr_not, en_not), tr_not))
-    hat = lambda i, d: '<path class="hat" style="--i:%d" pathLength="1" marker-end="url(#rc-ok)" d="%s"/>' % (i, d)
-    ileri = [hat(i, "M180 %d V%d" % (ust(i) + KUTU_Y, ust(i + 1) - 6)) for i in range(4)]
-    geri = [hat(4, "M%d %d H40 V%d H%d" % (KUTU_X, ust(3) + 23, ust(1) + 23, KUTU_X - 6)),
-            hat(5, "M%d %d H320 V%d H%d" % (KUTU_X + KUTU_G, ust(2) + 23, ust(1) + 23, KUTU_X + KUTU_G + 6))]
-    ok = ('<defs><marker id="rc-ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">'
-          '<path class="okucu" d="M0 0 L8 4 L0 8 z"/></marker></defs>')
+    # Ok ucu YOLUN PARÇASI: `marker-end` dash animasyonundan etkilenmiyordu ve çizgiden önce
+    # boyanıyordu (denetçi ölçtü: 48 piksel ok ucu, 0 piksel çizgi). Uç, yolun sonuna çizilen iki
+    # kısa çizgi olarak eklendi; aynı `stroke-dashoffset` ile en son ortaya çıkıyor.
+    OK_ASAGI = " l -4 -6 m 4 6 l 4 -6"
+    OK_SAGA  = " l -6 -4 m 6 4 l -6 4"
+    OK_SOLA  = " l 6 -4 m -6 4 l 6 4"
+    hat = lambda i, d: '<path class="hat" style="--i:%d" pathLength="1" d="%s"/>' % (i, d)
+    ileri = [hat(i, "M180 %d V%d%s" % (ust(i) + KUTU_Y, ust(i + 1) - 4, OK_ASAGI)) for i in range(4)]
+    geri = [hat(4, "M%d %d H40 V%d H%d%s" % (KUTU_X, ust(3) + 23, ust(1) + 23, KUTU_X - 4, OK_SAGA)),
+            hat(5, "M%d %d H320 V%d H%d%s" % (KUTU_X + KUTU_G, ust(2) + 23, ust(1) + 23, KUTU_X + KUTU_G + 4, OK_SOLA))]
+    ok = ""
     return ('<svg class="sema" viewBox="0 0 %d %d" role="img" aria-labelledby="%s" xmlns="http://www.w3.org/2000/svg">'
       % (G, Y, kimlik)
       + '<title id="%s" data-i18n="%s">%s</title>' % (kimlik, m.ph(
