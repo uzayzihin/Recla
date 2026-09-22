@@ -160,13 +160,17 @@ test('handler: bozuk alan 400 + alan bazlı hatalar, n8n çağrılmaz', async ()
   assert.equal(cagrilar.length, 0);
 });
 
-test('handler: bal küpü dolu → 200 dropped, n8n çağrılmaz', async () => {
-  ortamKur(); sahteFetch('ok');
-  const r = yanit();
-  await handler(istek({ body: { ad: 'Bot', telefon: '0535 207 26 06', isletme: 'Bot AŞ', website: 'http://spam' } }), r);
-  assert.equal(r.statusCode, 200);
-  assert.equal(r.js().dropped, true);
-  assert.equal(cagrilar.length, 0);
+test('handler: bal küpü dolu → 200 dropped, n8n çağrılmaz (İKİ ad: website ve web)', async () => {
+  ortamKur();
+  for (const alan of ['website', 'web']) {
+    sahteFetch('ok');
+    const r = yanit();
+    await handler(istek({ body: { ad: 'Bot', telefon: '0535 207 26 06', isletme: 'Bot AŞ', [alan]: 'http://spam' } }), r);
+    assert.equal(r.statusCode, 200, alan);
+    assert.equal(r.js().dropped, true, alan);
+    assert.equal(r.js().success, true, `${alan}: sayfa success bekliyor`);
+    assert.equal(cagrilar.length, 0, alan);
+  }
 });
 
 test('handler: başarılı gönderim — n8n\'e normalize veri + gizli başlık, sayfaya booking_url', async () => {
@@ -174,7 +178,8 @@ test('handler: başarılı gönderim — n8n\'e normalize veri + gizli başlık,
   const r = yanit();
   await handler(istek({ headers: { 'user-agent': 'TestUA', referer: 'https://claude.ai/artifact/x' }, body: { ad: ' Ayşe  Yılmaz ', telefon: '+90 (535) 207 26 06', isletme: 'Yılmaz Kuaför', eposta: 'Ayse@Ornek.com', iys_eposta: true } }), r);
   assert.equal(r.statusCode, 200);
-  assert.deepEqual(r.js(), { ok: true, booking_url: ORTAM.CAL_BOOKING_URL, existed: false, email: { sent: true } });
+  // `ok` ve `success` ikisi de basılır: eski sayfa `ok`e, üreticinin sayfası `success`a bakıyor.
+  assert.deepEqual(r.js(), { ok: true, success: true, booking_url: ORTAM.CAL_BOOKING_URL, existed: false, email: { sent: true } });
   assert.equal(r.headers['cache-control'], 'no-store');
   assert.equal(cagrilar.length, 1);
   assert.equal(cagrilar[0].url, ORTAM.N8N_WEBHOOK_URL);
@@ -187,8 +192,26 @@ test('handler: başarılı gönderim — n8n\'e normalize veri + gizli başlık,
   assert.equal(b.booking_url, ORTAM.CAL_BOOKING_URL);
   assert.equal(b.meta.user_agent, 'TestUA');
   assert.equal(b.meta.referer, 'https://claude.ai/artifact/x');
-  assert.equal(b.meta.page, 'https://recla.app/teshis');
-  assert.ok(!('website' in b), 'bal küpü alanı iletilmez');
+  assert.equal(b.meta.page, 'https://recla.app/', 'kaynak verilmediyse kök varsayılır');
+  assert.equal(b.dil, 'tr', 'dil varsayılanı tr');
+  assert.ok(!('website' in b) && !('web' in b), 'bal küpü alanı iletilmez');
+});
+
+test('handler: üreticinin gövdesi (dil + kaynak + eposta null) olduğu gibi çalışır', async () => {
+  ortamKur(); sahteFetch('ok');
+  const r = yanit();
+  // kur_k.py FORM_JS'in birebir gönderdiği gövde: telefon zaten E.164, eposta null, web boş
+  await handler(istek({ body: {
+    ad: 'Ayşe Yılmaz', telefon: '+905352072606', isletme: 'Yılmaz Kuaför', eposta: null,
+    iys_eposta: false, dil: 'en', web: '', kaynak: 'https://recla.app/',
+  } }), r);
+  assert.equal(r.statusCode, 200);
+  assert.equal(r.js().success, true);
+  const b = cagrilar[0].body;
+  assert.equal(b.eposta, '', 'eposta null → boş dize');
+  assert.equal(b.iys_eposta, false);
+  assert.equal(b.dil, 'en');
+  assert.equal(b.meta.page, 'https://recla.app/');
 });
 
 test('handler: Cal.com bağlantısı tanımsızsa booking_url null (ölü link yok)', async () => {

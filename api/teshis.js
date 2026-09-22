@@ -144,8 +144,12 @@ async function handler(req, res) {
   if (govde === 'buyuk') return yanit(res, 413, { ok: false, reason: 'body' });
   if (govde === 'bozuk') return yanit(res, 400, { ok: false, reason: 'body' });
 
-  // Bal küpü: gizli "website" alanı yalnız botlar doldurur → sessiz kabul, iletilmez.
-  if (metin(govde.website, 10)) return yanit(res, 200, { ok: true, dropped: true });
+  // Bal küpü: gizli alan yalnız botlar doldurur → sessiz kabul, iletilmez.
+  // İKİ AD: eski `teshis.html` `website`, üretici (`kur_k.py` FORM_JS) `web` gönderiyor.
+  // Tek ada bağlamak bal küpünü sessizce ölü bırakıyordu (ölçüldü 22 Eyl, F1).
+  if (metin(govde.website, 10) || metin(govde.web, 10)) {
+    return yanit(res, 200, { ok: true, success: true, dropped: true });
+  }
 
   const ip = ipAl(req);
   if (hizAsildiMi(ip)) return yanit(res, 429, { ok: false, reason: 'rate' });
@@ -164,12 +168,15 @@ async function handler(req, res) {
 
   const yuk = {
     ...d.veri,
+    dil: /^en$/i.test(metin(govde.dil, 5)) ? 'en' : 'tr',   // sayfanın o anki dili (üretici gönderiyor)
     booking_url,
     meta: {
       submitted_at: new Date().toISOString(),
       user_agent: metin(req.headers['user-agent'], 200),
       referer: metin(req.headers.referer, 300),
-      page: 'https://recla.app/teshis',
+      // Formun bulunduğu sayfa. F1'den sonra form kökte (`/`), `/teshis` oraya 308 ile döner;
+      // üretici `kaynak` alanında gerçek adresi gönderiyor, yoksa kök varsayılır.
+      page: metin(govde.kaynak, 300) || 'https://recla.app/',
     },
   };
 
@@ -190,8 +197,12 @@ async function handler(req, res) {
       return yanit(res, 502, { ok: false, reason: 'upstream' });
     }
     console.log('teshis: alındı', { existed: js.existed === true, email_sent: !!(js.email && js.email.sent) });
+    // `ok` ve `success` AYNI anlamda, ikisi de basılır: eski `teshis.html` `ok`e bakıyordu,
+    // üreticinin sayfası (`kur_k.py` FORM_JS) `j.success !== true` ise hata gösteriyor.
+    // Tek ad bırakmak, gönderim başarılıyken ziyaretçiye "Gönderilemedi" yazdırıyordu.
     return yanit(res, 200, {
       ok: true,
+      success: true,
       booking_url,
       existed: js.existed === true,
       email: { sent: !!(js.email && js.email.sent) },

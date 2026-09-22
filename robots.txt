@@ -11,4 +11,10 @@ Disallow: /ret/
 # Sunucu uçları (teşhis formu arka kapısı) — sayfa değil, indekslenmemeli.
 Disallow: /api/
 
+# Yatırımcı sayfası: adı bilinen kurumsal okuyucular için özel bağlantı, indekslenmez.
+Disallow: /yatirimci
+
+# Uygulama girişli ürün yüzeyi; arama sonuçlarında işi yok.
+Disallow: /app/
+
 Sitemap: https://recla.app/sitemap.xml
