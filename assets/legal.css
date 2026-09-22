@@ -208,4 +208,6 @@ footer.rc-legal__foot {
   .rc-legal__brand { flex: 1 0 100%; }
   .rc-legal__brand-text small { font-size: 11px; }
   .rc-legal__nav { flex: 1 0 100%; gap: 14px; }
+  main table { table-layout: fixed; font-size: 12.5px; }
+  main th, main td { padding: 8px 6px; overflow-wrap: anywhere; word-break: break-word; }
 }

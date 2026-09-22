@@ -169,6 +169,12 @@ details.tik th{color:var(--soluk);font-weight:500;font-size:12.5px;letter-spacin
 .kapanis p{font-family:var(--serif);font-size:19px;line-height:1.4;font-weight:600}
 .kapanis .eylem{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
 a.tel{color:var(--murekkep);font-weight:600;white-space:nowrap}
+/* 375'te tablolar içerik kutusundan taşıyordu (min-content > kutu). Dolgu ve yazı küçülür,
+   uzun kelimeler bölünür; tablo kutuya sığar. Ölçüldü: yatırımcı 2 tablo, 52 öğe taşıyordu. */
+@media (max-width:420px){
+  table{table-layout:fixed;width:100%;font-size:12.5px}
+  th,td{padding:8px 6px;overflow-wrap:anywhere;word-break:break-word}
+}
 .konum{margin-top:26px;padding:16px 18px;background:var(--vurgu-acik);border-radius:22px;display:grid;gap:8px}
 .konum .satir{font-family:var(--serif);font-size:clamp(16px,4.1vw,18.5px);line-height:1.4;font-weight:600;text-wrap:balance}
 .konum .satir span.ayrac{color:var(--vurgu);padding:0 2px}
