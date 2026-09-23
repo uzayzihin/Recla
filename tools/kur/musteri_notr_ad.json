@@ -1,0 +1,155 @@
+{
+  "_not": "Müşteri portalı çip balonunun NÖTR KONU ADI (şef kararı 23 Eyl: balon kaynağın satış tekniği başlığını okura uygulanmış gibi göstermez; dayanak oriy7qVC 'Salesman markers · Pushing for the sale (too early)' ve SJ9l98kf 'paper trail': kimlik çipi kalır). Her ad, 'kart' alanındaki kartın NE ÖĞRETİYOR bölümünden türetildi; 'dayanak' o bölümde BİREBİR geçen parça(lar)dır ('…' parçaları ayırır; yıldız, ters tırnak ve boşluk biçimi katlanır). Kapı (kur_musteri.py notr_ad): dayanak bölümde birebir değilse, adın 4+ harfli her sözcüğünün ilk 4 harfi dayanakta bir sözcük başı olarak geçmiyorsa, adda teknik kalıbı / kaynak başlığından iki sözcük / tamamı büyük harf başlık / L<n> varsa, kart yolu diskteki kartla aynı değilse basım DURUR. Kartı olmayan kimlik [ARAŞTIRILMADI]: çipi gövdeye basılmaz. 16. tur (yerleşim kapısı, kur_musteri.py yerlesim_hatalari): ad dayanaktan türemek yetmez, çipin bindiği cümleyi de açıklamalı. Her kimliğin cümle türü IZ_TUR'da; türün Türkçe gövdesi adda ve bağlı cümlede, İngilizce sözcüğü balonun sözünde geçmezse basım DURUR; her çip yerleşimi YERLESIM tablosunda satır satır yazılı. 17. tur: künye de bağlı cümlesinden ölçülür; kartla çelişen cümle parçası ve bağlı cümlede karşılıksız ad konusu kur_musteri.py IZ_CELISKI'de kartın birebir sözüyle yazılı, geçerse basım DURUR. 18. tur: çelişki tablosu (IZ_CELISKI) tarih, takvim seçimi, sahiplik, ölçüm sonucu, güncelleme biçimi ve cevap sayfası cümlelerine genişledi; ad kartın NE ÖĞRETİYOR'undan bağlı cümlede karşılığı olmayan konuyu taşırsa ('ad' alanı) DUR.",
+  "kimlik": {
+    "BitpU5y9": {
+      "ad": "Arama ve yapay zekâ aramasında performansı ölçmek",
+      "kart": "Bilinc/kartlar/ai-automation/BitpU5y9.md",
+      "dayanak": "bir web sitesinin geleneksel arama (SEO) ve yapay-zeka arama (AEO — \"answer engine optimization\") performansını ölçmek için dört aracı ekran üzerinden canlı gösteriyor"
+    },
+    "DruFs8PM": {
+      "ad": "Raporlar: müşteriye verilecek kanıt",
+      "kart": "Bilinc/kartlar/ai-automation/DruFs8PM.md",
+      "dayanak": "sunucu GA raporlarının müşteriye verilecek kanıt olduğunu söylüyor … analitik neyin işe yaradığını söyler",
+      "not": "17. tur bağımsız çip denetçisi: önceki ad ('Analitik raporu: müşteriye verilecek kanıt') kartın Google Analytics konusunu taşıyordu; çipin durduğu cümlelerde (robotların kayıt akışı, ölçüm tablosu, her sayı bir kayıttan) analitik yok. Söz ('This will give you proof of work.') ve dayanak aynı; ad dayanağın 'raporlarının müşteriye verilecek kanıt' parçasından. Kapı (IZ_CELISKI 'ad'): adda 'analitik' bağlı cümlede yoksa DUR."
+    },
+    "FgQyJrmB": {
+      "ad": "Seçenekler: ne kadar iş yapılacağı",
+      "kart": "Bilinc/kartlar/strategic-marketing/FgQyJrmB.md",
+      "dayanak": "Seçenekler iki eksende değişir: kapsam (ne kadar iş yapılacağı",
+      "not": "13. tur öz-denetimi B1: önceki ad ('Anlaşılıp inanıldıktan sonra kapsam seçenekleri') okurun zihin durumunu özne yapıyordu ve çip next-steps CTA'sının üstündeydi. Kart kapanış fazını öğretir; CTA kapısı bu kimliği CTA bölümüne sokmaz. Portalda şu an kullanılmıyor."
+    },
+    "IcFneFCE": {
+      "ad": "Güncelleme: ne yaptık, ne öğrendik, sıradaki adım",
+      "kart": "Bilinc/kartlar/strategic-marketing/IcFneFCE.md",
+      "dayanak": "hangi ilerleme-güncelleme (update) yapısının … Doğru cevap sabit üç maddelik bir şablon: \"Ne yaptık → Ne öğrendik → Sıradaki adım\""
+    },
+    "LjQsq9C8": {
+      "ad": "Platform markasının silinmesi, kod sahipliği",
+      "kart": "Bilinc/kartlar/ai-automation/LjQsq9C8.md",
+      "dayanak": "Bu yolun temel kazanımı platform markasının silinmesi … İkinci kazanım kod sahipliği",
+      "not": "17. tur bağımsız çip denetçileri (beş sayfa): künye cümlesini açıklamıyordu (cümlede yapım aracı, marka rozeti, kod sahipliği yok; 'kod sahipliği' adı 'koda dokununca' ile yan yana düşüp teklifte olmayan bir sahiplik sözü gibi okunuyordu). Portalda şu an kullanılmıyor; künyenin izi SJ9l98kf."
+    },
+    "SJ9l98kf": {
+      "ad": "Kanıt zinciri: kararın geri izlenebilmesi",
+      "kart": "Bilinc/kartlar/strategic-marketing/SJ9l98kf.md",
+      "dayanak": "cevap indirim ya da güvence değil, kanıt zinciridir — her kararın gerçek bir kişinin sözüne kadar geri izlenebilmesi",
+      "not": "19. tur bağımsız çip denetçileri: 'her' düştü. Söz ('Every line in this deck has a fingerprint on it.') ve adın 'her kararın' kısmı sayfanın her satırının izli olduğunu söylüyordu; portalda çipsiz satırlar var. Söz artık kartın BİREBİR ALINTILAR 5. satırı ('It stops feeling like your opinion and starts feeling like evidence.', kur_musteri.py SOZ_YEREL). Kapı: kur_musteri.py IZ_CELISKI SJ9l98kf ('söz': every line · fingerprint; 'ad': her karar · her satır)."
+    },
+    "TBhS34km": {
+      "ad": "Uygulama planı: hepsini birden değil, tek tek",
+      "kart": "Bilinc/kartlar/ai-automation/TBhS34km.md",
+      "dayanak": "sonucu tek bir uygulama planı dosyasına yazdır … \"hepsini birden değil, tek tek uygula\" disiplinini öğretiyor",
+      "not": "17. tur bağımsız çip denetçisi: önceki ad ('Kodlamadan önce denetim, tek uygulama planı') ve söz ('Check the code base, don't code.') bir iş sırası anlatıyordu; sekme başlığı bulgusu, başlık-açıklama ve paylaşım görseli kalemleri ve ölçüm satırı çipi taşıyordu, hiçbirini açıklamıyordu. Çip yalnız pilot kalemlerinin sırayla, tek tek uygulandığı iki cümlede kaldı; ad kartın 'hepsini birden değil, tek tek uygula' disiplininden, söz aynı dersin altyazısından ('That's why I like to build the plan and go one point at a time.', kur_musteri.py SOZ_YEREL)."
+    },
+    "TD5WeDXC": {
+      "ad": "Site ekleme, sitemap gönderimi, index talebi",
+      "kart": "Bilinc/kartlar/ai-automation/TD5WeDXC.md",
+      "dayanak": "yeni yayınlanan bir web sitesini Google Search Console'a eklemeyi, sitemap göndermeyi ve tek tek sayfalar için index talebi açmayı"
+    },
+    "UXM1QkBn": {
+      "ad": "Sonraki mantıklı adım: önce netlik, sonra kanıt",
+      "kart": "Bilinc/kartlar/ai-automation/UXM1QkBn.md",
+      "dayanak": "önce rollout satılmaz, riski azaltıp kesinliği artıran bir sonraki mantıklı adım satılır. … audit/diagnostic (netlik adımı … pilot (kanıt adımı"
+    },
+    "UlyZHxIs": {
+      "ad": "Erken olduğunu saklamadan açıkça söylemek",
+      "kart": "Bilinc/kartlar/strategic-marketing/UlyZHxIs.md",
+      "dayanak": "kendini \"acemi\" değil \"ERKEN\" … Acemi olduğunu saklama, açıkça söyle"
+    },
+    "XJUqWH34": {
+      "ad": "Kanıt varsa kanıt, yoksa dürüst gösterim",
+      "kart": "Bilinc/kartlar/ai-automation/XJUqWH34.md",
+      "dayanak": "elinde kanıt (proof) varsa bunu bir \"Proof Stack\" olarak istifle; yoksa \"credible proxies\" (inandırıcı vekiller) kullan … çerçevesiyle dürüst bir gösterim öneriliyor"
+    },
+    "biCkn4qo": {
+      "ad": "GEO: sayfa yapısı, AI okunabilirliği",
+      "kart": "Bilinc/kartlar/strategic-marketing/biCkn4qo.md",
+      "dayanak": "(\"GEO — Generative Engine Optimization\") … sayfa yapısı (AI okunabilirliği)",
+      "not": "16. tur öz-denetimi B-4: önceki ad ('GEO: aramanın ChatGPT, Gemini, Perplexity'ye kaydığı yer') kartın ilk cümlesinden seçilmişti; çipin durduğu cümleler (8 ana başlık, başlık düzeni, etiket katmanı, cevap sayfası) kartın dört adımlı uygulama sırasının ikinci adımını anlatıyor. Ad o adımdan; söz aynı konunun altyazı cümlesi (kur_musteri.py SOZ_YEREL)."
+    },
+    "c222SgTu": {
+      "ad": "Farkındalık seviyesi ve pazarın olgunluk aşaması",
+      "kart": "Bilinc/kartlar/strategic-marketing/c222SgTu.md",
+      "dayanak": "MARKET AWARENESS (TEK bir müşterinin kafasındaki 4 farkındalık seviyesi: … MARKET SOPHISTICATION (PAZARIN zaman içindeki 5 olgunluk aşaması"
+    },
+    "kETG9fgX": {
+      "ad": "Harita paketinde yerel görünürlük",
+      "kart": "Bilinc/kartlar/strategic-marketing/kETG9fgX.md",
+      "dayanak": "bir yerel hizmet işletmesinin Google Business Profile'ını (GBP) \"hizmet + şehir\" anahtar kelimesinde organik olarak ilk üçe (harita paketi) çıkarmayı … görünürlük işi"
+    },
+    "lX9YlG3M": {
+      "ad": "Denetçi ayrı bir ajan olmalı",
+      "kart": "Bilinc/kartlar/ai-automation/lX9YlG3M.md",
+      "dayanak": "denetçi ayrı bir ajan olmalıdır",
+      "not": "18. tur: ormd8kWA'nın yerine denetim cümlelerinde (working-robots 'Bağımsız çürütme' ve 'Teşhis belgesindeki 28 iddia', e-posta 'Bağımsız çürütme'). Kartın NE ÖĞRETİYOR'u: 'modelin kendi ödevini notlaması yanlı sensördür, denetçi ayrı bir ajan olmalıdır'. Söz kartın BİREBİR ALINTILAR 11'i (altyazı 2070-2100 sn): 'the best thing we can do is to have a different agent to audit the work of the previous agent'."
+    },
+    "mKtyYa7N": {
+      "ad": "Siteyi Bing'e kaydetme ve doğrulama",
+      "kart": "Bilinc/kartlar/ai-automation/mKtyYa7N.md",
+      "dayanak": "bir web sitesini Microsoft'un arama motoru Bing'e (ve Bing'in kapsadığı Yahoo'ya) kaydetme ve doğrulama sürecini"
+    },
+    "nbjnnQSi": {
+      "ad": "Her sayfaya FAQPage şeması",
+      "kart": "Bilinc/kartlar/ai-automation/nbjnnQSi.md",
+      "dayanak": "FAQPage, Service, Article şemaları) her sayfaya",
+      "not": "16. tur öz-denetimi B-2: çip yalnız soru-cevap kaleminde ('sayfa başına 10 soru') kalır; sözü ('FAQ section with our 10 FAQs … collapsible') oraya oturuyor. Önceki ad ('Değişiklikleri satır satır gözden geçirme') dersin yöntemini adlandırıyordu, çipin cümlesini değil; ad kartın FAQPage cümlesinden."
+    },
+    "oAsDFGO7": {
+      "ad": "Mevcut maliyet, ölçülebilir sonuç; detay sonra",
+      "kart": "Bilinc/kartlar/ai-automation/oAsDFGO7.md",
+      "dayanak": "(mevcut maliyet · ölçülebilir sonuç · kaldıraç) … detay ancak ondan sonra eklenir"
+    },
+    "ormd8kWA": {
+      "ad": "Ajan prosedürü: ne zaman ve nasıl",
+      "kart": "Bilinc/kartlar/ai-automation/ormd8kWA.md",
+      "dayanak": "ajanın ne yapacağını değil, ne zaman ve nasıl yapacağını taşıyan, klasörde duran, sürümlenen, talep üzerine yüklenen prosedür",
+      "not": "18. tur bağımsız çip denetçisi (working-robots ×2): ad kartın NE ÖĞRETİYOR konusundan ('ne zaman ve nasıl': skill'in ne zaman yüklendiği); çipin durduğu denetim cümlelerinde karşılığı yok, denetçi kuralı yalnız PROSEDÜR 5'te ve şef kararı (23 Eyl) adı NE ÖĞRETİYOR'a bağlıyor. Portalda şu an kullanılmıyor; denetim cümlelerinin izi lX9YlG3M. Kapı (kur_musteri.py IZ_CELISKI 'ad'): adda 'ne zaman ve nasıl' bağlı cümlede yoksa DUR."
+    },
+    "rJ8kjd5C": {
+      "ad": "Metnin son adımı (CTA)",
+      "kart": "Bilinc/kartlar/strategic-marketing/rJ8kjd5C.md",
+      "dayanak": "metnin \"eylem tetikleyen\" son adımını — CTA'yı (call to action)"
+    },
+    "scUvUjUp": {
+      "ad": "Tarama sinyalleri: robots.txt, XML sitemap, canonical",
+      "kart": "Bilinc/kartlar/ai-automation/scUvUjUp.md",
+      "dayanak": "doğru tarayıp indexleyebilmesi için üç sinyali öğretiyor: robots.txt (crawl erişim izni), XML sitemap (keşif ipucu) ve canonical URL (tercih edilen sürüm)"
+    },
+    "tgbi10vb": {
+      "ad": "Sıralama (SEO), cevap (AEO), alıntı (GEO) birlikte",
+      "kart": "Bilinc/kartlar/ai-automation/tgbi10vb.md",
+      "dayanak": "SEO (indekslenebilirlik/sıralama), AEO (Answer Engine Optimization — soru kümeleri, cevap-öncelikli biçim, FAQ) ve GEO (Generative Engine Optimization — alıntılanabilirlik, kaynak şeffaflığı, özgün içgörü) birlikte çalışıyor"
+    },
+    "waxH48FI": {
+      "ad": "Görüşmeden sonra sabit özet şablonu",
+      "kart": "Bilinc/kartlar/ai-automation/waxH48FI.md",
+      "dayanak": "görüşmeden sonra … Çözüm sabit bir 8 satırlık özet şablonu ve bunun her görüşmede kullanılması.",
+      "not": "18. tur bağımsız çip denetçileri: ad doğru, söz ('… and accuracy dies.') yalnız yeniden anlatma notunu açıklıyordu; 'oldu' ölçütü ve 'cevabım evetti' satırlarında okura yargı ya da Recla'nın tarifi gibi okunuyordu. Söz kartın SAYILAR ve EŞİKLER bölümünden birebir ('your recap should be eight lines', kur_musteri.py SOZ_YEREL); yeniden anlatma notunun izi oAsDFGO7."
+    },
+    "y4NFj4Nv": {
+      "ad": "Yazılı kapsam: dahil, hariç, girdiler, zaman çizelgesi",
+      "kart": "Bilinc/kartlar/ai-automation/y4NFj4Nv.md",
+      "dayanak": "\"yazılı değilse, varsayılır\" … Kapsamı netleştirmenin dört bileşeni tanımlanıyor: neyin dahil olduğu, neyin hariç olduğu, müşterinin sağlaması gereken girdiler, teslim zaman çizelgesi."
+    },
+    "yyEb2XrU": {
+      "ad": "Teklif teyit için; takvime bağlı gönderilir",
+      "kart": "Bilinc/kartlar/ai-automation/yyEb2XrU.md",
+      "dayanak": "teklif ikna için değil teyit için gönderilir … takvime bağlanmamış teklif gönderilmez"
+    },
+    "zwJyUuIr": {
+      "ad": "Farkındalık seviyesi: çözümü biliyor, firmayı seçecek",
+      "kart": "Bilinc/kartlar/strategic-marketing/zwJyUuIr.md",
+      "dayanak": "okuyucunun (reader) pazar farkındalık (market awareness) seviyesine göre … Level 3 Solution Aware (çözümü biliyor — ör. \"plumber\" — ama hangi firmayı/ürünü seçeceğini bilmiyor)"
+    },
+    "CS Sales L9": {
+      "durum": "[ARAŞTIRILMADI]",
+      "sebep": "kartı yok: kaynak Bilinc/kaynak/cheatsheet/sales-calls.md (dış özet sayfasının ham metni, kimliksiz 'Lesson 9'). Bilinc/kartlar/*'da 'aikido' geçen 6 kart (aCvGR13D · O77lZXzD · MXYZ7Evx · eJR8uMxt · iSi7sGMF · pFXBdLIb) başka dersler; 'Six Principles of Client Relationships' karşılığı kart bulunmadı.",
+      "yerine": "XJUqWH34 (kartı: 'Hard proof: sonuçlar, sayılar, ekran görüntüleri, metrikler, vaka çalışmaları, önce/sonra metrikleri')"
+    },
+    "CS Sales L10": {
+      "durum": "[ARAŞTIRILMADI]",
+      "sebep": "kartı yok: kaynak Bilinc/kaynak/cheatsheet/sales-calls.md (dış özet sayfasının ham metni, kimliksiz 'Lesson 10'). 'Seven-Step Delivery Process' karşılığı kart bulunmadı.",
+      "yerine": "index: XJUqWH34 + DruFs8PM ('Sonuç, gösterilmeden görünmez' cümlesi kaynağıyla birlikte kalktı) · working-robots: IcFneFCE (yanındaki iz)"
+    }
+  }
+}
