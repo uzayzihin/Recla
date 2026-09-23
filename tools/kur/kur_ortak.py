@@ -522,11 +522,12 @@ def ust(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">
 # yazılır (§3), / ve /yatirimci'de cümle başına çip kapısı yok. Çip "taşır" fiiliyle anılır; "kaynak izine dayanır" pürüzlü (§6.3).
 # Çipin davranışı TEK cümlede (#45 denetimi 23 Eyl 06:19): "bir daha dokun, talimatı oku" her çipte doğru değildi. Tarayıcıda
 # /yatirimci'de 94 çipin 6'sında, /'da 122 çipin 7'sinde talimat metni (RC_SOZ) yok; dokununca yalnız kaydın adı açılıyor.
-# Cümle bu yüzden koşullu: talimat metni sayfada olan izde ikinci dokunuş talimatı açar (kimlikler3.js ipucu satırını da
+# Cümle bu yüzden koşullu: metni sayfada olan izde ikinci dokunuş kaynağın cümlesini açar (kimlikler3.js ipucu satırını da
 # yalnız o izde basar). / · /yatirimci · /robots · /hakkimizda aynı cümleyi buradan alır.
-IZ_NASIL_TR = ("Üstüne gel ya da dokun, kaydın adı açılır. Talimatın metni sayfada olan izlerde bir daha dokununca "
-               "talimatın kendisi de açılır.")
-IZ_NASIL_EN = ("Hover or tap to see the record's name. Where the rule's text is on the page, a second tap opens the rule itself.")
+# İpucu satırı (kullanıcı kararı 23 Eyl 09:2x, MEKANIZMA-ADI §3.2a): "bir daha dokun: kaynak izi" · EN "tap again: Source Trail".
+# Cümle ipucuyla aynı iki kelimeyle konuşur: "bir daha dokun" + "kaynak izi". Eski ipucular ESKI_IPUCU'da, kapı terim_kapisi().
+IZ_NASIL_TR = "Üstüne gel ya da dokun, kaydın adını gör. Metni sayfada olan izde bir daha dokun, kaynak izini oku."
+IZ_NASIL_EN = "Hover or tap to see the record's name. Where its text is on the page, tap again to read the Source Trail."
 def legend(m): return '<p class="aciklama">'+m.s("Cümlelerin yanındaki küçük kod o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği. "+IZ_NASIL_TR,"The small code beside a sentence is its Source Trail: the ID of the written rule behind it. "+IZ_NASIL_EN)+" "+k("SJ9l98kf")+"</p>"
 def canli_alan(m,ph_is,ph_sehir,metin_tr,metin_en,buton_tr,buton_en,kaynaklar):
     p1=m.ph(ph_is[0],ph_is[1]); p2=m.ph(ph_sehir[0],ph_sehir[1])
@@ -945,7 +946,38 @@ def terim_metni(doc):
     # Betikte düz metinle basılan aria-label / title (setAttribute("aria-label","…")): statik öznitelik taramasına görünmez.
     parca += [b for _a, _q, b in re.findall(r"""setAttribute\(\s*(["'])(?:aria-label|title|placeholder)\1\s*,\s*(["'])(.*?)\2\s*\)""", doc)]
     return _h.unescape(" \n".join(parca))
+# ——— baloncuk ipucu · kullanıcı kararı 23 Eyl 09:2x: "'bir daha dokun: kaynak izi' onaylandı, bu." ———————————————
+# Birinci dokunuşta balonun altındaki satır. Kaynağı TEK: kimlikler3.js (sayfalara gömülür; kur_cerceve /hakkimizda'nın
+# gömülü kopyasını her basımda tazeler; prototip üreticisi kendi kopyasını çevirir). Eski ipucular sayfanın HAM metninde
+# (betik dizgesi, yorum, öznitelik; HTML varlığı ve JS \uXXXX kaçışı çözülür, Türkçe harf katlanır, boşluk teklenir) 0 olmalı;
+# baloncuk betiği taşıyan sayfada iki dilin yeni ipucu da BULUNMALI. Geçmezse IzDurdu: sayfa BASILMAZ.
+IPUCU_TR = "bir daha dokun: kaynak izi"
+IPUCU_EN = "tap again: Source Trail"
+ESKI_IPUCU = (
+    "izin götürdüğü talimat", "izin götürdüğü cümle",
+    "tap again for the rule the trail leads to", "tap again for the line the trail leads to",
+    "profesörün kendi talimatı", "tap again for the professor’s own instruction",
+    "dersin kendi sözü", "lesson’s own words",
+)
+def _ipucu_katla(x):
+    import html as _h
+    x = _h.unescape(_h.unescape(x))
+    x = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m_: chr(int(m_.group(1), 16)), x)
+    x = x.replace("’", "'").replace("‘", "'").replace("\\'", "'")
+    return re.sub(r"\s+", " ", x.translate(_KATLA_TR).lower())
+def ipucu_kapisi(doc, ad="sayfa"):
+    k = _ipucu_katla(doc)
+    kotu = [e for e in ESKI_IPUCU if _ipucu_katla(e) in k]
+    if kotu:
+        raise IzDurdu("%s: eski baloncuk ipucu %d çeşit (%s). Yeni: '%s' · '%s'. BASILMADI"
+                      % (ad, len(kotu), " | ".join(kotu), IPUCU_TR, IPUCU_EN))
+    if re.search(r"""className\s*=\s*["']k-balon["']""", doc):
+        eksik = [i for i in (IPUCU_TR, IPUCU_EN) if _ipucu_katla(i) not in k]
+        if eksik:
+            raise IzDurdu("%s: baloncuk betiği var, yeni ipucu yok (%s). BASILMADI" % (ad, " · ".join(eksik)))
+    return 0
 def terim_kapisi(doc, ad="sayfa"):
+    ipucu_kapisi(doc, ad)
     t = terim_metni(doc)
     for ifade in TERIM_FIIL:      # birebir fiil ifadesi (boşluk farkına dayanıklı); ifadenin dışındaki her "ders" yine durur
         t = re.sub(r"\s+".join(map(re.escape, ifade.split())), " [fiil] ", t)
@@ -1182,7 +1214,10 @@ _SINA_TABAN = ('<html><head><style>.ders{color:red}</style></head><body><!-- der
                '<p class="ders" id="ders-1">Kaynak izi</p>'
                '<div data-isletme-kutusu data-ornek="{&quot;ders&quot;: &quot;X6bW5BcZ&quot;, &quot;metin&quot;: &quot;eşik kaynağın&quot;}"></div>'
                '<script>function ders(k){return k}</script><script>var TR={"a":"Kaynak izi"}, EN={"a":"Source Trail"};</script>'
-               '<script>var ipucu="bir daha dokun: izin götürdüğü talimat";</script>@@</body></html>')
+               '<script>var ipucu="bir daha dokun";</script>@@</body></html>')   # yarım ipucu: tam metin örnekte verilir
+# Baloncuk betiğinin kısaltılmış kopyası (kimlikler3.js biçimi): ipucu kapısının "yeni ipucu BULUNMALI" yarısı bunu arar.
+_SINA_BALON = ('<script>window.RC_SOZ={};(function(){var b=document.createElement("span"); b.className="k-balon"; '
+               'b.innerHTML="<u>"+(document.documentElement.lang==="en"?"@EN":"@TR")+"</u>";})();</script>')
 TERIM_KIRMIZI = [
     ("gövdede 'Ders vakası'", "<p>Ders vakası</p>"),
     ("örnek kart değerinde 'dersin'", '<div data-ornek="{&quot;metin&quot;: &quot;eşik dersin vakası&quot;}"></div>'),
@@ -1204,6 +1239,22 @@ TERIM_KIRMIZI = [
     ("okunamayan RC_KIMLIK sözlüğü (taranamayan = geçmez)", '<script>window.RC_KIMLIK = {bozuk: 1};</script>'),
     ("betikte setAttribute('aria-label','Lesson 3')", "<script>el.setAttribute('aria-label','Lesson 3');</script>"),
     ("fiil listesinde olmayan 'derse' (isim, yönelme hâli)", "<p>Bu derse göre fiyat yükselir.</p>"),
+    # Baloncuk ipucu (kullanıcı kararı 23 Eyl 09:2x). Eski ipucu geri konursa sayfa DURUR; tabir kapısı "ders/lesson/profesör"
+    # içermeyen eski ipucuları ("izin götürdüğü talimat", "the rule the trail leads to") görmüyordu.
+    ("eski ipucu TR 'izin götürdüğü talimat' (kimlikler3.js 09:2x öncesi)",
+     _SINA_BALON.replace("@EN", "tap again: Source Trail").replace("@TR", "bir daha dokun: izin götürdüğü talimat")),
+    ("eski ipucu EN 'tap again for the rule the trail leads to'",
+     _SINA_BALON.replace("@EN", "tap again for the rule the trail leads to").replace("@TR", "bir daha dokun: kaynak izi")),
+    ("eski ipucu TR 'izin götürdüğü cümle'", '<script>var x="bir daha dokun: izin götürdüğü cümle";</script>'),
+    ("eski ipucu EN 'tap again for the line the trail leads to'", '<script>var x="tap again for the line the trail leads to";</script>'),
+    ("eski ipucu EN, JS kaçışlı 'professor\\u2019s own instruction'",
+     '<script>var x="tap again for the professor\\u2019s own instruction";</script>'),
+    ("eski ipucu 'lesson&rsquo;s own words' (HTML varlığı, öznitelikte)", '<span data-ipucu="the lesson&rsquo;s own words">x</span>'),
+    ("eski ipucu büyük harf + çift boşluk 'İZİN  GÖTÜRDÜĞÜ TALİMAT' (katlama)", '<p>İZİN  GÖTÜRDÜĞÜ TALİMAT</p>'),
+    ("eski ipucu yalnız yorumda (sayfa kaynağı ziyaretçiye açık)", '<script>/* ipucu: izin götürdüğü talimat */</script>'),
+    ("baloncuk betiği var, yeni ipucu YOK (ikisi de boş)", _SINA_BALON.replace("@EN", "").replace("@TR", "")),
+    ("baloncuk betiği var, EN yeni ipucu yok (TR tek)", _SINA_BALON.replace("@EN", "tap again").replace("@TR", "bir daha dokun: kaynak izi")),
+    ("baloncuk betiği var, TR yeni ipucu yok (EN tek)", _SINA_BALON.replace("@EN", "tap again: Source Trail").replace("@TR", "bir daha dokun")),
 ]
 TERIM_YESIL = [
     ("taban (sınıf · kimlik · JSON anahtarı · işlev adı · yorum)", ""),
@@ -1216,6 +1267,9 @@ TERIM_YESIL = [
      'window.RC_SOZ = {"X6bW5BcZ": "Every lesson ends with one test."};</script>'),
     ("TERIM_FIIL: Lead \"unsubscribe\" derse derhal (demek)", '<p>Lead "unsubscribe" derse derhal listeye girer.</p>'),
     ("RC_KIMLIK okunur: var M=window.RC_KIMLIK||{} ataması değil", "<script>var M=window.RC_KIMLIK||{};</script>"),
+    ("baloncuk betiği + yeni ipucu (TR 'bir daha dokun: kaynak izi' · EN 'tap again: Source Trail')",
+     _SINA_BALON.replace("@EN", "tap again: Source Trail").replace("@TR", "bir daha dokun: kaynak izi")),
+    ("izin sözcüğü tek başına: 'izin götürdüğü kaynağı gör' eski ipucu değil", "<p>Koda dokun, izin götürdüğü kaynağı gör.</p>"),
 ]
 def terim_sina(sayfalar=()):
     kalan = 0
