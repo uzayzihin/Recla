@@ -5726,7 +5726,7 @@ async function rcKurallariGoster(anahtar, kap){
 
   if (s.hata === 'giris') {
     kap.innerHTML = '<div class="rc-kr__bos">Kuralları görmek için giriş yapman gerekiyor.<br>'
-      + '<b>Kurallar koda gömülü değil</b> — veritabanındaki aktif motordan okunuyor.</div>';
+      + '<b>Kurallar koda gömülü değil</b>: veritabanındaki aktif motordan okunuyor.</div>';
     return;
   }
   if (s.hata) {
@@ -5735,12 +5735,12 @@ async function rcKurallariGoster(anahtar, kap){
   }
   const k = s.kurallar || [];
   if (!k.length) {
-    kap.innerHTML = '<div class="rc-kr__bos">Bu motorda aktif kapı yok.<br>Motor yüklenmemiş olabilir — uydurma kural göstermiyoruz.</div>';
+    kap.innerHTML = '<div class="rc-kr__bos">Bu motorda aktif kapı yok.<br>Motor yüklenmemiş olabilir; uydurma kural gösterilmez.</div>';
     return;
   }
   var kapiSayisi = k.filter(function(x){ return x.tur === 'kapı'; }).length;
-  var etiket = kapiSayisi ? (kapiSayisi + ' kapı — geçilmeden ilerlenmez')
-                          : (k.length + ' bölüm — bu motorda kapı yok, sıra var');
+  var etiket = kapiSayisi ? (kapiSayisi + ' kapı: geçilmeden ilerlenmez')
+                          : (k.length + ' bölüm: bu motorda kapı yok, sıra var');
   kap.innerHTML = '<div class="rc-kr__ust"><span>' + etiket + '</span>'
     + '<span class="rc-kr__kay">canlı veritabanı</span></div>'
     + '<ul class="rc-kr__list">' + k.map(rcKuralSatiri).join('') + '</ul>';
@@ -12397,25 +12397,25 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               intro.className = 'rc-bub rc-a rc-onbintro';
               intro.innerHTML = `
                 <div class="rc-onbintro__title">İlk sistemi kur</div>
-                <div class="rc-onbintro__body">Para hızı sever: işletmeye satmak (B2B) kestirme yoldur. Genelci olma, <b>niş uzmanı</b> ol. Önce <b>pazar</b> seç, sonra <b>niş</b> (belirli bir meslek). Kaynak izi · XWobK9US · iycsZcQC</div>
+                <div class="rc-onbintro__body">Para hızı sever: işletmeye satmak (B2B) kestirme yoldur. Genelci olma, <b>niş uzmanı</b> ol. Önce <b>pazar</b> seç, sonra <b>niş</b> (belirli bir meslek). Kaynak izleri · XWobK9US · iycsZcQC</div>
                 <div class="rc-onbintro__steps">
-                  <div class="rc-onbintro__step"><b>1. Pazar</b><br>Sağlık · Varlık · İlişkiler — 3 pazardan biri.</div>
+                  <div class="rc-onbintro__step"><b>1. Pazar</b><br>Sağlık · Varlık · İlişkiler: 3 pazardan biri.</div>
                   <div class="rc-onbintro__step"><b>2. Niş</b><br>O pazarda belirli bir meslek (fizyoterapist, muhasebeci, fotoğrafçı...).</div>
                   <div class="rc-onbintro__step"><b>3. Sistem</b><br>Reader Claud o nişe özel lead bulup mail/mesaj atar.</div>
                 </div>
-                <div class="rc-onbintro__samples-title">🩺 Sağlık pazarı — daha iyi hissetmek isteyenler</div>
+                <div class="rc-onbintro__samples-title">🩺 Sağlık pazarı: daha iyi hissetmek isteyenler</div>
                 <div class="rc-onbintro__samples">
                   <button class="rc-onbintro__sample" data-onb-sample="Fizyoterapistlere kurumsal web sitesi + Google reklam paketi satıyorum. İstanbul'daki kliniklere ulaşıyorum.">💻 Fizyoterapistlere web sitesi</button>
                   <button class="rc-onbintro__sample" data-onb-sample="Diş kliniklerine WhatsApp randevu otomasyonu + sosyal medya yönetimi paketi satıyorum. Türkiye geneli ulaşıyorum.">🦷 Diş kliniği randevu sistemi</button>
                   <button class="rc-onbintro__sample" data-onb-sample="Fitness koçlarına online program satış altyapısı kuruyorum. Türkiye'deki bireysel koçlara ulaşıyorum.">💪 Fitness koçlarına online satış</button>
                 </div>
-                <div class="rc-onbintro__samples-title" style="margin-top:10px">💰 Varlık pazarı — daha fazla kazanmak isteyenler</div>
+                <div class="rc-onbintro__samples-title" style="margin-top:10px">💰 Varlık pazarı: daha fazla kazanmak isteyenler</div>
                 <div class="rc-onbintro__samples">
                   <button class="rc-onbintro__sample" data-onb-sample="Mali müşavirlere e-fatura entegrasyonu + danışman portalı satıyorum. İstanbul'daki SMMM'lere ulaşıyorum.">📊 Mali müşavirlere SaaS</button>
                   <button class="rc-onbintro__sample" data-onb-sample="Emlakçılara ilan + lead toplama web sitesi satıyorum. Bursa'daki ofis sahiplerine ulaşıyorum.">🏠 Emlakçılara ilan sitesi</button>
                   <button class="rc-onbintro__sample" data-onb-sample="E-ticaret esnafına dropshipping danışmanlığı + Shopify kurulum hizmeti satıyorum. Türkiye geneli ulaşıyorum.">🛒 E-ticaret esnafına dropship</button>
                 </div>
-                <div class="rc-onbintro__samples-title" style="margin-top:10px">❤️ İlişkiler pazarı — daha iyi bağ kurmak isteyenler</div>
+                <div class="rc-onbintro__samples-title" style="margin-top:10px">❤️ İlişkiler pazarı: daha iyi bağ kurmak isteyenler</div>
                 <div class="rc-onbintro__samples">
                   <button class="rc-onbintro__sample" data-onb-sample="Düğün organizatörlerine portfolyo web sitesi + Instagram yönetim paketi satıyorum. Türkiye geneli ulaşıyorum.">💒 Düğün organizatörlerine paket</button>
                   <button class="rc-onbintro__sample" data-onb-sample="Aile fotoğrafçılarına rezervasyon sistemi + galeri sayfası satıyorum. İstanbul'daki freelance fotoğrafçılara ulaşıyorum.">📸 Fotoğrafçılara rezervasyon</button>
