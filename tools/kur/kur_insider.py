@@ -69,6 +69,10 @@ SORU_EN = "If you had to choose one right now, which would you pick?"       # uX
 # MEKANIZMA-ADI §4.2 madde 3 · §6.4: "Resmî hitapta: '...olsanız hangisini seçerdiniz?' Soru aynı, yalnız
 # hitap değişiyor." Sayfa bunu basar: alıcılar kurum yöneticisi, kartların kendisi de "siz" diye konuşuyor.
 SORU_RESMI_TR = "Şu an birini seçmek zorunda olsanız hangisini seçerdiniz?"
+# Gerçek tur numarası (surum değil): iz metninde {tur_tr} / {tur_en} buradan basılır (öz-denetim 9. tur D9-4:
+# "Bu ilk tur." cümlesi hiçbir veriye bağlı değildi; yeni tur basılınca yanlış kalırdı).
+TUR_TR = {1: "ilk", 2: "ikinci", 3: "üçüncü", 4: "dördüncü", 5: "beşinci"}
+TUR_EN = {1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth"}
 ROLLER = [("isletme", "İşletme sahibiyim", "I own a business"),
           ("kurum", "Kurum yöneticisiyim", "I run an institution"),
           ("diger", "Diğer", "Other")]
@@ -124,6 +128,14 @@ def sema_kapisi(t, ad):
         for alan in ("tr", "en", "kaynak"):
             if not d.get(alan):
                 dur("turetilen: '%s' boş" % alan)
+    if "tur" in t and t["tur"] not in TUR_TR:
+        dur("tur 1-5 arası tam sayı olmalı")
+    metinler = json.dumps([t.get("dersler"), t.get("turetilen")], ensure_ascii=False)
+    if ("{tur_tr}" in metinler or "{tur_en}" in metinler) and "tur" not in t:
+        dur("iz metni {tur_tr}/{tur_en} kullanıyor ama 'tur' alanı yok")
+    # Recla/CLAUDE.md §1-2: Türkçe eşleşme katlanmış metinde, sözcük sınırı yok.
+    if any(x in katla(metinler) for x in ("ilk tur", "ikinci tur", "ucuncu tur", "first round", "second round", "third round")):
+        dur("iz metninde tur numarası elle yazılmış: {tur_tr} / {tur_en} kullan (öz-denetim 9. tur D9-4)")
     if t.get("hazirlaniyor"):
         # Hazırlanan test sahte seçenek YAYINLAMAZ.
         if t.get("secenekler"):
@@ -176,8 +188,29 @@ def sema_kapisi(t, ad):
         dur("soru_resmi_tr karar dosyasındaki resmî biçim olmalı (MEKANIZMA-ADI §4.2 madde 3)")
 
 
+def resmilestir(metin, ciftler):
+    for eski, yeni in ciftler:
+        metin = metin.replace(eski, yeni)
+    return metin
+
+
 def kaynak_kapisi(t, ad):
-    """kaynak_json verilmişse kartlar ve soru karar dosyasıyla BİREBİR olmalı (elle kopyada kayma yok)."""
+    """kaynak_json verilmişse kartlar ve soru karar dosyasıyla BİREBİR olmalı (elle kopyada kayma yok).
+    Resmî biçimler (giriş, açılan talimat) kaynaktan YALNIZ hitap_resmi listesindeki farkla ayrılabilir
+    (öz-denetim 9. tur D9-6: giriş kapsız sapabiliyordu, resmî talimatın anlamı sınanmıyordu)."""
+    ciftler = t.get("hitap_resmi") or []
+    if t.get("giris_kaynak_tr"):
+        md = OLCUM_KOK / (t.get("kaynak_md") or "")
+        if not t.get("kaynak_md") or not md.is_file():
+            raise KapiDurdu("%s: giris_kaynak_tr verildi ama kaynak_md okunamadı: %s" % (ad, md))
+        if t["giris_kaynak_tr"] not in md.read_text(encoding="utf-8"):
+            raise KapiDurdu("%s: giris_kaynak_tr karar dosyasında birebir geçmiyor (%s)" % (ad, t["kaynak_md"]))
+        if resmilestir(t["giris_kaynak_tr"], ciftler) != t.get("giris_tr"):
+            raise KapiDurdu("%s: giris_tr kaynaktan hitap dışında da ayrılıyor" % ad)
+    resmi = t.get("acilan_talimat_resmi_tr") or {}
+    for x in t.get("secenekler") or []:
+        if x.get("cip_tr") and resmi.get(x["id"]) and resmilestir(x["acilan_talimat_tr"], ciftler) != resmi[x["id"]]:
+            raise KapiDurdu("%s: seçenek %s resmî talimatı kaynaktan hitap dışında da ayrılıyor" % (ad, x["id"]))
     yol = t.get("kaynak_json")
     if not yol:
         return
@@ -188,6 +221,32 @@ def kaynak_kapisi(t, ad):
     for alan in ("slug", "secenekler", "soru_tr", "soru_en"):
         if k.get(alan) != t.get(alan):
             raise KapiDurdu("%s: '%s' karar dosyasıyla aynı değil (%s)" % (ad, alan, yol))
+
+
+def kaynak_kirmizi(testler):
+    """Şema ve kaynak kapısının kırmızı örnekleri (öz-denetim 9. tur D9-4 · D9-6): her bozulma kapıyı DURDURMALI."""
+    import copy
+    mek = [t for t in testler if t["slug"] == "mekanizma-adi"]
+    if not mek:
+        return []
+    t0 = mek[0]
+    def ciz(f):
+        x = copy.deepcopy(t0); f(x); return x
+    tur_satiri = next(i for i, d in enumerate(t0["dersler"]) if "{tur_tr}" in d["tr"])
+    ornekler = [
+        ("giriş kaynaktan içerikçe sapıyor", ciz(lambda x: x.__setitem__("giris_tr", x["giris_tr"].replace("pürüz", "kusur")))),
+        ("giriş kaynağı karar dosyasında yok", ciz(lambda x: x.__setitem__("giris_kaynak_tr", x["giris_kaynak_tr"] + " Ek."))),
+        ("resmî talimatın anlamı sapıyor", ciz(lambda x: x["acilan_talimat_resmi_tr"].__setitem__("A", x["acilan_talimat_resmi_tr"]["A"].replace("adım adım", "hızla")))),
+        ("tur numarası elle yazılmış", ciz(lambda x: x["dersler"][tur_satiri].__setitem__("tr", "Bu ilk tur."))),
+        ("resmî talimat yok", ciz(lambda x: x.pop("acilan_talimat_resmi_tr"))),
+    ]
+    sonuc = []
+    for ad, x in ornekler:
+        try:
+            sema_kapisi(x, "mekanizma-adi.json"); kaynak_kapisi(x, "mekanizma-adi.json"); sonuc.append((ad, False))
+        except SystemExit:
+            sonuc.append((ad, True))
+    return sonuc
 
 
 def varsayilan(testler):
@@ -218,8 +277,11 @@ def sayfa_verisi(t):
             if t.get(alan + "_tr"):
                 v[alan + "_tr"] = t[alan + "_tr"]
                 v[alan + "_en"] = t[alan + "_en"]
-    v["iz"] = [{"kimlik": d["kimlik"], "tr": d["tr"], "en": d["en"], "soz": d["soz"]} for d in t["dersler"]]
-    v["turetilen"] = [{"tr": d["tr"], "en": d["en"]} for d in t.get("turetilen", [])]
+    tur = t.get("tur")
+    def b(x, dil):
+        return x.replace("{tur_tr}", TUR_TR.get(tur, "")).replace("{tur_en}", TUR_EN.get(tur, "")) if tur else x
+    v["iz"] = [{"kimlik": d["kimlik"], "tr": b(d["tr"], "tr"), "en": b(d["en"], "en"), "soz": d["soz"]} for d in t["dersler"]]
+    v["turetilen"] = [{"tr": b(d["tr"], "tr"), "en": b(d["en"], "en")} for d in t.get("turetilen", [])]
     return v
 
 
@@ -347,8 +409,8 @@ SAYFA_CSS = r"""
 .kazma label{font-family:var(--serif);font-size:clamp(22px,5vw,27px);line-height:1.25;font-weight:700;letter-spacing:-.02em;color:var(--murekkep)}
 .kazma textarea{width:100%;font:16px/1.5 var(--sans);padding:14px 16px;border-radius:16px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);resize:vertical;min-height:88px}
 .kazma textarea::placeholder{color:var(--soluk);opacity:1}
-.kazma .ipucu{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soluk)}
-.kazma .ipucu span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.kazma .ipucu{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:14px;color:var(--soluk)}
+.kazma .ipucu span:last-child{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kazma .pill{margin-top:6px;width:100%}
 .kazma .pill[aria-busy="true"]{cursor:progress;opacity:.8}
 .son{margin-top:30px;outline:none}
@@ -766,10 +828,15 @@ $$('.kazma').forEach(function(bol){
   });
 });
 
-// 9 · Seçim kaydedildikten sonra sekme yenilenirse kalınan adımdan sürer ("Neden?" kaybolmasın, öz-denetim 8. tur).
+// 9 · Seçim kaydedildikten sonra sekme yenilenirse kalınan adımdan sürer ("Neden?" kaybolmasın, öz-denetim 8. tur);
+// kartlar da seçim işaretiyle geri gelir: kişi neyi seçtiğini görerek cevaplar (öz-denetim 9. tur D9-2).
 if (kalinan === 'neden' || kalinan === 'baska') {
   durum.secimKayitli = true; durum.secim = oku(ss, ON + '-secim') || ''; durum.nedenYazildi = oku(ss, ON + '-neden') === '1';
-  $$('[data-akis]').forEach(function(x){ x.hidden = true; });
+  durum.tGoster = 1;
+  $$('[data-akis]').forEach(function(x){ if (!x.classList.contains('sahne')) x.hidden = true; });
+  $('.sahne').hidden = false;
+  $$('.kartcik').forEach(function(kk){ kk.classList.add('acik'); var on = $('.on', kk); on.inert = false; on.removeAttribute('aria-hidden'); var ar = $('.arka', kk); if (ar) ar.hidden = true; });
+  durumlariYaz();
   adimAc(kalinan);
 }
 })();"""
@@ -865,7 +932,7 @@ def sayfa_bas(testler):
         '<button type="button" class="pill" data-talimat-kapat data-i18n="kapat">' + e(M["kapat"][0]) + '</button>'
         '</div></dialog>\n'
         + kazma("neden", "secim_kaydedildi", "neden_ph", "devam")
-        + kazma("baska", "baska_onay", "baska_ph", "devam") +
+        + kazma("baska", "baska_onay", "baska_ph", "kapat") +
         '<section class="son" tabindex="-1" hidden>'
         + s("son_baslik", "h2") +
         '<div class="iz"><p class="gozetim">' + s("iz_baslik") + '</p><p class="ipucu-iz">' + s("iz_ipucu") + '</p><ul data-iz></ul></div>'
@@ -1818,6 +1885,7 @@ async function kos(b, html, g) {
     // Seçimden sonra sekme yenilenir: kalınan adım ("Neden?") geri gelmeli, seçim yeniden istenmemeli.
     await p.reload(); await bekle(700);
     eks('yenilenince "Neden?" adımı kayboldu', !(await p.evaluate(gorunurMu, '.kazma[data-adim="neden"]')) || (await p.evaluate(gorunurMu, '.rol')));
+    eks('yenilenince seçilen kart görünmüyor', !(await p.evaluate(() => { const k = document.querySelector('.kartcik.secildi'); return !!k && !k.closest('[hidden]') && k.getAttribute('data-secenek') === 'B' && k.querySelector('.on .isaret').getBoundingClientRect().height > 0; })));
     const nedenMetni = g < 700 ? '' : 'kapı sınaması';
     if (nedenMetni) await p.fill('#neden', nedenMetni);
     await p.click('.kazma[data-adim="neden"] [data-ilerle]');
@@ -1858,7 +1926,7 @@ async function kos(b, html, g) {
   const b = await chromium.launch();
   const kaynak = fs.readFileSync(SAYFA, 'utf8');
   const sonuc = [];
-  for (const g of [375, 900, 1280]) sonuc.push(await kos(b, kaynak, g));
+  for (const g of [320, 375, 900, 1280]) sonuc.push(await kos(b, kaynak, g));
   // Kırmızı örnekler: her biri kapının bir sınamasını tek bir bozulmayla dener; kapı hepsini DURDURMALI.
   const KIRMIZI = [
     ['rol düğmeleri dil anahtarının altında (tek CSS satırı)', (h) => h.replace('</style>', '.rol-secenek{position:fixed!important;top:10px!important;right:12px!important}</style>'), 'dil anahtarı ya da başka bir öğe dokunma hedefini örtüyor'],
@@ -1874,6 +1942,7 @@ async function kos(b, html, g) {
     ['gayriresmî talimat (karar dosyasının ham metni)', (h) => h.split(AYAR.talimat_resmi).join(AYAR.talimat_ham), 'görünen metinde "sen" hitabı'],
     ['"Başka?" yalnız neden yazılınca', (h) => h.replace("var sonraki = ad === 'neden' ? 'baska' : '';", "var sonraki = (ad === 'neden' && metin) ? 'baska' : '';"), '"Başka?" sorulmadı'],
     ['yenilenince adım kayboluyor', (h) => h.replace("if (kalinan === 'neden' || kalinan === 'baska') {\n  durum.secimKayitli", "if (false) {\n  durum.secimKayitli"), 'yenilenince "Neden?" adımı kayboldu'],
+    ['yenilenince kartlar gizli kalıyor', (h) => h.replace("$('.sahne').hidden = false;", "$('.sahne').hidden = true;"), 'yenilenince seçilen kart görünmüyor'],
   ];
   const kirmizilar = [];
   for (const [ad, boz, beklenen] of KIRMIZI) {
@@ -1963,11 +2032,13 @@ def main():
         fark = [str(p.relative_to(DEPO)) for p, yeni in ((SAYFA, html), (UC, uc), (AKIS, akis))
                 if not p.exists() or p.read_text(encoding="utf-8") != yeni]
         fark += og_kontrol()
+        kr = kaynak_kirmizi(testler)
+        fark += ["kaynak kapısı kör: %s" % ad for ad, durdu in kr if not durdu]
         if fark:
             print("FARK: basılan dosya kaynakla aynı değil: %s · `python3 tools/kur/kur_insider.py` (ve --og) ile yeniden bas" % fark)
             return 1
-        print("kontrol: 3 çıktı kaynakla aynı · paylaşım görseli 1200×630, şablonla aynı · kapılar: %s"
-              % json.dumps(sonuc, ensure_ascii=False))
+        print("kontrol: 3 çıktı kaynakla aynı · paylaşım görseli 1200×630, şablonla aynı · kaynak kapısı kırmızı örnek %d/%d durdu · kapılar: %s"
+              % (sum(1 for _, d in kr if d), len(kr), json.dumps(sonuc, ensure_ascii=False)))
         # Sayfanın akış/geometri kapısı da kontrolün parçası (öz-denetim 5. tur: elle çağrılan kapı unutulur).
         t = tarayici(testler)
         if t == 3:
