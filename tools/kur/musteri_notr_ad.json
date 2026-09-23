@@ -30,9 +30,10 @@
       "not": "17. tur bağımsız çip denetçileri (beş sayfa): künye cümlesini açıklamıyordu (cümlede yapım aracı, marka rozeti, kod sahipliği yok; 'kod sahipliği' adı 'koda dokununca' ile yan yana düşüp teklifte olmayan bir sahiplik sözü gibi okunuyordu). Portalda şu an kullanılmıyor; künyenin izi SJ9l98kf."
     },
     "SJ9l98kf": {
-      "ad": "Kanıt zinciri: her kararın geri izlenebilmesi",
+      "ad": "Kanıt zinciri: kararın geri izlenebilmesi",
       "kart": "Bilinc/kartlar/strategic-marketing/SJ9l98kf.md",
-      "dayanak": "cevap indirim ya da güvence değil, kanıt zinciridir — her kararın gerçek bir kişinin sözüne kadar geri izlenebilmesi"
+      "dayanak": "cevap indirim ya da güvence değil, kanıt zinciridir — her kararın gerçek bir kişinin sözüne kadar geri izlenebilmesi",
+      "not": "19. tur bağımsız çip denetçileri: 'her' düştü. Söz ('Every line in this deck has a fingerprint on it.') ve adın 'her kararın' kısmı sayfanın her satırının izli olduğunu söylüyordu; portalda çipsiz satırlar var. Söz artık kartın BİREBİR ALINTILAR 5. satırı ('It stops feeling like your opinion and starts feeling like evidence.', kur_musteri.py SOZ_YEREL). Kapı: kur_musteri.py IZ_CELISKI SJ9l98kf ('söz': every line · fingerprint; 'ad': her karar · her satır)."
     },
     "TBhS34km": {
       "ad": "Uygulama planı: hepsini birden değil, tek tek",

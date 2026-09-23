@@ -620,7 +620,10 @@ SOZ_YEREL = {
     # 16. tur (yerleşim kapısı: söz, türünün sözcüğünü taşır): "tools don't survive retelling" yeniden anlatma cümlesinin sözüydü,
     # UXM1QkBn'nin dokuz yeri pilot / sonraki adım cümlesi. Aynı dersin altyazısından, adımı anlatan birebir söz.
     "UXM1QkBn": "Then from there you can have the pilot, which is the proof step.",
-    "SJ9l98kf": "Every line in this deck has a fingerprint on it.",
+    # 19. tur (bağımsız çip denetçisi): "Every line in this deck has a fingerprint on it." sayfanın her satırının izli olduğunu söylüyordu;
+    # aynı sayfalarda çipsiz satırlar var (çip her cümlede zorunlu değil), söz üzerinde durduğu sayfayı yalanlıyordu (B-1 ailesi). Kartın
+    # BİREBİR ALINTILAR 5. satırı, genel iddia kurmayan söz. "That is a paper trail." seçilmedi: aynı cümlede "pitch" (teknik kalıbı).
+    "SJ9l98kf": "It stops feeling like your opinion and starts feeling like evidence.",
     "yyEb2XrU": "You don't send proposals to convince, you send proposals to confirm.",
     "LjQsq9C8": "So you're no longer advertising the tool you use to build.",
     "zwJyUuIr": "They know they're gonna hire a plumber.",
@@ -1210,7 +1213,7 @@ def iskelet(S, anahtar, title, desc, govde, cta_metin, an_metin, ders_ad, ders_s
                                   "Yalnız %s için; arama motorlarına kapalı. Koda dokununca kaydın adı açılır; talimatın metni sayfada olan izlerde ikinci dokunuş talimatı açar." % c["ad"])
         # 17. tur (bağımsız çip denetçileri, beş sayfada): LjQsq9C8 ("So you're no longer advertising the tool you use to build.")
         # künye cümlesini açıklamıyordu (cümlede yapım aracı, marka rozeti, kod sahipliği yok); "kod sahipliği" adı "koda dokununca"
-        # ile yan yana düşüp teklifte olmayan bir sahiplik sözü gibi okunuyordu. Künyenin izi SJ9l98kf (fingerprint) tek başına.
+        # ile yan yana düşüp teklifte olmayan bir sahiplik sözü gibi okunuyordu. Künyenin izi SJ9l98kf (kanıt zinciri) tek başına.
         + " " + k("SJ9l98kf") + "</p>"
         + "</main>"
         + '<div class="alt-cubuk"><a class="pill" href="' + c["randevu"] + '">' + cta_metin + "</a></div>"
@@ -1820,10 +1823,13 @@ def sayfa_index(S, v):
              % (N(biten), N(len(adim)), N(100 * biten // len(adim)), N(kalem), k("UXM1QkBn"))
              + "</section>")
     a_o, n_o = NS("n-soru")
-    # 16. tur (yerleşim kapısı): waxH48FI ölçüt cümlesinin izi, o cümlenin ardında; "Grok ölçülemedi" ile biten durum cümlesi çipsiz.
+    # 16. tur (yerleşim kapısı): "Grok ölçülemedi" ile biten durum cümlesi çipsiz.
+    # 19. tur (bağımsız çip denetçisi): ölçüt cümlesindeki waxH48FI kalktı. Ad ("Görüşmeden sonra sabit özet şablonu") ve söz ("your recap
+    # should be eight lines") yalnız cümlenin nereden geldiğini söylüyordu, ölçütün kendisini açıklamıyordu; bu paragraf özetin satırı
+    # değil. Aynı ölçüt e-postada özetin 5. satırı (PROSEDÜR 2.5 "kısıt ya da karar ölçütü"): iz orada şablonun yuvası olarak kalır (IZ_YUVA).
     g.append('<section class="bolum"%s><h2 class="gozetim">Sizin "oldu" ölçütünüz</h2>'
-             '<p class="gorunen acil">%s\'da görünmek%s. %s Bugünkü durum: <b>Claude %s/%s</b> (%s ayrı ölçüm), %s, %s.</p>'
-             % (a_o, birincil, (" ; sektör kullanıyorsa " + ikincil).replace(" ;", ";") if ikincil else "", k("waxH48FI"), N(anilan), N(n),
+             '<p class="gorunen acil">%s\'da görünmek%s. Bugünkü durum: <b>Claude %s/%s</b> (%s ayrı ölçüm), %s, %s.</p>'
+             % (a_o, birincil, (" ; sektör kullanıyorsa " + ikincil).replace(" ;", ";") if ikincil else "", N(anilan), N(n),
                 N.soz(v["claude_olcum"]), ch_metin, gr_metin)
              + n_o + "</section>")
     # Görüşme özeti (waxH48FI) artık kendi sayfasında: /e-posta. Burada yalnız kapısı durur; aynı sekiz satır iki yerde basılmaz.
@@ -2203,8 +2209,11 @@ def sayfa_ozet(S, v):
         g.append('<section class="bolum"' + a_c + '><h2 class="gozetim">ChatGPT: bulundu, seçilmedi</h2><p class="gorunen acil">'
                  'ChatGPT %s cevapta %s kaynak gösterdi (%s tekil); %s\'%s supervise.com.tr.%s Bulunmak ilk adım; cevaba girmek için sayfanın alıntılanacak kadar net olması gerekiyor. %s</p>'
                  % (N(ch["olculen"]), N(ch["alinti"]), N(ch["alinti_tekil"]), N(ch["alintida"]), ek(ch["alintida"]), hv, k("tgbi10vb", "biCkn4qo"))
-                 + ('<p class="m-not">ChatGPT\'nin firma saydığı %s cevabın %s\'%s liste web sitelerinden değil, harita ve işletme kayıtlarından geldi. %s</p>'
-                    % (N(ch["firma_sayan"]), N(ch["harita"]), bulunma(ch["harita"]), k("kETG9fgX")) if ch["harita"] else "")
+                 # 19. tur (bağımsız çip denetçisi): kETG9fgX kalktı, cümle çipsiz. Kart Google harita paketinde ilk üçe çıkmayı anlatıyor
+                 # ("rank your client's business organically in the top three for a keyword"); ChatGPT'nin harita kartı Google değil (ham
+                 # kayıt q1 satır 5: "harita verisi Mapbox/OpenStreetMap"). "Google'da ilk üç → ChatGPT listesi" köprüsü ölçülmedi.
+                 + ('<p class="m-not">ChatGPT\'nin firma saydığı %s cevabın %s\'%s liste web sitelerinden değil, harita ve işletme kayıtlarından geldi.</p>'
+                    % (N(ch["firma_sayan"]), N(ch["harita"]), bulunma(ch["harita"])) if ch["harita"] else "")
                  + n_c + "</section>")
     a_n, n_n = NS("n-kaynak-ilk", "n-site", "n-alan", "n-rakip", "n-soru")
     g.append('<section class="bolum"%s><h2 class="gozetim">Claude\'un ilk ölçümündeki kaynak sayfalar: %s nokta, %s tanesi sizin</h2>' % (a_n, N(e["tekil"]), N(e["tekil_alan"]))
@@ -2369,7 +2378,7 @@ def sayfa_adimlar(S, v):
              % (a_t, N(1), N(e["sayfa"]), N(n), N.soz(v["claude_olcum"]), N(e["tekil"]), N(e2["claude"]["kaynak_url_tekil"]), N(e["rakip_denenen"]), N(e["rakip_olculen"]), ek(e["rakip_olculen"]), k("BitpU5y9", "DruFs8PM"), n_t)
              + '<div class="m-adim simdi"%s><div class="ust-satir"><span class="no">%s</span><h2 class="gozetim" style="margin:0">Pilot · %s kalem</h2><span class="rozetli">onayınızı bekliyor</span></div>'
              '%s<p class="m-not">Kalemler bu sırayla, tek tek uygulanır. %s</p>%s</div>'
-             % (a_p, N(2), N(len(pilot)), evre_html, k("TBhS34km", "y4NFj4Nv"), n_p)
+             % (a_p, N(2), N(len(pilot)), evre_html, k("TBhS34km"), n_p)      # 19. tur: y4NFj4Nv kalktı (sıra TBhS34km'in konusu)
              + '<div class="m-adim"%s><div class="ust-satir"><span class="no">%s</span><h2 class="gozetim" style="margin:0">Otorite</h2><span class="rozetli">pilot sonucuna bağlı</span></div>'
              '<ul class="m-liste soluk">%s</ul><p class="m-not">%s %s</p>%s</div>'
              % (a_o, N(3), "".join("<li>%s%s</li>" % (x[0].upper() + x[1:], (" " + k("kETG9fgX")) if tr_icerir(x, ["harita"]) else "") for x in otorite),
@@ -2996,7 +3005,8 @@ IZ_TUR = {
     # 17. tur: "güncel" ve "yeniden basıl" çıktı; "Bu sayfa nasıl güncellenir" başlığını ilerleme mesajı biçimine bağlıyordu.
     "IcFneFCE": ("güncelleme: yapılan, öğrenilen, sıradaki", ["yapıl", "öğren", "sıradaki", "sırada"], ["what we did", "learned"]),
     "LjQsq9C8": ("künye: araç markası taşımayan sayfa", ["platform", "marka", "yazılım", "araç"], ["tool"]),
-    "SJ9l98kf": ("kanıt zinciri: her satır bir kayda", ["kanıt", "izlen", "kayıt", "kayd", "dayan"], ["fingerprint"]),
+    # 19. tur: söz "fingerprint" (her satırın izi) yerine "evidence" (görüş değil kanıt); eski söz geri gelirse tür tutmaz → DUR.
+    "SJ9l98kf": ("kanıt zinciri: satırın kayda dayanması", ["kanıt", "izlen", "kayıt", "kayd", "dayan"], ["evidence"]),
     # 17. tur: "başlık", "açıklama", "görsel", "ölç", "denetim" çıktı; ad "denetim", cümle "başlık" ile ayrı ayrı tutuyordu (sekme başlığı
     # bulgusu, başlık-açıklama ve paylaşım görseli kalemleri, ölçüm satırı). Söz ve ad artık uygulama planından.
     "TBhS34km": ("uygulama planı: kalemler sırayla, tek tek", ["uygula", "sıra", "tek tek", "önce"], ["plan", "one point at a time"]),
@@ -3020,8 +3030,11 @@ IZ_TUR = {
                  ["discoverable", "citation"]),
     # 18. tur: söz "your recap should be eight lines" (şablon); "yeniden anlatıl" ve "accuracy" eski sözün (retelling) sözcükleriydi,
     # yeniden anlatma notu oAsDFGO7'de. Eski söz geri gelirse "recap" yok → DUR.
-    "waxH48FI": ("görüşme sonrası sabit özet", ["görüşme", "özet", "konuş", "ölçüt"], ["recap"]),
-    "y4NFj4Nv": ("yazılı kapsam: dahil, hariç, girdiler", ["yazılı", "yazıl", "kapsam", "dahil", "hariç", "girdi", "kalem", "erişim"], ["written"]),
+    # 19. tur: "ölçüt" çıktı; index'teki "oldu" ölçütü paragrafını (özetin satırı değil) yalnız başlığındaki sözcükle geçiriyordu. Özetin
+    # kendi satırında tür yuvadan tutar (IZ_YUVA: e-postanın sekiz satırı).
+    "waxH48FI": ("görüşme sonrası sabit özet", ["görüşme", "özet", "konuş"], ["recap"]),
+    # 19. tur: "kalem" çıktı; "Kalemler bu sırayla, tek tek uygulanır." cümlesini yalnız bu sözcükle geçiriyordu (sıra TBhS34km'in konusu).
+    "y4NFj4Nv": ("yazılı kapsam: dahil, hariç, girdiler", ["yazılı", "yazıl", "kapsam", "dahil", "hariç", "girdi", "erişim"], ["written"]),
     # 17. tur: "karar" çıktı; "karar görüşmesi" satırında teklif yok (B-3 ailesi).
     # 18. tur: "gün ve saat" çıktı; çelişen parça ("gün ve saati siz seçin", kart iki slot ister) kapıyı kendisi açıyordu. "karşılık"
     # (pilotun karşılığı incelemeden sonra yazılı gelir: teyit) ve "tek başına okun" (PROSEDÜR E: "don't review it alone") girdi.
@@ -3073,6 +3086,26 @@ IZ_CELISKI = {
     "DruFs8PM": [("ad", ["analitik"], 'kartın analitiği Google Analytics raporu ("GA raporlarının müşteriye verilecek kanıt olduğunu")')],
     "LjQsq9C8": [("ad", ["platform", "kod sahipliği"],
                   'kart yapım aracının rozetini silmeyi anlatıyor ("no longer advertising the tool you use to build")')],
+    # 19. tur (bağımsız çip denetçileri): dört bulgu
+    "kETG9fgX": [("cümle", ["chatgpt", "işletme kayıt", "işletme kayd"],
+                  'kart Google harita paketinde ilk üçü anlatıyor ("rank your client\'s business organically in the top three for a keyword"); '
+                  'ChatGPT\'nin harita kartı Mapbox/OpenStreetMap (ham kayıt q1 satır 5), köprü ölçülmedi')],
+    "y4NFj4Nv": [("cümle", ["bu sırayla", "tek tek"],
+                  'sıra ve tek tek uygulama TBhS34km\'in konusu ("go one point at a time"); y4NFj4Nv yazılmayanın varsayılması '
+                  '("if it\'s not written, it will be assumed")')],
+    #   "söz": gövdelerden biri balonun SÖZÜNDE geçerse DUR: söz, üzerinde durduğu sayfa hakkında sayfanın taşımadığı genel bir iddia kuruyor.
+    "SJ9l98kf": [("söz", ["every line", "fingerprint"],
+                  'söz "her satırın izi var" diyor; portalda çipsiz satırlar var (çip her cümlede zorunlu değil). Kartın genel iddia '
+                  'kurmayan sözü: "It stops feeling like your opinion and starts feeling like evidence."'),
+                 ("ad", ["her karar", "her satır"],
+                  'ad "her kararın" diyordu; künye ve kayıt cümleleri sayfanın her kararını izlemiyor. Dayanak: "her kararın gerçek bir '
+                  'kişinin sözüne kadar geri izlenebilmesi" (NE ÖĞRETİYOR), "her" genel iddia')],
+}
+# Yuva tablosu (19. tur): kimlik → (kap sınıfı, gerekçe). Çip bu sınıflı bir kabın İÇİNDEYSE tür yuvadan tutar: bağlı cümle kartın
+# şablonunun bir satırıdır. waxH48FI: e-postanın sekiz satırı kartın 8 satırlık özet şablonu ("your recap should be eight lines");
+# 5. satır "kısıt ya da karar ölçütü" (PROSEDÜR 2.5). Aynı ölçüt cümlesi özetin dışında (index "oldu" paragrafı) yuvasız: tür gövdeden tutmalı.
+IZ_YUVA = {
+    "waxH48FI": ("m-satirlar", "görüşme özetinin sekiz satırı: kartın 8 satırlık şablonu (PROSEDÜR 2)"),
 }
 _YUMUSAMA = {"k": "g", "p": "b", "t": "d"}                          # katlanmış uzayda (ç → c zaten aynı)
 def tr_icerir(metin, govdeler):
@@ -3102,6 +3135,10 @@ TR_ICERIR_KULLIYAT = ([
     ("6 CEVAP SAYFASI: kendi adresi", ["cevap sayfa"]), ("cevap sayfalarının her biri kendi adresinde", ["kendi adres"]),
     ("Pilotun karşılığı ve girdiler için son gün", ["karşılık"]), ("Bu özet tek başına okunmak için değil", ["tek başına okun"]),
     ("Ajan prosedürü: ne zaman ve nasıl · AI Automation", ["ne zaman ve nasıl"]),
+    # 19. tur: yeni çelişki gövdeleri büyük harf, ek ve ünlü düşmesiyle de tutar
+    ("KALEMLER BU SIRAYLA, TEK TEK UYGULANIR.", ["bu sırayla"]), ("sayfaların tek tek gönderilmesi", ["tek tek"]),
+    ("ChatGPT'nin firma saydığı 3 cevabın 3'ünde", ["chatgpt"]), ("harita ve İŞLETME KAYITLARINDAN geldi", ["işletme kayıt"]),
+    ("işletme kaydı", ["işletme kayd"]),
 ], [
     ("Aşağıdaki her sayı bir kayıttan basıldı.", ["ölç"]), ("6 soru Claude'a soruldu", ["soru-cevap"]),
     ("anabaşlık", ["başlık"]), ("Supervise yapay zekâ cevabında yok", ["sayfa yapısı"]), ("İzmir kuaför planı", ["izlen"]),
@@ -3120,6 +3157,10 @@ TR_ICERIR_KULLIYAT = ([
     ("Yeniden anlatılırken araç unutulur, sonuç kalır; bu yüzden paragraf sonuçla başlar.", IZ_TUR["waxH48FI"][1]),
     ("Sizin seçtiğiniz gün", ["siz seçin", "siz seçer"]), ("sonuç değişirse genişleme konuşulur", ["sonuç değişmedi"]),
     ("Kimin ne yaptığı", ["kim ne yapar"]), ("cevaba seçilen sayfa", ["cevap sayfa"]),
+    # 19. tur: denetçilerin bulduğu iki sözcük tesadüfü bugünkü tür gövdeleriyle EŞLEŞMEMELİ; kETG9fgX çelişkisi harita kalemini yutmamalı
+    ('Sizin "oldu" ölçütünüz · ChatGPT ve Claude\'da görünmek; sektör kullanıyorsa Grok.', IZ_TUR["waxH48FI"][1]),
+    ("Kalemler bu sırayla, tek tek uygulanır.", IZ_TUR["y4NFj4Nv"][1]),
+    ("Yerel işletme şeması ve harita profili", IZ_CELISKI["kETG9fgX"][0][1]), ("bu sıralamada", ["bu sırayla"]),
 ])
 OLCULMEDI_KULLIYAT = ([
     "Ölçülmedi.", "Doğrulamayı çözmek robotlara yasak; ölçülmedi.", "ChatGPT ilk deneme: sayfa açılmadı; ölçülmedi, sonra yeniden başlatıldı.",
@@ -3194,8 +3235,12 @@ def cip_yerlesimleri(doc):
             gruplar.append(grup)
             yazi = []
         etiket = _etiket(host)
+        ata, n_ = set(), host
+        while n_ is not None:                                       # 19. tur: yuva (IZ_YUVA) için birimin ve atalarının sınıfları
+            ata |= n_.sinif()
+            n_ = n_.u
         for kids, bagli in gruplar:
-            out.append({"kimlik": tuple(kids), "metin": bagli, "etiket": etiket, "sinif": host.sinif()})
+            out.append({"kimlik": tuple(kids), "metin": bagli, "etiket": etiket, "sinif": host.sinif(), "ata": ata})
     return out
 
 def yerlesim_hatalari(doc, sayfa, tablo=None):
@@ -3235,9 +3280,12 @@ def yerlesim_hatalari(doc, sayfa, tablo=None):
                 continue
             if kunye and kid not in IZ_KUNYE:
                 h.append("künyede künye dışı iz: %s → %s" % (kid, iz_))
-            if not tr_icerir(baglam, tur[1]):                             # 17. tur: künye muaf değil
+            yuva = IZ_YUVA.get(kid)
+            if not tr_icerir(baglam, tur[1]) and not (yuva and yuva[0] in y["ata"]):   # 17. tur: künye muaf değil · 19. tur: yuva
                 h.append("(kimlik, cümle türü) izin dışı: %s '%s' → %s" % (kid, tur[0], iz_))
             for alan, govde, neden in IZ_CELISKI.get(kid, ()):
+                if alan == "söz":
+                    continue                                              # sözün çelişkisi kimlik başına bir kez (aşağıda)
                 if alan == "cümle":
                     g_ = tr_icerir(baglam, govde)
                     if g_:
@@ -3255,6 +3303,11 @@ def yerlesim_hatalari(doc, sayfa, tablo=None):
         s_ = soz_.get(kid)
         if s_ and not any(re.search(r"(?<![a-z])" + re.escape(e_.lower()), s_.lower()) for e_ in tur[2]):
             h.append("balonun sözü türünü taşımıyor: %s '%s' → %r" % (kid, tur[0], s_[:70]))
+        for alan, govde, neden in IZ_CELISKI.get(kid, ()):
+            if alan == "söz" and s_:
+                g_ = next((e_ for e_ in govde if re.search(r"(?<![a-z])" + re.escape(e_.lower()), s_.lower())), None)
+                if g_:
+                    h.append("balonun sözü sayfayla çelişiyor: %s '%s' → %r (%s)" % (kid, g_, s_[:70], neden))
     olu = [tablo[i] for i, _ in satirlar if not kullanilan[i]]
     if olu:
         h.append("yerleşim tablosunda ölü satır (sayfada karşılığı yok): %s" % " | ".join("%s %r" % (s_, oz) for s_, oz, _ in olu[:3]))
@@ -3314,7 +3367,7 @@ YERLESIM = [
     # Durum (index)
     ("index", "Ölçüm aynı akşam tekrarlandı", ("BitpU5y9",)),                     # 18. tur: oAsDFGO7 kalktı (ölçüm sonucu)
     ("index", "kalemden oluşur ve yazılı onayınızla başlar", ("UXM1QkBn",)),
-    ("index", "görünmek; sektör kullanıyorsa", ("waxH48FI",)),                    # ölçüt cümlesi; "Grok ölçülemedi" cümlesi çipsiz
+    # 19. tur: "görünmek; sektör kullanıyorsa" (ölçüt cümlesi) çipsiz; waxH48FI özetin satırı olmayan paragrafı açıklamıyordu
     ("index", "ölçülemeyen şey", ("UlyZHxIs", "XJUqWH34")),
     ("index", "Aşağıdaki her sayı bir kayıttan basıldı", ("XJUqWH34", "DruFs8PM")),
     ("index", "sayfası tek tek ölçüldü", ("IcFneFCE", "DruFs8PM")),
@@ -3326,7 +3379,7 @@ YERLESIM = [
     ("musteri-ozet", "Ölçülen üç motorun hiçbirinin cevabında", ("BitpU5y9", "tgbi10vb")),
     ("musteri-ozet", "Claude sütunu iki ayrı ölçümün", ("BitpU5y9", "XJUqWH34")),
     ("musteri-ozet", "alıntılanacak kadar net", ("tgbi10vb", "biCkn4qo")),
-    ("musteri-ozet", "harita ve işletme kayıtlarından", ("kETG9fgX",)),
+    # 19. tur: "harita ve işletme kayıtlarından" çipsiz; kETG9fgX Google harita paketi, cümle ChatGPT'nin listesi (IZ_CELISKI)
     ("musteri-ozet", "önce kaynak okur, sonra seçip alıntılar", ("tgbi10vb", "biCkn4qo")),
     ("musteri-ozet", "Rakip listesi", ("XJUqWH34",)),
     ("musteri-ozet", "aramasız yazılan cevabın listesi sayılmaz", ("BitpU5y9",)),
@@ -3344,7 +3397,7 @@ YERLESIM = [
     ("next-steps", "site sahibi panellerine kayıt", ("TD5WeDXC", "mKtyYa7N")),
     ("next-steps", "öncesi ve sonrası tablosu. Bugünkü taban", ("BitpU5y9", "XJUqWH34")),
     ("next-steps", "karar görüşmesi", ("waxH48FI",)),                             # 17. tur: yyEb2XrU kalktı (satırda teklif yok)
-    ("next-steps", "Kalemler bu sırayla", ("TBhS34km", "y4NFj4Nv")),
+    ("next-steps", "Kalemler bu sırayla", ("TBhS34km",)),                         # 19. tur: y4NFj4Nv kalktı (IZ_CELISKI)
     ("next-steps", "harita profili", ("kETG9fgX",)),                              # not cümlesinden harita kalemine
     ("next-steps", "Bu adım bugün satılmaz", ("UXM1QkBn", "XJUqWH34")),
     ("next-steps", "aynı gün gelen özette yazılı olur", ("y4NFj4Nv", "waxH48FI")),
@@ -4159,9 +4212,9 @@ def sina(slug):
     t_ = tablo_degis("index", "Bu üç cümle", ("XJUqWH34", "IcFneFCE"))
     y18_kirmizi.append(("XJUqWH34 'Bu üç cümle' notunda (index)", lambda d_=d_, t_=t_: tablo_ile(t_, lambda: kapilar(d_, "index", N, v, ad_)),
                         "bağlı cümleyle çelişiyor: XJUqWH34", "yerleşim tablosu"))
-    # (4) + (9) + (10) waxH48FI eski sözü: index ölçüt satırı, e-posta 1. ve 5. satır
+    # (4) + (9) + (10) waxH48FI eski sözü: e-posta 1. ve 5. satır · 19. tur: index'te waxH48FI yok, kırmızı next-steps'te (özet kalemi)
     eski_wax = "they'll say something like some AI thing, automation guy, website thing, and accuracy dies."
-    for a_ in ("index", "e-posta"):
+    for a_ in ("next-steps", "e-posta"):
         y18_kirmizi.append(("waxH48FI eski sözü (%s)" % a_, lambda a_=a_: kapilar(rc_boz(sy[a_], "RC_SOZ", "waxH48FI", eski_wax), a_, N, v, ad_),
                             "balonun sözü türünü taşımıyor: waxH48FI", "yerleşim tablosu"))
     # waxH48FI yeniden anlatma notuna dönerse (söz artık şablon): tür tutmaz
@@ -4228,6 +4281,88 @@ def sina(slug):
             else:
                 print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:400]))
     ekstra += len(y18_kirmizi)
+    # 19. tur (bağımsız çip denetçilerinin 4 bulgusu): her bulgunun ESKİ hâli bugünkü basıma geri konur; tablo o hâle izin verir →
+    # kural (tür · yuva · çelişki · söz · ad) yine DURMALI, sebep tablo olmamalı. Eski kapı bu kırmızıların hepsini geçiriyordu.
+    y19_kirmizi = []
+    def iz_ile(tablo_adi, kid_, yeni_, f):
+        """IZ_TUR · IZ_YUVA'da kid_'in satırını geçici olarak değiştirip f'i koşar (None: satır kalkar)."""
+        tb_ = globals()[tablo_adi]
+        asil_ = tb_.get(kid_)
+        if yeni_ is None:
+            tb_.pop(kid_, None)
+        else:
+            tb_[kid_] = yeni_
+        try:
+            return f()
+        finally:
+            if asil_ is None:
+                tb_.pop(kid_, None)
+            else:
+                tb_[kid_] = asil_
+    # (1) index "oldu" ölçütü paragrafı: waxH48FI ölçüt cümlesinin ardında (18. tur basımı birebir)
+    m_ = re.search(r'(<h2 class="gozetim">Sizin "oldu" ölçütünüz</h2><p class="gorunen acil">[^<]*?görünmek[^<]*?\.)( Bugünkü durum)', ix)
+    if not m_:
+        raise SystemExit("sınama: index 'oldu' ölçütü paragrafı bulunamadı (19. tur waxH48FI kırmızısı geçersiz)")
+    d_ = rc_ekle(ix.replace(m_.group(0), m_.group(1) + " " + cip_("waxH48FI") + m_.group(2), 1), "waxH48FI")
+    t_ = tablo_arti(("index", "görünmek; sektör kullanıyorsa", ("waxH48FI",)))
+    y19_kirmizi.append(("waxH48FI 'oldu' ölçütü paragrafında (index)", lambda d_=d_: kapilar(d_, "index", N, v, ad_),
+                        "yerleşim tablosunda yok", None))
+    y19_kirmizi.append(("waxH48FI 'oldu' ölçütü paragrafında + tablo izin veriyor (index)",
+                        lambda d_=d_, t_=t_: tablo_ile(t_, lambda: kapilar(d_, "index", N, v, ad_)),
+                        "(kimlik, cümle türü) izin dışı: waxH48FI", "yerleşim tablosu"))
+    # yuva gerekli mi: e-posta 5. satırı (aynı ölçüt cümlesi, özetin satırı) yuvasız geçmemeli; geçerse tür yine sözcük tesadüfüyle tutuyor
+    y19_kirmizi.append(("waxH48FI e-posta 5. satırı yuvasız", lambda: iz_ile("IZ_YUVA", "waxH48FI", None, lambda: kapilar(ep, "e-posta", N, v, ad_)),
+                        "(kimlik, cümle türü) izin dışı: waxH48FI", "yerleşim tablosu"))
+    # 18. turun türü ("ölçüt" gövdesiyle) geri gelse bile index paragrafı bugünkü tabloda durur; eski tür + eski tablo birlikte geçirir
+    # (kanıt: eski kapı bu hâli geçiriyordu)
+    eski_wax_tur = (IZ_TUR["waxH48FI"][0], IZ_TUR["waxH48FI"][1] + ["ölçüt"], IZ_TUR["waxH48FI"][2])
+    try:
+        iz_ile("IZ_TUR", "waxH48FI", eski_wax_tur, lambda: tablo_ile(t_, lambda: kapilar(d_, "index", N, v, ad_)))
+        eski_wax_gecti = True
+    except KapiKaldi:
+        eski_wax_gecti = False
+    if not eski_wax_gecti:
+        raise SystemExit("sınama: 18. tur türü + tablo index 'oldu' paragrafını geçirmeliydi (19. tur kırmızısının kanıtı geçersiz)")
+    # (2) musteri-ozet ChatGPT harita notu: kETG9fgX ("harita" gövdesi türü tutturuyor; durduran çelişki tablosu)
+    d_ = rc_ekle(cip_ekle(oz_, "harita ve işletme kayıtlarından geldi.", "kETG9fgX", once="</p>"), "kETG9fgX")
+    t_ = tablo_arti(("musteri-ozet", "harita ve işletme kayıtlarından", ("kETG9fgX",)))
+    y19_kirmizi.append(("kETG9fgX ChatGPT harita notunda (musteri-ozet)", lambda d_=d_, t_=t_: tablo_ile(t_, lambda: kapilar(d_, "musteri-ozet", N, v, ad_)),
+                        "bağlı cümleyle çelişiyor: kETG9fgX", "yerleşim tablosu"))
+    # (3) SJ9l98kf eski sözü beş sayfada · tür eski sözcüğüyle ("fingerprint") geri gelse bile söz çelişkisi durdurur
+    eski_sj = "Every line in this deck has a fingerprint on it."
+    eski_sj_ad = "Kanıt zinciri: her kararın geri izlenebilmesi · Strategic Marketing"
+    eski_sj_tur = (IZ_TUR["SJ9l98kf"][0], IZ_TUR["SJ9l98kf"][1], IZ_TUR["SJ9l98kf"][2] + ["fingerprint"])
+    for a_ in ("index", "musteri-ozet", "next-steps", "e-posta", "working-robots"):
+        y19_kirmizi.append(("SJ9l98kf eski sözü (%s)" % a_, lambda a_=a_: kapilar(rc_boz(sy[a_], "RC_SOZ", "SJ9l98kf", eski_sj), a_, N, v, ad_),
+                            "balonun sözü sayfayla çelişiyor: SJ9l98kf", "yerleşim tablosu"))
+        y19_kirmizi.append(("SJ9l98kf eski sözü + eski tür (%s)" % a_,
+                            lambda a_=a_: iz_ile("IZ_TUR", "SJ9l98kf", eski_sj_tur, lambda: kapilar(rc_boz(sy[a_], "RC_SOZ", "SJ9l98kf", eski_sj), a_, N, v, ad_)),
+                            "balonun sözü sayfayla çelişiyor: SJ9l98kf", "balonun sözü türünü taşımıyor"))
+        y19_kirmizi.append(("SJ9l98kf eski adı 'her kararın' (%s)" % a_,
+                            lambda a_=a_: kapilar(rc_boz(sy[a_], "RC_KIMLIK", "SJ9l98kf", eski_sj_ad), a_, N, v, ad_),
+                            "balonun adı bağlı cümlede karşılıksız: SJ9l98kf", "yerleşim tablosu"))
+    # (4) next-steps "Kalemler bu sırayla": y4NFj4Nv (18. tur basımı birebir) · türe "kalem" geri gelse bile çelişki durdurur
+    d_ = tek_degis(ns_, "tek tek uygulanır. %s" % cip_("TBhS34km"), "tek tek uygulanır. %s" % cip_("TBhS34km", "y4NFj4Nv"), "next-steps sıra notu")
+    t_ = tablo_degis("next-steps", "Kalemler bu sırayla", ("TBhS34km", "y4NFj4Nv"))
+    y19_kirmizi.append(("y4NFj4Nv 'Kalemler bu sırayla' notunda (next-steps)", lambda d_=d_: kapilar(d_, "next-steps", N, v, ad_),
+                        "yerleşim tablosuyla tutmuyor", None))
+    y19_kirmizi.append(("y4NFj4Nv 'Kalemler bu sırayla' + tablo izin veriyor (next-steps)",
+                        lambda d_=d_, t_=t_: tablo_ile(t_, lambda: kapilar(d_, "next-steps", N, v, ad_)),
+                        "(kimlik, cümle türü) izin dışı: y4NFj4Nv", "yerleşim tablosu"))
+    eski_y4_tur = (IZ_TUR["y4NFj4Nv"][0], IZ_TUR["y4NFj4Nv"][1] + ["kalem"], IZ_TUR["y4NFj4Nv"][2])
+    y19_kirmizi.append(("y4NFj4Nv 'Kalemler bu sırayla' + tablo + eski tür 'kalem' (next-steps)",
+                        lambda d_=d_, t_=t_: iz_ile("IZ_TUR", "y4NFj4Nv", eski_y4_tur, lambda: tablo_ile(t_, lambda: kapilar(d_, "next-steps", N, v, ad_))),
+                        "bağlı cümleyle çelişiyor: y4NFj4Nv", "yerleşim tablosu"))
+    for ad_k, f, gerekce, yasak in y19_kirmizi:
+        try:
+            f()
+            print("  KAÇIRDI: %s" % ad_k)
+        except KapiKaldi as hata:
+            if gerekce in str(hata) and not (yasak and yasak in str(hata)):
+                durdu += 1
+            else:
+                print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:400]))
+    ekstra += len(y19_kirmizi)
     # yeşil: düzeltilmiş basımda yerleşim kapısı beş sayfada da temiz (kapi_hepsi yukarıda geçti; sayım buradan)
     yer = {a_: yerlesim_hatalari(d_, a_) for a_, d_ in sayfalar.items()}
     if any(h_ for _, h_ in yer.values()):
@@ -4239,10 +4374,10 @@ def sina(slug):
     for x in ti_hata + ol_hata:
         print("  YERLEŞİM KÜLLİYATI ŞAŞTI: %r" % (x,))
     print("yerleşim: %d grup · %d çip · tablo %d satır · ölçülmedi cümlesi %d (izi yalnız dürüstlük) · künye %d · tür %d kimlik · "
-          "kırmızı %d (B-1…B-4 eski hâli %d) · 17. tur kırmızı %d · 18. tur kırmızı %d · külliyat gövde %d/%d · ölçülmedi %d/%d · şaşan %d"
+          "kırmızı %d (B-1…B-4 eski hâli %d) · 17. tur kırmızı %d · 18. tur kırmızı %d · 19. tur kırmızı %d · külliyat gövde %d/%d · ölçülmedi %d/%d · şaşan %d"
           % (sum(s_["grup"] for s_, _ in yer.values()), sum(s_["cip"] for s_, _ in yer.values()), len(YERLESIM),
              sum(s_["olculmedi"] for s_, _ in yer.values()), sum(s_["kunye"] for s_, _ in yer.values()), len(IZ_TUR),
-             len(y16_kirmizi), sum(1 for a_ in y16_kirmizi if a_[0].startswith("B-")), len(y17_kirmizi), len(y18_kirmizi),
+             len(y16_kirmizi), sum(1 for a_ in y16_kirmizi if a_[0].startswith("B-")), len(y17_kirmizi), len(y18_kirmizi), len(y19_kirmizi),
              len(TR_ICERIR_KULLIYAT[0]), len(TR_ICERIR_KULLIYAT[1]), len(OLCULMEDI_KULLIYAT[0]), len(OLCULMEDI_KULLIYAT[1]), len(ti_hata) + len(ol_hata)))
     if ti_hata or ol_hata:
         raise SystemExit(1)
