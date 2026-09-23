@@ -18,19 +18,19 @@
 <style>:root{color-scheme:light dark}html,body{margin:0}[hidden]{display:none!important}
 /* Recla sunum sayfaları · ortak tasarım katmanı. Yazı tipi: sistem (iPhone SF); kırık beyaz zemin, terracotta vurgu, 22–28px köşe, siyah pill buton. */
 :root{
-  --zemin:#F6F4EF; --kart:#FCFBF8; --cip:#EFEDE7; --cip2:#ECEAE3; --murekkep:#1E1D1A; --soluk:#98958C; --cizgi:rgba(30,29,26,.10);
-  --vurgu:#C85A3A; --vurgu-acik:#F3DCD3; --iyi:#1F7A3A; --pill:#1C1B18; --pill-yazi:#F6F4EF;
+  --zemin:#F6F4EF; --kart:#FCFBF8; --cip:#EFEDE7; --cip2:#ECEAE3; --murekkep:#1E1D1A; --soluk:#5B564F; --cizgi:rgba(30,29,26,.10);
+  --vurgu:#C85A3A; --vurgu-metin:#A03F24; --vurgu-acik:#F3DCD3; --iyi:#1F7A3A; --pill:#1C1B18; --pill-yazi:#F6F4EF;
   --golge:0 2px 14px rgba(0,0,0,.07); --golge-buyuk:0 6px 20px rgba(0,0,0,.14);
   --serif:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --zemin:#1B1A17; --kart:#232220; --cip:#2E2C28; --cip2:#33312C; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.12);
-  --vurgu:#E07A57; --vurgu-acik:#4A2A20; --iyi:#6FC48A; --pill:#F6F4EF; --pill-yazi:#1B1A17;
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --iyi:#6FC48A; --pill:#F6F4EF; --pill-yazi:#1B1A17;
   --golge:0 2px 14px rgba(0,0,0,.35); --golge-buyuk:0 6px 20px rgba(0,0,0,.5);
 }}
 :root[data-theme="dark"]{
   --zemin:#1B1A17; --kart:#232220; --cip:#2E2C28; --cip2:#33312C; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.12);
-  --vurgu:#E07A57; --vurgu-acik:#4A2A20; --iyi:#6FC48A; --pill:#F6F4EF; --pill-yazi:#1B1A17;
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --iyi:#6FC48A; --pill:#F6F4EF; --pill-yazi:#1B1A17;
   --golge:0 2px 14px rgba(0,0,0,.35); --golge-buyuk:0 6px 20px rgba(0,0,0,.5);
 }
 *{box-sizing:border-box}
@@ -58,7 +58,7 @@ p{margin:0}
 /* ders kimliği = parmak izi */
 .k{font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--soluk);background:var(--cip);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
 .k:hover,.k:focus,.k.acik{color:var(--murekkep);background:var(--cip2);outline:none}
-.k.soz{background:var(--vurgu-acik);color:var(--vurgu)}
+.k.soz{background:var(--vurgu-acik);color:var(--vurgu-metin)}
 .k .k-balon{display:none;position:absolute;left:0;bottom:calc(100% + 8px);background:var(--pill);color:var(--pill-yazi);font-family:var(--sans);font-size:13px;line-height:1.4;padding:10px 12px;border-radius:12px;white-space:normal;width:max-content;max-width:300px;box-shadow:var(--golge-buyuk);z-index:30;letter-spacing:0;text-align:left;font-weight:400;cursor:default}
 .k.acik .k-balon{display:block;animation:k-gir .18s ease-out}
 .k .k-balon.alt{bottom:auto;top:calc(100% + 8px)}
@@ -83,12 +83,12 @@ details.tik table{width:100%;border-collapse:collapse;font-size:14.5px;font-vari
 details.tik td,details.tik th{text-align:left;vertical-align:top;padding:8px 6px;border-top:1px solid var(--cizgi)}
 details.tik th{color:var(--soluk);font-weight:500;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;border-top:0}
 .tablo-kutu{overflow-x:auto}
-.rozetli{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--vurgu);background:var(--vurgu-acik);border-radius:6px;padding:2px 6px;vertical-align:middle}
+.rozetli{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--vurgu-metin);background:var(--vurgu-acik);border-radius:6px;padding:2px 6px;vertical-align:middle}
 .rozetli.olcum{color:var(--iyi);background:transparent;border:1px solid var(--iyi)}
 /* kartlar: seçenek / paket / fayda */
 .kartlar{display:grid;gap:12px;margin-top:16px}
 .kart{background:var(--kart);border-radius:22px;padding:18px;box-shadow:var(--golge)}
-.kart .no{font-family:var(--mono);font-size:12px;color:var(--vurgu);margin-bottom:6px}
+.kart .no{font-family:var(--mono);font-size:12px;color:var(--vurgu-metin);margin-bottom:6px}
 .kart h3{font-family:var(--sans);font-size:17px;font-weight:600;margin-bottom:6px}
 .kart p{font-size:15px;color:var(--murekkep)}
 .kart.onerilen{outline:2px solid var(--vurgu)}
@@ -134,6 +134,16 @@ details.tik th{color:var(--soluk);font-weight:500;font-size:12.5px;letter-spacin
   .giris:nth-child(2){animation-delay:.08s}.giris:nth-child(3){animation-delay:.16s}.giris:nth-child(4){animation-delay:.24s}
   @keyframes gir{from{opacity:.001;transform:translateY(10px)}to{opacity:1;transform:none}}
 }
+/* Dil anahtarı · TEK KAYNAK. Üç sayfa (index · yatirimci · robots) buradan alır.
+   Sönük görünüm RENKLE verilir, opacity ile DEĞİL: opacity:.55 iki durumu da AA'nın
+   altına düşürüyordu (axe: TR 3,74 · EN 2,53; gerekli 4,5). Ders hükmü korunur
+   (kat üstünde tek şey, MyrEnYxu enerji maliyeti): küçük boy, ince çerçeve,
+   gölge yalnız üstüne gelince. */
+.dil{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:20;display:flex;background:var(--kart);border-radius:99px;border:1px solid var(--cizgi);padding:2px;transition:box-shadow .18s}
+.dil:hover,.dil:focus-within{box-shadow:var(--golge)}
+.dil button{border:0;background:transparent;color:var(--soluk);font:600 12px/1 var(--sans);padding:8px 11px;border-radius:99px;cursor:pointer;min-height:32px}
+.dil button[aria-pressed="true"]{background:var(--pill);color:var(--pill-yazi)}
+.dil button:focus-visible{outline:2px solid var(--vurgu)}
 
 .dil{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:20;display:flex;background:var(--kart);border-radius:99px;box-shadow:var(--golge);padding:3px}
 .dil button{border:0;background:transparent;color:var(--soluk);font:600 13px/1 var(--sans);padding:0 14px;border-radius:99px;cursor:pointer;min-height:44px;min-width:44px}
