@@ -525,10 +525,17 @@ def ust(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">
 # Cümle bu yüzden koşullu: metni sayfada olan izde ikinci dokunuş kaynağın cümlesini açar (kimlikler3.js ipucu satırını da
 # yalnız o izde basar). / · /yatirimci · /robots · /hakkimizda aynı cümleyi buradan alır.
 # İpucu satırı (kullanıcı kararı 23 Eyl 09:2x, MEKANIZMA-ADI §3.2a): "bir daha dokun: kaynak izi" · EN "tap again: Source Trail".
-# Cümle ipucuyla aynı iki kelimeyle konuşur: "bir daha dokun" + "kaynak izi". Eski ipucular ESKI_IPUCU'da, kapı terim_kapisi().
-IZ_NASIL_TR = "Üstüne gel ya da dokun, kaydın adını gör. Metni sayfada olan izde bir daha dokun, kaynak izini oku."
-IZ_NASIL_EN = "Hover or tap to see the record's name. Where its text is on the page, tap again to read the Source Trail."
-def legend(m): return '<p class="aciklama">'+m.s("Cümlelerin yanındaki küçük kod o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği. "+IZ_NASIL_TR,"The small code beside a sentence is its Source Trail: the ID of the written rule behind it. "+IZ_NASIL_EN)+" "+k("SJ9l98kf")+"</p>"
+# 2. tur (PR #47 öz-denetimi 20260923-094632, B3 + (i)): 1. turun cümlesi "Metni sayfada olan izde bir daha dokun, kaynak izini
+# oku" idi. Koşul okunmuyordu (her çipin metni zaten sayfada; /robots'ta 198 çipin 102'sinde ikinci dokunuş bir şey açmıyor)
+# ve "kaynak izini oku" lejantla çelişiyordu (lejant: küçük kod = kaynak izi, yani ekranda duranı okut). Koşul artık okurun
+# GÖRDÜĞÜ şey: kimlikler3.js ipucu satırını yalnız cümlesi olan izde basar; cümle ipucuyu birebir anar ve ikinci dokunuşun NE
+# açtığını söyler. Ders: rJ8kjd5C "You want your CTA to be clear. You want it to make sense." İpucu metni ipucu.py'den.
+import ipucu as _ipucu
+LEJANT_TR = "Cümlelerin yanındaki küçük kod o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği."
+LEJANT_EN = "The small code beside a sentence is its Source Trail: the ID of the written rule behind it."
+IZ_NASIL_TR = "Üstüne gel ya da dokun, kaydın adını gör. Balonda “%s” çıkarsa bir daha dokun, kaynağın kendi cümlesi açılır." % _ipucu.IPUCU_TR
+IZ_NASIL_EN = "Hover or tap to see the record's name. If the bubble shows “%s”, tap again and the source's own sentence opens." % _ipucu.IPUCU_EN
+def legend(m): return '<p class="aciklama">'+m.s(LEJANT_TR+" "+IZ_NASIL_TR,LEJANT_EN+" "+IZ_NASIL_EN)+" "+k("SJ9l98kf")+"</p>"
 def canli_alan(m,ph_is,ph_sehir,metin_tr,metin_en,buton_tr,buton_en,kaynaklar):
     p1=m.ph(ph_is[0],ph_is[1]); p2=m.ph(ph_sehir[0],ph_sehir[1])
     return ('<div class="canli" data-isletmeni-yaz><div class="baslik"><i></i> '+m.s("İşletmeni yaz","Type your business")+'</div>'
@@ -948,33 +955,15 @@ def terim_metni(doc):
     return _h.unescape(" \n".join(parca))
 # ——— baloncuk ipucu · kullanıcı kararı 23 Eyl 09:2x: "'bir daha dokun: kaynak izi' onaylandı, bu." ———————————————
 # Birinci dokunuşta balonun altındaki satır. Kaynağı TEK: kimlikler3.js (sayfalara gömülür; kur_cerceve /hakkimizda'nın
-# gömülü kopyasını her basımda tazeler; prototip üreticisi kendi kopyasını çevirir). Eski ipucular sayfanın HAM metninde
-# (betik dizgesi, yorum, öznitelik; HTML varlığı ve JS \uXXXX kaçışı çözülür, Türkçe harf katlanır, boşluk teklenir) 0 olmalı;
-# baloncuk betiği taşıyan sayfada iki dilin yeni ipucu da BULUNMALI. Geçmezse IzDurdu: sayfa BASILMAZ.
-IPUCU_TR = "bir daha dokun: kaynak izi"
-IPUCU_EN = "tap again: Source Trail"
-ESKI_IPUCU = (
-    "izin götürdüğü talimat", "izin götürdüğü cümle",
-    "tap again for the rule the trail leads to", "tap again for the line the trail leads to",
-    "profesörün kendi talimatı", "tap again for the professor’s own instruction",
-    "dersin kendi sözü", "lesson’s own words",
-)
-def _ipucu_katla(x):
-    import html as _h
-    x = _h.unescape(_h.unescape(x))
-    x = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m_: chr(int(m_.group(1), 16)), x)
-    x = x.replace("’", "'").replace("‘", "'").replace("\\'", "'")
-    return re.sub(r"\s+", " ", x.translate(_KATLA_TR).lower())
+# gömülü kopyasını her basımda tazeler; prototip üreticisi kendi kopyasını çevirir). Kapı TEK: tools/kur/ipucu.py (yan
+# etkisiz; test/ipucu-kapisi.test.mjs de depodaki bütün sayfaları aynı kapıdan geçirir). PR #47 2. tur (denetçi
+# 20260923-100850): kök "izin götürdüğü" (§3.2a) · etiketle bölünmüş sözcük · NFD · U+02BC · JS \x · yeni ipucunun harfi
+# harfine yazımı artık duruyor; 1. turda kaçıyorlardı. Geçmezse IzDurdu: sayfa BASILMAZ.
+IPUCU_TR, IPUCU_EN, ESKI_IPUCU = _ipucu.IPUCU_TR, _ipucu.IPUCU_EN, _ipucu.ESKI_IPUCU
 def ipucu_kapisi(doc, ad="sayfa"):
-    k = _ipucu_katla(doc)
-    kotu = [e for e in ESKI_IPUCU if _ipucu_katla(e) in k]
-    if kotu:
-        raise IzDurdu("%s: eski baloncuk ipucu %d çeşit (%s). Yeni: '%s' · '%s'. BASILMADI"
-                      % (ad, len(kotu), " | ".join(kotu), IPUCU_TR, IPUCU_EN))
-    if re.search(r"""className\s*=\s*["']k-balon["']""", doc):
-        eksik = [i for i in (IPUCU_TR, IPUCU_EN) if _ipucu_katla(i) not in k]
-        if eksik:
-            raise IzDurdu("%s: baloncuk betiği var, yeni ipucu yok (%s). BASILMADI" % (ad, " · ".join(eksik)))
+    s = _ipucu.sorunlar(doc)
+    if s:
+        raise IzDurdu("%s: %s. Yeni: '%s' · '%s'. BASILMADI" % (ad, " · ".join(s), IPUCU_TR, IPUCU_EN))
     return 0
 def terim_kapisi(doc, ad="sayfa"):
     ipucu_kapisi(doc, ad)
@@ -1255,7 +1244,9 @@ TERIM_KIRMIZI = [
     ("baloncuk betiği var, yeni ipucu YOK (ikisi de boş)", _SINA_BALON.replace("@EN", "").replace("@TR", "")),
     ("baloncuk betiği var, EN yeni ipucu yok (TR tek)", _SINA_BALON.replace("@EN", "tap again").replace("@TR", "bir daha dokun: kaynak izi")),
     ("baloncuk betiği var, TR yeni ipucu yok (EN tek)", _SINA_BALON.replace("@EN", "tap again: Source Trail").replace("@TR", "bir daha dokun")),
-]
+    # 2. tur (denetçi bulgu 1): 1. turda YEŞİL sayılan örnek. §3.2a "izin götürdüğü"yü tek başına eski metin sayar.
+    ("kök 'izin götürdüğü' tek başına: 'izin götürdüğü kaynağı gör' (1. turda yeşildi)", "<p>Koda dokun, izin götürdüğü kaynağı gör.</p>"),
+] + [("ipucu.py: " + ad, ek) for ad, ek in _ipucu.KIRMIZI]     # denetçinin kaçan kırmızıları (K6-K11 · Y2) dahil
 TERIM_YESIL = [
     ("taban (sınıf · kimlik · JSON anahtarı · işlev adı · yorum)", ""),
     ("href içinde ders", '<a href="/ders-arsivi">arşiv</a>'),
@@ -1269,8 +1260,7 @@ TERIM_YESIL = [
     ("RC_KIMLIK okunur: var M=window.RC_KIMLIK||{} ataması değil", "<script>var M=window.RC_KIMLIK||{};</script>"),
     ("baloncuk betiği + yeni ipucu (TR 'bir daha dokun: kaynak izi' · EN 'tap again: Source Trail')",
      _SINA_BALON.replace("@EN", "tap again: Source Trail").replace("@TR", "bir daha dokun: kaynak izi")),
-    ("izin sözcüğü tek başına: 'izin götürdüğü kaynağı gör' eski ipucu değil", "<p>Koda dokun, izin götürdüğü kaynağı gör.</p>"),
-]
+] + [("ipucu.py: " + ad, ek) for ad, ek in _ipucu.YESIL]
 def terim_sina(sayfalar=()):
     kalan = 0
     for ad, ek in TERIM_KIRMIZI:

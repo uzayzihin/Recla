@@ -21,7 +21,8 @@ Sınama: `python3 tools/kur/kur_vaka.py --sina` kırmızı ve yeşil örnekler, 
 import os, sys, re, json, html, shutil, pathlib, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from kur_ortak import (KAYIT_BASLIK, kayit_yolu, meta, kafa, KIM, HAREKET, k, ust, giris, JS_ISARET, ld, KURUM, Metin, DEPO, _AY,
-                       _OLCUM_KOK, css_kapisi, hareket_kapisi, cip_kapisi, kimlik_sozlugu, kunye, kunye_kapisi, terim_kapisi)
+                       _OLCUM_KOK, css_kapisi, hareket_kapisi, cip_kapisi, kimlik_sozlugu, kunye, kunye_kapisi, terim_kapisi,
+                       LEJANT_TR, IZ_NASIL_TR)
 # Karşılaştırma reçetesi TEK: kur_karne.katla (CLAUDE.md §2: İ·I·i·ı → i, aksan düşer, harf/rakam dışı → boşluk).
 # F7b · öz-denetim 6. tur Y3: burada ikinci bir katla() vardı ve aynı şeyi yapmıyordu (aksanı korurdu: "Sağlık" → "sağlik"),
 # commit başlığı ise "katlama tek reçete" diyordu. Maske kapısı artık kur_karne ile aynı katlamayla ölçer (daha sıkı:
@@ -351,6 +352,7 @@ VAKA_CSS = ("""
 .bolum h3{font-size:18.5px;line-height:1.3;margin-top:26px}
 .bolum p{margin-top:10px;font-size:16px;line-height:1.6}
 .bolum p.not{font-size:13.5px;line-height:1.55;color:var(--soluk)}
+.vaka-lejant{margin-top:14px;font-size:13.5px;line-height:1.55;color:var(--soluk)}
 .bolum .liste li{font-size:16px}
 .bos{color:var(--soluk)}
 .vaka-tablo{width:100%;margin-top:14px;border-collapse:separate;border-spacing:0;background:var(--kart);border-radius:18px;box-shadow:var(--golge);font-size:14.5px;line-height:1.5;font-variant-numeric:tabular-nums}
@@ -407,6 +409,13 @@ def sayfa_html(v, slug, adli, c):
         if x not in c.T:
             c.eksik.append(x)
         c.kimlik.append(x)
+    # Kaynak izi lejantı (PR #47 2. tur, öz-denetim 20260923-094632 B2): /vaka'da lejant yoktu; ipucu "bir daha dokun: kaynak
+    # izi" anlamını lejanttan alıyor. / · /yatirimci · /robots ile aynı iki cümle (kur_ortak.LEJANT_TR + IZ_NASIL_TR), aynı çip.
+    lejant_ids = ["SJ9l98kf"]
+    for x in lejant_ids:
+        if x not in c.T:
+            c.eksik.append(x)
+        c.kimlik.append(x)
     rozet = "anonim sürüm, ad ve alan adı maskeli" if not adli else "adlı sürüm, müşterinin onayıyla"
     iso = tarih_iso(v["tarih"])
     zaman = ('<time datetime="%s">Ölçüm tarihi: %s</time>' % (iso, esc(v["tarih"])) if iso
@@ -426,6 +435,7 @@ def sayfa_html(v, slug, adli, c):
       + '<p class="vaka-rozet"%s>%s <span class="rozetli" role="note">%s</span> %s</p>'
         % (giris(2), zaman, rozet, k(*surum_ids))
       + "".join('<p class="alt"%s>%s</p>' % (giris(3), satir_ici(g_, c)) for g_ in v["giris"])
+      + '<p class="vaka-lejant">%s %s</p>' % (esc(LEJANT_TR + " " + IZ_NASIL_TR), k(*lejant_ids))
       + "</section>" + bolumler
       + '<p class="imza">Recla · %s · <a href="/kvkk">KVKK</a> · '
         '<a href="/iletisim">İletişim</a><br>%s</p>' % (KURUM["mail"], kunye())
