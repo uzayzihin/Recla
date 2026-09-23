@@ -1,5 +1,5 @@
 {
-  "_not": "Müşteri portalı çip balonunun NÖTR KONU ADI (şef kararı 23 Eyl: balon kaynağın satış tekniği başlığını okura uygulanmış gibi göstermez; dayanak oriy7qVC 'Salesman markers · Pushing for the sale (too early)' ve SJ9l98kf 'paper trail': kimlik çipi kalır). Her ad, 'kart' alanındaki kartın NE ÖĞRETİYOR bölümünden türetildi; 'dayanak' o bölümde BİREBİR geçen parça(lar)dır ('…' parçaları ayırır; yıldız, ters tırnak ve boşluk biçimi katlanır). Kapı (kur_musteri.py notr_ad): dayanak bölümde birebir değilse, adın 4+ harfli her sözcüğünün ilk 4 harfi dayanakta bir sözcük başı olarak geçmiyorsa, adda teknik kalıbı / kaynak başlığından iki sözcük / tamamı büyük harf başlık / L<n> varsa, kart yolu diskteki kartla aynı değilse basım DURUR. Kartı olmayan kimlik [ARAŞTIRILMADI]: çipi gövdeye basılmaz. 16. tur (yerleşim kapısı, kur_musteri.py yerlesim_hatalari): ad dayanaktan türemek yetmez, çipin bindiği cümleyi de açıklamalı. Her kimliğin cümle türü IZ_TUR'da; türün Türkçe gövdesi adda ve bağlı cümlede, İngilizce sözcüğü balonun sözünde geçmezse basım DURUR; her çip yerleşimi YERLESIM tablosunda satır satır yazılı. 17. tur: künye de bağlı cümlesinden ölçülür; kartla çelişen cümle parçası ve bağlı cümlede karşılıksız ad konusu kur_musteri.py IZ_CELISKI'de kartın birebir sözüyle yazılı, geçerse basım DURUR.",
+  "_not": "Müşteri portalı çip balonunun NÖTR KONU ADI (şef kararı 23 Eyl: balon kaynağın satış tekniği başlığını okura uygulanmış gibi göstermez; dayanak oriy7qVC 'Salesman markers · Pushing for the sale (too early)' ve SJ9l98kf 'paper trail': kimlik çipi kalır). Her ad, 'kart' alanındaki kartın NE ÖĞRETİYOR bölümünden türetildi; 'dayanak' o bölümde BİREBİR geçen parça(lar)dır ('…' parçaları ayırır; yıldız, ters tırnak ve boşluk biçimi katlanır). Kapı (kur_musteri.py notr_ad): dayanak bölümde birebir değilse, adın 4+ harfli her sözcüğünün ilk 4 harfi dayanakta bir sözcük başı olarak geçmiyorsa, adda teknik kalıbı / kaynak başlığından iki sözcük / tamamı büyük harf başlık / L<n> varsa, kart yolu diskteki kartla aynı değilse basım DURUR. Kartı olmayan kimlik [ARAŞTIRILMADI]: çipi gövdeye basılmaz. 16. tur (yerleşim kapısı, kur_musteri.py yerlesim_hatalari): ad dayanaktan türemek yetmez, çipin bindiği cümleyi de açıklamalı. Her kimliğin cümle türü IZ_TUR'da; türün Türkçe gövdesi adda ve bağlı cümlede, İngilizce sözcüğü balonun sözünde geçmezse basım DURUR; her çip yerleşimi YERLESIM tablosunda satır satır yazılı. 17. tur: künye de bağlı cümlesinden ölçülür; kartla çelişen cümle parçası ve bağlı cümlede karşılıksız ad konusu kur_musteri.py IZ_CELISKI'de kartın birebir sözüyle yazılı, geçerse basım DURUR. 18. tur: çelişki tablosu (IZ_CELISKI) tarih, takvim seçimi, sahiplik, ölçüm sonucu, güncelleme biçimi ve cevap sayfası cümlelerine genişledi; ad kartın NE ÖĞRETİYOR'undan bağlı cümlede karşılığı olmayan konuyu taşırsa ('ad' alanı) DUR.",
   "kimlik": {
     "BitpU5y9": {
       "ad": "Arama ve yapay zekâ aramasında performansı ölçmek",
@@ -76,6 +76,12 @@
       "kart": "Bilinc/kartlar/strategic-marketing/kETG9fgX.md",
       "dayanak": "bir yerel hizmet işletmesinin Google Business Profile'ını (GBP) \"hizmet + şehir\" anahtar kelimesinde organik olarak ilk üçe (harita paketi) çıkarmayı … görünürlük işi"
     },
+    "lX9YlG3M": {
+      "ad": "Denetçi ayrı bir ajan olmalı",
+      "kart": "Bilinc/kartlar/ai-automation/lX9YlG3M.md",
+      "dayanak": "denetçi ayrı bir ajan olmalıdır",
+      "not": "18. tur: ormd8kWA'nın yerine denetim cümlelerinde (working-robots 'Bağımsız çürütme' ve 'Teşhis belgesindeki 28 iddia', e-posta 'Bağımsız çürütme'). Kartın NE ÖĞRETİYOR'u: 'modelin kendi ödevini notlaması yanlı sensördür, denetçi ayrı bir ajan olmalıdır'. Söz kartın BİREBİR ALINTILAR 11'i (altyazı 2070-2100 sn): 'the best thing we can do is to have a different agent to audit the work of the previous agent'."
+    },
     "mKtyYa7N": {
       "ad": "Siteyi Bing'e kaydetme ve doğrulama",
       "kart": "Bilinc/kartlar/ai-automation/mKtyYa7N.md",
@@ -95,7 +101,8 @@
     "ormd8kWA": {
       "ad": "Ajan prosedürü: ne zaman ve nasıl",
       "kart": "Bilinc/kartlar/ai-automation/ormd8kWA.md",
-      "dayanak": "ajanın ne yapacağını değil, ne zaman ve nasıl yapacağını taşıyan, klasörde duran, sürümlenen, talep üzerine yüklenen prosedür"
+      "dayanak": "ajanın ne yapacağını değil, ne zaman ve nasıl yapacağını taşıyan, klasörde duran, sürümlenen, talep üzerine yüklenen prosedür",
+      "not": "18. tur bağımsız çip denetçisi (working-robots ×2): ad kartın NE ÖĞRETİYOR konusundan ('ne zaman ve nasıl': skill'in ne zaman yüklendiği); çipin durduğu denetim cümlelerinde karşılığı yok, denetçi kuralı yalnız PROSEDÜR 5'te ve şef kararı (23 Eyl) adı NE ÖĞRETİYOR'a bağlıyor. Portalda şu an kullanılmıyor; denetim cümlelerinin izi lX9YlG3M. Kapı (kur_musteri.py IZ_CELISKI 'ad'): adda 'ne zaman ve nasıl' bağlı cümlede yoksa DUR."
     },
     "rJ8kjd5C": {
       "ad": "Metnin son adımı (CTA)",
@@ -115,7 +122,8 @@
     "waxH48FI": {
       "ad": "Görüşmeden sonra sabit özet şablonu",
       "kart": "Bilinc/kartlar/ai-automation/waxH48FI.md",
-      "dayanak": "görüşmeden sonra … Çözüm sabit bir 8 satırlık özet şablonu ve bunun her görüşmede kullanılması."
+      "dayanak": "görüşmeden sonra … Çözüm sabit bir 8 satırlık özet şablonu ve bunun her görüşmede kullanılması.",
+      "not": "18. tur bağımsız çip denetçileri: ad doğru, söz ('… and accuracy dies.') yalnız yeniden anlatma notunu açıklıyordu; 'oldu' ölçütü ve 'cevabım evetti' satırlarında okura yargı ya da Recla'nın tarifi gibi okunuyordu. Söz kartın SAYILAR ve EŞİKLER bölümünden birebir ('your recap should be eight lines', kur_musteri.py SOZ_YEREL); yeniden anlatma notunun izi oAsDFGO7."
     },
     "y4NFj4Nv": {
       "ad": "Yazılı kapsam: dahil, hariç, girdiler, zaman çizelgesi",
