@@ -6,6 +6,9 @@
     python3 tools/kur/kur_musteri.py supervise --maliyet  # çalışma sayfasına robot maliyeti sütunu (varsayılan KAPALI)
 
 Basılan yollar (cleanUrls): /<slug>/e-posta · /<slug> · /<slug>/musteri-ozet · /<slug>/next-steps · /<slug>/working-robots
+Bağlantı önizlemesi: /<slug>/og.png (1200×630). Kart mektubun ilk ekranından (h1 + ölçülen oranlar) bir HTML olarak kurulur ve
+başsız tarayıcıyla PNG'ye basılır; kartın özeti PNG'ye yazılır, özet tutmazsa görsel yeniden basılır. Tarayıcı: RECLA_KROM ya da
+ms-playwright önbelleğindeki chrome-headless-shell. Elle PNG konmaz: kapı, özeti bugünkü kartla tutmayan görseli durdurur.
 
 Kurallar (her biri aşağıda KAPI ile ölçülür, biri kalırsa sayfa BASILMAZ):
   · Sayfadaki her sayı kayıttan okunur. Sayılar N()/V() ile basılır ve kaydedilir; sayfa metninde kayıtsız rakam = DUR.
@@ -16,6 +19,8 @@ Kurallar (her biri aşağıda KAPI ile ölçülür, biri kalırsa sayfa BASILMAZ
   · "Biz" dili yok, em dash yok (ders alıntıları muaf), tek h1, tek CTA hedefi, ölü ders çipi yok.
   · Robot maliyeti müşteriye varsayılan olarak gösterilmez: teklif §3.3, `Bodmxk4H` ("don't share the screen").
     --maliyet bayrağı sütunu açar; karar insanın.
+  · Bağlantı önizlemesi (og · twitter) müşteriye özel: kendi kartı, başlıkta "<ad> için hazırlandı", açıklama "siz" dilinde;
+    "sen" dili ve "ders" sözcüğü yok (standart ad "kaynak izi"); gövdenin sayı, biz, fiyat, ad, unvan kuralları aynen geçerli.
 
 Ortak dosyalar (ortak.css · kimlikler3.js · hareket.js · kur_ortak.py) YALNIZ OKUNUR, değiştirilmez.
 kur_ortak İÇE AKTARILMAZ: içe aktarma anında olcum() kapısı koşuyor (kurulu sistem sayısı) ve bu
@@ -23,7 +28,7 @@ sayfalar o sayıları kullanmıyor; işaret (wordmark üçgeni) kaynağından me
 
 Yeni müşteri = MUSTERI sözlüğüne bir kayıt (kayıt dizinleri + teklif + karar veren rolü). Şablon aynı kalır.
 """
-import datetime, html, json, os, pathlib, re, sys, collections
+import datetime, hashlib, html, json, os, pathlib, re, shutil, struct, subprocess, sys, tempfile, zlib, collections
 from urllib.parse import urlparse
 
 BASE = pathlib.Path(__file__).resolve().parent                 # tools/kur
@@ -831,9 +836,10 @@ class Sayfa:
     def yol(self, anahtar):
         return "/%s%s" % (self.slug, dict((a, b) for a, b, _ in YOLLAR)[anahtar])
 
-def iskelet(S, anahtar, title, desc, govde, cta_metin, an_metin, ders_ad, ders_soz, ek_js=""):
+def iskelet(S, anahtar, title, desc, govde, cta_metin, an_metin, ders_ad, ders_soz, ek_js="", og=None):
     c = S.c
     url = "https://recla.app" + S.yol(anahtar)
+    og = og or {}
     ld = {"@context": "https://schema.org", "@type": "WebPage", "url": url, "name": title, "inLanguage": "tr",
           "isPartOf": {"@id": "https://recla.app/#site"},
           "about": {"@type": "Organization", "name": c["ad"], "url": "https://www." + c["alan_adi"]}}
@@ -844,11 +850,15 @@ def iskelet(S, anahtar, title, desc, govde, cta_metin, an_metin, ders_ad, ders_s
     return ('<!doctype html><html lang="tr"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
         '<meta name="robots" content="noindex,nofollow">'
-        # Paylaşım önizlemesi: bağlantı e-postayla ya da mesajla gider; önizleme landing'in 1200×630 kapağıyla (tek marka)
-        '<meta property="og:type" content="website"><meta property="og:url" content="' + url + '">'
-        '<meta property="og:title" content="' + html.escape(title) + '"><meta property="og:description" content="' + html.escape(desc) + '">'
-        '<meta property="og:image" content="https://recla.app/public/og-cover.png"><meta property="og:image:width" content="1200">'
-        '<meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">'
+        # Paylaşım önizlemesi: okur linki telefonda açar, sayfadan ÖNCE bu kartı görür (öz-denetim 9. tur). Landing'in genel kapağı
+        # başka ürünü "sen" diliyle satıyordu (zwJyUuIr uyuşmazlık); kart ve metinler müşteriye özel, "siz" dilinde, kapıda ölçülür.
+        '<meta property="og:type" content="website"><meta property="og:url" content="' + url + '"><meta property="og:site_name" content="Recla">'
+        '<meta property="og:title" content="' + html.escape(og.get("title", title)) + '">'
+        '<meta property="og:description" content="' + html.escape(og.get("desc", desc)) + '">'
+        '<meta property="og:image" content="' + html.escape(og.get("image", "")) + '"><meta property="og:image:width" content="%d">' % OG_EN
+        + '<meta property="og:image:height" content="%d">' % OG_BOY
+        + '<meta property="og:image:alt" content="' + html.escape(og.get("alt", "")) + '"><meta property="og:locale" content="tr_TR">'
+        '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="' + html.escape(og.get("image", "")) + '">'
         '<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">'
         '<meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">'
         '<link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'
@@ -870,6 +880,160 @@ def iskelet(S, anahtar, title, desc, govde, cta_metin, an_metin, ders_ad, ders_s
         + json.dumps(ders_soz, ensure_ascii=False) + ";\n" + cip_davranisi() + "\n</script>\n"
         + "<script>\n" + HAREKET + "\n</script>\n<script>\n" + JS_YENI + "\n</script>\n"
         + (("<script>\n" + ek_js + "\n</script>\n") if ek_js else "") + "</body></html>\n")
+
+# ——— bağlantı önizlemesi: müşteriye özel kart (og:image) ——————————————————————————————————————————
+# Öz-denetim 9. tur (e): okur linki telefonda açar; ilk üç saniye sayfa değil önizleme kartıdır. Kart mektubun ilk ekranından
+# kurulur (h1 + ölçülen oranlar, sayfadakiyle birebir) ve landing paletiyle (ortak.css, yalnız okunur) basılır. Ölçü 1200×630
+# (TBhS34km). Başlık en çok 60, açıklama en çok 160 karakter (TBhS34km: 50-60 · 150-160; önizleme bu sınırın ötesini keser).
+OG_EN, OG_BOY = 1200, 630
+OG_DOSYA = "og.png"
+OG_ANAHTAR = "recla-kart"                    # PNG tEXt anahtarı: görseli basan kart HTML'inin sha256 özeti
+PNG_IMZA = b"\x89PNG\r\n\x1a\n"
+CSS_KART = """
+html,body{width:1200px;height:630px;overflow:hidden}
+.og{width:1200px;height:630px;padding:58px 72px 64px;display:flex;flex-direction:column;background:var(--zemin)}
+.og-ust{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.og .ust{margin:0;gap:16px}
+.og .ust svg{width:30px;height:44px}
+.og .ust .marka{font-size:34px}
+.og .ust .alt{font-size:18px}
+.og-etiket{font:600 22px/1 var(--sans);background:var(--pill);color:var(--pill-yazi);border-radius:99px;padding:15px 24px;white-space:nowrap}
+.og-govde{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+.og .gozetim{font-size:17px;margin-bottom:16px}
+.og h1{font-size:58px;line-height:1.1;max-width:1040px}
+.og-sayilar{display:flex;gap:18px;margin-top:38px}
+.og-sayi{background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:20px 26px 18px;min-width:290px}
+.og-sayi b{display:block;font-size:64px;line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.og-sayi.sifir b{color:var(--vurgu-metin)}
+.og-sayi span{display:block;font-size:19px;line-height:1.3;color:var(--soluk);margin-top:10px}
+"""
+
+def kart_ogeleri(govde):
+    """Mektubun ilk ekranı: çerçeve etiketi, h1 ve motor kutuları (ölçülen oran). Kart bunları yeniden yazmaz, sayfadan alır."""
+    hero = re.search(r'<section class="m-hero bolum">(.*?)</section>', govde, re.S)
+    g = re.search(r'<span class="gozetim" data-giris="1">([^<]*)</span>', hero.group(1)) if hero else None
+    h1 = re.search(r'<h1 data-giris="2">(.*?)</h1>', hero.group(1), re.S) if hero else None
+    kutu = re.findall(r'<div class="m-sayi( sifir)?"><b>(\d+)/(\d+)</b><span>([^<]+) cevabında [^<]+</span></div>', hero.group(1)) if hero else []
+    if not (g and h1 and kutu):
+        raise OlcumDurdu("mektubun ilk ekranında çerçeve, h1 ya da ölçülen motor kutusu bulunamadı; önizleme kartı kurulamaz")
+    return g.group(1), h1.group(1), [(int(a), int(b), m, bool(s)) for s, a, b, m in kutu]
+
+def onizleme_karti(c, oge):
+    cerceve, h1, kutu = oge
+    return ('<!doctype html><html lang="tr" data-theme="light"><head><meta charset="utf-8">'
+            '<style>:root{color-scheme:light}html,body{margin:0}\n' + CSS_ORTAK + CSS_KART + '</style></head><body>'
+            '<div class="og"><div class="og-ust">' + isaret_musteri() + '<span class="og-etiket">%s için hazırlandı</span></div>' % c["ad"]
+            + '<div class="og-govde"><span class="gozetim">%s</span><h1>%s</h1><div class="og-sayilar">' % (cerceve, h1)
+            + "".join('<div class="og-sayi%s"><b>%d/%d</b><span>%s cevabında %s</span></div>' % (" sifir" if s else "", a, b, m, c["ad"])
+                      for a, b, m, s in kutu)
+            + "</div></div></div></body></html>\n")
+
+def og_metinleri(S, v, oge):
+    """Beş sayfanın önizleme başlığı ve açıklaması: müşteriye özel, "siz" dilinde, her sayı N() ile (kapı ölçer)."""
+    N, c, e = S.N, v["c"], v["elle"]
+    n = len(e["sorgular"])
+    _, h1, kutu = oge
+    H = "%s için hazırlandı" % c["ad"]
+    olcum = ", ".join("%s %s/%s" % (m, N(a), N(b)) for a, b, m, _ in kutu)
+    hic = kacinda(N, n - max(a for a, _, _, _ in kutu), n)
+    metin = {
+        "index": ("Yapay zekâ görünürlüğü durumu · " + H,
+                  "Hizmetlerinizi soran %s yapay zekâ sorusunun %s %s sayılmıyor: %s. Durum ve onayınızı bekleyen pilot tek ekranda."
+                  % (N.soz(n), hic, c["ad"], olcum)),
+        "e-posta": ("Görüşme özeti ve sonraki adım · " + H,
+                    "Telefon görüşmesinin özeti: %s hizmet sorusunun %s %s sayılmıyor (%s). Sonraki adım ve sizden gerekenler."
+                    % (N.soz(n), hic, c["ad"], olcum)),
+        "musteri-ozet": ("Bugün ölçülen, motor motor · " + H,
+                         "Claude'un ilk ölçümünde aramada dönen %s kaynak sayfanın %s'%s sizin. Yerinize sayılan firmalar ve sitenizde ölçülen bulgular."
+                         % (N(e["tekil"]), N(e["tekil_alan"]), ek(e["tekil_alan"]))),
+        "next-steps": ("Sonraki adım: pilot ve otorite · " + H,
+                       "Teşhis bitti. Pilot yazılı onayınızla başlar: %s soru için %s cevap sayfası. Otorite pilot sonucuna bağlı. Sizden gerekenler burada."
+                       % (N.soz(n), N.soz(v["pilot_sayfa"]))),
+        "working-robots": ("Çalışan robotların kayıt akışı · " + H,
+                           "Sizin için koşan robotların %s gerçek kaydı: saat, iş, süre, sonuç. Saptığı ve eksik kalan yerler de dahil, ayıklanmadan."
+                           % N(len(akis_satirlari(S, v)))),
+    }
+    alt = "%s. %s %s." % (H, html.unescape(h1), "; ".join("%s cevabında %s %s/%s" % (m, c["ad"], N(a), N(b)) for a, b, m, _ in kutu))
+    return metin, alt
+
+def png_bilgi(veri):
+    """(en, boy, {tEXt anahtarı: değer}); PNG değilse ValueError."""
+    if veri[:8] != PNG_IMZA:
+        raise ValueError("PNG imzası yok")
+    i, en, boy, metin = 8, None, None, {}
+    while i + 8 <= len(veri):
+        uz, tur = struct.unpack(">I4s", veri[i:i + 8])
+        govde = veri[i + 8:i + 8 + uz]
+        if tur == b"IHDR":
+            en, boy = struct.unpack(">II", govde[:8])
+        elif tur == b"tEXt":
+            a, _, d = govde.partition(b"\0")
+            metin[a.decode("latin-1")] = d.decode("latin-1")
+        elif tur == b"IEND":
+            break
+        i += 12 + uz
+    return en, boy, metin
+
+def png_metin_ekle(veri, anahtar, deger):
+    """IEND'den önce bir tEXt parçası (CRC'li). Görselin hangi karttan basıldığını görselin kendisi taşır."""
+    i = veri.rfind(b"IEND") - 4
+    if veri[:8] != PNG_IMZA or i < 8:
+        raise KapiKaldi("önizleme görseli PNG değil; özet yazılamadı")
+    g = anahtar.encode("latin-1") + b"\0" + deger.encode("latin-1")
+    return veri[:i] + struct.pack(">I", len(g)) + b"tEXt" + g + struct.pack(">I", zlib.crc32(b"tEXt" + g) & 0xFFFFFFFF) + veri[i:]
+
+def krom_yolu():
+    y = os.environ.get("RECLA_KROM")
+    if y and pathlib.Path(y).is_file():
+        return y
+    ev = pathlib.Path.home()
+    aday = [p for d in ("Library/Caches/ms-playwright", ".cache/ms-playwright")
+            for p in ev.glob(d + "/chromium_headless_shell-*/chrome-headless-shell-*/chrome-headless-shell")]
+    aday.sort(key=lambda p: int(re.sub(r"\D", "", p.parts[-3]) or 0))
+    if aday:
+        return str(aday[-1])
+    y = shutil.which("chrome-headless-shell")
+    if not y:
+        raise KapiKaldi("önizleme görseli basılamadı: başsız tarayıcı bulunamadı (RECLA_KROM ile yol verin). Sayfa BASILMADI.")
+    return y
+
+def png_kapisi(yol, sha):
+    """Görsel var, 1200×630 ve bugünkü karttan basılmış (tEXt özeti = kartın sha256'sı). Elle konmuş ya da bayat görsel DUR."""
+    yol = pathlib.Path(yol)
+    if not yol.is_file():
+        raise KapiKaldi("önizleme görseli yok: %s" % yol.name)
+    try:
+        en, boy, metin = png_bilgi(yol.read_bytes())
+    except (ValueError, struct.error):
+        raise KapiKaldi("önizleme görseli PNG değil: %s" % yol.name)
+    if (en, boy) != (OG_EN, OG_BOY):
+        raise KapiKaldi("önizleme görseli %s×%s, %d×%d değil" % (en, boy, OG_EN, OG_BOY))
+    if metin.get(OG_ANAHTAR) != sha:
+        raise KapiKaldi("önizleme görseli bayat: bugünkü karttan basılmamış (özet %s, beklenen %s)" % ((metin.get(OG_ANAHTAR) or "yok")[:12], sha[:12]))
+    return True
+
+def og_bas(slug, og):
+    """Kart değiştiyse (ya da görsel yoksa) başsız tarayıcıyla yeniden basar; değişmediyse dokunmaz (git farkı 0)."""
+    yol = HEDEF / slug / OG_DOSYA
+    try:
+        png_kapisi(yol, og["sha"])
+        return yol, False
+    except KapiKaldi:
+        pass
+    krom = krom_yolu()
+    with tempfile.TemporaryDirectory() as td:
+        h, p = pathlib.Path(td) / "kart.html", pathlib.Path(td) / "kart.png"
+        h.write_text(og["kart"], encoding="utf-8")
+        r = subprocess.run([krom, "--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+                            "--window-size=%d,%d" % (OG_EN, OG_BOY), "--screenshot=%s" % p, h.as_uri()],
+                           capture_output=True, text=True, timeout=120)
+        if r.returncode != 0 or not p.is_file():
+            raise KapiKaldi("önizleme görseli basılamadı (çıkış %s): %s. Sayfa BASILMADI." % (r.returncode, (r.stderr or "")[-200:]))
+        veri = png_metin_ekle(p.read_bytes(), OG_ANAHTAR, og["sha"])
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    yol.write_bytes(veri)
+    png_kapisi(yol, og["sha"])
+    return yol, True
 
 # ——— veriyi topla ————————————————————————————————————————————————————————————————————————
 def ozet_kayit_kapisi(v):
@@ -1793,8 +1957,88 @@ def kapilar(doc, ad, N, v, sozluk_ad):
     yazili = sorted({m.group(0) for m in SOZ_DESEN.finditer(katla(gm)) if str(SOZ_SAYI[m.group(1)]) not in N.kayit})
     if yazili:
         hata.append("kayıtsız yazıyla sayı: %s" % yazili[:10])
+    hata += onizleme_hatalari(doc, N, v)
     if hata:
         raise KapiKaldi("%s: %s. Sayfa BASILMADI." % (ad, " · ".join(hata)))
+    return True
+
+# ——— önizleme kapıları: og/twitter metinleri + kart (öz-denetim 9. tur) ————————————————————————————
+# Görünen metin kapısı <head>'i görmüyordu: önizleme kartı dokuz tur denetimsiz kaldı. Aynı kurallar burada, artı iki:
+# "sen" hitabı yok (portalın dili "siz") ve "ders" sözcüğü yok (standart ad "kaynak izi"). Katlanmış metinde, sözcük başında (CLAUDE.md §1-2).
+SEN = re.compile(r"(?<![a-z])(sen|senin|sana|seni|sende|senden|seninle)(?![a-z])")
+# siz izi: "siz/sizin/size…" ya da 2. çoğul eki (-(ı)nız/-(u)nuz: onayınız · sitenizde · görünüyorsunuz). Bilinen geniş eşleşme: "deniz".
+SIZ = re.compile(r"(?<![a-z])siz|[a-z]n(?:iz|uz)")
+DERS = re.compile(r"(?<![a-z])ders")
+
+def meta(doc, ad):
+    return [html.unescape(x) for x in re.findall(r'<meta (?:property|name)="%s" content="([^"]*)">' % re.escape(ad), doc)]
+
+def dil_hatalari(metin, N, v, yer):
+    h, kt = [], katla(metin)
+    if "—" in metin or "–" in metin:
+        h.append("%s: em/en dash" % yer)
+    if SEN.search(kt):
+        h.append("%s: sen dili (%s)" % (yer, SEN.search(kt).group(0)))
+    if DERS.search(kt):
+        h.append("%s: 'ders' kelimesi (standart ad: kaynak izi)" % yer)
+    if any(re.search(r"(?<![a-z])" + re.escape(katla(b)), kt) for b in BIZ) or re.search(r"(?<![a-z])biz(?![a-z])", kt):
+        h.append("%s: biz dili" % yer)
+    if FIYAT.search(kt):
+        h.append("%s: fiyat izi" % yer)
+    if any(katla(a) in kt for a in ARAC):
+        h.append("%s: araç adı" % yer)
+    adlar = [x for x in (v["tel"]["yasak_ad"], v["olgu"]["kurucu"]) if x]
+    if any(katla(x) in kt for x in adlar):
+        h.append("%s: kişi adı" % yer)
+    if any(re.search(r"(?<![a-z])" + re.escape(u), kt) for u in UNVAN):
+        h.append("%s: unvan" % yer)
+    if YASAK_KAYNAK.search(metin) or EPOSTA.search(metin) or TELEFON.search(metin):
+        h.append("%s: kaynağın özel adı ya da iletişim bilgisi" % yer)
+    kayitsiz = sorted({t for t in re.findall(r"\d+(?:[.,:]\d+)*", metin) if t not in N.kayit})
+    if kayitsiz:
+        h.append("%s: kayıtsız sayı %s" % (yer, kayitsiz[:5]))
+    if any(str(SOZ_SAYI[m.group(1)]) not in N.kayit for m in SOZ_DESEN.finditer(kt)):
+        h.append("%s: kayıtsız yazıyla sayı" % yer)
+    return h
+
+def onizleme_hatalari(doc, N, v):
+    og, c, h = v.get("og") or {}, v["c"], []
+    t, d, im = meta(doc, "og:title"), meta(doc, "og:description"), meta(doc, "og:image")
+    if len(t) != 1 or len(d) != 1 or len(im) != 1:
+        return ["önizleme: og:title, og:description ve og:image birer tane değil"]
+    t, d, im = t[0], d[0], im[0]
+    if not og.get("url") or im != og["url"] or "og-cover" in im:
+        h.append("önizleme görseli müşterinin kartı değil: %s" % im)
+    if meta(doc, "twitter:image") != [im]:
+        h.append("önizleme: twitter:image og:image ile aynı değil")
+    if meta(doc, "twitter:card") != ["summary_large_image"]:
+        h.append("önizleme: twitter:card summary_large_image değil")
+    if meta(doc, "og:image:width") != [str(OG_EN)] or meta(doc, "og:image:height") != [str(OG_BOY)]:
+        h.append("önizleme: og:image boyutu %d×%d yazılmamış" % (OG_EN, OG_BOY))
+    if "%s için hazırlandı" % c["ad"] not in t:
+        h.append("önizleme başlığı müşteriye özel değil: '%s için hazırlandı' yok" % c["ad"])
+    if len(t) > 60 or len(d) > 160:
+        h.append("önizleme uzunluğu: başlık %d/60, açıklama %d/160 (TBhS34km)" % (len(t), len(d)))
+    if not SIZ.search(katla(d)):
+        h.append("önizleme açıklamasında siz dili yok")
+    return h + dil_hatalari(" ".join([t, d] + meta(doc, "og:image:alt")), N, v, "önizleme")
+
+def kart_kapisi(kart, N, v, eposta_doc):
+    """Kart: tek marka işareti, '<ad> için hazırlandı', mektubun h1'i birebir, en az bir ölçülen oran; dil kuralları."""
+    c, h = v["c"], []
+    if isaret_musteri() not in kart:
+        h.append("kart: tek marka: landing işareti (üçgen + Recla) yok")
+    if "%s için hazırlandı" % c["ad"] not in kart:
+        h.append("kart: '%s için hazırlandı' yok" % c["ad"])
+    h1_doc = re.search(r"<h1\b[^>]*>(.*?)</h1>", eposta_doc, re.S)
+    h1_kart = re.findall(r"<h1>(.*?)</h1>", kart, re.S)
+    if not h1_doc or h1_kart != [h1_doc.group(1)]:
+        h.append("kart: mektubun h1'i değil")
+    if not re.search(r'<div class="og-sayi[^"]*"><b>\d+/\d+</b>', kart):
+        h.append("kart: ölçülen oran yok")
+    h += dil_hatalari(gorunen_metin(kart), N, v, "kart")
+    if h:
+        raise KapiKaldi("önizleme kartı: %s. Kart BASILMADI." % " · ".join(h))
     return True
 
 # ——— bas ——————————————————————————————————————————————————————————————————————————————————
@@ -1827,10 +2071,17 @@ def uret(slug, maliyet=False):
         ad_[x], soz_[x] = cs_sozu(x)
         v["soz_kaynak"][x] = CS_EK[x][0]
     cta = "%s dakikalık inceleme" % N(onbes(v["teklif"]))
+    # Önizleme kartı mektubun ilk ekranından; görselin adresi kartın özetini taşır (kart değişince önizleme önbelleği de tazelenir)
+    oge = kart_ogeleri(govdeler["e-posta"][2])
+    kart = onizleme_karti(v["c"], oge)
+    sha = hashlib.sha256(kart.encode("utf-8")).hexdigest()
+    og_metin, og_alt = og_metinleri(S, v, oge)
+    v["og"] = {"kart": kart, "sha": sha, "url": "https://recla.app/%s/%s?v=%s" % (slug, OG_DOSYA, sha[:12]), "metin": og_metin, "alt": og_alt}
     sayfalar = {}
     for a, (title, desc, gv) in govdeler.items():
         doc = iskelet(S, a, title, desc, gv, cta, an, dict(sorted(ad_.items())), dict(sorted(soz_.items())),
-                      JS_KOPYALA if a == "e-posta" else "")
+                      JS_KOPYALA if a == "e-posta" else "",
+                      og={"title": og_metin[a][0], "desc": og_metin[a][1], "image": v["og"]["url"], "alt": og_alt})
         sayfalar[a] = doc
     return sayfalar, N, v, ad_
 
@@ -1855,11 +2106,14 @@ def kapi_hepsi(sayfalar, N, v, ad_):
     for a, doc in sayfalar.items():
         kapilar(doc, a, N, v, ad_)
     iz_kapisi(sayfalar)
+    kart_kapisi(v["og"]["kart"], N, v, sayfalar["e-posta"])
 
-def yaz(slug, sayfalar):
+def yaz(slug, sayfalar, og):
     hedef = HEDEF / slug
     hedef.mkdir(parents=True, exist_ok=True)
-    out = []
+    # Önce görsel: basılamazsa sayfalar da yazılmaz (sayfa, var olmayan bir kartı göstermez)
+    og_yol, og_yeni = og_bas(slug, og)
+    out = [(str(og_yol.relative_to(HEDEF)) + (" · yeniden basıldı" if og_yeni else " · kart aynı, dokunulmadı"), og_yol.stat().st_size)]
     for a, doc in sayfalar.items():
         p = hedef / ("%s.html" % a)
         p.write_text(doc, encoding="utf-8")
@@ -2029,8 +2283,56 @@ def sina(slug):
             else:
                 print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:140]))
     ekstra += len(yeni2)
+    # Önizleme (öz-denetim 9. tur): yeşil = diskteki og.png bugünkü karttan basılmış. Kırmızı: genel kart, "sen" dili, siz'siz açıklama,
+    # "ders", kayıtsız sayı, biz, kişi adı, en dash, müşteriye özel olmayan başlık, küçük kart, kartta sen/işaret/h1, bayat ve yanlış boyutlu görsel.
+    og = v["og"]
+    png_kapisi(HEDEF / slug / OG_DOSYA, og["sha"])                         # yeşil: kapı geçmezse sınama burada durur
+    def meta_yaz(doc, ad, yeni):
+        return re.sub(r'(<meta (?:property|name)="%s" content=")[^"]*(">)' % re.escape(ad),
+                      lambda m: m.group(1) + html.escape(yeni) + m.group(2), doc, count=1)
+    og_t, og_d = meta(temel, "og:title")[0], meta(temel, "og:description")[0]
+    kart, ep = og["kart"], sy["e-posta"]
+    genel = "Müşterini Recla bulsun. Sen \"gönder\" demeden hiçbir şey gitmez."           # landing kapağının kendi cümlesi (9. tur)
+    def png_kirmizi(bozma):
+        with tempfile.TemporaryDirectory() as tdp:
+            p = pathlib.Path(tdp) / OG_DOSYA
+            p.write_bytes(bozma((HEDEF / slug / OG_DOSYA).read_bytes()))
+            png_kapisi(p, og["sha"])
+    def yapay_png(en, boy, ozet):
+        parca = lambda t, g: struct.pack(">I", len(g)) + t + g + struct.pack(">I", zlib.crc32(t + g) & 0xFFFFFFFF)
+        b = PNG_IMZA + parca(b"IHDR", struct.pack(">IIBBBBB", en, boy, 8, 2, 0, 0, 0)) + parca(b"IEND", b"")
+        return png_metin_ekle(b, OG_ANAHTAR, ozet) if ozet else b
+    ogk = lambda doc: kapilar(doc, "sina", N, v, ad_)
+    og_kirmizi = [
+        ("genel önizleme kartı", lambda: ogk(meta_yaz(temel, "og:image", "https://recla.app/public/og-cover.png")), "önizleme görseli müşterinin kartı değil"),
+        ("önizlemede sen dili", lambda: ogk(meta_yaz(temel, "og:description", genel)), "önizleme: sen dili"),
+        ("önizlemede siz dili yok", lambda: ogk(meta_yaz(temel, "og:description", "Supervise için durum sayfası: ölçüm, adım ve robotlar.")), "siz dili yok"),
+        ("önizlemede ders", lambda: ogk(meta_yaz(temel, "og:title", og_t.replace(" · ", " · ders · ", 1))), "önizleme: 'ders' kelimesi"),
+        ("önizlemede kayıtsız sayı", lambda: ogk(meta_yaz(temel, "og:description", og_d[:120] + " 4242 firma.")), "önizleme: kayıtsız sayı"),
+        ("önizlemede biz dili", lambda: ogk(meta_yaz(temel, "og:description", og_d[:120] + " Bunu ölçtük.")), "önizleme: biz dili"),
+        ("önizlemede kişi adı", lambda: ogk(meta_yaz(temel, "og:image:alt", og_t + " " + v["olgu"]["kurucu"])), "önizleme: kişi adı"),
+        ("önizlemede en dash", lambda: ogk(meta_yaz(temel, "og:description", og_d[:120] + " – tek ekranda.")), "önizleme: em/en dash"),
+        ("müşteriye özel olmayan başlık", lambda: ogk(meta_yaz(temel, "og:title", "Yapay zekâ görünürlüğü durumu · Recla")), "müşteriye özel değil"),
+        ("küçük twitter kartı", lambda: ogk(meta_yaz(temel, "twitter:card", "summary")), "twitter:card"),
+        ("kartta sen dili", lambda: kart_kapisi(kart.replace("</h1>", " " + genel + "</h1>", 1), N, v, ep), "kart: sen dili"),
+        ("kartta işaret yok", lambda: kart_kapisi(kart.replace(isaret_musteri(), "<header>Recla</header>", 1), N, v, ep), "kart: tek marka"),
+        ("kartta başka h1", lambda: kart_kapisi(re.sub(r"<h1>.*?</h1>", "<h1>Müşterini Recla bulsun.</h1>", kart, count=1, flags=re.S), N, v, ep),
+         "mektubun h1'i değil"),
+        ("bayat görsel", lambda: png_kirmizi(lambda b: b.replace(og["sha"].encode(), b"0" * len(og["sha"]))), "önizleme görseli bayat"),
+        ("yanlış boyutta görsel", lambda: png_kirmizi(lambda _: yapay_png(600, 315, og["sha"])), "1200×630 değil"),
+        ("elle konmuş görsel (özetsiz)", lambda: png_kirmizi(lambda _: yapay_png(OG_EN, OG_BOY, None)), "önizleme görseli bayat"),
+    ]
+    for ad_k, f, gerekce in og_kirmizi:
+        try:
+            f()
+            print("  KAÇIRDI: %s" % ad_k)
+        except KapiKaldi as hata:
+            if gerekce in str(hata):
+                durdu += 1
+            else:
+                print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:160]))
+    ekstra += len(og_kirmizi)
     # teklif kapıları (7. tur B2/B3): çizelgede onay dilimi yoksa / aynı gün özeti yoksa okuyucu DURMALI
-    import tempfile
     with tempfile.TemporaryDirectory() as td7:
         for ad_k, bozma, gerekce in (("onaysız çizelge", lambda x: x.replace("| 4 (onay) |", "| 4 |", 1), "metin onayı dilimi"),
                                      ("aynı gün özeti yok", lambda x: x.replace("**Aynı gün 8 satırlık", "**Ertesi gün 8 satırlık", 1), "Aynı gün")):
@@ -2057,7 +2359,6 @@ def sina(slug):
     except OlcumDurdu:
         durdu += 1
     # kaynak kapısı: telefon özeti doldurulmamışsa (████) ya da ölçümle çelişiyorsa okuyucu DURMALI
-    import tempfile, shutil
     with tempfile.TemporaryDirectory() as td:
         for ad_k, bozma in (("doldurulmamış özet", lambda x: x.replace("cevabım evetti", "████", 1)),
                             ("ölçümle çelişen özet", lambda x: x.replace("Claude 0/6", "Claude 1/6", 1))):
@@ -2087,8 +2388,10 @@ if __name__ == "__main__":
     else:
         sayfalar, N, v, ad_ = uret(slug, maliyet="--maliyet" in sys.argv)
         kapi_hepsi(sayfalar, N, v, ad_)
-        for yol, bayt in yaz(slug, sayfalar):
+        for yol, bayt in yaz(slug, sayfalar, v["og"]):
             print("basıldı: %s (%d bayt)" % (yol, bayt))
+        print("önizleme: %s · kart özeti %s · %s" % (v["og"]["url"], v["og"]["sha"][:12],
+              " · ".join("%s %d/%d kr" % (a, len(t), len(d)) for a, (t, d) in v["og"]["metin"].items())))
         print("sayılar kayıtlı: %d · ders kimliği: %d · motor: %s" % (
             len(N.kayit), len(ad_), ", ".join("%s=%s" % (k_, d.get("durum")) for k_, d in v["motor"].items())))
         sk = collections.Counter(v["soz_kaynak"].values())
