@@ -215,6 +215,17 @@ _YAZI_EN = {1:"one",2:"two",3:"three",4:"four",5:"five",6:"six",7:"seven",8:"eig
 def sayi_yazi(n, en=False):
     return (_YAZI_EN if en else _YAZI_TR)[int(n)]
 
+# İyelik eki de okunuştan ("96'sı", "12'si", "98'i", "4'ü"): belirtme ekinden farklı (altı → altıyı ama altısı).
+_IYELIK = {1:"i",2:"si",3:"ü",4:"ü",5:"i",6:"sı",7:"si",8:"i",9:"u",10:"u",20:"si",30:"u",40:"ı",
+           50:"si",60:"ı",70:"i",80:"i",90:"ı",100:"ü",1000:"i"}
+def sayi_iyelik(n):
+    """96 → 'sı (altısı) · 12 → 'si (ikisi) · 98 → 'i (sekizi) · 40 → 'ı (kırkı) · 100 → 'ü (yüzü)."""
+    n = int(n)
+    if n % 10: return _IYELIK[n % 10]
+    if n % 100: return _IYELIK[n % 100]
+    if n % 1000: return _IYELIK[100]
+    return _IYELIK[1000]
+
 def giris(n):
     """a1 · kademeli hero girişi: 1..6 → 0/90/180/220/270/360 ms (01M0TQG9FQKWCRR7VQH2SQ4GDR ölçümü)."""
     return ' data-giris="%d"' % n
@@ -377,12 +388,26 @@ ORNEK_TESHIS_KOK = _OLCUM_KOK/"Robotlar"/"site"/"skills"/"isletme-tanisi"/"cikti
 class KutuDurdu(SystemExit):
     """Örnek teşhisler okunamadı ya da beklenen alanları taşımıyor. Kutu BASILMAZ."""
 
+# Sunucu tablosu 23 Eyl'de kaynak izi diline geçti (dogrula.js: "eşik dersin …" → "eşik kaynağın …"). Örnek kartlar canlıda
+# kaydedilmiş çıktıdır; içlerindeki SUNUCU TABLOSU metni (model yazmaz, sunucu basar) bugünkü tabloyla aynı olsun diye yalnız
+# bu çiftler çevrilir, model yargısına dokunulmaz. Ağsız eşdeğerlik ölçüldü (23 Eyl 05:1x): kayıttaki model yargısı yeni
+# dogrula.js'ten geçince çıktı yalnız bu metinde ayrışıyor (liman-dis `proje.kabul_sarti.metin`, öteki ikisi 0 fark).
+# KAPI: yeni metin dogrula.js'te yoksa ya da eskisi hâlâ oradaysa örnek BASILMAZ (tablo ile eşleme ayrışmasın).
+ORNEK_TABLO_TAZE = (("eşik dersin kendi vakasında", "eşik kaynağın kendi vakasında"),
+                    ("eşik dersin vakasında", "eşik kaynağın vakasında"))
+def _tablo_tazele(metin):
+    kaynak = (ORNEK_TESHIS_KOK.parent/"dogrula.js").read_text(encoding="utf-8")
+    for eski, yeni in ORNEK_TABLO_TAZE:
+        if yeni not in kaynak or eski in kaynak:
+            raise KutuDurdu("örnek tablo eşlemesi dogrula.js ile tutmuyor: %r → %r" % (eski, yeni))
+        metin = metin.replace(eski, yeni)
+    return metin
 def ornek_teshisler():
     ALANLAR = ("isletme", "sehir", "farkindalik", "sofistikasyon", "eslesme", "gostergeler",
                "proje", "teklif_15sn", "paket", "uyarilar")
     out = []
     for f in sorted(ORNEK_TESHIS_KOK.glob("*.json")):
-        d = json.loads(f.read_text(encoding="utf-8"))
+        d = json.loads(_tablo_tazele(f.read_text(encoding="utf-8")))
         t = d.get("teshis", d)
         eksik = [a for a in ALANLAR if a not in t]
         if eksik:
@@ -403,8 +428,8 @@ def isletme_kutusu(m, yem=("", "")):
     return ('<div class="canli" data-isletme-kutusu data-ornek="' + ornek + '">'
       '<div class="baslik"><i></i> ' + S("İşletmeni yaz", "Type your business") + "</div>"
       '<p class="duz">' + S(
-        "İşletmenin adını ve şehrini yaz. On beş saniyede müşterinin nerede olduğunu, hangi projeyle başlanacağını ve bunların hangi dersten geldiğini gör.",
-        "Type your business name and city. In fifteen seconds, see where your customer is, which project to start with, and which lesson each line comes from.")
+        "İşletmenin adını ve şehrini yaz. On beş saniyede müşterinin nerede olduğunu, hangi projeyle başlanacağını ve satırların kaynak izini gör.",
+        "Type your business name and city. In fifteen seconds, see where your customer is, which project to start with, and the Source Trail of each line.")
       + " " + k("X6bW5BcZ", "dwFJ4cP7", "O77lZXzD") + "</p>"
       '<div class="form" style="margin-top:12px">'
       '<label for="k-isletme">' + S("İşletme", "Business") + '</label>'
@@ -458,12 +483,14 @@ class Metin:
         self.n+=1; key="k%d"%self.n; self.tr[key]=tr; self.en[key]=en; return key
 def k(*ids): return " ".join('<code class="k">%s</code>'%i for i in ids)
 def rozet(m,tr,en,olcum=False):
-    # Rozet kısaltma taşır ("ölçüldü", "ders çıpası"). Ekran okuyucuya ne olduğu söylenir.
+    # Rozet kısaltma taşır ("ölçüldü", "kaynak izli çıpa"). Ekran okuyucuya ne olduğu söylenir.
     ad = "Recla'nın kendi ölçümü" if olcum else "kaynak etiketi"
     return '<span class="rozetli%s" role="note" aria-label="%s">%s</span>'%(" olcum" if olcum else "", ad, m.s(tr,en))
 def dil_ui(): return '<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>'
 def ust(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>'
-def legend(m): return '<p class="aciklama">'+m.s("Cümlelerin yanındaki küçük kod, o cümleyi öğreten dersin kimliği. Üstüne gel, dersin adını gör; bir daha dokun, profesörün kendi talimatını oku. Her satırın bir kaynağı var; uydurma yok.","The small code beside each sentence is the ID of the lesson that taught it. Hover for the lesson's name; tap again to read the professor's own instruction. Every line has a source; nothing is made up.")+" "+k("SJ9l98kf")+"</p>"
+# Kaynak izi lejantı (MEKANIZMA-ADI §3.2). "Her satırın bir kaynağı var" cümlesi çıktı: "her" yalnız kapısı ölçülmüş yüzeyde
+# yazılır (§3), / ve /yatirimci'de cümle başına çip kapısı yok. Çip "taşır" fiiliyle anılır; "kaynak izine dayanır" pürüzlü (§6.3).
+def legend(m): return '<p class="aciklama">'+m.s("Cümlelerin yanındaki küçük kod o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği. Üstüne gel, kaydın adını gör; bir daha dokun, izin götürdüğü talimatı oku.","The small code beside a sentence is its Source Trail: the ID of the written rule behind it. Hover for the record's name; tap again to read the rule the trail leads to.")+" "+k("SJ9l98kf")+"</p>"
 def canli_alan(m,ph_is,ph_sehir,metin_tr,metin_en,buton_tr,buton_en,kaynaklar):
     p1=m.ph(ph_is[0],ph_is[1]); p2=m.ph(ph_sehir[0],ph_sehir[1])
     return ('<div class="canli" data-isletmeni-yaz><div class="baslik"><i></i> '+m.s("İşletmeni yaz","Type your business")+'</div>'
@@ -745,6 +772,89 @@ def cip_kapisi(doc, ad="sayfa", sozluk=None):
         raise CipDurdu("%s: sözlükte olmayan %d ders kimliği: %s. `python3 tools/kur/kimlik_ekle.py <kimlik>` "
                        "karttan ekler. BASILMADI" % (ad, len(olu), ", ".join(olu)))
     return len(re.findall(r'<code class="k">', govde))
+
+
+# ——— KAYNAK İZİ (Source Trail) · kullanıcı kararı 23 Eyl 01:10 (Bilinc/recla/kararlar-23eyl/MEKANIZMA-ADI.md) ———————————
+# Sitede "ders" tabiri yok: çipin adı kaynak izi, EN Source Trail. İki parça:
+#  · iz_cumlesi(doc): sayfanın KENDİ çiplerinden sayı cümlesi (§3.2 /robots satırı). Kimlik kart klasörüne göre sayılır;
+#    "her satır 511'den" yazılamaz (§5: /robots'ta Business Mastery ve Profit Systems kimlikleri de var). Elle sayı yok.
+#  · terim_kapisi(doc): ziyaretçinin gördüğü ve makinenin okuduğu metinde (görünen gövde, TR/EN sözlükleri, meta ve
+#    etiket öznitelikleri, JSON-LD) "ders", "profesör", "lesson", "professor" 0 olmalı. Tabir geri sızarsa sayfa BASILMAZ.
+#    Kaynağın birebir alıntıları (RC_SOZ) ve kayıt adları (RC_KIMLIK) taranmaz: onlar kaynağın kendi cümlesi ve adıdır.
+IZ_ALAN = {"business-mastery": ("Business Mastery", "den"), "profit-systems": ("Profit Systems", "ten")}
+class IzDurdu(SystemExit):
+    """Kaynak izinin sayısı ölçülemedi ya da sayfada eski tabir kaldı. Sayfa BASILMAZ."""
+def iz_dagilimi(doc):
+    govde = re.sub(r"<script\b.*?</script>", "", doc.split("</style>", 1)[-1], flags=re.S)
+    ids = set(re.findall(r'<code class="k">([^<]+)</code>', govde))
+    say = {}
+    for i in ids:
+        yer = None
+        for aday in (i, i.split()[0]):
+            for alan in sorted(p.name for p in KARTLAR.iterdir() if p.is_dir()):
+                if (KARTLAR/alan/(aday + ".md")).is_file():
+                    yer = "mufredat" if alan in KAYITLI_KART else alan
+                    break
+            if yer: break
+        yer = yer or "kartsiz"
+        if yer not in ("mufredat", "kartsiz") and yer not in IZ_ALAN:
+            raise IzDurdu("kaynak izi: %s kimliği '%s' klasöründe; IZ_ALAN'da adı yok (yeni alan, şef kararı). BASILMADI" % (i, yer))
+        say[yer] = say.get(yer, 0) + 1
+    return len(ids), say
+def iz_cumlesi(doc):
+    toplam, say = iz_dagilimi(doc)
+    if not toplam:
+        raise IzDurdu("kaynak izi: sayfada çip yok, sayı cümlesi basılamaz. BASILMADI")
+    sira = (["mufredat"] if say.get("mufredat") else []) + sorted((a for a in say if a in IZ_ALAN), key=lambda a: -say[a]) \
+           + (["kartsiz"] if say.get("kartsiz") else [])
+    tr, en = [], []
+    for a in sira:
+        n = say[a]; ek = "%d'%s" % (n, sayi_iyelik(n))
+        if a == "mufredat":
+            tr.append("%s iki alanın %d kayıtlık müfredatından" % (ek, OLCUM["kart"]))
+            en.append("%d from the two fields' %d-record curriculum" % (n, OLCUM["kart"]))
+        elif a == "kartsiz":
+            tr.append("%s kartı henüz yazılmamış kayıtlardan" % ek)
+            en.append("%d from records whose card is not written yet" % n)
+        else:
+            ad, abl = IZ_ALAN[a]
+            tr.append("%s %s'%s" % (ek, ad, abl)); en.append("%d from %s" % (n, ad))
+    return ("Bu sayfadaki izler %d ayrı talimata gider: %s." % (toplam, ", ".join(tr)),
+            "The trails on this page lead to %d distinct rules: %s." % (toplam, ", ".join(en)))
+TERIM_TR = re.compile(r"(?<![a-zçğıöşüâîûA-ZÇĞİÖŞÜÂÎÛ])(?:[Dd][Ee][Rr][Ss]|[Pp]rofesör|PROFESÖR)")
+TERIM_EN = re.compile(r"(?i)\blessons?\b|\bprofessor")
+def terim_metni(doc):
+    """Kapının taradığı metin: görünen gövde + sözlükler + öznitelikler + JSON-LD. Baloncuk sözlüğü (RC_KIMLIK · RC_SOZ)
+    ve kod (değişken, sınıf, yorum) taranmaz: biri kaynağın kendi adı ve cümlesi, öteki ziyaretçiye görünmez."""
+    import html as _h
+    parca = [re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", doc))]
+    parca += re.findall(r'(?:content|alt|title|aria-label|placeholder)="([^"]*)"', doc)
+    parca += re.findall(r'<script type="application/ld\+json">(.*?)</script>', doc, re.S)
+    # Baloncuğun ipucu satırı ("bir daha dokun: …" / "tap again …") davranış betiğinde durur ama ziyaretçiye basılır.
+    parca += re.findall(r'"((?:bir daha dokun|tap again)[^"]*)"', doc)
+    # Kutunun örnek kartları (data-ornek) teşhis düşünce ziyaretçiye basılır: DEĞERLERİ taranır; JSON anahtarı ("ders" alan
+    # adı, /api/isletme sözleşmesi) ziyaretçiye görünmez, taranmaz.
+    def _degerler(x):
+        if isinstance(x, dict):
+            for v in x.values(): yield from _degerler(v)
+        elif isinstance(x, list):
+            for v in x: yield from _degerler(v)
+        elif isinstance(x, str):
+            yield x
+    for o in re.findall(r'data-ornek="([^"]*)"', doc):
+        parca += list(_degerler(json.loads(_h.unescape(o))))
+    for s in re.findall(r"var TR=(\{.*?\}), EN=(\{.*?\});", doc, re.S):
+        for d in s:
+            try: parca += list(json.loads(d).values())
+            except ValueError: parca.append(d)
+    return _h.unescape(" \n".join(parca))
+def terim_kapisi(doc, ad="sayfa"):
+    t = terim_metni(doc)
+    kotu = [t[max(0, x.start() - 40):x.end() + 30].replace("\n", " ") for rx in (TERIM_TR, TERIM_EN) for x in rx.finditer(t)]
+    if kotu:
+        raise IzDurdu("%s: eski tabir %d yerde (ders · profesör · lesson · professor): %s. BASILMADI"
+                      % (ad, len(kotu), " | ".join(kotu[:4])))
+    return 0
 
 
 # ——— b4 · satış karnesi çubukları (F7) ——————————————————————————————————————————————————

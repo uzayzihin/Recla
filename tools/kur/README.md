@@ -11,7 +11,7 @@ python3 tools/kur/kur_r.py robots.html        # robots.html
 python3 tools/kur/kur_cerceve.py              # statik sayfaların ortak çerçevesi + AA renkleri
 python3 tools/kur/kur_log.py                  # robots/<ad>/log/index.html × 5 (yapım günlüğü)
 python3 tools/kur/kur_vaka.py                 # vaka/<slug>/index.html (anonim; adlı sürüm yalnız izin dosyasıyla)
-python3 tools/kur/kimlik_ekle.py <kimlik>...  # baloncuk sözlüğüne eksik ders kimliğini KARTTAN ekler
+python3 tools/kur/kimlik_ekle.py <kimlik>...  # baloncuk sözlüğüne eksik kaynak izini KARTTAN ekler
 ```
 
 Her üretici `--sina` ile kırmızı/yeşil sınanır: `kur_kosu.py` · `kur_karne.py` · `kur_log.py` · `kur_vaka.py`.
@@ -54,6 +54,10 @@ RECLA_HEDEF=/bir/yol python3 tools/kur/bas.py
 | Günlük birimi | `kur_ortak.KAYIT_BIRIM` · `kayit_birimi()` · `toplam_birimi()` · `kayit_sayisi()` | her günlüğün birimi tek yerde (denetçi "hüküm", ötekiler "koşu"); bağlantı, günlük başlığı, gün başlığı, `/robots` dökümü ve şema düğümü buradan basar; birimi karışık toplam "kayıt" der, tek günlüklü rolün düğümü günlüğün kendi birimini. Denetçide kayıt dizini ≠ `hukum.json` sayısıysa `KatDurdu` |
 | Kurulu ↔ disk | `kur_r.py` | sayfada "kurulu" denen her skill diskte olmalı, sayıları eşit olmalı |
 | Yer tutucu | `kur_r.py` | `@@` kalmamalı |
+| Kaynak izi tabiri | `kur_ortak.terim_kapisi()` (bas · kur_r · kur_log · kur_vaka) | görünen gövde, TR/EN sözlükleri, meta ve etiket öznitelikleri, JSON-LD, baloncuk ipucu ve kutunun örnek kartlarında "ders", "profesör", "lesson", "professor" 0 (kullanıcı kararı 23 Eyl: tabir **kaynak izi · Source Trail**). Kaynağın birebir sözleri (`RC_SOZ`) ve kayıt adları (`RC_KIMLIK`) taranmaz |
+| Kaynak izsiz satır | `kur_r.sistem()` | /robots "her satırın kaynak izi yanında" der; kimliksiz sistem satırı basılmaz |
+| İz sayısı | `kur_ortak.iz_cumlesi()` | /robots'un sayı cümlesi sayfanın kendi çiplerinden, kart klasörüne göre (müfredat · Business Mastery · Profit Systems · kartsız); adı bilinmeyen alan klasörü = `IzDurdu` |
+| Örnek kart tablosu | `kur_ortak._tablo_tazele()` | kutunun örnek kartlarındaki sunucu tablosu metni `dogrula.js` ile aynı olmalı; eşleme tablodan sapmışsa kutu basılmaz |
 
 ## Sayılar nereden gelir
 
@@ -86,7 +90,7 @@ yok, canlı JSON-LD'deki değer olarak `KURUM`'da durur.
 | `kur_vaka.py` | anonim vaka sayfası (`Bilinc/recla/vakalar/*-anonim.md`) |
 | `kimlik_ekle.py` | eksik ders kimliğini karttan sözlüğe ekler |
 | `kur_cerceve.py` | statik sayfaların ortak başlık/altbilgi, AA renkleri, em dash temizliği, kaşe künyesi (`kunye_hizala()`: şirket bloğu, veri sorumlusu, JSON-LD kurum düğümü) |
-| `kimlikler3.js` | ders kimliği → ders adı ve profesörün kendi talimatı (baloncuk) |
+| `kimlikler3.js` | kaynak izi → kaydın adı ve izin götürdüğü talimat (baloncuk); sonradan basılan çipleri de bağlar |
 | `ortak.css` · `canli2.js` | ortak tasarım katmanı · canlı teşhis alanı |
 | `kur_t.py` · `kur_n8n.py` | eski teşhis sayfası ve n8n akış belgeleri (tarihsel; basımda kullanılmaz) |
 

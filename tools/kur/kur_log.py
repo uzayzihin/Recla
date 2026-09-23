@@ -37,7 +37,10 @@ IC_BAG = {"/", "/robots", "/kvkk", "/iletisim", VAKA}
 # Parça iğnesinden çıkarılan GENEL kelimeler: sayfanın kendi sözlüğünde geçerler, ad değildirler.
 # "kosu": bir dizin adında ("…-kosu") · "kisi": gerçek lead kaydının kişi alanında açıklama kelimesi olarak ·
 # "isletme": bir örnek girdinin unvanında. TAM ad iğnesi ve adın öteki kelimeleri yine taranır.
-GENEL_KELIME = {"kosu", "kisi", "isletme"}
+# "denetim" · "sayfa": 23 Eyl 03:31 ve 04:22'de iki kayıt dizini "…-sekiz-sayfa" ve "…-supervise-denetim-8" adını aldı; sayfanın
+# kendi sabit metni "öz-denetim" ve "sayfalarını" dediği için kapı sayfanın KENDİ kelimesinde duruyordu (yanlış alarm, ölçüldü
+# 23 Eyl 05:0x). Dizindeki müşteri adı iğnesi ("supervise") yerinde kalır.
+GENEL_KELIME = {"kosu", "kisi", "isletme", "denetim", "sayfa"}
 
 # Robot adları (sayfa başlığı ve yol izi). KISA AD TEK KAYNAKTAN: kur_ortak.KAYIT_AD (/robots rol dökümü de oradan basar).
 # F7 öz-denetim 3. tur Y6/Y7: ad iki sözlükte ayrı yazılıydı; İngilizcede /robots "setup robot" derken indiği sayfa
@@ -653,7 +656,7 @@ def sayfa(ad, v):
            + kuyruk(m, "", canli=False, kutu=False) + "</body></html>")
     yer = "robots/%s/log/index.html" % ad
     doc, _ = O.sayfa_ayikla(doc, yer)          # ölü CSS 0 (F7 öz-denetim 1. tur K2)
-    css_kapisi(doc, yer); hareket_kapisi(doc, yer); cip_kapisi(doc, yer); O.kunye_kapisi(doc, yer)
+    css_kapisi(doc, yer); hareket_kapisi(doc, yer); cip_kapisi(doc, yer); O.kunye_kapisi(doc, yer); O.terim_kapisi(doc, yer)
     _metin_kapisi(ad, doc, m, v["gizli"])
     if doc.count("<h1") != 1:
         raise LogDurdu("%s: h1 sayısı %d" % (ad, doc.count("<h1")))

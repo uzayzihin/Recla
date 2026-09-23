@@ -2,7 +2,7 @@
    Sözleşme: POST /api/isletme {isletme, sehir} → {ok, teshis, olcum} (F5, `infra/isletme-kutusu.md` §1).
    Üç aşama GÖRÜNÜR akar (c2, X6bW5BcZ 15 saniye): (1) okuyor (2) üç gösterge dolar (3) proje + teklif belirir.
    Rozet yalan söylemez (c3, VD3XtFoP): canlı cevapta "canlı teşhis", örnekte "örnek · kurgusal işletme".
-   Sayıları ve ders kimliklerini MODEL DEĞİL SUNUCU basar (F5 kararı); bu dosya yalnız gelen JSON'u gösterir. */
+   Sayıları ve kaynak izlerini MODEL DEĞİL SUNUCU basar (F5 kararı); bu dosya yalnız gelen JSON'u gösterir. */
 (function () {
   var L = {
     tr: { okuyor: "Reader Claude okuyor…", olcuyor: "Üç gösterge ölçülüyor…", yaziyor: "Teklif yazılıyor…",

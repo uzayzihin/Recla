@@ -114,21 +114,30 @@ CIP_CSS = """
 def cip(*ids): return " ".join('<code class="k">%s</code>'%i for i in ids)
 IZ = ('<section class="rc-iz">'
   # Sayı ELLE yazılmaz (magician satır 4; öz-denetim 3. tur D8): kur_ortak.olcum()'dan. Metin aynı, yalnız sayının kaynağı.
-  '<p><b>Bu sayfadaki her iddianın bir kaynağı var.</b> Recla\u2019yı kuran robotlar %d pazarlama '
-  'dersi okudu; sayfadaki cümlelerin yanındaki küçük kod, o cümleyi öğreten dersin kimliğidir. '+cip("SJ9l98kf","XJUqWH34")+'</p>'
-  '<p>Müşteri sonucu henüz sıfır. Bunu gizlemiyoruz: yükselen yıldız acemi değil, sadece erken. '
+  # Kaynak izi (kullanıcı kararı 23 Eyl, MEKANIZMA-ADI §3.2). "Her iddianın bir kaynağı var" çıktı: bu sayfada cümle başına
+  # çip kapısı yok, "her" yalnız kapısı ölçülmüş yüzeyde yazılır (§3). "511 pazarlama dersi" de çıktı: 511 iki alanın müfredatındaki
+  # kayıt sayısıdır (AI Automation pazarlama değil), dayanağı kart sayımı (KAYITLI_KART kapısı).
+  '<p><b>Kaynak izi:</b> cümlenin yanındaki küçük kod, dayandığı yazılı talimatın kimliği. Reader Claude iki alanın '
+  'müfredatındaki %d kaydın hepsini okuyup karta döktü; izler o kartlara gider. '+cip("SJ9l98kf","XJUqWH34")+'</p>'
+  '<p>Müşteri sonucu henüz sıfır ve bu saklanmıyor: yükselen yıldız acemi değil, sadece erken. '
   'Bu yüzden ilk proje ücretsiz. '+cip("UlyZHxIs","oriy7qVC")+'</p>'
-  '<p class="aciklama">Üstüne gel, dersin adını gör; bir daha dokun, profesörün kendi talimatını oku. '
+  '<p class="aciklama">Üstüne gel, kaydın adını gör; bir daha dokun, izin götürdüğü talimatı oku. '
   'Uydurma yok. '+cip("XJUqWH34")+'</p></section>') % __import__("kur_ortak").OLCUM["kart"]
 
 def iz_ekle(dosya="hakkimizda.html"):
     p = HEDEF/dosya; s = p.read_text(encoding="utf-8")
-    if "rc-iz" in s:
-        # Bölüm varsa sayısı TAZELENİR (önce "zaten var" deyip dokunmuyordu: ölçüm değişse sayfa bayat kalırdı)
-        yeni = re.sub(r'<section class="rc-iz">.*?</section>', lambda _: IZ, s, count=1, flags=re.S)
-        if yeni == s: return "zaten var, sayı güncel (%d)" % __import__("kur_ortak").OLCUM["kart"]
-        p.write_text(yeni, encoding="utf-8"); return "sayı tazelendi"
     kim = (pathlib.Path(__file__).parent/"kimlikler3.js").read_text(encoding="utf-8")
+    if "rc-iz" in s:
+        # Bölüm varsa sayısı TAZELENİR (önce "zaten var" deyip dokunmuyordu: ölçüm değişse sayfa bayat kalırdı).
+        # Gömülü baloncuk betiği de tazelenir (23 Eyl): sayfa ilk basımdaki kimlikler3.js'i taşıyordu, ipucu satırı
+        # "profesörün kendi talimatı" diye kalmıştı. Betik kimlikler3.js'in başlık yorumundan tanınır.
+        yeni = re.sub(r'<section class="rc-iz">.*?</section>', lambda _: IZ, s, count=1, flags=re.S)
+        yeni, n = re.subn(r"<script>\n/\* (?:Ders kimliği|Kaynak izi \(Source Trail\)) → .*?</script>",
+                          lambda _: "<script>\n" + kim + "\n</script>", yeni, count=1, flags=re.S)
+        if n != 1:
+            raise SystemExit("kur_cerceve: %s içinde gömülü baloncuk betiği bulunamadı. BASILMADI" % dosya)
+        if yeni == s: return "zaten var, sayı ve betik güncel (%d)" % __import__("kur_ortak").OLCUM["kart"]
+        p.write_text(yeni, encoding="utf-8"); return "bölüm ve betik tazelendi"
     s = s.replace("</head>", "<style>"+CIP_CSS+"</style>\n</head>", 1)
     s = s.replace("</main>", IZ+"\n</main>", 1)
     s = s.replace("</body>", "<script>\n"+kim+"\n</script>\n</body>", 1)
@@ -372,6 +381,12 @@ def em_dash_temizle():
 SATIN_DEGIS = [
  ("Anthropic'in Claude modellerine + sabit yapılandırma (Adaptive Thinking + Max Effort + Plan Mode + Web Search + Deep Research + Claude Code) bağlanır.",
   "Anthropic'in Claude modelleriyle çalışır: işin ağırlığına göre güç seçer, önce planını yazar, gerektiğinde internetten araştırır, hesabı kendi yapar."),
+ # Kaynak izi (kullanıcı kararı 23 Eyl): "ders" tabiri çıkar. "47" hiçbir ölçümden gelmiyor (olcum() 511 sayar, 47 değil);
+ # elle yazılmış sayı sayfada kalmaz, yerine sayısız doğru cümle. Lead "unsubscribe" DERSE (fiil) cümlesine dokunulmaz.
+ ("<p>47 dersten damıtılmış sistem mimarisi:", "<p>Kaynak izli yazılı talimatlardan damıtılmış sistem mimarisi:"),
+ ("Recla Core'un tam gücü: 47 ders mantığı sınırsız.", "Recla Core'un tam gücü: kaynak izli talimatların tamamı, sınırsız."),
+ ("Reader Claude (Recla Core 47 ders mantığı, Gemini Free + Anthropic fallback)",
+  "Reader Claude (Recla Core'un kaynak izli talimatları, Gemini Free + Anthropic fallback)"),
 ]
 # --- satin-al · ölü altbilgi CSS'i: ortak çerçeve gelince eski altbilgi kaldırıldı, kuralları kaldı.
 OLU_CSS = ["footer.foot", ".foot-inner", ".foot-col", ".foot-col h4", ".foot-col a",
