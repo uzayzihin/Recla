@@ -42,7 +42,10 @@ IC_BAG = {"/", "/robots", "/kvkk", "/iletisim", VAKA}
 # 23 Eyl 05:0x). Dizindeki müşteri adı iğnesi ("supervise") yerinde kalır.
 # "canli": 23 Eyl 06:28 "…-sef-pcssoft-canli" dizini; sayfanın kendi metni "canlı" diyor (aynı yanlış alarm, ölçüldü 06:3x).
 # "pcssoft" iğnesi yerinde kalır.
-GENEL_KELIME = {"kosu", "kisi", "isletme", "denetim", "sayfa", "canli"}
+# "teshis": 23 Eyl 09:46 "…-kontroller-teshis" kurulum dizini (P-TK5a); /robots/kurulum/log'un kendi sabit metni "görünürlük
+# teşhisi" (iş türü etiketi, 5 satır) ve künye JSON-LD'si "Pazarlama teşhisi" diyor. Kapı sayfanın KENDİ kelimesinde durdu,
+# günlük basımı main'de de duruyordu (PR #47 denetçi bulgu 7, ölçüldü 10:1x). "kontroller" iğnesi yerinde kalır.
+GENEL_KELIME = {"kosu", "kisi", "isletme", "denetim", "sayfa", "canli", "teshis"}
 
 # Robot adları (sayfa başlığı ve yol izi). KISA AD TEK KAYNAKTAN: kur_ortak.KAYIT_AD (/robots rol dökümü de oradan basar).
 # F7 öz-denetim 3. tur Y6/Y7: ad iki sözlükte ayrı yazılıydı; İngilizcede /robots "setup robot" derken indiği sayfa
@@ -201,10 +204,20 @@ def site_hukum(metin):
 def oku_site():
     kok, dizinler = _dizinler("site")
     satirlar, serbest = [], []
+    # Tek koşu tanımı (README "Tek koşu tanımı", kur_ortak.kosu_sayisi): aynı zaman damgalı dizinler TEK koşudur, "_" arşivi
+    # sayılmaz. PR #47 2. tur (denetçi bulgu 3): burada her dizin bir satırdı; bir koşunun dört kanıt dizini (…-093135-ipucu-*)
+    # /robots/site/log'u 125, / ile /robots'u 122 dedirtti. Aynı anda basılan sayfalarda da ayrışıyordu (ölçüldü 10:23: 134 · 127).
+    # Satır, damganın görev metni olan ilk dizininden (yoksa ilk dizinden) okunur.
+    gruplar = {}
     for d in dizinler:
+        if d.name.startswith("_"):
+            continue
         dm = _damga(d.name)
         if not dm:
             raise LogDurdu("site: zaman damgasız kayıt dizini (sınıflanamıyor); BASILMADI")
+        gruplar.setdefault(dm, []).append(d)
+    for dm, ds in gruplar.items():
+        d = next((x for x in ds if (x/"gorev.txt").is_file()), ds[0])
         gorev = d/"gorev.txt"
         if gorev.is_file():
             ilk = gorev.read_text(encoding="utf-8").split("\n", 1)[0]
@@ -642,7 +655,11 @@ def sayfa(ad, v):
              '<div class="log-sayi">' + sayi + "</div></section>"
              + _liste(m, v["satirlar"], ad)
              + '<section class="bolum log-not"><h2 class="gozetim">' + S("Bu kayıt neyi kanıtlar, neyi kanıtlamaz", "What this record proves and what it does not") + "</h2>"
-             + "".join('<p class="duz">' + S(tr, en) + " " + k(*ids) + "</p>" for tr, en, ids in notlar) + "</section>"
+             + "".join('<p class="duz">' + S(tr, en) + " " + k(*ids) + "</p>" for tr, en, ids in notlar)
+             # Kaynak izi lejantı (PR #47 2. tur, öz-denetim 20260923-103148 bulgu 2): günlüklerin çipleri de "bir daha dokun:
+             # kaynak izi" basar, ipucu anlamını lejanttan alır. /, /yatirimci, /robots'taki kanıt bağlantıları buraya varır.
+             + '<p class="duz">' + S(O.LEJANT_TR + " " + O.IZ_NASIL_TR, O.LEJANT_EN + " " + O.IZ_NASIL_EN) + " " + k("SJ9l98kf") + "</p>"
+             + "</section>"
              + '<p class="imza">Recla · hello@recla.app · <a href="/kvkk">KVKK</a> · <a href="/iletisim">'
              + S("İletişim", "Contact") + "</a><br>" + O.kunye() + "</p>")
     sayfa_dugumu = {"@type": "WebPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc,

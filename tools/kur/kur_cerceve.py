@@ -96,6 +96,8 @@ CERCEVE_CSS = """
 # Ders hükmü: oriy7qVC — post-truth dünyada kanıtın kendisi şüpheli, "everything else has to be perfect";
 # XJUqWH34 — kanıt en iyisi, vekil kabul edilebilir, yalan asla. Hukuk metinlerine çip KONMAZ
 # (KVKK/Koşullar/Gizlilik pazarlama nesnesi değil); kimlik sayfası kanıtın yeri.
+# İpucu satırı opaklığı .72 (PR #47 2. tur, öz-denetim 20260923-103148 bulgu 1): .6 koyu temada --ink/--bg ile 4,43:1 idi,
+# .72 → 6,58:1 (açık 8,60:1). Ders 01M0TQHGA891R175Y8RMWC1Q5B "needs 4.5:1". Kapı: ipucu.py kural 5 (legal.css jetonlarıyla).
 CIP_CSS = """
 .k{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.02em;color:var(--muted);background:var(--hairline-2);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
 .k:hover,.k:focus,.k.acik{color:var(--ink);background:var(--hairline);outline:none}
@@ -104,7 +106,7 @@ CIP_CSS = """
 .k.acik .k-balon{display:block}
 .k .k-balon.alt{bottom:auto;top:calc(100% + 8px)}
 .k .k-balon b{display:block;font-weight:600}
-.k .k-balon u{display:block;margin-top:6px;text-decoration:none;opacity:.6;font-size:11.5px}
+.k .k-balon u{display:block;margin-top:6px;text-decoration:none;opacity:.72;font-size:11.5px}
 .k .k-balon i{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18);font-style:italic;font-size:14.5px;line-height:1.45}
 .rc-iz{margin-top:26px;padding:16px 18px;background:var(--gold-soft);border-radius:18px}
 .rc-iz p{font-size:15px;line-height:1.6}
@@ -124,18 +126,27 @@ IZ = ('<section class="rc-iz">'
   '<p class="aciklama">%s Uydurma yok. '+cip("XJUqWH34")+'</p></section>') % (__import__("kur_ortak").OLCUM["kart"],
                                                                         __import__("kur_ortak").IZ_NASIL_TR)
 
+# Baloncuk betiğinin kaynağı. Sınama (terim_sina) eski ipuculu bir kopyayı buraya bağlayıp basımın durduğunu ölçer.
+KIMLIK_JS = pathlib.Path(__file__).parent/"kimlikler3.js"
 def iz_ekle(dosya="hakkimizda.html"):
     p = HEDEF/dosya; s = p.read_text(encoding="utf-8")
-    kim = (pathlib.Path(__file__).parent/"kimlikler3.js").read_text(encoding="utf-8")
+    kim = KIMLIK_JS.read_text(encoding="utf-8")
     if "rc-iz" in s:
         # Bölüm varsa sayısı TAZELENİR (önce "zaten var" deyip dokunmuyordu: ölçüm değişse sayfa bayat kalırdı).
-        # Gömülü baloncuk betiği de tazelenir (23 Eyl): sayfa ilk basımdaki kimlikler3.js'i taşıyordu, ipucu satırı
-        # "profesörün kendi talimatı" diye kalmıştı. Betik kimlikler3.js'in başlık yorumundan tanınır.
+        # Gömülü baloncuk betiği de tazelenir (23 Eyl): sayfa ilk basımdaki kimlikler3.js'i taşıyordu, ipucu satırı eski
+        # tabirle kalmıştı (eski ipucular: kur_ortak.ESKI_IPUCU). Betik kimlikler3.js'in başlık yorumundan tanınır: başlığın
+        # "Kaynak izi (Source Trail) → " öneki bu regex'in anahtarıdır, değişirse betik bulunamaz ve basım durur.
         yeni = re.sub(r'<section class="rc-iz">.*?</section>', lambda _: IZ, s, count=1, flags=re.S)
         yeni, n = re.subn(r"<script>\n/\* (?:Ders kimliği|Kaynak izi \(Source Trail\)) → .*?</script>",
                           lambda _: "<script>\n" + kim + "\n</script>", yeni, count=1, flags=re.S)
         if n != 1:
             raise SystemExit("kur_cerceve: %s içinde gömülü baloncuk betiği bulunamadı. BASILMADI" % dosya)
+        # Gömülü çip stili de tazelenir (PR #47 2. tur): ipucu satırının opaklığı CIP_CSS'te .6 → .72 oldu, sayfa ilk basımdaki
+        # stili taşıyordu ve ipucu kapısı (karşıtlık kuralı) basımı durdurdu. Stil "\n.k{font-family:ui-monospace" önekinden tanınır.
+        yeni, n = re.subn(r"<style>\n\.k\{font-family:ui-monospace.*?</style>", lambda _: "<style>" + CIP_CSS + "</style>",
+                          yeni, count=1, flags=re.S)
+        if n != 1:
+            raise SystemExit("kur_cerceve: %s içinde gömülü çip stili bulunamadı. BASILMADI" % dosya)
         if yeni == s: return "zaten var, sayı ve betik güncel (%d)" % __import__("kur_ortak").OLCUM["kart"]
         p.write_text(yeni, encoding="utf-8"); return "bölüm ve betik tazelendi"
     s = s.replace("</head>", "<style>"+CIP_CSS+"</style>\n</head>", 1)
@@ -638,12 +649,20 @@ def terim_sina():
     """Kırmızı: çerçeve sayfasına (ve üreticisiz sayfaya) eski tabir konur → basım DURMALI, hedefte yazılan dosya 0.
     Yeşil: aynı kopya tabirsiz geçer. Gerçek depoya dokunmaz: depo sayfalarının geçici kopyası üstünde koşar."""
     import shutil, tempfile, hashlib
+    global KIMLIK_JS
     kok = pathlib.Path(HEDEF)
     KIRMIZI = [
         ("hakkimizda.html", "</main>", "<p>Ders vakası</p></main>", "çerçeve sayfası /hakkimizda gövdesinde 'Ders'"),
         ("iletisim.html", "</main>", '<p title="Lesson 4">x</p></main>', "çerçeve sayfası /iletisim özniteliğinde 'Lesson'"),
         ("satin-al.html", "</body>", "<p>Bu derse göre fiyat yükselir.</p></body>", "/satin-al: TERIM_FIIL dışında 'derse'"),
         ("isletme-test.html", "</body>", "<p>Profesörün notu</p></body>", "üreticisiz /isletme-test gövdesinde 'Profesör'"),
+        # Baloncuk ipucu (kullanıcı kararı 23 Eyl 09:2x: "bir daha dokun: kaynak izi"). Eski ipucu tabir sözcüğü taşımıyor,
+        # tabir taraması görmüyordu; ipucu_kapisi() görür.
+        ("iletisim.html", "</main>", '<p>bir daha dokun: izin götürdüğü talimat</p></main>',
+         "çerçeve sayfası /iletisim gövdesinde eski ipucu 'izin götürdüğü talimat'"),
+        (KIMLIK_JS.name, '"tap again: Source Trail":"bir daha dokun: kaynak izi"',
+         '"tap again for the rule the trail leads to":"bir daha dokun: izin götürdüğü talimat"',
+         "kimlikler3.js'e eski ipucu geri kondu → /hakkimizda'nın gömülü betiği tazelenirken taşır"),
     ]
     def iz(d):
         return {q.relative_to(d).as_posix(): (hashlib.sha256(q.read_bytes()).hexdigest(), q.stat().st_mtime_ns)
@@ -654,15 +673,26 @@ def terim_sina():
             k = pathlib.Path(t)
             for rel in _sahne_dosyalari(kok):
                 (k/rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(kok/rel, k/rel)
-            s = (k/dosya).read_text(encoding="utf-8")
+            # Üretici kaynağı (kimlikler3.js) ise kopyası sahne DIŞINDA ayrı bir geçici dizine yazılır: hedefte sayılmaz.
+            kaynak_mi = dosya == KIMLIK_JS.name
+            js = tempfile.TemporaryDirectory(prefix="cerceve-sina-js-") if kaynak_mi else None
+            hedef_dosya = (pathlib.Path(js.name)/dosya) if kaynak_mi else k/dosya
+            if kaynak_mi: shutil.copy2(KIMLIK_JS, hedef_dosya)
+            s = hedef_dosya.read_text(encoding="utf-8")
             if cap not in s:
-                print("KURULAMADI (kırmızı) %s: %s yok" % (ad, cap)); kalan += 1; continue
-            (k/dosya).write_text(s.replace(cap, ek, 1), encoding="utf-8")
-            once = iz(k)
+                print("KURULAMADI (kırmızı) %s: %s yok" % (ad, cap)); kalan += 1
+                if js: js.cleanup()
+                continue
+            hedef_dosya.write_text(s.replace(cap, ek, 1), encoding="utf-8")
+            once = iz(k); asil = KIMLIK_JS
+            if kaynak_mi: KIMLIK_JS = hedef_dosya
             try:
                 sahneli_bas(k, sessiz=True); durdu = False
             except IzDurdu:
                 durdu = True
+            finally:
+                KIMLIK_JS = asil
+                if js: js.cleanup()
             yazilan = sum(1 for r, v in iz(k).items() if once.get(r) != v) + len(set(once) - set(iz(k)))
             ok = durdu and yazilan == 0
             kalan += not ok
