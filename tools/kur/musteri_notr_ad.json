@@ -12,9 +12,10 @@
       "dayanak": "sunucu GA raporlarının müşteriye verilecek kanıt olduğunu söylüyor … analitik neyin işe yaradığını söyler"
     },
     "FgQyJrmB": {
-      "ad": "Anlaşılıp inanıldıktan sonra kapsam seçenekleri",
+      "ad": "Seçenekler: ne kadar iş yapılacağı",
       "kart": "Bilinc/kartlar/strategic-marketing/FgQyJrmB.md",
-      "dayanak": "müşterinin fikri anladığından ve işe yarayacağına inandığından emin olduktan SONRA fiyat/kapsam seçenekleri sunulur"
+      "dayanak": "Seçenekler iki eksende değişir: kapsam (ne kadar iş yapılacağı",
+      "not": "13. tur öz-denetimi B1: önceki ad ('Anlaşılıp inanıldıktan sonra kapsam seçenekleri') okurun zihin durumunu özne yapıyordu ve çip next-steps CTA'sının üstündeydi. Kart kapanış fazını öğretir; CTA kapısı bu kimliği CTA bölümüne sokmaz. Portalda şu an kullanılmıyor."
     },
     "IcFneFCE": {
       "ad": "Güncelleme: ne yaptık, ne öğrendik, sıradaki adım",

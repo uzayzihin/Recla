@@ -13,7 +13,7 @@ ms-playwright önbelleğindeki chrome-headless-shell. Elle PNG konmaz: kapı, ö
 Kurallar (her biri aşağıda KAPI ile ölçülür, biri kalırsa sayfa BASILMAZ):
   · Sayfadaki her sayı kayıttan okunur. Sayılar N()/V() ile basılır ve kaydedilir; sayfa metninde kayıtsız rakam = DUR.
   · noindex,nofollow · sitemap'te yok · başka sayfadan bağlantı yok (yalnız e-postayla paylaşılır).
-  · Kişi adı ve unvan yok (karar veren = "karar veren"; OLGULAR: "sitede kişi adı/unvan basılmaz"), fiyat yok (fiyat görüşmede: yyEb2XrU · FgQyJrmB).
+  · Kişi adı ve unvan yok (karar veren = "karar veren"; OLGULAR: "sitede kişi adı/unvan basılmaz"), fiyat yok (fiyat görüşmede: yyEb2XrU).
   · İletişim bilgisi yalnız /e-posta imzasında ve yalnız OLGULAR.md'deki Recla değerleri; başka her e-posta/telefon = DUR.
   · Araç adı yok; ölçülen motor adları (ChatGPT · Claude · Gemini · Grok · Perplexity) serbest.
   · "Biz" dili yok, em dash yok (ders alıntıları muaf), tek h1, tek CTA hedefi, ölü ders çipi yok.
@@ -597,7 +597,10 @@ SOZ_YEREL = {
     "yyEb2XrU": "You don't send proposals to convince, you send proposals to confirm.",
     "LjQsq9C8": "So you're no longer advertising the tool you use to build.",
     "zwJyUuIr": "They know they're gonna hire a plumber.",
-    "UlyZHxIs": "You'll be upfront and honest about that fact.",
+    "UlyZHxIs": "You'll be upfront and honest about that fact",
+    # 13. tur öz-denetimi B3/B4: UlyZHxIs sözü iki altyazı katmanında da birebir (Live Caption "fact. But" · ses "fact, but": nokta
+    # kaynağın değil); kETG9fgX'in ortak dosyadaki sözü ("A compounding asset.") kaynakta kurulu cümle değildi, kartın alıntısından tam cümle.
+    "kETG9fgX": "It's like a compounding asset.",
     "FgQyJrmB": "small is better for the first project",
 }
 # Kartı olmayan kimlik (eski "CS Sales L9/L10", kaynak özet sayfası) portal gövdesine basılmaz: musteri_notr_ad.json'da
@@ -718,6 +721,7 @@ TEKNIK = [(ad_, re.compile(d_)) for ad_, d_ in (
     ("ikna", r"(?<![a-z])ikna"),
 )]
 _HARF = r"[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]+"
+KAPANIS = re.compile(r"(?<![a-z])(kapanis\w*|clos(?:e|es|ed|ing)(?![a-z]))")   # CTA kapısı: kartın NE ÖĞRETİYOR'u kapanış öğretiyor mu
 
 def buyuk_baslik(metin):
     """Tamamı büyük harf başlık: büyük harfli 5+ harfli bir sözcük (FULL, PROJECT, WALKTHROUGH) ya da yan yana 3 büyük harfli sözcük.
@@ -767,7 +771,7 @@ TEKNIK_KULLIYAT = ([
     "manipulate them to take action", '"Salesman" markers', "itiraz karşılama", "Kapanış cümlesi", "ikna için",
     "FULL GMB + SEO PROJECT WALKTHROUGH (2026)", "LIVE BEGINNER CALL",
 ], [
-    "Anlaşılıp inanıldıktan sonra kapsam seçenekleri", "Site ekleme, sitemap gönderimi, index talebi", "Search Console",
+    "Seçenekler: ne kadar iş yapılacağı", "Site ekleme, sitemap gönderimi, index talebi", "Search Console",
     "Sitemap kontrol listesi", "Orders & Leaders", "Level 1 Problem Unaware", "GEO 101", "HTTP 520", "Sıralama (SEO), cevap (AEO), alıntı (GEO) birlikte",
     "Disclosed results", "Target them with clear copy", "Tarama sinyalleri: robots.txt, XML sitemap, canonical", "JSON-LD ve FAQ",
     "Metnin son adımı (CTA)", "Kanıt zinciri: her kararın geri izlenebilmesi", "Yazılı kapsam: dahil, hariç, girdiler, zaman çizelgesi",
@@ -1949,7 +1953,7 @@ def sayfa_eposta(S, v):
              % (html.escape(ol["kurucu"]), N.metin(ol["eposta"]), N.metin(ol["telefon"]))
              + "</article></section>")
     g.append('<section class="m-son"><p>Tek istek: %s dakikalık inceleme. %s</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
-             % (dk, k("rJ8kjd5C"), c["randevu"], dk))
+             % (dk, k("yyEb2XrU"), c["randevu"], dk))
     # İz: bu mektubu hangi robot hangi kayıttan yazdı (SJ9l98kf · paper trail). Her satır bir kayıt dosyasının anı.
     iz = [
         (e["bas"], "kurulum", "İlk teşhis: sitenizin %s sayfası ölçüldü, %s soru Claude'a soruldu; aramalarda %s tekil kaynak sayfa döndü, %s'%s sizin."
@@ -2296,7 +2300,7 @@ def sayfa_adimlar(S, v):
              % (N(saat48), k("biCkn4qo", "BitpU5y9")))
     bicim = bicim_metin(N, t)
     g.append('<section class="m-son"><p>Pilotun kapsamını ve %s %s dakikada birlikte yürümek için. %s</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
-             % (bicim, N(onbes(t)), k("yyEb2XrU", "FgQyJrmB"), c["randevu"], N(onbes(t))))
+             % (bicim, N(onbes(t)), k("yyEb2XrU"), c["randevu"], N(onbes(t))))
     return "".join(g)
 
 def kart_sayisi(kid, desen):
@@ -2548,6 +2552,16 @@ def kapilar(doc, ad, N, v, sozluk_ad):
     bicimsiz = sorted({kid for kid in cipler if not KIMLIK8.match(kid)})
     if bicimsiz:
         hata.append("çip kimliği 8 karakterlik biçimde değil: %s" % bicimsiz[:3])
+    # 13. tur öz-denetimi B1: balonun adı nötr olsa da CTA'nın yanındaki iz bir kapanış kartına gidiyorsa manevra yerinde kalır
+    # (FgQyJrmB "Phase 5 - Close Them" next-steps düğmesinin üstünde). CTA bölümünde (m-son) çipin kartı kapanış öğretmez:
+    # NE ÖĞRETİYOR bölümünde "kapanış" / "close" geçmez. Dayanak oriy7qVC "Pushing for the sale (too early)".
+    for blok_ in re.findall(r'<section class="m-son">(.*?)</section>', doc, re.S):
+        for kid in re.findall(r'<code class="k">([^<]+)</code>', blok_):
+            kp_ = kart_yolu(kid) if KIMLIK8.match(kid) else None
+            ne_ = ne_ogretiyor(kp_.read_text(encoding="utf-8")) if kp_ else None
+            m_ = KAPANIS.search(katla(ne_ or ""))
+            if m_:
+                hata.append("CTA bölümünde kapanış kartı: %s (NE ÖĞRETİYOR: '%s')" % (kid, m_.group(0)))
     # 11. tur (insider §3 bulgu 2): 26 karakterlik ULID gibi ham makine kimliği ziyaretçiye görünmez. Çip ≥20 karakter = DUR;
     # çipsiz metinde Crockford ULID biçimi (26 büyük harf/rakam) = DUR.
     uzun = [kid for kid in cipler if len(kid) >= UZUN_KIMLIK]
@@ -3292,10 +3306,10 @@ def sina(slug):
     k11_kirmizi = [
         # 13. tur: balonun adı kart başlığından değil sözlükten gelir; başlıktaki etiket balona ulaşmaz. Kart kırmızıları artık
         # sözlüğün dayandığı yeri bozar: NE ÖĞRETİYOR metni değişirse, bölüm yoksa, başlık kimliği tutmazsa basım DURMALI.
-        ("kartın NE ÖĞRETİYOR metni değişti", lambda: kart_kirmizi("rJ8kjd5C", lambda m: m.replace("son adımını", "kapanış adımını", 1)),
+        ("kartın NE ÖĞRETİYOR metni değişti", lambda: kart_kirmizi("UXM1QkBn", lambda m: m.replace("mantıklı adım", "makul adım", 1)),
          "dayanağı kartın NE ÖĞRETİYOR bölümünde birebir yok"),
         ("kartta NE ÖĞRETİYOR bölümü yok", lambda: kart_kirmizi("IcFneFCE", lambda m: m.replace("## NE ÖĞRETİYOR", "## ÖZET", 1)), "NE ÖĞRETİYOR bölümü yok"),
-        ("kart başlığı başka kimlik", lambda: kart_kirmizi("rJ8kjd5C", lambda m: m.replace("`rJ8kjd5C`", "`rJ8kjd5X`", 1)), "kart başlığı okunamadı"),
+        ("kart başlığı başka kimlik", lambda: kart_kirmizi("waxH48FI", lambda m: m.replace("`waxH48FI`", "`waxH48FX`", 1)), "kart başlığı okunamadı"),
         ("balonda Lesson", lambda: kapilar(balon_boz("RC_KIMLIK", "rJ8kjd5C", rj + " · Strategic Marketing"), "sina", N, v, ad_), "balonda terim 'lesson'"),
         ("balonda Ders", lambda: kapilar(balon_boz("RC_KIMLIK", "IcFneFCE", "Güncelleme · Ders 9 · Strategic Marketing"), "sina", N, v, ad_), "balonda terim 'ders'"),
         ("balon sözünde lesson", lambda: kapilar(balon_boz("RC_SOZ", "waxH48FI", "Lesson one: your recap is control."), "sina", N, v, ad_), "balon sözünde terim 'lesson'"),
@@ -3328,7 +3342,17 @@ def sina(slug):
         ("gövdede CS çipi", lambda: kapilar(temel.replace("</h1>", ' <code class="k">CS Sales L9</code></h1>', 1), "sina", N, v,
                                              dict(ad_, **{"CS Sales L9": "Sales Calls · Strategic Marketing"})), "çip kimliği 8 karakterlik biçimde değil"),
         ("kartsız kimlik basımda", lambda: ders_sozlugu({"CS Sales L9"}), "kartsız kimlik [ARAŞTIRILMADI]"),
+        # 13. tur öz-denetimi B1: CTA'nın yanına kapanış kartı dönerse kapı durur (next-steps FgQyJrmB · e-posta rJ8kjd5C)
+        ("CTA'da kapanış kartı (next-steps)", lambda: kapilar(cta_boz(sy["next-steps"], "FgQyJrmB"), "next-steps", N, v,
+                                                              dict(ad_, FgQyJrmB="Kapsam · Strategic Marketing")), "CTA bölümünde kapanış kartı: FgQyJrmB"),
+        ("CTA'da kapanış kartı (e-posta)", lambda: kapilar(cta_boz(sy["e-posta"], "rJ8kjd5C"), "e-posta", N, v,
+                                                           dict(ad_, rJ8kjd5C="Metnin son adımı · Strategic Marketing")), "CTA bölümünde kapanış kartı: rJ8kjd5C"),
     ]
+    def cta_boz(doc, kid):
+        yeni_ = re.sub(r'(<section class="m-son"><p>.*?)(</p>)', lambda m: m.group(1) + ' <code class="k">%s</code>' % kid + m.group(2), doc, count=1, flags=re.S)
+        if yeni_ == doc:
+            raise SystemExit("sınama: CTA bölümü bulunamadı (kırmızı örnek geçersiz)")
+        return yeni_
     if 'aria-label="Aşamalar"' not in temel:
         raise SystemExit("sınama: index'te aria-label=\"Aşamalar\" yok (kırmızı örnek geçersiz)")
     for ad_k, f, gerekce in k13_kirmizi:
@@ -3355,8 +3379,8 @@ def sina(slug):
                                 env=dict(os.environ, RECLA_HEDEF=str(hd), RECLA_NOTR_AD=str(jp)))
             return r_.returncode, r_.stderr + r_.stdout, sum(1 for x in hd.rglob("*") if x.is_file())
     j_kirmizi = [
-        ("sözlükte ad tekniğe çevrildi (rJ8kjd5C)", lambda k_: k_["rJ8kjd5C"].update(ad="Get Them To Take Action Now"), "nötr adda teknik kalıbı 'get them'"),
-        ("sözlükte ad tekniğe çevrildi (FgQyJrmB)", lambda k_: k_["FgQyJrmB"].update(ad="Phase 5 - Close Them"), "nötr adda teknik kalıbı 'close'"),
+        ("sözlükte ad tekniğe çevrildi (XJUqWH34)", lambda k_: k_["XJUqWH34"].update(ad="Get Them To Take Action Now"), "nötr adda teknik kalıbı 'get them'"),
+        ("sözlükte ad tekniğe çevrildi (waxH48FI)", lambda k_: k_["waxH48FI"].update(ad="Phase 5 - Close Them"), "nötr adda teknik kalıbı 'close'"),
         ("sözlükte büyük harf başlık (kETG9fgX)", lambda k_: k_["kETG9fgX"].update(ad="FULL GMB + SEO PROJECT WALKTHROUGH (2026)"), "tamamı büyük harf başlık"),
         ("sözlükte uydurma ad (UXM1QkBn)", lambda k_: k_["UXM1QkBn"].update(ad="Karar verdirme mühendisliği"), "dayanaktan türemiyor"),
         ("dayanak kartta birebir değil (yyEb2XrU)", lambda k_: k_["yyEb2XrU"].update(dayanak="teklif satış için değil teyit için gönderilir"), "birebir yok"),
