@@ -4,7 +4,9 @@
   "trailingSlash": false,
   "redirects": [
     { "source": "/teshis", "destination": "/", "permanent": true },
-    { "source": "/teshis/", "destination": "/", "permanent": true }
+    { "source": "/teshis/", "destination": "/", "permanent": true },
+    { "source": "/satin-al", "destination": "/#teshis-formu", "permanent": false },
+    { "source": "/satin-al/", "destination": "/#teshis-formu", "permanent": false }
   ],
   "rewrites": [
     { "source": "/randevu", "destination": "/randevu.html" },
@@ -21,6 +23,18 @@
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
         { "key": "Service-Worker-Allowed", "value": "/" }
+      ]
+    },
+    {
+      "source": "/app/:path*",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex" }
+      ]
+    },
+    {
+      "source": "/yatirimci",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
     },
     {
