@@ -24,7 +24,8 @@
 // api/isletme.js ve api/teshis.js ile aynı) n8n webhook'unun Header Auth anahtarıdır.
 // Preview'da BİLEREK boş → 500 `config` (önizlemeden gerçek görüşme açılmasın).
 // Kill switch: `vapi_araci.py kapat --uygula` (skill) → n8n `vapi-web` pasif, bu uç 502 döner, sayfa
-// "şu an açılamadı" der; süren görüşmeler Vapi controlUrl ile o an biter.
+// "şu an açılamadı" der. Süren görüşme sunucudan KESİLEMEZ (asistanda istemci denetimi kapalı: ziyaretçi
+// SDK ile robota söz söyletemesin diye); en geç 180 sn'de kendiliğinden biter.
 // Sır politikası: bu dosyada hiçbir anahtar DEĞERİ yok, yalnız adları geçer.
 // =============================================================================
 
