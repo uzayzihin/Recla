@@ -307,7 +307,7 @@ def bolum_html(b, c, izinli, say):
                 if mu.group(1) not in BEYAZ_DOSYA:
                     dur("üretici satırında bilinmeyen dosya adı")
                 c.dusen.append(mu.group(1))
-                h.append('<p class="not">Kaydı üreten robotun kapıları: %s</p>' % satir_ici(mu.group(2), c))
+                h.append('<p class="not">Kaydı üreten robotun kayıt metnindeki kapıları (kaynak alıntıları hariç): %s</p>' % satir_ici(mu.group(2), c))
             else:
                 h.append("<p>%s</p>" % satir_ici(x, c))
     h.append("</section>")
