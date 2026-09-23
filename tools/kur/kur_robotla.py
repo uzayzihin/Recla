@@ -51,27 +51,26 @@ M = {
     "desc": "Recla'nın Türkçe teşhis robotuyla tarayıcıdan konuş: üç dakikalık ön teşhis, istersen on beş "
             "dakikalık teşhis görüşmesi takvime yazılır. Telefon gerekmez.",
     "gozetim": "Tarayıcıdan konuş, telefon gerekmez",
-    "h1": "Recla'nın robotuyla konuş.",
+    "h1": "Müşterin nereden kaçıyor, robot sorar.",
     "giris": "Üç dakikalık bir ön teşhis. İşletmende müşterinin nereden kaçtığını sorar; istersen on beş "
              "dakikalık teşhis görüşmeni takvime yazar.",
     "yz_rozet": "yapay zekâ",
     "yz": "Karşındaki bir yapay zekâ. İlk cümlesinde bunu kendisi de söyler.",
     "dugme": "Recla'nın robotuyla konuş",
     "dugme_bitir": "Görüşmeyi bitir",
-    "hazir": "Görüşme en çok üç dakika sürer.",
+    "hazir": "Görüşme en çok üç dakika sürer. Konuşamayacak bir yerdeysen saatini kendin seç:",
     "izin": "Tarayıcı mikrofon izni istiyor. İzin verince görüşme başlar.",
     "baglaniyor": "Robota bağlanılıyor…",
     "konusuyor": "Görüşme sürüyor. Konuşmaya başlayabilirsin.",
     "robot_konusuyor": "Robot konuşuyor",
     "dinliyor": "Seni dinliyor",
     "kalan": "kalan süre",
-    "bitti": "Görüşme bitti. Randevu yazıldıysa onay e-postası adresine gelir.",
-    "mikrofon": "Düğmeye basınca tarayıcın mikrofon izni ister. İzin verirsen sesin yalnız bu görüşme için "
-                "robota gider; görüşme bitince mikrofon kapanır.",
+    "bitti": "Görüşme bitti. Randevu yazıldıysa onay e-postası adresine gelir; yazılmadıysa saatini kendin seçebilirsin:",
+    "mikrofon": "Düğmeye basınca tarayıcın mikrofon izni ister. Görüşme kaydedilir ve yazıya dökülür, özeti "
+                "Recla'ya iletilir; görüşme bitince mikrofon kapanır. Kişisel verilerin nasıl işlendiği:",
     "js_yok": "Bu sayfa JavaScript ile çalışır.",
     "iz_baslik": "Robot hangi kurallarla kuruldu",
     "iz_ipucu": "Kimliğe dokununca kaynak izi açılır: kuralın kendi cümlesi.",
-    "kvkk": "Görüşme kaydedilir ve yazıya dökülür; özeti Recla'ya iletilir. Kişisel verilerin nasıl işlendiği:",
     "gizlilik": "Gizlilik",
     "kayit": "Bu sayfayı ve robotu Recla'nın satış robotu kurdu:",
     "robotlar": "Robotlar",
@@ -81,15 +80,14 @@ M = {
     "h_rate": "Kısa sürede çok deneme oldu. Bir dakika sonra yeniden dene.",
     "h_mikrofon": "Mikrofon izni verilmedi. İzin vermeden görüşme başlamaz; adres çubuğundaki mikrofon "
                   "simgesinden izin verebilirsin.",
-    "h_desteksiz": "Bu tarayıcı mikrofona erişemiyor. Güncel bir tarayıcıyla yeniden dene ya da saatini kendin seç:",
+    "h_desteksiz": "Bu tarayıcı mikrofona erişemiyor. Bağlantıyı Safari ya da Chrome'da aç, ya da saatini kendin seç:",
     "h_varsayilan": "Robot şu an açılamadı. Saatini kendin seçebilirsin:",
 }
 
 # Kaynak izi: her satır bir karta bağlı; "soz" kartın içinde BİREBİR geçer (kapı sınar).
 IZ = [
     {"tr": "Robot ilk cümlesinde yapay zekâ olduğunu söyler; bunu hiç gizlemez.",
-     "k": [("qfuuvKcC", "it's good to have the agent identifying itself as an AI agent. So there is no friction."),
-           ("01M02GSQGD896EZNXY4QJTGF7G", "Reg 2024/1689, Art 50 transparency applies from 2 Aug 2026, chatbots/voice bots must")]},
+     "k": [("qfuuvKcC", "it's good to have the agent identifying itself as an AI agent. So there is no friction.")]},
     {"tr": "Her görüşmede tarih ve saat İstanbul saatiyle robota verilir; geçmiş bir güne randevu yazılmaz.",
      "k": [("qfuuvKcC", "So it's important for you to give the agent reference of what they it is right now and time.")]},
     {"tr": "Saat, takvime bakılmadan söylenmez. Takvim onaylamadan \"yazıldı\" denmez.",
@@ -157,7 +155,7 @@ OZEL_CSS = """
 .sayfa.konus{padding-block:28px 64px}
 .giris h1{margin:0 0 12px}
 .giris .gorunen{margin-bottom:14px}
-.yz{display:flex;gap:10px;align-items:baseline;font-size:15.5px;line-height:1.5;margin:0 0 22px}
+.yz{display:flex;gap:10px;align-items:baseline;font-size:15.5px;line-height:1.5;margin:0 0 12px}
 .sahne{background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:22px;display:grid;gap:14px;justify-items:start}
 .pill.buyuk{font-size:17px;padding:18px 26px;min-height:56px;width:100%;max-width:420px}
 .sahne[data-durum="konusuyor"] .pill.buyuk,.sahne[data-durum="baglaniyor"] .pill.buyuk,.sahne[data-durum="izin"] .pill.buyuk{background:var(--pill);color:var(--pill-yazi)}
@@ -172,15 +170,15 @@ OZEL_CSS = """
 @media (prefers-reduced-motion:no-preference){.sahne[data-kim="robot"] .nabiz{animation:nabiz 1s ease-in-out infinite}
   @keyframes nabiz{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.6}}}
 .sure{margin-left:auto;font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:500;color:var(--soluk)}
-.mikrofon{font-size:14.5px;line-height:1.5;color:var(--soluk);margin-top:14px}
+.mikrofon{font-size:14.5px;line-height:1.5;color:var(--soluk);margin:0 0 16px}
+.mikrofon a{color:var(--murekkep);font-weight:600}
 .iz{margin-top:34px;padding-top:26px;border-top:1px solid var(--cizgi)}
 .iz ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .iz li{font-size:15.5px;line-height:1.55}
 .iz li .k{margin-left:4px}
 .iz .ipucu{font-size:14px;color:var(--soluk);margin:-4px 0 14px}
-.kvkk,.kayit{font-size:14px;line-height:1.5;color:var(--soluk);margin-top:22px}
-.kayit{margin-top:8px}
-.kvkk a,.kayit a{color:var(--murekkep);font-weight:600}
+.kayit{font-size:14px;line-height:1.5;color:var(--soluk);margin-top:22px}
+.kayit a{color:var(--murekkep);font-weight:600}
 """
 
 
@@ -217,12 +215,12 @@ def sayfa_bas():
 <h1 id="baslik">{h1}</h1>
 <p class="gorunen">{giris}</p>
 <p class="yz"><span class="rozetli">{yz_rozet}</span><span>{yz}</span></p>
+<p class="mikrofon">{mikrofon} <a href="/gizlilik">{gizlilik}</a></p>
 <div class="sahne" data-durum="hazir" data-kim="">
 <button type="button" class="pill vurgu buyuk" data-dugme>{dugme}</button>
-<p class="durum" role="status" aria-live="polite" data-durum-metni>{hazir}</p>
-<div class="canli" data-canli hidden><div class="canli-ust"><span class="nabiz" aria-hidden="true"></span><span data-kim-metni></span><span class="sure"><span class="gizli-metin">{kalan} </span><span data-sure>3:00</span></span></div></div>
+<p class="durum" role="status" aria-live="polite" data-durum-metni>{hazir} <a href="/randevu">recla.app/randevu</a></p>
+<div class="canli" data-canli hidden><div class="canli-ust"><span class="nabiz" aria-hidden="true"></span><span data-kim-metni></span><span class="sure"><span class="gizli-metin">{kalan} </span><span data-sure>{sure}</span></span></div></div>
 </div>
-<p class="mikrofon">{mikrofon}</p>
 <noscript><p class="durum">{js_yok}</p></noscript>
 </section>
 <section class="iz" aria-labelledby="iz-baslik">
@@ -230,7 +228,6 @@ def sayfa_bas():
 <p class="ipucu">{iz_ipucu}</p>
 <ul>{iz}</ul>
 </section>
-<p class="kvkk">{kvkk} <a href="/gizlilik">{gizlilik}</a></p>
 <p class="kayit">{kayit} <a href="/robots">{robotlar}</a></p>
 </main>
 <script type="application/json" id="konus-metin">{metin}</script>
@@ -240,7 +237,7 @@ def sayfa_bas():
                ld=json.dumps(ld, ensure_ascii=False), isaret=ISARET, gozetim=e(M["gozetim"]), h1=e(M["h1"]),
                giris=e(M["giris"]), yz_rozet=e(M["yz_rozet"]), yz=e(M["yz"]), dugme=e(M["dugme"]), hazir=e(M["hazir"]),
                kalan=e(M["kalan"]), mikrofon=e(M["mikrofon"]), js_yok=e(M["js_yok"]), iz_baslik=e(M["iz_baslik"]),
-               iz_ipucu=e(M["iz_ipucu"]), iz=iz, kvkk=e(M["kvkk"]), gizlilik=e(M["gizlilik"]), kayit=e(M["kayit"]),
+               iz_ipucu=e(M["iz_ipucu"]), iz=iz, sure="%d:%02d" % divmod(EN_UZUN_SN, 60), gizlilik=e(M["gizlilik"]), kayit=e(M["kayit"]),
                robotlar=e(M["robotlar"]), metin=metin_json, js=js)
 
 
@@ -284,7 +281,7 @@ function nedenOku(ev) {
 function bitir() {
   if (bitti) return; bitti = true;
   clearInterval(tik);
-  if (durum !== 'hata') durumYap('bitti', M.bitti);
+  if (durum !== 'hata') durumYap('bitti', M.bitti, true);
 }
 
 async function baslat() {
@@ -381,7 +378,8 @@ def kapilar(html):
             if m:
                 sure = int(m.group(1))
     soz = {1: "bir", 2: "iki", 3: "üç", 4: "dört", 5: "beş"}.get((sure or 0) // 60)
-    tutarli = bool(sure == EN_UZUN_SN and soz and all(katla(soz + " dakika") in katla(M[a]) for a in ("hazir", "giris")))
+    tutarli = bool(sure == EN_UZUN_SN and soz and all(katla(soz + " dakika") in katla(M[a]) for a in ("hazir", "giris"))
+                   and ("<span data-sure>%d:%02d</span>" % divmod(sure, 60)) in html)
     sonuc["sayı tek kaynak (akış süre tavanı = sayfa)"] = 1 if tutarli else 0
     if not KARTLAR.is_dir():
         raise KapiDurdu("kart dizini okunamadı: %s (RECLA_OLCUM_KOK)" % KARTLAR)

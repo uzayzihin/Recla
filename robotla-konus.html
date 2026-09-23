@@ -52,7 +52,7 @@ p{margin:0}
 .sayfa.konus{padding-block:28px 64px}
 .giris h1{margin:0 0 12px}
 .giris .gorunen{margin-bottom:14px}
-.yz{display:flex;gap:10px;align-items:baseline;font-size:15.5px;line-height:1.5;margin:0 0 22px}
+.yz{display:flex;gap:10px;align-items:baseline;font-size:15.5px;line-height:1.5;margin:0 0 12px}
 .sahne{background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:22px;display:grid;gap:14px;justify-items:start}
 .pill.buyuk{font-size:17px;padding:18px 26px;min-height:56px;width:100%;max-width:420px}
 .sahne[data-durum="konusuyor"] .pill.buyuk,.sahne[data-durum="baglaniyor"] .pill.buyuk,.sahne[data-durum="izin"] .pill.buyuk{background:var(--pill);color:var(--pill-yazi)}
@@ -67,15 +67,15 @@ p{margin:0}
 @media (prefers-reduced-motion:no-preference){.sahne[data-kim="robot"] .nabiz{animation:nabiz 1s ease-in-out infinite}
   @keyframes nabiz{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.6}}}
 .sure{margin-left:auto;font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:500;color:var(--soluk)}
-.mikrofon{font-size:14.5px;line-height:1.5;color:var(--soluk);margin-top:14px}
+.mikrofon{font-size:14.5px;line-height:1.5;color:var(--soluk);margin:0 0 16px}
+.mikrofon a{color:var(--murekkep);font-weight:600}
 .iz{margin-top:34px;padding-top:26px;border-top:1px solid var(--cizgi)}
 .iz ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .iz li{font-size:15.5px;line-height:1.55}
 .iz li .k{margin-left:4px}
 .iz .ipucu{font-size:14px;color:var(--soluk);margin:-4px 0 14px}
-.kvkk,.kayit{font-size:14px;line-height:1.5;color:var(--soluk);margin-top:22px}
-.kayit{margin-top:8px}
-.kvkk a,.kayit a{color:var(--murekkep);font-weight:600}
+.kayit{font-size:14px;line-height:1.5;color:var(--soluk);margin-top:22px}
+.kayit a{color:var(--murekkep);font-weight:600}
 .gizli-metin{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Recla'nın robotuyla konuş · Recla", "description": "Recla'nın Türkçe teşhis robotuyla tarayıcıdan konuş: üç dakikalık ön teşhis, istersen on beş dakikalık teşhis görüşmesi takvime yazılır. Telefon gerekmez.", "inLanguage": "tr", "url": "https://recla.app/robotla-konus", "isPartOf": {"@type": "WebSite", "name": "Recla", "url": "https://recla.app/"}, "publisher": {"@type": "Organization", "name": "Recla", "url": "https://recla.app/"}}</script>
@@ -84,26 +84,25 @@ p{margin:0}
 <header class="ust"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg><div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>
 <section class="giris" aria-labelledby="baslik">
 <p class="gozetim">Tarayıcıdan konuş, telefon gerekmez</p>
-<h1 id="baslik">Recla&#x27;nın robotuyla konuş.</h1>
+<h1 id="baslik">Müşterin nereden kaçıyor, robot sorar.</h1>
 <p class="gorunen">Üç dakikalık bir ön teşhis. İşletmende müşterinin nereden kaçtığını sorar; istersen on beş dakikalık teşhis görüşmeni takvime yazar.</p>
 <p class="yz"><span class="rozetli">yapay zekâ</span><span>Karşındaki bir yapay zekâ. İlk cümlesinde bunu kendisi de söyler.</span></p>
+<p class="mikrofon">Düğmeye basınca tarayıcın mikrofon izni ister. Görüşme kaydedilir ve yazıya dökülür, özeti Recla&#x27;ya iletilir; görüşme bitince mikrofon kapanır. Kişisel verilerin nasıl işlendiği: <a href="/gizlilik">Gizlilik</a></p>
 <div class="sahne" data-durum="hazir" data-kim="">
 <button type="button" class="pill vurgu buyuk" data-dugme>Recla&#x27;nın robotuyla konuş</button>
-<p class="durum" role="status" aria-live="polite" data-durum-metni>Görüşme en çok üç dakika sürer.</p>
+<p class="durum" role="status" aria-live="polite" data-durum-metni>Görüşme en çok üç dakika sürer. Konuşamayacak bir yerdeysen saatini kendin seç: <a href="/randevu">recla.app/randevu</a></p>
 <div class="canli" data-canli hidden><div class="canli-ust"><span class="nabiz" aria-hidden="true"></span><span data-kim-metni></span><span class="sure"><span class="gizli-metin">kalan süre </span><span data-sure>3:00</span></span></div></div>
 </div>
-<p class="mikrofon">Düğmeye basınca tarayıcın mikrofon izni ister. İzin verirsen sesin yalnız bu görüşme için robota gider; görüşme bitince mikrofon kapanır.</p>
 <noscript><p class="durum">Bu sayfa JavaScript ile çalışır.</p></noscript>
 </section>
 <section class="iz" aria-labelledby="iz-baslik">
 <p class="gozetim" id="iz-baslik">Robot hangi kurallarla kuruldu</p>
 <p class="ipucu">Kimliğe dokununca kaynak izi açılır: kuralın kendi cümlesi.</p>
-<ul><li>Robot ilk cümlesinde yapay zekâ olduğunu söyler; bunu hiç gizlemez. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · qfuuvKcC<span class="k-balon" role="note"><b>kaynak izi · qfuuvKcC</b><i>it&#x27;s good to have the agent identifying itself as an AI agent. So there is no friction.</i></span></button> <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · 01M02GSQ<span class="k-balon" role="note"><b>kaynak izi · 01M02GSQ</b><i>Reg 2024/1689, Art 50 transparency applies from 2 Aug 2026, chatbots/voice bots must</i></span></button></li><li>Her görüşmede tarih ve saat İstanbul saatiyle robota verilir; geçmiş bir güne randevu yazılmaz. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · qfuuvKcC<span class="k-balon" role="note"><b>kaynak izi · qfuuvKcC</b><i>So it&#x27;s important for you to give the agent reference of what they it is right now and time.</i></span></button></li><li>Saat, takvime bakılmadan söylenmez. Takvim onaylamadan &quot;yazıldı&quot; denmez. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · Zq08YOqu<span class="k-balon" role="note"><b>kaynak izi · Zq08YOqu</b><i>If an action failed, do not imply that it was completed.</i></span></button></li><li>İstenen saat doluysa görüşme bitmez; iki somut boş saat önerilir. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · rIteXPSs<span class="k-balon" role="note"><b>kaynak izi · rIteXPSs</b><i>If they call in and then you don&#x27;t provide an alternative, of course, they&#x27;re not going to book.</i></span></button> <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · UXM1QkBn<span class="k-balon" role="note"><b>kaynak izi · UXM1QkBn</b><i>People don&#x27;t commit to big, they commit to clear.</i></span></button></li><li>Anahtarlar sunucuda kalır, tarayıcına inmez. Görüşme en çok üç dakika, günde sınırlı sayıda açılır; tek düğmeyle bütün hat kapatılabilir. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · FDoOKmmI<span class="k-balon" role="note"><b>kaynak izi · FDoOKmmI</b><i>Keeps &quot;N8N_WEBHOOK_URL&quot; (and any future secrets) out of the client.</i></span></button> <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · a0GjG6td<span class="k-balon" role="note"><b>kaynak izi · a0GjG6td</b><i>you must have a kill switch like a red button in your desk</i></span></button></li><li>Her görüşmenin özeti ve kaydı Recla&#x27;ya düşer; neyin doğru, neyin yanlış gittiği oradan okunur. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · rIteXPSs<span class="k-balon" role="note"><b>kaynak izi · rIteXPSs</b><i>Call logs. This is an extremely useful section. Let me explain to you why. This is your feedback loops.</i></span></button></li></ul>
+<ul><li>Robot ilk cümlesinde yapay zekâ olduğunu söyler; bunu hiç gizlemez. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · qfuuvKcC<span class="k-balon" role="note"><b>kaynak izi · qfuuvKcC</b><i>it&#x27;s good to have the agent identifying itself as an AI agent. So there is no friction.</i></span></button></li><li>Her görüşmede tarih ve saat İstanbul saatiyle robota verilir; geçmiş bir güne randevu yazılmaz. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · qfuuvKcC<span class="k-balon" role="note"><b>kaynak izi · qfuuvKcC</b><i>So it&#x27;s important for you to give the agent reference of what they it is right now and time.</i></span></button></li><li>Saat, takvime bakılmadan söylenmez. Takvim onaylamadan &quot;yazıldı&quot; denmez. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · Zq08YOqu<span class="k-balon" role="note"><b>kaynak izi · Zq08YOqu</b><i>If an action failed, do not imply that it was completed.</i></span></button></li><li>İstenen saat doluysa görüşme bitmez; iki somut boş saat önerilir. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · rIteXPSs<span class="k-balon" role="note"><b>kaynak izi · rIteXPSs</b><i>If they call in and then you don&#x27;t provide an alternative, of course, they&#x27;re not going to book.</i></span></button> <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · UXM1QkBn<span class="k-balon" role="note"><b>kaynak izi · UXM1QkBn</b><i>People don&#x27;t commit to big, they commit to clear.</i></span></button></li><li>Anahtarlar sunucuda kalır, tarayıcına inmez. Görüşme en çok üç dakika, günde sınırlı sayıda açılır; tek düğmeyle bütün hat kapatılabilir. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · FDoOKmmI<span class="k-balon" role="note"><b>kaynak izi · FDoOKmmI</b><i>Keeps &quot;N8N_WEBHOOK_URL&quot; (and any future secrets) out of the client.</i></span></button> <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · a0GjG6td<span class="k-balon" role="note"><b>kaynak izi · a0GjG6td</b><i>you must have a kill switch like a red button in your desk</i></span></button></li><li>Her görüşmenin özeti ve kaydı Recla&#x27;ya düşer; neyin doğru, neyin yanlış gittiği oradan okunur. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · rIteXPSs<span class="k-balon" role="note"><b>kaynak izi · rIteXPSs</b><i>Call logs. This is an extremely useful section. Let me explain to you why. This is your feedback loops.</i></span></button></li></ul>
 </section>
-<p class="kvkk">Görüşme kaydedilir ve yazıya dökülür; özeti Recla&#x27;ya iletilir. Kişisel verilerin nasıl işlendiği: <a href="/gizlilik">Gizlilik</a></p>
 <p class="kayit">Bu sayfayı ve robotu Recla&#x27;nın satış robotu kurdu: <a href="/robots">Robotlar</a></p>
 </main>
-<script type="application/json" id="konus-metin">{"dugme": "Recla'nın robotuyla konuş", "dugme_bitir": "Görüşmeyi bitir", "hazir": "Görüşme en çok üç dakika sürer.", "izin": "Tarayıcı mikrofon izni istiyor. İzin verince görüşme başlar.", "baglaniyor": "Robota bağlanılıyor…", "konusuyor": "Görüşme sürüyor. Konuşmaya başlayabilirsin.", "robot_konusuyor": "Robot konuşuyor", "dinliyor": "Seni dinliyor", "kalan": "kalan süre", "bitti": "Görüşme bitti. Randevu yazıldıysa onay e-postası adresine gelir.", "h_rate_ip": "Bugün bu bağlantıdan iki görüşme yapıldı. Yarın yeniden dene ya da saatini kendin seç:", "h_rate_total": "Bugünkü görüşme sınırı doldu. Yarın yeniden dene ya da saatini kendin seç:", "h_mesgul": "Robot şu an başka biriyle konuşuyor. Üç dakika içinde yeniden dene.", "h_rate": "Kısa sürede çok deneme oldu. Bir dakika sonra yeniden dene.", "h_mikrofon": "Mikrofon izni verilmedi. İzin vermeden görüşme başlamaz; adres çubuğundaki mikrofon simgesinden izin verebilirsin.", "h_desteksiz": "Bu tarayıcı mikrofona erişemiyor. Güncel bir tarayıcıyla yeniden dene ya da saatini kendin seç:", "h_varsayilan": "Robot şu an açılamadı. Saatini kendin seçebilirsin:"}</script>
+<script type="application/json" id="konus-metin">{"dugme": "Recla'nın robotuyla konuş", "dugme_bitir": "Görüşmeyi bitir", "hazir": "Görüşme en çok üç dakika sürer. Konuşamayacak bir yerdeysen saatini kendin seç:", "izin": "Tarayıcı mikrofon izni istiyor. İzin verince görüşme başlar.", "baglaniyor": "Robota bağlanılıyor…", "konusuyor": "Görüşme sürüyor. Konuşmaya başlayabilirsin.", "robot_konusuyor": "Robot konuşuyor", "dinliyor": "Seni dinliyor", "kalan": "kalan süre", "bitti": "Görüşme bitti. Randevu yazıldıysa onay e-postası adresine gelir; yazılmadıysa saatini kendin seçebilirsin:", "h_rate_ip": "Bugün bu bağlantıdan iki görüşme yapıldı. Yarın yeniden dene ya da saatini kendin seç:", "h_rate_total": "Bugünkü görüşme sınırı doldu. Yarın yeniden dene ya da saatini kendin seç:", "h_mesgul": "Robot şu an başka biriyle konuşuyor. Üç dakika içinde yeniden dene.", "h_rate": "Kısa sürede çok deneme oldu. Bir dakika sonra yeniden dene.", "h_mikrofon": "Mikrofon izni verilmedi. İzin vermeden görüşme başlamaz; adres çubuğundaki mikrofon simgesinden izin verebilirsin.", "h_desteksiz": "Bu tarayıcı mikrofona erişemiyor. Bağlantıyı Safari ya da Chrome'da aç, ya da saatini kendin seç:", "h_varsayilan": "Robot şu an açılamadı. Saatini kendin seçebilirsin:"}</script>
 <script type="module">
 // robotla-konus · tek düğme. Vapi Web SDK'sı AYNI ORIGIN'deki uca yönlenir; SDK'ya verilen
 // "anahtar" bir yer tutucudur, sunucu onu okumaz. Asistan kimliği ve süre tavanı sunucuda sabittir.
@@ -144,7 +143,7 @@ function nedenOku(ev) {
 function bitir() {
   if (bitti) return; bitti = true;
   clearInterval(tik);
-  if (durum !== 'hata') durumYap('bitti', M.bitti);
+  if (durum !== 'hata') durumYap('bitti', M.bitti, true);
 }
 
 async function baslat() {
