@@ -271,7 +271,9 @@ SAYFA_CSS = r"""
 .on .cip code{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--soluk)}
 .on .cip .ayrac{color:var(--soluk);font-weight:400}
 .on .cip[aria-expanded="true"]{background:var(--vurgu-acik);border-color:transparent}
-.on .acilir{font-size:15.5px;line-height:1.55;border-left:3px solid var(--vurgu);padding:2px 0 2px 12px}
+.on .cip-kap{position:relative;align-self:stretch;display:flex}
+.on .acilir{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:4;margin:0;background:var(--pill);color:var(--pill-yazi);font-size:15px;line-height:1.5;padding:12px 14px;border-radius:14px;box-shadow:var(--golge-buyuk);cursor:pointer}
+.kartcik.balonlu{position:relative;z-index:3}
 .on .alt{font-size:15px;line-height:1.5;color:var(--soluk)}
 .on .sec{margin-top:auto;width:100%}
 .on .isaret{display:none;align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--vurgu-metin);background:var(--vurgu-acik);border-radius:6px;padding:3px 8px}
@@ -335,8 +337,8 @@ M = {
     "hata": ("Kaydedilemedi, tekrar dene.", "Couldn't save it. Try again."),
     "hata_hiz": ("Kaydedilemedi: kısa sürede çok deneme oldu. Birkaç dakika sonra tekrar dene.",
                  "Couldn't save it: too many tries in a short time. Try again in a few minutes."),
-    "kvkk": ("Yalnız bu düğmeye basınca kaydedilir: dokunuşların, seçime kadar geçen süre, ekran düzeni, bağlantı etiketi ve yazdıysan bu cümle. Ad, telefon, e-posta ve IP adresi kayda girmez.",
-             "Saved only when you press this button: your taps, the time to your pick, the screen layout, the link tag and this sentence if you write one. No name, phone, email or IP address goes into the record."),
+    "kvkk": ("Yalnız bu düğmeye basınca kaydedilir: rolün, seçimin, dokunduğun talimat, seçime kadar geçen süre, kartların sırası, ekran düzeni, sayfa dili, bağlantı etiketi, test ve saat, yazdıysan bu cümle. Ad, telefon, e-posta ve IP adresi kayda girmez.",
+             "Saved only when you press this button: your role, your pick, the rule you tapped, the time to your pick, the card order, the screen layout, the page language, the link tag, the test and time, and this sentence if you write one. No name, phone, email or IP address goes into the record."),
     "gizlilik": ("Gizlilik", "Privacy"),
     "son_baslik": ("Seçimin kaydedildi. Teşekkürler.", "Your pick is saved. Thank you."),
     "son_metin": ("Sonuçlar bu sayfada gösterilmez; kimsenin seçimi bir başkasınınkini etkilemesin.",
@@ -409,7 +411,7 @@ if (q.has('k') && window.history && history.replaceState) {
   history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
 }
 
-var durum = { rol: '', sira: '', secim: '', secimDil: '', duzen: '', tGoster: 0, sure: 0, cip: [], cipAcik: false,
+var durum = { rol: '', sira: '', secim: '', secimDil: '', duzen: '', tGoster: 0, sure: 0, cip: [], acikCip: '',
   kaydedildi: false, mesgul: false };
 
 function metinleriUygula(){
@@ -465,7 +467,6 @@ if (!test || test.hazirlaniyor) {
 }
 if (test.sinama) $('[data-sinama]').hidden = false;
 var TAMAM = 'insider-tamam-' + test.slug + '-' + test.surum;
-var SAYI = 'insider-sayi-' + test.slug;
 
 // 2 · Sıra: ziyaretçi başına rastgele (türetildi: sıra etkisini kesmek için), sekme boyunca sabit
 var idler = test.secenekler.map(function(x){ return x.id; });
@@ -477,14 +478,6 @@ if (sakli.length === idler.length && sakli.split('').sort().join('') === idler.s
   for (var j = a.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)); var g = a[j]; a[j] = a[r]; a[r] = g; }
   durum.sira = a.join('');
   yaz(ss, 'insider-sira-' + test.slug, durum.sira);
-}
-// Yanıt no: aynı yanıtın yinelenen gönderimlerini eşlemek için; kimlik değil, sekmeyle ölür
-var yanitNo = oku(ss, 'insider-no-' + test.slug) || '';
-if (!/^[0-9a-f]{12}$/.test(yanitNo)) {
-  var b6 = new Uint8Array(6);
-  try { window.crypto.getRandomValues(b6); } catch (_) { for (var z = 0; z < 6; z++) b6[z] = Math.floor(Math.random() * 256); }
-  yanitNo = Array.prototype.map.call(b6, function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
-  yaz(ss, 'insider-no-' + test.slug, yanitNo);
 }
 function secenek(id){ var x = null; test.secenekler.forEach(function(y){ if (y.id === id) x = y; }); return x; }
 
@@ -503,20 +496,21 @@ function kartlariBas(){
       var cip = tm(x, 'cip'), i = cip.lastIndexOf(' · ');
       var b = el('button', 'cip'); b.type = 'button';
       b.appendChild(el('span', '', cip.slice(0, i))); b.appendChild(el('span', 'ayrac', '·')); b.appendChild(el('code', '', cip.slice(i + 3)));
+      var kap = el('div', 'cip-kap');
       var ac = el('p', 'acilir', tm(x, 'acilan_talimat')); ac.id = 'acilir-' + id;
-      var acik = !!durum.cipAcik;
+      var acik = durum.acikCip === id;
       b.setAttribute('aria-expanded', acik ? 'true' : 'false'); b.setAttribute('aria-controls', ac.id); ac.hidden = !acik;
-      // Yanlılık kapısı (UavVPv1V, öz-denetim 1. tur C1): talimat iki kartta aynı; bir çip açılınca
-      // İKİSİ birlikte açılır, hiçbir kart seçimden önce renk ya da hacimle öne çıkmaz.
-      // Kayda yalnız hangi karttaki çipe dokunulduğu girer (davranış, dkgzCY1z).
-      b.addEventListener('click', function(){
-        var y = !durum.cipAcik;
-        durum.cipAcik = y;
-        if (y && !durum.kaydedildi && durum.cip.indexOf(id) < 0) durum.cip.push(id);
-        $$('.kartcik .on .cip').forEach(function(c){ c.setAttribute('aria-expanded', y ? 'true' : 'false'); });
-        $$('.kartcik .on .acilir').forEach(function(a){ a.hidden = !y; });
+      kart.classList.toggle('balonlu', acik);
+      // Yanlılık kapısı (UavVPv1V · öz-denetim C1 ve 2. tur D2-1/D2-3): talimat, kartın boyunu değiştirmeyen
+      // bir baloncukta açılır (sitedeki kimlik baloncuğu gibi). Aynı anda tek baloncuk; kapanınca iki kart
+      // yine eşit. Her dokunuş kayda girer (dkgzCY1z), açarken de kapatırken de.
+      b.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        if (!durum.kaydedildi && durum.cip.indexOf(id) < 0) durum.cip.push(id);
+        balon(durum.acikCip === id ? '' : id);
       });
-      on.appendChild(b); on.appendChild(ac);
+      ac.addEventListener('click', function(ev){ ev.stopPropagation(); balon(''); });
+      kap.appendChild(b); kap.appendChild(ac); on.appendChild(kap);
     }
     var alt = liste(tm(x, 'alt'));
     if (alt.length) on.appendChild(el('p', 'alt', alt.join(' ')));
@@ -528,6 +522,19 @@ function kartlariBas(){
     if (!durum.tGoster) { on.inert = true; on.setAttribute('aria-hidden', 'true'); }
   });
 }
+
+function balon(id){
+  durum.acikCip = id;
+  $$('.kartcik').forEach(function(kk){
+    var acik = !!id && kk.getAttribute('data-secenek') === id;
+    var b = $('.on .cip', kk), a = $('.on .acilir', kk);
+    if (b) b.setAttribute('aria-expanded', acik ? 'true' : 'false');
+    if (a) a.hidden = !acik;
+    kk.classList.toggle('balonlu', acik);
+  });
+}
+document.addEventListener('click', function(){ if (durum.acikCip) balon(''); });
+document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && durum.acikCip) balon(''); });
 
 metinleriUygula();
 if (oku(ss, TAMAM)) { durum.kaydedildi = true; sonuGoster(); return; }
@@ -568,11 +575,10 @@ function sec_(id, kart){
 var ta = $('#neden'), sayac = $('[data-sayac]');
 ta.addEventListener('input', function(){ sayac.textContent = ta.value.length + '/200'; });
 
-function govde(kanal){
-  var once = parseInt(oku(ls, SAYI) || '0', 10) || 0;
+// Gövde = KVKK satırının saydığı liste, fazlası yok (öz-denetim 2. tur D2-2).
+function govde(){
   return JSON.stringify({ test: test.slug, secim: durum.secim, sira: durum.sira, sure_ms: durum.sure, rol: durum.rol,
-    neden: ta.value.slice(0, 200), k: k, dil: durum.secimDil || dil, duzen: durum.duzen, cip: durum.cip, kanal: kanal,
-    yanit_no: yanitNo, onceki: once, web: $('.bal').value });
+    neden: ta.value.slice(0, 200), k: k, dil: durum.secimDil || dil, duzen: durum.duzen, cip: durum.cip, web: $('.bal').value });
 }
 
 // 6 · Kayıt: yalnız sunucu "kaydedildi" derse teşekkür (sessiz başarı yok, Recla/CLAUDE.md §3)
@@ -589,13 +595,12 @@ btn.addEventListener('click', function(){
   btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
   btn.setAttribute('data-i18n', 'kaydediliyor'); btn.textContent = m('kaydediliyor');
   dur.removeAttribute('data-i18n'); dur.textContent = '';
-  fetch(UC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: govde('buton') })
+  fetch(UC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: govde() })
     .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { kod: r.status, j: j }; }); })
     .then(function(x){
       if (x.kod === 200 && x.j && x.j.ok === true && !x.j.dropped) {
         durum.kaydedildi = true; durum.mesgul = false;
         yaz(ss, TAMAM, '1');
-        yaz(ls, SAYI, String((parseInt(oku(ls, SAYI) || '0', 10) || 0) + 1));
         sonuGoster();
         return;
       }
@@ -617,8 +622,8 @@ def kart_yuzu(x):
     h += '<p class="govde">' + e(" ".join(x["metin_tr"])) + '</p>'
     if x.get("cip_tr"):
         ad, _, kod = x["cip_tr"].rpartition(" · ")
-        h += ('<button type="button" class="cip" aria-expanded="false"><span>' + e(ad) + '</span><span class="ayrac">·</span><code>'
-              + e(kod) + '</code></button><p class="acilir" hidden>' + e(x["acilan_talimat_tr"]) + '</p>')
+        h += ('<div class="cip-kap"><button type="button" class="cip" aria-expanded="false"><span>' + e(ad) + '</span><span class="ayrac">·</span><code>'
+              + e(kod) + '</code></button><p class="acilir" hidden>' + e(x["acilan_talimat_tr"]) + '</p></div>')
     if x.get("alt_tr"):
         h += '<p class="alt">' + e(" ".join(x["alt_tr"])) + '</p>'
     h += '<button type="button" class="pill sec">' + e(M["sec"][0]) + '</button>'
@@ -742,15 +747,10 @@ if (!Number.isFinite(sure) || sure < 0 || sure > 86400000) return red('validatio
 if (['isletme', 'kurum', 'diger'].indexOf(rol) < 0) return red('validation', 400);
 if (k && !/^[a-z0-9][a-z0-9-]{0,23}$/.test(k)) return red('validation', 400);
 if (!oz) return red('validation', 400);
-const yanitNo = metin(oz.yanit_no, 16);
-const onceki = Number(oz.onceki);
 const oturum_ozeti = {
   dil: oz.dil === 'en' ? 'en' : 'tr',
   duzen: ['yan-yana', 'alt-alta'].indexOf(oz.duzen) >= 0 ? oz.duzen : 'bilinmiyor',
   cip_acilan: Array.isArray(oz.cip_acilan) ? oz.cip_acilan.map((x) => metin(x, 2)).filter((x, i, a) => /^[A-Z]$/.test(x) && sira.indexOf(x) >= 0 && a.indexOf(x) === i) : [],
-  kanal: oz.kanal === 'ayrilis' ? 'ayrilis' : 'buton',
-  yanit_no: /^[0-9a-f]{8,16}$/.test(yanitNo) ? yanitNo : '',
-  onceki: Number.isInteger(onceki) && onceki >= 0 ? Math.min(onceki, 99) : 0,
 };
 
 // Günlük tavan: akışın kalıcı static data'sında (isletme-tanisi kapısıyla aynı kalıp).
@@ -824,8 +824,6 @@ const bildirim_payload = {
     'Açılan çip: ' + ((o.cip_acilan || []).length ? o.cip_acilan.join(', ') : 'yok'),
     'Kime gönderildi (k): ' + (g.k || '(etiket yok)'),
     'Dil: ' + o.dil + (o.dil === 'en' ? ' (EN cevabı ayrı sayılır, TR kararına karışmaz)' : ''),
-    'Kanal: ' + (o.kanal === 'ayrilis' ? 'kaydetmeden ayrıldı (seçim yine yazıldı)' : 'kaydet düğmesi')
-      + ' · yanıt no ' + (o.yanit_no || '-') + ' · bu tarayıcıdan önceki kayıt ' + o.onceki,
     'Kayıt: events #' + d.event_id + ' · type insider.yanit · ' + simdi,
     '',
     'Sonuç ziyaretçiye gösterilmedi (yanlılık kontrolü). Karar kuralı testin kaynağında: tools/kur/insider/' + g.test + '.json',
@@ -868,7 +866,7 @@ Zincir: `recla.app/insider-test` → `/api/insider` (Vercel) → **bu akış** �
 **Şema değişikliği yok:** mevcut `events` + `log_event()` (0048).
 **Sessiz başarı yok:** satır yazılmazsa "Bildirim metni" hata verir → uç 502. Bildirim düşerse satır kalır, `insider.bildirim_dustu` (warn) iz bırakır.
 **Sınama satırları:** `payload->>'k' = 'sinama'` ve `payload->>'sinama' = 'true'` (silinmez, ayırt edilir).
-**IP yok:** payload'da IP de IP özeti de yok; `oturum_ozeti` yalnız davranış (dil · düzen · açılan çip · kanal · yanıt no · önceki kayıt sayısı).
+**IP yok:** payload'da IP de IP özeti de yok; `oturum_ozeti` yalnız davranış (dil · düzen · dokunulan çip); sayfanın KVKK satırı bu listeyi birebir sayar.
 
 Say: `select count(*) from events where type='insider.yanit' and payload->>'k'='sinama';`"""
 
@@ -1075,7 +1073,7 @@ async function t(ad, f) {
   catch (e) { kaldi++; console.log('  ✗ ' + ad + ' · ' + (e && e.message)); }
 }
 const iyi = { test: 'sinama', secim: 'A', sira: 'BA', sure_ms: 4200, rol: 'isletme', neden: 'kısa ve net', k: 'sinama',
-  dil: 'tr', duzen: 'alt-alta', kanal: 'buton', cip: ['A'], yanit_no: 'a1b2c3d4e5f6', onceki: 0 };
+  dil: 'tr', duzen: 'alt-alta', cip: ['A'] };
 function yeni(ek) { return Object.assign({}, iyi, ek || {}); }
 function istek(govde, ek) {
   ek = ek || {};
@@ -1113,7 +1111,7 @@ const KAPI = 'Kapı: anahtar + alan + günlük tavan';
   await t('fişin alanları tam: test · secim · sol_sag_sirasi · sure_ms · rol · neden · k · oturum_ozeti', () => {
     const v = uc.dogrula(iyi).veri;
     ['test', 'secim', 'sol_sag_sirasi', 'sure_ms', 'rol', 'neden', 'k', 'oturum_ozeti'].forEach((a) => assert(a in v, a));
-    assert.deepStrictEqual(Object.keys(v.oturum_ozeti).sort(), ['cip_acilan', 'dil', 'duzen', 'kanal', 'onceki', 'yanit_no']);
+    assert.deepStrictEqual(Object.keys(v.oturum_ozeti).sort(), ['cip_acilan', 'dil', 'duzen']);
   });
   await t('bilinmeyen test 400', () => assert.strictEqual(uc.dogrula(yeni({ test: 'yok' })).ok, false));
   await t('bilinmeyen seçim', () => assert.strictEqual(uc.dogrula(yeni({ secim: 'C' })).ok, false));
@@ -1129,7 +1127,7 @@ const KAPI = 'Kapı: anahtar + alan + günlük tavan';
   await t('yayındaki testler uç tablosunda', () => assert.deepStrictEqual(Object.keys(uc.TESTLER).sort(), ['mekanizma-adi', 'sinama']));
   await t('mekanizma-adi v2 harfleri: A = kaynak izi · B = usta talimatı', () => { const s = uc.TESTLER['mekanizma-adi']; assert.strictEqual(s.surum, 2); assert.strictEqual(s.secenekler.A, 'kaynak izi'); assert.strictEqual(s.secenekler.B, 'usta talimatı'); });
   await t('çip listesi seçeneklerle süzülür', () => assert.deepStrictEqual(uc.dogrula(yeni({ cip: ['A', 'Z', 'A'] })).veri.oturum_ozeti.cip_acilan, ['A']));
-  await t('bozuk yanıt no ve düzen düşer, önceki 99 ile sınırlı', () => { const o = uc.dogrula(yeni({ yanit_no: 'xyz', duzen: 'yamuk', onceki: 5000 })).veri.oturum_ozeti; assert.strictEqual(o.yanit_no, ''); assert.strictEqual(o.duzen, 'bilinmiyor'); assert.strictEqual(o.onceki, 99); });
+  await t('bozuk düzen düşer; sayfanın saymadığı alanlar (yanıt no, önceki, kanal) kayda girmez', () => { const o = uc.dogrula(yeni({ duzen: 'yamuk', yanit_no: 'abcdef012345', onceki: 3, kanal: 'ayrilis' })).veri.oturum_ozeti; assert.strictEqual(o.duzen, 'bilinmiyor'); assert.deepStrictEqual(Object.keys(o).sort(), ['cip_acilan', 'dil', 'duzen']); });
 
   console.log('uç · istek');
   process.env.TESHIS_WEBHOOK_SECRET = 'sina-anahtari';
@@ -1155,7 +1153,7 @@ const KAPI = 'Kapı: anahtar + alan + günlük tavan';
     assert(!g.includes('10.0.0.5'), 'IP n8n gövdesine sızdı');
     assert(!/ip_hash|ip_ozet/.test(g), 'IP özeti gitmemeli');
     assert.strictEqual(s.son.b.sol_sag_sirasi, 'BA'); assert.strictEqual(s.son.b.k, 'sinama');
-    assert.strictEqual(typeof s.son.b.oturum_ozeti, 'object'); assert.strictEqual(s.son.b.oturum_ozeti.yanit_no, 'a1b2c3d4e5f6');
+    assert.strictEqual(typeof s.son.b.oturum_ozeti, 'object'); assert.deepStrictEqual(s.son.b.oturum_ozeti.cip_acilan, ['A']);
     assert(!('event_id' in r.j) && !('notify' in r.j), 'kayıt no / bildirim ziyaretçiye gitmemeli');
   }));
   await t('n8n 2xx ama boş gövde → 502', () => sahte(200, '', async () => { const r = cevap(); await uc(istek(iyi, { ip: '10.0.0.6' }), r); assert.strictEqual(r.statusCode, 502); }));

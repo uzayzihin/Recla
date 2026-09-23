@@ -44,7 +44,6 @@ const HIZ_ESIGI = 12;                     // IP başına 10 dakikada en çok 12 
 const hizSayaci = new Map();
 
 const ROLLER = ['isletme', 'kurum', 'diger'];
-const KANALLAR = ['buton', 'ayrilis']; // 'ayrilis' 23 Eyl 02:4x'ten beri sayfadan gelmez (eski istemci için tolerans)
 const DUZENLER = ['yan-yana', 'alt-alta'];
 
 // Yayındaki testler ve seçenekleri. ELLE DÜZENLENMEZ: `python3 tools/kur/kur_insider.py`
@@ -101,20 +100,15 @@ function dogrula(govde) {
   const kHam = metin(g.k, 24).toLowerCase();
   const k = /^[a-z0-9][a-z0-9-]{0,23}$/.test(kHam) ? kHam : '';
 
-  // Oturum özeti: davranış, kimlik değil (dkgzCY1z "sözden çok davranışa bak").
-  const kanalHam = metin(g.kanal, 10);
+  // Oturum özeti: davranış, kimlik değil (dkgzCY1z "sözden çok davranışa bak"). Yalnız sayfanın KVKK
+  // satırının saydığı alanlar; listede olmayan hiçbir alan (ör. yanıt no, önceki kayıt) kayda girmez.
   const duzenHam = metin(g.duzen, 10);
-  const yanitHam = metin(g.yanit_no, 16).toLowerCase();
-  const onceki = Number(g.onceki);
   const oturum_ozeti = {
     dil: /^en$/i.test(metin(g.dil, 4)) ? 'en' : 'tr',
     duzen: DUZENLER.indexOf(duzenHam) >= 0 ? duzenHam : 'bilinmiyor',
     cip_acilan: Array.isArray(g.cip)
       ? g.cip.map((x) => metin(x, 2).toUpperCase()).filter((x, i, a) => idler.indexOf(x) >= 0 && a.indexOf(x) === i)
       : [],
-    kanal: KANALLAR.indexOf(kanalHam) >= 0 ? kanalHam : 'buton',
-    yanit_no: /^[0-9a-f]{8,16}$/.test(yanitHam) ? yanitHam : '',
-    onceki: Number.isInteger(onceki) && onceki >= 0 ? Math.min(onceki, 99) : 0,
   };
 
   return {
