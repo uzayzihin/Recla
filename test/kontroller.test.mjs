@@ -9,11 +9,13 @@
 //   KONTROLLER_DIZIN=<başka n8n-workflows> node --test test/kontroller.test.mjs   (önce/sonra ölçümü)
 //
 // Külliyat: test/kontroller-kulliyat.json — $/Robotlar/_ortak/tr_kulliyat.json'dan ÜRETİLİR
-// (ret 75 + 55 · tani_* · sina.js fikstürü), elle yazılmaz. Her kural için hem
+// (ret 99 + 73 · kanal_ret 6 + 9 · tani_* · sina.js fikstürü), elle yazılmaz. Her kural için hem
 // "eşleşmesi gerekenler" (kaçırma) hem "eşleşmemesi gerekenler" (yanlış pozitif) koşar
 // (Recla/CLAUDE.md §4). Sayılar t.diagnostic ile basılır; kabul: kaçırma 0 · YP 0.
 // Dersler: L9wbBnCJ:39 (stop → listeden çıkar) · CR9EkffM:27 (çıkar beni → tartışma) ·
 // hyPcJJpW:22 (bad kullanılmaz, good güvenli) · JyW8M2wX:25 (kural, öneri değil).
+// PR #48 2. tur (denetçi bulguları): sınır vakaları · kanal reddi (ret_turu='kanal') · 'reply' muafiyeti
+// kaldırıldı · adres karşılaştırması adresNorm (Türkçe harf katlanmaz).
 // =============================================================================
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -127,25 +129,51 @@ function gelen(js, { to = K.ret_yanit_tuzaklari.to, konu = '', text = '', html =
   return kos(js, { $json: { body } })[0].json;
 }
 
-test('mail-inbound: ret külliyatı cevap kutusuna yazılınca bastırılır (75 ret · 55 tuzak · kaçırma 0 · YP 0)', (t) => {
+test('mail-inbound: ret külliyatı cevap kutusuna yazılınca bastırılır (99 ret · 73 tuzak · kaçırma 0 · YP 0)', (t) => {
   const js = PARSE();
   const kacirma = K.ret.eslesmeli.filter((x) => gelen(js, { text: x }).is_unsubscribe !== true);
-  const yp = K.ret.eslesmemeli.filter((x) => gelen(js, { text: x }).is_unsubscribe === true);
+  // tam ret DEĞİL ama e-posta kanalı reddi olan örnek ('Mail atmayın, telefonla arayın.') bastırılır,
+  // tür 'kanal' — yalnız kanal_ret külliyatında listelenmişse YP sayılmaz (PR #48 bulgu b!).
+  const yp = K.ret.eslesmemeli.filter((x) => {
+    const r = gelen(js, { text: x });
+    return r.is_unsubscribe === true && !(r.ret_turu === 'kanal' && K.kanal_ret.eslesmeli.includes(x));
+  });
   t.diagnostic(`ret: ${K.ret.eslesmeli.length}+${K.ret.eslesmemeli.length} · kaçırma ${kacirma.length} · YP ${yp.length}`);
   assert.deepEqual(kacirma, [], 'kaçırma: ret isteği bastırmaya gitmiyor');
   assert.deepEqual(yp, [], 'yanlış pozitif: ret olmayan cevap bastırılıyor');
+  // tam ret 'kanal' değildir: kanal yalnız e-posta reddidir, lead'i listeden çıkarmaz
+  const kanalaDusen = K.ret.eslesmeli.filter((x) => gelen(js, { text: x }).ret_turu !== 'tam');
+  assert.deepEqual(kanalaDusen, [], 'tam ret kanal sayılıyor');
   const r = gelen(js, { text: 'Beni listenizden çıkarın.' });
   assert.equal(r.ret_kaynagi, 'metin');
+  assert.equal(r.ret_turu, 'tam');
   assert.equal(r.parse_status, 'parsed');
   assert.equal(r.lead_id, K.ret_yanit_tuzaklari.lead_id);
 });
 
-test('mail-inbound: cevap e-postası tuzakları (alıntı · künye · konu yankısı · HTML)', (t) => {
+test('mail-inbound: e-posta KANALI reddi → bastırılır ama tür "kanal" (PR #48 bulgu b!, L9wbBnCJ:39)', (t) => {
+  const js = PARSE();
+  const kacirma = K.kanal_ret.eslesmeli.filter((x) => {
+    const r = gelen(js, { text: x });
+    return !(r.is_unsubscribe === true && r.ret_turu === 'kanal' && r.ret_kaynagi === 'metin');
+  });
+  // eşleşmemeli: ya hiç bastırma yok ya da tam ret (son iki örnek) — hiçbiri 'kanal' değil
+  const yp = K.kanal_ret.eslesmemeli.filter((x) => gelen(js, { text: x }).ret_turu === 'kanal');
+  const hicbiri = K.kanal_ret.eslesmemeli.filter((x) => !/listenizden çıkarın|Bir daha mail/.test(x))
+    .filter((x) => gelen(js, { text: x }).is_unsubscribe === true);
+  t.diagnostic(`kanal_ret: ${K.kanal_ret.eslesmeli.length}+${K.kanal_ret.eslesmemeli.length} · kaçırma ${kacirma.length} · YP ${yp.length + hicbiri.length}`);
+  assert.deepEqual(kacirma, [], 'kaçırma: e-posta reddi bastırılmıyor');
+  assert.deepEqual(yp, [], 'yanlış pozitif: kanal reddi olmayan cevap kanal sayılıyor');
+  assert.deepEqual(hicbiri, [], 'yanlış pozitif: e-posta isteyen cevap bastırılıyor');
+});
+
+test('mail-inbound: cevap e-postası tuzakları (alıntı · künye · konu yankısı · HTML · kanal)', (t) => {
   const js = PARSE();
   const yanlis = [];
   for (const o of K.ret_yanit_tuzaklari.ornekler) {
     const r = gelen(js, { konu: o.konu, text: o.text, html: o.html || '' });
     if ((r.is_unsubscribe === true) !== o.ret) yanlis.push(`${o.ad} → ${r.is_unsubscribe} (${r.ret_eslesen})`);
+    else if (o.ret && (r.ret_turu || null) !== (o.tur || 'tam')) yanlis.push(`${o.ad} → tür ${r.ret_turu}`);
   }
   const kac = K.ret_yanit_tuzaklari.ornekler.filter((o) => o.ret).length;
   t.diagnostic(`tuzak: ${kac} ret + ${K.ret_yanit_tuzaklari.ornekler.length - kac} ret-değil · yanlış ${yanlis.length}`);
@@ -156,6 +184,9 @@ test('mail-inbound: alias yolu eski davranışta (unsubscribe+ → alias · pcs+
   const js = PARSE();
   const u = gelen(js, { to: `unsubscribe+${K.ret_yanit_tuzaklari.lead_id}@send.recla.app`, konu: 'unsubscribe' });
   assert.equal(u.is_unsubscribe, true);
+  assert.equal(u.ret_turu, 'tam', 'alias her zaman tam ret');
+  const uk = gelen(js, { to: `unsubscribe+${K.ret_yanit_tuzaklari.lead_id}@send.recla.app`, text: 'Mail atmayın, telefonla arayın.' });
+  assert.equal(uk.ret_turu, 'tam', 'alias + kanal metni: alias kazanır');
   assert.ok(u.ret_kaynagi === undefined || u.ret_kaynagi === 'alias');
   const c = gelen(js, { text: 'Evet, perşembe 14:00 uygun.' });
   assert.equal(c.is_unsubscribe, false);
@@ -174,6 +205,16 @@ test('mail-inbound: RET dalı ret kaynağını ve eşleşen parçayı denetim ka
   assert.match(ret.parameters.query, /'reply_text_unsubscribe' else 'alias_unsubscribe'/);
   const qr = ret.parameters.options.queryReplacement;
   assert.ok(qr.includes('.item.json.ret_kaynagi') && qr.includes('.item.json.ret_eslesen'));
+  // PR #48 2. tur: $5 ret_turu · $6 içerik · $7 gönderen (sıra önemli: SQL $5/$6/$7)
+  assert.ok(qr.endsWith("$('To header parse (alias+lead_id)').item.json.ret_eslesen, "
+    + "$('To header parse (alias+lead_id)').item.json.ret_turu, $('To header parse (alias+lead_id)').item.json.content, "
+    + "$('To header parse (alias+lead_id)').item.json.from_address ] }}"), qr);
+  const q = ret.parameters.query;
+  assert.match(q, /set unsubscribed_at = case when coalesce\(\$5::text, 'tam'\) = 'kanal' then unsubscribed_at/);
+  assert.match(q, /else 'replied'::lead_status end/);
+  assert.match(q, /select l\.owner_id, l\.id, 'in', \$6::text, 'received', 'email', \$7::text, now\(\)\n    from l\n   where coalesce\(\$5::text, 'tam'\) = 'kanal'/);
+  assert.match(q, /'ret_turu', coalesce\(\$5::text, 'tam'\)/);
+  assert.match(by['Respond: unsubscribed'].parameters.responseBody, /\$json\.ret_turu === 'kanal' \? 'email_opt_out' : 'unsubscribed'/);
   // bağlantılar değişmedi: ret bayrağı → RET dalı; aksi → messages.in (ret metni 'replied' OLMAZ)
   assert.deepEqual(d.connections['Ret (unsubscribe) mi?'].main.map((dal) => dal[0].node),
     ['RET: suppression + lead + IYS', 'Lead bilgisi oku']);
@@ -218,13 +259,19 @@ const ADRES = [
   ['notice · bad', { kind: 'notice', email_status: 'bad' }, 'email_status_bad'],
   ['reply · BAD', { kind: 'reply', email_status: 'BAD' }, 'email_status_bad'],
   ['notice · invalid', { kind: 'notice', email_status: 'invalid' }, 'email_status_invalid'],
+  // PR #48 2. tur (bulgu c-not): 'reply' üreticisi yok → muafiyet kaldırıldı, soğuk kurala düşer
+  ['reply · doğrulama yok (muafiyet yok → soğuk)', { ...YOK, kind: 'reply' }, 'email_status_yok'],
+  ['reply · risky (soğuk)', { kind: 'reply', email_status: 'risky' }, 'email_status_risky'],
+  // PR #48 2. tur (bulgu c-not): adres kimliktir; Türkçe harf katlanmaz (ayrı alan adı)
+  ['soğuk · good ama Türkçe harfli başka alan adı (Şükrü@Örnek ≠ sukru@ornek)', { email_status_adres: 'Şükrü@Örnek.com.tr' }, 'email_status_baska_adres'],
+  ['soğuk · good ama Ayşe@Örnek.com ölçüldü, alıcı ayse@ornek.com', { lead_email: 'ayse@ornek.com', email_status_adres: 'Ayşe@Örnek.com' }, 'email_status_baska_adres'],
+  ['soğuk · ölçülen İNFO@ (Türkçe İ), alıcı info@ (güvenli yön)', { lead_email: 'info@ornek.com.tr', email_status_adres: 'İNFO@ornek.com.tr' }, 'email_status_baska_adres'],
   // yeşil
   ['soğuk · good + aynı adres', {}, null],
   ['soğuk · good + adres büyük harf ve boşluk', { email_status_adres: ' SUKRU@ORNEK.COM.TR ' }, null],
-  ['soğuk · good + Türkçe harfli yazım (iki taraf katlanır, §2)', { email_status_adres: 'Şükrü@Örnek.com.tr' }, null],
+  ['soğuk · good + aynı Unicode adres, NFD ↔ NFC', { lead_email: 'şükrü@örnek.com.tr', email_status_adres: 'şükrü@örnek.com.tr'.normalize('NFD') }, null],
   ['notice (teşhis onayı) · doğrulama yok', { ...YOK, kind: 'notice' }, null],
   ['notice · risky', { kind: 'notice', email_status: 'risky' }, null],
-  ['reply · doğrulama yok', { ...YOK, kind: 'reply' }, null],
 ];
 
 test('mail-outbound: Kapı adres doğrulaması (kırmızı + yeşil, sözleşme §2)', (t) => {
@@ -247,7 +294,7 @@ test('mail-outbound: Kapı GERÇEK SQL satırlarıyla (yerel PG16, 61 migration 
   const js = KAPI();
   const BEK = { yok: 'email_status_yok', good: null, bad: 'email_status_bad', GOOD: 'email_status_bilinmiyor',
     true: 'email_status_bilinmiyor', baska: 'email_status_baska_adres', eski: 'sozlesme_eski_alan_email_dogrulama',
-    risky: 'email_status_risky', notice: null };
+    risky: 'email_status_risky', notice: null, tr_harf: 'email_status_baska_adres', kanal: null };
   const yanlis = [];
   for (const [ad, satir] of Object.entries(K.mesaj_satirlari)) {
     // yalnız adres alanları gerçek satırdan; kiracı kapısı ve künye açık (7. adım yalıtılır)

@@ -1,5 +1,5 @@
 {
- "_kaynak": "P-TK5a · 23 Eyl 2026 · fikstur_uret.py ile KAYNAKLARDAN üretildi, elle düzenlenmez. ret + tani_*: $/Robotlar/_ortak/tr_kulliyat.json (sha256 e8cc822f2207432c). teshis: isletme-tanisi/sina.js temiz() + GIRDI. tr_cekirdek_sha256: $/Robotlar/_ortak/tr.js işaretler arası. mesaj_satirlari: yerel PG16'da 61 migration üstünde 'Mesaj + owner + alias' sorgusunun GERÇEK çıktısı (sql_satirlarla.py). ret_yanit_tuzaklari: Recla eki (bu PR), cevap e-postasına özgü alıntı/künye/konu tuzakları.",
+ "_kaynak": "P-TK5a · 23 Eyl 2026 · fikstur_uret.py ile KAYNAKLARDAN üretildi, elle düzenlenmez. ret + tani_*: $/Robotlar/_ortak/tr_kulliyat.json (sha256 6c37baf36a918af7). teshis: isletme-tanisi/sina.js temiz() + GIRDI. tr_cekirdek_sha256: $/Robotlar/_ortak/tr.js işaretler arası. mesaj_satirlari: yerel PG16'da 61 migration üstünde 'Mesaj + owner + alias' sorgusunun GERÇEK çıktısı (sql_satirlarla.py). ret_yanit_tuzaklari: Recla eki (bu PR), cevap e-postasına özgü alıntı/künye/konu tuzakları. PR #48 2. tur: kanal_ret (e-posta kanalı reddi) + denetçi sınır vakaları.",
  "tr_cekirdek_sha256": "8fbf0669a19fbac038a6bcb1b93e49b39917cb2670ce140fa29a61ba03d87d1e",
  "ret": {
   "satir": "30",
@@ -78,7 +78,31 @@
    "Adresimi sildirin.",
    "beni listenizden cikartin",
    "Bizi mail listenizden çıkartın lütfen",
-   "E-posta listenizden çıkarttırın beni"
+   "E-posta listenizden çıkarttırın beni",
+   "Yeter artık, spam bu.",
+   "beni listenizden ciakrın",
+   "Spam bu.",
+   "Spam bunlar!",
+   "spam bu mail",
+   "Beni listenizden atın.",
+   "Bizi listenizden çıkrın lütfen",
+   "Listenizden beni atın",
+   "Stop\nAhmet Yılmaz",
+   "Stop it.",
+   "stop pls",
+   "Stop sending these",
+   "Stop, ilgilenmiyoruz",
+   "Stop the emails",
+   "Lütfen stop.",
+   "Stop yazıyorum, çıkarın.",
+   "Stop - thanks",
+   "Toplantıdan beni çıkarın, listenizden de silin.",
+   "Not interested, but thanks.",
+   "Not interested in your services.",
+   "Not interested in the basic plan, but thanks.",
+   "Bu paketle ilgilenmiyoruz ama teşekkürler.",
+   "Beni listenizden atınız.",
+   "Bizi listenizden atar mısınız?"
   ],
   "eslesmemeli": [
    "Bu yazıdan önemli bir çıkarım yaptım, detayları gönderin.",
@@ -135,7 +159,47 @@
    "Rakiplerimizi geçmek istiyoruz, ilgileniyoruz.",
    "Bizi rahat bırakacak bir sistem arıyoruz.",
    "Maili kesin gönderin.",
-   "Çıkartma tasarımınız güzel, fiyat nedir?"
+   "Çıkartma tasarımınız güzel, fiyat nedir?",
+   "Stop Oto Servis olarak teklifinizi değerlendirmek isteriz.",
+   "Stop Market adına yazıyorum, fiyat nedir?",
+   "Toplantıdan beni çıkarın, ortağım katılacak.",
+   "Görüşmeden beni çıkarın, müdürümüz katılsın.",
+   "Davetten beni çıkarın, yerime Ayşe gelecek.",
+   "Beni toplantınızdan çıkarın, ortağım gelecek.",
+   "Not interested in the basic plan, but premium sounds good.",
+   "Not interested in the monthly option, but the annual one works.",
+   "Temel paketle ilgilenmiyoruz ama premium paketi konuşalım.",
+   "Bizi listenizden çıkarmayın, ilgileniyoruz.",
+   "Beni listenizden silmeyin lütfen.",
+   "Bizi listenizden seçtiniz, neden?",
+   "Bizi listenizden eklediniz.",
+   "Bizi listenizden buldunuz, değil mi?",
+   "Spam bu klasörde kalmış, yeni gördüm.",
+   "Spam bulunca haber verin.",
+   "Beni listenizden sildiniz mi?",
+   "Bizi listenizden attınız mı, mail gelmiyor?"
+  ]
+ },
+ "kanal_ret": {
+  "satir": "L9wbBnCJ:39 · PR #48 bulgu b!",
+  "eslesmeli": [
+   "Mail atmayın, telefonla arayın: 0532 000 00 00",
+   "Mail atmayın, telefonla arayın.",
+   "Bize e-posta göndermeyin, WhatsApp'tan yazın.",
+   "Bana yazmayın, arayın lütfen.",
+   "Bu adrese mail atmayın, info@ornek.com.tr adresine mail atın.",
+   "E-posta göndermeyi bırakın, telefonla ulaşın."
+  ],
+  "eslesmemeli": [
+   "Bize bir daha aramayın, mail atın.",
+   "Telefonla arayın.",
+   "Beni arayın lütfen.",
+   "Mail atın, telefonla da arayabilirsiniz.",
+   "Maili kesin gönderin, arayın.",
+   "Mail atmayı unutmayın, arayın.",
+   "Beni listenizden çıkarmayın, telefonla arayın.",
+   "Bir daha mail atmayın.",
+   "Beni listenizden çıkarın."
   ]
  },
  "ret_yanit_tuzaklari": {
@@ -244,6 +308,49 @@
     "ad": "çıkar sağlar",
     "konu": "Re: Tanıtım: Pusula Klima",
     "text": "Karşılıklı çıkar sağlar, görüşelim.",
+    "ret": false
+   },
+   {
+    "ad": "gövdede işletme adı 'Stop' + alıntı",
+    "konu": "Re: Tanıtım: Stop Oto Servis",
+    "text": "Stop Oto Servis olarak teklifinizi değerlendirmek isteriz.\n\nOn Tue, Sep 23, 2026 at 10:00 AM Pusula Klima <pcs@send.recla.app>\nwrote:\n> Merhaba, klima servisiniz icin kisa bir not.\n> --\n> Recla Yazilim · MERSIS: 0000000000000000\n> Bu ticari elektronik iletiyi almak istemiyorsaniz tek tikla reddedebilirsiniz: https://recla.app/ret.html/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "ret": false
+   },
+   {
+    "ad": "toplantıdan çıkarma + alıntı",
+    "konu": "Re: Tanıtım: Pusula Klima",
+    "text": "Toplantıdan beni çıkarın, ortağım katılacak.\n\n23 Eyl 2026 Sal, 10:00 tarihinde Recla <pcs@send.recla.app> şunu yazdı:\n> Bu ticari elektronik iletiyi almak istemiyorsaniz tek tikla reddedebilirsiniz: https://recla.app/ret.html/x\n",
+    "ret": false
+   },
+   {
+    "ad": "kısmi ilgi (EN) + outlook alıntısı",
+    "konu": "RE: Tanitim: Pusula Klima",
+    "text": "Not interested in the basic plan, but premium sounds good.\n\n________________________________\nKimden: Recla <pcs@send.recla.app>\nGönderildi: 23 Eylül 2026 Salı 10:00\nKime: info@ornek.com.tr\nKonu: Tanıtım: Pusula Klima\n\nMerhaba, stop etmeden çalışan bir çağrı akışı öneriyoruz. Kaçırmak istemiyorsanız bakın.\n--\nRecla Yazilim · MERSIS: 0000000000000000\nBu ticari elektronik iletiyi almak istemiyorsaniz tek tikla reddedebilirsiniz: https://recla.app/ret.html/x\n",
+    "ret": false
+   },
+   {
+    "ad": "yüklem sonda 'spam bu' + alıntı",
+    "konu": "Re: Tanıtım: Pusula Klima",
+    "text": "Yeter artık, spam bu.\n\nOn Tue, Sep 23, 2026 at 10:00 AM Pusula Klima <pcs@send.recla.app>\nwrote:\n> Merhaba, klima servisiniz icin kisa bir not.\n> --\n> Recla Yazilim · MERSIS: 0000000000000000\n> Bu ticari elektronik iletiyi almak istemiyorsaniz tek tikla reddedebilirsiniz: https://recla.app/ret.html/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "ret": true
+   },
+   {
+    "ad": "yazım hatalı ret + alıntı",
+    "konu": "Re: Tanıtım: Pusula Klima",
+    "text": "beni listenizden ciakrın\n\n23 Eyl 2026 Sal, 10:00 tarihinde Recla <pcs@send.recla.app> şunu yazdı:\n> Bu ticari elektronik iletiyi almak istemiyorsaniz tek tikla reddedebilirsiniz: https://recla.app/ret.html/x\n",
+    "ret": true
+   },
+   {
+    "ad": "kanal reddi (e-posta) + alıntı → bastırılır, tür 'kanal'",
+    "konu": "Re: Tanıtım: Pusula Klima",
+    "text": "Mail atmayın, telefonla arayın: 0532 000 00 00\n\nOn Tue, Sep 23, 2026 at 10:00 AM Pusula Klima <pcs@send.recla.app>\nwrote:\n> Merhaba, klima servisiniz icin kisa bir not.\n> --\n> Recla Yazilim · MERSIS: 0000000000000000\n> Bu ticari elektronik iletiyi almak istemiyorsaniz tek tikla reddedebilirsiniz: https://recla.app/ret.html/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "ret": true,
+    "tur": "kanal"
+   },
+   {
+    "ad": "arama reddi, e-posta isteği → bastırma yok",
+    "konu": "Re: Tanıtım: Pusula Klima",
+    "text": "Bize bir daha aramayın, mail atın.\n\nOn Tue, Sep 23, 2026 at 10:00 AM Pusula Klima <pcs@send.recla.app>\nwrote:\n> Merhaba, klima servisiniz icin kisa bir not.\n> --\n> Recla Yazilim · MERSIS: 0000000000000000\n> Bu ticari elektronik iletiyi almak istemiyorsaniz tek tikla reddedebilirsiniz: https://recla.app/ret.html/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
     "ret": false
    }
   ]
@@ -488,7 +595,7 @@
    "suppressed": false,
    "iys_opt_out": false,
    "email_status": "good",
-   "email_status_adres": "Şükrü@Örnek.com.tr ",
+   "email_status_adres": "SUKRU@ornek.com.tr ",
    "email_dogrulama": null
   },
   "bad": {
@@ -567,6 +674,32 @@
    "iys_opt_out": false,
    "email_status": "risky",
    "email_status_adres": "sukru@ornek.com.tr",
+   "email_dogrulama": null
+  },
+  "tr_harf": {
+   "message_id": "cccccccc-0000-0000-0000-000000000009",
+   "message_status": "queued",
+   "kind": "outreach",
+   "lead_email": "sukru@ornek.com.tr",
+   "lead_status": "discovered",
+   "unsubscribed_at": null,
+   "suppressed": false,
+   "iys_opt_out": false,
+   "email_status": "good",
+   "email_status_adres": "Şükrü@Örnek.com.tr",
+   "email_dogrulama": null
+  },
+  "kanal": {
+   "message_id": "cccccccc-0000-0000-0000-000000000010",
+   "message_status": "queued",
+   "kind": "outreach",
+   "lead_email": "kanal@ornek.com.tr",
+   "lead_status": "discovered",
+   "unsubscribed_at": null,
+   "suppressed": false,
+   "iys_opt_out": false,
+   "email_status": "good",
+   "email_status_adres": "kanal@ornek.com.tr",
    "email_dogrulama": null
   },
   "notice": {
