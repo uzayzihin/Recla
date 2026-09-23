@@ -8,7 +8,8 @@ Hedef  : $RECLA_HEDEF/vaka/<slug>/index.html                         (varsayıla
 İZİN (vaka SKILL.md "İZİN · üç durum"; VD3XtFoP · 01M2871GW2BZTGFS1BFP3FSYZF: gerçek müşteri verisi izinsiz asla):
   Varsayılan YALNIZ `*-anonim.md` basılır. Adlı sürüm İKİ şart birden tutarsa basılır:
   aynı dizinde `<ad>.izin.json` (`tarih` ve `kanit` dolu) VE adlı md'nin "İzin ve yayın" bölümünde
-  "Müşteri onayı: **yazılı, alındı**". Biri eksikse adlı md yayına girmez, yalnız maske kapısı için okunur.
+  "Müşteri onayı: **yazılı, alındı**" ya da "Müşteri onayı: **sözlü, kayıtlı**" (bu durumda izin dosyasında tür `sözlü`
+  şart; c668632, 23 Eyl). Biri eksikse adlı md yayına girmez, yalnız maske kapısı için okunur.
 
 KAPILAR (biri düşerse HİÇBİR sayfa yazılmaz, çıkış kodu 0 değil):
   maske · em dash · araç adı · kişisel veri · dosya adı ve kayıt dizini · ölü çip ve baloncuk metni ·
@@ -20,7 +21,7 @@ Sınama: `python3 tools/kur/kur_vaka.py --sina` kırmızı ve yeşil örnekler, 
 import os, sys, re, json, html, shutil, pathlib, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from kur_ortak import (KAYIT_BASLIK, kayit_yolu, meta, kafa, KIM, HAREKET, k, ust, giris, JS_ISARET, ld, KURUM, Metin, DEPO, _AY,
-                       _OLCUM_KOK, css_kapisi, hareket_kapisi, cip_kapisi, kimlik_sozlugu, kunye, kunye_kapisi)
+                       _OLCUM_KOK, css_kapisi, hareket_kapisi, cip_kapisi, kimlik_sozlugu, kunye, kunye_kapisi, terim_kapisi)
 # Karşılaştırma reçetesi TEK: kur_karne.katla (CLAUDE.md §2: İ·I·i·ı → i, aksan düşer, harf/rakam dışı → boşluk).
 # F7b · öz-denetim 6. tur Y3: burada ikinci bir katla() vardı ve aynı şeyi yapmıyordu (aksanı korurdu: "Sağlık" → "sağlik"),
 # commit başlığı ise "katlama tek reçete" diyordu. Maske kapısı artık kur_karne ile aynı katlamayla ölçer (daha sıkı:
@@ -48,6 +49,17 @@ KANIT_NOTU = "Her satırın kanıt dosyası koşu kaydında duruyor, dosya adlar
 ONAY = "Müşteri onayı: **yazılı, alındı**"
 ONAY_SOZLU = "Müşteri onayı: **sözlü, kayıtlı**"  # şef kararı 23 Eyl: kaydı olan sözlü onay (izin.json tur+kanit dolu) da geçerli
 ETIKET = {"#": "Adım"}          # dar ekranda satır karta döner; "#" etiket olarak okunmaz
+# KAYNAK İZİ (kullanıcı kararı 23 Eyl, MEKANIZMA-ADI §3.2): vaka md'si robotun iç belgesidir ve "Ders" sütunu, "ders kimliği"
+# yazar; sitenin tabiri kaynak izidir. Çeviri basımda yapılır, md'ye dokunulmaz (vaka skill'inin çıktısı, başka oturum yazar).
+# Listede olmayan yeni bir "ders" ifadesi gelirse terim_kapisi sayfayı durdurur; ifade buraya eklenir, sayfa elle düzeltilmez.
+TERIM = ((re.compile(r"(?<=\| )Ders(?= \|)"), "Kaynak izi"),
+         (re.compile(r"bir ders kimliği taşır"), "kaynak izi taşır"),
+         (re.compile(r"ders kimlikli"), "kaynak izli"))
+IZ_SUTUN = ("Ders", "Kaynak izi")
+def terim_cevir(metin):
+    for rx, yeni in TERIM:
+        metin = rx.sub(yeni, metin)
+    return metin
 
 DERS = re.compile(r"^(?:[A-Za-z0-9]{8}|[0-9A-Z]{26})$")
 BILINMEYEN = re.compile(r"^(?:\s|>|#{4,}|\* |\+ |\d+[.)] |```|~~~|<|!\[)")
@@ -83,7 +95,7 @@ def izin_bolumu(metin):
     return m_.group(1) if m_ else None
 
 def izin(adli_md):
-    """(izinli mi, sebep). İki şart birden: izin dosyası (tarih + kanit dolu) VE md'de yazılı onay satırı."""
+    """(izinli mi, sebep). İki şart birden: izin dosyası (tarih + kanit dolu) VE md'de onay satırı (yazılı ya da kayıtlı sözlü)."""
     j = adli_md.with_name(adli_md.stem + ".izin.json")
     if not j.is_file():
         return False, "izin dosyası yok"
@@ -273,7 +285,7 @@ def tablo_html(bas, govde, c, etiket_id):
     th = "".join('<th scope="col">%s</th>' % satir_ici(bas[j], c) for j in kal)
     tr = "".join("<tr>%s</tr>" % "".join(
         '<td%s data-etiket="%s"><span>%s</span></td>'
-        % (' class="ders"' if bas[j] == "Ders" else (' class="uzun"' if j in uzun else ""),
+        % (' class="ders"' if bas[j] in IZ_SUTUN else (' class="uzun"' if j in uzun else ""),
            attr(ETIKET.get(bas[j], bas[j])), satir_ici(r[j], c))
         for j in kal) for r in govde)
     h = ('<table class="%s" aria-labelledby="%s"><thead><tr>%s</tr></thead><tbody>%s</tbody></table>'
@@ -500,12 +512,13 @@ def kapilar(doc, v, md_metin, slug, yol, maske, c, ad):
     hareket_kapisi(doc, ad)
     n_cip = cip_kapisi(doc, ad)
     kunye_kapisi(doc, ad)
+    terim_kapisi(doc, ad)
     return {"cip": n_cip, "olculmedi": n_s}
 
 
 # --- ÜRET VE BAS ---------------------------------------------------------------------------------
 def uret(md, robotlar, hedef, adli):
-    metin = md.read_text(encoding="utf-8")
+    metin = terim_cevir(md.read_text(encoding="utf-8"))
     v = md_coz(metin)
     _, g = girdi_bul(v["kayit"], robotlar)
     if adli:

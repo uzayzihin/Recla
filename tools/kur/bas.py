@@ -2,7 +2,7 @@
 # Kullanım:  RECLA_HEDEF=/yol/dal python3 bas.py
 import os, pathlib, sys, re
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from kur_ortak import ld, KURUM, KASE, css_kapisi, hareket_kapisi, meta, cip_kapisi, karne_sayfa_kapisi, sayfa_ayikla, kunye_kapisi
+from kur_ortak import ld, KURUM, KASE, css_kapisi, hareket_kapisi, meta, cip_kapisi, karne_sayfa_kapisi, sayfa_ayikla, kunye_kapisi, terim_kapisi
 from kur_k import kullanici, FORM_CSS
 from kur_y import yatirimci
 
@@ -23,7 +23,7 @@ SAYFA = {
    url="https://recla.app/yatirimci", robots="noindex,nofollow",
    title="Yatırımcı sayfası · üç robot, ölçülen sayılar · Recla",
    # Kurum adı OLGULAR.md'den (F7b P0: önce "Teknopark İstanbul", yanlış kurum).
-   desc=KASE["yatirimci_kurum"]+" ve ASKON için Recla: dert ve pazar sayıları, adlandırılmış mekanizma, dürüst kanıt, itirazlar ve karar yolu; her cümlenin yanında dersi.",
+   desc=KASE["yatirimci_kurum"]+" ve ASKON için Recla: dert ve pazar sayıları, adlandırılmış mekanizma, dürüst kanıt, itirazlar ve karar yolu; cümlelerin yanında kaynak izi.",
    ogt="Recla · yatırımcı sayfası"),
 }
 
@@ -63,7 +63,7 @@ if __name__=="__main__":
     # sayfası künye kapısında durduğunda index.html çoktan yazılmış oluyordu.
     basim = []
     for ad,uret in (("index.html",bas_index),("yatirimci.html",bas_yatirimci)):
-        d, olu_once = sayfa_ayikla(uret(), ad); css_kapisi(d, ad); hareket_kapisi(d, ad); cip_kapisi(d, ad); karne_sayfa_kapisi(d, ad); kunye_kapisi(d, ad)
+        d, olu_once = sayfa_ayikla(uret(), ad); css_kapisi(d, ad); hareket_kapisi(d, ad); cip_kapisi(d, ad); karne_sayfa_kapisi(d, ad); kunye_kapisi(d, ad); terim_kapisi(d, ad)
         basim.append((ad, d, olu_once))
     for ad, d, olu_once in basim:
         (HEDEF/ad).write_text(d,encoding="utf-8")

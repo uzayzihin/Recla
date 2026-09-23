@@ -6,7 +6,7 @@ import os, pathlib, re, sys, json
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 # Künye TEK kaynaktan (F7b): kaşe OLGULAR.md'den kur_ortak.KASE'ye okunur; altbilgi, hukuk metinlerindeki şirket bloğu ve
 # JSON-LD kurum düğümü aynı dizgeyi basar (kETG9fgX NAP birebir).
-from kur_ortak import KASE, kunye, ld_kurum, kunye_kapisi, KunyeDurdu, sayi_ayrilma_eki
+from kur_ortak import KASE, kunye, ld_kurum, kunye_kapisi, KunyeDurdu, sayi_ayrilma_eki, terim_kapisi, IzDurdu
 
 # Varsayılan hedef: DEPO KÖKÜ (tools/kur/../..). Başka yere basmak için RECLA_HEDEF.
 HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", pathlib.Path(__file__).resolve().parent.parent.parent))
@@ -114,21 +114,30 @@ CIP_CSS = """
 def cip(*ids): return " ".join('<code class="k">%s</code>'%i for i in ids)
 IZ = ('<section class="rc-iz">'
   # Sayı ELLE yazılmaz (magician satır 4; öz-denetim 3. tur D8): kur_ortak.olcum()'dan. Metin aynı, yalnız sayının kaynağı.
-  '<p><b>Bu sayfadaki her iddianın bir kaynağı var.</b> Recla\u2019yı kuran robotlar %d pazarlama '
-  'dersi okudu; sayfadaki cümlelerin yanındaki küçük kod, o cümleyi öğreten dersin kimliğidir. '+cip("SJ9l98kf","XJUqWH34")+'</p>'
-  '<p>Müşteri sonucu henüz sıfır. Bunu gizlemiyoruz: yükselen yıldız acemi değil, sadece erken. '
+  # Kaynak izi (kullanıcı kararı 23 Eyl, MEKANIZMA-ADI §3.2). "Her iddianın bir kaynağı var" çıktı: bu sayfada cümle başına
+  # çip kapısı yok, "her" yalnız kapısı ölçülmüş yüzeyde yazılır (§3). "511 pazarlama dersi" de çıktı: 511 iki alanın müfredatındaki
+  # kayıt sayısıdır (AI Automation pazarlama değil), dayanağı kart sayımı (KAYITLI_KART kapısı).
+  '<p><b>Kaynak izi:</b> cümlenin yanındaki küçük kod, dayandığı yazılı talimatın kimliği. Reader Claude iki alanın '
+  'müfredatındaki %d kaydın hepsini okuyup karta döktü; izler o kartlara gider. '+cip("SJ9l98kf","XJUqWH34")+'</p>'
+  '<p>Müşteri sonucu henüz sıfır ve bu saklanmıyor: yükselen yıldız acemi değil, sadece erken. '
   'Bu yüzden ilk proje ücretsiz. '+cip("UlyZHxIs","oriy7qVC")+'</p>'
-  '<p class="aciklama">Üstüne gel, dersin adını gör; bir daha dokun, profesörün kendi talimatını oku. '
-  'Uydurma yok. '+cip("XJUqWH34")+'</p></section>') % __import__("kur_ortak").OLCUM["kart"]
+  '<p class="aciklama">%s Uydurma yok. '+cip("XJUqWH34")+'</p></section>') % (__import__("kur_ortak").OLCUM["kart"],
+                                                                        __import__("kur_ortak").IZ_NASIL_TR)
 
 def iz_ekle(dosya="hakkimizda.html"):
     p = HEDEF/dosya; s = p.read_text(encoding="utf-8")
-    if "rc-iz" in s:
-        # Bölüm varsa sayısı TAZELENİR (önce "zaten var" deyip dokunmuyordu: ölçüm değişse sayfa bayat kalırdı)
-        yeni = re.sub(r'<section class="rc-iz">.*?</section>', lambda _: IZ, s, count=1, flags=re.S)
-        if yeni == s: return "zaten var, sayı güncel (%d)" % __import__("kur_ortak").OLCUM["kart"]
-        p.write_text(yeni, encoding="utf-8"); return "sayı tazelendi"
     kim = (pathlib.Path(__file__).parent/"kimlikler3.js").read_text(encoding="utf-8")
+    if "rc-iz" in s:
+        # Bölüm varsa sayısı TAZELENİR (önce "zaten var" deyip dokunmuyordu: ölçüm değişse sayfa bayat kalırdı).
+        # Gömülü baloncuk betiği de tazelenir (23 Eyl): sayfa ilk basımdaki kimlikler3.js'i taşıyordu, ipucu satırı
+        # "profesörün kendi talimatı" diye kalmıştı. Betik kimlikler3.js'in başlık yorumundan tanınır.
+        yeni = re.sub(r'<section class="rc-iz">.*?</section>', lambda _: IZ, s, count=1, flags=re.S)
+        yeni, n = re.subn(r"<script>\n/\* (?:Ders kimliği|Kaynak izi \(Source Trail\)) → .*?</script>",
+                          lambda _: "<script>\n" + kim + "\n</script>", yeni, count=1, flags=re.S)
+        if n != 1:
+            raise SystemExit("kur_cerceve: %s içinde gömülü baloncuk betiği bulunamadı. BASILMADI" % dosya)
+        if yeni == s: return "zaten var, sayı ve betik güncel (%d)" % __import__("kur_ortak").OLCUM["kart"]
+        p.write_text(yeni, encoding="utf-8"); return "bölüm ve betik tazelendi"
     s = s.replace("</head>", "<style>"+CIP_CSS+"</style>\n</head>", 1)
     s = s.replace("</main>", IZ+"\n</main>", 1)
     s = s.replace("</body>", "<script>\n"+kim+"\n</script>\n</body>", 1)
@@ -372,6 +381,18 @@ def em_dash_temizle():
 SATIN_DEGIS = [
  ("Anthropic'in Claude modellerine + sabit yapılandırma (Adaptive Thinking + Max Effort + Plan Mode + Web Search + Deep Research + Claude Code) bağlanır.",
   "Anthropic'in Claude modelleriyle çalışır: işin ağırlığına göre güç seçer, önce planını yazar, gerektiğinde internetten araştırır, hesabı kendi yapar."),
+ # Kaynak izi (kullanıcı kararı 23 Eyl): "ders" tabiri çıkar. "47" hiçbir ölçümden gelmiyor (olcum() 511 sayar, 47 değil);
+ # elle yazılmış sayı sayfada kalmaz, yerine sayısız doğru cümle. Lead "unsubscribe" DERSE (fiil) cümlesine dokunulmaz.
+ ("<p>47 dersten damıtılmış sistem mimarisi:", "<p>Kaynak izli yazılı talimatlardan damıtılmış sistem mimarisi:"),
+ ("Recla Core'un tam gücü: 47 ders mantığı sınırsız.", "Recla Core'un tam gücü: kaynak izli talimatların tamamı, sınırsız."),
+ ("Reader Claude (Recla Core 47 ders mantığı, Gemini Free + Anthropic fallback)",
+  "Reader Claude (Recla Core'un kaynak izli talimatları, Gemini Free + Anthropic fallback)"),
+ # #45 denetimi (23 Eyl 06:19): değişen iki cümlede "biz" dili ("biz altyapıya ödemiyoruz") ve eksik çekim ("sen onaylar").
+ # Ölçülmemiş "gross margin sende" iddiası da çıktı; yerine cümlenin kendi listesinden okunan olgu (dört parça Free/self-host).
+ (" Sen Recla'ya öderken biz altyapıya ödemiyoruz: gross margin sende.</p>",
+  " Üçü ücretsiz katmanda, n8n kendi sunucuda çalışır.</p>"),
+ ("lead bulur, mesaj yazar, sen onaylar, mail/WhatsApp/Instagram'dan gider.",
+  "lead bulur, mesaj yazar; sen onaylarsın, mesaj mail/WhatsApp/Instagram'dan gider."),
 ]
 # --- satin-al · ölü altbilgi CSS'i: ortak çerçeve gelince eski altbilgi kaldırıldı, kuralları kaldı.
 OLU_CSS = ["footer.foot", ".foot-inner", ".foot-col", ".foot-col h4", ".foot-col a",
@@ -508,7 +529,21 @@ def yama(dosya):
     p.write_text(s, encoding="utf-8")
     return n_h, n_f
 
-if __name__ == "__main__":
+# ——— SAHNELİ BASIM + TERİM KAPISI ————————————————————————————————————————————————————————————————————
+# #45 robot denetimi 1. tur (23 Eyl 07:09, organizasyon/kayit/20260923-070321-pr45): bu üreticide terim_kapisi() yoktu;
+# PR'ın değiştirdiği /hakkimizda (ve üreticisiz /isletme-test) kapısız basılıyordu. Üstelik adımlar dosyaları tek tek
+# yazıyordu: sonraki bir adım dursa önceki sayfalar çoktan yazılmıştı (yarım basım).
+# Şimdi: bütün adımlar geçici bir SAHNE kopyasında koşar → çerçevenin bastığı her sayfa, değişen her HTML ve üreticisi
+# olmayan statik sayfa terim_kapisi()'ndan geçer → biri durursa gerçek hedefe TEK dosya yazılmaz; hepsi geçerse yalnız
+# baytı değişen dosyalar kopyalanır. Sınama: `python3 tools/kur/kur_cerceve.py --terim-sina`.
+TERIM_SAYFA = tuple(SAYFALAR) + ("randevu.html",)   # çerçevenin bastığı sayfalar
+ELLE_SAYFA = ("isletme-test.html",)                 # üreticisi yok, elle yazılır: çerçeve basımı her koşuda onu da tarar
+def _sahne_dosyalari(kok):
+    """Sahneye kopyalanan küme: kökteki bütün HTML + assets/*.css + sitemap.xml. Kümeyi dar tutmak ('dokunulan liste')
+    sessiz kayıp doğurur: listede olmayan sayfanın adımı sahnede 'dosya yok' der ve geçer."""
+    return sorted({q.relative_to(kok).as_posix() for q in list(kok.glob("*.html")) + list(kok.glob("assets/*.css"))
+                   + list(kok.glob("sitemap.xml"))})
+def adimlar():
     # 1) legal.css: palet + çerçeve stilleri
     c = HEDEF/"assets/legal.css"; x = c.read_text(encoding="utf-8")
     if "recla-palet-v1" not in x: x = re.sub(r':root \{.*?\n\}', PALET, x, count=1, flags=re.S)
@@ -562,3 +597,89 @@ body{flex-direction:column}
     print("  sitemap:", sitemap_lastmod())
     print("  AA karşıtlık:", aa_karsitlik())
     print("  kaşe künyesi:", kunye_hizala())
+
+def sahneli_bas(gercek=None, sessiz=False):
+    """Adımları sahnede koşturur, kapıları uygular, yalnız hepsi geçerse gerçek hedefe yazar. Dönüş: yazılan dosyalar."""
+    global HEDEF
+    import shutil, tempfile, io, contextlib
+    gercek = pathlib.Path(gercek or HEDEF)
+    with tempfile.TemporaryDirectory(prefix="kur_cerceve-") as t:
+        sahne = pathlib.Path(t)
+        kume = _sahne_dosyalari(gercek)
+        for rel in kume:
+            (sahne/rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(gercek/rel, sahne/rel)
+        HEDEF = sahne
+        try:
+            if sessiz:
+                with contextlib.redirect_stdout(io.StringIO()): adimlar()
+            else:
+                adimlar()
+        finally:
+            HEDEF = gercek
+        yeni = sorted(set(_sahne_dosyalari(sahne)) - set(kume))
+        if yeni:
+            raise SystemExit("kur_cerceve: sahnede beklenmeyen yeni dosya: %s. BASILMADI (yazılan dosya 0)" % yeni)
+        degisen = [rel for rel in kume if (sahne/rel).read_bytes() != (gercek/rel).read_bytes()]
+        kapili = sorted(set(TERIM_SAYFA + ELLE_SAYFA) | {r for r in degisen if r.endswith(".html")})
+        for rel in kapili:
+            if (sahne/rel).exists():
+                try:
+                    terim_kapisi((sahne/rel).read_text(encoding="utf-8"), rel)
+                except IzDurdu as e:
+                    raise IzDurdu("kur_cerceve: %s (yazılan dosya 0)" % e)
+        for rel in degisen:
+            shutil.copy2(sahne/rel, gercek/rel)
+        if not sessiz:
+            print("  terim kapısı: %d sayfa geçti (%s) · yazılan dosya %d%s"
+                  % (len(kapili), ", ".join(kapili), len(degisen), (": " + ", ".join(degisen)) if degisen else ""))
+        return degisen
+
+def terim_sina():
+    """Kırmızı: çerçeve sayfasına (ve üreticisiz sayfaya) eski tabir konur → basım DURMALI, hedefte yazılan dosya 0.
+    Yeşil: aynı kopya tabirsiz geçer. Gerçek depoya dokunmaz: depo sayfalarının geçici kopyası üstünde koşar."""
+    import shutil, tempfile, hashlib
+    kok = pathlib.Path(HEDEF)
+    KIRMIZI = [
+        ("hakkimizda.html", "</main>", "<p>Ders vakası</p></main>", "çerçeve sayfası /hakkimizda gövdesinde 'Ders'"),
+        ("iletisim.html", "</main>", '<p title="Lesson 4">x</p></main>', "çerçeve sayfası /iletisim özniteliğinde 'Lesson'"),
+        ("satin-al.html", "</body>", "<p>Bu derse göre fiyat yükselir.</p></body>", "/satin-al: TERIM_FIIL dışında 'derse'"),
+        ("isletme-test.html", "</body>", "<p>Profesörün notu</p></body>", "üreticisiz /isletme-test gövdesinde 'Profesör'"),
+    ]
+    def iz(d):
+        return {q.relative_to(d).as_posix(): (hashlib.sha256(q.read_bytes()).hexdigest(), q.stat().st_mtime_ns)
+                for q in sorted(d.rglob("*")) if q.is_file()}
+    kalan = 0
+    for dosya, cap, ek, ad in KIRMIZI:
+        with tempfile.TemporaryDirectory(prefix="cerceve-sina-") as t:
+            k = pathlib.Path(t)
+            for rel in _sahne_dosyalari(kok):
+                (k/rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(kok/rel, k/rel)
+            s = (k/dosya).read_text(encoding="utf-8")
+            if cap not in s:
+                print("KURULAMADI (kırmızı) %s: %s yok" % (ad, cap)); kalan += 1; continue
+            (k/dosya).write_text(s.replace(cap, ek, 1), encoding="utf-8")
+            once = iz(k)
+            try:
+                sahneli_bas(k, sessiz=True); durdu = False
+            except IzDurdu:
+                durdu = True
+            yazilan = sum(1 for r, v in iz(k).items() if once.get(r) != v) + len(set(once) - set(iz(k)))
+            ok = durdu and yazilan == 0
+            kalan += not ok
+            print("%s (kırmızı) %s · basım %s · yazılan dosya %d" % ("DURDU " if ok else "KAÇTI ", ad, "durdu" if durdu else "GEÇTİ", yazilan))
+    with tempfile.TemporaryDirectory(prefix="cerceve-sina-") as t:
+        k = pathlib.Path(t)
+        for rel in _sahne_dosyalari(kok):
+            (k/rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(kok/rel, k/rel)
+        try:
+            yaz = sahneli_bas(k, sessiz=True)
+            print("GEÇTİ  (yeşil)   depo sayfalarının kopyası · yazılan dosya %d%s" % (len(yaz), (": " + ", ".join(yaz)) if yaz else ""))
+        except SystemExit as e:
+            print("DURDU  (yeşil, yanlış alarm) %s" % str(e)[:200]); kalan += 1
+    print("kur_cerceve terim sınaması: kırmızı %d · yeşil 1 · kalan %d" % (len(KIRMIZI), kalan))
+    return kalan
+
+if __name__ == "__main__":
+    if "--terim-sina" in sys.argv:
+        sys.exit(1 if terim_sina() else 0)
+    sahneli_bas()

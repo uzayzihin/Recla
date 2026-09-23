@@ -4,11 +4,18 @@ Kullanım:  python3 tools/kur/kimlik_ekle.py waxH48FI iBfWjTFg ...
 Kart başlığı biçimi (ölçüldü, 22 Eyl): `# <Ders adı> · `<kimlik>` · <Alan> › <bölüm> › ... › <modül> · <süre> sn`
 Yazılan ad: "<Ders adı> · <modül> · <Alan>" (sözlükteki mevcut biçim). Profesörün sözü (RC_SOZ) EKLENMEZ:
 söz kartın birebir alıntısından seçilir ve seçim bir yargıdır; boş söz = baloncuk yalnız adı gösterir.
-Kart yoksa DURUR (uydurma ad yok). Kaynağın özel adları (8 yasaklı ad) başlıkta geçerse DURUR."""
+Kart yoksa DURUR (uydurma ad yok). Kaynağın özel adları (8 yasaklı ad) başlıkta geçerse DURUR.
+Terim kuralı (kullanıcı kararı 23 Eyl 01:10, MEKANIZMA-ADI: "ders" → kaynak izi · Source Trail HER yüzeyde, EN "lesson"
+dahil): ad ziyaretçiye basılır (baloncuk başlığı + çipin aria-label'ı). Kart başlığındaki "Lesson" sözcüğü düşer
+("LIVE BEGINNER LESSON #15" → "LIVE BEGINNER #15"); düşürdükten sonra tabir kalırsa DURUR, ad elle yazılmaz.
+Kapının kendisi basımda kur_ortak.terim_kapisi() (#45 robot denetimi 23 Eyl 07:09: kapı adları taramıyordu)."""
 import sys, re, json, pathlib, os
 KUR = pathlib.Path(__file__).resolve().parent
 KARTLAR = pathlib.Path(os.environ.get("RECLA_OLCUM_KOK", pathlib.Path.home()/"Documents"/"$"))/"Bilinc"/"kartlar"
 YASAK = re.compile(r"TRW|The Real World|Real World|kamp[üu]s|Dojo|puzzle|cheatsheet", re.I)
+# kur_ortak.TERIM_TR / TERIM_EN ile aynı sözcükler (kur_ortak içe aktarılınca ölçüm kapıları koşar; burada gerekmez).
+TERIM_DUS = re.compile(r"\s*\blessons?\b", re.I)
+TERIM = re.compile(r"(?i)\blessons?\b|\bprofessor|(?<![a-zçğıöşüâîû])(?:ders|profesör)")
 ALAN = {"ai-automation": "AI Automation", "strategic-marketing": "Strategic Marketing", "profit-systems": "Profit Systems"}
 
 def ad_bul(kimlik):
@@ -19,6 +26,7 @@ def ad_bul(kimlik):
             m = re.match(r"#\s*(.+?)\s*·\s*`%s`\s*·\s*(.+)$" % re.escape(kimlik), ilk)
             if not m: raise SystemExit("kart başlığı beklenen biçimde değil: %s: %r" % (f, ilk[:120]))
             ders, yol = m.group(1).strip(), m.group(2)
+            ders = re.sub(r"\s{2,}", " ", TERIM_DUS.sub("", ders)).strip()
             yol = re.sub(r"\s*·\s*[\d.,]+\s*sn\s*$", "", yol)
             yol = re.sub(r"\s*·\s*video yok.*$", "", yol)          # süre yerine not taşıyan kart (ölçüldü: 01KZ7WTX…)
             parca = [x.strip() for x in yol.split("›")]
@@ -28,6 +36,7 @@ def ad_bul(kimlik):
             if modul.lower() == ders.lower(): modul = ""
             ad = " · ".join(x for x in (ders, modul, alan_ad) if x)
             if YASAK.search(ad): raise SystemExit("yasaklı kaynak adı: %s → %r" % (kimlik, ad))
+            if TERIM.search(ad): raise SystemExit("eski tabir adda kaldı: %s → %r (ders · profesör · lesson · professor). EKLENMEDİ" % (kimlik, ad))
             return ad
     raise SystemExit("kart yok: %s (%s altında)" % (kimlik, KARTLAR))
 
