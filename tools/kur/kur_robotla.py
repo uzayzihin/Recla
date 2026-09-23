@@ -52,7 +52,7 @@ M = {
             "dakikalık teşhis görüşmesi takvime yazılır. Telefon gerekmez.",
     "gozetim": "Tarayıcıdan konuş, telefon gerekmez",
     "h1": "Müşterin nereden kaçıyor, robot sorar.",
-    "giris": "Üç dakikalık bir ön teşhis. İşletmende müşterinin nereden kaçtığını sorar; istersen on beş "
+    "giris": "Üç dakikalık bir ön teşhis: işletmeni ve müşterinin nerede koptuğunu dinler; istersen on beş "
              "dakikalık teşhis görüşmeni takvime yazar.",
     "yz_rozet": "yapay zekâ",
     "yz": "Karşındaki bir yapay zekâ. İlk cümlesinde bunu kendisi de söyler.",
@@ -66,8 +66,9 @@ M = {
     "dinliyor": "Seni dinliyor",
     "kalan": "kalan süre",
     "bitti": "Görüşme bitti. Randevu yazıldıysa onay e-postası adresine gelir; yazılmadıysa saatini kendin seçebilirsin:",
-    "mikrofon": "Düğmeye basınca tarayıcın mikrofon izni ister. Görüşme kaydedilir ve yazıya dökülür, özeti "
-                "Recla'ya iletilir; görüşme bitince mikrofon kapanır. Kişisel verilerin nasıl işlendiği:",
+    "mikrofon": "Düğmeye basınca tarayıcın mikrofon izni ister. Görüşmenin sesi kaydedilir, yazıya dökülür ve "
+                "özetlenir; kaydı yalnız Recla dinler, ses işlemede hizmet sağlayıcı kullanılır. Görüşme bitince "
+                "mikrofon kapanır. Kişisel verilerin nasıl işlendiği:",
     "js_yok": "Bu sayfa JavaScript ile çalışır.",
     "iz_baslik": "Robot hangi kurallarla kuruldu",
     "iz_ipucu": "Kimliğe dokununca kaynak izi açılır: kuralın kendi cümlesi.",
@@ -76,10 +77,10 @@ M = {
     "robotlar": "Robotlar",
     "h_rate_ip": "Bugün bu bağlantıdan iki görüşme yapıldı. Yarın yeniden dene ya da saatini kendin seç:",
     "h_rate_total": "Bugünkü görüşme sınırı doldu. Yarın yeniden dene ya da saatini kendin seç:",
-    "h_mesgul": "Robot şu an başka biriyle konuşuyor. Üç dakika içinde yeniden dene.",
-    "h_rate": "Kısa sürede çok deneme oldu. Bir dakika sonra yeniden dene.",
-    "h_mikrofon": "Mikrofon izni verilmedi. İzin vermeden görüşme başlamaz; adres çubuğundaki mikrofon "
-                  "simgesinden izin verebilirsin.",
+    "h_mesgul": "Robot şu an başka biriyle konuşuyor. Üç dakika içinde yeniden dene ya da saatini kendin seç:",
+    "h_rate": "Kısa sürede çok deneme oldu. Bir dakika sonra yeniden dene ya da saatini kendin seç:",
+    "h_mikrofon": "Mikrofon izni verilmedi. Uygulama içi bir tarayıcıdaysan bağlantıyı Safari ya da Chrome'da aç; "
+                  "değilsen adres çubuğundaki mikrofon simgesinden izin ver. Ya da saatini kendin seç:",
     "h_desteksiz": "Bu tarayıcı mikrofona erişemiyor. Bağlantıyı Safari ya da Chrome'da aç, ya da saatini kendin seç:",
     "h_varsayilan": "Robot şu an açılamadı. Saatini kendin seçebilirsin:",
 }
@@ -99,7 +100,7 @@ IZ = [
            "tek düğmeyle bütün hat kapatılabilir.",
      "k": [("FDoOKmmI", "Keeps \"N8N_WEBHOOK_URL\" (and any future secrets) out of the client."),
            ("a0GjG6td", "you must have a kill switch like a red button in your desk")]},
-    {"tr": "Her görüşmenin özeti ve kaydı Recla'ya düşer; neyin doğru, neyin yanlış gittiği oradan okunur.",
+    {"tr": "Her görüşmenin kaydı okunur; robotun yanlışları oradan bulunup düzeltilir.",
      "k": [("rIteXPSs", "Call logs. This is an extremely useful section. Let me explain to you why. This is your feedback loops.")]},
 ]
 
@@ -184,7 +185,7 @@ OZEL_CSS = """
 
 # ── sayfa ────────────────────────────────────────────────────────────────────
 def kimlik_cipi(kimlik, soz):
-    kisa = kimlik[:8]
+    kisa = kimlik   # kısaltma yok: uzun (ULID) kimlik kısaltılınca karta geri çözülemez
     return ('<button type="button" class="k" aria-expanded="false" data-k>kaynak izi · %s'
             '<span class="k-balon" role="note"><b>kaynak izi · %s</b><i>%s</i></span></button>') % (e(kisa), e(kisa), e(soz))
 
@@ -252,6 +253,11 @@ const q = (s) => document.querySelector(s);
 const sahne = q('[data-durum]'), dugme = q('[data-dugme]'), metin = q('[data-durum-metni]');
 const canli = q('[data-canli]'), kimMetni = q('[data-kim-metni]'), sure = q('[data-sure]');
 let vapi = null, durum = 'hazir', basla = 0, tik = null, bitti = false;
+// SDK sayfa açılınca arka planda yüklenir: düğmeye basınca CDN beklenmesin. Ölçüldü 23 Eyl 03:43: tık anında
+// yüklenen SDK bir koşuda görüşmeyi ~55 sn geciktirdi (önceki üç koşuda 6,9 sn).
+let sdkSozu = null;
+const sdkYukle = () => (sdkSozu = sdkSozu || import(SDK).catch((e) => { sdkSozu = null; throw e; }));
+if (document.readyState === 'complete') sdkYukle(); else addEventListener('load', () => sdkYukle(), { once: true });
 
 function durumYap(d, m, randevuBagi) {
   durum = d; sahne.dataset.durum = d;
@@ -269,8 +275,9 @@ function sureYaz() {
 }
 function hataGoster(neden) {
   clearInterval(tik);
-  const m = { rate_ip: [M.h_rate_ip, 1], rate_total: [M.h_rate_total, 1], mesgul: [M.h_mesgul, 0], rate: [M.h_rate, 0],
-              mikrofon: [M.h_mikrofon, 0], desteksiz: [M.h_desteksiz, 1] }[neden] || [M.h_varsayilan, 1];
+  // Her hata dalı bir çıkış verir: konuşamayan ziyaretçi saatini kendisi seçebilir (rIteXPSs: alternatif ver).
+  const m = { rate_ip: [M.h_rate_ip, 1], rate_total: [M.h_rate_total, 1], mesgul: [M.h_mesgul, 1], rate: [M.h_rate, 1],
+              mikrofon: [M.h_mikrofon, 1], desteksiz: [M.h_desteksiz, 1] }[neden] || [M.h_varsayilan, 1];
   durumYap('hata', m[0], !!m[1]);
 }
 function nedenOku(ev) {
@@ -297,7 +304,7 @@ async function baslat() {
   // jsDelivr'in +esm paketi CommonJS modülünü sarar: sınıf `default.default`'ta (ölçüldü 23 Eyl 02:5x,
   // "Vapi is not a constructor"). İki biçim de kabul edilir.
   try {
-    const m = await import(SDK);
+    const m = await sdkYukle();
     const Vapi = (m.default && m.default.default) || m.default;
     vapi = new Vapi('recla', UC);
   } catch (e) { return hataGoster('yuklenemedi'); }
@@ -313,7 +320,7 @@ async function baslat() {
 }
 
 dugme.addEventListener('click', () => {
-  if (durum === 'konusuyor' || durum === 'baglaniyor') { durumYap('bitiyor', M.bitti); if (vapi) vapi.stop(); bitir(); return; }
+  if (durum === 'konusuyor' || durum === 'baglaniyor') { if (vapi) vapi.stop(); bitir(); return; }
   if (durum === 'izin') return;
   baslat();
 });
@@ -368,6 +375,8 @@ def kapilar(html):
     sonuc["SDK sürümü sabit"] = 1 if re.search(r"@vapi-ai/web@\d+\.\d+\.\d+/", html) else 0
     sonuc["anahtar/sır izi"] = len(SIR.findall(html))
     sonuc["'@@' yer tutucu"] = html.count("@@")
+    # Her hata dalında /randevu çıkışı (öz-denetim 2. tur): bayrağı 0 olan dal sayısı 0 olmalı.
+    sonuc["çıkışsız hata dalı"] = len(re.findall(r"\[M\.h_\w+, 0\]", html))
     # Sayı tek kaynak (magician satır 4): sayfadaki "üç dakika" = n8n vapi-web akışının süre tavanı.
     # Akış JSON'u depoda; Code düğümündeki AYAR.WEB_SURE_SN okunur, elle yazılmış ikinci bir sayı yok.
     akis = DEPO / "n8n-workflows" / "vapi-web.json"
