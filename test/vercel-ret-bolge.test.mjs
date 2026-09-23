@@ -22,6 +22,7 @@ const JETON = 'a'.repeat(32) + '0123456789abcdef'.repeat(2);   // 64 hex, sahte
 
 // path-to-regexp'in burada kullanılan alt kümesi: literal parça · :ad (tek parça) · :ad* (0+ parça)
 function eslestir(kalip, yol) {
+  if (kalip.includes('(')) return null;   // regex kalıbı bu alt kümede değil
   const k = kalip.split('/').filter(Boolean), y = yol.split('/').filter(Boolean);
   const par = {};
   let i = 0;
@@ -85,6 +86,36 @@ function mailBaglantisi(taban, jeton) {
   return String(taban).replace(/\/+$/, '') + '/' + jeton;
 }
 
+// /ret/<jeton>'a uygulanan son CSP: ret.html'in yüklediği betik (jsDelivr) ve bağlandığı Supabase adresi izinli mi
+function cspSorunu(cfg, adres) {
+  let csp = null;
+  for (const h of cfg.headers || []) {
+    if (!eslestir(h.source, adres)) continue;
+    for (const b of h.headers) if (b.key.toLowerCase() === 'content-security-policy') csp = b.value;
+  }
+  if (!csp) return 'CSP yok';
+  const s = oku('ret.html');
+  const betik = (s.match(/<script src="(https:\/\/[^/"]+)\//) || [])[1];
+  const sb = (s.match(/__RECLA_SUPABASE_URL\s*=\s*"([^"]+)"/) || [])[1];
+  const yon = (ad) => ((csp.split(';').map((x) => x.trim()).find((x) => x.startsWith(ad + ' ')) || '').split(/\s+/));
+  if (!betik || !yon('script-src').includes(betik)) return 'script-src ' + betik + ' izinsiz';
+  if (!sb || !yon('connect-src').includes(sb)) return 'connect-src ' + sb + ' izinsiz';
+  return null;
+}
+
+// ret.html'in jeton betiğini sahte tarayıcıda koştur; kartın son hâlini döndür
+function sayfayiKostur(adres, pencere, betikDegis = (x) => x) {
+  const s = oku('ret.html');
+  const bloklar = [...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const betik = betikDegis(bloklar.find((b) => b.includes('JETON_RE')));
+  const kart = { innerHTML: '' };
+  const document = { getElementById: (id) => (id === 'kart' ? kart : { onclick: null }), documentElement: { dataset: {} } };
+  const u = new URL('https://recla.app' + adres);
+  const win = { __RECLA_SUPABASE_URL: 'https://x.supabase.co', __RECLA_SUPABASE_ANON: 'anon', ...pencere };
+  new Function('window', 'document', 'location', 'URLSearchParams', betik)(win, document, { pathname: u.pathname, search: u.search }, URLSearchParams);
+  return kart.innerHTML;
+}
+
 function sorunlar(cfg) {
   const s = [];
   if (JSON.stringify(cfg.regions) !== JSON.stringify(['fra1'])) s.push('bölge fra1 değil: ' + JSON.stringify(cfg.regions));
@@ -93,6 +124,7 @@ function sorunlar(cfg) {
     const { adres, dosya } = coz(cfg, yol);
     if (dosya !== 'ret.html') s.push(yol + ' → ' + (dosya || '404'));
     else if (sayfaJetonu(adres) !== JETON) s.push(yol + ' → sayfa jetonu okuyamıyor (' + adres + ')');
+    else { const c = cspSorunu(cfg, adres); if (c) s.push(yol + ' → ' + c); }
   }
   for (const yol of ['/ret', '/ret?t=' + JETON]) {
     if (coz(cfg, yol.split('?')[0]).dosya !== 'ret.html') s.push(yol + ' → 404');
@@ -132,6 +164,36 @@ test('kırmızı: origin/main 19b1a81 kuralları durur (ret 404 ×2 + bölge yok
 test('kırmızı: bölge iad1 ya da iki bölge durur', () => {
   assert.ok(sorunlar({ ...cfg, regions: ['iad1'] }).some((x) => x.startsWith('bölge')));
   assert.ok(sorunlar({ ...cfg, regions: ['fra1', 'iad1'] }).some((x) => x.startsWith('bölge')));
+});
+
+test('kırmızı: /ret/<jeton> CSP\'si jsDelivr ya da Supabase\'i kapatırsa durur', () => {
+  const bozCsp = (f) => ({ ...cfg, headers: cfg.headers.map((h) => (h.source === '/ret/:token*'
+    ? { ...h, headers: h.headers.map((b) => ({ ...b, value: f(b.value) })) } : h)) });
+  assert.ok(sorunlar(bozCsp((v) => v.replace(' https://cdn.jsdelivr.net', ''))).some((x) => x.includes('script-src')));
+  assert.ok(sorunlar(bozCsp((v) => v.replace(/ https:\/\/[a-z]+\.supabase\.co/, ''))).some((x) => x.includes('connect-src')));
+});
+
+test('yeşil: supabase-js yüklenmezse sayfa görünür hata basar (sonsuz "Yükleniyor…" yok)', () => {
+  const k = sayfayiKostur('/ret/' + JETON, {});
+  assert.match(k, /SAYFA YÜKLENEMEDİ/);
+  assert.match(k, /iletisim/);
+});
+
+test('yeşil: ilk istek reddedilirse de görünür hata', async () => {
+  const sahte = { supabase: { createClient: () => ({ rpc: () => Promise.reject(new Error('ağ')) }) } };
+  const kart = { innerHTML: '' };
+  const s = oku('ret.html');
+  const betik = [...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((b) => b.includes('JETON_RE'));
+  const document = { getElementById: (id) => (id === 'kart' ? kart : { onclick: null }), documentElement: { dataset: {} } };
+  new Function('window', 'document', 'location', 'URLSearchParams', betik)(
+    { __RECLA_SUPABASE_URL: 'https://x.supabase.co', __RECLA_SUPABASE_ANON: 'anon', ...sahte }, document,
+    { pathname: '/ret/' + JETON, search: '' }, URLSearchParams);
+  await new Promise((r) => setTimeout(r, 0));
+  assert.match(kart.innerHTML, /SAYFA YÜKLENEMEDİ/);
+});
+
+test('kırmızı: koruma satırı çıkarılırsa supabase-js yokken betik çöker', () => {
+  assert.throws(() => sayfayiKostur('/ret/' + JETON, {}, (b) => b.replace(/^\s*if \(!window\.supabase[^\n]*\n/m, '')), TypeError);
 });
 
 test('kırmızı: yönlendirme jetonu düşürürse sayfa okuyamaz', () => {

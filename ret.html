@@ -146,6 +146,14 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
         dipnot(null));
   }
 
+  // 24 Eyl (öz-denetim bulgu 2): jsDelivr gelmezse window.supabase tanımsızdı, sayfa sonsuza kadar
+  // "Yükleniyor…" gösteriyordu ve kaçış adresi hiç basılmıyordu. Artık görünür hata + adres.
+  function yuklenemedi(){
+    ciz('<span class="rozet rozet--stop">SAYFA YÜKLENEMEDİ</span>' +
+        '<h1>Sayfa şu an açılamadı.</h1><p>Sayfayı yenile. Açılmazsa aşağıdaki adrese yaz.</p>' +
+        dipnot(null));
+  }
+
   if (!jeton || jeton.length < 32) { hata('Bağlantı eksik ya da hatalı.'); return; }
 
   var URL_  = window.__RECLA_SUPABASE_URL  || document.documentElement.dataset.sbUrl;
@@ -154,6 +162,7 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
     hata('Sunucu ayarı eksik.');
     return;
   }
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') { yuklenemedi(); return; }
   var sb = window.supabase.createClient(URL_, ANON_);
 
   function bitti(mesaj, gonderen){
@@ -197,7 +206,7 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
         bitti(s.mesaj, d.gonderen);
       });
     };
-  });
+  }, yuklenemedi);
 })();
 </script>
 <footer class="rc-legal__foot"><div class="rc-legal__foot-brand"><svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg><span>Recla<small>PCS YAZILIM ORGANİZASYON LTD. ŞTİ.</small></span></div><div class="rc-legal__foot-links"><a href="/kvkk">KVKK</a><a href="/gizlilik">Gizlilik</a><a href="/kosullar">Koşullar</a><a href="/iletisim">İletişim</a></div><div class="rc-legal__foot-copy">© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 · <a href="mailto:hello@recla.app">hello@recla.app</a></div></footer>

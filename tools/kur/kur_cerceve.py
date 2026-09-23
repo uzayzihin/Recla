@@ -296,6 +296,9 @@ HAK_DEGIS = [
   '<p>Recla, "Reader Claude" beyni etrafında inşa edilen bir satış robotu. İsim bilinçli seçildi: bir kelime, bir marka, kolay hatırlanır.</p>'),
  ('Yabancı tool\'lar (HubSpot, Apollo) pahalı ve Türkçe değil.',
   'Yabancı yazılımlar pahalı ve Türkçe değil.'),
+ # 8) (24 Eyl, mutabakat 20 §1 satır 3) veri yeri: fonksiyonlar fra1'e taşındı (vercel.json regions), KVKK ve gizlilik ile aynı olgu
+ ('<li><b>Frontend:</b> Vercel CDN (global, statik HTML/JS)</li>',
+  '<li><b>Frontend:</b> Vercel (sayfalar global CDN\'de; formların verisini işleyen sunucu fonksiyonları Frankfurt / Almanya)</li>'),
 ]
 def hakkimizda_metin():
     p = HEDEF/"hakkimizda.html"
