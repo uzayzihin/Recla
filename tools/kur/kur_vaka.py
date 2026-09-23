@@ -8,7 +8,8 @@ Hedef  : $RECLA_HEDEF/vaka/<slug>/index.html                         (varsayıla
 İZİN (vaka SKILL.md "İZİN · üç durum"; VD3XtFoP · 01M2871GW2BZTGFS1BFP3FSYZF: gerçek müşteri verisi izinsiz asla):
   Varsayılan YALNIZ `*-anonim.md` basılır. Adlı sürüm İKİ şart birden tutarsa basılır:
   aynı dizinde `<ad>.izin.json` (`tarih` ve `kanit` dolu) VE adlı md'nin "İzin ve yayın" bölümünde
-  "Müşteri onayı: **yazılı, alındı**". Biri eksikse adlı md yayına girmez, yalnız maske kapısı için okunur.
+  "Müşteri onayı: **yazılı, alındı**" ya da "Müşteri onayı: **sözlü, kayıtlı**" (bu durumda izin dosyasında tür `sözlü`
+  şart; c668632, 23 Eyl). Biri eksikse adlı md yayına girmez, yalnız maske kapısı için okunur.
 
 KAPILAR (biri düşerse HİÇBİR sayfa yazılmaz, çıkış kodu 0 değil):
   maske · em dash · araç adı · kişisel veri · dosya adı ve kayıt dizini · ölü çip ve baloncuk metni ·
@@ -94,7 +95,7 @@ def izin_bolumu(metin):
     return m_.group(1) if m_ else None
 
 def izin(adli_md):
-    """(izinli mi, sebep). İki şart birden: izin dosyası (tarih + kanit dolu) VE md'de yazılı onay satırı."""
+    """(izinli mi, sebep). İki şart birden: izin dosyası (tarih + kanit dolu) VE md'de onay satırı (yazılı ya da kayıtlı sözlü)."""
     j = adli_md.with_name(adli_md.stem + ".izin.json")
     if not j.is_file():
         return False, "izin dosyası yok"
