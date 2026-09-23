@@ -788,14 +788,26 @@ def iz_dagilimi(doc):
     govde = re.sub(r"<script\b.*?</script>", "", doc.split("</style>", 1)[-1], flags=re.S)
     ids = set(re.findall(r'<code class="k">([^<]+)</code>', govde))
     say = {}
+    alanlar = sorted(p.name for p in KARTLAR.iterdir() if p.is_dir())
     for i in ids:
         yer = None
         for aday in (i, i.split()[0]):
-            for alan in sorted(p.name for p in KARTLAR.iterdir() if p.is_dir()):
+            for alan in alanlar:
                 if (KARTLAR/alan/(aday + ".md")).is_file():
                     yer = "mufredat" if alan in KAYITLI_KART else alan
                     break
             if yer: break
+        if not yer and re.fullmatch(r"[0-9A-Z]{8,25}", i.split()[0]):
+            # Kısaltılmış ULID (çipte "01M080C5", kartta "01M080C5Z3J4NWG1WJXBY29WEM.md"). Öz-denetim 1. tur (site/kayit/
+            # 20260923-052422) üç kimliği "kartı henüz yazılmamış" diye saydığımızı yakaladı: üçünün de kartı var. Önek TEK karta
+            # gidiyorsa o kart sayılır; birden çok karta gidiyorsa hangisi olduğu bilinmez, sayfa BASILMAZ.
+            on = i.split()[0]
+            eslesen = [(alan, q.name) for alan in alanlar for q in (KARTLAR/alan).glob(on + "*.md")]
+            if len(eslesen) > 1:
+                raise IzDurdu("kaynak izi: %s kısaltması %d karta gidiyor (%s). BASILMADI" % (on, len(eslesen), eslesen[:3]))
+            if eslesen:
+                alan = eslesen[0][0]
+                yer = "mufredat" if alan in KAYITLI_KART else alan
         yer = yer or "kartsiz"
         if yer not in ("mufredat", "kartsiz") and yer not in IZ_ALAN:
             raise IzDurdu("kaynak izi: %s kimliği '%s' klasöründe; IZ_ALAN'da adı yok (yeni alan, şef kararı). BASILMADI" % (i, yer))
