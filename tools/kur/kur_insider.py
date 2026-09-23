@@ -161,6 +161,12 @@ def sema_kapisi(t, ad):
                     dur("seçenek %s: '%s' ' · <kimlik>' ile bitmeli" % (x["id"], alan))
         elif any(x.get(a) for a in ("cip_en", "acilan_talimat_tr", "acilan_talimat_en")):
             dur("seçenek %s: açılır metin çipsiz olamaz" % x["id"])
+    # Sayfa Türkçede resmî konuşur: açılan talimatın resmî biçimi şart (öz-denetim 8. tur D8-1: karar dosyasındaki
+    # talimat "küçült · çalışma · aç" diyordu). secenekler karar dosyasıyla birebir kalır, sayfa resmî biçimi basar.
+    resmi = t.get("acilan_talimat_resmi_tr") or {}
+    for x in s:
+        if x.get("cip_tr") and not resmi.get(x["id"]):
+            dur("seçenek %s: çipli kartta 'acilan_talimat_resmi_tr' boş (sayfa resmî konuşur)" % x["id"])
     # Uç ve n8n tek soruyu birebir kullanır (uXtGZH00): testte değiştirilemez.
     if t["soru_tr"] != SORU_TR:
         dur("soru_tr birebir olmalı (uXtGZH00)")
@@ -205,7 +211,9 @@ def sayfa_verisi(t):
     if not t.get("hazirlaniyor"):
         v.update({"giris_tr": t["giris_tr"], "giris_en": t["giris_en"],
                   "soru_tr": t["soru_resmi_tr"], "soru_en": t["soru_en"],
-                  "secenekler": [{k: x[k] for k in SAYFA_ALANLARI if x.get(k)} for x in t["secenekler"]]})
+                  "secenekler": [dict({k: x[k] for k in SAYFA_ALANLARI if x.get(k)},
+                                      **({"acilan_talimat_tr": t["acilan_talimat_resmi_tr"][x["id"]]} if x.get("cip_tr") else {}))
+                                 for x in t["secenekler"]]})
         for alan in ("sahne", "fark"):
             if t.get(alan + "_tr"):
                 v[alan + "_tr"] = t[alan + "_tr"]
@@ -363,6 +371,10 @@ SAYFA_CSS = r"""
 .imza a,.son a{color:var(--murekkep);display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
 .kvkk a{color:var(--murekkep);display:inline-block;padding:12px 4px;margin:-12px 0}
 .sahne,.kazma,.son{scroll-margin-top:72px}
+/* Dil anahtarı landing'deki yerinde (sağ üst) açılır; içerik sütunu (880) ile anahtarın yan yana sığmadığı genişlikte
+   sayfayla birlikte kayar. Sabit kalınca elle kaydırmada soru başlığını ve kart satırlarını örtüyordu (öz-denetim 8. tur
+   D8-2, 375'te iki ekranda ölçüldü). 1120 px ve üstünde landing'deki gibi sabit. */
+@media (max-width:1119px){.dil{position:absolute}}
 @media (prefers-reduced-motion:no-preference){
   .belir{animation:belir .5s cubic-bezier(.32,.72,.33,1) both}
   @keyframes belir{from{opacity:.001;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -385,7 +397,7 @@ M = {
     "yer_sag": ("sağdaki kart", "right card"),
     "yer_ust": ("üstteki kart", "top card"),
     "yer_alt": ("alttaki kart", "bottom card"),
-    "kapat": ("Kapat", "Close"),
+    "kapat": ("Tamam", "OK"),
     "kaydediliyor": ("Kaydediliyor…", "Saving…"),
     "secim_kaydedildi": ("Seçiminiz kaydedildi.", "Your pick is saved."),
     "neden": ("Neden bunu seçtiniz?", "Why did you pick this one?"),
@@ -396,14 +408,13 @@ M = {
     "ipucu": ("İsteğe bağlı. Adınızı ya da işletmenizin adını yazmayın.",
               "Optional. Don't write your name or your business's name."),
     "devam": ("Devam", "Continue"),
-    "bitir": ("Bitir", "Finish"),
     "hata": ("Kaydedilemedi, tekrar deneyin.", "Couldn't save it. Please try again."),
     "hata_hiz": ("Kaydedilemedi: kısa sürede çok deneme oldu. Birkaç dakika sonra tekrar deneyin.",
                  "Couldn't save it: too many tries in a short time. Try again in a few minutes."),
     "hata_tavan": ("Kaydedilemedi: bugünkü kayıt sınırı doldu. Yarın tekrar deneyin ya da bağlantıyı gönderene yazın.",
                    "Couldn't save it: today's record limit is reached. Try again tomorrow or write to whoever sent you the link."),
-    "kvkk": ("“Bunu seçerdim”e dokununca kaydedilir: rolünüz, seçiminiz, hangi karttaki kimliğe dokunduğunuz, seçime kadar geçen süre, kartların sırası ve bu sıranın bağlantıdan gelip gelmediği, ekran düzeni, sayfa dili, bağlantı etiketi, rastgele bir yanıt numarası, test ve saat. Sonraki iki soruya bir şey yazarsanız, düğmeye basınca aynı numarayla eklenir. Ad, telefon, e-posta ve IP adresi kayda girmez.",
-             "Saved when you tap “I'd pick this”: your role, your pick, which card's ID you tapped, the time to your pick, the card order and whether it came from your link, the screen layout, the page language, the link tag, a random answer number, the test and the time. If you write something in the next two questions, it is added with the same number when you press the button. No name, phone, email or IP address goes into the record."),
+    "kvkk": ("“Bunu seçerdim”e ilk dokunuşunuz seçiminiz sayılır ve o an kaydedilir: rolünüz, seçiminiz, hangi karttaki kimliğe dokunduğunuz, seçime kadar geçen süre, kartların sırası ve bu sıranın bağlantıdan gelip gelmediği, ekran düzeni, sayfa dili, bağlantı etiketi, rastgele bir yanıt numarası, test ve saat. Sonraki iki soruya bir şey yazarsanız, düğmeye basınca aynı numarayla eklenir. Ad, telefon, e-posta ve IP adresi kayda girmez.",
+             "Your first tap on “I'd pick this” counts as your pick and is saved at once: your role, your pick, which card's ID you tapped, the time to your pick, the card order and whether it came from your link, the screen layout, the page language, the link tag, a random answer number, the test and the time. If you write something in the next two questions, it is added with the same number when you press the button. No name, phone, email or IP address goes into the record."),
     "gizlilik": ("Gizlilik", "Privacy"),
     "son_baslik": ("Seçiminiz kaydedildi. Teşekkürler.", "Your pick is saved. Thank you."),
     "iz_baslik": ("Bu test hangi talimatlarla kuruldu", "The rules this test was built on"),
@@ -483,7 +494,7 @@ if (test) {
 }
 
 var durum = { rol: '', sira: '', siraKaynagi: '', secim: '', secimDil: '', duzen: '', tGoster: 0, sure: 0, cip: [], acikCip: '',
-  secimKayitli: false, mesgul: false, no: '' };
+  secimKayitli: false, nedenYazildi: false, mesgul: false, no: '' };
 var GENIS = window.matchMedia ? matchMedia('(min-width: 700px)') : null;
 var dlg = $('#talimat');
 
@@ -530,6 +541,7 @@ function izBas(){
 }
 
 function sonuGoster(){
+  if (test && !test.hazirlaniyor) yaz(ss, 'insider-' + test.slug + '-' + test.surum + '-tamam', 'son');
   $$('[data-akis]').forEach(function(x){ x.hidden = true; });
   $$('.kazma').forEach(function(x){ x.hidden = true; });
   var son = $('.son'); son.hidden = false; son.classList.add('belir');
@@ -660,7 +672,8 @@ dlg.addEventListener('click', function(ev){ if (ev.target === dlg) talimatKapat(
 
 var bal = $('.bal');
 metinleriUygula();
-if (oku(ss, TAMAM)) { durum.secimKayitli = true; sonuGoster(); return; }
+var kalinan = oku(ss, TAMAM);
+if (kalinan && kalinan !== 'neden' && kalinan !== 'baska') { durum.secimKayitli = true; sonuGoster(); return; }
 
 // 5 · Rol: tek dokunuş → kartlar görünür ve döner; süre sayacı kartlar açıldığında başlar
 $$('[data-rol]').forEach(function(b){
@@ -718,18 +731,21 @@ function sec_(id){
     durum.duzen = (GENIS && GENIS.matches) ? 'yan-yana' : 'alt-alta';
   }
   var secimGovdesi = { tur: 'secim', test: test.slug, secim: durum.secim, sira: durum.sira, sure_ms: durum.sure, rol: durum.rol, k: k, dil: durum.secimDil, duzen: durum.duzen, cip: durum.cip, atama: durum.siraKaynagi, yanit_no: durum.no, web: bal.value };
-  gonder(secimGovdesi, secDurum, function(){ durum.secimKayitli = true; yaz(ss, TAMAM, '1'); })
+  gonder(secimGovdesi, secDurum, function(){ durum.secimKayitli = true; yaz(ss, ON + '-secim', durum.secim); yaz(ss, TAMAM, 'neden'); })
     .then(function(ok){
       if (ok) { adimAc('neden'); return; }
       $$('.kartcik').forEach(function(kk){ if (kk.getAttribute('data-secenek') === durum.secim) odakla($('.on .sec', kk)); });
     });
 }
 
-// 8 · Kazma (dkgzCY1z · QEE5jQzt): önce "Neden?", yazıldıysa ardından yalnız "Başka?". İkisi de isteğe
-// bağlı; yazılan her cümle kendi düğmesiyle, aynı yanıt numarasıyla ayrı satır olur.
+// 8 · Kazma (MEKANIZMA-ADI §4.2 madde 4 · dkgzCY1z · QEE5jQzt): önce yalnız "Neden?", ardından yalnız "Başka?".
+// İkisi de isteğe bağlı ve ikisi de HER ziyaretçiye sorulur (iz satırı "soruldu" diyor, öz-denetim 8. tur D8-3);
+// yazılan her cümle kendi düğmesiyle, aynı yanıt numarasıyla ayrı satır olur.
 function adimAc(ad){
   $$('.kazma').forEach(function(x){ x.hidden = x.getAttribute('data-adim') !== ad; });
   var x = $('.kazma[data-adim="' + ad + '"]'); x.classList.add('belir');
+  var onay = $('.onay', x); if (onay && ad === 'baska') onay.hidden = !durum.nedenYazildi;
+  if (test && !test.hazirlaniyor) yaz(ss, TAMAM, ad);
   odakla(x); kaydir(x);
 }
 $$('.kazma').forEach(function(bol){
@@ -739,16 +755,23 @@ $$('.kazma').forEach(function(bol){
   btn.addEventListener('click', function(){
     if (durum.mesgul || !durum.secimKayitli) return;
     var metin = ta.value.trim().slice(0, 200);
-    var sonraki = (ad === 'neden' && metin) ? 'baska' : '';
+    var sonraki = ad === 'neden' ? 'baska' : '';
     function ilerle(){ if (sonraki) adimAc(sonraki); else sonuGoster(); }
     if (!metin || ta.readOnly) { ilerle(); return; }
     var etiket = btn.getAttribute('data-i18n');
     btn.setAttribute('aria-busy', 'true'); btn.disabled = true; btn.textContent = m('kaydediliyor');
     var kazmaGovdesi = { tur: 'kazma', test: test.slug, secim: durum.secim, yanit_no: durum.no, soru: ad, metin: metin, k: k, dil: dil, web: bal.value };
-    gonder(kazmaGovdesi, cikti, function(){ ta.readOnly = true; })
+    gonder(kazmaGovdesi, cikti, function(){ ta.readOnly = true; if (ad === 'neden') { durum.nedenYazildi = true; yaz(ss, ON + '-neden', '1'); } })
       .then(function(ok){ btn.removeAttribute('aria-busy'); btn.disabled = false; btn.textContent = m(etiket); if (ok) ilerle(); });
   });
 });
+
+// 9 · Seçim kaydedildikten sonra sekme yenilenirse kalınan adımdan sürer ("Neden?" kaybolmasın, öz-denetim 8. tur).
+if (kalinan === 'neden' || kalinan === 'baska') {
+  durum.secimKayitli = true; durum.secim = oku(ss, ON + '-secim') || ''; durum.nedenYazildi = oku(ss, ON + '-neden') === '1';
+  $$('[data-akis]').forEach(function(x){ x.hidden = true; });
+  adimAc(kalinan);
+}
 })();"""
 
 
@@ -842,7 +865,7 @@ def sayfa_bas(testler):
         '<button type="button" class="pill" data-talimat-kapat data-i18n="kapat">' + e(M["kapat"][0]) + '</button>'
         '</div></dialog>\n'
         + kazma("neden", "secim_kaydedildi", "neden_ph", "devam")
-        + kazma("baska", "baska_onay", "baska_ph", "bitir") +
+        + kazma("baska", "baska_onay", "baska_ph", "devam") +
         '<section class="son" tabindex="-1" hidden>'
         + s("son_baslik", "h2") +
         '<div class="iz"><p class="gozetim">' + s("iz_baslik") + '</p><p class="ipucu-iz">' + s("iz_ipucu") + '</p><ul data-iz></ul></div>'
@@ -1200,7 +1223,7 @@ Zincir: `recla.app/insider-test` → `/api/insider` (Vercel) → **bu akış** �
 **Sessiz başarı yok:** satır yazılmazsa "Bildirim metni" hata verir → uç 502. Bildirim düşerse satır kalır, `insider.bildirim_dustu` (warn) iz bırakır.
 **Çift satır yok:** aynı tip + yanit_no (+ soru) ikinci kez gelirse var olan satırın numarası döner, bildirim gitmez.
 **Süre:** Resend düğümü 4 sn'de keser; uç 9 sn bekler.
-**Sır saklanmaz:** başarılı yürütmeler kaydedilmez (`saveDataSuccessExecution: none`); webhook başlığındaki anahtar yürütme kaydına düşmez. Hata yürütmesi hata ayıklamak için saklanır.
+**Sır saklanmaz:** hiçbir yürütme kaydedilmez (başarılı · hatalı · elle: `saveDataSuccessExecution` ve `saveDataErrorExecution` `none`, `saveManualExecutions` false). Webhook düğümünün çıktısı başlığı (x-recla-secret) taşıdığı için kayıt tutulursa anahtar düz metin kalır. Hata ayrıntısı: Vercel günlüğü (`insider: n8n HTTP …`) + sayfada 502; ayrıntı gerekirse ayarı yalnız bir SINAMA kopyasında açın.
 **IP yok:** payload'da IP de IP özeti de yok; `oturum_ozeti` yalnız davranış (dil · düzen · dokunulan çip · sıranın kaynağı); sayfanın KVKK satırı bu listeyi birebir sayar.
 
 Say (sınama satırları; `k` eski koşularda `sinama-ayrilis` de olabildiği için `sinama` alanıyla sayılır):
@@ -1283,8 +1306,11 @@ def akis_bas():
                        "events (insider.yanit · insider.kazma) + hello@recla.app bildirimi. Üretici tools/kur/kur_insider.py.",
         "nodes": dugumler,
         "connections": baglar,
-        # Başarılı yürütme SAKLANMAZ: webhook çıktısı x-recla-secret başlığını düz metin taşıyordu (2. tur, exec #387).
-        "settings": {"executionOrder": "v1", "saveManualExecutions": True, "saveDataSuccessExecution": "none"},
+        # Yürütme SAKLANMAZ: webhook çıktısı x-recla-secret başlığını düz metin taşıyordu (2. tur, exec #387).
+        # Hata ve elle koşulan yürütmeler de SAKLANMAZ: webhook düğümünün çıktısı başlıkları (x-recla-secret) taşır
+        # (öz-denetim 8. tur D8-4). Hata ayrıntısı Vercel günlüğünde (insider: n8n HTTP …) ve sayfada 502.
+        "settings": {"executionOrder": "v1", "saveManualExecutions": False, "saveDataSuccessExecution": "none",
+                     "saveDataErrorExecution": "none"},
         "tags": [],
         "active": False,
     }
@@ -1324,10 +1350,14 @@ BIZ_TR = {"biz", "bize", "bizi", "bizim", "bizden", "bizde", "bizimle", "bizce",
 BIZ_EN = {"we", "our", "ours", "us"}
 # Gayriresmî hitap (2. tur: sayfada 22 "sen" biçimi vardı, kartlar "siz" diyordu). Katlanmış tam sözcükler;
 # gövde değil tam sözcük, çünkü "seçimin ardından" gibi resmî metinde de geçen biçimler listeye ALINMADI.
-# "iste" ("iste!") listede YOK: katlanınca "işte" ile aynı olur.
+# "iste" ("iste!") listede YOK: katlanınca "işte" ile aynı olur. 2. tekil emir kipleri de listede (öz-denetim 8. tur
+# D8-1: açılan talimat "küçült · çalışma · aç" diyordu, liste emir kiplerini kapsamadığı için kapı yanlış yeşil yaktı).
+# Düğmeler de emir kipi taşımaz ("Kapat" → "Tamam", "Bitir" → "Devam").
 SEN_TR = {"sen", "sana", "seni", "senin", "senden", "sende", "seninle", "olsan", "secerdin", "sectin", "soylemen",
           "dokundugun", "yazdiysan", "yazdigin", "hangisisin", "kelimelerinle", "rolun", "dene", "birak", "dusun",
-          "yazma", "sectigin"}
+          "yazma", "sectigin", "kucult", "kapat", "bitir", "yap", "sec", "ac", "yaz", "oku", "bak", "sor", "gonder"}
+# Tek başına belirsiz olan biçimler ("çalışma" ad da olur) katlanmış ifade olarak aranır.
+SEN_IFADE = ["kapatmaya calisma,", "calisma, yalniz"]
 
 
 def gorunen_metinler(testler):
@@ -1373,6 +1403,7 @@ def kapilar(html, uc, akis, testler):
     biz += [w for x in en for w in re.findall(r"[a-z']+", x.lower()) if w in BIZ_EN]
     sonuc["'biz' dili"] = len(biz)
     sen = [w for x in tr for w in kelimeler(x) if w in SEN_TR]
+    sen += [i for x in tr for i in SEN_IFADE if i in katla(x)]
     sonuc["'sen' hitabı"] = len(sen)
     sonuc["fiyat"] = len([x for x in tr + en + soz if FIYAT.search(x)])
     sonuc["h1"] = len(re.findall(r"<h1[\s>]", html))
@@ -1612,7 +1643,7 @@ const KAPI = 'Kapı: anahtar + alan + günlük tavan';
   await t('respondToWebhook responseCode options altında (22 Eyl dersi)', () => { akis.nodes.filter((n) => n.type.endsWith('respondToWebhook')).forEach((n) => { assert(!('responseCode' in n.parameters), n.name); assert('responseCode' in n.parameters.options, n.name); }); });
   await t('Resend düğümü onError continueRegularOutput', () => assert.strictEqual(dugum('hello@ bildirimi (Resend)').onError, 'continueRegularOutput'));
   await t('Resend zaman aşımı uçunkinden kısa (' + AYAR.bildirim + ' < ' + AYAR.uc + ' ms)', () => { const z = dugum('hello@ bildirimi (Resend)').parameters.options.timeout; assert(z === AYAR.bildirim && z < AYAR.uc, z); });
-  await t('başarılı yürütme saklanmaz (anahtar yürütme kaydına düşmez)', () => assert.strictEqual(akis.settings.saveDataSuccessExecution, 'none'));
+  await t('hiçbir yürütme saklanmaz (başarılı · hatalı · elle): anahtar yürütme kaydına düşmez', () => { assert.strictEqual(akis.settings.saveDataSuccessExecution, 'none'); assert.strictEqual(akis.settings.saveDataErrorExecution, 'none'); assert.strictEqual(akis.settings.saveManualExecutions, false); });
   await t('bildirim yalnız "Bildirim gerekli mi?" doğruysa: yanlış kolu Resend\'i atlar', () => { const c = akis.connections['Bildirim gerekli mi?'].main; assert.strictEqual(c[0][0].node, 'hello@ bildirimi (Resend)'); assert.strictEqual(c[1][0].node, 'Sonuç özeti'); });
   await t('şema değişikliği yok: SQL yalnız okur ve log_event çağırır', () => { akis.nodes.filter((n) => n.type.endsWith('postgres')).forEach((n) => { assert(!/\b(create|alter|drop|insert|update|delete|truncate)\b/i.test(n.parameters.query.replace(/--.*$/gm, '')), n.name); }); });
   await t('çift satır kapısı: SQL aynı tip + yanit_no + soru varsa log_event çağırmaz', () => { const q = dugum('events: insider satırı').parameters.query; assert(/payload->>'yanit_no'/.test(q) && /case when \(select id from v\) is not null/.test(q) && /as yeni/.test(q)); });
@@ -1665,6 +1696,27 @@ const ORTU = () => {
     return { e: e.tagName + '.' + e.className + ' ' + (e.textContent || '').trim().slice(0, 18), alan: Math.round(alan), ortulu };
   }).filter((x) => x.alan > 0 || x.ortulu);
 };
+// Görünür her metin satırı: dil anahtarının altında kalan metin (öz-denetim 8. tur D8-2: kapı yalnız dokunma
+// hedefini ölçüyordu; 375'te elle kaydırınca anahtar soru başlığını ve kart satırını kesiyordu). Satır kutuları
+// Range ile ölçülür: blok kutusu değil, yazının kendisi.
+const METIN_ORTU = () => {
+  const dlg = document.querySelector('#talimat'); if (dlg && dlg.open) return [];
+  const d = document.querySelector('.dil').getBoundingClientRect();
+  const out = [];
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) {
+    const n = w.currentNode; const e = n.parentElement;
+    if (!n.textContent.trim() || !e || e.closest('.dil,script,style,[hidden],[inert],dialog')) continue;
+    const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none') continue;
+    const rg = document.createRange(); rg.selectNodeContents(n);
+    for (const r of rg.getClientRects()) {
+      if (r.bottom <= 0 || r.top >= innerHeight) continue;
+      const a = Math.max(0, Math.min(r.right, d.right) - Math.max(r.left, d.left)) * Math.max(0, Math.min(r.bottom, d.bottom) - Math.max(r.top, d.top));
+      if (a > 0) { out.push({ metin: n.textContent.trim().slice(0, 24), alan: Math.round(a) }); break; }
+    }
+  }
+  return out;
+};
 const OLC = () => {
   const dlg = document.querySelector('#talimat');
   const T = JSON.parse(document.getElementById('insider-testler').textContent).find((t) => t.slug === 'mekanizma-adi');
@@ -1683,16 +1735,34 @@ const OLC = () => {
     odak: { dlgIcinde: !!(a && dlg.contains(a)), cip: !!(a && a.classList.contains('cip')), yuva: a && a.closest('.kartcik') ? a.closest('.kartcik').getAttribute('data-yuva') : null, gizliIcinde: !!(a && a.closest('[aria-hidden="true"],[inert]')) },
   };
 };
+const gorunurMu = (sec) => { const e = document.querySelector(sec); return !!e && !e.hidden && !e.closest('[hidden]'); };
 
+// Akış iki kolda koşar: 375'te "Neden?" BOŞ bırakılır ("Başka?" yine sorulmalı, onay satırı görünmemeli, istek
+// gitmemeli), 1280'de "Neden?" yazılır ("Başka?" boş). Böylece iki kol da her kontrolde sınanır.
 async function kos(b, html, g) {
   const { s, govdeler, adres } = await sunucu(html);
   const c = await b.newContext({ viewport: { width: g, height: g < 700 ? 812 : 900 } });
   const p = await c.newPage(); const hata = [];
   p.setDefaultTimeout(6000);
   p.on('pageerror', (e) => hata.push(e.message));
-  const kusur = []; const not = { ortu: [] }; const metinler = [];
+  const kusur = []; const not = { ortu: [], metin_ortu: 0 }; const metinler = [];
   const eks = (ad, kosul) => { if (kosul) kusur.push(ad); };
-  const ortu = async (asama) => { const o = await p.evaluate(ORTU); if (o.length) kusur.push('dil anahtarı ya da başka bir öğe dokunma hedefini örtüyor (' + asama + '): ' + JSON.stringify(o).slice(0, 300)); not.ortu.push(asama + ' ' + o.length); };
+  const ortu = async (asama) => {
+    const o = await p.evaluate(ORTU); if (o.length) kusur.push('dil anahtarı ya da başka bir öğe dokunma hedefini örtüyor (' + asama + '): ' + JSON.stringify(o).slice(0, 300));
+    const mt = await p.evaluate(METIN_ORTU); if (mt.length) kusur.push('dil anahtarı metni örtüyor (' + asama + '): ' + JSON.stringify(mt).slice(0, 300));
+    not.ortu.push(asama + ' ' + (o.length + mt.length));
+  };
+  // Elle kaydırma: sayfa 120 px adımlarla baştan sona kaydırılır, her adımda hedef ve metin örtüşmesi ölçülür.
+  const elle = async (asama) => {
+    const h = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight); let say = 0;
+    for (let y = 0; y <= h + 119; y += 120) {
+      await p.evaluate((yy) => window.scrollTo(0, yy), Math.min(y, h)); await bekle(25);
+      const o = await p.evaluate(ORTU); const mt = await p.evaluate(METIN_ORTU); say += o.length + mt.length;
+      if (mt.length) { kusur.push('dil anahtarı metni örtüyor (' + asama + ', elle kaydırma y=' + Math.min(y, h) + '): ' + JSON.stringify(mt).slice(0, 200)); break; }
+      if (o.length) { kusur.push('dil anahtarı ya da başka bir öğe dokunma hedefini örtüyor (' + asama + ', elle kaydırma y=' + Math.min(y, h) + '): ' + JSON.stringify(o).slice(0, 200)); break; }
+    }
+    not.ortu.push(asama + ' (elle) ' + say);
+  };
   const topla = async () => metinler.push(await p.evaluate(() => document.body.innerText + ' ' + ([...document.querySelectorAll('dialog[open]')].map((d) => d.innerText).join(' '))));
   try {
     await p.goto(adres + '/insider-test?t=mekanizma-adi&k=kapi&s=AB');
@@ -1736,6 +1806,7 @@ async function kos(b, html, g) {
     const k4 = await p.evaluate(OLC);
     eks('Escape kapatmadı ya da odak ikinci çipe dönmedi ' + JSON.stringify(k4.odak), k4.acik || !k4.odak.cip || k4.odak.yuva !== '1');
     await ortu('kartlar, diyalog sonrası');
+    await elle('kartlar');
     await p.click('.kartcik[data-yuva="1"] .on .sec');
     await p.waitForSelector('.kazma[data-adim="neden"]:not([hidden])', { timeout: 5000 }); await bekle(900);
     await ortu('neden'); await topla();
@@ -1744,20 +1815,38 @@ async function kos(b, html, g) {
     eks('seçim gövdesi yanlış ' + JSON.stringify(g1), g1.tur !== 'secim' || g1.secim !== 'B' || g1.sira !== 'AB' || g1.atama !== 'baglanti' || JSON.stringify(g1.cip) !== '["A","B"]' || g1.k !== 'kapi' || !/^[0-9a-f]{12}$/.test(g1.yanit_no || '') || g1.rol !== 'kurum' || g1.duzen !== (g < 700 ? 'alt-alta' : 'yan-yana'));
     const secildi = await p.evaluate(() => [...document.querySelectorAll('.kartcik')].map((k) => k.className));
     eks('seçilen kart işaretlenmedi ' + secildi, !/secildi/.test(secildi[1]) || !/secilmedi/.test(secildi[0]));
-    await p.fill('#neden', 'kapı sınaması');
+    // Seçimden sonra sekme yenilenir: kalınan adım ("Neden?") geri gelmeli, seçim yeniden istenmemeli.
+    await p.reload(); await bekle(700);
+    eks('yenilenince "Neden?" adımı kayboldu', !(await p.evaluate(gorunurMu, '.kazma[data-adim="neden"]')) || (await p.evaluate(gorunurMu, '.rol')));
+    const nedenMetni = g < 700 ? '' : 'kapı sınaması';
+    if (nedenMetni) await p.fill('#neden', nedenMetni);
     await p.click('.kazma[data-adim="neden"] [data-ilerle]');
-    await p.waitForSelector('.kazma[data-adim="baska"]:not([hidden])', { timeout: 5000 }); await bekle(900);
+    await p.waitForFunction(() => !document.querySelector('.kazma[data-adim="baska"]').hidden || !document.querySelector('.son').hidden, null, { timeout: 5000 }); await bekle(900);
+    eks('"Başka?" sorulmadı ("Neden?" ' + (nedenMetni ? 'yazılı' : 'boş') + ')', !(await p.evaluate(gorunurMu, '.kazma[data-adim="baska"]')));
+    const onay = await p.evaluate(() => { const o = document.querySelector('.kazma[data-adim="baska"] .onay'); return !!o && !o.hidden; });
+    eks('"Başka?" üstündeki "Kaydedildi" satırı yanlış (neden ' + (nedenMetni ? 'yazıldı' : 'boş') + ', satır ' + (onay ? 'görünüyor' : 'gizli') + ')', onay !== !!nedenMetni);
     await ortu('başka'); await topla();
-    const g2 = govdeler[1] || {};
-    eks('kazma gövdesi KVKK listesinden farklı: ' + Object.keys(g2).sort(), JSON.stringify(Object.keys(g2).sort()) !== JSON.stringify(AYAR.kazma_anahtar));
-    eks('kazma gövdesi yanlış ' + JSON.stringify(g2), g2.tur !== 'kazma' || g2.soru !== 'neden' || g2.metin !== 'kapı sınaması' || g2.yanit_no !== g1.yanit_no || g2.secim !== 'B');
+    if (nedenMetni) {
+      const g2 = govdeler[1] || {};
+      eks('kazma gövdesi KVKK listesinden farklı: ' + Object.keys(g2).sort(), JSON.stringify(Object.keys(g2).sort()) !== JSON.stringify(AYAR.kazma_anahtar));
+      eks('kazma gövdesi yanlış ' + JSON.stringify(g2), g2.tur !== 'kazma' || g2.soru !== 'neden' || g2.metin !== nedenMetni || g2.yanit_no !== g1.yanit_no || g2.secim !== 'B');
+    } else {
+      eks('boş "Neden?" istek gönderdi', govdeler.length !== 1);
+      await p.fill('#baska', 'kapı sınaması');
+    }
     await p.click('.kazma[data-adim="baska"] [data-ilerle]');
     await p.waitForSelector('.son:not([hidden])', { timeout: 5000 }); await bekle(900);
+    if (!nedenMetni) {
+      const g3 = govdeler[1] || {};
+      eks('"Başka?" gövdesi yanlış ' + JSON.stringify(g3), g3.tur !== 'kazma' || g3.soru !== 'baska' || g3.metin !== 'kapı sınaması' || g3.yanit_no !== g1.yanit_no || g3.secim !== 'B');
+    }
+    eks('istek sayısı ' + govdeler.length + ', beklenen 2 (seçim + tek cümle)', govdeler.length !== 2);
     await ortu('teşekkür'); await topla();
-    eks('boş "Başka?" istek gönderdi', govdeler.length !== 2);
+    await elle('teşekkür');
     const iz = await p.evaluate(() => document.querySelectorAll('.iz li').length);
     eks('iz satırı ' + iz + ', beklenen ' + AYAR.iz, iz !== AYAR.iz);
-    const sen = [...new Set(metinler.join(' ').split(/[^\p{L}]+/u).map(katla).filter((w) => AYAR.sen.includes(w)))];
+    const duz = katla(metinler.join(' '));
+    const sen = [...new Set(duz.split(/[^\p{L}]+/u).filter((w) => AYAR.sen.includes(w)))].concat(AYAR.sen_ifade.filter((x) => new RegExp(x, 'u').test(duz)));
     eks('görünen metinde "sen" hitabı: ' + sen, sen.length > 0);
     not.sen = sen.length;
   } catch (e) { kusur.push('etkileşim engellendi: ' + String(e.message).split('\n')[0]); }
@@ -1769,10 +1858,11 @@ async function kos(b, html, g) {
   const b = await chromium.launch();
   const kaynak = fs.readFileSync(SAYFA, 'utf8');
   const sonuc = [];
-  for (const g of [375, 1280]) sonuc.push(await kos(b, kaynak, g));
+  for (const g of [375, 900, 1280]) sonuc.push(await kos(b, kaynak, g));
   // Kırmızı örnekler: her biri kapının bir sınamasını tek bir bozulmayla dener; kapı hepsini DURDURMALI.
   const KIRMIZI = [
     ['rol düğmeleri dil anahtarının altında (tek CSS satırı)', (h) => h.replace('</style>', '.rol-secenek{position:fixed!important;top:10px!important;right:12px!important}</style>'), 'dil anahtarı ya da başka bir öğe dokunma hedefini örtüyor'],
+    ['dil anahtarı 375\'te sabit (elle kaydırmada metni örter)', (h) => h.replace('@media (max-width:1119px){.dil{position:absolute}}', ''), 'dil anahtarı metni örtüyor'],
     ['diyalog açılınca sayfa kayıyor', (h) => h.replace('durum.acikCip = id; talimatYaz();', 'durum.acikCip = id; talimatYaz(); window.scrollBy(0, 150);'), 'diyalog sayfayı kaydırdı'],
     ['diyalog kipsiz (arka plan seçilebilir)', (h) => h.replace('if (!dlg.open) dlg.showModal();', 'if (!dlg.open) dlg.show();'), 'diyalog açıkken kart seçilebiliyor'],
     // Chrome kipli diyalogda odağı kendisi de geri veriyor; kırmızı örnek bu yüzden iadeyi söküp değil odağı düşürüp sınar.
@@ -1781,6 +1871,9 @@ async function kos(b, html, g) {
     ['etiket kartın adını yazıyor', (h) => h.replace("$('[data-talimat-kimlik]', dlg).textContent = x.kimlik;", "$('[data-talimat-kimlik]', dlg).textContent = x.cip_tr;"), 'diyalog etiketi kartın adını yazıyor'],
     ['seçim gövdesinde sayılmayan alan', (h) => h.replace('atama: durum.siraKaynagi, yanit_no: durum.no, web: bal.value }', 'atama: durum.siraKaynagi, yanit_no: durum.no, web: bal.value, ekran: screen.width }'), 'seçim gövdesi KVKK listesinden farklı'],
     ['gayriresmî soru', (h) => h.split(AYAR.soru).join('Şu an birini seçmek zorunda olsan hangisini seçerdin?'), 'soru resmî biçim değil'],
+    ['gayriresmî talimat (karar dosyasının ham metni)', (h) => h.split(AYAR.talimat_resmi).join(AYAR.talimat_ham), 'görünen metinde "sen" hitabı'],
+    ['"Başka?" yalnız neden yazılınca', (h) => h.replace("var sonraki = ad === 'neden' ? 'baska' : '';", "var sonraki = (ad === 'neden' && metin) ? 'baska' : '';"), '"Başka?" sorulmadı'],
+    ['yenilenince adım kayboluyor', (h) => h.replace("if (kalinan === 'neden' || kalinan === 'baska') {\n  durum.secimKayitli", "if (false) {\n  durum.secimKayitli"), 'yenilenince "Neden?" adımı kayboldu'],
   ];
   const kirmizilar = [];
   for (const [ad, boz, beklenen] of KIRMIZI) {
@@ -1815,7 +1908,10 @@ def _node(betik, argumanlar, sure):
 def tarayici(testler):
     mek = [t for t in testler if t["slug"] == "mekanizma-adi"]
     iz = len(mek[0]["dersler"]) + len(mek[0].get("turetilen", [])) if mek else 0
-    ayar = {"soru": SORU_RESMI_TR, "iz": iz, "sen": sorted(SEN_TR), "secim_anahtar": SECIM_ANAHTAR, "kazma_anahtar": KAZMA_ANAHTAR}
+    ayar = {"soru": SORU_RESMI_TR, "iz": iz, "sen": sorted(SEN_TR), "sen_ifade": SEN_IFADE,
+            "secim_anahtar": SECIM_ANAHTAR, "kazma_anahtar": KAZMA_ANAHTAR,
+            "talimat_resmi": mek[0]["acilan_talimat_resmi_tr"]["A"] if mek else "",
+            "talimat_ham": mek[0]["secenekler"][0]["acilan_talimat_tr"] if mek else ""}
     r = _node(TARAYICI_JS, [str(SAYFA), json.dumps(ayar, ensure_ascii=False)], 600)
     print(r.stdout.rstrip())
     if r.returncode not in (0, 3):

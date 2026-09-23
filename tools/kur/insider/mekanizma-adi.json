@@ -6,7 +6,7 @@
   "sinama": false,
   "baslik_tr": "Mekanizma adı: kaynak izi mi, usta talimatı mı",
   "baslik_en": "Mechanism name: Source Trail or Practitioner Rule",
-  "aciklama": "İç not, sayfada BASILMAZ. Aynı öneri iki adla yan yana gösterilir; yalnız ada bağlı alanlar farklıdır. v2 harfleri: A = iz ailesi (kaynak izi), B = talimat ailesi (usta talimatı); ziyaretçiye söylenmez. Standart kullanıcı kararıdır (23 Eyl 01:10, kaynak izi); test onu kendiliğinden değiştirmez (MEKANIZMA-ADI.md §6.4 tablo). EN cevaplar ayrı sayılır, TR kararına karışmaz (§6.5). Hitap resmî: soru §4.2 madde 3'teki resmî biçim (soru_resmi_tr), giriş cümlesi karar dosyasındakinin resmî hâli ('Dürüst söylemen' → 'Dürüst söylemeniz'); alıcılar teknopark ve iş insanları derneği yöneticileri. Sahne cümlesi dkgzCY1z'nin 'zaman yolculuğu'ndan [TÜRETİLDİ]; fark cümlesi §4.1'in 'İki kartta cümle aynı, yalnız ad farklı' satırından, ne adın anlamını ne öneriyi söyler (§4.5).",
+  "aciklama": "İç not, sayfada BASILMAZ. Aynı öneri iki adla yan yana gösterilir; yalnız ada bağlı alanlar farklıdır. v2 harfleri: A = iz ailesi (kaynak izi), B = talimat ailesi (usta talimatı); ziyaretçiye söylenmez. Standart kullanıcı kararıdır (23 Eyl 01:10, kaynak izi); test onu kendiliğinden değiştirmez (MEKANIZMA-ADI.md §6.4 tablo). EN cevaplar ayrı sayılır, TR kararına karışmaz (§6.5). Hitap resmî: soru §4.2 madde 3'teki resmî biçim (soru_resmi_tr), giriş cümlesi karar dosyasındakinin resmî hâli ('Dürüst söylemen' → 'Dürüst söylemeniz'); alıcılar teknopark ve iş insanları derneği yöneticileri. Sahne cümlesi dkgzCY1z'nin 'zaman yolculuğu'ndan [TÜRETİLDİ]; fark cümlesi ('İki kart yalnız tek bir ayrıntıda ayrılıyor.') 'aynı kart mı?' sorusunu kapatır, farkın NE olduğunu söylemez (§4.5; öz-denetim 8. tur: 'farklı olan ad' ölçülen değişkeni adlandırıyordu). Açılan talimat da resmî biçimde basılır (acilan_talimat_resmi_tr); secenekler karar dosyasıyla birebir kalır.",
   "kaynak": "Bilinc/recla/kararlar-23eyl/MEKANIZMA-ADI.md · §4 INSIDER TEST KÂĞIDI (4.1 kartlar · 4.2 akış · 4.3 davranış · 4.5 yasaklar · 4.6 kayıt) + §6.4 v2 kartları + §6.5 yapılandırma",
   "kaynak_json": "Bilinc/recla/kararlar-23eyl/insider-v2-mekanizma-adi.json",
   "giris_tr": "Bu iki kartı ben hazırladım, ikisinde de pürüz olduğunu düşünüyorum. Dürüst söylemeniz işime yarar, kırılmam.",
@@ -16,8 +16,12 @@
   "soru_tr": "Şu an birini seçmek zorunda olsan hangisini seçerdin?",
   "soru_en": "If you had to choose one right now, which would you pick?",
   "soru_resmi_tr": "Şu an birini seçmek zorunda olsanız hangisini seçerdiniz?",
-  "fark_tr": "Öneri iki kartta aynı; farklı olan yalnız yanında duran ad.",
-  "fark_en": "The suggestion is the same on both cards; only the name beside it differs.",
+  "fark_tr": "İki kart yalnız tek bir ayrıntıda ayrılıyor.",
+  "fark_en": "The two cards differ in one detail only.",
+  "acilan_talimat_resmi_tr": {
+    "A": "Soğuk mesajda değer, inanç ve güven eşiği tek seferde geçilmez. İsteği küçültün: ilk mesajda satışı kapatmaya çalışmayın, yalnız konuşmayı açın. Büyük satışa adım adım gidilir.",
+    "B": "Soğuk mesajda değer, inanç ve güven eşiği tek seferde geçilmez. İsteği küçültün: ilk mesajda satışı kapatmaya çalışmayın, yalnız konuşmayı açın. Büyük satışa adım adım gidilir."
+  },
   "secenekler": [
     {
       "id": "A",
@@ -99,8 +103,8 @@
     },
     {
       "kimlik": "UavVPv1V",
-      "tr": "Hazırlayanı tanıyan ve olumlu konuşmaya eğilimli biri de teste alındı; serbest övgü yerine zorunlu seçim istendi.",
-      "en": "Someone who knows the maker and may lean positive was included too; a forced choice was asked for instead of open praise.",
+      "tr": "Hazırlayanı tanıyan, olumlu konuşmaya eğilimli kişiler de bu teste çağrılır; onlardan serbest övgü değil, zorunlu seçim istenir.",
+      "en": "People who know the maker and may lean positive are invited too; they are asked for a forced choice, not open praise.",
       "soz": "Your sister is close to the target market, but she loves you and will be overly positive."
     },
     {
@@ -111,20 +115,20 @@
     },
     {
       "kimlik": "QEE5jQzt",
-      "tr": "İlk cevap buzdağının ucudur; bu yüzden nedenin ardından bir kez daha “Başka?” diye soruldu.",
-      "en": "The first answer is the tip of the iceberg, so after the why came one more question: “Anything else?”",
+      "tr": "İlk cevap buzdağının ucudur; bu yüzden “Neden?” sorusunun ardından bir kez daha “Başka?” diye soruldu.",
+      "en": "The first answer is the tip of the iceberg, so “Why?” was followed by one more question: “Anything else?”",
       "soz": "They're going to give you the tip of the iceberg first."
     },
     {
       "kimlik": "nSXpxs1a",
-      "tr": "Yazdığınız cümleler kendi kelimelerinizle saklandı; e-postaya ya da telefona benzeyen kısım silinir.",
-      "en": "Your sentences were kept in your own words; anything that looks like an email or phone number is removed.",
+      "tr": "Bir cümle yazdıysanız kendi kelimelerinizle saklandı; e-postaya ya da telefona benzeyen kısım silinir.",
+      "en": "If you wrote a sentence, it was kept in your own words; anything that looks like an email or phone number is removed.",
       "soz": "The draft used the right category but the wrong word."
     },
     {
       "kimlik": "rJ8kjd5C",
-      "tr": "Her adımda tek düğme; seçim tek dokunuşla kaydedildi.",
-      "en": "One button per step; the pick was saved with a single tap.",
+      "tr": "Her adımda tek istek; seçim tek dokunuşla kaydedildi.",
+      "en": "One ask per step; the pick was saved with a single tap.",
       "soz": "That's using two CTAs. That's weakening your game a lot."
     },
     {
