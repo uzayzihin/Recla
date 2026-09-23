@@ -174,8 +174,11 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
   }
 
   sb.rpc('ret_durum', { p_token: jeton }).then(function(r){
+    // supabase-js ağ/sunucu hatasını reddetmez, {error} ile çözer (öz-denetim 2. tur bulgu 1). Hata = teknik sorun,
+    // geçersiz jeton değil: geçerli bağlantısı olan kişiye "bağlantı geçersiz" denmez.
+    if (r.error) { yuklenemedi(); return; }
     var d = (r.data && r.data[0]) || null;
-    if (r.error || !d || !d.gecerli) { hata('Bağlantı geçersiz ya da süresi dolmuş.'); return; }
+    if (!d || !d.gecerli) { hata('Bağlantı geçersiz ya da süresi dolmuş.'); return; }
 
     if (d.zaten_ret) { bitti('Bu adres zaten listede değil.', d.gonderen); return; }
 

@@ -179,17 +179,38 @@ test('yeşil: supabase-js yüklenmezse sayfa görünür hata basar (sonsuz "Yük
   assert.match(k, /iletisim/);
 });
 
-test('yeşil: ilk istek reddedilirse de görünür hata', async () => {
-  const sahte = { supabase: { createClient: () => ({ rpc: () => Promise.reject(new Error('ağ')) }) } };
+// supabase-js rpc() ağ/sunucu hatasını reddetmez, { data: null, error } ile çözer. Sahte istemci ikisini de sınar.
+async function istekle(cevap, betikDegis = (x) => x) {
+  const sahte = { supabase: { createClient: () => ({ rpc: () => cevap() }) } };
   const kart = { innerHTML: '' };
   const s = oku('ret.html');
-  const betik = [...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((b) => b.includes('JETON_RE'));
+  const betik = betikDegis([...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((b) => b.includes('JETON_RE')));
   const document = { getElementById: (id) => (id === 'kart' ? kart : { onclick: null }), documentElement: { dataset: {} } };
   new Function('window', 'document', 'location', 'URLSearchParams', betik)(
     { __RECLA_SUPABASE_URL: 'https://x.supabase.co', __RECLA_SUPABASE_ANON: 'anon', ...sahte }, document,
     { pathname: '/ret/' + JETON, search: '' }, URLSearchParams);
   await new Promise((r) => setTimeout(r, 0));
-  assert.match(kart.innerHTML, /SAYFA YÜKLENEMEDİ/);
+  return kart.innerHTML;
+}
+
+test('yeşil: sunucu hatası ({error}) ya da reddedilen istek "yüklenemedi" der, "bağlantı geçersiz" demez', async () => {
+  const k1 = await istekle(() => Promise.resolve({ data: null, error: { message: 'FetchError: ağ' } }));
+  assert.match(k1, /SAYFA YÜKLENEMEDİ/);
+  assert.doesNotMatch(k1, /BAĞLANTI GEÇERSİZ/);
+  const k2 = await istekle(() => Promise.reject(new Error('ağ')));
+  assert.match(k2, /SAYFA YÜKLENEMEDİ/);
+});
+
+test('yeşil: geçersiz jeton (gecerli=false) "bağlantı geçersiz" der', async () => {
+  const k = await istekle(() => Promise.resolve({ data: [{ gecerli: false, zaten_ret: false }], error: null }));
+  assert.match(k, /BAĞLANTI GEÇERSİZ/);
+  assert.match(k, /süresi dolmuş/);
+});
+
+test('kırmızı: {error} dalı çıkarılırsa sunucu hatası "bağlantı geçersiz" diye görünür (f311f84 hâli)', async () => {
+  const k = await istekle(() => Promise.resolve({ data: null, error: { message: 'ağ' } }),
+    (b) => b.replace(/^\s*if \(r\.error\) \{ yuklenemedi\(\); return; \}\n/m, ''));
+  assert.match(k, /BAĞLANTI GEÇERSİZ/);
 });
 
 test('kırmızı: koruma satırı çıkarılırsa supabase-js yokken betik çöker', () => {

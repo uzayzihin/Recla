@@ -125,7 +125,24 @@ if len(_SUREN) != sum(1 for n in KART_SUREN.values() if n):
 SUREN_DOKUM = " · ".join("%s %d" % x for x in _SUREN)
 SUREN_ADLAR_TR = " ve ".join(a for a, _ in _SUREN)
 SUREN_ADLAR_EN = " and ".join(a for a, _ in _SUREN)
-OLCUM_TR, OLCUM_EN, SAAT = O["tarih_tr_uzun"], O["tarih_en_uzun"], O["saat"]
+# 24 Eyl (canli-duzeltmeler öz-denetim B1): kur_ortak'ın damgası yalnız SKILL.md + kart mtime'ından geliyor, oysa bu sayfa
+# koşu dizinlerini de sayıyor; yeniden basımda damga "23 Eylül 16:11" kaldı, sayılan en yeni koşu 24 Eyl'di. İki cümle burada
+# ayrılır: "diskten saydı" = basım günü; "durumunu gösterir" = sayılan en yeni öğe (SKILL.md, kart ya da kosu_sayisi()'nın
+# saydığı koşu dizini). kur_ortak (/ ve /yatirimci'yi de basan ortak dosya) değişmez.
+import datetime as _dt
+from kur_ortak import ROBOTLAR as _ROB, KARTLAR as _KART, yarim_kosular as _yarim, _AY, _AY_EN
+def _en_yeni_an():
+    t = [q.stat().st_mtime for q in list(_ROB.glob("*/skills/*/SKILL.md")) + list(_KART.rglob("*.md"))]
+    for r in _ROB.iterdir():
+        k = r/"kayit"
+        if not k.is_dir(): continue
+        yarim = set(_yarim(r.name))
+        t += [d.stat().st_mtime for d in k.iterdir() if d.is_dir() and not d.name.startswith("_") and d not in yarim]
+    return _dt.datetime.fromtimestamp(max(t))
+_DURUM, _SAYIM = _en_yeni_an(), _dt.datetime.now()
+_uzun = lambda a, ay: "%d %s %d" % (a.day, ay[a.month], a.year)
+OLCUM_TR, OLCUM_EN, SAAT = _uzun(_DURUM, _AY), _uzun(_DURUM, _AY_EN), _DURUM.strftime("%H:%M")
+SAYIM_TR, SAYIM_EN = _uzun(_SAYIM, _AY), _uzun(_SAYIM, _AY_EN)
 KULLANILAN = set()   # sayfada anılan skill yolları; sonda diskle karşılaştırılır
 
 EK_CSS = """
@@ -390,8 +407,8 @@ P.append('<section class="hero">'
     '<div><b data-sayac>' + str(sum(KART_SUREN.values())) + '</b><span>' + m.s("kart, okuma sürüyor: " + SUREN_DOKUM, "cards, still being read: " + SUREN_DOKUM) + "</span></div>"
   "</div>"
   '<p class="aciklama giris">' + m.s(
-     "Bu sayıları robot " + OLCUM_TR + " günü diskten saydı; sayfayı da aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. " + SUREN_ADLAR_TR + " kartları ayrı sayılıyor, çünkü " + ("o alanların" if len(_SUREN) > 1 else "o alanın") + " okuması sürüyor. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi. " + __import__("kur_ortak").IZ_NASIL_TR,
-     "The robot counted these numbers from disk on " + OLCUM_EN + " and printed the page from that same count. “Installed” means that system has a runnable file. " + SUREN_ADLAR_EN + " cards are counted separately because " + ("those fields are" if len(_SUREN) > 1 else "that field is") + " still being read. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail. " + __import__("kur_ortak").IZ_NASIL_EN) + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
+     "Bu sayıları robot " + SAYIM_TR + " günü diskten saydı; sayfayı da aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. " + SUREN_ADLAR_TR + " kartları ayrı sayılıyor, çünkü " + ("o alanların" if len(_SUREN) > 1 else "o alanın") + " okuması sürüyor. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi. " + __import__("kur_ortak").IZ_NASIL_TR,
+     "The robot counted these numbers from disk on " + SAYIM_EN + " and printed the page from that same count. “Installed” means that system has a runnable file. " + SUREN_ADLAR_EN + " cards are counted separately because " + ("those fields are" if len(_SUREN) > 1 else "that field is") + " still being read. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail. " + __import__("kur_ortak").IZ_NASIL_EN) + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
   "</section>")
 
 # üst roller
@@ -612,8 +629,8 @@ SSS = [
   # birleşmedi) ve telefon numarası yok (satis/skills/sesli-ajan/SKILL.md "Telefon numarası ... YOK (Faz A)"). 12-MAGICIAN
   # satır 14: çalışan sisteme bağlı olmayan söz "inşa ediliyor" der. "Sesli teşhis asistanı" satırı diskten "kurulu" basıldığı
   # için cümle ikisini ayırır: dosya kurulu, arama kanalı inşa ediliyor. Kapsam cümlesi "Gelen arama ajanı" satırıyla aynı.
-  "Hayır. Teşhisi robot hazırlar, görüşmeyi insan yapar. Sesli asistanın dosyası kurulu, arama kanalı inşa ediliyor: telefonla arama ve sitedeki konuşma düğmesi henüz açık değil. Kapsamı yalnız gelen ve sıcak aramalar; soğuk arama robot işi değil.",
-  "No. The robot prepares the diagnosis; a human runs the call. The voice assistant’s file is installed; its calling channel is being built: phone calling and the talk button on the site are not open yet. Its scope is inbound and warm calls only; cold calling is not a robot’s job.",
+  "Hayır. Teşhisi robot hazırlar, görüşmeyi insan yapar. Sesli asistanın dosyası kurulu, arama kanalı inşa ediliyor: telefonla arama ve sitedeki konuşma düğmesi henüz açık değil. Kanalın kapsamı yalnız gelen ve sıcak aramalar; soğuk arama robot işi değil.",
+  "No. The robot prepares the diagnosis; a human runs the call. The voice assistant’s file is installed; its calling channel is being built: phone calling and the talk button on the site are not open yet. The channel’s scope is inbound and warm calls only; cold calling is not a robot’s job.",
   ("rIteXPSs", "qfuuvKcC")),
 ]
 sss_html = "".join(

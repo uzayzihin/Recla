@@ -45,7 +45,9 @@ IC_BAG = {"/", "/robots", "/kvkk", "/iletisim", VAKA}
 # "teshis": 23 Eyl 09:46 "…-kontroller-teshis" kurulum dizini (P-TK5a); /robots/kurulum/log'un kendi sabit metni "görünürlük
 # teşhisi" (iş türü etiketi, 5 satır) ve künye JSON-LD'si "Pazarlama teşhisi" diyor. Kapı sayfanın KENDİ kelimesinde durdu,
 # günlük basımı main'de de duruyordu (PR #47 denetçi bulgu 7, ölçüldü 10:1x). "kontroller" iğnesi yerinde kalır.
-GENEL_KELIME = {"kosu", "kisi", "isletme", "denetim", "sayfa", "canli", "teshis"}
+# 24 Eyl: "olcum" eklendi. Başka bir oturumun kayıt dizini (…-recla-portal-u5b-olcum) bu genel kelimeyi iğne yaptı ve
+# günlük metnindeki "ölçüm" yüzünden herkesin basımı durdu (site: "ol…(5 harf)"). Kelime sır değil, sayfanın kendi dili.
+GENEL_KELIME = {"kosu", "kisi", "isletme", "denetim", "sayfa", "canli", "teshis", "olcum"}
 
 # Robot adları (sayfa başlığı ve yol izi). KISA AD TEK KAYNAKTAN: kur_ortak.KAYIT_AD (/robots rol dökümü de oradan basar).
 # F7 öz-denetim 3. tur Y6/Y7: ad iki sözlükte ayrı yazılıydı; İngilizcede /robots "setup robot" derken indiği sayfa
