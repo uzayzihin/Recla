@@ -1,5 +1,5 @@
 {
-  "_not": "Müşteri portalı çip balonunun NÖTR KONU ADI (şef kararı 23 Eyl: balon kaynağın satış tekniği başlığını okura uygulanmış gibi göstermez; dayanak oriy7qVC 'Salesman markers · Pushing for the sale (too early)' ve SJ9l98kf 'paper trail': kimlik çipi kalır). Her ad, 'kart' alanındaki kartın NE ÖĞRETİYOR bölümünden türetildi; 'dayanak' o bölümde BİREBİR geçen parça(lar)dır ('…' parçaları ayırır; yıldız, ters tırnak ve boşluk biçimi katlanır). Kapı (kur_musteri.py notr_ad): dayanak bölümde birebir değilse, adın 4+ harfli her sözcüğünün ilk 4 harfi dayanakta bir sözcük başı olarak geçmiyorsa, adda teknik kalıbı / kaynak başlığından iki sözcük / tamamı büyük harf başlık / L<n> varsa, kart yolu diskteki kartla aynı değilse basım DURUR. Kartı olmayan kimlik [ARAŞTIRILMADI]: çipi gövdeye basılmaz.",
+  "_not": "Müşteri portalı çip balonunun NÖTR KONU ADI (şef kararı 23 Eyl: balon kaynağın satış tekniği başlığını okura uygulanmış gibi göstermez; dayanak oriy7qVC 'Salesman markers · Pushing for the sale (too early)' ve SJ9l98kf 'paper trail': kimlik çipi kalır). Her ad, 'kart' alanındaki kartın NE ÖĞRETİYOR bölümünden türetildi; 'dayanak' o bölümde BİREBİR geçen parça(lar)dır ('…' parçaları ayırır; yıldız, ters tırnak ve boşluk biçimi katlanır). Kapı (kur_musteri.py notr_ad): dayanak bölümde birebir değilse, adın 4+ harfli her sözcüğünün ilk 4 harfi dayanakta bir sözcük başı olarak geçmiyorsa, adda teknik kalıbı / kaynak başlığından iki sözcük / tamamı büyük harf başlık / L<n> varsa, kart yolu diskteki kartla aynı değilse basım DURUR. Kartı olmayan kimlik [ARAŞTIRILMADI]: çipi gövdeye basılmaz. 16. tur (yerleşim kapısı, kur_musteri.py yerlesim_hatalari): ad dayanaktan türemek yetmez, çipin bindiği cümleyi de açıklamalı. Her kimliğin cümle türü IZ_TUR'da; türün Türkçe gövdesi adda ve bağlı cümlede, İngilizce sözcüğü balonun sözünde geçmezse basım DURUR; her çip yerleşimi YERLESIM tablosunda satır satır yazılı.",
   "kimlik": {
     "BitpU5y9": {
       "ad": "Arama ve yapay zekâ aramasında performansı ölçmek",
@@ -58,9 +58,10 @@
       "dayanak": "elinde kanıt (proof) varsa bunu bir \"Proof Stack\" olarak istifle; yoksa \"credible proxies\" (inandırıcı vekiller) kullan … çerçevesiyle dürüst bir gösterim öneriliyor"
     },
     "biCkn4qo": {
-      "ad": "GEO: aramanın ChatGPT, Gemini, Perplexity'ye kaydığı yer",
+      "ad": "GEO: sayfa yapısı, AI okunabilirliği",
       "kart": "Bilinc/kartlar/strategic-marketing/biCkn4qo.md",
-      "dayanak": "arama trafiğinin Google'dan LLM'lere (ChatGPT, Gemini, Perplexity) kaydığını ve bunun için ayrı bir optimizasyon disiplini (\"GEO — Generative Engine Optimization\") gerektiğini"
+      "dayanak": "(\"GEO — Generative Engine Optimization\") … sayfa yapısı (AI okunabilirliği)",
+      "not": "16. tur öz-denetimi B-4: önceki ad ('GEO: aramanın ChatGPT, Gemini, Perplexity'ye kaydığı yer') kartın ilk cümlesinden seçilmişti; çipin durduğu cümleler (8 ana başlık, başlık düzeni, etiket katmanı, cevap sayfası) kartın dört adımlı uygulama sırasının ikinci adımını anlatıyor. Ad o adımdan; söz aynı konunun altyazı cümlesi (kur_musteri.py SOZ_YEREL)."
     },
     "c222SgTu": {
       "ad": "Farkındalık seviyesi ve pazarın olgunluk aşaması",
@@ -78,9 +79,10 @@
       "dayanak": "bir web sitesini Microsoft'un arama motoru Bing'e (ve Bing'in kapsadığı Yahoo'ya) kaydetme ve doğrulama sürecini"
     },
     "nbjnnQSi": {
-      "ad": "Değişiklikleri satır satır gözden geçirme",
+      "ad": "Her sayfaya FAQPage şeması",
       "kart": "Bilinc/kartlar/ai-automation/nbjnnQSi.md",
-      "dayanak": "müşteri landing page'ine yaptığı SEO/AEO/GEO değişikliklerini satır satır gözden geçirme sürecini"
+      "dayanak": "FAQPage, Service, Article şemaları) her sayfaya",
+      "not": "16. tur öz-denetimi B-2: çip yalnız soru-cevap kaleminde ('sayfa başına 10 soru') kalır; sözü ('FAQ section with our 10 FAQs … collapsible') oraya oturuyor. Önceki ad ('Değişiklikleri satır satır gözden geçirme') dersin yöntemini adlandırıyordu, çipin cümlesini değil; ad kartın FAQPage cümlesinden."
     },
     "oAsDFGO7": {
       "ad": "Mevcut maliyet, ölçülebilir sonuç; detay sonra",

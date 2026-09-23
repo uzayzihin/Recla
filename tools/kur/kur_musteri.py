@@ -27,6 +27,9 @@ Kurallar (her biri aşağıda KAPI ile ölçülür, biri kalırsa sayfa BASILMAZ
   · Çip balonu NÖTR KONU ADI gösterir (şef kararı 23 Eyl): ad musteri_notr_ad.json'dan, kartın NE ÖĞRETİYOR bölümünden türetilmiş
     ve kapıda ölçülür; balonda / erişilebilir adda teknik kalıbı, tamamı büyük harf başlık, L<n>, kaynak başlığından iki sözcük 0;
     gövdedeki çip kimliği 8 karakter; kartsız kimlik [ARAŞTIRILMADI] gövdeye basılmaz.
+  · Çip, hemen önündeki cümlenin izidir (16. tur, yerlesim_hatalari): her çip yerleşimi YERLESIM tablosunda (sayfa, cümle parçası,
+    kimlikler); kimliğin cümle türü (IZ_TUR) balonun adında, sözünde ve bağlı cümlede; "ölçülmedi/ölçülemedi" cümlesinin izi yalnız
+    dürüstlük kimliği (XJUqWH34 · UlyZHxIs) ya da çip yok. Tabloda olmayan, türü tutmayan, ölü satır = DUR.
 
 Ortak dosyalar (ortak.css · kimlikler3.js · hareket.js · kur_ortak.py) YALNIZ OKUNUR, değiştirilmez.
 kur_ortak İÇE AKTARILMAZ: içe aktarma anında olcum() kapısı koşuyor (kurulu sistem sayısı) ve bu
@@ -594,7 +597,9 @@ SOZ_YEREL = {
     #   UlyZHxIs "You are a rising star. …" (kaynağın başlığı) · FgQyJrmB "Which of those do you want to do?" (seçenekli kapanış sorusu;
     #   kapı bunu ölçmez, yargıyla değişti)
     "waxH48FI": "they'll say something like some AI thing, automation guy, website thing, and accuracy dies.",
-    "UXM1QkBn": "Remember, tools don't survive retelling, outcomes do.",
+    # 16. tur (yerleşim kapısı: söz, türünün sözcüğünü taşır): "tools don't survive retelling" yeniden anlatma cümlesinin sözüydü,
+    # UXM1QkBn'nin dokuz yeri pilot / sonraki adım cümlesi. Aynı dersin altyazısından, adımı anlatan birebir söz.
+    "UXM1QkBn": "Then from there you can have the pilot, which is the proof step.",
     "SJ9l98kf": "Every line in this deck has a fingerprint on it.",
     "yyEb2XrU": "You don't send proposals to convince, you send proposals to confirm.",
     "LjQsq9C8": "So you're no longer advertising the tool you use to build.",
@@ -602,10 +607,14 @@ SOZ_YEREL = {
     "UlyZHxIs": "You'll be upfront and honest about that fact",
     # 13. tur öz-denetimi B3/B4: UlyZHxIs sözü iki altyazı katmanında da birebir (Live Caption "fact. But" · ses "fact, but": nokta
     # kaynağın değil); kETG9fgX'in ortak dosyadaki sözü ("A compounding asset.") kaynakta kurulu cümle değildi, kartın alıntısından tam cümle.
-    "kETG9fgX": "It's like a compounding asset.",
+    # 16. tur: "compounding asset" harita kaleminin neden işe yaradığını söylemiyordu; kartın hedef cümlesi (harita paketinde ilk üç).
+    "kETG9fgX": "The goal of this whole thing is to rank your client's business organically in the top three for a keyword.",
     "FgQyJrmB": "small is better for the first project",
     # 14. tur öz-denetimi B-2: kimlikler3.js'teki "If it's not written, it will be assumed." kaynağın cümlesini kesip büyük harfle başlatıyordu
     "y4NFj4Nv": "And the rule is, if it's not written, it will be assumed.",
+    # 16. tur öz-denetimi B-4: kimlikler3.js'teki "What does the platform want?" 8 ana başlık cümlesini açıklamıyordu. Kartın ikinci
+    # konusu sayfa yapısı (PROSEDÜR 2: "açık H1/H2/H3 başlıklar, liste/madde imi"); sözü dersin ses altyazısından birebir.
+    "biCkn4qo": "So clear headings, you know, your H1, H2, H3 tag kind of stuff, lists, bullet points, those types of basic structures makes it easier for it to parse the content and find the bits that it's going to want to use to, to mine for its responses.",
 }
 # Kartı olmayan kimlik (eski "CS Sales L9/L10", kaynak özet sayfası) portal gövdesine basılmaz: musteri_notr_ad.json'da
 # [ARAŞTIRILMADI] ve sebebi yazılı; çipi kartlı kimlikle değişti (13. tur, şef kararı).
@@ -1010,7 +1019,7 @@ html.js .acil:not(.goruldu) .m-cubuklar .cubuk i{width:0}
 html.js .acil.goruldu .m-cubuklar .cubuk i{transition:width .9s cubic-bezier(.32,.72,.33,1)}
 .m-bulgular{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
 .m-bulgu{background:var(--kart);border-radius:18px;padding:14px;box-shadow:var(--golge);min-width:0}
-.m-bulgu b{display:block;font-size:26px;line-height:1.1;font-weight:700;color:var(--vurgu-metin);font-variant-numeric:tabular-nums}
+.m-bulgu > b{display:block;font-size:26px;line-height:1.1;font-weight:700;color:var(--vurgu-metin);font-variant-numeric:tabular-nums}
 .m-bulgu h3{font-size:15px;font-weight:600;margin:6px 0 4px;font-family:var(--sans)}
 .m-bulgu p{font-size:14px;line-height:1.45;color:var(--soluk)}
 @media (max-width:380px){.m-bulgular{grid-template-columns:1fr}}
@@ -1084,7 +1093,7 @@ a.m-yenile{display:inline-flex;align-items:center;min-height:44px;font-weight:60
 .m-satirlar{list-style:none;margin:0;padding:0;display:grid;gap:18px}
 .m-satirlar li{display:grid;grid-template-columns:1.7em minmax(0,1fr);gap:10px;align-items:start}
 .m-satirlar .no{font-family:var(--serif);font-weight:700;font-size:22px;line-height:1.05;color:var(--vurgu-metin);text-align:right;font-variant-numeric:tabular-nums}
-.m-satirlar b{display:block;font-size:16px;font-weight:700;color:var(--murekkep);margin-bottom:2px}
+.m-satirlar li > div > b{display:block;font-size:16px;font-weight:700;color:var(--murekkep);margin-bottom:2px}
 .m-satirlar p{font-size:16px;line-height:1.55}
 .m-ilet{margin-top:24px;background:var(--cip);border-radius:0 18px 18px 0;padding:14px 16px 16px;border-left:4px solid var(--vurgu)}
 .m-ilet-ust{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:8px}
@@ -1788,10 +1797,11 @@ def sayfa_index(S, v):
              % (N(biten), N(len(adim)), N(100 * biten // len(adim)), N(kalem), k("UXM1QkBn"))
              + "</section>")
     a_o, n_o = NS("n-soru")
+    # 16. tur (yerleşim kapısı): waxH48FI ölçüt cümlesinin izi, o cümlenin ardında; "Grok ölçülemedi" ile biten durum cümlesi çipsiz.
     g.append('<section class="bolum"%s><h2 class="gozetim">Sizin "oldu" ölçütünüz</h2>'
-             '<p class="gorunen acil">%s\'da görünmek%s. Bugünkü durum: <b>Claude %s/%s</b> (%s ayrı ölçüm), %s, %s. %s</p>'
-             % (a_o, birincil, (" ; sektör kullanıyorsa " + ikincil).replace(" ;", ";") if ikincil else "", N(anilan), N(n),
-                N.soz(v["claude_olcum"]), ch_metin, gr_metin, k("waxH48FI"))
+             '<p class="gorunen acil">%s\'da görünmek%s. %s Bugünkü durum: <b>Claude %s/%s</b> (%s ayrı ölçüm), %s, %s.</p>'
+             % (a_o, birincil, (" ; sektör kullanıyorsa " + ikincil).replace(" ;", ";") if ikincil else "", k("waxH48FI"), N(anilan), N(n),
+                N.soz(v["claude_olcum"]), ch_metin, gr_metin)
              + n_o + "</section>")
     # Görüşme özeti (waxH48FI) artık kendi sayfasında: /e-posta. Burada yalnız kapısı durur; aynı sekiz satır iki yerde basılmaz.
     ozet_kart = [
@@ -1820,8 +1830,8 @@ def sayfa_index(S, v):
              % (N.soz(3, buyuk=True), a_y, N(e["sayfa"]), N(n), N.soz(v["claude_olcum"]),
                 ("ChatGPT ve Perplexity'ye birer kez soruldu" if ch["durum"] == "olculdu" else "Perplexity'ye bir kez soruldu"),
                 N(motor_denenen(v)), N(v["olculen_motor"]), ek(v["olculen_motor"]) + "nden", k("IcFneFCE", "DruFs8PM"), n_y,
-                a_g, havuz_cumle(N, ch), kendi_sayfa_cumle(N, v), N(e["sayfa"]), kacinda(N, e["jsonld_yok"], e["sayfa"]), k("biCkn4qo", "tgbi10vb", "nbjnnQSi"), n_g,
-                A, A, k("UXM1QkBn", "biCkn4qo"), k("XJUqWH34", "IcFneFCE")))
+                a_g, havuz_cumle(N, ch), kendi_sayfa_cumle(N, v), N(e["sayfa"]), kacinda(N, e["jsonld_yok"], e["sayfa"]), k("biCkn4qo", "tgbi10vb"), n_g,
+                A, A, k("UXM1QkBn"), k("XJUqWH34", "IcFneFCE")))
     # Açık kart CTA'dan uzakta, "oldu" ölçütünün hemen ardında durur (öz-denetim 23:40 · üçüncü soru): dürüstlük saklanmaz, son argüman da olmaz.
     g.insert(2, '<section class="bolum"><h2 class="gozetim">Açık kart</h2><p class="gorunen acil">%s</p></section>' % acik_kart(N, t))
     g.append('<section class="m-son"><p>Kapsamı ve %s %s dakikada birlikte yürümek için.</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
@@ -1882,25 +1892,30 @@ def sayfa_eposta(S, v):
         ("Sorun",
          "Hedef alınan %s hizmet sorusunun %s Supervise yapay zekâ cevabında sayılmıyor. Ölçüm: %s."
          % (N(n), kacinda(N, n - max(a for _, a, _ in motorlar), n), olcum_metin), ("BitpU5y9", "XJUqWH34")),
+        # 16. tur (yerleşim kapısı): çip, hemen önündeki cümlenin izidir. Birden çok konulu satırda iz, açıkladığı cümlenin ardına
+        # konur; "ölçülmedi/ölçülemedi" cümlesinin ardında yalnız dürüstlük izi (XJUqWH34 · UlyZHxIs) durur ya da çip olmaz.
+        # 3. satır: tgbi10vb kaynak sayfası cümlesinin ardında; "Para karşılığı ölçülmedi" cümlesinde yalnız XJUqWH34.
+        # 5. satır (B-3): yyEb2XrU ("teklif teyit için; takvime bağlı") satırda karşılıksızdı; ölçüt görüşmeden geldi, izi index'teki
+        # aynı olguyla aynı: waxH48FI, ölçüt cümlesinin ardında. Ölçüm cümlesinin izi BitpU5y9; "Grok ölçülemedi" cümlesi çipsiz.
         ("Bugünkü maliyet",
-         "Bu soruların cevabında sizin yerinize başka firmalar sayılıyor. %sClaude'un ilk ölçümünde, cevap için yaptığı aramalarda dönen %s kaynak sayfanın %s'%s sizin. "
+         "Bu soruların cevabında sizin yerinize başka firmalar sayılıyor. %sClaude'un ilk ölçümünde, cevap için yaptığı aramalarda dönen %s kaynak sayfanın %s'%s sizin. %s "
          "Para karşılığı ölçülmedi, yazılmıyor."
          % (("Soru olduğu gibi sorulduğunda ChatGPT %s cevapta firma saydı, Supervise hiçbirinde yoktu. " % N(ch["firma_sayan"]))
             if ch["durum"] == "olculdu" and ch.get("firma_sayan") and not ch["anilan"] else "",
-            N(e["tekil"]), N(e["tekil_alan"]), ek(e["tekil_alan"])), ("tgbi10vb", "XJUqWH34")),
+            N(e["tekil"]), N(e["tekil_alan"]), ek(e["tekil_alan"]), k("tgbi10vb")), ("XJUqWH34",)),
         ("İstenen sonuç",
          "Yapay zekâya \"%s\" ve diğer %s soru yazılınca Supervise'ın çıkması. Aynı sorular aynı yöntemle yeniden sorulur, öncesi ve sonrası tablosu çıkar. Tarih verilmez."
-         % (html.escape(oz["hedef_soz"], quote=False), N(oz["diger"])), ("oAsDFGO7", "biCkn4qo")),
+         % (html.escape(oz["hedef_soz"], quote=False), N(oz["diger"])), ("oAsDFGO7",)),
         ("\"Oldu\" ölçütünüz",
-         "%s'da görünmek%s. %s motor da ölçüldü: %s.%s%s"
-         % (birincil, ("; sektör %s kullanıyorsa orada da" % ikincil) if ikincil else "", N.soz(len(birincil_olcum), buyuk=True),
-            ", ".join("%s %s" % (ad_, oran(a, b)) for ad_, a, b in birincil_olcum),
+         "%s'da görünmek%s. %s %s motor da ölçüldü: %s. %s%s%s"
+         % (birincil, ("; sektör %s kullanıyorsa orada da" % ikincil) if ikincil else "", k("waxH48FI"), N.soz(len(birincil_olcum), buyuk=True),
+            ", ".join("%s %s" % (ad_, oran(a, b)) for ad_, a, b in birincil_olcum), k("BitpU5y9"),
             ((" ChatGPT \"%s\" sorusunda sitenizin %s sayfasını arama sonuçlarında buldu ama cevaba almadı: bulunuyorsunuz, henüz seçilmiyorsunuz."
               % (N.metin(e["sorgular"][havuz[0][0] - 1]), N(havuz[0][1]))) if len(havuz) == 1 else
              (" ChatGPT %s. sorularda sitenizin %s sayfasını arama sonuçlarında buldu ama cevaba almadı: bulunuyorsunuz, henüz seçilmiyorsunuz."
               % (", ".join(N(no) for no, _ in havuz), N(sum(x for _, x in havuz))))) if havuz else "",
             (" Grok ölçülemedi: %s." % gr["kisa"]) if gr["durum"] == "olculemedi" and "Grok" in ikincil else ""),
-         ("yyEb2XrU", "BitpU5y9")),
+         ()),
         ("Sonraki adım",
          "Pilot (%s kalem) yazılı onayınızla başlar. Önce adres ve başlık düzeni. Sonra %s soru için %s cevap sayfası, soru-cevap bölümleri, "
          "etiket katmanı ve arama motoru kaydı. En son aynı soruların yeniden sorulması. Ürettiği şey: yeni sayfalar ve öncesi ve sonrası tablosu."
@@ -1944,8 +1959,8 @@ def sayfa_eposta(S, v):
     satir_html = []
     for i, (bas, metin, ders) in enumerate(satirlar):
         a_s, n_s = NS.bagla(*satir_nesne[i + 1]) if (i + 1) in satir_nesne else ("", "")
-        satir_html.append('<li><span class="no" aria-hidden="true">%s</span><div%s><b>%s</b><p>%s %s</p>%s</div></li>'
-                          % (N(i + 1), a_s, bas, metin, k(*ders), n_s))
+        satir_html.append('<li><span class="no" aria-hidden="true">%s</span><div%s><b>%s</b><p>%s</p>%s</div></li>'
+                          % (N(i + 1), a_s, bas, ("%s %s" % (metin, k(*ders))) if ders else metin, n_s))
     a_p, n_p = NS.bagla("n-soru")
     g.append('<section class="bolum"><article class="m-mektup acil" aria-label="Görüşme özeti">'
              '<p class="m-hitap">%s,</p><p class="m-giris">' % html.escape(c.get("hitap") or "Merhaba") + 'Görüşmenin özeti ve sonraki adım, %s satırda:</p><ol class="m-satirlar">' % N(len(satirlar))
@@ -1956,7 +1971,7 @@ def sayfa_eposta(S, v):
                '<p id="m-ilet-metin"%s>%s</p><p class="m-not">Yeniden anlatılırken araç unutulur, sonuç kalır; bu yüzden paragraf sonuçla başlar. %s</p>%s</div>'
              % (a_p, paragraf, k("waxH48FI"), n_p)
              + '<p class="m-kapanis">Bu özet tek başına okunmak için değil: kapsamı ve %s %s dakikada birlikte yürümek için gün ve saati siz seçin. %s</p>'
-             % (bicim_metin(N, t), dk, k("yyEb2XrU", "UXM1QkBn"))
+             % (bicim_metin(N, t), dk, k("yyEb2XrU"))
              + '<p class="m-imzali"><b>%s</b><span>Kurucu, Recla</span><span>%s · %s</span></p>'
              % (html.escape(ol["kurucu"]), N.metin(ol["eposta"]), N.metin(ol["telefon"]))
              + "</article></section>")
@@ -2188,7 +2203,7 @@ def sayfa_ozet(S, v):
     bulgu = [
         ("%s/%s" % (N(e["sayfa"] - e["jsonld_yok"]), N(e["sayfa"])), "sayfada makinenin okuduğu etiket",
          "\"Bu bir şirkettir, şu hizmeti verir\" diyen yapısal veri %s." % (("%s sayfanın hiçbirinde yok" % N(e["sayfa"])) if e["jsonld_yok"] == e["sayfa"]
-                                                                              else "%s sayfanın %s yok" % (N(e["sayfa"]), kacinda(N, e["jsonld_yok"], e["sayfa"]))), "nbjnnQSi"),
+                                                                              else "%s sayfanın %s yok" % (N(e["sayfa"]), kacinda(N, e["jsonld_yok"], e["sayfa"]))), "biCkn4qo"),
         ("%s/%s" % (N(e["sayfa"] - e["canonical_yok"]), N(e["sayfa"])), "sayfa asıl adresini söylüyor",
          ("Hiçbir sayfa" if e["canonical_yok"] == e["sayfa"] else "%s sayfa" % N(e["canonical_yok"]))
          + (" \"asıl adresim bu\" demiyor; www'lu ve www'suz %s hâl de açılıyor, sinyal bölünüyor." % N.soz(2) if e["iki_host"] else
@@ -2224,13 +2239,18 @@ def sayfa_adimlar(S, v):
     DIL = {"en": "İngilizce", "de": "Almanca", "fr": "Fransızca"}
     dil = e["html_lang"]
     dil_metin = ('%s ("%s")' % (DIL[dil], N.metin(dil))) if dil in DIL else '"%s" dilinde' % N.metin(dil)
+    # 16. tur öz-denetimi B-2/B-4: nbjnnQSi'nin sözü ("FAQ section with our 10 FAQs … collapsible") yalnız soru-cevap kaleminde
+    # karşılıklı; etiket katmanı, tek adres ve zaman cümlelerinden kalktı. biCkn4qo'nun adı ve sözü artık kartın sayfa yapısı
+    # konusundan (H1/H2/H3 · temel yapılar · yapay zekânın içeriği ayrıştırması): başlık düzeni, etiket katmanı, cevap sayfası
+    # kalemlerinde kalır; soru-cevap kaleminden ve "tarih verilmez" cümlesinden kalktı (kartın "48 hours" anekdotu o cümleyle
+    # çelişirdi). Otorite kalemlerinde kETG9fgX yalnız harita kaleminin yanında (not cümlesi haritadan söz etmiyor).
     pilot = [
         ("%s cevap sayfası: %s sorunun her biri için kendi adresi, kendi başlığı ve sorunun birebir dili." % (N(s6), N.soz(n)), ("biCkn4qo", "zwJyUuIr")),
-        ("Her sayfada açılır soru-cevap bölümü: sayfa başına %s soru." % N(s10), ("nbjnnQSi", "biCkn4qo")),
-        ("Makinenin okuduğu etiket katmanı: %s şema türü; bugün %s sayfanın %s yok." % (N(s5), N(e["sayfa"]), kacinda(N, e["jsonld_yok"], e["sayfa"])), ("nbjnnQSi",)),
+        ("Her sayfada açılır soru-cevap bölümü: sayfa başına %s soru." % N(s10), ("nbjnnQSi",)),
+        ("Makinenin okuduğu etiket katmanı: %s şema türü; bugün %s sayfanın %s yok." % (N(s5), N(e["sayfa"]), kacinda(N, e["jsonld_yok"], e["sayfa"])), ("biCkn4qo",)),
         ("%s kurumsal sayfaya kendi başlığı ve açıklaması: başlık %s-%s, açıklama %s-%s karakter." % (N(kur), N(b1), N(b2), N(a1), N(a2)), ("TBhS34km",)),
         ("Başlık düzeni: ana sayfadaki %s ana başlık teke iner, diğerleri ara başlık olur." % N(e["ana_h1"]), ("biCkn4qo",)),
-        ("Tek adres: www'lu ve www'suz hâlden biri seçilir, diğeri ona yönlenir; her sayfa asıl adresini söyler, site haritası ve tarama dosyası düzelir.", ("scUvUjUp", "nbjnnQSi")),
+        ("Tek adres: www'lu ve www'suz hâlden biri seçilir, diğeri ona yönlenir; her sayfa asıl adresini söyler, site haritası ve tarama dosyası düzelir.", ("scUvUjUp",)),
         ("Paylaşım görseli (%s×%s) ve dil etiketi: site bugün kendini %s olarak tanıtıyor, içerik Türkçe." % (N(og1), N(og2), dil_metin), ("TBhS34km",)),
         ("Google ve Bing'in site sahibi panellerine kayıt, site haritasının gönderimi, yeni sayfaların tek tek indekse gönderilmesi.", ("TD5WeDXC", "mKtyYa7N")),
         ("Aynı %s soru aynı yöntemle yeniden sorulur: öncesi ve sonrası tablosu. Bugünkü taban %s/%s." % (N(n), N(taban1), N(taban2)), ("BitpU5y9", "XJUqWH34")),
@@ -2295,7 +2315,8 @@ def sayfa_adimlar(S, v):
              % (a_p, N(2), N(len(pilot)), evre_html, k("TBhS34km", "y4NFj4Nv"), n_p)
              + '<div class="m-adim"%s><div class="ust-satir"><span class="no">%s</span><h2 class="gozetim" style="margin:0">Otorite</h2><span class="rozetli">pilot sonucuna bağlı</span></div>'
              '<ul class="m-liste soluk">%s</ul><p class="m-not">%s %s</p>%s</div>'
-             % (a_o, N(3), "".join("<li>%s</li>" % (x[0].upper() + x[1:]) for x in otorite), otorite_not, k("UXM1QkBn", "XJUqWH34", "kETG9fgX"), n_o)
+             % (a_o, N(3), "".join("<li>%s%s</li>" % (x[0].upper() + x[1:], (" " + k("kETG9fgX")) if tr_icerir(x, ["harita"]) else "") for x in otorite),
+                otorite_not, k("UXM1QkBn", "XJUqWH34"), n_o)
              + "</div></section>")
     g.append('<section class="bolum"><h2 class="gozetim">Sizden gereken %s şey</h2><ul class="m-liste acil">%s</ul>'
              '<p class="m-not">Erişim sizin kontrolünüzde kalan ortak bir hesapla verilir. Sayaç %s.%s %s</p></section>'
@@ -2305,7 +2326,7 @@ def sayfa_adimlar(S, v):
              % ("".join("<li>%s</li>" % (N.metin(x) if x is not None else "Otorite adımının %s kalemi (yukarıda, %s. adım)" % (N(len(otorite)), N(3))) for x in haric), k("y4NFj4Nv")))
     g.append('<section class="bolum"><h2 class="gozetim">Zaman</h2><p class="gorunen acil">Tarih verilmez. Arama motorlarının yeni sayfayı işlemesi için kaynağın verdiği süre en çok %s saat; '
              'yapay zekâ cevaplarının değişmesi için kaynak süre vermiyor, burada da gün yazılmıyor. Verilen şey yeniden ölçümdür. %s</p></section>'
-             % (N(saat48), k("biCkn4qo", "BitpU5y9")))
+             % (N(saat48), k("BitpU5y9")))
     bicim = bicim_metin(N, t)
     g.append('<section class="m-son"><p>Pilotun kapsamını ve %s %s dakikada birlikte yürümek için.</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
              % (bicim, N(onbes(t)), c["randevu"], N(onbes(t))))
@@ -2337,7 +2358,7 @@ def akis_satirlari(S, v):
              if e["rakip_hata"] else ""),
           su((e["bit"] - e["bas"]).total_seconds()), "%s çağrı · %s arama · %s tekil kaynak · Supervise %s/%s"
           % (N(e["cagri"]), N(e["arama"]), N(e["tekil"]), N(sum(e["cevapta"])), N(n)),
-          ("BitpU5y9", "nbjnnQSi"), "aligned", e["maliyet"], ("n-site", "n-soru", "n-rakip", "n-kaynak-ilk"))
+          ("BitpU5y9",), "aligned", e["maliyet"], ("n-site", "n-soru", "n-rakip", "n-kaynak-ilk"))
     if any(e["kota"]):
         satir(e["damga"], "kurulum", "Sapma kaydı: %s. soruda motorun arama hakkı doldu, cevap aramasız yazıldı. Bu soru ikinci ölçümde aramayla yeniden soruldu."
               % ", ".join(N(i + 1) for i in range(n) if e["kota"][i]), "", "", ("XJUqWH34",), "drifted", nesne=("n-soru",))
@@ -2350,11 +2371,14 @@ def akis_satirlari(S, v):
           "%s kaynak adres · firma sayan cevap %s/%s · Supervise %s/%s" % (N(s["perplexity"]["kaynak_url_tekil"]), N(s["perplexity"]["firma_sayan_cevap"]),
                                                                            N(s["perplexity"]["sorgu"]), N(s["perplexity"]["cevapta"]), N(s["perplexity"]["sorgu"])),
           ("BitpU5y9",), "aligned", 0.0, ("n-soru", "n-perplexity"))
+    # 16. tur öz-denetimi B-1: "ölçülmedi" satırlarında BitpU5y9 ("take any information that you get from these reports …") satırı
+    # yalanlıyordu: rapor yok. Ölçülemeyen satırın izi yalnız dürüstlük kimliği (XJUqWH34 "Lying is never allowed"); kapı: yerlesim_hatalari.
+    # B-2: 20:46 satırındaki nbjnnQSi (FAQ sözü) satırda karşılıksızdı, kalktı.
     if "google-aio" in s["ilk_deneme"]:
         satir(s["ilk_deneme"]["google-aio"], "kurulum", "Google yapay zekâ özeti denendi: arama sayfası robot doğrulaması istedi. Doğrulamayı çözmek robotlara yasak; ölçülmedi.",
-              "", "", ("BitpU5y9",), "incomplete", nesne=("n-soru",))
+              "", "", ("XJUqWH34",), "incomplete", nesne=("n-soru",))
     if "chatgpt" in s["ilk_deneme"]:
-        satir(s["ilk_deneme"]["chatgpt"], "kurulum", "ChatGPT ilk deneme: sayfa beklenen sürede açılmadı; ölçülmedi, sonra yeniden başlatıldı.", "", "", ("BitpU5y9",), "incomplete",
+        satir(s["ilk_deneme"]["chatgpt"], "kurulum", "ChatGPT ilk deneme: sayfa beklenen sürede açılmadı; ölçülmedi, sonra yeniden başlatıldı.", "", "", ("XJUqWH34",), "incomplete",
               nesne=("n-soru",))
     ko = s["kontrol"]
     # 15. satır: ölçülen adresler tam listede 18 sayfa + altyapı adresleri (tarama dosyası, site haritası, www'suz ve http hâli)
@@ -2376,11 +2400,11 @@ def akis_satirlari(S, v):
         satir(mtime(to), "kurulum", "Telefon görüşmesinin özeti yazıldı: %s satır, en az bir sayı." % N(satir_sayisi), "", "", ("waxH48FI",), "aligned")
     g = mo["gemini"]
     if g["durum"] == "olculemedi":
-        satir(g["an"], "kurulum", "Gemini: %s soru denendi; %s. Ölçülmedi." % (N(n), g["kisa"]), "", "", ("BitpU5y9",), "incomplete", nesne=("n-soru",))
+        satir(g["an"], "kurulum", "Gemini: %s soru denendi; %s. Ölçülmedi." % (N(n), g["kisa"]), "", "", ("XJUqWH34",), "incomplete", nesne=("n-soru",))
     gr = mo["grok"]
     if gr["durum"] == "olculemedi":
         satir(gr["an"], "kurulum", ("Grok: ilk soru %s kez gönderildi; %s. Ölçülmedi." % (N.soz(gr["deneme"]), gr["kisa"])) if gr.get("deneme")
-              else "Grok: %s. Ölçülmedi." % gr["kisa"], "", "", ("BitpU5y9",), "incomplete", nesne=("n-soru",))
+              else "Grok: %s. Ölçülmedi." % gr["kisa"], "", "", ("XJUqWH34",), "incomplete", nesne=("n-soru",))
     ch = mo["chatgpt"]
     if ch["durum"] == "suruyor":
         satir(ch["an"], "kurulum", "ChatGPT: %s soru sırayla soruluyor, %s tanesi kaydedildi." % (N(n), N(ch["ham"])),
@@ -2565,6 +2589,11 @@ def kapilar(doc, ad, N, v, sozluk_ad):
     # kaynak izi çipi 0. Dayanak oriy7qVC "Pushing for the sale (too early)"; sayfanın izi künyede (SJ9l98kf · LjQsq9C8) kalır.
     for kid in cta_cipleri(doc):
         hata.append("CTA bölümünde kaynak izi çipi: %s (istek iddia değildir; iz künyede)" % kid)
+    # 16. tur (KÖK): çip ↔ bağlı cümle. Yerleşim tablosu · (kimlik, cümle türü) · ölçülmedi kuralı · künye · balonun adı ve sözü
+    # türünü taşıyor mu. Sınamanın "sina" sayfası Durum sayfasının (index) kopyasıdır.
+    say_y, h_y = yerlesim_hatalari(doc, "index" if ad == "sina" else ad)
+    v.setdefault("yer", {})[ad] = say_y
+    hata += h_y + balon_stil_hatalari(doc)
     # 11. tur (insider §3 bulgu 2): 26 karakterlik ULID gibi ham makine kimliği ziyaretçiye görünmez. Çip ≥20 karakter = DUR;
     # çipsiz metinde Crockford ULID biçimi (26 büyük harf/rakam) = DUR.
     uzun = [kid for kid in cipler if len(kid) >= UZUN_KIMLIK]
@@ -2870,6 +2899,351 @@ def olcum_nesnesi(doc, v):
         hata.append("ölçüm nesnesi yok: %d cümle: %s" % (len(eksikler), " | ".join(eksikler[:3])))
     return say, hata
 
+# ——— yerleşim kapısı: kaynak izi ↔ bindiği cümle (öz-denetim 16. tur, KÖK) ——————————————————————————————————
+# 16. tur, B-1…B-4'ün ortak kökü: ad kapısı "ad dayanakta geçiyor mu" diye ölçüyordu; "ad ve söz, çipin bindiği CÜMLEYİ açıklıyor mu"
+# ölçülmüyordu. Çok konulu kartlarda ad ve söz kartın başka cümlesinden seçilmiş, çip de başka konulu cümleye takılmıştı:
+#   B-1 working-robots'ta "Ölçülmedi." ile biten dört satırda BitpU5y9 ("take any information that you get from these reports …") ·
+#   B-2 nbjnnQSi'nin FAQ sözü FAQ olmayan beş cümlede · B-3 e-posta 5. satırda (ölçüt) yyEb2XrU (teklif, takvim) ·
+#   B-4 biCkn4qo'nun adı ("aramanın … kaydığı yer") ve sözü ("What does the platform want?") 8 ana başlık cümlesinde.
+# Kapı sayfanın KENDİSİNİ ölçer (üreticinin k() listesini değil; balonun adı ve sözü sayfadaki RC_KIMLIK · RC_SOZ'dan):
+#   1. Yerleşim tablosu (YERLESIM): her çip grubu bir satırla birebir (sayfa, bağlı cümleden bir parça, kimlikler sırasıyla).
+#      Tabloda olmayan yerleşim, tabloyla tutmayan kimlik, belirsiz eşleşme ve kullanılmayan (ölü) satır = DUR. Tablo elle yazılır.
+#   2. Tür (IZ_TUR): her kimliğin açıkladığı cümle türü. Türün Türkçe gövdelerinden biri balonun ADINDA ve bağlı cümlede (cümle +
+#      hemen önündeki başlığı) geçer; İngilizce sözcüklerinden biri balonun SÖZÜNDE geçer. Tutmayan (kimlik, cümle türü) = DUR.
+#   3. Ölçülmedi kuralı: bağlı metnin son cümlesi bitmiş "ölçülmedi/ölçülemedi" fiilini taşıyorsa o cümlenin izi yalnız dürüstlük
+#      kimliği (DURUSTLUK) olur ya da çip olmaz. Tablo izin verse de kural durdurur.
+#   4. Künye (m-imza): sayfanın kendi izi; cümle gövdesi aranmaz, yalnız künye türü izinli kimlik (IZ_KUNYE).
+# Bağlı cümle: çipin önündeki metin, bir önceki çip grubundan (ya da birimin başından) bu çipe kadar. Çip, hemen önündeki cümlenin
+# izidir: çok konulu paragrafta iz, açıkladığı cümlenin ardına konur (e-posta 3. ve 5. satır, Durum "oldu" paragrafı).
+# Gövde araması katlanmış metinde, sözcük başında, ünsüz yumuşamasıyla (Recla/CLAUDE.md §1-2: \b yok; başlık → başlığı).
+DURUSTLUK = ("XJUqWH34", "UlyZHxIs")
+IZ_KUNYE = ("SJ9l98kf", "LjQsq9C8")
+KUNYE_SINIF = "m-imza"
+OLCULMEDI = re.compile(r"(?<![a-z])olcul(?:e)?medi(?![a-z])")        # bitmiş fiil; "ölçülmediği", "ölçülemeyen" değil
+IZ_TUR = {
+    # kimlik: (cümle türü, [Türkçe gövde: adda ve bağlı cümlede], [İngilizce sözcük: sözde])
+    "BitpU5y9": ("ölçüm ve yeniden ölçüm", ["ölç", "sorul"], ["report", "indexing"]),
+    "DruFs8PM": ("kayıttan gelen kanıt", ["kanıt", "rapor", "kayıt", "kayd", "ölç"], ["proof"]),
+    "IcFneFCE": ("güncelleme: yapılan, öğrenilen, sıradaki", ["yapıl", "öğren", "sıradaki", "sırada", "güncel", "yeniden basıl"], ["what we did", "learned"]),
+    "LjQsq9C8": ("künye: araç markası taşımayan sayfa", ["platform", "marka", "yazılım", "araç"], ["tool"]),
+    "SJ9l98kf": ("kanıt zinciri: her satır bir kayda", ["kanıt", "izlen", "kayıt", "kayd", "dayan"], ["fingerprint"]),
+    "TBhS34km": ("önce denetim, sonra sıralı uygulama", ["denetim", "uygula", "önce", "sıra", "ölç", "başlık", "açıklama", "görsel"], ["check"]),
+    "TD5WeDXC": ("site kaydı, site haritası, indeks talebi", ["site ekleme", "sitemap", "site haritası", "index", "indeks"], []),
+    "UXM1QkBn": ("sonraki mantıklı adım: önce kanıt adımı (pilot)", ["adım", "pilot", "basamak", "aşama", "kanıt", "sıra"], ["step", "pilot"]),
+    "UlyZHxIs": ("erken olduğunu açıkça söylemek", ["erken", "açık"], ["honest", "upfront"]),
+    "XJUqWH34": ("kanıt ya da dürüst gösterim", ["kanıt", "dürüst", "kayıt", "kayd", "ölç", "denetçi", "hesapla", "sapma", "öncesi ve sonrası", "yan yana"],
+                 ["proof", "lying"]),
+    "biCkn4qo": ("sayfa yapısı: yapay zekânın okuyabilmesi", ["sayfa yapısı", "yapısal", "başlık", "etiket katmanı", "alıntıla", "okunabil"],
+                 ["heading", "structure", "parse"]),
+    "kETG9fgX": ("harita ve yerel görünürlük", ["harita", "yerel"], ["top three", "rank"]),
+    "mKtyYa7N": ("Bing paneline kayıt ve performans", ["bing", "panel", "kayd", "kayıt"], ["performance", "search"]),
+    "nbjnnQSi": ("soru-cevap bölümü (FAQ)", ["soru-cevap", "faq"], ["faq"]),
+    "oAsDFGO7": ("önce ölçülebilir sonuç", ["sonuç", "maliyet"], ["outcome"]),
+    "ormd8kWA": ("prosedür: denetçi işaretler, yeniden kontrol", ["prosedür", "denetçi", "kontrol"], ["auditor"]),
+    "scUvUjUp": ("tarama sinyalleri: asıl adres, site haritası", ["tarama", "sinyal", "asıl adres", "site haritası", "altyapı"], ["visibility"]),
+    "tgbi10vb": ("bulunmak, cevaba seçilmek, alıntılanmak", ["sıralama", "alıntı", "kaynak", "bulun", "cevaba", "seçil", "seçme"],
+                 ["discoverable", "citation"]),
+    "waxH48FI": ("görüşme sonrası sabit özet", ["görüşme", "özet", "konuş", "ölçüt", "yeniden anlatıl"], ["accuracy"]),
+    "y4NFj4Nv": ("yazılı kapsam: dahil, hariç, girdiler", ["yazılı", "yazıl", "kapsam", "dahil", "hariç", "girdi", "kalem", "erişim"], ["written"]),
+    "yyEb2XrU": ("teklif teyit için, takvime bağlı, karar", ["teklif", "takvim", "randevu", "gün ve saat", "karar"], ["proposal", "confirm"]),
+    "zwJyUuIr": ("çözümü bilen, firmayı seçecek okur", ["çözüm", "firma", "birebir dil"], ["know", "hire"]),
+}
+_YUMUSAMA = {"k": "g", "p": "b", "t": "d"}                          # katlanmış uzayda (ç → c zaten aynı)
+def tr_icerir(metin, govdeler):
+    """Gövde/ön-ek araması (Recla/CLAUDE.md §1-2): katlanmış metinde sözcük başında; ünsüz yumuşaması kendiliğinden
+    (başlık → başlığı); ünlü düşmesi gövdeye ayrıca yazılır (kayıt → kaydı: "kayd"). Bulunan gövdeyi döndürür, yoksa None."""
+    km_ = katla(re.sub(r"\s+", " ", str(metin)))
+    for g_ in govdeler:
+        gk = katla(g_)
+        aday = [gk] + ([gk[:-1] + _YUMUSAMA[gk[-1]]] if len(gk) >= 4 and gk[-1] in _YUMUSAMA else [])
+        if any(re.search(r"(?<![a-z0-9])" + re.escape(a_), km_) for a_ in aday):
+            return g_
+    return None
+
+# Karşı örnekli külliyat (CLAUDE.md §4, --sina koşar): eşleşmesi gerekenler kadar eşleşmemesi gerekenler.
+TR_ICERIR_KULLIYAT = ([
+    ("Ana sayfada 8 ayrı ana başlık var", ["başlık"]), ("kendi başlığı ve sorunun birebir dili", ["başlık"]),
+    ("İŞLETME KAYITLARI", ["kayıt"]), ("İŞLETME KAYDI", ["kayd"]), ("ölçüm kaydıyla karşılaştırdı", ["kayd"]), ("Sapma kaydı: 5. soruda", ["sapma"]),
+    ("Doğrulamayı çözmek robotlara yasak; ölçülmedi.", ["ölç"]), ("SORU-CEVAP bölümü", ["soru-cevap"]),
+], [
+    ("Aşağıdaki her sayı bir kayıttan basıldı.", ["ölç"]), ("6 soru Claude'a soruldu", ["soru-cevap"]),
+    ("anabaşlık", ["başlık"]), ("Supervise yapay zekâ cevabında yok", ["sayfa yapısı"]), ("İzmir kuaför planı", ["izlen"]),
+    ("Sayfa yapıldı", ["yapısal"]),
+])
+OLCULMEDI_KULLIYAT = ([
+    "Ölçülmedi.", "Doğrulamayı çözmek robotlara yasak; ölçülmedi.", "ChatGPT ilk deneme: sayfa açılmadı; ölçülmedi, sonra yeniden başlatıldı.",
+    "Grok ölçülemedi: hesapsız cevap vermedi.", "Para karşılığı ölçülmedi, yazılmıyor.", "sebebi ÖLÇÜLEMEDİ.",
+], [
+    'ölçülemeyen şey "ölçülemedi" diye yazılır.', "Ölçülmediği için yazılmadı.", "İki motor da ölçüldü: Claude 0/6.",
+    "Ölçülemeyenler de listede.", "Ölçüm aynı akşam tekrarlandı.",
+])
+def olculmedi_cumlesi(c):
+    return bool(OLCULMEDI.search(katla(_tirnaksiz(c))))
+
+_ETIKET_TAG = {"b", "h1", "h2", "h3", "dt"}
+def _etiket(host):
+    """Birimin başlığı: aynı kapta hemen önündeki başlık öğesi (b · h1-h3 · dt · sınıfsız span). Arada metinli başka öğe varsa yok."""
+    u = host.u
+    if u is None:
+        return ""
+    once = []
+    for x in u.c:
+        if x is host:
+            break
+        once.append(x)
+    for x in reversed(once):
+        if isinstance(x, str):
+            if x.strip():
+                return ""
+            continue
+        if _atla(x) or x.tag == "details":
+            continue
+        if x.tag in _ETIKET_TAG or (x.tag == "span" and not x.a.get("class")):
+            return re.sub(r"\s+", " ", html.unescape(x.metin())).strip()
+        if x.metin().strip():
+            return ""
+    return ""
+
+def _duz(parca):
+    t_ = re.sub(r"\s+", " ", html.unescape(" ".join(parca))).strip()
+    return re.sub(r"\s+([,.;:!?)])", r"\1", t_)
+
+def cip_yerlesimleri(doc):
+    """Sayfadaki her çip grubu (yan yana çipler bir grup): kimlikler, bağlı metin (önceki gruptan ya da birimin başından bu gruba),
+    birimin başlığı, birimin sınıfları. Birim: çipin en yakın atası olan metin bloğu (p · li · h1-h3 · dd · dt · td · th · m-bulgu …)."""
+    kok = agac(doc)
+    out, gorulen = [], set()
+    for d in kok.altlar():
+        if not (d.tag == "code" and "k" in d.sinif()) or id(d) in gorulen:
+            continue
+        host = d.u
+        while host.u is not None and not _birim_mi(host):
+            host = host.u
+        seq = []
+        def gez(x):
+            for c_ in x.c:
+                if isinstance(c_, str):
+                    seq.append(c_)
+                elif c_.tag == "code" and "k" in c_.sinif():
+                    seq.append(c_)
+                elif not (_atla(c_) or c_.tag == "details"):
+                    gez(c_)
+        gez(host)
+        gruplar, yazi, grup = [], [], None
+        for x in seq:
+            if isinstance(x, str):
+                yazi.append(x)
+                continue
+            gorulen.add(id(x))
+            if grup is not None and not "".join(yazi).strip():
+                grup[0].append(x.metin().strip())
+                yazi = []
+                continue
+            grup = ([x.metin().strip()], _duz(yazi))
+            gruplar.append(grup)
+            yazi = []
+        etiket = _etiket(host)
+        for kids, bagli in gruplar:
+            out.append({"kimlik": tuple(kids), "metin": bagli, "etiket": etiket, "sinif": host.sinif()})
+    return out
+
+def yerlesim_hatalari(doc, sayfa, tablo=None):
+    """(sayım, hatalar). Yerleşim tablosu · (kimlik, cümle türü) · ölçülmedi kuralı · künye · balonun adı ve sözü türünü taşıyor mu."""
+    tablo = YERLESIM if tablo is None else tablo
+    km_ = re.search(r"window\.RC_KIMLIK=(\{.*?\});\n", doc, re.S)
+    sz_ = re.search(r"window\.RC_SOZ=(\{.*?\});\n", doc, re.S)
+    ad_ = json.loads(km_.group(1)) if km_ else {}
+    soz_ = json.loads(sz_.group(1)) if sz_ else {}
+    satirlar = [(i, oz) for i, (s_, oz, _) in enumerate(tablo) if s_ == sayfa]
+    kullanilan = collections.Counter()
+    h, say, kimlikler = [], {"grup": 0, "cip": 0, "olculmedi": 0, "kunye": 0}, set()
+    for y in cip_yerlesimleri(doc):
+        say["grup"] += 1
+        say["cip"] += len(y["kimlik"])
+        kimlikler |= set(y["kimlik"])
+        iz_ = "%s %r" % (sayfa, y["metin"][-70:] or "(önünde metin yok)")
+        es = [i for i, oz in satirlar if katla(oz) in katla(y["metin"])]
+        if len(es) != 1:
+            h.append("yerleşim tablosunda %s: %s → %s" % ("yok" if not es else "belirsiz (%d satır)" % len(es), iz_, "+".join(y["kimlik"])))
+        else:
+            kullanilan[es[0]] += 1
+            if tuple(y["kimlik"]) != tuple(tablo[es[0]][2]):
+                h.append("yerleşim tablosuyla tutmuyor: %s → sayfada %s, tabloda %s" % (iz_, "+".join(y["kimlik"]), "+".join(tablo[es[0]][2]) or "çip yok"))
+        son = (cumleler(y["metin"]) or [""])[-1]
+        olculmedi = olculmedi_cumlesi(son)
+        say["olculmedi"] += olculmedi
+        kunye = KUNYE_SINIF in y["sinif"]
+        say["kunye"] += kunye
+        baglam = y["etiket"] + " · " + y["metin"]
+        for kid in y["kimlik"]:
+            if olculmedi and kid not in DURUSTLUK:
+                h.append("ölçülmedi cümlesinde dürüstlük dışı iz: %s → %s (izinli: %s ya da çip yok)" % (kid, iz_, " · ".join(DURUSTLUK)))
+            tur = IZ_TUR.get(kid)
+            if not tur:
+                h.append("türü tanımsız kimlik: %s (IZ_TUR'a kartın öğrettiği cümle türüyle yazılmalı)" % kid)
+            elif kunye:
+                if kid not in IZ_KUNYE:
+                    h.append("künyede künye dışı iz: %s → %s" % (kid, iz_))
+            elif not tr_icerir(baglam, tur[1]):
+                h.append("(kimlik, cümle türü) izin dışı: %s '%s' → %s" % (kid, tur[0], iz_))
+    for kid in sorted(kimlikler):
+        tur = IZ_TUR.get(kid)
+        if not tur:
+            continue
+        if not tr_icerir(ad_.get(kid, ""), tur[1]):
+            h.append("balonun adı türünü taşımıyor: %s '%s' → %r" % (kid, tur[0], ad_.get(kid)))
+        s_ = soz_.get(kid)
+        if s_ and not any(re.search(r"(?<![a-z])" + re.escape(e_.lower()), s_.lower()) for e_ in tur[2]):
+            h.append("balonun sözü türünü taşımıyor: %s '%s' → %r" % (kid, tur[0], s_[:70]))
+    olu = [tablo[i] for i, _ in satirlar if not kullanilan[i]]
+    if olu:
+        h.append("yerleşim tablosunda ölü satır (sayfada karşılığı yok): %s" % " | ".join("%s %r" % (s_, oz) for s_, oz, _ in olu[:3]))
+    fazla = [tablo[i] for i, _ in satirlar if kullanilan[i] > 1]
+    if fazla:
+        h.append("yerleşim tablosunda birden çok gruba uyan satır: %s" % " | ".join("%s %r" % (s_, oz) for s_, oz, _ in fazla[:3]))
+    return say, h
+
+# ——— balon stili (16. tur, canlı bakışta yakalandı) ——————————————————————————————————————————————————————————
+# Mektubun sekiz satırında ilk dokunuşun adı GÖRÜNMÜYORDU: ".m-satirlar b{color:var(--murekkep)}" balonun <b>'sine de iniyordu
+# (koyu balonda koyu yazı; tarayıcıda hesaplanan renk rgb(30,29,26), zemin rgb(28,27,24)). "Bugün ölçülen"in bulgu kutularında
+# ".m-bulgu b" balonun adını 26 px vurgu rengine çeviriyordu. Ortak balon kuralı (.k .k-balon b · i · u, ortak.css, salt okunur)
+# yalnız birkaç özelliği koyar; çip taşıyan kaptaki torun seçicinin (".kap b") geri kalan özellikleri balona sızar.
+# Kapı: sayfanın CSS'inde çip taşıyan bir kabın sınıfıyla başlayıp torun b · i · u · span'da biten kural, ortak balon kuralının
+# koymadığı bir özelliği koyuyorsa DUR (alt seçici ">" kullanılmalı).
+def balon_stil_hatalari(doc):
+    css = re.sub(r"/\*.*?\*/", "", " ".join(re.findall(r"<style\b[^>]*>(.*?)</style>", doc, re.S)), flags=re.S)
+    kurallar = re.findall(r"([^{}]+)\{([^{}]*)\}", css)
+    ozellik = lambda g_: {x.split(":")[0].strip() for x in g_.split(";") if ":" in x}
+    korunan = collections.defaultdict(set)
+    for sel, govde in kurallar:
+        for s_ in sel.split(","):
+            m_ = re.fullmatch(r"\s*\.k \.k-balon(?: (b|i|u))?\s*", s_)
+            if m_:
+                korunan[m_.group(1) or "span"] |= ozellik(govde)
+    cipli = set()
+    for d in agac(doc).altlar():
+        if d.tag == "code" and "k" in d.sinif():
+            n_ = d.u
+            while n_ is not None:
+                cipli |= n_.sinif()
+                n_ = n_.u
+    h = []
+    for sel, govde in kurallar:
+        for s_ in sel.split(","):
+            s_ = s_.strip()
+            m_ = re.fullmatch(r"(.*?[^>+~\s])\s+(b|i|u|span)", s_)
+            if not m_ or "k-balon" in s_:
+                continue
+            # torunun kabı: b · i · u'dan hemen önceki bileşik seçici (":not(…)" içi sayılmaz); sınıfsızsa geriye doğru ilk sınıflı olan
+            kap = set()
+            for bilesik in reversed(re.split(r"[\s>+~]+", m_.group(1).strip())):
+                kap = set(re.findall(r"\.([\w-]+)", re.sub(r":not\([^)]*\)", "", bilesik)))
+                if kap:
+                    break
+            if not (kap & cipli):
+                continue
+            sizan = sorted(ozellik(govde) - korunan[m_.group(2)])
+            if sizan:
+                h.append("balon stili sızıyor: '%s' %s (çip taşıyan kapta torun seçici; alt seçici '>' kullanılmalı)" % (s_, sizan))
+    return h
+
+# Yerleşim tablosu (16. tur): (sayfa, bağlı cümleden bir parça, kimlikler sırasıyla). Parça katlanmış metinde aranır; sayfada tek
+# gruba uymalı. Satır eklemek bir karardır: kimliğin türü (IZ_TUR) o cümleyi açıklıyor mu, ad ve söz o cümleyle çelişiyor mu.
+# Parçada saat ve basım anı yok (her basımda değişir); kayıttan gelen sayı ancak tek ayırt edici yer oysa.
+YERLESIM = [
+    # Durum (index)
+    ("index", "Ölçüm aynı akşam tekrarlandı", ("oAsDFGO7", "BitpU5y9")),
+    ("index", "kalemden oluşur ve yazılı onayınızla başlar", ("UXM1QkBn",)),
+    ("index", "görünmek; sektör kullanıyorsa", ("waxH48FI",)),                    # ölçüt cümlesi; "Grok ölçülemedi" cümlesi çipsiz
+    ("index", "ölçülemeyen şey", ("UlyZHxIs", "XJUqWH34")),
+    ("index", "Aşağıdaki her sayı bir kayıttan basıldı", ("XJUqWH34", "DruFs8PM")),
+    ("index", "sayfası tek tek ölçüldü", ("IcFneFCE", "DruFs8PM")),
+    ("index", "makinenin okuduğu etiket katmanı", ("biCkn4qo", "tgbi10vb")),      # B-2: nbjnnQSi kalktı
+    ("index", "Ardından aynı sorular yeniden sorulur", ("UXM1QkBn",)),             # biCkn4qo kalktı (tarih verilmez)
+    ("index", "Bu üç cümle", ("XJUqWH34", "IcFneFCE")),
+    ("index", "Küçük koda dokununca", ("SJ9l98kf", "LjQsq9C8")),                   # künye
+    # Bugün ölçülen (musteri-ozet)
+    ("musteri-ozet", "Ölçülen üç motorun hiçbirinin cevabında", ("BitpU5y9", "tgbi10vb")),
+    ("musteri-ozet", "Claude sütunu iki ayrı ölçümün", ("BitpU5y9", "XJUqWH34")),
+    ("musteri-ozet", "alıntılanacak kadar net", ("tgbi10vb", "biCkn4qo")),
+    ("musteri-ozet", "harita ve işletme kayıtlarından", ("kETG9fgX",)),
+    ("musteri-ozet", "önce kaynak okur, sonra seçip alıntılar", ("tgbi10vb", "biCkn4qo")),
+    ("musteri-ozet", "Rakip listesi", ("XJUqWH34",)),
+    ("musteri-ozet", "aramasız yazılan cevabın listesi sayılmaz", ("BitpU5y9",)),
+    ("musteri-ozet", "bunu kim yapıyor", ("zwJyUuIr",)),
+    ("musteri-ozet", "diyen yapısal veri", ("biCkn4qo",)),                         # B-2: nbjnnQSi yerine sayfa yapısı
+    ("musteri-ozet", "asıl adresim bu", ("scUvUjUp",)),
+    ("musteri-ozet", "sekme başlığı aynı tek kelime", ("TBhS34km",)),
+    ("musteri-ozet", "ayrı ana başlık var", ("biCkn4qo",)),                        # B-4: ad ve söz sayfa yapısından
+    ("musteri-ozet", "Koda dokununca", ("SJ9l98kf", "LjQsq9C8")),
+    # Sonraki adımlar (next-steps)
+    ("next-steps", "Her basamak bir öncekinin kanıtıyla kazanılır", ("UXM1QkBn",)),
+    ("next-steps", "Ölçüm tablosu", ("BitpU5y9", "DruFs8PM")),
+    ("next-steps", "Tek adres", ("scUvUjUp",)),                                   # B-2: nbjnnQSi kalktı
+    ("next-steps", "kurumsal sayfaya kendi başlığı ve açıklaması", ("TBhS34km",)),
+    ("next-steps", "Başlık düzeni", ("biCkn4qo",)),                               # B-4
+    ("next-steps", "Paylaşım görseli", ("TBhS34km",)),
+    ("next-steps", "kendi adresi, kendi başlığı ve sorunun birebir dili", ("biCkn4qo", "zwJyUuIr")),
+    ("next-steps", "açılır soru-cevap bölümü", ("nbjnnQSi",)),                     # B-2: sözün tek karşılığı
+    ("next-steps", "Makinenin okuduğu etiket katmanı", ("biCkn4qo",)),             # B-2: nbjnnQSi yerine sayfa yapısı
+    ("next-steps", "site sahibi panellerine kayıt", ("TD5WeDXC", "mKtyYa7N")),
+    ("next-steps", "öncesi ve sonrası tablosu. Bugünkü taban", ("BitpU5y9", "XJUqWH34")),
+    ("next-steps", "karar görüşmesi", ("waxH48FI", "yyEb2XrU")),
+    ("next-steps", "Kalemler bu sırayla", ("TBhS34km", "y4NFj4Nv")),
+    ("next-steps", "harita profili", ("kETG9fgX",)),                              # not cümlesinden harita kalemine
+    ("next-steps", "Bu adım bugün satılmaz", ("UXM1QkBn", "XJUqWH34")),
+    ("next-steps", "aynı gün gelen özette yazılı olur", ("y4NFj4Nv", "waxH48FI")),
+    ("next-steps", "Yazılı olmayan şey varsayılır", ("y4NFj4Nv",)),
+    ("next-steps", "Verilen şey yeniden ölçümdür", ("BitpU5y9",)),                 # biCkn4qo kalktı (kartın "48 hours" anekdotu)
+    ("next-steps", "Koda dokununca", ("SJ9l98kf", "LjQsq9C8")),
+    # Görüşme özeti (e-posta)
+    ("e-posta", "cevabım evetti", ("waxH48FI",)),
+    ("e-posta", "Supervise yapay zekâ cevabında sayılmıyor", ("BitpU5y9", "XJUqWH34")),
+    ("e-posta", "cevap için yaptığı aramalarda dönen", ("tgbi10vb",)),
+    ("e-posta", "Para karşılığı ölçülmedi", ("XJUqWH34",)),                        # ölçülmedi cümlesi: yalnız dürüstlük izi
+    ("e-posta", "Tarih verilmez", ("oAsDFGO7",)),
+    ("e-posta", "sektör Grok kullanıyorsa orada da", ("waxH48FI",)),               # B-3: yyEb2XrU yerine ölçütün izi
+    ("e-posta", "motor da ölçüldü", ("BitpU5y9",)),                               # "Grok ölçülemedi" cümlesi çipsiz
+    ("e-posta", "Ürettiği şey: yeni sayfalar", ("UXM1QkBn", "TBhS34km")),
+    ("e-posta", "Pilotun süresi", ("y4NFj4Nv", "UXM1QkBn")),
+    ("e-posta", "Henüz bir randevu yok", ("yyEb2XrU", "UXM1QkBn")),
+    ("e-posta", "ölçülemeyen şey", ("UlyZHxIs", "XJUqWH34")),
+    ("e-posta", "Yeniden anlatılırken araç unutulur", ("waxH48FI",)),
+    ("e-posta", "Bu özet tek başına okunmak için değil", ("yyEb2XrU",)),
+    ("e-posta", "Mektubu Recla'nın robotları kayıtlardan yazdı", ("SJ9l98kf", "XJUqWH34")),
+    ("e-posta", "İlk teşhis: sitenizin", ("BitpU5y9",)),
+    ("e-posta", "Yeniden ölçüm: aynı", ("BitpU5y9", "XJUqWH34")),
+    ("e-posta", "Kapsam yazıldı", ("y4NFj4Nv",)),
+    ("e-posta", "Perplexity: aynı", ("BitpU5y9",)),
+    ("e-posta", "Bağımsız çürütme", ("ormd8kWA", "XJUqWH34")),
+    ("e-posta", "Telefon görüşmesi kayda geçti", ("waxH48FI",)),
+    ("e-posta", "ChatGPT: aynı", ("BitpU5y9", "tgbi10vb")),
+    ("e-posta", "Bu özet kayıtlardan yazıldı", ("waxH48FI", "ormd8kWA")),
+    ("e-posta", "Site robotu bu sayfayı bastı", ("XJUqWH34", "SJ9l98kf")),
+    ("e-posta", "Küçük koda dokununca", ("SJ9l98kf", "LjQsq9C8")),
+    # Çalışan robotlar (working-robots)
+    ("working-robots", "ayıklanmış kayıt güven vermez", ("SJ9l98kf", "DruFs8PM")),
+    ("working-robots", "Site robotu bu", ("XJUqWH34",)),
+    ("working-robots", "Telefon görüşmesinin özeti yazıldı", ("waxH48FI",)),
+    ("working-robots", "Grok:", ("XJUqWH34",)),                                   # B-1: ölçülmedi satırı
+    ("working-robots", "Gemini:", ("XJUqWH34",)),                                 # B-1
+    ("working-robots", "yeni sohbette soruldu", ("BitpU5y9", "tgbi10vb")),
+    ("working-robots", "Bağımsız çürütme", ("ormd8kWA", "XJUqWH34")),
+    ("working-robots", "Claude ölçümü yan yana kondu", ("XJUqWH34",)),
+    ("working-robots", "ChatGPT ilk deneme", ("XJUqWH34",)),                      # B-1
+    ("working-robots", "Site ikinci kez ölçüldü", ("scUvUjUp", "TBhS34km")),
+    ("working-robots", "Google yapay zekâ özeti denendi", ("XJUqWH34",)),          # B-1
+    ("working-robots", "Perplexity:", ("BitpU5y9",)),
+    ("working-robots", "Kapsam yazıldı", ("y4NFj4Nv", "UXM1QkBn")),
+    ("working-robots", "Yeniden ölçüm: aynı", ("BitpU5y9",)),
+    ("working-robots", "Sapma kaydı", ("XJUqWH34",)),
+    ("working-robots", "İlk teşhis:", ("BitpU5y9",)),                             # B-2: nbjnnQSi kalktı
+    ("working-robots", "Robot çalışırken satırın kendiliğinden akması", ("IcFneFCE",)),
+    ("working-robots", "Satırlar işi ve sonucu anlatır", ("oAsDFGO7",)),
+    ("working-robots", "Teşhis belgesindeki", ("ormd8kWA", "XJUqWH34")),
+    ("working-robots", "Koda dokununca", ("SJ9l98kf", "LjQsq9C8")),
+]
+
 # ——— önizleme kapıları: og/twitter metinleri + kart (öz-denetim 9. tur) ————————————————————————————
 # Görünen metin kapısı <head>'i görmüyordu: önizleme kartı dokuz tur denetimsiz kaldı. Aynı kurallar burada, artı iki:
 # "sen" hitabı yok (portalın dili "siz") ve "ders" sözcüğü yok (standart ad "kaynak izi"). Katlanmış metinde, sözcük başında (CLAUDE.md §1-2).
@@ -3014,7 +3388,30 @@ def kapi_hepsi(sayfalar, N, v, ad_):
     iz_kapisi(sayfalar)
     kart_kapisi(v["og"]["kart"], N, v, sayfalar["e-posta"])
 
+def sitemapte_yol(slug, xml):
+    """sitemap.xml'de bu sayfaların yolu (/<slug> ya da /<slug>/…) var mı. 16. tur basımında yakalandı: eski kapı "/supervise"
+    alt dizgesini arıyordu, main'in eklediği /vaka/supervise-geo adresi (başka sayfa, index,follow) basımı yazdıktan SONRA durduruyordu."""
+    return re.search(r"<loc>\s*[a-z]+://[^/<\s]+/%s(?:/[^<]*)?\s*</loc>" % re.escape(slug), xml) is not None
+
+def baglanti_veriyor(slug, doc):
+    """Sayfada bu sayfalara (/<slug> ya da /<slug>/…) bağlantı var mı; /<slug>-geo gibi başka yol sayılmaz."""
+    return re.search(r'href="/%s(?:[/"?#])' % re.escape(slug), doc) is not None
+
+SITEMAP_KULLIYAT = ([
+    "<loc>https://recla.app/supervise</loc>", "<loc>https://recla.app/supervise/e-posta</loc>", "<loc> https://recla.app/supervise/ </loc>",
+], [
+    "<loc>https://recla.app/vaka/supervise-geo</loc>", "<loc>https://recla.app/supervise-geo</loc>", "<loc>https://recla.app/</loc>",
+])
+
 def yaz(slug, sayfalar, og):
+    # Bağlantı kapıları YAZMADAN önce (16. tur: eski sıra sayfaları yazıp sonra duruyordu; kalan kapı = hiçbir dosya yazılmaz)
+    # sitemap ve diğer sayfalar: bu sayfalara bağlantı OLMAMALI (yalnız e-postayla paylaşılır)
+    sm = HEDEF / "sitemap.xml"
+    if sm.is_file() and sitemapte_yol(slug, sm.read_text(encoding="utf-8")):
+        raise KapiKaldi("sitemap.xml /%s içeriyor; bu sayfalar sitemap'e girmez" % slug)
+    for h in HEDEF.glob("*.html"):
+        if baglanti_veriyor(slug, h.read_text(encoding="utf-8", errors="ignore")):
+            raise KapiKaldi("%s bu sayfalara bağlantı veriyor; bağlantı verilmez" % h.name)
     hedef = HEDEF / slug
     hedef.mkdir(parents=True, exist_ok=True)
     # Önce görsel: basılamazsa sayfalar da yazılmaz (sayfa, var olmayan bir kartı göstermez)
@@ -3024,13 +3421,6 @@ def yaz(slug, sayfalar, og):
         p = hedef / ("%s.html" % a)
         p.write_text(doc, encoding="utf-8")
         out.append((str(p.relative_to(HEDEF)), len(doc.encode("utf-8"))))
-    # sitemap ve diğer sayfalar: bu sayfalara bağlantı OLMAMALI (yalnız e-postayla paylaşılır)
-    sm = HEDEF / "sitemap.xml"
-    if sm.is_file() and ("/%s" % slug) in sm.read_text(encoding="utf-8"):
-        raise KapiKaldi("sitemap.xml /%s içeriyor; bu sayfalar sitemap'e girmez" % slug)
-    for h in HEDEF.glob("*.html"):
-        if ('href="/%s' % slug) in h.read_text(encoding="utf-8", errors="ignore"):
-            raise KapiKaldi("%s bu sayfalara bağlantı veriyor; bağlantı verilmez" % h.name)
     return out
 
 def sina(slug):
@@ -3371,6 +3761,108 @@ def sina(slug):
             else:
                 print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:200]))
     ekstra += len(k13_kirmizi)
+    # 16. tur (KÖK) yerleşim kapısı: B-1…B-4'ün ESKİ hâli bugünkü basıma geri konur → kapı DURMALI, doğru sebeple. Tablo da eski hâle
+    # izin verecek biçimde değiştirilir → kural (ölçülmedi · tür · ad · söz) yine DURDURMALI; o kırmızılarda sebep tablo olmamalı.
+    wr, ep = sy["working-robots"], sy["e-posta"]
+    b1_kalip = re.compile(r'(<span class="is">[^<]*?(?<![a-zçğıöşü])[Öö]lçülmedi[^<]*</span>(?:<span class="m-olcu">[^<]*</span>)?<span class="m-kler">)'
+                          r'<code class="k">XJUqWH34</code>(</span>)')
+    b1_eski, b1_n = b1_kalip.subn(r'\1<code class="k">BitpU5y9</code>\2', wr)
+    if b1_n != 4:
+        raise SystemExit("sınama: working-robots'ta 4 ölçülmedi satırı bulunmalıydı, %d bulundu (B-1 kırmızısı geçersiz)" % b1_n)
+    b1_satir = ("Grok:", "Gemini:", "ChatGPT ilk deneme", "Google yapay zekâ özeti denendi")
+    ogr = '<code class="k">biCkn4qo</code> <code class="k">tgbi10vb</code>'
+    if ix.count(ogr) != 1:
+        raise SystemExit("sınama: index 'Öğrenilen' çipleri bulunamadı (B-2 kırmızısı geçersiz)")
+    b2_eski = ix.replace(ogr, ogr + ' <code class="k">nbjnnQSi</code>', 1)
+    m5 = re.search(r'(<b>"Oldu" ölçütünüz</b><p>)(.*?)(</p>)', ep, re.S)
+    if not m5 or m5.group(2).count('<code class="k">') != 2:
+        raise SystemExit("sınama: e-posta 5. satırı ve iki iç çipi bulunamadı (B-3 kırmızısı geçersiz)")
+    b3_eski = ep.replace(m5.group(0), m5.group(1) + re.sub(r'\s*<code class="k">[^<]*</code>', "", m5.group(2)).strip()
+                         + ' <code class="k">yyEb2XrU</code> <code class="k">BitpU5y9</code>' + m5.group(3), 1)
+    def tablo_ile(yeni, f):
+        """Yerleşim tablosunu geçici olarak eski hâle izin verecek biçimde değiştirip f'i koşar."""
+        global YERLESIM
+        asil_ = YERLESIM
+        YERLESIM = yeni
+        try:
+            return f()
+        finally:
+            YERLESIM = asil_
+    tablo_b1 = [(s_, oz, ("BitpU5y9",) if s_ == "working-robots" and oz in b1_satir else kk) for s_, oz, kk in YERLESIM]
+    tablo_b2 = [(s_, oz, kk + ("nbjnnQSi",) if (s_, oz) == ("index", "makinenin okuduğu etiket katmanı") else kk) for s_, oz, kk in YERLESIM]
+    tablo_b3 = [x for x in YERLESIM if x[:2] not in (("e-posta", "sektör Grok kullanıyorsa orada da"), ("e-posta", "motor da ölçüldü"))] \
+               + [("e-posta", "henüz seçilmiyorsunuz", ("yyEb2XrU", "BitpU5y9"))]
+    def tur_kirmizi(kid):
+        asil_ = IZ_TUR.pop(kid)
+        try:
+            kapilar(temel, "index", N, v, ad_)
+        finally:
+            IZ_TUR[kid] = asil_
+    b4_ad = "GEO: aramanın ChatGPT, Gemini, Perplexity'ye kaydığı yer · Strategic Marketing"
+    y16_kirmizi = [
+        # (ad, sınama, kapının vermesi gereken gerekçe, kırmızıda GEÇMEMESİ gereken gerekçe: kural tablodan bağımsız durmalı)
+        ("B-1 eski hâli: ölçülmedi satırlarında BitpU5y9", lambda: kapilar(b1_eski, "working-robots", N, v, ad_),
+         "ölçülmedi cümlesinde dürüstlük dışı iz: BitpU5y9", None),
+        ("B-1 eski hâli + tablo izin veriyor", lambda: tablo_ile(tablo_b1, lambda: kapilar(b1_eski, "working-robots", N, v, ad_)),
+         "ölçülmedi cümlesinde dürüstlük dışı iz: BitpU5y9", "yerleşim tablosu"),
+        ("B-2 eski hâli: etiket cümlesinde nbjnnQSi", lambda: kapilar(b2_eski, "index", N, v, ad_), "(kimlik, cümle türü) izin dışı: nbjnnQSi", None),
+        ("B-2 eski hâli + tablo izin veriyor", lambda: tablo_ile(tablo_b2, lambda: kapilar(b2_eski, "index", N, v, ad_)),
+         "(kimlik, cümle türü) izin dışı: nbjnnQSi", "yerleşim tablosu"),
+        ("B-3 eski hâli: ölçüt satırında yyEb2XrU", lambda: kapilar(b3_eski, "e-posta", N, v, ad_), "(kimlik, cümle türü) izin dışı: yyEb2XrU", None),
+        ("B-3 eski hâli + tablo izin veriyor", lambda: tablo_ile(tablo_b3, lambda: kapilar(b3_eski, "e-posta", N, v, ad_)),
+         "ölçülmedi cümlesinde dürüstlük dışı iz: yyEb2XrU", "yerleşim tablosu"),
+        ("B-4 eski hâli: biCkn4qo adı", lambda: kapilar(balon_boz("RC_KIMLIK", "biCkn4qo", b4_ad), "index", N, v, ad_),
+         "balonun adı türünü taşımıyor: biCkn4qo", "yerleşim tablosu"),
+        ("B-4 eski hâli: biCkn4qo sözü", lambda: kapilar(balon_boz("RC_SOZ", "biCkn4qo", "What does the platform want?"), "index", N, v, ad_),
+         "balonun sözü türünü taşımıyor: biCkn4qo", "yerleşim tablosu"),
+        ("tabloda olmayan yerleşim", lambda: kapilar(temel.replace("</h1>", ' <code class="k">BitpU5y9</code></h1>', 1), "index", N, v, ad_),
+         "yerleşim tablosunda yok", None),
+        ("tabloda ölü satır", lambda: tablo_ile(YERLESIM + [("index", "bu parça sayfada yok", ("XJUqWH34",))], lambda: kapilar(temel, "index", N, v, ad_)),
+         "ölü satır", None),
+        ("türü tanımsız kimlik", lambda: tur_kirmizi("oAsDFGO7"), "türü tanımsız kimlik: oAsDFGO7", None),
+        # canlı bakış: eski ".m-satirlar b" balonun adını koyu zeminde koyu yapıyordu; ".m-bulgu b" 26 px yapıyordu
+        ("mektup satırında balon adı görünmez (eski .m-satirlar b)", lambda: kapilar(ep.replace(".m-satirlar li > div > b{", ".m-satirlar b{", 1), "e-posta", N, v, ad_),
+         "balon stili sızıyor: '.m-satirlar b'", None),
+        ("bulgu kutusunda balon adı 26 px (eski .m-bulgu b)", lambda: kapilar(oz_.replace(".m-bulgu > b{", ".m-bulgu b{", 1), "musteri-ozet", N, v, ad_),
+         "balon stili sızıyor: '.m-bulgu b'", None),
+    ]
+    for ad_k, f, gerekce, yasak in y16_kirmizi:
+        try:
+            f()
+            print("  KAÇIRDI: %s" % ad_k)
+        except KapiKaldi as hata:
+            if gerekce in str(hata) and not (yasak and yasak in str(hata)):
+                durdu += 1
+            else:
+                print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:300]))
+    ekstra += len(y16_kirmizi)
+    # yeşil: düzeltilmiş basımda yerleşim kapısı beş sayfada da temiz (kapi_hepsi yukarıda geçti; sayım buradan)
+    yer = {a_: yerlesim_hatalari(d_, a_) for a_, d_ in sayfalar.items()}
+    if any(h_ for _, h_ in yer.values()):
+        raise SystemExit("sınama: yeşil basımda yerleşim hatası: %s" % [h_ for _, h_ in yer.values() if h_][0][:3])
+    ti_hata = ([("pozitif", x, g_) for x, g_ in TR_ICERIR_KULLIYAT[0] if not tr_icerir(x, g_)]
+               + [("negatif", x, g_) for x, g_ in TR_ICERIR_KULLIYAT[1] if tr_icerir(x, g_)])
+    ol_hata = ([("pozitif", x) for x in OLCULMEDI_KULLIYAT[0] if not olculmedi_cumlesi(x)]
+               + [("negatif", x) for x in OLCULMEDI_KULLIYAT[1] if olculmedi_cumlesi(x)])
+    for x in ti_hata + ol_hata:
+        print("  YERLEŞİM KÜLLİYATI ŞAŞTI: %r" % (x,))
+    print("yerleşim: %d grup · %d çip · tablo %d satır · ölçülmedi cümlesi %d (izi yalnız dürüstlük) · künye %d · tür %d kimlik · "
+          "kırmızı %d (B-1…B-4 eski hâli %d) · külliyat gövde %d/%d · ölçülmedi %d/%d · şaşan %d"
+          % (sum(s_["grup"] for s_, _ in yer.values()), sum(s_["cip"] for s_, _ in yer.values()), len(YERLESIM),
+             sum(s_["olculmedi"] for s_, _ in yer.values()), sum(s_["kunye"] for s_, _ in yer.values()), len(IZ_TUR),
+             len(y16_kirmizi), sum(1 for a_ in y16_kirmizi if a_[0].startswith("B-")),
+             len(TR_ICERIR_KULLIYAT[0]), len(TR_ICERIR_KULLIYAT[1]), len(OLCULMEDI_KULLIYAT[0]), len(OLCULMEDI_KULLIYAT[1]), len(ti_hata) + len(ol_hata)))
+    if ti_hata or ol_hata:
+        raise SystemExit(1)
+    sm_hata = ([("pozitif", x) for x in SITEMAP_KULLIYAT[0] if not sitemapte_yol(slug, x.replace("supervise", slug))]
+               + [("negatif", x) for x in SITEMAP_KULLIYAT[1] if sitemapte_yol(slug, x.replace("supervise", slug))])
+    bg_hata = [x for x in ('<a href="/%s">' % slug, '<a href="/%s/e-posta">' % slug) if not baglanti_veriyor(slug, x)] \
+              + [x for x in ('<a href="/vaka/%s-geo">' % slug, '<a href="/%s-geo">' % slug) if baglanti_veriyor(slug, x)]
+    for x in sm_hata + bg_hata:
+        print("  SITEMAP/BAĞLANTI KÜLLİYATI ŞAŞTI: %r" % (x,))
+    print("sitemap/bağlantı kapısı: külliyat %d/%d · şaşan %d" % (len(SITEMAP_KULLIYAT[0]) + 2, len(SITEMAP_KULLIYAT[1]) + 2, len(sm_hata) + len(bg_hata)))
+    if sm_hata or bg_hata:
+        raise SystemExit(1)
     # Sözlük kırmızıları UÇTAN UCA: sözlüğün bozulmuş kopyasıyla üreticinin kendisi ayrı süreçte, gerçek basım yolunda koşar
     # (RECLA_NOTR_AD · RECLA_HEDEF geçici). DURMALI, doğru sebeple durmalı ve hedefe yazılan dosya 0 olmalı.
     def json_kirmizi(bozma):
