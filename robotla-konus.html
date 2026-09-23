@@ -55,7 +55,8 @@ p{margin:0}
 .yz{display:flex;gap:10px;align-items:baseline;font-size:15.5px;line-height:1.5;margin:0 0 12px}
 .sahne{background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:22px;display:grid;gap:14px;justify-items:start}
 .pill.buyuk{font-size:17px;padding:18px 26px;min-height:56px;width:100%;max-width:420px}
-.sahne[data-durum="konusuyor"] .pill.buyuk,.sahne[data-durum="baglaniyor"] .pill.buyuk,.sahne[data-durum="izin"] .pill.buyuk{background:var(--pill);color:var(--pill-yazi)}
+/* Durum rengi iki şemada da görünür: seçici koyu şema kuralından (0,5,0) güçlü (0,5,2). Öz-denetim 5. tur ölçtü. */
+html .sahne[data-durum="konusuyor"] button.pill.vurgu.buyuk,html .sahne[data-durum="baglaniyor"] button.pill.vurgu.buyuk,html .sahne[data-durum="izin"] button.pill.vurgu.buyuk{background:var(--pill);color:var(--pill-yazi)}
 .pill:disabled{cursor:default}
 /* Tek CTA karşıtlığı ≥ 4,5:1 (öz-denetim 4. tur ölçtü: ortak .pill.vurgu açıkta 4,22 · koyuda 2,96). Yeni renk yok:
    açıkta --vurgu-metin zemin + beyaz, koyuda --vurgu zemin + --zemin yazı. ortak.css DEĞİŞMEDİ. */

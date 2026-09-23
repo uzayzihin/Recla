@@ -160,7 +160,8 @@ OZEL_CSS = """
 .yz{display:flex;gap:10px;align-items:baseline;font-size:15.5px;line-height:1.5;margin:0 0 12px}
 .sahne{background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:22px;display:grid;gap:14px;justify-items:start}
 .pill.buyuk{font-size:17px;padding:18px 26px;min-height:56px;width:100%;max-width:420px}
-.sahne[data-durum="konusuyor"] .pill.buyuk,.sahne[data-durum="baglaniyor"] .pill.buyuk,.sahne[data-durum="izin"] .pill.buyuk{background:var(--pill);color:var(--pill-yazi)}
+/* Durum rengi iki şemada da görünür: seçici koyu şema kuralından (0,5,0) güçlü (0,5,2). Öz-denetim 5. tur ölçtü. */
+html .sahne[data-durum="konusuyor"] button.pill.vurgu.buyuk,html .sahne[data-durum="baglaniyor"] button.pill.vurgu.buyuk,html .sahne[data-durum="izin"] button.pill.vurgu.buyuk{background:var(--pill);color:var(--pill-yazi)}
 .pill:disabled{cursor:default}
 /* Tek CTA karşıtlığı ≥ 4,5:1 (öz-denetim 4. tur ölçtü: ortak .pill.vurgu açıkta 4,22 · koyuda 2,96). Yeni renk yok:
    açıkta --vurgu-metin zemin + beyaz, koyuda --vurgu zemin + --zemin yazı. ortak.css DEĞİŞMEDİ. */
@@ -356,6 +357,8 @@ document.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click',
 
 def _renk(h):
     h = h.strip().lstrip("#")
+    if len(h) == 3:
+        h = "".join(x * 2 for x in h)
     return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
 
 
@@ -369,14 +372,24 @@ def karsitlik(a, b):
     return (la + 0.05) / (lb + 0.05)
 
 
-def cta_karsitlik_kotu():
-    """Düğmenin iki şemadaki karşıtlığı (WCAG oranı), renkler ortak.css değişkenlerinden OKUNUR."""
+def cta_karsitlik_kotu(stil):
+    """Düğmenin iki şemadaki karşıtlığı (WCAG oranı). Renkler BASILAN kuraldan okunur, değişkenler ortak.css'ten çözülür."""
     css = (BASE / "ortak.css").read_text(encoding="utf-8")
     acik = dict(re.findall(r"--([\w-]+):(#[0-9A-Fa-f]{6})", css.split("@media (prefers-color-scheme: dark)")[0]))
     koyu = dict(re.findall(r"--([\w-]+):(#[0-9A-Fa-f]{6})", css.split(":root[data-theme=\"dark\"]")[1].split("}")[0]))
-    oranlar = [karsitlik(acik["vurgu-metin"], "#FFFFFF"), karsitlik(koyu["vurgu"], koyu["zemin"])]
-    return len([o for o in oranlar if o < 4.5])
 
+    def coz(deger, tablo):
+        deger = deger.strip()
+        m = re.match(r"var\(--([\w-]+)\)", deger)
+        return tablo.get(m.group(1)) if m else deger
+
+    kural_acik = re.findall(r"(?<![\w)\]]\s)\.pill\.vurgu\.buyuk\{background:([^;]+);color:([^}]+)\}", stil)
+    kural_koyu = re.findall(r":root\[data-theme=\"dark\"\] \.pill\.vurgu\.buyuk\{background:([^;]+);color:([^}]+)\}", stil)
+    if not kural_acik or not kural_koyu:
+        return 2
+    oranlar = [karsitlik(coz(kural_acik[-1][0], acik), coz(kural_acik[-1][1], acik)),
+               karsitlik(coz(kural_koyu[-1][0], koyu), coz(kural_koyu[-1][1], koyu))]
+    return len([o for o in oranlar if o < 4.5])
 
 # ── kapılar ──────────────────────────────────────────────────────────────────
 def katla(t):
@@ -421,8 +434,14 @@ def kapilar(html):
     # Her hata dalında /randevu çıkışı (öz-denetim 2. tur): bayrağı 0 olan dal sayısı 0 olmalı.
     sonuc["çıkışsız hata dalı"] = len(re.findall(r"\[M\.h_\w+, 0\]", html))
     # Kaynak izi çipi dokunma hedefi ≥ 44 px (YctmS3iZ: "tiny touch targets (<44px)"), öz-denetim 3. tur.
-    sonuc["CTA karşıtlığı 4,5 altı şema"] = cta_karsitlik_kotu()
-    sonuc["44 px altı kaynak izi çipi"] = 0 if re.search(r"\.iz li \.k\{[^}]*min-height:44px", html) else 1
+    stil = "".join(re.findall(r"<style>(.*?)</style>", html, re.S))
+    sonuc["CTA karşıtlığı 4,5 altı şema"] = cta_karsitlik_kotu(stil)
+    # Basılan stilin SON kuralı okunur (sonra yazılan kural öncekini ezer).
+    cip = re.findall(r"\.iz li \.k\{([^}]*)\}", stil)
+    sonuc["44 px altı kaynak izi çipi"] = 0 if cip and "min-height:44px" in cip[-1] else 1
+    bag = re.findall(r"\.durum a,\.mikrofon a,\.kayit a\{([^}]*)\}", stil)
+    sonuc["44 px altı metin içi bağ kuralı"] = 0 if bag and re.search(r"padding-block:(1[4-9]|[2-9]\d)px", bag[-1]) else 1
+    sonuc["koyu şemada durum rengi ezilen düğme"] = 0 if 'html .sahne[data-durum="izin"] button.pill.vurgu.buyuk' in stil else 1
     # Sayı tek kaynak (magician satır 4): sayfadaki "üç dakika" = n8n vapi-web akışının süre tavanı.
     # Akış JSON'u depoda; Code düğümündeki AYAR.WEB_SURE_SN okunur, elle yazılmış ikinci bir sayı yok.
     akis = DEPO / "n8n-workflows" / "vapi-web.json"
