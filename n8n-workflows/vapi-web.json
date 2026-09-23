@@ -1,12 +1,12 @@
 {
   "name": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan → Vapi call/web)",
-  "description": "Tarayıcıdan robotla konuşma: günlük tavan + tek görüşme + süre tavanı; Vapi özel anahtarı n8n'de. Üretici Robotlar/satis/skills/sesli-ajan/akislar.py.",
+  "description": "Tarayıcıdan robotla konuşma: Supabase events defterinden (işlem kilidi) günlük + IP tavanı, süre tavanı; Vapi özel anahtarı n8n'de. Üretici Robotlar/satis/skills/sesli-ajan/akislar.py.",
   "nodes": [
     {
       "parameters": {
-        "content": "## vapi-web · nasıl doğrulanır\n\nZincir: `recla.app/robotla-konus` → `/api/robotla-konus/call/web` (Vercel, aynı origin) → **bu akış** → Vapi `POST /call/web` → tarayıcı yalnız `webCallUrl` alır.\nÜretici: `Robotlar/satis/skills/sesli-ajan/akislar.py`.\n\n**Sert tavan** (`a0GjG6td`): görüşme ≤ 180 sn · IP özeti başına günde 2 · toplam günde 30 · aynı anda tek görüşme (kilit 185 sn). Sayaçlar static data'da.\n**Kill switch:** bu akışı pasife al → sayfa \"şu an kapalı\" der, Vapi'ye tek istek gitmez (`Robotlar/motor/n8n.sh pasife vapi-web --uygula`).\nCredential: webhook Header Auth \"Recla Teşhis Webhook Header Auth\" (Vercel `TESHIS_WEBHOOK_SECRET`, yeni env YOK) · JWT \"Recla Vapi JWT\" (HS256, özel anahtar). Vapi `/call/web` özel anahtarı REDDEDİYOR (401, ölçüldü); n8n 60 sn ömürlü, tek asistan + tek köken (https://recla.app) kısıtlı public jeton imzalar, görüşmeyi KENDİSİ açar. Tarayıcıya ne anahtar ne jeton gider; yalnız webCallUrl.",
-        "height": 360,
-        "width": 520
+        "content": "## vapi-web · nasıl doğrulanır\n\nZincir: `recla.app/robotla-konus` → `/api/robotla-konus/call/web` (Vercel, aynı origin) → **bu akış** → Vapi `POST /call/web` → tarayıcı yalnız `webCallUrl` alır.\nÜretici: `Robotlar/satis/skills/sesli-ajan/akislar.py`.\n\n**Sert tavan** (`a0GjG6td`): görüşme ≤ 180 sn · IP özeti başına günde 2 · toplam günde 30. Aynı anda görüşme sınırı Vapi hesabınınki (ölçülen 4; dolunca Vapi 400 \"Over Concurrency Limit.\" → 429 mesgul, görüşme bitince hemen boşalır).\n**Defter Supabase `events`** (static data YOK): \"Defter: yer ayır\" işlem kilidi altında sayar ve 'robotla.acilis' yazar; eşzamanlı istek tavanı aşamaz. Vapi açamazsa 'robotla.bosa' ile yer geri verilir. Say: `select payload->>'kanal', count(*) from events where type='robotla.acilis' and created_at >= <gün başı> group by 1;`\n**Kill switch:** `vapi_araci.py kapat --uygula` → bu akış pasif (sayfa \"şu an açılamadı\" der, Vapi'ye tek istek gitmez) + süren görüşmeler controlUrl ile biter. Geri: `vapi_araci.py ac --uygula`.\nCredential: webhook Header Auth \"Recla Teşhis Webhook Header Auth\" (Vercel `TESHIS_WEBHOOK_SECRET`, yeni env YOK) · \"Recla Supabase Postgres\" (defter) · JWT \"Recla Vapi JWT\" (HS256, özel anahtar). Vapi `/call/web` özel anahtarı REDDEDİYOR (401, ölçüldü); n8n 60 sn ömürlü, tek asistan + tek köken (https://recla.app) kısıtlı public jeton imzalar, görüşmeyi KENDİSİ açar. Tarayıcıya ne anahtar ne jeton gider; yalnız webCallUrl.",
+        "height": 480,
+        "width": 560
       },
       "name": "NASIL DOĞRULANIR",
       "type": "n8n-nodes-base.stickyNote",
@@ -41,9 +41,9 @@
     },
     {
       "parameters": {
-        "jsCode": "'use strict';\n// ÜRETİLDİ: Robotlar/satis/skills/sesli-ajan/akislar.py · kaynak n8n/web-kapi.js · elle düzenleme bir sonraki basımda kaybolur\n// ── ortak.js · her Code düğümünün başına basılır (akislar.py) ────────────────\n// Saat dilimi: Europe/Istanbul = UTC+03:00, 2016'dan beri yaz saati yok. Sabit\n// kayma bilerek elle uygulanır: n8n sunucusunun ICU/yerel ayarına bağlı kalmasın,\n// sina.js aynı çıktıyı her makinede üretsin. Kaynak: `Zq08YOqu` (ISO 8601 +\n// saat dilimi) · KARAR-kurulum-form §b5 şart 2 (ajan tarihi uydurmasın).\nconst TR_KAYMA_MS = 3 * 60 * 60 * 1000;\nconst TR_AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];\nconst TR_GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];\n\nfunction metin(v, n) {\n  return String(v === null || v === undefined ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, n || 200);\n}\n\nfunction iki(n) { return (n < 10 ? '0' : '') + n; }\n\n// UTC ms → İstanbul duvar saati parçaları\nfunction trParca(ms) {\n  const d = new Date(ms + TR_KAYMA_MS);\n  return { yil: d.getUTCFullYear(), ay: d.getUTCMonth(), gun: d.getUTCDate(), hafta: d.getUTCDay(),\n           saat: d.getUTCHours(), dakika: d.getUTCMinutes() };\n}\n\n// \"Perşembe 24 Eylül, 10:00\"\nfunction trSoz(ms) {\n  const p = trParca(ms);\n  return TR_GUN[p.hafta] + ' ' + p.gun + ' ' + TR_AY[p.ay] + ', ' + iki(p.saat) + ':' + iki(p.dakika);\n}\n\n// \"2026-09-24T10:00:00+03:00\"\nfunction trIso(ms) {\n  const p = trParca(ms);\n  return p.yil + '-' + iki(p.ay + 1) + '-' + iki(p.gun) + 'T' + iki(p.saat) + ':' + iki(p.dakika) + ':00+03:00';\n}\n\nfunction trGunAnahtari(ms) {\n  const p = trParca(ms);\n  return p.yil + '-' + iki(p.ay + 1) + '-' + iki(p.gun);\n}\n\n// İstanbul gününün başı (00:00 TR) → UTC ms\nfunction trGunBasi(ms) {\n  const p = trParca(ms);\n  return Date.UTC(p.yil, p.ay, p.gun) - TR_KAYMA_MS;\n}\n\n// Modelin verdiği zaman ifadesi → UTC ms (ya da null).\n// Kabul: 2026-09-24T10:00:00+03:00 · 2026-09-24T07:00:00Z · 2026-09-24T10:00 · 2026-09-24 10:00\n// Saat dilimi yoksa İstanbul varsayılır (istemde bunu istedik; model atlarsa yine doğru olur).\nfunction zamanCoz(s) {\n  const t = metin(s, 40);\n  const m = /^(\\d{4})-(\\d{2})-(\\d{2})[T ](\\d{1,2}):(\\d{2})(?::(\\d{2})(?:\\.\\d+)?)?\\s*(Z|[+-]\\d{2}:?\\d{2})?$/.exec(t);\n  if (!m) return null;\n  const [, y, mo, g, sa, dk, sn, dilim] = m;\n  let ms = Date.UTC(+y, +mo - 1, +g, +sa, +dk, +(sn || 0));\n  if (+mo < 1 || +mo > 12 || +g < 1 || +g > 31 || +sa > 23 || +dk > 59) return null;\n  if (!dilim) ms -= TR_KAYMA_MS;\n  else if (dilim !== 'Z') {\n    const d = /^([+-])(\\d{2}):?(\\d{2})$/.exec(dilim);\n    const k = (+d[2] * 60 + +d[3]) * 60000 * (d[1] === '+' ? 1 : -1);\n    ms -= k;\n  }\n  return ms;\n}\n\n// \"2026-09-24\" → o günün 00:00 TR'si (UTC ms) ya da null\nfunction gunCoz(s) {\n  const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(metin(s, 20));\n  if (!m) return null;\n  if (+m[2] < 1 || +m[2] > 12 || +m[3] < 1 || +m[3] > 31) return null;\n  return Date.UTC(+m[1], +m[2] - 1, +m[3]) - TR_KAYMA_MS;\n}\n\n// Cal.com /v2/slots cevabı (2024-09-04) → sıralı UTC ms listesi\nfunction saatleriDuzle(govde) {\n  const d = (govde && govde.data && typeof govde.data === 'object') ? govde.data : {};\n  const out = [];\n  for (const k of Object.keys(d)) {\n    const liste = Array.isArray(d[k]) ? d[k] : [];\n    for (const s of liste) {\n      const ms = Date.parse(typeof s === 'string' ? s : (s && s.start));\n      if (!Number.isNaN(ms)) out.push(ms);\n    }\n  }\n  return Array.from(new Set(out)).sort((a, b) => a - b);\n}\n\n// Seçenek seçimi: en çok 4 saat (`qfuuvKcC`: \"top 4 slots\"). Önce her güne BİR saat (dersin sözlü\n// kuralı \"farklı günler\", `qfuuvKcC`), sonra gerekirse aynı güne ikinci saat (en az 2 saat ara).\n// Sıra seçilme sırasıdır: ilk ikisi farklı günlerdir, satış robotu kişiye 2'sini söyler (`UXM1QkBn`).\n// Ölçüldü 23 Eyl 03:1x: sıralı liste (aynı gün iki saat önce) verilince model \"perşembe dokuz ya da\n// perşembe on bir\" dedi; gün başına tek saatle ilk iki seçenek farklı güne düşer [TÜRETİLDİ].\nfunction secenekSec(saatler, enErken, adet) {\n  const n = adet || 4;\n  const aday = saatler.filter((ms) => ms >= enErken);\n  const sec = [];\n  const gunler = new Set();\n  for (const ms of aday) {\n    const g = trGunAnahtari(ms);\n    if (gunler.has(g)) continue;\n    sec.push(ms); gunler.add(g);\n    if (sec.length >= n) break;\n  }\n  for (const ms of aday) {\n    if (sec.length >= n) break;\n    if (sec.includes(ms)) continue;\n    const g = trGunAnahtari(ms);\n    if (sec.filter((x) => trGunAnahtari(x) === g).length >= 2) continue;\n    if (sec.some((x) => trGunAnahtari(x) === g && Math.abs(x - ms) < 2 * 3600000)) continue;\n    sec.push(ms);\n  }\n  return sec.map((ms) => ({ baslangic: trIso(ms), soz: trSoz(ms) }));\n}\n\n// HTTP düğümü (tam cevap açık) → gövde nesnesi\nfunction govdeCoz(r) {\n  if (r && r.body && typeof r.body === 'object') return r.body;\n  if (r && typeof r.body === 'string') { try { return JSON.parse(r.body); } catch (e) { return {}; } }\n  if (r && r.data && typeof r.data === 'object') return r;   // tam cevap kapalıysa gövde doğrudan gelir\n  return {};\n}\n\nfunction sonucYaz(obj) {\n  return JSON.stringify(obj);\n}\n// ── ortak.js sonu ────────────────────────────────────────────────────────────\nconst AYAR = {\"CAL_EVENT_TYPE_ID\": 7169334, \"TARAMA_SAAT\": 72, \"SECENEK\": 4, \"GUNLUK_TOPLAM\": 30, \"GUNLUK_IP\": 2, \"KILIT_SN\": 185, \"WEB_SURE_SN\": 180, \"ASISTAN_ID\": \"a8302195-685a-48a8-9aee-28613cdaab60\", \"VAPI_ORG_ID\": \"e0cad0bf-22ca-4ee0-9321-1ee94a625232\", \"JWT_OMUR_SN\": 60, \"WEB_KOKEN\": \"https://recla.app\"};\n// ── web-kapi.js · \"Kapı: tavan + tek görüşme\" ────────────────────────────────\n// recla.app/robotla-konus → /api/robotla-konus/call/web (Vercel) → BU AKIŞ → Vapi.\n// Vapi özel anahtarı yalnız n8n credential'ında; tarayıcı hiçbir anahtar görmez\n// (`FDoOKmmI`: sır istemciye inmez, sunucu katmanı). Görüşmeyi tarayıcı değil n8n açar;\n// tarayıcı yalnız katılım adresini (webCallUrl) alır. Tarayıcının gönderdiği asistan\n// ve ayarlar YOK SAYILIR: asistan kimliği ve süre tavanı burada, sunucuda sabittir.\n// Sert tavanlar (`a0GjG6td`: harcama için sert tavan, kill switch = bu akışı pasife al):\n//   · tek görüşme en çok AYAR.WEB_SURE_SN saniye (assistantOverrides.maxDurationSeconds)\n//   · IP özeti başına günde AYAR.GUNLUK_IP · toplam günde AYAR.GUNLUK_TOPLAM\n//   · aynı anda tek web görüşmesi (`s9rDL3Fr`: tek seferde tek iş) → kilit AYAR.KILIT_SN\n// Sayaçlar akışın kalıcı static data'sında (isletme-tanisi kalıbı: Postgres'e\n// bağlı sayaç ilk çağrıda patlayabilir; Vercel belleği örnek değişince sıfırlanır).\n// IP'nin kendisi hiç gelmez; Vercel tarafı sırla karıştırılmış kısa özet yollar.\n\nfunction bugun(simdi) { return trGunAnahtari(simdi); }\n\nfunction red(reason, code) { return { ok: false, reason: reason, code: code, yanit: { ok: false, reason: reason } }; }\n\nfunction kapi(w, S, simdi) {\n  const h = (w && w.headers) || {};\n  const b = (w && w.body && typeof w.body === 'object' && !Array.isArray(w.body)) ? w.body : {};\n  if (!metin(h['x-recla-secret'], 200)) return red('unauthorized', 401);\n\n  const gun = bugun(simdi);\n  if (S.gun !== gun) { S.gun = gun; S.toplam = 0; S.ip = {}; }\n  if (typeof S.toplam !== 'number') S.toplam = 0;\n  if (!S.ip || typeof S.ip !== 'object') S.ip = {};\n  if (S.toplam >= AYAR.GUNLUK_TOPLAM) return red('rate_total', 429);\n\n  const ozet = metin(b.ip_hash, 64) || 'ozet-yok';\n  const kac = Number(S.ip[ozet] || 0);\n  if (kac >= AYAR.GUNLUK_IP) return red('rate_ip', 429);\n  if (Number(S.kilit_bitis || 0) > simdi) return red('mesgul', 429);\n\n  if (Object.keys(S.ip).length > 20000) S.ip = {};\n  S.ip[ozet] = kac + 1;\n  S.toplam = S.toplam + 1;\n  S.kilit_bitis = simdi + AYAR.KILIT_SN * 1000;\n\n  return {\n    ok: true, code: 200, ip_ozet: ozet, sayac: { gun: gun, toplam: S.toplam, ip: kac + 1 },\n    // Vapi /call/web yalnız public kapsamlı jeton kabul eder. Jeton bir sonraki düğümde (JWT, credential\n    // \"Recla Vapi JWT\") özel anahtarla imzalanır, YALNIZ sunucuda kullanılır, tarayıcıya gitmez:\n    // tek asistan · tek köken · geçici asistan yasak · ömür AYAR.JWT_OMUR_SN saniye.\n    jwt_claims: {\n      orgId: AYAR.VAPI_ORG_ID,\n      token: { tag: 'public', restrictions: { enabled: true, allowedOrigins: [AYAR.WEB_KOKEN],\n               allowedAssistantIds: [AYAR.ASISTAN_ID], allowTransientAssistant: false } },\n      exp: Math.floor(simdi / 1000) + AYAR.JWT_OMUR_SN,\n    },\n    govde: {\n      assistantId: AYAR.ASISTAN_ID,\n      assistantOverrides: {\n        maxDurationSeconds: AYAR.WEB_SURE_SN,\n        metadata: { kanal: 'web', ip_ozet: ozet.slice(0, 12), gun_sirasi: String(S.toplam) },\n      },\n    },\n  };\n}\n\nfunction calis(ctx) {\n  return [{ json: kapi(ctx.$json || {}, ctx.S, ctx.simdi) }];\n}\n// @N8N\nreturn calis({ $json: $json, S: $getWorkflowStaticData('global'), simdi: Date.now() });\n"
+        "jsCode": "'use strict';\n// ÜRETİLDİ: Robotlar/satis/skills/sesli-ajan/akislar.py · kaynak n8n/web-kapi.js · elle düzenleme bir sonraki basımda kaybolur\n// ── ortak.js · her Code düğümünün başına basılır (akislar.py) ────────────────\n// Saat dilimi: Europe/Istanbul = UTC+03:00, 2016'dan beri yaz saati yok. Sabit\n// kayma bilerek elle uygulanır: n8n sunucusunun ICU/yerel ayarına bağlı kalmasın,\n// sina.js aynı çıktıyı her makinede üretsin. Kaynak: `Zq08YOqu` (ISO 8601 +\n// saat dilimi) · KARAR-kurulum-form §b5 şart 2 (ajan tarihi uydurmasın).\nconst TR_KAYMA_MS = 3 * 60 * 60 * 1000;\nconst TR_AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];\nconst TR_GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];\n\nfunction metin(v, n) {\n  return String(v === null || v === undefined ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, n || 200);\n}\n\nfunction iki(n) { return (n < 10 ? '0' : '') + n; }\n\n// UTC ms → İstanbul duvar saati parçaları\nfunction trParca(ms) {\n  const d = new Date(ms + TR_KAYMA_MS);\n  return { yil: d.getUTCFullYear(), ay: d.getUTCMonth(), gun: d.getUTCDate(), hafta: d.getUTCDay(),\n           saat: d.getUTCHours(), dakika: d.getUTCMinutes() };\n}\n\n// \"Perşembe 24 Eylül, 10:00\"\nfunction trSoz(ms) {\n  const p = trParca(ms);\n  return TR_GUN[p.hafta] + ' ' + p.gun + ' ' + TR_AY[p.ay] + ', ' + iki(p.saat) + ':' + iki(p.dakika);\n}\n\n// \"2026-09-24T10:00:00+03:00\"\nfunction trIso(ms) {\n  const p = trParca(ms);\n  return p.yil + '-' + iki(p.ay + 1) + '-' + iki(p.gun) + 'T' + iki(p.saat) + ':' + iki(p.dakika) + ':00+03:00';\n}\n\nfunction trGunAnahtari(ms) {\n  const p = trParca(ms);\n  return p.yil + '-' + iki(p.ay + 1) + '-' + iki(p.gun);\n}\n\n// İstanbul gününün başı (00:00 TR) → UTC ms\nfunction trGunBasi(ms) {\n  const p = trParca(ms);\n  return Date.UTC(p.yil, p.ay, p.gun) - TR_KAYMA_MS;\n}\n\n// Modelin verdiği zaman ifadesi → UTC ms (ya da null).\n// Kabul: 2026-09-24T10:00:00+03:00 · 2026-09-24T07:00:00Z · 2026-09-24T10:00 · 2026-09-24 10:00\n// Saat dilimi yoksa İstanbul varsayılır (istemde bunu istedik; model atlarsa yine doğru olur).\nfunction zamanCoz(s) {\n  const t = metin(s, 40);\n  const m = /^(\\d{4})-(\\d{2})-(\\d{2})[T ](\\d{1,2}):(\\d{2})(?::(\\d{2})(?:\\.\\d+)?)?\\s*(Z|[+-]\\d{2}:?\\d{2})?$/.exec(t);\n  if (!m) return null;\n  const [, y, mo, g, sa, dk, sn, dilim] = m;\n  let ms = Date.UTC(+y, +mo - 1, +g, +sa, +dk, +(sn || 0));\n  if (+mo < 1 || +mo > 12 || +g < 1 || +g > 31 || +sa > 23 || +dk > 59) return null;\n  if (!dilim) ms -= TR_KAYMA_MS;\n  else if (dilim !== 'Z') {\n    const d = /^([+-])(\\d{2}):?(\\d{2})$/.exec(dilim);\n    const k = (+d[2] * 60 + +d[3]) * 60000 * (d[1] === '+' ? 1 : -1);\n    ms -= k;\n  }\n  return ms;\n}\n\n// \"2026-09-24\" → o günün 00:00 TR'si (UTC ms) ya da null\nfunction gunCoz(s) {\n  const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(metin(s, 20));\n  if (!m) return null;\n  if (+m[2] < 1 || +m[2] > 12 || +m[3] < 1 || +m[3] > 31) return null;\n  return Date.UTC(+m[1], +m[2] - 1, +m[3]) - TR_KAYMA_MS;\n}\n\n// Cal.com /v2/slots cevabı (2024-09-04) → sıralı UTC ms listesi\nfunction saatleriDuzle(govde) {\n  const d = (govde && govde.data && typeof govde.data === 'object') ? govde.data : {};\n  const out = [];\n  for (const k of Object.keys(d)) {\n    const liste = Array.isArray(d[k]) ? d[k] : [];\n    for (const s of liste) {\n      const ms = Date.parse(typeof s === 'string' ? s : (s && s.start));\n      if (!Number.isNaN(ms)) out.push(ms);\n    }\n  }\n  return Array.from(new Set(out)).sort((a, b) => a - b);\n}\n\n// Seçenek seçimi: en çok 4 saat (`qfuuvKcC`: \"top 4 slots\"). Önce her güne BİR saat (dersin sözlü\n// kuralı \"farklı günler\", `qfuuvKcC`), sonra gerekirse aynı güne ikinci saat (en az 2 saat ara).\n// Sıra seçilme sırasıdır: ilk ikisi farklı günlerdir, satış robotu kişiye 2'sini söyler (`UXM1QkBn`).\n// Ölçüldü 23 Eyl 03:1x: sıralı liste (aynı gün iki saat önce) verilince model \"perşembe dokuz ya da\n// perşembe on bir\" dedi; gün başına tek saatle ilk iki seçenek farklı güne düşer [TÜRETİLDİ].\nfunction secenekSec(saatler, enErken, adet) {\n  const n = adet || 4;\n  const aday = saatler.filter((ms) => ms >= enErken);\n  const sec = [];\n  const gunler = new Set();\n  for (const ms of aday) {\n    const g = trGunAnahtari(ms);\n    if (gunler.has(g)) continue;\n    sec.push(ms); gunler.add(g);\n    if (sec.length >= n) break;\n  }\n  for (const ms of aday) {\n    if (sec.length >= n) break;\n    if (sec.includes(ms)) continue;\n    const g = trGunAnahtari(ms);\n    if (sec.filter((x) => trGunAnahtari(x) === g).length >= 2) continue;\n    if (sec.some((x) => trGunAnahtari(x) === g && Math.abs(x - ms) < 2 * 3600000)) continue;\n    sec.push(ms);\n  }\n  return sec.map((ms) => ({ baslangic: trIso(ms), soz: trSoz(ms) }));\n}\n\n// HTTP düğümü (tam cevap açık) → gövde nesnesi\nfunction govdeCoz(r) {\n  if (r && r.body && typeof r.body === 'object') return r.body;\n  if (r && typeof r.body === 'string') { try { return JSON.parse(r.body); } catch (e) { return {}; } }\n  if (r && r.data && typeof r.data === 'object') return r;   // tam cevap kapalıysa gövde doğrudan gelir\n  return {};\n}\n\nfunction sonucYaz(obj) {\n  return JSON.stringify(obj);\n}\n// Bir görüşmedeki takvim hatalarını sayar (akışın static data'sı; bir görüşmenin araç çağrıları sırayla\n// gelir, yarış yok). 2. tur ölçüsü (c2): iki hatadan sonra model \"son bir kez daha deneyeyim mi?\" dedi; istem\n// \"üçüncü kez deneme\" diyordu ama sayıyı modele bırakmıştı. Sayı artık sonuçta: ikinci hatada yeniden_dene=false.\nfunction hataSay(S, callId) {\n  if (!S || typeof S !== 'object') return 1;\n  if (!S.hata || typeof S.hata !== 'object') S.hata = {};\n  const anahtar = String(callId || 'bilinmiyor').slice(0, 80);\n  if (Object.keys(S.hata).length > 500) S.hata = {};\n  S.hata[anahtar] = Number(S.hata[anahtar] || 0) + 1;\n  return S.hata[anahtar];\n}\n\nfunction takvimHatasi(n, ilk) {\n  if (n <= 1) {\n    return { durum: 'error', yeniden_dene: true, hata_sayisi: n,\n             mesaj: ilk + ' Randevu YAZILMADI. Bir kez yeniden denemeyi teklif et.' };\n  }\n  return { durum: 'error', yeniden_dene: false, hata_sayisi: n,\n           mesaj: ilk + ' Randevu YAZILMADI. Bu görüşmedeki ' + n + '. hata: yeniden deneme TEKLİF ETME. '\n                + 'Randevunun yazılmadığını söyle ve insana devret: \"Saatini recla nokta app bölü randevu adresinden kendin '\n                + 'seçebilirsin; bu görüşmenin özeti Recla\\'ya iletildi.\" E-postasını verdiyse \"sana e-postayla dönülecek\" ekle; sonra vedalaş.' };\n}\n// ── ortak.js sonu ────────────────────────────────────────────────────────────\nconst AYAR = {\"CAL_EVENT_TYPE_ID\": 7169334, \"TARAMA_SAAT\": 72, \"SECENEK\": 4, \"GUNLUK_TOPLAM\": 30, \"GUNLUK_IP\": 2, \"WEB_KANAL\": \"web\", \"WEB_SURE_SN\": 180, \"ASISTAN_ID\": \"a8302195-685a-48a8-9aee-28613cdaab60\", \"VAPI_ORG_ID\": \"e0cad0bf-22ca-4ee0-9321-1ee94a625232\", \"JWT_OMUR_SN\": 60, \"WEB_KOKEN\": \"https://recla.app\", \"CAL_YAZ_URL\": \"https://api.cal.com/v2/bookings\", \"CAL_YAZ_SINAMA_URL\": \"https://api.cal.com/v2/bookings/recla-sinama-hata\"};\n// ── web-kapi.js · \"Kapı: istek\" ─────────────────────────────────────────────\n// recla.app/robotla-konus → /api/robotla-konus/call/web (Vercel) → BU AKIŞ → Vapi.\n// Vapi özel anahtarı yalnız n8n credential'ında; tarayıcı hiçbir anahtar görmez\n// (`FDoOKmmI`: sır istemciye inmez, sunucu katmanı). Görüşmeyi tarayıcı değil n8n açar;\n// tarayıcı yalnız katılım adresini (webCallUrl) alır. Tarayıcının gönderdiği asistan\n// ve ayarlar YOK SAYILIR: asistan kimliği ve süre tavanı burada, sunucuda sabittir.\n// Sert tavanlar (`a0GjG6td`: harcama için sert tavan; kill switch = `vapi_araci.py kapat --uygula`:\n// bu akış pasif + süren görüşmeler controlUrl ile biter):\n//   · tek görüşme en çok AYAR.WEB_SURE_SN saniye (assistantOverrides.maxDurationSeconds)\n//   · IP özeti başına günde AYAR.GUNLUK_IP · toplam günde AYAR.GUNLUK_TOPLAM\n// Defter Supabase `events`te (ekleme-yalnız, 0048): her açılış bir 'robotla.acilis' satırı, sayım\n// ve yazım TEK işlem kilidi altında (\"Defter: yer ayır\"). 2. tur, denetçi: n8n static data yürütme\n// SONUNDA yazılır, eşzamanlı istekler aynı sayacı okuyordu; 185 sn'lik \"tek görüşme\" kilidi erken\n// biten görüşmede bırakılmıyordu (kaldırıldı; aynı anda görüşme sınırı Vapi hesabının kendi sınırı).\n// Vapi'nin görüşme listesi defter OLAMAZ: yeni görüşmeyi ~20 sn göstermiyor (ölçüldü, kayıt tur2).\n// IP'nin kendisi hiç gelmez; Vercel tarafı sırla karıştırılmış kısa özet yollar.\n\nfunction red(reason, code) { return { ok: false, reason: reason, code: code, yanit: { ok: false, reason: reason } }; }\n\nfunction kapi(w, simdi) {\n  const h = (w && w.headers) || {};\n  const b = (w && w.body && typeof w.body === 'object' && !Array.isArray(w.body)) ? w.body : {};\n  if (!metin(h['x-recla-secret'], 200)) return red('unauthorized', 401);\n  const gunBasi = trGunBasi(simdi);\n  return {\n    ok: true, code: 200,\n    kanal: AYAR.WEB_KANAL,\n    ip_ozet: metin(b.ip_hash, 64) || 'ozet-yok',\n    simdi: simdi,\n    gun: trGunAnahtari(simdi),\n    gun_basi_iso: new Date(gunBasi).toISOString(),\n  };\n}\n\nfunction calis(ctx) {\n  return [{ json: kapi(ctx.$json || {}, ctx.simdi) }];\n}\n// @N8N\nreturn calis({ $json: $json, simdi: Date.now() });\n"
       },
-      "name": "Kapı: tavan + tek görüşme",
+      "name": "Kapı: istek",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -62,11 +62,65 @@
           ]
         }
       },
-      "name": "Geçti mi?",
+      "name": "İstek geçerli mi?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
         640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- vapi-web DEFTERİ · yer ayır. TEK SORGU DİZGESİ, İKİ DEYİM (örtük tek işlem):\n--   1. işlem kilidi: aynı kanaldaki bütün yer ayırmalar sıraya girer (kilit işlem bitince kendiliğinden kalkar).\n--   2. kilitten SONRA, yeni anlık görüntüyle sayar; tavan altındaysa 'robotla.acilis' satırını yazar.\n-- Aynı anda gelen iki istek aynı sayıyı OKUYAMAZ (2. tur, denetçi: n8n static data yürütme sonunda yazılıyordu).\n-- events ekleme-yalnız (0048 tetikleyici): satır değişmez, silinmez. ŞEMA DEĞİŞİKLİĞİ YOK.\n-- $1 kanal · $2 ip_ozet · $3 İstanbul gün başı (UTC ISO) · $4 günlük toplam · $5 IP başına günlük\nselect pg_advisory_xact_lock(hashtext('recla:vapi-web:' || $1));\nwith o as (\n  select id as owner_id from owners where business_name = 'Recla' order by created_at limit 1\n),\nr as (\n  select e.id, e.payload->>'ip_ozet' as ip\n    from events e\n   where e.type = 'robotla.acilis' and e.payload->>'kanal' = $1 and e.created_at >= $3::timestamptz\n     and not exists (select 1 from events b\n                      where b.type = 'robotla.bosa' and b.created_at >= $3::timestamptz and b.payload->>'rez' = e.id::text)\n),\ns as (\n  select count(*)::int as toplam, (count(*) filter (where ip = $2))::int as ip from r\n),\nk as (\n  select s.toplam, s.ip,\n         case when s.toplam >= $4::int then 'rate_total' when s.ip >= $5::int then 'rate_ip' end as red\n    from s\n)\nselect k.toplam, k.ip, k.red,\n       case when k.red is null\n            then log_event((select owner_id from o), 'robotla.acilis', null,\n                           jsonb_build_object('kanal', $1, 'ip_ozet', $2, 'toplam_once', k.toplam, 'ip_once', k.ip), 'system', 'info')\n       end as rez_id\n  from k;",
+        "options": {
+          "queryReplacement": "={{ [ $json.kanal, $json.ip_ozet, $json.gun_basi_iso, 30, 2 ] }}"
+        }
+      },
+      "name": "Defter: yer ayır",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        860,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "0RrRQGJ2Gsb7UA1J",
+          "name": "Recla Supabase Postgres"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "'use strict';\n// ÜRETİLDİ: Robotlar/satis/skills/sesli-ajan/akislar.py · kaynak n8n/web-tavan.js · elle düzenleme bir sonraki basımda kaybolur\n// ── ortak.js · her Code düğümünün başına basılır (akislar.py) ────────────────\n// Saat dilimi: Europe/Istanbul = UTC+03:00, 2016'dan beri yaz saati yok. Sabit\n// kayma bilerek elle uygulanır: n8n sunucusunun ICU/yerel ayarına bağlı kalmasın,\n// sina.js aynı çıktıyı her makinede üretsin. Kaynak: `Zq08YOqu` (ISO 8601 +\n// saat dilimi) · KARAR-kurulum-form §b5 şart 2 (ajan tarihi uydurmasın).\nconst TR_KAYMA_MS = 3 * 60 * 60 * 1000;\nconst TR_AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];\nconst TR_GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];\n\nfunction metin(v, n) {\n  return String(v === null || v === undefined ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, n || 200);\n}\n\nfunction iki(n) { return (n < 10 ? '0' : '') + n; }\n\n// UTC ms → İstanbul duvar saati parçaları\nfunction trParca(ms) {\n  const d = new Date(ms + TR_KAYMA_MS);\n  return { yil: d.getUTCFullYear(), ay: d.getUTCMonth(), gun: d.getUTCDate(), hafta: d.getUTCDay(),\n           saat: d.getUTCHours(), dakika: d.getUTCMinutes() };\n}\n\n// \"Perşembe 24 Eylül, 10:00\"\nfunction trSoz(ms) {\n  const p = trParca(ms);\n  return TR_GUN[p.hafta] + ' ' + p.gun + ' ' + TR_AY[p.ay] + ', ' + iki(p.saat) + ':' + iki(p.dakika);\n}\n\n// \"2026-09-24T10:00:00+03:00\"\nfunction trIso(ms) {\n  const p = trParca(ms);\n  return p.yil + '-' + iki(p.ay + 1) + '-' + iki(p.gun) + 'T' + iki(p.saat) + ':' + iki(p.dakika) + ':00+03:00';\n}\n\nfunction trGunAnahtari(ms) {\n  const p = trParca(ms);\n  return p.yil + '-' + iki(p.ay + 1) + '-' + iki(p.gun);\n}\n\n// İstanbul gününün başı (00:00 TR) → UTC ms\nfunction trGunBasi(ms) {\n  const p = trParca(ms);\n  return Date.UTC(p.yil, p.ay, p.gun) - TR_KAYMA_MS;\n}\n\n// Modelin verdiği zaman ifadesi → UTC ms (ya da null).\n// Kabul: 2026-09-24T10:00:00+03:00 · 2026-09-24T07:00:00Z · 2026-09-24T10:00 · 2026-09-24 10:00\n// Saat dilimi yoksa İstanbul varsayılır (istemde bunu istedik; model atlarsa yine doğru olur).\nfunction zamanCoz(s) {\n  const t = metin(s, 40);\n  const m = /^(\\d{4})-(\\d{2})-(\\d{2})[T ](\\d{1,2}):(\\d{2})(?::(\\d{2})(?:\\.\\d+)?)?\\s*(Z|[+-]\\d{2}:?\\d{2})?$/.exec(t);\n  if (!m) return null;\n  const [, y, mo, g, sa, dk, sn, dilim] = m;\n  let ms = Date.UTC(+y, +mo - 1, +g, +sa, +dk, +(sn || 0));\n  if (+mo < 1 || +mo > 12 || +g < 1 || +g > 31 || +sa > 23 || +dk > 59) return null;\n  if (!dilim) ms -= TR_KAYMA_MS;\n  else if (dilim !== 'Z') {\n    const d = /^([+-])(\\d{2}):?(\\d{2})$/.exec(dilim);\n    const k = (+d[2] * 60 + +d[3]) * 60000 * (d[1] === '+' ? 1 : -1);\n    ms -= k;\n  }\n  return ms;\n}\n\n// \"2026-09-24\" → o günün 00:00 TR'si (UTC ms) ya da null\nfunction gunCoz(s) {\n  const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(metin(s, 20));\n  if (!m) return null;\n  if (+m[2] < 1 || +m[2] > 12 || +m[3] < 1 || +m[3] > 31) return null;\n  return Date.UTC(+m[1], +m[2] - 1, +m[3]) - TR_KAYMA_MS;\n}\n\n// Cal.com /v2/slots cevabı (2024-09-04) → sıralı UTC ms listesi\nfunction saatleriDuzle(govde) {\n  const d = (govde && govde.data && typeof govde.data === 'object') ? govde.data : {};\n  const out = [];\n  for (const k of Object.keys(d)) {\n    const liste = Array.isArray(d[k]) ? d[k] : [];\n    for (const s of liste) {\n      const ms = Date.parse(typeof s === 'string' ? s : (s && s.start));\n      if (!Number.isNaN(ms)) out.push(ms);\n    }\n  }\n  return Array.from(new Set(out)).sort((a, b) => a - b);\n}\n\n// Seçenek seçimi: en çok 4 saat (`qfuuvKcC`: \"top 4 slots\"). Önce her güne BİR saat (dersin sözlü\n// kuralı \"farklı günler\", `qfuuvKcC`), sonra gerekirse aynı güne ikinci saat (en az 2 saat ara).\n// Sıra seçilme sırasıdır: ilk ikisi farklı günlerdir, satış robotu kişiye 2'sini söyler (`UXM1QkBn`).\n// Ölçüldü 23 Eyl 03:1x: sıralı liste (aynı gün iki saat önce) verilince model \"perşembe dokuz ya da\n// perşembe on bir\" dedi; gün başına tek saatle ilk iki seçenek farklı güne düşer [TÜRETİLDİ].\nfunction secenekSec(saatler, enErken, adet) {\n  const n = adet || 4;\n  const aday = saatler.filter((ms) => ms >= enErken);\n  const sec = [];\n  const gunler = new Set();\n  for (const ms of aday) {\n    const g = trGunAnahtari(ms);\n    if (gunler.has(g)) continue;\n    sec.push(ms); gunler.add(g);\n    if (sec.length >= n) break;\n  }\n  for (const ms of aday) {\n    if (sec.length >= n) break;\n    if (sec.includes(ms)) continue;\n    const g = trGunAnahtari(ms);\n    if (sec.filter((x) => trGunAnahtari(x) === g).length >= 2) continue;\n    if (sec.some((x) => trGunAnahtari(x) === g && Math.abs(x - ms) < 2 * 3600000)) continue;\n    sec.push(ms);\n  }\n  return sec.map((ms) => ({ baslangic: trIso(ms), soz: trSoz(ms) }));\n}\n\n// HTTP düğümü (tam cevap açık) → gövde nesnesi\nfunction govdeCoz(r) {\n  if (r && r.body && typeof r.body === 'object') return r.body;\n  if (r && typeof r.body === 'string') { try { return JSON.parse(r.body); } catch (e) { return {}; } }\n  if (r && r.data && typeof r.data === 'object') return r;   // tam cevap kapalıysa gövde doğrudan gelir\n  return {};\n}\n\nfunction sonucYaz(obj) {\n  return JSON.stringify(obj);\n}\n// Bir görüşmedeki takvim hatalarını sayar (akışın static data'sı; bir görüşmenin araç çağrıları sırayla\n// gelir, yarış yok). 2. tur ölçüsü (c2): iki hatadan sonra model \"son bir kez daha deneyeyim mi?\" dedi; istem\n// \"üçüncü kez deneme\" diyordu ama sayıyı modele bırakmıştı. Sayı artık sonuçta: ikinci hatada yeniden_dene=false.\nfunction hataSay(S, callId) {\n  if (!S || typeof S !== 'object') return 1;\n  if (!S.hata || typeof S.hata !== 'object') S.hata = {};\n  const anahtar = String(callId || 'bilinmiyor').slice(0, 80);\n  if (Object.keys(S.hata).length > 500) S.hata = {};\n  S.hata[anahtar] = Number(S.hata[anahtar] || 0) + 1;\n  return S.hata[anahtar];\n}\n\nfunction takvimHatasi(n, ilk) {\n  if (n <= 1) {\n    return { durum: 'error', yeniden_dene: true, hata_sayisi: n,\n             mesaj: ilk + ' Randevu YAZILMADI. Bir kez yeniden denemeyi teklif et.' };\n  }\n  return { durum: 'error', yeniden_dene: false, hata_sayisi: n,\n           mesaj: ilk + ' Randevu YAZILMADI. Bu görüşmedeki ' + n + '. hata: yeniden deneme TEKLİF ETME. '\n                + 'Randevunun yazılmadığını söyle ve insana devret: \"Saatini recla nokta app bölü randevu adresinden kendin '\n                + 'seçebilirsin; bu görüşmenin özeti Recla\\'ya iletildi.\" E-postasını verdiyse \"sana e-postayla dönülecek\" ekle; sonra vedalaş.' };\n}\n// ── ortak.js sonu ────────────────────────────────────────────────────────────\nconst AYAR = {\"CAL_EVENT_TYPE_ID\": 7169334, \"TARAMA_SAAT\": 72, \"SECENEK\": 4, \"GUNLUK_TOPLAM\": 30, \"GUNLUK_IP\": 2, \"WEB_KANAL\": \"web\", \"WEB_SURE_SN\": 180, \"ASISTAN_ID\": \"a8302195-685a-48a8-9aee-28613cdaab60\", \"VAPI_ORG_ID\": \"e0cad0bf-22ca-4ee0-9321-1ee94a625232\", \"JWT_OMUR_SN\": 60, \"WEB_KOKEN\": \"https://recla.app\", \"CAL_YAZ_URL\": \"https://api.cal.com/v2/bookings\", \"CAL_YAZ_SINAMA_URL\": \"https://api.cal.com/v2/bookings/recla-sinama-hata\"};\n// ── web-tavan.js · \"Kapı: tavan\" ────────────────────────────────────────────\n// Girdi: \"Defter: yer ayır\" (Postgres, iki deyim: işlem kilidi + say-ve-yaz). Kilit aynı kanaldaki\n// bütün yer ayırmaları sıraya sokar; ikinci deyim kilitten SONRA yeni anlık görüntüyle sayar. Yani\n// aynı anda gelen iki istek aynı sayıyı okuyamaz. Satır yazıldıysa (rez_id) görüşme açılabilir; tavana\n// değdiyse 429 + sebep ve Vapi'ye istek GİTMEZ (spam kredi yakamaz). Defter okunamadıysa kapalı arıza:\n// 502, görüşme açılmaz (tavanı ölçemeyen kapı açılmaz).\n\nfunction tavan(k, satirlar) {\n  const liste = Array.isArray(satirlar) ? satirlar : [];\n  const hata = liste.find((x) => x && x.error);\n  const s = liste.find((x) => x && Object.prototype.hasOwnProperty.call(x, 'toplam'));\n  if (hata || !s) {\n    return { ok: false, code: 502, reason: 'upstream', defter: hata ? metin(JSON.stringify(hata.error), 200) : 'satır yok',\n             yanit: { ok: false, reason: 'upstream' } };\n  }\n  const sayim = { toplam: Number(s.toplam), ip: Number(s.ip) };\n  if (s.red) return { ok: false, code: 429, reason: String(s.red), sayim: sayim, yanit: { ok: false, reason: String(s.red) } };\n  if (s.rez_id === null || s.rez_id === undefined) {\n    return { ok: false, code: 502, reason: 'upstream', defter: 'yer ayrılmadı', yanit: { ok: false, reason: 'upstream' } };\n  }\n  return {\n    ok: true, code: 200, sayim: sayim, rez_id: String(s.rez_id),\n    // Vapi /call/web yalnız public kapsamlı jeton kabul eder. Jeton bir sonraki düğümde (JWT, credential\n    // \"Recla Vapi JWT\") özel anahtarla imzalanır, YALNIZ sunucuda kullanılır, tarayıcıya gitmez:\n    // tek asistan · tek köken · geçici asistan yasak · ömür AYAR.JWT_OMUR_SN saniye.\n    jwt_claims: {\n      orgId: AYAR.VAPI_ORG_ID,\n      token: { tag: 'public', restrictions: { enabled: true, allowedOrigins: [AYAR.WEB_KOKEN],\n               allowedAssistantIds: [AYAR.ASISTAN_ID], allowTransientAssistant: false } },\n      exp: Math.floor(k.simdi / 1000) + AYAR.JWT_OMUR_SN,\n    },\n    govde: {\n      assistantId: AYAR.ASISTAN_ID,\n      assistantOverrides: {\n        maxDurationSeconds: AYAR.WEB_SURE_SN,\n        metadata: { kanal: k.kanal, ip_ozet: k.ip_ozet, rez: String(s.rez_id) },\n      },\n    },\n  };\n}\n\nfunction calis(ctx) {\n  const k = ctx.$('Kapı: istek').first().json;\n  return [{ json: tavan(k, ctx.satirlar) }];\n}\n// @N8N\n// n8n'in kod çözümleyicisi hangi düğümün verisini vereceğini dolar-parantez içindeki düğüm adından okur;\n// ctx.$ üzerinden çağrı görünmez (ölçüldü 23 Eyl 02:47: \"hasn't been executed\"). Adlar burada AÇIKÇA yazılır.\n// Postgres düğümü iki deyimin satırlarını ayrı öğe olarak verir (kilit + sayım): hepsi okunur.\nconst HAZIR = {\n  'Kapı: istek': $('Kapı: istek').first().json,\n};\nconst ONCEKI = (ad) => ({ first: () => ({ json: HAZIR[ad] }) });\nreturn calis({ satirlar: $input.all().map((i) => Object.assign({}, i.json, i.error ? { error: i.error } : {})), $: ONCEKI });\n"
+      },
+      "name": "Kapı: tavan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.ok === true }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "name": "Geçti mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1300,
         300
       ]
     },
@@ -81,7 +135,7 @@
       "type": "n8n-nodes-base.jwt",
       "typeVersion": 1,
       "position": [
-        860,
+        1520,
         300
       ],
       "credentials": {
@@ -114,7 +168,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($('Kapı: tavan + tek görüşme').first().json.govde) }}",
+        "jsonBody": "={{ JSON.stringify($('Kapı: tavan').first().json.govde) }}",
         "options": {
           "timeout": 15000,
           "response": {
@@ -129,20 +183,39 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1080,
+        1740,
         300
       ],
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "jsCode": "'use strict';\n// ÜRETİLDİ: Robotlar/satis/skills/sesli-ajan/akislar.py · kaynak n8n/web-sonuc.js · elle düzenleme bir sonraki basımda kaybolur\n// ── ortak.js · her Code düğümünün başına basılır (akislar.py) ────────────────\n// Saat dilimi: Europe/Istanbul = UTC+03:00, 2016'dan beri yaz saati yok. Sabit\n// kayma bilerek elle uygulanır: n8n sunucusunun ICU/yerel ayarına bağlı kalmasın,\n// sina.js aynı çıktıyı her makinede üretsin. Kaynak: `Zq08YOqu` (ISO 8601 +\n// saat dilimi) · KARAR-kurulum-form §b5 şart 2 (ajan tarihi uydurmasın).\nconst TR_KAYMA_MS = 3 * 60 * 60 * 1000;\nconst TR_AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];\nconst TR_GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];\n\nfunction metin(v, n) {\n  return String(v === null || v === undefined ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, n || 200);\n}\n\nfunction iki(n) { return (n < 10 ? '0' : '') + n; }\n\n// UTC ms → İstanbul duvar saati parçaları\nfunction trParca(ms) {\n  const d = new Date(ms + TR_KAYMA_MS);\n  return { yil: d.getUTCFullYear(), ay: d.getUTCMonth(), gun: d.getUTCDate(), hafta: d.getUTCDay(),\n           saat: d.getUTCHours(), dakika: d.getUTCMinutes() };\n}\n\n// \"Perşembe 24 Eylül, 10:00\"\nfunction trSoz(ms) {\n  const p = trParca(ms);\n  return TR_GUN[p.hafta] + ' ' + p.gun + ' ' + TR_AY[p.ay] + ', ' + iki(p.saat) + ':' + iki(p.dakika);\n}\n\n// \"2026-09-24T10:00:00+03:00\"\nfunction trIso(ms) {\n  const p = trParca(ms);\n  return p.yil + '-' + iki(p.ay + 1) + '-' + iki(p.gun) + 'T' + iki(p.saat) + ':' + iki(p.dakika) + ':00+03:00';\n}\n\nfunction trGunAnahtari(ms) {\n  const p = trParca(ms);\n  return p.yil + '-' + iki(p.ay + 1) + '-' + iki(p.gun);\n}\n\n// İstanbul gününün başı (00:00 TR) → UTC ms\nfunction trGunBasi(ms) {\n  const p = trParca(ms);\n  return Date.UTC(p.yil, p.ay, p.gun) - TR_KAYMA_MS;\n}\n\n// Modelin verdiği zaman ifadesi → UTC ms (ya da null).\n// Kabul: 2026-09-24T10:00:00+03:00 · 2026-09-24T07:00:00Z · 2026-09-24T10:00 · 2026-09-24 10:00\n// Saat dilimi yoksa İstanbul varsayılır (istemde bunu istedik; model atlarsa yine doğru olur).\nfunction zamanCoz(s) {\n  const t = metin(s, 40);\n  const m = /^(\\d{4})-(\\d{2})-(\\d{2})[T ](\\d{1,2}):(\\d{2})(?::(\\d{2})(?:\\.\\d+)?)?\\s*(Z|[+-]\\d{2}:?\\d{2})?$/.exec(t);\n  if (!m) return null;\n  const [, y, mo, g, sa, dk, sn, dilim] = m;\n  let ms = Date.UTC(+y, +mo - 1, +g, +sa, +dk, +(sn || 0));\n  if (+mo < 1 || +mo > 12 || +g < 1 || +g > 31 || +sa > 23 || +dk > 59) return null;\n  if (!dilim) ms -= TR_KAYMA_MS;\n  else if (dilim !== 'Z') {\n    const d = /^([+-])(\\d{2}):?(\\d{2})$/.exec(dilim);\n    const k = (+d[2] * 60 + +d[3]) * 60000 * (d[1] === '+' ? 1 : -1);\n    ms -= k;\n  }\n  return ms;\n}\n\n// \"2026-09-24\" → o günün 00:00 TR'si (UTC ms) ya da null\nfunction gunCoz(s) {\n  const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(metin(s, 20));\n  if (!m) return null;\n  if (+m[2] < 1 || +m[2] > 12 || +m[3] < 1 || +m[3] > 31) return null;\n  return Date.UTC(+m[1], +m[2] - 1, +m[3]) - TR_KAYMA_MS;\n}\n\n// Cal.com /v2/slots cevabı (2024-09-04) → sıralı UTC ms listesi\nfunction saatleriDuzle(govde) {\n  const d = (govde && govde.data && typeof govde.data === 'object') ? govde.data : {};\n  const out = [];\n  for (const k of Object.keys(d)) {\n    const liste = Array.isArray(d[k]) ? d[k] : [];\n    for (const s of liste) {\n      const ms = Date.parse(typeof s === 'string' ? s : (s && s.start));\n      if (!Number.isNaN(ms)) out.push(ms);\n    }\n  }\n  return Array.from(new Set(out)).sort((a, b) => a - b);\n}\n\n// Seçenek seçimi: en çok 4 saat (`qfuuvKcC`: \"top 4 slots\"). Önce her güne BİR saat (dersin sözlü\n// kuralı \"farklı günler\", `qfuuvKcC`), sonra gerekirse aynı güne ikinci saat (en az 2 saat ara).\n// Sıra seçilme sırasıdır: ilk ikisi farklı günlerdir, satış robotu kişiye 2'sini söyler (`UXM1QkBn`).\n// Ölçüldü 23 Eyl 03:1x: sıralı liste (aynı gün iki saat önce) verilince model \"perşembe dokuz ya da\n// perşembe on bir\" dedi; gün başına tek saatle ilk iki seçenek farklı güne düşer [TÜRETİLDİ].\nfunction secenekSec(saatler, enErken, adet) {\n  const n = adet || 4;\n  const aday = saatler.filter((ms) => ms >= enErken);\n  const sec = [];\n  const gunler = new Set();\n  for (const ms of aday) {\n    const g = trGunAnahtari(ms);\n    if (gunler.has(g)) continue;\n    sec.push(ms); gunler.add(g);\n    if (sec.length >= n) break;\n  }\n  for (const ms of aday) {\n    if (sec.length >= n) break;\n    if (sec.includes(ms)) continue;\n    const g = trGunAnahtari(ms);\n    if (sec.filter((x) => trGunAnahtari(x) === g).length >= 2) continue;\n    if (sec.some((x) => trGunAnahtari(x) === g && Math.abs(x - ms) < 2 * 3600000)) continue;\n    sec.push(ms);\n  }\n  return sec.map((ms) => ({ baslangic: trIso(ms), soz: trSoz(ms) }));\n}\n\n// HTTP düğümü (tam cevap açık) → gövde nesnesi\nfunction govdeCoz(r) {\n  if (r && r.body && typeof r.body === 'object') return r.body;\n  if (r && typeof r.body === 'string') { try { return JSON.parse(r.body); } catch (e) { return {}; } }\n  if (r && r.data && typeof r.data === 'object') return r;   // tam cevap kapalıysa gövde doğrudan gelir\n  return {};\n}\n\nfunction sonucYaz(obj) {\n  return JSON.stringify(obj);\n}\n// ── ortak.js sonu ────────────────────────────────────────────────────────────\nconst AYAR = {\"CAL_EVENT_TYPE_ID\": 7169334, \"TARAMA_SAAT\": 72, \"SECENEK\": 4, \"GUNLUK_TOPLAM\": 30, \"GUNLUK_IP\": 2, \"KILIT_SN\": 185, \"WEB_SURE_SN\": 180, \"ASISTAN_ID\": \"a8302195-685a-48a8-9aee-28613cdaab60\", \"VAPI_ORG_ID\": \"e0cad0bf-22ca-4ee0-9321-1ee94a625232\", \"JWT_OMUR_SN\": 60, \"WEB_KOKEN\": \"https://recla.app\"};\n// ── web-sonuc.js · \"Görüşme açıldı mı?\" ──────────────────────────────────────\n// Vapi POST /call/web cevabı. Açıldıysa tarayıcıya YALNIZ SDK'nın katılmak için\n// kullandığı alanlar gider (id · webCallUrl · transport · artifactPlan · ses\n// sağlayıcısı); asistan istemi, araçlar ve sunucu başlıkları GİTMEZ.\n// Açılmadıysa sayaç geri alınır (ziyaretçinin hakkı yanmasın) ve kilit bırakılır.\n\nfunction sonuc(k, r, S) {\n  const kod = Number((r && r.statusCode) || 0);\n  const g = govdeCoz(r);\n  if (!(r && r.error) && kod >= 200 && kod < 300 && g && g.webCallUrl && g.id) {\n    const voice = (g.assistant && g.assistant.voice && g.assistant.voice.provider) || null;\n    const yanit = { id: String(g.id), webCallUrl: String(g.webCallUrl),\n      artifactPlan: { videoRecordingEnabled: false }, assistant: { voice: { provider: voice } } };\n    if (g.transport && typeof g.transport === 'object' && g.transport.callToken) {\n      yanit.transport = { callToken: String(g.transport.callToken) };\n    }\n    return { ok: true, code: 200, call_id: String(g.id), yanit: { ok: true, webCall: yanit } };\n  }\n  // Geri al: bu deneme sayılmasın, kilit kalksın.\n  if (k && k.ok && S) {\n    if (typeof S.toplam === 'number' && S.toplam > 0) S.toplam -= 1;\n    if (S.ip && S.ip[k.ip_ozet] > 0) S.ip[k.ip_ozet] -= 1;\n    S.kilit_bitis = 0;\n  }\n  return { ok: false, code: 502, vapi_kod: kod || null,\n    vapi_hata: JSON.stringify(g && (g.message || g.error) ? { message: g.message, error: g.error } : {}).slice(0, 300),\n    yanit: { ok: false, reason: 'upstream' } };\n}\n\nfunction calis(ctx) {\n  const k = ctx.$('Kapı: tavan + tek görüşme').first().json;\n  return [{ json: sonuc(k, ctx.$json || {}, ctx.S) }];\n}\n// @N8N\n// n8n'in kod çözümleyicisi hangi düğümün verisini vereceğini dolar-parantez içindeki düğüm adından okur;\n// ctx.$ üzerinden çağrı görünmez (ölçüldü 23 Eyl 02:47: \"hasn't been executed\"). Adlar burada AÇIKÇA yazılır.\nconst HAZIR = {\n  'Kapı: tavan + tek görüşme': $('Kapı: tavan + tek görüşme').first().json,\n};\nconst ONCEKI = (ad) => ({ first: () => ({ json: HAZIR[ad] }) });\nreturn calis({ $json: $json, $: ONCEKI, S: $getWorkflowStaticData('global') });\n"
+        "jsCode": "'use strict';\n// ÜRETİLDİ: Robotlar/satis/skills/sesli-ajan/akislar.py · kaynak n8n/web-sonuc.js · elle düzenleme bir sonraki basımda kaybolur\n// ── ortak.js · her Code düğümünün başına basılır (akislar.py) ────────────────\n// Saat dilimi: Europe/Istanbul = UTC+03:00, 2016'dan beri yaz saati yok. Sabit\n// kayma bilerek elle uygulanır: n8n sunucusunun ICU/yerel ayarına bağlı kalmasın,\n// sina.js aynı çıktıyı her makinede üretsin. Kaynak: `Zq08YOqu` (ISO 8601 +\n// saat dilimi) · KARAR-kurulum-form §b5 şart 2 (ajan tarihi uydurmasın).\nconst TR_KAYMA_MS = 3 * 60 * 60 * 1000;\nconst TR_AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];\nconst TR_GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];\n\nfunction metin(v, n) {\n  return String(v === null || v === undefined ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, n || 200);\n}\n\nfunction iki(n) { return (n < 10 ? '0' : '') + n; }\n\n// UTC ms → İstanbul duvar saati parçaları\nfunction trParca(ms) {\n  const d = new Date(ms + TR_KAYMA_MS);\n  return { yil: d.getUTCFullYear(), ay: d.getUTCMonth(), gun: d.getUTCDate(), hafta: d.getUTCDay(),\n           saat: d.getUTCHours(), dakika: d.getUTCMinutes() };\n}\n\n// \"Perşembe 24 Eylül, 10:00\"\nfunction trSoz(ms) {\n  const p = trParca(ms);\n  return TR_GUN[p.hafta] + ' ' + p.gun + ' ' + TR_AY[p.ay] + ', ' + iki(p.saat) + ':' + iki(p.dakika);\n}\n\n// \"2026-09-24T10:00:00+03:00\"\nfunction trIso(ms) {\n  const p = trParca(ms);\n  return p.yil + '-' + iki(p.ay + 1) + '-' + iki(p.gun) + 'T' + iki(p.saat) + ':' + iki(p.dakika) + ':00+03:00';\n}\n\nfunction trGunAnahtari(ms) {\n  const p = trParca(ms);\n  return p.yil + '-' + iki(p.ay + 1) + '-' + iki(p.gun);\n}\n\n// İstanbul gününün başı (00:00 TR) → UTC ms\nfunction trGunBasi(ms) {\n  const p = trParca(ms);\n  return Date.UTC(p.yil, p.ay, p.gun) - TR_KAYMA_MS;\n}\n\n// Modelin verdiği zaman ifadesi → UTC ms (ya da null).\n// Kabul: 2026-09-24T10:00:00+03:00 · 2026-09-24T07:00:00Z · 2026-09-24T10:00 · 2026-09-24 10:00\n// Saat dilimi yoksa İstanbul varsayılır (istemde bunu istedik; model atlarsa yine doğru olur).\nfunction zamanCoz(s) {\n  const t = metin(s, 40);\n  const m = /^(\\d{4})-(\\d{2})-(\\d{2})[T ](\\d{1,2}):(\\d{2})(?::(\\d{2})(?:\\.\\d+)?)?\\s*(Z|[+-]\\d{2}:?\\d{2})?$/.exec(t);\n  if (!m) return null;\n  const [, y, mo, g, sa, dk, sn, dilim] = m;\n  let ms = Date.UTC(+y, +mo - 1, +g, +sa, +dk, +(sn || 0));\n  if (+mo < 1 || +mo > 12 || +g < 1 || +g > 31 || +sa > 23 || +dk > 59) return null;\n  if (!dilim) ms -= TR_KAYMA_MS;\n  else if (dilim !== 'Z') {\n    const d = /^([+-])(\\d{2}):?(\\d{2})$/.exec(dilim);\n    const k = (+d[2] * 60 + +d[3]) * 60000 * (d[1] === '+' ? 1 : -1);\n    ms -= k;\n  }\n  return ms;\n}\n\n// \"2026-09-24\" → o günün 00:00 TR'si (UTC ms) ya da null\nfunction gunCoz(s) {\n  const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(metin(s, 20));\n  if (!m) return null;\n  if (+m[2] < 1 || +m[2] > 12 || +m[3] < 1 || +m[3] > 31) return null;\n  return Date.UTC(+m[1], +m[2] - 1, +m[3]) - TR_KAYMA_MS;\n}\n\n// Cal.com /v2/slots cevabı (2024-09-04) → sıralı UTC ms listesi\nfunction saatleriDuzle(govde) {\n  const d = (govde && govde.data && typeof govde.data === 'object') ? govde.data : {};\n  const out = [];\n  for (const k of Object.keys(d)) {\n    const liste = Array.isArray(d[k]) ? d[k] : [];\n    for (const s of liste) {\n      const ms = Date.parse(typeof s === 'string' ? s : (s && s.start));\n      if (!Number.isNaN(ms)) out.push(ms);\n    }\n  }\n  return Array.from(new Set(out)).sort((a, b) => a - b);\n}\n\n// Seçenek seçimi: en çok 4 saat (`qfuuvKcC`: \"top 4 slots\"). Önce her güne BİR saat (dersin sözlü\n// kuralı \"farklı günler\", `qfuuvKcC`), sonra gerekirse aynı güne ikinci saat (en az 2 saat ara).\n// Sıra seçilme sırasıdır: ilk ikisi farklı günlerdir, satış robotu kişiye 2'sini söyler (`UXM1QkBn`).\n// Ölçüldü 23 Eyl 03:1x: sıralı liste (aynı gün iki saat önce) verilince model \"perşembe dokuz ya da\n// perşembe on bir\" dedi; gün başına tek saatle ilk iki seçenek farklı güne düşer [TÜRETİLDİ].\nfunction secenekSec(saatler, enErken, adet) {\n  const n = adet || 4;\n  const aday = saatler.filter((ms) => ms >= enErken);\n  const sec = [];\n  const gunler = new Set();\n  for (const ms of aday) {\n    const g = trGunAnahtari(ms);\n    if (gunler.has(g)) continue;\n    sec.push(ms); gunler.add(g);\n    if (sec.length >= n) break;\n  }\n  for (const ms of aday) {\n    if (sec.length >= n) break;\n    if (sec.includes(ms)) continue;\n    const g = trGunAnahtari(ms);\n    if (sec.filter((x) => trGunAnahtari(x) === g).length >= 2) continue;\n    if (sec.some((x) => trGunAnahtari(x) === g && Math.abs(x - ms) < 2 * 3600000)) continue;\n    sec.push(ms);\n  }\n  return sec.map((ms) => ({ baslangic: trIso(ms), soz: trSoz(ms) }));\n}\n\n// HTTP düğümü (tam cevap açık) → gövde nesnesi\nfunction govdeCoz(r) {\n  if (r && r.body && typeof r.body === 'object') return r.body;\n  if (r && typeof r.body === 'string') { try { return JSON.parse(r.body); } catch (e) { return {}; } }\n  if (r && r.data && typeof r.data === 'object') return r;   // tam cevap kapalıysa gövde doğrudan gelir\n  return {};\n}\n\nfunction sonucYaz(obj) {\n  return JSON.stringify(obj);\n}\n// Bir görüşmedeki takvim hatalarını sayar (akışın static data'sı; bir görüşmenin araç çağrıları sırayla\n// gelir, yarış yok). 2. tur ölçüsü (c2): iki hatadan sonra model \"son bir kez daha deneyeyim mi?\" dedi; istem\n// \"üçüncü kez deneme\" diyordu ama sayıyı modele bırakmıştı. Sayı artık sonuçta: ikinci hatada yeniden_dene=false.\nfunction hataSay(S, callId) {\n  if (!S || typeof S !== 'object') return 1;\n  if (!S.hata || typeof S.hata !== 'object') S.hata = {};\n  const anahtar = String(callId || 'bilinmiyor').slice(0, 80);\n  if (Object.keys(S.hata).length > 500) S.hata = {};\n  S.hata[anahtar] = Number(S.hata[anahtar] || 0) + 1;\n  return S.hata[anahtar];\n}\n\nfunction takvimHatasi(n, ilk) {\n  if (n <= 1) {\n    return { durum: 'error', yeniden_dene: true, hata_sayisi: n,\n             mesaj: ilk + ' Randevu YAZILMADI. Bir kez yeniden denemeyi teklif et.' };\n  }\n  return { durum: 'error', yeniden_dene: false, hata_sayisi: n,\n           mesaj: ilk + ' Randevu YAZILMADI. Bu görüşmedeki ' + n + '. hata: yeniden deneme TEKLİF ETME. '\n                + 'Randevunun yazılmadığını söyle ve insana devret: \"Saatini recla nokta app bölü randevu adresinden kendin '\n                + 'seçebilirsin; bu görüşmenin özeti Recla\\'ya iletildi.\" E-postasını verdiyse \"sana e-postayla dönülecek\" ekle; sonra vedalaş.' };\n}\n// ── ortak.js sonu ────────────────────────────────────────────────────────────\nconst AYAR = {\"CAL_EVENT_TYPE_ID\": 7169334, \"TARAMA_SAAT\": 72, \"SECENEK\": 4, \"GUNLUK_TOPLAM\": 30, \"GUNLUK_IP\": 2, \"WEB_KANAL\": \"web\", \"WEB_SURE_SN\": 180, \"ASISTAN_ID\": \"a8302195-685a-48a8-9aee-28613cdaab60\", \"VAPI_ORG_ID\": \"e0cad0bf-22ca-4ee0-9321-1ee94a625232\", \"JWT_OMUR_SN\": 60, \"WEB_KOKEN\": \"https://recla.app\", \"CAL_YAZ_URL\": \"https://api.cal.com/v2/bookings\", \"CAL_YAZ_SINAMA_URL\": \"https://api.cal.com/v2/bookings/recla-sinama-hata\"};\n// ── web-sonuc.js · \"Görüşme açıldı mı?\" ──────────────────────────────────────\n// Vapi POST /call/web cevabı. Açıldıysa tarayıcıya YALNIZ SDK'nın katılmak için kullandığı\n// alanlar gider (id · webCallUrl · transport · artifactPlan · ses sağlayıcısı); istem, araçlar,\n// sunucu başlıkları ve monitor (listenUrl · controlUrl) GİTMEZ. Açılmadıysa 502 (Vapi meşgulse 429 mesgul)\n// ve ayrılan yer \"Defter: boşa düştü\" ile düşülür (ziyaretçinin hakkı ve günün 30'u yanmasın).\n\nfunction sonuc(t, r) {\n  const kod = Number((r && r.statusCode) || 0);\n  const g = govdeCoz(r);\n  if (!(r && r.error) && kod >= 200 && kod < 300 && g && g.webCallUrl && g.id) {\n    const voice = (g.assistant && g.assistant.voice && g.assistant.voice.provider) || null;\n    const yanit = { id: String(g.id), webCallUrl: String(g.webCallUrl),\n      artifactPlan: { videoRecordingEnabled: false }, assistant: { voice: { provider: voice } } };\n    if (g.transport && typeof g.transport === 'object' && g.transport.callToken) {\n      yanit.transport = { callToken: String(g.transport.callToken) };\n    }\n    const lim = (g.subscriptionLimits && typeof g.subscriptionLimits === 'object') ? g.subscriptionLimits : {};\n    return { ok: true, code: 200, call_id: String(g.id), rez_id: t.rez_id, sayim: t.sayim,\n             vapi_eszamanli: { sinir: lim.concurrencyLimit === undefined ? null : lim.concurrencyLimit,\n                               kalan: lim.remainingConcurrentCalls === undefined ? null : lim.remainingConcurrentCalls },\n             yanit: { ok: true, webCall: yanit } };\n  }\n  const hata = JSON.stringify(g && (g.message || g.error) ? { message: g.message, error: g.error } : {}).slice(0, 300);\n  // Vapi hesabının aynı anda görüşme sınırı doldu: 400 \"Over Concurrency Limit.\" (ölçüldü 23 Eyl 06:27, sınır 4,\n  // kuyruktaki görüşmeler de sayılır). Arıza değil, meşguliyet: ziyaretçi \"birazdan yeniden dene\" görür. Sınır\n  // Vapi'nin kendi sayacı olduğu için görüşme bitince HEMEN boşalır (1. turun 185 sn'lik kilidinin yerine).\n  if (kod === 400 && /concurrency/i.test(hata)) {\n    return { ok: false, code: 429, reason: 'mesgul', rez_id: t.rez_id, vapi_kod: kod, vapi_hata: hata, yanit: { ok: false, reason: 'mesgul' } };\n  }\n  return { ok: false, code: 502, rez_id: t.rez_id, vapi_kod: kod || null, vapi_hata: hata, yanit: { ok: false, reason: 'upstream' } };\n}\n\nfunction calis(ctx) {\n  const t = ctx.$('Kapı: tavan').first().json;\n  return [{ json: sonuc(t, ctx.$json || {}) }];\n}\n// @N8N\n// n8n'in kod çözümleyicisi hangi düğümün verisini vereceğini dolar-parantez içindeki düğüm adından okur;\n// ctx.$ üzerinden çağrı görünmez (ölçüldü 23 Eyl 02:47: \"hasn't been executed\"). Adlar burada AÇIKÇA yazılır.\nconst HAZIR = {\n  'Kapı: tavan': $('Kapı: tavan').first().json,\n};\nconst ONCEKI = (ad) => ({ first: () => ({ json: HAZIR[ad] }) });\nreturn calis({ $json: $json, $: ONCEKI });\n"
       },
       "name": "Görüşme açıldı mı?",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1300,
+        1960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.ok === true }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "name": "Açıldı mı?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        2180,
         300
       ]
     },
@@ -158,8 +231,47 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        1520,
+        2400,
         300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- vapi-web DEFTERİ · Vapi görüşmeyi açamadı: ayrılan yer düşülür (satır silinmez; 'robotla.bosa' eklenir,\n-- sayım bu satırı taşıyan ayırmayı saymaz). Ziyaretçinin hakkı ve günün toplamı Vapi arızası yüzünden yanmaz.\n-- $1 rez_id · $2 kanal · $3 Vapi HTTP kodu\nselect log_event((select id from owners where business_name = 'Recla' order by created_at limit 1), 'robotla.bosa', null,\n                 jsonb_build_object('rez', $1::text, 'kanal', $2::text, 'vapi_kod', $3::text), 'system', 'warn') as bosa_id;",
+        "options": {
+          "queryReplacement": "={{ [ $json.rez_id || '', $('Kapı: istek').first().json.kanal, String($json.vapi_kod || '') ] }}"
+        }
+      },
+      "name": "Defter: boşa düştü",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        2180,
+        520
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "0RrRQGJ2Gsb7UA1J",
+          "name": "Recla Supabase Postgres"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Görüşme açıldı mı?').first().json.yanit) }}",
+        "options": {
+          "responseCode": "={{ $('Görüşme açıldı mı?').first().json.code || 502 }}"
+        }
+      },
+      "name": "Respond: açılamadı",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        520
       ]
     }
   ],
@@ -168,14 +280,54 @@
       "main": [
         [
           {
-            "node": "Kapı: tavan + tek görüşme",
+            "node": "Kapı: istek",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Kapı: tavan + tek görüşme": {
+    "Kapı: istek": {
+      "main": [
+        [
+          {
+            "node": "İstek geçerli mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "İstek geçerli mi?": {
+      "main": [
+        [
+          {
+            "node": "Defter: yer ayır",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: sonuç",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Defter: yer ayır": {
+      "main": [
+        [
+          {
+            "node": "Kapı: tavan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kapı: tavan": {
       "main": [
         [
           {
@@ -230,7 +382,36 @@
       "main": [
         [
           {
+            "node": "Açıldı mı?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Açıldı mı?": {
+      "main": [
+        [
+          {
             "node": "Respond: sonuç",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Defter: boşa düştü",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Defter: boşa düştü": {
+      "main": [
+        [
+          {
+            "node": "Respond: açılamadı",
             "type": "main",
             "index": 0
           }

@@ -15,13 +15,16 @@
 //
 // Tarayıcının gönderdiği gövde (asistan kimliği, süre, istem) BİLEREK YOK SAYILIR:
 // hangi asistanın, kaç saniye konuşacağı n8n akışında sabittir (vapi-web.json).
-// Sert tavanlar (a0GjG6td) n8n'de, kalıcı sayaçta: görüşme ≤ 180 sn · IP özeti başına
-// günde 2 · toplam günde 30 · aynı anda tek görüşme. Buradaki sınır yalnız ani sel içindir.
+// Sert tavanlar (a0GjG6td) n8n'de; defter Supabase events, işlem kilidi altında (static data yok):
+// görüşme ≤ 180 sn · IP özeti başına günde 2 · toplam günde 30. Aynı anda görüşme sınırı Vapi hesabınınki
+// (dolunca n8n 429 "mesgul" döner; görüşme bitince hemen boşalır).
+// Buradaki sınır yalnız ani sel içindir (örnek başına bellekte, dakikada 4).
 //
 // Ortam değişkenleri: YENİ env YOK. `TESHIS_WEBHOOK_SECRET` (Production'da tanımlı,
 // api/isletme.js ve api/teshis.js ile aynı) n8n webhook'unun Header Auth anahtarıdır.
 // Preview'da BİLEREK boş → 500 `config` (önizlemeden gerçek görüşme açılmasın).
-// Kill switch: n8n'de `vapi-web` akışını pasife al → bu uç 502 döner, sayfa "şu an kapalı" der.
+// Kill switch: `vapi_araci.py kapat --uygula` (skill) → n8n `vapi-web` pasif, bu uç 502 döner, sayfa
+// "şu an açılamadı" der; süren görüşmeler Vapi controlUrl ile o an biter.
 // Sır politikası: bu dosyada hiçbir anahtar DEĞERİ yok, yalnız adları geçer.
 // =============================================================================
 
@@ -80,8 +83,11 @@ async function handler(req, res) {
   if (!/application\/json/i.test(String(req.headers['content-type'] || ''))) {
     return yanit(res, 415, { ok: false, reason: 'content_type' });
   }
-  // Aynı-origin kapısı: tarayıcı POST'ta Origin gönderir; yoksa ya da Host'la
-  // eşleşmiyorsa görüşme açılmaz (tarayıcı dışı istemci bu kapıyı açamaz).
+  // Aynı-origin kapısı: TARAYICI POST'ta Origin gönderir ve sayfa betiği onu değiştiremez; başka
+  // bir sitedeki sayfa bu uçtan görüşme açamaz. Tarayıcı DIŞI bir istemci (curl, betik) Origin
+  // başlığını elle yazıp bu kapıdan GEÇER (ölçüldü 23 Eyl 2. tur: önizlemede elle Origin → 403 değil
+  // 500 config). Asıl sınır n8n'deki tavanlardır: bir betik IP başına günde 2, hepsi birlikte günde 30
+  // görüşmeden fazlasını açamaz; ama o 30'u tüketirse gerçek ziyaretçi "sınır doldu" görür.
   let host = null;
   try { host = new URL(String(req.headers.origin || '')).host; } catch (_) { host = null; }
   if (!host || host !== String(req.headers.host || '')) {

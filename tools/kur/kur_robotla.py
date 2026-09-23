@@ -7,8 +7,8 @@
 Sayfa ne yapar: ziyaretçi tek düğmeye basar → tarayıcı mikrofon izni ister → Vapi Web SDK'sı
 `/api/robotla-konus/call/web` (aynı origin) üzerinden görüşme açar → Recla'nın Türkçe teşhis
 robotu konuşur. Vapi anahtarı tarayıcıya İNMEZ (FDoOKmmI); sayfa hiçbir anahtar taşımaz.
-Sert tavanlar sunucuda (a0GjG6td): görüşme ≤ 180 sn · IP başına günde 2 · toplam günde 30 · aynı
-anda tek görüşme. Robotun kendisi `$/Robotlar/satis/skills/sesli-ajan/`.
+Sert tavanlar sunucuda (a0GjG6td): görüşme ≤ 180 sn · IP başına günde 2 · toplam günde 30 (defter Supabase
+events, işlem kilidi; aynı anda görüşme sınırı Vapi hesabınınki, dolunca "meşgul"). Robotun kendisi `$/Robotlar/satis/skills/sesli-ajan/`.
 
 Tasarım landing'in çerçevesinden OKUNUR (tools/kur/ortak.css): renk, yazı tipi, işaret aynı; bu
 dosya ortak.css'i DEĞİŞTİRMEZ, yalnız gereken kuralları seçip basar. kur_ortak.py İÇE AKTARILMAZ
@@ -77,7 +77,7 @@ M = {
     "robotlar": "Robotlar",
     "h_rate_ip": "Bugün bu bağlantıdan iki görüşme yapıldı. Yarın yeniden dene ya da saatini kendin seç:",
     "h_rate_total": "Bugünkü görüşme sınırı doldu. Yarın yeniden dene ya da saatini kendin seç:",
-    "h_mesgul": "Robot şu an başka biriyle konuşuyor. Üç dakika içinde yeniden dene ya da saatini kendin seç:",
+    "h_mesgul": "Robot şu an başka görüşmelerde. Birazdan yeniden dene ya da saatini kendin seç:",
     "h_rate": "Kısa sürede çok deneme oldu. Bir dakika sonra yeniden dene ya da saatini kendin seç:",
     "h_mikrofon": "Mikrofon izni verilmedi. Uygulama içi bir tarayıcıdaysan bağlantıyı Safari ya da Chrome'da aç; "
                   "değilsen adres çubuğundaki mikrofon simgesinden izin ver. Ya da saatini kendin seç:",
@@ -97,11 +97,11 @@ IZ = [
     {"tr": "İstenen saat doluysa görüşme bitmez; iki somut boş saat önerilir.",
      "k": [("rIteXPSs", "If they call in and then you don't provide an alternative, of course, they're not going to book."),
            ("UXM1QkBn", "People don't commit to big, they commit to clear.")]},
-    {"tr": "Anahtarlar sunucuda kalır, tarayıcına inmez. Görüşme en çok üç dakika, günde sınırlı sayıda açılır; "
-           "tek düğmeyle bütün hat kapatılabilir.",
+    {"tr": "Anahtarlar sunucuda kalır, tarayıcına inmez. Görüşme en çok üç dakika sürer, günde sınırlı sayıda açılır; "
+           "Recla hattı tek komutla kapatır, açık kalan görüşme de en geç üç dakikada biter.",
      "k": [("FDoOKmmI", "Keeps \"N8N_WEBHOOK_URL\" (and any future secrets) out of the client."),
            ("a0GjG6td", "you must have a kill switch like a red button in your desk")]},
-    {"tr": "Her görüşmenin kaydı okunur; robotun yanlışları oradan bulunup düzeltilir.",
+    {"tr": "Her görüşmenin özeti, ses kaydının bağlantısı ve yazıya dökümü Recla'nın e-postasına düşer.",
      "k": [("rIteXPSs", "Call logs. This is an extremely useful section. Let me explain to you why. This is your feedback loops.")]},
 ]
 
