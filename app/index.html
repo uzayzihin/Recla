@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <title>Recla — müşterini bulur, mesajını yazar, sen onaylarsın</title>
 <meta name="description" content="Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez. Ücretsiz başla, Gmail'ini sonra bağla." />
-<meta name="author" content="PCS Yazılım ve Organizasyon Şirketi" />
+<meta name="author" content="PCS Yazılım Organizasyon Limited Şirketi" />
 <meta name="keywords" content="satış robotu, AI asistan, lead bulma, işletme, esnaf, Türkiye, SaaS, Reader Claud, Recla" />
 <link rel="canonical" href="https://recla.app/" />
 
@@ -44,17 +44,62 @@
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://recla.app/#kurulus",
-      "name": "PCS Yazılım ve Organizasyon Şirketi",
+      "@id": "https://recla.app/#kurum",
+      "name": "Recla",
+      "legalName": "PCS Yazılım Organizasyon Limited Şirketi",
       "url": "https://recla.app/",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://recla.app/public/og-cover.png",
-        "width": 1200,
-        "height": 630
+      "logo": "https://recla.app/icon.svg",
+      "image": "https://recla.app/public/og-cover.png",
+      "email": "hello@recla.app",
+      "telephone": "+90 535 207 26 06",
+      "sameAs": [
+        "https://www.instagram.com/recla.app/",
+        "https://www.linkedin.com/company/pcssoft/"
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "name": "Zaim Teknopark",
+        "streetAddress": "Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53",
+        "addressLocality": "Küçükçekmece",
+        "addressRegion": "İstanbul",
+        "postalCode": "34303",
+        "addressCountry": "TR"
       },
-      "brand": { "@type": "Brand", "name": "Recla" },
-      "areaServed": { "@type": "Country", "name": "Türkiye" }
+      "taxID": "7230822097",
+      "foundingDate": "2021",
+      "founder": {
+        "@type": "Person",
+        "name": "Yusuf İslam Aydın",
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "Özyeğin Üniversitesi",
+          "department": {
+            "@type": "Organization",
+            "name": "Endüstri Mühendisliği"
+          }
+        }
+      },
+      "knowsAbout": [
+        "Müşteri kaçağı teşhisi",
+        "Pazarlama teşhisi ve dijital pazarlama kurulumu",
+        "Lead makinesi: doğrulanmış karar verici listesi"
+      ],
+      "areaServed": {
+        "@type": "Country",
+        "name": "Türkiye"
+      },
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "hello@recla.app",
+          "telephone": "+90 535 207 26 06",
+          "availableLanguage": [
+            "tr",
+            "en"
+          ]
+        }
+      ]
     },
     {
       "@type": "SoftwareApplication",
@@ -66,7 +111,7 @@
       "inLanguage": "tr-TR",
       "description": "Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez.",
       "image": "https://recla.app/public/og-cover.png",
-      "publisher": { "@id": "https://recla.app/#kurulus" },
+      "publisher": { "@id": "https://recla.app/#kurum" },
       "offers": [
         {
           "@type": "Offer",
@@ -4862,14 +4907,14 @@ const RC_ROBOTLAR = {
       ['§6 Karar görüşmesi','13 aşama, üç kabul edilebilir sonuç, sahte ilerleme sinyalleri.',
        'ai-automation-core motorunu çalıştır, §6 KARAR GÖRÜŞMESİ MOTORU bölümünü uygula. 13 aşamayı sırala, teşhis bitmeden değer çerçevesine geçme. Altı sahte ilerleme sinyalini kontrol et.'],
       ['§8 Ölç ve düzelt','Hangi sinyal hangi bölüme gider.',
-       'ai-automation-core motorunu çalıştır, §8 ÖLÇÜM ve DÜZELTME bölümünü uygula. Sayılarımı vereceğim. Kurs sayı vermiyorsa eşik uydurma.'],
+       'ai-automation-core motorunu çalıştır, §8 ÖLÇÜM ve DÜZELTME bölümünü uygula. Sayılarımı vereceğim. Kaynak sayı vermiyorsa eşik uydurma.'],
       ['§13 Prototip / araç','Ne inşa edeceğim, hangi araçla, nasıl yayına alırım.',
        'ai-automation-core motorunu çalıştır, §13 TEKNİK KATMAN bölümünü uygula. Fırsat çerçevesi, araç seçimi ve ajan yönetişimini sırayla değerlendir.'],
     ],
   },
   business: {
     ad: 'Business Mastery', motor: 'business-mastery-core',
-    ozet: 'Satışın mekaniği. The Real World · Business Mastery kampüsünün 147 dersinden.',
+    ozet: 'Satışın mekaniği: görüşme, itiraz, kapanış. Kaynak izleri Business Mastery müfredatına gider.',
     adimlar: [
       ['Satış görüşmesi','Frame, qualifying, milestone, kapanış, high-ticket.',
        'business-mastery-core motorunu çalıştır, 01-satis-motoru bölümünü uygula. Görüşmem var. Frame kurulumunu, niteleme sorularını ve kapanış adımlarını sırayla ver. Nitelemeden sunuma geçme.'],
@@ -4879,7 +4924,7 @@ const RC_ROBOTLAR = {
        'business-mastery-core motorunu çalıştır, 02-outreach-motoru bölümünün gönderim öncesi kontrol listesini uygula. Mesajımı vereceğim. Maddeleri tek tek işaretle, bar testini uygula.'],
       ['Teklifi karşı konulmaz yap','Keskin mesaj, kitleyi tanımak, iki adımlı lead üretimi.',
        'business-mastery-core motorunu çalıştır, 03-pazarlama-motoru bölümünü uygula. Teklifimi vereceğim. Karşı konulmaz teklif ölçütlerini uygula ve ölçülebilir hâle getir.'],
-      ['Sınırsız müşteri','Beş derslik sistem + aç pazar bulma + takip.',
+      ['Sınırsız müşteri','Beş bölümlük sistem + aç pazar bulma + takip.',
        'business-mastery-core motorunu çalıştır, 04-isletme-motoru bölümünün SINIRSIZ MÜŞTERİ ve AÇ PAZAR kısımlarını uygula. Sektörümü söyleyeceğim.'],
       ['Zor müşteri / sunum','Çatışma yönetimi, müşteri davranışı, topluluk önünde konuşma.',
        'business-mastery-core motorunu çalıştır, 05-iletisim-motoru bölümünü uygula. Durumu anlatacağım. Çatışmayı büyütmeden yönet.'],
@@ -7341,7 +7386,7 @@ async function showCustomersSheet(opts){
       followup: `${leadCtx} Bu lead'e bir önceki mesaj atıldı ama cevap gelmedi. Yeni açıyla kısa takip mesajı yaz (örnek: önceki mesajda eksik kalan fiyat/özellik/zaman, ya da yeni bir sebep ekle). Onay kuyruğuna bırak.`,
       reply: `${leadCtx} Bu lead cevap verdi. Konuşma history'ye bak, son cevabına uygun yanıt taslığı çıkar — satışa götüren, soruyu cevaplayan, açık soru ile biten. Onay kuyruğuna bırak.`,
       close: `${leadCtx} Bu lead görüşmede / randevuda — şimdi satış kapama zamanı. Kararı netleştirecek mesaj/script yaz: net fiyat, açık çağrı (örn: "yarın ödeme yapabilirsek bugün başlatırım"), kapanış sorusu. Onay kuyruğuna bırak.`,
-      postmortem: `${leadCtx} Bu lead ${lead.status === 'won' ? 'kazanıldı' : 'kaybedildi'}. Hangi mesaj/aksiyon işe yaradı (veya çuvalladı)? Genel pipeline'a yansıtılacak ders nedir? Kısa madde halinde analiz, sonraki lead'lere uygulanacak ipuçlarıyla.`,
+      postmortem: `${leadCtx} Bu lead ${lead.status === 'won' ? 'kazanıldı' : 'kaybedildi'}. Hangi mesaj/aksiyon işe yaradı (veya çuvalladı)? Genel pipeline'a yansıtılacak çıkarım nedir? Kısa madde halinde analiz, sonraki lead'lere uygulanacak ipuçlarıyla.`,
       wa: `${leadCtx} Bu lead için kısa (max 3 cümle) WhatsApp mesajı yaz — selam vermeden iş gör, satışa götür. Onay kuyruğuna bırak.`,
       call: `${leadCtx} Bu lead için telefon araması scripti hazırla: açılış (10 sn), ana itiraz tahmini + cevap, kapanış cümlesi. Kısa, telefon başında okunabilir.`,
       risk: `${leadCtx} Bu lead'in satışa neden uygun OLMAYABILECEĞINI dürüstçe analiz et. Hangi sinyaller risk gösteriyor? Vakit kaybı mı, devam mı?`,
@@ -8767,7 +8812,7 @@ async function showSystemsSheet(){
     `}
 
     <div class="rc-ld__section-title" style="margin-top:18px">🎯 Hazır niş şablonları (tek tıkla kur)</div>
-    <div class="rc-set__hint" style="margin-bottom:10px">Ders 2: Genelci olma — niş uzmanı ol. Tıklarsan sistem + plan (ICP, ton, paket, şehir) tek seferde hazırlanır. Sonra düzenlersin.</div>
+    <div class="rc-set__hint" style="margin-bottom:10px">Genelci olma, niş uzmanı ol. Tıklarsan sistem + plan (ICP, ton, paket, şehir) tek seferde hazırlanır. Sonra düzenlersin. Kaynak izi · iycsZcQC</div>
     ${(['🩺 Sağlık', '💰 Varlık', '❤️ İlişkiler']).map(mk => `
       <div class="rc-sys__market-title">${mk} pazarı</div>
       <div class="rc-sys__preset-grid">
@@ -9194,7 +9239,7 @@ function showHelpSheet(){
 
     <details class="rc-help__q">
       <summary>Neden doğrudan patronu/karar vereni aramak gerekiyor?</summary>
-      <div class="rc-help__a">İşletme geneline veya yetkisiz çalışanlara (sekreter, kişisel antrenör vb.) yapılan satış konuşmaları zaman kaybıdır; karar verme ve bütçe yetkisi olan karar vericileri (kurucu, sahip, ortak, pazarlama direktörü) hedeflemelisiniz. Bu kişileri bulmak için:<br>- <b>Hakkımızda (About Us) / Ekibimiz (Team) Sayfası:</b> Şirket web sitelerinin bu alanlarını tarayarak kurucu/yönetici isimlerini arayın.<br>- <b>LinkedIn Arama:</b> Eğer web sitesinde bilgi yoksa veya kısıtlıysa, LinkedIn üzerinden şirket adını ve kilit unvanları aratarak karar vericileri tespit edin. Sonraki derslerde bu kişileri yapay zeka ile otomatik bulacağız.</div>
+      <div class="rc-help__a">İşletme geneline veya yetkisiz çalışanlara (sekreter, kişisel antrenör vb.) yapılan satış konuşmaları zaman kaybıdır; karar verme ve bütçe yetkisi olan karar vericileri (kurucu, sahip, ortak, pazarlama direktörü) hedeflemelisiniz. Bu kişileri bulmak için:<br>- <b>Hakkımızda (About Us) / Ekibimiz (Team) Sayfası:</b> Şirket web sitelerinin bu alanlarını tarayarak kurucu/yönetici isimlerini arayın.<br>- <b>LinkedIn Arama:</b> Eğer web sitesinde bilgi yoksa veya kısıtlıysa, LinkedIn üzerinden şirket adını ve kilit unvanları aratarak karar vericileri tespit edin. Robottan da isteyebilirsiniz: sohbete firmanın adını yazıp karar vereni aramasını söyleyin.</div>
     </details>
 
 
@@ -12352,7 +12397,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               intro.className = 'rc-bub rc-a rc-onbintro';
               intro.innerHTML = `
                 <div class="rc-onbintro__title">İlk sistemi kur</div>
-                <div class="rc-onbintro__body">Ders 1: Money Loves Speed (B2B kestirme). Ders 2: Genelci olma, <b>niş uzmanı</b> ol. Önce <b>pazar</b> seç, sonra <b>niş</b> (belirli bir meslek).</div>
+                <div class="rc-onbintro__body">Para hızı sever: işletmeye satmak (B2B) kestirme yoldur. Genelci olma, <b>niş uzmanı</b> ol. Önce <b>pazar</b> seç, sonra <b>niş</b> (belirli bir meslek). Kaynak izi · XWobK9US · iycsZcQC</div>
                 <div class="rc-onbintro__steps">
                   <div class="rc-onbintro__step"><b>1. Pazar</b><br>Sağlık · Varlık · İlişkiler — 3 pazardan biri.</div>
                   <div class="rc-onbintro__step"><b>2. Niş</b><br>O pazarda belirli bir meslek (fizyoterapist, muhasebeci, fotoğrafçı...).</div>
