@@ -35,9 +35,14 @@ Kurallar (her biri aşağıda KAPI ile ölçülür, biri kalırsa sayfa BASILMAZ
     18. tur: çelişki tablosu tarih, takvim seçimi, sahiplik, ölçüm sonucu, güncelleme biçimi ve cevap sayfası cümlelerine genişledi;
     balonun adı kartın NE ÖĞRETİYOR'undan başka bir konuyu taşırsa (ormd8kWA "ne zaman ve nasıl") DUR; söz türün sözcüğünü taşır.
     20. tur (öz-denetim 17. tur): "ölçülmedi" kuralı bağlı metnin HER cümlesine bakar (son cümleye değil); cümledeki sayı balonun
-    sözündeki sayıyla çelişirse DUR (IZ_CELISKI "sayı"); künye kuralının yalnız kendisinin yakaladığı kırmızısı var; ardışık iki
-    kayıt satırı aynı kimliği aynı hükümle taşıyorsa ikincisi çipsiz; dokunmatik aygıtta çipin görünmez vuruş alanı komşu hedefin
-    görünen kutusuna değmeden 45 px'e kadar genişler (görünür boyu aynı); katman açıcısı ve bağlantısı 44 px.
+    sözündeki sayıyla çelişirse DUR (IZ_CELISKI "sayı"); künye kuralının yalnız kendisinin yakaladığı kırmızısı var; dokunmatik
+    aygıtta çipin görünmez vuruş alanı komşu hedefin görünen kutusuna değmeden 45 px'e kadar genişler (görünür boyu aynı); katman
+    açıcısı ve bağlantısı 44 px.
+    21. tur (öz-denetim 18. tur, kullanıcı kararı B): 20. turun tekrar-silme kuralı kalktı; kayıt akışının her satırı kendi izini
+    taşır, izsiz kayıt satırı = DUR (tablo izin verse de). Komşu çipler arasındaki boşluk ihtiyaca göre paylaşılır; yetmezse
+    yalnız dokunmatikte ve yalnız o çipin yanında yer açılır (blok altına boşluk ya da o satır). Dokunma kapısı: beş sayfa
+    320-1280 px'te gerçek tarayıcıda (pointer:coarse) ölçülür; vuruş alanı 44'ün altında hedef, başka hedefin görünen kutusunu
+    örten hedef ya da yatay taşma = DUR.
 
 Ortak dosyalar (ortak.css · kimlikler3.js · hareket.js · kur_ortak.py) YALNIZ OKUNUR, değiştirilmez.
 kur_ortak İÇE AKTARILMAZ: içe aktarma anında olcum() kapısı koşuyor (kurulu sistem sayısı) ve bu
@@ -989,11 +994,12 @@ JS_YENI = """(function(){
   iv=setInterval(bak,60000);
 })();"""
 
+# 20. turun betiği (yalnız --sina: HEDEF 2'nin eski hâli kırmızısı; sayfaya basılmaz). Açıklaması:
 # 20. tur (öz-denetim 17. tur İ-1): çipin görünmez vuruş alanının payı (CSS_EK'teki .k::before, yalnız pointer:coarse). Varsayılan pay
 # yukarı 20.5, aşağı 9.5 px (toplam 15 + 30 = 45): çipin altındaki ölçüm nesnesi satırı ve kayıt akışının sonraki satırı yakın, yukarısı
 # çipin kendi cümlesi. Komşu hedefin görünen kutusu payı keser; komşu çipse boşluk ikiye bölünür; yukarıda kesilen pay aşağıya, aşağıda
 # kesilen yukarıya aktarılır. Sabit alt çubuk (.alt-cubuk) komşu sayılmaz (kaydırmayla yer değiştirir). Yerleşim değişince yeniden ölçülür.
-JS_DOKUN = """(function(){
+JS_DOKUN_20TUR = """(function(){
   if(!window.matchMedia||!window.matchMedia("(pointer:coarse)").matches) return;
   var SEC="code.k, a[href], button, summary", YUK=45, UST=20.5, z=0;
   function hesapla(){
@@ -1012,6 +1018,94 @@ JS_DOKUN = """(function(){
       u=Math.max(0,Math.min(ek-d,ust));
       c.e.style.setProperty("--k-ust",u.toFixed(1)+"px"); c.e.style.setProperty("--k-alt",d.toFixed(1)+"px");
     });
+  }
+  function sonra(){ clearTimeout(z); z=setTimeout(hesapla,120); }
+  hesapla();
+  window.addEventListener("load",sonra); window.addEventListener("resize",sonra);
+  document.addEventListener("toggle",sonra,true); document.addEventListener("transitionend",sonra,true); document.addEventListener("animationend",sonra,true);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(sonra);
+})();"""
+
+# 21. tur (öz-denetim 18. tur İ-1 kalıntısı, kullanıcı kararı B): 20. turun payı 390 · 414 · 430 px'te 5 çipte 44'ün altında kaldı
+# (TBhS34km next-steps 34,4 · waxH48FI next-steps 42,7 · XJUqWH34 e-posta 32,4 · lX9YlG3M working-robots 38,8; ölçüldü). İki sebep:
+#   (1) iki çip üst üste satırdaysa aradaki boşluk hep YARI YARIYA bölünüyordu; üstteki çipin yukarıda yeri varken alttaki sıkışıyordu
+#       (waxH48FI: yukarıda 40,5 px boşluk yarıya indi, aşağıdaki TBhS34km'e de yarısı kaldı).
+#   (2) paragrafın son satırındaki çip, altındaki ölçüm nesnesi bağlantısıyla (12-13,5 px) ve üstündeki çiple arasında sıkışıyordu:
+#       geometride 44 px yer yoktu, hangi paylaşım olursa olsun eşik altı.
+# Düzeltme: (1) çip çiftinin boşluğu İHTİYACA göre paylaşılır (her çipin öbür yanının verdiği pay düşülür; birkaç turda oturur).
+# (2) paylaşımdan sonra hâlâ 44'e ulaşamayan çipte yer açılır, iki yoldan biriyle:
+#     · onu sınırlayan komşu, çipin bloğunun ALTINDAKİ bir hedefse (ölçüm nesnesi bağlantısı) bloğun altına eksik kadar boşluk
+#       (padding-bottom) konur: paragraf ile bağlantı sırası arası birkaç px açılır, paragrafın satır aralığı değişmez;
+#     · değilse (üst üste satırda iki çip) o çipin SATIRI açılır: yalnız o çipe satır yüksekliği (line-height) verilir, satır kutusu
+#       büyür. Satır içi öğede line-height çipin görünen kutusunu (66,8×15), zeminini ve balonunu değiştirmez (balon kendi
+#       line-height'ını taşır).
+# Yalnız dokunmatikte ve yalnız eksik çipin yanında; masaüstünde hiçbir şey değişmez. Her yeniden ölçümde önce açılan boşluklar geri
+# alınır, sonra yeniden hesaplanır (yeniden boyutlandırmada birikmez).
+# Eşik YctmS3iZ "tiny touch targets (<44px)" (kartın kendi notu: bağımsız denetimden geçmedi, denetim borcu). Kapı: dokunma_kapisi.
+JS_DOKUN = """(function(){
+  if(!window.matchMedia||!window.matchMedia("(pointer:coarse)").matches) return;
+  var SEC="code.k, a[href], button, summary", YUK=45, UST=20.5, z=0;
+  function olc(){
+    return [].slice.call(document.querySelectorAll(SEC)).filter(function(e){ return !e.closest(".alt-cubuk,.dil"); })
+      .map(function(e){ return {e:e, r:e.getBoundingClientRect(), k:e.matches("code.k")}; })
+      .filter(function(x){ return x.r.width>0&&x.r.height>0; });
+  }
+  function payla(T){
+    var C=T.filter(function(x){ return x.k; }), P=[];
+    C.forEach(function(c){ c.fu=YUK; c.fd=YUK; c.fdO=null; c.pu=[]; c.pd=[]; c.ek=Math.max(0,YUK-c.r.height); });
+    C.forEach(function(c){
+      var r=c.r;
+      T.forEach(function(o){
+        if(o===c||o.e.contains(c.e)||c.e.contains(o.e)||o.r.left>=r.right||o.r.right<=r.left) return;
+        if(o.r.bottom<=r.top+0.5){ if(!o.k) c.fu=Math.min(c.fu,r.top-o.r.bottom-0.5); }
+        else if(o.r.top>=r.bottom-0.5){
+          if(!o.k){ if(o.r.top-r.bottom-0.5<c.fd){ c.fd=o.r.top-r.bottom-0.5; c.fdO=o; } }
+          else { var g=Math.max(0,o.r.top-r.bottom-1), p={a:c,b:o,g:g,sa:g/2,sb:g/2}; P.push(p); c.pd.push(p); o.pu.push(p); }
+        }
+      });
+    });
+    function sinir(c){
+      var u=c.fu, d=c.fd;
+      c.pu.forEach(function(p){ u=Math.min(u,p.sb); }); c.pd.forEach(function(p){ d=Math.min(d,p.sa); });
+      c.cu=Math.max(0,u); c.cd=Math.max(0,d);
+    }
+    for(var t=0;t<4;t++){
+      C.forEach(sinir);
+      P.forEach(function(p){
+        var na=Math.max(0,p.a.ek-p.a.cu), nb=Math.max(0,p.b.ek-p.b.cd);
+        if(na+nb<=p.g){ p.sa=na+(p.g-na-nb)/2; } else { p.sa=p.g*na/(na+nb); }
+        p.sb=p.g-p.sa;
+      });
+    }
+    C.forEach(function(c){
+      sinir(c);
+      var u=Math.max(0,Math.min(UST,c.cu)), d=Math.max(0,Math.min(c.ek-u,c.cd));
+      c.u=Math.max(0,Math.min(c.ek-d,c.cu)); c.d=d;
+    });
+    return C;
+  }
+  function hesapla(){
+    [].forEach.call(document.querySelectorAll("code.k[data-dokun-satir]"),function(e){ e.style.removeProperty("line-height"); e.removeAttribute("data-dokun-satir"); });
+    [].forEach.call(document.querySelectorAll("[data-dokun-bosluk]"),function(e){ e.style.removeProperty("padding-bottom"); e.removeAttribute("data-dokun-bosluk"); });
+    var C=payla(olc());
+    for(var t=0;t<5;t++){
+      var eksik=C.filter(function(c){ return c.u+c.d<c.ek-0.05; });
+      if(!eksik.length) break;
+      eksik.forEach(function(c){
+        var e=c.e, cs=getComputedStyle(e), D=c.ek-c.u-c.d+1, B=e.parentElement;
+        while(B&&getComputedStyle(B).display==="inline") B=B.parentElement;
+        if(c.fdO&&c.cd>=c.fd-0.01&&B&&!B.contains(c.fdO.e)){
+          B.setAttribute("data-dokun-bosluk",""); B.style.paddingBottom=((parseFloat(B.style.paddingBottom)||0)+D).toFixed(1)+"px";
+          return;
+        }
+        if(cs.display!=="inline") return;
+        var lh=parseFloat(cs.lineHeight), ata=parseFloat(getComputedStyle(e.parentNode).lineHeight);
+        lh=Math.max(isNaN(lh)?0:lh, isNaN(ata)?0:ata, parseFloat(e.style.lineHeight)||0);
+        e.setAttribute("data-dokun-satir",""); e.style.lineHeight=(lh+2*D).toFixed(1)+"px";
+      });
+      C=payla(olc());
+    }
+    C.forEach(function(c){ c.e.style.setProperty("--k-ust",c.u.toFixed(1)+"px"); c.e.style.setProperty("--k-alt",c.d.toFixed(1)+"px"); });
   }
   function sonra(){ clearTimeout(z); z=setTimeout(hesapla,120); }
   hesapla();
@@ -1204,6 +1298,8 @@ button.m-kopyala:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px
 # kutusunu örttü (414'te e-posta tgbi10vb'nin merkezi XJUqWH34'ün alanına düştü, ölçüldü). Pay bu yüzden JS_DOKUN'da her çip için
 # ölçülür: komşu hedefin (çip · bağlantı · düğme · katman açıcısı) görünen kutusuna değmez; komşu çipse aradaki boşluk yarı yarıya
 # bölünür. JS yoksa pay 0 (genişletme yok, çakışma yok).
+# 21. tur: yarı yarıya bölme 390 · 414 · 430'da 5 çipi eşik altında bıraktı; bölme ihtiyaca göre, yer yetmezse o çipin yanında yer
+# açılır (JS_DOKUN üstündeki açıklama), kapı dokunma_kapisi.
 # Masaüstünde (fare) genişletme yok: bitişik satırdaki metne tıklama ve seçme balonu açmasın.
 
 # ——— sayfa iskeleti ——————————————————————————————————————————————————————————————————————
@@ -1425,6 +1521,108 @@ def og_bas(slug, og):
     yol.write_bytes(veri)
     png_kapisi(yol, og["sha"])
     return yol, True
+
+# --- dokunma kapısı (21. tur · HEDEF 2) ---
+# Öz-denetim 18. tur İ-1 kalıntısı: 20. turun payı 375'te 105/105 çipte 44'e ulaştı ama 390 · 414 · 430 px'te 5 çipte ulaşmadı; o
+# genişlikler yalnız denetçinin tarayıcısında ölçülüyordu, üretici görmüyordu. Artık basımın kapısı: beş sayfa, her genişlikte,
+# başsız tarayıcıda dokunmatik aygıt gibi (pointer:coarse) açılır, bütün sayfa bir kez kaydırılır (görünür olunca açılan bölümler
+# yerine otursun), sonra her hedef ortaya getirilip merkezinden dört yöne elementFromPoint ile VURUŞ ALANI ölçülür (görünen kutu
+# değil, parmağın gerçekten o hedefe düştüğü kesintisiz alan). DUR: bir hedefin vuruş alanı 44'ün altında · bir hedefin görünen
+# kutusunda başka bir hedef dönüyor (örtme) · yatay taşma · ölçüm betiği hata verdi ya da sonuç dönmedi.
+DOKUN_GENISLIK = (320, 360, 375, 390, 414, 430, 768, 1280)
+DOKUN_ESIK = 44
+DOKUN_OLC = r"""(function(){
+  function bitir(o){ var p=document.createElement("pre"); p.id="rc-dokun-olcum"; p.hidden=true; p.textContent=JSON.stringify(o); document.body.appendChild(p); }
+  function bekle(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+  async function olc(){
+    try{
+      var H=document.documentElement.scrollHeight;
+      for(var y=0;y<H;y+=300){ window.scrollTo(0,y); await bekle(30); }
+      await bekle(900);
+      // Okur sayfayı baştan sona kaydırmış hâl ölçülür. Başsız tarayıcının sanal saatinde görünürlük gözlemcisi ve kare döngüsü
+      // işlemiyor: açılmamış blok 12 px aşağı kaymış ve saydam kalıyor, alttaki bağlantının üstüne biniyordu (ölçüldü). Bu yüzden
+      // hareket.js'in açtığı sınıflar burada da konur, geçişler bitirilir (finish() sonsuz animasyonda hata verir, o atlanır) ve
+      // dokunma betiği yerleşim değişince olduğu gibi yeniden hesaplatılır.
+      [].forEach.call(document.querySelectorAll(".acil"),function(a){ a.setAttribute("data-acildi","1"); a.classList.add("goruldu"); });
+      [].forEach.call(document.querySelectorAll(".sema"),function(a){ a.setAttribute("data-acildi","1"); a.classList.add("cizildi"); });
+      var bitsin=function(){ (document.getAnimations?document.getAnimations():[]).forEach(function(a){ try{ a.finish(); }catch(_){ } }); };
+      bitsin(); await bekle(300); bitsin();
+      window.dispatchEvent(new Event("resize")); await bekle(600);
+      window.scrollTo(0,0); await bekle(300);
+      var SEC="code.k, a[href], button, summary, input, select, textarea, [role=button]";
+      var T=[].slice.call(document.querySelectorAll(SEC)).filter(function(e){ var r=e.getBoundingClientRect(); return r.width>0&&r.height>0; });
+      var ic=function(x,e){ return !!x&&(x===e||e.contains(x)); };
+      var etk=function(x){ return x&&x.closest?x.closest(SEC):null; };
+      var out=[];
+      T.forEach(function(e){
+        e.scrollIntoView({block:"center",inline:"nearest"});
+        var r=e.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, s, yu=0, ya=0, so=0, sa=0;
+        for(s=0.5;s<80;s+=0.5){ if(ic(document.elementFromPoint(cx,cy-s),e)) yu=s; else break; }
+        for(s=0.5;s<80;s+=0.5){ if(ic(document.elementFromPoint(cx,cy+s),e)) ya=s; else break; }
+        for(s=0.5;s<200;s+=0.5){ if(ic(document.elementFromPoint(cx-s,cy),e)) so=s; else break; }
+        for(s=0.5;s<200;s+=0.5){ if(ic(document.elementFromPoint(cx+s,cy),e)) sa=s; else break; }
+        var golge=0, kim="";
+        for(var x=r.left+1;x<r.right-1;x+=2) for(var yy=r.top+1;yy<r.bottom-1;yy+=2){
+          var t=etk(document.elementFromPoint(x,yy));
+          if(t&&t!==e&&!e.contains(t)&&!t.contains(e)){ golge++; kim=kim||((t.textContent||"").trim().slice(0,12)); }
+        }
+        out.push({t:e.matches("code.k")?"cip":e.tagName.toLowerCase(), m:(e.textContent||"").trim().slice(0,16), g:so+sa+0.5, y:yu+ya+0.5,
+                  ky:+r.height.toFixed(1), golge:golge, kim:kim, merkez:ic(document.elementFromPoint(cx,cy),e)});
+      });
+      window.scrollTo(0,0);
+      bitir({coarse:matchMedia("(pointer:coarse)").matches, w:innerWidth, tasma:document.documentElement.scrollWidth-document.documentElement.clientWidth,
+             acilan:[].map.call(document.querySelectorAll("code.k[data-dokun-satir]"),function(e){ return "satır "+e.textContent.slice(0,8); })
+               .concat([].map.call(document.querySelectorAll("[data-dokun-bosluk]"),function(b){ var k=b.querySelector("code.k"); return "boşluk "+(k?k.textContent.slice(0,8):b.tagName.toLowerCase())+" "+b.style.paddingBottom; })), h:out});
+    }catch(err){ bitir({hata:String(err)}); }
+  }
+  if(document.readyState==="complete") setTimeout(olc,300); else window.addEventListener("load",function(){ setTimeout(olc,300); });
+})();"""
+
+def dokunma_olcumu(krom, doc, genislik, klasor, ad):
+    """Tek sayfa, tek genişlik: başsız tarayıcı (pointer:coarse, 2x) → ölçüm sözlüğü."""
+    yol = pathlib.Path(klasor) / ("%s-%d.html" % (ad, genislik))
+    if doc.count("</body>") != 1:
+        raise KapiKaldi("dokunma: %s sayfasında tek </body> yok; ölçüm betiği eklenemedi" % ad)
+    yol.write_text(doc.replace("</body>", "<script>\n" + DOKUN_OLC + "\n</script>\n</body>", 1), encoding="utf-8")
+    r = subprocess.run([krom, "--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2",
+                        "--window-size=%d,812" % genislik, "--blink-settings=primaryPointerType=2,availablePointerTypes=2",
+                        "--virtual-time-budget=20000", "--dump-dom", yol.as_uri()], capture_output=True, text=True, timeout=180)
+    m_ = re.search(r'<pre id="rc-dokun-olcum"[^>]*>(.*?)</pre>', r.stdout or "", re.S)
+    if not m_:
+        return {"hata": "sonuç dönmedi (çıkış %s): %s" % (r.returncode, (r.stderr or "")[-160:])}
+    return json.loads(html.unescape(m_.group(1)))
+
+def dokunma_kapisi(sayfalar, genislikler=DOKUN_GENISLIK):
+    """Beş sayfa × genişlikler. Hata listesi boş değilse KapiKaldi; geçerse özet (sayılar) döner."""
+    import concurrent.futures
+    krom = krom_yolu()
+    is_ = [(a, g) for a in sayfalar for g in genislikler]
+    with tempfile.TemporaryDirectory() as td, concurrent.futures.ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 2)) as ha:
+        son = dict(zip(is_, ha.map(lambda x: dokunma_olcumu(krom, sayfalar[x[0]], x[1], td, x[0]), is_)))
+    h, oz = [], {"olcum": len(is_), "hedef": 0, "cip": 0, "alt": 0, "golge": 0, "acilan": [], "en_kucuk_cip": None, "alt_liste": []}
+    for (a, g), d in sorted(son.items(), key=lambda x: (x[0][1], x[0][0])):
+        if d.get("hata") or not d.get("coarse") or d.get("w") != g:
+            h.append("dokunma: %s@%d ölçülemedi (%s)" % (a, g, d.get("hata") or "pointer:coarse %s · genişlik %s" % (d.get("coarse"), d.get("w"))))
+            continue
+        if d["tasma"]:
+            h.append("dokunma: %s@%d yatay taşma %s px" % (a, g, d["tasma"]))
+        oz["hedef"] += len(d["h"])
+        oz["acilan"] += ["%s@%d %s" % (a, g, x) for x in d["acilan"]]
+        for x in d["h"]:
+            if x["t"] == "cip":
+                oz["cip"] += 1
+                oz["en_kucuk_cip"] = min(oz["en_kucuk_cip"] or 1e9, x["y"], x["g"])
+            if x["y"] < DOKUN_ESIK or x["g"] < DOKUN_ESIK:
+                oz["alt"] += 1
+                oz["alt_liste"].append("%s@%d %s %s %.1f×%.1f" % (a, g, x["t"], x["m"], x["g"], x["y"]))
+            if x["golge"]:
+                oz["golge"] += 1
+                h.append("dokunma: örtme %s@%d %s %r görünen kutusunda başka hedef (%s, %d nokta)" % (a, g, x["t"], x["m"], x["kim"], x["golge"]))
+    if oz["alt"]:
+        h.append("dokunma: vuruş alanı %d'ün altında %d hedef: %s" % (DOKUN_ESIK, oz["alt"], " | ".join(oz["alt_liste"][:6])))
+    if h:
+        raise KapiKaldi("; ".join(h[:6]) + ". Sayfa BASILMADI.")
+    return oz
 
 # ——— veriyi topla ————————————————————————————————————————————————————————————————————————
 def ozet_kayit_kapisi(v):
@@ -2101,6 +2299,10 @@ def sayfa_eposta(S, v):
          % (N(s["curutme"]["iddia"]), N(s["curutme"]["uyusmazlik"])), "kaynak değil, doğrulama", ("lX9YlG3M", "XJUqWH34"), "drifted",
          ("n-denetim",)),
     ]
+    # 21. tur (öz-denetim 17. ve 18. tur İ-4/B, kullanıcı kararı B): bu listede dört komşu satır aynı izi (BitpU5y9) taşıyor ve öyle
+    # KALIR. Her satır ayrı bir ölçüm iddiasıdır (ilk teşhis · yeniden ölçüm · Perplexity · ChatGPT); iz o satırın hangi kayda dayandığını
+    # söyler, komşusunun izi onu kapsamaz. Tekrarı silmek 23:04 Gemini satırında olduğu gibi okura izsiz bir iddia bırakır. Kapı: her
+    # kayıt satırı çip taşır (yerlesim_hatalari "kayıt satırı izsiz").
     # Hüküm çalışan robotlar sayfasıyla aynı sınıftan (öz-denetim 6. tur A2): altıncı alan yoksa "aligned"; yedinci alan ölçüm nesnesi
     iz = [x if len(x) >= 6 else x + ("aligned",) for x in iz]
     iz = [x if len(x) == 7 else x + ((),) for x in iz]
@@ -2560,11 +2762,12 @@ def sayfa_robotlar(S, v, maliyet=False):
              + "".join('<div class="m-sayi%s"><b>%s</b><span>%s</span></div>' % (" sifir" if d in ("drifted", "incomplete") else "", N(say.get(d, 0)), HUKUM[d])
                        for d in ("aligned", "drifted", "incomplete", "suruyor"))
              + "</div></section>")
-    # 20. tur (öz-denetim 17. tur İ-4): ardışık iki satır aynı kimliği aynı işlevle (aynı hüküm, aynı kimlik dizisi) taşıyorsa ikinci
-    # satır çipsiz basılır: aynı balon üst üste iki kez açılmasın (23:05 Grok · 23:04 Gemini, ikisi de "eksik" ve XJUqWH34). Çipsiz satır
-    # "ölçülmedi" kuralına uyar (iz yalnız dürüstlük ya da çip yok); satırın yerleşim tablosu satırı da kalkar.
+    # 21. tur (öz-denetim 18. tur İ-4/A, kullanıcı kararı B): 20. turun tekrar-silme kuralı KALKTI. O kural ardışık iki satır aynı hükmü
+    # ve aynı kimliği taşıyınca ikincisini çipsiz basıyordu; 23:04 Gemini satırı ("… Ölçülmedi.") böylece izsiz kaldı, oysa sayfanın
+    # künyesi "cümle yanındaki kod o cümlenin kaynak izidir" diyor. İlke: iddia taşıyan her cümle kendi izini taşır; aynı iz komşu
+    # satırda da geçiyorsa bu tekrar yanlış değildir (17. tur notu), her satır ayrı bir iddiadır. Kapı: yerlesim_hatalari "kayıt satırı
+    # izsiz" (kayıt akışının her satırı çip taşır).
     sira = list(reversed(R))
-    tekrar = {i for i in range(1, len(sira)) if sira[i]["ders"] and (sira[i]["durum"], sira[i]["ders"]) == (sira[i - 1]["durum"], sira[i - 1]["ders"])}
     def li(r, i):
         m = ""
         if maliyet and r["maliyet"] is not None:
@@ -2574,7 +2777,7 @@ def sayfa_robotlar(S, v, maliyet=False):
         return ('<li%s%s style="--n:%d"><time>%s</time><i class="hukum h-%s">%s</i><span class="robot-adi">%s</span>'
                 '<span class="is">%s</span>%s%s%s</li>'
                 % (' data-n="%d"' % i if i is not None and i < 3 else "", a_r, i or 0, N.saat(r["an"]), r["durum"], HUKUM[r["durum"]],
-                   r["robot"], r["is"], ('<span class="m-olcu">%s</span>' % alt) if alt else "", "" if i in tekrar or not r["ders"] else '<span class="m-kler">%s</span>' % k(*r["ders"]), n_r))
+                   r["robot"], r["is"], ('<span class="m-olcu">%s</span>' % alt) if alt else "", '<span class="m-kler">%s</span>' % k(*r["ders"]) if r["ders"] else "", n_r))
     dag = "".join('<i class="d-%s" style="width:%.2f%%"></i>' % (d, 100.0 * say[d] / len(R)) for d in ("aligned", "drifted", "incomplete", "suruyor") if say.get(d))
     g.append('<section class="bolum"><h2 class="gozetim">Kayıt akışı</h2><div class="kosu m-akis acil">'
              '<div class="kosu-ust"><span class="rozetli olcum" role="note" aria-label="Recla\'nın kendi ölçümü">%s kayıttan %s\'%s bitti</span>'
@@ -3338,8 +3541,31 @@ def cip_yerlesimleri(doc):
             out.append({"kimlik": tuple(kids), "metin": bagli, "etiket": etiket, "sinif": host.sinif(), "ata": ata})
     return out
 
+# 21. tur (öz-denetim 18. tur İ-4/A): kayıt akışının (working-robots "Kayıt akışı" · e-posta "Bu mektubun izi") her satırı bir iddiadır
+# ve kendi izini taşır. 20. turun tekrar-silme kuralı 23:04 Gemini satırını çipsiz basıyordu; yerleşim tablosu da o satırı tablodan
+# çıkardığı için kapı görmedi. Kural tablodan bağımsızdır: tablo izin verse de izsiz kayıt satırı DUR. AKIS_IZ yalnız --sina'nın
+# körleştirme sınaması için (kural körleşince kendi kırmızıları kaçmalı).
+AKIS_IZ = True
+def akis_izsiz(doc):
+    """(kayıt satırı sayısı, izsiz satırlar): ul.kosu-liste'nin doğrudan li'lerinden m-kler içinde çip taşımayanlar."""
+    n_, izsiz = 0, []
+    for ul in agac(doc).altlar():
+        if ul.tag != "ul" or "kosu-liste" not in ul.sinif():
+            continue
+        for li_ in ul.c:
+            if not (hasattr(li_, "tag") and li_.tag == "li"):
+                continue
+            n_ += 1
+            kler = [x for x in li_.c if hasattr(x, "tag") and "m-kler" in x.sinif()]
+            if not any(y.tag == "code" and "k" in y.sinif() for x in kler for y in x.altlar()):
+                zm = next((x.metin() for x in li_.c if hasattr(x, "tag") and x.tag == "time"), "")
+                is_ = next((x.metin() for x in li_.c if hasattr(x, "tag") and "is" in x.sinif()), "")
+                izsiz.append("%s %s" % (zm, is_[:48]))
+    return n_, izsiz
+
 def yerlesim_hatalari(doc, sayfa, tablo=None):
-    """(sayım, hatalar). Yerleşim tablosu · (kimlik, cümle türü) · ölçülmedi kuralı · künye · balonun adı ve sözü türünü taşıyor mu."""
+    """(sayım, hatalar). Yerleşim tablosu · (kimlik, cümle türü) · ölçülmedi kuralı · künye · balonun adı ve sözü türünü taşıyor mu ·
+    kayıt akışının her satırı izli mi (21. tur)."""
     tablo = YERLESIM if tablo is None else tablo
     km_ = re.search(r"window\.RC_KIMLIK=(\{.*?\});\n", doc, re.S)
     sz_ = re.search(r"window\.RC_SOZ=(\{.*?\});\n", doc, re.S)
@@ -3409,6 +3635,9 @@ def yerlesim_hatalari(doc, sayfa, tablo=None):
                 g_ = next((e_ for e_ in govde if re.search(r"(?<![a-z])" + re.escape(e_.lower()), s_.lower())), None)
                 if g_:
                     h.append("balonun sözü sayfayla çelişiyor: %s '%s' → %r (%s)" % (kid, g_, s_[:70], neden))
+    say["akis"], izsiz = akis_izsiz(doc)
+    if AKIS_IZ and izsiz:
+        h.append("kayıt satırı izsiz (iddia taşıyan her satır kendi izini taşır; komşu satırın izi onu kapsamaz): %s" % " | ".join(izsiz[:3]))
     olu = [tablo[i] for i, _ in satirlar if not kullanilan[i]]
     if olu:
         h.append("yerleşim tablosunda ölü satır (sayfada karşılığı yok): %s" % " | ".join("%s %r" % (s_, oz) for s_, oz, _ in olu[:3]))
@@ -3536,7 +3765,9 @@ YERLESIM = [
     ("working-robots", "Site robotu bu", ("XJUqWH34",)),
     ("working-robots", "Telefon görüşmesinin özeti yazıldı", ("waxH48FI",)),
     ("working-robots", "Grok:", ("XJUqWH34",)),                                   # B-1: ölçülmedi satırı
-    # 20. tur (İ-4): "Gemini:" satırı çipsiz; hemen üstündeki Grok satırı aynı hükmü (eksik) aynı izle (XJUqWH34) taşıyor
+    # 21. tur (öz-denetim 18. tur İ-4/A): 20. turda çipsiz basılan "Gemini:" satırı izini geri aldı. Üstündeki Grok satırıyla aynı hüküm
+    # ve aynı iz; tekrar yanlış değil, iki satır iki ayrı "ölçülmedi" iddiası.
+    ("working-robots", "Gemini:", ("XJUqWH34",)),                                 # B-1: ölçülmedi satırı
     ("working-robots", "yeni sohbette soruldu", ("BitpU5y9", "tgbi10vb")),
     ("working-robots", "Bağımsız çürütme", ("lX9YlG3M", "XJUqWH34")),             # 18. tur: ormd8kWA yerine
     ("working-robots", "Claude ölçümü yan yana kondu", ("XJUqWH34",)),
@@ -3699,6 +3930,7 @@ def kapi_hepsi(sayfalar, N, v, ad_):
         kapilar(doc, a, N, v, ad_)
     iz_kapisi(sayfalar)
     kart_kapisi(v["og"]["kart"], N, v, sayfalar["e-posta"])
+    v["dokunma"] = dokunma_kapisi(sayfalar)                             # 21. tur · HEDEF 2: gerçek tarayıcıda, sonda (en pahalı kapı)
 
 def sitemapte_yol(slug, xml):
     """sitemap.xml'de bu sayfaların yolu (/<slug> ya da /<slug>/…) var mı. 16. tur basımında yakalandı: eski kapı "/supervise"
@@ -4079,10 +4311,10 @@ def sina(slug):
     b1_kalip = re.compile(r'(<span class="is">[^<]*?(?<![a-zçğıöşü])[Öö]lçülmedi[^<]*</span>(?:<span class="m-olcu">[^<]*</span>)?<span class="m-kler">)'
                           r'<code class="k">XJUqWH34</code>(</span>)')
     b1_eski, b1_n = b1_kalip.subn(r'\1<code class="k">BitpU5y9</code>\2', wr)
-    # 20. tur (İ-4): Gemini satırı çipsiz (üstündeki Grok satırıyla aynı hüküm, aynı iz); çipli ölçülmedi satırı dört değil üç
-    if b1_n != 3:
-        raise SystemExit("sınama: working-robots'ta 3 çipli ölçülmedi satırı bulunmalıydı, %d bulundu (B-1 kırmızısı geçersiz)" % b1_n)
-    b1_satir = ("Grok:", "ChatGPT ilk deneme", "Google yapay zekâ özeti denendi")
+    # 21. tur (İ-4/A): Gemini satırı izini geri aldı; çipli ölçülmedi satırı yine dört (20. turda üçtü)
+    if b1_n != 4:
+        raise SystemExit("sınama: working-robots'ta 4 çipli ölçülmedi satırı bulunmalıydı, %d bulundu (B-1 kırmızısı geçersiz)" % b1_n)
+    b1_satir = ("Grok:", "Gemini:", "ChatGPT ilk deneme", "Google yapay zekâ özeti denendi")
     # 17. tur: etiket katmanı cümlesi "Öğrenilen" paragrafının son cümlesi ve çipsiz; B-2'nin eski hâli çipi o cümlenin ardına koyar.
     ogr = re.findall(r'(<span>Öğrenilen</span><p>[^<]*<code class="k">tgbi10vb</code>[^<]*?)(</p>)', ix)
     if len(ogr) != 1 or "etiket katmanı" not in ogr[0][0].split("tgbi10vb")[-1]:
@@ -4526,13 +4758,6 @@ def sina(slug):
     y20_kirmizi.append(("R9 XJUqWH34 sözü 'take any information …' (working-robots)",
                         lambda: kapilar(rc_boz(ws_, "RC_SOZ", "XJUqWH34", eski_bitp), "working-robots", N, v, ad_),
                         "balonun sözü türünü taşımıyor: XJUqWH34", "yerleşim tablosu"))
-    # İ-4: Gemini satırına aynı balon geri konursa tablo durdurur
-    gm_ = re.search(r'(<span class="is">Gemini:[^<]*</span>)(?!<span class="m-kler">)', ws_)
-    if not gm_:
-        raise SystemExit("sınama: working-robots Gemini satırı çipsiz bulunamadı (20. tur İ-4 kırmızısı geçersiz)")
-    d_ = ws_.replace(gm_.group(0), gm_.group(1) + '<span class="m-kler">%s</span>' % cip_("XJUqWH34"), 1)
-    y20_kirmizi.append(("İ-4 Gemini satırında aynı balon ikinci kez (working-robots)", lambda d_=d_: kapilar(d_, "working-robots", N, v, ad_),
-                        "yerleşim tablosunda yok", None))
     # İ-3: künye kuralının KENDİ kırmızısı. DruFs8PM'in türü ("kayıt/kayd") künye cümlesinde ("kaydın adı açılır") tutar, çelişkisi yok:
     # bu kırmızıyı yalnız künye kuralı durdurur. Aşağıda kural körleştirilir (DruFs8PM künyeye izinli) ve beş kırmızının beşi KAÇMALI.
     kunye_dr = []
@@ -4572,6 +4797,131 @@ def sina(slug):
     print("künye kuralı: kendi kırmızısı %d · kural körleşince kaçan %d/%d" % (len(kunye_dr), kunye_kacan, len(kunye_dr)))
     if kunye_kacan != len(kunye_dr):
         raise SystemExit(1)
+    # 21. tur (öz-denetim 18. tur, kullanıcı kararı B) · HEDEF 1: 20. turun basımı KIRMIZI. Tablo her birinde o hâle izin verir
+    # (Gemini satırı tabloda yok) → "kayıt satırı izsiz" kuralı yine DURMALI, sebep tablo olmamalı. Kural körleşince ikisi de KAÇMALI.
+    y21_kirmizi = []
+    gm_ = re.search(r'(<span class="is">Gemini:[^<]*</span>(?:<span class="m-olcu">[^<]*</span>)?)<span class="m-kler">%s</span>'
+                    % re.escape(cip_("XJUqWH34")), ws_)
+    if not gm_:
+        raise SystemExit("sınama: working-robots Gemini satırı izli bulunamadı (21. tur kırmızısı geçersiz)")
+    d_ = ws_.replace(gm_.group(0), gm_.group(1), 1)
+    t_ = tablo_arti(cikar=(("working-robots", "Gemini:"),))
+    y21_kirmizi.append(("20. tur hâli: Gemini satırı izsiz, tablo izin veriyor (working-robots)",
+                        lambda d_=d_, t_=t_: tablo_ile(t_, lambda: kapilar(d_, "working-robots", N, v, ad_)),
+                        "kayıt satırı izsiz", "yerleşim tablosu"))
+    # Tekrar-silme e-postaya uygulansaydı: kayıt listesinde ortak izi (BitpU5y9) taşıyan ilk komşu çiftin ikincisi çipsiz basılırdı
+    ep_iz21 = re.search(r'<div class="kosu m-akis acil m-iz"><ul class="kosu-liste">.*?</ul></div></section>', ep, re.S).group(0)
+    ep_li = re.findall(r'<li[^>]*><time>[^<]*</time>.*?<span class="is">([^<]*)</span>(?:<span class="m-olcu">[^<]*</span>)?'
+                       r'(<span class="m-kler">(?:<code class="k">[^<]*</code>\s*)+</span>)', ep_iz21)
+    ep_ids = [set(re.findall(r'<code class="k">([^<]*)</code>', x[1])) for x in ep_li]
+    ortak_cift = [i for i in range(1, len(ep_li)) if ep_ids[i] & ep_ids[i - 1]]
+    cift = ortak_cift[0] if ortak_cift else None
+    if cift is None:
+        raise SystemExit("sınama: e-posta kayıt listesinde ortak izli komşu satır bulunamadı (21. tur kırmızısı geçersiz)")
+    is_, kler_ = ep_li[cift]
+    parca_ = next((oz for s_, oz, _ in YERLESIM if s_ == "e-posta" and katla(oz) in katla(html.unescape(is_))), None)
+    if not parca_ or ep.count('<span class="is">%s</span>' % is_) != 1:
+        raise SystemExit("sınama: e-posta komşu satırın tablo satırı bulunamadı (21. tur kırmızısı geçersiz): %r" % is_[:60])
+    i_ = ep.find('<span class="is">%s</span>' % is_)
+    j_ = ep.find(kler_, i_)
+    d_ = ep[:j_] + ep[j_ + len(kler_):]
+    t_ = tablo_arti(cikar=(("e-posta", parca_),))
+    y21_kirmizi.append(("tekrar-silme e-postada: ortak izli komşu satırın ikincisi izsiz (%s)" % parca_,
+                        lambda d_=d_, t_=t_: tablo_ile(t_, lambda: kapilar(d_, "e-posta", N, v, ad_)),
+                        "kayıt satırı izsiz", "yerleşim tablosu"))
+    for ad_k, f, gerekce, yasak in y21_kirmizi:
+        try:
+            f()
+            print("  KAÇIRDI: %s" % ad_k)
+        except KapiKaldi as hata:
+            if gerekce in str(hata) and not (yasak and yasak in str(hata)):
+                durdu += 1
+            else:
+                print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:400]))
+    ekstra += len(y21_kirmizi)
+    # körleştirme: kural kapalıyken bu kırmızılar GEÇMELİ (başka kural durduruyorsa kırmızı bu kuralı sınamıyor demektir)
+    def korlesmis_akis(f_):
+        global AKIS_IZ
+        AKIS_IZ = False
+        try:
+            f_()
+            return True
+        except KapiKaldi as hata:
+            print("  AKIŞ KIRMIZISI KURAL OLMADAN DA DURDU: %s" % str(hata)[:300])
+            return False
+        finally:
+            AKIS_IZ = True
+    akis_kacan = sum(1 for _, f_, _, _ in y21_kirmizi if korlesmis_akis(f_))
+    print("kayıt satırı izi (21. tur · HEDEF 1): kendi kırmızısı %d · kural körleşince kaçan %d/%d · e-posta ortak izli komşu çift %d (kalır)"
+          % (len(y21_kirmizi), akis_kacan, len(y21_kirmizi), len(ortak_cift)))
+    if akis_kacan != len(y21_kirmizi):
+        raise SystemExit(1)
+    # 21. tur · HEDEF 2: dokunma kapısı. Yeşil kapi_hepsi'de koştu (v["dokunma"]). Kırmızılar gerçek tarayıcıda, beş sayfa × sekiz genişlik:
+    #   (a) eski hâl: 20. turun betiği (boşluk yarı yarıya, satır açılmaz) → 390 · 414 · 430'da vuruş alanı 44 altı DURMALI
+    #   (b) 20. turun ilk denemesi: her çipe komşusuna bakmadan sabit pay (yukarı 20,5 · aşağı 9,5) → komşu çipin görünen kutusu örtülür, DURMALI
+    sabit_pay = ('(function(){ if(!window.matchMedia||!window.matchMedia("(pointer:coarse)").matches) return; '
+                 '[].forEach.call(document.querySelectorAll("code.k"),function(e){ e.style.setProperty("--k-ust","20.5px"); '
+                 'e.style.setProperty("--k-alt","9.5px"); }); })();')
+    for a_, d_ in sayfalar.items():
+        if d_.count(JS_DOKUN) != 1:
+            raise SystemExit("sınama: %s sayfasında dokunma betiği tek yerde bulunamadı (21. tur HEDEF 2 kırmızısı geçersiz)" % a_)
+    dk_kirmizi = [("eski hâl: 20. turun dokunma betiği", {a_: d_.replace(JS_DOKUN, JS_DOKUN_20TUR) for a_, d_ in sayfalar.items()},
+                   "altında", ("TBhS34km", "waxH48FI", "XJUqWH34", "lX9YlG3M")),
+                  ("sabit pay: komşuya bakmadan yukarı 20,5 · aşağı 9,5", {a_: d_.replace(JS_DOKUN, sabit_pay) for a_, d_ in sayfalar.items()},
+                   "dokunma: örtme", ())]
+    dk_not = []
+    for ad_k, sy_k, gerekce, kimlikler_ in dk_kirmizi:
+        try:
+            dokunma_kapisi(sy_k)
+            print("  KAÇIRDI: %s" % ad_k)
+        except KapiKaldi as hata:
+            eksik_ = [x for x in kimlikler_ if x not in str(hata)]
+            if gerekce in str(hata) and not eksik_:
+                durdu += 1
+                dk_not.append("%s → %s" % (ad_k, re.sub(r"\s+", " ", str(hata))[:260]))
+            else:
+                print("  YANLIŞ SEBEPLE DURDU: %s → %s (beklenen kimliklerden eksik: %s)" % (ad_k, str(hata)[:400], eksik_))
+    ekstra += len(dk_kirmizi)
+    dk_ = v["dokunma"]
+    print("dokunma (21. tur · HEDEF 2): %d sayfa × %d genişlik (%s px, pointer:coarse) = %d ölçüm · hedef %d · çip %d · en küçük çip vuruşu %.1f · "
+          "44 altı %d · örtme %d · açılan yer %d (%s) · kırmızı %d"
+          % (len(sayfalar), len(DOKUN_GENISLIK), "/".join(str(g_) for g_ in DOKUN_GENISLIK), dk_["olcum"], dk_["hedef"], dk_["cip"],
+             dk_["en_kucuk_cip"], dk_["alt"], dk_["golge"], len(dk_["acilan"]), ", ".join(dk_["acilan"]) or "yok", len(dk_kirmizi)))
+    for x in dk_not:
+        print("  kırmızı: %s" % x)
+    # 21. tur · HEDEF 3 (öz-denetim 18. tur §7): iki cümle izsiz ve DOKUNULMADI.
+    #   A · next-steps "başlık 50-60, açıklama 150-160 karakter": sayılar TBhS34km kartında birebir (ekran alıntısı, grep -F 1 satır),
+    #       ama çipin balonu kimlik başına TEK ad ve TEK söz gösterir (davranış ortak kimlikler3.js'ten, salt okunur). TBhS34km'in sözü
+    #       ("go one point at a time") iki yerinin (next-steps "Kalemler bu sırayla" · e-posta "Ürettiği şey") açıklaması; bu cümleye
+    #       takılınca balon sayıları açıklamaz (17. tur çip denetçisi bulgusu, IZ_CELISKI "karakter"). Sözü kartın ekran alıntısıyla
+    #       değiştirmek öbür iki yeri açıklamasız bırakır: aşağıdaki kırmızı bunu durdurur.
+    #   B · musteri-ozet "10 kurumsal sayfanın sekme başlığı aynı tek kelime": kartlarda birebir söz yok (TBhS34km'de "same title",
+    #       "duplicate", "sekme başlığı" 0; bütün kartlarda "same title" 0) → [ARAŞTIRILMADI]. Cümle Recla'nın kendi ölçüm bulgusu; ölçüm
+    #       nesnesi yanında ("Ölçülen 18 adres" katmanında her sayfanın sekme başlığı).
+    kart_tb = kart_yolu("TBhS34km").read_text(encoding="utf-8")
+    meta_soz = "Keep title/description within typical length (title -50-60 chars, description - 150-160)."
+    if kart_tb.count(meta_soz) != 1:
+        raise SystemExit("sınama: TBhS34km kartında başlık/açıklama uzunluğu alıntısı birebir bulunamadı (21. tur HEDEF 3 kırmızısı geçersiz)")
+    d_ = rc_boz(cip_ekle(ns_, "karakter.", "TBhS34km"), "RC_SOZ", "TBhS34km", meta_soz)
+    t_ = tablo_arti(("next-steps", "kurumsal sayfaya kendi başlığı ve açıklaması", ("TBhS34km",)))
+    h3_kirmizi = [("HEDEF 3: TBhS34km 'başlık 50-60' cümlesinde, sözü kartın ekran alıntısıyla değişmiş (next-steps)",
+                   lambda d_=d_, t_=t_: tablo_ile(t_, lambda: kapilar(d_, "next-steps", N, v, ad_)),
+                   "balonun sözü türünü taşımıyor: TBhS34km", "yerleşim tablosu")]
+    for ad_k, f, gerekce, yasak in h3_kirmizi:
+        try:
+            f()
+            print("  KAÇIRDI: %s" % ad_k)
+        except KapiKaldi as hata:
+            if gerekce in str(hata) and not (yasak and yasak in str(hata)):
+                durdu += 1
+            else:
+                print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:400]))
+    ekstra += len(h3_kirmizi)
+    b_cumle = "10 kurumsal sayfanın sekme başlığı aynı tek kelime"
+    print("izsiz kaynaklı sayı (21. tur · HEDEF 3): A kartta birebir (TBhS34km alıntısı %d kez) · B kartta birebir söz %d · iki cümle dokunulmadı "
+          "(A: kimlik başına tek söz; B: [ARAŞTIRILMADI]) · sayfada çipsiz: A %d · B %d · kırmızı %d"
+          % (kart_tb.count(meta_soz), sum(kart_tb.count(x) for x in ("same title", "duplicate", "sekme başlığı")),
+             int("150-160 karakter." in ns_ and "150-160 karakter. <code" not in ns_), int(b_cumle in oz_ and "kopyalar. <code" not in oz_), len(h3_kirmizi)))
     # yeşil: düzeltilmiş basımda yerleşim kapısı beş sayfada da temiz (kapi_hepsi yukarıda geçti; sayım buradan)
     yer = {a_: yerlesim_hatalari(d_, a_) for a_, d_ in sayfalar.items()}
     if any(h_ for _, h_ in yer.values()):
@@ -4759,3 +5109,6 @@ if __name__ == "__main__":
             " · ".join("%s %d/%d (%d katman)" % (a, y15[a]["nesneli"], y15[a]["cumle"], y15[a]["katman"]) for a in sayfalar)))
         sk = collections.Counter(v["soz_kaynak"].values())
         print("söz: %d, hepsi kaynakta birebir · %s" % (sum(sk.values()), " · ".join("%s %d" % (a, b) for a, b in sorted(sk.items()))))
+        dk_ = v["dokunma"]
+        print("dokunma: %d ölçüm (5 sayfa × %s px, pointer:coarse) · çip %d · en küçük çip vuruşu %.1f · 44 altı %d · örtme %d · açılan yer %d"
+              % (dk_["olcum"], "/".join(str(g_) for g_ in DOKUN_GENISLIK), dk_["cip"], dk_["en_kucuk_cip"], dk_["alt"], dk_["golge"], len(dk_["acilan"])))
