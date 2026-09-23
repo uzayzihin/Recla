@@ -1,0 +1,586 @@
+{
+ "_kaynak": "P-TK5a · 23 Eyl 2026 · fikstur_uret.py ile KAYNAKLARDAN üretildi, elle düzenlenmez. ret + tani_*: $/Robotlar/_ortak/tr_kulliyat.json (sha256 e8cc822f2207432c). teshis: isletme-tanisi/sina.js temiz() + GIRDI. tr_cekirdek_sha256: $/Robotlar/_ortak/tr.js işaretler arası. mesaj_satirlari: yerel PG16'da 61 migration üstünde 'Mesaj + owner + alias' sorgusunun GERÇEK çıktısı (sql_satirlarla.py). ret_yanit_tuzaklari: Recla eki (bu PR), cevap e-postasına özgü alıntı/künye/konu tuzakları.",
+ "tr_cekirdek_sha256": "8fbf0669a19fbac038a6bcb1b93e49b39917cb2670ce140fa29a61ba03d87d1e",
+ "ret": {
+  "satir": "30",
+  "eslesmeli": [
+   "İstemiyorum.",
+   "Beni listenizden çıkarın.",
+   "listeden çıkar",
+   "Lütfen rahatsız etmeyin.",
+   "abonelikten çık",
+   "Bize mail atmayın.",
+   "STOP",
+   "unsubscribe",
+   "Please remove me from this list.",
+   "Lütfen bir daha yazmayın.",
+   "BENİ LİSTEDEN ÇIKARIN",
+   "Ilgilenmiyoruz, beni listeden cikarin.",
+   "İlgilenmiyoruz, teşekkürler.",
+   "E-posta listenizden silinmek istiyorum.",
+   "Adresimi silin lütfen.",
+   "Aboneliğimi iptal edin.",
+   "Bu mailleri almak istemiyorum.",
+   "Rahatsız edilmek istemiyorum.",
+   "Bize bir daha e-posta göndermeyin.",
+   "Bu spam.",
+   "Bir daha yazarsanız İYS'ye şikayet edeceğim.",
+   "Hayır, istemiyoruz.",
+   "Beni de çıkarır mısınız listeden?",
+   "Do not contact us again.",
+   "Durun artık, yeter.",
+   "Gerek yok, teşekkürler.",
+   "Bizi listenizden çıkarmanızı rica ederim.",
+   "Beni listenizden çıkar mısınız?",
+   "Lütfen beni bu listeden silin.",
+   "Böyle bir hizmet istemiyoruz, fiyat da göndermeyin.",
+   "İhtiyacımız yok.",
+   "Lütfen iletişim listenizden adresimi kaldırın.",
+   "Bir daha e-posta almak istemiyoruz.",
+   "Artık mail göndermeyin lütfen.",
+   "Listenizden çıkmak istiyorum.",
+   "Bu tür e-postalar istemiyorum.",
+   "Bizimle bir daha iletişime geçmeyin.",
+   "Unsubscribe me please.",
+   "Hiç ilgilenmiyorum, rahatsız etmeyin.",
+   "E-posta adresimi veritabanınızdan silin.",
+   "Kaydımı silin.",
+   "Rica etsem beni listeden çıkarır mısınız?",
+   "Please take me off your mailing list.",
+   "İzin vermediğim halde mail atıyorsunuz, silin beni.",
+   "Bu adrese bir daha yazmayın.",
+   "BENİ LİSTENİZDEN ÇIKARIN",
+   "Lütfen artık bana mail göndermeyin.",
+   "Bir daha yazmayın lütfen.",
+   "Listenizden çıkarılmak istiyorum.",
+   "Mail listenizden cıkarın beni",
+   "Please unsubscribe me, teşekkürler",
+   "remove me from your list pls",
+   "İlgilenmiyoruz, bir daha aramayın.",
+   "Artık e-posta almak istemiyorum.",
+   "Adresimi sisteminizden silin.",
+   "lütfen beni listeden çıkartın",
+   "Beni listeden çıkartır mısınız?",
+   "Mail adresimi listenizden kaldırır mısınız?",
+   "Bize bir daha ulaşmayın.",
+   "Kaydımı silebilir misiniz",
+   "Listeden çıkmak istiyorum, teşekkürler.",
+   "No more emails please.",
+   "Bu mailleri kesin artık.",
+   "Beni rahat bırakın.",
+   "İLGİLENMİYORUZ!!!",
+   "Ilgilenmıyoruz tesekkurler",
+   "Bir daha mail atmayın.",
+   "Tekrar yazmayın, ilgilenmiyoruz.",
+   "Lütfen beni listenizden çıkartın.",
+   "Listenizden çıkartınız.",
+   "Bizi listeden çıkartabilir misiniz?",
+   "Adresimi sildirin.",
+   "beni listenizden cikartin",
+   "Bizi mail listenizden çıkartın lütfen",
+   "E-posta listenizden çıkarttırın beni"
+  ],
+  "eslesmemeli": [
+   "Bu yazıdan önemli bir çıkarım yaptım, detayları gönderin.",
+   "Karşılıklı çıkar sağlamak isteriz.",
+   "Beni listeden çıkarmayın, ilgileniyorum.",
+   "Mailiniz spam klasörüne düşmüş, yeni gördüm; önizlemeyi gönderin.",
+   "Stopaj oranını da konuşalım.",
+   "Durumu yarın konuşalım.",
+   "Kaçırmak istemiyorum, önizlemeyi gönderin.",
+   "Rahatsız etmek istemem ama fiyat nedir?",
+   "Ürünü listeden çıkarınca sayfa bozuluyor, bakar mısınız?",
+   "Fiyat listesinden bir kalemi çıkarın, öyle bakalım.",
+   "Mail atmayın, telefonla arayın.",
+   "Beklemek istemiyoruz, hemen başlayalım.",
+   "Risk almak istemiyoruz, önce örnek görelim.",
+   "Kurulum için ek ücret ödemeye gerek yok mu?",
+   "Olur, gönderin bakalım. Fiyat da yazın.",
+   "Duru Hanım'a iletiyorum, o dönecek.",
+   "Abonelik sistemimize ödeme eklemek istiyoruz.",
+   "Listeye eklenmek istiyorum.",
+   "Ofis dışında da hizmet veriyor musunuz?",
+   "Bizi yoran adımı çıkarın, gerisi kalsın.",
+   "Dur bakalım, önce fiyatı görelim.",
+   "Stop motion videolarınızı gördüm, fiyat nedir?",
+   "Non-stop hizmet veriyoruz, nasıl yardımcı olursunuz?",
+   "Görüşmeye gerek yok, önizlemeyi gönderin.",
+   "Başka bir şeye ihtiyacımız yok, sadece önizlemeyi gönderin.",
+   "Fazla detay istemiyorum, kısa bir özet gönderin.",
+   "Listenizde bizim sektör var mı?",
+   "Çıkarın şu formu, çok uzun.",
+   "Fiyat çıkarın, bakalım.",
+   "İstemiyorum demiyorum ama önce örnek görelim.",
+   "Ekibim rahatsız olmadan çalışsın istiyoruz.",
+   "Spam filtremiz mailinizi yakaladı, tekrar gönderir misiniz?",
+   "Aramızda kalsın, bu formu biz de sevmiyoruz.",
+   "Beni arayın lütfen.",
+   "Stok bitince ürünü listeden silin diyorsunuz yani?",
+   "Durmadan arıyorlar, çözüm var mı?",
+   "Çıkarımım şu: fiyat uygun görünüyor, gönderin.",
+   "Bizi de listeye ekleyin lütfen.",
+   "Bu sistem işletmemize çıkar sağlar mı?",
+   "Yarın İstanbul'dan çıkıyorum, pazartesi arayın.",
+   "Müşteri listemizden eski kayıtları silmemiz gerekiyor, bunu yapabilir misiniz?",
+   "Stopaj konusunda bilgi alabilir miyiz?",
+   "Kaçırmak istemiyoruz, detayları gönderin.",
+   "Spam klasörüne düşmüş, yeni gördüm.",
+   "Formdan gereksiz alanları kaldırın, o zaman olur.",
+   "İlgilenmiyor değiliz, fiyat nedir?",
+   "Hayır, gerek yok demedim; detay gönderin.",
+   "Aboneliğimizi yükseltmek istiyoruz.",
+   "Durum nedir, fiyat ne kadar?",
+   "Stok listemizden çıkan ürünleri de ekler misiniz?",
+   "Bu yıl bütçeden çıkarmak istemiyoruz, devam.",
+   "Rakiplerimizi geçmek istiyoruz, ilgileniyoruz.",
+   "Bizi rahat bırakacak bir sistem arıyoruz.",
+   "Maili kesin gönderin.",
+   "Çıkartma tasarımınız güzel, fiyat nedir?"
+  ]
+ },
+ "ret_yanit_tuzaklari": {
+  "to": "pcs+0f0e0d0c-0b0a-4908-8706-050403020100@send.recla.app",
+  "lead_id": "0f0e0d0c-0b0a-4908-8706-050403020100",
+  "ornekler": [
+   {
+    "ad": "gmail alıntısı üstünde ret",
+    "konu": "Re: Tanıtım: Pusula Klima",
+    "text": "Beni listenizden çıkarın lütfen.\n\nOn Tue, Sep 23, 2026 at 10:00 AM Pusula Klima <pcs@send.recla.app>\nwrote:\n> Merhaba, klima servisiniz icin kisa bir not.\n> --\n> Recla Yazilim · MERSIS: 0000000000000000\n> Bu ticari elektronik iletiyi almak istemiyorsaniz tek tikla reddedebilirsiniz: https://recla.app/ret.html/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "ret": true
+   },
+   {
+    "ad": "TR gmail başlığı üstünde ret",
+    "konu": "Ynt: Tanıtım: Pusula Klima",
+    "text": "Lütfen bir daha yazmayın.\n\n23 Eyl 2026 Sal, 10:00 tarihinde Recla <pcs@send.recla.app> şunu yazdı:\n> Bu ticari elektronik iletiyi almak istemiyorsaniz tek tikla reddedebilirsiniz: https://recla.app/ret.html/x\n",
+    "ret": true
+   },
+   {
+    "ad": "outlook ayracı üstünde İngilizce ret",
+    "konu": "RE: Tanitim: Pusula Klima",
+    "text": "Remove me from your list.\n\n________________________________\nKimden: Recla <pcs@send.recla.app>\nGönderildi: 23 Eylül 2026 Salı 10:00\nKime: info@ornek.com.tr\nKonu: Tanıtım: Pusula Klima\n\nMerhaba, stop etmeden çalışan bir çağrı akışı öneriyoruz. Kaçırmak istemiyorsanız bakın.\n--\nRecla Yazilim · MERSIS: 0000000000000000\nBu ticari elektronik iletiyi almak istemiyorsaniz tek tikla reddedebilirsiniz: https://recla.app/ret.html/x\n",
+    "ret": true
+   },
+   {
+    "ad": "yalnız konuda STOP",
+    "konu": "STOP",
+    "text": "",
+    "ret": true
+   },
+   {
+    "ad": "konuda unsubscribe, gövde boş",
+    "konu": "unsubscribe",
+    "text": "",
+    "ret": true
+   },
+   {
+    "ad": "büyük harf ret",
+    "konu": "Re: Tanıtım: Pusula Klima",
+    "text": "BENİ LİSTENİZDEN ÇIKARIN",
+    "ret": true
+   },
+   {
+    "ad": "ettirgen ret, yalnız HTML",
+    "konu": "Re: Tanıtım: Pusula Klima",
+    "text": "",
+    "html": "<div dir=\"ltr\">Bizi listeden çıkartır mısınız?</div><div class=\"gmail_quote\">Bu ticari elektronik iletiyi almak istemiyorsaniz ...</div>",
+    "ret": true
+   },
+   {
+    "ad": "konu: listeden çıkmak istiyorum",
+    "konu": "Listeden çıkmak istiyorum",
+    "text": "",
+    "ret": true
+   },
+   {
+    "ad": "ilgili cevap + gmail alıntısında künye",
+    "konu": "Re: Tanıtım: Pusula Klima",
+    "text": "Evet, ilgileniyoruz. Yarın arayabilir misiniz?\n\nOn Tue, Sep 23, 2026 at 10:00 AM Pusula Klima <pcs@send.recla.app>\nwrote:\n> Merhaba, klima servisiniz icin kisa bir not.\n> --\n> Recla Yazilim · MERSIS: 0000000000000000\n> Bu ticari elektronik iletiyi almak istemiyorsaniz tek tikla reddedebilirsiniz: https://recla.app/ret.html/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "ret": false
+   },
+   {
+    "ad": "ilgili cevap + outlook alıntısı (> yok)",
+    "konu": "RE: Tanıtım: Pusula Klima",
+    "text": "Teşekkürler, detayları gönderin.\n\n________________________________\nKimden: Recla <pcs@send.recla.app>\nGönderildi: 23 Eylül 2026 Salı 10:00\nKime: info@ornek.com.tr\nKonu: Tanıtım: Pusula Klima\n\nMerhaba, stop etmeden çalışan bir çağrı akışı öneriyoruz. Kaçırmak istemiyorsanız bakın.\n--\nRecla Yazilim · MERSIS: 0000000000000000\nBu ticari elektronik iletiyi almak istemiyorsaniz tek tikla reddedebilirsiniz: https://recla.app/ret.html/x\n",
+    "ret": false
+   },
+   {
+    "ad": "ilgili cevap + TR başlıklı alıntı",
+    "konu": "Ynt: Tanıtım: Pusula Klima",
+    "text": "Olur, perşembe uygun.\n\n23 Eyl 2026 Sal, 10:00 tarihinde Recla <pcs@send.recla.app> şunu yazdı:\n> Bu ticari elektronik iletiyi almak istemiyorsaniz tek tikla reddedebilirsiniz: https://recla.app/ret.html/x\n",
+    "ret": false
+   },
+   {
+    "ad": "künye cümlesi alıntısız yapıştırılmış",
+    "konu": "Re: Tanıtım: Pusula Klima",
+    "text": "Tamam, görüşelim.\nBu ticari elektronik iletiyi almak istemiyorsaniz tek tikla reddedebilirsiniz: https://recla.app/ret.html/x",
+    "ret": false
+   },
+   {
+    "ad": "HTML blockquote içinde künye",
+    "konu": "Re: Tanıtım: Pusula Klima",
+    "text": "",
+    "html": "<p>Evet ilgileniyoruz</p><blockquote>Bu ticari elektronik iletiyi almak istemiyorsaniz tek tikla reddedebilirsiniz</blockquote>",
+    "ret": false
+   },
+   {
+    "ad": "konu yankısında işletme adı 'Stop'",
+    "konu": "Re: Tanıtım: Stop Oto Servis",
+    "text": "Merhaba, fiyat nedir?",
+    "ret": false
+   },
+   {
+    "ad": "konu yankısı Fwd + 'Non-Stop'",
+    "konu": "Fwd: Tanıtım: Non-Stop Klima",
+    "text": "Ekibe ilettim.",
+    "ret": false
+   },
+   {
+    "ad": "olumsuzun olumsuzu",
+    "konu": "Re: Tanıtım: Pusula Klima",
+    "text": "İlgilenmiyor değiliz, ama önce fiyatı konuşalım.",
+    "ret": false
+   },
+   {
+    "ad": "çıkar sağlar",
+    "konu": "Re: Tanıtım: Pusula Klima",
+    "text": "Karşılıklı çıkar sağlar, görüşelim.",
+    "ret": false
+   }
+  ]
+ },
+ "tani": {
+  "tani_fiyat": {
+   "satir": "10",
+   "islev": "dogrula → teklif.fiyat_var",
+   "eslesmeli": [
+    "5.000 lira",
+    "500 dolarlık paket",
+    "yüz dolara kurulum",
+    "5000TL",
+    "€500",
+    "300 euro",
+    "$100 günlük bütçe",
+    "Aylık 250 TL",
+    "iki bin liralık kurulum",
+    "99 dolarlık paket",
+    "Aylık 1.500 TL",
+    "bin liralık kurulum",
+    "£300 bütçe",
+    "250 avro",
+    "ücreti 3 bin",
+    "Aylık beş bin liraya kurulur",
+    "Yüz sterline iş",
+    "4.900 den başlayan paket",
+    "günde 20 dolar",
+    "30 dolara kurulur",
+    "yirmi dolar",
+    "USD 40",
+    "$15",
+    "dolar 500",
+    "dolar bazında 1.500"
+   ],
+   "eslesmemeli": [
+    "Lira Kafe müşterisi",
+    "Europa Kuaför müşterisi",
+    "HTML formu hızlı",
+    "TLS sertifikası kurulu",
+    "Aynı gün çalışan klima",
+    "Lirası olmayan müşteri",
+    "Tek tıkla randevu",
+    "Europa sokağındaki ev",
+    "Ütü tl olmadan",
+    "Dolaşan müşteri yakalanır",
+    "Tlf ile arayan geri döner",
+    "Fiyat listesi 2021'den kalma",
+    "randevusu dolar",
+    "takvim hızla dolar",
+    "fiyat dolarla yazılır",
+    "dolar bazında teklif",
+    "Takvim 30 günde dolar",
+    "2021'den beri dolar bazında teklif",
+    "Takvim 3 kat hızlı dolar",
+    "Takviminizin %30'u dolar"
+   ]
+  },
+  "tani_kanit": {
+   "satir": "15",
+   "islev": "dogrula → teklif.dayanaksiz_kanit",
+   "eslesmeli": [
+    "bölgenin lideri",
+    "sektör lideriyiz",
+    "en iyisi",
+    "EN İYİ hizmet",
+    "KANITLANMIŞ yöntem",
+    "garantili işçilik",
+    "Garantiyle aynı gün",
+    "ödüllü servis",
+    "binlerce mutlu müşteri",
+    "yüksek puanlı ekip",
+    "sektörün lideri",
+    "en iyilerden biri",
+    "kanıtlanmış sonuç",
+    "ödüllerle dolu ekip",
+    "yüzlerce müşteri",
+    "GARANTİLİ montaj",
+    "Sektörün önde geleni olursunuz",
+    "Bir numaralı klinik olursunuz",
+    "Bölgenin en iyisi olursunuz",
+    "GARANTİLİ randevu artışı",
+    "Sonuç garantisi verilir",
+    "Onlarcası değil tek hasta"
+   ],
+   "eslesmemeli": [
+    "Liderlik koçluğu arayan yönetici",
+    "Garanti BBVA ile ödeme",
+    "saat telefonda kesinleşiyor",
+    "Aynı gün çalışan klima",
+    "Ben iyi bir usta arıyorum",
+    "liderlik eğitimi alan yönetici",
+    "aynı gün keşif",
+    "Garanti Bankası kartı",
+    "En iyimser tahminle hasta gelir",
+    "Garaj servisinize randevu gelir",
+    "Liderlik size geçer"
+   ]
+  },
+  "tani_sayi": {
+   "satir": "25 · M4",
+   "islev": "dogrula → uydurma_sayi (rakam + yazı)",
+   "eslesmeli": [
+    "Müşteri yüzde otuz yedi daha hızlı döner",
+    "altı ay içinde sonuç gelir",
+    "kırk sekiz saatte dönüş yapılır",
+    "yedi gün içinde karar verilir",
+    "Dönüşüm oranı yüzde 37 artar",
+    "on iki saatte arama dönüşü olur",
+    "dokuz yüz aramada bir satış olur",
+    "yirmi beş kişiye aynı gün dönülür",
+    "Onyedi dakika bekleyen hasta gider",
+    "yüzde yetmiş hasta arar",
+    "İki yüz randevu gelir",
+    "Yirmi dört saat açık",
+    "yirmibeş kişi bekler"
+   ],
+   "eslesmemeli": [
+    "üç adımda randevu tamamlanır",
+    "Formun altı boş kalıyor",
+    "iki hafta içinde karar verir",
+    "yüz yüze görüşme güven verir",
+    "Çözümü bilen aramacı 30 gün içinde karar verir",
+    "bir telefonla randevu kesinleşir",
+    "Formun altı kısmı boş kalıyor",
+    "dört adımda randevu alınır",
+    "Onbeş dakika bekleme",
+    "Binbir Gece salonu randevu alır",
+    "üç adımda randevu"
+   ]
+  },
+  "tani_cunku": {
+   "satir": "§1 (denetim bulgu 4: kapı ölüydü)",
+   "islev": "dogrula → teklif.cunku_tekrari (farklilastirici)",
+   "eslesmeli": [
+    "çünkü usta telefonda saati veriyor",
+    "Çünkü usta aynı gün geliyor",
+    "ÇÜNKÜ saat telefonda netleşiyor",
+    "  çünkü ekip aynı gün dönüyor"
+   ],
+   "eslesmemeli": [
+    "usta telefonda saati veriyor",
+    "saat telefonda netleşiyor çünkü usta arıyor",
+    "ekip aynı gün dönüyor"
+   ]
+  },
+  "tani_biz_kipi": {
+   "satir": "§1 · magician 1 (denetim bulgu 4)",
+   "islev": "dogrula → teklif.biz_kipi.farklilastirici",
+   "eslesmeli": [
+    "telefonu hemen açarız",
+    "aynı gün dönüş sağlayacağız",
+    "randevuyu biz ayarlıyoruz",
+    "saati telefonda veririz",
+    "müşteriyi bekletmeyiz",
+    "ÇAĞRIYI HEMEN AÇARIZ",
+    "ustayı aynı gün göndeririz"
+   ],
+   "eslesmemeli": [
+    "usta telefonda saati veriyor",
+    "saat telefonda netleşiyor",
+    "Pendik'te aynı gün servis",
+    "Tebriz halısı aynı gün yıkanıyor",
+    "deniz ürünleri taze geliyor"
+   ]
+  }
+ },
+ "teshis": {
+  "temiz": {
+   "sektor": "klima montaj ve bakım",
+   "hat": "yerel-hizmet",
+   "farkindalik": {
+    "seviye": 3,
+    "neden": "Arama sorgusu doğrudan hizmeti adlandırıyor"
+   },
+   "sofistikasyon": {
+    "asama": 4,
+    "neden": "Yerel servisler aynı vaadi kopyalamış durumda"
+   },
+   "eslesme": {
+    "cumle": "Çözümü bilen aramacıya versiyon farkı anlatılmalı"
+   },
+   "gostergeler": [
+    {
+     "ad": "güven",
+     "en_kisa": true,
+     "neden": "Görünür kanıt yok",
+     "hamle": "Yavaşla, sicil ve referans göster"
+    },
+    {
+     "ad": "arzu",
+     "en_kisa": false,
+     "neden": "Arıza acil, istek zaten yüksek",
+     "hamle": "Beklemenin maliyetini büyüt"
+    },
+    {
+     "ad": "inanç",
+     "en_kisa": false,
+     "neden": "Kalıcı çözüm şüphesi var",
+     "hamle": "Riski tersine çevir, mekanizmayı anlat"
+    }
+   ],
+   "proje": {
+    "no": 1,
+    "neden": "Acil arama niyeti var, arama reklamı hızlı sonuç verir"
+   },
+   "teklif": {
+    "kime": "Pendik ilcesinde klimasi bozulan ev sahibi",
+    "sonuc": "Aynı gün çalışan klima",
+    "mekanizma": "Tek listede toplanan çağrı akışı",
+    "farklilastirici": "Saat telefonda kesinleşiyor",
+    "sonraki_adim": "ücretsiz keşif planla"
+   },
+   "uyari": "arama_hacmi"
+  },
+  "girdi": {
+   "isletme": "Pusula Klima Servisi",
+   "sehir": "Pendik, İstanbul"
+  }
+ },
+ "mesaj_satirlari": {
+  "yok": {
+   "message_id": "cccccccc-0000-0000-0000-000000000001",
+   "message_status": "queued",
+   "kind": "outreach",
+   "lead_email": "sukru@ornek.com.tr",
+   "lead_status": "discovered",
+   "unsubscribed_at": null,
+   "suppressed": false,
+   "iys_opt_out": false,
+   "email_status": null,
+   "email_status_adres": null,
+   "email_dogrulama": null
+  },
+  "good": {
+   "message_id": "cccccccc-0000-0000-0000-000000000002",
+   "message_status": "queued",
+   "kind": "outreach",
+   "lead_email": "sukru@ornek.com.tr",
+   "lead_status": "discovered",
+   "unsubscribed_at": null,
+   "suppressed": false,
+   "iys_opt_out": false,
+   "email_status": "good",
+   "email_status_adres": "Şükrü@Örnek.com.tr ",
+   "email_dogrulama": null
+  },
+  "bad": {
+   "message_id": "cccccccc-0000-0000-0000-000000000003",
+   "message_status": "queued",
+   "kind": "outreach",
+   "lead_email": "sukru@ornek.com.tr",
+   "lead_status": "discovered",
+   "unsubscribed_at": null,
+   "suppressed": false,
+   "iys_opt_out": false,
+   "email_status": "bad",
+   "email_status_adres": "sukru@ornek.com.tr",
+   "email_dogrulama": null
+  },
+  "GOOD": {
+   "message_id": "cccccccc-0000-0000-0000-000000000004",
+   "message_status": "queued",
+   "kind": "outreach",
+   "lead_email": "sukru@ornek.com.tr",
+   "lead_status": "discovered",
+   "unsubscribed_at": null,
+   "suppressed": false,
+   "iys_opt_out": false,
+   "email_status": "GOOD",
+   "email_status_adres": "sukru@ornek.com.tr",
+   "email_dogrulama": null
+  },
+  "true": {
+   "message_id": "cccccccc-0000-0000-0000-000000000005",
+   "message_status": "queued",
+   "kind": "outreach",
+   "lead_email": "sukru@ornek.com.tr",
+   "lead_status": "discovered",
+   "unsubscribed_at": null,
+   "suppressed": false,
+   "iys_opt_out": false,
+   "email_status": "true",
+   "email_status_adres": "sukru@ornek.com.tr",
+   "email_dogrulama": null
+  },
+  "baska": {
+   "message_id": "cccccccc-0000-0000-0000-000000000006",
+   "message_status": "queued",
+   "kind": "outreach",
+   "lead_email": "sukru@ornek.com.tr",
+   "lead_status": "discovered",
+   "unsubscribed_at": null,
+   "suppressed": false,
+   "iys_opt_out": false,
+   "email_status": "good",
+   "email_status_adres": "baska@ornek.com.tr",
+   "email_dogrulama": null
+  },
+  "eski": {
+   "message_id": "cccccccc-0000-0000-0000-000000000007",
+   "message_status": "queued",
+   "kind": "outreach",
+   "lead_email": "sukru@ornek.com.tr",
+   "lead_status": "discovered",
+   "unsubscribed_at": null,
+   "suppressed": false,
+   "iys_opt_out": false,
+   "email_status": "good",
+   "email_status_adres": "sukru@ornek.com.tr",
+   "email_dogrulama": "bad"
+  },
+  "risky": {
+   "message_id": "cccccccc-0000-0000-0000-000000000008",
+   "message_status": "queued",
+   "kind": "outreach",
+   "lead_email": "sukru@ornek.com.tr",
+   "lead_status": "discovered",
+   "unsubscribed_at": null,
+   "suppressed": false,
+   "iys_opt_out": false,
+   "email_status": "risky",
+   "email_status_adres": "sukru@ornek.com.tr",
+   "email_dogrulama": null
+  },
+  "notice": {
+   "message_id": "cccccccc-0000-0000-0000-000000000099",
+   "message_status": "queued",
+   "kind": "notice",
+   "lead_email": "sukru@ornek.com.tr",
+   "lead_status": "discovered",
+   "unsubscribed_at": null,
+   "suppressed": false,
+   "iys_opt_out": false,
+   "email_status": null,
+   "email_status_adres": null,
+   "email_dogrulama": null
+  }
+ }
+}
