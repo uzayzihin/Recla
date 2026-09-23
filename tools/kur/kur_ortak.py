@@ -820,8 +820,9 @@ def cip_kapisi(doc, ad="sayfa", sozluk=None):
 #    sayfa BASILMAZ.
 #    ADLAR ile ALINTILAR ayrı tutulur:
 #      - Kayıt ADLARI (RC_KIMLIK değerleri) TARANIR. kimlikler3.js adı baloncuğun başlığına (<b>) ve çipin aria-label'ına
-#        basar: ziyaretçiye giden metindir. #45 robot denetimi (23 Eyl 07:09) "Live Beginner Lesson #15" adının 10 sayfada
-#        ziyaretçiye "Lesson" gösterdiğini buldu; kapı adları taramadığı için geçiriyordu. Ad kaynağın kendi başlığından
+#        basar: ziyaretçiye giden metindir. #45 robot denetimi (23 Eyl 07:09) "Live Beginner Lesson #15" adının 10 sayfanın
+#        sözlüğünde sevk edildiğini buldu; kapı adları taramadığı için geçiriyordu. O kimlikle basılı çip 0 olduğundan
+#        ziyaretçi görmedi (öz-denetim 20260923-080031 ölçtü), ama o çip basıldığı anda görecekti. Ad kaynağın kendi başlığından
 #        gelse bile kural geçerli (kullanıcı kararı: "ders" → kaynak izi · Source Trail HER yüzeyde, EN "lesson" dahil).
 #        Adın kaynağı kimlik_ekle.py: karttan okur, tabir sözcüğünü düşürür, kalırsa durur.
 #      - Birebir kaynak CÜMLELERİ (RC_SOZ değerleri) taranmaz: baloncukta tırnak içinde, kaynağın kendi sözcükleri ve
