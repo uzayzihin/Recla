@@ -1,0 +1,140 @@
+// vercel.json kapısı: ret bağlantısının iki biçimi ret.html'e ulaşır, fonksiyon bölgesi fra1.
+//
+// Neden (24 Eyl, mutabakat 20 §1 satır 8 ve 3):
+//   * Canlı /ret/<jeton> 404 veriyordu (x-vercel-error NOT_FOUND). cleanUrls açıkken ret.html
+//     dosyası yalnız /ret yolunda sunulur; /ret.html hedefli rewrite var olmayan yola gider.
+//   * mail-outbound bağlantıyı `<unsub_base_url>/<jeton>` diye kurar; 0075 Recla tabanını
+//     https://recla.app/ret.html yazar. Yani giden biçim /ret.html/<jeton> da çalışmalı.
+//   * Fonksiyonlar iad1'de koşuyordu (x-vercel-id fra1::iad1). Kullanıcı onayı 23 Eyl 07:06.
+//
+// Yönlendirme sırası Vercel'in belgelenen sırasının sadeleştirilmiş hâli: redirects → dosya
+// sistemi (cleanUrls: x.html yalnız /x'te) → rewrites. Kırmızı örnek: origin/main 19b1a81'deki
+// kurallar, bu kapıda DURMALI.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const oku = (y) => readFileSync(path.join(KOK, y), 'utf8');
+const JETON = 'a'.repeat(32) + '0123456789abcdef'.repeat(2);   // 64 hex, sahte
+
+// path-to-regexp'in burada kullanılan alt kümesi: literal parça · :ad (tek parça) · :ad* (0+ parça)
+function eslestir(kalip, yol) {
+  const k = kalip.split('/').filter(Boolean), y = yol.split('/').filter(Boolean);
+  const par = {};
+  let i = 0;
+  for (let j = 0; j < k.length; j++) {
+    const p = k[j];
+    if (p.startsWith(':') && p.endsWith('*')) { par[p.slice(1, -1)] = y.slice(i).join('/'); i = y.length; continue; }
+    if (p.startsWith(':')) { if (i >= y.length) return null; par[p.slice(1)] = y[i++]; continue; }
+    if (y[i] !== p) return null;
+    i++;
+  }
+  return i === y.length ? par : null;
+}
+const doldur = (hedef, par) => hedef.replace(/:([A-Za-z_]+)/g, (_, a) => par[a] ?? '');
+
+// cleanUrls açıkken sunulan yol → dosya
+function dosyaSistemi(cfg, yol) {
+  const y = yol.replace(/\/+$/, '') || '/';
+  const aday = cfg.cleanUrls
+    ? [y === '/' ? 'index.html' : y.slice(1) + '.html', path.join(y.slice(1), 'index.html')]
+    : [y.slice(1), path.join(y.slice(1), 'index.html')];
+  if (cfg.cleanUrls && /\.html$/.test(y)) return null;   // cleanUrls: .html yolu dosyaya çıkmaz
+  return aday.find((d) => d && existsSync(path.join(KOK, d))) || null;
+}
+
+// Tarayıcının son adresi ve sunulan dosya
+function coz(cfg, yol) {
+  let adres = yol;
+  for (const r of cfg.redirects || []) {
+    const p = eslestir(r.source, adres);
+    if (p) { adres = doldur(r.destination, p); break; }
+  }
+  let dosya = dosyaSistemi(cfg, adres);
+  if (!dosya) {
+    for (const r of cfg.rewrites || []) {
+      const p = eslestir(r.source, adres);
+      if (p) { dosya = dosyaSistemi(cfg, doldur(r.destination, p)); break; }
+    }
+  }
+  return { adres, dosya };
+}
+
+// ret.html'in jeton okuma satırları, sayfadan birebir alınır
+function sayfaJetonu(adres) {
+  const s = oku('ret.html');
+  const satirlar = ['var qT', 'var son', 'var JETON_RE', 'var jeton'].map((b) => {
+    const m = s.split('\n').find((l) => l.trim().startsWith(b));
+    assert.ok(m, 'ret.html satırı yok: ' + b);
+    return m.trim();
+  });
+  const u = new URL('https://recla.app' + adres);
+  const f = new Function('location', 'URLSearchParams', satirlar.join('\n') + '\nreturn jeton;');
+  return f({ pathname: u.pathname, search: u.search }, URLSearchParams);
+}
+
+// mail-outbound'un kurduğu bağlantı: kodda birebir aranır, aynı mantık burada uygulanır
+function mailBaglantisi(taban, jeton) {
+  const js = JSON.parse(oku('n8n-workflows/mail-outbound.json')).nodes
+    .map((n) => (n.parameters && n.parameters.jsCode) || '').join('\n');
+  assert.match(js, /const base = String\(d\.unsub_base_url\)\.replace\(\/\\\/\+\$\/, ''\);/);
+  assert.match(js, /const retUrl = base \+ '\/' \+ token;/);
+  return String(taban).replace(/\/+$/, '') + '/' + jeton;
+}
+
+function sorunlar(cfg) {
+  const s = [];
+  if (JSON.stringify(cfg.regions) !== JSON.stringify(['fra1'])) s.push('bölge fra1 değil: ' + JSON.stringify(cfg.regions));
+  for (const taban of ['https://recla.app/ret', 'https://recla.app/ret.html']) {
+    const yol = new URL(mailBaglantisi(taban, JETON)).pathname;
+    const { adres, dosya } = coz(cfg, yol);
+    if (dosya !== 'ret.html') s.push(yol + ' → ' + (dosya || '404'));
+    else if (sayfaJetonu(adres) !== JETON) s.push(yol + ' → sayfa jetonu okuyamıyor (' + adres + ')');
+  }
+  for (const yol of ['/ret', '/ret?t=' + JETON]) {
+    if (coz(cfg, yol.split('?')[0]).dosya !== 'ret.html') s.push(yol + ' → 404');
+  }
+  return s;
+}
+
+const cfg = JSON.parse(oku('vercel.json'));
+
+test('yeşil: vercel.json ret bağlantısının iki biçimini ret.html\'e ulaştırır, bölge fra1', () => {
+  assert.deepEqual(sorunlar(cfg), []);
+});
+
+test('yeşil: sayfa jetonu yol ve sorgu biçiminden okur, kısa jetonu reddeder', () => {
+  assert.equal(sayfaJetonu('/ret/' + JETON), JETON);
+  assert.equal(sayfaJetonu('/ret?t=' + JETON), JETON);
+  assert.equal(sayfaJetonu('/ret/abc123'), '');
+});
+
+test('kırmızı: origin/main 19b1a81 kuralları durur (ret 404 ×2 + bölge yok)', () => {
+  const eski = {
+    cleanUrls: true,
+    redirects: [{ source: '/teshis', destination: '/' }, { source: '/satin-al', destination: '/#teshis-formu' }],
+    rewrites: [
+      { source: '/randevu', destination: '/randevu.html' },
+      { source: '/ret', destination: '/ret.html' },
+      { source: '/ret/:token', destination: '/ret.html' },
+    ],
+  };
+  const s = sorunlar(eski);
+  assert.equal(s.length, 3, s.join(' | '));
+  assert.ok(s.some((x) => x.startsWith('bölge')));
+  assert.ok(s.some((x) => x.startsWith('/ret/' + JETON)));
+  assert.ok(s.some((x) => x.startsWith('/ret.html/' + JETON)));
+});
+
+test('kırmızı: bölge iad1 ya da iki bölge durur', () => {
+  assert.ok(sorunlar({ ...cfg, regions: ['iad1'] }).some((x) => x.startsWith('bölge')));
+  assert.ok(sorunlar({ ...cfg, regions: ['fra1', 'iad1'] }).some((x) => x.startsWith('bölge')));
+});
+
+test('kırmızı: yönlendirme jetonu düşürürse sayfa okuyamaz', () => {
+  const bozuk = { ...cfg, redirects: cfg.redirects.map((r) => (r.source === '/ret.html/:token' ? { ...r, destination: '/ret' } : r)) };
+  assert.ok(sorunlar(bozuk).some((x) => x.includes('sayfa jetonu okuyamıyor')));
+});
