@@ -550,7 +550,7 @@ def yanlis_kurum(doc):
         onceki = re.findall(r"[a-z0-9]+", re.sub(r"<[^>]*>", " ", kat[max(0, m_.start() - 60):m_.start()]))
         if onceki and onceki[-1] == "zaim":
             continue
-        ara = re.sub(r"<[^>]*>", " ", m_.group(1))
+        ara = re.sub(r"<[^>]*>", "", m_.group(1))   # 12. tur: etiket BOŞ dizgeye iner; boşluğa inerse "teknopark.<b>istanbul</b>" düzyazı görünüyordu
         if ham[m_.start()] == "t" and re.search(r"[.,;!?]\s", ara):
             continue                                   # cins isim + düzyazı noktalaması
         return m_.group(0)
