@@ -6,13 +6,18 @@
   "sinama": false,
   "baslik_tr": "Mekanizma adı: kaynak izi mi, usta talimatı mı",
   "baslik_en": "Mechanism name: Source Trail or Practitioner Rule",
-  "aciklama": "İç not, sayfada BASILMAZ. Aynı öneri iki adla yan yana gösterilir; yalnız ada bağlı alanlar farklıdır. v2 harfleri: A = iz ailesi (kaynak izi), B = talimat ailesi (usta talimatı); ziyaretçiye söylenmez. Standart kullanıcı kararıdır (23 Eyl 01:10, kaynak izi); test onu kendiliğinden değiştirmez (MEKANIZMA-ADI.md §6.4 tablo). EN cevaplar ayrı sayılır, TR kararına karışmaz (§6.5).",
-  "kaynak": "Bilinc/recla/kararlar-23eyl/MEKANIZMA-ADI.md · §4 INSIDER TEST KÂĞIDI (4.2 akış · 4.3 davranış · 4.5 yasaklar) + §6.4 v2 kartları + §6.5 yapılandırma",
+  "aciklama": "İç not, sayfada BASILMAZ. Aynı öneri iki adla yan yana gösterilir; yalnız ada bağlı alanlar farklıdır. v2 harfleri: A = iz ailesi (kaynak izi), B = talimat ailesi (usta talimatı); ziyaretçiye söylenmez. Standart kullanıcı kararıdır (23 Eyl 01:10, kaynak izi); test onu kendiliğinden değiştirmez (MEKANIZMA-ADI.md §6.4 tablo). EN cevaplar ayrı sayılır, TR kararına karışmaz (§6.5). Hitap resmî: soru §4.2 madde 3'teki resmî biçim (soru_resmi_tr), giriş cümlesi karar dosyasındakinin resmî hâli ('Dürüst söylemen' → 'Dürüst söylemeniz'); alıcılar teknopark ve iş insanları derneği yöneticileri. Sahne cümlesi dkgzCY1z'nin 'zaman yolculuğu'ndan [TÜRETİLDİ]; fark cümlesi §4.1'in 'İki kartta cümle aynı, yalnız ad farklı' satırından, ne adın anlamını ne öneriyi söyler (§4.5).",
+  "kaynak": "Bilinc/recla/kararlar-23eyl/MEKANIZMA-ADI.md · §4 INSIDER TEST KÂĞIDI (4.1 kartlar · 4.2 akış · 4.3 davranış · 4.5 yasaklar · 4.6 kayıt) + §6.4 v2 kartları + §6.5 yapılandırma",
   "kaynak_json": "Bilinc/recla/kararlar-23eyl/insider-v2-mekanizma-adi.json",
-  "giris_tr": "Bu iki kartı ben hazırladım, ikisinde de pürüz olduğunu düşünüyorum. Dürüst söylemen işime yarar, kırılmam.",
+  "giris_tr": "Bu iki kartı ben hazırladım, ikisinde de pürüz olduğunu düşünüyorum. Dürüst söylemeniz işime yarar, kırılmam.",
   "giris_en": "I made these two cards and I think both have rough edges. Your honest answer helps me; I won't be offended.",
+  "sahne_tr": "Bir an şunu düşünün: müşteri adaylarınıza yazdığınız ilk mesajı bir hizmete inceletiyorsunuz ve size bir öneri geliyor.",
+  "sahne_en": "Picture this for a moment: you've had a service review the first message you send to prospects, and a suggestion comes back.",
   "soru_tr": "Şu an birini seçmek zorunda olsan hangisini seçerdin?",
   "soru_en": "If you had to choose one right now, which would you pick?",
+  "soru_resmi_tr": "Şu an birini seçmek zorunda olsanız hangisini seçerdiniz?",
+  "fark_tr": "Öneri iki kartta aynı; farklı olan yalnız yanında duran ad.",
+  "fark_en": "The suggestion is the same on both cards; only the name beside it differs.",
   "secenekler": [
     {
       "id": "A",
@@ -76,64 +81,75 @@
   "dersler": [
     {
       "kimlik": "fKqscbp8",
-      "tr": "İki kart birlikte gösterildi, hiçbiri tek başına değil; test, hazırlayanın kendi pürüzünü söylemesiyle açıldı.",
-      "en": "Both cards were shown together, never one alone; the test opened with its maker admitting the rough edges.",
+      "tr": "Aynı önerinin iki biçimi birlikte gösterildi, hiçbiri tek başına değil; test, hazırlayanın kendi pürüzünü söylemesiyle açıldı. Talimat kıyası rakiplerle de yapar; bu testte rakip yok, iki kart da aynı elden.",
+      "en": "Two versions of the same suggestion were shown together, never one alone, and the test opened with its maker admitting the rough edges. The rule also compares against competitors; this test has none, both cards come from the same hand.",
       "soz": "Watch their reactions. Ask why. Never show yours in isolation"
     },
     {
+      "kimlik": "dkgzCY1z",
+      "tr": "Kartlardan önce bir sahne kuruldu: öneriyi kendi işiniz için gelmiş gibi okumanız istendi. Sözden çok davranışa da bakıldı: hangi karttaki kimliğe dokunduğunuz kaydedildi.",
+      "en": "A scene came before the cards: you were asked to read the suggestion as if it had come for your own business. Behaviour counted as well as words: which card's ID you tapped was saved.",
+      "soz": "imagine you were back in the day, YOU JUST EXPERIENCED THE BACK PAIN, and you were SCROLLING ON SOCIAL MEDIA"
+    },
+    {
       "kimlik": "uXtGZH00",
-      "tr": "Soru birebir buydu: şu an birini seçmek zorunda olsan hangisini seçerdin. “Hangisini tercih edersin” ya da “hangisi daha profesyonel” sorulmadı.",
-      "en": "The question was exactly this: if you had to choose one right now, which would you pick. Not “which do you prefer”, not “which looks more professional”.",
+      "tr": "Soru birebir buydu: şu an birini seçmek zorunda olsanız hangisini seçerdiniz. Talimatta bu soru kendi taslağınızla rakibinki arasında sorulur; burada aynı önerinin iki biçimi arasında soruldu.",
+      "en": "The question was exactly this: if you had to choose one right now, which would you pick. The rule asks it between your draft and a competitor's; here it was asked between two versions of the same suggestion.",
       "soz": "If you had to choose one right now, which would you pick?"
     },
     {
       "kimlik": "UavVPv1V",
-      "tr": "Açıklama, öneri ya da başkasının sonucu gösterilmedi; zorunlu seçim, sana yakın birinin nezaketini bile ayıklar.",
-      "en": "No explanation, no recommendation, no one else's result; a forced choice filters out even a friend's politeness.",
-      "soz": "Use her, but force comparative choices vs real competitors (\"pick one right now\")"
+      "tr": "Hazırlayanı tanıyan ve olumlu konuşmaya eğilimli biri de teste alındı; serbest övgü yerine zorunlu seçim istendi.",
+      "en": "Someone who knows the maker and may lean positive was included too; a forced choice was asked for instead of open praise.",
+      "soz": "Your sister is close to the target market, but she loves you and will be overly positive."
     },
     {
       "kimlik": "s6p0VpDB",
-      "tr": "Seçimden sonra tek soru soruldu: seçimi ne belirledi.",
-      "en": "After the choice, one question only: what tipped it.",
+      "tr": "Seçimden sonraki ilk soru, seçimi neyin belirlediğiydi. Talimatta bu soru kişi rakibi seçtiğinde sorulur; burada her seçimden sonra soruldu.",
+      "en": "The first question after the pick was what tipped it. The rule asks it when someone picks the competitor; here it was asked after every pick.",
       "soz": "Ask what specifically tipped the decision for them"
     },
     {
       "kimlik": "QEE5jQzt",
-      "tr": "İlk cevap buzdağının ucudur; “neden” alanı bunun için var.",
-      "en": "The first answer is the tip of the iceberg; the “why” field is there for that.",
+      "tr": "İlk cevap buzdağının ucudur; bu yüzden nedenin ardından bir kez daha “Başka?” diye soruldu.",
+      "en": "The first answer is the tip of the iceberg, so after the why came one more question: “Anything else?”",
       "soz": "They're going to give you the tip of the iceberg first."
     },
     {
       "kimlik": "nSXpxs1a",
-      "tr": "Yazdığın cümle kendi kelimelerinle saklandı; e-postaya ya da telefona benzeyen kısım silinir.",
-      "en": "Your sentence was kept in your own words; anything that looks like an email or phone number is removed.",
+      "tr": "Yazdığınız cümleler kendi kelimelerinizle saklandı; e-postaya ya da telefona benzeyen kısım silinir.",
+      "en": "Your sentences were kept in your own words; anything that looks like an email or phone number is removed.",
       "soz": "The draft used the right category but the wrong word."
     },
     {
-      "kimlik": "dkgzCY1z",
-      "tr": "Sözden çok davranışa bakıldı: seçime kadar geçen süre ve hangi karttaki talimata dokunduğun kaydedildi. Sonuç netleşene kadar test 2 ya da 3 tur tekrarlanır.",
-      "en": "Behaviour counted more than words: the time to your pick and which card's rule you tapped were saved. The test repeats for 2 or 3 rounds until the result is clear.",
-      "soz": "you might have to go through this process TWO OR THREE TIMES."
-    },
-    {
       "kimlik": "rJ8kjd5C",
-      "tr": "Her adımda tek eylem: bir dokunuş, bir seçim, bir kayıt.",
-      "en": "One action per step: one tap, one choice, one save.",
+      "tr": "Her adımda tek düğme; seçim tek dokunuşla kaydedildi.",
+      "en": "One button per step; the pick was saved with a single tap.",
       "soz": "That's using two CTAs. That's weakening your game a lot."
     },
     {
+      "kimlik": "dkgzCY1z",
+      "tr": "Bu ilk tur. Sonuç netleşmezse zayıf öğe yeniden yazılır ve yeni tur aynı adreste açılır; talimat bunu iki ya da üç tur öngörür.",
+      "en": "This is the first round. If the result isn't clear, the weak part is rewritten and a new round opens at this same address; the rule expects two or three rounds.",
+      "soz": "you might have to go through this process TWO OR THREE TIMES."
+    },
+    {
       "kimlik": "SJ9l98kf",
-      "tr": "Bu satırların her biri bir kimliğe bağlı; sayfa kendi yöntemini saklamaz.",
-      "en": "Every line here is tied to an ID; the page does not hide its own method.",
+      "tr": "Bu satırların her biri bir kimliğe ya da “türetildi” etiketine bağlı; sayfa kendi yöntemini saklamaz.",
+      "en": "Every line here is tied to an ID or a “derived” label; the page does not hide its own method.",
       "soz": "That is not a pitch. That is a paper trail."
     }
   ],
   "turetilen": [
     {
-      "tr": "Hangi kartın önde (solda ya da üstte) durduğu her ziyaretçide rastgele; sıra etkisini kesmek için.",
-      "en": "Which card comes first (left or on top) is random for each visitor, to cancel order effects.",
-      "kaynak": "MEKANIZMA-ADI.md §4.5: [TÜRETİLDİ], derste yok"
+      "tr": "Kartlar açıklamasız gösterildi ve başkasının sonucu bu sayfada gösterilmez; seçiminiz başkasınınkinden etkilenmesin.",
+      "en": "The cards were shown without explanation and no one else's result is shown on this page, so your pick isn't swayed by anyone else's.",
+      "kaynak": "MEKANIZMA-ADI.md §4.5 (açıklama yapılmaz) + fiş (sonuçlar ziyaretçiye gösterilmez); kimlikli talimat yok"
+    },
+    {
+      "tr": "Kartların yeri kişiden kişiye değişir: gönderilen bağlantılarda sıra dönüşümlüdür, bağlantısız açılışta rastgele; sıra etkisini dengelemek için.",
+      "en": "Where each card sits changes from person to person: sent links alternate the order, a plain visit gets a random one; this balances order effects.",
+      "kaynak": "MEKANIZMA-ADI.md §4.5: [TÜRETİLDİ], derste yok · §4.6 şablonu (Solda: A · B · A)"
     },
     {
       "tr": "Kartların açılmasından seçime kadar geçen süre ölçüldü; tereddüdü sayıya çevirmek için.",

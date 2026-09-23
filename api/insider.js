@@ -1,8 +1,13 @@
 'use strict';
 // =============================================================================
 // /api/insider · recla.app/insider-test sayfasının TEK arka kapısı (Vercel
-// serverless, AYNI ORIGIN). Ziyaretçi iki karttan birini seçer; seçim, rol,
-// seçime kadar geçen süre ve isteğe bağlı tek cümle buradan n8n'e gider.
+// serverless, AYNI ORIGIN). İki tür istek alır:
+//   tur 'secim' · ziyaretçi "Bunu seçerdim"e dokunduğu AN: seçim, rol, seçime
+//                 kadar geçen süre, sıra, dokunulan kimlik → events insider.yanit
+//   tur 'kazma' · "Neden?" ya da "Başka?" sorusuna yazılan tek cümle, aynı
+//                 yanıt numarasıyla → events insider.kazma
+// Seçim tek dokunuşla kaydedilir (rJ8kjd5C · 2. tur: seçip sayfayı kapatan kişi
+// veriden düşmesin); kazma cevapları ayrı satırdır, seçim satırı değişmez.
 //
 // Kalıp teşhis formundan KOPYALANDI, yeniden icat edilmedi (api/teshis.js ·
 // api/isletme.js). Neden araya bu katman giriyor (FDoOKmmI, üç gerekçe):
@@ -11,17 +16,19 @@
 //   3. Ayrı bir backend gerekmez.
 //
 // Zincir: tarayıcı → bu uç → n8n `insider-test` (x-recla-secret) → Supabase
-// `events` (type insider.yanit) + hello@recla.app bildirimi (Resend).
+// `events` + hello@recla.app bildirimi (Resend).
 // Akış: n8n-workflows/insider-test.json (üretici tools/kur/kur_insider.py).
 //
 // Hata akışı: n8n 2xx + ok:true + event_id → 200 · aksi → 502. SESSİZ BAŞARI
 // YASAK (Recla/CLAUDE.md §3): 22 Eyl'de teşhis formunda bir düğüm patladığında
 // n8n 2xx + boş gövde döndü; yalnız HTTP koduna bakan sürüm "alındı" yazdırdı.
-// Bu yüzden satırın kendisi (event_id) aranır.
+// Bu yüzden satırın kendisi (event_id) aranır. Aynı yanıt numarası ikinci kez
+// gelirse (zaman aşımından sonra "tekrar dene") n8n yeni satır YAZMAZ, var olanın
+// numarasını döner; ikinci bildirim de gitmez.
 //
 // Kişisel veri: sayfa ad, telefon, e-posta İSTEMEZ. IP adresi n8n'e GİTMEZ,
 // hiçbir özeti de gitmez; yalnız bu örneğin bellekteki hız sayacında durur.
-// "Neden" alanında e-posta ya da telefon kalıbı görülürse sunucu o kısmı siler.
+// Serbest metinde e-posta ya da telefon kalıbı görülürse sunucu o kısmı siler.
 //
 // Ortam değişkenleri: YENİ env GEREKMEZ (api/isletme.js ile aynı karar).
 //   N8N_INSIDER_WEBHOOK_URL  (opsiyonel) yoksa VARSAYILAN_WEBHOOK
@@ -35,21 +42,30 @@
 // =============================================================================
 
 const VARSAYILAN_WEBHOOK = 'https://n8n.recla.app/webhook/insider-test';
-const N8N_ZAMAN_ASIMI_MS = 9000;          // Vercel varsayılanı 10 sn; pay bırakılır
+// Vercel varsayılanı 10 sn; pay bırakılır. n8n'deki bildirim düğümü 4 sn'de keser, akış
+// bu sürenin içinde yanıt verir (2. tur: bildirim 15 sn beklerken uç 9 sn'de kesiyordu).
+const N8N_ZAMAN_ASIMI_MS = 9000;
 const EN_BUYUK_GOVDE = 4 * 1024;          // fiş: gövde ≤ 4 KB
-const EN_UZUN_NEDEN = 200;                // fiş: "neden" en çok 200 karakter
+const EN_UZUN_METIN = 200;                // fiş: serbest cümle en çok 200 karakter
 const EN_UZUN_SURE_MS = 24 * 60 * 60 * 1000; // açık kalmış sekme de kaydedilir; bir günü aşan değer ölçüm değil
 const HIZ_PENCERESI_MS = 10 * 60 * 1000;
-const HIZ_ESIGI = 12;                     // IP başına 10 dakikada en çok 12 gönderim (örnek başına, en iyi çaba)
+const HIZ_ESIGI = 12;                     // IP başına 10 dakikada en çok 12 istek (örnek başına, en iyi çaba)
+const GUN_MS = 24 * 60 * 60 * 1000;
+// [TÜRETİLDİ] Tek bir IP'nin günlük ortak tavanı (n8n, 500) doldurup gerçek bir insider'ın
+// kaydını o gün için engelleyememesi için: 60 istek/gün << 500. Bir kişi en çok 3 istek atar.
+const GUNLUK_IP_ESIGI = 60;
 const hizSayaci = new Map();
 
+const TURLER = ['secim', 'kazma'];
 const ROLLER = ['isletme', 'kurum', 'diger'];
 const DUZENLER = ['yan-yana', 'alt-alta'];
+const SIRA_KAYNAKLARI = ['baglanti', 'rastgele'];
+const SORULAR = ['neden', 'baska'];
 
 // Yayındaki testler ve seçenekleri. ELLE DÜZENLENMEZ: `python3 tools/kur/kur_insider.py`
 // tools/kur/insider/*.json'dan basar; `--kontrol` bu bloğun kaynakla aynı olduğunu sınar.
 // "hazırlanıyor" durumundaki test burada YOKTUR: yanıt kabul etmez.
-const TESTLER = /*@@TESTLER*/{"mekanizma-adi":{"surum":2,"sinama":false,"secenekler":{"A":"kaynak izi","B":"usta talimatı"}},"sinama":{"surum":1,"sinama":true,"secenekler":{"A":"kurgusal kart A","B":"kurgusal kart B"}}}/*TESTLER@@*/;
+const TESTLER = /*@@TESTLER*/{"mekanizma-adi":{"surum":2,"sinama":false,"secenekler":{"A":"kaynak izi","B":"usta talimatı"}},"sinama":{"surum":2,"sinama":true,"secenekler":{"A":"kurgusal kart A","B":"kurgusal kart B"}}}/*TESTLER@@*/;
 
 function metin(v, enFazla) {
   return String(v === null || v === undefined ? '' : v)
@@ -59,8 +75,8 @@ function metin(v, enFazla) {
     .slice(0, enFazla);
 }
 
-// "Neden" alanı serbest metin. Sayfa "adını yazma" der; yine de e-posta ya da
-// telefon kalıbı görülürse sunucu o kısmı siler (kişisel veri istenmez, saklanmaz).
+// Serbest metin. Sayfa "adınızı yazmayın" der; yine de e-posta ya da telefon kalıbı
+// görülürse sunucu o kısmı siler (kişisel veri istenmez, saklanmaz).
 function kisiselVeriSil(s) {
   return String(s)
     .replace(/[^\s@]+@[^\s@]+\.[^\s@]{2,}/g, '████')
@@ -71,6 +87,9 @@ function dogrula(govde) {
   const g = govde && typeof govde === 'object' ? govde : {};
   const hatalar = {};
 
+  const tur = metin(g.tur, 8);
+  if (TURLER.indexOf(tur) < 0) hatalar.tur = 'tür tanınmadı';
+
   const test = metin(g.test, 40).toLowerCase();
   const t = Object.prototype.hasOwnProperty.call(TESTLER, test) ? TESTLER[test] : null;
   if (!t) hatalar.test = 'bilinmeyen test';
@@ -78,6 +97,38 @@ function dogrula(govde) {
   const idler = t ? Object.keys(t.secenekler) : [];
   const secim = metin(g.secim, 2).toUpperCase();
   if (!t || idler.indexOf(secim) < 0) hatalar.secim = 'bilinmeyen seçim';
+
+  // Yanıt numarası: sayfanın ürettiği 12 haneli rastgele sayı. Seçim satırını kazma
+  // satırlarına bağlar ve "tekrar dene"de çift satırı önler. Kişiyi tanımlamaz.
+  const yanit_no = metin(g.yanit_no, 12).toLowerCase();
+  if (!/^[0-9a-f]{12}$/.test(yanit_no)) hatalar.yanit_no = 'yanıt no tanınmadı';
+
+  // ?k= kısa etiket: kime gönderildiğini söyler, kişi adı değil. Tanınmazsa atılır
+  // (ziyaretçinin elindeki bağlantı bozuk diye seçimi reddetmek yanlış olur).
+  const kHam = metin(g.k, 24).toLowerCase();
+  const k = /^[a-z0-9][a-z0-9-]{0,23}$/.test(kHam) ? kHam : '';
+  const dil = /^en$/i.test(metin(g.dil, 4)) ? 'en' : 'tr';
+
+  const ortak = {
+    tur,
+    test,
+    test_surum: t ? t.surum : null,
+    sinama: !!(t && t.sinama),
+    secim,
+    secim_ad: t && t.secenekler[secim] ? t.secenekler[secim] : '',
+    yanit_no,
+    k,
+  };
+
+  if (tur === 'kazma') {
+    const soru = metin(g.soru, 8);
+    if (SORULAR.indexOf(soru) < 0) hatalar.soru = 'soru tanınmadı';
+    const ham = g.metin === null || g.metin === undefined ? '' : String(g.metin);
+    if (ham.length > EN_UZUN_METIN * 2) hatalar.metin = 'çok uzun';
+    const cevap = kisiselVeriSil(metin(ham, EN_UZUN_METIN));
+    if (!cevap) hatalar.metin = 'boş';
+    return { ok: Object.keys(hatalar).length === 0, hatalar, veri: Object.assign(ortak, { soru, metin: cevap, dil }) };
+  }
 
   // Sol → sağ (mobilde üst → alt) sırası: seçeneklerin her biri tam bir kez ("AB" ya da "BA").
   const sira = metin(g.sira, 8).toUpperCase();
@@ -91,42 +142,30 @@ function dogrula(govde) {
   const rol = metin(g.rol, 12);
   if (ROLLER.indexOf(rol) < 0) hatalar.rol = 'rol tanınmadı';
 
-  const nedenHam = g.neden === null || g.neden === undefined ? '' : String(g.neden);
-  if (nedenHam.length > EN_UZUN_NEDEN * 2) hatalar.neden = 'çok uzun';
-  const neden = kisiselVeriSil(metin(nedenHam, EN_UZUN_NEDEN));
-
-  // ?k= kısa etiket: kime gönderildiğini söyler, kişi adı değil. Tanınmazsa atılır
-  // (ziyaretçinin elindeki bağlantı bozuk diye seçimi reddetmek yanlış olur).
-  const kHam = metin(g.k, 24).toLowerCase();
-  const k = /^[a-z0-9][a-z0-9-]{0,23}$/.test(kHam) ? kHam : '';
-
   // Oturum özeti: davranış, kimlik değil (dkgzCY1z "sözden çok davranışa bak"). Yalnız sayfanın KVKK
-  // satırının saydığı alanlar; listede olmayan hiçbir alan (ör. yanıt no, önceki kayıt) kayda girmez.
+  // satırının saydığı alanlar; listede olmayan hiçbir alan kayda girmez.
   const duzenHam = metin(g.duzen, 10);
+  const atamaHam = metin(g.atama, 10);
   const oturum_ozeti = {
-    dil: /^en$/i.test(metin(g.dil, 4)) ? 'en' : 'tr',
+    dil,
     duzen: DUZENLER.indexOf(duzenHam) >= 0 ? duzenHam : 'bilinmiyor',
     cip_acilan: Array.isArray(g.cip)
       ? g.cip.map((x) => metin(x, 2).toUpperCase()).filter((x, i, a) => idler.indexOf(x) >= 0 && a.indexOf(x) === i)
       : [],
+    sira_kaynagi: SIRA_KAYNAKLARI.indexOf(atamaHam) >= 0 ? atamaHam : 'bilinmiyor',
   };
 
   return {
     ok: Object.keys(hatalar).length === 0,
     hatalar,
-    veri: {
-      test,
-      test_surum: t ? t.surum : null,
-      sinama: !!(t && t.sinama),
-      secim,
-      secim_ad: t && t.secenekler[secim] ? t.secenekler[secim] : '',
+    veri: Object.assign(ortak, {
       sol_sag_sirasi: sira,
       sure_ms: Number.isFinite(sure) ? Math.round(sure) : null,
       rol,
-      neden,
-      k,
+      // Fişin alanı. Seçim anında boştur: cevap yazılırsa aynı yanit_no ile insider.kazma satırında.
+      neden: '',
       oturum_ozeti,
-    },
+    }),
   };
 }
 
@@ -142,18 +181,22 @@ function ipAl(req) {
   return xf || String(req.headers['x-real-ip'] || '') || (req.socket && req.socket.remoteAddress) || 'bilinmiyor';
 }
 
+// İki pencere: 10 dakikada 12 ve günde 60. Liste en çok 61 damga tutar (bellek sınırlı).
 function hizAsildiMi(ip) {
   const simdi = Date.now();
-  const liste = (hizSayaci.get(ip) || []).filter((z) => simdi - z < HIZ_PENCERESI_MS);
+  const liste = (hizSayaci.get(ip) || []).filter((z) => simdi - z < GUN_MS);
   liste.push(simdi);
+  if (liste.length > GUNLUK_IP_ESIGI + 1) liste.splice(0, liste.length - (GUNLUK_IP_ESIGI + 1));
   if (hizSayaci.size > 5000) hizSayaci.clear();
   hizSayaci.set(ip, liste);
-  return liste.length > HIZ_ESIGI;
+  const son = liste.filter((z) => simdi - z < HIZ_PENCERESI_MS).length;
+  return son > HIZ_ESIGI || liste.length > GUNLUK_IP_ESIGI;
 }
 
 // Vercel, application/json gövdeyi req.body'ye çözer; ham string ya da Buffer gelirse
-// burada çözülür. Dönüş: nesne · 'buyuk' · 'bozuk'. (api/isletme.js ile aynı; boş gövde
-// burada 'bozuk' sayılır, çünkü bu uçta boş gövdenin geçerli bir anlamı yok.)
+// burada çözülür. Dönüş: nesne · 'buyuk' · 'bozuk'. Gövdesiz POST'u Vercel {} olarak
+// veriyor (önizlemede ölçüldü, 23 Eyl): boş nesne de 'bozuk' sayılır, çünkü bu uçta
+// boş gövdenin geçerli bir anlamı yok. 'bozuk' ve 'buyuk' hız sayacına girmez.
 function govdeyiOku(req) {
   // Vercel bozuk JSON'da req.body okunurken HATA fırlatıyor (önizlemede ölçüldü 23 Eyl 02:27:
   // gövdesiz 400). Hata burada yakalanır; cevap uçun kendi biçiminde döner.
@@ -166,6 +209,7 @@ function govdeyiOku(req) {
   }
   if (b === null || b === undefined) return 'bozuk';
   if (typeof b !== 'object' || Array.isArray(b)) return 'bozuk';
+  if (Object.keys(b).length === 0) return 'bozuk';
   if (Buffer.byteLength(JSON.stringify(b), 'utf8') > EN_BUYUK_GOVDE) return 'buyuk';
   return b;
 }
@@ -238,7 +282,9 @@ async function handler(req, res) {
     const ham = await r.text();
     let js = {};
     try { js = JSON.parse(ham); } catch (_) { js = {}; }
-    if (r.status === 429) return yanit(res, 429, { ok: false, reason: 'rate' });
+    // n8n'in günlük ortak tavanı (rate_total) IP hız sınırından ayrı söylenir: biri birkaç
+    // dakika, öbürü İstanbul gece yarısına kadar sürer (sayfa iki ayrı cümle basar).
+    if (r.status === 429) return yanit(res, 429, { ok: false, reason: js && js.reason === 'rate_total' ? 'rate_total' : 'rate' });
     if (!r.ok) {
       console.error('insider: n8n HTTP', r.status, ham.slice(0, 300));
       return yanit(res, 502, { ok: false, reason: 'upstream' });
@@ -249,11 +295,11 @@ async function handler(req, res) {
     }
     const bildirim = js.notify || {};
     console.log('insider: kaydedildi', JSON.stringify({
-      test: d.veri.test, secim: d.veri.secim, event_id: js.event_id,
+      tur: d.veri.tur, test: d.veri.test, secim: d.veri.secim, event_id: js.event_id, tekrar: js.tekrar === true,
       bildirim: bildirim.sent === true, bildirim_id: bildirim.provider_id || null,
       sure_ms: Date.now() - t0,
     }));
-    // Sonuç ziyaretçiye GÖSTERİLMEZ (yanlılık, UavVPv1V); yalnız "kaydedildi" işareti döner.
+    // Sonuç ziyaretçiye GÖSTERİLMEZ (yanlılık); yalnız "kaydedildi" işareti döner.
     return yanit(res, 200, { ok: true, success: true });
   } catch (e) {
     console.error('insider: n8n erişilemedi', e && e.name, e && e.message);

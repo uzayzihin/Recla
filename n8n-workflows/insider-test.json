@@ -1,12 +1,12 @@
 {
   "name": "Recla - Insider Testi (recla.app/insider-test → events insider.yanit + bildirim)",
-  "description": "recla.app/insider-test: iki seçenekli çevrimiçi insider incelemesi. Vercel /api/insider → bu webhook → events (insider.yanit) + hello@recla.app bildirimi. Üretici tools/kur/kur_insider.py.",
+  "description": "recla.app/insider-test: iki seçenekli çevrimiçi insider incelemesi. Vercel /api/insider → bu webhook → events (insider.yanit · insider.kazma) + hello@recla.app bildirimi. Üretici tools/kur/kur_insider.py.",
   "nodes": [
     {
       "parameters": {
-        "content": "## insider-test · nasıl doğrulanır\n\nZincir: `recla.app/insider-test` → `/api/insider` (Vercel) → **bu akış** → Supabase `events` (type `insider.yanit`) + hello@recla.app bildirimi (Resend).\nÜretici: `python3 tools/kur/kur_insider.py` (elle düzenleme bir sonraki basımda kaybolur; `--kontrol` farkı yakalar).\n\n**Credential (n8n), üçü de mevcut, yeni sır YOK:**\n· webhook → Header Auth \"Recla Teşhis Webhook Header Auth\" (x-recla-secret = Vercel `TESHIS_WEBHOOK_SECRET`)\n· Postgres → \"Recla Supabase Postgres\"\n· Resend → Header Auth \"Recla Resend API\" (allowedDomains api.resend.com)\n\n**Şema değişikliği yok:** mevcut `events` + `log_event()` (0048).\n**Sessiz başarı yok:** satır yazılmazsa \"Bildirim metni\" hata verir → uç 502. Bildirim düşerse satır kalır, `insider.bildirim_dustu` (warn) iz bırakır.\n**Sınama satırları:** `payload->>'k' = 'sinama'` ve `payload->>'sinama' = 'true'` (silinmez, ayırt edilir).\n**IP yok:** payload'da IP de IP özeti de yok; `oturum_ozeti` yalnız davranış (dil · düzen · dokunulan çip); sayfanın KVKK satırı bu listeyi birebir sayar.\n\nSay: `select count(*) from events where type='insider.yanit' and payload->>'k'='sinama';`",
-        "height": 540,
-        "width": 640
+        "content": "## insider-test · nasıl doğrulanır\n\nZincir: `recla.app/insider-test` → `/api/insider` (Vercel) → **bu akış** → Supabase `events` + hello@recla.app bildirimi (Resend).\nİki tür: seçim (`insider.yanit`, \"Bunu seçerdim\"e dokunulduğu an) · kazma (`insider.kazma`, \"Neden?\" / \"Başka?\" cevabı). İkisi `payload.yanit_no` ile birleşir.\nÜretici: `python3 tools/kur/kur_insider.py` (elle düzenleme bir sonraki basımda kaybolur; `--kontrol` farkı yakalar).\n\n**Credential (n8n), üçü de mevcut, yeni sır YOK:**\n· webhook → Header Auth \"Recla Teşhis Webhook Header Auth\" (x-recla-secret = Vercel `TESHIS_WEBHOOK_SECRET`)\n· Postgres → \"Recla Supabase Postgres\"\n· Resend → Header Auth \"Recla Resend API\" (allowedDomains api.resend.com)\n\n**Şema değişikliği yok:** mevcut `events` + `log_event()` (0048).\n**Sessiz başarı yok:** satır yazılmazsa \"Bildirim metni\" hata verir → uç 502. Bildirim düşerse satır kalır, `insider.bildirim_dustu` (warn) iz bırakır.\n**Çift satır yok:** aynı tip + yanit_no (+ soru) ikinci kez gelirse var olan satırın numarası döner, bildirim gitmez.\n**Süre:** Resend düğümü 4 sn'de keser; uç 9 sn bekler.\n**Sır saklanmaz:** başarılı yürütmeler kaydedilmez (`saveDataSuccessExecution: none`); webhook başlığındaki anahtar yürütme kaydına düşmez. Hata yürütmesi hata ayıklamak için saklanır.\n**IP yok:** payload'da IP de IP özeti de yok; `oturum_ozeti` yalnız davranış (dil · düzen · dokunulan çip · sıranın kaynağı); sayfanın KVKK satırı bu listeyi birebir sayar.\n\nSay (sınama satırları; `k` eski koşularda `sinama-ayrilis` de olabildiği için `sinama` alanıyla sayılır):\n`select type, count(*) from events where type like 'insider.%' and payload->>'sinama' = 'true' group by type;`\nKişi başına birleştir:\n`select y.payload->>'k' k, y.payload->>'secim' secim, y.payload->>'sol_sag_sirasi' sira, y.payload->>'sure_ms' ms, string_agg(z.payload->>'soru' || ': ' || (z.payload->>'metin'), ' | ') kazma from events y left join events z on z.type = 'insider.kazma' and z.payload->>'yanit_no' = y.payload->>'yanit_no' where y.type = 'insider.yanit' and y.payload->>'test' = 'mekanizma-adi' group by 1,2,3,4;`",
+        "height": 640,
+        "width": 700
       },
       "id": "not",
       "name": "NASIL DOĞRULANIR",
@@ -14,7 +14,7 @@
       "typeVersion": 1,
       "position": [
         -40,
-        -620
+        -720
       ]
     },
     {
@@ -43,7 +43,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// =============================================================================\n// KAPI · anahtar + alan + günlük tavan. Buraya kadar hiçbir şey yazılmadı.\n// Vercel /api/insider aynı doğrulamayı yapar; burası ikinci hat: n8n adresi bilinse\n// bile anahtarsız ya da bozuk istek events tablosuna inmez.\n// Anahtarı webhook düğümünün Header Auth credential'ı doğrular (\"Recla Teşhis Webhook\n// Header Auth\", x-recla-secret). Anahtar DEĞERİ hiçbir çıktıya yazılmaz.\n// Üretici: tools/kur/kur_insider.py (elle düzenleme bir sonraki basımda kaybolur).\n// =============================================================================\nconst GUNLUK_TAVAN = 500;   // [TÜRETİLDİ] e-posta kotasını selden korur; ders sayı vermiyor\nconst w = $json || {};\nconst h = w.headers || {};\nconst b = (w.body && typeof w.body === 'object' && !Array.isArray(w.body)) ? w.body : {};\nfunction red(reason, code) { return [{ json: { ok: false, reason, code } }]; }\nfunction metin(v, n) { return String(v === null || v === undefined ? '' : v).replace(/[\\u0000-\\u001f\\u007f]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, n); }\n\nif (!metin(h['x-recla-secret'], 200)) return red('unauthorized', 401);\n\nconst test = metin(b.test, 40);\nconst secim = metin(b.secim, 2);\nconst sira = metin(b.sol_sag_sirasi, 8);\nconst sure = Number(b.sure_ms);\nconst rol = metin(b.rol, 12);\nconst neden = metin(b.neden, 200);\nconst k = metin(b.k, 24);\nconst oz = (b.oturum_ozeti && typeof b.oturum_ozeti === 'object' && !Array.isArray(b.oturum_ozeti)) ? b.oturum_ozeti : null;\nif (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(test)) return red('validation', 400);\nif (!/^[A-Z]$/.test(secim)) return red('validation', 400);\nif (!/^[A-Z]{2}$/.test(sira) || sira[0] === sira[1] || sira.indexOf(secim) < 0) return red('validation', 400);\nif (!Number.isFinite(sure) || sure < 0 || sure > 86400000) return red('validation', 400);\nif (['isletme', 'kurum', 'diger'].indexOf(rol) < 0) return red('validation', 400);\nif (k && !/^[a-z0-9][a-z0-9-]{0,23}$/.test(k)) return red('validation', 400);\nif (!oz) return red('validation', 400);\nconst oturum_ozeti = {\n  dil: oz.dil === 'en' ? 'en' : 'tr',\n  duzen: ['yan-yana', 'alt-alta'].indexOf(oz.duzen) >= 0 ? oz.duzen : 'bilinmiyor',\n  cip_acilan: Array.isArray(oz.cip_acilan) ? oz.cip_acilan.map((x) => metin(x, 2)).filter((x, i, a) => /^[A-Z]$/.test(x) && sira.indexOf(x) >= 0 && a.indexOf(x) === i) : [],\n};\n\n// Günlük tavan: akışın kalıcı static data'sında (isletme-tanisi kapısıyla aynı kalıp).\nconst S = $getWorkflowStaticData('global');\nconst gun = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });\nif (S.gun !== gun) { S.gun = gun; S.toplam = 0; }\nif (typeof S.toplam !== 'number') S.toplam = 0;\nif (S.toplam >= GUNLUK_TAVAN) return red('rate_total', 429);\nS.toplam = S.toplam + 1;\n\nconst meta = (b.meta && typeof b.meta === 'object') ? b.meta : {};\n// Fişin alanları: test · secim · sol_sag_sirasi · sure_ms · rol · neden · k · oturum_ozeti (+ iz alanları)\nconst payload = {\n  workflow: 'insider-test',\n  test, test_surum: Number(b.test_surum) || null, sinama: b.sinama === true,\n  secim, secim_ad: metin(b.secim_ad, 60),\n  sol_sag_sirasi: sira, sure_ms: Math.round(sure),\n  rol, neden, k, oturum_ozeti,\n  submitted_at: metin(meta.submitted_at, 40) || new Date().toISOString(),\n};\nreturn [{ json: { ok: true, payload } }];\n"
+        "jsCode": "// =============================================================================\n// KAPI · anahtar + alan + günlük tavan. Buraya kadar hiçbir şey yazılmadı.\n// Vercel /api/insider aynı doğrulamayı yapar; burası ikinci hat: n8n adresi bilinse\n// bile anahtarsız ya da bozuk istek events tablosuna inmez.\n// Anahtarı webhook düğümünün Header Auth credential'ı doğrular (\"Recla Teşhis Webhook\n// Header Auth\", x-recla-secret). Anahtar DEĞERİ hiçbir çıktıya yazılmaz; başarılı\n// yürütmeler de saklanmaz (akış ayarı saveDataSuccessExecution: none).\n// İki tür: 'secim' → insider.yanit · 'kazma' (\"Neden?\" / \"Başka?\") → insider.kazma.\n// Üretici: tools/kur/kur_insider.py (elle düzenleme bir sonraki basımda kaybolur).\n// =============================================================================\nconst GUNLUK_TAVAN = 500;   // [TÜRETİLDİ] e-posta kotasını selden korur; ders sayı vermiyor\nconst w = $json || {};\nconst h = w.headers || {};\nconst b = (w.body && typeof w.body === 'object' && !Array.isArray(w.body)) ? w.body : {};\nfunction red(reason, code) { return [{ json: { ok: false, reason, code } }]; }\nfunction metin(v, n) { return String(v === null || v === undefined ? '' : v).replace(/[\\u0000-\\u001f\\u007f]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, n); }\n\nif (!metin(h['x-recla-secret'], 200)) return red('unauthorized', 401);\n\nconst tur = metin(b.tur, 8);\nconst test = metin(b.test, 40);\nconst secim = metin(b.secim, 2);\nconst yanit_no = metin(b.yanit_no, 12);\nconst k = metin(b.k, 24);\nif (['secim', 'kazma'].indexOf(tur) < 0) return red('validation', 400);\nif (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(test)) return red('validation', 400);\nif (!/^[A-Z]$/.test(secim)) return red('validation', 400);\nif (!/^[0-9a-f]{12}$/.test(yanit_no)) return red('validation', 400);\nif (k && !/^[a-z0-9][a-z0-9-]{0,23}$/.test(k)) return red('validation', 400);\n\nlet ek;\nif (tur === 'secim') {\n  const sira = metin(b.sol_sag_sirasi, 8);\n  const sure = Number(b.sure_ms);\n  const rol = metin(b.rol, 12);\n  const oz = (b.oturum_ozeti && typeof b.oturum_ozeti === 'object' && !Array.isArray(b.oturum_ozeti)) ? b.oturum_ozeti : null;\n  if (!/^[A-Z]{2}$/.test(sira) || sira[0] === sira[1] || sira.indexOf(secim) < 0) return red('validation', 400);\n  if (!Number.isFinite(sure) || sure < 0 || sure > 86400000) return red('validation', 400);\n  if (['isletme', 'kurum', 'diger'].indexOf(rol) < 0) return red('validation', 400);\n  if (!oz) return red('validation', 400);\n  const oturum_ozeti = {\n    dil: oz.dil === 'en' ? 'en' : 'tr',\n    duzen: ['yan-yana', 'alt-alta'].indexOf(oz.duzen) >= 0 ? oz.duzen : 'bilinmiyor',\n    cip_acilan: Array.isArray(oz.cip_acilan) ? oz.cip_acilan.map((x) => metin(x, 2)).filter((x, i, a) => /^[A-Z]$/.test(x) && sira.indexOf(x) >= 0 && a.indexOf(x) === i) : [],\n    sira_kaynagi: ['baglanti', 'rastgele'].indexOf(oz.sira_kaynagi) >= 0 ? oz.sira_kaynagi : 'bilinmiyor',\n  };\n  // Fişin alanları: test · secim · sol_sag_sirasi · sure_ms · rol · neden · k · oturum_ozeti (+ iz alanları)\n  ek = { sol_sag_sirasi: sira, sure_ms: Math.round(sure), rol, neden: '', oturum_ozeti };\n} else {\n  const soru = metin(b.soru, 8);\n  const cevap = metin(b.metin, 200);\n  if (['neden', 'baska'].indexOf(soru) < 0 || !cevap) return red('validation', 400);\n  ek = { soru, metin: cevap, dil: b.dil === 'en' ? 'en' : 'tr' };\n}\n\n// Günlük tavan: akışın kalıcı static data'sında (isletme-tanisi kapısıyla aynı kalıp).\nconst S = $getWorkflowStaticData('global');\nconst gun = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });\nif (S.gun !== gun) { S.gun = gun; S.toplam = 0; }\nif (typeof S.toplam !== 'number') S.toplam = 0;\nif (S.toplam >= GUNLUK_TAVAN) return red('rate_total', 429);\nS.toplam = S.toplam + 1;\n\nconst meta = (b.meta && typeof b.meta === 'object') ? b.meta : {};\nconst payload = Object.assign({\n  workflow: 'insider-test', tur,\n  test, test_surum: Number(b.test_surum) || null, sinama: b.sinama === true,\n  secim, secim_ad: metin(b.secim_ad, 60), yanit_no, k,\n}, ek, { submitted_at: metin(meta.submitted_at, 40) || new Date().toISOString() });\nreturn [{ json: { ok: true, tip: tur === 'secim' ? 'insider.yanit' : 'insider.kazma', payload } }];\n"
       },
       "id": "kapi",
       "name": "Kapı: anahtar + alan + günlük tavan",
@@ -94,13 +94,13 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- TEK SORGU, HER ZAMAN 1 SATIR: events'e insider.yanit satırı + bildirim için gönderen adresi.\n-- ŞEMA DEĞİŞİKLİĞİ YOK: mevcut events tablosu ve 0048 log_event() kullanılır.\n-- owner: teşhis formuyla aynı seçim (owners.business_name = 'Recla', en eski). Yoksa owner_id NULL\n-- kalır; satır yine yazılır (platform düzeyi olay).\n-- $1 payload (jsonb)\nwith o as (\n  select id as owner_id, nullif(meta->>'active_system_id', '') as system_id\n    from owners\n   where business_name = 'Recla'\n   order by created_at\n   limit 1\n),\na as (\n  select sa.alias, sa.domain\n    from o join system_aliases sa on sa.owner_id = o.owner_id and sa.system_id = coalesce(o.system_id, '')\n   limit 1\n)\nselect log_event((select owner_id from o), 'insider.yanit', null, $1::jsonb, 'system', 'info') as event_id,\n       (select owner_id from o)                          as owner_id,\n       coalesce((select alias from a), 'sistem')         as alias,\n       coalesce((select domain from a), 'send.recla.app') as domain;",
+        "query": "-- TEK SORGU, HER ZAMAN 1 SATIR: events'e insider.yanit / insider.kazma satırı + bildirim için gönderen adresi.\n-- ŞEMA DEĞİŞİKLİĞİ YOK: mevcut events tablosu ve 0048 log_event() kullanılır.\n-- ÇİFT SATIR YOK: aynı tip + aynı yanit_no (+ aynı soru) daha önce yazıldıysa YENİ SATIR YAZILMAZ,\n-- var olanın numarası döner (yeni=false → bildirim de gitmez). Sebep: uç 9 sn'de keser; akış geç\n-- biterse ziyaretçi \"tekrar dene\"ye basar ve aynı cevap ikinci kez gelir (2. tur bulgusu).\n-- owner: teşhis formuyla aynı seçim (owners.business_name = 'Recla', en eski). Yoksa owner_id NULL\n-- kalır; satır yine yazılır (platform düzeyi olay).\n-- $1 payload (jsonb) · $2 tip ('insider.yanit' | 'insider.kazma')\nwith o as (\n  select id as owner_id, nullif(meta->>'active_system_id', '') as system_id\n    from owners\n   where business_name = 'Recla'\n   order by created_at\n   limit 1\n),\na as (\n  select sa.alias, sa.domain\n    from o join system_aliases sa on sa.owner_id = o.owner_id and sa.system_id = coalesce(o.system_id, '')\n   limit 1\n),\nv as (\n  select id\n    from events\n   where type = $2\n     and payload->>'yanit_no' = ($1::jsonb)->>'yanit_no'\n     and coalesce(payload->>'soru', '') = coalesce(($1::jsonb)->>'soru', '')\n   order by id\n   limit 1\n)\nselect case when (select id from v) is not null then (select id from v)\n            else log_event((select owner_id from o), $2, null, $1::jsonb, 'system', 'info') end as event_id,\n       (select id from v) is null                          as yeni,\n       (select owner_id from o)                            as owner_id,\n       coalesce((select alias from a), 'sistem')           as alias,\n       coalesce((select domain from a), 'send.recla.app')  as domain;",
         "options": {
-          "queryReplacement": "={{ [ JSON.stringify($json.payload) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify($json.payload), $json.tip ] }}"
         }
       },
       "id": "olay-yaz",
-      "name": "events: insider.yanit",
+      "name": "events: insider satırı",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
@@ -116,7 +116,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// =============================================================================\n// Satır yazıldı mı? + hello@ bildirimi. Satır yoksa BU DÜĞÜM HATA VERİR: sayfa\n// sessizce \"kaydedildi\" demez; Vercel ucu 502 döner (Recla/CLAUDE.md §3).\n// =============================================================================\nconst g = $('Kapı: anahtar + alan + günlük tavan').first().json.payload;\nconst d = $json;\nif (!d || !d.event_id) {\n  throw new Error('INSIDER DURDU: events satırı yazılmadı (log_event boş döndü). Test: ' + g.test);\n}\nconst o = g.oturum_ozeti || {};\nconst ROL = { isletme: 'İşletme sahibi', kurum: 'Kurum yöneticisi', diger: 'Diğer' };\nconst sn = (g.sure_ms / 1000).toFixed(1).replace('.', ',');\nconst simdi = new Date().toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' });\nconst bildirim_payload = {\n  from: 'Recla Insider <' + d.alias + '@' + d.domain + '>',\n  to: ['hello@recla.app'],\n  subject: 'Insider yanıtı · ' + g.test + ' · ' + g.secim,\n  text: [\n    (g.sinama ? 'SINAMA SATIRI (kurgusal test, karara girmez)\\n' : '')\n      + 'Seçim: ' + g.secim + (g.secim_ad ? ' · ' + g.secim_ad : ''),\n    'Test: ' + g.test + (g.test_surum ? ' (sürüm ' + g.test_surum + ')' : ''),\n    'Sıra: solda/üstte ' + g.sol_sag_sirasi[0] + ' · sağda/altta ' + g.sol_sag_sirasi[1] + ' · düzen ' + o.duzen,\n    'Seçime kadar: ' + sn + ' sn (' + g.sure_ms + ' ms)',\n    'Rol: ' + (ROL[g.rol] || g.rol),\n    'Neden: ' + (g.neden ? '\"' + g.neden + '\"' : '(boş)'),\n    'Açılan çip: ' + ((o.cip_acilan || []).length ? o.cip_acilan.join(', ') : 'yok'),\n    'Kime gönderildi (k): ' + (g.k || '(etiket yok)'),\n    'Dil: ' + o.dil + (o.dil === 'en' ? ' (EN cevabı ayrı sayılır, TR kararına karışmaz)' : ''),\n    'Kayıt: events #' + d.event_id + ' · type insider.yanit · ' + simdi,\n    '',\n    'Sonuç ziyaretçiye gösterilmedi (yanlılık kontrolü). Karar kuralı testin kaynağında: tools/kur/insider/' + g.test + '.json',\n  ].join('\\n'),\n};\nreturn [{ json: { event_id: Number(d.event_id), owner_id: d.owner_id || '', test: g.test, secim: g.secim, bildirim_payload } }];\n"
+        "jsCode": "// =============================================================================\n// Satır yazıldı mı? + hello@ bildirimi. Satır yoksa BU DÜĞÜM HATA VERİR: sayfa\n// sessizce \"kaydedildi\" demez; Vercel ucu 502 döner (Recla/CLAUDE.md §3).\n// Aynı cevap ikinci kez geldiyse (yeni=false) bildirim GİTMEZ (gonder=false).\n// Konu fişin biçimi: \"Insider yanıtı · <test> · <seçim>\"; kazma cevapları da aynı\n// konuyla gelir (posta kutusunda seçimin altında toplanır).\n// =============================================================================\nconst g = $('Kapı: anahtar + alan + günlük tavan').first().json.payload;\nconst d = $json;\nif (!d || !d.event_id) {\n  throw new Error('INSIDER DURDU: events satırı yazılmadı (log_event boş döndü). Test: ' + g.test);\n}\nconst yeni = d.yeni === true || d.yeni === 't' || d.yeni === 'true';\nconst ROL = { isletme: 'İşletme sahibi', kurum: 'Kurum yöneticisi', diger: 'Diğer' };\nconst simdi = new Date().toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' });\nconst bas = g.sinama ? 'SINAMA SATIRI (kurgusal test, karara girmez)\\n' : '';\nconst secimSatiri = 'Seçim: ' + g.secim + (g.secim_ad ? ' · ' + g.secim_ad : '');\nconst testSatiri = 'Test: ' + g.test + (g.test_surum ? ' (sürüm ' + g.test_surum + ')' : '');\nconst kSatiri = 'Kime gönderildi (k): ' + (g.k || '(etiket yok)');\nlet satirlar;\nif (g.tur === 'secim') {\n  const o = g.oturum_ozeti || {};\n  const sn = (g.sure_ms / 1000).toFixed(1).replace('.', ',');\n  satirlar = [\n    bas + secimSatiri,\n    testSatiri,\n    'Sıra: solda/üstte ' + g.sol_sag_sirasi[0] + ' · sağda/altta ' + g.sol_sag_sirasi[1]\n      + ' · ' + (o.sira_kaynagi === 'baglanti' ? 'bağlantıdan (dönüşümlü atama)' : 'rastgele') + ' · düzen ' + o.duzen,\n    'Seçime kadar: ' + sn + ' sn (' + g.sure_ms + ' ms)',\n    'Rol: ' + (ROL[g.rol] || g.rol),\n    'Açılan çip: ' + ((o.cip_acilan || []).length ? o.cip_acilan.join(', ') : 'yok'),\n    kSatiri,\n    'Dil: ' + o.dil + (o.dil === 'en' ? ' (EN cevabı ayrı sayılır, TR kararına karışmaz)' : ''),\n    'Yanıt no: ' + g.yanit_no,\n    'Kayıt: events #' + d.event_id + ' · type insider.yanit · ' + simdi,\n    '',\n    '\"Neden?\" ve \"Başka?\" cevapları yazılırsa aynı yanıt numarasıyla ayrı satır (insider.kazma) ve ayrı bildirim olarak gelir.'\n      + ' Gelmezse bu kişinin takıldığı eşik (değer · inanç · güven) ancak kendisine doğrudan sorularak bulunur (MEKANIZMA-ADI §4.3 · §6.4 kural 1).',\n    'Sonuç ziyaretçiye gösterilmedi (yanlılık kontrolü). Karar kuralı testin kaynağında: tools/kur/insider/' + g.test + '.json',\n  ];\n} else {\n  satirlar = [\n    bas + (g.soru === 'neden' ? '\"Neden?\"' : '\"Başka?\"') + ' cevabı (birebir): \"' + g.metin + '\"',\n    secimSatiri,\n    testSatiri,\n    kSatiri,\n    'Dil: ' + g.dil,\n    'Yanıt no: ' + g.yanit_no + ' (seçim satırıyla aynı numara)',\n    'Kayıt: events #' + d.event_id + ' · type insider.kazma · ' + simdi,\n  ];\n}\nconst bildirim_payload = {\n  from: 'Recla Insider <' + d.alias + '@' + d.domain + '>',\n  to: ['hello@recla.app'],\n  subject: 'Insider yanıtı · ' + g.test + ' · ' + g.secim,\n  text: satirlar.join('\\n'),\n};\nreturn [{ json: { event_id: Number(d.event_id), owner_id: d.owner_id || '', test: g.test, secim: g.secim, tur: g.tur, gonder: yeni, bildirim_payload } }];\n"
       },
       "id": "bildirim-metni",
       "name": "Bildirim metni",
@@ -124,6 +124,26 @@
       "typeVersion": 2,
       "position": [
         1080,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.gonder }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "bildirim-gerekli-mi",
+      "name": "Bildirim gerekli mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1300,
         300
       ]
     },
@@ -144,7 +164,7 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json.bildirim_payload) }}",
         "options": {
-          "timeout": 15000,
+          "timeout": 4000,
           "response": {
             "response": {
               "neverError": true
@@ -159,8 +179,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1300,
-        300
+        1520,
+        200
       ],
       "onError": "continueRegularOutput",
       "credentials": {
@@ -172,23 +192,23 @@
     },
     {
       "parameters": {
-        "jsCode": "// Sonuç özeti: Resend cevabından bildirim durumu. Bildirim düşse de satır YAZILMIŞTIR;\n// ziyaretçiye \"kaydedildi\" denir, düşen bildirim events'e ayrıca 'warn' olarak iz bırakır.\nconst m = $('Bildirim metni').first().json;\nconst r = $json || {};\nconst notify = r.id\n  ? { sent: true, provider_id: r.id }\n  : { sent: false, reason: String(r.message || r.name || r.error || 'resend_error').slice(0, 200) };\nreturn [{ json: {\n  yanit: { ok: true, event_id: m.event_id, notify },\n  owner_id: m.owner_id, notify_sent: notify.sent,\n  uyari: JSON.stringify({ workflow: 'insider-test', event_id: m.event_id, test: m.test, secim: m.secim, notify }),\n} }];\n"
+        "jsCode": "// Sonuç özeti. Bildirim düşse de satır YAZILMIŞTIR; ziyaretçiye \"kaydedildi\" denir,\n// düşen bildirim events'e ayrıca 'warn' olarak iz bırakır. Tekrar gelen cevapta bildirim\n// bilerek atlanmıştır (uyarı yazılmaz).\nconst m = $('Bildirim metni').first().json;\nconst r = $json || {};\nlet notify;\nif (m.gonder === false) notify = { sent: false, atlandi: true, reason: 'tekrar_istek' };\nelse notify = r.id ? { sent: true, provider_id: r.id } : { sent: false, reason: String(r.message || r.name || r.error || 'resend_error').slice(0, 200) };\nreturn [{ json: {\n  yanit: { ok: true, event_id: m.event_id, notify, tekrar: m.gonder === false },\n  owner_id: m.owner_id, notify_ok: notify.sent === true || notify.atlandi === true,\n  uyari: JSON.stringify({ workflow: 'insider-test', event_id: m.event_id, test: m.test, secim: m.secim, tur: m.tur, notify }),\n} }];\n"
       },
       "id": "ozet",
       "name": "Sonuç özeti",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1520,
+        1740,
         300
       ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Bildirim düştüyse iz: events'e 'insider.bildirim_dustu' (severity warn). Düşmediyse satır YAZILMAZ.\n-- Her durumda tam 1 satır döner (0 satır dönen Postgres düğümü ardındaki düğümü çalıştırmaz).\n-- $1 bildirim gitti mi (bool) · $2 owner_id ('' = yok) · $3 iz (jsonb)\nselect case when $1::boolean then null::bigint\n            else log_event(nullif($2::text, '')::uuid, 'insider.bildirim_dustu', null, $3::jsonb, 'system', 'warn')\n       end as uyari_id;",
+        "query": "-- Bildirim düştüyse iz: events'e 'insider.bildirim_dustu' (severity warn). Düşmediyse satır YAZILMAZ.\n-- Her durumda tam 1 satır döner (0 satır dönen Postgres düğümü ardındaki düğümü çalıştırmaz).\n-- $1 bildirim gitti ya da bilerek atlandı mı (bool) · $2 owner_id ('' = yok) · $3 iz (jsonb)\nselect case when $1::boolean then null::bigint\n            else log_event(nullif($2::text, '')::uuid, 'insider.bildirim_dustu', null, $3::jsonb, 'system', 'warn')\n       end as uyari_id;",
         "options": {
-          "queryReplacement": "={{ [ $json.notify_sent === true, $json.owner_id || '', $json.uyari ] }}"
+          "queryReplacement": "={{ [ $json.notify_ok === true, $json.owner_id || '', $json.uyari ] }}"
         }
       },
       "id": "uyari",
@@ -196,7 +216,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1740,
+        1960,
         300
       ],
       "credentials": {
@@ -219,7 +239,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        1960,
+        2180,
         300
       ]
     }
@@ -251,7 +271,7 @@
       "main": [
         [
           {
-            "node": "events: insider.yanit",
+            "node": "events: insider satırı",
             "type": "main",
             "index": 0
           }
@@ -265,7 +285,7 @@
         ]
       ]
     },
-    "events: insider.yanit": {
+    "events: insider satırı": {
       "main": [
         [
           {
@@ -280,7 +300,25 @@
       "main": [
         [
           {
+            "node": "Bildirim gerekli mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bildirim gerekli mi?": {
+      "main": [
+        [
+          {
             "node": "hello@ bildirimi (Resend)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sonuç özeti",
             "type": "main",
             "index": 0
           }
@@ -323,7 +361,8 @@
   },
   "settings": {
     "executionOrder": "v1",
-    "saveManualExecutions": true
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "none"
   },
   "tags": [],
   "active": false
