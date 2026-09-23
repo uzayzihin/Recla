@@ -285,7 +285,8 @@ SAYFA_CSS = r"""
 .on .isaret{display:none;align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--vurgu-metin);background:var(--vurgu-acik);border-radius:6px;padding:3px 8px}
 .kartcik.secildi .on{box-shadow:0 0 0 2px var(--vurgu),var(--golge-buyuk)}
 .kartcik.secildi .on .isaret{display:inline-block}
-.kartcik.secilmedi .on{opacity:.62}
+/* Seçilmeyen kart geri çekilir ama metin karşıtlığı düşmez (axe color-contrast, 23 Eyl 03:5x ölçüldü): saydamlık yok. */
+.kartcik.secilmedi .on{box-shadow:none;background:transparent;outline:1px solid var(--cizgi);outline-offset:-1px}
 .neden{margin-top:30px;display:grid;gap:8px}
 .neden label{font-family:var(--serif);font-size:clamp(22px,5vw,27px);line-height:1.25;font-weight:700;letter-spacing:-.02em;color:var(--murekkep)}
 .neden textarea{width:100%;font:16px/1.5 var(--sans);padding:14px 16px;border-radius:16px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);resize:vertical;min-height:88px}
@@ -662,9 +663,11 @@ def sayfa_bas(testler):
         for r, _, _ in ROLLER)
     metin_js = {a: [v[0], v[1]] for a, v in M.items()}
     govde = (
+        '<main class="sayfa insider">\n'
+        # Dil anahtarı landing'deki yerinde (ortak.css .dil, sabit sağ üst); DOM'da main içinde, çünkü landmark
+        # dışında kalan içerik axe 'region' ihlali (ölçüldü 23 Eyl 03:5x).
         '<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button>'
         '<button type="button" data-dil="en" aria-pressed="false">EN</button></div>\n'
-        '<main class="sayfa insider">\n'
         '<header class="ust">' + ISARET +
         '<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>\n'
         '<section class="giris">'

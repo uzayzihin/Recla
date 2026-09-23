@@ -88,7 +88,8 @@ p{margin:0}
 .on .isaret{display:none;align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--vurgu-metin);background:var(--vurgu-acik);border-radius:6px;padding:3px 8px}
 .kartcik.secildi .on{box-shadow:0 0 0 2px var(--vurgu),var(--golge-buyuk)}
 .kartcik.secildi .on .isaret{display:inline-block}
-.kartcik.secilmedi .on{opacity:.62}
+/* Seçilmeyen kart geri çekilir ama metin karşıtlığı düşmez (axe color-contrast, 23 Eyl 03:5x ölçüldü): saydamlık yok. */
+.kartcik.secilmedi .on{box-shadow:none;background:transparent;outline:1px solid var(--cizgi);outline-offset:-1px}
 .neden{margin-top:30px;display:grid;gap:8px}
 .neden label{font-family:var(--serif);font-size:clamp(22px,5vw,27px);line-height:1.25;font-weight:700;letter-spacing:-.02em;color:var(--murekkep)}
 .neden textarea{width:100%;font:16px/1.5 var(--sans);padding:14px 16px;border-radius:16px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);resize:vertical;min-height:88px}
@@ -127,8 +128,8 @@ p{margin:0}
 }
 </style>
 </head><body>
-<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>
 <main class="sayfa insider">
+<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>
 <header class="ust"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg><div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>
 <section class="giris"><p class="rozetli" data-sinama hidden><span data-i18n="sinama">Sınama · kurgusal kartlar</span></p><h1 data-i18n="h1">İki kart, tek soru.</h1><p class="gorunen" data-giris data-akis>Bu iki kartı ben hazırladım, ikisinde de pürüz olduğunu düşünüyorum. Dürüst söylemen işime yarar, kırılmam.</p><noscript><p class="durum">Bu test JavaScript ile çalışır. This test needs JavaScript.</p></noscript></section>
 <section class="rol" data-akis><p class="yonerge" id="rol-baslik"><span data-i18n="rol_baslik">Önce tek dokunuş: sen hangisisin?</span></p><div class="rol-secenek" role="group" aria-labelledby="rol-baslik"><button type="button" class="secme" data-rol="isletme" aria-pressed="false"><span data-i18n="rol_isletme">İşletme sahibiyim</span></button><button type="button" class="secme" data-rol="kurum" aria-pressed="false"><span data-i18n="rol_kurum">Kurum yöneticisiyim</span></button><button type="button" class="secme" data-rol="diger" aria-pressed="false"><span data-i18n="rol_diger">Diğer</span></button></div></section>
