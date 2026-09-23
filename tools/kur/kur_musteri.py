@@ -24,6 +24,9 @@ Kurallar (her biri aşağıda KAPI ile ölçülür, biri kalırsa sayfa BASILMAZ
   · 12-MAGICIAN 15. satır: her ölçüm cümlesinin yanında ölçüm nesnesi (tam adres · birebir sorgu · saat · HTTP kodu), uzun liste
     açılır katmanda. Sayım üreticinin işaretinden bağımsız: ölçüm cümlesi sayısı ↔ nesnesi yanında olan, fark 0 değilse DUR.
     Tam adres yalnız izin kaydıyla (izin_oku); iç dosya adı, kayıt yolu, sır görünen metinde 0.
+  · Çip balonu NÖTR KONU ADI gösterir (şef kararı 23 Eyl): ad musteri_notr_ad.json'dan, kartın NE ÖĞRETİYOR bölümünden türetilmiş
+    ve kapıda ölçülür; balonda / erişilebilir adda teknik kalıbı, tamamı büyük harf başlık, L<n>, kaynak başlığından iki sözcük 0;
+    gövdedeki çip kimliği 8 karakter; kartsız kimlik [ARAŞTIRILMADI] gövdeye basılmaz.
 
 Ortak dosyalar (ortak.css · kimlikler3.js · hareket.js · kur_ortak.py) YALNIZ OKUNUR, değiştirilmez.
 kur_ortak İÇE AKTARILMAZ: içe aktarma anında olcum() kapısı koşuyor (kurulu sistem sayısı) ve bu
@@ -570,7 +573,6 @@ def telefon_ozeti(c):
 # Aşağıdaki sözler ortak dosyadakinin YERİNE geçer (ortak dosya değiştirilmez); her biri aynı kapıdan geçer.
 SOZ_YEREL = {
     # kimlikler3.js'te sözü olmayanlar
-    "waxH48FI": "Your recap is not gratitude. Your recap is control. A good recap makes the next step inevitable.",
     "DruFs8PM": "This will give you proof of work.",
     "BitpU5y9": "But take any information that you get from these reports to then go back to your website and make those updates, those improvements to increase the indexing results of your website.",
     "scUvUjUp": "So we have to avoid a few mistakes that quietly kill visibility.",
@@ -579,20 +581,27 @@ SOZ_YEREL = {
     "nbjnnQSi": "we also see an FAQ section with our 10 FAQs as we requested and collapsible.",
     # kimlikler3.js'teki söz kaynakta birebir yok: yerine kaynaktan seçildi (kart = BİREBİR ALINTILAR bölümü; altyazı = Masters)
     "c222SgTu": "Remember, the market is a bunch of people that have a desire, and then there's a bunch of businesses that sell to those people.",
-    "zwJyUuIr": "If you mismatch, there's no connection. And if there's no connection, you can't lead them anywhere.",
-    "UlyZHxIs": "You are a rising star. So you don't need to believe that you're inexperienced. You need to believe that you are just simply early.",
     "IcFneFCE": "What we did \u2192 What we learned \u2192 Next move",
     "ormd8kWA": "The auditor flags \u2022 the builder fixes \u2022 the auditor re-checks.",
     "tgbi10vb": "SEO makes you discoverable. AEO makes you answer-ready, GEO makes you citation-ready.",
+    # 13. tur (şef kararı 23 Eyl: balon okura uygulanan manevranın adını göstermez). Önceki sözler balon kapısında (TEKNIK ·
+    # kaynak başlığı) duruyor ya da okura uygulanan hamleyi anlatıyordu; yerine AYNI kaynaktan, işi anlatan birebir söz seçildi:
+    #   waxH48FI "Your recap is not gratitude. Your recap is control." · UXM1QkBn "People don't commit to big, they commit to clear." ·
+    #   SJ9l98kf "That is not a pitch. That is a paper trail." · yyEb2XrU "Proposals don't close deals. Decisions close deals." ·
+    #   LjQsq9C8 "Build it so your prospect only sees your website." · zwJyUuIr "… you can't lead them anywhere." ·
+    #   UlyZHxIs "You are a rising star. …" (kaynağın başlığı) · FgQyJrmB "Which of those do you want to do?" (seçenekli kapanış sorusu;
+    #   kapı bunu ölçmez, yargıyla değişti)
+    "waxH48FI": "they'll say something like some AI thing, automation guy, website thing, and accuracy dies.",
+    "UXM1QkBn": "Remember, tools don't survive retelling, outcomes do.",
+    "SJ9l98kf": "Every line in this deck has a fingerprint on it.",
+    "yyEb2XrU": "You don't send proposals to convince, you send proposals to confirm.",
+    "LjQsq9C8": "So you're no longer advertising the tool you use to build.",
+    "zwJyUuIr": "They know they're gonna hire a plumber.",
+    "UlyZHxIs": "You'll be upfront and honest about that fact.",
+    "FgQyJrmB": "small is better for the first project",
 }
-# Kartı olmayan, kaynak özet dosyasından (Bilinc/kaynak/cheatsheet/) gelen dersler: (dosya, ders no, söz).
-# Ad dosyadaki "Lesson N" başlığından okunur; söz dosyada BİREBİR aranır, yoksa DUR.
-CS_EK = {
-    "CS Sales L9": ("sales-calls.md", 9, "Deliver visible results. Send screenshots, analytics, real numbers."),
-    "CS Sales L10": ("sales-calls.md", 10, "Results without presentation are invisible."),
-}
-CS_DOSYA_AD = {"sales-calls.md": "Sales Calls"}
-CHEATSHEET = KOK / "Bilinc" / "kaynak" / "cheatsheet"
+# Kartı olmayan kimlik (eski "CS Sales L9/L10", kaynak özet sayfası) portal gövdesine basılmaz: musteri_notr_ad.json'da
+# [ARAŞTIRILMADI] ve sebebi yazılı; çipi kartlı kimlikle değişti (13. tur, şef kararı).
 MASTERS = KOK / "Masters"
 ALTYAZI = ("02-ALTYAZI.md", "02-ALTYAZI-ASR-SES.txt")
 KAMPUS_AD = {"strategic-marketing": "Strategic Marketing", "ai-automation": "AI Automation"}
@@ -675,33 +684,160 @@ def kaynak_konusu(baslik):
         s = " ".join(w[:1] + w[1:].lower() for w in s.split(" "))
     return s
 
-def kaynak_adi_kapisi(kid, ad):
-    """Balon adı ve erişilebilir ad (kimlik · ad) terimsiz olmalı. Kalırsa DUR: kalıp listesi genişletilmeli, ad elle yazılmamalı."""
+# ——— balonun NÖTR KONU ADI (şef kararı 23 Eyl · öz-denetim 13. tur insider §3) ——————————————————————————————————
+# Müşteriye giden yüzeyde (portal) çip balonu kaynağın satış tekniği başlığını ("Get Them To Take Action Now", "Phase 5 - Close
+# Them", "Client Aikido") OKURA uygulanmış gibi göstermez. Dayanak: oriy7qVC, ekran 243: "Avoid trust red flags · • "Salesman"
+# markers · • Pushing for the sale (too early)"; SJ9l98kf: "That is not a pitch. That is a paper trail." (kimlik çipi kalır).
+# Balonun adı kart başlığından DEĞİL, musteri_notr_ad.json sözlüğünden gelir: kartın NE ÖĞRETİYOR bölümünden türetilmiş, işe yönelik
+# kısa konu adı. Türetme ölçülür (uydurma yok): "dayanak" bölümde birebir; adın 4+ harfli her sözcüğünün ilk 4 harfi dayanakta bir
+# sözcük başı. Kaynak başlığı yalnız KAPIYA gider: balon (ad + söz) başlığın yan yana iki sözcüğünü taşırsa DUR.
+NOTR_AD = pathlib.Path(os.environ.get("RECLA_NOTR_AD", str(BASE / "musteri_notr_ad.json")))
+KIMLIK8 = re.compile(r"^[A-Za-z0-9]{8}$")          # kart kimliği biçimi; çip gövdede yalnız bu biçimde (13. tur: "CS Sales L9")
+# Teknik kalıbı: katlanmış metinde (CLAUDE.md §1-2: \b yok, sözcük başı (?<![a-z])). İlk dokuzu şef kararındaki liste; sonrakiler
+# okura uygulanan hamlenin adı (öz-denetim 13. tur: "Your recap is … control", "Commitment Engineering"; oriy7qVC "Salesman markers").
+TEKNIK = [(ad_, re.compile(d_)) for ad_, d_ in (
+    ("close", r"(?<![a-z])clos(?:e|es|ed|ing|er|ers)(?![a-z])"),
+    ("objection", r"(?<![a-z])objection"),
+    ("pitch", r"(?<![a-z])pitch"),
+    ("aikido", r"aikido"),
+    ("get them", r"(?<![a-z])get\s+them(?![a-z])"),
+    ("phase n", r"(?<![a-z])phase\s*[-#:]?\s*\d"),
+    ("lesson", r"(?<![a-z])lesson"),
+    ("ders", r"(?<![a-z])ders"),
+    ("profesör", r"(?<![a-z])profes+or"),
+    ("L<n>", r"(?<![a-z0-9])l\d+(?![0-9])"),
+    ("control", r"(?<![a-z])control"),
+    ("commit", r"(?<![a-z])commit"),
+    ("prospect", r"(?<![a-z])prospect"),
+    ("lead them", r"(?<![a-z])lead(?:s|ing)?\s+them(?![a-z])"),
+    ("persuasion", r"(?<![a-z])persua"),
+    ("manipulation", r"(?<![a-z])manipul"),
+    ("salesman", r"(?<![a-z])sales(?:man|men|person|people)"),
+    ("itiraz", r"(?<![a-z])itiraz"),
+    ("kapanış", r"(?<![a-z])kapanis"),
+    ("ikna", r"(?<![a-z])ikna"),
+)]
+_HARF = r"[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]+"
+
+def buyuk_baslik(metin):
+    """Tamamı büyük harf başlık: büyük harfli 5+ harfli bir sözcük (FULL, PROJECT, WALKTHROUGH) ya da yan yana 3 büyük harfli sözcük.
+    Kısaltmalar (SEO · AEO · GEO · XML · CTA · FAQ · HTTP) 4 harfe kadar serbest."""
+    ss = re.findall(_HARF, str(metin))
+    for w in ss:
+        if len(w) >= 5 and w == w.upper() and w != w.lower():
+            return w
+    for i in range(len(ss) - 2):
+        u = ss[i:i + 3]
+        if all(len(w) >= 2 and w == w.upper() and w != w.lower() for w in u):
+            return " ".join(u)
+    return None
+
+def baslik_ikilisi(metin, baslik):
+    """Kaynak başlığının yan yana iki sözcüğü (ikisi de 3+ karakter, katlanmış) metinde yan yana geçiyor mu: "rising star",
+    "close them", "take action", "commitment engineering". Tek sözcüklü başlık (Measurement) ikili vermez."""
+    b = re.findall(r"[a-z0-9]+", katla(baslik or ""))
+    ikili = {(x, y) for x, y in zip(b, b[1:]) if len(x) >= 3 and len(y) >= 3}
+    t = re.findall(r"[a-z0-9]+", katla(metin))
+    for x, y in zip(t, t[1:]):
+        if (x, y) in ikili:
+            return "%s %s" % (x, y)
+    return None
+
+def teknik_hatalari(metin, baslik=None):
+    """Balona / erişilebilir ada giden metin: teknik kalıbı · tamamı büyük harf · kaynak başlığından iki sözcük → hata listesi."""
+    kt, h = katla(metin), []
+    for ad_, d_ in TEKNIK:
+        m_ = d_.search(kt)
+        if m_:
+            h.append("teknik kalıbı '%s' (%s)" % (ad_, m_.group(0)))
+    bb = buyuk_baslik(metin)
+    if bb:
+        h.append("tamamı büyük harf başlık (%s)" % bb)
+    ik = baslik_ikilisi(metin, baslik) if baslik else None
+    if ik:
+        h.append("kaynak başlığından iki sözcük '%s'" % ik)
+    return h
+
+# Karşı örnekli külliyat (CLAUDE.md §4, --sina koşar): yakalanması gerekenler kadar yakalanmaması gerekenler.
+TEKNIK_KULLIYAT = ([
+    "Get Them To Take Action Now", "Phase 5 - Close Them", "Client Aikido", "Objection Handling", "Elevator Pitch",
+    "Sales Calls & Closing the Deal", "Lesson 9", "Ders 3: Kapanış", "Profesörün kendi talimatı", "Professor Andrew", "CS Sales L9",
+    "Your recap is not gratitude. Your recap is control.", "People don't commit to big, they commit to clear.",
+    "Build it so your prospect only sees your website.", "you can't lead them anywhere", "Advanced Persuasion",
+    "manipulate them to take action", '"Salesman" markers', "itiraz karşılama", "Kapanış cümlesi", "ikna için",
+    "FULL GMB + SEO PROJECT WALKTHROUGH (2026)", "LIVE BEGINNER CALL",
+], [
+    "Anlaşılıp inanıldıktan sonra kapsam seçenekleri", "Site ekleme, sitemap gönderimi, index talebi", "Search Console",
+    "Sitemap kontrol listesi", "Orders & Leaders", "Level 1 Problem Unaware", "GEO 101", "HTTP 520", "Sıralama (SEO), cevap (AEO), alıntı (GEO) birlikte",
+    "Disclosed results", "Target them with clear copy", "Tarama sinyalleri: robots.txt, XML sitemap, canonical", "JSON-LD ve FAQ",
+    "Metnin son adımı (CTA)", "Kanıt zinciri: her kararın geri izlenebilmesi", "Yazılı kapsam: dahil, hariç, girdiler, zaman çizelgesi",
+])
+
+def kaynak_adi_kapisi(kid, ad, baslik=None):
+    """Balon adı ve erişilebilir ad (kimlik · ad): terim 0 · teknik kalıbı 0 · tamamı büyük harf 0 · kaynak başlığından ikili 0.
+    Kalırsa DUR: ad sözlükte (musteri_notr_ad.json) kartın NE ÖĞRETİYOR bölümünden yeniden türetilmeli, elle yamanmamalı."""
     t = TERIM.search(katla("%s · %s" % (kid, ad)))
     if t:
-        raise KapiKaldi("kaynak izi adında terim '%s': %s → %r (standart ad kaynak izi; KAYNAK_ETIKET kalıbı bu biçimi ayıklamıyor)."
+        raise KapiKaldi("kaynak izi adında terim '%s': %s → %r (standart ad kaynak izi)."
                         " Sayfa BASILMADI." % (t.group(0), kid, ad))
+    h = teknik_hatalari("%s · %s" % (kid, ad), baslik)
+    if h:
+        raise KapiKaldi("kaynak izi adında %s: %s → %r (balon nötr konu adı gösterir). Sayfa BASILMADI." % (" · ".join(h), kid, ad))
     return ad
 
+def notr_sozluk():
+    try:
+        return json.loads(NOTR_AD.read_text(encoding="utf-8"))["kimlik"]
+    except (OSError, ValueError, KeyError) as e:
+        raise KapiKaldi("nötr ad sözlüğü okunamadı (%s): %s" % (NOTR_AD.name, e))
+
+def ne_ogretiyor(metin):
+    """Kartın NE ÖĞRETİYOR bölümü (## ya da ### başlık; ormd8kWA'da ###), bir sonraki başlığa kadar."""
+    m = re.search(r"^#{2,3} NE ÖĞRETİYOR[^\n]*\n(.*?)(?=^#{2,3} |\Z)", metin, re.S | re.M)
+    return m.group(1) if m else None
+
+def _dayanak_bicim(s):
+    """Birebir karşılaştırmada yalnız BİÇİM katlanır: markdown yıldızı ve ters tırnak, boşluk ve satır kırılması."""
+    return re.sub(r"\s+", " ", re.sub(r"[*`]", "", str(s))).strip()
+
+def notr_ad(kid, kart, metin, baslik):
+    """Sözlükteki nötr ad → kapılar: kart yolu diskteki kartla aynı · dayanak NE ÖĞRETİYOR'da birebir · adın her 4+ harfli sözcüğü
+    dayanakta gövde · teknik/büyük harf/başlık ikilisi 0. Sözlükte yok ya da [ARAŞTIRILMADI] → DUR (çip gövdeye basılmaz)."""
+    g = notr_sozluk().get(kid)
+    if not g:
+        raise KapiKaldi("nötr ad sözlüğünde yok: %s (musteri_notr_ad.json; kartın NE ÖĞRETİYOR bölümünden türetilmeli)" % kid)
+    if g.get("durum") or not g.get("ad"):
+        raise KapiKaldi("kartsız kimlik %s: %s (%s) · çip gövdeye basılmaz" % (g.get("durum", "[ARAŞTIRILMADI]"), kid, g.get("sebep", "")[:90]))
+    h = teknik_hatalari(g["ad"], baslik)
+    if h:
+        raise KapiKaldi("nötr adda %s: %s → %r (balon okura uygulanan tekniğin adını göstermez). Sayfa BASILMADI." % (" · ".join(h), kid, g["ad"]))
+    beklenen = "Bilinc/kartlar/%s/%s" % (kart.parent.name, kart.name)
+    if g.get("kart") != beklenen:
+        raise KapiKaldi("nötr ad kart yolu tutmuyor: %s → %r (diskte %s)" % (kid, g.get("kart"), beklenen))
+    ne = ne_ogretiyor(metin)
+    if ne is None:
+        raise KapiKaldi("kartta NE ÖĞRETİYOR bölümü yok: %s" % kid)
+    neb = _dayanak_bicim(ne)
+    parca = [_dayanak_bicim(p) for p in str(g.get("dayanak", "")).split("\u2026") if p.strip()]
+    yok = [p for p in parca if p not in neb]
+    if not parca or yok:
+        raise KapiKaldi("nötr ad dayanağı kartın NE ÖĞRETİYOR bölümünde birebir yok: %s %r" % (kid, (yok or ["(boş)"])[0][:70]))
+    dt = re.findall(r"[a-z0-9]+", katla(" ".join(parca)))
+    uyd = [w for w in re.findall(r"[a-z0-9]+", katla(g["ad"])) if len(w) >= 4 and not any(t_.startswith(w[:4]) for t_ in dt)]
+    if uyd:
+        raise KapiKaldi("nötr ad dayanaktan türemiyor (uydurma): %s → %r · dayanakta gövdesi olmayan: %s" % (kid, g["ad"], uyd))
+    return g["ad"]
+
 def kart_adi(kid, metin):
-    """Kaynak izinin adı kartın başlığından (kimlikler3.js'teki adlar kart başlığından sapıyordu, denetçi P3); müfredat
-    etiketi ayıklanır (kaynak_konusu), terim kalırsa DUR (kaynak_adi_kapisi)."""
+    """Balonun adı: nötr konu adı (musteri_notr_ad.json, notr_ad kapısından) · kampüs (kart başlığından). İkinci değer kaynağın
+    başlığı (müfredat etiketi ayıklanmış): YALNIZ kapıya gider, balona basılmaz."""
     m = re.match(r"^# (.+?) · `%s` · ([^›\n]+?)\s*(?:›|·|$)" % re.escape(kid), metin)
     if not m:
         raise KapiKaldi("kart başlığı okunamadı: %s" % kid)
     kampus = m.group(2).strip()
-    return kaynak_adi_kapisi(kid, "%s · %s" % (kaynak_konusu(m.group(1)), KAMPUS_AD.get(kampus, kampus)))
-
-def cs_sozu(x):
-    """Kaynak özet kaydı: 'Lesson N' başlığı YALNIZ kaynağı bulmak için okunur; görünen ad başlığın altındaki konudur."""
-    dosya, no, soz = CS_EK[x]
-    metin = oku_metin(CHEATSHEET / dosya)
-    m = re.search(r"^Lesson %d\n([^\n]+)$" % no, metin, re.M)
-    if not m:
-        raise KapiKaldi("kaynak özetinde 'Lesson %d' başlığı yok: %s" % (no, dosya))
-    if soz_katla(soz) not in soz_katla(metin):
-        raise KapiKaldi("seçilen söz kaynak özetinde birebir yok: %s" % x)
-    return kaynak_adi_kapisi(x, "%s · %s · Strategic Marketing" % (CS_DOSYA_AD[dosya], kaynak_konusu(m.group(1).split(" - ")[0]))), soz
+    baslik = kaynak_konusu(m.group(1))
+    ad = notr_ad(kid, kart_yolu(kid), metin, baslik)
+    return kaynak_adi_kapisi(kid, "%s · %s" % (ad, KAMPUS_AD.get(kampus, kampus)), baslik), baslik
 
 def kimlik_js():
     s = (BASE / "kimlikler3.js").read_text(encoding="utf-8")
@@ -730,21 +866,32 @@ def kart_yolu(kid):
     return yol[0] if yol else None
 
 def ders_sozlugu(kullanilan):
-    """Sayfada geçen her kart kimliği: kartı diskte olmalı. Ad kartın başlığından; söz yerel seçimden, yoksa ortak
-    dosyadan; hangisinden gelirse gelsin kartta ya da dersin altyazısında birebir (soz_kaynagi). Üçüncü değer: sözün kaynağı."""
+    """Sayfada geçen her kart kimliği: 8 karakterlik biçim, kartı diskte, nötr adı sözlükte (kartsız kimlik [ARAŞTIRILMADI] → DUR).
+    Ad nötr sözlükten (kart_adi · notr_ad); söz yerel seçimden, yoksa ortak dosyadan; hangisinden gelirse gelsin kartta ya da
+    dersin altyazısında birebir (soz_kaynagi) ve balon kapısından (teknik kalıbı · kaynak başlığı) geçer. Dördüncü değer: kaynağın
+    başlığı (yalnız kapıya)."""
     _, Z, _ = kimlik_js()
-    ad, soz, metin = {}, {}, {}
+    ad, soz, metin, baslik = {}, {}, {}, {}
     for kid in sorted(kullanilan):
+        g = notr_sozluk().get(kid) or {}
+        if g.get("durum"):
+            raise KapiKaldi("kartsız kimlik %s gövdede: %s (%s) · çip gövdeye basılmaz" % (g["durum"], kid, g.get("sebep", "")[:90]))
+        if not KIMLIK8.match(kid):
+            raise KapiKaldi("çip kimliği 8 karakterlik biçimde değil: %r" % kid)
         kart = kart_yolu(kid)
         if not kart:
             raise KapiKaldi("ölü çip: %s için kart dosyası yok (Bilinc/kartlar/*/%s.md)" % (kid, kid))
         metin[kid] = kart.read_text(encoding="utf-8")
-        ad[kid] = kart_adi(kid, metin[kid])
+        ad[kid], baslik[kid] = kart_adi(kid, metin[kid])
         if SOZ_YEREL.get(kid) or Z.get(kid):
             soz[kid] = SOZ_YEREL.get(kid) or Z[kid]
+            h = teknik_hatalari(soz[kid], baslik[kid])
+            if h:
+                raise KapiKaldi("balon sözünde %s: %s %r (aynı kaynaktan işi anlatan birebir söz seçilmeli). Sayfa BASILMADI."
+                                % (" · ".join(h), kid, soz[kid][:70]))
         if YASAK_KAYNAK.search(ad[kid]) or YASAK_KAYNAK.search(soz.get(kid, "")):
             raise KapiKaldi("kaynağın özel adı sızıyor: %s" % kid)
-    return ad, soz, soz_kaynagi(soz, metin)
+    return ad, soz, soz_kaynagi(soz, metin), baslik
 
 # ——— ortak görünüm: YALNIZ OKUNUR ————————————————————————————————————————————————————————
 def isaret():
@@ -1647,8 +1794,8 @@ def sayfa_index(S, v):
     ]
     a_k, n_k = NS("n-kaynak-ilk", "n-soru")
     g.append('<section class="bolum"><h2 class="gozetim">Ayrıntı %s sayfada: özet, ölçülen, sıradaki, çalışan</h2>'
-             '<p class="duz">Sonuç, gösterilmeden görünmez; aşağıdaki her sayı bir kayıttan basıldı. %s</p><div class="m-kartlar acil"%s>'
-             % (N.soz(len(ozet_kart)), k("CS Sales L10", "CS Sales L9"), a_k) + "".join(
+             '<p class="duz">Aşağıdaki her sayı bir kayıttan basıldı. %s</p><div class="m-kartlar acil"%s>'
+             % (N.soz(len(ozet_kart)), k("XJUqWH34", "DruFs8PM"), a_k) + "".join(
         '<a class="m-kart" href="%s"><span class="no">%s</span><b>%s</b><h3>%s</h3><p>%s</p><span class="git">Aç ›</span></a>'
         % (S.yol(a), S.yol(a), sayi, bas, ac) for a, sayi, bas, ac in ozet_kart) + "</div>" + n_k + "</section>")
     a_y, n_y = NS("n-site", "n-soru")
@@ -1662,7 +1809,7 @@ def sayfa_index(S, v):
                 ("ChatGPT ve Perplexity'ye birer kez soruldu" if ch["durum"] == "olculdu" else "Perplexity'ye bir kez soruldu"),
                 N(motor_denenen(v)), N(v["olculen_motor"]), ek(v["olculen_motor"]) + "nden", k("IcFneFCE", "DruFs8PM"), n_y,
                 a_g, havuz_cumle(N, ch), kendi_sayfa_cumle(N, v), N(e["sayfa"]), kacinda(N, e["jsonld_yok"], e["sayfa"]), k("biCkn4qo", "tgbi10vb", "nbjnnQSi"), n_g,
-                A, A, k("UXM1QkBn", "biCkn4qo"), k("CS Sales L9", "IcFneFCE")))
+                A, A, k("UXM1QkBn", "biCkn4qo"), k("XJUqWH34", "IcFneFCE")))
     # Açık kart CTA'dan uzakta, "oldu" ölçütünün hemen ardında durur (öz-denetim 23:40 · üçüncü soru): dürüstlük saklanmaz, son argüman da olmaz.
     g.insert(2, '<section class="bolum"><h2 class="gozetim">Açık kart</h2><p class="gorunen acil">%s</p></section>' % acik_kart(N, t))
     g.append('<section class="m-son"><p>Kapsamı ve %s %s dakikada birlikte yürümek için. %s</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
@@ -2279,7 +2426,7 @@ def sayfa_robotlar(S, v, maliyet=False):
              'elle yazılmış satır yoktur. Sayfa açıkken dakikada bir yeni basım olup olmadığına bakar; varsa üstte haber verir. '
              'Robot çalışırken satırın kendiliğinden akması ise inşa ediliyor; o gelene kadar üstteki "son kaynak kaydı" saati ölçümün anıdır. %s</p>'
              '<p class="m-not">Satırlar işi ve sonucu anlatır, kullanılan yazılımın adını değil. %s Teşhis belgesindeki %s iddiayı, işi yapan robottan ayrı bir denetçi robot yeniden hesapladı; o turun sapmaları da yukarıda. %s</p>%s</section>'
-             % (k("CS Sales L10", "IcFneFCE"), k("oAsDFGO7"), N(v["skill"]["curutme"]["iddia"]), k("ormd8kWA", "XJUqWH34"), n_d))
+             % (k("IcFneFCE"), k("oAsDFGO7"), N(v["skill"]["curutme"]["iddia"]), k("ormd8kWA", "XJUqWH34"), n_d))
     return "".join(g)
 
 def ek_in(n):
@@ -2397,6 +2544,10 @@ def kapilar(doc, ad, N, v, sozluk_ad):
     for kid in cipler:
         if kid not in sozluk_ad:
             hata.append("ölü çip: %s" % kid)
+    # 13. tur: çip kimliği kart kimliği biçiminde (8 harf/rakam). "CS Sales L9" gibi etiket-kimlik gövdeye basılmaz.
+    bicimsiz = sorted({kid for kid in cipler if not KIMLIK8.match(kid)})
+    if bicimsiz:
+        hata.append("çip kimliği 8 karakterlik biçimde değil: %s" % bicimsiz[:3])
     # 11. tur (insider §3 bulgu 2): 26 karakterlik ULID gibi ham makine kimliği ziyaretçiye görünmez. Çip ≥20 karakter = DUR;
     # çipsiz metinde Crockford ULID biçimi (26 büyük harf/rakam) = DUR.
     uzun = [kid for kid in cipler if len(kid) >= UZUN_KIMLIK]
@@ -2411,14 +2562,25 @@ def kapilar(doc, ad, N, v, sozluk_ad):
     if not (km_ and sz_):
         hata.append("balon sözlüğü (RC_KIMLIK · RC_SOZ) sayfada yok; balon terim kapısı ölçemez")
     else:
+        bas_ = v.get("baslik") or {}
         for kid, a_ in json.loads(km_.group(1)).items():
             t_ = TERIM.search(katla("%s · %s" % (kid, a_)))
             if t_:
                 hata.append("balonda terim '%s': %s → %r" % (t_.group(0), kid, a_))
+            # 13. tur (şef kararı): balonun adı ve erişilebilir adı (kimlik · ad) nötr konu adı; teknik kalıbı, tamamı büyük harf başlık,
+            # L<n> biçimi ve kaynak başlığından yan yana iki sözcük 0.
+            for h_ in teknik_hatalari("%s · %s" % (kid, a_), bas_.get(kid)):
+                hata.append("balonda %s: %s → %r" % (h_, kid, a_))
         for kid, s_ in json.loads(sz_.group(1)).items():
             t_ = TERIM.search(katla(s_))
             if t_:
                 hata.append("balon sözünde terim '%s': %s" % (t_.group(0), kid))
+            for h_ in teknik_hatalari(s_, bas_.get(kid)):
+                hata.append("balon sözünde %s: %s" % (h_, kid))
+    # Sayfanın kendi erişilebilir adları (aria-label, betik dışı) da teknik kalıbından geçer.
+    for al_ in re.findall(r'aria-label="([^"]*)"', re.sub(r"<script\b.*?</script>", " ", doc, flags=re.S)):
+        for h_ in teknik_hatalari(html.unescape(al_)):
+            hata.append("aria-label'da %s: %r" % (h_, html.unescape(al_)))
     ust_ =re.search(r'<header class="ust[^"]*">.*?</header>', doc, re.S)
     if ust_ and any(a in katla(re.sub(r"<[^>]+>", " ", ust_.group(0))) for a in ALT_YASAK):
         hata.append("işarette araç adı")
@@ -2796,13 +2958,7 @@ def uret(slug, maliyet=False):
     for _, _, gv in govdeler.values():
         kullanilan |= set(re.findall(r'<code class="k">([^<]+)</code>', gv))
     kullanilan |= {"SJ9l98kf", "LjQsq9C8"}
-    kullanilan_kart = {x for x in kullanilan if not x.startswith("CS ")}
-    ad_, soz_, v["soz_kaynak"] = ders_sozlugu(kullanilan_kart)
-    for x in kullanilan - kullanilan_kart:
-        if x not in CS_EK:
-            raise KapiKaldi("ölü çip: %s sözlükte yok" % x)
-        ad_[x], soz_[x] = cs_sozu(x)
-        v["soz_kaynak"][x] = CS_EK[x][0]
+    ad_, soz_, v["soz_kaynak"], v["baslik"] = ders_sozlugu(kullanilan)
     cta = "%s dakikalık inceleme" % N(onbes(v["teklif"]))
     # Önizleme kartı mektubun ilk ekranından; görselin adresi kartın özetini taşır (kart değişince önizleme önbelleği de tazelenir)
     oge = kart_ogeleri(govdeler["e-posta"][2])
@@ -2991,18 +3147,12 @@ def sina(slug):
                 SOZ_YEREL.pop(kid, None)
             else:
                 SOZ_YEREL[kid] = eski
-    def cs_kirmizi():
-        eski = CS_EK["CS Sales L10"]
-        CS_EK["CS Sales L10"] = (eski[0], eski[1], "Results without presentation are worthless.")
-        try:
-            cs_sozu("CS Sales L10")
-        finally:
-            CS_EK["CS Sales L10"] = eski
     yeni2 = [
         ("uydurma söz", lambda: soz_kirmizi("c222SgTu", "Awareness is one customer. Sophistication is the whole market."), "söz kaynakta birebir yok"),
-        ("birleştirilmiş söz", lambda: soz_kirmizi("UlyZHxIs", "You are not really a beginner. You are a rising star, just simply early."), "söz kaynakta birebir yok"),
+        ("birleştirilmiş söz", lambda: soz_kirmizi("UlyZHxIs", "You'll be upfront and honest about that fact. You're just early right now."), "söz kaynakta birebir yok"),
         ("noktalaması değişmiş söz", lambda: soz_kirmizi("tgbi10vb", "SEO makes you discoverable. AEO makes you answer-ready. GEO makes you citation-ready."), "söz kaynakta birebir yok"),
-        ("uydurma özet sözü", cs_kirmizi, "birebir yok"),
+        # 13. tur: kartsız özet kaydı (CS) gövdeden çıktı; onun kırmızısının yerine: balon sözü tekniğe dönerse basım durur
+        ("balon sözü tekniğe döndü", lambda: soz_kirmizi("yyEb2XrU", "Proposals don't close deals. Decisions close deals."), "balon sözünde teknik kalıbı 'close'"),
         ("edilgen okundu", lambda: kapilar(temel.replace("</h1>", " Her sayı kayıttan okundu.</h1>", 1), "sina", N, v, ad_), "edilgen okundu"),
         ("çürütülen iddia", lambda: kapilar(temel.replace("</h1>", " Hizmetlerin hiçbirinin kendi sayfası yok.</h1>", 1), "sina", N, v, ad_), "çürütülen iddia"),
         ("taranan kaynak", lambda: kapilar(sy["next-steps"].replace("tekil kaynak sayfa döndü", "tekil kaynak sayfa tarandı", 1), "next-steps", N, v, ad_), "fiil"),
@@ -3109,21 +3259,21 @@ def sina(slug):
     ekstra += len(s15_kirmizi)
     # 11. tur (öz-denetim insider §3): kart başlığında listede olmayan "Lesson/Ders" biçimi → basım (uret) DURMALI · balonda ve balon
     # sözünde terim → kapı DURMALI · gövdede ≥20 karakterlik kimlik çipi ya da ham ULID → kapı DURMALI.
-    def kart_kirmizi(kid, eski, yeni):
-        """Kartların geçici kopyası (başlık bozulmuş) üstünde tam basım: uret() kart başlığından adı kurarken durmalı."""
+    def kart_kirmizi(kid, bozma):
+        """Kartların geçici kopyası (bir kart bozulmuş) üstünde tam basım: uret() nötr adı kartın NE ÖĞRETİYOR bölümünden
+        doğrularken ya da kart başlığını okurken durmalı (13. tur: ad artık başlıktan değil sözlükten; kapı kartı ölçer)."""
         global KARTLAR
         asil = KARTLAR
         with tempfile.TemporaryDirectory() as tdk:
             for x in ad_:
-                if x.startswith("CS "):
-                    continue
                 y = kart_yolu(x)
                 (pathlib.Path(tdk) / y.parent.name).mkdir(exist_ok=True)
                 m_ = y.read_text(encoding="utf-8")
                 if x == kid:
-                    if not m_.startswith("# %s · `%s`" % (eski, kid)):
-                        raise SystemExit("sınama: %s kart başlığı beklenen biçimde değil" % kid)
-                    m_ = m_.replace("# %s · " % eski, "# %s · " % yeni, 1)
+                    m2_ = bozma(m_)
+                    if m2_ == m_:
+                        raise SystemExit("sınama: %s kartı bozulmadı (kırmızı örnek geçersiz)" % kid)
+                    m_ = m2_
                 (pathlib.Path(tdk) / y.parent.name / y.name).write_text(m_, encoding="utf-8")
             KARTLAR = pathlib.Path(tdk)
             try:
@@ -3140,11 +3290,14 @@ def sina(slug):
     rj = "LIVE BEGINNER LESSON #15 - GET THEM TO TAKE ACTION NOW"
     ulid_ = "01M0NN6T75ASMN56TZDXAKKQAB"
     k11_kirmizi = [
-        ("kart başlığında Lesson (listede olmayan biçim)", lambda: kart_kirmizi("rJ8kjd5C", rj, "Lesson Notes - GET THEM TO TAKE ACTION NOW"), "kaynak izi adında terim 'lesson'"),
-        ("kart başlığında numarasız etiket", lambda: kart_kirmizi("rJ8kjd5C", rj, "LIVE BEGINNER LESSON - GET THEM TO TAKE ACTION NOW"), "kaynak izi adında terim 'lesson'"),
-        ("kart başlığında Ders", lambda: kart_kirmizi("rJ8kjd5C", rj, "GET THEM TO TAKE ACTION NOW (Ders Notu)"), "kaynak izi adında terim 'ders'"),
+        # 13. tur: balonun adı kart başlığından değil sözlükten gelir; başlıktaki etiket balona ulaşmaz. Kart kırmızıları artık
+        # sözlüğün dayandığı yeri bozar: NE ÖĞRETİYOR metni değişirse, bölüm yoksa, başlık kimliği tutmazsa basım DURMALI.
+        ("kartın NE ÖĞRETİYOR metni değişti", lambda: kart_kirmizi("rJ8kjd5C", lambda m: m.replace("son adımını", "kapanış adımını", 1)),
+         "dayanağı kartın NE ÖĞRETİYOR bölümünde birebir yok"),
+        ("kartta NE ÖĞRETİYOR bölümü yok", lambda: kart_kirmizi("IcFneFCE", lambda m: m.replace("## NE ÖĞRETİYOR", "## ÖZET", 1)), "NE ÖĞRETİYOR bölümü yok"),
+        ("kart başlığı başka kimlik", lambda: kart_kirmizi("rJ8kjd5C", lambda m: m.replace("`rJ8kjd5C`", "`rJ8kjd5X`", 1)), "kart başlığı okunamadı"),
         ("balonda Lesson", lambda: kapilar(balon_boz("RC_KIMLIK", "rJ8kjd5C", rj + " · Strategic Marketing"), "sina", N, v, ad_), "balonda terim 'lesson'"),
-        ("balonda Ders", lambda: kapilar(balon_boz("RC_KIMLIK", "CS Sales L9", "Sales Calls · Ders 9 · Client Aikido · Strategic Marketing"), "sina", N, v, ad_), "balonda terim 'ders'"),
+        ("balonda Ders", lambda: kapilar(balon_boz("RC_KIMLIK", "IcFneFCE", "Güncelleme · Ders 9 · Strategic Marketing"), "sina", N, v, ad_), "balonda terim 'ders'"),
         ("balon sözünde lesson", lambda: kapilar(balon_boz("RC_SOZ", "waxH48FI", "Lesson one: your recap is control."), "sina", N, v, ad_), "balon sözünde terim 'lesson'"),
         ("uzun kimlik çipi", lambda: kapilar(temel.replace("</h1>", ' <code class="k">%s</code></h1>' % ulid_, 1), "sina", N, v,
                                               dict(ad_, **{ulid_: "KANBAN CRM · AI Automation"})), "uzun kimlik çipi"),
@@ -3160,11 +3313,86 @@ def sina(slug):
             else:
                 print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:200]))
     ekstra += len(k11_kirmizi)
+    # 13. tur (şef kararı 23 Eyl): balon nötr konu adı gösterir. Kapı: balonda / erişilebilir adda teknik kalıbı, tamamı büyük harf
+    # başlık, L<n> biçimi ve kaynak başlığından yan yana iki sözcük 0; gövdede çip kimliği 8 karakter; kartsız kimlik basılmaz.
+    k13_kirmizi = [
+        ("balonda teknik adı", lambda: kapilar(balon_boz("RC_KIMLIK", "rJ8kjd5C", "Get Them To Take Action Now · Strategic Marketing"), "sina", N, v, ad_), "balonda teknik kalıbı 'get them'"),
+        ("balonda Close Them", lambda: kapilar(balon_boz("RC_KIMLIK", "FgQyJrmB", "Phase 5 - Close Them · Strategic Marketing"), "sina", N, v, ad_), "balonda teknik kalıbı 'close'"),
+        ("balonda Client Aikido", lambda: kapilar(balon_boz("RC_KIMLIK", "XJUqWH34", "Sales Calls · Client Aikido · Strategic Marketing"), "sina", N, v, ad_), "balonda teknik kalıbı 'aikido'"),
+        ("balonda L9", lambda: kapilar(balon_boz("RC_KIMLIK", "IcFneFCE", "Sales Calls L9 · Strategic Marketing"), "sina", N, v, ad_), "balonda teknik kalıbı 'L<n>'"),
+        ("balonda büyük harf başlık", lambda: kapilar(balon_boz("RC_KIMLIK", "kETG9fgX", "FULL GMB + SEO PROJECT WALKTHROUGH (2026) · Strategic Marketing"), "sina", N, v, ad_), "balonda tamamı büyük harf başlık"),
+        ("balonda kaynak başlığı", lambda: kapilar(balon_boz("RC_KIMLIK", "oAsDFGO7", "Value Frame · AI Automation"), "sina", N, v, ad_), "balonda kaynak başlığından iki sözcük 'value frame'"),
+        ("balon sözünde control", lambda: kapilar(balon_boz("RC_SOZ", "waxH48FI", "Your recap is not gratitude. Your recap is control."), "sina", N, v, ad_), "balon sözünde teknik kalıbı 'control'"),
+        ("balon sözünde kaynak başlığı", lambda: kapilar(balon_boz("RC_SOZ", "UlyZHxIs", "You are a rising star."), "sina", N, v, ad_), "balon sözünde kaynak başlığından iki sözcük 'rising star'"),
+        ("aria-label'da pitch", lambda: kapilar(temel.replace('aria-label="Aşamalar"', 'aria-label="Pitch aşamaları"', 1), "sina", N, v, ad_), "aria-label'da teknik kalıbı 'pitch'"),
+        ("gövdede CS çipi", lambda: kapilar(temel.replace("</h1>", ' <code class="k">CS Sales L9</code></h1>', 1), "sina", N, v,
+                                             dict(ad_, **{"CS Sales L9": "Sales Calls · Strategic Marketing"})), "çip kimliği 8 karakterlik biçimde değil"),
+        ("kartsız kimlik basımda", lambda: ders_sozlugu({"CS Sales L9"}), "kartsız kimlik [ARAŞTIRILMADI]"),
+    ]
+    if 'aria-label="Aşamalar"' not in temel:
+        raise SystemExit("sınama: index'te aria-label=\"Aşamalar\" yok (kırmızı örnek geçersiz)")
+    for ad_k, f, gerekce in k13_kirmizi:
+        try:
+            f()
+            print("  KAÇIRDI: %s" % ad_k)
+        except KapiKaldi as hata:
+            if gerekce in str(hata):
+                durdu += 1
+            else:
+                print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:200]))
+    ekstra += len(k13_kirmizi)
+    # Sözlük kırmızıları UÇTAN UCA: sözlüğün bozulmuş kopyasıyla üreticinin kendisi ayrı süreçte, gerçek basım yolunda koşar
+    # (RECLA_NOTR_AD · RECLA_HEDEF geçici). DURMALI, doğru sebeple durmalı ve hedefe yazılan dosya 0 olmalı.
+    def json_kirmizi(bozma):
+        with tempfile.TemporaryDirectory() as tdj:
+            bozuk = json.loads(NOTR_AD.read_text(encoding="utf-8"))
+            bozma(bozuk["kimlik"])
+            jp = pathlib.Path(tdj) / "notr.json"
+            jp.write_text(json.dumps(bozuk, ensure_ascii=False), encoding="utf-8")
+            hd = pathlib.Path(tdj) / "hedef"
+            hd.mkdir()
+            r_ = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), slug], capture_output=True, text=True, timeout=900,
+                                env=dict(os.environ, RECLA_HEDEF=str(hd), RECLA_NOTR_AD=str(jp)))
+            return r_.returncode, r_.stderr + r_.stdout, sum(1 for x in hd.rglob("*") if x.is_file())
+    j_kirmizi = [
+        ("sözlükte ad tekniğe çevrildi (rJ8kjd5C)", lambda k_: k_["rJ8kjd5C"].update(ad="Get Them To Take Action Now"), "nötr adda teknik kalıbı 'get them'"),
+        ("sözlükte ad tekniğe çevrildi (FgQyJrmB)", lambda k_: k_["FgQyJrmB"].update(ad="Phase 5 - Close Them"), "nötr adda teknik kalıbı 'close'"),
+        ("sözlükte büyük harf başlık (kETG9fgX)", lambda k_: k_["kETG9fgX"].update(ad="FULL GMB + SEO PROJECT WALKTHROUGH (2026)"), "tamamı büyük harf başlık"),
+        ("sözlükte uydurma ad (UXM1QkBn)", lambda k_: k_["UXM1QkBn"].update(ad="Karar verdirme mühendisliği"), "dayanaktan türemiyor"),
+        ("dayanak kartta birebir değil (yyEb2XrU)", lambda k_: k_["yyEb2XrU"].update(dayanak="teklif satış için değil teyit için gönderilir"), "birebir yok"),
+        ("kart yolu yanlış (y4NFj4Nv)", lambda k_: k_["y4NFj4Nv"].update(kart="Bilinc/kartlar/strategic-marketing/y4NFj4Nv.md"), "kart yolu tutmuyor"),
+        ("sözlükten kimlik düştü (IcFneFCE)", lambda k_: k_.pop("IcFneFCE"), "nötr ad sözlüğünde yok"),
+    ]
+    j_yazilan = 0
+    for ad_k, bozma, gerekce in j_kirmizi:
+        rc_, cikti_, yazilan_ = json_kirmizi(bozma)
+        j_yazilan += yazilan_
+        if rc_ == 0:
+            print("  KAÇIRDI (basım geçti): %s" % ad_k)
+        elif yazilan_:
+            print("  DURDU AMA %d DOSYA YAZDI: %s" % (yazilan_, ad_k))
+        elif gerekce in cikti_:
+            durdu += 1
+        else:
+            print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, cikti_.strip()[-200:]))
+    ekstra += len(j_kirmizi)
+    tk_hata = ([("pozitif", x) for x in TEKNIK_KULLIYAT[0] if not teknik_hatalari(x)]
+               + [("negatif", x) for x in TEKNIK_KULLIYAT[1] if teknik_hatalari(x)])
+    for tur_, x in tk_hata:
+        print("  TEKNİK KÜLLİYATI %s ŞAŞTI: %r → %s" % (tur_, x, teknik_hatalari(x)))
+    print("nötr ad: sözlük %d kimlik (kartlı %d · [ARAŞTIRILMADI] %d) · balonda %d · uçtan uca kırmızı %d, yazılan dosya %d · teknik külliyatı pozitif %d · negatif %d · şaşan %d"
+          % (len(notr_sozluk()), sum(1 for g_ in notr_sozluk().values() if g_.get("ad")), sum(1 for g_ in notr_sozluk().values() if g_.get("durum")),
+             len(ad_), len(j_kirmizi), j_yazilan, len(TEKNIK_KULLIYAT[0]), len(TEKNIK_KULLIYAT[1]), len(tk_hata)))
+    if tk_hata or j_yazilan:
+        raise SystemExit(1)
     # Ayıklama külliyatı (CLAUDE.md §4): etiket ayıklanmalı olanlar kadar DOKUNULMAMASI gerekenler; hiçbiri kapıda durmamalı.
     konu_hata = []
     for girdi, beklenen in KONU_KULLIYAT:
         try:
-            cikti = kaynak_adi_kapisi("sina", kaynak_konusu(girdi))
+            # 13. tur: ayıklanan başlık artık balona gitmez, yalnız kapının başlık ikilisine girdi olur; külliyat ayıklamayı sınar
+            cikti = kaynak_konusu(girdi)
+            if TERIM.search(katla(cikti)):
+                raise KapiKaldi("ayıklanan başlıkta terim '%s'" % TERIM.search(katla(cikti)).group(0))
         except KapiKaldi as hata:
             cikti = "DURDU: %s" % str(hata)[:80]
         if cikti != beklenen:
