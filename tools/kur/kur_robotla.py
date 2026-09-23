@@ -394,6 +394,37 @@ def cta_karsitlik_kotu(stil):
                karsitlik(coz(kural_koyu[-1][0], koyu), coz(kural_koyu[-1][1], koyu))]
     return len([o for o in oranlar if o < 4.5])
 
+DUGME_IZINLI = {
+    ".pill", ".pill.cerceve", ".pill.vurgu", ".pill.vurgu.buyuk",
+    ':root:not([data-theme="light"]) .pill.vurgu.buyuk', ':root[data-theme="dark"] .pill.vurgu.buyuk',
+    'html .sahne[data-durum="konusuyor"] button.pill.vurgu.buyuk', 'html .sahne[data-durum="baglaniyor"] button.pill.vurgu.buyuk',
+    'html .sahne[data-durum="izin"] button.pill.vurgu.buyuk', ".pill:focus-visible", ".pill:disabled", ".pill.buyuk",
+}
+
+
+def _kurallar(css):
+    """(seçici, gövde) çiftleri; @media içleri de açılır."""
+    out = []
+    for sec, blok in css_bloklari(css):
+        govde = blok[blok.index("{") + 1:blok.rindex("}")]
+        if sec.startswith("@media"):
+            out += _kurallar(govde)
+        elif not sec.startswith("@"):
+            out.append((sec, govde))
+    return out
+
+
+def izinsiz_dugme_kurallari(stil):
+    kotu = []
+    for sec, govde in _kurallar(stil):
+        if not re.search(r"(^|[;\s])(background|color)\s*:", govde):
+            continue
+        for s in (x.strip() for x in sec.split(",")):
+            if (".pill" in s or "[data-dugme]" in s or ".buyuk" in s) and s not in DUGME_IZINLI:
+                kotu.append(s)
+    return kotu
+
+
 # ── kapılar ──────────────────────────────────────────────────────────────────
 def katla(t):
     """Recla/CLAUDE.md §2: karşılaştırma uzayı. İ I i ı → i, aksan silinir."""
@@ -445,6 +476,9 @@ def kapilar(html):
     sonuc["44 px altı kaynak izi çipi"] = 0 if len(cip) == 1 and "min-height:44px" in cip[0] and "position:static" in cip[0] else 1
     sonuc["balon satıra bağlı değil (taşma riski)"] = 0 if re.search(r"\.iz li\{position:relative\}", stil) and re.search(r"\.iz li \.k \.k-balon\{max-width:min\(300px,100%\)\}", stil) else 1
     sonuc["CTA kuralı tek blok değil"] = 0 if len(re.findall(r"(?:^|\n|\})\.pill\.vurgu\.buyuk\{", stil)) == 1 else 1
+    # İzin listesi (7. tur): düğmenin zeminini ya da yazı rengini değiştiren HER kural bilinen seçicilerden biri olmalı.
+    # Önüne seçici eklenmiş daha güçlü bir kural (html body .pill.vurgu.buyuk gibi) kapıdan geçemez.
+    sonuc["izinsiz düğme renk kuralı"] = len(izinsiz_dugme_kurallari(stil))
     bag = re.findall(r"\.durum a,\.mikrofon a,\.kayit a\{([^}]*)\}", stil)
     sonuc["44 px altı metin içi bağ kuralı"] = 0 if bag and re.search(r"padding-block:(1[4-9]|[2-9]\d)px", bag[-1]) else 1
     sonuc["koyu şemada durum rengi ezilen düğme"] = 0 if 'html .sahne[data-durum="izin"] button.pill.vurgu.buyuk' in stil else 1
