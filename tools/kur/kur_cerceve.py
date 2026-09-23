@@ -121,8 +121,8 @@ IZ = ('<section class="rc-iz">'
   'müfredatındaki %d kaydın hepsini okuyup karta döktü; izler o kartlara gider. '+cip("SJ9l98kf","XJUqWH34")+'</p>'
   '<p>Müşteri sonucu henüz sıfır ve bu saklanmıyor: yükselen yıldız acemi değil, sadece erken. '
   'Bu yüzden ilk proje ücretsiz. '+cip("UlyZHxIs","oriy7qVC")+'</p>'
-  '<p class="aciklama">Üstüne gel, kaydın adını gör; bir daha dokun, izin götürdüğü talimatı oku. '
-  'Uydurma yok. '+cip("XJUqWH34")+'</p></section>') % __import__("kur_ortak").OLCUM["kart"]
+  '<p class="aciklama">%s Uydurma yok. '+cip("XJUqWH34")+'</p></section>') % (__import__("kur_ortak").OLCUM["kart"],
+                                                                        __import__("kur_ortak").IZ_NASIL_TR)
 
 def iz_ekle(dosya="hakkimizda.html"):
     p = HEDEF/dosya; s = p.read_text(encoding="utf-8")
@@ -387,6 +387,12 @@ SATIN_DEGIS = [
  ("Recla Core'un tam gücü: 47 ders mantığı sınırsız.", "Recla Core'un tam gücü: kaynak izli talimatların tamamı, sınırsız."),
  ("Reader Claude (Recla Core 47 ders mantığı, Gemini Free + Anthropic fallback)",
   "Reader Claude (Recla Core'un kaynak izli talimatları, Gemini Free + Anthropic fallback)"),
+ # #45 denetimi (23 Eyl 06:19): değişen iki cümlede "biz" dili ("biz altyapıya ödemiyoruz") ve eksik çekim ("sen onaylar").
+ # Ölçülmemiş "gross margin sende" iddiası da çıktı; yerine cümlenin kendi listesinden okunan olgu (dört parça Free/self-host).
+ (" Sen Recla'ya öderken biz altyapıya ödemiyoruz: gross margin sende.</p>",
+  " Üçü ücretsiz katmanda, n8n kendi sunucuda çalışır.</p>"),
+ ("lead bulur, mesaj yazar, sen onaylar, mail/WhatsApp/Instagram'dan gider.",
+  "lead bulur, mesaj yazar; sen onaylarsın, mesaj mail/WhatsApp/Instagram'dan gider."),
 ]
 # --- satin-al · ölü altbilgi CSS'i: ortak çerçeve gelince eski altbilgi kaldırıldı, kuralları kaldı.
 OLU_CSS = ["footer.foot", ".foot-inner", ".foot-col", ".foot-col h4", ".foot-col a",

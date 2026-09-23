@@ -89,7 +89,17 @@ KAYITLI_KART  = {"strategic-marketing": 191, "ai-automation": 320}
 # 22 Eyl 22:29: `kurulum/skills/geo/SKILL.md` (S8, şefin fişi) yazıldı → 14'ten 15'e (F7 öz-denetim 1. tur K5: üretici
 # doğru olarak durdu). /robots'ta "Yapay zekâ görünürlüğü teşhisi" kurulu satırı; "kaynak olmak" satırı inşa hâlinde kalır.
 # İkisi de ŞEF KARARI: 01-DURUM "Son kararlar" 23 Eyl 00:3x satırı (13→14 vaka, 14→15 geo; basımdan hemen önce diskten sayıldı).
-KAYITLI_SKILL = 15
+# 23 Eyl 05:5x: `satis/skills/sesli-ajan/SKILL.md` (sesli ajan Faz A, şef workflow'u; Cal.com'a gerçek randevu yazıp
+# iptal etme sınaması geçti, Gmail'de ölçüldü) → 15'ten 16'ya (şef kararı). Telefonla arama Faz B, kurulu değil.
+KAYITLI_SKILL = 16
+# Diskte duran ama kurulu sayısına ŞEF KARARI olmadan girmeyen skill'ler. Ölçüm kökü elle ayıklanmaz (#45 denetimi 23 Eyl 06:19:
+# "sayfalar elle ayıklanmış bir kökten basıldı, tekrar üretilemiyor"); bekleyen skill burada adıyla ve sebebiyle durur, sayfa
+# gerçek kökten basılır. Kapı: listedeki yol diskte yoksa liste bayattır, sayfa BASILMAZ. Şef karar verince satır buradan
+# çıkar, KAYITLI_SKILL bir artar, /robots'a kurulu satırı eklenir.
+BEKLEYEN_SKILL = {
+    # 23 Eyl 06:2x ölçüldü: insider-test oturumunun skill'i (PR #39 birleşmedi, /robots'ta satırı yok). Şefte.
+    "site/skills/insider-testi": "23 Eyl: PR #39 birleşmedi; kurulu sayısı şef kararı bekliyor",
+}
 # Sonradan kaldırılmış ders sayısı. DİSKTEN TÜRETİLEMİYOR: kartlardaki "kaldırılmış" ifadeleri
 # yapısal alan değil, düz metin; tarama 3 değil 10 eşleşme veriyor (çoğu kaldırmayı ANLATAN kart).
 # Bu yüzden SABİT. Kaynak: 01-DURUM "Son kararlar" · 22 Eyl. "İçerikli kart" bundan TÜRETİLİR,
@@ -116,12 +126,28 @@ def kosu_sayisi(robot):
         raise OlcumDurdu("kayıt dizini yok: %s" % kok)
     for d in kok.iterdir():
         if not d.is_dir() or d.name.startswith("_"): continue
+        if d in yarim_kosular(robot): continue
         m_ = re.match(r"(\d{8}(?:-\d{4,6})?)(?=-|$)", d.name)      # saatsiz gün damgası da damgadır (kur_log._damga ile aynı)
         if m_: damga.add(m_.group(1))
         else: damgasiz += 1
     return len(damga) + damgasiz
+# Birimi "hüküm" olan kayıt (denetçi): bir koşu ancak hukum.json yazınca hüküm olur. Yarım kalan ya da süren denetçi koşusu
+# (dizin var, hukum.json yok) sayılmaz ve adıyla basım çıktısına yazılır. Önce dizin sayılıyordu: 23 Eyl 05:2x-06:1x iki yarım
+# koşu (…-052752-pr40 · …-055337-pr36) "kayıt dizini 59 ≠ hüküm 57" ile herkesin basımını durdurdu; ölçüm kökü elle ayıklandı.
+HUKUMLU_KAYIT = {"organizasyon": "hukum.json"}
+def yarim_kosular(robot):
+    dosya = HUKUMLU_KAYIT.get(robot)
+    kok = ROBOTLAR/robot/"kayit"
+    if not dosya or not kok.is_dir():
+        return []
+    return sorted(d for d in kok.iterdir() if d.is_dir() and not d.name.startswith("_") and not (d/dosya).is_file())
 def olcum():
-    skiller   = {str(q.parent.relative_to(ROBOTLAR)) for q in ROBOTLAR.glob("*/skills/*/SKILL.md")}
+    disk      = {str(q.parent.relative_to(ROBOTLAR)) for q in ROBOTLAR.glob("*/skills/*/SKILL.md")}
+    bayat     = sorted(set(BEKLEYEN_SKILL) - disk)
+    if bayat:
+        raise OlcumDurdu("BEKLEYEN_SKILL bayat: %s diskte yok (şef kararıyla eklendiyse ya da kaldırıldıysa liste güncellenmeli). "
+                         "Sayfa BASILMADI." % ", ".join(bayat))
+    skiller   = disk - set(BEKLEYEN_SKILL)
     kart_biten = {k: sum(1 for _ in (KARTLAR/k).glob("*.md")) for k in KAYITLI_KART}
     kart_suren = {q.parent.name: sum(1 for _ in q.parent.glob("*.md"))
                   for q in KARTLAR.glob("*/*.md") if q.parent.name not in KAYITLI_KART}
@@ -146,7 +172,8 @@ def olcum():
 
     an = datetime.datetime.fromtimestamp(max(q.stat().st_mtime for q in kaynaklar))
     return {
-        "skill": len(skiller), "skiller": skiller, "kosu": damga,
+        "skill": len(skiller), "skiller": skiller, "kosu": damga, "bekleyen": sorted(BEKLEYEN_SKILL),
+        "yarim": {r: [d.name for d in yarim_kosular(r)] for r in HUKUMLU_KAYIT if yarim_kosular(r)},
         "kart": sum(kart_biten.values()), "kart_biten": kart_biten, "kart_suren": kart_suren,
         "robot": sum(1 for d in KADRO if (ROBOTLAR/d/"KIMLIK.md").exists()),
         # üst rol (plan v9.1 §5: organizasyon ve site kadroda sayılmaz). "3 robot" yazan sayfa 5 günlüğe bağlandığı için
@@ -429,7 +456,7 @@ def isletme_kutusu(m, yem=("", "")):
       '<div class="baslik"><i></i> ' + S("İşletmeni yaz", "Type your business") + "</div>"
       '<p class="duz">' + S(
         "İşletmenin adını ve şehrini yaz. On beş saniyede müşterinin nerede olduğunu, hangi projeyle başlanacağını ve satırların kaynak izini gör.",
-        "Type your business name and city. In fifteen seconds, see where your customer is, which project to start with, and the Source Trail of each line.")
+        "Type your business name and city. In fifteen seconds, see where your customer is, which project to start with, and the Source Trail beside the lines.")
       + " " + k("X6bW5BcZ", "dwFJ4cP7", "O77lZXzD") + "</p>"
       '<div class="form" style="margin-top:12px">'
       '<label for="k-isletme">' + S("İşletme", "Business") + '</label>'
@@ -490,7 +517,14 @@ def dil_ui(): return '<div class="dil" role="group" aria-label="Dil / Language">
 def ust(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>'
 # Kaynak izi lejantı (MEKANIZMA-ADI §3.2). "Her satırın bir kaynağı var" cümlesi çıktı: "her" yalnız kapısı ölçülmüş yüzeyde
 # yazılır (§3), / ve /yatirimci'de cümle başına çip kapısı yok. Çip "taşır" fiiliyle anılır; "kaynak izine dayanır" pürüzlü (§6.3).
-def legend(m): return '<p class="aciklama">'+m.s("Cümlelerin yanındaki küçük kod o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği. Üstüne gel, kaydın adını gör; bir daha dokun, izin götürdüğü talimatı oku.","The small code beside a sentence is its Source Trail: the ID of the written rule behind it. Hover for the record's name; tap again to read the rule the trail leads to.")+" "+k("SJ9l98kf")+"</p>"
+# Çipin davranışı TEK cümlede (#45 denetimi 23 Eyl 06:19): "bir daha dokun, talimatı oku" her çipte doğru değildi. Tarayıcıda
+# /yatirimci'de 94 çipin 6'sında, /'da 122 çipin 7'sinde talimat metni (RC_SOZ) yok; dokununca yalnız kaydın adı açılıyor.
+# Cümle bu yüzden koşullu: talimat metni sayfada olan izde ikinci dokunuş talimatı açar (kimlikler3.js ipucu satırını da
+# yalnız o izde basar). / · /yatirimci · /robots · /hakkimizda aynı cümleyi buradan alır.
+IZ_NASIL_TR = ("Üstüne gel ya da dokun, kaydın adı açılır. Talimatın metni sayfada olan izlerde bir daha dokununca "
+               "talimatın kendisi de açılır.")
+IZ_NASIL_EN = ("Hover or tap to see the record's name. Where the rule's text is on the page, a second tap opens the rule itself.")
+def legend(m): return '<p class="aciklama">'+m.s("Cümlelerin yanındaki küçük kod o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği. "+IZ_NASIL_TR,"The small code beside a sentence is its Source Trail: the ID of the written rule behind it. "+IZ_NASIL_EN)+" "+k("SJ9l98kf")+"</p>"
 def canli_alan(m,ph_is,ph_sehir,metin_tr,metin_en,buton_tr,buton_en,kaynaklar):
     p1=m.ph(ph_is[0],ph_is[1]); p2=m.ph(ph_sehir[0],ph_sehir[1])
     return ('<div class="canli" data-isletmeni-yaz><div class="baslik"><i></i> '+m.s("İşletmeni yaz","Type your business")+'</div>'
@@ -835,12 +869,24 @@ def iz_cumlesi(doc):
             "The trails on this page lead to %d distinct rules: %s." % (toplam, ", ".join(en)))
 TERIM_TR = re.compile(r"(?<![a-zçğıöşüâîûA-ZÇĞİÖŞÜÂÎÛ])(?:[Dd][Ee][Rr][Ss]|[Pp]rofesör|PROFESÖR)")
 TERIM_EN = re.compile(r"(?i)\blessons?\b|\bprofessor")
+# Ziyaretçiye basılmayan, kod taşıyan öznitelikler. data-ornek ayrıca taranır (değerleri; JSON anahtarı "ders" sözleşme adıdır).
+KOD_OZNITELIK = {"class", "id", "href", "src", "srcset", "rel", "type", "for", "style", "data-ornek", "xmlns", "d", "viewbox"}
 def terim_metni(doc):
     """Kapının taradığı metin: görünen gövde + sözlükler + öznitelikler + JSON-LD. Baloncuk sözlüğü (RC_KIMLIK · RC_SOZ)
     ve kod (değişken, sınıf, yorum) taranmaz: biri kaynağın kendi adı ve cümlesi, öteki ziyaretçiye görünmez."""
     import html as _h
     parca = [re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", doc))]
-    parca += re.findall(r'(?:content|alt|title|aria-label|placeholder)="([^"]*)"', doc)
+    # Öznitelikler: kod özniteliği (sınıf, kimlik, adres, tür, olay, stil) dışında HEPSİ, çift ve tek tırnakla. #45 denetimi
+    # (23 Eyl 06:19) üç kaçak buldu: data-etiket="Ders" (mobilde CSS attr() ile basılıyor, supervise-geo'da 30 adet),
+    # tek tırnaklı title='Ders kimliği', CSS content:"Ders". Önce yalnız beş adlı öznitelik, yalnız çift tırnak taranıyordu.
+    for etiket in re.findall(r"<[a-zA-Z][^<>]*>", doc):
+        for oz in re.finditer(r"""\s([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)')""", etiket):
+            ad_ = oz.group(1).lower()
+            if ad_ in KOD_OZNITELIK or ad_.startswith("on"):
+                continue
+            parca.append(oz.group(2) if oz.group(2) is not None else oz.group(3))
+    # CSS content: "…" ya da '…' (stil bloğu ve style="" özniteliği): ::before/::after ile ziyaretçiye basılır.
+    parca += [a or b for a, b in re.findall(r"""content\s*:\s*(?:"([^"]*)"|'([^']*)')""", doc)]
     parca += re.findall(r'<script type="application/ld\+json">(.*?)</script>', doc, re.S)
     # Baloncuğun ipucu satırı ("bir daha dokun: …" / "tap again …") davranış betiğinde durur ama ziyaretçiye basılır.
     parca += re.findall(r'"((?:bir daha dokun|tap again)[^"]*)"', doc)
@@ -1034,7 +1080,8 @@ def toplam_birimi(dizinler):
     b = {kayit_birimi(d) for d in dizinler}
     return b.pop() if len(b) == 1 else ("kayıt", "records")
 def kayit_sayisi(robot):
-    """Günlüğün sayısı: kayıt dizini (kosu_sayisi). Denetçide her dizin bir hüküm yazar; ikisi ayrışırsa sayfa BASILMAZ."""
+    """Günlüğün sayısı: kayıt dizini (kosu_sayisi). Denetçide hukum.json yazmış her dizin bir hüküm (yarım koşu sayılmaz,
+    yarim_kosular()); dizin sayısı okunan hüküm sayısından ayrışırsa sayfa BASILMAZ."""
     n = kosu_sayisi(robot)
     if robot == "organizasyon":
         import kur_kosu
@@ -1085,3 +1132,56 @@ def rol_kosu_satiri(m, rol):
     btr, ben = toplam_birimi(dizinler)
     return ('<p class="kayit-bag">' + m.s("Bu bölümün %s kaydı, toplam %d %s: " % (sayi_yazi(len(dizinler)), top, btr) + " · ".join(parca_tr),
                                           "This section's %s logs, %d %s in total: " % (sayi_yazi(len(dizinler), True), top, ben) + " · ".join(parca_en)) + "</p>")
+
+
+# ——— terim kapısının kırmızı/yeşil sınaması · `python3 tools/kur/kur_ortak.py --terim-sina [sayfa.html …]` ———————————————
+# Kırmızı: kapı DURMALI. Yeşil: kod içi adlar (sınıf, kimlik, JSON anahtarı, işlev adı, yorum) ziyaretçiye görünmez, GEÇMELİ.
+# #45 denetimi (23 Eyl 06:19) data-etiket · tek tırnak · CSS content yollarının denenmediğini gösterdi; üçü de burada.
+_SINA_TABAN = ('<html><head><style>.ders{color:red}</style></head><body><!-- ders tablosu -->'
+               '<p class="ders" id="ders-1">Kaynak izi</p>'
+               '<div data-isletme-kutusu data-ornek="{&quot;ders&quot;: &quot;X6bW5BcZ&quot;, &quot;metin&quot;: &quot;eşik kaynağın&quot;}"></div>'
+               '<script>function ders(k){return k}</script><script>var TR={"a":"Kaynak izi"}, EN={"a":"Source Trail"};</script>'
+               '<script>var ipucu="bir daha dokun: izin götürdüğü talimat";</script>@@</body></html>')
+TERIM_KIRMIZI = [
+    ("gövdede 'Ders vakası'", "<p>Ders vakası</p>"),
+    ("örnek kart değerinde 'dersin'", '<div data-ornek="{&quot;metin&quot;: &quot;eşik dersin vakası&quot;}"></div>'),
+    ("EN sözlükte 'lesson'", '<script>var TR={"b":"iz"}, EN={"b":"lesson 4"};</script>'),
+    ("baloncuk ipucunda 'profesörün'", '<script>var x="bir daha dokun: profesörün kendi talimatı";</script>'),
+    ("data-etiket=\"Ders\" (mobilde attr() ile basılır)", '<table><tr><td data-etiket="Ders">X6bW5BcZ</td></tr></table>'),
+    ("tek tırnaklı title='Ders kimliği'", "<span title='Ders kimliği'>X6bW5BcZ</span>"),
+    ("CSS content:\"Ders\" (stil bloğu)", '<style>td::before{content:"Ders"}</style>'),
+    ("style özniteliğinde content:'Ders'", "<i style=\"--a:1\"></i><style>i::after{content:'DERS'}</style>"),
+    ("aria-label='Lesson 12'", "<a aria-label='Lesson 12' href='#'>x</a>"),
+    ("meta content=\"… dersten …\"", '<meta name="description" content="Her adımı bir dersten.">'),
+    ("JSON-LD'de 'Professor'", '<script type="application/ld+json">{"name":"Professor rule"}</script>'),
+]
+TERIM_YESIL = [
+    ("taban (sınıf · kimlik · JSON anahtarı · işlev adı · yorum)", ""),
+    ("href içinde ders", '<a href="/ders-arsivi">arşiv</a>'),
+    ("onclick içinde ders()", '<button onclick="ders(1)">aç</button>'),
+    ("data-k kaynak izi", '<code class="k" data-k="X6bW5BcZ">X6bW5BcZ</code>'),
+]
+def terim_sina(sayfalar=()):
+    kalan = 0
+    for ad, ek in TERIM_KIRMIZI:
+        try:
+            terim_kapisi(_SINA_TABAN.replace("@@", ek), "kırmızı"); print("KAÇTI  (kırmızı) %s" % ad); kalan += 1
+        except IzDurdu:
+            print("DURDU  (kırmızı) %s" % ad)
+    for ad, ek in TERIM_YESIL:
+        try:
+            terim_kapisi(_SINA_TABAN.replace("@@", ek), "yeşil"); print("GEÇTİ  (yeşil)   %s" % ad)
+        except IzDurdu as e:
+            print("DURDU  (yeşil, yanlış alarm) %s: %s" % (ad, str(e)[:160])); kalan += 1
+    for yol in sayfalar:
+        try:
+            terim_kapisi(pathlib.Path(yol).read_text(encoding="utf-8"), yol); print("GEÇTİ  (sayfa)   %s" % yol)
+        except IzDurdu as e:
+            print("DURDU  (sayfa)   %s" % str(e)[:220]); kalan += 1
+    print("kırmızı %d · yeşil %d · sayfa %d · kalan %d" % (len(TERIM_KIRMIZI), len(TERIM_YESIL), len(sayfalar), kalan))
+    return kalan
+
+if __name__ == "__main__":
+    import sys as _sys
+    if "--terim-sina" in _sys.argv:
+        _sys.exit(1 if terim_sina([a for a in _sys.argv[1:] if not a.startswith("-")]) else 0)

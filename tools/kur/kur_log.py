@@ -40,7 +40,9 @@ IC_BAG = {"/", "/robots", "/kvkk", "/iletisim", VAKA}
 # "denetim" · "sayfa": 23 Eyl 03:31 ve 04:22'de iki kayıt dizini "…-sekiz-sayfa" ve "…-supervise-denetim-8" adını aldı; sayfanın
 # kendi sabit metni "öz-denetim" ve "sayfalarını" dediği için kapı sayfanın KENDİ kelimesinde duruyordu (yanlış alarm, ölçüldü
 # 23 Eyl 05:0x). Dizindeki müşteri adı iğnesi ("supervise") yerinde kalır.
-GENEL_KELIME = {"kosu", "kisi", "isletme", "denetim", "sayfa"}
+# "canli": 23 Eyl 06:28 "…-sef-pcssoft-canli" dizini; sayfanın kendi metni "canlı" diyor (aynı yanlış alarm, ölçüldü 06:3x).
+# "pcssoft" iğnesi yerinde kalır.
+GENEL_KELIME = {"kosu", "kisi", "isletme", "denetim", "sayfa", "canli"}
 
 # Robot adları (sayfa başlığı ve yol izi). KISA AD TEK KAYNAKTAN: kur_ortak.KAYIT_AD (/robots rol dökümü de oradan basar).
 # F7 öz-denetim 3. tur Y6/Y7: ad iki sözlükte ayrı yazılıydı; İngilizcede /robots "setup robot" derken indiği sayfa

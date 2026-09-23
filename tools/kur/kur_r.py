@@ -390,8 +390,8 @@ P.append('<section class="hero">'
     '<div><b data-sayac>' + str(sum(KART_SUREN.values())) + '</b><span>' + m.s("kart, okuma sürüyor: " + SUREN_DOKUM, "cards, still being read: " + SUREN_DOKUM) + "</span></div>"
   "</div>"
   '<p class="aciklama giris">' + m.s(
-     "Bu sayıları robot " + OLCUM_TR + " günü diskten saydı; sayfayı da aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. " + SUREN_ADLAR_TR + " kartları ayrı sayılıyor, çünkü " + ("o alanların" if len(_SUREN) > 1 else "o alanın") + " okuması sürüyor. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi; üstüne gel, kaydın adını gör, bir daha dokun, izin götürdüğü talimatı oku.",
-     "The robot counted these numbers from disk on " + OLCUM_EN + " and printed the page from that same count. “Installed” means that system has a runnable file. " + SUREN_ADLAR_EN + " cards are counted separately because " + ("those fields are" if len(_SUREN) > 1 else "that field is") + " still being read. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail; hover to see the record’s name, tap again to read the rule the trail leads to.") + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
+     "Bu sayıları robot " + OLCUM_TR + " günü diskten saydı; sayfayı da aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. " + SUREN_ADLAR_TR + " kartları ayrı sayılıyor, çünkü " + ("o alanların" if len(_SUREN) > 1 else "o alanın") + " okuması sürüyor. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi. " + __import__("kur_ortak").IZ_NASIL_TR,
+     "The robot counted these numbers from disk on " + OLCUM_EN + " and printed the page from that same count. “Installed” means that system has a runnable file. " + SUREN_ADLAR_EN + " cards are counted separately because " + ("those fields are" if len(_SUREN) > 1 else "that field is") + " still being read. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail. " + __import__("kur_ortak").IZ_NASIL_EN) + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
   "</section>")
 
 # üst roller
@@ -420,6 +420,13 @@ P.append('<section class="bolum" id="organized"><div class="robot-bas"><h2 class
          "Robot görüşmeden önce soruları, rakamı ve itiraz karşılıklarını hazırlar. Görüşme bitince ne olduğunu ve neden olduğunu karneden okursun.",
          "Before the call, the robot prepares the questions, the numbers and the answers to objections. When it ends, a scorecard tells you what happened and why.",
          "satis/skills/karar-gorusmesi", ("ev343gwu", "RPM72U4M", "UXM1QkBn")) +
+  # 16. kurulu satır: `satis/skills/sesli-ajan` (şef kararı 23 Eyl 05:5x, KAYITLI_SKILL 15 → 16). Satırsız basım kur_r KAPI 1'de
+  # duruyordu (main c668632 sayıyı artırdı, satırı eklemedi). Cümleler ölçülmüş olgudan: gerçek Cal.com randevusu yazıldı ve iptal
+  # edildi (01-DURUM 23 Eyl 05:3x · skill test.sh). /robotla-konus PR #44'te, birleşmedi; telefonla arama Faz B: ikisi "henüz açık değil".
+  sistem("Sesli teşhis asistanı", "Voice diagnosis assistant",
+         "Teşhis görüşmesini sesli bir asistan ayarlar: Türkçe konuşur, ilk cümlede yapay zekâ olduğunu ve görüşmenin kaydedildiğini söyler, takvimdeki boş saatlerden on beş dakikalık görüşmeyi yazar, özetini bırakır. Gerçek bir randevu yazıp iptal etme sınaması geçti. Telefonla arama ve sitedeki konuşma düğmesi henüz açık değil.",
+         "A voice assistant sets up the diagnosis call: it speaks Turkish, says in its first sentence that it is an AI and that the call is recorded, books the fifteen-minute call from the calendar’s open slots and leaves a summary. A test that wrote a real booking and cancelled it passed. Phone calling and the talk button on the site are not open yet.",
+         "satis/skills/sesli-ajan", ("qfuuvKcC", "rIteXPSs", "a0GjG6td")) +
   sistem("Görev fişi", "Task brief",
          "Sana verilen söz baştan yazılıdır. Tek bir sonuç, bir de işin hangi ölçüte göre kabul edileceği.",
          "The promise made to you is written down before anything starts. One outcome, plus the test the work has to pass.",
@@ -433,8 +440,8 @@ P.append('<section class="bolum" id="organized"><div class="robot-bas"><h2 class
          "You are not left with the builder’s own sign-off. A separate auditor compares the result against your promise and writes a verdict. The robot that finds a defect does not fix it.",
          "organizasyon/skills/denetci", ("ormd8kWA",)) +
   sistem("Vaka dosyası", "Case file",
-         "Her iş bitince önce, süreç ve sonra tablosu robotların kayıtlarından çıkar. Sonuç ölçülmediyse sonra bölümü boş kalır; yazılı onayın yoksa adın basılmaz.",
-         "When a job ends, a before, process and after table comes out of the robots’ own records. If the result hasn’t been measured, the after section stays empty; without your written consent your name isn’t printed.",
+         "Her iş bitince önce, süreç ve sonra tablosu robotların kayıtlarından çıkar. Sonuç ölçülmediyse sonra bölümü boş kalır; yazılı ya da kayıtlı sözlü onayın yoksa adın basılmaz.",
+         "When a job ends, a before, process and after table comes out of the robots’ own records. If the result hasn’t been measured, the after section stays empty; without your written or recorded verbal consent your name isn’t printed.",
          "organizasyon/skills/vaka", ("hdeDjMxG", "XJUqWH34", "VD3XtFoP")) +
   sistem("Pazar yürüyüşü", "Market walk",
          "İki hatta beş kutu ve üç eşik var. Müşterinin farkındalığı pazarın olgunluğuyla karşılaştırılır. Henüz robotun elinde değil.",

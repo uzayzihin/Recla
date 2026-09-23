@@ -46,6 +46,7 @@ SLUG = {
 BEYAZ_DOSYA = {"kosu.txt", "olcum.json", "sonda.py", "teslim.md", "kontrol.py", "vaka.py"}
 KANIT_NOTU = "Her satırın kanıt dosyası koşu kaydında duruyor, dosya adları basılmaz. " + k("SJ9l98kf")
 ONAY = "Müşteri onayı: **yazılı, alındı**"
+ONAY_SOZLU = "Müşteri onayı: **sözlü, kayıtlı**"  # şef kararı 23 Eyl: kaydı olan sözlü onay (izin.json tur+kanit dolu) da geçerli
 ETIKET = {"#": "Adım"}          # dar ekranda satır karta döner; "#" etiket olarak okunmaz
 # KAYNAK İZİ (kullanıcı kararı 23 Eyl, MEKANIZMA-ADI §3.2): vaka md'si robotun iç belgesidir ve "Ders" sütunu, "ders kimliği"
 # yazar; sitenin tabiri kaynak izidir. Çeviri basımda yapılır, md'ye dokunulmaz (vaka skill'inin çıktısı, başka oturum yazar).
@@ -106,8 +107,14 @@ def izin(adli_md):
     bolum = izin_bolumu(adli_md.read_text(encoding="utf-8"))
     if bolum is None:
         return False, "md'de 'İzin ve yayın' bölümü yok"
-    if ONAY not in bolum:
-        return False, "izin dosyası var ama md'de 'yazılı, alındı' yok"
+    if ONAY in bolum:
+        return True, "izinli (yazılı)"
+    if ONAY_SOZLU in bolum:
+        if "sözlü" not in str(d.get("tur") or ""):
+            return False, "md 'sözlü, kayıtlı' diyor ama izin dosyasında tur 'sözlü' değil"
+        return True, "izinli (sözlü, kayıtlı)"
+    if True:
+        return False, "izin dosyası var ama md'de 'yazılı, alındı' ya da 'sözlü, kayıtlı' yok"
     return True, "izinli"
 
 
@@ -311,7 +318,7 @@ def bolum_html(b, c, izinli, say):
                 if mu.group(1) not in BEYAZ_DOSYA:
                     dur("üretici satırında bilinmeyen dosya adı")
                 c.dusen.append(mu.group(1))
-                h.append('<p class="not">Kaydı üreten robotun kapıları: %s</p>' % satir_ici(mu.group(2), c))
+                h.append('<p class="not">Kaydı üreten robotun kayıt metnindeki kapıları (kaynak alıntıları hariç): %s</p>' % satir_ici(mu.group(2), c))
             else:
                 h.append("<p>%s</p>" % satir_ici(x, c))
     h.append("</section>")
@@ -399,7 +406,7 @@ def sayfa_html(v, slug, adli, c):
         if x not in c.T:
             c.eksik.append(x)
         c.kimlik.append(x)
-    rozet = "anonim sürüm, ad ve alan adı maskeli" if not adli else "adlı sürüm, müşterinin yazılı onayıyla"
+    rozet = "anonim sürüm, ad ve alan adı maskeli" if not adli else "adlı sürüm, müşterinin onayıyla"
     iso = tarih_iso(v["tarih"])
     zaman = ('<time datetime="%s">Ölçüm tarihi: %s</time>' % (iso, esc(v["tarih"])) if iso
              else "<span>Ölçüm tarihi: %s</span>" % esc(v["tarih"]))
@@ -600,6 +607,11 @@ def sina():
         d = kok/("%02d" % n[0]); v = d/"vakalar"; v.mkdir(parents=True)
         for f in VAKA_KOK.glob("*.md"):
             shutil.copy2(f, v/f.name)
+        # Gerçek md artık onaylı olabilir (23 Eyl: sözlü, kayıtlı). Sınamalar izinsiz durumdan başlar.
+        for f in v.glob("*.md"):
+            t = f.read_text(encoding="utf-8")
+            t = re.sub(r"Müşteri onayı: \*\*(yazılı, alındı|sözlü, kayıtlı)\*\*[^\n]*", "Müşteri onayı: **yok**", t)
+            f.write_text(t, encoding="utf-8")
         return v, d/"site"
 
     def degistir(yol, eski, yeni):
@@ -645,6 +657,9 @@ def sina():
         ("md'de 'yazılı, alındı' VAR, izin dosyasında kanit BOŞ", lambda v: (
             degistir(E(v), "Müşteri onayı: **yok**", ONAY),
             E(v).with_name(e_md.stem + ".izin.json").write_text(json.dumps({"tarih": "22 Eylül 2026", "kanit": ""}), encoding="utf-8"))),
+        ("md 'sözlü, kayıtlı', izin dosyasında tur YOK", lambda v: (
+            degistir(E(v), "Müşteri onayı: **yok**", ONAY_SOZLU),
+            E(v).with_name(e_md.stem + ".izin.json").write_text(json.dumps({"tarih": "22 Eylül 2026", "kanit": "KURGU-sinama"}), encoding="utf-8"))),
     ]
     kalan = 0
     print("kur_vaka sınama · geçici dizin: %s" % kok)
@@ -689,8 +704,23 @@ def sina():
             ok2, m2 = False, str(e)[:120]
         kalan += not ok2
         print("  YEŞİL   %-44s %s · %s" % ("iki izin şartı birden (kurgu veri)", "GEÇTİ" if ok2 else "KALDI", m2))
+    # YEŞİL 3 · kayıtlı sözlü onay (KURGU sınama verisi): md 'sözlü, kayıtlı' + izin dosyasında tur 'sözlü'
+    if e_md.is_file():
+        v, h = hazirla()
+        degistir(E(v), "Müşteri onayı: **yok**", ONAY_SOZLU)
+        E(v).with_name(e_md.stem + ".izin.json").write_text(
+            json.dumps({"tarih": "22 Eylül 2026", "kanit": "KURGU-sinama", "tur": "sözlü: KURGU"}), encoding="utf-8")
+        try:
+            plan, notlar = calistir(v, ROBOTLAR, h, sessiz=True)
+            yaz = sorted(p.parent.name for p in h.rglob("index.html"))
+            ok3 = len(yaz) == 2 and e_md.stem in yaz and not notlar
+            m3 = "yazılan %d sayfa (anonim + adlı)" % len(yaz)
+        except SystemExit as e:
+            ok3, m3 = False, str(e)[:120]
+        kalan += not ok3
+        print("  YEŞİL   %-44s %s · %s" % ("kayıtlı sözlü onay (kurgu veri)", "GEÇTİ" if ok3 else "KALDI", m3))
     toplam = len(kirmizi) + (len(adli_kirmizi) if e_md.is_file() else 0)
-    print("kur_vaka sınama: kırmızı %d örnek · yeşil 2 · kalan %d" % (toplam, kalan))
+    print("kur_vaka sınama: kırmızı %d örnek · yeşil 3 · kalan %d" % (toplam, kalan))
     if kalan:
         raise SystemExit(1)
 
