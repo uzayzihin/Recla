@@ -76,7 +76,7 @@ p{margin:0}
 .on .cip .ayrac{color:var(--soluk);font-weight:400}
 .on .cip[aria-expanded="true"]{background:var(--vurgu-acik);border-color:transparent}
 .on .cip-kap{position:relative;align-self:stretch;display:flex}
-.on .acilir{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:4;margin:0;background:var(--pill);color:var(--pill-yazi);font-size:15px;line-height:1.5;padding:12px 14px;border-radius:14px;box-shadow:var(--golge-buyuk);cursor:pointer}
+.on .acilir{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:4;margin:0;background:var(--pill);color:var(--pill-yazi);font-size:15px;line-height:1.5;padding:12px 14px;border-radius:14px;box-shadow:var(--golge-buyuk);cursor:pointer}
 .kartcik.balonlu{position:relative;z-index:3}
 .on .alt{font-size:15px;line-height:1.5;color:var(--soluk)}
 .on .sec{margin-top:auto;width:100%}
@@ -264,7 +264,7 @@ function kartlariBas(){
       b.setAttribute('aria-expanded', acik ? 'true' : 'false'); b.setAttribute('aria-controls', ac.id); ac.hidden = !acik;
       kart.classList.toggle('balonlu', acik);
       // Yanlılık kapısı (UavVPv1V · öz-denetim C1 ve 2. tur D2-1/D2-3): talimat, kartın boyunu değiştirmeyen
-      // bir baloncukta açılır (sitedeki kimlik baloncuğu gibi). Aynı anda tek baloncuk; kapanınca iki kart
+      // bir baloncukta, çipin ÜSTÜNDE açılır (sitedeki kimlik baloncuğu gibi; seçim düğmesini örtmez). Aynı anda tek baloncuk; kapanınca iki kart
       // yine eşit. Her dokunuş kayda girer (dkgzCY1z), açarken de kapatırken de.
       b.addEventListener('click', function(ev){
         ev.stopPropagation();
