@@ -56,7 +56,14 @@ p{margin:0}
 .sahne{background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:22px;display:grid;gap:14px;justify-items:start}
 .pill.buyuk{font-size:17px;padding:18px 26px;min-height:56px;width:100%;max-width:420px}
 .sahne[data-durum="konusuyor"] .pill.buyuk,.sahne[data-durum="baglaniyor"] .pill.buyuk,.sahne[data-durum="izin"] .pill.buyuk{background:var(--pill);color:var(--pill-yazi)}
-.pill:disabled{opacity:.6;cursor:default}
+.pill:disabled{cursor:default}
+/* Tek CTA karşıtlığı ≥ 4,5:1 (öz-denetim 4. tur ölçtü: ortak .pill.vurgu açıkta 4,22 · koyuda 2,96). Yeni renk yok:
+   açıkta --vurgu-metin zemin + beyaz, koyuda --vurgu zemin + --zemin yazı. ortak.css DEĞİŞMEDİ. */
+.pill.vurgu.buyuk{background:var(--vurgu-metin);color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pill.vurgu.buyuk{background:var(--vurgu);color:var(--zemin)}}
+:root[data-theme="dark"] .pill.vurgu.buyuk{background:var(--vurgu);color:var(--zemin)}
+/* Metin içi bağlar da dokunma hedefi: kutu dikeyde ≥ 44 px, satır aralığı değişmez (YctmS3iZ). */
+.durum a,.mikrofon a,.kayit a{display:inline-block;padding-block:14px;margin-block:-14px}
 .durum{font-size:15.5px;line-height:1.5;color:var(--murekkep)}
 .durum a{font-weight:600}
 .sahne[data-durum="hata"] .durum{color:var(--vurgu-metin)}
@@ -118,7 +125,8 @@ let vapi = null, durum = 'hazir', basla = 0, tik = null, bitti = false;
 // yüklenen SDK bir koşuda görüşmeyi ~55 sn geciktirdi (önceki üç koşuda 6,9 sn).
 let sdkSozu = null;
 const sdkYukle = () => (sdkSozu = sdkSozu || import(SDK).catch((e) => { sdkSozu = null; throw e; }));
-if (document.readyState === 'complete') sdkYukle(); else addEventListener('load', () => sdkYukle(), { once: true });
+const onYukle = () => sdkYukle().catch(() => {});   // ön yükleme sessiz; asıl çağrı hatayı yine görür
+if (document.readyState === 'complete') onYukle(); else addEventListener('load', onYukle, { once: true });
 
 function durumYap(d, m, randevuBagi) {
   durum = d; sahne.dataset.durum = d;

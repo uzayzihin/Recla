@@ -161,7 +161,14 @@ OZEL_CSS = """
 .sahne{background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:22px;display:grid;gap:14px;justify-items:start}
 .pill.buyuk{font-size:17px;padding:18px 26px;min-height:56px;width:100%;max-width:420px}
 .sahne[data-durum="konusuyor"] .pill.buyuk,.sahne[data-durum="baglaniyor"] .pill.buyuk,.sahne[data-durum="izin"] .pill.buyuk{background:var(--pill);color:var(--pill-yazi)}
-.pill:disabled{opacity:.6;cursor:default}
+.pill:disabled{cursor:default}
+/* Tek CTA karşıtlığı ≥ 4,5:1 (öz-denetim 4. tur ölçtü: ortak .pill.vurgu açıkta 4,22 · koyuda 2,96). Yeni renk yok:
+   açıkta --vurgu-metin zemin + beyaz, koyuda --vurgu zemin + --zemin yazı. ortak.css DEĞİŞMEDİ. */
+.pill.vurgu.buyuk{background:var(--vurgu-metin);color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pill.vurgu.buyuk{background:var(--vurgu);color:var(--zemin)}}
+:root[data-theme="dark"] .pill.vurgu.buyuk{background:var(--vurgu);color:var(--zemin)}
+/* Metin içi bağlar da dokunma hedefi: kutu dikeyde ≥ 44 px, satır aralığı değişmez (YctmS3iZ). */
+.durum a,.mikrofon a,.kayit a{display:inline-block;padding-block:14px;margin-block:-14px}
 .durum{font-size:15.5px;line-height:1.5;color:var(--murekkep)}
 .durum a{font-weight:600}
 .sahne[data-durum="hata"] .durum{color:var(--vurgu-metin)}
@@ -258,7 +265,8 @@ let vapi = null, durum = 'hazir', basla = 0, tik = null, bitti = false;
 // yüklenen SDK bir koşuda görüşmeyi ~55 sn geciktirdi (önceki üç koşuda 6,9 sn).
 let sdkSozu = null;
 const sdkYukle = () => (sdkSozu = sdkSozu || import(SDK).catch((e) => { sdkSozu = null; throw e; }));
-if (document.readyState === 'complete') sdkYukle(); else addEventListener('load', () => sdkYukle(), { once: true });
+const onYukle = () => sdkYukle().catch(() => {});   // ön yükleme sessiz; asıl çağrı hatayı yine görür
+if (document.readyState === 'complete') onYukle(); else addEventListener('load', onYukle, { once: true });
 
 function durumYap(d, m, randevuBagi) {
   durum = d; sahne.dataset.durum = d;
@@ -346,6 +354,30 @@ document.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click',
 """
 
 
+def _renk(h):
+    h = h.strip().lstrip("#")
+    return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+
+
+def _parlaklik(h):
+    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in _renk(h)]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def karsitlik(a, b):
+    la, lb = sorted([_parlaklik(a), _parlaklik(b)], reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def cta_karsitlik_kotu():
+    """Düğmenin iki şemadaki karşıtlığı (WCAG oranı), renkler ortak.css değişkenlerinden OKUNUR."""
+    css = (BASE / "ortak.css").read_text(encoding="utf-8")
+    acik = dict(re.findall(r"--([\w-]+):(#[0-9A-Fa-f]{6})", css.split("@media (prefers-color-scheme: dark)")[0]))
+    koyu = dict(re.findall(r"--([\w-]+):(#[0-9A-Fa-f]{6})", css.split(":root[data-theme=\"dark\"]")[1].split("}")[0]))
+    oranlar = [karsitlik(acik["vurgu-metin"], "#FFFFFF"), karsitlik(koyu["vurgu"], koyu["zemin"])]
+    return len([o for o in oranlar if o < 4.5])
+
+
 # ── kapılar ──────────────────────────────────────────────────────────────────
 def katla(t):
     """Recla/CLAUDE.md §2: karşılaştırma uzayı. İ I i ı → i, aksan silinir."""
@@ -389,6 +421,7 @@ def kapilar(html):
     # Her hata dalında /randevu çıkışı (öz-denetim 2. tur): bayrağı 0 olan dal sayısı 0 olmalı.
     sonuc["çıkışsız hata dalı"] = len(re.findall(r"\[M\.h_\w+, 0\]", html))
     # Kaynak izi çipi dokunma hedefi ≥ 44 px (YctmS3iZ: "tiny touch targets (<44px)"), öz-denetim 3. tur.
+    sonuc["CTA karşıtlığı 4,5 altı şema"] = cta_karsitlik_kotu()
     sonuc["44 px altı kaynak izi çipi"] = 0 if re.search(r"\.iz li \.k\{[^}]*min-height:44px", html) else 1
     # Sayı tek kaynak (magician satır 4): sayfadaki "üç dakika" = n8n vapi-web akışının süre tavanı.
     # Akış JSON'u depoda; Code düğümündeki AYAR.WEB_SURE_SN okunur, elle yazılmış ikinci bir sayı yok.
