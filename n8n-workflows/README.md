@@ -25,7 +25,9 @@ Hetzner VPS üzerinde n8n self-host'a import edilecek workflow taslakları.
 | `enrich-lead.json` | Webhook `/webhook/enrich-lead` | Hunter.io (kullanıcı BYO key) → mail/telefon zenginleştir |
 | `mail-outbound.json` | Webhook `/webhook/send-mail` | Resend API → batch mesaj gönder, suppression check · **P-TK5a:** `Kapi karari` 7. adım adres doğrulaması (`leads.raw` → `email_status` · `email_status_adres`, sözleşme §2): soğuk ileti yalnız `good` + aynı adres (adres kimlik gibi karşılaştırılır: Türkçe harf katlanmaz); `notice` (teşhis onayı) yalnız açık `bad`/`invalid` ile durur; diğer her `kind` soğuk |
 | `mail-inbound.json` | Webhook `/webhook/resend-inbound` | Resend inbound → parse → lead match → forward · **P-TK5a:** cevap metnindeki ret isteği ("Beni listenizden çıkarın" · "STOP" · "unsubscribe"; alıntı ve künye hariç) de RET dalına gider → `email_suppressions` (`source='reply-text'`) + `unsubscribed` + İYS kuyruğu · **PR #48 2. tur:** yalnız e-posta reddi + başka kanal ("Mail atmayın, telefonla arayın") → `ret_turu='kanal'`: e-posta bastırılır + İYS e-posta reddi, lead `replied` kalır, cevap `messages`'a yazılır |
-| `mail-bounce.json` | Webhook POST `/webhook/resend-bounce` | Resend `email.bounced`/`email.complained` → svix imza kapısı (`RESEND_WEBHOOK_SECRET`) → `email_suppressions` upsert (`Permanent`→hard_bounce, `Transient`/`Undetermined`→soft_bounce_max, complaint) → olayın mesajı `bounced` (`provider_message_id`, yoksa adres). Postgres sorguları parametreli |
+| `mail-bounce.json` | Webhook POST `/webhook/resend-bounce` | **Teslim bekçisi (0077):** Resend'in TÜM e-posta olayları (`sent` · `delivered` · `delivery_delayed` · `bounced` · `complained` · `failed` · `suppressed` + `suppression.added`) → svix imza kapısı (sır Supabase Vault'ta `resend_webhook_secret` ya da n8n Environment `RESEND_WEBHOOK_SECRET`) → `resend_olay_yaz()`: her olay `events`'e (`resend.*`, aynı `svix-id` ikinci satır yazmaz) · delivered → `messages.delivered_at` (status değişmez) · bounced/complained → `email_suppressions` upsert (`Permanent`→hard_bounce, `Transient`/`Undetermined`→soft_bounce_max, complaint) + olayın mesajı `bounced` (`provider_message_id`, yoksa adres). Postgres sorguları parametreli |
+| `resend-bekci.json` | Schedule `0 */2 * * *` + `0 6 * * *` UTC | **Teslim bekçisi:** `resend_bekci_raporu()` → yalnız YENİ sorun varsa (bounce · şikâyet · bastırıldı · başarısız · gecikme · 30 dk'da teslim olayı yok · webhook kırık) `yusuf@recla.app`'e Resend ile uyarı; her sabah 09:00 TR özet. Aynı sorun ikinci kez yazılmaz; iz `events` `bekci.*`. Kaynak: `$/Bilinc/recla/kararlar-24eyl/TESLIM-BEKCISI.md` |
+| `resend-geriye-donuk.json` | Schedule `15 * * * *` UTC (iş bitince boş geçer) | Tek iş: 22-23 Eyl'de Resend'in id döndürdüğü 10 bildirimin `GET /emails/{id}` → `last_event` → `events` `bekci.geriye_donuk`. Okuma yetkili anahtar ister (gönderim anahtarı 401); iş bitince pasife alınır |
 | `cron-followup.json` | Schedule daily 06:00 UTC | Stale lead'lere otomatik takip draft |
 | `cron-retry.json` | Schedule daily 05:30 UTC | Queued mesajları yeniden dene |
 | `wa-outbound.json` | Webhook `/webhook/send-wa` | Baileys worker'a forward (kullanıcının kendi numarası) |
@@ -45,11 +47,13 @@ gerekmez). n8n Environment: `TESHIS_BILDIRIM_EMAIL` (opsiyonel; boşsa hello@rec
 artık `messages.meta.html` varsa HTML gövdeyi de gönderir (m.8/2 footer + ret bağlantısı HTML'e de basılır);
 `meta.html` yoksa davranış eskisiyle birebir aynı.
 
-**Mail bounce sırrı:** `mail-bounce.json` Resend webhook imzasını (`svix-id` · `svix-timestamp` · `svix-signature`,
-HMAC-SHA256) doğrular; n8n Environment `RESEND_WEBHOOK_SECRET` = Resend Dashboard → Webhooks → endpoint → Signing
-Secret (`whsec_…`). Tanımsızsa kapı 500 verir ve hiçbir olay yazılmaz (kapalı arıza, cal-booking ile aynı). Webhook
-düğümünde Options → Raw Body açık olmalı (imza ham gövde üzerinden hesaplanır). Değişiklik canlıya yalnız n8n'e
-yeniden import ile geçer; adımlar dosyadaki sticky'de.
+**Resend webhook imza sırrı (mail-bounce):** imza (`svix-id` · `svix-timestamp` · `svix-signature`, HMAC-SHA256)
+iki yoldan biriyle doğrulanır: (1) sır Supabase **Vault**'ta (`resend_webhook_secret`) → beklenen imzayı
+`resend_imza_beklenen()` (0077) veritabanında hesaplar, sır n8n'e ve koşu kaydına hiç gelmez; (2) Vault'ta yoksa
+n8n Environment `RESEND_WEBHOOK_SECRET` (bu n8n'de düğüm içinden `$env` KAPALI, 22 Eyl ölçüldü). İkisi de yoksa kapı
+500 verir ve hiçbir olay yazılmaz (kapalı arıza). Sırrın değeri: Resend → Webhooks → endpoint → Signing Secret
+(`whsec_…`). Webhook düğümünde Options → Raw Body açık olmalı. Değişiklik canlıya yalnız n8n'e yeniden import ile
+geçer; adımlar dosyadaki sticky'de.
 
 ## Import nasıl yapılır?
 
