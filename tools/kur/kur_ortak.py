@@ -99,6 +99,9 @@ KAYITLI_SKILL = 16
 BEKLEYEN_SKILL = {
     # 23 Eyl 06:2x ölçüldü: insider-test oturumunun skill'i (PR #39 birleşmedi, /robots'ta satırı yok). Şefte.
     "site/skills/insider-testi": "23 Eyl: PR #39 birleşmedi; kurulu sayısı şef kararı bekliyor",
+    # 23 Eyl 07:2x ölçüldü (#45 3. tur): SKILL.md 07:21'de yazıldı, yayın bekçisi oturumu sürüyor (02-OTURUMLAR 06:5x
+    # satırı), /robots'ta satırı yok. Üretici "diskte 17, kayıtlı 16" ile doğru olarak durdu. Şefte.
+    "kurulum/skills/yayin-bekcisi": "23 Eyl: yayın bekçisi oturumu sürüyor; kurulu sayısı şef kararı bekliyor",
 }
 # Sonradan kaldırılmış ders sayısı. DİSKTEN TÜRETİLEMİYOR: kartlardaki "kaldırılmış" ifadeleri
 # yapısal alan değil, düz metin; tarama 3 değil 10 eşleşme veriyor (çoğu kaldırmayı ANLATAN kart).
@@ -813,8 +816,19 @@ def cip_kapisi(doc, ad="sayfa", sozluk=None):
 #  · iz_cumlesi(doc): sayfanın KENDİ çiplerinden sayı cümlesi (§3.2 /robots satırı). Kimlik kart klasörüne göre sayılır;
 #    "her satır 511'den" yazılamaz (§5: /robots'ta Business Mastery ve Profit Systems kimlikleri de var). Elle sayı yok.
 #  · terim_kapisi(doc): ziyaretçinin gördüğü ve makinenin okuduğu metinde (görünen gövde, TR/EN sözlükleri, meta ve
-#    etiket öznitelikleri, JSON-LD) "ders", "profesör", "lesson", "professor" 0 olmalı. Tabir geri sızarsa sayfa BASILMAZ.
-#    Kaynağın birebir alıntıları (RC_SOZ) ve kayıt adları (RC_KIMLIK) taranmaz: onlar kaynağın kendi cümlesi ve adıdır.
+#    etiket öznitelikleri, JSON-LD, kayıt adları) "ders", "profesör", "lesson", "professor" 0 olmalı. Tabir geri sızarsa
+#    sayfa BASILMAZ.
+#    ADLAR ile ALINTILAR ayrı tutulur:
+#      - Kayıt ADLARI (RC_KIMLIK değerleri) TARANIR. kimlikler3.js adı baloncuğun başlığına (<b>) ve çipin aria-label'ına
+#        basar: ziyaretçiye giden metindir. #45 robot denetimi (23 Eyl 07:09) "Live Beginner Lesson #15" adının 10 sayfada
+#        ziyaretçiye "Lesson" gösterdiğini buldu; kapı adları taramadığı için geçiriyordu. Ad kaynağın kendi başlığından
+#        gelse bile kural geçerli (kullanıcı kararı: "ders" → kaynak izi · Source Trail HER yüzeyde, EN "lesson" dahil).
+#        Adın kaynağı kimlik_ekle.py: karttan okur, tabir sözcüğünü düşürür, kalırsa durur.
+#      - Birebir kaynak CÜMLELERİ (RC_SOZ değerleri) taranmaz: baloncukta tırnak içinde, kaynağın kendi sözcükleri ve
+#        noktalamasıyla basılan alıntıdır (00-SISTEM alıntı kuralı; em dash sayımında da aynı muafiyet, kur_cerceve).
+#        Muafiyet yalnız DEĞERE: RC_SOZ'e ad, başlık ya da Recla'nın kendi cümlesi yazılmaz.
+#    Fiil muafiyeti: "demek" fiilinin çekimi ("derse") biçimce "ders"le aynı. Muafiyet bağlamsız değil, TERIM_FIIL'deki
+#    birebir ifadeye verilir; listede olmayan yeni bir "derse" sayfayı durdurur, insan bakıp ekler.
 IZ_ALAN = {"business-mastery": ("Business Mastery", "den"), "profit-systems": ("Profit Systems", "ten")}
 class IzDurdu(SystemExit):
     """Kaynak izinin sayısı ölçülemedi ya da sayfada eski tabir kaldı. Sayfa BASILMAZ."""
@@ -871,9 +885,28 @@ TERIM_TR = re.compile(r"(?<![a-zçğıöşüâîûA-ZÇĞİÖŞÜÂÎÛ])(?:[Dd]
 TERIM_EN = re.compile(r"(?i)\blessons?\b|\bprofessor")
 # Ziyaretçiye basılmayan, kod taşıyan öznitelikler. data-ornek ayrıca taranır (değerleri; JSON anahtarı "ders" sözleşme adıdır).
 KOD_OZNITELIK = {"class", "id", "href", "src", "srcset", "rel", "type", "for", "style", "data-ornek", "xmlns", "d", "viewbox"}
+# "demek" fiilinin "ders"e benzeyen çekimleri: birebir ifade, bağlamıyla. Yeni ifade ancak insan okuyup fiil olduğunu
+# gördükten sonra eklenir ("derse" ismin yönelme hâli de olabilir: "bu derse göre" tabirdir, durur).
+TERIM_FIIL = (
+    'Lead "unsubscribe" derse derhal',      # /satin-al SSS: "abonelikten çık derse" (demek, şart kipi)
+)
+def sozluk_degerleri(doc, ad):
+    """Sayfadaki `window.<ad> = {…}` sözlüklerinin DEĞERLERİ (bir sayfada birden çok olabilir: /robots kendi sözlüğünü
+    taşır). Okunamayan sözlük taranmamış sözlüktür: IzDurdu, sayfa BASILMAZ."""
+    dec, out = json.JSONDecoder(), []
+    for m_ in re.finditer(r"window\.%s\s*=(?!=)\s*" % re.escape(ad), doc):
+        try:
+            d, _ = dec.raw_decode(doc, m_.end())
+        except ValueError as e:
+            raise IzDurdu("terim kapısı: %s sözlüğü okunamadı (konum %d: %s). BASILMADI" % (ad, m_.end(), e))
+        if not isinstance(d, dict) or not all(isinstance(v, str) for v in d.values()):
+            raise IzDurdu("terim kapısı: %s sözlüğü ad → metin biçiminde değil. BASILMADI" % ad)
+        out += list(d.values())
+    return out
 def terim_metni(doc):
-    """Kapının taradığı metin: görünen gövde + sözlükler + öznitelikler + JSON-LD. Baloncuk sözlüğü (RC_KIMLIK · RC_SOZ)
-    ve kod (değişken, sınıf, yorum) taranmaz: biri kaynağın kendi adı ve cümlesi, öteki ziyaretçiye görünmez."""
+    """Kapının taradığı metin: görünen gövde + sözlükler + öznitelikler + JSON-LD + kayıt ADLARI (RC_KIMLIK: baloncuk
+    başlığı ve çipin aria-label'ı). Taranmayan iki şey: kaynağın birebir CÜMLELERİ (RC_SOZ değerleri, alıntı) ve kod
+    (değişken, sınıf, işlev adı, yorum; ziyaretçiye görünmez). Ad ile alıntının farkı yukarıdaki başlık notunda."""
     import html as _h
     parca = [re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", doc))]
     # Öznitelikler: kod özniteliği (sınıf, kimlik, adres, tür, olay, stil) dışında HEPSİ, çift ve tek tırnakla. #45 denetimi
@@ -905,9 +938,16 @@ def terim_metni(doc):
         for d in s:
             try: parca += list(json.loads(d).values())
             except ValueError: parca.append(d)
+    # Kayıt ADLARI (RC_KIMLIK): baloncuk <b> ve çipin aria-label'ı (kimlikler3.js: setAttribute("aria-label", bul(M,id))).
+    # RC_SOZ (alıntı) bilerek EKLENMEZ.
+    parca += sozluk_degerleri(doc, "RC_KIMLIK")
+    # Betikte düz metinle basılan aria-label / title (setAttribute("aria-label","…")): statik öznitelik taramasına görünmez.
+    parca += [b for _a, _q, b in re.findall(r"""setAttribute\(\s*(["'])(?:aria-label|title|placeholder)\1\s*,\s*(["'])(.*?)\2\s*\)""", doc)]
     return _h.unescape(" \n".join(parca))
 def terim_kapisi(doc, ad="sayfa"):
     t = terim_metni(doc)
+    for ifade in TERIM_FIIL:      # birebir fiil ifadesi (boşluk farkına dayanıklı); ifadenin dışındaki her "ders" yine durur
+        t = re.sub(r"\s+".join(map(re.escape, ifade.split())), " [fiil] ", t)
     kotu = [t[max(0, x.start() - 40):x.end() + 30].replace("\n", " ") for rx in (TERIM_TR, TERIM_EN) for x in rx.finditer(t)]
     if kotu:
         raise IzDurdu("%s: eski tabir %d yerde (ders · profesör · lesson · professor): %s. BASILMADI"
@@ -1154,12 +1194,27 @@ TERIM_KIRMIZI = [
     ("aria-label='Lesson 12'", "<a aria-label='Lesson 12' href='#'>x</a>"),
     ("meta content=\"… dersten …\"", '<meta name="description" content="Her adımı bir dersten.">'),
     ("JSON-LD'de 'Professor'", '<script type="application/ld+json">{"name":"Professor rule"}</script>'),
+    # #45 robot denetimi 1. tur (23 Eyl 07:09): kayıt adı baloncuğa ve aria-label'a basılıyor, kapı adları taramıyordu.
+    ("RC_KIMLIK kayıt adında 'Lesson' (baloncuk + aria-label)",
+     '<script>window.RC_KIMLIK = {"rJ8kjd5C": "Live Beginner Lesson #15: Get Them To Take Action Now · Strategic Marketing"};\n'
+     'window.RC_SOZ = {"rJ8kjd5C": "You want your CTA to be clear."};</script>'),
+    ("RC_KIMLIK kayıt adında 'Ders' (ikinci sözlük, /robots biçimi)",
+     '<script>window.RC_KIMLIK = {"X6bW5BcZ": "Teklif"};</script><script>window.RC_KIMLIK = {"B7qro138": "Ders 4 · AI Automation"};</script>'),
+    ("okunamayan RC_KIMLIK sözlüğü (taranamayan = geçmez)", '<script>window.RC_KIMLIK = {bozuk: 1};</script>'),
+    ("betikte setAttribute('aria-label','Lesson 3')", "<script>el.setAttribute('aria-label','Lesson 3');</script>"),
+    ("fiil listesinde olmayan 'derse' (isim, yönelme hâli)", "<p>Bu derse göre fiyat yükselir.</p>"),
 ]
 TERIM_YESIL = [
     ("taban (sınıf · kimlik · JSON anahtarı · işlev adı · yorum)", ""),
     ("href içinde ders", '<a href="/ders-arsivi">arşiv</a>'),
     ("onclick içinde ders()", '<button onclick="ders(1)">aç</button>'),
     ("data-k kaynak izi", '<code class="k" data-k="X6bW5BcZ">X6bW5BcZ</code>'),
+    # Alıntı muafiyeti: RC_SOZ değeri kaynağın birebir cümlesi. Ad değil, taranmaz.
+    ("RC_SOZ alıntısında 'lesson' (birebir kaynak cümlesi)",
+     '<script>window.RC_KIMLIK = {"X6bW5BcZ": "15 Second Offer Test · Offer Blueprint · AI Automation"};\n'
+     'window.RC_SOZ = {"X6bW5BcZ": "Every lesson ends with one test."};</script>'),
+    ("TERIM_FIIL: Lead \"unsubscribe\" derse derhal (demek)", '<p>Lead "unsubscribe" derse derhal listeye girer.</p>'),
+    ("RC_KIMLIK okunur: var M=window.RC_KIMLIK||{} ataması değil", "<script>var M=window.RC_KIMLIK||{};</script>"),
 ]
 def terim_sina(sayfalar=()):
     kalan = 0
