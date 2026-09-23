@@ -529,12 +529,11 @@ def ust(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">
 # oku" idi. Koşul okunmuyordu (her çipin metni zaten sayfada; /robots'ta 198 çipin 102'sinde ikinci dokunuş bir şey açmıyor)
 # ve "kaynak izini oku" lejantla çelişiyordu (lejant: küçük kod = kaynak izi, yani ekranda duranı okut). Koşul artık okurun
 # GÖRDÜĞÜ şey: kimlikler3.js ipucu satırını yalnız cümlesi olan izde basar; cümle ipucuyu birebir anar ve ikinci dokunuşun NE
-# açtığını söyler. Ders: rJ8kjd5C "You want your CTA to be clear. You want it to make sense." İpucu metni ipucu.py'den.
+# açtığını söyler. Ders: rJ8kjd5C "You want your CTA to be clear. You want it to make sense." İpucu ve cümle ipucu.py'den.
 import ipucu as _ipucu
 LEJANT_TR = "Cümlelerin yanındaki küçük kod o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği."
 LEJANT_EN = "The small code beside a sentence is its Source Trail: the ID of the written rule behind it."
-IZ_NASIL_TR = "Üstüne gel ya da dokun, kaydın adını gör. Balonda “%s” çıkarsa bir daha dokun, kaynağın kendi cümlesi açılır." % _ipucu.IPUCU_TR
-IZ_NASIL_EN = "Hover or tap to see the record's name. If the bubble shows “%s”, tap again and the source's own sentence opens." % _ipucu.IPUCU_EN
+IZ_NASIL_TR, IZ_NASIL_EN = _ipucu.IZ_NASIL_TR, _ipucu.IZ_NASIL_EN     # cümle ipucu.py'de (kapının 4. kuralı birebir arar)
 def legend(m): return '<p class="aciklama">'+m.s(LEJANT_TR+" "+IZ_NASIL_TR,LEJANT_EN+" "+IZ_NASIL_EN)+" "+k("SJ9l98kf")+"</p>"
 def canli_alan(m,ph_is,ph_sehir,metin_tr,metin_en,buton_tr,buton_en,kaynaklar):
     p1=m.ph(ph_is[0],ph_is[1]); p2=m.ph(ph_sehir[0],ph_sehir[1])
@@ -961,7 +960,7 @@ def terim_metni(doc):
 # harfine yazımı artık duruyor; 1. turda kaçıyorlardı. Geçmezse IzDurdu: sayfa BASILMAZ.
 IPUCU_TR, IPUCU_EN, ESKI_IPUCU = _ipucu.IPUCU_TR, _ipucu.IPUCU_EN, _ipucu.ESKI_IPUCU
 def ipucu_kapisi(doc, ad="sayfa"):
-    s = _ipucu.sorunlar(doc)
+    s = _ipucu.sorunlar(doc, ek_css=_ipucu.bagli_css(doc, _ipucu.KOK))      # katı: karşıtlığı ölçülemeyen ipucu da durur
     if s:
         raise IzDurdu("%s: %s. Yeni: '%s' · '%s'. BASILMADI" % (ad, " · ".join(s), IPUCU_TR, IPUCU_EN))
     return 0

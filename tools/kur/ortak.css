@@ -45,7 +45,8 @@ p{margin:0}
 .k.acik .k-balon{display:block;animation:k-gir .18s ease-out}
 .k .k-balon.alt{bottom:auto;top:calc(100% + 8px)}
 .k .k-balon b{display:block;font-weight:600}
-.k .k-balon u{display:block;margin-top:6px;text-decoration:none;opacity:.6;font-size:11.5px}
+/* ipucu satırı: opaklık .72 → koyu temada 6,58:1 · açık temada 8,60:1 (.6 koyu temada 4,43:1 idi; 01M0TQHGA891R175Y8RMWC1Q5B "needs 4.5:1"; kapı: ipucu.py kural 5) */
+.k .k-balon u{display:block;margin-top:6px;text-decoration:none;opacity:.72;font-size:11.5px}
 .k .k-balon i{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18);font-style:italic;font-size:14.5px;line-height:1.45}
 .k .k-balon i::before{content:"";display:inline-block;width:8px;height:10px;margin-right:6px;background:var(--vurgu);clip-path:polygon(0 0,0 100%,100% 100%);vertical-align:-1px}
 @keyframes k-gir{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}

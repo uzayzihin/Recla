@@ -96,6 +96,8 @@ CERCEVE_CSS = """
 # Ders hükmü: oriy7qVC — post-truth dünyada kanıtın kendisi şüpheli, "everything else has to be perfect";
 # XJUqWH34 — kanıt en iyisi, vekil kabul edilebilir, yalan asla. Hukuk metinlerine çip KONMAZ
 # (KVKK/Koşullar/Gizlilik pazarlama nesnesi değil); kimlik sayfası kanıtın yeri.
+# İpucu satırı opaklığı .72 (PR #47 2. tur, öz-denetim 20260923-103148 bulgu 1): .6 koyu temada --ink/--bg ile 4,43:1 idi,
+# .72 → 6,58:1 (açık 8,60:1). Ders 01M0TQHGA891R175Y8RMWC1Q5B "needs 4.5:1". Kapı: ipucu.py kural 5 (legal.css jetonlarıyla).
 CIP_CSS = """
 .k{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.02em;color:var(--muted);background:var(--hairline-2);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
 .k:hover,.k:focus,.k.acik{color:var(--ink);background:var(--hairline);outline:none}
@@ -104,7 +106,7 @@ CIP_CSS = """
 .k.acik .k-balon{display:block}
 .k .k-balon.alt{bottom:auto;top:calc(100% + 8px)}
 .k .k-balon b{display:block;font-weight:600}
-.k .k-balon u{display:block;margin-top:6px;text-decoration:none;opacity:.6;font-size:11.5px}
+.k .k-balon u{display:block;margin-top:6px;text-decoration:none;opacity:.72;font-size:11.5px}
 .k .k-balon i{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18);font-style:italic;font-size:14.5px;line-height:1.45}
 .rc-iz{margin-top:26px;padding:16px 18px;background:var(--gold-soft);border-radius:18px}
 .rc-iz p{font-size:15px;line-height:1.6}
@@ -139,6 +141,12 @@ def iz_ekle(dosya="hakkimizda.html"):
                           lambda _: "<script>\n" + kim + "\n</script>", yeni, count=1, flags=re.S)
         if n != 1:
             raise SystemExit("kur_cerceve: %s içinde gömülü baloncuk betiği bulunamadı. BASILMADI" % dosya)
+        # Gömülü çip stili de tazelenir (PR #47 2. tur): ipucu satırının opaklığı CIP_CSS'te .6 → .72 oldu, sayfa ilk basımdaki
+        # stili taşıyordu ve ipucu kapısı (karşıtlık kuralı) basımı durdurdu. Stil "\n.k{font-family:ui-monospace" önekinden tanınır.
+        yeni, n = re.subn(r"<style>\n\.k\{font-family:ui-monospace.*?</style>", lambda _: "<style>" + CIP_CSS + "</style>",
+                          yeni, count=1, flags=re.S)
+        if n != 1:
+            raise SystemExit("kur_cerceve: %s içinde gömülü çip stili bulunamadı. BASILMADI" % dosya)
         if yeni == s: return "zaten var, sayı ve betik güncel (%d)" % __import__("kur_ortak").OLCUM["kart"]
         p.write_text(yeni, encoding="utf-8"); return "bölüm ve betik tazelendi"
     s = s.replace("</head>", "<style>"+CIP_CSS+"</style>\n</head>", 1)

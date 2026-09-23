@@ -15,6 +15,12 @@ Kurallar (bir sayfa ya da betik için):
   2. Yeni ipucu harfi harfine: katlanınca yeni ipucuya eşit olan her geçiş birebir yazımla da eşit ("Tap again:
      source trail" durur; şefin yazımı "Source Trail").
   3. Baloncuk betiği (className "k-balon") taşıyan her betikte iki dilin yeni ipucu da birebir, yorum dışında bulunur.
+  4. Çipli (<code class="k">) ve baloncuk betikli sayfa açıklama cümlesini (IZ_NASIL_TR) birebir taşır; dil düğmesi
+     (data-dil="en") olan sayfa EN'sini de (IZ_NASIL_EN). İpucu anlamını bu cümleden alır (PR #47 öz-denetimi 2. tur,
+     20260923-103148 bulgu 2-3: beş günlük sayfası ipucuyu lejantsız basıyordu, kapı bunu görmüyordu).
+  5. İpucu satırının (.k .k-balon u) karşıtlığı her temada ≥ 4,5:1: --pill zemini üstünde --pill-yazi, opaklıkla
+     harmanlanır (aynı öz-denetim bulgu 1: koyu temada .6 opaklık 4,43:1 veriyordu). Ders 01M0TQHGA891R175Y8RMWC1Q5B:
+     "needs 4.5:1".
 
 python3 tools/kur/ipucu.py [dosya…]   dosya verilmezse depodaki bütün *.html + tools/kur/kimlikler3.js
 python3 tools/kur/ipucu.py --sina     kırmızı/yeşil sınaması (kırmızı DURMALI, yeşil GEÇMELİ)
@@ -23,6 +29,13 @@ import html, pathlib, re, sys, unicodedata
 
 IPUCU_TR = "bir daha dokun: kaynak izi"
 IPUCU_EN = "tap again: Source Trail"
+# Açıklama cümlesi (kur_ortak.legend · kur_vaka · kur_log · kur_r · kur_y · kur_cerceve · prototip aynı cümleyi basar). Koşul okurun
+# GÖRDÜĞÜ ipucu satırı; ikinci dokunuşun NE açtığını söyler (öz-denetim 20260923-094632 B3). Ders rJ8kjd5C: "You want your CTA
+# to be clear. You want it to make sense."
+IZ_NASIL_TR = "Üstüne gel ya da dokun, kaydın adını gör. Balonda “%s” çıkarsa bir daha dokun, kaynağın kendi cümlesi açılır." % IPUCU_TR
+IZ_NASIL_EN = "Hover or tap to see the record's name. If the bubble shows “%s”, tap again and the source's own sentence opens." % IPUCU_EN
+KARSITLIK_ESIGI = 4.5
+KOK = pathlib.Path(__file__).resolve().parents[2]              # deponun kökü (assets/legal.css gibi bağlı stil dosyaları)
 # Kök biçimler (§3.2a: "Eski metin ('izin götürdüğü', 'profesörün', 'dersin kendi sözü') kapıyla geri gelemez").
 # Kök, tam ifadeyi de kapsar: "izin götürdüğü" → "…talimat" · "…cümle" · "…kaynağı". EN kökler TR'nin karşılığı.
 ESKI_IPUCU = (
@@ -64,8 +77,50 @@ def _betikler(doc, js):
     return [doc] if js else re.findall(r"(?is)<script\b[^>]*>(.*?)</script>", doc)
 
 
-def sorunlar(doc, js=False):
-    """Kapının bulduğu her sorun, okunur cümleyle. Boş liste = geçti."""
+def _parlaklik(h):
+    f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+
+def _karsitlik(on, zemin, opak):
+    """on rengi opak oranında zemine harmanlanır (CSS opacity), sonra WCAG karşıtlığı."""
+    k = "#" + "".join("%02X" % round(int(on[i:i + 2], 16) * opak + int(zemin[i:i + 2], 16) * (1 - opak)) for i in (1, 3, 5))
+    a, b = _parlaklik(k), _parlaklik(zemin)
+    return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+
+
+def ipucu_karsitligi(doc, ek_css=""):
+    """İpucu satırının her tema bloğundaki karşıtlığı: [karşıtlık, …]. None = sayfada ipucu kuralı yok.
+    Zemin ve yazı jetonu balonun kendi kuralından okunur (ortak.css: --pill/--pill-yazi · /hakkimizda: --ink/--bg, ikincisi
+    assets/legal.css'te; ek_css o dosyayı taşır). Bir blok ({…}) iki jetonu birlikte tanımlıyorsa o blok bir temadır."""
+    kural = re.findall(r"\.k\s+\.k-balon\s+u\s*\{([^}]*)\}", doc)
+    if not kural:
+        return None
+    opak = 1.0
+    for g in kural:                                             # basamaklı: sonraki kural öncekini ezer
+        o = re.search(r"(?:^|;)\s*opacity\s*:\s*([0-9.]+)", g)
+        if o:
+            opak = float(o.group(1))
+    zv = yv = None
+    for g in re.findall(r"\.k\s+\.k-balon\s*\{([^}]*)\}", doc):
+        z = re.search(r"background\s*:\s*var\(\s*(--[\w-]+)\s*\)", g)
+        y = re.search(r"(?:^|;)\s*color\s*:\s*var\(\s*(--[\w-]+)\s*\)", g)
+        zv, yv = (z.group(1) if z else zv), (y.group(1) if y else yv)
+    if not (zv and yv):
+        return []
+    out = []
+    for blok in re.findall(r"\{([^{}]*)\}", doc + "\n" + ek_css):
+        z = re.search(re.escape(zv) + r"\s*:\s*(#[0-9A-Fa-f]{6})\b", blok)
+        y = re.search(re.escape(yv) + r"\s*:\s*(#[0-9A-Fa-f]{6})\b", blok)
+        if z and y:
+            out.append(_karsitlik(y.group(1), z.group(1), opak))
+    return out
+
+
+def sorunlar(doc, js=False, ek_css=None):
+    """Kapının bulduğu her sorun, okunur cümleyle. Boş liste = geçti. ek_css verilirse (depo taraması: sayfanın bağladığı yerel
+    stil dosyaları) karşıtlık ölçülemeyen ipucu kuralı da durur; üretici yolunda (ek_css None) ölçülemeyen atlanır."""
     s = []
     gor = _gorunumler(doc)
     kotu = [e for e in ESKI_IPUCU if any(katla(e) in g for g in gor)]
@@ -82,6 +137,18 @@ def sorunlar(doc, js=False):
             eksik = [i for i in (IPUCU_TR, IPUCU_EN) if i not in kod]
             if eksik:
                 s.append("baloncuk betiği var, yeni ipucu yok (%s)" % " · ".join(eksik))
+    if not js and '<code class="k"' in doc and any(_BALON.search(b) for b in _betikler(doc, js)):
+        lazim = [IZ_NASIL_TR] + ([IZ_NASIL_EN] if re.search(r"""data-dil\s*=\s*["']en["']""", doc) else [])
+        eksik = [x for x in lazim if x not in cozuk]
+        if eksik:
+            s.append("çipli sayfada açıklama cümlesi yok, ipucu anlamsız kalır (%s)" % " · ".join(x[:48] + "…" for x in eksik))
+    k = ipucu_karsitligi(doc, ek_css or "")
+    if k is not None:
+        if not k and ek_css is not None:
+            s.append("ipucu satırının karşıtlığı ölçülemedi (balonun renk jetonları sayfada ve bağlı stil dosyasında yok)")
+        dusuk = [round(c, 2) for c in k if c < KARSITLIK_ESIGI]
+        if dusuk:
+            s.append("ipucu satırı karşıtlığı %s:1'in altında: %s (tema blokları: %s)" % (KARSITLIK_ESIGI, dusuk, [round(c, 2) for c in k]))
     return s
 
 
@@ -104,7 +171,11 @@ def depo_dosyalari(kok):
 def _balon(en, tr, yorum=""):
     return ('<script>%swindow.RC_SOZ={};(function(){var b=document.createElement("span"); b.className="k-balon"; '
             'b.innerHTML="<u>"+(document.documentElement.lang==="en"?"%s":"%s")+"</u>";})();</script>' % (yorum, en, tr))
+_NASIL = "<p>%s</p><p>%s</p>" % (IZ_NASIL_TR, IZ_NASIL_EN)
+_CSS = ("<style>:root{--pill:#1C1B18;--pill-yazi:#F6F4EF}@media (prefers-color-scheme: dark){:root{--pill:#F6F4EF;--pill-yazi:#1B1A17}}"
+        ".k .k-balon{background:var(--pill);color:var(--pill-yazi)}.k .k-balon u{display:block;opacity:%s;font-size:11.5px}</style>")
 _TAMAM = _balon(IPUCU_EN, IPUCU_TR)
+_CIPLI = _CSS % ".72" + '<button data-dil="en">EN</button><p>x <code class="k">SJ9l98kf</code></p>' + _NASIL + _TAMAM
 KIRMIZI = [
     # PR #47 1. tur kırmızıları (kur_ortak'ta da duruyor)
     ("K1 EN eski ipucu", '<script>var x="tap again for the rule the trail leads to";</script>'),
@@ -128,6 +199,15 @@ KIRMIZI = [
     ("Y4 yeni ipucu yalnız açıklama cümlesinde, baloncukta yok",
      "<p>Balonda “%s” çıkarsa…</p><p>“%s”</p>" % (IPUCU_TR, IPUCU_EN) + _balon("", "")),
     ("Y5 baloncuk betiği var, EN yeni ipucu yok", _balon("tap again", IPUCU_TR)),
+    # 2. tur öz-denetimi (20260923-103148): lejantsız çipli sayfa · koyu temada 4,43:1
+    ("L1 çipli sayfa, açıklama cümlesi yok (günlük sayfaları 2. tur öncesi)", _CIPLI.replace(_NASIL, "")),
+    ("L2 dil düğmeli çipli sayfa, EN açıklama yok", _CIPLI.replace("<p>%s</p>" % IZ_NASIL_EN, "")),
+    ("L3 açıklama cümlesi eski biçim ('Metni sayfada olan izde')",
+     _CIPLI.replace(IZ_NASIL_TR, "Üstüne gel ya da dokun, kaydın adını gör. Metni sayfada olan izde bir daha dokun.")),
+    ("C1 ipucu satırı opaklık .6 (koyu tema 4,43:1)", _CIPLI.replace(".k .k-balon u{display:block;opacity:.72", ".k .k-balon u{display:block;opacity:.6")),
+    ("C2 sonraki kural opaklığı .5'e ezer", _CIPLI + "<style>.k .k-balon u{opacity:.5}</style>"),
+    ("C3 balon jetonu tanımsız (karşıtlık ölçülemez)",
+     "<style>.k .k-balon{background:var(--yok);color:var(--yok2)}.k .k-balon u{opacity:.72}</style>" + _TAMAM),
 ]
 YESIL = [
     ("baloncuk betiği + iki dilin yeni ipucu", _TAMAM),
@@ -135,27 +215,42 @@ YESIL = [
     ("'izin' tek başına (izin dosyası)", "<p>Adlı sürüm yalnız izin dosyasıyla basılır.</p>"),
     ("'own words' ipucu dışı ('in its own words')", "<p>The source, in its own words.</p>"),
     ("baloncuksuz sayfa (ipucu şartı yok)", "<p>Kaynak izi</p>"),
+    ("çipli + açıklama TR/EN + opaklık .72 (koyu 6,58:1 · açık 8,60:1)", _CIPLI),
+    ("dil düğmesiz (yalnız TR) çipli sayfa: EN açıklama şartı yok", _CIPLI.replace('<button data-dil="en">EN</button>', "").replace("<p>%s</p>" % IZ_NASIL_EN, "")),
+    ("baloncuk betiği var, çip yok (p/kirlangic-nakliyat): açıklama şartı yok", _TAMAM),
 ]
 
 
 def sina():
     kalan = 0
     for ad, doc in KIRMIZI:
-        s = sorunlar(doc)
+        s = sorunlar(doc, ek_css="")
         print(("DURDU  (kırmızı) %s: %s" % (ad, s[0][:110])) if s else ("KAÇTI  (kırmızı) %s" % ad))
         kalan += not s
     for ad, doc in YESIL:
-        s = sorunlar(doc)
+        s = sorunlar(doc, ek_css="")
         print(("DURDU  (yeşil, yanlış alarm) %s: %s" % (ad, s[0][:110])) if s else ("GEÇTİ  (yeşil)   %s" % ad))
         kalan += bool(s)
     print("kırmızı %d · yeşil %d · kalan %d" % (len(KIRMIZI), len(YESIL), kalan))
     return kalan
 
 
-def tara(yollar):
+def bagli_css(doc, kok):
+    """Sayfanın bağladığı yerel stil dosyaları (/assets/legal.css gibi), birleşik metin."""
+    out = []
+    for h in re.findall(r"""<link[^>]*rel=["']stylesheet["'][^>]*href=["'](/[^"'?#]+\.css)""", doc):
+        f = kok / h.lstrip("/")
+        if f.is_file():
+            out.append(f.read_text(encoding="utf-8"))
+    return "\n".join(out)
+
+
+def tara(yollar, kok=None):
+    kok = kok or KOK
     kalan = 0
     for p in yollar:
-        s = sorunlar(pathlib.Path(p).read_text(encoding="utf-8"), js=str(p).endswith(".js"))
+        doc = pathlib.Path(p).read_text(encoding="utf-8")
+        s = sorunlar(doc, js=str(p).endswith(".js"), ek_css=bagli_css(doc, kok))
         if s:
             kalan += 1
             print("DURDU  %s: %s" % (p, " · ".join(s)))
@@ -167,5 +262,4 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if "--sina" in a:
         sys.exit(1 if sina() else 0)
-    kok = pathlib.Path(__file__).resolve().parents[2]
-    sys.exit(1 if tara([pathlib.Path(x) for x in a] or depo_dosyalari(kok)) else 0)
+    sys.exit(1 if tara([pathlib.Path(x) for x in a] or depo_dosyalari(KOK)) else 0)

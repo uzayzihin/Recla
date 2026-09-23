@@ -655,7 +655,11 @@ def sayfa(ad, v):
              '<div class="log-sayi">' + sayi + "</div></section>"
              + _liste(m, v["satirlar"], ad)
              + '<section class="bolum log-not"><h2 class="gozetim">' + S("Bu kayıt neyi kanıtlar, neyi kanıtlamaz", "What this record proves and what it does not") + "</h2>"
-             + "".join('<p class="duz">' + S(tr, en) + " " + k(*ids) + "</p>" for tr, en, ids in notlar) + "</section>"
+             + "".join('<p class="duz">' + S(tr, en) + " " + k(*ids) + "</p>" for tr, en, ids in notlar)
+             # Kaynak izi lejantı (PR #47 2. tur, öz-denetim 20260923-103148 bulgu 2): günlüklerin çipleri de "bir daha dokun:
+             # kaynak izi" basar, ipucu anlamını lejanttan alır. /, /yatirimci, /robots'taki kanıt bağlantıları buraya varır.
+             + '<p class="duz">' + S(O.LEJANT_TR + " " + O.IZ_NASIL_TR, O.LEJANT_EN + " " + O.IZ_NASIL_EN) + " " + k("SJ9l98kf") + "</p>"
+             + "</section>"
              + '<p class="imza">Recla · hello@recla.app · <a href="/kvkk">KVKK</a> · <a href="/iletisim">'
              + S("İletişim", "Contact") + "</a><br>" + O.kunye() + "</p>")
     sayfa_dugumu = {"@type": "WebPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc,
