@@ -67,8 +67,8 @@ M = {
     "kalan": "kalan süre",
     "bitti": "Görüşme bitti. Randevu yazıldıysa onay e-postası adresine gelir; yazılmadıysa saatini kendin seçebilirsin:",
     "mikrofon": "Düğmeye basınca tarayıcın mikrofon izni ister. Görüşmenin sesi kaydedilir, yazıya dökülür ve "
-                "özetlenir; kaydı yalnız Recla dinler, ses işlemede hizmet sağlayıcı kullanılır. Görüşme bitince "
-                "mikrofon kapanır. Kişisel verilerin nasıl işlendiği:",
+                "özetlenir; kaydı Recla dinler, ses ve yazıya dökme hizmet sağlayıcılardan geçer. Görüşme bitince "
+                "mikrofon kapanır. Recla'nın genel gizlilik metni:",
     "js_yok": "Bu sayfa JavaScript ile çalışır.",
     "iz_baslik": "Robot hangi kurallarla kuruldu",
     "iz_ipucu": "Kimliğe dokununca kaynak izi açılır: kuralın kendi cümlesi.",
@@ -83,6 +83,7 @@ M = {
                   "değilsen adres çubuğundaki mikrofon simgesinden izin ver. Ya da saatini kendin seç:",
     "h_desteksiz": "Bu tarayıcı mikrofona erişemiyor. Bağlantıyı Safari ya da Chrome'da aç, ya da saatini kendin seç:",
     "h_varsayilan": "Robot şu an açılamadı. Saatini kendin seçebilirsin:",
+    "h_koptu": "Bağlantı koptu, görüşme bitti. Randevu yazıldıysa onay e-postası gelir; yazılmadıysa saatini kendin seç:",
 }
 
 # Kaynak izi: her satır bir karta bağlı; "soz" kartın içinde BİREBİR geçer (kapı sınar).
@@ -176,7 +177,7 @@ OZEL_CSS = """
 .iz{margin-top:34px;padding-top:26px;border-top:1px solid var(--cizgi)}
 .iz ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .iz li{font-size:15.5px;line-height:1.55}
-.iz li .k{margin-left:4px}
+.iz li .k{margin-left:4px;display:inline-flex;align-items:center;min-height:44px;padding-block:0;margin-block:2px}
 .iz .ipucu{font-size:14px;color:var(--soluk);margin:-4px 0 14px}
 .kayit{font-size:14px;line-height:1.5;color:var(--soluk);margin-top:22px}
 .kayit a{color:var(--murekkep);font-weight:600}
@@ -270,14 +271,17 @@ function durumYap(d, m, randevuBagi) {
 }
 function kimYap(k) { sahne.dataset.kim = k; kimMetni.textContent = k === 'robot' ? M.robot_konusuyor : M.dinliyor; }
 function sureYaz() {
-  const kalan = Math.max(0, EN_UZUN - Math.floor((Date.now() - basla) / 1000));
+  const gecen = Math.floor((Date.now() - basla) / 1000);
+  // Bekçi: süre tavanı + 20 sn geçtiyse ve bitiş haberi gelmediyse görüşme bitmiş sayılır.
+  if (gecen > EN_UZUN + 20 && durum === 'konusuyor') { if (vapi) vapi.stop(); return bitir(); }
+  const kalan = Math.max(0, EN_UZUN - gecen);
   sure.textContent = Math.floor(kalan / 60) + ':' + String(kalan % 60).padStart(2, '0');
 }
 function hataGoster(neden) {
   clearInterval(tik);
   // Her hata dalı bir çıkış verir: konuşamayan ziyaretçi saatini kendisi seçebilir (rIteXPSs: alternatif ver).
   const m = { rate_ip: [M.h_rate_ip, 1], rate_total: [M.h_rate_total, 1], mesgul: [M.h_mesgul, 1], rate: [M.h_rate, 1],
-              mikrofon: [M.h_mikrofon, 1], desteksiz: [M.h_desteksiz, 1] }[neden] || [M.h_varsayilan, 1];
+              mikrofon: [M.h_mikrofon, 1], desteksiz: [M.h_desteksiz, 1], koptu: [M.h_koptu, 1] }[neden] || [M.h_varsayilan, 1];
   durumYap('hata', m[0], !!m[1]);
 }
 function nedenOku(ev) {
@@ -313,7 +317,14 @@ async function baslat() {
   vapi.on('speech-end', () => kimYap('dinliyor'));
   vapi.on('call-end', bitir);
   vapi.on('camera-error', () => hataGoster('mikrofon'));
-  vapi.on('error', (ev) => { if (durum === 'baglaniyor' || durum === 'izin') hataGoster(nedenOku(ev)); });
+  vapi.on('error', (ev) => {
+    if (durum === 'baglaniyor' || durum === 'izin') return hataGoster(nedenOku(ev));
+    // Görüşme sırasında yalnız bağlantıyı düşüren hata sayılır (Daily 'error' ölümcüldür; ses işleme uyarıları değil).
+    // Sessiz kopma yok: ekran "sürüyor" demeye devam etmez (Zq08YOqu).
+    if (durum === 'konusuyor' && ev && (ev.type === 'daily-error' || ev.type === 'daily-call-join-error')) {
+      bitti = true; if (vapi) vapi.stop(); hataGoster('koptu');
+    }
+  });
   let c = null;
   try { c = await vapi.start('recla-teshis'); } catch (e) { c = null; }
   if (!c && durum === 'baglaniyor') hataGoster(null);
@@ -377,6 +388,8 @@ def kapilar(html):
     sonuc["'@@' yer tutucu"] = html.count("@@")
     # Her hata dalında /randevu çıkışı (öz-denetim 2. tur): bayrağı 0 olan dal sayısı 0 olmalı.
     sonuc["çıkışsız hata dalı"] = len(re.findall(r"\[M\.h_\w+, 0\]", html))
+    # Kaynak izi çipi dokunma hedefi ≥ 44 px (YctmS3iZ: "tiny touch targets (<44px)"), öz-denetim 3. tur.
+    sonuc["44 px altı kaynak izi çipi"] = 0 if re.search(r"\.iz li \.k\{[^}]*min-height:44px", html) else 1
     # Sayı tek kaynak (magician satır 4): sayfadaki "üç dakika" = n8n vapi-web akışının süre tavanı.
     # Akış JSON'u depoda; Code düğümündeki AYAR.WEB_SURE_SN okunur, elle yazılmış ikinci bir sayı yok.
     akis = DEPO / "n8n-workflows" / "vapi-web.json"

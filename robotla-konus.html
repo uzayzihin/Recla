@@ -72,7 +72,7 @@ p{margin:0}
 .iz{margin-top:34px;padding-top:26px;border-top:1px solid var(--cizgi)}
 .iz ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .iz li{font-size:15.5px;line-height:1.55}
-.iz li .k{margin-left:4px}
+.iz li .k{margin-left:4px;display:inline-flex;align-items:center;min-height:44px;padding-block:0;margin-block:2px}
 .iz .ipucu{font-size:14px;color:var(--soluk);margin:-4px 0 14px}
 .kayit{font-size:14px;line-height:1.5;color:var(--soluk);margin-top:22px}
 .kayit a{color:var(--murekkep);font-weight:600}
@@ -87,7 +87,7 @@ p{margin:0}
 <h1 id="baslik">Müşterin nereden kaçıyor, robot sorar.</h1>
 <p class="gorunen">Üç dakikalık bir ön teşhis: işletmeni ve müşterinin nerede koptuğunu dinler; istersen on beş dakikalık teşhis görüşmeni takvime yazar.</p>
 <p class="yz"><span class="rozetli">yapay zekâ</span><span>Karşındaki bir yapay zekâ. İlk cümlesinde bunu kendisi de söyler.</span></p>
-<p class="mikrofon">Düğmeye basınca tarayıcın mikrofon izni ister. Görüşmenin sesi kaydedilir, yazıya dökülür ve özetlenir; kaydı yalnız Recla dinler, ses işlemede hizmet sağlayıcı kullanılır. Görüşme bitince mikrofon kapanır. Kişisel verilerin nasıl işlendiği: <a href="/gizlilik">Gizlilik</a></p>
+<p class="mikrofon">Düğmeye basınca tarayıcın mikrofon izni ister. Görüşmenin sesi kaydedilir, yazıya dökülür ve özetlenir; kaydı Recla dinler, ses ve yazıya dökme hizmet sağlayıcılardan geçer. Görüşme bitince mikrofon kapanır. Recla&#x27;nın genel gizlilik metni: <a href="/gizlilik">Gizlilik</a></p>
 <div class="sahne" data-durum="hazir" data-kim="">
 <button type="button" class="pill vurgu buyuk" data-dugme>Recla&#x27;nın robotuyla konuş</button>
 <p class="durum" role="status" aria-live="polite" data-durum-metni>Görüşme en çok üç dakika sürer. Konuşamayacak bir yerdeysen saatini kendin seç: <a href="/randevu">recla.app/randevu</a></p>
@@ -102,7 +102,7 @@ p{margin:0}
 </section>
 <p class="kayit">Bu sayfayı ve robotu Recla&#x27;nın satış robotu kurdu: <a href="/robots">Robotlar</a></p>
 </main>
-<script type="application/json" id="konus-metin">{"dugme": "Recla'nın robotuyla konuş", "dugme_bitir": "Görüşmeyi bitir", "hazir": "Görüşme en çok üç dakika sürer. Konuşamayacak bir yerdeysen saatini kendin seç:", "izin": "Tarayıcı mikrofon izni istiyor. İzin verince görüşme başlar.", "baglaniyor": "Robota bağlanılıyor…", "konusuyor": "Görüşme sürüyor. Konuşmaya başlayabilirsin.", "robot_konusuyor": "Robot konuşuyor", "dinliyor": "Seni dinliyor", "kalan": "kalan süre", "bitti": "Görüşme bitti. Randevu yazıldıysa onay e-postası adresine gelir; yazılmadıysa saatini kendin seçebilirsin:", "h_rate_ip": "Bugün bu bağlantıdan iki görüşme yapıldı. Yarın yeniden dene ya da saatini kendin seç:", "h_rate_total": "Bugünkü görüşme sınırı doldu. Yarın yeniden dene ya da saatini kendin seç:", "h_mesgul": "Robot şu an başka biriyle konuşuyor. Üç dakika içinde yeniden dene ya da saatini kendin seç:", "h_rate": "Kısa sürede çok deneme oldu. Bir dakika sonra yeniden dene ya da saatini kendin seç:", "h_mikrofon": "Mikrofon izni verilmedi. Uygulama içi bir tarayıcıdaysan bağlantıyı Safari ya da Chrome'da aç; değilsen adres çubuğundaki mikrofon simgesinden izin ver. Ya da saatini kendin seç:", "h_desteksiz": "Bu tarayıcı mikrofona erişemiyor. Bağlantıyı Safari ya da Chrome'da aç, ya da saatini kendin seç:", "h_varsayilan": "Robot şu an açılamadı. Saatini kendin seçebilirsin:"}</script>
+<script type="application/json" id="konus-metin">{"dugme": "Recla'nın robotuyla konuş", "dugme_bitir": "Görüşmeyi bitir", "hazir": "Görüşme en çok üç dakika sürer. Konuşamayacak bir yerdeysen saatini kendin seç:", "izin": "Tarayıcı mikrofon izni istiyor. İzin verince görüşme başlar.", "baglaniyor": "Robota bağlanılıyor…", "konusuyor": "Görüşme sürüyor. Konuşmaya başlayabilirsin.", "robot_konusuyor": "Robot konuşuyor", "dinliyor": "Seni dinliyor", "kalan": "kalan süre", "bitti": "Görüşme bitti. Randevu yazıldıysa onay e-postası adresine gelir; yazılmadıysa saatini kendin seçebilirsin:", "h_rate_ip": "Bugün bu bağlantıdan iki görüşme yapıldı. Yarın yeniden dene ya da saatini kendin seç:", "h_rate_total": "Bugünkü görüşme sınırı doldu. Yarın yeniden dene ya da saatini kendin seç:", "h_mesgul": "Robot şu an başka biriyle konuşuyor. Üç dakika içinde yeniden dene ya da saatini kendin seç:", "h_rate": "Kısa sürede çok deneme oldu. Bir dakika sonra yeniden dene ya da saatini kendin seç:", "h_mikrofon": "Mikrofon izni verilmedi. Uygulama içi bir tarayıcıdaysan bağlantıyı Safari ya da Chrome'da aç; değilsen adres çubuğundaki mikrofon simgesinden izin ver. Ya da saatini kendin seç:", "h_desteksiz": "Bu tarayıcı mikrofona erişemiyor. Bağlantıyı Safari ya da Chrome'da aç, ya da saatini kendin seç:", "h_varsayilan": "Robot şu an açılamadı. Saatini kendin seçebilirsin:", "h_koptu": "Bağlantı koptu, görüşme bitti. Randevu yazıldıysa onay e-postası gelir; yazılmadıysa saatini kendin seç:"}</script>
 <script type="module">
 // robotla-konus · tek düğme. Vapi Web SDK'sı AYNI ORIGIN'deki uca yönlenir; SDK'ya verilen
 // "anahtar" bir yer tutucudur, sunucu onu okumaz. Asistan kimliği ve süre tavanı sunucuda sabittir.
@@ -131,14 +131,17 @@ function durumYap(d, m, randevuBagi) {
 }
 function kimYap(k) { sahne.dataset.kim = k; kimMetni.textContent = k === 'robot' ? M.robot_konusuyor : M.dinliyor; }
 function sureYaz() {
-  const kalan = Math.max(0, EN_UZUN - Math.floor((Date.now() - basla) / 1000));
+  const gecen = Math.floor((Date.now() - basla) / 1000);
+  // Bekçi: süre tavanı + 20 sn geçtiyse ve bitiş haberi gelmediyse görüşme bitmiş sayılır.
+  if (gecen > EN_UZUN + 20 && durum === 'konusuyor') { if (vapi) vapi.stop(); return bitir(); }
+  const kalan = Math.max(0, EN_UZUN - gecen);
   sure.textContent = Math.floor(kalan / 60) + ':' + String(kalan % 60).padStart(2, '0');
 }
 function hataGoster(neden) {
   clearInterval(tik);
   // Her hata dalı bir çıkış verir: konuşamayan ziyaretçi saatini kendisi seçebilir (rIteXPSs: alternatif ver).
   const m = { rate_ip: [M.h_rate_ip, 1], rate_total: [M.h_rate_total, 1], mesgul: [M.h_mesgul, 1], rate: [M.h_rate, 1],
-              mikrofon: [M.h_mikrofon, 1], desteksiz: [M.h_desteksiz, 1] }[neden] || [M.h_varsayilan, 1];
+              mikrofon: [M.h_mikrofon, 1], desteksiz: [M.h_desteksiz, 1], koptu: [M.h_koptu, 1] }[neden] || [M.h_varsayilan, 1];
   durumYap('hata', m[0], !!m[1]);
 }
 function nedenOku(ev) {
@@ -174,7 +177,14 @@ async function baslat() {
   vapi.on('speech-end', () => kimYap('dinliyor'));
   vapi.on('call-end', bitir);
   vapi.on('camera-error', () => hataGoster('mikrofon'));
-  vapi.on('error', (ev) => { if (durum === 'baglaniyor' || durum === 'izin') hataGoster(nedenOku(ev)); });
+  vapi.on('error', (ev) => {
+    if (durum === 'baglaniyor' || durum === 'izin') return hataGoster(nedenOku(ev));
+    // Görüşme sırasında yalnız bağlantıyı düşüren hata sayılır (Daily 'error' ölümcüldür; ses işleme uyarıları değil).
+    // Sessiz kopma yok: ekran "sürüyor" demeye devam etmez (Zq08YOqu).
+    if (durum === 'konusuyor' && ev && (ev.type === 'daily-error' || ev.type === 'daily-call-join-error')) {
+      bitti = true; if (vapi) vapi.stop(); hataGoster('koptu');
+    }
+  });
   let c = null;
   try { c = await vapi.start('recla-teshis'); } catch (e) { c = null; }
   if (!c && durum === 'baglaniyor') hataGoster(null);
