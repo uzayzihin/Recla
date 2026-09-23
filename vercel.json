@@ -5,12 +5,13 @@
   "redirects": [
     { "source": "/teshis", "destination": "/", "permanent": true },
     { "source": "/teshis/", "destination": "/", "permanent": true },
-    { "source": "/satin-al", "destination": "/#teshis-formu", "permanent": false }
+    { "source": "/satin-al", "destination": "/#teshis-formu", "permanent": false },
+    { "source": "/ret.html/:token", "destination": "/ret/:token", "permanent": true }
   ],
   "rewrites": [
     { "source": "/randevu", "destination": "/randevu.html" },
     { "source": "/ret", "destination": "/ret.html" },
-    { "source": "/ret/:token", "destination": "/ret.html" },
+    { "source": "/ret/:token", "destination": "/ret" },
     { "source": "/p/:slug", "destination": "/p/:slug/index.html" },
     { "source": "/robots/:ad/log", "destination": "/robots/:ad/log/index.html" },
     { "source": "/vaka/:slug", "destination": "/vaka/:slug/index.html" },
