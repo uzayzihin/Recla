@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="tr" data-varsayilan="mekanizma-adi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>İki kart, bir seçim · Recla</title><meta name="description" content="İki kart, bir seçim: şu an birini seçmek zorunda olsanız hangisini seçerdiniz? Ad, telefon ya da e-posta istenmez."><meta property="og:type" content="website"><meta property="og:url" content="https://recla.app/insider-test"><meta property="og:site_name" content="Recla"><meta property="og:title" content="İki kart, bir seçim · Recla"><meta property="og:description" content="İki kart, bir seçim: şu an birini seçmek zorunda olsanız hangisini seçerdiniz? Ad, telefon ya da e-posta istenmez."><meta property="og:image" content="https://recla.app/insider-test-og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="İki kart, bir seçim. Şu an birini seçmek zorunda olsanız hangisini seçerdiniz?"><meta property="og:locale" content="tr_TR"><meta property="og:locale:alternate" content="en_US"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)"><link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://recla.app/#kurum","name":"Recla","url":"https://recla.app/","logo":"https://recla.app/icon.svg"},{"@type":"WebSite","@id":"https://recla.app/#site","url":"https://recla.app/","name":"Recla","publisher":{"@id":"https://recla.app/#kurum"}},{"@type":"WebPage","@id":"https://recla.app/insider-test#sayfa","url":"https://recla.app/insider-test","name":"İki kart, bir seçim · Recla","description":"İki kart, bir seçim: şu an birini seçmek zorunda olsanız hangisini seçerdiniz? Ad, telefon ya da e-posta istenmez.","inLanguage":["tr","en"],"isPartOf":{"@id":"https://recla.app/#site"},"publisher":{"@id":"https://recla.app/#kurum"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://recla.app/insider-test-og.png","width":1200,"height":630}}]}</script>
+<!-- ÜRETİLDİ: python3 tools/kur/kur_insider.py · kaynak tools/kur/insider/*.json · elle düzenleme bir sonraki basımda kaybolur -->
+<style>
+:root{color-scheme:light dark}html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+.gizli-metin{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:root{
+  --zemin:#F6F4EF; --kart:#FCFBF8; --cip:#EFEDE7; --cip2:#ECEAE3; --murekkep:#1E1D1A; --soluk:#5B564F; --cizgi:rgba(30,29,26,.10);
+  --vurgu:#C85A3A; --vurgu-metin:#A03F24; --vurgu-acik:#F3DCD3; --iyi:#1F7A3A; --pill:#1C1B18; --pill-yazi:#F6F4EF;
+  --golge:0 2px 14px rgba(0,0,0,.07); --golge-buyuk:0 6px 20px rgba(0,0,0,.14);
+  --serif:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --zemin:#1B1A17; --kart:#232220; --cip:#2E2C28; --cip2:#33312C; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.12);
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --iyi:#6FC48A; --pill:#F6F4EF; --pill-yazi:#1B1A17;
+  --golge:0 2px 14px rgba(0,0,0,.35); --golge-buyuk:0 6px 20px rgba(0,0,0,.5);
+}}
+:root[data-theme="dark"]{
+  --zemin:#1B1A17; --kart:#232220; --cip:#2E2C28; --cip2:#33312C; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.12);
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --iyi:#6FC48A; --pill:#F6F4EF; --pill-yazi:#1B1A17;
+  --golge:0 2px 14px rgba(0,0,0,.35); --golge-buyuk:0 6px 20px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--zemin);color:var(--murekkep);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.sayfa{max-width:680px;margin:0 auto;padding-inline:20px;padding-block:28px 140px}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,6.6vw,40px);line-height:1.12}
+h2{font-size:clamp(22px,5vw,27px);line-height:1.25}
+p{margin:0}
+.ust{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+.ust svg{width:22px;height:32px;flex:none}
+.ust .marka{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:-.02em}
+.ust .alt{font-size:14px;color:var(--soluk)}
+.gozetim{display:block;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin-bottom:12px}
+.gorunen{font-family:var(--serif);font-size:clamp(18px,4.4vw,21px);line-height:1.45;font-weight:500;letter-spacing:-.01em}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--soluk);background:var(--cip);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
+.rozetli{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--vurgu-metin);background:var(--vurgu-acik);border-radius:6px;padding:2px 6px;vertical-align:middle}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--pill);color:var(--pill-yazi);border:0;border-radius:99px;padding:15px 24px;font:600 16px/1 var(--sans);cursor:pointer;box-shadow:var(--golge-buyuk);text-decoration:none;min-height:48px}
+.pill:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+.dil{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:20;display:flex;background:var(--kart);border-radius:99px;border:1px solid var(--cizgi);padding:2px;transition:box-shadow .18s}
+.dil:hover,.dil:focus-within{box-shadow:var(--golge)}
+.dil button{border:0;background:transparent;color:var(--soluk);font:600 12px/1 var(--sans);padding:8px 13px;border-radius:99px;cursor:pointer;min-height:44px;min-width:44px}
+.dil button[aria-pressed="true"]{background:var(--pill);color:var(--pill-yazi)}
+.dil button:focus-visible{outline:2px solid var(--vurgu)}
+/* insider-test · sayfaya özel. Renk ve yazı ortak.css değişkenlerinden; yeni renk 0. */
+.sayfa.insider{max-width:880px;padding-block:28px 64px}
+.giris,.rol,.kazma,.son,.bos{max-width:640px}
+.giris h1{margin:0 0 12px}
+.giris .rozetli{margin-bottom:12px}
+.sahne-metni{margin-top:14px;font-size:17px;line-height:1.55;color:var(--soluk)}
+.yonerge{font-size:15px;font-weight:600;color:var(--soluk);margin:0 0 10px}
+.rol{margin-top:26px}
+.rol-secenek{display:flex;flex-wrap:wrap;gap:8px}
+.secme{font:600 15px/1.2 var(--sans);color:var(--murekkep);background:var(--kart);border:1px solid var(--cizgi);border-radius:99px;padding:12px 18px;min-height:48px;cursor:pointer;box-shadow:var(--golge)}
+.secme:hover{border-color:var(--murekkep)}
+.secme:focus-visible,.cip:focus-visible,.k-dugme:focus-visible,.kazma textarea:focus-visible,.son a:focus-visible,.imza a:focus-visible,.kvkk a:focus-visible,.talimat .pill:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+.secme[aria-pressed="true"]{background:var(--pill);color:var(--pill-yazi);border-color:var(--pill);opacity:1}
+.secme:disabled{cursor:default}
+.rol.secildi .secme[aria-pressed="false"]{display:none}
+.sahne{margin-top:26px}
+.sahne h2{margin:0 0 6px;max-width:640px}
+.fark{margin:0;max-width:640px;font-size:15px;line-height:1.5;color:var(--soluk)}
+.ikili{display:grid;gap:14px;margin-top:16px}
+@media (min-width:700px){.ikili{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
+.kartcik{perspective:1400px;min-width:0}
+.kartcik .ic{display:grid;height:100%;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.32,.72,.33,1)}
+.kartcik[data-yuva="1"] .ic{transition-delay:.12s}
+.kartcik .yuz{grid-area:1/1;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:22px;background:var(--kart);box-shadow:var(--golge);padding:22px;min-width:0}
+.kartcik .on{transform:rotateY(180deg);display:flex;flex-direction:column;gap:14px}
+.kartcik.acik .ic{transform:rotateY(180deg)}
+.kartcik .arka{display:grid;place-items:center;min-height:230px;border:1px solid var(--cizgi);background-color:var(--kart);background-image:repeating-linear-gradient(135deg,var(--cip) 0 1px,transparent 1px 14px)}
+.kartcik .arka svg{width:34px;height:48px;opacity:.9}
+@media (prefers-reduced-motion:reduce){.kartcik .ic,.kartcik[data-yuva="1"] .ic{transition:none}}
+.on .govde{font-family:var(--serif);font-size:clamp(19px,4.8vw,21px);line-height:1.42;font-weight:600;letter-spacing:-.01em}
+.on .cip{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:8px 14px;border-radius:12px;border:1px solid var(--cizgi);background:var(--cip);color:var(--murekkep);font:600 15px/1.2 var(--sans);cursor:pointer;text-align:left}
+.on .cip code{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--soluk)}
+.on .cip .ayrac{color:var(--soluk);font-weight:400}
+.on .alt{font-size:15px;line-height:1.5;color:var(--soluk)}
+.on .sec{margin-top:auto;width:100%}
+.on .sec[aria-busy="true"]{cursor:progress;opacity:.8}
+.on .isaret{display:none;align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--vurgu-metin);background:var(--vurgu-acik);border-radius:6px;padding:3px 8px}
+.kartcik.secildi .on{box-shadow:0 0 0 2px var(--vurgu),var(--golge-buyuk)}
+.kartcik.secildi .on .isaret{display:inline-block}
+/* Seçilmeyen kart geri çekilir ama metin karşıtlığı düşmez (axe color-contrast, 23 Eyl 03:5x ölçüldü): saydamlık yok. */
+.kartcik.secilmedi .on{box-shadow:none;background:transparent;outline:1px solid var(--cizgi);outline-offset:-1px}
+/* Talimat bir diyalogda açılır: arka plan iki kart için AYNI ölçüde kararır ve seçilemez; kapanınca sayfa
+   yerinden oynamaz (2. tur: şerit alttaki kartı öne çıkarıyor, kapat düğmesi dil anahtarının altına giriyordu). */
+/* Kutunun kendisi diyalog: gölge diyaloğun taşma kırpmasına takılmaz (iç kutuya verilince köşelerde kesik görünüyordu). */
+.talimat{border:1px solid var(--cizgi);padding:0;margin:auto;background:var(--kart);color:var(--murekkep);border-radius:22px;box-shadow:var(--golge-buyuk);width:calc(100% - 32px);max-width:520px}
+.talimat::backdrop{background:rgba(20,19,17,.55)}
+.talimat-kutu{display:grid;gap:10px;padding:20px 20px 16px}
+.talimat .gozetim{margin:0}
+.talimat .gozetim code{font-family:var(--mono);letter-spacing:0;text-transform:none}
+.talimat [data-talimat-metin]{margin:0;font-size:16px;line-height:1.55}
+.talimat .pill{justify-self:end;padding:12px 22px}
+.durum{min-height:1.5em;font-size:15.5px;font-weight:600;color:var(--vurgu-metin)}
+.sahne .durum{margin-top:12px}
+.kvkk{font-size:13.5px;line-height:1.5;color:var(--soluk);max-width:640px}
+.bal{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.kazma{margin-top:30px;display:grid;gap:8px;outline:none}
+.kazma .onay{margin:0;font-size:15px;font-weight:600;color:var(--iyi)}
+.kazma label{font-family:var(--serif);font-size:clamp(22px,5vw,27px);line-height:1.25;font-weight:700;letter-spacing:-.02em;color:var(--murekkep)}
+.kazma textarea{width:100%;font:16px/1.5 var(--sans);padding:14px 16px;border-radius:16px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);resize:vertical;min-height:88px}
+.kazma textarea::placeholder{color:var(--soluk);opacity:1}
+.kazma .ipucu{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:14px;color:var(--soluk)}
+.kazma .ipucu span:last-child{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kazma .pill{margin-top:6px;width:100%}
+.kazma .pill[aria-busy="true"]{cursor:progress;opacity:.8}
+.son{margin-top:30px;outline:none}
+.son h2{margin-bottom:8px}
+.iz{margin-top:18px;background:var(--kart);border-radius:22px;padding:18px 18px 8px;box-shadow:var(--golge)}
+.iz .gozetim{margin-bottom:4px}
+.iz .ipucu-iz{font-size:14px;color:var(--soluk);margin-bottom:6px}
+.iz ul{list-style:none;margin:0;padding:0}
+.iz li{display:grid;gap:2px;padding:12px 0;border-top:1px solid var(--cizgi);font-size:15.5px;line-height:1.5}
+.iz li:first-child{border-top:0}
+.k-dugme{justify-self:start;display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0;margin:0;border:0;background:transparent;color:inherit;cursor:pointer}
+.k-dugme .k{cursor:pointer;font-size:12px;padding:3px 8px}
+.k-dugme[aria-expanded="true"] .k{color:var(--murekkep);background:var(--cip2)}
+.iz .soz{font-family:var(--serif);font-style:italic;font-size:16px;line-height:1.45;border-left:3px solid var(--vurgu);padding:2px 0 2px 12px;margin-bottom:6px}
+.iz li .rozetli{justify-self:start;margin-top:4px}
+.son .kayit{margin-top:14px;font-size:15px;color:var(--soluk);display:flex;flex-wrap:wrap;align-items:center;column-gap:14px}
+.bos{margin-top:26px}
+.bos p{margin-top:8px}
+.imza{margin-top:48px;padding-top:6px;border-top:1px solid var(--cizgi);font-size:14px;color:var(--soluk)}
+.imza a,.son a{color:var(--murekkep);display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
+.kvkk a{color:var(--murekkep);display:inline-block;padding:12px 4px;margin:-12px 0}
+.sahne,.kazma,.son{scroll-margin-top:72px}
+/* Dil anahtarı landing'deki yerinde (sağ üst) açılır; içerik sütunu (880) ile anahtarın yan yana sığmadığı genişlikte
+   sayfayla birlikte kayar. Sabit kalınca elle kaydırmada soru başlığını ve kart satırlarını örtüyordu (öz-denetim 8. tur
+   D8-2, 375'te iki ekranda ölçüldü). 1120 px ve üstünde landing'deki gibi sabit. */
+@media (max-width:1119px){.dil{position:absolute}}
+@media (prefers-reduced-motion:no-preference){
+  .belir{animation:belir .5s cubic-bezier(.32,.72,.33,1) both}
+  @keyframes belir{from{opacity:.001;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
+</style>
+</head><body>
+<main class="sayfa insider">
+<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>
+<header class="ust"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg><div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>
+<section class="giris"><p class="rozetli" data-sinama hidden><span data-i18n="sinama">Sınama · kurgusal kartlar</span></p><h1 data-i18n="h1">İki kart, bir seçim.</h1><p class="gorunen" data-giris data-akis>Bu iki kartı ben hazırladım, ikisinde de pürüz olduğunu düşünüyorum. Dürüst söylemeniz işime yarar, kırılmam.</p><p class="sahne-metni" data-sahne data-akis>Bir an şunu düşünün: müşteri adaylarınıza yazdığınız ilk mesajı bir hizmete inceletiyorsunuz ve size bir öneri geliyor.</p><noscript><p class="durum">Bu test JavaScript ile çalışır. This test needs JavaScript.</p></noscript></section>
+<section class="rol" data-akis><p class="yonerge" id="rol-baslik"><span data-i18n="rol_baslik">Önce tek dokunuş: hangisisiniz?</span></p><div class="rol-secenek" role="group" aria-labelledby="rol-baslik"><button type="button" class="secme" data-rol="isletme" aria-pressed="false"><span data-i18n="rol_isletme">İşletme sahibiyim</span></button><button type="button" class="secme" data-rol="kurum" aria-pressed="false"><span data-i18n="rol_kurum">Kurum yöneticisiyim</span></button><button type="button" class="secme" data-rol="diger" aria-pressed="false"><span data-i18n="rol_diger">Diğer</span></button></div></section>
+<section class="sahne" data-akis aria-labelledby="soru" hidden><h2 id="soru" data-soru></h2><p class="fark" data-fark hidden></p><div class="ikili"><div class="kartcik" data-yuva="0"><div class="ic"><div class="yuz arka"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg><span class="gizli-metin"><span data-i18n="arka">Kapalı kart</span></span></div><div class="yuz on" role="group" inert aria-hidden="true"><span class="isaret">Seçiminiz</span><p class="govde">Soğuk ilk mesajınız hemen satış istiyor. İlk mesajda tek ve küçük bir istek yapın; görüşmeyi sonraya bırakın.</p><button type="button" class="cip" aria-haspopup="dialog" aria-controls="talimat"><span>kaynak izi</span><span class="ayrac">·</span><code>O77lZXzD</code></button><p class="alt">Önerinin yanında kaynak izi durur; dokununca talimatın kendisi açılır.</p><button type="button" class="pill sec" data-i18n="sec">Bunu seçerdim</button></div></div></div><div class="kartcik" data-yuva="1"><div class="ic"><div class="yuz arka"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg><span class="gizli-metin"><span data-i18n="arka">Kapalı kart</span></span></div><div class="yuz on" role="group" inert aria-hidden="true"><span class="isaret">Seçiminiz</span><p class="govde">Soğuk ilk mesajınız hemen satış istiyor. İlk mesajda tek ve küçük bir istek yapın; görüşmeyi sonraya bırakın.</p><button type="button" class="cip" aria-haspopup="dialog" aria-controls="talimat"><span>usta talimatı</span><span class="ayrac">·</span><code>O77lZXzD</code></button><p class="alt">Önerinin yanında usta talimatı durur; dokununca talimatın kendisi açılır.</p><button type="button" class="pill sec" data-i18n="sec">Bunu seçerdim</button></div></div></div></div><p class="durum" data-secim-durum role="status" aria-live="polite"></p><input class="bal" type="text" name="web" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="kvkk"><span data-i18n="kvkk">“Bunu seçerdim”e ilk dokunuşunuz seçiminiz sayılır ve o an kaydedilir: rolünüz, seçiminiz, hangi karttaki kimliğe dokunduğunuz, seçime kadar geçen süre, kartların sırası ve bu sıranın bağlantıdan gelip gelmediği, ekran düzeni, sayfa dili, bağlantı etiketi, rastgele bir yanıt numarası, test ve saat. Sonraki iki soruya bir şey yazarsanız, düğmeye basınca aynı numarayla eklenir. Ad, telefon, e-posta ve IP adresi kayda girmez.</span> <a href="/gizlilik"><span data-i18n="gizlilik">Gizlilik</span></a></p></section>
+<dialog class="talimat" id="talimat" aria-labelledby="talimat-baslik"><div class="talimat-kutu"><p class="gozetim" id="talimat-baslik"><code data-talimat-kimlik></code> · <span data-talimat-yer></span></p><p data-talimat-metin></p><button type="button" class="pill" data-talimat-kapat data-i18n="kapat">Tamam</button></div></dialog>
+<section class="kazma" data-adim="neden" tabindex="-1" hidden><p class="onay"><span data-i18n="secim_kaydedildi">Seçiminiz kaydedildi.</span></p><label for="neden" data-i18n="neden">Neden bunu seçtiniz?</label><textarea id="neden" maxlength="200" rows="3" autocomplete="off" aria-describedby="neden-ipucu neden-sayac" data-i18n-ph="neden_ph" placeholder="Seçiminizi ne belirledi? Tek cümle yeter."></textarea><div class="ipucu"><span data-i18n="ipucu" id="neden-ipucu">İsteğe bağlı. Adınızı ya da işletmenizin adını yazmayın.</span><span id="neden-sayac" data-sayac>0/200</span></div><button type="button" class="pill" data-ilerle data-i18n="devam">Devam</button><p class="durum" data-durum role="status" aria-live="polite"></p></section>
+<section class="kazma" data-adim="baska" tabindex="-1" hidden><p class="onay"><span data-i18n="baska_onay">Kaydedildi, teşekkürler.</span></p><label for="baska" data-i18n="baska">Başka?</label><textarea id="baska" maxlength="200" rows="3" autocomplete="off" aria-describedby="baska-ipucu baska-sayac" data-i18n-ph="baska_ph" placeholder="Aklınızdan geçen başka bir şey varsa yazın."></textarea><div class="ipucu"><span data-i18n="ipucu" id="baska-ipucu">İsteğe bağlı. Adınızı ya da işletmenizin adını yazmayın.</span><span id="baska-sayac" data-sayac>0/200</span></div><button type="button" class="pill" data-ilerle data-i18n="kapat">Tamam</button><p class="durum" data-durum role="status" aria-live="polite"></p></section>
+<section class="son" tabindex="-1" hidden><h2 data-i18n="son_baslik">Seçiminiz kaydedildi. Teşekkürler.</h2><div class="iz"><p class="gozetim"><span data-i18n="iz_baslik">Bu test hangi talimatlarla kuruldu</span></p><p class="ipucu-iz"><span data-i18n="iz_ipucu">Kimliğe dokununca talimatın kendi cümlesi açılır.</span></p><ul data-iz></ul></div><p class="kayit"><span data-i18n="kayit">Bu testi ve kayıt hattını Recla&#x27;nın robotları kurdu:</span> <a href="/robots"><span data-i18n="robotlar">Robotlar</span></a><a href="/"><span data-i18n="anasayfa">Ana sayfa</span></a></p></section>
+<section class="bos" data-bos="hazir" hidden><h2 data-i18n="hazir_baslik">Bu test hazırlanıyor.</h2><p><span data-i18n="hazir_metin">Kartlar hazır olunca aynı adreste açılır.</span></p></section>
+<section class="bos" data-bos="yok" hidden><h2 data-i18n="yok_baslik">Bu adreste açık bir test yok.</h2><p><span data-i18n="yok_metin">Bağlantıyı gönderenden yenisini isteyin.</span></p></section>
+<footer class="imza"><p><a href="/gizlilik"><span data-i18n="gizlilik">Gizlilik</span></a></p></footer>
+</main>
+<script type="application/json" id="insider-testler">[{"slug":"mekanizma-adi","surum":2,"sinama":false,"hazirlaniyor":false,"giris_tr":"Bu iki kartı ben hazırladım, ikisinde de pürüz olduğunu düşünüyorum. Dürüst söylemeniz işime yarar, kırılmam.","giris_en":"I made these two cards and I think both have rough edges. Your honest answer helps me; I won't be offended.","soru_tr":"Şu an birini seçmek zorunda olsanız hangisini seçerdiniz?","soru_en":"If you had to choose one right now, which would you pick?","secenekler":[{"id":"A","metin_tr":["Soğuk ilk mesajınız hemen satış istiyor.","İlk mesajda tek ve küçük bir istek yapın;","görüşmeyi sonraya bırakın."],"metin_en":["Your cold first message asks for the sale right away.","Make one small request in the first message;","leave the meeting for later."],"cip_tr":"kaynak izi · O77lZXzD","cip_en":"Source Trail · O77lZXzD","kimlik":"O77lZXzD","alt_tr":["Önerinin yanında kaynak izi durur;","dokununca talimatın kendisi açılır."],"alt_en":["Next to the suggestion sits its Source Trail;","tap it and the rule itself opens."],"acilan_talimat_tr":"Soğuk mesajda değer, inanç ve güven eşiği tek seferde geçilmez. İsteği küçültün: ilk mesajda satışı kapatmaya çalışmayın, yalnız konuşmayı açın. Büyük satışa adım adım gidilir.","acilan_talimat_en":"A cold message can't clear the value, belief and trust thresholds in one go. Shrink the ask: don't try to close in the first message, just open the conversation. Get to the big sale step by step."},{"id":"B","metin_tr":["Soğuk ilk mesajınız hemen satış istiyor.","İlk mesajda tek ve küçük bir istek yapın;","görüşmeyi sonraya bırakın."],"metin_en":["Your cold first message asks for the sale right away.","Make one small request in the first message;","leave the meeting for later."],"cip_tr":"usta talimatı · O77lZXzD","cip_en":"Practitioner Rule · O77lZXzD","kimlik":"O77lZXzD","alt_tr":["Önerinin yanında usta talimatı durur;","dokununca talimatın kendisi açılır."],"alt_en":["Next to the suggestion sits its Practitioner Rule;","tap it and the rule itself opens."],"acilan_talimat_tr":"Soğuk mesajda değer, inanç ve güven eşiği tek seferde geçilmez. İsteği küçültün: ilk mesajda satışı kapatmaya çalışmayın, yalnız konuşmayı açın. Büyük satışa adım adım gidilir.","acilan_talimat_en":"A cold message can't clear the value, belief and trust thresholds in one go. Shrink the ask: don't try to close in the first message, just open the conversation. Get to the big sale step by step."}],"sahne_tr":"Bir an şunu düşünün: müşteri adaylarınıza yazdığınız ilk mesajı bir hizmete inceletiyorsunuz ve size bir öneri geliyor.","sahne_en":"Picture this for a moment: you've had a service review the first message you send to prospects, and a suggestion comes back.","fark_tr":"İki kart yalnız tek bir ayrıntıda ayrılıyor.","fark_en":"The two cards differ in one detail only.","iz":[{"kimlik":"fKqscbp8","tr":"Aynı önerinin iki biçimi birlikte gösterildi, hiçbiri tek başına değil; test, hazırlayanın kendi pürüzünü söylemesiyle açıldı. Talimat kıyası rakiplerle de yapar; bu testte rakip yok, iki kart da aynı elden.","en":"Two versions of the same suggestion were shown together, never one alone, and the test opened with its maker admitting the rough edges. The rule also compares against competitors; this test has none, both cards come from the same hand.","soz":"Watch their reactions. Ask why. Never show yours in isolation"},{"kimlik":"dkgzCY1z","tr":"Kartlardan önce bir sahne kuruldu: öneriyi kendi işiniz için gelmiş gibi okumanız istendi. Sözden çok davranışa da bakıldı: kartlardaki kimliğe dokunup dokunmadığınız ve dokunduysanız hangi kartta dokunduğunuz kaydedildi.","en":"A scene came before the cards: you were asked to read the suggestion as if it had come for your own business. Behavior counted as well as words: whether you tapped a card's ID, and on which card if you did, was saved.","soz":"imagine you were back in the day, YOU JUST EXPERIENCED THE BACK PAIN, and you were SCROLLING ON SOCIAL MEDIA"},{"kimlik":"uXtGZH00","tr":"Soru birebir buydu: şu an birini seçmek zorunda olsanız hangisini seçerdiniz. Talimatta bu soru kendi taslağınızla rakibinki arasında sorulur; burada aynı önerinin iki biçimi arasında soruldu.","en":"The question was exactly this: if you had to choose one right now, which would you pick. The rule asks it between your draft and a competitor's; here it was asked between two versions of the same suggestion.","soz":"If you had to choose one right now, which would you pick?"},{"kimlik":"UavVPv1V","tr":"Hazırlayanı tanıyan, olumlu konuşmaya eğilimli kişiler de bu teste çağrılır; onlardan serbest övgü değil, zorunlu seçim istenir.","en":"People who know the maker and may lean positive are invited too; they are asked for a forced choice, not open praise.","soz":"Your sister is close to the target market, but she loves you and will be overly positive."},{"kimlik":"s6p0VpDB","tr":"Seçimden sonraki ilk soru, seçimi neyin belirlediğiydi. Talimatta bu soru kişi rakibi seçtiğinde sorulur; burada her seçimden sonra soruldu.","en":"The first question after the pick was what tipped it. The rule asks it when someone picks the competitor; here it was asked after every pick.","soz":"Ask what specifically tipped the decision for them"},{"kimlik":"QEE5jQzt","tr":"İlk cevap buzdağının ucudur; bu yüzden “Neden?” sorusunun ardından bir kez daha “Başka?” diye soruldu.","en":"The first answer is the tip of the iceberg, so “Why?” was followed by one more question: “Anything else?”","soz":"They're going to give you the tip of the iceberg first."},{"kimlik":"nSXpxs1a","tr":"Bir cümle yazdıysanız kendi kelimelerinizle saklandı; e-postaya ya da telefona benzeyen kısım silinir.","en":"If you wrote a sentence, it was kept in your own words; anything that looks like an email or phone number is removed.","soz":"The draft used the right category but the wrong word."},{"kimlik":"rJ8kjd5C","tr":"Her adımda tek istek; seçim tek dokunuşla kaydedildi.","en":"One ask per step; the pick was saved with a single tap.","soz":"That's using two CTAs. That's weakening your game a lot."},{"kimlik":"dkgzCY1z","tr":"Bu ilk tur. Sonuç netleşmezse zayıf öğe yeniden yazılır ve yeni tur aynı adreste açılır; talimat bunu iki ya da üç tur öngörür.","en":"This is the first round. If the result isn't clear, the weak part is rewritten and a new round opens at this same address; the rule expects two or three rounds.","soz":"you might have to go through this process TWO OR THREE TIMES."},{"kimlik":"SJ9l98kf","tr":"Bu satırların her biri bir kimliğe ya da “türetildi” etiketine bağlı; sayfa kendi yöntemini saklamaz.","en":"Every line here is tied to an ID or a “derived” label; the page does not hide its own method.","soz":"That is not a pitch. That is a paper trail."}],"turetilen":[{"tr":"Kartlar açıklamasız gösterildi ve başkasının sonucu bu sayfada gösterilmez; seçiminiz başkasınınkinden etkilenmesin.","en":"The cards were shown without explanation and no one else's result is shown on this page, so your pick isn't swayed by anyone else's."},{"tr":"Kartların yeri kişiden kişiye değişir: gönderilen bağlantılarda sıra dönüşümlüdür, bağlantısız açılışta rastgele; sıra etkisini dengelemek için.","en":"Where each card sits changes from person to person: sent links alternate the order, a plain visit gets a random one; this balances order effects."},{"tr":"Kartların açılmasından seçime kadar geçen süre ölçüldü; tereddüdü sayıya çevirmek için.","en":"The time from the cards opening to your pick was measured, to turn hesitation into a number."}]},{"slug":"sinama","surum":2,"sinama":true,"hazirlaniyor":false,"giris_tr":"Bu bir sınama: kartlar kurgusal, sonuç hiçbir karara girmez.","giris_en":"This is a test run: the cards are fictional and the result feeds no decision.","soru_tr":"Şu an birini seçmek zorunda olsanız hangisini seçerdiniz?","soru_en":"If you had to choose one right now, which would you pick?","secenekler":[{"id":"A","metin_tr":["Sabah sekizden itibaren sıcak simit, kapıda."],"metin_en":["Hot simit at the door from eight in the morning."],"alt_tr":["Kurgusal kart; yalnız sınama için."],"alt_en":["Fictional card; for the test run only."]},{"id":"B","metin_tr":["Her sabah taze simit; ilk sıcak tepsi sekizde çıkar."],"metin_en":["Fresh simit every morning; the first hot tray comes out at eight."],"alt_tr":["Kurgusal kart; yalnız sınama için."],"alt_en":["Fictional card; for the test run only."]}],"sahne_tr":"Mahallenizdeki fırının kapısına asılacak iki kurgusal tabela düşünün.","sahne_en":"Picture two fictional signs for the door of your local bakery.","iz":[{"kimlik":"fKqscbp8","tr":"İki kart birlikte gösterildi, hiçbiri tek başına değil; test, hazırlayanın durumu söylemesiyle açıldı.","en":"Both cards were shown together, never one alone; the test opened with its maker saying what it is.","soz":"Watch their reactions. Ask why. Never show yours in isolation"},{"kimlik":"uXtGZH00","tr":"Soru birebir buydu: şu an birini seçmek zorunda olsanız hangisini seçerdiniz.","en":"The question was exactly this: if you had to choose one right now, which would you pick.","soz":"If you had to choose one right now, which would you pick?"},{"kimlik":"QEE5jQzt","tr":"İlk cevap buzdağının ucudur; bu yüzden “Neden?” sorusunun ardından bir kez daha “Başka?” diye soruldu.","en":"The first answer is the tip of the iceberg, so “Why?” was followed by one more question: “Anything else?”","soz":"They're going to give you the tip of the iceberg first."},{"kimlik":"SJ9l98kf","tr":"Bu satırların her biri bir kimliğe ya da “türetildi” etiketine bağlı; sayfa kendi yöntemini saklamaz.","en":"Every line here is tied to an ID or a “derived” label; the page does not hide its own method.","soz":"That is not a pitch. That is a paper trail."}],"turetilen":[{"tr":"Kartların yeri kişiden kişiye değişir: gönderilen bağlantılarda sıra dönüşümlüdür, bağlantısız açılışta rastgele; sıra etkisini dengelemek için.","en":"Where each card sits changes from person to person: sent links alternate the order, a plain visit gets a random one; this balances order effects."}]}]</script>
+<script type="application/json" id="insider-metin">{"title":["İki kart, bir seçim · Recla","Two cards, one pick · Recla"],"h1":["İki kart, bir seçim.","Two cards, one pick."],"sinama":["Sınama · kurgusal kartlar","Test run · fictional cards"],"rol_baslik":["Önce tek dokunuş: hangisisiniz?","One tap first: which one are you?"],"kart":["Kart","Card"],"sec":["Bunu seçerdim","I'd pick this"],"sec_tekrar":["Tekrar deneyin","Try again"],"isaret":["Seçiminiz","Your pick"],"arka":["Kapalı kart","Face-down card"],"yer_sol":["soldaki kart","left card"],"yer_sag":["sağdaki kart","right card"],"yer_ust":["üstteki kart","top card"],"yer_alt":["alttaki kart","bottom card"],"kapat":["Tamam","OK"],"kaydediliyor":["Kaydediliyor…","Saving…"],"secim_kaydedildi":["Seçiminiz kaydedildi.","Your pick is saved."],"neden":["Neden bunu seçtiniz?","Why did you pick this one?"],"neden_ph":["Seçiminizi ne belirledi? Tek cümle yeter.","What tipped it? One sentence is enough."],"baska_onay":["Kaydedildi, teşekkürler.","Saved, thank you."],"baska":["Başka?","Anything else?"],"baska_ph":["Aklınızdan geçen başka bir şey varsa yazın.","Anything else on your mind? Write it here."],"ipucu":["İsteğe bağlı. Adınızı ya da işletmenizin adını yazmayın.","Optional. Don't write your name or your business's name."],"devam":["Devam","Continue"],"hata":["Kaydedilemedi, tekrar deneyin.","Couldn't save it. Please try again."],"hata_hiz":["Kaydedilemedi: kısa sürede çok deneme oldu. Birkaç dakika sonra tekrar deneyin.","Couldn't save it: too many tries in a short time. Try again in a few minutes."],"hata_tavan":["Kaydedilemedi: bugünkü kayıt sınırı doldu. Yarın tekrar deneyin ya da bağlantıyı gönderene yazın.","Couldn't save it: today's record limit is reached. Try again tomorrow or write to whoever sent you the link."],"kvkk":["“Bunu seçerdim”e ilk dokunuşunuz seçiminiz sayılır ve o an kaydedilir: rolünüz, seçiminiz, hangi karttaki kimliğe dokunduğunuz, seçime kadar geçen süre, kartların sırası ve bu sıranın bağlantıdan gelip gelmediği, ekran düzeni, sayfa dili, bağlantı etiketi, rastgele bir yanıt numarası, test ve saat. Sonraki iki soruya bir şey yazarsanız, düğmeye basınca aynı numarayla eklenir. Ad, telefon, e-posta ve IP adresi kayda girmez.","Your first tap on “I'd pick this” counts as your pick and is saved at once: your role, your pick, which card's ID you tapped, the time to your pick, the card order and whether it came from your link, the screen layout, the page language, the link tag, a random answer number, the test and the time. If you write something in the next two questions, it is added with the same number when you press the button. No name, phone, email or IP address goes into the record."],"gizlilik":["Gizlilik","Privacy"],"son_baslik":["Seçiminiz kaydedildi. Teşekkürler.","Your pick is saved. Thank you."],"iz_baslik":["Bu test hangi talimatlarla kuruldu","The rules this test was built on"],"iz_ipucu":["Kimliğe dokununca talimatın kendi cümlesi açılır.","Tap an ID to open the rule's own sentence."],"turetildi":["türetildi","derived"],"kayit":["Bu testi ve kayıt hattını Recla'nın robotları kurdu:","Recla's robots built this test and its record line:"],"robotlar":["Robotlar","Robots"],"anasayfa":["Ana sayfa","Home"],"hazir_baslik":["Bu test hazırlanıyor.","This test is being prepared."],"hazir_metin":["Kartlar hazır olunca aynı adreste açılır.","The cards will open at this same address when they are ready."],"yok_baslik":["Bu adreste açık bir test yok.","There is no open test at this address."],"yok_metin":["Bağlantıyı gönderenden yenisini isteyin.","Ask whoever sent the link for a new one."],"js_yok":["Bu test JavaScript ile çalışır.","This test needs JavaScript."],"desc":["İki kart, bir seçim: şu an birini seçmek zorunda olsanız hangisini seçerdiniz? Ad, telefon ya da e-posta istenmez.","Two cards, one pick: if you had to choose one right now, which would you pick? No name, phone or email."],"rol_isletme":["İşletme sahibiyim","I own a business"],"rol_kurum":["Kurum yöneticisiyim","I run an institution"],"rol_diger":["Diğer","Other"]}</script>
+<script>
+(function(){
+'use strict';
+var TESTLER = JSON.parse(document.getElementById('insider-testler').textContent);
+var M = JSON.parse(document.getElementById('insider-metin').textContent);
+var VARSAYILAN = document.documentElement.getAttribute('data-varsayilan');
+var UC = '/api/insider';
+var EN_UZUN_SURE = 86400000;
+function $(s, k){ return (k || document).querySelector(s); }
+function $$(s, k){ return Array.prototype.slice.call((k || document).querySelectorAll(s)); }
+function depo(ad){ try { return window[ad] || null; } catch (_) { return null; } }
+var ss = depo('sessionStorage'), ls = depo('localStorage');
+function oku(t, a){ try { return t ? t.getItem(a) : null; } catch (_) { return null; } }
+function yaz(t, a, d){ try { if (t) t.setItem(a, d); } catch (_) {} }
+function el(etiket, sinif, metin){ var x = document.createElement(etiket); if (sinif) x.className = sinif; if (metin !== undefined) x.textContent = metin; return x; }
+function liste(v){ return Array.isArray(v) ? v : (v ? [v] : []); }
+var azHareket = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function kaydir(x){ try { x.scrollIntoView({ behavior: azHareket ? 'auto' : 'smooth', block: 'start' }); } catch (_) {} }
+function odakla(x){ if (!x) return; try { x.focus({ preventScroll: true }); } catch (_) { try { x.focus(); } catch (__) {} } }
+
+var dil = oku(ls, 'rc-dil') === 'en' ? 'en' : 'tr';
+function m(a){ var c = M[a]; return c ? c[dil === 'en' ? 1 : 0] : ''; }
+function tm(o, a){ var v = o[a + '_' + dil]; return (v === undefined || v === null || v === '') ? o[a + '_tr'] : v; }
+
+// Adres: ?t=<test> hangi test · ?k=<kısa etiket> kime gönderildi · ?s=<sıra> kartların yeri (gönderen kişiler
+// arasında dengeler, MEKANIZMA-ADI §4.1 · §4.6). Üçü de sayfada basılmaz ve adres çubuğundan silinir: bağlantı
+// başkasına iletilirse etiket onunla gitmesin, adres testin neyi ölçtüğünü söylemesin. Sekme boyunca saklanır.
+var q = new URLSearchParams(location.search);
+var tHam = (q.get('t') || '').trim().toLowerCase();
+var slug = tHam || oku(ss, 'insider-t') || VARSAYILAN || '';
+var test = null;
+TESTLER.forEach(function(t){ if (t.slug === slug) test = t; });
+if (!test && !tHam && VARSAYILAN) { slug = VARSAYILAN; TESTLER.forEach(function(t){ if (t.slug === slug) test = t; }); }
+var kHam = (q.get('k') || '').trim().toLowerCase();
+var k = /^[a-z0-9][a-z0-9-]{0,23}$/.test(kHam) ? kHam : '';
+if (k) yaz(ss, 'insider-k-' + slug, k); else k = oku(ss, 'insider-k-' + slug) || '';
+var sHam = (q.get('s') || '').trim().toUpperCase();
+if (test) {
+  if (tHam) yaz(ss, 'insider-t', slug);
+  if ((q.has('t') || q.has('k') || q.has('s')) && window.history && history.replaceState) {
+    q.delete('t'); q.delete('k'); q.delete('s'); var qs = q.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  }
+}
+
+var durum = { rol: '', sira: '', siraKaynagi: '', secim: '', secimDil: '', duzen: '', tGoster: 0, sure: 0, cip: [], acikCip: '',
+  secimKayitli: false, nedenYazildi: false, mesgul: false, no: '' };
+var GENIS = window.matchMedia ? matchMedia('(min-width: 700px)') : null;
+var dlg = $('#talimat');
+
+function metinleriUygula(){
+  document.documentElement.lang = dil;
+  $$('[data-i18n]').forEach(function(x){ var c = M[x.getAttribute('data-i18n')]; if (c) x.textContent = c[dil === 'en' ? 1 : 0]; });
+  $$('[data-i18n-ph]').forEach(function(x){ var c = M[x.getAttribute('data-i18n-ph')]; if (c) x.setAttribute('placeholder', c[dil === 'en' ? 1 : 0]); });
+  $$('[data-i18n-aria]').forEach(function(x){ var c = M[x.getAttribute('data-i18n-aria')]; if (c) x.setAttribute('aria-label', c[dil === 'en' ? 1 : 0]); });
+  $$('[data-dil]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-dil') === dil ? 'true' : 'false'); });
+  document.title = m('title');
+  if (test && !test.hazirlaniyor) {
+    $('[data-giris]').textContent = tm(test, 'giris');
+    var sh = $('[data-sahne]'), fk = $('[data-fark]');
+    sh.textContent = tm(test, 'sahne') || ''; sh.hidden = !sh.textContent || durum.secimKayitli;
+    fk.textContent = tm(test, 'fark') || ''; fk.hidden = !fk.textContent;
+    $('[data-soru]').textContent = tm(test, 'soru');
+    kartlariBas();
+    if (durum.acikCip) talimatYaz();
+  }
+  izBas();
+}
+$$('[data-dil]').forEach(function(b){
+  b.addEventListener('click', function(){ dil = b.getAttribute('data-dil') === 'en' ? 'en' : 'tr'; yaz(ls, 'rc-dil', dil); metinleriUygula(); });
+});
+
+// İz: ancak kayıttan SONRA görünür (yöntem seçimden önce anlatılmaz, MEKANIZMA-ADI §4.5)
+function izBas(){
+  var ul = $('[data-iz]'); if (!ul || !test) return;
+  ul.textContent = '';
+  (test.iz || []).forEach(function(d, i){
+    var li = el('li');
+    li.appendChild(el('p', '', dil === 'en' ? d.en : d.tr));
+    var b = el('button', 'k-dugme'); b.type = 'button'; b.setAttribute('aria-expanded', 'false');
+    b.appendChild(el('span', 'k', d.kimlik));
+    var soz = el('p', 'soz', d.soz); soz.lang = 'en'; soz.hidden = true; soz.id = 'soz-' + i;
+    b.setAttribute('aria-controls', soz.id);
+    b.addEventListener('click', function(){ var y = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', y ? 'true' : 'false'); soz.hidden = !y; });
+    li.appendChild(b); li.appendChild(soz); ul.appendChild(li);
+  });
+  (test.turetilen || []).forEach(function(d){
+    var li = el('li'); li.appendChild(el('p', '', dil === 'en' ? d.en : d.tr));
+    li.appendChild(el('span', 'rozetli', m('turetildi'))); ul.appendChild(li);
+  });
+}
+
+function sonuGoster(){
+  if (test && !test.hazirlaniyor) yaz(ss, 'insider-' + test.slug + '-' + test.surum + '-tamam', 'son');
+  $$('[data-akis]').forEach(function(x){ x.hidden = true; });
+  $$('.kazma').forEach(function(x){ x.hidden = true; });
+  var son = $('.son'); son.hidden = false; son.classList.add('belir');
+  odakla(son); kaydir(son);
+}
+
+// 1 · Test yok ya da hazırlanıyor: sahte seçenek basılmaz
+if (!test || test.hazirlaniyor) {
+  $$('[data-akis]').forEach(function(x){ x.hidden = true; });
+  var bos = $(test ? '[data-bos="hazir"]' : '[data-bos="yok"]'); if (bos) bos.hidden = false;
+  metinleriUygula();
+  return;
+}
+if (test.sinama) $('[data-sinama]').hidden = false;
+// Anahtarlar sürüme bağlı: yeni tur (surum+1) aynı sekmede de baştan açılır.
+var ON = 'insider-' + test.slug + '-' + test.surum;
+var TAMAM = ON + '-tamam';
+
+// Yanıt numarası: rastgele, kişiyi tanımlamaz; seçimi "Neden?" ve "Başka?" cevaplarına bağlar, "tekrar dene"de
+// çift satırı önler (aynı numara ikinci kez yazılmaz).
+function yeniNo(){
+  var a = new Uint8Array(6), x = '', i;
+  try { crypto.getRandomValues(a); } catch (_) { for (i = 0; i < 6; i++) a[i] = Math.floor(Math.random() * 256); }
+  for (i = 0; i < 6; i++) x += (a[i] < 16 ? '0' : '') + a[i].toString(16);
+  return x;
+}
+durum.no = oku(ss, ON + '-no') || '';
+if (!/^[0-9a-f]{12}$/.test(durum.no)) { durum.no = yeniNo(); yaz(ss, ON + '-no', durum.no); }
+
+// 2 · Sıra: bağlantı söylüyorsa o (gönderen kişiler arasında dönüşümlü dağıtır), yoksa rastgele
+// (türetildi: sıra etkisini dengelemek için); sekme boyunca sabit.
+var idler = test.secenekler.map(function(x){ return x.id; });
+function gecerli(x){ return !!x && x.length === idler.length && x.split('').sort().join('') === idler.slice().sort().join(''); }
+var sakli = oku(ss, 'insider-sira-' + test.slug) || '';
+if (gecerli(sHam)) { durum.sira = sHam; durum.siraKaynagi = 'baglanti'; }
+else if (gecerli(sakli)) { durum.sira = sakli; durum.siraKaynagi = oku(ss, 'insider-sira-kaynak-' + test.slug) === 'baglanti' ? 'baglanti' : 'rastgele'; }
+else {
+  var a = idler.slice();
+  for (var j = a.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)); var g = a[j]; a[j] = a[r]; a[r] = g; }
+  durum.sira = a.join(''); durum.siraKaynagi = 'rastgele';
+}
+yaz(ss, 'insider-sira-' + test.slug, durum.sira); yaz(ss, 'insider-sira-kaynak-' + test.slug, durum.siraKaynagi);
+function secenek(id){ var x = null; test.secenekler.forEach(function(y){ if (y.id === id) x = y; }); return x; }
+
+// 3 · Kartların yüzü (kapalıyken inert: görünmez ve dokunulamaz). Dil değişince yeniden basılır;
+// seçim korunur.
+function kartlariBas(){
+  var yuvalar = $$('.kartcik');
+  durum.sira.split('').forEach(function(id, n){
+    var x = secenek(id), kart = yuvalar[n]; if (!kart || !x) return;
+    kart.setAttribute('data-secenek', id);
+    var on = $('.on', kart); on.textContent = ''; on.lang = dil;
+    on.setAttribute('aria-label', m('kart') + ' ' + (n + 1));
+    on.appendChild(el('span', 'isaret', m('isaret')));
+    on.appendChild(el('p', 'govde', liste(tm(x, 'metin')).join(' ')));
+    if (x.cip_tr) {
+      var cip = tm(x, 'cip'), i = cip.lastIndexOf(' · ');
+      var b = el('button', 'cip'); b.type = 'button';
+      b.appendChild(el('span', '', cip.slice(0, i))); b.appendChild(el('span', 'ayrac', '·')); b.appendChild(el('code', '', cip.slice(i + 3)));
+      b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-controls', 'talimat');
+      // Seçimden önceki her dokunuş kayda girer (dkgzCY1z: davranışa bak).
+      b.addEventListener('click', function(){
+        if (!durum.secim && durum.cip.indexOf(id) < 0) durum.cip.push(id);
+        talimatAc(id);
+      });
+      on.appendChild(b);
+    }
+    var alt = liste(tm(x, 'alt'));
+    if (alt.length) on.appendChild(el('p', 'alt', alt.join(' ')));
+    var sec = el('button', 'pill sec'); sec.type = 'button';
+    sec.addEventListener('click', function(){ sec_(id); });
+    on.appendChild(sec);
+    if (!durum.tGoster) { on.inert = true; on.setAttribute('aria-hidden', 'true'); }
+  });
+  durumlariYaz();
+}
+// Seçim düğmelerinin hâli yerinde güncellenir (yeniden basılmaz: odak kaybolmasın).
+function durumlariYaz(){
+  $$('.kartcik').forEach(function(kart){
+    var id = kart.getAttribute('data-secenek'), b = $('.on .sec', kart); if (!b) return;
+    var bu = durum.secim === id;
+    kart.classList.toggle('secildi', bu && durum.secimKayitli);
+    kart.classList.toggle('secilmedi', !!durum.secim && !bu);
+    b.hidden = durum.secimKayitli || (!!durum.secim && !bu);
+    var a = !bu ? 'sec' : (durum.mesgul ? 'kaydediliyor' : (durum.secimKayitli ? 'sec' : 'sec_tekrar'));
+    b.setAttribute('data-i18n', a); b.textContent = m(a);
+    if (bu && durum.mesgul) { b.setAttribute('aria-busy', 'true'); b.disabled = true; } else { b.removeAttribute('aria-busy'); b.disabled = false; }
+  });
+}
+
+// 4 · Talimat diyaloğu: içerik dokunulan kartın talimatı (bu testte iki kartta aynı); etiket kimlik + kartın
+// YERİ. Ad, yani testin ölçtüğü değişken, etikette yazılmaz; "talimat" sözcüğü de yazılmaz (B ailesinin ana
+// sözcüğü, 2. tur). Diyalog açıkken iki kart da aynı ölçüde kararır ve seçilemez; kapanınca kaydırma, kart
+// boyu ve odak eskisi gibidir (UavVPv1V: yönlendirme yok).
+function yeriYaz(){
+  if (!durum.acikCip) return;
+  var n = $$('.kartcik').map(function(kk){ return kk.getAttribute('data-secenek'); }).indexOf(durum.acikCip);
+  var genis = !!(GENIS && GENIS.matches);
+  $('[data-talimat-yer]', dlg).textContent = m(genis ? (n === 0 ? 'yer_sol' : 'yer_sag') : (n === 0 ? 'yer_ust' : 'yer_alt'));
+}
+// Telefon çevrilince ya da pencere 700 px eşiğini geçince etiket yeni düzeni söyler (öz-denetim 5. tur D5-1).
+if (GENIS) { try { GENIS.addEventListener('change', yeriYaz); } catch (_) { try { GENIS.addListener(yeriYaz); } catch (__) {} } }
+function talimatYaz(){
+  var x = secenek(durum.acikCip); if (!x) return;
+  $('[data-talimat-kimlik]', dlg).textContent = x.kimlik;
+  yeriYaz();
+  var mt = $('[data-talimat-metin]', dlg); mt.lang = dil; mt.textContent = tm(x, 'acilan_talimat');
+}
+function talimatAc(id){
+  durum.acikCip = id; talimatYaz();
+  if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); }
+  else { dlg.setAttribute('open', ''); odakla($('[data-talimat-kapat]', dlg)); }
+}
+// Kapanınca odak diyaloğu açan çipe döner (APG dialog), sayfa kaymaz.
+function kapandi(){
+  var id = durum.acikCip; durum.acikCip = '';
+  var geri = null;
+  $$('.kartcik').forEach(function(kk){ if (kk.getAttribute('data-secenek') === id) geri = $('.on .cip', kk); });
+  if (geri) odakla(geri);
+}
+function talimatKapat(){
+  if (typeof dlg.close === 'function') { if (dlg.open) dlg.close(); }
+  else { dlg.removeAttribute('open'); kapandi(); }
+}
+dlg.addEventListener('close', kapandi);
+$('[data-talimat-kapat]').addEventListener('click', talimatKapat);
+dlg.addEventListener('click', function(ev){ if (ev.target === dlg) talimatKapat(); });
+
+var bal = $('.bal');
+metinleriUygula();
+var kalinan = oku(ss, TAMAM);
+if (kalinan && kalinan !== 'neden' && kalinan !== 'baska') { durum.secimKayitli = true; sonuGoster(); return; }
+
+// 5 · Rol: tek dokunuş → kartlar görünür ve döner; süre sayacı kartlar açıldığında başlar
+$$('[data-rol]').forEach(function(b){
+  b.addEventListener('click', function(){
+    if (durum.rol) return;
+    durum.rol = b.getAttribute('data-rol');
+    $$('[data-rol]').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); x.disabled = true; });
+    $('.rol').classList.add('secildi');
+    var sahne = $('.sahne'); sahne.hidden = false; sahne.classList.add('belir');
+    kaydir(sahne);
+    var yuvalar = $$('.kartcik');
+    function ac(){
+      if (durum.tGoster) return;
+      yuvalar.forEach(function(kk){ var on = $('.on', kk); on.inert = false; on.removeAttribute('aria-hidden'); var ar = $('.arka', kk); if (ar) ar.hidden = true; });
+      durum.tGoster = performance.now();
+    }
+    function cevir(){
+      yuvalar.forEach(function(kk){ kk.classList.add('acik'); });
+      if (azHareket) { ac(); return; }
+      $('.ic', yuvalar[yuvalar.length - 1]).addEventListener('transitionend', ac, { once: true });
+      setTimeout(ac, 1400);
+    }
+    if (window.requestAnimationFrame) requestAnimationFrame(function(){ requestAnimationFrame(cevir); }); else cevir();
+  });
+});
+
+// 6 · Kayıt: yalnız sunucu "kaydedildi" derse ilerlenir (sessiz başarı yok, Recla/CLAUDE.md §3)
+function gonder(govde, cikti, basarida){
+  durum.mesgul = true; durumlariYaz();
+  cikti.removeAttribute('data-i18n'); cikti.textContent = '';
+  function bitir(a){
+    durum.mesgul = false;
+    if (a) { cikti.setAttribute('data-i18n', a); cikti.textContent = m(a); }
+    durumlariYaz();
+    return !a;
+  }
+  return fetch(UC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde) })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { kod: r.status, j: j }; }); })
+    .then(function(x){
+      if (x.kod === 200 && x.j && x.j.ok === true && !x.j.dropped) { basarida(); return bitir(''); }
+      return bitir(x.kod === 429 ? (x.j && x.j.reason === 'rate_total' ? 'hata_tavan' : 'hata_hiz') : 'hata');
+    }, function(){ return bitir('hata'); });
+}
+
+// 7 · Seçim TEK DOKUNUŞLA kaydedilir (rJ8kjd5C · 2. tur: seçip ayrılan kişi veriden düşmesin). İlk dokunuş
+// kilitlenir (uXtGZH00: "şu an"); kayıt düşerse aynı seçim aynı yanıt numarasıyla yeniden denenir.
+// Gövde = KVKK satırının saydığı liste, fazlası yok (tarayıcı kapısı anahtarları birebir sınar).
+var secDurum = $('[data-secim-durum]');
+function sec_(id){
+  if (durum.mesgul || durum.secimKayitli || !durum.tGoster) return;
+  if (durum.secim && durum.secim !== id) return;
+  if (!durum.secim) {
+    durum.sure = Math.min(Math.round(performance.now() - durum.tGoster), EN_UZUN_SURE);
+    durum.secim = id; durum.secimDil = dil;
+    durum.duzen = (GENIS && GENIS.matches) ? 'yan-yana' : 'alt-alta';
+  }
+  var secimGovdesi = { tur: 'secim', test: test.slug, secim: durum.secim, sira: durum.sira, sure_ms: durum.sure, rol: durum.rol, k: k, dil: durum.secimDil, duzen: durum.duzen, cip: durum.cip, atama: durum.siraKaynagi, yanit_no: durum.no, web: bal.value };
+  gonder(secimGovdesi, secDurum, function(){ durum.secimKayitli = true; yaz(ss, ON + '-secim', durum.secim); yaz(ss, TAMAM, 'neden'); })
+    .then(function(ok){
+      if (ok) { adimAc('neden'); return; }
+      $$('.kartcik').forEach(function(kk){ if (kk.getAttribute('data-secenek') === durum.secim) odakla($('.on .sec', kk)); });
+    });
+}
+
+// 8 · Kazma (MEKANIZMA-ADI §4.2 madde 4 · dkgzCY1z · QEE5jQzt): önce yalnız "Neden?", ardından yalnız "Başka?".
+// İkisi de isteğe bağlı ve ikisi de HER ziyaretçiye sorulur (iz satırı "soruldu" diyor, öz-denetim 8. tur D8-3);
+// yazılan her cümle kendi düğmesiyle, aynı yanıt numarasıyla ayrı satır olur.
+function adimAc(ad){
+  $$('.kazma').forEach(function(x){ x.hidden = x.getAttribute('data-adim') !== ad; });
+  var x = $('.kazma[data-adim="' + ad + '"]'); x.classList.add('belir');
+  var onay = $('.onay', x); if (onay && ad === 'baska') onay.hidden = !durum.nedenYazildi;
+  if (test && !test.hazirlaniyor) yaz(ss, TAMAM, ad);
+  odakla(x); kaydir(x);
+}
+$$('.kazma').forEach(function(bol){
+  var ad = bol.getAttribute('data-adim'), ta = $('textarea', bol), say = $('[data-sayac]', bol);
+  var btn = $('[data-ilerle]', bol), cikti = $('[data-durum]', bol);
+  ta.addEventListener('input', function(){ say.textContent = ta.value.length + '/200'; });
+  btn.addEventListener('click', function(){
+    if (durum.mesgul || !durum.secimKayitli) return;
+    var metin = ta.value.trim().slice(0, 200);
+    var sonraki = ad === 'neden' ? 'baska' : '';
+    function ilerle(){ if (sonraki) adimAc(sonraki); else sonuGoster(); }
+    if (!metin || ta.readOnly) { ilerle(); return; }
+    var etiket = btn.getAttribute('data-i18n');
+    btn.setAttribute('aria-busy', 'true'); btn.disabled = true; btn.textContent = m('kaydediliyor');
+    var kazmaGovdesi = { tur: 'kazma', test: test.slug, secim: durum.secim, yanit_no: durum.no, soru: ad, metin: metin, k: k, dil: dil, web: bal.value };
+    gonder(kazmaGovdesi, cikti, function(){ ta.readOnly = true; if (ad === 'neden') { durum.nedenYazildi = true; yaz(ss, ON + '-neden', '1'); } })
+      .then(function(ok){ btn.removeAttribute('aria-busy'); btn.disabled = false; btn.textContent = m(etiket); if (ok) ilerle(); });
+  });
+});
+
+// 9 · Seçim kaydedildikten sonra sekme yenilenirse kalınan adımdan sürer ("Neden?" kaybolmasın, öz-denetim 8. tur);
+// kartlar da seçim işaretiyle geri gelir: kişi neyi seçtiğini görerek cevaplar (öz-denetim 9. tur D9-2).
+if (kalinan === 'neden' || kalinan === 'baska') {
+  durum.secimKayitli = true; durum.secim = oku(ss, ON + '-secim') || ''; durum.nedenYazildi = oku(ss, ON + '-neden') === '1';
+  durum.tGoster = 1;
+  $$('[data-akis]').forEach(function(x){ if (!x.classList.contains('sahne')) x.hidden = true; });
+  $('.sahne').hidden = false;
+  $$('.kartcik').forEach(function(kk){ kk.classList.add('acik'); var on = $('.on', kk); on.inert = false; on.removeAttribute('aria-hidden'); var ar = $('.arka', kk); if (ar) ar.hidden = true; });
+  durumlariYaz();
+  adimAc(kalinan);
+}
+})();
+</script>
+</body></html>

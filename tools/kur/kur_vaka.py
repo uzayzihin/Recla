@@ -8,7 +8,8 @@ Hedef  : $RECLA_HEDEF/vaka/<slug>/index.html                         (varsayıla
 İZİN (vaka SKILL.md "İZİN · üç durum"; VD3XtFoP · 01M2871GW2BZTGFS1BFP3FSYZF: gerçek müşteri verisi izinsiz asla):
   Varsayılan YALNIZ `*-anonim.md` basılır. Adlı sürüm İKİ şart birden tutarsa basılır:
   aynı dizinde `<ad>.izin.json` (`tarih` ve `kanit` dolu) VE adlı md'nin "İzin ve yayın" bölümünde
-  "Müşteri onayı: **yazılı, alındı**". Biri eksikse adlı md yayına girmez, yalnız maske kapısı için okunur.
+  "Müşteri onayı: **yazılı, alındı**" ya da "Müşteri onayı: **sözlü, kayıtlı**" (bu durumda izin dosyasında tür `sözlü`
+  şart; c668632, 23 Eyl). Biri eksikse adlı md yayına girmez, yalnız maske kapısı için okunur.
 
 KAPILAR (biri düşerse HİÇBİR sayfa yazılmaz, çıkış kodu 0 değil):
   maske · em dash · araç adı · kişisel veri · dosya adı ve kayıt dizini · ölü çip ve baloncuk metni ·
@@ -20,7 +21,8 @@ Sınama: `python3 tools/kur/kur_vaka.py --sina` kırmızı ve yeşil örnekler, 
 import os, sys, re, json, html, shutil, pathlib, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from kur_ortak import (KAYIT_BASLIK, kayit_yolu, meta, kafa, KIM, HAREKET, k, ust, giris, JS_ISARET, ld, KURUM, Metin, DEPO, _AY,
-                       _OLCUM_KOK, css_kapisi, hareket_kapisi, cip_kapisi, kimlik_sozlugu, kunye, kunye_kapisi)
+                       _OLCUM_KOK, css_kapisi, hareket_kapisi, cip_kapisi, kimlik_sozlugu, kunye, kunye_kapisi, terim_kapisi,
+                       LEJANT_TR, IZ_NASIL_TR)
 # Karşılaştırma reçetesi TEK: kur_karne.katla (CLAUDE.md §2: İ·I·i·ı → i, aksan düşer, harf/rakam dışı → boşluk).
 # F7b · öz-denetim 6. tur Y3: burada ikinci bir katla() vardı ve aynı şeyi yapmıyordu (aksanı korurdu: "Sağlık" → "sağlik"),
 # commit başlığı ise "katlama tek reçete" diyordu. Maske kapısı artık kur_karne ile aynı katlamayla ölçer (daha sıkı:
@@ -46,7 +48,19 @@ SLUG = {
 BEYAZ_DOSYA = {"kosu.txt", "olcum.json", "sonda.py", "teslim.md", "kontrol.py", "vaka.py"}
 KANIT_NOTU = "Her satırın kanıt dosyası koşu kaydında duruyor, dosya adları basılmaz. " + k("SJ9l98kf")
 ONAY = "Müşteri onayı: **yazılı, alındı**"
+ONAY_SOZLU = "Müşteri onayı: **sözlü, kayıtlı**"  # şef kararı 23 Eyl: kaydı olan sözlü onay (izin.json tur+kanit dolu) da geçerli
 ETIKET = {"#": "Adım"}          # dar ekranda satır karta döner; "#" etiket olarak okunmaz
+# KAYNAK İZİ (kullanıcı kararı 23 Eyl, MEKANIZMA-ADI §3.2): vaka md'si robotun iç belgesidir ve "Ders" sütunu, "ders kimliği"
+# yazar; sitenin tabiri kaynak izidir. Çeviri basımda yapılır, md'ye dokunulmaz (vaka skill'inin çıktısı, başka oturum yazar).
+# Listede olmayan yeni bir "ders" ifadesi gelirse terim_kapisi sayfayı durdurur; ifade buraya eklenir, sayfa elle düzeltilmez.
+TERIM = ((re.compile(r"(?<=\| )Ders(?= \|)"), "Kaynak izi"),
+         (re.compile(r"bir ders kimliği taşır"), "kaynak izi taşır"),
+         (re.compile(r"ders kimlikli"), "kaynak izli"))
+IZ_SUTUN = ("Ders", "Kaynak izi")
+def terim_cevir(metin):
+    for rx, yeni in TERIM:
+        metin = rx.sub(yeni, metin)
+    return metin
 
 DERS = re.compile(r"^(?:[A-Za-z0-9]{8}|[0-9A-Z]{26})$")
 BILINMEYEN = re.compile(r"^(?:\s|>|#{4,}|\* |\+ |\d+[.)] |```|~~~|<|!\[)")
@@ -82,7 +96,7 @@ def izin_bolumu(metin):
     return m_.group(1) if m_ else None
 
 def izin(adli_md):
-    """(izinli mi, sebep). İki şart birden: izin dosyası (tarih + kanit dolu) VE md'de yazılı onay satırı."""
+    """(izinli mi, sebep). İki şart birden: izin dosyası (tarih + kanit dolu) VE md'de onay satırı (yazılı ya da kayıtlı sözlü)."""
     j = adli_md.with_name(adli_md.stem + ".izin.json")
     if not j.is_file():
         return False, "izin dosyası yok"
@@ -95,8 +109,14 @@ def izin(adli_md):
     bolum = izin_bolumu(adli_md.read_text(encoding="utf-8"))
     if bolum is None:
         return False, "md'de 'İzin ve yayın' bölümü yok"
-    if ONAY not in bolum:
-        return False, "izin dosyası var ama md'de 'yazılı, alındı' yok"
+    if ONAY in bolum:
+        return True, "izinli (yazılı)"
+    if ONAY_SOZLU in bolum:
+        if "sözlü" not in str(d.get("tur") or ""):
+            return False, "md 'sözlü, kayıtlı' diyor ama izin dosyasında tur 'sözlü' değil"
+        return True, "izinli (sözlü, kayıtlı)"
+    if True:
+        return False, "izin dosyası var ama md'de 'yazılı, alındı' ya da 'sözlü, kayıtlı' yok"
     return True, "izinli"
 
 
@@ -266,7 +286,7 @@ def tablo_html(bas, govde, c, etiket_id):
     th = "".join('<th scope="col">%s</th>' % satir_ici(bas[j], c) for j in kal)
     tr = "".join("<tr>%s</tr>" % "".join(
         '<td%s data-etiket="%s"><span>%s</span></td>'
-        % (' class="ders"' if bas[j] == "Ders" else (' class="uzun"' if j in uzun else ""),
+        % (' class="ders"' if bas[j] in IZ_SUTUN else (' class="uzun"' if j in uzun else ""),
            attr(ETIKET.get(bas[j], bas[j])), satir_ici(r[j], c))
         for j in kal) for r in govde)
     h = ('<table class="%s" aria-labelledby="%s"><thead><tr>%s</tr></thead><tbody>%s</tbody></table>'
@@ -300,7 +320,7 @@ def bolum_html(b, c, izinli, say):
                 if mu.group(1) not in BEYAZ_DOSYA:
                     dur("üretici satırında bilinmeyen dosya adı")
                 c.dusen.append(mu.group(1))
-                h.append('<p class="not">Kaydı üreten robotun kapıları: %s</p>' % satir_ici(mu.group(2), c))
+                h.append('<p class="not">Kaydı üreten robotun kayıt metnindeki kapıları (kaynak alıntıları hariç): %s</p>' % satir_ici(mu.group(2), c))
             else:
                 h.append("<p>%s</p>" % satir_ici(x, c))
     h.append("</section>")
@@ -332,6 +352,7 @@ VAKA_CSS = ("""
 .bolum h3{font-size:18.5px;line-height:1.3;margin-top:26px}
 .bolum p{margin-top:10px;font-size:16px;line-height:1.6}
 .bolum p.not{font-size:13.5px;line-height:1.55;color:var(--soluk)}
+.vaka-lejant{margin-top:14px;font-size:13.5px;line-height:1.55;color:var(--soluk)}
 .bolum .liste li{font-size:16px}
 .bos{color:var(--soluk)}
 .vaka-tablo{width:100%;margin-top:14px;border-collapse:separate;border-spacing:0;background:var(--kart);border-radius:18px;box-shadow:var(--golge);font-size:14.5px;line-height:1.5;font-variant-numeric:tabular-nums}
@@ -388,7 +409,14 @@ def sayfa_html(v, slug, adli, c):
         if x not in c.T:
             c.eksik.append(x)
         c.kimlik.append(x)
-    rozet = "anonim sürüm, ad ve alan adı maskeli" if not adli else "adlı sürüm, müşterinin yazılı onayıyla"
+    # Kaynak izi lejantı (PR #47 2. tur, öz-denetim 20260923-094632 B2): /vaka'da lejant yoktu; ipucu "bir daha dokun: kaynak
+    # izi" anlamını lejanttan alıyor. / · /yatirimci · /robots ile aynı iki cümle (kur_ortak.LEJANT_TR + IZ_NASIL_TR), aynı çip.
+    lejant_ids = ["SJ9l98kf"]
+    for x in lejant_ids:
+        if x not in c.T:
+            c.eksik.append(x)
+        c.kimlik.append(x)
+    rozet = "anonim sürüm, ad ve alan adı maskeli" if not adli else "adlı sürüm, müşterinin onayıyla"
     iso = tarih_iso(v["tarih"])
     zaman = ('<time datetime="%s">Ölçüm tarihi: %s</time>' % (iso, esc(v["tarih"])) if iso
              else "<span>Ölçüm tarihi: %s</span>" % esc(v["tarih"]))
@@ -407,6 +435,7 @@ def sayfa_html(v, slug, adli, c):
       + '<p class="vaka-rozet"%s>%s <span class="rozetli" role="note">%s</span> %s</p>'
         % (giris(2), zaman, rozet, k(*surum_ids))
       + "".join('<p class="alt"%s>%s</p>' % (giris(3), satir_ici(g_, c)) for g_ in v["giris"])
+      + '<p class="vaka-lejant">%s %s</p>' % (esc(LEJANT_TR + " " + IZ_NASIL_TR), k(*lejant_ids))
       + "</section>" + bolumler
       + '<p class="imza">Recla · %s · <a href="/kvkk">KVKK</a> · '
         '<a href="/iletisim">İletişim</a><br>%s</p>' % (KURUM["mail"], kunye())
@@ -493,12 +522,13 @@ def kapilar(doc, v, md_metin, slug, yol, maske, c, ad):
     hareket_kapisi(doc, ad)
     n_cip = cip_kapisi(doc, ad)
     kunye_kapisi(doc, ad)
+    terim_kapisi(doc, ad)
     return {"cip": n_cip, "olculmedi": n_s}
 
 
 # --- ÜRET VE BAS ---------------------------------------------------------------------------------
 def uret(md, robotlar, hedef, adli):
-    metin = md.read_text(encoding="utf-8")
+    metin = terim_cevir(md.read_text(encoding="utf-8"))
     v = md_coz(metin)
     _, g = girdi_bul(v["kayit"], robotlar)
     if adli:
@@ -588,6 +618,11 @@ def sina():
         d = kok/("%02d" % n[0]); v = d/"vakalar"; v.mkdir(parents=True)
         for f in VAKA_KOK.glob("*.md"):
             shutil.copy2(f, v/f.name)
+        # Gerçek md artık onaylı olabilir (23 Eyl: sözlü, kayıtlı). Sınamalar izinsiz durumdan başlar.
+        for f in v.glob("*.md"):
+            t = f.read_text(encoding="utf-8")
+            t = re.sub(r"Müşteri onayı: \*\*(yazılı, alındı|sözlü, kayıtlı)\*\*[^\n]*", "Müşteri onayı: **yok**", t)
+            f.write_text(t, encoding="utf-8")
         return v, d/"site"
 
     def degistir(yol, eski, yeni):
@@ -633,6 +668,9 @@ def sina():
         ("md'de 'yazılı, alındı' VAR, izin dosyasında kanit BOŞ", lambda v: (
             degistir(E(v), "Müşteri onayı: **yok**", ONAY),
             E(v).with_name(e_md.stem + ".izin.json").write_text(json.dumps({"tarih": "22 Eylül 2026", "kanit": ""}), encoding="utf-8"))),
+        ("md 'sözlü, kayıtlı', izin dosyasında tur YOK", lambda v: (
+            degistir(E(v), "Müşteri onayı: **yok**", ONAY_SOZLU),
+            E(v).with_name(e_md.stem + ".izin.json").write_text(json.dumps({"tarih": "22 Eylül 2026", "kanit": "KURGU-sinama"}), encoding="utf-8"))),
     ]
     kalan = 0
     print("kur_vaka sınama · geçici dizin: %s" % kok)
@@ -677,8 +715,23 @@ def sina():
             ok2, m2 = False, str(e)[:120]
         kalan += not ok2
         print("  YEŞİL   %-44s %s · %s" % ("iki izin şartı birden (kurgu veri)", "GEÇTİ" if ok2 else "KALDI", m2))
+    # YEŞİL 3 · kayıtlı sözlü onay (KURGU sınama verisi): md 'sözlü, kayıtlı' + izin dosyasında tur 'sözlü'
+    if e_md.is_file():
+        v, h = hazirla()
+        degistir(E(v), "Müşteri onayı: **yok**", ONAY_SOZLU)
+        E(v).with_name(e_md.stem + ".izin.json").write_text(
+            json.dumps({"tarih": "22 Eylül 2026", "kanit": "KURGU-sinama", "tur": "sözlü: KURGU"}), encoding="utf-8")
+        try:
+            plan, notlar = calistir(v, ROBOTLAR, h, sessiz=True)
+            yaz = sorted(p.parent.name for p in h.rglob("index.html"))
+            ok3 = len(yaz) == 2 and e_md.stem in yaz and not notlar
+            m3 = "yazılan %d sayfa (anonim + adlı)" % len(yaz)
+        except SystemExit as e:
+            ok3, m3 = False, str(e)[:120]
+        kalan += not ok3
+        print("  YEŞİL   %-44s %s · %s" % ("kayıtlı sözlü onay (kurgu veri)", "GEÇTİ" if ok3 else "KALDI", m3))
     toplam = len(kirmizi) + (len(adli_kirmizi) if e_md.is_file() else 0)
-    print("kur_vaka sınama: kırmızı %d örnek · yeşil 2 · kalan %d" % (toplam, kalan))
+    print("kur_vaka sınama: kırmızı %d örnek · yeşil 3 · kalan %d" % (toplam, kalan))
     if kalan:
         raise SystemExit(1)
 

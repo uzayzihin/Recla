@@ -1,0 +1,185 @@
+{
+  "slug": "mekanizma-adi",
+  "surum": 2,
+  "yayin": "2026-09-23",
+  "hazirlaniyor": false,
+  "sinama": false,
+  "baslik_tr": "Mekanizma adı: kaynak izi mi, usta talimatı mı",
+  "baslik_en": "Mechanism name: Source Trail or Practitioner Rule",
+  "aciklama": "İç not, sayfada BASILMAZ. Aynı öneri iki adla yan yana gösterilir; yalnız ada bağlı alanlar farklıdır. v2 harfleri: A = iz ailesi (kaynak izi), B = talimat ailesi (usta talimatı); ziyaretçiye söylenmez. Standart kullanıcı kararıdır (23 Eyl 01:10, kaynak izi); test onu kendiliğinden değiştirmez (MEKANIZMA-ADI.md §6.4 tablo). EN cevaplar ayrı sayılır, TR kararına karışmaz (§6.5). Hitap resmî: soru §4.2 madde 3'teki resmî biçim (soru_resmi_tr); giriş ve açılan talimat karar dosyasındakinin resmî hâli [TÜRETİLDİ: §4.2 madde 3'ün hitap kuralı]; üretici yalnız hitap_resmi listesindeki farka izin verir (giris_kaynak_tr kaynak_md'de birebir geçmeli). tur = gerçek tur numarası (surum değil: v1 hiç koşmadı, v2 ilk tur); alıcılar teknopark ve iş insanları derneği yöneticileri. Sahne cümlesi dkgzCY1z'nin 'zaman yolculuğu'ndan [TÜRETİLDİ]; fark cümlesi ('İki kart yalnız tek bir ayrıntıda ayrılıyor.') 'aynı kart mı?' sorusunu kapatır, farkın NE olduğunu söylemez (§4.5; öz-denetim 8. tur: 'farklı olan ad' ölçülen değişkeni adlandırıyordu). Açılan talimat da resmî biçimde basılır (acilan_talimat_resmi_tr); secenekler karar dosyasıyla birebir kalır.",
+  "kaynak": "Bilinc/recla/kararlar-23eyl/MEKANIZMA-ADI.md · §4 INSIDER TEST KÂĞIDI (4.1 kartlar · 4.2 akış · 4.3 davranış · 4.5 yasaklar · 4.6 kayıt) + §6.4 v2 kartları + §6.5 yapılandırma",
+  "kaynak_json": "Bilinc/recla/kararlar-23eyl/insider-v2-mekanizma-adi.json",
+  "tur": 1,
+  "kaynak_md": "Bilinc/recla/kararlar-23eyl/MEKANIZMA-ADI.md",
+  "giris_kaynak_tr": "Bu iki kartı ben hazırladım, ikisinde de pürüz olduğunu düşünüyorum. Dürüst söylemen işime yarar, kırılmam.",
+  "hitap_resmi": [
+    [
+      "söylemen",
+      "söylemeniz"
+    ],
+    [
+      "küçült:",
+      "küçültün:"
+    ],
+    [
+      "çalışma,",
+      "çalışmayın,"
+    ],
+    [
+      "aç.",
+      "açın."
+    ]
+  ],
+  "giris_tr": "Bu iki kartı ben hazırladım, ikisinde de pürüz olduğunu düşünüyorum. Dürüst söylemeniz işime yarar, kırılmam.",
+  "giris_en": "I made these two cards and I think both have rough edges. Your honest answer helps me; I won't be offended.",
+  "sahne_tr": "Bir an şunu düşünün: müşteri adaylarınıza yazdığınız ilk mesajı bir hizmete inceletiyorsunuz ve size bir öneri geliyor.",
+  "sahne_en": "Picture this for a moment: you've had a service review the first message you send to prospects, and a suggestion comes back.",
+  "soru_tr": "Şu an birini seçmek zorunda olsan hangisini seçerdin?",
+  "soru_en": "If you had to choose one right now, which would you pick?",
+  "soru_resmi_tr": "Şu an birini seçmek zorunda olsanız hangisini seçerdiniz?",
+  "fark_tr": "İki kart yalnız tek bir ayrıntıda ayrılıyor.",
+  "fark_en": "The two cards differ in one detail only.",
+  "acilan_talimat_resmi_tr": {
+    "A": "Soğuk mesajda değer, inanç ve güven eşiği tek seferde geçilmez. İsteği küçültün: ilk mesajda satışı kapatmaya çalışmayın, yalnız konuşmayı açın. Büyük satışa adım adım gidilir.",
+    "B": "Soğuk mesajda değer, inanç ve güven eşiği tek seferde geçilmez. İsteği küçültün: ilk mesajda satışı kapatmaya çalışmayın, yalnız konuşmayı açın. Büyük satışa adım adım gidilir."
+  },
+  "secenekler": [
+    {
+      "id": "A",
+      "aile": "iz",
+      "ad_tr": "kaynak izi",
+      "ad_en": "Source Trail",
+      "kimlik": "O77lZXzD",
+      "metin_tr": [
+        "Soğuk ilk mesajınız hemen satış istiyor.",
+        "İlk mesajda tek ve küçük bir istek yapın;",
+        "görüşmeyi sonraya bırakın."
+      ],
+      "cip_tr": "kaynak izi · O77lZXzD",
+      "alt_tr": [
+        "Önerinin yanında kaynak izi durur;",
+        "dokununca talimatın kendisi açılır."
+      ],
+      "metin_en": [
+        "Your cold first message asks for the sale right away.",
+        "Make one small request in the first message;",
+        "leave the meeting for later."
+      ],
+      "cip_en": "Source Trail · O77lZXzD",
+      "alt_en": [
+        "Next to the suggestion sits its Source Trail;",
+        "tap it and the rule itself opens."
+      ],
+      "acilan_talimat_tr": "Soğuk mesajda değer, inanç ve güven eşiği tek seferde geçilmez. İsteği küçült: ilk mesajda satışı kapatmaya çalışma, yalnız konuşmayı aç. Büyük satışa adım adım gidilir.",
+      "acilan_talimat_en": "A cold message can't clear the value, belief and trust thresholds in one go. Shrink the ask: don't try to close in the first message, just open the conversation. Get to the big sale step by step."
+    },
+    {
+      "id": "B",
+      "aile": "talimat",
+      "ad_tr": "usta talimatı",
+      "ad_en": "Practitioner Rule",
+      "kimlik": "O77lZXzD",
+      "metin_tr": [
+        "Soğuk ilk mesajınız hemen satış istiyor.",
+        "İlk mesajda tek ve küçük bir istek yapın;",
+        "görüşmeyi sonraya bırakın."
+      ],
+      "cip_tr": "usta talimatı · O77lZXzD",
+      "alt_tr": [
+        "Önerinin yanında usta talimatı durur;",
+        "dokununca talimatın kendisi açılır."
+      ],
+      "metin_en": [
+        "Your cold first message asks for the sale right away.",
+        "Make one small request in the first message;",
+        "leave the meeting for later."
+      ],
+      "cip_en": "Practitioner Rule · O77lZXzD",
+      "alt_en": [
+        "Next to the suggestion sits its Practitioner Rule;",
+        "tap it and the rule itself opens."
+      ],
+      "acilan_talimat_tr": "Soğuk mesajda değer, inanç ve güven eşiği tek seferde geçilmez. İsteği küçült: ilk mesajda satışı kapatmaya çalışma, yalnız konuşmayı aç. Büyük satışa adım adım gidilir.",
+      "acilan_talimat_en": "A cold message can't clear the value, belief and trust thresholds in one go. Shrink the ask: don't try to close in the first message, just open the conversation. Get to the big sale step by step."
+    }
+  ],
+  "dersler": [
+    {
+      "kimlik": "fKqscbp8",
+      "tr": "Aynı önerinin iki biçimi birlikte gösterildi, hiçbiri tek başına değil; test, hazırlayanın kendi pürüzünü söylemesiyle açıldı. Talimat kıyası rakiplerle de yapar; bu testte rakip yok, iki kart da aynı elden.",
+      "en": "Two versions of the same suggestion were shown together, never one alone, and the test opened with its maker admitting the rough edges. The rule also compares against competitors; this test has none, both cards come from the same hand.",
+      "soz": "Watch their reactions. Ask why. Never show yours in isolation"
+    },
+    {
+      "kimlik": "dkgzCY1z",
+      "tr": "Kartlardan önce bir sahne kuruldu: öneriyi kendi işiniz için gelmiş gibi okumanız istendi. Sözden çok davranışa da bakıldı: kartlardaki kimliğe dokunup dokunmadığınız ve dokunduysanız hangi kartta dokunduğunuz kaydedildi.",
+      "en": "A scene came before the cards: you were asked to read the suggestion as if it had come for your own business. Behavior counted as well as words: whether you tapped a card's ID, and on which card if you did, was saved.",
+      "soz": "imagine you were back in the day, YOU JUST EXPERIENCED THE BACK PAIN, and you were SCROLLING ON SOCIAL MEDIA"
+    },
+    {
+      "kimlik": "uXtGZH00",
+      "tr": "Soru birebir buydu: şu an birini seçmek zorunda olsanız hangisini seçerdiniz. Talimatta bu soru kendi taslağınızla rakibinki arasında sorulur; burada aynı önerinin iki biçimi arasında soruldu.",
+      "en": "The question was exactly this: if you had to choose one right now, which would you pick. The rule asks it between your draft and a competitor's; here it was asked between two versions of the same suggestion.",
+      "soz": "If you had to choose one right now, which would you pick?"
+    },
+    {
+      "kimlik": "UavVPv1V",
+      "tr": "Hazırlayanı tanıyan, olumlu konuşmaya eğilimli kişiler de bu teste çağrılır; onlardan serbest övgü değil, zorunlu seçim istenir.",
+      "en": "People who know the maker and may lean positive are invited too; they are asked for a forced choice, not open praise.",
+      "soz": "Your sister is close to the target market, but she loves you and will be overly positive."
+    },
+    {
+      "kimlik": "s6p0VpDB",
+      "tr": "Seçimden sonraki ilk soru, seçimi neyin belirlediğiydi. Talimatta bu soru kişi rakibi seçtiğinde sorulur; burada her seçimden sonra soruldu.",
+      "en": "The first question after the pick was what tipped it. The rule asks it when someone picks the competitor; here it was asked after every pick.",
+      "soz": "Ask what specifically tipped the decision for them"
+    },
+    {
+      "kimlik": "QEE5jQzt",
+      "tr": "İlk cevap buzdağının ucudur; bu yüzden “Neden?” sorusunun ardından bir kez daha “Başka?” diye soruldu.",
+      "en": "The first answer is the tip of the iceberg, so “Why?” was followed by one more question: “Anything else?”",
+      "soz": "They're going to give you the tip of the iceberg first."
+    },
+    {
+      "kimlik": "nSXpxs1a",
+      "tr": "Bir cümle yazdıysanız kendi kelimelerinizle saklandı; e-postaya ya da telefona benzeyen kısım silinir.",
+      "en": "If you wrote a sentence, it was kept in your own words; anything that looks like an email or phone number is removed.",
+      "soz": "The draft used the right category but the wrong word."
+    },
+    {
+      "kimlik": "rJ8kjd5C",
+      "tr": "Her adımda tek istek; seçim tek dokunuşla kaydedildi.",
+      "en": "One ask per step; the pick was saved with a single tap.",
+      "soz": "That's using two CTAs. That's weakening your game a lot."
+    },
+    {
+      "kimlik": "dkgzCY1z",
+      "tr": "Bu {tur_tr} tur. Sonuç netleşmezse zayıf öğe yeniden yazılır ve yeni tur aynı adreste açılır; talimat bunu iki ya da üç tur öngörür.",
+      "en": "This is the {tur_en} round. If the result isn't clear, the weak part is rewritten and a new round opens at this same address; the rule expects two or three rounds.",
+      "soz": "you might have to go through this process TWO OR THREE TIMES."
+    },
+    {
+      "kimlik": "SJ9l98kf",
+      "tr": "Bu satırların her biri bir kimliğe ya da “türetildi” etiketine bağlı; sayfa kendi yöntemini saklamaz.",
+      "en": "Every line here is tied to an ID or a “derived” label; the page does not hide its own method.",
+      "soz": "That is not a pitch. That is a paper trail."
+    }
+  ],
+  "turetilen": [
+    {
+      "tr": "Kartlar açıklamasız gösterildi ve başkasının sonucu bu sayfada gösterilmez; seçiminiz başkasınınkinden etkilenmesin.",
+      "en": "The cards were shown without explanation and no one else's result is shown on this page, so your pick isn't swayed by anyone else's.",
+      "kaynak": "MEKANIZMA-ADI.md §4.5 (açıklama yapılmaz) + fiş (sonuçlar ziyaretçiye gösterilmez); kimlikli talimat yok"
+    },
+    {
+      "tr": "Kartların yeri kişiden kişiye değişir: gönderilen bağlantılarda sıra dönüşümlüdür, bağlantısız açılışta rastgele; sıra etkisini dengelemek için.",
+      "en": "Where each card sits changes from person to person: sent links alternate the order, a plain visit gets a random one; this balances order effects.",
+      "kaynak": "MEKANIZMA-ADI.md §4.5: [TÜRETİLDİ], derste yok · §4.6 şablonu (Solda: A · B · A)"
+    },
+    {
+      "tr": "Kartların açılmasından seçime kadar geçen süre ölçüldü; tereddüdü sayıya çevirmek için.",
+      "en": "The time from the cards opening to your pick was measured, to turn hesitation into a number.",
+      "kaynak": "MEKANIZMA-ADI.md §4.3 satır 1: [TÜRETİLDİ]"
+    }
+  ]
+}

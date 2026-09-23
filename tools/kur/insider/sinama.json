@@ -1,0 +1,89 @@
+{
+  "slug": "sinama",
+  "surum": 2,
+  "yayin": "2026-09-23",
+  "hazirlaniyor": false,
+  "sinama": true,
+  "baslik_tr": "Sınama: kurgusal iki kart",
+  "baslik_en": "Test run: two fictional cards",
+  "aciklama": "İç not, sayfada BASILMAZ. Zinciri (sayfa → /api/insider → n8n → events + bildirim) gerçek bir karar harcamadan sınamak için. Kartlar KURGUSAL; sayfada 'sınama' rozeti taşır, varsayılan test OLAMAZ. events'te payload.sinama=true ile ayrılır (k=sinama da verilir). Sürüm 2: seçim tek dokunuşla kaydedilir, 'Neden?' ve 'Başka?' ayrı satır (insider.kazma).",
+  "kaynak": "kurgusal · fiş: 'Sınama için ayrıca sinama testi (açıkça kurgusal, sayfada sınama rozeti)'",
+  "giris_tr": "Bu bir sınama: kartlar kurgusal, sonuç hiçbir karara girmez.",
+  "giris_en": "This is a test run: the cards are fictional and the result feeds no decision.",
+  "sahne_tr": "Mahallenizdeki fırının kapısına asılacak iki kurgusal tabela düşünün.",
+  "sahne_en": "Picture two fictional signs for the door of your local bakery.",
+  "soru_tr": "Şu an birini seçmek zorunda olsan hangisini seçerdin?",
+  "soru_en": "If you had to choose one right now, which would you pick?",
+  "soru_resmi_tr": "Şu an birini seçmek zorunda olsanız hangisini seçerdiniz?",
+  "secenekler": [
+    {
+      "id": "A",
+      "aile": "kurgusal",
+      "ad_tr": "kurgusal kart A",
+      "ad_en": "fictional card A",
+      "metin_tr": [
+        "Sabah sekizden itibaren sıcak simit, kapıda."
+      ],
+      "metin_en": [
+        "Hot simit at the door from eight in the morning."
+      ],
+      "alt_tr": [
+        "Kurgusal kart; yalnız sınama için."
+      ],
+      "alt_en": [
+        "Fictional card; for the test run only."
+      ]
+    },
+    {
+      "id": "B",
+      "aile": "kurgusal",
+      "ad_tr": "kurgusal kart B",
+      "ad_en": "fictional card B",
+      "metin_tr": [
+        "Her sabah taze simit; ilk sıcak tepsi sekizde çıkar."
+      ],
+      "metin_en": [
+        "Fresh simit every morning; the first hot tray comes out at eight."
+      ],
+      "alt_tr": [
+        "Kurgusal kart; yalnız sınama için."
+      ],
+      "alt_en": [
+        "Fictional card; for the test run only."
+      ]
+    }
+  ],
+  "dersler": [
+    {
+      "kimlik": "fKqscbp8",
+      "tr": "İki kart birlikte gösterildi, hiçbiri tek başına değil; test, hazırlayanın durumu söylemesiyle açıldı.",
+      "en": "Both cards were shown together, never one alone; the test opened with its maker saying what it is.",
+      "soz": "Watch their reactions. Ask why. Never show yours in isolation"
+    },
+    {
+      "kimlik": "uXtGZH00",
+      "tr": "Soru birebir buydu: şu an birini seçmek zorunda olsanız hangisini seçerdiniz.",
+      "en": "The question was exactly this: if you had to choose one right now, which would you pick.",
+      "soz": "If you had to choose one right now, which would you pick?"
+    },
+    {
+      "kimlik": "QEE5jQzt",
+      "tr": "İlk cevap buzdağının ucudur; bu yüzden “Neden?” sorusunun ardından bir kez daha “Başka?” diye soruldu.",
+      "en": "The first answer is the tip of the iceberg, so “Why?” was followed by one more question: “Anything else?”",
+      "soz": "They're going to give you the tip of the iceberg first."
+    },
+    {
+      "kimlik": "SJ9l98kf",
+      "tr": "Bu satırların her biri bir kimliğe ya da “türetildi” etiketine bağlı; sayfa kendi yöntemini saklamaz.",
+      "en": "Every line here is tied to an ID or a “derived” label; the page does not hide its own method.",
+      "soz": "That is not a pitch. That is a paper trail."
+    }
+  ],
+  "turetilen": [
+    {
+      "tr": "Kartların yeri kişiden kişiye değişir: gönderilen bağlantılarda sıra dönüşümlüdür, bağlantısız açılışta rastgele; sıra etkisini dengelemek için.",
+      "en": "Where each card sits changes from person to person: sent links alternate the order, a plain visit gets a random one; this balances order effects.",
+      "kaynak": "MEKANIZMA-ADI.md §4.5: [TÜRETİLDİ], derste yok"
+    }
+  ]
+}

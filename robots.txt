@@ -1,20 +1,17 @@
-# recla.app — robots.txt
+# recla.app · robots.txt
 # Kök dizinde olmak ZORUNDA: tarayıcılar yalnızca /robots.txt adresini okur.
+# robots.txt taramayı yönetir, indeksten çıkarmayı garanti etmez.
+# İndekslenmeyecek sayfa noindex taşır (sayfada meta ya da X-Robots-Tag başlığı)
+# ve burada kapatılmaz: kapatılırsa tarayıcı noindex'i hiç göremez.
 
 User-agent: *
 Allow: /
 
-# Abonelikten çıkma bağlantısı — kişiye özel token taşır, indekslenmemeli.
+# Abonelikten çıkma bağlantısı: kişiye özel token taşır, taranmaz.
 Disallow: /ret
 Disallow: /ret/
 
-# Sunucu uçları (teşhis formu arka kapısı) — sayfa değil, indekslenmemeli.
+# Sunucu uçları (form arka kapısı): sayfa değil.
 Disallow: /api/
-
-# Yatırımcı sayfası: adı bilinen kurumsal okuyucular için özel bağlantı, indekslenmez.
-Disallow: /yatirimci
-
-# Uygulama girişli ürün yüzeyi; arama sonuçlarında işi yok.
-Disallow: /app/
 
 Sitemap: https://recla.app/sitemap.xml
