@@ -1,5 +1,5 @@
 {
-  "_not": "Müşteri portalı çip balonunun NÖTR KONU ADI (şef kararı 23 Eyl: balon kaynağın satış tekniği başlığını okura uygulanmış gibi göstermez; dayanak oriy7qVC 'Salesman markers · Pushing for the sale (too early)' ve SJ9l98kf 'paper trail': kimlik çipi kalır). Her ad, 'kart' alanındaki kartın NE ÖĞRETİYOR bölümünden türetildi; 'dayanak' o bölümde BİREBİR geçen parça(lar)dır ('…' parçaları ayırır; yıldız, ters tırnak ve boşluk biçimi katlanır). Kapı (kur_musteri.py notr_ad): dayanak bölümde birebir değilse, adın 4+ harfli her sözcüğünün ilk 4 harfi dayanakta bir sözcük başı olarak geçmiyorsa, adda teknik kalıbı / kaynak başlığından iki sözcük / tamamı büyük harf başlık / L<n> varsa, kart yolu diskteki kartla aynı değilse basım DURUR. Kartı olmayan kimlik [ARAŞTIRILMADI]: çipi gövdeye basılmaz. 16. tur (yerleşim kapısı, kur_musteri.py yerlesim_hatalari): ad dayanaktan türemek yetmez, çipin bindiği cümleyi de açıklamalı. Her kimliğin cümle türü IZ_TUR'da; türün Türkçe gövdesi adda ve bağlı cümlede, İngilizce sözcüğü balonun sözünde geçmezse basım DURUR; her çip yerleşimi YERLESIM tablosunda satır satır yazılı.",
+  "_not": "Müşteri portalı çip balonunun NÖTR KONU ADI (şef kararı 23 Eyl: balon kaynağın satış tekniği başlığını okura uygulanmış gibi göstermez; dayanak oriy7qVC 'Salesman markers · Pushing for the sale (too early)' ve SJ9l98kf 'paper trail': kimlik çipi kalır). Her ad, 'kart' alanındaki kartın NE ÖĞRETİYOR bölümünden türetildi; 'dayanak' o bölümde BİREBİR geçen parça(lar)dır ('…' parçaları ayırır; yıldız, ters tırnak ve boşluk biçimi katlanır). Kapı (kur_musteri.py notr_ad): dayanak bölümde birebir değilse, adın 4+ harfli her sözcüğünün ilk 4 harfi dayanakta bir sözcük başı olarak geçmiyorsa, adda teknik kalıbı / kaynak başlığından iki sözcük / tamamı büyük harf başlık / L<n> varsa, kart yolu diskteki kartla aynı değilse basım DURUR. Kartı olmayan kimlik [ARAŞTIRILMADI]: çipi gövdeye basılmaz. 16. tur (yerleşim kapısı, kur_musteri.py yerlesim_hatalari): ad dayanaktan türemek yetmez, çipin bindiği cümleyi de açıklamalı. Her kimliğin cümle türü IZ_TUR'da; türün Türkçe gövdesi adda ve bağlı cümlede, İngilizce sözcüğü balonun sözünde geçmezse basım DURUR; her çip yerleşimi YERLESIM tablosunda satır satır yazılı. 17. tur: künye de bağlı cümlesinden ölçülür; kartla çelişen cümle parçası ve bağlı cümlede karşılıksız ad konusu kur_musteri.py IZ_CELISKI'de kartın birebir sözüyle yazılı, geçerse basım DURUR.",
   "kimlik": {
     "BitpU5y9": {
       "ad": "Arama ve yapay zekâ aramasında performansı ölçmek",
@@ -7,9 +7,10 @@
       "dayanak": "bir web sitesinin geleneksel arama (SEO) ve yapay-zeka arama (AEO — \"answer engine optimization\") performansını ölçmek için dört aracı ekran üzerinden canlı gösteriyor"
     },
     "DruFs8PM": {
-      "ad": "Analitik raporu: müşteriye verilecek kanıt",
+      "ad": "Raporlar: müşteriye verilecek kanıt",
       "kart": "Bilinc/kartlar/ai-automation/DruFs8PM.md",
-      "dayanak": "sunucu GA raporlarının müşteriye verilecek kanıt olduğunu söylüyor … analitik neyin işe yaradığını söyler"
+      "dayanak": "sunucu GA raporlarının müşteriye verilecek kanıt olduğunu söylüyor … analitik neyin işe yaradığını söyler",
+      "not": "17. tur bağımsız çip denetçisi: önceki ad ('Analitik raporu: müşteriye verilecek kanıt') kartın Google Analytics konusunu taşıyordu; çipin durduğu cümlelerde (robotların kayıt akışı, ölçüm tablosu, her sayı bir kayıttan) analitik yok. Söz ('This will give you proof of work.') ve dayanak aynı; ad dayanağın 'raporlarının müşteriye verilecek kanıt' parçasından. Kapı (IZ_CELISKI 'ad'): adda 'analitik' bağlı cümlede yoksa DUR."
     },
     "FgQyJrmB": {
       "ad": "Seçenekler: ne kadar iş yapılacağı",
@@ -25,7 +26,8 @@
     "LjQsq9C8": {
       "ad": "Platform markasının silinmesi, kod sahipliği",
       "kart": "Bilinc/kartlar/ai-automation/LjQsq9C8.md",
-      "dayanak": "Bu yolun temel kazanımı platform markasının silinmesi … İkinci kazanım kod sahipliği"
+      "dayanak": "Bu yolun temel kazanımı platform markasının silinmesi … İkinci kazanım kod sahipliği",
+      "not": "17. tur bağımsız çip denetçileri (beş sayfa): künye cümlesini açıklamıyordu (cümlede yapım aracı, marka rozeti, kod sahipliği yok; 'kod sahipliği' adı 'koda dokununca' ile yan yana düşüp teklifte olmayan bir sahiplik sözü gibi okunuyordu). Portalda şu an kullanılmıyor; künyenin izi SJ9l98kf."
     },
     "SJ9l98kf": {
       "ad": "Kanıt zinciri: her kararın geri izlenebilmesi",
@@ -33,9 +35,10 @@
       "dayanak": "cevap indirim ya da güvence değil, kanıt zinciridir — her kararın gerçek bir kişinin sözüne kadar geri izlenebilmesi"
     },
     "TBhS34km": {
-      "ad": "Kodlamadan önce denetim, tek uygulama planı",
+      "ad": "Uygulama planı: hepsini birden değil, tek tek",
       "kart": "Bilinc/kartlar/ai-automation/TBhS34km.md",
-      "dayanak": "önce kod tabanını okut, kodlamadan önce SEO/AEO/GEO denetimi yaptır … sonucu tek bir uygulama planı dosyasına yazdır"
+      "dayanak": "sonucu tek bir uygulama planı dosyasına yazdır … \"hepsini birden değil, tek tek uygula\" disiplinini öğretiyor",
+      "not": "17. tur bağımsız çip denetçisi: önceki ad ('Kodlamadan önce denetim, tek uygulama planı') ve söz ('Check the code base, don't code.') bir iş sırası anlatıyordu; sekme başlığı bulgusu, başlık-açıklama ve paylaşım görseli kalemleri ve ölçüm satırı çipi taşıyordu, hiçbirini açıklamıyordu. Çip yalnız pilot kalemlerinin sırayla, tek tek uygulandığı iki cümlede kaldı; ad kartın 'hepsini birden değil, tek tek uygula' disiplininden, söz aynı dersin altyazısından ('That's why I like to build the plan and go one point at a time.', kur_musteri.py SOZ_YEREL)."
     },
     "TD5WeDXC": {
       "ad": "Site ekleme, sitemap gönderimi, index talebi",
