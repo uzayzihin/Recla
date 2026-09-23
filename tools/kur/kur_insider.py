@@ -271,9 +271,12 @@ SAYFA_CSS = r"""
 .on .cip code{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--soluk)}
 .on .cip .ayrac{color:var(--soluk);font-weight:400}
 .on .cip[aria-expanded="true"]{background:var(--vurgu-acik);border-color:transparent}
-.on .cip-kap{position:relative;align-self:stretch;display:flex}
-.on .acilir{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:4;margin:0;background:var(--pill);color:var(--pill-yazi);font-size:15px;line-height:1.5;padding:12px 14px;border-radius:14px;box-shadow:var(--golge-buyuk);cursor:pointer}
-.kartcik.balonlu{position:relative;z-index:3}
+.talimat-seridi{margin-top:14px;display:grid;grid-template-columns:1fr auto;align-items:start;gap:4px 12px;background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:16px 12px 16px 18px;border-left:4px solid var(--vurgu);scroll-margin-bottom:16px}
+.talimat-seridi .gozetim{margin:0;grid-column:1}
+.talimat-seridi .gozetim code{font-family:var(--mono);letter-spacing:0;text-transform:none}
+.talimat-seridi [data-talimat-metin]{grid-column:1;font-size:16px;line-height:1.55}
+.talimat-seridi .kapat{grid-column:2;grid-row:1/span 2;min-width:44px;min-height:44px;border:0;border-radius:99px;background:var(--cip);color:var(--murekkep);font:600 18px/1 var(--sans);cursor:pointer}
+.talimat-seridi .kapat:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
 .on .alt{font-size:15px;line-height:1.5;color:var(--soluk)}
 .on .sec{margin-top:auto;width:100%}
 .on .isaret{display:none;align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--vurgu-metin);background:var(--vurgu-acik);border-radius:6px;padding:3px 8px}
@@ -329,6 +332,8 @@ M = {
     "sec": ("Bunu seçerdim", "I'd pick this"),
     "isaret": ("Seçimin", "Your pick"),
     "arka": ("Kapalı kart", "Face-down card"),
+    "talimat_etiket": ("Talimat", "Rule"),
+    "kapat": ("Talimatı kapat", "Close the rule"),
     "neden": ("Neden bunu seçtin?", "Why did you pick this one?"),
     "neden_ph": ("Seçimini ne belirledi? Tek cümle yeter.", "What tipped it? One sentence is enough."),
     "neden_ipucu": ("İsteğe bağlı. Adını ya da işletmenin adını yazma.", "Optional. Don't write your name or your business's name."),
@@ -418,12 +423,14 @@ function metinleriUygula(){
   document.documentElement.lang = dil;
   $$('[data-i18n]').forEach(function(x){ var c = M[x.getAttribute('data-i18n')]; if (c) x.textContent = c[dil === 'en' ? 1 : 0]; });
   $$('[data-i18n-ph]').forEach(function(x){ var c = M[x.getAttribute('data-i18n-ph')]; if (c) x.setAttribute('placeholder', c[dil === 'en' ? 1 : 0]); });
+  $$('[data-i18n-aria]').forEach(function(x){ var c = M[x.getAttribute('data-i18n-aria')]; if (c) x.setAttribute('aria-label', c[dil === 'en' ? 1 : 0]); });
   $$('[data-dil]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-dil') === dil ? 'true' : 'false'); });
   document.title = m('title');
   if (test && !test.hazirlaniyor) {
     $('[data-giris]').textContent = tm(test, 'giris');
     $('[data-soru]').textContent = tm(test, 'soru');
     kartlariBas();
+    if (durum.acikCip) serit(durum.acikCip);
   }
   izBas();
 }
@@ -496,21 +503,15 @@ function kartlariBas(){
       var cip = tm(x, 'cip'), i = cip.lastIndexOf(' · ');
       var b = el('button', 'cip'); b.type = 'button';
       b.appendChild(el('span', '', cip.slice(0, i))); b.appendChild(el('span', 'ayrac', '·')); b.appendChild(el('code', '', cip.slice(i + 3)));
-      var kap = el('div', 'cip-kap');
-      var ac = el('p', 'acilir', tm(x, 'acilan_talimat')); ac.id = 'acilir-' + id;
-      var acik = durum.acikCip === id;
-      b.setAttribute('aria-expanded', acik ? 'true' : 'false'); b.setAttribute('aria-controls', ac.id); ac.hidden = !acik;
-      kart.classList.toggle('balonlu', acik);
-      // Yanlılık kapısı (UavVPv1V · öz-denetim C1 ve 2. tur D2-1/D2-3): talimat, kartın boyunu değiştirmeyen
-      // bir baloncukta, çipin ÜSTÜNDE açılır (sitedeki kimlik baloncuğu gibi; seçim düğmesini örtmez). Aynı anda tek baloncuk; kapanınca iki kart
-      // yine eşit. Her dokunuş kayda girer (dkgzCY1z), açarken de kapatırken de.
-      b.addEventListener('click', function(ev){
-        ev.stopPropagation();
+      b.setAttribute('aria-expanded', durum.acikCip ? 'true' : 'false'); b.setAttribute('aria-controls', 'talimat-seridi');
+      // Yanlılık kapısı (UavVPv1V · öz-denetim 1. tur C1 · 2. tur D2-1/D2-3 · 3. tur D3-1): talimat hiçbir
+      // kartın içinde açılmaz; iki kartın ALTINDA tek bir şeritte açılır. Kart boyu değişmez, hiçbir kartın
+      // önerisi örtülmez, iki çip aynı hâli gösterir. Her dokunuş kayda girer (dkgzCY1z).
+      b.addEventListener('click', function(){
         if (!durum.kaydedildi && durum.cip.indexOf(id) < 0) durum.cip.push(id);
-        balon(durum.acikCip === id ? '' : id);
+        serit(durum.acikCip === id ? '' : id);
       });
-      ac.addEventListener('click', function(ev){ ev.stopPropagation(); balon(''); });
-      kap.appendChild(b); kap.appendChild(ac); on.appendChild(kap);
+      on.appendChild(b);
     }
     var alt = liste(tm(x, 'alt'));
     if (alt.length) on.appendChild(el('p', 'alt', alt.join(' ')));
@@ -523,18 +524,21 @@ function kartlariBas(){
   });
 }
 
-function balon(id){
+// Ortak talimat şeridi: içerik dokunulan kartın talimatı (bu testte iki kartta aynı), etiket yalnız kimlik
+// (ad, yani testin ölçtüğü değişken, şeritte yazılmaz).
+function serit(id){
   durum.acikCip = id;
-  $$('.kartcik').forEach(function(kk){
-    var acik = !!id && kk.getAttribute('data-secenek') === id;
-    var b = $('.on .cip', kk), a = $('.on .acilir', kk);
-    if (b) b.setAttribute('aria-expanded', acik ? 'true' : 'false');
-    if (a) a.hidden = !acik;
-    kk.classList.toggle('balonlu', acik);
-  });
+  var s = $('#talimat-seridi'), x = id ? secenek(id) : null;
+  $$('.kartcik .on .cip').forEach(function(c){ c.setAttribute('aria-expanded', x ? 'true' : 'false'); });
+  if (!x) { s.hidden = true; return; }
+  $('[data-talimat-kimlik]', s).textContent = x.kimlik;
+  $('[data-talimat-metin]', s).textContent = tm(x, 'acilan_talimat');
+  $('[data-talimat-metin]', s).lang = dil;
+  var yeni = s.hidden; s.hidden = false;
+  if (yeni) { try { s.scrollIntoView({ behavior: azHareket ? 'auto' : 'smooth', block: 'nearest' }); } catch (_) {} }
 }
-document.addEventListener('click', function(){ if (durum.acikCip) balon(''); });
-document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && durum.acikCip) balon(''); });
+$('[data-talimat-kapat]').addEventListener('click', function(){ serit(''); });
+document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && durum.acikCip) serit(''); });
 
 metinleriUygula();
 if (oku(ss, TAMAM)) { durum.kaydedildi = true; sonuGoster(); return; }
@@ -622,8 +626,8 @@ def kart_yuzu(x):
     h += '<p class="govde">' + e(" ".join(x["metin_tr"])) + '</p>'
     if x.get("cip_tr"):
         ad, _, kod = x["cip_tr"].rpartition(" · ")
-        h += ('<div class="cip-kap"><button type="button" class="cip" aria-expanded="false"><span>' + e(ad) + '</span><span class="ayrac">·</span><code>'
-              + e(kod) + '</code></button><p class="acilir" hidden>' + e(x["acilan_talimat_tr"]) + '</p></div>')
+        h += ('<button type="button" class="cip" aria-expanded="false" aria-controls="talimat-seridi"><span>' + e(ad)
+              + '</span><span class="ayrac">·</span><code>' + e(kod) + '</code></button>')
     if x.get("alt_tr"):
         h += '<p class="alt">' + e(" ".join(x["alt_tr"])) + '</p>'
     h += '<button type="button" class="pill sec">' + e(M["sec"][0]) + '</button>'
@@ -662,6 +666,11 @@ def sayfa_bas(testler):
         '<section class="sahne" data-akis aria-labelledby="soru">'
         '<h2 id="soru" data-soru hidden></h2>'
         '<div class="ikili">' + kartlar + '</div>'
+        '<div class="talimat-seridi" id="talimat-seridi" role="region" aria-live="polite" hidden>'
+        '<p class="gozetim">' + s("talimat_etiket") + ' · <code data-talimat-kimlik></code></p>'
+        '<p data-talimat-metin></p>'
+        '<button type="button" class="kapat" data-talimat-kapat aria-label="' + e(M["kapat"][0]) + '" data-i18n-aria="kapat">×</button>'
+        '</div>'
         '</section>\n'
         '<section class="neden" data-akis hidden>'
         '<label for="neden" data-i18n="neden">' + e(M["neden"][0]) + '</label>'
