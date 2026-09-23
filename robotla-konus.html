@@ -80,7 +80,10 @@ html .sahne[data-durum="konusuyor"] button.pill.vurgu.buyuk,html .sahne[data-dur
 .iz{margin-top:34px;padding-top:26px;border-top:1px solid var(--cizgi)}
 .iz ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .iz li{font-size:15.5px;line-height:1.55}
-.iz li .k{margin-left:4px;display:inline-flex;align-items:center;min-height:44px;padding-block:0;margin-block:2px}
+/* Balon satıra göre konumlanır (çipe göre değil): 375 px'te sağdan taşmaz (öz-denetim 6. tur ölçtü: 3 çipte 18-113 px taşma). */
+.iz li{position:relative}
+.iz li .k{margin-left:4px;display:inline-flex;align-items:center;min-height:44px;padding-block:0;margin-block:2px;position:static}
+.iz li .k .k-balon{max-width:min(300px,100%)}
 .iz .ipucu{font-size:14px;color:var(--soluk);margin:-4px 0 14px}
 .kayit{font-size:14px;line-height:1.5;color:var(--soluk);margin-top:22px}
 .kayit a{color:var(--murekkep);font-weight:600}

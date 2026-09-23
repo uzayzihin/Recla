@@ -185,7 +185,10 @@ html .sahne[data-durum="konusuyor"] button.pill.vurgu.buyuk,html .sahne[data-dur
 .iz{margin-top:34px;padding-top:26px;border-top:1px solid var(--cizgi)}
 .iz ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .iz li{font-size:15.5px;line-height:1.55}
-.iz li .k{margin-left:4px;display:inline-flex;align-items:center;min-height:44px;padding-block:0;margin-block:2px}
+/* Balon satıra göre konumlanır (çipe göre değil): 375 px'te sağdan taşmaz (öz-denetim 6. tur ölçtü: 3 çipte 18-113 px taşma). */
+.iz li{position:relative}
+.iz li .k{margin-left:4px;display:inline-flex;align-items:center;min-height:44px;padding-block:0;margin-block:2px;position:static}
+.iz li .k .k-balon{max-width:min(300px,100%)}
 .iz .ipucu{font-size:14px;color:var(--soluk);margin:-4px 0 14px}
 .kayit{font-size:14px;line-height:1.5;color:var(--soluk);margin-top:22px}
 .kayit a{color:var(--murekkep);font-weight:600}
@@ -383,7 +386,7 @@ def cta_karsitlik_kotu(stil):
         m = re.match(r"var\(--([\w-]+)\)", deger)
         return tablo.get(m.group(1)) if m else deger
 
-    kural_acik = re.findall(r"(?<![\w)\]]\s)\.pill\.vurgu\.buyuk\{background:([^;]+);color:([^}]+)\}", stil)
+    kural_acik = re.findall(r"(?:^|\n|\})\.pill\.vurgu\.buyuk\{background:([^;]+);color:([^}]+)\}", stil)
     kural_koyu = re.findall(r":root\[data-theme=\"dark\"\] \.pill\.vurgu\.buyuk\{background:([^;]+);color:([^}]+)\}", stil)
     if not kural_acik or not kural_koyu:
         return 2
@@ -437,8 +440,11 @@ def kapilar(html):
     stil = "".join(re.findall(r"<style>(.*?)</style>", html, re.S))
     sonuc["CTA karşıtlığı 4,5 altı şema"] = cta_karsitlik_kotu(stil)
     # Basılan stilin SON kuralı okunur (sonra yazılan kural öncekini ezer).
+    # Tek blok şartı: aynı seçici iki kez basılırsa kademe belirsizleşir, kapı yanlış yeşil verebilir (6. tur).
     cip = re.findall(r"\.iz li \.k\{([^}]*)\}", stil)
-    sonuc["44 px altı kaynak izi çipi"] = 0 if cip and "min-height:44px" in cip[-1] else 1
+    sonuc["44 px altı kaynak izi çipi"] = 0 if len(cip) == 1 and "min-height:44px" in cip[0] and "position:static" in cip[0] else 1
+    sonuc["balon satıra bağlı değil (taşma riski)"] = 0 if re.search(r"\.iz li\{position:relative\}", stil) and re.search(r"\.iz li \.k \.k-balon\{max-width:min\(300px,100%\)\}", stil) else 1
+    sonuc["CTA kuralı tek blok değil"] = 0 if len(re.findall(r"(?:^|\n|\})\.pill\.vurgu\.buyuk\{", stil)) == 1 else 1
     bag = re.findall(r"\.durum a,\.mikrofon a,\.kayit a\{([^}]*)\}", stil)
     sonuc["44 px altı metin içi bağ kuralı"] = 0 if bag and re.search(r"padding-block:(1[4-9]|[2-9]\d)px", bag[-1]) else 1
     sonuc["koyu şemada durum rengi ezilen düğme"] = 0 if 'html .sahne[data-durum="izin"] button.pill.vurgu.buyuk' in stil else 1
