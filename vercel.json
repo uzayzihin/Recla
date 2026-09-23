@@ -5,8 +5,7 @@
   "redirects": [
     { "source": "/teshis", "destination": "/", "permanent": true },
     { "source": "/teshis/", "destination": "/", "permanent": true },
-    { "source": "/satin-al", "destination": "/#teshis-formu", "permanent": false },
-    { "source": "/satin-al/", "destination": "/#teshis-formu", "permanent": false }
+    { "source": "/satin-al", "destination": "/#teshis-formu", "permanent": false }
   ],
   "rewrites": [
     { "source": "/randevu", "destination": "/randevu.html" },
@@ -28,7 +27,7 @@
     {
       "source": "/app/:path*",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex" }
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
     },
     {
