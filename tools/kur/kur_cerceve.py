@@ -2,7 +2,11 @@
 # Kaynak doğruluk: landing (ortak.css --vurgu #C85A3A terracotta + karanlık mod).
 # Hukuk sayfaları ve satin-al altın (#B8893A) ve karanlık modsuzdu; ret.html zaten terracottaydı.
 # Kullanım:  RECLA_HEDEF=/yol/dal python3 kur_cerceve.py
-import os, pathlib, re
+import os, pathlib, re, sys, json
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+# Künye TEK kaynaktan (F7b): kaşe OLGULAR.md'den kur_ortak.KASE'ye okunur; altbilgi, hukuk metinlerindeki şirket bloğu ve
+# JSON-LD kurum düğümü aynı dizgeyi basar (kETG9fgX NAP birebir).
+from kur_ortak import KASE, kunye, ld_kurum, kunye_kapisi, KunyeDurdu, sayi_ayrilma_eki
 
 # Varsayılan hedef: DEPO KÖKÜ (tools/kur/../..). Başka yere basmak için RECLA_HEDEF.
 HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", pathlib.Path(__file__).resolve().parent.parent.parent))
@@ -31,10 +35,10 @@ def ust(kendi, nav=True):
 
 def alt(kendi):
     return ('<footer class="rc-legal__foot">'
-      '<div class="rc-legal__foot-brand">'+ISARET+'<span>Recla<small>PCS Yazılım Organizasyon Ltd. Şti.</small></span></div>'
+      '<div class="rc-legal__foot-brand">'+ISARET+'<span>Recla<small>'+KASE["unvan"]+'</small></span></div>'
       '<div class="rc-legal__foot-links">'+"".join(
         '<a href="%s"%s>%s</a>'%(y," aria-current=\"page\"" if y==kendi else "",a) for y,a in ALT_BAG)+'</div>'
-      '<div class="rc-legal__foot-copy">© 2026 PCS Yazılım Organizasyon Limited Şirketi · '
+      '<div class="rc-legal__foot-copy">© 2026 '+kunye()+' · '
       '<a href="mailto:hello@recla.app">hello@recla.app</a></div></footer>')
 
 # --- Palet: landing ile birebir, karanlık mod dahil (legal.css'in değişken ADLARI korunur) ---
@@ -109,16 +113,21 @@ CIP_CSS = """
 """
 def cip(*ids): return " ".join('<code class="k">%s</code>'%i for i in ids)
 IZ = ('<section class="rc-iz">'
-  '<p><b>Bu sayfadaki her iddianın bir kaynağı var.</b> Recla\u2019yı kuran robotlar 511 pazarlama '
+  # Sayı ELLE yazılmaz (magician satır 4; öz-denetim 3. tur D8): kur_ortak.olcum()'dan. Metin aynı, yalnız sayının kaynağı.
+  '<p><b>Bu sayfadaki her iddianın bir kaynağı var.</b> Recla\u2019yı kuran robotlar %d pazarlama '
   'dersi okudu; sayfadaki cümlelerin yanındaki küçük kod, o cümleyi öğreten dersin kimliğidir. '+cip("SJ9l98kf","XJUqWH34")+'</p>'
   '<p>Müşteri sonucu henüz sıfır. Bunu gizlemiyoruz: yükselen yıldız acemi değil, sadece erken. '
   'Bu yüzden ilk proje ücretsiz. '+cip("UlyZHxIs","oriy7qVC")+'</p>'
   '<p class="aciklama">Üstüne gel, dersin adını gör; bir daha dokun, profesörün kendi talimatını oku. '
-  'Uydurma yok. '+cip("XJUqWH34")+'</p></section>')
+  'Uydurma yok. '+cip("XJUqWH34")+'</p></section>') % __import__("kur_ortak").OLCUM["kart"]
 
 def iz_ekle(dosya="hakkimizda.html"):
     p = HEDEF/dosya; s = p.read_text(encoding="utf-8")
-    if "rc-iz" in s: return "zaten var"
+    if "rc-iz" in s:
+        # Bölüm varsa sayısı TAZELENİR (önce "zaten var" deyip dokunmuyordu: ölçüm değişse sayfa bayat kalırdı)
+        yeni = re.sub(r'<section class="rc-iz">.*?</section>', lambda _: IZ, s, count=1, flags=re.S)
+        if yeni == s: return "zaten var, sayı güncel (%d)" % __import__("kur_ortak").OLCUM["kart"]
+        p.write_text(yeni, encoding="utf-8"); return "sayı tazelendi"
     kim = (pathlib.Path(__file__).parent/"kimlikler3.js").read_text(encoding="utf-8")
     s = s.replace("</head>", "<style>"+CIP_CSS+"</style>\n</head>", 1)
     s = s.replace("</main>", IZ+"\n</main>", 1)
@@ -315,7 +324,7 @@ def em_dash_say(dosya, ayrinti=False):
     korur (00-SISTEM alıntı kuralı). Örn. fsOHWDD4: "BIG LETTERS DON'T INSPIRE CURIOSITY —
     they DRAW ATTENTION." Bu tire Recla'nın nesri değil, dersin cümlesidir.
     """
-    import re as _re, json as _json
+    import re as _re
     p = HEDEF/dosya
     if not p.exists(): return None
     s = p.read_text(encoding="utf-8")
@@ -442,6 +451,50 @@ def aa_karsitlik():
         sonuc.append("%s:%d" % (ad, d))
     return " · ".join(sonuc) if sonuc else "yok"
 
+# --- KAŞE KÜNYESİ (F7b · D6 + NAP): statik sayfaların şirket bloğu, veri sorumlusu satırı, /randevu altbilgisi ve JSON-LD
+# kurum düğümü kaşeyle birebir olur. Önce adres "No: 281/24 İç Kapı No: 53" biçimindeydi ve "Zaim Teknopark" geçmiyordu.
+# Hepsi bellekte hazırlanır, her sayfa kunye_kapisi()'ndan geçer, ANCAK hepsi geçerse yazılır (yarım basım yok).
+# Tekrar koşturulabilir: ikinci koşuda değişiklik 0.
+KUNYE_SAYFA = ("hakkimizda.html", "iletisim.html", "kvkk.html", "kosullar.html", "gizlilik.html",
+               "satin-al.html", "randevu.html", "ret.html")
+JSONLD_YOK = {"ret.html"}      # işlemsel sayfa (kişiye özel jeton, noindex): yapısal veri taşımaz; görünür künye yine şart
+def _kunye_blok():
+    return KASE["tam"] + "<br>\n    Posta kodu: 34303<br>\n    MERSİS " + KASE["mersis"] + "<br>"
+def _ld_tazele(s):
+    def tazele(m_):
+        d = json.loads(m_.group(1))
+        dugum = d.get("@graph") or [d]
+        for i, n in enumerate(dugum):
+            if n.get("@id") == "https://recla.app/#kurum":
+                dugum[i] = ld_kurum()
+        g = json.dumps(d, ensure_ascii=False, separators=(",", ":"))
+        g = g.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+        return '<script type="application/ld+json">' + g + "</script>"
+    return re.sub(r'<script type="application/ld\+json">(.*?)</script>', tazele, s, flags=re.S)
+def kunye_hizala():
+    yeni, d = {}, 0
+    for ad in KUNYE_SAYFA:
+        p = HEDEF/ad
+        if not p.exists(): continue
+        s = eski = p.read_text(encoding="utf-8")
+        s = re.sub(r"Halkalı Merkez Mah\. Halkalı Cad\. No: 281/24 İç Kapı No: 53<br>\s*Küçükçekmece / İstanbul 34303<br>",
+                   lambda _: _kunye_blok(), s)
+        s = s.replace("Veri sorumlusu: <b>PCS Yazılım Organizasyon Limited Şirketi</b> (Türkiye, İstanbul).",
+                      "Veri sorumlusu: <b>%s</b> (%s · MERSİS %s)." % (KASE["yasal"], KASE["tam"], KASE["mersis"]))
+        s = s.replace("<div>Recla · PCS Yazılım Organizasyon Ltd. Şti. · hello@recla.app</div>",
+                      "<div>Recla · hello@recla.app<br>%s</div>" % kunye())
+        s = _ld_tazele(s)
+        # Kuruluş yılı OLGULAR'dan (şef 23 Eyl 01:1x: Hakkımızda "2023'ten beri" yanlış olgu; metnin geri kalanı F8'de).
+        s = re.sub(r"\d{4}'(?:ten|tan|den|dan) beri B2B", "%s'%s beri B2B" % (KASE["kurulus"], sayi_ayrilma_eki(KASE["kurulus"])), s)
+        yillar = set(re.findall(r"(\d{4})'(?:ten|tan|den|dan) beri", s))
+        if yillar - {KASE["kurulus"]}:
+            raise KunyeDurdu("%s: kuruluş yılı OLGULAR'la (%s) tutmuyor: %s. BASILMADI" % (ad, KASE["kurulus"], sorted(yillar)))
+        kunye_kapisi(s, ad, org_sart=ad not in JSONLD_YOK)     # geçmezse KunyeDurdu: hiçbir sayfa yazılmaz
+        yeni[ad] = s; d += s != eski
+    for ad, s in yeni.items():
+        (HEDEF/ad).write_text(s, encoding="utf-8")
+    return "%d sayfa künye kapısından geçti · %d sayfa değişti" % (len(yeni), d)
+
 def yama(dosya):
     p = HEDEF/dosya
     s = p.read_text(encoding="utf-8")
@@ -508,3 +561,4 @@ body{flex-direction:column}
     print("  satin-al:", satin_al_temizle())
     print("  sitemap:", sitemap_lastmod())
     print("  AA karşıtlık:", aa_karsitlik())
+    print("  kaşe künyesi:", kunye_hizala())

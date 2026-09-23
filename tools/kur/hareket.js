@@ -18,6 +18,10 @@
   }
   /* e1/e4 · bölüm ödülü: kaydırınca beliren blok */
   kur(".acil",function(el){ el.setAttribute("data-acildi","1"); el.classList.add("goruldu"); },0.05);
+  /* e3 · her bölümün SON ders çipi ilk görünüşünde bir kez nabız atar (fsOHWDD4 kapatılmamış boşluk). Hareket CSS'te
+     yalnız prefers-reduced-motion: no-preference altında; burada yalnız sınıf eklenir, 1,4 sn sonra kaldırılır. */
+  [].slice.call(document.querySelectorAll("section")).forEach(function(s){ var c=s.querySelectorAll("code.k"); if(c.length) c[c.length-1].setAttribute("data-nabiz","1"); });
+  kur("[data-nabiz]",function(el){ el.setAttribute("data-acildi","1"); if(R) return; el.classList.add("nabiz"); setTimeout(function(){ el.classList.remove("nabiz"); },1400); },1);
   /* a2 · canlı şema: görünür alana girince çizgiler 90 ms arayla çizilir */
   kur(".sema",function(el){ el.setAttribute("data-acildi","1"); el.classList.add("cizildi"); },0.2);
   /* a3 · sayaç: bitiş değeri HTML'de basılı (olcum()); görünür alana girince 0'dan sayar. Genişlik sabitlenir → CLS 0 */

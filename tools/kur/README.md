@@ -9,7 +9,12 @@ Sayfayı elle düzenlemek yanlıştır; bir sonraki basımda kaybolur. Metni ya 
 python3 tools/kur/bas.py                      # index.html + yatirimci.html
 python3 tools/kur/kur_r.py robots.html        # robots.html
 python3 tools/kur/kur_cerceve.py              # statik sayfaların ortak çerçevesi + AA renkleri
+python3 tools/kur/kur_log.py                  # robots/<ad>/log/index.html × 5 (yapım günlüğü)
+python3 tools/kur/kur_vaka.py                 # vaka/<slug>/index.html (anonim; adlı sürüm yalnız izin dosyasıyla)
+python3 tools/kur/kimlik_ekle.py <kimlik>...  # baloncuk sözlüğüne eksik ders kimliğini KARTTAN ekler
 ```
+
+Her üretici `--sina` ile kırmızı/yeşil sınanır: `kur_kosu.py` · `kur_karne.py` · `kur_log.py` · `kur_vaka.py`.
 
 Varsayılan hedef **depo köküdür**. Başka yere basmak için:
 
@@ -33,9 +38,20 @@ RECLA_HEDEF=/bir/yol python3 tools/kur/bas.py
 | Kapı | Nerede | Kural |
 |---|---|---|
 | Bitmiş külliyat | `kur_ortak.olcum()` | kart sayısı kayıtla tutmalı (`KAYITLI_KART`: Strategic Marketing 191 · AI Automation 320). Tutmazsa `OlcumDurdu` |
-| Kurulu sistem | `kur_ortak.olcum()` | `SKILL.md` sayısı `KAYITLI_SKILL` (22 Eyl: 13) ile tutmalı. Yeni skill eklendiyse sabit güncellenir (karar insanın) |
+| Kurulu sistem | `kur_ortak.olcum()` | `SKILL.md` sayısı `KAYITLI_SKILL` (15; şef kararı 23 Eyl 00:3x, 01-DURUM "Son kararlar": 13→14 vaka, 14→15 geo) ile tutmalı. Yeni skill eklendiyse sabit güncellenir (karar insanın) |
 | Geçersiz CSS | `kur_ortak.css_kapisi()` | `<style>` içinde `#` + boşluk ile başlayan satır **0**. Python yorumu CSS'e sızarsa ayrıştırıcı ardındaki kuralı da düşürür |
-| Ölü çip | `kur_r.py` | sayfada anılan her ders kimliği sözlükte olmalı |
+| Ölü çip | `kur_ortak.cip_kapisi()` (her sayfa; `/robots` kendi sözlüğüyle) | sayfada anılan her ders kimliği sözlükte olmalı |
+| Karne sızıntısı | `kur_karne.kapi()` + `kur_ortak.karne_sayfa_kapisi()` | karne kaynağındaki işletme/kişi adı ve dizin slug'ı sayfada 0 |
+| Canlı kat | `kur_ortak.canli_kat()` | şemanın rol skill toplamı diskteki kurulu sisteme eşit |
+| Log beyaz liste | `kur_log.py` | yol, sha, dal, model/araç adı, dizin adı, slug, işletme/kişi adı basılacaksa durur |
+| Vaka maskesi + izin | `kur_vaka.py` | maskelenen ad sayfada/adreste 0; adlı sürüm yalnız `<ad>.izin.json` + md'de "yazılı, alındı" |
+| Ölü CSS | `kur_ortak.sayfa_ayikla()` (her sayfa) | gövdede ve betiğin sınıf bağlamında (`class="…"`, `classList`, `className`) geçmeyen sınıfın kuralı basılmaz; kalan ölü sınıf 0 |
+| Rol adı ↔ başlık | `kur_log.py` (modül başı) | günlük kısa adı ve başlığı `kur_ortak.KAYIT_AD` / `KAYIT_BASLIK`'tan; kadro robotunun başlığı kısa adıyla başlamazsa durur (`-O` ile düşmez) |
+| Robot kümesi | `kur_ortak.kume_kapisi()`: kur_ortak içe aktarılırken (beş üreticinin beşi) + `kur_log.py`'de her sözlüğün tanımlandığı satırın altında | robot adı taşıyan yedi sözlük (`KAYIT_AD` · `KAYIT_BASLIK` · `ROL` · `ADLAR` · `IZINLI_HUKUM` · `IZINLI_TUR` · `OKU`) ve `ROL`'ün kadro robotları ↔ `KADRO` diskteki `KIMLIK.md` kümesiyle birebir; bir robot iki rolde olamaz. `KumeDurdu`, `-O` ile düşmez |
+| Kaşe künyesi | `kur_ortak.kase()` (içe aktarılırken) + `kur_ortak.kunye_kapisi()` (her sayfa) | künye `Bilinc/recla/OLGULAR.md` "Kaşe (birebir)" satırından okunur; dosya yoksa, 7 satır değilse, MERSİS ≠ `0` + VKN + `00001` ise ya da "Adres" satırı kaşeyle aynı değilse `KunyeDurdu`. Basılı sayfada: görünür künye (unvan · kaşe adresi · MERSİS) var, eski adres biçimi (`İç Kapı`, `No: 281/24`) 0, "Teknopark İstanbul" (Zaim'siz) ve `teknoparkistanbul` 0 (`yanlis_kurum()`: Türkçe harf katlanır, varlıklar iki kez çözülür, iki sözcük arasında harf/rakam dışı her şey ve etiket ayırıcıdır; yalnız küçük harfli cins isim "teknopark" + cümle noktalaması geçer), Organization JSON-LD'de `legalName` + `taxID` + kaşe adresi; bozuk ya da beklenmeyen biçimli JSON-LD de `KunyeDurdu` |
+| Yarım basım yok | `bas.py` · `kur_log.py` · `kur_cerceve.kunye_hizala()` | sayfalar önce bütün kapılardan geçer, ancak hepsi geçerse yazılır |
+| Tek koşu tanımı | `kur_ortak.kosu_sayisi()` | kayıtlı koşu aynı fonksiyonu toplar; şema düğümü ve rol dökümü onu `kayit_sayisi()` üstünden toplar |
+| Günlük birimi | `kur_ortak.KAYIT_BIRIM` · `kayit_birimi()` · `toplam_birimi()` · `kayit_sayisi()` | her günlüğün birimi tek yerde (denetçi "hüküm", ötekiler "koşu"); bağlantı, günlük başlığı, gün başlığı, `/robots` dökümü ve şema düğümü buradan basar; birimi karışık toplam "kayıt" der, tek günlüklü rolün düğümü günlüğün kendi birimini. Denetçide kayıt dizini ≠ `hukum.json` sayısıysa `KatDurdu` |
 | Kurulu ↔ disk | `kur_r.py` | sayfada "kurulu" denen her skill diskte olmalı, sayıları eşit olmalı |
 | Yer tutucu | `kur_r.py` | `@@` kalmamalı |
 
@@ -48,10 +64,14 @@ Sayfadaki **hiçbir sayı elle yazılmaz**. Hepsi `kur_ortak.olcum()`'dan:
 | ders kartı (511) | `Bilinc/kartlar/{strategic-marketing,ai-automation}/*.md` sayımı |
 | içerikli (508) | `kart − kaldirilmis` (türetilir) |
 | kaldırılmış (3) | **sabit** `KAYITLI_KALDIRILMIS`; diskten türetilemiyor, kaynağı `01-DURUM` |
-| kurulu sistem (13) | `Robotlar/*/skills/*/SKILL.md` sayımı |
+| kurulu sistem (15) | `Robotlar/*/skills/*/SKILL.md` sayımı |
 | robot (3) | `KADRO` dizinlerinde `KIMLIK.md` sayımı (`organizasyon` ve `site` üst rol, sayılmaz) |
 | kayıtlı koşu | `Robotlar/*/kayit/<zaman damgası>` benzersiz sayımı |
 | ölçüm tarihi | kaynak dosyaların en yeni `mtime`'ı |
+
+Şirket künyesi de elle yazılmaz: unvan, kaşe adresi, VKN, MERSİS, kuruluş yılı, kurucu ve `/yatirimci`'nin kurumu
+`kur_ortak.kase()` ile `Bilinc/recla/OLGULAR.md`'den okunur (şefin dosyası, salt okunur). Posta kodu (34303) kaşede
+yok, canlı JSON-LD'deki değer olarak `KURUM`'da durur.
 
 ## Dosyalar
 
@@ -62,7 +82,10 @@ Sayfadaki **hiçbir sayı elle yazılmaz**. Hepsi `kur_ortak.olcum()`'dan:
 | `kur_k.py` | kullanıcı sayfasının metni ve teşhis formu |
 | `kur_y.py` | yatırımcı sayfasının metni |
 | `kur_r.py` | `robots.html` (kadro sayfası), dört kapılı |
-| `kur_cerceve.py` | statik sayfaların ortak başlık/altbilgi, AA renkleri, em dash temizliği |
+| `kur_log.py` · `kur_karne.py` | robot başına yapım günlüğü · satış karnesi veri katmanı (beyaz liste) |
+| `kur_vaka.py` | anonim vaka sayfası (`Bilinc/recla/vakalar/*-anonim.md`) |
+| `kimlik_ekle.py` | eksik ders kimliğini karttan sözlüğe ekler |
+| `kur_cerceve.py` | statik sayfaların ortak başlık/altbilgi, AA renkleri, em dash temizliği, kaşe künyesi (`kunye_hizala()`: şirket bloğu, veri sorumlusu, JSON-LD kurum düğümü) |
 | `kimlikler3.js` | ders kimliği → ders adı ve profesörün kendi talimatı (baloncuk) |
 | `ortak.css` · `canli2.js` | ortak tasarım katmanı · canlı teşhis alanı |
 | `kur_t.py` · `kur_n8n.py` | eski teşhis sayfası ve n8n akış belgeleri (tarihsel; basımda kullanılmaz) |

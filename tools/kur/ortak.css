@@ -136,19 +136,18 @@ html.js .sema.cizildi .hat{transition:stroke-dashoffset .8s ease-out;transition-
 .hukum.h-aligned{color:var(--iyi);border:1px solid var(--iyi)}
 .hukum.h-drifted{color:var(--vurgu-metin);border:1px solid var(--vurgu-metin)}
 .hukum.h-incomplete{color:var(--soluk);border:1px solid var(--cizgi);background:var(--cip)}
-/* b1 · ilk üç satır 400 ms arayla belirir; kalan üç satır tık arkasında (fsOHWDD4: kapatılmamış boşluk). Dolgu both: animasyon patlasa da satır görünür */
+/* b1 · ilk üç satır 400 ms arayla belirir, altısı da açık (geçmeyen tıkın arkasına konmaz, b2). Dolgu both: animasyon patlasa da satır görünür */
 @media (prefers-reduced-motion:no-preference){
   /* Kademe, şerit GÖRÜNÜR ALANA GİRİNCE başlar. Önce sayfa yüklenince koşuyordu: şerit kat altındayken
      animasyon bitiyordu, ziyaretçi hiç görmüyordu (öz-denetim 2. tur, Y2). */
   html.js .kosu.goruldu .kosu-liste li[data-n]{animation:gir .55s ease-out both;animation-delay:calc(var(--n,0)*400ms)}
 }
-.kosu details.tik{margin-top:10px;box-shadow:none;border:1px solid var(--cizgi)}
 .kosu .aciklama{margin-top:10px}
 /* d1/d2 · yatırımcı hero: teklif solda sabit, gösterim (şema + şerit) sağda; ≥1000px'te yan yana, altında üst üste (FFPezCVK “side by side”) */
 .hero-sag{margin-top:22px}
-@media (min-width:1120px){
-  /* 680px'lik kolonun dışına taşar; 1120'de sol boşluk 220px > 160px, yatay taşma yok (ölçüldü) */
-  .hero-y{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;align-items:start;width:960px;margin-left:-160px}
+@media (min-width:1100px){
+  /* 680 px'lik okuma kolonundan iki yana taşar: genişlik min(1160, ekran − 64). 32 px kenar boşluğu kalır, yatay taşma 0 */
+  .hero-y{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:start;margin-inline:calc(50% - min(580px, 50vw - 32px))}
   .hero-y .hero-sag{margin-top:0}
   .hero-y .hero-sag .sema{margin-top:0}
   .hero-y .hero-sag .kosu{margin-top:14px}
@@ -163,3 +162,78 @@ html.js .sema.cizildi .hat{transition:stroke-dashoffset .8s ease-out;transition-
 .dil button{border:0;background:transparent;color:var(--soluk);font:600 12px/1 var(--sans);padding:8px 13px;border-radius:99px;cursor:pointer;min-height:44px;min-width:44px}
 .dil button[aria-pressed="true"]{background:var(--pill);color:var(--pill-yazi)}
 .dil button:focus-visible{outline:2px solid var(--vurgu)}
+/* --- Görsel katman Faz 2 · F7 (KARAR-gorsel-katman a2 · b4 · b5 · e · e3 · f) ---
+   İlk ekran iki sütun (öz-denetim 3. tur C1: 1280'de ekranın %72'si boştu · C2: tek 680 px sütun). Yeni renk 0, web fontu 0. */
+.hero-k{display:grid;gap:26px;grid-template-areas:"sol" "sag" "alt"}
+.hero-k .hero-sol{grid-area:sol;min-width:0}
+.hero-k .hero-sag{grid-area:sag;min-width:0}
+.hero-k .hero-sag .canli{margin-top:0}
+.hero-k .hero-alt{grid-area:alt;min-width:0}
+.hero-k .hero-alt .kosu{margin-top:0}
+.hero-k .eylem{margin-top:22px;display:grid;gap:10px;justify-items:start}
+.hero-k .eylem small{font-size:14px;color:var(--soluk)}
+.hero-k .gozetim{margin-bottom:10px}
+.hero-k .hat-bas{margin-top:26px}
+.hero-k .hero-alt .sema{margin-top:4px}
+/* Tek sütunda (≤1099) hero'daki CTA düğmesi basılmaz: aynı eylem sabit alt çubukta ekranda duruyor (tek CTA, satır 3),
+   kutu yukarı çıkar ve ilk ekrana girer (ölçüldü: 375x812'de kutu başlığı 760 px'teydi). */
+@media (max-width:1099px){.hero-k .hero-sol .eylem{display:none}.sayaclar > span{padding:10px 12px}.sayaclar{margin-top:18px}}
+@media (min-width:1100px){
+  /* Sağ sütun (kutu + örnek teşhis) uzun; şerit SOL sütunun altına oturur ki ilk ekranda görünsün (ölçüldü: alt alta
+     dizilince 1280x900'de şerit ilk ekranın dışında kalıyordu) */
+  .hero-k{grid-template-columns:minmax(0,1fr) 440px;grid-template-areas:"sol sag" "alt sag";grid-template-rows:auto 1fr;column-gap:56px;row-gap:26px;align-items:start;
+    margin-inline:calc(50% - min(580px, 50vw - 32px))}
+  .hero-k h1{font-size:46px;line-height:1.08}
+  .hero-k .hero-alt .kosu-liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+  .hero-k .hero-alt .kosu-liste li:nth-child(-n+2){border-top:0}
+  /* marka satırı geniş hero ile aynı hizada */
+  .ust:has(+ .hero-k),.ust:has(+ .hero-y){margin-inline:calc(50% - min(580px, 50vw - 32px))}
+}
+/* sayaç kutucukları: sayı büyük, etiket altta. Sayı BLOK öğe → metin değişimi kutuyu değiştirmez (CLS 0, F6 dersi 3) */
+.sayaclar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.sayaclar > span{background:var(--kart);border-radius:18px;padding:12px 14px;box-shadow:var(--golge);font-size:13px;line-height:1.35;color:var(--soluk)}
+.sayaclar b{display:block;font-family:var(--serif);font-size:clamp(26px,6vw,34px);line-height:1.05;font-weight:700;letter-spacing:-.02em;color:var(--murekkep);margin-bottom:4px}
+.hero-k .mufredat{margin-top:8px;font-size:12px}
+.sayaclar small{display:block;font-size:12px;margin-top:2px}
+/* formu doldurunca ne olur: form + canlı şema yan yana */
+.teshis-izgara{display:grid;gap:8px}
+.teshis-izgara .teshis{margin-top:14px}
+@media (min-width:1100px){
+  .teshis-bolum{margin-inline:calc(50% - min(580px, 50vw - 32px))}
+  .teshis-izgara{grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:start}
+  .teshis-sag .konum{margin-top:14px}
+}
+/* soru başlıkları (fsOHWDD4: her bölüm bir merak boşluğu açar; tek kelimelik etiket değil) */
+h2.bas{margin-bottom:16px}
+/* a2 ikinci kat: robot düğümü bağlantıdır, canlı sayı taşır */
+.sema .dugum-bag{cursor:pointer}
+.sema .dugum-bag:hover .dugum,.sema .dugum-bag:focus-visible .dugum{stroke-width:2.5;fill:var(--cip)}
+.sema .dugum-bag:focus-visible{outline:none}
+.sema .dugum-bag:focus-visible .dugum{stroke:var(--murekkep)}
+.sema .sayi{font-family:var(--mono);font-size:12px;fill:var(--iyi);font-variant-numeric:tabular-nums}
+.sema .nokta{fill:var(--iyi)}
+/* b5 · şeritten günlüğe */
+.kayit-bag{margin-top:10px;font-size:14px}
+.kayit-bag a{color:var(--vurgu-metin);font-weight:600;text-underline-offset:3px;display:inline-block;padding:10px 0;min-height:44px}
+/* b4 · satış karnesi: yedi blok × kurgusal sınama görüşmeleri. Genişlik HTML'de basılı (JS yoksa da doğru) */
+.karne{margin-top:16px;background:var(--kart);border-radius:22px;padding:14px 16px;box-shadow:var(--golge)}
+.karne-lejant{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soluk);margin-bottom:6px}
+.karne-lejant b{font-family:var(--mono);color:var(--murekkep)}
+.karne-satir{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:10px 0;border-top:1px solid var(--cizgi)}
+.karne-satir:first-of-type{border-top:0}
+.karne-ad{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.karne-ad .k{text-transform:none;letter-spacing:.02em}   /* kimlik büyük harfe çevrilirse başka kimlik olur (ölçüldü: iBfWjTFg → İBFWJTFG) */
+.karne-cubuk{display:grid;grid-template-columns:18px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:12.5px}
+.karne-cubuk > span{font-family:var(--mono);color:var(--soluk)}
+.karne-cubuk > b{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.karne-ray{height:8px;border-radius:99px;background:var(--cip);overflow:hidden}
+.karne-ray i{display:block;height:100%;width:var(--y);border-radius:99px;background:var(--vurgu)}
+html.js .karne:not(.goruldu) .karne-ray i{width:0}
+html.js .karne.goruldu .karne-ray i{transition:width .9s cubic-bezier(.32,.72,.33,1);transition-delay:calc(var(--s,0)*70ms)}
+@media (prefers-reduced-motion:reduce){html.js .karne:not(.goruldu) .karne-ray i{width:var(--y)}html.js .karne.goruldu .karne-ray i{transition:none}}
+@media (min-width:700px){.karne-satir{grid-template-columns:200px minmax(0,1fr);align-items:center;column-gap:16px}}
+/* e3 · bölümün son ders çipi ilk görünüşünde BİR KEZ nabız atar (hareket + kontrast), sonra durur. Kapatılmamış boşluk: dokun, dersi gör */
+@media (prefers-reduced-motion:no-preference){
+  .k.nabiz{animation:k-nabiz 1.3s ease-out 1}
+  @keyframes k-nabiz{0%{box-shadow:0 0 0 0 var(--vurgu);color:var(--vurgu-metin)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+}

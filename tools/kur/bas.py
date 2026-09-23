@@ -2,7 +2,7 @@
 # Kullanım:  RECLA_HEDEF=/yol/dal python3 bas.py
 import os, pathlib, sys, re
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from kur_ortak import ld, KURUM, SOSYAL, css_kapisi, hareket_kapisi
+from kur_ortak import ld, KURUM, KASE, css_kapisi, hareket_kapisi, meta, cip_kapisi, karne_sayfa_kapisi, sayfa_ayikla, kunye_kapisi
 from kur_k import kullanici, FORM_CSS
 from kur_y import yatirimci
 
@@ -22,26 +22,14 @@ SAYFA = {
  "yatirimci.html": dict(
    url="https://recla.app/yatirimci", robots="noindex,nofollow",
    title="Yatırımcı sayfası · üç robot, ölçülen sayılar · Recla",
-   desc="Teknopark İstanbul ve ASKON için Recla: dert ve pazar sayıları, adlandırılmış mekanizma, dürüst kanıt, itirazlar ve karar yolu; her cümlenin yanında dersi.",
+   # Kurum adı OLGULAR.md'den (F7b P0: önce "Teknopark İstanbul", yanlış kurum).
+   desc=KASE["yatirimci_kurum"]+" ve ASKON için Recla: dert ve pazar sayıları, adlandırılmış mekanizma, dürüst kanıt, itirazlar ve karar yolu; her cümlenin yanında dersi.",
    ogt="Recla · yatırımcı sayfası"),
 }
 
 def kafa_meta(a):
     y = SAYFA[a]
-    return ('<!doctype html><html lang="tr"><head><meta charset="utf-8">'
-      '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
-      '<link rel="canonical" href="'+y["url"]+'"><meta name="robots" content="'+y["robots"]+'">'
-      '<meta property="og:type" content="website"><meta property="og:url" content="'+y["url"]+'">'
-      '<meta property="og:title" content="'+y["ogt"]+'"><meta property="og:description" content="'+y["desc"]+'">'
-      '<meta property="og:image" content="'+KURUM["gorsel"]+'">'
-      '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-      '<meta property="og:locale" content="tr_TR"><meta property="og:locale:alternate" content="en_US">'
-      '<meta name="twitter:card" content="summary_large_image">'
-      '<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">'
-      '<meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">'
-      '<link rel="icon" type="image/svg+xml" href="/icon.svg">'
-      '<link rel="apple-touch-icon" href="/apple-touch-icon.png">'
-      '<style>:root{color-scheme:light dark}html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n')
+    return meta(y["url"], y["robots"], y["title"], y["desc"], y["ogt"])
 
 def sayfa_dugumu(a):
     y=SAYFA[a]
@@ -71,9 +59,15 @@ def bas_yatirimci():
 
 if __name__=="__main__":
     HEDEF.mkdir(parents=True, exist_ok=True)
+    # İki sayfa da BÜTÜN kapılardan geçer, ANCAK ikisi de geçerse yazılır (yarım basım yok). F7b kırmızı sınaması: yatırımcı
+    # sayfası künye kapısında durduğunda index.html çoktan yazılmış oluyordu.
+    basim = []
     for ad,uret in (("index.html",bas_index),("yatirimci.html",bas_yatirimci)):
-        d=uret(); css_kapisi(d, ad); hareket_kapisi(d, ad); (HEDEF/ad).write_text(d,encoding="utf-8")
+        d, olu_once = sayfa_ayikla(uret(), ad); css_kapisi(d, ad); hareket_kapisi(d, ad); cip_kapisi(d, ad); karne_sayfa_kapisi(d, ad); kunye_kapisi(d, ad)
+        basim.append((ad, d, olu_once))
+    for ad, d, olu_once in basim:
+        (HEDEF/ad).write_text(d,encoding="utf-8")
         kaynak=len(re.findall(r'(?i)kampüs|TRW|Real World|Dojo|cheatsheet|puzzle', d.split("</style>",1)[1]))
-        print("%-15s %7d bayt · çip %3d · i18n %3d · ld+json %d · sızıntı %d" % (
+        print("%-15s %7d bayt · çip %3d · i18n %3d · ld+json %d · sızıntı %d · ölü CSS sınıfı %d → 0" % (
           ad, len(d), d.count('<code class="k">'), d.count('data-i18n='),
-          d.count('application/ld+json'), kaynak))
+          d.count('application/ld+json'), kaynak, olu_once))
