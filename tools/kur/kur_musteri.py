@@ -580,7 +580,9 @@ SOZ_YEREL = {
     "oAsDFGO7": "Outcome first, mechanism second, tool talk last, if ever.",
     "nbjnnQSi": "we also see an FAQ section with our 10 FAQs as we requested and collapsible.",
     # kimlikler3.js'teki söz kaynakta birebir yok: yerine kaynaktan seçildi (kart = BİREBİR ALINTILAR bölümü; altyazı = Masters)
-    "c222SgTu": "Remember, the market is a bunch of people that have a desire, and then there's a bunch of businesses that sell to those people.",
+    # c222SgTu portalda kullanılmıyor (14. tur B-3: çip bindiği sayım cümlesini açıklamıyordu). Kaynaktaki birebir hâli vurgu büyük harfi
+    # taşıyor; balon kapısı (tamamı büyük harf) bunu durdurur: yeniden kullanılırsa başka birebir söz seçilmeli.
+    "c222SgTu": "remember, the MARKET is a bunch of people that have a DESIRE, and then there's a bunch of BUSINESSES that sell to those people.",
     "IcFneFCE": "What we did \u2192 What we learned \u2192 Next move",
     "ormd8kWA": "The auditor flags \u2022 the builder fixes \u2022 the auditor re-checks.",
     "tgbi10vb": "SEO makes you discoverable. AEO makes you answer-ready, GEO makes you citation-ready.",
@@ -602,6 +604,8 @@ SOZ_YEREL = {
     # kaynağın değil); kETG9fgX'in ortak dosyadaki sözü ("A compounding asset.") kaynakta kurulu cümle değildi, kartın alıntısından tam cümle.
     "kETG9fgX": "It's like a compounding asset.",
     "FgQyJrmB": "small is better for the first project",
+    # 14. tur öz-denetimi B-2: kimlikler3.js'teki "If it's not written, it will be assumed." kaynağın cümlesini kesip büyük harfle başlatıyordu
+    "y4NFj4Nv": "And the rule is, if it's not written, it will be assumed.",
 }
 # Kartı olmayan kimlik (eski "CS Sales L9/L10", kaynak özet sayfası) portal gövdesine basılmaz: musteri_notr_ad.json'da
 # [ARAŞTIRILMADI] ve sebebi yazılı; çipi kartlı kimlikle değişti (13. tur, şef kararı).
@@ -611,12 +615,13 @@ KAMPUS_AD = {"strategic-marketing": "Strategic Marketing", "ai-automation": "AI 
 YASAK_KAYNAK = re.compile(r"\bTRW\b|real world|kampüs|kampus|campus|\bdojo\b|puzzle|bulmaca|\btate\b", re.I)
 
 def soz_katla(s):
-    """Birebir karşılaştırma için yalnız BİÇİM katlanır; sözcük ve noktalama olduğu gibi kalır."""
+    """Birebir karşılaştırma için yalnız BİÇİM katlanır; sözcük, noktalama ve büyük/küçük harf olduğu gibi kalır (14. tur öz-denetimi
+    B-2: kartın vurgu büyük harfini düşürmek ve cümlenin girişini kesip büyük harfle başlatmak birebirliği bozuyordu)."""
     s = str(s)
     for a, b in (("\u2019", "'"), ("\u2018", "'"), ("\u201c", '"'), ("\u201d", '"'), ("\u2423", "")):
         s = s.replace(a, b)
     s = re.sub(r"(?m)^[ \t]*>[ \t]?", " ", s).replace("**", "")
-    return re.sub(r"\s+", " ", s).strip().casefold()
+    return re.sub(r"\s+", " ", s).strip()
 
 def ders_klasoru(kid, kart):
     """Dersin Masters klasörü, kartın başlığındaki yoldan: <kampüs>/Live-Captions&Screens/<Kampüs> › … › <ders adı>.
@@ -721,7 +726,10 @@ TEKNIK = [(ad_, re.compile(d_)) for ad_, d_ in (
     ("ikna", r"(?<![a-z])ikna"),
 )]
 _HARF = r"[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]+"
-KAPANIS = re.compile(r"(?<![a-z])(kapanis\w*|clos(?:e|es|ed|ing)(?![a-z]))")   # CTA kapısı: kartın NE ÖĞRETİYOR'u kapanış öğretiyor mu
+def cta_cipleri(doc):
+    """CTA bölümlerindeki (<section class="m-son">) kaynak izi çipleri."""
+    return [kid for blok_ in re.findall(r'<section class="m-son">(.*?)</section>', doc, re.S)
+            for kid in re.findall(r'<code class="k">([^<]+)</code>', blok_)]
 
 def buyuk_baslik(metin):
     """Tamamı büyük harf başlık: büyük harfli 5+ harfli bir sözcük (FULL, PROJECT, WALKTHROUGH) ya da yan yana 3 büyük harfli sözcük.
@@ -1816,8 +1824,8 @@ def sayfa_index(S, v):
                 A, A, k("UXM1QkBn", "biCkn4qo"), k("XJUqWH34", "IcFneFCE")))
     # Açık kart CTA'dan uzakta, "oldu" ölçütünün hemen ardında durur (öz-denetim 23:40 · üçüncü soru): dürüstlük saklanmaz, son argüman da olmaz.
     g.insert(2, '<section class="bolum"><h2 class="gozetim">Açık kart</h2><p class="gorunen acil">%s</p></section>' % acik_kart(N, t))
-    g.append('<section class="m-son"><p>Kapsamı ve %s %s dakikada birlikte yürümek için. %s</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
-             % (bicim_metin(N, t), N(onbes(t)), k("yyEb2XrU"), c["randevu"], N(onbes(t))))
+    g.append('<section class="m-son"><p>Kapsamı ve %s %s dakikada birlikte yürümek için.</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
+             % (bicim_metin(N, t), N(onbes(t)), c["randevu"], N(onbes(t))))
     return "".join(g)
 
 def sayfa_eposta(S, v):
@@ -1952,8 +1960,8 @@ def sayfa_eposta(S, v):
              + '<p class="m-imzali"><b>%s</b><span>Kurucu, Recla</span><span>%s · %s</span></p>'
              % (html.escape(ol["kurucu"]), N.metin(ol["eposta"]), N.metin(ol["telefon"]))
              + "</article></section>")
-    g.append('<section class="m-son"><p>Tek istek: %s dakikalık inceleme. %s</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
-             % (dk, k("yyEb2XrU"), c["randevu"], dk))
+    g.append('<section class="m-son"><p>Tek istek: %s dakikalık inceleme.</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
+             % (dk, c["randevu"], dk))
     # İz: bu mektubu hangi robot hangi kayıttan yazdı (SJ9l98kf · paper trail). Her satır bir kayıt dosyasının anı.
     iz = [
         (e["bas"], "kurulum", "İlk teşhis: sitenizin %s sayfası ölçüldü, %s soru Claude'a soruldu; aramalarda %s tekil kaynak sayfa döndü, %s'%s sizin."
@@ -2167,7 +2175,7 @@ def sayfa_ozet(S, v):
     a_f, n_f = NS("n-firma", "n-soru")
     g.append('<section class="bolum"' + a_f + '><h2 class="gozetim">Sizin yerinize sayılan firmalar</h2>'
              '<p class="duz">%s Claude ölçümünün, aramayla yazılan %s cevabında en sık sayılan %s firma (her biri en az %s soruda). Çubuk, firmanın %s sorunun kaçında (ölçümlerden en az birinde) sayıldığını gösterir; aynı firmanın farklı yazılışları (ör. "Alkaze" ve "Alkaze Danışmanlık") bir sayılır; aramasız yazılan cevabın listesi sayılmaz. %s</p>'
-             % (N.soz(v["claude_olcum"], buyuk=True), N(cevap_taban), N(len(ust)), N(min(x for _, x in ust)), N(n), k("c222SgTu", "zwJyUuIr"))
+             % (N.soz(v["claude_olcum"], buyuk=True), N(cevap_taban), N(len(ust)), N(min(x for _, x in ust)), N(n), k("BitpU5y9"))
              + '<ol class="m-cubuklar acil">' + "".join(
                  '<li><span class="ad">%s</span><span class="cubuk"><i style="--w:%.1f%%"></i></span><b>%s/%s</b></li>'
                  % (N.metin(ad), 100.0 * adet / n, N(adet), N(n)) for ad, adet in ust)
@@ -2299,8 +2307,8 @@ def sayfa_adimlar(S, v):
              'yapay zekâ cevaplarının değişmesi için kaynak süre vermiyor, burada da gün yazılmıyor. Verilen şey yeniden ölçümdür. %s</p></section>'
              % (N(saat48), k("biCkn4qo", "BitpU5y9")))
     bicim = bicim_metin(N, t)
-    g.append('<section class="m-son"><p>Pilotun kapsamını ve %s %s dakikada birlikte yürümek için. %s</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
-             % (bicim, N(onbes(t)), k("yyEb2XrU"), c["randevu"], N(onbes(t))))
+    g.append('<section class="m-son"><p>Pilotun kapsamını ve %s %s dakikada birlikte yürümek için.</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
+             % (bicim, N(onbes(t)), c["randevu"], N(onbes(t))))
     return "".join(g)
 
 def kart_sayisi(kid, desen):
@@ -2552,16 +2560,11 @@ def kapilar(doc, ad, N, v, sozluk_ad):
     bicimsiz = sorted({kid for kid in cipler if not KIMLIK8.match(kid)})
     if bicimsiz:
         hata.append("çip kimliği 8 karakterlik biçimde değil: %s" % bicimsiz[:3])
-    # 13. tur öz-denetimi B1: balonun adı nötr olsa da CTA'nın yanındaki iz bir kapanış kartına gidiyorsa manevra yerinde kalır
-    # (FgQyJrmB "Phase 5 - Close Them" next-steps düğmesinin üstünde). CTA bölümünde (m-son) çipin kartı kapanış öğretmez:
-    # NE ÖĞRETİYOR bölümünde "kapanış" / "close" geçmez. Dayanak oriy7qVC "Pushing for the sale (too early)".
-    for blok_ in re.findall(r'<section class="m-son">(.*?)</section>', doc, re.S):
-        for kid in re.findall(r'<code class="k">([^<]+)</code>', blok_):
-            kp_ = kart_yolu(kid) if KIMLIK8.match(kid) else None
-            ne_ = ne_ogretiyor(kp_.read_text(encoding="utf-8")) if kp_ else None
-            m_ = KAPANIS.search(katla(ne_ or ""))
-            if m_:
-                hata.append("CTA bölümünde kapanış kartı: %s (NE ÖĞRETİYOR: '%s')" % (kid, m_.group(0)))
+    # 13-14. tur öz-denetimi: CTA'nın yanındaki iz kapanış kartına gidiyordu (B1, FgQyJrmB); kapanış kartı çıkınca aynı İngilizce
+    # satış cümlesi (yyEb2XrU) üç isteğin üçünde tekrar etti (14. tur yeni dikiş). İstek bir iddia değildir: CTA bölümünde (m-son)
+    # kaynak izi çipi 0. Dayanak oriy7qVC "Pushing for the sale (too early)"; sayfanın izi künyede (SJ9l98kf · LjQsq9C8) kalır.
+    for kid in cta_cipleri(doc):
+        hata.append("CTA bölümünde kaynak izi çipi: %s (istek iddia değildir; iz künyede)" % kid)
     # 11. tur (insider §3 bulgu 2): 26 karakterlik ULID gibi ham makine kimliği ziyaretçiye görünmez. Çip ≥20 karakter = DUR;
     # çipsiz metinde Crockford ULID biçimi (26 büyük harf/rakam) = DUR.
     uzun = [kid for kid in cipler if len(kid) >= UZUN_KIMLIK]
@@ -3164,6 +3167,8 @@ def sina(slug):
     yeni2 = [
         ("uydurma söz", lambda: soz_kirmizi("c222SgTu", "Awareness is one customer. Sophistication is the whole market."), "söz kaynakta birebir yok"),
         ("birleştirilmiş söz", lambda: soz_kirmizi("UlyZHxIs", "You'll be upfront and honest about that fact. You're just early right now."), "söz kaynakta birebir yok"),
+        ("büyük/küçük harfi ve girişi değişmiş söz", lambda: soz_kirmizi("y4NFj4Nv", "If it's not written, it will be assumed."), "söz kaynakta birebir yok"),
+        ("vurgu büyük harfi düşmüş söz", lambda: soz_kirmizi("c222SgTu", "Remember, the market is a bunch of people that have a desire, and then there's a bunch of businesses that sell to those people."), "söz kaynakta birebir yok"),
         ("noktalaması değişmiş söz", lambda: soz_kirmizi("tgbi10vb", "SEO makes you discoverable. AEO makes you answer-ready. GEO makes you citation-ready."), "söz kaynakta birebir yok"),
         # 13. tur: kartsız özet kaydı (CS) gövdeden çıktı; onun kırmızısının yerine: balon sözü tekniğe dönerse basım durur
         ("balon sözü tekniğe döndü", lambda: soz_kirmizi("yyEb2XrU", "Proposals don't close deals. Decisions close deals."), "balon sözünde teknik kalıbı 'close'"),
@@ -3344,9 +3349,10 @@ def sina(slug):
         ("kartsız kimlik basımda", lambda: ders_sozlugu({"CS Sales L9"}), "kartsız kimlik [ARAŞTIRILMADI]"),
         # 13. tur öz-denetimi B1: CTA'nın yanına kapanış kartı dönerse kapı durur (next-steps FgQyJrmB · e-posta rJ8kjd5C)
         ("CTA'da kapanış kartı (next-steps)", lambda: kapilar(cta_boz(sy["next-steps"], "FgQyJrmB"), "next-steps", N, v,
-                                                              dict(ad_, FgQyJrmB="Kapsam · Strategic Marketing")), "CTA bölümünde kapanış kartı: FgQyJrmB"),
+                                                              dict(ad_, FgQyJrmB="Kapsam · Strategic Marketing")), "CTA bölümünde kaynak izi çipi: FgQyJrmB"),
         ("CTA'da kapanış kartı (e-posta)", lambda: kapilar(cta_boz(sy["e-posta"], "rJ8kjd5C"), "e-posta", N, v,
-                                                           dict(ad_, rJ8kjd5C="Metnin son adımı · Strategic Marketing")), "CTA bölümünde kapanış kartı: rJ8kjd5C"),
+                                                           dict(ad_, rJ8kjd5C="Metnin son adımı · Strategic Marketing")), "CTA bölümünde kaynak izi çipi: rJ8kjd5C"),
+        ("CTA'da tekrar eden iz (index)", lambda: kapilar(cta_boz(temel, "yyEb2XrU"), "index", N, v, ad_), "CTA bölümünde kaynak izi çipi: yyEb2XrU"),
     ]
     def cta_boz(doc, kid):
         yeni_ = re.sub(r'(<section class="m-son"><p>.*?)(</p>)', lambda m: m.group(1) + ' <code class="k">%s</code>' % kid + m.group(2), doc, count=1, flags=re.S)
