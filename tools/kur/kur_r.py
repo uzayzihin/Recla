@@ -608,8 +608,11 @@ SSS = [
   "Because these systems have not been delivered to any client yet. What we have is proxy evidence: the systems ran on Recla’s own work. A proxy is acceptable; a lie is not.",
   ("XJUqWH34", "UlyZHxIs")),
  ("Beni robot mu arayacak?", "Will a robot call me?",
-  "Hayır. Teşhisi robot hazırlar, görüşmeyi insan yapar. Sesli ajan yalnız gelen ve sıcak aramalarda çalışır; soğuk arama robot işi değil.",
-  "No. The robot prepares the diagnosis; a human runs the call. The voice agent works on inbound and warm calls only; cold calling is not a robot’s job.",
+  # 24 Eyl (mutabakat 20 §1 satır 18): eski cümle "Sesli ajan ... çalışır" diyordu, oysa /robotla-konus canlıda 404 (PR #44
+  # birleşmedi) ve telefon numarası yok (satis/skills/sesli-ajan/SKILL.md "Telefon numarası ... YOK (Faz A)"). 12-MAGICIAN
+  # satır 14: çalışan sisteme bağlı olmayan söz "inşa ediliyor" der. Kapsam cümlesi "Gelen arama ajanı" satırıyla aynı.
+  "Hayır. Teşhisi robot hazırlar, görüşmeyi insan yapar. Sesli ajan inşa ediliyor: telefonla arama ve sitedeki konuşma düğmesi henüz açık değil. Kapsamı yalnız gelen ve sıcak aramalar; soğuk arama robot işi değil.",
+  "No. The robot prepares the diagnosis; a human runs the call. The voice agent is being built: phone calling and the talk button on the site are not open yet. Its scope is inbound and warm calls only; cold calling is not a robot’s job.",
   ("rIteXPSs", "qfuuvKcC")),
 ]
 sss_html = "".join(
