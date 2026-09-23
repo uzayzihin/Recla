@@ -398,9 +398,32 @@ def teklif_oku(c):
     # Çalışma seçeneği SAYISI (fiyatları okunmaz, yalnız satır başı sayılır) ve "hedef tutmazsa kapsam genişlemez" kuralı (ADIM 8)
     secenek = len(re.findall(r"^\| \*\*Seçenek [A-Z]", t, re.M))
     genislemez = bool(re.search(r"tutmadıysa kapsam genişletilmez", t))
+    # Öz-denetim 7. tur B3: teslim çizelgesi. "Sayaç bu 3 şey gelince başlar" yalnız metin onayı ilk dilimdeyse doğru.
+    # Çizelgede onay sonraki dilimdeyse (müşteri incelemesi) sayaç erişim girdileriyle başlar, onay sonra istenir. [TÜRETİLDİ: çizelge]
+    bol = re.search(r"^### Pilot · ADIM SIRASI ve TESLİM ÇİZELGESİ.*?$(.*?)(?=^### |^## |\Z)", t, re.M | re.S)
+    cizelge = []
+    for blok in re.split(r"\n\s*\n", bol.group(1) if bol else ""):
+        sat = [l for l in blok.strip().splitlines() if l.startswith("|")]
+        if sat and "Gün" in sat[0]:
+            cizelge = [[h.strip() for h in l.strip().strip("|").split("|")] for l in sat[2:]]
+    if not cizelge:
+        raise OlcumDurdu("teklifte teslim çizelgesi (Gün sütunu) okunamadı")
+    onay_dilim = [i for i, r in enumerate(cizelge) if len(r) > 2 and "(onay)" in r[2]]
+    if len(onay_dilim) != 1:
+        raise OlcumDurdu("teslim çizelgesinde metin onayı dilimi 1 değil (%d); sayaç cümlesi kurulamaz" % len(onay_dilim))
+    onay_sonra = onay_dilim[0] > 0
+    onay_kalem = [i for i, r in enumerate(erisim) if "onay" in katla(r[0])]
+    if onay_sonra and onay_kalem != [len(erisim) - 1]:
+        raise OlcumDurdu("metin onayı girdisi erişim listesinin son kalemi değil; 'ilk N'si gelince başlar' cümlesi yanlış olur")
+    # Öz-denetim 7. tur B2: §4 sıra 3, incelemeden sonra AYNI GÜN giden özet; girdiler için hafif son tarih orada yazılır.
+    ayni_gun = [l for l in t.splitlines() if l.startswith("|") and "Aynı gün" in l]
+    if len(ayni_gun) != 1:
+        raise OlcumDurdu("teklif §4'te 'Aynı gün' özet satırı 1 değil (%d); 8. satırın cümlesi kurulamaz" % len(ayni_gun))
+    if son_gun and "hafif son tarih" not in ayni_gun[0]:
+        raise OlcumDurdu("teklif §4: girdiler için hafif son tarih aynı gün özetinde değil; 8. satırın cümlesi yeniden yazılmalı")
     return {"dahil": dahil, "haric": haric, "gerek": gerek, "erisim": erisim, "karsilik": karsilik, "son_gun": son_gun,
             "odeyen": int(m.group(1)), "an": an,
-            "secenek": secenek, "genislemez": genislemez}
+            "secenek": secenek, "genislemez": genislemez, "onay_sonra": onay_sonra}
 
 def telefon(c):
     """Telefon kaydı: yalnız KAPI için okunur (karar verenin adı sayfada 0 olmalı). Ad sayfaya girmez."""
@@ -711,10 +734,11 @@ button.m-kopyala:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px
 """
 
 # ——— sayfa iskeleti ——————————————————————————————————————————————————————————————————————
-# Menü sırası = müşterinin yolculuğu. E-posta yalnız /e-posta linkini taşır; müşteri ilk bu sayfaya iner, bu yüzden
-# menüde ilk sırada ve adı müşterinin dilinde: "Görüşme özeti" (waxH48FI: recap + next steps). Portal tek yer:
-# mektup da, ölçüm de, sıradaki adım da aynı menünün altında (01M0NN6T75ASMN56TZDXAKKQAB · müşteriye özel portal linki).
-YOLLAR = [("e-posta", "/e-posta", "Görüşme özeti"), ("index", "", "Durum"), ("musteri-ozet", "/musteri-ozet", "Müşteri özeti"),
+# Menü sırası = müşterinin yolculuğu [PROJE kararı; kartlarda sıra kuralı yok, öz-denetim 7. tur (d)]. E-posta yalnız
+# /e-posta linkini taşır; müşteri ilk bu sayfaya iner, bu yüzden menüde ilk sırada. Kartların verdiği: portal tek yer,
+# müşteriye özel tek link (01M0NN6T75ASMN56TZDXAKKQAB) ve özet = kontrol (waxH48FI). Etiketler sayfanın kendi üst
+# etiketiyle aynı: "Bugün ölçülen" (eski "Müşteri özeti" Recla'nın dosya adıydı, "Görüşme özeti" ile ikizleşiyordu).
+YOLLAR = [("e-posta", "/e-posta", "Görüşme özeti"), ("index", "", "Durum"), ("musteri-ozet", "/musteri-ozet", "Bugün ölçülen"),
           ("next-steps", "/next-steps", "Sonraki adımlar"), ("working-robots", "/working-robots", "Çalışan robotlar")]
 
 def k(*ids):
@@ -920,10 +944,10 @@ def sayfa_index(S, v):
     ozet_kart = [
         ("e-posta", "%s satır" % N(len(OZET_BASLIK)), "Görüşme özeti",
          "Telefon görüşmesinden sonra: sorun, maliyet, ölçüt, sonraki adım ve kimin ne yapacağı; ekipte iletilebilecek tek paragraf."),
-        ("musteri-ozet", N(e["tekil"]), "Müşteri özeti",
+        ("musteri-ozet", N(e["tekil"]), "Bugün ölçülen",
          "Aramada dönen %s tekil kaynak sayfanın %s'%s supervise.com.tr. Motor motor tablo ve sizin yerinize sayılan firmalar." % (N(e["tekil"]), N(e["tekil_alan"]), ek(e["tekil_alan"]))),
         ("next-steps", "%s/%s" % (N(biten), N(len(adim))), "Sonraki adımlar",
-         "Teşhis bitti. Sırada %s soruya %s cevap sayfası; başlamak için sizden gereken %s şey." % (A, A, N(len(t["erisim"])))),
+         "Teşhis bitti. Sırada %s soruya %s cevap sayfası ve sizden gereken %s şey." % (A, A, N(len(t["erisim"])))),
         ("working-robots", N(len(akis_satirlari(S, v))), "Çalışan robotlar",
          "Bu iş için koşan robotların kayıtları: saat, iş, süre, sonuç. Ölçülemeyenler de listede."),
     ]
@@ -983,6 +1007,14 @@ def sayfa_eposta(S, v):
     siz_is = [x.strip() for x in re.split(r",\s*(?![^()]*\))", oz["siz_is"])]
     if len(siz_is) != gerek:
         raise OlcumDurdu("telefon özetinde sizden istenen %d şey, teklifte %d; iki kaynak eşitlenmeli" % (len(siz_is), gerek))
+    # 7. tur B3: sayaç ilk girdilerle başlar, metin onayı sonra; 8. satır ilk girdileri kısa adıyla sayar ("erişim ve yetki").
+    # Kısa adlar kayıttaki kalemlerle eşleşmezse cümle yanlış olur → DUR.
+    if t["onay_sonra"]:
+        if [i for i, x in enumerate(siz_is) if "onay" in katla(x)] != [gerek - 1]:
+            raise OlcumDurdu("telefon özetinde metin onayı son kalem değil; sayaç cümlesi kurulamaz")
+        if gerek != 3 or "erisim" not in katla(siz_is[0]) or "yetki" not in katla(siz_is[1]):
+            raise OlcumDurdu("telefon özetinin ilk girdileri 'erişim' ve 'yetki' değil; 8. satırın kısa adları yeniden yazılmalı")
+    ilk_girdi = "erişim ve yetki" if t["onay_sonra"] else "%s. satırdaki %s şey" % (N(7), N(gerek))
     # 1. satır birebir: bağlam cümleleri 'biz' çekimi taşımıyorsa kaynaktan olduğu gibi (müşterinin sözü <q> içinde)
     for b in BIZ:
         if re.search(r"(?<![a-z])" + re.escape(katla(b)), katla(oz["baglam_on"] + " " + oz["baglam_son"])):
@@ -1020,14 +1052,16 @@ def sayfa_eposta(S, v):
          "etiket katmanı ve arama motoru kaydı. En son aynı soruların yeniden sorulması. Ürettiği şey: yeni sayfalar ve öncesi ve sonrası tablosu."
          % (N(kalem), N(n), N(v["pilot_sayfa"])), ("UXM1QkBn", "TBhS34km")),
         ("Kim ne yapar",
-         "Recla'nın robotları: %s. Siz: %s. Pilotun süresi bu %s şey geldiğinde başlar."
-         % (html.escape(recla_is, quote=False), html.escape(oz["siz_is"], quote=False), N(gerek)), ("y4NFj4Nv", "UXM1QkBn")),
+         "Recla'nın robotları: %s. Siz: %s. Pilotun süresi %s."
+         % (html.escape(recla_is, quote=False), html.escape(oz["siz_is"], quote=False), sayac_cumle(N, t)), ("y4NFj4Nv", "UXM1QkBn")),
         # Öz-denetim 5. tur Y2: sıra teklif §4'ten (inceleme → yazılı onay → erişim → süre). Telefon özeti taslağı
         # "erişimler gelince görüşme" diyordu; kapsam ve karşılık konuşulmadan erişim istenmez (teklif §4 · UXM1QkBn).
+        # 7. tur B1/B2: incelemede konuşulacaklar kalan_adlar()'dan (kapsam 22:07'de yazılı, sayılmaz); son gün §4 sıra 3'te,
+        # incelemeyle aynı gün gelen özette yazılır: bu mektup o özet değil, telefon görüşmesinin özeti.
         ("Sonraki görüşme",
-         "Henüz bir randevu yok. Önerilen sıra: %s dakikalık inceleme, yazılı onayınız, %s. satırdaki %s şey. %s incelemede yazıya geçer. Gün ve saati siz seçersiniz."
-         % (dk, N(7), N(gerek), ", ".join(["Kapsam"] + (["karşılık"] if t["karsilik"] else []))
-                + (" ve girdilerin son günü" if t["son_gun"] else "")), ("yyEb2XrU", "UXM1QkBn")),
+         "Henüz bir randevu yok. Önerilen sıra: %s dakikalık inceleme, yazılı onayınız, %s.%s Gün ve saati siz seçersiniz."
+         % (dk, ilk_girdi, (" %s %s." % ((lambda a: a[0].upper() + a[1:])(" ve ".join(kalan_adlar(t))), INCELEME_SONU)) if kalan_adlar(t) else ""),
+         ("yyEb2XrU", "UXM1QkBn")),
     ]
     if len(satirlar) != len(OZET_BASLIK):
         raise OlcumDurdu("mektup %d satır, özet kalıbı %d" % (len(satirlar), len(OZET_BASLIK)))
@@ -1078,8 +1112,8 @@ def sayfa_eposta(S, v):
             (" Sitenizin %s sayfası arama sonuçlarında vardı, cevaba seçilmedi." % N(sum(x for _, x in havuz))) if havuz else ""),
          "kullanan: %s., %s. ve %s. satır, paragraf" % (N(2), N(3), N(5)), ("BitpU5y9", "tgbi10vb")),
     ] if ch["durum"] == "olculdu" else []) + [
-        (t["an"], "satış", "Kapsam yazıldı: pilotta %s kalem; başlamak için sizden %s girdi, incelemede yazıya geçecek %s madde daha." % (N(kalem), N(gerek), N(len(t["gerek"]) - gerek)),
-         "kullanan: %s. ve %s. satır" % (N(6), N(7)), ("y4NFj4Nv",)),
+        (t["an"], "satış", "Kapsam yazıldı: pilotta %s kalem; sizden %s girdi, incelemede konuşulacak %s madde daha." % (N(kalem), N(gerek), N(len(t["gerek"]) - gerek)),
+         "kullanan: %s., %s. ve %s. satır" % (N(6), N(7), N(8)), ("y4NFj4Nv",)),
         (v["tel"]["an"], "kurucu", "Telefon görüşmesi kayda geçti: sizin cümleniz ve \"oldu\" ölçütünüz.",
          "kullanan: %s. ve %s. satır" % (N(1), N(5)), ("waxH48FI",)),
         (ozet_an, "kurulum", "Bu özet kayıtlardan yazıldı: %s satır, maliyet satırında sayı, iletilebilir tek paragraf." % N(len(satirlar)),
@@ -1114,12 +1148,26 @@ JS_KOPYALA = """(function(){
   });
 })();"""
 
+def kalan_adlar(t):
+    """Müşteriden gerekenlerin listelenmeyen kısmı (teklif GEREKENLER − erişim). Mektubun 8. satırı ve Sonraki adımlar
+    aynı listeden okur (öz-denetim 7. tur B1: 8. satır "Kapsam"ı sabit dizgeyle ekliyordu; kapsam 22:07'de yazılıydı)."""
+    return (["pilotun karşılığı"] if t["karsilik"] else []) + (["girdiler için son gün"] if t["son_gun"] else [])
+
+INCELEME_SONU = "incelemede konuşulur ve aynı gün gelen özette yazılı olur"   # teklif §4 sıra 2 → sıra 3 (kapı: teklif_oku)
+
 def kalan_cumle(N, t):
-    """Müşteriden gerekenlerin listelenmeyen kısmı: sayılır, nerede yazıya geçeceği söylenir (içeriği fiyata bağlı olabilir)."""
-    ad = (["pilotun karşılığı"] if t["karsilik"] else []) + (["bu girdiler için son gün"] if t["son_gun"] else [])
+    """Sayılır, nerede yazıya geçeceği söylenir (içeriği fiyata bağlı olabilir)."""
+    ad = kalan_adlar(t)
     if not ad:
         return ""
-    return " Kalan %s madde, %s, %s dakikalık incelemede yazıya geçer." % (N(len(ad)), " ve ".join(ad), N(onbes(t)))
+    return " Kalan %s madde, %s, %s dakikalık %s." % (N(len(ad)), " ve ".join(ad), N(onbes(t)), INCELEME_SONU)
+
+def sayac_cumle(N, t):
+    """Sayacın ne zaman başladığı, teslim çizelgesinden (öz-denetim 7. tur B3). Onay sonraki dilimdeyse sayaç ilk girdilerle başlar."""
+    gerek = len(t["erisim"])
+    if not t["onay_sonra"]:
+        return "bu %s şey geldiğinde başlar" % N(gerek)
+    return "ilk %s'%s gelince başlar; metin onayı, sayfalar yazıldıktan sonra istenir" % (N(gerek - 1), ek(gerek - 1))
 
 def havuz_cumle(N, ch):
     if ch.get("durum") != "olculdu":
@@ -1359,7 +1407,7 @@ def sayfa_adimlar(S, v):
     e2 = v["skill"]
     g.append('<section class="bolum"><div class="m-adimlar">'
              '<div class="m-adim bitti acil"><div class="ust-satir"><span class="no">%s</span><h2 class="gozetim" style="margin:0">Teşhis</h2><span class="rozetli olcum" role="note" aria-label="Recla\'nın kendi ölçümü">bitti</span></div>'
-             '<p class="duz">%s sayfa ölçüldü, %s soru %s ayrı ölçümde soruldu, %s tekil kaynak sayfa tarandı; %s rakip ana sayfası denendi, %s\'%s ölçüldü. Ölçüm tablosu müşteri özetinde. %s</p></div>'
+             '<p class="duz">%s sayfa ölçüldü, %s soru %s ayrı ölçümde soruldu, %s tekil kaynak sayfa tarandı; %s rakip ana sayfası denendi, %s\'%s ölçüldü. Ölçüm tablosu "Bugün ölçülen" sayfasında. %s</p></div>'
              % (N(1), N(e["sayfa"]), N(n), N.soz(v["claude_olcum"]), N(e["tekil"]), N(e["rakip_denenen"]), N(e["rakip_olculen"]), ek(e["rakip_olculen"]), k("BitpU5y9", "DruFs8PM"))
              + '<div class="m-adim simdi"><div class="ust-satir"><span class="no">%s</span><h2 class="gozetim" style="margin:0">Pilot · %s kalem</h2><span class="rozetli">onayınızı bekliyor</span></div>'
              '%s<p class="m-not">Kalemler bu sırayla, tek tek uygulanır. %s</p></div>'
@@ -1368,9 +1416,9 @@ def sayfa_adimlar(S, v):
              '<ul class="m-liste soluk">%s</ul><p class="m-not">%s %s</p></div>'
              % (N(3), "".join("<li>%s</li>" % (x[0].upper() + x[1:]) for x in otorite), otorite_not, k("UXM1QkBn", "XJUqWH34", "kETG9fgX"))
              + "</div></section>")
-    g.append('<section class="bolum"><h2 class="gozetim">Başlamak için sizden gereken %s şey</h2><ul class="m-liste acil">%s</ul>'
-             '<p class="m-not">Erişim sizin kontrolünüzde kalan ortak bir hesapla verilir. Sayaç bu %s şey geldiğinde başlar.%s %s</p></section>'
-             % (N(len(gerek)), "".join("<li>%s</li>" % x for x in gerek), N(len(gerek)), kalan_cumle(N, t), k("y4NFj4Nv", "waxH48FI")))
+    g.append('<section class="bolum"><h2 class="gozetim">Sizden gereken %s şey</h2><ul class="m-liste acil">%s</ul>'
+             '<p class="m-not">Erişim sizin kontrolünüzde kalan ortak bir hesapla verilir. Sayaç %s.%s %s</p></section>'
+             % (N(len(gerek)), "".join("<li>%s</li>" % x for x in gerek), sayac_cumle(N, t), kalan_cumle(N, t), k("y4NFj4Nv", "waxH48FI")))
     g.append('<section class="bolum"><h2 class="gozetim">Pilotun dışında</h2><ul class="m-liste soluk acil">%s</ul>'
              '<p class="m-not">Yazılı olmayan şey varsayılır; bu yüzden dışarıda kalanlar da yazılıdır. %s</p></section>'
              % ("".join("<li>%s</li>" % (N.metin(x) if x is not None else "Otorite adımının %s kalemi (yukarıda, %s. adım)" % (N(len(otorite)), N(3))) for x in haric), k("y4NFj4Nv")))
@@ -1429,7 +1477,7 @@ def akis_satirlari(S, v):
     ko = s["kontrol"]
     satir(ko["damga"], "kurulum", "Site ikinci kez ölçüldü: %s adres, hız %s kez." % (N(ko["adres"]), N(ko["lh_kosu"])),
           su(ko["sure"]), "%s istek" % N(ko["istek"]), ("scUvUjUp", "TBhS34km"), "aligned")
-    satir(t["an"], "satış", "Kapsam yazıldı: pilotta %s kalem dahil, %s başlık hariç; başlamak için sizden %s girdi, incelemede yazıya geçecek %s madde daha." % (N(len(t["dahil"])), N(len(t["haric"])), N(len(t["erisim"])), N(len(t["gerek"]) - len(t["erisim"]))),
+    satir(t["an"], "satış", "Kapsam yazıldı: pilotta %s kalem dahil, %s başlık hariç; sizden %s girdi, incelemede konuşulacak %s madde daha." % (N(len(t["dahil"])), N(len(t["haric"])), N(len(t["erisim"])), N(len(t["gerek"]) - len(t["erisim"]))),
           "", "", ("y4NFj4Nv", "UXM1QkBn"), "aligned")
     satir(s["karsilastirma_an"], "kurulum", "%s Claude ölçümü yan yana kondu: %s sorunun %s'%s sonuç aynı." % (N.soz(v["claude_olcum"], buyuk=True), N(n), N(v["ayni_sonuc"]), bulunma(v["ayni_sonuc"])), "", "", ("XJUqWH34",), "aligned")
     cu = s["curutme"]
@@ -1620,6 +1668,12 @@ def kapilar(doc, ad, N, v, sozluk_ad):
     # Claude'a "firmaları say" yönergesi verildiyse, firma sayımını anlatan iki sayfa bunu söylemeli (XJUqWH34: proxy saklanmaz)
     if v.get("firma_istendi") and ad in ("index", "musteri-ozet") and "adıyla sayması istendi" not in gm:
         hata.append("yönerge gizli: Claude'dan firma sayması istendiği yazılmamış")
+    # 7. tur B3: çizelgede metin onayı sonraki dilimdeyse "bu N şey gelince başlar" ve "başlamak için sizden" yanlış olur.
+    if v["teklif"].get("onay_sonra") and re.search(r"bu \S+ sey (gelince|geldiginde) baslar|baslamak icin sizden", kg):
+        hata.append("sayaç cümlesi: metin onayı çizelgede sonraki dilimde, sayaç ilk girdilerle başlar")
+    # 7. tur B1: kapsam 22:07'de yazılı (teklif); "incelemede yazıya geçer/konuşulur" listesine girmez.
+    if re.search(r"kapsam[^.]*incelemede (yaziya gecer|konusulur)", kg):
+        hata.append("kapsam incelemede yazılacak denmiş: kapsam kayıtta yazılı")
     # kayıtsız sayı: görünen metindeki her rakam öbeği N()/V() ile basılmış olmalı
     kayitsiz = sorted({t for t in re.findall(r"\d+(?:[.,:]\d+)*", gm) if t not in N.kayit})
     if kayitsiz:
@@ -1639,7 +1693,7 @@ def uret(slug, maliyet=False):
     govdeler = {
         "index": ("%s · yapay zekâ görünürlüğü durumu · Recla" % v["c"]["ad"],
                   "%s için tek ekranda durum: %s soruda ölçülen görünürlük, sıradaki adım ve çalışan robotlar." % (v["c"]["ad"], N.soz(len(v["elle"]["sorgular"]))), sayfa_index(S, v)),
-        "musteri-ozet": ("%s · müşteri özeti: bugün ölçülen · Recla" % v["c"]["ad"],
+        "musteri-ozet": ("%s · bugün ölçülen: motor motor, soru soru · Recla" % v["c"]["ad"],
                          "%s hizmet sorusunda motor motor ölçüm, sayılan firmalar ve sitede ölçülen bulgular." % N.soz(len(v["elle"]["sorgular"]), buyuk=True), sayfa_ozet(S, v)),
         "next-steps": ("%s · sonraki adımlar: teşhis, pilot, otorite · Recla" % v["c"]["ad"],
                        "Teşhis bitti; pilot %s soruya %s cevap; otorite pilot sonucuna bağlı. Sizden gerekenler ve kapsam dışı." % (N.soz(len(v["elle"]["sorgular"])), N.soz(v["pilot_sayfa"])), sayfa_adimlar(S, v)),
@@ -1676,9 +1730,27 @@ def uret(slug, maliyet=False):
         sayfalar[a] = doc
     return sayfalar, N, v, ad_
 
+def iz_kapisi(sayfalar):
+    """7. tur K1: mektubun izindeki her kaydın hükmü, çalışan robotlar sayfasında aynı saatteki kayıtlardan birininkiyle aynı
+    olmalı (6. turda 22:50 çürütmesi mektupta "bitti", robotlar sayfasında "saptı, düzeltildi" basılmıştı)."""
+    desen = r'<time>([^<]+)</time><i class="hukum h-(\w+)">'
+    mk = re.search(r'<div class="kosu m-akis acil m-iz">(.*?)</div>', sayfalar["e-posta"], re.S)
+    iz = re.findall(desen, mk.group(1)) if mk else []
+    rb = collections.defaultdict(set)
+    for zm, hk in re.findall(desen, sayfalar["working-robots"]):
+        rb[zm].add(hk)
+    ortak = [(zm, hk) for zm, hk in iz if zm in rb]
+    if not ortak:
+        raise KapiKaldi("iz hükmü: mektubun izi ile çalışan robotlar sayfasının ortak kaydı yok; kapı ölçemez")
+    ayri = [(zm, hk, sorted(rb[zm])) for zm, hk in ortak if hk not in rb[zm]]
+    if ayri:
+        raise KapiKaldi("iz hükmü: mektup ile çalışan robotlar aynı kayda farklı hüküm veriyor: %s. Sayfa BASILMADI." % ayri)
+    return len(ortak)
+
 def kapi_hepsi(sayfalar, N, v, ad_):
     for a, doc in sayfalar.items():
         kapilar(doc, a, N, v, ad_)
+    iz_kapisi(sayfalar)
 
 def yaz(slug, sayfalar):
     hedef = HEDEF / slug
@@ -1779,13 +1851,61 @@ def sina(slug):
         else:
             print("  YANLIŞ SEBEPLE DURDU: gizli yönerge → %s" % str(hata)[:120])
     # rakip kapıları (6. tur A4): listede okunmamış alan adı / alt küme olmayan ana sayfa → DURMALI
-    for ad_k, arg in (("okunmamış rakip", (set(v["skill"]["rakipler"]) | {"ornek.invalid"}, v["elle"]["okunan"], v["elle"]["rakip_ana"])),
-                      ("alt küme olmayan ana sayfa", (set(v["skill"]["rakipler"]), v["elle"]["okunan"], list(v["elle"]["rakip_ana"]) + ["armut.com"]))):
+    # 7. tur K2: bu iki kırmızı da kapının DOĞRU sebeple durduğunu sınar (listenin geri kalanı gibi)
+    for ad_k, arg, gerekce in (("okunmamış rakip", (set(v["skill"]["rakipler"]) | {"ornek.invalid"}, v["elle"]["okunan"], v["elle"]["rakip_ana"]),
+                                "okuduğu alan adlarında yok"),
+                               ("alt küme olmayan ana sayfa", (set(v["skill"]["rakipler"]), v["elle"]["okunan"], list(v["elle"]["rakip_ana"]) + ["armut.com"]),
+                                "alt kümesi değil")):
         try:
             rakip_kapisi(*arg)
             print("  KAÇIRDI: %s" % ad_k)
-        except OlcumDurdu:
-            durdu += 1
+        except OlcumDurdu as hata:
+            if gerekce in str(hata):
+                durdu += 1
+            else:
+                print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:120]))
+    ekstra += 2
+    # 7. tur K1 · B1 · B3: iz hükmü iki sayfada tek, kapsam incelemeye yazılmaz, sayaç cümlesi çizelgeyle tutar
+    sy = dict(sayfalar)
+    ep_iz = re.search(r'<div class="kosu m-akis acil m-iz">.*?</div>', sy["e-posta"], re.S).group(0)
+    yeni7 = [
+        ("iz hükmü ayrışıyor", lambda: iz_kapisi(dict(sy, **{"e-posta": sy["e-posta"].replace(
+            ep_iz, ep_iz.replace('h-drifted">%s' % HUKUM["drifted"], 'h-aligned">%s' % HUKUM["aligned"]))})), "iz hükmü"),
+        ("eski sayaç cümlesi", lambda: kapilar(sy["next-steps"].replace(sayac_cumle(N, v["teklif"]), "bu %s şey geldiğinde başlar" % N(len(v["teklif"]["erisim"])), 1),
+                                                 "next-steps", N, v, ad_), "sayaç cümlesi"),
+        ("kapsam incelemede", lambda: kapilar(sy["e-posta"].replace("Pilotun karşılığı ve", "Kapsam, pilotun karşılığı ve", 1),
+                                                "e-posta", N, v, ad_), "kapsam incelemede"),
+    ]
+    for ad_k, f, gerekce in yeni7:
+        try:
+            f()
+            print("  KAÇIRDI: %s" % ad_k)
+        except KapiKaldi as hata:
+            if gerekce in str(hata):
+                durdu += 1
+            else:
+                print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:140]))
+    ekstra += len(yeni7)
+    # teklif kapıları (7. tur B2/B3): çizelgede onay dilimi yoksa / aynı gün özeti yoksa okuyucu DURMALI
+    import tempfile
+    with tempfile.TemporaryDirectory() as td7:
+        for ad_k, bozma, gerekce in (("onaysız çizelge", lambda x: x.replace("| 4 (onay) |", "| 4 |", 1), "metin onayı dilimi"),
+                                     ("aynı gün özeti yok", lambda x: x.replace("**Aynı gün 8 satırlık", "**Ertesi gün 8 satırlık", 1), "Aynı gün")):
+            kopya = pathlib.Path(td7) / (ad_k.replace(" ", "-") + ".md")
+            kaynak = oku_metin(MUSTERI[slug]["teklif"])
+            if bozma(kaynak) == kaynak:
+                print("  BOZULMADI (kırmızı örnek geçersiz): %s" % ad_k)
+                continue
+            kopya.write_text(bozma(kaynak), encoding="utf-8")
+            c = dict(MUSTERI[slug]); c["teklif"] = kopya
+            try:
+                teklif_oku(c)
+                print("  KAÇIRDI: %s" % ad_k)
+            except OlcumDurdu as hata:
+                if gerekce in str(hata):
+                    durdu += 1
+                else:
+                    print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:140]))
     ekstra += 2
     # veri kapısı: bozuk teklif tablosu → okuyucu DURMALI
     try:
