@@ -292,18 +292,37 @@ function kartlariBas(){
 // Öz-denetim 4. tur: D4-1 aria-expanded yalnız dokunulan çipte, şerit hangi kartın talimatı olduğunu YERİYLE
 // söyler (soldaki/üstteki kart; ad değil) · D4-2 bölge adlı, metin görünür olduktan sonra yazılır (canlı bölge
 // okunur) · D4-3 kapanınca yer korunur, sayfa sıçramaz.
+var GENIS = window.matchMedia ? matchMedia('(min-width: 700px)') : null;
+// Kartın yeri düzenle birlikte yeniden yazılır: telefon çevrilince ya da pencere 700 px eşiğini geçince etiket
+// bayatlamaz (öz-denetim 5. tur D5-1).
+function yeriYaz(){
+  if (!durum.acikCip) return;
+  var n = $$('.kartcik').map(function(kk){ return kk.getAttribute('data-secenek'); }).indexOf(durum.acikCip);
+  var genis = !!(GENIS && GENIS.matches);
+  $('#talimat-seridi [data-talimat-yer]').textContent = m(genis ? (n === 0 ? 'yer_sol' : 'yer_sag') : (n === 0 ? 'yer_ust' : 'yer_alt'));
+}
+if (GENIS) { try { GENIS.addEventListener('change', yeriYaz); } catch (_) { try { GENIS.addListener(yeriYaz); } catch (__) {} } }
 function serit(id){
+  var onceki = durum.acikCip;
   durum.acikCip = id;
   var s = $('#talimat-seridi'), x = id ? secenek(id) : null, yuvalar = $$('.kartcik');
   yuvalar.forEach(function(kk){ var c = $('.on .cip', kk); if (c) c.setAttribute('aria-expanded', x && kk.getAttribute('data-secenek') === id ? 'true' : 'false'); });
   $('.sahne').classList.toggle('serit-acik', !!x);
-  if (!x) { if (!s.hidden) { s.setAttribute('data-kapali', ''); s.setAttribute('aria-hidden', 'true'); } return; }
-  var n = yuvalar.map(function(kk){ return kk.getAttribute('data-secenek'); }).indexOf(id);
-  var genis = !!(window.matchMedia && matchMedia('(min-width: 700px)').matches);
+  if (!x) {
+    // Odak şeridin içindeyse (kapat düğmesi) ÖNCE şeridi açan çipe döner, sonra şerit gizlenir: odak
+    // sayfanın başına düşmez, gizli alt ağaçta odak kalmaz (öz-denetim 5. tur D5-2 · APG disclosure).
+    if (s.contains(document.activeElement)) {
+      var geri = null;
+      yuvalar.forEach(function(kk){ if (kk.getAttribute('data-secenek') === onceki) geri = $('.on .cip', kk); });
+      if (geri) { try { geri.focus({ preventScroll: true }); } catch (_) { geri.focus(); } }
+    }
+    if (!s.hidden) { s.setAttribute('data-kapali', ''); s.setAttribute('aria-hidden', 'true'); }
+    return;
+  }
   var ilk = s.hidden;
   s.hidden = false; s.removeAttribute('data-kapali'); s.removeAttribute('aria-hidden');
   $('[data-talimat-kimlik]', s).textContent = x.kimlik;
-  $('[data-talimat-yer]', s).textContent = m(genis ? (n === 0 ? 'yer_sol' : 'yer_sag') : (n === 0 ? 'yer_ust' : 'yer_alt'));
+  yeriYaz();
   var mt = $('[data-talimat-metin]', s); mt.lang = dil; mt.textContent = tm(x, 'acilan_talimat');
   if (ilk) { try { s.scrollIntoView({ behavior: azHareket ? 'auto' : 'smooth', block: 'nearest' }); } catch (_) {} }
 }
@@ -342,6 +361,7 @@ function sec_(id, kart){
   durum.secim = id; durum.secimDil = dil;
   durum.duzen = (window.matchMedia && matchMedia('(min-width: 700px)').matches) ? 'yan-yana' : 'alt-alta';
   kartlariBas();
+  var sr = $('#talimat-seridi'); if (sr.hasAttribute('data-kapali')) { sr.hidden = true; sr.removeAttribute('data-kapali'); }
   var n = $('.neden'); n.hidden = false; n.classList.add('belir');
   kaydir(n);
 }

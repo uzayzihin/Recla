@@ -2,7 +2,7 @@
 """kur_insider.py · recla.app/insider-test ÜRETİCİSİ (tek kaynak: tools/kur/insider/*.json)
 
     python3 tools/kur/kur_insider.py              # sayfa + uç tablosu + n8n akışı basılır
-    python3 tools/kur/kur_insider.py --kontrol    # diskteki üç çıktı kaynakla aynı mı (kapı)
+    python3 tools/kur/kur_insider.py --kontrol    # diskteki üç çıktı kaynakla aynı mı + tarayıcı kapısı (kapı)
     python3 tools/kur/kur_insider.py --sina       # ağsız sınama: uç + n8n kod düğümleri (node)
     python3 tools/kur/kur_insider.py --tarayici   # sayfanın geometri/durum kapısı (Playwright, ağsız) + kırmızı örnek
 
@@ -537,18 +537,37 @@ function kartlariBas(){
 // Öz-denetim 4. tur: D4-1 aria-expanded yalnız dokunulan çipte, şerit hangi kartın talimatı olduğunu YERİYLE
 // söyler (soldaki/üstteki kart; ad değil) · D4-2 bölge adlı, metin görünür olduktan sonra yazılır (canlı bölge
 // okunur) · D4-3 kapanınca yer korunur, sayfa sıçramaz.
+var GENIS = window.matchMedia ? matchMedia('(min-width: 700px)') : null;
+// Kartın yeri düzenle birlikte yeniden yazılır: telefon çevrilince ya da pencere 700 px eşiğini geçince etiket
+// bayatlamaz (öz-denetim 5. tur D5-1).
+function yeriYaz(){
+  if (!durum.acikCip) return;
+  var n = $$('.kartcik').map(function(kk){ return kk.getAttribute('data-secenek'); }).indexOf(durum.acikCip);
+  var genis = !!(GENIS && GENIS.matches);
+  $('#talimat-seridi [data-talimat-yer]').textContent = m(genis ? (n === 0 ? 'yer_sol' : 'yer_sag') : (n === 0 ? 'yer_ust' : 'yer_alt'));
+}
+if (GENIS) { try { GENIS.addEventListener('change', yeriYaz); } catch (_) { try { GENIS.addListener(yeriYaz); } catch (__) {} } }
 function serit(id){
+  var onceki = durum.acikCip;
   durum.acikCip = id;
   var s = $('#talimat-seridi'), x = id ? secenek(id) : null, yuvalar = $$('.kartcik');
   yuvalar.forEach(function(kk){ var c = $('.on .cip', kk); if (c) c.setAttribute('aria-expanded', x && kk.getAttribute('data-secenek') === id ? 'true' : 'false'); });
   $('.sahne').classList.toggle('serit-acik', !!x);
-  if (!x) { if (!s.hidden) { s.setAttribute('data-kapali', ''); s.setAttribute('aria-hidden', 'true'); } return; }
-  var n = yuvalar.map(function(kk){ return kk.getAttribute('data-secenek'); }).indexOf(id);
-  var genis = !!(window.matchMedia && matchMedia('(min-width: 700px)').matches);
+  if (!x) {
+    // Odak şeridin içindeyse (kapat düğmesi) ÖNCE şeridi açan çipe döner, sonra şerit gizlenir: odak
+    // sayfanın başına düşmez, gizli alt ağaçta odak kalmaz (öz-denetim 5. tur D5-2 · APG disclosure).
+    if (s.contains(document.activeElement)) {
+      var geri = null;
+      yuvalar.forEach(function(kk){ if (kk.getAttribute('data-secenek') === onceki) geri = $('.on .cip', kk); });
+      if (geri) { try { geri.focus({ preventScroll: true }); } catch (_) { geri.focus(); } }
+    }
+    if (!s.hidden) { s.setAttribute('data-kapali', ''); s.setAttribute('aria-hidden', 'true'); }
+    return;
+  }
   var ilk = s.hidden;
   s.hidden = false; s.removeAttribute('data-kapali'); s.removeAttribute('aria-hidden');
   $('[data-talimat-kimlik]', s).textContent = x.kimlik;
-  $('[data-talimat-yer]', s).textContent = m(genis ? (n === 0 ? 'yer_sol' : 'yer_sag') : (n === 0 ? 'yer_ust' : 'yer_alt'));
+  yeriYaz();
   var mt = $('[data-talimat-metin]', s); mt.lang = dil; mt.textContent = tm(x, 'acilan_talimat');
   if (ilk) { try { s.scrollIntoView({ behavior: azHareket ? 'auto' : 'smooth', block: 'nearest' }); } catch (_) {} }
 }
@@ -587,6 +606,7 @@ function sec_(id, kart){
   durum.secim = id; durum.secimDil = dil;
   durum.duzen = (window.matchMedia && matchMedia('(min-width: 700px)').matches) ? 'yan-yana' : 'alt-alta';
   kartlariBas();
+  var sr = $('#talimat-seridi'); if (sr.hasAttribute('data-kapali')) { sr.hidden = true; sr.removeAttribute('data-kapali'); }
   var n = $('.neden'); n.hidden = false; n.classList.add('belir');
   kaydir(n);
 }
@@ -1277,10 +1297,15 @@ async function kos(b, dosya, g) {
   const o = await olc();
   await p.click('.kartcik[data-yuva="0"] .on .cip'); await bekle(500); const a = await olc();
   const kusur = [];
-  let b2 = a, k = a;
+  let b2 = a, k = a, donmus = null, odak = null;
   try {
     await p.click('.kartcik[data-yuva="1"] .on .cip', { timeout: 4000 }); await bekle(300); b2 = await olc();
-    await p.click('[data-talimat-kapat]', { timeout: 4000 }); await bekle(300); k = await olc();
+    // D5-1: şerit açıkken 700 px eşiği geçilir (telefon çevrilir); etiket yeni düzeni söylemeli
+    await p.setViewportSize({ width: g < 700 ? 900 : 500, height: 700 }); await bekle(300); donmus = await olc();
+    await p.setViewportSize({ width: g, height: g < 700 ? 812 : 900 }); await bekle(300); b2 = await olc();
+    // D5-2: kapat düğmesine klavyeyle basılınca odak şeridi açan çipe döner
+    await p.focus('[data-talimat-kapat]'); await p.keyboard.press('Enter'); await bekle(300); k = await olc();
+    odak = await p.evaluate(() => { const a = document.activeElement; return { cip: !!(a && a.classList.contains('cip')), yuva: a && a.closest('.kartcik') ? a.closest('.kartcik').getAttribute('data-yuva') : null, gizliIcinde: !!(a && a.closest('[aria-hidden="true"]')) }; });
   } catch (e) { kusur.push('etkileşim engellendi: ' + String(e.message).split('\n')[0]); }
   await c.close();
   if (!a.gorunur) kusur.push('şerit açılmadı');
@@ -1292,8 +1317,10 @@ async function kos(b, dosya, g) {
   if (a.adlar.some((ad) => a.etiket.includes(ad))) kusur.push('şerit etiketi kartın adını (ölçülen değişken) yazıyor');
   if (k.gorunur) kusur.push('kapat düğmesi kapatmadı');
   if (k.y !== b2.y || k.h !== b2.h) kusur.push('kapanınca sayfa sıçradı ' + b2.y + '→' + k.y + ' · ' + b2.h + '→' + k.h);
+  if (donmus && donmus.etiket === b2.etiket) kusur.push('düzen değişince şerit etiketi bayatladı: "' + donmus.etiket + '"');
+  if (odak && (!odak.cip || odak.yuva !== '1' || odak.gizliIcinde)) kusur.push('kapatınca odak şeridi açan çipe dönmedi ' + JSON.stringify(odak));
   if (hata.length) kusur.push('sayfa hatası ' + hata.join(' | '));
-  return { g, kusur, acik: a.acik, kesisim: a.kesisim, etiket: [a.etiket, b2.etiket] };
+  return { g, kusur, acik: a.acik, kesisim: a.kesisim, etiket: [a.etiket, b2.etiket, donmus ? donmus.etiket : '-'], odak };
 }
 (async () => {
   const b = await chromium.launch();
@@ -1305,7 +1332,7 @@ async function kos(b, dosya, g) {
   const kr = await kos(b, kirmizi, 375); fs.unlinkSync(kirmizi);
   await b.close();
   let kaldi = 0;
-  for (const x of sonuc) { console.log((x.kusur.length ? '  ✗ ' : '  ✓ ') + x.g + ' px · çip ' + x.acik + ' · kesişim ' + x.kesisim + ' · etiket "' + x.etiket[0] + '" / "' + x.etiket[1] + '"' + (x.kusur.length ? ' · ' + x.kusur.join(' · ') : '')); kaldi += x.kusur.length ? 1 : 0; }
+  for (const x of sonuc) { console.log((x.kusur.length ? '  ✗ ' : '  ✓ ') + x.g + ' px · çip ' + x.acik + ' · kesişim ' + x.kesisim + ' · etiket "' + x.etiket[0] + '" / "' + x.etiket[1] + '" / döndürülünce "' + x.etiket[2] + '" · kapanınca odak ' + JSON.stringify(x.odak) + (x.kusur.length ? ' · ' + x.kusur.join(' · ') : '')); kaldi += x.kusur.length ? 1 : 0; }
   const krDurdu = kr.kusur.some((m) => m.startsWith('şerit bir kartın önerisini örtüyor'));
   console.log((krDurdu ? '  ✓ ' : '  ✗ ') + 'kırmızı örnek (şerit kartların üstünde) ' + (krDurdu ? 'kapıyı durdurdu' : 'kapıdan GEÇTİ, kapı kör'));
   console.log('\ntarayıcı kapısı: ' + (kaldi || !krDurdu ? 'KALDI' : 'GEÇTİ'));
@@ -1352,7 +1379,13 @@ def main():
             print("FARK: basılan dosya kaynakla aynı değil: %s · `python3 tools/kur/kur_insider.py` ile yeniden bas" % fark)
             return 1
         print("kontrol: 3 çıktı kaynakla aynı · kapılar: %s" % json.dumps(sonuc, ensure_ascii=False))
-        return 0
+        # Sayfanın geometri/durum kapısı da kontrolün parçası (öz-denetim 5. tur: elle çağrılan kapı unutulur).
+        # Playwright yoksa atlanır ve bu açıkça yazılır; varsa kalırsa kontrol de kalır.
+        t = tarayici()
+        if t == 3:
+            print("UYARI: tarayıcı kapısı bu makinede koşamadı (Playwright yok); geometri ölçülmedi")
+            return 0
+        return t
     if "--sina" in arg:
         return sina()
     if "--tarayici" in arg:
