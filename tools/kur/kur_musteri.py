@@ -151,6 +151,16 @@ class Sayilar:
     def tarih(self, dt, saat=False):
         s = "%s %s %s" % (self(dt.day), _AY[dt.month], self(dt.year))
         return s + (" " + self.saat(dt) if saat else "")
+    def aralik(self, a, b):
+        """İki an arası, "… ile …" biçiminde. Aynı gün: yalnız saat ("20:46 ile 23:16"). Gün değişiyorsa iki uçta gün ve ay ("22 Eylül
+        20:46 ile 23 Eylül 19:42"), yıl da değişiyorsa yıl. PR #47 4. tur (öz-denetim 20260923-tur4-ipucu-hitap bulgu 5): çalışan robotlar
+        sayfası gece yarısını aşan pencereyi "20:46 ile 19:42" diye basıyordu; okur ilk paragrafta geriye akan bir aralık okuyordu.
+        Kapı: kapilar() "geriye akan saat aralığı"."""
+        if a.date() == b.date():
+            return "%s ile %s" % (self.saat(a), self.saat(b))
+        yil = a.year != b.year
+        uc = lambda d: "%s %s%s %s" % (self(d.day), _AY[d.month], (" " + self(d.year)) if yil else "", self.saat(d))
+        return "%s ile %s" % (uc(a), uc(b))
     def sure(self, sn):
         sn = int(round(sn))
         if sn < 60:
@@ -2115,10 +2125,12 @@ def sayfa_index(S, v):
          "Bu iş için koşan robotların kayıtları: saat, iş, süre, sonuç. Ölçülemeyenler de listede."),
     ]
     a_k, n_k = NS("n-kaynak-ilk", "n-soru")
+    # PR #47 4. tur (öz-denetim 20260923-tur4-ipucu-hitap bulgu 6 · şef ürün kararı: portal siz, genel sayfa sen; ders zwJyUuIr): kart
+    # etiketi "Aç ›" sen emriydi, "Açın ›" oldu. Kapı: ipucu.py 6. kural (SEN_EMRI "aç" dahil), kırmızısı sina "kart etiketi sen emri".
     g.append('<section class="bolum"><h2 class="gozetim">Ayrıntı %s sayfada: özet, ölçülen, sıradaki, çalışan</h2>'
              '<p class="duz">Aşağıdaki her sayı bir kayıttan basıldı. %s</p><div class="m-kartlar acil"%s>'
              % (N.soz(len(ozet_kart)), k("XJUqWH34", "DruFs8PM"), a_k) + "".join(
-        '<a class="m-kart" href="%s"><span class="no">%s</span><b>%s</b><h3>%s</h3><p>%s</p><span class="git">Aç ›</span></a>'
+        '<a class="m-kart" href="%s"><span class="no">%s</span><b>%s</b><h3>%s</h3><p>%s</p><span class="git">Açın ›</span></a>'
         % (S.yol(a), S.yol(a), sayi, bas, ac) for a, sayi, bas, ac in ozet_kart) + "</div>" + n_k + "</section>")
     a_y, n_y = NS("n-site", "n-soru")
     a_g, n_g = NS(*((["n-havuz"] if havuz_cumle(N, ch) else []) + ["n-kapsama", "n-site", "n-soru"]))
@@ -2283,7 +2295,7 @@ def sayfa_eposta(S, v):
              + "".join(satir_html)
              + '</ol>' + NS.bekleyen() + '<p class="m-acik"><b>Açık kart.</b> %s</p><div class="m-ilet">' % acik_kart(N, t)
              + '<div class="m-ilet-ust"><b>Ekipte başka biri varsa, iletilebilir tek paragraf</b>'
-               '<button type="button" class="m-kopyala" id="m-kopyala" aria-live="polite" hidden>Paragrafı kopyala</button></div>'
+               '<button type="button" class="m-kopyala" id="m-kopyala" aria-live="polite" hidden>Paragrafı kopyalayın</button></div>'
                '<p id="m-ilet-metin"%s>%s</p><p class="m-not">Yeniden anlatılırken araç unutulur, sonuç kalır; bu yüzden paragraf sonuçla başlar. %s</p>%s</div>'
              % (a_p, paragraf, k("oAsDFGO7"), n_p)
              # 18. tur: kapanış iki cümle. İz, kartın PROSEDÜR E'sini ("sent, don't review it alone. It's designed to be a walkthrough in 10
@@ -2342,6 +2354,7 @@ def sayfa_eposta(S, v):
                  for an, robot, is_, olcu, ders, hk, nes in iz)))
     return "".join(g)
 
+# PR #47 4. tur: düğme "Paragrafı kopyala" (sen emri) idi; portal siz konuşur. Düğmenin ilk metni HTML'de, dönüş metni burada: ikisi aynı.
 JS_KOPYALA = """(function(){
   var b=document.getElementById("m-kopyala"), p=document.getElementById("m-ilet-metin");
   if(!b||!p||!navigator.clipboard||!window.isSecureContext) return;
@@ -2349,7 +2362,7 @@ JS_KOPYALA = """(function(){
   b.addEventListener("click",function(){
     navigator.clipboard.writeText(p.textContent.replace(/\\s+/g," ").trim()).then(function(){
       b.textContent="Kopyalandı";
-      setTimeout(function(){ b.textContent="Paragrafı kopyala"; },2400);
+      setTimeout(function(){ b.textContent="Paragrafı kopyalayın"; },2400);
     }).catch(function(){ b.textContent="Seçip kopyalayın"; });
   });
 })();"""
@@ -2780,8 +2793,8 @@ def sayfa_robotlar(S, v, maliyet=False):
     g = []
     g.append('<section class="m-hero bolum"><span class="gozetim" data-giris="1">Çalışan robotlar · izleme</span>'
              '<h1 data-giris="2">%s için %s kayıt: her satır bir robotun gerçek işi.</h1>' % (v["c"]["ad"], N(len(R)))
-             + '<p class="alt" data-giris="3">%s ile %s arasında %s robot çalıştı. Saptığı ve eksik kalan yerler de burada, çünkü ayıklanmış kayıt güven vermez. Sayfa her yeni kayıtta yeniden basılır. %s</p>'
-             % (N.saat(ilk), N.saat(son), N(len(robotlar)), k("SJ9l98kf", "DruFs8PM"))
+             + '<p class="alt" data-giris="3">%s arasında %s robot çalıştı. Saptığı ve eksik kalan yerler de burada, çünkü ayıklanmış kayıt güven vermez. Sayfa her yeni kayıtta yeniden basılır. %s</p>'
+             % (N.aralik(ilk, son), N(len(robotlar)), k("SJ9l98kf", "DruFs8PM"))
              + '<div class="m-sayilar" data-giris="4">'
              + "".join('<div class="m-sayi%s"><b>%s</b><span>%s</span></div>' % (" sifir" if d in ("drifted", "incomplete") else "", N(say.get(d, 0)), HUKUM[d])
                        for d in ("aligned", "drifted", "incomplete", "suruyor"))
@@ -2962,7 +2975,13 @@ def kapilar(doc, ad, N, v, sozluk_ad):
     # Balonun ipucu satırı ortak kimlikler3.js'ten gelir: ipucu kapısı tools/kur/ipucu.py (eski ipucu, açıklama cümlesi, ipucu satırı
     # karşıtlığı, hitap). PR #47 3. tur: sayfa yazılmadan önce burada da koşar (portal siz konuşur, 6. kural); depo taraması
     # test/ipucu-kapisi.test.mjs.
-    hata += ["ipucu kapısı: " + x for x in _ipucu.sorunlar(doc)]
+    # 4. tur (öz-denetim bulgu 4): üretici sayfanın portal olduğunu BİLİR; tanıma işarete bırakılmaz (künye silinirse kapı "künye yok" der).
+    hata += ["ipucu kapısı: " + x for x in _ipucu.sorunlar(doc, portal=True)]
+    # 4. tur (öz-denetim bulgu 5): saat aralığı geriye akmaz. "A ile B" ya da "A-B" iki ucu saatse ve aralarında gün yoksa B, A'dan
+    # önce olamaz; gece yarısını aşan pencere iki uçta gün taşır (Sayilar.aralik).
+    for m_ in re.finditer(r"(?<![\d:])(\d{1,2}):(\d{2})\s*(?:-|–|ile)\s*(\d{1,2}):(\d{2})(?![\d:])", gm):
+        if (int(m_.group(3)), int(m_.group(4))) < (int(m_.group(1)), int(m_.group(2))):
+            hata.append("geriye akan saat aralığı: %r (gece yarısını aşan pencere iki uçta gün taşır)" % m_.group(0))
     km_ = re.search(r"window\.RC_KIMLIK=(\{.*?\});\n", doc, re.S)
     sz_ = re.search(r"window\.RC_SOZ=(\{.*?\});\n", doc, re.S)
     if not (km_ and sz_):
@@ -4027,6 +4046,12 @@ def sina(slug):
         # PR #47 3. tur (GitHub robotu 2. tur 12. satır): künye 22b1fed'deki sen hâline dönerse ya da sayfada sen emri kalırsa DURMALI
         ("künyede sen hâli", temel.replace(_ipucu.IZ_NASIL_TR_SIZ, _ipucu.IZ_NASIL_TR, 1), "portalında sen hitabı"),
         ("sayfada sen emri", temel.replace("</h1>", " Koda dokun, adını gör.</h1>", 1), "sen emri"),
+        # PR #47 4. tur (öz-denetim 20260923-tur4-ipucu-hitap): c68b5ec basımının kart etiketi · künyesiz portal (üretici portal=True der)
+        ("kart etiketi sen emri", temel.replace('<span class="git">Açın ›</span>', '<span class="git">Aç ›</span>'), "sen emri"),
+        ("künye silinmiş", re.sub(r'<p class="m-imza">.*?</p>', "", temel, count=1, flags=re.S), "portalında künye yok"),
+        ("künye sınıfı değişmiş", temel.replace('<p class="m-imza">', '<p class="m-kunye">', 1), "portalında künye yok"),
+        # c68b5ec working-robots girişi birebir ("20:46 ile 19:42 arasında"): gece yarısını aşan pencere günsüz basılırsa DURMALI
+        ("geriye akan saat aralığı", temel.replace("</h1>", " 20:46 ile 19:42 arasında 4 robot çalıştı.</h1>", 1), "geriye akan saat aralığı"),
     ]
     # Mektup: imza yalnız OLGULAR değerleriyle; başka iletişim, eksik imza, eksik satır, sayısız maliyet satırı DURMALI
     mk = sayfalar["e-posta"]
@@ -5113,6 +5138,17 @@ def sina(slug):
                 kirmizi_mk.append(ad_k)
     ekstra += len(mk_kirmizi) + 2
     durdu += len(kirmizi_mk)
+    # PR #47 4. tur: Sayilar.aralik külliyatı (aynı gün · gece yarısını aşan · yıl dönümü) ve gerçek basımın girişi
+    N4, D4 = Sayilar(), datetime.datetime
+    ar_k = [((D4(2026, 9, 22, 20, 46), D4(2026, 9, 22, 23, 16)), "20:46 ile 23:16"),
+            ((D4(2026, 9, 22, 20, 46), D4(2026, 9, 23, 19, 42)), "22 Eylül 20:46 ile 23 Eylül 19:42"),
+            ((D4(2026, 12, 31, 23, 50), D4(2027, 1, 1, 0, 10)), "31 Aralık 2026 23:50 ile 1 Ocak 2027 00:10")]
+    ar_s = [(b_, N4.aralik(*a_)) for a_, b_ in ar_k if N4.aralik(*a_) != b_]
+    giris = re.search(r'<p class="alt" data-giris="3">(.*?) arasında', sayfalar["working-robots"])
+    print("saat aralığı: külliyat %d · şaşan %d%s · working-robots girişi: %s"
+          % (len(ar_k), len(ar_s), (" %s" % ar_s) if ar_s else "", giris.group(1) if giris else "YOK"))
+    if ar_s or not giris:
+        raise SystemExit(1)
     toplam = len(kirmizi) + 1 + ekstra
     print("kur_musteri sınama: kırmızı %d/%d durdu · yeşil %d sayfa geçti" % (durdu, toplam, len(sayfalar)))
     if durdu != toplam:

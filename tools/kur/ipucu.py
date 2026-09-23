@@ -26,9 +26,12 @@ Kurallar (bir sayfa ya da betik için):
      derken sayfanın kendi metni "adresiniz" diyordu). Müşteri portalı (kur_musteri.py, recla.app/<müşteri>/*; işareti künyesi
      <p class="m-imza">) "siz" konuşur, recla.app'in genel sayfaları "sen". 4. kuraldaki cümle portalda IZ_NASIL_TR_SIZ, genel
      sayfada IZ_NASIL_TR birebir; öbür hâlin cümlelerinden biri (katlanmış, etiketle bölünmüş dahil) herhangi bir sayfada = DUR.
-     Portalın görünen ve öznitelik metninde "gel · dokun · gör" sen emri 0; balon ipucusu (IPUCU_TR) kullanıcının birebir
-     kararıdır, alıntı olarak muaftır ve DEĞİŞMEZ. Ders zwJyUuIr (kart, ekran metni): "Avoid mismatches."; şefin ham alıntısı
-     (17-UCUSTA U3): "If you, if you mismatch, there's no connection".
+     Portalın görünen ve öznitelik metninde sen emri (SEN_EMRI: arayüz fiilleri, "aç" dahil) 0; balon ipucusu (IPUCU_TR)
+     kullanıcının birebir kararıdır, alıntı olarak muaftır ve DEĞİŞMEZ. Ders zwJyUuIr (kart, ekran metni): "Avoid mismatches.";
+     şefin ham alıntısı (17-UCUSTA U3): "If you, if you mismatch, there's no connection".
+     4. tur (öz-denetim 20260923-tur4-ipucu-hitap, bulgu 1-4 · 6): öznitelik tek tırnaklı, tırnaksız ve data-* de okunur · satır
+     içi etiket sözcüğü bölmez (do<b>kun</b> = dokun, tarayıcı da böyle gösterir) · yalnız adres biçimli parça atılır, "dokun/gör"
+     kalır · portal tek işarete bağlı değil (künye · an bandı · künye stili; üretici portal=True der) ve künyesiz portal DURUR.
 
 python3 tools/kur/ipucu.py [dosya…]   dosya verilmezse depodaki bütün *.html + tools/kur/kimlikler3.js
 python3 tools/kur/ipucu.py --sina     kırmızı/yeşil sınaması (kırmızı DURMALI, yeşil GEÇMELİ)
@@ -46,8 +49,22 @@ IZ_NASIL_EN = "Hover or tap to see the record's name. If the bubble shows “%s�
 # (kur_musteri.py) bunu basar; 6. kural portalda bunu, genel sayfada IZ_NASIL_TR'yi ister.
 IZ_NASIL_TR_SIZ = "Üstüne gelin ya da dokunun, kaydın adını görün. Balonda “%s” çıkarsa bir daha dokunun, kaynağın kendi cümlesi açılır." % IPUCU_TR
 PORTAL = re.compile(r"""<p\s+class\s*=\s*["']m-imza["']""")     # müşteri portalının künyesi (yalnız kur_musteri.py basar)
-# Sen emri (katlanmış metinde, sözcük başı ve sonu; tire ve harf komşu değil: "kobi-gel-proje" adres parçası sayılmaz).
-SEN_EMRI = re.compile(r"(?<![a-z0-9-])(gel|dokun|gor)(?![a-z0-9-])")
+# Portal işaretleri. 3. turda tanıma yalnız künyeye bağlıydı: künye silinince (ya da sınıfı değişince) portal genel sayfa sayılıyor,
+# sen cümlesi sessizce geçiyordu (öz-denetim 4. tur D1). kur_musteri iskeleti her portal sayfasına üç iz bırakır; biri yeterli.
+# Depoda bu üç iz yalnız supervise/* sayfalarında var (23 Eyl 20:2x ölçüm: 5/5 portal, 0/31 genel).
+PORTAL_ISARET = (
+    ("künye", PORTAL),
+    ("an bandı", re.compile(r"""class\s*=\s*["']?[^"'>]*(?<![\w-])m-bant(?![\w-])""")),
+    ("künye stili", re.compile(r"\.m-imza\s*\{")),
+)
+# Sen emri (katlanmış metinde, sözcük başı ve sonu; tire ve harf komşu değil: "kobi-gel-proje" adres parçası sayılmaz). 3. turda
+# üç fiildi (gel · dokun · gör); portalın kendi metnindeki dördüncü emri ("Aç ›", supervise/index 4 kart) göremiyordu. Liste,
+# recla.app'in sen konuşan genel sayfalarının kendi arayüz emirlerinden ölçüldü (23 Eyl 20:2x, 31 genel sayfa): portal metni en
+# çok oradan kopyalanır. Eş yazımı olan fiil listede YOK (yanlış alarm kaçırmadan pahalı, Recla/CLAUDE.md §4): ara ("ara başlık",
+# supervise/next-steps'te ölçüldü) · bas ("baş") · don ("don't", /yatirimci'de ölçüldü) · git (araç adı) · yaz (mevsim) · al
+# ("et al."). "aç pazar" (Business Mastery terimi, sıfat) emir değil.
+SEN_EMRI = re.compile(r"(?<![a-z0-9-])(gel|dokun|gor|ac(?! pazar)|tikla|bak|oku|incele|indir|sec|kopyala|gonder|kapat|izle|kaydet"
+                      r"|paylas|basla|dene|ekle|sil|bul|getir|gir|sor|devam et)(?![a-z0-9-])")
 KARSITLIK_ESIGI = 4.5
 KOK = pathlib.Path(__file__).resolve().parents[2]              # deponun kökü (assets/legal.css gibi bağlı stil dosyaları)
 # Kök biçimler (§3.2a: "Eski metin ('izin götürdüğü', 'profesörün', 'dersin kendi sözü') kapıyla geri gelemez").
@@ -136,34 +153,82 @@ def _cumleleri(x):
     return [c for c in re.split(r"(?<=\.)\s+", x) if c]
 
 
-def portal_metni(doc):
-    """Portalın okura giden metni, katlanmış: görünen metin (betik ve stil dışı) + öznitelik metinleri (aria-label · title · alt ·
-    placeholder · content). Adres biçimli parça (içinde / olan) ve balon ipucusu (IPUCU_TR, kullanıcı kararı, alıntı) çıkarılır."""
+# Etiket (tırnak içindeki > etiketi bitirmez) · öznitelik (çift tırnak · tek tırnak · tırnaksız) · satır içi etiketler (tarayıcı
+# bunların sınırında boşluk göstermez: do<b>kun</b> okura "dokun" görünür) · sözcüğü görünmeden bölen karakterler (&shy; · sıfır
+# genişlik) · yapı öznitelikleri (okura giden metin taşımaz; gerisi, data-* ve bilinmeyen öznitelik dahil, okunur).
+# Görünen metin İKİ görünümle okunur (1. kuralın _gorunumler'i gibi): satır içi etiket bitişik (do<b>kun</b> → dokun) ve her
+# etiket boşluk (<span class="no">3</span><b>Aç</b>: stil span'i bloğa çevirir, bitişik görünümde "3ac" olur, emir kaçar).
+_TAG = re.compile(r"""<(/?)([a-zA-Z][\w:-]*)((?:[^<>"']|"[^"]*"|'[^']*')*)>""")
+_OZ = re.compile(r"""([^\s"'<>/=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>=`]+))""")
+_OZ_YAPI = {"class", "id", "href", "src", "srcset", "style", "rel", "for", "name", "type", "lang", "dir", "target", "xmlns"}
+_SATIR_ICI = {"a", "abbr", "b", "bdi", "bdo", "cite", "code", "data", "dfn", "em", "i", "kbd", "mark", "q", "s", "samp", "small",
+              "span", "strong", "sub", "sup", "time", "u", "var", "wbr"}
+_GORUNMEZ = re.compile("[\u00ad\u200b-\u200d\u2060\ufeff]")
+# Adres biçimli parça: şemalı (https://…), kökten yol (/supervise/…), alan adı (ornek.com.tr/…). 3. turda içinde / geçen HER
+# parça atılıyordu; "dokun/gör" yazımı da atılıp kaçıyordu (öz-denetim 4. tur D4).
+_ADRES = re.compile(r"(?:[a-z][a-z0-9+.-]*:)?//\S+|(?<!\S)/[^\s/]\S*"
+                    r"|(?<![\w.-])(?:[a-z0-9-]+\.)+(?:com|net|org|app|io|dev|ai|co|tr|edu|gov|info|biz|me|invalid|example|test)"
+                    r"(?![a-z0-9-])(?:/\S*)?")
+
+
+def portal_gorunumleri(doc):
+    """Portalın okura giden metni, katlanmış, üç görünüm: (satır içi etiket bitişik, her etiket boşluk, öznitelik değerleri).
+    Görünen metin betik, stil ve yorum dışıdır; öznitelik, yapı dışı her özniteliğin değeri (aria-* · title · alt · placeholder ·
+    content · value · data-* …; çift, tek ya da tırnaksız). Adres biçimli parça ve balon ipucusu (IPUCU_TR, kullanıcı kararı,
+    alıntı) çıkarılır."""
     x = re.sub(r"(?is)<(script|style)(?![a-z]).*?</\1\s*>", " ", doc)
-    oz = " ".join(re.findall(r'(?:aria-label|title|alt|placeholder|content)\s*=\s*"([^"]*)"', x))
-    x = katla(re.sub(r"<[^>]+>", " ", x) + " " + oz)
-    x = x.replace(katla(IPUCU_TR), " ")
-    return re.sub(r"\S*/\S*", " ", x)
+    x = re.sub(r"(?s)<!--.*?-->|<![^>]*>|<\?[^>]*>", " ", x)
+    oz = []
+    for m in _TAG.finditer(x):
+        for a in _OZ.finditer(m.group(3)):
+            if a.group(1).lower() not in _OZ_YAPI:
+                oz.append(next(g for g in a.groups()[1:] if g is not None))
+    def temiz(t):
+        t = katla(_GORUNMEZ.sub("", html.unescape(t))).replace(katla(IPUCU_TR), " ")
+        return _ADRES.sub(" ", t)
+    return (temiz(_TAG.sub(lambda m: "" if m.group(2).lower() in _SATIR_ICI else " ", x)), temiz(_TAG.sub(" ", x)),
+            temiz(" \n ".join(oz)))
 
 
-def hitap_sorunlari(doc, portal, gor=None):
-    """6. kural. portal: siz konuşur (sen cümlesi ve sen emri 0); değilse sen konuşur (siz cümlesi 0)."""
+def portal_metni(doc):
+    """portal_gorunumleri'nin üçü, tek metin (tanı ve ölçüm için)."""
+    return "\n".join(portal_gorunumleri(doc))
+
+
+def sen_emirleri(doc):
+    """Portal metnindeki sen emirleri: (sayı, [fiiller]). Sayı iki görünümün büyüğü + öznitelikler (aynı emir iki görünümde
+    birden sayılmaz)."""
+    bit, ayr, oz = ([x.group(0) for x in SEN_EMRI.finditer(g)] for g in portal_gorunumleri(doc))
+    return max(len(bit), len(ayr)) + len(oz), sorted(set(bit + ayr + oz))
+
+
+def portal_isaretleri(doc):
+    """Sayfanın taşıdığı portal işaretlerinin adları (boş = genel sayfa)."""
+    return [ad for ad, rx in PORTAL_ISARET if rx.search(doc)]
+
+
+def hitap_sorunlari(doc, portal, gor=None, isaret=None):
+    """6. kural. portal: siz konuşur (sen cümlesi ve sen emri 0) ve künye taşır; değilse sen konuşur (siz cümlesi 0)."""
     gor = gor or _gorunumler(doc)
     yanlis, dogru_ad = (IZ_NASIL_TR, "müşteri portalında sen hitabı") if portal else (IZ_NASIL_TR_SIZ, "genel sayfada siz hitabı")
     s = []
+    if portal and not PORTAL.search(doc):
+        s.append("müşteri portalında künye yok (<p class=\"m-imza\">; portal işareti: %s): siz cümlesi künyede yaşar, künyesiz "
+                 "portal genel sayfa sanılır" % (" · ".join(isaret or []) or "üretici portal dedi"))
     bulunan = [c for c in _cumleleri(yanlis) if any(katla(c) in g for g in gor)]
     if bulunan:
         s.append("%s: açıklama cümlesinin öbür hâli (%s)" % (dogru_ad, " · ".join(c[:40] + "…" for c in bulunan)))
     if portal:
-        m = [x.group(0) for x in SEN_EMRI.finditer(portal_metni(doc))]
-        if m:
-            s.append("%s: sen emri %d (%s); portal siz konuşur" % (dogru_ad, len(m), " · ".join(sorted(set(m)))))
+        n, m = sen_emirleri(doc)
+        if n:
+            s.append("%s: sen emri %d (%s); portal siz konuşur" % (dogru_ad, n, " · ".join(m)))
     return s
 
 
-def sorunlar(doc, js=False, ek_css=None):
+def sorunlar(doc, js=False, ek_css=None, portal=None):
     """Kapının bulduğu her sorun, okunur cümleyle. Boş liste = geçti. ek_css verilirse (depo taraması: sayfanın bağladığı yerel
-    stil dosyaları) karşıtlık ölçülemeyen ipucu kuralı da durur; üretici yolunda (ek_css None) ölçülemeyen atlanır."""
+    stil dosyaları) karşıtlık ölçülemeyen ipucu kuralı da durur; üretici yolunda (ek_css None) ölçülemeyen atlanır. portal:
+    üretici sayfanın ne olduğunu biliyorsa söyler (kur_musteri → True); None = işaretlerden tanı (depo taraması)."""
     s = []
     gor = _gorunumler(doc)
     kotu = [e for e in ESKI_IPUCU if any(katla(e) in g for g in gor)]
@@ -180,13 +245,14 @@ def sorunlar(doc, js=False, ek_css=None):
             eksik = [i for i in (IPUCU_TR, IPUCU_EN) if i not in kod]
             if eksik:
                 s.append("baloncuk betiği var, yeni ipucu yok (%s)" % " · ".join(eksik))
-    portal = not js and bool(PORTAL.search(doc))
+    isaret = [] if js else portal_isaretleri(doc)
+    portal = (not js) and (bool(isaret) if portal is None else bool(portal))
     if not js and '<code class="k"' in doc and any(_BALON.search(b) for b in _betikler(doc, js)):
         lazim = [IZ_NASIL_TR_SIZ if portal else IZ_NASIL_TR] + ([IZ_NASIL_EN] if re.search(r"""data-dil\s*=\s*["']en["']""", doc) else [])
         eksik = [x for x in lazim if x not in cozuk]
         if eksik:
             s.append("çipli sayfada açıklama cümlesi yok, ipucu anlamsız kalır (%s)" % " · ".join(x[:48] + "…" for x in eksik))
-    s += hitap_sorunlari(doc, portal, gor)
+    s += hitap_sorunlari(doc, portal, gor, isaret)
     k = ipucu_karsitligi(doc, ek_css or "")
     if k is not None:
         if not k and ek_css is not None:
@@ -268,6 +334,29 @@ KIRMIZI = [
     ("H6 portal: künye doğru, sayfa metninde sen emri ('Koda dokun, adını gör')", _PORTAL + "<p>Koda dokun, adını gör.</p>", "sen emri"),
     ("H7 portal: sen emri öznitelikte (aria-label)", _PORTAL + '<a href="#" aria-label="Üstüne gel">x</a>', "sen emri"),
     ("H8 baloncuksuz portal sayfası sen cümlesi taşıyor", _KUNYE % IZ_NASIL_TR, "portalında sen hitabı"),
+    # 4. tur (öz-denetim 20260923-tur4-ipucu-hitap): 3. turun kapısından KAÇAN yollar (D1 · D2 · D3 · D4 · D9) ve portalın kendi
+    # metnindeki dördüncü emir. Hepsi c68b5ec kapısında 0 sorunla geçiyordu (kanıt: pr47-tur4-onarim/once-sonra.md).
+    ("H9 (D2) sen emri tek tırnaklı öznitelikte", _PORTAL + "<a href='#' aria-label='Üstüne gel'>x</a>", "sen emri"),
+    ("H10 (D3) sen emri data-* özniteliğinde", _PORTAL + '<span data-ipucu="Koda dokun">x</span>', "sen emri"),
+    ("H10b sen emri tırnaksız öznitelikte", _PORTAL + "<button title=Aç>x</button>", "sen emri"),
+    ("H11 (D9) etiketle bölünmüş fiil 'do<b>kun</b>'", _PORTAL + "<p>Koda do<b>kun</b>.</p>", "sen emri"),
+    ("H11b görünmez tireyle bölünmüş fiil 'a&shy;ç'", _PORTAL + "<p>Kartı a&shy;ç.</p>", "sen emri"),
+    ("H11c bitişik etiket, stil bloğa çevirir ('<span>3</span><b>Aç</b>')",
+     _PORTAL + '<a href="#"><span class="no">3</span><b>Aç</b></a>', "sen emri"),
+    ("H12 (D4) eğik çizgili 'dokun/gör'", _PORTAL + "<p>Koda dokun/gör.</p>", "sen emri"),
+    ("H13 (D1) künye silinmiş portal (an bandı duruyor), sen cümlesi",
+     _CSS % ".72" + '<p class="m-bant">Örnek için</p><p>2 adresiniz ölçüldü. <code class="k">SJ9l98kf</code></p>'
+     '<p class="aciklama">%s</p>' % IZ_NASIL_TR + _TAMAM, "portalında sen hitabı"),
+    ("H13b künye sınıfı yeniden adlandırılmış (künye stili duruyor), sen cümlesi",
+     "<style>.m-imza{font-size:13px}</style>" + _PORTAL.replace('class="m-imza"', 'class="m-kunye"').replace(IZ_NASIL_TR_SIZ, IZ_NASIL_TR),
+     "portalında sen hitabı"),
+    ("H13c künye silinmiş portal, siz cümlesi başka paragrafta",
+     _CSS % ".72" + '<p class="m-bant">Örnek için</p><p>2 adresiniz ölçüldü. <code class="k">SJ9l98kf</code></p>'
+     '<p class="aciklama">%s</p>' % IZ_NASIL_TR_SIZ + _TAMAM, "portalında künye yok"),
+    ("H14 portal kart etiketi 'Aç ›' (supervise/index, c68b5ec basımı)",
+     _PORTAL + '<a class="m-kart" href="/supervise/musteri-ozet"><h3>Özet</h3><span class="git">Aç ›</span></a>', "sen emri"),
+    ("H15 portal düğmesi 'Paragrafı kopyala' (supervise/e-posta, c68b5ec basımı)",
+     _PORTAL + '<button type="button" class="m-kopyala" id="m-kopyala" hidden>Paragrafı kopyala</button>', "sen emri"),
 ]
 YESIL = [
     ("baloncuk betiği + iki dilin yeni ipucu", _TAMAM),
@@ -283,6 +372,15 @@ YESIL = [
      _PORTAL + "<p>Size göre gelen sonuç görünüyor; gelir tablosunu görün, sonra dokunun.</p>"),
     ("portal: ölçülen adreste 'gel' parçası (kobi-gel-proje adres yolu)", _PORTAL + "<p>https://ornek.invalid/kobi-gel-proje/ adresi</p>"),
     ("genel sayfa: sen cümlesi, siz cümlesi yok (portal işareti yok)", _CIPLI),
+    # 4. tur yeşilleri: onarımın yanlış alarm üretmediği
+    ("portal: siz emri kart etiketi ve düğme ('Açın ›' · 'Paragrafı kopyalayın')",
+     _PORTAL + '<a class="m-kart" href="/x"><span class="git">Açın ›</span></a><button>Paragrafı kopyalayın</button>'),
+    ("portal: adres içindeki fiil (ornek.invalid/gel/ · /dokun/ · https://ornek.invalid/ac)",
+     _PORTAL + "<p>ornek.invalid/gel/ ve /dokun/ yolları, https://ornek.invalid/ac adresi</p>"),
+    ("portal: eş yazımlı isim ve sıfat ('aç pazar' · 'ara başlık')", _PORTAL + "<p>Aç pazar: talep hazır. Diğerleri ara başlık olur.</p>"),
+    ("portal: yapı öznitelikleri (class='git' · id='ac' · href='#gel')", _PORTAL + '<span class="git" id="ac"><a href="#gel">Açın ›</a></span>'),
+    ("portal: siz emri tek tırnaklı ve data-* öznitelikte", _PORTAL + "<a href='#' aria-label='Üstüne gelin' data-ipucu='Koda dokunun'>x</a>"),
+    ("portal: sayı bölmeli çizgi (6/6 · 18/18)", _PORTAL + "<p>6/6 soru, 18/18 adres</p>"),
 ]
 
 

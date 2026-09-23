@@ -1245,7 +1245,9 @@ TERIM_KIRMIZI = [
     ("baloncuk betiği var, TR yeni ipucu yok (EN tek)", _SINA_BALON.replace("@EN", "tap again: Source Trail").replace("@TR", "bir daha dokun")),
     # 2. tur (denetçi bulgu 1): 1. turda YEŞİL sayılan örnek. §3.2a "izin götürdüğü"yü tek başına eski metin sayar.
     ("kök 'izin götürdüğü' tek başına: 'izin götürdüğü kaynağı gör' (1. turda yeşildi)", "<p>Koda dokun, izin götürdüğü kaynağı gör.</p>"),
-] + [("ipucu.py: " + ad, ek) for ad, ek in _ipucu.KIRMIZI]     # denetçinin kaçan kırmızıları (K6-K11 · Y2) dahil
+] + [("ipucu.py: " + ad, ek) for ad, ek, *_ in _ipucu.KIRMIZI]     # denetçinin kaçan kırmızıları (K6-K11 · Y2) dahil. Öğe üç
+# parçalı da olabilir (ad, belge, beklenen gerekçe; PR #47 3. tur H1-H8): iki parça beklemek modülü açılışta düşürüyordu (ValueError,
+# öz-denetim 4. tur: bas · kur · kur_k · kur_cerceve · kur_log · kur_vaka · kur_y · kur_r içe aktarılamıyordu).
 TERIM_YESIL = [
     ("taban (sınıf · kimlik · JSON anahtarı · işlev adı · yorum)", ""),
     ("href içinde ders", '<a href="/ders-arsivi">arşiv</a>'),
@@ -1259,7 +1261,7 @@ TERIM_YESIL = [
     ("RC_KIMLIK okunur: var M=window.RC_KIMLIK||{} ataması değil", "<script>var M=window.RC_KIMLIK||{};</script>"),
     ("baloncuk betiği + yeni ipucu (TR 'bir daha dokun: kaynak izi' · EN 'tap again: Source Trail')",
      _SINA_BALON.replace("@EN", "tap again: Source Trail").replace("@TR", "bir daha dokun: kaynak izi")),
-] + [("ipucu.py: " + ad, ek) for ad, ek in _ipucu.YESIL]
+] + [("ipucu.py: " + ad, ek) for ad, ek, *_ in _ipucu.YESIL]
 def terim_sina(sayfalar=()):
     kalan = 0
     for ad, ek in TERIM_KIRMIZI:
