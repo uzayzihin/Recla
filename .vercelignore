@@ -21,6 +21,9 @@ recla-patch.zip
 CLAUDE.md
 /*.md
 
+# 23 Eyl 2026 ölçümü: https://recla.app/CNAME → 200 (GitHub Pages alan adı dosyası, Vercel kullanmaz).
+CNAME
+
 .github/
 n8n/
 n8n-workflows/

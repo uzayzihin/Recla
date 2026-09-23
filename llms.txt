@@ -2,21 +2,21 @@
 
 > Müşteri kaçağı teşhisi · 15 dakika, ücretsiz. Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır. On beş dakikalık ücretsiz teşhis; parayı getiren tek proje seçilip kurulur.
 
-Üç robot sırayla çalışır: biri kaçağı teşhis eder, biri kapatan sistemi kurar, biri gelen müşteriyi takip eder. Müşteri sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. İlk proje ücretsiz: bir firma için bir kez, vaka çalışması olarak.
+Recla'yı Recla'nın robotları kuruyor. Robotlar sırayla çalışır: biri kaçağı teşhis eder, biri kapatan sistemi kurar, biri gelen müşteriyi takip eder. Üst rollerde Reader Claude kaynak kayıtlarını okuyup sistemleri yazar; şef işi böler ve çıkan işi ayrı bir denetçiye kontrol ettirir. Müşteri sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. İlk proje ücretsiz: bir firma için bir kez, vaka çalışması olarak.
 
-Sitedeki cümlelerin yanındaki kısa kod kaynak izidir (Source Trail): o cümlenin dayandığı kaynağın kimliği.
+Sitedeki cümlelerin yanındaki kısa kod kaynak izidir (Source Trail): o cümlenin dayandığı yazılı talimatın kimliği. Koda dokununca talimatın kendisi açılır.
 
-Sonraki adım: https://recla.app/#teshis-formu adresindeki formla on beş dakikalık teşhis. Ad, telefon, işletme adı yeter.
+Sonraki adım: https://recla.app/#teshis-formu adresindeki formla teşhis. Ad, telefon, işletme adı yeter.
 
 ## Teşhis
 
-- [Müşteri kaçağı teşhisi · 15 dakika, ücretsiz](https://recla.app/): Teklif ve teşhis formu. Reklamdan sonra kaçan müşteri ölçülür, parayı getiren tek proje seçilir, otuz günde kurulur.
+- [Müşteri kaçağı teşhisi](https://recla.app/): Teklif ve teşhis formu. Reklamdan sonra kaçan müşteri ölçülür, parayı getiren tek proje seçilir ve kurulur.
 
 ## Kanıt
 
-- [Recla'nın kadrosu](https://recla.app/robots): Recla'yı kuran üç robot ve sistemleri. Hangisinin kurulu, hangisinin inşa hâlinde olduğu yazılı; her satır kaynak izini taşır. Müşteri sonucu henüz yok.
-- [Denetçinin kaydı](https://recla.app/robots/organizasyon/log): Recla şefinin denetçisinin hükümlerinin tamamı, en yenisi üstte. Geçmeyenler de listede.
-- [Sitenin yapım kaydı](https://recla.app/robots/site/log): Bu sitenin yapım koşularının tamamı, en yenisi üstte.
+- [Recla'nın kadrosu](https://recla.app/robots): Recla'yı kuran robotlar, üst roller ve sistemleri. Hangisinin kurulu, hangisinin inşa hâlinde olduğu yazılı; her satır kaynak izini taşır. Müşteri sonucu henüz yok.
+- [Denetçinin kaydı](https://recla.app/robots/organizasyon/log): Üst rol. Şefin denetçisinin hükümlerinin tamamı, en yenisi üstte. Geçmeyenler de listede.
+- [Sitenin yapım kaydı](https://recla.app/robots/site/log): Üst rol. Bu sitenin yapım koşularının tamamı, en yenisi üstte.
 - [Satış robotunun kaydı](https://recla.app/robots/satis/log): Satış robotunun koşuları ve karnelerin blok puanları. İşletme ve kişi adı basılmaz.
 - [Kurulum robotunun kaydı](https://recla.app/robots/kurulum/log): Kurulum robotunun koşuları. Müşteri adı basılmaz.
 - [Müşteri bulma robotunun kaydı](https://recla.app/robots/musteri-bulma/log): Müşteri bulma robotunun koşuları. Adayların adı ve iletişim bilgisi basılmaz.
@@ -28,13 +28,6 @@ Sonraki adım: https://recla.app/#teshis-formu adresindeki formla on beş dakika
 - Kurucu: Yusuf İslam Aydın
 - Adres: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL
 - MERSİS: 0723082209700001
+- KVKK veri sorumlusu: PCS Yazılım Organizasyon Limited Şirketi
 - E-posta: hello@recla.app
 - Telefon: 0535 207 26 06
-- [Hakkımızda](https://recla.app/hakkimizda): Recla'yı kuran şirket ve kurucu.
-- [İletişim](https://recla.app/iletisim): Şirket adresi ve iletişim yolları.
-
-## Hukuk
-
-- [KVKK aydınlatma metni](https://recla.app/kvkk): Veri sorumlusu PCS Yazılım Organizasyon Limited Şirketi. Hangi kişisel veri hangi hukuki sebeple işlenir, KVKK 11. madde hakları.
-- [Gizlilik politikası](https://recla.app/gizlilik): Hangi veri toplanır, neden işlenir, kimlerle paylaşılır, ne kadar saklanır.
-- [Kullanım koşulları](https://recla.app/kosullar): Kullanım koşulları, sorumluluk sınırları ve uyuşmazlık çözümü.
