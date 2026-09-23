@@ -4,8 +4,9 @@ Kayıt: Bilinc/recla/kararlar-23eyl/MEKANIZMA-ADI.md §3.2a. EN (şef): "tap aga
 
 TEK KAPI. İki yerden çağrılır:
   · kur_ortak.ipucu_kapisi() → beş üretici (bas · kur_r · kur_cerceve · kur_log · kur_vaka), sayfa YAZILMADAN önce
-  · test/ipucu-kapisi.test.mjs → depodaki BÜTÜN sayfalar (üreticisi kur_ortak'ı çağırmayan sayfalar dahil: #36'nın
-    supervise/* sayfaları kur_musteri.py'den basılır ve o üretici bu kapıyı çağırmaz; PR #47 2. tur, denetçi bulgu 2)
+  · kur_musteri.kapilar() → müşteri portalı (supervise/*), sayfa YAZILMADAN önce (PR #47 3. tur; 2. tura kadar çağırmıyordu)
+  · test/ipucu-kapisi.test.mjs → depodaki BÜTÜN sayfalar (üreticisi kur_ortak'ı çağırmayan sayfalar dahil; PR #47 2. tur,
+    denetçi bulgu 2)
 Yan etkisi yok: diskten ölçüm okumaz, içe aktarılınca hiçbir kapı koşmaz.
 
 Kurallar (bir sayfa ya da betik için):
@@ -15,12 +16,19 @@ Kurallar (bir sayfa ya da betik için):
   2. Yeni ipucu harfi harfine: katlanınca yeni ipucuya eşit olan her geçiş birebir yazımla da eşit ("Tap again:
      source trail" durur; şefin yazımı "Source Trail").
   3. Baloncuk betiği (className "k-balon") taşıyan her betikte iki dilin yeni ipucu da birebir, yorum dışında bulunur.
-  4. Çipli (<code class="k">) ve baloncuk betikli sayfa açıklama cümlesini (IZ_NASIL_TR) birebir taşır; dil düğmesi
-     (data-dil="en") olan sayfa EN'sini de (IZ_NASIL_EN). İpucu anlamını bu cümleden alır (PR #47 öz-denetimi 2. tur,
-     20260923-103148 bulgu 2-3: beş günlük sayfası ipucuyu lejantsız basıyordu, kapı bunu görmüyordu).
+  4. Çipli (<code class="k">) ve baloncuk betikli sayfa açıklama cümlesini (IZ_NASIL_TR; portalda IZ_NASIL_TR_SIZ, 6. kural)
+     birebir taşır; dil düğmesi (data-dil="en") olan sayfa EN'sini de (IZ_NASIL_EN). İpucu anlamını bu cümleden alır (PR #47
+     öz-denetimi 2. tur, 20260923-103148 bulgu 2-3: beş günlük sayfası ipucuyu lejantsız basıyordu, kapı bunu görmüyordu).
   5. İpucu satırının (.k .k-balon u) karşıtlığı her temada ≥ 4,5:1: --pill zemini üstünde --pill-yazi, opaklıkla
      harmanlanır (aynı öz-denetim bulgu 1: koyu temada .6 opaklık 4,43:1 veriyordu). Ders 01M0TQHGA891R175Y8RMWC1Q5B:
      "needs 4.5:1".
+  6. Hitap (şef ürün kararı 23 Eyl 19:2x; GitHub robotu PR #47 2. tur, 12. satır: supervise künyesi "Üstüne gel ya da dokun"
+     derken sayfanın kendi metni "adresiniz" diyordu). Müşteri portalı (kur_musteri.py, recla.app/<müşteri>/*; işareti künyesi
+     <p class="m-imza">) "siz" konuşur, recla.app'in genel sayfaları "sen". 4. kuraldaki cümle portalda IZ_NASIL_TR_SIZ, genel
+     sayfada IZ_NASIL_TR birebir; öbür hâlin cümlelerinden biri (katlanmış, etiketle bölünmüş dahil) herhangi bir sayfada = DUR.
+     Portalın görünen ve öznitelik metninde "gel · dokun · gör" sen emri 0; balon ipucusu (IPUCU_TR) kullanıcının birebir
+     kararıdır, alıntı olarak muaftır ve DEĞİŞMEZ. Ders zwJyUuIr (kart, ekran metni): "Avoid mismatches."; şefin ham alıntısı
+     (17-UCUSTA U3): "If you, if you mismatch, there's no connection".
 
 python3 tools/kur/ipucu.py [dosya…]   dosya verilmezse depodaki bütün *.html + tools/kur/kimlikler3.js
 python3 tools/kur/ipucu.py --sina     kırmızı/yeşil sınaması (kırmızı DURMALI, yeşil GEÇMELİ)
@@ -34,6 +42,12 @@ IPUCU_EN = "tap again: Source Trail"
 # to be clear. You want it to make sense."
 IZ_NASIL_TR = "Üstüne gel ya da dokun, kaydın adını gör. Balonda “%s” çıkarsa bir daha dokun, kaynağın kendi cümlesi açılır." % IPUCU_TR
 IZ_NASIL_EN = "Hover or tap to see the record's name. If the bubble shows “%s”, tap again and the source's own sentence opens." % IPUCU_EN
+# Aynı cümlenin "siz" hâli, birebir çevirisi: yalnız fiiller siz emrine geçer, balon ipucusu (alıntı) aynen kalır. Müşteri portalı
+# (kur_musteri.py) bunu basar; 6. kural portalda bunu, genel sayfada IZ_NASIL_TR'yi ister.
+IZ_NASIL_TR_SIZ = "Üstüne gelin ya da dokunun, kaydın adını görün. Balonda “%s” çıkarsa bir daha dokunun, kaynağın kendi cümlesi açılır." % IPUCU_TR
+PORTAL = re.compile(r"""<p\s+class\s*=\s*["']m-imza["']""")     # müşteri portalının künyesi (yalnız kur_musteri.py basar)
+# Sen emri (katlanmış metinde, sözcük başı ve sonu; tire ve harf komşu değil: "kobi-gel-proje" adres parçası sayılmaz).
+SEN_EMRI = re.compile(r"(?<![a-z0-9-])(gel|dokun|gor)(?![a-z0-9-])")
 KARSITLIK_ESIGI = 4.5
 KOK = pathlib.Path(__file__).resolve().parents[2]              # deponun kökü (assets/legal.css gibi bağlı stil dosyaları)
 # Kök biçimler (§3.2a: "Eski metin ('izin götürdüğü', 'profesörün', 'dersin kendi sözü') kapıyla geri gelemez").
@@ -118,6 +132,35 @@ def ipucu_karsitligi(doc, ek_css=""):
     return out
 
 
+def _cumleleri(x):
+    return [c for c in re.split(r"(?<=\.)\s+", x) if c]
+
+
+def portal_metni(doc):
+    """Portalın okura giden metni, katlanmış: görünen metin (betik ve stil dışı) + öznitelik metinleri (aria-label · title · alt ·
+    placeholder · content). Adres biçimli parça (içinde / olan) ve balon ipucusu (IPUCU_TR, kullanıcı kararı, alıntı) çıkarılır."""
+    x = re.sub(r"(?is)<(script|style)(?![a-z]).*?</\1\s*>", " ", doc)
+    oz = " ".join(re.findall(r'(?:aria-label|title|alt|placeholder|content)\s*=\s*"([^"]*)"', x))
+    x = katla(re.sub(r"<[^>]+>", " ", x) + " " + oz)
+    x = x.replace(katla(IPUCU_TR), " ")
+    return re.sub(r"\S*/\S*", " ", x)
+
+
+def hitap_sorunlari(doc, portal, gor=None):
+    """6. kural. portal: siz konuşur (sen cümlesi ve sen emri 0); değilse sen konuşur (siz cümlesi 0)."""
+    gor = gor or _gorunumler(doc)
+    yanlis, dogru_ad = (IZ_NASIL_TR, "müşteri portalında sen hitabı") if portal else (IZ_NASIL_TR_SIZ, "genel sayfada siz hitabı")
+    s = []
+    bulunan = [c for c in _cumleleri(yanlis) if any(katla(c) in g for g in gor)]
+    if bulunan:
+        s.append("%s: açıklama cümlesinin öbür hâli (%s)" % (dogru_ad, " · ".join(c[:40] + "…" for c in bulunan)))
+    if portal:
+        m = [x.group(0) for x in SEN_EMRI.finditer(portal_metni(doc))]
+        if m:
+            s.append("%s: sen emri %d (%s); portal siz konuşur" % (dogru_ad, len(m), " · ".join(sorted(set(m)))))
+    return s
+
+
 def sorunlar(doc, js=False, ek_css=None):
     """Kapının bulduğu her sorun, okunur cümleyle. Boş liste = geçti. ek_css verilirse (depo taraması: sayfanın bağladığı yerel
     stil dosyaları) karşıtlık ölçülemeyen ipucu kuralı da durur; üretici yolunda (ek_css None) ölçülemeyen atlanır."""
@@ -137,11 +180,13 @@ def sorunlar(doc, js=False, ek_css=None):
             eksik = [i for i in (IPUCU_TR, IPUCU_EN) if i not in kod]
             if eksik:
                 s.append("baloncuk betiği var, yeni ipucu yok (%s)" % " · ".join(eksik))
+    portal = not js and bool(PORTAL.search(doc))
     if not js and '<code class="k"' in doc and any(_BALON.search(b) for b in _betikler(doc, js)):
-        lazim = [IZ_NASIL_TR] + ([IZ_NASIL_EN] if re.search(r"""data-dil\s*=\s*["']en["']""", doc) else [])
+        lazim = [IZ_NASIL_TR_SIZ if portal else IZ_NASIL_TR] + ([IZ_NASIL_EN] if re.search(r"""data-dil\s*=\s*["']en["']""", doc) else [])
         eksik = [x for x in lazim if x not in cozuk]
         if eksik:
             s.append("çipli sayfada açıklama cümlesi yok, ipucu anlamsız kalır (%s)" % " · ".join(x[:48] + "…" for x in eksik))
+    s += hitap_sorunlari(doc, portal, gor)
     k = ipucu_karsitligi(doc, ek_css or "")
     if k is not None:
         if not k and ek_css is not None:
@@ -176,6 +221,9 @@ _CSS = ("<style>:root{--pill:#1C1B18;--pill-yazi:#F6F4EF}@media (prefers-color-s
         ".k .k-balon{background:var(--pill);color:var(--pill-yazi)}.k .k-balon u{display:block;opacity:%s;font-size:11.5px}</style>")
 _TAMAM = _balon(IPUCU_EN, IPUCU_TR)
 _CIPLI = _CSS % ".72" + '<button data-dil="en">EN</button><p>x <code class="k">SJ9l98kf</code></p>' + _NASIL + _TAMAM
+# Müşteri portalı (kur_musteri.py biçimi): künye <p class="m-imza"> açıklama cümlesinin siz hâlini taşır.
+_KUNYE = '<p class="m-imza">Yalnız Örnek için; arama motorlarına kapalı. %s <code class="k">SJ9l98kf</code></p>'
+_PORTAL = _CSS % ".72" + '<p>2 adresiniz ölçüldü. <code class="k">SJ9l98kf</code></p>' + _KUNYE % IZ_NASIL_TR_SIZ + _TAMAM
 KIRMIZI = [
     # PR #47 1. tur kırmızıları (kur_ortak'ta da duruyor)
     ("K1 EN eski ipucu", '<script>var x="tap again for the rule the trail leads to";</script>'),
@@ -208,6 +256,18 @@ KIRMIZI = [
     ("C2 sonraki kural opaklığı .5'e ezer", _CIPLI + "<style>.k .k-balon u{opacity:.5}</style>"),
     ("C3 balon jetonu tanımsız (karşıtlık ölçülemez)",
      "<style>.k .k-balon{background:var(--yok);color:var(--yok2)}.k .k-balon u{opacity:.72}</style>" + _TAMAM),
+    # 3. tur (GitHub robotu 2. tur 12. satır): portal siz, genel sayfa sen. Kaynak: supervise/index.html künyesi 22b1fed'de H1 idi.
+    # Üçüncü öğe: kapının vermesi gereken gerekçe (6. kural DOĞRU sebeple durmalı; 4. kuralın eksik cümle uyarısı yetmez).
+    ("H1 portal künyesi sen hâli (22b1fed supervise/*)", _PORTAL.replace(IZ_NASIL_TR_SIZ, IZ_NASIL_TR), "portalında sen hitabı"),
+    ("H2 genel çipli sayfa siz hâli", _CIPLI.replace(IZ_NASIL_TR, IZ_NASIL_TR_SIZ), "genel sayfada siz hitabı"),
+    ("H3 portal: siz cümlesi var, sen cümlesi de var (karışık)", _PORTAL.replace("</p><script>", "</p><p>%s</p><script>" % IZ_NASIL_TR, 1),
+     "portalında sen hitabı"),
+    ("H4 genel sayfa: sen cümlesi var, siz cümlesi de var", _CIPLI + "<p>%s</p>" % IZ_NASIL_TR_SIZ, "genel sayfada siz hitabı"),
+    ("H5 portal: siz cümlesi var, sen cümlesinin ilk yarısı etiketle bölünmüş",
+     _PORTAL + "<p>Üstüne <b>gel</b> ya da dok<span>un</span>, kaydın adını gör.</p>", "portalında sen hitabı"),
+    ("H6 portal: künye doğru, sayfa metninde sen emri ('Koda dokun, adını gör')", _PORTAL + "<p>Koda dokun, adını gör.</p>", "sen emri"),
+    ("H7 portal: sen emri öznitelikte (aria-label)", _PORTAL + '<a href="#" aria-label="Üstüne gel">x</a>', "sen emri"),
+    ("H8 baloncuksuz portal sayfası sen cümlesi taşıyor", _KUNYE % IZ_NASIL_TR, "portalında sen hitabı"),
 ]
 YESIL = [
     ("baloncuk betiği + iki dilin yeni ipucu", _TAMAM),
@@ -218,15 +278,24 @@ YESIL = [
     ("çipli + açıklama TR/EN + opaklık .72 (koyu 6,58:1 · açık 8,60:1)", _CIPLI),
     ("dil düğmesiz (yalnız TR) çipli sayfa: EN açıklama şartı yok", _CIPLI.replace('<button data-dil="en">EN</button>', "").replace("<p>%s</p>" % IZ_NASIL_EN, "")),
     ("baloncuk betiği var, çip yok (p/kirlangic-nakliyat): açıklama şartı yok", _TAMAM),
+    ("portal: künye siz hâli, balon ipucusu alıntı olarak aynen", _PORTAL),
+    ("portal: siz fiilleri ve sen emriyle başlayan başka sözcükler (gelin · görün · dokunun · göre · gelen · görünüyor · gelir)",
+     _PORTAL + "<p>Size göre gelen sonuç görünüyor; gelir tablosunu görün, sonra dokunun.</p>"),
+    ("portal: ölçülen adreste 'gel' parçası (kobi-gel-proje adres yolu)", _PORTAL + "<p>https://ornek.invalid/kobi-gel-proje/ adresi</p>"),
+    ("genel sayfa: sen cümlesi, siz cümlesi yok (portal işareti yok)", _CIPLI),
 ]
 
 
 def sina():
     kalan = 0
-    for ad, doc in KIRMIZI:
+    for ad, doc, *gerekce in KIRMIZI:
         s = sorunlar(doc, ek_css="")
-        print(("DURDU  (kırmızı) %s: %s" % (ad, s[0][:110])) if s else ("KAÇTI  (kırmızı) %s" % ad))
-        kalan += not s
+        dogru = [x for x in s if not gerekce or gerekce[0] in x]
+        if s and not dogru:
+            print("YANLIŞ SEBEP (kırmızı) %s: beklenen '%s', gelen: %s" % (ad, gerekce[0], s[0][:110]))
+        else:
+            print(("DURDU  (kırmızı) %s: %s" % (ad, dogru[0][:110])) if s else ("KAÇTI  (kırmızı) %s" % ad))
+        kalan += not dogru
     for ad, doc in YESIL:
         s = sorunlar(doc, ek_css="")
         print(("DURDU  (yeşil, yanlış alarm) %s: %s" % (ad, s[0][:110])) if s else ("GEÇTİ  (yeşil)   %s" % ad))

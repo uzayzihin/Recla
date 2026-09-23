@@ -17,6 +17,9 @@ Kurallar (her biri aşağıda KAPI ile ölçülür, biri kalırsa sayfa BASILMAZ
   · İletişim bilgisi yalnız /e-posta imzasında ve yalnız OLGULAR.md'deki Recla değerleri; başka her e-posta/telefon = DUR.
   · Araç adı yok; ölçülen motor adları (ChatGPT · Claude · Gemini · Grok · Perplexity) serbest.
   · "Biz" dili yok, em dash yok (ders alıntıları muaf), tek h1, tek CTA hedefi, ölü ders çipi yok.
+  · Hitap "siz" (şef ürün kararı 23 Eyl, PR #47 3. tur): künyenin açıklama cümlesi ipucu.IZ_NASIL_TR_SIZ; sen hâli ve görünen ya da
+    öznitelik metninde sen emri (gel · dokun · gör) = DUR (ipucu.py 6. kural). Balon ipucusu "bir daha dokun: kaynak izi" kullanıcının
+    birebir kararıdır, alıntı olarak aynen kalır.
   · Robot maliyeti müşteriye varsayılan olarak gösterilmez: teklif §3.3, `Bodmxk4H` ("don't share the screen").
     --maliyet bayrağı sütunu açar; karar insanın.
   · Bağlantı önizlemesi (og · twitter) müşteriye özel: kendi kartı, başlıkta "<ad> için hazırlandı", açıklama "siz" dilinde;
@@ -975,18 +978,21 @@ def isaret_musteri():
 
 # Açıklama cümlesi (PR #47, baloncuk ipucu · kullanıcı kararı 23 Eyl 09:2x: "bir daha dokun: kaynak izi"). İpucu satırı ortak
 # kimlikler3.js'ten gelir ve anlamını bu cümleden alır; cümle kur_ortak.legend() ile TEK kaynaktan: lejant kur_ortak.LEJANT_TR (içe
-# aktarılmaz, isaret() gibi metin olarak okunur) + ipucu.IZ_NASIL_TR (ipucu.py yan etkisiz). test/ipucu-kapisi.test.mjs çipli ve
-# baloncuklu her sayfada IZ_NASIL_TR'yi birebir arar. Künyenin yerleşim satırı (YERLESIM) bu cümlenin parçasıyla eşleşir.
+# aktarılmaz, isaret() gibi metin olarak okunur) + ipucu.IZ_NASIL_TR_SIZ (ipucu.py yan etkisiz). Portal "siz" konuşur (şef ürün
+# kararı 23 Eyl, PR #47 3. tur: GitHub robotu 2. tur 12. satır, künye "Üstüne gel ya da dokun" derken sayfa "adresiniz" diyordu;
+# ders zwJyUuIr "Avoid mismatches."). Genel sayfalar IZ_NASIL_TR'nin sen hâlini basar. ipucu.py 6. kural portalda siz hâlini
+# birebir ister, sen hâlini durdurur; kapilar() onu sayfa yazılmadan önce çağırır. Künyenin yerleşim satırı (YERLESIM) bu cümlenin
+# parçasıyla eşleşir; parça siz hâlinin kendisi olduğundan sen hâline dönen künye burada da durur.
 if str(BASE) not in sys.path:
     sys.path.insert(0, str(BASE))
 import ipucu as _ipucu
-KUNYE_PARCA = "kaydın adını gör"
+KUNYE_PARCA = "kaydın adını görün"
 def lejant():
     s = (BASE / "kur_ortak.py").read_text(encoding="utf-8")
     m = re.search(r'^LEJANT_TR = "([^"\\]+)"$', s, re.M)
     if not m:
         raise OlcumDurdu("LEJANT_TR kur_ortak.py içinde bulunamadı; açıklama cümlesi kurulamaz")
-    cumle = m.group(1) + " " + _ipucu.IZ_NASIL_TR
+    cumle = m.group(1) + " " + _ipucu.IZ_NASIL_TR_SIZ
     if katla(KUNYE_PARCA) not in katla(cumle):
         raise OlcumDurdu("açıklama cümlesi künyenin yerleşim parçasını (%r) taşımıyor; YERLESIM güncellenmeli" % KUNYE_PARCA)
     return cumle
@@ -2953,8 +2959,10 @@ def kapilar(doc, ad, N, v, sozluk_ad):
     if ULID.search(gm):
         hata.append("ham ULID kimliği görünen metinde: %s" % ULID.search(gm).group(0))
     # 11. tur (insider §3 bulgu 1): balon (RC_KIMLIK adı · RC_SOZ sözü) ve erişilebilir ad (kimlik · ad) ziyaretçiye gider: terim 0.
-    # Balonun ipucu satırı ortak kimlikler3.js'ten gelir, burada taranmaz: ipucu kapısı tools/kur/ipucu.py, depodaki bütün sayfaları
-    # test/ipucu-kapisi.test.mjs tarar (PR #47; eski ipucu, açıklama cümlesi, ipucu satırı karşıtlığı).
+    # Balonun ipucu satırı ortak kimlikler3.js'ten gelir: ipucu kapısı tools/kur/ipucu.py (eski ipucu, açıklama cümlesi, ipucu satırı
+    # karşıtlığı, hitap). PR #47 3. tur: sayfa yazılmadan önce burada da koşar (portal siz konuşur, 6. kural); depo taraması
+    # test/ipucu-kapisi.test.mjs.
+    hata += ["ipucu kapısı: " + x for x in _ipucu.sorunlar(doc)]
     km_ = re.search(r"window\.RC_KIMLIK=(\{.*?\});\n", doc, re.S)
     sz_ = re.search(r"window\.RC_SOZ=(\{.*?\});\n", doc, re.S)
     if not (km_ and sz_):
@@ -4016,6 +4024,9 @@ def sina(slug):
         ("işarette araç adı", temel.replace(isaret_musteri(), isaret_musteri().replace(ALT_MUSTERI, "Strategic Marketing · Reader Claude"), 1), "işarette araç adı"),
         # 23 Eyl: ayraçsız cep biçimi eski desenden kaçıyordu
         ("cep telefonu", temel.replace("</h1>", " 0535 000 00 00</h1>", 1), "telefon"),
+        # PR #47 3. tur (GitHub robotu 2. tur 12. satır): künye 22b1fed'deki sen hâline dönerse ya da sayfada sen emri kalırsa DURMALI
+        ("künyede sen hâli", temel.replace(_ipucu.IZ_NASIL_TR_SIZ, _ipucu.IZ_NASIL_TR, 1), "portalında sen hitabı"),
+        ("sayfada sen emri", temel.replace("</h1>", " Koda dokun, adını gör.</h1>", 1), "sen emri"),
     ]
     # Mektup: imza yalnız OLGULAR değerleriyle; başka iletişim, eksik imza, eksik satır, sayısız maliyet satırı DURMALI
     mk = sayfalar["e-posta"]

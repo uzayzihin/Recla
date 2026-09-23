@@ -45,3 +45,26 @@ test('kapı gerçekten durduruyor: eski ipucu taşıyan geçici sayfa → çık�
     assert.equal(r.status, 1, `${ad} durmalıydı: ${r.stdout}`);
   }
 });
+
+// PR #47 3. tur (GitHub robotu 2. tur, 12. satır): müşteri portalı (künyesi <p class="m-imza">) "siz", genel sayfa "sen" konuşur.
+// Balon ipucusu ("bir daha dokun: kaynak izi") kullanıcının birebir kararı, iki hâlde de aynen alıntılanır.
+test('hitap kapısı: portalda sen hâli ve genel sayfada siz hâli → çıkış 1; doğru hâller → çıkış 0', () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ipucu-hitap-'));
+  const ipucu = '“bir daha dokun: kaynak izi”';
+  const sen = `Üstüne gel ya da dokun, kaydın adını gör. Balonda ${ipucu} çıkarsa bir daha dokun, kaynağın kendi cümlesi açılır.`;
+  const siz = `Üstüne gelin ya da dokunun, kaydın adını görün. Balonda ${ipucu} çıkarsa bir daha dokunun, kaynağın kendi cümlesi açılır.`;
+  const ornek = {
+    'portal-sen.html': [`<p class="m-imza">Yalnız Örnek için. ${sen}</p>`, 1, /portalında sen hitabı/],
+    'portal-sen-emri.html': [`<p class="m-imza">Yalnız Örnek için. ${siz}</p><p>Koda dokun, adını gör.</p>`, 1, /sen emri/],
+    'genel-siz.html': [`<p class="aciklama">${siz}</p>`, 1, /genel sayfada siz hitabı/],
+    'portal-siz.html': [`<p class="m-imza">Yalnız Örnek için. ${siz}</p>`, 0, /durdu 0$/m],
+    'genel-sen.html': [`<p class="aciklama">${sen}</p>`, 0, /durdu 0$/m],
+  };
+  for (const [ad, [icerik, cikis, gerekce]] of Object.entries(ornek)) {
+    const f = path.join(d, ad);
+    fs.writeFileSync(f, icerik);
+    const r = kos(f);
+    assert.equal(r.status, cikis, `${ad}: çıkış ${cikis} beklenirdi: ${r.stdout}`);
+    assert.match(r.stdout, gerekce, `${ad}: gerekçe: ${r.stdout}`);
+  }
+});
