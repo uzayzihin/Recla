@@ -20,6 +20,11 @@ Kurallar (her biri aşağıda KAPI ile ölçülür, biri kalırsa sayfa BASILMAZ
   · Hitap "siz" (şef ürün kararı 23 Eyl, PR #47 3. tur): künyenin açıklama cümlesi ipucu.IZ_NASIL_TR_SIZ; sen hâli ve görünen ya da
     öznitelik metninde sen emri (gel · dokun · gör) = DUR (ipucu.py 6. kural). Balon ipucusu "bir daha dokun: kaynak izi" kullanıcının
     birebir kararıdır, alıntı olarak aynen kalır.
+  · Onarım 1 (recla-portal, sınayıcı KALDI @0bc827e, 18/59 kırmızı geçiyordu): kişi adının her parçası (ad · ikinci ad · soyad) ·
+    em dash HTML varlığıyla da (&mdash; · &#8212;) · fiyat € · euro · avro · biz dili ekten (-dık/-tık, -yoruz, -acağız, -(ı)mız,
+    -(a)rız) · sen hâli (zamir ve 2. tekil ekleri) görünen ve öznitelik metninde · kayıtsız sayı metin taşıyan özniteliklerde ve
+    yazıyla onlar/yüz/bin/bileşik ("on iki") · iç yol ~/ · file: ve bütün öznitelik değerleri. Kendi portalında ek: unvan "kurucu",
+    Supervise'ın hitabı, sayı bağlamı (sayılan şeyin kümesi kayıttan; kaydı olmayan sayım = DUR). Külliyat ONARIM1_KULLIYAT.
   · Robot maliyeti müşteriye varsayılan olarak gösterilmez: teklif §3.3, `Bodmxk4H` ("don't share the screen").
     --maliyet bayrağı sütunu açar; karar insanın.
   · Bağlantı önizlemesi (og · twitter) müşteriye özel: kendi kartı, başlıkta "<ad> için hazırlandı", açıklama "siz" dilinde;
@@ -568,7 +573,9 @@ def telefon(c):
     m = re.search(r"\| Karar veren \| ([^(|]+)", t)
     ad = m.group(1).strip().split()[0] if m else None
     soz = re.search(r"\| Sorun \([^)]*\) \| \"([^\"]+)\"", t)
-    return {"yasak_ad": ad, "soz": soz.group(1) if soz else None, "an": mtime(c["elle"] / "telefon-gorusmesi.md")}
+    # Onarım 1 (recla-portal): kapı adın her parçasına bakar (ad_parcasi); kayıttaki alanın bütün sözcükleri. Sayfa baytı değişmez.
+    return {"yasak_ad": ad, "yasak_adlar": m.group(1).split() if m else [], "soz": soz.group(1) if soz else None,
+            "an": mtime(c["elle"] / "telefon-gorusmesi.md")}
 
 def olgular(c):
     """İmza satırı OLGULAR.md'den: kurucu · e-posta · telefon. Kaynak sütunu boş ya da değer ████ ise DUR (OLGULAR kuralı)."""
@@ -2905,12 +2912,196 @@ BIZ = ["bizim", "bizden", "bize ", "bizi ", "bizce", "bizde", "yaptık", "ölçt
        "aldık", "yazdık", "verdik", "söyledik", "çıkardık", "geliştirdik", "düzelttik", "başardık", "öğrendik", "yaptığımız",
        "yapıyoruz", "ölçüyoruz", "ediyoruz", "diyoruz", "biliyoruz", "sunuyoruz", "veriyoruz", "yapacağız", "ölçeceğiz",
        "edeceğiz", "vereceğiz", "göstereceğiz", "istiyoruz", "öneriyoruz", "ekibimiz", "robotlarımız"]
-FIYAT = re.compile(r"\$|\busd\b|₺|\btl\b|dolar|lira|fiyat|ucret|bedava|indirim|odeme", re.I)
+# Onarım 1 (recla-portal, sınayıcı KALDI @0bc827e): "€" ve "euro" kaçıyordu. Katlanmış metinde; ASCII sözcükte \b serbest (CLAUDE.md §1).
+FIYAT = re.compile(r"\$|\busd\b|₺|\btl\b|dolar|lira|fiyat|ucret|bedava|indirim|odeme|€|£|\beur\b|(?<![a-z])(?:euro|avro|sterlin)", re.I)
 EPOSTA = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 # 23 Eyl: eski desen "0" ardından ayraç istiyordu; "0535 207 26 06" (ayraçsız cep biçimi) KAÇIYORDU. Ayraç artık isteğe bağlı.
 # Unvan: OLGULAR sat. 30 "sitede kişi adı/unvan basılmaz". Katlanmış metinde, sözcük başında aranır (CLAUDE.md §1-2).
 UNVAN = ["genel mudur", "mudur", "baskan", "direktor", "ceo", "yonetim kurulu"]
 TELEFON = re.compile(r"(?:\+90[\s.\-]?|(?<!\d)0[\s.\-(]?)\(?\d{3}\)?[\s.\-]?\d{3}[\s.\-]?\d{2}[\s.\-]?\d{2}(?!\d)")
+
+# ——— onarım 1 (recla-portal, sınayıcı KALDI @0bc827e): sözcük listesinin dışında kalan biçimler ——————————————————————————
+# Sınayıcının 59 kırmızısından 18'i geçiyordu (kirmizi.py "KAÇAN 18/59"). Her kural aşağıda bir biçim ailesiyle genişledi; her
+# ailenin "eşleşmemesi gerekenler" listesi (CLAUDE.md §4: yanlış pozitif kaçırmadan pahalı) KULLIYAT'ta, recla --sina'da koşar.
+#
+# Biz dili, ekten (katlanmış metinde): 1. çoğul geçmiş -dık/-tık (ünsüz uyumuyla: sert ünsüzden sonra t, öbürlerinden sonra d;
+# "otomatik · kritik" ünlü+t olduğu için eşleşmez), -yoruz, -acağız, -malıyız, iyelik -(ı)mız, geniş zaman -(a/ı)rız. BIZ listesi
+# kalır; ek kapısı listede olmayan fiili ("hazırladık") yakalar. Ekle biten ama biz dili olmayan sözcükler BIZ_EK_DEGIL'de.
+BIZ_EK = re.compile(r"(?<![a-z])[a-z]{2,}(?:[aeioubcdglmnrvyz]d[iu]k|[cfhkpst]t[iu]k|yoruz|(?:acag|eceg)iz|m[ae]l[iu]y[iu]z"
+                    r"|[aeiou]m[iu]z|[aeiu]r[iu]z)(?![a-z])")
+BIZ_EK_DEGIL = {"tanidik", "bildik", "bilindik", "alisildik", "beklenmedik", "gorulmedik", "duyulmadik", "olmadik", "periyodik",
+                "metodik", "melodik", "nordik", "plastik", "elastik", "lojistik", "istatistik", "mistik", "fantastik", "turistik",
+                "karakteristik", "yastik", "mastik", "taktik", "septik", "eklektik"}
+BIZ_ZAMIR = re.compile(r"(?<![a-z])biz(?:im|e|i|de|den|ce|ler|le)?(?![a-z])")
+def biz_eki(kt):
+    """Katlanmış metinde biz dilinin ek biçimi; ilk eşleşen sözcük ya da None."""
+    for m_ in BIZ_EK.finditer(kt):
+        if m_.group(0) not in BIZ_EK_DEGIL:
+            return m_.group(0)
+    return None
+# Sen hâli (portal "siz" konuşur): zamir (SEN, aşağıda) + yalnız 2. tekile ait fiil ekleri. "gelsin/olsun" (3. tekil) eşleşmez.
+SEN_EK = re.compile(r"(?<![a-z])[a-z]{2,}(?:yorsun|acaksin|eceksin|malisin|melisin|bilirsin)(?![a-z])")
+# Metin taşıyan öznitelikler: ekran okuyucu ve ipucu bunları okur (aria-label="17 soru" görünen metin kapısından geçiyordu).
+OZ_METIN = ("aria-label", "aria-description", "aria-roledescription", "aria-valuetext", "title", "alt", "placeholder", "label")
+def oznitelik_metni(doc, adlar=OZ_METIN):
+    """Betik ve stil dışındaki öznitelik değerleri (çift ya da tek tırnaklı), HTML varlıkları çözülmüş; adlar=None → hepsi."""
+    d_ = re.sub(r"<(script|style)\b.*?</\1>", " ", doc, flags=re.S | re.I)
+    out = []
+    for m_ in re.finditer(r"""(?<![\w-])([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""", d_):
+        if adlar is None or m_.group(1).lower() in adlar:
+            out.append(html.unescape(m_.group(2) if m_.group(2) is not None else m_.group(3)))
+    return " \n ".join(out)
+def meta_metni(doc):
+    """Önizleme ve arama açıklaması (meta description · og · twitter) metinleri."""
+    return " \n ".join(sum((meta(doc, a_) for a_ in ("description", "og:title", "og:description", "og:image:alt", "twitter:title",
+                                                        "twitter:description", "twitter:image:alt")), []))
+# Kişi adı: adın HER parçası (ad · ikinci ad · soyad) sözcük olarak aranır. Özel adın eki kesme işaretiyle ayrılır (Demir'in), bu
+# yüzden sağ sınır "harf değil"; "demirci" gibi cins ad eşleşmez (sizmaz_kendi'deki ad deseniyle aynı yöntem). Ölçüldü (23 Eyl):
+# recla kurucusunun üç parçası dört sayfada sözcük olarak 0; önek araması üçüncü parçada 6 yanlış pozitif verirdi.
+def ad_parcasi(metin, adlar):
+    kt = katla(metin)
+    for a_ in adlar:
+        for p_ in str(a_).split():
+            p_ = katla(p_).strip(".,")
+            if len(p_) >= 2 and re.search(r"(?<![a-z])" + re.escape(p_) + r"(?![a-z])", kt):
+                return True
+    return False
+# Yazıyla sayı: SOZ_DESEN yalnız 2-9'u tanıyordu; "yirmi · on iki · yüz" geçiyordu. Onlar, yüz, bin, milyon ve bileşikler (on iki
+# = 12, iki yüz elli = 250). Belirsiz sözcükler EKSİZ sayılır: "on" (onu/ona zamir), "yüz" (yüzden/yüzde/yüzü), "bin" (bina).
+# Katlama "ön" ile "on"u birleştirir (CLAUDE.md §2 katlamayı karşılaştırma için ister; burada iki ayrı sözcük): "on" yalnız
+# katlanmamış hâli "on" ise sayıdır. "yüz yüze" deyimdir (supervise e-postasında 1 kez, ölçüldü); "ön/arka/dış/iç yüz" yüzeydir.
+SOZ_BIRLER = {"bir": 1, "iki": 2, "uc": 3, "dort": 4, "dord": 4, "bes": 5, "alti": 6, "yedi": 7, "sekiz": 8, "dokuz": 9}
+SOZ_ONLAR = {"on": 10, "yirmi": 20, "otuz": 30, "kirk": 40, "elli": 50, "altmis": 60, "yetmis": 70, "seksen": 80, "doksan": 90}
+SOZ_BUYUK = {"yuz": 100, "bin": 1000, "milyon": 10 ** 6, "milyar": 10 ** 9}
+SOZ_EKI = ("si", "su", "u", "i", "sinda", "sinde", "ya", "ye", "yi", "yu", "ser")          # SOZ_DESEN'in ek listesi
+SOZ_EKI_ONLAR = SOZ_EKI + ("a", "e", "da", "de", "dan", "den", "ar", "er", "in", "un", "nin", "nun")
+SOZ_EKSIZ = {"on", "yuz", "bin"}
+_SAYI_TOKEN = re.compile(r"\d+(?:[.,:/]\d+)*(?:['’][^\W\d_]+)?|[^\W\d_]+(?:['’][^\W\d_]+)*")
+def _soz_coz(tok):
+    """Tek sözcük → (değer, tür, ekli) ya da None. tür: bir · on · buyuk."""
+    o_ = tok.split("'")[0].split("’")[0]
+    t_ = katla(o_)
+    for sozluk, tur, ekler in ((SOZ_BIRLER, "bir", SOZ_EKI), (SOZ_ONLAR, "on", SOZ_EKI_ONLAR), (SOZ_BUYUK, "buyuk", SOZ_EKI_ONLAR)):
+        for kok, d_ in sozluk.items():
+            if not t_.startswith(kok):
+                continue
+            ek_ = t_[len(kok):]
+            if ek_ and (kok in SOZ_EKSIZ or kok == "bir" or ek_ not in ekler):
+                continue
+            if kok == "on" and o_.lower() != "on":                       # "ön" (katlanınca "on") sayı değil
+                continue
+            return d_, tur, bool(ek_)
+    return None
+def sayi_akisi(metin):
+    """Metindeki sayılar sırayla: {"deger", "parca", "tur": rakam|soz, "sonraki": hemen ardından (yalnız boşlukla) gelen sözcük}.
+    Rakam: saat (22:09), oran (0/8) ve tarih ayraçlı öbekler atlanır (kendi kapıları var). Söz: bileşik okunur; baştaki "bir"
+    belirsizlik edatıdır (bir milyon hariç)."""
+    tk = [(m_.group(0), m_.start(), m_.end()) for m_ in _SAYI_TOKEN.finditer(metin)]
+    bitisik = lambda i: i + 1 < len(tk) and metin[tk[i][2]:tk[i + 1][1]].strip() == ""
+    out, i = [], 0
+    while i < len(tk):
+        t_ = tk[i][0]
+        if t_[0].isdigit():
+            ham = re.split(r"['’]", t_)[0]
+            if not re.search(r"[:/]", ham):
+                d_ = ham.replace(".", "") if re.fullmatch(r"\d{1,3}(?:\.\d{3})+", ham) else ham
+                out.append({"deger": d_, "parca": t_, "tur": "rakam", "sonraki": tk[i + 1][0] if bitisik(i) else None})
+            i += 1
+            continue
+        parca, j = [], i
+        while j < len(tk):
+            c_ = _soz_coz(tk[j][0])
+            if not c_:
+                break
+            if c_[0] == 100 and c_[1] == "buyuk" and ((j + 1 < len(tk) and katla(tk[j + 1][0]).startswith("yuz"))          # yüz yüze
+                                                     or (not parca and j > 0 and bitisik(j - 1) and katla(tk[j - 1][0]) in ("on", "arka", "dis", "ic"))):
+                break                                                                                                  # ön/arka yüz
+            parca.append(c_)
+            if c_[2] or not bitisik(j):
+                j += 1
+                break
+            j += 1
+        if parca and parca[0][1] == "bir" and parca[0][0] == 1 and not (len(parca) > 1 and parca[1][0] >= 10 ** 6):
+            parca, i_bas = parca[1:], i + 1
+        else:
+            i_bas = i
+        if parca:
+            top, cur = 0, 0
+            for d_, tur, _ in parca:
+                if tur != "buyuk":
+                    cur += d_
+                elif d_ == 100:
+                    cur = (cur or 1) * 100
+                else:
+                    top, cur = top + (cur or 1) * d_, 0
+            son = i_bas + len(parca) - 1
+            out.append({"deger": str(top + cur), "parca": " ".join(x[0] for x in tk[i_bas:son + 1]), "tur": "soz",
+                        "sonraki": tk[son + 1][0] if bitisik(son) else None})
+            i = son + 1
+        else:
+            i = max(j, i + 1)
+    return out
+# İç yol: "~/Documents/…" ve href'teki file:///… kaçıyordu. Görünen metin + BÜTÜN öznitelik değerleri taranır. "profile:" eşleşmez.
+IC_IZ_DESEN = re.compile(r"(?<![A-Za-z])file:|~/|(?<![A-Za-z])Documents/")
+# Külliyat (CLAUDE.md §4): (eşleşmesi gerekenler, eşleşmemesi gerekenler). recla --sina koşar; şaşan biri = sınama KALDI.
+ONARIM1_KULLIYAT = {
+    "biz eki": (["Raporu hazırladık.", "Maili gönderdik.", "Hatayı düzelttik.", "Robotu koştuk.", "Sayfayı bastık.", "Ölçüyoruz.",
+                 "Hazırlayacağız.", "Sitemiz yavaş.", "Hepimiz gördü.", "Yapmalıyız.", "Sunarız.", "Hazırız.", "Yaptığımız iş."],
+                ["Artık hazır.", "Tanıdık bir soru.", "Kritik hata.", "Otomatik ölçüm.", "Plastik.", "Lojistik firma.", "Periyodik rapor.",
+                 "Temiz kayıt.", "Temmuz ayı.", "Deniz.", "Kriz yok.", "Analitik veri.", "Pratik yol.", "İstatistik.",
+                 "Beklenmedik sonuç.", "Sitenizde yok.", "Yaptınız.", "Ölçtünüz.", "Onayınız.", "Hazırsınız.", "Taktik değil.", "Yastık."]),
+    "sen": (["Senin siten yavaş.", "Sana özel.", "Siteyi görüyorsun.", "Yapabilirsin.", "Bakmalısın.", "SENİ bekliyor."],
+            ["Gelsin.", "Ne olursa olsun.", "Sizin siteniz.", "Sensör verisi.", "Sentez.", "Yapsın.", "Görsün."]),
+    "fiyat": (["Paket €.", "Aylık euro.", "Avro ile.", "EUR 40.", "£ ile."], ["Avrupa pazarı.", "Nöron ağı.", "Aylık rapor."]),
+    "yazıyla sayı": ([("Yirmi robot.", "20"), ("On iki soru.", "12"), ("Yüz adres.", "100"), ("İki yüz elli sayfa.", "250"),
+                      ("Bin sayfa.", "1000"), ("Kırk üç adres.", "43"), ("Bir milyon kayıt.", "1000000"), ("Otuzar soru.", "30"),
+                      ("on bir", "11"), ("Doksan dokuzu.", "99")],
+                     ["Ön yüz.", "Yüz yüze görüştük.", "Bu yüzden.", "Onay bekliyor.", "Onu gördü.", "Ona sor.", "Bing.", "Önce.",
+                      "Onarıldı.", "Bina.", "Yüzde.", "İkinci.", "Altında.", "Bir soru.", "Ücret.", "Binlerce.", "Onlar."]),
+    "ad parçası": ([("Sayın Demir hazırladı.", "Ali Demir"), ("DEMİR", "Ali Demir"), ("Demir'in raporu", "Ali Demir"),
+                    ("Nur Kaya onayladı.", "Ayşe Nur Kaya")],                              # ad uydurmadır; gerçek ad koda yazılmaz
+                   [("demirci", "Ali Demir"), ("Demirtaş", "Ali Demir"), ("Kayak", "Ayşe Nur Kaya"), ("Alim", "Ali Demir"), ("Nurlu", "Ayşe Nur Kaya")]),
+    "iç yol": (["~/Documents/x", "file:///Users/a.md", "Documents/$/x", "Kaynak ~/x"], ["profile: açık", "https://recla.app/recla", "belgeler/"]),
+}
+def onarim1_kulliyat_hatalari():
+    h = []
+    for m_ in ONARIM1_KULLIYAT["biz eki"][0]:
+        if not (biz_eki(katla(m_)) or BIZ_ZAMIR.search(katla(m_))):
+            h.append(("biz eki", "kaçtı", m_))
+    for m_ in ONARIM1_KULLIYAT["biz eki"][1]:
+        if biz_eki(katla(m_)) or BIZ_ZAMIR.search(katla(m_)):
+            h.append(("biz eki", "yanlış pozitif", m_))
+    for m_ in ONARIM1_KULLIYAT["sen"][0]:
+        if not (SEN.search(katla(m_)) or SEN_EK.search(katla(m_))):
+            h.append(("sen", "kaçtı", m_))
+    for m_ in ONARIM1_KULLIYAT["sen"][1]:
+        if SEN.search(katla(m_)) or SEN_EK.search(katla(m_)):
+            h.append(("sen", "yanlış pozitif", m_))
+    for m_ in ONARIM1_KULLIYAT["fiyat"][0]:
+        if not FIYAT.search(katla(m_)):
+            h.append(("fiyat", "kaçtı", m_))
+    for m_ in ONARIM1_KULLIYAT["fiyat"][1]:
+        if FIYAT.search(katla(m_)):
+            h.append(("fiyat", "yanlış pozitif", m_))
+    for m_, d_ in ONARIM1_KULLIYAT["yazıyla sayı"][0]:
+        if d_ not in [x["deger"] for x in sayi_akisi(m_) if x["tur"] == "soz"]:
+            h.append(("yazıyla sayı", "kaçtı", m_, [x["deger"] for x in sayi_akisi(m_)]))
+    for m_ in ONARIM1_KULLIYAT["yazıyla sayı"][1]:
+        if any(x["tur"] == "soz" for x in sayi_akisi(m_)):
+            h.append(("yazıyla sayı", "yanlış pozitif", m_))
+    for m_, a_ in ONARIM1_KULLIYAT["ad parçası"][0]:
+        if not ad_parcasi(m_, [a_]):
+            h.append(("ad parçası", "kaçtı", m_))
+    for m_, a_ in ONARIM1_KULLIYAT["ad parçası"][1]:
+        if ad_parcasi(m_, [a_]):
+            h.append(("ad parçası", "yanlış pozitif", m_))
+    for m_ in ONARIM1_KULLIYAT["iç yol"][0]:
+        if not (IC_IZ_DESEN.search(m_) or any(x in m_ for x in IC_IZ)):
+            h.append(("iç yol", "kaçtı", m_))
+    for m_ in ONARIM1_KULLIYAT["iç yol"][1]:
+        if IC_IZ_DESEN.search(m_) or any(x in m_ for x in IC_IZ):
+            h.append(("iç yol", "yanlış pozitif", m_))
+    return h
 
 def gorunen_metin(doc, musteri_sozu=True):
     x = re.sub(r"<script\b.*?</script>", " ", doc, flags=re.S)
@@ -2935,11 +3126,14 @@ def kapilar(doc, ad, N, v, sozluk_ad):
     if len(cta) > 1:
         hata.append("CTA hedefi %d: %s" % (len(cta), sorted(cta)))
     soz_blok = re.search(r"window\.RC_SOZ=.*?;\n", doc, re.S)
-    govde_disi_soz = doc.replace(soz_blok.group(0), "") if soz_blok else doc
+    # Onarım 1: HTML varlığıyla yazılan em dash (&mdash; · &#8212; · &#x2014;) tarayıcıda görünür; varlıklar çözülüp sayılır.
+    govde_disi_soz = html.unescape(doc.replace(soz_blok.group(0), "") if soz_blok else doc)
     if "\u2014" in govde_disi_soz:
         hata.append("em dash %d" % govde_disi_soz.count("\u2014"))
     gm = gorunen_metin(doc)
     kg = katla(gorunen_metin(doc, musteri_sozu=False))
+    oz_m = oznitelik_metni(doc)                                          # metin taşıyan öznitelikler (onarım 1)
+    kg_oz = kg + " \n " + katla(oz_m)
     for a in ARAC:
         if katla(a) in kg:
             hata.append("araç adı: %s" % a)
@@ -2948,6 +3142,14 @@ def kapilar(doc, ad, N, v, sozluk_ad):
             hata.append("biz dili: %s" % b.strip())
     if re.search(r"(?<![a-z])biz(?![a-z])", kg):
         hata.append("biz dili: biz")
+    bz_ = BIZ_ZAMIR.search(kg_oz)
+    bz_ = bz_.group(0) if bz_ else biz_eki(kg_oz)
+    if bz_:                                                              # onarım 1: ek biçimi ("hazırladık") ve öznitelik
+        hata.append("biz dili (ek): %s" % bz_)
+    # Onarım 1: sen hâli ("Senin siten yavaş") görünen ve öznitelik metninde; müşterinin sözü ve ölçülen nesnenin verisi muaf.
+    sen_ = SEN.search(kg_oz) or SEN_EK.search(kg_oz)
+    if sen_:
+        hata.append("sen hâli (portal siz konuşur): %s" % sen_.group(0))
     fy = gorunen_metin(doc, musteri_sozu=None)
     if FIYAT.search(katla(fy)):
         hata.append("fiyat izi: %r" % FIYAT.search(katla(fy)).group(0))
@@ -2976,6 +3178,8 @@ def kapilar(doc, ad, N, v, sozluk_ad):
     yasak_ad = v["tel"]["yasak_ad"]
     if yasak_ad and katla(yasak_ad) in katla(doc):
         hata.append("kişi adı sayfada: karar verenin adı")
+    elif ad_parcasi(doc, v["tel"].get("yasak_adlar") or []):            # onarım 1: soyad ve ikinci ad da (yalnız ilk ad aranıyordu)
+        hata.append("kişi adı sayfada: adın bir parçası (ad · ikinci ad · soyad)")
     for u in UNVAN:
         if re.search(r"(?<![a-z])" + re.escape(u), kg):
             hata.append("unvan sayfada: %s" % u)
@@ -3064,10 +3268,15 @@ def kapilar(doc, ad, N, v, sozluk_ad):
     if re.search(r"kaynak (sayfa|adres)\w* (tarandi|taradi)", kg):
         hata.append("fiil: kaynak sayfalar motorun aramasında döndü, taranmadı")
     # kayıtsız sayı: görünen metindeki her rakam öbeği N()/V() ile basılmış olmalı
-    kayitsiz = sorted({t for t in re.findall(r"\d+(?:[.,:]\d+)*", gm) if t not in N.kayit})
+    # Onarım 1: metin taşıyan öznitelikler de (title="Toplam 29 kayıt" geçiyordu).
+    kayitsiz = sorted({t for t in re.findall(r"\d+(?:[.,:]\d+)*", gm + " \n " + oz_m) if t not in N.kayit})
     if kayitsiz:
         hata.append("kayıtsız sayı (elle yazılmış olabilir): %s" % kayitsiz[:10])
     yazili = sorted({m.group(0) for m in SOZ_DESEN.finditer(katla(gm)) if str(SOZ_SAYI[m.group(1)]) not in N.kayit})
+    # Onarım 1: onlar · yüz · bin · bileşik ("on iki", "yirmi", "yüz") Recla'nın sesinde ve özniteliklerde. Ölçülen nesnenin birebir
+    # verisi (m-ham: üçüncü tarafın adresi, başlığı) muaf; oradaki "on" bir adresin parçası (sınayıcı, ölçüldü).
+    yazili += sorted({"%s (=%s)" % (x["parca"], x["deger"]) for x in sayi_akisi(gorunen_metin(doc, musteri_sozu=False) + " \n " + oz_m)
+                      if x["tur"] == "soz" and x["deger"] not in N.kayit})
     if yazili:
         hata.append("kayıtsız yazıyla sayı: %s" % yazili[:10])
     hata += onizleme_hatalari(doc, N, v)
@@ -3084,7 +3293,9 @@ def kapilar(doc, ad, N, v, sozluk_ad):
     say15, h15 = olcum_nesnesi(doc, v)
     v.setdefault("s15", {})[ad] = say15
     hata += h15
-    ic = [x for x in v.get("ic_ad", []) if x in gm] + [x for x in IC_IZ if x in gm]
+    # Onarım 1: görünen metin + BÜTÜN öznitelik değerleri (href="file:///…" geçiyordu) · "~/…" ve file: biçimi.
+    ic_m = gm + " \n " + oznitelik_metni(doc, adlar=None)
+    ic = [x for x in v.get("ic_ad", []) if x in ic_m] + [x for x in IC_IZ if x in ic_m] + [m_.group(0) for m_ in IC_IZ_DESEN.finditer(ic_m)]
     if ic:
         hata.append("iç dosya adı ya da kayıt yolu sayfada: %s" % ic[:5])
     if SIR.search(gm):
@@ -3893,18 +4104,18 @@ def dil_hatalari(metin, N, v, yer):
     h, kt = [], katla(metin)
     if "—" in metin or "–" in metin:
         h.append("%s: em/en dash" % yer)
-    if SEN.search(kt):
-        h.append("%s: sen dili (%s)" % (yer, SEN.search(kt).group(0)))
+    if SEN.search(kt) or SEN_EK.search(kt):
+        h.append("%s: sen dili (%s)" % (yer, (SEN.search(kt) or SEN_EK.search(kt)).group(0)))
     if DERS.search(kt):
         h.append("%s: 'ders' kelimesi (standart ad: kaynak izi)" % yer)
-    if any(re.search(r"(?<![a-z])" + re.escape(katla(b)), kt) for b in BIZ) or re.search(r"(?<![a-z])biz(?![a-z])", kt):
+    if any(re.search(r"(?<![a-z])" + re.escape(katla(b)), kt) for b in BIZ) or BIZ_ZAMIR.search(kt) or biz_eki(kt):
         h.append("%s: biz dili" % yer)
     if FIYAT.search(kt):
         h.append("%s: fiyat izi" % yer)
     if any(katla(a) in kt for a in ARAC):
         h.append("%s: araç adı" % yer)
     adlar = [x for x in (v["tel"]["yasak_ad"], v["olgu"]["kurucu"]) if x]
-    if any(katla(x) in kt for x in adlar):
+    if any(katla(x) in kt for x in adlar) or ad_parcasi(metin, adlar + list(v["tel"].get("yasak_adlar") or [])):
         h.append("%s: kişi adı" % yer)
     if any(re.search(r"(?<![a-z])" + re.escape(u), kt) for u in UNVAN):
         h.append("%s: unvan" % yer)
@@ -3913,7 +4124,8 @@ def dil_hatalari(metin, N, v, yer):
     kayitsiz = sorted({t for t in re.findall(r"\d+(?:[.,:]\d+)*", metin) if t not in N.kayit})
     if kayitsiz:
         h.append("%s: kayıtsız sayı %s" % (yer, kayitsiz[:5]))
-    if any(str(SOZ_SAYI[m.group(1)]) not in N.kayit for m in SOZ_DESEN.finditer(kt)):
+    if any(str(SOZ_SAYI[m.group(1)]) not in N.kayit for m in SOZ_DESEN.finditer(kt)) \
+            or any(x["tur"] == "soz" and x["deger"] not in N.kayit for x in sayi_akisi(metin)):
         h.append("%s: kayıtsız yazıyla sayı" % yer)
     return h
 
@@ -5269,11 +5481,19 @@ def sizmaz_kendi(c):
         raise OlcumDurdu("sızıntı kapısı kurulamadı: MUSTERI[%r] yok" % c.get("sizmaz"))
     d = oku_json(s["elle"] / "olcum.json")
     sorular = [x["sorgu"] for x in d["ai_gorunurluk_sondasi"]["sorgular"].values()]
-    ad_ = telefon(s)["yasak_ad"]
+    tel_ = telefon(s)
+    ad_ = tel_["yasak_ad"]
     desen = [("Supervise adı", re.escape(katla(s["ad"]))), ("Supervise alan adı", re.escape(katla(s["alan_adi"]))),
              ("Supervise'ın anonim vaka yolu", "danismanlik-gorunurluk"), ("vaka yolu", r"/vaka/")]
     if ad_:
         desen.append(("Supervise karar vereninin adı", r"(?<![a-z])" + re.escape(katla(ad_)) + r"(?![a-z])"))
+    # Onarım 1 (sınayıcı: "Hocam merhaba" geçti): Supervise'ın hitabı (tamamı ve ilk sözcüğü) ve karar verenin adının her parçası.
+    for p_ in tel_.get("yasak_adlar") or []:
+        if katla(p_) != katla(ad_ or ""):
+            desen.append(("Supervise karar vereninin adı", r"(?<![a-z])" + re.escape(katla(p_)) + r"(?![a-z])"))
+    if s.get("hitap"):
+        desen += [("Supervise hitabı", re.escape(katla(s["hitap"]))),
+                  ("Supervise hitabı", r"(?<![a-z])" + re.escape(katla(s["hitap"].split()[0])) + r"(?![a-z])")]
     return {"desen": desen, "sorular": sorular}
 
 def topla_kendi(c):
@@ -5528,7 +5748,9 @@ def topla_kendi(c):
     # ——— ortak ———————————————————————————————————————————————————————————————————————————————————————————————————
     ol = olgular(c)
     v["olgu"] = ol
-    v["tel"] = {"yasak_ad": ol["kurucu"].split()[0]}                      # kurucunun adı sayfada 0 (kişi adı basılmaz)
+    # Kurucunun adı sayfada 0 (kişi adı basılmaz). Onarım 1 (sınayıcı KALDI @0bc827e): yalnız ilk ad aranıyordu, "Sayın <soyad>"
+    # geçiyordu; artık adın her parçası (ad_parcasi).
+    v["tel"] = {"yasak_ad": ol["kurucu"].split()[0], "yasak_adlar": ol["kurucu"].split()}
     v["izin"] = izin_oku(c)
     v["ic_ad"] = ic_adlar_kendi(c)
     v["sizmaz"] = sizmaz_kendi(c)
@@ -6265,6 +6487,43 @@ def kendi_kapilari(doc, v):
         yabanci = sorted({t for t in re.findall(r"<time>([^<]+)</time>", ak.group(1)) if t not in v["akis_saatleri"]})
         if yabanci:
             h.append("kayıt akışında kayıt anı yok: %s" % yabanci)
+    # Onarım 1 (sınayıcı: "Kurucu onayladı." geçti): okur işletmenin sahibidir; unvanı sayfada 0 (OLGULAR "kişi adı/unvan basılmaz").
+    # Supervise'ın e-postasında "kurucu" Recla'nın imzasıdır (OLGULAR imza satırı), bu yüzden ortak UNVAN listesine girmedi.
+    ses_ = katla(gorunen_metin(doc, musteri_sozu=False) + " \n " + oznitelik_metni(doc) + " \n " + meta_metni(doc))
+    un_ = re.search(r"(?<![a-z])(kurucu|founder|co-founder)", ses_)
+    if un_:
+        h.append("unvan sayfada: %s" % un_.group(1))
+    h += sayi_baglami_hatalari(gorunen_metin(doc, musteri_sozu=False) + " \n " + oznitelik_metni(doc) + " \n " + meta_metni(doc), v)
+    return h
+
+# Onarım 1 (sınayıcı KALDI @0bc827e, bulgu 4c): kayıtsız sayı kapısı DEĞERİ ölçer, cümleyi değil; kayıtlı bir değer yanlış bir
+# iddiada geçebiliyordu ("Yedi motor", "Recla 8 müşteriyle", "aria-label=17 soru": 7, 8, 17 N.kayit'ta, başka bir yerde). Sayının
+# hemen ardındaki ad (yalnız boşlukla) sayılan şeydir; sayılan şeyin toplamı kayıtta varsa değer KAYITTAN gelen kümede olmalı,
+# kaydı yoksa her sayı = DUR. Kümeler sayfadan değil kayıttan kurulur (sayfa kendi kendini onaylamaz). Cümlenin bütün doğruluğu
+# kapıyla ölçülemez; bu kapı, sayılan şeyi kayda bağlı olan cümleleri kapsar.
+SAYI_KAYITSIZ_ISIM = ("musteri", "odeyen", "kullanici", "abone", "uye", "personel", "ciro", "hasilat")   # Recla kaydında sayımı yok
+SAYI_ISIM = {"soru": lambda t: t.startswith("soru") and not t.startswith("sorul"),        # "sorulan/soruldu" fiildir, ad değil
+             "motor": lambda t: t.startswith("motor"), "robot": lambda t: t.startswith("robot")}
+def sayi_bagi_kendi(v):
+    """Kayıttan: sorulan soru kümeleri (R1 · R0 · G4 aday/seçilebilir · soru seçiminin dil dağılımı), ölçülen motor ve çalışan robot
+    sayısı. Motor ve robot için alt küme sayısı da doğru olabilir (iki motorda da gösterilen), üst sınır toplamdır."""
+    sh, se = v["soru_havuzu"], v["secim"]
+    motor = len([m_ for m_, _ in MOTOR_SIRA if m_ in v.get("anil", {})])
+    robot = len({r["robot"] for r in v.get("akis", [])})
+    soru = {len(v["q"]), len(v["prova"]["q"]), sh["aday"], sh["secilebilir"], se["tr"], se["en"]} | set(se["ilk"])
+    return {"soru": {str(x) for x in soru}, "motor": {str(x) for x in range(1, motor + 1)}, "robot": {str(x) for x in range(1, robot + 1)}}
+def sayi_baglami_hatalari(metin, v):
+    h, bag = [], sayi_bagi_kendi(v)
+    for x in sayi_akisi(metin):
+        s_ = katla(re.split(r"['’]", x["sonraki"] or "")[0])
+        if not s_:
+            continue
+        if s_.startswith(SAYI_KAYITSIZ_ISIM):
+            h.append("sayı bağlamı: '%s %s' (sayılan şeyin kaydı yok)" % (x["parca"], x["sonraki"]))
+            continue
+        for isim, uyar in SAYI_ISIM.items():
+            if uyar(s_) and x["deger"] not in bag[isim]:
+                h.append("sayı bağlamı: '%s %s' (kayıttaki %s sayıları %s)" % (x["parca"], x["sonraki"], isim, sorted(bag[isim], key=int)))
     return h
 
 # Yerleşim tablosu (kendi portalı): YERLESIM ile aynı kurallar (parça katlanmış metinde, sayfada tek gruba uyar; tür IZ_TUR'dan)
@@ -6496,6 +6755,69 @@ def sina_kendi(slug):
         ("bayat görsel", lambda: png_kirmizi(lambda b: b.replace(og["sha"].encode(), b"0" * len(og["sha"]))), "önizleme görseli bayat", None),
         ("izinsiz tam adres", izinsiz, "tam adres izni yok", None),
     ]
+    # Onarım 1 (sınayıcı KALDI @0bc827e; kirmizi.py'de geçen 18 kırmızı ve aileleri). Adlar ve sayılar kayıttan okunur, koda yazılmaz.
+    ad_p = v["olgu"]["kurucu"].split()
+    def h1e(parca):
+        return ik(ix.replace("</h1>", " %s</h1>" % parca, 1))
+    def main_oz(oz):
+        return ik(ix.replace("<main", "<main %s" % oz, 1))
+    def kayitsiz_ile(f, deger):
+        if str(deger) in N.kayit:
+            raise SystemExit("sınama: %s kayıtlı; kırmızı örnek geçersiz" % deger)
+        return f()
+    def kayitli_ile(f, deger):
+        if str(deger) not in N.kayit:
+            raise SystemExit("sınama: %s kayıtlı değil; bağlam kırmızısı geçersiz (kayıtsız sayı kapısı yakalar)" % deger)
+        return f()
+    ic_ad_ = next(x for x in v["ic_ad"] if x.endswith(".json"))
+    kirmizi += [
+        ("kişi adı: soyad", lambda: h1e("Sayın %s hazırladı." % ad_p[-1]), "adın bir parçası", None),
+        ("kişi adı: ikinci ad + soyad", lambda: h1e("%s hazırladı." % " ".join(ad_p[1:])), "adın bir parçası", None),
+        ("kişi adı: soyad, ekli", lambda: h1e("%s'ın raporu." % ad_p[-1]), "adın bir parçası", None),
+        ("kişi adı: soyad, büyük harf", lambda: h1e(ad_p[-1].upper()), "adın bir parçası", None),
+        ("kişi adı: öznitelikte soyad", lambda: main_oz('aria-label="%s"' % ad_p[-1]), "adın bir parçası", None),
+        ("unvan: kurucu", lambda: h1e("Kurucu onayladı."), "unvan sayfada: kurucu", None),
+        ("unvan: founder (öznitelik)", lambda: main_oz('title="Founder"'), "unvan sayfada: founder", None),
+        ("em dash: &mdash;", lambda: h1e("Ölçüm &mdash; hazır."), "em dash", None),
+        ("em dash: &#8212;", lambda: h1e("Ölçüm &#8212; hazır."), "em dash", None),
+        ("em dash: &#x2014;", lambda: h1e("Ölçüm &#x2014; hazır."), "em dash", None),
+        ("em dash: öznitelikte &mdash;", lambda: main_oz('title="a &mdash; b"'), "em dash", None),
+        ("fiyat: €", lambda: h1e("Paket €."), "fiyat izi", None),
+        ("fiyat: euro", lambda: h1e("Paket euro ile."), "fiyat izi", None),
+        ("fiyat: avro", lambda: h1e("Aylık avro."), "fiyat izi", None),
+        ("biz dili: hazırladık", lambda: h1e("Raporu hazırladık."), "biz dili (ek)", None),
+        ("biz dili: gönderdik", lambda: h1e("Maili gönderdik."), "biz dili (ek)", None),
+        ("biz dili: koştuk", lambda: h1e("Robotu koştuk."), "biz dili (ek)", None),
+        ("biz dili: hazırlıyoruz", lambda: h1e("Raporu hazırlıyoruz."), "biz dili (ek)", None),
+        ("biz dili: sitemiz", lambda: h1e("Sitemiz yavaş."), "biz dili (ek)", None),
+        ("biz dili: sunarız", lambda: h1e("Rapor sunarız."), "biz dili (ek)", None),
+        ("biz dili: öznitelikte", lambda: main_oz('aria-label="Siteyi ölçtük"'), "biz dili (ek)", None),
+        ("sen hâli: senin", lambda: h1e("Senin siten yavaş."), "sen hâli", None),
+        ("sen hâli: görüyorsun", lambda: h1e("Sonucu görüyorsun."), "sen hâli", None),
+        ("sen hâli: öznitelikte sana", lambda: main_oz('aria-label="Sana özel"'), "sen hâli", None),
+        ("kayıtsız sayı: title", lambda: kayitsiz_ile(lambda: main_oz('title="Toplam 29 kayıt"'), 29), "kayıtsız sayı", None),
+        ("kayıtsız sayı: aria-label", lambda: kayitsiz_ile(lambda: main_oz('aria-label="4243 adres"'), 4243), "kayıtsız sayı", None),
+        ("yazıyla sayı: yüz", lambda: kayitsiz_ile(lambda: h1e("Yüz adres hazır."), 100), "kayıtsız yazıyla sayı", None),
+        ("yazıyla sayı: otuz yedi", lambda: kayitsiz_ile(lambda: h1e("Otuz yedi sayfa."), 37), "kayıtsız yazıyla sayı", None),
+        ("yazıyla sayı: öznitelikte kırk üç", lambda: kayitsiz_ile(lambda: main_oz('aria-label="Kırk üç adres"'), 43), "kayıtsız yazıyla sayı", None),
+        ("sayı bağlamı: yedi motor (7 kayıtlı)", lambda: kayitli_ile(lambda: h1e("Yedi motor bakıldı."), 7), "sayı bağlamı", None),
+        ("sayı bağlamı: on iki soru (12 kayıtlı)", lambda: kayitli_ile(lambda: h1e("On iki soru hazır."), 12), "sayı bağlamı", None),
+        ("sayı bağlamı: yirmi robot (20 kayıtlı)", lambda: kayitli_ile(lambda: h1e("Yirmi robot hazır."), 20), "sayı bağlamı", None),
+        ("sayı bağlamı: aria-label 17 soru (17 kayıtlı)", lambda: kayitli_ile(lambda: main_oz('aria-label="17 soru"'), 17), "sayı bağlamı", None),
+        ("sayı bağlamı: 8 müşteri", lambda: kayitli_ile(lambda: h1e("Recla 8 müşteriyle çalışıyor."), 8), "sayılan şeyin kaydı yok", None),
+        ("sayı bağlamı: 54 ödeyen müşteri", lambda: kayitli_ile(lambda: h1e("Recla 54 ödeyen müşteriye ulaştı."), 54), "sayılan şeyin kaydı yok", None),
+        ("sayı bağlamı: önizlemede dört motor", lambda: ik(meta_yaz(ix, "og:description", og_d[:100] + " Dört motor.")), "sayı bağlamı", None),
+        ("iç yol: ~/Documents", lambda: h1e("Kaynak ~/Documents/x dosyası."), "kayıt yolu", None),
+        ("iç yol: href file:", lambda: ik(ix.replace("</h1>", '</h1><a href="file:///Users/x/a.md">k</a>', 1)), "kayıt yolu", None),
+        ("iç dosya adı: href'te", lambda: ik(ix.replace("</h1>", '</h1><a href="%s">k</a>' % ic_ad_, 1)), "iç dosya adı", None),
+        ("sızıntı: Supervise hitabı", lambda: h1e("Hocam merhaba."), "sızıntı: Supervise hitabı", None),
+        ("sızıntı: Supervise hitabının ilk sözcüğü", lambda: h1e("Hocam, rapor hazır."), "sızıntı: Supervise hitabı", None),
+        ("önizlemede soyad", lambda: ik(meta_yaz(ix, "og:image:alt", og_t + " " + ad_p[-1])), "önizleme: kişi adı", None),
+        ("önizlemede biz eki", lambda: ik(meta_yaz(ix, "og:description", og_d[:100] + " Hazırladık.")), "önizleme: biz dili", None),
+        ("önizlemede yazıyla kayıtsız sayı", lambda: kayitsiz_ile(lambda: ik(meta_yaz(ix, "og:description", og_d[:100] + " Yüz adres.")), 100),
+         "önizleme: kayıtsız yazıyla sayı", None),
+        ("önizlemede sen hâli (-yorsun)", lambda: ik(meta_yaz(ix, "og:description", og_d[:100] + " Görüyorsun.")), "önizleme: sen dili", None),
+    ]
     durdu, kacan = 0, []
     for ad_k, f, gerekce, yasak in kirmizi:
         try:
@@ -6528,6 +6850,10 @@ def sina_kendi(slug):
                + [("negatif", x) for x in SITEMAP_KULLIYAT[1] if sitemapte_yol(slug, x.replace("supervise", slug))])
     bg_hata = [x for x in ('<a href="/%s">' % slug, '<a href="/%s/next-steps">' % slug) if not baglanti_veriyor(slug, x)] \
               + [x for x in ('<a href="/vaka/%s-geo">' % slug, '<a href="/%s-geo">' % slug) if baglanti_veriyor(slug, x)]
+    o1_hata = onarim1_kulliyat_hatalari()                                  # onarım 1: biz eki · sen · fiyat · yazıyla sayı · ad · iç yol
+    bg_hata += o1_hata
+    print("onarım 1 külliyatı: %d örnek (eşleşmesi ve eşleşmemesi gerekenler) · şaşan %d"
+          % (sum(len(a_) + len(b_) for a_, b_ in ONARIM1_KULLIYAT.values()), len(o1_hata)))
     for x in fk_hata + sm_hata + bg_hata:
         print("  KÜLLİYAT ŞAŞTI: %r" % (x,))
     # yeşilin ölçümleri
