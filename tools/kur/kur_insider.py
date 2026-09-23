@@ -1326,15 +1326,27 @@ async function kos(b, dosya, g) {
   const b = await chromium.launch();
   const sonuc = [];
   for (const g of [375, 1280]) sonuc.push(await kos(b, SAYFA, g));
-  // Kırmızı örnek: şeridi kartların üstüne bindiren tek satırlık CSS. Kapı bunu DURDURMALI.
-  const kirmizi = path.join(os.tmpdir(), 'insider-kirmizi-' + process.pid + '.html');
-  fs.writeFileSync(kirmizi, fs.readFileSync(SAYFA, 'utf8').replace('</style>', '.talimat-seridi{position:fixed!important;inset:0!important;margin:0!important}</style>'));
-  const kr = await kos(b, kirmizi, 375); fs.unlinkSync(kirmizi);
+  // Kırmızı örnekler: her biri kapının bir sınamasını tek bir bozulmayla dener; kapı hepsini DURDURMALI.
+  const kaynak = fs.readFileSync(SAYFA, 'utf8');
+  const KIRMIZI = [
+    ['şerit kartların üstünde (tek CSS satırı)', (h) => h.replace('</style>', '.talimat-seridi{position:fixed!important;inset:0!important;margin:0!important}</style>'), 'şerit bir kartın önerisini örtüyor'],
+    ['düzen dinleyicisi sökülmüş', (h) => h.replace("GENIS.addEventListener('change', yeriYaz)", "GENIS.addEventListener('sokuldu', yeriYaz)"), 'düzen değişince şerit etiketi bayatladı'],
+    ['odak iadesi sökülmüş', (h) => h.replace('if (geri) { try { geri.focus(', 'if (false) { try { geri.focus('), 'kapatınca odak şeridi açan çipe dönmedi'],
+  ];
+  const kirmizilar = [];
+  for (const [ad, boz, beklenen] of KIRMIZI) {
+    const bozuk = boz(kaynak);
+    if (bozuk === kaynak) { kirmizilar.push({ ad, durdu: false, not: 'bozulma uygulanamadı (kaynak değişmiş)' }); continue; }
+    const dosya = path.join(os.tmpdir(), 'insider-kirmizi-' + process.pid + '-' + kirmizilar.length + '.html');
+    fs.writeFileSync(dosya, bozuk);
+    const kr = await kos(b, dosya, 375); fs.unlinkSync(dosya);
+    kirmizilar.push({ ad, durdu: kr.kusur.some((m) => m.startsWith(beklenen)) });
+  }
   await b.close();
   let kaldi = 0;
   for (const x of sonuc) { console.log((x.kusur.length ? '  ✗ ' : '  ✓ ') + x.g + ' px · çip ' + x.acik + ' · kesişim ' + x.kesisim + ' · etiket "' + x.etiket[0] + '" / "' + x.etiket[1] + '" / döndürülünce "' + x.etiket[2] + '" · kapanınca odak ' + JSON.stringify(x.odak) + (x.kusur.length ? ' · ' + x.kusur.join(' · ') : '')); kaldi += x.kusur.length ? 1 : 0; }
-  const krDurdu = kr.kusur.some((m) => m.startsWith('şerit bir kartın önerisini örtüyor'));
-  console.log((krDurdu ? '  ✓ ' : '  ✗ ') + 'kırmızı örnek (şerit kartların üstünde) ' + (krDurdu ? 'kapıyı durdurdu' : 'kapıdan GEÇTİ, kapı kör'));
+  for (const x of kirmizilar) console.log((x.durdu ? '  ✓ ' : '  ✗ ') + 'kırmızı örnek (' + x.ad + ') ' + (x.durdu ? 'kapıyı durdurdu' : 'kapıdan GEÇTİ, kapı kör' + (x.not ? ' · ' + x.not : '')));
+  const krDurdu = kirmizilar.every((x) => x.durdu);
   console.log('\ntarayıcı kapısı: ' + (kaldi || !krDurdu ? 'KALDI' : 'GEÇTİ'));
   process.exit(kaldi || !krDurdu ? 1 : 0);
 })().catch((e) => { console.log('HATA ' + e.message); process.exit(1); });
@@ -1383,8 +1395,8 @@ def main():
         # Playwright yoksa atlanır ve bu açıkça yazılır; varsa kalırsa kontrol de kalır.
         t = tarayici()
         if t == 3:
-            print("UYARI: tarayıcı kapısı bu makinede koşamadı (Playwright yok); geometri ölçülmedi")
-            return 0
+            # Kapının cevabı çıkış kodudur: ölçülmeyen değişmez için yeşil yakılmaz (öz-denetim 6. tur D6-1).
+            print("ÖLÇÜLMEDİ: tarayıcı kapısı bu makinede koşamadı (Playwright yok) → kontrol KALDI")
         return t
     if "--sina" in arg:
         return sina()
