@@ -211,6 +211,20 @@ def teshis_elle(c):
         "rakip_ana": [urlparse(x["url"]).netloc.lower().removeprefix("www.") for x in d["rakip_olcumu"]["siteler"]],
     }
 
+def rakip_kapisi(rakip, okunan, rakip_ana):
+    """Rakip listesinin ilk ölçümle bağı (öz-denetim 5. tur Y1, 6. tur A3/A4). İki kapı; biri kalırsa lejant cümlesi yanlış olur → DUR."""
+    rakip = set(rakip)
+    if not rakip or any(a not in okunan for a in rakip):
+        raise OlcumDurdu("rakip listesindeki alan adı ilk ölçümün okuduğu alan adlarında yok; lejant cümlesi yeniden yazılmalı")
+    esik = min(okunan[a] for a in rakip)
+    ust = [a for a, x in okunan.items() if x >= esik]
+    ana = set(rakip_ana)
+    if not ana <= rakip:
+        raise OlcumDurdu("ilk teşhiste denenen rakip ana sayfaları rakip listesinin alt kümesi değil; cümle yeniden yazılmalı")
+    return {"rakip_ust_n": len(ust), "rakip_ana_n": len(ana),
+            "rakip_liste": sorted(rakip, key=lambda a: (-okunan[a], a)),
+            "rakip_disarida": sorted((a for a in ust if a not in rakip), key=lambda a: (-okunan[a], a))}
+
 def teshis_skill(c):
     """Skill ile yeniden ölçüm (Claude + Perplexity), karşılaştırma ve bağımsız çürütme."""
     d = oku_json(c["skill"] / "olcum.json")
@@ -814,16 +828,7 @@ def topla(slug):
     # Öz-denetim 5. tur Y1: rakip listesi ikinci ölçümün girdisi; ilk ölçümün en çok okunan alan adlarından seçildi
     # (girdi.json _kaynak). Sayfa bunu adıyla ve ölçerek söyler: liste kaçıncı sıraya kadar iniyor, ilk teşhisin
     # ana sayfası denenen rakipleri bu listenin alt kümesi mi. Değilse cümle yanlış olur → DUR.
-    okunan = v["elle"]["okunan"]
-    if not rakip or any(a not in okunan for a in rakip):
-        raise OlcumDurdu("rakip listesindeki alan adı ilk ölçümün okuduğu alan adlarında yok; lejant cümlesi yeniden yazılmalı")
-    esik = min(okunan[a] for a in rakip)
-    v["rakip_ust_n"] = sum(1 for x in okunan.values() if x >= esik)
-    ana = set(v["elle"]["rakip_ana"])
-    if not ana <= rakip:
-        raise OlcumDurdu("ilk teşhiste denenen rakip ana sayfaları rakip listesinin alt kümesi değil; cümle yeniden yazılmalı")
-    v["rakip_ana_n"] = len(ana)
-    v["rakip_liste"] = sorted(rakip, key=lambda a: (-okunan[a], a))
+    v.update(rakip_kapisi(rakip, v["elle"]["okunan"], v["elle"]["rakip_ana"]))
     v["simdi"] = datetime.datetime.now()
     v["claude_olcum"] = 1 + (1 if v["skill"]["sonuc"].get("claude") else 0)     # elle koşu + skill koşusu
     # Claude'a verilen yönerge iki ölçümde aynı olmalı; ayrışırsa tek cümleyle anlatılamaz → DUR (okuyucu güncellenir).
@@ -1020,9 +1025,9 @@ def sayfa_eposta(S, v):
         # Öz-denetim 5. tur Y2: sıra teklif §4'ten (inceleme → yazılı onay → erişim → süre). Telefon özeti taslağı
         # "erişimler gelince görüşme" diyordu; kapsam ve karşılık konuşulmadan erişim istenmez (teklif §4 · UXM1QkBn).
         ("Sonraki görüşme",
-         "Henüz bir randevu yok. Önerilen sıra: önce %s dakikalık inceleme, %s orada yazıya geçer; sonra yazılı onayınız ve %s erişim, pilotun süresi erişimlerle başlar. Gün ve saati siz seçersiniz."
-         % (dk, ", ".join(["pilotun kapsamı"] + (["karşılığı"] if t["karsilik"] else []))
-                + (" ve girdiler için son gün" if t["son_gun"] else ""), N(gerek)), ("yyEb2XrU", "UXM1QkBn")),
+         "Henüz bir randevu yok. Önerilen sıra: %s dakikalık inceleme, yazılı onayınız, %s. satırdaki %s şey. %s incelemede yazıya geçer. Gün ve saati siz seçersiniz."
+         % (dk, N(7), N(gerek), ", ".join(["Kapsam"] + (["karşılık"] if t["karsilik"] else []))
+                + (" ve girdilerin son günü" if t["son_gun"] else "")), ("yyEb2XrU", "UXM1QkBn")),
     ]
     if len(satirlar) != len(OZET_BASLIK):
         raise OlcumDurdu("mektup %d satır, özet kalıbı %d" % (len(satirlar), len(OZET_BASLIK)))
@@ -1082,17 +1087,19 @@ def sayfa_eposta(S, v):
         (v["simdi"], "site", "Bu sayfa basıldı: özetteki her sonuç ölçüm kaydıyla karşılaştırıldı; çelişen özet basılamaz.", "",
          ("LjQsq9C8", "SJ9l98kf")),
         (s["curutme"]["an"], "denetçi", "Bağımsız çürütme: ayrı bir denetçi teşhisteki %s iddiayı yeniden hesapladı, %s uyuşmazlık buldu; hepsi düzeltildi."
-         % (N(s["curutme"]["iddia"]), N(s["curutme"]["uyusmazlik"])), "kaynak değil, doğrulama", ("ormd8kWA", "XJUqWH34")),
+         % (N(s["curutme"]["iddia"]), N(s["curutme"]["uyusmazlik"])), "kaynak değil, doğrulama", ("ormd8kWA", "XJUqWH34"), "drifted"),
     ]
+    # Hüküm çalışan robotlar sayfasıyla aynı sınıftan (öz-denetim 6. tur A2): beşinci alan yoksa "aligned"
+    iz = [x if len(x) == 6 else x + ("aligned",) for x in iz]
     iz.sort(key=lambda x: x[0].replace(tzinfo=None))
     g.append('<section class="bolum"><h2 class="gozetim">Bu mektubun izi: kim, hangi kayıttan</h2>'
              '<p class="duz">Mektubu Recla\'nın robotları kayıtlardan yazdı, kurucu imzaladı. Her satırın dayandığı kayıt ve saati aşağıda. %s</p>'
              '<div class="kosu m-akis acil m-iz"><ul class="kosu-liste">%s</ul></div></section>'
              % (k("SJ9l98kf", "XJUqWH34"), "".join(
-                 '<li><time>%s</time><i class="hukum h-aligned">bitti</i><span class="robot-adi">%s</span><span class="is">%s</span>'
+                 '<li><time>%s</time><i class="hukum h-%s">%s</i><span class="robot-adi">%s</span><span class="is">%s</span>'
                  '%s<span class="m-kler">%s</span></li>'
-                 % (N.saat(an), robot, is_, ('<span class="m-olcu">%s</span>' % olcu) if olcu else "", k(*ders))
-                 for an, robot, is_, olcu, ders in iz)))
+                 % (N.saat(an), hk, HUKUM[hk], robot, is_, ('<span class="m-olcu">%s</span>' % olcu) if olcu else "", k(*ders))
+                 for an, robot, is_, olcu, ders, hk in iz)))
     return "".join(g)
 
 JS_KOPYALA = """(function(){
@@ -1228,8 +1235,10 @@ def sayfa_ozet(S, v):
              + '<p class="m-lejant"><span><i class="r"></i>rakip listesindeki %s alan adı: %s sayfa</span><span><i></i>diğer kaynaklar: %s</span><span><i class="bos"></i>supervise.com.tr: %s</span></p>'
              % (N(v["rakip_alan"]), N(v["nokta_rakip"]), N(e["tekil"] - v["nokta_rakip"]), N(e["tekil_alan"]))
              + '<p class="m-not">Cevabı yazan sistem önce kaynak okur, sonra seçip alıntılar. İlk ölçümün kaynak listesinde sitenizin tek bir sayfası yoktu. Noktalar okunan sayfalardır; cevapta adı sayılan firmalar aşağıda ayrıca sayıldı. %s</p>'
-             '<p class="m-not">Rakip listesi: %s. Liste, ilk ölçümde en çok okunan %s alan adının içinden seçildi; %s\'%s ana sayfası ilk teşhiste ayrıca denendi (Sonraki adımlar, %s. adım). %s</p></div></section>'
-             % (k("tgbi10vb", "biCkn4qo"), ", ".join(N.metin(a) for a in v["rakip_liste"]), N(v["rakip_ust_n"]), N(v["rakip_ana_n"]), ek_in(v["rakip_ana_n"]), N(1), k("XJUqWH34")))
+             '<p class="m-not">Rakip listesi: %s. Liste, ilk ölçümde en çok okunan %s alan adının içinden seçildi%s. Listedekilerin %s\'%s ana sayfası ilk teşhiste ayrıca denendi (Sonraki adımlar, %s. adım). %s</p></div></section>'
+             % (k("tgbi10vb", "biCkn4qo"), ", ".join(N.metin(a) for a in v["rakip_liste"]), N(v["rakip_ust_n"]),
+                ("; listeye girmeyen %s\'%s %s" % (N(len(v["rakip_disarida"])), ek(len(v["rakip_disarida"])), " ve ".join(", ".join(N.metin(a) for a in v["rakip_disarida"]).rsplit(", ", 1)))) if v["rakip_disarida"] else "",
+                N(v["rakip_ana_n"]), ek_in(v["rakip_ana_n"]), N(1), k("XJUqWH34")))
     # firmalar
     # En çok 8 çubuk; sınırda eşitlik varsa o eşit grup bütünüyle dışarıda kalır (kuralsız seçim yok, öz-denetim Y1).
     F = v["firmalar"]
@@ -1769,6 +1778,15 @@ def sina(slug):
             durdu += 1
         else:
             print("  YANLIŞ SEBEPLE DURDU: gizli yönerge → %s" % str(hata)[:120])
+    # rakip kapıları (6. tur A4): listede okunmamış alan adı / alt küme olmayan ana sayfa → DURMALI
+    for ad_k, arg in (("okunmamış rakip", (set(v["skill"]["rakipler"]) | {"ornek.invalid"}, v["elle"]["okunan"], v["elle"]["rakip_ana"])),
+                      ("alt küme olmayan ana sayfa", (set(v["skill"]["rakipler"]), v["elle"]["okunan"], list(v["elle"]["rakip_ana"]) + ["armut.com"]))):
+        try:
+            rakip_kapisi(*arg)
+            print("  KAÇIRDI: %s" % ad_k)
+        except OlcumDurdu:
+            durdu += 1
+    ekstra += 2
     # veri kapısı: bozuk teklif tablosu → okuyucu DURMALI
     try:
         c = dict(MUSTERI[slug]); c["teklif"] = pathlib.Path("/yok/teklif.md"); teklif_oku(c)
