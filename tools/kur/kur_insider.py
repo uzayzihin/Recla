@@ -4,6 +4,7 @@
     python3 tools/kur/kur_insider.py              # sayfa + uç tablosu + n8n akışı basılır
     python3 tools/kur/kur_insider.py --kontrol    # diskteki üç çıktı kaynakla aynı mı (kapı)
     python3 tools/kur/kur_insider.py --sina       # ağsız sınama: uç + n8n kod düğümleri (node)
+    python3 tools/kur/kur_insider.py --tarayici   # sayfanın geometri/durum kapısı (Playwright, ağsız) + kırmızı örnek
 
 Ne basar (üçü de ELLE DÜZENLENMEZ):
   insider-test.html                  iki seçenekli çevrimiçi insider incelemesi (noindex)
@@ -270,13 +271,15 @@ SAYFA_CSS = r"""
 .on .cip{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:8px 14px;border-radius:12px;border:1px solid var(--cizgi);background:var(--cip);color:var(--murekkep);font:600 15px/1.2 var(--sans);cursor:pointer;text-align:left}
 .on .cip code{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--soluk)}
 .on .cip .ayrac{color:var(--soluk);font-weight:400}
-.on .cip[aria-expanded="true"]{background:var(--vurgu-acik);border-color:transparent}
+/* Renk ortak kancadan (şerit açıkken iki çip aynı renk, yanlılık yok); aria-expanded ise yalnız dokunulan çipte (öz-denetim 4. tur D4-1). */
+.sahne.serit-acik .on .cip{background:var(--vurgu-acik);border-color:transparent}
 .talimat-seridi{margin-top:14px;display:grid;grid-template-columns:1fr auto;align-items:start;gap:4px 12px;background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:16px 12px 16px 18px;border-left:4px solid var(--vurgu);scroll-margin-bottom:16px}
 .talimat-seridi .gozetim{margin:0;grid-column:1}
 .talimat-seridi .gozetim code{font-family:var(--mono);letter-spacing:0;text-transform:none}
 .talimat-seridi [data-talimat-metin]{grid-column:1;font-size:16px;line-height:1.55}
 .talimat-seridi .kapat{grid-column:2;grid-row:1/span 2;min-width:44px;min-height:44px;border:0;border-radius:99px;background:var(--cip);color:var(--murekkep);font:600 18px/1 var(--sans);cursor:pointer}
 .talimat-seridi .kapat:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+.talimat-seridi[data-kapali]{visibility:hidden}
 .on .alt{font-size:15px;line-height:1.5;color:var(--soluk)}
 .on .sec{margin-top:auto;width:100%}
 .on .isaret{display:none;align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--vurgu-metin);background:var(--vurgu-acik);border-radius:6px;padding:3px 8px}
@@ -333,6 +336,10 @@ M = {
     "isaret": ("Seçimin", "Your pick"),
     "arka": ("Kapalı kart", "Face-down card"),
     "talimat_etiket": ("Talimat", "Rule"),
+    "yer_sol": ("soldaki kart", "left card"),
+    "yer_sag": ("sağdaki kart", "right card"),
+    "yer_ust": ("üstteki kart", "top card"),
+    "yer_alt": ("alttaki kart", "bottom card"),
     "kapat": ("Talimatı kapat", "Close the rule"),
     "neden": ("Neden bunu seçtin?", "Why did you pick this one?"),
     "neden_ph": ("Seçimini ne belirledi? Tek cümle yeter.", "What tipped it? One sentence is enough."),
@@ -503,7 +510,7 @@ function kartlariBas(){
       var cip = tm(x, 'cip'), i = cip.lastIndexOf(' · ');
       var b = el('button', 'cip'); b.type = 'button';
       b.appendChild(el('span', '', cip.slice(0, i))); b.appendChild(el('span', 'ayrac', '·')); b.appendChild(el('code', '', cip.slice(i + 3)));
-      b.setAttribute('aria-expanded', durum.acikCip ? 'true' : 'false'); b.setAttribute('aria-controls', 'talimat-seridi');
+      b.setAttribute('aria-expanded', durum.acikCip === id ? 'true' : 'false'); b.setAttribute('aria-controls', 'talimat-seridi');
       // Yanlılık kapısı (UavVPv1V · öz-denetim 1. tur C1 · 2. tur D2-1/D2-3 · 3. tur D3-1): talimat hiçbir
       // kartın içinde açılmaz; iki kartın ALTINDA tek bir şeritte açılır. Kart boyu değişmez, hiçbir kartın
       // önerisi örtülmez, iki çip aynı hâli gösterir. Her dokunuş kayda girer (dkgzCY1z).
@@ -524,18 +531,25 @@ function kartlariBas(){
   });
 }
 
-// Ortak talimat şeridi: içerik dokunulan kartın talimatı (bu testte iki kartta aynı), etiket yalnız kimlik
-// (ad, yani testin ölçtüğü değişken, şeritte yazılmaz).
+// Ortak talimat şeridi: içerik dokunulan kartın talimatı (bu testte iki kartta aynı); etiket kimlik + kartın
+// YERİ. Ad, yani testin ölçtüğü değişken, şeritte yazılmaz.
+// Öz-denetim 4. tur: D4-1 aria-expanded yalnız dokunulan çipte, şerit hangi kartın talimatı olduğunu YERİYLE
+// söyler (soldaki/üstteki kart; ad değil) · D4-2 bölge adlı, metin görünür olduktan sonra yazılır (canlı bölge
+// okunur) · D4-3 kapanınca yer korunur, sayfa sıçramaz.
 function serit(id){
   durum.acikCip = id;
-  var s = $('#talimat-seridi'), x = id ? secenek(id) : null;
-  $$('.kartcik .on .cip').forEach(function(c){ c.setAttribute('aria-expanded', x ? 'true' : 'false'); });
-  if (!x) { s.hidden = true; return; }
+  var s = $('#talimat-seridi'), x = id ? secenek(id) : null, yuvalar = $$('.kartcik');
+  yuvalar.forEach(function(kk){ var c = $('.on .cip', kk); if (c) c.setAttribute('aria-expanded', x && kk.getAttribute('data-secenek') === id ? 'true' : 'false'); });
+  $('.sahne').classList.toggle('serit-acik', !!x);
+  if (!x) { if (!s.hidden) { s.setAttribute('data-kapali', ''); s.setAttribute('aria-hidden', 'true'); } return; }
+  var n = yuvalar.map(function(kk){ return kk.getAttribute('data-secenek'); }).indexOf(id);
+  var genis = !!(window.matchMedia && matchMedia('(min-width: 700px)').matches);
+  var ilk = s.hidden;
+  s.hidden = false; s.removeAttribute('data-kapali'); s.removeAttribute('aria-hidden');
   $('[data-talimat-kimlik]', s).textContent = x.kimlik;
-  $('[data-talimat-metin]', s).textContent = tm(x, 'acilan_talimat');
-  $('[data-talimat-metin]', s).lang = dil;
-  var yeni = s.hidden; s.hidden = false;
-  if (yeni) { try { s.scrollIntoView({ behavior: azHareket ? 'auto' : 'smooth', block: 'nearest' }); } catch (_) {} }
+  $('[data-talimat-yer]', s).textContent = m(genis ? (n === 0 ? 'yer_sol' : 'yer_sag') : (n === 0 ? 'yer_ust' : 'yer_alt'));
+  var mt = $('[data-talimat-metin]', s); mt.lang = dil; mt.textContent = tm(x, 'acilan_talimat');
+  if (ilk) { try { s.scrollIntoView({ behavior: azHareket ? 'auto' : 'smooth', block: 'nearest' }); } catch (_) {} }
 }
 $('[data-talimat-kapat]').addEventListener('click', function(){ serit(''); });
 document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && durum.acikCip) serit(''); });
@@ -666,8 +680,8 @@ def sayfa_bas(testler):
         '<section class="sahne" data-akis aria-labelledby="soru">'
         '<h2 id="soru" data-soru hidden></h2>'
         '<div class="ikili">' + kartlar + '</div>'
-        '<div class="talimat-seridi" id="talimat-seridi" role="region" aria-live="polite" hidden>'
-        '<p class="gozetim">' + s("talimat_etiket") + ' · <code data-talimat-kimlik></code></p>'
+        '<div class="talimat-seridi" id="talimat-seridi" role="region" aria-labelledby="talimat-baslik" aria-live="polite" hidden>'
+        '<p class="gozetim" id="talimat-baslik">' + s("talimat_etiket") + ' · <code data-talimat-kimlik></code> · <span data-talimat-yer></span></p>'
         '<p data-talimat-metin></p>'
         '<button type="button" class="kapat" data-talimat-kapat aria-label="' + e(M["kapat"][0]) + '" data-i18n-aria="kapat">×</button>'
         '</div>'
@@ -1225,6 +1239,91 @@ const KAPI = 'Kapı: anahtar + alan + günlük tavan';
 """
 
 
+# ── tarayıcı kapısı (Playwright, ağsız, file://) ─────────────────────────────
+# Öz-denetim 4. tur D4-4: "hiçbir kartın önerisi örtülmez" değişmezi bir kez ölçülmüştü, korunmuyordu.
+# Bu kapı onu (ve D4-1 çip durumunu, D4-3 sıçramayı) kilitler; kırmızı örnek kapının gerçekten durdurduğunu sınar.
+TARAYICI_JS = r"""
+'use strict';
+const path = require('path'); const fs = require('fs'); const os = require('os');
+const KOK = process.env.ROBOT_NODE_KOK || path.join(os.homedir(), '.robot');
+let chromium;
+try { ({ chromium } = require(path.join(KOK, 'node_modules', 'playwright'))); }
+catch (e) { console.log('ATLANDI: Playwright bulunamadı (' + KOK + ')'); process.exit(3); }
+const SAYFA = process.argv[2];
+const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+async function kos(b, dosya, g) {
+  const c = await b.newContext({ viewport: { width: g, height: g < 700 ? 812 : 900 } }); const p = await c.newPage(); const hata = [];
+  p.on('pageerror', (e) => hata.push(e.message));
+  await p.goto('file://' + dosya + '?t=mekanizma-adi');
+  await p.click('[data-rol="kurum"]'); await p.waitForFunction(() => !document.querySelector('.kartcik .on').inert, null, { timeout: 5000 }); await bekle(200);
+  const olc = () => p.evaluate(() => {
+    const sr = document.querySelector('#talimat-seridi'); const R = sr.getBoundingClientRect();
+    const kes = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+    const T = JSON.parse(document.getElementById('insider-testler').textContent).find((t) => t.slug === 'mekanizma-adi');
+    return {
+      gorunur: !sr.hidden && getComputedStyle(sr).visibility !== 'hidden',
+      kesisim: [...document.querySelectorAll('.kartcik .on .govde')].map((x) => Math.round(kes(x.getBoundingClientRect(), R))),
+      boy: [...document.querySelectorAll('.kartcik .on')].map((x) => Math.round(x.getBoundingClientRect().height)),
+      acik: [...document.querySelectorAll('.kartcik .on .cip')].map((x) => x.getAttribute('aria-expanded')),
+      renk: [...document.querySelectorAll('.kartcik .on .cip')].map((x) => getComputedStyle(x).backgroundColor),
+      etiket: sr.querySelector('.gozetim').textContent,
+      adlar: T.secenekler.map((x) => [x.cip_tr.split(' · ')[0], x.cip_en.split(' · ')[0]]).flat(),
+      y: Math.round(scrollY), h: document.documentElement.scrollHeight,
+    };
+  });
+  const o = await olc();
+  await p.click('.kartcik[data-yuva="0"] .on .cip'); await bekle(500); const a = await olc();
+  const kusur = [];
+  let b2 = a, k = a;
+  try {
+    await p.click('.kartcik[data-yuva="1"] .on .cip', { timeout: 4000 }); await bekle(300); b2 = await olc();
+    await p.click('[data-talimat-kapat]', { timeout: 4000 }); await bekle(300); k = await olc();
+  } catch (e) { kusur.push('etkileşim engellendi: ' + String(e.message).split('\n')[0]); }
+  await c.close();
+  if (!a.gorunur) kusur.push('şerit açılmadı');
+  if (a.kesisim.some((v) => v > 0)) kusur.push('şerit bir kartın önerisini örtüyor ' + JSON.stringify(a.kesisim));
+  if (JSON.stringify(a.boy) !== JSON.stringify(o.boy)) kusur.push('kart boyu değişti ' + o.boy + ' → ' + a.boy);
+  if (JSON.stringify(a.acik) !== '["true","false"]' || JSON.stringify(b2.acik) !== '["false","true"]') kusur.push('çip durumu dokunulan çipi göstermiyor ' + a.acik + ' / ' + b2.acik);
+  if (a.renk[0] !== a.renk[1]) kusur.push('açıkken iki çipin rengi farklı');
+  if (!a.etiket.includes('O77lZXzD') || a.etiket === b2.etiket) kusur.push('şerit etiketi kimliği ya da kartın yerini söylemiyor');
+  if (a.adlar.some((ad) => a.etiket.includes(ad))) kusur.push('şerit etiketi kartın adını (ölçülen değişken) yazıyor');
+  if (k.gorunur) kusur.push('kapat düğmesi kapatmadı');
+  if (k.y !== b2.y || k.h !== b2.h) kusur.push('kapanınca sayfa sıçradı ' + b2.y + '→' + k.y + ' · ' + b2.h + '→' + k.h);
+  if (hata.length) kusur.push('sayfa hatası ' + hata.join(' | '));
+  return { g, kusur, acik: a.acik, kesisim: a.kesisim, etiket: [a.etiket, b2.etiket] };
+}
+(async () => {
+  const b = await chromium.launch();
+  const sonuc = [];
+  for (const g of [375, 1280]) sonuc.push(await kos(b, SAYFA, g));
+  // Kırmızı örnek: şeridi kartların üstüne bindiren tek satırlık CSS. Kapı bunu DURDURMALI.
+  const kirmizi = path.join(os.tmpdir(), 'insider-kirmizi-' + process.pid + '.html');
+  fs.writeFileSync(kirmizi, fs.readFileSync(SAYFA, 'utf8').replace('</style>', '.talimat-seridi{position:fixed!important;inset:0!important;margin:0!important}</style>'));
+  const kr = await kos(b, kirmizi, 375); fs.unlinkSync(kirmizi);
+  await b.close();
+  let kaldi = 0;
+  for (const x of sonuc) { console.log((x.kusur.length ? '  ✗ ' : '  ✓ ') + x.g + ' px · çip ' + x.acik + ' · kesişim ' + x.kesisim + ' · etiket "' + x.etiket[0] + '" / "' + x.etiket[1] + '"' + (x.kusur.length ? ' · ' + x.kusur.join(' · ') : '')); kaldi += x.kusur.length ? 1 : 0; }
+  const krDurdu = kr.kusur.some((m) => m.startsWith('şerit bir kartın önerisini örtüyor'));
+  console.log((krDurdu ? '  ✓ ' : '  ✗ ') + 'kırmızı örnek (şerit kartların üstünde) ' + (krDurdu ? 'kapıyı durdurdu' : 'kapıdan GEÇTİ, kapı kör'));
+  console.log('\ntarayıcı kapısı: ' + (kaldi || !krDurdu ? 'KALDI' : 'GEÇTİ'));
+  process.exit(kaldi || !krDurdu ? 1 : 0);
+})().catch((e) => { console.log('HATA ' + e.message); process.exit(1); });
+"""
+
+
+def tarayici():
+    with tempfile.TemporaryDirectory() as d:
+        p = pathlib.Path(d) / "tarayici.js"
+        p.write_text(TARAYICI_JS, encoding="utf-8")
+        env = dict(os.environ)
+        env.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(pathlib.Path.home() / "Library" / "Caches" / "ms-playwright"))
+        r = subprocess.run(["node", str(p), str(SAYFA)], capture_output=True, text=True, timeout=300, env=env)
+    print(r.stdout.rstrip())
+    if r.returncode not in (0, 3):
+        print(r.stderr[-1500:])
+    return r.returncode
+
+
 def sina():
     with tempfile.TemporaryDirectory() as d:
         p = pathlib.Path(d) / "sina.js"
@@ -1253,6 +1352,8 @@ def main():
         return 0
     if "--sina" in arg:
         return sina()
+    if "--tarayici" in arg:
+        return tarayici()
     SAYFA.write_text(html, encoding="utf-8")
     UC.write_text(uc, encoding="utf-8")
     AKIS.write_text(akis, encoding="utf-8")
