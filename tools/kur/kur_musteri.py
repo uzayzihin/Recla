@@ -37,6 +37,12 @@ Kurallar (her biri aşağıda KAPI ile ölçülür, biri kalırsa sayfa BASILMAZ
     oran (payda kayıtta) · JSON-LD bütün dil ve sayı kapılarından geçer · fiyat (maliyet · bütçe · abonelik · free · discount …) ·
     biz İngilizce · sen soru eki (mısın) · uzun tireye benzeyen tire · iç yol (UNC · %ENV% · $HOME · /etc/ …) · kişi adı URL kodu,
     benzer harf ve <br> görünümünde. Supervise'ın kapıları değişmedi. Külliyat ONARIM3_KULLIYAT.
+  · Fiyat kararı 24 Eyl (FIYAT-YENIDEN §4 1.15-1.20; mail ile sayfa aynı sözü verir): teklif tek pilot yapısında okunur (satır
+    başında kalın "Seçenek X" = DUR; kalın "Pilot ücreti" = kalın 0 satırı ve kalın "Devam · ücretli" satırı tam 1). Kapanış sözü
+    "pilotun kapsamını ve karşılığını", "çalışma biçimi" 0. Otorite eşiği teklifin ölçüt satırından (motorlar kayıttaki birincil
+    motorlar). Karşılık "onaylıyorum" cevabıyla bağlanır, son gün onay e-postasında yazılıdır: aynı cümlede karşılık gövdesi ile
+    "incelemede konuşulur" = DUR; e-posta ve next-steps'te "incelemede konuşulur" 0; "madde daha" sayısı incelemeye kalan maddeyle
+    eşit; "Tek istek" yazılı onayı ve inceleme saatini aynı cevapta ister. Kırmızı ve yeşil örnekler --sina'da.
   · Robot maliyeti müşteriye varsayılan olarak gösterilmez: teklif §3.3, `Bodmxk4H` ("don't share the screen").
     --maliyet bayrağı sütunu açar; karar insanın.
   · Bağlantı önizlemesi (og · twitter) müşteriye özel: kendi kartı, başlıkta "<ad> için hazırlandı", açıklama "siz" dilinde;
@@ -527,8 +533,10 @@ def teklif_oku(c):
     gerek = tablo("Pilot · MÜŞTERİDEN GEREKENLER")
     # Müşteriden gerekenler üç sınıftır; sayfa hepsini sayar, hiçbirini sessizce kesmez (öz-denetim 23 Eyl 01:3x, Y5):
     #   erişim   · pilotun başlaması için gereken girdiler (liste olarak basılır)
-    #   karşılık · fiyat bölümüne (§3) bağlı kalem: içeriği sayfaya girmez, "incelemede yazıya geçer" diye sayılır
-    #   son gün  · girdiler için hafif son tarih (waxH48FI pro hamle 2): gün uydurulmaz, incelemede birlikte konur
+    #   karşılık · fiyat bölümüne (§3) bağlı kalem: içeriği sayfaya girmez; "onaylıyorum" cevabıyla bağlanır (mail A2), sayfada sabit
+    #              cümleyle söylenir, incelemeye kalmaz (fiyat kararı 24 Eyl, 1.19)
+    #   son gün  · girdiler için hafif son tarih: gün uydurulmaz; onayı isteyen e-postada her girdinin yanında yazılır (mail A5), aynı gün
+    #              özetinde yinelenir (teklif :73 "özet e-postasında yazılır"); incelemede konuşulmaz (fiyat kararı 24 Eyl, 1.20)
     karsilik = [r for r in gerek if "§3" in r[0]]
     son_gun = [r for r in gerek if "son tarih" in katla(r[0]) and r not in karsilik]
     erisim = [r for r in gerek if r not in karsilik and r not in son_gun]
@@ -549,8 +557,30 @@ def teklif_oku(c):
     for i, (row, anahtar) in enumerate(zip(dahil, BEKLENEN)):
         if anahtar not in row[1]:
             raise OlcumDurdu("teklif DAHİL %d. satır '%s' içermiyor: %r" % (i + 1, anahtar, row[1][:60]))
-    # Çalışma seçeneği SAYISI (fiyatları okunmaz, yalnız satır başı sayılır) ve "hedef tutmazsa kapsam genişlemez" kuralı (ADIM 8)
-    secenek = len(re.findall(r"^\| \*\*Seçenek [A-Z]", t, re.M))
+    # Fiyat kararı 24 Eyl (1.15): tek pilot, yalnız ilk vaka için ücretsiz; seçenekler pilot sonunda, kapsamdan sonra. Fiyatlar okunmaz,
+    # yalnız satırların ilk hücresi. Satır başında kalın "Seçenek X" (eski iki çalışma biçimi) 1 ya da daha fazlaysa DUR. Yeni yapı:
+    # kalın "Pilot ücreti" = kalın 0 satırı tam 1 · kalın "Devam · ücretli" satırı tam 1. Karşılaştırma katlanmış düz metinle, \b yok
+    # (Recla/CLAUDE.md §1-2). "Hedef tutmazsa kapsam genişlemez" kuralı (ADIM 8) aynen okunur.
+    hucre = [[h.strip() for h in l.strip().strip("|").split("|")] for l in t.splitlines() if l.lstrip().startswith("|")]
+    eski_secenek = [r[0] for r in hucre if re.match(r"\*\*\s*secenek [a-z]", katla(r[0]))]
+    if eski_secenek:
+        raise OlcumDurdu("teklifte eski 'Seçenek' satırı var: yeni yapıda tek pilot, seçenekler pilot sonunda (%s)"
+                         % " · ".join(x[:40] for x in eski_secenek))
+    pilot_0 = [r for r in hucre if katla(r[0]) == "**pilot ucreti**" and len(r) > 1 and r[1] == "**0**"]
+    devam = [r for r in hucre if katla(r[0]) == "**devam · ucretli**"]
+    if len(pilot_0) != 1 or len(devam) != 1:
+        raise OlcumDurdu("teklifte tek pilot yapısı okunamadı: kalın 'Pilot ücreti' = kalın 0 satırı %d, kalın 'Devam · ücretli' satırı %d "
+                         "(ikisi de tam 1 olmalı)" % (len(pilot_0), len(devam)))
+    # 1.18: pilotun ölçütü teklifin "Karşılık · ölçüt şimdiden" satırından okunur (mail A11 ile aynı söz); sayfa eşiği elle yazmaz.
+    # Biçim: "(<motor> ve <motor>'<ek> ikisinde de <soru sayısı> sorunun en az <N>'…)". Okunamazsa DUR; motor ve sayı kayıtla sayfa
+    # basılırken sınanır (olcut_metni).
+    olcut_sat = [r for r in hucre if katla(r[0]).startswith("**karsilik") and "olcut simdiden" in katla(r[0])]
+    if len(olcut_sat) != 1 or len(olcut_sat[0]) < 2:
+        raise OlcumDurdu("teklifte 'Karşılık · ölçüt şimdiden' satırı %d (1 olmalı); pilotun ölçütü okunamadı" % len(olcut_sat))
+    mo = re.search(r"\((\S+) ve (\S+?)['’](\w+) ikisinde de (\S+) sorunun en az (\d+)['’]", olcut_sat[0][1])
+    if not mo:
+        raise OlcumDurdu("teklifin ölçüt satırında '(<motor> ve <motor>'un ikisinde de <sayı> sorunun en az <N>'…)' okunamadı")
+    olcut = {"motorlar": [mo.group(1), mo.group(2)], "ek": mo.group(3), "soru_soz": mo.group(4), "esik": int(mo.group(5))}
     genislemez = bool(re.search(r"tutmadıysa kapsam genişletilmez", t))
     # Öz-denetim 7. tur B3: teslim çizelgesi. "Sayaç bu 3 şey gelince başlar" yalnız metin onayı ilk dilimdeyse doğru.
     # Çizelgede onay sonraki dilimdeyse (müşteri incelemesi) sayaç erişim girdileriyle başlar, onay sonra istenir. [TÜRETİLDİ: çizelge]
@@ -577,7 +607,7 @@ def teklif_oku(c):
         raise OlcumDurdu("teklif §4: girdiler için hafif son tarih aynı gün özetinde değil; 8. satırın cümlesi yeniden yazılmalı")
     return {"dahil": dahil, "haric": haric, "gerek": gerek, "erisim": erisim, "karsilik": karsilik, "son_gun": son_gun,
             "odeyen": int(m.group(1)), "an": an,
-            "secenek": secenek, "genislemez": genislemez, "onay_sonra": onay_sonra}
+            "tek_pilot": True, "olcut": olcut, "genislemez": genislemez, "onay_sonra": onay_sonra}
 
 def telefon(c):
     """Telefon kaydı: yalnız KAPI için okunur (karar verenin adı sayfada 0 olmalı). Ad sayfaya girmez."""
@@ -2065,8 +2095,11 @@ JS_NESNE = """(function(){
 
 # ——— sayfa gövdeleri ———————————————————————————————————————————————————————————————————————
 def bicim_metin(N, t):
-    """Teklifteki seçenek sayısı: üç sayfada aynı söz (öz-denetim Z8)."""
-    return ("%s çalışma biçimini" % N.soz(t["secenek"])) if t["secenek"] >= 2 else "çalışma biçimini"
+    """Kapanış cümlesinin sözü: üç sayfada aynı söz (öz-denetim Z8). Fiyat kararı 24 Eyl (1.16): tek pilot; kapsam ve karşılık
+    birlikte yürünür (mail A1 · A10). Teklif tek pilot yapısında okunmadıysa DUR: eski "iki çalışma biçimi"ne sessiz dönüş yok."""
+    if t.get("tek_pilot") is not True:
+        raise OlcumDurdu("kapanış cümlesi: teklif tek pilot yapısında okunmadı (tek_pilot yok); 'çalışma biçimi' sözü basılmaz")
+    return "karşılığını"
 
 def an_bandi(N, v):
     en_yeni = max(x for x in kayit_anlari(v))
@@ -2208,7 +2241,7 @@ def sayfa_index(S, v):
                 A, A, k("UXM1QkBn"), k("IcFneFCE")))
     # Açık kart CTA'dan uzakta, "oldu" ölçütünün hemen ardında durur (öz-denetim 23:40 · üçüncü soru): dürüstlük saklanmaz, son argüman da olmaz.
     g.insert(2, '<section class="bolum"><h2 class="gozetim">Açık kart</h2><p class="gorunen acil">%s</p></section>' % acik_kart(N, t))
-    g.append('<section class="m-son"><p>Kapsamı ve %s %s dakikada birlikte yürümek için.</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
+    g.append('<section class="m-son"><p>Pilotun kapsamını ve %s %s dakikada birlikte yürümek için.</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
              % (bicim_metin(N, t), N(onbes(t)), c["randevu"], N(onbes(t))))
     return "".join(g)
 
@@ -2303,16 +2336,18 @@ def sayfa_eposta(S, v):
          % (html.escape(recla_is, quote=False), html.escape(oz["siz_is"], quote=False), sayac_cumle(N, t)), ("y4NFj4Nv",)),
         # Öz-denetim 5. tur Y2: sıra teklif §4'ten (inceleme → yazılı onay → erişim → süre). Telefon özeti taslağı
         # "erişimler gelince görüşme" diyordu; kapsam ve karşılık konuşulmadan erişim istenmez (teklif §4 · UXM1QkBn).
-        # 7. tur B1/B2: incelemede konuşulacaklar kalan_adlar()'dan (kapsam 22:07'de yazılı, sayılmaz); son gün §4 sıra 3'te,
-        # incelemeyle aynı gün gelen özette yazılır: bu mektup o özet değil, telefon görüşmesinin özeti.
+        # 7. tur B1/B2: incelemede konuşulacaklar kalan_adlar()'dan (kapsam teklifte yazılı, sayılmaz).
+        # Fiyat kararı 24 Eyl (1.19 · 1.20, mail A2 · A5 · A13): yazılı onay ve inceleme saati aynı cevapta; karşılık "onaylıyorum"
+        # cevabıyla bağlanır, son gün onayı isteyen e-postada yazılıdır: ikisi de incelemeye kalmaz (onay_cumleleri, sabit cümle).
         # 18. tur (bağımsız çip denetçileri): iki iz "Gün ve saati siz seçersiniz." cümlesinin ardındaydı; iki kart da bunun tersini
         # söylüyor (UXM1QkBn: "Options create motion by the way, open ended questions create delay." · yyEb2XrU PROSEDÜR B: "Ardından iki
         # slot ver"). UXM1QkBn kalktı (ad ve söz takvim satırını açıklamıyor). yyEb2XrU karşılığın incelemeden sonra yazılı geldiği cümlenin
         # ardında ("send proposals to confirm"); o cümle yoksa iz yok. Takvim cümlesi çipsiz: iki slot yalnız takvimde ölçülmüş boşlukla yazılır.
+        # Fiyat kararı 24 Eyl (1.19): "incelemede konuşulur" yan cümlesi kalktı, yyEb2XrU bu satırdan düştü (o cümle yok).
         ("Sonraki görüşme",
-         "Henüz bir randevu yok. Önerilen sıra: %s dakikalık inceleme, yazılı onayınız, %s.%s Gün ve saati siz seçersiniz."
-         % (dk, ilk_girdi, (" %s %s. %s" % ((lambda a: a[0].upper() + a[1:])(" ve ".join(kalan_adlar(t))), INCELEME_SONU, k("yyEb2XrU")))
-            if kalan_adlar(t) else ""),
+         "Henüz bir randevu yok. Önerilen sıra: yazılı onayınız ve %s dakikalık incelemenin saati aynı cevapta, sonra inceleme, sonra %s. "
+         "%s Gün ve saati siz seçersiniz."
+         % (dk, ilk_girdi, onay_cumleleri(t)),
          ()),
     ]
     if len(satirlar) != len(OZET_BASLIK):
@@ -2355,12 +2390,13 @@ def sayfa_eposta(S, v):
              % (a_p, paragraf, k("oAsDFGO7"), n_p)
              # 18. tur: kapanış iki cümle. İz, kartın PROSEDÜR E'sini ("sent, don't review it alone. It's designed to be a walkthrough in 10
              # to 15 minutes") taşıyan cümlenin ardında; "Gün ve saati siz seçin." çipsiz (kartın B maddesi iki slot ister).
-             + '<p class="m-kapanis">Bu özet tek başına okunmak için değil, kapsamı ve %s %s dakikada birlikte yürümek içindir. %s Gün ve saati siz seçin.</p>'
+             + '<p class="m-kapanis">Bu özet tek başına okunmak için değil, pilotun kapsamını ve %s %s dakikada birlikte yürümek içindir. %s Gün ve saati siz seçin.</p>'
              % (bicim_metin(N, t), dk, k("yyEb2XrU"))
              + '<p class="m-imzali"><b>%s</b><span>Kurucu, Recla</span><span>%s · %s</span></p>'
              % (html.escape(ol["kurucu"]), N.metin(ol["eposta"]), N.metin(ol["telefon"]))
              + "</article></section>")
-    g.append('<section class="m-son"><p>Tek istek: %s dakikalık inceleme.</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
+    # Fiyat kararı 24 Eyl (1.20): tek istek mailin A5 · A13'üyle aynı (yazılı onay ve inceleme saati, aynı cevapta). Düğme aynı kalır.
+    g.append('<section class="m-son"><p>Tek istek: yazılı onayınız ve %s dakikalık incelemenin saati, aynı cevapta.</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
              % (dk, c["randevu"], dk))
     # İz: bu mektubu hangi robot hangi kayıttan yazdı (SJ9l98kf · paper trail). Her satır bir kayıt dosyasının anı.
     iz = [
@@ -2378,7 +2414,7 @@ def sayfa_eposta(S, v):
          "kullanan: %s., %s. ve %s. satır, paragraf" % (N(2), N(3), N(5)), ("BitpU5y9", "tgbi10vb"), "aligned",
          (("n-havuz",) if havuz else ()) + ("n-soru",)),
     ] if ch["durum"] == "olculdu" else []) + [
-        (t["an"], "satış", "Kapsam yazıldı: pilotta %s kalem; sizden %s girdi, incelemede konuşulacak %s madde daha." % (N(kalem), N(gerek), N(len(t["gerek"]) - gerek)),
+        (t["an"], "satış", "Kapsam yazıldı: pilotta %s kalem; sizden %s girdi%s." % (N(kalem), N(gerek), madde_daha(N, t)),
          "kullanan: %s., %s. ve %s. satır" % (N(6), N(7), N(8)), ("y4NFj4Nv",)),
         (v["tel"]["an"], "kurucu", "Telefon görüşmesi kayda geçti: sizin cümleniz ve \"oldu\" ölçütünüz.",
          "kullanan: %s. ve %s. satır" % (N(1), N(5)), ("waxH48FI",)),
@@ -2423,18 +2459,36 @@ JS_KOPYALA = """(function(){
 })();"""
 
 def kalan_adlar(t):
-    """Müşteriden gerekenlerin listelenmeyen kısmı (teklif GEREKENLER − erişim). Mektubun 8. satırı ve Sonraki adımlar
-    aynı listeden okur (öz-denetim 7. tur B1: 8. satır "Kapsam"ı sabit dizgeyle ekliyordu; kapsam 22:07'de yazılıydı)."""
-    return (["pilotun karşılığı"] if t["karsilik"] else []) + (["girdiler için son gün"] if t["son_gun"] else [])
+    """Müşteriden gerekenlerin incelemede konuşulacak kısmı (teklif GEREKENLER − erişim). Mektubun izi ve çalışan robotlar sayfası
+    "madde daha" sayısını bu listeden okur (1.20: len(kalan_adlar), 0 ise yan cümle yok).
+    Fiyat kararı 24 Eyl (1.19 · 1.20, mail A2 · A5 · A13): pilotun karşılığı "onaylıyorum" cevabıyla bağlanır, girdiler için son gün
+    onayı isteyen e-postada yazılıdır; ikisi de incelemeye kalmaz, liste onları döndürmez. İkisi de sabit cümleyle söylenir
+    (onay_cumleleri). GEREKENLER'in üç sınıfı dışında kalan yok (teklif_oku DUR), liste bugün boş."""
+    return []
 
-INCELEME_SONU = "incelemede konuşulur ve aynı gün gelen özette yazılı olur"   # teklif §4 sıra 2 → sıra 3 (kapı: teklif_oku)
+def madde_daha(N, t):
+    """İz satırının yan cümlesi: incelemeye kalan madde sayısı len(kalan_adlar(t)); liste boşsa yan cümle basılmaz (1.20)."""
+    n = len(kalan_adlar(t))
+    return (", incelemede konuşulacak %s madde daha" % N(n)) if n else ""
+
+KARSILIK_CUMLE = 'Pilotun karşılığı "onaylıyorum" cevabınızla bağlanır.'                               # mail A2 · A10 · A13 (1.19)
+SON_GUN_CUMLE = "Girdiler için son gün, onayınızı isteyen e-postada her girdinin yanında yazılıdır."   # mail A5 (1.20)
+
+def onay_cumleleri(t):
+    """Karşılık ve son gün, mail ile aynı söz (1.19 · 1.20). Teklif okuması karşılık ya da son gün satırını bulamazsa DUR:
+    sessiz geri dönüş yok (cümle yoksa sayfa neyin nerede bağlandığını söylemez)."""
+    if not t.get("karsilik"):
+        raise OlcumDurdu("teklif GEREKENLER'de karşılık satırı (bkz. §3) yok; 'pilotun karşılığı' cümlesi basılmaz")
+    if not t.get("son_gun"):
+        raise OlcumDurdu("teklif GEREKENLER'de girdiler için son tarih satırı yok; 'son gün' cümlesi basılmaz")
+    return KARSILIK_CUMLE + " " + SON_GUN_CUMLE
 
 def kalan_cumle(N, t):
-    """Sayılır, nerede yazıya geçeceği söylenir (içeriği fiyata bağlı olabilir)."""
-    ad = kalan_adlar(t)
-    if not ad:
-        return ""
-    return " Kalan %s madde, %s, %s dakikalık %s." % (N(len(ad)), " ve ".join(ad), N(onbes(t)), INCELEME_SONU)
+    """Sonraki adımlar sayfasının "Sizden gereken" notu: karşılık ve son gün sabit cümleyle (onay_cumleleri). 1.19: eski "Kalan N madde,
+    … incelemede konuşulur ve aynı gün gelen özette yazılı olur." kalktı. İncelemeye kalan madde çıkarsa cümlesi yazılmadı: DUR."""
+    if kalan_adlar(t):
+        raise OlcumDurdu("incelemeye kalan madde var (%s); 'Sizden gereken' notunun cümlesi yazılmadı" % ", ".join(kalan_adlar(t)))
+    return " " + onay_cumleleri(t)
 
 def sayac_cumle(N, t):
     """Sayacın ne zaman başladığı, teslim çizelgesinden (öz-denetim 7. tur B3). Onay sonraki dilimdeyse sayaç ilk girdilerle başlar."""
@@ -2686,8 +2740,8 @@ def sayfa_adimlar(S, v):
                         % (bas, ac, "".join("<li>%s</li>" % (("%s %s" % (pilot[i][0], k(*pilot[i][1]))) if pilot[i][1] else pilot[i][0]) for i in ids))
                         for bas, ac, ids in EVRE)
     if t["genislemez"]:
-        otorite_not = ("Bu adım bugün satılmaz. Pilotun yeniden ölçümü bugünkü %s/%s tabanının üstüne çıkarsa konuşulur; çıkmazsa kapsam genişlemez."
-                       % (N(taban1), N(taban2)))
+        # Fiyat kararı 24 Eyl (1.18): eşik mailin A11 ölçütüyle aynı (sayfa 1/6'yı yeter saymaz); sayı teklifin ölçüt satırından.
+        otorite_not = "Bu adım bugün satılmaz. %s" % olcut_metni(N, v, t)
     else:
         otorite_not = "Bu adım bugün satılmaz; pilotun öncesi ve sonrası tablosu gelince konuşulur."
     g = []
@@ -2729,7 +2783,8 @@ def sayfa_adimlar(S, v):
              + "</div></section>")
     g.append('<section class="bolum"><h2 class="gozetim">Sizden gereken %s şey</h2><ul class="m-liste acil">%s</ul>'
              '<p class="m-not">Erişim sizin kontrolünüzde kalan ortak bir hesapla verilir. Sayaç %s.%s %s</p></section>'
-             % (N(len(gerek)), "".join("<li>%s</li>" % x for x in gerek), sayac_cumle(N, t), kalan_cumle(N, t), k("y4NFj4Nv", "waxH48FI")))
+             % (N(len(gerek)), "".join("<li>%s</li>" % x for x in gerek), sayac_cumle(N, t), kalan_cumle(N, t), k("y4NFj4Nv")))
+    # Fiyat kararı 24 Eyl (1.20): waxH48FI (görüşme sonrası özet) bu nottan düştü; son gün artık özette değil onay e-postasında (mail A5).
     g.append('<section class="bolum"><h2 class="gozetim">Pilotun dışında</h2><ul class="m-liste soluk acil">%s</ul>'
              '<p class="m-not">Yazılı olmayan şey varsayılır; bu yüzden dışarıda kalanlar da yazılıdır. %s</p></section>'
              % ("".join("<li>%s</li>" % (N.metin(x) if x is not None else "Otorite adımının %s kalemi (yukarıda, %s. adım)" % (N(len(otorite)), N(3))) for x in haric), k("y4NFj4Nv")))
@@ -2742,6 +2797,25 @@ def sayfa_adimlar(S, v):
     g.append('<section class="m-son"><p>Pilotun kapsamını ve %s %s dakikada birlikte yürümek için.</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
              % (bicim, N(onbes(t)), c["randevu"], N(onbes(t))))
     return "".join(g)
+
+def olcut_metni(N, v, t):
+    """Otorite basamağının koşulu, teklifin ölçüt satırından (1.18). Motorlar kayıttaki birincil motorlar (telefonun "oldu" ölçütü),
+    soru sayısı ölçümdeki soru sayısı, eşik 1 ile soru sayısı arasında olmalı; biri tutmazsa DUR (sayı elle yazılmaz)."""
+    o = t.get("olcut")
+    if not o:
+        raise OlcumDurdu("teklifin ölçütü okunmadı; otorite koşulu basılmaz")
+    n = len(v["elle"]["sorgular"])
+    birincil = v["skill"]["musteri_motorlari"].get("birincil", [])
+    if sorted(o["motorlar"]) != sorted(birincil):
+        raise OlcumDurdu("ölçütün motorları %s, kayıttaki birincil motorlar %s; ikisi aynı olmalı" % (o["motorlar"], birincil))
+    if sayi_degeri(katla(o["soru_soz"])) != n:
+        raise OlcumDurdu("ölçütün soru sayısı %r, ölçümdeki soru sayısı %d" % (o["soru_soz"], n))
+    if not 1 <= o["esik"] <= n:
+        raise OlcumDurdu("ölçütün eşiği %d, 1 ile %d arasında olmalı" % (o["esik"], n))
+    son = ek(o["esik"])
+    return ("Pilotun ölçütü tutarsa, yani %s ve %s'%s ikisinde de %s sorunun en az %s'%s%s %s cevapta sayılırsa konuşulur; "
+            "tutmazsa kapsam genişlemez." % (o["motorlar"][0], o["motorlar"][1], o["ek"], N.soz(n), N(o["esik"]), son,
+                                              "nda" if son[-1] in "ıu" else "nde", v["c"]["ad"]))
 
 def kart_sayisi(kid, desen):
     kart = kart_yolu(kid)
@@ -2802,7 +2876,7 @@ def akis_satirlari(S, v):
     # 17. tur: TBhS34km'nin sözü artık uygulama planı ("go one point at a time"); ölçüm satırını açıklamaz, iz tarama sinyalleri (scUvUjUp).
     satir(ko["damga"], "kurulum", "Site ikinci kez ölçüldü: %s sayfa ve %s altyapı adresi, hız %s kez." % (N(ko["adres"]), N(alt_n), N(ko["lh_kosu"])),
           su(ko["sure"]), "%s istek" % N(ko["istek"]), ("scUvUjUp",), "aligned", nesne=("n-kontrol",))
-    satir(t["an"], "satış", "Kapsam yazıldı: pilotta %s kalem dahil, %s başlık hariç; sizden %s girdi, incelemede konuşulacak %s madde daha." % (N(len(t["dahil"])), N(len(t["haric"])), N(len(t["erisim"])), N(len(t["gerek"]) - len(t["erisim"]))),
+    satir(t["an"], "satış", "Kapsam yazıldı: pilotta %s kalem dahil, %s başlık hariç; sizden %s girdi%s." % (N(len(t["dahil"])), N(len(t["haric"])), N(len(t["erisim"])), madde_daha(N, t)),
           "", "", ("y4NFj4Nv", "UXM1QkBn"), "aligned")
     satir(s["karsilastirma_an"], "kurulum", "%s Claude ölçümü yan yana kondu: %s sorunun %s'%s sonuç aynı." % (N.soz(v["claude_olcum"], buyuk=True), N(n), N(v["ayni_sonuc"]), bulunma(v["ayni_sonuc"])), "", "", ("XJUqWH34",), "aligned",
           nesne=("n-soru",))
@@ -3392,6 +3466,53 @@ def gorunen_metin(doc, musteri_sozu=True, bitisik=False):
     x = re.sub(r"<[^>]+>", " ", x)
     return html.unescape(x)
 
+def cumle_bol(metin):
+    """Cümle sınırı nokta, soru ve ünlem işaretidir; noktalı virgül sınır değildir (1.19, Onarım 4 D1)."""
+    return [c_.strip() for c_ in re.split(r"[.?!]+", re.sub(r"\s+", " ", str(metin))) if c_.strip()]
+
+def karsilik_incelemede(metin):
+    """1.19: aynı cümlede "karşılık" gövdesi (ünsüz yumuşaması dahil: karşılığı) ile "incelemede konuşulur" birlikte geçen cümleler.
+    Gövde araması tr_icerir ile (\b yok, katlanmış; Recla/CLAUDE.md §1-2)."""
+    return [c_ for c_ in cumle_bol(metin) if tr_icerir(c_, ["karşılık"]) and "incelemede konusulur" in katla(c_)]
+
+# 1.19 karşı örnekli külliyat (--sina koşar): [aynı cümlede karşılık + "incelemede konuşulur" OLANLAR], [OLMAYANLAR].
+KARSILIK_INCELEME_KULLIYAT = ([
+    "Henüz bir randevu yok. Önerilen sıra: 15 dakikalık inceleme, yazılı onayınız, erişim ve yetki. Pilotun karşılığı ve girdiler için son gün "
+    "incelemede konuşulur ve aynı gün gelen özette yazılı olur.",                                          # bugünkü e-posta 8. satırı
+    "Kalan 2 madde, pilotun karşılığı ve girdiler için son gün, 15 dakikalık incelemede konuşulur ve aynı gün gelen özette yazılı olur.",  # bugünkü next-steps
+    'Pilotun karşılığı "onaylıyorum" cevabınızla bağlanır; girdiler için son gün incelemede konuşulur ve aynı gün gelen özette yazılı olur.',  # Onarım 3
+    "PİLOTUN KARŞILIĞI İNCELEMEDE KONUŞULUR.",                                                            # büyük harf, İ (Recla/CLAUDE.md §2)
+    "Karşılık incelemede konuşulur!",                                                                      # yalın gövde, ünlem sınırı
+], [
+    'Henüz bir randevu yok. Önerilen sıra: yazılı onayınız ve 15 dakikalık incelemenin saati aynı cevapta, sonra inceleme, sonra erişim ve yetki. '
+    'Pilotun karşılığı "onaylıyorum" cevabınızla bağlanır. Girdiler için son gün, onayınızı isteyen e-postada her girdinin yanında yazılıdır.',
+    'Pilotun karşılığı "onaylıyorum" cevabınızla bağlanır. Girdiler için son gün, onayınızı isteyen e-postada her girdinin yanında yazılıdır.',
+    "Pilotun kapsamını ve karşılığını 15 dakikada birlikte yürümek için.",
+    "Pilotun karşılığı bağlanır. Son gün incelemede konuşulur.",                                          # iki cümle (1.20 kapısı ayrıca)
+    "Karşılaştırma incelemede konuşulur.",                                                                 # "karşılaştır" karşılık gövdesi değil
+])
+
+def tek_pilot_hatalari(gm, ad, t):
+    """Fiyat kararı 24 Eyl (FIYAT-YENIDEN §4 1.16 · 1.17 · 1.19 · 1.20): görünen metinde tek pilot sözü. Sorun listesi döndürür."""
+    h = []
+    kg_ = katla(re.sub(r"\s+", " ", gm))
+    if "calisma bicim" in kg_:
+        h.append("tek pilot: 'çalışma biçimi' sözü sayfada %d (teklif tek pilot; seçenekler pilot sonunda)" % kg_.count("calisma bicim"))
+    for c_ in karsilik_incelemede(gm):
+        h.append("karşılık ve 'incelemede konuşulur' aynı cümlede: %r (karşılık 'onaylıyorum' cevabıyla bağlanır, mail A2)" % c_[:90])
+    if ad in ("e-posta", "next-steps") and "incelemede konusulur" in kg_:
+        h.append("'incelemede konuşulur' öbeği %d (0 olmalı: son gün onay e-postasında, karşılık onayla bağlı; mail A2 · A5)"
+                 % kg_.count("incelemede konusulur"))
+    kalan = len(kalan_adlar(t))
+    for m_ in re.finditer(r"(\S+) madde daha", kg_):
+        if not kalan or sayi_degeri(m_.group(1)) != kalan:
+            h.append("'madde daha' sayısı %s, incelemeye kalan madde %d (len(kalan_adlar))" % (m_.group(1), kalan))
+    # "Tek istek" öbeğinden cümle sonuna kadar (öncesindeki imza satırı noktasız biter; cümle başı aranmaz)
+    for m_ in re.finditer(r"tek istek[^.?!]*", kg_):
+        if not (tr_icerir(m_.group(0), ["onay"]) and "ayni cevapta" in m_.group(0)):
+            h.append("tek istek: %r (mail A5 · A13: yazılı onay ve inceleme saati, aynı cevapta)" % m_.group(0)[:90])
+    return h
+
 def kapilar(doc, ad, N, v, sozluk_ad):
     hata = []
     if doc.count('<meta name="robots" content="noindex,nofollow">') != 1:
@@ -3555,6 +3676,9 @@ def kapilar(doc, ad, N, v, sozluk_ad):
     # 7. tur B1: kapsam 22:07'de yazılı (teklif); "incelemede yazıya geçer/konuşulur" listesine girmez.
     if re.search(r"kapsam[^.]*incelemede (yaziya gecer|konusulur)", kg):
         hata.append("kapsam incelemede yazılacak denmiş: kapsam kayıtta yazılı")
+    # Fiyat kararı 24 Eyl (1.16 · 1.17 · 1.19 · 1.20): tek pilot; mail ile sayfa aynı sözü verir. Kendi portalında teklif yok.
+    if v["c"].get("tur") != "kendi":
+        hata += tek_pilot_hatalari(gm, ad, v["teklif"])
     # 2. tur (denetçi): 12-MAGICIAN §4 edilgen "okundu" yok · çürütülen iddia geri dönmez · aramada dönen sayfa "taranmış" sayılmaz
     if re.search(r"(?<![a-z])okundu", kg):
         hata.append("edilgen okundu (12-MAGICIAN §4)")
@@ -3671,7 +3795,7 @@ OLCUM_KULLIYAT = ([
     "Bu üç cümle, yeni bir kayıt düştükçe aynı biçimde yeniden basılır: ne yapıldı, ne öğrenildi, sırada ne var.",
     "Yeni bir kayıt düştüğünde sayfa kayıtlardan yeniden basılır; elle yazılmış satır yoktur.",
     "Her soru için kendi sayfasını kuran sınırlı bir pilot, bunun değişip değişmediğini öncesi ve sonrası tablosuyla ölçer.",
-    "Kapsam yazıldı: pilotta 10 kalem; sizden 3 girdi, incelemede konuşulacak 2 madde daha.",
+    "Kapsam yazıldı: pilotta 10 kalem; sizden 3 girdi.",
     "Bu yüzden burada her cümle bir kayda dayanır; ölçülemeyen şey \"ölçülemedi\" diye yazılır.",
     "1/3 aşama bitti, ilerleme %33.",
     "Henüz bir randevu yok.",
@@ -4002,7 +4126,7 @@ TR_ICERIR_KULLIYAT = ([
     ("Ölçüm aynı akşam tekrarlandı (ilk teşhis 20:46), SONUÇ DEĞİŞMEDİ", ["sonuç değişmedi"]),
     ("ne yapıldı, ne öğrenildi, sırada ne var", ["ne öğrenildi"]), ("Kim ne yapar · Recla'nın robotları", ["kim ne yapar"]),
     ("6 CEVAP SAYFASI: kendi adresi", ["cevap sayfa"]), ("cevap sayfalarının her biri kendi adresinde", ["kendi adres"]),
-    ("Pilotun karşılığı ve girdiler için son gün", ["karşılık"]), ("Bu özet tek başına okunmak için değil", ["tek başına okun"]),
+    ('Pilotun karşılığı "onaylıyorum" cevabınızla bağlanır.', ["karşılık"]), ("Bu özet tek başına okunmak için değil", ["tek başına okun"]),
     ("Ajan prosedürü: ne zaman ve nasıl · AI Automation", ["ne zaman ve nasıl"]),
     # 19. tur: yeni çelişki gövdeleri büyük harf, ek ve ünlü düşmesiyle de tutar
     ("KALEMLER BU SIRAYLA, TEK TEK UYGULANIR.", ["bu sırayla"]), ("sayfaların tek tek gönderilmesi", ["tek tek"]),
@@ -4328,7 +4452,7 @@ YERLESIM = [
     ("next-steps", "Kalemler bu sırayla", ("TBhS34km",)),                         # 19. tur: y4NFj4Nv kalktı (IZ_CELISKI)
     ("next-steps", "harita profili", ("kETG9fgX",)),                              # not cümlesinden harita kalemine
     ("next-steps", "Bu adım bugün satılmaz", ("UXM1QkBn", "XJUqWH34")),
-    ("next-steps", "aynı gün gelen özette yazılı olur", ("y4NFj4Nv", "waxH48FI")),
+    ("next-steps", "her girdinin yanında yazılıdır", ("y4NFj4Nv",)),              # fiyat kararı 24 Eyl (1.20): waxH48FI kalktı (son gün özette değil)
     ("next-steps", "Yazılı olmayan şey varsayılır", ("y4NFj4Nv",)),
     ("next-steps", "Verilen şey yeniden ölçümdür", ("BitpU5y9",)),                 # biCkn4qo kalktı (kartın "48 hours" anekdotu)
     ("next-steps", "raporların panelde görünmesinin", ("mKtyYa7N",)),             # 17. tur: 48 saat Bing panelinin uyarısı
@@ -4343,7 +4467,6 @@ YERLESIM = [
     ("e-posta", "motor da ölçüldü", ("BitpU5y9",)),                               # "Grok ölçülemedi" cümlesi çipsiz
     ("e-posta", "Ürettiği şey: yeni sayfalar", ("UXM1QkBn", "TBhS34km")),
     ("e-posta", "Pilotun süresi", ("y4NFj4Nv",)),                                 # 18. tur: UXM1QkBn kalktı (sahiplik satırı)
-    ("e-posta", "Henüz bir randevu yok", ("yyEb2XrU",)),                          # 18. tur: karşılık cümlesinin ardında; takvim cümlesi çipsiz
     ("e-posta", "ölçülemeyen şey", ("UlyZHxIs", "XJUqWH34")),
     ("e-posta", "Yeniden anlatılırken araç unutulur", ("oAsDFGO7",)),             # 18. tur: waxH48FI yerine ("Tool names don't survive retelling.")
     ("e-posta", "Bu özet tek başına okunmak için değil", ("yyEb2XrU",)),          # 18. tur: "Gün ve saati siz seçin." çipsiz
@@ -4692,7 +4815,7 @@ def sina(slug):
             ep_iz, ep_iz.replace('h-drifted">%s' % HUKUM["drifted"], 'h-aligned">%s' % HUKUM["aligned"]))})), "iz hükmü"),
         ("eski sayaç cümlesi", lambda: kapilar(sy["next-steps"].replace(sayac_cumle(N, v["teklif"]), "bu %s şey geldiğinde başlar" % N(len(v["teklif"]["erisim"])), 1),
                                                  "next-steps", N, v, ad_), "sayaç cümlesi"),
-        ("kapsam incelemede", lambda: kapilar(sy["e-posta"].replace("Pilotun karşılığı ve", "Kapsam, pilotun karşılığı ve", 1),
+        ("kapsam incelemede", lambda: kapilar(sy["e-posta"].replace(KARSILIK_CUMLE, "Kapsam, pilotun karşılığı ve girdiler için son gün incelemede konuşulur.", 1),
                                                 "e-posta", N, v, ad_), "kapsam incelemede"),
     ]
     for ad_k, f, gerekce in yeni7:
@@ -5178,11 +5301,12 @@ def sina(slug):
                         "(kimlik, cümle türü) izin dışı: waxH48FI", "yerleşim tablosu"))
     # (5) + (6) e-posta 8. satır: iki iz "Gün ve saati siz seçersiniz." ardında (eski hâl birebir)
     m8 = re.search(r'(<b>Sonraki görüşme</b><p>)(.*?)(</p>)', ep, re.S)
-    if not m8 or m8.group(2).count('<code class="k">') != 1:
-        raise SystemExit("sınama: e-posta 8. satırı ve tek iç çipi bulunamadı (18. tur kırmızısı geçersiz)")
+    # Fiyat kararı 24 Eyl (1.19): 8. satırın tek çipi (yyEb2XrU) "incelemede konuşulur" yan cümlesiyle kalktı; satır çipsiz.
+    if not m8 or m8.group(2).count('<code class="k">') != 0 or not m8.group(2).rstrip().endswith("Gün ve saati siz seçersiniz."):
+        raise SystemExit("sınama: e-posta 8. satırı (çipsiz, 'Gün ve saati siz seçersiniz.' ile biten) bulunamadı (18. tur kırmızısı geçersiz)")
     d8 = ep.replace(m8.group(0), m8.group(1) + re.sub(r'\s*<code class="k">[^<]*</code>', "", m8.group(2)).strip()
                     + " " + cip_("yyEb2XrU", "UXM1QkBn") + m8.group(3), 1)
-    t8 = tablo_degis("e-posta", "Henüz bir randevu yok", ("yyEb2XrU", "UXM1QkBn"))
+    t8 = YERLESIM + [("e-posta", "Henüz bir randevu yok", ("yyEb2XrU", "UXM1QkBn"))]   # satır tabloda yok (çipsiz); kırmızı ekler
     for kid_ in ("UXM1QkBn", "yyEb2XrU"):
         y18_kirmizi.append(("%s 'Gün ve saati siz seçersiniz' ardında (e-posta)" % kid_,
                             lambda: tablo_ile(t8, lambda: kapilar(d8, "e-posta", N, v, ad_)),
@@ -5191,7 +5315,7 @@ def sina(slug):
     kp_ = re.search(r'<p class="m-kapanis">(.*?)</p>', ep, re.S)
     if not kp_ or "içindir. %s Gün ve saati siz seçin." % cip_("yyEb2XrU") not in kp_.group(1):
         raise SystemExit("sınama: e-posta kapanışı bulunamadı (18. tur yyEb2XrU kırmızısı geçersiz)")
-    eski_kp = kp_.group(1).replace("değil, kapsamı", "değil: kapsamı", 1).replace(
+    eski_kp = kp_.group(1).replace("değil, pilotun kapsamını", "değil: pilotun kapsamını", 1).replace(
         "içindir. %s Gün ve saati siz seçin." % cip_("yyEb2XrU"), "için gün ve saati siz seçin. %s" % cip_("yyEb2XrU"), 1)
     d_ = ep.replace(kp_.group(0), '<p class="m-kapanis">%s</p>' % eski_kp, 1)
     y18_kirmizi.append(("yyEb2XrU 'gün ve saati siz seçin' ardında (e-posta kapanış)", lambda d_=d_: kapilar(d_, "e-posta", N, v, ad_),
@@ -5659,10 +5783,31 @@ def sina(slug):
     if kul_hata or y_c != y_n:
         raise SystemExit(1)
     # teklif kapıları (7. tur B2/B3): çizelgede onay dilimi yoksa / aynı gün özeti yoksa okuyucu DURMALI
+    # Fiyat kararı 24 Eyl (FIYAT-YENIDEN §4 1.15 · 1.18): eski teklif (_eski.md, iki seçenek) ve kalın "Seçenek" satırı eklenmiş kopya
+    # DURMALI; tek pilot yapısı (kalın Pilot ücreti = kalın 0 · kalın Devam · ücretli) bozulunca ya da ölçüt okunamayınca DURMALI.
+    # Yeşil: gerçek teklif (uret geçti); aynı dosyadaki kalın "Neden seçenekler pilot sonunda" ve kalınsız "| Seçenek | Neden |"
+    # başlığı kapıya takılmaz (yanlış pozitif yok, Recla/CLAUDE.md §4).
+    eski_teklif = MUSTERI[slug]["teklif"].with_name(MUSTERI[slug]["teklif"].stem + "_eski.md")
+    if not eski_teklif.is_file():
+        raise SystemExit("sınama: eski teklif kopyası yok (%s); 1.15 kırmızısı geçersiz" % eski_teklif.name)
+    devam_bas = "| **Devam · ücretli** |"
+    teklif_bozma = [
+        ("onaysız çizelge", lambda x: x.replace("| 4 (onay) |", "| 4 |", 1), "metin onayı dilimi"),
+        ("aynı gün özeti yok", lambda x: x.replace("**Aynı gün 8 satırlık", "**Ertesi gün 8 satırlık", 1), "Aynı gün"),
+        ("eski teklif (_eski.md, iki seçenek)", lambda x: oku_metin(eski_teklif), "eski 'Seçenek' satırı"),
+        ("kalın 'Seçenek A' satırı eklenmiş", lambda x: x.replace(devam_bas, "| **Seçenek A · proje** | Hedef tutarsa rollout tek proje | "
+                                                              "`Bodmxk4H` | [DERS] |\n" + devam_bas, 1), "eski 'Seçenek' satırı"),
+        ("büyük harfle 'SEÇENEK B' satırı eklenmiş", lambda x: x.replace(devam_bas, "| **SEÇENEK B · aylık** | Hedef tutarsa aylık | "
+                                                                    "`biCkn4qo` | [DERS] |\n" + devam_bas, 1), "eski 'Seçenek' satırı"),
+        ("'Devam · ücretli' satırı yok", lambda x: re.sub(r"^\| \*\*Devam · ücretli\*\*.*\n", "", x, count=1, flags=re.M), "tek pilot yapısı"),
+        ("iki 'Devam · ücretli' satırı", lambda x: re.sub(r"^(\| \*\*Devam · ücretli\*\*.*\n)", r"\1\1", x, count=1, flags=re.M), "tek pilot yapısı"),
+        ("pilot ücreti 0 değil", lambda x: x.replace("| **Pilot ücreti** | **0** |", "| **Pilot ücreti** | **300 $** |", 1), "tek pilot yapısı"),
+        ("ölçüt sayısı yazıyla (okunamaz)", lambda x: x.replace("en az 3'ü)", "en az üçü)", 1), "ölçüt"),
+        ("ölçüt satırı yok", lambda x: x.replace("**Karşılık 3 · ölçüt şimdiden**", "**Karşılık 3**", 1), "ölçüt"),
+    ]
     with tempfile.TemporaryDirectory() as td7:
-        for ad_k, bozma, gerekce in (("onaysız çizelge", lambda x: x.replace("| 4 (onay) |", "| 4 |", 1), "metin onayı dilimi"),
-                                     ("aynı gün özeti yok", lambda x: x.replace("**Aynı gün 8 satırlık", "**Ertesi gün 8 satırlık", 1), "Aynı gün")):
-            kopya = pathlib.Path(td7) / (ad_k.replace(" ", "-") + ".md")
+        for i_b, (ad_k, bozma, gerekce) in enumerate(teklif_bozma):
+            kopya = pathlib.Path(td7) / ("teklif-%02d.md" % i_b)
             kaynak = oku_metin(MUSTERI[slug]["teklif"])
             if bozma(kaynak) == kaynak:
                 print("  BOZULMADI (kırmızı örnek geçersiz): %s" % ad_k)
@@ -5677,7 +5822,96 @@ def sina(slug):
                     durdu += 1
                 else:
                     print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:140]))
-    ekstra += 2
+    ekstra += len(teklif_bozma)
+    print("teklif (1.15 · 1.18): kırmızı %d (eski teklif _eski.md · kalın Seçenek · tek pilot yapısı · ölçüt) · yeşil: gerçek teklif"
+          % len(teklif_bozma))
+    # Fiyat kararı 24 Eyl (1.16 · 1.17 · 1.19 · 1.20): sayfa kapıları. Her kırmızı bugünkü basımın bir parçasını eski ya da bozuk
+    # hâline döndürür; kapı DURMALI ve kendi sebebiyle durmalı. Yeşil: gerçek basım (yukarıda kapi_hepsi geçti).
+    t_f = v["teklif"]
+    ks_ = " " + KARSILIK_CUMLE + " " + SON_GUN_CUMLE
+    girdi_ = "sizden %s girdi." % N(len(t_f["erisim"]))
+    tek_istek_ = "Tek istek: yazılı onayınız ve %s dakikalık incelemenin saati, aynı cevapta." % N(onbes(t_f))
+    fiyat_kirmizi = [
+        ("iki çalışma biçimi · e-posta kapanışı (1.17)", "e-posta", ("pilotun kapsamını ve karşılığını", "kapsamı ve iki çalışma biçimini"), "çalışma biçimi"),
+        ("iki çalışma biçimi · index CTA (1.17)", "index", ("Pilotun kapsamını ve karşılığını", "Kapsamı ve iki çalışma biçimini"), "çalışma biçimi"),
+        ("iki çalışma biçimi · next-steps CTA (1.17)", "next-steps", ("Pilotun kapsamını ve karşılığını", "Pilotun kapsamını ve iki çalışma biçimini"), "çalışma biçimi"),
+        ("bugünkü e-posta 8. satırı (1.19)", "e-posta",
+         (ks_, " Pilotun karşılığı ve girdiler için son gün incelemede konuşulur ve aynı gün gelen özette yazılı olur."), "aynı cümlede"),
+        ("Onarım 3'ün noktalı virgüllü cümlesi (1.19)", "e-posta",
+         (ks_, ' Pilotun karşılığı "onaylıyorum" cevabınızla bağlanır; girdiler için son gün incelemede konuşulur ve aynı gün gelen özette yazılı olur.'),
+         "aynı cümlede"),
+        ("bugünkü next-steps 'Kalan 2 madde' (1.19)", "next-steps",
+         (ks_, " Kalan 2 madde, pilotun karşılığı ve girdiler için son gün, 15 dakikalık incelemede konuşulur ve aynı gün gelen özette yazılı olur."),
+         "aynı cümlede"),
+        ("son gün incelemede · next-steps, karşılıksız (1.20)", "next-steps",
+         (SON_GUN_CUMLE, "Girdiler için son gün incelemede konuşulur ve aynı gün gelen özette yazılı olur."), "öbeği"),
+        ("son gün incelemede · e-posta, karşılıksız (1.20)", "e-posta",
+         (SON_GUN_CUMLE, "Girdiler için son gün incelemede konuşulur ve aynı gün gelen özette yazılı olur."), "öbeği"),
+        ("eski 'Tek istek' (1.20)", "e-posta", (tek_istek_, "Tek istek: %s dakikalık inceleme." % N(onbes(t_f))), "tek istek"),
+        ("'2 madde daha' · e-posta izi (1.20)", "e-posta", (girdi_, girdi_[:-1] + ", incelemede konuşulacak 2 madde daha."), "madde daha"),
+        ("'2 madde daha' · working-robots (1.20)", "working-robots", (girdi_, girdi_[:-1] + ", incelemede konuşulacak 2 madde daha."), "madde daha"),
+    ]
+    for ad_k, sayfa_k, (eski_p, yeni_p), gerekce in fiyat_kirmizi:
+        d_ = sy[sayfa_k]
+        if d_.count(eski_p) < 1:
+            print("  BOZULMADI (kırmızı örnek geçersiz): %s" % ad_k)
+            continue
+        try:
+            kapilar(d_.replace(eski_p, yeni_p, 1), sayfa_k, N, v, ad_)
+            print("  KAÇIRDI: %s" % ad_k)
+        except KapiKaldi as hata:
+            if gerekce in str(hata):
+                durdu += 1
+            else:
+                print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:160]))
+    ekstra += len(fiyat_kirmizi)
+    # Saf işlevler: sessiz geri dönüş yok (DUR) · 1.18 eşiği kayıtla sınanır
+    t_yok = lambda *anahtar: {a_: b_ for a_, b_ in t_f.items() if a_ not in anahtar}
+    olc_ = lambda **deg: dict(t_f, olcut=dict(t_f["olcut"], **deg))
+    islev_kirmizi = [
+        ("bicim_metin: tek_pilot yok (1.16)", lambda: bicim_metin(N, t_yok("tek_pilot")), "tek_pilot"),
+        ("onay_cumleleri: karşılık satırı yok (1.19)", lambda: onay_cumleleri(dict(t_f, karsilik=[])), "karşılık satırı"),
+        ("onay_cumleleri: son gün satırı yok (1.20)", lambda: onay_cumleleri(dict(t_f, son_gun=[])), "son tarih satırı"),
+        ("olcut_metni: motor kayıtta birincil değil (1.18)", lambda: olcut_metni(N, v, olc_(motorlar=["ChatGPT", "Perplexity"])), "motorları"),
+        ("olcut_metni: soru sayısı kayıtla tutmuyor (1.18)", lambda: olcut_metni(N, v, olc_(soru_soz="beş")), "soru sayısı"),
+        ("olcut_metni: eşik soru sayısından büyük (1.18)", lambda: olcut_metni(N, v, olc_(esik=7)), "eşiği"),
+        ("olcut_metni: eşik 0 (1.18)", lambda: olcut_metni(N, v, olc_(esik=0)), "eşiği"),
+        ("olcut_metni: ölçüt okunmadı (1.18)", lambda: olcut_metni(N, v, t_yok("olcut")), "ölçütü okunmadı"),
+    ]
+    for ad_k, f, gerekce in islev_kirmizi:
+        try:
+            f()
+            print("  KAÇIRDI: %s" % ad_k)
+        except OlcumDurdu as hata:
+            if gerekce in str(hata):
+                durdu += 1
+            else:
+                print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:160]))
+    ekstra += len(islev_kirmizi)
+    # Yeşil: plan metni birebir (FIYAT-YENIDEN §4 1.18 · 1.19 · 1.20) ve eşik ekinin ünlü uyumu
+    fiyat_yesil = [
+        ("otorite koşulu (1.18)", olcut_metni(N, v, t_f),
+         "Pilotun ölçütü tutarsa, yani ChatGPT ve Claude'un ikisinde de altı sorunun en az 3'ünde Supervise cevapta sayılırsa konuşulur; tutmazsa kapsam genişlemez."),
+        ("eşik 6: 6'sında (ünlü uyumu)", olcut_metni(N, v, olc_(esik=6)).split("en az ")[1].split(" ")[0], "6'sında"),
+        ("eşik 1: 1'inde", olcut_metni(N, v, olc_(esik=1)).split("en az ")[1].split(" ")[0], "1'inde"),
+        ("next-steps notu (1.19)", onay_cumleleri(t_f),
+         'Pilotun karşılığı "onaylıyorum" cevabınızla bağlanır. Girdiler için son gün, onayınızı isteyen e-postada her girdinin yanında yazılıdır.'),
+        ("kapanış sözü (1.16)", bicim_metin(N, t_f), "karşılığını"),
+        ("madde daha: liste boş (1.20)", madde_daha(N, t_f), ""),
+    ]
+    yesil_hata = [(a_, b_, c_) for a_, b_, c_ in fiyat_yesil if b_ != c_]
+    for a_, b_, c_ in yesil_hata:
+        print("  YEŞİL ŞAŞTI: %s → %r (beklenen %r)" % (a_, b_, c_))
+    # 1.19 cümle kuralı karşı örnekli külliyatla (Recla/CLAUDE.md §4): noktalı virgül sınır değil; gövde ünsüz yumuşamasını kapsar
+    ki_hata = [("kırmızı", c_) for c_ in KARSILIK_INCELEME_KULLIYAT[0] if not karsilik_incelemede(c_)] + \
+              [("yeşil", c_) for c_ in KARSILIK_INCELEME_KULLIYAT[1] if karsilik_incelemede(c_)]
+    for tur_, c_ in ki_hata:
+        print("  1.19 KÜLLİYATI ŞAŞTI (%s): %s" % (tur_, c_))
+    print("fiyat kararı 24 Eyl (1.15-1.20): sayfa kırmızısı %d · işlev kırmızısı %d · yeşil %d (şaşan %d) · 1.19 külliyatı kırmızı %d · yeşil %d · şaşan %d"
+          % (len(fiyat_kirmizi), len(islev_kirmizi), len(fiyat_yesil), len(yesil_hata),
+             len(KARSILIK_INCELEME_KULLIYAT[0]), len(KARSILIK_INCELEME_KULLIYAT[1]), len(ki_hata)))
+    if yesil_hata or ki_hata:
+        raise SystemExit(1)
     # veri kapısı: bozuk teklif tablosu → okuyucu DURMALI
     try:
         c = dict(MUSTERI[slug]); c["teklif"] = pathlib.Path("/yok/teklif.md"); teklif_oku(c)
