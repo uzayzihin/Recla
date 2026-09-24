@@ -13,13 +13,16 @@ SQL'i DOSYADAN okur ve gerçek satırlarla ÇALIŞTIRIR:
 Tek transaction içinde: kurulum → PREPARE (akıştaki metin, birebir) → CREATE TEMP TABLE AS
 EXECUTE → her test kendi DO bloğunda → rapor → ROLLBACK. Veritabanında iz kalmaz.
 Vault imzası Python hmac ile (ve Svix belgesinin yayımlanmış örneğiyle) karşılaştırılır.
+35-37 AKIŞ ZİNCİRİ: akis_zinciri.mjs (node) mail-bounce.json'un Kapı 1 · Kapı 2 · Olay parse kodunu koşar,
+Vault ve Olay kaydı düğümlerinin KENDİ queryReplacement'ını değerlendirir; o dizi burada $1..$n olarak AYNI
+sırayla gerçek fonksiyonlara geçer (n8n gibi). node yoksa sınama koşmaz (eksik zincir yeşil sayılmaz).
 
   python3 teslim_bekcisi_sinama.py <veritabani>
   PGHOST_ARG="-h 127.0.0.1 -p 5499 -U postgres"   (calistir.sh ile aynı değişken)
 
 Çıkış kodu 0 = hepsi yeşil.
 """
-import base64, hashlib, hmac, json, os, re, shlex, subprocess, sys
+import base64, hashlib, hmac, json, os, re, shlex, shutil, subprocess, sys
 
 DB = sys.argv[1] if len(sys.argv) > 1 else "recla_test"
 REPO = os.environ.get("RECLA_REPO", os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
@@ -345,6 +348,113 @@ S.append(test(34, "yalnız opened/clicked/received/scheduled gelen e-posta sorun
   "(select jsonb_build_object('sorunlar', (select jsonb_agg(x->>'anahtar') from k14b, jsonb_array_elements(rapor->'sorunlar') x), "
   "                           'once', (select rapor->'sayilar' from k14a), 'sonra', (select rapor->'sayilar' from k14b)))"))
 
+# ── 35-37 · AKIŞ ZİNCİRİ: düğümlerin KENDİ parametreleri → GERÇEK fonksiyonlar, AYNI sırayla ──
+# Neden: 24 Eyl bağımsız sınama G1 · F4 · G2. Yukarıdaki testler q_vault/q_olay'a parametreyi ELLE veriyor;
+# akıştaki queryReplacement'ta id↔ts (canlıda HER gerçek olay 401) ya da svixId→emailId / tip↔email_id yer
+# değişse de yeşil kalıyorlardı.
+NODE = shutil.which("node")
+if not NODE:
+    sys.exit("❌ node yok: akış zinciri (35-37) koşturulamaz — zinciri sınanmamış akış yeşil sayılmaz")
+Z_TS = "1700000000"
+def z_govde(tip, zaman):
+    return json.dumps({"type": tip, "created_at": zaman,
+                       "data": {"email_id": "e-zincir-1", "to": ["Lead@Ornek.test"], "subject": "Zincir",
+                                "from": "Recla <sistem@send.recla.app>"}}, ensure_ascii=False).encode()
+Z_ISTEK = [("msg_zincir_v", GOVDE),                                                     # 35: Vault
+           ("msg_zincir_s", z_govde("email.sent", "2026-09-24T08:00:00.000Z")),         # 36-37: sent
+           ("msg_zincir_d", z_govde("email.delivered", "2026-09-24T08:00:05.000Z")),    #        delivered
+           ("msg_zincir_d", z_govde("email.delivered", "2026-09-24T08:00:05.000Z"))]    #        Resend tekrar denemesi
+Z_GIRDI = {"simdi_ms": int(Z_TS) * 1000, "env_sir": "whsec_" + SAHTE_SIR,
+           "istekler": [{"id": i, "ts": Z_TS, "imza": svix(SAHTE_SIR, i, Z_TS, g), "govde_b64": base64.b64encode(g).decode()}
+                        for i, g in Z_ISTEK]}
+zp = subprocess.run([NODE, os.path.join(REPO, "supabase", "tests", "akis_zinciri.mjs")],
+                    input=json.dumps(Z_GIRDI), capture_output=True, text=True)
+if zp.returncode != 0:
+    sys.exit("❌ akış zinciri (akis_zinciri.mjs) koşmadı:\n" + zp.stderr[-1500:])
+Z = json.loads(zp.stdout)
+
+
+def deger(v):
+    return "null" if v is None else lit(v)
+
+
+def z_dizi(z, alan, n):
+    return ", ".join(deger(x) for x in (z[alan] or [None] * n))
+
+
+S.append("delete from vault.decrypted_secrets;")
+S.append(f"insert into vault.decrypted_secrets (name, decrypted_secret) values ('resend_webhook_secret', {lit('whsec_' + SAHTE_SIR)});")
+S.append(f"create temp table zv as execute q_vault({z_dizi(Z[0], 'vault', 3)});")
+S.append(test(35, "zincir · Vault: akışın KENDİ parametreleri (Kapı 1 + queryReplacement) → DB imzası == svix-signature başlığı",
+  f"(select beklenen from zv) = {lit(Z_GIRDI['istekler'][0]['imza'])}",
+  f"coalesce((select beklenen from zv), 'NULL') || ' · düğümün parametreleri: ' || {lit(json.dumps(Z[0], ensure_ascii=False)[:220])}"))
+
+S.append("insert into messages (owner_id, lead_id, direction, content, status, provider_message_id, sent_at) "
+         "select owner_id, lead_id, 'out', 'zincir', 'sent', 'e-zincir-1', now() - interval '1 hour' from _ctx;")
+# Olay kaydı düğümünün parametresi fonksiyonu hataya düşürürse (ör. tip yerine e-posta kimliği) betik durmaz:
+# o EXECUTE geri alınır, tablosu oluşmaz, 36-37 "HATA: relation … does not exist" ile KIRMIZI yazılır.
+S.append(r"\set ON_ERROR_STOP off")
+S.append(r"\set ON_ERROR_ROLLBACK on")
+for ad, z in (("zo1", Z[1]), ("zo2", Z[2]), ("zo3", Z[3])):
+    if z["olay"] is not None:
+        S.append(f"create temp table {ad} as execute q_olay({z_dizi(z, 'olay', 6)});")
+S.append(r"\set ON_ERROR_ROLLBACK off")
+S.append(r"\set ON_ERROR_STOP on")
+Z_DETAY = ("(select jsonb_agg(x) from (select 'zo1' as t, * from zo1 union all select 'zo2', * from zo2 "
+           "union all select 'zo3', * from zo3) x)::text || ' · kapılar: ' || "
+           + lit(json.dumps([[z["k1_ok"], z["k2_ok"], z["k2_reason"]] for z in Z[1:]])))
+S.append(test(36, "zincir · Olay kaydı: aynı e-postanın sent'i ve delivered'ı (farklı svix-id) İKİSİ DE yeni; aynı svix-id tekrar denemesi yazmaz; delivered_at yazılır",
+  "(select yeni from zo1) and (select yeni from zo2) and not (select yeni from zo3) "
+  "and (select event_id from zo3) = (select event_id from zo2) "
+  "and (select teslim_isaretlendi from zo2) "
+  "and (select delivered_at = '2026-09-24T08:00:05Z'::timestamptz from messages where provider_message_id = 'e-zincir-1')",
+  Z_DETAY))
+S.append(test(37, "zincir · events satırı: tip · svix_id · email_id · olay zamanı doğru yerde, mesaja bağlı",
+  "(select count(*) from events where type like 'resend.%' and payload->>'email_id' = 'e-zincir-1') = 2 "
+  "and (select type = 'resend.email.sent' and payload->>'svix_id' = 'msg_zincir_s' and severity = 'info' "
+  "        and (payload->>'olay_zamani')::timestamptz = '2026-09-24T08:00:00Z'::timestamptz "
+  "        and payload->>'subject' = 'Zincir' from events where id = (select event_id from zo1)) "
+  "and (select type = 'resend.email.delivered' and payload->>'svix_id' = 'msg_zincir_d' "
+  "        and ref_id = (select id from messages where provider_message_id = 'e-zincir-1') "
+  "        from events where id = (select event_id from zo2))",
+  "(select jsonb_agg(jsonb_build_object('type', type, 'svix', payload->>'svix_id', 'email', payload->>'email_id', 'ref', ref_id)) "
+  "   from events where type like 'resend.%' and (payload->>'email_id' = 'e-zincir-1' or payload->>'svix_id' like 'msg_zincir%' "
+  "                                               or payload->>'svix_id' = 'e-zincir-1'))"))
+
+# ── 38-40 · durum önceliği ve gecikme (24 Eyl bağımsız sınama D4 · D5 · D6: delivery_delayed fikstürü YOKTU) ──
+# 0077'deki yorum sırası: sikayet > bounce > bastirildi > basarisiz > teslim > gecikmede > bekliyor.
+# Her KOMŞU çift için bir e-posta (hepsinde önce sent): komşu çiftlerin hepsi tutarsa CASE sırası yorumdakinin aynısıdır.
+# Severity akıştaki parse düğümünün ürettiğidir (n8n-yapi.test.mjs SEV tablosu): delivery_delayed = warn.
+D_SEV = {"sent": "info", "delivered": "info", "delivery_delayed": "warn", "bounced": "error",
+         "complained": "error", "failed": "error", "suppressed": "error"}
+D_SIRA = [("complained", "sikayet"), ("bounced", "bounce"), ("suppressed", "bastirildi"), ("failed", "basarisiz"),
+          ("delivered", "teslim"), ("delivery_delayed", "gecikmede"), ("sent", "bekliyor")]
+D_BEKLENEN = {}
+for i in range(len(D_SIRA)):
+    eid = f"e-onc-{i + 1}"
+    olaylar = ["sent"] + [o for o, _ in D_SIRA[i:i + 2] if o != "sent"]
+    for j, o in enumerate(olaylar):
+        S.append(olay(f"d{i + 1}_{j}", f"sv-onc-{i + 1}-{j}", "resend.email." + o, eid, {"to": [f"onc{i + 1}@ornek.test"]}, D_SEV[o], ""))
+    D_BEKLENEN[eid] = D_SIRA[i][1]
+# e-onc-5 = sent + delivered + delivery_delayed → teslim · e-onc-6 = sent + delivery_delayed → gecikmede
+S.append(test(38, "durum önceliği (0077 yorumu): sikayet > bounce > bastirildi > basarisiz > teslim > gecikmede > bekliyor — her komşu çift",
+  f"(select jsonb_object_agg(email_id, durum) from resend_teslim where email_id like 'e-onc-%') = {lit(json.dumps(D_BEKLENEN))}::jsonb",
+  "(select jsonb_object_agg(email_id, durum) from resend_teslim where email_id like 'e-onc-%')"))
+S.append(rapor("kd"))
+S.append(test(39, "gecikmede e-posta sorun sayılır ve bildirilir (sessiz geçmez)",
+  "(select exists (select 1 from jsonb_array_elements(rapor->'sorunlar') x "
+  "                where x->>'anahtar' = 'e-onc-6:gecikmede' and x->>'sinif' = 'eposta' and x->>'tur' = 'gecikmede') "
+  "        and exists (select 1 from jsonb_array_elements(rapor->'yeni_sorunlar') x where x->>'anahtar' = 'e-onc-6:gecikmede') "
+  "        and (rapor->'sayilar'->>'gecikmede')::int >= 1 from kd)",
+  "(select jsonb_build_object('sorunlar', (select jsonb_agg(x->>'anahtar') from jsonb_array_elements(rapor->'sorunlar') x), "
+  "                           'gecikmede', rapor->'sayilar'->'gecikmede') from kd)"))
+S.append(test(40, "aynı gecikme TEK sorun (olay:svix olarak ikinci kez sayılmaz); gecikip teslim edilen sorun değil",
+  "(select (select count(*) from jsonb_array_elements(rapor->'sorunlar') x where x->>'email_id' = 'e-onc-6') = 1 "
+  "        and not exists (select 1 from jsonb_array_elements(rapor->'sorunlar') x where x->>'tur' = 'email.delivery_delayed') "
+  "        and not exists (select 1 from jsonb_array_elements(rapor->'sorunlar') x where x->>'email_id' = 'e-onc-5') from kd)",
+  "(select jsonb_agg(x->>'anahtar') from kd, jsonb_array_elements(rapor->'sorunlar') x "
+  "   where x->>'email_id' in ('e-onc-5', 'e-onc-6') or x->>'tur' = 'email.delivery_delayed')"))
+
 S.append(r"\echo '__TB_BAS__'")
 S.append("select 'TB|' || no || '|' || gecti || '|' || ad || '|' || coalesce(detay, '') from _tb order by no;")
 S.append(r"\echo '__TB_SON__'")
@@ -368,6 +478,12 @@ for l in satirlar:
     ok = gecti == "true"
     kirmizi += 0 if ok else 1
     print(f" {'✅' if ok else '❌'} {int(no):2d} {ad}" + ("" if ok else f"\n      → {detay[:300]}"))
+if kirmizi:
+    hatalar = [l for l in p.stderr.splitlines() if "ERROR" in l]
+    if hatalar:
+        print("   psql hataları (geri alınan EXECUTE'lar):")
+        for l in hatalar[:6]:
+            print("     " + l[:200])
 print("─" * 78)
 print(f"YEŞİL: {len(satirlar) - kirmizi}   KIRMIZI: {kirmizi}   TOPLAM: {len(satirlar)}")
 sys.exit(1 if kirmizi or not satirlar else 0)

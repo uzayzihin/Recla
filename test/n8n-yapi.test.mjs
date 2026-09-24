@@ -8,13 +8,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
 import crypto from 'node:crypto';
+import { WF_DIR as DIR, oku, kodKos, ifadeCoz, pgArgumanlar, sqlImza } from './n8n-taklit.mjs';
 
-const DIR = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'n8n-workflows');
 const dosyalar = fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).sort();
-
-function oku(f) { return JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')); }
 
 // Bilinen, henüz düzeltilmemiş eski kusurlar (dosya adı → sebep). Şu an BOŞ: her dosya tam sert denetlenir.
 // `todo` = kırmızı ama beklenen; düzeltilince buradan silinir, test kendiliğinden sertleşir.
@@ -122,9 +119,6 @@ test('mail-outbound.json: HTML gövde desteği geriye dönük uyumlu', () => {
 // `require('crypto')` NODE_FUNCTION_ALLOW_BUILTIN ayarına bağlıdır.
 // SQL tarafı (resend_olay_yaz · resend_imza_beklenen · rapor) gerçek şemaya karşı:
 //   supabase/tests/teslim_bekcisi_sinama.py (calistir.sh içinden).
-function kodKos(jsCode, ctx, bu = {}) {
-  return vm.runInNewContext('(async function () {\n' + jsCode + '\n}).call(__bu)', { ...ctx, __bu: bu });
-}
 function dugumKodu(dosya, ad) {
   const n = oku(dosya).nodes.find((x) => x.name === ad);
   assert.ok(n, `${dosya}: '${ad}' düğümü yok`);
@@ -146,14 +140,30 @@ function imzaliIstek({ secretBytes, body, id = 'msg_test', ts = MB_TS, onek = 's
   };
 }
 const KAPI1 = 'Kapı 1: başlık + ham gövde';
-// Kapı 1 → (IF) → Vault düğümü (dbBeklenen = resend_imza_beklenen() sonucu; null = Vault'ta sır yok) → Kapı 2
-async function kapiKos(item, env, simdiMs = MB_SIMDI_MS, dbBeklenen = null, bu = {}) {
+const VAULT = 'İmza sırrı: Vault (beklenen imza)';
+// 0077 resend_imza_beklenen'in JS modeli (aynı formül, parametre ADLARIYLA): Vault'ta sır varsa
+// base64(HMAC-SHA256(sır, `${p_id}.${p_ts}.` + gövde)). SQL'in kendisi bu formülle teslim_bekcisi_sinama.py
+// 30-31'de Python hmac'e, 35'te bu akışın KENDİ parametreleriyle svix-signature başlığına karşılaştırılır.
+function vaultSir(secretBytes) {
+  return ({ p_id, p_ts, p_govde_b64 }) => ((!p_id || !p_ts || p_govde_b64 == null) ? null
+    : crypto.createHmac('sha256', secretBytes).update(`${p_id}.${p_ts}.`).update(Buffer.from(p_govde_b64, 'base64')).digest('base64'));
+}
+// Vault düğümünün taklidi. vault: null (Vault'ta sır yok) · metin (sabit DB çıktısı, ör. bozuk) ·
+// vaultSir(…) → düğümün KENDİ queryReplacement'ı Kapı 1 çıktısıyla değerlendirilir, $N sırası 0077 imzasının
+// parametre adlarına eşlenir ve model o adlarla çağrılır. Düğümde id↔ts yer değişirse imza tutmaz (G1).
+function vaultDugumu(d, k1, vault) {
+  if (typeof vault !== 'function') return vault;
+  return vault(pgArgumanlar(d, VAULT, 'resend_imza_beklenen', { $json: k1 }).adlar);
+}
+// Kapı 1 → (IF) → Vault düğümü → Kapı 2
+async function kapiKos(item, env, simdiMs = MB_SIMDI_MS, vault = null, bu = {}) {
   const k1 = (await kodKos(dugumKodu('mail-bounce.json', KAPI1),
     { $input: { first: () => item, all: () => [item] }, $json: item.json, Date: { now: () => simdiMs } }, bu))[0].json;
   if (!k1.ok) return k1; // IF "Başlıklar tamam mı?" → Respond: reddedildi (DB'ye gidilmez)
   const $ = (ad) => { assert.equal(ad, KAPI1); return { first: () => ({ json: k1 }) }; };
+  const beklenen = vaultDugumu(oku('mail-bounce.json'), k1, vault);
   return (await kodKos(dugumKodu('mail-bounce.json', 'Kapı 2: imza doğrula'),
-    { $, $input: { first: () => ({ json: { beklenen: dbBeklenen } }) }, $env: env }))[0].json;
+    { $, $input: { first: () => ({ json: { beklenen } }) }, $env: env }))[0].json;
 }
 function ulasilan(d, baslangic) {
   const gor = new Set(); const kuyruk = [baslangic];
@@ -313,10 +323,10 @@ test('mail-bounce.json: Kapı 1 + Kapı 2 — svix imzası, env ve Vault yolu, N
   // Svix belgesinin HERKESE AÇIK örnek sırrı (gerçek sır değil); tarayıcılar yanlış alarm vermesin diye önek ayrık yazılır
   const SVIX_ORNEK_SIR = 'whsec' + '_' + 'MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
   assert.equal((await kapiKos(vek, { RESEND_WEBHOOK_SECRET: SVIX_ORNEK_SIR }, 1614265330_000)).ok, true, 'Svix test vektörü (saf JS)');
-  // Vault yolu: beklenen imzayı DB hesapladı (0077); env hiç tanımlı olmasa da kabul
-  const vaultOk = await kapiKos(imzaliIstek({ secretBytes, body }), {}, MB_SIMDI_MS, imza(secretBytes, 'msg_test', MB_TS, ham));
+  // Vault yolu: beklenen imzayı DB hesapladı (0077, Vault düğümünün KENDİ parametreleriyle); env hiç tanımlı olmasa da kabul
+  const vaultOk = await kapiKos(imzaliIstek({ secretBytes, body }), {}, MB_SIMDI_MS, vaultSir(secretBytes));
   assert.equal(vaultOk.ok, true); assert.equal(vaultOk.sir_kaynagi, 'vault');
-  const envKapaliVaultVar = await kapiKos(imzaliIstek({ secretBytes, body }), { get RESEND_WEBHOOK_SECRET() { throw new Error('blocked'); } }, MB_SIMDI_MS, imza(secretBytes, 'msg_test', MB_TS, ham));
+  const envKapaliVaultVar = await kapiKos(imzaliIstek({ secretBytes, body }), { get RESEND_WEBHOOK_SECRET() { throw new Error('blocked'); } }, MB_SIMDI_MS, vaultSir(secretBytes));
   assert.equal(envKapaliVaultVar.ok, true, 'canlıdaki durum: $env kapalı + Vault dolu → çalışır');
   // Dosya kipi: binary.data.id dolu, tampon this.helpers.getBinaryDataBuffer'dan
   const dosyaKipi = imzaliIstek({ secretBytes, body }); dosyaKipi.binary.data = { id: 'filesystem-v2:abc', data: 'filesystem-v2', mimeType: 'application/json' };
@@ -343,15 +353,22 @@ test('mail-bounce.json: Kapı 1 + Kapı 2 — svix imzası, env ve Vault yolu, N
 });
 
 // Kırmızı örnekler tek listede: kod düzeyi (Kapı 1+2 çıktısı, yukarıda) ve akış düzeyi (IF koşulları, aşağıda) AYNI listeyi koşar.
-// Biçim: ad → [item, env, şimdi(ms), Vault beklenen imzası, this, beklenen reason, beklenen HTTP kodu]
+// Biçim: ad → [item, env, şimdi(ms), Vault (null · sabit çıktı · vaultSir), this, beklenen reason, beklenen HTTP kodu]
 function kirmiziImzaOrnekleri(secretBytes, env, body) {
-  const ham = Buffer.from(body, 'utf8');
+  // Tek başlığı eksik istek (24 Eyl bağımsız sınama B1 · B2): yalnız "üç başlık birden yok" örneği varken
+  // `!id || !ts || !imza` → `&&` ya da imza başlığının kontrolden çıkması yeşil kalıyordu.
+  const eksik = (baslik, deger) => { const r = imzaliIstek({ secretBytes, body }); if (deger === undefined) delete r.json.headers['svix-' + baslik]; else r.json.headers['svix-' + baslik] = deger; return r; };
+  const envKapali = { get RESEND_WEBHOOK_SECRET() { throw new Error('blocked'); } };
   const bozukGovde = imzaliIstek({ secretBytes, body }); bozukGovde.binary.data.data = Buffer.from(body.replace('e1', 'e2')).toString('base64');
   const yalnizV2 = imzaliIstek({ secretBytes, body }); yalnizV2.json.headers['svix-signature'] = yalnizV2.json.headers['svix-signature'].replace(/^v1,/, 'v2,');
   const baskaSir = crypto.randomBytes(24);
   const dosyaKipi = imzaliIstek({ secretBytes, body }); dosyaKipi.binary.data = { id: 'filesystem-v2:abc', data: 'filesystem-v2', mimeType: 'application/json' };
   return {
     'başlık yok': [{ json: { headers: {}, body: JSON.parse(body) }, binary: imzaliIstek({ secretBytes, body }).binary }, env, MB_SIMDI_MS, null, {}, 'missing_signature_headers', 401],
+    'yalnız svix-id yok (canlı durum: env kapalı + Vault dolu)': [eksik('id'), envKapali, MB_SIMDI_MS, vaultSir(secretBytes), {}, 'missing_signature_headers', 401],
+    'yalnız svix-timestamp yok': [eksik('timestamp'), env, MB_SIMDI_MS, null, {}, 'missing_signature_headers', 401],
+    'yalnız svix-signature yok': [eksik('signature'), env, MB_SIMDI_MS, null, {}, 'missing_signature_headers', 401],
+    'svix-signature yalnız boşluk': [eksik('signature', '   '), envKapali, MB_SIMDI_MS, vaultSir(secretBytes), {}, 'missing_signature_headers', 401],
     'gövde değişti': [bozukGovde, env, MB_SIMDI_MS, null, {}, 'invalid_signature', 401],
     'yanlış sır': [imzaliIstek({ secretBytes, body }), { RESEND_WEBHOOK_SECRET: 'whsec_' + baskaSir.toString('base64') }, MB_SIMDI_MS, null, {}, 'invalid_signature', 401],
     'yalnız v2 imza': [yalnizV2, env, MB_SIMDI_MS, null, {}, 'invalid_signature', 401],
@@ -363,7 +380,7 @@ function kirmiziImzaOrnekleri(secretBytes, env, body) {
     'env erişimi kapalı (Vault da yok)': [imzaliIstek({ secretBytes, body }), { get RESEND_WEBHOOK_SECRET() { throw new Error('blocked'); } }, MB_SIMDI_MS, null, {}, 'env_access_blocked', 500],
     'ham gövde yok (Raw Body kapalı)': [{ json: imzaliIstek({ secretBytes, body }).json }, env, MB_SIMDI_MS, null, {}, 'raw_body_missing', 500],
     'dosya kipi ama helpers yok': [dosyaKipi, env, MB_SIMDI_MS, null, {}, 'raw_body_unreadable', 500],
-    'Vault yanlış sır (env doğru olsa bile Vault esastır)': [imzaliIstek({ secretBytes, body }), env, MB_SIMDI_MS, imza(baskaSir, 'msg_test', MB_TS, ham), {}, 'invalid_signature', 401],
+    'Vault yanlış sır (env doğru olsa bile Vault esastır)': [imzaliIstek({ secretBytes, body }), env, MB_SIMDI_MS, vaultSir(baskaSir), {}, 'invalid_signature', 401],
     'Vault bozuk çıktı': [imzaliIstek({ secretBytes, body }), env, MB_SIMDI_MS, 'QUJD', {}, 'secret_malformed', 500],
   };
 }
@@ -376,12 +393,6 @@ function kirmiziImzaOrnekleri(secretBytes, env, body) {
 // notEqual · combineOperation all (varsayılan) / any; çıkış 0 = true dalı, 1 = false dalı. Tanımadığı her şeyde
 // (başka sürüm, başka koşul türü, bilinmeyen alan ya da işlem, tam ifade olmayan `=` değeri) testi KIRAR:
 // n8n'in başka türlü yorumlayabileceği bir biçim sessizce "geçti" sayılmaz.
-function ifadeCoz(deger, ctx, yer) {
-  if (typeof deger !== 'string' || !deger.startsWith('=')) return deger;
-  const m = deger.match(/^=\{\{([\s\S]*)\}\}$/);
-  assert.ok(m, `${yer}: yalnız tam ifade (={{ … }}) taklit ediliyor, gelen: ${deger}`);
-  return vm.runInNewContext('(' + m[1] + ')', { ...ctx });
-}
 const IF_ISLEM = { equal: (a, b) => a === b, notEqual: (a, b) => a !== b };
 function ifDali(node, ctx) {
   assert.equal(node.type, 'n8n-nodes-base.if', `${node.name}: IF düğümü değil`);
@@ -411,8 +422,9 @@ function ifHedef(d, ad, ctx) {
   return hedefler.length ? hedefler[0].node : null;
 }
 // Webhook'tan başlayıp iki kapıyı AKIŞIN KENDİ bağlantıları ve IF koşullarıyla yürütür; varılan düğümü döner.
-// Postgres "İmza sırrı: Vault" düğümü burada koşmaz (SQL'i teslim_bekcisi_sinama.py koşturur); çıktısı dbBeklenen.
-async function akisKos(item, env, simdiMs = MB_SIMDI_MS, dbBeklenen = null, bu = {}) {
+// Postgres "İmza sırrı: Vault" düğümünün queryReplacement'ı KOŞAR (vaultDugumu): Kapı 1 çıktısından parametreler,
+// $N sırasıyla 0077 imzasına eşlenir; SQL'in kendisini teslim_bekcisi_sinama.py 35 aynı parametrelerle koşturur.
+async function akisKos(item, env, simdiMs = MB_SIMDI_MS, vault = null, bu = {}) {
   const d = oku('mail-bounce.json');
   const by = Object.fromEntries(d.nodes.map((n) => [n.name, n]));
   const tek = (ad) => { const h = d.connections[ad]?.main?.[0] || []; assert.equal(h.length, 1, `${ad}: tek çıkış bekleniyor`); return h[0].node; };
@@ -421,11 +433,12 @@ async function akisKos(item, env, simdiMs = MB_SIMDI_MS, dbBeklenen = null, bu =
     { $input: { first: () => item, all: () => [item] }, $json: item.json, Date: { now: () => simdiMs } }, bu))[0].json;
   const if1 = tek(kapi1);
   const h1 = ifHedef(d, if1, { $json: k1 });
-  if (h1 !== 'İmza sırrı: Vault (beklenen imza)') return { hedef: h1, duran: if1, json: k1 };
+  if (h1 !== VAULT) return { hedef: h1, duran: if1, json: k1 };
+  const beklenen = vaultDugumu(d, k1, vault);
   const kapi2 = tek(h1);
   const $ = (ad) => { assert.equal(ad, kapi1); return { first: () => ({ json: k1 }) }; };
   const k2 = (await kodKos(by[kapi2].parameters.jsCode,
-    { $, $input: { first: () => ({ json: { beklenen: dbBeklenen } }) }, $env: env }))[0].json;
+    { $, $input: { first: () => ({ json: { beklenen } }) }, $env: env }))[0].json;
   const if2 = tek(kapi2);
   return { hedef: ifHedef(d, if2, { $json: k2 }), duran: if2, json: k2 };
 }
@@ -434,20 +447,21 @@ test('mail-bounce.json: IF kapıları — imzasız/bozuk istek AKIŞ düzeyinde 
   const secretBytes = crypto.randomBytes(24);
   const env = { RESEND_WEBHOOK_SECRET: 'whsec_' + secretBytes.toString('base64') };
   const body = JSON.stringify({ type: 'email.bounced', data: { email_id: 'e1', to: ['şükrü@örnek.com'], bounce: { type: 'Permanent', message: '550' } } });
-  const ham = Buffer.from(body, 'utf8');
   const d = oku('mail-bounce.json');
   const reddet = d.nodes.find((n) => n.name === 'Respond: reddedildi');
   // ── eşleşenler: geçerli imza parse'a varır (env, Vault, env kapalı + Vault dolu) ──
+  // Vault'ta beklenen imzayı düğümün KENDİ parametreleri belirler (G1: id↔ts yer değişince canlıda HER olay 401)
   const YESIL = {
     'env yolu': [imzaliIstek({ secretBytes, body }), env, null],
-    'Vault yolu (env tanımsız)': [imzaliIstek({ secretBytes, body }), {}, imza(secretBytes, 'msg_test', MB_TS, ham)],
-    'env kapalı + Vault dolu (canlının hedef durumu)': [imzaliIstek({ secretBytes, body }), { get RESEND_WEBHOOK_SECRET() { throw new Error('blocked'); } }, imza(secretBytes, 'msg_test', MB_TS, ham)],
+    'Vault yolu (env tanımsız)': [imzaliIstek({ secretBytes, body }), {}, vaultSir(secretBytes)],
+    'env kapalı + Vault dolu (canlının hedef durumu)': [imzaliIstek({ secretBytes, body }), { get RESEND_WEBHOOK_SECRET() { throw new Error('blocked'); } }, vaultSir(secretBytes)],
+    'env kapalı + Vault dolu · webhook-* öneki': [imzaliIstek({ secretBytes, body, onek: 'webhook', id: 'msg_beyaz_etiket' }), { get RESEND_WEBHOOK_SECRET() { throw new Error('blocked'); } }, vaultSir(secretBytes)],
   };
   for (const [ad, [item, e, db]] of Object.entries(YESIL)) {
     const r = await akisKos(item, e, MB_SIMDI_MS, db);
     assert.equal(r.hedef, P, `${ad}: geçerli imza parse'a varmalı (duran: ${r.duran})`);
   }
-  // ── eşleşMEyenler: 14 kırmızı örneğin HER BİRİ "Respond: reddedildi"de biter, parse'a ve DB yazımına varmaz ──
+  // ── eşleşMEyenler: 18 kırmızı örneğin HER BİRİ "Respond: reddedildi"de biter, parse'a ve DB yazımına varmaz ──
   let say = 0;
   for (const [ad, [item, e, simdi, db, bu2, reason, code]] of Object.entries(kirmiziImzaOrnekleri(secretBytes, env, body))) {
     const r = await akisKos(item, e, simdi, db, bu2);
@@ -459,7 +473,74 @@ test('mail-bounce.json: IF kapıları — imzasız/bozuk istek AKIŞ düzeyinde 
     assert.equal(ifadeCoz(reddet.parameters.responseCode, { $json: r.json }, reddet.name), code, `${ad}: HTTP kodu`);
     say++;
   }
-  assert.equal(say, 14);
+  assert.equal(say, 18);
+});
+
+// ── Postgres düğümlerinin PARAMETRE EŞLEMESİ ──
+// Neden: 24 Eyl bağımsız sınama G1 · F4 · G2. Yapı testi yalnız "queryReplacement var mı" ve "JSON.stringify geçiyor mu"
+// diye bakıyordu. Vault düğümünde `$json.id, $json.ts` → `$json.ts, $json.id` (canlıda HER gerçek olay 401), Olay
+// kaydında `$json.svixId` → `$json.emailId` (aynı e-postanın delivered'ı "tekrar" sayılıp atılır) ya da tip ↔ email_id
+// yer değişimi 72/72 yeşil kalıyordu. Burada düğümün KENDİ queryReplacement'ı, ÜRETİCİ düğümlerin gerçek çıktısıyla
+// değerlendirilir; $N, sorgudaki fonksiyon çağrısında hangi konumdaysa 0077 imzasındaki o parametre ADINA eşlenir ve
+// DEĞER isteğin kendisiyle karşılaştırılır (id, ts, svix-id, email_id birbirinden farklı seçildi: yer değişimi görünür).
+// Aynı parametreler teslim_bekcisi_sinama.py 35-37'de GERÇEK SQL fonksiyonlarına bu sırayla geçirilir.
+test('mail-bounce.json: Postgres parametre eşlemesi — düğümün KENDİ queryReplacement\'ı 0077 imzasıyla, üretici düğümün gerçek çıktısıyla (eşleşen + eşleşMEyen)', async () => {
+  const d = oku('mail-bounce.json');
+  const secretBytes = crypto.randomBytes(24);
+  const env = { RESEND_WEBHOOK_SECRET: 'whsec_' + secretBytes.toString('base64') };
+  // 0077 imzaları dosyadan okunur (elle yazılmaz); burada yalnız okuyucunun doğru okuduğu sınanır
+  assert.deepEqual(sqlImza('resend_imza_beklenen'), ['p_id', 'p_ts', 'p_govde_b64']);
+  assert.deepEqual(sqlImza('resend_olay_yaz'), ['p_svix_id', 'p_tip', 'p_email_id', 'p_payload', 'p_severity', 'p_olay_zamani']);
+  const OLAY = 'Olay kaydı (events)';
+  const body = JSON.stringify({ type: 'email.delivered', created_at: '2026-09-24T01:02:03.456Z',
+    data: { email_id: 'eid-EPOSTA-1', to: ['Lead@Ornek.test'], subject: 'Teklif', from: 'Recla <sistem@send.recla.app>' } });
+  const item = imzaliIstek({ secretBytes, body, id: 'msg_SVIX_1' });
+  // Kapı 1 gerçek çıktısı → Vault düğümü
+  const k1 = (await kodKos(dugumKodu('mail-bounce.json', KAPI1), { $input: { first: () => item }, $json: item.json, Date: { now: () => MB_SIMDI_MS } }))[0].json;
+  assert.equal(k1.ok, true);
+  const v = pgArgumanlar(d, VAULT, 'resend_imza_beklenen', { $json: k1 });
+  assert.deepEqual(v.adlar, { p_id: 'msg_SVIX_1', p_ts: MB_TS, p_govde_b64: Buffer.from(body, 'utf8').toString('base64') },
+    'Vault: p_id = svix-id başlığı · p_ts = svix-timestamp · p_govde_b64 = ham gövde');
+  // Kapı 2 → Olay parse → Olay kaydı (üretici zincir akışın kendi düğümleri)
+  const k2 = await kapiKos(item, env);
+  assert.equal(k2.ok, true);
+  const parse = (await kodKos(dugumKodu('mail-bounce.json', P), { $json: k2 }))[0].json;
+  const o = pgArgumanlar(d, OLAY, 'resend_olay_yaz', { $json: parse });
+  assert.equal(o.adlar.p_svix_id, 'msg_SVIX_1', 'p_svix_id = svix-id (tekrar deneme anahtarı), Resend email_id DEĞİL');
+  assert.equal(o.adlar.p_tip, 'resend.email.delivered');
+  assert.equal(o.adlar.p_email_id, 'eid-EPOSTA-1');
+  assert.deepEqual(JSON.parse(o.adlar.p_payload), JSON.parse(JSON.stringify(parse.olayPayload)));
+  assert.equal(o.adlar.p_severity, 'info');
+  assert.equal(o.adlar.p_olay_zamani, '2026-09-24T01:02:03.456Z');
+  // Tablo sorguları (fonksiyon değil): $N'in anlamı sorgunun kendi yan tümcesinden, değer parse çıktısından
+  const bounce = (await kodKos(dugumKodu('mail-bounce.json', P), { $json: { ok: true, svix_id: 'msg_B', body: { type: 'email.bounced',
+    data: { email_id: 'eid-B', to: ['Lead@Ornek.test'], bounce: { type: 'Permanent', message: '550 5.1.1' } } } } }))[0].json;
+  const $ = (ad) => { assert.equal(ad, P); return { first: () => ({ json: bounce }) }; };
+  const up = d.nodes.find((n) => n.name === 'email_suppressions upsert');
+  assert.match(up.parameters.query, /insert into email_suppressions \(email, reason, metadata\)\s+values \(\$1::text, \$2::text, \$3::jsonb\)/);
+  const upA = pgArgumanlar(d, up.name, null, { $, $json: { event_id: 1, yeni: true } }).dizi;
+  assert.deepEqual([upA[0], upA[1], JSON.parse(upA[2])], ['Lead@Ornek.test', 'hard_bounce', JSON.parse(JSON.stringify(bounce.metadata))]);
+  // işaretleme sorgusu: lower(l.email) = lower($1) · provider_message_id = $2 · error = $3 (yan tümceler yapı testinde kilitli)
+  const isA = pgArgumanlar(d, 'En son mesajı bounced işaretle', null, { $, $json: { id: 'x' } }).dizi;
+  assert.deepEqual([...isA], ['Lead@Ornek.test', 'eid-B', '550 5.1.1'], 'vm bağlamının dizisi: öğeler karşılaştırılır');
+
+  // ── eşleşMEyenler: denetçi yer değişimini GÖRÜR (kırmızı örnekle sınanır; bellekteki kopya, dosya değişmez) ──
+  const kopya = (ad, eski, yeni) => {
+    const c = JSON.parse(JSON.stringify(d)); const n = c.nodes.find((x) => x.name === ad);
+    assert.equal(n.parameters.options.queryReplacement.split(eski).length, 2, `${ad}: '${eski}' bir kez geçmeli`);
+    n.parameters.options.queryReplacement = n.parameters.options.queryReplacement.replace(eski, yeni); return c;
+  };
+  const g1 = pgArgumanlar(kopya(VAULT, '$json.id, $json.ts', '$json.ts, $json.id'), VAULT, 'resend_imza_beklenen', { $json: k1 }).adlar;
+  assert.equal(g1.p_id, MB_TS, 'G1 kopyası: p_id zaman damgası olur → yukarıdaki eşitlik kırılır');
+  const f4 = pgArgumanlar(kopya(OLAY, '[ $json.svixId,', '[ $json.emailId,'), OLAY, 'resend_olay_yaz', { $json: parse }).adlar;
+  assert.equal(f4.p_svix_id, 'eid-EPOSTA-1', 'F4 kopyası: tekrar anahtarı e-posta kimliği olur');
+  const g2 = pgArgumanlar(kopya(OLAY, '$json.olayTipi, $json.emailId', '$json.emailId, $json.olayTipi'), OLAY, 'resend_olay_yaz', { $json: parse }).adlar;
+  assert.equal(g2.p_tip, 'eid-EPOSTA-1', 'G2 kopyası: tip e-posta kimliği olur');
+  assert.throws(() => pgArgumanlar(kopya(OLAY, ', $json.olayZamani ]', ' ]'), OLAY, 'resend_olay_yaz', { $json: parse }), /5 öğe, sorgu \$1\.\.\$6/, 'eksik parametre');
+  // Vault modeli: düğümün doğru sırası başlıktaki imzayı verir, G1 sırası vermez (akış taklidi G1'i bu yoldan kırar)
+  const vm1 = vaultSir(secretBytes);
+  assert.equal(vm1(v.adlar), item.json.headers['svix-signature'].slice(3));
+  assert.notEqual(vm1(g1), item.json.headers['svix-signature'].slice(3));
 });
 
 test('mail-bounce.json: IF — tekrar deneme ikinci kez yazmaz; bastırma YALNIZ bounced/complained (19 olay tipi, eşleşen + eşleşMEyen)', async () => {

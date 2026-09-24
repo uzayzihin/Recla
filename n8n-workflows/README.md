@@ -63,7 +63,7 @@ Geri almanın tek yolu Resend → Webhooks → **Replay**. Yeni `mail-bounce.jso
 
 | # | Adım | Neden bu sırada |
 |---|---|---|
-| 1 | `0077` canlı Supabase'e | akışın üç Postgres düğümü 0077 fonksiyonlarını çağırır; yoksa her olay hata → 500 |
+| 1 | `0077` canlı Supabase'e | akışın dört Postgres düğümünden ikisi (İmza sırrı: Vault · Olay kaydı) 0077 fonksiyonlarını çağırır; yoksa her olay hata → 500 |
 | 2 | imza sırrı Vault'a (`resend_webhook_secret`) ya da host ortamına | sır yoksa kapı kapalı arıza verir (500); bastırma durur |
 | 3 | `mail-bounce.json` import + aktif (eski sürüm pasif) | 1 ve 2 olmadan import, bugün çalışan bastırmayı durdurur |
 | 4 | Replay: webhook'un açıldığı andan 3. adıma kadarki olaylar | eski akışın 200 verip yazmadığı teslim olayları; aynı `svix-id` ikinci satır yazmaz |

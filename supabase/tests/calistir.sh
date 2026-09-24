@@ -13,6 +13,7 @@
 # GEREKSİNİM: yerel PostgreSQL 15+ (NULLS NOT DISTINCT için 15, test 16'da koştu)
 #   Supabase gerekmez — supabase/tests/00_supabase_shim.sql auth/storage
 #   şemalarının asgari hâlini kurar. Shim ÜRETİME GİTMEZ.
+#   node (18+): teslim bekçisi sınamasının akış zinciri (akis_zinciri.mjs) için; yoksa o bölüm KIRMIZI.
 # ============================================================================
 set -uo pipefail
 
@@ -96,8 +97,8 @@ PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/n8n_sql_denetimi.py
 n8n_kod=${PIPESTATUS[0]}
 
 echo
-echo "▸ teslim bekçisi sınaması (0077 + Resend akışlarının SQL'i, gerçek satırlarla, ROLLBACK)"
-PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/teslim_bekcisi_sinama.py" "$DB" | tail -40
+echo "▸ teslim bekçisi sınaması (0077 + Resend akışlarının SQL'i, gerçek satırlarla, ROLLBACK; 35-37 akış zinciri node ister)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/teslim_bekcisi_sinama.py" "$DB" | tail -80
 tb_kod=${PIPESTATUS[0]}
 
 echo
