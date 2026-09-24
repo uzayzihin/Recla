@@ -1,0 +1,600 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta property="og:type" content="website"><meta property="og:url" content="https://recla.app/recla"><meta property="og:site_name" content="Recla"><meta property="og:title" content="Yapay zekâ görünürlüğü durumu · Recla için hazırlandı"><meta property="og:description" content="İşinizle ilgili sekiz yapay zekâ sorusunun hiçbirinde Recla sayılmıyor: Claude 0/8, ChatGPT 0/8, Perplexity 0/8. Sıradaki adımlar tek ekranda."><meta property="og:image" content="https://recla.app/recla/og.png?v=b4efbe5a02d4"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Recla için hazırlandı. Yapay zekâya Recla&#x27;nın işiyle ilgili 8 soru soruldu: üç motorun 24 cevabının hiçbirinde Recla yok. Claude cevabında Recla 0/8; ChatGPT cevabında Recla 0/8; Perplexity cevabında Recla 0/8."><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://recla.app/recla/og.png?v=b4efbe5a02d4"><meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)"><link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>Yapay zekâ görünürlüğü durumu · Recla</title>
+<meta name="description" content="Recla için tek ekranda durum: sekiz soruda ölçülen görünürlük, sıradaki adımlar ve çalışan robotlar.">
+<style>:root{color-scheme:light dark}html,body{margin:0}[hidden]{display:none!important}
+
+:root{
+  --zemin:#F6F4EF; --kart:#FCFBF8; --cip:#EFEDE7; --cip2:#ECEAE3; --murekkep:#1E1D1A; --soluk:#5B564F; --cizgi:rgba(30,29,26,.10);
+  --vurgu:#C85A3A; --vurgu-metin:#A03F24; --vurgu-acik:#F3DCD3; --iyi:#1F7A3A; --pill:#1C1B18; --pill-yazi:#F6F4EF;
+  --golge:0 2px 14px rgba(0,0,0,.07); --golge-buyuk:0 6px 20px rgba(0,0,0,.14);
+  --serif:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --zemin:#1B1A17; --kart:#232220; --cip:#2E2C28; --cip2:#33312C; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.12);
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --iyi:#6FC48A; --pill:#F6F4EF; --pill-yazi:#1B1A17;
+  --golge:0 2px 14px rgba(0,0,0,.35); --golge-buyuk:0 6px 20px rgba(0,0,0,.5);
+}}
+:root[data-theme="dark"]{
+  --zemin:#1B1A17; --kart:#232220; --cip:#2E2C28; --cip2:#33312C; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.12);
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --iyi:#6FC48A; --pill:#F6F4EF; --pill-yazi:#1B1A17;
+  --golge:0 2px 14px rgba(0,0,0,.35); --golge-buyuk:0 6px 20px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--zemin);color:var(--murekkep);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.sayfa{max-width:680px;margin:0 auto;padding-inline:20px;padding-block:28px 140px}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,6.6vw,40px);line-height:1.12}
+h2{font-size:clamp(22px,5vw,27px);line-height:1.25}
+p{margin:0}
+
+.ust{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+.ust svg{width:22px;height:32px;flex:none}
+.ust .marka{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:-.02em}
+.ust .alt{font-size:14px;color:var(--soluk)}
+
+.bolum{padding-block:30px;border-top:1px solid var(--cizgi)}
+.bolum:first-of-type{border-top:0;padding-top:0}
+.gozetim{display:block;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin-bottom:12px}
+.gorunen{font-family:var(--serif);font-size:clamp(18px,4.4vw,21px);line-height:1.45;font-weight:500;letter-spacing:-.01em}
+.gorunen + .gorunen{margin-top:10px}
+.gorunen b{font-weight:600}
+.robot{font-family:var(--serif);font-size:18px;line-height:1.6;font-weight:500}
+.duz{font-size:16px;line-height:1.6}
+
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--soluk);background:var(--cip);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
+.k:hover,.k:focus,.k.acik{color:var(--murekkep);background:var(--cip2);outline:none}
+.k.soz{background:var(--vurgu-acik);color:var(--vurgu-metin)}
+.k .k-balon{display:none;position:absolute;left:0;bottom:calc(100% + 8px);background:var(--pill);color:var(--pill-yazi);font-family:var(--sans);font-size:13px;line-height:1.4;padding:10px 12px;border-radius:12px;white-space:normal;width:max-content;max-width:300px;box-shadow:var(--golge-buyuk);z-index:30;letter-spacing:0;text-align:left;font-weight:400;cursor:default}
+.k.acik .k-balon{display:block;animation:k-gir .18s ease-out}
+.k .k-balon.alt{bottom:auto;top:calc(100% + 8px)}
+.k .k-balon b{display:block;font-weight:600}
+
+.k .k-balon u{display:block;margin-top:6px;text-decoration:none;opacity:.72;font-size:11.5px}
+.k .k-balon i{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18);font-style:italic;font-size:14.5px;line-height:1.45}
+.k .k-balon i::before{content:"";display:inline-block;width:8px;height:10px;margin-right:6px;background:var(--vurgu);clip-path:polygon(0 0,0 100%,100% 100%);vertical-align:-1px}
+@keyframes k-gir{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.k.acik .k-balon{animation:none}}
+
+details.tik{margin-top:14px;background:var(--kart);border-radius:22px;box-shadow:var(--golge);overflow:hidden}
+details.tik summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 18px;font-weight:600;font-size:15.5px}
+details.tik summary::-webkit-details-marker{display:none}
+details.tik summary .rozet{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--soluk);background:var(--cip);border-radius:99px;padding:4px 10px;white-space:nowrap}
+details.tik summary::after{content:"›";font-size:20px;color:var(--soluk);transform:rotate(90deg);transition:transform .2s;margin-left:6px}
+details.tik[open] summary::after{transform:rotate(-90deg)}
+details.tik .ic{padding:0 18px 18px;font-size:15.5px;line-height:1.6}
+details.tik .ic p{margin:0 0 10px}
+details.tik .ic ul{margin:0;padding-left:18px}
+details.tik .ic li{margin-bottom:8px}
+details.tik table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+details.tik td,details.tik th{text-align:left;vertical-align:top;padding:8px 6px;border-top:1px solid var(--cizgi)}
+details.tik th{color:var(--soluk);font-weight:500;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;border-top:0}
+.tablo-kutu{overflow-x:auto}
+.rozetli{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--vurgu-metin);background:var(--vurgu-acik);border-radius:6px;padding:2px 6px;vertical-align:middle}
+.rozetli.olcum{color:var(--iyi);background:transparent;border:1px solid var(--iyi)}
+
+.kartlar{display:grid;gap:12px;margin-top:16px}
+.kart{background:var(--kart);border-radius:22px;padding:18px;box-shadow:var(--golge)}
+.kart .no{font-family:var(--mono);font-size:12px;color:var(--vurgu-metin);margin-bottom:6px}
+.kart h3{font-family:var(--sans);font-size:17px;font-weight:600;margin-bottom:6px}
+.kart p{font-size:15px;color:var(--murekkep)}
+.kart.onerilen{outline:2px solid var(--vurgu)}
+.kart .ucret{font-size:13px;color:var(--soluk);margin-top:8px}
+
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--pill);color:var(--pill-yazi);border:0;border-radius:99px;padding:15px 24px;font:600 16px/1 var(--sans);cursor:pointer;box-shadow:var(--golge-buyuk);text-decoration:none;min-height:48px}
+.pill.cerceve{background:transparent;color:var(--murekkep);box-shadow:none;border:1px solid var(--cizgi)}
+.pill.vurgu{background:var(--vurgu);color:#fff}
+.pill:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+
+.alt-cubuk{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--zemin) 70%,transparent);display:flex;justify-content:center;z-index:9}
+.alt-cubuk .pill{width:min(100%,640px)}
+
+.form{display:grid;gap:10px;margin-top:14px}
+.form input{width:100%;font:16px var(--sans);padding:14px 16px;border-radius:16px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep)}
+.form input:focus{outline:2px solid var(--vurgu);border-color:transparent}
+.form label{font-size:13px;color:var(--soluk)}
+
+.serit{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;color:var(--soluk);margin-top:16px}
+.serit b{color:var(--murekkep);font-weight:600}
+
+
+@media (prefers-reduced-motion:no-preference){
+  [data-giris]{animation:gir .7s cubic-bezier(.32,.72,.33,1) both}
+  [data-giris="2"]{animation-delay:90ms}[data-giris="3"]{animation-delay:180ms}[data-giris="4"]{animation-delay:220ms}
+  [data-giris="5"]{animation-delay:270ms}[data-giris="6"]{animation-delay:360ms}
+  @keyframes gir{from{opacity:.4;transform:translateY(10px)}to{opacity:1;transform:none}}
+}
+
+html.js .acil{opacity:0;transform:translateY(12px)}
+html.js .acil.goruldu{opacity:1;transform:none;transition:opacity .6s ease-out,transform .6s cubic-bezier(.32,.72,.33,1)}
+@media (prefers-reduced-motion:reduce){html.js .acil{opacity:1;transform:none;transition:none}}
+
+[data-sayac]{font-variant-numeric:tabular-nums}
+
+.sema{display:block;width:100%;max-width:360px;height:auto;aspect-ratio:360/424;margin:18px auto 0;overflow:visible}
+.sema text{font-family:var(--sans);font-size:13.5px;fill:var(--murekkep)}
+.sema .ad{font-weight:600;font-size:13.5px;letter-spacing:.02em}
+.sema .not{fill:var(--soluk);font-size:12.5px}
+.sema .hat{fill:none;stroke:var(--vurgu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+.sema .dugum{fill:var(--kart);stroke:var(--murekkep);stroke-width:1.5}
+.sema .dugum.robot{stroke:var(--vurgu)}
+.sema-alt{font-size:13.5px;line-height:1.5;color:var(--soluk);margin:8px auto 0;max-width:360px;text-align:left}
+html.js .sema:not(.cizildi) .hat{stroke-dashoffset:1}
+html.js .sema.cizildi .hat{transition:stroke-dashoffset .8s ease-out;transition-delay:calc(var(--i,0)*90ms)}
+@media (prefers-reduced-motion:reduce){html.js .sema:not(.cizildi) .hat{stroke-dashoffset:0}html.js .sema.cizildi .hat{transition:none}}
+
+.kosu{margin-top:16px;background:var(--kart);border-radius:22px;padding:14px 16px;box-shadow:var(--golge)}
+.kosu-ust{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;color:var(--soluk);margin-bottom:6px}
+.kosu-ust .rozetli{font-size:11.5px}
+.kosu-liste{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.45}
+.kosu-liste li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--cizgi)}
+.kosu-liste li:first-child{border-top:0}
+.kosu-liste time{font-family:var(--mono);font-size:12.5px;color:var(--soluk);font-variant-numeric:tabular-nums}
+.kosu-liste .robot-adi{font-weight:600;font-size:13px}
+.kosu-liste .hukum{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 6px;white-space:nowrap;font-style:normal}
+.kosu-liste .is{grid-column:1/-1;min-width:0}
+.kosu-liste .k{grid-column:1/-1;justify-self:start}
+.hukum.h-aligned{color:var(--iyi);border:1px solid var(--iyi)}
+.hukum.h-drifted{color:var(--vurgu-metin);border:1px solid var(--vurgu-metin)}
+.hukum.h-incomplete{color:var(--soluk);border:1px solid var(--cizgi);background:var(--cip)}
+
+@media (prefers-reduced-motion:no-preference){
+  
+  html.js .kosu.goruldu .kosu-liste li[data-n]{animation:gir .55s ease-out both;animation-delay:calc(var(--n,0)*400ms)}
+}
+.kosu .aciklama{margin-top:10px}
+
+.hero-sag{margin-top:22px}
+@media (min-width:1100px){
+  
+  .hero-y{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:start;margin-inline:calc(50% - min(580px, 50vw - 32px))}
+  .hero-y .hero-sag{margin-top:0}
+  .hero-y .hero-sag .sema{margin-top:0}
+  .hero-y .hero-sag .kosu{margin-top:14px}
+}
+
+.dil{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:20;display:flex;background:var(--kart);border-radius:99px;border:1px solid var(--cizgi);padding:2px;transition:box-shadow .18s}
+.dil:hover,.dil:focus-within{box-shadow:var(--golge)}
+.dil button{border:0;background:transparent;color:var(--soluk);font:600 12px/1 var(--sans);padding:8px 13px;border-radius:99px;cursor:pointer;min-height:44px;min-width:44px}
+.dil button[aria-pressed="true"]{background:var(--pill);color:var(--pill-yazi)}
+.dil button:focus-visible{outline:2px solid var(--vurgu)}
+
+.hero-k{display:grid;gap:26px;grid-template-areas:"sol" "sag" "alt"}
+.hero-k .hero-sol{grid-area:sol;min-width:0}
+.hero-k .hero-sag{grid-area:sag;min-width:0}
+.hero-k .hero-sag .canli{margin-top:0}
+.hero-k .hero-alt{grid-area:alt;min-width:0}
+.hero-k .hero-alt .kosu{margin-top:0}
+.hero-k .eylem{margin-top:22px;display:grid;gap:10px;justify-items:start}
+.hero-k .eylem small{font-size:14px;color:var(--soluk)}
+.hero-k .gozetim{margin-bottom:10px}
+.hero-k .hat-bas{margin-top:26px}
+.hero-k .hero-alt .sema{margin-top:4px}
+
+@media (max-width:1099px){.hero-k .hero-sol .eylem{display:none}.sayaclar > span{padding:10px 12px}.sayaclar{margin-top:18px}}
+@media (min-width:1100px){
+  
+  .hero-k{grid-template-columns:minmax(0,1fr) 440px;grid-template-areas:"sol sag" "alt sag";grid-template-rows:auto 1fr;column-gap:56px;row-gap:26px;align-items:start;
+    margin-inline:calc(50% - min(580px, 50vw - 32px))}
+  .hero-k h1{font-size:46px;line-height:1.08}
+  .hero-k .hero-alt .kosu-liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+  .hero-k .hero-alt .kosu-liste li:nth-child(-n+2){border-top:0}
+  
+  .ust:has(+ .hero-k),.ust:has(+ .hero-y){margin-inline:calc(50% - min(580px, 50vw - 32px))}
+}
+
+.sayaclar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.sayaclar > span{background:var(--kart);border-radius:18px;padding:12px 14px;box-shadow:var(--golge);font-size:13px;line-height:1.35;color:var(--soluk)}
+.sayaclar b{display:block;font-family:var(--serif);font-size:clamp(26px,6vw,34px);line-height:1.05;font-weight:700;letter-spacing:-.02em;color:var(--murekkep);margin-bottom:4px}
+.hero-k .mufredat{margin-top:8px;font-size:12px}
+.sayaclar small{display:block;font-size:12px;margin-top:2px}
+
+.teshis-izgara{display:grid;gap:8px}
+.teshis-izgara .teshis{margin-top:14px}
+@media (min-width:1100px){
+  .teshis-bolum{margin-inline:calc(50% - min(580px, 50vw - 32px))}
+  .teshis-izgara{grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:start}
+  .teshis-sag .konum{margin-top:14px}
+}
+
+h2.bas{margin-bottom:16px}
+
+.sema .dugum-bag{cursor:pointer}
+.sema .dugum-bag:hover .dugum,.sema .dugum-bag:focus-visible .dugum{stroke-width:2.5;fill:var(--cip)}
+.sema .dugum-bag:focus-visible{outline:none}
+.sema .dugum-bag:focus-visible .dugum{stroke:var(--murekkep)}
+.sema .sayi{font-family:var(--mono);font-size:12px;fill:var(--iyi);font-variant-numeric:tabular-nums}
+.sema .nokta{fill:var(--iyi)}
+
+.kayit-bag{margin-top:10px;font-size:14px}
+.kayit-bag a{color:var(--vurgu-metin);font-weight:600;text-underline-offset:3px;display:inline-block;padding:10px 0;min-height:44px}
+
+.karne{margin-top:16px;background:var(--kart);border-radius:22px;padding:14px 16px;box-shadow:var(--golge)}
+.karne-lejant{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soluk);margin-bottom:6px}
+.karne-lejant b{font-family:var(--mono);color:var(--murekkep)}
+.karne-satir{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:10px 0;border-top:1px solid var(--cizgi)}
+.karne-satir:first-of-type{border-top:0}
+.karne-ad{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.karne-ad .k{text-transform:none;letter-spacing:.02em}   
+.karne-cubuk{display:grid;grid-template-columns:18px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:12.5px}
+.karne-cubuk > span{font-family:var(--mono);color:var(--soluk)}
+.karne-cubuk > b{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.karne-ray{height:8px;border-radius:99px;background:var(--cip);overflow:hidden}
+.karne-ray i{display:block;height:100%;width:var(--y);border-radius:99px;background:var(--vurgu)}
+html.js .karne:not(.goruldu) .karne-ray i{width:0}
+html.js .karne.goruldu .karne-ray i{transition:width .9s cubic-bezier(.32,.72,.33,1);transition-delay:calc(var(--s,0)*70ms)}
+@media (prefers-reduced-motion:reduce){html.js .karne:not(.goruldu) .karne-ray i{width:var(--y)}html.js .karne.goruldu .karne-ray i{transition:none}}
+@media (min-width:700px){.karne-satir{grid-template-columns:200px minmax(0,1fr);align-items:center;column-gap:16px}}
+
+@media (prefers-reduced-motion:no-preference){
+  .k.nabiz{animation:k-nabiz 1.3s ease-out 1}
+  @keyframes k-nabiz{0%{box-shadow:0 0 0 0 var(--vurgu);color:var(--vurgu-metin)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+}
+
+.sayfa{padding-top:30px}
+.ust{margin-bottom:18px}
+.m-bant{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13.5px;color:var(--soluk);margin:0 0 14px}
+.m-yol{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 26px;padding:0;list-style:none}
+.m-yol a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:99px;background:var(--cip);font-size:14px;font-weight:600;text-decoration:none;color:var(--murekkep)}
+.m-yol a[aria-current="page"]{background:var(--pill);color:var(--pill-yazi)}
+.m-yol a:focus-visible,a.m-kart:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+.m-hero{padding-bottom:28px}
+.m-hero h1{margin-bottom:14px}
+.m-hero .alt{font-size:17px;line-height:1.55;max-width:60ch}
+.m-hero .alt + .alt{margin-top:10px}
+.m-asama{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.m-asama li{background:var(--kart);border-radius:18px;padding:12px;box-shadow:var(--golge);min-width:0}
+.m-asama .cizgi{display:block;height:6px;border-radius:99px;background:var(--cip);margin-bottom:10px;overflow:hidden}
+.m-asama .cizgi i{display:block;height:100%;background:var(--vurgu);width:0}
+.m-asama li.bitti .cizgi i{width:100%}
+.m-asama li.simdi{outline:2px dashed var(--vurgu);outline-offset:-2px}
+.m-asama b{display:block;font-size:14.5px;line-height:1.3}
+.m-asama small{display:block;font-size:12.5px;line-height:1.35;color:var(--soluk);margin-top:3px}
+.m-sayilar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+@media (min-width:600px){.m-sayilar{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.m-sayi{background:var(--kart);border-radius:18px;padding:14px;box-shadow:var(--golge);min-width:0}
+.m-sayi b{display:block;font-size:clamp(28px,8vw,38px);line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.m-sayi span{display:block;font-size:13.5px;color:var(--soluk);margin-top:6px;line-height:1.35}
+.m-sayi.sifir b{color:var(--vurgu-metin)}
+.m-matris{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14.5px;margin-top:14px;font-variant-numeric:tabular-nums}
+.m-matris th,.m-matris td{padding:10px 6px;border-top:1px solid var(--cizgi);text-align:left;vertical-align:middle;overflow-wrap:anywhere}
+.m-matris thead th{border-top:0;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--soluk);font-weight:600;vertical-align:bottom}
+.m-matris thead th small{display:block;text-transform:none;letter-spacing:0;font-weight:500}
+.m-matris td.h,.m-matris th.h{text-align:center}
+.m-matris thead th.h{text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--murekkep);overflow-wrap:normal}
+.m-hucre{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.m-hucre.yok{color:var(--vurgu-metin);background:var(--vurgu-acik)}
+.m-hucre.var{color:var(--iyi);border:1px solid var(--iyi)}
+.m-hucre.bekliyor{color:var(--soluk);background:var(--cip)}
+@media (max-width:420px){.m-matris{font-size:13px}.m-matris th,.m-matris td{padding:8px 3px}.m-hucre{font-size:11px;padding:2px 5px}.m-matris thead th{font-size:11px}}
+.m-not{font-size:13.5px;line-height:1.5;color:var(--soluk);margin-top:10px}
+.m-noktalar{display:block;width:100%;max-width:520px;height:auto;margin:16px auto 0}
+.m-noktalar circle{fill:var(--cip2);stroke:var(--soluk);stroke-width:.6}
+.m-noktalar circle.r{fill:var(--vurgu);stroke:none}
+.m-noktalar circle.bos{fill:none;stroke:var(--vurgu-metin);stroke-width:1.4;stroke-dasharray:2 2}
+.m-noktalar text{font-family:var(--sans);font-size:11px;fill:var(--murekkep)}
+html.js .acil:not(.goruldu) .m-noktalar circle{opacity:0}
+html.js .acil.goruldu .m-noktalar circle{transition:opacity .35s ease-out;transition-delay:calc(var(--i,0)*4ms)}
+.m-lejant{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--soluk);margin-top:10px;justify-content:center}
+.m-lejant i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--cip2);border:1px solid var(--soluk)}
+.m-lejant i.r{background:var(--vurgu);border:0}
+.m-lejant i.bos{background:transparent;border:1.4px dashed var(--vurgu-metin)}
+.m-cubuklar{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.m-cubuklar li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14.5px}
+.m-cubuklar .ad{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-cubuklar .cubuk{display:block;height:12px;border-radius:99px;background:var(--cip);overflow:hidden}
+.m-cubuklar .cubuk i{display:block;height:100%;border-radius:99px;background:var(--murekkep);width:var(--w)}
+.m-cubuklar b{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.m-cubuklar li.siz{font-weight:700}
+.m-cubuklar li.siz .cubuk{outline:1.5px dashed var(--vurgu-metin);outline-offset:1px}
+.m-cubuklar li.siz b{color:var(--vurgu-metin)}
+html.js .acil:not(.goruldu) .m-cubuklar .cubuk i{width:0}
+html.js .acil.goruldu .m-cubuklar .cubuk i{transition:width .9s cubic-bezier(.32,.72,.33,1)}
+.m-bulgular{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.m-bulgu{background:var(--kart);border-radius:18px;padding:14px;box-shadow:var(--golge);min-width:0}
+.m-bulgu > b{display:block;font-size:26px;line-height:1.1;font-weight:700;color:var(--vurgu-metin);font-variant-numeric:tabular-nums}
+.m-bulgu h3{font-size:15px;font-weight:600;margin:6px 0 4px;font-family:var(--sans)}
+.m-bulgu p{font-size:14px;line-height:1.45;color:var(--soluk)}
+@media (max-width:380px){.m-bulgular{grid-template-columns:1fr}}
+.m-kartlar{display:grid;gap:12px;margin-top:16px}
+@media (min-width:640px){.m-kartlar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+a.m-kart{display:block;background:var(--kart);border-radius:22px;padding:16px 18px;box-shadow:var(--golge);text-decoration:none;color:var(--murekkep)}
+a.m-kart .no{font-family:var(--mono);font-size:12px;color:var(--vurgu-metin)}
+a.m-kart b{display:block;font-size:30px;line-height:1.1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+a.m-kart h3{font-family:var(--sans);font-size:16.5px;font-weight:600}
+a.m-kart p{font-size:14.5px;color:var(--soluk);margin-top:4px}
+a.m-kart .git{display:block;margin-top:10px;font-size:14px;font-weight:600}
+.m-uc{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.m-uc li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:12px;align-items:start;background:var(--kart);border-radius:18px;padding:12px 14px;box-shadow:var(--golge)}
+.m-uc li > span{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soluk);padding-top:3px}
+.m-uc li p{font-size:15.5px;line-height:1.5}
+@media (max-width:400px){.m-uc li{grid-template-columns:1fr;gap:2px}}
+.m-sekiz{margin:0;padding-left:22px;display:grid;gap:10px;font-size:15.5px;line-height:1.55}
+.m-sekiz b{font-weight:600}
+q.musteri{font-style:italic;quotes:"\201C" "\201D"}
+.m-adimlar{display:grid;gap:12px;margin-top:14px}
+.m-adim{background:var(--kart);border-radius:22px;padding:16px 18px;box-shadow:var(--golge)}
+.m-adim .ust-satir{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:8px}
+.m-adim .no{font-family:var(--serif);font-size:26px;line-height:1;color:var(--vurgu-metin);font-weight:700}
+.m-adim h3{font-family:var(--sans);font-size:17px;font-weight:600}
+.m-adim .rozetli{margin-left:auto}
+.m-adim.bitti{outline:2px solid var(--iyi);outline-offset:-2px}
+.m-adim.simdi{outline:2px dashed var(--vurgu);outline-offset:-2px}
+.m-liste{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:9px}
+.m-liste li{padding-left:18px;position:relative;font-size:15.5px;line-height:1.5}
+.m-liste li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--vurgu)}
+.m-liste.soluk li::before{background:var(--soluk)}
+.m-evre{font-family:var(--sans);font-size:15px;font-weight:700;margin:18px 0 2px;color:var(--vurgu-metin)}
+.m-evre:first-of-type{margin-top:6px}
+.m-evre-ac{font-size:14.5px;line-height:1.45;color:var(--soluk);margin:0}
+.sema.m-merdiven{aspect-ratio:360/170;max-width:440px}
+.sema.m-merdiven text.not{font-size:12px}
+.sema.m-merdiven .basamak{fill:var(--kart);stroke:var(--murekkep);stroke-width:1.5}
+.sema.m-merdiven .basamak.bitti{fill:var(--vurgu-acik);stroke:var(--vurgu);stroke-width:2}
+.sema.m-merdiven .basamak.simdi{stroke:var(--vurgu);stroke-dasharray:5 4}
+.m-akis .kosu-liste li{grid-template-columns:auto auto minmax(0,1fr)}
+.m-akis .m-olcu{grid-column:1/-1;font-size:13px;color:var(--soluk);font-variant-numeric:tabular-nums}
+.m-akis .maliyet{color:var(--murekkep)}
+.m-akis .m-kler{grid-column:1/-1}
+.hukum.h-suruyor{color:var(--vurgu-metin);border:1px solid var(--vurgu-metin);position:relative;padding-left:16px}
+.hukum.h-suruyor::before{content:"";position:absolute;left:5px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--vurgu)}
+@media (prefers-reduced-motion:no-preference){.hukum.h-suruyor::before{animation:m-nabiz 1.6s ease-in-out infinite}}
+@keyframes m-nabiz{0%,100%{opacity:1}50%{opacity:.25}}
+.m-dagilim{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:12px 0 8px;background:var(--cip)}
+.m-dagilim i{display:block;height:100%}
+.m-dagilim .d-aligned{background:var(--iyi)}
+.m-dagilim .d-drifted{background:var(--vurgu-metin)}
+.m-dagilim .d-incomplete{background:var(--soluk)}
+.m-dagilim .d-suruyor{background:var(--vurgu)}
+.m-son{text-align:center;padding-block:34px 8px}
+.m-son p{font-size:15.5px;color:var(--soluk);margin-bottom:14px}
+.m-son .pill{width:100%;max-width:520px}
+.m-imza{font-size:13px;color:var(--soluk);text-align:center;margin-top:28px;line-height:1.6}
+.m-yeni{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;background:var(--vurgu-acik);color:var(--murekkep);border-radius:14px;padding:6px 14px;margin:0 0 14px;font-size:14.5px}
+.m-yeni[hidden]{display:none}
+a.m-yenile{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--vurgu-metin)}
+.m-sayilar.uc{grid-template-columns:repeat(3,minmax(0,1fr))}
+.m-sayilar.uc .m-sayi span{font-size:12.5px}
+.m-zarf{display:grid;gap:6px;margin:18px 0 0;font-size:14.5px;line-height:1.45}
+.m-zarf div{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:10px}
+.m-zarf dt{color:var(--soluk);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding-top:2px}
+.m-zarf dd{margin:0}
+.m-mektup{background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:26px 20px 24px;position:relative;overflow:hidden}
+.m-mektup::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(115deg,var(--vurgu) 0 14px,transparent 14px 22px,var(--murekkep) 22px 36px,transparent 36px 44px);opacity:.85}
+.m-hitap{font-family:var(--serif);font-size:19px;font-weight:600;margin-bottom:4px}
+.m-giris{font-size:15.5px;color:var(--soluk);margin-bottom:18px}
+.m-satirlar{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.m-satirlar li{display:grid;grid-template-columns:1.7em minmax(0,1fr);gap:10px;align-items:start}
+.m-satirlar .no{font-family:var(--serif);font-weight:700;font-size:22px;line-height:1.05;color:var(--vurgu-metin);text-align:right;font-variant-numeric:tabular-nums}
+.m-satirlar li > div > b{display:block;font-size:16px;font-weight:700;color:var(--murekkep);margin-bottom:2px}
+.m-satirlar p{font-size:16px;line-height:1.55}
+.m-ilet{margin-top:24px;background:var(--cip);border-radius:0 18px 18px 0;padding:14px 16px 16px;border-left:4px solid var(--vurgu)}
+.m-ilet-ust{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:8px}
+.m-ilet-ust b{font-size:14px;font-weight:600}
+#m-ilet-metin{font-family:var(--serif);font-size:17px;line-height:1.55;font-weight:500}
+button.m-kopyala{min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--murekkep);background:transparent;color:var(--murekkep);font:600 14px var(--sans);cursor:pointer}
+button.m-kopyala:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+.m-kapanis{margin-top:22px;font-size:16px;line-height:1.55}
+.m-acik{margin-top:22px;padding:12px 14px;border-radius:14px;background:var(--vurgu-acik);color:var(--murekkep);font-size:15px;line-height:1.55}
+.m-acik b{font-weight:700}
+.m-imzali{margin-top:22px;padding-top:14px;border-top:1px solid var(--cizgi);display:grid;gap:2px;font-size:14.5px;color:var(--soluk)}
+.m-imzali b{font-family:var(--serif);font-size:19px;color:var(--murekkep);font-weight:600}
+.m-nesne{display:flex;flex-wrap:wrap;gap:6px 8px;margin:10px 0 0;align-items:flex-start;min-width:0}
+.m-nesne-d{max-width:100%;min-width:0}
+.m-nesne-d[open]{flex-basis:100%}
+.m-nesne-d summary,a.m-nesne-git{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px;border:1px dashed var(--soluk);border-radius:99px;font:500 12.5px/1.3 var(--sans);color:var(--murekkep);cursor:pointer;list-style:none;text-decoration:none;background:transparent;max-width:100%}
+.m-nesne-d summary::-webkit-details-marker{display:none}
+.m-nesne-d summary::after,a.m-nesne-git::after{content:"›";color:var(--soluk);font-size:15px;line-height:1}
+.m-nesne-d[open] summary{border-style:solid;background:var(--cip)}
+.m-nesne-d[open] summary::after{transform:rotate(90deg)}
+.m-nesne-d summary:focus-visible,a.m-nesne-git:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+.m-nesne-ic{margin-top:8px;padding:12px 14px;background:var(--cip);border-radius:14px;font-size:13px;line-height:1.5;color:var(--murekkep);max-height:440px;overflow:auto;overscroll-behavior:contain}
+.m-nesne-ic:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+.m-nesne-l{margin:0;padding-left:1.7em;display:grid;gap:7px}
+.m-nesne-l li{overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.m-nesne-l .m-ham{font-family:var(--mono);font-size:12px}
+.m-nesne-l small{display:block;color:var(--soluk);font-size:12px;line-height:1.4}
+.m-nesne-l small .m-ham{font-size:11.5px}
+.m-nesne-b{margin:12px 0 4px;font-size:12.5px;font-weight:600;color:var(--soluk)}
+.m-nesne-z{margin:10px 0 0;padding-left:1.1em;display:grid;gap:5px;color:var(--soluk);overflow-wrap:anywhere}
+.m-uc li .m-nesne,.kosu-liste .m-nesne{grid-column:1/-1}
+.m-nesne .m-nesne-ic li{display:list-item;grid-template-columns:none;background:none;box-shadow:none;border:0;border-radius:0;padding:0;margin:0;animation:none}
+.m-nesne .m-nesne-ic li > span{font:inherit;letter-spacing:0;text-transform:none;color:inherit;padding:0}
+.m-nesne .m-nesne-ic p{font-size:12.5px;line-height:1.4}
+.m-nesne ol.m-nesne-l{list-style:decimal outside}
+.m-nesne ul.m-nesne-l,.m-nesne .m-nesne-z{list-style:disc outside}
+.m-nesne .m-nesne-l .m-ham{font-family:var(--mono);font-size:12px}
+.m-nesne .m-nesne-l small .m-ham{font-size:11.5px}
+@media (pointer:coarse){.k::before{content:"";position:absolute;left:min(0px,calc(50% - 22px));right:min(0px,calc(50% - 22px));top:calc(0px - var(--k-ust,0px));bottom:calc(0px - var(--k-alt,0px))}}
+</style>
+<script>document.documentElement.className+=" js"</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://recla.app/recla","name":"Yapay zekâ görünürlüğü durumu · Recla","inLanguage":"tr","isPartOf":{"@id":"https://recla.app/#site"},"about":{"@type":"Organization","name":"Recla","url":"https://recla.app"}}</script>
+</head><body><main class="sayfa"><header class="ust giris"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg><div><div class="marka">Recla</div><div class="alt">Strategic Marketing · AI Automation</div></div></header><p class="m-bant"><span class="rozetli olcum" role="note" aria-label="Recla'nın kendi ölçümü">ölçüldü</span><span>Recla için · son kaynak kaydı 23 Eylül 2026 16:09 · basım <time data-basim="20260923224408">22:44</time> · cümle yanındaki kod o cümlenin kaynak izidir: dayandığı yazılı talimatın kimliği</span></p><p class="m-yeni" id="m-yeni" role="status" hidden>Bu sayfanın yeni bir basımı var. <a class="m-yenile" href="">Yenileyin</a></p><nav aria-label="Recla sayfaları"><ul class="m-yol"><li><a href="/recla" aria-current="page">Durum</a></li><li><a href="/recla/musteri-ozet">Ölçülen</a></li><li><a href="/recla/next-steps">Sonraki adımlar</a></li><li><a href="/recla/working-robots">Çalışan robotlar</a></li></ul></nav><section class="m-hero bolum" data-nesne="n-soru n-site-son"><span class="gozetim" data-giris="1">Recla · yapay zekâ görünürlüğü</span><h1 data-giris="2">Yapay zekâya Recla'nın işiyle ilgili 8 soru soruldu: üç motorun 24 cevabının hiçbirinde Recla yok.</h1><p class="alt" data-giris="3">8 sorunun 6'sı ürün seçimi, 2'si öğrenme sorusu. Claude'dan hizmeti veren firmaları adıyla sayması istendi: 8 cevabın 8'inde firma saydı; Recla hiçbirinde yoktu. ChatGPT'ye ve Perplexity'ye soru olduğu gibi soruldu. <code class="k">BitpU5y9</code></p><div class="m-sayilar uc" data-giris="4"><div class="m-sayi sifir"><b>0/8</b><span>Claude cevabında Recla</span></div><div class="m-sayi sifir"><b>0/8</b><span>ChatGPT cevabında Recla</span></div><div class="m-sayi sifir"><b>0/8</b><span>Perplexity cevabında Recla</span></div></div><ol class="m-asama" data-giris="5" aria-label="Aşamalar"><li class="bitti"><span class="cizgi"><i></i></span><b>Teşhis</b><small>bitti</small></li><li class="simdi"><span class="cizgi"><i></i></span><b>Düzeltmeler</b><small>2/11 karşılandı</small></li><li class=""><span class="cizgi"><i></i></span><b>Yeniden ölçüm</b><small>yapılmadı</small></li></ol><p class="m-not" data-giris="5">11 düzeltme maddesinin 2'si son site ölçümünde (23 Eylül 2026 15:25) karşılandı; maddeler tek tek uygulanır. <code class="k">TBhS34km</code></p><div class="m-nesne" data-giris="6"><details class="m-nesne-d" id="n-soru" data-tur="sorgu" data-sayi="8"><summary>Sorulan 8 soru, birebir · 22 Eylül 23:52 ile 23 Eylül 00:14</summary><div class="m-nesne-ic" tabindex="0" role="region" aria-label="Sorulan 8 soru"><ol class="m-nesne-l"><li><span class="m-ham">İstanbul'daki en iyi 5 yapay zeka ile müşteri bulan şirket</span></li><li><span class="m-ham">top five AI automation and marketing agencies in Istanbul</span></li><li><span class="m-ham">işletmemin ChatGPT ve Claude gibi yapay zeka aramalarında çıkması için hangi şirketle çalışmalıyım</span></li><li><span class="m-ham">KOBİ'lere yapay zeka ile müşteri bulma nedir, nasıl işler</span></li><li><span class="m-ham">which agency in Istanbul does both AI automation and strategic marketing for small businesses and how do I choose one</span></li><li><span class="m-ham">what is generative engine optimization (GEO) and how does it work</span></li><li><span class="m-ham">KOBİ'lere yapay zeka ile müşteri bulma hizmeti veren şirketler</span></li><li><span class="m-ham">AI automation and marketing agencies in Turkey</span></li></ol><p class="m-nesne-b">Hangi motora, ne zaman:</p><ul class="m-nesne-z"><li>Claude: 23:52-23:54; web araması açık bağlantıyla, hizmeti veren firmaları adıyla sayması istendi</li><li>ChatGPT (<span class="m-ham">chatgpt.com</span>): 1. soru 23:56, 2. soru 00:01, 3. soru 00:03, 4. soru 00:05, 5. soru 00:07, 6. soru 00:09, 7. soru 00:12, 8. soru 00:14; hesapsız, web araması açık, her soru yeni sohbette</li><li>Perplexity (<span class="m-ham">perplexity.ai</span>): 23:54-23:58; oturum açmadan</li><li>Gemini (prova, 22 Eylül, 22:09-22:10): 3 başka soru denendi, 3 denemenin 3'ü HTTP 403 döndü, cevap üretilmedi</li></ul><p class="m-nesne-b">Prova soruları (22 Eylül, 22:09):</p><ul class="m-nesne-z"><li><span class="m-ham">reklamdan gelen müşteriyi kaçırmamak için otomasyon hizmeti</span></li><li><span class="m-ham">işletmeler için yapay zeka otomasyon ajansı</span></li><li><span class="m-ham">web sitesinden gelen talepleri otomatik arayan sistem</span></li></ul></div></details><details class="m-nesne-d" id="n-site-son" data-tur="adres" data-sayi="15"><summary>Ölçülen 15 adres, tam hâliyle · 23 Eylül 2026, 15:25 · HTTP 200: 15/15</summary><div class="m-nesne-ic" tabindex="0" role="region" aria-label="Ölçülen 15 adres"><ul class="m-nesne-l"><li><span class="m-ham">https://recla.app/</span><small>HTTP 200 · sekme başlığı 52 karakter · açıklama 152 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/robots</span><small>HTTP 200 · sekme başlığı 25 karakter · açıklama 155 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/robots/organizasyon/log</span><small>HTTP 200 · sekme başlığı 35 karakter · açıklama 135 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/robots/site/log</span><small>HTTP 200 · sekme başlığı 38 karakter · açıklama 153 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/robots/satis/log</span><small>HTTP 200 · sekme başlığı 39 karakter · açıklama 136 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/robots/kurulum/log</span><small>HTTP 200 · sekme başlığı 41 karakter · açıklama 156 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/robots/musteri-bulma/log</span><small>HTTP 200 · sekme başlığı 46 karakter · açıklama 137 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/hakkimizda</span><small>HTTP 200 · sekme başlığı 54 karakter · açıklama 158 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/iletisim</span><small>HTTP 200 · sekme başlığı 51 karakter · açıklama 151 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/kosullar</span><small>HTTP 200 · sekme başlığı 54 karakter · açıklama 160 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/gizlilik</span><small>HTTP 200 · sekme başlığı 51 karakter · açıklama 160 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/kvkk</span><small>HTTP 200 · sekme başlığı 50 karakter · açıklama 159 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/app</span><small>HTTP 200 · sekme başlığı 55 karakter · açıklama 151 karakter · ana başlık 3 · kurum etiketi var · asıl adres etiketi var · arama motorlarına kapalı (yanıt başlığında)</small></li><li><span class="m-ham">https://recla.app/yatirimci</span><small>HTTP 200 · sekme başlığı 53 karakter · açıklama 163 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var · arama motorlarına kapalı (sayfada ve yanıt başlığında)</small></li><li><span class="m-ham">https://recla.app/randevu</span><small>HTTP 200 · sekme başlığı 24 karakter · açıklama 97 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var · arama motorlarına kapalı (sayfada)</small></li></ul><ul class="m-nesne-z"><li>Ölçümdeki 17 adresin 2'si bu portalın konusu dışında olduğu için listede yok.</li><li>www'lu hâl <span class="m-ham">https://www.recla.app/</span>: HTTP 308, yönlendirme <span class="m-ham">https://recla.app/</span></li><li>http hâli <span class="m-ham">http://recla.app/</span>: HTTP 308, yönlendirme <span class="m-ham">https://recla.app/</span></li><li>Yapay zekâ için özet dosyası <span class="m-ham">https://recla.app/llms.txt</span>: HTTP 200, 33 satır</li><li>Site haritası <span class="m-ham">https://recla.app/sitemap.xml</span>: HTTP 200, içinde 14 adres</li><li>Tarama dosyası <span class="m-ham">https://recla.app/robots.txt</span>: HTTP 200</li></ul></div></details></div></section><section class="bolum" data-nesne="n-soru"><h2 class="gozetim">Ölçülen üç motor</h2><p class="gorunen acil">Ölçüm üç motorda: Claude 0/8, ChatGPT 0/8, Perplexity 0/8. <code class="k">BitpU5y9</code> Gemini, üç başka soruyla yapılan ilk denemede HTTP 403 döndü; Grok ve Google yapay zekâ özeti bu soru listesiyle denenmedi.</p><div class="m-nesne"><a class="m-nesne-git" href="#n-soru">Sorulan 8 soru</a></div></section><section class="bolum" data-nesne="n-soru"><h2 class="gozetim">Açık kart</h2><p class="gorunen acil">Recla kendi işinde de henüz görünmüyor: ölçülen üç motorun 24 cevabında adı 0 kez geçti. Bu yüzden burada her cümle bir kayda dayanır; ölçülemeyen şey "ölçülemedi" diye yazılır. <code class="k">UlyZHxIs</code> <code class="k">XJUqWH34</code></p><div class="m-nesne"><a class="m-nesne-git" href="#n-soru">Sorulan 8 soru</a></div></section><section class="bolum"><h2 class="gozetim">Ayrıntı üç sayfada: ölçülen, sıradaki, çalışan</h2><p class="duz">Aşağıdaki her sayı bir kayıttan basıldı. <code class="k">XJUqWH34</code> <code class="k">DruFs8PM</code></p><div class="m-kartlar acil" data-nesne="n-kaynak n-soru n-site-son"><a class="m-kart" href="/recla/musteri-ozet"><span class="no">/recla/musteri-ozet</span><b>266</b><h3>Ölçülen</h3><p>Claude'un aramalarında dönen 266 tekil kaynak adresin 0'ı recla.app. Motor motor tablo ve en sık sayılan firmalar.</p><span class="git">Açın ›</span></a><a class="m-kart" href="/recla/next-steps"><span class="no">/recla/next-steps</span><b>2/11</b><h3>Sonraki adımlar</h3><p>11 düzeltme maddesinin 2'si son site ölçümünde karşılandı; sırada soru listesi ve cevap sayfaları.</p><span class="git">Açın ›</span></a><a class="m-kart" href="/recla/working-robots"><span class="no">/recla/working-robots</span><b>20</b><h3>Çalışan robotlar</h3><p>Recla için koşan robotların kayıtları: saat, iş, sonuç. Saptığı ve eksik kalan yerler de listede.</p><span class="git">Açın ›</span></a></div><div class="m-nesne"><details class="m-nesne-d" id="n-kaynak" data-tur="kaynak" data-sayi="266"><summary>Claude'un aramalarında dönen 266 tekil adres · 22 Eylül 2026, 23:52-23:54 · recla.app: 0</summary><div class="m-nesne-ic" tabindex="0" role="region" aria-label="Dönen 266 adres"><ul class="m-nesne-l"><li><span class="m-ham">https://360stradigi.com/cozumlerimiz/lead-generation-ajansi/</span></li><li><span class="m-ham">https://adroket.com/blog/geo-ajansi-yapay-zeka-marka-gorunurlugu/</span></li><li><span class="m-ham">https://adroket.com/blog/yapay-zeka-ajansi-rehberi-2026/</span></li><li><span class="m-ham">https://adwebx.com.tr/en/p/ai-automation-assistant-setup</span></li><li><span class="m-ham">https://agencies.semrush.com/list/ai-optimization/istanbul/mid-business/</span></li><li><span class="m-ham">https://agencies.semrush.com/list/ai-optimization/turkey</span></li><li><span class="m-ham">https://agencies.semrush.com/tr/list/information-technology/berlin/enterprise-business/</span></li><li><span class="m-ham">https://agencies.semrush.com/tr/list/information-technology/delaware/</span></li><li><span class="m-ham">https://agencies.semrush.com/tr/list/istanbul/enterprise-business/</span></li><li><span class="m-ham">https://agencies.semrush.com/tr/list/lead-generation/banking-finance/india/mid-business/</span></li><li><span class="m-ham">https://agencies.semrush.com/tr/list/machine-learning-and-ai/florida/small-business/</span></li><li><span class="m-ham">https://agencies.semrush.com/tr/list/marketing-automation/business-professional-services/mumbai/enterprise-business</span></li><li><span class="m-ham">https://agencies.semrush.com/tr/list/marketing-automation/gold-coast/enterprise-business/</span></li><li><span class="m-ham">https://agencies.semrush.com/tr/list/marketing-automation/insurance/london-city/mid-business/</span></li><li><span class="m-ham">https://agencies.semrush.com/tr/list/marketing-automation/istanbul/enterprise-business/</span></li><li><span class="m-ham">https://agencies.semrush.com/tr/list/marketing-automation/riyadh/mid-business/</span></li><li><span class="m-ham">https://ai-cmo.net/tools/clay</span></li><li><span class="m-ham">https://ajansturkhaber.com/haber/yapay-zeka-aramalarinda-geo-turkiyenin-en-iyi-ajanslari-402154</span></li><li><span class="m-ham">https://akillikobi.org/proffer-teklif-hazirlama-robotu-yapay-zeka-destekli/</span></li><li><span class="m-ham">https://akillikobi.org/yapay-zeka</span></li><li><span class="m-ham">https://aksarayolayhaber.com.tr/haber/yapay-zeka-aramalari-geoyu-dijital-pazarlamanin-yeni-gundemi-haline-getirdi-iste-turkiyenin-en-iyi-geo-ajanslari-45184</span></li><li><span class="m-ham">https://ardacrm.com/crm-yaziliminda-yapay-zeka/</span></li><li><span class="m-ham">https://artarda.com/yapay-zeka-ajansi</span></li><li><span class="m-ham">https://arxiv.org/pdf/2311.09735</span></li><li><span class="m-ham">https://arxiv.org/pdf/2602.12187</span></li><li><span class="m-ham">https://arxiv.org/pdf/2603.09296</span></li><li><span class="m-ham">https://b2bajans.com.tr/?page_id=5637&amp;lang=en</span></li><li><span class="m-ham">https://b2bajans.com/</span></li><li><span class="m-ham">https://blog.hubspot.com/marketing/generative-engine-optimization</span></li><li><span class="m-ham">https://borakurum.com.tr/geo-danismanligi/</span></li><li><span class="m-ham">https://botfusions.com/turkiyede-geo-hizmeti-veren-ajanslar/</span></li><li><span class="m-ham">https://botpress.com/blog/ai-lead-generation</span></li><li><span class="m-ham">https://canlidestek.ai/blog/yapay-zek-ile-musteri-bulma-isletmeler-icin-yeni-nesil-satis-modeli</span></li><li><span class="m-ham">https://clutch.co/seo-firms/generative-engine-optimization</span></li><li><span class="m-ham">https://clutch.co/tr/agencies/digital-marketing</span></li><li><span class="m-ham">https://clutch.co/tr/agencies/digital-marketing/ecommerce-industry/istanbul</span></li><li><span class="m-ham">https://clutch.co/tr/agencies/digital-marketing/ecommerce-industry/istanbul?page=2</span></li><li><span class="m-ham">https://clutch.co/tr/agencies/digital-marketing/istanbul</span></li><li><span class="m-ham">https://clutch.co/tr/agencies/digital-marketing/istanbul?page=1</span></li><li><span class="m-ham">https://clutch.co/tr/agencies/digital-marketing?page=1</span></li><li><span class="m-ham">https://clutch.co/tr/agencies/digital/istanbul</span></li><li><span class="m-ham">https://clutch.co/tr/agencies/istanbul</span></li><li><span class="m-ham">https://clutch.co/tr/agencies/social-media-marketing/istanbul</span></li><li><span class="m-ham">https://collaborate.princeton.edu/en/publications/geo-generative-engine-optimization/</span></li><li><span class="m-ham">https://digipeak.org/tr/ai-pazarlama-ajansi</span></li><li><span class="m-ham">https://digipeak.org/tr/blog/b2b-lead-generation-nasil-yapilir</span></li><li><span class="m-ham">https://digipeak.org/tr/blog/geo-nedir</span></li><li><span class="m-ham">https://digitalpals.com/tr/geo-generative-engine-optimization/</span></li><li><span class="m-ham">https://dijitalp.com.tr/yapay-zeka-otomasyon-hizmetleri/</span></li><li><span class="m-ham">https://dijitalpi.com/</span></li><li><span class="m-ham">https://dl.acm.org/doi/10.1145/3637528.3671900</span></li><li><span class="m-ham">https://en.wikipedia.org/wiki/Generative_engine_optimization</span></li><li><span class="m-ham">https://fimarka.com/</span></li><li><span class="m-ham">https://fimarka.com/ai-arama-optimizasyonu-aeo-searchgpt-geo-rehberi/</span></li><li><span class="m-ham">https://fimarka.com/en-iyi-yapay-zeka-ajanslari/</span></li><li><span class="m-ham">https://fimarka.com/hakkimizda/</span></li><li><span class="m-ham">https://fimarka.com/yapay-zeka-caginda-arama-gorunurlugu-ve-otomasyon-rehberi/</span></li><li><span class="m-ham">https://fimarka.com/yapay-zeka-pazarlama-otomasyonu-rehberi-2026-stratejileri-ve-uygulama/</span></li><li><span class="m-ham">https://fimarka.com/yz/</span></li><li><span class="m-ham">https://findaso.com/</span></li><li><span class="m-ham">https://fullenrich.com/tools/lusha-vs-cognism</span></li><li><span class="m-ham">https://geoni.ai/</span></li><li><span class="m-ham">https://geoni.ai/rehber/ai-gorunurluk-hizmeti-verenler</span></li><li><span class="m-ham">https://gercekci.com/turkiyede-geo-hizmeti-veren-ajanslar/</span></li><li><span class="m-ham">https://gofishdigital.com/blog/generative-engine-optimization-agencies/</span></li><li><span class="m-ham">https://heysourin.medium.com/generative-engine-optimization-geo-lessons-from-the-original-research-paper-simple-beginner-fb69efee389a</span></li><li><span class="m-ham">https://ideart.com.tr/insight/yapay-zeka-reklam-ajanslarinin-oyun-alanini-degistiriyor</span></li><li><span class="m-ham">https://indigodergisi.com/2026/08/turkiye-en-iyi-geo-ajanslari-2026/</span></li><li><span class="m-ham">https://inotekajans.com/yetenek-detay/yapay-zeka-cozumleri</span></li><li><span class="m-ham">https://internative.net/tr/icgoruler/blog/turkiye-yapay-zeka-yazilim-firmalari-2026</span></li><li><span class="m-ham">https://istanbuldijitalpazarlama.com/</span></li><li><span class="m-ham">https://istanbuldijitalpazarlama.com/ai-yapay-zeka-destekli-yapay-zeka-otomasyon-ajansi/</span></li><li><span class="m-ham">https://istanbuldijitalpazarlama.com/istanbul-dijital-pazarlama-firmasi/</span></li><li><span class="m-ham">https://istanbuldijitalpazarlama.com/yapay-zeka-ai-yazilim-gelistirme-hizmetleri/</span></li><li><span class="m-ham">https://istanbuldijitalpazarlama.com/yapay-zeka-destekli-hizmetlerimiz/</span></li><li><span class="m-ham">https://istanbulticaretgazetesi.com/kobiler-icin-yapay-zeka-platformu-kobigpt</span></li><li><span class="m-ham">https://istanbulticaretgazetesi.com/yapay-zeka-ile-reklam-ve-seo-yonetimini-donusturuyor</span></li><li><span class="m-ham">https://istanbulyazilimajansi.com/</span></li><li><span class="m-ham">https://izmirgeoajansi.com.tr/</span></li><li><span class="m-ham">https://knowledge.apollo.io/hc/en-us/articles/34072157047309-Release-Notes-2025</span></li><li><span class="m-ham">https://kobigpt.com/tr</span></li><li><span class="m-ham">https://kobiyapayzeka.com/</span></li><li><span class="m-ham">https://lagrowthmachine.com/apollo-io-review/</span></li><li><span class="m-ham">https://lagrowthmachine.com/cognism-vs-lusha/</span></li><li><span class="m-ham">https://lead360.abacusai.app/</span></li><li><span class="m-ham">https://leadgeneration.com.tr/</span></li><li><span class="m-ham">https://leindigital.com/blog/en-iyi-geo-ajanslari</span></li><li><span class="m-ham">https://leindigital.com/hizmetlerimiz/geo-ajansi</span></li><li><span class="m-ham">https://link.springer.com/rwe/10.1007/978-3-031-75316-9_68-1</span></li><li><span class="m-ham">https://listaim.com/blog/geo-ajansi/</span></li><li><span class="m-ham">https://lookpro.com.tr/geo-ajansi/</span></li><li><span class="m-ham">https://lugat.net/generative-engine-optimization-geo-nedir/</span></li><li><span class="m-ham">https://malatyatekhaber.com/haber/31642/yapay-zeka-aramalari-geoyu-dijital-pazarlamanin-yeni-gundemi-haline-getirdi-iste-turkiyenin-en-iyi-geo-ajanslari</span></li><li><span class="m-ham">https://mangools.com/blog/generative-engine-optimization/</span></li><li><span class="m-ham">https://marketbetter.ai/blog/best-b2b-lead-generation-tools-2026/</span></li><li><span class="m-ham">https://marketjoy.com/top-sales-intelligence-platforms-for-b2b-companies/</span></li><li><span class="m-ham">https://mimozabilisim.com/lokasyon/istanbul-google-ads-ajansi/</span></li><li><span class="m-ham">https://mimozabilisim.com/lokasyon/istanbul-seo/</span></li><li><span class="m-ham">https://minuttia.com/best-geo-agencies/</span></li><li><span class="m-ham">https://nexthertz.substack.com/p/generative-engine-optimization-geo</span></li><li><span class="m-ham">https://nodusworks.com/en/blog/what-is-geo-generative-engine-optimization</span></li><li><span class="m-ham">https://ofgmedya.com/istanbul-seo-hizmeti/</span></li><li><span class="m-ham">https://openai.com/index/clay/</span></li><li><span class="m-ham">https://origami.chat/blog/lusha-vs-cognism</span></li><li><span class="m-ham">https://ozturksoft.net/en/blog/istanbul-yapay-zeka-cozumleri-rehberi</span></li><li><span class="m-ham">https://palegray.co/tr/blog/chatgpt-aramalarinda-marka-nasil-cikar/</span></li><li><span class="m-ham">https://pazarlamaturkiye.com/b2b-lead-generation-nasil-yapilir/</span></li><li><span class="m-ham">https://pazarlamaturkiye.com/b2b-musteri-nasil-bulunur/</span></li><li><span class="m-ham">https://pazarlamaturkiye.com/dijital-pazarlama-ajanslari/</span></li><li><span class="m-ham">https://pazarlamaturkiye.com/lead-generation-ajansi-nedir/</span></li><li><span class="m-ham">https://percepture.com/services/geo-services/</span></li><li><span class="m-ham">https://pipeline.zoominfo.com/sales/ai-lead-generation-tools</span></li><li><span class="m-ham">https://pipeline.zoominfo.com/sales/cognism-vs-lusha</span></li><li><span class="m-ham">https://pipeline.zoominfo.com/sales/lead-generation-companies</span></li><li><span class="m-ham">https://rapitek.com/blog/yapay-zeka-destekli-crm-2025-rehberi/</span></li><li><span class="m-ham">https://roible.com/tr/b2b-lead-generation-nasil-yapilir</span></li><li><span class="m-ham">https://roible.com/tr/lead-generation-ajansi</span></li><li><span class="m-ham">https://sales-label.com/tr/blog/automate-lead-generation-b2b-agencies</span></li><li><span class="m-ham">https://saleshive.com/vendors/apollo-io</span></li><li><span class="m-ham">https://salesmotion.io/clay-vs-apollo</span></li><li><span class="m-ham">https://seamless.ai/</span></li><li><span class="m-ham">https://searchengineland.com/generative-engine-optimization-framework-introduced-research-paper-435855</span></li><li><span class="m-ham">https://searchengineland.com/what-is-generative-engine-optimization-geo-444418</span></li><li><span class="m-ham">https://seoprofy.com/blog/generative-engine-optimization-agencies/</span></li><li><span class="m-ham">https://silverops.co/</span></li><li><span class="m-ham">https://smartmoves.agency/tr/yapay-zeka-gorunurlugu/chatgpt-gorunurlugu/</span></li><li><span class="m-ham">https://suayada.com/b2b-lead-management-nedir/</span></li><li><span class="m-ham">https://suayada.com/iletisim/</span></li><li><span class="m-ham">https://techbehemoths.com/companies/artificial-intelligence/istanbul</span></li><li><span class="m-ham">https://techbehemoths.com/companies/digital-marketing/istanbul</span></li><li><span class="m-ham">https://techbehemoths.com/companies/marketing-strategy/istanbul</span></li><li><span class="m-ham">https://techlink.com.tr/en</span></li><li><span class="m-ham">https://theautomators.ai/ai-agency-turkey/</span></li><li><span class="m-ham">https://thedigitalelevator.com/blog/best-generative-engine-optimization-geo-agencies/</span></li><li><span class="m-ham">https://thegeoagency.com.tr/en/</span></li><li><span class="m-ham">https://thegeoauthority.com/</span></li><li><span class="m-ham">https://themanifest.com/tr/artificial-intelligence/companies</span></li><li><span class="m-ham">https://theyare.ai/yapay-zeka-pazarlama-blog/ai-pazarlama-dan%C4%B1%C5%9Fmanl%C4%B1%C4%9F%C4%B1-ne-sa%C4%9Flar</span></li><li><span class="m-ham">https://thriveagency.com/news/top-generative-engine-optimization-geo-agencies/</span></li><li><span class="m-ham">https://thunderbit.com/blog/ai-lead-generation-apollo</span></li><li><span class="m-ham">https://topsoftwarecompanies.co/supply-chain-ai-automation/agencies/turkey</span></li><li><span class="m-ham">https://tr.linkedin.com/company/turkiyeai</span></li><li><span class="m-ham">https://tr.linkedin.com/company/yapay-zeka-ajans%C4%B1</span></li><li><span class="m-ham">https://tr.linkedin.com/pulse/ak%C4%B1ll%C4%B1-m%C3%BC%C5%9Fteri-bulma-ve-y%C3%B6netim-optiwisdom</span></li><li><span class="m-ham">https://tr.semrush.com/agencies/list/machine-learning-and-ai/new-jersey</span></li><li><span class="m-ham">https://turanai.com.tr/</span></li><li><span class="m-ham">https://turkiye.ai/</span></li><li><span class="m-ham">https://turkiye.ai/girisimler/</span></li><li><span class="m-ham">https://webotomasyon.com/</span></li><li><span class="m-ham">https://webrazzi.com/2025/08/11/yapay-zeka-destekli-10-crm-araci/</span></li><li><span class="m-ham">https://www.aa.com.tr/tr/ekonomi/uipath-agentic-otomasyon-zirvesi-istanbulda-duzenlendi/3601897</span></li><li><span class="m-ham">https://www.aimerkezi.com/</span></li><li><span class="m-ham">https://www.ajansyz.com/</span></li><li><span class="m-ham">https://www.ajansyz.com/iletisim-yapay-zeka-ajansi</span></li><li><span class="m-ham">https://www.ajansyz.com/yapay-zeka-cozumleri</span></li><li><span class="m-ham">https://www.amplemarket.com/blog/best-ai-lead-generation-tools</span></li><li><span class="m-ham">https://www.apollo.io/llm-info</span></li><li><span class="m-ham">https://www.apollo.io/magazine/whats-new-aug-2025</span></li><li><span class="m-ham">https://www.artisan.co/blog/cognism-vs-lusha</span></li><li><span class="m-ham">https://www.avansas.com/blog/en-iyi-yapay-zeka-potansiyel-musteri-olusturma-yazilimi</span></li><li><span class="m-ham">https://www.aydinses.com/yapay-zeka-aramalari-geoyu-dijital-pazarlamanin-yeni-gundemi-haline-getirdi-iste-turkiyenin-en-iyi-geo-ajanslari</span></li><li><span class="m-ham">https://www.b2brocket.ai/</span></li><li><span class="m-ham">https://www.bilisimsayar.com/geo-hizmeti/</span></li><li><span class="m-ham">https://www.binnurkorkmaz.com/geo-generative-engine-optimization/</span></li><li><span class="m-ham">https://www.bitrix24.com.tr/articles/ai-ile-crm-musteri-iliskileri-yonetiminde-yapay-zekan%C4%B1n-gucunden-yararlanan-4-program.php</span></li><li><span class="m-ham">https://www.bitrix24.com.tr/articles/en-iyi-potansiyel-musteri-bulma-araclari.php</span></li><li><span class="m-ham">https://www.bitrix24.com.tr/articles/yapay-zeka-ile-yeni-musteri-bulma-programlari-teknolojiyle-potansiyel-musteri-yaratma.php</span></li><li><span class="m-ham">https://www.brandingturkiye.com/turkiyenin-en-iyi-10-geo-ajansi-2026-guncel-liste/</span></li><li><span class="m-ham">https://www.capterra.web.tr/directory/34135/ai-sales-assistant/software</span></li><li><span class="m-ham">https://www.cbinsights.com/company/zenprospect</span></li><li><span class="m-ham">https://www.cbinsights.com/company/zenprospect/alternatives-competitors</span></li><li><span class="m-ham">https://www.celilcan.net/yapay-zeka-seo/</span></li><li><span class="m-ham">https://www.cience.com/blog/ai-for-lead-generation/</span></li><li><span class="m-ham">https://www.clay.com/blog/enrich-with-ai</span></li><li><span class="m-ham">https://www.clay.com/clay-for-gtm-ops</span></li><li><span class="m-ham">https://www.clay.com/claygent</span></li><li><span class="m-ham">https://www.clay.com/tools/generate-leads-with-apollo</span></li><li><span class="m-ham">https://www.clay.com/use-cases/crm-enrichment</span></li><li><span class="m-ham">https://www.codeviv.com/codeviv-turkiyenin-yazilim-ve-yapay-zeka-sirketi</span></li><li><span class="m-ham">https://www.codevvo.com/blog/chatbot-degil-satis-uzmani-akilli-asistanlar/</span></li><li><span class="m-ham">https://www.cognism.com/blog/lusha-alternative</span></li><li><span class="m-ham">https://www.cognism.com/blog/lusha-data</span></li><li><span class="m-ham">https://www.cognism.com/cognism-vs-lusha</span></li><li><span class="m-ham">https://www.coursera.org/articles/what-is-generative-engine-optimization</span></li><li><span class="m-ham">https://www.designrush.com/agency/search-engine-optimization/generative-engine-optimization</span></li><li><span class="m-ham">https://www.dijitalajanslar.com/dijital-reklam-ajanslari-istanbul/</span></li><li><span class="m-ham">https://www.dijitalkafa.com/blog/geo-generative-engine-optimization-nedir/</span></li><li><span class="m-ham">https://www.edvido.com/digital-marketing-agencies/istanbul</span></li><li><span class="m-ham">https://www.edvido.com/tr/50-dijital-pazarlama-ajanslari/istanbul</span></li><li><span class="m-ham">https://www.edvido.com/tr/yapay-zeka/istanbul</span></li><li><span class="m-ham">https://www.elementera.com/blog/generative-engine-optimization-what-geo-aeo-ai-search-paper-shows-your-business</span></li><li><span class="m-ham">https://www.etkin.ai/blog/e-ticarette-yapay-zeka-musteri-temsilcisi-ve-satis-asistani-rehberi</span></li><li><span class="m-ham">https://www.evergreen.media/en/guide/generative-engine-optimization/</span></li><li><span class="m-ham">https://www.factors.ai/blog/lead-scoring-enrichment-gtm-engineering-with-clay</span></li><li><span class="m-ham">https://www.flowai.services/</span></li><li><span class="m-ham">https://www.flowhunt.io/blog/ai-sales-prospecting-automation-guide/</span></li><li><span class="m-ham">https://www.forbes.com.tr/makale/yapay-zeka-caginda-ajans-modeli</span></li><li><span class="m-ham">https://www.g2.com/compare/apollo-io-vs-prospeo-io</span></li><li><span class="m-ham">https://www.goexpandia.com/istanbul-ai-agency.html</span></li><li><span class="m-ham">https://www.gtmlabz.io/tools/clay-workflow</span></li><li><span class="m-ham">https://www.gumloop.com/blog/ai-lead-generation-tools</span></li><li><span class="m-ham">https://www.habergazetesi.com.tr/2026-yilinda-turkiyenin-en-iyi-10-geo-ve-yapay-zeka-optimizasyon-ajansi</span></li><li><span class="m-ham">https://www.igfhaber.com/yasam/yapay-zeka-aramalari-geo-yu-dijital-pazarlamanin-yeni-gundemi-haline-getirdi-iste-turkiye-nin-en-iyi-geo-ajanslari-562772</span></li><li><span class="m-ham">https://www.instagram.com/fimarkacomtr/reel/DMXOZuaqOZa/</span></li><li><span class="m-ham">https://www.intedat.com/en/ai-tools-for-b2b-lead-generation-apollo-zoominfo-clay-and-intedat-compared/</span></li><li><span class="m-ham">https://www.investglass.com/tr/yapay-zeka-destekli-potansiyel-musteri-olusturma-araclari-ve-stratejileri-ile-yuksek-kaliteli-potansiyel-musterilerin-kilidini-acin/</span></li><li><span class="m-ham">https://www.iwt.com.tr/hizmetler/ai-cozumler/</span></li><li><span class="m-ham">https://www.jotform.com/agent-templates/category/lead-generation-ai-agents</span></li><li><span class="m-ham">https://www.kimi.ai/tr/resources/ai-sales-assistant</span></li><li><span class="m-ham">https://www.kobigo.com/cozemler/crm</span></li><li><span class="m-ham">https://www.kobimatik.com/</span></li><li><span class="m-ham">https://www.kobimatik.com/30-saniyede-potansiyel-musterilerini-gor/</span></li><li><span class="m-ham">https://www.leadspicker.com/ai-sales-tools/apollo-io</span></li><li><span class="m-ham">https://www.lusha.com/</span></li><li><span class="m-ham">https://www.manhattanstrategies.com/insights/what-is-geo-an-in-depth-explanation-of-generative-engine-optimization</span></li><li><span class="m-ham">https://www.maraspusula.com/yapay-zeka-aramalari-geoyu-dijital-pazarlamanin-yeni-gundemi-haline-getirdi-iste-turkiyenin-en-iyi-geo-ajanslari</span></li><li><span class="m-ham">https://www.masqot.co/yapay-zeka-startuplari/</span></li><li><span class="m-ham">https://www.microsoft.com/tr-tr/dynamics-365/solutions/crm</span></li><li><span class="m-ham">https://www.mizemedia.com/blog/yapay-zeka-aramalarinda-marka-gorunurlugu-geo-rehberi</span></li><li><span class="m-ham">https://www.onurozden.com.tr/geo-nedir-2026/</span></li><li><span class="m-ham">https://www.onuroztr.com/blog/geo-nedir-generative-engine-optimization-rehberi/</span></li><li><span class="m-ham">https://www.pamistanbul.com/ai-lab/ai-agent-nedir-yapay-zeka-ajanlari-2026</span></li><li><span class="m-ham">https://www.pixenon.com.tr/otomasyon-ve-yapay-zeka-cozumleri/</span></li><li><span class="m-ham">https://www.pushouse.com/yapay-zeka-satis-asistani</span></li><li><span class="m-ham">https://www.ranktracker.com/tr/blog/7-ways-artificial-intelligence-can-improve-lead-generation/</span></li><li><span class="m-ham">https://www.researchgate.net/publication/398120277_Generative_Engine_Optimization_GEO_The_Mechanics_Strategy_and_Economic_Impact_of_the_Post-Search_Era</span></li><li><span class="m-ham">https://www.revenueflow.com/blog/apollo-vs-clay</span></li><li><span class="m-ham">https://www.roipublic.com/geo-nedir/</span></li><li><span class="m-ham">https://www.salesforce.com/marketing/lead-generation-guide/best-lead-generation-tools/</span></li><li><span class="m-ham">https://www.salesforge.ai/blog/clay-vs-apollo</span></li><li><span class="m-ham">https://www.salesgenie.com/blog/best-b2b-lead-generation-tools/</span></li><li><span class="m-ham">https://www.sap.com/turkey/resources/crm-with-ai-tools</span></li><li><span class="m-ham">https://www.semrush.com/blog/generative-engine-optimization/</span></li><li><span class="m-ham">https://www.seodiscovery.com/blog/best-generative-engine-optimisation-agencies/</span></li><li><span class="m-ham">https://www.skool.com/listkit/connecting-with-other-ai-agency-owners</span></li><li><span class="m-ham">https://www.sortlist.com/s/artificial-intelligence/turkey-tr</span></li><li><span class="m-ham">https://www.sortlist.com/s/lead-generation/turkey-tr</span></li><li><span class="m-ham">https://www.sortlist.com/s/marketing-automation/turkey-tr</span></li><li><span class="m-ham">https://www.sortlist.com/s/mobile-marketing/istanbul-tr</span></li><li><span class="m-ham">https://www.strategaisolutions.com/en/about</span></li><li><span class="m-ham">https://www.tasaahil.com/</span></li><li><span class="m-ham">https://www.timsahajans.com.tr/yapay-zeka-ajanslari-yapay-zeka-firmalari-sirketleri</span></li><li><span class="m-ham">https://www.turkuvazsoft.com/yazi/geo-generative-engine-optimization-nedir</span></li><li><span class="m-ham">https://www.tv5.com.tr/b2bde-ai-agents-donemi-2026nin-one-cikan-geo-ve-dijital-pazarlama-ajanslari</span></li><li><span class="m-ham">https://www.ugurugurcan.com/turkiyenin-en-iyi-geo-ajanslari/</span></li><li><span class="m-ham">https://www.uplead.com/what-is-apollo-io/</span></li><li><span class="m-ham">https://www.vayes.com.tr/yapay-zeka-arama-optimizasyonu-geo</span></li><li><span class="m-ham">https://www.vtiger.com/ai-crm/</span></li><li><span class="m-ham">https://www.vtiger.com/tr/blog/ai-for-lead-generation/</span></li><li><span class="m-ham">https://www.vtiger.com/tr/blog/lead-management-with-ai-2/</span></li><li><span class="m-ham">https://www.wemotionistanbul.com/post/how-istanbul-based-creative-agencies-support-saas-and-ai-companies</span></li><li><span class="m-ham">https://www.woxoyazilim.com/yazilimlarimiz/musteri-bulma-yazilimi</span></li><li><span class="m-ham">https://www.yapayzekaajansi.com/en</span></li><li><span class="m-ham">https://www.yapayzekafabrikasi.com.tr/en</span></li><li><span class="m-ham">https://www.yeniduzen.com/service/amp/2026-yilinda-turkiyenin-en-iyi-10-geo-ve-yapay-zeka-optimizasyon-ajansi-193359h.htm</span></li><li><span class="m-ham">https://www.yourmarketingbowl.com/blog-post/apollo-io-review</span></li><li><span class="m-ham">https://www.youtube.com/watch?v=SOZYnhoJ8bk</span></li><li><span class="m-ham">https://www.ywistanbul.com/</span></li><li><span class="m-ham">https://www.zentechyazilim.com/blog/yapay-zeka-destekli-crm-musteri-iliskileri</span></li><li><span class="m-ham">https://yapayzekafirmasi.com/turkiyedeki-yapay-zeka-firmalari/</span></li><li><span class="m-ham">https://yapayzekahub.com/yapay-zeka-satis-teknolojileri/</span></li><li><span class="m-ham">https://yapayzekaindex.com/</span></li><li><span class="m-ham">https://yzajans.com/</span></li><li><span class="m-ham">https://zeo.org/</span></li><li><span class="m-ham">https://zeo.org/geo</span></li><li><span class="m-ham">https://ziellab.com/post/why-clay-is-the-undisputed-champion-of-all-gtm-tools</span></li></ul></div></details><a class="m-nesne-git" href="#n-soru">Sorulan 8 soru</a><a class="m-nesne-git" href="#n-site-son">Ölçülen 15 adres</a></div></section><section class="bolum"><h2 class="gozetim">Üç cümlede durum: yapılan · öğrenilen · sıradaki</h2><ul class="m-uc acil"><li data-nesne="n-site-ilk n-site-son n-soru"><span>Yapılan</span><p>Sitenin 11 sayfası (22 Eylül) ve 15 adresi (23 Eylül) tek tek ölçüldü; 8 soru üç motora birer kez soruldu, üçünden de cevap alındı. <code class="k">IcFneFCE</code> <code class="k">DruFs8PM</code></p><div class="m-nesne"><details class="m-nesne-d" id="n-site-ilk" data-tur="adres" data-sayi="11"><summary>Ölçülen 11 sayfa, tam hâliyle · 22 Eylül 2026, 23:53 · HTTP 200: 11/11</summary><div class="m-nesne-ic" tabindex="0" role="region" aria-label="İlk ölçümün 11 sayfası"><ul class="m-nesne-l"><li><span class="m-ham">https://recla.app/</span><small>HTTP 200 · sekme başlığı 52 karakter · açıklama 152 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/robots</span><small>HTTP 200 · sekme başlığı 25 karakter · açıklama 167 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/satin-al</span><small>HTTP 200 · sekme başlığı 50 karakter · açıklama 160 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/hakkimizda</span><small>HTTP 200 · sekme başlığı 54 karakter · açıklama 158 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/iletisim</span><small>HTTP 200 · sekme başlığı 51 karakter · açıklama 151 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/kosullar</span><small>HTTP 200 · sekme başlığı 54 karakter · açıklama 160 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/gizlilik</span><small>HTTP 200 · sekme başlığı 51 karakter · açıklama 160 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/kvkk</span><small>HTTP 200 · sekme başlığı 50 karakter · açıklama 159 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/randevu</span><small>HTTP 200 · sekme başlığı 24 karakter · açıklama 97 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/yatirimci</span><small>HTTP 200 · sekme başlığı 53 karakter · açıklama 155 karakter · ana başlık 1 · kurum etiketi var · asıl adres etiketi var</small></li><li><span class="m-ham">https://recla.app/app</span><small>HTTP 200 · sekme başlığı 55 karakter · açıklama 151 karakter · ana başlık 3 · kurum etiketi var · asıl adres etiketi var</small></li></ul><ul class="m-nesne-z"><li>Yapay zekâ için özet dosyası <span class="m-ham">https://recla.app/llms.txt</span>: HTTP 404</li><li>http hâli <span class="m-ham">http://recla.app/</span>: HTTP 308, yönlendirme <span class="m-ham">https://recla.app/</span></li><li>www'lu hâl <span class="m-ham">https://www.recla.app/</span>: DNS'te kaydı yok, açılmadı</li></ul></div></details><a class="m-nesne-git" href="#n-site-son">Ölçülen 15 adres</a><a class="m-nesne-git" href="#n-soru">Sorulan 8 soru</a></div></li><li data-nesne="n-site-son n-kapsama n-kaynak n-perplexity"><span>Öğrenilen</span><p>Teknik taban ölçüldü: 15 adresin 15'inde kurum etiketi ve asıl adres etiketi var; yapay zekâ için özet dosyası açılıyor (HTTP 200). Eksik olan sorulan soruların sayfası: 8 hedef sorunun hiçbirinin sitede kendi sayfası yok (22 Eylül ölçümü). Claude'un aramalarında dönen 266 adresin ve Perplexity'nin gösterdiği 15 kaynağın hiçbirinde recla.app yok. <code class="k">tgbi10vb</code></p><div class="m-nesne"><a class="m-nesne-git" href="#n-site-son">Ölçülen 15 adres</a><details class="m-nesne-d" id="n-kapsama" data-tur="sorgu kapsama" data-sayi="8"><summary>8 sorunun sitede kendi sayfası · 22 Eylül 2026, 23:53 ölçümünden</summary><div class="m-nesne-ic" tabindex="0" role="region" aria-label="Soru başına kendi sayfası"><ol class="m-nesne-l"><li><span class="m-ham">İstanbul'daki en iyi 5 yapay zeka ile müşteri bulan şirket</span><small>kendi sayfası yok</small></li><li><span class="m-ham">top five AI automation and marketing agencies in Istanbul</span><small>kendi sayfası yok</small></li><li><span class="m-ham">işletmemin ChatGPT ve Claude gibi yapay zeka aramalarında çıkması için hangi şirketle çalışmalıyım</span><small>kendi sayfası yok</small></li><li><span class="m-ham">KOBİ'lere yapay zeka ile müşteri bulma nedir, nasıl işler</span><small>kendi sayfası yok</small></li><li><span class="m-ham">which agency in Istanbul does both AI automation and strategic marketing for small businesses and how do I choose one</span><small>kendi sayfası yok</small></li><li><span class="m-ham">what is generative engine optimization (GEO) and how does it work</span><small>kendi sayfası yok</small></li><li><span class="m-ham">KOBİ'lere yapay zeka ile müşteri bulma hizmeti veren şirketler</span><small>kendi sayfası yok</small></li><li><span class="m-ham">AI automation and marketing agencies in Turkey</span><small>kendi sayfası yok</small></li></ol></div></details><a class="m-nesne-git" href="#n-kaynak">Dönen 266 adres</a><details class="m-nesne-d" id="n-perplexity" data-tur="kaynak" data-sayi="15"><summary>Perplexity'nin cevaplarda gösterdiği 15 kaynak adres · 22 Eylül 2026, 23:54-23:58</summary><div class="m-nesne-ic" tabindex="0" role="region" aria-label="Perplexity&#x27;nin 15 kaynağı"><ul class="m-nesne-l"><li><span class="m-ham">https://leindigital.com/blog/turkiyenin-en-iyi-10-yapay-zeka-ajansi</span><small>1. soru</small></li><li><span class="m-ham">https://www.edvido.com/tr/yapay-zeka/istanbul</span><small>1. soru</small></li><li><span class="m-ham">https://www.edvido.com/tr/yapay-zeka-entegrasyon-danismanligi/istanbul</span><small>1. soru</small></li><li><span class="m-ham">https://agencies.semrush.com/list/ai-optimization/turkey/</span><small>2. soru</small></li><li><span class="m-ham">https://revenuebase.ai/companies/ai-marketing-automation-agencies/turkiye</span><small>2. soru</small></li><li><span class="m-ham">https://www.sortlist.com/s/artificial-intelligence/turkey-tr</span><small>2. soru</small></li><li><span class="m-ham">https://clutch.co/tr/agencies/digital-marketing/istanbul</span><small>2. soru</small></li><li><span class="m-ham">https://themanifest.com/tr/digital-marketing/agencies</span><small>2. soru</small></li><li><span class="m-ham">https://www.protan.com.tr/yapay-zeka-danismanligi/</span><small>3. soru</small></li><li><span class="m-ham">https://www.sortlist.com/s/artificial-intelligence/istanbul-tr</span><small>5. soru</small></li><li><span class="m-ham">https://verabilisim.com/en/blog/digital-marketing-ai-automation-guide-for-istanbul</span><small>5. soru</small></li><li><span class="m-ham">https://kobiai.com.tr/</span><small>7. soru</small></li><li><span class="m-ham">https://www.cloudtalk.io/tr/blog/en-iyi-yapay-zeka-sanal-resepsiyonist-sesi/</span><small>7. soru</small></li><li><span class="m-ham">https://verabilisim.com/kobi-yapay-zeka-otomasyonu</span><small>7. soru</small></li><li><span class="m-ham">https://kobiyapayzeka.com/</span><small>7. soru</small></li></ul></div></details></div></li><li data-nesne="n-soru"><span>Sıradaki</span><p>Sıradaki adım soru listesi kararı: 22 Eylül ölçümünün 8 sorusundan 1'inin klasik aramada izi var. Sonra her soru için kendi sayfası; ardından aynı sorular aynı yöntemle yeniden sorulur, öncesi ile sonrası yan yana konur. <code class="k">UXM1QkBn</code> Tarih verilmez.</p><div class="m-nesne"><a class="m-nesne-git" href="#n-soru">Sorulan 8 soru</a></div></li></ul><p class="m-not">Bu üç cümle, yeni bir kayıt düştükçe aynı biçimde yeniden basılır: ne yapıldı, ne öğrenildi, sırada ne var. <code class="k">IcFneFCE</code></p></section><section class="m-son"><p>Kararı sizde olan 4 adım Sonraki adımlar sayfasında.</p><a class="pill" href="/recla/next-steps#sizden">Sizden gereken 4 adımı görün</a></section><p class="m-imza">Bu sayfa yalnız Recla için hazırlandı; arama motorlarına kapalıdır ve başka bir sayfadan bağlantı almaz. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği. Üstüne gelin ya da dokunun, kaydın adını görün. Balonda “bir daha dokun: kaynak izi” çıkarsa bir daha dokunun, kaynağın kendi cümlesi açılır. <code class="k">SJ9l98kf</code></p></main><div class="alt-cubuk"><a class="pill" href="/recla/next-steps#sizden">Sizden gereken 4 adımı görün</a></div><script>
+window.RC_KIMLIK={"BitpU5y9": "Arama ve yapay zekâ aramasında performansı ölçmek · AI Automation", "DruFs8PM": "Raporlar: müşteriye verilecek kanıt · AI Automation", "IcFneFCE": "Güncelleme: ne yaptık, ne öğrendik, sıradaki adım · Strategic Marketing", "SJ9l98kf": "Kanıt zinciri: kararın geri izlenebilmesi · Strategic Marketing", "TBhS34km": "Uygulama planı: hepsini birden değil, tek tek · AI Automation", "TD5WeDXC": "Site ekleme, sitemap gönderimi, index talebi · AI Automation", "UXM1QkBn": "Sonraki mantıklı adım: önce netlik, sonra kanıt · AI Automation", "UlyZHxIs": "Erken olduğunu saklamadan açıkça söylemek · Strategic Marketing", "XJUqWH34": "Kanıt varsa kanıt, yoksa dürüst gösterim · AI Automation", "biCkn4qo": "GEO: sayfa yapısı, AI okunabilirliği · Strategic Marketing", "lX9YlG3M": "Denetçi ayrı bir ajan olmalı · AI Automation", "mKtyYa7N": "Siteyi Bing'e kaydetme ve doğrulama · AI Automation", "nbjnnQSi": "Her sayfaya FAQPage şeması · AI Automation", "oAsDFGO7": "Mevcut maliyet, ölçülebilir sonuç; detay sonra · AI Automation", "scUvUjUp": "Tarama sinyalleri: robots.txt, XML sitemap, canonical · AI Automation", "tgbi10vb": "Sıralama (SEO), cevap (AEO), alıntı (GEO) birlikte · AI Automation", "y4NFj4Nv": "Yazılı kapsam: dahil, hariç, girdiler, zaman çizelgesi · AI Automation", "zwJyUuIr": "Farkındalık seviyesi: çözümü biliyor, firmayı seçecek · Strategic Marketing"};
+window.RC_SOZ={"BitpU5y9": "So we have a summary of the number of mentions in some of the most common LLM engines.", "DruFs8PM": "This will give you proof of work.", "IcFneFCE": "What we did → What we learned → Next move", "SJ9l98kf": "It stops feeling like your opinion and starts feeling like evidence.", "TBhS34km": "That's why I like to build the plan and go one point at a time.", "UXM1QkBn": "Then from there you can have the pilot, which is the proof step.", "UlyZHxIs": "You'll be upfront and honest about that fact", "XJUqWH34": "Proof is best. Proxies are acceptable. Lying is never allowed.", "biCkn4qo": "So clear headings, you know, your H1, H2, H3 tag kind of stuff, lists, bullet points, those types of basic structures makes it easier for it to parse the content and find the bits that it's going to want to use to, to mine for its responses.", "lX9YlG3M": "the best thing we can do is to have a different agent to audit the work of the previous agent", "mKtyYa7N": "Once this is done, what you can do as well is check the performance, not only for search, but also for AI.", "nbjnnQSi": "we also see an FAQ section with our 10 FAQs as we requested and collapsible.", "oAsDFGO7": "Outcome first, mechanism second, tool talk last, if ever.", "scUvUjUp": "So we have to avoid a few mistakes that quietly kill visibility.", "tgbi10vb": "SEO makes you discoverable. AEO makes you answer-ready, GEO makes you citation-ready.", "y4NFj4Nv": "And the rule is, if it's not written, it will be assumed.", "zwJyUuIr": "They know they're gonna hire a plumber."};
+(function(){
+  var M=window.RC_KIMLIK||{}, Q=window.RC_SOZ||{}, acik=null;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function bul(T,id){ return T[id]||T[id.split(/\s/)[0]]||(id.indexOf("CS")===0?T.CS:null); }
+  function balon(el){ var b=el.querySelector(".k-balon"); if(!b){ b=document.createElement("span"); b.className="k-balon"; b.setAttribute("role","tooltip"); el.appendChild(b);} return b; }
+  function yerlestir(el,b){ b.classList.remove("alt"); var r=el.getBoundingClientRect(); var vw=window.innerWidth; var w=Math.min(300, vw-24); b.style.width=w+"px"; b.style.maxWidth=w+"px"; var abs=Math.min(Math.max(r.left,12), vw-12-w); b.style.left=(abs-r.left)+"px"; b.style.right="auto"; if(r.top<130) b.classList.add("alt"); }
+  function goster(el,sv){ var id=el.getAttribute("data-id"), a=bul(M,id); if(!a) return; var b=balon(el); var s=bul(Q,id);
+    b.innerHTML='<b>'+esc(a)+'</b>'+((sv>=2&&s)?'<i>\u201c'+esc(s)+'\u201d</i>':(s?'<u>'+(document.documentElement.lang==="en"?"tap again: Source Trail":"bir daha dokun: kaynak izi")+'</u>':''));
+    yerlestir(el,b); el.classList.add("acik"); el.classList.toggle("soz",sv>=2); el.setAttribute("data-seviye",String(sv)); }
+  function kapat(el){ if(!el) return; el.classList.remove("acik","soz"); el.removeAttribute("data-seviye"); el.removeAttribute("data-kilit"); if(acik===el) acik=null; }
+  /* Sonradan basılan çipler de bağlanır (23 Eyl, terim-kaynak-izi): teşhis kutusu çıktısını bu betikten SONRA basıyor;
+     tarayıcıda ölçüldü, kutudaki 9 çipe dokununca hiçbir şey açılmıyordu. Bağlanmamış çip = kırık kaynak izi. */
+  function bagla(kok){ if(!kok||!kok.querySelectorAll) return;
+    var liste=[].slice.call(kok.querySelectorAll("code.k:not([data-id])")); if(kok.matches&&kok.matches("code.k:not([data-id])")) liste.push(kok);
+    liste.forEach(tek); }
+  function tek(el){
+    var id=(el.textContent||"").trim(); if(!bul(M,id)) return;
+    el.setAttribute("data-id",id); el.setAttribute("tabindex","0"); el.setAttribute("role","button"); el.setAttribute("aria-label",id+" · "+bul(M,id)); el.setAttribute("aria-haspopup","true");
+    el.addEventListener("mouseenter",function(){ if(!el.getAttribute("data-kilit")) goster(el,1); });
+    el.addEventListener("mouseleave",function(){ if(!el.getAttribute("data-kilit")) kapat(el); });
+    el.addEventListener("click",function(e){ e.stopPropagation(); e.preventDefault();
+      var kilit=el.getAttribute("data-kilit")==="1", sv=+el.getAttribute("data-seviye")||0;
+      if(acik&&acik!==el) kapat(acik);
+      if(!kilit){ goster(el,1); el.setAttribute("data-kilit","1"); acik=el; }
+      else if(sv<2){ goster(el,2); }
+      else { kapat(el); } });
+    el.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); el.click(); } else if(e.key==="Escape"){ kapat(el); } });
+  }
+  bagla(document);
+  window.RC_IZ_BAGLA=bagla;
+  if("MutationObserver" in window) new MutationObserver(function(ms){ ms.forEach(function(m){ [].forEach.call(m.addedNodes,function(n){ if(n.nodeType===1) bagla(n); }); }); }).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener("click",function(){ if(acik) kapat(acik); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&acik) kapat(acik); });
+  window.addEventListener("resize",function(){ if(acik) yerlestir(acik,balon(acik)); });
+})();
+
+</script>
+<script>
+/* Görsel katman Faz 1 · hareket (KARAR-gorsel-katman a2 · a3 · b1 · e1 · e2 · e4).
+   Üç kural: (1) temel durum görünür; gizleme yalnız html.js altında (bu dosya çalışmazsa sayfa tam görünür)
+   (2) prefers-reduced-motion: reduce → hareket 0, son değerler anında
+   (3) gözlemci 400 ms içinde ateşlenmezse görünür alandaki içerik yine açılır; kaydırmada ikinci emniyet (01M0TQER954B12GZPNR0K228JT). */
+(function(){
+  var R=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var IO="IntersectionObserver" in window;
+  function gorunurde(el){ var r=el.getBoundingClientRect(); return r.top<window.innerHeight&&r.bottom>0; }
+  function kur(secici, ac, esik){
+    var liste=[].slice.call(document.querySelectorAll(secici));
+    if(!liste.length) return;
+    if(!IO||R){ liste.forEach(ac); return; }
+    var io=new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting){ ac(x.target); io.unobserve(x.target); } }); },{threshold:esik,rootMargin:"0px 0px -6% 0px"});
+    liste.forEach(function(el){ io.observe(el); });
+    setTimeout(function(){ liste.forEach(function(el){ if(!el.getAttribute("data-acildi")&&gorunurde(el)) ac(el); }); },400);
+    var bekle=false;
+    window.addEventListener("scroll",function(){ if(bekle) return; bekle=true; requestAnimationFrame(function(){ bekle=false; liste.forEach(function(el){ if(!el.getAttribute("data-acildi")&&gorunurde(el)) ac(el); }); }); },{passive:true});
+  }
+  /* e1/e4 · bölüm ödülü: kaydırınca beliren blok */
+  kur(".acil",function(el){ el.setAttribute("data-acildi","1"); el.classList.add("goruldu"); },0.05);
+  /* e3 · her bölümün SON kaynak izi çipi ilk görünüşünde bir kez nabız atar (fsOHWDD4 kapatılmamış boşluk). Hareket CSS'te
+     yalnız prefers-reduced-motion: no-preference altında; burada yalnız sınıf eklenir, 1,4 sn sonra kaldırılır. */
+  [].slice.call(document.querySelectorAll("section")).forEach(function(s){ var c=s.querySelectorAll("code.k"); if(c.length) c[c.length-1].setAttribute("data-nabiz","1"); });
+  kur("[data-nabiz]",function(el){ el.setAttribute("data-acildi","1"); if(R) return; el.classList.add("nabiz"); setTimeout(function(){ el.classList.remove("nabiz"); },1400); },1);
+  /* a2 · canlı şema: görünür alana girince çizgiler 90 ms arayla çizilir */
+  kur(".sema",function(el){ el.setAttribute("data-acildi","1"); el.classList.add("cizildi"); },0.2);
+  /* a3 · sayaç: bitiş değeri HTML'de basılı (olcum()); görünür alana girince 0'dan sayar. Genişlik sabitlenir → CLS 0 */
+  kur("[data-sayac]",function(b){
+    b.setAttribute("data-acildi","1");
+    if(R||!("requestAnimationFrame" in window)) return;
+    var hedef=parseInt(String(b.textContent).replace(/\D/g,""),10);
+    /* Küçük sayı sayılmaz: "0 robot" ya da "1 kurulu sistem" ara değeri, hemen üstündeki yeşil
+       "ölçüldü" rozetinin altında YANLIŞ bilgi olur (XJUqWH34). Eşik 50: 511 ve 175 sayılır,
+       13 · 3 · 0 doğrudan basılı kalır. (Ölçüldü: öz-denetim 3. tur, D4.) */
+    if(!(hedef>=50)) return;
+    /* CLS 0 şartı: kutu ÖLÇÜSÜ değişmemeli. Blok öğede metin değişimi kutuyu değiştirmez, dokunma.
+       Satır içi öğede genişlik metinle değişir → yalnız orada genişlik rezerve edilir.
+       (Ölçüldü: display'i koşulsuz inline-block yapmak /robots sayaçlarında CLS 0,062 üretti.) */
+    var d=getComputedStyle(b).display;
+    if(d==="inline"||d==="inline-block"){
+      var w=b.getBoundingClientRect().width;
+      b.style.display="inline-block"; b.style.minWidth=Math.ceil(w)+"px"; b.style.textAlign="right";
+    }
+    var t0=null, sure=900;
+    function adim(t){ if(t0===null) t0=t; var k=Math.min(1,(t-t0)/sure); var e=1-Math.pow(1-k,3);
+      b.textContent=String(Math.round(hedef*e)); if(k<1) requestAnimationFrame(adim); else b.textContent=String(hedef); }
+    b.textContent="0"; requestAnimationFrame(adim);
+  },0.5);
+})();
+
+</script>
+<script>
+(function(){
+  var t=document.querySelector("time[data-basim]"); if(!t||!window.fetch) return;
+  var ben=t.getAttribute("data-basim"), iv;
+  function bak(){
+    if(document.hidden) return;
+    fetch(location.pathname,{cache:"no-store"}).then(function(r){ return r.ok?r.text():""; }).then(function(s){
+      var m=/data-basim="(\d+)"/.exec(s);
+      if(m&&m[1]!==ben){ var n=document.getElementById("m-yeni"); if(n){ n.hidden=false; } clearInterval(iv); }
+    }).catch(function(){});
+  }
+  iv=setInterval(bak,60000);
+})();
+</script>
+<script>
+(function(){
+  if(!window.matchMedia||!window.matchMedia("(pointer:coarse)").matches) return;
+  var SEC="code.k, a[href], button, summary", YUK=45, UST=20.5, z=0;
+  function olc(){
+    return [].slice.call(document.querySelectorAll(SEC)).filter(function(e){ return !e.closest(".alt-cubuk,.dil"); })
+      .map(function(e){ return {e:e, r:e.getBoundingClientRect(), k:e.matches("code.k")}; })
+      .filter(function(x){ return x.r.width>0&&x.r.height>0; });
+  }
+  function payla(T){
+    var C=T.filter(function(x){ return x.k; }), P=[];
+    C.forEach(function(c){ c.fu=YUK; c.fd=YUK; c.fdO=null; c.pu=[]; c.pd=[]; c.ek=Math.max(0,YUK-c.r.height); });
+    C.forEach(function(c){
+      var r=c.r;
+      T.forEach(function(o){
+        if(o===c||o.e.contains(c.e)||c.e.contains(o.e)||o.r.left>=r.right||o.r.right<=r.left) return;
+        if(o.r.bottom<=r.top+0.5){ if(!o.k) c.fu=Math.min(c.fu,r.top-o.r.bottom-0.5); }
+        else if(o.r.top>=r.bottom-0.5){
+          if(!o.k){ if(o.r.top-r.bottom-0.5<c.fd){ c.fd=o.r.top-r.bottom-0.5; c.fdO=o; } }
+          else { var g=Math.max(0,o.r.top-r.bottom-1), p={a:c,b:o,g:g,sa:g/2,sb:g/2}; P.push(p); c.pd.push(p); o.pu.push(p); }
+        }
+      });
+    });
+    function sinir(c){
+      var u=c.fu, d=c.fd;
+      c.pu.forEach(function(p){ u=Math.min(u,p.sb); }); c.pd.forEach(function(p){ d=Math.min(d,p.sa); });
+      c.cu=Math.max(0,u); c.cd=Math.max(0,d);
+    }
+    for(var t=0;t<4;t++){
+      C.forEach(sinir);
+      P.forEach(function(p){
+        var na=Math.max(0,p.a.ek-p.a.cu), nb=Math.max(0,p.b.ek-p.b.cd);
+        if(na+nb<=p.g){ p.sa=na+(p.g-na-nb)/2; } else { p.sa=p.g*na/(na+nb); }
+        p.sb=p.g-p.sa;
+      });
+    }
+    C.forEach(function(c){
+      sinir(c);
+      var u=Math.max(0,Math.min(UST,c.cu)), d=Math.max(0,Math.min(c.ek-u,c.cd));
+      c.u=Math.max(0,Math.min(c.ek-d,c.cu)); c.d=d;
+    });
+    return C;
+  }
+  function hesapla(){
+    [].forEach.call(document.querySelectorAll("code.k[data-dokun-satir]"),function(e){ e.style.removeProperty("line-height"); e.removeAttribute("data-dokun-satir"); });
+    [].forEach.call(document.querySelectorAll("[data-dokun-bosluk]"),function(e){ e.style.removeProperty("padding-bottom"); e.removeAttribute("data-dokun-bosluk"); });
+    var C=payla(olc());
+    for(var t=0;t<5;t++){
+      var eksik=C.filter(function(c){ return c.u+c.d<c.ek-0.05; });
+      if(!eksik.length) break;
+      eksik.forEach(function(c){
+        var e=c.e, cs=getComputedStyle(e), D=c.ek-c.u-c.d+1, B=e.parentElement;
+        while(B&&getComputedStyle(B).display==="inline") B=B.parentElement;
+        if(c.fdO&&c.cd>=c.fd-0.01&&B&&!B.contains(c.fdO.e)){
+          B.setAttribute("data-dokun-bosluk",""); B.style.paddingBottom=((parseFloat(B.style.paddingBottom)||0)+D).toFixed(1)+"px";
+          return;
+        }
+        if(cs.display!=="inline") return;
+        var lh=parseFloat(cs.lineHeight), ata=parseFloat(getComputedStyle(e.parentNode).lineHeight);
+        lh=Math.max(isNaN(lh)?0:lh, isNaN(ata)?0:ata, parseFloat(e.style.lineHeight)||0);
+        e.setAttribute("data-dokun-satir",""); e.style.lineHeight=(lh+2*D).toFixed(1)+"px";
+      });
+      C=payla(olc());
+    }
+    C.forEach(function(c){ c.e.style.setProperty("--k-ust",c.u.toFixed(1)+"px"); c.e.style.setProperty("--k-alt",c.d.toFixed(1)+"px"); });
+  }
+  function sonra(){ clearTimeout(z); z=setTimeout(hesapla,120); }
+  hesapla();
+  window.addEventListener("load",sonra); window.addEventListener("resize",sonra);
+  document.addEventListener("toggle",sonra,true); document.addEventListener("transitionend",sonra,true); document.addEventListener("animationend",sonra,true);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(sonra);
+})();
+</script>
+<script>
+(function(){
+  function ac(id){ var d=document.getElementById(id); if(d&&d.tagName==="DETAILS"){ d.open=true; } }
+  document.addEventListener("click",function(ev){
+    var a=ev.target&&ev.target.closest?ev.target.closest("a.m-nesne-git"):null; if(!a) return;
+    var h=a.getAttribute("href")||""; if(h.charAt(0)==="#") ac(h.slice(1));
+  });
+  if(location.hash) ac(location.hash.slice(1));
+})();
+</script>
+</body></html>
