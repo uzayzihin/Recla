@@ -125,24 +125,16 @@ if len(_SUREN) != sum(1 for n in KART_SUREN.values() if n):
 SUREN_DOKUM = " · ".join("%s %d" % x for x in _SUREN)
 SUREN_ADLAR_TR = " ve ".join(a for a, _ in _SUREN)
 SUREN_ADLAR_EN = " and ".join(a for a, _ in _SUREN)
-# 24 Eyl (canli-duzeltmeler öz-denetim B1): kur_ortak'ın damgası yalnız SKILL.md + kart mtime'ından geliyor, oysa bu sayfa
-# koşu dizinlerini de sayıyor; yeniden basımda damga "23 Eylül 16:11" kaldı, sayılan en yeni koşu 24 Eyl'di. İki cümle burada
-# ayrılır: "diskten saydı" = basım günü; "durumunu gösterir" = sayılan en yeni öğe (SKILL.md, kart ya da kosu_sayisi()'nın
-# saydığı koşu dizini). kur_ortak (/ ve /yatirimci'yi de basan ortak dosya) değişmez.
+# 24 Eyl (canli-duzeltmeler öz-denetim B1 · 4. tur): kur_ortak'ın damgası yalnız SKILL.md + kart mtime'ından geliyor, oysa bu
+# sayfa koşu dizinlerini de sayıyor; yeniden basımda "23 Eylül 16:11" kaldı, sayılan en yeni koşu 24 Eyl'di. mtime'a geçmek de
+# yetmedi: günlükler (kur_log) koşu saatini dizin ADINDAN okuyor, ad ile mtime ayrışınca (…-0350-… adlı dizin 02:53'te açıldı)
+# sayfa ile günlük çelişti. Tek doğru ölçü basım anı: sayılar o an diskten sayılıyor. kur_ortak (/ ve /yatirimci) değişmez.
 import datetime as _dt
-from kur_ortak import ROBOTLAR as _ROB, KARTLAR as _KART, yarim_kosular as _yarim, _AY, _AY_EN
-def _en_yeni_an():
-    t = [q.stat().st_mtime for q in list(_ROB.glob("*/skills/*/SKILL.md")) + list(_KART.rglob("*.md"))]
-    for r in _ROB.iterdir():
-        k = r/"kayit"
-        if not k.is_dir(): continue
-        yarim = set(_yarim(r.name))
-        t += [d.stat().st_mtime for d in k.iterdir() if d.is_dir() and not d.name.startswith("_") and d not in yarim]
-    return _dt.datetime.fromtimestamp(max(t))
-_DURUM, _SAYIM = _en_yeni_an(), _dt.datetime.now()
+from kur_ortak import _AY, _AY_EN
+_SAYIM = _dt.datetime.now()
 _uzun = lambda a, ay: "%d %s %d" % (a.day, ay[a.month], a.year)
-OLCUM_TR, OLCUM_EN, SAAT = _uzun(_DURUM, _AY), _uzun(_DURUM, _AY_EN), _DURUM.strftime("%H:%M")
-SAYIM_TR, SAYIM_EN = _uzun(_SAYIM, _AY), _uzun(_SAYIM, _AY_EN)
+OLCUM_TR, OLCUM_EN, SAAT = _uzun(_SAYIM, _AY), _uzun(_SAYIM, _AY_EN), _SAYIM.strftime("%H:%M")
+SAYIM_TR, SAYIM_EN = OLCUM_TR, OLCUM_EN
 KULLANILAN = set()   # sayfada anılan skill yolları; sonda diskle karşılaştırılır
 
 EK_CSS = """
@@ -646,8 +638,8 @@ P.append('<section class="son">'
      "Your name, phone and business name are enough. The robots above prepare the diagnosis; a human runs the call. You are called back within five minutes.") + " " + k("qfuuvKcC", "UXM1QkBn") + "</p></section>")
 
 P.append('<p class="imza">' + m.s(
-   "Bu sayfadaki sayılar, sayılan dosya ve koşu kayıtlarının " + OLCUM_TR + " saat " + SAAT + " hâlini gösterir. Robotlar sistem ekledikçe sayfa yeniden sayılarak basılır.",
-   "The numbers on this page show the counted files and run records as of " + OLCUM_EN + ", " + SAAT + ". As the robots add systems, the page is counted again and reprinted.")
+   "Bu sayfadaki sayılar dosya ve koşu kayıtlarından diskten sayılarak basıldı (" + OLCUM_TR + ", saat " + SAAT + "). Robotlar sistem ekledikçe sayfa yeniden sayılarak basılır.",
+   "The numbers on this page were counted from the files and run records on disk and printed on " + OLCUM_EN + " at " + SAAT + ". As the robots add systems, the page is counted again and reprinted.")
    + "<br>" + kunye() + "</p>")
 P.append("</main>")
 
