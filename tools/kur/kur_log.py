@@ -19,7 +19,7 @@ import json, re, pathlib, sys, os, html, copy
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import kur_ortak as O
 from kur_ortak import (Metin, k, rozet, ust, dil_ui, JS_ISARET, ld, meta, kafa, kuyruk,
-                       css_kapisi, hareket_kapisi, cip_kapisi, sayi_eki)
+                       css_kapisi, hareket_kapisi, cip_kapisi, sayi_iyelik)
 import kur_kosu, kur_karne
 from kur_karne import katla, slug_kelimeleri, _degerler, _parcalar, maske
 
@@ -562,7 +562,7 @@ def _sayilar(ad, m, v):
     an = _an(v["an"])
     an_tr = " (%s)" % an[0] if an else ""
     an_en = " (%s)" % an[1] if an else ""
-    ek = lambda x: sayi_eki(x)
+    ek = lambda x: sayi_iyelik(x)   # "N hükümden M'sı geçti": iyelik (36'sı), belirtme değil (36'yı)
     # Başlığın birimi tek kaynaktan (kur_ortak.KAYIT_BIRIM; 9. tur c1: beş dalda ayrı ayrı gömülüydü)
     h1 = ("%s · %d %s" % (AD[ad][2], n, O.kayit_birimi(ad)[0]),
           "%s · %d %s" % (AD[ad][3], n, O.kayit_birimi(ad)[1][:-1] if n == 1 else O.kayit_birimi(ad)[1]))   # EN tekil (11. tur)

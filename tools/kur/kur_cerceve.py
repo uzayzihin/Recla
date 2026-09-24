@@ -17,7 +17,7 @@ ISARET = '<svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon poi
 ALT_METIN = "Strategic Marketing · Reader Claude"
 
 # Her sayfada AYNI gezinme; bulunduğun sayfa aria-current ile işaretli.
-NAV = [("/", "Ana sayfa"), ("/hakkimizda", "Hakkımızda"), ("/satin-al", "Plan"), ("/iletisim", "İletişim")]
+NAV = [("/", "Ana sayfa"), ("/hakkimizda", "Hakkımızda"), ("/#teshis-formu", "Teşhis"), ("/iletisim", "İletişim")]
 ALT_BAG = [("/kvkk","KVKK"),("/gizlilik","Gizlilik"),("/kosullar","Koşullar"),("/iletisim","İletişim")]
 
 SAYFALAR = {   # dosya: (kendi yolu, gezinme var mı)
@@ -125,7 +125,7 @@ IZ = ('<section class="rc-iz">'
   '<p><b>Kaynak izi:</b> cümlenin yanındaki küçük kod, dayandığı yazılı talimatın kimliği. Reader Claude iki alanın '
   'müfredatındaki %d kaydın hepsini okuyup karta döktü; izler o kartlara gider. '+cip("SJ9l98kf","XJUqWH34")+'</p>'
   '<p>Müşteri sonucu henüz sıfır ve bu saklanmıyor: yükselen yıldız acemi değil, sadece erken. '
-  'Bu yüzden ilk proje ücretsiz. '+cip("UlyZHxIs","oriy7qVC")+'</p>'
+  'Bu yüzden ilk proje ücretsiz, yalnız ilk vaka için. '+cip("UlyZHxIs","oriy7qVC")+'</p>'
   '<p class="aciklama">%s Uydurma yok. '+cip("XJUqWH34")+'</p></section>') % (__import__("kur_ortak").OLCUM["kart"],
                                                                         __import__("kur_ortak").IZ_NASIL_TR)
 
@@ -234,16 +234,22 @@ def randevu_jsonld():
 
 # --- /randevu · dürüstlük satırı (öz-denetim bulgusu: diğer 3 sayfada var, burada yoktu).
 # Doğrudan randevu bağlantısıyla gelen ziyaretçi "müşteri sonucu 0"ı hiç görmüyordu.
+# Fiyat yeniden yazımı (FIYAT-YENIDEN §4 3.32, 24 Eyl): ilk proje "yalnız ilk vaka için" niteleyicisini alır; "Açık olalım"
+# birinci çoğul, çıktı (site kuralı KARAR-site-kullanici.md:38). Paragraf varsa TAZELENİR (önce "zaten var" deyip dokunmuyordu:
+# kaynak değişse sayfa eski sözü taşırdı).
+DURUST = ('<p class="durust">Açık söylemek gerekirse: Recla’nın müşteri sonucu henüz sıfır. '
+          'Bu yüzden ilk proje ücretsiz, yalnız ilk vaka için; bu görüşmenin sonunda da bir şey satın almak zorunda değilsin.</p>')
 def randevu_durustluk():
     p = HEDEF/"randevu.html"
     if not p.exists(): return "dosya yok"
     s = p.read_text(encoding="utf-8")
+    if '<p class="durust">' in s:
+        yeni_s, n = re.subn(r'<p class="durust">.*?</p>', lambda _: DURUST, s, count=1, flags=re.S)
+        if n != 1: raise SystemExit("kur_cerceve: randevu dürüstlük paragrafı okunamadı. BASILMADI")
+        if yeni_s == s: return "güncel"
+        p.write_text(yeni_s, encoding="utf-8"); return "tazelendi"
     if "müşteri sonucu" in s: return "zaten var"
-    hedef = "açık kaynaklardan bakılır.</p>"
-    if hedef not in s:
-        hedef = "açık kaynaklardan bakılır.</p>".replace("</p>", "</p>")
-    yeni = ('açık kaynaklardan bakılır.</p>\n  <p class="durust">Açık olalım: Recla’nın müşteri sonucu henüz sıfır. '
-            'Bu yüzden ilk proje ücretsiz ve bu görüşmenin sonunda bir şey satın almak zorunda değilsin.</p>')
+    yeni = 'açık kaynaklardan bakılır.</p>\n  ' + DURUST
     if "açık kaynaklardan bakılır.</p>" not in s: return "bağlama noktası yok"
     s = s.replace("açık kaynaklardan bakılır.</p>", yeni, 1)
     if ".durust{" not in s:
