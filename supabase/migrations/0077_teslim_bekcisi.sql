@@ -189,6 +189,10 @@ grant execute on function resend_imza_beklenen(text, text, text) to service_role
 -- ── 4 · e-posta başına teslim durumu ─────────────────────────────────────────
 -- durum önceliği: sikayet > bounce > bastirildi > basarisiz > teslim > gecikmede > bekliyor
 -- (teslimden SONRA gelen şikâyet/bounce durumu ezer: son söz alıcı tarafınındır)
+-- Yalnız TESLİM YAŞAM DÖNGÜSÜ olayları sayılır. opened · clicked · received · scheduled events'e yazılır
+-- ama durumu belirlemez: 24 Eyl gece Resend panelinde 19 olayın hepsi seçildi. Webhook'tan önce
+-- gönderilip sonra açılan bir e-postanın tek olayı `opened` olur; o sayılsaydı 'bekliyor' → 30 dk sonra
+-- yanlış "sessiz" uyarısı giderdi (teslim_bekcisi_sinama.py test 34, eski hâlde kırmızı ölçüldü).
 create or replace view resend_teslim with (security_invoker = true) as
 with o as (
   select payload->>'email_id'                                   as email_id,
@@ -197,7 +201,10 @@ with o as (
          created_at,
          payload
     from events
-   where type like 'resend.email.%'
+   where type like 'resend.email.%'   -- kısmi indeks (events_resend_email_idx) kullanılabilsin diye kalır
+     and type in ('resend.email.sent', 'resend.email.delivered', 'resend.email.delivery_delayed',
+                  'resend.email.bounced', 'resend.email.complained', 'resend.email.failed',
+                  'resend.email.suppressed')
      and coalesce(payload->>'email_id', '') <> ''
 )
 select email_id,

@@ -326,6 +326,25 @@ S.append(test(33, "RLS'e tabi rol (events yetkisi yok) raporu çağırınca da s
   "(select (rapor->'sayilar'->>'bounce')::int = 1 and (rapor->'sayilar'->>'sikayet')::int = 1 from k13)",
   "(select rapor->'sayilar' from k13)"))
 
+# ── 34 · 19 olay seçili (kullanıcı 24 Eyl gece panelde hepsini işaretledi; §3 8 olay diyordu) ──
+# Yalnız opened/clicked/received/scheduled olayı gelen e-posta (ör. webhook'tan ÖNCE gönderilmiş, sonra
+# açılmış) teslim durumuna girmemeli: girerse 'bekliyor' → 30 dk sonra yanlış "sessiz" uyarısı.
+# Olayın kendisi events'te kalır (a0GjG6td "Log everything").
+S.append(rapor("k14a", "'2026-09-23T16:00:00Z'::timestamptz"))
+S.append(olay("r21", "sv-18", "resend.email.opened", "e-acik-1", {"to": ["eski@ornek.test"]}, "info", "2026-09-23T14:00:00Z"))
+S.append(olay("r22", "sv-19", "resend.email.clicked", "e-acik-1", {"to": ["eski@ornek.test"]}, "info", "2026-09-23T14:05:00Z"))
+S.append(olay("r23", "sv-20", "resend.email.received", "e-gelen-1", {"to": ["gelen@recla.app"]}, "info", "2026-09-23T14:00:00Z"))
+S.append(olay("r24", "sv-21", "resend.email.scheduled", "e-plan-1", {"to": ["plan@ornek.test"]}, "info", "2026-09-23T14:00:00Z"))
+S.append(rapor("k14b", "'2026-09-23T16:00:00Z'::timestamptz"))
+S.append(test(34, "yalnız opened/clicked/received/scheduled gelen e-posta sorun ve sayı DOĞURMAZ; olay events'te kalır",
+  "(select not exists (select 1 from jsonb_array_elements(rapor->'sorunlar') x "
+  "                     where x->>'email_id' in ('e-acik-1', 'e-gelen-1', 'e-plan-1')) from k14b) "
+  "and (select rapor->'sayilar' from k14b) = (select rapor->'sayilar' from k14a) "
+  "and not exists (select 1 from resend_teslim where email_id in ('e-acik-1', 'e-gelen-1', 'e-plan-1')) "
+  "and (select count(*) from events where type like 'resend.email.%' and payload->>'email_id' in ('e-acik-1', 'e-gelen-1', 'e-plan-1')) = 4",
+  "(select jsonb_build_object('sorunlar', (select jsonb_agg(x->>'anahtar') from k14b, jsonb_array_elements(rapor->'sorunlar') x), "
+  "                           'once', (select rapor->'sayilar' from k14a), 'sonra', (select rapor->'sayilar' from k14b)))"))
+
 S.append(r"\echo '__TB_BAS__'")
 S.append("select 'TB|' || no || '|' || gecti || '|' || ad || '|' || coalesce(detay, '') from _tb order by no;")
 S.append(r"\echo '__TB_SON__'")

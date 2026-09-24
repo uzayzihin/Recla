@@ -92,7 +92,7 @@ fi
 
 echo
 echo "▸ n8n SQL denetimi (workflow'lar şemaya karşı)"
-RECLA_REPO="$REPO" python3 "$BURASI/n8n_sql_denetimi.py" "$DB" | tail -16
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/n8n_sql_denetimi.py" "$DB" | tail -16
 n8n_kod=${PIPESTATUS[0]}
 
 echo
