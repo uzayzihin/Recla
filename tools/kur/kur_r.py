@@ -707,6 +707,7 @@ def jsonld():
     sayfa = {"@context": "https://schema.org", "@type": "WebPage", "name": BASLIK,
              "url": "https://recla.app/robots", "description": DESC, "inLanguage": ["tr", "en"],
              "isPartOf": {"@type": "WebSite", "name": "Recla", "url": "https://recla.app/"},
+             # Geçici gün: basılı gövde tamamlanınca sayfa_tarihi() üzerine yazar (aşağıda, kapılardan önce).
              "dateModified": "%04d-%02d-%02d" % (__import__("datetime").date.today().timetuple()[:3])}
     sss = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q_tr,
@@ -766,6 +767,12 @@ assert "@@" not in doc, "doldurulmamış yer tutucu kaldı"
 from kur_ortak import sayfa_ayikla
 doc, _once = sayfa_ayikla(doc, "robots.html")
 print("robots.html ölü CSS sınıfı: %d → 0" % _once)
+# Sayfa tarihi TEK KAYNAKTAN (24 Eyl, PR #51 öz-denetim 7. tur engel 2): dateModified basım günü değil, bu içeriğin git'te ilk
+# göründüğü gün (içerik yeniyse basım günü). sitemap.xml'in /robots lastmod'u aynı işlevden basılır (kur_cerceve); iki gün
+# ayrışırsa kur_cerceve basımı durur. Önce basım günüydü: sayfa 24 Eyl, sitemap 23 Eyl diyordu.
+from kur_ortak import sayfa_tarihi, tarih_yaz
+doc, _n = tarih_yaz(doc, sayfa_tarihi("robots.html", doc))
+assert _n == 1, "robots.html: dateModified %d kez yazıldı (1 olmalı)" % _n
 css_kapisi(doc, "robots.html")
 hareket_kapisi(doc, "robots.html")
 kunye_kapisi(doc, "robots.html")

@@ -7,6 +7,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 # Künye TEK kaynaktan (F7b): kaşe OLGULAR.md'den kur_ortak.KASE'ye okunur; altbilgi, hukuk metinlerindeki şirket bloğu ve
 # JSON-LD kurum düğümü aynı dizgeyi basar (kETG9fgX NAP birebir).
 from kur_ortak import KASE, kunye, ld_kurum, kunye_kapisi, KunyeDurdu, sayi_ayrilma_eki, terim_kapisi, IzDurdu
+# Sayfa tarihi TEK kaynaktan (öz-denetim 7. tur engel 1-2): sitemap lastmod · "Son güncelleme" · dateModified.
+from kur_ortak import sayfa_tarihi, tarih_yaz, tarih_beyanlari, tarih_uzun, TarihDurdu
+import kur_ortak as _ko
 
 # Varsayılan hedef: DEPO KÖKÜ (tools/kur/../..). Başka yere basmak için RECLA_HEDEF.
 HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", pathlib.Path(__file__).resolve().parent.parent.parent))
@@ -434,20 +437,75 @@ def satin_al_temizle():
 
 # --- sitemap · her <url> lastmod taşımalı. PR #22 /robots ekledi ama lastmod'suz;
 # metinsel birleşme çakışma vermediği için sessizce tutarsız kalıyordu.
+# 24 Eyl (PR #51 öz-denetim 7. tur engel 2): bu adım yalnız EKSİK lastmod ekliyordu, var olanı hiç güncellemiyordu. PR /robots,
+# /hakkimizda, /gizlilik, /kvkk'yı değiştirdi, dördü 2026-09-23 kaldı; robots.html kendi içinde dateModified 2026-09-24 diyordu.
+# Şimdi HER <url>'nin lastmod'u sayfa_tarihi()'nden yazılır (kur_ortak: içeriğin git'te ilk göründüğü gün, yoksa basım günü).
+# KAPI: adresin sayfa dosyası yoksa, ya da sayfanın kendi tarih beyanı (dateModified · "Son güncelleme") aynı günü
+# söylemiyorsa basım DURUR (yazılan dosya 0). robots.html'i kur_r basar; bu adım onu yazmaz, yalnız ölçer.
+SITEMAP_NOT = ("lastmod: sayfa dosyasının main'deki son içerik değişikliği (git log).",
+               "lastmod: sayfanın bugünkü içeriğinin git'te ilk göründüğü gün (tarih alanları hariç;\n"
+               "     tools/kur/kur_ortak.py sayfa_tarihi). kur_cerceve.py basar, elle yazılmaz.")
+def _loc_dosya(kok, loc):
+    """sitemap adresi → depo köküne göre sayfa dosyası (cleanUrls: /kvkk → kvkk.html, /robots/site/log → …/index.html)."""
+    from urllib.parse import urlsplit
+    u = urlsplit(loc.strip())
+    if u.scheme != "https" or u.netloc != "recla.app":
+        return None
+    y = u.path.strip("/")
+    for rel in ([y + ".html", y + "/index.html"] if y else ["index.html"]):
+        if (kok/rel).is_file():
+            return rel
+    return None
+def _sitemap_loclari(xml):
+    return [m.strip() for m in re.findall(r"<loc>([^<]*)</loc>", xml)]
+def son_guncelleme():
+    """Hukuk sayfalarının "Son güncelleme" satırı sayfa_tarihi()'nden. Önce elle yazılmıştı: "26 Mayıs 2026" kaldı, oysa
+    kvkk ve gizlilik metni 24 Eyl'de (veri yeri satırı), kosullar metni 23 Eyl'de (künye) değişti. Biçim tanınmazsa DURUR."""
+    d = []
+    for p in sorted(HEDEF.glob("*.html")):
+        s = p.read_text(encoding="utf-8")
+        if "Son güncelleme" not in s:
+            continue
+        if any(b is None for a, b in tarih_beyanlari(s)):
+            raise TarihDurdu("%s: 'Son güncelleme' biçimi tanınmadı (beklenen '24 Eylül 2026'). BASILMADI" % p.name)
+        g = sayfa_tarihi(p.name, s)
+        y, n = tarih_yaz(s, g)
+        if y != s:
+            p.write_text(y, encoding="utf-8"); d.append("%s %s" % (p.name, tarih_uzun(g)))
+    return "%d sayfa değişti%s" % (len(d), (": " + " · ".join(d)) if d else "")
 def sitemap_lastmod():
-    import re as _re, datetime
     p = HEDEF/"sitemap.xml"
     if not p.exists(): return "dosya yok"
     s = p.read_text(encoding="utf-8")
-    bugun = datetime.date.today().isoformat()
+    s = s.replace(*SITEMAP_NOT)
+    degisen = []
     def yama(m):
-        b = m.group(1)
-        if "<lastmod>" in b: return m.group(0)
-        return m.group(0).replace("</loc>", "</loc>\n    <lastmod>%s</lastmod>" % bugun, 1)
-    s2, n = _re.subn(r'<url>(.*?)</url>', yama, s, flags=_re.S)
+        blok = m.group(0)
+        loc = _sitemap_loclari(blok)
+        if len(loc) != 1:
+            raise TarihDurdu("sitemap.xml: <url> içinde %d <loc> var (1 olmalı). BASILMADI" % len(loc))
+        rel = _loc_dosya(HEDEF, loc[0])
+        if rel is None:
+            raise TarihDurdu("sitemap.xml: %s için sayfa dosyası yok. BASILMADI" % loc[0])
+        metin = (HEDEF/rel).read_text(encoding="utf-8")
+        g = sayfa_tarihi(rel, metin)
+        for alan, b in tarih_beyanlari(metin):
+            if b != g:
+                raise TarihDurdu("%s: sayfa %s %s diyor, içeriğin günü %s (sayfa_tarihi). Tek kaynak ayrıştı. BASILMADI"
+                                 % (rel, alan, b.isoformat() if b else "tanınmayan biçim", g.isoformat()))
+        eski = re.search(r"<lastmod>([^<]*)</lastmod>", blok)
+        if eski:
+            yeni = blok.replace(eski.group(0), "<lastmod>%s</lastmod>" % g.isoformat(), 1)
+        else:
+            yeni = blok.replace("</loc>", "</loc>\n    <lastmod>%s</lastmod>" % g.isoformat(), 1)
+        if yeni != blok:
+            degisen.append("%s %s→%s" % (rel, eski.group(1) if eski else "yok", g.isoformat()))
+        return yeni
+    s2 = re.sub(r"<url>.*?</url>", yama, s, flags=re.S)
     p.write_text(s2, encoding="utf-8")
-    eksik = len(_re.findall(r'<url>(?:(?!<lastmod>).)*?</url>', s2, _re.S))
-    return "%d url · lastmod eksik %d" % (len(_re.findall(r'<url>', s2)), eksik)
+    eksik = len(re.findall(r'<url>(?:(?!<lastmod>).)*?</url>', s2, re.S))
+    return "%d url · lastmod eksik %d · güncellenen %d%s" % (len(re.findall(r'<url>', s2)), eksik, len(degisen),
+                                                              (": " + " · ".join(degisen)) if degisen else "")
 
 # --- ERİŞİLEBİLİRLİK · karşıtlık AA (4.5 metin / 3.0 grafik). Ölçüldü 22 Eyl:
 # --muted #98958C zeminlerde 2,55–2,89; --gold #C85A3A metin olarak 3,84; beyaz/krem
@@ -555,8 +613,11 @@ ELLE_SAYFA = ("isletme-test.html",)                 # üreticisi yok, elle yazı
 def _sahne_dosyalari(kok):
     """Sahneye kopyalanan küme: kökteki bütün HTML + assets/*.css + sitemap.xml. Kümeyi dar tutmak ('dokunulan liste')
     sessiz kayıp doğurur: listede olmayan sayfanın adımı sahnede 'dosya yok' der ve geçer."""
+    # sitemap'in işaret ettiği alt dizin sayfaları da (günlükler, vakalar): lastmod'ları sahnede ölçülür (24 Eyl, 7. tur engel 2).
+    sm = kok/"sitemap.xml"
+    alt = [r for r in (_loc_dosya(kok, l) for l in (_sitemap_loclari(sm.read_text(encoding="utf-8")) if sm.exists() else [])) if r]
     return sorted({q.relative_to(kok).as_posix() for q in list(kok.glob("*.html")) + list(kok.glob("assets/*.css"))
-                   + list(kok.glob("sitemap.xml"))})
+                   + list(kok.glob("sitemap.xml"))} | set(alt))
 def adimlar():
     # 1) legal.css: palet + çerçeve stilleri
     c = HEDEF/"assets/legal.css"; x = c.read_text(encoding="utf-8")
@@ -608,9 +669,11 @@ body{flex-direction:column}
     print("  hakkimizda metin:", hakkimizda_metin())
     print("  em dash:", em_dash_temizle())
     print("  satin-al:", satin_al_temizle())
-    print("  sitemap:", sitemap_lastmod())
     print("  AA karşıtlık:", aa_karsitlik())
     print("  kaşe künyesi:", kunye_hizala())
+    # Tarih adımları EN SONDA: içeriği değiştiren bütün adımlardan sonra ölçülür (sayfa_tarihi basılacak içeriğe bakar).
+    print("  son güncelleme:", son_guncelleme())
+    print("  sitemap:", sitemap_lastmod())
 
 def sahneli_bas(gercek=None, sessiz=False):
     """Adımları sahnede koşturur, kapıları uygular, yalnız hepsi geçerse gerçek hedefe yazar. Dönüş: yazılan dosyalar."""
@@ -712,7 +775,141 @@ def terim_sina():
     print("kur_cerceve terim sınaması: kırmızı %d · yeşil 1 · kalan %d" % (len(KIRMIZI), kalan))
     return kalan
 
+# --- SAYFA TARİHİ DENETİMİ + SINAMASI (24 Eyl, PR #51 öz-denetim 7. tur engel 1-2) ----------------------------------------
+def tarih_denetle(kok=None, sessiz=False):
+    """Yan etkisiz: sitemap'in her adresi için lastmod, sayfanın tarih beyanları (dateModified · "Son güncelleme") ve
+    sayfa_tarihi() aynı günü mü söylüyor. Sitemap dışındaki kök sayfaların beyanları da ölçülür. Dönüş: sorun listesi."""
+    kok = pathlib.Path(kok or HEDEF)
+    sorun, gorulen = [], set()
+    xml = (kok/"sitemap.xml").read_text(encoding="utf-8")
+    def olc(rel, lm, sitemapte):
+        metin = (kok/rel).read_text(encoding="utf-8")
+        g = sayfa_tarihi(rel, metin)
+        beyan = tarih_beyanlari(metin)
+        if sitemapte and lm != g.isoformat():
+            sorun.append("%s: sitemap lastmod %s, içeriğin günü %s" % (rel, lm, g.isoformat()))
+        for a, b in beyan:
+            if b != g:
+                sorun.append("%s: %s %s, içeriğin günü %s" % (rel, a, b.isoformat() if b else "tanınmayan biçim", g.isoformat()))
+        if not sessiz and (sitemapte or beyan):
+            print("  %-40s lastmod %-10s · içerik günü %s%s" % (rel, lm or "-", g.isoformat(),
+                  "".join(" · %s %s" % (a, b.isoformat() if b else "?") for a, b in beyan)))
+    for blok in re.findall(r"<url>.*?</url>", xml, re.S):
+        loc = _sitemap_loclari(blok)
+        rel = _loc_dosya(kok, loc[0]) if len(loc) == 1 else None
+        if rel is None:
+            sorun.append("sitemap %s: sayfa dosyası yok" % loc); continue
+        lm = re.search(r"<lastmod>([^<]*)</lastmod>", blok)
+        gorulen.add(rel); olc(rel, lm.group(1) if lm else None, True)
+    for q in sorted(kok.glob("*.html")):
+        if q.name not in gorulen:
+            olc(q.name, None, False)
+    return sorun
+
+def tarih_sina():
+    """Kırmızı/yeşil. Gerçek depoya dokunmaz: depo sayfalarının geçici kopyasında koşar. Sınama günü BUGÜN DIŞI bir gündür
+    (2027-01-15): içeriği değişmeyen sayfa gününü KORUMALI (sahte değişiklik günü yok), içeriği değişen sayfa o günü almalı.
+    Beklenen günler elle yazılmaz: depodaki içerikten sayfa_tarihi() ile ölçülür."""
+    import shutil, tempfile, hashlib, datetime as _dtm
+    kok = pathlib.Path(HEDEF)
+    GUN = _dtm.date(2027, 1, 15)
+    bek = {rel: sayfa_tarihi(rel, (kok/rel).read_text(encoding="utf-8"))
+           for rel in ("robots.html", "kvkk.html", "gizlilik.html", "kosullar.html", "hakkimizda.html")}
+    def iz(d):
+        return {q.relative_to(d).as_posix(): hashlib.sha256(q.read_bytes()).hexdigest() for q in sorted(d.rglob("*")) if q.is_file()}
+    def lastmod(k, rel):
+        for blok in re.findall(r"<url>.*?</url>", (k/"sitemap.xml").read_text(encoding="utf-8"), re.S):
+            loc = _sitemap_loclari(blok)
+            if loc and _loc_dosya(k, loc[0]) == rel:
+                m = re.search(r"<lastmod>([^<]*)</lastmod>", blok)
+                return m.group(1) if m else None
+    def son(k, ad):
+        m = re.search(r"Son güncelleme: ([^<]*)<", (k/ad).read_text(encoding="utf-8"))
+        return m.group(1) if m else None
+    def degistir(k, ad, a, b, n=1):
+        q = k/ad; x = q.read_text(encoding="utf-8")
+        if x.count(a) < 1:
+            raise AssertionError("sınama kurulamadı: %s içinde %r yok" % (ad, a[:60]))
+        q.write_text(x.replace(a, b, n), encoding="utf-8")
+    def lastmod_yap(k, rel, deger):      # deger None: lastmod satırını sil
+        x = (k/"sitemap.xml").read_text(encoding="utf-8")
+        def f(m):
+            loc = _sitemap_loclari(m.group(0))
+            if not loc or _loc_dosya(k, loc[0]) != rel: return m.group(0)
+            if deger is None: return re.sub(r"\n\s*<lastmod>[^<]*</lastmod>", "", m.group(0))
+            return re.sub(r"<lastmod>[^<]*</lastmod>", "<lastmod>%s</lastmod>" % deger, m.group(0))
+        (k/"sitemap.xml").write_text(re.sub(r"<url>.*?</url>", f, x, flags=re.S), encoding="utf-8")
+        if lastmod(k, rel) != deger: raise AssertionError("sınama kurulamadı: sitemap %s" % rel)
+    SON = lambda k, ad: re.sub(r"Son güncelleme: [^<]*<", "Son güncelleme: 26 Mayıs 2026<", (k/ad).read_text(encoding="utf-8"))
+    ORNEK = [
+     # (ad, tür, kur, bekle) · tür: "düzelt" = basım geçer ve tarihi DÜZELTİR · "dur" = basım DURUR, yazılan dosya 0
+     ("7.2 kırmızısı: var olan lastmod bayat (/robots 2026-09-23 ↔ dateModified; /kvkk 2026-01-01)", "düzelt",
+      lambda k: (lastmod_yap(k, "robots.html", "2026-09-23"), lastmod_yap(k, "kvkk.html", "2026-01-01")),
+      lambda k: lastmod(k, "robots.html") == bek["robots.html"].isoformat() and lastmod(k, "kvkk.html") == bek["kvkk.html"].isoformat()),
+     ("7.1 kırmızısı: 'Son güncelleme' elle eski (26 Mayıs 2026) kvkk + gizlilik", "düzelt",
+      lambda k: [(k/a).write_text(SON(k, a), encoding="utf-8") for a in ("kvkk.html", "gizlilik.html")],
+      lambda k: son(k, "kvkk.html") == tarih_uzun(bek["kvkk.html"]) and son(k, "gizlilik.html") == tarih_uzun(bek["gizlilik.html"])),
+     ("kvkk metni değişti: yalnız kvkk sınama gününü alır, gizlilik/kosullar/robots gününü korur", "düzelt",
+      lambda k: degistir(k, "kvkk.html", "</main>", "<p>Sınama maddesi.</p></main>"),
+      lambda k: (son(k, "kvkk.html") == tarih_uzun(GUN) and lastmod(k, "kvkk.html") == GUN.isoformat()
+                 and lastmod(k, "gizlilik.html") == bek["gizlilik.html"].isoformat() and son(k, "gizlilik.html") == tarih_uzun(bek["gizlilik.html"])
+                 and lastmod(k, "kosullar.html") == bek["kosullar.html"].isoformat() and lastmod(k, "robots.html") == bek["robots.html"].isoformat())),
+     ("hakkımızda metni değişti (tarih beyanı yok): lastmod sınama günü", "düzelt",
+      lambda k: degistir(k, "hakkimizda.html", "</main>", "<p>Sınama cümlesi.</p></main>"),
+      lambda k: lastmod(k, "hakkimizda.html") == GUN.isoformat() and lastmod(k, "kvkk.html") == bek["kvkk.html"].isoformat()),
+     ("lastmod eksik: eklenir", "düzelt",
+      lambda k: lastmod_yap(k, "robots.html", None),
+      lambda k: lastmod(k, "robots.html") == bek["robots.html"].isoformat()),
+     ("robots.html dateModified elle değişti (2026-09-20)", "dur",
+      lambda k: degistir(k, "robots.html", '"dateModified": "%s"' % bek["robots.html"].isoformat(), '"dateModified": "2026-09-20"'), None),
+     ("robots.html gövdesi elle değişti, kur_r'siz (dateModified eski gün kaldı)", "dur",
+      lambda k: degistir(k, "robots.html", "</main>", "<p>elle</p></main>"), None),
+     ("sitemap'te dosyası olmayan adres", "dur",
+      lambda k: degistir(k, "sitemap.xml", "</urlset>", "  <url>\n    <loc>https://recla.app/olmayan-sayfa</loc>\n    <lastmod>2026-09-23</lastmod>\n  </url>\n</urlset>"), None),
+     ("'Son güncelleme' biçimi tanınmıyor ('Mayıs 2026')", "dur",
+      lambda k: (k/"kvkk.html").write_text(re.sub(r"Son güncelleme: [^<]*<", "Son güncelleme: Mayıs 2026<", (k/"kvkk.html").read_text(encoding="utf-8")), encoding="utf-8"), None),
+    ]
+    kalan = 0
+    for ad, tur, kur, bekle in ORNEK + [("depo kopyası, sınama günü 2027-01-15", "yeşil", None, None),
+                                          ("depo kopyası, bugün", "yeşil-bugün", None, None)]:
+        with tempfile.TemporaryDirectory(prefix="cerceve-tarih-") as t:
+            k = pathlib.Path(t)
+            for rel in _sahne_dosyalari(kok):
+                (k/rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(kok/rel, k/rel)
+            if kur: kur(k)
+            once = iz(k)
+            _ko.BUGUN = None if tur == "yeşil-bugün" else GUN
+            try:
+                yaz = sahneli_bas(k, sessiz=True); durdu = None
+            except TarihDurdu as e:
+                yaz = None; durdu = str(e)
+            finally:
+                _ko.BUGUN = None
+            sonra = iz(k)
+            yazilan = sum(1 for r, v in sonra.items() if once.get(r) != v) + len(set(once) - set(sonra))
+            if tur == "dur":
+                ok = durdu is not None and yazilan == 0
+                print("%s (kırmızı) %s · basım %s · yazılan dosya %d%s" % ("DURDU " if ok else "KAÇTI ", ad,
+                      "durdu" if durdu else "GEÇTİ", yazilan, (" · " + durdu[:110]) if durdu else ""))
+            elif tur == "düzelt":
+                ok = durdu is None and bekle(k)
+                print("%s (kırmızı) %s · basım %s · yazılan %s" % ("DÜZELDİ" if ok else "KALDI  ", ad,
+                      "geçti" if durdu is None else "durdu: " + durdu[:110], ", ".join(yaz or []) or "0"))
+            else:
+                ok = durdu is None and not yaz
+                print("%s (yeşil) %s · yazılan dosya %s%s" % ("GEÇTİ  " if ok else "BOZDU  ", ad, len(yaz or []),
+                      (": " + ", ".join(yaz)) if yaz else (" · " + durdu[:110] if durdu else "")))
+            kalan += not ok
+    print("kur_cerceve tarih sınaması: kırmızı %d · yeşil 2 · kalan %d" % (len(ORNEK), kalan))
+    return kalan
+
 if __name__ == "__main__":
     if "--terim-sina" in sys.argv:
         sys.exit(1 if terim_sina() else 0)
+    if "--tarih-sina" in sys.argv:
+        sys.exit(1 if tarih_sina() else 0)
+    if "--tarih-denetle" in sys.argv:
+        _s = tarih_denetle()
+        print("sayfa tarihi denetimi: sorun %d%s" % (len(_s), "".join("\n  " + x for x in _s)))
+        sys.exit(1 if _s else 0)
     sahneli_bas()
