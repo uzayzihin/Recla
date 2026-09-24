@@ -1,0 +1,27 @@
+# SUPERVISE TEKLİF · GİRDİ KİLİDİ: teklifin bölüm bölüm kanonik özeti (sha256). ELLE YAZILMAZ.
+# Üret: python3 tools/kur/kur_musteri.py supervise --kilit-yaz="<gerekçe>"    Denetle: python3 tools/kur/kur_musteri.py supervise --kilit
+# Kapsam, kanonik biçim ve kilit dışı bölümlerin gerekçesi: tools/kur/kur_musteri.py GİRDİ KİLİDİ · test: test/supervise-kilit.test.mjs
+# Kilitli bölümde tek bayt değişirse (kanonik biçimden sonra) ya da bölüm başlığı eklenir, silinir, yeniden adlanır, yer değiştirirse basım DURUR.
+# Bilinçli değişiklikte bu dosya --kilit-yaz ile AYNI PR'da güncellenir; gerekçe satırı eklenir, PR gövdesine de yazılır.
+# dosya: Bilinc/recla/kararlar-22eyl/1-supervise-teklif.md
+# kanonik: v1 · BOM çıkar · CRLF/CR → LF · NFC · satır sonu boşluğu · bölümün baştaki ve sondaki boş satırları
+# kilit dışı: ## 6 · Açık kalanlar (████ ve sebebi) (açık iş listesi; üretici okumaz, müşteriye gitmez) · ## 7 · Ölçüm (ölçüm günlüğü; üretici okumaz, müşteriye gitmez)
+# gerekçe: 2026-09-24 14:37 · ilk kilit, 18 bölüm (16 kilitli) · ilk kilit: PR #55 onarım 4, şef kararı 24 Eyl (tehdit modeli: tek yazar üretici; D5 sözle yazılan para F2'den kaçtı); teklif 24 Eyl 13:06 sürümü, dosya sha1 282da95d
+23c784ac2b9329dd960022aa4528bef4e857a1e6d28f22b5b34c760d7416000c  (başlık bloğu)
+31e065320f11308ee0ab76c82b41a0f7ac3d2179581a8f23469b5332192c9f62  ## 0 · Hüküm
+575cdd84aa00ae97870455f2e82f1e9d658bb5516a6f690fac7e801d802838d2  ## 1 · Ölçülmüş zemin (karar bunların üstüne kuruldu)
+707e50b7563538b6b70ee6f5c750006c8e17277dd719b5946aa1464d5a76e0bc  ## 2 · (a) Kapsam kutusu `y4NFj4Nv`
+3cf0b1e5de9f7ebeba73792f4a5351db5e11ca887b8e9f159818d6da2e9a4257  ### Pilot · DAHİL
+e4950075cd11a7c4aa6838f25e415071a91efc7406ebc20a8d2142c7caf25b7a  ### Pilot · HARİÇ
+f244dd3dc5366e2dae4ca3dd1cdfbd8915dcfc6fb174488872064be6b626a161  ### Pilot · MÜŞTERİDEN GEREKENLER
+de4b29426f08d57ee8485d1edf37f41e1a214ce28f3be2abdc25e993e3cdc089  ### Pilot · ADIM SIRASI ve TESLİM ÇİZELGESİ (tek tek)
+ef2a879bf028521f33860a3ed2823333a515a324ad66b68b0e03b302929202dc  ## 3 · (b) Fiyat kararı
+202f19eeaea531b91062d5b2ca3fc25455eca4581e628e49dc49c965752db5c6  ### 3.1 · Karar tablosu
+a45a6b5634abb393e03007f08d03784c99fad0a11b2ffbc9f0c58eda056bf248  ### 3.2 · Neden %10-20 kuralı bu teklifte sayı vermiyor
+e3964cd6f5f07cff98faea0580714e4afcc01e748359aa21bacbfb4d3412f50b  ### 3.3 · Taban denetimi `FKndB1AL`
+6af36b9ba412a87770ed2d11b6b5922d9316ddeb4c74792d3db0030366175a6a  ### 3.4 · İlk müşteri niteliği `hdeDjMxG` (yedi niteliğin bugünkü durumu)
+9e13db5ab2cdc4db79e73aa0a9f71dca9dec93dff49762e2d234a614b4423456  ### 3.5 · Elenenler
+d79a313099f72be31cd6c379ba465624a30c8b43559eac1ced9fe3bdff282e09  ## 4 · (c) Gönderim biçimi (dersin sırası)
+b3a4d718f0d35f48fe976b786ed1f94d3aa4cf37133b4c0b1f4521138e0aea4e  ## 5 · (d) Müşteriye e-posta taslağı (GÖNDERİLMEDİ)
+kilit-dışı  ## 6 · Açık kalanlar (████ ve sebebi)
+kilit-dışı  ## 7 · Ölçüm

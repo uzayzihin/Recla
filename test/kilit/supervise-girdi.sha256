@@ -1,0 +1,100 @@
+# SUPERVISE · GİRDİ ENVANTERİ + GİRDİ KİLİDİ: üreticinin supervise basımında okuduğu her dosya, listelediği her klasör ve ortam değişkeni. ELLE YAZILMAZ.
+# Üret: python3 tools/kur/kur_musteri.py supervise --girdi-yaz="<gerekçe>" [--onceki=<eski kopyaların kökü>]    Denetle: python3 tools/kur/kur_musteri.py supervise --kilit
+# Ölçüm tablosu (yol · ne okunuyor · sayfa metnine ulaşıyor mu, işaret cümlesiyle): test/kilit/supervise-girdi-envanter.md (tools/kur/envanter_olc.py)
+# Kökler: KOK = RECLA_OLCUM_KOK (EV/Documents/$) · DEPO = depo kökü · HEDEF = RECLA_HEDEF (varsayılan DEPO) · EV = kullanıcı veritabanındaki ev dizini (pwd; HOME okunmaz) · ORTAM = ortam değişkeni. Desende * klasör aşmaz, ** aşar.
+# Kip: sha256 = ham bayt özeti, (a) kanonik özet kilidi · an = mtime ns, dosyanın anı sayfaya saat olarak ulaşır (a) · teklif = bölüm kilidi (a) · beyaz = IZINLI_OLGU (b) · depo = depoda, PR farkında görünür (R2) · liste = klasör listelemesi · kapi = yazım kapısının okuduğu depo dosyası · arac = başsız tarayıcının TEK yolu, değer = --version çıktısı (ikilinin baytı R4) · ortam = ortam değişkeni, değer = <tür>:<sayfaya ulaşma>
+# Envanter dışı okuma, listeleme ya da ortam okuması = basım DURUR; kilit tutmazsa basım DURUR; envanterde olup okunmayan yol = --kilit KIRMIZI (bayat envanter). Kilit değerinin her değişimi test/kilit/supervise-kilit-farki.md'de (kilit defteri, R1).
+# gerekçe: 2026-09-24 15:52 · ilk envanter, 83 yol (sha256 47 · an 4 · teklif 1 · beyaz 1 · depo 10 · liste 15 · kapi 3 · arac 2) · ilk girdi envanteri: PR #55 onarım 5, şef kararı 24 Eyl (sınayıcı @828f895 telefon özeti girdi yolu); basım okuma izinden ölçüldü
+# gerekçe: 2026-09-24 17:26 · değişen 13: + sha256 KOK/Robotlar/kurulum/skills/geo/denetle.py; + sha256 KOK/Robotlar/kurulum/skills/geo/ortak.py; + depo DEPO/test/kilit/*; + liste DEPO/test/kilit; + arac EV/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell; + ortam ORTAM/HOME; + ortam ORTAM/RECLA_HEDEF; + ortam ORTAM/RECLA_KROM … · onarım 6, şef kararı 24 Eyl (1)-(4): ortam değişkenleri envantere satır (6), başsız tarayıcı tek yol + sürüm (desen yerine), kurulum denetçisi sha256 (--kilit yeniden koşar), test/kilit okuması (kilit defteri denetimi)
+sha256  7d0f37cd4a9e71e052d3033ea8b302c3ad483966ba6e73862468e7c551632637  KOK/Bilinc/kartlar/ai-automation/BitpU5y9.md
+sha256  8b0da2624b9bc0332be09e5118d894ef1c89a635dd19ec556cc663a256636896  KOK/Bilinc/kartlar/ai-automation/DruFs8PM.md
+sha256  d8286f9306ae83751b3083897442f38cc5f61431e4351e238bdd40285e40efc0  KOK/Bilinc/kartlar/ai-automation/TBhS34km.md
+sha256  fdf2bd0b312adcaa61b22b6f9e27ecc843a8db1c38517de1312041a2b85b1748  KOK/Bilinc/kartlar/ai-automation/TD5WeDXC.md
+sha256  ef1090a53395787b85189eb2539d06681b41a31d8aea7ae05dbb99fd53d42678  KOK/Bilinc/kartlar/ai-automation/UXM1QkBn.md
+sha256  1e2103d3ad1af731ae94c19c746f29ee1b94fc5b66620524d1e227cbf79dd770  KOK/Bilinc/kartlar/ai-automation/XJUqWH34.md
+sha256  9a285627a01136104fdb577d5734666bf39157d26d3662cd23f4fecf56143a01  KOK/Bilinc/kartlar/ai-automation/lX9YlG3M.md
+sha256  dd2519d4823f52077daafdaab799e4ee9c899aec8268ec30e3d81b6b2e8b7464  KOK/Bilinc/kartlar/ai-automation/mKtyYa7N.md
+sha256  ce93c4004d084508ad4238fa4a6a511b0a96bc0ceb8d70e2b079280f3043b7a3  KOK/Bilinc/kartlar/ai-automation/nbjnnQSi.md
+sha256  fff7d7e16c7c0b1ef13ddcf4f289969adab0f93db3667cfad0d06148bfea2629  KOK/Bilinc/kartlar/ai-automation/oAsDFGO7.md
+sha256  7a3a15be9ea1257771e751b28e15af927b3bfbbd8548a4c8578f41701a4c3cfc  KOK/Bilinc/kartlar/ai-automation/scUvUjUp.md
+sha256  fc08b48a98eea8ffdee4714d9565686befa6ac1de257d920cca8b081785f4171  KOK/Bilinc/kartlar/ai-automation/tgbi10vb.md
+sha256  2d76be2ca705088c23b7e4095fb627efa427ee781950f1e32f90d7f8520dbfdb  KOK/Bilinc/kartlar/ai-automation/waxH48FI.md
+sha256  6a26ed8c8fc66bb0a778ed5d163758830d3ebd7716ea136d1fc2ba84da7a7af7  KOK/Bilinc/kartlar/ai-automation/y4NFj4Nv.md
+sha256  f47a5ff0f5fc4b52c26e6208b803292544094c33e4a8f221ba9fac64e6fe0243  KOK/Bilinc/kartlar/ai-automation/yyEb2XrU.md
+sha256  afb26f7122be386e4cc0c14f0d321f3a7339dfeb66240c9269979312b7ef9fca  KOK/Bilinc/kartlar/strategic-marketing/IcFneFCE.md
+sha256  46a3d8375cc3ca51c5115b533fd155e223f79a992fa81e0e17c0bd983c8a00a5  KOK/Bilinc/kartlar/strategic-marketing/SJ9l98kf.md
+sha256  f0813cf93ce7b11d3bc479a01f5197cc618cc1f297bbbfb7d284227f70843372  KOK/Bilinc/kartlar/strategic-marketing/UlyZHxIs.md
+sha256  cf57c5b9fc76e4668c73bb818048b23c22ac30b8611d1a7bcda79da9dd8940c5  KOK/Bilinc/kartlar/strategic-marketing/biCkn4qo.md
+sha256  8ed4d5e3b748048ae9ae1852900642472e5934b475d81dbf0e213156ba1c0960  KOK/Bilinc/kartlar/strategic-marketing/kETG9fgX.md
+sha256  933ce1a127cc343c402c47190a12c76156beb73b72cf63954b359188edd5c1ee  KOK/Bilinc/kartlar/strategic-marketing/zwJyUuIr.md
+sha256  06fbea6d7288e313e4f8a029423a40ee38ab8bc8147cd16900de9549d9b29e77  KOK/Bilinc/recla/vakalar/supervise-geo.izin.json
+sha256  2ccccfca134114784077a5ea5b8c265d4fbe7b207ccfdf5d9fe035e3253db0fc  KOK/Masters/ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/The Decision Call/Hello, Decision Maker/Commitment Engineering/00-DERS.md
+sha256  04db4b90a627d49bb5ea084d579166d8203c8c4d4154f259bcfb0376c284df0f  KOK/Masters/ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/The Decision Call/Hello, Decision Maker/Commitment Engineering/02-ALTYAZI.md
+sha256  d6148fbe60842a2722a06a29bfac4d38d8ba68a11e8e93a4bc221638a5a19f73  KOK/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/4 - Get Your First Client in 24-48 Hours/How To Get Your First Client/How To Get Your First Cleint/The "Rising Star" Frame/00-DERS.md
+sha256  6562a80d7013fd941aa7f52fafc72f76087800702268a5238cd961b9de3c5830  KOK/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/4 - Get Your First Client in 24-48 Hours/How To Get Your First Client/How To Get Your First Cleint/The "Rising Star" Frame/02-ALTYAZI-ASR-SES.txt
+sha256  7d607afda54afee635c5049c4753435c31e07fd2cde2045d94b8e65ee3c14b28  KOK/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/4 - Get Your First Client in 24-48 Hours/How To Get Your First Client/How To Get Your First Cleint/The "Rising Star" Frame/02-ALTYAZI.md
+sha256  ba39cdfb9ea33d9ef8317000389e81154394c70f1c4ff45afe72a6db8c47ef5e  KOK/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/6 - Get Bigger Clients And Bigger Profits/THE RESTRICTED SECTION/GEO 101/GEO 101/00-DERS.md
+sha256  569787d5e42f6174b811eac8c50b1d4482d69da0670746d6acc2b0d15e98c288  KOK/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/6 - Get Bigger Clients And Bigger Profits/THE RESTRICTED SECTION/GEO 101/GEO 101/02-ALTYAZI-ASR-SES.txt
+sha256  2a608c061009f8c640993f9e0e6095bb23c6631a0c9f70f995a1192141c82ada  KOK/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/6 - Get Bigger Clients And Bigger Profits/THE RESTRICTED SECTION/GEO 101/GEO 101/02-ALTYAZI.md
+sha256  a9395c62bbb101e7790d777d707ac8fefa564976cf134944bae487bb16a08808  KOK/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/Knowledge Vault/Archived Content/Tao Of Marketing/Tao of Marketing - Market Awareness/00-DERS.md
+sha256  725e988a921360c45e400511ad4456262f94a9673533bd435403c0cdf7ca12f6  KOK/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/Knowledge Vault/Archived Content/Tao Of Marketing/Tao of Marketing - Market Awareness/02-ALTYAZI.md
+sha256  2df07fab1cc61228c8687598c34fc94406dd00a671f30df217aee6880bb45095  KOK/Robotlar/kurulum/kayit/20260922-2058-geo-supervise/kosu.txt
+sha256  fb76fbfdb74e7bff1d0cbfe55383d3a769b3e6d7709e100a59b0ea61cff4c66e  KOK/Robotlar/kurulum/kayit/20260922-2058-geo-supervise/olcum.json
+sha256  e20b340af72f214471d347f29f30f99d7a36e9739d67473292db7450674adde8  KOK/Robotlar/kurulum/kayit/20260922-2058-geo-supervise/sonda.py
+sha256  ea42a94546e9bc12ccd5c408ee6844c55a4c99be9af01cce5d026ff24faad91f  KOK/Robotlar/kurulum/kayit/20260922-2058-geo-supervise/telefon-gorusmesi.md
+sha256  c166abb7b4197cb791defef1a22ee8a79eba08f27d5891090755a8b19223bde3  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/girdi.json
+sha256  a73adb1e2eb9cea052cdee44dd81eb044a4af0f585955f91fed926ca1faca765  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/karsilastirma.json
+sha256  aa58a0bb19918ba6f131642665c2377b63e9a730fce83b559541bb2af24552f0  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/kontrol.json
+sha256  662bd8e49ed6124cd819749b0db6d0f849f7ac58c7841d2d7a6cfc82f60f03c2  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/kosu.txt
+sha256  7b2526ececdfb9ee31d06fff33c58c08298255915c9f39d398964a0d4aa58df5  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/musteri-ozet-telefon.md
+sha256  8bbd84977c81002890b87cf70c3ae33a509e5e7f8e65d852832457eccfbd6316  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/olcum-api.json
+sha256  02a14a0a554515a4412e4fc7b814284faeffa65635bee859d4caf2378c624d3f  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/olcum.json
+sha256  2a44bf608e479ca667305152960a429b19c5f0a1bdb8eb57a250151e84ba809c  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/tarayici-yakalama.json
+sha256  4cad5c7f0f5cbe528d7bd56e18aebbbb2b5f40b818099e6d469d99b51b16e960  KOK/Robotlar/kurulum/kayit/20260922-geo-supervise-motorlar/chatgpt.json
+sha256  0ac5a88f26c7d0009de8970d392b317d107e44d3c8496d3428f9c0a0400552a3  KOK/Robotlar/kurulum/kayit/20260922-geo-supervise-motorlar/gemini.json
+sha256  ffed51fd392562a68a151d994f594d8e38199e204b647102eb60450be79a2bd1  KOK/Robotlar/kurulum/kayit/20260922-geo-supervise-motorlar/grok.json
+sha256  1cad41eaadfc56c18366566945b4d4acd024824d2e5ac842abae5cc93b118617  KOK/Robotlar/kurulum/skills/geo/denetle.py
+sha256  43548fb6a02cbb4445d3e24d8de6170ee15d3dd4d8ed3d519afb4a84fb271eb1  KOK/Robotlar/kurulum/skills/geo/ortak.py
+an  1790107315400187446  KOK/Robotlar/kurulum/kayit/20260922-2058-geo-supervise/telefon-gorusmesi.md
+an  1790106611334124508  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/.teslim-cürütme-öncesi.md
+an  1790106539755427590  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/karsilastirma.json
+an  1790108631222770520  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/musteri-ozet-telefon.md
+teklif  test/kilit/supervise-teklif.sha256  KOK/Bilinc/recla/kararlar-22eyl/1-supervise-teklif.md
+beyaz  IZINLI_OLGU  KOK/Bilinc/recla/OLGULAR.md
+depo  -  DEPO/test/kilit/*
+depo  -  DEPO/test/kilit/supervise-girdi.sha256
+depo  -  DEPO/test/kilit/supervise-ozet-denetim.txt
+depo  -  DEPO/test/kilit/supervise-teklif.sha256
+depo  -  DEPO/tools/kur/hareket.js
+depo  -  DEPO/tools/kur/ipucu.py
+depo  -  DEPO/tools/kur/kimlikler3.js
+depo  -  DEPO/tools/kur/kur_musteri.py
+depo  -  DEPO/tools/kur/kur_ortak.py
+depo  -  DEPO/tools/kur/musteri_notr_ad.json
+depo  -  DEPO/tools/kur/ortak.css
+liste  -  DEPO/test/kilit
+liste  -  HEDEF
+liste  -  KOK/Bilinc/kartlar
+liste  -  KOK/Robotlar/kurulum/kayit/20260922-2058-geo-supervise
+liste  -  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise
+liste  -  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/rakip
+liste  -  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/rakip-ilk-olcum-hatali
+liste  -  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/rakip-ilk-olcum-hatali/alkaze.com
+liste  -  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/rakip-ilk-olcum-hatali/referodanismanlik.com
+liste  -  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/rakip-ilk-olcum-hatali/sistemglobal.com.tr
+liste  -  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/rakip/alkaze.com
+liste  -  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/rakip/oksijendanismanlik.com
+liste  -  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/rakip/referodanismanlik.com
+liste  -  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/rakip/sistemglobal.com.tr
+liste  -  KOK/Robotlar/kurulum/kayit/20260922-geo-supervise-motorlar
+liste  -  KOK/Robotlar/kurulum/kayit/20260922-geo-supervise-motorlar/chatgpt-ham
+kapi  -  HEDEF/*.html
+kapi  -  HEDEF/sitemap.xml
+kapi  -  HEDEF/supervise/og.png
+arac  Google Chrome for Testing 153.0.8010.12  EV/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell
+ortam  klasör:okunmaz  ORTAM/HOME
+ortam  klasör:değeri-ulaşmaz  ORTAM/RECLA_HEDEF
+ortam  ikili:görsel-yalnız-tek-yol  ORTAM/RECLA_KROM
+ortam  dosya:içerik-yalnız-envanter-yolu  ORTAM/RECLA_NOTR_AD
+ortam  klasör:değeri-ulaşmaz  ORTAM/RECLA_OLCUM_KOK
+ortam  klasör:değeri-ulaşmaz  ORTAM/TMPDIR
