@@ -53,7 +53,54 @@ const BEKLENEN = [
   [null, 'Girdiler için son gün, onayınızı isteyen e-postada her girdinin yanında yazılıdır.', 2],  // 1.20 (3): 0 → 2
   [null, 'tabanının üstüne çıkarsa', 0],                                              // 1.18: eski eşik (1/6 yeter)
   ['next-steps', "Bu adım bugün satılmaz. Pilotun ölçütü tutarsa, yani ChatGPT ve Claude'un ikisinde de altı sorunun en az 3'ünde Supervise cevapta sayılırsa konuşulur; tutmazsa kapsam genişlemez.", 1],
+  // Şef kararı 24 Eyl B4 (öz-denetim 2. tur): "Sizden gereken" 2. kalemi mail A5 · A8 ile aynı söz (1 panel, "Tam" kullanıcı, Bing'de iş yok)
+  ['next-steps', 'site sahipliği', 0],
+  ['next-steps', 'İki arama motoru panelinde', 0],
+  ['next-steps', 'Search Console\'da Recla\'nın hesabının "Tam" kullanıcı olarak eklenmesi ("Sahip" yetkisi gerekmez); Bing ayrı yetki istemez, site Search Console\'dan içe aktarılır', 1],
 ];
+
+// Öz-denetim 2. tur kapı deliği (a): "incelemede konuşulur" birebir değil, gövdeyle (Recla/CLAUDE.md §1). Bulunma hâlinde inceleme
+// (incelemede · incelemesinde · incelememizde · incelemenizde · incelemelerde · inceleme sırasında; "incelemeden" değil) ile işi
+// incelemeye bırakan fiil gövdesi aynı cümlede. Üretici kapısıyla aynı liste (kur_musteri.py INCELEME_YER · INCELEME_FIIL).
+const INCELEME_YER = /(^|[^a-z])inceleme(si|miz|niz|ler)?n?de(?!n)|(^|[^a-z])inceleme (sirasinda|esnasinda)/;
+const YUMUSAMA = { k: 'g', p: 'b', t: 'd' };
+const govdeDesen = (govdeler) => new RegExp('(^|[^a-z0-9])(' + govdeler.map(katla).flatMap((g) =>
+  (g.length >= 4 && YUMUSAMA[g.at(-1)] ? [g, g.slice(0, -1) + YUMUSAMA[g.at(-1)]] : [g])).join('|') + ')');
+const INCELEME_FIIL = govdeDesen(['konuş', 'belirle', 'kararlaştır', 'netleş', 'görüşül', 'görüşece', 'görüşür', 'sabitle', 'karar ver',
+  'ele alın', 'yazıya geç', 'yazılır', 'yazılacak']);
+const incelemeyeBirakan = (m) => cumleler(m).filter((c) => INCELEME_YER.test(c) && INCELEME_FIIL.test(c));
+
+// Şef kararı 24 Eyl B1: e-posta 8. satırının tek izi y4NFj4Nv, son gün cümlesinin ardında (next-steps aynı cümle çiftini aynı izle basar).
+const SATIR8_IZ = 'her girdinin yanında yazılıdır. <code class="k">y4NFj4Nv</code> Gün ve saati siz seçersiniz.';
+function satir8Sorunu(ham) {
+  const m = ham['e-posta'].match(/<b>Sonraki görüşme<\/b><p>([\s\S]*?)<\/p>/);
+  if (!m) return 'e-posta 8. satırı okunamadı';
+  const cip = [...m[1].matchAll(/<code class="k">([^<]+)<\/code>/g)].map((x) => x[1]);
+  if (cip.join(' ') !== 'y4NFj4Nv' || !m[1].includes(SATIR8_IZ)) return `e-posta 8. satırı izleri [${cip.join(' ')}] (beklenen: y4NFj4Nv son gün cümlesinin ardında)`;
+  return null;
+}
+
+// Şef kararı 24 Eyl B3: künye ("Yazıldı") mektubun kaynaklarının en geç anı. İz yalnız saati gösterir ve kronolojik sıralı; kaynak
+// satırları ("kullanan: …" ve özetin kendi satırı) içinde sonuncusunun saati künyenin saatidir. Künye bandın "son kaynak kaydı"ndan
+// geç olamaz (o, bütün kayıtların en geçidir).
+const AY = { Ocak: 1, Şubat: 2, Mart: 3, Nisan: 4, Mayıs: 5, Haziran: 6, Temmuz: 7, Ağustos: 8, Eylül: 9, Ekim: 10, Kasım: 11, Aralık: 12 };
+const tarih = (s) => { const m = s.match(/(\d+) (\S+) (\d{4}) (\d\d):(\d\d)/); return m && AY[m[2]] ? [+m[3], AY[m[2]], +m[1], +m[4], +m[5]] : null; };
+const sonra = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] > b[i]; return false; };
+function kunyeSorunu(ham) {
+  const d = ham['e-posta'];
+  const k = d.match(/<dt>Yazıldı<\/dt><dd>([^<·]+)·/);
+  const bant = d.match(/son kaynak kaydı ([^·<]+)·/);
+  const iz = d.match(/Bu mektubun izi[\s\S]*?<\/section>/);
+  const kt = k && tarih(k[1]); const bt = bant && tarih(bant[1]);
+  if (!kt || !bt || !iz) return 'künye, bant ya da iz okunamadı';
+  const kaynak = [...iz[0].matchAll(/<time>(\d\d:\d\d)<\/time><i class="hukum[^"]*">[^<]*<\/i><span class="robot-adi">[^<]*<\/span><span class="is">([^<]*)<\/span>(?:<span class="m-olcu">([^<]*)<\/span>)?/g)]
+    .filter((x) => (x[3] || '').startsWith('kullanan') || x[2].startsWith('Bu özet kayıtlardan yazıldı'));
+  if (!kaynak.length) return 'izde kaynak satırı yok';
+  const saat = `${String(kt[3]).padStart(2, '0')}:${String(kt[4]).padStart(2, '0')}`;
+  if (saat !== kaynak.at(-1)[1]) return `künye ${saat}, izdeki en geç kaynak satırı ${kaynak.at(-1)[1]} (${kaynak.at(-1)[2].slice(0, 30)})`;
+  if (sonra(kt, bt)) return 'künye bandın son kaynak kaydından geç';
+  return null;
+}
 
 function yukle() {
   const d = {};
@@ -76,6 +123,10 @@ function denetle(ham) {
       if (karsilikGovde.test(c) && c.includes('incelemede konusulur')) sorun.push(`${a}: karşılık ve "incelemede konuşulur" aynı cümlede: ${c.slice(0, 80)}`);
     }
   }
+  for (const a of ['e-posta', 'next-steps']) {
+    for (const c of incelemeyeBirakan(m[a])) sorun.push(`${a}: incelemeye bırakılan cümle: ${c.slice(0, 80)}`);
+  }
+  for (const s of [satir8Sorunu(ham), kunyeSorunu(ham)]) if (s) sorun.push(s);
   return sorun;
 }
 
@@ -138,4 +189,47 @@ test('yeşil karşı örnek: "karşılaştırma" karşılık gövdesi sayılmaz;
   for (const m of [c1, c2]) {
     assert.equal(cumleler(m).filter((c) => karsilikGovde.test(c) && c.includes('incelemede konusulur')).length, 0);
   }
+});
+
+// · Öz-denetim 2. tur (24 Eyl) ve şef kararları B1 · B3 · B4 ·
+
+test('kırmızı (a): "incelemede konuşulacak" ve "incelemede belirlenir" de düşer (birebir öbek değil, gövde)', () => {
+  const son = 'Girdiler için son gün, onayınızı isteyen e-postada her girdinin yanında yazılıdır.';
+  for (const [a, yeni] of [['next-steps', 'Girdiler için son gün incelemede konuşulacak.'], ['e-posta', 'Girdiler için son gün incelemede belirlenir.'],
+    ['e-posta', 'SON GÜN İNCELEMEMİZDE KONUŞURUZ.']]) {
+    const s = denetle(degis(yukle(), a, son, yeni));
+    assert.ok(s.some((x) => x.startsWith(`${a}: incelemeye bırakılan cümle`)), s.join('\n'));
+  }
+});
+
+test('yeşil karşı örnek (a): incelemenin saati, incelemeden önce ve incelemede yürümek incelemeye bırakmak değildir', () => {
+  for (const c of ['Önerilen sıra: yazılı onayınız ve 15 dakikalık incelemenin saati aynı cevapta, sonra inceleme.',
+    'Takvim incelemeden önce konuşulur.', 'İncelemede kapsam ve karşılık birlikte yürünür.', 'Konuşma kaydı incelemeye alındı.']) {
+    assert.deepEqual(incelemeyeBirakan(katla(c)), [], c);
+  }
+});
+
+test('kırmızı B1: e-posta 8. satırı yeniden izsiz kalırsa ya da iz takvim cümlesine kayarsa düşer', () => {
+  const iz = ' <code class="k">y4NFj4Nv</code>';
+  let s = denetle(degis(yukle(), 'e-posta', 'yanında yazılıdır.' + iz + ' Gün ve saati siz seçersiniz.', 'yanında yazılıdır. Gün ve saati siz seçersiniz.'));
+  assert.ok(s.some((x) => x.startsWith('e-posta 8. satırı izleri []')), s.join('\n'));
+  s = denetle(degis(yukle(), 'e-posta', 'yanında yazılıdır.' + iz + ' Gün ve saati siz seçersiniz.', 'yanında yazılıdır. Gün ve saati siz seçersiniz.' + iz));
+  assert.ok(s.some((x) => x.startsWith('e-posta 8. satırı izleri [y4NFj4Nv]')), s.join('\n'));
+});
+
+test('kırmızı B3: künye özetin anına (2. tur önizlemesi, 22 Eylül 2026 23:23) dönerse düşer', () => {
+  const ham = yukle();
+  const k = ham['e-posta'].match(/<dt>Yazıldı<\/dt><dd>([^<·]+)·/);
+  assert.ok(k, 'künye okunamadı');
+  const s = denetle(degis(ham, 'e-posta', k[0], '<dt>Yazıldı</dt><dd>22 Eylül 2026 23:23 ·'));
+  assert.ok(s.some((x) => x.startsWith('künye 23:23, izdeki en geç kaynak satırı')), s.join('\n'));
+});
+
+test('kırmızı B4: "Sizden gereken" 2. kalemi eski söze (iki panel, site sahipliği) dönerse düşer', () => {
+  const ham = degis(yukle(), 'next-steps',
+    'Search Console\'da Recla\'nın hesabının "Tam" kullanıcı olarak eklenmesi ("Sahip" yetkisi gerekmez); Bing ayrı yetki istemez, site Search Console\'dan içe aktarılır',
+    'İki arama motoru panelinde site sahipliği yetkisi (yoksa açılması)');
+  const s = denetle(ham);
+  assert.ok(s.some((x) => x.includes('"site sahipliği" 1 (beklenen 0)')), s.join('\n'));
+  assert.ok(s.some((x) => x.includes('"İki arama motoru panelinde" 1 (beklenen 0)')), s.join('\n'));
 });
