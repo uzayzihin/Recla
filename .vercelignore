@@ -33,4 +33,11 @@ infra/
 docs/
 outputs/
 wa-worker/
-tools/
+# tools/ yayın dışı; TEK istisna kaynak izi sözlüğü tools/kur/kimlikler3.js (24 Eyl, PR #42): /app onu
+# <script src> ile yükler, sözlüğün ikinci kopyası olmasın diye. Öbür sayfalar aynı dosyayı üreticiden gömülü taşır.
+# Sıra şart: dizin yok sayılırsa altındaki dosya geri alınamaz (vercel CLI'nin ignore@4.0.6'sıyla sınandı:
+# tools altında yayına giren yalnız bu dosya; naif "tools/ + !tools/kur/kimlikler3.js" 0 dosya verir).
+tools/*
+!tools/kur
+tools/kur/*
+!tools/kur/kimlikler3.js
