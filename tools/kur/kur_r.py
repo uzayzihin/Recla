@@ -129,9 +129,34 @@ SUREN_ADLAR_EN = " and ".join(a for a, _ in _SUREN)
 # sayfa koşu dizinlerini de sayıyor; yeniden basımda "23 Eylül 16:11" kaldı, sayılan en yeni koşu 24 Eyl'di. mtime'a geçmek de
 # yetmedi: günlükler (kur_log) koşu saatini dizin ADINDAN okuyor, ad ile mtime ayrışınca (…-0350-… adlı dizin 02:53'te açıldı)
 # sayfa ile günlük çelişti. Tek doğru ölçü basım anı: sayılar o an diskten sayılıyor. kur_ortak (/ ve /yatirimci) değişmez.
+# 24 Eyl onarım 1 (sınayıcı KALDI, head 704241e): / ve /yatirimci de günlüklere sayı veriyor ve bas.py'den basılıyor; /robots
+# bugünkü diskten basılınca sayılar onlardan ayrıştı (128 · 19 · 65 ↔ 161 · 24 · 72). Eş basım için ölçüm kökü o sayfaların
+# basıldığı anın KESİTİDİR (tools/kur/kesit.py) ve RECLA_KESIT o anı verir. Damga o zaman basım anı değil kesit anıdır; iki
+# cümle de "… durumu" der, bu biçim iki kipte de doğru. KESİT KAPISI: kayıt dizinlerinde ya da SKILL.md'lerde kesitten sonra
+# doğan dosya ya da adı kesitten sonraki bir anı taşıyan koşu dizini varsa (kesit bugünkü diske verilmiş) sayfa BASILMAZ.
 import datetime as _dt
-from kur_ortak import _AY, _AY_EN
-_SAYIM = _dt.datetime.now()
+from kur_ortak import _AY, _AY_EN, ROBOTLAR as _ROBOTLAR
+def kesit_kapisi(an, robotlar=None):
+    robotlar = robotlar or _ROBOTLAR
+    t, ileri = an.timestamp(), []
+    for q in list(robotlar.glob("*/skills/*/SKILL.md")) + [f for f in robotlar.glob("*/kayit/**/*") if f.is_file()]:
+        if q.stat().st_birthtime > t:
+            ileri.append(str(q.relative_to(robotlar)))
+    for d in robotlar.glob("*/kayit/*"):
+        z = re.match(r"^(\d{4})(\d\d)(\d\d)(?:-(\d\d)(\d\d)(\d\d)?)?(?=-|$)", d.name)   # kur_log._damga ile aynı kalıp
+        if not z:
+            continue
+        g = _dt.datetime(*map(int, z.group(1, 2, 3)))
+        if (z.group(4) and g.replace(hour=int(z.group(4)), minute=int(z.group(5))) > an) or g.date() > an.date():
+            ileri.append(str(d.relative_to(robotlar)))
+    if ileri:
+        raise SystemExit("kur_r: RECLA_KESIT=%s ama ölçüm kökünde %d öğe kesitten sonra (ilki %s). Kesit bugünkü diske "
+                         "verilmiş olabilir: önce tools/kur/kesit.py. BASILMADI" % (an.isoformat(), len(ileri), sorted(ileri)[0]))
+if os.environ.get("RECLA_KESIT"):
+    _SAYIM = _dt.datetime.fromisoformat(os.environ["RECLA_KESIT"])
+    kesit_kapisi(_SAYIM)
+else:
+    _SAYIM = _dt.datetime.now()
 _uzun = lambda a, ay: "%d %s %d" % (a.day, ay[a.month], a.year)
 OLCUM_TR, OLCUM_EN, SAAT = _uzun(_SAYIM, _AY), _uzun(_SAYIM, _AY_EN), _SAYIM.strftime("%H:%M")
 SAYIM_TR, SAYIM_EN = OLCUM_TR, OLCUM_EN
@@ -399,8 +424,8 @@ P.append('<section class="hero">'
     '<div><b data-sayac>' + str(sum(KART_SUREN.values())) + '</b><span>' + m.s("kart, okuma sürüyor: " + SUREN_DOKUM, "cards, still being read: " + SUREN_DOKUM) + "</span></div>"
   "</div>"
   '<p class="aciklama giris">' + m.s(
-     "Bu sayıları robot " + SAYIM_TR + " günü diskten saydı; sayfayı da aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. " + SUREN_ADLAR_TR + " kartları ayrı sayılıyor, çünkü " + ("o alanların" if len(_SUREN) > 1 else "o alanın") + " okuması sürüyor. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi. " + __import__("kur_ortak").IZ_NASIL_TR,
-     "The robot counted these numbers from disk on " + SAYIM_EN + " and printed the page from that same count. “Installed” means that system has a runnable file. " + SUREN_ADLAR_EN + " cards are counted separately because " + ("those fields are" if len(_SUREN) > 1 else "that field is") + " still being read. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail. " + __import__("kur_ortak").IZ_NASIL_EN) + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
+     "Bu sayılar dosya ve koşu kayıtlarının " + SAYIM_TR + " durumunu gösterir; robot onları diskten saydı ve sayfayı aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. " + SUREN_ADLAR_TR + " kartları ayrı sayılıyor, çünkü " + ("o alanların" if len(_SUREN) > 1 else "o alanın") + " okuması sürüyor. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi. " + __import__("kur_ortak").IZ_NASIL_TR,
+     "These numbers show the files and run records as they stood on " + SAYIM_EN + "; the robot counted them from disk and printed the page from that same count. “Installed” means that system has a runnable file. " + SUREN_ADLAR_EN + " cards are counted separately because " + ("those fields are" if len(_SUREN) > 1 else "that field is") + " still being read. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail. " + __import__("kur_ortak").IZ_NASIL_EN) + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
   "</section>")
 
 # üst roller
@@ -638,8 +663,8 @@ P.append('<section class="son">'
      "Your name, phone and business name are enough. The robots above prepare the diagnosis; a human runs the call. You are called back within five minutes.") + " " + k("qfuuvKcC", "UXM1QkBn") + "</p></section>")
 
 P.append('<p class="imza">' + m.s(
-   "Bu sayfadaki sayılar dosya ve koşu kayıtlarından diskten sayılarak basıldı (" + OLCUM_TR + ", saat " + SAAT + "). Robotlar sistem ekledikçe sayfa yeniden sayılarak basılır.",
-   "The numbers on this page were counted from the files and run records on disk and printed on " + OLCUM_EN + " at " + SAAT + ". As the robots add systems, the page is counted again and reprinted.")
+   "Bu sayfadaki sayılar, dosya ve koşu kayıtlarının " + OLCUM_TR + " saat " + SAAT + " durumunu gösterir. Robotlar sistem ekledikçe sayfa yeniden sayılarak basılır.",
+   "The numbers on this page show the files and run records as they stood on " + OLCUM_EN + " at " + SAAT + ". As the robots add systems, the page is counted again and reprinted.")
    + "<br>" + kunye() + "</p>")
 P.append("</main>")
 
