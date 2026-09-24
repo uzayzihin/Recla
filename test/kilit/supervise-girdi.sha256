@@ -1,10 +1,11 @@
-# SUPERVISE · GİRDİ ENVANTERİ + GİRDİ KİLİDİ: üreticinin supervise basımında okuduğu her dosya ve listelediği her klasör. ELLE YAZILMAZ.
+# SUPERVISE · GİRDİ ENVANTERİ + GİRDİ KİLİDİ: üreticinin supervise basımında okuduğu her dosya, listelediği her klasör ve ortam değişkeni. ELLE YAZILMAZ.
 # Üret: python3 tools/kur/kur_musteri.py supervise --girdi-yaz="<gerekçe>" [--onceki=<eski kopyaların kökü>]    Denetle: python3 tools/kur/kur_musteri.py supervise --kilit
 # Ölçüm tablosu (yol · ne okunuyor · sayfa metnine ulaşıyor mu, işaret cümlesiyle): test/kilit/supervise-girdi-envanter.md (tools/kur/envanter_olc.py)
-# Kökler: KOK = RECLA_OLCUM_KOK (~/Documents/$) · DEPO = depo kökü · HEDEF = RECLA_HEDEF (varsayılan DEPO) · EV = ev dizini. Desende * klasör aşmaz, ** aşar.
-# Kip: sha256 = ham bayt özeti, (a) kanonik özet kilidi · an = mtime ns, dosyanın anı sayfaya saat olarak ulaşır (a) · teklif = bölüm kilidi (a) · beyaz = IZINLI_OLGU (b) · depo = depoda, PR farkında görünür (R2) · liste = klasör listelemesi · kapi = yazım kapısının okuduğu depo dosyası · arac = başsız tarayıcının yeri
-# Envanter dışı okuma ya da listeleme = basım DURUR; kilit tutmazsa basım DURUR; envanterde olup okunmayan yol = --kilit KIRMIZI (bayat envanter).
+# Kökler: KOK = RECLA_OLCUM_KOK (EV/Documents/$) · DEPO = depo kökü · HEDEF = RECLA_HEDEF (varsayılan DEPO) · EV = kullanıcı veritabanındaki ev dizini (pwd; HOME okunmaz) · ORTAM = ortam değişkeni. Desende * klasör aşmaz, ** aşar.
+# Kip: sha256 = ham bayt özeti, (a) kanonik özet kilidi · an = mtime ns, dosyanın anı sayfaya saat olarak ulaşır (a) · teklif = bölüm kilidi (a) · beyaz = IZINLI_OLGU (b) · depo = depoda, PR farkında görünür (R2) · liste = klasör listelemesi · kapi = yazım kapısının okuduğu depo dosyası · arac = başsız tarayıcının TEK yolu, değer = --version çıktısı (ikilinin baytı R4) · ortam = ortam değişkeni, değer = <tür>:<sayfaya ulaşma>
+# Envanter dışı okuma, listeleme ya da ortam okuması = basım DURUR; kilit tutmazsa basım DURUR; envanterde olup okunmayan yol = --kilit KIRMIZI (bayat envanter). Kilit değerinin her değişimi test/kilit/supervise-kilit-farki.md'de (kilit defteri, R1).
 # gerekçe: 2026-09-24 15:52 · ilk envanter, 83 yol (sha256 47 · an 4 · teklif 1 · beyaz 1 · depo 10 · liste 15 · kapi 3 · arac 2) · ilk girdi envanteri: PR #55 onarım 5, şef kararı 24 Eyl (sınayıcı @828f895 telefon özeti girdi yolu); basım okuma izinden ölçüldü
+# gerekçe: 2026-09-24 17:26 · değişen 13: + sha256 KOK/Robotlar/kurulum/skills/geo/denetle.py; + sha256 KOK/Robotlar/kurulum/skills/geo/ortak.py; + depo DEPO/test/kilit/*; + liste DEPO/test/kilit; + arac EV/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell; + ortam ORTAM/HOME; + ortam ORTAM/RECLA_HEDEF; + ortam ORTAM/RECLA_KROM … · onarım 6, şef kararı 24 Eyl (1)-(4): ortam değişkenleri envantere satır (6), başsız tarayıcı tek yol + sürüm (desen yerine), kurulum denetçisi sha256 (--kilit yeniden koşar), test/kilit okuması (kilit defteri denetimi)
 sha256  7d0f37cd4a9e71e052d3033ea8b302c3ad483966ba6e73862468e7c551632637  KOK/Bilinc/kartlar/ai-automation/BitpU5y9.md
 sha256  8b0da2624b9bc0332be09e5118d894ef1c89a635dd19ec556cc663a256636896  KOK/Bilinc/kartlar/ai-automation/DruFs8PM.md
 sha256  d8286f9306ae83751b3083897442f38cc5f61431e4351e238bdd40285e40efc0  KOK/Bilinc/kartlar/ai-automation/TBhS34km.md
@@ -52,12 +53,15 @@ sha256  2a44bf608e479ca667305152960a429b19c5f0a1bdb8eb57a250151e84ba809c  KOK/Ro
 sha256  4cad5c7f0f5cbe528d7bd56e18aebbbb2b5f40b818099e6d469d99b51b16e960  KOK/Robotlar/kurulum/kayit/20260922-geo-supervise-motorlar/chatgpt.json
 sha256  0ac5a88f26c7d0009de8970d392b317d107e44d3c8496d3428f9c0a0400552a3  KOK/Robotlar/kurulum/kayit/20260922-geo-supervise-motorlar/gemini.json
 sha256  ffed51fd392562a68a151d994f594d8e38199e204b647102eb60450be79a2bd1  KOK/Robotlar/kurulum/kayit/20260922-geo-supervise-motorlar/grok.json
+sha256  1cad41eaadfc56c18366566945b4d4acd024824d2e5ac842abae5cc93b118617  KOK/Robotlar/kurulum/skills/geo/denetle.py
+sha256  43548fb6a02cbb4445d3e24d8de6170ee15d3dd4d8ed3d519afb4a84fb271eb1  KOK/Robotlar/kurulum/skills/geo/ortak.py
 an  1790107315400187446  KOK/Robotlar/kurulum/kayit/20260922-2058-geo-supervise/telefon-gorusmesi.md
 an  1790106611334124508  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/.teslim-cürütme-öncesi.md
 an  1790106539755427590  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/karsilastirma.json
 an  1790108631222770520  KOK/Robotlar/kurulum/kayit/20260922-2206-geo-supervise/musteri-ozet-telefon.md
 teklif  test/kilit/supervise-teklif.sha256  KOK/Bilinc/recla/kararlar-22eyl/1-supervise-teklif.md
 beyaz  IZINLI_OLGU  KOK/Bilinc/recla/OLGULAR.md
+depo  -  DEPO/test/kilit/*
 depo  -  DEPO/test/kilit/supervise-girdi.sha256
 depo  -  DEPO/test/kilit/supervise-ozet-denetim.txt
 depo  -  DEPO/test/kilit/supervise-teklif.sha256
@@ -68,6 +72,7 @@ depo  -  DEPO/tools/kur/kur_musteri.py
 depo  -  DEPO/tools/kur/kur_ortak.py
 depo  -  DEPO/tools/kur/musteri_notr_ad.json
 depo  -  DEPO/tools/kur/ortak.css
+liste  -  DEPO/test/kilit
 liste  -  HEDEF
 liste  -  KOK/Bilinc/kartlar
 liste  -  KOK/Robotlar/kurulum/kayit/20260922-2058-geo-supervise
@@ -86,5 +91,10 @@ liste  -  KOK/Robotlar/kurulum/kayit/20260922-geo-supervise-motorlar/chatgpt-ham
 kapi  -  HEDEF/*.html
 kapi  -  HEDEF/sitemap.xml
 kapi  -  HEDEF/supervise/og.png
-arac  -  EV/.cache/ms-playwright**
-arac  -  EV/Library/Caches/ms-playwright**
+arac  Google Chrome for Testing 153.0.8010.12  EV/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell
+ortam  klasör:okunmaz  ORTAM/HOME
+ortam  klasör:değeri-ulaşmaz  ORTAM/RECLA_HEDEF
+ortam  ikili:görsel-yalnız-tek-yol  ORTAM/RECLA_KROM
+ortam  dosya:içerik-yalnız-envanter-yolu  ORTAM/RECLA_NOTR_AD
+ortam  klasör:değeri-ulaşmaz  ORTAM/RECLA_OLCUM_KOK
+ortam  klasör:değeri-ulaşmaz  ORTAM/TMPDIR

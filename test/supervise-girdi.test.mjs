@@ -28,7 +28,7 @@ const KUR = path.join(KOK, 'tools', 'kur');
 const KILIT = path.join(KOK, 'test', 'kilit', 'supervise-girdi.sha256');
 const TABLO = path.join(KOK, 'test', 'kilit', 'supervise-girdi-envanter.md');
 const DENETIM = path.join(KOK, 'test', 'kilit', 'supervise-ozet-denetim.txt');
-const ortam = (ek = {}) => { const e = { ...process.env, ...ek }; if (!('RECLA_HEDEF' in ek)) delete e.RECLA_HEDEF; return e; };
+const ortam = (ek = {}) => { const e = { ...process.env, PYTHONDONTWRITEBYTECODE: '1', ...ek }; if (!('RECLA_HEDEF' in ek)) delete e.RECLA_HEDEF; return e; };
 const kos = (args, ek = {}) => spawnSync('python3', [path.join(KUR, 'kur_musteri.py'), ...args], { cwd: KOK, encoding: 'utf8', timeout: 900000, env: ortam(ek) });
 const py = (kod, ek = {}) => spawnSync('python3', ['-c', `import sys; sys.path.insert(0, ${JSON.stringify(KUR)}); import kur_musteri as K\n${kod}`],
   { cwd: KOK, encoding: 'utf8', timeout: 900000, env: ortam(ek) });
@@ -41,11 +41,11 @@ const girdiler = () => fs.readFileSync(KILIT, 'utf8').split('\n').filter((l) => 
   return { kip, deger, yol: yol.join('  ') };
 });
 
-test('yeşil: supervise --kilit → girdi envanteri, R1, özet denetimi, çıktı kilidi yeşil ve envanter TAM', () => {
+test('yeşil: supervise --kilit → girdi envanteri, kilit defteri (R1), özet denetimi, çıktı kilidi yeşil ve envanter TAM', () => {
   const r = kos(['supervise', '--kilit']);
   assert.equal(r.status, 0, cikti(r));
-  assert.match(r.stdout, /^GİRDİ ENVANTERİ YEŞİL: test\/kilit\/supervise-girdi\.sha256 · \d+ yol \(sha256 \d+ · an 4 · teklif 1 · beyaz 1 · depo \d+ · liste \d+ · kapi 3 · arac 2\)/m);
-  assert.match(r.stdout, /^R1 YEŞİL: /m);
+  assert.match(r.stdout, /^GİRDİ ENVANTERİ YEŞİL: test\/kilit\/supervise-girdi\.sha256 · \d+ yol \(sha256 \d+ · an 4 · teklif 1 · beyaz 1 · depo \d+ · liste \d+ · kapi 3 · arac 1 · ortam 6\)/m);
+  assert.match(r.stdout, /^KİLİT DEFTERİ YEŞİL \(R1\): /m);
   assert.match(r.stdout, /^ÖZET DENETİMİ YEŞİL: telefon özeti sha256 [0-9a-f]{12} · bu baytlara bağlı GEÇTİ 1 /m);
   assert.match(r.stdout, /^ÇIKTI KİLİDİ YEŞİL: supervise · 6 dosya/m);
   assert.match(r.stdout, /^GİRDİ ENVANTERİ TAM: envanterin \d+ satırının hepsi taze basımda okundu .* envanter dışı okuma 0$/m);
@@ -54,13 +54,21 @@ test('yeşil: supervise --kilit → girdi envanteri, R1, özet denetimi, çıkt�
 test('envanter dosyası: biçim, kipler, sha256 64 hex, an nanosaniye; ölçüm tablosu her satırı taşır ve kilitsiz metne ulaşan 0', () => {
   const g = girdiler();
   assert.ok(g.length >= 60, `envanter çok kısa: ${g.length}`);
-  const kip = new Set(['sha256', 'an', 'teklif', 'beyaz', 'depo', 'liste', 'kapi', 'arac']);
+  const kip = new Set(['sha256', 'an', 'teklif', 'beyaz', 'depo', 'liste', 'kapi', 'arac', 'ortam']);
   for (const x of g) {
     assert.ok(kip.has(x.kip), `bilinmeyen kip: ${x.kip}`);
-    assert.match(x.yol, /^(KOK|DEPO|HEDEF|EV)(\/|$)/, x.yol);
+    assert.match(x.yol, /^(KOK|DEPO|HEDEF|EV|ORTAM)(\/|$)/, x.yol);
     if (x.kip === 'sha256') assert.match(x.deger, /^[0-9a-f]{64}$/, x.yol);
     if (x.kip === 'an') assert.match(x.deger, /^\d{19}$/, x.yol);
+    if (x.kip === 'ortam') assert.match(x.deger, /^(klasör|dosya|ikili):\S+$/, x.yol);
   }
+  // onarım 6 (4): başsız tarayıcı TEK yol (desen yok) + sürüm; ortam değişkenleri altısı
+  const arac = g.filter((x) => x.kip === 'arac');
+  assert.equal(arac.length, 1);
+  assert.ok(!arac[0].yol.includes('*'), arac[0].yol);
+  assert.match(arac[0].deger, /\d+\.\d+\.\d+\.\d+/);
+  assert.deepEqual(g.filter((x) => x.kip === 'ortam').map((x) => x.yol).sort(),
+    ['ORTAM/HOME', 'ORTAM/RECLA_HEDEF', 'ORTAM/RECLA_KROM', 'ORTAM/RECLA_NOTR_AD', 'ORTAM/RECLA_OLCUM_KOK', 'ORTAM/TMPDIR']);
   // telefon özeti hem içerik hem an kilidinde; teklif bölüm kilidinde; OLGULAR beyaz listede
   const oz = g.filter((x) => x.yol.endsWith('/musteri-ozet-telefon.md')).map((x) => x.kip).sort();
   assert.deepEqual(oz, ['an', 'sha256']);
@@ -75,7 +83,7 @@ test('envanter dosyası: biçim, kipler, sha256 64 hex, an nanosaniye; ölçüm 
   assert.equal(satirlar.length, g.length);
   for (const l of satirlar) {
     const h = l.split(' | ');
-    if (/evet/.test(h[3])) assert.match(h[5], /^\(a\)|^\(b\)|^R2/, l.slice(0, 160));
+    if (/evet/.test(h[3])) assert.match(h[5], /^\(a\)|^\(b\)|^R2|^\(4\)/, l.slice(0, 160));
   }
 });
 

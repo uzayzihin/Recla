@@ -18,11 +18,17 @@ Yöntem (gerçek kayıtlara ve depoya dokunmaz; her şey geçici aynada):
   · DEPO: kimlikler3.js · musteri_notr_ad.json · kur_ortak.py birimleri aynı yöntemle; içe aktarma anında okunan ortak.css · hareket.js
     ayrı süreçte (sona işaretli kural). Kilit ve denetim kayıtları: özet denetim kaydına ikinci GEÇTİ satırı → sayfadaki sayı.
   · YAZIM: aynadaki depoda CLI basımı (dokunma kapısı dahil) koşar; üç evrenin okuma denetimi (envanter dışı okuma = DUR) geçmeli.
+  · ORTAM (onarım 6, şef kararı 24 Eyl (4)): her ortam değişkeni başka ama geçerli bir değere çevrilir, aynadaki depoda --kilit koşar
+    (YEŞİL = altı dosya, og.png dahil, bayt aynı; DUR = sebebiyle). Başsız tarayıcı için envanterdeki yolun kendisi, aynı ikiliye bağ ve
+    gerçek tarayıcıyı çağıran sarmalayıcı betik; kurulum denetçisine yorum satırı (denetçi sha256 kilidi ve (2) yeniden koşu).
+  · Ölçüm bitince tablo depoya yazılır ve kilit defterine (test/kilit/<slug>-kilit-farki.md) satır eklenir (R1, --gerekce="<metin>").
+  · Alt süreçler bayt kodu okumaz, yazmaz (PYTHONDONTWRITEBYTECODE, koşuya özel boş önbellek kökü; onarım 6 (3)).
 """
 import collections, datetime, html, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 
 BURASI = pathlib.Path(__file__).resolve().parent
-ACIKLAMA = [   # (belirteç deseni, ne okunuyor): koddan (kur_musteri.py); satırın ölçümü ayrıca aşağıda
+ACIKLAMA = [   # (belirteç deseni, ne okunuyor): koddan (kur_musteri.py); satırın ölçümü ayrıca aşağıda. İlk eşleşen geçerli.
+    (r"^ORTAM/", "ortam değişkeni (ORTAM_GIRDI; tabloda koddaki açıklaması)"),
     (r"KOK/Robotlar/kurulum/kayit/[^/]*-2058-geo-supervise/olcum\.json$", "ilk teşhis: sorgular, cevapta/kaynakta, tekil kaynak adresleri, sayfa ölçümü (başlık · JSON-LD · canonical · og), altyapı, rakip siteler, okunan alan adları (teshis_elle)"),
     (r"KOK/Robotlar/kurulum/kayit/[^/]*-2058-geo-supervise/kosu\.txt$", "ilk koşunun Tarih satırı: başlangıç ve bitiş saati (teshis_elle)"),
     (r"KOK/Robotlar/kurulum/kayit/[^/]*-2058-geo-supervise/sonda\.py$", "ilk sondanın SISTEM yönergesi: 'firmaları adıyla say' var mı (teshis_elle)"),
@@ -62,6 +68,11 @@ ACIKLAMA = [   # (belirteç deseni, ne okunuyor): koddan (kur_musteri.py); satı
     (r"HEDEF/\*\.html$", "bağlantı kapısı: kök sayfalar bu sayfalara bağlantı vermez"),
     (r"HEDEF/[^/]+/og\.png$", "diskteki önizleme görseli: taze basımla bayt aynıysa dokunulmaz"),
     (r"EV/.*ms-playwright\*\*$", "başsız tarayıcının yeri (önizleme görseli, dokunma kapısı)"),
+    (r"EV/Library/Caches/ms-playwright/[^*]+/chrome-headless-shell$", "başsız tarayıcının TEK yolu (önizleme görseli, dokunma kapısı); satırın değeri --version çıktısı (şef kararı 24 Eyl (4)); ikilinin baytı R4"),
+    (r"KOK/Robotlar/kurulum/skills/geo/denetle\.py$", "kurulum denetçisi (denetle.py ozet): basım okumaz; --ozet-denetle koşturur, --kilit salt okur YENİDEN koşturur (şef kararı 24 Eyl (2)); hükmü denetim kaydı üzerinden sayfaya sayı olarak ulaşır"),
+    (r"KOK/Robotlar/kurulum/skills/geo/ortak\.py$", "kurulum denetçisinin ortak modülü (denetle.py içe aktarır): basım okumaz; --ozet-denetle ve --kilit (2)"),
+    (r"DEPO/test/kilit/\*$", "kilit defteri denetimi (R1, şef kararı 24 Eyl (1)): test/kilit/ altındaki her dosya okunur, değerleri origin/main'deki hâliyle karşılaştırılır"),
+    (r"DEPO/test/kilit$", "kilit defteri denetimi: test/kilit/ klasörünün listelemesi (yeni kilit dosyası da defter ister)"),
 ]
 
 def aciklama(tok):
@@ -157,8 +168,9 @@ def isci(depo, slug, an_s, cikti):
             continue
         p = K.belirtec_coz(tok)
         ad = p.name
-        if ad in ("kur_musteri.py", "ipucu.py", "hareket.js", "ortak.css", "supervise-girdi.sha256", "supervise-teklif.sha256", "supervise-ozet-denetim.txt"):
-            continue                                                         # kod, içe aktarma anı ya da kilit: aşağıda ayrıca
+        if ad in ("kur_musteri.py", "ipucu.py", "hareket.js", "ortak.css", "supervise-girdi.sha256", "supervise-teklif.sha256", "supervise-ozet-denetim.txt") \
+                or p.parent.name == "geo" and ad in ("denetle.py", "ortak.py"):
+            continue                                                         # kod, içe aktarma anı, kilit ya da denetçi: aşağıda ayrıca
         ham = p.read_bytes()
         st = p.stat()
         @contextlib.contextmanager
@@ -322,10 +334,82 @@ def ice_aktarma_olc(depo, slug, an_s, kok):
         kod = ("import sys, datetime, json; sys.path.insert(0, %r); import kur_musteri as K\nan = datetime.datetime.strptime(%r, '%%Y%%m%%d%%H%%M%%S')\n"
                "with K.kilitsiz('envanter ölçümü', girdi=True, teklif=True), K.donuk_saat(an):\n    sy = K.uret(%r)[0]\n"
                "print('BULUNDU' if %r in ''.join(sy.values()) else 'YOK')\n" % (str(pathlib.Path(depo) / "tools" / "kur"), an_s, slug, m))
-        r = subprocess.run([sys.executable, "-c", kod], capture_output=True, text=True, timeout=300, env=dict(os.environ, RECLA_OLCUM_KOK=str(kok)))
+        r = subprocess.run([sys.executable, "-c", kod], capture_output=True, text=True, timeout=300, env=_ortam(RECLA_OLCUM_KOK=str(kok)))
         p.write_bytes(ham)
         out["DEPO/tools/kur/" + ad] = "ULASTI (sayfanın <style>/<script> içinde)" if "BULUNDU" in r.stdout else ("DUR" if r.returncode else "SESSIZ")
     return out
+
+_PYC = tempfile.mkdtemp(prefix="recla-olc-pyc-")                     # alt süreçlerin boş önbellek kökü (onarım 6 (3))
+
+def _ortam(**ek):
+    """Alt süreç ortamı: bayt kodu okunmaz, yazılmaz; RECLA_HEDEF ve RECLA_NOTR_AD asıl ortamdan taşınmaz; ek değerler üstüne."""
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONPYCACHEPREFIX=_PYC)
+    for x_ in ("RECLA_HEDEF", "RECLA_NOTR_AD", "RECLA_KROM"):
+        env.pop(x_, None)
+    env.update({k_: v_ for k_, v_ in ek.items() if v_ is not None})
+    return env
+
+def ortam_olc(K, depo, slug, kok, td):
+    """(4) Her ortam değişkeni başka ama geçerli bir değere çevrilir; aynadaki depoda --kilit koşar. Döner {ad: [(deneme, sonuç)]} ve denetçi
+    ölçümü. YEŞİL = çıktı kilidi yeşil (altı dosya, og.png dahil, bayt aynı); DUR = ilk kırmızı satırı."""
+    import shlex, stat
+    betik = depo / "tools" / "kur" / "kur_musteri.py"
+    gir, _ = K._envanter(slug)
+    krom = str(K.belirtec_coz(next(t_ for k_, _, t_ in gir if k_ == "arac")))
+    kok2 = td / "kok2"
+    shutil.copytree(kok, kok2, copy_function=shutil.copy2, symlinks=True)
+    hedef2 = td / "hedef2"
+    hedef2.mkdir()
+    for p_ in depo.glob("*.html"):
+        shutil.copy2(p_, hedef2 / p_.name)
+    if (depo / "sitemap.xml").is_file():
+        shutil.copy2(depo / "sitemap.xml", hedef2 / "sitemap.xml")
+    shutil.copytree(depo / slug, hedef2 / slug, copy_function=shutil.copy2)
+    notr2 = td / "notr-kopya.json"
+    shutil.copy2(depo / "tools" / "kur" / "musteri_notr_ad.json", notr2)
+    ev2, tmp2 = td / "ev-bos", td / "tmp-baska"
+    ev2.mkdir(); tmp2.mkdir()
+    bag = td / "krom-bag"
+    os.symlink(krom, bag)
+    sar = td / "krom-sarmalayici.sh"
+    sar.write_text("#!/bin/sh\nexec %s \"$@\"\n" % shlex.quote(krom), encoding="utf-8")
+    sar.chmod(sar.stat().st_mode | stat.S_IXUSR)
+    deneme = [   # (ad, deneme, ortam, beklenen): beklenen koddan (ORTAM_GIRDI'nin "sayfaya ulaşma" değeri)
+              ("RECLA_OLCUM_KOK", "aynı içerikli ikinci ayna", {"RECLA_OLCUM_KOK": str(kok2)}, "YEŞİL"),
+              ("RECLA_OLCUM_KOK", "dosya (tür yanlış)", {"RECLA_OLCUM_KOK": str(notr2)}, "DUR"),
+              ("RECLA_HEDEF", "hedef sayfaların kopyası", {"RECLA_HEDEF": str(hedef2)}, "YEŞİL"),
+              ("RECLA_NOTR_AD", "aynı içerikli kopya, başka yol", {"RECLA_NOTR_AD": str(notr2)}, "DUR"),
+              ("RECLA_KROM", "envanterdeki yolun kendisi", {"RECLA_KROM": krom}, "YEŞİL"),
+              ("RECLA_KROM", "aynı ikiliye bağ (symlink)", {"RECLA_KROM": str(bag)}, "YEŞİL"),
+              ("RECLA_KROM", "gerçek tarayıcıyı çağıran sarmalayıcı betik", {"RECLA_KROM": str(sar)}, "DUR"),
+              ("HOME", "boş klasör", {"HOME": str(ev2)}, "YEŞİL"),
+              ("TMPDIR", "başka geçici klasör", {"TMPDIR": str(tmp2)}, "YEŞİL")]
+    def gecici(s_):                                                     # tabloya geçici klasör yolu yazılmaz
+        for y_ in sorted({str(td), os.path.realpath(td)}, key=len, reverse=True):
+            s_ = s_.replace(y_, "<geçici>")
+        return s_
+    def kos(ek):
+        e_ = {"RECLA_OLCUM_KOK": str(kok)}
+        e_.update(ek)
+        r = subprocess.run([sys.executable, str(betik), slug, "--kilit"], capture_output=True, text=True, timeout=900, env=_ortam(**e_), cwd=str(depo))
+        o_ = r.stdout + r.stderr
+        if r.returncode == 0 and "ÇIKTI KİLİDİ YEŞİL" in o_:
+            return "YEŞİL (--kilit çıkış 0, altı dosya og.png dahil bayt aynı)"
+        kir = next((l_ for l_ in o_.splitlines() if "KIRMIZI" in l_ or "ÜRETİLEMEDİ" in l_), o_.strip().splitlines()[-1] if o_.strip() else "")
+        return "DUR (--kilit çıkış %s): %s" % (r.returncode, gecici(kir.strip())[:170])
+    out = collections.defaultdict(list)
+    for ad, ne, ek, bek in deneme:
+        s_ = kos(ek)
+        out[ad].append((ne, s_ if s_.startswith(bek) else "BEKLENMEYEN (beklenen %s): %s" % (bek, s_)))
+    # denetçi: aynadaki denetle.py'ye yorum satırı → girdi kilidi (sha256) ve (2) yeniden koşu
+    kok3 = td / "kok3"
+    shutil.copytree(kok, kok3, copy_function=shutil.copy2, symlinks=True)
+    dp = kok3 / "Robotlar" / "kurulum" / "skills" / "geo" / "denetle.py"
+    dp.write_bytes(dp.read_bytes() + b"\n# olcum isareti\n")
+    r = subprocess.run([sys.executable, str(betik), slug, "--kilit"], capture_output=True, text=True, timeout=900, env=_ortam(RECLA_OLCUM_KOK=str(kok3)),
+                       cwd=str(depo))
+    kir = [gecici(l_)[:80] for l_ in (r.stdout + r.stderr).splitlines() if "KIRMIZI" in l_ or "ÜRETİLEMEDİ" in l_]
+    return dict(out), {"cikis": r.returncode, "kirmizi": kir}
 
 def main():
     arg = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -349,22 +433,22 @@ def main():
         depo = K.depo_aynasi(slug, td / "depo")
         cj = td / "sonuc.json"
         r = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), "--isci", str(depo), slug, an_s, str(cj)],
-                           capture_output=True, text=True, timeout=3600, env=dict(os.environ, RECLA_OLCUM_KOK=str(kok)))
+                           capture_output=True, text=True, timeout=3600, env=_ortam(RECLA_OLCUM_KOK=str(kok)))
         if r.returncode != 0:
             raise SystemExit("işçi durdu: %s" % (r.stderr or r.stdout)[-800:])
         S = json.loads(cj.read_text(encoding="utf-8"))
         S["ice_aktarma"] = ice_aktarma_olc(depo, slug, an_s, kok)
         # yazım: aynadaki depoda CLI basımı (dokunma kapısı dahil); üç evrenin okuma denetimi geçmeli
-        env = dict(os.environ, RECLA_OLCUM_KOK=str(kok))
-        env.pop("RECLA_HEDEF", None)
+        env = _ortam(RECLA_OLCUM_KOK=str(kok))
         kod = ("import sys, os, json; sys.path.insert(0, %r); import kur_musteri as K\ni0 = len(K._OKUMA)\n"
                "s_, N_, v_, a_ = K.uret(%r); K.kapi_hepsi(s_, N_, v_, a_); K.yaz(%r, s_, v_['og'])\n"
-               "gir, _ = K._envanter(%r); oku = [(t_, os.path.realpath(p_)) for t_, p_ in K._OKUMA[i0:] if t_ != 'hata']\n"
+               "gir, _ = K._envanter(%r); oku = [(t_, p_ if t_ == 'ortam' else os.path.realpath(p_)) for t_, p_ in K._OKUMA[i0:] if t_ != 'hata']\n"
                "say = {tok: sum(1 for t_, rp in oku if K.envanterde(t_, rp, [(k_, d_, tok)])) for k_, d_, tok in gir}\n"
                "print('SAYIM', json.dumps(say, ensure_ascii=False))\n" % (str(depo / "tools" / "kur"), slug, slug, slug))
         rb = subprocess.run([sys.executable, "-c", kod], capture_output=True, text=True, timeout=900, env=env)
         m_ = re.search(r"^SAYIM (.*)$", rb.stdout, re.M)
         S["yazim"] = {"cikis": rb.returncode, "son": (rb.stdout + rb.stderr).strip().splitlines()[-3:], "sayim": json.loads(m_.group(1)) if m_ else {}}
+        S["ortam"], S["denetci"] = ortam_olc(K, depo, slug, kok, td)
     sure = time.time() - t0
     json_yol = [a.partition("=")[2] for a in sys.argv[1:] if a.startswith("--json=")]
     if json_yol:
@@ -376,6 +460,7 @@ def yaz_tablo(K, slug, gir, S, an_s, sure):
     satir = []
     ozet = collections.Counter()
     for i_, (kip, deger, tok) in enumerate(gir, 1):
+        ne_okunuyor = aciklama(tok)
         r = R.get(tok) if kip != "an" else None
         if tok in S["ice_aktarma"]:
             olcum = S["ice_aktarma"][tok]
@@ -405,6 +490,28 @@ def yaz_tablo(K, slug, gir, S, an_s, sure):
         elif tok.endswith("supervise-ozet-denetim.txt"):
             olcum = "ikinci GEÇTİ satırı → sayfa %s" % S["ozet_denetim"]
             ulasir = "evet (sayı)" if S["ozet_denetim"].startswith("DEGISTI") else "hayır"
+        elif kip == "ortam":
+            ad_ = tok.split("/", 1)[1]
+            ne_okunuyor = K.ORTAM_GIRDI[ad_][1] if ad_ in K.ORTAM_GIRDI else aciklama(tok)
+            tur_, _, ul_ = deger.partition(":")
+            olcum = "tür %s · " % tur_ + " · ".join("%s → %s" % (ne_, s_) for ne_, s_ in S.get("ortam", {}).get(ad_, [])) if S.get("ortam", {}).get(ad_) \
+                else "tür %s · ölçülmedi" % tur_
+            ulasir = {"değeri-ulaşmaz": "hayır (değer basılmaz)", "okunmaz": "hayır (üretici okumaz)",
+                      "içerik-yalnız-envanter-yolu": "evet, içerik (yalnız envanterdeki depo yolu)",
+                      "görsel-yalnız-tek-yol": "evet, görsel (yalnız tek yol + sürüm)"}.get(ul_, ul_)
+        elif kip == "arac":
+            olcum = ("tek yol, sürüm %r (satırın değeri) · RECLA_KROM ve HOME denemeleri ortam satırlarında · gerçek basımda (uret · kapı, dokunma "
+                     "dahil · yaz) okuma denetimi geçti (çıkış %s)" % (deger, S["yazim"]["cikis"]))
+            ulasir = "evet, görsel (og.png)"
+        elif tok.startswith("KOK/Robotlar/kurulum/skills/geo/"):
+            d_ = S.get("denetci") or {}
+            olcum = ("basım okumaz (işaret ölçülmez) · aynadaki denetle.py'ye yorum satırı → --kilit çıkış %s: %s"
+                     % (d_.get("cikis"), " · ".join(d_.get("kirmizi", [])[:3]) or "KIRMIZI yok")) if d_ else "ölçülmedi"
+            ulasir = "evet (sayı, denetim kaydı üzerinden)"
+        elif tok.startswith("DEPO/test/kilit") and (kip == "liste" or "*" in tok):
+            n_ = S["yazim"]["sayim"].get(tok, 0)
+            olcum = "gerçek basımda %d kez %s (kilit defteri denetimi); okuma denetimi geçti (çıkış %s)" % (n_, "listelendi" if kip == "liste" else "okundu", S["yazim"]["cikis"])
+            ulasir = "hayır (yalnız kilit defteri denetimi)"
         elif kip in ("kapi", "arac") or tok == "HEDEF":
             n_ = S["yazim"]["sayim"].get(tok, 0)
             olcum = ("gerçek basımda (uret · kapı, dokunma dahil · yaz) %d kez %s; okuma denetimi geçti (çıkış %s)"
@@ -420,17 +527,20 @@ def yaz_tablo(K, slug, gir, S, an_s, sure):
         else:
             olcum, ulasir = "ölçülmedi", "?"
         yol_ = {"sha256": "(a) sha256 kilidi", "an": "(a) an kilidi (mtime)", "teklif": "(a) teklif bölüm kilidi", "beyaz": "(b) beyaz liste IZINLI_OLGU",
-                "depo": "R2 depo (PR farkı)", "liste": "yol kümesi (listeleme)", "kapi": "yol kümesi (yazım kapısı)", "arac": "yol kümesi (araç)"}[kip]
+                "depo": "R2 depo (PR farkı)", "liste": "yol kümesi (listeleme)", "kapi": "yol kümesi (yazım kapısı)",
+                "arac": "(4) tek yol + sürüm; ikilinin baytı R4", "ortam": "(4) ortam satırı: envanter + tür"}[kip]
         ozet[(kip, ulasir.split(" ")[0].strip("*"))] += 1
-        satir.append("| %d | `%s` | %s | %s | %s | %s |" % (i_, tok.replace("|", "\\|"), aciklama(tok), ulasir, olcum, yol_))
-    metne = [(k_, t_) for k_, _, t_ in gir if (k_ != "an" and R.get(t_) and (R[t_]["ulasan"] or R[t_]["sayi_etki"] or R[t_].get("gorunen_dur")))
+        satir.append("| %d | `%s` | %s | %s | %s | %s |" % (i_, tok.replace("|", "\\|"), ne_okunuyor, ulasir, olcum, yol_))
+    metne = [(k_, t_) for k_, d_, t_ in gir if (k_ != "an" and R.get(t_) and (R[t_]["ulasan"] or R[t_]["sayi_etki"] or R[t_].get("gorunen_dur")))
              or (k_ == "an" and A.get(t_) == "DEGISTI") or (k_ == "beyaz")
-             or t_ in S["ice_aktarma"] and S["ice_aktarma"][t_].startswith("ULASTI") or (t_.endswith("supervise-ozet-denetim.txt"))]
-    kilitsiz_metne = [t_ for k_, t_ in metne if k_ not in ("sha256", "an", "teklif", "beyaz", "depo")]
+             or t_ in S["ice_aktarma"] and S["ice_aktarma"][t_].startswith("ULASTI") or (t_.endswith("supervise-ozet-denetim.txt"))
+             or t_.startswith("KOK/Robotlar/kurulum/skills/geo/") or k_ == "arac"
+             or (k_ == "ortam" and d_.split(":", 1)[-1] in ("içerik-yalnız-envanter-yolu", "görsel-yalnız-tek-yol"))]
+    kilitsiz_metne = [t_ for k_, t_ in metne if k_ not in ("sha256", "an", "teklif", "beyaz", "depo", "arac", "ortam")]
     md = [
         "# %s · GİRDİ ENVANTERİ · ölçüm tablosu" % slug.upper(),
         "",
-        "Şef kararı 24 Eyl (1), PR #55 onarım 5. Envanter ve kilit: `test/kilit/%s-girdi.sha256` (üretici `--girdi-yaz` ile, basımın okuma izinden)." % slug,
+        "Şef kararı 24 Eyl (1), PR #55 onarım 5 ve 6. Envanter ve kilit: `test/kilit/%s-girdi.sha256` (üretici `--girdi-yaz` ile, basımın okuma izinden)." % slug,
         "Bu tablo `tools/kur/envanter_olc.py %s` çıktısıdır, elle yazılmaz. Basım anı %s (dondurulmuş), ölçüm %d sn, işaret %d."
         % (slug, an_s, sure, S["isaret"]),
         "",
@@ -445,6 +555,12 @@ def yaz_tablo(K, slug, gir, S, an_s, sure):
         "Anı okunan dosya dışındaki %d dosyanın anı birlikte 3 saat ileri alındı → sayfa %s. Yazım evresi (gerçek CLI basımı, dokunma kapısı dahil): çıkış %s, "
         "envanter dışı okuma 0." % (A["_obur"]["dosya"], {"AYNI": "aynı", "DEGISTI": "DEĞİŞTİ", "DUR": "DUR"}[A["_obur"]["sonuc"]], S["yazim"]["cikis"]),
         "",
+        "**Ortam (onarım 6, şef kararı 24 Eyl (4)).** %d ortam değişkeni satır; her biri başka ama geçerli bir değere çevrilip aynadaki depoda `--kilit` "
+        "koştu: %d deneme, beklenenle aynı %d (YEŞİL = altı dosya og.png dahil bayt aynı; DUR = üretici durdu). Başsız tarayıcı tek yol + sürüm; "
+        "ikilinin baytı, sistem önbellekleri ve depo dışından verilen değişkenin kendisi R4 (kabul edilen risk)."
+        % (sum(1 for k_, _, _ in gir if k_ == "ortam"), sum(len(v_) for v_ in S.get("ortam", {}).values()),
+           sum(1 for v_ in S.get("ortam", {}).values() for _, s_ in v_ if not s_.startswith("BEKLENMEYEN"))),
+        "",
         "| # | yol | ne okunuyor (koddan) | sayfa metnine ulaşıyor mu | ölçüm | kilit yolu |",
         "|---|---|---|---|---|---|",
     ] + satir + [""]
@@ -452,7 +568,17 @@ def yaz_tablo(K, slug, gir, S, an_s, sure):
     hedef.write_text("\n".join(md), encoding="utf-8")
     print("%s yazıldı · %d satır · metne ulaşan %d · kilitsiz ulaşan %d · yazım çıkışı %s · %d sn"
           % (hedef.relative_to(K.DEPO), len(gir), len(metne), len(kilitsiz_metne), S["yazim"]["cikis"], sure))
-    if kilitsiz_metne or S["yazim"]["cikis"] != 0 or A["_obur"]["sonuc"] != "AYNI":
+    beklenmeyen = [s_ for v_ in S.get("ortam", {}).values() for _, s_ in v_ if s_.startswith("BEKLENMEYEN")]
+    # R1 (onarım 6): tablo test/kilit/ altında; değeri (dosyanın sha256'sı) değişince kilit defterine satır
+    gerekce = ([a_.partition("=")[2] for a_ in sys.argv[1:] if a_.startswith("--gerekce=")] or [None])[-1] or \
+        "ölçüm tablosu yeniden üretildi (envanter_olc.py %s): %d satır, metne ulaşan %d, kilitsiz ulaşan %d, ortam denemesi %d" % (
+            slug, len(gir), len(metne), len(kilitsiz_metne), sum(len(v_) for v_ in S.get("ortam", {}).values()))
+    b_ = K.defter_bolumu(K.MUSTERI[slug], hedef.name, hedef.read_bytes(), gerekce, yazan="envanter_olc.py")
+    if b_:
+        K.kilit_farki_ekle(K.MUSTERI[slug], b_)
+        print("kilit defteri: %s satırı eklendi" % hedef.name)
+    if kilitsiz_metne or S["yazim"]["cikis"] != 0 or A["_obur"]["sonuc"] != "AYNI" or beklenmeyen or (S.get("denetci") or {}).get("cikis") == 0:
+        print("BEKLENMEYEN: %s" % beklenmeyen[:4] if beklenmeyen else "")
         raise SystemExit(1)
 
 if __name__ == "__main__":
