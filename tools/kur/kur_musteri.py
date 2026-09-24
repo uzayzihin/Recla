@@ -2463,7 +2463,9 @@ def kalan_adlar(t):
     "madde daha" sayısını bu listeden okur (1.20: len(kalan_adlar), 0 ise yan cümle yok).
     Fiyat kararı 24 Eyl (1.19 · 1.20, mail A2 · A5 · A13): pilotun karşılığı "onaylıyorum" cevabıyla bağlanır, girdiler için son gün
     onayı isteyen e-postada yazılıdır; ikisi de incelemeye kalmaz, liste onları döndürmez. İkisi de sabit cümleyle söylenir
-    (onay_cumleleri). GEREKENLER'in üç sınıfı dışında kalan yok (teklif_oku DUR), liste bugün boş."""
+    (onay_cumleleri). teklif_oku GEREKENLER'de karşılık ve son gün dışındaki her satırı erişim sayar ve listeler; incelemeye kalan
+    bir sınıf bugün yok, liste sabit boş. Böyle bir sınıf eklenirse buraya yazılır; kalan_cumle o zaman cümlesi yazılana dek DUR eder
+    (öz-denetim 1. tur, 24 Eyl: önceki yorum teklif_oku'da olmayan bir DUR'u anıyordu)."""
     return []
 
 def madde_daha(N, t):
@@ -2485,7 +2487,8 @@ def onay_cumleleri(t):
 
 def kalan_cumle(N, t):
     """Sonraki adımlar sayfasının "Sizden gereken" notu: karşılık ve son gün sabit cümleyle (onay_cumleleri). 1.19: eski "Kalan N madde,
-    … incelemede konuşulur ve aynı gün gelen özette yazılı olur." kalktı. İncelemeye kalan madde çıkarsa cümlesi yazılmadı: DUR."""
+    … incelemede konuşulur ve aynı gün gelen özette yazılı olur." kalktı. kalan_adlar bugün sabit boş; incelemeye kalan bir sınıf
+    eklenirse cümlesi yazılmadığı için DUR (bugün ateşlenmez, gelecekteki sessiz geri dönüşe karşı)."""
     if kalan_adlar(t):
         raise OlcumDurdu("incelemeye kalan madde var (%s); 'Sizden gereken' notunun cümlesi yazılmadı" % ", ".join(kalan_adlar(t)))
     return " " + onay_cumleleri(t)
