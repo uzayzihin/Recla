@@ -73,7 +73,7 @@
   </ul>
 
   <h3>1.4. Ödeme Verileri</h3>
-  <p>Ödeme bilgileri (kart bilgileri vb.) doğrudan tarafımızda saklanmaz. Tüm ödemeler Stripe altyapısı üzerinden işlenir. Stripe, PCI-DSS Level 1 sertifikalı bir ödeme hizmetidir.</p>
+  <p>Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.</p>
 
   <h2>2. Verilerin İşlenme Amacı</h2>
   <p>Kişisel verileriniz aşağıdaki amaçlarla işlenir:</p>
@@ -102,14 +102,13 @@
       <tr><td>Resend</td><td>E-posta gönderim altyapısı</td><td>eu-west-1 / İrlanda</td></tr>
       <tr><td>Meta (WhatsApp/Instagram)</td><td>Kullanıcı kendi bağladıysa mesaj kanalı</td><td>Global</td></tr>
       <tr><td>Google (Places API)</td><td>Kullanıcı kendi key'iyle lead arama</td><td>Global</td></tr>
-      <tr><td>Stripe</td><td>Ödeme işlemleri</td><td>İrlanda / ABD</td></tr>
     </tbody>
   </table>
 
   <p>Verileriniz <b>asla satılmaz, kiralanmaz veya pazarlama amaçlı üçüncü taraflarla paylaşılmaz</b>.</p>
 
   <h2>4. Veri Saklama Süresi</h2>
-  <p>Kişisel verileriniz, hizmetin sürdüğü süre boyunca ve aboneliğinizi iptal etmenizden sonra <b>30 gün</b> daha saklanır. Bu süre sonunda tüm veriler kalıcı olarak silinir. İlgili yasal yükümlülükler kapsamında saklanması gereken bilgiler (örn. faturalar) Vergi Usul Kanunu uyarınca <b>5 yıl</b> saklanır.</p>
+  <p>Kişisel verileriniz, hizmetin sürdüğü süre boyunca ve hizmet sona erdikten sonra <b>30 gün</b> daha saklanır. Bu süre sonunda tüm veriler kalıcı olarak silinir. İlgili yasal yükümlülükler kapsamında saklanması gereken bilgiler (örn. faturalar) Vergi Usul Kanunu uyarınca <b>5 yıl</b> saklanır.</p>
 
   <h2>5. Lead Verileri Hakkında Özel Not</h2>
   <p>Recla.app aracılığıyla kullanıcıların ulaştığı <b>üçüncü taraflar (lead'ler)</b> hakkında topladığımız bilgiler (işletme adı, açık iletişim bilgileri vb.) <b>Google Places API ve Hunter.io gibi açık kaynaklardan</b> ya da kullanıcının kendisi tarafından girilen verilerden elde edilir. Bu veriler:</p>

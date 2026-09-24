@@ -6536,8 +6536,9 @@ async function showReportsSheet(rangeDays){
             <span class="rc-rep__roi-num">${roiX.toFixed(1)}×</span>
             <span class="rc-rep__roi-detail">${Math.round(revenueWindowTl).toLocaleString('tr-TR')} TL gelir / ~${Math.round(costTl).toLocaleString('tr-TR')} TL maliyet</span>
           </div>
+          <div class="rc-set__hint">TL tutarı sabit bir kurla yaklaşık hesaplanır; kur güncellenmez.</div>
         ` : ''}
-        <div class="rc-set__hint">Recla aboneliği bu maliyeti karşılar — kullanıcı ödemiyor, sadece bilgi. USD→TL ≈ 34 sabit kur.</div>
+        <div class="rc-set__hint">Bu maliyet Recla'nındır; sana ayrıca yansıtılmaz, yalnız bilgi için.</div>
       </div>
       `;
     })() : ''}
@@ -9299,8 +9300,8 @@ function showHelpSheet(){
     </details>
 
     <details class="rc-help__q">
-      <summary>Aboneliği nasıl iptal ederim?</summary>
-      <div class="rc-help__a">Settings → Plan → "Aboneliği yönet (Stripe portal)". Açılan Stripe sayfasından iptal seçilir. İptal sonrası dönem sonuna kadar plan açık kalır, sonra Classic'e ($0) iner. Veri silinmez — lead'ler, mesajlar, raporlar erişilebilir kalır.</div>
+      <summary>Aylık işi nasıl durdururum?</summary>
+      <div class="rc-help__a">Yazılı bildirimle; iş o ayın sonunda durur. Veri silinmez: lead'ler, mesajlar, raporlar erişilebilir kalır.</div>
     </details>
 
 
@@ -9860,8 +9861,7 @@ async function showSettingsSheet(){
         ${o.plan !== 'business' ? `<button class="rc-cust__save rc-set__upgrade" data-upgrade>${o.plan === 'free' ? 'Pro / Business' : 'Business'}'a yükselt</button>` : ''}
       </div>
       ${o.plan !== 'free' ? `
-        <button class="rc-set__portal" data-portal type="button">Aboneliği yönet (Stripe portal)</button>
-        <div class="rc-set__hint">Kart bilgilerini değiştir, faturaları indir, aboneliği iptal et.</div>
+        <div class="rc-set__hint">Aylık işi yazılı bildirimle durdurursun; iş o ayın sonunda durur.</div>
       ` : ''}
     </div>
 
@@ -10277,30 +10277,6 @@ async function showSettingsSheet(){
       if (labelEl) labelEl.textContent = 'Kapasite okunamadı';
     }
   })();
-
-  body.querySelector('[data-portal]')?.addEventListener('click', async (e) => {
-    const btn = e.currentTarget;
-    btn.disabled = true; btn.textContent = 'Açılıyor…';
-    try {
-      const supaUrl = localStorage.getItem('recla.supabase_url');
-      const supaKey = localStorage.getItem('recla.supabase_anon_key');
-      const { data: { session } } = await sb.auth.getSession();
-      const resp = await fetch(`${supaUrl.replace(/\/$/,'')}/functions/v1/claude-proxy/billing-portal`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-          'apikey': supaKey,
-          'Content-Type': 'application/json',
-        },
-      });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || 'Portal açılamadı');
-      window.location.href = data.url;
-    } catch (err) {
-      rcToast('Portal açılamadı: ' + err.message, 'error');
-      btn.disabled = false; btn.textContent = 'Aboneliği yönet (Stripe portal)';
-    }
-  });
 
   body.querySelector('[data-signout]').addEventListener('click', async () => {
     if (!confirm('Çıkış yapmak istediğinize emin misiniz?')) return;
@@ -11152,7 +11128,7 @@ function showUpgradeSheet(requiredTier, channelType){
         `).join("")}
       </div>
       <button class="rc-up__cta" data-upgrade>Yükseltme talebi gönder</button>
-      <div class="rc-up__foot">Self-serve billing yakında. Şimdilik manuel yükseltme için iletişime geçilecek.</div>
+      <div class="rc-up__foot">Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz. Talebin Recla'ya iletilir; ücret, kapsam yazıldıktan sonra görüşmede verilir.</div>
     </div>
   `;
   document.body.appendChild(wrap);
@@ -11197,7 +11173,6 @@ function showSetupGuide(groupKey) {
   const SUPABASE_PROJECT_REF = 'ksbxeauuxzcwsccfjgpc'; // recla project ref
   const supabaseSecretsUrl = `https://supabase.com/dashboard/project/${SUPABASE_PROJECT_REF}/settings/functions`;
   const supabaseAuthUrl = `https://supabase.com/dashboard/project/${SUPABASE_PROJECT_REF}/auth/url-configuration`;
-  const stripeWebhookUrl = `https://ksbxeauuxzcwsccfjgpc.supabase.co/functions/v1/claude-proxy/stripe-webhook`;
   const waInboundUrl = `https://ksbxeauuxzcwsccfjgpc.supabase.co/functions/v1/claude-proxy/inbound/whatsapp`;
 
   const guides = {
@@ -11218,15 +11193,6 @@ function showSetupGuide(groupKey) {
       title: 'Gmail token refresh (OAuth client)',
       steps: [
         { what: 'Google Cloud → OAuth 2.0 Client ID', link: 'https://console.cloud.google.com/apis/credentials', hint: 'Supabase Auth Google provider için zaten kullandığın aynı client', envs: ['GOOGLE_OAUTH_CLIENT_ID', 'GOOGLE_OAUTH_CLIENT_SECRET'] },
-      ],
-    },
-    stripe: {
-      title: 'Stripe billing',
-      steps: [
-        { what: 'Stripe API Key (secret)', link: 'https://dashboard.stripe.com/apikeys', envs: ['STRIPE_API_KEY'] },
-        { what: 'Payment Link — Pro plan ($19)', link: 'https://dashboard.stripe.com/payment-links', hint: 'Subscription tipi, $19/ay. URL\'i kopyala.', envs: ['STRIPE_PRO_PAYMENT_LINK'] },
-        { what: 'Payment Link — Business plan ($79)', link: 'https://dashboard.stripe.com/payment-links', envs: ['STRIPE_BUSINESS_PAYMENT_LINK'] },
-        { what: 'Webhook endpoint', link: 'https://dashboard.stripe.com/webhooks', hint: `Endpoint URL: <code>${stripeWebhookUrl}</code> · Events: checkout.session.completed, customer.subscription.updated, customer.subscription.deleted, invoice.payment_failed. Signing secret'i al → STRIPE_WEBHOOK_SECRET'a yapıştır.`, envs: ['STRIPE_WEBHOOK_SECRET'] },
       ],
     },
     cron: {
@@ -11788,30 +11754,6 @@ async function openUpgradeRequestModal(targetTier) {
   const owner = R?.owner;
   if (!owner) { rcToast("Önce giriş yap.", 'info'); return; }
 
-  // Önce Stripe Payment Link var mı kontrol et — varsa direkt Stripe'a yolla
-  // (otomatik ödeme + plan upgrade). Yoksa pilot manuel akış (upgrade_requests).
-  try {
-    const sb = R.supabase;
-    const supaUrl = localStorage.getItem('recla.supabase_url');
-    const supaKey = localStorage.getItem('recla.supabase_anon_key');
-    const { data: { session } } = await sb.auth.getSession();
-    const resp = await fetch(`${supaUrl.replace(/\/$/,'')}/functions/v1/claude-proxy/billing-links`, {
-      headers: {
-        'Authorization': `Bearer ${session.access_token}`,
-        'apikey': supaKey,
-      },
-    });
-    if (resp.ok) {
-      const links = await resp.json();
-      const url = links[targetTier];
-      if (url) {
-        // Stripe Checkout açılır — owner_id ve email zaten URL'de.
-        window.location.href = url;
-        return;
-      }
-    }
-  } catch (_) { /* fall through to manual modal */ }
-
   const tierLabel = ({ pro: "Pro ($19/ay)", business: "Business ($79/ay)" })[targetTier] || targetTier;
   const channelsLine = ({
     pro: "Email + Instagram DM",
@@ -11828,7 +11770,7 @@ async function openUpgradeRequestModal(targetTier) {
       <button class="rc-upreq__close" data-close aria-label="Kapat">×</button>
       <div class="rc-upreq__title">${tierLabel} planına yükselt</div>
       <div class="rc-upreq__sub">${channelsLine}</div>
-      <div class="rc-upreq__lede">Pilot dönem manuel akış — talep alınınca 1 iş günü içinde arama yapılır, ödeme + kanal kurulumu birlikte tamamlanır. Otomatik ödeme v1.5'te.</div>
+      <div class="rc-upreq__lede">Talep alınınca PCS Yazılım 1 iş günü içinde arar; kanal kurulumu birlikte tamamlanır. Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.</div>
       <label class="rc-upreq__lbl">Ad Soyad</label>
       <input class="rc-upreq__inp" data-f="name" placeholder="${(R?.user?.user_metadata?.full_name || '').replace(/"/g,'&quot;')}" value="${(R?.user?.user_metadata?.full_name || '').replace(/"/g,'&quot;')}" />
       <label class="rc-upreq__lbl">Telefon (PCS Yazılım ekibi arar)</label>
@@ -13381,74 +13323,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 
   checkRoute();
   setTimeout(hydrate, 60);
-
-  // Stripe ödeme dönüşü: ?upgrade=success URL'i ile geldiğinde sticky
-  // banner + 3sn'de bir owners.plan poll → değişince banner kapanır.
-  // Webhook bazen 10-30sn gecikir; sahip plan'ın aktifleştiğini gerçek
-  // zamanlı görür.
-  try {
-    const params = new URLSearchParams(location.search);
-    if (params.get('upgrade') === 'success') {
-      let banner = null;
-      const showBanner = (state) => {
-        if (!banner) {
-          banner = document.createElement('div');
-          banner.id = 'rc-stripe-success';
-          document.body.appendChild(banner);
-        }
-        banner.className = state === 'done' ? 'is-done' : 'is-pending';
-        banner.innerHTML = state === 'done'
-          ? `<span class="rc-stripe-success__icon">🎉</span><span class="rc-stripe-success__msg">Plan aktifleştirildi! Yeni kanallar açıldı.</span><button class="rc-stripe-success__close" type="button">×</button>`
-          : `<span class="rc-stripe-success__icon">⏳</span><span class="rc-stripe-success__msg">Ödeme alındı, plan aktifleştiriliyor… <span class="rc-stripe-success__tick">${state === 'pending' ? '' : state}</span></span>`;
-        banner.querySelector('.rc-stripe-success__close')?.addEventListener('click', () => banner.remove());
-      };
-      showBanner('pending');
-      // 3sn'de bir owners.plan kontrol et — değiştiyse banner done
-      let polls = 0;
-      const checkInterval = setInterval(async () => {
-        polls++;
-        try {
-          const sb = window.RECLA?.supabase;
-          const o = window.RECLA?.owner;
-          if (sb && o?.id) {
-            const { data } = await sb.from('owners').select('plan, stripe_status').eq('id', o.id).maybeSingle();
-            if (data?.stripe_status === 'active' && data.plan && data.plan !== 'free') {
-              clearInterval(checkInterval);
-              if (window.RECLA?.owner) window.RECLA.owner.plan = data.plan;
-              showBanner('done');
-              // 4sn sonra otomatik kapan
-              setTimeout(() => banner?.remove(), 4500);
-              try { hydrate(); } catch (_) {}
-              return;
-            }
-          }
-        } catch (_) {}
-        if (polls >= 20) { // 60sn timeout
-          clearInterval(checkInterval);
-          if (banner) banner.querySelector('.rc-stripe-success__msg').textContent = 'Webhook gecikti, plan yine de işlendi. Sayfayı yenile veya iletişime geç.';
-        } else {
-          showBanner(`(${polls * 3}sn)`);
-        }
-      }, 3000);
-      // URL'i temizle
-      try {
-        params.delete('upgrade');
-        const clean = location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash;
-        history.replaceState({}, '', clean);
-      } catch (_) {}
-    } else if (params.get('upgrade') === 'cancel') {
-      setTimeout(() => {
-        if (typeof window.rcToast === 'function') {
-          window.rcToast('Ödeme iptal edildi. İstediğiniz zaman tekrar deneyebilirsiniz.', 'info', { duration: 4000 });
-        }
-      }, 400);
-      try {
-        params.delete('upgrade');
-        const clean = location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash;
-        history.replaceState({}, '', clean);
-      } catch (_) {}
-    }
-  } catch (_) {}
 })();
 </script>
 
@@ -16224,7 +16098,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     const cost = plan.cost_breakdown || {};
     const channelCosts = cost.channel_costs_tl || {};
     const costRows = [];
-    if (cost.recla_monthly_tl) costRows.push(`<span class="rc-plan__cost-k">Recla aboneliği</span><span class="rc-plan__cost-v">${fmtTL(cost.recla_monthly_tl)}/ay</span>`);
     if (channelCosts.wa_360dialog_tl) costRows.push(`<span class="rc-plan__cost-k">WhatsApp (360dialog)</span><span class="rc-plan__cost-v">${fmtTL(channelCosts.wa_360dialog_tl)}/ay</span>`);
     if (channelCosts.ads_meta_tl) costRows.push(`<span class="rc-plan__cost-k">Meta Ads</span><span class="rc-plan__cost-v">${fmtTL(channelCosts.ads_meta_tl)}/ay</span>`);
     if (channelCosts.ads_google_tl) costRows.push(`<span class="rc-plan__cost-k">Google Ads</span><span class="rc-plan__cost-v">${fmtTL(channelCosts.ads_google_tl)}/ay</span>`);
@@ -17841,9 +17714,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     </div>
     <div class="dz-set__page" data-dz-page="fatura" hidden>
       <div class="dz-group"><div class="dz-row"><span class="dz-row__l">Hesap planı</span><span class="dz-row__v" id="dz-fat-plan">—</span></div></div>
-      <div class="dz-group" style="margin-top:14px">
-        <button type="button" class="dz-row" data-dz-eski><span class="dz-row__l">Aboneliği yönet</span><span class="dz-row__v">Gelişmiş ayarlarda</span><svg viewBox="0 0 24 24" class="dz-chev"><polyline points="9 5 16 12 9 19"/></svg></button>
-      </div>
+      <div class="dz-note">Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz. Aylık işi yazılı bildirimle durdurursun; iş o ayın sonunda durur.</div>
     </div>
     <div class="dz-set__page" data-dz-page="baglanti" hidden>
       <div class="dz-group" id="dz-bag-liste"><!-- gerçek kanal durumları JS --></div>
