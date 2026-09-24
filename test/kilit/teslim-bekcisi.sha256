@@ -29,7 +29,7 @@ c9b25bdb3878a613291c37f6732942cf72fcf93ee4a6e01187ff156488b31c3e  n8n-workflows/
 79737c4dacb744bd9718c1bd30cf557d4fc11ad620b36268f4d3668e6f3caef2  n8n-workflows/mail-bounce.json § düğüm: Respond: kaydedildi
 8609cd8ceee429f55174dfff78def46117c47a218f20193144f48c9dd237960f  n8n-workflows/mail-bounce.json § düğüm: Respond: tekrar
 bb12ec558e471086ff64752e4b4b53082a266e61dd8e42da3acc480580a103c3  n8n-workflows/mail-bounce.json § düğüm: Respond: reddedildi
-312e640a46ce819eac54b09515209d658154e0f42d420cf72ac615594cc093e9  n8n-workflows/resend-bekci.json
+884498c7b48cbf5e4299c65f5825d1e4f5e909255692d77cfb4941c1753eda07  n8n-workflows/resend-bekci.json
 415f4683aaa91d4307417ebd33b3aa9378e81c67e4975ac9c28cc3f1f1272bf8  n8n-workflows/resend-bekci.json § akış (ad · ayarlar · meta · üst alanlar)
 2a59e05f0217db58ac9631cd78d7757576958498531680444df7a7886f8dd325  n8n-workflows/resend-bekci.json § bağlantılar
 44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a  n8n-workflows/resend-bekci.json § dal sırası
@@ -40,7 +40,7 @@ c41f711974e2fa4b235dc60b4b2ce186e395a1d65d5272b74a1631273b4c0e46  n8n-workflows/
 05a92da0c36eba04c1cd11b47ca4b56952f4cacd8f3c6f60ca8c9ba953d0df2b  n8n-workflows/resend-bekci.json § düğüm: Mod: kontrol
 6d4ec91d6ea0ac99307a80188f022ed5b020b81cdde74716195adbd5a1d66e9e  n8n-workflows/resend-bekci.json § düğüm: Mod: özet
 b0f29f1fe696f524e11e7ae0ea80a32b97a2cabbc16dda8e5d1ed401b3fea6a4  n8n-workflows/resend-bekci.json § düğüm: Bekçi raporu
-c80ef5edd8cb561757ca3cab35a68dce9e4b585ce261449098a0e60d6fa90892  n8n-workflows/resend-bekci.json § düğüm: Karar + metin
+852083a7ccaedee9cf00dbb6200c89dcf126c4e2f9f0d417427af2b9e7d0eb09  n8n-workflows/resend-bekci.json § düğüm: Karar + metin
 7c90b4e747fe74dbe6ccf11f805ce34d943516104676e81573a3d5a17071ae2c  n8n-workflows/resend-bekci.json § düğüm: Gönderilecek mi?
 28b842a05fecf005d9dd6c78a90128b6d02a5b7edef52854c4e665ddce71b88a  n8n-workflows/resend-bekci.json § düğüm: Resend → yusuf@ (bekçi)
 83560be3cc208bd4526554ac7264aec14b58f1f852c1ca8e43ac4c781e706ea8  n8n-workflows/resend-bekci.json § düğüm: Gönderim sonucu

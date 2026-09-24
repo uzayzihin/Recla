@@ -86,6 +86,37 @@ test('teshis-formu.json: yol, kapı, iki dal, her dal Respond ile biter', () => 
   assert.ok(!by['Metinler: onay e-postası + bildirim'].parameters.jsCode.includes('MERSİS'));
 });
 
+// Onarım 1 · O2 (HESAP-BIRLESTIRME-YUSUF §2d): bildirim gönderen adresi Code düğümünde SABİT.
+// system_aliases satırı Mail Outbound'la ortak ve eski anahtarla eski alanda (send.recla.app) kalır; satır ne
+// derse desin bildirim "recla" ekibinin bildirim.recla.app alanından gider (yeni anahtar yalnız o alana yetkili).
+test('teshis-formu + insider-test: bildirim gönderen adresi sabit sistem@bildirim.recla.app, system_aliases satırından bağımsız (eşleşen + eşleşMEyen)', async () => {
+  const dugum = (f, ad) => oku(f).nodes.find((n) => n.name === ad).parameters.jsCode;
+  const teshis = dugum('teshis-formu.json', 'Metinler: onay e-postası + bildirim');
+  const insider = dugum('insider-test.json', 'Bildirim metni');
+  const tForm = { ad: 'Ayşe', telefon: '+905321234567', isletme: 'Pusula Klima', eposta: 'ayse@ornek.test', iys_eposta: true, booking_url: '' };
+  const iForm = { payload: { test: 't1', secim: 'A', tur: 'kazma', dil: 'tr', yanit_no: 1, k: 'x' } };
+  const $env = {};
+  // Satır üç biçimde: eski alan · yeni alan · satır yok (SQL coalesce: sistem@send.recla.app)
+  for (const [alias, domain] of [['pcs', 'send.recla.app'], ['sistem', 'send.recla.app'], ['sistem', 'bildirim.recla.app']]) {
+    const t = (await kodKos(teshis, { $json: { lead_id: 'l1', short_id: 7, existed: false, alias, domain },
+      $: () => ({ first: () => ({ json: tForm }) }), $env }))[0].json;
+    assert.equal(t.bildirim_payload.from, 'Recla Teşhis <sistem@bildirim.recla.app>', `teşhis · satır ${alias}@${domain}`);
+    const i = (await kodKos(insider, { $json: { event_id: 5, yeni: true, owner_id: 'o1', alias, domain },
+      $: () => ({ first: () => ({ json: iForm }) }) }))[0].json;
+    assert.equal(i.bildirim_payload.from, 'Recla Insider <sistem@bildirim.recla.app>', `insider · satır ${alias}@${domain}`);
+    // eşleşMEyen: eski alan ve satırdaki takma ad gönderene sızmaz
+    for (const p of [t.bildirim_payload.from, i.bildirim_payload.from]) {
+      assert.ok(!p.includes('send.recla.app'), p);
+      assert.ok(!p.includes('pcs@'), p);
+    }
+  }
+  // Kapsam dışı: SQL ve Mail Outbound'un satır yolu dokunulmadan kalır (O2 "satıra dokunulmaz")
+  const sql = (f, ad) => oku(f).nodes.find((n) => n.name === ad).parameters.query;
+  assert.ok(sql('teshis-formu.json', 'Recla owner + lead + rıza + olay').includes("coalesce(sa.domain, 'send.recla.app') as domain"));
+  assert.ok(sql('insider-test.json', 'events: insider satırı').includes("coalesce((select domain from a), 'send.recla.app')"));
+  assert.ok(!JSON.stringify(oku('mail-outbound.json')).includes('bildirim.recla.app'), 'Mail Outbound eski yolda kalır');
+});
+
 test('cal-booking.json: paylaşılan anahtar kapısı, tek Postgres, Respond ile biter', () => {
   const d = oku('cal-booking.json');
   const wh = d.nodes.find((n) => n.type === 'n8n-nodes-base.webhook');
@@ -296,6 +327,7 @@ test('mail-bounce.json: Olay parse — 19 olay tipi, severity, bounce tipleri, k
   assert.equal((await kos('email.sent', undefined, { tags: { kaynak: 'bekci' } })).olayPayload.kaynak, 'bekci');
   assert.equal((await kos('email.sent', undefined, { tags: [{ name: 'kaynak', value: 'bekci' }] })).olayPayload.kaynak, 'bekci');
   assert.equal((await kos('email.sent', undefined, { from: 'Recla Bekçi <bekci@send.recla.app>' })).olayPayload.kaynak, 'bekci');
+  assert.equal((await kos('email.sent', undefined, { from: 'Recla Bekçi <bekci@bildirim.recla.app>' })).olayPayload.kaynak, 'bekci', 'yeni alan (O2): döngü kesici alan adından bağımsız');
   assert.equal((await kos('email.sent', undefined, { from: 'Recla Sesli Ajan <sistem@send.recla.app>' })).olayPayload.kaynak, null);
   assert.equal((await kos('email.sent', undefined, { from: 'notbekci@x.com' })).olayPayload.kaynak, null, 'ön ek eşleşmesi değil');
   // alıcısız bounce suppress edilmez; email_id yoksa '' (SQL'de $3 '' = yok)
@@ -614,7 +646,7 @@ test('resend-bekci.json: Karar — sorun yoksa sessiz, yeni sorunda uyarı, öze
   assert.equal(u.gonder, true);
   assert.deepEqual([...u.resend_payload.to], ['yusuf@recla.app']);
   assert.ok(!JSON.stringify(u.resend_payload.to).includes('hello@'), 'bozuk ölçülen yol uyarı yolu olamaz');
-  assert.equal(u.resend_payload.from, 'Recla Bekçi <bekci@send.recla.app>', 'doğrulanmış alan send.recla.app');
+  assert.equal(u.resend_payload.from, 'Recla Bekçi <bekci@bildirim.recla.app>', '"recla" ekibinin alanı bildirim.recla.app (Onarım 1 · O2); send.recla.app eski hesapta');
   assert.deepEqual(JSON.parse(JSON.stringify(u.resend_payload.tags)), [{ name: 'kaynak', value: 'bekci' }], 'döngü kesici etiket');
   assert.equal(u.resend_payload.subject, 'Recla bekçi: 1 yeni teslim sorunu');
   assert.ok(u.resend_payload.text.includes('[bastırıldı: Resend bu adrese göndermiyor] · hello@recla.app · "Yeni arama özeti" · 23 Eyl 04:56 · OnAccountSuppressionList'), u.resend_payload.text);
