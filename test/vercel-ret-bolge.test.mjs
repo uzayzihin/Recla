@@ -179,38 +179,86 @@ test('yeşil: supabase-js yüklenmezse sayfa görünür hata basar (sonsuz "Yük
   assert.match(k, /iletisim/);
 });
 
-// supabase-js rpc() ağ/sunucu hatasını reddetmez, { data: null, error } ile çözer. Sahte istemci ikisini de sınar.
-async function istekle(cevap, betikDegis = (x) => x) {
-  const sahte = { supabase: { createClient: () => ({ rpc: () => cevap() }) } };
+// Sahte tarayıcı: kart, düğmeler ve createElement; rpc çağrılan fonksiyonun adına göre cevap verir.
+// supabase-js rpc() ağ/sunucu hatasını reddetmez, { data: null, error } ile çözer; sahte istemci iki hâli de sınar.
+// Hiçbir gerçek istek atılmaz: createClient sahte, düğmeye "basmak" onclick'i sahte düğmeyle çağırmaktır.
+async function sayfa(cevaplar, betikDegis = (x) => x) {
+  const cagri = [];
+  const sahte = { supabase: { createClient: () => ({ rpc: (ad) => { cagri.push(ad); return cevaplar[ad](); } }) } };
   const kart = { innerHTML: '' };
+  const ogeler = {};
+  const oge = (id) => (ogeler[id] ||= { id, onclick: null, disabled: false, textContent: '', eklenen: [],
+    parentNode: { insertBefore: (p) => ogeler[id].eklenen.push(p.textContent) }, nextSibling: null });
+  const document = {
+    getElementById: (id) => (id === 'kart' ? kart : oge(id)),
+    createElement: () => ({ style: {}, textContent: '' }),
+    documentElement: { dataset: {} },
+  };
   const s = oku('ret.html');
   const betik = betikDegis([...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((b) => b.includes('JETON_RE')));
-  const document = { getElementById: (id) => (id === 'kart' ? kart : { onclick: null }), documentElement: { dataset: {} } };
   new Function('window', 'document', 'location', 'URLSearchParams', betik)(
     { __RECLA_SUPABASE_URL: 'https://x.supabase.co', __RECLA_SUPABASE_ANON: 'anon', ...sahte }, document,
     { pathname: '/ret/' + JETON, search: '' }, URLSearchParams);
-  await new Promise((r) => setTimeout(r, 0));
-  return kart.innerHTML;
+  const bekle = () => new Promise((r) => setTimeout(r, 0));
+  await bekle();
+  return {
+    kart: () => kart.innerHTML, cagri, dugme: () => ogeler.btn,
+    bas: async () => { ogeler.btn.onclick.call(ogeler.btn); await bekle(); },
+  };
 }
+const GECERLI = () => Promise.resolve({ data: [{ gecerli: true, zaten_ret: false, adres: 'a***b@ornek.com', firma: 'Ornek', gonderen: 'PCS' }], error: null });
+const HATA = () => Promise.resolve({ data: null, error: { message: 'FetchError: ağ' } });
+const RED = () => Promise.reject(new Error('ağ'));
 
 test('yeşil: sunucu hatası ({error}) ya da reddedilen istek "yüklenemedi" der, "bağlantı geçersiz" demez', async () => {
-  const k1 = await istekle(() => Promise.resolve({ data: null, error: { message: 'FetchError: ağ' } }));
-  assert.match(k1, /SAYFA YÜKLENEMEDİ/);
-  assert.doesNotMatch(k1, /BAĞLANTI GEÇERSİZ/);
-  const k2 = await istekle(() => Promise.reject(new Error('ağ')));
-  assert.match(k2, /SAYFA YÜKLENEMEDİ/);
+  for (const c of [HATA, RED]) {
+    const k = (await sayfa({ ret_durum: c })).kart();
+    assert.match(k, /SAYFA YÜKLENEMEDİ/);
+    assert.doesNotMatch(k, /BAĞLANTI GEÇERSİZ/);
+  }
 });
 
-test('yeşil: geçersiz jeton (gecerli=false) "bağlantı geçersiz" der', async () => {
-  const k = await istekle(() => Promise.resolve({ data: [{ gecerli: false, zaten_ret: false }], error: null }));
+test('yeşil: geçersiz jeton (gecerli=false) "bağlantı geçersiz" der · zaten_ret "zaten listede değil" der', async () => {
+  const k = (await sayfa({ ret_durum: () => Promise.resolve({ data: [{ gecerli: false, zaten_ret: false }], error: null }) })).kart();
   assert.match(k, /BAĞLANTI GEÇERSİZ/);
   assert.match(k, /süresi dolmuş/);
+  const z = (await sayfa({ ret_durum: () => Promise.resolve({ data: [{ gecerli: true, zaten_ret: true, gonderen: 'PCS' }], error: null }) })).kart();
+  assert.match(z, /zaten listede değil/);
+});
+
+test('yeşil: geçerli jeton onay ekranı açar; sayfa açılınca ret_al çağrılmaz, yalnız düğmeyle', async () => {
+  const t = await sayfa({ ret_durum: GECERLI, ret_al: () => Promise.resolve({ data: [{ ok: true, mesaj: 'Tamam.' }], error: null }) });
+  assert.match(t.kart(), /listeden çıkar/);
+  assert.deepEqual(t.cagri, ['ret_durum']);
+  await t.bas();
+  assert.deepEqual(t.cagri, ['ret_durum', 'ret_al']);
+  assert.match(t.kart(), /KAYDEDİLDİ/);
+});
+
+test('yeşil: ret_al {error} döner ya da reddedilirse düğme geri gelir, sebep yazılır', async () => {
+  for (const c of [HATA, RED, () => Promise.resolve({ data: [{ ok: false, mesaj: 'Süre doldu.' }], error: null })]) {
+    const t = await sayfa({ ret_durum: GECERLI, ret_al: c });
+    await t.bas();
+    const b = t.dugme();
+    assert.equal(b.disabled, false);
+    assert.equal(b.textContent, 'Evet, listeden çıkar');
+    assert.equal(b.eklenen.length, 1);
+    assert.match(b.eklenen[0], /Kaydedilemedi|Süre doldu/);
+  }
 });
 
 test('kırmızı: {error} dalı çıkarılırsa sunucu hatası "bağlantı geçersiz" diye görünür (f311f84 hâli)', async () => {
-  const k = await istekle(() => Promise.resolve({ data: null, error: { message: 'ağ' } }),
-    (b) => b.replace(/^\s*if \(r\.error\) \{ yuklenemedi\(\); return; \}\n/m, ''));
-  assert.match(k, /BAĞLANTI GEÇERSİZ/);
+  const t = await sayfa({ ret_durum: HATA }, (b) => b.replace(/^\s*if \(r\.error\) \{ yuklenemedi\(\); return; \}\n/m, ''));
+  assert.match(t.kart(), /BAĞLANTI GEÇERSİZ/);
+});
+
+test('kırmızı: ret_al\'ın ret kolu çıkarılırsa reddedilen istekte düğme "Kaydediliyor…"da donar (2b1aa1b hâli)', async () => {
+  // Reddeden "thenable": ret kolu verilirse onu çağırır, verilmezse hiçbir şey olmaz (işlenmemiş ret yok, ekran donar).
+  const redThenable = () => ({ then: (ok, red) => { if (red) red(new Error('ağ')); } });
+  const t = await sayfa({ ret_durum: GECERLI, ret_al: redThenable }, (b) => b.replace('}, function(){ kaydedilemedi(); });', '});'));
+  await t.bas();
+  assert.equal(t.dugme().disabled, true);
+  assert.equal(t.dugme().textContent, 'Kaydediliyor…');
 });
 
 test('kırmızı: koruma satırı çıkarılırsa supabase-js yokken betik çöker', () => {

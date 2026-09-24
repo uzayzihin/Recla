@@ -196,18 +196,20 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
 
     document.getElementById('btn').onclick = function(){
       var b = this; b.disabled = true; b.textContent = 'Kaydediliyor…';
+      // Kayıt olmazsa düğme geri gelir, sebep düğmenin altına yazılır. İstek reddedilirse de aynı yol
+      // (öz-denetim 3. tur bulgu 1: önce yalnız {error} dalı vardı, ret kolu bağlı değildi).
+      function kaydedilemedi(mesaj){
+        b.disabled = false; b.textContent = 'Evet, listeden çıkar';
+        var p = document.createElement('p');
+        p.style.cssText = 'color:var(--stop);font-size:13.5px;margin-top:10px';
+        p.textContent = mesaj || 'Kaydedilemedi, tekrar dene.';
+        b.parentNode.insertBefore(p, b.nextSibling);
+      }
       sb.rpc('ret_al', { p_token: jeton }).then(function(r2){
         var s = (r2.data && r2.data[0]) || null;
-        if (r2.error || !s || !s.ok) {
-          b.disabled = false; b.textContent = 'Evet, listeden çıkar';
-          var p = document.createElement('p');
-          p.style.cssText = 'color:var(--stop);font-size:13.5px;margin-top:10px';
-          p.textContent = (s && s.mesaj) || 'Kaydedilemedi, tekrar dene.';
-          b.parentNode.insertBefore(p, b.nextSibling);
-          return;
-        }
+        if (r2.error || !s || !s.ok) { kaydedilemedi(s && s.mesaj); return; }
         bitti(s.mesaj, d.gonderen);
-      });
+      }, function(){ kaydedilemedi(); });
     };
   }, yuklenemedi);
 })();

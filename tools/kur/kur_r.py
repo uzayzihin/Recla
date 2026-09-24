@@ -646,8 +646,8 @@ P.append('<section class="son">'
      "Your name, phone and business name are enough. The robots above prepare the diagnosis; a human runs the call. You are called back within five minutes.") + " " + k("qfuuvKcC", "UXM1QkBn") + "</p></section>")
 
 P.append('<p class="imza">' + m.s(
-   "Bu sayfadaki sayılar, sayılan dosyaların " + OLCUM_TR + " saat " + SAAT + " durumunu gösterir. Robotlar sistem ekledikçe sayfa yeniden sayılarak basılır.",
-   "The numbers on this page show the state of the counted files as of " + OLCUM_EN + ", " + SAAT + ". As the robots add systems, the page is counted again and reprinted.")
+   "Bu sayfadaki sayılar, sayılan dosya ve koşu kayıtlarının " + OLCUM_TR + " saat " + SAAT + " hâlini gösterir. Robotlar sistem ekledikçe sayfa yeniden sayılarak basılır.",
+   "The numbers on this page show the counted files and run records as of " + OLCUM_EN + ", " + SAAT + ". As the robots add systems, the page is counted again and reprinted.")
    + "<br>" + kunye() + "</p>")
 P.append("</main>")
 
