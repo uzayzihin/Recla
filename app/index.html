@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <title>Recla — müşterini bulur, mesajını yazar, sen onaylarsın</title>
 <meta name="description" content="Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez. Ücretsiz başla, Gmail'ini sonra bağla." />
-<meta name="author" content="PCS Yazılım ve Organizasyon Şirketi" />
+<meta name="author" content="PCS Yazılım Organizasyon Limited Şirketi" />
 <meta name="keywords" content="satış robotu, AI asistan, lead bulma, işletme, esnaf, Türkiye, SaaS, Reader Claud, Recla" />
-<link rel="canonical" href="https://recla.app/" />
+<link rel="canonical" href="https://recla.app/app" />
 
 <!-- Open Graph (Facebook, WhatsApp, LinkedIn, vb.) -->
 <meta property="og:type" content="website" />
@@ -44,17 +44,62 @@
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://recla.app/#kurulus",
-      "name": "PCS Yazılım ve Organizasyon Şirketi",
+      "@id": "https://recla.app/#kurum",
+      "name": "Recla",
+      "legalName": "PCS Yazılım Organizasyon Limited Şirketi",
       "url": "https://recla.app/",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://recla.app/public/og-cover.png",
-        "width": 1200,
-        "height": 630
+      "logo": "https://recla.app/icon.svg",
+      "image": "https://recla.app/public/og-cover.png",
+      "email": "hello@recla.app",
+      "telephone": "+90 535 207 26 06",
+      "sameAs": [
+        "https://www.instagram.com/recla.app/",
+        "https://www.linkedin.com/company/pcssoft/"
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "name": "Zaim Teknopark",
+        "streetAddress": "Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53",
+        "addressLocality": "Küçükçekmece",
+        "addressRegion": "İstanbul",
+        "postalCode": "34303",
+        "addressCountry": "TR"
       },
-      "brand": { "@type": "Brand", "name": "Recla" },
-      "areaServed": { "@type": "Country", "name": "Türkiye" }
+      "taxID": "7230822097",
+      "foundingDate": "2021",
+      "founder": {
+        "@type": "Person",
+        "name": "Yusuf İslam Aydın",
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "Özyeğin Üniversitesi",
+          "department": {
+            "@type": "Organization",
+            "name": "Endüstri Mühendisliği"
+          }
+        }
+      },
+      "knowsAbout": [
+        "Müşteri kaçağı teşhisi",
+        "Pazarlama teşhisi ve dijital pazarlama kurulumu",
+        "Lead makinesi: doğrulanmış karar verici listesi"
+      ],
+      "areaServed": {
+        "@type": "Country",
+        "name": "Türkiye"
+      },
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "hello@recla.app",
+          "telephone": "+90 535 207 26 06",
+          "availableLanguage": [
+            "tr",
+            "en"
+          ]
+        }
+      ]
     },
     {
       "@type": "SoftwareApplication",
@@ -66,7 +111,7 @@
       "inLanguage": "tr-TR",
       "description": "Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez.",
       "image": "https://recla.app/public/og-cover.png",
-      "publisher": { "@id": "https://recla.app/#kurulus" },
+      "publisher": { "@id": "https://recla.app/#kurum" },
       "offers": [
         {
           "@type": "Offer",
@@ -2471,11 +2516,34 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 /* Sandbox badge — mesajda meta.sandbox=true ise (lead detayda, raporlarda) */
 .rc-sandbox-badge{display:inline-block;padding:2px 7px;background:color-mix(in srgb,#f4a93d 18%,var(--bg));border:1px solid color-mix(in srgb,#f4a93d 50%,transparent);border-radius:99px;font:700 10px/1.4 'Inter',sans-serif;color:#b86a07;letter-spacing:.04em;margin-left:6px;vertical-align:middle}
 
+/* === Kaynak izi çipi (code.k) ===
+   Sözlük ve davranış tek kaynaktan: /tools/kur/kimlikler3.js (sitenin öbür sayfalarına gömülen betiğin
+   kendisi; aşağıda </head> önünde src ile). Buradaki yalnız görünüş: tools/kur/ortak.css'teki .k kurallarının
+   /app jetonlarıyla karşılığı. ortak.css sayfa geneli (body, h1 …), /app'e bağlanırsa kabuğu ezer.
+   Karşıtlık: çip 4,7:1 (--dz-ink2 / --dz-chip) · balon ipucu satırı 8,6:1 (.72, --dz-black-ink / --dz-black). */
+.k{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;font-style:normal;font-weight:400;letter-spacing:.02em;color:var(--dz-ink2);background:var(--dz-chip);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
+.k:hover,.k:focus,.k.acik{color:var(--ink);background:var(--surface-2);outline:none}
+.k.soz{background:var(--dz-terra-soft);color:var(--ink)}
+html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
+.k .k-balon{display:none;position:absolute;left:0;bottom:calc(100% + 8px);background:var(--dz-black);color:var(--dz-black-ink);font:400 13px/1.4 'Inter',system-ui,sans-serif;padding:10px 12px;border-radius:12px;white-space:normal;width:max-content;max-width:300px;box-shadow:var(--dz-sh-pill);z-index:30;letter-spacing:0;text-align:left;cursor:default}
+.k.acik .k-balon{display:block;animation:k-gir .18s ease-out}
+.k .k-balon.alt{bottom:auto;top:calc(100% + 8px)}
+.k .k-balon b{display:block;font-weight:600}
+.k .k-balon u{display:block;margin-top:6px;text-decoration:none;opacity:.72;font-size:11.5px}
+.k .k-balon i{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18);font-style:italic;font-size:14.5px;line-height:1.45}
+.k .k-balon i::before{content:"";display:inline-block;width:8px;height:10px;margin-right:6px;background:var(--dz-terra);clip-path:polygon(0 0,0 100%,100% 100%);vertical-align:-1px}
+@keyframes k-gir{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.k.acik .k-balon{animation:none}}
+.rc-k-lejant{font:400 11.5px/1.45 'Inter',sans-serif;color:var(--dz-ink2);margin:-4px 0 12px}
+
 </style>
 <script>
   /* Apply terminal-mode class before first paint to prevent flash. */
   try{ if(localStorage.getItem('recla.terminal')==='1') document.documentElement.classList.add('rc-terminal'); }catch(e){}
 </script>
+<!-- Kaynak izi: RC_KIMLIK · RC_SOZ sözlüğü ve çip davranışı. Tek kaynak tools/kur/kimlikler3.js; /app kopya taşımaz.
+     Betik sonradan basılan code.k çiplerini de bağlar (MutationObserver), sheet'ler açıldıkça çip kendiliğinden açılır. -->
+<script src="/tools/kur/kimlikler3.js" defer></script>
 </head>
 <body>
 <div class="bezel-wrap">
@@ -4862,14 +4930,14 @@ const RC_ROBOTLAR = {
       ['§6 Karar görüşmesi','13 aşama, üç kabul edilebilir sonuç, sahte ilerleme sinyalleri.',
        'ai-automation-core motorunu çalıştır, §6 KARAR GÖRÜŞMESİ MOTORU bölümünü uygula. 13 aşamayı sırala, teşhis bitmeden değer çerçevesine geçme. Altı sahte ilerleme sinyalini kontrol et.'],
       ['§8 Ölç ve düzelt','Hangi sinyal hangi bölüme gider.',
-       'ai-automation-core motorunu çalıştır, §8 ÖLÇÜM ve DÜZELTME bölümünü uygula. Sayılarımı vereceğim. Kurs sayı vermiyorsa eşik uydurma.'],
+       'ai-automation-core motorunu çalıştır, §8 ÖLÇÜM ve DÜZELTME bölümünü uygula. Sayılarımı vereceğim. Kaynak sayı vermiyorsa eşik uydurma.'],
       ['§13 Prototip / araç','Ne inşa edeceğim, hangi araçla, nasıl yayına alırım.',
        'ai-automation-core motorunu çalıştır, §13 TEKNİK KATMAN bölümünü uygula. Fırsat çerçevesi, araç seçimi ve ajan yönetişimini sırayla değerlendir.'],
     ],
   },
   business: {
     ad: 'Business Mastery', motor: 'business-mastery-core',
-    ozet: 'Satışın mekaniği. The Real World · Business Mastery kampüsünün 147 dersinden.',
+    ozet: 'Satışın mekaniği: görüşme, itiraz, kapanış. Satış görüşmesinden zor müşteriye.',
     adimlar: [
       ['Satış görüşmesi','Frame, qualifying, milestone, kapanış, high-ticket.',
        'business-mastery-core motorunu çalıştır, 01-satis-motoru bölümünü uygula. Görüşmem var. Frame kurulumunu, niteleme sorularını ve kapanış adımlarını sırayla ver. Nitelemeden sunuma geçme.'],
@@ -4879,7 +4947,7 @@ const RC_ROBOTLAR = {
        'business-mastery-core motorunu çalıştır, 02-outreach-motoru bölümünün gönderim öncesi kontrol listesini uygula. Mesajımı vereceğim. Maddeleri tek tek işaretle, bar testini uygula.'],
       ['Teklifi karşı konulmaz yap','Keskin mesaj, kitleyi tanımak, iki adımlı lead üretimi.',
        'business-mastery-core motorunu çalıştır, 03-pazarlama-motoru bölümünü uygula. Teklifimi vereceğim. Karşı konulmaz teklif ölçütlerini uygula ve ölçülebilir hâle getir.'],
-      ['Sınırsız müşteri','Beş derslik sistem + aç pazar bulma + takip.',
+      ['Sınırsız müşteri','Beş bölümlük sistem + aç pazar bulma + takip.',
        'business-mastery-core motorunu çalıştır, 04-isletme-motoru bölümünün SINIRSIZ MÜŞTERİ ve AÇ PAZAR kısımlarını uygula. Sektörümü söyleyeceğim.'],
       ['Zor müşteri / sunum','Çatışma yönetimi, müşteri davranışı, topluluk önünde konuşma.',
        'business-mastery-core motorunu çalıştır, 05-iletisim-motoru bölümünü uygula. Durumu anlatacağım. Çatışmayı büyütmeden yönet.'],
@@ -5681,7 +5749,7 @@ async function rcKurallariGoster(anahtar, kap){
 
   if (s.hata === 'giris') {
     kap.innerHTML = '<div class="rc-kr__bos">Kuralları görmek için giriş yapman gerekiyor.<br>'
-      + '<b>Kurallar koda gömülü değil</b> — veritabanındaki aktif motordan okunuyor.</div>';
+      + '<b>Kurallar koda gömülü değil</b>: veritabanındaki aktif motordan okunuyor.</div>';
     return;
   }
   if (s.hata) {
@@ -5690,12 +5758,12 @@ async function rcKurallariGoster(anahtar, kap){
   }
   const k = s.kurallar || [];
   if (!k.length) {
-    kap.innerHTML = '<div class="rc-kr__bos">Bu motorda aktif kapı yok.<br>Motor yüklenmemiş olabilir — uydurma kural göstermiyoruz.</div>';
+    kap.innerHTML = '<div class="rc-kr__bos">Bu motorda aktif kapı yok.<br>Motor yüklenmemiş olabilir; uydurma kural gösterilmez.</div>';
     return;
   }
   var kapiSayisi = k.filter(function(x){ return x.tur === 'kapı'; }).length;
-  var etiket = kapiSayisi ? (kapiSayisi + ' kapı — geçilmeden ilerlenmez')
-                          : (k.length + ' bölüm — bu motorda kapı yok, sıra var');
+  var etiket = kapiSayisi ? (kapiSayisi + ' kapı: geçilmeden ilerlenmez')
+                          : (k.length + ' bölüm: bu motorda kapı yok, sıra var');
   kap.innerHTML = '<div class="rc-kr__ust"><span>' + etiket + '</span>'
     + '<span class="rc-kr__kay">canlı veritabanı</span></div>'
     + '<ul class="rc-kr__list">' + k.map(rcKuralSatiri).join('') + '</ul>';
@@ -7341,7 +7409,7 @@ async function showCustomersSheet(opts){
       followup: `${leadCtx} Bu lead'e bir önceki mesaj atıldı ama cevap gelmedi. Yeni açıyla kısa takip mesajı yaz (örnek: önceki mesajda eksik kalan fiyat/özellik/zaman, ya da yeni bir sebep ekle). Onay kuyruğuna bırak.`,
       reply: `${leadCtx} Bu lead cevap verdi. Konuşma history'ye bak, son cevabına uygun yanıt taslığı çıkar — satışa götüren, soruyu cevaplayan, açık soru ile biten. Onay kuyruğuna bırak.`,
       close: `${leadCtx} Bu lead görüşmede / randevuda — şimdi satış kapama zamanı. Kararı netleştirecek mesaj/script yaz: net fiyat, açık çağrı (örn: "yarın ödeme yapabilirsek bugün başlatırım"), kapanış sorusu. Onay kuyruğuna bırak.`,
-      postmortem: `${leadCtx} Bu lead ${lead.status === 'won' ? 'kazanıldı' : 'kaybedildi'}. Hangi mesaj/aksiyon işe yaradı (veya çuvalladı)? Genel pipeline'a yansıtılacak ders nedir? Kısa madde halinde analiz, sonraki lead'lere uygulanacak ipuçlarıyla.`,
+      postmortem: `${leadCtx} Bu lead ${lead.status === 'won' ? 'kazanıldı' : 'kaybedildi'}. Hangi mesaj/aksiyon işe yaradı (veya çuvalladı)? Genel pipeline'a yansıtılacak çıkarım nedir? Kısa madde halinde analiz, sonraki lead'lere uygulanacak ipuçlarıyla.`,
       wa: `${leadCtx} Bu lead için kısa (max 3 cümle) WhatsApp mesajı yaz — selam vermeden iş gör, satışa götür. Onay kuyruğuna bırak.`,
       call: `${leadCtx} Bu lead için telefon araması scripti hazırla: açılış (10 sn), ana itiraz tahmini + cevap, kapanış cümlesi. Kısa, telefon başında okunabilir.`,
       risk: `${leadCtx} Bu lead'in satışa neden uygun OLMAYABILECEĞINI dürüstçe analiz et. Hangi sinyaller risk gösteriyor? Vakit kaybı mı, devam mı?`,
@@ -8767,7 +8835,8 @@ async function showSystemsSheet(){
     `}
 
     <div class="rc-ld__section-title" style="margin-top:18px">🎯 Hazır niş şablonları (tek tıkla kur)</div>
-    <div class="rc-set__hint" style="margin-bottom:10px">Ders 2: Genelci olma — niş uzmanı ol. Tıklarsan sistem + plan (ICP, ton, paket, şehir) tek seferde hazırlanır. Sonra düzenlersin.</div>
+    <div class="rc-set__hint" style="margin-bottom:10px">Genelci olma, niş uzmanı ol. <code class="k">iycsZcQC</code> Tıklarsan sistem + plan (ICP, ton, paket, şehir) tek seferde hazırlanır. Sonra düzenlersin.</div>
+    <div class="rc-k-lejant">Cümlelerin yanındaki küçük kod o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği. Üstüne gel ya da dokun, kaydın adını gör. Balonda “bir daha dokun: kaynak izi” çıkarsa bir daha dokun, kaynağın kendi cümlesi açılır.</div>
     ${(['🩺 Sağlık', '💰 Varlık', '❤️ İlişkiler']).map(mk => `
       <div class="rc-sys__market-title">${mk} pazarı</div>
       <div class="rc-sys__preset-grid">
@@ -9194,7 +9263,7 @@ function showHelpSheet(){
 
     <details class="rc-help__q">
       <summary>Neden doğrudan patronu/karar vereni aramak gerekiyor?</summary>
-      <div class="rc-help__a">İşletme geneline veya yetkisiz çalışanlara (sekreter, kişisel antrenör vb.) yapılan satış konuşmaları zaman kaybıdır; karar verme ve bütçe yetkisi olan karar vericileri (kurucu, sahip, ortak, pazarlama direktörü) hedeflemelisiniz. Bu kişileri bulmak için:<br>- <b>Hakkımızda (About Us) / Ekibimiz (Team) Sayfası:</b> Şirket web sitelerinin bu alanlarını tarayarak kurucu/yönetici isimlerini arayın.<br>- <b>LinkedIn Arama:</b> Eğer web sitesinde bilgi yoksa veya kısıtlıysa, LinkedIn üzerinden şirket adını ve kilit unvanları aratarak karar vericileri tespit edin. Sonraki derslerde bu kişileri yapay zeka ile otomatik bulacağız.</div>
+      <div class="rc-help__a">İşletme geneline veya yetkisiz çalışanlara (sekreter, kişisel antrenör vb.) yapılan satış konuşmaları zaman kaybıdır; karar verme ve bütçe yetkisi olan karar vericileri (kurucu, sahip, ortak, pazarlama direktörü) hedeflemelisiniz. Bu kişileri bulmak için:<br>- <b>Hakkımızda (About Us) / Ekibimiz (Team) Sayfası:</b> Şirket web sitelerinin bu alanlarını tarayarak kurucu/yönetici isimlerini arayın.<br>- <b>LinkedIn Arama:</b> Eğer web sitesinde bilgi yoksa veya kısıtlıysa, LinkedIn üzerinden şirket adını ve kilit unvanları aratarak karar vericileri tespit edin. Robottan da isteyebilirsiniz: sohbete firmanın adını yazıp karar vereni aramasını söyleyin.</div>
     </details>
 
 
@@ -12352,25 +12421,25 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               intro.className = 'rc-bub rc-a rc-onbintro';
               intro.innerHTML = `
                 <div class="rc-onbintro__title">İlk sistemi kur</div>
-                <div class="rc-onbintro__body">Ders 1: Money Loves Speed (B2B kestirme). Ders 2: Genelci olma, <b>niş uzmanı</b> ol. Önce <b>pazar</b> seç, sonra <b>niş</b> (belirli bir meslek).</div>
+                <div class="rc-onbintro__body">Para hızı sever: işletmeye satmak (B2B) kestirme yoldur. <code class="k">XWobK9US</code> Genelci olma, <b>niş uzmanı</b> ol. <code class="k">iycsZcQC</code> Önce <b>pazar</b> seç, sonra <b>niş</b> (belirli bir meslek).</div>
                 <div class="rc-onbintro__steps">
-                  <div class="rc-onbintro__step"><b>1. Pazar</b><br>Sağlık · Varlık · İlişkiler — 3 pazardan biri.</div>
+                  <div class="rc-onbintro__step"><b>1. Pazar</b><br>Üç pazardan biri: Sağlık · Varlık · İlişkiler.</div>
                   <div class="rc-onbintro__step"><b>2. Niş</b><br>O pazarda belirli bir meslek (fizyoterapist, muhasebeci, fotoğrafçı...).</div>
                   <div class="rc-onbintro__step"><b>3. Sistem</b><br>Reader Claud o nişe özel lead bulup mail/mesaj atar.</div>
                 </div>
-                <div class="rc-onbintro__samples-title">🩺 Sağlık pazarı — daha iyi hissetmek isteyenler</div>
+                <div class="rc-onbintro__samples-title">🩺 Sağlık pazarı: daha iyi hissetmek isteyenler</div>
                 <div class="rc-onbintro__samples">
                   <button class="rc-onbintro__sample" data-onb-sample="Fizyoterapistlere kurumsal web sitesi + Google reklam paketi satıyorum. İstanbul'daki kliniklere ulaşıyorum.">💻 Fizyoterapistlere web sitesi</button>
                   <button class="rc-onbintro__sample" data-onb-sample="Diş kliniklerine WhatsApp randevu otomasyonu + sosyal medya yönetimi paketi satıyorum. Türkiye geneli ulaşıyorum.">🦷 Diş kliniği randevu sistemi</button>
                   <button class="rc-onbintro__sample" data-onb-sample="Fitness koçlarına online program satış altyapısı kuruyorum. Türkiye'deki bireysel koçlara ulaşıyorum.">💪 Fitness koçlarına online satış</button>
                 </div>
-                <div class="rc-onbintro__samples-title" style="margin-top:10px">💰 Varlık pazarı — daha fazla kazanmak isteyenler</div>
+                <div class="rc-onbintro__samples-title" style="margin-top:10px">💰 Varlık pazarı: daha fazla kazanmak isteyenler</div>
                 <div class="rc-onbintro__samples">
                   <button class="rc-onbintro__sample" data-onb-sample="Mali müşavirlere e-fatura entegrasyonu + danışman portalı satıyorum. İstanbul'daki SMMM'lere ulaşıyorum.">📊 Mali müşavirlere SaaS</button>
                   <button class="rc-onbintro__sample" data-onb-sample="Emlakçılara ilan + lead toplama web sitesi satıyorum. Bursa'daki ofis sahiplerine ulaşıyorum.">🏠 Emlakçılara ilan sitesi</button>
                   <button class="rc-onbintro__sample" data-onb-sample="E-ticaret esnafına dropshipping danışmanlığı + Shopify kurulum hizmeti satıyorum. Türkiye geneli ulaşıyorum.">🛒 E-ticaret esnafına dropship</button>
                 </div>
-                <div class="rc-onbintro__samples-title" style="margin-top:10px">❤️ İlişkiler pazarı — daha iyi bağ kurmak isteyenler</div>
+                <div class="rc-onbintro__samples-title" style="margin-top:10px">❤️ İlişkiler pazarı: daha iyi bağ kurmak isteyenler</div>
                 <div class="rc-onbintro__samples">
                   <button class="rc-onbintro__sample" data-onb-sample="Düğün organizatörlerine portfolyo web sitesi + Instagram yönetim paketi satıyorum. Türkiye geneli ulaşıyorum.">💒 Düğün organizatörlerine paket</button>
                   <button class="rc-onbintro__sample" data-onb-sample="Aile fotoğrafçılarına rezervasyon sistemi + galeri sayfası satıyorum. İstanbul'daki freelance fotoğrafçılara ulaşıyorum.">📸 Fotoğrafçılara rezervasyon</button>
