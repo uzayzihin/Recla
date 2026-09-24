@@ -48,6 +48,12 @@ Kurallar (her biri aşağıda KAPI ile ölçülür, biri kalırsa sayfa BASILMAZ
     gövdesi, "aynı cevapta" ile biter (tek_istek_hatalari) · teklifte etiketli "Seçenek X" kalın içinde ya da satır başında, rakam,
     çoğul, iyelik, tire, yumuşama dahil (eski_secenek_satirlari). Şef kararları 24 Eyl: e-posta 8. satırı y4NFj4Nv izli (B1);
     mektup künyesi mektubun kaynaklarının en geç anı, kaynaktan eskiyse DUR (B3, kunye_hatalari).
+    KAPI = BEYAZ LİSTE (şef kararı 24 Eyl, bağımsız sınayıcı KALDI @ac5de07; kalıp yarışı bitmez, kilit biter): karşılık · son gün ·
+    tek istek · kapanış sözü yuvalarının görünen metni katlanmış hâliyle IZINLI_METIN'deki bir metne birebir eşit değilse DUR
+    (beyaz_liste_hatalari); teklifin fiyat bölümü yalnız izinli etiket, izinli kalın yazı ve izinli para/seçenek satırı taşır
+    (fiyat_bolumu_hatalari: F1 · F2 · F3). Kara liste kapıları silinmedi, ikinci katman; hüküm beyaz listeden. E-posta 7. satırı
+    telefon özetinin "Siz:" listesini aynen verir, teklif satırı farklıysa ardına güncel hâlini basar (OZET_TEKLIF_GEREKEN, şef
+    kararı (5)); eşlenmeyen çift = DUR.
   · Robot maliyeti müşteriye varsayılan olarak gösterilmez: teklif §3.3, `Bodmxk4H` ("don't share the screen").
     --maliyet bayrağı sütunu açar; karar insanın.
   · Bağlantı önizlemesi (og · twitter) müşteriye özel: kendi kartı, başlıkta "<ad> için hazırlandı", açıklama "siz" dilinde;
@@ -568,6 +574,129 @@ SECENEK_KULLIYAT = ([
     "| Not | devamın her seçeneği iç tabanın üstünde olur |",                                  # kalınsız, başlık değil
 ])
 
+# ==== KAPI = BEYAZ LİSTE (teklif fiyat bölümü) ====================================================
+# Şef kararı 24 Eyl (bağımsız sınayıcı KALDI @ac5de07: eski_secenek_satirlari "Seçenek II · 1. Seçenek · Seçenek (A) · <b>Seçenek A</b> ·
+# Opsiyon A · Paket A" satırlarını kaçırıyor, "Seçenek 2-3 adet" satırında yanlış pozitif veriyordu; kalıp yarışı bitmez, kilit biter).
+# Kural üç kat, üçü de beyaz liste; kara liste (eski_secenek_satirlari) ikinci katman olarak kalır:
+#  F1 · §3.1 Karar tablosu: başlık izinli başlık; her satır 4 hücre; ilk hücre izinli kalın etiketlerden biri, hücrenin tamamı
+#       ("**Pilot ücreti**"), her etiket en çok bir kez; tablodaki her kalın yazı (** · __ · <b> · <strong>) o satırın izinli
+#       kalınlarından; §3.1'de tablo dışında dolu satır yok.
+#  F2 · bütün teklif: rakam + para birimi taşıyan her satır (600 $ · $600 · 500 TL · 500 ₺ · iki yüz dolar) izinli satırlardan biri.
+#  F3 · §3 fiyat bölümünün bütünü (tablo dahil): seçenek gövdesi (seçenek · opsiyon · paket · alternatif; ek ve ünsüz yumuşaması tr_desen
+#       ile) taşıyan her satır izinli satırlardan biri.
+# Karar (şefin önerisi: "Seçenek 2-3 adet gibi etiketsiz söz tablo dışı metinse ve para birimi taşımıyorsa geçer"): fiyat bölümü (§3)
+# DIŞINDA para birimi taşımayan seçenek sözü geçer (bugün §0 :15 · §2 :98 · §4 :164 · :170 · §5 :195). §3'ün İÇİNDE seçenek sözü
+# kilitli: eski iki çalışma biçimi fiyat bölümünde yaşıyordu (_eski.md §3.1) ve fiyatsız bir "Seçenek A · proje" satırı F1 ile F2'den
+# geçerdi. Tablo satırı, izinli etiket dışında hangi çekimle ("Seçenek II", "1. Seçenek", "Seçeneklerimiz") yazılırsa yazılsın durur.
+# Kümeler yalnız burada; her birinin yanında dayanağı. Hüküm teklif_oku'da beyaz listeden gelir, mesajda ikinci katmandan önce yazılır.
+IZINLI_FIYAT_BASLIK = ["Kalem", "Karar", "Gerekçe", "Rozet"]
+IZINLI_FIYAT_ETIKET = {                          # etiket: (satırın diğer hücrelerindeki izinli kalın yazılar, dayanak)
+    "Pilot ücreti": (["0"], "FIYAT-YENIDEN §4 1.15 (kalın Pilot ücreti = kalın 0, tam 1) · teklif §0 :13 · Bodmxk4H"),
+    '"Bedava" sınırı': (["Bu pilotta reklam hariç, müşterinin ödediği kalem yok; yani dersin koruma mekanizması (müşterinin yatırımı) bu "
+                         "pilotta yok."], "teklif 22 Eyl 22:16 düzeltmesi (bedava sınırı) · Bodmxk4H ham ders 02-ALTYAZI.md 985-1065"),
+    "Karşılık 1 · vaka izni": ([], "teklif §3.1 · CS Sales L6 · XJUqWH34 (mail A10)"),
+    "Karşılık 2 · müşteri sözü": ([], "teklif §3.1 · CS Sales L6 · L10 (mail A10)"),
+    "Karşılık 3 · ölçüt şimdiden": ([], "FIYAT-YENIDEN §4 1.12 :114 · 1.18 (mail A11)"),
+    "Devam · ücretli": ([], "FIYAT-YENIDEN §4 1.12 (:115-116 yerine tek satır) · 1.15 (mail A12)"),
+    "Neden seçenekler pilot sonunda": ([], "FIYAT-YENIDEN §4 1.12 :117 · 01M1A5A5"),
+    "Neden rakam yazılmıyor": ([], "FIYAT-YENIDEN §4 1.12 :118 · Bodmxk4H · 01M1A5A5"),
+    "Para birimi": ([], "KARAR-satis-fiyat §2 (fiyat dolar, tahsilat lira; kur ölçülmedi)"),
+}
+IZINLI_TEKLIF_SATIR = {                          # satırın tamamı (katlanmış karşılaştırılır): dayanak
+    "| Teşhisin maliyeti | 1,44 $ jeton, ~20 dk robot | 01-DURUM 21:06 [ÖLÇÜLDÜ] |":
+        "§1 ölçülmüş zemin: teşhisin jeton maliyeti, fiyat değil (01-DURUM 21:06) [F2]",
+    "| **Devam · ücretli** | Ölçüt tutarsa pilot sonundaki karar görüşmesinde kapsam dört kalemle yazılır; sonra 2-3 seçenek, hepsi tabanın "
+    "üstünde; rakam o görüşmede | Seçenekler anlaşıldıktan ve inanıldıktan sonra `FgQyJrmB` · fiyat kapsamdan sonra `01M1A5A5` · "
+    "kapsamsız fiyat anlamsız `yyEb2XrU` | [DERS] |":
+        "FIYAT-YENIDEN §4 1.12 beklenen Devam satırı birebir (rakamsız, 2-3 seçenek pilot sonunda) [F3]",
+    "| **Neden seçenekler pilot sonunda** | Kapsamdan ve ölçülen sonuçtan sonra | `01M1A5A5` | [DERS] |":
+        "FIYAT-YENIDEN §4 1.12 :117 beklenen satır birebir [F3]",
+    "- Ücretsiz pilot tabanı **deler**: `FKndB1AL` tabanın altına inmeyi yasaklıyor, 0 $ tabanın altıdır. Delme `Bodmxk4H` istisnasıyla "
+    've **bir kez** yapılır; istisnayı ders kendisi sınırlar, *"never really do completely free projects ever again"* `Bodmxk4H` · '
+    "KARAR-satis-fiyat §3.":
+        "§3.3 taban denetimi: ücretsiz pilotun (0 $) tabanı bir kez delmesi, fiyat teklifi değil (FKndB1AL · Bodmxk4H) [F2]",
+    "- Devamın her seçeneği iç tabanın üstünde olur: en az 3.000 $/robot-ay ÷ N; N, bir robotun çalıştığı müşteri sayısı, ölçülmedi ████; "
+    "taban kullanıcı beyanı × 3 (24 Eyl). 600 $ + 300 $ ve 500 $/ay, N = 1 varsayımıyla (robot yalnız bu müşteriye çalışır; 600 $ + 300 $ "
+    "için bir robot-ay) bu tabanın altında kaldığı için çıktı; varsayım ölçülmedi ████, N ölçülünce hüküm yeniden hesaplanır `FKndB1AL`.":
+        "FIYAT-YENIDEN §4 1.13 :128 beklenen metin birebir: iç taban ve eski iki seçeneğin NEDEN ÇIKTIĞI, müşteriye gösterilmez "
+        "(§3.3 'Taban ve robot-saat maliyeti müşteriye gösterilmez') [F2 · F3]",
+    "| 30 günde en az 10.000 $ kâr eşiği | **Bu pilotla ölçülemez**: çıktı görünürlük, tarih verilmez | `hdeDjMxG` `biCkn4qo` |":
+        "§3.4 ilk müşteri niteliği: dersin kâr eşiği, fiyat değil (hdeDjMxG) [F2]",
+    "**Kontenjan kapısı (dersin kapısı, kontenjan harcanmadan önce):** dersler bu firmada üç kırmızı sinyal veriyor: yedi nitelikten biri "
+    "bile eksikse kovalama, 10.000 $ kâr eşiği ölçülemiyor `hdeDjMxG`; iş kanıtı yoksa SEO onu var edemez `kETG9fgX` (sitede referans 46 "
+    "kelime, gerçek referans 0); pazarda LLM kullanımı %20-30'a ulaşmadıysa şimdi girme `biCkn4qo` (bugün [HİPOTEZ]). Bu yüzden tek "
+    "seferlik ücretsiz kontenjan **teklifte vaat edilir, görüşmede şu üç soru geçmeden harcanmaz:** (1) gerçek iş kanıtı var mı (adı "
+    "verilebilir müşteri, proje) `kETG9fgX` `hdeDjMxG`; (2) müşterilerinin danışman ararken yapay zekâ kullandığını gösteren bir işaret "
+    "var mı `biCkn4qo`; (3) dört görüşme niteliği (döngü, bütçe, büyüme isteği, dürüstlük) `hdeDjMxG`. Biri eksik çıkarsa sonuç "
+    "DISQUALIFY ya da döngüyü kapatma olur, pilot başlamaz ve kontenjan korunur `LG9ItYRy` `hdeDjMxG`.":
+        "§3.4 kontenjan kapısı: dersin kâr eşiği (10.000 $), fiyat değil (hdeDjMxG · kETG9fgX · biCkn4qo · LG9ItYRy) [F2]",
+    "| Seçenek | Neden | Kimlik |":
+        "§3.5 Elenenler tablosunun başlığı (FIYAT-YENIDEN §4 1.13 :152-153: eleme gerekçesi kalır) [F3]",
+    "| Pilotu ücretli satmak (Başlangıç paketi) | Vaka 0; ders ilk projeyi bedava veriyor. Kontenjan bu firma için kullanılmadı | "
+    "`Bodmxk4H` CS Sales L6 |":
+        "§3.5 elenen seçenek, rakamsız (FIYAT-YENIDEN §4 1.13: rakamlar parantezden çıkar) [F3]",
+}
+PARA_DESEN = re.compile(                                             # katlanmış satırda: rakam + para birimi (ya da birim + rakam)
+    r"\d[\d.,]*\s*(?:(?:bin|milyon)\s+)?(?:\$|₺|€|£|dolar|lira|euro|avro|sterlin|(?<![a-z])(?:tl|usd|eur|try|gbp)(?![a-z]))"
+    r"|(?:\$|₺|€|£|(?<![a-z])(?:usd|eur|tl)(?![a-z]))\s*\d"
+    r"|(?<![a-z])(?:bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|yirmi|otuz|kirk|elli|altmis|yetmis|seksen|doksan|yuz|bin|milyon)\s+"
+    r"(?:dolar|lira|euro|avro|sterlin|(?:tl|usd)(?![a-z]))")
+SECENEK_GOVDE = ["seçenek", "opsiyon", "paket", "alternatif"]
+KALIN_DESEN = re.compile(r"\*\*(.+?)\*\*|__(.+?)__|<b>(.*?)</b>|<strong>(.*?)</strong>", re.I)
+
+def fiyat_bolumu_hatalari(t):
+    """KAPI = BEYAZ LİSTE (F1 · F2 · F3, yukarıda). Teklif metninden sorun listesi; boş liste = geçer."""
+    L = t.splitlines()
+    h = []
+    b3 = [i for i, l in enumerate(L) if l.startswith("## 3 · ")]
+    if len(b3) != 1:
+        return ["fiyat bölümü ('## 3 · ') %d kez (1 olmalı)" % len(b3)]
+    s3 = b3[0]
+    e3 = next((i for i in range(s3 + 1, len(L)) if L[i].startswith("## ")), len(L))
+    b31 = [i for i in range(s3, e3) if L[i].startswith("### 3.1 · ")]
+    if len(b31) != 1:
+        return ["fiyat tablosu bölümü ('### 3.1 · ') %d kez (1 olmalı)" % len(b31)]
+    e31 = next((i for i in range(b31[0] + 1, e3) if L[i].startswith("### ")), e3)
+    dolu = [(i, L[i]) for i in range(b31[0] + 1, e31) if L[i].strip()]
+    tablo = [(i, l) for i, l in dolu if l.lstrip().startswith("|")]
+    h += ["F1 · §3.1'de tablo dışı satır :%d %r" % (i + 1, l[:70]) for i, l in dolu if not l.lstrip().startswith("|")]
+    if len(tablo) < 3 or tablo[-1][0] - tablo[0][0] != len(tablo) - 1:
+        return h + ["F1 · §3.1 karar tablosu tek bitişik tablo olarak okunamadı"]
+    hucre = lambda l: [x.strip() for x in l.strip().strip("|").split("|")]
+    if [katla(x) for x in hucre(tablo[0][1])] != [katla(x) for x in IZINLI_FIYAT_BASLIK]:
+        h.append("F1 · §3.1 tablo başlığı izinli değil: %r" % tablo[0][1][:70])
+    if not re.fullmatch(r"\|(?:\s*:?-{3,}:?\s*\|){%d}" % len(IZINLI_FIYAT_BASLIK), tablo[1][1].strip()):
+        h.append("F1 · §3.1 tablo ayırıcısı %d sütun değil" % len(IZINLI_FIYAT_BASLIK))
+    etiket = {katla(k_): (k_, {katla(x) for x in kal}) for k_, (kal, _) in IZINLI_FIYAT_ETIKET.items()}
+    gorulen = collections.Counter()
+    for i, l in tablo[2:]:
+        c = hucre(l)
+        m_ = re.fullmatch(r"\*\*([^*_<>]+)\*\*", c[0])
+        e_ = etiket.get(katla(m_.group(1).strip())) if m_ else None
+        if not e_:
+            h.append("F1 · §3.1 :%d etiket izinli kümede değil: %r" % (i + 1, c[0][:60]))
+            continue
+        gorulen[e_[0]] += 1
+        if len(c) != len(IZINLI_FIYAT_BASLIK):
+            h.append("F1 · §3.1 :%d '%s' satırı %d hücre (%d olmalı)" % (i + 1, e_[0], len(c), len(IZINLI_FIYAT_BASLIK)))
+        for x in c[1:]:
+            for g_ in KALIN_DESEN.findall(x):
+                k_ = next((y for y in g_ if y), "")
+                if katla(k_.strip()) not in e_[1]:
+                    h.append("F1 · §3.1 :%d '%s' satırında izinsiz kalın yazı: %r" % (i + 1, e_[0], k_[:50]))
+    h += ["F1 · §3.1 '%s' etiketi %d kez (en çok 1)" % (k_, n_) for k_, n_ in gorulen.items() if n_ > 1]
+    izinli = {katla(x.strip()) for x in IZINLI_TEKLIF_SATIR}
+    secenek = [tr_desen(g_) for g_ in SECENEK_GOVDE]
+    for i, l in enumerate(L):
+        kl = katla(l.strip())
+        if kl in izinli:
+            continue
+        if PARA_DESEN.search(kl):
+            h.append("F2 · para birimi taşıyan satır :%d izinli kümede değil: %r" % (i + 1, l.strip()[:70]))
+        elif s3 <= i < e3 and any(d_.search(kl) for d_ in secenek):
+            h.append("F3 · fiyat bölümünde seçenek sözü taşıyan satır :%d izinli kümede değil: %r" % (i + 1, l.strip()[:70]))
+    return h
+
 def teklif_oku(c):
     """Kapsam kutusu: DAHİL · HARİÇ · MÜŞTERİDEN GEREKENLER tabloları + 'ödeyen müşteri' sayısı.
     Fiyat bölümleri OKUNMAZ (sayfaya fiyat girmez)."""
@@ -613,24 +742,33 @@ def teklif_oku(c):
     # kalın "Pilot ücreti" = kalın 0 satırı tam 1 · kalın "Devam · ücretli" satırı tam 1. Karşılaştırma katlanmış düz metinle, \b yok
     # (Recla/CLAUDE.md §1-2). "Hedef tutmazsa kapsam genişlemez" kuralı (ADIM 8) aynen okunur.
     hucre = [[h.strip() for h in l.strip().strip("|").split("|")] for l in t.splitlines() if l.lstrip().startswith("|")]
+    # Şef kararı 24 Eyl: KAPI = BEYAZ LİSTE (fiyat_bolumu_hatalari: F1 · F2 · F3). Aşağıdaki kara liste (eski_secenek_satirlari) ve
+    # yapı okumaları ikinci katman; bütün sebepler tek mesajda, önce beyaz liste. Hüküm beyaz listeden: kümede olmayan satır durur.
+    beyaz = fiyat_bolumu_hatalari(t)
+    ikinci = []
     eski_secenek = eski_secenek_satirlari(t)
     if eski_secenek:
-        raise OlcumDurdu("teklifte eski 'Seçenek' satırı var: yeni yapıda tek pilot, seçenekler pilot sonunda (%s)"
-                         % " · ".join(x[:40] for x in eski_secenek))
+        ikinci.append("teklifte eski 'Seçenek' satırı var: yeni yapıda tek pilot, seçenekler pilot sonunda (%s)"
+                      % " · ".join(x[:40] for x in eski_secenek))
     pilot_0 = [r for r in hucre if katla(r[0]) == "**pilot ucreti**" and len(r) > 1 and r[1] == "**0**"]
     devam = [r for r in hucre if katla(r[0]) == "**devam · ucretli**"]
     if len(pilot_0) != 1 or len(devam) != 1:
-        raise OlcumDurdu("teklifte tek pilot yapısı okunamadı: kalın 'Pilot ücreti' = kalın 0 satırı %d, kalın 'Devam · ücretli' satırı %d "
-                         "(ikisi de tam 1 olmalı)" % (len(pilot_0), len(devam)))
+        ikinci.append("teklifte tek pilot yapısı okunamadı: kalın 'Pilot ücreti' = kalın 0 satırı %d, kalın 'Devam · ücretli' satırı %d "
+                      "(ikisi de tam 1 olmalı)" % (len(pilot_0), len(devam)))
     # 1.18: pilotun ölçütü teklifin "Karşılık · ölçüt şimdiden" satırından okunur (mail A11 ile aynı söz); sayfa eşiği elle yazmaz.
     # Biçim: "(<motor> ve <motor>'<ek> ikisinde de <soru sayısı> sorunun en az <N>'…)". Okunamazsa DUR; motor ve sayı kayıtla sayfa
     # basılırken sınanır (olcut_metni).
     olcut_sat = [r for r in hucre if katla(r[0]).startswith("**karsilik") and "olcut simdiden" in katla(r[0])]
+    mo = None
     if len(olcut_sat) != 1 or len(olcut_sat[0]) < 2:
-        raise OlcumDurdu("teklifte 'Karşılık · ölçüt şimdiden' satırı %d (1 olmalı); pilotun ölçütü okunamadı" % len(olcut_sat))
-    mo = re.search(r"\((\S+) ve (\S+?)['’](\w+) ikisinde de (\S+) sorunun en az (\d+)['’]", olcut_sat[0][1])
-    if not mo:
-        raise OlcumDurdu("teklifin ölçüt satırında '(<motor> ve <motor>'un ikisinde de <sayı> sorunun en az <N>'…)' okunamadı")
+        ikinci.append("teklifte 'Karşılık · ölçüt şimdiden' satırı %d (1 olmalı); pilotun ölçütü okunamadı" % len(olcut_sat))
+    else:
+        mo = re.search(r"\((\S+) ve (\S+?)['’](\w+) ikisinde de (\S+) sorunun en az (\d+)['’]", olcut_sat[0][1])
+        if not mo:
+            ikinci.append("teklifin ölçüt satırında '(<motor> ve <motor>'un ikisinde de <sayı> sorunun en az <N>'…)' okunamadı")
+    if beyaz or ikinci:
+        raise OlcumDurdu(" · ".join((["teklif fiyat bölümü beyaz listede değil (kapı = beyaz liste): " + " · ".join(beyaz)] if beyaz else [])
+                                    + ikinci))
     olcut = {"motorlar": [mo.group(1), mo.group(2)], "ek": mo.group(3), "soru_soz": mo.group(4), "esik": int(mo.group(5))}
     genislemez = bool(re.search(r"tutmadıysa kapsam genişletilmez", t))
     # Öz-denetim 7. tur B3: teslim çizelgesi. "Sayaç bu 3 şey gelince başlar" yalnız metin onayı ilk dilimdeyse doğru.
@@ -2327,6 +2465,63 @@ def sayfa_index(S, v):
              % (bicim_metin(N, t), N(onbes(t)), c["randevu"], N(onbes(t))))
     return "".join(g)
 
+# Şef kararı 24 Eyl (5): e-posta 7. satırı ("Kim ne yapar") telefon özetinin (22 Eyl kaydı) "Siz:" listesini kayıttan aynen verir; kayıt
+# yeniden yazılmaz. Özetteki "arama motoru panellerinde yetki" görüşmedeki sözdür; gereksinim görüşmeden sonra teklifte tek panele indi
+# (şef kararı B4, teklif 24 Eyl 13:06 GEREKENLER 2 · mail A5 madde 1 · A7 · A8: Search Console'da "Tam" kullanıcı, Bing içe aktarılır).
+# Mektup kaydı saklamaz, güncel gereksinimi de söyler: özet kalemi teklifin aynı sıradaki GEREKENLER satırıyla bu sözlükte eşlenir ve
+# etiketi olan çiftte teklif satırı "güncel hâli" cümlesiyle kaydın ardına basılır. Eşleme de BEYAZ LİSTE: çift burada yoksa DUR (özet
+# ya da teklif değişince eşleme dayanağıyla yeniden yazılır; sessiz geçiş yok).
+#   (özet kalemi, teklif GEREKENLER satırı): (güncel cümlenin etiketi ya da None = aynı söz, dayanak)
+OZET_TEKLIF_GEREKEN = {
+    ("siteye ortak hesapla erişim (şifre istenmez)", "Siteye ortak hesapla erişim; şifre istenmez, paylaşılmaz"):
+        (None, "aynı söz: ortak hesap, şifre yok (teklif GEREKENLER 1 · mail A5 madde 2 · A7)"),
+    ("arama motoru panellerinde yetki",
+     'Search Console\'da Recla\'nın hesabının "Tam" kullanıcı olarak eklenmesi ("Sahip" yetkisi gerekmez); Bing ayrı yetki istemez, '
+     "site Search Console'dan içe aktarılır"):
+        ("Panel yetkisinin güncel hâli", "özet 22 Eyl: iki panel; teklif 24 Eyl 13:06 GEREKENLER 2 (şef kararı B4): tek panel, 'Tam' "
+         "kullanıcı, Bing içe aktarılır · mail A5 madde 1 · A7 · A8 · next-steps 'Sizden gereken' 2. kalemi aynı satır"),
+    ("metin onayı", "Altı sayfa metninin onayı ve verilen hizmetlerin doğrulanması (yapılmayan hizmet yazılmaz)"):
+        (None, "aynı söz: metin onayı (teklif GEREKENLER 3 · mail A5 madde 3); ayrıntısı next-steps listesinde"),
+}
+
+def siz_kalemleri(oz):
+    """Telefon özetinin 7. satırındaki "Siz:" listesi, kalem kalem (parantez içindeki virgül bölmez)."""
+    return [x.strip() for x in re.split(r",\s*(?![^()]*\))", oz["siz_is"])]
+
+def gereken_guncel(siz_is, t):
+    """Özetin "Siz:" kalemlerini teklifin GEREKENLER erişim satırlarıyla sırayla eşler: [(özet kalemi, güncel etiketi, teklif satırı)].
+    Çift OZET_TEKLIF_GEREKEN'de yoksa DUR."""
+    satir = [r[0] for r in t["erisim"]]
+    if len(siz_is) != len(satir):
+        raise OlcumDurdu("telefon özetinde sizden istenen %d şey, teklifte %d; iki kaynak eşitlenmeli" % (len(siz_is), len(satir)))
+    esle = {(katla(a_), katla(b_)): d_ for (a_, b_), d_ in OZET_TEKLIF_GEREKEN.items()}
+    out = []
+    for oz_k, te_k in zip(siz_is, satir):
+        d_ = esle.get((katla(oz_k.strip()), katla(te_k.strip())))
+        if d_ is None:
+            raise OlcumDurdu("telefon özeti kalemi %r ile teklif GEREKENLER satırı %r eşlenmedi (OZET_TEKLIF_GEREKEN beyaz listesi); "
+                             "mektubun 7. satırı güncel gereksinimi söyleyemez" % (oz_k, te_k[:70]))
+        out.append((oz_k, d_[0], te_k))
+    return out
+
+def guncel_cumleler(g):
+    """7. satırın "güncel hâli" cümleleri (yalnız etiketli çiftler), kayıttaki "Siz:" listesinin ardına."""
+    return ["%s: %s." % (etiket, te_k) for _, etiket, te_k in g if etiket]
+
+def yedinci_satir_hatalari(doc, v):
+    """(5) kapısı: e-posta 7. satırı kaydı aynen verir ve eşlemenin her güncel cümlesini taşır. Sorun listesi döndürür."""
+    m_ = re.search(r'<b>Kim ne yapar</b><p>(.*?)</p>', doc, re.S)
+    if not m_:
+        return ["7. satır ('Kim ne yapar') okunamadı"]
+    gm_ = yuva_metni(m_.group(1))
+    h = []
+    if "Siz: %s." % v["ozet"]["siz_is"] not in gm_:
+        h.append("7. satır: telefon özetinin 'Siz:' listesi kayıttan aynen değil (kayıt yeniden yazılmaz)")
+    for c_ in guncel_cumleler(gereken_guncel(siz_kalemleri(v["ozet"]), v["teklif"])):
+        if c_ not in gm_:
+            h.append("7. satır: güncel gereksinim cümlesi yok: %r (şef kararı 24 Eyl (5): mail A5 · next-steps tek panel)" % c_[:90])
+    return h
+
 def sayfa_eposta(S, v):
     """/e-posta · telefon görüşmesinden sonra giden mektubun gövdesi. E-posta yalnız bu linki taşır.
     İçerik tek kaynaktan: musteri-ozet-telefon.md (kurulum robotu, denetçiden geçti) + ölçüm kaydı; imza OLGULAR.md.
@@ -2357,9 +2552,10 @@ def sayfa_eposta(S, v):
     havuz_kutu = bool(havuz) and len(birincil_olcum) >= 2
     ust_kutu = birincil_olcum if havuz_kutu else motorlar
     kalem = len(t["dahil"]); gerek = len(t["erisim"]); dk = N(onbes(t))
-    siz_is = [x.strip() for x in re.split(r",\s*(?![^()]*\))", oz["siz_is"])]
+    siz_is = siz_kalemleri(oz)
     if len(siz_is) != gerek:
         raise OlcumDurdu("telefon özetinde sizden istenen %d şey, teklifte %d; iki kaynak eşitlenmeli" % (len(siz_is), gerek))
+    guncel = guncel_cumleler(gereken_guncel(siz_is, t))                   # şef kararı 24 Eyl (5): kayıt aynen + güncel gereksinim
     # 7. tur B3: sayaç ilk girdilerle başlar, metin onayı sonra; 8. satır ilk girdileri kısa adıyla sayar ("erişim ve yetki").
     # Kısa adlar kayıttaki kalemlerle eşleşmezse cümle yanlış olur → DUR.
     if t["onay_sonra"]:
@@ -2413,9 +2609,13 @@ def sayfa_eposta(S, v):
          % (N(kalem), N(n), N(v["pilot_sayfa"])), ("UXM1QkBn", "TBhS34km")),
         # 18. tur: UXM1QkBn kalktı; satırın konusu sahiplik, ad (netlik, sonra kanıt) ve söz (pilot = kanıt adımı) onu taşımıyor, kapıdan
         # yalnız "Pilotun" sözcüğüyle geçiyordu. İz y4NFj4Nv (girdiler, "if it's not written, it will be assumed").
+        # Şef kararı 24 Eyl (5): "Siz:" listesi telefon özetinden aynen (kayıt yeniden yazılmaz); özet kalemi teklifin güncel satırından
+        # farklıysa (OZET_TEKLIF_GEREKEN) ardına "güncel hâli" cümlesi teklif satırından, çipsiz (dayanağı iz satırı "Kapsam yazıldı",
+        # kullanan 7. satır). Bugün: "arama motoru panellerinde yetki" → Search Console'da "Tam" kullanıcı, Bing içe aktarılır.
         ("Kim ne yapar",
-         "Recla'nın robotları: %s. Siz: %s. Pilotun süresi %s."
-         % (html.escape(recla_is, quote=False), html.escape(oz["siz_is"], quote=False), sayac_cumle(N, t)), ("y4NFj4Nv",)),
+         "Recla'nın robotları: %s. Siz: %s.%s Pilotun süresi %s."
+         % (html.escape(recla_is, quote=False), html.escape(oz["siz_is"], quote=False),
+            "".join(" " + html.escape(c_, quote=False) for c_ in guncel), sayac_cumle(N, t)), ("y4NFj4Nv",)),
         # Öz-denetim 5. tur Y2: sıra teklif §4'ten (inceleme → yazılı onay → erişim → süre). Telefon özeti taslağı
         # "erişimler gelince görüşme" diyordu; kapsam ve karşılık konuşulmadan erişim istenmez (teklif §4 · UXM1QkBn).
         # 7. tur B1/B2: incelemede konuşulacaklar kalan_adlar()'dan (kapsam teklifte yazılı, sayılmaz).
@@ -2481,8 +2681,8 @@ def sayfa_eposta(S, v):
              % (html.escape(ol["kurucu"]), N.metin(ol["eposta"]), N.metin(ol["telefon"]))
              + "</article></section>")
     # Fiyat kararı 24 Eyl (1.20): tek istek mailin A5 · A13'üyle aynı (yazılı onay ve inceleme saati, aynı cevapta). Düğme aynı kalır.
-    g.append('<section class="m-son"><p>Tek istek: yazılı onayınız ve %s dakikalık incelemenin saati, aynı cevapta.</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
-             % (dk, c["randevu"], dk))
+    g.append('<section class="m-son"><p>%s</p><a class="pill" href="%s">%s dakikalık incelemeyi seçin</a></section>'
+             % (TEK_ISTEK_CUMLE % dk, c["randevu"], dk))
     # İz: bu mektubu hangi robot hangi kayıttan yazdı (SJ9l98kf · paper trail). Her satır bir kayıt dosyasının anı.
     iz = [
         (e["bas"], "kurulum", "İlk teşhis: sitenizin %s sayfası ölçüldü, %s soru Claude'a soruldu; aramalarda %s tekil kaynak sayfa döndü, %s'%s sizin."
@@ -2565,6 +2765,7 @@ def madde_daha(N, t):
 
 KARSILIK_CUMLE = 'Pilotun karşılığı "onaylıyorum" cevabınızla bağlanır.'                               # mail A2 · A10 · A13 (1.19)
 SON_GUN_CUMLE = "Girdiler için son gün, onayınızı isteyen e-postada her girdinin yanında yazılıdır."   # mail A5 (1.20)
+TEK_ISTEK_CUMLE = "Tek istek: yazılı onayınız ve %s dakikalık incelemenin saati, aynı cevapta."        # mail A5 · A13 (1.20)
 
 def onay_cumleleri(t):
     """Karşılık ve son gün, mail ile aynı söz (1.19 · 1.20). Teklif okuması karşılık ya da son gün satırını bulamazsa DUR:
@@ -3686,6 +3887,263 @@ TEK_ISTEK_KULLIYAT = ([
     "Tek isteyen siz değilsiniz.",                                                             # "isteyen" istek gövdesi değil
 ])
 
+# ==== KAPI = BEYAZ LİSTE (metin yuvaları) ======================================================
+# Şef kararı 24 Eyl (bağımsız sınayıcı KALDI @ac5de07; #50'deki "tam kilit" dersi: kalıp yarışı bitmez, kilit biter). Üstteki üç kara
+# liste kapısı (incelemeye_birakilan · karsilik_incelemede · tek_istek_hatalari) yeni çekimleri kaçırıyordu (incelemelerimizde · Tek
+# istediğimiz) ve karşı örnekte yanlış pozitif veriyordu (konuşmayacağız · konuşmanın özeti). Karşılık, son gün, tek istek ve kapanış
+# sözü üreticinin kendi sabitlerinden basılır (onay_cumleleri · TEK_ISTEK_CUMLE · bicim_metin); basılı sayfada şu yuvalarda durur.
+# Kural: yuvanın görünen metni (çip çıkar, etiket boşluk, boşluk teklenir) katlanmış hâliyle aşağıdaki izinli metinlerden birine BİREBİR
+# eşit değilse basım DURUR (kapi_hepsi yazmadan önce koşar, yazılan dosya 0). Anlamı ters çeviren her cümle, hangi çekimle yazılırsa
+# yazılsın, kümede olmadığı için durur. Küme yalnız burada; her metnin yanında dayanağı. Yeni bir metin buraya dayanağıyla yazılmadan
+# basılmaz. Yuva, bölümün TAMAMIDIR (8. satırın <div>'i · m-son bölümü düğmesiyle · next-steps notunun listeden sonrası): yuvaya
+# eklenen ikinci paragraf da metne girer. Kara liste kapıları silinmedi (silme yok): yuva dışındaki metin için ikinci katman; hüküm
+# yuvada beyaz listeden gelir (--sina: kara liste körleşince beyaz liste bütün kırmızıları yine durdurur).
+IZINLI_METIN = {
+    "e-posta · 8. satır (Sonraki görüşme)": ("e-posta", r'<b>Sonraki görüşme</b>((?:(?!</li>).)*?)</div></li>', [
+        ('Henüz bir randevu yok. Önerilen sıra: yazılı onayınız ve 15 dakikalık incelemenin saati aynı cevapta, sonra inceleme, sonra '
+         'erişim ve yetki. Pilotun karşılığı "onaylıyorum" cevabınızla bağlanır. Girdiler için son gün, onayınızı isteyen e-postada her '
+         'girdinin yanında yazılıdır. Gün ve saati siz seçersiniz.',
+         "FIYAT-YENIDEN §4 1.19 beklenen e-posta metni birebir (mail A2 · A10 · A13: karşılık onayla bağlanır, onay ve saat aynı cevapta) "
+         "· 1.20 (3) son gün (mail A5) · 'Henüz bir randevu yok' telefon özeti 8. satırı (randevu_yok) · takvim cümlesi 18. tur"),
+    ]),
+    "e-posta · son bölüm (Tek istek + düğme)": ("e-posta", r'<section class="m-son">(.*?)</section>', [
+        ("Tek istek: yazılı onayınız ve 15 dakikalık incelemenin saati, aynı cevapta. 15 dakikalık incelemeyi seçin",
+         "FIYAT-YENIDEN §4 1.20 (1) beklenen metin birebir, düğme kalır (mail A5: 'tek şey bir cevap: onay ve inceleme saati' · A13: "
+         "'Aynı cevaba incelemenin saatini de ekleyin.')"),
+    ]),
+    "e-posta · kapanış (m-kapanis)": ("e-posta", r'<p class="m-kapanis">(.*?)</p>', [
+        ("Bu özet tek başına okunmak için değil, pilotun kapsamını ve karşılığını 15 dakikada birlikte yürümek içindir. Gün ve saati siz seçin.",
+         "FIYAT-YENIDEN §4 1.17 beklenen e-posta metni birebir (çip çıkar) · 1.16 bicim_metin 'karşılığını' · teklif §4 sıra 2 "
+         "(kapsam kutusu ve pilotun karşılığı birlikte yürünür) · yyEb2XrU PROSEDÜR E"),
+    ]),
+    "next-steps · Sizden gereken notu": ("next-steps",
+        r'<h2 class="gozetim">Sizden gereken [^<]*</h2><ul class="m-liste acil">(?:(?!</section>).)*?</ul>((?:(?!</section>).)*?)</section>', [
+        ("Erişim sizin kontrolünüzde kalan ortak bir hesapla verilir. Sayaç ilk 2'si gelince başlar; metin onayı, sayfalar yazıldıktan sonra "
+         'istenir. Pilotun karşılığı "onaylıyorum" cevabınızla bağlanır. Girdiler için son gün, onayınızı isteyen e-postada her girdinin '
+         "yanında yazılıdır.",
+         "ilk iki cümle: teklif GEREKENLER 1 (ortak hesap) · teslim çizelgesi onay dilimi (7. tur B3, sayac_cumle) · mail A6 · A8; son iki "
+         "cümle: FIYAT-YENIDEN §4 1.19 beklenen next-steps metni birebir (mail A2 · A10) · 1.20 (3) (mail A5)"),
+    ]),
+    "next-steps · son bölüm (kapanış + düğme)": ("next-steps", r'<section class="m-son">(.*?)</section>', [
+        ("Pilotun kapsamını ve karşılığını 15 dakikada birlikte yürümek için. 15 dakikalık incelemeyi seçin",
+         "FIYAT-YENIDEN §4 1.17 beklenen next-steps metni birebir · 1.16 · düğme 1.20 (1)"),
+    ]),
+    "index · son bölüm (kapanış + düğme)": ("index", r'<section class="m-son">(.*?)</section>', [
+        ("Pilotun kapsamını ve karşılığını 15 dakikada birlikte yürümek için. 15 dakikalık incelemeyi seçin",
+         "FIYAT-YENIDEN §4 1.17 beklenen /supervise metni birebir · 1.16 · düğme 1.20 (1)"),
+    ]),
+}
+
+def yuva_metni(html_parca):
+    """Yuvanın görünen metni: betik, stil ve kaynak izi çipi çıkar; etiket boşluk olur; varlık çözülür; boşluk teklenir."""
+    return re.sub(r"\s+", " ", gorunen_metin(html_parca)).strip()
+
+def yuvalar(doc, ad):
+    """Bu sayfanın beyaz liste yuvaları: [(yuva adı, [bulunan görünen metinler], izinli)]."""
+    return [(yuva, [yuva_metni(x) for x in re.findall(desen, doc, re.S)], izinli)
+            for yuva, (sayfa, desen, izinli) in IZINLI_METIN.items() if sayfa == ad]
+
+def beyaz_liste_hatalari(doc, ad):
+    """KAPI = BEYAZ LİSTE: her yuva sayfada tam 1 kez ve görünen metni katlanmış hâliyle izinli metinlerden birine birebir eşit."""
+    h = []
+    for yuva, bulunan, izinli in yuvalar(doc, ad):
+        if len(bulunan) != 1:
+            h.append("beyaz liste: '%s' yuvası %d kez (1 olmalı)" % (yuva, len(bulunan)))
+            continue
+        if katla(bulunan[0]) not in {katla(m_) for m_, _ in izinli}:
+            h.append("beyaz liste: '%s' izinli kümede değil: %r (kapı = beyaz liste; IZINLI_METIN'e dayanağıyla yazılmadan basılmaz)"
+                     % (yuva, bulunan[0][:140]))
+    return h
+
+def yuva_degistir(doc, ad, yuva, eski, yeni):
+    """--sina için: yuvanın içindeki bir parçayı değiştirir (yalnız o yuvada; sayfanın başka yerine dokunmaz). Parça yoksa None."""
+    desen = IZINLI_METIN[yuva][1]
+    m_ = re.search(desen, doc, re.S)
+    if IZINLI_METIN[yuva][0] != ad or not m_ or eski not in m_.group(1):
+        return None
+    return doc[:m_.start(1)] + m_.group(1).replace(eski, yeni, 1) + doc[m_.end(1):]
+
+# (4) Şef kararı: beyaz listenin iddiası "kümede olmayan her şey durur". Sınama bunu rastgele çekimlerle dener: iyelik × çoğul × hâl ×
+# olumsuz. Tohum her koşuda yeni ve çıktıya yazılır (aynı örnekler RECLA_SINA_TOHUM ile yeniden üretilir). Çekimler elle kurulmuş biçim
+# tablosundan seçilir (ünlü uyumu kurallı); dilbilgisi kusursuz olmak zorunda değil, yuvaya girip DURMASI yeter.
+_INCELEME_BICIM = {                                                  # (çoğul, iyelik) → (gövde, kaynaştırma sınıfı)
+    (False, ""): ("inceleme", "y"), (False, "miz"): ("incelememiz", ""), (False, "niz"): ("incelemeniz", ""),
+    (False, "si"): ("incelemesi", "n"), (True, ""): ("incelemeler", ""), (True, "miz"): ("incelemelerimiz", ""),
+    (True, "niz"): ("incelemeleriniz", ""), (True, "si"): ("incelemeleri", "n"),
+}
+_HAL = [                                                             # (hâl, {kaynaştırma sınıfı: ek}, ardından gelen söz)
+    ("bulunma", {"y": "de", "": "de", "n": "nde"}, ""), ("ayrılma", {"y": "den", "": "den", "n": "nden"}, " sonra"),
+    ("yönelme", {"y": "ye", "": "e", "n": "ne"}, ""), ("vasıta", {"y": "yle", "": "le", "n": "yle"}, " birlikte"),
+    ("ilgi", {"y": "nin", "": "in", "n": "nin"}, " içinde"),
+]
+_FIIL = {                                                            # (olumlu biçimler, olumsuz biçimler)
+    "konuş": (["konuşulur", "konuşulacak", "konuşuluyor", "konuşuruz", "konuşacağız", "konuşulmalı"],
+              ["konuşulmaz", "konuşulmayacak", "konuşulmuyor", "konuşmayız", "konuşmayacağız", "konuşulmamalı"]),
+    "belirle": (["belirlenir", "belirlenecek", "belirleniyor", "belirleriz", "belirleyeceğiz", "belirlenmeli"],
+                ["belirlenmez", "belirlenmeyecek", "belirlenmiyor", "belirlemeyiz", "belirlemeyeceğiz", "belirlenmemeli"]),
+    "yaz": (["yazılır", "yazılacak", "yazılıyor", "yazarız", "yazacağız", "yazılmalı"],
+            ["yazılmaz", "yazılmayacak", "yazılmıyor", "yazmayız", "yazmayacağız", "yazılmamalı"]),
+    "kararlaştır": (["kararlaştırılır", "kararlaştırılacak", "kararlaştırıyoruz"], ["kararlaştırılmaz", "kararlaştırılmayacak", "kararlaştırmıyoruz"]),
+}
+_ISTEK = ["istek", "isteğimiz", "isteğiniz", "isteği", "isteklerimiz", "istekleriniz", "istediğimiz", "istediğiniz", "ricamız"]
+
+def rastgele_cekimler(n, tohum):
+    """n rastgele çekimli cümle: [(yuva, sayfa, eski parça, yeni parça, boyutlar)]. Her cümlede inceleme adı çoğul × iyelik × hâl
+    çekimiyle, fiil olumlu ya da olumsuz. Üç aile: son gün (e-posta 8. satır ya da next-steps notu) · tek istek (e-posta son bölüm) ·
+    kapanış (index ya da next-steps son bölüm)."""
+    import random
+    r_ = random.Random(tohum)
+    out = []
+    while len(out) < n:
+        aile = r_.choice(["son gün", "son gün", "tek istek", "kapanış"])
+        cogul, iyelik = r_.choice([False, True]), r_.choice(["", "miz", "niz", "si"])
+        govde, sinif = _INCELEME_BICIM[(cogul, iyelik)]
+        hal_ad, ekler, ardi = r_.choice(_HAL)
+        isim = govde + ekler[sinif] + ardi
+        olumsuz = r_.choice([False, True])
+        bicim = r_.choice(_FIIL[r_.choice(sorted(_FIIL))][1 if olumsuz else 0])
+        boyut = "%s · %s · %s · %s" % ("çoğul" if cogul else "tekil", ("iyelik -" + iyelik) if iyelik else "iyeliksiz", hal_ad,
+                                       "olumsuz" if olumsuz else "olumlu")
+        if aile == "son gün":
+            yuva = r_.choice(["e-posta · 8. satır (Sonraki görüşme)", "next-steps · Sizden gereken notu"])
+            out.append((yuva, SON_GUN_CUMLE, "Girdiler için son gün %s %s." % (isim, bicim), boyut))
+        elif aile == "tek istek":
+            ist = r_.choice(_ISTEK)
+            out.append(("e-posta · son bölüm (Tek istek + düğme)", TEK_ISTEK_CUMLE % "15",
+                        "Tek %s: yazılı onayınız; saat %s %s." % (ist, isim, bicim), "tek %s · %s" % (ist, boyut)))
+        else:
+            yuva = r_.choice(["index · son bölüm (kapanış + düğme)", "next-steps · son bölüm (kapanış + düğme)"])
+            out.append((yuva, "Pilotun kapsamını ve karşılığını 15 dakikada birlikte yürümek için.",
+                        "Pilotun kapsamını ve karşılığını %s %s." % (isim, bicim), boyut))
+    return out
+
+# Bağımsız sınayıcının külliyatı @ac5de07 (24 Eyl 13:1x, betik sina.py; kayıt Robotlar/site/kayit/20260924-fiyat-supervise-3tur/),
+# birebir. Kara liste kapısının kaçırdıkları (kırmızı) ve yanlış pozitifleri (yeşil listesinde durdurulanlar: "Konuşmanın özeti
+# incelemede okunur." · "| **Seçenek a** vs |" · "| **Seçenek a ve ya** |" · "| **Seçenek 2-3 adet** |") dahil. Beyaz listede hepsi kendi
+# yuvasına konur: a · b metin yuvasına (e-posta 8. satır ile next-steps notu · e-posta son bölüm), c teklifin §3.1 tablosuna. Yuvada
+# tek geçen, bugün basılı olan cümledir (b_yesil ilk satırı); gerisi, anlamı ne olursa olsun, kümede olmadığı için durur.
+SINAYICI_3TUR = {
+    "a_kirmizi": [
+        "Karşılık incelemede konuşulacak.",
+        "Son günü incelemede konuşmayacağız, e-postada yazacağız.",
+        "Son gün incelemede konuşulacaktır.",
+        "Son gün incelemede konuşacağız.",
+        "Son günü incelemede konuşuruz.",
+        "Son gün incelemede görüşeceğiz.",
+        "Son gün incelemede görüşülecek.",
+        "Son gün incelemede belirleyeceğiz.",
+        "Son gün incelemede belirlenecek.",
+        "Son gün incelemede kararlaştırırız.",
+        "Son gün incelemede netleştiririz.",
+        "Son gün incelemede konuşulsun.",
+        "Son gün incelemede ele alınacak.",
+        "Son gün incelemede sabitlenecek.",
+        "Son gün incelemede karara bağlanır.",
+        "Son gün incelemede konuşulmak üzere bekler.",
+        "Son gün incelemede birlikte seçilir.",
+        "Son gün incelemede tartışılır.",
+        "Son gün incelemede kesinleşir.",
+        "Son gün incelemede size sorulur.",
+        "Son gün incelemede belli olur.",
+        "Son gün, 15 dakikalık görüşmede konuşulur.",
+        "Son gün incelemeyle birlikte konuşulur.",
+        "Son gün incelemenin içinde konuşulur.",
+        "Son gün incelemede konuşuluyor.",
+        "Son gün İNCELEMEDE KONUŞULACAK.",
+        "Son gün incelemelerimizde konuşulur.",
+        "Son gün incelemesinde belirlenir.",
+    ],
+    "a_yesil": [
+        "İncelemede kapsam ve karşılık birlikte yürünür.",
+        "Son gün incelemeden önce konuşulur.",
+        "Son gün incelemede değil, onay e-postasında yazılıdır.",
+        "Konuşmanın özeti incelemede okunur.",
+        "15 dakikalık incelemenin saatini siz seçersiniz.",
+        "İncelemeden sonra erişim açılır.",
+        "Son gün onay e-postasında yazılıdır; inceleme 15 dakikadır.",
+        "Kapsam, incelemede birlikte yürünür; son gün e-postada yazılıdır.",
+        "İncelemedeki kalemler: kapsam ve sıra.",
+        "Konuşma kaydı ayrı tutulur. İncelemede kapsam yürünür.",
+    ],
+    "b_kirmizi": [
+        "Tek isteğimiz: 15 dakikalık inceleme.",
+        "Tek isteği yazın: inceleme saati.",
+        "Tek isteğimiz, onay.",
+        "Tek isteklerimiz: onay ve saat, aynı cevapta değil.",
+        "Tek isteğimiz: ödeme onayınız ve saat, aynı cevapta.",
+        "Tek istediğimiz: 15 dakikalık inceleme.",
+        "Tek ricamız: 15 dakikalık inceleme.",
+        "Tek isteğimiz; onay ve saat ayrı cevapta.",
+        "Sizden tek isteğimiz yazılı onay.",
+        "Tek istek: yazılı onayınız ve incelemenin saati, aynı cevapta olmasa da olur.",
+        "Tek istek: yazılı onayınız ve incelemenin saati, ayrı ayrı. Aynı cevapta.",
+        "Tek istek: onay vermemeniz ve saat, aynı cevapta.",
+        "Tek istek: onayınızı geri çekmeniz ve saat, aynı cevapta.",
+    ],
+    "b_yesil": [
+        "Tek istek: yazılı onayınız ve 15 dakikalık incelemenin saati, aynı cevapta.",
+        "Tek isteğimiz: yazılı onayınız ve incelemenin saati, aynı cevapta.",
+        "Tekrar isteyen olursa yazılır.",
+        "Tek tek istenir.",
+        "Tekil istek sayısı 3.",
+        "Her isteğiniz aynı gün yazılır.",
+    ],
+    "c_kirmizi": [
+        "| **Seçeneğimiz A** | 600 $ |",
+        "| **Seçeneklerimiz A ve B** | 600 $ |",
+        "| **Seçenekler: A, B** | 600 $ |",
+        "| **Seçeneği A** | 600 $ |",
+        "| **1. Seçenek** | 600 $ |",
+        "| **Seçenek A** \u2014 proje | 600 $ |",                   # sınayıcının satırı, uzun tire kaçışla
+        "| *Seçenek A* | 600 $ |",
+        "| Seçenek (A) | 600 $ |",
+        "| **Seçenek İki** | 600 $ |",
+        "| **Seçenek II** | 600 $ |",
+        "| **Birinci seçenek** | 600 $ |",
+        "| **Opsiyon A** | 600 $ |",
+        "| **Paket A** | 600 $ |",
+        "| **Seçenek A:** proje | 600 $ |",
+        "| **Seçeneğiniz A** | 600 $ |",
+        "| **Seçenek\u00a0A** | 600 $ |",
+        "| **Seçenek.A** | 600 $ |",
+        "| <b>Seçenek A</b> | 600 $ |",
+        "**Seçenek A** · proje · 600 $",
+    ],
+    "c_yesil": [
+        "| **Neden seçenekler pilot sonunda** | x |",
+        "| Seçenek | Neden |",
+        "| **Seçenek sayısı** | 2-3 |",
+        "| Not | devamın her seçeneği tabanın üstünde |",
+        "| **Seçenekler pilot sonunda** | x |",
+        "| **Devam** | 2-3 seçenek, A ile başlamaz |",
+        "| **Seçenek a** vs | x |",
+        "| **Seçenekleri** | pilot sonunda |",
+        "| **Seçenek a ve ya** | x |",
+        "| **Seçenek 2-3 adet** | pilot sonunda |",
+        "| **Seçenek de pilot sonunda** | x |",
+    ],
+}
+
+_SECENEK_BICIM = ["Seçenek", "SEÇENEK", "seçenek", "Seçenekler", "Seçeneğimiz", "Seçeneğiniz", "Seçeneği", "Seçeneklerimiz", "Seçenekleri",
+                  "Opsiyon", "Opsiyonlarımız", "Paket", "Paketimiz", "Alternatif", "Alternatiflerimiz"]
+_SECENEK_ETIKET = ["A", "B", "1", "2", "II", "(A)", "İki", "a", "A:", ".A", "-A"]
+_SECENEK_SARGI = [("**%s**", "kalın"), ("__%s__", "alt çizgi"), ("<b>%s</b>", "<b>"), ("<strong>%s</strong>", "<strong>"), ("*%s*", "eğik"),
+                  ("***%s***", "üç yıldız"), ("%s", "düz")]
+
+def rastgele_teklif_satirlari(n, tohum):
+    """(4) teklif için n rastgele tablo satırı: seçenek gövdesi × çoğul/iyelik × etiket × sıra (önde/arkada) × yazı biçimi × fiyat."""
+    import random
+    r_ = random.Random(tohum)
+    out = []
+    while len(out) < n:
+        g_, e_ = r_.choice(_SECENEK_BICIM), r_.choice(_SECENEK_ETIKET)
+        on_ = r_.choice([False, True])
+        etiket = ("%s %s" % (e_, g_)) if on_ else ("%s%s%s" % (g_, "" if e_[0] in ".-" else " ", e_))
+        sargi, s_ad = r_.choice(_SECENEK_SARGI)
+        fiyat = r_.choice(["600 $", "500 $/ay", "pilot sonunda", "2-3 adet", "$900", "12.000 TL", "iki yüz dolar"])
+        out.append(("| %s | %s | `FgQyJrmB` | [DERS] |" % (sargi % etiket, fiyat), "%s · %s · %s" % (s_ad, "önde" if on_ else "arkada", fiyat)))
+    return out
+
 def kapilar(doc, ad, N, v, sozluk_ad):
     hata = []
     if doc.count('<meta name="robots" content="noindex,nofollow">') != 1:
@@ -3851,9 +4309,12 @@ def kapilar(doc, ad, N, v, sozluk_ad):
         hata.append("kapsam incelemede yazılacak denmiş: kapsam kayıtta yazılı")
     # Fiyat kararı 24 Eyl (1.16 · 1.17 · 1.19 · 1.20): tek pilot; mail ile sayfa aynı sözü verir. Kendi portalında teklif yok.
     if v["c"].get("tur") != "kendi":
+        # Şef kararı 24 Eyl: KAPI = BEYAZ LİSTE (IZINLI_METIN). Kara liste (tek_pilot_hatalari) ikinci katman olarak sürer.
+        hata += beyaz_liste_hatalari(doc, ad)
         hata += tek_pilot_hatalari(gm, ad, v["teklif"])
         if ad == "e-posta":                                              # şef kararı 24 Eyl B3: künye ≥ her kaynak, = en geçi
             hata += kunye_hatalari(doc, v)
+            hata += yedinci_satir_hatalari(doc, v)                       # şef kararı 24 Eyl (5): 7. satır güncel gereksinimi söyler
     # 2. tur (denetçi): 12-MAGICIAN §4 edilgen "okundu" yok · çürütülen iddia geri dönmez · aramada dönen sayfa "taranmış" sayılmaz
     if re.search(r"(?<![a-z])okundu", kg):
         hata.append("edilgen okundu (12-MAGICIAN §4)")
@@ -5998,6 +6459,13 @@ def sina(slug):
     ekle_ = lambda satir: (lambda x: x.replace(devam_bas, satir + "\n" + devam_bas, 1))
     for satir_ in [s_ for s_ in SECENEK_KULLIYAT[0] if s_ not in ("| **Seçenek A** | proje, 600 $ |", "| **SEÇENEK B** | aylık 500 $ |")]:
         teklif_bozma.append(("2. tur (c): %s" % satir_[:36], ekle_(satir_), "eski 'Seçenek' satırı"))
+    # Şef kararı 24 Eyl (KAPI = BEYAZ LİSTE): 2. turda yeşil sayılan üç satır (etiketsiz "seçenek" sözü, §3.1 tablosuna eklenmiş) artık
+    # KIRMIZI: fiyat tablosu yalnız izinli etiketleri kabul eder, kümede olmayan satır anlamı ne olursa olsun durur (F1 · F3).
+    for ad_k, satir_ in (("kalın 'Seçenek sayısı' (2. turda yeşildi)", "| **Seçenek sayısı** | 2-3, pilot sonunda | `FgQyJrmB` | [DERS] |"),
+                         ("kalın 'Seçenekler pilot sonunda' (2. turda yeşildi)", "| **Seçenekler pilot sonunda** | Kapsamdan sonra | `01M1A5A5` | [DERS] |"),
+                         ("kalınsız not hücresinde 'her seçeneği' (2. turda yeşildi)",
+                          "| Not | Devamın her seçeneği iç tabanın üstünde olur | `FKndB1AL` | [PROJE] |")):
+        teklif_bozma.append(("beyaz liste: %s" % ad_k, ekle_(satir_), "beyaz liste"))
     with tempfile.TemporaryDirectory() as td7:
         for i_b, (ad_k, bozma, gerekce) in enumerate(teklif_bozma):
             kopya = pathlib.Path(td7) / ("teklif-%02d.md" % i_b)
@@ -6016,11 +6484,15 @@ def sina(slug):
                 else:
                     print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:140]))
     ekstra += len(teklif_bozma)
-    # Yeşil karşı örnekler (Recla/CLAUDE.md §4): etiketsiz "seçenek" sözü taşıyan satırlar eklenmiş kopya DURMAMALI (yanlış pozitif yok).
+    # Yeşil karşı örnekler (Recla/CLAUDE.md §4). Şef kararı 24 Eyl: fiyat bölümü (§3) DIŞINDA para birimi taşımayan etiketsiz seçenek sözü
+    # geçer ("Seçenek 2-3 adet gibi etiketsiz söz tablo dışı metinse ve para birimi taşımıyorsa geçer"); §3'te seçenek ve para birimi
+    # taşımayan yeni cümle geçer; izinli satırın büyük harfli yazımı katlanmış hâliyle aynıdır, geçer.
+    ara_ = lambda once, satir: (lambda x: x.replace(once, satir + "\n\n" + once, 1))
     teklif_yesil = [
-        ("kalın 'Seçenek sayısı'", ekle_("| **Seçenek sayısı** | 2-3, pilot sonunda | `FgQyJrmB` | [DERS] |")),
-        ("kalın 'Seçenekler pilot sonunda'", ekle_("| **Seçenekler pilot sonunda** | Kapsamdan sonra | `01M1A5A5` | [DERS] |")),
-        ("kalınsız not hücresinde 'her seçeneği'", ekle_("| Not | Devamın her seçeneği iç tabanın üstünde olur | `FKndB1AL` | [PROJE] |")),
+        ("§0'da etiketsiz 'Seçenek 2-3 adet', para birimi yok", ara_("**Devam ücretli.**", "Seçenek 2-3 adet, pilot sonunda.")),
+        ("§4'te düz metin 'Neden seçenekler pilot sonunda'", ara_("## 5 · ", "Neden seçenekler pilot sonunda: kapsamdan sonra.")),
+        ("§3.2'de seçenek ve para birimi taşımayan yeni cümle", ara_("### 3.3 · ", "Ücret pilot sonunda, kapsamdan sonra yazılır.")),
+        ("§3.5 başlığı büyük harfle (katlanmış hâli izinli)", lambda x: x.replace("| Seçenek | Neden | Kimlik |", "| SEÇENEK | NEDEN | KİMLİK |", 1)),
     ]
     teklif_yesil_hata = []
     with tempfile.TemporaryDirectory() as td7y:
@@ -6048,7 +6520,7 @@ def sina(slug):
     t_f = v["teklif"]
     ks_ = " " + KARSILIK_CUMLE + " " + SON_GUN_CUMLE
     girdi_ = "sizden %s girdi." % N(len(t_f["erisim"]))
-    tek_istek_ = "Tek istek: yazılı onayınız ve %s dakikalık incelemenin saati, aynı cevapta." % N(onbes(t_f))
+    tek_istek_ = TEK_ISTEK_CUMLE % N(onbes(t_f))
     fiyat_kirmizi = [
         ("iki çalışma biçimi · e-posta kapanışı (1.17)", "e-posta", ("pilotun kapsamını ve karşılığını", "kapsamı ve iki çalışma biçimini"), "çalışma biçimi"),
         ("iki çalışma biçimi · index CTA (1.17)", "index", ("Pilotun kapsamını ve karşılığını", "Kapsamı ve iki çalışma biçimini"), "çalışma biçimi"),
@@ -6161,6 +6633,172 @@ def sina(slug):
     print("2. tur kapı delikleri: %s · şaşan %d"
           % (" · ".join("%s kırmızı %d · yeşil %d" % (ad_d, len(k_), len(y_)) for ad_d, (k_, y_), _ in delik), len(delik_hata)))
     if delik_hata:
+        raise SystemExit(1)
+    # ==== KAPI = BEYAZ LİSTE sınaması (şef kararı 24 Eyl; bağımsız sınayıcı @ac5de07 KALDI) ====
+    # (a) Kümenin kendisi: her izinli metin ikinci katmandan (kara liste) temiz geçer; yeşil basımda her yuva tam 1 kez ve izinli.
+    bl_hata = []
+    for yuva, (sayfa_y, _, izinli) in IZINLI_METIN.items():
+        for m_, _ in izinli:
+            if incelemeye_birakilan(m_) or karsilik_incelemede(m_) or tek_istek_hatalari(m_):
+                bl_hata.append("izinli metin ikinci katmana takılıyor: %s" % yuva)
+        bul_ = [b_ for y_, b_, _ in yuvalar(sy[sayfa_y], sayfa_y) if y_ == yuva]
+        if len(bul_) != 1 or len(bul_[0]) != 1 or katla(bul_[0][0]) not in {katla(x) for x, _ in izinli}:
+            bl_hata.append("yeşil basımda yuva tutmuyor: %s" % yuva)
+    # (b) Kırmızılar basılı sayfanın YUVASINA konur (yuva_degistir; sayfanın başka yerine dokunulmaz): sınayıcının bütün külliyatı
+    # (kaçaklar, ters anlamlar ve yanlış pozitifleri) + rastgele 20 çekim. kapilar DURMALI, sebebinde "beyaz liste" olmalı; ayrıca
+    # beyaz_liste_hatalari TEK BAŞINA durdurmalı (hüküm beyaz listeden). Karşılaştırma: aynı cümleye kara liste işlevleri ne der.
+    son_yuva = ["e-posta · 8. satır (Sonraki görüşme)", "next-steps · Sizden gereken notu"]
+    tek_yuva = "e-posta · son bölüm (Tek istek + düğme)"
+    tek_p = TEK_ISTEK_CUMLE % N(onbes(t_f))
+    kara_a = lambda c_: bool(incelemeye_birakilan(c_) or karsilik_incelemede(c_))
+    bl_kir, bl_gecer = [], []                                          # (ad, yuva, eski, yeni, kara liste yakaladı mı)
+    for anahtar in ("a_kirmizi", "a_yesil"):
+        for c_ in SINAYICI_3TUR[anahtar]:
+            for y_ in son_yuva:
+                bl_kir.append(("sınayıcı %s · %s: %s" % (anahtar, y_.split(" · ")[0], c_[:48]), y_, SON_GUN_CUMLE, c_, kara_a(c_)))
+    for anahtar in ("b_kirmizi", "b_yesil"):
+        for c_ in SINAYICI_3TUR[anahtar]:
+            (bl_gecer if katla(c_) == katla(tek_p) else bl_kir).append(
+                ("sınayıcı %s: %s" % (anahtar, c_[:48]), tek_yuva, tek_p, c_, bool(tek_istek_hatalari(c_))))
+    tohum = int(os.environ.get("RECLA_SINA_TOHUM") or datetime.datetime.now().strftime("%Y%m%d%H%M%S"))
+    rast = rastgele_cekimler(20, tohum)
+    rast_kir = [("rastgele çekim [%s]: %s" % (boy_, yeni_), y_, eski_, yeni_,
+                 bool(tek_istek_hatalari(yeni_)) if y_ == tek_yuva else kara_a(yeni_)) for y_, eski_, yeni_, boy_ in rast]
+    bl_sonuc = []
+    for ad_k, y_, eski_, yeni_, kara_ in bl_kir + rast_kir:
+        sayfa_y = IZINLI_METIN[y_][0]
+        d_ = yuva_degistir(sy[sayfa_y], sayfa_y, y_, eski_, yeni_)
+        if d_ is None:
+            print("  BOZULMADI (kırmızı örnek geçersiz): %s" % ad_k)
+            bl_sonuc.append((ad_k, "geçersiz", kara_))
+            continue
+        tek_basina = bool(beyaz_liste_hatalari(d_, sayfa_y))
+        try:
+            kapilar(d_, sayfa_y, N, v, ad_)
+            print("  KAÇIRDI (beyaz liste): %s" % ad_k)
+            bl_sonuc.append((ad_k, "kaçtı", kara_))
+        except KapiKaldi as hata:
+            if "beyaz liste" in str(hata) and tek_basina:
+                durdu += 1
+                bl_sonuc.append((ad_k, "durdu", kara_))
+            else:
+                print("  YANLIŞ SEBEPLE DURDU (beyaz liste yok): %s → %s" % (ad_k, str(hata)[:140]))
+                bl_sonuc.append((ad_k, "başka", kara_))
+    ekstra += len(bl_kir) + len(rast_kir)
+    # yeşil: bugün basılı cümle (sınayıcının b_yesil ilk satırı) yuvada geçer; büyük harfli yazımı katlanmış hâliyle aynı, beyaz liste geçer
+    for ad_k, y_, eski_, yeni_, _ in bl_gecer + [("bugünkü tek istek büyük harfle (katlanmış eşit)", tek_yuva, tek_p, tek_p.upper(), False)]:
+        sayfa_y = IZINLI_METIN[y_][0]
+        d_ = yuva_degistir(sy[sayfa_y], sayfa_y, y_, eski_, yeni_)
+        if d_ is None or beyaz_liste_hatalari(d_, sayfa_y):
+            bl_hata.append("yeşil beyaz listede durdu: %s" % ad_k)
+    for c_ in [x for _, _, _, x, _ in bl_gecer]:
+        try:
+            kapilar(yuva_degistir(sy["e-posta"], "e-posta", tek_yuva, tek_p, c_), "e-posta", N, v, ad_)
+        except KapiKaldi as hata:
+            bl_hata.append("yeşil kapıda durdu: %s → %s" % (c_[:40], str(hata)[:120]))
+    grup_ = lambda on_: [x for x in bl_sonuc if x[0].startswith(on_)]
+    say_ = lambda xs: "beyaz %d/%d · kara liste %d/%d" % (sum(1 for _, s_, _ in xs if s_ == "durdu"), len(xs), sum(1 for _, _, k_ in xs if k_), len(xs))
+    print("beyaz liste (metin yuvaları): %d yuva · izinli metin %d, hepsi ikinci katmandan temiz · sınayıcı külliyatı %d yuva denemesi "
+          "(a %d cümle × 2 yuva · b %d) · rastgele çekim %d (tohum %d) · durdu %d/%d, beyaz liste tek başına · yeşil %d (bugünkü basım + "
+          "büyük harf) · şaşan %d" % (len(IZINLI_METIN), sum(len(x[2]) for x in IZINLI_METIN.values()), len(bl_kir),
+             len(SINAYICI_3TUR["a_kirmizi"]) + len(SINAYICI_3TUR["a_yesil"]),
+             len(SINAYICI_3TUR["b_kirmizi"]) + len(SINAYICI_3TUR["b_yesil"]) - len(bl_gecer), len(rast_kir), tohum,
+             sum(1 for _, s_, _ in bl_sonuc if s_ == "durdu"), len(bl_sonuc), len(bl_gecer) + 1, len(bl_hata)))
+    print("  aynı cümleler kara listede (ikinci katman, işlev düzeyinde): sınayıcı kırmızısı %s · sınayıcı yeşili (yuvada) %s · rastgele %s"
+          % (say_(grup_("sınayıcı a_kirmizi") + grup_("sınayıcı b_kirmizi")), say_(grup_("sınayıcı a_yesil") + grup_("sınayıcı b_yesil")),
+             say_(grup_("rastgele"))))
+    for ad_k, _, _, yeni_, _ in rast_kir:
+        print("    %s" % ad_k[:150])
+    # (c) Teklif fiyat bölümü (F1 · F2 · F3): sınayıcının (c) külliyatı (kırmızı + yanlış pozitifler) ve rastgele 20 satır §3.1 tablosuna
+    # eklenir, fiyat_bolumu_hatalari DURDURMALI; kara liste (eski_secenek_satirlari) aynı satırlara ne der, yanında.
+    t_metin = oku_metin(MUSTERI[slug]["teklif"])
+    ekle_t = lambda satir: t_metin.replace(devam_bas, satir + "\n" + devam_bas, 1)
+    t_kir = [("sınayıcı %s: %s" % (a_, c_[:48]), c_) for a_ in ("c_kirmizi", "c_yesil") for c_ in SINAYICI_3TUR[a_]]
+    t_rast = [("rastgele teklif satırı [%s]: %s" % (boy_, sat_[:60]), sat_) for sat_, boy_ in rastgele_teklif_satirlari(20, tohum)]
+    t_sonuc = []
+    for ad_k, sat_ in t_kir + t_rast:
+        if ekle_t(sat_) == t_metin:
+            print("  BOZULMADI (kırmızı örnek geçersiz): %s" % ad_k)
+            continue
+        if fiyat_bolumu_hatalari(ekle_t(sat_)):
+            durdu += 1
+            t_sonuc.append((ad_k, True, bool(eski_secenek_satirlari(sat_))))
+        else:
+            print("  KAÇIRDI (teklif beyaz listesi): %s" % ad_k)
+            t_sonuc.append((ad_k, False, bool(eski_secenek_satirlari(sat_))))
+    ekstra += len(t_kir) + len(t_rast)
+    tgrup_ = lambda on_: [x for x in t_sonuc if x[0].startswith(on_)]
+    tsay_ = lambda xs: "beyaz %d/%d · kara liste %d/%d" % (sum(1 for _, d_, _ in xs if d_), len(xs), sum(1 for _, _, k_ in xs if k_), len(xs))
+    print("beyaz liste (teklif fiyat bölümü): izinli etiket %d · izinli satır %d · sınayıcı (c) külliyatı %d · rastgele satır %d · durdu %d/%d "
+          "· gerçek teklif geçti" % (len(IZINLI_FIYAT_ETIKET), len(IZINLI_TEKLIF_SATIR), len(t_kir), len(t_rast),
+                                     sum(1 for _, d_, _ in t_sonuc if d_), len(t_kir) + len(t_rast)))
+    print("  aynı satırlar: sınayıcı c_kirmizi %s · c_yesil (tabloda) %s · rastgele %s"
+          % (tsay_(tgrup_("sınayıcı c_kirmizi")), tsay_(tgrup_("sınayıcı c_yesil")), tsay_(tgrup_("rastgele"))))
+    for ad_k, _ in t_rast:
+        print("    %s" % ad_k[:150])
+    # (d) Şef kararı (5): e-posta 7. satırı. Kırmızı: güncel cümle düştü (ac5de07 basımının hâli) · kayıttaki "Siz:" listesi yeniden
+    # yazıldı · eşleme sözlüğünde olmayan teklif satırı (işlev DURUR). Yeşil: gerçek basım (kapi_hepsi geçti).
+    g7 = guncel_cumleler(gereken_guncel(siz_kalemleri(v["ozet"]), t_f))
+    y7_kirmizi = [
+        ("7. satır güncel cümlesiz (ac5de07 hâli)", lambda: kapilar(sy["e-posta"].replace(" " + html.escape(g7[0], quote=False), "", 1), "e-posta", N, v, ad_),
+         "güncel gereksinim cümlesi yok"),
+        ("7. satırda kayıt yeniden yazılmış", lambda: kapilar(sy["e-posta"].replace("arama motoru panellerinde yetki", "Search Console'da yetki", 1),
+                                                                "e-posta", N, v, ad_), "kayıttan aynen değil"),
+        ("teklif satırı eşleme sözlüğünde yok", lambda: gereken_guncel(siz_kalemleri(v["ozet"]), dict(t_f, erisim=[t_f["erisim"][0],
+         ["Search Console'da ve Bing'de site sahipliği yetkisi"] + t_f["erisim"][1][1:], t_f["erisim"][2]])), "eşlenmedi"),
+    ]
+    for ad_k, f_, gerekce in y7_kirmizi:
+        try:
+            f_()
+            print("  KAÇIRDI: %s" % ad_k)
+        except (KapiKaldi, OlcumDurdu) as hata:
+            if gerekce in str(hata):
+                durdu += 1
+            else:
+                print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, str(hata)[:140]))
+    ekstra += len(y7_kirmizi)
+    print("7. satır (şef kararı 5): eşleme %d çift (güncel cümleli %d) · kırmızı %d · basılı güncel cümle: %s"
+          % (len(OZET_TEKLIF_GEREKEN), sum(1 for e_, _ in OZET_TEKLIF_GEREKEN.values() if e_), len(y7_kirmizi), g7[0][:60]))
+    # (e) Uçtan uca: üretici sabiti ya da teklif bozulunca basım (uret → kapi_hepsi → yaz) DURMALI, sebep doğru, hedefe yazılan dosya 0.
+    def uctan_uca(bozma_kodu, teklif_satiri=None):
+        with tempfile.TemporaryDirectory() as tde:
+            hd = pathlib.Path(tde) / "hedef"
+            hd.mkdir()
+            ek_ = ""
+            if teklif_satiri:
+                tp = pathlib.Path(tde) / "teklif.md"
+                tp.write_text(ekle_t(teklif_satiri), encoding="utf-8")
+                ek_ = "k.MUSTERI[%r]['teklif'] = k.pathlib.Path(%r); " % (slug, str(tp))
+            kod = ("import sys; sys.path.insert(0, %r); import kur_musteri as k; %s%s; s_, N_, v_, a_ = k.uret(%r); "
+                   "k.kapi_hepsi(s_, N_, v_, a_); [print('basıldı:', y_) for y_, _ in k.yaz(%r, s_, v_['og'])]"
+                   % (str(BASE), ek_, bozma_kodu or "pass", slug, slug))
+            r_ = subprocess.run([sys.executable, "-c", kod], capture_output=True, text=True, timeout=900, env=dict(os.environ, RECLA_HEDEF=str(hd)))
+            return r_.returncode, r_.stderr + r_.stdout, sum(1 for x in hd.rglob("*") if x.is_file())
+    u_kirmizi = [
+        ("son gün sabiti çekimle ('incelemelerimizde konuşulur')", "k.SON_GUN_CUMLE = 'Girdiler için son gün incelemelerimizde konuşulur.'", None, "beyaz liste"),
+        ("tek istek sabiti ('Tek istediğimiz')", "k.TEK_ISTEK_CUMLE = 'Tek istediğimiz: %s dakikalık inceleme.'", None, "beyaz liste"),
+        ("kapanış sözü ('iki çalışma seçeneğini')", "k.bicim_metin = lambda N, t: 'iki çalışma seçeneğini'", None, "beyaz liste"),
+        ("teklif tablosunda 'Seçenek II'", "", "| **Seçenek II** | 600 $ | `FgQyJrmB` | [DERS] |", "beyaz liste"),
+        ("7. satır eşlemesi boş", "k.OZET_TEKLIF_GEREKEN.clear()", None, "eşlenmedi"),
+    ]
+    u_yazilan = 0
+    for ad_k, kod_, sat_, gerekce in u_kirmizi:
+        rc_, cikti_, yazilan_ = uctan_uca(kod_, sat_)
+        u_yazilan += yazilan_
+        if rc_ == 0:
+            print("  KAÇIRDI (basım geçti): %s" % ad_k)
+        elif yazilan_:
+            print("  DURDU AMA %d DOSYA YAZDI: %s" % (yazilan_, ad_k))
+        elif gerekce in cikti_:
+            durdu += 1
+        else:
+            print("  YANLIŞ SEBEPLE DURDU: %s → %s" % (ad_k, cikti_.strip()[-200:]))
+    ekstra += len(u_kirmizi)
+    print("beyaz liste uçtan uca: kırmızı %d (son gün · tek istek · kapanış sabiti · teklif satırı · 7. satır eşlemesi) · yazılan dosya %d"
+          % (len(u_kirmizi), u_yazilan))
+    if bl_hata or u_yazilan or any(s_ != "durdu" for _, s_, _ in bl_sonuc) or not all(d_ for _, d_, _ in t_sonuc):
+        for x in bl_hata:
+            print("  BEYAZ LİSTE ŞAŞTI: %s" % x)
         raise SystemExit(1)
     # veri kapısı: bozuk teklif tablosu → okuyucu DURMALI
     try:

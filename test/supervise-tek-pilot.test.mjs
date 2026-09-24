@@ -57,7 +57,38 @@ const BEKLENEN = [
   ['next-steps', 'site sahipliği', 0],
   ['next-steps', 'İki arama motoru panelinde', 0],
   ['next-steps', 'Search Console\'da Recla\'nın hesabının "Tam" kullanıcı olarak eklenmesi ("Sahip" yetkisi gerekmez); Bing ayrı yetki istemez, site Search Console\'dan içe aktarılır', 1],
+  // Şef kararı 24 Eyl (5): e-posta 7. satırı telefon özetinin "Siz:" listesini kayıttan aynen verir, ardına güncel gereksinimi teklif
+  // satırından basar (tek panel; mail A5 madde 1 · A7 · A8 · next-steps ile aynı söz). Kayıt yeniden yazılmaz.
+  ['e-posta', 'Siz: siteye ortak hesapla erişim (şifre istenmez), arama motoru panellerinde yetki, metin onayı. Panel yetkisinin güncel hâli: Search Console\'da Recla\'nın hesabının "Tam" kullanıcı olarak eklenmesi ("Sahip" yetkisi gerekmez); Bing ayrı yetki istemez, site Search Console\'dan içe aktarılır.', 1],
 ];
+
+// Şef kararı 24 Eyl (bağımsız sınayıcı KALDI @ac5de07; kalıp yarışı bitmez, kilit biter): KAPI = BEYAZ LİSTE. Karşılık, son gün, tek
+// istek ve kapanış sözü basılı sayfada şu yuvalarda durur; yuvanın görünen metni (çip çıkar) katlanmış hâliyle izinli metne birebir eşit
+// değilse düşer. Küme ve dayanakları üreticide tek yerde: tools/kur/kur_musteri.py IZINLI_METIN. Bu test basılı sayfayı okur. Yuva
+// bölümün tamamıdır (8. satırın <div>'i · m-son bölümü düğmesiyle · next-steps notunun listeden sonrası).
+const YUVA = [
+  ['e-posta', '8. satır', /<b>Sonraki görüşme<\/b>((?:(?!<\/li>)[\s\S])*?)<\/div><\/li>/g,
+    'Henüz bir randevu yok. Önerilen sıra: yazılı onayınız ve 15 dakikalık incelemenin saati aynı cevapta, sonra inceleme, sonra erişim ve yetki. Pilotun karşılığı "onaylıyorum" cevabınızla bağlanır. Girdiler için son gün, onayınızı isteyen e-postada her girdinin yanında yazılıdır. Gün ve saati siz seçersiniz.'],
+  ['e-posta', 'son bölüm', /<section class="m-son">([\s\S]*?)<\/section>/g,
+    'Tek istek: yazılı onayınız ve 15 dakikalık incelemenin saati, aynı cevapta. 15 dakikalık incelemeyi seçin'],
+  ['e-posta', 'kapanış', /<p class="m-kapanis">([\s\S]*?)<\/p>/g,
+    'Bu özet tek başına okunmak için değil, pilotun kapsamını ve karşılığını 15 dakikada birlikte yürümek içindir. Gün ve saati siz seçin.'],
+  ['next-steps', 'Sizden gereken notu', /<h2 class="gozetim">Sizden gereken [^<]*<\/h2><ul class="m-liste acil">(?:(?!<\/section>)[\s\S])*?<\/ul>((?:(?!<\/section>)[\s\S])*?)<\/section>/g,
+    'Erişim sizin kontrolünüzde kalan ortak bir hesapla verilir. Sayaç ilk 2\'si gelince başlar; metin onayı, sayfalar yazıldıktan sonra istenir. Pilotun karşılığı "onaylıyorum" cevabınızla bağlanır. Girdiler için son gün, onayınızı isteyen e-postada her girdinin yanında yazılıdır.'],
+  ['next-steps', 'son bölüm', /<section class="m-son">([\s\S]*?)<\/section>/g,
+    'Pilotun kapsamını ve karşılığını 15 dakikada birlikte yürümek için. 15 dakikalık incelemeyi seçin'],
+  ['index', 'son bölüm', /<section class="m-son">([\s\S]*?)<\/section>/g,
+    'Pilotun kapsamını ve karşılığını 15 dakikada birlikte yürümek için. 15 dakikalık incelemeyi seçin'],
+];
+function beyazListeSorunu(ham) {
+  const s = [];
+  for (const [a, ad, desen, izinli] of YUVA) {
+    const bul = [...ham[a].matchAll(desen)].map((m) => gorunen(m[1]).trim());
+    if (bul.length !== 1) s.push(`beyaz liste: ${a} ${ad} yuvası ${bul.length} kez (1 olmalı)`);
+    else if (katla(bul[0]) !== katla(izinli)) s.push(`beyaz liste: ${a} ${ad} izinli kümede değil: ${bul[0].slice(0, 80)}`);
+  }
+  return s;
+}
 
 // Öz-denetim 2. tur kapı deliği (a): "incelemede konuşulur" birebir değil, gövdeyle (Recla/CLAUDE.md §1). Bulunma hâlinde inceleme
 // (incelemede · incelemesinde · incelememizde · incelemenizde · incelemelerde · inceleme sırasında; "incelemeden" değil) ile işi
@@ -127,6 +158,7 @@ function denetle(ham) {
     for (const c of incelemeyeBirakan(m[a])) sorun.push(`${a}: incelemeye bırakılan cümle: ${c.slice(0, 80)}`);
   }
   for (const s of [satir8Sorunu(ham), kunyeSorunu(ham)]) if (s) sorun.push(s);
+  sorun.push(...beyazListeSorunu(ham));
   return sorun;
 }
 
@@ -232,4 +264,42 @@ test('kırmızı B4: "Sizden gereken" 2. kalemi eski söze (iki panel, site sahi
   const s = denetle(ham);
   assert.ok(s.some((x) => x.includes('"site sahipliği" 1 (beklenen 0)')), s.join('\n'));
   assert.ok(s.some((x) => x.includes('"İki arama motoru panelinde" 1 (beklenen 0)')), s.join('\n'));
+});
+
+// · Şef kararı 24 Eyl: KAPI = BEYAZ LİSTE (bağımsız sınayıcı @ac5de07 kaçakları ve ters anlamlı cümleleri) ·
+
+test('kırmızı (beyaz liste): sınayıcının kaçakları ve ters anlamlı cümleler yuvada düşer', () => {
+  const son = 'Girdiler için son gün, onayınızı isteyen e-postada her girdinin yanında yazılıdır.';
+  const tek = 'Tek istek: yazılı onayınız ve 15 dakikalık incelemenin saati, aynı cevapta.';
+  const kap = 'Pilotun kapsamını ve karşılığını 15 dakikada birlikte yürümek için.';
+  for (const [a, eski, yeni, yuva] of [
+    ['e-posta', son, 'Son gün incelemelerimizde konuşulur.', 'e-posta 8. satır'],
+    ['next-steps', son, 'Son günü incelemede konuşmayacağız, e-postada yazacağız.', 'next-steps Sizden gereken notu'],
+    ['next-steps', son, 'Konuşmanın özeti incelemede okunur.', 'next-steps Sizden gereken notu'],
+    ['e-posta', tek, 'Tek istediğimiz: 15 dakikalık inceleme.', 'e-posta son bölüm'],
+    ['e-posta', tek, 'Tek istek: onayınızı geri çekmeniz ve saat, aynı cevapta.', 'e-posta son bölüm'],
+    ['index', kap, 'Pilotun kapsamını ve iki çalışma seçeneğini 15 dakikada birlikte yürümek için.', 'index son bölüm'],
+    ['next-steps', kap, 'Pilotun kapsamını ve karşılığını incelemelerinizde konuşmayız.', 'next-steps son bölüm'],
+  ]) {
+    const s = denetle(degis(yukle(), a, eski, yeni));
+    assert.ok(s.some((x) => x.startsWith(`beyaz liste: ${yuva} izinli kümede değil`)), `${yeni}\n${s.join('\n')}`);
+  }
+});
+
+test('kırmızı (beyaz liste): yuvaya eklenen ikinci paragraf da yuvanın metnidir', () => {
+  const ham = yukle();
+  const s = denetle(degis(ham, 'e-posta', '</p><a class="pill"', '</p><p>Son gün incelemede konuşulur.</p><a class="pill"'));
+  assert.ok(s.some((x) => x.startsWith('beyaz liste: e-posta son bölüm izinli kümede değil')), s.join('\n'));
+});
+
+test('yeşil (beyaz liste): bugünkü tek istek büyük harfle yazılsa da katlanmış hâliyle aynıdır', () => {
+  const tek = 'Tek istek: yazılı onayınız ve 15 dakikalık incelemenin saati, aynı cevapta.';
+  const ham = degis(yukle(), 'e-posta', tek, tek.toLocaleUpperCase('tr'));
+  assert.deepEqual(beyazListeSorunu(ham), []);
+});
+
+test('kırmızı (5): e-posta 7. satırı güncel gereksinimi söylemezse (ac5de07 hâli) düşer', () => {
+  const guncel = ' Panel yetkisinin güncel hâli: Search Console\'da Recla\'nın hesabının "Tam" kullanıcı olarak eklenmesi ("Sahip" yetkisi gerekmez); Bing ayrı yetki istemez, site Search Console\'dan içe aktarılır.';
+  const s = denetle(degis(yukle(), 'e-posta', guncel, ''));
+  assert.ok(s.some((x) => x.startsWith('e-posta: "Siz: siteye ortak hesapla erişim') && x.endsWith('0 (beklenen 1)')), s.join('\n'));
 });
