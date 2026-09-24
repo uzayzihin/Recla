@@ -117,6 +117,92 @@ _AY_EN = {1:"January",2:"February",3:"March",4:"April",5:"May",6:"June",7:"July"
 _AY_KISA    = {1:"Oca",2:"Şub",3:"Mar",4:"Nis",5:"May",6:"Haz",7:"Tem",8:"Ağu",9:"Eyl",10:"Eki",11:"Kas",12:"Ara"}
 _AY_KISA_EN = {1:"Jan",2:"Feb",3:"Mar",4:"Apr",5:"May",6:"Jun",7:"Jul",8:"Aug",9:"Sep",10:"Oct",11:"Nov",12:"Dec"}
 
+# --- SAYFA TARİHİ · TEK KAYNAK (24 Eyl, PR #51 öz-denetim 7. tur engel 1 ve 2) ------------------------------------------
+# Bir sayfanın "ne zaman değişti" sözü üç yerde basılır: sitemap.xml <lastmod> (kur_cerceve), hukuk sayfalarının
+# "Son güncelleme" satırı (kur_cerceve) ve /robots'un JSON-LD dateModified'ı (kur_r). Önce üç ayrı kaynaktı ve ayrıştı:
+# sitemap_lastmod() yalnız EKSİK lastmod ekliyordu (var olan hiç güncellenmedi: /robots 23 Eyl kaldı), hukuk satırı elle
+# yazılmıştı ("26 Mayıs 2026"; metin 22-24 Eyl değişti), dateModified basım günüydü (24 Eyl). Şimdi üçü de sayfa_tarihi()'nden.
+# KURAL: sayfanın basılacak içeriği (tarih alanları maskeli) git tarihçesinde İLK hangi commit'te görünüyorsa o commit'in günü
+# (commit'leyenin yerel günü, %cs); hiçbir commit'te yoksa BUGÜN (basım günü: içerik yeni yazıldı). "Son commit" değil
+# "ilk görünüş": dalda değişip geri alınan sayfa (PR #51'de dört günlük: f311f84 değiştirdi, 0296a23 geri aldı, içerik main'le
+# bayt eşit) main'deki gününü korur; aynı içeriği başka gün yeniden basmak sahte bir değişiklik günü üretmez. Tarih alanları
+# maskelenir: tarihi yazmak içeriği "değiştirmez" (döngü yok). Sınır: içerik eski bir hâline (A → B → A) dönerse A'nın ilk
+# günü döner; ölçülmüş örneği yok. Git okunamazsa TarihDurdu: sayfa BASILMAZ (uydurma tarih yerine sessizlik).
+BUGUN = None                                   # sınama için (kur_cerceve --tarih-sina); None = datetime.date.today()
+_TARIH_JSONLD = re.compile(r'("dateModified"\s*:\s*")(\d{4}-\d\d-\d\d)(")')
+_TARIH_SON = re.compile(r"(Son güncelleme: )(\d{1,2} (?:%s) \d{4})" % "|".join(_AY.values()))
+class TarihDurdu(SystemExit):
+    """Sayfa tarihi ölçülemedi ya da bir sayfanın iki tarih beyanı ayrıştı. Sayfa BASILMAZ."""
+def tarih_maskele(metin):
+    return _TARIH_SON.sub(r"\1", _TARIH_JSONLD.sub(r"\1\3", metin))
+def tarih_uzun(g):
+    return "%d %s %d" % (g.day, _AY[g.month], g.year)
+def tarih_coz(uzun):
+    """'24 Eylül 2026' → date. Tanınmazsa None."""
+    m = re.fullmatch(r"(\d{1,2}) (\S+) (\d{4})", uzun.strip())
+    ay = {v: k for k, v in _AY.items()}.get(m.group(2)) if m else None
+    return datetime.date(int(m.group(3)), ay, int(m.group(1))) if ay else None
+def tarih_beyanlari(metin):
+    """Sayfanın kendi tarih beyanları: [(alan, date)]. Biçimi tanınmayan 'Son güncelleme' None taşır."""
+    b = [("dateModified", datetime.date.fromisoformat(m.group(2))) for m in _TARIH_JSONLD.finditer(metin)]
+    b += [("Son güncelleme", tarih_coz(m.group(1)))
+          for m in re.finditer(r"Son güncelleme:\s*([^<\n]*)", metin)]
+    return b
+def tarih_yaz(metin, g):
+    """Sayfanın bütün tarih beyanlarını g yapar. Dönüş (yeni metin, yazılan alan sayısı)."""
+    metin, a = _TARIH_JSONLD.subn(lambda m: m.group(1) + g.isoformat() + m.group(3), metin)
+    metin, b = _TARIH_SON.subn(lambda m: m.group(1) + tarih_uzun(g), metin)
+    return metin, a + b
+def _git(*a, girdi=None):
+    import subprocess
+    try:
+        r = subprocess.run(["git", "-C", str(DEPO)] + list(a), input=girdi, capture_output=True)
+    except OSError as e:
+        raise TarihDurdu("sayfa tarihi: git çalışmadı (%s). BASILMADI" % e)
+    if r.returncode:
+        raise TarihDurdu("sayfa tarihi: git %s → %s. BASILMADI" % (a[0], r.stderr.decode("utf-8", "replace").strip()[:200]))
+    return r.stdout
+def _bloblar(adlar):
+    """git cat-file --batch: {ad: bayt}. Tek süreç."""
+    if not adlar: return {}
+    ham, out, i = _git("cat-file", "--batch", girdi=("\n".join(adlar) + "\n").encode()), {}, 0
+    for ad in adlar:
+        j = ham.index(b"\n", i); bas = ham[i:j].split()
+        n = int(bas[2]); out[ad] = ham[j + 1:j + 1 + n]; i = j + 1 + n + 1
+    return out
+_ILK_GORUNUS = {}                              # rel → {maskeli içerik: ilk göründüğü gün}; bir koşu boyunca (HEAD sabit)
+def _ilk_gorunus(rel):
+    if rel not in _ILK_GORUNUS:
+        log = _git("log", "--reverse", "--format=%H %cs", "--", rel).decode().split()
+        commitler = list(zip(log[0::2], log[1::2]))
+        ilk = {}
+        if commitler:
+            kontrol = _git("cat-file", "--batch-check",
+                           girdi=("\n".join("%s:%s" % (h, rel) for h, _ in commitler) + "\n").encode())
+            # "<blob> blob <boy>" ya da "<ad> missing" (o commit'te dosya yok: silindi): yalnız blob'lar sayılır
+            blob = [p[0].decode() if len(p) == 3 and p[1] == b"blob" else None
+                    for p in (x.split() for x in kontrol.split(b"\n")[:len(commitler)])]
+            icerik = _bloblar(sorted({b for b in blob if b}))
+            for (h, gun), b in zip(commitler, blob):            # en eskiden yeniye: ilk yazılan kalır
+                if b:
+                    ilk.setdefault(tarih_maskele(icerik[b].decode("utf-8", "replace")), datetime.date.fromisoformat(gun))
+        _ILK_GORUNUS[rel] = ilk
+    return _ILK_GORUNUS[rel]
+def sayfa_tarihi(rel, metin):
+    """rel: depo köküne göre sayfa yolu ('kvkk.html', 'robots/site/log/index.html'); metin: BASILACAK içerik. Dönüş date."""
+    return _ilk_gorunus(rel).get(tarih_maskele(metin)) or BUGUN or datetime.date.today()
+    commitler = list(zip(log[0::2], log[1::2]))
+    kontrol = _git("cat-file", "--batch-check", girdi=("\n".join("%s:%s" % (h, rel) for h, _ in commitler) + "\n").encode())
+    satir = kontrol.split(b"\n")[:len(commitler)]
+    # "<blob> blob <boy>" ya da "<ad> missing" (o commit'te dosya yok: silindi): yalnız blob'lar karşılaştırılır
+    blob = [p[0] if len(p) == 3 and p[1] == b"blob" else None for p in (s.split() for s in satir)]
+    hedef = tarih_maskele(metin)
+    icerik = _bloblar(sorted({b.decode() for b in blob if b}))
+    for (h, gun), b in zip(commitler, blob):
+        if b and tarih_maskele(icerik[b.decode()].decode("utf-8", "replace")) == hedef:
+            return datetime.date.fromisoformat(gun)
+    return bugun
+
 class OlcumDurdu(SystemExit):
     """Sayım kayıtla tutmuyor. Sayfa BASILMAZ; sayı sessizce değişmesin diye üretici durur."""
 

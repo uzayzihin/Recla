@@ -125,7 +125,41 @@ if len(_SUREN) != sum(1 for n in KART_SUREN.values() if n):
 SUREN_DOKUM = " · ".join("%s %d" % x for x in _SUREN)
 SUREN_ADLAR_TR = " ve ".join(a for a, _ in _SUREN)
 SUREN_ADLAR_EN = " and ".join(a for a, _ in _SUREN)
-OLCUM_TR, OLCUM_EN, SAAT = O["tarih_tr_uzun"], O["tarih_en_uzun"], O["saat"]
+# 24 Eyl (canli-duzeltmeler öz-denetim B1 · 4. tur): kur_ortak'ın damgası yalnız SKILL.md + kart mtime'ından geliyor, oysa bu
+# sayfa koşu dizinlerini de sayıyor; yeniden basımda "23 Eylül 16:11" kaldı, sayılan en yeni koşu 24 Eyl'di. mtime'a geçmek de
+# yetmedi: günlükler (kur_log) koşu saatini dizin ADINDAN okuyor, ad ile mtime ayrışınca (…-0350-… adlı dizin 02:53'te açıldı)
+# sayfa ile günlük çelişti. Tek doğru ölçü basım anı: sayılar o an diskten sayılıyor. kur_ortak (/ ve /yatirimci) değişmez.
+# 24 Eyl onarım 1 (sınayıcı KALDI, head 704241e): / ve /yatirimci de günlüklere sayı veriyor ve bas.py'den basılıyor; /robots
+# bugünkü diskten basılınca sayılar onlardan ayrıştı (128 · 19 · 65 ↔ 161 · 24 · 72). Eş basım için ölçüm kökü o sayfaların
+# basıldığı anın KESİTİDİR (tools/kur/kesit.py) ve RECLA_KESIT o anı verir. Damga o zaman basım anı değil kesit anıdır; iki
+# cümle de "… durumu" der, bu biçim iki kipte de doğru. KESİT KAPISI: kayıt dizinlerinde ya da SKILL.md'lerde kesitten sonra
+# doğan dosya ya da adı kesitten sonraki bir anı taşıyan koşu dizini varsa (kesit bugünkü diske verilmiş) sayfa BASILMAZ.
+import datetime as _dt
+from kur_ortak import _AY, _AY_EN, ROBOTLAR as _ROBOTLAR
+def kesit_kapisi(an, robotlar=None):
+    robotlar = robotlar or _ROBOTLAR
+    t, ileri = an.timestamp(), []
+    for q in list(robotlar.glob("*/skills/*/SKILL.md")) + [f for f in robotlar.glob("*/kayit/**/*") if f.is_file()]:
+        if q.stat().st_birthtime > t:
+            ileri.append(str(q.relative_to(robotlar)))
+    for d in robotlar.glob("*/kayit/*"):
+        z = re.match(r"^(\d{4})(\d\d)(\d\d)(?:-(\d\d)(\d\d)(\d\d)?)?(?=-|$)", d.name)   # kur_log._damga ile aynı kalıp
+        if not z:
+            continue
+        g = _dt.datetime(*map(int, z.group(1, 2, 3)))
+        if (z.group(4) and g.replace(hour=int(z.group(4)), minute=int(z.group(5))) > an) or g.date() > an.date():
+            ileri.append(str(d.relative_to(robotlar)))
+    if ileri:
+        raise SystemExit("kur_r: RECLA_KESIT=%s ama ölçüm kökünde %d öğe kesitten sonra (ilki %s). Kesit bugünkü diske "
+                         "verilmiş olabilir: önce tools/kur/kesit.py. BASILMADI" % (an.isoformat(), len(ileri), sorted(ileri)[0]))
+if os.environ.get("RECLA_KESIT"):
+    _SAYIM = _dt.datetime.fromisoformat(os.environ["RECLA_KESIT"])
+    kesit_kapisi(_SAYIM)
+else:
+    _SAYIM = _dt.datetime.now()
+_uzun = lambda a, ay: "%d %s %d" % (a.day, ay[a.month], a.year)
+OLCUM_TR, OLCUM_EN, SAAT = _uzun(_SAYIM, _AY), _uzun(_SAYIM, _AY_EN), _SAYIM.strftime("%H:%M")
+SAYIM_TR, SAYIM_EN = OLCUM_TR, OLCUM_EN
 KULLANILAN = set()   # sayfada anılan skill yolları; sonda diskle karşılaştırılır
 
 EK_CSS = """
@@ -390,8 +424,8 @@ P.append('<section class="hero">'
     '<div><b data-sayac>' + str(sum(KART_SUREN.values())) + '</b><span>' + m.s("kart, okuma sürüyor: " + SUREN_DOKUM, "cards, still being read: " + SUREN_DOKUM) + "</span></div>"
   "</div>"
   '<p class="aciklama giris">' + m.s(
-     "Bu sayıları robot " + OLCUM_TR + " günü diskten saydı; sayfayı da aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. " + SUREN_ADLAR_TR + " kartları ayrı sayılıyor, çünkü " + ("o alanların" if len(_SUREN) > 1 else "o alanın") + " okuması sürüyor. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi. " + __import__("kur_ortak").IZ_NASIL_TR,
-     "The robot counted these numbers from disk on " + OLCUM_EN + " and printed the page from that same count. “Installed” means that system has a runnable file. " + SUREN_ADLAR_EN + " cards are counted separately because " + ("those fields are" if len(_SUREN) > 1 else "that field is") + " still being read. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail. " + __import__("kur_ortak").IZ_NASIL_EN) + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
+     "Bu sayılar dosya ve koşu kayıtlarının " + SAYIM_TR + " durumunu gösterir; robot onları diskten saydı ve sayfayı aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. " + SUREN_ADLAR_TR + " kartları ayrı sayılıyor, çünkü " + ("o alanların" if len(_SUREN) > 1 else "o alanın") + " okuması sürüyor. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi. " + __import__("kur_ortak").IZ_NASIL_TR,
+     "These numbers show the files and run records as they stood on " + SAYIM_EN + "; the robot counted them from disk and printed the page from that same count. “Installed” means that system has a runnable file. " + SUREN_ADLAR_EN + " cards are counted separately because " + ("those fields are" if len(_SUREN) > 1 else "that field is") + " still being read. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail. " + __import__("kur_ortak").IZ_NASIL_EN) + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
   "</section>")
 
 # üst roller
@@ -608,8 +642,12 @@ SSS = [
   "Because these systems have not been delivered to any client yet. What we have is proxy evidence: the systems ran on Recla’s own work. A proxy is acceptable; a lie is not.",
   ("XJUqWH34", "UlyZHxIs")),
  ("Beni robot mu arayacak?", "Will a robot call me?",
-  "Hayır. Teşhisi robot hazırlar, görüşmeyi insan yapar. Sesli ajan yalnız gelen ve sıcak aramalarda çalışır; soğuk arama robot işi değil.",
-  "No. The robot prepares the diagnosis; a human runs the call. The voice agent works on inbound and warm calls only; cold calling is not a robot’s job.",
+  # 24 Eyl (mutabakat 20 §1 satır 18): eski cümle "Sesli ajan ... çalışır" diyordu, oysa /robotla-konus canlıda 404 (PR #44
+  # birleşmedi) ve telefon numarası yok (satis/skills/sesli-ajan/SKILL.md "Telefon numarası ... YOK (Faz A)"). 12-MAGICIAN
+  # satır 14: çalışan sisteme bağlı olmayan söz "inşa ediliyor" der. "Sesli teşhis asistanı" satırı diskten "kurulu" basıldığı
+  # için cümle ikisini ayırır: dosya kurulu, arama kanalı inşa ediliyor. Kapsam cümlesi "Gelen arama ajanı" satırıyla aynı.
+  "Hayır. Teşhisi robot hazırlar, görüşmeyi insan yapar. Sesli asistanın dosyası kurulu, arama kanalı inşa ediliyor: telefonla arama ve sitedeki konuşma düğmesi henüz açık değil. Kanalın kapsamı yalnız gelen ve sıcak aramalar; soğuk arama robot işi değil.",
+  "No. The robot prepares the diagnosis; a human runs the call. The voice assistant’s file is installed; its calling channel is being built: phone calling and the talk button on the site are not open yet. The channel’s scope is inbound and warm calls only; cold calling is not a robot’s job.",
   ("rIteXPSs", "qfuuvKcC")),
 ]
 sss_html = "".join(
@@ -625,8 +663,8 @@ P.append('<section class="son">'
      "Your name, phone and business name are enough. The robots above prepare the diagnosis; a human runs the call. You are called back within five minutes.") + " " + k("qfuuvKcC", "UXM1QkBn") + "</p></section>")
 
 P.append('<p class="imza">' + m.s(
-   "Bu sayfadaki sayılar, sayılan dosyaların " + OLCUM_TR + " saat " + SAAT + " durumunu gösterir. Robotlar sistem ekledikçe sayfa yeniden sayılarak basılır.",
-   "The numbers on this page show the state of the counted files as of " + OLCUM_EN + ", " + SAAT + ". As the robots add systems, the page is counted again and reprinted.")
+   "Bu sayfadaki sayılar, dosya ve koşu kayıtlarının " + OLCUM_TR + " saat " + SAAT + " durumunu gösterir. Robotlar sistem ekledikçe sayfa yeniden sayılarak basılır.",
+   "The numbers on this page show the files and run records as they stood on " + OLCUM_EN + " at " + SAAT + ". As the robots add systems, the page is counted again and reprinted.")
    + "<br>" + kunye() + "</p>")
 P.append("</main>")
 
@@ -669,6 +707,7 @@ def jsonld():
     sayfa = {"@context": "https://schema.org", "@type": "WebPage", "name": BASLIK,
              "url": "https://recla.app/robots", "description": DESC, "inLanguage": ["tr", "en"],
              "isPartOf": {"@type": "WebSite", "name": "Recla", "url": "https://recla.app/"},
+             # Geçici gün: basılı gövde tamamlanınca sayfa_tarihi() üzerine yazar (aşağıda, kapılardan önce).
              "dateModified": "%04d-%02d-%02d" % (__import__("datetime").date.today().timetuple()[:3])}
     sss = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q_tr,
@@ -728,6 +767,12 @@ assert "@@" not in doc, "doldurulmamış yer tutucu kaldı"
 from kur_ortak import sayfa_ayikla
 doc, _once = sayfa_ayikla(doc, "robots.html")
 print("robots.html ölü CSS sınıfı: %d → 0" % _once)
+# Sayfa tarihi TEK KAYNAKTAN (24 Eyl, PR #51 öz-denetim 7. tur engel 2): dateModified basım günü değil, bu içeriğin git'te ilk
+# göründüğü gün (içerik yeniyse basım günü). sitemap.xml'in /robots lastmod'u aynı işlevden basılır (kur_cerceve); iki gün
+# ayrışırsa kur_cerceve basımı durur. Önce basım günüydü: sayfa 24 Eyl, sitemap 23 Eyl diyordu.
+from kur_ortak import sayfa_tarihi, tarih_yaz
+doc, _n = tarih_yaz(doc, sayfa_tarihi("robots.html", doc))
+assert _n == 1, "robots.html: dateModified %d kez yazıldı (1 olmalı)" % _n
 css_kapisi(doc, "robots.html")
 hareket_kapisi(doc, "robots.html")
 kunye_kapisi(doc, "robots.html")

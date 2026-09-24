@@ -14,7 +14,26 @@ python3 tools/kur/kur_vaka.py                 # vaka/<slug>/index.html (anonim; 
 python3 tools/kur/kimlik_ekle.py <kimlik>...  # baloncuk sözlüğüne eksik kaynak izini KARTTAN ekler (--yenile: adı karttan tazeler; "Lesson" düşer)
 ```
 
+**Kesitle basım** (yalnız /robots ve günlükler basılacak, / ile /yatirimci basılamıyorsa): üç sayfa aynı sayımı söylemeli,
+bu yüzden ölçüm kökü / ile /yatirimci'nin basıldığı anın kesitine indirilir. Kesit, o andan sonra doğan dosyayı almaz
+(APFS klonu, ölçüm köküne yazma yok). `test/sayi-esligi.test.mjs` üç sayfanın günlük sayılarını günlüklerle karşılaştırır.
+
+```bash
+python3 tools/kur/kesit.py 2026-09-23T10:46:05 /tmp/kesit
+RECLA_OLCUM_KOK=/tmp/kesit RECLA_KESIT=2026-09-23T10:46:05 python3 tools/kur/kur_r.py robots.html
+RECLA_OLCUM_KOK=/tmp/kesit python3 tools/kur/kur_log.py
+```
+
 Her üretici `--sina` ile kırmızı/yeşil sınanır: `kur_kosu.py` · `kur_karne.py` · `kur_log.py` · `kur_vaka.py`.
+
+**Sayfa tarihi** (sitemap `lastmod` · hukuk sayfalarının "Son güncelleme" satırı · `/robots` `dateModified`) elle yazılmaz:
+üçü de `kur_ortak.sayfa_tarihi()`'nden, içeriğin git'te ilk göründüğü gün (içerik yeniyse basım günü). `kur_cerceve.py`
+basarken yazar, `kur_r.py` `dateModified`'ı aynı işlevden alır.
+
+```bash
+python3 tools/kur/kur_cerceve.py --tarih-denetle   # yan etkisiz: lastmod ↔ içerik günü ↔ sayfanın beyanları
+python3 tools/kur/kur_cerceve.py --tarih-sina      # kırmızı 9 · yeşil 2 (depo kopyasında; depoya yazmaz)
+```
 
 Varsayılan hedef **depo köküdür**. Başka yere basmak için:
 
@@ -30,6 +49,7 @@ RECLA_HEDEF=/bir/yol python3 tools/kur/bas.py
 | `RECLA_OLCUM_KOK` | **ölçüm kaynaklarının** kökü: robot skilleri ve ders kartları. Depo dışındadır | `~/Documents/$` |
 | `RECLA_ARTIFACT` | sunum artifact'lerinin yazılacağı dizin (nadiren kullanılır) | `$RECLA_OLCUM_KOK/Bilinc/recla` |
 | `RECLA_SERVE` | yerel önizleme kopyası (isteğe bağlı; verilmezse kopyalanmaz) | yok |
+| `RECLA_KESIT` | /robots'un damgası: ölçüm kökü `kesit.py` ile kurulmuş bir kesitse o anın zamanı (`YYYY-MM-DDTHH:MM:SS`). Verilmezse basım anı | yok |
 
 Ölçüm kaynağı okunamazsa üretici **durur**; sayfa basılmaz. Uydurma sayı yerine sessizlik.
 
@@ -54,6 +74,9 @@ RECLA_HEDEF=/bir/yol python3 tools/kur/bas.py
 | Günlük birimi | `kur_ortak.KAYIT_BIRIM` · `kayit_birimi()` · `toplam_birimi()` · `kayit_sayisi()` | her günlüğün birimi tek yerde (denetçi "hüküm", ötekiler "koşu"); bağlantı, günlük başlığı, gün başlığı, `/robots` dökümü ve şema düğümü buradan basar; birimi karışık toplam "kayıt" der, tek günlüklü rolün düğümü günlüğün kendi birimini. Denetçide `hukum.json` yazmamış dizin (yarım ya da süren koşu, `yarim_kosular()`) sayılmaz, adıyla `OLCUM["yarim"]`'e yazılır; kalan dizin sayısı ≠ okunan hüküm sayısıysa `KatDurdu` |
 | Kurulu ↔ disk | `kur_r.py` | sayfada "kurulu" denen her skill diskte olmalı, sayıları eşit olmalı |
 | Yer tutucu | `kur_r.py` | `@@` kalmamalı |
+| Kesit | `kur_r.kesit_kapisi()` (`RECLA_KESIT` verilince) | ölçüm kökünde kesitten sonra doğan kayıt dosyası ya da `SKILL.md` 0, adı kesitten sonraki bir anı taşıyan koşu dizini 0. Kesit bugünkü diske verilirse sayfa BASILMAZ |
+| Sayı eşliği | `test/sayi-esligi.test.mjs` | /, /yatirimci ve /robots'un günlüklere verdiği her sayı (bağlantı, rol toplamı, şema düğümü, toplam kayıt, denetçi özeti) günlüğün kendi sayısıyla eşit; /robots damgası her günlüğün en yeni satırından eski değil |
+| Sayfa tarihi | `kur_ortak.sayfa_tarihi()` → `kur_cerceve.son_guncelleme()` · `kur_cerceve.sitemap_lastmod()` · `kur_r` (`dateModified`) + `test/sayfa-tarihi.test.mjs` | bir sayfanın "ne zaman değişti" sözü her yerde aynı gün: sitemap `lastmod` = sayfanın `dateModified`'ı = "Son güncelleme" = içeriğin (tarih alanları maskeli) git'te ilk göründüğü gün; hiçbir commit'te yoksa basım günü. "Son commit" değil "ilk görünüş": dalda değişip geri alınan sayfa (PR #51'de dört günlük) main'deki gününü korur, aynı içeriği başka gün basmak tarihi değiştirmez. Var olan `lastmod` da güncellenir (önce yalnız eksik olan ekleniyordu: PR #51 öz-denetim 7. tur engel 2). Sitemap adresinin dosyası yoksa, `dateModified` ya da "Son güncelleme" içeriğin gününden ayrıysa (ör. `robots.html` elle değişti) ya da "Son güncelleme" biçimi tanınmıyorsa basım DURUR, yazılan dosya 0. Sınır: içerik eski bir hâline (A → B → A) dönerse A'nın ilk günü döner. Sınama: `kur_cerceve.py --tarih-sina` (kırmızı 9 · yeşil 2; sınama günü 2027-01-15, değişmeyen sayfa gününü korur) |
 | Kaynak izi tabiri | `kur_ortak.terim_kapisi()` (bas · kur_r · kur_log · kur_vaka · kur_cerceve: çerçeve sayfaları + üreticisiz `/isletme-test`) | görünen gövde, TR/EN sözlükleri, kod özniteliği (`KOD_OZNITELIK`: class · id · href · src · type · style · on* …) dışındaki BÜTÜN öznitelikler (tek ve çift tırnak; `data-etiket` gibi CSS `attr()` ile basılanlar dahil), CSS `content:` dizgeleri, JSON-LD, baloncuk ipucu ve kutunun örnek kartlarında "ders", "profesör", "lesson", "professor" 0 (kullanıcı kararı 23 Eyl: tabir **kaynak izi · Source Trail**). Kayıt ADLARI (`RC_KIMLIK` değerleri: baloncuk başlığı + çipin `aria-label`'ı) ve betikte düz metinle basılan `aria-label`/`title` da taranır; kaynağın birebir CÜMLELERİ (`RC_SOZ` değerleri, alıntı) taranmaz. "demek" fiili yalnız `TERIM_FIIL`'deki birebir ifadeyle muaf. Sınama: `python3 tools/kur/kur_ortak.py --terim-sina [sayfa…]` (kırmızı 53 · yeşil 16; ipucu kapısının örnekleri dahil) · `python3 tools/kur/kur_cerceve.py --terim-sina` (kırmızı 6: basım durur, yazılan dosya 0 · yeşil 1) |
 | Baloncuk ipucu | `tools/kur/ipucu.py` (TEK kapı, yan etkisiz) → `kur_ortak.ipucu_kapisi()` (terim_kapisi'nin ilk adımı: aynı beş üretici) + `test/ipucu-kapisi.test.mjs` (depodaki BÜTÜN `*.html` + `kimlikler3.js`; üreticisi kur_ortak'ı çağırmayan sayfalar dahil, ör. #36 `supervise/*`) | kullanıcı kararı 23 Eyl 09:2x: ipucu `bir daha dokun: kaynak izi` · EN `tap again: Source Trail`. (1) Eski ipucu kökleri (`ESKI_IPUCU`: "izin götürdüğü", "profesörün", "dersin kendi sözü", "the trail leads to", "professor's own", "lesson's own words"; MEKANIZMA-ADI §3.2a) sayfanın HAM metninde 0: betik, yorum, öznitelik; HTML varlığı (iç içe), JS `\uXXXX` · `\u{…}` · `\xHH` çözülür, NFC/NFD eşlenir, kesmenin her biçimi (’ ʼ …) tek, Türkçe harf katlanır, büyük/küçük ve boşluk farkı yok, etiketle bölünmüş sözcük birleştirilir. (2) Yeni ipucu harfi harfine: katlanınca eşit olan her geçiş birebir yazımla da eşit (`Tap again: source trail` durur). (3) Baloncuk betiği (`className="k-balon"`) olan her betikte iki dilin yeni ipucu yorum dışında birebir. (4) Çipli ve baloncuk betikli sayfa açıklama cümlesini (`ipucu.IZ_NASIL_TR`) birebir taşır; dil düğmesi olan sayfa EN'sini de. (5) İpucu satırının karşıtlığı her tema bloğunda ≥ 4,5:1 (balonun zemin/yazı jetonları sayfadan ve bağlı yerel stil dosyasından; opaklık harmanlanır; ölçülemeyen de durur). Sınama: `python3 tools/kur/ipucu.py --sina` (kırmızı 25 · yeşil 8) · `python3 tools/kur/ipucu.py` (depo taraması). `kur_cerceve`: kimlikler3.js'e eski ipucu geri konursa /hakkimizda'nın gömülü betiği onu taşır, basım durur, yazılan dosya 0 |
 | Kaynak izsiz satır | `kur_r.sistem()` | /robots "her satırın kaynak izi yanında" der; kimliksiz sistem satırı basılmaz |
