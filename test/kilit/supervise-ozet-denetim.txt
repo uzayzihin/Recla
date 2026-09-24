@@ -1,0 +1,5 @@
+# SUPERVISE TELEFON ÖZETİ · DENETİM KAYDI: özetin denetçiden geçtiği baytların sha256'sı. ELLE YAZILMAZ.
+# Üret: python3 tools/kur/kur_musteri.py supervise --ozet-denetle   (Robotlar/kurulum/skills/geo/denetle.py ozet <özet> --kayit <koşu dizini>, salt okur)
+# Satır: <an>  <özetin sha256'sı>  <GEÇTİ|KALDI>  <denetçi betiklerinin sha256'sı (ilk 12)>  <denetçinin son satırı>
+# Sayfa "özet kontrolünden N kez geçti" der: N = özetin GÜNCEL sha256'sına bağlı GEÇTİ satırı. Bağlı satır yoksa basım DURUR (şef kararı 24 Eyl (3)).
+2026-09-24 15:39:19  7b2526ececdfb9ee31d06fff33c58c08298255915c9f39d398964a0d4aa58df5  GEÇTİ  denetle.py=1cad41eaadfc ortak.py=43548fb6a02c  DENETİM GEÇTİ · 0 bulgu ·

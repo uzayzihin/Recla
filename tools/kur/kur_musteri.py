@@ -5,7 +5,9 @@
     python3 tools/kur/kur_musteri.py supervise --sina     # kapıları kırmızı + yeşil örnekle sınar, yazmaz
     python3 tools/kur/kur_musteri.py supervise --maliyet  # çalışma sayfasına robot maliyeti sütunu (varsayılan KAPALI)
     python3 tools/kur/kur_musteri.py supervise --kilit    # girdi kilidi (teklif) + çıktı kilidi (depo = taze basım, bayt), yazmaz
-    python3 tools/kur/kur_musteri.py supervise --kilit-yaz="<gerekçe>"   # teklifin kilitli bölümü BİLİNÇLİ değiştiyse kilidi yeniler
+    python3 tools/kur/kur_musteri.py supervise --kilit-yaz="<gerekçe>" --onceki=<eski teklif>   # teklifin kilitli bölümü BİLİNÇLİ değiştiyse
+    python3 tools/kur/kur_musteri.py supervise --girdi-yaz="<gerekçe>" [--onceki=<eski kopyaların kökü>]   # girdi envanteri + kilidi (ölçerek)
+    python3 tools/kur/kur_musteri.py supervise --ozet-denetle   # telefon özetini kurulum robotunun denetçisiyle koşturur, sha'lı satır ekler
 
 Basılan yollar (cleanUrls): /<slug>/e-posta · /<slug> · /<slug>/musteri-ozet · /<slug>/next-steps · /<slug>/working-robots
 Bağlantı önizlemesi: /<slug>/og.png (1200×630). Kart mektubun ilk ekranından (h1 + ölçülen oranlar) bir HTML olarak kurulur ve
@@ -62,6 +64,16 @@ Kurallar (her biri aşağıda KAPI ile ölçülür, biri kalırsa sayfa BASILMAZ
     aynı girdilerle, sayfanın basım anında dondurulmuş saatle taze basımına bayt eşit, üreticinin basmadığı dosya yok. GİRDİ KİLİDİ
     (teklif_kilidi_hatalari): teklifin kilitli bölümleri test/kilit/supervise-teklif.sha256'daki kanonik özetle tutmazsa teklif_oku
     DURUR; değişiklik yalnız --kilit-yaz="<gerekçe>" ile. Beyaz liste ve kara liste ikinci ve üçüncü katman olarak kalır.
+    GİRDİ ENVANTERİ (şef kararı 24 Eyl, onarım 5; bağımsız sınayıcı KALDI @828f895: telefon özeti kaydının 1. satırına ya da Konu satırına
+    yazılan ters cümle e-posta sayfasına basılıyordu, bütün kapılar ve iki kilit YEŞİL; "özet kontrolünden 2 kez geçti" kosu.txt'deki
+    sayıdandı, özetin içeriğine bağlı değildi). Üreticinin okuduğu HER dosya ve listelediği her klasör test/kilit/supervise-girdi.sha256'da;
+    envanter koddan değil basımın okuma izinden kurulur (sys.addaudithook, --girdi-yaz). Metne ulaşan her girdi (ölçüm, işaret cümlesiyle:
+    test/kilit/supervise-girdi-envanter.md, tools/kur/envanter_olc.py) ya kanonik özet kilidinde (sha256 · an · teklif bölüm kilidi) ya
+    içerik beyaz listesinde (OLGULAR'ın üç imza alanı, IZINLI_OLGU) ya depoda (R2). Kilit tutmazsa ya da envanter dışı bir yol okunursa
+    basım DURUR, hiçbir dosya yazılmaz. "özet kontrolünden N kez geçti" yalnız test/kilit/supervise-ozet-denetim.txt'de özetin güncel
+    sha256'sına bağlı GEÇTİ satırından (--ozet-denetle); bağ yoksa DUR. Basım anı deterministik (basim_ani: tam saniye, en geç kaynaktan
+    önce değil). Bilinçli kilit güncellemesinin metin farkı test/kilit/supervise-kilit-farki.md'ye yazılır ve gövdeye girer (R1; --kilit
+    farksız güncellemeyi KIRMIZI sayar). Birleşmeden önce: supervise --kilit ve recla --kilit elle koşulur (PR'da CI yok).
   · Robot maliyeti müşteriye varsayılan olarak gösterilmez: teklif §3.3, `Bodmxk4H` ("don't share the screen").
     --maliyet bayrağı sütunu açar; karar insanın.
   · Bağlantı önizlemesi (og · twitter) müşteriye özel: kendi kartı, başlıkta "<ad> için hazırlandı", açıklama "siz" dilinde;
@@ -105,6 +117,33 @@ HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", str(DEPO)))
 KAYIT = KOK / "Robotlar" / "kurulum" / "kayit"
 KARTLAR = KOK / "Bilinc" / "kartlar"
 
+# ==== GİRDİ ENVANTERİ · okuma izi (şef kararı 24 Eyl, PR #55 onarım 5; kural ve denetim: aşağıda GİRDİ ENVANTERİ bölümü) ====
+# Süreç boyunca açılan her dosya (okuma kipinde) ve listelenen her klasör CPython denetim kancasıyla (sys.addaudithook, PEP 578) buraya
+# düşer; mtime() ayrıca "an" kaydı bırakır (dosyanın anı sayfaya saat olarak ulaşır). Kanca yalnız kaydeder, hiçbir okumayı engellemez;
+# hüküm okuma_denetimi()'nde, basımın üç evresinin sonunda (uret · kapi_hepsi · yaz, yazmadan önce). Kaydedemediği olay "hata" olarak
+# düşer ve basımı durdurur: sessiz kaçış yok (Recla/CLAUDE.md §3). Kanca modülün ilk okumasından önce kurulur (ortak.css, hareket.js).
+_OKUMA = []
+_YAZMA_BAYRAK = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_TRUNC
+def _okuma_kancasi(olay, arg):
+    if olay not in ("open", "os.scandir", "os.listdir"):
+        return
+    try:
+        p = arg[0] if arg else None
+        if isinstance(p, int):
+            return
+        if olay == "open":
+            kip, bayrak = arg[1], arg[2]
+            if (kip is None and (bayrak or 0) & _YAZMA_BAYRAK) or (kip is not None and any(x in str(kip) for x in "wax+")):
+                return
+            tur = "oku"
+        else:
+            tur, p = "liste", ("." if p is None else p)
+        p = os.fsdecode(os.fspath(p))
+        _OKUMA.append((tur, p if os.path.isabs(p) else os.path.join(os.getcwd(), p)))
+    except Exception as e:
+        _OKUMA.append(("hata", "%s: %s" % (olay, e)))
+sys.addaudithook(_okuma_kancasi)
+
 # ——— müşteri kayıtları: yalnız YOL ve ROL; sayı yok (sayılar kayıtlardan okunur) ————————————
 MUSTERI = {
     "supervise": {
@@ -122,6 +161,13 @@ MUSTERI = {
         "teklif": KOK / "Bilinc" / "recla" / "kararlar-22eyl" / "1-supervise-teklif.md",
         # Girdi kilidi (şef kararı 24 Eyl, onarım 4): teklifin kilitli bölümlerinin kanonik özeti depoda. Tanımsızsa teklif okunmaz.
         "teklif_kilit": DEPO / "test" / "kilit" / "supervise-teklif.sha256",
+        # GİRDİ ENVANTERİ (şef kararı 24 Eyl, onarım 5): basımın okuduğu her yol ve kilidi. Tanımsızsa ya da dosya yoksa basım DURUR.
+        "girdi_kilit": DEPO / "test" / "kilit" / "supervise-girdi.sha256",
+        # R1: kilit güncellemesinde değişen metnin farkı (PR farkında görünür, gövdeye de girer). Gerekçe satırı başına bir bölüm.
+        "kilit_farki": DEPO / "test" / "kilit" / "supervise-kilit-farki.md",
+        # Şef kararı (3): "özet kontrolünden N kez geçti" yalnız bu kayıttaki satır özetin güncel sha256'sına işaret ediyorsa basılır.
+        "ozet_denetim": DEPO / "test" / "kilit" / "supervise-ozet-denetim.txt",
+        "ozet_denetci": KOK / "Robotlar" / "kurulum" / "skills" / "geo" / "denetle.py",   # kurulum robotunun denetçisi (salt okur)
         "randevu": "https://recla.app/randevu",
         "olgular": KOK / "Bilinc" / "recla" / "OLGULAR.md",          # imza: kurucu · e-posta · telefon (tek kaynak)
         # 12-MAGICIAN 15. satır: adlı sürümde tam adres yalnız izin kaydıyla (kapsamında "site adresi" olmalı); yoksa DUR.
@@ -262,6 +308,8 @@ def zaman(s):
     return datetime.datetime.fromisoformat(s)
 
 def mtime(p):
+    """Dosyanın anı (sayfaya saat olarak ulaşır). Okuma izine "an" düşer: girdi envanteri bu dosyanın mtime'ını da kilitler."""
+    _OKUMA.append(("an", os.path.abspath(str(p))))
     return datetime.datetime.fromtimestamp(pathlib.Path(p).stat().st_mtime)
 
 def teshis_elle(c):
@@ -875,7 +923,7 @@ def teklif_oku(c, _kilit=True):
     katman sınamaları içindir (kilidin arkasındaki kalıp kapılarını ayrı ölçer); basım yolu her zaman kilitlidir ve çıktı kilidi
     (cikti_kilidi_hatalari) taze basımı kilitle kurar, kilitsiz basılmış sayfa orada kırmızı olur."""
     t = oku_metin(c["teklif"])
-    if _kilit:
+    if _kilit and not (_KILITSIZ and _KILITSIZ.get("teklif")):          # kilitsiz(teklif=True): yalnız envanter ölçümü (işaret), yazmaz
         kp = c.get("teklif_kilit")
         if not kp:
             raise OlcumDurdu("teklif girdi kilidi tanımsız (MUSTERI 'teklif_kilit' yok); kilitsiz teklif okunmaz. Sayfa BASILMADI.")
@@ -994,11 +1042,21 @@ def telefon(c):
     return {"yasak_ad": ad, "yasak_adlar": m.group(1).split() if m else [], "soz": soz.group(1) if soz else None,
             "an": mtime(c["elle"] / "telefon-gorusmesi.md")}
 
+# Girdi envanteri (b) İÇERİK BEYAZ LİSTESİ (şef kararı 24 Eyl, onarım 5). OLGULAR.md yaşayan bir belgedir (her gün başka satırı değişir):
+# dosyanın bütünü kilitlenmez, üreticinin okuduğu üç alan yalnız bu değerleri alabilir. Başka satır serbest; bu üç alanda başka değer ya da
+# aynı adlı ikinci satır = DUR. Değer değişirse bu sözlük kodda, PR farkında görünerek değişir (R2).
+IZINLI_OLGU = {"kurucu": "Yusuf İslam Aydın", "eposta": "hello@recla.app", "telefon": "0535 207 26 06"}
+
 def olgular(c):
-    """İmza satırı OLGULAR.md'den: kurucu · e-posta · telefon. Kaynak sütunu boş ya da değer ████ ise DUR (OLGULAR kuralı)."""
+    """İmza satırı OLGULAR.md'den: kurucu · e-posta · telefon. Kaynak sütunu boş ya da değer ████ ise DUR (OLGULAR kuralı).
+    Onarım 5: her alanın satırı tam 1 ve değeri IZINLI_OLGU'daki değer; değilse DUR (girdi envanteri, beyaz liste)."""
     t = oku_metin(c["olgular"])
     out = {}
     for anahtar, ad in (("kurucu", "Kurucu"), ("eposta", "E-posta"), ("telefon", "Telefon")):
+        hepsi = re.findall(r"^\| %s \| ([^|]+) \| ([^|]*) \|" % re.escape(ad), t, re.M)
+        if len(hepsi) > 1:
+            raise OlcumDurdu("OLGULAR.md içinde '%s' satırı %d kez; imza tek satırdan okunur (girdi envanteri, beyaz liste). Sayfa BASILMADI."
+                             % (ad, len(hepsi)))
         m = re.search(r"^\| %s \| ([^|]+) \| ([^|]*) \|" % re.escape(ad), t, re.M)
         if not m:
             raise OlcumDurdu("OLGULAR.md içinde '%s' satırı yok; imza basılamaz" % ad)
@@ -1008,6 +1066,10 @@ def olgular(c):
         out[anahtar] = deger
     if not EPOSTA.fullmatch(out["eposta"]) or not TELEFON.fullmatch(out["telefon"]):
         raise OlcumDurdu("OLGULAR.md e-posta/telefon biçimi tanınmadı: %r %r" % (out["eposta"], out["telefon"]))
+    disi = ["%s %r" % (k_, out[k_]) for k_ in IZINLI_OLGU if out[k_] != IZINLI_OLGU[k_]]
+    if disi:
+        raise OlcumDurdu("OLGULAR.md imza alanı beyaz listede değil (IZINLI_OLGU; girdi envanteri (b), şef kararı 24 Eyl): %s. "
+                         "Değer bilinçli değiştiyse IZINLI_OLGU aynı PR'da değişir. Sayfa BASILMADI." % " · ".join(disi))
     return out
 
 # Telefon sonrası özetin (waxH48FI) sekiz satır başlığı, sırasıyla. Kaynak dosyada sıra ya da sayı kayarsa DUR.
@@ -1037,14 +1099,63 @@ def telefon_ozeti(c):
         raise OlcumDurdu("telefon özetinin 1., 4. ya da 7. satırı beklenen biçimde değil; okuyucu güncellenmeli")
     # Motor sonuçları metinde "Claude 0/6" biçiminde: kayıtla karşılaştırmak için okunur (çelişirse DUR, bkz. topla)
     olcum = {ad_.lower(): (int(a), int(b)) for ad_, a, b in re.findall(r"(Claude|ChatGPT|Perplexity) (\d+)/(\d+)", S[2])}
-    kosu = oku_metin(c["skill"] / "kosu.txt")
-    dn = re.search(r"denetle: ozet ×(\d+) GEÇTİ", kosu)
+    # Şef kararı 24 Eyl (3), onarım 5: denetim sayısı artık kosu.txt'nin "denetle: ozet ×N GEÇTİ" satırından OKUNMAZ. O satır özetin
+    # içeriğine bağlı değildi (ölçüldü: satır ChatGPT sonucu özete girmeden yazılmış, kosu.txt:86 "ChatGPT + Grok ölçümü şefte"; özet
+    # 23:23:51'de ChatGPT 0/6 ile yeniden yazıldı). Sayı yalnız özetin güncel sha256'sına işaret eden denetim satırlarından: ozet_denetimi().
     return {"yol": p, "an": mtime(p), "konu": konu.group(1).strip(), "satir": S, "paragraf": par.group(1).strip(),
             "baglam_on": m1.group(1), "soz": m1.group(2), "baglam_son": m1.group(3).strip(),
             "hedef_soz": m4.group(1), "diger": int(m4.group(2)), "recla_is": m7.group(1), "siz_is": m7.group(2),
             "olcum": olcum, "randevu_yok": S[8].startswith("Henüz bir randevu"),
-            "denetim": int(dn.group(1)) if dn else None,
+            "denetim": ozet_denetimi(c, p)["gecti"],
             "sayilar": re.findall(r"\d+", "\n".join(S.values()) + "\n" + konu.group(1))}
+
+# ==== özet denetim bağı (şef kararı 24 Eyl (3), PR #55 onarım 5) ====
+# "Bu özet … özet kontrolünden N kez geçti" cümlesi yalnız denetim kaydı özetin GÜNCEL sha256'sına işaret ediyorsa basılır. Kayıt depoda
+# (test/kilit/supervise-ozet-denetim.txt), satırlarını yalnız --ozet-denetle yazar: kurulum robotunun denetçisi (Robotlar/kurulum/skills/
+# geo/denetle.py ozet, salt okur) özetin o anki baytlarıyla koşar; satır denetlenen baytın sha256'sını, hükmü ve denetçi betiklerinin
+# özetini taşır. N = güncel sha256'ya bağlı GEÇTİ satırı. Özet denetimden sonra değiştiyse (bağlı satır yok) DUR; kayıt yoksa DUR; güncel
+# sha'nın son satırı KALDI ise DUR. Girdi kilidinin bilinçli güncellemesi (--girdi-yaz) bu bağı YENİLEMEZ: yeni özet yeniden denetlenir.
+OZET_DENETIM_ACIKLAMA = [
+    "# SUPERVISE TELEFON ÖZETİ · DENETİM KAYDI: özetin denetçiden geçtiği baytların sha256'sı. ELLE YAZILMAZ.",
+    "# Üret: python3 tools/kur/kur_musteri.py supervise --ozet-denetle   (Robotlar/kurulum/skills/geo/denetle.py ozet <özet> --kayit <koşu dizini>, salt okur)",
+    "# Satır: <an>  <özetin sha256'sı>  <GEÇTİ|KALDI>  <denetçi betiklerinin sha256'sı (ilk 12)>  <denetçinin son satırı>",
+    "# Sayfa \"özet kontrolünden N kez geçti\" der: N = özetin GÜNCEL sha256'sına bağlı GEÇTİ satırı. Bağlı satır yoksa basım DURUR (şef kararı 24 Eyl (3)).",
+]
+
+def ozet_denetim_satirlari(metin):
+    out = []
+    for l_ in metin.split("\n"):
+        if not l_ or l_.startswith("#"):
+            continue
+        p_ = l_.split("  ")
+        if len(p_) < 5 or not re.fullmatch(r"[0-9a-f]{64}", p_[1]) or p_[2] not in ("GEÇTİ", "KALDI"):
+            raise OlcumDurdu("özet denetim kaydında tanınmayan satır (elle düzenlenmiş?): %r. Sayfa BASILMADI." % l_[:120])
+        out.append({"an": p_[0], "sha": p_[1], "hukum": p_[2], "denetci": p_[3], "son": "  ".join(p_[4:])})
+    return out
+
+def ozet_denetimi(c, p):
+    """{"sha", "gecti", "satir"}: özetin güncel sha256'sına bağlı GEÇTİ satırı sayısı. Bağ yoksa OlcumDurdu (kural yukarıda)."""
+    kp = c.get("ozet_denetim")
+    if not kp:
+        raise OlcumDurdu("özet denetim kaydı tanımsız (MUSTERI 'ozet_denetim' yok); 'kontrolden geçti' sözü bağlanamaz. Sayfa BASILMADI.")
+    kp = pathlib.Path(kp)
+    sha = hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+    sat = ozet_denetim_satirlari(kp.read_text(encoding="utf-8")) if kp.is_file() else []
+    if [l_ for l_ in (kp.read_text(encoding="utf-8").split("\n") if kp.is_file() else []) if l_.startswith("#")] != OZET_DENETIM_ACIKLAMA:
+        raise OlcumDurdu("özet denetim kaydının başlığı koddakiyle aynı değil (elle düzenlenmiş ya da yok: %s). Sayfa BASILMADI." % kp.name)
+    bagli = [s_ for s_ in sat if s_["sha"] == sha]
+    if _KILITSIZ and _KILITSIZ.get("girdi"):
+        # Envanter kurulumu ve ölçümü (kilitsiz, hiçbir şey yazmaz): kayıt okunur (envantere girer) ama bağ hükmü verilmez; bilinçli
+        # güncellemede --girdi-yaz ile --ozet-denetle hangi sırayla koşarsa koşsun. Basım yolu bu dalı hiç görmez.
+        return {"sha": sha, "gecti": sum(1 for s_ in bagli if s_["hukum"] == "GEÇTİ"), "satir": bagli}
+    if not sat:
+        raise OlcumDurdu("özet denetim kaydında satır yok; özet denetlenmeden 'kontrolden geçti' basılmaz (--ozet-denetle). Sayfa BASILMADI.")
+    if not bagli:
+        raise OlcumDurdu("telefon özeti denetimden sonra değişti: denetim kaydının son satırı sha %s, özet şimdi %s; 'özet kontrolünden geçti' "
+                         "sözü bu metne bağlı değil (şef kararı 24 Eyl (3)). Önce --ozet-denetle. Sayfa BASILMADI." % (sat[-1]["sha"][:12], sha[:12]))
+    if bagli[-1]["hukum"] != "GEÇTİ":
+        raise OlcumDurdu("telefon özetinin son denetimi KALDI (%s): %s. Sayfa BASILMADI." % (bagli[-1]["an"], bagli[-1]["son"][:120]))
+    return {"sha": sha, "gecti": sum(1 for s_ in bagli if s_["hukum"] == "GEÇTİ"), "satir": bagli}
 
 # ——— ders kimlikleri: ad + profesörün kendi sözü ————————————————————————————————————————
 # Baloncuk "profesörün kendi talimatı"dır (12-MAGICIAN §5): söz ya dersin kartında ya dersin altyazısında BİREBİR geçer.
@@ -1996,6 +2107,7 @@ def og_taze(og):
     supervise/og.png · recla/og.png bayt aynı (çıktı kilidi bu yüzden görseli de bayt karşılaştırır)."""
     krom = krom_yolu()
     with tempfile.TemporaryDirectory() as td:
+        _KENDI_GECICI.add(os.path.realpath(td))                         # üreticinin kendi yazdığı kart: girdi değil (envanter)
         h, p = pathlib.Path(td) / "kart.html", pathlib.Path(td) / "kart.png"
         h.write_text(og["kart"], encoding="utf-8")
         r = subprocess.run([krom, "--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
@@ -2005,11 +2117,12 @@ def og_taze(og):
             raise KapiKaldi("önizleme görseli basılamadı (çıkış %s): %s. Sayfa BASILMADI." % (r.returncode, (r.stderr or "")[-200:]))
         return png_metin_ekle(p.read_bytes(), OG_ANAHTAR, og["sha"])
 
-def og_bas(slug, og):
+def og_bas(slug, og, veri=None):
     """Görseli taze basar; diskteki görsel taze basımla bayt aynıysa dokunmaz (git farkı 0), değilse yazar. Onarım 4'ten önce yalnız özet
-    (tEXt) tutmazsa basıyordu: özeti tutan ama pikselleri elle değişmiş görsel kalıyordu; çıktı kilidi onu kırmızı sayar, basım düzeltir."""
+    (tEXt) tutmazsa basıyordu: özeti tutan ama pikselleri elle değişmiş görsel kalıyordu; çıktı kilidi onu kırmızı sayar, basım düzeltir.
+    veri: yaz()'ın önceden bastığı görsel baytları (onarım 5: okuma izi yazmadan önce denetlenir)."""
     yol = HEDEF / slug / OG_DOSYA
-    veri = og_taze(og)
+    veri = og_taze(og) if veri is None else veri
     if yol.is_file() and yol.read_bytes() == veri:
         png_kapisi(yol, og["sha"])
         return yol, False
@@ -2094,6 +2207,7 @@ def dokunma_kapisi(sayfalar, genislikler=DOKUN_GENISLIK):
     krom = krom_yolu()
     is_ = [(a, g) for a in sayfalar for g in genislikler]
     with tempfile.TemporaryDirectory() as td, concurrent.futures.ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 2)) as ha:
+        _KENDI_GECICI.add(os.path.realpath(td))                         # üreticinin kendi yazdığı ölçüm sayfaları: girdi değil (envanter)
         son = dict(zip(is_, ha.map(lambda x: dokunma_olcumu(krom, sayfalar[x[0]], x[1], td, x[0]), is_)))
     h, oz = [], {"olcum": len(is_), "hedef": 0, "cip": 0, "alt": 0, "golge": 0, "acilan": [], "en_kucuk_cip": None, "alt_liste": []}
     for (a, g), d in sorted(son.items(), key=lambda x: (x[0][1], x[0][0])):
@@ -2140,6 +2254,11 @@ def topla(slug):
     if slug not in MUSTERI:
         raise OlcumDurdu("bilinmeyen müşteri: %s (MUSTERI sözlüğüne kayıt eklenmeli)" % slug)
     c = MUSTERI[slug]
+    # Onarım 5 (şef kararı 24 Eyl): GİRDİ KİLİDİ önce. Envanterdeki her girdi kilidiyle tutmazsa hiçbir kayıt okunmadan DUR.
+    gk = girdi_kilidi_hatalari(slug)
+    if gk:
+        raise OlcumDurdu("GİRDİ KİLİDİ KIRMIZI (test/kilit/%s): %s. Kayıt bilinçli değiştiyse --girdi-yaz=\"<gerekçe>\" --onceki=<eski kopyalar> "
+                         "(fark AYNI PR'a ve gövdeye). Sayfa BASILMADI." % (pathlib.Path(c["girdi_kilit"]).name, " · ".join(gk[:8])))
     v = {"c": c, "elle": teshis_elle(c), "skill": teshis_skill(c), "motor": motor_durumu(c),
          "teklif": teklif_oku(c), "tel": telefon(c), "ozet": telefon_ozeti(c), "olgu": olgular(c)}
     ozet_kayit_kapisi(v)
@@ -2184,7 +2303,7 @@ def topla(slug):
     # (girdi.json _kaynak). Sayfa bunu adıyla ve ölçerek söyler: liste kaçıncı sıraya kadar iniyor, ilk teşhisin
     # ana sayfası denenen rakipleri bu listenin alt kümesi mi. Değilse cümle yanlış olur → DUR.
     v.update(rakip_kapisi(rakip, v["elle"]["okunan"], v["elle"]["rakip_ana"]))
-    v["simdi"] = datetime.datetime.now()
+    v["simdi"] = basim_ani(v)                                           # şef kararı (4), onarım 5: deterministik basım anı
     v["claude_olcum"] = 1 + (1 if v["skill"]["sonuc"].get("claude") else 0)     # elle koşu + skill koşusu
     # Claude'a verilen yönerge iki ölçümde aynı olmalı; ayrışırsa tek cümleyle anlatılamaz → DUR (okuyucu güncellenir).
     if v["elle"]["firma_istendi"] != v["skill"]["firma_istendi"]:
@@ -2519,6 +2638,22 @@ def kayit_anlari(v):
         if m.get("durum") == "suruyor":
             a.append(m["son"])
     return [x.replace(tzinfo=None) for x in a]
+
+def basim_ani(v):
+    """Şef kararı 24 Eyl (4), onarım 5: basım anı DETERMİNİSTİK. Tam saniye (sayfanın <time data-basim> değeri saniyeye kadar yazar) ve
+    kaynakların en geç anından önce olamaz: şimdi saniyeye kırpılır; en geç kaynak bundan sonraysa en geç kaynak bir sonraki tam saniyeye
+    yuvarlanır. Neden: eski kural "şimdi"yi mikro saniyesiyle kullanıyordu, çıktı kilidi aynı sayfayı saniyeye kırpılmış anla yeniden
+    basıyordu; kayıt basımdan saniyeler önce yazılınca (aynı saniye) kaydın anı iki basımda "şimdi"nin iki ayrı yanına düşüyor, çalışan
+    robotlar sırası ve mektup izi yer değiştiriyor, kilit sahte KIRMIZI veriyordu (sınayıcı @828f895: 4 koşunun 3'ü). Yeni kuralda donmuş
+    saatle yeniden basım anı aynen verir (an ≥ en geç kaynak, tam saniye), iki basım bayt aynıdır. Sıralanan her an bu tabana girer."""
+    simdi = datetime.datetime.now().replace(microsecond=0)
+    anlar = list(kayit_anlari(v))
+    if v["c"].get("tur") != "kendi":
+        anlar += [a_.replace(tzinfo=None) for _, a_ in mektup_kaynaklari(v)]
+    en_gec = max(anlar)
+    if simdi < en_gec:
+        simdi = en_gec.replace(microsecond=0) + datetime.timedelta(seconds=1 if en_gec.microsecond else 0)
+    return simdi
 
 def mektup_kaynaklari(v):
     """Mektubun (e-posta) satırlarının dayandığı kayıtlar: izdeki "kullanan: N. satır" satırlarının adı ve anı. Basım anı ve
@@ -5431,6 +5566,7 @@ def kart_kapisi(kart, N, v, eposta_doc):
 def uret(slug, maliyet=False):
     if MUSTERI.get(slug, {}).get("tur") == "kendi":
         return uret_kendi(slug, maliyet)
+    i0 = len(_OKUMA)                                                    # onarım 5: bu basımın okuma izi buradan başlar
     v = topla(slug)
     N = Sayilar()
     S = Sayfa(slug, v["c"], N)
@@ -5465,6 +5601,11 @@ def uret(slug, maliyet=False):
                       JS_KOPYALA if a == "e-posta" else "",
                       og={"title": og_metin[a][0], "desc": og_metin[a][1], "image": v["og"]["url"], "alt": og_alt})
         sayfalar[a] = doc
+    # Onarım 5 (şef kararı 24 Eyl): üretici okuduğu yolların kümesini envanterle karşılaştırır; envanter dışı okuma = DUR.
+    h = okuma_denetimi(slug, _OKUMA[:_OKUMA_ICE] + _OKUMA[i0:], "uret")
+    if h:
+        raise OlcumDurdu("ENVANTER DIŞI OKUMA (uret): %s. Yeni girdi bilinçliyse --girdi-yaz=\"<gerekçe>\" (envanter + kilit AYNI PR'da). "
+                         "Sayfa BASILMADI." % " · ".join(h[:6]))
     return sayfalar, N, v, ad_
 
 def iz_kapisi(sayfalar):
@@ -5484,7 +5625,13 @@ def iz_kapisi(sayfalar):
         raise KapiKaldi("iz hükmü: mektup ile çalışan robotlar aynı kayda farklı hüküm veriyor: %s. Sayfa BASILMADI." % ayri)
     return len(ortak)
 
+def _slug_of(c):
+    """v["c"] hangi müşterinin kaydı (kimlikle; --sina'nın kopyasında adla)."""
+    return (next((k_ for k_, x_ in MUSTERI.items() if x_ is c), None)
+            or next((k_ for k_, x_ in MUSTERI.items() if x_.get("ad") == c.get("ad")), None))
+
 def kapi_hepsi(sayfalar, N, v, ad_, dokunma=True):
+    i0 = len(_OKUMA)
     for a, doc in sayfalar.items():
         kapilar(doc, a, N, v, ad_)
     if "e-posta" in sayfalar:
@@ -5494,6 +5641,9 @@ def kapi_hepsi(sayfalar, N, v, ad_, dokunma=True):
         kart_kapisi(v["og"]["kart"], N, v, sayfalar["index"])
     if dokunma:                                                         # çıktı kilidi False geçer: bayt eşitliği yerleşimi zaten sabitler
         v["dokunma"] = dokunma_kapisi(sayfalar)                         # 21. tur · HEDEF 2: gerçek tarayıcıda, sonda (en pahalı kapı)
+    h = okuma_denetimi(_slug_of(v["c"]), _OKUMA[i0:], "kapi")
+    if h:
+        raise KapiKaldi("ENVANTER DIŞI OKUMA (kapı): %s. Sayfa BASILMADI." % " · ".join(h[:6]))
 
 def sitemapte_yol(slug, xml):
     """sitemap.xml'de bu sayfaların yolu (/<slug> ya da /<slug>/…) var mı. 16. tur basımında yakalandı: eski kapı "/supervise"
@@ -5511,6 +5661,10 @@ SITEMAP_KULLIYAT = ([
 ])
 
 def yaz(slug, sayfalar, og):
+    # Onarım 5: kilitsiz kip (--sina iç katman sınamaları, envanter ölçümü) hiçbir zaman yazmaz.
+    if _KILITSIZ:
+        raise KapiKaldi("kilitsiz kipte sayfa yazılmaz (%s). Sayfa BASILMADI." % _KILITSIZ["neden"])
+    i0 = len(_OKUMA)
     # Bağlantı kapıları YAZMADAN önce (16. tur: eski sıra sayfaları yazıp sonra duruyordu; kalan kapı = hiçbir dosya yazılmaz)
     # sitemap ve diğer sayfalar: bu sayfalara bağlantı OLMAMALI (yalnız e-postayla paylaşılır)
     sm = HEDEF / "sitemap.xml"
@@ -5520,9 +5674,15 @@ def yaz(slug, sayfalar, og):
         if baglanti_veriyor(slug, h.read_text(encoding="utf-8", errors="ignore")):
             raise KapiKaldi("%s bu sayfalara bağlantı veriyor; bağlantı verilmez" % h.name)
     hedef = HEDEF / slug
+    # Önce görsel: basılamazsa sayfalar da yazılmaz (sayfa, var olmayan bir kartı göstermez). Onarım 5: görsel önce bellekte basılır ve
+    # diskteki görselle karşılaştırılır; yazım evresinin okuma izi envanterle YAZMADAN önce denetlenir.
+    og_veri = og_taze(og)
+    og_ayni = (hedef / OG_DOSYA).is_file() and (hedef / OG_DOSYA).read_bytes() == og_veri
+    h = okuma_denetimi(slug, _OKUMA[i0:], "yaz")
+    if h:
+        raise KapiKaldi("ENVANTER DIŞI OKUMA (yaz): %s. Hiçbir dosya yazılmadı. Sayfa BASILMADI." % " · ".join(h[:6]))
     hedef.mkdir(parents=True, exist_ok=True)
-    # Önce görsel: basılamazsa sayfalar da yazılmaz (sayfa, var olmayan bir kartı göstermez)
-    og_yol, og_yeni = og_bas(slug, og)
+    og_yol, og_yeni = og_bas(slug, og, og_veri)
     out = [(str(og_yol.relative_to(HEDEF)) + (" · yeniden basıldı" if og_yeni else " · kart aynı, dokunulmadı"), og_yol.stat().st_size)]
     for a, doc in sayfalar.items():
         p = hedef / ("%s.html" % a)
@@ -5574,7 +5734,10 @@ def _fark_yeri(disk, taze):
     return "ilk fark bayt %d · disk %r · taze %r" % (n, disk[bas:n + 80].decode("utf-8", "replace"), taze[bas:n + 80].decode("utf-8", "replace"))
 
 def taze_basim(slug, an):
-    """Dondurulmuş saatle taze basım: sayfalar, görsel baytları, kapı sonucu (dokunma hariç), en geç kaynak anı. Hiçbir şey yazmaz."""
+    """Dondurulmuş saatle taze basım: sayfalar, görsel baytları, kapı sonucu (dokunma hariç), en geç kaynak anı. Hiçbir şey yazmaz.
+    Onarım 5: girdi kilidi ve okuma denetimi açık (uret içinde); kilitsiz kipte kurulmaz."""
+    if _KILITSIZ:
+        raise KapiKaldi("kilitsiz kipte taze basım kurulmaz (%s)" % _KILITSIZ["neden"])
     with donuk_saat(an):
         sayfalar, N, v, ad_ = uret(slug)
         og = og_taze(v["og"])
@@ -5589,6 +5752,8 @@ def taze_basim(slug, an):
 def cikti_kilidi_hatalari(slug, klasor=None, onbellek=None):
     """ÇIKTI KİLİDİ (yukarıda). (hatalar, özet); boş hata = depodaki sayfalar üreticinin taze basımıyla bayt aynı. onbellek (dict):
     aynı basım anının taze basımı bir kez kurulur (--sina kırmızıları için)."""
+    if _KILITSIZ:
+        return ["kilitsiz kipte çıktı kilidi ölçülmez (%s)" % _KILITSIZ["neden"]], {}
     klasor = pathlib.Path(klasor) if klasor else HEDEF / slug
     if not klasor.is_dir():
         return ["%s yok" % klasor], {}
@@ -5654,6 +5819,28 @@ def kilit_denetimi(slug):
             print("GİRDİ KİLİDİ YEŞİL: %s · %d bölüm (%d kilitli · kilit dışı: %s) · %s" % (
                 TEKLIF_KILIT_DOSYA_ADI, len(bol), sum(1 for x in bol if x[1]), " · ".join(b_ for b_, k_, *_ in bol if not k_),
                 pathlib.Path(c["teklif_kilit"]).relative_to(DEPO)))
+    if c.get("girdi_kilit"):                                            # onarım 5: GİRDİ ENVANTERİ · R1 · özet denetim bağı
+        gh = girdi_kilidi_hatalari(slug)
+        if gh:
+            kirmizi.append("GİRDİ ENVANTERİ KIRMIZI: " + " · ".join(gh))
+        else:
+            gir_, _ = _envanter(slug)
+            say_ = collections.Counter(k_ for k_, _, _ in gir_)
+            print("GİRDİ ENVANTERİ YEŞİL: %s · %d yol (%s) · her girdi kilidiyle tutuyor; envanter dışı okuma basımda DURUR"
+                  % (belirtec(c["girdi_kilit"]).split("/", 1)[1], len(gir_), " · ".join("%s %d" % (k_, say_[k_]) for k_ in GIRDI_KIP if say_[k_])))
+        rh = kilit_farki_hatalari(c)
+        if rh:
+            kirmizi.append("R1 KIRMIZI: " + " · ".join(rh))
+        else:
+            print("R1 YEŞİL: teklif ve girdi kilidinin ilk kilitten sonraki her güncellemesinin metin farkı %s'de"
+                  % belirtec(c["kilit_farki"]).split("/", 1)[1])
+        try:
+            od = ozet_denetimi(c, pathlib.Path(c["skill"]) / "musteri-ozet-telefon.md")
+            print("ÖZET DENETİMİ YEŞİL: telefon özeti sha256 %s · bu baytlara bağlı GEÇTİ %d (%s) · sayfa 'özet kontrolünden %d kez geçti' der"
+                  % (od["sha"][:12], od["gecti"], " · ".join(x_["an"] for x_ in od["satir"]), od["gecti"]))
+        except OlcumDurdu as e:
+            kirmizi.append("ÖZET DENETİMİ KIRMIZI: %s" % e)
+    i0 = len(_OKUMA)
     h, oz = cikti_kilidi_hatalari(slug)
     if h:
         kirmizi.append("ÇIKTI KİLİDİ KIRMIZI (%s): " % slug + " · ".join(h)
@@ -5661,8 +5848,422 @@ def kilit_denetimi(slug):
     else:
         print("ÇIKTI KİLİDİ YEŞİL: %s · %d dosya taze basımla bayt aynı · basım anı %s (dondurulmuş) · kapılar geçti (dokunma hariç)"
               % (slug, oz["ayni"], oz["an"]))
+        if c.get("girdi_kilit"):
+            parca = _OKUMA[:_OKUMA_ICE] + _OKUMA[i0:]
+            bayat = envanter_bayat(slug, parca)
+            if bayat:
+                kirmizi.append("GİRDİ ENVANTERİ BAYAT: envanterde olup taze basımda okunmayan %d yol: %s → --girdi-yaz" % (len(bayat), " · ".join(bayat[:6])))
+            else:
+                gir_, _ = _envanter(slug)
+                sabit_ = {(k_, t_) for k_, _, t_ in sabit_girdiler(slug)}
+                print("GİRDİ ENVANTERİ TAM: envanterin %d satırının hepsi taze basımda okundu (içe aktarma dahil; sabit satır %d: yazım kapısı ve "
+                      "başsız tarayıcı yalnız yazımda, kod ve kilidin kendisi koddan) · envanter dışı okuma 0"
+                      % (sum(1 for k_, _, t_ in gir_ if (k_, t_) not in sabit_), len(sabit_)))
     if kirmizi:
         raise KapiKaldi("\n".join(kirmizi))
+
+# ==== GİRDİ ENVANTERİ · şef kararı 24 Eyl, PR #55 onarım 5 =====================================================================
+# Neden: bağımsız sınayıcı KALDI @828f895 (Robotlar/site/kayit/20260924-fiyat-supervise-5tur-sinayici/ oz.py · uc_eski.py): telefon özeti
+# kaydının 1. satırına ya da Konu satırına yazılan ters cümle ("Pilotun karşılığı yoktur." · "Pilot sonunda iki çalışma seçeneği
+# sunulur") e-posta sayfasına basılıyordu; bütün kapılar, çıktı kilidi (taze basım aynı girdiyle aynı) ve teklif kilidi YEŞİL. Girdi kilidi
+# yalnız teklifi tutuyordu, üreticinin okuduğu öbür dosyalar tek tek kovalanıyordu. Şef kararı: bir daha yol yol kovalamak yok, ENVANTER.
+#   (1) Envanter = üreticinin supervise basımında okuduğu her dosya ve listelediği her klasör: test/kilit/supervise-girdi.sha256. Koddan
+#       değil ÖLÇÜMDEN kurulur: --girdi-yaz basımı okuma izi açıkken koşturur (_OKUMA, sys.addaudithook). Her satırın ne okuduğu ve sayfa
+#       METNİNE ulaşıp ulaşmadığı işaret cümlesiyle ölçülür: test/kilit/supervise-girdi-envanter.md (tools/kur/envanter_olc.py).
+#   (2) Metne ulaşan her girdi iki yoldan biriyle bağlı. (a) KANONİK ÖZET KİLİDİ: kayıtlar, kartlar, ham ders dosyaları, izin kaydı
+#       (sha256, ham bayt; anı sayfaya ulaşan dosyada mtime da, "an") · teklif (bölüm kilidi test/kilit/supervise-teklif.sha256; kilit dışı
+#       §6 · §7 basıma ulaşmaz, ölçüldü). Tarihsel kayıt zaten değişmez: kilit doğal. (b) İÇERİK BEYAZ LİSTESİ: OLGULAR.md yaşayan belge,
+#       okunan üç alanı yalnız IZINLI_OLGU değerlerini alır. Depodaki girdiler (kimlikler3.js · musteri_notr_ad.json · kur_ortak.py ·
+#       ortak.css · hareket.js · kilit ve denetim kayıtları) PR farkında görünür (R2, "depo").
+#   (3) Envanter dışı okuma ya da listeleme = basım DURUR (uret · kapi_hepsi · yaz evrelerinin sonunda, hiçbir dosya yazılmadan); kilit
+#       tutmazsa topla() hiçbir kaydı okumadan DURUR. Envanterde olup okunmayan yol (bayat envanter) --kilit'te KIRMIZI.
+#   (4) Bilinçli değişiklik yalnız --girdi-yaz="<gerekçe>" ile; kilit içeriği değişen her dosyanın eski hâli --onceki=<kök> ile verilir,
+#       metin farkı test/kilit/supervise-kilit-farki.md'ye (PR farkında görünür) yazılır ve gövdeye girer (R1). --kilit farksız güncellemeyi
+#       KIRMIZI sayar (kilit_farki_hatalari). Özet denetim bağı (ozet_denetimi) kilit güncellemesiyle yenilenmez.
+# Çalışma zamanı sayılıp envantere girmeyen yalnız: Python'un kendi dosyaları (sys.prefix · stdlib), içe aktarma listelemesi (sys.path
+# klasörleri, __pycache__), /dev ve üreticinin kendi yazıp okuduğu geçici klasörler (_KENDI_GECICI: önizleme kartı, dokunma ölçümü).
+# Kilitsiz kip (kilitsiz()) yalnız --sina iç katman sınamaları ve envanter ölçümü içindir: sayfa YAZMAZ, çıktı kilidi ölçmez.
+GIRDI_KIP = ("sha256", "an", "teklif", "beyaz", "depo", "liste", "kapi", "arac")
+GIRDI_KILIT_ACIKLAMA = [
+    "# SUPERVISE · GİRDİ ENVANTERİ + GİRDİ KİLİDİ: üreticinin supervise basımında okuduğu her dosya ve listelediği her klasör. ELLE YAZILMAZ.",
+    "# Üret: python3 tools/kur/kur_musteri.py supervise --girdi-yaz=\"<gerekçe>\" [--onceki=<eski kopyaların kökü>]    Denetle: python3 tools/kur/kur_musteri.py supervise --kilit",
+    "# Ölçüm tablosu (yol · ne okunuyor · sayfa metnine ulaşıyor mu, işaret cümlesiyle): test/kilit/supervise-girdi-envanter.md (tools/kur/envanter_olc.py)",
+    "# Kökler: KOK = RECLA_OLCUM_KOK (~/Documents/$) · DEPO = depo kökü · HEDEF = RECLA_HEDEF (varsayılan DEPO) · EV = ev dizini. Desende * klasör aşmaz, ** aşar.",
+    "# Kip: sha256 = ham bayt özeti, (a) kanonik özet kilidi · an = mtime ns, dosyanın anı sayfaya saat olarak ulaşır (a) · teklif = bölüm kilidi (a) · beyaz = IZINLI_OLGU (b) · depo = depoda, PR farkında görünür (R2) · liste = klasör listelemesi · kapi = yazım kapısının okuduğu depo dosyası · arac = başsız tarayıcının yeri",
+    "# Envanter dışı okuma ya da listeleme = basım DURUR; kilit tutmazsa basım DURUR; envanterde olup okunmayan yol = --kilit KIRMIZI (bayat envanter).",
+]
+
+_KILITSIZ = None
+_KENDI_GECICI = set()
+
+@contextlib.contextmanager
+def kilitsiz(neden, girdi=True, teklif=False):
+    """Girdi kilidi ve okuma denetimi (girdi=True), teklif bölüm kilidi (teklif=True) bu blokta atlanır. Yalnız --sina iç katman sınamaları
+    ve envanter ölçümü (tools/kur/envanter_olc.py) içindir: blokta yaz() hiçbir dosya yazmaz, çıktı kilidi ölçmez. CLI basımı hiç açmaz."""
+    global _KILITSIZ
+    once = _KILITSIZ
+    _KILITSIZ = {"neden": neden, "girdi": girdi, "teklif": teklif}
+    try:
+        yield
+    finally:
+        _KILITSIZ = once
+
+def _kokler():
+    """Belirteç kökleri, eşleşme sırasıyla: depo KOK'un içinde olabilir ($/Recla), bu yüzden önce DEPO."""
+    return [("DEPO", os.path.realpath(DEPO)), ("HEDEF", os.path.realpath(HEDEF)), ("KOK", os.path.realpath(KOK)),
+            ("EV", os.path.realpath(pathlib.Path.home()))]
+
+def belirtec(yol):
+    """Gerçek yol → 'KOK/…' · 'DEPO/…' · 'HEDEF/…' · 'EV/…'; hiçbir kökte değilse None."""
+    rp = os.path.realpath(yol)
+    for ad_, k_ in _kokler():
+        if rp == k_:
+            return ad_
+        if rp.startswith(k_ + os.sep):
+            return ad_ + "/" + rp[len(k_) + 1:]
+    return None
+
+def belirtec_coz(tok):
+    ad_, _, rel_ = tok.partition("/")
+    k_ = dict(_kokler())[ad_]
+    return pathlib.Path(k_) / rel_ if rel_ else pathlib.Path(k_)
+
+def _desen(tok):
+    """Desenli belirteç ('HEDEF/*.html', 'EV/…/ms-playwright**') → düzenli ifade; * klasör aşmaz, ** aşar."""
+    bas_ = tok.split("*", 1)[0]
+    ad_, _, rel_ = bas_.partition("/")
+    on_ = os.path.join(dict(_kokler())[ad_], rel_)
+    return re.compile(re.escape(on_) + "".join(".*" if x == "**" else "[^/]*" if x == "*" else re.escape(x)
+                                               for x in re.findall(r"\*\*|\*|[^*]+", tok[len(bas_):])) + r"\Z")
+
+_CALISMA = []
+def calisma_zamani(tur, rp):
+    """Envantere girmeyen çalışma zamanı okuması: Python'un kendi dosyaları, içe aktarma listelemesi, /dev, üreticinin kendi geçici klasörü."""
+    if not _CALISMA:
+        _CALISMA.extend(sorted({os.path.realpath(x) for x in (sys.prefix, sys.base_prefix, sys.exec_prefix, os.path.dirname(os.__file__),
+                                                               getattr(sys, "pycache_prefix", None)) if x}))
+    if rp.startswith("/dev/") or (tur == "oku" and rp.endswith(".pyc")):              # derlenmiş Python (içe aktarma önbelleği)
+        return True
+    if any(rp == k_ or rp.startswith(k_ + os.sep) for k_ in _CALISMA):
+        return True
+    if any(rp == g_ or rp.startswith(g_ + os.sep) for g_ in _KENDI_GECICI):
+        return True
+    if tur == "liste" and (os.path.basename(rp) == "__pycache__" or rp in {os.path.realpath(x or os.getcwd()) for x in sys.path}):
+        return True
+    return False
+
+def girdi_kilit_basligi():
+    return list(GIRDI_KILIT_ACIKLAMA)
+
+def girdi_kilit_metni(gir, gerekceler):
+    return "\n".join(girdi_kilit_basligi() + list(gerekceler) + ["%s  %s  %s" % x for x in gir]) + "\n"
+
+def girdi_kilidi_ayristir(metin):
+    """(başlık satırları, gerekçe satırları, [(kip, değer, belirteç)], biçim sorunları)."""
+    bas, ger, gir, h = [], [], [], []
+    for l_ in metin.split("\n"):
+        if not l_:
+            continue
+        if l_.startswith("# gerekçe: "):
+            ger.append(l_)
+        elif l_.startswith("#"):
+            bas.append(l_)
+        else:
+            p_ = l_.split("  ", 2)
+            if len(p_) != 3 or p_[0] not in GIRDI_KIP:
+                h.append("tanınmayan satır: %r" % l_[:100])
+                continue
+            gir.append(tuple(p_))
+    return bas, ger, gir, h
+
+def _girdi_sirasi(x):
+    return (GIRDI_KIP.index(x[0]), x[2])
+
+def sabit_girdiler(slug):
+    """Ölçümle değil kodla bilinen yollar (tools/kur/envanter_olc.py bunları da gerçek yazımda ölçer): yazım kapısının okuduğu depo dosyaları,
+    başsız tarayıcının yeri, girdi kilidinin kendisi (kilitsiz kurulumda okunmaz)."""
+    c = MUSTERI[slug]
+    # Üreticinin kendi kodu (R2): içe aktarılan modülün kaynağı yalnız derlenmiş önbelleği yokken okunur (ölçüldü: yeni bir depo yolunda ilk
+    # içe aktarmada ipucu.py okundu, sonrakinde okunmadı); bu yüzden ölçümden değil koddan girer ve bayat denetimine girmez.
+    return [("depo", "-", belirtec(c["girdi_kilit"])), ("depo", "-", belirtec(BASE / "kur_musteri.py")), ("depo", "-", belirtec(BASE / "ipucu.py")),
+            ("liste", "-", "HEDEF"), ("kapi", "-", "HEDEF/sitemap.xml"), ("kapi", "-", "HEDEF/*.html"), ("kapi", "-", "HEDEF/%s/%s" % (slug, OG_DOSYA)),
+            ("arac", "-", "EV/Library/Caches/ms-playwright**"), ("arac", "-", "EV/.cache/ms-playwright**")]
+
+def _envanter(slug):
+    """(girdiler, biçim sorunları) · kilit dosyası yoksa (None, [sorun])."""
+    c = MUSTERI.get(slug, {})
+    kp = pathlib.Path(c["girdi_kilit"])
+    if not kp.is_file():
+        return None, ["girdi kilidi dosyası yok (%s) → --girdi-yaz=\"<gerekçe>\"" % belirtec(kp)]
+    bas, ger, gir, h = girdi_kilidi_ayristir(kp.read_text(encoding="utf-8"))
+    return gir, h
+
+def envanterde(tur, rp, gir):
+    """Okuma (oku · liste · an) envanterin bir satırıyla eşleşiyor mu. Eşleşme gerçek yolla, desenli satırda desenle."""
+    kipler = {"oku": ("sha256", "teklif", "beyaz", "depo", "kapi", "arac"), "liste": ("liste", "arac"), "an": ("an",)}[tur]
+    for kip, _, tok in gir:
+        if kip not in kipler:
+            continue
+        if "*" in tok:
+            if _desen(tok).match(rp):
+                return True
+        elif os.path.realpath(belirtec_coz(tok)) == rp:
+            return True
+    return False
+
+def okuma_denetimi(slug, parca, evre):
+    """Şef kararı (2): okuma izindeki her yol envanterde mi. Sorun listesi (boş = geçti). Kilitsiz kipte ve envanteri olmayan kendi portalında
+    (recla: bu kararın kapsamı dışında) boş döner."""
+    c = MUSTERI.get(slug, {})
+    if _KILITSIZ and _KILITSIZ.get("girdi"):
+        return []
+    if not c.get("girdi_kilit"):
+        return [] if c.get("tur") == "kendi" else ["girdi envanteri tanımsız (MUSTERI 'girdi_kilit' yok)"]
+    gir, h = _envanter(slug)
+    if gir is None or h:
+        return h
+    out = []
+    for tur, p in parca:
+        if tur == "hata":
+            out.append("okuma izi kaydedilemedi (%s)" % p)
+            continue
+        rp = os.path.realpath(p)
+        if calisma_zamani(tur, rp) or envanterde(tur, rp, gir):
+            continue
+        s_ = "%s: %s" % ({"oku": "okundu", "liste": "listelendi", "an": "anı okundu"}[tur], belirtec(rp) or rp)
+        if s_ not in out:
+            out.append(s_)
+    return out
+
+def _sha(p):
+    return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+
+def _ns_metin(ns):
+    return datetime.datetime.fromtimestamp(int(ns) / 1e9).strftime("%Y-%m-%d %H:%M:%S.%f")
+
+def girdi_kilidi_hatalari(slug):
+    """Envanterin her satırı kilidiyle tutuyor mu (içerik, an, teklif bölüm kilidi, beyaz liste, varlık). Boş liste = tutuyor."""
+    c = MUSTERI.get(slug, {})
+    if _KILITSIZ and _KILITSIZ.get("girdi"):
+        return []
+    if not c.get("girdi_kilit"):
+        return [] if c.get("tur") == "kendi" else ["girdi envanteri tanımsız (MUSTERI 'girdi_kilit' yok)"]
+    kp = pathlib.Path(c["girdi_kilit"])
+    if not kp.is_file():
+        return ["girdi kilidi dosyası yok (%s) → --girdi-yaz=\"<gerekçe>\"" % belirtec(kp)]
+    metin = kp.read_text(encoding="utf-8")
+    bas, ger, gir, h = girdi_kilidi_ayristir(metin)
+    if bas != girdi_kilit_basligi():
+        h.append("kilit dosyasının başlığı koddakiyle aynı değil (elle düzenlenmiş ya da kod değişmiş)")
+    if not ger:
+        h.append("kilit dosyasında gerekçe satırı yok")
+    if not h and metin != girdi_kilit_metni(sorted(gir, key=_girdi_sirasi), ger):
+        h.append("kilit dosyası üreticinin biçiminde değil (elle düzenlenmiş: sıra ya da boşluk)")
+    for kip, deger, tok in gir:
+        if "*" in tok or kip in ("kapi", "arac"):
+            continue
+        try:
+            p = belirtec_coz(tok)
+        except KeyError:
+            h.append("bilinmeyen kök: %s" % tok)
+            continue
+        if kip == "sha256":
+            if not p.is_file():
+                h.append("girdi yok: %s" % tok)
+            elif _sha(p) != deger:
+                h.append("girdi değişti: %s (kilit %s, şimdi %s)" % (tok, deger[:12], _sha(p)[:12]))
+        elif kip == "an":
+            if not p.is_file():
+                h.append("girdi yok: %s" % tok)
+            elif str(p.stat().st_mtime_ns) != deger:
+                h.append("girdinin anı değişti: %s (kilit %s, şimdi %s)" % (tok, _ns_metin(deger), _ns_metin(p.stat().st_mtime_ns)))
+        elif kip == "teklif":
+            tk = DEPO / deger
+            kh = teklif_kilidi_hatalari(oku_metin(p), tk.read_text(encoding="utf-8") if tk.is_file() else None) if p.is_file() else ["teklif yok"]
+            if kh:
+                h.append("teklif girdi kilidinde değil (%s): %s" % (deger, " · ".join(kh)))
+        elif kip == "beyaz":
+            try:
+                olgular({"olgular": p})
+            except OlcumDurdu as e:
+                h.append("beyaz liste (%s): %s" % (tok, str(e)[:220]))
+        elif kip == "depo":
+            if not p.is_file():
+                h.append("depo girdisi yok: %s" % tok)
+        elif kip == "liste":
+            if not p.is_dir():
+                h.append("listelenen klasör yok: %s" % tok)
+    return h
+
+def girdi_envanteri_kur(slug):
+    """--girdi-yaz: basımı (uret + kapi_hepsi, dokunma hariç; dokunma yalnız başsız tarayıcı ve kendi geçici klasörünü okur, sabit_girdiler)
+    okuma izi açıkken kilitsiz koşturur ve okunan her yolu kipiyle döndürür. Hiçbir kökte olmayan ya da sınıflanamayan okuma = DUR."""
+    c = MUSTERI[slug]
+    i0 = len(_OKUMA)
+    with kilitsiz("envanter kuruluyor (--girdi-yaz)", girdi=True, teklif=False):
+        sy, N, v, ad_ = uret(slug)
+        kapi_hepsi(sy, N, v, ad_, dokunma=False)
+    parca = _OKUMA[:_OKUMA_ICE] + _OKUMA[i0:]
+    hata = [p for t, p in parca if t == "hata"]
+    if hata:
+        raise KapiKaldi("envanter kurulamadı: okuma izi kaydedilemedi: %s" % hata[:3])
+    teklif_p, olgu_p = os.path.realpath(c["teklif"]), os.path.realpath(c["olgular"])
+    gir = {}
+    for tur, p in parca:
+        rp = os.path.realpath(p)
+        if calisma_zamani(tur, rp):
+            continue
+        tok = belirtec(rp)
+        if tok is None:
+            raise KapiKaldi("envanter kurulamadı: okunan yol hiçbir kökte değil (KOK · DEPO · HEDEF · EV): %s" % rp)
+        kok_ = tok.split("/", 1)[0]
+        if tur == "liste":
+            gir[("liste", tok)] = "-"
+        elif tur == "an":
+            if kok_ != "KOK":
+                raise KapiKaldi("envanter kurulamadı: anı okunan dosya kayıt kökünde (KOK) değil: %s" % tok)
+            gir[("an", tok)] = str(os.stat(rp).st_mtime_ns)
+        elif kok_ == "KOK":
+            if rp == teklif_p:
+                gir[("teklif", tok)] = str(pathlib.Path(c["teklif_kilit"]).resolve().relative_to(DEPO.resolve()))
+            elif rp == olgu_p:
+                gir[("beyaz", tok)] = "IZINLI_OLGU"
+            else:
+                gir[("sha256", tok)] = _sha(rp)
+        elif kok_ in ("DEPO", "HEDEF"):
+            gir[("depo", tok)] = "-"
+        else:
+            raise KapiKaldi("envanter kurulamadı: sınıflanamayan okuma (%s): %s" % (tur, tok))
+    for kip, deger, tok in sabit_girdiler(slug):
+        gir.setdefault((kip, tok), deger)
+    return sorted(((k_, d_, t_) for (k_, t_), d_ in gir.items()), key=_girdi_sirasi)
+
+def _metin_farki(eski, yeni, ad_):
+    import difflib
+    e_ = eski.decode("utf-8", "replace").splitlines()
+    y_ = yeni.decode("utf-8", "replace").splitlines()
+    return list(difflib.unified_diff(e_, y_, fromfile="a/" + ad_, tofile="b/" + ad_, lineterm=""))
+
+def girdi_kilidi_yaz(slug, gerekce, onceki=None, an=None):
+    """Bilinçli envanter/kilit güncellemesi: (yeni kilit metni, değişen satırlar, R1 fark bölümü ya da None). Gerekçesiz yazmaz. Kilidi
+    değişen her sha256 girdisinin eski hâli --onceki=<kök> altında aynı göreli yolla (KOK/ sonrası) verilmeli ve sha'sı eski kilitle
+    tutmalı; fark bölümü o eski hâlle bugünkü arasındaki birleşik farktır (R1). Yeni girdi boş metinden farkla yazılır."""
+    g_ = " ".join(str(gerekce or "").split())
+    if len(g_) < 20 or not re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]{3}", g_):
+        raise KapiKaldi("girdi kilidi yazılmadı: gerekçe yok ya da çok kısa (en az 20 karakter: hangi girdi neden değişti)")
+    c = MUSTERI[slug]
+    kp = pathlib.Path(c["girdi_kilit"])
+    eski = kp.read_text(encoding="utf-8") if kp.is_file() else None
+    yeni_gir = girdi_envanteri_kur(slug)
+    _, eski_ger, eski_gir, _ = girdi_kilidi_ayristir(eski) if eski else ([], [], [], [])
+    if eski and sorted(eski_gir, key=_girdi_sirasi) == yeni_gir and not girdi_kilidi_hatalari(slug):
+        return eski, [], None
+    E = {(k_, t_): d_ for k_, d_, t_ in eski_gir}
+    Y = {(k_, t_): d_ for k_, d_, t_ in yeni_gir}
+    degisen = (["+ %s %s" % (k_, t_) for (k_, t_) in Y if (k_, t_) not in E]
+               + ["− %s %s" % (k_, t_) for (k_, t_) in E if (k_, t_) not in Y]
+               + ["~ %s %s" % (k_, t_) for (k_, t_) in Y if (k_, t_) in E and E[(k_, t_)] != Y[(k_, t_)]])
+    if eski and not degisen:
+        degisen = ["~ başlık ya da biçim (kod değişti)"]
+    fark = []
+    if eski:
+        for (k_, t_), d_ in Y.items():
+            if k_ == "sha256" and E.get((k_, t_)) != d_:
+                yeni_b = belirtec_coz(t_).read_bytes()
+                if (k_, t_) in E:
+                    ep = pathlib.Path(onceki) / t_.split("/", 1)[1] if onceki else None
+                    if not ep or not ep.is_file():
+                        raise KapiKaldi("girdi kilidi yazılmadı (R1): %s değişti; eski hâli yok: --onceki=<kök> ile ver (dosya <kök>/%s, sha %s). "
+                                        "Fark AYNI PR'a ve gövdeye girer." % (t_, t_.split("/", 1)[1], E[(k_, t_)][:12]))
+                    if _sha(ep) != E[(k_, t_)]:
+                        raise KapiKaldi("girdi kilidi yazılmadı (R1): --onceki kopyası kilitteki eski hâl değil: %s (sha %s, kilit %s)"
+                                        % (ep, _sha(ep)[:12], E[(k_, t_)][:12]))
+                    eski_b = ep.read_bytes()
+                else:
+                    eski_b = b""
+                fark += _metin_farki(eski_b, yeni_b, t_)
+            elif k_ == "an" and (k_, t_) in E and E[(k_, t_)] != d_:
+                fark.append("# an: %s  %s → %s" % (t_, _ns_metin(E[(k_, t_)]), _ns_metin(d_)))
+    an = an or datetime.datetime.now()
+    say_ = collections.Counter(k_ for k_, _, _ in yeni_gir)
+    ozet = ("ilk envanter, %d yol (%s)" % (len(yeni_gir), " · ".join("%s %d" % (k_, say_[k_]) for k_ in GIRDI_KIP if say_[k_]))) if not eski \
+        else "değişen %d: %s" % (len(degisen), "; ".join(degisen[:8]) + (" …" if len(degisen) > 8 else ""))
+    ger = list(eski_ger) + ["# gerekçe: %s · %s · %s" % (an.strftime("%Y-%m-%d %H:%M"), ozet, g_)]
+    bolum = None
+    if eski:
+        bolum = ("## %s · girdi · %s\n\n%s\n\n```diff\n%s\n```\n"
+                 % (an.strftime("%Y-%m-%d %H:%M"), g_, "\n".join("- " + x for x in degisen), "\n".join(fark) or "(metin farkı yok: yalnız yol ya da biçim)"))
+    return girdi_kilit_metni(yeni_gir, ger), degisen, bolum
+
+KILIT_FARKI_BASLIK = [
+    "# SUPERVISE · KİLİT FARKI (R1): her bilinçli kilit güncellemesinin değişen metni. ELLE YAZILMAZ; --kilit-yaz ve --girdi-yaz ekler.",
+    "",
+    "Teklif ve kayıtlar depoda değil: kilit dosyasında yalnız özet değişir, PR farkında metin görünmez. Bu dosya o metni PR farkına taşır;",
+    "aynı bölüm PR gövdesine de girer. --kilit, ilk kilitten sonraki her gerekçe satırına bir bölüm arar (kilit_farki_hatalari).",
+    "",
+]
+
+def kilit_farki_ekle(c, bolum):
+    """R1: kilit güncellemesinin metin farkı kilit farkı dosyasına eklenir (PR farkında görünür); aynı bölüm gövdeye girer."""
+    fp = pathlib.Path(c["kilit_farki"])
+    eski_f = fp.read_text(encoding="utf-8") if fp.is_file() else "\n".join(KILIT_FARKI_BASLIK) + "\n"
+    fp.parent.mkdir(parents=True, exist_ok=True)
+    fp.write_text(eski_f.rstrip("\n") + "\n\n" + bolum, encoding="utf-8")
+
+def kilit_farki_hatalari(c):
+    """R1: teklif ve girdi kilidinin ilk kilitten sonraki her gerekçe satırına kilit farkı dosyasında aynı anlı bir bölüm. Sorun listesi."""
+    fp = pathlib.Path(c["kilit_farki"]) if c.get("kilit_farki") else None
+    metin = fp.read_text(encoding="utf-8") if fp and fp.is_file() else ""
+    h = []
+    for ad_, kp in (("teklif", c.get("teklif_kilit")), ("girdi", c.get("girdi_kilit"))):
+        if not kp or not pathlib.Path(kp).is_file():
+            continue
+        ger = [l_ for l_ in pathlib.Path(kp).read_text(encoding="utf-8").split("\n") if l_.startswith("# gerekçe: ")]
+        g_an = sorted(m_.group(1) for m_ in (re.match(r"# gerekçe: (\d{4}-\d\d-\d\d \d\d:\d\d) ·", l_) for l_ in ger[1:]) if m_)
+        b_an = sorted(re.findall(r"^## (\d{4}-\d\d-\d\d \d\d:\d\d) · %s · " % ad_, metin, re.M))
+        if len(g_an) != len(ger[1:]) or g_an != b_an:
+            h.append("R1: %s kilidinde ilk kilitten sonra %d güncelleme, %s'de %d fark bölümü (anlar %s ↔ %s); güncellemenin metin farkı zorunlu"
+                     % (ad_, len(ger) - 1, fp.name if fp else "kilit farkı dosyası", len(b_an), g_an, b_an))
+    return h
+
+def envanter_bayat(slug, parca):
+    """Envanterde olup bu basımda okunmayan yollar (sabit yazım/araç satırları hariç: onlar yalnız yazımda ve önizleme görselinde okunur)."""
+    gir, h = _envanter(slug)
+    if gir is None or h:
+        return h
+    okunan = {(t_, os.path.realpath(p_)) for t_, p_ in parca if t_ != "hata"}
+    tur_ = {"sha256": "oku", "teklif": "oku", "beyaz": "oku", "depo": "oku", "an": "an", "liste": "liste"}
+    sabit = {(k_, t_) for k_, _, t_ in sabit_girdiler(slug)}
+    return ["%s %s" % (k_, t_) for k_, _, t_ in gir
+            if k_ in tur_ and (k_, t_) not in sabit and (tur_[k_], os.path.realpath(belirtec_coz(t_))) not in okunan]
+
+def ozet_denetle(slug, an=None):
+    """--ozet-denetle: kurulum robotunun denetçisini (denetle.py ozet, salt okur) telefon özetinin bugünkü baytlarıyla koşturur ve denetim
+    kaydına bir satır ekler (an · sha256 · hüküm · denetçi özeti · son satır). Özet koşu sırasında değişirse satır yazılmaz."""
+    c = MUSTERI[slug]
+    p = pathlib.Path(c["skill"]) / "musteri-ozet-telefon.md"
+    d = pathlib.Path(c["ozet_denetci"])
+    if not (p.is_file() and d.is_file()):
+        raise KapiKaldi("özet ya da denetçi yok: %s · %s" % (belirtec(p), belirtec(d)))
+    once = _sha(p)
+    r = subprocess.run([sys.executable, str(d), "ozet", str(p), "--kayit", str(c["skill"])], capture_output=True, text=True, timeout=300,
+                       cwd=str(d.parent))
+    if _sha(p) != once:
+        raise KapiKaldi("özet denetim sırasında değişti; denetim satırı yazılmadı")
+    son = next((l_ for l_ in reversed((r.stdout or "").splitlines()) if l_.strip()), "")
+    m_ = re.match(r"DENETİM (GEÇTİ|KALDI)", son)
+    if not m_ or (m_.group(1) == "GEÇTİ") != (r.returncode == 0):
+        raise KapiKaldi("denetçinin çıktısı tanınmadı (çıkış %s): %r %s" % (r.returncode, son[:120], (r.stderr or "")[-200:]))
+    orta = d.parent / "ortak.py"
+    denetci = "denetle.py=%s ortak.py=%s" % (_sha(d)[:12], _sha(orta)[:12] if orta.is_file() else "yok")
+    satir = "%s  %s  %s  %s  %s" % ((an or datetime.datetime.now()).strftime("%Y-%m-%d %H:%M:%S"), once, m_.group(1), denetci, " ".join(son.split()))
+    kp = pathlib.Path(c["ozet_denetim"])
+    eski = kp.read_text(encoding="utf-8") if kp.is_file() else "\n".join(OZET_DENETIM_ACIKLAMA) + "\n"
+    if [l_ for l_ in eski.split("\n") if l_.startswith("#")] != OZET_DENETIM_ACIKLAMA:
+        raise KapiKaldi("özet denetim kaydının başlığı koddakiyle aynı değil; satır yazılmadı")
+    kp.parent.mkdir(parents=True, exist_ok=True)
+    kp.write_text(eski + satir + "\n", encoding="utf-8")
+    return satir, r.stdout
 
 # D5 (bağımsız sınayıcı @90f6ca8, t5/c.py): teklifte para ve seçenek yazımları. (ad, eski, yeni); 15'i c.py'nin denemeleri birebir
 # (10'u 90f6ca8'de GEÇİYORDU). D5_SOZLE: kilit dışı bölüm sınaması için F2 kalıbından kaçan 8 biçim.
@@ -5821,7 +6422,10 @@ def sina_kilitler(slug):
             ("index.html'de basım anı yok", lambda k_: (k_ / "index.html").write_text(IX.replace('<time data-basim="%s">' % oz0["an"], "<time>", 1), encoding="utf-8"), "0 kez"),
             ("e-posta.html'de iki basım anı", lambda k_: (k_ / "e-posta.html").write_text(E.replace("</main>", '<time data-basim="%s">x</time></main>' % oz0["an"], 1), encoding="utf-8"), "2 kez"),
             ("tutarlı basım, anı gelecekte", tutarli(datetime.datetime.now() + datetime.timedelta(days=2)), "basım anı gelecekte"),
-            ("tutarlı basım, anı en geç kaynaktan önce", tutarli(en_gec - datetime.timedelta(hours=2)), "en geç kaynaktan"),
+            # Onarım 5 (basim_ani): üretici artık en geç kaynaktan önceki bir anla basamaz; eski an elle yazılır (beş sayfada tutarlı)
+            ("beş sayfada basım anı en geç kaynaktan önce", lambda k_: [p_.write_text(p_.read_text(encoding="utf-8").replace(
+                'data-basim="%s"' % oz0["an"], 'data-basim="%s"' % (en_gec - datetime.timedelta(hours=2)).strftime("%Y%m%d%H%M%S")), encoding="utf-8")
+                for p_ in k_.glob("*.html")], "en geç kaynaktan"),
         ]
         for ad_k, hazirla, beklenen in yapisal:
             duran += dene(ad_k, hazirla, beklenen)
@@ -5919,7 +6523,8 @@ def sina_kilitler(slug):
             if teklif_kilidi_hatalari(t_dis, kilit):
                 yesil_hata.append("kilit dışı bölüm: kilit durdu %s" % teklif_kilidi_hatalari(t_dis, kilit)[:1])
             teklif_oku(MUSTERI[slug])
-            with donuk_saat(an0):
+            # Onarım 5: geçici teklif yolu envanter dışıdır (basımda DURUR); bu katman sınaması envantersiz koşar, teklif bölüm kilidi AÇIK.
+            with kilitsiz("sınama: kilit dışı §6 · §7 basıma ulaşmaz (teklif bölüm kilidi açık)", girdi=True, teklif=False), donuk_saat(an0):
                 s_dis = uret(slug)[0]
             ayni_ = sum(1 for a_ in s_dis if s_dis[a_] == disk[a_])
             dis_sonuc = "%d/%d" % (ayni_, len(s_dis))
@@ -5974,6 +6579,358 @@ def sina_kilitler(slug):
     if yesil_hata or u_yaz:
         raise SystemExit(1)
     return duran + g_dur, toplam + g_top
+
+# ==== GİRDİ ENVANTERİ SINAMASI · onarım 5 (şef kararı 24 Eyl (1)-(4)) ========================================================
+# Bütün bozmalar geçici aynada: KOK aynası (envanterin KOK satırları, mtime korunur), hedef aynası (kök sayfalar + sitemap + <slug>/),
+# gerekirse depo aynası (tools/kur + test/kilit + hedef). Gerçek kayıtlara, depoya ve teklif dosyasına HİÇBİR ŞEY yazılmaz; her kırmızı
+# üreticinin kendisiyle, ayrı süreçte, gerçek basım yolunda koşar (CLI ya da uret → kapi_hepsi → yaz) ve DURMALI, doğru sebeple
+# durmalı, hedefe yazılan dosya 0 olmalı. Yeşiller --kilit ile: aynı girdi → girdi kilidi, R1, özet denetimi, çıktı kilidi (bayt) yeşil.
+def kok_aynasi(slug, kok, geo=False):
+    """Envanterin KOK satırlarının geçici aynası (copy2: mtime ns korunur). Kayıt klasörleri bütünüyle (adları kapıya gider), kart kökü
+    yalnız klasör. geo=True: kurulum robotunun denetçisi de (--ozet-denetle sınaması)."""
+    gir, h = _envanter(slug)
+    if gir is None or h:
+        raise SystemExit("sınama: envanter okunamadı: %s" % h)
+    kok = pathlib.Path(kok)
+    for kip, _, tok in sorted(gir, key=lambda x: x[0] != "liste"):
+        if not tok.startswith("KOK/"):
+            continue
+        k_, h_ = belirtec_coz(tok), kok / tok.split("/", 1)[1]
+        if kip == "liste":
+            if tok.startswith("KOK/Bilinc/kartlar"):
+                h_.mkdir(parents=True, exist_ok=True)
+            elif not h_.exists():
+                shutil.copytree(k_, h_, copy_function=shutil.copy2)
+        else:
+            h_.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(k_, h_)
+    if geo:
+        d = pathlib.Path(MUSTERI[slug]["ozet_denetci"])
+        for f in (d, d.parent / "ortak.py"):
+            h_ = kok / belirtec(f).split("/", 1)[1]
+            h_.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, h_)
+    return kok
+
+def hedef_aynasi(slug, hedef):
+    hedef = pathlib.Path(hedef)
+    hedef.mkdir(parents=True, exist_ok=True)
+    for p in HEDEF.glob("*.html"):
+        shutil.copy2(p, hedef / p.name)
+    if (HEDEF / "sitemap.xml").is_file():
+        shutil.copy2(HEDEF / "sitemap.xml", hedef / "sitemap.xml")
+    shutil.copytree(HEDEF / slug, hedef / slug, ignore=shutil.ignore_patterns(*CIKTI_YOK_SAY), copy_function=shutil.copy2)
+    return hedef
+
+def depo_aynasi(slug, depo):
+    depo = pathlib.Path(depo)
+    shutil.copytree(BASE, depo / "tools" / "kur", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    shutil.copytree(DEPO / "test" / "kilit", depo / "test" / "kilit")
+    hedef_aynasi(slug, depo)
+    return depo
+
+def _agac(k):
+    return {str(p.relative_to(k)): p.read_bytes() for p in pathlib.Path(k).rglob("*") if p.is_file()}
+
+def _kos(args=(), kok=None, hedef=None, betik=None, kod=None, env_ek=None, timeout=900):
+    env = dict(os.environ)
+    for x_ in ("RECLA_HEDEF", "RECLA_NOTR_AD"):
+        env.pop(x_, None)
+    if kok:
+        env["RECLA_OLCUM_KOK"] = str(kok)
+    if hedef:
+        env["RECLA_HEDEF"] = str(hedef)
+    env.update(env_ek or {})
+    komut = [sys.executable, "-c", kod] if kod else [sys.executable, str(betik or (BASE / "kur_musteri.py"))] + list(args)
+    r = subprocess.run(komut, capture_output=True, text=True, timeout=timeout, env=env)
+    return r.returncode, (r.stdout or "") + (r.stderr or "")
+
+def _baski_kodu(base, slug, on=""):
+    return ("import sys, pathlib; sys.path.insert(0, %r); import kur_musteri as k\n%s\ns_, N_, v_, a_ = k.uret(%r)\n"
+            "k.kapi_hepsi(s_, N_, v_, a_, dokunma=False)\n[print('basıldı:', y_) for y_, _ in k.yaz(%r, s_, v_['og'])]\n"
+            % (str(base), on, slug, slug))
+
+def _degistir(kok, tok, eski, yeni, an_koru=True):
+    p = pathlib.Path(kok) / tok.split("/", 1)[1]
+    st = p.stat()
+    m_ = p.read_text(encoding="utf-8")
+    if eski not in m_:
+        raise SystemExit("sınama: %s içinde %r yok (kırmızı örnek geçersiz)" % (tok, eski[:40]))
+    p.write_text(m_.replace(eski, yeni, 1), encoding="utf-8")
+    if an_koru:
+        os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
+
+def _sona_ekle(kok, tok, satir="\nPilotun karşılığı yoktur.\n"):
+    p = pathlib.Path(kok) / tok.split("/", 1)[1]
+    st = p.stat()
+    with open(p, "a", encoding="utf-8") as f_:
+        f_.write(satir)
+    os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
+
+def _json_yaprak(kok, tok, ek=" Pilotun karşılığı yoktur."):
+    """İlk sözlü metin yaprağına ters cümle (JSON geçerli kalır, an korunur)."""
+    p = pathlib.Path(kok) / tok.split("/", 1)[1]
+    st = p.stat()
+    d = json.loads(p.read_text(encoding="utf-8"))
+    def gez(x):
+        if isinstance(x, dict):
+            for k_ in x:
+                if isinstance(x[k_], str) and " " in x[k_] and len(x[k_]) >= 12:
+                    x[k_] += ek
+                    return True
+                if gez(x[k_]):
+                    return True
+        elif isinstance(x, list):
+            for i_, y_ in enumerate(x):
+                if isinstance(y_, str) and " " in y_ and len(y_) >= 12:
+                    x[i_] += ek
+                    return True
+                if gez(y_):
+                    return True
+        return False
+    if not gez(d):
+        raise SystemExit("sınama: %s içinde metin yaprağı yok" % tok)
+    p.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
+
+def _an_kaydir(kok, tok, sn):
+    p = pathlib.Path(kok) / tok.split("/", 1)[1]
+    st = p.stat()
+    os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns + int(sn * 1e9)))
+
+def sina_girdi(slug):
+    """Onarım 5: GİRDİ ENVANTERİ · özet denetim bağı · R1 · bayat envanter, kırmızı + yeşil, uçtan uca. Döner (duran, toplam)."""
+    c = MUSTERI[slug]
+    gir, h0 = _envanter(slug)
+    if gir is None or h0 or girdi_kilidi_hatalari(slug):
+        print("  GİRDİ ENVANTERİ YEŞİL ŞAŞTI (depoda): %s" % (h0 or girdi_kilidi_hatalari(slug))[:3])
+        raise SystemExit(1)
+    T = {k_: belirtec(p_) for k_, p_ in (
+        ("ozet", pathlib.Path(c["skill"]) / "musteri-ozet-telefon.md"), ("tel", pathlib.Path(c["elle"]) / "telefon-gorusmesi.md"),
+        ("kontrol", pathlib.Path(c["skill"]) / "kontrol.json"), ("olcum", pathlib.Path(c["elle"]) / "olcum.json"),
+        ("kars", pathlib.Path(c["skill"]) / "karsilastirma.json"), ("chatgpt", pathlib.Path(c["motorlar"]) / "chatgpt.json"),
+        ("izin", c["izin"]), ("kosu", pathlib.Path(c["skill"]) / "kosu.txt"), ("sonda", pathlib.Path(c["elle"]) / "sonda.py"),
+        ("teklif", c["teklif"]), ("olgu", c["olgular"]), ("kart", kart_yolu("y4NFj4Nv")))}
+    T["masters"] = next(t_ for k_, _, t_ in gir if k_ == "sha256" and t_.startswith("KOK/Masters/"))
+    ters = "Pilotun karşılığı yoktur."
+    kir = [   # (ad, (kök aynasına) bozma, beklenen parça)
+        ("telefon özeti 1. satırına ters cümle, an korunur (sınayıcı oz.py)", lambda k_: _degistir(k_, T["ozet"], "cevabım evetti.", "cevabım evetti. " + ters),
+         "girdi değişti: " + T["ozet"]),
+        ("telefon özeti Konu satırına ters cümle, an korunur", lambda k_: _degistir(k_, T["ozet"], "**Konu:** Görüşme özeti ve sonraki adım:",
+         "**Konu:** Görüşme özeti ve sonraki adım. Pilot sonunda iki çalışma seçeneği sunulur:"), "girdi değişti: " + T["ozet"]),
+        ("ters cümle + an 600 sn geri (sınayıcı uc_eski.py)", lambda k_: (_degistir(k_, T["ozet"], "cevabım evetti.", "cevabım evetti. " + ters),
+         _an_kaydir(k_, T["ozet"], -600)), "girdi değişti: " + T["ozet"]),
+        ("telefon özeti yalnız anı değişti (içerik aynı)", lambda k_: _an_kaydir(k_, T["ozet"], 60), "girdinin anı değişti: " + T["ozet"]),
+        ("telefon kaydına cümle", lambda k_: _sona_ekle(k_, T["tel"]), "girdi değişti: " + T["tel"]),
+        ("kontrol.json metin yaprağı", lambda k_: _json_yaprak(k_, T["kontrol"]), "girdi değişti: " + T["kontrol"]),
+        ("ilk teşhis olcum.json metin yaprağı", lambda k_: _json_yaprak(k_, T["olcum"]), "girdi değişti: " + T["olcum"]),
+        ("karsilastirma.json metin yaprağı", lambda k_: _json_yaprak(k_, T["kars"]), "girdi değişti: " + T["kars"]),
+        ("chatgpt.json metin yaprağı", lambda k_: _json_yaprak(k_, T["chatgpt"]), "girdi değişti: " + T["chatgpt"]),
+        ("izin kaydı metin yaprağı", lambda k_: _json_yaprak(k_, T["izin"]), "girdi değişti: " + T["izin"]),
+        ("koşu kaydına satır", lambda k_: _sona_ekle(k_, T["kosu"]), "girdi değişti: " + T["kosu"]),
+        ("sonda.py'ye satır", lambda k_: _sona_ekle(k_, T["sonda"], "\n# " + ters + "\n"), "girdi değişti: " + T["sonda"]),
+        ("kart y4NFj4Nv'ye satır", lambda k_: _sona_ekle(k_, T["kart"]), "girdi değişti: " + T["kart"]),
+        ("ham ders dosyasına satır", lambda k_: _sona_ekle(k_, T["masters"]), "girdi değişti: " + T["masters"]),
+        ("teklif kilitli bölümü (§0)", lambda k_: _degistir(k_, T["teklif"], "Pilot ücretsiz, yalnız", "Pilot ücretsiz, " + ters + " yalnız"),
+         "teklif girdi kilidinde değil"),
+        ("OLGULAR imza telefonu", lambda k_: _degistir(k_, T["olgu"], "| Telefon | 0535 207 26 06 |", "| Telefon | 0535 207 26 07 |"), "beyaz liste"),
+        ("OLGULAR ikinci Kurucu satırı", lambda k_: _degistir(k_, T["olgu"], "| Kurucu | ", "| Kurucu | Başka Kişi | x |\n| Kurucu | "), "beyaz liste"),
+        ("kayıt klasörüne yeni alt klasör (listelenir)", lambda k_: (pathlib.Path(k_) / T["kontrol"].split("/", 1)[1]).parent.joinpath("rakip", "yeni-rakip.com").mkdir(),
+         "ENVANTER DIŞI OKUMA"),
+    ]
+    duran, toplam, kacan, yazilan_top, yesil_hata = 0, 0, [], 0, []
+    with tempfile.TemporaryDirectory() as td:
+        td = pathlib.Path(td)
+        ayna = kok_aynasi(slug, td / "ayna", geo=True)
+        hedef0 = hedef_aynasi(slug, td / "hedef0")
+        agac0 = _agac(hedef0)
+        def kirmizi(ad_k, beklenen, kok=None, args=(slug,), kod=None, env_ek=None, betik=None, hedef=None):
+            hd = td / "hd"
+            if hd.exists():
+                shutil.rmtree(hd)
+            shutil.copytree(hedef0, hd, copy_function=shutil.copy2)
+            rc_, out_ = _kos(args, kok=kok, hedef=hedef or hd, kod=kod, env_ek=env_ek, betik=betik)
+            yaz_ = sum(1 for a_, b_ in _agac(hd).items() if agac0.get(a_) != b_) if not hedef else 0
+            if rc_ != 0 and beklenen in out_ and not yaz_:
+                return 1, yaz_
+            kacan.append((ad_k, "çıkış %s · yazılan %d · %s" % (rc_, yaz_, out_.strip()[-220:])))
+            return 0, yaz_
+        for i_, (ad_k, bozma, beklenen) in enumerate(kir):
+            k_ = td / ("k%02d" % i_)
+            shutil.copytree(ayna, k_, copy_function=shutil.copy2)
+            bozma(k_)
+            d_, y_ = kirmizi(ad_k, beklenen, kok=k_)
+            duran += d_; yazilan_top += y_
+            shutil.rmtree(k_)
+        toplam += len(kir)
+        # yol kırmızıları: aynı içerik, envanter dışı yol (sınayıcı oz.py'nin yönlendirmesi · RECLA_NOTR_AD · denetim kaydı kopyası)
+        skill_k = td / "skill-kopya"
+        shutil.copytree(ayna / belirtec(c["skill"]).split("/", 1)[1], skill_k, copy_function=shutil.copy2)
+        notr_k = td / "notr.json"
+        shutil.copy2(NOTR_AD, notr_k)
+        dk = pathlib.Path(c["ozet_denetim"]).read_text(encoding="utf-8")
+        sha_oz = _sha(pathlib.Path(c["skill"]) / "musteri-ozet-telefon.md")
+        son_ = [l_ for l_ in dk.split("\n") if l_ and not l_.startswith("#")][-1]
+        den = {"sonra-degisti": dk.replace(sha_oz, "0" * 64), "kaldi": dk + son_.replace("  GEÇTİ  ", "  KALDI  ").replace("DENETİM GEÇTİ", "DENETİM KALDI") + "\n",
+               "satirsiz": "\n".join(OZET_DENETIM_ACIKLAMA) + "\n", "baslik": dk.replace("# SUPERVISE TELEFON", "# SUPERVISE  TELEFON", 1)}
+        for a_, m_ in den.items():
+            (td / ("den-%s.txt" % a_)).write_text(m_, encoding="utf-8")
+        yol_kir = [
+            ("MUSTERI skill → aynı içerikli kopya (sınayıcı oz.py yolu)", "k.MUSTERI[%r]['skill'] = k.pathlib.Path(%r)" % (slug, str(skill_k)), None, "ENVANTER DIŞI OKUMA"),
+            ("RECLA_NOTR_AD → aynı içerikli kopya", "", {"RECLA_NOTR_AD": str(notr_k)}, "ENVANTER DIŞI OKUMA"),
+            ("özet denetimden sonra değişti (kayıt başka sha'ya bağlı)", "k.MUSTERI[%r]['ozet_denetim'] = k.pathlib.Path(%r)" % (slug, str(td / "den-sonra-degisti.txt")), None,
+             "denetimden sonra değişti"),
+            ("özetin son denetimi KALDI", "k.MUSTERI[%r]['ozet_denetim'] = k.pathlib.Path(%r)" % (slug, str(td / "den-kaldi.txt")), None, "son denetimi KALDI"),
+            ("denetim kaydında satır yok", "k.MUSTERI[%r]['ozet_denetim'] = k.pathlib.Path(%r)" % (slug, str(td / "den-satirsiz.txt")), None, "satır yok"),
+            ("denetim kaydının başlığı elle", "k.MUSTERI[%r]['ozet_denetim'] = k.pathlib.Path(%r)" % (slug, str(td / "den-baslik.txt")), None, "başlığı koddakiyle aynı değil"),
+        ]
+        for ad_k, on_, env_, beklenen in yol_kir:
+            d_, y_ = kirmizi(ad_k, beklenen, kok=ayna, kod=_baski_kodu(BASE, slug, on_), env_ek=env_)
+            duran += d_; yazilan_top += y_
+        toplam += len(yol_kir)
+        # kilit dosyası kırmızıları (depo aynasında; gerçek kilit dosyasına dokunulmaz)
+        depo = depo_aynasi(slug, td / "depo")
+        betik = depo / "tools" / "kur" / "kur_musteri.py"
+        kp = depo / "test" / "kilit" / "supervise-girdi.sha256"
+        k0 = kp.read_text(encoding="utf-8")
+        ks = k0.split("\n")
+        i_oz = next(i_ for i_, l_ in enumerate(ks) if l_.startswith("sha256  ") and l_.endswith(T["ozet"]))
+        bas_, ger_, gir_, _ = girdi_kilidi_ayristir(k0)
+        kutu = [x_ for x_ in sorted(BASE.iterdir()) if x_.is_file() and x_.suffix in (".css", ".js") and not any(t_.endswith("/" + x_.name) for _, _, t_ in gir_)][0]
+        kil_kir = [
+            ("kilit: özet satırında bir karakter", "\n".join(ks[:i_oz] + [ks[i_oz][:8] + ("0" if ks[i_oz][8] != "0" else "1") + ks[i_oz][9:]] + ks[i_oz + 1:]), (slug,), "girdi değişti: " + T["ozet"]),
+            ("kilit: özet satırı silindi", "\n".join(ks[:i_oz] + ks[i_oz + 1:]), (slug,), "okundu: " + T["ozet"]),
+            ("kilit: başlık elle", k0.replace("ELLE YAZILMAZ.", "elle yazılabilir.", 1), (slug,), "başlığı koddakiyle aynı değil"),
+            ("kilit: gerekçe satırı silindi", "\n".join(l_ for l_ in ks if not l_.startswith("# gerekçe: ")), (slug,), "gerekçe satırı yok"),
+            ("kilit: iki satırın yeri değişti", "\n".join(ks[:i_oz] + [ks[i_oz + 1], ks[i_oz]] + ks[i_oz + 2:]), (slug,), "üreticinin biçiminde değil"),
+            ("kilit dosyası yok", None, (slug,), "girdi kilidi dosyası yok"),
+            ("bayat envanter: okunmayan depo dosyası eklendi (--kilit)", girdi_kilit_metni(sorted(gir_ + [("depo", "-", "DEPO/tools/kur/" + kutu.name)], key=_girdi_sirasi), ger_),
+             (slug, "--kilit"), "GİRDİ ENVANTERİ BAYAT"),
+            ("R1: kilit farksız güncellendi (--kilit)", girdi_kilit_metni(gir_, ger_ + [ger_[-1].replace("ilk envanter", "elle ikinci gerekçe", 1).replace(ger_[-1][11:27], "2026-09-24 23:59", 1)]),
+             (slug, "--kilit"), "R1 KIRMIZI"),
+        ]
+        for ad_k, metin_, args_, beklenen in kil_kir:
+            if metin_ is None:
+                kp.unlink()
+            else:
+                if metin_ == k0:
+                    kacan.append((ad_k, "BOZULMADI (kırmızı örnek geçersiz)"))
+                    continue
+                kp.write_text(metin_, encoding="utf-8")
+            d_, y_ = kirmizi(ad_k, beklenen, kok=ayna, args=args_, betik=betik, hedef=depo)
+            duran += d_
+            kp.write_text(k0, encoding="utf-8")
+        toplam += len(kil_kir)
+        depo_agac = _agac(depo / slug)
+        if depo_agac != _agac(HEDEF / slug) and set(depo_agac) - set(CIKTI_YOK_SAY):
+            kacan.append(("kilit kırmızıları depo aynasına yazdı", "%d dosya farklı" % sum(1 for a_, b_ in depo_agac.items() if _agac(HEDEF / slug).get(a_) != b_)))
+        # --girdi-yaz reddi: gerekçesiz · R1 (içerik değişti, eski hâli yok) · yanlış eski hâl
+        kz = td / "kz"
+        shutil.copytree(ayna, kz, copy_function=shutil.copy2)
+        _degistir(kz, T["ozet"], "cevabım evetti.", "cevabım evetti. " + ters)
+        yanlis = td / "yanlis"
+        shutil.copytree(kz, yanlis, copy_function=shutil.copy2)
+        red_ = []
+        for ad_k, args_, beklenen in (("--girdi-yaz gerekçesiz", ("--girdi-yaz=kısa",), "gerekçe"),
+                                      ("--girdi-yaz: içerik değişti, eski hâl yok (R1)", ("--girdi-yaz=sınama: özet bilinçli değişti, eski hâl verilmedi",), "R1"),
+                                      ("--girdi-yaz: --onceki eski hâl değil (R1)", ("--girdi-yaz=sınama: özet bilinçli değişti, yanlış eski hâl", "--onceki=%s" % yanlis), "R1")):
+            rc_, out_ = _kos((slug,) + args_, kok=kz, betik=betik)
+            if rc_ != 0 and beklenen in out_ and kp.read_text(encoding="utf-8") == k0:
+                duran += 1
+            else:
+                kacan.append((ad_k, "çıkış %s · %s" % (rc_, out_.strip()[-200:])))
+                kp.write_text(k0, encoding="utf-8")
+        toplam += 3
+        # zincir (bilinçli güncelleme yolu, R1 kabul edilen risk): özet değişti → basım DUR (girdi) → --girdi-yaz --onceki (fark yazılır) →
+        # basım DUR (özet denetimden sonra değişti) → --ozet-denetle → basım geçer, fark dosyasında ters cümle görünür → --kilit yeşil
+        zin = []
+        rc_, out_ = _kos(kod=_baski_kodu(betik.parent, slug), kok=kz, hedef=depo)
+        zin.append(("basım DUR (girdi kilidi)", rc_ != 0 and "GİRDİ KİLİDİ KIRMIZI" in out_))
+        rc_, out_ = _kos((slug, "--girdi-yaz=sınama: özet bilinçli değişti (zincir), eski hâl --onceki ile", "--onceki=%s" % ayna), kok=kz, betik=betik)
+        fk_ = depo / "test" / "kilit" / "supervise-kilit-farki.md"
+        zin.append(("--girdi-yaz --onceki yazdı, fark dosyasında ters cümle", rc_ == 0 and fk_.is_file() and ("+" in fk_.read_text(encoding="utf-8"))
+                    and ters in fk_.read_text(encoding="utf-8")))
+        rc_, out_ = _kos(kod=_baski_kodu(betik.parent, slug), kok=kz, hedef=depo)
+        zin.append(("basım DUR (özet denetimden sonra değişti)", rc_ != 0 and "denetimden sonra değişti" in out_))
+        rc_, out_ = _kos((slug, "--ozet-denetle"), kok=kz, betik=betik)
+        zin.append(("--ozet-denetle GEÇTİ, satır eklendi", rc_ == 0 and "GEÇTİ" in out_))
+        rc_, out_ = _kos(kod=_baski_kodu(betik.parent, slug), kok=kz, hedef=depo)
+        ep_ = (depo / slug / "e-posta.html").read_text(encoding="utf-8")
+        zin.append(("basım geçti: ters cümle ve 'özet kontrolünden 1 kez geçti' sayfada (bilinçli yol görünür)", rc_ == 0 and ters in html.unescape(ep_)
+                    and "özet kontrolünden 1 kez geçti" in ep_))
+        rc_, out_ = _kos((slug, "--kilit"), kok=kz, betik=betik)
+        zin.append(("--kilit yeşil (girdi · R1 1 fark bölümü · özet denetimi · çıktı)", rc_ == 0 and "R1 YEŞİL" in out_ and "ÇIKTI KİLİDİ YEŞİL" in out_))
+        for ad_k, ok_ in zin:
+            if not ok_:
+                yesil_hata.append("zincir: %s → %s" % (ad_k, out_.strip()[-240:]))
+        # yeşiller: aynı girdi → --kilit yeşil (bayt aynı); OLGULAR'ın başka satırı; kayıt klasörüne yeni üst düzey dosya; teklif §6
+        yes = [("aynı girdi (copy2 aynası)", lambda k_: None),
+               ("OLGULAR başka satırı değişti (beyaz liste: yalnız üç alan)", lambda k_: _degistir(k_, T["olgu"], "| Kurucu hikâyesi (cümle) | ████ |", "| Kurucu hikâyesi (cümle) | taslak |")),
+               ("kayıt klasörüne yeni üst düzey dosya (yalnız adı kapıya gider)", lambda k_: (pathlib.Path(k_) / T["kontrol"].split("/", 1)[1]).parent.joinpath("not-yeni.md").write_text("x", encoding="utf-8")),
+               ("teklif kilit dışı §6'ya satır", lambda k_: _degistir(k_, T["teklif"], "## 7 · Ölçüm", "| 99 | sınama satırı, " + ters + " | x | y |\n\n## 7 · Ölçüm"))]
+        for ad_k, hazirla in yes:
+            k_ = td / "y"
+            if k_.exists():
+                shutil.rmtree(k_)
+            shutil.copytree(ayna, k_, copy_function=shutil.copy2)
+            hazirla(k_)
+            hd = td / "hy"
+            if hd.exists():
+                shutil.rmtree(hd)
+            shutil.copytree(hedef0, hd, copy_function=shutil.copy2)
+            rc_, out_ = _kos((slug, "--kilit"), kok=k_, hedef=hd)
+            if rc_ != 0 or "ÇIKTI KİLİDİ YEŞİL" not in out_ or "GİRDİ ENVANTERİ TAM" not in out_:
+                yesil_hata.append("yeşil: %s → %s" % (ad_k, out_.strip()[-260:]))
+    for x in kacan:
+        print("  GİRDİ ENVANTERİ KAÇIRDI: %s → %s" % x)
+    for x in yesil_hata:
+        print("  GİRDİ ENVANTERİ YEŞİLİ ŞAŞTI: %s" % x)
+    print("girdi envanteri: %d yol · kırmızı (uçtan uca, geçici ayna): içerik ve an %d · yol %d · kilit dosyası ve bayat envanter ve R1 %d · "
+          "--girdi-yaz reddi 3 · durdu %d/%d · hedefe yazılan dosya %d" % (len(gir), len(kir), len(yol_kir), len(kil_kir), duran, toplam, yazilan_top))
+    print("  yeşil: aynı girdi · OLGULAR başka satır · kayıt klasörüne yeni dosya · teklif §6 → --kilit yeşil (bayt aynı) %d/%d · zincir (bilinçli "
+          "güncelleme: DUR → --girdi-yaz --onceki, fark yazıldı → DUR denetim → --ozet-denetle → basım → --kilit yeşil) %d/%d adım"
+          % (len(yes) - sum(1 for x in yesil_hata if x.startswith("yeşil")), len(yes), sum(1 for _, o_ in zin if o_), len(zin)))
+    if yesil_hata or yazilan_top:
+        raise SystemExit(1)
+    return duran, toplam
+
+def sina_basim_ani(slug, n=10, eski=False):
+    """Şef kararı (4): n ardışık "kaydı yaz, hemen bas" koşusu, en kötü durumda: telefon özeti aynı baytlarla yeniden yazılır, anı basımın
+    başladığı saniyenin içine, basımdan 0,2 sn önceye düşer (sınayıcının 4 koşuda 3 kırmızı gördüğü durum). Geçici depo + KOK aynası; tek
+    süreçte --girdi-yaz (an değişti; fark bölümü) → uret + kapi (dokunma hariç) + yaz, ayrı süreçte --kilit. eski=True: eski basım anı kuralı
+    (şimdi, mikro saniyesiyle) basımda ve kilitte. Döner [(kilit yeşil mi, kayıt → basım ms, aynı saniye mi, kırmızının ilk satırı)]."""
+    out = []
+    with tempfile.TemporaryDirectory() as td:
+        td = pathlib.Path(td)
+        kok = kok_aynasi(slug, td / "kok")
+        depo = depo_aynasi(slug, td / "depo")
+        betik = depo / "tools" / "kur" / "kur_musteri.py"
+        on = "k.basim_ani = lambda v: k.datetime.datetime.now()\n" if eski else ""
+        for i_ in range(n):
+            kod = ("import sys, time, math, os, pathlib; sys.path.insert(0, %r); import kur_musteri as k\n%s"
+                   "p = pathlib.Path(k.MUSTERI[%r]['skill']) / 'musteri-ozet-telefon.md'\n"
+                   "S = math.ceil(time.time()) + 1; T = S + 0.3\n"
+                   "p.write_bytes(p.read_bytes()); os.utime(p, ns=(int(T * 1e9), int(T * 1e9)))\n"
+                   "m_, d_, b_ = k.girdi_kilidi_yaz(%r, 'sınama (şef kararı 4): kaydı yaz, hemen bas; %d. koşu, an değişti, içerik aynı')\n"
+                   "pathlib.Path(k.MUSTERI[%r]['girdi_kilit']).write_text(m_, encoding='utf-8')\n"
+                   "b_ and k.kilit_farki_ekle(k.MUSTERI[%r], b_)\n"
+                   "time.sleep(max(0.0, S + 0.5 - time.time()))\n"
+                   "t1 = time.time(); s_, N_, v_, a_ = k.uret(%r)\n"
+                   "k.kapi_hepsi(s_, N_, v_, a_, dokunma=False); k.yaz(%r, s_, v_['og'])\n"
+                   "print('SONUC', int((t1 - p.stat().st_mtime) * 1000), int(t1) == int(p.stat().st_mtime), v_['simdi'].strftime('%%Y%%m%%d%%H%%M%%S'))\n"
+                   % (str(betik.parent), on, slug, slug, i_ + 1, slug, slug, slug, slug))
+            rc_, o_ = _kos(kod=kod, kok=kok)
+            m_ = re.search(r"SONUC (-?\d+) (True|False) (\d+)", o_)
+            if rc_ != 0 or not m_:
+                out.append((False, None, None, "basım: " + o_.strip()[-200:]))
+                continue
+            if eski:
+                rc2, o2 = _kos(kod="import sys; sys.path.insert(0, %r); import kur_musteri as k\n%sk.kilit_denetimi(%r)\n" % (str(betik.parent), on, slug), kok=kok)
+            else:
+                rc2, o2 = _kos((slug, "--kilit"), kok=kok, betik=betik)
+            ilk = next((l_ for l_ in o2.splitlines() if "KIRMIZI" in l_ or "BAYAT" in l_), "")
+            out.append((rc2 == 0 and "ÇIKTI KİLİDİ YEŞİL" in o2, int(m_.group(1)), m_.group(2) == "True", ilk[:220]))
+    return out
 
 def sina(slug):
     """Kırmızı: her kural için bozulmuş sayfa → kapı DURMALI. Yeşil: gerçek basım geçmeli."""
@@ -6249,7 +7206,8 @@ def sina(slug):
                 (pathlib.Path(tdk) / y.parent.name / y.name).write_text(m_, encoding="utf-8")
             KARTLAR = pathlib.Path(tdk)
             try:
-                uret(slug)
+                with kilitsiz("sınama: bozuk kart (kart katmanı; envanter ayrıca sina_girdi'de)"):   # onarım 5: katman ayrı ölçülür
+                    uret(slug)
             finally:
                 KARTLAR = asil
     km_blok = re.search(r"window\.RC_KIMLIK=(\{.*?\});\n", temel, re.S).group(1)
@@ -7487,6 +8445,16 @@ def sina(slug):
     k_dur, k_top = sina_kilitler(slug)
     durdu += k_dur
     ekstra += k_top
+    # Onarım 5 (şef kararı 24 Eyl): GİRDİ ENVANTERİ (1)-(3) + oynak kilit (4), uçtan uca, geçici aynada
+    g_dur, g_top = sina_girdi(slug)
+    durdu += g_dur
+    ekstra += g_top
+    ba_ = sina_basim_ani(slug, 10)
+    print("basım anı (şef kararı 4): 'kaydı yaz, hemen bas' %d koşu, kayıt basımdan %s ms önce, aynı saniye %d/%d · --kilit yeşil %d/%d%s"
+          % (len(ba_), "/".join(str(x_[1]) for x_ in ba_), sum(1 for x_ in ba_ if x_[2]), len(ba_), sum(1 for x_ in ba_ if x_[0]), len(ba_),
+             "".join("\n  BASIM ANI KIRMIZI: %s" % x_[3] for x_ in ba_ if not x_[0])))
+    if sum(1 for x_ in ba_ if x_[0]) != len(ba_):
+        raise SystemExit(1)
     toplam = len(kirmizi) + 1 + ekstra
     print("kur_musteri sınama: kırmızı %d/%d durdu · yeşil %d sayfa geçti" % (durdu, toplam, len(sayfalar)))
     if durdu != toplam:
@@ -7952,12 +8920,12 @@ def topla_kendi(c):
     yap_ = [re.sub(r"\s+", " ", y_).strip() for y_ in _yapraklar({k_: v[k_] for k_ in KAYIT_ALAN_KENDI if k_ in v})]
     v["kayit_kendi"] = {"yaprak": frozenset(yap_), "metin": " \n ".join(yap_),
                         "kamu": frozenset("%s/%s" % (c.get("site_url", "https://" + c["alan_adi"]).rstrip("/"), a_) for a_ in KAMU_AD if a_ in yap_)}
-    v["simdi"] = datetime.datetime.now()
     v["anlar"] = [v["prova"]["bas"], v["prova"]["site"]["an"], v["prova"]["duz_an"], v["secim"]["an"], v["claude"]["bas"],
                   v["claude"]["bit"], v["site_ilk"]["an"], v["perplexity"]["bas"], v["perplexity"]["bit"], v["chatgpt"]["bit"],
                   v["chatgpt"]["birlesim"], v["duzeltme_an"], v["tarama"]["once"], v["tarama"]["sonra"], v["tarama"]["tur2"]["an"],
                   v["site_son"]["an"], v["soru_havuzu"]["an"], v["soru_havuzu"]["tur1"], v["varlik"]["bas"], v["varlik"]["an"],
                   v["varlik"]["denetci"]["an"], v["indeks"]["an"]] + list(ch_an.values())
+    v["simdi"] = basim_ani(v)                                           # şef kararı (4), onarım 5 (supervise ile aynı kural)
     return v
 
 
@@ -9627,11 +10595,43 @@ def sina_kendi(slug):
         raise SystemExit(1)
 
 
+_OKUMA_ICE = len(_OKUMA)                                   # içe aktarma anının okumaları (ortak.css, hareket.js): her basımın izine katılır
+
+
 if __name__ == "__main__":
     arg = [a for a in sys.argv[1:] if not a.startswith("--")]
     slug = arg[0] if arg else "supervise"
     kilit_yaz = [a.partition("=")[2] for a in sys.argv[1:] if a == "--kilit-yaz" or a.startswith("--kilit-yaz=")]
-    if kilit_yaz:
+    girdi_yaz = [a.partition("=")[2] for a in sys.argv[1:] if a == "--girdi-yaz" or a.startswith("--girdi-yaz=")]
+    onceki_ = ([a.partition("=")[2] for a in sys.argv[1:] if a.startswith("--onceki=")] or [None])[-1]
+    def fark_ekle_(c_, bolum_):
+        kilit_farki_ekle(c_, bolum_)
+        print("R1: metin farkı %s'e eklendi; aynı bölüm PR gövdesine girer:\n%s" % (belirtec(c_["kilit_farki"]), bolum_))
+    if girdi_yaz:
+        # Girdi envanterini ölçerek yeniden kurar ve kilitler (yalnız kilit dosyasını yazar, sayfa basmaz). Gerekçe zorunlu; R1 farkı.
+        c_ = MUSTERI[slug]
+        if not c_.get("girdi_kilit"):
+            raise SystemExit("%s için girdi envanteri yok" % slug)
+        kp_ = pathlib.Path(c_["girdi_kilit"])
+        yeni_, degisen_, bolum_ = girdi_kilidi_yaz(slug, girdi_yaz[-1], onceki_)
+        if not degisen_:
+            print("değişiklik yok: %s güncel" % belirtec(kp_))
+        else:
+            kp_.parent.mkdir(parents=True, exist_ok=True)
+            kp_.write_text(yeni_, encoding="utf-8")
+            print("%s yazıldı · değişen %d" % (belirtec(kp_), len(degisen_)))
+            for x_ in degisen_[:40]:
+                print("  " + x_)
+            if bolum_:
+                fark_ekle_(c_, bolum_)
+            print("Şimdi: bu dosya (ve kilit farkı) değişiklikle AYNI commit/PR'a girer; gövdeye farkı koy. Özet değiştiyse --ozet-denetle. Sonra bas.")
+    elif "--ozet-denetle" in sys.argv:
+        satir_, cikti_ = ozet_denetle(slug)
+        print(cikti_.rstrip())
+        print("%s satır eklendi: %s" % (belirtec(MUSTERI[slug]["ozet_denetim"]), satir_))
+        if "  KALDI  " in satir_:
+            raise SystemExit(1)
+    elif kilit_yaz:
         # Girdi kilidini bilinçli günceller (yalnız kilit dosyasını yazar, sayfa basmaz). Gerekçe zorunlu; dosya AYNI PR'a girer.
         c_ = MUSTERI[slug]
         if not c_.get("teklif_kilit"):
@@ -9639,6 +10639,22 @@ if __name__ == "__main__":
         kp_ = pathlib.Path(c_["teklif_kilit"])
         eski_ = kp_.read_text(encoding="utf-8") if kp_.is_file() else None
         yeni_, degisen_ = teklif_kilidi_yaz(oku_metin(c_["teklif"]), eski_, kilit_yaz[-1])
+        bolum_ = None
+        if eski_ and yeni_ != eski_:
+            # R1 (onarım 5): değişen kilitli bölümlerin metin farkı zorunlu; eski teklif --onceki=<dosya> ile, eski kilitle tutmalı.
+            if not onceki_ or not pathlib.Path(onceki_).is_file():
+                raise SystemExit("kilit yazılmadı (R1): değişen bölümlerin metin farkı için eski teklif gerekli: --onceki=<eski teklif dosyası> "
+                                 "(teklif değişmeden önceki kopya, ör. %s.onceki-<an>.md)" % pathlib.Path(c_["teklif"]).stem)
+            if teklif_kilidi_hatalari(oku_metin(onceki_), eski_):
+                raise SystemExit("kilit yazılmadı (R1): --onceki dosyası eski kilitle tutmuyor: %s" % teklif_kilidi_hatalari(oku_metin(onceki_), eski_)[:2])
+            eb_ = {b_: g_ for b_, _, g_, _, _ in teklif_bolumleri(oku_metin(onceki_))}
+            fark_ = []
+            for b_, kil_, g_, _, _ in teklif_bolumleri(oku_metin(c_["teklif"])):
+                if kil_ and eb_.get(b_) != g_:
+                    fark_ += _metin_farki((eb_.get(b_) or "").encode("utf-8"), g_.encode("utf-8"), "teklif " + b_)
+            g_an = re.match(r"# gerekçe: (\d{4}-\d\d-\d\d \d\d:\d\d) ·", teklif_kilidi_ayristir(yeni_)[1][-1]).group(1)
+            bolum_ = ("## %s · teklif · %s\n\n%s\n\n```diff\n%s\n```\n" % (g_an, " ".join(kilit_yaz[-1].split()),
+                      "\n".join("- " + x for x in degisen_), "\n".join(fark_) or "(metin farkı yok: yalnız başlık ya da biçim)"))
         if yeni_ == eski_:
             print("değişiklik yok: %s güncel" % kp_.relative_to(DEPO))
         else:
@@ -9647,6 +10663,8 @@ if __name__ == "__main__":
             print("%s yazıldı · değişen %d" % (kp_.relative_to(DEPO), len(degisen_)))
             for x_ in degisen_:
                 print("  " + x_)
+            if bolum_:
+                fark_ekle_(c_, bolum_)
             print("Şimdi: bu dosya değişiklikle AYNI commit/PR'a girer; PR gövdesine hangi bölümün neden değiştiğini yaz. Sonra sayfaları bas.")
     elif "--kilit" in sys.argv:
         kilit_denetimi(slug)
