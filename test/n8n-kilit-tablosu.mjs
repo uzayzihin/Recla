@@ -81,19 +81,19 @@ export const PG_ESLEME = {
     ["={{ new Date().toISOString() }}", "col:leads.enriched_at"],
     ["(eşleme anahtarı id)", "kar:leads.id"],
   ],
-  "ig-inbound.json :: İmza sırrı: Vault (beklenen imza)": [
-    ["$json.govde_b64", "fn:meta_imza_beklenen.p_govde_b64"],
-  ],
-  "ig-inbound.json :: Meta doğrulama: Vault (fail-closed)": [
-    ["String(($json.query || {})['hub.mode'] || '')", "kosul"],
-    ["String(($json.query || {})['hub.verify_token'] || '')", "fn:meta_webhook_jetonu_dogru.p_jeton"],
-  ],
   "ig-inbound.json :: Ret (opt-out) tespiti": [
     ["$json.text", "fn:detect_tr_optout.p_text"],
   ],
   "ig-inbound.json :: Owner + lead match": [
     ["$('Meta webhook parse').item.json.ig_user_id", "kar:channels.credentials->>ig_user_id"],
     ["$('Meta webhook parse').item.json.sender_id", "kar:messages.meta->>from_igsid"],
+  ],
+  "ig-inbound.json :: İmza sırrı: Vault (beklenen imza)": [
+    ["$json.govde_b64", "fn:meta_imza_beklenen.p_govde_b64"],
+  ],
+  "ig-inbound.json :: Meta doğrulama: Vault (fail-closed)": [
+    ["String(($json.query || {})['hub.mode'] || '')", "kosul"],
+    ["String(($json.query || {})['hub.verify_token'] || '')", "fn:meta_webhook_jetonu_dogru.p_jeton"],
   ],
   "ig-inbound.json :: Bastir + lead reddedildi": [
     ["$('Meta webhook parse').item.json.sender_id", "col:messages.source_address · fn:suppress_contact.p_addr · json:from_igsid · ~col:messages.meta"],
