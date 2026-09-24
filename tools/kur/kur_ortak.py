@@ -785,8 +785,8 @@ def ld_hizmet():
       "description":"On beş dakikalık ücretsiz teşhisle işletmenin müşteri kaçağı bulunur, parayı getiren tek proje seçilip otuz günde kurulur ve sayıyla raporlanır.",
       "offers":[
         {"@type":"Offer","name":"Teşhis","price":"0","priceCurrency":"USD","description":"On beş dakika, ücretsiz, yükümlülük yok."},
-        {"@type":"Offer","name":"Başlangıç","price":"600","priceCurrency":"USD","description":"600 $ taban; otuzuncu günde ölçülen hedef tutarsa 300 $ sonuç primi. Toplam en çok 900 $, tek seferlik. Reklam bütçesi hariç."},
-        {"@type":"Offer","name":"Profesyonel","price":"500","priceCurrency":"USD","description":"Aylık 500 $, ay-be-ay, yıllık kilit yok. Reklam bütçesi hariç."}]}
+        {"@type":"Offer","name":"Başlangıç","description":"Fiyat kapsam yazıldıktan sonra görüşmede verilir; hedef tutarsa sonuç primi. Reklam bütçesi hariç."},
+        {"@type":"Offer","name":"Profesyonel","description":"Aylık iş, ay-be-ay; fiyat ölçülen ek kârdan hesaplanır. Reklam bütçesi hariç."}]}
 def ld(m=None,sayfa=None,ekstra=None):
     """Tek @graph bloğu: Organization + WebSite + (varsa) FAQPage + Service + sayfa düğümü."""
     g=[ld_kurum(),{"@type":"WebSite","@id":"https://recla.app/#site","url":KURUM["site"],"name":KURUM["ad"],

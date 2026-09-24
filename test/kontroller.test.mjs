@@ -92,11 +92,50 @@ function taniYakalar(js, alan, desen, metin) {
   return r.ok === false && desen.test(r.ayrinti || '');
 }
 
+// Paket = ilk adım (FIYAT-YENIDEN §4 7.11, 24 Eyl): ücretsiz pilot YALNIZ ilk vaka için, karşılığı teyit dahil;
+// sonrası ücretli, kutu rakam basmaz. Eski paket ('Discovery' · "referans karşılığı" · "Starter $75 · Professional $250")
+// ziyaretçiye Recla fiyatı gibi okunuyordu (Ç1.7). Karşılaştırma katlanmış metinle (rcTrKatla eşdeğeri, Recla/CLAUDE.md §2);
+// gövde araması, \b yok (§1).
+const KATLA = { 'Ç': 'c', 'Ğ': 'g', 'I': 'i', 'İ': 'i', 'Ö': 'o', 'Ş': 's', 'Ü': 'u', 'Â': 'a', 'Î': 'i', 'Û': 'u',
+  'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' };
+const katla = (s) => String(s ?? '').normalize('NFC').replace(/[ÇĞIİÖŞÜÂÎÛçğıöşüâîû]/g, (h) => KATLA[h])
+  .normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function paketSorunlari(p) {
+  const s = [];
+  if (!p || p.ad !== 'Pilot') s.push(`ad '${p && p.ad}' ≠ 'Pilot'`);
+  const u = katla(p && p.ucret);
+  for (const g of ['ucretsiz', 'ilk vaka', 'teyit']) if (!u.includes(g)) s.push(`ucret '${g}' gövdesini taşımıyor`);
+  if (JSON.stringify(p ?? {}).includes('$')) s.push('pakette $ var (kutu rakam basmaz)');
+  return s;
+}
+const ESKI_PAKET = "{ ad: 'Discovery', ucret: 'ücretsiz, referans karşılığı', sonrasi: 'Starter $75 · Professional $250', ders: '01KYKP0G1ZW52501KF6JB523H8' }";
+function eskiPaketliKod(js) {
+  const m = js.match(/const PAKET = \{[\s\S]*?\};/g) || [];
+  assert.equal(m.length, 1, `Doğrula düğümünde 'const PAKET' tanımı ${m.length} kez (1 bekleniyor): karşı örnek kurulamadı`);
+  return js.replace(m[0], () => 'const PAKET = ' + ESKI_PAKET + ';');
+}
+
 test('isletme-tanisi: temiz yargı geçer, teşhis sunucu tablosundan kurulur', () => {
   const r = teshisKos(kod('isletme-tanisi.json', 'Doğrula + teşhisi kur'), K.teshis.temiz);
   assert.equal(r.ok, true, r.ayrinti);
   assert.equal(r.teshis.uyarilar.length, 2, 'api/isletme.js teshisMi() iki uyarı ister');
-  assert.equal(r.teshis.paket.ad, 'Discovery');
+  assert.equal(r.teshis.paket.ad, 'Pilot');
+  assert.deepEqual(paketSorunlari(r.teshis.paket), []);
+});
+
+test('isletme-tanisi: paket kapısı iki yönlü (yeşil: akıştaki Pilot · kırmızı: eski Discovery paketiyle kurulan akış)', (t) => {
+  const js = kod('isletme-tanisi.json', 'Doğrula + teşhisi kur');
+  const yesil = paketSorunlari(teshisKos(js, K.teshis.temiz).teshis.paket);
+  const eski = teshisKos(eskiPaketliKod(js), K.teshis.temiz);
+  assert.equal(eski.ok, true, eski.ayrinti);
+  const kirmizi = paketSorunlari(eski.teshis.paket);
+  t.diagnostic(`yeşil sorun ${yesil.length} · kırmızı sorun ${kirmizi.length}: ${kirmizi.join(' · ')}`);
+  assert.deepEqual(yesil, []);
+  assert.equal(eski.teshis.paket.ad, 'Discovery', 'karşı örnek eski paketi taşımıyor: sınama bir şey ölçmedi');
+  assert.ok(kirmizi.length >= 4, 'eski paket kırmızı dönmeli: ad · ilk vaka · teyit · $');
+  // katlama sınaması: büyük harf ve Türkçe harf farkı gövdeyi kaçırmaz, gövde olmayan benzer sözcük yakalanmaz
+  assert.deepEqual(paketSorunlari({ ad: 'Pilot', ucret: 'ÜCRETSİZ, YALNIZ İLK VAKA İÇİN; KARŞILIĞI TEYİT CÜMLESİ' }), []);
+  assert.ok(paketSorunlari({ ad: 'Pilot', ucret: 'ücretsiz, ilk vakıf için; teyit' }).length === 1, "'ilk vakıf' ≠ 'ilk vaka'");
 });
 
 for (const [kural, [alan, desen]] of Object.entries(TANI)) {
