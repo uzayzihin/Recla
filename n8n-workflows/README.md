@@ -74,6 +74,10 @@ dosyasında; `node --test test/teslim-kilit.test.mjs` farkı dosya ve bölüm ad
 değiştirdiysen (n8n'den yeniden dışa aktarma dahil; o da kimlik bilgisi id'lerini değiştirir) `node tools/teslim-kilidi.mjs --yaz`
 koş, kilit dosyasını AYNI PR'a koy, PR gövdesine gerekçe yaz. Elle sha yazılmaz. Hariç alanlar ve gerekçeleri
 `test/kilit/kanonik.mjs`'de: akış id · meta.instanceId · düğüm id · position (yerine dal sırası) · sabit path'li webhookId.
+**Göç kuralı (5. tur):** kilit 0077'nin baytlarını tutar, ama Postgres'te son sözü son göç söyler. Bu yüzden 0077'nin
+tanımladığı nesneler (adları 0077'den otomatik çıkar: 3 fonksiyon · `resend_teslim` · 2 indeks) `supabase/migrations/`
+altındaki başka bir dosyada create / replace / alter / drop / grant / revoke edilirse test ve `node tools/teslim-kilidi.mjs`
+KIRMIZI verir. Bilinçliyse `test/kilit/kanonik.mjs` → `GOC_IZINLERI`'ne `{ dosya, nesne, gerekce }` gir, sonra `--yaz`.
 
 ## Import nasıl yapılır?
 

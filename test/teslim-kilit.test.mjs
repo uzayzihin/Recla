@@ -9,6 +9,8 @@
 //   (elle sha yazılmaz). Bilinçli değişiklikte kilit dosyası AYNI PR'da güncellenir, gerekçe PR gövdesine yazılır.
 // Katman 2 · anlamsal (korunur, test/n8n-kilit.test.mjs: 56 Postgres · 30 IF + 2 Switch · 0077 sabitleri · olay
 //   tipleri) + iki genel kural burada: bu 3 akışta disabled=true düğüm 0 · bağlantılar BAGLANTILAR tablosunda.
+// Kapsam · GÖÇ KURALI (5. tur): 0077'nin nesnelerine (adları 0077'den otomatik) 0077 dışındaki bir göç dokunursa
+//   KIRMIZI: "0077 nesnesi X başka göçte değişiyor: bilinçliyse kilit tablosuna gerekçeyle ekle" (GOC_IZINLERI).
 //
 // Neden (24 Eyl, PR #50 3. tur bağımsız sınama): 28 yeni mutasyonun 19'u 78/78 · 40/40 · 54/54 YEŞİL kaldı
 // (devre dışı düğüm · SQL içi aritmetik · is null ↔ is not null · Code sabitleri · HTTP adresi / batchInterval /
@@ -21,6 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   KOK, KILIT_DOSYASI, KILITLI, HARIC, HARIC_OZET, dosyalariOku, kilitMetni, kilitFarklari, kanonikAkis, dalSirasi,
+  GOC_0077, GOC_IZINLERI, GOC_IZNI_OZET, gocDenetimi, nesneler0077, gocIhlalleri, gocIzniSorunlari,
 } from './kilit/kanonik.mjs';
 import { BAGLANTILAR } from './n8n-kilit-tablosu.mjs';
 
@@ -229,4 +232,99 @@ test('Hariç alan sınırı: biçim · düğüm id · sürükleme · instanceId 
   assert.ok(kilitFarklari(temel, gevsek).some((x) => x.includes('hariç alan listesi değişti')), 'hariç satırı gevşetme kırmızı');
   const eksik = kayitli.split('\n').filter((s) => !s.endsWith('  ' + SQL)).join('\n');
   assert.ok(kilitFarklari(temel, eksik).some((x) => x.startsWith(`${SQL}: kilit dosyasında satırı yok`)), 'silinen satır kırmızı');
+});
+
+// ── 5 · GÖÇ KURALI: 0077'nin nesneleri başka göçte değişmez (5. tur, sınayıcı S07 · S08) ─────────────────────
+// Kilit 0077'nin baytlarını tutar; Postgres'te son sözü son göç söyler. 4. turda yeni bir 0078 resend_bekci_raporu'nu
+// `create or replace` ile yeniden tanımladı (Y14 ve Y18'in aynısı, 0077'ye dokunmadan): node 84/84 · teslim 40/40 ·
+// n8n 54/54 YEŞİL, veritabanındaki tanım değişmişti (sınayıcı, pg_get_functiondef). Nesne adları elle yazılmaz,
+// 0077'den çıkarılır; aşağıdaki liste çıkarıcının kendisini sınar (boş dönerse kural sessizce hiçbir şey görmez).
+const NESNELER_0077 = [
+  { tur: 'index', ad: 'events_resend_svix_uq' },
+  { tur: 'index', ad: 'events_resend_email_idx' },
+  { tur: 'function', ad: 'resend_olay_yaz' },
+  { tur: 'function', ad: 'resend_imza_beklenen' },
+  { tur: 'view', ad: 'resend_teslim' },
+  { tur: 'function', ad: 'resend_bekci_raporu' },
+];
+
+test('Göç kuralı: 0077 nesneleri 0077\'den otomatik çıkar; supabase/migrations/ altında 0077 dışındaki hiçbir dosya onları create/replace/alter/drop/grant/revoke etmiyor', () => {
+  const { nesneler, gocler, farklar } = gocDenetimi();
+  assert.deepEqual(nesneler, NESNELER_0077, '0077\'den çıkan nesne listesi değişti: 0077 bilerek değiştiyse bu listeyi de güncelle');
+  assert.ok(Object.keys(gocler).length >= 60 && !(GOC_0077 in gocler), `taranan göç sayısı ${Object.keys(gocler).length}; 0077 taranmaz`);
+  assert.deepEqual(farklar, [], `\n  GÖÇ KURALI KIRMIZI\n  ${farklar.join('\n  ')}\n`);
+  assert.deepEqual(GOC_IZINLERI, [], 'izin tablosu boş başlar; bir izin eklenirse bu satır da gerekçeyle güncellenir');
+});
+
+// Kırmızı örnek: S07 · S08 sınayıcının mut.py'sinden BİREBİR (scratchpad/sinayici-fb235e3/mut.py: 0077'nin bölüm 5
+// fonksiyonu + tek değişiklik, başına '-- 0078 · bekçi raporu ince ayar'). Karşı örnekler de yazılı: yanlış pozitif,
+// kaçırmadan pahalıdır (Recla/CLAUDE.md §4) → 0077 nesnesini ÇAĞIRAN, OKUYAN, adı benzeyen, yorumda anan yeşil kalır.
+test('Kırmızı örnek (göç): S07 · S08 birebir 0078 → kırmızı, nesne adıyla; 11 başka dokunma biçimi kırmızı; 11 karşı örnek yeşil; izin tablosu yalnız izin verdiğini geçirir', () => {
+  const sql = dosyalariOku()[SQL];
+  const n = nesneler0077(sql);
+  const i = sql.indexOf('create or replace function resend_bekci_raporu(');
+  let j = sql.indexOf('grant execute on function resend_bekci_raporu(timestamptz, interval, interval) to service_role;');
+  j = sql.indexOf('\n', j) + 1;
+  const B5 = sql.slice(i, j);
+  assert.ok(i > 0 && j > i && B5.split("u.created_at > p_simdi - interval '24 hours'").length === 2 && B5.split('when son_id is null ').length === 2);
+  const S07 = '-- 0078 · bekçi raporu ince ayar\n' + B5.replace("u.created_at > p_simdi - interval '24 hours'", "u.created_at > p_simdi - interval '24 hours' * 7");
+  const S08 = '-- 0078 · bekçi raporu ince ayar\n' + B5.replace('when son_id is null ', 'when son_id is not null ');
+  const Y = 'supabase/migrations/0078_bekci_ince_ayar.sql';
+  const tek = (metin, izinler = []) => gocIhlalleri(n, { [Y]: metin }, izinler);
+
+  for (const [ad, metin] of [['S07', S07], ['S08', S08]]) {
+    const f = tek(metin);
+    assert.equal(f.length, 1, `${ad}: tek nesne, tek satır beklenir\n  ${f.join('\n  ')}`);
+    assert.ok(f[0].startsWith(`${Y}: 0077 nesnesi resend_bekci_raporu (fonksiyon) başka göçte değişiyor: bilinçliyse kilit tablosuna gerekçeyle ekle`), `${ad}: mesaj\n  ${f[0]}`);
+    assert.ok(f[0].includes('GOC_IZINLERI') && f[0].includes('--yaz') && /satır 2 · \d+ · \d+ · ilk ifade: create or replace function resend_bekci_raporu\(/.test(f[0]), `${ad}: satır ve ifade\n  ${f[0]}`);
+  }
+
+  // [ad, metin, beklenen nesne] — başka dokunma biçimleri (S09, S10 sınayıcıdan birebir)
+  const KIRMIZI = [
+    ['S09 indeks düşürme', '-- 0078 · indeks temizliği\ndrop index if exists events_resend_svix_uq;\n', 'events_resend_svix_uq'],
+    ['S10 anon\'a yetki', '-- 0078 · yetki\ngrant execute on function resend_imza_beklenen(text, text, text) to anon, authenticated;\n', 'resend_imza_beklenen'],
+    ['büyük harf + şema', 'CREATE OR REPLACE VIEW public.resend_teslim AS select 1;', 'resend_teslim'],
+    ['tırnaksız büyük ad', 'DROP VIEW RESEND_TESLIM;', 'resend_teslim'],
+    ['alter function', 'alter function resend_olay_yaz(text, text, text, jsonb, text, text) security definer;', 'resend_olay_yaz'],
+    ['drop listesinin 2. adı', 'drop function if exists foo(int), public.resend_bekci_raporu(timestamptz, interval, interval) cascade;', 'resend_bekci_raporu'],
+    ['araya yorum + tırnaklı ad', 'create /* araya */ or replace function "resend_imza_beklenen"(p text) returns text language sql as $$ select p $$;', 'resend_imza_beklenen'],
+    ['dinamik SQL (execute)', "do $$ begin execute 'drop view resend_teslim'; end $$;", 'resend_teslim'],
+    ['revoke', 'revoke all on resend_teslim from service_role;', 'resend_teslim'],
+    ['görünüme tetik', 'create trigger t instead of insert on resend_teslim for each row execute function f();', 'resend_teslim'],
+    ['alter index', 'alter index events_resend_email_idx rename to x;', 'events_resend_email_idx'],
+  ];
+  for (const [ad, metin, nesne] of KIRMIZI) {
+    const f = tek(metin);
+    assert.equal(f.length, 1, `${ad}: kırmızı olmalı\n  ${f.join('\n  ')}`);
+    assert.ok(f[0].includes(`0077 nesnesi ${nesne} (`), `${ad}: nesne ${nesne} söylenmeli\n  ${f[0]}`);
+  }
+
+  const YESIL = [
+    ['çağrı', 'select resend_bekci_raporu();'],
+    ['görünümü okuyan yeni görünüm', 'create or replace view resend_teslim_ozet as select * from resend_teslim;'],
+    ['ön eki aynı başka fonksiyon', 'create or replace function resend_bekci_raporu_v2() returns int language sql as $$ select 1 $$;'],
+    ['satır yorumu', "-- create or replace function resend_bekci_raporu eskiden 0077'deydi\nselect 1;"],
+    ['iç içe blok yorum', '/* drop view resend_teslim; /* iç */ grant all on resend_teslim to anon; */ select 1;'],
+    ['aynı tabloda başka indeks', "create index if not exists events_x on events ((payload->>'email_id'));"],
+    ['comment on (açıklama)', "comment on function resend_bekci_raporu(timestamptz, interval, interval) is 'x';"],
+    ['gövdede çağıran fonksiyon', "create or replace function x() returns int language plpgsql as $$ begin perform resend_olay_yaz('a','b','c','{}','d','e'); return 1; end $$;"],
+    ['başka tabloda 0077 fonksiyonunu çağıran tetik', 'create trigger t2 after insert on messages for each row execute function resend_olay_yaz();'],
+    ['metin içinde -- ve E-kaçışı', "select 'it''s -- yorum değil'; select E'\\'--'; insert into events(type) values ('resend.x');"],
+    ['tırnaklı BÜYÜK ad (başka nesne)', 'drop view if exists "RESEND_TESLIM";'],
+  ];
+  for (const [ad, metin] of YESIL) assert.deepEqual(tek(metin), [], `${ad}: yanlış alarm`);
+
+  // izin tablosu: yalnız izin verilen dosya + nesne geçer; gerekçesiz izin tablonun kendisinde kırmızı
+  const gerekce = 'ölçüldü: örnek gerekçe — bekçi raporunun penceresi bilerek genişletildi, PR gövdesinde neden ve etkisi yazılı.';
+  assert.deepEqual(tek(S07, [{ dosya: Y, nesne: 'resend_bekci_raporu', gerekce }]), [], 'izin verilen dosya + nesne yeşil');
+  assert.equal(tek(S07, [{ dosya: 'supabase/migrations/0079_baska.sql', nesne: 'resend_bekci_raporu', gerekce }]).length, 1, 'başka dosyaya verilen izin geçirmez');
+  assert.equal(tek(S07 + '\ndrop view resend_teslim;', [{ dosya: Y, nesne: 'resend_bekci_raporu', gerekce }]).length, 1, 'izin yalnız adı geçen nesneyi kapsar');
+  const sorun = gocIzniSorunlari(n, { [Y]: S07 }, [{ dosya: Y, nesne: 'resend_bekci_raporu', gerekce: 'kısa' }, { dosya: Y, nesne: 'yok_boyle', gerekce }, { dosya: 'x.sql', nesne: 'resend_teslim', gerekce }]);
+  assert.equal(sorun.length, 3, `izin tablosu denetimi\n  ${sorun.join('\n  ')}`);
+
+  // izin listesi kilit dosyasının başlığında: tabloya izin eklemek (ya da başlığı elle değiştirmek) kilit farkı doğurur
+  const kayitli = kilitMetni(dosyalariOku());
+  assert.match(kayitli, new RegExp(`^# göç izni: ${GOC_IZNI_OZET.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm'));
+  const elle = kayitli.replace(/^# göç izni: .*$/m, `# göç izni: ${Y} → resend_bekci_raporu`);
+  assert.ok(kilitFarklari(dosyalariOku(), elle).some((x) => x.includes('0077 göç izni listesi değişti')), 'başlıktaki izin satırı değişince kırmızı');
 });

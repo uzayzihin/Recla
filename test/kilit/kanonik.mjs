@@ -15,6 +15,13 @@
 //              → JSON.stringify. Dizilerin (nodes, connections, queryReplacement …) sırası KORUNUR.
 //              Böylece girinti, anahtar sırası, \u kaçışı, sayı yazımı (1.0 = 1) fark yaratmaz.
 //   SQL:       satır sonu normalize (CRLF / CR → LF). Başka hiçbir şey değişmez; her bayt kilitli.
+//
+// KAPSAM · 0077 NESNELERİ BAŞKA GÖÇTE (5. tur, aşağıda GOC_*): kilit 0077'nin baytlarını tutar ama Postgres'te
+// son sözü SON göç söyler. 4. tur sınamasında (S07 · S08) yeni bir 0078 resend_bekci_raporu'nu `create or
+// replace` ile yeniden tanımladı: kilit ve anlamsal katman yeşil kaldı, veritabanındaki tanım değişti
+// (pg_get_functiondef ile ölçüldü). Bu yüzden 0077'nin tanımladığı nesnelerin adları 0077'den OTOMATİK çıkarılır;
+// supabase/migrations/ altında başka bir dosya bunlardan birini create / replace / alter / drop / grant / revoke
+// ediyorsa KIRMIZI. Bilinçli ise GOC_IZINLERI tablosuna gerekçeyle girilir ve kilit dosyası --yaz ile yenilenir.
 // =============================================================================
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -70,6 +77,155 @@ export const HARIC = [
   },
 ];
 export const HARIC_OZET = HARIC.map((h) => h.alan).join(' · ');
+
+// ── 0077 NESNELERİ BAŞKA GÖÇTE · kilit tablosu ───────────────────────────────────────────────────────────────
+// 0077'nin create ettiği nesnelere (fonksiyon · görünüm · tablo · indeks · tür …) 0077 dışında bir göç dokunursa
+// KIRMIZI. Bilinçli bir değişiklikse buraya { dosya, nesne, gerekce } girilir (dosya depo köküne göre, nesne
+// 0077'deki adıyla, gerekçe ölçüme dayalı ve 80+ karakter), sonra `node tools/teslim-kilidi.mjs --yaz`: izin
+// listesi kilit dosyasının başlığına yazılır, yani izin eklemek kilit farkı doğurur ve AYNI PR'da görünür.
+export const GOC_KLASORU = 'supabase/migrations';
+export const GOC_0077 = 'supabase/migrations/0077_teslim_bekcisi.sql';
+export const GOC_IZINLERI = [];
+export const GOC_IZNI_OZET = GOC_IZINLERI.length
+  ? GOC_IZINLERI.map((z) => `${z.dosya} → ${z.nesne}`).join(' · ')
+  : '(yok)';
+
+// SQL yorumlarını (-- satır · /* */ iç içe) aynı uzunlukta boşlukla değiştirir; satır sonları ve satır
+// numaraları korunur. Tırnaklı metin ('…' · E'…' · "…") olduğu gibi kalır: `execute 'drop view …'` gibi dinamik
+// SQL de görünsün. $$ gövdeleri kod sayılır (fonksiyon gövdesindeki yorum da yorumdur); dolar işareti saydamdır.
+export function sqlYorumsuz(metin) {
+  const c = [...metin];
+  const bosalt = (i, j) => { for (let k = i; k < j; k++) if (c[k] !== '\n') c[k] = ' '; };
+  let i = 0;
+  while (i < c.length) {
+    const ch = c[i]; const sonraki = c[i + 1];
+    if (ch === '-' && sonraki === '-') {
+      let j = i; while (j < c.length && c[j] !== '\n') j++;
+      bosalt(i, j); i = j;
+    } else if (ch === '/' && sonraki === '*') {
+      let j = i + 2; let derinlik = 1;
+      while (j < c.length && derinlik > 0) {
+        if (c[j] === '/' && c[j + 1] === '*') { derinlik++; j += 2; } else if (c[j] === '*' && c[j + 1] === '/') { derinlik--; j += 2; } else j++;
+      }
+      bosalt(i, j); i = j;
+    } else if (ch === "'") {
+      const e = /[eE]/.test(c[i - 1] || '') && !/[\w$]/.test(c[i - 2] || '');
+      let j = i + 1;
+      while (j < c.length) {
+        if (e && c[j] === '\\') { j += 2; continue; }
+        if (c[j] === "'") { if (c[j + 1] === "'") { j += 2; continue; } break; }
+        j++;
+      }
+      i = j + 1;
+    } else if (ch === '"') {
+      let j = i + 1;
+      while (j < c.length) { if (c[j] === '"') { if (c[j + 1] === '"') { j += 2; continue; } break; } j++; }
+      i = j + 1;
+    } else i++;
+  }
+  return c.join('');
+}
+
+// Postgres tırnaksız tanımlayıcıyı yalnız ASCII A-Z için küçültür; tırnaklı olan birebirdir. toLowerCase değil:
+// o, ASCII dışı harfleri de katlar (Recla/CLAUDE.md §2), Postgres katlamaz.
+const pgAd = (tirnakli, ad) => (tirnakli ? ad : ad.replace(/[A-Z]/g, (h) => String.fromCharCode(h.charCodeAt(0) + 32)));
+const AD = String.raw`[A-Za-z_\u0080-\uffff][\w$\u0080-\uffff]*`;
+// isteğe bağlı şema öneki + ad; adlı gruplar: q = tırnak ("" ya da "), ad = nesne adı
+const NITELIKLI = String.raw`(?:(?:"[^"]*"|${AD})\s*\.\s*)?(?<q>"?)(?<ad>${AD})\k<q>(?![\w$\u0080-\uffff])`;
+const TUR = 'function|procedure|routine|view|table|index|sequence|type|aggregate|domain|trigger|policy|rule';
+const TUR_ADI = { function: 'fonksiyon', procedure: 'prosedür', view: 'görünüm', table: 'tablo', index: 'indeks',
+  sequence: 'dizi', type: 'tür', aggregate: 'toplama', domain: 'alan türü', trigger: 'tetik', policy: 'politika', rule: 'kural' };
+// create [or replace] [unique|materialized|temp …] TÜR [concurrently] [if not exists] AD
+const CREATE_HEDEF = String.raw`\bcreate\s+(?:or\s+replace\s+)?(?:(?:unique|materialized|temp|temporary|unlogged|recursive|global|local|constraint)\s+)*(?<tur>${TUR})\s+(?:concurrently\s+)?(?:if\s+not\s+exists\s+)?${NITELIKLI}`;
+// alter [materialized] TÜR [if exists] [only] AD
+const ALTER_HEDEF = String.raw`\balter\s+(?:materialized\s+|foreign\s+)?(?<tur>${TUR})\s+(?:if\s+exists\s+)?(?:only\s+)?${NITELIKLI}`;
+// ';'a kadar süren ifadeler: drop (liste olabilir) · grant · revoke → ifadedeki her ad;
+// trigger / policy / rule → yalnız bağlandığı nesne (on AD · to AD)
+const LISTE_BASI = String.raw`\b(?:drop\s+(?:materialized\s+|foreign\s+)?(?:${TUR})|grant|revoke)\b`;
+const BAGLI_BASI = String.raw`\b(?:create\s+(?:or\s+replace\s+)?(?:constraint\s+)?(?:trigger|rule|policy)|alter\s+(?:trigger|rule|policy))\b`;
+
+const satirNo = (metin, i) => metin.slice(0, i).split('\n').length;
+const ifadeParcasi = (metin, i) => metin.slice(i, metin.indexOf(';', i) === -1 ? metin.length : metin.indexOf(';', i));
+
+// 0077'nin tanımladığı nesneler, 0077'nin kendi metninden: [{ tur, ad }] (yorumlar hariç; ROLLBACK yorumu sayılmaz).
+export function nesneler0077(metin) {
+  const t = sqlYorumsuz(kanonikSql(metin));
+  const sonuc = [];
+  for (const m of t.matchAll(new RegExp(CREATE_HEDEF, 'gi'))) {
+    const tur = pgAd(false, m.groups.tur); const ad = pgAd(m.groups.q === '"', m.groups.ad);
+    if (ad === 'on') continue; // adsız indeks: create index on …
+    if (!sonuc.some((n) => n.ad === ad)) sonuc.push({ tur, ad });
+  }
+  return sonuc;
+}
+
+// supabase/migrations/ altındaki (alt klasörler dahil) 0077 DIŞINDAKİ her dosya: { yol: metin }.
+export function digerGocler(kok = KOK) {
+  const sonuc = {};
+  const gez = (goreli) => {
+    for (const g of fs.readdirSync(path.join(kok, goreli), { withFileTypes: true })) {
+      const y = `${goreli}/${g.name}`;
+      if (g.isDirectory()) gez(y);
+      else if (y !== GOC_0077) sonuc[y] = fs.readFileSync(path.join(kok, y), 'utf8');
+    }
+  };
+  gez(GOC_KLASORU);
+  return sonuc;
+}
+
+// Başka göçte 0077 nesnesine dokunan ifadeler; dosya + nesne başına bir satır. Boş dizi = yeşil.
+// Sayılmaz: comment on (yalnız açıklama metni) · nesneyi çağıran / okuyan ifade (select · perform · from · join).
+export function gocIhlalleri(nesneler, gocler, izinler = GOC_IZINLERI) {
+  const adlar = new Map(nesneler.map((n) => [n.ad, n.tur]));
+  const bulunan = new Map(); // dosya + nesne → { dosya, nesne, t, konumlar }
+  const herAd = new RegExp(String.raw`(?<![\w$\u0080-\uffff])(?<q>"?)(?<ad>${AD})\k<q>`, 'g');
+  const bagli = new RegExp(String.raw`\b(?:on|to)\s+${NITELIKLI}`, 'gi');
+  for (const [dosya, ham] of Object.entries(gocler)) {
+    const t = sqlYorumsuz(kanonikSql(ham));
+    const ekle = (ad, i) => {
+      if (!adlar.has(ad) || izinler.some((z) => z.dosya === dosya && z.nesne === ad)) return;
+      const k = JSON.stringify([dosya, ad]);
+      if (!bulunan.has(k)) bulunan.set(k, { dosya, nesne: ad, t, konumlar: new Set() });
+      bulunan.get(k).konumlar.add(i);
+    };
+    for (const kalip of [CREATE_HEDEF, ALTER_HEDEF]) {
+      for (const m of t.matchAll(new RegExp(kalip, 'gi'))) ekle(pgAd(m.groups.q === '"', m.groups.ad), m.index);
+    }
+    for (const m of t.matchAll(new RegExp(LISTE_BASI, 'gi'))) {
+      for (const a of ifadeParcasi(t, m.index).matchAll(herAd)) ekle(pgAd(a.groups.q === '"', a.groups.ad), m.index);
+    }
+    for (const m of t.matchAll(new RegExp(BAGLI_BASI, 'gi'))) {
+      for (const a of ifadeParcasi(t, m.index).matchAll(bagli)) ekle(pgAd(a.groups.q === '"', a.groups.ad), m.index);
+    }
+  }
+  return [...bulunan.values()].map((b) => ({ ...b, konumlar: [...b.konumlar].sort((x, y) => x - y) }))
+    .sort((a, b) => a.dosya.localeCompare(b.dosya) || a.konumlar[0] - b.konumlar[0])
+    .map((b) => {
+      const satirlar = [...new Set(b.konumlar.map((i) => satirNo(b.t, i)))];
+      const ifade = ifadeParcasi(b.t, b.konumlar[0]).replace(/\s+/g, ' ').trim().slice(0, 110);
+      return `${b.dosya}: 0077 nesnesi ${b.nesne} (${TUR_ADI[adlar.get(b.nesne)] || adlar.get(b.nesne)}) başka göçte değişiyor: ` +
+        'bilinçliyse kilit tablosuna gerekçeyle ekle (test/kilit/kanonik.mjs → GOC_IZINLERI { dosya, nesne, gerekce }, ' +
+        `sonra node tools/teslim-kilidi.mjs --yaz)\n    satır ${satirlar.join(' · ')} · ilk ifade: ${ifade}`;
+    });
+}
+
+// Kilit tablosunun kendisi geçerli mi: her izin var olan bir dosyaya ve 0077 nesnesine bağlı, gerekçesi ölçülü.
+export function gocIzniSorunlari(nesneler, gocler, izinler = GOC_IZINLERI) {
+  const s = [];
+  for (const z of izinler) {
+    if (!gocler[z.dosya]) s.push(`GOC_IZINLERI: ${z.dosya} supabase/migrations/ altında 0077 dışı bir dosya değil`);
+    if (!nesneler.some((n) => n.ad === z.nesne)) s.push(`GOC_IZINLERI: ${z.nesne} 0077'nin tanımladığı bir nesne değil`);
+    if (!(typeof z.gerekce === 'string' && z.gerekce.length >= 80)) s.push(`GOC_IZINLERI: ${z.dosya} → ${z.nesne} gerekçesi 80 karakterden kısa`);
+  }
+  return s;
+}
+
+// Tek çağrı: şimdiki depo için göç kuralının bütün kırmızıları (test ve tools/teslim-kilidi.mjs aynı işi yapar).
+export function gocDenetimi(kok = KOK) {
+  const nesneler = nesneler0077(fs.readFileSync(path.join(kok, GOC_0077), 'utf8'));
+  const gocler = digerGocler(kok);
+  return { nesneler, gocler, farklar: [...gocIzniSorunlari(nesneler, gocler), ...gocIhlalleri(nesneler, gocler)] };
+}
 
 // ── yardımcılar ──
 export const sha256 = (metin) => crypto.createHash('sha256').update(metin, 'utf8').digest('hex');
@@ -176,8 +332,10 @@ export function kilitMetni(metinler) {
     '# Biçim ve hariç alanların gerekçesi: test/kilit/kanonik.mjs · test: test/teslim-kilit.test.mjs',
     '# Bilinçli değişiklikte bu dosya AYNI PR\'da güncellenir ve PR gövdesine gerekçe yazılır.',
     '# Karar dosya satırındadır; "§" satırları kırmızıda hangi bölümün değiştiğini gösteren tanıdır.',
+    '# "göç izni": 0077 nesnesine 0077 dışındaki bir göçte dokunma izinleri (tablo: test/kilit/kanonik.mjs → GOC_IZINLERI).',
     `# kanonik: ${KANONIK_SURUM}`,
     `# hariç: ${HARIC_OZET}`,
+    `# göç izni: ${GOC_IZNI_OZET}`,
   ];
   for (const y of KILITLI) for (const [a, h] of dosyaOzetleri(y, metinler[y])) satirlar.push(`${h}  ${a}`);
   return satirlar.join('\n') + '\n';
@@ -187,7 +345,7 @@ export function kilidiAyristir(metin) {
   const baslik = {}; const ozet = new Map(); const bozuk = [];
   for (const satir of metin.split('\n')) {
     if (!satir.trim()) continue;
-    const b = satir.match(/^# (kanonik|hariç): (.*)$/);
+    const b = satir.match(/^# (kanonik|hariç|göç izni): (.*)$/);
     if (b) { baslik[b[1]] = b[2]; continue; }
     if (satir.startsWith('#')) continue;
     const m = satir.match(/^([0-9a-f]{64}) {2}(.+)$/);
@@ -204,6 +362,7 @@ export function kilitFarklari(metinler, kayitliMetin) {
     `${KILIT_DOSYASI}'yı AYNI PR'da güncelle ve PR gövdesine gerekçe yaz (hangi dosya, ne değişti, neden).`;
   if (k.baslik.kanonik !== KANONIK_SURUM) farklar.push(`kilit dosyası: kanonik sürüm '${k.baslik.kanonik}', beklenen '${KANONIK_SURUM}' → ${duzelt}`);
   if (k.baslik['hariç'] !== HARIC_OZET) farklar.push(`kilit dosyası: hariç alan listesi değişti\n    kilit: ${k.baslik['hariç']}\n    kod:   ${HARIC_OZET}\n    → hariç alanı genişletmek kilidi gevşetir; ${duzelt}`);
+  if (k.baslik['göç izni'] !== GOC_IZNI_OZET) farklar.push(`kilit dosyası: 0077 göç izni listesi değişti\n    kilit: ${k.baslik['göç izni'] ?? '(satır yok)'}\n    kod:   ${GOC_IZNI_OZET}\n    → 0077 nesnesine başka göçte dokunma izni kilidi gevşetir; ${duzelt}`);
   for (const s of k.bozuk) farklar.push(`kilit dosyası: okunamayan satır ${JSON.stringify(s)} (elle yazılmış olabilir) → ${duzelt}`);
   const kayitliDosyalar = [...k.ozet.keys()].filter((a) => !a.includes(' § '));
   for (const y of kayitliDosyalar) if (!KILITLI.includes(y)) farklar.push(`${y}: kilitte var, kilitli dosya listesinde yok → ${duzelt}`);

@@ -3,8 +3,10 @@
 # Biçim ve hariç alanların gerekçesi: test/kilit/kanonik.mjs · test: test/teslim-kilit.test.mjs
 # Bilinçli değişiklikte bu dosya AYNI PR'da güncellenir ve PR gövdesine gerekçe yazılır.
 # Karar dosya satırındadır; "§" satırları kırmızıda hangi bölümün değiştiğini gösteren tanıdır.
+# "göç izni": 0077 nesnesine 0077 dışındaki bir göçte dokunma izinleri (tablo: test/kilit/kanonik.mjs → GOC_IZINLERI).
 # kanonik: v1
 # hariç: akış.id · akış.meta.instanceId · düğüm.id · düğüm.position → dal sırası · düğüm.webhookId (yalnız sabit path'li Webhook düğümü)
+# göç izni: (yok)
 3d763c0cab7e64b4d21a00fbaded22508f692b8332d583dad6572275510dcd3d  n8n-workflows/mail-bounce.json
 b0782f9ddfecb84b9f6798f08ec597fc5738273c75caea8c1812afc82f93ee4e  n8n-workflows/mail-bounce.json § akış (ad · ayarlar · meta · üst alanlar)
 cda500a24416057213e926b2b68ea96de7b5ffba0eb0f70c47fd148101d07107  n8n-workflows/mail-bounce.json § bağlantılar
