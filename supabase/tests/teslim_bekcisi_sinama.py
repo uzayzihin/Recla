@@ -359,7 +359,7 @@ Z_TS = "1700000000"
 def z_govde(tip, zaman):
     return json.dumps({"type": tip, "created_at": zaman,
                        "data": {"email_id": "e-zincir-1", "to": ["Lead@Ornek.test"], "subject": "Zincir",
-                                "from": "Recla <sistem@send.recla.app>"}}, ensure_ascii=False).encode()
+                                "from": "Recla <sistem@bildirim.recla.app>"}}, ensure_ascii=False).encode()
 Z_ISTEK = [("msg_zincir_v", GOVDE),                                                     # 35: Vault
            ("msg_zincir_s", z_govde("email.sent", "2026-09-24T08:00:00.000Z")),         # 36-37: sent
            ("msg_zincir_d", z_govde("email.delivered", "2026-09-24T08:00:05.000Z")),    #        delivered
