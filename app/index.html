@@ -11821,7 +11821,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 
   let supaMod = null;
   async function loadSupabase() {
-    if (!supaMod) supaMod = await import('https://esm.sh/@supabase/supabase-js@2');
+    if (!supaMod) supaMod = await import('https://esm.sh/@supabase/supabase-js@2.117.1');
     return supaMod;
   }
 
@@ -12052,8 +12052,31 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
           window._reclaStorageListenerBound = true;
           window.addEventListener('storage', (e) => {
             if (e.key === 'recla.last_owner_id' && e.newValue && e.newValue !== owner.id) {
-              // Başka tab'da farklı owner login oldu → bu tab güvenli olsun
-              location.reload();
+              // Başka tab'da farklı owner login oldu → bu tab güvenli olsun.
+              // SW yenilemesiyle aynı koruma (25 Eyl 0b): aynı owner kimliği için
+              // en fazla 1 otomatik yenileme (sessionStorage 'recla.owner_reload_v');
+              // ikinci kez ya da depo yazılamıyorsa yenileme yok, bant gösterilir.
+              const OWNER_RELOAD_KEY = 'recla.owner_reload_v';
+              let yenilenebilir = false;
+              try {
+                if (sessionStorage.getItem(OWNER_RELOAD_KEY) !== e.newValue) {
+                  sessionStorage.setItem(OWNER_RELOAD_KEY, e.newValue);
+                  yenilenebilir = true;
+                }
+              } catch (_) { yenilenebilir = false; }
+              if (yenilenebilir) { location.reload(); return; }
+              if (document.getElementById('rc-sw-update')) return;
+              const banner = document.createElement('div');
+              banner.id = 'rc-sw-update';
+              banner.innerHTML = `
+                <span class="rc-sw-update__icon">✨</span>
+                <span class="rc-sw-update__msg">Başka bir sekmede farklı hesapla giriş yapıldı.</span>
+                <button class="rc-sw-update__cta" data-sw-update>Yenile</button>
+                <button class="rc-sw-update__close" data-sw-dismiss aria-label="Kapat">×</button>
+              `;
+              document.body.appendChild(banner);
+              banner.querySelector('[data-sw-update]').addEventListener('click', () => location.reload());
+              banner.querySelector('[data-sw-dismiss]').addEventListener('click', () => banner.remove());
             }
           });
         }
@@ -13157,26 +13180,40 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     rcToast((type === 'email' ? 'Email' : type) + ' bağlandı.', 'success');
   }
 
-  // New SW activated → the network-first fetch already brought us fresh
-  // HTML on this reload, but assets cached by older SW versions can still
-  // linger. Reload once on first update so the page picks up the new
-  // shell completely. Guarded by a flag to avoid loops.
+  // Yeni SW aktif oldu → ağ-önce fetch bu yüklemede taze HTML'i zaten getirdi,
+  // ama eski SW sürümlerinin önbelleklediği varlıklar kalmış olabilir. Sayfa
+  // yeni kabuğu tam alsın diye BİR kez yenilenir. Bayrak GERÇEK: sessionStorage
+  // 'recla.sw_reload_v' = yenilemeyi tetikleyen önbellek adı (sw.js CACHE).
+  // Aynı sürüm için ikinci mesaj yenilemez, bant gösterir → döngü olmaz.
+  // (25 Eyl 0b: Safari'de /app kendiliğinden yenileniyordu; sw.js artık ilk
+  // kurulumda mesaj yollamıyor, sayfa da sürüm başına en fazla 1 yenileme yapar.)
+  const SW_RELOAD_KEY = 'recla.sw_reload_v';
+  function rcSwYenilemeYapildi(surum) {
+    try { return sessionStorage.getItem(SW_RELOAD_KEY) === surum; } catch (_) { return true; } // depo yoksa yenileme yok
+  }
+  function rcSwYenilemeIsaretle(surum) {
+    try { sessionStorage.setItem(SW_RELOAD_KEY, surum); return true; } catch (_) { return false; }
+  }
   if ('serviceWorker' in navigator) {
-    // Yeni SW aktif olunca: composer'da yazı yoksa OTOMATIK reload. Yazı
-    // varsa banner — kullanıcı yarım yazıyı kaybetmesin. Browser + PWA
+    // Yeni SW aktif olunca: composer'da yazı yoksa OTOMATIK reload (sürüm
+    // başına 1). Yazı varsa ya da bu sürüm için zaten yenilendiyse banner —
+    // kullanıcı yarım yazıyı kaybetmesin, sayfa titremesin. Browser + PWA
     // standalone, her ikisinde de çalışır (Yusuf Safari Browser'da
     // takılırsa hard reload bilmesi gerekmesin).
     navigator.serviceWorker.addEventListener('message', (e) => {
       if (e.data?.type !== 'recla-sw-updated') return;
       if (document.getElementById('rc-sw-update')) return; // çift göstermesin
+      const surum = String(e.data.cache || 'bilinmiyor');
       const composer = document.querySelector('#rc-composer, [data-composer], textarea, input[type="text"]');
       const hasDraft = composer && composer.value && composer.value.trim().length > 0;
-      if (!hasDraft) {
+      // Bayrak yazılamıyorsa (özel pencere, depo kapalı) otomatik yenileme yok:
+      // yenileme sayısı sınırlanamıyorsa bant gösterilir, döngü riski alınmaz.
+      if (!hasDraft && !rcSwYenilemeYapildi(surum) && rcSwYenilemeIsaretle(surum)) {
         // Otomatik reload — sessiz, kullanıcı bir şey kaybetmez
         location.reload();
         return;
       }
-      // Yarım yazı var → banner, kullanıcı seçsin
+      // Yarım yazı var ya da bu sürüm için yenileme yapıldı → banner, kullanıcı seçsin
       const banner = document.createElement('div');
       banner.id = 'rc-sw-update';
       banner.innerHTML = `
