@@ -95,7 +95,10 @@ test('kırmızı: öz-denetim 7. turun ölçtüğü hâl (head 8ded055) kapıda 
     s[a] = s[a].replace(/Son güncelleme: [^<]*</, 'Son güncelleme: 26 Mayıs 2026<');
   }
   const sorun = denetle(eski, s);
-  assert.ok(sorun.some((x) => x.startsWith('robots.html: dateModified 2026-09-24 ↔ lastmod 2026-09-23')), sorun.join('\n'));
+  // robots.html'in dateModified'ı sayfadan okunur (7. tur ölçümünde 2026-09-24'tü; sayfa her içerik değişiminde yeni gün alır)
+  const dm = sayfalar['robots.html'].match(/"dateModified"\s*:\s*"(\d{4}-\d\d-\d\d)"/)[1];
+  assert.notEqual(dm, '2026-09-23', 'kırmızı örnek kurulamadı: sayfa zaten 2026-09-23 diyor');
+  assert.ok(sorun.some((x) => x.startsWith(`robots.html: dateModified ${dm} ↔ lastmod 2026-09-23`)), sorun.join('\n'));
   assert.ok(sorun.some((x) => x.startsWith('kvkk.html: Son güncelleme 2026-05-26')), sorun.join('\n'));
   assert.ok(sorun.some((x) => x.startsWith('gizlilik.html: Son güncelleme 2026-05-26')), sorun.join('\n'));
   assert.equal(sorun.length, 3, sorun.join('\n'));
