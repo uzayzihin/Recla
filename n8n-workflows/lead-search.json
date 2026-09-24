@@ -6,6 +6,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "lead-search",
+        "authentication": "headerAuth",
         "responseMode": "responseNode",
         "options": {}
       },
@@ -17,19 +18,61 @@
         200,
         300
       ],
-      "webhookId": "lead-search"
+      "webhookId": "lead-search",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "recla-lead-search-header-auth",
+          "name": "Recla Lead-Search Webhook Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// =============================================================================\n// KAPI — kimlik başlığı (ikinci hat) + alan doğrulama. Buraya kadar hiçbir şey\n// okunmadı, hiçbir şey yazılmadı.\n//\n// Asıl kapı webhook düğümünün Header Auth credential'ı: \"Recla Lead-Search Webhook\n// Header Auth\" (başlık x-recla-lead-search-key). Anahtarsız ya da yanlış anahtarlı istek\n// bu düğüme HİÇ gelmez (n8n 403). Aynı desen: teshis-formu.json · mail-outbound.json.\n// İkinci hat: credential yanlışlıkla kaldırılır ya da webhook \"None\"a çevrilirse başlık\n// yine aranır; boşsa 401. Anahtar DEĞERİ hiçbir çıktıya yazılmaz.\n// Temiz gövde sonraki düğümlerin TEK kaynağıdır; webhook gövdesi bir daha okunmaz.\n//   owner_id  UUID (bozuksa Postgres cast hatası 500 değil, 400)\n//   segment   dolu, ≤120 · city ≤120 · country 2 harf CLDR (boşsa TR)\n//   limit     Google Places pageSize 1–20, varsayılan 20 (API >20'yi 20'ye indirir,\n//             negatifte INVALID_ARGUMENT; developers.google.com/maps/documentation/places/\n//             web-service/reference/rest/v1/places/searchText, 24 Eyl okundu) [TÜRETİLDİ]\n// =============================================================================\nconst w = $json || {};\nconst headers = w.headers || {};\nconst body = (w.body && typeof w.body === 'object' && !Array.isArray(w.body)) ? w.body : {};\n\nfunction red(reason, code) { return [{ json: { ok: false, reason, code } }]; }\nfunction metin(v, n) { return String(v === null || v === undefined ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, n); }\n\nconst gelen = headers['x-recla-lead-search-key'];\nif (!gelen || !String(gelen).trim()) return red('unauthorized', 401);\n\nconst owner_id = typeof body.owner_id === 'string' ? body.owner_id.trim() : '';\nif (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(owner_id)) return red('owner_id_invalid', 400);\nconst segment = metin(body.segment, 120);\nif (!segment) return red('segment_missing', 400);\nconst city = metin(body.city, 120);\n// Ülke kodu yalnız ASCII harf (CLAUDE.md §2 Türkçe metin kuralı bu alana uygulanmaz)\nconst country = metin(body.country, 8).toUpperCase() || 'TR';\nif (!/^[A-Z]{2}$/.test(country)) return red('country_invalid', 400);\nconst n = parseInt(body.limit, 10);\nconst limit = n > 0 ? Math.min(n, 20) : 20;\n\nreturn [{ json: { ok: true, reason: null, code: 200, body: { owner_id, segment, city, country, limit } } }];"
+      },
+      "id": "gate",
+      "name": "Kapı: kimlik başlığı + alanlar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.ok }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-gate",
+      "name": "Geçerli mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        600,
+        300
+      ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT id, meta FROM owners WHERE id = '{{ $json.body.owner_id }}'::uuid"
+        "query": "SELECT id, meta FROM owners WHERE id = $1::uuid",
+        "options": {
+          "queryReplacement": "={{ [ $json.body.owner_id ] }}"
+        }
       },
       "id": "fetch-owner",
       "name": "Owner + meta.api_keys oku",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        400,
+        800,
         300
       ],
       "credentials": {
@@ -55,7 +98,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
-        600,
+        1000,
         300
       ]
     },
@@ -65,7 +108,7 @@
         "method": "POST",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"textQuery\": \"{{ $('Webhook (POST /lead-search)').item.json.body.segment }} {{ $('Webhook (POST /lead-search)').item.json.body.city || '' }}\",\n  \"languageCode\": \"tr\",\n  \"regionCode\": \"{{ $('Webhook (POST /lead-search)').item.json.body.country || 'TR' }}\",\n  \"pageSize\": {{ $('Webhook (POST /lead-search)').item.json.body.limit || 20 }}\n}",
+        "jsonBody": "={{ JSON.stringify({ textQuery: [$('Kapı: kimlik başlığı + alanlar').item.json.body.segment, $('Kapı: kimlik başlığı + alanlar').item.json.body.city].filter(Boolean).join(' '), languageCode: 'tr', regionCode: $('Kapı: kimlik başlığı + alanlar').item.json.body.country, pageSize: $('Kapı: kimlik başlığı + alanlar').item.json.body.limit }) }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -89,20 +132,20 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        800,
+        1200,
         200
       ]
     },
     {
       "parameters": {
-        "jsCode": "// Google Places sonuçları → leads tablosu row formatına normalize et\n// + skorlama heuristic (rating + reviews + website + phone)\nconst owner = $('Owner + meta.api_keys oku').item.json;\nconst body = $('Webhook (POST /lead-search)').item.json.body;\nconst places = $input.first().json.places || [];\n\nconst districtFrom = (addr) => {\n  if (!Array.isArray(addr)) return null;\n  const pick = (t) => addr.find(c => Array.isArray(c.types) && c.types.includes(t))?.longText;\n  return pick('administrative_area_level_2') || pick('sublocality_level_1') || null;\n};\n\nconst rows = places.map(p => {\n  const phone = p.nationalPhoneNumber || p.internationalPhoneNumber || null;\n  const website = p.websiteUri || null;\n  const rating = typeof p.rating === 'number' ? p.rating : 0;\n  const reviews = typeof p.userRatingCount === 'number' ? p.userRatingCount : 0;\n  let score = 0;\n  if (rating >= 4.5) score += 30; else if (rating >= 4) score += 20; else if (rating >= 3.5) score += 10;\n  if (reviews >= 100) score += 25; else if (reviews >= 30) score += 15; else if (reviews >= 10) score += 8;\n  if (!website) score += 25;\n  if (phone) score += 20;\n  score = Math.min(score, 100);\n  return {\n    owner_id: owner.id,\n    system_id: owner.meta?.active_system_id || null,\n    business_name: p.displayName?.text || '(isimsiz)',\n    phone,\n    whatsapp: phone,\n    website,\n    place_id: p.id || null,\n    source: 'google_places',\n    district: districtFrom(p.addressComponents),\n    raw: p,\n    segment: body.segment,\n    score,\n    score_reasoning: [\n      rating > 0 ? `Rating ${rating.toFixed(1)} (${reviews} yorum)` : 'Rating yok',\n      website ? 'Web var' : 'Web YOK',\n      phone ? 'Telefon var' : 'Telefon yok',\n    ].join(' · '),\n    status: 'discovered',\n  };\n}).filter(r => r.place_id);\n\nreturn rows.map(row => ({ json: row }));"
+        "jsCode": "// Google Places sonuçları → leads tablosu row formatına normalize et\n// + skorlama heuristic (rating + reviews + website + phone)\nconst owner = $('Owner + meta.api_keys oku').item.json;\nconst body = $('Kapı: kimlik başlığı + alanlar').item.json.body; // doğrulanmış gövde\nconst places = $input.first().json.places || [];\n\nconst districtFrom = (addr) => {\n  if (!Array.isArray(addr)) return null;\n  const pick = (t) => addr.find(c => Array.isArray(c.types) && c.types.includes(t))?.longText;\n  return pick('administrative_area_level_2') || pick('sublocality_level_1') || null;\n};\n\nconst rows = places.map(p => {\n  const phone = p.nationalPhoneNumber || p.internationalPhoneNumber || null;\n  const website = p.websiteUri || null;\n  const rating = typeof p.rating === 'number' ? p.rating : 0;\n  const reviews = typeof p.userRatingCount === 'number' ? p.userRatingCount : 0;\n  let score = 0;\n  if (rating >= 4.5) score += 30; else if (rating >= 4) score += 20; else if (rating >= 3.5) score += 10;\n  if (reviews >= 100) score += 25; else if (reviews >= 30) score += 15; else if (reviews >= 10) score += 8;\n  if (!website) score += 25;\n  if (phone) score += 20;\n  score = Math.min(score, 100);\n  return {\n    owner_id: owner.id,\n    system_id: owner.meta?.active_system_id || null,\n    business_name: p.displayName?.text || '(isimsiz)',\n    phone,\n    whatsapp: phone,\n    website,\n    place_id: p.id || null,\n    source: 'google_places',\n    district: districtFrom(p.addressComponents),\n    raw: p,\n    segment: body.segment,\n    score,\n    score_reasoning: [\n      rating > 0 ? `Rating ${rating.toFixed(1)} (${reviews} yorum)` : 'Rating yok',\n      website ? 'Web var' : 'Web YOK',\n      phone ? 'Telefon var' : 'Telefon yok',\n    ].join(' · '),\n    status: 'discovered',\n  };\n}).filter(r => r.place_id);\n\nreturn rows.map(row => ({ json: row }));"
       },
       "id": "normalize",
       "name": "Normalize → leads row formatı",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1000,
+        1400,
         200
       ]
     },
@@ -133,7 +176,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1200,
+        1600,
         200
       ],
       "credentials": {
@@ -146,14 +189,14 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={ \"ok\": true, \"count\": {{ $items().length }}, \"top\": {{ JSON.stringify($items().slice(0, 5).map(i => i.json)) }} }"
+        "responseBody": "={ \"ok\": true, \"count\": {{ $items().length }} }"
       },
       "id": "respond-ok",
       "name": "Respond OK",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        1400,
+        1800,
         200
       ]
     },
@@ -168,8 +211,39 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        800,
+        1200,
         400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": "={{ $json.code || 401 }}",
+        "responseBody": "={{ JSON.stringify({ ok: false, reason: $json.reason }) }}"
+      },
+      "id": "respond-red",
+      "name": "Respond: reddedildi",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        800,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## TEST EDİLMEDİ — canlıya ALINMADI (24 Eyl 2026)\n\nKaynak: `$/Bilinc/recla/kararlar-24eyl/RECLA-POSTGRES-KOPUK.md` §4 E. Canlıdaki eski sürüm kimliksiz webhook + SQL'e metin olarak gömülü `owner_id` idi; bu sürüm teşhis-formu standardında.\n\n**Credential (n8n) — ikisi de ŞART, ikisi de canlıda YOK (21:5x ölçümü):**\n· webhook → Header Auth **\"Recla Lead-Search Webhook Header Auth\"** · başlık `x-recla-lead-search-key` · değer yalnız credential'da ve çağıranda\n· Postgres → depoda yer tutucu `recla-postgres`; canlıdaki tek PG credential `0RrRQGJ2Gsb7UA1J` → import `--cred 'postgres=0RrRQGJ2Gsb7UA1J:Recla Supabase Postgres'`\n\n**Cevap yalnız `{ ok, count }`.** Ölçüm: bu ucu depoda çağıran 0 (app `lead-pipeline`'ı çağırıyor), canlı 82 akışta 0, yürütme 0 → eski cevaptaki ilk 5 lead satırının (Places `raw` dahil) okuyucusu yoktu.\n\n| # | İstek | Beklenen |\n|---|---|---|\n| 1 | başlıksız POST | 403 (n8n Header Auth), hiçbir düğüm koşmaz |\n| 2 | başlıklı, `owner_id` UUID değil | 400 `owner_id_invalid`, DB'ye gidilmez |\n| 3 | başlıklı, `segment` boş | 400 `segment_missing` |\n| 4 | başlıklı, owner'da `google_places` anahtarı yok | 400 \"key bağlı değil\" |\n| 5 | başlıklı, anahtar var | 200 `{ok:true,count:N}` · `leads` upsert (`owner_id`,`place_id`) |\n\nImport `n8n.sh import` eşleşeni pasife alıp yeni kopyayı HEMEN AKTİF eder (`n8n_araci.py:174-176`) → önce credential'ları kur, sonra 1–5'i koş.\n",
+        "height": 620,
+        "width": 760,
+        "color": 3
+      },
+      "id": "sticky-test",
+      "name": "TEST EDİLMEDİ - nasıl doğrulanır",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -440
       ]
     }
   ],
@@ -178,7 +252,36 @@
       "main": [
         [
           {
+            "node": "Kapı: kimlik başlığı + alanlar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kapı: kimlik başlığı + alanlar": {
+      "main": [
+        [
+          {
+            "node": "Geçerli mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Geçerli mi?": {
+      "main": [
+        [
+          {
             "node": "Owner + meta.api_keys oku",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: reddedildi",
             "type": "main",
             "index": 0
           }
