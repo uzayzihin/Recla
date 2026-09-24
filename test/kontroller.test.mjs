@@ -272,6 +272,9 @@ const TEMEL = {
   unsub_base_url: 'https://recla.app/ret.html', plan: 'free', mail_channel: '',
   gate_allowed: true, gate_reason: null, checks_run: [], checks_skipped: [],
   email_status: 'good', email_status_adres: 'sukru@ornek.com.tr', email_dogrulama: null,
+  // 8. adım (alıcı başına günlük temas tavanı) burada AÇIK: bugün bu alıcıya giden 0, tavan 1.
+  // Tavanın kendi kırmızı/yeşil vakaları test/send-mail-kimlik.test.mjs'de.
+  bugun_temas: 0, gunluk_temas_tavani: 1,
 };
 const kapi = (js, ek) => kos(js, { $json: { ...TEMEL, ...ek } })[0].json;
 const YOK = { email_status: null, email_status_adres: null };
