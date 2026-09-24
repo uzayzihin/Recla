@@ -6,7 +6,7 @@ Kaynak: $/Bilinc/recla/kararlar-24eyl/RECLA-POSTGRES-KOPUK.md §4 E (24 Eyl). n8
 sorguları yalnız PLANLAR; bu betik akışlardaki SQL'i DOSYADAN okur ve gerçek satırlarla ÇALIŞTIRIR:
 
   ig-inbound.json        İmza sırrı: Vault (beklenen imza) · Meta doğrulama: Vault (fail-closed)
-  wa-command-panel.json  Owner match (from_wa) · Top 10 lead · Pending batch sayısı
+  _eski/wa-command-panel.json  Owner match (from_wa) · Top 10 lead · Pending batch sayısı  (emekli akış; SQL yine sınanır)
   lead-search.json       Owner + meta.api_keys oku
 
 Tek transaction: kurulum → PREPARE (akıştaki metin, birebir) → EXECUTE (n8n'in $1..$n'i gibi) →
@@ -63,9 +63,9 @@ assert meta_imza(SIR, GOVDE) != meta_imza(SIR, json.dumps(json.loads(GOVDE)).enc
 Q = {
     "vault":   sorgu("ig-inbound.json", "İmza sırrı: Vault (beklenen imza)"),
     "dog":     sorgu("ig-inbound.json", "Meta doğrulama: Vault (fail-closed)"),
-    "owa":     sorgu("wa-command-panel.json", "Owner match (from_wa)"),
-    "top":     sorgu("wa-command-panel.json", "Top 10 lead"),
-    "bekleyen": sorgu("wa-command-panel.json", "Pending batch sayısı"),
+    "owa":     sorgu("_eski/wa-command-panel.json", "Owner match (from_wa)"),
+    "top":     sorgu("_eski/wa-command-panel.json", "Top 10 lead"),
+    "bekleyen": sorgu("_eski/wa-command-panel.json", "Pending batch sayısı"),
     "lsown":   sorgu("lead-search.json", "Owner + meta.api_keys oku"),
 }
 ENJ = "' OR '1'='1"
