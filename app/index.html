@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="Recla" />
 <meta property="og:title" content="Recla — işletmenin satış robotu" />
 <meta property="og:description" content="Lead bulur, mesaj atar — onay akışıyla gönderir. Beyni Reader Claud, eli bağlı Gmail. PCS Yazılım ürünü." />
-<meta property="og:url" content="https://recla.app/" />
+<meta property="og:url" content="https://recla.app/app" />
 <!-- İŞ 7 — önce icon.svg idi. WhatsApp, LinkedIn ve Twitter/X SVG önizleme
      GÖSTERMEZ: bağlantı paylaşıldığında kart görselsiz çıkıyordu, yani
      paylaşımın en görünür yüzeyi boştu. 1200x630 PNG'ye çevrildi.
@@ -34,10 +34,11 @@
 <meta name="twitter:image" content="https://recla.app/public/og-cover.png" />
 <meta name="twitter:image:alt" content="Müşterini Recla bulsun — sen gönder demeden hiçbir şey gitmez." />
 
-<!-- İŞ 8 — schema.org. Fiyatlar sayfadaki fiyat kartlarıyla BİREBİR:
-     Classic $0/ay · Pro $19/ay · Business $79/ay (index.html pricing__price).
-     Sayfada fiyat değişirse burası da değişmeli; uyuşmazlık Google
-     tarafında yapılandırılmış veri hatası sayılır. -->
+<!-- İŞ 8 · schema.org. Fiyat (Offer) taşımaz: eski plan fiyatları kalktı
+     (FIYAT-YENIDEN §4 4.2 · 4.3). Recla'nın fiyatı kapsam yazıldıktan sonra
+     görüşmede verilir; bu sayfanın yapılandırılmış verisine plan fiyatı
+     yazılmaz (test/app-fiyat.test.mjs). Kök sayfanın teklifleri kendi
+     üreticisinde (tools/kur). -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -111,33 +112,7 @@
       "inLanguage": "tr-TR",
       "description": "Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez.",
       "image": "https://recla.app/public/og-cover.png",
-      "publisher": { "@id": "https://recla.app/#kurum" },
-      "offers": [
-        {
-          "@type": "Offer",
-          "name": "Classic",
-          "price": "0",
-          "priceCurrency": "USD",
-          "category": "Email",
-          "url": "https://recla.app/#/pricing"
-        },
-        {
-          "@type": "Offer",
-          "name": "Pro",
-          "price": "19",
-          "priceCurrency": "USD",
-          "category": "Email + Instagram DM",
-          "url": "https://recla.app/#/pricing"
-        },
-        {
-          "@type": "Offer",
-          "name": "Business",
-          "price": "79",
-          "priceCurrency": "USD",
-          "category": "Email + Instagram DM + WhatsApp Business",
-          "url": "https://recla.app/#/pricing"
-        }
-      ]
+      "publisher": { "@id": "https://recla.app/#kurum" }
     }
   ]
 }
@@ -1198,39 +1173,6 @@ html.rc-standalone body{background:var(--bg)}
 @media (prefers-reduced-motion: reduce) {
   .rc-mark { animation: none; }
 }
-
-/* Pricing screen — kullanıcıya satış için tier comparison */
-.screen[data-screen="pricing"] { background: var(--bg); }
-.pricing { display: flex; flex-direction: column; height: 100%; padding: 0; overflow-y: auto; }
-.pricing__header { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--hairline); position: sticky; top: 0; background: var(--bg); z-index: 2; }
-.pricing__title { flex: 1; text-align: center; font: 600 16px/1.2 'Inter',sans-serif; color: var(--ink); }
-.pricing__lede { padding: 18px 20px 12px; font: 400 14px/1.5 'Inter',sans-serif; color: var(--muted); text-align: center; }
-.pricing__hero { padding: 24px 22px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.pricing__hero-mascot { width: 56px; height: 80px; flex-shrink: 0; }
-.pricing__hero-title { font: 600 26px/1.2 'Fraunces',Georgia,serif; color: var(--ink); margin: 4px 0 2px; letter-spacing: -.01em; max-width: 540px; }
-.pricing__hero-sub { font: 400 14.5px/1.55 'Inter',sans-serif; color: var(--ink); max-width: 480px; margin: 0; opacity: .85; }
-.pricing__hero-sub b { font-weight: 600; }
-.pricing__hero-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
-.pricing__hero-pill { font: 500 11.5px/1.2 'Inter',sans-serif; color: var(--ink); background: var(--surface); border: 1px solid var(--hairline); padding: 5px 11px; border-radius: 99px; }
-.pricing__grid { display: grid; grid-template-columns: 1fr; gap: 14px; padding: 10px 16px 24px; }
-@media (min-width: 760px) { .pricing__grid { grid-template-columns: repeat(3, 1fr); max-width: 1080px; margin: 0 auto; } }
-.pricing__card { position: relative; background: var(--surface); border: 1px solid var(--hairline-2); border-radius: 18px; padding: 22px 18px; display: flex; flex-direction: column; }
-.pricing__card--featured { border-color: var(--ink); border-width: 2px; }
-.pricing__badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 4px 12px; border-radius: 99px; font: 700 10px/1 'Inter',sans-serif; letter-spacing: .08em; }
-.pricing__name { font: 600 16px/1 'Inter',sans-serif; color: var(--ink); margin-bottom: 6px; }
-.pricing__price { font: 700 30px/1 'Fraunces',Georgia,serif; color: var(--ink); margin-bottom: 4px; }
-.pricing__price span { font: 500 13px/1 'Inter',sans-serif; color: var(--muted); margin-left: 4px; }
-.pricing__channels { font: 500 12.5px/1.4 'Inter',sans-serif; color: var(--muted); margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--hairline); }
-.pricing__feats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-.pricing__feats li { font: 400 12.5px/1.4 'Inter',sans-serif; color: var(--ink); padding-left: 18px; position: relative; }
-.pricing__feats li::before { content: '✓'; position: absolute; left: 0; color: var(--muted); font-weight: 700; }
-.pricing__cta { margin-top: 18px; background: var(--ink); color: var(--bg); border: 0; border-radius: 12px; padding: 12px 18px; font: 600 14px/1 'Inter',sans-serif; cursor: pointer; transition: background .15s ease, transform .1s ease; font-family: inherit; }
-.pricing__cta:hover { background: #0F0D0A; }
-.pricing__cta:active { transform: scale(.98); }
-.pricing__cta--alt { background: var(--bg); color: var(--ink); border: 1px solid var(--hairline-2); }
-.pricing__cta--alt:hover { background: var(--surface-2); }
-.pricing__foot { padding: 0 20px 28px; font: 400 12px/1.5 'Inter',sans-serif; color: var(--muted); text-align: center; }
-.pricing__foot a { color: var(--ink); }
 
 /* In-flight onboard placeholder — Reader Claud arkaplanda çalışıyor */
 .rc-bub.rc-pending { font-style: italic; opacity: 0.75; }
@@ -2366,7 +2308,6 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-upgrade-sheet .rc-up__tier.is-current{opacity:.7}
 #rc-upgrade-sheet .rc-up__tier-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px}
 #rc-upgrade-sheet .rc-up__tier-name{font:600 14px/1 'Inter',system-ui,sans-serif;color:var(--ink)}
-#rc-upgrade-sheet .rc-up__tier-price{font:600 13px/1 'Inter',system-ui,sans-serif;color:var(--ink)}
 #rc-upgrade-sheet .rc-up__tier-channels{font:500 12px/1.4 'Inter',system-ui,sans-serif;color:var(--muted);margin-bottom:4px}
 #rc-upgrade-sheet .rc-up__tier-desc{font:400 12px/1.4 'Inter',system-ui,sans-serif;color:var(--muted)}
 #rc-upgrade-sheet .rc-up__tier-badge{position:absolute;top:10px;right:12px;font:600 9.5px/1 'Inter',system-ui,sans-serif;background:var(--accent-soft);color:var(--ink);padding:3px 7px;border-radius:99px;letter-spacing:.4px;text-transform:uppercase}
@@ -2791,79 +2732,8 @@ html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
         </div>
       </section>
 
-      <!-- Pricing — public landing for kullanıcı (işletme). Reachable
-           via #/pricing hash; doesn't require auth so prospects can read
-           tiers before clicking Google ile devam. -->
-      <section class="screen" data-screen="pricing">
-        <div class="pricing">
-          <div class="pricing__header">
-            <button class="iconbtn" data-back aria-label="Geri">
-              <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-            </button>
-            <div class="pricing__title">Recla planları</div>
-            <div style="width:40px"></div>
-          </div>
-          <div class="pricing__hero">
-            <svg class="pricing__hero-mascot" viewBox="0 0 7 10" aria-hidden="true">
-              <polygon points="2,1 2,4 5,4" fill="var(--gold)"/>
-            </svg>
-            <h1 class="pricing__hero-title"><span class="rc-gold">Recla</span> — işletmenin satış robotu</h1>
-            <p class="pricing__hero-sub">Lead bulur, mesaj atar, takibi tutar — <b>onaylanırsa</b> gönderir. Beyni <span class="rc-gold">Re</span>ader <span class="rc-gold">Cla</span>ud. Eli bağlı Gmail.</p>
-            <div class="pricing__hero-pills">
-              <span class="pricing__hero-pill">🤖 7/24 çalışır</span>
-              <span class="pricing__hero-pill">✓ Onay şart</span>
-              <span class="pricing__hero-pill">📊 Şeffaf — her şey görünür</span>
-              <span class="pricing__hero-pill">🇹🇷 Türkçe</span>
-            </div>
-          </div>
-          <div class="pricing__lede">Sıfır risk başla, müşteri arttıkça yükselt.</div>
-          <div class="pricing__grid">
-            <div class="pricing__card" data-tier="free">
-              <div class="pricing__name">Classic</div>
-              <div class="pricing__price">$0<span>/ay</span></div>
-              <div class="pricing__channels">Email</div>
-              <ul class="pricing__feats">
-                <li>Reader Claud kurulum + plan</li>
-                <li>Lead arama (Google Places)</li>
-                <li>Bağlı Gmail'den gönderim</li>
-                <li>Şeffaf onay kuyruğu</li>
-                <li>Sınırsız chat</li>
-              </ul>
-              <button class="pricing__cta pricing__cta--alt" data-pricing-cta="free">Hemen başla</button>
-            </div>
-            <div class="pricing__card pricing__card--featured" data-tier="pro">
-              <div class="pricing__badge">EN POPÜLER</div>
-              <div class="pricing__name">Pro</div>
-              <div class="pricing__price">$19<span>/ay</span></div>
-              <div class="pricing__channels">Email + Instagram DM</div>
-              <ul class="pricing__feats">
-                <li>Classic'teki her şey</li>
-                <li>Instagram DM (Meta Business)</li>
-                <li>Görsel pazarda geniş erişim</li>
-                <li>Aynı plan, daha fazla kanal</li>
-                <li>Anthropic API bizim</li>
-              </ul>
-              <button class="pricing__cta" data-pricing-cta="pro">Pro'ya yükselt</button>
-            </div>
-            <div class="pricing__card" data-tier="business">
-              <div class="pricing__name">Business</div>
-              <div class="pricing__price">$79<span>/ay</span></div>
-              <div class="pricing__channels">Email + Instagram DM + WhatsApp Business</div>
-              <ul class="pricing__feats">
-                <li>Pro'daki her şey</li>
-                <li>WhatsApp Business Messages (360dialog dahil)</li>
-                <li>Türkiye'nin %95 mesajlaşma kanalı</li>
-                <li>Esnafa direkt ulaşım</li>
-                <li>Premium öncelikli destek</li>
-              </ul>
-              <button class="pricing__cta" data-pricing-cta="business">Business'a geç</button>
-            </div>
-          </div>
-          <div class="pricing__foot">
-            <p>v1 pilot dönemi — Classic ve Pro test kullanıcılarına açık. Business için <a href="mailto:uzayzihin@gmail.com">iletişime geçin</a>.</p>
-          </div>
-        </div>
-      </section>
+      <!-- Fiyat ekranı (#/pricing) kalktı: FIYAT-YENIDEN §4 4.1. Adres artık
+           teşhis formuna gider (aşağıda boot ve hashchange yönlendirmesi). -->
 
       <!-- Intro overlay kaldırıldı — landing doğrudan hero (Recla + "Ne satıyorsunuz?")
            olacak; splash/flash yok. -->
@@ -9598,7 +9468,7 @@ async function showSettingsSheet(){
       };
     }
   } catch (_) {}
-  const planLabel = ({ free: "Classic ($0)", pro: "Pro ($19/ay)", business: "Business ($79/ay)" })[o.plan] || o.plan;
+  const planLabel = ({ free: "Classic", pro: "Pro", business: "Business" })[o.plan] || o.plan;
   const settings = o.settings || {};
   const autoCap = settings.auto_approve_cap_tl ?? '';
   const autoFollowup = settings.auto_followup_enabled !== false; // default true
@@ -11120,9 +10990,9 @@ function showUpgradeSheet(requiredTier, channelType){
 
   const ownerPlan = window.RECLA?.owner?.plan || "free";
   const tiers = [
-    { id: "free",     name: "Classic",  price: "$0",     channels: ["Email"],                                              desc: "Sıfır risk başlangıç — bağlı Gmail."  },
-    { id: "pro",      name: "Pro",      price: "$19/ay", channels: ["Email", "Instagram DM"],                              desc: "Görsel pazar — IG DM ile geniş erişim."          },
-    { id: "business", name: "Business", price: "$79/ay", channels: ["Email", "Instagram DM", "WhatsApp Business"],         desc: "Türkiye'nin %95 mesajlaşma kanalı, tam paket."   },
+    { id: "free",     name: "Classic",  channels: ["Email"],                                              desc: "Sıfır risk başlangıç: bağlı Gmail."  },
+    { id: "pro",      name: "Pro",      channels: ["Email", "Instagram DM"],                              desc: "Görsel pazar: IG DM ile geniş erişim."          },
+    { id: "business", name: "Business", channels: ["Email", "Instagram DM", "WhatsApp Business"],         desc: "Türkiye'nin %95 mesajlaşma kanalı, tam paket."   },
   ];
   const planLabel = (id) => (tiers.find(t => t.id === id)?.name) || "Classic";
   const channelLabel = ({ email: "Email", instagram: "Instagram DM", whatsapp: "WhatsApp Business" })[channelType] || channelType;
@@ -11142,7 +11012,6 @@ function showUpgradeSheet(requiredTier, channelType){
           <div class="rc-up__tier ${t.id === ownerPlan ? "is-current" : ""} ${t.id === requiredTier ? "is-required" : ""}">
             <div class="rc-up__tier-head">
               <span class="rc-up__tier-name">${t.name}</span>
-              <span class="rc-up__tier-price">${t.price}</span>
             </div>
             <div class="rc-up__tier-channels">${t.channels.join(" · ")}</div>
             <div class="rc-up__tier-desc">${t.desc}</div>
@@ -11745,22 +11614,23 @@ function el(tag, cls){
   const params = new URLSearchParams(location.search);
   const skip = params.get("skip") === "1";
   const forced = params.get("screen");
+  // #/pricing: fiyat ekranı kalktı (FIYAT-YENIDEN §4 4.1); adres, girişli ya da
+  // girişsiz, teşhis formuna gider. Eski bağlantı boş ekran açmaz.
+  if(location.hash === "#/pricing" || forced === "pricing"){ location.replace("/#teshis-formu"); return; }
   if(forced){ showScreen(forced); return; }
-  // #/pricing landing — public, no auth required
-  if(location.hash === "#/pricing"){ showScreen("pricing"); return; }
   // Onboarding wizard removed — Claude handles first-time setup conversationally
   // via the recla_update_owner tool when the owner row has missing fields.
   showScreen("home");
 })();
 
-// Hash-based routing for public pages (only #/pricing for now)
+// Hash-based routing for public pages: #/pricing teşhis formuna gider (4.1).
 window.addEventListener("hashchange", () => {
-  if(location.hash === "#/pricing") showScreen("pricing");
+  if(location.hash === "#/pricing") location.replace("/#teshis-formu");
   else if(location.hash === "" || location.hash === "#") showScreen("home");
 });
 
 // Pricing CTA wiring
-//  • Classic ($0) → sign in flow (#/connect).
+//  • Classic → sign in flow (#/connect).
 //  • Pro / Business → upgrade modal: if signed in, posts an
 //    upgrade_requests row (pilot manual billing); if not, redirect to
 //    sign-in then return to pricing#tier=...
@@ -11812,7 +11682,7 @@ async function openUpgradeRequestModal(targetTier) {
     }
   } catch (_) { /* fall through to manual modal */ }
 
-  const tierLabel = ({ pro: "Pro ($19/ay)", business: "Business ($79/ay)" })[targetTier] || targetTier;
+  const tierLabel = ({ pro: "Pro", business: "Business" })[targetTier] || targetTier;
   const channelsLine = ({
     pro: "Email + Instagram DM",
     business: "Email + Instagram DM + WhatsApp Business",
@@ -14366,12 +14236,11 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   }
   /* tam genislikte ama KISA dugmeler: yuksekligi 44e cikar */
   .cat__add{ min-height:44px; }
-  .pricing__cta{ min-height:48px; }
   /* arama alani: 18px cok ince — yazarken hedefi kaybettiriyor */
   .ch__search-input{ min-height:40px; }
   .ch__search{ min-height:44px; }
   /* metin ici baglantilar: satir yuksekligi ile 44e tasi */
-  .rc-ds__body a, .pricing a{ display:inline-block; padding:12px 2px; }
+  .rc-ds__body a{ display:inline-block; padding:12px 2px; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
