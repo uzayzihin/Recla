@@ -6,10 +6,10 @@
 // Ek (şef): og:url canonical ile aynı adres (PR #42 açık madde 12).
 //
 // Kaynak olduğu gibi okunur, betik silinmez: fiyatların çoğu betikteki şablon dizgisindeydi (4.3 · 4.6 · 4.8).
-// Stripe sözü taşıyan satırlardaki rakamlar (4.4 Stripe kurulum bloğu · 4.7 Yardım cevabı) PR-ödeme'nin işi (§4 İş 5 düzeni
-// kural 2). Muafiyet koşullu: yalnız o satırların birebir işareti (ODEME_ISARET) ve b13d4d3'te ölçülen tavan (3 satır ·
-// 4 geçiş). PR-ödeme onları kaldırınca 0 olur. Başka bir "Stripe" satırı muaf değildir; tavan aşılırsa kapı durur
-// (öz-denetim 1. tur bulgu 2: koşulsuz muafiyet, muaf satıra eklenen fiyatı görmüyordu).
+// Stripe sözü taşıyan satırlardaki rakamlar (4.4 Stripe kurulum bloğu · 4.7 Yardım cevabı) PR-ödeme'nin (#52) işiydi (§4 İş 5
+// düzeni kural 2); o satırlar koşullu muafiyetle (b13d4d3'te ölçülen tavan 3 satır · 4 geçiş) bekledi. #52 onları kaldırdı;
+// main ile birleşmede (24 Eyl, düzen kural 4) muafiyet kapandı: /app kaynağında her geçiş sorundur, "Stripe" satırı dahil.
+// Eski satırların birebir işaretleri (ODEME_ISARET) yalnız kırmızı örnekte: geri gelirlerse kapı durur.
 // Okunan her kalıp en az bir kez bulunmalı: kaynak yeniden yazılır da kalıp tutmazsa kapı sessizce geçmez, durur.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,26 +22,20 @@ const APP = 'app/index.html';
 const KOK_SAYFA = 'index.html';
 // "$0" · "$19" · "$79" ve boşluklu biçimi. Ardından rakam ya da ondalık/binlik ayracı + rakam gelmez ("~$0.04" WhatsApp
 // mesaj maliyeti, "$10.000" müşteri eşiği, "$190" ayrı sayı, "$19,99" başka tutar); cümle sonu noktası engel değil
-// ("Pro $19." yakalanır; ilk sürüm onu kaçırıyordu, kırmızı "muaf PR-ödeme satırına fiyat eklenir" gösterdi).
+// ("Pro $19." yakalanır; ilk sürüm onu kaçırıyordu, o günkü kırmızı "muaf PR-ödeme satırına fiyat eklenir" gösterdi).
 const FIYAT = /\$\s?(?:0|19|79)(?!\d|[.,]\d)/g;
-// PR-ödeme satırlarının birebir işaretleri (b13d4d3 :11227 · :11228 · :9303).
+// Eski PR-ödeme satırlarının birebir işaretleri (b13d4d3 :11227 · :11228 · :9303); muafiyet yok, yalnız kırmızı örnek.
 // Kaynaktaki uzun tire \u2014 kaçışıyla yazıldı (bu dosyada em dash yok).
 const ODEME_ISARET = ["{ what: 'Payment Link \u2014 Pro plan (", "{ what: 'Payment Link \u2014 Business plan (", 'Settings → Plan → "Aboneliği yönet (Stripe portal)"'];
-const ODEME_TAVAN = { satir: 3, gecis: 4 };   // 4.4: "$19" + "$19/ay" · "$79"; 4.7: "$0"
 const TESHIS = '/#teshis-formu';
 
 function denetle(app, kok) {
   const sorun = [];
   const satirlar = app.split('\n');
-  const muaf = { satir: 0, gecis: 0 };
   satirlar.forEach((satir, i) => {
     const bul = satir.match(FIYAT);
-    if (!bul) return;
-    if (ODEME_ISARET.some((x) => satir.includes(x))) { muaf.satir += 1; muaf.gecis += bul.length; return; }
-    sorun.push(`${APP}:${i + 1} plan fiyatı: ${bul.join(' ')}`);
+    if (bul) sorun.push(`${APP}:${i + 1} plan fiyatı: ${bul.join(' ')}`);
   });
-  if (muaf.satir > ODEME_TAVAN.satir || muaf.gecis > ODEME_TAVAN.gecis)
-    sorun.push(`PR-ödeme satırında fiyat ${muaf.satir} satır · ${muaf.gecis} geçiş > tavan ${ODEME_TAVAN.satir} · ${ODEME_TAVAN.gecis}`);
 
   const ld = [...app.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
   if (ld.length === 0) sorun.push('JSON-LD bloğu yok (kalıp tutmadı)');
@@ -101,7 +95,8 @@ const KIRMIZI = [
   ['fiyat ekranı bölümü geri gelir', (s) => s.replace('</body>', '<section class="screen" data-screen="pricing"></section></body>')],
   ['kanal kilidi penceresine price alanı döner', (s) => s.replace('name: "Pro",      channels:', 'name: "Pro",      price: "Pro", channels:')],
   ['yeni bir "Stripe" satırı fiyat taşır (muaf değil)', (s) => s.replace('</body>', '<p>Stripe Payment Link: $79</p></body>')],
-  ['muaf PR-ödeme satırına fiyat eklenir (geçiş tavanı)', (s) => s.replace('sonra Classic\'e ($0) iner', 'sonra Classic\'e ($0) iner, Pro $19')],
+  ['eski PR-ödeme satırı fiyatıyla geri gelir: Payment Link Pro (muafiyet kapandı)', (s) => s.replace('</body>', `<script>[${ODEME_ISARET[0]}$19)', link: '' }]</script></body>`)],
+  ['eski PR-ödeme satırı fiyatıyla geri gelir: Yardım cevabı (muafiyet kapandı)', (s) => s.replace('</body>', `<div>${ODEME_ISARET[2]}. Sonra Classic'e ($0) iner.</div></body>`)],
   ['JSON-LD priceRange döner', (s) => s.replace('"publisher": { "@id": "https://recla.app/#kurum" }', '"publisher": { "@id": "https://recla.app/#kurum" }, "priceRange": "$$"')],
   ['?screen=pricing yönlendirmesi kalkar', (s) => s.replace('if(location.hash === "#/pricing" || forced === "pricing"){', 'if(location.hash === "#/pricing"){')],
 ];
