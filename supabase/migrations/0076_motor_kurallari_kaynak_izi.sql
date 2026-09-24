@@ -1,12 +1,15 @@
 -- ============================================================================
--- 0076 (ÖNERİ) · PANELDE MOTOR METNİ: "ders" → "kaynak izi" dili
+-- 0076 · PANELDE MOTOR METNİ: "ders" → "kaynak izi" dili
 -- ============================================================================
--- DURUM: ÖNERİ. UYGULANMADI. Bu dosya bilerek `supabase/migrations/` DIŞINDA
---   duruyor: `uygula.sh` ve `tests/calistir.sh` migrations/ klasörünü tarar,
---   buradaki dosyayı görmez. Canlı veritabanına dokunmaz.
---   Uygulamak için (kullanıcı "evet" dedikten sonra): dosyayı
---   `supabase/migrations/0076_motor_kurallari_kaynak_izi.sql` adına TAŞI,
---   önce `tests/calistir.sh`, sonra `uygula.sh` (prova → --canli).
+-- DURUM: UYGULANDI 24 Eyl 2026 (SQL Editor, şef doğrulaması).
+--   24 Eyl 04:0x TSİ: kullanıcı bu metni Supabase SQL Editor'de çalıştırdı;
+--   şef canlı panelden doğruladı: "ders" 47 → 2 (ikisi fiil), "kurs" 18 → 0,
+--   fark 0. Onay: kullanıcı 23 Eyl 07:06 "hepsine evet"
+--   (Bilinc/orkestra/20-MUTABAKAT-24eyl.md:48). Aynı gün `supabase/oneri/`'den
+--   buraya taşındı (git mv, PR #42); o güne dek bilerek migrations/ dışındaydı.
+--   Aşağıdaki SQL taşımada değişmedi. `comment on function` dizgelerindeki
+--   "(öneri)" canlıya o hâliyle yazıldı, bilerek bırakıldı. Yeniden çalıştırmak
+--   zararsız: iki fonksiyon da `create or replace`.
 --
 -- KARAR: kullanıcı 23 Eyl 2026: recla.app'te "ders" tabiri yerine mekanizmanın
 --   adı: kaynak izi · Source Trail (Bilinc/recla/kararlar-23eyl/MEKANIZMA-ADI.md).
