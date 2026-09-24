@@ -23,7 +23,9 @@ ALT_BAG = [("/kvkk","KVKK"),("/gizlilik","Gizlilik"),("/kosullar","Koşullar"),(
 SAYFALAR = {   # dosya: (kendi yolu, gezinme var mı)
  "hakkimizda.html":("/hakkimizda",True), "iletisim.html":("/iletisim",True),
  "kvkk.html":("/kvkk",True), "kosullar.html":("/kosullar",True),
- "gizlilik.html":("/gizlilik",True), "satin-al.html":("/satin-al",True),
+ "gizlilik.html":("/gizlilik",True),
+ # satin-al.html 24 Eyl'de docs/arsiv/'e taşındı (FIYAT-YENIDEN §4 5.5: eski SaaS planları ve Stripe, canlıda sunulmuyordu;
+ # /satin-al yönlendirmesi vercel.json'da sürer). Çerçeve artık basmaz; aşağıdaki satin-al adımları dosya yoksa atlar.
  "ret.html":("/ret",False),        # işlemsel sayfa: marka var, gezinme YOK (kişiye özel jeton taşır)
 }
 
@@ -632,9 +634,10 @@ def adimlar():
     c.write_text(x, encoding="utf-8"); print("assets/legal.css · palet terracotta + karanlık mod + çerçeve stilleri")
 
     # 2) satin-al kendi stilini taşıyor: aynı palet + çerçeve stilleri gövdesine
-    sp = HEDEF/"satin-al.html"; sx = sp.read_text(encoding="utf-8")
-    if "recla-palet-v1" not in sx: sx = re.sub(r':root \{.*?\n\}', PALET, sx, count=1, flags=re.S)
-    if "rc-legal__foot-copy" not in sx:
+    sp = HEDEF/"satin-al.html"
+    sx = sp.read_text(encoding="utf-8") if sp.exists() else None     # 5.5: arşivde; yoksa adım atlanır
+    if sx is not None and "recla-palet-v1" not in sx: sx = re.sub(r':root \{.*?\n\}', PALET, sx, count=1, flags=re.S)
+    if sx is not None and "rc-legal__foot-copy" not in sx:
         sx = sx.replace("</style>", CERCEVE_CSS + """
 .rc-legal__top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid var(--hairline);max-width:1040px;margin:0 auto;padding-inline:20px}
 .rc-legal__nav{display:flex;gap:16px;font-size:13px;font-weight:500}
@@ -643,7 +646,8 @@ def adimlar():
 .rc-legal__foot-links{display:flex;gap:16px;flex-wrap:wrap}
 .rc-legal__foot-links a{color:var(--muted)}
 </style>""", 1)
-    sp.write_text(sx, encoding="utf-8"); print("satin-al.html · palet + çerçeve stilleri")
+    if sx is not None:
+        sp.write_text(sx, encoding="utf-8"); print("satin-al.html · palet + çerçeve stilleri")
 
     # 3) ret.html kendi paletini taşıyor ve zaten terracotta; yalnız marka adlarını hizala
     rp = HEDEF/"ret.html"; rx = rp.read_text(encoding="utf-8")
@@ -726,7 +730,8 @@ def terim_sina():
     KIRMIZI = [
         ("hakkimizda.html", "</main>", "<p>Ders vakası</p></main>", "çerçeve sayfası /hakkimizda gövdesinde 'Ders'"),
         ("iletisim.html", "</main>", '<p title="Lesson 4">x</p></main>', "çerçeve sayfası /iletisim özniteliğinde 'Lesson'"),
-        ("satin-al.html", "</body>", "<p>Bu derse göre fiyat yükselir.</p></body>", "/satin-al: TERIM_FIIL dışında 'derse'"),
+        # 5.5: satin-al.html arşivde; aynı kırmızı çerçevenin bastığı /kosullar'da.
+        ("kosullar.html", "</main>", "<p>Bu derse göre fiyat yükselir.</p></main>", "/kosullar: TERIM_FIIL dışında 'derse'"),
         ("isletme-test.html", "</body>", "<p>Profesörün notu</p></body>", "üreticisiz /isletme-test gövdesinde 'Profesör'"),
         # Baloncuk ipucu (kullanıcı kararı 23 Eyl 09:2x: "bir daha dokun: kaynak izi"). Eski ipucu tabir sözcüğü taşımıyor,
         # tabir taraması görmüyordu; ipucu_kapisi() görür.
