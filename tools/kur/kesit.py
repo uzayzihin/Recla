@@ -12,9 +12,9 @@ beceri dizininin içinde arıyor ve bağ özgün yola çözülüyor. Ölçüm k�
 (st_birthtime). Sembolik bağlar ve araç dizinleri (.venv · node_modules · .git · __pycache__) atlanır: hiçbir üretici
 onları okumaz.
 
-SINIR: kesitten sonra DEĞİŞTİRİLMİŞ dosya bugünkü içeriğiyle girer, kesitten sonra SİLİNMİŞ ya da taşınmış dosya geri
-gelmez. Bu yüzden kesitle yapılan basım, aynı anın basılı sayfalarıyla bayt bayt karşılaştırılır; fark varsa kesit o anı
-kuramamıştır.
+SINIR: kesitten sonra DEĞİŞTİRİLMİŞ dosya bugünkü içeriğiyle girer (kesit bunları sayar ve adıyla basar), kesitten sonra
+SİLİNMİŞ ya da taşınmış dosya geri gelmez. Bu yüzden kesitle yapılan basım, aynı anın basılı sayfalarıyla bayt bayt
+karşılaştırılır; fark varsa kesit o anı kuramamıştır.
 
 Kullanım:
   python3 tools/kur/kesit.py 2026-09-23T10:46:05 <boş hedef dizin>
@@ -47,7 +47,7 @@ def kur(an, hedef, kaynak=KAYNAK):
     hedef = pathlib.Path(hedef)
     if hedef.exists() and any(hedef.iterdir()):
         raise KesitDurdu("kesit: hedef boş değil: %s" % hedef)
-    say = {"dosya": 0, "dizin": 0, "sonra_dogan": 0}
+    say = {"dosya": 0, "dizin": 0, "sonra_dogan": 0, "sonra_degisen": []}
     for alan in ALAN:
         k = kaynak/alan
         if not k.exists():
@@ -59,6 +59,8 @@ def kur(an, hedef, kaynak=KAYNAK):
             (hedef/alan).parent.mkdir(parents=True, exist_ok=True)
             klonla(k, hedef/alan)
             say["dosya"] += 1
+            if k.stat().st_mtime > t:
+                say["sonra_degisen"].append(alan)
             continue
         for kok, dizinler, dosyalar in os.walk(k):
             p = pathlib.Path(kok)
@@ -84,6 +86,8 @@ def kur(an, hedef, kaynak=KAYNAK):
                     continue
                 klonla(q, yer/f)
                 say["dosya"] += 1
+                if q.stat().st_mtime > t:                      # SINIR'daki durum: görünür kalsın, gizlenmesin
+                    say["sonra_degisen"].append(str(q.relative_to(kaynak)))
     return say
 
 
@@ -92,5 +96,8 @@ if __name__ == "__main__":
         raise SystemExit("kullanım: python3 kesit.py <YYYY-MM-DDTHH:MM:SS> <boş hedef dizin>")
     an = datetime.datetime.fromisoformat(sys.argv[1])
     say = kur(an, sys.argv[2])
-    print("kesit %s · kaynak %s · klonlanan dosya %d · dizin %d · kesitten sonra doğan (girmedi) %d"
-          % (an.isoformat(), KAYNAK, say["dosya"], say["dizin"], say["sonra_dogan"]))
+    print("kesit %s · kaynak %s · klonlanan dosya %d · dizin %d · kesitten sonra doğan (girmedi) %d · kesitten sonra "
+          "değişmiş, bugünkü içerikle girdi %d" % (an.isoformat(), KAYNAK, say["dosya"], say["dizin"], say["sonra_dogan"],
+                                                  len(say["sonra_degisen"])))
+    for y in sorted(say["sonra_degisen"])[:10]:
+        print("  değişmiş: %s" % y)

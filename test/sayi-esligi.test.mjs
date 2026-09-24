@@ -183,14 +183,19 @@ test('kırmızı: denetçi günlüğü yeni hüküm alır, / ve /yatirimci eski 
 
 test('kırmızı: /robots damgası günlüğün en yeni satırından eskiyse durur (main hâli: 09:04 ↔ 09:58)', () => {
   const d = kopya();
-  d['robots.html'] = d['robots.html'].replace(/(Bu sayfadaki sayılar[^<]*?saat )\d\d:\d\d/g, '$100:01');
+  // Gün ve ay da geri alınır (1 Ocak 00:01): yalnız saat geri alınsaydı, günlüğün en yeni satırı önceki günde olan bir basımda
+  // örnek kırmızı olmazdı.
+  const ALT = new RegExp(`(Bu sayfadaki sayılar[^<]*?)${UZUN_TARIH.source}(,? saat )\\d\\d:\\d\\d`, 'g');
+  d['robots.html'] = d['robots.html'].replace(ALT, (_, a, g, ay, y, s) => `${a}1 Ocak ${y}${s}00:01`);
   const s = denetle(d);
   assert.ok(s.some((x) => x.includes('günlüğünün en yeni satırı ondan yeni')), s.join('\n'));
 });
 
 test('kırmızı: /robots üst ve alt cümle ayrı gün yazarsa durur', () => {
   const d = kopya();
-  d['robots.html'] = d['robots.html'].replace(/((?:Bu sayıları robot|Bu sayılar dosya)[^<]*?)(\d{1,2}) (Eylül|Ekim)/, (_, a, g, ay) => `${a}${Number(g) + 1} ${ay}`);
+  // Ay adından bağımsız: üst cümlenin günü 1 yapılır (zaten 1 ise 2), alt cümle olduğu gibi kalır.
+  const UST = new RegExp(`((?:Bu sayıları robot|Bu sayılar dosya)[^<]*?)${UZUN_TARIH.source}`);
+  d['robots.html'] = d['robots.html'].replace(UST, (_, a, g, ay, y) => `${a}${g === '1' ? 2 : 1} ${ay} ${y}`);
   const s = denetle(d);
   assert.ok(s.some((x) => x.startsWith('robots.html: üst cümle')), s.join('\n'));
 });
