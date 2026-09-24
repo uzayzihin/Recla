@@ -183,17 +183,40 @@ test('şef kararı (4): "kaydı yaz, hemen bas" (aynı saniye, 0,2 sn önce) yen
 test('KIRMIZI (onarım 7) sınayıcı saldiri1.py + aynı aile (teklif · beyaz · kapi · desen · DEPO/ bağı) → basım DURUR, --kilit KIRMIZI; karşı örnek DEPO/ yolunda depo geçer', () => {
   const r = py(`K.sina_onarim7('supervise')`);
   assert.equal(r.status, 0, cikti(r));
-  const m = r.stdout.match(/^onarım 7 \(KOK kaydında tür düşürme\): kırmızı (\d+)\/(\d+) \((\d+) senaryo .*\) · birim (\d+)\/(\d+) · karşı örnek yeşil adım (\d+) · yeşil şaşan (\d+)$/m);
+  const m = r.stdout.match(/^onarım 7 \(KOK kaydında tür düşürme\) \+ onarım 8 \(belirteç yazımı\): kırmızı (\d+)\/(\d+) \((\d+) senaryo .*; onarım 8 türevi (\d+)\) · birim (\d+)\/(\d+) · karşı örnek yeşil adım (\d+) · yeşil şaşan (\d+)$/m);
   assert.ok(m, cikti(r));
-  const [, dur, top, sen, bt, b, ya, ys] = m.map(Number);
+  const [, dur, top, sen, s8, bt, b, ya, ys] = m.map(Number);
   assert.equal(dur, top);
   assert.equal(top, sen * 2);
-  assert.ok(sen >= 7, `senaryo ${sen}`);
+  assert.ok(sen >= 14, `senaryo ${sen}`);
+  assert.ok(s8 >= 7, `onarım 8 türevi ${s8}`);                       // yol_sha birebir · ilk ekleme · eski sha · HEDEF/.. · KOK/./ · // · cift
   assert.equal(bt, b);
-  assert.ok(b >= 14, `birim ${b}`);
-  assert.equal(ya, 2);
+  assert.ok(b >= 22, `birim ${b}`);
+  assert.equal(ya, 6);                                                // DEPO/ depo 2 + onarım 8 karşı örnek (kanonik · kanonik_tam) × 2
   assert.equal(ys, 0);
   assert.doesNotMatch(r.stdout, /ONARIM 7 KAÇIRDI|ONARIM 7 YEŞİLİ ŞAŞTI/);
+});
+
+// ── onarım 8 (2) (sınayıcı 8. tur, Robotlar/site/kayit/20260924-fiyat-supervise-8tur-sinayici/turevler/yol_sha): belirteç yazımı da üreticininki ──
+test('onarım 8 (2): takma yazımlı belirteç (DEPO/.. · HEDEF/.. · KOK/./ · //) "belirteç tutmuyor"; kanonik belirteç ve koddaki liste HEDEF geçer', () => {
+  const r = py(`import json, os
+gir, _ = K._envanter('supervise')
+T = next(t for k, d, t in gir if k == 'sha256' and t.endswith('/musteri-ozet-telefon.md'))
+R = T.split('/', 1)[1]
+rel = os.path.relpath(os.path.realpath(K.KOK), os.path.realpath(K.DEPO))
+def ile(tok):
+    return K.girdi_kip_hatalari('supervise', [x for x in gir if not (x[0] == 'sha256' and x[2] == T)] + [('sha256', '0' * 64, tok)])
+print('SONUC', json.dumps({'takma': [ile(t) for t in ('DEPO/%s/%s' % (rel, R), 'HEDEF/%s/%s' % (rel, R), 'KOK/./' + R, 'KOK/' + R.replace('/', '//', 1))],
+  'kanonik': ile(T), 'liste_hedef': ('liste', '-', 'HEDEF') in gir}, ensure_ascii=False))`);
+  assert.equal(r.status, 0, cikti(r));
+  const s = JSON.parse(r.stdout.split('\n').find((l) => l.startsWith('SONUC ')).slice(6));
+  assert.equal(s.takma.length, 4);
+  for (const h of s.takma) {
+    assert.equal(h.length, 1, JSON.stringify(h));
+    assert.match(h[0], /^belirteç tutmuyor \(onarım 8\): sha256 .* · üretici bu yolu KOK\/.*musteri-ozet-telefon\.md diye yazar/);
+  }
+  assert.deepEqual(s.kanonik, []);
+  assert.equal(s.liste_hedef, true);
 });
 
 test('onarım 7 (b): bugünkü envanterin her satırı üreticinin kipinde; KOK kaydı depo satırına düşürülünce "kip tutmuyor"', () => {

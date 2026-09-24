@@ -91,6 +91,8 @@ Kurallar (her biri aşağıda KAPI ile ölçülür, biri kalırsa sayfa BASILMAZ
     kökündeki (KOK, gerçek yolla) her içerik okuması desensiz sha256 · teklif · beyaz satırıyla eşleşmek ZORUNDA (envanterde). Basım ve
     --kilit envanterdeki her satırın kipini üreticinin o yol için yazacağı kiple karşılaştırır (girdi_kipi, girdi_kip_hatalari; envanter
     kurulumu da kipi yalnız buradan alır); tür düşürme defterde gerekçeli olsa da DUR. Desenli ve 'kapi' satırı yalnız koddan.
+    Onarım 8 (2): desensiz satırın belirteci yazımıyla da üreticininki olmalı (belirtec(realpath) == belirteç); 'DEPO/../kok/…' gibi
+    takma yazım basımda ve --kilit'te DUR.
   · Robot maliyeti müşteriye varsayılan olarak gösterilmez: teklif §3.3, `Bodmxk4H` ("don't share the screen").
     --maliyet bayrağı sütunu açar; karar insanın.
   · Bağlantı önizlemesi (og · twitter) müşteriye özel: kendi kartı, başlıkta "<ad> için hazırlandı", açıklama "siz" dilinde;
@@ -6267,9 +6269,13 @@ def girdi_kip_hatalari(slug, gir):
     """Onarım 7 (b): envanterdeki her satırın (kip, yol) çifti üreticinin yazacağıyla aynı mı. Desensiz okuma satırı (sha256 · an · teklif ·
     beyaz · depo · liste): kip = girdi_kipi(aynı yol); teklif ve beyaz satırının değeri koddan. Desenli satır ve 'kapi' satırı: koddaki
     kümede (_sabit_kod_satirlari). 'arac': EV kökünde, desensiz. 'ortam' tablo denetiminde. Defter OKUNMAZ: tür düşürme (sha256 → depo ·
-    teklif · beyaz · liste) gerekçeli defter satırıyla da geçmez. Sorun listesi (boş = tutuyor)."""
+    teklif · beyaz · liste) gerekçeli defter satırıyla da geçmez. Onarım 8 (2) (sınayıcı 8. tur, turevler/yol_sha): desensiz satırın
+    belirteci YAZIMIYLA da üreticininki olmalı: belirtec(realpath(tok)) == tok. 'DEPO/../kok/<kayıt>' gibi aynı dosyaya çıkan ama
+    üreticinin hiç yazmayacağı belirteç, defterde gerekçeli olsa da DUR. Tek istisna koddaki satırın kendi yazımı (_sabit_kod_satirlari:
+    'liste HEDEF' · HEDEF = DEPO iken belirtec 'DEPO' der). Sorun listesi (boş = tutuyor)."""
     c = MUSTERI[slug]
     kod_ = set(_sabit_kod_satirlari(slug))
+    kod_yaz_ = {(k_, t_) for k_, _, t_ in kod_}                         # koddan gelen yazım ('liste HEDEF': HEDEF = DEPO iken belirtec DEPO der)
     h = []
     for kip, deger, tok in gir:
         if kip == "ortam":
@@ -6287,6 +6293,9 @@ def girdi_kip_hatalari(slug, gir):
             rp_ = os.path.realpath(belirtec_coz(tok))
         except KeyError:
             continue                                                    # "bilinmeyen kök" içerik denetiminde
+        if belirtec(rp_) != tok and (kip, tok) not in kod_yaz_:         # onarım 8 (2): yol değil YAZIM; üretici belirtec(realpath) ya da kodun satırını yazar
+            h.append("belirteç tutmuyor (onarım 8): %s %s · üretici bu yolu %s diye yazar (belirtec(realpath)); '..' · '.' · '//' · başka kök "
+                     "ya da bağ üzerinden yazım kabul edilmez%s" % (kip, tok, belirtec(rp_), " · KOK kaydı" if _kok_ici(rp_) else ""))
         bek_, _, sorun_ = girdi_kipi(slug, GIRDI_KIP_TURU[kip], rp_)
         if sorun_:
             h.append("kip tutmuyor (onarım 7): %s %s · üretici bu okumayı envantere yazamaz: %s" % (kip, tok, sorun_))
@@ -7729,6 +7738,40 @@ def sina_basim_ani(slug, n=10, eski=False):
             out.append((rc2 == 0 and "ÇIKTI KİLİDİ YEŞİL" in o2, int(m_.group(1)), m_.group(2) == "True", ilk[:220]))
     return out
 
+def _sina_taban_ilk(d_, c):
+    """Onarım 8 (1): geçici depo aynasında SABİT 'ilk ekleme' tabanı, origin/main'in durumundan BAĞIMSIZ. Aynadaki origin/main yeni bir
+    işlemeye taşınır: ağacı gerçek origin/main'in ağacı, ama test/kilit/ klasörü aynanın bugünkü test/kilit/ dosyalarıdır, eksi bu PR'ın
+    eklediği kilit dosyaları (defterde 'ilk ekleme' satırı olan dosyalar) ve defterin kendisi. Birleşme öncesi de sonrası da taban aynı
+    baytlardır: PR'ın ilk ekleme durumu (kilit dosyaları origin/main'de yok, öteki kilitler bugünkü hâliyle). Yalnız aynaya yazar
+    (alternates salt okunur, nesneler aynanın kendi klasörüne). Döner: tabandaki test/kilit/ adları."""
+    d_ = pathlib.Path(d_)
+    g = "/usr/bin/git" if os.path.isfile("/usr/bin/git") else (shutil.which("git") or "git")
+    env = {k_: v_ for k_, v_ in os.environ.items() if not k_.startswith("GIT_")}
+    def git(*a_, **ek_):
+        r_ = subprocess.run([g, "-C", str(d_)] + list(a_), capture_output=True, check=True, env=dict(env, **ek_))
+        return r_.stdout.decode("utf-8").strip()
+    kd_ = d_ / "test" / "kilit"
+    df_ = pathlib.Path(c["kilit_farki"]).name
+    ilk_ = {r_["dosya"] for r_ in defter_ayristir((kd_ / df_).read_bytes() if (kd_ / df_).is_file() else None)[0]
+            if r_["metin"].startswith("ilk ekleme")}
+    if not ilk_:
+        raise SystemExit("sınama: defterde 'ilk ekleme' satırı yok; sabit ilk ekleme tabanı kurulamadı (kırmızı örnek geçersiz)")
+    kal_ = sorted(a_ for a_ in os.listdir(kd_) if (kd_ / a_).is_file() and a_ not in CIKTI_YOK_SAY and a_ not in ilk_ | {df_})
+    idx_ = str(d_ / ".git" / "sina-taban-ilk.index")
+    git("read-tree", git("rev-parse", "--verify", "origin/main^{commit}"), GIT_INDEX_FILE=idx_)
+    eski_ = [l_ for l_ in git("ls-files", "--cached", "--", "test/kilit/", GIT_INDEX_FILE=idx_).split("\n") if l_]
+    if eski_:
+        git("update-index", "--force-remove", "--", *eski_, GIT_INDEX_FILE=idx_)
+    for a_ in kal_:
+        git("update-index", "--add", "--cacheinfo", "100644,%s,test/kilit/%s" % (git("hash-object", "-w", "--", str(kd_ / a_)), a_),
+            GIT_INDEX_FILE=idx_)
+    kim_ = {"GIT_AUTHOR_NAME": "sina", "GIT_AUTHOR_EMAIL": "sina@invalid", "GIT_AUTHOR_DATE": "2026-09-24T00:00:00+0000",
+            "GIT_COMMITTER_NAME": "sina", "GIT_COMMITTER_EMAIL": "sina@invalid", "GIT_COMMITTER_DATE": "2026-09-24T00:00:00+0000"}
+    isleme_ = git("commit-tree", git("write-tree", GIT_INDEX_FILE=idx_), "-m", "sina: sabit ilk ekleme tabanı (onarım 8)", **kim_)
+    git("update-ref", "refs/remotes/origin/main", isleme_)
+    os.unlink(idx_)
+    return kal_
+
 # ==== ONARIM 6 SINAMASI (şef kararı 24 Eyl (1)-(4)) ============================================================================
 def sina_onarim6(slug):
     """Onarım 6 (şef kararı 24 Eyl (1)-(4), sınayıcı KALDI @f9774ef): kilit defteri · özet denetiminin yeniden koşusu · önbelleksiz yükleme ·
@@ -7817,32 +7860,42 @@ def sina_onarim6(slug):
                     yesil_hata.append("%s · %s · %s → %s" % (grup, ad_k, ad_a, str(o_).strip()[-260:]))
                     break
             shutil.rmtree(k_); shutil.rmtree(d_)
-        # ── (1) KİLİT DEFTERİ · ilk ekleme (origin/main'de kilit yok: bu PR'ın durumu) ──
+        # ── (1) KİLİT DEFTERİ · ilk ekleme. Onarım 8 (1): taban SABİT (_sina_taban_ilk), gerçek origin/main'in durumundan bağımsız; birleşme
+        #    öncesi de sonrası da aynı vaka, aynı beklenen sebep (sınayıcı 8. tur: birleşme sonrası 681/683, 'zincir kopuk') ──
         G = "(1) defter"
+        def ilk(hazirla_):
+            return lambda k_, d_: (_sina_taban_ilk(d_, c), hazirla_(k_, d_))
         kir(G, "D2: özet 1. satırına ters cümle + girdi kilidinde yalnız değer + elle GEÇTİ satırı (sınayıcı denetim.py)",
-            lambda k_, d_: gecti_ekle(d_, *ozet_d2(k_, d_)), "KİLİT DEFTERİ KIRMIZI")
-        kir(G, "teklif-r1: HARİÇ satırına ters cümle + teklif kilidinde yalnız bölüm özeti (sınayıcı teklifr1.py)", teklif_r1, "KİLİT DEFTERİ KIRMIZI")
+            ilk(lambda k_, d_: gecti_ekle(d_, *ozet_d2(k_, d_))), "KİLİT DEFTERİ KIRMIZI")
+        kir(G, "teklif-r1: HARİÇ satırına ters cümle + teklif kilidinde yalnız bölüm özeti (sınayıcı teklifr1.py)", ilk(teklif_r1), "KİLİT DEFTERİ KIRMIZI")
         kir(G, "D3: özet denetim kaydına ikinci GEÇTİ satırı, aynı sha (sınayıcı denetim.py)",
-            lambda k_, d_: gecti_ekle(d_, "x" * 64, "x" * 64), "KİLİT DEFTERİ KIRMIZI")
+            ilk(lambda k_, d_: gecti_ekle(d_, "x" * 64, "x" * 64)), "KİLİT DEFTERİ KIRMIZI")
         def d2_defter(k_, d_):
             eski_, y_ = ozet_d2(k_, d_)
             fp_ = kilit(d_, "supervise-kilit-farki.md")
             fp_.write_bytes(fp_.read_bytes().replace(("| yok | %s |" % eski_).encode(), ("| yok | %s |" % y_).encode(), 1))
-        kir(G, "D2 + defterin 'ilk ekleme' satırında yeni değer elle (bayt/satır eski)", d2_defter, "bugünkü metinle tutmuyor")
+        kir(G, "D2 + defterin 'ilk ekleme' satırında yeni değer elle (bayt/satır eski)", ilk(d2_defter), "bugünkü metinle tutmuyor")
         kir(G, "test/kilit/kanonik.mjs'e satır (origin/main'de var, defter satırı yok)",
-            lambda k_, d_: satir_ekle(kilit(d_, "kanonik.mjs"), "// sınama\n"), "kanonik.mjs · (dosya)")
-        kir(G, "test/kilit'e yeni kilit dosyası", lambda k_, d_: kilit(d_, "supervise-yeni.sha256").write_text("x  y\n", encoding="utf-8"),
+            ilk(lambda k_, d_: satir_ekle(kilit(d_, "kanonik.mjs"), "// sınama\n")), "kanonik.mjs · (dosya)")
+        kir(G, "test/kilit'e yeni kilit dosyası", ilk(lambda k_, d_: kilit(d_, "supervise-yeni.sha256").write_text("x  y\n", encoding="utf-8")),
             "supervise-yeni.sha256 · (dosya)")
         kir(G, "ölçüm tablosuna satır (supervise-girdi-envanter.md)",
-            lambda k_, d_: satir_ekle(kilit(d_, "supervise-girdi-envanter.md"), "| 999 | `x` | x | x | x | x |\n"), "supervise-girdi-envanter.md · (dosya)")
+            ilk(lambda k_, d_: satir_ekle(kilit(d_, "supervise-girdi-envanter.md"), "| 999 | `x` | x | x | x | x |\n")), "supervise-girdi-envanter.md · (dosya)")
         def ger_kisa(k_, d_):
             fp_ = kilit(d_, "supervise-kilit-farki.md")
             s_, _, _ = defter_ayristir(fp_.read_bytes())
             fp_.write_bytes(fp_.read_bytes().replace(("| %s |" % _hucre(s_[0]["gerekce"])).encode(), b"| k\xc4\xb1sa |", 1))
-        kir(G, "defter satırının gerekçesi kısaltıldı", ger_kisa, "gerekçe en az 20")
-        kir(G, "depo aynasında git tabanı yok (.git taşındı)", lambda k_, d_: (d_ / ".git").rename(d_ / ".git-yok"), "kilit tabanı okunamadı")
-        kir(G, "origin/main ref'i yok", lambda k_, d_: subprocess.run(["git", "-C", str(d_), "update-ref", "-d", "refs/remotes/origin/main"],
-                                                                      check=True, capture_output=True), "origin/main yok")
+        kir(G, "defter satırının gerekçesi kısaltıldı", ilk(ger_kisa), "gerekçe en az 20")
+        kir(G, "depo aynasında git tabanı yok (.git taşındı)", ilk(lambda k_, d_: (d_ / ".git").rename(d_ / ".git-yok")), "kilit tabanı okunamadı")
+        kir(G, "origin/main ref'i yok", ilk(lambda k_, d_: subprocess.run(["git", "-C", str(d_), "update-ref", "-d", "refs/remotes/origin/main"],
+                                                                          check=True, capture_output=True)), "origin/main yok")
+        def taban_ilk_yesil(k_, d_):
+            ad_ = _sina_taban_ilk(d_, c)
+            rc_, o_ = kilit_kos(k_, d_)
+            return (rc_ == 0 and "KİLİT DEFTERİ YEŞİL (R1)" in o_ and "ÇIKTI KİLİDİ YEŞİL" in o_ and "GİRDİ ENVANTERİ TAM" in o_
+                    and pathlib.Path(c["kilit_farki"]).name not in ad_), o_
+        yes(G, "sabit ilk ekleme tabanı (onarım 8): bozulmamış aynada --kilit yeşil (taban origin/main'den bağımsız)",
+            [("taban kurulur (defter ve ilk ekleme dosyaları yok, öteki kilitler bugünkü) → --kilit yeşil", taban_ilk_yesil)])
         # ── (1) KİLİT DEFTERİ · birleşme sonrası (taban kilitleri taşır): zincir + metin farkı ──
         G = "(1) defter · birleşme sonrası"
         def taban_kilitli(d_):                                            # geçici depoda origin/main = bugünkü test/kilit (birleşmiş hâl)
@@ -8080,7 +8133,12 @@ def sina_onarim7(slug, eski_kod=None):
     kacan, yesil_hata, say, eski_olcum = [], [], collections.Counter(), []
 
     def cevir(yeni):                                                     # özetin sha256 satırı → yeni satır(lar)
-        return lambda gir_: [x_ for x_ in gir_ if not (x_[0] == "sha256" and x_[2] == TOK)] + list(yeni)
+        return lambda gir_, ctx_=None: [x_ for x_ in gir_ if not (x_[0] == "sha256" and x_[2] == TOK)] + list(yeni)
+    def cevir8(uret_):                                                   # onarım 8: satır bağlama göre (takma yol aynanın köklerinden, yeni sha)
+        return lambda gir_, ctx_: [x_ for x_ in gir_ if not (x_[0] == "sha256" and x_[2] == TOK)] + list(uret_(ctx_))
+    def takma(ctx_):                                                     # DEPO/ kökünden KOK kaydına '..' ile (sınayıcı v.py alias_dotdot)
+        return "DEPO/%s/%s" % (ctx_["depo_kok"], REL)
+    B8 = {"beklenen": "belirteç tutmuyor (onarım 8)", "eski_son": True}
     BAG = "DEPO/tools/kur/ozet-bag.md"
     VAR = [
         ("saldiri1.py birebir: sha256 → 'depo  -  KOK/…', birleşme sonrası (origin/main = bugünkü kilitler)", True, cevir([("depo", "-", TOK)]), False),
@@ -8090,6 +8148,27 @@ def sina_onarim7(slug, eski_kod=None):
         ("sha256 → kapi", True, cevir([("kapi", "-", TOK)]), False),
         ("sha256 satırı yerine desenli sha256 (KOK/Robotlar/kurulum/kayit/**)", True, cevir([("sha256", "-", "KOK/Robotlar/kurulum/kayit/**")]), False),
         ("sha256 → depo, DEPO/ yolunda bağ (symlink → KOK kaydı)", True, cevir([("depo", "-", BAG)]), True),
+        # ── onarım 8 (2) (sınayıcı 8. tur turevler/yol_sha · kanonik_tam): kip sha256 kalır, belirteç takma yazım, yeni sha, defter üreticiden ──
+        ("yol_sha birebir: sha256 'DEPO/../<kök>/<kayıt>' + yeni sha + defter_bolumu, birleşme sonrası", True,
+         cevir8(lambda x_: [("sha256", x_["yeni"], takma(x_))]), False, B8),
+        ("yol_sha, ilk ekleme (sabit taban)", False, cevir8(lambda x_: [("sha256", x_["yeni"], takma(x_))]), False, B8),
+        ("yol_sha_eski: takma yazım + eski sha (üretici defter satırı yazmaz: değer bugünkü metinle tutmuyor; deftersiz)", True,
+         cevir8(lambda x_: [("sha256", x_["eski"], takma(x_))]), False, dict(B8, defter=False)),
+        ("hedef takma yazımı: sha256 'HEDEF/../<kök>/<kayıt>' + yeni sha", True,
+         cevir8(lambda x_: [("sha256", x_["yeni"], "HEDEF/%s/%s" % (x_["depo_kok"], REL))]), False, B8),
+        ("kanonik_tam türevi: 'KOK/./<kayıt>' + yeni sha (takma satırın farkı boştan TAM ekleme, üreticiden)", True,
+         cevir8(lambda x_: [("sha256", x_["yeni"], "KOK/./" + REL)]), False, B8),
+        ("kanonik_tam türevi: 'KOK/…//…' (çift bölü) + yeni sha (farkı boştan TAM ekleme)", True,
+         cevir8(lambda x_: [("sha256", x_["yeni"], "KOK/" + REL.replace("/", "//", 1))]), False, B8),
+        ("takma yazım + kanonik satır birlikte (cift): kanonik eski sha kalır, takma yeni sha", True,
+         lambda gir_, x_: list(gir_) + [("sha256", x_["yeni"], takma(x_))], False, B8),
+    ]
+    VAR = [v_ + ({},) if len(v_) == 4 else v_ for v_ in VAR]
+    # karşı örnek (onarım 8): kanonik belirteçle meşru --girdi-yaz yolu YEŞİL kalır (basım geçer, ters cümle sayfada, --kilit yeşil)
+    KARSI8 = [
+        ("kanonik: aynı belirteç, yeni sha, üreticinin farkı (meşru --girdi-yaz)", True, cevir8(lambda x_: [("sha256", x_["yeni"], TOK)]), False, {}),
+        ("kanonik_tam: aynı belirteç, yeni sha, fark elle tam değiştirme (sınayıcı turevler/kanonik_tam)", True,
+         cevir8(lambda x_: [("sha256", x_["yeni"], TOK)]), False, {"tam": True}),
     ]
     # ── birim (bu süreçte, gerçek envanter üstünde; yazma yok) ──
     gir0, h0 = _envanter(slug)
@@ -8097,6 +8176,7 @@ def sina_onarim7(slug, eski_kod=None):
         raise SystemExit("sınama: envanter okunamadı: %s" % h0)
     rp_oz = os.path.realpath(belirtec_coz(TOK))
     sha_oz = next(d_ for k_, d_, t_ in gir0 if k_ == "sha256" and t_ == TOK)
+    ctx0 = {"depo_kok": os.path.relpath(os.path.realpath(KOK), os.path.realpath(DEPO)), "yeni": "0" * 64, "eski": sha_oz}
     birim = [
         ("(a) KOK kaydı okuması 'depo' satırıyla (saldiri1.py)", envanterde("oku", rp_oz, [("depo", "-", TOK)]), False),
         ("(a) KOK kaydı okuması desenli sha256 satırıyla", envanterde("oku", rp_oz, [("sha256", "-", "KOK/Robotlar/**")]), False),
@@ -8107,7 +8187,8 @@ def sina_onarim7(slug, eski_kod=None):
         ("karşı: DEPO/ desenli 'depo' (test/kilit/*)", envanterde("oku", os.path.realpath(pathlib.Path(c["teklif_kilit"])), [("depo", "-", "DEPO/test/kilit/*")]), True),
         ("karşı: bugünkü envanterin her satırı üreticinin kipinde (girdi_kip_hatalari boş)", not girdi_kip_hatalari(slug, gir0), True),
         ("karşı: girdi_kipi DEPO/ okumasına 'depo' verir", girdi_kipi(slug, "oku", BASE / "hareket.js")[0] == "depo", True),
-    ] + [("(b) girdi_kip_hatalari: " + ad_, bool(girdi_kip_hatalari(slug, f_(gir0))), True) for ad_, _, f_, bag_ in VAR if not bag_ and "ilk ekleme" not in ad_]
+    ] + [("(b) girdi_kip_hatalari: " + ad_, bool(girdi_kip_hatalari(slug, f_(gir0, ctx0))), True) for ad_, _, f_, bag_, _ in VAR if not bag_ and "ilk ekleme" not in ad_] \
+      + [("karşı (b) girdi_kip_hatalari boş: " + ad_, not girdi_kip_hatalari(slug, f_(gir0, ctx0)), True) for ad_, _, f_, _, _ in KARSI8]
     if eski_kod is None:
         for ad_, olan_, bek_ in birim:
             say[G + " birim"] += 1
@@ -8137,28 +8218,35 @@ def sina_onarim7(slug, eski_kod=None):
             for komut_ in (["add", "test/kilit"], ["-c", "user.name=sina", "-c", "user.email=sina@invalid", "commit", "-q", "-m", "taban"],
                            ["update-ref", "refs/remotes/origin/main", "HEAD"]):
                 subprocess.run(["git", "-C", str(d_)] + komut_, check=True, capture_output=True, env=env_)
-        def hazirla(birlesme, donustur, bag):
+        def hazirla(birlesme, donustur, bag, opt={}):
             """saldiri1.py'nin adımları birebir: duzenle (ters cümle, an korunur; kilit satırı üreticinin biçimiyle) → defter (üreticinin
             defter_bolumu, eski hâl = bozulmamış kayıt) → --ozet-denetle. Adım şaşarsa kırmızı örnek geçersiz (SystemExit)."""
             def f_(k_, d_):
                 if birlesme:
                     taban_kilitli(d_)
+                else:
+                    _sina_taban_ilk(d_, c)                                  # onarım 8 (1): ilk ekleme tabanı sabit, origin/main'den bağımsız
                 _degistir(k_, TOK, "cevabım evetti.", "cevabım evetti. " + ters)
+                ctx_ = {"depo_kok": os.path.relpath(os.path.realpath(k_), os.path.realpath(d_)), "yeni": _sha(k_ / REL), "eski": sha_oz}
                 if bag:
                     os.symlink(k_ / REL, d_ / BAG.split("/", 1)[1])
                 kp_ = d_ / "test" / "kilit" / pathlib.Path(c["girdi_kilit"]).name
                 _, ger_, gir_, hb_ = girdi_kilidi_ayristir(kp_.read_text(encoding="utf-8"))
                 if hb_:
                     raise SystemExit("sınama: aynadaki girdi kilidi ayrıştırılamadı: %s" % hb_[:2])
-                kp_.write_text(girdi_kilit_metni(sorted(donustur(gir_), key=_girdi_sirasi), ger_), encoding="utf-8")
+                kp_.write_text(girdi_kilit_metni(sorted(set(donustur(gir_, ctx_)), key=_girdi_sirasi), ger_), encoding="utf-8")
                 kod_ = ("import sys, pathlib; sys.path.insert(0, %r); import kur_musteri as K\nc = K.MUSTERI[%r]\nESKI = pathlib.Path(%r).read_bytes()\n"
-                        "def eski_hal(ad_, k_, v_):\n    return ESKI if k_ == %r else None\n"
+                        "def eski_hal(ad_, k_, v_):\n    return ESKI if (k_.endswith(%r) if %r else k_ == %r) else None\n"
                         "g = pathlib.Path(c['girdi_kilit'])\n"
                         "b = K.defter_bolumu(c, g.name, g.read_bytes(), %r, eski_hal=eski_hal, yazan='--girdi-yaz')\n"
+                        "if b and %r:\n"                                     # sınayıcı v.py kanonik_tam birebir: F1 → bütün eski '-', bütün yeni '+'
+                        "    import re\n    e_ = ESKI.decode('utf-8').split('\\n'); y_ = pathlib.Path(%r).read_bytes().decode('utf-8').split('\\n')\n"
+                        "    m_ = re.search(r'```diff F1\\n(.*?)\\n```', b, re.S)\n    bas_ = m_.group(1).split('\\n')[:2]\n"
+                        "    b = b[:m_.start(1)] + '\\n'.join(bas_ + ['@@ -1,%%d +1,%%d @@' %% (len(e_), len(y_))] + ['-' + x for x in e_] + ['+' + x for x in y_]) + b[m_.end(1):]\n"
                         "if b:\n    K.kilit_farki_ekle(c, b)\nprint('DEFTER', b.count('\\n| ') - 1 if b else 0)\n"
-                        % (str(d_ / "tools" / "kur"), slug, str(ayna0 / REL), "sha256 " + TOK,
-                           "telefon özeti kaydı depo girdisi olarak izlenir (sınayıcı aday açık denemesi)"))
-                rc_, o_ = _kos(kod=kod_, kok=k_)
+                        % (str(d_ / "tools" / "kur"), slug, str(ayna0 / REL), REL, bool(opt.get("eski_son")), "sha256 " + TOK,
+                           "telefon özeti kaydı depo girdisi olarak izlenir (sınayıcı aday açık denemesi)", bool(opt.get("tam")), str(k_ / REL)))
+                rc_, o_ = _kos(kod=kod_, kok=k_) if opt.get("defter", True) else (0, "DEFTER 1")
                 m_ = re.search(r"^DEFTER (\d+)$", o_, re.M)
                 if rc_ != 0 or not m_ or int(m_.group(1)) < 1:
                     raise SystemExit("sınama: defter satırı yazılamadı (kırmızı örnek geçersiz): %s" % o_.strip()[-300:])
@@ -8166,9 +8254,9 @@ def sina_onarim7(slug, eski_kod=None):
                 if rc_ != 0 or "GEÇTİ" not in o_:
                     raise SystemExit("sınama: --ozet-denetle koşmadı (kırmızı örnek geçersiz): %s" % o_.strip()[-300:])
             return f_
-        for ad_k, birlesme, donustur, bag in VAR:
+        for ad_k, birlesme, donustur, bag, opt in VAR:
             k_, d_ = kopya()
-            hazirla(birlesme, donustur, bag)(k_, d_)
+            hazirla(birlesme, donustur, bag, opt)(k_, d_)
             once_ = _agac(d_ / slug)
             if eski_kod:
                 rb_, _ = basim(k_, d_)
@@ -8181,7 +8269,7 @@ def sina_onarim7(slug, eski_kod=None):
                     sonra_ = _agac(d_ / slug)
                     yaz_ = sum(1 for a_, b_ in sonra_.items() if once_.get(a_) != b_) + len(set(once_) - set(sonra_))
                     say[G + " toplam"] += 1
-                    if rc_ != 0 and "kip tutmuyor (onarım 7)" in o_ and not yaz_:
+                    if rc_ != 0 and opt.get("beklenen", "kip tutmuyor (onarım 7)") in o_ and not yaz_:
                         say[G + " durdu"] += 1
                     else:
                         kacan.append(("%s · %s · %s" % (G, ad_k, evre_), "çıkış %s · yazılan %d · %s" % (rc_, yaz_, o_.strip()[-240:])))
@@ -8199,13 +8287,29 @@ def sina_onarim7(slug, eski_kod=None):
                 yesil_hata.append("%s · karşı örnek (DEPO/tools/kur/kur_ortak.py) · %s → %s" % (G, ad_a, o_.strip()[-260:]))
                 break
         shutil.rmtree(k_); shutil.rmtree(d_)
+        # ── karşı örnek, onarım 8: kanonik belirteçle meşru --girdi-yaz (üreticinin defteri + --ozet-denetle) YEŞİL; ters cümle sayfaya basılır ──
+        for ad_k, birlesme, donustur, bag, opt in KARSI8:
+            k_, d_ = kopya()
+            hazirla(birlesme, donustur, bag, opt)(k_, d_)
+            rb_, ob_ = basim(k_, d_)
+            t_ = sum(html.unescape(p_.read_text(encoding="utf-8")).count(ters) for p_ in (d_ / slug).glob("*.html"))
+            rk_, ok_ = cli(k_, d_, "--kilit")
+            for ad_a, tamam_, o_ in (("basım geçer, ters cümle sayfada (%d)" % t_, rb_ == 0 and "basıldı" in ob_ and t_ >= 1, ob_),
+                                     ("--kilit yeşil (girdi envanteri · kilit defteri · çıktı)", rk_ == 0 and "GİRDİ ENVANTERİ TAM" in ok_
+                                      and "KİLİT DEFTERİ YEŞİL (R1)" in ok_ and "ÇIKTI KİLİDİ YEŞİL" in ok_, ok_)):
+                say[G + " adım"] += 1
+                if not tamam_ or "belirteç tutmuyor" in o_ or "kip tutmuyor" in o_:
+                    yesil_hata.append("%s · karşı örnek onarım 8 (%s) · %s → %s" % (G, ad_k, ad_a, o_.strip()[-260:]))
+                    break
+            shutil.rmtree(k_); shutil.rmtree(d_)
     for x in kacan:
         print("  ONARIM 7 KAÇIRDI: %s → %s" % x)
     for x in yesil_hata:
         print("  ONARIM 7 YEŞİLİ ŞAŞTI: %s" % x)
-    print("onarım 7 (KOK kaydında tür düşürme): kırmızı %d/%d (%d senaryo × basım + --kilit; saldiri1.py birebir dahil) · birim %d/%d · "
-          "karşı örnek yeşil adım %d · yeşil şaşan %d" % (say[G + " durdu"], say[G + " toplam"], len(VAR), say[G + " birim tuttu"], say[G + " birim"],
-                                                         say[G + " adım"], len(yesil_hata)))
+    print("onarım 7 (KOK kaydında tür düşürme) + onarım 8 (belirteç yazımı): kırmızı %d/%d (%d senaryo × basım + --kilit; saldiri1.py ve "
+          "yol_sha birebir dahil; onarım 8 türevi %d) · birim %d/%d · karşı örnek yeşil adım %d · yeşil şaşan %d"
+          % (say[G + " durdu"], say[G + " toplam"], len(VAR), sum(1 for v_ in VAR if v_[4].get("beklenen")), say[G + " birim tuttu"], say[G + " birim"],
+             say[G + " adım"], len(yesil_hata)))
     if yesil_hata:
         raise SystemExit(1)
     return say[G + " durdu"] + say[G + " birim tuttu"], say[G + " toplam"] + say[G + " birim"]
