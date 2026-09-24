@@ -553,3 +553,44 @@ export const OLAY_ZAMANI_KAYNAGI = [
   ['2026-09-24T10:00:05.000Z', undefined, '2026-09-24T10:00:05.000Z'],
   [undefined, undefined, ''],
 ];
+
+// ── Bağlantılar (connections): teslim bekçisinin 3 akışı — kaynak → [çıkış 0 hedefleri], [çıkış 1 hedefleri] … ──
+// Neden (24 Eyl 3. tur bağımsız sınama, Y10): IF dışı bağlantılar kilitli değildi; resend-bekci'de 2 saatlik cron
+// "Mod: özet"e, 06:00 cron'u "Mod: kontrol"e bağlanınca test yalnız ulaşılabilirliğe baktığı için yeşil kaldı.
+// Hedef "Ad" = main bağlantısı, giriş 0; başka giriş / tür "Ad ⟨tür giriş N⟩"; main dışı çıkış türü kaynak adında
+// "Kaynak ⟨tür⟩". Boş çıkış [] olarak yazılır (IF'in yanlış dalı bilerek boş). Tablo düğümlerden üretildi, satır
+// satır okundu (24 Eyl). Tam kilit (test/kilit/) aynı bağlantıları özetle de kilitler; bu tablo okunur hâlidir.
+export const BAGLANTILAR = {
+  "mail-bounce.json": {
+    "Webhook POST /resend-bounce": [["Kapı 1: başlık + ham gövde"]],
+    "Kapı 1: başlık + ham gövde": [["Başlıklar tamam mı?"]],
+    "Başlıklar tamam mı?": [["İmza sırrı: Vault (beklenen imza)"], ["Respond: reddedildi"]],
+    "İmza sırrı: Vault (beklenen imza)": [["Kapı 2: imza doğrula"]],
+    "Kapı 2: imza doğrula": [["İmza geçerli mi?"]],
+    "İmza geçerli mi?": [["Olay parse (Resend)"], ["Respond: reddedildi"]],
+    "Olay parse (Resend)": [["Olay kaydı (events)"]],
+    "Olay kaydı (events)": [["Yeni olay mı?"]],
+    "Yeni olay mı?": [["Suppress edilecek mi?"], ["Respond: tekrar"]],
+    "Suppress edilecek mi?": [["email_suppressions upsert"], ["Respond: kaydedildi"]],
+    "email_suppressions upsert": [["En son mesajı bounced işaretle"]],
+    "En son mesajı bounced işaretle": [["Respond OK"]],
+  },
+  "resend-bekci.json": {
+    "Cron 2 saatte bir (UTC)": [["Mod: kontrol"]],
+    "Cron 06:00 UTC (09:00 TR) özet": [["Mod: özet"]],
+    "Mod: kontrol": [["Bekçi raporu"]],
+    "Mod: özet": [["Bekçi raporu"]],
+    "Bekçi raporu": [["Karar + metin"]],
+    "Karar + metin": [["Gönderilecek mi?"]],
+    "Gönderilecek mi?": [["Resend → yusuf@ (bekçi)"], []],
+    "Resend → yusuf@ (bekçi)": [["Gönderim sonucu"]],
+    "Gönderim sonucu": [["Bekçi izi (events)"]],
+  },
+  "resend-geriye-donuk.json": {
+    "Cron saatte bir (iş bitince boş geçer)": [["Kimlik listesi (23 Eyl ölçümü)"]],
+    "Kimlik listesi (23 Eyl ölçümü)": [["Okunmamış kimlikler"]],
+    "Okunmamış kimlikler": [["Resend: e-posta durumu (GET)"]],
+    "Resend: e-posta durumu (GET)": [["Sonuç satırları"]],
+    "Sonuç satırları": [["İz (events)"]],
+  },
+};

@@ -69,6 +69,12 @@ Geri almanın tek yolu Resend → Webhooks → **Replay**. Yeni `mail-bounce.jso
 | 4 | Replay: webhook'un açıldığı andan 3. adıma kadarki olaylar | eski akışın 200 verip yazmadığı teslim olayları; aynı `svix-id` ikinci satır yazmaz |
 | 5 | `resend-bekci.json`, sonra `resend-geriye-donuk.json` | bekçi, uç bir kez güvenilir görülmeden zamanlanmaz (`lX9YlG3M`) |
 
+**Tam kilit (PR #50, 4. tur):** bu üç akış ve `0077` bayt bayt kilitli. Kanonik özetleri `test/kilit/teslim-bekcisi.sha256`
+dosyasında; `node --test test/teslim-kilit.test.mjs` farkı dosya ve bölüm adıyla KIRMIZI verir. Birini bilerek
+değiştirdiysen (n8n'den yeniden dışa aktarma dahil; o da kimlik bilgisi id'lerini değiştirir) `node tools/teslim-kilidi.mjs --yaz`
+koş, kilit dosyasını AYNI PR'a koy, PR gövdesine gerekçe yaz. Elle sha yazılmaz. Hariç alanlar ve gerekçeleri
+`test/kilit/kanonik.mjs`'de: akış id · meta.instanceId · düğüm id · position (yerine dal sırası) · sabit path'li webhookId.
+
 ## Import nasıl yapılır?
 
 1. Hetzner VPS'te n8n kurulu, https://n8n.recla.app aktif olduğunda
