@@ -18,6 +18,9 @@ ONARIM (24 Eyl 20:5x, PR #60): D1 başlık "Recla 7/24 çalışıyor · son 24 s
   iş; sınama ve sonradan değiştirilen akış sürümündeki çalışma ayrı sayaçta ve listede soluk satır. D4 satırdaki bağlantı
   "kayıt" değil "günlük · son satırı <saat>": günlük sayfaları basıldıkları anda donar, bağlantı bunu söyler (saat,
   günlüğün kendi en yeni <time> öğesinden okunur). D5 cevap geçerli ama hareket listesi boşsa "canlı" denmez.
+ÖZ-DENETİM 1. TUR (25 Eyl 01:0x, PR #60): E1 başlığın altına ölçülmüş ayrım satırı (ayrim_html: hareket öbek öbek gelir,
+  sistem açıklığı ayrı ölçülür, ölçüm kurulana dek yüzde yok). E2 /robots/hareket meta açıklaması ≤160, güven cümlesi başta
+  (DESC_UST · TITLE_UST kapısı; --sina kırmızı örneği).
 
 Kaynak izi (ham Masters, grep -F): XJUqWH34 "And you've got process proof, which is your delivery framework," ·
 SJ9l98kf "That is not a pitch. That is a paper trail." · a0GjG6td "Log everything - every action auditable" ·
@@ -34,6 +37,7 @@ KAYNAK_OZET = "/robots/hareket.json"
 KAYNAK_TAM = "/robots/hareket-tam.json"
 DURDU_DK = 60
 OZET_GORUNUR = 10
+DESC_UST, TITLE_UST = 160, 60   # E2: arama sonucu ve bağlantı önizlemesi 160'ta keser (12-MAGICIAN §3 M13)
 
 ROBOT_AD = {
     "organizasyon": ("denetçi", "auditor"), "site": ("Reader Claude · site", "Reader Claude · site"),
@@ -195,7 +199,21 @@ def baslik_html(m, v, k):
             + '<p class="hk-alt">' + m.s("Sınama ve sonradan değiştirilen akış sürümlerindeki çalışmalar bu sayıya girmez, ayrı sayılır: son 24 saatte",
                                          "Test runs and runs on flow versions replaced later are not in this number; they are counted separately: last 24 hours")
             + ' <b data-hk-sayac="sinama24">%d</b>' % s["sinama24"] + m.s(", 7 günde", ", last 7 days")
-            + ' <b data-hk-sayac="sinama7">%d</b>.' % s["sinama7"] + " " + k("XJUqWH34") + "</p>")
+            + ' <b data-hk-sayac="sinama7">%d</b>.' % s["sinama7"] + " " + k("XJUqWH34") + "</p>"
+            + ayrim_html(m))
+
+
+def ayrim_html(m):
+    """E1 (öz-denetim 1. tur, 24 Eyl 22:0x): "7/24" şirketin sözü; robot hareketi saat saat ölçülünce öbek çıkıyor
+    (7 günlük pencerede 71/161 saat, 18-22 Eyl'de dört ~20-23,5 saatlik sessizlik). Sistemlerin (site · otomasyon
+    sunucusu · veritabanı) açıklığı bu listeden AYRI ölçülür; ölçüm kurulana dek sayfa yüzde basmaz (uydurma yok).
+    Ders XJUqWH34:15 "I don't recommend any of you pretend that something is implemented when it isn't." """
+    return ('<p class="hk-alt">' + m.s(
+        "7/24 şirketi anlatır, bu listeyi değil: robot hareketleri gün içinde öbekler hâlinde gelir, her saatte iş yoktur. "
+        "Sitenin, otomasyon sunucusunun ve veritabanının açık kalma süresi bu listeden ayrı ölçülür; o ölçüm kurulana dek burada açıklık yüzdesi yazmaz.",
+        "24/7 describes the company, not this list: robot actions come in clusters over the day, and not every hour has work. "
+        "The uptime of the site, the automation server and the database is measured apart from this list; until that measurement is in place, no uptime percentage is printed here.")
+        + "</p>")
 
 def sayac_html(m, v, k, robots=True):
     s = sayaclar(v)
@@ -377,6 +395,24 @@ def js(tam=False):
 
 
 # ——— /robots/hareket ———————————————————————————————————————————————————————————————————————————————
+# E2 (öz-denetim 1. tur, 24 Eyl 22:0x): ≤160 karakter, güven cümlesi BAŞTA; eski 217 karakterlik açıklama arama sonucunda
+# tam "müşteri adı ve dosya yolu basılmaz" cümlesinde kesiliyordu. Kimlik eşiği TBhS34km "description 150–160 karakter".
+GUVEN_CUMLESI = "Müşteri adı ve dosya yolu basılmaz."
+HAREKET_DESC = (GUVEN_CUMLESI + " Recla robotları ve otomasyon akışlarının her işi günlere göre, "
+                "en yenisi üstte: saat, robot, tür, sonuç; geçmeyen de var.")
+
+
+def meta_kapisi(title, desc):
+    """Başlık ve açıklama eşiği; geçmezse sayfa BASILMAZ (yazılan dosya 0)."""
+    if len(desc) > DESC_UST:
+        raise HareketSayfaDurdu("meta açıklaması %d karakter (üst %d). BASILMADI" % (len(desc), DESC_UST))
+    if not desc.startswith(GUVEN_CUMLESI):
+        raise HareketSayfaDurdu("meta açıklaması güven cümlesiyle başlamıyor. BASILMADI")
+    if len(title) > TITLE_UST:
+        raise HareketSayfaDurdu("title %d karakter (üst %d). BASILMADI" % (len(title), TITLE_UST))
+    return True
+
+
 def sayfa(v):
     import kur_ortak as O
     from kur_ortak import Metin, k, ust, dil_ui, JS_ISARET, ld, meta, kafa, kuyruk
@@ -384,8 +420,8 @@ def sayfa(v):
     S = m.s
     url = "https://recla.app/robots/hareket"
     title = "Robotların hareket defteri · Recla"
-    desc = ("Recla robotlarının ve otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre: saat, robot, işin türü, "
-            "sonuç. Geçmeyen ve hata veren de listede. Sabit sözlükten basılır; müşteri adı ve dosya yolu basılmaz.")
+    desc = HAREKET_DESC
+    meta_kapisi(title, desc)
     esc = lambda x: html.escape(x, quote=True)
     sy = v["sayac"]
     son = v["son"]
@@ -506,8 +542,20 @@ def sina():
                 sayfa(anlik_oku(p)); raise AssertionError("kapı kaçırdı: %s" % alan)
             except HareketSayfaDurdu:
                 durdu += 1
+    # E2: 217 karakterlik eski açıklama · güven cümlesi sonda · 61 karakterlik title → üçü de durmalı
+    eski = ("Recla robotlarının ve otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre: saat, robot, işin türü, "
+            "sonuç. Geçmeyen ve hata veren de listede. Sabit sözlükten basılır; müşteri adı ve dosya yolu basılmaz.")
+    meta_tuzak = [("Robotların hareket defteri · Recla", eski), ("Robotların hareket defteri · Recla", HAREKET_DESC[36:] + " " + GUVEN_CUMLESI),
+                  ("R" * (TITLE_UST + 1), HAREKET_DESC)]
+    meta_durdu = 0
+    for t, d in meta_tuzak:
+        try:
+            meta_kapisi(t, d); raise AssertionError("meta kapısı kaçırdı: %d/%d" % (len(t), len(d)))
+        except HareketSayfaDurdu:
+            meta_durdu += 1
     doc = sayfa(v)
-    print("kur_hareket sınama: kırmızı %d/%d durdu · yeşil %d bayt" % (durdu, len(tuzak), len(doc)))
+    print("kur_hareket sınama: kırmızı %d/%d durdu · meta kırmızı %d/%d durdu · yeşil %d bayt · açıklama %d karakter" % (
+        durdu, len(tuzak), meta_durdu, len(meta_tuzak), len(doc), len(HAREKET_DESC)))
 
 
 if __name__ == "__main__":

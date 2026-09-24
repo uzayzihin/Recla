@@ -71,6 +71,7 @@ test('2 · sayfa üreticisi --sina: anlık dosyaya iz enjekte → basım durur',
   const r = py('tools/kur/kur_hareket.py', '--sina');
   assert.equal(r.status, 0, r.stderr + r.stdout);
   assert.match(r.stdout, /kırmızı 5\/5 durdu/);
+  assert.match(r.stdout, /meta kırmızı 3\/3 durdu/, 'E2 meta kapısı: 217 karakter · güven cümlesi sonda · title 61 → üçü de durmalı');
 });
 
 test('2 · anlık dosya: beyaz liste alanları, yasak iz 0', () => {
@@ -186,6 +187,32 @@ test('6 · D4: satır bağlantısı "kayıt" değil, günlüğün son satırın�
 test('6 · D5: toplayıcı ve 0078 boş paketle nabzı tazelemez', () => {
   assert.match(MIG, /if v_i = 0 then\s+return jsonb_build_object\('gelen', 0, 'yeni', 0, 'guncellenen', 0, 'nabiz', 'degismedi'\);/);
   assert.match(oku('tools/kur/hareket.py'), /if not paket\.get\("satirlar"\):\s+raise HareketDurdu\("boş paket/);
+});
+
+// 7 · öz-denetim 1. tur (Robotlar/site/kayit/20260924-pr60-ozdenetim-1/rapor.md): E1 satır 14 · E2 satır 13
+test('7 · E1: "Recla 7/24 çalışıyor" başlığının altında ölçülmüş ayrım satırı; sayfa açıklık yüzdesi uydurmaz', () => {
+  for (const f of ['robots.html', 'robots/hareket/index.html']) {
+    const b = gorunur(oku(f)).split('data-hk-kip=')[1].split('</section>')[0].replace(/<[^>]+>/g, ' ');
+    const i = b.indexOf('Recla 7/24 çalışıyor');
+    assert.ok(i >= 0, `${f}: başlık yok`);
+    const j = b.indexOf('7/24 şirketi anlatır, bu listeyi değil: robot hareketleri gün içinde öbekler hâlinde gelir');
+    assert.ok(j > i, `${f}: ayrım satırı başlığın altında değil`);
+    assert.ok(b.includes('açık kalma süresi bu listeden ayrı ölçülür; o ölçüm kurulana dek burada açıklık yüzdesi yazmaz'), `${f}: sistem açıklığı ayrımı yok`);
+    assert.ok(!/%\s?\d|\d\s?%|uptime/i.test(b), `${f}: ölçülmemiş açıklık yüzdesi basılmış`);
+  }
+  assert.ok(oku('robots/hareket/index.html').includes('24/7 describes the company, not this list'), 'EN karşılığı sözlükte yok');
+});
+
+test('7 · E2: /robots/hareket meta açıklaması ≤160 ve güven cümlesi başta · title ≤60 · og = description · og:image 1200×630', () => {
+  const s = oku('robots/hareket/index.html');
+  const desc = s.match(/<meta name="description" content="([^"]*)">/)[1];
+  const og = s.match(/<meta property="og:description" content="([^"]*)">/)[1];
+  const title = s.match(/<title>([^<]*)<\/title>/)[1];
+  assert.ok(desc.length <= 160, `description ${desc.length} > 160`);
+  assert.ok(desc.startsWith('Müşteri adı ve dosya yolu basılmaz.'), 'güven cümlesi başta değil');
+  assert.equal(og, desc);
+  assert.ok(title.length <= 60, `title ${title.length} > 60`);
+  assert.match(s, /<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">/);
 });
 
 function jsYukle() {
