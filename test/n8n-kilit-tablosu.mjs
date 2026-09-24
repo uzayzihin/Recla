@@ -68,18 +68,14 @@ export const PG_ESLEME = {
   "cron-retry.json :: 7+ gun queued'i failed yap": [],
   "cron-retry.json :: Queued mesajlar (TR uyum + batch filtreli)": [],
   "enrich-lead.json :: Lead + owner.meta oku": [
-    ["{{ $json.body.lead_id }}", "kar:leads.id"],
-    ["{{ $json.body.owner_id }}", "kar:owners.id"],
+    ["$json.body.lead_id", "kar:leads.id"],
+    ["$json.body.owner_id", "kar:owners.id"],
   ],
-  "enrich-lead.json :: Lead güncelle (email + contact)": [
-    ["={{ $json.lead_id }}", "col:leads.id"],
-    ["={{ $json.email }}", "col:leads.email"],
-    ["={{ $json.first_name }}", "col:leads.contact_first_name"],
-    ["={{ $json.last_name }}", "col:leads.contact_last_name"],
-    ["={{ $json.position }}", "col:leads.contact_position"],
-    ["={{ $json.confidence }}", "col:leads.enrich_confidence"],
-    ["={{ new Date().toISOString() }}", "col:leads.enriched_at"],
-    ["(eşleme anahtarı id)", "kar:leads.id"],
+  "enrich-lead.json :: Lead güncelle (kurumsal e-posta + kaynak)": [
+    ["$json.lead_id", "kar:leads.id"],
+    ["$json.owner_id", "kar:leads.owner_id"],
+    ["$json.email", "col:leads.email · kosul"],
+    ["$json.kaynak_url", "col:leads.source_url"],
   ],
   "ig-inbound.json :: Ret (opt-out) tespiti": [
     ["$json.text", "fn:detect_tr_optout.p_text"],
@@ -306,18 +302,13 @@ export const PG_ESLEME = {
 };
 
 // Kapsam dışı, BİLİNEN kusurlar: analizcinin bulduğu hata listesi burada AYNEN kilitli (düzelirse test
-// kırmızı olur, satır silinir). Bu PR'ın konusu değil; ayrı oturumda ele alınmalı.
-//   enrich-lead.json "Lead güncelle": 5 sütun hiçbir migration'da yok (24 Eyl grep: yalnız bu JSON'da
-//   geçiyor). Canlı şemada olup olmadığı ÖLÇÜLMEDİ; n8n_sql_denetimi.py update/upsert işlemlerini sınamıyor.
-export const PG_BILINEN_KUSUR = {
-  "enrich-lead.json :: Lead güncelle (email + contact)": [
-    "update leads: 'contact_first_name' sütunu şemada yok",
-    "update leads: 'contact_last_name' sütunu şemada yok",
-    "update leads: 'contact_position' sütunu şemada yok",
-    "update leads: 'enrich_confidence' sütunu şemada yok",
-    "update leads: 'enriched_at' sütunu şemada yok",
-  ],
-};
+// kırmızı olur, satır silinir). Şu an BOŞ.
+//   Kapanan (24 Eyl): enrich-lead.json "Lead güncelle (email + contact)" şemada olmayan 5 sütuna yazıyordu
+//   (contact_first_name · contact_last_name · contact_position · enrich_confidence · enriched_at). Canlıda
+//   ölçüldü: beşi de yok (PostgREST 42703; kontrol leads.email 200). Migration YAZILMADI: kişi adı / soyadı /
+//   pozisyonu ürünün KVKK kuralına aykırı (uyum.js kvkkFiltresi · claude-proxy "contact_name YAZILMAZ"); akış
+//   mevcut sütunlara (email · source_url) indi, test/enrich-lead.test.mjs.
+export const PG_BILINEN_KUSUR = {};
 
 // ── IF / Switch düğümleri: koşul (parametrelerin tamamı) + sürüm + dallar (çıkış sırasıyla hedef düğümler) ──
 export const KOSUL_DUGUMLERI = {
@@ -333,6 +324,9 @@ export const KOSUL_DUGUMLERI = {
   "enrich-lead.json :: Hunter key + website var mı?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"string":[{"value1":"={{ $json.meta?.api_keys?.hunter }}","operation":"isNotEmpty"},{"value1":"={{ $json.website }}","operation":"isNotEmpty"}],"combineOperation":"all"}},
     dallar: [["Domain extract"],["Respond: key veya website yok"]] },
+  "enrich-lead.json :: Hunter'a sorulacak mı?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.sorulacak }}","value2":true}]}},
+    dallar: [["Hunter.io domain-search"],["Respond: Hunter'a sorulmadı"]] },
   "ig-inbound.json :: Token dogru mu?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.verify_ok }}","value2":"true"}]}},
     dallar: [["Respond: hub.challenge"],["Respond: dogrulama basarisiz"]] },
