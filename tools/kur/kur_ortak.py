@@ -334,6 +334,8 @@ def sayi_yazi(n, en=False):
 # İyelik eki de okunuştan ("96'sı", "12'si", "98'i", "4'ü"): belirtme ekinden farklı (altı → altıyı ama altısı).
 _IYELIK = {1:"i",2:"si",3:"ü",4:"ü",5:"i",6:"sı",7:"si",8:"i",9:"u",10:"u",20:"si",30:"u",40:"ı",
            50:"si",60:"ı",70:"i",80:"i",90:"ı",100:"ü",1000:"i"}
+# "N hükümden M'… geçti" iyelik ister (otuz altısı → 36'sı), belirtme değil (36'yı). 28'de iki ek aynı ("yirmi sekizi") olduğu için
+# hata görünmüyordu; 24 Eyl basımında 36 çıkınca "36'yı geçti" basıldı (fiyat-site PR'ı, kendi ölçüm).
 def sayi_iyelik(n):
     """96 → 'sı (altısı) · 12 → 'si (ikisi) · 98 → 'i (sekizi) · 40 → 'ı (kırkı) · 100 → 'ü (yüzü)."""
     n = int(n)
@@ -469,7 +471,7 @@ def kosu_seridi(m, bolum=True):
     d = v["dagilim"]
     ic = ('<div class="kosu acil">'
       '<div class="kosu-ust"><span class="rozetli olcum" role="note" aria-label="Recla\'nın kendi ölçümü">'
-      + S("%d hükümden %d'%s geçti (%s)" % (v["toplam"], d["aligned"], sayi_eki(d["aligned"]), v["an_tr"]),
+      + S("%d hükümden %d'%s geçti (%s)" % (v["toplam"], d["aligned"], sayi_iyelik(d["aligned"]), v["an_tr"]),
             "%d of %d verdicts passed (%s)" % (d["aligned"], v["toplam"], v["an_en"]))
       + '</span><span>'
       # Dürüstlük: burada 39 hükmün 6'sı basılıyor; "hepsi aşağıda" demek sayıyı olduğundan çok gösterirdi.
@@ -785,8 +787,8 @@ def ld_hizmet():
       "description":"On beş dakikalık ücretsiz teşhisle işletmenin müşteri kaçağı bulunur, parayı getiren tek proje seçilip otuz günde kurulur ve sayıyla raporlanır.",
       "offers":[
         {"@type":"Offer","name":"Teşhis","price":"0","priceCurrency":"USD","description":"On beş dakika, ücretsiz, yükümlülük yok."},
-        {"@type":"Offer","name":"Başlangıç","price":"600","priceCurrency":"USD","description":"600 $ taban; otuzuncu günde ölçülen hedef tutarsa 300 $ sonuç primi. Toplam en çok 900 $, tek seferlik. Reklam bütçesi hariç."},
-        {"@type":"Offer","name":"Profesyonel","price":"500","priceCurrency":"USD","description":"Aylık 500 $, ay-be-ay, yıllık kilit yok. Reklam bütçesi hariç."}]}
+        {"@type":"Offer","name":"Başlangıç","description":"Fiyat kapsam yazıldıktan sonra görüşmede verilir; hedef tutarsa sonuç primi. Reklam bütçesi hariç."},
+        {"@type":"Offer","name":"Profesyonel","description":"Aylık iş, ay-be-ay; fiyat ölçülen ek kârdan hesaplanır. Reklam bütçesi hariç."}]}
 def ld(m=None,sayfa=None,ekstra=None):
     """Tek @graph bloğu: Organization + WebSite + (varsa) FAQPage + Service + sayfa düğümü."""
     g=[ld_kurum(),{"@type":"WebSite","@id":"https://recla.app/#site","url":KURUM["site"],"name":KURUM["ad"],

@@ -117,18 +117,22 @@ test('kırmızı 1: /app 4.16 penceresinde tek sözcük farkı ("alınmaz" → "
   assert.ok(s[0].startsWith('app/index.html · kaynak: ') && s[0].includes('istenmez'), s.join('\n'));
 });
 
-test('kırmızı 2: /yatirimci yalnız TR sözlüğündeki k162\'de tek sözcük farkı, görünür metin doğru: sözlük birimiyle düşer', () => {
+// Anahtar basımla kayar (b13d4d3'te k162, #54 dört satırı kaldırınca k150): elle yazılmaz, cümleden bulunur.
+test('kırmızı 2: /yatirimci yalnız TR sözlüğündeki ödeme anahtarında tek sözcük farkı, görünür metin doğru: sözlük birimiyle düşer', () => {
   const d = kopya();
   const s0 = d['yatirimci.html'];
   const i = s0.indexOf('var TR=');
-  const j = s0.indexOf('"k162": "', i);
+  const tr = trSozlugu(s0);
+  const anahtar = tr && Object.keys(tr).find((x) => String(tr[x]).includes(kaynakCumle()));
+  assert.ok(anahtar, 'kırmızı kurulamadı: TR sözlüğünde ödeme cümlesini taşıyan anahtar yok');
+  const j = s0.indexOf(`"${anahtar}": "`, i);
   const k = s0.indexOf('alınmaz', j);
-  const son = s0.indexOf('", "k163"', j);
-  assert.ok(i >= 0 && j > i && k > j && k < son, 'kırmızı kurulamadı: TR sözlüğünde k162 bulunamadı');
+  const son = s0.indexOf('", "', j + anahtar.length + 5);
+  assert.ok(i >= 0 && j > i && k > j && k < son, `kırmızı kurulamadı: TR sözlüğünde ${anahtar} değeri kesilemedi`);
   d['yatirimci.html'] = s0.slice(0, k) + 'istenmez' + s0.slice(k + 'alınmaz'.length);
   const s = denetle(d);
   assert.equal(s.length, 1, s.join('\n'));
-  assert.ok(s[0].startsWith('yatirimci.html · TR sözlüğü k162: '), s.join('\n'));
+  assert.ok(s[0].startsWith(`yatirimci.html · TR sözlüğü ${anahtar}: `), s.join('\n'));
 });
 
 test('kırmızı 3: /yatirimci cümlesiz: iki birimde de en az aday sayısıyla düşer', () => {
