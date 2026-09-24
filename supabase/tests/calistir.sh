@@ -3,7 +3,7 @@
 # RECLA — TAM YIĞIN DOĞRULAMASI
 # ============================================================================
 # supabase/migrations/ altındaki TÜM migration'ları sıfırdan çalıştırır,
-# sonra n8n SQL denetimini ve uyum davranış testlerini koşar.
+# sonra n8n SQL denetimini, teslim bekçisi sınamasını ve uyum davranış testlerini koşar.
 #
 #   ./supabase/tests/calistir.sh
 #
@@ -13,6 +13,7 @@
 # GEREKSİNİM: yerel PostgreSQL 15+ (NULLS NOT DISTINCT için 15, test 16'da koştu)
 #   Supabase gerekmez — supabase/tests/00_supabase_shim.sql auth/storage
 #   şemalarının asgari hâlini kurar. Shim ÜRETİME GİTMEZ.
+#   node (18+): teslim bekçisi sınamasının akış zinciri (akis_zinciri.mjs) için; yoksa o bölüm KIRMIZI.
 # ============================================================================
 set -uo pipefail
 
@@ -92,8 +93,13 @@ fi
 
 echo
 echo "▸ n8n SQL denetimi (workflow'lar şemaya karşı)"
-RECLA_REPO="$REPO" python3 "$BURASI/n8n_sql_denetimi.py" "$DB" | tail -16
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/n8n_sql_denetimi.py" "$DB" | tail -16
 n8n_kod=${PIPESTATUS[0]}
+
+echo
+echo "▸ teslim bekçisi sınaması (0077 + Resend akışlarının SQL'i, gerçek satırlarla, ROLLBACK; 35-37 akış zinciri node ister)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/teslim_bekcisi_sinama.py" "$DB" | tail -80
+tb_kod=${PIPESTATUS[0]}
 
 echo
 echo "▸ uyum ve motor davranış testleri"
@@ -110,11 +116,11 @@ $PSQL -d "$DB" -tAc "
   union all select '  fonksiyon: '||count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public';"
 
 echo
-if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ] && [ "$motor_kod" -eq 0 ]; then
+if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "$tb_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ] && [ "$motor_kod" -eq 0 ]; then
   echo "════ TÜM YIĞIN YEŞİL ════  (motor dahil: $MOTOR_SAY parça · $MOTOR_KAPI kapı)"
   exit 0
 else
-  echo "════ KIRIK ════  migration: $hata_sayisi · n8n: $n8n_kod · kırmızı test: ${kirmizi:-?} · motor: $motor_kod"
+  echo "════ KIRIK ════  migration: $hata_sayisi · n8n: $n8n_kod · teslim bekçisi: $tb_kod · kırmızı test: ${kirmizi:-?} · motor: $motor_kod"
   echo "log: $LOG"
   exit 1
 fi

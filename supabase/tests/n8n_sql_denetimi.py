@@ -16,7 +16,7 @@ Yöntem
 
   python3 n8n_sql_denetimi.py <veritabani>
 """
-import json, re, glob, os, subprocess, sys
+import json, re, glob, os, shlex, subprocess, sys
 
 DB   = sys.argv[1] if len(sys.argv) > 1 else "recla_test"
 REPO = os.environ.get("RECLA_REPO", "/home/claude/recla")
@@ -24,9 +24,14 @@ UUID = "11111111-1111-1111-1111-111111111111"
 PH   = "__PH__"
 
 
+# Bağlantı: calistir.sh ile aynı değişken (ör. PGHOST_ARG="-h 127.0.0.1 -p 5499 -U postgres").
+# 24 Eyl: soket sabit yazılıydı → TCP'deki yalıtılmış PG'de 54 sorgunun 54'ü "kırık" görünüyordu (PR #50 çürütmesi).
+HOST = shlex.split(os.environ.get("PGHOST_ARG", "-h /var/run/postgresql -U postgres"))
+
+
 def psql(sql, db=DB, args=("-Atq",)):
     return subprocess.run(
-        ["psql", "-h", "/var/run/postgresql", "-U", "postgres", "-d", db,
+        ["psql", *HOST, "-d", db,
          "-v", "ON_ERROR_STOP=1", *args, "-c", sql],
         capture_output=True, text=True)
 

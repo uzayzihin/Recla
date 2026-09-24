@@ -1,0 +1,66 @@
+# TESLİM BEKÇİSİ · TAM KİLİT — kanonik özetler (sha256). ELLE YAZILMAZ.
+# Üret:    node tools/teslim-kilidi.mjs --yaz      Denetle: node tools/teslim-kilidi.mjs
+# Biçim ve hariç alanların gerekçesi: test/kilit/kanonik.mjs · test: test/teslim-kilit.test.mjs
+# Bilinçli değişiklikte bu dosya AYNI PR'da güncellenir ve PR gövdesine gerekçe yazılır.
+# Karar dosya satırındadır; "§" satırları kırmızıda hangi bölümün değiştiğini gösteren tanıdır.
+# "göç izni": 0077 nesnesine 0077 dışındaki bir göçte dokunma izinleri (tablo: test/kilit/kanonik.mjs → GOC_IZINLERI).
+# kanonik: v1
+# hariç: akış.id · akış.meta.instanceId · düğüm.id · düğüm.position → dal sırası · düğüm.webhookId (yalnız sabit path'li Webhook düğümü)
+# göç izni: (yok)
+3d763c0cab7e64b4d21a00fbaded22508f692b8332d583dad6572275510dcd3d  n8n-workflows/mail-bounce.json
+b0782f9ddfecb84b9f6798f08ec597fc5738273c75caea8c1812afc82f93ee4e  n8n-workflows/mail-bounce.json § akış (ad · ayarlar · meta · üst alanlar)
+cda500a24416057213e926b2b68ea96de7b5ffba0eb0f70c47fd148101d07107  n8n-workflows/mail-bounce.json § bağlantılar
+0ba33d0bfaf8290a80b0367185097a6074a5af88e14fd988d90271a208fe9555  n8n-workflows/mail-bounce.json § dal sırası
+7f6c2973186499e934da7f9218d557fa99d03cab61067265c10c6714b453fcf5  n8n-workflows/mail-bounce.json § düğüm sırası
+94b0fc909748ef6f7d38270b7c6ed452c2475eee82e45c0bf802856e7b8277e8  n8n-workflows/mail-bounce.json § düğüm: YEREL SINANDI · CANLIYA BAĞLANMADI
+0822905f7c1a0b7cf02e3ef0daeba46475bea7d321e7e4e6eb838f7ef9583a0e  n8n-workflows/mail-bounce.json § düğüm: Webhook POST /resend-bounce
+8aec417ce0ba97f46c9782dc09e65c402ce3e2e94feef2641155e514bb6d2248  n8n-workflows/mail-bounce.json § düğüm: Kapı 1: başlık + ham gövde
+8396051bba0dbb60a5f75754372688bcb83f9cf6abc2d621e3b4f7e60019c835  n8n-workflows/mail-bounce.json § düğüm: Başlıklar tamam mı?
+939feb04469cc5a782abed639b7108abb94d9ccb4ab03394678927aff2fe299e  n8n-workflows/mail-bounce.json § düğüm: İmza sırrı: Vault (beklenen imza)
+d73c97deb72f2941479417333d784928195994820b0503953edae1b393c0d523  n8n-workflows/mail-bounce.json § düğüm: Kapı 2: imza doğrula
+f01ce24b2e8dceace421e62c37da1514ed60ec4f580fc1377b6e0dc9f8f3e209  n8n-workflows/mail-bounce.json § düğüm: İmza geçerli mi?
+447e7ce4c5d66b13e90c2e6312e9f75fb409de5d3c00242d4735e8ada146f2d5  n8n-workflows/mail-bounce.json § düğüm: Olay parse (Resend)
+4e29f04e23c02388eb8f975ddad69fe9bbd58a79cd54fdbf6ed95b74092cf9c0  n8n-workflows/mail-bounce.json § düğüm: Olay kaydı (events)
+c9b25bdb3878a613291c37f6732942cf72fcf93ee4a6e01187ff156488b31c3e  n8n-workflows/mail-bounce.json § düğüm: Yeni olay mı?
+1193e3131536f9b6a7b04ebf34b02b83390332602a94c8c4c538342d5f559550  n8n-workflows/mail-bounce.json § düğüm: Suppress edilecek mi?
+798068dad64fed81d36fcd5f36bfc65182c7cce6e89dc36eee8a811b14dd12bd  n8n-workflows/mail-bounce.json § düğüm: email_suppressions upsert
+4a3bac3f311e67aa89df2552337d07ee64392149f239ff6f5a6928b93f7d936b  n8n-workflows/mail-bounce.json § düğüm: En son mesajı bounced işaretle
+5a48e3310c6573460d3c26a5837f48c7075fdbe6dfae1aa769a0250ceecfbff8  n8n-workflows/mail-bounce.json § düğüm: Respond OK
+79737c4dacb744bd9718c1bd30cf557d4fc11ad620b36268f4d3668e6f3caef2  n8n-workflows/mail-bounce.json § düğüm: Respond: kaydedildi
+8609cd8ceee429f55174dfff78def46117c47a218f20193144f48c9dd237960f  n8n-workflows/mail-bounce.json § düğüm: Respond: tekrar
+bb12ec558e471086ff64752e4b4b53082a266e61dd8e42da3acc480580a103c3  n8n-workflows/mail-bounce.json § düğüm: Respond: reddedildi
+312e640a46ce819eac54b09515209d658154e0f42d420cf72ac615594cc093e9  n8n-workflows/resend-bekci.json
+415f4683aaa91d4307417ebd33b3aa9378e81c67e4975ac9c28cc3f1f1272bf8  n8n-workflows/resend-bekci.json § akış (ad · ayarlar · meta · üst alanlar)
+2a59e05f0217db58ac9631cd78d7757576958498531680444df7a7886f8dd325  n8n-workflows/resend-bekci.json § bağlantılar
+44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a  n8n-workflows/resend-bekci.json § dal sırası
+789d228343d299f25e9c7a24f55d07016de0bc0549588a60d81bb49b83b0748d  n8n-workflows/resend-bekci.json § düğüm sırası
+b7089c92ed882cfa5b35b6d865bb0799f77df624b9228e0f65e680513f36c64a  n8n-workflows/resend-bekci.json § düğüm: YEREL SINANDI · CANLIYA BAĞLANMADI
+428cfdcc0c8da401524663b5fa012e0e8e785c5ba910ac343bb84e7eadfe03eb  n8n-workflows/resend-bekci.json § düğüm: Cron 2 saatte bir (UTC)
+c41f711974e2fa4b235dc60b4b2ce186e395a1d65d5272b74a1631273b4c0e46  n8n-workflows/resend-bekci.json § düğüm: Cron 06:00 UTC (09:00 TR) özet
+05a92da0c36eba04c1cd11b47ca4b56952f4cacd8f3c6f60ca8c9ba953d0df2b  n8n-workflows/resend-bekci.json § düğüm: Mod: kontrol
+6d4ec91d6ea0ac99307a80188f022ed5b020b81cdde74716195adbd5a1d66e9e  n8n-workflows/resend-bekci.json § düğüm: Mod: özet
+b0f29f1fe696f524e11e7ae0ea80a32b97a2cabbc16dda8e5d1ed401b3fea6a4  n8n-workflows/resend-bekci.json § düğüm: Bekçi raporu
+c80ef5edd8cb561757ca3cab35a68dce9e4b585ce261449098a0e60d6fa90892  n8n-workflows/resend-bekci.json § düğüm: Karar + metin
+7c90b4e747fe74dbe6ccf11f805ce34d943516104676e81573a3d5a17071ae2c  n8n-workflows/resend-bekci.json § düğüm: Gönderilecek mi?
+28b842a05fecf005d9dd6c78a90128b6d02a5b7edef52854c4e665ddce71b88a  n8n-workflows/resend-bekci.json § düğüm: Resend → yusuf@ (bekçi)
+83560be3cc208bd4526554ac7264aec14b58f1f852c1ca8e43ac4c781e706ea8  n8n-workflows/resend-bekci.json § düğüm: Gönderim sonucu
+cb6c916c128c05686d840da244dd3eb993574b55101615d0f1dd8652925b50e1  n8n-workflows/resend-bekci.json § düğüm: Bekçi izi (events)
+b2d9b44ac4bd578f5efdabfc7497abf161721622568a03f4f43033f0947e63d5  n8n-workflows/resend-geriye-donuk.json
+7bde17ea627759695e12bbc57d88da6dcec6ec301cb3985e77b0a360bc048c6e  n8n-workflows/resend-geriye-donuk.json § akış (ad · ayarlar · meta · üst alanlar)
+75b6dbb34b12afadc1053dd9137c1d69e2bef0f58b49d766d34786fc9ecfd64d  n8n-workflows/resend-geriye-donuk.json § bağlantılar
+44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a  n8n-workflows/resend-geriye-donuk.json § dal sırası
+5f6ad092057096769a22ba608010777f11e231ed51955dc1f52231fb7c767b32  n8n-workflows/resend-geriye-donuk.json § düğüm sırası
+147f9551bdce5bd0463a336321c8de8114e0bdeedeefc2f2cae5322b5076c0e0  n8n-workflows/resend-geriye-donuk.json § düğüm: YEREL SINANDI · CANLIYA BAĞLANMADI
+2034f7b2acd8bebb1d8c462ff54474f0619b25a26ce82761555d9a754b18e4fe  n8n-workflows/resend-geriye-donuk.json § düğüm: Cron saatte bir (iş bitince boş geçer)
+8dcad3a1b21fa75a66d9db64f23b81dab89e14c2c6d997101d11dd9660328091  n8n-workflows/resend-geriye-donuk.json § düğüm: Kimlik listesi (23 Eyl ölçümü)
+0e3cc0d1048308256dd4e431f6f352c682f5ae50038fe02b4ae3b6415b5dfca9  n8n-workflows/resend-geriye-donuk.json § düğüm: Okunmamış kimlikler
+8f551bd12e3b8ad919020949ced038462e57d30bebc64b82ef37854f198d07cd  n8n-workflows/resend-geriye-donuk.json § düğüm: Resend: e-posta durumu (GET)
+da277716a58f38c73dbd11b08a06f800ba01016e72f46b20c372cd40d0a84031  n8n-workflows/resend-geriye-donuk.json § düğüm: Sonuç satırları
+58a2fad874b2e4381944084047ee4537e95a06fb12717f3da1c14d1b20e8cc56  n8n-workflows/resend-geriye-donuk.json § düğüm: İz (events)
+11b15a8baaea6ed2650e9be6f8b3f7ad29926ebb022f0b274d6663807904e5bc  supabase/migrations/0077_teslim_bekcisi.sql
+1dde11845be48ecfee8c001997659e57ce80c96b082d30cf4d45ea30608223b0  supabase/migrations/0077_teslim_bekcisi.sql § baş
+3b615d56782e8417a0cbc784ba944d226edd692f2b9b59db83b1aacbffba39c9  supabase/migrations/0077_teslim_bekcisi.sql § bölüm 1 · tekrar denemede çift satır yok · e-posta kimliğiyle hızlı arama
+4f0eddf92f6b2fb963927438d9a478e1c6655119914f394795e0693b0ae9fba6  supabase/migrations/0077_teslim_bekcisi.sql § bölüm 2 · tek yazıcı
+437553b88abf517a4c09842f0eff56905edc4b28522cf239eeab3de7638dc1c4  supabase/migrations/0077_teslim_bekcisi.sql § bölüm 3 · imza sırrı Vault'ta ise beklenen imza
+8b2b7b29747525287af3979b2a76aaaca9ec6bdb8c684daf499aa6d5a7c17afb  supabase/migrations/0077_teslim_bekcisi.sql § bölüm 4 · e-posta başına teslim durumu
+e65534b9bbc57192d08a295f1050ee295cb10f271ee94c2298ea063add9c46f9  supabase/migrations/0077_teslim_bekcisi.sql § bölüm 5 · bekçi raporu
