@@ -63,7 +63,9 @@ KIMLIK_EK = {
  "mclubWq1": "Sales Mastery: 4 - Numbers Game · Phase 1 · Business Mastery",
  "n5sxiqNq": "No Show Recovery · The Three Pathways · AI Automation",
  "oojHJv6P": "Sales Mastery: 13 - Prospecting Methods · Phase 1 · Business Mastery",
- "wCpfDtN8": "High Ticket Closing 04: Find the Pain - Sell the Need · High Ticket Closing · Business Mastery"
+ "wCpfDtN8": "High Ticket Closing 04: Find the Pain - Sell the Need · High Ticket Closing · Business Mastery",
+ # 24 Eyl (robots-canli): "Canlı hareket" bölümünün varlık çipi; ad kimlik_ekle.py'nin karttan okuduğu adla aynı.
+ "zuZSOozp": "The Power Of Showing Up · The Future Is Now! · AI Automation"
 }
 KIM = json.loads(KIMLIK_JSON)
 for _i, _a in KIMLIK_EK.items():
@@ -428,6 +430,14 @@ P.append('<section class="hero">'
      "These numbers show the files and run records as they stood on " + SAYIM_EN + "; the robot counted them from disk and printed the page from that same count. “Installed” means that system has a runnable file. " + SUREN_ADLAR_EN + " cards are counted separately because " + ("those fields are" if len(_SUREN) > 1 else "that field is") + " still being read. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail. " + __import__("kur_ortak").IZ_NASIL_EN) + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
   "</section>")
 
+# Canlı hareket (24 Eyl, robots-canli). Kullanıcı 24 Eyl 19:4x, birebir: "recla.app/robots sayfasi neden calismiyor, yani sayfa
+# aciliyor ama aktif calismiyor robotlar tonlarca is yapti, neden kanitlamiyorsun aktif". Bölüm basılı son durumla basılır
+# (tools/kur/hareket-son.json; yoksa sayfa BASILMAZ), tarayıcıda /robots/hareket.json'dan (aynı köken, 0078) tazelenir.
+# Sayılar HAREKET sayısıdır, koşu/hüküm değil: sayi-esligi kapısının kalıpları ("toplam N koşu", "(tamamı): N") burada yok.
+import kur_hareket as _HK
+HK_VERI = _HK.anlik_oku()
+P.append(_HK.bolum(m, HK_VERI, k))
+
 # üst roller
 P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Üstteki iki rol", "The two roles above") + "</h2>"
   '<div class="rol"><h3>Reader Claude</h3><p>' + m.s(
@@ -698,7 +708,7 @@ head = ('<!doctype html><html lang="tr"><head><meta charset="utf-8">'
   '<style>:root{color-scheme:light dark}html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n'
   "<title>" + BASLIK + " · Recla</title>\n"
   '<meta name="description" content="' + DESC + '">\n'
-  "<style>\n" + CSS + EK_CSS + "</style></head><body>\n")
+  "<style>\n" + CSS + EK_CSS + _HK.CSS + "</style></head><body>\n")
 
 def jsonld():
     # Kurum düğümü öteki sekiz sayfayla AYNI kaynaktan (F7b · kETG9fgX NAP birebir · nbjnnQSi): önce burada ayrı, adressiz ve
@@ -724,6 +734,7 @@ def jsonld():
 kuyruk = (jsonld() + "<script>\nwindow.RC_KIMLIK = " + json.dumps(KIM, ensure_ascii=False) + ";\n"
           "window.RC_SOZ = " + json.dumps(SOZ, ensure_ascii=False).replace("\u2014", "\\u2014") + ";\n" + DAVRANIS + "\n</script>\n"
           "<script>\n" + TOGGLE.replace("__TR__", json.dumps(m.tr, ensure_ascii=False)).replace("__EN__", json.dumps(m.en, ensure_ascii=False)) + "\n</script>\n" +
+          "<script>\n" + _HK.js() + "\n</script>\n" +
           "<script>\n" + __import__("kur_ortak").HAREKET + "\n</script>\n")
 
 YAZI_TR = {1:"bir",2:"iki",3:"üç",4:"dört",5:"beş",6:"altı",7:"yedi",8:"sekiz",9:"dokuz",10:"on",

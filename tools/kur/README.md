@@ -123,3 +123,43 @@ yok, canlı JSON-LD'deki değer olarak `KURUM`'da durur.
 Bu dizin 22 Eyl 2026'da `$/Bilinc/recla/kur/`den taşındı. Sebep: üretici git dışındayken
 denetçi değişiklikleri diff'te göremiyordu ve versiyonsuz üretici "elle yazılmış sayı 0"
 kapısını bir sonraki elle düzenlemede kırardı. Eski konumdaki kopya silinmedi, `00-TASINDI.md` ile işaretlendi.
+
+## Canlı hareket · `/robots` bölümü + `/robots/hareket` (24 Eyl, robots-canli)
+
+Kullanıcı (24 Eyl 19:4x, birebir): *"recla.app/robots sayfasi neden calismiyor, yani sayfa aciliyor ama aktif calismiyor robotlar
+tonlarca is yapti, neden kanitlamiyorsun aktif"*. Sayfa 10:02'de basılıp donmuştu; veri yolu yoktu.
+
+| Parça | Dosya | İş |
+|---|---|---|
+| Toplayıcı | `hareket.py` | kayıt dizinleri + main birleşmeleri + n8n çalışmaları (GET) → sabit sözlüklü satır; YAPI + METİN kapısı, `--sina` kırmızı/yeşil |
+| Yazma | `n8n-workflows/robot-hareket.json` → `robot_hareket_yaz()` (0078) | Header Auth; doğrulamanın tamamı veritabanında, hepsi ya da hiç |
+| Okuma | `vercel.json` rewrite `/robots/hareket.json` · `/robots/hareket-tam.json` → `robot_hareket_oku()` (anon, STABLE) | aynı köken: CSP `connect-src 'self'` değişmez |
+| Basılı son durum | `hareket-son.json` (`hareket.py --anlik`) | JS çalışmasa, akış bağlanmasa da sayfa son ölçülen hâli basar |
+| Sayfa | `kur_hareket.py` (bölüm + `/robots/hareket`) · `kur_r.py` bölümü içe aktarır | ≤60 dk "canlı · son güncelleme N dk önce" · >60 dk "akış durdu" · cevap yoksa basılı durum |
+| 7/24 | `tools/launchd/app.recla.hareket.plist` + `hareket-topla.sh` | 15 dk; depoda hazır, yüklenmedi |
+
+```bash
+python3 tools/kur/hareket.py --kuru                              # yazma yok; n8n için: kasa.sh n8n-api -- python3 …
+python3 tools/kur/hareket.py --sina                              # kırmızı: sahte müşteri/e-posta/jeton kaydı → çıktıda 0
+kasa.sh n8n-api -- python3 tools/kur/hareket.py --anlik tools/kur/hareket-son.json
+RECLA_OLCUM_KOK=<kesit> RECLA_KESIT=<an> python3 tools/kur/kur_r.py robots.html   # /robots'un öteki sayıları kesitle (yukarıda)
+python3 tools/kur/kur_hareket.py && python3 tools/kur/kur_hareket.py --sina
+```
+
+**Serbest metin 0:** basılan her alan ya sayı, ya zaman, ya kümeden bir değer (`ROBOT` · `TUR` · `SONUC` · `ETIKET`). Dal, sha,
+dizin adı, görev metni, model, maliyet, müşteri adı, e-posta, akış adı pakete girmez; girmeye kalkarsa `HareketDurdu`. Aynı kümeler
+0078'in CHECK kısıtlarıdır (`test/robot-hareket.test.mjs` eşliği ölçer); veritabanı da serbest metni reddeder
+(`supabase/tests/robot_hareket_sinama.py`). Saati kayıtta olmayan iş kaydı alınmaz (saat uydurulmaz). Başka projenin yayın
+bekçisi kaydı alınmaz. Supabase `events` satırları ████: kasada service yolu yok.
+
+**Canlı hareket · kurulum (şef, sırayla):**
+1. **Migration:** `supabase/migrations/0078_robot_hareket.sql` canlıya (birleştirmeden ÖNCE: yoksa `/robots/hareket.json` 404
+   döner, sayfa basılı durumda kalır ama tarayıcı konsoluna bir 404 düşer). Doğrula: `curl -s https://ksbxeauuxzcwsccfjgpc.supabase.co/rest/v1/rpc/robot_hareket_oku?apikey=<anon>&n=1` → `{"surum":1,…}`.
+2. **İlk toplama:** kasaya `robot-hareket` sırrı (rastgele ≥32 karakter) + `kasa.sh` ESLEME'ye
+   `"robot-hareket|robot-hareket*|RECLA_HAREKET_SIR"` → `EK_SIR=robot-hareket n8n.sh credential httpHeaderAuth "Recla Robot Hareket" name=X-Recla-Hareket value=--kasa:RECLA_HAREKET_SIR --uygula`
+   → `n8n.sh import n8n-workflows/robot-hareket.json --cred httpHeaderAuth=<id>:"Recla Robot Hareket" --cred postgres=0RrRQGJ2Gsb7UA1J:<ad> --uygula`
+   → `kasa.sh n8n-api,robot-hareket -- python3 tools/kur/hareket.py --gonder` (beklenen: `gönderildi: N satır → 200`).
+3. **launchd:** ayrı bir main çalışma kopyası (ör. `git -C ~/Documents/\$/Recla worktree add ~/Documents/Recla/hareket-toplayici origin/main`),
+   sonra `sed -e "s#__DEPO__#$HOME/Documents/Recla/hareket-toplayici#g" -e "s#__HOME__#$HOME#g" tools/launchd/app.recla.hareket.plist > ~/Library/LaunchAgents/app.recla.hareket.plist`
+   → `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/app.recla.hareket.plist` → `tail ~/Library/Logs/recla-hareket.log`.
+   ████ ölçülmedi: arka plandaki bash'in `~/Documents` erişimi (macOS izin penceresi) ilk koşuda istenebilir; günlükte "Operation not permitted" görülürse izin verilir.

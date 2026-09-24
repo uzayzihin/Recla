@@ -1,0 +1,114 @@
+{
+  "name": "Recla - Robot Hareketi (toplayıcı → robot_hareket, webhook)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## YEREL SINANDI · CANLIYA BAĞLANMADI\n\nMac'teki toplayıcı (`tools/kur/hareket.py --gonder`, launchd 15 dk) temizlenmiş paketi buraya POST eder. Akış paketi olduğu gibi `robot_hareket_yaz()`'a (0078) verir; doğrulamanın TAMAMI veritabanında: beyaz liste dışı alan, küme dışı değer, gelecekten zaman → paket REDDEDİLİR, satır yazılmaz.\n\nKimlik: Header Auth (`X-Recla-Hareket`), değer kasada `robot-hareket`. Postgres credential içe aktarırken `n8n.sh import … --cred postgres=<canlı PG id>` ile eşlenir (repoda `recla-postgres` yazar; canlıda o kimlik YOK).\n\nYerel sınama: `supabase/tests/robot_hareket_sinama.py` bu düğümün SQL'ini dosyadan okuyup gerçek satırlarla koşar.\n\nKaynak izi: a0GjG6td \"Log everything - every action auditable\" · SJ9l98kf \"That is not a pitch. That is a paper trail.\"",
+        "height": 520,
+        "width": 760,
+        "color": 3
+      },
+      "id": "b0c1a001-0000-4000-8000-000000000001",
+      "name": "YEREL SINANDI · CANLIYA BAĞLANMADI",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "robot-hareket",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0c1a001-0000-4000-8000-000000000002",
+      "name": "Webhook POST /robot-hareket",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "b0c1a001-0000-4000-8000-0000000000ff",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "recla-robot-hareket",
+          "name": "Recla Robot Hareket"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- 0078 tek yazıcı: paketin tamamı veritabanında doğrulanır (hepsi ya da hiç).\n-- $1 = toplayıcının paketi {surum, satirlar[]}; akış içeriğe dokunmaz.\nselect robot_hareket_yaz($1::jsonb) as sonuc;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json.body) ] }}"
+        }
+      },
+      "id": "b0c1a001-0000-4000-8000-000000000003",
+      "name": "Hareket yaz (0078)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        260,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, sonuc: $json.sonuc }) }}",
+        "options": {}
+      },
+      "id": "b0c1a001-0000-4000-8000-000000000004",
+      "name": "Respond: yazıldı",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        520,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook POST /robot-hareket": {
+      "main": [
+        [
+          {
+            "node": "Hareket yaz (0078)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hareket yaz (0078)": {
+      "main": [
+        [
+          {
+            "node": "Respond: yazıldı",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "description": "Mac toplayıcısı (tools/kur/hareket.py) → robot_hareket_yaz() (0078). recla.app/robots 'Canlı hareket' bölümünün yazma yolu. Okuma: robot_hareket_oku() anon RPC, /robots/hareket.json rewrite.",
+    "version": "1.0"
+  }
+}
