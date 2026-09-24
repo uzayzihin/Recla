@@ -69,6 +69,10 @@ test('envanter dosyası: biçim, kipler, sha256 64 hex, an nanosaniye; ölçüm 
   assert.match(arac[0].deger, /\d+\.\d+\.\d+\.\d+/);
   assert.deepEqual(g.filter((x) => x.kip === 'ortam').map((x) => x.yol).sort(),
     ['ORTAM/HOME', 'ORTAM/RECLA_HEDEF', 'ORTAM/RECLA_KROM', 'ORTAM/RECLA_NOTR_AD', 'ORTAM/RECLA_OLCUM_KOK', 'ORTAM/TMPDIR']);
+  // onarım 7 (a): 'depo' yalnız DEPO/ ve HEDEF/ kökünde; KOK satırları yalnız sha256 · an · teklif · beyaz · liste; desenli satır yalnız koddan
+  for (const x of g.filter((y) => y.kip === 'depo')) assert.match(x.yol, /^(DEPO|HEDEF)\//, `KOK ya da EV altında depo satırı: ${x.yol}`);
+  for (const x of g.filter((y) => y.yol.startsWith('KOK/'))) assert.ok(['sha256', 'an', 'teklif', 'beyaz', 'liste'].includes(x.kip), `KOK satırı ${x.kip}: ${x.yol}`);
+  assert.deepEqual(g.filter((x) => x.yol.includes('*')).map((x) => `${x.kip} ${x.yol}`).sort(), ['depo DEPO/test/kilit/*', 'kapi HEDEF/*.html']);
   // telefon özeti hem içerik hem an kilidinde; teklif bölüm kilidinde; OLGULAR beyaz listede
   const oz = g.filter((x) => x.yol.endsWith('/musteri-ozet-telefon.md')).map((x) => x.kip).sort();
   assert.deepEqual(oz, ['an', 'sha256']);
@@ -170,4 +174,40 @@ test('şef kararı (4): "kaydı yaz, hemen bas" (aynı saniye, 0,2 sn önce) yen
   assert.equal(r.status, 0, cikti(r));
   const s = r.stdout.split('\n').filter((l) => l.startsWith('SONUC ')).map((l) => JSON.parse(l.slice(6)));
   assert.deepEqual(s, [{ eski: false, yesil: 3, ayni_saniye: 3 }, { eski: true, yesil: 0, ayni_saniye: 3 }]);
+});
+
+// ── onarım 7 (şef kararı 24 Eyl (a)-(c); sınayıcı KALDI @e91c7d3, Robotlar/site/kayit/20260924-fiyat-supervise-7tur-sinayici/saldiri1.py) ──
+// Kayda ters cümle (an korunur) + girdi kilidinde o kaydın sha256 satırı 'depo  -  KOK/…' (üreticinin biçimiyle) + üreticinin defter_bolumu()
+// ile gerekçeli iki defter satırı + --ozet-denetle → e91c7d3'te ters cümle basılıyordu, --kilit YEŞİL. Onarım: 'depo' yalnız DEPO/ · HEDEF/;
+// her satırın kipi üreticinin o yol için yazacağı kip (girdi_kipi), defter okunmaz. Senaryolar sina_onarim7'de, geçici aynada.
+test('KIRMIZI (onarım 7) sınayıcı saldiri1.py + aynı aile (teklif · beyaz · kapi · desen · DEPO/ bağı) → basım DURUR, --kilit KIRMIZI; karşı örnek DEPO/ yolunda depo geçer', () => {
+  const r = py(`K.sina_onarim7('supervise')`);
+  assert.equal(r.status, 0, cikti(r));
+  const m = r.stdout.match(/^onarım 7 \(KOK kaydında tür düşürme\): kırmızı (\d+)\/(\d+) \((\d+) senaryo .*\) · birim (\d+)\/(\d+) · karşı örnek yeşil adım (\d+) · yeşil şaşan (\d+)$/m);
+  assert.ok(m, cikti(r));
+  const [, dur, top, sen, bt, b, ya, ys] = m.map(Number);
+  assert.equal(dur, top);
+  assert.equal(top, sen * 2);
+  assert.ok(sen >= 7, `senaryo ${sen}`);
+  assert.equal(bt, b);
+  assert.ok(b >= 14, `birim ${b}`);
+  assert.equal(ya, 2);
+  assert.equal(ys, 0);
+  assert.doesNotMatch(r.stdout, /ONARIM 7 KAÇIRDI|ONARIM 7 YEŞİLİ ŞAŞTI/);
+});
+
+test('onarım 7 (b): bugünkü envanterin her satırı üreticinin kipinde; KOK kaydı depo satırına düşürülünce "kip tutmuyor"', () => {
+  const r = py(`import json
+gir, _ = K._envanter('supervise')
+T = next(t for k, d, t in gir if k == 'sha256' and t.endswith('/musteri-ozet-telefon.md'))
+g2 = [x for x in gir if not (x[0] == 'sha256' and x[2] == T)] + [('depo', '-', T)]
+print('SONUC', json.dumps({'bugun': K.girdi_kip_hatalari('supervise', gir), 'dusur': K.girdi_kip_hatalari('supervise', g2),
+  'depo': K.girdi_kipi('supervise', 'oku', K.BASE / 'hareket.js')[0], 'kok': K.girdi_kipi('supervise', 'oku', K.belirtec_coz(T))[0]}, ensure_ascii=False))`);
+  assert.equal(r.status, 0, cikti(r));
+  const s = JSON.parse(r.stdout.split('\n').find((l) => l.startsWith('SONUC ')).slice(6));
+  assert.deepEqual(s.bugun, []);
+  assert.equal(s.dusur.length, 1);
+  assert.match(s.dusur[0], /kip tutmuyor \(onarım 7\): KOK\/.*musteri-ozet-telefon\.md envanterde 'depo', üretici 'sha256' yazar · KOK kaydında tür düşürme/);
+  assert.equal(s.depo, 'depo');
+  assert.equal(s.kok, 'sha256');
 });

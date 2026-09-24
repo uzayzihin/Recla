@@ -85,6 +85,12 @@ Kurallar (her biri aşağıda KAPI ile ölçülür, biri kalırsa sayfa BASILMAZ
     supervise/*) ve üreticinin veri girdileri (teklif, telefon özeti, kayıtlar, kartlar, OLGULAR); olağan yollarla yapılan her değişiklik
     ya kilitle DURUR ya da PR farkında gerekçesiyle görünür. KAPSAM DIŞI (R4, kabul edilen risk): makine düzeyi ele geçirme (sistem
     önbellekleri ve stdlib, kurulu ikililer, depo dışından verilen ortam değişkenleri); savunma makine erişiminin kendisi ve temiz ortamda --kilit.
+    KİP KÖKE BAĞLI (şef kararı 24 Eyl, onarım 7; bağımsız sınayıcı KALDI @e91c7d3, saldiri1.py: telefon özeti kaydına ters cümle + girdi
+    kilidinde o kaydın sha256 satırı 'depo  -  KOK/…' + defter_bolumu() ile gerekçeli iki defter satırı → ters cümle basıldı, --kilit
+    YEŞİL). R2 düzeltmesi: "depo = PR farkında görünür" yalnız DEPO/ ve HEDEF/ kökü için doğrudur ve artık kilitle zorunludur; kayıt
+    kökündeki (KOK, gerçek yolla) her içerik okuması desensiz sha256 · teklif · beyaz satırıyla eşleşmek ZORUNDA (envanterde). Basım ve
+    --kilit envanterdeki her satırın kipini üreticinin o yol için yazacağı kiple karşılaştırır (girdi_kipi, girdi_kip_hatalari; envanter
+    kurulumu da kipi yalnız buradan alır); tür düşürme defterde gerekçeli olsa da DUR. Desenli ve 'kapi' satırı yalnız koddan.
   · Robot maliyeti müşteriye varsayılan olarak gösterilmez: teklif §3.3, `Bodmxk4H` ("don't share the screen").
     --maliyet bayrağı sütunu açar; karar insanın.
   · Bağlantı önizlemesi (og · twitter) müşteriye özel: kendi kartı, başlıkta "<ad> için hazırlandı", açıklama "siz" dilinde;
@@ -6177,13 +6183,18 @@ def sabit_girdiler(slug, krom=None):
         gir_, _ = _envanter(slug)
         ar_ = [x_ for x_ in (gir_ or []) if x_[0] == "arac"]
         arac = ar_[0] if len(ar_) == 1 else _arac_satiri(krom_bul())
-    # Üreticinin kendi kodu (R2). Onarım 6: ipucu.py artık her basımda kaynaktan okunur (ölçümde de görünür); satır koddan da girer.
-    return ([("depo", "-", belirtec(c["girdi_kilit"])), ("depo", "-", belirtec(BASE / "kur_musteri.py")), ("depo", "-", belirtec(BASE / "ipucu.py")),
-             ("depo", "-", "DEPO/test/kilit/*"), ("liste", "-", "DEPO/test/kilit"),
-             ("liste", "-", "HEDEF"), ("kapi", "-", "HEDEF/sitemap.xml"), ("kapi", "-", "HEDEF/*.html"), ("kapi", "-", "HEDEF/%s/%s" % (slug, OG_DOSYA)),
-             arac]
+    return (_sabit_kod_satirlari(slug) + [arac]
             + [("sha256", _sha(p_) if p_.is_file() else "yok", belirtec(p_)) for p_ in _denetci_dosyalari(c)]
             + [("ortam", d_, "ORTAM/" + ad_) for ad_, (d_, _) in ORTAM_GIRDI.items()])
+
+def _sabit_kod_satirlari(slug):
+    """sabit_girdiler'in koddan gelen depo · liste · kapı satırları (tarayıcı araması ve dosya okuması yok). Onarım 7: desenli satır ve 'kapi'
+    satırı YALNIZ buradan gelir; envanterdeki her desenli ya da 'kapi' satırı bu kümede olmalı (girdi_kilidi_hatalari)."""
+    c = MUSTERI[slug]
+    # Üreticinin kendi kodu (R2). Onarım 6: ipucu.py artık her basımda kaynaktan okunur (ölçümde de görünür); satır koddan da girer.
+    return [("depo", "-", belirtec(c["girdi_kilit"])), ("depo", "-", belirtec(BASE / "kur_musteri.py")), ("depo", "-", belirtec(BASE / "ipucu.py")),
+            ("depo", "-", "DEPO/test/kilit/*"), ("liste", "-", "DEPO/test/kilit"),
+            ("liste", "-", "HEDEF"), ("kapi", "-", "HEDEF/sitemap.xml"), ("kapi", "-", "HEDEF/*.html"), ("kapi", "-", "HEDEF/%s/%s" % (slug, OG_DOSYA))]
 
 def _denetci_dosyalari(c):
     """(2) --kilit'in yeniden koştuğu kurulum denetçisi (denetle.py + ortak.py): sonucu sayfaya sayı olarak ulaşır ("özet kontrolünden N kez
@@ -6200,16 +6211,112 @@ def _envanter(slug):
     bas, ger, gir, h = girdi_kilidi_ayristir(kp.read_text(encoding="utf-8"))
     return gir, h
 
+# ==== ONARIM 7 · KİP KÖKE BAĞLI (şef kararı 24 Eyl, PR #55 7. tur) ===========================================================
+# Neden: bağımsız sınayıcı KALDI @e91c7d3 (Robotlar/site/kayit/20260924-fiyat-supervise-7tur-sinayici/saldiri1.py): telefon özeti kaydına
+# ters cümle ("Pilotun karşılığı yoktur.", an korunur) + girdi kilidinde o kaydın 'sha256' satırı 'depo  -  KOK/…' yapılır + üreticinin
+# defter_bolumu() ile iki defter satırı (gerekçeli) eklenir → e-posta sayfasına ters cümle basılıyor, --kilit YEŞİL. Kök neden üç yerde:
+# girdi_kilidi_hatalari 'depo' satırında yalnız dosyanın varlığına bakıyordu; envanterde() 'depo' türünü KOK okumasına da sayıyordu;
+# --kilit ve basım satırın KİPİNİ üreticinin o yol için yazacağı kiple karşılaştırmıyordu. Kural:
+#   (a) 'depo' türü YALNIZ DEPO/ ve HEDEF/ kökünde geçerli. Kayıt kökündeki (KOK, depo içi hariç; gerçek yolla, bağ ve HEDEF üstünden
+#       varılsa da) her içerik okuması sha256 · teklif · beyaz satırıyla eşleşmek ZORUNDA; desenli satır KOK okumasını hiç karşılamaz.
+#   (b) Basım (topla) ve --kilit, envanterdeki her satırın (kip, yol) çiftini girdi_kipi()'nin aynı yol için verdiği kiple karşılaştırır:
+#       girdi_envanteri_kur da kipi YALNIZ girdi_kipi()'nden alır (tek kaynak). Tutmayan kip = DUR; tür düşürme (sha256 → depo · teklif ·
+#       beyaz · liste) defterde gerekçeli olsa bile DUR, çünkü girdi kilidi defteri okumaz. Desenli satır ve 'kapi' satırı yalnız koddan
+#       (_sabit_kod_satirlari), 'arac' yalnız EV kökünde.
+#   (c) Kırmızı: saldiri1.py birebir + aynı ailenin türevleri --sina'da (sina_onarim7); karşı örnek: DEPO/ yolunda 'depo' geçer.
+def _kok_ici(rp):
+    """Gerçek yol kayıt kökünün (KOK) içinde mi (depo KOK'un içindeyse depo hariç). Belirteç değil GERÇEK YOL: HEDEF KOK'un içine çevrilse
+    ya da depodaki bir bağ KOK'taki kayda gitse de kayıt kayıttır."""
+    rp = os.path.realpath(rp)
+    k_, d_ = os.path.realpath(KOK), os.path.realpath(DEPO)
+    ic_ = lambda a_, b_: a_ == b_ or a_.startswith(b_ + os.sep)
+    return ic_(rp, k_) and not ic_(rp, d_)
+
+GIRDI_KIP_TURU = {"sha256": "oku", "teklif": "oku", "beyaz": "oku", "depo": "oku", "an": "an", "liste": "liste"}
+# teklif ve beyaz kipinin yolu KODDAKİ değerdir, modül yüklenirken dondurulur: --sina'nın içerik kapısı sınamaları süreç içinde
+# MUSTERI[slug]["teklif"]'i geçici kopyaya çevirir; bu, envanterdeki teklif satırını "kip tutmuyor"a düşürmemeli (sebep içerik kapısı
+# kalmalı). Koddaki yol değişirse PR farkındadır (R2).
+_KIP_YOLU = {s_: {a_: os.path.realpath(c_[a_]) for a_ in ("teklif", "olgular") if c_.get(a_)} for s_, c_ in MUSTERI.items()}
+
+def girdi_kipi(slug, tur, rp):
+    """Onarım 7 (b): üreticinin bir okuma (tur: oku · an · liste) için envantere yazacağı satırın (kip, belirteç, sorun). girdi_envanteri_kur
+    kipi YALNIZ buradan alır; girdi_kilidi_hatalari envanterdeki her satırı buna karşı denetler. sorun doluysa satır yazılamaz (DUR)."""
+    y_ = _KIP_YOLU.get(slug, {})
+    rp = os.path.realpath(rp)
+    tok = belirtec(rp)
+    if tok is None:
+        return None, None, "okunan yol hiçbir kökte değil (KOK · DEPO · HEDEF · EV): %s" % rp
+    kok_ = tok.split("/", 1)[0]
+    if tur == "liste":
+        return "liste", tok, None
+    if tur == "an":
+        if not _kok_ici(rp):
+            return None, tok, "anı okunan dosya kayıt kökünde (KOK) değil: %s" % tok
+        return "an", tok, None
+    if _kok_ici(rp):                                                    # (a) kayıt: yalnız sha256 · teklif · beyaz
+        if rp == y_.get("teklif"):
+            return "teklif", tok, None
+        if rp == y_.get("olgular"):
+            return "beyaz", tok, None
+        return "sha256", tok, None
+    if kok_ in ("DEPO", "HEDEF"):
+        return "depo", tok, None
+    return None, tok, "sınıflanamayan okuma (%s): %s" % (tur, tok)
+
+def girdi_kip_hatalari(slug, gir):
+    """Onarım 7 (b): envanterdeki her satırın (kip, yol) çifti üreticinin yazacağıyla aynı mı. Desensiz okuma satırı (sha256 · an · teklif ·
+    beyaz · depo · liste): kip = girdi_kipi(aynı yol); teklif ve beyaz satırının değeri koddan. Desenli satır ve 'kapi' satırı: koddaki
+    kümede (_sabit_kod_satirlari). 'arac': EV kökünde, desensiz. 'ortam' tablo denetiminde. Defter OKUNMAZ: tür düşürme (sha256 → depo ·
+    teklif · beyaz · liste) gerekçeli defter satırıyla da geçmez. Sorun listesi (boş = tutuyor)."""
+    c = MUSTERI[slug]
+    kod_ = set(_sabit_kod_satirlari(slug))
+    h = []
+    for kip, deger, tok in gir:
+        if kip == "ortam":
+            continue
+        if kip == "arac":
+            if tok.split("/", 1)[0] != "EV" or "*" in tok:
+                h.append("kip tutmuyor (onarım 7): arac satırı EV kökünde tek yol değil: %s" % tok)
+            continue
+        if "*" in tok or kip == "kapi":
+            if (kip, deger, tok) not in kod_:
+                h.append("kip tutmuyor (onarım 7): %s %s koddan değil (desenli satır ve 'kapi' yalnız koddan: %s)"
+                         % (kip, tok, " · ".join("%s %s" % (k_, t_) for k_, _, t_ in sorted(kod_) if "*" in t_ or k_ == "kapi")))
+            continue
+        try:
+            rp_ = os.path.realpath(belirtec_coz(tok))
+        except KeyError:
+            continue                                                    # "bilinmeyen kök" içerik denetiminde
+        bek_, _, sorun_ = girdi_kipi(slug, GIRDI_KIP_TURU[kip], rp_)
+        if sorun_:
+            h.append("kip tutmuyor (onarım 7): %s %s · üretici bu okumayı envantere yazamaz: %s" % (kip, tok, sorun_))
+        elif bek_ != kip:
+            h.append("kip tutmuyor (onarım 7): %s envanterde '%s', üretici '%s' yazar%s" % (
+                tok, kip, bek_, " · KOK kaydında tür düşürme: defterde gerekçeli olsa da DUR" if _kok_ici(rp_) else ""))
+        elif kip in ("teklif", "beyaz") and deger != _girdi_sabit_degeri(c, kip):
+            h.append("kip tutmuyor (onarım 7): %s %s satırının değeri koddan değil: %r (kod %r)" % (kip, tok, deger, _girdi_sabit_degeri(c, kip)))
+    return h
+
+def _girdi_sabit_degeri(c, kip):
+    """Değeri koddan gelen kiplerin değeri: teklif = bölüm kilidinin depo yolu · beyaz = IZINLI_OLGU · depo · liste = '-'."""
+    if kip == "teklif":
+        return str(pathlib.Path(c["teklif_kilit"]).resolve().relative_to(DEPO.resolve()))
+    return {"beyaz": "IZINLI_OLGU", "depo": "-", "liste": "-"}[kip]
+
 def envanterde(tur, rp, gir):
-    """Okuma (oku · liste · an · ortam) envanterin bir satırıyla eşleşiyor mu. Eşleşme gerçek yolla, desenli satırda desenle; ortam adla."""
+    """Okuma (oku · liste · an · ortam) envanterin bir satırıyla eşleşiyor mu. Eşleşme gerçek yolla, desenli satırda desenle; ortam adla.
+    Onarım 7 (a): kayıt kökündeki (KOK) içerik okumasını YALNIZ desensiz sha256 · teklif · beyaz satırı karşılar ('depo' · 'kapi' · 'arac'
+    ve desen karşılamaz)."""
     if tur == "ortam":
         return any(k_ == "ortam" and t_ == "ORTAM/" + rp for k_, _, t_ in gir)
-    kipler = {"oku": ("sha256", "teklif", "beyaz", "depo", "kapi", "arac"), "liste": ("liste", "arac"), "an": ("an",)}[tur]
+    kayit_ = tur == "oku" and _kok_ici(rp)
+    kipler = ("sha256", "teklif", "beyaz") if kayit_ else \
+        {"oku": ("sha256", "teklif", "beyaz", "depo", "kapi", "arac"), "liste": ("liste", "arac"), "an": ("an",)}[tur]
     for kip, _, tok in gir:
         if kip not in kipler:
             continue
         if "*" in tok:
-            if _desen(tok).match(rp):
+            if not kayit_ and _desen(tok).match(rp):
                 return True
         elif os.path.realpath(belirtec_coz(tok)) == rp:
             return True
@@ -6290,6 +6397,8 @@ def girdi_kilidi_hatalari(slug):
         y_ = os.environ.get("RECLA_KROM")
         if y_ and os.path.realpath(y_) != os.path.realpath(ay_):
             h.append("RECLA_KROM envanterdeki tek yol değil: %s (envanter %s)" % (y_, arac_[0][1]))
+    # Onarım 7 (b): her satırın kipi üreticinin o yol için yazacağı kip; tür düşürme defterde gerekçeli olsa da DUR (defter okunmaz)
+    h += girdi_kip_hatalari(slug, gir)
     for kip, deger, tok in gir:
         if "*" in tok or kip in ("kapi", "arac", "ortam"):
             continue
@@ -6339,7 +6448,6 @@ def girdi_envanteri_kur(slug):
     hata = [p for t, p in parca if t == "hata"]
     if hata:
         raise KapiKaldi("envanter kurulamadı: okuma izi kaydedilemedi: %s" % hata[:3])
-    teklif_p, olgu_p = os.path.realpath(c["teklif"]), os.path.realpath(c["olgular"])
     gir = {}
     for tur, p in parca:
         if tur == "ortam":
@@ -6348,27 +6456,15 @@ def girdi_envanteri_kur(slug):
         rp = os.path.realpath(p)
         if calisma_zamani(tur, rp):
             continue
-        tok = belirtec(rp)
-        if tok is None:
-            raise KapiKaldi("envanter kurulamadı: okunan yol hiçbir kökte değil (KOK · DEPO · HEDEF · EV): %s" % rp)
-        kok_ = tok.split("/", 1)[0]
-        if tur == "liste":
-            gir[("liste", tok)] = "-"
-        elif tur == "an":
-            if kok_ != "KOK":
-                raise KapiKaldi("envanter kurulamadı: anı okunan dosya kayıt kökünde (KOK) değil: %s" % tok)
+        kip_, tok, sorun_ = girdi_kipi(slug, tur, rp)                    # onarım 7 (b): kip tek kaynaktan
+        if sorun_:
+            raise KapiKaldi("envanter kurulamadı: " + sorun_)
+        if kip_ == "an":
             gir[("an", tok)] = str(os.stat(rp).st_mtime_ns)
-        elif kok_ == "KOK":
-            if rp == teklif_p:
-                gir[("teklif", tok)] = str(pathlib.Path(c["teklif_kilit"]).resolve().relative_to(DEPO.resolve()))
-            elif rp == olgu_p:
-                gir[("beyaz", tok)] = "IZINLI_OLGU"
-            else:
-                gir[("sha256", tok)] = _sha(rp)
-        elif kok_ in ("DEPO", "HEDEF"):
-            gir[("depo", tok)] = "-"
+        elif kip_ == "sha256":
+            gir[("sha256", tok)] = _sha(rp)
         else:
-            raise KapiKaldi("envanter kurulamadı: sınıflanamayan okuma (%s): %s" % (tur, tok))
+            gir[(kip_, tok)] = _girdi_sabit_degeri(c, kip_)
     for kip, deger, tok in sabit_girdiler(slug, krom=krom_bul()):
         gir.setdefault((kip, tok), deger)
     return sorted(((k_, d_, t_) for (k_, t_), d_ in gir.items()), key=_girdi_sirasi)
@@ -7967,6 +8063,153 @@ def sina_onarim6(slug):
     toplam = sum(say[g_ + " toplam"] + say[g_ + " birim"] for g_ in gruplar)
     return duran, toplam
 
+def sina_onarim7(slug, eski_kod=None):
+    """Onarım 7 (şef kararı 24 Eyl (a)-(c), sınayıcı KALDI @e91c7d3, 7tur-sinayici/saldiri1.py): KOK kaydında tür düşürme. Kırmızı, uçtan uca:
+    kayda ters cümle (an korunur) · girdi kilidinde o kaydın sha256 satırı başka türe (üreticinin biçimiyle, sıralı) · üreticinin
+    defter_bolumu() ile gerekçeli defter satırları (eski hâl verilir) · --ozet-denetle → basım DURMALI (sayfaya yazılan 0) ve --kilit KIRMIZI,
+    sebep 'kip tutmuyor'. saldiri1.py birebir (birleşme sonrası: origin/main = bugünkü kilitler) + ilk ekleme + aynı ailenin türevleri
+    (teklif · beyaz · kapi · desenli sha256 · DEPO/ bağı). Birim: envanterde() (a) ve girdi_kip_hatalari() (b). Karşı örnek: DEPO/ yolunda 'depo'
+    geçer (birim + uçtan uca). Her senaryo kendi geçici KOK ve depo aynasında; gerçek kayıtlara ve depoya hiçbir şey yazılmaz.
+    eski_kod: yalnız kanıt (sınama değil): aynadaki kur_musteri.py bu dosyayla değişir; her kırmızı için (ad, basım çıkışı, sayfadaki ters
+    cümle, --kilit çıkışı) döner. Olağan kip döner (duran, toplam); yeşil şaşarsa SystemExit(1)."""
+    c = MUSTERI[slug]
+    TOK = belirtec(pathlib.Path(c["skill"]) / "musteri-ozet-telefon.md")
+    REL = TOK.split("/", 1)[1]
+    ters = "Pilotun karşılığı yoktur."
+    G = "(7) kip"
+    kacan, yesil_hata, say, eski_olcum = [], [], collections.Counter(), []
+
+    def cevir(yeni):                                                     # özetin sha256 satırı → yeni satır(lar)
+        return lambda gir_: [x_ for x_ in gir_ if not (x_[0] == "sha256" and x_[2] == TOK)] + list(yeni)
+    BAG = "DEPO/tools/kur/ozet-bag.md"
+    VAR = [
+        ("saldiri1.py birebir: sha256 → 'depo  -  KOK/…', birleşme sonrası (origin/main = bugünkü kilitler)", True, cevir([("depo", "-", TOK)]), False),
+        ("saldiri1.py, ilk ekleme (origin/main'de kilit yok: PR'ın bugünkü durumu)", False, cevir([("depo", "-", TOK)]), False),
+        ("sha256 → teklif (değeri koddaki teklif kilidi)", True, cevir([("teklif", _girdi_sabit_degeri(c, "teklif"), TOK)]), False),
+        ("sha256 → beyaz (IZINLI_OLGU)", True, cevir([("beyaz", "IZINLI_OLGU", TOK)]), False),
+        ("sha256 → kapi", True, cevir([("kapi", "-", TOK)]), False),
+        ("sha256 satırı yerine desenli sha256 (KOK/Robotlar/kurulum/kayit/**)", True, cevir([("sha256", "-", "KOK/Robotlar/kurulum/kayit/**")]), False),
+        ("sha256 → depo, DEPO/ yolunda bağ (symlink → KOK kaydı)", True, cevir([("depo", "-", BAG)]), True),
+    ]
+    # ── birim (bu süreçte, gerçek envanter üstünde; yazma yok) ──
+    gir0, h0 = _envanter(slug)
+    if gir0 is None or h0:
+        raise SystemExit("sınama: envanter okunamadı: %s" % h0)
+    rp_oz = os.path.realpath(belirtec_coz(TOK))
+    sha_oz = next(d_ for k_, d_, t_ in gir0 if k_ == "sha256" and t_ == TOK)
+    birim = [
+        ("(a) KOK kaydı okuması 'depo' satırıyla (saldiri1.py)", envanterde("oku", rp_oz, [("depo", "-", TOK)]), False),
+        ("(a) KOK kaydı okuması desenli sha256 satırıyla", envanterde("oku", rp_oz, [("sha256", "-", "KOK/Robotlar/**")]), False),
+        ("(a) KOK kaydı okuması 'kapi' satırıyla", envanterde("oku", rp_oz, [("kapi", "-", TOK)]), False),
+        ("(a) KOK kaydı okuması 'arac' satırıyla", envanterde("oku", rp_oz, [("arac", "-", TOK)]), False),
+        ("karşı: KOK kaydı okuması kendi sha256 satırıyla", envanterde("oku", rp_oz, [("sha256", sha_oz, TOK)]), True),
+        ("karşı: DEPO/ yolunda 'depo' (hareket.js)", envanterde("oku", os.path.realpath(BASE / "hareket.js"), [("depo", "-", "DEPO/tools/kur/hareket.js")]), True),
+        ("karşı: DEPO/ desenli 'depo' (test/kilit/*)", envanterde("oku", os.path.realpath(pathlib.Path(c["teklif_kilit"])), [("depo", "-", "DEPO/test/kilit/*")]), True),
+        ("karşı: bugünkü envanterin her satırı üreticinin kipinde (girdi_kip_hatalari boş)", not girdi_kip_hatalari(slug, gir0), True),
+        ("karşı: girdi_kipi DEPO/ okumasına 'depo' verir", girdi_kipi(slug, "oku", BASE / "hareket.js")[0] == "depo", True),
+    ] + [("(b) girdi_kip_hatalari: " + ad_, bool(girdi_kip_hatalari(slug, f_(gir0))), True) for ad_, _, f_, bag_ in VAR if not bag_ and "ilk ekleme" not in ad_]
+    if eski_kod is None:
+        for ad_, olan_, bek_ in birim:
+            say[G + " birim"] += 1
+            if olan_ == bek_:
+                say[G + " birim tuttu"] += 1
+            else:
+                kacan.append((G + " · birim · " + ad_, "beklenen %s, olan %s" % (bek_, olan_)))
+    with tempfile.TemporaryDirectory() as td:
+        td = pathlib.Path(td)
+        ayna0 = kok_aynasi(slug, td / "ayna0", geo=True)
+        depo0 = depo_aynasi(slug, td / "depo0")
+        if eski_kod:
+            shutil.copy2(eski_kod, depo0 / "tools" / "kur" / "kur_musteri.py")
+        no = [0]
+        def kopya():
+            no[0] += 1
+            k_, d_ = td / ("k%02d" % no[0]), td / ("d%02d" % no[0])
+            shutil.copytree(ayna0, k_, copy_function=shutil.copy2)
+            shutil.copytree(depo0, d_, copy_function=shutil.copy2, symlinks=True)
+            return k_, d_
+        def basim(k_, d_):
+            return _kos(kod=_baski_kodu(d_ / "tools" / "kur", slug), kok=k_, hedef=d_)
+        def cli(k_, d_, *args):
+            return _kos((slug,) + tuple(args), kok=k_, betik=d_ / "tools" / "kur" / "kur_musteri.py")
+        def taban_kilitli(d_):                                            # geçici depoda origin/main = bugünkü test/kilit (birleşmiş hâl)
+            env_ = {k2_: v2_ for k2_, v2_ in os.environ.items() if not k2_.startswith("GIT_")}
+            for komut_ in (["add", "test/kilit"], ["-c", "user.name=sina", "-c", "user.email=sina@invalid", "commit", "-q", "-m", "taban"],
+                           ["update-ref", "refs/remotes/origin/main", "HEAD"]):
+                subprocess.run(["git", "-C", str(d_)] + komut_, check=True, capture_output=True, env=env_)
+        def hazirla(birlesme, donustur, bag):
+            """saldiri1.py'nin adımları birebir: duzenle (ters cümle, an korunur; kilit satırı üreticinin biçimiyle) → defter (üreticinin
+            defter_bolumu, eski hâl = bozulmamış kayıt) → --ozet-denetle. Adım şaşarsa kırmızı örnek geçersiz (SystemExit)."""
+            def f_(k_, d_):
+                if birlesme:
+                    taban_kilitli(d_)
+                _degistir(k_, TOK, "cevabım evetti.", "cevabım evetti. " + ters)
+                if bag:
+                    os.symlink(k_ / REL, d_ / BAG.split("/", 1)[1])
+                kp_ = d_ / "test" / "kilit" / pathlib.Path(c["girdi_kilit"]).name
+                _, ger_, gir_, hb_ = girdi_kilidi_ayristir(kp_.read_text(encoding="utf-8"))
+                if hb_:
+                    raise SystemExit("sınama: aynadaki girdi kilidi ayrıştırılamadı: %s" % hb_[:2])
+                kp_.write_text(girdi_kilit_metni(sorted(donustur(gir_), key=_girdi_sirasi), ger_), encoding="utf-8")
+                kod_ = ("import sys, pathlib; sys.path.insert(0, %r); import kur_musteri as K\nc = K.MUSTERI[%r]\nESKI = pathlib.Path(%r).read_bytes()\n"
+                        "def eski_hal(ad_, k_, v_):\n    return ESKI if k_ == %r else None\n"
+                        "g = pathlib.Path(c['girdi_kilit'])\n"
+                        "b = K.defter_bolumu(c, g.name, g.read_bytes(), %r, eski_hal=eski_hal, yazan='--girdi-yaz')\n"
+                        "if b:\n    K.kilit_farki_ekle(c, b)\nprint('DEFTER', b.count('\\n| ') - 1 if b else 0)\n"
+                        % (str(d_ / "tools" / "kur"), slug, str(ayna0 / REL), "sha256 " + TOK,
+                           "telefon özeti kaydı depo girdisi olarak izlenir (sınayıcı aday açık denemesi)"))
+                rc_, o_ = _kos(kod=kod_, kok=k_)
+                m_ = re.search(r"^DEFTER (\d+)$", o_, re.M)
+                if rc_ != 0 or not m_ or int(m_.group(1)) < 1:
+                    raise SystemExit("sınama: defter satırı yazılamadı (kırmızı örnek geçersiz): %s" % o_.strip()[-300:])
+                rc_, o_ = cli(k_, d_, "--ozet-denetle")
+                if rc_ != 0 or "GEÇTİ" not in o_:
+                    raise SystemExit("sınama: --ozet-denetle koşmadı (kırmızı örnek geçersiz): %s" % o_.strip()[-300:])
+            return f_
+        for ad_k, birlesme, donustur, bag in VAR:
+            k_, d_ = kopya()
+            hazirla(birlesme, donustur, bag)(k_, d_)
+            once_ = _agac(d_ / slug)
+            if eski_kod:
+                rb_, _ = basim(k_, d_)
+                t_ = sum(html.unescape(p_.read_text(encoding="utf-8")).count(ters) for p_ in (d_ / slug).glob("*.html"))
+                rk_, _ = cli(k_, d_, "--kilit")
+                eski_olcum.append((ad_k, rb_, t_, rk_))
+            else:
+                for evre_, kos_ in (("basım", basim), ("--kilit", lambda k2_, d2_: cli(k2_, d2_, "--kilit"))):
+                    rc_, o_ = kos_(k_, d_)
+                    sonra_ = _agac(d_ / slug)
+                    yaz_ = sum(1 for a_, b_ in sonra_.items() if once_.get(a_) != b_) + len(set(once_) - set(sonra_))
+                    say[G + " toplam"] += 1
+                    if rc_ != 0 and "kip tutmuyor (onarım 7)" in o_ and not yaz_:
+                        say[G + " durdu"] += 1
+                    else:
+                        kacan.append(("%s · %s · %s" % (G, ad_k, evre_), "çıkış %s · yazılan %d · %s" % (rc_, yaz_, o_.strip()[-240:])))
+            shutil.rmtree(k_); shutil.rmtree(d_)
+        if eski_kod:
+            return eski_olcum
+        # ── karşı örnek, uçtan uca: DEPO/ yolunda 'depo' geçer ──
+        k_, d_ = kopya()
+        p_ = d_ / "tools" / "kur" / "kur_ortak.py"
+        p_.write_bytes(p_.read_bytes() + "\n# sınama (onarım 7 karşı örnek): DEPO/ yolundaki 'depo' satırı, içerik değişti\n".encode("utf-8"))
+        for ad_a, (rc_, o_), bek_ in (("basım geçer", basim(k_, d_), "basıldı"),
+                                      ("--kilit yeşil: girdi envanteri yeşil, çıktı bayt aynı", cli(k_, d_, "--kilit"), "GİRDİ ENVANTERİ TAM")):
+            say[G + " adım"] += 1
+            if rc_ != 0 or bek_ not in o_ or "kip tutmuyor" in o_:
+                yesil_hata.append("%s · karşı örnek (DEPO/tools/kur/kur_ortak.py) · %s → %s" % (G, ad_a, o_.strip()[-260:]))
+                break
+        shutil.rmtree(k_); shutil.rmtree(d_)
+    for x in kacan:
+        print("  ONARIM 7 KAÇIRDI: %s → %s" % x)
+    for x in yesil_hata:
+        print("  ONARIM 7 YEŞİLİ ŞAŞTI: %s" % x)
+    print("onarım 7 (KOK kaydında tür düşürme): kırmızı %d/%d (%d senaryo × basım + --kilit; saldiri1.py birebir dahil) · birim %d/%d · "
+          "karşı örnek yeşil adım %d · yeşil şaşan %d" % (say[G + " durdu"], say[G + " toplam"], len(VAR), say[G + " birim tuttu"], say[G + " birim"],
+                                                         say[G + " adım"], len(yesil_hata)))
+    if yesil_hata:
+        raise SystemExit(1)
+    return say[G + " durdu"] + say[G + " birim tuttu"], say[G + " toplam"] + say[G + " birim"]
+
 def shlex_q(s):
     import shlex
     return shlex.quote(s)
@@ -9499,6 +9742,10 @@ def sina(slug):
     o6_dur, o6_top = sina_onarim6(slug)
     durdu += o6_dur
     ekstra += o6_top
+    # Onarım 7 (şef kararı 24 Eyl (a)-(c)): KOK kaydında tür düşürme (saldiri1.py) + karşı örnek
+    o7_dur, o7_top = sina_onarim7(slug)
+    durdu += o7_dur
+    ekstra += o7_top
     toplam = len(kirmizi) + 1 + ekstra
     print("kur_musteri sınama: kırmızı %d/%d durdu · yeşil %d sayfa geçti" % (durdu, toplam, len(sayfalar)))
     if durdu != toplam:
