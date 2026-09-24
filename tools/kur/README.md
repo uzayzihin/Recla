@@ -152,12 +152,22 @@ dizin adı, görev metni, model, maliyet, müşteri adı, e-posta, akış adı p
 (`supabase/tests/robot_hareket_sinama.py`). Saati kayıtta olmayan iş kaydı alınmaz (saat uydurulmaz). Başka projenin yayın
 bekçisi kaydı alınmaz. Supabase `events` satırları ████: kasada service yolu yok.
 
-**Canlı hareket · kurulum (şef, sırayla):**
+**Onarım (24 Eyl 20:5x, PR #60 sınayıcı GEÇTİ sonrası; kullanıcı "Authenticity - True Power"):**
+
+| # | Sorun | Onarım | Kırmızı örnek (e2b99cf'de kırmızı, şimdi yeşil) |
+|---|---|---|---|
+| D1 | n8n'in 291 çalışmasının 250'si sınama ya da sonradan değiştirilen ("-eski") sürüm; sayfa hepsini iş diye sayıyordu | akış ADINDAN tür `sinama` (etiket `akis_sinama` · `akis_eski_surum`, "gerçek iş sayılmaz"); `s24 · g7 · toplam` yalnız gerçek iş, `sinama24 · sinama7` ayrı; başlık "Recla 7/24 çalışıyor · son 24 saatte N hareket" | 10 çalışma → eski s24 9, yeni gerçek 3 · sınama 6 |
+| D2 | paket penceresiz: ~30 günde 5000'i geçer, 0078 reddeder, akış durur | son `PENCERE_GUN`=30 gün, en çok `PAKET_UST`=4000; gelecek zaman atılır | 6000 dizinlik geçmiş → eski 6000, yeni 3086 · 30 günde 6000 → 4000 |
+| D3 | tek bozuk kayıt (pr 123456, `…00.12Z` Python 3.9) bütün toplamayı düşürüyordu | kayıt başına yakala-say-atla (`bozuk` · `pr_aralik_disi` · `yapi_disi`); `zaman_coz` 3.9'da kesirli Z'yi çözer; KÖK okunamazsa yine durur | eski: `yapı: pr sayı aralığında değil` / `ValueError` · yeni: 5 satır, bozuk 3 |
+| D4 | satırdaki "kayıt" bağlantısı sabah donmuş günlüğe gidiyordu (24 satırın 24'ü günlükte yok) | bağlantı adı "günlük · son satırı 24 Eyl 07:04" (günlüğün kendi `<time>` öğesinden); günlükleri yeniden basmak daha büyük değişiklik (kur_log + kesit + sayı eşliği) | test `6 · D4` |
+| D5 | boş paket nabzı tazeliyor, sayfa iş görmeden "canlı" diyordu | toplayıcı boş paketi göndermez · 0078 boş paketle nabzı değiştirmez · JS liste boşsa "canlı" demez | eski 0078: boş paket → `son_yazim` dolu, `son[]` 0 |
+
+**Canlı hareket · kurulum:** tam komutlar, doğrulama ve geri dönüş `$/Bilinc/recla/kararlar-24eyl/robots-canli/UYGULAMA.md`'de. Özet (şef, sırayla):
 1. **Migration:** `supabase/migrations/0078_robot_hareket.sql` canlıya (birleştirmeden ÖNCE: yoksa `/robots/hareket.json` 404
    döner, sayfa basılı durumda kalır ama tarayıcı konsoluna bir 404 düşer). Doğrula: `curl -s https://ksbxeauuxzcwsccfjgpc.supabase.co/rest/v1/rpc/robot_hareket_oku?apikey=<anon>&n=1` → `{"surum":1,…}`.
 2. **İlk toplama:** kasaya `robot-hareket` sırrı (rastgele ≥32 karakter) + `kasa.sh` ESLEME'ye
    `"robot-hareket|robot-hareket*|RECLA_HAREKET_SIR"` → `EK_SIR=robot-hareket n8n.sh credential httpHeaderAuth "Recla Robot Hareket" name=X-Recla-Hareket value=--kasa:RECLA_HAREKET_SIR --uygula`
-   → `n8n.sh import n8n-workflows/robot-hareket.json --cred httpHeaderAuth=<id>:"Recla Robot Hareket" --cred postgres=0RrRQGJ2Gsb7UA1J:<ad> --uygula`
+   → `n8n.sh import n8n-workflows/robot-hareket.json --cred httpHeaderAuth:recla-robot-hareket=<id>:"Recla Robot Hareket" --cred postgres:recla-postgres=0RrRQGJ2Gsb7UA1J:"Recla Supabase Postgres" --uygula`
    → `kasa.sh n8n-api,robot-hareket -- python3 tools/kur/hareket.py --gonder` (beklenen: `gönderildi: N satır → 200`).
 3. **launchd:** ayrı bir main çalışma kopyası (ör. `git -C ~/Documents/\$/Recla worktree add ~/Documents/Recla/hareket-toplayici origin/main`),
    sonra `sed -e "s#__DEPO__#$HOME/Documents/Recla/hareket-toplayici#g" -e "s#__HOME__#$HOME#g" tools/launchd/app.recla.hareket.plist > ~/Library/LaunchAgents/app.recla.hareket.plist`

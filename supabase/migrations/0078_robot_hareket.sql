@@ -16,6 +16,12 @@
 --   Tablo/RPC/RLS biçimi derslerde YOK → [TÜRETİLDİ] (0077 deseni: tek yazıcı SECURITY DEFINER,
 --   service_role'e grant, anon'a revoke).
 --
+-- ONARIM (24 Eyl 20:5x, PR #60 sınayıcı GEÇTİ sonrası, canlıya uygulanmadan önce):
+--   D1 tur 'sinama' (akış sınaması · sonradan değiştirilen akış sürümü): okuyucunun s24 · g7 · toplam ·
+--      dağılımları yalnız GERÇEK işi sayar; sinama24 · sinama7 · sinama_toplam ayrı döner.
+--   D2 toplayıcı pakete yalnız son 30 günü koyar (en çok 4000); buradaki 5000 sınırı ikinci kapı.
+--   D5 boş paket nabzı TAZELEMEZ: hiçbir iş görmeyen toplayıcı sayfaya "canlı" dedirtemez.
+--
 -- ŞEMA
 --   robot_hareket_etiket  kod → (tr, en). Sayfada basılan TEK iş metni. Tohum aşağıda;
 --                         tools/kur/hareket.py ETIKET ile birebir (test/robot-hareket.test.mjs ölçer).
@@ -72,7 +78,8 @@ insert into robot_hareket_etiket (kod, tr, en) values
   ('akis_sesli_ozet', 'sesli görüşme özeti yazıldı', 'voice call summary written'),
   ('akis_sesli_randevu', 'sesli asistan boş saatlere baktı', 'voice assistant checked open slots'),
   ('akis_sesli_gorusme', 'sitede sesli görüşme', 'voice call on the site'),
-  ('akis_sinama', 'sınama akışı', 'test flow'),
+  ('akis_sinama', 'akış sınaması · gerçek iş sayılmaz', 'flow test · not counted as real work'),
+  ('akis_eski_surum', 'akışın sonradan değiştirilen sürümü · gerçek iş sayılmaz', 'a flow version replaced later · not counted as real work'),
   ('akis_randevu', 'takvimden randevu kaydı', 'booking from the calendar'),
   ('akis_test_sayfasi', 'test sayfası cevabı kaydedildi', 'test page answer recorded'),
   ('akis_takip', 'sabah takip taslakları', 'morning follow-up drafts'),
@@ -97,7 +104,7 @@ create table if not exists robot_hareket (
   robot       text not null check (robot in ('organizasyon','site','satis','kurulum','musteri-bulma',
                                              'birlestirme','yayin','akis','insan')),
   tur         text not null check (tur in ('denetim','ozdenetim','kosu','birlesme','yayin',
-                                           'akis_calismasi','kayit')),
+                                           'akis_calismasi','kayit','sinama')),
   sonuc       text not null check (sonuc in ('gecti','kaldi','eksik','sapti','basarili','hata',
                                              'bekliyor','yarim','kaydedildi')),
   pr          integer check (pr between 1 and 99999),
@@ -202,6 +209,11 @@ begin
     v_sonuc := null;
   end loop;
 
+  -- D5: boş paket nabzı tazelemez (sayfa "canlı · N dk önce" yazısını yalnız iş gören toplayıcıdan alır).
+  if v_i = 0 then
+    return jsonb_build_object('gelen', 0, 'yeni', 0, 'guncellenen', 0, 'nabiz', 'degismedi');
+  end if;
+
   insert into robot_hareket_nabiz (tek, son_yazim, gelen, yeni, guncellenen)
   values (true, now(), v_i, v_yeni, v_guncel)
   on conflict (tek) do update
@@ -218,6 +230,8 @@ grant execute on function robot_hareket_yaz(jsonb) to service_role;
 -- ── 4 · okuyucu (anon) ──────────────────────────────────────────────────────
 -- STABLE → PostgREST GET ile çağrılabilir: /rest/v1/rpc/robot_hareket_oku?n=30
 -- id dönmez (kaynak kimliğinin özeti; sayfanın işine yaramaz). Gelecek zamanlı satır sayılmaz.
+-- D1: s24 · g7 · toplam · ilk · tur · sonuc · robot yalnız GERÇEK iş (tur <> 'sinama'); sınama ayrı sayaçta.
+-- son[] ikisini de listeler (liste seçilmez); satırın tur'u 'sinama' ise sayfa onu soluk ve etiketiyle basar.
 create or replace function robot_hareket_oku(n integer default 30)
 returns jsonb
 language sql
@@ -233,7 +247,9 @@ as $$
      order by g.zaman desc, g.id desc
      limit (select n from ayar)
   ),
-  hafta as (select g.* from gecmis g, ayar a where g.zaman > a.simdi - interval '7 days')
+  gercek as (select g.* from gecmis g where g.tur <> 'sinama'),
+  sinama as (select g.* from gecmis g where g.tur = 'sinama'),
+  hafta as (select g.* from gercek g, ayar a where g.zaman > a.simdi - interval '7 days')
   select jsonb_build_object(
     'surum', 1,
     'simdi', (select simdi from ayar),
@@ -243,10 +259,13 @@ as $$
               'sure_sn', s.sure_sn, 'kanit_yolu', s.kanit_yolu, 'kaynak', s.kaynak, 'etiket', s.etiket,
               'tr', s.tr, 'en', s.en) order by s.zaman desc, s.id desc) from son s), '[]'::jsonb),
     'sayac', jsonb_build_object(
-      's24',    (select count(*) from gecmis g, ayar a where g.zaman > a.simdi - interval '24 hours'),
+      's24',    (select count(*) from gercek g, ayar a where g.zaman > a.simdi - interval '24 hours'),
       'g7',     (select count(*) from hafta),
-      'toplam', (select count(*) from gecmis),
-      'ilk',    (select min(zaman) from gecmis),
+      'toplam', (select count(*) from gercek),
+      'ilk',    (select min(zaman) from gercek),
+      'sinama24', (select count(*) from sinama g, ayar a where g.zaman > a.simdi - interval '24 hours'),
+      'sinama7',  (select count(*) from sinama g, ayar a where g.zaman > a.simdi - interval '7 days'),
+      'sinama_toplam', (select count(*) from sinama),
       'tur',    coalesce((select jsonb_object_agg(tur, c) from (select tur, count(*) c from hafta group by tur) x), '{}'::jsonb),
       'sonuc',  coalesce((select jsonb_object_agg(sonuc, c) from (select sonuc, count(*) c from hafta group by sonuc) x), '{}'::jsonb),
       'robot',  coalesce((select jsonb_object_agg(robot, c) from (select robot, count(*) c from hafta group by robot) x), '{}'::jsonb)

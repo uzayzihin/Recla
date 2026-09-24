@@ -8,6 +8,8 @@
 //   3 · okuma yolu aynı köken: rewrite anon anahtarla (JWT rolü anon), CSP connect-src 'self' kalır, sayfada dış adres 0
 //   4 · basılı sayfalar anlık dosyayla aynı sayıyı söyler; bölüm "koşu" sayısı basmaz (sayi-esligi kalıplarından ayrı)
 //   5 · tarayıcı mantığı: canlı ≤60 dk · durdu >60 dk · bozuk cevap → basılı (vm'de, DOM taklidiyle)
+//   6 · PR #60 onarımı (24 Eyl 20:5x): D1 sınama ayrı sayılır · D2 pencere · D3 bozuk kayıt · D4 günlük bağlantısının adı ·
+//       D5 boş paket/boş liste "canlı" demez · 0078 okuyucusu sınamayı ayrı sayar (kırmızı örnekler hareket.py --sina'da)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -57,6 +59,12 @@ test('2 · toplayıcı --sina: sahte müşteri adı · e-posta · jeton · yol �
   assert.match(r.stdout, /çıktıda sır 0\/10/);
   const m = r.stdout.match(/kapı (\d+)\/(\d+) durdu/);
   assert.ok(m && m[1] === m[2] && Number(m[1]) >= 20, r.stdout);
+  // onarımın kırmızı örnekleri (e2b99cf'de her biri kırmızıydı; PR gövdesinde eski kodla ölçüm)
+  assert.match(r.stdout, /D1 10 çalışma → gerçek 3 · sınama 6 \(kendi akışı 0\)/);
+  const d2 = r.stdout.match(/D2 6000 satırlık geçmiş → paket (\d+) \(pencere dışı (\d+)\) · 30 günde 6000 → (\d+) \(kesilen (\d+)\)/);
+  assert.ok(d2 && Number(d2[1]) <= 4000 && Number(d2[2]) > 0 && d2[3] === '4000' && d2[4] === '2000', r.stdout);
+  assert.match(r.stdout, /D3 bozuk 3 \+ pr aralık dışı 1 → toplama sürdü, 5 satır/);
+  assert.match(r.stdout, /D5 boş paket durdu · gelecek zaman 1 → 0/);
 });
 
 test('2 · sayfa üreticisi --sina: anlık dosyaya iz enjekte → basım durur', () => {
@@ -123,22 +131,61 @@ test('4 · /robots bölümü: anlık dosyanın sayıları · 10 + 20 satır · "
   const say = (a) => Number((b.match(new RegExp(`data-hk-sayac="${a}">(\\d+)<`)) || [])[1]);
   const sy = ANLIK.sayac;
   const gec = ['kaldi', 'sapti', 'hata', 'eksik', 'yarim'].reduce((t, x) => t + (sy.sonuc[x] || 0), 0);
-  assert.deepEqual([say('s24'), say('g7'), say('gecmeyen7'), say('birlesme7')], [sy.s24, sy.g7, gec, sy.tur.birlesme || 0]);
+  assert.deepEqual([say('s24'), say('g7'), say('gecmeyen7'), say('birlesme7'), say('sinama24'), say('sinama7')],
+    [sy.s24, sy.g7, gec, sy.tur.birlesme || 0, sy.sinama24, sy.sinama7]);
+  // D1 başlığı (kullanıcı 24 Eyl 20:3x): "Recla 7/24 çalışıyor · son 24 saatte N hareket", N = gerçek iş
+  const duz = b.replace(/<[^>]+>/g, '');
+  assert.ok(duz.includes(`Recla 7/24 çalışıyor · son 24 saatte ${sy.s24} hareket`), 'başlık yok ya da sayı gerçek iş değil');
   const liste = b.split('data-hk-liste>')[1].split('</ol>')[0];
   const devam = b.split('data-hk-devam>')[1].split('</ol>')[0];
-  assert.equal((liste.match(/<li class="hk-s">/g) || []).length, Math.min(10, ANLIK.son.length));
-  assert.equal((devam.match(/<li class="hk-s">/g) || []).length, Math.max(0, Math.min(30, ANLIK.son.length) - 10));
+  assert.equal((liste.match(/<li class="hk-s( hk-sinama)?">/g) || []).length, Math.min(10, ANLIK.son.length));
+  assert.equal((devam.match(/<li class="hk-s( hk-sinama)?">/g) || []).length, Math.max(0, Math.min(30, ANLIK.son.length) - 10));
   assert.ok(!/\d+ (koşu|hüküm|kayıt)\b|\((tamamı|all of it)\)/.test(b.replace(/<[^>]+>/g, ' ')), 'bölüm koşu/hüküm sayısı basmamalı');
   assert.match(b, /href="\/robots\/hareket"/);
 });
 
-test('4 · /robots/hareket: tek h1, anlık dosyanın her satırı, gün başlıkları satır sayısını tutar', () => {
+test('4 · /robots/hareket: tek h1, anlık dosyanın her satırı, gün başlıkları gerçek ve sınama satırını ayrı tutar', () => {
   const s = gorunur(oku('robots/hareket/index.html'));
   assert.equal((s.match(/<h1/g) || []).length, 1);
-  assert.equal((s.match(/<li class="hk-s">/g) || []).length, ANLIK.son.length);
-  let toplam = 0;
-  for (const m of s.matchAll(/<h2 class="gozetim"><span data-i18n="k\d+">[^<]*? · (\d+) hareket/g)) toplam += Number(m[1]);
-  assert.equal(toplam, ANLIK.son.length);
+  const sinama = ANLIK.son.filter((r) => r.tur === 'sinama').length;
+  assert.equal((s.match(/<li class="hk-s">/g) || []).length, ANLIK.son.length - sinama);
+  assert.equal((s.match(/<li class="hk-s hk-sinama">/g) || []).length, sinama);
+  let gercek = 0, sn = 0;
+  for (const m of s.matchAll(/<h2 class="gozetim"><span data-i18n="k\d+">([^<]*)<\/span>/g)) {
+    const g = m[1].match(/ · (\d+) hareket/); if (g) gercek += Number(g[1]);
+    const x = m[1].match(/ · (\d+) sınama ya da eski sürüm/); if (x) sn += Number(x[1]);
+  }
+  assert.deepEqual([gercek, sn], [ANLIK.son.length - sinama, sinama]);
+});
+
+test('6 · D1: sınama satırı yalnız iki etiketle gelir; sayaç dağılımlarında sınama yok (gerçek iş ayrı)', () => {
+  const SIN = new Set(['akis_sinama', 'akis_eski_surum']);
+  for (const r of ANLIK.son) assert.equal(r.tur === 'sinama', SIN.has(r.etiket), `${r.etiket} · ${r.tur}`);
+  const sy = ANLIK.sayac;
+  assert.ok(!('sinama' in sy.tur), 'tür dağılımı gerçek iş sayar, sınamayı değil');
+  for (const a of ['sinama24', 'sinama7', 'sinama_toplam']) assert.equal(typeof sy[a], 'number', a);
+  assert.equal(sy.g7, Object.values(sy.tur).reduce((t, x) => t + x, 0));
+  // 0078: okuyucu gerçek ve sınamayı ayırır; tur CHECK'inde sinama var
+  assert.match(MIG, /gercek as \(select g\.\* from gecmis g where g\.tur <> 'sinama'\)/);
+  assert.match(MIG, /'sinama24', \(select count\(\*\) from sinama g/);
+});
+
+test('6 · D4: satır bağlantısı "kayıt" değil, günlüğün son satırını söyler (saat günlüğün kendi <time> öğesinden)', () => {
+  const s = oku('robots.html') + oku('robots/hareket/index.html');
+  assert.ok(!/class="hk-kanit"[^>]*><span data-i18n="k\d+">kayıt</.test(s), 'eski "kayıt" bağlantı adı kaldı');
+  for (const ad of ['organizasyon', 'site', 'satis', 'kurulum']) {
+    const zam = [...oku(`robots/${ad}/log/index.html`).matchAll(/<time datetime="(\d{4}-\d\d-\d\dT\d\d:\d\d)/g)].map((m) => m[1]).sort();
+    const son = zam[zam.length - 1];
+    const saat = son.slice(11, 16);
+    if (s.includes(`href="/robots/${ad}/log"`)) {
+      assert.match(s, new RegExp(`href="/robots/${ad}/log"><span data-i18n="k\\d+">günlük · son satırı \\d+ \\S+ ${saat}<`), ad);
+    }
+  }
+});
+
+test('6 · D5: toplayıcı ve 0078 boş paketle nabzı tazelemez', () => {
+  assert.match(MIG, /if v_i = 0 then\s+return jsonb_build_object\('gelen', 0, 'yeni', 0, 'guncellenen', 0, 'nabiz', 'degismedi'\);/);
+  assert.match(oku('tools/kur/hareket.py'), /if not paket\.get\("satirlar"\):\s+raise HareketDurdu\("boş paket/);
 });
 
 function jsYukle() {
@@ -166,6 +213,7 @@ test('5 · tarayıcı mantığı: canlı ≤60 dk · durdu >60 dk · bozuk ya da
   assert.equal(H.durum(null).kip, 'basili');
   assert.equal(H.durum({ code: 'PGRST202', message: 'Could not find the function' }).kip, 'basili', '0078 uygulanmadan önceki 404 gövdesi');
   assert.equal(H.durum(v(5, { son_yazim: null })).kip, 'basili', 'toplayıcı hiç yazmadıysa canlı denmez');
+  assert.equal(H.durum(v(5, { son: [] })).kip, 'basili', 'D5: son yazım taze ama hareket listesi boşsa canlı denmez');
   assert.equal(H.durum(v(5, { son: [{ ...satir, kanit_yolu: 'https://ornek.com' }] })).kip, 'basili');
   assert.equal(H.durum(v(5, { son: [{ ...satir, robot: 'github' }] })).kip, 'basili');
   assert.equal(H.once(0, 'tr'), 'az önce');

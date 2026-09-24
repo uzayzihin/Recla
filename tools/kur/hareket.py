@@ -25,6 +25,18 @@ müşteri adı · e-posta · jeton · akış adı hiçbir alana yazılmaz; KAPI 
 n8n salt okuma için N8N_API_KEY ortamda olmalı (kasa.sh n8n-api -- …); yoksa n8n kaynağı ATLANIR ve özet bunu söyler.
 Gönderim için RECLA_HAREKET_SIR (kasa.sh robot-hareket; şef kurar) + isteğe bağlı RECLA_HAREKET_URL.
 
+ONARIM (24 Eyl 20:5x, PR #60 sınayıcı GEÇTİ sonrası; kullanıcı "Authenticity - True Power", 01-DURUM 24 Sep 19:49):
+  D1 SINAMA AYRI: n8n'de 7 günün 291 çalışmasının 76'sı adında SINAMA taşıyan akışta, 174'ü sonradan değiştirilmiş ("-eski")
+     sürümde (ölçüm 24 Eyl 20:5x: İşletme Teşhisi'nin 90 çalışmasının hepsi -eski sürümde, 80'i python/curl istemcisinden,
+     yani tarayıcıdan değil betikten; gerçek iş olarak kalan 41: 5 akışın bugünkü sürümü). Bunlar
+     tur="sinama" alır (etiket akis_sinama · akis_eski_surum); sayfanın "hareket" sayısına GİRMEZ, ayrı sayaçta yazılır.
+     Sınıf yalnız akış ADINDAN: akış gövdesi (includeData) okunmaz.
+  D2 PENCERE: pakete yalnız son PENCERE_GUN (30) günün satırı girer, en çok PAKET_UST (4000); 0078 5000'den büyük paketi
+     reddeder. Eski satırlar veritabanında kalır (upsert), yalnız yeniden gönderilmez. Gelecek zamanlı satır da atılır.
+  D3 BOZUK KAYIT: bir kaydın okunamaması ya da kural dışı alanı TOPLAYICIYI DURDURMAZ: o kayıt atlanır, sayacı özette.
+     Kök dizin okunamazsa (ör. launchd'nin ~/Documents izni yok) yine DURUR: yarım paket "canlı" gösterilmez.
+  D5 BOŞ PAKET gönderilmez (0078 de boş paketle nabzı tazelemez).
+
 Kaynak izi (ham Masters, grep -F): XJUqWH34 "And you've got process proof, which is your delivery framework," ·
 SJ9l98kf "That is not a pitch. That is a paper trail." · a0GjG6td "Log everything - every action auditable" ·
 IcFneFCE "What we did → What we learned → Next" · zuZSOozp "AI does not reward intelligence, it rewards presence."
@@ -48,11 +60,15 @@ GONDER_BASLIK = "X-Recla-Hareket"
 GIT_BASLANGIC = "2026-09-17"                         # ölçüm: main'de 17 Eyl'den beri 208 commit, 39 birleşme
 N8N_GUN = 7
 YARIM_SAAT = 6                                      # sonuç satırı olmayan robot koşusu bu kadar saatten eskiyse "yarım"
+PENCERE_GUN = 30                                    # D2: pakete yalnız bu kadar günün satırı girer
+PAKET_UST = 4000                                    # D2: 0078 robot_hareket_yaz 5000'den büyük paketi reddeder
+GELECEK_TOLERANS = dt.timedelta(minutes=5)          # 0078 10 dk'dan ileri zamanı reddeder; toplayıcı daha sıkı
 SURUM = 1
 
 # ——— Kümeler (0078 migration'ının CHECK kısıtlarıyla BİREBİR; test/robot-hareket.test.mjs eşliği ölçer) ————————————
 ROBOT = ("organizasyon", "site", "satis", "kurulum", "musteri-bulma", "birlestirme", "yayin", "akis", "insan")
-TUR = ("denetim", "ozdenetim", "kosu", "birlesme", "yayin", "akis_calismasi", "kayit")
+TUR = ("denetim", "ozdenetim", "kosu", "birlesme", "yayin", "akis_calismasi", "kayit", "sinama")
+SINAMA_TUR = "sinama"                               # D1: bu türdeki satır "hareket" sayısına girmez, ayrı sayılır
 SONUC = ("gecti", "kaldi", "eksik", "sapti", "basarili", "hata", "bekliyor", "yarim", "kaydedildi")
 KAYNAK = ("git", "kayit", "akis")   # "n8n" değil: araç adı pakette 0 (YASAK)
 KANIT = ("/robots", "/robots/hareket", "/robots/organizasyon/log", "/robots/site/log", "/robots/satis/log",
@@ -81,7 +97,9 @@ ETIKET = {
     "akis_sesli_ozet":      ("sesli görüşme özeti yazıldı", "voice call summary written"),
     "akis_sesli_randevu":   ("sesli asistan boş saatlere baktı", "voice assistant checked open slots"),
     "akis_sesli_gorusme":   ("sitede sesli görüşme", "voice call on the site"),
-    "akis_sinama":          ("sınama akışı", "test flow"),
+    "akis_sinama":          ("akış sınaması · gerçek iş sayılmaz", "flow test · not counted as real work"),
+    "akis_eski_surum":      ("akışın sonradan değiştirilen sürümü · gerçek iş sayılmaz",
+                             "a flow version replaced later · not counted as real work"),
     "akis_randevu":         ("takvimden randevu kaydı", "booking from the calendar"),
     "akis_test_sayfasi":    ("test sayfası cevabı kaydedildi", "test page answer recorded"),
     "akis_takip":           ("sabah takip taslakları", "morning follow-up drafts"),
@@ -98,8 +116,8 @@ ETIKET = {
 }
 
 # n8n akış adı → etiket. Ad katlanmış (Türkçe harf → ASCII, küçük) hâliyle aranır; SIRA ÖNEMLİ (ilk eşleşen). Ad basılmaz.
+# D1: sınama ve eski sürüm bu tablodan ÖNCE ayrılır (n8n_sinif); tablo yalnız bugünkü sürümün işini adlandırır.
 N8N_ESLE = (
-    ("sinama ikizi", "akis_sinama"),
     ("vapi web gorusmesi", "akis_sesli_gorusme"),
     ("vapi arama ozeti", "akis_sesli_ozet"),
     ("vapi randevu", "akis_sesli_randevu"),
@@ -184,6 +202,23 @@ def iso(an):
     return an.astimezone(TR_SAAT).replace(microsecond=0).isoformat()
 
 
+_ISO = re.compile(r"^(\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d)?)(?:\.(\d+))?(Z|[+-]\d\d:?\d\d)?$")
+def zaman_coz(s):
+    """ISO zamanı Python 3.9'da da çözer (D3: launchd /usr/bin/python3 3.9; 3.9 fromisoformat '…00.12Z' gibi 3/6 haneden
+    farklı kesiri ve 'Z'yi tanımıyor). Saat dilimi yoksa Türkiye saati. Tanınmazsa ValueError (çağıran atlar, sayar)."""
+    m = _ISO.match(str(s).strip())
+    if not m:
+        raise ValueError("zaman biçimi tanınmadı")
+    govde, kesir, dilim = m.groups()
+    metin = govde.replace(" ", "T") + ("." + (kesir + "000000")[:6] if kesir else "")
+    if dilim == "Z":
+        metin += "+00:00"
+    elif dilim:
+        metin += dilim if ":" in dilim else dilim[:3] + ":" + dilim[3:]
+    an = dt.datetime.fromisoformat(metin)
+    return an if an.tzinfo else an.replace(tzinfo=TR_SAAT)
+
+
 def satir(kaynak, kaynak_id, zaman, robot, tur, sonuc, etiket, pr=None, sure_sn=None, kanit_yolu=None):
     return {"id": kimlik(kaynak, kaynak_id), "zaman": iso(zaman), "robot": robot, "tur": tur, "sonuc": sonuc,
             "pr": pr, "sure_sn": sure_sn, "kanit_yolu": kanit_yolu, "kaynak": kaynak, "etiket": etiket}
@@ -218,7 +253,8 @@ def metin_kapisi(paket_json, gizli):
     duz = katla(paket_json)
     for g in sorted(gizli):
         kg = katla(g)
-        if len(kg) >= 4 and kg not in GENEL and re.search(r"(?<![a-z0-9])" + re.escape(kg) + r"(?![a-z0-9])", duz):
+        # Önce düz alt dize araması (C hızında), yalnız bulunursa sınır denetimi: 6000 dizinli kayıtta 87 sn → birkaç sn (D2).
+        if len(kg) >= 4 and kg not in GENEL and kg in duz and re.search(r"(?<![a-z0-9])" + re.escape(kg) + r"(?![a-z0-9])", duz):
             raise HareketDurdu("metin: kayıttaki gizli değer pakete sızdı (%d harf)" % len(kg))
     return True
 
@@ -282,14 +318,23 @@ def oku_kayit(robotlar=ROBOTLAR, simdi=None):
     if not robotlar.is_dir():
         raise HareketDurdu("kayıt kökü okunamadı: Robotlar dizini yok")
     satirlar, gizli = [], set()
-    say = {"dizin": 0, "saatsiz": 0, "suruyor": 0, "baska_proje": 0}
+    say = {"dizin": 0, "saatsiz": 0, "suruyor": 0, "baska_proje": 0, "bozuk": 0}
     for robot in KAYIT_ROBOT:
         kok = robotlar / robot / "kayit"
         if not kok.is_dir():
             continue
+        # D3: KÖK okunamazsa (izin, disk) DURUR: o robotun bütün işi eksik kalır, bu yarım paket "canlı" gösterilmez.
+        try:
+            icerik = sorted(kok.iterdir())
+        except OSError as e:
+            raise HareketDurdu("kayıt dizini okunamadı (%s): %s/kayit" % (type(e).__name__, robot))
         gruplar = {}
-        for d in sorted(kok.iterdir()):
-            if not d.is_dir() or d.name.startswith("_") or d.name.startswith("."):
+        for d in icerik:
+            try:
+                if not d.is_dir() or d.name.startswith("_") or d.name.startswith("."):
+                    continue
+            except OSError:
+                say["bozuk"] += 1
                 continue
             say["dizin"] += 1
             gizli.add(d.name)
@@ -302,13 +347,20 @@ def oku_kayit(robotlar=ROBOTLAR, simdi=None):
             else:
                 gruplar.setdefault(dm, []).append(d)
         for anahtar, dizinler in gruplar.items():
-            r = _kayit_grubu(robot, anahtar, dizinler, simdi, say)
+            # D3: tek kayıt (bozuk JSON, tanınmayan zaman, okunamayan dosya, kural dışı alan) bütün toplamayı düşürmez.
+            try:
+                r = _kayit_grubu(robot, anahtar, dizinler, simdi, say)
+            except (OSError, ValueError, TypeError, KeyError, AttributeError, UnicodeError, OverflowError):
+                say["bozuk"] += 1
+                continue
             if r:
                 satirlar.append(r)
         for f in kok.glob("*/hukum.json"):          # dal adı ve sha da iğne: pakete ASLA girmez
             try:
                 h = json.loads(f.read_text(encoding="utf-8"))
             except (OSError, ValueError):
+                continue
+            if not isinstance(h, dict):
                 continue
             for a in ("dal", "head_sha", "model", "depo"):
                 if h.get(a):
@@ -326,39 +378,34 @@ def _kayit_grubu(robot, anahtar, dizinler, simdi, say):
         z = None
         o = dizinler[0] / "olcum.json"
         if o.is_file():
-            try:
-                z = _acik_zaman(json.loads(o.read_text(encoding="utf-8")))
-            except (OSError, ValueError):
-                z = None
+            z = _acik_zaman(json.loads(o.read_text(encoding="utf-8")))   # bozuk JSON → ValueError → çağıran sayar
         if not z:
             say["saatsiz"] += 1
             return None
-        an = dt.datetime.fromisoformat(z.replace("Z", "+00:00"))
-        if an.tzinfo is None:
-            an = an.replace(tzinfo=TR_SAAT)
+        an = zaman_coz(z)                           # D3: '…00.12Z' Python 3.9'da da çözülür; tanınmazsa ValueError
         return satir("kayit", "musteri-bulma/" + ad0, an, robot, "kosu", "kaydedildi", "aday_arama", kanit_yolu=kanit)
     damga, an = anahtar
     kid = "%s/%s" % (robot, damga)
     hukum = [d / "hukum.json" for d in dizinler if (d / "hukum.json").is_file()]
     if hukum:                                       # denetçi (organizasyon)
-        try:
-            h = json.loads(hukum[0].read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return None
+        h = json.loads(hukum[0].read_text(encoding="utf-8"))   # bozuk JSON → ValueError → çağıran sayar
+        if not isinstance(h, dict):
+            raise ValueError("hüküm nesne değil")
         sonuc = DENETCI_HUKUM.get(str(h.get("hukum", "")))
         if not sonuc:
             return None
-        z = str(h.get("zaman", ""))
         try:
-            an2 = dt.datetime.fromisoformat(z)
-            an = an2 if an2.tzinfo else an2.replace(tzinfo=TR_SAAT)
+            an = zaman_coz(h.get("zaman", ""))
         except ValueError:
-            pass
+            pass                                    # hükmün kendi zamanı yoksa dizin damgası (saatli) kalır
         pr = h.get("pr")
         try:
-            pr = int(pr) if pr not in (None, "") and int(pr) > 0 else None
+            pr = int(pr) if pr not in (None, "") else None
         except (TypeError, ValueError):
             pr = None
+        if pr is not None and not (1 <= pr <= 99999):
+            say["pr_aralik_disi"] = say.get("pr_aralik_disi", 0) + 1
+            pr = None                               # D3: pr 123456 bütün paketi düşürmez; satır numarasız girer
         return satir("kayit", kid, an, robot, "denetim", sonuc, "denetim_fis", pr=pr, kanit_yolu=kanit)
     if any(n.name for n in dizinler if "-yayin-" in n.name or n.name.endswith("-yayin")):
         if not any(re.search(r"-yayin-recla(?:-|$)", n.name) for n in dizinler):
@@ -424,7 +471,10 @@ def _acik_zaman(o):
 
 
 # ——— Kaynak 2 · git (main'e birleşmeler) ——————————————————————————————————————————————————————————————————
-def oku_git(depo=DEPO, ref="origin/main", baslangic=GIT_BASLANGIC):
+def oku_git(depo=DEPO, ref="origin/main", baslangic=GIT_BASLANGIC, simdi=None):
+    # D2: pencerenin dışındaki birleşme okunmaz (paket zaten atar; git log'u da boşuna büyütmeyelim).
+    if simdi is not None:
+        baslangic = max(baslangic, (simdi - dt.timedelta(days=PENCERE_GUN)).astimezone(TR_SAAT).strftime("%Y-%m-%d"))
     try:
         r = subprocess.run(["git", "-C", str(depo), "log", ref, "--merges", "--since=%s" % baslangic,
                             "--format=%H%x1f%cI%x1f%s"], capture_output=True, timeout=60)
@@ -443,7 +493,10 @@ def oku_git(depo=DEPO, ref="origin/main", baslangic=GIT_BASLANGIC):
         pr = int(m.group(1)) if m else None
         gizli |= {x for x in re.findall(r"from [\w-]+/([\w./-]+)", konu)}   # dal adı iğne
         robotla = "(robot:" in konu and "denetçi aligned" in konu
-        an = dt.datetime.fromisoformat(zaman)
+        try:
+            an = zaman_coz(zaman)
+        except ValueError:
+            continue                                # D3: tanınmayan tarih satırı atlanır (git %cI hep ISO; savunma)
         satirlar.append(satir("git", h, an, "birlestirme" if robotla else "insan", "birlesme", "basarili",
                               "birlesme_robot" if robotla else "birlesme_insan", pr=pr,
                               kanit_yolu="/robots/organizasyon/log" if robotla else None))
@@ -458,6 +511,9 @@ def _n8n(yol, anahtar):
         return json.loads(f.read().decode("utf-8"))
 
 
+ESKI_SURUM = re.compile(r"\s-eski\s")                # n8n.sh import: eski sürüm pasife alınır, adına " -eski <zaman>" eklenir
+
+
 def n8n_etiket(ad):
     a = katla(ad)
     for parca, kod in N8N_ESLE:
@@ -466,34 +522,62 @@ def n8n_etiket(ad):
     return "akis_diger", False
 
 
-def n8n_satirlari(akislar, calismalar, simdi=None, gun=N8N_GUN):
-    """Saf dönüştürücü (sınanabilir): {id: ad} + çalışma listesi → satırlar, gizli (akış adları + kimlikler)."""
+def n8n_sinif(ad):
+    """Akış adı → (etiket, tür). D1: yalnız AD okunur (akış gövdesi, girdi verisi okunmaz).
+    1) toplayıcının kendi yazma akışı → (None, None): kendi kendini saymaz
+    2) adında 'sınama' (katlanmış: SINAMA İKİZİ, [SINAMA 23 Eyl]) → akis_sinama · sinama
+    3) adında ' -eski ' (sonradan değiştirilmiş sürüm) → akis_eski_surum · sinama. O sürümün çalışması gerçek bir müşteri
+       işi miydi, sınama mıydı: ad söylemez. Gerçek iş diye SAYILMAZ (uydurma yok); ayrı sayaçta, adıyla yazılır.
+    4) öteki → N8N_ESLE etiketi · akis_calismasi (bugünkü sürümün işi; hata verdiyse hata diye)."""
+    a = katla(ad)
+    if "robot hareketi" in a:
+        return None, None
+    if "sinama" in a:
+        return "akis_sinama", SINAMA_TUR
+    if ESKI_SURUM.search(a):
+        return "akis_eski_surum", SINAMA_TUR
+    return n8n_etiket(ad)[0], "akis_calismasi"
+
+
+def n8n_satirlari(akislar, calismalar, simdi=None, gun=N8N_GUN, say=None):
+    """Saf dönüştürücü (sınanabilir): {id: ad} + çalışma listesi → satırlar, gizli (akış adları + kimlikler).
+    say verilirse bozuk çalışma (tanınmayan zaman) sayılır; bozuk çalışma atlanır, toplama durmaz (D3)."""
     simdi = simdi or dt.datetime.now(dt.timezone.utc)
     sinir = simdi - dt.timedelta(days=gun)
+    say = say if say is not None else {}
     satirlar, gizli = [], set()
     for wid, ad in akislar.items():
         gizli |= {ad, wid}
         gizli |= {x for x in re.split(r"[^\w.]+", ad) if len(x) >= 4}
     for c in calismalar:
-        sonuc = N8N_SONUC.get(c.get("status"))
-        if not sonuc or not c.get("startedAt"):
-            continue
-        bas = dt.datetime.fromisoformat(str(c["startedAt"]).replace("Z", "+00:00"))
-        if bas < sinir:
-            continue
-        kod, _ = n8n_etiket(akislar.get(str(c.get("workflowId")), ""))
-        if kod is None:
-            continue
-        sure = None
-        if c.get("stoppedAt"):
-            bit = dt.datetime.fromisoformat(str(c["stoppedAt"]).replace("Z", "+00:00"))
-            sure = max(0, int((bit - bas).total_seconds()))
-            sure = sure if sure <= 604800 else None
-        satirlar.append(satir("akis", str(c.get("id")), bas, "akis", "akis_calismasi", sonuc, kod, sure_sn=sure))
+        try:
+            sonuc = N8N_SONUC.get(c.get("status"))
+            if not sonuc or not c.get("startedAt"):
+                continue
+            bas = zaman_coz(c["startedAt"])
+            if bas < sinir:
+                continue
+            kod, tur = n8n_sinif(akislar.get(str(c.get("workflowId")), ""))
+            if kod is None:
+                continue
+            sure = None
+            if c.get("stoppedAt"):
+                sure = max(0, int((zaman_coz(c["stoppedAt"]) - bas).total_seconds()))
+                sure = sure if sure <= 604800 else None
+            satirlar.append(satir("akis", str(c.get("id")), bas, "akis", tur, sonuc, kod, sure_sn=sure))
+        except (ValueError, TypeError, AttributeError, KeyError):
+            say["bozuk"] = say.get("bozuk", 0) + 1
     return satirlar, gizli
 
 
-def oku_n8n(anahtar, simdi=None):
+def _eski_mi(c, sinir):
+    try:
+        return bool(c.get("startedAt")) and zaman_coz(c["startedAt"]) < sinir
+    except ValueError:
+        return False
+
+
+def oku_n8n(anahtar, simdi=None, say=None):
     simdi = simdi or dt.datetime.now(dt.timezone.utc)
     akislar = {str(w["id"]): str(w.get("name", "")) for w in _n8n("/workflows?limit=250", anahtar).get("data", [])}
     calismalar, imlec, sinir = [], None, simdi - dt.timedelta(days=N8N_GUN)
@@ -503,46 +587,98 @@ def oku_n8n(anahtar, simdi=None):
         parti = d.get("data", [])
         calismalar += parti
         imlec = d.get("nextCursor")
-        eski = [c for c in parti if c.get("startedAt") and
-                dt.datetime.fromisoformat(str(c["startedAt"]).replace("Z", "+00:00")) < sinir]
-        if not imlec or not parti or eski:
+        if not imlec or not parti or any(_eski_mi(c, sinir) for c in parti):
             break
-    return n8n_satirlari(akislar, calismalar, simdi)
+    return n8n_satirlari(akislar, calismalar, simdi, say=say)
 
 
 # ——— Paket ————————————————————————————————————————————————————————————————————————————————————————————————
+def yapi_suz(satirlar):
+    """D3: yapı kapısından geçmeyen SATIR atlanır ve sayılır (bütün paket düşmez). Atlanan satır pakete girmediği için
+    sızıntı değildir; metin kapısı (iğneler) yine bütün paket üzerinde DURUR, çünkü iz bulunması hata demektir."""
+    gecen, atlanan = [], 0
+    for s in satirlar:
+        try:
+            yapi_kapisi([s])
+            gecen.append(s)
+        except HareketDurdu:
+            atlanan += 1
+    return gecen, atlanan
+
+
+def paketle(satirlar, gizli, simdi):
+    """Saf (sınanabilir): tekilleştir → D2 pencere (son PENCERE_GUN gün; gelecek zaman atılır) → en yeni PAKET_UST →
+    D3 satır başına yapı süzgeci → iki kapı. Dönüş (paket, sayaç)."""
+    tekil = {}
+    for s in satirlar:
+        tekil[s["id"]] = s
+    alt, ust = simdi - dt.timedelta(days=PENCERE_GUN), simdi + GELECEK_TOLERANS
+    say = {"gelen": len(tekil), "pencere_disi": 0, "gelecek": 0, "kesilen": 0, "yapi_disi": 0}
+    icerde = []
+    for s in tekil.values():
+        try:
+            an = zaman_coz(s["zaman"])
+        except (ValueError, KeyError, TypeError):
+            say["yapi_disi"] += 1
+            continue
+        if an < alt:
+            say["pencere_disi"] += 1
+        elif an > ust:
+            say["gelecek"] += 1
+        else:
+            icerde.append(s)
+    icerde.sort(key=lambda s: (s["zaman"], s["id"]), reverse=True)
+    if len(icerde) > PAKET_UST:
+        say["kesilen"] = len(icerde) - PAKET_UST
+        icerde = icerde[:PAKET_UST]
+    gecen, atlanan = yapi_suz(icerde)
+    say["yapi_disi"] += atlanan
+    yapi_kapisi(gecen)
+    paket = {"surum": SURUM, "satirlar": gecen}
+    metin_kapisi(json.dumps(paket, ensure_ascii=False), gizli)
+    say["giden"] = len(gecen)
+    return paket, say
+
+
 def topla(n8n=True, simdi=None):
     simdi = simdi or dt.datetime.now(TR_SAAT)
     satirlar, gizli, notlar = [], set(), {}
     k, g, say = oku_kayit(simdi=simdi)
     satirlar += k; gizli |= g; notlar["kayit"] = dict(say, satir=len(k))
-    gs, gg = oku_git()
+    gs, gg = oku_git(simdi=simdi)
     satirlar += gs; gizli |= gg; notlar["git"] = {"satir": len(gs)}
     anahtar = os.environ.get("N8N_API_KEY", "").strip()
     if n8n and anahtar:
         try:
-            ns, ng = oku_n8n(anahtar)
-            satirlar += ns; gizli |= ng; notlar["n8n"] = {"satir": len(ns)}
+            nsay = {}
+            ns, ng = oku_n8n(anahtar, say=nsay)
+            satirlar += ns; gizli |= ng
+            notlar["n8n"] = dict(nsay, satir=len(ns), sinama=sum(1 for s in ns if s["tur"] == SINAMA_TUR))
         except (urllib.error.URLError, OSError, ValueError) as e:
             notlar["n8n"] = {"satir": 0, "atlandi": "okunamadı (%s)" % type(e).__name__}
     else:
         notlar["n8n"] = {"satir": 0, "atlandi": "N8N_API_KEY ortamda yok (kasa.sh n8n-api -- ile koş)"}
     notlar["events"] = {"satir": 0, "atlandi": "████ service yolu yok (kasada supabase-db yok), anon RLS []"}
-    tekil = {}
-    for s in satirlar:
-        tekil[s["id"]] = s
-    satirlar = sorted(tekil.values(), key=lambda s: (s["zaman"], s["id"]), reverse=True)
-    yapi_kapisi(satirlar)
-    paket = {"surum": SURUM, "satirlar": satirlar}
-    metin_kapisi(json.dumps(paket, ensure_ascii=False), gizli)
+    paket, psay = paketle(satirlar, gizli, simdi)
+    notlar["paket"] = psay
     return paket, notlar, gizli
 
 
+def gercek_mi(s):
+    """D1: sayfanın "hareket" sayısına giren satır. Sınama ve eski sürüm çalışması ayrı sayılır."""
+    return s["tur"] != SINAMA_TUR
+
+
 def ozet(satirlar, simdi, n=30):
-    """0078 robot_hareket_oku() ile AYNI biçim (basılı son durum = canlı cevabın biçimi)."""
-    an = lambda s: dt.datetime.fromisoformat(s["zaman"])
+    """0078 robot_hareket_oku() ile AYNI biçim (basılı son durum = canlı cevabın biçimi).
+    D1: s24 · g7 · toplam · ilk ve dağılımlar yalnız GERÇEK iş; sınama24 · sinama7 · sinama_toplam ayrı."""
+    an = lambda s: zaman_coz(s["zaman"])
     gecmis = [s for s in satirlar if an(s) <= simdi]
-    s7 = [s for s in gecmis if an(s) > simdi - dt.timedelta(days=7)]
+    gercek = [s for s in gecmis if gercek_mi(s)]
+    sinama = [s for s in gecmis if not gercek_mi(s)]
+    son24 = lambda xs: sum(1 for s in xs if an(s) > simdi - dt.timedelta(hours=24))
+    son7 = lambda xs: [s for s in xs if an(s) > simdi - dt.timedelta(days=7)]
+    s7 = son7(gercek)
     def dag(alan):
         d = {}
         for s in s7:
@@ -553,12 +689,16 @@ def ozet(satirlar, simdi, n=30):
         tr, en = ETIKET[s["etiket"]]
         son.append(dict({k: s[k] for k in ALANLAR if k != "id"}, tr=tr, en=en))
     return {"surum": SURUM, "simdi": iso(simdi), "son_yazim": iso(simdi), "son": son,
-            "sayac": {"s24": sum(1 for s in gecmis if an(s) > simdi - dt.timedelta(hours=24)), "g7": len(s7),
-                      "toplam": len(gecmis), "ilk": min((s["zaman"] for s in gecmis), default=None),
+            "sayac": {"s24": son24(gercek), "g7": len(s7), "toplam": len(gercek),
+                      "ilk": min((s["zaman"] for s in gercek), default=None),
+                      "sinama24": son24(sinama), "sinama7": len(son7(sinama)), "sinama_toplam": len(sinama),
                       "tur": dag("tur"), "sonuc": dag("sonuc"), "robot": dag("robot")}}
 
 
 def gonder(paket):
+    # D5: boş paket gönderilmez. Gönderilseydi nabız tazelenir, sayfa hiçbir iş görmeden "canlı" derdi.
+    if not paket.get("satirlar"):
+        raise HareketDurdu("boş paket: gönderilmedi (sayfa hiçbir iş görmeden 'canlı' demesin)")
     sir = os.environ.get("RECLA_HAREKET_SIR", "").strip()
     if not sir:
         raise HareketDurdu("RECLA_HAREKET_SIR yok: kasa.sh n8n-api,robot-hareket -- ile koş (şef kurar)")
@@ -664,6 +804,7 @@ def sina():
                 durdu += 1
         # sayfa etiketleri kendi kapısından geçer (sözlükte yasak iz 0)
         metin_kapisi(json.dumps(ETIKET, ensure_ascii=False), set())
+        sina_onarim(kok)
         # YEŞİL: gerçek kaynaklar (n8n anahtarı varsa o da). Kayıt kökü olmayan makinede (CI) atlanır ve bu SÖYLENİR.
         if not ROBOTLAR.is_dir():
             print("hareket sınama: KIRMIZI 1 çıktıda sır 0/%d · KIRMIZI 2 kapı %d/%d durdu · YEŞİL atlandı: kayıt kökü yok"
@@ -673,9 +814,90 @@ def sina():
         print("hareket sınama: KIRMIZI 1 sahte kayıt 6 dizin + 3 çalışma + 1 birleşme → çıktıda sır 0/%d · "
               "KIRMIZI 2 kapı %d/%d durdu · YEŞİL gerçek paket %d satır %s" %
               (len(SIR), durdu, len(tuzak) + 1 + len(metin_tuzak), len(p["satirlar"]),
-               json.dumps({k: v.get("satir") for k, v in notlar.items()})))
+               json.dumps({k: v.get("satir", v.get("giden")) for k, v in notlar.items()})))
     finally:
         shutil.rmtree(kok, ignore_errors=True)
+
+
+def sina_onarim(kok):
+    """PR #60 onarımının kırmızı örnekleri (her biri e2b99cf'de KIRMIZI, burada yeşil; PR gövdesinde eski kodla ölçümü):
+    D1 sınama ayrımı · D2 6000 satırlık geçmiş · D3 bozuk kayıtlar · D5 boş paket · gelecek zaman. Ağ 0, yazma yalnız kok."""
+    simdi = dt.datetime(2026, 9, 24, 20, 0, tzinfo=TR_SAAT)
+    utc = simdi.astimezone(dt.timezone.utc)
+    # ── D1 · akış adından sınıf; sınama "hareket" sayısına girmez ──
+    ad = {"A": "Recla - Vapi Web Görüşmesi SINAMA İKİZİ (yalnız canlı tavan sınaması; kanal web-sinama) -eski 20260923-064305",
+          "B": "Recla - Insider Testi (recla.app/insider-test → events insider.yanit + bildirim) [SINAMA 23 Eyl 2. koşu]",
+          "C": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ders kimlikli teşhis) -eski 20260922-161203",
+          "D": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet + hello@)",
+          "E": "Recla - Cron Retry (queued mesajları)",
+          "F": "Recla - Robot Hareketi (toplayıcı → robot_hareket, webhook)",
+          "G": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ders kimlikli teşhis)"}
+    t = lambda dk: (utc - dt.timedelta(minutes=dk)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+    cal = [{"id": str(i), "workflowId": w, "status": st, "startedAt": t(dk), "stoppedAt": t(dk)}
+           for i, (w, st, dk) in enumerate([("A", "success", 30), ("A", "success", 40), ("B", "success", 50), ("C", "success", 60),
+                                            ("C", "success", 70), ("C", "success", 80), ("D", "success", 90), ("E", "error", 100),
+                                            ("F", "success", 110), ("G", "success", 120)])]
+    ns, _ = n8n_satirlari(ad, cal, utc)
+    sinif = {(s["etiket"], s["tur"]) for s in ns}
+    assert sinif == {("akis_sinama", "sinama"), ("akis_eski_surum", "sinama"), ("akis_sesli_ozet", "akis_calismasi"),
+                     ("akis_yeniden_deneme", "akis_calismasi"), ("akis_isletme_teshisi", "akis_calismasi")}, sinif
+    o = ozet(ns, simdi)
+    d1 = (o["sayac"]["s24"], o["sayac"]["sinama24"], len(ns))
+    assert d1 == (3, 6, 9), d1                      # 10 çalışma: 1 kendi akışı (sayılmaz) · 3 sınama · 3 eski sürüm · 3 gerçek
+    assert all(s["etiket"] != "akis_isletme_teshisi" for s in ns if s["tur"] == "sinama")   # eski sürüm "teşhis hazırlandı" DEMEZ
+    # ── D2 · 6000 satırlık geçmiş (60 gün × 100) → pakete yalnız son 30 gün; 30 günde 6000 → en yeni 4000 ──
+    R = kok / "Robotlar-d2"
+    for i in range(6000):
+        an = simdi - dt.timedelta(minutes=14 * i + 7)           # 6000 × 14 dk ≈ 58 gün
+        (R / "site" / "kayit" / an.strftime("%Y%m%d-%H%M%S-is")).mkdir(parents=True)
+    ks, kg, _ = oku_kayit(R, simdi)
+    p, say = paketle(ks, kg, simdi)
+    alt = simdi - dt.timedelta(days=PENCERE_GUN)
+    assert len(ks) == 6000 and 0 < len(p["satirlar"]) <= PAKET_UST and say["pencere_disi"] > 0, (len(ks), say)
+    assert all(zaman_coz(s["zaman"]) >= alt for s in p["satirlar"]), "pencere dışı satır pakette"
+    yogun = [satir("kayit", "x%d" % i, simdi - dt.timedelta(minutes=7 * i + 1), "site", "kayit", "kaydedildi", "is_kaydi")
+             for i in range(6000)]                               # 6000 × 7 dk ≈ 29 gün: hepsi pencerede
+    p2, say2 = paketle(yogun, set(), simdi)
+    assert len(p2["satirlar"]) == PAKET_UST and say2["kesilen"] == 2000 and p2["satirlar"][0]["id"] == yogun[0]["id"], say2
+    # ── D3 · bozuk kayıtlar toplamayı düşürmez ──
+    B = kok / "Robotlar-d3"
+    def dz(robot, ad_):
+        d = B / robot / "kayit" / ad_; d.mkdir(parents=True); return d
+    (dz("organizasyon", "20260924-101500-pr1") / "hukum.json").write_text(json.dumps(
+        {"pr": 123456, "hukum": "aligned", "zaman": "2026-09-24T10:15:00+03:00"}), encoding="utf-8")        # pr aralık dışı
+    (dz("organizasyon", "20260924-101600-pr2") / "hukum.json").write_text("{bozuk json", encoding="utf-8")   # JSON bozuk
+    (dz("organizasyon", "20260924-101700-pr3") / "hukum.json").write_text("[1,2]", encoding="utf-8")         # nesne değil
+    (dz("organizasyon", "20260924-101800-pr4") / "hukum.json").write_text(json.dumps(
+        {"pr": 4, "hukum": "aligned", "zaman": "2026-09-24T10:18:00.12Z"}), encoding="utf-8")                # 3.9'un tanımadığı kesir
+    (dz("musteri-bulma", "a-leadler") / "olcum.json").write_text(json.dumps({"zaman": "2026-09-24T10:00:00.12Z"}), encoding="utf-8")
+    (dz("musteri-bulma", "b-leadler") / "olcum.json").write_text(json.dumps({"zaman": "2026-02-30T10:00:00"}), encoding="utf-8")  # yok gün
+    (dz("site", "20260924-102000-is") / "akis.jsonl").write_bytes(b"\xff\xfe\x00bozuk\n")                    # sonuç satırı yok
+    (dz("site", "20260924-102100-is") / "not.txt").write_text("ok", encoding="utf-8")
+    ks3, kg3, say3 = oku_kayit(B, simdi)
+    p3, psay3 = paketle(ks3, kg3, simdi)
+    beklenen = {("organizasyon", None), ("organizasyon", 4), ("musteri-bulma", None), ("site", None)}
+    bulunan = {(s["robot"], s["pr"]) for s in p3["satirlar"]}
+    assert bulunan == beklenen and len(p3["satirlar"]) == 5, (bulunan, len(p3["satirlar"]), say3)
+    assert say3["bozuk"] == 3 and say3.get("pr_aralik_disi") == 1, say3
+    pr4 = next(s for s in p3["satirlar"] if s["pr"] == 4)
+    assert pr4["zaman"] == "2026-09-24T13:18:00+03:00", pr4["zaman"]     # kesirli Z zamanı doğru saate çözüldü
+    kotu_n8n = {}
+    n8n_satirlari({"W": "Recla - Cron Retry"}, [{"id": "1", "workflowId": "W", "status": "error", "startedAt": "dün"},
+                                                 {"id": "2", "workflowId": "W", "status": "error", "startedAt": t(5)}], utc, say=kotu_n8n)
+    assert kotu_n8n.get("bozuk") == 1
+    # ── D5 · boş paket gönderilmez (ağa çıkmadan durur) + gelecek zamanlı satır pakete girmez ──
+    try:
+        gonder({"surum": SURUM, "satirlar": []}); raise AssertionError("D5 kaçtı: boş paket gönderilecekti")
+    except HareketDurdu:
+        pass
+    ileri = satir("kayit", "ileri", simdi + dt.timedelta(hours=2), "site", "kayit", "kaydedildi", "is_kaydi")
+    p5, say5 = paketle([ileri, yogun[0]], set(), simdi)
+    assert len(p5["satirlar"]) == 1 and say5["gelecek"] == 1, say5
+    print("hareket onarım sınaması: D1 10 çalışma → gerçek %d · sınama %d (kendi akışı 0) · D2 6000 satırlık geçmiş → paket %d "
+          "(pencere dışı %d) · 30 günde 6000 → %d (kesilen %d) · D3 bozuk %d + pr aralık dışı %d → toplama sürdü, %d satır · "
+          "D5 boş paket durdu · gelecek zaman 1 → 0"
+          % (d1[0], d1[1], len(p["satirlar"]), say["pencere_disi"], len(p2["satirlar"]), say2["kesilen"],
+             say3["bozuk"], say3["pr_aralik_disi"], len(p3["satirlar"])))
 
 
 def main(argv):
@@ -692,10 +914,13 @@ def main(argv):
         o = ozet(paket["satirlar"], simdi, n=500)
         metin_kapisi(json.dumps(o, ensure_ascii=False), set())
         yol.write_text(json.dumps(o, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
-        print("anlık: %s · %d satır · son 24 saat %d · 7 gün %d" % (yol.name, len(o["son"]), o["sayac"]["s24"], o["sayac"]["g7"]))
+        sy = o["sayac"]
+        print("anlık: %s · %d satır · gerçek iş: son 24 saat %d · 7 gün %d · sınama ve eski sürüm (ayrı): 24 saat %d · 7 gün %d"
+              % (yol.name, len(o["son"]), sy["s24"], sy["g7"], sy["sinama24"], sy["sinama7"]))
     if "--gonder" in argv:
         durum, govde = gonder(paket)
-        print("gönderildi: %d satır → %d" % (len(paket["satirlar"]), durum))
+        print("gönderildi: %d satır → %d · %s · paket %s" % (len(paket["satirlar"]), durum, govde[:200],
+                                                             json.dumps(notlar["paket"], ensure_ascii=False)))
     if "--kuru" in argv:
         if "--json" in argv:
             print(json.dumps(paket, ensure_ascii=False, indent=1))
@@ -703,7 +928,9 @@ def main(argv):
         say = {}
         for s in paket["satirlar"]:
             say[s["tur"]] = say.get(s["tur"], 0) + 1
-        print("KURU (yazma yok) · %d satır · %s" % (len(paket["satirlar"]), json.dumps(say, ensure_ascii=False)))
+        print("KURU (yazma yok) · %d satır · gerçek %d · sınama ve eski sürüm %d · %s" % (
+            len(paket["satirlar"]), sum(1 for s in paket["satirlar"] if gercek_mi(s)),
+            sum(1 for s in paket["satirlar"] if not gercek_mi(s)), json.dumps(say, ensure_ascii=False)))
         print("kaynaklar: %s" % json.dumps(notlar, ensure_ascii=False))
         for s in paket["satirlar"][:12]:
             print("  %s  %-13s %-15s %-10s %-5s %s" % (s["zaman"][:16], s["robot"], s["tur"], s["sonuc"], s["pr"] or "", ETIKET[s["etiket"]][0]))
