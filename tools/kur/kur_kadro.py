@@ -317,7 +317,8 @@ def _sistem_adi(x, v):
         return a if a else (sid, sid) + E.SISTEM_METIN_YOK
     if sid.startswith("uretici:"):
         u = E.URETICI.get(sid.split(":", 1)[1])
-        return (u[0], u[1], "Basar: %s." % u[2], "Prints: %s." % u[2]) if u else (sid, sid) + E.SISTEM_METIN_YOK
+        # "<robot>" gibi yer tutucu HTML etiketi sanılıp yutuluyordu ("/robots//log"; öz-denetim 3, Robotlar/site/kayit/20260926-001507)
+        return (u[0], u[1], "Basar: %s." % _e(u[2]), "Prints: %s." % _e(u[2])) if u else (sid, sid) + E.SISTEM_METIN_YOK
     if sid in E.SISTEM_METIN:
         t = E.SISTEM_METIN[sid]
         if sid == "veritabani:goc" and x.get("ek"):
@@ -350,18 +351,22 @@ def sistemler(m, v, k, kim):
             kur = sum(1 for x in xs if x["durum"] == "kurulu")
             onay = sum(1 for x in xs if x["durum"] == "onay")
             p.append('<div class="rol"><h3>' + m.s(*E.SISTEM_GRUP[g]) + '</h3><p class="sayac">' + m.s(
-                "%d hizmet dosyası: kurulu %d, şef onayı bekleyen %d (kurulu ama sayıya henüz girmedi). Kurulu olanlar aşağıdaki hizmet bölümlerinde satır satır duruyor."
+                "%d hizmet dosyası. Kurulu hizmet olarak sayılan: %d; bunlar aşağıdaki hizmet bölümlerinde satır satır duruyor. Dosyası yazılmış, kurulu hizmet sayısına girmesi şef onayı bekleyen: %d."
                 % (len(xs), kur, onay),
-                "%d service files: %d installed, %d awaiting the conductor's approval (installed but not counted yet). The installed ones are listed row by row in the service sections below."
+                "%d service files. Counted as installed services: %d; they are listed row by row in the service sections below. Written but awaiting the conductor's approval before they count as installed services: %d."
                 % (len(xs), kur, onay)) + "</p></div>")
             continue
         n_say = sum(1 for x in xs if x["sayilir"])
         parca_tr, parca_en = [], []
-        for d in ("acik", "yuklu", "kurulu"):
-            n = sum(1 for x in xs if x["durum"] == d)
+        # Rozet, sayılan her satırın durumunu söyler (parçaların toplamı = baştaki sayı); etiket satırın çipiyle birebir.
+        # Önce yalnız açık · yüklü · kurulu sayılıyordu: "8 · 1 zamanlanmış · 2 kurulu" 5 satırı söylemiyordu (öz-denetim 3).
+        for d in E.SISTEM_DURUM:
+            n = sum(1 for x in xs if x["durum"] == d and x["sayilir"])
             if n:
-                parca_tr.append("%d %s" % (n, E.SISTEM_DURUM[d][0].split(",")[0]))
-                parca_en.append("%d %s" % (n, E.SISTEM_DURUM[d][1].split(",")[0].replace("scheduled and loaded", "loaded")))
+                parca_tr.append("%d %s" % (n, E.SISTEM_DURUM[d][0]))
+                parca_en.append("%d %s" % (n, E.SISTEM_DURUM[d][1]))
+        if sum(int(x.split(" ")[0]) for x in parca_tr) != n_say:
+            raise KadroDurdu("kadro: %s rozeti %d satırın %d'ini söylüyor. BASILMADI" % (g, n_say, sum(int(x.split(" ")[0]) for x in parca_tr)))
         rozet = ("%d · %s" % (n_say, " · ".join(parca_tr)), "%d · %s" % (n_say, " · ".join(parca_en)))
         satirlar = []
         for x in xs:

@@ -872,7 +872,7 @@ SISTEM_METIN = {   # akış ve üretici dışındaki sistemler: kimlik (ya da ö
 SISTEM_METIN_YOK = ("Adı bu sözlükte henüz yazılı değil.", "Its name is not written in this list yet.")
 SISTEM_GRUP = {"n8n": ("Otomasyon akışları", "Automation flows"), "veritabani": ("Veritabanı ve arka uç", "Database and back end"),
                "uretici": ("Site üreticileri", "Site generators"), "zamanli": ("Zamanlı işler ve kancalar", "Scheduled jobs and hooks"),
-               "skill": ("Kurulu hizmet sistemleri", "Installed service systems")}
+               "skill": ("Hizmet dosyaları", "Service files")}
 SISTEM_DURUM = {"acik": ("açık", "on"), "kapali": ("kapalı", "off"), "depoda": ("yalnız depoda, canlı listede yok", "in the repository only, not in the live list"),
                 "kurulu": ("kurulu", "installed"), "onay": ("kurulu, sayıya girmesi şef onayı bekliyor", "installed; counting it awaits the conductor's approval"),
                 "yuklu": ("zamanlanmış, yüklü", "scheduled and loaded"), "yuklenmedi": ("depoda, yüklenmedi", "in the repository, not loaded"),
