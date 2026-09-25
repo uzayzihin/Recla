@@ -469,7 +469,9 @@ def numarali(m, v, k, kim):
 
 
 # ——— KESME İŞARETİ: tek biçim (’) · öz-denetim 7-c (kıvrık 5 · düz 36); şef 26 Eyl: "kesme işareti tek biçim (’)" ————————————
-_KESME = re.compile(r"(?<=[^\W_])'(?=[^\W\d_])")          # harf ya da sayıdan sonra, harften önce (Reader'ın · 21'i)
+# Harf ya da sayıdan sonra harften önce (Reader'ın · 21'i · agent's) ya da İngilizce çoğul iyelik (robots' data · runs' 8);
+# öz-denetim 8 (Robotlar/site/kayit/20260926-014233): çoğul iyelik yakalanmıyordu, EN'de iki biçim kalmıştı.
+_KESME = re.compile(r"(?<=[^\W_])'(?=[^\W\d_])|(?<=[sS])'(?=[\s,.;:)])")
 def kesme(s):
     """Harf arasındaki düz kesme işaretini (Reader'ın · Recla's) tipografik kesmeye (’) çevirir; tırnak ve kod dokunulmaz."""
     return _KESME.sub("’", s)

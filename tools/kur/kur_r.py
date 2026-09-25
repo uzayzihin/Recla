@@ -427,6 +427,7 @@ P.append('<main class="sayfa">')
 P.append('<header class="ust giris"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'
          '<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>')
 
+_HERO_BAS = m.n                                   # hero anahtarları da kesme işaretinden geçer (öz-denetim 8)
 # hero · kaynak alanı adları ve iz dağılımı burada basılmaz (şef 25 Eyl 23:4x: tepe dörtlüden önce robot ya da kaynak alanı adı 0);
 # dağılım kaynak alanları bölümünde (kur_kadro.kaynaklar, %%IZ_TR%%).
 P.append('<section class="hero">'
@@ -464,6 +465,11 @@ def _kd(f, *a):
     return _KD.kesme(h)
 # Sıra (kullanıcı 25 Eyl 23:0x-23:2x): kadro (tepe: The Reader · The Run Keyboard · Reader Robot · One Key Robotu · Reader'ın asistan
 # robotları) sayfada adı geçen İLK kadro; kayıtlar bölümü robot adlarını taşıdığı için tepenin önünde durmaz, adlı robotlardan sonra gelir.
+# Hero'nun TR/EN değerleri tek biçim (’); ipucu cümlesi (IZ_NASIL_*) ipucu kapısı gereği birebir kalır, ona dokunulmaz.
+for _kk in ("k%d" % i for i in range(_HERO_BAS + 1, m.n + 1)):
+    _iz_en = __import__("kur_ortak").IZ_NASIL_EN
+    _on, _ip, _son = m.en[_kk].partition(_iz_en)
+    m.tr[_kk], m.en[_kk] = _KD.kesme(m.tr[_kk]), _KD.kesme(_on) + _ip + _KD.kesme(_son)
 _KADRO_HTML = (_kd(_KD.kadro, ENV, k, set(KIM)) + _kd(_KD.robotlar, ENV, k, set(KIM)) + _kd(_KD.isci_asistan, ENV, k, set(KIM)) +
                _kd(_KD.kayitlar, kayit_bag, ("organizasyon", "site", "satis", "kurulum", "musteri-bulma"), SAYIM_TR, SAYIM_EN, SAAT))
 P.append(_KADRO_HTML)
