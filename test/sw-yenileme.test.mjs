@@ -13,7 +13,10 @@
 //   3) manifest start_url `/app` (`/app/` canlıda 308 idi), kısayollar da.
 //   4) esm.sh supabase-js sürümü sabit (x.y.z), `@2` yüzer sürüm değil.
 //   5) storage owner dinleyicisi: aynı owner kimliği için en fazla 1 yenileme, sonra bant.
-// Her kapının kırmızı örneği main'deki (6346334) eski kodun birebir kopyasıdır: kapı eskiyi yakalamalı.
+//   6) iki bant AYRI id (owner: rc-owner-band · SW: rc-sw-update): owner bandı ekrandayken gerçek yeni-sürüm
+//      mesajı kaybolmaz (denetçi 25 Eyl 03:02, PR #65 incomplete: aynı id + erken dönüş = sessiz kayıp).
+// Her kapının kırmızı örneği main'deki (6346334) eski kodun birebir kopyasıdır: kapı eskiyi yakalamalı
+// (6. kapının kırmızı örneği d8cba5e'deki owner dinleyicisi: yalnız bant id'si farklı).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -264,7 +267,7 @@ function sahteStorage({ depoBozuk = false } = {}) {
   return {
     olay: (yeni) => fn({ key: 'recla.last_owner_id', newValue: yeni }),
     yenileme: () => yenileme,
-    bant: () => govde.filter((e) => e.id === 'rc-sw-update').length,
+    bant: () => govde.filter((e) => e.id === 'rc-owner-band').length,
   };
 }
 
@@ -296,3 +299,89 @@ test('kırmızı: main\'deki korumasız storage dinleyicisi aynı owner için 2 
   fn({ key: 'recla.last_owner_id', newValue: 'owner-B' });
   assert.equal(yenileme, 2, 'eski kod 2 kez yenilemeli (arızanın kendisi)');
 });
+
+// ---------- 6) iki bant ayrı id: owner bandı ekrandayken SW mesajı kaybolmaz ----------
+// İki dinleyici AYNI sahte DOM'u paylaşır (gerçek sayfadaki gibi). Owner dinleyicisinin gövdesi ve SW dinleyicisi
+// kaynaktan kesilir; kırmızı örnek d8cba5e'deki owner dinleyicisi = aynı gövde, bant id'si 'rc-sw-update'.
+function ikiDinleyiciSayfa({ ownerGovde = storageDinleyiciKes(APP), taslak = '' } = {}) {
+  const govde = [];
+  const dinleyiciler = {};
+  const depo = new Map();
+  let yenileme = 0;
+  const eleman = () => ({ id: '', innerHTML: '', querySelector: () => ({ addEventListener: () => {} }), remove: () => {} });
+  const ctx = vm.createContext({
+    owner: { id: 'owner-A' },
+    navigator: { serviceWorker: { addEventListener: (t, f) => { dinleyiciler[t] = f; } } },
+    document: {
+      getElementById: (id) => govde.find((e) => e.id === id) || null,
+      querySelector: () => (taslak ? { value: taslak } : null),
+      createElement: () => eleman(),
+      body: { appendChild: (el) => govde.push(el) },
+    },
+    location: { reload: () => { yenileme++; } },
+    sessionStorage: { getItem: (k) => (depo.has(k) ? depo.get(k) : null), setItem: (k, v) => depo.set(k, String(v)) },
+    console,
+  });
+  const ownerFn = vm.runInContext(`(function (e) {${ownerGovde}\n})`, ctx, { filename: 'app-owner-dinleyici.js' });
+  vm.runInContext(swDinleyiciKes(APP), ctx, { filename: 'app-sw-dinleyici.js' });
+  return {
+    ownerOlay: (yeni) => ownerFn({ key: 'recla.last_owner_id', newValue: yeni }),
+    swMesaj: (cache) => dinleyiciler.message({ data: { type: 'recla-sw-updated', cache } }),
+    yenileme: () => yenileme,
+    bant: (id) => govde.filter((e) => e.id === id).length,
+  };
+}
+
+// d8cba5e'deki owner dinleyicisi: gövde aynı, bant id'si SW bandıyla aynı ('rc-sw-update').
+const ESKI_OWNER_GOVDE = storageDinleyiciKes(APP).split("'rc-owner-band'").join("'rc-sw-update'");
+assert.notEqual(ESKI_OWNER_GOVDE, storageDinleyiciKes(APP), 'kırmızı örnek üretilemedi: owner gövdesinde rc-owner-band yok');
+
+test('iki bant: owner bandı ekrandayken GERÇEK yeni sürüm mesajı yeniler (sessiz kayıp yok)', () => {
+  const s = ikiDinleyiciSayfa();
+  s.ownerOlay('owner-B');
+  s.ownerOlay('owner-B'); // ikinci olay → owner bandı ekranda
+  assert.equal(s.yenileme(), 1);
+  assert.equal(s.bant('rc-owner-band'), 1, 'owner bandı ekranda olmalı');
+  s.swMesaj('recla-shell-v398');
+  assert.equal(s.yenileme(), 2, 'owner bandı ekrandayken yeni sürüm mesajı yenilemeli');
+  s.swMesaj('recla-shell-v398'); // aynı sürüm ikinci mesaj → SW bandı, owner bandının yanında
+  assert.equal(s.yenileme(), 2);
+  assert.equal(s.bant('rc-sw-update'), 1, 'SW bandı ayrıca gösterilmeli');
+  assert.equal(s.bant('rc-owner-band'), 1, 'owner bandı kaldırılmamalı');
+});
+
+test('iki bant: owner bandı ekranda + taslak var → SW mesajı yenilemez ama SW bandı GÖSTERİR', () => {
+  const s = ikiDinleyiciSayfa({ taslak: 'yarım mail' });
+  s.ownerOlay('owner-B');
+  s.ownerOlay('owner-B');
+  assert.equal(s.bant('rc-owner-band'), 1);
+  s.swMesaj('recla-shell-v398');
+  assert.equal(s.yenileme(), 1, 'taslak varken otomatik yenileme yok');
+  assert.equal(s.bant('rc-sw-update'), 1, 'yeni sürüm bandı görünmeli (sessiz kayıp yok)');
+});
+
+test('kırmızı: d8cba5e owner dinleyicisi (aynı id) → owner bandı ekrandayken SW mesajı ne yeniler ne bant (kapı yakalar)', () => {
+  const s = ikiDinleyiciSayfa({ ownerGovde: ESKI_OWNER_GOVDE });
+  s.ownerOlay('owner-B');
+  s.ownerOlay('owner-B');
+  assert.equal(s.yenileme(), 1);
+  assert.equal(s.bant('rc-sw-update'), 1, 'eski kod owner bandını rc-sw-update id\'siyle basar');
+  s.swMesaj('recla-shell-v398');
+  assert.equal(s.yenileme(), 1, 'eski kodda yenileme olmamalı (arızanın kendisi: sessiz kayıp)');
+  assert.equal(s.bant('rc-sw-update'), 1, 'eski kodda ikinci bant da yok (arızanın kendisi)');
+});
+
+test('kaynak: owner bandı ve SW bandı farklı id, her erken dönüş kendi id\'sine bakar, CSS ikisini de kapsar', () => {
+  const owner = storageDinleyiciKes(APP);
+  const sw = swDinleyiciKes(APP);
+  assert.match(owner, /banner\.id = 'rc-owner-band'/);
+  assert.match(owner, /getElementById\('rc-owner-band'\)/);
+  assert.ok(!/rc-sw-update'/.test(owner), 'owner dinleyicisi rc-sw-update id\'sine bakmamalı');
+  assert.match(sw, /banner\.id = 'rc-sw-update'/);
+  assert.match(sw, /getElementById\('rc-sw-update'\)/);
+  assert.ok(!/rc-owner-band/.test(sw), 'SW dinleyicisi owner bandına bakmamalı');
+  const css = APP.match(/^(?:@media[^{]*\{)?#rc-sw-update[^\n]*$/gm) || [];
+  assert.ok(css.length >= 7, `#rc-sw-update stil satırı ${css.length}`);
+  for (const satir of css) assert.ok(satir.includes('#rc-owner-band'), `CSS satırı owner bandını kapsamıyor: ${satir.slice(0, 80)}`);
+});
+
