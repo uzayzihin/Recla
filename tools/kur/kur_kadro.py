@@ -138,8 +138,8 @@ def kayitlar(m, kayit_bag, robotlar_, kesit_tr, kesit_en, saat):
     """Günlük bağlantıları kur_ortak.kayit_bag() biçiminde ("‹başlık› (tamamı): N ‹birim›"): sayı günlüğün kendi sayısı
     (test/sayi-esligi.test.mjs). Canlı hareket listesi ayrı ve en üstte: donmuş günlükten yeni işi o gösterir."""
     return ('<section class="bolum" id="kayitlar"><h2 class="gozetim">' + m.s("Kayıtlar: robotlar ne yaptı", "Records: what the robots did") + "</h2>"
-            '<p class="duz">' + m.s("Bu sayfadaki her sayının ve satırın kaydı açık. Canlı hareket listesi robotların ve akışların işini on beş dakikada bir toplar; beş robotun yapım günlüğü de burada.",
-                                   "Every number and row on this page has an open record. The live activity list collects the robots' and flows' work every fifteen minutes; the five robots' build logs are here too.") + "</p>" +
+            '<p class="duz">' + m.s("Bu sayfadaki her sayı kayıttan ölçüldü; kaydı dışarıya açık olanların bağlantısı satırında, henüz açılmayanlar “hazırlanıyor” der. Canlı hareket listesi robotların ve akışların işini on beş dakikada bir toplar; beş robotun yapım günlüğü de burada.",
+                                   "Every number on this page is measured from a record; where that record is open, its link is on the row, and where it is not yet open the row says “in preparation”. The live activity list collects the robots' and flows' work every fifteen minutes; the five robots' build logs are here too.") + "</p>" +
             _bag(m, "/robots/hareket", "Canlı hareket: tam liste, günlere göre", "Live activity: the full list, by day") +
             "".join(kayit_bag(m, r) for r in robotlar_) +
             '<p class="aciklama">' + m.s(
@@ -315,9 +315,9 @@ def robotlar(m, v, k, kim):
     bas_tr = " · ".join("%s %d" % (ad(sh.replace("robot_bilinmiyor", "")), n) for sh, n in sorted(bas_sahip, key=lambda x: (-x[1], x[0])))
     bas_en = " · ".join("%s %d" % (ad_en(sh.replace("robot_bilinmiyor", "")), n) for sh, n in sorted(bas_sahip, key=lambda x: (-x[1], x[0])))
     p.append("</div>" + '<p class="aciklama">' + m.s(
-        "Robotların başsız koşu dökümü: %d oturum (%s). Döküm oturum sayar; robot satırı günlük sayfasıyla aynı tanımdan koşu ya da hüküm sayar. İki ayrı ölçüdür; birbirine eşit çıkması beklenmez. Başsız koşuların açtığı asistan robotlar: %s."
+        "Robotların başsız koşu dökümü: %d oturum (%s). Döküm oturum sayar; robot satırı günlük sayfasıyla aynı tanımdan koşu ya da hüküm sayar. İki ayrı ölçüdür; birbirine eşit çıkması beklenmez. Başsız koşuların açtığı asistan robot koşuları: %s."
         % (o["robot"], dokum_tr, bas_tr),
-        "The robots' headless run transcripts: %d sessions (%s). The transcripts count sessions; a robot row counts runs or verdicts, with the same definition as its log page. They are separate measures and are not expected to match. Assistant robots opened by headless runs: %s."
+        "The robots' headless run transcripts: %d sessions (%s). The transcripts count sessions; a robot row counts runs or verdicts, with the same definition as its log page. They are separate measures and are not expected to match. Assistant robot runs opened by headless runs: %s."
         % (o["robot"], dokum_en, bas_en)) + "</p></section>")
     return "".join(p)
 
@@ -434,7 +434,7 @@ def araclar(m, v, k, kim):
                 continue
             d_tr, d_en = E.ARAC_DURUM[x["durum"]]
             satirlar.append(_satir(m, "%s · %s" % (ad, sahip), "%s · %s" % (ARAC_AD_EN.get(ad, ad), ARAC_AD_EN.get(sahip, sahip)), _cip(m, ARAC_SINIF[x["durum"]], d_tr, d_en),
-                                   [(tr[:1].upper() + tr[1:] + ".", en[:1].upper() + en[1:] + ".")]))
+                                   [(_bas(tr) + ".", _bas(en, False) + ".")]))   # Türkçe i → İ (öz-denetim 6: "Işletmenin")
     p.append('<details class="tik"><summary>' + m.s("Araçların dökümü", "Breakdown by tool") + '<span class="rozet">' +
              m.s("%d araç · %d sahip" % (len(ar), len(sahipler)), "%d tools · %d owners" % (len(ar), len(sahipler))) + "</span></summary>"
              '<div class="ic"><div class="sistemler">' + "".join(satirlar) + "</div></div></details></section>")
