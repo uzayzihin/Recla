@@ -1,0 +1,408 @@
+# -*- coding: utf-8 -*-
+"""/robots kadro bölümleri: kayıtlar · The Reader · Reader Robot ve asistan robotları · adlı robotlar · sistemler · araçlar ve
+sahipleri · kaynak alanları. Veri tools/kur/envanter-son.json'dan (envanter.py'nin basılı son ölçümü); metin envanter.py'nin sabit
+sözlüğünden. Sayfada elle yazılmış sayı yok: her sayı JSON'dan basılır (test/robots-envanter.test.mjs bayt bayt karşılaştırır).
+
+Kullanıcı (25 Eyl 2026, birebir): "recla.app/robots sayfasinda kaynak izi bile vemiyorsun neyin ne oldugu belli degil ne olctu belli
+degil ne ogrendi belli degil next step belli degil logs sayfasini da bulamiyorum".
+Kural: yalnız ölçülen veri; süs ve sonsuz animasyon yok (HAREKET-KAYNAKLARI B8 · XJUqWH34:15). Kişi, müşteri adı, açıklama, dosya
+yolu basılmaz. Yeni metinde "ders", "kampüs" ve para sözcükleri 0 (kadro_kapisi)."""
+import datetime, html, json, pathlib, re, sys
+
+KUR = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(KUR))
+import envanter as E
+
+SON = KUR/"envanter-son.json"
+AY = {1: "Oca", 2: "Şub", 3: "Mar", 4: "Nis", 5: "May", 6: "Haz", 7: "Tem", 8: "Ağu", 9: "Eyl", 10: "Eki", 11: "Kas", 12: "Ara"}
+AY_EN = {1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "May", 6: "Jun", 7: "Jul", 8: "Aug", 9: "Sep", 10: "Oct", 11: "Nov", 12: "Dec"}
+AY_UZUN = {1: "Ocak", 2: "Şubat", 3: "Mart", 4: "Nisan", 5: "Mayıs", 6: "Haziran", 7: "Temmuz", 8: "Ağustos", 9: "Eylül", 10: "Ekim",
+           11: "Kasım", 12: "Aralık"}
+AY_UZUN_EN = {1: "January", 2: "February", 3: "March", 4: "April", 5: "May", 6: "June", 7: "July", 8: "August", 9: "September",
+              10: "October", 11: "November", 12: "December"}
+DURUM_SINIF = {"calisiyor": "kurulu", "kurulu": "insa", "kismen": "insa", "kurulmadi": "yok"}
+SISTEM_SINIF = {"acik": "kurulu", "yuklu": "kurulu", "kurulu": "insa", "onay": "insa", "kapali": "yok", "depoda": "yok",
+                "yuklenmedi": "yok", "zamanlayici_kapali": "yok", "emekli": "yok", "eski": "yok"}
+ARAC_SINIF = {"kullanildi": "kurulu", "denendi": "yok", "kod": "insa"}
+# Yeni metinde yayına çıkmayanlar (HAREKET-KAYNAKLARI süzgeci + kur_ortak.TERIM_TR): katlanmış metinde gövde araması.
+YASAK_YENI = re.compile(r"(?<![a-z])ders|kampus|\$|(?<![a-z])usd(?![a-z])|(?<![a-z])tl(?![a-z])|dolar|lira|fiyat|ucret|bedava|indirim"
+                        r"|odeme|(?<![a-z])(?:euro|avro|sterlin)|bedel|tarife|taksit|fatura|(?<![a-z])kurus|maliyet|butce|abonelik"
+                        r"|(?<![a-z])(?:pric(?:e|es|ed|ing)|fees?|costs?|payments?|discounts?|subscriptions?|lessons?|professor|campus)(?![a-z])")
+
+
+class KadroDurdu(SystemExit):
+    """Envanter okunamadı ya da yeni bölümde yasak sözcük/biçim var. Sayfa BASILMAZ."""
+
+
+def oku(yol=SON):
+    try:
+        v = json.loads(pathlib.Path(yol).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise KadroDurdu("kadro: envanter okunamadı (%s): %s. Önce: python3 tools/kur/envanter.py --yaz %s. BASILMADI" % (e.__class__.__name__, yol, yol))
+    if v.get("surum") != E.SURUM:
+        raise KadroDurdu("kadro: envanter sürümü %r, beklenen %r. BASILMADI" % (v.get("surum"), E.SURUM))
+    try:
+        E.kapi(v)
+    except E.EnvanterDurdu as e:
+        raise KadroDurdu("kadro: envanter kapıdan geçmedi: %s. BASILMADI" % e)
+    return v
+
+
+def _t(iso_s):
+    return datetime.datetime.fromisoformat(iso_s) if iso_s else None
+
+def tarih(iso_s, en=False):
+    t = _t(iso_s)
+    if not t:
+        return "saat kayıtta yok" if not en else "time not in the record"
+    return ("%s %d, %s" % (AY_EN[t.month], t.day, t.strftime("%H:%M"))) if en else ("%d %s %s" % (t.day, AY[t.month], t.strftime("%H:%M")))
+
+def gun(iso_s, en=False):
+    t = _t(iso_s)
+    if not t:
+        return "tarih kayıtta yok" if not en else "date not in the record"
+    return ("%s %d" % (AY_EN[t.month], t.day)) if en else ("%d %s" % (t.day, AY[t.month]))
+
+def uzun(iso_s, en=False):
+    t = _t(iso_s)
+    return ("%d %s %d, %s" % (t.day, AY_UZUN_EN[t.month], t.year, t.strftime("%H:%M"))) if en else \
+           ("%d %s %d saat %s" % (t.day, AY_UZUN[t.month], t.year, t.strftime("%H:%M")))
+
+def _e(s):
+    return html.escape(str(s), quote=False)
+
+def _bas(s, tr=True):
+    """Cümle başı büyük harf; Türkçede i → İ, ı → I (str.upper() 'i'yi 'I' yapar)."""
+    if not s:
+        return s
+    ilk = {"i": "İ", "ı": "I"}.get(s[0], s[0].upper()) if tr else s[0].upper()
+    return ilk + s[1:]
+
+def _iz(k, kim, ids, n=3):
+    ids = [i for i in (ids or []) if i in kim][:n]
+    return k(*ids) if ids else ""
+
+def _satir(m, ad_tr, ad_en, durum_html, notlar, iz_html="", bag_html=""):
+    """Mevcut `.sistem` satır bileşeni: ad · durum çipi · not satırları · kaynak izi · varsa günlük bağlantısı."""
+    return ('<div class="sistem"><div class="ad">' + m.s(ad_tr, ad_en) + "</div>" + durum_html +
+            "".join('<div class="not">' + m.s(tr, en) + "</div>" for tr, en in notlar if tr) + bag_html + iz_html + "</div>")
+
+def _cip(m, sinif, tr, en):
+    return '<span class="durum %s">' % sinif + m.s(tr, en) + "</span>"
+
+def _bag(m, href, tr, en):
+    return '<p class="kayit-bag"><a href="%s">' % href + m.s(tr, en) + "</a></p>"
+
+
+# ——— kayıtlar: canlı hareket + beş günlük, sayfanın en üstüne yakın ———————————————————————————————————————————
+def kayitlar(m, kayit_bag, robotlar_, kesit_tr, kesit_en, saat):
+    """Günlük bağlantıları kur_ortak.kayit_bag() biçiminde ("‹başlık› (tamamı): N ‹birim›"): sayı günlüğün kendi sayısı
+    (test/sayi-esligi.test.mjs). Canlı hareket listesi ayrı ve en üstte: donmuş günlükten yeni işi o gösterir."""
+    return ('<section class="bolum" id="kayitlar"><h2 class="gozetim">' + m.s("Kayıtlar: robotlar ne yaptı", "Records: what the robots did") + "</h2>"
+            '<p class="duz">' + m.s("Aşağıdaki her sayının ve satırın kaydı açık. Canlı hareket listesi robotların ve akışların işini on beş dakikada bir toplar; beş robotun yapım günlüğü de burada.",
+                                   "Every number and row below has an open record. The live activity list collects the robots' and flows' work every fifteen minutes; the five robots' build logs are here too.") + "</p>" +
+            _bag(m, "/robots/hareket", "Canlı hareket: tam liste, günlere göre", "Live activity: the full list, by day") +
+            "".join(kayit_bag(m, r) for r in robotlar_) +
+            '<p class="aciklama">' + m.s(
+                "Günlükler %s saat %s kesitinden basıldı ve o anda dondu; ondan yeni iş canlı hareket listesinde. Aşağıdaki kadro sayıları ayrı ve daha yeni bir ölçümden."
+                % (kesit_tr, saat),
+                "The logs were printed from the %s, %s snapshot and froze at that moment; newer work is in the live activity list. The crew numbers below come from a separate, newer measurement."
+                % (kesit_en, saat)) + "</p></section>")
+
+
+# ——— 0 · The Reader · 1 · Reader Robot ve asistan robotları —————————————————————————————————————————————————
+def _rol_satirlari(m, k, kim, ozet, sahip_tr, sahip_en):
+    parca = []
+    for x in ozet:
+        tr, en, ne_tr, ne_en, iz = E.ROL[x["rol"]]
+        altlar = []
+        for y in x["alt"]:
+            ytr, yen = E.ROL[y["rol"]][:2]
+            ttr, ten = E.ROL_TAMLAYAN[x["rol"]]
+            altlar.append(("↳ %s asistan robotu (%s): %d koşu" % (ttr, ytr[:1].lower() + ytr[1:], y["kosu"]),
+                           "↳ %s assistant robot (%s): %d runs" % (ten, yen[:1].lower() + yen[1:], y["kosu"])))
+        if x["kosu"]:
+            say = ("%d koşu: %d bitti · %d durduruldu · %d sürüyor · ilk %s · son %s · adım adım günlüğü hazırlanıyor"
+                   % (x["kosu"], x["bitti"], x["durduruldu"], x["suruyor"], gun(x["ilk"]), gun(x["son"])),
+                   "%d runs: %d finished · %d stopped · %d running · first %s · last %s · step-by-step log in preparation"
+                   % (x["kosu"], x["bitti"], x["durduruldu"], x["suruyor"], gun(x["ilk"], True), gun(x["son"], True)))
+        else:
+            say = ("kendisi bu sahipte koşmadı; yalnız asistan robotu koştu", "did not run itself under this owner; only its assistant robot ran")
+        # Her kalem için "ne ölçtü · ne öğrendi · sonraki adım": asistan robotun raporu dökümde serbest metin; kişi ve müşteri adı
+        # taşıyabildiği için basılmaz, ne olduğu açıkça söylenir (uydurma özet yok).
+        rapor = ("Ne ölçtü · ne öğrendi · sonraki adım: kendi dökümünde serbest metin; basılmaz",
+                 "What it measured · learned · next step: free text in its own transcript; not printed")
+        parca.append(_satir(m, "%s · %s asistan robotu" % (tr, sahip_tr), "%s · %s assistant robot" % (en, sahip_en), "",
+                            [(ne_tr, ne_en), say] + altlar + [rapor], _iz(k, kim, iz)))
+    return "".join(parca)
+
+def _toplam(ozet):
+    return len({x["rol"] for x in ozet if x["kosu"]} | {y["rol"] for x in ozet for y in x["alt"]}), \
+           sum(x["kosu"] + sum(y["kosu"] for y in x["alt"]) for x in ozet)
+
+def kadro(m, v, k, kim):
+    s, rd, rr = v["sayilar"], v["reader"], v["reader_robot"]
+    h = rd["hafta"]
+    reader_ozet = v["asistan"].get("reader", [])
+    isci_ozet = v["asistan"].get("isci", [])
+    r_rol, r_kosu = _toplam(reader_ozet)
+    i_rol, i_kosu = _toplam(isci_ozet)
+    sef = next((r for r in v["robotlar"] if r["id"] == "reader-claude"), None)
+    b_kosu = s["asistan_kosu"] - r_kosu - i_kosu            # başsız robot koşularının açtığı asistan robotlar (robotun kendisi ya da kayıtta yok)
+    p = ['<section class="bolum" id="kadro"><h2 class="gozetim">' + m.s("Kadro: kim çalışıyor, kaç kez çalıştı", "The crew: who works and how often") + "</h2>"
+         '<p class="duz">' + m.s(
+            "%d robot · %d asistan robot rolünde %d koşu (Reader'ın %d, işçi oturumlarının %d, başsız robot koşularının %d) · %d sistem · %d sahibin %d aracı. Robot sayısı ile koşu sayısı ayrı tutulur: robot, tanım dosyası olan adlı işçidir; koşu, onun bir çalışmasıdır."
+            % (s["robot"], s["asistan_rol"], s["asistan_kosu"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac_sahip"], s["arac"]),
+            "%d robots · %d runs in %d assistant robot roles (Reader's %d, the worker sessions' %d, the headless robot runs' %d) · %d systems · %d tools from %d owners. Robots and runs are counted apart: a robot is a named worker with a definition file; a run is one of its jobs."
+            % (s["robot"], s["asistan_kosu"], s["asistan_rol"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac"], s["arac_sahip"])) + "</p>" + _iz(k, kim, ["XJUqWH34", "a0GjG6td"]) +
+         '<p class="aciklama">' + m.s(
+            "Ölçüm: %s. Robotların tanım dosyaları, kayıt klasörleri, oturum dökümleri ve ajan kayıtları diskten sayıldı; ajanın açıklaması, görev metni, kişi ve müşteri adı buraya basılmaz, yalnız rolü ve sayısı. Kurulmamış olan 0 diye değil “kurulmadı” diye yazar."
+            % uzun(v["an"]),
+            "Measured: %s. The robots' definition files, record folders, session transcripts and agent records were counted from disk; an agent's description, task text and any person or client name are not printed here, only its role and count. Anything not installed says “not installed”, not 0."
+            % uzun(v["an"], True)) + " " + _iz(k, kim, ["XJUqWH34"]) + "</p>"]
+    # 0 · The Reader
+    p.append('<div class="rol"><h3>The Reader</h3><p>' + m.s(
+        "Run Keyboard'un başındaki insan, sistemin kök anahtarı. Hesabı o açar, “evet”i o verir; gerisini robotlar yapar. Tek tuş (One Key): bir tuş, bir hareket; her basışın kaydı tutulur.",
+        "The person at the Run Keyboard, the system's root key. They open the accounts and give the “yes”; the robots do the rest. One Key: one key, one action, and every press is on record.") +
+        "</p>" + _iz(k, kim, ["SJ9l98kf", "XJUqWH34"]) +
+        '<p class="sayac">' + m.s(
+            "Son %d günde: %d mesaj · %d oturum · %d etkin gün · mesaj gönderdiği %d ayrı saat · ilk %s · son %s"
+            % (h["gun"], h["mesaj"], h["oturum"], h["etkin_gun"], h["etkin_saat"], tarih(h["ilk"]), tarih(h["son"])),
+            "Last %d days: %d messages · %d sessions · %d active days · %d separate hours with a message · first %s · last %s"
+            % (h["gun"], h["mesaj"], h["oturum"], h["etkin_gun"], h["etkin_saat"], tarih(h["ilk"], True), tarih(h["son"], True))) + "</p>"
+        '<p class="sayac">' + m.s(
+            "Tek tuşla başlayan işçi oturumu: %d (bir mesajla açıldı, insan başka tuşa basmadan çalıştı). %s tarihinden beri toplam %d mesaj, %d oturum. Mesajın içeriği sayılmaz, yalnız zamanı."
+            % (rd["tek_tus"], gun(rd["toplam"]["ilk"]), rd["toplam"]["mesaj"], rd["toplam"]["oturum"]),
+            "Worker sessions started with one key: %d (opened with one message, then worked with no further key press). Since %s: %d messages, %d sessions in total. Only a message's time is counted, never its content."
+            % (rd["tek_tus"], gun(rd["toplam"]["ilk"], True), rd["toplam"]["mesaj"], rd["toplam"]["oturum"])) + "</p></div>")
+    # 1 · Reader Robot
+    p.append('<div class="rol"><h3>' + m.s("Reader Robot · Reader Claude (şef)", "Reader Robot · Reader Claude (the conductor)") + "</h3><p>" +
+             m.s(*E.ROBOT_METIN["reader-claude"][2:]) + "</p>" + _iz(k, kim, sef["iz"] if sef else []) +
+             '<p class="sayac">' + m.s(
+                "%d şef oturumu (%s tarihinden beri) · %d iş akışı · asistan robotları: %d rol, %d koşu · son hareket %s"
+                % (rr["sef_oturumu"], gun(rr["ilk"]), rr["is_akisi"], r_rol, r_kosu, tarih(rr["son"])),
+                "%d conductor sessions (since %s) · %d workflows · assistant robots: %d roles, %d runs · last activity %s"
+                % (rr["sef_oturumu"], gun(rr["ilk"], True), rr["is_akisi"], r_rol, r_kosu, tarih(rr["son"], True))) + "</p>" +
+             '<p class="sayac">' + m.s(
+                "Reader'ın açtığı işçi oturumu: %d; onların asistan robotları: %d rol, %d koşu." % (s["isci_oturumu"], i_rol, i_kosu),
+                "Worker sessions Reader opened: %d; their assistant robots: %d roles, %d runs." % (s["isci_oturumu"], i_rol, i_kosu)) + "</p></div>")
+    p.append('<details class="tik"><summary>' + m.s("Reader'ın asistan robotları", "Reader's assistant robots") +
+             '<span class="rozet">' + m.s("%d rol · %d koşu" % (r_rol, r_kosu), "%d roles · %d runs" % (r_rol, r_kosu)) + "</span></summary>"
+             '<div class="ic"><div class="sistemler">' + _rol_satirlari(m, k, kim, reader_ozet, "Reader'ın", "Reader's") + "</div>"
+             '<p class="aciklama">' + m.s(
+                "Rol, koşunun açıklamasından sabit kurallarla bulunur; açıklamanın kendisi basılmaz. Bir ajanın açtığı ajan, açanın altında “asistan robotu” olarak sayılır. Adım adım günlük hazırlanıyor: her koşunun kaydı canlı hareket listesine bağlanınca bu satırlar ona bağlanacak; o güne dek bağlantı verilmez.",
+                "A run's role is found from its description with fixed rules; the description itself is not printed. An agent opened by another agent is counted under the one that opened it, as its “assistant robot”. The step-by-step log is being prepared: once every run is wired into the live activity list these rows will link to it; until then no link is given.") +
+             " " + _iz(k, kim, ["01M080C5", "01M0YYWE"]) + "</p></div></details>")
+    if isci_ozet:
+        p.append('<details class="tik"><summary>' + m.s("İşçi oturumlarının asistan robotları", "Worker sessions' assistant robots") +
+                 '<span class="rozet">' + m.s("%d rol · %d koşu" % (i_rol, i_kosu), "%d roles · %d runs" % (i_rol, i_kosu)) + "</span></summary>"
+                 '<div class="ic"><div class="sistemler">' + _rol_satirlari(m, k, kim, isci_ozet, "işçi oturumunun", "the worker session's") +
+                 "</div></div></details>")
+    p.append("</section>")
+    return "".join(p)
+
+
+# ——— 2 · adlı robotlar ————————————————————————————————————————————————————————————————————————————————
+def robotlar(m, v, k, kim):
+    rb = v["robotlar"]
+    s = v["sayilar"]
+    p = ['<section class="bolum" id="robotlar"><h2 class="gozetim">' + m.s("Adlı robotlar", "Named robots") + "</h2>"
+         '<p class="duz">' + m.s(
+            "%d robot kurulu ya da kısmen kurulu, %d robot kurulmadı. “Çalışıyor”: son %d günde saatli kaydı ya da canlı listede açık akışı var. “Kurulu”: tanım ve çalıştırılabilir parçası var, son %d günde kaydı yok ya da kaydı okunmadı. “Kısmen”: bir parçası açık, gerekli kanalı bağlı değil."
+            % (s["robot"], s["robot_kurulmadi"], E.CALISIYOR_GUN, E.CALISIYOR_GUN),
+            "%d robots are installed or partly installed, %d is not installed. “Running”: it has a timed record in the last %d days or a switched-on flow in the live list. “Installed”: it has a definition and a runnable part, but no record in the last %d days or its record was not read. “Partly”: one part is on, a required channel is not connected."
+            % (s["robot"], s["robot_kurulmadi"], E.CALISIYOR_GUN, E.CALISIYOR_GUN)) + "</p>"
+         '<div class="sistemler">']
+    for r in rb:
+        tr, en, ne_tr, ne_en = E.ROBOT_METIN.get(r["id"], (r["id"], r["id"]) + E.ROBOT_METIN_YOK)
+        d_tr, d_en = E.DURUM[r["durum"]]
+        notlar = [(ne_tr, ne_en)]
+        if r.get("not"):
+            notlar.append((_bas(r["not"][0]) + ".", _bas(r["not"][1], False) + "."))
+        kos = ("%d %s" % (r["kosu"], r["birim"][0]), "%d %s" % (r["kosu"], r["birim"][1])) if r["kosu"] is not None else ("koşu sayısı kayıtta yok", "run count not in the record")
+        notlar.append(("Son kayıt: %s · %s" % (tarih(r["son"]), kos[0]), "Last record: %s · %s" % (tarih(r["son"], True), kos[1])))
+        notlar.append(("Ne ölçtü: %s · Ne öğrendi: %s · Sonraki adım: %s" % (r["olctu"][0], r["ogrendi"][0], r["sonraki"][0]),
+                       "What it measured: %s · What it learned: %s · Next step: %s" % (r["olctu"][1], r["ogrendi"][1], r["sonraki"][1])))
+        own = v["asistan"].get(r["id"])
+        if own:
+            n_rol, n_kosu = _toplam(own)
+            notlar.append(("Asistan robotları: %d rol, %d koşu (%s)" % (n_rol, n_kosu, " · ".join("%s %d" % (E.ROL[x["rol"]][0], x["kosu"]) for x in own)),
+                           "Assistant robots: %d roles, %d runs (%s)" % (n_rol, n_kosu, " · ".join("%s %d" % (E.ROL[x["rol"]][1], x["kosu"]) for x in own))))
+        if r["log"] and r["log"].endswith("/log"):
+            bag = _bag(m, r["log"], "Günlüğü: basıldığı ana kadarki bütün kayıt", "Its log: the whole record up to when it was printed")
+        elif r["log"]:
+            bag = _bag(m, r["log"], "Hareketleri canlı listede", "Its actions in the live list")
+        else:
+            bag = '<div class="not">' + m.s("Günlük: hazırlanıyor", "Log: in preparation") + "</div>"
+        iz = _iz(k, kim, r["iz"])
+        if not iz:                                         # uydurma iz yok: tanımda sözlükte bulunan kimlik yoksa bu yazılır
+            iz = '<div class="not">' + m.s("Kaynak izi: tanım dosyasında kayıtlı kimlik yok", "Source Trail: no recorded ID in its definition file") + "</div>"
+        p.append(_satir(m, tr, en, _cip(m, DURUM_SINIF[r["durum"]], d_tr, d_en), notlar, iz, bag))
+    o = v["oturum"]
+    rs = o["robot_sahibi"]
+    ad = lambda i: E.ROBOT_METIN.get(i, (None, None))[0] or "robotu kayıtta yok"
+    ad_en = lambda i: E.ROBOT_METIN.get(i, (None, None))[1] or "robot not in the record"
+    dokum_tr = " · ".join("%s %d" % (ad(i), n) for i, n in sorted(rs.items(), key=lambda x: (-x[1], x[0])))
+    dokum_en = " · ".join("%s %d" % (ad_en(i), n) for i, n in sorted(rs.items(), key=lambda x: (-x[1], x[0])))
+    p.append("</div>" + '<p class="aciklama">' + m.s(
+        "Robotların başsız koşu dökümü: %d oturum (%s). Koşu sayısı günlük sayfasıyla aynı tanımdan sayılır; döküm sayısı onu doğrulayan ikinci kaynaktır."
+        % (o["robot"], dokum_tr),
+        "The robots' headless run transcripts: %d sessions (%s). Run counts use the same definition as the log pages; the transcript count is a second source that checks them."
+        % (o["robot"], dokum_en)) + "</p></section>")
+    return "".join(p)
+
+
+# ——— 4 · sistemler ———————————————————————————————————————————————————————————————————————————————————
+def _sistem_adi(x, v):
+    sid = x["id"]
+    if sid.startswith("n8n:") or sid.startswith("canli:"):
+        a = E.AKIS_METIN.get(sid.split(":", 1)[1] if sid.startswith("n8n:") else sid)
+        return a if a else (sid, sid) + E.SISTEM_METIN_YOK
+    if sid.startswith("uretici:"):
+        u = E.URETICI.get(sid.split(":", 1)[1])
+        return (u[0], u[1], "Basar: %s." % u[2], "Prints: %s." % u[2]) if u else (sid, sid) + E.SISTEM_METIN_YOK
+    if sid in E.SISTEM_METIN:
+        t = E.SISTEM_METIN[sid]
+        if sid == "veritabani:goc" and x.get("ek"):
+            return (t[0], t[1], "%s %d göç · %d tablo." % (t[2], x["ek"]["goc"], x["ek"]["tablo"]),
+                    "%s %d migrations · %d tables." % (t[3], x["ek"]["goc"], x["ek"]["tablo"]))
+        return t
+    return (sid, sid) + E.SISTEM_METIN_YOK
+
+def sistemler(m, v, k, kim):
+    sis = v["sistemler"]
+    say = v["sayilar"]["sistem"]
+    gruplar = []
+    for g in ("n8n", "veritabani", "uretici", "zamanli", "skill"):
+        xs = [x for x in sis if x["grup"] == g]
+        gruplar.append((g, xs))
+    ozet_tr = " · ".join("%s %d" % (E.SISTEM_GRUP[g][0].lower(), sum(1 for x in xs if x["sayilir"])) for g, xs in gruplar)
+    ozet_en = " · ".join("%s %d" % (E.SISTEM_GRUP[g][1].lower(), sum(1 for x in xs if x["sayilir"])) for g, xs in gruplar)
+    liste = v.get("n8n_liste") or {}
+    p = ['<section class="bolum" id="sistemler"><h2 class="gozetim">' + m.s("Sistemler", "Systems") + "</h2>"
+         '<p class="duz">' + m.s("%d sistem: %s. Emekli ve eski sürümler listede durur, sayıya girmez." % (say, ozet_tr),
+                                "%d systems: %s. Retired and old versions stay in the list but are not counted." % (say, ozet_en)) + "</p>"]
+    if liste.get("an"):
+        p.append('<p class="aciklama">' + m.s(
+            "Akışların açık ya da kapalı olduğu, otomasyon sunucusunun %s tarihli kayıtlı listesinden okundu; canlı sunucuya bu ölçümde bağlanılmadı."
+            % tarih(liste["an"]),
+            "Whether a flow is on or off was read from the automation server's saved list of %s; the live server was not contacted in this measurement."
+            % tarih(liste["an"], True)) + "</p>")
+    for g, xs in gruplar:
+        if g == "skill":
+            kur = sum(1 for x in xs if x["durum"] == "kurulu")
+            onay = sum(1 for x in xs if x["durum"] == "onay")
+            p.append('<div class="rol"><h3>' + m.s(*E.SISTEM_GRUP[g]) + '</h3><p class="sayac">' + m.s(
+                "%d hizmet dosyası: kurulu %d, şef onayı bekleyen %d (kurulu ama sayıya henüz girmedi). Kurulu olanlar aşağıdaki hizmet bölümlerinde satır satır duruyor."
+                % (len(xs), kur, onay),
+                "%d service files: %d installed, %d awaiting the conductor's approval (installed but not counted yet). The installed ones are listed row by row in the service sections below."
+                % (len(xs), kur, onay)) + "</p></div>")
+            continue
+        n_say = sum(1 for x in xs if x["sayilir"])
+        parca_tr, parca_en = [], []
+        for d in ("acik", "yuklu", "kurulu"):
+            n = sum(1 for x in xs if x["durum"] == d)
+            if n:
+                parca_tr.append("%d %s" % (n, E.SISTEM_DURUM[d][0].split(",")[0]))
+                parca_en.append("%d %s" % (n, E.SISTEM_DURUM[d][1].split(",")[0].replace("scheduled and loaded", "loaded")))
+        rozet = ("%d · %s" % (n_say, " · ".join(parca_tr)), "%d · %s" % (n_say, " · ".join(parca_en)))
+        satirlar = []
+        for x in xs:
+            a_tr, a_en, n_tr, n_en = _sistem_adi(x, v)
+            d_tr, d_en = E.SISTEM_DURUM[x["durum"]]
+            satirlar.append(_satir(m, a_tr, a_en, _cip(m, SISTEM_SINIF[x["durum"]], d_tr, d_en), [(n_tr, n_en)], _iz(k, kim, x.get("iz"))))
+        if g == "n8n":
+            son = (_bag(m, "/robots/hareket", "Son çalışmaları canlı hareket listesinde", "Their latest runs are in the live activity list") +
+                   '<p class="aciklama">' + m.s("Ne ölçtüğü, ne öğrendiği ve sonraki adımı: akış kendi başına rapor yazmaz; çalışmasının sonucu canlı hareket listesinde. Kaynak izi, akış dosyasında kayıtlı kimlik varsa satırında.",
+                                               "What it measured, learned and does next: a flow writes no report of its own; the result of each run is in the live activity list. The Source Trail is on its row when the flow file records an ID.") + "</p>")
+        else:
+            son = '<p class="aciklama">' + m.s("Son çalışma, ne ölçtüğü, ne öğrendiği ve sonraki adımı: bu sistemler kendi başına rapor yazmaz, kayıtta yok. Kaynak izi, dosyasında kayıtlı kimlik varsa satırında.",
+                                              "Last run, what it measured, learned and does next: these systems write no report of their own; not in the record. The Source Trail is on its row when its file records an ID.") + "</p>"
+        p.append('<details class="tik"><summary>' + m.s(*E.SISTEM_GRUP[g]) + '<span class="rozet">' + m.s(*rozet) + "</span></summary>"
+                 '<div class="ic"><div class="sistemler">' + "".join(satirlar) + "</div>" + son + "</div></details>")
+    p.append("</section>")
+    return "".join(p)
+
+
+# ——— 5 · araçlar ve sahipleri ——————————————————————————————————————————————————————————————————————————
+def araclar(m, v, k, kim):
+    ar = v["araclar"]
+    tablo = {a[0]: a for a in E.ARAC}
+    sahipler = []
+    for x in ar:
+        s = tablo[x["id"]][2]
+        if s not in sahipler:
+            sahipler.append(s)
+    sayi = {d: sum(1 for x in ar if x["durum"] == d) for d in E.ARAC_DURUM}
+    p = ['<section class="bolum" id="araclar"><h2 class="gozetim">' + m.s("Araçlar ve sahipleri", "Tools and their owners") + "</h2>"
+         '<p class="duz">' + m.s(
+            "Kadronun kullandığı %d araç, %d sahip. %d aracın kullanıldığı kayıtta görülüyor, %d araç denendi ve çalışmadı, %d araç yalnız kodda ya da yapılandırmada. Her aracın kanıtı dosyası ve satırıyla ölçüldü; dosya yolları iç bilgi olduğu için basılmaz."
+            % (len(ar), len(sahipler), sayi["kullanildi"], sayi["denendi"], sayi["kod"]),
+            "The crew uses %d tools from %d owners. %d tools are seen in use in the records, %d were tried and did not work, %d exist only in code or configuration. Each tool's evidence was measured with its file and line; file paths are internal, so they are not printed."
+            % (len(ar), len(sahipler), sayi["kullanildi"], sayi["denendi"], sayi["kod"])) + "</p>"]
+    satirlar = []
+    for s in sahipler:
+        for x in ar:
+            aid, ad, sahip, tr, en, _, _ = tablo[x["id"]]
+            if sahip != s:
+                continue
+            d_tr, d_en = E.ARAC_DURUM[x["durum"]]
+            satirlar.append(_satir(m, "%s · %s" % (ad, sahip), "%s · %s" % (ad, sahip), _cip(m, ARAC_SINIF[x["durum"]], d_tr, d_en),
+                                   [(tr[:1].upper() + tr[1:] + ".", en[:1].upper() + en[1:] + ".")]))
+    p.append('<details class="tik"><summary>' + m.s("Araç araç", "Tool by tool") + '<span class="rozet">' +
+             m.s("%d araç · %d sahip" % (len(ar), len(sahipler)), "%d tools · %d owners" % (len(ar), len(sahipler))) + "</span></summary>"
+             '<div class="ic"><div class="sistemler">' + "".join(satirlar) + "</div></div></details></section>")
+    return "".join(p)
+
+
+# ——— 6 · kaynak alanları ——————————————————————————————————————————————————————————————————————————————
+def kaynaklar(m, v, k, kim, bitmis=None):
+    """bitmis: okuması bitmiş alanların kimlikleri (kur_ortak.KAYITLI_KART); verilirse cümle ikiye ayırır."""
+    ka = v["kaynak_alanlari"]
+    sira = ["strategic-marketing", "ai-automation", "business-mastery", "profit-systems"]
+    ka = sorted(ka, key=lambda x: sira.index(x["id"]) if x["id"] in sira else 99)
+    ek_tr = ek_en = ""
+    if bitmis is not None:
+        b = [E.KAYNAK_ALAN[x["id"]] for x in ka if x["id"] in bitmis]
+        s_ = [E.KAYNAK_ALAN[x["id"]] for x in ka if x["id"] not in bitmis]
+        if b:
+            ek_tr += " %s okuması bitti." % " ve ".join(b)
+            ek_en += " Reading of %s is finished." % " and ".join(b)
+        if s_:
+            ek_tr += " %s okuması sürüyor." % " ve ".join(s_)
+            ek_en += " Reading of %s is still going on." % " and ".join(s_)
+    return ('<section class="bolum" id="kaynaklar"><h2 class="gozetim">' + m.s("Kaynak alanları: robotların okuduğu müfredat", "Source fields: the curriculum the robots read") + "</h2>"
+            '<div class="sifir">' + "".join('<div><b>%d</b><span>%s</span></div>' % (x["kayit"], _e(E.KAYNAK_ALAN[x["id"]])) for x in ka) + "</div>"
+            '<p class="aciklama">' + m.s(
+                "Toplam %d kaynak kaydı; her biri kaynak izli bir kart.%s Sayfadaki küçük kodlar bu kayıtlara gider; dağılımı sayfanın başında yazılı." % (v["sayilar"]["kaynak_kayit"], ek_tr),
+                "%d source records in total; each one is a card with a Source Trail.%s The small codes on this page lead to these records; their breakdown is at the top of the page." % (v["sayilar"]["kaynak_kayit"], ek_en)) +
+            "</p></section>")
+
+
+# ——— kapı: yeni bölümlerde yasak sözcük ve biçim 0 ——————————————————————————————————————————————————————————
+def kadro_kapisi(parca_html, m_tr, m_en):
+    """Yeni bölümlerin görünür metni + TR/EN sözlük değerleri: "ders", "kampüs", para sözcükleri, e-posta, mutlak yol, adres 0."""
+    metin = re.sub(r"<[^>]+>", " ", parca_html) + " " + " ".join(m_tr) + " " + " ".join(m_en)
+    y = YASAK_YENI.search(E.katla(metin))
+    if y:
+        raise KadroDurdu("kadro: yeni bölümde yasak sözcük: %r. BASILMADI" % y.group(0))
+    y = E._YASAK.search(metin)
+    if y:
+        raise KadroDurdu("kadro: yeni bölümde yasak biçim: %r. BASILMADI" % y.group(0)[:30])
+    return True
+
+
+class _M:
+    def __init__(self): self.tr = {}; self.en = {}; self.n = 0
+    def s(self, tr, en):
+        self.n += 1; kk = "k%d" % self.n; self.tr[kk] = tr; self.en[kk] = en
+        return '<span data-i18n="%s">%s</span>' % (kk, tr)
+
+def sina_html(v):
+    """envanter.py --sina için: sahte veriden bütün kadro bölümlerini basar (çip sözlüğü sınırsız)."""
+    m = _M()
+    k = lambda *ids: '<span class="kaynak">' + "".join('<code class="k">%s</code>' % i for i in ids) + "</span>"
+    kim = set(E.bilinen_izler()) | {"XJUqWH34", "a0GjG6td", "SJ9l98kf", "01M080C5", "01M0YYWE", "lX9YlG3M"}
+    h = kadro(m, v, k, kim) + robotlar(m, v, k, kim) + sistemler(m, v, k, kim) + araclar(m, v, k, kim) + kaynaklar(m, v, k, kim)
+    kadro_kapisi(h, m.tr.values(), m.en.values())
+    return h + json.dumps(m.tr, ensure_ascii=False) + json.dumps(m.en, ensure_ascii=False)
