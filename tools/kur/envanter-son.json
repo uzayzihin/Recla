@@ -1,25 +1,26 @@
 {
  "surum": 1,
- "an": "2026-09-25T23:33:11",
+ "an": "2026-09-25T23:40:16",
  "sayilar": {
   "insan": 1,
   "adli_robot": 21,
+  "tepe_robot": 2,
   "numarali_robot": 1,
   "numarali_acik_yer": 1,
-  "robot": 22,
+  "robot": 24,
   "robot_kurulmadi": 1,
   "robot_calisiyor": 16,
   "asistan_rol": 14,
-  "asistan_kosu": 1507,
+  "asistan_kosu": 1509,
   "reader_rol": 14,
-  "reader_kosu": 1456,
+  "reader_kosu": 1457,
   "is_akisi": 125,
   "is_akisi_sef": 122,
-  "oturum": 372,
+  "oturum": 373,
   "sef_oturumu": 3,
   "isci_oturumu": 35,
-  "robot_oturumu": 334,
-  "robot_kayit": 577,
+  "robot_oturumu": 335,
+  "robot_kayit": 578,
   "sistem": 60,
   "arac": 31,
   "arac_sahip": 23,
@@ -71,6 +72,32 @@
    "tanim": null
   }
  ],
+ "sayilan_robot": [
+  "reader-claude",
+  "kurulum",
+  "musteri-bulma",
+  "organizasyon",
+  "satis",
+  "site",
+  "github",
+  "yayin-bekcisi",
+  "supabase",
+  "n8n",
+  "calcom",
+  "giris",
+  "kasa",
+  "hareket-toplayici",
+  "teslim-bekcisi",
+  "eposta-botu",
+  "sesli-asistan",
+  "instagram",
+  "uygulama-asistani",
+  "kaynak-izi",
+  "okuma-bekcisi",
+  "the-reader",
+  "one-key",
+  "robot-6"
+ ],
  "numarali": [
   {
    "id": "robot-6",
@@ -96,7 +123,7 @@
   },
   "hafta": {
    "gun": 7,
-   "bas": "2026-09-18T23:33:11",
+   "bas": "2026-09-18T23:40:16",
    "mesaj": 429,
    "oturum": 36,
    "etkin_gun": 6,
@@ -109,7 +136,7 @@
  "reader_robot": {
   "sef_oturumu": 3,
   "ilk": "2026-08-20T21:40:32",
-  "son": "2026-09-25T23:32:54",
+  "son": "2026-09-25T23:39:53",
   "is_akisi": 122
  },
  "robotlar": [
@@ -135,7 +162,7 @@
     "şef oturumu",
     "conductor sessions"
    ],
-   "son": "2026-09-25T23:32:54",
+   "son": "2026-09-25T23:39:53",
    "olctu": [
     "son 24 saatte 139 asistan robot koşusu başlattı",
     "started 139 assistant robot runs in the last 24 hours"
@@ -548,12 +575,12 @@
     "a0GjG6td"
    ],
    "durum": "calisiyor",
-   "kosu": 102,
+   "kosu": 103,
    "birim": [
     "toplama",
     "collections"
    ],
-   "son": "2026-09-25T23:21:40",
+   "son": "2026-09-25T23:36:50",
    "olctu": [
     "843 hareket satırı topladı",
     "collected 843 activity rows"
@@ -830,6 +857,15 @@
       "suruyor": 0,
       "ilk": "2026-09-22T14:45:01",
       "son": "2026-09-22T14:47:38"
+     },
+     {
+      "rol": "curutucu",
+      "kosu": 1,
+      "bitti": 0,
+      "durduruldu": 0,
+      "suruyor": 1,
+      "ilk": "2026-09-25T23:38:09",
+      "son": "2026-09-25T23:38:09"
      }
     ]
    },
@@ -866,9 +902,9 @@
    {
     "rol": "yapici",
     "kosu": 109,
-    "bitti": 81,
+    "bitti": 82,
     "durduruldu": 27,
-    "suruyor": 1,
+    "suruyor": 0,
     "ilk": "2026-09-21T03:17:12",
     "son": "2026-09-25T23:25:13",
     "alt": []
@@ -876,9 +912,9 @@
    {
     "rol": "olcucu",
     "kosu": 95,
-    "bitti": 83,
+    "bitti": 84,
     "durduruldu": 11,
-    "suruyor": 1,
+    "suruyor": 0,
     "ilk": "2026-08-31T13:06:34",
     "son": "2026-09-25T23:26:38",
     "alt": [
@@ -954,9 +990,9 @@
    {
     "rol": "diger",
     "kosu": 13,
-    "bitti": 9,
+    "bitti": 11,
     "durduruldu": 0,
-    "suruyor": 4,
+    "suruyor": 2,
     "ilk": "2026-09-23T07:47:49",
     "son": "2026-09-25T23:28:15",
     "alt": [
@@ -1071,12 +1107,12 @@
   "isci": [
    {
     "rol": "kaynak_okuyucu",
-    "kosu": 11,
+    "kosu": 12,
     "bitti": 11,
     "durduruldu": 0,
-    "suruyor": 0,
+    "suruyor": 1,
     "ilk": "2026-09-22T07:21:33",
-    "son": "2026-09-25T23:14:47",
+    "son": "2026-09-25T23:37:01",
     "alt": []
    },
    {
@@ -1122,9 +1158,9 @@
    {
     "rol": "curutucu",
     "kosu": 4,
-    "bitti": 1,
+    "bitti": 3,
     "durduruldu": 0,
-    "suruyor": 3,
+    "suruyor": 1,
     "ilk": "2026-09-22T22:35:08",
     "son": "2026-09-25T23:29:03",
     "alt": []
@@ -1144,14 +1180,14 @@
  "oturum": {
   "sef": 3,
   "isci": 35,
-  "robot": 334,
+  "robot": 335,
   "robot_sahibi": {
    "bilinmiyor": 14,
    "satis": 45,
    "site": 133,
    "kurulum": 2,
    "musteri-bulma": 3,
-   "organizasyon": 137
+   "organizasyon": 138
   }
  },
  "n8n_liste": {

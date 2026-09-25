@@ -61,11 +61,14 @@ function denetle(s, v) {
   // 3 · kadro: toplam cümlesi, The Reader, Reader Robot
   const [rr, rk] = toplam(v.asistan.reader || []);
   const [ir, ik] = toplam(v.asistan.isci || []);
-  var_(`${S.robot} robot (${S.adli_robot} adlı, ${S.numarali_robot} numaralı) · ${S.asistan_rol} asistan robot rolünde ${S.asistan_kosu} koşu (Reader'ın ${rk}, işçi oturumlarının ${ik}, başsız robot koşularının ${S.asistan_kosu - rk - ik}) · ${S.sistem} sistem · ${S.arac_sahip} sahibin ${S.arac} aracı.`, 'kadro cümlesi');
+  var_(`${S.robot} robot (tepede ${S.tepe_robot} · adlı ${S.adli_robot} · numaralı ${S.numarali_robot}; hem tepede hem adlı robotlarda duran robot bir kez sayılır) · ${S.asistan_rol} asistan robot rolünde ${S.asistan_kosu} koşu (Reader'ın ${rk}, işçi oturumlarının ${ik}, başsız robot koşularının ${S.asistan_kosu - rk - ik}) · ${S.sistem} sistem · ${S.arac_sahip} sahibin ${S.arac} aracı.`, 'kadro cümlesi');
   // 3a · katman 0'da yalnız The Reader (insan 1) · numaralı robotlar robot sayısına girer, açıklanmamış yer girmez
   var_(`İnsan: ${S.insan}, yalnız The Reader.`, 'katman 0 sayısı');
   if (S.insan !== 1 || (v.insanlar || []).map((x) => x.id).join() !== 'the-reader') sorun.push(`katman 0: ${JSON.stringify((v.insanlar || []).map((x) => x.id))}`);
-  if (S.robot !== S.adli_robot + (v.numarali || []).length) sorun.push(`robot ${S.robot} ≠ adlı ${S.adli_robot} + numaralı ${(v.numarali || []).length}`);
+  // robot = sayılan liste (adlı + tepede olup adlılarda olmayan + numaralı); aynı kimlik iki kez sayılmaz (Reader Robot = reader-claude)
+  const sl = v.sayilan_robot || [];
+  if (new Set(sl).size !== sl.length) sorun.push(`sayım: aynı robot iki kez: ${sl.filter((x, i) => sl.indexOf(x) !== i).join(', ')}`);
+  if (S.robot !== sl.length || S.robot !== S.adli_robot + S.tepe_robot + (v.numarali || []).length) sorun.push(`robot ${S.robot} ≠ sayılan ${sl.length} / adlı ${S.adli_robot} + tepe ${S.tepe_robot} + numaralı ${(v.numarali || []).length}`);
   for (const x of v.numarali || []) if (x.katki) var_(`İlk katkısı (${tarih(x.katki)} kaydı):`, `numaralı ${x.id}`);
   const acik = (d.match(/1–5\. Robot · zamanla açıklanacak\. Robot sayısına girmez\./g) || []).length;
   if (acik !== (v.numarali_acik_yer || []).length) sorun.push(`açıklanmamış yer satırı ${acik}, envanterde ${(v.numarali_acik_yer || []).length}`);
@@ -120,9 +123,9 @@ function denetle(s, v) {
   const tepe4 = govde.indexOf('data-tepe="4"');
   const once = duz(govde.slice(0, tepe4 < 0 ? govde.length : tepe4));
   const adlar = [...(bolum(s, 'robotlar') || '').matchAll(/<div class="sistem"><div class="ad"><span data-i18n="k\d+">([^<]+)<\/span>/g)].map((x) => x[1])
-    .filter((x) => !x.startsWith('Reader Claude')).concat(['6. Robot', '1–5. Robot']);
+    .filter((x) => !x.startsWith('Reader Claude')).concat(['6. Robot', '1–5. Robot', 'Strategic Marketing', 'AI Automation', 'Business Mastery', 'Profit Systems']);
   const sizan = adlar.filter((x) => once.includes(x));
-  if (sizan.length) sorun.push(`sıra: tepeden önce başka robot adı: ${sizan.join(', ')}`);
+  if (sizan.length) sorun.push(`sıra: tepeden önce başka robot ya da kaynak alanı adı: ${sizan.join(', ')}`);
   const ilk = TEPE_AD.map((x) => once.indexOf(x));
   if (ilk.some((x, i) => x < 0 || (i && x < ilk[i - 1]))) sorun.push(`sıra: ilk anılış ${TEPE_AD.join(' · ')} sırasında değil (${ilk.join(',')})`);
   const r6 = g.indexOf('6. Robot');
@@ -157,7 +160,10 @@ test('yeşil: envanter kapısının sınırları (sayı, kimlik, zaman; açıkla
   // robot = tanım dosyası olan adlı işçi: her satırın tanım dosyası:satır alanı var
   for (const r of ENV.robotlar) assert.match(r.tanim, /:\d+$/, r.id);
   assert.equal(ENV.sayilar.adli_robot + ENV.sayilar.robot_kurulmadi, ENV.robotlar.length);
-  assert.equal(ENV.sayilar.robot, ENV.sayilar.adli_robot + ENV.numarali.length);
+  assert.equal(ENV.sayilar.robot, ENV.sayilar.adli_robot + ENV.sayilar.tepe_robot + ENV.numarali.length);
+  assert.equal(ENV.sayilar.robot, ENV.sayilan_robot.length);
+  assert.equal(new Set(ENV.sayilan_robot).size, ENV.sayilan_robot.length);
+  assert.equal(ENV.sayilan_robot.filter((x) => x === 'reader-claude').length, 1);
   assert.deepEqual(ENV.insanlar.map((x) => x.id), ['the-reader']);
   assert.deepEqual(ENV.katman.slice(0, 5), ['the-reader', 'run-keyboard', 'reader-robot', 'one-key', 'reader-asistan']);
 });
@@ -200,7 +206,7 @@ test('kırmızı: bir robot The Reader\'ın önüne geçerse durur', () => {
   const i = SAYFA.indexOf('<div class="rol" data-tepe="1">');
   const s = SAYFA.slice(0, i) + '<div class="rol"><h3><span data-i18n="k1">Site robotu</span></h3></div>' + SAYFA.slice(i);
   const sorun = denetle(s, ENV);
-  assert.ok(sorun.some((x) => x.startsWith('sıra: tepeden önce başka robot adı: Site robotu')), sorun.join('\n'));
+  assert.ok(sorun.some((x) => x.startsWith('sıra: tepeden önce başka robot ya da kaynak alanı adı: Site robotu')), sorun.join('\n'));
 });
 
 test('kırmızı: tepe kartlarının arasına bir satır girerse durur', () => {
@@ -225,4 +231,19 @@ test('kırmızı: 6. Robot araçlardan önce ya da katman 0\'da durursa durur', 
 test('kırmızı: "Her şey GEO Robotu\'na hizmet ediyor" sayfaya yazılırsa durur', () => {
   const s = SAYFA.replace('<section class="bolum" id="numarali">', '<section class="bolum" id="numarali"><p>Her şey GEO Robotu’na hizmet ediyor.</p>');
   assert.ok(denetle(s, ENV).includes('sıra: GEO amaç cümlesi sayfada'));
+});
+
+test('kırmızı: hero\'da kaynak alanı adı tepeden önce görünürse durur', () => {
+  const s = SAYFA.replace('<section class="hero">', '<section class="hero"><p>Strategic Marketing 191 · AI Automation 320</p>');
+  const sorun = denetle(s, ENV);
+  assert.ok(sorun.some((x) => x.startsWith('sıra: tepeden önce başka robot ya da kaynak alanı adı: Strategic Marketing, AI Automation')), sorun.join('\n'));
+});
+
+test('kırmızı: aynı robot iki kez sayılırsa (Reader Robot hem tepede hem adlı robotlarda) durur', () => {
+  const v = JSON.parse(JSON.stringify(ENV));
+  v.sayilan_robot.push('reader-claude');
+  v.sayilar.robot += 1;
+  v.sayilar.tepe_robot += 1;
+  const sorun = denetle(SAYFA, v);
+  assert.ok(sorun.some((x) => x.startsWith('sayım: aynı robot iki kez: reader-claude')), sorun.join('\n'));
 });

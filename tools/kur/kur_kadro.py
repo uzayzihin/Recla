@@ -189,10 +189,10 @@ def kadro(m, v, k, kim):
     b_kosu = s["asistan_kosu"] - r_kosu - i_kosu            # başsız robot koşularının açtığı asistan robotlar (robotun kendisi ya da kayıtta yok)
     p = ['<section class="bolum" id="kadro"><h2 class="gozetim">' + m.s("Kadro: kim çalışıyor, kaç kez çalıştı", "The crew: who works and how often") + "</h2>"
          '<p class="duz">' + m.s(
-            "%d robot (%d adlı, %d numaralı) · %d asistan robot rolünde %d koşu (Reader'ın %d, işçi oturumlarının %d, başsız robot koşularının %d) · %d sistem · %d sahibin %d aracı. Kadro tepeden aşağı dizili; en üstteki dört kartın sırası değişmez. Robot sayısı ile koşu sayısı ayrı tutulur: robot, tanımı kayıtlı adlı ya da numaralı işçidir; koşu, onun bir çalışmasıdır."
-            % (s["robot"], s["adli_robot"], s["numarali_robot"], s["asistan_rol"], s["asistan_kosu"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac_sahip"], s["arac"]),
-            "%d robots (%d named, %d numbered) · %d runs in %d assistant robot roles (Reader's %d, the worker sessions' %d, the headless robot runs' %d) · %d systems · %d tools from %d owners. The crew is listed from the top down; the order of the top four cards never changes. Robots and runs are counted apart: a robot is a named or numbered worker with a recorded definition; a run is one of its jobs."
-            % (s["robot"], s["adli_robot"], s["numarali_robot"], s["asistan_kosu"], s["asistan_rol"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac"], s["arac_sahip"])) + "</p>" + _iz(k, kim, ["XJUqWH34", "a0GjG6td"]) +
+            "%d robot (tepede %d · adlı %d · numaralı %d; hem tepede hem adlı robotlarda duran robot bir kez sayılır) · %d asistan robot rolünde %d koşu (Reader'ın %d, işçi oturumlarının %d, başsız robot koşularının %d) · %d sistem · %d sahibin %d aracı. Kadro tepeden aşağı dizili; en üstteki dört kartın sırası değişmez. Robot sayısı ile koşu sayısı ayrı tutulur: robot, tanımı kayıtlı işçidir; koşu, onun bir çalışmasıdır."
+            % (s["robot"], s["tepe_robot"], s["adli_robot"], s["numarali_robot"], s["asistan_rol"], s["asistan_kosu"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac_sahip"], s["arac"]),
+            "%d robots (%d at the top · %d named · %d numbered; a robot that stands both at the top and among the named robots is counted once) · %d runs in %d assistant robot roles (Reader's %d, the worker sessions' %d, the headless robot runs' %d) · %d systems · %d tools from %d owners. The crew is listed from the top down; the order of the top four cards never changes. Robots and runs are counted apart: a robot is a worker with a recorded definition; a run is one of its jobs."
+            % (s["robot"], s["tepe_robot"], s["adli_robot"], s["numarali_robot"], s["asistan_kosu"], s["asistan_rol"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac"], s["arac_sahip"])) + "</p>" + _iz(k, kim, ["XJUqWH34", "a0GjG6td"]) +
          '<p class="aciklama">' + m.s(
             "Ölçüm: %s. Robotların tanım dosyaları, kayıt klasörleri, oturum dökümleri ve ajan kayıtları diskten sayıldı; ajanın açıklaması, görev metni, kişi ve müşteri adı buraya basılmaz, yalnız rolü ve sayısı. Kurulmamış olan 0 diye değil “kurulmadı” diye yazar."
             % uzun(v["an"]),
@@ -457,6 +457,25 @@ def _tepe_araliklari(h):
                 break
     return aralik
 
+def _kaynak_adlari():
+    return list(E.KAYNAK_ALAN.values())
+
+def sayfa_sira_kapisi(doc):
+    """SAYFA düzeyi (hero dahil): görünür gövdede hero'nun başından tepe 4'ün başına kadar hiçbir robot adı ve kaynak alanı adı yok;
+    ilk anılan tepe adı The Reader. Site geneli başlık satırı (<header>) kapsam dışı: hero'dan başlanır (şef 25 Eyl 23:4x: ayrı fiş)."""
+    g = re.sub(r"<script[\s>][\s\S]*?</script>|<style[\s>][\s\S]*?</style>", "", doc)
+    bas, son = g.find('<section class="hero"'), g.find('data-tepe="4"')
+    if bas < 0 or son < 0 or son < bas:
+        raise KadroDurdu("sıra: hero ya da tepe 4 bulunamadı. BASILMADI")
+    on = re.sub(r"<[^>]+>", " ", g[bas:son])
+    sizan = [a for a in _robot_adlari() + _kaynak_adlari() if a in on]
+    if sizan:
+        raise KadroDurdu("sıra: tepeden önce robot ya da kaynak alanı adı: %r. BASILMADI" % sizan)
+    ilk = [(on.find(a), a) for a in ("The Reader", "The Run Keyboard", "Reader Robot", "One Key") if a in on]
+    if not ilk or sorted(ilk)[0][1] != "The Reader":
+        raise KadroDurdu("sıra: sayfada ilk anılan tepe adı The Reader olmalı: %r. BASILMADI" % [a for _, a in sorted(ilk)])
+    return True
+
 def _robot_adlari():
     return [t[0] for rid, t in E.ROBOT_METIN.items() if rid != "reader-claude"] + \
            [t[0] for t in E.NUMARALI_METIN.values()] + [t[0].split(" · ")[0] for t in E.ACIKLANMAMIS_METIN.values()]
@@ -493,8 +512,9 @@ def hiyerarsi_kapisi(h):
 
 
 # ——— 6 · kaynak alanları ——————————————————————————————————————————————————————————————————————————————
-def kaynaklar(m, v, k, kim, bitmis=None):
-    """bitmis: okuması bitmiş alanların kimlikleri (kur_ortak.KAYITLI_KART); verilirse cümle ikiye ayırır."""
+def kaynaklar(m, v, k, kim, bitmis=None, iz=None):
+    """bitmis: okuması bitmiş alanların kimlikleri (kur_ortak.KAYITLI_KART); verilirse cümle ikiye ayırır. iz: (TR, EN) sayfanın
+    kaynak izi sayı cümlesi (kur_r'de yer tutucu); hero'dan buraya alındı: alan adları tepeden önce görünmez (şef 25 Eyl 23:4x)."""
     ka = v["kaynak_alanlari"]
     sira = ["strategic-marketing", "ai-automation", "business-mastery", "profit-systems"]
     ka = sorted(ka, key=lambda x: sira.index(x["id"]) if x["id"] in sira else 99)
@@ -511,8 +531,8 @@ def kaynaklar(m, v, k, kim, bitmis=None):
     return ('<section class="bolum" id="kaynaklar"><h2 class="gozetim">' + m.s("Kaynak alanları: robotların okuduğu müfredat", "Source fields: the curriculum the robots read") + "</h2>"
             '<div class="sifir">' + "".join('<div><b>%d</b><span>%s</span></div>' % (x["kayit"], _e(E.KAYNAK_ALAN[x["id"]])) for x in ka) + "</div>"
             '<p class="aciklama">' + m.s(
-                "Toplam %d kaynak kaydı; her biri kaynak izli bir kart.%s Sayfadaki küçük kodlar bu kayıtlara gider; dağılımı sayfanın başında yazılı." % (v["sayilar"]["kaynak_kayit"], ek_tr),
-                "%d source records in total; each one is a card with a Source Trail.%s The small codes on this page lead to these records; their breakdown is at the top of the page." % (v["sayilar"]["kaynak_kayit"], ek_en)) +
+                "Toplam %d kaynak kaydı; her biri kaynak izli bir kart.%s Sayfadaki küçük kodlar bu kayıtlara gider.%s" % (v["sayilar"]["kaynak_kayit"], ek_tr, (" " + iz[0]) if iz else ""),
+                "%d source records in total; each one is a card with a Source Trail.%s The small codes on this page lead to these records.%s" % (v["sayilar"]["kaynak_kayit"], ek_en, (" " + iz[1]) if iz else "")) +
             "</p></section>")
 
 

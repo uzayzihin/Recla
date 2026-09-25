@@ -1057,6 +1057,10 @@ def kaynak_alanlari(kok=KOK):
 KATMAN = ["the-reader", "run-keyboard", "reader-robot", "one-key", "reader-asistan",
           "adli-robot", "isci-asistan", "sistem", "arac", "numarali", "kaynak"]
 TEPE = KATMAN[:5]
+# Tepede robot olanlar ve sayıldıkları kimlik (şef 25 Eyl 23:4x, kullanıcının sözüyle: tepe kartları sayıya girer). The Reader + The Run
+# Keyboard TEK robot ("ikisinin birlesimi 1 adet robot"; tanımı run-keyboard satırı); Reader Robot adlı robotlarda `reader-claude`
+# olarak zaten sayılır, İKİ KEZ sayılmaz; One Key Robotu tanım satırı kayıttaysa sayılır. Reader'ın asistanları rol/koşu, robot değil.
+TEPE_ROBOT = {"run-keyboard": "the-reader", "reader-robot": "reader-claude", "one-key": "one-key"}
 # İnsan olan yalnız The Reader (6. Robot ve 1-5. Robot, kullanıcı 25 Eyl 23:0x: "bunlar insan degil").
 INSAN_METIN = {
   "the-reader": ("The Reader · The Run Keyboard", "The Reader · The Run Keyboard",
@@ -1135,6 +1139,18 @@ def sira_kapisi(veri):
     cakisan = set(ins) & {x.get("id") for x in veri.get("numarali", [])}
     if cakisan:
         raise EnvanterDurdu("sıra: numaralı robot katman 0'da: %r. YAZILMADI" % sorted(cakisan))
+    robot_sayimi_kapisi(veri)
+    return True
+
+def robot_sayimi_kapisi(veri):
+    """Robot sayısı = sayilan_robot'un boyu; listede aynı kimlik iki kez (ör. Reader Robot hem tepede hem adlı robotlarda) DURUR."""
+    sl = veri.get("sayilan_robot") or []
+    cift = sorted({x for x in sl if sl.count(x) > 1})
+    if cift:
+        raise EnvanterDurdu("sayım: aynı robot iki kez sayıldı: %r. YAZILMADI" % cift)
+    s = veri.get("sayilar", {})
+    if s.get("robot") != len(sl) or s.get("robot") != s.get("adli_robot", 0) + s.get("tepe_robot", 0) + s.get("numarali_robot", 0):
+        raise EnvanterDurdu("sayım: robot %r ≠ sayılan liste %d / adlı + tepe + numaralı. YAZILMADI" % (s.get("robot"), len(sl)))
     return True
 
 
@@ -1173,15 +1189,20 @@ def olc(kok=KOK, dokum=DOKUM, an=None, gunluk=True, birlesmeler=None):
             isaret[uid] = min(isaret.get(uid, t), t)
     ins = insanlar(kok)
     nu = numarali(kok, isaret)
+    tp = tepe(kok)
+    adli = [r["id"] for r in rb if r["durum"] != "kurulmadi"]
+    tanimli = {x["id"] for x in tp if x.get("tanim")} | {"reader-robot"}      # Reader Robot'un tanımı adlı satırında (00-SEF.md)
+    tepe_ek = [TEPE_ROBOT[t] for t in TEPE if t in TEPE_ROBOT and t in tanimli and TEPE_ROBOT[t] not in adli]
+    sayilan = adli + tepe_ek + [x["id"] for x in nu]
     wf = {p.parts[-1] + "@" + p.parts[-4] for p in dokum.glob("*/*/subagents/workflows/wf_*") if p.is_dir()}
     wf_sef = {w for w in wf if tur.get(w.split("@")[1], ("", None))[0] == "sef"}
     sef = [o for o in ot if o["tur"] == "sef"]
     say = {
         "insan": len(ins),
-        # robot = adlı robot (kurulu/kısmen/çalışıyor) + bilinen numaralı robot; açıklanmamış yer (1-5) girmez. Tepe kartları (The Reader ·
-        # The Run Keyboard tek robot; One Key Robotu) bu sayıya ayrıca eklenmez: tanımı bekleniyor (PR #73 açık soru).
-        "adli_robot": sum(1 for r in rb if r["durum"] != "kurulmadi"), "numarali_robot": len(nu), "numarali_acik_yer": len(ACIKLANMAMIS),
-        "robot": sum(1 for r in rb if r["durum"] != "kurulmadi") + len(nu), "robot_kurulmadi": sum(1 for r in rb if r["durum"] == "kurulmadi"),
+        # robot = sayilan_robot listesinin boyu: adlı robot (kurulu/kısmen/çalışıyor) + tepe robotu (adlılarda olmayan) + bilinen numaralı
+        # robot; açıklanmamış yer (1-5) girmez. Aynı kimlik iki kez sayılırsa kapı DURUR (robot_sayimi_kapisi).
+        "adli_robot": len(adli), "tepe_robot": len(tepe_ek), "numarali_robot": len(nu), "numarali_acik_yer": len(ACIKLANMAMIS),
+        "robot": len(sayilan), "robot_kurulmadi": sum(1 for r in rb if r["durum"] == "kurulmadi"),
         "robot_calisiyor": sum(1 for r in rb if r["durum"] == "calisiyor"),
         "asistan_rol": len({a["rol"] for a in aj}), "asistan_kosu": len(aj),
         "reader_rol": len({a["rol"] for a in aj if a["sahip"] == "reader"}), "reader_kosu": sum(1 for a in aj if a["sahip"] == "reader"),
@@ -1197,7 +1218,8 @@ def olc(kok=KOK, dokum=DOKUM, an=None, gunluk=True, birlesmeler=None):
         "sayilar": say,
         "katman": list(KATMAN),
         "insanlar": ins,
-        "tepe": tepe(kok),
+        "tepe": tp,
+        "sayilan_robot": sayilan,
         "numarali": nu,
         "numarali_acik_yer": [dict(x) for x in ACIKLANMAMIS],
         "reader": reader(ot, an),
@@ -1391,7 +1413,8 @@ def sina():
         # K9 · katman 0'da yalnız The Reader (insan 1); 6. Robot numaralı robot, robot sayısına girer; 1-5 girmez; kullanıcı adı JSON'da 0
         s_ = v["sayilar"]
         assert s_["insan"] == 1 and s_["numarali_robot"] == 1 and s_["numarali_acik_yer"] == 1, s_
-        assert s_["robot"] == s_["adli_robot"] + 1, s_
+        assert s_["tepe_robot"] == 2 and s_["robot"] == s_["adli_robot"] + 2 + 1, s_
+        assert v["sayilan_robot"].count("reader-claude") == 1 and "the-reader" in v["sayilan_robot"] and "one-key" in v["sayilan_robot"], v["sayilan_robot"]
         assert [x["id"] for x in v["tepe"]] == TEPE and all(x["tanim"] for x in v["tepe"] if x["id"] in ("run-keyboard", "one-key")), v["tepe"]
         r6 = [x for x in v["numarali"] if x["id"] == "robot-6"][0]
         assert r6["katki"] == "2026-09-25T19:42:00" and r6["mesaj"] and "OULS5Fpu" in r6["iz"], r6
@@ -1409,6 +1432,21 @@ def sina():
         try:
             kapi(bozuk)
             raise AssertionError("kapı 6. Robot'u katman 0'da geçirdi")
+        except EnvanterDurdu:
+            kirmizi += 1
+        # K13 · SAYIM: aynı kimlik iki kez sayılırsa (Reader Robot hem tepede hem adlı robotlarda) DURUR; sayı listeden saparsa DURUR
+        bozuk = json.loads(metin)
+        bozuk["sayilan_robot"].append("reader-claude"); bozuk["sayilar"]["robot"] += 1; bozuk["sayilar"]["tepe_robot"] += 1
+        try:
+            kapi(bozuk)
+            raise AssertionError("kapı çift sayımı geçirdi")
+        except EnvanterDurdu:
+            kirmizi += 1
+        bozuk = json.loads(metin)
+        bozuk["sayilar"]["robot"] += 1
+        try:
+            kapi(bozuk)
+            raise AssertionError("kapı listeden sapan robot sayısını geçirdi")
         except EnvanterDurdu:
             kirmizi += 1
         # K11 · SIRA: bir robot The Reader'ın önüne geçerse (tepe sırası bozulursa) ya da numaralı robotlar araçlardan önce durursa DURUR
@@ -1442,6 +1480,16 @@ def sina():
         r6_bas = h.index('data-numarali="robot-6"')
         r6_bas = h.rindex("<div", 0, r6_bas)
         r6_son = h.index("</div>", h.index("</p>", r6_bas)) + len("</div>")
+        # K14 · SAYFA düzeyi (hero dahil): tepeden önce kaynak alanı ya da robot adı DURUR; adsız hero geçer
+        assert kur_kadro.sayfa_sira_kapisi('<section class="hero"><p>9 robot · 9 kaynak kaydı</p></section>' + h)
+        yesil += 1
+        for hero_ in ('<section class="hero"><p>kaynak kaydı: Strategic Marketing 191</p></section>',
+                      '<section class="hero"><p>Kaynak İzi Robotu</p></section>'):
+            try:
+                kur_kadro.sayfa_sira_kapisi(hero_ + h)
+                raise AssertionError("sayfa_sira_kapisi geçirdi: %s" % hero_)
+            except kur_kadro.KadroDurdu:
+                kirmizi += 1
         for ad_, bozuk_h in (("robot The Reader'dan önce", h[:bas_] + '<div class="rol"><h3>Site robotu</h3></div>' + h[bas_:]),
                              ("tepe kartları arasında satır", h[:araya] + '<p class="aciklama">ara</p>' + h[araya:]),
                              ("6. Robot araçlardan önce", (h[:r6_bas] + h[r6_son:]).replace('<section class="bolum" id="araclar"',

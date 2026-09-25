@@ -139,9 +139,6 @@ from kur_ortak import IZ_ALAN
 _SUREN = [(IZ_ALAN[a][0], n) for a, n in sorted(KART_SUREN.items(), key=lambda x: -x[1]) if n and a in IZ_ALAN]
 if len(_SUREN) != sum(1 for n in KART_SUREN.values() if n):
     raise SystemExit("kur_r: okuması süren alanlardan birinin adı IZ_ALAN'da yok: %r. BASILMADI" % KART_SUREN)
-SUREN_DOKUM = " · ".join("%s %d" % x for x in _SUREN)
-SUREN_ADLAR_TR = " ve ".join(a for a, _ in _SUREN)
-SUREN_ADLAR_EN = " and ".join(a for a, _ in _SUREN)
 # 24 Eyl (canli-duzeltmeler öz-denetim B1 · 4. tur): kur_ortak'ın damgası yalnız SKILL.md + kart mtime'ından geliyor, oysa bu
 # sayfa koşu dizinlerini de sayıyor; yeniden basımda "23 Eylül 16:11" kaldı, sayılan en yeni koşu 24 Eyl'di. mtime'a geçmek de
 # yetmedi: günlükler (kur_log) koşu saatini dizin ADINDAN okuyor, ad ile mtime ayrışınca (…-0350-… adlı dizin 02:53'te açıldı)
@@ -427,26 +424,27 @@ P.append('<main class="sayfa">')
 P.append('<header class="ust giris"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'
          '<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>')
 
-# hero
+# hero · kaynak alanı adları ve iz dağılımı burada basılmaz (şef 25 Eyl 23:4x: tepe dörtlüden önce robot ya da kaynak alanı adı 0);
+# dağılım kaynak alanları bölümünde (kur_kadro.kaynaklar, %%IZ_TR%%).
 P.append('<section class="hero">'
   '<h1 class="giris">' + m.s("Recla’yı Recla’nın robotları kuruyor.", "Recla is being built by Recla’s own robots.") + "</h1>" + k("a0GjG6td", "XJUqWH34") +
   '<p class="alt giris">' + m.s(
-     "%d robot, %d rolde %d asistan robot koşusu ve %d sistem: hepsi diskten ve kayıttan sayıldı, aşağıda tek tek duruyor. Hizmet bölümlerindeki @@TOPLAM@@ satırın her birinin yanında ya “kurulu” ya “inşa ediliyor” yazar; ikisi arasında bir şey yok. Her hizmet satırının kaynak izi de yanında. @@IZ_TR@@"
+     "%d robot, %d rolde %d asistan robot koşusu ve %d sistem: hepsi diskten ve kayıttan sayıldı, aşağıda tek tek duruyor. Hizmet bölümlerindeki @@TOPLAM@@ satırın her birinin yanında ya “kurulu” ya “inşa ediliyor” yazar; ikisi arasında bir şey yok. Her hizmet satırının kaynak izi de yanında."
      % (ENS["robot"], ENS["asistan_rol"], ENS["asistan_kosu"], ENS["sistem"]),
-     "%d robots, %d assistant robot runs in %d roles and %d systems: all counted from disk and records, each one listed below. Each of the @@TOPLAM@@ rows in the service sections says either “installed” or “being built”; there is nothing in between. Each service row carries its Source Trail too. @@IZ_EN@@"
+     "%d robots, %d assistant robot runs in %d roles and %d systems: all counted from disk and records, each one listed below. Each of the @@TOPLAM@@ rows in the service sections says either “installed” or “being built”; there is nothing in between. Each service row carries its Source Trail too."
      % (ENS["robot"], ENS["asistan_kosu"], ENS["asistan_rol"], ENS["sistem"])) + "</p>" + k("UlyZHxIs", "XJUqWH34") +
   '<div class="sifir giris">'
     '<div><b data-sayac>' + str(ENS["robot"]) + '</b><span>' + m.s("robot", "robots") + "</span></div>"
     '<div><b data-sayac>' + str(ENS["asistan_rol"]) + '</b><span>' + m.s("asistan robot rolü", "assistant robot roles") + "</span></div>"
     '<div><b data-sayac>' + str(ENS["asistan_kosu"]) + '</b><span>' + m.s("asistan robot koşusu", "assistant robot runs") + "</span></div>"
     '<div><b data-sayac>' + str(ENS["sistem"]) + '</b><span>' + m.s("sistem · @@KURULU@@’%s kurulu hizmet" % __import__("kur_ortak").sayi_iyelik(len(O["skiller"])), "systems · @@KURULU@@ installed services") + "</span></div>"
-    '<div><b data-sayac>' + str(KART) + '</b><span>' + m.s("kaynak kaydı · " + mufredat_metni(), "source records · " + mufredat_metni(True)) + "</span></div>"
+    '<div><b data-sayac>' + str(KART) + '</b><span>' + m.s("kaynak kaydı · iki alanın müfredatı", "source records · two fields' curriculum") + "</span></div>"
     '<div><b>0</b><span>' + m.s("müşteri sonucu", "client results") + "</span></div>"
-    '<div><b data-sayac>' + str(sum(KART_SUREN.values())) + '</b><span>' + m.s("kart, okuma sürüyor: " + SUREN_DOKUM, "cards, still being read: " + SUREN_DOKUM) + "</span></div>"
+    '<div><b data-sayac>' + str(sum(KART_SUREN.values())) + '</b><span>' + m.s("kart, okuma sürüyor", "cards, still being read") + "</span></div>"
   "</div>"
   '<p class="aciklama giris">' + m.s(
-     "Bu sayılar dosya ve koşu kayıtlarından iki ayrı anda sayıldı: kurulu hizmet, kaynak kaydı ve kart " + SAYIM_TR + " durumunu; robot, asistan robot ve sistem " + ENV_TR + " kadro envanterini gösterir. Robot sayfayı aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. " + SUREN_ADLAR_TR + " kartları ayrı sayılıyor, çünkü " + ("o alanların" if len(_SUREN) > 1 else "o alanın") + " okuması sürüyor. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi. " + __import__("kur_ortak").IZ_NASIL_TR,
-     "These numbers were counted from the files and run records at two separate moments: installed services, source records and cards show " + SAYIM_EN + "; robots, assistant robots and systems show the crew inventory of " + ENV_EN + ". The robot printed the page from that same count. “Installed” means that system has a runnable file. " + SUREN_ADLAR_EN + " cards are counted separately because " + ("those fields are" if len(_SUREN) > 1 else "that field is") + " still being read. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail. " + __import__("kur_ortak").IZ_NASIL_EN) + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
+     "Bu sayılar dosya ve koşu kayıtlarından iki ayrı anda sayıldı: kurulu hizmet, kaynak kaydı ve kart " + SAYIM_TR + " durumunu; robot, asistan robot ve sistem " + ENV_TR + " kadro envanterini gösterir. Robot sayfayı aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. Okuması süren " + ("alanların" if len(_SUREN) > 1 else "alanın") + " kartları ayrı sayılıyor; alan alan dağılım ve kaynak izlerinin sayısı sayfanın sonunda, kaynak alanları bölümünde. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi. " + __import__("kur_ortak").IZ_NASIL_TR,
+     "These numbers were counted from the files and run records at two separate moments: installed services, source records and cards show " + SAYIM_EN + "; robots, assistant robots and systems show the crew inventory of " + ENV_EN + ". The robot printed the page from that same count. “Installed” means that system has a runnable file. The cards of the " + ("fields" if len(_SUREN) > 1 else "field") + " still being read are counted separately; the field-by-field breakdown and the Source Trail count are at the end of the page, in the source fields section. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail. " + __import__("kur_ortak").IZ_NASIL_EN) + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
   "</section>")
 
 # Kayıtlar · kadro · adlı robotlar (25 Eyl, robot/robots-envanter). Kullanıcı: "logs sayfasini da bulamiyorum" · "neyin ne oldugu
@@ -653,7 +651,7 @@ P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Rafın geri kalan�
 # Araçlar ve sahipleri · numaralı robotlar (6. Robot; "1–5. Robot · zamanla açıklanacak") · kaynak alanları. Kullanıcı (25 Eyl):
 # "tool sahipleri" · 6. Robot ve 1-5 araçlardan sonra, kaynak alanlarından önce (23:0x).
 _ARAC_HTML = (_kd(_KD.araclar, ENV, k, set(KIM)) + _kd(_KD.numarali, ENV, k, set(KIM)) +
-              _kd(_KD.kaynaklar, ENV, k, set(KIM), set(KART_BITEN)))
+              _kd(_KD.kaynaklar, ENV, k, set(KIM), set(KART_BITEN), ("%%IZ_TR%%", "%%IZ_EN%%")))   # "@" kadro_kapisi'nde @kullanıcı adı sayılır
 _KADRO_HTML += _ARAC_HTML
 P.append(_ARAC_HTML)
 # KAPI: yeni bölümlerin görünür metni ve TR/EN sözlük değerleri ("ders", "kampüs", para sözcükleri, e-posta, yol, adres 0).
@@ -812,10 +810,10 @@ for g, etiket in (("organized", "ORGANIZED"), ("optimized", "OPTIMIZED"), ("syst
 # Kaynak izinin sayı cümlesi (MEKANIZMA-ADI §3.2 · §5): sayfadaki tekil kimlikler kart klasörüne göre sayılır. "Her satır 511'den"
 # yazılamaz: /robots'ta Business Mastery ve Profit Systems kimlikleri de var. Sayılar basılı gövdeden, elle yazılmaz.
 from kur_ortak import iz_cumlesi
-YER["@@IZ_TR@@"], YER["@@IZ_EN@@"] = iz_cumlesi(doc)
+YER["%%IZ_TR%%"], YER["%%IZ_EN%%"] = iz_cumlesi(doc)   # kaynak alanları bölümünde (hero'dan taşındı)
 for a, b in YER.items():
     doc = doc.replace(a, b)
-assert "@@" not in doc, "doldurulmamış yer tutucu kaldı"
+assert "@@" not in doc and "%%IZ_" not in doc, "doldurulmamış yer tutucu kaldı"
 # Ölü CSS (öz-denetim 3. tur D7): ortak.css üç sayfanın; /robots kullanmadığını taşımaz. Ayıklama basılı gövdeye göre.
 from kur_ortak import sayfa_ayikla
 doc, _once = sayfa_ayikla(doc, "robots.html")
@@ -830,6 +828,8 @@ css_kapisi(doc, "robots.html")
 hareket_kapisi(doc, "robots.html")
 kunye_kapisi(doc, "robots.html")
 terim_kapisi(doc, "robots.html")
+# SAYFA SIRA KAPISI (şef 25 Eyl 23:4x): hero'dan tepe 4'e kadar robot ya da kaynak alanı adı 0; ilk anılan tepe adı The Reader.
+_KD.sayfa_sira_kapisi(doc)
 CIKTI.write_text(doc, encoding="utf-8")
 
 sizinti = re.findall(r"TRW|The Real World|Real World|kamp[üu]s|Dojo|puzzle|cheatsheet", doc, re.I)
