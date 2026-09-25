@@ -6,7 +6,7 @@ n8n_sql_denetimi.py sorguları yalnız PLANLAR (PREPARE). Bu betik akıştaki SQ
 satırlarla ÇALIŞTIRIR:
 
   Lead + owner.meta oku                       $1 lead_id · $2 owner_id (webhook gövdesinden)
-  Lead güncelle (kurumsal e-posta)            $1 lead_id · $2 owner_id · $3 e-posta
+  Lead güncelle (kurumsal e-posta + kaynak)   $1 lead_id · $2 owner_id · $3 e-posta · $4 kaynak URL
 
 Parametreler PL/pgSQL `EXECUTE … USING` ile bağlanır: n8n'in queryReplacement'ı ($1..$n bağlı parametre) ile
 aynı anlam; değer SQL metnine hiç girmez. Tek transaction: kurulum → testler → rapor → ROLLBACK. İz kalmaz.
@@ -28,7 +28,7 @@ HOST = shlex.split(os.environ.get("PGHOST_ARG", "-h /var/run/postgresql -U postg
 
 wf = json.load(open(os.path.join(REPO, "n8n-workflows", "enrich-lead.json"), encoding="utf-8"))
 Q = {}
-for ad, anahtar in (("Lead + owner.meta oku", "oku"), ("Lead güncelle (kurumsal e-posta)", "yaz")):
+for ad, anahtar in (("Lead + owner.meta oku", "oku"), ("Lead güncelle (kurumsal e-posta + kaynak)", "yaz")):
     n = next((x for x in wf["nodes"] if x["name"] == ad), None)
     if n is None:
         sys.exit(f"❌ enrich-lead.json: '{ad}' düğümü yok")
@@ -98,32 +98,32 @@ S.append(test(3, "oku: lead_id alanına enjeksiyon metni → uuid hatası, sorgu
   end;"""))
 
 # ── yazma ──
-S.append(test(4, "yaz: e-postası boş lead → yazildi 1, email yazılır", f"""
-  {yaz(L_BOS, A, 'info@firma.com.tr')} into v_y;
+S.append(test(4, "yaz: e-postası boş lead → yazildi 1, email + source_url yazılır", f"""
+  {yaz(L_BOS, A, 'info@firma.com.tr', 'https://firma.com.tr/iletisim')} into v_y;
   get diagnostics v_n = row_count;
-  select email into v_d from leads where id = {lit(L_BOS)};
-  v_ok := v_y = 1 and v_n = 1 and v_d = 'info@firma.com.tr';"""))
+  select email || ' · ' || coalesce(source_url, '∅') into v_d from leads where id = {lit(L_BOS)};
+  v_ok := v_y = 1 and v_n = 1 and v_d = 'info@firma.com.tr · https://firma.com.tr/iletisim';"""))
 S.append(test(5, "yaz: aynı lead'e ikinci yazma → 0, ilk adres EZİLMEZ", f"""
-  {yaz(L_BOS, A, 'satis@firma.com.tr')} into v_y;
+  {yaz(L_BOS, A, 'satis@firma.com.tr', 'https://firma.com.tr/satis')} into v_y;
   select email into v_d from leads where id = {lit(L_BOS)};
   v_ok := v_y = 0 and v_d = 'info@firma.com.tr';"""))
 S.append(test(6, "yaz: elle girilmiş e-posta → 0, EZİLMEZ", f"""
-  {yaz(L_DOLU, A, 'info@firma2.com')} into v_y;
-  select email into v_d from leads where id = {lit(L_DOLU)};
-  v_ok := v_y = 0 and v_d = 'elle@firma2.com';"""))
+  {yaz(L_DOLU, A, 'info@firma2.com', 'https://firma2.com/x')} into v_y;
+  select email || ' · ' || coalesce(source_url, '∅') into v_d from leads where id = {lit(L_DOLU)};
+  v_ok := v_y = 0 and v_d = 'elle@firma2.com · ∅';"""))
 S.append(test(7, "yaz: başka sahibin lead'i (owner_id uyuşmuyor) → 0, dokunulmaz", f"""
-  {yaz(L_B, A, 'info@firma3.com')} into v_y;
+  {yaz(L_B, A, 'info@firma3.com', 'https://firma3.com/x')} into v_y;
   select coalesce(email, '∅') into v_d from leads where id = {lit(L_B)};
   v_ok := v_y = 0 and v_d = '∅';"""))
 S.append(test(8, "yaz: adres bulunamadı ($3 boş) → 0 ve TAM 1 satır; e-posta boşa EZİLMEZ (eski kusur)", f"""
-  {yaz(L_B, B, '')} into v_y;
+  {yaz(L_B, B, '', '')} into v_y;
   get diagnostics v_n = row_count;
   select coalesce(email, '∅') into v_d from leads where id = {lit(L_B)};
   v_ok := v_y = 0 and v_n = 1 and v_d = '∅';"""))
-S.append(test(9, "yaz: yalnız boşluktan oluşan e-posta boş sayılır → 1", f"""
-  {yaz(L_BOSLUK, A, 'satis@firma4.com')} into v_y;
-  select email into v_d from leads where id = {lit(L_BOSLUK)};
-  v_ok := v_y = 1 and v_d = 'satis@firma4.com';"""))
+S.append(test(9, "yaz: yalnız boşluktan oluşan e-posta boş sayılır → 1; kaynak '' → source_url NULL", f"""
+  {yaz(L_BOSLUK, A, 'satis@firma4.com', '')} into v_y;
+  select email || ' · ' || coalesce(source_url, 'NULL') into v_d from leads where id = {lit(L_BOSLUK)};
+  v_ok := v_y = 1 and v_d = 'satis@firma4.com · NULL';"""))
 S.append(test(10, "şema: kişi adı / pozisyon / enrich sütunu YOK (eski akışın yazdığı 5 sütun eklenmedi)", """
   select string_agg(column_name, ', ') into v_d from information_schema.columns
    where table_schema = 'public' and table_name = 'leads'
