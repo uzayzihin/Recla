@@ -230,6 +230,9 @@ export const PG_ESLEME = {
     ["JSON.stringify($json.payload)", "fn:log_event.p_payload"],
     ["$json.severity", "fn:log_event.p_severity"],
   ],
+  "robot-hareket.json :: Hareket yaz (0078)": [
+    ["JSON.stringify($json.body)", "fn:robot_hareket_yaz.p_paket"],
+  ],
   "teshis-formu.json :: Recla owner + lead + rıza + olay": [
     ["$json.ad", "col:leads.contact_name"],
     ["$json.telefon", "col:iys_consents.address · col:leads.phone · ~kar:leads.phone"],

@@ -15,6 +15,7 @@ Sonraki adım: https://recla.app/#teshis-formu adresindeki formla teşhis. Ad, t
 ## Kanıt
 
 - [Recla'nın kadrosu](https://recla.app/robots): Recla'yı kuran robotlar, üst roller ve sistemleri. Hangisinin kurulu, hangisinin inşa hâlinde olduğu yazılı; her satır kaynak izini taşır. Müşteri sonucu henüz yok.
+- [Robotların hareket defteri](https://recla.app/robots/hareket): Robotların ve otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre: saat, robot, işin türü, sonuç. Geçmeyen ve hata veren de listede; müşteri adı ve dosya yolu basılmaz.
 - [Denetçinin kaydı](https://recla.app/robots/organizasyon/log): Üst rol. Şefin denetçisinin hükümlerinin tamamı, en yenisi üstte. Geçmeyenler de listede.
 - [Sitenin yapım kaydı](https://recla.app/robots/site/log): Üst rol. Bu sitenin yapım koşularının tamamı, en yenisi üstte.
 - [Satış robotunun kaydı](https://recla.app/robots/satis/log): Satış robotunun koşuları ve karnelerin blok puanları. İşletme ve kişi adı basılmaz.

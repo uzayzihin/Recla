@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Robot hareketi toplayıcısı · recla.app/robots "Canlı hareket" bölümünün 7/24 yazarı (M4 Max runner).
+  DEPODA HAZIR, YÜKLENMEDİ. launchd ~ ve $HOME açmaz: __DEPO__ ve __HOME__ kurulumda sed ile doldurulur
+  (tools/kur/README.md "Canlı hareket · kurulum"). Aralık 900 sn = 15 dk; sayfa 60 dk yazım görmezse "akış durdu" der.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>app.recla.hareket</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__DEPO__/tools/launchd/hareket-topla.sh</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>900</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>LANG</key>
+    <string>en_US.UTF-8</string>
+    <key>LC_ALL</key>
+    <string>en_US.UTF-8</string>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/recla-hareket.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/recla-hareket.log</string>
+  <key>Nice</key>
+  <integer>10</integer>
+  <key>LowPriorityIO</key>
+  <true/>
+</dict>
+</plist>
