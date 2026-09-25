@@ -678,8 +678,8 @@ _KD.rozet_kapisi(_KADRO_HTML, m.en)
 # dürüstlük
 P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Söylemediğimiz şey yok", "Nothing left unsaid") + "</h2>"
   '<div class="durustluk">'
-  "<p>" + m.s("Bugüne kadar hiçbir müşteriye sonuç üretmedik. Kurulu @@KURULU-YAZI-TR@@ sistemin kanıtı, Recla’nın kendi işinde çalışmış olmaları; bu bir vekil kanıttır, müşteri sonucu değildir.",
-              "We have produced results for no client yet. The proof for the @@KURULU-YAZI-EN@@ installed systems is that they ran on Recla’s own work; that is a proxy, not a client result.") + "</p>"
+  "<p>" + m.s("Bugüne kadar hiçbir müşteriye sonuç üretmedik. Kurulu @@KURULU-YAZI-TR@@ hizmetin kanıtı, Recla’nın kendi işinde çalışmış olmaları; bu bir vekil kanıttır, müşteri sonucu değildir.",
+              "We have produced results for no client yet. The proof for the @@KURULU-YAZI-EN@@ installed services is that they ran on Recla’s own work; that is a proxy, not a client result.") + "</p>"
   "<p>" + m.s("Recla acemi değil, erken. Aradaki farkı sayfanın kendisi gösteriyor: yukarıdaki her hizmet satırının yanında kaynak izi duruyor, her sayı diskten ve kayıttan sayıldı.",
               "Recla is not a beginner, it is early. The page itself shows the difference: every service row above carries its Source Trail, and every number was counted from disk and records.") + "</p>"
   "</div>" + k("UlyZHxIs", "XJUqWH34") +
