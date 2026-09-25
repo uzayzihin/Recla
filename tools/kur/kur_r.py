@@ -641,7 +641,8 @@ raf_html = "".join('<li><span class="urun">' + m.s(a, b) + "</span> " + k(i) + "
 P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Rafın geri kalanı", "The rest of the shelf") + "</h2>"
   # 26 Eyl (#73 öz-denetim 2, Robotlar/site/kayit/20260926-000554): çevrilmemiş "building by Recla’s robots" ürünler "başlanmadı"
   # iken "kuruyor" diyordu; iki dilli ve durumla uyumlu.
-  '<div class="raf-bas"><h3 class="robot-ad">' + m.s("Sırada: Recla’nın robotları", "Queued for Recla’s robots") + '</h3>'
+  # Öz-denetim 4: robot kartı kalıbında "Recla’nın robotları · başlanmadı" diye okunuyordu; başlık ürünleri anlatır.
+  '<div class="raf-bas"><h3 class="robot-ad">' + m.s("Robotların sırasındaki ürünler", "Products queued for the robots") + '</h3>'
   '<span class="durum yok">' + m.s("başlanmadı", "not started") + '</span></div>'
   '<p class="duz" style="margin-top:8px">' + m.s(
      "Kaynakta anlatılan on dört satılabilir ürün daha var. Hiçbiri canlı müşteri sonucu olmadan “vaka” diye anlatılmaz; hepsi kaynak izli sistem tarifi olarak durur.",

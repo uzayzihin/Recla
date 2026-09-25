@@ -54,6 +54,8 @@ AKIS_METIN = {
   "canli:vapi-web": ("Tarayıcıdan sesli görüşme", "Voice call from the browser", "Sitedeki konuşma düğmesinin görüşmesini açar; tavanı sayar.", "Opens the call behind the site's talk button and counts its cap."),
 }
 
+# Araç tablosunda Türkçe kalan ad ve sahip parçalarının EN'i (öz-denetim 4: EN'de 2 Türkçe satır). Özel adlar çevrilmez.
+ARAC_AD_EN = {"Trends ve otomatik tamamlama": "Trends and autocomplete", "açık kaynak topluluk": "open-source community"}
 DURUM_SINIF = {"calisiyor": "kurulu", "kurulu": "insa", "kismen": "insa", "kurulmadi": "yok"}
 SISTEM_SINIF = {"acik": "kurulu", "yuklu": "kurulu", "kurulu": "insa", "onay": "insa", "kapali": "yok", "depoda": "yok",
                 "yuklenmedi": "yok", "zamanlayici_kapali": "yok", "emekli": "yok", "eski": "yok"}
@@ -253,7 +255,7 @@ def isci_asistan(m, v, k, kim):
                 % (i_rol, i_kosu),
                 "The worker sessions Reader Robot opens run their own assistant robots: %d roles, %d runs. The named robots' own assistant robots are above, on each robot's row."
                 % (i_rol, i_kosu)) + "</p>" +
-            ('<details class="tik"><summary>' + m.s("Rol rol", "Role by role") +
+            ('<details class="tik"><summary>' + m.s("Rollerin dökümü", "Breakdown by role") +
              '<span class="rozet">' + m.s("%d rol · %d koşu" % (i_rol, i_kosu), "%d roles · %d runs" % (i_rol, i_kosu)) + "</span></summary>"
              '<div class="ic"><div class="sistemler">' + _rol_satirlari(m, k, kim, isci_ozet, "işçi oturumunun", "the worker session's") +
              "</div></div></details>" if isci_ozet else "") + "</section>")
@@ -297,8 +299,9 @@ def robotlar(m, v, k, kim):
         p.append(_satir(m, tr, en, _cip(m, DURUM_SINIF[r["durum"]], d_tr, d_en), notlar, iz, bag))
     o = v["oturum"]
     rs = o["robot_sahibi"]
-    ad = lambda i: E.ROBOT_METIN.get(i, (None, None))[0] or "robotu kayıtta yok"
-    ad_en = lambda i: E.ROBOT_METIN.get(i, (None, None))[1] or "robot not in the record"
+    # Öz-denetim 4 (Robotlar/site/kayit/20260926-002448): "robotu kayıtta yok 14" kalıbı kırıyordu ("ad + sayı").
+    ad = lambda i: E.ROBOT_METIN.get(i, (None, None))[0] or "robotu kayıtta olmayan"
+    ad_en = lambda i: E.ROBOT_METIN.get(i, (None, None))[1] or "no robot in the record"
     dokum_tr = " · ".join("%s %d" % (ad(i), n) for i, n in sorted(rs.items(), key=lambda x: (-x[1], x[0])))
     dokum_en = " · ".join("%s %d" % (ad_en(i), n) for i, n in sorted(rs.items(), key=lambda x: (-x[1], x[0])))
     p.append("</div>" + '<p class="aciklama">' + m.s(
@@ -369,8 +372,16 @@ def sistemler(m, v, k, kim):
             raise KadroDurdu("kadro: %s rozeti %d satırın %d'ini söylüyor. BASILMADI" % (g, n_say, sum(int(x.split(" ")[0]) for x in parca_tr)))
         # Rozet kısa (ortak CSS'te white-space:nowrap; uzun rozet 375 px'te taşıyordu); durum dökümü açılan bölümün ilk satırında.
         rozet = ("%d sistem" % n_say, "%d systems" % n_say)
-        dokum = '<p class="sayac">' + m.s("Durum: %s (toplam %d)." % (" · ".join(parca_tr), n_say),
-                                          "Status: %s (%d in total)." % (" · ".join(parca_en), n_say)) + "</p>"
+        # Öz-denetim 4: grupta sayıya girmeyen satırlar (emekli, eski sürüm) da listede durur; döküm onları ayrıca adlandırır.
+        dis_tr, dis_en = [], []
+        for d in E.SISTEM_DURUM:
+            n = sum(1 for x in xs if x["durum"] == d and not x["sayilir"])
+            if n:
+                dis_tr.append("%d %s" % (n, E.SISTEM_DURUM[d][0])); dis_en.append("%d %s" % (n, E.SISTEM_DURUM[d][1]))
+        ek_tr = ("; listede duran ama sayıya girmeyen: %s" % " · ".join(dis_tr)) if dis_tr else ""
+        ek_en = ("; listed but not counted: %s" % " · ".join(dis_en)) if dis_en else ""
+        dokum = '<p class="sayac">' + m.s("Durum: %s (toplam %d)%s." % (" · ".join(parca_tr), n_say, ek_tr),
+                                          "Status: %s (%d in total)%s." % (" · ".join(parca_en), n_say, ek_en)) + "</p>"
         satirlar = []
         for x in xs:
             a_tr, a_en, n_tr, n_en = _sistem_adi(x, v)
@@ -412,9 +423,9 @@ def araclar(m, v, k, kim):
             if sahip != s:
                 continue
             d_tr, d_en = E.ARAC_DURUM[x["durum"]]
-            satirlar.append(_satir(m, "%s · %s" % (ad, sahip), "%s · %s" % (ad, sahip), _cip(m, ARAC_SINIF[x["durum"]], d_tr, d_en),
+            satirlar.append(_satir(m, "%s · %s" % (ad, sahip), "%s · %s" % (ARAC_AD_EN.get(ad, ad), ARAC_AD_EN.get(sahip, sahip)), _cip(m, ARAC_SINIF[x["durum"]], d_tr, d_en),
                                    [(tr[:1].upper() + tr[1:] + ".", en[:1].upper() + en[1:] + ".")]))
-    p.append('<details class="tik"><summary>' + m.s("Araç araç", "Tool by tool") + '<span class="rozet">' +
+    p.append('<details class="tik"><summary>' + m.s("Araçların dökümü", "Breakdown by tool") + '<span class="rozet">' +
              m.s("%d araç · %d sahip" % (len(ar), len(sahipler)), "%d tools · %d owners" % (len(ar), len(sahipler))) + "</span></summary>"
              '<div class="ic"><div class="sistemler">' + "".join(satirlar) + "</div></div></details></section>")
     return "".join(p)
