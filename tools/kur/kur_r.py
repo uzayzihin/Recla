@@ -6,6 +6,7 @@
 # DÖRT KAPI (hiçbiri geçmezse sayfa BASILMAZ): (1) diskte kurulu olup sayfada satırı olmayan skill var mı,
 #   (2) kurulu satır sayısı = diskteki SKILL.md sayısı mı, (3) grup sayaçları toplamı = genel toplam mı,
 #   (4) bitmiş külliyatın kart sayısı kayıtla (SM 191 · AI 320) tutuyor mu.
+#   25 Eyl ek (D4): (5) başlık 50-60 · açıklama 150-160 karakter (kur_ortak.uzunluk_kapisi, TBhS34km).
 # NASIL KOŞAR: python3 kur_r.py <cikti/robots.html>   (yol verilmezse durur; eski bir kopyayı ezmesin diye)
 # SABİTLERİN KAYNAĞI: `Bilinc/orkestra/01-DURUM.md` → "Son kararlar" → 22 Eyl 2026 10:16 · Şef ·
 #   "511 ders" tanımı = iki alanın MÜFREDATI (SM 10 kategori 117 + 74 alıştırma = 191 · AI 6 kategori = 320).
@@ -728,9 +729,14 @@ TOGGLE = """
 })();
 """
 
-BASLIK = "Recla’nın kadrosu"
+# D4 (GEO düzeltme listesi · 25 Eyl, GEO Teknik robotu): başlık 50-60, açıklama 150-160 karakter. Ders: TBhS34km
+# kareler-ocr.jsonl:212 "Keep title/description within typical length (title ~50-60 chars, description - 150-160)."
+# Önce: başlık 25 ("Recla’nın kadrosu · Recla"), açıklama 174. Sözcükler sayfanın kendi cümlelerinden: "robotlar", "sistemler",
+# "kayıtlar" bölüm adları; açıklamadan yalnız ", kayıtları açık" düştü (anlam aynı, kayıt bağlantıları sayfanın başında).
+# Uzunluk kapısı aşağıda (KAPI 5): aralık dışıysa sayfa BASILMAZ.
+BASLIK = "Recla’nın kadrosu: robotlar, sistemler ve kayıtları"
 # 25 Eyl: eski açıklama "Recla’yı kuran üç robot" diyordu (grup sayısı). Sayı yazılmaz: arama sonucunda bayatlamasın.
-DESC = ("Recla’yı kuran robotlar, asistan robotları ve sistemleri: hepsi diskten ve kayıttan sayıldı, kayıtları açık. "
+DESC = ("Recla’yı kuran robotlar, asistan robotları ve sistemleri: hepsi diskten ve kayıttan sayıldı. "
         "Her hizmet satırı kaynak izini taşıyor. Müşteri sonucu henüz yok.")
 head = ('<!doctype html><html lang="tr"><head><meta charset="utf-8">'
   '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
@@ -749,7 +755,9 @@ head = ('<!doctype html><html lang="tr"><head><meta charset="utf-8">'
 def jsonld():
     # Kurum düğümü öteki sekiz sayfayla AYNI kaynaktan (F7b · kETG9fgX NAP birebir · nbjnnQSi): önce burada ayrı, adressiz ve
     # tüzel adsız bir Organization vardı.
-    org = dict({"@context": "https://schema.org"}, **ld_kurum(), description=DESC)
+    # 25 Eyl (D6): kurum düğümü artık ŞİRKETİ (PCS Yazılım) anlatır; sayfanın açıklaması şirketin açıklaması değildir,
+    # yalnız WebPage düğümünde durur (önce buraya da "description=DESC" ekleniyordu).
+    org = dict({"@context": "https://schema.org"}, **ld_kurum())
     sayfa = {"@context": "https://schema.org", "@type": "WebPage", "name": BASLIK,
              "url": "https://recla.app/robots", "description": DESC, "inLanguage": ["tr", "en"],
              "isPartOf": {"@type": "WebSite", "name": "Recla", "url": "https://recla.app/"},
@@ -758,9 +766,12 @@ def jsonld():
     sss = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q_tr,
          "acceptedAnswer": {"@type": "Answer", "text": c_tr}} for q_tr, q_en, c_tr, c_en, ids in SSS]}
+    # D6: hizmeti PCS Yazılım verir (provider), Recla markasıyla (brand, kurum düğümünün içindeki #marka). serviceType
+    # görünür metne dayanır: "Pazarlama teşhisi" sitenin görünür metninde yok; "müşteri kaçağı teşhisi" / ve /randevu'da var.
     hizmet = {"@context": "https://schema.org", "@type": "Service",
               "name": "On beş dakikalık müşteri kaçağı teşhisi",
-              "serviceType": "Pazarlama teşhisi", "provider": {"@id": "https://recla.app/#kurum"},
+              "serviceType": "Müşteri kaçağı teşhisi", "provider": {"@id": "https://recla.app/#kurum"},
+              "brand": {"@id": "https://recla.app/#marka"},
               "areaServed": "TR", "url": "https://recla.app/#teshis-formu",
               "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD",
                          "description": "Teşhis ücretsizdir; kurulum ayrı fiyatlanır."}}
@@ -824,6 +835,9 @@ css_kapisi(doc, "robots.html")
 hareket_kapisi(doc, "robots.html")
 kunye_kapisi(doc, "robots.html")
 terim_kapisi(doc, "robots.html")
+# KAPI 5 (D4, 25 Eyl): başlık 50-60 · açıklama 150-160 (TBhS34km); aralık dışıysa BASILMAZ.
+from kur_ortak import uzunluk_kapisi
+uzunluk_kapisi(BASLIK + " · Recla", DESC, "robots.html")
 CIKTI.write_text(doc, encoding="utf-8")
 
 sizinti = re.findall(r"TRW|The Real World|Real World|kamp[üu]s|Dojo|puzzle|cheatsheet", doc, re.I)
