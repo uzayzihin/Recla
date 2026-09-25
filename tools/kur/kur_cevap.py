@@ -29,7 +29,9 @@ KAPILAR (biri düşerse HİÇBİR dosya yazılmaz; yarım basım yok):
   em dash 0 · kişi adı (kurucu) görünen metinde 0 · müşteri adı (vaka maskesi) sayfada 0 · kur_ortak kapıları (css · hareket ·
   çip · künye · terim + ipucu) · ölü CSS ayıklanır · ad karışıklığı tablosu ham cevaplarda birebir (alıntı + ad; karıştıran motor
   sayısı elle değil satırlardan) · recla.app'i bulan motorlar ChatGPT + Google yapay zekâ modu · ordu satırı koşu kayıtlarıyla
-  (Ölçüm robotu yalnız 25 Eyl ölçümü).
+  (Ölçüm robotu yalnız 25 Eyl ölçümü) · vaka ve dizinde kampüs ve fiyat sözcüğü 0, soru metni hariç (kamusal_kapisi).
+VAKA'NIN İLK BÖLÜMÜ (koordinatör 25 Eyl, "12 soru hiçbir canlı sayfada yazmıyor"): 12 hedef soru birebir, her biri kendi cevap sayfasına
+bağlı, yanında altı motorun tabanı (Claude · Gemini · Google yapay zekâ modu · özeti 25 Eyl, ChatGPT · Perplexity 24 Eyl).
 JSON-LD: sayfanın konusu (about) Teknik robotunun Brand düğümü (kur_ortak.MARKA_ID, PR #74) birleşmişse #marka, yoksa #kurum.
 
 python3 tools/kur/kur_cevap.py              # basar (hedef: RECLA_HEDEF ya da depo kökü)
@@ -263,6 +265,39 @@ def _o4():
     return {"soru": int(b.group(1)), "gun": int(b.group(2)), "yil": int(b.group(3)), "bas": b.group(4), "son": b.group(5),
             "satirlar": satirlar, "marka_disi_n": len(disi), "md": md_say, "taban": sat}
 
+def _claude4(o3, o4):
+    """25 Eyl Claude, soru soru (aynı kaydın olcum.json'u, motor claude): cevapta ad · kaynakta recla.app. Özetle çapraz sınanır:
+    marka dışı cevapta sayısı = özetin 'Marka dışı' cümlesindeki Claude payı; kaynakta = taban tablosundaki Claude payı. Marka
+    sorusundaki 'tanımadı' ham cevaba dayanır ("bulamadım"). Koordinatör 25 Eyl: soru tablosunda Claude 25 Eyl ile basılır."""
+    try:
+        j = json.loads(_oku(KAYIT/OLCUM_DIZIN["o4"]/"olcum.json"))
+    except ValueError:
+        dur("25 Eyl olcum.json okunamadı")
+    r = {x.get("no"): x for x in j.get("sonuclar", []) if x.get("motor") == "claude"}
+    nolar = [s["no"] for s in o3["satirlar"]]
+    if sorted(r) != sorted(nolar):
+        dur("25 Eyl Claude: soru soru kayıt %d soruyu taşımıyor" % len(nolar))
+    marka = next(s["no"] for s in o3["satirlar"] if "recla" in katla(s["sorgu"]))
+    disi = sum(1 for n in nolar if n != marka and r[n].get("anildi_cevapta"))
+    kay = sum(1 for n in nolar if r[n].get("anildi_kaynakta"))
+    if "%d/%d" % (disi, len(nolar) - 1) != o4["md"]["claude"] or "%d/%d" % (kay, len(nolar)) != o4["taban"]["claude"]["kaynakta"]:
+        dur("25 Eyl Claude soru soru kayıt özetle tutmuyor (marka dışı %d · kaynakta %d)" % (disi, kay))
+    out = {}
+    for n in nolar:
+        x = r[n]
+        if x.get("anildi_cevapta") and n == marka:
+            if "bulamad" not in katla(x.get("cevap") or ""):
+                dur("25 Eyl Claude marka sorusu: 'tanımadı' hücresinin dayanağı ham cevapta yok")
+            d, tr, en = "hayir", "adı geçti, tanımadı", "the name appeared, not recognised"
+        elif x.get("anildi_cevapta"):
+            dur("25 Eyl Claude %d. soruda Recla'yı andı; soru tablosunun hücresi bu durum için yazılmadı" % n)
+        else:
+            d, tr, en = "hayir", "anılmadı", "not named"
+        if x.get("anildi_kaynakta"):
+            tr += "; kaynakta recla.app"; en += "; recla.app in sources"
+        out[n] = (d, tr, en)
+    return out
+
 def _otorite():
     d = KAYIT/OTORITE_DIZIN
     md = _oku(d/"varlik.md")
@@ -385,6 +420,7 @@ def olcumler():
     karisan = karisiklik(o3)
     bulan_kapisi(o3, o4)
     ordu_kapisi()
+    o4["claude_hucre"] = _claude4(o3, o4)
     return {"o1": o1, "o2": o2, "o3": o3, "o4": o4, "otorite": ot, "karisan_n": karisan}
 
 def yer_tutucular(M):
@@ -536,9 +572,12 @@ def imza(S):
     return ('<p class="imza">Recla · %s · <a href="/kvkk">KVKK</a> · <a href="/iletisim">%s</a><br>%s</p>'
             % (KURUM["mail"], S.s("İletişim", "Contact"), kunye()))
 
-def son_bolum(S):
-    return ('<section class="son"><a class="pill" href="/#teshis-formu">%s</a><p class="aciklama" style="text-align:center">%s</p></section>'
-            % (S.s(CM.CTA_TR, CM.CTA_EN), S.s(CM.CTA_ALT_TR, CM.CTA_ALT_EN)))
+def son_bolum(S, alt=True):
+    """alt=False: 12 sorunun yazdığı kamusal sayfalar (vaka, dizin). Alt satır ("Ücretsiz, bir kez…") fiyat sözcüğü taşır; koordinatör
+    25 Eyl: o sayfalarda fiyat sözcüğü geçmez (kamusal_kapisi)."""
+    dugme = S.s(CM.CTA_TR, CM.CTA_EN)                  # önce düğme: i18n anahtar sırası cevap sayfalarında değişmesin
+    alt_satir = ('<p class="aciklama" style="text-align:center">%s</p>' % S.s(CM.CTA_ALT_TR, CM.CTA_ALT_EN)) if alt else ""
+    return '<section class="son"><a class="pill" href="/#teshis-formu">%s</a>%s</section>' % (dugme, alt_satir)
 
 def lejant(S):
     return '<p class="aciklama">%s%s</p>' % (S.s(LEJANT_TR + " " + IZ_NASIL_TR, LEJANT_EN + " " + IZ_NASIL_EN), S.iz(["SJ9l98kf"]))
@@ -643,7 +682,7 @@ def dizin_sayfasi(Y):
                     S.s("Bu soruların taban ölçümü, işi yapan robotlar ve yeniden ölçüm yöntemi [Recla'nın kendi vakasında](/vaka/recla-geo).",
                         "The baseline for these questions, the robots doing the work and the re-measurement method are in [Recla's own case](/vaka/recla-geo)."),
                     S.iz(["XJUqWH34"])))
-    parca += [son_bolum(S), imza(S), "</main>"]
+    parca += [son_bolum(S, alt=False), imza(S), "</main>"]
     title, desc = D["baslik"], D["aciklama"]
     liste = {"@type": "ItemList", "@id": url + "#liste", "numberOfItems": len(liste_ld), "itemListElement": liste_ld}
     sayfa_d = {"@type": "CollectionPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc,
@@ -714,16 +753,32 @@ def vaka_sayfasi(Y, M):
     bas1 = [("Ölçüm", "Measurement"), ("Soru", "Questions"), ("Motor", "Engines"), ("Recla cevapta", "Recla in the answer"),
             ("recla.app kaynakta", "recla.app in sources"), ("Ölçülemeyen", "Not measured")]
     tablo1 = _tablo(S, bas1, [olcum_satiri(o1), olcum_satiri(o2), s3, s4], "v-olcum", genis=True)
-    bas2 = [("#", "#"), ("Soru", "Question"), ("Dil", "Lang."), ("Claude", "Claude"), ("ChatGPT", "ChatGPT"), ("Perplexity", "Perplexity")]
-    sat2 = [[str(r["no"]), '<span lang="%s">%s</span>' % (r["dil"], esc(r["sorgu"])), r["dil"].upper()]
-            + [S.s(r[m][1], r[m][2]) for m in ("claude", "chatgpt", "perplexity")] for r in o3["satirlar"]]
-    tablo2 = _tablo(S, bas2, sat2, "v-soru", genis=True)
-    bas2b = [("#", "#"), ("Soru", "Question"), ("Gemini", "Gemini"), ("Google yapay zekâ modu", "Google AI Mode"),
-             ("Google yapay zekâ özeti", "Google AI Overviews")]
-    sat2b = [[str(r["no"]), '<span lang="%s">%s</span>' % (next(x["dil"] for x in o3["satirlar"] if x["no"] == r["no"]), esc(r["sorgu"]))]
-             + [S.s(r[m][1], r[m][2]) for m in ("gemini", "aimode", "aio")] for r in o4["satirlar"]]
-    tablo2b = _tablo(S, bas2b, sat2b, "v-soru4", genis=True)
+    # 12 HEDEF SORU (koordinatör 25 Eyl: "12 soru hiçbir canlı sayfada yazmıyor"): her soru ölçüldüğü gibi birebir ve kendi dilinde,
+    # kendi cevap sayfasına bağlı; yanında altı motordaki taban: Claude, Gemini, Google yapay zekâ modu ve özeti son ölçümden (25 Eyl),
+    # ChatGPT ve Perplexity 24 Eyl'den (25 Eyl'de ölçülmediler). Hücreler ölçüm dosyalarından; soru ↔ sayfa eşi olcumler()'de sınandı.
     motor_ad = dict({m: (a, a) for m, a in MOTOR_AD.items()}, **MOTOR4_AD)
+    m6 = (("claude", "o4"), ("gemini", "o4"), ("aimode", "o4"), ("aio", "o4"), ("chatgpt", "o3"), ("perplexity", "o3"))
+    bas_soru = [("#", "#"), ("Soru · cevap sayfası", "Question · answer page")] + [
+        ("%s · %d Eylül" % (motor_ad[m][0], M[o]["gun"]), "%s · %d September" % (motor_ad[m][1], M[o]["gun"])) for m, o in m6]
+    r4 = {r["no"]: r for r in o4["satirlar"]}
+    marka_no = next(r["no"] for r in o3["satirlar"] if "recla" in katla(r["sorgu"]))
+    # Marka sorusu satırında hücre tek başına yanıltmasın: Claude'un "tanımadı"sı benzer ad önerisiyle, Google yapay zekâ modunun
+    # "anıldı"sı Reclaim.ai kaydıyla tamamlanır (25 Eyl özeti: "kısmi, koşullu"). Dayanak ad karışıklığı satırları (ham cevapta birebir).
+    ad_satiri = {r_[1]: r_ for r_ in KARISIKLIK if r_[0] == "o4"}
+    EK_MARKA = {"claude": ("; benzer adlar önerdi", "; suggested similar names", ()),
+                "aimode": ("; Reclaim.ai ile karışmış olabileceğini de yazdı", "; also wrote it might be mixed up with Reclaim.ai", ("Reclaim.ai",))}
+    for m, (_, _, gerek) in EK_MARKA.items():
+        if not ad_satiri[m][4] or not set(gerek) <= set(ad_satiri[m][4]):
+            dur("soru tablosu: %s marka hücresinin eki ad karışıklığı satırına dayanmıyor" % m)
+    sat_soru = []
+    for r in o3["satirlar"]:
+        s_ = next(x for x in CM.SAYFALAR if x["no"] == r["no"])
+        hucre = dict(r4[r["no"]], claude=o4["claude_hucre"][r["no"]], chatgpt=r["chatgpt"], perplexity=r["perplexity"])
+        if r["no"] == marka_no:
+            hucre.update({m: (hucre[m][0], hucre[m][1] + e_tr, hucre[m][2] + e_en) for m, (e_tr, e_en, _) in EK_MARKA.items()})
+        sat_soru.append([str(r["no"]), '<a href="/cevap/%s" lang="%s">%s</a>' % (s_["slug"], r["dil"], esc(r["sorgu"]))]
+                        + [S.s(hucre[m][1], hucre[m][2]) for m, _ in m6])
+    tablo_soru = _tablo(S, bas_soru, sat_soru, "v-soru", genis=True)
     bas_ad = [("Motor", "Engine"), ("Ölçüm", "Measurement"), ("Cevaptan birebir", "Verbatim from the answer"),
               ("Öne sürülen başka ad", "Other name put forward")]
     sat_ad = []
@@ -748,6 +803,19 @@ def vaka_sayfasi(Y, M):
              '<p class="kisa"%s>%s%s</p>' % (giris(3), S.s(V["giris"]["tr"], V["giris"]["en"]), S.iz(V["giris"]["iz"])),
              '<p class="yazan">%s%s</p>' % (S.s(V["onemli"]["tr"], V["onemli"]["en"]), S.iz(V["onemli"]["iz"])),
              yazan(S), lejant(S), "</section>",
+             '<section class="bolum"><h2 id="v-soru">%s</h2><p>%s%s</p>%s</section>'
+             % (S.s("%d hedef soru ve %s motorda taban" % (o3["soru"], O.sayi_yazi(len(m6))),
+                    "The %d target questions and the baseline on %s engines" % (o3["soru"], O.sayi_yazi(len(m6), True))),
+                S.s("Sorular ölçüldüğü gibi, birebir ve kendi dilinde; her soru kendi cevap sayfasına bağlı. %d. soru markanın adını taşır, öbür %d soru taşımaz. "
+                    "Claude, Gemini ve Google'ın yapay zekâ modu ile özeti %d Eylül'de, ChatGPT ve Perplexity %d Eylül'de soruldu."
+                    % (marka_no, o3["marka_disi_n"], o4["gun"], o3["gun"]),
+                    "The questions are as measured, verbatim and in their own language; each one links to its answer page. Question %d contains the brand name, "
+                    "the other %d do not. Claude, Gemini and Google's AI Mode and AI Overviews were asked on %d September, ChatGPT and Perplexity on %d September."
+                    % (marka_no, o3["marka_disi_n"], o4["gun"], o3["gun"])),
+                S.iz(["biCkn4qo", "tgbi10vb"]), tablo_soru),
+             '<section class="bolum"><h2 id="v-ad">%s</h2><p>%s%s</p>%s</section>'
+             % (S.s("Marka sorusunda ad karışıklığı", "Name confusion in the brand question"),
+                S.s(V["karisiklik"]["tr"], V["karisiklik"]["en"]), S.iz(V["karisiklik"]["iz"]), tablo_ad),
              '<section class="bolum"><h2 id="v-olcum">%s</h2><p>%s</p>%s<p class="not">%s%s</p></section>'
              % (S.s("Önce: %s ölçümün tabanı" % O.sayi_yazi(len(OLCUM_DIZIN)), "Before: the baseline from %s measurements" % O.sayi_yazi(len(OLCUM_DIZIN), True)),
                 S.s("Her satır Recla'nın ölçüm kaydından okunur. \"Recla cevapta\" motorun cevap metninde Recla adının geçmesidir; \"kaynakta\" gösterilen kaynaklar arasında recla.app adresinin olmasıdır.",
@@ -756,16 +824,6 @@ def vaka_sayfasi(Y, M):
                 S.s("Ölçülemeyen motorun sebebi kayıtta yazılı: Gemini API anahtarının projesi erişim reddi verdi (%s Eylül'de Gemini girişsiz web üzerinden ölçüldü), Google ilk koşularda doğrulama sayfası (reCAPTCHA) gösterdi (%s Eylül'de göstermedi), ChatGPT ilk koşuda sayfayı yüklemedi, Grok girişsiz cevap vermedi. Doğrulama engeli aşılmaz." % (o4["gun"], o4["gun"]),
                     "The reason for each unmeasured engine is in the record: the Gemini API key's project returned an access denial (on %s September Gemini was measured through the web without login), Google showed a verification page (reCAPTCHA) in the early runs (not on %s September), ChatGPT did not load the page in the first run, and Grok did not answer without login. Verification checks are not bypassed." % (o4["gun"], o4["gun"])),
                 S.iz(["XJUqWH34"])),
-             '<section class="bolum"><h2 id="v-soru">%s</h2><p>%s</p>%s<h3 id="v-soru4">%s</h3>%s</section>'
-             % (S.s("%s ve %s: %d soru, altı motor" % (g3tr.split(" ")[0], g4tr, o3["soru"]), "%s and %s: %d questions, six engines" % (g3en.split(" ")[0], g4en, o3["soru"])),
-                S.s("Sorular birebir ve kendi dilinde. %d. soru markanın adını taşır; öbür %d soru taşımaz." % (next(r["no"] for r in o3["satirlar"] if "recla" in katla(r["sorgu"])), o3["marka_disi_n"]),
-                    "The questions are verbatim and in their own language. Question %d contains the brand name; the other %d do not." % (next(r["no"] for r in o3["satirlar"] if "recla" in katla(r["sorgu"])), o3["marka_disi_n"])),
-                tablo2,
-                S.s("%s: aynı %d soru, Gemini ve Google" % (g4tr, o4["soru"]), "%s: the same %d questions, Gemini and Google" % (g4en, o4["soru"])),
-                tablo2b),
-             '<section class="bolum"><h2 id="v-ad">%s</h2><p>%s%s</p>%s</section>'
-             % (S.s("Marka sorusunda ad karışıklığı", "Name confusion in the brand question"),
-                S.s(V["karisiklik"]["tr"], V["karisiklik"]["en"]), S.iz(V["karisiklik"]["iz"]), tablo_ad),
              '<section class="bolum"><h2 id="v-ordu">%s</h2><p>%s%s</p>%s</section>'
              % (S.s("Ordu: GEO Robotu ve asistan robotları", "The army: the GEO Robot and its assistant robots"),
                 S.s(V["ordu_giris"]["tr"], V["ordu_giris"]["en"]), S.iz(V["ordu_giris"]["iz"]), tablo3),
@@ -779,7 +837,7 @@ def vaka_sayfasi(Y, M):
              % (S.s("Dürüstlük", "Honesty"), S.s(V["durustluk"]["tr"], V["durustluk"]["en"]), S.iz(V["durustluk"]["iz"]),
                 S.s("Aynı yöntemin bir müşteride uygulanışı, adı çıkarılmış: [Vaka: yapay zekâ aramalarında görünürlük teşhisi](/vaka/danismanlik-gorunurluk). Hedef sorulara cevaplar: [Cevaplar](/cevaplar).",
                     "The same method applied to a client, anonymised: [Case: AI search visibility diagnosis](/vaka/danismanlik-gorunurluk). Answers to the target questions: [Answers](/cevaplar).")),
-             son_bolum(S), imza(S), "</main>"]
+             son_bolum(S, alt=False), imza(S), "</main>"]
     title, desc = V["baslik"], V["aciklama"]
     sayfa_d = {"@type": "WebPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc, "inLanguage": "tr",
                "isPartOf": {"@id": SITE + "/#site"}, "about": varlik_ref(), "publisher": {"@id": SITE + "/#kurum"},
@@ -999,6 +1057,25 @@ def dayanak_dogrula(masters=MASTERS, sessiz=False):
         dur("kaynak izi dayanağı ham derste yok: %s" % kotu[:3])
     return len(D), say
 
+# KAMUSAL SÖZCÜK KAPISI (koordinatör 25 Eyl): 12 hedef sorunun yazdığı kamusal sayfalarda (vaka, dizin) "ders", "kampüs" ve fiyat
+# sözcükleri geçmez; soruların kendi metni olduğu gibi kalır. "ders" kur_ortak.terim_kapisi'nde (her sayfada); burada kampüs ve fiyat.
+KAMUSAL_SAYFA = ("cevaplar.html", "vaka/recla-geo/index.html")
+_HARF_TR = "0-9a-zçğıöşüâîû"
+KAMUSAL_YASAK = re.compile(r"(?<![%s])(kamp[üu]s\w*|campus\w*|fiyat\w*|ücret\w*|dolar\w*|maliyet\w*|bütçe\w*|abonelik\w*|price\w*|pricing|"
+                           r"costs?|fees?|free|paid|budgets?|subscriptions?|usd|tl)(?![%s])|[$₺€]" % (_HARF_TR, _HARF_TR), re.I)
+
+def kamusal_kapisi(ad, doc, muaf):
+    """Görünen metin + TR/EN sözlükleri; muaf = soruların kendi metni (ölçülen sorgu ve sayfanın TR/EN sorusu)."""
+    sozluk = " ".join(v for s in re.findall(r"var TR=(\{.*?\}), EN=(\{.*?\});", doc, re.S) for d in s for v in json.loads(d).values())
+    head = doc.split("</head>", 1)[0]                   # başlık ve açıklama da kamusal (arama sonucunda görünür)
+    bas = " ".join(x for tup in re.findall(r'<title>([^<]*)</title>|<meta name="description" content="([^"]*)"', head) for x in tup if x)
+    metin = govde_metni(doc) + " " + html.unescape(re.sub(r"<[^>]+>", " ", sozluk)) + " " + html.unescape(bas)
+    for q in sorted(set(muaf), key=len, reverse=True):
+        metin = metin.replace(q, " ")
+    bul = sorted({m.group(0) for m in KAMUSAL_YASAK.finditer(metin)})
+    if bul:
+        dur("%s: kamusal sayfada kampüs ya da fiyat sözcüğü (soru metni dışında): %s" % (ad, bul[:6]))
+
 def ortak_kapilar(ad, doc):
     css_kapisi(doc, ad); hareket_kapisi(doc, ad); cip_kapisi(doc, ad); kunye_kapisi(doc, ad); terim_kapisi(doc, ad)
     for yer, t in (("sayfa", doc),):
@@ -1086,6 +1163,8 @@ def uret(hedef=None, sessiz=False):
                     + [re.sub(r"<[^>]+>", " ", v) for v in list(S.tr.values()) + list(S.en.values())],
                     izinli, sorgular)
         ortak_kapilar(ad, doc)
+        if ad in KAMUSAL_SAYFA:
+            kamusal_kapisi(ad, doc, sorgular + [x for s in CM.SAYFALAR for x in s["soru"]])
         gun = O.sayfa_tarihi(ad, doc)
         doc, n = O.tarih_yaz(doc, gun)
         if n != 1:
@@ -1169,6 +1248,9 @@ def sina():
         ("ad karışıklığı: cevapta olmayan ad", lambda: ad_satiri("o4", "gemini", adlar=("Reclaim.ai", "Rekla.ai"))),
         ("ad karışıklığı: ChatGPT'ye uydurma ad", lambda: ad_satiri("o3", "chatgpt", adlar=("Reclaim.ai",))),
         ("ad karışıklığı: ölçülen motor satırı eksik", lambda: KARISIKLIK.__delitem__(next(j for j, r in enumerate(KARISIKLIK) if r[1] == "perplexity"))),
+        ("kamusal: vakada fiyat sözcüğü", lambda: CM.VAKA["giris"].update(tr=CM.VAKA["giris"]["tr"] + " Teşhis ücretsizdir.")),
+        ("kamusal: vakanın EN sözlüğünde 'free'", lambda: CM.VAKA["giris"].update(en=CM.VAKA["giris"]["en"] + " The diagnosis is free.")),
+        ("kamusal: dizinde kampüs sözcüğü", lambda: CM.DIZIN["giris"].update(tr=CM.DIZIN["giris"]["tr"] + " Kampüs notlarından derlendi.")),
     ]
     kalan = 0
     print("kur_cevap sınama · geçici dizin: %s" % kok)
