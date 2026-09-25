@@ -20,6 +20,39 @@ AY_UZUN = {1: "Ocak", 2: "Şubat", 3: "Mart", 4: "Nisan", 5: "Mayıs", 6: "Hazir
            11: "Kasım", 12: "Aralık"}
 AY_UZUN_EN = {1: "January", 2: "February", 3: "March", 4: "April", 5: "May", 6: "June", 7: "July", 8: "August", 9: "September",
               10: "October", 11: "November", 12: "December"}
+# Akış metni dosya adına bağlı (akışın kendi adı basılmaz: iç sözcük taşıyabiliyor). envanter.py'den taşındı (25 Eyl):
+# test/kur-teshis-uretici.test.mjs akış yazabilecek betiği metninden tanıyor; ölçüm betiği yalnız okur.
+AKIS_METIN = {
+  "teshis-formu": ("Teşhis formu", "Diagnosis form", "Sitedeki formdan gelen başvuruyu kaydeder, rızayı yazar, onay e-postasını gönderir.",
+                   "Records an application from the site form, stores consent and sends the confirmation email."),
+  "cal-booking": ("Randevu kaydı", "Booking record", "Takvimden gelen randevuyu adayın kaydına işler.", "Writes a calendar booking onto the lead's record."),
+  "mail-outbound": ("Giden e-posta", "Outgoing email", "Uyum kapısından geçen e-postayı gönderir.", "Sends the emails that pass the compliance gate."),
+  "mail-inbound": ("Gelen e-posta", "Incoming email", "Gelen e-postayı doğru kayda bağlar.", "Attaches an incoming email to the right record."),
+  "mail-bounce": ("Teslim olayları", "Delivery events", "Teslim, geri dönüş ve şikâyet olaylarını kaydeder.", "Records delivery, bounce and complaint events."),
+  "resend-bekci": ("Teslim bekçisi", "Delivery watcher", "İki saatte bir teslim sorunu arar, sabah özet gönderir.", "Looks for delivery problems every two hours and sends a morning summary."),
+  "resend-geriye-donuk": ("Geriye dönük teslim okuması", "Backfill of delivery events", "Kaçan teslim olaylarını bir kez geriye dönük okur.", "Reads missed delivery events once, backwards."),
+  "robot-hareket": ("Hareket yazıcısı", "Activity writer", "Toplayıcının paketini canlı hareket listesine yazar.", "Writes the collector's package to the live activity list."),
+  "isletme-tanisi": ("İşletme teşhisi", "Business diagnosis", "Ana sayfadaki kutudan gelen işletme için kaynak izli teşhis üretir.", "Produces a diagnosis with a Source Trail for the business typed into the home page box."),
+  "insider-test": ("İçeriden görüşme formu", "Insider interview form", "Görüşme formunun cevabını kaydeder ve bildirir.", "Records and announces an interview form answer."),
+  "lead-search": ("Aday arama", "Lead search", "İşletme sahibinin kendi anahtarıyla haritada işletme arar.", "Searches the map for businesses with the owner's own key."),
+  "enrich-lead": ("Aday zenginleştirme", "Lead enrichment", "Adayın alan adından iletişim adresini bulur.", "Finds a contact address from a lead's domain."),
+  "cron-followup": ("Sabah takibi", "Morning follow-up", "Her sabah takip taslaklarını hazırlar.", "Prepares follow-up drafts every morning."),
+  "cron-retry": ("Bekleyen mesaj denemesi", "Queued message retry", "Bekleyen mesajları sabah yeniden dener.", "Retries queued messages in the morning."),
+  "ig-inbound": ("Instagram gelen mesaj", "Instagram incoming message", "Gelen Instagram mesajını imza kapısından geçirip kaydeder.", "Records an incoming Instagram message after a signature check."),
+  "ig-outbound": ("Instagram cevap", "Instagram reply", "Onaylanan cevabı Instagram'dan gönderir.", "Sends an approved reply on Instagram."),
+  "wa-inbound": ("WhatsApp gelen mesaj", "WhatsApp incoming message", "WhatsApp'tan gelen mesajı işler.", "Handles an incoming WhatsApp message."),
+  "wa-outbound": ("WhatsApp gönderim", "WhatsApp sending", "Onaylanan mesajı WhatsApp'tan gönderir.", "Sends an approved message on WhatsApp."),
+  "channel-connect": ("Kanal bağlama", "Channel connect", "İşletmenin kanalını (e-posta, mesaj) Recla'ya bağlar.", "Connects a business's channel (email, messaging) to Recla."),
+  "channel-disconnect": ("Kanal ayırma", "Channel disconnect", "Bağlı kanalı ayırır.", "Disconnects a channel."),
+  "wa-command-panel": ("WhatsApp komut paneli", "WhatsApp command panel", "WhatsApp'tan komut ve sohbet paneli.", "A command and chat panel over WhatsApp."),
+  "batch-fire": ("Toplu gönderim (eski)", "Batch sending (old)", "Onaylanan toplu gönderimi eski mesaj hattından yollardı.", "Used to send approved batches over the old messaging line."),
+  "lead-pipeline": ("Aday hattı (eski)", "Lead pipeline (old)", "Haritadan aday çekip veritabanına yazardı.", "Used to pull leads from the map into the database."),
+  "wa-webhook": ("Eski WhatsApp girişi", "Old WhatsApp webhook", "Eski mesaj sağlayıcısından gelen mesaj ve durum olaylarını alırdı.", "Used to receive messages and status events from the old provider."),
+  "canli:vapi-arama-ozeti": ("Sesli görüşme özeti", "Voice call summary", "Sesli görüşme bitince özetini kaydeder ve bildirir.", "Records and announces a voice call's summary when it ends."),
+  "canli:vapi-randevu": ("Sesli asistanın randevu aracı", "Voice assistant's booking tool", "Sesli asistan için takvimden boş saati okur ve randevu yazar.", "Reads open slots and books a call for the voice assistant."),
+  "canli:vapi-web": ("Tarayıcıdan sesli görüşme", "Voice call from the browser", "Sitedeki konuşma düğmesinin görüşmesini açar; tavanı sayar.", "Opens the call behind the site's talk button and counts its cap."),
+}
+
 DURUM_SINIF = {"calisiyor": "kurulu", "kurulu": "insa", "kismen": "insa", "kurulmadi": "yok"}
 SISTEM_SINIF = {"acik": "kurulu", "yuklu": "kurulu", "kurulu": "insa", "onay": "insa", "kapali": "yok", "depoda": "yok",
                 "yuklenmedi": "yok", "zamanlayici_kapali": "yok", "emekli": "yok", "eski": "yok"}
@@ -151,20 +184,23 @@ def kadro(m, v, k, kim):
     b_kosu = s["asistan_kosu"] - r_kosu - i_kosu            # başsız robot koşularının açtığı asistan robotlar (robotun kendisi ya da kayıtta yok)
     p = ['<section class="bolum" id="kadro"><h2 class="gozetim">' + m.s("Kadro: kim çalışıyor, kaç kez çalıştı", "The crew: who works and how often") + "</h2>"
          '<p class="duz">' + m.s(
-            "%d robot · %d asistan robot rolünde %d koşu (Reader'ın %d, işçi oturumlarının %d, başsız robot koşularının %d) · %d sistem · %d sahibin %d aracı. Robot sayısı ile koşu sayısı ayrı tutulur: robot, tanım dosyası olan adlı işçidir; koşu, onun bir çalışmasıdır."
-            % (s["robot"], s["asistan_rol"], s["asistan_kosu"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac_sahip"], s["arac"]),
-            "%d robots · %d runs in %d assistant robot roles (Reader's %d, the worker sessions' %d, the headless robot runs' %d) · %d systems · %d tools from %d owners. Robots and runs are counted apart: a robot is a named worker with a definition file; a run is one of its jobs."
-            % (s["robot"], s["asistan_kosu"], s["asistan_rol"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac"], s["arac_sahip"])) + "</p>" + _iz(k, kim, ["XJUqWH34", "a0GjG6td"]) +
+            "%d insan · %d robot · %d asistan robot rolünde %d koşu (Reader'ın %d, işçi oturumlarının %d, başsız robot koşularının %d) · %d sistem · %d sahibin %d aracı. Robot sayısı ile koşu sayısı ayrı tutulur: robot, tanım dosyası olan adlı işçidir; koşu, onun bir çalışmasıdır."
+            % (s["insan"], s["robot"], s["asistan_rol"], s["asistan_kosu"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac_sahip"], s["arac"]),
+            "%d people · %d robots · %d runs in %d assistant robot roles (Reader's %d, the worker sessions' %d, the headless robot runs' %d) · %d systems · %d tools from %d owners. Robots and runs are counted apart: a robot is a named worker with a definition file; a run is one of its jobs."
+            % (s["insan"], s["robot"], s["asistan_kosu"], s["asistan_rol"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac"], s["arac_sahip"])) + "</p>" + _iz(k, kim, ["XJUqWH34", "a0GjG6td"]) +
          '<p class="aciklama">' + m.s(
             "Ölçüm: %s. Robotların tanım dosyaları, kayıt klasörleri, oturum dökümleri ve ajan kayıtları diskten sayıldı; ajanın açıklaması, görev metni, kişi ve müşteri adı buraya basılmaz, yalnız rolü ve sayısı. Kurulmamış olan 0 diye değil “kurulmadı” diye yazar."
             % uzun(v["an"]),
             "Measured: %s. The robots' definition files, record folders, session transcripts and agent records were counted from disk; an agent's description, task text and any person or client name are not printed here, only its role and count. Anything not installed says “not installed”, not 0."
             % uzun(v["an"], True)) + " " + _iz(k, kim, ["XJUqWH34"]) + "</p>"]
-    # 0 · The Reader
-    p.append('<div class="rol"><h3>The Reader</h3><p>' + m.s(
-        "Run Keyboard'un başındaki insan, sistemin kök anahtarı. Hesabı o açar, “evet”i o verir; gerisini robotlar yapar. Tek tuş (One Key): bir tuş, bir hareket; her basışın kaydı tutulur.",
-        "The person at the Run Keyboard, the system's root key. They open the accounts and give the “yes”; the robots do the rest. One Key: one key, one action, and every press is on record.") +
-        "</p>" + _iz(k, kim, ["SJ9l98kf", "XJUqWH34"]) +
+    # 0 · insanlar: bilinen üyeler (The Reader, 6. Robot) + açıklanmamış yer (sayıya girmez)
+    uye = {x["id"]: x for x in v.get("insanlar", [])}
+    p.append('<p class="duz">' + m.s(
+        "İnsanlar: %d bilinen üye. Robot sayısına girmezler; adları ve kullanıcı adları yayında yok." % s["insan"],
+        "People: %d known members. They are not counted as robots; their names and handles are not published." % s["insan"]) + "</p>")
+    rd_uye = uye.get("the-reader", {})
+    p.append('<div class="rol"><h3>The Reader</h3><p>' + m.s(*E.INSAN_METIN["the-reader"][2:]) +
+        "</p>" + _iz(k, kim, rd_uye.get("iz")) +
         '<p class="sayac">' + m.s(
             "Son %d günde: %d mesaj · %d oturum · %d etkin gün · mesaj gönderdiği %d ayrı saat · ilk %s · son %s"
             % (h["gun"], h["mesaj"], h["oturum"], h["etkin_gun"], h["etkin_saat"], tarih(h["ilk"]), tarih(h["son"])),
@@ -175,6 +211,18 @@ def kadro(m, v, k, kim):
             % (rd["tek_tus"], gun(rd["toplam"]["ilk"]), rd["toplam"]["mesaj"], rd["toplam"]["oturum"]),
             "Worker sessions started with one key: %d (opened with one message, then worked with no further key press). Since %s: %d messages, %d sessions in total. Only a message's time is counted, never its content."
             % (rd["tek_tus"], gun(rd["toplam"]["ilk"], True), rd["toplam"]["mesaj"], rd["toplam"]["oturum"])) + "</p></div>")
+    for uid, x in uye.items():
+        if uid == "the-reader":
+            continue
+        a_tr, a_en, n_tr, n_en = E.INSAN_METIN[uid]
+        katki = E.INSAN_KATKI.get(uid)
+        p.append('<div class="rol"><h3>' + m.s(a_tr, a_en) + "</h3><p>" + m.s(n_tr, n_en) + "</p>" + _iz(k, kim, x.get("iz")) +
+                 ('<p class="sayac">' + m.s("İlk katkısı (%s kaydı): %s." % (tarih(x.get("katki")), katki[0]),
+                                            "First contribution (record of %s): %s." % (tarih(x.get("katki"), True), katki[1])) + "</p>" if katki else "") +
+                 "</div>")
+    for y in v.get("insan_acik_yer", []):
+        tr, en = E.ACIKLANMAMIS_METIN[y["id"]]
+        p.append('<p class="aciklama">' + m.s(tr + ". Bilinen üye sayısına girmez.", en + ". Not counted among the known members.") + "</p>")
     # 1 · Reader Robot
     p.append('<div class="rol"><h3>' + m.s("Reader Robot · Reader Claude (şef)", "Reader Robot · Reader Claude (the conductor)") + "</h3><p>" +
              m.s(*E.ROBOT_METIN["reader-claude"][2:]) + "</p>" + _iz(k, kim, sef["iz"] if sef else []) +
@@ -256,7 +304,7 @@ def robotlar(m, v, k, kim):
 def _sistem_adi(x, v):
     sid = x["id"]
     if sid.startswith("n8n:") or sid.startswith("canli:"):
-        a = E.AKIS_METIN.get(sid.split(":", 1)[1] if sid.startswith("n8n:") else sid)
+        a = AKIS_METIN.get(sid.split(":", 1)[1] if sid.startswith("n8n:") else sid)
         return a if a else (sid, sid) + E.SISTEM_METIN_YOK
     if sid.startswith("uretici:"):
         u = E.URETICI.get(sid.split(":", 1)[1])
@@ -388,7 +436,7 @@ def kadro_kapisi(parca_html, m_tr, m_en):
         raise KadroDurdu("kadro: yeni bölümde yasak sözcük: %r. BASILMADI" % y.group(0))
     y = E._YASAK.search(metin)
     if y:
-        raise KadroDurdu("kadro: yeni bölümde yasak biçim: %r. BASILMADI" % y.group(0)[:30])
+        raise KadroDurdu("kadro: yeni bölümde yasak biçim (e-posta · @kullanıcı adı · yol · adres): %r. BASILMADI" % y.group(0)[:30])
     return True
 
 

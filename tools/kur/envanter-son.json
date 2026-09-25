@@ -1,7 +1,9 @@
 {
  "surum": 1,
- "an": "2026-09-25T19:35:19",
+ "an": "2026-09-25T19:46:45",
  "sayilar": {
+  "insan": 2,
+  "insan_acik_yer": 1,
   "robot": 20,
   "robot_kurulmadi": 1,
   "robot_calisiyor": 15,
@@ -21,28 +23,53 @@
   "arac_sahip": 23,
   "kaynak_kayit": 686
  },
+ "insanlar": [
+  {
+   "id": "the-reader",
+   "tanim": "$/Bilinc/recla/gorsel-plan-24eyl/00-OKUMA.md:81",
+   "iz": [
+    "SJ9l98kf",
+    "XJUqWH34"
+   ]
+  },
+  {
+   "id": "robot-6",
+   "tanim": "$/Bilinc/recla/marka/KARAR-logo-pil.md:168",
+   "katki": "2026-09-25T19:42:00",
+   "mesaj": "2026-09-25T19:41:40",
+   "iz": [
+    "OULS5Fpu"
+   ]
+  }
+ ],
+ "insan_acik_yer": [
+  {
+   "id": "robot-1-5",
+   "kaynak": "kullanici-25eyl"
+  }
+ ],
  "reader": {
   "toplam": {
-   "mesaj": 505,
+   "mesaj": 508,
    "oturum": 35,
    "ilk": "2026-08-03T19:28:44"
   },
   "hafta": {
    "gun": 7,
-   "bas": "2026-09-18T19:35:19",
-   "mesaj": 406,
+   "bas": "2026-09-18T19:46:45",
+   "mesaj": 409,
    "oturum": 33,
    "etkin_gun": 6,
    "etkin_saat": 71,
    "ilk": "2026-09-20T18:58:47",
-   "son": "2026-09-25T19:34:18"
+   "son": "2026-09-25T19:43:14"
   },
   "tek_tus": 27
  },
  "reader_robot": {
   "sef_oturumu": 2,
   "ilk": "2026-08-20T21:40:32",
-  "son": "2026-09-25T19:35:12",
+  "son": "2026-09-25T19:43:44",
   "is_akisi": 122
  },
  "robotlar": [
@@ -68,10 +95,10 @@
     "şef oturumu",
     "conductor sessions"
    ],
-   "son": "2026-09-25T19:35:12",
+   "son": "2026-09-25T19:43:44",
    "olctu": [
-    "son 24 saatte 147 asistan robot koşusu başlattı",
-    "started 147 assistant robot runs in the last 24 hours"
+    "son 24 saatte 142 asistan robot koşusu başlattı",
+    "started 142 assistant robot runs in the last 24 hours"
    ],
    "ogrendi": [
     "kayıtta var; serbest metin olduğu için buraya basılmaz",

@@ -237,7 +237,7 @@ def oturumlar(dokum=DOKUM, kok=KOK, robot_harita=None):
     robotlar = sorted(d.name for d in (kok/"Robotlar").iterdir() if (d/"KIMLIK.md").is_file()) if (kok/"Robotlar").is_dir() else []
     sonuc = []
     for f in sorted(dokum.glob("*/*.jsonl")):
-        insan, baslik, ilk_insan = [], "", ""
+        insan, baslik, ilk_insan, isaret = [], "", "", {}
         ilk = son = None
         with open(f, encoding="utf-8", errors="replace") as fh:
             for satir in fh:
@@ -261,8 +261,13 @@ def oturumlar(dokum=DOKUM, kok=KOK, robot_harita=None):
                 t = zaman(d.get("timestamp"))
                 if t:
                     insan.append(t)
+                    govde = metin((d.get("message") or {}).get("content"))
                     if not ilk_insan:
-                        ilk_insan = metin((d.get("message") or {}).get("content"))[:400]
+                        ilk_insan = govde[:400]
+                    # Katman 0: The Reader'ın bir üyeyi adlandırdığı mesajın yalnız ANI (içerik saklanmaz, JSON'a girmez)
+                    for uid, desen in INSAN_ISARET.items():
+                        if desen.search(govde) and (uid not in isaret or t < isaret[uid]):
+                            isaret[uid] = t
         _, sd = ilk_son_satir(f)
         son = zaman((sd or {}).get("timestamp")) or (max(insan) if insan else ilk)
         oid = f.stem
@@ -274,7 +279,7 @@ def oturumlar(dokum=DOKUM, kok=KOK, robot_harita=None):
             tur = "robot"
             robot = robot_harita.get(oid) or _proje_robotu(f.parent.name, robotlar)
         sonuc.append({"id": oid, "tur": tur, "robot": robot, "insan": sorted(insan), "ilk": ilk, "son": son,
-                      "tek_tus": bool(insan) and len(insan) == 1 and tur == "isci"})
+                      "tek_tus": bool(insan) and len(insan) == 1 and tur == "isci", "isaret": isaret})
     return sonuc
 
 
@@ -494,20 +499,25 @@ def izler(yol, n=12):
             sira.append(i)
     return sira[:n]
 
-def izler_satir(yol, n):
-    """Yalnız n. satırdaki kaynak izi kimlikleri (ters tırnaklı), satırdaki sırayla."""
+def izler_satir(yol, n, m=None):
+    """Yalnız n. satırdaki (m verilirse n..m) kaynak izi kimlikleri, satırdaki sırayla: ters tırnaklı kod ya da sitenin
+    sözlüğünde bulunan çıplak kod."""
+    m = m or n
+    bil, sira = bilinen_izler(), []
     try:
         with open(yol, encoding="utf-8", errors="replace") as fh:
             for i, s in enumerate(fh, 1):
-                if i == n:
-                    sira = []
-                    for m in _IZ.finditer(s):
-                        if m.group(1) not in sira and re.search(r"[0-9]", m.group(1)) and re.search(r"[A-Za-z]", m.group(1)):
-                            sira.append(m.group(1))
-                    return sira
+                if n <= i <= m:
+                    aday = sorted([(x.start(), x.group(1)) for x in _IZ.finditer(s)] +
+                                  [(x.start(), x.group(1)) for x in _CIPLAK.finditer(s) if x.group(1) in bil])
+                    for _, z in aday:
+                        if z not in sira and re.search(r"[0-9]", z) and re.search(r"[A-Za-z]", z):
+                            sira.append(z)
+                if i > m:
+                    break
     except OSError:
         pass
-    return []
+    return sira
 
 def satir_no(yol, desen):
     """Dosyada desenin geçtiği ilk satır (1'den). Yoksa None."""
@@ -799,36 +809,7 @@ def robotlar(kok=KOK, oturum_listesi=(), ajan_listesi=(), an=None, gunluk=True, 
 # ——— 4 · sistemler ———————————————————————————————————————————————————————————————————————————————
 # Akış metni dosya adına bağlı (akışın kendi adı basılmaz: "ders kimlikli" gibi iç sözcük taşıyabiliyor). Canlı durum: en yeni
 # kayıtlı canlı n8n listesi (●aktif / ○kapalı); canlıya bağlanılmaz. Listede yoksa "yalnız depoda".
-AKIS_METIN = {
-  "teshis-formu": ("Teşhis formu", "Diagnosis form", "Sitedeki formdan gelen başvuruyu kaydeder, rızayı yazar, onay e-postasını gönderir.",
-                   "Records an application from the site form, stores consent and sends the confirmation email."),
-  "cal-booking": ("Randevu kaydı", "Booking record", "Takvimden gelen randevuyu adayın kaydına işler.", "Writes a calendar booking onto the lead's record."),
-  "mail-outbound": ("Giden e-posta", "Outgoing email", "Uyum kapısından geçen e-postayı gönderir.", "Sends the emails that pass the compliance gate."),
-  "mail-inbound": ("Gelen e-posta", "Incoming email", "Gelen e-postayı doğru kayda bağlar.", "Attaches an incoming email to the right record."),
-  "mail-bounce": ("Teslim olayları", "Delivery events", "Teslim, geri dönüş ve şikâyet olaylarını kaydeder.", "Records delivery, bounce and complaint events."),
-  "resend-bekci": ("Teslim bekçisi", "Delivery watcher", "İki saatte bir teslim sorunu arar, sabah özet gönderir.", "Looks for delivery problems every two hours and sends a morning summary."),
-  "resend-geriye-donuk": ("Geriye dönük teslim okuması", "Backfill of delivery events", "Kaçan teslim olaylarını bir kez geriye dönük okur.", "Reads missed delivery events once, backwards."),
-  "robot-hareket": ("Hareket yazıcısı", "Activity writer", "Toplayıcının paketini canlı hareket listesine yazar.", "Writes the collector's package to the live activity list."),
-  "isletme-tanisi": ("İşletme teşhisi", "Business diagnosis", "Ana sayfadaki kutudan gelen işletme için kaynak izli teşhis üretir.", "Produces a diagnosis with a Source Trail for the business typed into the home page box."),
-  "insider-test": ("İçeriden görüşme formu", "Insider interview form", "Görüşme formunun cevabını kaydeder ve bildirir.", "Records and announces an interview form answer."),
-  "lead-search": ("Aday arama", "Lead search", "İşletme sahibinin kendi anahtarıyla haritada işletme arar.", "Searches the map for businesses with the owner's own key."),
-  "enrich-lead": ("Aday zenginleştirme", "Lead enrichment", "Adayın alan adından iletişim adresini bulur.", "Finds a contact address from a lead's domain."),
-  "cron-followup": ("Sabah takibi", "Morning follow-up", "Her sabah takip taslaklarını hazırlar.", "Prepares follow-up drafts every morning."),
-  "cron-retry": ("Bekleyen mesaj denemesi", "Queued message retry", "Bekleyen mesajları sabah yeniden dener.", "Retries queued messages in the morning."),
-  "ig-inbound": ("Instagram gelen mesaj", "Instagram incoming message", "Gelen Instagram mesajını imza kapısından geçirip kaydeder.", "Records an incoming Instagram message after a signature check."),
-  "ig-outbound": ("Instagram cevap", "Instagram reply", "Onaylanan cevabı Instagram'dan gönderir.", "Sends an approved reply on Instagram."),
-  "wa-inbound": ("WhatsApp gelen mesaj", "WhatsApp incoming message", "WhatsApp'tan gelen mesajı işler.", "Handles an incoming WhatsApp message."),
-  "wa-outbound": ("WhatsApp gönderim", "WhatsApp sending", "Onaylanan mesajı WhatsApp'tan gönderir.", "Sends an approved message on WhatsApp."),
-  "channel-connect": ("Kanal bağlama", "Channel connect", "İşletmenin kanalını (e-posta, mesaj) Recla'ya bağlar.", "Connects a business's channel (email, messaging) to Recla."),
-  "channel-disconnect": ("Kanal ayırma", "Channel disconnect", "Bağlı kanalı ayırır.", "Disconnects a channel."),
-  "wa-command-panel": ("WhatsApp komut paneli", "WhatsApp command panel", "WhatsApp'tan komut ve sohbet paneli.", "A command and chat panel over WhatsApp."),
-  "batch-fire": ("Toplu gönderim (eski)", "Batch sending (old)", "Onaylanan toplu gönderimi eski mesaj hattından yollardı.", "Used to send approved batches over the old messaging line."),
-  "lead-pipeline": ("Aday hattı (eski)", "Lead pipeline (old)", "Haritadan aday çekip veritabanına yazardı.", "Used to pull leads from the map into the database."),
-  "wa-webhook": ("Eski WhatsApp girişi", "Old WhatsApp webhook", "Eski mesaj sağlayıcısından gelen mesaj ve durum olaylarını alırdı.", "Used to receive messages and status events from the old provider."),
-  "canli:vapi-arama-ozeti": ("Sesli görüşme özeti", "Voice call summary", "Sesli görüşme bitince özetini kaydeder ve bildirir.", "Records and announces a voice call's summary when it ends."),
-  "canli:vapi-randevu": ("Sesli asistanın randevu aracı", "Voice assistant's booking tool", "Sesli asistan için takvimden boş saati okur ve randevu yazar.", "Reads open slots and books a call for the voice assistant."),
-  "canli:vapi-web": ("Tarayıcıdan sesli görüşme", "Voice call from the browser", "Sitedeki konuşma düğmesinin görüşmesini açar; tavanı sayar.", "Opens the call behind the site's talk button and counts its cap."),
-}
+# Akışların ekran metni (AKIS_METIN) kur_kadro.py'de: bu ölçüm betiği akış adını yazmaz, yalnız dosya adını kimlik yapar.
 CANLI_AKIS = {"canli:vapi-arama-ozeti": r"^Recla - Vapi Arama Özeti", "canli:vapi-randevu": r"^Recla - Vapi Randevu",
               "canli:vapi-web": r"^Recla - Vapi Web Görüşmesi \("}
 URETICI = {   # dosya → (TR, EN, basılan): hepsi tools/kur altında; dosya yoksa satır basılmaz
@@ -1036,6 +1017,53 @@ def kaynak_alanlari(kok=KOK):
     return sonuc
 
 
+# ——— 0 · insanlar: The Reader + kullanıcının adlandırdığı insan üyeler ——————————————————————————————————————
+# Katman 0 = insan üye sayısı (robot sayısına girmez). Üye ancak tanımı bir kayıt dosyasında bulunursa sayılır; gerçek ad ve kullanıcı
+# adı JSON'a ve sayfaya girmez (kayıttaki satır okunur, yalnız satır numarası ve zamanı alınır).
+# · The Reader: Run Keyboard'un başındaki insan (00-OKUMA.md "KEY / KEYBOARD", kullanıcının açıklaması 24 Eyl).
+# · 6. Robot: kullanıcı (25 Eyl 19:42, birebir, kullanıcı adı çıkarıldı): "Tamam bu whats'app taki … un ismi de 6. Robot". Dış göz:
+#   markayı bilmeyen sınayıcı; ana logonun rengini ve şimşek yönünü seçti (marka/KARAR-logo-pil.md). 1-5. Robot kimler: kayıtta yok,
+#   uydurulmaz (sıra numarası kullanıcının).
+INSAN_METIN = {
+  "the-reader": ("The Reader", "The Reader",
+      "Run Keyboard'un başındaki insan, sistemin kök anahtarı. Hesabı o açar, “evet”i o verir; gerisini robotlar yapar. Tek tuş (One Key): bir tuş, bir hareket; her basışın kaydı tutulur.",
+      "The person at the Run Keyboard, the system's root key. They open the accounts and give the “yes”; the robots do the rest. One Key: one key, one action, and every press is on record."),
+  "robot-6": ("6. Robot", "Robot No. 6",
+      "Dış göz: markayı bilmeyen sınayıcı. İnsan üye; adı ve kullanıcı adı yayında yok.",
+      "Outside eye: a tester who does not know the brand. A human member; name and handle are not published."),
+}
+INSAN_KATKI = {"robot-6": ("ana logonun rengi ve şimşek yönü; logo bu dış göz sınamasıyla kesinleşti",
+                           "the main logo's colour and the direction of its bolt; the logo was settled by this outside-eye test")}
+_KAYIT_ANI = re.compile(r"\((\d{1,2}) (Sep|Eyl) (\d{4}) (\d\d):(\d\d)\)")
+
+def insanlar(kok=KOK, isaretler=None):
+    """Katman 0 üyeleri. isaretler: {üye kimliği: The Reader'ın o üyeyi andığı ilk mesajın anı} (oturumlar()'dan; içerik yok)."""
+    isaretler = isaretler or {}
+    uye = []
+    okuma = kok/"Bilinc/recla/gorsel-plan-24eyl/00-OKUMA.md"
+    n = satir_no(okuma, r"KEY / KEYBOARD")
+    if n:
+        uye.append({"id": "the-reader", "tanim": "%s:%d" % (_rel(okuma), n), "iz": izler_satir(okuma, n, n + 2)})
+    logo = kok/"Bilinc/recla/marka/KARAR-logo-pil.md"
+    n = satir_no(logo, r"Dış göz = 6\. Robot")
+    if n:
+        with open(logo, encoding="utf-8", errors="replace") as fh:
+            satir = fh.read().splitlines()[n - 1]
+        z = _KAYIT_ANI.search(satir)
+        an = datetime.datetime(int(z.group(3)), 9, int(z.group(1)), int(z.group(4)), int(z.group(5))) if z else None
+        karar = satir_no(logo, r"Karar dış gözle verildi")
+        uye.append({"id": "robot-6", "tanim": "%s:%d" % (_rel(logo), n), "katki": iso(an), "mesaj": iso(isaretler.get("robot-6")),
+                    "iz": izler_satir(logo, karar) if karar else []})
+    return uye
+
+INSAN_ISARET = {"robot-6": re.compile(r"(?<![0-9])6\.\s*Robot")}
+# Açıklanmamış yer (elle tanımlı, kullanıcının sözüne dayanır): 1-5. Robot. Bilinen üye sayısına KATILMAZ (XJUqWH34:15 "pretend"
+# yasağı: bilinmeyen biri biliniyormuş gibi gösterilmez). Bir üye açıklanınca bu kayıt o üyeyle değiştirilir (INSAN_METIN + insanlar()).
+ACIKLANMAMIS = [{"id": "robot-1-5", "kaynak": "kullanici-25eyl"}]
+ACIKLANMAMIS_METIN = {"robot-1-5": ("1–5. Robot · zamanla açıklanacak", "Robots No. 1–5 · to be revealed in time")}
+ACIKLANMAMIS_KAYNAK = {"kullanici-25eyl": 'kullanıcı, 25 Eyl 2026 (birebir, 1-5. Robot için): "olmalı, zamanla açığa çıkabilir."'}
+
+
 # ——— 0 · The Reader ——————————————————————————————————————————————————————————————————————————————
 def reader(oturum_listesi, an, gun=7):
     """Run Keyboard başındaki insanın ölçülebilen izi: gönderdiği mesaj (tek tuşla başlatılan oturum dahil), açtığı oturum,
@@ -1065,10 +1093,16 @@ def olc(kok=KOK, dokum=DOKUM, an=None, gunluk=True, birlesmeler=None):
     for a in aj:
         sahipler.setdefault(a["sahip"], []).append(a)
     asistan = {s: rol_ozeti(v) for s, v in sahipler.items()}
+    isaret = {}
+    for o in ot:
+        for uid, t in o["isaret"].items():
+            isaret[uid] = min(isaret.get(uid, t), t)
+    ins = insanlar(kok, isaret)
     wf = {p.parts[-1] + "@" + p.parts[-4] for p in dokum.glob("*/*/subagents/workflows/wf_*") if p.is_dir()}
     wf_sef = {w for w in wf if tur.get(w.split("@")[1], ("", None))[0] == "sef"}
     sef = [o for o in ot if o["tur"] == "sef"]
     say = {
+        "insan": len(ins), "insan_acik_yer": len(ACIKLANMAMIS),
         "robot": sum(1 for r in rb if r["durum"] != "kurulmadi"), "robot_kurulmadi": sum(1 for r in rb if r["durum"] == "kurulmadi"),
         "robot_calisiyor": sum(1 for r in rb if r["durum"] == "calisiyor"),
         "asistan_rol": len({a["rol"] for a in aj}), "asistan_kosu": len(aj),
@@ -1083,6 +1117,8 @@ def olc(kok=KOK, dokum=DOKUM, an=None, gunluk=True, birlesmeler=None):
     veri = {
         "surum": SURUM, "an": iso(an),
         "sayilar": say,
+        "insanlar": ins,
+        "insan_acik_yer": [dict(x) for x in ACIKLANMAMIS],
         "reader": reader(ot, an),
         "reader_robot": {"sef_oturumu": len(sef), "ilk": iso(min((o["ilk"] for o in sef if o["ilk"]), default=None)),
                          "son": iso(max((o["son"] for o in sef if o["son"]), default=None)), "is_akisi": len(wf_sef)},
@@ -1105,7 +1141,9 @@ def _arac_sahip(aid):
 # ——— kapı: JSON'a yalnız sayı, zaman, sabit sözlük kimliği ve sözlük metni girer ————————————————————————————
 _ISO = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$")
 _KIMLIK = re.compile(r"^[a-z0-9][a-z0-9_:./@-]*$")
-_YASAK = re.compile(r"[\w.+-]+@[\w-]+\.[a-z]{2,}|/Users/|/private/|https?://|www\.|eyJ[A-Za-z0-9_-]{20}|sk-[A-Za-z0-9]{8}", re.I)
+# Yasak biçimler: e-posta · kullanıcı adı (@tanıtıcı) · mutlak yol · adres · jeton izi.
+_YASAK = re.compile(r"[\w.+-]+@[\w-]+\.[a-z]{2,}|(?<![\w.])@[A-Za-z0-9_.]{3,}|/Users/|/private/|https?://|www\.|eyJ[A-Za-z0-9_-]{20}"
+                    r"|sk-[A-Za-z0-9]{8}", re.I)
 
 def _sozluk_metinleri():
     s = set()
@@ -1176,7 +1214,11 @@ def _sahte_dunya(kok, dokum, ad_aciklamasi):
     derinlik 2 ajan, biri iş akışında denetim adımı)."""
     for yol, icerik in [("Robotlar/alfa/KIMLIK.md", "# Alfa\n`01M080C5`\n"), ("Robotlar/beta/notlar.md", "kimliksiz\n"),
                         ("Bilinc/orkestra/00-SEF.md", "# Orkestra Şefi\n`01M0YYWE`\n"),
-                        ("Bilinc/kartlar/strategic-marketing/a.md", "kart\n")]:
+                        ("Bilinc/kartlar/strategic-marketing/a.md", "kart\n"),
+                        ("Bilinc/recla/gorsel-plan-24eyl/00-OKUMA.md", "# okuma\n## Kullanıcının açıklaması · KEY / KEYBOARD\nsöz\n(SJ9l98kf · XJUqWH34)\n"),
+                        ("Bilinc/recla/marka/KARAR-logo-pil.md",
+                         "# logo\nKarar dış gözle verildi: OULS5Fpu:60-63.\n"
+                         "**Dış göz = 6. Robot (25 Sep 2026 19:42):** kullanıcı: \"bu @deneme_kisi un ismi de 6. Robot\"\n")]:
         p = kok/yol
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(icerik, encoding="utf-8")
@@ -1188,6 +1230,8 @@ def _sahte_dunya(kok, dokum, ad_aciklamasi):
     (dokum/"-proje"/"oturum-1.jsonl").write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in [
         {"type": "custom-title", "customTitle": "Reader Claude - sınama"},
         {"type": "user", "timestamp": zaman_, "origin": {"kind": "human"}, "message": {"role": "user", "content": "Reader Move"}},
+        {"type": "user", "timestamp": "2026-09-25T08:00:00.000Z", "origin": {"kind": "human"},
+         "message": {"role": "user", "content": "bu @deneme_kisi un ismi de 6. Robot"}},
         {"type": "assistant", "timestamp": zaman_, "message": {"stop_reason": "end_turn", "content": [{"type": "text", "text": "tamam"}]}},
     ]) + "\n", encoding="utf-8")
     bitti = json.dumps({"type": "assistant", "timestamp": zaman_, "message": {"stop_reason": "end_turn", "content": [{"type": "text", "text": "."}]}})
@@ -1258,14 +1302,27 @@ def sina():
         except EnvanterDurdu:
             kirmizi += 1
         # Y · temiz ölçüm kapıdan geçer; şef oturumu ve The Reader sayılır
-        assert kapi(v, _gizli_metinler(dokum)) and v["sayilar"]["sef_oturumu"] == 1 and v["reader"]["toplam"]["mesaj"] == 1
+        assert kapi(v, _gizli_metinler(dokum)) and v["sayilar"]["sef_oturumu"] == 1 and v["reader"]["toplam"]["mesaj"] == 2
         yesil += 1
+        # K9 · katman 0: 6. Robot kayıttan sayılır (bilinen üye 2), açıklanmamış yer sayıya girmez; kullanıcı adı JSON'da 0
+        assert v["sayilar"]["insan"] == 2 and v["sayilar"]["insan_acik_yer"] == 1, v["sayilar"]
+        r6 = [x for x in v["insanlar"] if x["id"] == "robot-6"][0]
+        assert r6["katki"] == "2026-09-25T19:42:00" and r6["mesaj"] and "OULS5Fpu" in r6["iz"], r6
+        assert "deneme_kisi" not in metin, "kullanıcı adı JSON'a girdi"
+        bozuk = json.loads(metin)
+        bozuk["insanlar"][-1]["tanim"] = "@deneme_kisi"
+        try:
+            kapi(bozuk)
+            raise AssertionError("kapı @kullanıcı adını geçirdi")
+        except EnvanterDurdu:
+            kirmizi += 1
         # K8 · sayfa bölümü: aynı veriden basılan HTML'de açıklama yok, rol adı var
         sys.path.insert(0, str(KUR))
         import kur_kadro
         html = kur_kadro.sina_html(v)
-        assert "Deneme" not in html and "Hanım" not in html, "sayfaya açıklama düştü"
+        assert "Deneme" not in html and "Hanım" not in html and "deneme_kisi" not in html, "sayfaya açıklama ya da kullanıcı adı düştü"
         assert "Yazım ajanı" in html and "Reader'ın asistan robotu" in html, "rol adı basılmadı"
+        assert "6. Robot" in html and "1–5. Robot · zamanla açıklanacak" in html and "İnsanlar: 2 bilinen üye" in html, "katman 0 basılmadı"
         kirmizi += 1
         # Y · K1'in karşılığı: aynı klasöre (beta) KIMLIK.md konunca robot sayılır; sayım tanım dosyasına bağlı, klasöre değil
         (kok/"Robotlar"/"beta"/"KIMLIK.md").write_text("# Beta\n", encoding="utf-8")

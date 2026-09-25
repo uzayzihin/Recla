@@ -55,7 +55,13 @@ function denetle(s, v) {
   // 3 · kadro: toplam cümlesi, The Reader, Reader Robot
   const [rr, rk] = toplam(v.asistan.reader || []);
   const [ir, ik] = toplam(v.asistan.isci || []);
-  var_(`${S.robot} robot · ${S.asistan_rol} asistan robot rolünde ${S.asistan_kosu} koşu (Reader'ın ${rk}, işçi oturumlarının ${ik}, başsız robot koşularının ${S.asistan_kosu - rk - ik}) · ${S.sistem} sistem · ${S.arac_sahip} sahibin ${S.arac} aracı.`, 'kadro cümlesi');
+  var_(`${S.insan} insan · ${S.robot} robot · ${S.asistan_rol} asistan robot rolünde ${S.asistan_kosu} koşu (Reader'ın ${rk}, işçi oturumlarının ${ik}, başsız robot koşularının ${S.asistan_kosu - rk - ik}) · ${S.sistem} sistem · ${S.arac_sahip} sahibin ${S.arac} aracı.`, 'kadro cümlesi');
+  // 3a · katman 0: bilinen insan üyeler (The Reader + adlandırılanlar) · açıklanmamış yer sayıya girmez
+  var_(`İnsanlar: ${S.insan} bilinen üye.`, 'katman 0 sayısı');
+  if (S.insan !== (v.insanlar || []).length) sorun.push(`insan sayısı ${S.insan}, üye listesi ${(v.insanlar || []).length}`);
+  for (const x of v.insanlar || []) if (x.katki) var_(`İlk katkısı (${tarih(x.katki)} kaydı):`, `insan ${x.id}`);
+  const acik = (d.match(/1–5\. Robot · zamanla açıklanacak\. Bilinen üye sayısına girmez\./g) || []).length;
+  if (acik !== (v.insan_acik_yer || []).length) sorun.push(`açıklanmamış yer satırı ${acik}, envanterde ${(v.insan_acik_yer || []).length}`);
   const h = v.reader.hafta;
   var_(`Son ${h.gun} günde: ${h.mesaj} mesaj · ${h.oturum} oturum · ${h.etkin_gun} etkin gün · mesaj gönderdiği ${h.etkin_saat} ayrı saat · ilk ${tarih(h.ilk)} · son ${tarih(h.son)}`, 'The Reader');
   var_(`Tek tuşla başlayan işçi oturumu: ${v.reader.tek_tus} `, 'tek tuş');
@@ -104,6 +110,7 @@ function denetle(s, v) {
   const yeniDuz = duz(yeni);
   if (/[A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,}\s+(?:Hanım|Hoca|Bey)\b/.test(yeniDuz)) sorun.push(`kişi adı biçimi: ${yeniDuz.match(/[A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,}\s+(?:Hanım|Hoca|Bey)/)[0]}`);
   if (/[\w.+-]+@[\w-]+\.[a-z]{2,}|\/Users\/|\/private\//.test(yeni)) sorun.push('e-posta ya da mutlak yol');
+  if (/(?<![\w.])@[A-Za-z0-9_.]{3,}/.test(yeniDuz)) sorun.push(`kullanıcı adı biçimi: ${yeniDuz.match(/(?<![\w.])@[A-Za-z0-9_.]{3,}/)[0]}`);
   const katla = (x) => x.replace(/[İIı]/g, 'i').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const YASAK = /(?<![a-z])ders|kampus|dolar|lira|fiyat|ucret|odeme|abonelik|maliyet|butce|(?<![a-z])(?:price|pricing|fee|cost|payment|subscription)(?![a-z])/;
   const y = katla(yeniDuz).match(YASAK);
@@ -149,10 +156,12 @@ test('kırmızı: günlük bağlantısı ya da canlı hareket bağlantısı dü�
   assert.ok(sorun.includes('kayıtlar: /robots/satis/log bağlantısı yok'), sorun.join('\n'));
 });
 
-test('kırmızı: yeni bölüme kişi adı ya da yasak sözcük düşerse durur', () => {
+test('kırmızı: yeni bölüme kişi adı, kullanıcı adı ya da yasak sözcük düşerse durur', () => {
   const i = SAYFA.indexOf('<section class="bolum" id="kadro"');
   const s1 = SAYFA.slice(0, i) + '<section class="bolum" id="kadro"><p>Deneme Hanım mail taslağı</p>' + SAYFA.slice(i + '<section class="bolum" id="kadro"'.length + 1);
   assert.ok(denetle(s1, ENV).some((x) => x.startsWith('kişi adı biçimi')), 'unvanlı ad yakalanmadı');
   const s2 = SAYFA.slice(0, i) + '<section class="bolum" id="kadro"><p>Aylık fiyat 600</p>' + SAYFA.slice(i + '<section class="bolum" id="kadro"'.length + 1);
   assert.ok(denetle(s2, ENV).some((x) => x.startsWith('yeni bölümde yasak sözcük')), 'fiyat sözcüğü yakalanmadı');
+  const s3 = SAYFA.slice(0, i) + '<section class="bolum" id="kadro"><p>6. Robot: @deneme_kisi</p>' + SAYFA.slice(i + '<section class="bolum" id="kadro"'.length + 1);
+  assert.ok(denetle(s3, ENV).some((x) => x.startsWith('kullanıcı adı biçimi')), '@kullanıcı adı yakalanmadı');
 });

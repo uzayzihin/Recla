@@ -67,7 +67,10 @@ KIMLIK_EK = {
  "oojHJv6P": "Sales Mastery: 13 - Prospecting Methods · Phase 1 · Business Mastery",
  "wCpfDtN8": "High Ticket Closing 04: Find the Pain - Sell the Need · High Ticket Closing · Business Mastery",
  # 24 Eyl (robots-canli): "Canlı hareket" bölümünün varlık çipi; ad kimlik_ekle.py'nin karttan okuduğu adla aynı.
- "zuZSOozp": "The Power Of Showing Up · The Future Is Now! · AI Automation"
+ "zuZSOozp": "The Power Of Showing Up · The Future Is Now! · AI Automation",
+ # 25 Eyl (robots-envanter): kadro katmanı 0'da "6. Robot" (dış göz) çipi; kaynak marka/KARAR-logo-pil.md "OULS5Fpu:60-63".
+ # Ad kimlikler3.js RC_KIMLIK ile ve kartın ilk satırıyla (strategic-marketing/OULS5Fpu.md) aynı.
+ "OULS5Fpu": "Design Mini Course · Strategic Marketing"
 }
 KIM = json.loads(KIMLIK_JSON)
 for _i, _a in KIMLIK_EK.items():
