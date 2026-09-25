@@ -3751,7 +3751,7 @@ JS_CANLI = r"""
     if(kp&&ky&&typeof ky==="object"){
       var p=[];
       Object.keys(KAYNAK).forEach(function(a){ var x=ky[a]; if(!x) return;
-        if(x.durum==="okundu"){ var t=KAYNAK[a]+" "+(sk[a]||0)+" satır"; if(a==="konusma"&&x.reddedilen) t+=" ("+x.reddedilen+" satır gizlilik süzgecinde kaldı)"; p.push(t); }
+        if(x.durum==="okundu"){ var t=KAYNAK[a]+" "+(sk[a]||0)+" satır"; if(a==="konusma"&&x.reddedilen) t+=" (dosyanın tamamında "+x.reddedilen+" satır gizlilik süzgecinde kaldı)"; p.push(t); }
         else if(DURUM[x.durum]) p.push(KAYNAK[a]+" "+DURUM[x.durum]); });
       if(p.length){ kp.textContent="Kaynaklar, son 30 gün: "+p.join(" · ")+"."; kp.hidden=false; }
     }
