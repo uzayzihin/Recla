@@ -156,3 +156,22 @@ satırları "ilk ekleme"dir (bu PR'ın kendi eklemesi).
 | dosya | anahtar | eski | yeni | gerekçe | metin farkı |
 |---|---|---|---|---|---|
 | kanonik.mjs | (dosya) | f0d829bc256faea44b7c1b7f18f5cdfcee8491ef5b12b929e0ab5bf06eae5ea8 | 048df38b2b89a661273a49ee019cc1d956e059e8d0721e260681d18a52d59a09 | PR #66 çürütme onarımı (25 Eyl): kanonik.mjs GOC_IZINLERI gerekçesindeki sayı düzeltildi: 0077 ile sınama KIRMIZI 4 değil 5 (41-44 + 21; 21 yeni fikstürde t0'daki bekci.uyari'yi de sayar), kanıt Robotlar/site/kayit/*-bekci-yanlis-alarm/sinama-0077-kirmizi.txt. Kilit değeri değişmedi, yalnız metin | depoda: git diff origin/main -- test/kilit/kanonik.mjs |
+
+## 2026-09-25 18:57:01 · --girdi-yaz · supervise-girdi.sha256
+
+| dosya | anahtar | eski | yeni | gerekçe | metin farkı |
+|---|---|---|---|---|---|
+| supervise-girdi.sha256 | sha256 KOK/Bilinc/recla/vakalar/supervise-geo.izin.json | 06fbea6d7288e313e4f8a029423a40ee38ab8bc8147cd16900de9549d9b29e77 | 3ffaafb61d5316a3a4ac3360356d6b1069c45cc10d8de60b199a69945fb9776f | izin kaydına durum_25eyl ASKIDA eklendi (kullanıcı kararı 25 Eyl: onaya kadar adsız sürüme çek; herkese açık adlı vaka askıda). Portal izin kaydının durum alanını okur, askı portalı durdurmaz; basım çıktısı değişmez | fark F1 |
+
+```diff F1
+--- a/supervise-girdi.sha256 · sha256 KOK/Bilinc/recla/vakalar/supervise-geo.izin.json
++++ b/supervise-girdi.sha256 · sha256 KOK/Bilinc/recla/vakalar/supervise-geo.izin.json
+@@ -6,5 +6,6 @@
+   "tur": "sözlü: WhatsApp sesli mesaj, 22 Eyl 2026 20:24 (0:57 ve 0:10), karar vericiden",
+   "kapsam": "varsayılan: şirket adı (Supervise) + ölçülen sayılar + site adresi. Logo, kişi adı, kişi fotoğrafı ve müşterinin sözü YOK (ayrıca izin istenmedi)",
+   "durum": "İZİN VAR (sözlü, kayıtlı). Üretici kuralı PR #40'ta güncellendi ('yazılı ya da kayıtlı sözlü'); /vaka/supervise-geo o PR ile basıldı. Sıra: #40 önce birleşir, terim PR'ı üstüne rebase edilir (şef, 23 Eyl 05:3x)",
+-  "ek_oneri": "Karar verici yarın e-postasını yazacak ('Yarın yazayım', 23 Eyl 00:45); aynı mesaja tek satır yazılı teyit eklenirse kayıt güçlenir"
++  "ek_oneri": "Karar verici yarın e-postasını yazacak ('Yarın yazayım', 23 Eyl 00:45); aynı mesaja tek satır yazılı teyit eklenirse kayıt güçlenir",
++  "durum_25eyl": "ASKIDA (25 Sep 2026 18:32): şirketin sahibi Hanife Hanım'ın onayı yok (sözlü izni veren Özgür Hoca; 25 Eyl'de onay adresi olarak sahibi gösterdi). Kullanıcı kararı: \"Onaya kadar adsız sürüme çek\" → /vaka/supervise-geo, adsız ikiz /vaka/danismanlik-gorunurluk'a yönlenir; sahibin yazılı onayıyla ad geri gelir."
+ }
+```

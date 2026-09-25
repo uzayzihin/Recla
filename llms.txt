@@ -21,7 +21,7 @@ Sonraki adım: https://recla.app/#teshis-formu adresindeki formla teşhis. Ad, t
 - [Satış robotunun kaydı](https://recla.app/robots/satis/log): Satış robotunun koşuları ve karnelerin blok puanları. İşletme ve kişi adı basılmaz.
 - [Kurulum robotunun kaydı](https://recla.app/robots/kurulum/log): Kurulum robotunun koşuları. Müşteri adı basılmaz.
 - [Müşteri bulma robotunun kaydı](https://recla.app/robots/musteri-bulma/log): Müşteri bulma robotunun koşuları. Adayların adı ve iletişim bilgisi basılmaz.
-- [Vaka: Supervise · yapay zekâ aramalarında görünürlük teşhisi](https://recla.app/vaka/supervise-geo): Adlı sürüm, müşterinin onayıyla. Önce ölçüldü; sonrası henüz ölçülmedi, tarih verilmez. Aynı vakanın ad ve alan adı maskeli sürümü: https://recla.app/vaka/danismanlik-gorunurluk
+- [Vaka: yapay zekâ aramalarında görünürlük teşhisi](https://recla.app/vaka/danismanlik-gorunurluk): Teknopark'ta bir danışmanlık firması; ad ve alan adı maskeli. Önce ölçüldü; sonrası henüz ölçülmedi, tarih verilmez.
 
 ## Şirket
 

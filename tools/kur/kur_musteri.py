@@ -7663,8 +7663,11 @@ def sina_girdi(slug):
         zin.append(("basım geçti: ters cümle ve 'özet kontrolünden 1 kez geçti' sayfada (bilinçli yol görünür)", rc_ == 0 and ters in html.unescape(ep_)
                     and "özet kontrolünden 1 kez geçti" in ep_))
         rc_, out_ = _kos((slug, "--kilit"), kok=kz, betik=betik)
-        zin.append(("--kilit yeşil (girdi · kilit defteri: 'ilk ekleme' + fark 1 blok · özet denetimi (2) yeniden üretildi · çıktı)",
-                    rc_ == 0 and "KİLİT DEFTERİ YEŞİL (R1)" in out_ and "metin farkı 1 blok" in out_ and "YENİDEN ÜRETİLDİ (2)" in out_
+        # Beklenen blok = dalın kendi doğrulanan metin farkları (origin/main'de olmayan defter satırları; ör. 25 Eyl izin kaydı F1) + zincirin
+        # eklediği 1. "1 blok" sabiti deftere metin farkı ekleyen her dalda birleşmeden önce şaşıyordu (birleşince satır tabana geçer, 0 + 1).
+        blok_ = kilit_defteri_denetimi(c)[1].get("fark", 0) + 1
+        zin.append(("--kilit yeşil (girdi · kilit defteri: 'ilk ekleme' + fark %d blok · özet denetimi (2) yeniden üretildi · çıktı)" % blok_,
+                    rc_ == 0 and "KİLİT DEFTERİ YEŞİL (R1)" in out_ and ("metin farkı %d blok" % blok_) in out_ and "YENİDEN ÜRETİLDİ (2)" in out_
                     and "ÇIKTI KİLİDİ YEŞİL" in out_))
         for ad_k, ok_ in zin:
             if not ok_:
@@ -7938,7 +7941,11 @@ def sina_onarim6(slug):
                 zincir_hazir(k_, d_)
                 fp_ = kilit(d_, "supervise-kilit-farki.md")
                 L_ = fp_.read_bytes().decode("utf-8").split("\n")
-                i_ = next((i2_ for i2_, l_ in enumerate(L_) if l_.startswith(isaret_) and not l_.startswith(("--- ", "+++ ")) and (isaret_ == "-" or ters in l_)), None)
+                # Yalnız zincirin eklediği SON fark bloğunda ara: defterin daha eski (tabandaki) bir bloğu denetlenmez; 25 Eyl'de deftere ilk
+                # gerçek metin farkı (izin kaydı, F1) girince ilk '-' satırı o bloğa düşüyor, kırmızı örnek hiçbir şeyi sınamıyordu.
+                bas_ = max((i2_ for i2_, l_ in enumerate(L_) if l_.startswith("```diff F")), default=-1)
+                i_ = next((i2_ for i2_, l_ in enumerate(L_) if i2_ > bas_ and l_.startswith(isaret_) and not l_.startswith(("--- ", "+++ "))
+                           and (isaret_ == "-" or ters in l_)), None)
                 if i_ is None:
                     raise SystemExit("sınama: defterde %r satırı yok (kırmızı örnek geçersiz)" % isaret_)
                 L_[i_] = degis_(L_[i_])
@@ -8240,8 +8247,10 @@ def sina_onarim7(slug, eski_kod=None):
                         "g = pathlib.Path(c['girdi_kilit'])\n"
                         "b = K.defter_bolumu(c, g.name, g.read_bytes(), %r, eski_hal=eski_hal, yazan='--girdi-yaz')\n"
                         "if b and %r:\n"                                     # sınayıcı v.py kanonik_tam birebir: F1 → bütün eski '-', bütün yeni '+'
+                        # Bölümün İLK fark bloğu: Fn numarası defterde süreklidir (defter_bolumu: no = en büyük + 1). "F1" sabitiyken 25 Eyl'de
+                        # deftere ilk gerçek metin farkı (izin kaydı, F1) girince bu bölümün bloğu F2 oldu ve arama boş döndü (None.group).
                         "    import re\n    e_ = ESKI.decode('utf-8').split('\\n'); y_ = pathlib.Path(%r).read_bytes().decode('utf-8').split('\\n')\n"
-                        "    m_ = re.search(r'```diff F1\\n(.*?)\\n```', b, re.S)\n    bas_ = m_.group(1).split('\\n')[:2]\n"
+                        "    m_ = re.search(r'```diff F\\d+\\n(.*?)\\n```', b, re.S)\n    bas_ = m_.group(1).split('\\n')[:2]\n"
                         "    b = b[:m_.start(1)] + '\\n'.join(bas_ + ['@@ -1,%%d +1,%%d @@' %% (len(e_), len(y_))] + ['-' + x for x in e_] + ['+' + x for x in y_]) + b[m_.end(1):]\n"
                         "if b:\n    K.kilit_farki_ekle(c, b)\nprint('DEFTER', b.count('\\n| ') - 1 if b else 0)\n"
                         % (str(d_ / "tools" / "kur"), slug, str(ayna0 / REL), REL, bool(opt.get("eski_son")), "sha256 " + TOK,
