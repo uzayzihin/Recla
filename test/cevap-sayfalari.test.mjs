@@ -1,0 +1,232 @@
+// Cevap sayfaları (12) · /cevaplar · /vaka/recla-geo · ana sayfa SSS 10 · /robots vaka bağlantıları.
+//   node --test test/cevap-sayfalari.test.mjs
+//
+// Neden (25 Eyl 2026, Cevap robotu · GEO Robotu'nun asistan robotu): kullanıcı birebir "aga ölçmek yetmez ordu kursun soksun bizi
+// google search ai ve claude chatgpt ve geminiye". Taban (24 Eyl): marka adı geçmeyen 11 soruda Recla Claude, ChatGPT ve
+// Perplexity'de 0/11. Sayfalar tools/kur/kur_cevap.py ile basılır; bu dosya basılı çıktıyı üreticiden BAĞIMSIZ ölçer:
+//   (1) her sayfa: başlık 50-60 · açıklama 150-160 (TBhS34km) · canonical = site haritası adresi · html lang = og:locale = JSON-LD dili
+//   (2) JSON-LD geçerli; Organization (künye) + WebSite + sayfa düğümü + BreadcrumbList; cevap sayfasında FAQPage, ilk sorusu H1,
+//       ilk cevabı ilk paragraf ("answer-first"), her soru-cevap görünen metinde; dateModified = site haritası lastmod
+//   (3) site haritasında ve llms.txt'de var; iç bağlantılar ölü değil
+//   (4) kaynak izi çipleri: kimlikler3.js sözlüğünde + cevap-dayanak.json'da + ham derste (00-DERS.md kimliği taşır, alıntı birebir)
+//   (5) hedef sorunun kendi sayfası (geo/kontrol.py kuralı) 12/12 · vaka sayıları ölçüm dosyasıyla (ozet.md) aynı
+//   (6) em dash 0 · görünen metinde kişi adı 0 · eski tabir 0 · sonsuz animasyon 0
+//   (7) ana sayfa FAQPage 10 soru = görünen akordeon 10 · /robots iki vakaya bağlanır
+// Ham ders ve ölçüm dosyaları depoda değil (RECLA_OLCUM_KOK ya da ~/Documents/$): yoksa test KIRMIZI olur, sessizce atlamaz.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import os from 'node:os';
+
+const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OLCUM_KOK = process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents', '$');
+const oku = (y) => readFileSync(path.join(KOK, y), 'utf8');
+const SITE = 'https://recla.app';
+
+const cozVarlik = (s) => s.replace(/&#x27;/g, "'").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<')
+  .replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+// Görünen metin: betik ve kaynak izi çipi (kimlik kodu, cümlenin parçası değil) düşer, etiket boşluğa iner.
+const parcaMetin = (x) => cozVarlik(x.replace(/<script\b[\s\S]*?<\/script>/g, ' ').replace(/<code class="k">[^<]*<\/code>/g, ' ').replace(/<[^>]+>/g, ' '));
+const govde = (h) => parcaMetin(h.split('</head>')[1]);
+const bosluksuz = (s) => s.replace(/\s+/g, '');
+const katla = (s) => s.replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i').replace(/ş/gi, 's').replace(/ğ/gi, 'g')
+  .replace(/ç/gi, 'c').replace(/ö/gi, 'o').replace(/ü/gi, 'u').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function sozlukler(h) {
+  const m = h.match(/var TR=(\{[\s\S]*?\}), EN=(\{[\s\S]*?\});/);
+  assert.ok(m, 'TR/EN sözlüğü yok');
+  return [JSON.parse(m[1]), JSON.parse(m[2])];
+}
+function ldGraf(h) {
+  const bloklar = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  assert.ok(bloklar.length >= 1, 'JSON-LD yok');
+  return bloklar.flatMap((b) => b['@graph'] || [b]);
+}
+
+const XML = oku('sitemap.xml');
+const HARITA = Object.fromEntries([...XML.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1], m[2]]));
+const LLMS = oku('llms.txt');
+const CEVAP = readdirSync(path.join(KOK, 'cevap')).filter((f) => f.endsWith('.html')).sort();
+const SAYFALAR = [
+  ...CEVAP.map((f) => ({ rel: `cevap/${f}`, url: `${SITE}/cevap/${f.slice(0, -5)}`, tur: 'cevap' })),
+  { rel: 'cevaplar.html', url: `${SITE}/cevaplar`, tur: 'dizin' },
+  { rel: 'vaka/recla-geo/index.html', url: `${SITE}/vaka/recla-geo`, tur: 'vaka' },
+];
+
+test('12 cevap sayfası + dizin + vaka: site haritasında ve llms.txt\'de, dosyası var', () => {
+  assert.equal(CEVAP.length, 12, 'cevap sayfası 12 olmalı');
+  for (const s of SAYFALAR) {
+    assert.ok(HARITA[s.url], `${s.url} site haritasında yok`);
+    assert.ok(LLMS.includes(`](${s.url})`), `${s.url} llms.txt'de yok`);
+  }
+  const haritaCevap = Object.keys(HARITA).filter((u) => u.startsWith(`${SITE}/cevap/`));
+  assert.equal(haritaCevap.length, 12, 'site haritasında 12 cevap adresi');
+  for (const u of haritaCevap) assert.ok(existsSync(path.join(KOK, `cevap/${u.split('/').pop()}.html`)), `${u} dosyası yok`);
+  assert.ok(/## Cevaplar\n/.test(LLMS), "llms.txt '## Cevaplar' bölümü");
+});
+
+test('başlık 50-60 · açıklama 150-160 · canonical · dil · robots', () => {
+  for (const s of SAYFALAR) {
+    const h = oku(s.rel);
+    const title = cozVarlik(h.match(/<title>([^<]*)<\/title>/)[1]);
+    const desc = cozVarlik(h.match(/<meta name="description" content="([^"]*)"/)[1]);
+    assert.ok(title.length >= 50 && title.length <= 60, `${s.rel}: başlık ${title.length}`);
+    assert.ok(desc.length >= 150 && desc.length <= 160, `${s.rel}: açıklama ${desc.length}`);
+    assert.equal(h.match(/<link rel="canonical" href="([^"]+)"/)[1], s.url, `${s.rel}: canonical`);
+    const lang = h.match(/<html lang="(tr|en)">/)[1];
+    assert.equal(h.match(/<meta property="og:locale" content="([^"]+)"/)[1], lang === 'tr' ? 'tr_TR' : 'en_US', `${s.rel}: og:locale`);
+    assert.match(h, /<meta name="robots" content="index,follow">/, `${s.rel}: index,follow`);
+    assert.equal((h.split('</head>')[1].match(/<h1\b/g) || []).length, 1, `${s.rel}: tek h1`);
+    assert.match(h, /data-dil="tr"/); assert.match(h, /data-dil="en"/);
+  }
+});
+
+test('JSON-LD geçerli; cevap sayfasında FAQPage = H1 + ilk paragraf + görünen soru-cevap; tarih = site haritası', () => {
+  for (const s of SAYFALAR) {
+    const h = oku(s.rel);
+    const g = ldGraf(h);
+    const tip = (t) => g.find((n) => n['@type'] === t);
+    const org = tip('Organization');
+    assert.ok(org && org.legalName && org.taxID && org.address, `${s.rel}: Organization künyesi`);
+    assert.ok(tip('WebSite') && tip('BreadcrumbList'), `${s.rel}: WebSite + BreadcrumbList`);
+    const sayfa = tip('WebPage') || tip('CollectionPage');
+    assert.ok(sayfa, `${s.rel}: sayfa düğümü`);
+    assert.equal(sayfa.url, s.url);
+    const lang = h.match(/<html lang="(tr|en)">/)[1];
+    assert.equal(sayfa.inLanguage, lang, `${s.rel}: JSON-LD dili`);
+    assert.equal(sayfa.dateModified, HARITA[s.url], `${s.rel}: dateModified = lastmod`);
+    if (s.tur !== 'cevap') continue;
+    const faq = tip('FAQPage');
+    assert.ok(faq && faq.mainEntity.length >= 5, `${s.rel}: FAQPage en az 5 soru`);
+    const h1 = parcaMetin(h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[0]).trim();
+    assert.equal(faq.mainEntity[0].name, h1, `${s.rel}: FAQPage ilk sorusu H1`);
+    const ilk = parcaMetin(h.match(/<p class="kisa"[^>]*>([\s\S]*?)<\/p>/)[0]);
+    assert.equal(bosluksuz(ilk), bosluksuz(faq.mainEntity[0].acceptedAnswer.text),
+      `${s.rel}: ilk paragraf soruyu cevaplamıyor (answer-first)`);
+    const gor = bosluksuz(govde(h));
+    for (const q of faq.mainEntity) {
+      assert.ok(gor.includes(bosluksuz(q.name)), `${s.rel}: soru görünmüyor: ${q.name.slice(0, 50)}`);
+      assert.ok(gor.includes(bosluksuz(q.acceptedAnswer.text)), `${s.rel}: cevap görünmüyor: ${q.acceptedAnswer.text.slice(0, 50)}`);
+    }
+  }
+});
+
+function dosyaVar(y) {
+  const t = y.replace(/^\/+|\/+$/g, '');
+  if (t === '') return true;
+  return [`${t}.html`, `${t}/index.html`, t].some((a) => existsSync(path.join(KOK, a)));
+}
+
+test('iç bağlantılar ölü değil (görünen HTML + öbür dilin sözlüğü)', () => {
+  for (const s of SAYFALAR) {
+    const h = oku(s.rel);
+    const [tr, en] = sozlukler(h);
+    const kaynak = h.split('</head>')[1].replace(/<script\b[\s\S]*?<\/script>/g, ' ') + Object.values(tr).join(' ') + Object.values(en).join(' ');
+    for (const m of kaynak.matchAll(/href="(\/[^"#?]*)/g)) assert.ok(dosyaVar(m[1]), `${s.rel}: ölü bağlantı ${m[1]}`);
+  }
+});
+
+// Kaynak izi → ham ders (18-DERS-KAYNAKLARI §1): klasör $/Masters/<kampüs>/... altında, 00-DERS.md kimliği taşır, alıntı birebir.
+const DAYANAK = JSON.parse(oku('tools/kur/cevap-dayanak.json')).kimlikler;
+const KIM = JSON.parse(oku('tools/kur/kimlikler3.js').match(/window\.RC_KIMLIK = (\{[\s\S]*?\});\n/)[1]);
+const katlaA = (s) => s.replace(/\s+/g, ' ').trim().toLowerCase();
+
+test('kaynak izi çipleri sözlükte, dayanakta ve ham derste var', () => {
+  const masters = path.join(OLCUM_KOK, 'Masters');
+  assert.ok(existsSync(masters), `ham ders kökü yok: ${masters} (RECLA_OLCUM_KOK)`);
+  const kullanilan = new Set();
+  for (const s of SAYFALAR) {
+    for (const m of oku(s.rel).split('</head>')[1].matchAll(/<code class="k">([^<]+)<\/code>/g)) kullanilan.add(m[1]);
+  }
+  assert.ok(kullanilan.size >= 10, 'çip sayısı');
+  let alinti = 0;
+  for (const id of kullanilan) {
+    assert.ok(KIM[id], `${id}: kimlikler3.js sözlüğünde yok`);
+    const e = DAYANAK[id];
+    assert.ok(e, `${id}: cevap-dayanak.json'da yok`);
+    assert.ok(!('/' + e.klasor).includes('/_'), `${id}: '_' ile başlayan kopya klasör`);
+    const d = path.join(masters, e.klasor);
+    assert.ok(readFileSync(path.join(d, '00-DERS.md'), 'utf8').includes(e.tam_kimlik), `${id}: 00-DERS.md kimliği taşımıyor`);
+    for (const a of e.alinti) {
+      const t = readFileSync(path.join(d, a.dosya), 'utf8');
+      const hedef = katlaA(a.metin);
+      const var_ = a.dosya.endsWith('.jsonl')
+        ? t.split('\n').some((l) => l.trim() && katlaA(JSON.parse(l).metin || '').includes(hedef))
+        : katlaA(t).includes(hedef);
+      assert.ok(var_, `${id}: "${a.metin}" ${a.dosya}'de birebir yok`);
+      alinti += 1;
+    }
+  }
+  assert.ok(alinti >= 30, `doğrulanan alıntı ${alinti}`);
+});
+
+// geo/kontrol.py sorgu_kapsama(): çekirdek = 3+ harfli, durak olmayan sözcüklerin ilk 5 harfi; kimlik = adresin son parçası + başlığın ilk
+// '|' ya da ':' öncesi; hepsi kimlikte geçmeli. Sorgu metni vaka sayfasının 12 soru tablosundan (ölçülen sorgu, birebir).
+const DURAK = new Set(['ve', 'ile', 'icin', 'veren', 'hizmeti', 'hizmet', 'hizmetleri', 'sirketler', 'sirketleri', 'firmalar',
+  'firmalari', 'en', 'iyi', 'nedir', 'nasil', 'bir', 'the', 'of', 'for']);
+test('hedef sorunun kendi sayfası 12/12 (geo/kontrol.py kuralı) · sorgular ölçülen sorgularla birebir', () => {
+  const vaka = oku('vaka/recla-geo/index.html');
+  const tablo = vaka.split('id="v-soru"')[1].split('</table>')[0];
+  const sorgu = {};
+  for (const m of tablo.matchAll(/<tr><td[^>]*><span>(\d+)<\/span><\/td><td[^>]*><span><span lang="(tr|en)">([^<]+)<\/span>/g)) sorgu[m[1]] = cozVarlik(m[3]);
+  assert.equal(Object.keys(sorgu).length, 12, 'vaka tablosunda 12 sorgu');
+  const olcum = path.join(OLCUM_KOK, 'Robotlar/kurulum/kayit/20260924-0515-geo-recla-12sorgu/sorgular.txt');
+  assert.ok(existsSync(olcum), `ölçüm dosyası yok: ${olcum}`);
+  assert.deepEqual(Object.values(sorgu), readFileSync(olcum, 'utf8').trim().split('\n'), 'sorgular ölçülen sorgularla birebir');
+  let kendi = 0;
+  for (const f of CEVAP) {
+    const h = oku(`cevap/${f}`);
+    const no = h.match(/aria-current="page"><span data-i18n="c\d+">(?:Soru|Question) (\d+)<\/span>/)[1];
+    const title = cozVarlik(h.match(/<title>([^<]*)<\/title>/)[1]);
+    const cek = [...katla(sorgu[no]).matchAll(/[a-z0-9]+/g)].map((m) => m[0]).filter((w) => w.length >= 3 && !DURAK.has(w)).map((w) => w.slice(0, 5));
+    const kim = katla(f.slice(0, -5).replace(/-/g, ' ') + ' ' + title.split(/[|:]/)[0]);
+    const eksik = cek.filter((c) => !kim.includes(c));
+    assert.deepEqual(eksik, [], `${f}: soru ${no} çekirdeği eksik`);
+    kendi += 1;
+  }
+  assert.equal(kendi, 12);
+});
+
+test('vaka sayıları ölçüm dosyasıyla aynı (ozet.md birebir)', () => {
+  const ozet = readFileSync(path.join(OLCUM_KOK, 'Robotlar/kurulum/kayit/20260924-0515-geo-recla-12sorgu/ozet.md'), 'utf8');
+  const m = ozet.match(/marka dışı (\d+) sorguda: \*\*Claude (\d+\/\d+) · ChatGPT (\d+\/\d+) · Perplexity (\d+\/\d+)\*\*/);
+  assert.ok(m, 'ozet.md marka dışı cümlesi');
+  const vaka = govde(oku('vaka/recla-geo/index.html'));
+  assert.ok(vaka.includes(`marka dışı ${m[1]} soruda: Claude ${m[2]} · ChatGPT ${m[3]} · Perplexity ${m[4]}`), 'vaka tablosu ozet.md ile aynı değil');
+  const toplam = ozet.split('## Toplam')[1];
+  for (const [ad, sayi] of [['Claude', '514'], ['ChatGPT', '339'], ['Perplexity', '210']]) {
+    assert.ok(new RegExp(`\\| ${ad} ·[^\\n]*\\| ${sayi} \\|`).test(toplam), `ozet.md ${ad} tekil adres ${sayi}`);
+  }
+  const llm = govde(oku('cevap/what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend.html'));
+  assert.ok(llm.includes('Claude 514, ChatGPT 339, Perplexity 210'), 'LLM sayfasındaki adres sayıları ozet.md ile aynı');
+  assert.ok(vaka.includes('Kurulmadı'), "vaka: kurulmamış robot 'kurulmadı' der");
+});
+
+test('em dash 0 · görünen metinde kişi adı 0 · eski tabir 0 · sonsuz animasyon 0', () => {
+  const eski = /(?<![a-zçğıöşüâîûA-ZÇĞİÖŞÜÂÎÛ])(?:[Dd][Ee][Rr][Ss]|[Pp]rofesör)|\blessons?\b|\bprofessor/;
+  for (const s of SAYFALAR) {
+    const h = oku(s.rel);
+    assert.ok(!h.includes('—') && !h.includes('&mdash;'), `${s.rel}: em dash`);
+    const kurucu = ldGraf(h).find((n) => n['@type'] === 'Organization').founder.name;
+    const [tr, en] = sozlukler(h);
+    const metin = govde(h) + ' ' + Object.values(tr).join(' ') + ' ' + Object.values(en).join(' ');
+    assert.ok(!katla(metin).includes(katla(kurucu)), `${s.rel}: görünen metinde kişi adı`);
+    assert.ok(!eski.test(metin.replace(/<[^>]+>/g, ' ')), `${s.rel}: eski tabir`);
+    for (const st of h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) assert.ok(!/infinite/.test(st[1]), `${s.rel}: sonsuz animasyon`);
+  }
+});
+
+test('ana sayfa: FAQPage 10 soru = görünen akordeon; cevap sayfalarına ve vakaya bağlantı · /robots iki vakaya bağlanır', () => {
+  const h = oku('index.html');
+  const faq = ldGraf(h).find((n) => n['@type'] === 'FAQPage');
+  assert.equal(faq.mainEntity.length, 10, 'FAQPage 10 soru (D5)');
+  const sss = h.split('<section class="bolum sss">')[1].split('</section>')[0];
+  assert.equal((sss.match(/<details>/g) || []).length, 10, 'görünen akordeon 10');
+  const gor = bosluksuz(govde(h));
+  for (const q of faq.mainEntity) assert.ok(gor.includes(bosluksuz(q.name)) && gor.includes(bosluksuz(q.acceptedAnswer.text)), `SSS görünmüyor: ${q.name}`);
+  assert.ok(faq.mainEntity.some((q) => q.name === 'Yaptığınız işin kanıtı nerede?'));
+  for (const y of ['/cevaplar', '/vaka/recla-geo', '/robots/hareket']) assert.ok(h.includes(`href="${y}"`), `ana sayfa → ${y}`);
+  const r = oku('robots.html');
+  for (const y of ['/vaka/recla-geo', '/vaka/danismanlik-gorunurluk']) assert.ok(r.includes(`href="${y}"`), `/robots → ${y}`);
+});
