@@ -19,6 +19,7 @@ METİN: tools/kur/cevap_metin.py · KAYNAK İZİ: tools/kur/cevap-dayanak.json �
   $RECLA_OLCUM_KOK/Robotlar/kurulum/kayit/20260922-2206-geo-recla/olcum.md        (1. ölçüm)
   $RECLA_OLCUM_KOK/Robotlar/kurulum/kayit/20260922-2349-geo-recla/olcum.md        (2. ölçüm)
   $RECLA_OLCUM_KOK/Robotlar/kurulum/kayit/20260924-0515-geo-recla-12sorgu/ozet.md + perplexity-ozet.md (3. ölçüm)
+  $RECLA_OLCUM_KOK/Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md (4. ölçüm: Ölçüm robotu, Gemini + Google)
   $RECLA_OLCUM_KOK/Robotlar/kurulum/kayit/20260923-1439-g9-varlik-recla/varlik.md + durum.json (otorite hazırlığı)
 
 KAPILAR (biri düşerse HİÇBİR dosya yazılmaz; yarım basım yok):
@@ -47,7 +48,8 @@ KAYIT = _OLCUM_KOK/"Robotlar"/"kurulum"/"kayit"
 MASTERS = _OLCUM_KOK/"Masters"
 SITE = "https://recla.app"
 DAYANAK = BASE/"cevap-dayanak.json"
-OLCUM_DIZIN = {"o1": "20260922-2206-geo-recla", "o2": "20260922-2349-geo-recla", "o3": "20260924-0515-geo-recla-12sorgu"}
+OLCUM_DIZIN = {"o1": "20260922-2206-geo-recla", "o2": "20260922-2349-geo-recla", "o3": "20260924-0515-geo-recla-12sorgu",
+               "o4": "20260925-2019-olcum-robotu-recla-4motor"}   # o4: Ölçüm robotunun Gemini + Google tabanı (bu sayfalardan önceki site)
 OTORITE_DIZIN = "20260923-1439-g9-varlik-recla"
 VAKA_KAYIT_DESENI = "20260922-2058-geo-" + MASKE       # adsız danışmanlık vakasının kaydı: müşteri adı maskesi buradan
 SITE_KAYNAK = ("index.html", "robots.html", "llms.txt", "robots/hareket/index.html")
@@ -197,6 +199,68 @@ def _o3():
         "dolar": dolar.group(1),
     }
 
+MOTOR4 = (("claude", "Claude ·"), ("gemini", "Gemini ·"), ("aimode", "Google AI Mode ·"), ("aio", "Google AI Overview ·"))
+
+def _hucre4(h, motor, no):
+    """25 Eyl tablosu hücresi 'cevapta · kaynakta · firmalar' → (durum, not_tr, not_en). Bilinmeyen biçim DURUR."""
+    parca = [p.strip() for p in h.split(" · ")]
+    if len(parca) < 2:
+        dur("o4 ozet: %s S%s hücresi 'cevap · kaynak' biçiminde değil" % (motor, no))
+    c, k = katla(parca[0]).replace("*", "").strip(), katla(parca[1]).replace("*", "").strip()
+    if c.startswith("evet"):
+        d, tr, en = "evet", "anıldı", "named"
+    elif "tanimadi" in c:
+        d, tr, en = "hayir", "adı geçti, tanımadı", "the name appeared, not recognised"
+    elif c.startswith("hayir"):
+        d, tr, en = "hayir", "anılmadı", "not named"
+    else:
+        dur("o4 ozet: %s S%s cevap hücresi tanınmadı: %r" % (motor, no, parca[0][:50]))
+    if "reclaim.ai" in c and "rekla" in c:
+        tr += "; Reclaim.ai ya da Rekla.ai ile karıştırdı"; en += "; confused it with Reclaim.ai or Rekla.ai"
+    elif "reclaim.ai" in c:
+        tr += "; Reclaim.ai sandı"; en += "; mistook it for Reclaim.ai"
+    if k.startswith("evet"):
+        yol = re.search(r"`(/[^`]*)`", parca[1])
+        tr += "; kaynakta recla.app" + (" (yalnız %s)" % yol.group(1) if yol else "")
+        en += "; recla.app in sources" + (" (only %s)" % yol.group(1) if yol else "")
+    elif not k.startswith("hayir"):
+        dur("o4 ozet: %s S%s kaynak hücresi tanınmadı: %r" % (motor, no, parca[1][:50]))
+    return (d, tr, en)
+
+def _o4():
+    d = KAYIT/OLCUM_DIZIN["o4"]
+    md = _oku(d/"ozet.md")
+    b = re.search(r"^# Ölçüm robotu .*? · (\d+) sorgu · .*? · (\d+) Eyl (\d{4}) (\d\d:\d\d)–(\d\d:\d\d) \(\+03\)", md, re.M)
+    T = _tablolar(md)
+    sorgu = next((t for t in T if t[0][:5] == ["#", "Sorgu", "Gemini web", "Google AI Mode", "Google AI Overview"]), None)
+    taban = next((t for t in T if t[0][0] == "Motor" and "Recla'yı gerçekten tanıyan cevap" in t[0]), None)
+    if not (b and sorgu and taban):
+        dur("o4 ozet.md: başlık, 12 sorgu tablosu ya da motorlar arası taban tablosu beklenen biçimde değil")
+    satirlar = [{"no": int(r[0]), "sorgu": r[1], "gemini": _hucre4(r[2], "gemini", r[0]), "aimode": _hucre4(r[3], "aimode", r[0]),
+                 "aio": _hucre4(r[4], "aio", r[0])} for r in sorgu[1:]]
+    tb, sat = taban[0], {}
+    for anahtar, onek in MOTOR4:
+        r = next((x for x in taban[1:] if x[0].startswith(onek)), None)
+        if r is None:
+            dur("o4 ozet: motorlar arası taban tablosunda %s yok" % onek)
+        h = dict(zip(tb, r))
+        if "25 Eyl" not in h["Tarih"]:
+            dur("o4 ozet: %s satırı 25 Eyl ölçümü değil" % onek)
+        sat[anahtar] = {"taniyan": _pay(h["Recla'yı gerçekten tanıyan cevap"], "o4 " + anahtar),
+                        "kaynakta": _pay(h["recla.app kaynakta"], "o4 " + anahtar),
+                        "firma": _pay(h["Firma sayan"], "o4 " + anahtar),
+                        "adres": re.search(r"\d+", h["Tekil adres (sorgular arası)"]).group(0)}
+    disi = [s for s in satirlar if "recla" not in katla(s["sorgu"])]
+    md_say = {m: "%d/%d" % (sum(1 for s in disi if s[m][0] == "evet"), len(disi)) for m in ("gemini", "aimode", "aio")}
+    cumle = re.search(r"\*\*Marka dışı (\d+) sorguda \(S1–S10, S12\) Recla: Claude (\d+/\d+) · Gemini (\d+/\d+) · "
+                      r"Google AI Mode (\d+/\d+) · Google AI Overview (\d+/\d+)\*\* \(25 Eyl\)", md)
+    if not cumle or int(cumle.group(1)) != len(disi) or \
+            (cumle.group(3), cumle.group(4), cumle.group(5)) != (md_say["gemini"], md_say["aimode"], md_say["aio"]):
+        dur("o4 ozet.md 'Marka dışı' cümlesi tablodan sayılanla tutmuyor: %r ↔ %r" % (cumle and cumle.group(0), md_say))
+    md_say["claude"] = cumle.group(2)
+    return {"soru": int(b.group(1)), "gun": int(b.group(2)), "yil": int(b.group(3)), "bas": b.group(4), "son": b.group(5),
+            "satirlar": satirlar, "marka_disi_n": len(disi), "md": md_say, "taban": sat}
+
 def _otorite():
     d = KAYIT/OTORITE_DIZIN
     md = _oku(d/"varlik.md")
@@ -212,14 +276,16 @@ def _otorite():
     return {"hedef": h.group(1), "taslak": str(taslak), "gonderilen": str(gonderilen)}
 
 def olcumler():
-    o1, o2, o3, ot = _olcum_md("o1"), _olcum_md("o2"), _o3(), _otorite()
+    o1, o2, o3, o4, ot = _olcum_md("o1"), _olcum_md("o2"), _o3(), _o4(), _otorite()
+    if [s["sorgu"] for s in o4["satirlar"]] != [s["sorgu"] for s in o3["satirlar"]]:
+        dur("4. ölçümün sorguları 3. ölçümle birebir değil")
     if o3["soru"] != len(CM.SAYFALAR):
         dur("ozet.md %d soru diyor, cevap sayfası %d" % (o3["soru"], len(CM.SAYFALAR)))
     for s in CM.SAYFALAR:
         r = next((x for x in o3["satirlar"] if x["no"] == s["no"]), None)
         if not r or r["sorgu"] != s["sorgu"] or r["dil"] != s["dil"]:
             dur("hedef soru %d ölçülen sorguyla birebir değil: %r ↔ %r" % (s["no"], s["sorgu"], r and r["sorgu"]))
-    return {"o1": o1, "o2": o2, "o3": o3, "otorite": ot}
+    return {"o1": o1, "o2": o2, "o3": o3, "o4": o4, "otorite": ot}
 
 def yer_tutucular(M):
     o3 = M["o3"]
@@ -227,7 +293,11 @@ def yer_tutucular(M):
          "o3_dolar_tr": o3["dolar"].replace(".", ","), "o3_dolar_en": o3["dolar"],
          "kurulus": KASE["kurulus"], "cevap_sayisi": str(len(CM.SAYFALAR)),
          "otorite_hedef": M["otorite"]["hedef"], "otorite_taslak": M["otorite"]["taslak"],
-         "otorite_gonderilen": M["otorite"]["gonderilen"]}
+         "otorite_gonderilen": M["otorite"]["gonderilen"],
+         "olcum_n_tr": O.sayi_yazi(len(OLCUM_DIZIN)), "olcum_n_en": O.sayi_yazi(len(OLCUM_DIZIN), True), "olcum_n_tr_b": O.sayi_yazi(len(OLCUM_DIZIN)).capitalize(),
+         "o4_marka_disi_n": str(M["o4"]["marka_disi_n"])}
+    for m in ("claude", "gemini", "aimode", "aio"):
+        d["o4_md_" + m] = M["o4"]["md"][m]
     for m in ("claude", "chatgpt", "perplexity"):
         d["o3_md_" + m] = o3["md"][m]
         d["o3_adres_" + m] = o3["adres"][m]
@@ -488,6 +558,8 @@ def _tablo(S, bas, satirlar, etiket_id, genis=False):
         " genis" if genis else "", etiket_id, th, tr_)
 
 MOTOR_AD = {"claude": "Claude", "chatgpt": "ChatGPT", "perplexity": "Perplexity"}
+MOTOR4_AD = {"claude": ("Claude", "Claude"), "gemini": ("Gemini", "Gemini"),
+             "aimode": ("Google yapay zekâ modu", "Google AI Mode"), "aio": ("Google yapay zekâ özeti", "Google AI Overviews")}
 OLCULEMEYEN_AD = {"gemini": ("Gemini", "Gemini"), "google-aio": ("Google yapay zekâ özeti", "Google AI Overviews"),
                   "chatgpt": ("ChatGPT", "ChatGPT"), "grok": ("Grok", "Grok"), "perplexity": ("Perplexity", "Perplexity")}
 
@@ -497,7 +569,7 @@ def vaka_sayfasi(Y, M):
     url = SITE + "/vaka/recla-geo"
     adimlar = [("/", "recla.app", "recla.app"), ("/robots", "robotlar", "robots"),
                (kayit_yolu("kurulum"), KAYIT_BASLIK["kurulum"][0], KAYIT_BASLIK["kurulum"][1]), (None, "vaka", "case")]
-    o1, o2, o3 = M["o1"], M["o2"], M["o3"]
+    o1, o2, o3, o4 = M["o1"], M["o2"], M["o3"], M["o4"]
     def olcum_satiri(o):
         gtr, gen = _gun_tr(o["bas"])
         str_, sen = _gun_tr(o["son"])
@@ -519,13 +591,29 @@ def vaka_sayfasi(Y, M):
               "in %d non-brand questions: Claude %s · ChatGPT %s · Perplexity %s" % (o3["marka_disi_n"], o3["md"]["claude"], o3["md"]["chatgpt"], o3["md"]["perplexity"])),
           " · ".join("%s %s" % (MOTOR_AD[m], o3["alinti"][m]) for m in ("claude", "chatgpt", "perplexity")),
           S.s("bu koşunun kapsamında değildi: Gemini, Google yapay zekâ özeti", "not in this run's scope: Gemini, Google AI Overviews")]
+    g4tr = "%d Eylül %d" % (o4["gun"], o4["yil"]); g4en = "%d September %d" % (o4["gun"], o4["yil"])
+    m4 = ("claude", "gemini", "aimode", "aio")
+    s4 = [S.s("%s, %s ile %s arası" % (g4tr, o4["bas"], o4["son"]), "%s, %s to %s" % (g4en, o4["bas"], o4["son"])),
+          str(o4["soru"]),
+          S.s(", ".join(MOTOR4_AD[m][0] for m in m4), ", ".join(MOTOR4_AD[m][1] for m in m4)),
+          S.s("marka dışı %d soruda: %s" % (o4["marka_disi_n"], " · ".join("%s %s" % (MOTOR4_AD[m][0], o4["md"][m]) for m in m4)),
+              "in %d non-brand questions: %s" % (o4["marka_disi_n"], " · ".join("%s %s" % (MOTOR4_AD[m][1], o4["md"][m]) for m in m4))),
+          S.s(" · ".join("%s %s" % (MOTOR4_AD[m][0], o4["taban"][m]["kaynakta"]) for m in m4),
+              " · ".join("%s %s" % (MOTOR4_AD[m][1], o4["taban"][m]["kaynakta"]) for m in m4)),
+          S.s("Gemini API (projeye erişim reddi); Gemini girişsiz web üzerinden ölçüldü",
+              "Gemini API (project access denied); Gemini was measured through the web without login")]
     bas1 = [("Ölçüm", "Measurement"), ("Soru", "Questions"), ("Motor", "Engines"), ("Recla cevapta", "Recla in the answer"),
             ("recla.app kaynakta", "recla.app in sources"), ("Ölçülemeyen", "Not measured")]
-    tablo1 = _tablo(S, bas1, [olcum_satiri(o1), olcum_satiri(o2), s3], "v-olcum", genis=True)
+    tablo1 = _tablo(S, bas1, [olcum_satiri(o1), olcum_satiri(o2), s3, s4], "v-olcum", genis=True)
     bas2 = [("#", "#"), ("Soru", "Question"), ("Dil", "Lang."), ("Claude", "Claude"), ("ChatGPT", "ChatGPT"), ("Perplexity", "Perplexity")]
     sat2 = [[str(r["no"]), '<span lang="%s">%s</span>' % (r["dil"], esc(r["sorgu"])), r["dil"].upper()]
             + [S.s(r[m][1], r[m][2]) for m in ("claude", "chatgpt", "perplexity")] for r in o3["satirlar"]]
     tablo2 = _tablo(S, bas2, sat2, "v-soru", genis=True)
+    bas2b = [("#", "#"), ("Soru", "Question"), ("Gemini", "Gemini"), ("Google yapay zekâ modu", "Google AI Mode"),
+             ("Google yapay zekâ özeti", "Google AI Overviews")]
+    sat2b = [[str(r["no"]), '<span lang="%s">%s</span>' % (next(x["dil"] for x in o3["satirlar"] if x["no"] == r["no"]), esc(r["sorgu"]))]
+             + [S.s(r[m][1], r[m][2]) for m in ("gemini", "aimode", "aio")] for r in o4["satirlar"]]
+    tablo2b = _tablo(S, bas2b, sat2b, "v-soru4", genis=True)
     bas3 = [("Robot", "Robot"), ("Görevi", "Job"), ("Bugünkü durum", "Status today"), ("Kanıt", "Evidence")]
     sat3 = []
     for r in V["ordu"]:
@@ -541,18 +629,20 @@ def vaka_sayfasi(Y, M):
              '<p class="yazan">%s%s</p>' % (S.s(V["onemli"]["tr"], V["onemli"]["en"]), S.iz(V["onemli"]["iz"])),
              lejant(S), "</section>",
              '<section class="bolum"><h2 id="v-olcum">%s</h2><p>%s</p>%s<p class="not">%s%s</p></section>'
-             % (S.s("Önce: üç ölçümün tabanı", "Before: the baseline from three measurements"),
+             % (S.s("Önce: %s ölçümün tabanı" % O.sayi_yazi(len(OLCUM_DIZIN)), "Before: the baseline from %s measurements" % O.sayi_yazi(len(OLCUM_DIZIN), True)),
                 S.s("Her satır Recla'nın ölçüm kaydından okunur. \"Recla cevapta\" motorun cevap metninde Recla adının geçmesidir; \"kaynakta\" gösterilen kaynaklar arasında recla.app adresinin olmasıdır.",
                     "Each row is read from Recla's measurement record. \"Recla in the answer\" means the name Recla appears in the engine's answer text; \"in sources\" means recla.app is among the sources it shows."),
                 tablo1,
-                S.s("Ölçülemeyen motorun sebebi kayıtta yazılı: Gemini anahtarının projesi erişim reddi verdi, Google doğrulama sayfası (reCAPTCHA) gösterdi, ChatGPT ilk koşuda sayfayı yüklemedi, Grok girişsiz cevap vermedi. Doğrulama engeli aşılmaz.",
-                    "The reason for each unmeasured engine is in the record: the Gemini key's project returned an access denial, Google showed a verification page (reCAPTCHA), ChatGPT did not load the page in the first run, and Grok did not answer without login. Verification checks are not bypassed."),
+                S.s("Ölçülemeyen motorun sebebi kayıtta yazılı: Gemini API anahtarının projesi erişim reddi verdi (%s Eylül'de Gemini girişsiz web üzerinden ölçüldü), Google ilk koşularda doğrulama sayfası (reCAPTCHA) gösterdi (%s Eylül'de göstermedi), ChatGPT ilk koşuda sayfayı yüklemedi, Grok girişsiz cevap vermedi. Doğrulama engeli aşılmaz." % (o4["gun"], o4["gun"]),
+                    "The reason for each unmeasured engine is in the record: the Gemini API key's project returned an access denial (on %s September Gemini was measured through the web without login), Google showed a verification page (reCAPTCHA) in the early runs (not on %s September), ChatGPT did not load the page in the first run, and Grok did not answer without login. Verification checks are not bypassed." % (o4["gun"], o4["gun"])),
                 S.iz(["XJUqWH34"])),
-             '<section class="bolum"><h2 id="v-soru">%s</h2><p>%s</p>%s</section>'
-             % (S.s("%s: %d soru, üç motor" % (g3tr, o3["soru"]), "%s: %d questions, three engines" % (g3en, o3["soru"])),
+             '<section class="bolum"><h2 id="v-soru">%s</h2><p>%s</p>%s<h3 id="v-soru4">%s</h3>%s</section>'
+             % (S.s("%s ve %s: %d soru, altı motor" % (g3tr.split(" ")[0], g4tr, o3["soru"]), "%s and %s: %d questions, six engines" % (g3en.split(" ")[0], g4en, o3["soru"])),
                 S.s("Sorular birebir ve kendi dilinde. %d. soru markanın adını taşır; öbür %d soru taşımaz." % (next(r["no"] for r in o3["satirlar"] if "recla" in katla(r["sorgu"])), o3["marka_disi_n"]),
                     "The questions are verbatim and in their own language. Question %d contains the brand name; the other %d do not." % (next(r["no"] for r in o3["satirlar"] if "recla" in katla(r["sorgu"])), o3["marka_disi_n"])),
-                tablo2),
+                tablo2,
+                S.s("%s: aynı %d soru, Gemini ve Google" % (g4tr, o4["soru"]), "%s: the same %d questions, Gemini and Google" % (g4en, o4["soru"])),
+                tablo2b),
              '<section class="bolum"><h2 id="v-ordu">%s</h2><p>%s%s</p>%s</section>'
              % (S.s("Ordu: GEO Robotu ve asistan robotları", "The army: the GEO Robot and its assistant robots"),
                 S.s(V["ordu_giris"]["tr"], V["ordu_giris"]["en"]), S.iz(V["ordu_giris"]["iz"]), tablo3),
@@ -622,23 +712,53 @@ def site_kapisi(hedef, birebir):
 SAYI = re.compile(r"(?<![\w/.,])\d+(?:[.,]\d+)?(?:/\d+)?(?![A-Za-z])")   # kaynak izi kimliği (01M02GSQ) sayı değil
 
 def izinli_sayilar(M, Y):
+    """Sayfada görünebilecek rakamlar: yalnız BASILAN ölçüm alanları (ölçüm dosyasının bütünü değil: 25 Eyl sınaması, ölçümde
+    geçen ama sayfaya basılmayan '73' uydurma bir '%73'ü geçiriyordu) + yer tutucular + SAYI_KAYNAK + site cümleleri + künye."""
     iz = set(CM.SAYI_KAYNAK)
     for v in Y.values():
         iz.update(SAYI.findall(str(v)))
-    o3 = M["o3"]
-    for o in (M["o1"], M["o2"]):
-        iz.update(SAYI.findall(json.dumps(o, ensure_ascii=False)))
-        iz.update(o["bas"][11:].split(":")); iz.update(o["son"][11:].split(":"))
-        iz.update(o["bas"][:10].split("-")); iz.update(o["son"][:10].split("-"))
-    iz.update(SAYI.findall(json.dumps({k: o3[k] for k in ("soru", "gun", "yil", "marka_disi_n", "md", "adres", "firma", "alinti", "dolar")}, ensure_ascii=False)))
-    for t in (o3["bas"], o3["son"], o3["p_bas"], o3["p_son"]):
-        iz.update(t.split(":"))
+    def zaman(*ts):
+        for x in ts:
+            iz.update(re.split(r"[-T:]", x))
+    o3, o4 = M["o3"], M["o4"]
+    for o in (M["o1"], M["o2"]):                     # vaka tablosu 1: soru · cevapta · kaynakta · zaman
+        iz.add(str(o["soru"])); zaman(o["bas"], o["son"])
+        for m in o["motorlar"]:
+            iz.update(SAYI.findall(o["cevapta"][m] + " " + o["kaynakta"][m]))
+    iz.update(str(x) for x in (o3["soru"], o3["gun"], o3["yil"], o3["marka_disi_n"], o4["soru"], o4["gun"], o4["yil"], o4["marka_disi_n"]))
+    zaman(o3["bas"], o3["son"], o3["p_bas"], o3["p_son"], o4["bas"], o4["son"])
+    for m in ("claude", "chatgpt", "perplexity"):     # 3. ölçüm: marka dışı · kaynakta · adres ve firma (LLM sayfası)
+        iz.update(SAYI.findall(" ".join((o3["md"][m], o3["alinti"][m], o3["adres"][m], o3["firma"][m]))))
+    for m in ("claude", "gemini", "aimode", "aio"):   # 4. ölçüm: marka dışı · kaynakta
+        iz.update(SAYI.findall(o4["md"][m] + " " + o4["taban"][m]["kaynakta"]))
     iz.update(str(r["no"]) for r in o3["satirlar"])
     iz.update(str(i) for i in range(1, len(CM.SAYFALAR) + 1))   # soru numarası ("Soru 3") ve adım sırası (en çok 5)
-    iz.update(b for b in CM.BIREBIR for b in SAYI.findall(b))
+    iz.update(x for b in CM.BIREBIR for x in SAYI.findall(b))
     iz.add(KASE["kurulus"])
     iz.update(SAYI.findall(kunye()))                 # künye (kaşe: adres, MERSİS) OLGULAR.md'den, kur_ortak.kase()
     return iz
+
+def metin_sayi_kapisi():
+    """ELLE SAYI YOK: cevap_metin.py'deki metinlerde rakam yalnız SAYI_KAYNAK'ta (kaynağıyla) ya da site cümlesinde (B()) olabilir;
+    ölçülen her sayı {yer tutucu} ile gelir. Ölçülen sorunun kendi metni (sorgu) ve adres parçası (slug) veri sayılır."""
+    kotu = []
+    def gez(x, anahtar=None):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if k not in ("sorgu", "slug", "no", "ikiz", "ilgili"):
+                    gez(v, k)
+        elif isinstance(x, (list, tuple)):
+            for v in x:
+                gez(v, anahtar)
+        elif isinstance(x, str):
+            s = re.sub(r"\{[a-z0-9_]+\}", " ", x)
+            for b in CM.BIREBIR:
+                s = s.replace(b, " ")
+            s = BAG.sub(lambda m: m.group(1), s)
+            kotu.extend(n for n in SAYI.findall(s) if n not in CM.SAYI_KAYNAK and not all(p in CM.SAYI_KAYNAK for p in n.split("/")))
+    gez(CM.SAYFALAR); gez(CM.DIZIN); gez(CM.VAKA)
+    if kotu:
+        dur("cevap_metin.py'de kaynağı yazılmamış sayı (elle sayı): %s" % sorted(set(kotu))[:8])
 
 def sayi_kapisi(ad, metinler, izinli, sorgular):
     kotu = []
@@ -807,11 +927,14 @@ def llms_yaz(t, cevaplar_satir, vaka_satir):
 def uret(hedef=None, sessiz=False):
     hedef = pathlib.Path(hedef or HEDEF)
     cevap_css_kapisi()
+    if O.sayi_yazi(len(OLCUM_DIZIN)).capitalize() + " ölçümün" not in CM.VAKA["aciklama"]:
+        dur("vaka açıklamasındaki ölçüm sayısı ölçüm dizinleriyle (%d) tutmuyor" % len(OLCUM_DIZIN))
     M = olcumler()
     Y = yer_tutucular(M)
     _, g = girdi_bul(VAKA_KAYIT_DESENI, _OLCUM_KOK/"Robotlar")
     maske = maske_dizgeleri(g)
     n_site = site_kapisi(hedef, CM.BIREBIR)
+    metin_sayi_kapisi()
     izinli = izinli_sayilar(M, Y)
     sorgular = [s["sorgu"] for s in CM.SAYFALAR] + [r["sorgu"] for r in M["o3"]["satirlar"]]
     yeni = {"cevaplar", "vaka/recla-geo"} | {"cevap/" + s["slug"] for s in CM.SAYFALAR}
@@ -902,6 +1025,7 @@ def sina():
         ("dayanağı olmayan çip (sözlükte var)", lambda: s(5)["kisa"]["iz"].append("jmTJB6AG")),
         ("site cümlesi birebir değil (fiyat)", lambda: CM.BIREBIR.append("Teşhis sıfır. İlk proje on dolar.")),
         ("kaynağı olmayan sayı", lambda: s(2)["kisa"].update(tr=s(2)["kisa"]["tr"] + " Görünürlük %73 artar.")),
+        ("ölçümde olan ama elle yazılmış sayı", lambda: s(7)["kisa"].update(en=s(7)["kisa"]["en"] + " Claude saw 537 addresses.")),
         ("başlık 60'tan uzun", lambda: s(1).update(baslik=s(1)["baslik"] + " ve daha fazlası")),
         ("açıklama 150'den kısa", lambda: s(1).update(aciklama="Kısa açıklama.")),
         ("hedef soru kendi sayfasıyla eşleşmiyor", lambda: s(7).update(slug="llm-nedir")),

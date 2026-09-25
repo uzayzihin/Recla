@@ -201,6 +201,15 @@ test('vaka sayıları ölçüm dosyasıyla aynı (ozet.md birebir)', () => {
   const llm = govde(oku('cevap/what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend.html'));
   assert.ok(llm.includes('Claude 514, ChatGPT 339, Perplexity 210'), 'LLM sayfasındaki adres sayıları ozet.md ile aynı');
   assert.ok(vaka.includes('Kurulmadı'), "vaka: kurulmamış robot 'kurulmadı' der");
+  // 4. ölçüm (Ölçüm robotu, 25 Eyl: Gemini + Google): vaka ve GEO fiyat sayfası aynı sayıları söyler
+  const ozet4 = readFileSync(path.join(OLCUM_KOK, 'Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md'), 'utf8');
+  const m4 = ozet4.match(/\*\*Marka dışı (\d+) sorguda \(S1–S10, S12\) Recla: Claude (\d+\/\d+) · Gemini (\d+\/\d+) · Google AI Mode (\d+\/\d+) · Google AI Overview (\d+\/\d+)\*\*/);
+  assert.ok(m4, '4. ölçüm ozet.md marka dışı cümlesi');
+  assert.ok(vaka.includes(`marka dışı ${m4[1]} soruda: Claude ${m4[2]} · Gemini ${m4[3]} · Google yapay zekâ modu ${m4[4]} · Google yapay zekâ özeti ${m4[5]}`),
+    'vaka 4. ölçüm satırı ozet.md ile aynı değil');
+  const geo = parcaMetin(Object.values(sozlukler(oku('cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost.html'))[1]).join(' '));
+  assert.ok(geo.includes(`Recla scored ${m4[3]} on Gemini, ${m4[4]} on Google's AI Mode and ${m4[5]} on its AI Overviews`),
+    'GEO sayfasının Gemini/Google sayıları ozet.md ile aynı değil');
 });
 
 test('em dash 0 · görünen metinde kişi adı 0 · eski tabir 0 · sonsuz animasyon 0', () => {

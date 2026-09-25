@@ -14,7 +14,7 @@ Sonraki adım: https://recla.app/#teshis-formu adresindeki formla teşhis. Ad, t
 
 ## Cevaplar
 
-- [Yapay zekâ, otomasyon ve görünürlük: 12 soruya cevap](https://recla.app/cevaplar): Recla'nın ChatGPT, Claude ve Perplexity'de ölçtüğü 12 soruya kendi cevabı: ilk paragraf soruyu doğrudan cevaplar, kurulmamış iş kurulmadı diye yazılır.
+- [Yapay zekâ, otomasyon ve görünürlük: 12 soruya cevap](https://recla.app/cevaplar): Recla'nın ChatGPT, Claude, Gemini ve Google'da ölçtüğü 12 soruya kendi cevabı: ilk paragraf soruyu doğrudan cevaplar, kurulmamış iş kurulmadı diye yazılır.
 - [Stratejik satış nedir, yapay zekâ ile nasıl yapılır?](https://recla.app/cevap/stratejik-satis-nedir-yapay-zeka-ile-nasil-yapilir): Stratejik satış satışı sıraya koyar: teşhis, kısa teklif, karar görüşmesi, en son ulaşma. Yapay zekâ hazırlar, görüşmeyi insan yapar, mesajı sen onaylarsın.
 - [ChatGPT'de işletmem çıkmıyor, yapay zekâda üste çıkmak için ne yapmalıyım?](https://recla.app/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim): Önce ölç: müşterinin soracağı soruları yaz, anılıp anılmadığına bak. Sonra her soruya cevap sayfası, soru-cevap bölümü ve JSON-LD. Tarih yok, yeniden ölçüm var.
 - [Fenomenler için yapay zekâ ajanı: DM'leri ve iş birliği tekliflerini kim otomatikleştirir?](https://recla.app/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir): Recla bugün fenomenlerin DM'lerine cevap veren bir ajan sunmuyor. Seçerken bak: izin, onay, kayıt, sınır, durdurma düğmesi ve yapay zekâ olduğunu söylemesi.
@@ -37,7 +37,7 @@ Sonraki adım: https://recla.app/#teshis-formu adresindeki formla teşhis. Ad, t
 - [Satış robotunun kaydı](https://recla.app/robots/satis/log): Satış robotunun koşuları ve karnelerin blok puanları. İşletme ve kişi adı basılmaz.
 - [Kurulum robotunun kaydı](https://recla.app/robots/kurulum/log): Kurulum robotunun koşuları. Müşteri adı basılmaz.
 - [Müşteri bulma robotunun kaydı](https://recla.app/robots/musteri-bulma/log): Müşteri bulma robotunun koşuları. Adayların adı ve iletişim bilgisi basılmaz.
-- [Recla önce Recla için: yapay zekâ görünürlüğü vakası](https://recla.app/vaka/recla-geo): Recla yapay zekâ görünürlüğünü önce kendi sitesinde kuruyor. Üç ölçümün tabanı, işi yapan robotlar ve yeniden ölçüm yöntemi burada. Sonuç için tarih verilmez.
+- [Recla önce Recla için: yapay zekâ görünürlüğü vakası](https://recla.app/vaka/recla-geo): Recla yapay zekâ görünürlüğünü önce kendi sitesinde kuruyor. Dört ölçümün tabanı, işi yapan robotlar ve yeniden ölçüm yöntemi burada. Sonuç için tarih verilmez.
 - [Vaka: yapay zekâ aramalarında görünürlük teşhisi](https://recla.app/vaka/danismanlik-gorunurluk): Teknopark'ta bir danışmanlık firması; ad ve alan adı maskeli. Önce ölçüldü; sonrası henüz ölçülmedi, tarih verilmez.
 
 ## Şirket
