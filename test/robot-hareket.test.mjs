@@ -10,11 +10,15 @@
 //   5 · tarayıcı mantığı: canlı ≤60 dk · durdu >60 dk · bozuk cevap → basılı (vm'de, DOM taklidiyle)
 //   6 · PR #60 onarımı (24 Eyl 20:5x): D1 sınama ayrı sayılır · D2 pencere · D3 bozuk kayıt · D4 günlük bağlantısının adı ·
 //       D5 boş paket/boş liste "canlı" demez · 0078 okuyucusu sınamayı ayrı sayar (kırmızı örnekler hareket.py --sina'da)
+//   8 · H1 + H2 (25 Eyl, fiş Bilinc/recla/kararlar-25eyl/HAREKET-KAYNAKLARI.md:137-138): konuşma kaynağı + gizlilik süzgeci
+//       (kırmızı yakalanır, temiz geçer, sınamada yazılan dosya 0) · 0082 kümeleri · working-robots canlı hareket (sahibe göre,
+//       "0 sürüyor" yok, son hareket, 60 dk "akış durdu", sonsuz animasyon yok) · portal sözlükleri toplayıcıyla eş
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 
@@ -23,26 +27,34 @@ const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
 const py = (...a) => spawnSync('python3', a, { cwd: KOK, encoding: 'utf8', env: { ...process.env, N8N_API_KEY: '' } });
 const SOZ = JSON.parse(py('tools/kur/hareket.py', '--sozluk-json').stdout);
 const MIG = oku('supabase/migrations/0078_robot_hareket.sql');
+const MIG82 = oku('supabase/migrations/0082_robot_hareket_sahip.sql');
 const ANLIK = JSON.parse(oku('tools/kur/hareket-son.json'));
 
+// Kümenin GEÇERLİ hâli: 0082 kısıtı değiştirdiyse ondan, değiştirmediyse 0078'in sütun tanımından.
 function checkKumesi(sutun) {
-  const m = MIG.match(new RegExp(`\\n\\s+${sutun}\\s+text[^\\n]*check \\(${sutun} in \\(([\\s\\S]*?)\\)\\)`));
-  assert.ok(m, `0078: ${sutun} CHECK kümesi okunamadı`);
+  const m82 = MIG82.match(new RegExp(`add constraint robot_hareket_${sutun}_check\\s+check \\((?:${sutun} is null or )?${sutun} in \\(([\\s\\S]*?)\\)\\)`));
+  const m = m82 || MIG.match(new RegExp(`\\n\\s+${sutun}\\s+text[^\\n]*check \\(${sutun} in \\(([\\s\\S]*?)\\)\\)`));
+  assert.ok(m, `0078/0082: ${sutun} CHECK kümesi okunamadı`);
   return [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]).sort();
 }
 
-test('1 · kümeler: hareket.py = 0078 CHECK (robot · tur · sonuc · kaynak · kanit_yolu)', () => {
+test('1 · kümeler: hareket.py = 0078 + 0082 CHECK (robot · tur · sonuc · kaynak · kanit_yolu · sahip)', () => {
   assert.deepEqual(checkKumesi('robot'), [...SOZ.robot].sort());
   assert.deepEqual(checkKumesi('tur'), [...SOZ.tur].sort());
   assert.deepEqual(checkKumesi('sonuc'), [...SOZ.sonuc].sort());
   assert.deepEqual(checkKumesi('kaynak'), [...SOZ.kaynak].sort());
   assert.deepEqual(checkKumesi('kanit_yolu'), [...SOZ.kanit].sort());
+  assert.deepEqual(checkKumesi('sahip'), [...SOZ.sahip].sort());
 });
 
-test('1 · etiket tohumu = hareket.py ETIKET (kod · TR · EN birebir)', () => {
-  const blok = MIG.split('insert into robot_hareket_etiket')[1].split('on conflict')[0];
-  const tohum = Object.fromEntries([...blok.matchAll(/\('([a-z0-9_]+)', '((?:[^']|'')*)', '((?:[^']|'')*)'\)/g)]
-    .map((m) => [m[1], [m[2].replace(/''/g, "'"), m[3].replace(/''/g, "'")]]));
+test('1 · etiket tohumu (0078 + 0082) = hareket.py ETIKET (kod · TR · EN birebir)', () => {
+  const tohum = {};
+  for (const mig of [MIG, MIG82]) {
+    const blok = mig.split('insert into robot_hareket_etiket')[1].split('on conflict')[0];
+    for (const m of blok.matchAll(/\('([a-z0-9_]+)', '((?:[^']|'')*)', '((?:[^']|'')*)'\)/g)) {
+      tohum[m[1]] = [m[2].replace(/''/g, "'"), m[3].replace(/''/g, "'")];
+    }
+  }
   assert.deepEqual(tohum, SOZ.etiket);
 });
 
@@ -53,9 +65,16 @@ test('1 · kırmızı: kümeye 0078\'de olmayan değer eklenirse eşlik kapısı
   assert.notDeepEqual(kume, [...SOZ.robot].sort());
 });
 
+const tmpSina = () => readdirSync(os.tmpdir()).filter((x) => x.startsWith('hareket-sina-')).sort();
+const gitDurum = () => spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: KOK, encoding: 'utf8' }).stdout;
+
 test('2 · toplayıcı --sina: sahte müşteri adı · e-posta · jeton · yol · dal · sha → çıktıda 0; satıra sızan iz kapıda durur', () => {
+  const [once, tmpOnce] = [gitDurum(), tmpSina()];
   const r = py('tools/kur/hareket.py', '--sina');
   assert.equal(r.status, 0, r.stderr + r.stdout);
+  // H1: sınamada yazılan dosya 0 (depoda değişiklik yok, geçici klasör de kalmadı)
+  assert.equal(gitDurum(), once, 'hareket.py --sina depoya dosya yazdı');
+  assert.deepEqual(tmpSina(), tmpOnce, 'hareket.py --sina geçici klasör bıraktı');
   assert.match(r.stdout, /çıktıda sır 0\/10/);
   const m = r.stdout.match(/kapı (\d+)\/(\d+) durdu/);
   assert.ok(m && m[1] === m[2] && Number(m[1]) >= 20, r.stdout);
@@ -65,6 +84,13 @@ test('2 · toplayıcı --sina: sahte müşteri adı · e-posta · jeton · yol �
   assert.ok(d2 && Number(d2[1]) <= 4000 && Number(d2[2]) > 0 && d2[3] === '4000' && d2[4] === '2000', r.stdout);
   assert.match(r.stdout, /D3 bozuk 3 \+ pr aralık dışı 1 → toplama sürdü, 5 satır/);
   assert.match(r.stdout, /D5 boş paket durdu · gelecek zaman 1 → 0/);
+  // H1: gizlilik süzgeci. Kırmızının her biri beklenen sebeple kalır, yeşilin hepsi geçer; süzgeci atlayan özet üç kapıda durur.
+  const k1 = r.stdout.match(/K1 kırmızı (\d+)\/(\d+) kaldı \(sebebiyle\) · yeşil (\d+)\/(\d+) geçti/);
+  assert.ok(k1 && k1[1] === k1[2] && Number(k1[1]) >= 20 && k1[3] === k1[4] && Number(k1[3]) >= 5, r.stdout);
+  assert.match(r.stdout, /K2 bozuk 2 · kanıtsız 1 · tekrar 1 → 2 satır/);
+  assert.match(r.stdout, /K3 dosya yok → kurulmadi/, 'kurulmamış kaynak 0 değil "kurulmadi" (XJUqWH34:15)');
+  assert.match(r.stdout, /K4 süzgeçsiz özet 3\/3 kapıda durdu, yazılan dosya 0/);
+  assert.match(r.stdout, /K5 sahip ayrımı/);
 });
 
 test('2 · sayfa üreticisi --sina: anlık dosyaya iz enjekte → basım durur', () => {
@@ -72,11 +98,16 @@ test('2 · sayfa üreticisi --sina: anlık dosyaya iz enjekte → basım durur',
   assert.equal(r.status, 0, r.stderr + r.stdout);
   assert.match(r.stdout, /kırmızı 5\/5 durdu/);
   assert.match(r.stdout, /meta kırmızı 3\/3 durdu/, 'E2 meta kapısı: 217 karakter · güven cümlesi sonda · title 61 → üçü de durmalı');
+  assert.match(r.stdout, /H1 konuşma kırmızı 3\/3 durdu, yeşil özet basıldı \(lang tr\) ve ayrı sayıldı/);
 });
 
 test('2 · anlık dosya: beyaz liste alanları, yasak iz 0', () => {
-  const alan = ['zaman', 'robot', 'tur', 'sonuc', 'pr', 'sure_sn', 'kanit_yolu', 'kaynak', 'etiket', 'tr', 'en'].sort();
-  for (const r of ANLIK.son) assert.deepEqual(Object.keys(r).sort(), alan);
+  // 0078 dönemi (11 alan) ya da 0082 (her satırda ozet: 12 alan); karışık biçim yok, ozet yalnız konuşma satırında dolu.
+  const alan1 = ['zaman', 'robot', 'tur', 'sonuc', 'pr', 'sure_sn', 'kanit_yolu', 'kaynak', 'etiket', 'tr', 'en'].sort();
+  const alan2 = [...alan1, 'ozet'].sort();
+  const bicim = 'ozet' in (ANLIK.son[0] || {}) ? alan2 : alan1;
+  for (const r of ANLIK.son) assert.deepEqual(Object.keys(r).sort(), bicim);
+  for (const r of ANLIK.son) assert.equal(r.ozet != null, r.kaynak === 'konusma', `${r.etiket}: ozet yalnız konuşma satırında`);
   const metin = JSON.stringify(ANLIK);
   for (const yasak of [/@[\w-]+\./, /\/Users\//, /https?:\/\//, /eyJ[A-Za-z0-9_-]{8,}/, /ghp_|sk-|sbp_/, /claude|opus|n8n|supabase|github|vercel/i]) {
     assert.ok(!yasak.test(metin), `anlık dosyada ${yasak}`);
@@ -91,18 +122,28 @@ function jwtRol(anahtar) {
 test('3 · okuma yolu: rewrite yalnız anon anahtarla ve yalnız okuma RPC\'sine', () => {
   const v = JSON.parse(oku('vercel.json'));
   const rw = Object.fromEntries(v.rewrites.map((r) => [r.source, r.destination]));
-  for (const [kaynak, n] of [['/robots/hareket.json', '30'], ['/robots/hareket-tam.json', '500']]) {
+  // /robots bölümü konuşma satırsız okuyucu · /robots/hareket konuşmalı okuyucu (0082) · /<sahip>/hareket.json sahip okuyucusu (H2)
+  for (const [kaynak, fn, n, sahip] of [['/robots/hareket.json', 'robot_hareket_oku', '30', null],
+    ['/robots/hareket-tam.json', 'robot_hareket_konusmali_oku', '500', null],
+    ['/recla/hareket.json', 'robot_hareket_sahip_oku', '30', 'recla'],
+    ['/supervise/hareket.json', 'robot_hareket_sahip_oku', '30', 'supervise']]) {
     const u = new URL(rw[kaynak]);
     assert.equal(u.origin, 'https://ksbxeauuxzcwsccfjgpc.supabase.co');
-    assert.equal(u.pathname, '/rest/v1/rpc/robot_hareket_oku');
+    assert.equal(u.pathname, `/rest/v1/rpc/${fn}`, kaynak);
     assert.equal(u.searchParams.get('n'), n);
+    assert.equal(u.searchParams.get('p_sahip'), sahip, `${kaynak}: sahip okuyucusu yalnız kendi sahibini ister`);
     const j = jwtRol(u.searchParams.get('apikey'));
     assert.equal(j.role, 'anon', 'service_role anahtarı vercel.json\'a giremez');
     assert.equal(j.ref, 'ksbxeauuxzcwsccfjgpc');
+    // rewrite dosya yoksa uygulanır: portal klasöründe aynı adda dosya olmamalı
+    assert.ok(!existsSync(path.join(KOK, kaynak)), `${kaynak} depoda dosya olarak var; rewrite gölgelenir`);
   }
   assert.equal(rw['/robots/hareket'], '/robots/hareket/index.html');
-  // yazıcı hiçbir rewrite'ta yok
+  // yazıcı ve anon'a kapalı ortak gövde hiçbir rewrite'ta yok
   assert.ok(!JSON.stringify(v.rewrites).includes('robot_hareket_yaz'));
+  assert.ok(!JSON.stringify(v.rewrites).includes('robot_hareket_ozet_ic'));
+  const bas = v.headers.find((h) => h.source === '/:sahip(recla|supervise)/hareket.json');
+  assert.ok(bas && bas.headers.some((x) => x.key === 'X-Robots-Tag' && x.value === 'noindex'), 'portal verisi arama motoruna kapalı');
 });
 
 test('3 · CSP: /robots ve /robots/hareket connect-src yalnız \'self\' (dış köken açılmadı)', () => {
@@ -122,6 +163,14 @@ test('3 · sayfalarda dış veri adresi, anahtar ve yazıcı adı 0', () => {
   }
   assert.match(oku('robots.html'), /data-hk-kaynak="\/robots\/hareket\.json"/);
   assert.match(oku('robots/hareket/index.html'), /data-hk-kaynak="\/robots\/hareket-tam\.json"/);
+  // H2: portal sayfaları da yalnız aynı kökenden okur; yeni basım denetimi (location.pathname) ve kendi hareket adresi
+  for (const s of ['recla', 'supervise']) {
+    const d = oku(`${s}/working-robots.html`);
+    assert.ok(!/supabase\.co|apikey|eyJ[A-Za-z0-9_-]{20,}|robot_hareket_/.test(d), `${s}: dış adres ya da okuyucu adı`);
+    const fetchler = [...d.matchAll(/fetch\(([^,)]+)/g)].map((m) => m[1].trim());
+    assert.deepEqual([...new Set(fetchler)].sort(), ['URL', 'location.pathname'].sort(), `${s}: fetch yalnız aynı kökenden`);
+    assert.match(d, new RegExp(`data-hk-kaynak="/${s}/hareket\\.json"`));
+  }
 });
 
 test('3 · JS yorumları: iç dosya adı · okuyucu/yazıcı işlev adı · migration numarası · yasak ad 0 (kaynağı görüntüleyen de görmez)', () => {
@@ -155,8 +204,9 @@ test('4 · /robots bölümü: anlık dosyanın sayıları · 10 + 20 satır · "
   assert.ok(duz.includes(`Recla 7/24 çalışıyor · son 24 saatte ${sy.s24} hareket`), 'başlık yok ya da sayı gerçek iş değil');
   const liste = b.split('data-hk-liste>')[1].split('</ol>')[0];
   const devam = b.split('data-hk-devam>')[1].split('</ol>')[0];
-  assert.equal((liste.match(/<li class="hk-s( hk-sinama)?">/g) || []).length, Math.min(10, ANLIK.son.length));
-  assert.equal((devam.match(/<li class="hk-s( hk-sinama)?">/g) || []).length, Math.max(0, Math.min(30, ANLIK.son.length) - 10));
+  const robotsSon = ANLIK.son.filter((r) => r.kaynak !== 'konusma');     // H1: /robots bölümünde konuşma satırı yok
+  assert.equal((liste.match(/<li class="hk-s( hk-sinama)?">/g) || []).length, Math.min(10, robotsSon.length));
+  assert.equal((devam.match(/<li class="hk-s( hk-sinama)?">/g) || []).length, Math.max(0, Math.min(30, robotsSon.length) - 10));
   assert.ok(!/\d+ (koşu|hüküm|kayıt)\b|\((tamamı|all of it)\)/.test(b.replace(/<[^>]+>/g, ' ')), 'bölüm koşu/hüküm sayısı basmamalı');
   assert.match(b, /href="\/robots\/hareket"/);
 });
@@ -165,14 +215,23 @@ test('4 · /robots/hareket: tek h1, anlık dosyanın her satırı, gün başlık
   const s = gorunur(oku('robots/hareket/index.html'));
   assert.equal((s.match(/<h1/g) || []).length, 1);
   const sinama = ANLIK.son.filter((r) => r.tur === 'sinama').length;
+  const konusma = ANLIK.son.filter((r) => r.tur === 'konusma').length;
   assert.equal((s.match(/<li class="hk-s">/g) || []).length, ANLIK.son.length - sinama);
   assert.equal((s.match(/<li class="hk-s hk-sinama">/g) || []).length, sinama);
-  let gercek = 0, sn = 0;
+  let gercek = 0, sn = 0, kn = 0;
   for (const m of s.matchAll(/<h2 class="gozetim"><span data-i18n="k\d+">([^<]*)<\/span>/g)) {
     const g = m[1].match(/ · (\d+) hareket/); if (g) gercek += Number(g[1]);
     const x = m[1].match(/ · (\d+) sınama ya da eski sürüm/); if (x) sn += Number(x[1]);
+    const y = m[1].match(/ · (\d+) konuşma kaydı/); if (y) kn += Number(y[1]);
   }
-  assert.deepEqual([gercek, sn], [ANLIK.son.length - sinama, sinama]);
+  assert.deepEqual([gercek, sn, kn], [ANLIK.son.length - sinama - konusma, sinama, konusma]);
+  // H1: konuşma sayacı satırı var; anlık dosya konuşma kaynağından önceyse 0 değil "bu basımda yok" der
+  const b = gorunur(oku('robots/hareket/index.html')).split('data-hk-konusma>')[1].split('</p>')[0].replace(/<[^>]+>/g, '');
+  if (typeof ANLIK.sayac.konusma24 === 'number') {
+    assert.ok(b.includes(`son 24 saatte ${ANLIK.sayac.konusma24}, 7 günde ${ANLIK.sayac.konusma7}.`), b);
+  } else {
+    assert.ok(b.startsWith('Konuşma kaydı bu basımda yok'), b);
+  }
 });
 
 test('6 · D1: sınama satırı yalnız iki etiketle gelir; sayaç dağılımlarında sınama yok (gerçek iş ayrı)', () => {
@@ -264,4 +323,96 @@ test('5 · tarayıcı mantığı: canlı ≤60 dk · durdu >60 dk · bozuk ya da
   assert.equal(H.once(125, 'tr'), '2 sa önce');
   assert.equal(H.once(4, 'en'), '4 min ago');
   assert.equal(H.once(3000, 'en'), '2 days ago');
+});
+
+// ── 8 · H1 + H2 (25 Eyl) ─────────────────────────────────────────────────────────────────────────────────────────────
+function portalJs(dosya) {
+  const s = oku(dosya);
+  const js = [...s.matchAll(/<script>\n([\s\S]*?)\n<\/script>/g)].map((m) => m[1]).find((x) => x.includes('RC_CANLI'));
+  assert.ok(js, `${dosya}: canlı hareket betiği yok`);
+  return js;
+}
+
+function portalYukle(dosya) {
+  const K = { getAttribute: () => '/recla/hareket.json', querySelector: () => null };
+  const window = {};
+  const ctx = { window, document: { querySelector: (q) => (q === '[data-hk-portal]' ? K : null), hidden: false, addEventListener() {} },
+    setInterval() {}, Intl, Date, Math, JSON, isNaN, String, Array, Object };
+  vm.runInNewContext(portalJs(dosya), ctx);
+  return window.RC_CANLI;
+}
+
+test('8 · H2 working-robots: "0 sürüyor" yok · son hareket kutusu gizli başlar · canlı bölüm kendi sahibinin adresinden', () => {
+  for (const s of ['recla', 'supervise']) {
+    const d = oku(`${s}/working-robots.html`);
+    const g = gorunur(d);
+    assert.ok(!/<b>0<\/b><span>sürüyor<\/span>/.test(d), `${s}: ilk ekranda "0 sürüyor"`);
+    assert.ok(!/· 0 sürüyor|, 0 sürüyor/.test(g), `${s}: kayıt akışında "0 sürüyor"`);
+    assert.match(d, /<div class="m-sayi" data-hk-son hidden><b data-hk-son-once><\/b><span data-hk-son-ne><\/span><\/div>/);
+    assert.match(d, new RegExp(`<section class="bolum" data-hk-portal data-hk-kaynak="/${s}/hareket\\.json"><h2 class="gozetim">Canlı hareket</h2>`));
+    assert.match(g, /data-hk-durum>canlı akış bağlanmadı</, `${s}: basılı hâl dürüst boş durum değil`);
+    // B8: sonsuz süs animasyonu yok; betik sınıf/animasyon eklemez, "sürüyor" nabzını kullanmaz, metni yalnız textContent'le yazar
+    const js = portalJs(`${s}/working-robots.html`);
+    assert.ok(!/animation|infinite|h-suruyor|setTimeout|innerHTML/.test(js), `${s}: canlı betikte süs animasyonu ya da innerHTML`);
+    const yorum = js.replace(/"(?:\\.|[^"\\])*"/g, '""').match(/\/\*[\s\S]*?\*\//g) || [];
+    for (const y of yorum) assert.ok(!/\.py\b|robot_hareket_|0078|0082|vercel|supabase|n8n|github|claude/i.test(y), `${s}: JS yorumu iç ad taşıyor`);
+  }
+  // Sahibe göre: konuşma satırı yalnız Recla'nın; Supervise sayfasının canlı bölümü konuşmayı anmaz, Recla'nınki anar.
+  const bolum = (s) => gorunur(oku(`${s}/working-robots.html`)).split('data-hk-portal')[1].split('</section>')[0];
+  assert.ok(!/konuşma/.test(bolum('supervise')), 'supervise canlı bölümünde konuşma');
+  assert.match(bolum('recla'), /şefin konuşmasından yazılan tek cümlelik kayıtlar/);
+  assert.match(bolum('supervise'), /Recla'nın kendi işi ve başka bir işe ait hareket burada yok/);
+});
+
+test('8 · kırmızı: "0 sürüyor", süs animasyonu ya da konuşmanın müşteri portalına düşmesi geri gelirse 8. testin kalıpları yakalar', () => {
+  const d = oku('recla/working-robots.html');
+  const bozuk = d.replace('<div class="m-sayi" data-hk-son hidden>', '<div class="m-sayi"><b>0</b><span>sürüyor</span></div><div class="m-sayi" data-hk-son hidden>');
+  assert.notEqual(bozuk, d);
+  assert.ok(/<b>0<\/b><span>sürüyor<\/span>/.test(bozuk), '"0 sürüyor" kalıbı kör');
+  const js = portalJs('recla/working-robots.html');
+  const js2 = js.replace('roz.classList.toggle', 'roz.style.animation="nabiz 1.6s infinite";roz.classList.toggle');
+  assert.notEqual(js2, js);
+  assert.ok(/animation|infinite|h-suruyor|setTimeout|innerHTML/.test(js2), 'süs animasyonu kalıbı kör');
+  const sv = gorunur(oku('supervise/working-robots.html')).split('data-hk-portal')[1].split('</section>')[0];
+  assert.ok(/konuşma/.test(sv.replace('robotların kaydı', 'robotların kaydı ve şefin konuşmasından yazılan kayıtlar')), 'sahip kalıbı kör');
+});
+
+test('8 · H2 tarayıcı mantığı: canlı ≤60 dk · durdu >60 dk · son yazım yoksa bağlanmadı · bozuk cevap basılı', () => {
+  const C = portalYukle('recla/working-robots.html');
+  const satir = { zaman: '2026-09-25T16:43:00+03:00', robot: 'sef', tur: 'konusma', sonuc: 'kaydedildi', pr: null, sure_sn: null,
+    kanit_yolu: null, kaynak: 'konusma', etiket: 'konusma_karar', ozet: 'Sitenin ana sayfası yeniden ölçüldü.', tr: 'konuşmada karar', en: 'x' };
+  const v = (dk, ek = {}) => ({ surum: 1, sahip: 'recla', simdi: '2026-09-25T17:00:00+03:00',
+    son_yazim: new Date(Date.parse('2026-09-25T17:00:00+03:00') - dk * 60000).toISOString(), son: [satir], sayac: {}, ...ek });
+  assert.deepEqual({ ...C.durum(v(5)) }, { kip: 'canli', dk: 5 });
+  assert.deepEqual({ ...C.durum(v(60)) }, { kip: 'canli', dk: 60 });
+  assert.deepEqual({ ...C.durum(v(61)) }, { kip: 'durdu', dk: 61 });
+  assert.deepEqual({ ...C.durum(v(5), 10 * 60000) }, { kip: 'canli', dk: 15 }, 'sayfa açık kaldıkça dakika ilerler');
+  assert.equal(C.durum(v(5, { son_yazim: null })).kip, 'yok', 'toplayıcı hiç yazmadıysa "canlı" denmez');
+  assert.equal(C.durum(null).kip, 'basili');
+  assert.equal(C.durum({ code: 'PGRST202', message: 'Could not find the function' }).kip, 'basili', '0082 uygulanmadan önceki 404 gövdesi');
+  assert.equal(C.durum(v(5, { sahip: undefined })).kip, 'basili', 'sahip okuyucusunun cevabı değil');
+  assert.equal(C.durum(v(5, { son: [{ ...satir, robot: 'github' }] })).kip, 'basili');
+  assert.equal(C.durum(v(5, { son: [{ ...satir, sonuc: 'suruyor' }] })).kip, 'basili');
+  assert.equal(C.durum(v(5, { son: [{ ...satir, ozet: 7 }] })).kip, 'basili');
+  assert.equal(C.once(0), 'az önce');
+  assert.equal(C.once(12), '12 dk önce');
+  assert.equal(C.once(125), '2 sa önce');
+  assert.equal(C.once(3000), '2 gün önce');
+  assert.equal(C.kisa(12), '12 dk');
+});
+
+test('8 · H2 portal sözlükleri = toplayıcı kümeleri (robot · sonuç · kaynak)', () => {
+  const r = spawnSync('python3', ['-c', [
+    'import ast, json',
+    'm = ast.parse(open("tools/kur/kur_musteri.py", encoding="utf-8").read())',
+    'out = {}',
+    'for n in m.body:',
+    '    if isinstance(n, ast.Assign) and len(n.targets) == 1 and getattr(n.targets[0], "id", "") in ("CANLI_ROBOT", "CANLI_SONUC", "CANLI_KAYNAK"):',
+    '        out[n.targets[0].id] = sorted(ast.literal_eval(n.value))',
+    'print(json.dumps(out))'].join('\n')], { cwd: KOK, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const d = JSON.parse(r.stdout);
+  assert.deepEqual(d.CANLI_ROBOT, [...SOZ.robot].sort(), 'portal robot adları toplayıcının robot kümesiyle eş');
+  assert.deepEqual(d.CANLI_SONUC, [...SOZ.sonuc].sort(), 'portal sonuç adları toplayıcının sonuç kümesiyle eş');
+  assert.deepEqual(d.CANLI_KAYNAK, [...SOZ.kaynak, 'olay'].sort(), 'portal kaynak adları = toplayıcı kaynakları + kurulmamış olay kaynağı');
 });

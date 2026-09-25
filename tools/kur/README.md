@@ -174,3 +174,30 @@ bekçisi kaydı alınmaz. Supabase `events` satırları ████: kasada ser
    sonra `sed -e "s#__DEPO__#$HOME/Documents/Recla/hareket-toplayici#g" -e "s#__HOME__#$HOME#g" tools/launchd/app.recla.hareket.plist > ~/Library/LaunchAgents/app.recla.hareket.plist`
    → `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/app.recla.hareket.plist` → `tail ~/Library/Logs/recla-hareket.log`.
    ████ ölçülmedi: arka plandaki bash'in `~/Documents` erişimi (macOS izin penceresi) ilk koşuda istenebilir; günlükte "Operation not permitted" görülürse izin verilir.
+
+## H1 konuşma kaynağı + H2 working-robots canlı (25 Eyl)
+
+Fiş `$/Bilinc/recla/kararlar-25eyl/HAREKET-KAYNAKLARI.md:137-138`. Kullanıcı (25 Eyl, birebir): *"tum bu sureci logluyorsun di mi
+calisan robotlar ve sistemlerde gozukecek"* · *"buradaki suruyor 0 yazisi beni tilt ediyor"*.
+
+| Parça | Dosya | İş |
+|---|---|---|
+| Kaynak | `hareket.py` `oku_konusma` · `konusma_satirlari` | `$/Bilinc/orkestra/konusma/hareket-konusma.jsonl` (ya da `RECLA_KONUSMA`); satır yalnız kanıt eşi (`…-kanit.jsonl`, aynı sıra ve zaman) varsa; aynı (zaman, özet) bir kez; dosya yoksa `kurulmadi` (0 değil) |
+| Gizlilik süzgeci | `hareket.py` `ozet_suz` | kişi adı · e-posta · adres · telefon · fiyat · araç adı + yayın kuralları (müşteri adı · kaynak adı · eski tabir · sır izi · iç iz · biçim); satır bütün olarak kalır, sebebiyle sayılır; YASAK'ın ve terim kapısının üst kümesi |
+| Sahip | `hareket.py` `sahip_bul` | adında (dizin · dal · akış) müşteri kısa adı geçen satır o müşterinin, öteki her satır ve bütün konuşma satırları Recla'nın |
+| Yazma | `robot_hareket_yaz()` sürüm 2 (0082) | + `sahip` · `ozet` · kaynak durumu; sürüm 1 (bugünkü toplayıcı) değişmeden çalışır; toplayıcı sürümü okuyucudan yoklar (`yazici_surumu`) |
+| Okuma | `vercel.json` · 0082 | `/robots/hareket.json` → `robot_hareket_oku` (konuşmasız, /robots değişmez) · `/robots/hareket-tam.json` → `robot_hareket_konusmali_oku` · `/recla/hareket.json` ve `/supervise/hareket.json` → `robot_hareket_sahip_oku` |
+| Sayfa | `kur_hareket.py` · `kur_musteri.py` | /robots/hareket konuşma satırını `lang="tr"` özetle basar, ayrı sayar · working-robots: "0 sürüyor" yok; son hareket kutusu + "Canlı hareket" bölümü tarayıcıda dolar; basılı hâl "canlı akış bağlanmadı" |
+
+```bash
+python3 tools/kur/hareket.py --kuru                              # konuşma: okunan · alınan · süzgeçte kalan (sebep sebep)
+python3 tools/kur/hareket.py --sahip-anlik recla /tmp/r.json     # /recla/hareket.json'un cevabıyla aynı biçim (önizleme)
+PGHOST_ARG="-h 127.0.0.1 -p <port> -U postgres" python3 supabase/tests/robot_hareket_sahip_sinama.py <db>
+python3 tools/kur/kur_musteri.py recla && python3 tools/kur/kur_musteri.py supervise   # portallar (kapılar + iki kilit)
+```
+
+**Sıra (şef):** (1) `0082` canlıya, BİRLEŞMEDEN ÖNCE (geri uyumlu; yeni okuma yolları birleşince ilk istekte bu fonksiyonları
+arar) · (2) birleştir · (3) toplayıcı döngüsü bu kodun olduğu çalışma kopyasına geçer (bugün `~/Documents/Recla/robots-canli`,
+`Robotlar/motor/hareket-dongu.sh`); okuyucu `"yazici": 2` dediğinde toplayıcı sürüm 2 gönderir, satırlar sahibiyle portala düşer.
+Basılı son durum (`hareket-son.json`) bu değişiklikte tazelenmedi: tazelemek `robots.html`'in kesitle yeniden basımını ister
+(test `4`, sayı eşliği).
