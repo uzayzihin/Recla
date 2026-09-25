@@ -180,7 +180,7 @@
           "boolean": [
             {
               "value1": "={{ $('Ret (opt-out) tespiti').item.json.is_optout }}",
-              "value2": "true"
+              "value2": true
             }
           ]
         }
@@ -238,7 +238,7 @@
           "boolean": [
             {
               "value1": "={{ !!$json.lead_id }}",
-              "value2": "true"
+              "value2": true
             }
           ]
         }
