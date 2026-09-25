@@ -22,7 +22,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT l.id, l.business_name, l.website, l.phone, l.email, o.meta FROM leads l JOIN owners o ON o.id = l.owner_id WHERE l.id = '{{ $json.body.lead_id }}'::uuid AND o.id = '{{ $json.body.owner_id }}'::uuid"
+        "query": "-- Lead + sahibinin meta'sı (Hunter anahtarı: meta.api_keys.hunter).\n-- Bağlı parametre (teshis-formu standardı): webhook gövdesi SQL'e METİN olarak gömülmez. Eski sürüm gövdeyi\n-- ifadeyle sorgunun içine yazıyordu; n8n ifadeyi metin olarak yerine koyduğu için lead_id alanına yazılan tek\n-- bir OR true bütün sahiplerin meta'sını (Hunter anahtarları dahil) döndürüyordu (24 Eyl, yerel Postgres'te\n-- sahte iki sahiple kanıtlandı). Bu sorguda ifade YOK (yorum dahil). Parametreler: $1 lead_id · $2 owner_id\nselect l.id, l.owner_id, l.business_name, l.website, l.phone, l.email, o.meta\n  from leads l\n  join owners o on o.id = l.owner_id\n where l.id = $1::uuid and o.id = $2::uuid;",
+        "options": {
+          "queryReplacement": "={{ [ $json.body.lead_id, $json.body.owner_id ] }}"
+        }
       },
       "id": "fetch-lead",
       "name": "Lead + owner.meta oku",
@@ -66,7 +69,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Website URL'sinden temiz domain çıkar\n// https://www.example.com.tr/path?q=1 → example.com.tr\nconst raw = $json.website || '';\ntry {\n  const u = new URL(raw.startsWith('http') ? raw : 'https://' + raw);\n  const domain = u.hostname.replace(/^www\\./, '');\n  return [{ json: { ...$json, hunter_domain: domain } }];\n} catch (e) {\n  return [{ json: { ...$json, hunter_domain: null, parse_error: e.message } }];\n}"
+        "jsCode": "// Lead'in sitesinden KURUMSAL alan adı + Hunter'a sorulacak mı?\n// Alan adı kuralı claude-proxy ile AYNI (index.ts NON_CORPORATE_DOMAINS + extractRealCorporateDomain; eşitliği\n// test/enrich-lead.test.mjs kilitler). Neden: site adresi sosyal ağ / pazar yeri / site kurucuysa Hunter o\n// platformu tarar ve lead'e BAŞKA şirketin adresi yazılır (claude-proxy yorumu: 2026-06-04 instagram.com arızası).\n// E-postası zaten olan lead'e gidilmez (claude-proxy de yalnız `website && !email` lead'i zenginleştirir): elle\n// girilmiş adres ezilmez, sahibin Hunter kredisi boşa harcanmaz.\nconst KURUMSAL_OLMAYAN = [\n  \"instagram.com\", \"facebook.com\", \"fb.com\", \"fb.me\", \"x.com\", \"twitter.com\", \"t.co\",\n  \"linkedin.com\", \"lnkd.in\", \"youtube.com\", \"youtu.be\", \"tiktok.com\", \"wa.me\", \"whatsapp.com\",\n  \"telegram.me\", \"t.me\", \"pinterest.com\", \"snapchat.com\", \"google.com\", \"goo.gl\",\n  \"maps.app.goo.gl\", \"yelp.com\", \"tripadvisor.com\", \"foursquare.com\", \"wix.com\", \"wixsite.com\",\n  \"weebly.com\", \"webnode.com\", \"blogspot.com\", \"wordpress.com\", \"tumblr.com\", \"medium.com\",\n  \"shopify.com\", \"myshopify.com\", \"github.com\", \"gitlab.com\", \"linktr.ee\", \"beacons.ai\",\n  \"bio.link\", \"etsy.com\", \"amazon.com\", \"amazon.com.tr\", \"hepsiburada.com\", \"n11.com\",\n  \"trendyol.com\", \"sahibinden.com\", \"gittigidiyor.com\", \"yemeksepeti.com\", \"getir.com\",\n];\nfunction kurumsalAlanAdi(url) {\n  if (!url) return null;\n  try {\n    const u = new URL(url.startsWith('http') ? url : 'https://' + url);\n    const host = u.hostname.replace(/^www\\./, '').toLowerCase();\n    if (KURUMSAL_OLMAYAN.includes(host)) return null;\n    for (const genel of KURUMSAL_OLMAYAN) {\n      if (host.endsWith('.' + genel)) return null;\n    }\n    if (!host.includes('.')) return null;\n    if (host.length < 4) return null;\n    return host;\n  } catch (e) { return null; }\n}\nconst lead = $json;\nconst alan = kurumsalAlanAdi(lead.website);\nlet sebep = null, hata = null;\nif (String(lead.email ?? '').trim() !== '') {\n  sebep = 'lead_zaten_epostali';\n  hata = \"Lead'in e-postası zaten var; Hunter'a sorulmadı (elle girilen adres ezilmez).\";\n} else if (!alan) {\n  sebep = 'kurumsal_alan_adi_yok';\n  hata = \"Lead'in sitesi kurumsal bir alan adı değil (sosyal ağ, pazar yeri ya da site kurucu); Hunter'a sorulmadı.\";\n}\nreturn [{ json: { ...lead, hunter_domain: alan, sorulacak: sebep === null, sebep, hata } }];"
       },
       "id": "extract-domain",
       "name": "Domain extract",
@@ -74,6 +77,26 @@
       "typeVersion": 2,
       "position": [
         800,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.sorulacak }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "should-ask-hunter",
+      "name": "Hunter'a sorulacak mı?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1000,
         200
       ]
     },
@@ -95,6 +118,10 @@
             {
               "name": "limit",
               "value": "5"
+            },
+            {
+              "name": "type",
+              "value": "generic"
             }
           ]
         }
@@ -104,56 +131,37 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1000,
-        200
-      ]
-    },
-    {
-      "parameters": {
-        "jsCode": "// Hunter sonuçları → en yüksek confidence email seç\n// İmza/personal mail önceliği: position 'owner/founder/manager' bonus\nconst lead = $('Lead + owner.meta oku').item.json;\nconst data = $input.first().json?.data || {};\nconst emails = data.emails || [];\nif (emails.length === 0) {\n  return [{ json: { lead_id: lead.id, found: false, reason: 'Hunter no emails returned' } }];\n}\n// Confidence + position scoring\nconst priorityKeywords = ['owner','founder','ceo','manager','sahibi','genel müdür','satış','sales'];\nconst scored = emails.map(e => {\n  let s = e.confidence || 0;\n  const pos = (e.position || '').toLowerCase();\n  if (priorityKeywords.some(k => pos.includes(k))) s += 20;\n  return { ...e, _score: s };\n}).sort((a, b) => b._score - a._score);\nconst best = scored[0];\nreturn [{\n  json: {\n    lead_id: lead.id,\n    found: true,\n    email: best.value,\n    first_name: best.first_name || null,\n    last_name: best.last_name || null,\n    position: best.position || null,\n    confidence: best.confidence,\n    hunter_raw: data\n  }\n}];"
-      },
-      "id": "pick-best",
-      "name": "En iyi email'i seç",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
         1200,
         200
       ]
     },
     {
       "parameters": {
-        "operation": "update",
-        "schema": {
-          "__rl": true,
-          "value": "public",
-          "mode": "list"
-        },
-        "table": {
-          "__rl": true,
-          "value": "leads",
-          "mode": "list"
-        },
-        "updateKey": "id",
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "id": "={{ $json.lead_id }}",
-            "email": "={{ $json.email }}",
-            "contact_first_name": "={{ $json.first_name }}",
-            "contact_last_name": "={{ $json.last_name }}",
-            "contact_position": "={{ $json.position }}",
-            "enrich_confidence": "={{ $json.confidence }}",
-            "enriched_at": "={{ new Date().toISOString() }}"
-          }
+        "jsCode": "// Hunter sonuçlarından YALNIZ kurumsal rol kutusu (KVKK). Filtre uyum.js kvkkFiltresi ile AYNI (claude-proxy de\n// bunu kullanır; eşitliği test/enrich-lead.test.mjs kilitler): \"ad.soyad@\", \"mehmet@\" gibi gerçek kişiye ait\n// adres, karar vericiye ait olsa bile ALINMAZ; kişisel veri ayrı rejimdir, açık rıza ister. Bu yüzden kişi adı,\n// soyadı ve pozisyonu da YAZILMAZ (claude-proxy: \"contact_name YAZILMAZ: kişi adı da kişisel veridir\").\n// Eski sürüm tersini yapıyordu: owner/founder/ceo pozisyonuna +20 verip kişisel adresi seçiyor, ham Hunter\n// yanıtını çıktıya koyuyor ve şemada OLMAYAN 5 sütuna yazıyordu (contact_first_name · contact_last_name ·\n// contact_position · enrich_confidence · enriched_at; canlı Supabase'te 24 Eyl ölçüldü: beşi de 42703).\n// Ders 01M02GSQGD896EZNXY4QJTGF7G (Hollanda örneği: tüzel kişiye opt-out yazmak işleyebilir) \"but personal data\n// still attached to named employees\"; KVKK'yı ders kapsamıyor, kural ürünün.\n// Doğrulama kapısı: YALNIZ Hunter verification.status = 'valid' yazılır; catch-all (accept_all),\n// unknown ve doğrulamasız adres girmez. Ders hyPcJJpW \"We only want to send outreach to email addresses\" /\n// \"that are actually deliverable.\" · PH2zDrCo \"so we only allow valid leads right now you might want to use\n// catch-all\" / \"do not use them\" · iJAXvjbZ (ekran) \"Hard gate: unverified never enters\".\n// Seçim: en yüksek Hunter confidence (claude-proxy ile aynı; eşik veren ders yok). Kaynak: adresin görüldüğü\n// sayfa leads.source_url'e, lead'in kendi sitesindeki (www. ve alt alan adı dahil) önce; yoksa boş kalır\n// [TÜRETİLDİ: 0046 \"her adresin kaynağı\"; adres başına kaynak kaydını ders kapsamıyor, bu yüzden kapı DEĞİL].\nconst KURUMSAL_KUTULAR = [\n  \"info\", \"bilgi\", \"iletisim\", \"iletişim\", \"satis\", \"satış\", \"sales\", \"destek\", \"support\",\n  \"contact\", \"merhaba\", \"hello\", \"office\", \"ofis\", \"siparis\", \"sipariş\", \"order\", \"ihracat\",\n  \"export\", \"pazarlama\", \"marketing\", \"muhasebe\", \"finans\", \"admin\", \"kurumsal\", \"toptan\", \"bayi\",\n];\nfunction kvkkFiltresi(email) {\n  const e = String(email ?? \"\").trim().toLocaleLowerCase(\"tr-TR\");\n  if (!e || !e.includes(\"@\")) return { kabul: false, sebep: \"geçersiz adres\", yerel: \"\" };\n  const yerel = e.split(\"@\")[0];\n  // Nokta/alt çizgi/tire ile ayrılmış iki parça = büyük olasılıkla ad.soyad\n  const parcali = /^[a-zçğıöşü]+[._-][a-zçğıöşü]+/i.test(yerel);\n  const kurumsal = KURUMSAL_KUTULAR.some((k) => yerel === k || yerel.startsWith(k + \".\") || yerel.startsWith(k + \"-\") || yerel.startsWith(k + \"_\"));\n  if (kurumsal) return { kabul: true, sebep: \"kurumsal rol kutusu\", yerel };\n  if (parcali) return { kabul: false, sebep: \"kişisel görünüyor (ad.soyad kalıbı) — KVKK\", yerel };\n  // Tek kelime ve kurumsal listede yoksa: kişi adı olabilir (sbolat, mehmet).\n  return { kabul: false, sebep: \"kurumsal rol kutusu değil — KVKK (kişi adına kayıtlı olabilir)\", yerel };\n}\nconst lead = $('Lead + owner.meta oku').first().json;\nconst alan = $('Domain extract').first().json.hunter_domain;\nconst emails = ($input.first().json?.data?.emails) || [];\n// \"Kendi sitesi\" sayfanın KENDİ adresinden (uri) ölçülür, Hunter'ın k.domain alanından değil: iki taraf küçük harf,\n// baştaki \"www.\" atılır; host lead alan adına eşit YA DA onun alt alan adıysa kendi. Eskiden k.domain === alan birebir\n// karşılaştırılıyordu; \"www.firma.com.tr\" ve alt alan adındaki sayfa (Hunter belgesinin kendi örneği: intercom.com\n// adresi \"blog.intercom.com\" sayfasında) ilk kaynağa düşüyordu (#67 denetçisi, 25 Eyl). Nokta sınırı şart:\n// \"evilfirma.com.tr\" ve \"firma.com.tr.evil.com\" kendi DEĞİL.\nconst hostYalin = (h) => String(h ?? '').trim().toLowerCase().replace(/^www\\./, '');\nconst leadHost = hostYalin(alan);\nconst kendiSitesi = (uri) => {\n  let h;\n  try { h = hostYalin(new URL(uri).hostname); } catch (e) { return false; }\n  return leadHost !== '' && (h === leadHost || h.endsWith('.' + leadHost));\n};\nconst kaynagi = (e) => {\n  const s = (Array.isArray(e.sources) ? e.sources : []).filter((k) => k && typeof k.uri === 'string' && /^https?:\\/\\//i.test(k.uri));\n  const kendi = s.find((k) => kendiSitesi(k.uri));\n  return (kendi || s[0] || {}).uri || '';\n};\nconst kurumsal = emails.filter((e) => e && kvkkFiltresi(e.value).kabul);\nconst dogrulanmis = kurumsal.filter((e) => e.verification && e.verification.status === 'valid');\nconst secilen = dogrulanmis.map((e) => ({ ...e, _puan: e.confidence ?? 0 })).sort((a, b) => b._puan - a._puan)[0] || null;\nconst sebep = secilen ? null\n  : emails.length === 0 ? 'hunter_sonuc_yok'\n  : kurumsal.length === 0 ? 'kurumsal_adres_yok'\n  : 'dogrulanmis_adres_yok';\nconst email = secilen ? String(secilen.value).trim() : '';\nconst kaynak_url = secilen ? kaynagi(secilen) : '';\nreturn [{ json: {\n  lead_id: lead.id, owner_id: lead.owner_id, email, kaynak_url,\n  yanit: {\n    ok: true, lead_id: lead.id, email: email || null, kaynak_url: kaynak_url || null,\n    confidence: secilen ? (secilen.confidence ?? null) : null, sebep,\n    hunter_sonuc: emails.length, kvkk_elendi: emails.length - kurumsal.length, dogrulanmamis_elendi: kurumsal.length - dogrulanmis.length,\n  },\n} }];"
+      },
+      "id": "pick-best",
+      "name": "Kurumsal adres seç (KVKK)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Bulunan KURUMSAL adresi ve kaynağını lead'e yaz; yalnız ŞEMADA OLAN sütunlar (email · source_url).\n-- Kişi adı / soyadı / pozisyon YOK (KVKK: kişisel veri). Zaman damgası: updated_at (trg_leads_touch basar).\n-- Yalnız e-postası BOŞ lead'e yazar: elle girilmiş adres ezilmez; $3 boşsa (adres bulunamadı) hiçbir şey yazmaz.\n-- Eski sürüm bulunamayan durumda da güncelliyordu: email boş değere ezilirdi.\n-- Bu sorgu HER ZAMAN tam 1 satır döner: 0 satır dönen Postgres düğümü ardındaki Respond OK'u hiç çalıştırmaz.\n-- Parametreler: $1 lead_id · $2 owner_id · $3 e-posta ('' = yazma) · $4 kaynak URL ('' = yok)\nwith yaz as (\n  update leads\n     set email = $3::text, source_url = nullif($4::text, '')\n   where id = $1::uuid and owner_id = $2::uuid\n     and $3::text <> ''\n     and coalesce(btrim(email), '') = ''\n  returning id\n)\nselect (select count(*) from yaz)::int as yazildi;",
+        "options": {
+          "queryReplacement": "={{ [ $json.lead_id, $json.owner_id, $json.email, $json.kaynak_url ] }}"
         }
       },
       "id": "update-lead",
-      "name": "Lead güncelle (email + contact)",
+      "name": "Lead güncelle (kurumsal e-posta + kaynak)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1400,
+        1600,
         200
       ],
       "credentials": {
@@ -166,14 +174,14 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={ \"ok\": true, \"lead_id\": \"{{ $json.lead_id }}\", \"email\": \"{{ $json.email }}\", \"confidence\": {{ $json.confidence }} }"
+        "responseBody": "={{ JSON.stringify(Object.assign({}, $('Kurumsal adres seç (KVKK)').first().json.yanit, { yazildi: $json.yazildi === 1, sebep: $json.yazildi === 1 ? null : ($('Kurumsal adres seç (KVKK)').first().json.yanit.sebep || 'lead_zaten_epostali') })) }}"
       },
       "id": "respond-ok",
       "name": "Respond OK",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        1600,
+        1800,
         200
       ]
     },
@@ -189,6 +197,21 @@
       "typeVersion": 1,
       "position": [
         800,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 400,
+        "responseBody": "={{ JSON.stringify({ ok: false, sebep: $json.sebep, error: $json.hata }) }}"
+      },
+      "id": "respond-skip",
+      "name": "Respond: Hunter'a sorulmadı",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1200,
         400
       ]
     }
@@ -238,7 +261,25 @@
       "main": [
         [
           {
+            "node": "Hunter'a sorulacak mı?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hunter'a sorulacak mı?": {
+      "main": [
+        [
+          {
             "node": "Hunter.io domain-search",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: Hunter'a sorulmadı",
             "type": "main",
             "index": 0
           }
@@ -249,25 +290,25 @@
       "main": [
         [
           {
-            "node": "En iyi email'i seç",
+            "node": "Kurumsal adres seç (KVKK)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "En iyi email'i seç": {
+    "Kurumsal adres seç (KVKK)": {
       "main": [
         [
           {
-            "node": "Lead güncelle (email + contact)",
+            "node": "Lead güncelle (kurumsal e-posta + kaynak)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Lead güncelle (email + contact)": {
+    "Lead güncelle (kurumsal e-posta + kaynak)": {
       "main": [
         [
           {
@@ -283,7 +324,7 @@
     "executionOrder": "v1"
   },
   "meta": {
-    "description": "Lead enrichment — owner.meta.api_keys.hunter ile Hunter.io domain-search. Lead'in website'inden domain, oradan iletişim mail bul. Recla'nın paylaşımlı Hunter hesabı YOK.",
-    "version": "1.0"
+    "description": "Lead enrichment — owner.meta.api_keys.hunter ile Hunter.io domain-search (type=generic). Lead'in KURUMSAL alan adından yalnız kurumsal rol kutusu (KVKK: kişi adına kayıtlı adres ve kişi adı alınmaz), yalnız Hunter doğrulaması 'valid' olan, kaynak URL'siyle; yalnız e-postası boş lead'e yazar. Alan adı ve KVKK kuralı claude-proxy ile aynı. Recla'nın paylaşımlı Hunter hesabı YOK.",
+    "version": "2.1"
   }
 }
