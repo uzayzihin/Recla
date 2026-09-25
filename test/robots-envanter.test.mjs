@@ -61,9 +61,9 @@ function denetle(s, v) {
   // 3 · kadro: toplam cümlesi, The Reader, Reader Robot
   const [rr, rk] = toplam(v.asistan.reader || []);
   const [ir, ik] = toplam(v.asistan.isci || []);
-  var_(`${S.robot} robot (tepede ${S.tepe_robot} · adlı ${S.adli_robot} · numaralı ${S.numarali_robot}; hem tepede hem adlı robotlarda duran robot bir kez sayılır) · ${S.asistan_rol} asistan robot rolünde ${S.asistan_kosu} koşu (Reader'ın ${rk}, işçi oturumlarının ${ik}, başsız robot koşularının ${S.asistan_kosu - rk - ik}) · ${S.sistem} sistem · ${S.arac_sahip} sahibin ${S.arac} aracı.`, 'kadro cümlesi');
+  var_(`${S.robot} robot (tepede ${S.tepe_robot} · adlı ${S.adli_robot} · numaralı ${S.numarali_robot}; hem tepede hem adlı robotlarda duran robot bir kez sayılır, kurulmamış ${S.robot_kurulmadi} adlı robot sayıya girmez) · ${S.asistan_rol} asistan robot rolünde ${S.asistan_kosu} koşu (Reader'ın ${rk}, işçi oturumlarının ${ik}, başsız robot koşularının ${S.asistan_kosu - rk - ik}) · ${S.sistem} sistem · ${S.arac_sahip} sahibin ${S.arac} aracı.`, 'kadro cümlesi');
   // 3a · katman 0'da yalnız The Reader (insan 1) · numaralı robotlar robot sayısına girer, açıklanmamış yer girmez
-  var_(`İnsan: ${S.insan}, yalnız The Reader.`, 'katman 0 sayısı');
+  var_(`İnsan sayısı ayrıca tutulur: ${S.insan}, yalnız The Reader;`, 'katman 0 sayısı');
   if (S.insan !== 1 || (v.insanlar || []).map((x) => x.id).join() !== 'the-reader') sorun.push(`katman 0: ${JSON.stringify((v.insanlar || []).map((x) => x.id))}`);
   // robot = sayılan liste (adlı + tepede olup adlılarda olmayan + numaralı); aynı kimlik iki kez sayılmaz (Reader Robot = reader-claude)
   const sl = v.sayilan_robot || [];

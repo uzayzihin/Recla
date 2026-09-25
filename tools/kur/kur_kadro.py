@@ -189,14 +189,14 @@ def kadro(m, v, k, kim):
     b_kosu = s["asistan_kosu"] - r_kosu - i_kosu            # başsız robot koşularının açtığı asistan robotlar (robotun kendisi ya da kayıtta yok)
     p = ['<section class="bolum" id="kadro"><h2 class="gozetim">' + m.s("Kadro: kim çalışıyor, kaç kez çalıştı", "The crew: who works and how often") + "</h2>"
          '<p class="duz">' + m.s(
-            "%d robot (tepede %d · adlı %d · numaralı %d; hem tepede hem adlı robotlarda duran robot bir kez sayılır) · %d asistan robot rolünde %d koşu (Reader'ın %d, işçi oturumlarının %d, başsız robot koşularının %d) · %d sistem · %d sahibin %d aracı. Kadro tepeden aşağı dizili; en üstteki dört kartın sırası değişmez. Robot sayısı ile koşu sayısı ayrı tutulur: robot, tanımı kayıtlı işçidir; koşu, onun bir çalışmasıdır."
-            % (s["robot"], s["tepe_robot"], s["adli_robot"], s["numarali_robot"], s["asistan_rol"], s["asistan_kosu"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac_sahip"], s["arac"]),
-            "%d robots (%d at the top · %d named · %d numbered; a robot that stands both at the top and among the named robots is counted once) · %d runs in %d assistant robot roles (Reader's %d, the worker sessions' %d, the headless robot runs' %d) · %d systems · %d tools from %d owners. The crew is listed from the top down; the order of the top four cards never changes. Robots and runs are counted apart: a robot is a worker with a recorded definition; a run is one of its jobs."
-            % (s["robot"], s["tepe_robot"], s["adli_robot"], s["numarali_robot"], s["asistan_kosu"], s["asistan_rol"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac"], s["arac_sahip"])) + "</p>" + _iz(k, kim, ["XJUqWH34", "a0GjG6td"]) +
+            "%d robot (tepede %d · adlı %d · numaralı %d; hem tepede hem adlı robotlarda duran robot bir kez sayılır, kurulmamış %d adlı robot sayıya girmez) · %d asistan robot rolünde %d koşu (Reader'ın %d, işçi oturumlarının %d, başsız robot koşularının %d) · %d sistem · %d sahibin %d aracı. Kadro tepeden aşağı dizili; en üstteki dört kartın sırası değişmez. Robot sayısı ile koşu sayısı ayrı tutulur: robot, tanımı kayıtlı işçidir; koşu, onun bir çalışmasıdır."
+            % (s["robot"], s["tepe_robot"], s["adli_robot"], s["numarali_robot"], s["robot_kurulmadi"], s["asistan_rol"], s["asistan_kosu"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac_sahip"], s["arac"]),
+            "%d robots (%d at the top · %d named · %d numbered; a robot that stands both at the top and among the named robots is counted once, and %d named robot that is not installed is not counted) · %d runs in %d assistant robot roles (Reader's %d, the worker sessions' %d, the headless robot runs' %d) · %d systems · %d tools from %d owners. The crew is listed from the top down; the order of the top four cards never changes. Robots and runs are counted apart: a robot is a worker with a recorded definition; a run is one of its jobs."
+            % (s["robot"], s["tepe_robot"], s["adli_robot"], s["numarali_robot"], s["robot_kurulmadi"], s["asistan_kosu"], s["asistan_rol"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac"], s["arac_sahip"])) + "</p>" + _iz(k, kim, ["XJUqWH34", "a0GjG6td"]) +
          '<p class="aciklama">' + m.s(
-            "Ölçüm: %s. Robotların tanım dosyaları, kayıt klasörleri, oturum dökümleri ve ajan kayıtları diskten sayıldı; ajanın açıklaması, görev metni, kişi ve müşteri adı buraya basılmaz, yalnız rolü ve sayısı. Kurulmamış olan 0 diye değil “kurulmadı” diye yazar."
+            "Ölçüm: %s. Robotların tanım dosyaları, kayıt klasörleri, oturum dökümleri ve ajan kayıtları diskten sayıldı; ajanın açıklaması, görev metni, kişi ve müşteri adı buraya basılmaz, yalnız rolü ve sayısı. Kurulmamış olan 0 diye değil “kurulmadı” diye yazar. ████ işareti, kayıtta henüz olmayan bir bilginin yeridir; tahminle doldurulmaz."
             % uzun(v["an"]),
-            "Measured: %s. The robots' definition files, record folders, session transcripts and agent records were counted from disk; an agent's description, task text and any person or client name are not printed here, only its role and count. Anything not installed says “not installed”, not 0."
+            "Measured: %s. The robots' definition files, record folders, session transcripts and agent records were counted from disk; an agent's description, task text and any person or client name are not printed here, only its role and count. Anything not installed says “not installed”, not 0. The ████ mark stands for information not yet in the record; it is never filled with a guess."
             % uzun(v["an"], True)) + " " + _iz(k, kim, ["XJUqWH34"]) + "</p>"]
     # TEPE 1 · The Reader · The Run Keyboard (tek robot; insan olan yalnız The Reader)
     rd_uye = next((x for x in v.get("insanlar", []) if x["id"] == "the-reader"), {})
@@ -204,8 +204,8 @@ def kadro(m, v, k, kim):
     p.append('<div class="rol" data-tepe="1"><h3>' + m.s(a_tr, a_en) + "</h3><p>" + m.s(n_tr, n_en) +
         "</p>" + _iz(k, kim, rd_uye.get("iz")) +
         '<p class="sayac">' + m.s(
-            "İnsan: %d, yalnız The Reader. Adı yayında yok." % s["insan"],
-            "Human: %d, The Reader only. The name is not published." % s["insan"]) + "</p>"
+            "Bu kart robot sayısına tek robot olarak girer. İnsan sayısı ayrıca tutulur: %d, yalnız The Reader; adı yayında yok." % s["insan"],
+            "This card counts as one robot. The number of humans is kept apart: %d, The Reader only; the name is not published." % s["insan"]) + "</p>"
         '<p class="sayac">' + m.s(
             "Son %d günde: %d mesaj · %d oturum · %d etkin gün · mesaj gönderdiği %d ayrı saat · ilk %s · son %s"
             % (h["gun"], h["mesaj"], h["oturum"], h["etkin_gun"], h["etkin_saat"], tarih(h["ilk"]), tarih(h["son"])),
@@ -418,8 +418,10 @@ def numarali(m, v, k, kim):
     Kullanıcı (25 Eyl 23:0x): "bunlar insan degil ve de neredeyse hiyerarside sonlara geliyorlar"."""
     s = v["sayilar"]
     p = ['<section class="bolum" id="numarali"><h2 class="gozetim">' + m.s("Numaralı robotlar", "Numbered robots") + "</h2>"
-         '<p class="duz">' + m.s("%d numaralı robot biliniyor; robot sayısına girer. Adları ve kullanıcı adları yayında yok." % s["numarali_robot"],
-                                "%d numbered robot is known; it is counted among the robots. Names and handles are not published." % s["numarali_robot"]) + "</p>"]
+         '<p class="duz">' + m.s("Numarası açıklanmış robot: %d (%s); robot sayısına girer. Adları ve kullanıcı adları yayında yok."
+                                % (s["numarali_robot"], ", ".join(E.NUMARALI_METIN[x["id"]][0] for x in v.get("numarali", []))),
+                                "Robots whose number is announced: %d (%s); counted among the robots. Names and handles are not published."
+                                % (s["numarali_robot"], ", ".join(E.NUMARALI_METIN[x["id"]][1] for x in v.get("numarali", [])))) + "</p>"]
     for x in v.get("numarali", []):
         a_tr, a_en, n_tr, n_en = E.NUMARALI_METIN[x["id"]]
         katki = E.NUMARALI_KATKI.get(x["id"])

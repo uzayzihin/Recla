@@ -460,8 +460,8 @@ ROBOT_METIN = {
       "Recla uygulamasının içindeki sohbet asistanı; işletme sahibinin sorusunu cevaplar, taslağı onaya düşürür.",
       "The chat assistant inside the Recla app; it answers the owner's questions and puts drafts up for approval."),
   "kaynak-izi": ("Kaynak İzi Robotu", "Source Trail Robot",
-      "Yeni kaynak izlerini bulur ve doğru klasörlerini bilgisayara koyar. İki asistan robotu var: biri bulunanları belgeye çevirir, öteki yerelde yerleştirir.",
-      "Finds new Source Trails and puts their folders in the right place on the computer. It has two assistant robots: one turns what is found into documents, the other places them locally."),
+      "Yeni kaynak izlerini bulur ve her birine bilgisayarda doğru klasörü açar. İki asistan robotu var: biri bulunanları belgeye çevirir, öteki belgeyi o klasöre yerleştirir.",
+      "Finds new Source Trails and opens the right folder for each on the computer. It has two assistant robots: one turns what is found into documents, the other places each document in its folder."),
   "okuma-bekcisi": ("Okuma hattı bekçisi", "Reading pipeline watcher",
       "Ham kaynağın metne çevrilmesini parça parça koşturur, donan parçayı yeniden başlatır.",
       "Runs the conversion of raw source into text piece by piece and restarts any piece that freezes."),
@@ -827,8 +827,8 @@ def robotlar(kok=KOK, oturum_listesi=(), ajan_listesi=(), an=None, gunluk=True, 
     ekle("kaynak-izi", mas/"00-YENI-DERS-KUR.py", None, "calisiyor" if yakin(t_ki) else "kurulu", son=t_ki,
          olctu=("canlıda olup diskte klasörü olmayan kayıt: %d" % n_eksik, "records live but with no folder on disk: %d" % n_eksik)
                if n_eksik is not None else YOK,
-         not_=("asistan robotlarının betikleri: belgeye çeviren %d · yerleştiren %d; ekran okuma bekçisi ayrı robot, çift sayılmaz" % tuple(ki_asistan),
-               "its assistant robots' scripts: %d that turn finds into documents · %d that place them; the screen-reading watcher is a separate robot, not counted twice" % tuple(ki_asistan)))
+         not_=("asistan robotlarının betikleri: belgeye çeviren %d · yerleştiren %d; aşağıdaki okuma hattı bekçisi ayrı robottur, çift sayılmaz" % tuple(ki_asistan),
+               "its assistant robots' scripts: %d that turn finds into documents · %d that place them; the reading pipeline watcher below is a separate robot, not counted twice" % tuple(ki_asistan)))
     lg = sorted((kok/"Masters/00-LOG").glob("bekci-*.log")) if (kok/"Masters/00-LOG").is_dir() else []
     t_ob = max((_mtime(x) for x in lg), default=None)
     ekle("okuma-bekcisi", kok/"Masters/00-OCR-BEKCI.command", None, "calisiyor" if yakin(t_ob) else "kurulu",
