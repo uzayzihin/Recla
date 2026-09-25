@@ -16,6 +16,10 @@
 //       "Recla.app" yazımı 0 · JSON-LD sayfa konusu (about) adı "Recla" olan düğüm (PR #74 öncesi #kurum, sonrası #marka)
 //   (9) vaka ad karışıklığı tablosu: her alıntı motorun marka sorusu ham cevabında birebir, her ad cevapta var; "N motorda karıştı"
 //       sayısı tablodan, karıştırmayan tek motor ChatGPT (25 Eyl çürütmesi: özet "dört" diyordu, ham cevaplar beş)
+//  (10) koordinatör 25 Eyl ("12 soru hiçbir canlı sayfada yazmıyor"): vakada 12 hedef soru birebir, her biri kendi cevap sayfasına
+//       bağlı, yanında altı motorun tabanı (Claude · Gemini · Google yapay zekâ modu · özeti 25 Eyl, ChatGPT · Perplexity 24 Eyl; marka
+//       dışı sorularda "anıldı" sayısı ozet.md paylarıyla aynı) · vakada ve dizinde kampüs ve fiyat sözcüğü 0 (soru metni hariç) ·
+//       /recla Durum sayfasında "N hedef soru ve ölçüm" satırı /cevaplar'a bağlı (portal "vaka" demez: sızıntı kapısı)
 // Ham ders ve ölçüm dosyaları depoda değil (RECLA_OLCUM_KOK ya da ~/Documents/$): yoksa test KIRMIZI olur, sessizce atlamaz.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -173,8 +177,12 @@ test('hedef sorunun kendi sayfası 12/12 (geo/kontrol.py kuralı) · sorgular ö
   const vaka = oku('vaka/recla-geo/index.html');
   const tablo = vaka.split('id="v-soru"')[1].split('</table>')[0];
   const sorgu = {};
-  for (const m of tablo.matchAll(/<tr><td[^>]*><span>(\d+)<\/span><\/td><td[^>]*><span><span lang="(tr|en)">([^<]+)<\/span>/g)) sorgu[m[1]] = cozVarlik(m[3]);
-  assert.equal(Object.keys(sorgu).length, 12, 'vaka tablosunda 12 sorgu');
+  const sayfa = {};
+  for (const m of tablo.matchAll(/<tr><td[^>]*><span>(\d+)<\/span><\/td><td[^>]*><span><a href="\/cevap\/([^"]+)" lang="(tr|en)">([^<]+)<\/a>/g)) {
+    sorgu[m[1]] = cozVarlik(m[4]);
+    sayfa[m[1]] = m[2];
+  }
+  assert.equal(Object.keys(sorgu).length, 12, 'vaka tablosunda 12 sorgu, her biri cevap sayfasına bağlı');
   const olcum = path.join(OLCUM_KOK, 'Robotlar/kurulum/kayit/20260924-0515-geo-recla-12sorgu/sorgular.txt');
   assert.ok(existsSync(olcum), `ölçüm dosyası yok: ${olcum}`);
   assert.deepEqual(Object.values(sorgu), readFileSync(olcum, 'utf8').trim().split('\n'), 'sorgular ölçülen sorgularla birebir');
@@ -187,6 +195,7 @@ test('hedef sorunun kendi sayfası 12/12 (geo/kontrol.py kuralı) · sorgular ö
     const kim = katla(f.slice(0, -5).replace(/-/g, ' ') + ' ' + title.split(/[|:]/)[0]);
     const eksik = cek.filter((c) => !kim.includes(c));
     assert.deepEqual(eksik, [], `${f}: soru ${no} çekirdeği eksik`);
+    assert.equal(sayfa[no], f.slice(0, -5), `vaka tablosunda soru ${no} başka sayfaya bağlı`);
     kendi += 1;
   }
   assert.equal(kendi, 12);
@@ -242,7 +251,7 @@ test('vaka ad karışıklığı tablosu ham cevaplarla aynı · sayı tablodan �
   const o3 = JSON.parse(readFileSync(path.join(kayit, '20260924-0515-geo-recla-12sorgu/olcum.json'), 'utf8')).sonuclar;
   const o4 = JSON.parse(readFileSync(path.join(kayit, '20260925-2019-olcum-robotu-recla-4motor/olcum.json'), 'utf8')).sonuclar;
   const soruTablo = vaka.split('id="v-soru"')[1].split('</table>')[0];
-  const marka = [...soruTablo.matchAll(/<tr><td[^>]*><span>(\d+)<\/span><\/td><td[^>]*><span><span lang="(?:tr|en)">([^<]+)<\/span>/g)]
+  const marka = [...soruTablo.matchAll(/<tr><td[^>]*><span>(\d+)<\/span><\/td><td[^>]*><span><a href="\/cevap\/[^"]+" lang="(?:tr|en)">([^<]+)<\/a>/g)]
     .filter((m) => /recla/i.test(m[2])).map((m) => Number(m[1]));
   assert.equal(marka.length, 1, 'marka sorusu tek');
   const px = readFileSync(path.join(kayit, `20260924-0515-geo-recla-12sorgu/perplexity-ham/q${marka[0]}.txt`), 'utf8')
@@ -278,6 +287,47 @@ test('vaka ad karışıklığı tablosu ham cevaplarla aynı · sayı tablodan �
   const k = govde(vaka).match(/Marka sorusunda ad (\S+) motorda başka adlarla karıştı; karıştırmayan tek motor ChatGPT/);
   assert.ok(k, 'vaka "Kısacası" ad karışıklığı cümlesi');
   assert.equal(k[1], SAYI_TR[karisan.size], `karıştıran motor sayısı tablodan ${karisan.size}, metinde "${k[1]}"`);
+});
+
+test('vaka: 12 soru × altı motor; marka dışı sorularda "anıldı" sayısı ozet.md paylarıyla aynı; tarih sütun başlığında', () => {
+  const vaka = oku('vaka/recla-geo/index.html');
+  const tablo = vaka.split('id="v-soru"')[1].split('</table>')[0];
+  const bas = [...tablo.matchAll(/<th scope="col">([\s\S]*?)<\/th>/g)].map((m) => parcaMetin(m[1]).trim());
+  const beklenen = ['Claude · 25 Eylül', 'Gemini · 25 Eylül', 'Google yapay zekâ modu · 25 Eylül', 'Google yapay zekâ özeti · 25 Eylül',
+    'ChatGPT · 24 Eylül', 'Perplexity · 24 Eylül'];
+  assert.deepEqual(bas.slice(2), beklenen, 'altı motor ve ölçüm günü');
+  const ozet3 = readFileSync(path.join(OLCUM_KOK, 'Robotlar/kurulum/kayit/20260924-0515-geo-recla-12sorgu/ozet.md'), 'utf8');
+  const ozet4 = readFileSync(path.join(OLCUM_KOK, 'Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md'), 'utf8');
+  const m3 = ozet3.match(/marka dışı (\d+) sorguda: \*\*Claude (\d+)\/\d+ · ChatGPT (\d+)\/\d+ · Perplexity (\d+)\/\d+\*\*/);
+  const m4 = ozet4.match(/\*\*Marka dışı (\d+) sorguda \(S1–S10, S12\) Recla: Claude (\d+)\/\d+ · Gemini (\d+)\/\d+ · Google AI Mode (\d+)\/\d+ · Google AI Overview (\d+)\/\d+\*\*/);
+  assert.ok(m3 && m4, 'ozet.md marka dışı cümleleri');
+  const pay = [m4[2], m4[3], m4[4], m4[5], m3[3], m3[4]].map(Number);
+  const satir = [...tablo.split('<tbody>')[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => c[1]));
+  assert.equal(satir.length, 12, '12 satır');
+  const disi = satir.filter((s) => !/recla/i.test(parcaMetin(s[1])));
+  assert.equal(disi.length, Number(m4[1]), 'marka dışı soru sayısı');
+  for (let j = 0; j < 6; j += 1) {
+    const anildi = disi.filter((s) => parcaMetin(s[2 + j]).trim().startsWith('anıldı')).length;
+    assert.equal(anildi, pay[j], `${beklenen[j]}: marka dışı sorularda anılma ${anildi}, ozet.md ${pay[j]}`);
+  }
+});
+
+test('kamusal: vakada ve dizinde kampüs ve fiyat sözcüğü 0 (soru metni hariç) · /recla Durum satırı /cevaplar\'a bağlı', () => {
+  const yasak = /(?<![0-9a-zçğıöşüâîû])(kamp[üu]s\S*|campus\S*|fiyat\S*|ücret\S*|dolar\S*|maliyet\S*|bütçe\S*|abonelik\S*|price\S*|pricing|costs?|fees?|free|paid|budgets?|subscriptions?|usd|tl)(?![0-9a-zçğıöşüâîû])|[$₺€]/i;
+  for (const rel of ['vaka/recla-geo/index.html', 'cevaplar.html']) {
+    const h = oku(rel).replace(/<a href="\/cevap\/[^"]+"[^>]*>[\s\S]*?<\/a>/g, ' ');   // soru metni (bağlantı yazısı) muaf
+    const [tr, en] = sozlukler(h);
+    const bas = [...h.split('</head>')[0].matchAll(/<title>([^<]*)<\/title>|<meta name="description" content="([^"]*)"/g)].map((m) => m[1] || m[2]).join(' ');
+    const metin = govde(h) + ' ' + parcaMetin(Object.values(tr).join(' ')) + ' ' + parcaMetin(Object.values(en).join(' ')) + ' ' + cozVarlik(bas);
+    const b = metin.match(yasak);
+    assert.ok(!b, `${rel}: kamusal sayfada "${b && b[0]}"`);
+  }
+  const r = oku('recla/index.html');
+  const s = r.match(/<p class="m-not"[^>]*>(\d+) hedef soru ve ölçüm: <a class="m-yenile" href="\/cevaplar">\/cevaplar<\/a><\/p>/);
+  assert.ok(s, '/recla Durum sayfasında hedef soru satırı');
+  const sorgular = readFileSync(path.join(OLCUM_KOK, 'Robotlar/kurulum/kayit/20260924-0515-geo-recla-12sorgu/sorgular.txt'), 'utf8').trim().split('\n');
+  assert.equal(Number(s[1]), sorgular.length, '/recla satırındaki soru sayısı ölçülen sorgu sayısıyla aynı');
+  assert.ok(!/href="\/vaka\//.test(r), '/recla vaka yoluna bağlanmaz (portal sızıntı kapısı)');
 });
 
 test('em dash 0 · görünen metinde kişi adı 0 · eski tabir 0 · sonsuz animasyon 0', () => {
