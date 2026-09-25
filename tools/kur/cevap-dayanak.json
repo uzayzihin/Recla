@@ -1,0 +1,545 @@
+{
+ "_not": "Kaynak izi → ham ders klasörü ($/Masters altında, 00-DERS.md kimliği taşır) + birebir alıntı (makine-ham dosya: altyazı, sesten yazı, kare OCR ya da platform verisi; 18-DERS-KAYNAKLARI §1). Satır, alıntının başladığı satırdır (0 = cümle satırlara bölünmüş, dosyanın bütününde katlanarak bulunur). Üretici: tools/kur/kur_cevap.py --dayanak · sınama: test/cevap-sayfalari.test.mjs. Alıntı katlama: boşluk tekleşir, büyük/küçük harf eşlenir.",
+ "kimlikler": {
+  "biCkn4qo": {
+   "tam_kimlik": "biCkn4qo",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/6 - Get Bigger Clients And Bigger Profits/THE RESTRICTED SECTION/GEO 101/GEO 101",
+   "alinti": [
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 140,
+     "metin": "they're question focused",
+     "dayanak": "yapay zekâ sorusu tam cümle / soru odaklı"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 185,
+     "metin": "adding FAQs and how-to sections",
+     "dayanak": "soru-cevap ve nasıl yapılır bölümleri"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 198,
+     "metin": "The question answer format is golden.",
+     "dayanak": "soru-cevap biçimi"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 195,
+     "metin": "keep it concise, clear, and dense",
+     "dayanak": "kısa, açık, yoğun cevap"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 227,
+     "metin": "They really, really, really like fresh new content.",
+     "dayanak": "taze içerik"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 233,
+     "metin": "if other people cite you, that's also a giant boost",
+     "dayanak": "başkalarının anması"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 213,
+     "metin": "They want information from people who have experience.",
+     "dayanak": "deneyim, uzmanlık, yetki, güven"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 222,
+     "metin": "if you cite outside sources in your answers",
+     "dayanak": "cevapta dış kaynağa atıf"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 359,
+     "metin": "they're going to give three, three options",
+     "dayanak": "motorlar birkaç seçenek sayar"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 261,
+     "metin": "Chat GPT will never give a list of a thousand things.",
+     "dayanak": "sayfalarca liste yok"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 467,
+     "metin": "You can't really set firm deadlines",
+     "dayanak": "tarih verilmez"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 471,
+     "metin": "measure it on the back",
+     "dayanak": "sonra ölç"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 169,
+     "metin": "You're going to want to be testing these out yourself.",
+     "dayanak": "soruları kendin dene / ölç"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 182,
+     "metin": "clear headings",
+     "dayanak": "net başlıklar"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 264,
+     "metin": "earned media is valued really, really highly by LLMs",
+     "dayanak": "basın ve kazanılmış anılma"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 273,
+     "metin": "Reddit and Quora are like two places",
+     "dayanak": "forum"
+    }
+   ]
+  },
+  "tgbi10vb": {
+   "tam_kimlik": "tgbi10vb",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/SEO, AEO GEO",
+   "alinti": [
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 169,
+     "metin": "Answer-first formatting",
+     "dayanak": "ilk paragraf cevap"
+    },
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 169,
+     "metin": "Question clusters",
+     "dayanak": "soru kümeleri"
+    },
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 312,
+     "metin": "optimize by question clusters across awareness, consideration, and decision stages",
+     "dayanak": "üç aşama: farkındalık, değerlendirme, karar"
+    },
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 169,
+     "metin": "Source transparency",
+     "dayanak": "kaynak şeffaflığı"
+    },
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 169,
+     "metin": "Original insight and trust",
+     "dayanak": "özgün içgörü ve güven"
+    },
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 617,
+     "metin": "SEO makes you discoverable",
+     "dayanak": "SEO · AEO · GEO"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 24,
+     "metin": "if we already have that question with a good answer on the website, we are increasing the odds",
+     "dayanak": "sayfada soru ve iyi cevap"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 31,
+     "metin": "those will now work with up to 30 keywords",
+     "dayanak": "otuz sözcüğe kadar soru"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 28,
+     "metin": "we're not talking about quantity anymore",
+     "dayanak": "miktar değil kalite"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 0,
+     "metin": "these three work together",
+     "dayanak": "üçü birlikte"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 44,
+     "metin": "we will also focus on the robots file",
+     "dayanak": "robots.txt"
+    }
+   ]
+  },
+  "nbjnnQSi": {
+   "tam_kimlik": "nbjnnQSi",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Website Code Review",
+   "alinti": [
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 0,
+     "metin": "a specific page for each one of them",
+     "dayanak": "her konuya kendi sayfası"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 11,
+     "metin": "on every page, we have an organization schema",
+     "dayanak": "her sayfada kurum etiketi"
+    }
+   ]
+  },
+  "TBhS34km": {
+   "tam_kimlik": "TBhS34km",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Implementation Plan",
+   "alinti": [
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 116,
+     "metin": "Add Organization, WebPage, FAQPage (and Service/Article if applicable). Include dates for freshness.",
+     "dayanak": "JSON-LD türleri ve tarih"
+    },
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 226,
+     "metin": "description ~ 150-160",
+     "dayanak": "başlık 50-60 · açıklama 150-160"
+    }
+   ]
+  },
+  "a0GjG6td": {
+   "tam_kimlik": "a0GjG6td",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/AI Graph Engineering",
+   "alinti": [
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 7568,
+     "metin": "Log everything - every action auditable",
+     "dayanak": "her iş kayda"
+    },
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 7568,
+     "metin": "Human approval for sensitive / irreversible actions",
+     "dayanak": "hassas işte insan onayı"
+    },
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 7568,
+     "metin": "Least privilege - only the permissions genuinely needed",
+     "dayanak": "yalnız gereken izin"
+    },
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 7568,
+     "metin": "Hard limits on spend, API usage, system access",
+     "dayanak": "harcama ve erişim sınırı"
+    },
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 7568,
+     "metin": "Kill switch - pause or shut down the entire swarm, instantly",
+     "dayanak": "tek düğmeyle durdurma"
+    },
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 7568,
+     "metin": "Your company deployed it.",
+     "dayanak": "yapay zekânın işinden şirket sorumlu"
+    }
+   ]
+  },
+  "XJUqWH34": {
+   "tam_kimlik": "XJUqWH34",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/Offer Blueprint/How-to Build An Offer/Proof Stack or Proof Proxy",
+   "alinti": [
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 14,
+     "metin": "I don't recommend any of you pretend that something is implemented when it isn't.",
+     "dayanak": "kurulmamış kurulmuş gibi anlatılmaz"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 14,
+     "metin": "I don't recommend any of you do fake case studies.",
+     "dayanak": "sahte vaka yok"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 79,
+     "metin": "Proxies are acceptable.",
+     "dayanak": "vekil kanıt kabul"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 80,
+     "metin": "Lying is never allowed.",
+     "dayanak": "yalan yok"
+    }
+   ]
+  },
+  "SJ9l98kf": {
+   "tam_kimlik": "SJ9l98kf",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/1 - Strategic Marketing Bootcamp/Strategic Marketing Bootcamp/Act 4 - The Results/Gearing Up For Launch",
+   "alinti": [
+    {
+     "dosya": "00-HAM-DERS.json",
+     "satir": 291,
+     "metin": "That is not a pitch. That is a paper trail.",
+     "dayanak": "kanıt zinciri"
+    }
+   ]
+  },
+  "IcFneFCE": {
+   "tam_kimlik": "IcFneFCE",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/Skill Development Puzzles/Client Management Puzzles/Client Management Puzzles - Easy/Client Management - Update Structure",
+   "alinti": [
+    {
+     "dosya": "00-HAM-DERS.json",
+     "satir": 121,
+     "metin": "What we did → What we learned → Next move",
+     "dayanak": "yapıldı → öğrenildi → sıradaki"
+    }
+   ]
+  },
+  "ormd8kWA": {
+   "tam_kimlik": "ormd8kWA",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/AI Agents",
+   "alinti": [
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 1253,
+     "metin": "do the verification step there or the auditor step there",
+     "dayanak": "ayrı oturumda denetçi"
+    },
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 2433,
+     "metin": "NEVER EDITS",
+     "dayanak": "denetçi düzeltmez"
+    }
+   ]
+  },
+  "UlyZHxIs": {
+   "tam_kimlik": "UlyZHxIs",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/4 - Get Your First Client in 24-48 Hours/How To Get Your First Client/How To Get Your First Cleint/The \"Rising Star\" Frame",
+   "alinti": [
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 8,
+     "metin": "You are a rising star.",
+     "dayanak": "yükselen yıldız"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 9,
+     "metin": "you are just simply early",
+     "dayanak": "erken"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 30,
+     "metin": "honest about that fact",
+     "dayanak": "yeni olduğunu dürüstçe söyle"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 3,
+     "metin": "Just because you're a student or a beginner does",
+     "dayanak": "öğrenci düşük statüyle gelmez"
+    },
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 449,
+     "metin": "People buy from people they know, like, and trust.",
+     "dayanak": "tanıdığından alır"
+    },
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 451,
+     "metin": "Your strongest hooks are the people closest to you: family, then friends.",
+     "dayanak": "önce aile, sonra arkadaş"
+    },
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 451,
+     "metin": "you ratchet outward",
+     "dayanak": "halka halka dışarı"
+    }
+   ]
+  },
+  "hdeDjMxG": {
+   "tam_kimlik": "hdeDjMxG",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/4 - Get Your First Client in 24-48 Hours/How To Get Your First Client/How To Get Your First Cleint/Exactly What To Look For In Your First Clients",
+   "alinti": [
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 7,
+     "metin": "lack of previous track record",
+     "dayanak": "geçmiş kaydın yokluğu"
+    }
+   ]
+  },
+  "AbonXM16": {
+   "tam_kimlik": "AbonXM16",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/4 - Get Your First Client in 24-48 Hours/How To Get Your First Client/The Get Paid Get Laid Challenge/Warm Outreach",
+   "alinti": [
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 174,
+     "metin": "do you know anybody that I can give some free marketing help to?",
+     "dayanak": "ücretsiz yardım sorusu"
+    }
+   ]
+  },
+  "qSMgFypg": {
+   "tam_kimlik": "qSMgFypg",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/The Universal Game/Everything Is Sales/Sales Order",
+   "alinti": [
+    {
+     "dosya": "00-ALTYAZI-en.vtt",
+     "satir": 9,
+     "metin": "All outreach exists to earn a decision-maker conversation.",
+     "dayanak": "ulaşmanın amacı karar verici görüşmesi"
+    }
+   ]
+  },
+  "y4NFj4Nv": {
+   "tam_kimlik": "y4NFj4Nv",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/Offer Blueprint/How-to Build An Offer/Set Scope Boundaries",
+   "alinti": [
+    {
+     "dosya": "00-ALTYAZI-en.vtt",
+     "satir": 33,
+     "metin": "If it's not written, it will be assumed.",
+     "dayanak": "yazılı kapsam"
+    }
+   ]
+  },
+  "01M02GSQ": {
+   "tam_kimlik": "01M02GSQGD896EZNXY4QJTGF7G",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/Mapping Global AI & Outreach Regulations",
+   "alinti": [
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 53,
+     "metin": "without disclosing that it's ai",
+     "dayanak": "yapay zekâ olduğunu söyler"
+    }
+   ]
+  },
+  "fKqscbp8": {
+   "tam_kimlik": "fKqscbp8",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/1 - Strategic Marketing Bootcamp/Strategic Marketing Bootcamp/Act 3 - The Blueprint/Drafting and Review",
+   "alinti": [
+    {
+     "dosya": "00-HAM-DERS.json",
+     "satir": 548,
+     "metin": "never show your work in isolation",
+     "dayanak": "karşılaştırmalı göster"
+    }
+   ]
+  },
+  "iycsZcQC": {
+   "tam_kimlik": "iycsZcQC",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/1. Building Your First AI System/The Lean Mean Lead Finder Machine/An Introduction To The Lean Mean Lead Finder Machine/Generalist vs. Specialist",
+   "alinti": [
+    {
+     "dosya": "00-ALTYAZI-en.vtt",
+     "satir": 189,
+     "metin": "Automators don't sell AI.",
+     "dayanak": "yapay zekâ değil çözüm sat"
+    }
+   ]
+  },
+  "JyW8M2wX": {
+   "tam_kimlik": "JyW8M2wX",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/Outreach Engine - Introduction/The Three Pathways/Anti-Spam Law",
+   "alinti": [
+    {
+     "dosya": "00-ALTYAZI-en.vtt",
+     "satir": 37,
+     "metin": "One touch per day.",
+     "dayanak": "günde bir temas"
+    },
+    {
+     "dosya": "00-ALTYAZI-en.vtt",
+     "satir": 177,
+     "metin": "We protect reputation.",
+     "dayanak": "itibar"
+    }
+   ]
+  },
+  "y7Od6Ha0": {
+   "tam_kimlik": "y7Od6Ha0",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/The Decision Call/Hello, Decision Maker/Diagnosis First",
+   "alinti": [
+    {
+     "dosya": "00-ALTYAZI-en.vtt",
+     "satir": 49,
+     "metin": "Diagnosis earns the right to propose.",
+     "dayanak": "önce teşhis"
+    },
+    {
+     "dosya": "00-ALTYAZI-en.vtt",
+     "satir": 53,
+     "metin": "If you haven't diagnosed, you're guessing.",
+     "dayanak": "teşhis yoksa tahmin"
+    }
+   ]
+  },
+  "X6bW5BcZ": {
+   "tam_kimlik": "X6bW5BcZ",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/Offer Blueprint/How-to Build An Offer/The 15 Second Offer Test",
+   "alinti": [
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 332,
+     "metin": "Long offers are earned",
+     "dayanak": "kısa teklif"
+    }
+   ]
+  },
+  "yyEb2XrU": {
+   "tam_kimlik": "yyEb2XrU",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/The Decision Call/Hello, Decision Maker/Proposal Discipline",
+   "alinti": [
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 1,
+     "metin": "Proposals don't close deals. Decisions close deals.",
+     "dayanak": "karar görüşmesi"
+    }
+   ]
+  },
+  "XWobK9US": {
+   "tam_kimlik": "XWobK9US",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/1. Building Your First AI System/The Lean Mean Lead Finder Machine/An Introduction To The Lean Mean Lead Finder Machine/Money Loves Speed",
+   "alinti": [
+    {
+     "dosya": "kareler-ocr.jsonl",
+     "satir": 218,
+     "metin": "You don't build a product. You install a system.",
+     "dayanak": "müşteri bulma sistemi"
+    }
+   ]
+  },
+  "kETG9fgX": {
+   "tam_kimlik": "kETG9fgX",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/2 - Full Marketing Project Walkthroughs (2026)/Full Marketing Project Walkthroughs (2026)/Full Marketing Project Walkthroughs (2026)/FULL GMB + SEO PROJECT WALKTHROUGH (2026)",
+   "alinti": [
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 59,
+     "metin": "the Google business profile and the website aren't the same thing",
+     "dayanak": "Google İşletme Profili"
+    }
+   ]
+  }
+ }
+}

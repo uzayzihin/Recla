@@ -1,0 +1,969 @@
+# -*- coding: utf-8 -*-
+"""Cevap sayfaları · /cevaplar · /vaka/recla-geo (Cevap robotu · GEO Robotu'nun asistan robotu · 25 Eyl 2026).
+
+Kullanıcı (25 Eyl, birebir): "aga ölçmek yetmez ordu kursun soksun bizi google search ai ve claude chatgpt ve geminiye".
+İlke: "Recla önce Recla için" · "Authenticity is True Power" (XJUqWH34:15: "I don't recommend any of you pretend that something
+is implemented when it isn't."). Ordu düzeni: Bilinc/recla/kararlar-25eyl/GEO-ORDUSU.md.
+
+NE BASAR
+  cevaplar.html                 → /cevaplar            (12 soru, üç eksen × üç aşama; tgbi10vb "question clusters")
+  cevap/<slug>.html × 12        → /cevap/<slug>        (soru başına sayfa; biCkn4qo · nbjnnQSi "a specific page for each")
+  vaka/recla-geo/index.html     → /vaka/recla-geo      (H4 · ilk killer case; vercel.json /vaka/:slug rewrite'ı zaten var)
+  sitemap.xml                   → YALNIZ bu sayfaların <url> blokları (danışmanlık vakasının ardına; lastmod = sayfa_tarihi)
+  llms.txt                      → YALNIZ "## Cevaplar" bölümü + "## Kanıt"ta vaka satırı
+Sayfalar iki dilli (sitenin TR/EN düğmesi); VARSAYILAN dil sorunun dili: Türkçe soru TR, İngilizce soru EN basılır, öbür dil
+düğmededir. JS çalıştırmayan tarayıcı yalnız varsayılanı görür (TBhS34km ham OCR: "crawlers that don't run JS may only see the
+default meta"), bu yüzden sorunun dili HTML'e basılır. Aynı sorunun TR ve EN sayfası (3 ↔ 9, 5 ↔ 10) hreflang ile bağlanır.
+
+METİN: tools/kur/cevap_metin.py · KAYNAK İZİ: tools/kur/cevap-dayanak.json · SAYI: ölçüm dosyaları (elle sayı yok)
+  $RECLA_OLCUM_KOK/Robotlar/kurulum/kayit/20260922-2206-geo-recla/olcum.md        (1. ölçüm)
+  $RECLA_OLCUM_KOK/Robotlar/kurulum/kayit/20260922-2349-geo-recla/olcum.md        (2. ölçüm)
+  $RECLA_OLCUM_KOK/Robotlar/kurulum/kayit/20260924-0515-geo-recla-12sorgu/ozet.md + perplexity-ozet.md (3. ölçüm)
+  $RECLA_OLCUM_KOK/Robotlar/kurulum/kayit/20260923-1439-g9-varlik-recla/varlik.md + durum.json (otorite hazırlığı)
+
+KAPILAR (biri düşerse HİÇBİR dosya yazılmaz; yarım basım yok):
+  site cümlesi birebir (B()) · sayı kaynağı · başlık 50-60 / açıklama 150-160 (TBhS34km) · tek h1 + başlık sırası ·
+  hedef sorunun kendi sayfası (geo/kontrol.py kuralı: adresin son parçası + başlığın ilk '|'/':' öncesi) · soru-cevap JSON-LD =
+  görünen soru-cevap · kaynak izi dayanağı (çip ⊆ cevap-dayanak.json; ham alıntı --dayanak ile) · iç bağlantı ölü değil ·
+  em dash 0 · kişi adı (kurucu) görünen metinde 0 · müşteri adı (vaka maskesi) sayfada 0 · kur_ortak kapıları (css · hareket ·
+  çip · künye · terim + ipucu) · ölü CSS ayıklanır.
+
+python3 tools/kur/kur_cevap.py              # basar (hedef: RECLA_HEDEF ya da depo kökü)
+python3 tools/kur/kur_cevap.py --dayanak    # kaynak izi alıntılarını ham ders dosyalarında arar (yan etkisiz)
+python3 tools/kur/kur_cevap.py --sina       # kırmızı/yeşil (geçici dizinde; depoya yazmaz)
+"""
+import os, sys, re, json, html, copy, pathlib, tempfile, shutil, datetime
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import kur_ortak as O
+from kur_ortak import (KURUM, KASE, JS_ISARET, KIM, HAREKET, ust, giris, kunye, css_kapisi, hareket_kapisi, cip_kapisi,
+                       kunye_kapisi, terim_kapisi, sayfa_ayikla, kafa, ld, LEJANT_TR, LEJANT_EN, IZ_NASIL_TR, IZ_NASIL_EN,
+                       KAYIT_BASLIK, kayit_yolu, _OLCUM_KOK, DEPO)
+import cevap_metin as CM
+from kur_vaka import VAKA_CSS, girdi_bul, maske_dizgeleri, MASKE
+
+BASE = pathlib.Path(__file__).resolve().parent
+HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", DEPO))
+KAYIT = _OLCUM_KOK/"Robotlar"/"kurulum"/"kayit"
+MASTERS = _OLCUM_KOK/"Masters"
+SITE = "https://recla.app"
+DAYANAK = BASE/"cevap-dayanak.json"
+OLCUM_DIZIN = {"o1": "20260922-2206-geo-recla", "o2": "20260922-2349-geo-recla", "o3": "20260924-0515-geo-recla-12sorgu"}
+OTORITE_DIZIN = "20260923-1439-g9-varlik-recla"
+VAKA_KAYIT_DESENI = "20260922-2058-geo-" + MASKE       # adsız danışmanlık vakasının kaydı: müşteri adı maskesi buradan
+SITE_KAYNAK = ("index.html", "robots.html", "llms.txt", "robots/hareket/index.html")
+AY_EN = {1: "January", 2: "February", 3: "March", 4: "April", 5: "May", 6: "June", 7: "July", 8: "August",
+         9: "September", 10: "October", 11: "November", 12: "December"}
+
+
+class CevapDurdu(SystemExit):
+    """Kapı düştü. HİÇBİR dosya yazılmadı."""
+
+def dur(m):
+    raise CevapDurdu("kur_cevap: " + m + ". BASILMADI")
+
+def esc(s):
+    return html.escape(s, quote=False)
+
+def attr(s):
+    return html.escape(s, quote=True)
+
+def katla(s):
+    """geo/ortak.katla ile aynı: Türkçe harf ASCII'ye, küçük harf, birleşik işaret düşer (CLAUDE.md §2 katlama)."""
+    import unicodedata
+    for a, b in (("İ", "i"), ("I", "i"), ("ı", "i"), ("Ş", "s"), ("ş", "s"), ("Ğ", "g"), ("ğ", "g"),
+                 ("Ç", "c"), ("ç", "c"), ("Ö", "o"), ("ö", "o"), ("Ü", "u"), ("ü", "u")):
+        s = s.replace(a, b)
+    s = unicodedata.normalize("NFKD", s)
+    return "".join(c for c in s if not unicodedata.combining(c)).lower()
+
+
+# --- ÖLÇÜM (elle sayı yok) ------------------------------------------------------------------------------------------
+def _tablolar(md):
+    """Markdown tabloları: [[hücre, …], …] (ayraç satırı düşer)."""
+    out, cur = [], []
+    for l in md.splitlines():
+        if l.strip().startswith("|") and l.strip().endswith("|"):
+            h = [c.strip() for c in l.strip()[1:-1].split("|")]
+            if all(re.fullmatch(r":?-{3,}:?", c) for c in h):
+                continue
+            cur.append(h)
+        elif cur:
+            out.append(cur); cur = []
+    if cur:
+        out.append(cur)
+    return out
+
+def _oku(yol):
+    try:
+        return yol.read_text(encoding="utf-8")
+    except OSError as e:
+        dur("ölçüm dosyası okunamadı: %s (%s)" % (yol, e))
+
+def _pay(h, ad):
+    m = re.search(r"(\d+)/(\d+)", h)
+    if not m:
+        dur("%s: 'x/y' biçimi yok: %r" % (ad, h[:60]))
+    return m.group(0)
+
+def _olcum_md(anahtar):
+    """olcum.md (1. ve 2. ölçüm): zaman aralığı · motor tablosu · ölçülemeyen motorlar · soru sayısı."""
+    yol = KAYIT/OLCUM_DIZIN[anahtar]/"olcum.md"
+    md = _oku(yol)
+    z = re.search(r"olcum\.py · (\d{4}-\d\d-\d\dT\d\d:\d\d):\d\d\+03:00 → (\d{4}-\d\d-\d\dT\d\d:\d\d):\d\d\+03:00", md)
+    if not z:
+        dur("%s: başlık yorumunda zaman aralığı yok" % yol)
+    T = _tablolar(md)
+    sorgu = next((t for t in T if t[0][:2] == ["#", "Sorgu"]), None)
+    motor = next((t for t in T if t[0][0] == "Motor"), None)
+    olcm = next((t for t in T if t[0][0] == "Ölçülemeyen motor"), None)
+    if not (sorgu and motor and olcm):
+        dur("%s: sorgu, motor ya da ölçülemeyen tablosu yok" % yol)
+    bas = motor[0]
+    sat = {}
+    for r in motor[1:]:
+        ad = r[0].split("·")[0].strip().strip("*").lower()
+        sat[ad] = dict(zip(bas, r))
+    motorlar = [m for m in ("claude", "chatgpt", "perplexity") if m in sat]
+    cevap_sutun = next(c for c in bas if c.startswith("Anılma") or c == "Cevapta")
+    kaynak_sutun = next(c for c in bas if c in ("Kaynakta", "Alıntıda"))
+    return {
+        "bas": z.group(1), "son": z.group(2), "soru": len(sorgu) - 1, "motorlar": motorlar,
+        "cevapta": {m: _pay(sat[m][cevap_sutun], "%s %s" % (yol.name, m)) for m in motorlar},
+        "kaynakta": {m: _pay(sat[m][kaynak_sutun], "%s %s" % (yol.name, m)) for m in motorlar},
+        "olculemeyen": [r[0] for r in olcm[1:]],
+    }
+
+def _hucre_durum(h, motor, no):
+    """ozet.md hücresi → (durum, not_tr, not_en). Bilinmeyen biçim DURUR (belirsizlik = basma)."""
+    k = katla(h).replace("*", "").strip()
+    if k.startswith("hayir") and "rekla.ai" in k:
+        return ("hayir", "anılmadı, adı Rekla.AI'a eşledi", "not named, matched the name to Rekla.AI")
+    if k.startswith("hayir"):
+        return ("hayir", "anılmadı", "not named")
+    if "tanimadi" in k:
+        return ("hayir", "adı sorudan tekrarladı, tanımadı", "repeated the name from the question, did not recognise it")
+    if k.startswith("evet"):
+        return ("evet", "anıldı, recla.app kaynakta", "named, recla.app in its sources")
+    dur("ozet: %s S%s hücresi tanınmadı: %r" % (motor, no, h[:60]))
+
+def _o3():
+    d = KAYIT/OLCUM_DIZIN["o3"]
+    md = _oku(d/"ozet.md"); px = _oku(d/"perplexity-ozet.md")
+    b = re.search(r"^# GEO · recla\.app · (\d+) sorgu × 3 motor · (\d+) Eyl (\d{4}) (\d\d:\d\d)–(\d\d:\d\d) \(\+03\)", md, re.M)
+    pb = re.search(r"^## Ek · Perplexity ölçüldü \(24 Eyl (\d\d:\d\d)–(\d\d:\d\d),", md, re.M)
+    if not (b and pb):
+        dur("ozet.md: başlık ya da Perplexity ek başlığı beklenen biçimde değil")
+    T = _tablolar(md)
+    sorgu = next((t for t in T if t[0][:3] == ["#", "Dil", "Sorgu"]), None)
+    top = next((t for t in T if t[0][0] == "Motor" and "Tekil adres (sorgular arası)" in t[0]), None)
+    PT = _tablolar(px)
+    psorgu = next((t for t in PT if t[0][:4] == ["#", "Dil", "Sorgu", "Recla"]), None)
+    if not (sorgu and top and psorgu):
+        dur("ozet.md / perplexity-ozet.md: tablolar bulunamadı")
+    bas = sorgu[0]
+    ic = {c: i for i, c in enumerate(bas)}
+    satirlar = []
+    for r in sorgu[1:]:
+        no = int(r[0])
+        pr = next((x for x in psorgu[1:] if x[0] == r[0]), None)
+        if pr is None or pr[2] != r[2]:
+            dur("perplexity-ozet: S%d sorgusu ozet.md ile birebir değil" % no)
+        satirlar.append({"no": no, "dil": r[ic["Dil"]], "sorgu": r[ic["Sorgu"]],
+                         "claude": _hucre_durum(r[ic["Claude: Recla"]], "claude", no),
+                         "chatgpt": _hucre_durum(r[ic["ChatGPT: Recla"]], "chatgpt", no),
+                         "perplexity": _hucre_durum(pr[3], "perplexity", no)})
+    tb = top[0]
+    tsat = {r[0].split("·")[0].strip().strip("*").lower(): dict(zip(tb, r)) for r in top[1:]}
+    for m in ("claude", "chatgpt", "perplexity", "toplam"):
+        if m not in tsat:
+            dur("ozet.md Toplam: %s satırı yok" % m)
+    marka = [s for s in satirlar if "recla" in katla(s["sorgu"])]
+    disi = [s for s in satirlar if s not in marka]
+    md_say = {m: "%d/%d" % (sum(1 for s in disi if s[m][0] == "evet"), len(disi)) for m in ("claude", "chatgpt", "perplexity")}
+    # Çapraz sınama: ozet.md'nin kendi cümlesi (birebir) aynı sayıyı söylemeli
+    cumle = re.search(r"marka dışı (\d+) sorguda: \*\*Claude (\d+/\d+) · ChatGPT (\d+/\d+) · Perplexity (\d+/\d+)\*\*", md)
+    if not cumle or (cumle.group(2), cumle.group(3), cumle.group(4)) != (md_say["claude"], md_say["chatgpt"], md_say["perplexity"]) \
+            or int(cumle.group(1)) != len(disi):
+        dur("ozet.md 'marka dışı' cümlesi tablodan sayılanla tutmuyor: %r ↔ %r" % (cumle and cumle.group(0), md_say))
+    dolar = re.search(r"\*\*(\d+\.\d+)\*\*", tsat["toplam"]["$"])
+    if not dolar:
+        dur("ozet.md Toplam: $ hücresi okunamadı")
+    return {
+        "soru": int(b.group(1)), "gun": int(b.group(2)), "yil": int(b.group(3)), "bas": b.group(4), "son": b.group(5),
+        "p_bas": pb.group(1), "p_son": pb.group(2), "satirlar": satirlar, "marka_disi_n": len(disi), "md": md_say,
+        "adres": {m: re.search(r"\d+", tsat[m]["Tekil adres (sorgular arası)"]).group(0) for m in ("claude", "chatgpt", "perplexity")},
+        "firma": {m: _pay(tsat[m]["Firma sayan cevap"], "ozet %s" % m) for m in ("claude", "chatgpt", "perplexity")},
+        "alinti": {m: _pay(tsat[m]["recla.app alıntıda"], "ozet %s" % m) for m in ("claude", "chatgpt", "perplexity")},
+        "dolar": dolar.group(1),
+    }
+
+def _otorite():
+    d = KAYIT/OTORITE_DIZIN
+    md = _oku(d/"varlik.md")
+    h = re.search(r"\*\*Vurulacak kaynak (\d+) alan:\*\*", md)
+    try:
+        durum = json.loads(_oku(d/"durum.json"))
+    except ValueError:
+        dur("otorite durum.json okunamadı")
+    if not h or not isinstance(durum, dict):
+        dur("otorite: varlik.md hedef sayısı ya da durum.json yok")
+    taslak = sum(1 for v in durum.values() if isinstance(v, dict) and v.get("durum") == "taslak hazır")
+    gonderilen = sum(1 for v in durum.values() if isinstance(v, dict) and (v.get("kanit") or v.get("durum") == "gönderildi"))
+    return {"hedef": h.group(1), "taslak": str(taslak), "gonderilen": str(gonderilen)}
+
+def olcumler():
+    o1, o2, o3, ot = _olcum_md("o1"), _olcum_md("o2"), _o3(), _otorite()
+    if o3["soru"] != len(CM.SAYFALAR):
+        dur("ozet.md %d soru diyor, cevap sayfası %d" % (o3["soru"], len(CM.SAYFALAR)))
+    for s in CM.SAYFALAR:
+        r = next((x for x in o3["satirlar"] if x["no"] == s["no"]), None)
+        if not r or r["sorgu"] != s["sorgu"] or r["dil"] != s["dil"]:
+            dur("hedef soru %d ölçülen sorguyla birebir değil: %r ↔ %r" % (s["no"], s["sorgu"], r and r["sorgu"]))
+    return {"o1": o1, "o2": o2, "o3": o3, "otorite": ot}
+
+def yer_tutucular(M):
+    o3 = M["o3"]
+    d = {"o3_soru": str(o3["soru"]), "o3_marka_disi_n": str(o3["marka_disi_n"]),
+         "o3_dolar_tr": o3["dolar"].replace(".", ","), "o3_dolar_en": o3["dolar"],
+         "kurulus": KASE["kurulus"], "cevap_sayisi": str(len(CM.SAYFALAR)),
+         "otorite_hedef": M["otorite"]["hedef"], "otorite_taslak": M["otorite"]["taslak"],
+         "otorite_gonderilen": M["otorite"]["gonderilen"]}
+    for m in ("claude", "chatgpt", "perplexity"):
+        d["o3_md_" + m] = o3["md"][m]
+        d["o3_adres_" + m] = o3["adres"][m]
+        d["o3_firma_" + m] = o3["firma"][m]
+    return d
+
+
+# --- METİN İŞLEME ----------------------------------------------------------------------------------------------------
+BAG = re.compile(r"\[([^\]]+)\]\((/[^)\s]*)\)")
+
+def doldur(s, Y):
+    try:
+        return s.format_map(Y)
+    except KeyError as e:
+        dur("metinde bilinmeyen yer tutucu: %s" % e)
+
+def html_metin(s, Y):
+    """Düz metin → HTML: kaçış + [metin](/yol) bağlantısı. Başka işaretleme yok."""
+    s = doldur(s, Y)
+    out, i = [], 0
+    for m in BAG.finditer(s):
+        out.append(esc(s[i:m.start()]))
+        out.append('<a href="%s">%s</a>' % (attr(m.group(2)), esc(m.group(1))))
+        i = m.end()
+    out.append(esc(s[i:]))
+    return "".join(out)
+
+def duz(s, Y):
+    """JSON-LD ve kapılar için düz metin: bağlantı işaretlemesi düşer, metni kalır."""
+    return BAG.sub(lambda m: m.group(1), doldur(s, Y))
+
+def cip(ids):
+    return (" " + O.k(*ids)) if ids else ""
+
+
+class Sayfa:
+    """İki dilli metin kaydı. Varsayılan dil HTML'e basılır, öbürü düğmededir (TR/EN sözlüğü, sitenin TOGGLE biçimi)."""
+    def __init__(self, dil, Y):
+        self.dil, self.Y, self.tr, self.en, self.n, self.idler, self.hrefler = dil, Y, {}, {}, 0, [], []
+    def s(self, tr, en):
+        self.n += 1
+        kk = "c%d" % self.n
+        t, e = html_metin(tr, self.Y), html_metin(en, self.Y)
+        self.tr[kk], self.en[kk] = t, e
+        self.hrefler += BAG.findall(doldur(tr, self.Y)) + BAG.findall(doldur(en, self.Y))
+        return '<span data-i18n="%s">%s</span>' % (kk, t if self.dil == "tr" else e)
+    def v(self, tr, en):
+        """Varsayılan dildeki düz metin (JSON-LD için)."""
+        return duz(tr if self.dil == "tr" else en, self.Y)
+    def iz(self, ids):
+        self.idler += list(ids)
+        return cip(ids)
+
+TOGGLE_CEVAP = """(function(){
+  var TR=__TR__, EN=__EN__;
+  var V="__V__";
+  function uygula(l){ var d=l==="en"?EN:TR;
+    document.querySelectorAll("[data-i18n]").forEach(function(e){ var kk=e.getAttribute("data-i18n"); if(d[kk]!=null) e.innerHTML=d[kk]; });
+    document.documentElement.lang=l;
+    document.querySelectorAll("[data-dil]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-dil")===l?"true":"false"); });
+    try{ localStorage.setItem("rc-dil",l); }catch(e){}
+  }
+  var l=V; try{ l=localStorage.getItem("rc-dil")||V; }catch(e){}
+  if(l!==V) uygula(l);
+  document.querySelectorAll("[data-dil]").forEach(function(b){ b.addEventListener("click",function(){ uygula(b.getAttribute("data-dil")); }); });
+})();"""
+
+def sozluk_js(d):
+    return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
+
+def kuyruk(S):
+    return ("<script>\n" + KIM + "\n</script>\n<script>\n"
+            + TOGGLE_CEVAP.replace("__TR__", sozluk_js(S.tr)).replace("__EN__", sozluk_js(S.en)).replace("__V__", S.dil)
+            + "\n</script>\n<script>\n" + HAREKET + "\n</script>\n")
+
+def dil_dugmesi(dil):
+    return ('<div class="dil" role="group" aria-label="Dil / Language">'
+            '<button type="button" data-dil="tr" aria-pressed="%s">TR</button>'
+            '<button type="button" data-dil="en" aria-pressed="%s">EN</button></div>'
+            % ("true" if dil == "tr" else "false", "true" if dil == "en" else "false"))
+
+def bas_kismi(url, dil, title, desc, alternatif=None):
+    """<head> metası (kur_ortak.meta ile aynı alanlar; dil ve og:locale sayfanın varsayılan diline göre)."""
+    loc, alt_loc = ("tr_TR", "en_US") if dil == "tr" else ("en_US", "tr_TR")
+    hl = ""
+    if alternatif:
+        hl = "".join('<link rel="alternate" hreflang="%s" href="%s">' % (d, u) for d, u in alternatif)
+    return ('<!doctype html><html lang="%s"><head><meta charset="utf-8">' % dil
+      + '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+      + '<link rel="canonical" href="%s">%s<meta name="robots" content="index,follow">' % (url, hl)
+      + '<meta property="og:type" content="website"><meta property="og:url" content="%s">' % url
+      + '<meta property="og:title" content="%s"><meta property="og:description" content="%s">' % (attr(title), attr(desc))
+      + '<meta property="og:image" content="%s">' % KURUM["gorsel"]
+      + '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+      + '<meta property="og:locale" content="%s"><meta property="og:locale:alternate" content="%s">' % (loc, alt_loc)
+      + '<meta name="twitter:card" content="summary_large_image">'
+      + '<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">'
+      + '<meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">'
+      + '<link rel="icon" type="image/svg+xml" href="/icon.svg">'
+      + '<link rel="apple-touch-icon" href="/apple-touch-icon.png">'
+      + '<style>:root{color-scheme:light dark}html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n')
+
+# Sayfaya özgü ek stil: yalnız ortak.css değişkenleri (yeni renk 0 · web fontu 0 · görsel 0; kapı cevap_css_kapisi).
+CEVAP_CSS = VAKA_CSS + """
+.eksen{font-size:13.5px;color:var(--soluk);margin-bottom:10px}
+.hero .kisa{font-size:18px;line-height:1.6;max-width:62ch}
+.yazan{font-size:13.5px;color:var(--soluk);margin-top:12px}
+.soru-liste{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.soru-liste li{background:var(--kart);border-radius:18px;padding:14px 16px;box-shadow:var(--golge)}
+.soru-liste a{font-weight:600;text-decoration:none;display:block;line-height:1.4}
+.soru-liste a:hover,.soru-liste a:focus-visible{text-decoration:underline}
+.soru-liste small{display:block;margin-top:6px;font-size:13px;color:var(--soluk)}
+"""
+
+def cevap_css_kapisi():
+    kotu = re.findall(r"#[0-9A-Fa-f]{3,8}\b|\brgba?\(|\bhsla?\(|url\(|@font-face|@import|font-family", CEVAP_CSS)
+    if kotu:
+        dur("CEVAP_CSS yeni renk, yazı tipi ya da görsel taşıyor: %s" % kotu[:3])
+    if "infinite" in CEVAP_CSS:
+        dur("CEVAP_CSS sonsuz animasyon taşıyor")
+
+def blok_html(S, b):
+    if b["tur"] == "p":
+        return "<p>%s%s</p>" % (S.s(b["tr"], b["en"]), S.iz(b["iz"]))
+    if b["tur"] == "liste":
+        return '<ul class="liste">%s</ul>' % "".join(
+            "<li>%s%s</li>" % (S.s(m["tr"], m["en"]), S.iz(m["iz"])) for m in b["maddeler"])
+    if b["tur"] == "adim":
+        return '<div class="adimlar">%s</div>' % "".join(
+            '<div class="adim"><div class="no">%d</div><div><h3>%s</h3><p>%s%s</p></div></div>'
+            % (i + 1, S.s(*a["b"]), S.s(a["tr"], a["en"]), S.iz(a["iz"])) for i, a in enumerate(b["adimlar"]))
+    dur("bilinmeyen blok türü: %r" % b.get("tur"))
+
+def imza(S):
+    return ('<p class="imza">Recla · %s · <a href="/kvkk">KVKK</a> · <a href="/iletisim">%s</a><br>%s</p>'
+            % (KURUM["mail"], S.s("İletişim", "Contact"), kunye()))
+
+def son_bolum(S):
+    return ('<section class="son"><a class="pill" href="/#teshis-formu">%s</a><p class="aciklama" style="text-align:center">%s</p></section>'
+            % (S.s(CM.CTA_TR, CM.CTA_EN), S.s(CM.CTA_ALT_TR, CM.CTA_ALT_EN)))
+
+def lejant(S):
+    return '<p class="aciklama">%s%s</p>' % (S.s(LEJANT_TR + " " + IZ_NASIL_TR, LEJANT_EN + " " + IZ_NASIL_EN), S.iz(["SJ9l98kf"]))
+
+def yol_izi(S, adimlar):
+    """adimlar: [(href|None, tr, en)]"""
+    li = "".join(('<li><a href="%s">%s</a></li>' % (h, S.s(tr, en))) if h else ('<li aria-current="page">%s</li>' % S.s(tr, en))
+                 for h, tr, en in adimlar)
+    return '<nav class="iz" aria-label="Sayfa yolu"><ol>%s</ol></nav>' % li
+
+def iz_ld(url, adimlar, dil):
+    return {"@type": "BreadcrumbList", "@id": url + "#iz", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": (tr if dil == "tr" else en), "item": (SITE + h if h else url)}
+        for i, (h, tr, en) in enumerate(adimlar)]}
+
+def sayfa_url(s):
+    return SITE + "/cevap/" + s["slug"]
+
+def sayfa_rel(s):
+    return "cevap/%s.html" % s["slug"]
+
+
+# --- SAYFALAR --------------------------------------------------------------------------------------------------------
+def cevap_sayfasi(s, Y):
+    S = Sayfa(s["dil"], Y)
+    url = sayfa_url(s)
+    ikiz = next((x for x in CM.SAYFALAR if x["no"] == s.get("ikiz")), None)
+    alternatif = sorted([(s["dil"], url), (ikiz["dil"], sayfa_url(ikiz))]) if ikiz else None
+    eks, asm = CM.EKSEN[s["eksen"]], CM.ASAMA[s["asama"]]
+    kisa_soru = s["soru"][0] if s["dil"] == "tr" else s["soru"][1]
+    adimlar = [("/", "recla.app", "recla.app"), ("/cevaplar", "Cevaplar", "Answers"), (None, "Soru %d" % s["no"], "Question %d" % s["no"])]
+    parca = [JS_ISARET, '<main class="sayfa">', ust(None), dil_dugmesi(s["dil"]), yol_izi(S, adimlar),
+             '<section class="hero">',
+             '<p class="eksen"%s>%s · %s</p>' % (giris(1), S.s(eks[0], eks[1]), S.s(asm[0], asm[1])),
+             "<h1%s>%s</h1>" % (giris(2), S.s(*s["soru"])),
+             '<p class="kisa"%s>%s%s</p>' % (giris(3), S.s(s["kisa"]["tr"], s["kisa"]["en"]), S.iz(s["kisa"]["iz"])),
+             '<p class="yazan">%s%s</p>' % (S.s(*CM.YAZAN), S.iz(["a0GjG6td"])),
+             lejant(S), "</section>"]
+    for b in s["govde"]:
+        parca.append('<section class="bolum"><h2>%s</h2>%s</section>' % (S.s(*b["h"]), "".join(blok_html(S, x) for x in b["bloklar"])))
+    sss_ld = [{"@type": "Question", "name": S.v(*s["soru"]),
+               "acceptedAnswer": {"@type": "Answer", "text": S.v(s["kisa"]["tr"], s["kisa"]["en"])}}]
+    det = []
+    for q in s["sss"]:
+        det.append('<details><summary>%s</summary><div class="cevap"><p>%s%s</p></div></details>'
+                   % (S.s(*q["q"]), S.s(q["tr"], q["en"]), S.iz(q["iz"])))
+        sss_ld.append({"@type": "Question", "name": S.v(*q["q"]), "acceptedAnswer": {"@type": "Answer", "text": S.v(q["tr"], q["en"])}})
+    parca.append('<section class="bolum sss"><h2>%s</h2>%s</section>' % (S.s("Sık sorulanlar", "Frequently asked"), "".join(det)))
+    ilgili = []
+    for no in s["ilgili"]:
+        x = next(p for p in CM.SAYFALAR if p["no"] == no)
+        metin = x["soru"][0] if x["dil"] == "tr" else x["soru"][1]
+        ilgili.append('<li><a href="/cevap/%s">%s</a></li>' % (x["slug"], S.s(metin, metin)))
+    parca.append('<section class="bolum"><h2>%s</h2><ul class="liste">%s</ul><p class="not">%s%s</p><p class="not">%s</p></section>'
+                 % (S.s("İlgili cevaplar", "Related answers"), "".join(ilgili), S.s(*CM.ETKI), S.iz(["biCkn4qo"]),
+                    S.s("Bütün sorular: [Cevaplar](/cevaplar).", "All questions: [Answers](/cevaplar).")))
+    parca += [son_bolum(S), imza(S), "</main>"]
+    govde = "".join(parca)
+    title, desc = s["baslik"], s["aciklama"]
+    faq = {"@type": "FAQPage", "@id": url + "#sss", "inLanguage": s["dil"], "mainEntity": sss_ld}
+    sayfa_d = {"@type": "WebPage", "@id": url + "#sayfa", "url": url, "name": title, "headline": kisa_soru,
+               "description": desc, "inLanguage": s["dil"], "isPartOf": {"@id": SITE + "/#site"},
+               "about": {"@id": SITE + "/#kurum"}, "publisher": {"@id": SITE + "/#kurum"}, "author": {"@id": SITE + "/#kurum"},
+               "breadcrumb": {"@id": url + "#iz"}, "mainEntity": {"@id": url + "#sss"},
+               "primaryImageOfPage": KURUM["gorsel"], "dateModified": "2000-01-01"}
+    doc = (bas_kismi(url, s["dil"], title, desc, alternatif) + kafa(attr(title), attr(desc), CEVAP_CSS)
+           + ld(sayfa=sayfa_d, ekstra=[faq, iz_ld(url, adimlar, s["dil"])])
+           + "</head><body>" + govde + "\n" + kuyruk(S) + "</body></html>")
+    return doc, S, {"faq": sss_ld, "url": url, "title": title, "desc": desc}
+
+def dizin_sayfasi(Y):
+    D = CM.DIZIN
+    S = Sayfa("tr", Y)
+    url = SITE + "/cevaplar"
+    adimlar = [("/", "recla.app", "recla.app"), (None, "Cevaplar", "Answers")]
+    parca = [JS_ISARET, '<main class="sayfa">', ust(None), dil_dugmesi("tr"), yol_izi(S, adimlar), '<section class="hero">',
+             "<h1%s>%s</h1>" % (giris(1), S.s(*D["h1"])),
+             '<p class="kisa"%s>%s%s</p>' % (giris(2), S.s(D["giris"]["tr"], D["giris"]["en"]), S.iz(D["giris"]["iz"])),
+             '<p class="yazan">%s%s</p>' % (S.s(D["olcum"]["tr"], D["olcum"]["en"]), S.iz(D["olcum"]["iz"])),
+             lejant(S), "</section>"]
+    liste_ld = []
+    for e in D["eksen_sira"]:
+        li = []
+        for s in [x for x in CM.SAYFALAR if x["eksen"] == e]:
+            metin = s["soru"][0] if s["dil"] == "tr" else s["soru"][1]
+            asm = CM.ASAMA[s["asama"]]
+            li.append('<li><a href="/cevap/%s" lang="%s">%s</a><small>%s · %s</small></li>'
+                      % (s["slug"], s["dil"], esc(metin), S.s(asm[0], asm[1]), "TR" if s["dil"] == "tr" else "EN"))
+            liste_ld.append({"@type": "ListItem", "position": len(liste_ld) + 1, "url": sayfa_url(s), "name": metin})
+        parca.append('<section class="bolum"><h2>%s</h2><ul class="soru-liste">%s</ul></section>'
+                     % (S.s(*CM.EKSEN[e]), "".join(li)))
+    parca.append('<section class="bolum"><h2>%s</h2><p>%s%s</p></section>'
+                 % (S.s("Recla önce Recla için", "Recla first, for Recla"),
+                    S.s("Bu soruların taban ölçümü, işi yapan robotlar ve yeniden ölçüm yöntemi [Recla'nın kendi vakasında](/vaka/recla-geo).",
+                        "The baseline for these questions, the robots doing the work and the re-measurement method are in [Recla's own case](/vaka/recla-geo)."),
+                    S.iz(["XJUqWH34"])))
+    parca += [son_bolum(S), imza(S), "</main>"]
+    title, desc = D["baslik"], D["aciklama"]
+    liste = {"@type": "ItemList", "@id": url + "#liste", "numberOfItems": len(liste_ld), "itemListElement": liste_ld}
+    sayfa_d = {"@type": "CollectionPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc,
+               "inLanguage": "tr", "isPartOf": {"@id": SITE + "/#site"}, "about": {"@id": SITE + "/#kurum"},
+               "publisher": {"@id": SITE + "/#kurum"}, "breadcrumb": {"@id": url + "#iz"}, "mainEntity": {"@id": url + "#liste"},
+               "primaryImageOfPage": KURUM["gorsel"], "dateModified": "2000-01-01"}
+    doc = (bas_kismi(url, "tr", title, desc) + kafa(attr(title), attr(desc), CEVAP_CSS)
+           + ld(sayfa=sayfa_d, ekstra=[liste, iz_ld(url, adimlar, "tr")])
+           + "</head><body>" + "".join(parca) + "\n" + kuyruk(S) + "</body></html>")
+    return doc, S, {"url": url, "title": title, "desc": desc}
+
+def _gun_tr(tarih):
+    y, a, g = (int(x) for x in tarih[:10].split("-"))
+    return "%d %s %d" % (g, O._AY[a], y), "%d %s %d" % (g, AY_EN[a], y)
+
+def _tablo(S, bas, satirlar, etiket_id, genis=False):
+    th = "".join('<th scope="col">%s</th>' % S.s(tr, en) for tr, en in bas)
+    tr_ = "".join("<tr>%s</tr>" % "".join('<td data-etiket="%s"><span>%s</span></td>' % (attr(bas[j][0]), h) for j, h in enumerate(r))
+                  for r in satirlar)
+    return '<table class="vaka-tablo%s" aria-labelledby="%s"><thead><tr>%s</tr></thead><tbody>%s</tbody></table>' % (
+        " genis" if genis else "", etiket_id, th, tr_)
+
+MOTOR_AD = {"claude": "Claude", "chatgpt": "ChatGPT", "perplexity": "Perplexity"}
+OLCULEMEYEN_AD = {"gemini": ("Gemini", "Gemini"), "google-aio": ("Google yapay zekâ özeti", "Google AI Overviews"),
+                  "chatgpt": ("ChatGPT", "ChatGPT"), "grok": ("Grok", "Grok"), "perplexity": ("Perplexity", "Perplexity")}
+
+def vaka_sayfasi(Y, M):
+    V = CM.VAKA
+    S = Sayfa("tr", Y)
+    url = SITE + "/vaka/recla-geo"
+    adimlar = [("/", "recla.app", "recla.app"), ("/robots", "robotlar", "robots"),
+               (kayit_yolu("kurulum"), KAYIT_BASLIK["kurulum"][0], KAYIT_BASLIK["kurulum"][1]), (None, "vaka", "case")]
+    o1, o2, o3 = M["o1"], M["o2"], M["o3"]
+    def olcum_satiri(o):
+        gtr, gen = _gun_tr(o["bas"])
+        str_, sen = _gun_tr(o["son"])
+        if gtr == str_:
+            zaman = S.s("%s, %s ile %s arası" % (gtr, o["bas"][11:], o["son"][11:]), "%s, %s to %s" % (gen, o["bas"][11:], o["son"][11:]))
+        else:
+            zaman = S.s("%s %s ile %s %s arası" % (gtr, o["bas"][11:], str_, o["son"][11:]), "%s %s to %s %s" % (gen, o["bas"][11:], sen, o["son"][11:]))
+        motor = ", ".join(MOTOR_AD[m] for m in o["motorlar"])
+        cevap = " · ".join("%s %s" % (MOTOR_AD[m], o["cevapta"][m]) for m in o["motorlar"])
+        kaynak = " · ".join("%s %s" % (MOTOR_AD[m], o["kaynakta"][m]) for m in o["motorlar"])
+        olcm = ", ".join(OLCULEMEYEN_AD.get(x, (x, x))[0] for x in o["olculemeyen"])
+        olcm_en = ", ".join(OLCULEMEYEN_AD.get(x, (x, x))[1] for x in o["olculemeyen"])
+        return [zaman, str(o["soru"]), motor, cevap, kaynak, S.s(olcm, olcm_en)]
+    g3tr = "%d Eylül %d" % (o3["gun"], o3["yil"]); g3en = "%d September %d" % (o3["gun"], o3["yil"])
+    s3 = [S.s("%s, %s ile %s arası (Perplexity %s ile %s arası)" % (g3tr, o3["bas"], o3["son"], o3["p_bas"], o3["p_son"]),
+              "%s, %s to %s (Perplexity %s to %s)" % (g3en, o3["bas"], o3["son"], o3["p_bas"], o3["p_son"])),
+          str(o3["soru"]), "Claude, ChatGPT, Perplexity",
+          S.s("marka dışı %d soruda: Claude %s · ChatGPT %s · Perplexity %s" % (o3["marka_disi_n"], o3["md"]["claude"], o3["md"]["chatgpt"], o3["md"]["perplexity"]),
+              "in %d non-brand questions: Claude %s · ChatGPT %s · Perplexity %s" % (o3["marka_disi_n"], o3["md"]["claude"], o3["md"]["chatgpt"], o3["md"]["perplexity"])),
+          " · ".join("%s %s" % (MOTOR_AD[m], o3["alinti"][m]) for m in ("claude", "chatgpt", "perplexity")),
+          S.s("bu koşunun kapsamında değildi: Gemini, Google yapay zekâ özeti", "not in this run's scope: Gemini, Google AI Overviews")]
+    bas1 = [("Ölçüm", "Measurement"), ("Soru", "Questions"), ("Motor", "Engines"), ("Recla cevapta", "Recla in the answer"),
+            ("recla.app kaynakta", "recla.app in sources"), ("Ölçülemeyen", "Not measured")]
+    tablo1 = _tablo(S, bas1, [olcum_satiri(o1), olcum_satiri(o2), s3], "v-olcum", genis=True)
+    bas2 = [("#", "#"), ("Soru", "Question"), ("Dil", "Lang."), ("Claude", "Claude"), ("ChatGPT", "ChatGPT"), ("Perplexity", "Perplexity")]
+    sat2 = [[str(r["no"]), '<span lang="%s">%s</span>' % (r["dil"], esc(r["sorgu"])), r["dil"].upper()]
+            + [S.s(r[m][1], r[m][2]) for m in ("claude", "chatgpt", "perplexity")] for r in o3["satirlar"]]
+    tablo2 = _tablo(S, bas2, sat2, "v-soru", genis=True)
+    bas3 = [("Robot", "Robot"), ("Görevi", "Job"), ("Bugünkü durum", "Status today"), ("Kanıt", "Evidence")]
+    sat3 = []
+    for r in V["ordu"]:
+        sat3.append([S.s(r[0], r[1]), S.s(r[2], r[3]), S.s(r[4], r[5]) + S.iz(r[8]), S.s(r[6], r[7])])
+    tablo3 = _tablo(S, bas3, sat3, "v-ordu", genis=True)
+    def liste(ps):
+        return '<ul class="liste">%s</ul>' % "".join("<li>%s%s</li>" % (S.s(p["tr"], p["en"]), S.iz(p["iz"])) for p in ps)
+    no = V["ne_ogrendik"]
+    parca = [JS_ISARET, '<main class="sayfa">', ust(None), dil_dugmesi("tr"), yol_izi(S, adimlar), '<section class="hero">',
+             "<h1%s>%s</h1>" % (giris(1), S.s(*V["h1"])),
+             '<p class="vaka-rozet"%s><span class="rozetli" role="note">%s</span></p>' % (giris(2), S.s(*V["rozet"])),
+             '<p class="kisa"%s>%s%s</p>' % (giris(3), S.s(V["giris"]["tr"], V["giris"]["en"]), S.iz(V["giris"]["iz"])),
+             '<p class="yazan">%s%s</p>' % (S.s(V["onemli"]["tr"], V["onemli"]["en"]), S.iz(V["onemli"]["iz"])),
+             lejant(S), "</section>",
+             '<section class="bolum"><h2 id="v-olcum">%s</h2><p>%s</p>%s<p class="not">%s%s</p></section>'
+             % (S.s("Önce: üç ölçümün tabanı", "Before: the baseline from three measurements"),
+                S.s("Her satır Recla'nın ölçüm kaydından okunur. \"Recla cevapta\" motorun cevap metninde Recla adının geçmesidir; \"kaynakta\" gösterilen kaynaklar arasında recla.app adresinin olmasıdır.",
+                    "Each row is read from Recla's measurement record. \"Recla in the answer\" means the name Recla appears in the engine's answer text; \"in sources\" means recla.app is among the sources it shows."),
+                tablo1,
+                S.s("Ölçülemeyen motorun sebebi kayıtta yazılı: Gemini anahtarının projesi erişim reddi verdi, Google doğrulama sayfası (reCAPTCHA) gösterdi, ChatGPT ilk koşuda sayfayı yüklemedi, Grok girişsiz cevap vermedi. Doğrulama engeli aşılmaz.",
+                    "The reason for each unmeasured engine is in the record: the Gemini key's project returned an access denial, Google showed a verification page (reCAPTCHA), ChatGPT did not load the page in the first run, and Grok did not answer without login. Verification checks are not bypassed."),
+                S.iz(["XJUqWH34"])),
+             '<section class="bolum"><h2 id="v-soru">%s</h2><p>%s</p>%s</section>'
+             % (S.s("%s: %d soru, üç motor" % (g3tr, o3["soru"]), "%s: %d questions, three engines" % (g3en, o3["soru"])),
+                S.s("Sorular birebir ve kendi dilinde. %d. soru markanın adını taşır; öbür %d soru taşımaz." % (next(r["no"] for r in o3["satirlar"] if "recla" in katla(r["sorgu"])), o3["marka_disi_n"]),
+                    "The questions are verbatim and in their own language. Question %d contains the brand name; the other %d do not." % (next(r["no"] for r in o3["satirlar"] if "recla" in katla(r["sorgu"])), o3["marka_disi_n"])),
+                tablo2),
+             '<section class="bolum"><h2 id="v-ordu">%s</h2><p>%s%s</p>%s</section>'
+             % (S.s("Ordu: GEO Robotu ve asistan robotları", "The army: the GEO Robot and its assistant robots"),
+                S.s(V["ordu_giris"]["tr"], V["ordu_giris"]["en"]), S.iz(V["ordu_giris"]["iz"]), tablo3),
+             '<section class="bolum"><h2>%s</h2>%s</section>' % (S.s("Yapılanlar", "What has been done"), liste(V["yapilan"])),
+             '<section class="bolum"><h2>%s</h2>%s</section>' % (S.s("Yeniden ölçüm yöntemi", "How it will be measured again"), liste(V["yontem"])),
+             '<section class="bolum"><h2>%s</h2><h3>%s</h3>%s<h3>%s</h3>%s<h3>%s</h3>%s</section>'
+             % (S.s("Ne yaptık, ne öğrendik, sırada ne var", "What we did, what we learned, what's next"),
+                S.s("Ne yaptık", "What we did"), liste(no["yaptik"]), S.s("Ne öğrendik", "What we learned"), liste(no["ogrendik"]),
+                S.s("Sıradaki", "Next"), liste(no["siradaki"])),
+             '<section class="bolum"><h2>%s</h2><p>%s%s</p><p>%s</p></section>'
+             % (S.s("Dürüstlük", "Honesty"), S.s(V["durustluk"]["tr"], V["durustluk"]["en"]), S.iz(V["durustluk"]["iz"]),
+                S.s("Aynı yöntemin bir müşteride uygulanışı, adı çıkarılmış: [Vaka: yapay zekâ aramalarında görünürlük teşhisi](/vaka/danismanlik-gorunurluk). Hedef sorulara cevaplar: [Cevaplar](/cevaplar).",
+                    "The same method applied to a client, anonymised: [Case: AI search visibility diagnosis](/vaka/danismanlik-gorunurluk). Answers to the target questions: [Answers](/cevaplar).")),
+             son_bolum(S), imza(S), "</main>"]
+    title, desc = V["baslik"], V["aciklama"]
+    sayfa_d = {"@type": "WebPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc, "inLanguage": "tr",
+               "isPartOf": {"@id": SITE + "/#site"}, "about": {"@id": SITE + "/#kurum"}, "publisher": {"@id": SITE + "/#kurum"},
+               "breadcrumb": {"@id": url + "#iz"}, "primaryImageOfPage": KURUM["gorsel"], "dateModified": "2000-01-01"}
+    doc = (bas_kismi(url, "tr", title, desc) + kafa(attr(title), attr(desc), CEVAP_CSS)
+           + ld(sayfa=sayfa_d, ekstra=[iz_ld(url, adimlar, "tr")])
+           + "</head><body>" + "".join(parca) + "\n" + kuyruk(S) + "</body></html>")
+    return doc, S, {"url": url, "title": title, "desc": desc}
+
+
+# --- KAPILAR ---------------------------------------------------------------------------------------------------------
+DURAK = {"ve", "ile", "icin", "veren", "hizmeti", "hizmet", "hizmetleri", "sirketler", "sirketleri",
+         "firmalar", "firmalari", "en", "iyi", "nedir", "nasil", "bir", "the", "of", "for"}   # geo/kontrol.py DURAK, birebir
+
+def kendi_sayfasi(sorgu, url, title):
+    """geo/kontrol.py sorgu_kapsama(): çekirdek = 3+ harfli, durak olmayan sözcüklerin ilk 5 harfi; kimlik = adresin son parçası
+    (tire → boşluk) + başlığın ilk '|' ya da ':' öncesi. Hepsi kimlikte geçmeli."""
+    cek = [w[:5] for w in re.findall(r"[a-z0-9]+", katla(sorgu)) if len(w) >= 3 and w not in DURAK]
+    kim = katla(url.rstrip("/").split("/")[-1].replace("-", " ") + " " + re.split(r"[|:]", title)[0])
+    eksik = [c for c in cek if c not in kim]
+    return cek, eksik
+
+def govde_metni(doc):
+    """Görünen metin (varsayılan dil): script, style ve JSON-LD düşer, etiket boşluğa iner."""
+    b = doc.split("</head>", 1)[-1]
+    b = re.sub(r"<script\b.*?</script>", " ", b, flags=re.S)
+    return html.unescape(re.sub(r"<[^>]+>", " ", b))
+
+def site_metni(hedef):
+    """Sitenin kendi cümleleri: SITE_KAYNAK dosyalarının görünen metni + TR/EN sözlükleri (etiketsiz, boşluk tekleşmiş)."""
+    parca = []
+    for rel in SITE_KAYNAK:
+        p = hedef/rel
+        if not p.is_file():
+            dur("site cümlesi kaynağı yok: %s" % rel)
+        t = p.read_text(encoding="utf-8")
+        parca.append(govde_metni(t) if rel.endswith(".html") else t)
+        for s in re.findall(r"var TR=(\{.*?\}), EN=(\{.*?\});", t, re.S):
+            for d in s:
+                try:
+                    parca += [html.unescape(re.sub(r"<[^>]+>", "", v)) for v in json.loads(d).values()]
+                except ValueError:
+                    dur("%s: TR/EN sözlüğü okunamadı" % rel)
+    return re.sub(r"\s+", " ", " \n ".join(parca))
+
+def site_kapisi(hedef, birebir):
+    corpus = site_metni(hedef)
+    yok = [b for b in dict.fromkeys(birebir) if re.sub(r"\s+", " ", b) not in corpus]
+    if yok:
+        dur("site cümlesi sitede birebir yok (%d): %s" % (len(yok), " | ".join(y[:70] for y in yok[:3])))
+    return len(set(birebir))
+
+SAYI = re.compile(r"(?<![\w/.,])\d+(?:[.,]\d+)?(?:/\d+)?(?![A-Za-z])")   # kaynak izi kimliği (01M02GSQ) sayı değil
+
+def izinli_sayilar(M, Y):
+    iz = set(CM.SAYI_KAYNAK)
+    for v in Y.values():
+        iz.update(SAYI.findall(str(v)))
+    o3 = M["o3"]
+    for o in (M["o1"], M["o2"]):
+        iz.update(SAYI.findall(json.dumps(o, ensure_ascii=False)))
+        iz.update(o["bas"][11:].split(":")); iz.update(o["son"][11:].split(":"))
+        iz.update(o["bas"][:10].split("-")); iz.update(o["son"][:10].split("-"))
+    iz.update(SAYI.findall(json.dumps({k: o3[k] for k in ("soru", "gun", "yil", "marka_disi_n", "md", "adres", "firma", "alinti", "dolar")}, ensure_ascii=False)))
+    for t in (o3["bas"], o3["son"], o3["p_bas"], o3["p_son"]):
+        iz.update(t.split(":"))
+    iz.update(str(r["no"]) for r in o3["satirlar"])
+    iz.update(str(i) for i in range(1, len(CM.SAYFALAR) + 1))   # soru numarası ("Soru 3") ve adım sırası (en çok 5)
+    iz.update(b for b in CM.BIREBIR for b in SAYI.findall(b))
+    iz.add(KASE["kurulus"])
+    iz.update(SAYI.findall(kunye()))                 # künye (kaşe: adres, MERSİS) OLGULAR.md'den, kur_ortak.kase()
+    return iz
+
+def sayi_kapisi(ad, metinler, izinli, sorgular):
+    kotu = []
+    for t in metinler:
+        t2 = t
+        for q in sorgular:                            # ölçülen sorunun kendi metni (ör. 'in 2026') veri, sayı iddiası değil
+            t2 = t2.replace(q, " ")
+        for x in SAYI.findall(t2):
+            parca = re.split(r"[/]", x)
+            if x not in izinli and not all(p in izinli for p in parca):
+                kotu.append(x)
+    if kotu:
+        dur("%s: kaynağı olmayan sayı: %s" % (ad, sorted(set(kotu))[:8]))
+
+def baslik_kapisi(ad, title, desc):
+    lt, ld_ = len(html.unescape(title)), len(html.unescape(desc))
+    if not (50 <= lt <= 60):
+        dur("%s: başlık %d karakter (50-60; TBhS34km): %r" % (ad, lt, title))
+    if not (150 <= ld_ <= 160):
+        dur("%s: açıklama %d karakter (150-160; TBhS34km): %r" % (ad, ld_, desc))
+
+def duzen_kapisi(ad, doc):
+    g = doc.split("</head>", 1)[-1]
+    sev = [int(x) for x in re.findall(r"<h([1-6])\b", re.sub(r"<script\b.*?</script>", "", g, flags=re.S))]
+    if sev.count(1) != 1 or sev[0] != 1:
+        dur("%s: tek h1 değil" % ad)
+    for a, b in zip(sev, sev[1:]):
+        if b > a + 1:
+            dur("%s: h%d'den h%d'ye atlanıyor" % (ad, a, b))
+
+def ld_bloklari(doc):
+    out = []
+    for g in re.findall(r'<script type="application/ld\+json">(.*?)</script>', doc, re.S):
+        try:
+            out.append(json.loads(g))
+        except ValueError as e:
+            dur("geçersiz JSON-LD: %s" % e)
+    return out
+
+def ld_kapisi(ad, doc, tipler, faq_beklenen=None):
+    gr = [n for b in ld_bloklari(doc) for n in (b.get("@graph") or [b])]
+    var = {n.get("@type") for n in gr}
+    eksik = [t for t in tipler if t not in var]
+    if eksik:
+        dur("%s: JSON-LD'de %s yok" % (ad, eksik))
+    if faq_beklenen is not None:
+        f = next(n for n in gr if n.get("@type") == "FAQPage")
+        if f["mainEntity"] != faq_beklenen:
+            dur("%s: FAQPage görünen soru-cevapla aynı değil" % ad)
+        gorunen = re.sub(r"\s+", "", govde_metni(doc))
+        for q in f["mainEntity"]:
+            for t in (q["name"], q["acceptedAnswer"]["text"]):
+                if re.sub(r"\s+", "", t) not in gorunen:
+                    dur("%s: JSON-LD soru-cevap metni sayfada görünmüyor: %r" % (ad, t[:60]))
+    return len(gr)
+
+def baglanti_kapisi(ad, doc, hedef, yeni, ek=()):
+    """Görünen HTML'deki ve öbür dilin sözlüğündeki (ek) her iç bağlantı depoda bir dosyaya ya da bu basımın sayfasına varmalı."""
+    govde = re.sub(r"<script\b.*?</script>", " ", doc.split("</head>", 1)[-1], flags=re.S)
+    for h in re.findall(r'href="(/[^"#?]*)', govde) + [re.split(r"[#?]", x)[0] for x in ek]:
+        y = h.strip("/")
+        if y == "":
+            continue
+        adaylar = [y + ".html", y + "/index.html", y]
+        if not any((hedef/a).is_file() for a in adaylar) and y not in yeni:
+            dur("%s: iç bağlantı ölü: %s" % (ad, h))
+
+def kisi_musteri_kapisi(ad, doc, maske):
+    gorunen = govde_metni(doc)
+    sozluk = " ".join(v for s in re.findall(r"var TR=(\{.*?\}), EN=(\{.*?\});", doc, re.S) for d in s for v in json.loads(d).values())
+    for isim in (KASE["kurucu"],):
+        if katla(isim) in katla(gorunen + " " + sozluk):
+            dur("%s: görünen metinde kişi adı" % ad)
+    for alan, x in maske:
+        if katla(x) in katla(doc) or katla(x) in katla(html.unescape(doc)):
+            dur("%s: müşteri adı maskesi (%s) sayfada" % (ad, alan))
+
+def dayanak_kapisi(ad, S):
+    D = json.loads(DAYANAK.read_text(encoding="utf-8"))["kimlikler"]
+    eksik = sorted(set(i for i in S.idler if i not in D))
+    if eksik:
+        dur("%s: kaynak izinin dayanağı cevap-dayanak.json'da yok: %s" % (ad, eksik))
+
+def dayanak_dogrula(masters=MASTERS, sessiz=False):
+    """Her alıntı ham ders dosyasında birebir (boşluk tekleşir, büyük/küçük eşlenir). Klasörün 00-DERS.md'si kimliği taşır."""
+    D = json.loads(DAYANAK.read_text(encoding="utf-8"))["kimlikler"]
+    if not masters.is_dir():
+        dur("ham ders kökü okunamadı: %s" % masters)
+    def kat(s): return re.sub(r"\s+", " ", s).strip().lower()
+    say, kotu = 0, []
+    for i, e in D.items():
+        d = masters/e["klasor"]
+        ders = d/"00-DERS.md"
+        if not ders.is_file() or e["tam_kimlik"] not in ders.read_text(encoding="utf-8", errors="replace"):
+            kotu.append("%s: klasör ya da 00-DERS.md kimliği yok" % i); continue
+        if "/_" in "/" + e["klasor"]:
+            kotu.append("%s: '_' ile başlayan kopya klasör" % i); continue
+        for a in e["alinti"]:
+            p = d/a["dosya"]
+            if not p.is_file():
+                kotu.append("%s: %s yok" % (i, a["dosya"])); continue
+            t = p.read_text(encoding="utf-8", errors="replace")
+            if a["dosya"].endswith(".jsonl"):
+                ok = any(kat(a["metin"]) in kat(json.loads(l).get("metin", "")) for l in t.splitlines() if l.strip())
+            else:
+                ok = kat(a["metin"]) in kat(t)
+            say += 1
+            if not ok:
+                kotu.append("%s: %r %s'de yok" % (i, a["metin"][:50], a["dosya"]))
+    if not sessiz:
+        print("kur_cevap dayanak: %d kimlik · %d alıntı · ham dosyada bulunmayan %d" % (len(D), say, len(kotu)))
+        for k in kotu[:10]:
+            print("  YOK", k)
+    if kotu:
+        dur("kaynak izi dayanağı ham derste yok: %s" % kotu[:3])
+    return len(D), say
+
+def ortak_kapilar(ad, doc):
+    css_kapisi(doc, ad); hareket_kapisi(doc, ad); cip_kapisi(doc, ad); kunye_kapisi(doc, ad); terim_kapisi(doc, ad)
+    for yer, t in (("sayfa", doc),):
+        if "\u2014" in t or "&mdash;" in t or "&#8212;" in t:
+            dur("%s: em dash" % ad)
+
+
+# --- SİTE HARİTASI + llms.txt --------------------------------------------------------------------------------------
+def sitemap_yaz(xml, girdiler):
+    """girdiler: [(loc, lastmod, changefreq, priority)] · var olanın yalnız lastmod'u güncellenir; yoksa danışmanlık vakasının
+    ardına eklenir (başka satıra dokunulmaz)."""
+    for loc, lm, cf, pr in girdiler:
+        blok = re.search(r"  <url>\n    <loc>%s</loc>\n    <lastmod>([^<]*)</lastmod>" % re.escape(loc), xml)
+        if blok:
+            xml = xml.replace(blok.group(0), blok.group(0).replace("<lastmod>%s</lastmod>" % blok.group(1), "<lastmod>%s</lastmod>" % lm))
+    yeni = [g for g in girdiler if "<loc>%s</loc>" % g[0] not in xml]
+    if yeni:
+        capa = re.search(r"  <url>\n    <loc>https://recla\.app/vaka/danismanlik-gorunurluk</loc>.*?</url>\n", xml, re.S)
+        if not capa:
+            dur("sitemap: danışmanlık vakası bloğu (çapa) yok")
+        ek = "".join("  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n    <changefreq>%s</changefreq>\n    <priority>%s</priority>\n  </url>\n"
+                     % g for g in yeni)
+        xml = xml[:capa.end()] + ek + xml[capa.end():]
+    for loc, lm, cf, pr in girdiler:
+        if xml.count("<loc>%s</loc>" % loc) != 1:
+            dur("sitemap: %s bir kez değil" % loc)
+    return xml
+
+def llms_yaz(t, cevaplar_satir, vaka_satir):
+    bas = "## Cevaplar\n\n"
+    bolum = bas + "\n".join(cevaplar_satir) + "\n\n"
+    if bas in t:
+        t = re.sub(r"## Cevaplar\n\n.*?\n\n(?=## )", lambda m: bolum, t, count=1, flags=re.S)
+    else:
+        if "## Kanıt\n" not in t:
+            dur("llms.txt: '## Kanıt' bölümü yok")
+        t = t.replace("## Kanıt\n", bolum + "## Kanıt\n", 1)
+    if "https://recla.app/vaka/recla-geo)" in t:
+        t = re.sub(r"- \[[^\]]*\]\(https://recla\.app/vaka/recla-geo\):[^\n]*\n", vaka_satir + "\n", t, count=1)
+    else:
+        capa = re.search(r"- \[[^\]]*\]\(https://recla\.app/vaka/danismanlik-gorunurluk\)", t)
+        if not capa:
+            dur("llms.txt: danışmanlık vakası satırı (çapa) yok")
+        t = t[:capa.start()] + vaka_satir + "\n" + t[capa.start():]
+    return t
+
+
+# --- ÜRET VE BAS ---------------------------------------------------------------------------------------------------
+def uret(hedef=None, sessiz=False):
+    hedef = pathlib.Path(hedef or HEDEF)
+    cevap_css_kapisi()
+    M = olcumler()
+    Y = yer_tutucular(M)
+    _, g = girdi_bul(VAKA_KAYIT_DESENI, _OLCUM_KOK/"Robotlar")
+    maske = maske_dizgeleri(g)
+    n_site = site_kapisi(hedef, CM.BIREBIR)
+    izinli = izinli_sayilar(M, Y)
+    sorgular = [s["sorgu"] for s in CM.SAYFALAR] + [r["sorgu"] for r in M["o3"]["satirlar"]]
+    yeni = {"cevaplar", "vaka/recla-geo"} | {"cevap/" + s["slug"] for s in CM.SAYFALAR}
+    plan = []
+    for s in CM.SAYFALAR:
+        doc, S, bilgi = cevap_sayfasi(s, Y)
+        ad = sayfa_rel(s)
+        cek, eksik = kendi_sayfasi(s["sorgu"], bilgi["url"], bilgi["title"])
+        if eksik:
+            dur("%s: hedef soru kendi sayfasıyla eşleşmiyor (geo/kontrol.py kuralı); eksik çekirdek %s" % (ad, eksik))
+        plan.append((ad, doc, S, bilgi, ["Organization", "WebSite", "WebPage", "FAQPage", "BreadcrumbList"], bilgi["faq"], "monthly", "0.6"))
+    doc, S, bilgi = dizin_sayfasi(Y)
+    plan.append(("cevaplar.html", doc, S, bilgi, ["Organization", "WebSite", "CollectionPage", "ItemList", "BreadcrumbList"], None, "weekly", "0.7"))
+    doc, S, bilgi = vaka_sayfasi(Y, M)
+    plan.append(("vaka/recla-geo/index.html", doc, S, bilgi, ["Organization", "WebSite", "WebPage", "BreadcrumbList"], None, "weekly", "0.7"))
+    son, harita = [], []
+    for ad, doc, S, bilgi, tipler, faq, cf, pr in plan:
+        doc, _ = sayfa_ayikla(doc, ad)
+        baslik_kapisi(ad, bilgi["title"], bilgi["desc"])
+        duzen_kapisi(ad, doc)
+        ld_kapisi(ad, doc, tipler, faq)
+        baglanti_kapisi(ad, doc, hedef, yeni, [h for _, h in S.hrefler])
+        kisi_musteri_kapisi(ad, doc, maske)
+        dayanak_kapisi(ad, S)
+        sayi_kapisi(ad, [govde_metni(re.sub(r'<code class="k">[^<]*</code>', " ", doc))]
+                    + [re.sub(r"<[^>]+>", " ", v) for v in list(S.tr.values()) + list(S.en.values())],
+                    izinli, sorgular)
+        ortak_kapilar(ad, doc)
+        gun = O.sayfa_tarihi(ad, doc)
+        doc, n = O.tarih_yaz(doc, gun)
+        if n != 1:
+            dur("%s: tarih beyanı %d (1 olmalı: JSON-LD dateModified)" % (ad, n))
+        son.append((ad, doc, S))
+        harita.append((bilgi["url"], gun.isoformat(), cf, pr))
+    # site haritası + llms.txt (yalnız bu sayfaların satırları)
+    sm = hedef/"sitemap.xml"; lt = hedef/"llms.txt"
+    xml = sitemap_yaz(sm.read_text(encoding="utf-8"), harita)
+    satir = ["- [%s](%s): %s" % (CM.DIZIN["baslik"].replace(" · Recla", ""), SITE + "/cevaplar", CM.DIZIN["aciklama"])]
+    for s in CM.SAYFALAR:
+        satir.append("- [%s](%s): %s" % (s["soru"][0] if s["dil"] == "tr" else s["soru"][1], sayfa_url(s), s["aciklama"]))
+    vaka_satir = "- [%s](%s): %s" % (CM.VAKA["baslik"].replace(" · Recla", ""), SITE + "/vaka/recla-geo", CM.VAKA["aciklama"])
+    llms = llms_yaz(lt.read_text(encoding="utf-8"), satir, vaka_satir)
+    if "\u2014" in llms or "\u2014" in xml:
+        dur("site haritası ya da llms.txt em dash taşıyor")
+    # hepsi kapılardan geçti: yazım en sonda
+    for ad, doc, S in son:
+        p = hedef/ad
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(doc, encoding="utf-8")
+    sm.write_text(xml, encoding="utf-8")
+    lt.write_text(llms, encoding="utf-8")
+    if not sessiz:
+        for ad, doc, S in son:
+            print("%-118s %6d bayt · çip %3d · i18n %3d · varsayılan %s" % (ad, len(doc.encode("utf-8")), doc.count('<code class="k">'),
+                                                                         doc.count("data-i18n="), S.dil))
+        print("kapılar: site cümlesi %d birebir · sayı kaynağı · başlık/açıklama · tek h1 · kendi sayfası 12/12 · FAQPage = görünen · "
+              "bağlantı · kişi/müşteri adı 0 · kaynak izi dayanağı · css · hareket · çip · künye · terim/ipucu · em dash 0" % n_site)
+        print("site haritası: %d adres · llms.txt: '## Cevaplar' %d satır + vaka satırı" % (len(harita), len(satir)))
+    return son
+
+
+# --- SINAMA --------------------------------------------------------------------------------------------------------
+def sina():
+    """Kırmızı: her biri DURMALI ve yazılan dosya 0 olmalı. Yeşil: gerçek metin geçmeli, ikinci koşu bayt bayt aynı olmalı."""
+    kok = pathlib.Path(tempfile.mkdtemp(prefix="kur_cevap_sina_", dir=os.environ.get("RECLA_SINA_KOK") or None))
+    kaynak = [*SITE_KAYNAK, "sitemap.xml", "vaka/danismanlik-gorunurluk/index.html", "kvkk.html", "iletisim.html",
+              "robots/organizasyon/log/index.html", "robots/site/log/index.html", "robots/kurulum/log/index.html"]
+    def hazirla():
+        d = pathlib.Path(tempfile.mkdtemp(dir=kok))
+        for rel in kaynak:
+            (d/rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(DEPO/rel, d/rel)
+        return d
+    def yazilan(d):
+        return [p for p in d.rglob("*.html") if p.relative_to(d).as_posix() not in kaynak]
+    asil = copy.deepcopy((CM.SAYFALAR, CM.DIZIN, CM.VAKA, list(CM.BIREBIR), dict(CM.SAYI_KAYNAK)))
+    def geri():
+        CM.SAYFALAR[:], CM.BIREBIR[:] = copy.deepcopy(asil[0]), list(asil[3])
+        CM.DIZIN.clear(); CM.DIZIN.update(copy.deepcopy(asil[1])); CM.VAKA.clear(); CM.VAKA.update(copy.deepcopy(asil[2]))
+        CM.SAYI_KAYNAK.clear(); CM.SAYI_KAYNAK.update(asil[4])
+    def s(no): return next(x for x in CM.SAYFALAR if x["no"] == no)
+    _, g_ = girdi_bul(VAKA_KAYIT_DESENI, _OLCUM_KOK/"Robotlar")
+    musteri = maske_dizgeleri(g_)[0][1]             # adı betikte yazılmaz, vaka girdisinden okunur
+    kirmizi = [
+        ("müşteri adı (vaka maskesi)", lambda: CM.VAKA["durustluk"].update(tr=CM.VAKA["durustluk"]["tr"] + " " + musteri)),
+        ("em dash (kısa cevap)", lambda: s(5)["kisa"].update(tr=s(5)["kisa"]["tr"] + " \u2014 ek")),
+        ("sözlükte olmayan çip", lambda: s(5)["kisa"]["iz"].append("Zq7Xw2Pm")),
+        ("dayanağı olmayan çip (sözlükte var)", lambda: s(5)["kisa"]["iz"].append("jmTJB6AG")),
+        ("site cümlesi birebir değil (fiyat)", lambda: CM.BIREBIR.append("Teşhis sıfır. İlk proje on dolar.")),
+        ("kaynağı olmayan sayı", lambda: s(2)["kisa"].update(tr=s(2)["kisa"]["tr"] + " Görünürlük %73 artar.")),
+        ("başlık 60'tan uzun", lambda: s(1).update(baslik=s(1)["baslik"] + " ve daha fazlası")),
+        ("açıklama 150'den kısa", lambda: s(1).update(aciklama="Kısa açıklama.")),
+        ("hedef soru kendi sayfasıyla eşleşmiyor", lambda: s(7).update(slug="llm-nedir")),
+        ("ölü iç bağlantı", lambda: s(1)["sss"][0].update(tr=s(1)["sss"][0]["tr"] + " [bak](/olmayan-sayfa)")),
+        ("görünen metinde kurucu adı", lambda: s(11)["sss"][0].update(en=s(11)["sss"][0]["en"] + " Founder: " + KASE["kurucu"] + ".")),
+        ("eski tabir (ders)", lambda: s(4)["kisa"].update(tr=s(4)["kisa"]["tr"] + " Bu bir ders notudur.")),
+        ("EN sözlüğünde eski tabir (lesson)", lambda: s(1)["kisa"].update(en=s(1)["kisa"]["en"] + " A lesson says so.")),
+        ("öbür dilin sözlüğünde kurucu adı", lambda: s(5)["kisa"].update(en=s(5)["kisa"]["en"] + " Founder: " + KASE["kurucu"] + ".")),
+        ("öbür dilin sözlüğünde ölü bağlantı", lambda: s(5)["kisa"].update(en=s(5)["kisa"]["en"] + " [see](/yok-boyle-sayfa).")),
+        ("vaka: bilinmeyen yer tutucu", lambda: CM.VAKA["giris"].update(tr=CM.VAKA["giris"]["tr"] + " {uydurma}")),
+        ("dizin: tanımsız eksen", lambda: CM.DIZIN.update(eksen_sira=["musteri", "otomasyon", "gorunurluk", "yok"])),
+    ]
+    kalan = 0
+    print("kur_cevap sınama · geçici dizin: %s" % kok)
+    for etiket, boz in kirmizi:
+        geri(); boz(); d = hazirla()
+        try:
+            uret(d, sessiz=True)
+            durdu, mesaj = False, "durmadı"
+        except (SystemExit, KeyError, StopIteration) as e:
+            durdu, mesaj = True, "%s: %s" % (type(e).__name__, str(getattr(e, "code", e) or e))
+        w = yazilan(d)
+        ok = durdu and not w and (d/"sitemap.xml").read_bytes() == (DEPO/"sitemap.xml").read_bytes() \
+             and (d/"llms.txt").read_bytes() == (DEPO/"llms.txt").read_bytes()
+        kalan += not ok
+        print("  KIRMIZI %-40s %s · yazılan %d · %s" % (etiket, "DURDU" if durdu else "DURMADI", len(w), mesaj.replace("kur_cevap: ", "")[:120]))
+    # ölçüm dosyası yoksa: ölçüm kökü boş bir dizine çevrilir
+    geri()
+    global KAYIT
+    eski = KAYIT; KAYIT = kok/"yok"; d = hazirla()
+    try:
+        uret(d, sessiz=True); durdu = False
+    except SystemExit:
+        durdu = True
+    KAYIT = eski
+    ok = durdu and not yazilan(d); kalan += not ok
+    print("  KIRMIZI %-40s %s · yazılan %d" % ("ölçüm dosyası yok", "DURDU" if durdu else "DURMADI", len(yazilan(d))))
+    # YEŞİL: gerçek metin; ikinci koşu bayt bayt aynı
+    geri(); d = hazirla()
+    try:
+        uret(d, sessiz=True)
+        ilk = {p.relative_to(d).as_posix(): p.read_bytes() for p in d.rglob("*") if p.is_file()}
+        uret(d, sessiz=True)
+        iki = {p.relative_to(d).as_posix(): p.read_bytes() for p in d.rglob("*") if p.is_file()}
+        n = len(yazilan(d))
+        ok1 = n == len(CM.SAYFALAR) + 2 and ilk == iki
+        m1 = "yazılan %d sayfa · ikinci koşu %s" % (n, "bayt bayt aynı" if ilk == iki else "FARKLI")
+    except SystemExit as e:
+        ok1, m1 = False, str(e)[:160]
+    kalan += not ok1
+    print("  YEŞİL   %-40s %s · %s" % ("gerçek metin", "GEÇTİ" if ok1 else "KALDI", m1))
+    geri()
+    print("kur_cevap sınama: kırmızı %d · yeşil 1 · kalan %d" % (len(kirmizi) + 1, kalan))
+    if kalan:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    if "--sina" in sys.argv:
+        sina()
+    elif "--dayanak" in sys.argv:
+        dayanak_dogrula()
+    else:
+        dayanak_dogrula(sessiz=True)
+        uret()

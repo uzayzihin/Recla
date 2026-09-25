@@ -11,6 +11,7 @@ python3 tools/kur/kur_r.py robots.html        # robots.html
 python3 tools/kur/kur_cerceve.py              # statik sayfaların ortak çerçevesi + AA renkleri
 python3 tools/kur/kur_log.py                  # robots/<ad>/log/index.html × 5 (yapım günlüğü)
 python3 tools/kur/kur_vaka.py                 # vaka/<slug>/index.html (anonim; adlı sürüm yalnız izin dosyasıyla)
+python3 tools/kur/kur_cevap.py                # cevap/<slug>.html × 12 + cevaplar.html + vaka/recla-geo (GEO cevap sayfaları; --sina · --dayanak)
 python3 tools/kur/kimlik_ekle.py <kimlik>...  # baloncuk sözlüğüne eksik kaynak izini KARTTAN ekler (--yenile: adı karttan tazeler; "Lesson" düşer)
 ```
 
@@ -115,6 +116,7 @@ yok, canlı JSON-LD'deki değer olarak `KURUM`'da durur.
 | `kimlik_ekle.py` | eksik ders kimliğini karttan sözlüğe ekler |
 | `kur_cerceve.py` | statik sayfaların ortak başlık/altbilgi, AA renkleri, em dash temizliği, kaşe künyesi (`kunye_hizala()`: şirket bloğu, veri sorumlusu, JSON-LD kurum düğümü) |
 | `kimlikler3.js` | kaynak izi → kaydın adı ve kaynağın kendi cümlesi (baloncuk; ipucu satırı `bir daha dokun: kaynak izi` · `tap again: Source Trail`); sonradan basılan çipleri de bağlar |
+| `kur_cevap.py` · `cevap_metin.py` · `cevap-dayanak.json` | GEO cevap sayfaları (25 Eyl, Cevap robotu): 12 hedef soru (varsayılan dil sorunun dili, öbürü TR/EN düğmesinde) · `/cevaplar` dizini · `/vaka/recla-geo` (sayılar ölçüm dosyalarından) · site haritası ve llms.txt'de YALNIZ kendi satırları. Kapılar: site cümlesi birebir · sayının kaynağı · başlık/açıklama · hedef sorunun kendi sayfası · FAQPage = görünen · kaynak izi ham derste (`--dayanak`) · ölü bağlantı · kişi/müşteri adı. Sınama `--sina` (kırmızı 18 · yeşil 1) · `test/cevap-sayfalari.test.mjs` |
 | `ortak.css` · `canli2.js` | ortak tasarım katmanı · canlı teşhis alanı |
 | `kur_t.py` | eski teşhis sayfası (tarihsel; basımda kullanılmaz) |
 | `_eski/` | koşturulmayan üreticiler, silinmedi. `kur_n8n.py` (24 Eyl): `n8n-workflows/teshis-formu.json`'un bayat üreticisi; koşarsa webhook Header Auth'u olmayan eski akışı yazar. Sebep ve ölçüm `_eski/README.md`. Kapı `test/kur-teshis-uretici.test.mjs`: `tools/kur` altında (`_eski` dahil) o dosyayı yazan her üretici depo dışı kopyada koşar, yazdığı akışta webhook Header Auth yoksa kırmızı |
