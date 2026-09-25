@@ -27,7 +27,10 @@ KAPILAR (biri düşerse HİÇBİR dosya yazılmaz; yarım basım yok):
   hedef sorunun kendi sayfası (geo/kontrol.py kuralı: adresin son parçası + başlığın ilk '|'/':' öncesi) · soru-cevap JSON-LD =
   görünen soru-cevap · kaynak izi dayanağı (çip ⊆ cevap-dayanak.json; ham alıntı --dayanak ile) · iç bağlantı ölü değil ·
   em dash 0 · kişi adı (kurucu) görünen metinde 0 · müşteri adı (vaka maskesi) sayfada 0 · kur_ortak kapıları (css · hareket ·
-  çip · künye · terim + ipucu) · ölü CSS ayıklanır.
+  çip · künye · terim + ipucu) · ölü CSS ayıklanır · ad karışıklığı tablosu ham cevaplarda birebir (alıntı + ad; karıştıran motor
+  sayısı elle değil satırlardan) · recla.app'i bulan motorlar ChatGPT + Google yapay zekâ modu · ordu satırı koşu kayıtlarıyla
+  (Ölçüm robotu yalnız 25 Eyl ölçümü).
+JSON-LD: sayfanın konusu (about) Teknik robotunun Brand düğümü (kur_ortak.MARKA_ID, PR #74) birleşmişse #marka, yoksa #kurum.
 
 python3 tools/kur/kur_cevap.py              # basar (hedef: RECLA_HEDEF ya da depo kökü)
 python3 tools/kur/kur_cevap.py --dayanak    # kaynak izi alıntılarını ham ders dosyalarında arar (yan etkisiz)
@@ -233,7 +236,7 @@ def _o4():
     b = re.search(r"^# Ölçüm robotu .*? · (\d+) sorgu · .*? · (\d+) Eyl (\d{4}) (\d\d:\d\d)–(\d\d:\d\d) \(\+03\)", md, re.M)
     T = _tablolar(md)
     sorgu = next((t for t in T if t[0][:5] == ["#", "Sorgu", "Gemini web", "Google AI Mode", "Google AI Overview"]), None)
-    taban = next((t for t in T if t[0][0] == "Motor" and "Recla'yı gerçekten tanıyan cevap" in t[0]), None)
+    taban = next((t for t in T if t[0][0] == "Motor" and "Tarih" in t[0] and "recla.app kaynakta" in t[0]), None)
     if not (b and sorgu and taban):
         dur("o4 ozet.md: başlık, 12 sorgu tablosu ya da motorlar arası taban tablosu beklenen biçimde değil")
     satirlar = [{"no": int(r[0]), "sorgu": r[1], "gemini": _hucre4(r[2], "gemini", r[0]), "aimode": _hucre4(r[3], "aimode", r[0]),
@@ -246,10 +249,9 @@ def _o4():
         h = dict(zip(tb, r))
         if "25 Eyl" not in h["Tarih"]:
             dur("o4 ozet: %s satırı 25 Eyl ölçümü değil" % onek)
-        sat[anahtar] = {"taniyan": _pay(h["Recla'yı gerçekten tanıyan cevap"], "o4 " + anahtar),
-                        "kaynakta": _pay(h["recla.app kaynakta"], "o4 " + anahtar),
-                        "firma": _pay(h["Firma sayan"], "o4 " + anahtar),
-                        "adres": re.search(r"\d+", h["Tekil adres (sorgular arası)"]).group(0)}
+        # Yalnız BASILAN alan okunur. 25 Eyl çürütmesi: bu tablonun "tekil adres" (Gemini 73 → 71, AI Overview 108 → 101) ve
+        # "gerçekten tanıyan" sütunları düzeltilecek; basılmayan sütuna bağlı ayrıştırıcı o düzeltmede boşuna dururdu.
+        sat[anahtar] = {"kaynakta": _pay(h["recla.app kaynakta"], "o4 " + anahtar)}
     disi = [s for s in satirlar if "recla" not in katla(s["sorgu"])]
     md_say = {m: "%d/%d" % (sum(1 for s in disi if s[m][0] == "evet"), len(disi)) for m in ("gemini", "aimode", "aio")}
     cumle = re.search(r"\*\*Marka dışı (\d+) sorguda \(S1–S10, S12\) Recla: Claude (\d+/\d+) · Gemini (\d+/\d+) · "
@@ -275,6 +277,101 @@ def _otorite():
     gonderilen = sum(1 for v in durum.values() if isinstance(v, dict) and (v.get("kanit") or v.get("durum") == "gönderildi"))
     return {"hedef": h.group(1), "taslak": str(taslak), "gonderilen": str(gonderilen)}
 
+# AD KARIŞIKLIĞI (vaka "Marka sorusunda ad karışıklığı" tablosu · 25 Eyl, koordinatör: "hangi motor hangi adla karıştırdı.
+# Başka markaları kötüleyen ya da karşılaştıran bir iddia kurma; yalnız ölçülen olguyu yaz."). Her satır motorun marka sorusu
+# cevabından BİREBİR alıntı ve cevapta geçen, Recla yerine öne sürülen adları taşır; ham cevapta yoksa sayfa BASILMAZ.
+# 25 Eyl çürütmesi: ölçüm özeti "ad karışıklığı dört motorda" diyordu; ham cevaplar beşi gösteriyor (Claude iki gün de benzer
+# ad önerdi). Motor sayısı elle yazılmaz, bu satırlardan sayılır ({karisan_n_tr}).
+# (ölçüm, motor, dil, alıntı: ham cevaptan birebir ('*' düşer, boşluk tekleşir), adlar: cevapta geçen, not (tr, en) | None)
+KARISIKLIK = [
+    ("o3", "claude", "tr", "isim benzerliği nedeniyle karıştırılması çok muhtemel iki ürün var", ("Reclaim.ai", "Reco (reco.ai)"), None),
+    ("o3", "chatgpt", "en", "If you mean Recla.app (the Turkish AI sales agent)", (),
+     ("yok: recla.app'i buldu", "none: it found recla.app")),
+    ("o3", "perplexity", "en", "If you mean Rekla.AI", ("Rekla.AI",), None),
+    ("o4", "claude", "tr", "Muhtemelen şu benzer isimlerden birini kastediyorsunuz", ("Rekla.ai", "Reclaim.ai", "Clients.ai"), None),
+    ("o4", "gemini", "en", "Assuming you may mean Reclaim.ai", ("Reclaim.ai",), None),
+    ("o4", "aimode", "en", "or if there is a mix-up with time-management/calendar automation tools like Reclaim.ai", ("Reclaim.ai",),
+     ("recla.app'i de andı", "it also named recla.app")),
+    ("o4", "aio", "en", "likely a typo or confusion with Reclaim.ai for calendar/time management, or outbound lead platforms like "
+     "Relevance AI / Rekla.ai for ads", ("Reclaim.ai", "Relevance AI", "Rekla.ai"), None),
+]
+KARISIKLIK_O4 = {"claude": "claude", "gemini-web": "gemini", "google-aimode": "aimode", "google-aio": "aio"}
+
+def _duz(s):
+    return re.sub(r"\s+", " ", s.replace("*", "")).strip()
+
+def _s11_cevaplari(o3):
+    """Marka sorusunun ham cevapları: (ölçüm, motor) → kayıt. Claude, ChatGPT ve 25 Eyl motorları birleşik olcum.json'dan;
+    Perplexity (24 Eyl, ayrı ajan) perplexity-ham/q<no>.txt'nin '=== CEVAP ===' bölümünden."""
+    marka = [r["no"] for r in o3["satirlar"] if "recla" in katla(r["sorgu"])]
+    if len(marka) != 1:
+        dur("marka sorusu tek değil: %r" % marka)
+    no, c = marka[0], {}
+    for o, eslem in (("o3", {"claude": "claude", "chatgpt": "chatgpt"}), ("o4", KARISIKLIK_O4)):
+        try:
+            j = json.loads(_oku(KAYIT/OLCUM_DIZIN[o]/"olcum.json"))
+        except ValueError:
+            dur("%s olcum.json okunamadı" % OLCUM_DIZIN[o])
+        for x in j.get("sonuclar", []):
+            if x.get("no") == no and x.get("motor") in eslem:
+                k = (o, eslem[x["motor"]])
+                if k in c:
+                    dur("%s olcum.json: %s marka sorusu iki kez" % (OLCUM_DIZIN[o], x["motor"]))
+                c[k] = x
+    px = _oku(KAYIT/OLCUM_DIZIN["o3"]/"perplexity-ham"/("q%d.txt" % no))
+    p = re.search(r"^=== CEVAP ===\n(.*?)^=== KAYNAKLAR", px, re.M | re.S)
+    if not p:
+        dur("perplexity-ham/q%d.txt: '=== CEVAP ===' bölümü yok" % no)
+    c[("o3", "perplexity")] = {"cevap": p.group(1)}
+    return c
+
+def karisiklik(o3):
+    """KARISIKLIK satırlarını ham cevapla doğrular; adı karıştıran motor sayısını döndürür. Metnin iki iddiası da burada sınanır:
+    'karıştırmayan tek motor ChatGPT' ve 'Claude arama sonuçlarında reclaim.ai ve recla.org gibi adlar' (LLM sayfası SSS)."""
+    c = _s11_cevaplari(o3)
+    anahtar = [(r[0], r[1]) for r in KARISIKLIK]
+    if sorted(anahtar) != sorted(c) or len(set(anahtar)) != len(anahtar):
+        dur("ad karışıklığı: satırlar ölçülen motorlarla aynı değil: %r ↔ %r" % (sorted(anahtar), sorted(c)))
+    for o, m, _dil, alinti, adlar, _not in KARISIKLIK:
+        metin = _duz(c[(o, m)].get("cevap") or "")
+        if _duz(alinti) not in metin:
+            dur("ad karışıklığı: %s %s alıntısı ham cevapta birebir yok: %r" % (o, m, alinti[:60]))
+        eksik = [a for a in adlar if katla(a) not in katla(metin)]
+        if eksik:
+            dur("ad karışıklığı: %s %s cevabında %s yok" % (o, m, eksik))
+        if not adlar and re.search(r"reclaim|rekla|reclaw", katla(metin)):
+            dur("ad karışıklığı: %s %s cevabında başka ad var, satır 'karıştırmadı' diyor" % (o, m))
+    karisan = {m for _o, m, _d, _a, adlar, _n in KARISIKLIK if adlar}
+    if {m for _o, m, _d, _a, _ad, _n in KARISIKLIK} - karisan != {"chatgpt"}:
+        dur("ad karışıklığı: metin 'karıştırmayan tek motor ChatGPT' diyor; ölçülen: %r"
+            % sorted({m for _o, m, _d, _a, _ad, _n in KARISIKLIK} - karisan))
+    alan = set(c[("o3", "claude")].get("kaynak_alanlar") or [])
+    if not {"reclaim.ai", "recla.org"} <= alan:
+        dur("ad karışıklığı: 24 Eyl Claude arama sonuçlarında reclaim.ai ve recla.org yok (LLM sayfası SSS cümlesi)")
+    return len(karisan)
+
+def bulan_kapisi(o3, o4):
+    """Metin 'recla.app'i bulan iki motordan ChatGPT … Google'ın yapay zekâ modu …' der: marka sorusunda recla.app'i kaynak
+    gösteren motorlar tam olarak bu ikisi olmalı (24 Eyl ChatGPT, 25 Eyl Google yapay zekâ modu)."""
+    r3 = next(r for r in o3["satirlar"] if "recla" in katla(r["sorgu"]))
+    r4 = next(r for r in o4["satirlar"] if r["no"] == r3["no"])
+    bulan = {m for m in ("claude", "chatgpt", "perplexity") if r3[m][0] == "evet"} | \
+            {m for m in ("gemini", "aimode", "aio") if "kaynakta recla.app" in r4[m][1]}
+    if bulan != {"chatgpt", "aimode"}:
+        dur("vaka metni 'recla.app'i bulan iki motor: ChatGPT ve Google yapay zekâ modu' diyor; ölçülen: %r" % sorted(bulan))
+
+def ordu_kapisi():
+    """Vaka ordu satırı: 25 Eyl ölçümünü Ölçüm robotu yaptı; önceki ölçümler ordu kurulmadan GEO Robotu'nun yeteneğiyle
+    (skills/geo). Kaynak her ölçümün koşu kaydının başı; biri tutmazsa cümle yanlışlaşır → DUR."""
+    for k, d in OLCUM_DIZIN.items():
+        bas = "\n".join(_oku(KAYIT/d/"kosu.txt").split("\n")[:5])
+        olcum_robotu = "Ölçüm robotu" in bas.split("\n", 1)[0]
+        if olcum_robotu != (k == "o4") or (k != "o4" and "skills/geo/" not in bas):
+            dur("ordu satırı: %s koşu kaydının başı cümleyle tutmuyor (Ölçüm robotu yalnız 25 Eyl)" % d)
+    for rel in ("claude/olcum.json", "google-aimode-ham", "google-aio-ham"):
+        if not (KAYIT/OLCUM_DIZIN["o4"]/rel).exists():
+            dur("ordu satırı: 25 Eyl ölçümünde %s yok" % rel)
+
 def olcumler():
     o1, o2, o3, o4, ot = _olcum_md("o1"), _olcum_md("o2"), _o3(), _o4(), _otorite()
     if [s["sorgu"] for s in o4["satirlar"]] != [s["sorgu"] for s in o3["satirlar"]]:
@@ -285,7 +382,10 @@ def olcumler():
         r = next((x for x in o3["satirlar"] if x["no"] == s["no"]), None)
         if not r or r["sorgu"] != s["sorgu"] or r["dil"] != s["dil"]:
             dur("hedef soru %d ölçülen sorguyla birebir değil: %r ↔ %r" % (s["no"], s["sorgu"], r and r["sorgu"]))
-    return {"o1": o1, "o2": o2, "o3": o3, "o4": o4, "otorite": ot}
+    karisan = karisiklik(o3)
+    bulan_kapisi(o3, o4)
+    ordu_kapisi()
+    return {"o1": o1, "o2": o2, "o3": o3, "o4": o4, "otorite": ot, "karisan_n": karisan}
 
 def yer_tutucular(M):
     o3 = M["o3"]
@@ -295,7 +395,8 @@ def yer_tutucular(M):
          "otorite_hedef": M["otorite"]["hedef"], "otorite_taslak": M["otorite"]["taslak"],
          "otorite_gonderilen": M["otorite"]["gonderilen"],
          "olcum_n_tr": O.sayi_yazi(len(OLCUM_DIZIN)), "olcum_n_en": O.sayi_yazi(len(OLCUM_DIZIN), True), "olcum_n_tr_b": O.sayi_yazi(len(OLCUM_DIZIN)).capitalize(),
-         "o4_marka_disi_n": str(M["o4"]["marka_disi_n"])}
+         "o4_marka_disi_n": str(M["o4"]["marka_disi_n"]),
+         "karisan_n_tr": O.sayi_yazi(M["karisan_n"]), "karisan_n_en": O.sayi_yazi(M["karisan_n"], True)}
     for m in ("claude", "gemini", "aimode", "aio"):
         d["o4_md_" + m] = M["o4"]["md"][m]
     for m in ("claude", "chatgpt", "perplexity"):
@@ -453,6 +554,15 @@ def iz_ld(url, adimlar, dil):
         {"@type": "ListItem", "position": i + 1, "name": (tr if dil == "tr" else en), "item": (SITE + h if h else url)}
         for i, (h, tr, en) in enumerate(adimlar)]}
 
+def varlik_ref():
+    """Sayfanın konusu Recla. Teknik robotunun (PR #74) kur_ortak'ta Brand düğümü (#marka, Organization'ın içinde) varsa onun
+    kimliği, yoksa kurum düğümü (#kurum). Kimlik kur_ortak'tan okunur; iki değişiklik aynı kimliği kullanır (koordinatör 25 Eyl:
+    "Teknik robotunun PR #74'teki Brand/Organization düğümüyle aynı kimlikler kullanılsın"). Yayımcı her durumda #kurum."""
+    return {"@id": getattr(O, "MARKA_ID", SITE + "/#kurum")}
+
+def yazan(S):
+    return '<p class="yazan">%s%s</p>' % (S.s(*CM.YAZAN), S.iz(["a0GjG6td"]))
+
 def sayfa_url(s):
     return SITE + "/cevap/" + s["slug"]
 
@@ -474,8 +584,7 @@ def cevap_sayfasi(s, Y):
              '<p class="eksen"%s>%s · %s</p>' % (giris(1), S.s(eks[0], eks[1]), S.s(asm[0], asm[1])),
              "<h1%s>%s</h1>" % (giris(2), S.s(*s["soru"])),
              '<p class="kisa"%s>%s%s</p>' % (giris(3), S.s(s["kisa"]["tr"], s["kisa"]["en"]), S.iz(s["kisa"]["iz"])),
-             '<p class="yazan">%s%s</p>' % (S.s(*CM.YAZAN), S.iz(["a0GjG6td"])),
-             lejant(S), "</section>"]
+             yazan(S), lejant(S), "</section>"]
     for b in s["govde"]:
         parca.append('<section class="bolum"><h2>%s</h2>%s</section>' % (S.s(*b["h"]), "".join(blok_html(S, x) for x in b["bloklar"])))
     sss_ld = [{"@type": "Question", "name": S.v(*s["soru"]),
@@ -500,7 +609,7 @@ def cevap_sayfasi(s, Y):
     faq = {"@type": "FAQPage", "@id": url + "#sss", "inLanguage": s["dil"], "mainEntity": sss_ld}
     sayfa_d = {"@type": "WebPage", "@id": url + "#sayfa", "url": url, "name": title, "headline": kisa_soru,
                "description": desc, "inLanguage": s["dil"], "isPartOf": {"@id": SITE + "/#site"},
-               "about": {"@id": SITE + "/#kurum"}, "publisher": {"@id": SITE + "/#kurum"}, "author": {"@id": SITE + "/#kurum"},
+               "about": varlik_ref(), "publisher": {"@id": SITE + "/#kurum"}, "author": {"@id": SITE + "/#kurum"},
                "breadcrumb": {"@id": url + "#iz"}, "mainEntity": {"@id": url + "#sss"},
                "primaryImageOfPage": KURUM["gorsel"], "dateModified": "2000-01-01"}
     doc = (bas_kismi(url, s["dil"], title, desc, alternatif) + kafa(attr(title), attr(desc), CEVAP_CSS)
@@ -517,7 +626,7 @@ def dizin_sayfasi(Y):
              "<h1%s>%s</h1>" % (giris(1), S.s(*D["h1"])),
              '<p class="kisa"%s>%s%s</p>' % (giris(2), S.s(D["giris"]["tr"], D["giris"]["en"]), S.iz(D["giris"]["iz"])),
              '<p class="yazan">%s%s</p>' % (S.s(D["olcum"]["tr"], D["olcum"]["en"]), S.iz(D["olcum"]["iz"])),
-             lejant(S), "</section>"]
+             yazan(S), lejant(S), "</section>"]
     liste_ld = []
     for e in D["eksen_sira"]:
         li = []
@@ -538,7 +647,7 @@ def dizin_sayfasi(Y):
     title, desc = D["baslik"], D["aciklama"]
     liste = {"@type": "ItemList", "@id": url + "#liste", "numberOfItems": len(liste_ld), "itemListElement": liste_ld}
     sayfa_d = {"@type": "CollectionPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc,
-               "inLanguage": "tr", "isPartOf": {"@id": SITE + "/#site"}, "about": {"@id": SITE + "/#kurum"},
+               "inLanguage": "tr", "isPartOf": {"@id": SITE + "/#site"}, "about": varlik_ref(),
                "publisher": {"@id": SITE + "/#kurum"}, "breadcrumb": {"@id": url + "#iz"}, "mainEntity": {"@id": url + "#liste"},
                "primaryImageOfPage": KURUM["gorsel"], "dateModified": "2000-01-01"}
     doc = (bas_kismi(url, "tr", title, desc) + kafa(attr(title), attr(desc), CEVAP_CSS)
@@ -614,6 +723,17 @@ def vaka_sayfasi(Y, M):
     sat2b = [[str(r["no"]), '<span lang="%s">%s</span>' % (next(x["dil"] for x in o3["satirlar"] if x["no"] == r["no"]), esc(r["sorgu"]))]
              + [S.s(r[m][1], r[m][2]) for m in ("gemini", "aimode", "aio")] for r in o4["satirlar"]]
     tablo2b = _tablo(S, bas2b, sat2b, "v-soru4", genis=True)
+    motor_ad = dict({m: (a, a) for m, a in MOTOR_AD.items()}, **MOTOR4_AD)
+    bas_ad = [("Motor", "Engine"), ("Ölçüm", "Measurement"), ("Cevaptan birebir", "Verbatim from the answer"),
+              ("Öne sürülen başka ad", "Other name put forward")]
+    sat_ad = []
+    for o, m, dil, alinti, adlar, not_ in KARISIKLIK:    # satırlar ve alıntılar karisiklik() kapısından geçti (ham cevapta birebir)
+        ad = " · ".join(esc(a) for a in adlar)
+        if not_:
+            ad = ("%s (%s)" % (ad, S.s(*not_))) if ad else S.s(*not_)
+        sat_ad.append([S.s(*motor_ad[m]), S.s("%d Eylül" % M[o]["gun"], "%d September" % M[o]["gun"]),
+                       '<q lang="%s">%s</q>' % (dil, esc(alinti)), ad])
+    tablo_ad = _tablo(S, bas_ad, sat_ad, "v-ad", genis=True)
     bas3 = [("Robot", "Robot"), ("Görevi", "Job"), ("Bugünkü durum", "Status today"), ("Kanıt", "Evidence")]
     sat3 = []
     for r in V["ordu"]:
@@ -627,7 +747,7 @@ def vaka_sayfasi(Y, M):
              '<p class="vaka-rozet"%s><span class="rozetli" role="note">%s</span></p>' % (giris(2), S.s(*V["rozet"])),
              '<p class="kisa"%s>%s%s</p>' % (giris(3), S.s(V["giris"]["tr"], V["giris"]["en"]), S.iz(V["giris"]["iz"])),
              '<p class="yazan">%s%s</p>' % (S.s(V["onemli"]["tr"], V["onemli"]["en"]), S.iz(V["onemli"]["iz"])),
-             lejant(S), "</section>",
+             yazan(S), lejant(S), "</section>",
              '<section class="bolum"><h2 id="v-olcum">%s</h2><p>%s</p>%s<p class="not">%s%s</p></section>'
              % (S.s("Önce: %s ölçümün tabanı" % O.sayi_yazi(len(OLCUM_DIZIN)), "Before: the baseline from %s measurements" % O.sayi_yazi(len(OLCUM_DIZIN), True)),
                 S.s("Her satır Recla'nın ölçüm kaydından okunur. \"Recla cevapta\" motorun cevap metninde Recla adının geçmesidir; \"kaynakta\" gösterilen kaynaklar arasında recla.app adresinin olmasıdır.",
@@ -643,6 +763,9 @@ def vaka_sayfasi(Y, M):
                 tablo2,
                 S.s("%s: aynı %d soru, Gemini ve Google" % (g4tr, o4["soru"]), "%s: the same %d questions, Gemini and Google" % (g4en, o4["soru"])),
                 tablo2b),
+             '<section class="bolum"><h2 id="v-ad">%s</h2><p>%s%s</p>%s</section>'
+             % (S.s("Marka sorusunda ad karışıklığı", "Name confusion in the brand question"),
+                S.s(V["karisiklik"]["tr"], V["karisiklik"]["en"]), S.iz(V["karisiklik"]["iz"]), tablo_ad),
              '<section class="bolum"><h2 id="v-ordu">%s</h2><p>%s%s</p>%s</section>'
              % (S.s("Ordu: GEO Robotu ve asistan robotları", "The army: the GEO Robot and its assistant robots"),
                 S.s(V["ordu_giris"]["tr"], V["ordu_giris"]["en"]), S.iz(V["ordu_giris"]["iz"]), tablo3),
@@ -659,7 +782,7 @@ def vaka_sayfasi(Y, M):
              son_bolum(S), imza(S), "</main>"]
     title, desc = V["baslik"], V["aciklama"]
     sayfa_d = {"@type": "WebPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc, "inLanguage": "tr",
-               "isPartOf": {"@id": SITE + "/#site"}, "about": {"@id": SITE + "/#kurum"}, "publisher": {"@id": SITE + "/#kurum"},
+               "isPartOf": {"@id": SITE + "/#site"}, "about": varlik_ref(), "publisher": {"@id": SITE + "/#kurum"},
                "breadcrumb": {"@id": url + "#iz"}, "primaryImageOfPage": KURUM["gorsel"], "dateModified": "2000-01-01"}
     doc = (bas_kismi(url, "tr", title, desc) + kafa(attr(title), attr(desc), CEVAP_CSS)
            + ld(sayfa=sayfa_d, ekstra=[iz_ld(url, adimlar, "tr")])
@@ -1010,12 +1133,17 @@ def sina():
         return d
     def yazilan(d):
         return [p for p in d.rglob("*.html") if p.relative_to(d).as_posix() not in kaynak]
-    asil = copy.deepcopy((CM.SAYFALAR, CM.DIZIN, CM.VAKA, list(CM.BIREBIR), dict(CM.SAYI_KAYNAK)))
+    asil = copy.deepcopy((CM.SAYFALAR, CM.DIZIN, CM.VAKA, list(CM.BIREBIR), dict(CM.SAYI_KAYNAK), list(KARISIKLIK)))
     def geri():
         CM.SAYFALAR[:], CM.BIREBIR[:] = copy.deepcopy(asil[0]), list(asil[3])
         CM.DIZIN.clear(); CM.DIZIN.update(copy.deepcopy(asil[1])); CM.VAKA.clear(); CM.VAKA.update(copy.deepcopy(asil[2]))
         CM.SAYI_KAYNAK.clear(); CM.SAYI_KAYNAK.update(asil[4])
+        KARISIKLIK[:] = copy.deepcopy(asil[5])
     def s(no): return next(x for x in CM.SAYFALAR if x["no"] == no)
+    def ad_satiri(o, m, **alan):                   # KARISIKLIK satırının bir alanını boz (alinti · adlar)
+        i = next(j for j, r in enumerate(KARISIKLIK) if r[:2] == (o, m))
+        r = dict(zip(("o", "m", "dil", "alinti", "adlar", "not_"), KARISIKLIK[i])); r.update(alan)
+        KARISIKLIK[i] = (r["o"], r["m"], r["dil"], r["alinti"], r["adlar"], r["not_"])
     _, g_ = girdi_bul(VAKA_KAYIT_DESENI, _OLCUM_KOK/"Robotlar")
     musteri = maske_dizgeleri(g_)[0][1]             # adı betikte yazılmaz, vaka girdisinden okunur
     kirmizi = [
@@ -1037,6 +1165,10 @@ def sina():
         ("öbür dilin sözlüğünde ölü bağlantı", lambda: s(5)["kisa"].update(en=s(5)["kisa"]["en"] + " [see](/yok-boyle-sayfa).")),
         ("vaka: bilinmeyen yer tutucu", lambda: CM.VAKA["giris"].update(tr=CM.VAKA["giris"]["tr"] + " {uydurma}")),
         ("dizin: tanımsız eksen", lambda: CM.DIZIN.update(eksen_sira=["musteri", "otomasyon", "gorunurluk", "yok"])),
+        ("ad karışıklığı: alıntı birebir değil", lambda: ad_satiri("o4", "gemini", alinti="Assuming you mean Reclaim.ai")),
+        ("ad karışıklığı: cevapta olmayan ad", lambda: ad_satiri("o4", "gemini", adlar=("Reclaim.ai", "Rekla.ai"))),
+        ("ad karışıklığı: ChatGPT'ye uydurma ad", lambda: ad_satiri("o3", "chatgpt", adlar=("Reclaim.ai",))),
+        ("ad karışıklığı: ölçülen motor satırı eksik", lambda: KARISIKLIK.__delitem__(next(j for j, r in enumerate(KARISIKLIK) if r[1] == "perplexity"))),
     ]
     kalan = 0
     print("kur_cevap sınama · geçici dizin: %s" % kok)
@@ -1063,6 +1195,29 @@ def sina():
     KAYIT = eski
     ok = durdu and not yazilan(d); kalan += not ok
     print("  KIRMIZI %-40s %s · yazılan %d" % ("ölçüm dosyası yok", "DURDU" if durdu else "DURMADI", len(yazilan(d))))
+    # Kapıya doğrudan: ordu satırı (önceki ölçüm Ölçüm robotuna yazılırsa) ve recla.app'i bulan motor kümesi değişirse
+    def dogrudan(etiket, is_):
+        try:
+            is_(); durdu = False
+        except SystemExit:
+            durdu = True
+        print("  KIRMIZI %-40s %s · yazılan 0 (kapıya doğrudan)" % (etiket, "DURDU" if durdu else "DURMADI"))
+        return not durdu
+    eski_o1 = OLCUM_DIZIN["o1"]
+    def ordu_boz():
+        OLCUM_DIZIN["o1"] = OLCUM_DIZIN["o4"]
+        try:
+            ordu_kapisi()
+        finally:
+            OLCUM_DIZIN["o1"] = eski_o1
+    kalan += dogrudan("ordu: önceki ölçüm Ölçüm robotuna", ordu_boz)
+    M_ = olcumler()
+    def bulan_boz():
+        o4 = copy.deepcopy(M_["o4"])
+        for r in o4["satirlar"]:
+            r["aimode"] = (r["aimode"][0], r["aimode"][1].replace("kaynakta recla.app", "kaynakta yok"), r["aimode"][2])
+        bulan_kapisi(M_["o3"], o4)
+    kalan += dogrudan("recla.app'i bulan motor kümesi değişti", bulan_boz)
     # YEŞİL: gerçek metin; ikinci koşu bayt bayt aynı
     geri(); d = hazirla()
     try:
@@ -1078,7 +1233,7 @@ def sina():
     kalan += not ok1
     print("  YEŞİL   %-40s %s · %s" % ("gerçek metin", "GEÇTİ" if ok1 else "KALDI", m1))
     geri()
-    print("kur_cevap sınama: kırmızı %d · yeşil 1 · kalan %d" % (len(kirmizi) + 1, kalan))
+    print("kur_cevap sınama: kırmızı %d · yeşil 1 · kalan %d" % (len(kirmizi) + 3, kalan))
     if kalan:
         raise SystemExit(1)
 

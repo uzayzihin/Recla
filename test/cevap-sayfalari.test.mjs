@@ -12,6 +12,10 @@
 //   (5) hedef sorunun kendi sayfası (geo/kontrol.py kuralı) 12/12 · vaka sayıları ölçüm dosyasıyla (ozet.md) aynı
 //   (6) em dash 0 · görünen metinde kişi adı 0 · eski tabir 0 · sonsuz animasyon 0
 //   (7) ana sayfa FAQPage 10 soru = görünen akordeon 10 · /robots iki vakaya bağlanır
+//   (8) varlık tanımı her sayfada TR + EN ("Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü"; koordinatör 25 Eyl), alıntı dışında
+//       "Recla.app" yazımı 0 · JSON-LD sayfa konusu (about) adı "Recla" olan düğüm (PR #74 öncesi #kurum, sonrası #marka)
+//   (9) vaka ad karışıklığı tablosu: her alıntı motorun marka sorusu ham cevabında birebir, her ad cevapta var; "N motorda karıştı"
+//       sayısı tablodan, karıştırmayan tek motor ChatGPT (25 Eyl çürütmesi: özet "dört" diyordu, ham cevaplar beş)
 // Ham ders ve ölçüm dosyaları depoda değil (RECLA_OLCUM_KOK ya da ~/Documents/$): yoksa test KIRMIZI olur, sessizce atlamaz.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -210,6 +214,70 @@ test('vaka sayıları ölçüm dosyasıyla aynı (ozet.md birebir)', () => {
   const geo = parcaMetin(Object.values(sozlukler(oku('cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost.html'))[1]).join(' '));
   assert.ok(geo.includes(`Recla scored ${m4[3]} on Gemini, ${m4[4]} on Google's AI Mode and ${m4[5]} on its AI Overviews`),
     'GEO sayfasının Gemini/Google sayıları ozet.md ile aynı değil');
+});
+
+test('varlık tanımı her sayfada (TR + EN) · alıntı dışında "Recla.app" 0 · JSON-LD about → Recla', () => {
+  for (const s of SAYFALAR) {
+    const h = oku(s.rel);
+    const [tr, en] = sozlukler(h);
+    const alintisiz = h.replace(/<q\b[^>]*>[\s\S]*?<\/q>/g, ' ');
+    const metin = govde(alintisiz) + ' ' + parcaMetin(Object.values(tr).join(' ')) + ' ' + parcaMetin(Object.values(en).join(' '));
+    assert.ok(metin.includes("Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü"), `${s.rel}: TR varlık tanımı`);
+    assert.ok(metin.includes('Recla (recla.app), an AI product of PCS Yazılım'), `${s.rel}: EN varlık tanımı`);
+    assert.ok(!metin.includes('Recla.app'), `${s.rel}: alan adı alıntı dışında "Recla.app" yazılmış (tutarlı yazım: recla.app)`);
+    const g = ldGraf(h);
+    const dugum = [];
+    const gez = (n) => { if (n && typeof n === 'object') { if (n['@id'] && n.name) dugum.push(n); Object.values(n).forEach(gez); } };
+    g.forEach(gez);
+    const sayfa = g.find((n) => n['@type'] === 'WebPage' || n['@type'] === 'CollectionPage');
+    const konu = dugum.find((n) => n['@id'] === sayfa.about['@id']);
+    assert.ok(konu && konu.name === 'Recla' && ['Organization', 'Brand'].includes(konu['@type']),
+      `${s.rel}: JSON-LD about Recla varlığına (Organization ya da Brand) varmıyor (${sayfa.about['@id']})`);
+  }
+});
+
+test('vaka ad karışıklığı tablosu ham cevaplarla aynı · sayı tablodan · karıştırmayan tek motor ChatGPT', () => {
+  const vaka = oku('vaka/recla-geo/index.html');
+  const kayit = path.join(OLCUM_KOK, 'Robotlar/kurulum/kayit');
+  const o3 = JSON.parse(readFileSync(path.join(kayit, '20260924-0515-geo-recla-12sorgu/olcum.json'), 'utf8')).sonuclar;
+  const o4 = JSON.parse(readFileSync(path.join(kayit, '20260925-2019-olcum-robotu-recla-4motor/olcum.json'), 'utf8')).sonuclar;
+  const soruTablo = vaka.split('id="v-soru"')[1].split('</table>')[0];
+  const marka = [...soruTablo.matchAll(/<tr><td[^>]*><span>(\d+)<\/span><\/td><td[^>]*><span><span lang="(?:tr|en)">([^<]+)<\/span>/g)]
+    .filter((m) => /recla/i.test(m[2])).map((m) => Number(m[1]));
+  assert.equal(marka.length, 1, 'marka sorusu tek');
+  const px = readFileSync(path.join(kayit, `20260924-0515-geo-recla-12sorgu/perplexity-ham/q${marka[0]}.txt`), 'utf8')
+    .split('=== CEVAP ===\n')[1].split('=== KAYNAKLAR')[0];
+  const motorAd = { Claude: 'claude', ChatGPT: 'chatgpt', Gemini: 'gemini-web', 'Google yapay zekâ modu': 'google-aimode', 'Google yapay zekâ özeti': 'google-aio' };
+  const ham = (gun, motor) => {
+    if (motor === 'Perplexity') return px;
+    const r = (gun.startsWith('24') ? o3 : o4).filter((x) => x.no === marka[0] && x.motor === motorAd[motor]);
+    assert.equal(r.length, 1, `${gun} ${motor}: ham cevap`);
+    return r[0].cevap;
+  };
+  const duz = (s) => s.replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+  const tablo = vaka.split('aria-labelledby="v-ad"')[1].split('</table>')[0].split('<tbody>')[1];
+  const satir = [...tablo.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => c[1]));
+  assert.equal(satir.length, 7, 'altı motorun marka sorusu cevapları (Claude iki gün): 7 satır');
+  const karisan = new Set(); const karismayan = new Set();
+  for (const [m, g, q, a] of satir) {
+    const motor = parcaMetin(m).trim(); const gun = parcaMetin(g).trim();
+    const alinti = cozVarlik(q.match(/<q lang="(?:tr|en)">([\s\S]*?)<\/q>/)[1]);
+    const cevap = duz(ham(gun, motor));
+    assert.ok(cevap.includes(duz(alinti)), `${motor} ${gun}: alıntı ham cevapta birebir yok: ${alinti.slice(0, 50)}`);
+    const adlar = parcaMetin(a).replace(/\([^)]*\)\s*$/, '').trim();
+    if (adlar.startsWith('yok')) {
+      assert.ok(!/reclaim|rekla|reclaw/i.test(cevap), `${motor}: "yok" denmiş ama cevapta başka ad var`);
+      karismayan.add(motor);
+    } else {
+      for (const ad of adlar.split(' · ')) assert.ok(katla(cevap).includes(katla(ad.trim())), `${motor} ${gun}: ${ad} cevapta yok`);
+      karisan.add(motor);
+    }
+  }
+  assert.deepEqual([...karismayan], ['ChatGPT'], 'karıştırmayan tek motor ChatGPT');
+  const SAYI_TR = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on'];
+  const k = govde(vaka).match(/Marka sorusunda ad (\S+) motorda başka adlarla karıştı; karıştırmayan tek motor ChatGPT/);
+  assert.ok(k, 'vaka "Kısacası" ad karışıklığı cümlesi');
+  assert.equal(k[1], SAYI_TR[karisan.size], `karıştıran motor sayısı tablodan ${karisan.size}, metinde "${k[1]}"`);
 });
 
 test('em dash 0 · görünen metinde kişi adı 0 · eski tabir 0 · sonsuz animasyon 0', () => {
