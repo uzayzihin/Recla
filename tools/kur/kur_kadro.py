@@ -133,14 +133,14 @@ def kayitlar(m, kayit_bag, robotlar_, kesit_tr, kesit_en, saat):
     """Günlük bağlantıları kur_ortak.kayit_bag() biçiminde ("‹başlık› (tamamı): N ‹birim›"): sayı günlüğün kendi sayısı
     (test/sayi-esligi.test.mjs). Canlı hareket listesi ayrı ve en üstte: donmuş günlükten yeni işi o gösterir."""
     return ('<section class="bolum" id="kayitlar"><h2 class="gozetim">' + m.s("Kayıtlar: robotlar ne yaptı", "Records: what the robots did") + "</h2>"
-            '<p class="duz">' + m.s("Aşağıdaki her sayının ve satırın kaydı açık. Canlı hareket listesi robotların ve akışların işini on beş dakikada bir toplar; beş robotun yapım günlüğü de burada.",
-                                   "Every number and row below has an open record. The live activity list collects the robots' and flows' work every fifteen minutes; the five robots' build logs are here too.") + "</p>" +
+            '<p class="duz">' + m.s("Bu sayfadaki her sayının ve satırın kaydı açık. Canlı hareket listesi robotların ve akışların işini on beş dakikada bir toplar; beş robotun yapım günlüğü de burada.",
+                                   "Every number and row on this page has an open record. The live activity list collects the robots' and flows' work every fifteen minutes; the five robots' build logs are here too.") + "</p>" +
             _bag(m, "/robots/hareket", "Canlı hareket: tam liste, günlere göre", "Live activity: the full list, by day") +
             "".join(kayit_bag(m, r) for r in robotlar_) +
             '<p class="aciklama">' + m.s(
-                "Günlükler %s saat %s kesitinden basıldı ve o anda dondu; ondan yeni iş canlı hareket listesinde. Aşağıdaki kadro sayıları ayrı ve daha yeni bir ölçümden."
+                "Günlükler %s saat %s kesitinden basıldı ve o anda dondu; ondan yeni iş canlı hareket listesinde. Yukarıdaki kadro sayıları ayrı ve daha yeni bir ölçümden."
                 % (kesit_tr, saat),
-                "The logs were printed from the %s, %s snapshot and froze at that moment; newer work is in the live activity list. The crew numbers below come from a separate, newer measurement."
+                "The logs were printed from the %s, %s snapshot and froze at that moment; newer work is in the live activity list. The crew numbers above come from a separate, newer measurement."
                 % (kesit_en, saat)) + "</p></section>")
 
 

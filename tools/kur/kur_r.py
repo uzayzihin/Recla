@@ -639,7 +639,9 @@ RAF = [
 ]
 raf_html = "".join('<li><span class="urun">' + m.s(a, b) + "</span> " + k(i) + "</li>" for a, b, i in RAF)
 P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Rafın geri kalanı", "The rest of the shelf") + "</h2>"
-  '<div class="raf-bas"><h3 class="robot-ad">building by Recla’s robots</h3>'
+  # 26 Eyl (#73 öz-denetim 2, Robotlar/site/kayit/20260926-000554): çevrilmemiş "building by Recla’s robots" ürünler "başlanmadı"
+  # iken "kuruyor" diyordu; iki dilli ve durumla uyumlu.
+  '<div class="raf-bas"><h3 class="robot-ad">' + m.s("Sırada: Recla’nın robotları", "Queued for Recla’s robots") + '</h3>'
   '<span class="durum yok">' + m.s("başlanmadı", "not started") + '</span></div>'
   '<p class="duz" style="margin-top:8px">' + m.s(
      "Kaynakta anlatılan on dört satılabilir ürün daha var. Hiçbiri canlı müşteri sonucu olmadan “vaka” diye anlatılmaz; hepsi kaynak izli sistem tarifi olarak durur.",
@@ -668,8 +670,8 @@ P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Söylemediğimiz �
               "Recla is not a beginner, it is early. The page itself shows the difference: every service row above carries its Source Trail, and every number was counted from disk and records.") + "</p>"
   "</div>" + k("UlyZHxIs", "XJUqWH34") +
   '<p class="aciklama">' + m.s(
-     "Bu sayfayı bir robot üretti. Sayıları diskten kendisi saydı ve satırları yazdı; sonra ayrı bir denetçi robot çıkan işi fişiyle karşılaştırdı. Her işin fişi ve denetçi hükmü yapım günlüklerinde duruyor; bağlantıları sayfanın başında, “Kayıtlar” bölümünde.",
-     "A robot produced this page. It counted the numbers from disk itself and wrote the rows; then a separate auditor robot compared the result against the brief. Every brief and audit verdict is kept in the build logs; their links are at the top of the page, in the “Records” section.") + " " + k("ormd8kWA", "IcFneFCE") + "</p>" +
+     "Bu sayfayı bir robot üretti. Sayıları diskten kendisi saydı ve satırları yazdı; sonra ayrı bir denetçi robot çıkan işi fişiyle karşılaştırdı. Her işin fişi ve denetçi hükmü yapım günlüklerinde duruyor; bağlantıları yukarıda, adlı robotlardan sonraki “Kayıtlar” bölümünde.",
+     "A robot produced this page. It counted the numbers from disk itself and wrote the rows; then a separate auditor robot compared the result against the brief. Every brief and audit verdict is kept in the build logs; their links are above, in the “Records” section after the named robots.") + " " + k("ormd8kWA", "IcFneFCE") + "</p>" +
   '<p class="aciklama">' + m.s(
      "Sistemlerin kurulma sırası da Recla’nın icadı değil: önce teklif, sonra karar görüşmesi, sonra ulaşma. Kaynak bu sırayı üç ayrı yerde veriyor.",
      "Even the order in which systems get built is not Recla’s invention: offer first, then the decision call, then outreach. The source gives that order in three separate places.") + " " + k("n59XOLgp", "jwarKBxg", "qSMgFypg") + "</p>"
@@ -809,8 +811,9 @@ YER = {
 }
 for g, etiket in (("organized", "ORGANIZED"), ("optimized", "OPTIMIZED"), ("systemized", "SYSTEMIZED")):
     k, t = SAY[g]
-    YER["@@%s-TR@@" % etiket] = "%d sistemden %s kurulu" % (t, {1: "1’i", 2: "2’si", 3: "3’ü", 4: "4’ü", 5: "5’i", 6: "6’sı", 7: "7’si", 8: "8’i", 9: "9’u", 10: "10’u"}[k])
-    YER["@@%s-EN@@" % etiket] = "%d of %d systems installed" % (k, t)
+    # 26 Eyl (#73 öz-denetim 2): "sistem" kadro envanterinin 60 sistemiyle çakışıyordu (24+26+13 = 63 hizmet satırı ≠ 60 sistem).
+    YER["@@%s-TR@@" % etiket] = "%d hizmet satırından %s kurulu" % (t, {1: "1’i", 2: "2’si", 3: "3’ü", 4: "4’ü", 5: "5’i", 6: "6’sı", 7: "7’si", 8: "8’i", 9: "9’u", 10: "10’u"}[k])
+    YER["@@%s-EN@@" % etiket] = "%d of %d service rows installed" % (k, t)
 # Kaynak izinin sayı cümlesi (MEKANIZMA-ADI §3.2 · §5): sayfadaki tekil kimlikler kart klasörüne göre sayılır. "Her satır 511'den"
 # yazılamaz: /robots'ta Business Mastery ve Profit Systems kimlikleri de var. Sayılar basılı gövdeden, elle yazılmaz.
 from kur_ortak import iz_cumlesi
