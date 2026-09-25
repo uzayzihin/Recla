@@ -22,7 +22,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT l.id, l.business_name, l.website, l.phone, l.email, o.meta FROM leads l JOIN owners o ON o.id = l.owner_id WHERE l.id = '{{ $json.body.lead_id }}'::uuid AND o.id = '{{ $json.body.owner_id }}'::uuid"
+        "query": "-- Lead + sahibinin meta'sı (Hunter anahtarı: meta.api_keys.hunter).\n-- Bağlı parametre (teshis-formu standardı): webhook gövdesi SQL'e METİN olarak gömülmez. Eski sürüm gövdeyi\n-- ifadeyle sorgunun içine yazıyordu; n8n ifadeyi metin olarak yerine koyduğu için lead_id alanına yazılan tek\n-- bir OR true bütün sahiplerin meta'sını (Hunter anahtarları dahil) döndürüyordu (24 Eyl, yerel Postgres'te\n-- sahte iki sahiple kanıtlandı). Bu sorguda ifade YOK (yorum dahil). Parametreler: $1 lead_id · $2 owner_id\nselect l.id, l.owner_id, l.business_name, l.website, l.phone, l.email, o.meta\n  from leads l\n  join owners o on o.id = l.owner_id\n where l.id = $1::uuid and o.id = $2::uuid;",
+        "options": {
+          "queryReplacement": "={{ [ $json.body.lead_id, $json.body.owner_id ] }}"
+        }
       },
       "id": "fetch-lead",
       "name": "Lead + owner.meta oku",
@@ -110,10 +113,10 @@
     },
     {
       "parameters": {
-        "jsCode": "// Hunter sonuçları → en yüksek confidence email seç\n// İmza/personal mail önceliği: position 'owner/founder/manager' bonus\nconst lead = $('Lead + owner.meta oku').item.json;\nconst data = $input.first().json?.data || {};\nconst emails = data.emails || [];\nif (emails.length === 0) {\n  return [{ json: { lead_id: lead.id, found: false, reason: 'Hunter no emails returned' } }];\n}\n// Confidence + position scoring\nconst priorityKeywords = ['owner','founder','ceo','manager','sahibi','genel müdür','satış','sales'];\nconst scored = emails.map(e => {\n  let s = e.confidence || 0;\n  const pos = (e.position || '').toLowerCase();\n  if (priorityKeywords.some(k => pos.includes(k))) s += 20;\n  return { ...e, _score: s };\n}).sort((a, b) => b._score - a._score);\nconst best = scored[0];\nreturn [{\n  json: {\n    lead_id: lead.id,\n    found: true,\n    email: best.value,\n    first_name: best.first_name || null,\n    last_name: best.last_name || null,\n    position: best.position || null,\n    confidence: best.confidence,\n    hunter_raw: data\n  }\n}];"
+        "jsCode": "// Hunter sonuçlarından YALNIZ kurumsal rol kutusu (KVKK). Filtre uyum.js kvkkFiltresi ile AYNI (claude-proxy de\n// bunu kullanır; eşitliği test/enrich-lead.test.mjs kilitler): \"ad.soyad@\", \"mehmet@\" gibi gerçek kişiye ait\n// adres, karar vericiye ait olsa bile ALINMAZ; kişisel veri ayrı rejimdir, açık rıza ister. Bu yüzden kişi adı,\n// soyadı ve pozisyonu da YAZILMAZ (claude-proxy: \"contact_name YAZILMAZ: kişi adı da kişisel veridir\").\n// Eski sürüm tersini yapıyordu: owner/founder/ceo pozisyonuna +20 verip kişisel adresi seçiyor, ham Hunter\n// yanıtını çıktıya koyuyor ve şemada OLMAYAN 5 sütuna yazıyordu (contact_first_name · contact_last_name ·\n// contact_position · enrich_confidence · enriched_at; canlı Supabase'te 24 Eyl ölçüldü: beşi de 42703).\n// Ders 01M02GSQGD896EZNXY4QJTGF7G (Hollanda örneği: tüzel kişiye opt-out yazmak işleyebilir) \"but personal data\n// still attached to named employees\"; KVKK'yı ders kapsamıyor, kural ürünün.\n// Seçim: en yüksek Hunter confidence (claude-proxy ile aynı; eşik veren ders yok).\nconst KURUMSAL_KUTULAR = [\n  \"info\", \"bilgi\", \"iletisim\", \"iletişim\", \"satis\", \"satış\", \"sales\", \"destek\", \"support\",\n  \"contact\", \"merhaba\", \"hello\", \"office\", \"ofis\", \"siparis\", \"sipariş\", \"order\", \"ihracat\",\n  \"export\", \"pazarlama\", \"marketing\", \"muhasebe\", \"finans\", \"admin\", \"kurumsal\", \"toptan\", \"bayi\",\n];\nfunction kvkkFiltresi(email) {\n  const e = String(email ?? \"\").trim().toLocaleLowerCase(\"tr-TR\");\n  if (!e || !e.includes(\"@\")) return { kabul: false, sebep: \"geçersiz adres\", yerel: \"\" };\n  const yerel = e.split(\"@\")[0];\n  // Nokta/alt çizgi/tire ile ayrılmış iki parça = büyük olasılıkla ad.soyad\n  const parcali = /^[a-zçğıöşü]+[._-][a-zçğıöşü]+/i.test(yerel);\n  const kurumsal = KURUMSAL_KUTULAR.some((k) => yerel === k || yerel.startsWith(k + \".\") || yerel.startsWith(k + \"-\") || yerel.startsWith(k + \"_\"));\n  if (kurumsal) return { kabul: true, sebep: \"kurumsal rol kutusu\", yerel };\n  if (parcali) return { kabul: false, sebep: \"kişisel görünüyor (ad.soyad kalıbı) — KVKK\", yerel };\n  // Tek kelime ve kurumsal listede yoksa: kişi adı olabilir (sbolat, mehmet).\n  return { kabul: false, sebep: \"kurumsal rol kutusu değil — KVKK (kişi adına kayıtlı olabilir)\", yerel };\n}\nconst lead = $('Lead + owner.meta oku').first().json;\nconst emails = ($input.first().json?.data?.emails) || [];\nconst kurumsal = emails.filter((e) => e && kvkkFiltresi(e.value).kabul);\nconst secilen = kurumsal.map((e) => ({ ...e, _puan: e.confidence ?? 0 })).sort((a, b) => b._puan - a._puan)[0] || null;\nconst sebep = secilen ? null\n  : emails.length === 0 ? 'hunter_sonuc_yok'\n  : 'kurumsal_adres_yok';\nconst email = secilen ? String(secilen.value).trim() : '';\nreturn [{ json: {\n  lead_id: lead.id, owner_id: lead.owner_id, email,\n  yanit: {\n    ok: true, lead_id: lead.id, email: email || null,\n    confidence: secilen ? (secilen.confidence ?? null) : null, sebep,\n    hunter_sonuc: emails.length, kvkk_elendi: emails.length - kurumsal.length,\n  },\n} }];"
       },
       "id": "pick-best",
-      "name": "En iyi email'i seç",
+      "name": "Kurumsal adres seç (KVKK)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -123,33 +126,14 @@
     },
     {
       "parameters": {
-        "operation": "update",
-        "schema": {
-          "__rl": true,
-          "value": "public",
-          "mode": "list"
-        },
-        "table": {
-          "__rl": true,
-          "value": "leads",
-          "mode": "list"
-        },
-        "updateKey": "id",
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "id": "={{ $json.lead_id }}",
-            "email": "={{ $json.email }}",
-            "contact_first_name": "={{ $json.first_name }}",
-            "contact_last_name": "={{ $json.last_name }}",
-            "contact_position": "={{ $json.position }}",
-            "enrich_confidence": "={{ $json.confidence }}",
-            "enriched_at": "={{ new Date().toISOString() }}"
-          }
+        "operation": "executeQuery",
+        "query": "-- Bulunan KURUMSAL adresi lead'e yaz; yalnız ŞEMADA OLAN sütun (email).\n-- Kişi adı / soyadı / pozisyon YOK (KVKK: kişisel veri). Zaman damgası: updated_at (trg_leads_touch basar).\n-- Yalnız e-postası BOŞ lead'e yazar: elle girilmiş adres ezilmez; $3 boşsa (adres bulunamadı) hiçbir şey yazmaz.\n-- Eski sürüm bulunamayan durumda da güncelliyordu: email boş değere ezilirdi.\n-- Bu sorgu HER ZAMAN tam 1 satır döner: 0 satır dönen Postgres düğümü ardındaki Respond OK'u hiç çalıştırmaz.\n-- Parametreler: $1 lead_id · $2 owner_id · $3 e-posta ('' = yazma)\nwith yaz as (\n  update leads\n     set email = $3::text\n   where id = $1::uuid and owner_id = $2::uuid\n     and $3::text <> ''\n     and coalesce(btrim(email), '') = ''\n  returning id\n)\nselect (select count(*) from yaz)::int as yazildi;",
+        "options": {
+          "queryReplacement": "={{ [ $json.lead_id, $json.owner_id, $json.email ] }}"
         }
       },
       "id": "update-lead",
-      "name": "Lead güncelle (email + contact)",
+      "name": "Lead güncelle (kurumsal e-posta)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
@@ -166,7 +150,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={ \"ok\": true, \"lead_id\": \"{{ $json.lead_id }}\", \"email\": \"{{ $json.email }}\", \"confidence\": {{ $json.confidence }} }"
+        "responseBody": "={{ JSON.stringify(Object.assign({}, $('Kurumsal adres seç (KVKK)').first().json.yanit, { yazildi: $json.yazildi === 1, sebep: $json.yazildi === 1 ? null : ($('Kurumsal adres seç (KVKK)').first().json.yanit.sebep || 'lead_zaten_epostali') })) }}"
       },
       "id": "respond-ok",
       "name": "Respond OK",
@@ -249,25 +233,25 @@
       "main": [
         [
           {
-            "node": "En iyi email'i seç",
+            "node": "Kurumsal adres seç (KVKK)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "En iyi email'i seç": {
+    "Kurumsal adres seç (KVKK)": {
       "main": [
         [
           {
-            "node": "Lead güncelle (email + contact)",
+            "node": "Lead güncelle (kurumsal e-posta)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Lead güncelle (email + contact)": {
+    "Lead güncelle (kurumsal e-posta)": {
       "main": [
         [
           {
@@ -283,7 +267,7 @@
     "executionOrder": "v1"
   },
   "meta": {
-    "description": "Lead enrichment — owner.meta.api_keys.hunter ile Hunter.io domain-search. Lead'in website'inden domain, oradan iletişim mail bul. Recla'nın paylaşımlı Hunter hesabı YOK.",
-    "version": "1.0"
+    "description": "Lead enrichment — owner.meta.api_keys.hunter ile Hunter.io domain-search. Hunter sonuçlarından yalnız kurumsal rol kutusu (KVKK: kişi adına kayıtlı adres ve kişi adı alınmaz), en yüksek confidence; yalnız e-postası boş lead'e yazar. KVKK kuralı claude-proxy ile aynı. Recla'nın paylaşımlı Hunter hesabı YOK.",
+    "version": "2.0"
   }
 }
