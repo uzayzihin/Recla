@@ -117,6 +117,13 @@ def _bas(s, tr=True):
     ilk = {"i": "İ", "ı": "I"}.get(s[0], s[0].upper()) if tr else s[0].upper()
     return ilk + s[1:]
 
+def _say_en(n, cogul):
+    """EN sayı + ad uyumu: 1'de tekil ("1 run", "1 migration record"), öteki sayılarda verilen çoğul. Öz-denetim 9
+    (Robotlar/site/kayit/20260926-022843): TR'de sayıdan sonra tekil ad doğru olduğu için EN'e "1 runs" yapışıyordu."""
+    if n == 1 and cogul.endswith("s") and not cogul.endswith("ss"):
+        return "1 %s" % cogul[:-1]
+    return "%d %s" % (n, cogul)
+
 def _iz(k, kim, ids, n=3):
     ids = [i for i in (ids or []) if i in kim][:n]
     return k(*ids) if ids else ""
@@ -159,12 +166,12 @@ def _rol_satirlari(m, k, kim, ozet, sahip_tr, sahip_en):
             ytr, yen = E.ROL[y["rol"]][:2]
             ttr, ten = E.ROL_TAMLAYAN[x["rol"]]
             altlar.append(("↳ %s asistan robotu (%s): %d koşu" % (ttr, ytr[:1].lower() + ytr[1:], y["kosu"]),
-                           "↳ %s assistant robot (%s): %d runs" % (ten, yen[:1].lower() + yen[1:], y["kosu"])))
+                           "↳ %s assistant robot (%s): %s" % (ten, yen[:1].lower() + yen[1:], _say_en(y["kosu"], "runs"))))
         if x["kosu"]:
             say = ("%d koşu: %d bitti · %d durduruldu · %d sürüyor · ilk %s · son %s · adım adım günlüğü hazırlanıyor"
                    % (x["kosu"], x["bitti"], x["durduruldu"], x["suruyor"], gun(x["ilk"]), gun(x["son"])),
-                   "%d runs: %d finished · %d stopped · %d running · first %s · last %s · step-by-step log in preparation"
-                   % (x["kosu"], x["bitti"], x["durduruldu"], x["suruyor"], gun(x["ilk"], True), gun(x["son"], True)))
+                   "%s: %d finished · %d stopped · %d running · first %s · last %s · step-by-step log in preparation"
+                   % (_say_en(x["kosu"], "runs"), x["bitti"], x["durduruldu"], x["suruyor"], gun(x["ilk"], True), gun(x["son"], True)))
         else:
             say = ("kendisi bu sahipte koşmadı; yalnız asistan robotu koştu", "did not run itself under this owner; only its assistant robot ran")
         # Her kalem için "ne ölçtü · ne öğrendi · sonraki adım": asistan robotun raporu dökümde serbest metin; kişi ve müşteri adı
@@ -230,18 +237,19 @@ def kadro(m, v, k, kim):
              '<p class="sayac">' + m.s(
                 "%d şef oturumu (%s tarihinden beri) · %d iş akışı · asistan robotları: %d rol, %d koşu · son hareket %s"
                 % (rr["sef_oturumu"], gun(rr["ilk"]), rr["is_akisi"], r_rol, r_kosu, tarih(rr["son"])),
-                "%d conductor sessions (since %s) · %d workflows · assistant robots: %d roles, %d runs · last activity %s"
-                % (rr["sef_oturumu"], gun(rr["ilk"], True), rr["is_akisi"], r_rol, r_kosu, tarih(rr["son"], True))) + "</p>" +
+                "%s (since %s) · %s · assistant robots: %s, %s · last activity %s"
+                % (_say_en(rr["sef_oturumu"], "conductor sessions"), gun(rr["ilk"], True), _say_en(rr["is_akisi"], "workflows"),
+                   _say_en(r_rol, "roles"), _say_en(r_kosu, "runs"), tarih(rr["son"], True))) + "</p>" +
              '<p class="sayac">' + m.s(
                 "Reader'ın açtığı işçi oturumu: %d; onların asistan robotları: %d rol, %d koşu." % (s["isci_oturumu"], i_rol, i_kosu),
-                "Worker sessions Reader opened: %d; their assistant robots: %d roles, %d runs." % (s["isci_oturumu"], i_rol, i_kosu)) + "</p></div>")
+                "Worker sessions Reader opened: %d; their assistant robots: %s, %s." % (s["isci_oturumu"], _say_en(i_rol, "roles"), _say_en(i_kosu, "runs"))) + "</p></div>")
     # TEPE 3 · One Key Robotu (işi ölçülmedi: ████; tek tuş sayısıyla bağ kurulmaz)
     ok = next((x for x in v.get("tepe", []) if x["id"] == "one-key"), {})
     soz = ('<p class="sayac">' + m.s("The Reader'ın sözü: “%s”" % E.TEPE_SOZ, "In The Reader's words: “%s”" % E.TEPE_SOZ) + "</p>") if ok.get("kaynak") else ""
     p.append('<div class="rol" data-tepe="3"><h3>' + m.s(*E.TEPE_METIN["one-key"][:2]) + "</h3><p>" + m.s(*E.TEPE_METIN["one-key"][2:]) + "</p>" + soz + "</div>")
     # TEPE 4 · Reader'ın asistan robotları
     p.append('<details class="tik" data-tepe="4"><summary>' + m.s("Reader'ın asistan robotları", "Reader's assistant robots") +
-             '<span class="rozet">' + m.s("%d rol · %d koşu" % (r_rol, r_kosu), "%d roles · %d runs" % (r_rol, r_kosu)) + "</span></summary>"
+             '<span class="rozet">' + m.s("%d rol · %d koşu" % (r_rol, r_kosu), "%s · %s" % (_say_en(r_rol, "roles"), _say_en(r_kosu, "runs"))) + "</span></summary>"
              '<div class="ic"><div class="sistemler">' + _rol_satirlari(m, k, kim, reader_ozet, "Reader'ın", "Reader's") + "</div>"
              '<p class="aciklama">' + m.s(
                 "Rol, koşunun açıklamasından sabit kurallarla bulunur; açıklamanın kendisi basılmaz. Bir ajanın açtığı ajan, açanın altında “asistan robotu” olarak sayılır. Adım adım günlük hazırlanıyor: her koşunun kaydı canlı hareket listesine bağlanınca bu satırlar ona bağlanacak; o güne dek bağlantı verilmez.",
@@ -259,10 +267,10 @@ def isci_asistan(m, v, k, kim):
             '<p class="duz">' + m.s(
                 "Reader Robot'un açtığı işçi oturumları kendi asistan robotlarını koşturur: %d rol, %d koşu. Adlı robotların kendi asistan robotları yukarıda, her robotun satırında."
                 % (i_rol, i_kosu),
-                "The worker sessions Reader Robot opens run their own assistant robots: %d roles, %d runs. The named robots' own assistant robots are above, on each robot's row."
-                % (i_rol, i_kosu)) + "</p>" +
+                "The worker sessions Reader Robot opens run their own assistant robots: %s, %s. The named robots' own assistant robots are above, on each robot's row."
+                % (_say_en(i_rol, "roles"), _say_en(i_kosu, "runs"))) + "</p>" +
             ('<details class="tik"><summary>' + m.s("Rollerin dökümü", "Breakdown by role") +
-             '<span class="rozet">' + m.s("%d rol · %d koşu" % (i_rol, i_kosu), "%d roles · %d runs" % (i_rol, i_kosu)) + "</span></summary>"
+             '<span class="rozet">' + m.s("%d rol · %d koşu" % (i_rol, i_kosu), "%s · %s" % (_say_en(i_rol, "roles"), _say_en(i_kosu, "runs"))) + "</span></summary>"
              '<div class="ic"><div class="sistemler">' + _rol_satirlari(m, k, kim, isci_ozet, "işçi oturumunun", "the worker session's") +
              "</div></div></details>" if isci_ozet else "") + "</section>")
 
@@ -284,7 +292,7 @@ def robotlar(m, v, k, kim):
         notlar = [(ne_tr, ne_en)]
         if r.get("not"):
             notlar.append((_bas(r["not"][0]) + ".", _bas(r["not"][1], False) + "."))
-        kos = ("%d %s" % (r["kosu"], r["birim"][0]), "%d %s" % (r["kosu"], r["birim"][1])) if r["kosu"] is not None else ("koşu sayısı kayıtta yok", "run count not in the record")
+        kos = ("%d %s" % (r["kosu"], r["birim"][0]), _say_en(r["kosu"], r["birim"][1])) if r["kosu"] is not None else ("koşu sayısı kayıtta yok", "run count not in the record")
         notlar.append(("Son kayıt: %s · %s" % (tarih(r["son"]), kos[0]), "Last record: %s · %s" % (tarih(r["son"], True), kos[1])))
         notlar.append(("Ne ölçtü: %s · Ne öğrendi: %s · Sonraki adım: %s" % (r["olctu"][0], r["ogrendi"][0], r["sonraki"][0]),
                        "What it measured: %s · What it learned: %s · Next step: %s" % (r["olctu"][1], r["ogrendi"][1], r["sonraki"][1])))
@@ -292,7 +300,7 @@ def robotlar(m, v, k, kim):
         if own:
             n_rol, n_kosu = _toplam(own)
             notlar.append(("Asistan robotları: %d rol, %d koşu (%s)" % (n_rol, n_kosu, " · ".join("%s %d" % (E.ROL[x["rol"]][0], x["kosu"]) for x in own)),
-                           "Assistant robots: %d roles, %d runs (%s)" % (n_rol, n_kosu, " · ".join("%s %d" % (E.ROL[x["rol"]][1], x["kosu"]) for x in own))))
+                           "Assistant robots: %s, %s (%s)" % (_say_en(n_rol, "roles"), _say_en(n_kosu, "runs"), " · ".join("%s %d" % (E.ROL[x["rol"]][1], x["kosu"]) for x in own))))
         if r["log"] and r["log"].endswith("/log"):
             # Öz-denetim 5 (Robotlar/site/kayit/20260926-004806): satırdaki sayı günlükten yeni; bağlantı bunu söyler.
             bag = _bag(m, r["log"], "Günlüğü: basıldığı anda donmuş kayıt (satırdaki sayı daha yeni ölçüm)",
@@ -380,7 +388,7 @@ def sistemler(m, v, k, kim):
             n = sum(1 for x in xs if x["durum"] == d and x["sayilir"])
             if n:
                 parca_tr.append("%d %s" % (n, E.SISTEM_DURUM[d][0]))
-                parca_en.append("%d %s" % (n, E.SISTEM_DURUM[d][1]))
+                parca_en.append("%s (%d)" % (E.SISTEM_DURUM[d][1], n))   # EN'de durum öbeği sıfat: "3 old version" yerine "old version, not live (3)"
         if sum(int(x.split(" ")[0]) for x in parca_tr) != n_say:
             raise KadroDurdu("kadro: %s rozeti %d satırın %d'ini söylüyor. BASILMADI" % (g, n_say, sum(int(x.split(" ")[0]) for x in parca_tr)))
         # Rozet kısa (ortak CSS'te white-space:nowrap; uzun rozet 375 px'te taşıyordu); durum dökümü açılan bölümün ilk satırında.
@@ -390,7 +398,7 @@ def sistemler(m, v, k, kim):
         for d in E.SISTEM_DURUM:
             n = sum(1 for x in xs if x["durum"] == d and not x["sayilir"])
             if n:
-                dis_tr.append("%d %s" % (n, E.SISTEM_DURUM[d][0])); dis_en.append("%d %s" % (n, E.SISTEM_DURUM[d][1]))
+                dis_tr.append("%d %s" % (n, E.SISTEM_DURUM[d][0])); dis_en.append("%s (%d)" % (E.SISTEM_DURUM[d][1], n))
         ek_tr = ("; listede duran ama sayıya girmeyen: %s" % " · ".join(dis_tr)) if dis_tr else ""
         ek_en = ("; listed but not counted: %s" % " · ".join(dis_en)) if dis_en else ""
         dokum = '<p class="sayac">' + m.s("Durum: %s (toplam %d)%s." % (" · ".join(parca_tr), n_say, ek_tr),
