@@ -456,6 +456,65 @@ function ifHedef(d, ad, ctx) {
   assert.ok(hedefler.length <= 1, `${ad} çıkış ${dal}: birden çok hedef`);
   return hedefler.length ? hedefler[0].node : null;
 }
+// ── IF v1 boolean koşulu: value1 / value2 DÜZ METİN olamaz (boolean ya da tek ={{ }} ifadesi) ──
+// Neden (25 Eyl canlı arıza): IF v1 boolean koşulu değerleri TÜR dahil karşılaştırır (yukarıdaki IF_ISLEM: a === b).
+// value2 "true" (metin) yazılınca `true === "true"` hiç tutmaz, IF her girdide yanlış dala gider. Canlı yürütme 657
+// (ig-inbound, 25 Eyl 10:02): verify_ok = true iken "Token dogru mu?" yanlış dala gitti, Meta webhook doğrulaması
+// düştü. Aynı yazım 7 koşuldaydı; ig/wa-inbound "Ret beyani var mi?" de aralarında: ret beyanı hiç yakalanmıyordu.
+// Kilit tablosu (n8n-kilit-tablosu.mjs) bu değeri AYNEN kilitlemişti: tablo "şu an ne yazıyor"u tutar, "doğru mu"yu
+// değil. 90-KOD-DENETIMI.md O-1 aynı 7 yeri [HIPOTEZ] olarak yazmıştı.
+// Kural: boolean koşulda değer ya boolean ya tek bir ={{ … }} ifadesidir (ifadenin türü korunur); başka her metin
+// n8n'de metin kalır ve boolean'a hiç eşit olmaz. Kapsam: dizin + _eski/ (dosyanın bütünlük ve sır taramasıyla aynı
+// politika: emekli akış yeniden canlıya alınırsa kusuru taşımasın; _eski'deki 2 koşul zaten boolean). IF v2
+// (conditions.conditions) bu kuralın dışında; 25 Eyl'de dizinde v1 dışı IF düğümü 0.
+function ifMetinKusurlari(akislar) {
+  const kusurlar = [];
+  let sayi = 0;
+  for (const [f, d] of akislar) {
+    for (const n of d.nodes.filter((x) => x.type === 'n8n-nodes-base.if' && x.typeVersion === 1)) {
+      (n.parameters.conditions?.boolean || []).forEach((k, i) => {
+        sayi++;
+        for (const alan of ['value1', 'value2']) {
+          if (!(alan in k)) continue; // alan yoksa n8n varsayılanı false (boolean)
+          const v = k[alan];
+          if (typeof v === 'boolean' || (typeof v === 'string' && /^=\{\{[\s\S]*\}\}$/.test(v))) continue;
+          kusurlar.push(`${f} :: ${n.name} · boolean[${i}].${alan} = ${JSON.stringify(v)}`);
+        }
+      });
+    }
+  }
+  return { kusurlar, sayi };
+}
+test('IF v1 boolean koşulu: value1/value2 düz metin olamaz ("true"/"false" dahil); yalnız boolean ya da tek ={{ }} ifadesi', () => {
+  // Denetçinin kendisi kırmızı örnekle: metin "true" ve "false" yakalanır, boolean ve ifade geçer
+  const sahte = { nodes: [{ type: 'n8n-nodes-base.if', typeVersion: 1, name: 'sahte', parameters: { conditions: { boolean: [
+    { value1: '={{ $json.ok }}', value2: 'true' }, { value1: 'false', value2: true }, { value1: '={{ $json.ok }}', value2: false }] } } }] };
+  assert.deepEqual(ifMetinKusurlari([['sahte.json', sahte]]),
+    { kusurlar: ['sahte.json :: sahte · boolean[0].value2 = "true"', 'sahte.json :: sahte · boolean[1].value1 = "false"'], sayi: 3 });
+  const { kusurlar, sayi } = ifMetinKusurlari([...dosyalar, ...eskiler].map((f) => [f, oku(f)]));
+  assert.deepEqual(kusurlar, [], `\n  ${kusurlar.join('\n  ')}\n`);
+  assert.ok(sayi >= 28, `taranan boolean koşul ${sayi}: kapı boş geçmemeli`); // 25 Eyl: 28 (dizin 26 + _eski 2)
+});
+// Aynı 7 koşulun DAVRANIŞI, IF v1 taklidiyle: true girdi 0. dala, false girdi 1. dala. Düzeltmeden önce true girdi de
+// 1. dala gidiyordu; "Token dogru mu?" için bu, canlı yürütme 657'nin aynısıdır.
+test('düzeltilen 7 IF: true girdi true dalına, false girdi false dalına (yürütme 657 taklidi)', () => {
+  const ret = (v) => ({ $: (ad) => { assert.equal(ad, 'Ret (opt-out) tespiti'); return { item: { json: { is_optout: v } } }; } });
+  const lead = (v) => ({ $json: { lead_id: v ? 'lead-1' : null } });
+  const VAKA = [
+    ['ig-inbound.json', 'Token dogru mu?', (v) => ({ $json: { verify_ok: v } }), 'Respond: hub.challenge', 'Respond: dogrulama basarisiz'],
+    ['ig-inbound.json', 'Ret beyani var mi?', ret, 'Bastir + lead reddedildi', 'Lead bulundu mu?'],
+    ['ig-inbound.json', 'Lead bulundu mu?', lead, 'messages.in insert', 'Respond: no match (Meta 200)'],
+    ['ig-outbound.json', 'Kapi acik mi?', (v) => ({ $json: { gate_ok: v } }), 'Meta Graph API send', 'messages.status = suppressed/blocked'],
+    ['wa-inbound.json', 'Ret beyani var mi?', ret, 'Bastir + lead reddedildi', 'Lead bulundu mu?'],
+    ['wa-inbound.json', 'Lead bulundu mu?', lead, 'messages.in insert', 'Respond: no match'],
+    ['wa-outbound.json', 'Kapi acik mi?', (v) => ({ $json: { gate_ok: v } }), "Baileys worker'a forward", 'messages.status = suppressed/blocked'],
+  ];
+  for (const [f, ad, ctx, dogru, yanlis] of VAKA) {
+    const d = oku(f);
+    assert.equal(ifHedef(d, ad, ctx(true)), dogru, `${f} :: ${ad}: true girdi`);
+    assert.equal(ifHedef(d, ad, ctx(false)), yanlis, `${f} :: ${ad}: false girdi`);
+  }
+});
 // Webhook'tan başlayıp iki kapıyı AKIŞIN KENDİ bağlantıları ve IF koşullarıyla yürütür; varılan düğümü döner.
 // Postgres "İmza sırrı: Vault" düğümünün queryReplacement'ı KOŞAR (vaultDugumu): Kapı 1 çıktısından parametreler,
 // $N sırasıyla 0077 imzasına eşlenir; SQL'in kendisini teslim_bekcisi_sinama.py 35 aynı parametrelerle koşturur.

@@ -165,7 +165,7 @@
           "boolean": [
             {
               "value1": "={{ $json.gate_ok }}",
-              "value2": "true"
+              "value2": true
             }
           ]
         }
