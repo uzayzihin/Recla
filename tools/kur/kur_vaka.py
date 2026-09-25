@@ -10,6 +10,12 @@ Hedef  : $RECLA_HEDEF/vaka/<slug>/index.html                         (varsayıla
   aynı dizinde `<ad>.izin.json` (`tarih` ve `kanit` dolu) VE adlı md'nin "İzin ve yayın" bölümünde
   "Müşteri onayı: **yazılı, alındı**" ya da "Müşteri onayı: **sözlü, kayıtlı**" (bu durumda izin dosyasında tür `sözlü`
   şart; c668632, 23 Eyl). Biri eksikse adlı md yayına girmez, yalnız maske kapısı için okunur.
+  ASKI (kullanıcı kararı 25 Eyl 2026, "Onaya kadar adsız sürüme çek"): izin dosyasında durum alanı (`durum` ya da `durum_*`)
+  varsa geçerli olan dosyada EN SONDA durandır ve "İZİN VAR" demelidir. "ASKIDA" ya da başka söz → adlı sürüm basılmaz (varsayılan
+  koşuda not düşülür, adlı md istenirse IzinYok). Basılmış eski sayfa silinmez: noindex + vercel.json'da adsız ikize geçici (307)
+  yönlendirme + site haritasından çıkış ayrı iştir (test/vaka-askida.test.mjs). Askı, en sona "İZİN VAR ..." diyen yeni bir durum
+  alanı yazılınca kalkar; eski satır silinmez. Yalnız herkese açık /vaka sayfası içindir: müşterinin kendi portalı (kur_musteri,
+  noindex, yalnız müşteriye) izin kaydının `durum` alanını okur, askı onu durdurmaz.
 
 KAPILAR (biri düşerse HİÇBİR sayfa yazılmaz, çıkış kodu 0 değil):
   maske · em dash · araç adı · kişisel veri · dosya adı ve kayıt dizini · ölü çip ve baloncuk metni ·
@@ -27,7 +33,7 @@ from kur_ortak import (KAYIT_BASLIK, kayit_yolu, meta, kafa, KIM, HAREKET, k, us
 # F7b · öz-denetim 6. tur Y3: burada ikinci bir katla() vardı ve aynı şeyi yapmıyordu (aksanı korurdu: "Sağlık" → "sağlik"),
 # commit başlığı ise "katlama tek reçete" diyordu. Maske kapısı artık kur_karne ile aynı katlamayla ölçer (daha sıkı:
 # "Foo-Bar" ile "foo bar" da eşleşir).
-from kur_karne import katla
+from kur_karne import katla, _KATLA
 
 VAKA_KOK = _OLCUM_KOK/"Bilinc"/"recla"/"vakalar"
 ROBOTLAR = _OLCUM_KOK/"Robotlar"
@@ -49,6 +55,20 @@ BEYAZ_DOSYA = {"kosu.txt", "olcum.json", "sonda.py", "teslim.md", "kontrol.py", 
 KANIT_NOTU = "Her satırın kanıt dosyası koşu kaydında duruyor, dosya adları basılmaz. " + k("SJ9l98kf")
 ONAY = "Müşteri onayı: **yazılı, alındı**"
 ONAY_SOZLU = "Müşteri onayı: **sözlü, kayıtlı**"  # şef kararı 23 Eyl: kaydı olan sözlü onay (izin.json tur+kanit dolu) da geçerli
+# ASKI (25 Eyl): izin kaydının geçerli durumu dosyada en sonda duran durum alanıdır (tarihli ek, ör. durum_25eyl; eski satır silinmez).
+# Karşılaştırma Türkçe katlamayla (CLAUDE.md §2, kur_karne'nin tablosu): "İZİN VAR" · "İzin var" · "IZIN VAR" aynı. Noktalama korunur,
+# ardından harf gelemez: "İZİN VARSAYILAN" ve "izin: var mı" izin değildir. "askıda" gövdesi yalnız sebep cümlesini seçer; karar
+# "İZİN VAR" demeyen her durumda aynıdır: basılmaz.
+IZIN_VAR = re.compile(r"izin\s+var(?![a-z0-9])")
+
+def son_durum(d):
+    """(alan adı, değer): izin kaydında dosya sırasıyla EN SONDAKİ durum alanı ('durum' ya da 'durum_*'); yoksa (None, "")."""
+    alan = [a for a in d if a == "durum" or str(a).startswith("durum_")]
+    return (alan[-1], str(d[alan[-1]] or "").strip()) if alan else (None, "")
+
+def durum_izinli(deger):
+    """Durum değeri izin veriyor mu: Türkçe katlanmış (noktalaması korunmuş) metin 'izin var' ile başlıyor."""
+    return IZIN_VAR.match(str(deger).translate(_KATLA).lower().strip()) is not None
 ETIKET = {"#": "Adım"}          # dar ekranda satır karta döner; "#" etiket olarak okunmaz
 # KAYNAK İZİ (kullanıcı kararı 23 Eyl, MEKANIZMA-ADI §3.2): vaka md'si robotun iç belgesidir ve "Ders" sütunu, "ders kimliği"
 # yazar; sitenin tabiri kaynak izidir. Çeviri basımda yapılır, md'ye dokunulmaz (vaka skill'inin çıktısı, başka oturum yazar).
@@ -96,7 +116,8 @@ def izin_bolumu(metin):
     return m_.group(1) if m_ else None
 
 def izin(adli_md):
-    """(izinli mi, sebep). İki şart birden: izin dosyası (tarih + kanit dolu) VE md'de onay satırı (yazılı ya da kayıtlı sözlü)."""
+    """(izinli mi, sebep). İki şart birden: izin dosyası (tarih + kanit dolu) VE md'de onay satırı (yazılı ya da kayıtlı sözlü).
+    Askı (25 Eyl): izin dosyasının en sondaki durum alanı 'İZİN VAR' demiyorsa izin yok sayılır (ör. durum_25eyl: ASKIDA)."""
     j = adli_md.with_name(adli_md.stem + ".izin.json")
     if not j.is_file():
         return False, "izin dosyası yok"
@@ -106,6 +127,12 @@ def izin(adli_md):
         return False, "izin dosyası okunamadı"
     if not isinstance(d, dict) or not str(d.get("tarih") or "").strip() or not str(d.get("kanit") or "").strip():
         return False, "izin dosyasında tarih ya da kanit boş"
+    alan, durum = son_durum(d)
+    if alan is not None and not durum_izinli(durum):
+        # Sebep cümlesi durumun metnini basmaz (kişi adı taşıyabilir; konsol da bir yayın yeridir), yalnız alanın adını.
+        if katla(durum).startswith("askida"):
+            return False, "izin askıda (izin dosyasının son durum alanı %s: ASKIDA)" % alan
+        return False, "izin dosyasının son durum alanı %s 'İZİN VAR' demiyor" % alan
     bolum = izin_bolumu(adli_md.read_text(encoding="utf-8"))
     if bolum is None:
         return False, "md'de 'İzin ve yayın' bölümü yok"
@@ -644,6 +671,12 @@ def sina():
         return durdu, yazilan, mesaj
 
     A, E = lambda v: v/a_md.name, lambda v: v/e_md.name
+
+    def izin_yaz(v, d):
+        E(v).with_name(e_md.stem + ".izin.json").write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Gerçek izin kaydının 25 Eyl biçimi (KURGU değerlerle): ilk durum İZİN VAR, altına tarihli ek ASKIDA.
+    ASKI_KURGU = {"tarih": "22 Eylül 2026", "kanit": "KURGU-sinama", "tur": "sözlü: KURGU",
+                  "durum": "İZİN VAR (sözlü, kayıtlı): KURGU", "durum_25eyl": "ASKIDA (KURGU): sahibin onayı yok"}
     ilk = "Her satır bir ölçümdür"
     kirmizi = [
         ("müşteri adı enjekte (giriş paragrafı)", lambda v: degistir(A(v), ilk, ad + " " + ilk)),
@@ -671,6 +704,12 @@ def sina():
         ("md 'sözlü, kayıtlı', izin dosyasında tur YOK", lambda v: (
             degistir(E(v), "Müşteri onayı: **yok**", ONAY_SOZLU),
             E(v).with_name(e_md.stem + ".izin.json").write_text(json.dumps({"tarih": "22 Eylül 2026", "kanit": "KURGU-sinama"}), encoding="utf-8"))),
+        # ASKI (25 Eyl): öbür iki şart TUTARKEN (md 'sözlü, kayıtlı' + tur sözlü + ilk durum İZİN VAR) en sondaki durum ASKIDA → basılmaz.
+        ("izin kaydının son durumu ASKIDA (öbür şartlar tam)", lambda v: (
+            degistir(E(v), "Müşteri onayı: **yok**", ONAY_SOZLU), izin_yaz(v, ASKI_KURGU)), "izin askıda"),
+        ("izin kaydının son durumu 'İZİN VAR' demiyor", lambda v: (
+            degistir(E(v), "Müşteri onayı: **yok**", ONAY),
+            izin_yaz(v, {"tarih": "22 Eylül 2026", "kanit": "KURGU-sinama", "durum": "İZİN VARSAYILAN: KURGU"})), "'İZİN VAR' demiyor"),
     ]
     kalan = 0
     print("kur_vaka sınama · geçici dizin: %s" % kok)
@@ -683,9 +722,10 @@ def sina():
     araclar = [e for e, _ in kirmizi if e.startswith("araç adı: ")]
     print("  KIRMIZI %-44s %d/%d durdu, yazılan 0" % ("araç adı (her ad ayrı enjekte)", len(araclar), len(araclar)))
     if e_md.is_file():
-        for etiket, boz in adli_kirmizi:
+        for etiket, boz, *sebep in adli_kirmizi:
             durdu, yazilan, mesaj = kos(boz, istek_adli=True)
-            ok = durdu and not yazilan and mesaj.startswith("IzinYok")
+            # sebep verilen örnekte doğru sebeple durmalı (askı örneği tur ya da onay satırı yüzünden durursa askıyı sınamamıştır)
+            ok = durdu and not yazilan and mesaj.startswith("IzinYok") and all(s_ in mesaj for s_ in sebep)
             kalan += not ok
             print("  KIRMIZI %-44s %s · yazılan %d · %s" % (etiket, "BASILMADI" if ok else "BASILDI/HATA", len(yazilan), mesaj[:90]))
     else:
@@ -730,8 +770,54 @@ def sina():
             ok3, m3 = False, str(e)[:120]
         kalan += not ok3
         print("  YEŞİL   %-44s %s · %s" % ("kayıtlı sözlü onay (kurgu veri)", "GEÇTİ" if ok3 else "KALDI", m3))
+    n_yesil = 3
+    # YEŞİL 4 · askı, VARSAYILAN koşu (gerçek basım yolu): yalnız anonim sayfa yazılır, adlı sürüm notla düşer
+    if e_md.is_file():
+        n_yesil += 1
+        v, h = hazirla()
+        degistir(E(v), "Müşteri onayı: **yok**", ONAY_SOZLU)
+        izin_yaz(v, ASKI_KURGU)
+        try:
+            plan, notlar = calistir(v, ROBOTLAR, h, sessiz=True)
+            yaz = sorted(str(p.relative_to(h)) for p in h.rglob("*.html"))
+            ok4 = yaz == ["vaka/danismanlik-gorunurluk/index.html"] and len(notlar) == 1 and "izin askıda" in notlar[0]
+            m4 = "yazılan %s · %s" % (yaz, notlar)
+        except SystemExit as e:
+            ok4, m4 = False, str(e)[:120]
+        kalan += not ok4
+        print("  YEŞİL   %-44s %s · %s" % ("askı: varsayılan koşu yalnız anonimi yazar", "GEÇTİ" if ok4 else "KALDI", m4))
+    # YEŞİL 5 · askı kalktı (KURGU): ASKIDA'nın altına en sona "İZİN VAR" diyen yeni durum → adlı sürüm yeniden basılır
+    if e_md.is_file():
+        n_yesil += 1
+        v, h = hazirla()
+        degistir(E(v), "Müşteri onayı: **yok**", ONAY_SOZLU)
+        izin_yaz(v, dict(ASKI_KURGU, durum_28eyl="İZİN VAR (yazılı, sahibinden): KURGU"))
+        try:
+            plan, notlar = calistir(v, ROBOTLAR, h, sessiz=True)
+            yaz = sorted(p.parent.name for p in h.rglob("index.html"))
+            ok5 = len(yaz) == 2 and e_md.stem in yaz and not notlar
+            m5 = "yazılan %d sayfa (anonim + adlı)" % len(yaz)
+        except SystemExit as e:
+            ok5, m5 = False, str(e)[:120]
+        kalan += not ok5
+        print("  YEŞİL   %-44s %s · %s" % ("askı kalktı: en sonda yeni 'İZİN VAR'", "GEÇTİ" if ok5 else "KALDI", m5))
+    # KÜLLİYAT · durum okuma (CLAUDE.md §4: eşleşmesi ve eşleşmemesi gerekenler). Değer → izin veriyor mu; kayıt → son durum alanı.
+    n_yesil += 1
+    izinli_ = ["İZİN VAR (sözlü, kayıtlı)", "İzin var", "IZIN VAR: yazılı", "izin  var"]
+    izinsiz_ = ["ASKIDA (25 Sep 2026 18:32): sahibin onayı yok", "Askıda", "askıdadır", "İZİN YOK", "İZİN VARSAYILAN",
+                "izin: var mı bilinmiyor", "", "onay bekleniyor", "VAR İZİN"]
+    kayit_ = [({"durum": "İZİN VAR", "durum_25eyl": "ASKIDA"}, "durum_25eyl", False),
+              ({"durum": "İZİN VAR", "durum_25eyl": "ASKIDA", "durum_28eyl": "İZİN VAR (yazılı)"}, "durum_28eyl", True),
+              ({"durum": "İZİN VAR (sözlü, kayıtlı)", "ek_oneri": "ASKIDA değil, öneri"}, "durum", True),
+              ({"tarih": "x", "kanit": "y"}, None, None), ({"durumlar": "ASKIDA"}, None, None)]
+    sasan = ([("izinli", x) for x in izinli_ if not durum_izinli(x)] + [("izinsiz", x) for x in izinsiz_ if durum_izinli(x)]
+             + [("kayıt", d_) for d_, a_, b_ in kayit_ if son_durum(d_)[0] != a_ or (b_ is not None and durum_izinli(son_durum(d_)[1]) != b_)])
+    kalan += bool(sasan)
+    print("  YEŞİL   %-44s %s · izinli %d · izinsiz %d · kayıt %d · şaşan %d%s"
+          % ("durum külliyatı (son durum alanı + İZİN VAR)", "KALDI" if sasan else "GEÇTİ", len(izinli_), len(izinsiz_), len(kayit_),
+             len(sasan), (" · " + repr(sasan[:3])) if sasan else ""))
     toplam = len(kirmizi) + (len(adli_kirmizi) if e_md.is_file() else 0)
-    print("kur_vaka sınama: kırmızı %d örnek · yeşil 3 · kalan %d" % (toplam, kalan))
+    print("kur_vaka sınama: kırmızı %d örnek · yeşil %d · kalan %d" % (toplam, n_yesil, kalan))
     if kalan:
         raise SystemExit(1)
 
