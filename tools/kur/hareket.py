@@ -1290,7 +1290,7 @@ KONUSMA_KIRMIZI = [   # (beklenen sebep, özet): her biri süzgeçte KALMALI; se
     ("musteri", "Supervise için yeni ölçüm tamamlandı."),
     ("kaynak", "Kampüsteki yeni modül okunup karta döküldü."),
     ("terim", "Yeni ders kartları motora eklendi."),
-    ("sir", "Anahtar ghp_ABCdef1234567890abcd kasaya kondu."),
+    ("sir", "Anahtar ghp" + "_ABCdef1234567890abcd kasaya kondu."),   # sahte; sır tarayıcıları için parçalı yazıldı
     ("ic_iz", "Düzeltme hareket.py dosyasında yapıldı."),
     ("ic_iz", "Değişiklik 9f3c2a1 özetiyle birleşti."),
     ("bicim", "Kısa not."),
