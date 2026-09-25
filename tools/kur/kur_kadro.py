@@ -367,7 +367,10 @@ def sistemler(m, v, k, kim):
                 parca_en.append("%d %s" % (n, E.SISTEM_DURUM[d][1]))
         if sum(int(x.split(" ")[0]) for x in parca_tr) != n_say:
             raise KadroDurdu("kadro: %s rozeti %d satırın %d'ini söylüyor. BASILMADI" % (g, n_say, sum(int(x.split(" ")[0]) for x in parca_tr)))
-        rozet = ("%d · %s" % (n_say, " · ".join(parca_tr)), "%d · %s" % (n_say, " · ".join(parca_en)))
+        # Rozet kısa (ortak CSS'te white-space:nowrap; uzun rozet 375 px'te taşıyordu); durum dökümü açılan bölümün ilk satırında.
+        rozet = ("%d sistem" % n_say, "%d systems" % n_say)
+        dokum = '<p class="sayac">' + m.s("Durum: %s (toplam %d)." % (" · ".join(parca_tr), n_say),
+                                          "Status: %s (%d in total)." % (" · ".join(parca_en), n_say)) + "</p>"
         satirlar = []
         for x in xs:
             a_tr, a_en, n_tr, n_en = _sistem_adi(x, v)
@@ -381,7 +384,7 @@ def sistemler(m, v, k, kim):
             son = '<p class="aciklama">' + m.s("Son çalışma, ne ölçtüğü, ne öğrendiği ve sonraki adımı: bu sistemler kendi başına rapor yazmaz, kayıtta yok. Kaynak izi, dosyasında kayıtlı kimlik varsa satırında.",
                                               "Last run, what it measured, learned and does next: these systems write no report of their own; not in the record. The Source Trail is on its row when its file records an ID.") + "</p>"
         p.append('<details class="tik"><summary>' + m.s(*E.SISTEM_GRUP[g]) + '<span class="rozet">' + m.s(*rozet) + "</span></summary>"
-                 '<div class="ic"><div class="sistemler">' + "".join(satirlar) + "</div>" + son + "</div></details>")
+                 '<div class="ic">' + dokum + '<div class="sistemler">' + "".join(satirlar) + "</div>" + son + "</div></details>")
     p.append("</section>")
     return "".join(p)
 
@@ -439,6 +442,21 @@ def numarali(m, v, k, kim):
         p.append('<p class="aciklama">' + m.s(tr + ". Robot sayısına girmez.", en + ". Not counted among the robots.") + "</p>")
     p.append("</section>")
     return "".join(p)
+
+
+# ——— ROZET KAPISI: ortak CSS'te .rozet white-space:nowrap; uzun rozet 375 px'te sağdan taşar (26 Eyl ölçümü: 4 öğe) ———————
+ROZET_EN_COK = 24
+
+def rozet_kapisi(h, en):
+    """Kadro bölümlerindeki her rozetin TR ve EN metni en çok ROZET_EN_COK karakter. en: {i18n anahtarı: EN metni}."""
+    uzun = []
+    for kk, tr in re.findall(r'<span class="rozet"><span data-i18n="(k\d+)">([^<]*)</span>', h):
+        for t in (tr, en.get(kk, "")):
+            if len(t) > ROZET_EN_COK:
+                uzun.append(t)
+    if uzun:
+        raise KadroDurdu("kadro: rozet %d karakteri aşıyor (375 px'te taşar): %r. BASILMADI" % (ROZET_EN_COK, uzun[:3]))
+    return True
 
 
 # ——— SIRA KAPISI (basılı sayfa) ———————————————————————————————————————————————————————————————————————————————
@@ -573,4 +591,5 @@ def sina_html(v, ham=False):
          numarali(m, v, k, kim) + kaynaklar(m, v, k, kim))
     kadro_kapisi(h, m.tr.values(), m.en.values())
     hiyerarsi_kapisi(h)
+    rozet_kapisi(h, m.en)
     return h if ham else h + json.dumps(m.tr, ensure_ascii=False) + json.dumps(m.en, ensure_ascii=False)

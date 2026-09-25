@@ -115,7 +115,7 @@ Eski `/robots` "Üç robot, iki üst rol" ve "3 robot" diyordu; "3" `kur_r.py`'d
 
 ```bash
 python3 tools/kur/envanter.py                                   # ölçer, özet yazar; dosya yazmaz
-python3 tools/kur/envanter.py --sina                            # kırmızı 19 · yeşil 5 (geçici kopyada)
+python3 tools/kur/envanter.py --sina                            # kırmızı 20 · yeşil 6 (geçici kopyada)
 python3 tools/kur/envanter.py --yaz tools/kur/envanter-son.json # sayfanın kaynağı
 RECLA_OLCUM_KOK=<kesit> RECLA_KESIT=<an> python3 tools/kur/kur_r.py robots.html   # öteki sayılar kesitle (yukarıda)
 node --test test/robots-envanter.test.mjs

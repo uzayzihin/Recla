@@ -660,6 +660,7 @@ P.append(_ARAC_HTML)
 _KD.kadro_kapisi(_KADRO_HTML, [m.tr[a] for a in _KD_ANAHTAR], [m.en[a] for a in _KD_ANAHTAR])
 # SIRA KAPISI: tepe dörtlü bitişik ve ilk; numaralı robotlar araçlardan sonra (kırmızı örnekler: envanter.py --sina K12).
 _KD.hiyerarsi_kapisi(_KADRO_HTML)
+_KD.rozet_kapisi(_KADRO_HTML, m.en)
 
 # dürüstlük
 P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Söylemediğimiz şey yok", "Nothing left unsaid") + "</h2>"

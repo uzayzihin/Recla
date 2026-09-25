@@ -1480,6 +1480,14 @@ def sina():
         r6_bas = h.index('data-numarali="robot-6"')
         r6_bas = h.rindex("<div", 0, r6_bas)
         r6_son = h.index("</div>", h.index("</p>", r6_bas)) + len("</div>")
+        # K15 · ROZET: 375 px'te taşan uzun rozet DURUR (26 Eyl: "23 · 16 açık · 4 kapalı · 3 yalnız depoda, canlı listede yok")
+        assert kur_kadro.rozet_kapisi(h, {})
+        yesil += 1
+        try:
+            kur_kadro.rozet_kapisi('<span class="rozet"><span data-i18n="k1">23 · 16 açık · 4 kapalı · 3 yalnız depoda</span></span>', {})
+            raise AssertionError("rozet_kapisi uzun rozeti geçirdi")
+        except kur_kadro.KadroDurdu:
+            kirmizi += 1
         # K14 · SAYFA düzeyi (hero dahil): tepeden önce kaynak alanı ya da robot adı DURUR; adsız hero geçer
         assert kur_kadro.sayfa_sira_kapisi('<section class="hero"><p>9 robot · 9 kaynak kaydı</p></section>' + h)
         yesil += 1
