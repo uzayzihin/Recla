@@ -2269,13 +2269,13 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-pwa-hint .rc-pwa__close:hover{opacity:1}
 
 /* SW update banner — PWA standalone'da yeni sürüm hazır olunca */
-#rc-sw-update{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:9999;display:flex;align-items:center;gap:10px;background:var(--gold);color:var(--bg);border-radius:14px;padding:10px 12px;box-shadow:0 12px 32px rgba(0,0,0,0.25);font-family:'Inter',system-ui,sans-serif;animation:rcPwaIn .35s cubic-bezier(.2,.8,.2,1)}
-@media(min-width:640px){#rc-sw-update{left:auto;right:18px;width:min(380px,calc(100vw - 36px))}}
-#rc-sw-update .rc-sw-update__icon{font-size:16px}
-#rc-sw-update .rc-sw-update__msg{flex:1;font:600 12.5px/1.4 'Inter',sans-serif}
-#rc-sw-update .rc-sw-update__cta{background:rgba(255,255,255,.95);color:var(--ink);border:0;padding:7px 13px;border-radius:9px;font:700 12.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit;flex-shrink:0}
-#rc-sw-update .rc-sw-update__close{background:none;border:0;color:var(--bg);font-size:20px;line-height:1;padding:2px 6px;cursor:pointer;opacity:.7;font-family:inherit}
-#rc-sw-update .rc-sw-update__close:hover{opacity:1}
+#rc-sw-update,#rc-owner-band{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:9999;display:flex;align-items:center;gap:10px;background:var(--gold);color:var(--bg);border-radius:14px;padding:10px 12px;box-shadow:0 12px 32px rgba(0,0,0,0.25);font-family:'Inter',system-ui,sans-serif;animation:rcPwaIn .35s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:640px){#rc-sw-update,#rc-owner-band{left:auto;right:18px;width:min(380px,calc(100vw - 36px))}}
+#rc-sw-update .rc-sw-update__icon,#rc-owner-band .rc-sw-update__icon{font-size:16px}
+#rc-sw-update .rc-sw-update__msg,#rc-owner-band .rc-sw-update__msg{flex:1;font:600 12.5px/1.4 'Inter',sans-serif}
+#rc-sw-update .rc-sw-update__cta,#rc-owner-band .rc-sw-update__cta{background:rgba(255,255,255,.95);color:var(--ink);border:0;padding:7px 13px;border-radius:9px;font:700 12.5px 'Inter',sans-serif;cursor:pointer;font-family:inherit;flex-shrink:0}
+#rc-sw-update .rc-sw-update__close,#rc-owner-band .rc-sw-update__close{background:none;border:0;color:var(--bg);font-size:20px;line-height:1;padding:2px 6px;cursor:pointer;opacity:.7;font-family:inherit}
+#rc-sw-update .rc-sw-update__close:hover,#rc-owner-band .rc-sw-update__close:hover{opacity:1}
 
 /* Toast host + entries */
 #rc-toast-host{position:fixed;z-index:10001;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none;font-family:'Inter',system-ui,sans-serif;max-width:calc(100vw - 24px)}
@@ -11821,7 +11821,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 
   let supaMod = null;
   async function loadSupabase() {
-    if (!supaMod) supaMod = await import('https://esm.sh/@supabase/supabase-js@2');
+    if (!supaMod) supaMod = await import('https://esm.sh/@supabase/supabase-js@2.117.1');
     return supaMod;
   }
 
@@ -12052,8 +12052,34 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
           window._reclaStorageListenerBound = true;
           window.addEventListener('storage', (e) => {
             if (e.key === 'recla.last_owner_id' && e.newValue && e.newValue !== owner.id) {
-              // Başka tab'da farklı owner login oldu → bu tab güvenli olsun
-              location.reload();
+              // Başka tab'da farklı owner login oldu → bu tab güvenli olsun.
+              // SW yenilemesiyle aynı koruma (25 Eyl 0b): aynı owner kimliği için
+              // en fazla 1 otomatik yenileme (sessionStorage 'recla.owner_reload_v');
+              // ikinci kez ya da depo yazılamıyorsa yenileme yok, bant gösterilir.
+              // Bant kimliği AYRI (rc-owner-band): SW dinleyicisinin "çift göstermesin" erken
+              // dönüşü bu bandı kendi bandı sanmasın; yoksa owner bandı ekrandayken gerçek
+              // yeni-sürüm mesajı sessizce kaybolur (denetçi 25 Eyl 03:02, PR #65 incomplete).
+              const OWNER_RELOAD_KEY = 'recla.owner_reload_v';
+              let yenilenebilir = false;
+              try {
+                if (sessionStorage.getItem(OWNER_RELOAD_KEY) !== e.newValue) {
+                  sessionStorage.setItem(OWNER_RELOAD_KEY, e.newValue);
+                  yenilenebilir = true;
+                }
+              } catch (_) { yenilenebilir = false; }
+              if (yenilenebilir) { location.reload(); return; }
+              if (document.getElementById('rc-owner-band')) return;
+              const banner = document.createElement('div');
+              banner.id = 'rc-owner-band';
+              banner.innerHTML = `
+                <span class="rc-sw-update__icon">✨</span>
+                <span class="rc-sw-update__msg">Başka bir sekmede farklı hesapla giriş yapıldı.</span>
+                <button class="rc-sw-update__cta" data-sw-update>Yenile</button>
+                <button class="rc-sw-update__close" data-sw-dismiss aria-label="Kapat">×</button>
+              `;
+              document.body.appendChild(banner);
+              banner.querySelector('[data-sw-update]').addEventListener('click', () => location.reload());
+              banner.querySelector('[data-sw-dismiss]').addEventListener('click', () => banner.remove());
             }
           });
         }
@@ -13157,26 +13183,40 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     rcToast((type === 'email' ? 'Email' : type) + ' bağlandı.', 'success');
   }
 
-  // New SW activated → the network-first fetch already brought us fresh
-  // HTML on this reload, but assets cached by older SW versions can still
-  // linger. Reload once on first update so the page picks up the new
-  // shell completely. Guarded by a flag to avoid loops.
+  // Yeni SW aktif oldu → ağ-önce fetch bu yüklemede taze HTML'i zaten getirdi,
+  // ama eski SW sürümlerinin önbelleklediği varlıklar kalmış olabilir. Sayfa
+  // yeni kabuğu tam alsın diye BİR kez yenilenir. Bayrak GERÇEK: sessionStorage
+  // 'recla.sw_reload_v' = yenilemeyi tetikleyen önbellek adı (sw.js CACHE).
+  // Aynı sürüm için ikinci mesaj yenilemez, bant gösterir → döngü olmaz.
+  // (25 Eyl 0b: Safari'de /app kendiliğinden yenileniyordu; sw.js artık ilk
+  // kurulumda mesaj yollamıyor, sayfa da sürüm başına en fazla 1 yenileme yapar.)
+  const SW_RELOAD_KEY = 'recla.sw_reload_v';
+  function rcSwYenilemeYapildi(surum) {
+    try { return sessionStorage.getItem(SW_RELOAD_KEY) === surum; } catch (_) { return true; } // depo yoksa yenileme yok
+  }
+  function rcSwYenilemeIsaretle(surum) {
+    try { sessionStorage.setItem(SW_RELOAD_KEY, surum); return true; } catch (_) { return false; }
+  }
   if ('serviceWorker' in navigator) {
-    // Yeni SW aktif olunca: composer'da yazı yoksa OTOMATIK reload. Yazı
-    // varsa banner — kullanıcı yarım yazıyı kaybetmesin. Browser + PWA
+    // Yeni SW aktif olunca: composer'da yazı yoksa OTOMATIK reload (sürüm
+    // başına 1). Yazı varsa ya da bu sürüm için zaten yenilendiyse banner —
+    // kullanıcı yarım yazıyı kaybetmesin, sayfa titremesin. Browser + PWA
     // standalone, her ikisinde de çalışır (Yusuf Safari Browser'da
     // takılırsa hard reload bilmesi gerekmesin).
     navigator.serviceWorker.addEventListener('message', (e) => {
       if (e.data?.type !== 'recla-sw-updated') return;
       if (document.getElementById('rc-sw-update')) return; // çift göstermesin
+      const surum = String(e.data.cache || 'bilinmiyor');
       const composer = document.querySelector('#rc-composer, [data-composer], textarea, input[type="text"]');
       const hasDraft = composer && composer.value && composer.value.trim().length > 0;
-      if (!hasDraft) {
+      // Bayrak yazılamıyorsa (özel pencere, depo kapalı) otomatik yenileme yok:
+      // yenileme sayısı sınırlanamıyorsa bant gösterilir, döngü riski alınmaz.
+      if (!hasDraft && !rcSwYenilemeYapildi(surum) && rcSwYenilemeIsaretle(surum)) {
         // Otomatik reload — sessiz, kullanıcı bir şey kaybetmez
         location.reload();
         return;
       }
-      // Yarım yazı var → banner, kullanıcı seçsin
+      // Yarım yazı var ya da bu sürüm için yenileme yapıldı → banner, kullanıcı seçsin
       const banner = document.createElement('div');
       banner.id = 'rc-sw-update';
       banner.innerHTML = `

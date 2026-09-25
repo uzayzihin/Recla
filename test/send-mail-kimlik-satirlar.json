@@ -1,0 +1,23 @@
+{
+  "_kaynak": "supabase/tests/gunluk_temas_sinama.py --satir-yaz (yerel PG, repo migration'ları; elle yazılmaz)",
+  "satirlar": {
+    "bos": {
+      "message_status": "queued",
+      "kind": "outreach",
+      "bugun_temas": 0,
+      "gunluk_temas_tavani": 1
+    },
+    "bugun": {
+      "message_status": "queued",
+      "kind": "outreach",
+      "bugun_temas": 1,
+      "gunluk_temas_tavani": 1
+    },
+    "kanal": {
+      "message_status": "queued",
+      "kind": "outreach",
+      "bugun_temas": 1,
+      "gunluk_temas_tavani": 1
+    }
+  }
+}

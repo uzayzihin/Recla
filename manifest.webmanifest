@@ -3,7 +3,7 @@
   "short_name": "Recla",
   "description": "Küçük işletme sahibinin elindeki satış robotu.",
   "lang": "tr",
-  "start_url": "/app/",
+  "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "display_override": [
@@ -30,7 +30,7 @@
       "name": "Yeni tarama",
       "short_name": "Tarama",
       "description": "Recla yeni lead tarar",
-      "url": "/app/?rc=scan",
+      "url": "/app?rc=scan",
       "icons": [
         {
           "src": "/icon.svg",
@@ -43,7 +43,7 @@
       "name": "Sohbetler",
       "short_name": "Sohbetler",
       "description": "Tüm konuşmaları aç",
-      "url": "/app/?rc=convos",
+      "url": "/app?rc=convos",
       "icons": [
         {
           "src": "/icon.svg",

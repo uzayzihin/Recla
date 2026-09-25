@@ -88,6 +88,13 @@ export const PG_ESLEME = {
     ["$('Meta webhook parse').item.json.ig_user_id", "kar:channels.credentials->>ig_user_id"],
     ["$('Meta webhook parse').item.json.sender_id", "kar:messages.meta->>from_igsid"],
   ],
+  "ig-inbound.json :: İmza sırrı: Vault (beklenen imza)": [
+    ["$json.govde_b64", "fn:meta_imza_beklenen.p_govde_b64"],
+  ],
+  "ig-inbound.json :: Meta doğrulama: Vault (fail-closed)": [
+    ["String(($json.query || {})['hub.mode'] || '')", "kosul"],
+    ["String(($json.query || {})['hub.verify_token'] || '')", "fn:meta_webhook_jetonu_dogru.p_jeton"],
+  ],
   "ig-inbound.json :: Bastir + lead reddedildi": [
     ["$('Meta webhook parse').item.json.sender_id", "col:messages.source_address · fn:suppress_contact.p_addr · json:from_igsid · ~col:messages.meta"],
     ["$json.owner_id || ''", "col:messages.owner_id · fn:log_event.p_owner_id · fn:suppress_contact.p_owner_id · kosul"],
@@ -134,7 +141,7 @@ export const PG_ESLEME = {
     ["$json.uyari", "fn:log_event.p_payload"],
   ],
   "lead-search.json :: Owner + meta.api_keys oku": [
-    ["{{ $json.body.owner_id }}", "kar:owners.id"],
+    ["$json.body.owner_id", "kar:owners.id"],
   ],
   "lead-search.json :: Leads tablosu upsert": [
     ["(girdi alanları ad ad eşlenir)", "col:leads.*"],
@@ -250,16 +257,8 @@ export const PG_ESLEME = {
     ["JSON.stringify({ workflow: 'teshis-formu', email: $json.email, notify: $json.notify, mail_hazir: $json.mail_hazir, mail_sebep: $json.mail_sebep })", "fn:log_event.p_payload"],
     ["$json.severity", "fn:log_event.p_severity"],
   ],
-  "wa-command-panel.json :: Owner match (from_wa)": [
-    ["{{ $json.from_wa }}", "kar:owners.wa_phone"],
-  ],
-  "wa-command-panel.json :: Top 10 lead": [
-    ["{{ $('Slash komut parse').item.json.owner_id }}", "kar:leads.owner_id"],
-    ["{{ $('Slash komut parse').item.json.args === 'bugün' ? \"AND created_at > NOW() - INTERVAL '1 day'\" : $('Slash komut parse').item.json.args === 'hafta' ? \"AND created_at > NOW() - INTERVAL '7 days'\" : '' }}", "sql-parcasi"],
-  ],
-  "wa-command-panel.json :: Pending batch sayısı": [
-    ["{{ $('Slash komut parse').item.json.owner_id }}", "kar:batches.owner_id"],
-  ],
+  // wa-command-panel.json EMEKLİ (n8n-workflows/_eski/, 24 Eyl; $/Bilinc/recla/kararlar-24eyl/WA-PANEL-KARAR.md): kilit
+  // test canlı akış dizinini tarar, arşiv buraya girmez. Üç sorgunun kilidi n8n-yapi.test.mjs '_eski/wa-command-panel.json: Kapı'.
   "wa-inbound.json :: Ret (opt-out) tespiti": [
     ["$json.text", "fn:detect_tr_optout.p_text"],
   ],
@@ -342,6 +341,12 @@ export const KOSUL_DUGUMLERI = {
   "ig-inbound.json :: Lead bulundu mu?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ !!$json.lead_id }}","value2":"true"}]}},
     dallar: [["messages.in insert"],["Respond: no match (Meta 200)"]] },
+  "ig-inbound.json :: İmza başlığı var mı?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok }}","value2":true}]}},
+    dallar: [["İmza sırrı: Vault (beklenen imza)"],["Respond: reddedildi"]] },
+  "ig-inbound.json :: İmza geçerli mi?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok }}","value2":true}]}},
+    dallar: [["Meta webhook parse"],["Respond: reddedildi"]] },
   "ig-outbound.json :: Kapi acik mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.gate_ok }}","value2":"true"}]}},
     dallar: [["Meta Graph API send"],["messages.status = suppressed/blocked"]] },
@@ -357,6 +362,9 @@ export const KOSUL_DUGUMLERI = {
   "isletme-tanisi.json :: Teşhis geçerli mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok }}","value2":true}]}},
     dallar: [["Respond OK"],["Hata: yalnız sunucu logu"]] },
+  "lead-search.json :: Geçerli mi?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok }}","value2":true}]}},
+    dallar: [["Owner + meta.api_keys oku"],["Respond: reddedildi"]] },
   "lead-search.json :: Google Places key var mı?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"string":[{"value1":"={{ $json.meta?.api_keys?.google_places }}","operation":"isNotEmpty"}]}},
     dallar: [["Google Places API (kullanıcı key)"],["Respond: key yok"]] },
@@ -378,6 +386,9 @@ export const KOSUL_DUGUMLERI = {
   "mail-inbound.json :: Ret (unsubscribe) mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $('To header parse (alias+lead_id)').item.json.is_unsubscribe }}","value2":true}]}},
     dallar: [["RET: suppression + lead + IYS"],["Lead bilgisi oku"]] },
+  "mail-outbound.json :: Kimlik gecerli mi?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok }}","value2":true}]}},
+    dallar: [["Mesaj + owner + alias"],["Respond: yetkisiz"]] },
   "mail-outbound.json :: Gonderilebilir mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.can_send }}","value2":true}]}},
     dallar: [["Provider sec (BYO oncelikli)"],["messages.status = blocked/suppressed"]] },
@@ -393,21 +404,7 @@ export const KOSUL_DUGUMLERI = {
   "teshis-formu.json :: E-posta verildi mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.has_email }}","value2":true}]}},
     dallar: [["messages.out (notice, queued)"],["Operatöre bildirim (Resend)"]] },
-  "wa-command-panel.json :: Owner bulundu mu?": { tur: "if", surum: 1,
-    parametreler: {"conditions":{"string":[{"value1":"={{ $json.id }}","operation":"isNotEmpty"}]}},
-    dallar: [["Slash komut parse"],["Owner yoksa kayıt davet"]] },
-  "wa-command-panel.json :: Komut yardim mı?": { tur: "if", surum: 1,
-    parametreler: {"conditions":{"string":[{"value1":"={{ $json.command }}","operation":"equal","value2":"yardim"}]}},
-    dallar: [["Yardim mesajı oluştur"],["Komut leads mi?"]] },
-  "wa-command-panel.json :: Komut leads mi?": { tur: "if", surum: 1,
-    parametreler: {"conditions":{"string":[{"value1":"={{ $('Slash komut parse').item.json.command }}","operation":"equal","value2":"leads"}]}},
-    dallar: [["Top 10 lead"],["Komut onay mı?"]] },
-  "wa-command-panel.json :: Komut onay mı?": { tur: "if", surum: 1,
-    parametreler: {"conditions":{"string":[{"value1":"={{ $('Slash komut parse').item.json.command }}","operation":"equal","value2":"onay"}]}},
-    dallar: [["Pending batch sayısı"],["Reader Claud chat mı?"]] },
-  "wa-command-panel.json :: Reader Claud chat mı?": { tur: "if", surum: 1,
-    parametreler: {"conditions":{"boolean":[{"value1":"={{ $('Slash komut parse').item.json.isChat }}","value2":true}]}},
-    dallar: [["Reader Claud (Sonnet 4.6)"]] },
+  // wa-command-panel.json EMEKLİ (_eski/, 24 Eyl): 6 IF satırı kaldırıldı — arşiv kilit dizininde değil.
   "wa-inbound.json :: Ret beyani var mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $('Ret (opt-out) tespiti').item.json.is_optout }}","value2":"true"}]}},
     dallar: [["Bastir + lead reddedildi"],["Lead bulundu mu?"]] },
