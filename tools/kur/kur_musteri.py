@@ -3863,9 +3863,9 @@ def canli_hareket_bolumu(S, kendi):
             # m-akis: kayıt akışının satır biçimi (.m-akis .m-olcu tam genişlik); acil YOK (bölüm başına tek ödül, canlı kutuda)
             '<div class="kosu m-akis" data-hk-ajan hidden><div class="kosu-ust"><span data-hk-ajan-ozet></span><span data-hk-ajan-alt></span></div>'
             '<p class="m-not" data-hk-ajan-roller></p><ul class="kosu-liste" data-hk-ajan-liste></ul></div>'
-            '<p class="m-not" data-hk-ajan-not hidden>Bütün ajan koşuları ve her birinin adım adım logu: '
-            '<a href="/robots/hareket#ajanlar">robotların hareket defteri</a>.</p>'
-            '<p class="m-not">%s %s</p></section>' % (S.slug, kapsam, k("XJUqWH34")))
+            '<p class="m-not" data-hk-ajan-not hidden>Bütün ajan koşularının kaydı ve her birinin adım adım logu: '
+            '<a href="/robots/hareket#ajanlar">robotların hareket defteri</a>. %s</p>'
+            '<p class="m-not">%s %s</p></section>' % (S.slug, k("XJUqWH34"), kapsam, k("XJUqWH34")))
 
 def akis_basligi(N, R, say):
     """Kayıt akışının başlığı ve dağılım etiketi. "sürüyor" yalnız sıfırdan büyükken yazılır (H2: "0 sürüyor" okuru yanıltıyordu)."""
@@ -5813,6 +5813,7 @@ YERLESIM = [
     ("working-robots", "soru web araması yapan Claude'a soruldu", ("BitpU5y9",)),
     ("working-robots", "Robot çalışırken satırın kendiliğinden akması", ("XJUqWH34",)),   # 17. tur: IcFneFCE yerine
     ("working-robots", "bu işe ait hareketi ve Recla'nın kendi işini gösterir", ("XJUqWH34",)),   # H2 + 0083 görünürlük: Canlı hareket bölümü
+    ("working-robots", "Bütün ajan koşularının kaydı", ("XJUqWH34",)),   # PR #71 onarım 2 (5. satır): ajan bağlantı cümlesinin kaynak izi
     ("working-robots", "Satırlar işi ve sonucu anlatır", ("oAsDFGO7",)),
     ("working-robots", "Teşhis belgesindeki", ("lX9YlG3M", "XJUqWH34")),          # 18. tur: ormd8kWA yerine
     ("working-robots", KUNYE_PARCA, ("SJ9l98kf",)),
@@ -7938,12 +7939,18 @@ def sina_basim_ani(slug, n=10, eski=False):
             out.append((rc2 == 0 and "ÇIKTI KİLİDİ YEŞİL" in o2, int(m_.group(1)), m_.group(2) == "True", ilk[:220]))
     return out
 
-def _sina_taban_ilk(d_, c):
+def _sina_taban_ilk(d_, c, eski_kural=False):
     """Onarım 8 (1): geçici depo aynasında SABİT 'ilk ekleme' tabanı, origin/main'in durumundan BAĞIMSIZ. Aynadaki origin/main yeni bir
     işlemeye taşınır: ağacı gerçek origin/main'in ağacı, ama test/kilit/ klasörü aynanın bugünkü test/kilit/ dosyalarıdır, eksi bu PR'ın
-    eklediği kilit dosyaları (defterde 'ilk ekleme' satırı olan dosyalar) ve defterin kendisi. Birleşme öncesi de sonrası da taban aynı
-    baytlardır: PR'ın ilk ekleme durumu (kilit dosyaları origin/main'de yok, öteki kilitler bugünkü hâliyle). Yalnız aynaya yazar
-    (alternates salt okunur, nesneler aynanın kendi klasörüne). Döner: tabandaki test/kilit/ adları."""
+    eklediği kilit dosyaları (defterde 'ilk ekleme' satırı olan dosyalar). Birleşme öncesi de sonrası da taban aynı baytlardır: PR'ın ilk
+    ekleme durumu (kilit dosyaları origin/main'de yok, öteki kilitler bugünkü hâliyle). Yalnız aynaya yazar (alternates salt okunur,
+    nesneler aynanın kendi klasörüne). Döner: tabandaki test/kilit/ adları (defter hariç).
+
+    Taban defteri (onarım 9, PR #71, 26 Eyl): tabanda bugünkü baytlarıyla kalan kilit dosyalarının defter satırları, o baytların geçmişidir;
+    tabanın defterinde de bulunur (aynanın taban kurulduğu andaki defterinden, bozmadan ÖNCE). 'İlk ekleme' dosyalarının bütün satırları
+    (ilk ekleme + F1, F2 … fark satırları) tabanda yoktur, yeni sayılır ve zinciri 'yok'tan başlar. Eski kural (eski_kural=True, onarım 8'in
+    hâli) defteri tümden dışarıda bırakıyordu: main'e 'ilk ekleme' olmayan satır girince (333ec79, 25 Eyl: kanonik.mjs ·
+    teslim-bekcisi.sha256) o satırlar yeni sayılıp bugünkü değerden başlayan zincirde kopuyordu; kırmızı örnek olarak korunur."""
     d_ = pathlib.Path(d_)
     g = "/usr/bin/git" if os.path.isfile("/usr/bin/git") else (shutil.which("git") or "git")
     env = {k_: v_ for k_, v_ in os.environ.items() if not k_.startswith("GIT_")}
@@ -7965,6 +7972,24 @@ def _sina_taban_ilk(d_, c):
     for a_ in kal_:
         git("update-index", "--add", "--cacheinfo", "100644,%s,test/kilit/%s" % (git("hash-object", "-w", "--", str(kd_ / a_)), a_),
             GIT_INDEX_FILE=idx_)
+    if not eski_kural and (kd_ / df_).is_file():                          # onarım 9: taban defteri = tabandaki dosyaların satırları
+        dosya_ = lambda l_: (_satir_hucreleri(l_)[0] if l_.startswith("| ") and l_.endswith(" |") and l_ != DEFTER_SUTUN
+                             and not l_.startswith("|---") and len(_satir_hucreleri(l_)) == 6 else None)
+        L_, tl_, i_ = (kd_ / df_).read_bytes().decode("utf-8").split("\n"), [], 0
+        while i_ < len(L_):
+            if re.match(r"^```diff F\d+$", L_[i_]):                        # fark blokları ilk ekleme dosyalarının F satırlarına ait
+                while i_ < len(L_) and not (L_[i_] == "```" and i_ > 0):
+                    i_ += 1
+                i_ += 1
+                continue
+            if dosya_(L_[i_]) not in ilk_:
+                tl_.append(L_[i_])
+            i_ += 1
+        tf_ = d_ / ".git" / "sina-taban-defter.md"
+        tf_.write_bytes("\n".join(tl_).encode("utf-8"))
+        git("update-index", "--add", "--cacheinfo", "100644,%s,test/kilit/%s" % (git("hash-object", "-w", "--", str(tf_)), df_),
+            GIT_INDEX_FILE=idx_)
+        os.unlink(tf_)
     kim_ = {"GIT_AUTHOR_NAME": "sina", "GIT_AUTHOR_EMAIL": "sina@invalid", "GIT_AUTHOR_DATE": "2026-09-24T00:00:00+0000",
             "GIT_COMMITTER_NAME": "sina", "GIT_COMMITTER_EMAIL": "sina@invalid", "GIT_COMMITTER_DATE": "2026-09-24T00:00:00+0000"}
     isleme_ = git("commit-tree", git("write-tree", GIT_INDEX_FILE=idx_), "-m", "sina: sabit ilk ekleme tabanı (onarım 8)", **kim_)
@@ -8094,8 +8119,27 @@ def sina_onarim6(slug):
             rc_, o_ = kilit_kos(k_, d_)
             return (rc_ == 0 and "KİLİT DEFTERİ YEŞİL (R1)" in o_ and "ÇIKTI KİLİDİ YEŞİL" in o_ and "GİRDİ ENVANTERİ TAM" in o_
                     and pathlib.Path(c["kilit_farki"]).name not in ad_), o_
-        yes(G, "sabit ilk ekleme tabanı (onarım 8): bozulmamış aynada --kilit yeşil (taban origin/main'den bağımsız)",
-            [("taban kurulur (defter ve ilk ekleme dosyaları yok, öteki kilitler bugünkü) → --kilit yeşil", taban_ilk_yesil)])
+        yes(G, "sabit ilk ekleme tabanı (onarım 8 + 9): bozulmamış aynada --kilit yeşil (taban origin/main'den bağımsız)",
+            [("taban kurulur (ilk ekleme dosyaları yok; öteki kilitler bugünkü, defterde yalnız onların satırları) → --kilit yeşil",
+              taban_ilk_yesil)])
+        # ── onarım 9 (PR #71): eski taban kuralı bugünkü defterle KALDI; yeni kuralda tabandaki dosyanın defter satırı bozulursa hâlâ KALDI ──
+        kir(G, "eski taban kuralı (onarım 8: defter tümden dışarıda) · bugünkü defter, bozulmamış ayna → 'ilk ekleme' olmayan satır zinciri kopar",
+            lambda k_, d_: _sina_taban_ilk(d_, c, eski_kural=True), "zincir kopuk")
+        def boz_taban_satiri(ad_):
+            def f_(k_, d_):
+                fp_ = kilit(d_, "supervise-kilit-farki.md")
+                s_ = [r_ for r_ in defter_ayristir(fp_.read_bytes())[0] if r_["dosya"] == ad_ and not r_["metin"].startswith("ilk ekleme")]
+                if not s_:
+                    raise SystemExit("sınama: defterde %s için 'ilk ekleme' olmayan satır yok (kırmızı örnek geçersiz)" % ad_)
+                y_ = fp_.read_bytes().replace(("| %s | %s |" % (s_[0]["eski"], s_[0]["yeni"])).encode(),
+                                              ("| %s | %s |" % ("0" * 64, s_[0]["yeni"])).encode(), 1)
+                if y_ == fp_.read_bytes():
+                    raise SystemExit("sınama: %s satırı bozulamadı (kırmızı örnek geçersiz)" % ad_)
+                fp_.write_bytes(y_)
+            return f_
+        for ad_ in ("teslim-bekcisi.sha256", "kanonik.mjs"):
+            kir(G, "yeni taban kuralı · tabandaki %s'in defter satırında eski değer elle (sahte kopuk zincir)" % ad_,
+                ilk(boz_taban_satiri(ad_)), "zincir kopuk")
         # ── (1) KİLİT DEFTERİ · birleşme sonrası (taban kilitleri taşır): zincir + metin farkı ──
         G = "(1) defter · birleşme sonrası"
         def taban_kilitli(d_):                                            # geçici depoda origin/main = bugünkü test/kilit (birleşmiş hâl)
@@ -11724,6 +11768,7 @@ YERLESIM_RECLA = [
     ("working-robots", "Site robotu bu", ("XJUqWH34",)),
     ("working-robots", "Robot çalışırken satırın kendiliğinden akması", ("XJUqWH34",)),
     ("working-robots", "bütün hareketi gösterir", ("XJUqWH34",)),                # H2 + 0083 görünürlük: Canlı hareket bölümü
+    ("working-robots", "Bütün ajan koşularının kaydı", ("XJUqWH34",)),           # PR #71 onarım 2 (5. satır): ajan bağlantı cümlesinin kaynak izi
     ("working-robots", "Satırlar işi ve sonucu anlatır", ("oAsDFGO7",)),
     ("working-robots", "işi yapan robottan ayrı bir", ("lX9YlG3M", "XJUqWH34")),
     ("working-robots", KUNYE_PARCA, ("SJ9l98kf",)),

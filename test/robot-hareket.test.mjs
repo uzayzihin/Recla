@@ -404,7 +404,7 @@ test('8 · H2 working-robots: "0 sürüyor" yok · son hareket kutusu gizli baş
   assert.match(bolum('supervise'), /Başka bir müşteriye ait hareket burada yok\./);
   for (const s of ['recla', 'supervise']) {
     assert.match(bolum(s), /<div class="kosu m-akis" data-hk-ajan hidden>/, `${s}: ajan listesi basılı hâlde gizli değil`);
-    assert.match(bolum(s), /<p class="m-not" data-hk-ajan-not hidden>Bütün ajan koşuları ve her birinin adım adım logu: <a href="\/robots\/hareket#ajanlar">/);
+    assert.match(bolum(s), /<p class="m-not" data-hk-ajan-not hidden>Bütün ajan koşularının kaydı ve her birinin adım adım logu: <a href="\/robots\/hareket#ajanlar">robotların hareket defteri<\/a>\. <code class="k">XJUqWH34<\/code><\/p>/);
   }
 });
 

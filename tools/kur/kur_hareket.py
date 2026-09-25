@@ -224,7 +224,7 @@ def baslik_html(m, v, k):
             + ayrim_html(m))
 
 
-def konusma_html(m, v):
+def konusma_html(m, v, k):
     """H1: konuşma kaydının ayrı sayacı (/robots/hareket). Anlık dosya konuşma kaynağından önce yazıldıysa 0 değil "bu basımda yok"
     yazılır (XJUqWH34:15); canlı cevap konuşma sayacını taşıyınca betik satırı sayıyla yeniden yazar."""
     sy = v["sayac"]
@@ -236,7 +236,8 @@ def konusma_html(m, v):
         tr = "Konuşma kaydı bu basımda yok: basılı son durum konuşma kaynağından önce yazıldı; canlı akış bağlanınca burada ayrı sayılır."
         en = ("Conversation records are not in this snapshot: it was written before the conversation source was added; once the "
               "live feed is connected, they are counted here separately.")
-    return '<p class="hk-alt" data-hk-konusma><span data-hk-konusma-metin>' + m.s(tr, en) + "</span></p>"
+    # 5. satır (PR #71 onarım 2): cümlenin kaynak izi span DIŞINDA; canlı cevap yalnız span'ı yeniden yazar, çip kalır.
+    return '<p class="hk-alt" data-hk-konusma><span data-hk-konusma-metin>' + m.s(tr, en) + "</span> " + k("XJUqWH34") + "</p>"
 
 
 def ayrim_html(m):
@@ -462,7 +463,8 @@ def ajan_bolumu(m, k):
             + " " + k("a0GjG6td") + "</p>"
             + '<p class="hk-baslik"><span data-ha-ozet-metin>' + S(
                 "Ajan koşuları canlı akıştan gelir; akış bağlanınca burada rol ve koşu sayısı yazar.",
-                "Agent runs come from the live feed; once it is connected, the number of roles and runs appears here.") + "</span></p>"
+                "Agent runs come from the live feed; once it is connected, the number of roles and runs appears here.") + "</span> "
+            + k("a0GjG6td") + "</p>"
             + '<p class="hk-alt" data-ha-alt hidden></p><p class="hk-alt ha-roller" data-ha-roller hidden></p>'
             + '<ol class="hk-liste" data-ha-liste></ol>'
             + '<nav class="ha-sayfa" data-ha-sayfa hidden aria-label="' + "Ajan koşularının sayfaları" + '">'
@@ -680,7 +682,7 @@ def sayfa(v):
              + '<p class="duz">' + S(
                  "Recla'yı kuran robotların ve Recla'da çalışan otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre. Ne yapıldığı ve neyin takıldığı aynı listede: geçmeyen denetim, yarım kalan görev ve hata veren akış ayıklanmadan yazılır.",
                  "Everything done by the robots building Recla and the automation flows running on it, newest first, by day. What was done and what got stuck sit in the same list: failed audits, unfinished tasks and flows that errored are written down without filtering.")
-             + " " + k("a0GjG6td", "IcFneFCE") + "</p>" + baslik_html(m, v, k) + konusma_html(m, v)
+             + " " + k("a0GjG6td", "IcFneFCE") + "</p>" + baslik_html(m, v, k) + konusma_html(m, v, k)
              + durum_html(m, v, k) + sayac_html(m, v, k, robots=False) + dokum + ajan_bolumu(m, k)
              + '<div class="hk-gunler" data-hk-gunler>' + gun_html + "</div>"
              + '<section class="bolum log-not"><h2 class="gozetim">' + S("Bu liste neyi kanıtlar, neyi kanıtlamaz", "What this list proves and what it does not") + "</h2>"
