@@ -91,7 +91,7 @@ test('Postgres: HER düğümün queryReplacement öğeleri SQL fonksiyonu parame
   const { farklar, sayi } = pgFarklari(akislar());
   assert.deepEqual(farklar, [], `\n  ${farklar.join('\n  ')}\n`);
   assert.equal(sayi, Object.keys(PG_ESLEME).length);
-  assert.ok(sayi >= 56, `Postgres düğüm sayısı ${sayi}`);
+  assert.ok(sayi >= 55, `Postgres düğüm sayısı ${sayi}`); // 24 Eyl: 58 → 55, wa-command-panel emekli (3 düğüm _eski/'de)
 });
 
 // ── 2 · IF / Switch ──────────────────────────────────────────────────────────
