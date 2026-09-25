@@ -93,7 +93,7 @@ export const GOC_IZINLERI = [
       "bildirim.recla.app DNS doğrulama adımları) 'teslim sorunu' sayıldı; 'webhook kırık' tek kaydı (teshis.notified 24 Eyl " +
       "14:35Z, send.recla.app) webhook'un ilk olayından (18:10:31Z) önceydi, aynı pencerede 3 e-postanın sent+delivered olayı " +
       "gelmişti. 0080 yalnız bu fonksiyonu değiştirir (imza aynı): sorun_o error/critical ya da ham_tip; bizim ilk olaydan sonrası. " +
-      "Sınama 41-44 (0077 ile 4 KIRMIZI · 0080 ile YEŞİL), 21-22 fikstürü ilk olaydan sonraya alındı.",
+      "Sınama 41-44 (0077 ile KIRMIZI 5 = 41-44 + 21 · 0080 ile YEŞİL), 21-22 fikstürü ilk olaydan sonraya alındı (21 bu fikstürle 0077'de kırmızı).",
   },
 ];
 export const GOC_IZNI_OZET = GOC_IZINLERI.length

@@ -150,3 +150,9 @@ satırları "ilk ekleme"dir (bu PR'ın kendi eklemesi).
 | dosya | anahtar | eski | yeni | gerekçe | metin farkı |
 |---|---|---|---|---|---|
 | teslim-bekcisi.sha256 | (dosya) | 77bfb355180c4bbd1791ac1ff0d362c29e14b7c169639d91672a737297c192c5 | b1c48f49ebef014815b57206eef95b0e558a2556f359223e2bb83e5777e5e0df | 0080 bekçi yanlış alarmı (25 Eyl 04:00, n8n yürütme 621): kanonik.mjs GOC_IZINLERI'ne 0080 → resend_bekci_raporu izni (0077 nesnesine 0077 dışı göç; sorun_o error/critical ya da ham_tip, bizim ilk resend.* olayından sonrası); teslim-bekcisi.sha256 başlığına 'göç izni' satırı node tools/teslim-kilidi.mjs --yaz ile yazıldı. Kırmızı örnek teslim_bekcisi_sinama.py 41-44 (0077 ile kırmızı), kanıt Robotlar/site/kayit/*-bekci-yanlis-alarm/OLGULAR.md | depoda: git diff origin/main -- test/kilit/teslim-bekcisi.sha256 |
+
+## 2026-09-25 05:03:29 · --defter-yaz · kanonik.mjs
+
+| dosya | anahtar | eski | yeni | gerekçe | metin farkı |
+|---|---|---|---|---|---|
+| kanonik.mjs | (dosya) | f0d829bc256faea44b7c1b7f18f5cdfcee8491ef5b12b929e0ab5bf06eae5ea8 | 048df38b2b89a661273a49ee019cc1d956e059e8d0721e260681d18a52d59a09 | PR #66 çürütme onarımı (25 Eyl): kanonik.mjs GOC_IZINLERI gerekçesindeki sayı düzeltildi: 0077 ile sınama KIRMIZI 4 değil 5 (41-44 + 21; 21 yeni fikstürde t0'daki bekci.uyari'yi de sayar), kanıt Robotlar/site/kayit/*-bekci-yanlis-alarm/sinama-0077-kirmizi.txt. Kilit değeri değişmedi, yalnız metin | depoda: git diff origin/main -- test/kilit/kanonik.mjs |

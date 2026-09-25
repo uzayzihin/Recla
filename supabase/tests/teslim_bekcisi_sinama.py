@@ -457,7 +457,7 @@ S.append(test(40, "aynı gecikme TEK sorun (olay:svix olarak ikinci kez sayılma
   "(select jsonb_agg(x->>'anahtar') from kd, jsonb_array_elements(rapor->'sorunlar') x "
   "   where x->>'email_id' in ('e-onc-5', 'e-onc-6') or x->>'tur' = 'email.delivery_delayed')"))
 
-# ── 41-44 · 25 Eyl 04:00 ilk canlı koşu (n8n yürütme 621) — iki yanlış alarm (0080; 0077 ile 4'ü de KIRMIZI) ──
+# ── 41-44 · 25 Eyl 04:00 ilk canlı koşu (n8n yürütme 621) · iki yanlış alarm (0080; 0077 ile KIRMIZI 5 = 41-44 + 21, 21 yeni fikstürde t0'daki bekci.uyari'yi de sayar) ──
 # Canlı ölçüm (Robotlar/site/kayit/*-bekci-yanlis-alarm/OLGULAR.md): 3 × domain.updated (warn, DNS doğrulama)
 # "teslim sorunu" sayıldı; "webhook kırık" tek kaydı (teshis.notified 14:35Z, send.recla.app) webhook'un ilk
 # olayından (18:10:31Z domain.created) ÖNCEYDİ; aynı pencerede 3 e-postanın sent+delivered olayı gelmişti.

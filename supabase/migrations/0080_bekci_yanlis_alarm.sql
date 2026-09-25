@@ -20,16 +20,16 @@
 -- import GEREKMEZ; canlı adım yalnız bu göç.
 --   a) sorun_o: error/critical düzeyli bilinen olay (domain.deleted · suppression.added) ya da tanınmayan
 --      tip (parse detay.ham_tip yazar) sorun. Ders GTlPX3W1 (Stripe/Workflow Options, 02-ALTYAZI-ASR-SES.txt:29-30)
---      "beklenmeyen olay → yöneticiye": BILINEN listesindeki domain.updated beklenmeyen olay değildir.
+--      yalnız "işlenmeyen her olayda yöneticiye e-posta" der. [TÜRETİLDİ: "bilinen tip domain.updated beklenmeyen
+--      olay sayılmaz" ayrımını ders söylemiyor; dayanak yalnız 25 Eyl 04:00 canlı ölçümü (3 domain.updated = DNS doğrulama adımı).]
 --   b) bizim: webhook'un ilk olayından (min created_at, type like 'resend.%') ÖNCE yazılmış kayıt ölçülemez
 --      sayılır. Hiç olay yoksa eski davranış (hepsi sayılır → 'kirik'). [TÜRETİLDİ: derste bu kural yok;
 --      dayanak yalnız yukarıdaki ölçüm.]
---   Kilit: test/kilit/kanonik.mjs GOC_IZINLERI (0077 nesnesine 0077 dışı göç) + test/n8n-kilit-tablosu.mjs
---   SQL_SABITLERI['0080_bekci_yanlis_alarm.sql'].
+--   Kilit: test/kilit/kanonik.mjs GOC_IZINLERI (0077 nesnesine 0077 dışı göç) + test/n8n-kilit-tablosu.mjs SQL_SABITLERI['0080_bekci_yanlis_alarm.sql'].
 --
 -- ## NASIL DOĞRULANIR
---   yerel: supabase/tests/calistir.sh → teslim bekçisi sınaması 41-44 (0077 ile KIRMIZI 4, 0080 ile YEŞİL;
---          21-22 fikstürü ilk olaydan SONRAYA alındı: eski fikstür ilk olaydan önceydi, yeni kuralda ölçülemez).
+--   yerel: supabase/tests/calistir.sh → teslim bekçisi sınaması 41-44 (0077 ile KIRMIZI 5 = 41-44 + 21, 0080 ile YEŞİL;
+--          21-22 fikstürü ilk olaydan SONRAYA alındı: eski fikstür ilk olaydan önceydi, yeni kuralda ölçülemez; 21 bu fikstürle 0077'de t0'daki bekci.uyari'yi de sayar).
 --   canlı: select resend_bekci_raporu();  -- sorunlar içinde tur = 'domain.updated' 0 · webhook.durum bekçinin
 --          kendi iletisiyle 'saglikli' (01a0d613-… sent+delivered 01:00:03Z)
 --
