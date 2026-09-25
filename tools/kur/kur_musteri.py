@@ -3695,15 +3695,34 @@ CANLI_ROBOT = {"organizasyon": "denetçi", "site": "site", "satis": "satış", "
 CANLI_SONUC = {"gecti": ("geçti", "aligned"), "basarili": ("başarılı", "aligned"), "kaldi": ("kaldı", "drifted"),
                "sapti": ("saptı", "drifted"), "hata": ("hata", "drifted"), "eksik": ("eksik", "incomplete"),
                "yarim": ("yarım kaldı", "incomplete"), "bekliyor": ("bekliyor", "incomplete"), "kaydedildi": ("kaydedildi", "incomplete")}
-CANLI_KAYNAK = {"kayit": "robot kaydı", "git": "birleşme", "akis": "otomasyon akışı", "olay": "veritabanı olayı", "konusma": "konuşma"}
+CANLI_KAYNAK = {"kayit": "robot kaydı", "git": "birleşme", "akis": "otomasyon akışı", "olay": "veritabanı olayı", "konusma": "konuşma",
+                "ajan": "ajan koşusu"}
+# 0083 · ajan koşuları (kullanıcı 25 Eyl: "hangi robotun ajanlariysa onlara o robotun asistan robotu de"). hareket.py ROL_AD (TR ad,
+# tamlayan) · TUS_AD · AJAN_SONUC ile eş (hareket.py içe aktarılmaz: girdi envanteri değişmesin; eşliği test/robot-hareket.test.mjs ölçer).
+CANLI_ROL = {"kaynak-okuyucu": ("kaynak okuyucu", "kaynak okuyucunun"), "soguk-okur": ("bağımsız soğuk okur", "bağımsız soğuk okurun"),
+             "yazim": ("yazım ajanı", "yazım ajanının"), "birlestirici": ("birleştirici", "birleştiricinin"),
+             "denetci": ("denetçi", "denetçinin"), "curutucu": ("çürütücü", "çürütücünün"), "sinayici": ("sınayıcı", "sınayıcının"),
+             "is-akisi": ("iş akışı ajanı", "iş akışı ajanının"), "kod": ("kod ajanı", "kod ajanının"),
+             "olcum": ("ölçüm ajanı", "ölçüm ajanının"), "arastirma": ("araştırma ajanı", "araştırma ajanının"),
+             "sayfa-okuyucu": ("sayfa okuyucu", "sayfa okuyucunun"), "konusma-okuyucu": ("konuşma okuyucu", "konuşma okuyucunun"),
+             "kanit-toplayici": ("kanıt toplayıcı", "kanıt toplayıcının"), "envanter": ("envanter ajanı", "envanter ajanının"),
+             "tasarim": ("tasarım ajanı", "tasarım ajanının"), "planlama": ("planlama ajanı", "planlama ajanının"),
+             "genel": ("genel ajan", "genel ajanın")}
+CANLI_TUS = {"sef_fisi": "şef fişi", "is_akisi": "iş akışı"}
+CANLI_AJAN_SONUC = {"bitti": ("bitti", "aligned"), "durduruldu": ("durduruldu", "incomplete"), "hata": ("hata", "drifted"),
+                    "yarim": ("yarım kaldı", "incomplete")}
+CANLI_AJAN_GORUNUR = 10
 JS_CANLI = r"""
-/* Canlı hareket: bu portalın satırları aynı kökenden okunur (data-hk-kaynak). Metin yalnız textContent ile yazılır. Durum son
-   yazımdan: __DK__ dk içinde "canlı", sonra "akış durdu" (liste gizlenmez). Son hareket en yeni satırdan: kaç dakika önce ve ne.
+/* Canlı hareket: bu portalın gördüğü satırlar aynı kökenden okunur (data-hk-kaynak). Görünürlük: müşteri portalında Recla'nın
+   işi ve bu müşterinin işi; Recla portalında bütün iş, adı izinli olmayan müşterinin satırında "müşteri için". Metin yalnız
+   textContent ile yazılır. Durum son yazımdan: __DK__ dk içinde "canlı", sonra "akış durdu" (liste gizlenmez). Son hareket en yeni
+   satırdan: kaç dakika önce ve ne. Ajan koşuları ayrı listede: açan robotun asistan robotu, tuş, araç adımı, süre, işlenen jeton.
    Cevap yoksa ya da biçimi tanınmazsa basılı metin kalır. Sonsuz animasyon yok; sekme gizliyken istek yok. */
 (function(){
   var K=document.querySelector("[data-hk-portal]"); if(!K) return;
   var URL=K.getAttribute("data-hk-kaynak"), DURDU=__DK__, YENILE=__YENILE__, GORUNUR=__GORUNUR__;
   var ROBOT=__ROBOT__, SONUC=__SONUC__, KAYNAK=__KAYNAK__, DURUM={okunamadi:"okunamadı",kurulmadi:"kurulmadı"};
+  var ROL=__ROL__, TUS=__TUS__, AJAN_SONUC=__AJAN_SONUC__, AJAN_N=__AJAN_N__;
   var AY=["","Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"], VERI=null, T0=0, PARCA=null;
   try{ PARCA=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}); }catch(e){}
   function el(ad,sinif,metin){ var e=document.createElement(ad); if(sinif) e.className=sinif; if(metin!=null) e.textContent=metin; return e; }
@@ -3726,12 +3745,48 @@ JS_CANLI = r"""
     var dk=Math.max(0,Math.round((Date.parse(v.simdi)-Date.parse(v.son_yazim)+(gecen||0))/60000));
     return {kip:dk<=DURDU?"canli":"durdu",dk:dk};
   }
-  function satir(r){
+  function etiket(r,v){
+    var s=r.sahip; if(!s) return "";
+    if(v.sahip==="recla"){ if(s==="recla") return ""; var ad=s!=="musteri"&&v.musteri_adlari&&v.musteri_adlari[s]; return ad?" · "+ad+" için":" · müşteri için"; }
+    return s==="recla"?" · Recla'nın işi":"";
+  }
+  function satir(r,v){
     var li=el("li"), t=el("time",null,saat(r.zaman)), s=SONUC[r.sonuc]; t.setAttribute("datetime",r.zaman); li.appendChild(t);
     li.appendChild(el("i","hukum h-"+s[1],s[0])); li.appendChild(el("span","robot-adi",ROBOT[r.robot]));
     var is=el("span","is",r.tr+(r.pr?" · değişiklik "+r.pr:""));
     if(r.ozet){ is.appendChild(document.createTextNode(": ")); var o=el("span",null,r.ozet); o.setAttribute("lang","tr"); is.appendChild(o); }
+    var e=etiket(r,v); if(e) is.appendChild(document.createTextNode(e));
     li.appendChild(is); return li;
+  }
+  function sayi(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"."); }
+  function buyuk(s){ return s.charAt(0)==="i"?"İ"+s.slice(1):s.charAt(0).toUpperCase()+s.slice(1); }
+  function sure(sn){ if(typeof sn!=="number") return "süre ölçülemedi"; if(sn<60) return sn+" sn"; var dk=Math.round(sn/60); if(dk<60) return dk+" dk"; var s=Math.floor(dk/60), k=dk%60; return s+" sa"+(k?" "+k+" dk":""); }
+  function ustAd(u){ if(u==="reader") return "Reader'ın asistan robotu"; if(u==="belirsiz") return "üstü belirsiz asistan robot"; return ROL[u][1]+" asistan robotu"; }
+  function ajanGecerli(a){
+    if(!a||!a.sayac||typeof a.sayac.toplam!=="number"||!Array.isArray(a.son)) return false;
+    for(var i=0;i<a.son.length;i++){ var k=a.son[i];
+      if(!k||!ROL[k.rol]||!AJAN_SONUC[k.sonuc]||!TUS[k.tus]||!(k.ust==="reader"||k.ust==="belirsiz"||ROL[k.ust])||isNaN(Date.parse(k.zaman))
+         ||typeof k.arac!=="number"||(k.jeton!==null&&typeof k.jeton!=="number")||typeof k.sahip!=="string") return false; }
+    return true;
+  }
+  function ajanSatiri(k,v){
+    var li=el("li"), t=el("time",null,saat(k.zaman)), s=AJAN_SONUC[k.sonuc]; t.setAttribute("datetime",k.zaman); li.appendChild(t);
+    li.appendChild(el("i","hukum h-"+s[1],s[0])); li.appendChild(el("span","robot-adi",buyuk(ROL[k.rol][0])));
+    li.appendChild(el("span","is",ustAd(k.ust)+" · tuş: "+TUS[k.tus]+etiket(k,v)));
+    li.appendChild(el("span","m-olcu",sayi(k.arac)+" araç adımı · "+sure(k.sure_sn)+" · işlenen jeton "+(k.jeton===null?"ölçülemedi":sayi(k.jeton))
+      +(k.gizli?" · "+sayi(k.gizli)+" adımın ayrıntısı gizli":"")));
+    return li;
+  }
+  function ajanCiz(v){
+    var kutu=K.querySelector("[data-hk-ajan]"), not_=K.querySelector("[data-hk-ajan-not]"), a=v.ajan; if(!kutu) return;
+    if(!ajanGecerli(a)||!a.sayac.toplam){ kutu.hidden=true; if(not_) not_.hidden=true; return; }
+    var sr=a.sayac.rol||{}, roller=Object.keys(sr).filter(function(r){ return ROL[r]; }).sort(function(x,y){ return sr[y]-sr[x]; });
+    var oz=K.querySelector("[data-hk-ajan-ozet]"); if(oz) oz.textContent="ajan koşuları · "+sayi(roller.length)+" rol, "+sayi(a.sayac.toplam)+" koşu";
+    var alt=K.querySelector("[data-hk-ajan-alt]"); if(alt) alt.textContent="son 24 saatte "+sayi(a.sayac.s24||0)+" · 7 günde "+sayi(a.sayac.g7||0);
+    var rl=K.querySelector("[data-hk-ajan-roller]"); if(rl) rl.textContent="Rol başına: "+roller.map(function(r){ return ROL[r][0]+" "+sayi(sr[r]); }).join(" · ")+".";
+    var ul=K.querySelector("[data-hk-ajan-liste]");
+    if(ul){ while(ul.firstChild) ul.removeChild(ul.firstChild); a.son.slice(0,AJAN_N).forEach(function(k){ ul.appendChild(ajanSatiri(k,v)); }); }
+    kutu.hidden=false; if(not_) not_.hidden=false;
   }
   function ciz(){
     if(!VERI) return;
@@ -3746,7 +3801,8 @@ JS_CANLI = r"""
       if(kutu){ kutu.querySelector("[data-hk-son-once]").textContent=kisa(dk); kutu.querySelector("[data-hk-son-ne]").textContent=(dk<1?"":"önce ")+"son hareket: "+ne; kutu.hidden=false; }
     } else if(sat){ sat.textContent="bu portala ait hareket henüz yok"; }
     var ul=K.querySelector("[data-hk-liste]");
-    if(ul){ while(ul.firstChild) ul.removeChild(ul.firstChild); v.son.slice(0,GORUNUR).forEach(function(r){ ul.appendChild(satir(r)); }); }
+    if(ul){ while(ul.firstChild) ul.removeChild(ul.firstChild); v.son.slice(0,GORUNUR).forEach(function(r){ ul.appendChild(satir(r,v)); }); }
+    ajanCiz(v);
     var kp=K.querySelector("[data-hk-kaynaklar]"), ky=v.kaynaklar, sk=(v.sayac&&v.sayac.kaynak)||{};
     if(kp&&ky&&typeof ky==="object"){
       var p=[];
@@ -3762,7 +3818,7 @@ JS_CANLI = r"""
       .then(function(v){ if(gecerli(v)){ VERI=v; T0=Date.now(); ciz(); } })
       .catch(function(e){ var roz=K.querySelector("[data-hk-durum]"); if(roz&&!VERI){ roz.textContent="canlı akış okunamadı"; roz.classList.remove("olcum"); } if(window.console) console.error("canlı hareket okunamadı", e&&e.message); });
   }
-  window.RC_CANLI={durum:durum,once:once,kisa:kisa,gecerli:gecerli};
+  window.RC_CANLI={durum:durum,once:once,kisa:kisa,gecerli:gecerli,ajanGecerli:ajanGecerli,etiket:etiket,ustAd:ustAd,sure:sure};
   yenile(); setInterval(function(){ if(VERI&&!document.hidden) ciz(); },60000); setInterval(yenile,YENILE*60000);
   document.addEventListener("visibilitychange",function(){ if(!document.hidden) yenile(); });
 })();
@@ -3772,7 +3828,11 @@ def js_canli():
     return (JS_CANLI.replace("__DK__", str(CANLI_DK)).replace("__YENILE__", str(CANLI_YENILE_DK))
             .replace("__GORUNUR__", str(CANLI_GORUNUR)).replace("__ROBOT__", json.dumps(CANLI_ROBOT, ensure_ascii=False))
             .replace("__SONUC__", json.dumps({k: list(v_) for k, v_ in CANLI_SONUC.items()}, ensure_ascii=False))
-            .replace("__KAYNAK__", json.dumps(CANLI_KAYNAK, ensure_ascii=False)).strip("\n"))
+            .replace("__KAYNAK__", json.dumps(CANLI_KAYNAK, ensure_ascii=False))
+            .replace("__ROL__", json.dumps({k: list(v_) for k, v_ in CANLI_ROL.items()}, ensure_ascii=False))
+            .replace("__TUS__", json.dumps(CANLI_TUS, ensure_ascii=False))
+            .replace("__AJAN_SONUC__", json.dumps({k: list(v_) for k, v_ in CANLI_AJAN_SONUC.items()}, ensure_ascii=False))
+            .replace("__AJAN_N__", str(CANLI_AJAN_GORUNUR)).strip("\n"))
 
 def canli_son_kutusu():
     """Mektubun ilk ekranındaki dördüncü sayı: son hareket. Veri gelene dek gizli (display none: yer ve tıklama alanı bırakmaz)."""
@@ -3781,12 +3841,16 @@ def canli_son_kutusu():
 def canli_hareket_bolumu(S, kendi):
     """/<slug>/working-robots "Canlı hareket" bölümü. Basılı hâl: durum "canlı akış bağlanmadı", liste boş, kaynak satırı gizli."""
     N = S.N
+    # 0083 görünürlük kuralı (kullanıcı 25 Eyl, birebir): "recla app her salise 7/24 hem kendine hem de musterisine calismis oluyor …
+    # recla app tum musterilerde olur, tum musteriler de /recla da olur, ama bir baska musteri bir baska musteride olmaz."
     if kendi:
-        kapsam = ("Bu bölüm Recla'nın kendi işini gösterir: robotların kaydı, birleşen değişiklikler, otomasyon akışları ve şefin "
-                  "konuşmasından yazılan tek cümlelik kayıtlar, en yenisi üstte. Müşteriye ait hareket burada yok, o müşterinin kendi portalındadır. ")
+        kapsam = ("Bu bölüm bütün hareketi gösterir: Recla'nın kendi işi (robotların kaydı, birleşen değişiklikler, otomasyon akışları, "
+                  "şefin konuşmasından yazılan tek cümlelik kayıtlar, robotların açtığı ajanların koşuları) ve müşteriler için yapılan iş, "
+                  "en yenisi üstte. Müşterinin adı, yazılı ad izni kayıtlı değilse yazmaz; o satırda \"müşteri için\" yazar. ")
     else:
-        kapsam = ("Bu bölüm yalnız bu işe ait hareketi gösterir: sitenizi ölçen ve bu sayfaları kuran robotların kaydı, en yenisi üstte. "
-                  "Recla'nın kendi işi ve başka bir işe ait hareket burada yok. ")
+        kapsam = ("Bu bölüm bu işe ait hareketi ve Recla'nın kendi işini gösterir: sitenizi ölçen ve bu sayfaları kuran robotların kaydı, "
+                  "Recla'nın robotlarının ve ajanlarının koşuları, şefin konuşmasından yazılan kayıtlar, en yenisi üstte. Başka bir müşteriye "
+                  "ait hareket burada yok. ")
     kapsam += ("Liste sayfa açıkken %s dk'da bir yenilenir; hareket kaydı %s dk gelmediyse üstteki satır \"akış durdu\" der, liste gizlenmez."
                % (N(CANLI_YENILE_DK), N(CANLI_DK)))
     return ('<section class="bolum" data-hk-portal data-hk-kaynak="/%s/hareket.json"><h2 class="gozetim">Canlı hareket</h2>'
@@ -3795,6 +3859,12 @@ def canli_hareket_bolumu(S, kendi):
             ' data-hk-durum>canlı akış bağlanmadı</span><span data-hk-son-satir></span></div>'
             '<ul class="kosu-liste" data-hk-liste></ul></div>'
             '<p class="m-not" data-hk-kaynaklar hidden></p>'
+            # 0083: ajan koşuları (açan robotun asistan robotu). Basılı hâlde gizli: veri yoksa gösterilmez.
+            # m-akis: kayıt akışının satır biçimi (.m-akis .m-olcu tam genişlik); acil YOK (bölüm başına tek ödül, canlı kutuda)
+            '<div class="kosu m-akis" data-hk-ajan hidden><div class="kosu-ust"><span data-hk-ajan-ozet></span><span data-hk-ajan-alt></span></div>'
+            '<p class="m-not" data-hk-ajan-roller></p><ul class="kosu-liste" data-hk-ajan-liste></ul></div>'
+            '<p class="m-not" data-hk-ajan-not hidden>Bütün ajan koşuları ve her birinin adım adım logu: '
+            '<a href="/robots/hareket#ajanlar">robotların hareket defteri</a>.</p>'
             '<p class="m-not">%s %s</p></section>' % (S.slug, kapsam, k("XJUqWH34")))
 
 def akis_basligi(N, R, say):
@@ -5742,7 +5812,7 @@ YERLESIM = [
     ("working-robots", "İlk teşhis:", ("XJUqWH34",)),                             # B-2: nbjnnQSi kalktı · 20. tur: BitpU5y9 → XJUqWH34
     ("working-robots", "soru web araması yapan Claude'a soruldu", ("BitpU5y9",)),
     ("working-robots", "Robot çalışırken satırın kendiliğinden akması", ("XJUqWH34",)),   # 17. tur: IcFneFCE yerine
-    ("working-robots", "yalnız bu işe ait hareketi gösterir", ("XJUqWH34",)),     # H2: Canlı hareket bölümü (kayıt · dürüst boş durum)
+    ("working-robots", "bu işe ait hareketi ve Recla'nın kendi işini gösterir", ("XJUqWH34",)),   # H2 + 0083 görünürlük: Canlı hareket bölümü
     ("working-robots", "Satırlar işi ve sonucu anlatır", ("oAsDFGO7",)),
     ("working-robots", "Teşhis belgesindeki", ("lX9YlG3M", "XJUqWH34")),          # 18. tur: ormd8kWA yerine
     ("working-robots", KUNYE_PARCA, ("SJ9l98kf",)),
@@ -11653,7 +11723,7 @@ YERLESIM_RECLA = [
     ("working-robots", "hacim ölçülemedi", ("XJUqWH34",)),
     ("working-robots", "Site robotu bu", ("XJUqWH34",)),
     ("working-robots", "Robot çalışırken satırın kendiliğinden akması", ("XJUqWH34",)),
-    ("working-robots", "Recla'nın kendi işini gösterir", ("XJUqWH34",)),         # H2: Canlı hareket bölümü
+    ("working-robots", "bütün hareketi gösterir", ("XJUqWH34",)),                # H2 + 0083 görünürlük: Canlı hareket bölümü
     ("working-robots", "Satırlar işi ve sonucu anlatır", ("oAsDFGO7",)),
     ("working-robots", "işi yapan robottan ayrı bir", ("lX9YlG3M", "XJUqWH34")),
     ("working-robots", KUNYE_PARCA, ("SJ9l98kf",)),
