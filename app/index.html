@@ -360,8 +360,8 @@
      --vurgu-acik): ortak kaynağa bağlanınca tek yerden değişir. Eski marka altını #B8893A ve
      terracotta #C85A3A marka rolünden çıktı; altın yalnız işlevsel ölçeklerde (--altin) kaldı. */
   --vurgu:#E93957;        /* işaret, ikon, çizgi, dolgu grafiği (zeminde 3,68); küçük yazı ve düğme zemini DEĞİL */
-  --vurgu-metin:#AE1B39;  /* küçük vurgu yazısı, yazılı çerçeve (#F6F4EF 6,34 · #FCFBF8 6,76) */
-  --vurgu-acik:#FFE2E3;   /* çip ve zemin tonu (üstünde #AE1B39 5,73) */
+  --vurgu-metin:#AE1B39;  /* küçük vurgu yazısı, yazılı çerçeve (#F6F4EF 6,34 · #FCFBF8 6,73 · #F4F2ED 6,22) */
+  --vurgu-acik:#FFE2E3;   /* çip ve zemin tonu (üstünde #AE1B39 5,72) */
   --vurgu-dugme:#AE1B39;  /* TEK CTA rengi: bütün eylem düğmeleri, beyaz yazı 6,96 */
   --altin:#B8893A;        /* İŞLEVSEL altın, marka değil: tempo/ROI "iyi", bekliyor, erişim kademesi ve ölçeği */
   --hata:#C92B0C;         /* İŞLEVSEL hata/tehlike: eski #C0392B ile aynı parlaklık, markadan ayrık ton (ΔE00 11,3 → 15,6) */
@@ -14355,7 +14355,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   font-family:inherit;font-size:14px;font-weight:550;
   -webkit-tap-highlight-color:transparent}
 .rc-aq__reject:active,.rc-aq__msg-edit:active{transform:scale(.985)}
-.rc-aq__reject{color:#E08B7A;border-color:rgba(201,80,62,.35)}
+.rc-aq__reject{color:#FF7955;border-color:rgba(215,65,32,.35)}
 
 /* toplu işlem çubuğu */
 .rc-aq__bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;
@@ -14382,8 +14382,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 .rc-aq__score--dim{background:rgba(255,255,255,.06);color:var(--faint)}
 
 /* kilitli durum — gönderim kapalıysa */
-.rc-aq__kilitli{border:1px solid rgba(201,80,62,.3);background:rgba(201,80,62,.07);
-  border-radius:11px;padding:12px 14px;font-size:13px;line-height:1.55;color:#E8A08F}
+.rc-aq__kilitli{border:1px solid rgba(215,65,32,.3);background:rgba(215,65,32,.07);
+  border-radius:11px;padding:12px 14px;font-size:13px;line-height:1.55;color:#E8A08B}
 .rc-aq__lede{font-size:14px;line-height:1.55;color:var(--muted);margin-bottom:14px}
 .rc-aq__foot{font-size:12px;color:var(--faint);margin-top:14px;line-height:1.5}
 .rc-aq__empty{padding:26px 8px;text-align:center;color:var(--faint);font-size:13.5px}
@@ -14427,17 +14427,17 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   padding:10px 12px;border-radius:10px;font-size:12.5px;line-height:1.5;
   border:1px solid var(--hairline);margin:2px 0 4px;color:var(--muted)}
 .rc-cz__durum b{color:var(--ink);font-weight:650}
-.rc-cz__durum--bekliyor{background:rgba(201,80,62,.07);border-color:rgba(201,80,62,.28)}
+.rc-cz__durum--bekliyor{background:rgba(215,65,32,.07);border-color:rgba(215,65,32,.28)}
 .rc-cz__durum--canli{background:rgba(78,158,114,.08);border-color:rgba(78,158,114,.3)}
 .rc-cz__gecen{color:var(--faint);font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
 
 /* ═══ UYUM ŞERİDİ — gönderim kapısı neden kapalı ═══════════════════════════ */
-.rc-serit{border:1px solid rgba(201,80,62,.32);background:rgba(201,80,62,.07);
+.rc-serit{border:1px solid rgba(215,65,32,.32);background:rgba(215,65,32,.07);
   border-radius:12px;padding:13px 14px;margin:18px 0 4px}
 .rc-serit__ust{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .rc-serit__rozet{font-family:ui-monospace,Menlo,monospace;font-size:10px;
-  letter-spacing:.14em;text-transform:uppercase;color:#E08B7A;
-  border:1px solid rgba(201,80,62,.45);border-radius:20px;padding:3px 8px}
+  letter-spacing:.14em;text-transform:uppercase;color:#FF7955;
+  border:1px solid rgba(215,65,32,.45);border-radius:20px;padding:3px 8px}
 .rc-serit__sebep{font-size:13px;font-weight:600;color:var(--ink)}
 .rc-serit__eksik{list-style:none;margin:10px 0 0;padding:0;display:flex;
   flex-wrap:wrap;gap:6px}
@@ -14502,7 +14502,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   position:relative;z-index:1}
 .rc-cz__li--gonderim .rc-cz__im{border-color:color-mix(in srgb,var(--vurgu) 50%,transparent);color:var(--accent,#E2683F)}
 .rc-cz__li--cevap    .rc-cz__im{border-color:rgba(78,158,114,.5);color:#7FCFA0}
-.rc-cz__li--ret      .rc-cz__im{border-color:rgba(201,80,62,.55);color:#E08B7A}
+.rc-cz__li--ret      .rc-cz__im{border-color:rgba(215,65,32,.55);color:#FF7955}
 .rc-cz__mt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .rc-cz__mt b{font-size:14px;font-weight:600;line-height:1.35}
 .rc-cz__adet{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:20px;
