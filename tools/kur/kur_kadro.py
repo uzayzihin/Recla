@@ -191,13 +191,16 @@ def kadro(m, v, k, kim):
     r_rol, r_kosu = _toplam(reader_ozet)
     i_rol, i_kosu = _toplam(_isci_ozeti(v))
     sef = next((r for r in v["robotlar"] if r["id"] == "reader-claude"), None)
+    n_k = s["robot_kurulmadi"]                               # kurulmamış adlı robot yoksa cümle "0" demez
+    kur_tr = (", kurulmamış %d adlı robot sayıya girmez" % n_k) if n_k else ""
+    kur_en = (", and %d named robot that is not installed is not counted" % n_k) if n_k else ""
     b_kosu = s["asistan_kosu"] - r_kosu - i_kosu            # başsız robot koşularının açtığı asistan robotlar (robotun kendisi ya da kayıtta yok)
     p = ['<section class="bolum" id="kadro"><h2 class="gozetim">' + m.s("Kadro: kim çalışıyor, kaç kez çalıştı", "The crew: who works and how often") + "</h2>"
          '<p class="duz">' + m.s(
-            "%d robot (tepede %d · adlı %d · numaralı %d; hem tepede hem adlı robotlarda duran robot bir kez sayılır, kurulmamış %d adlı robot sayıya girmez) · %d asistan robot rolünde %d koşu (Reader'ın %d, işçi oturumlarının %d, başsız robot koşularının %d) · %d sistem · %d sahibin %d aracı. Kadro tepeden aşağı dizili; en üstteki dört kartın sırası değişmez. Robot sayısı ile koşu sayısı ayrı tutulur: robot, tanımı kayıtlı işçidir; koşu, onun bir çalışmasıdır."
-            % (s["robot"], s["tepe_robot"], s["adli_robot"], s["numarali_robot"], s["robot_kurulmadi"], s["asistan_rol"], s["asistan_kosu"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac_sahip"], s["arac"]),
-            "%d robots (%d at the top · %d named · %d numbered; a robot that stands both at the top and among the named robots is counted once, and %d named robot that is not installed is not counted) · %d runs in %d assistant robot roles (Reader's %d, the worker sessions' %d, the headless robot runs' %d) · %d systems · %d tools from %d owners. The crew is listed from the top down; the order of the top four cards never changes. Robots and runs are counted apart: a robot is a worker with a recorded definition; a run is one of its jobs."
-            % (s["robot"], s["tepe_robot"], s["adli_robot"], s["numarali_robot"], s["robot_kurulmadi"], s["asistan_kosu"], s["asistan_rol"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac"], s["arac_sahip"])) + "</p>" + _iz(k, kim, ["XJUqWH34", "a0GjG6td"]) +
+            "%d robot (tepede %d · adlı %d · numaralı %d; hem tepede hem adlı robotlarda duran robot bir kez sayılır%s) · %d asistan robot rolünde %d koşu (Reader'ın %d, işçi oturumlarının %d, başsız robot koşularının %d) · %d sistem · %d sahibin %d aracı. Kadro tepeden aşağı dizili; en üstteki dört kartın sırası değişmez. Robot sayısı ile koşu sayısı ayrı tutulur: robot, tanımı kayıtlı işçidir; koşu, onun bir çalışmasıdır."
+            % (s["robot"], s["tepe_robot"], s["adli_robot"], s["numarali_robot"], kur_tr, s["asistan_rol"], s["asistan_kosu"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac_sahip"], s["arac"]),
+            "%d robots (%d at the top · %d named · %d numbered; a robot that stands both at the top and among the named robots is counted once%s) · %d runs in %d assistant robot roles (Reader's %d, the worker sessions' %d, the headless robot runs' %d) · %d systems · %d tools from %d owners. The crew is listed from the top down; the order of the top four cards never changes. Robots and runs are counted apart: a robot is a worker with a recorded definition; a run is one of its jobs."
+            % (s["robot"], s["tepe_robot"], s["adli_robot"], s["numarali_robot"], kur_en, s["asistan_kosu"], s["asistan_rol"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac"], s["arac_sahip"])) + "</p>" + _iz(k, kim, ["XJUqWH34", "a0GjG6td"]) +
          '<p class="aciklama">' + m.s(
             "Ölçüm: %s. Robotların tanım dosyaları, kayıt klasörleri, oturum dökümleri ve ajan kayıtları diskten sayıldı; ajanın açıklaması, görev metni, kişi ve müşteri adı buraya basılmaz, yalnız rolü ve sayısı. Kurulmamış olan 0 diye değil “kurulmadı” diye yazar. ████ işareti, kayıtta henüz olmayan bir bilginin yeridir; tahminle doldurulmaz."
             % uzun(v["an"]),
@@ -270,10 +273,10 @@ def robotlar(m, v, k, kim):
     s = v["sayilar"]
     p = ['<section class="bolum" id="robotlar"><h2 class="gozetim">' + m.s("Adlı robotlar", "Named robots") + "</h2>"
          '<p class="duz">' + m.s(
-            "%d robot kurulu ya da kısmen kurulu, %d robot kurulmadı. “Çalışıyor”: son %d günde saatli kaydı ya da canlı listede açık akışı var. “Kurulu”: tanım ve çalıştırılabilir parçası var, son %d günde kaydı yok ya da kaydı okunmadı. “Kısmen”: bir parçası açık, gerekli kanalı bağlı değil."
-            % (s["adli_robot"], s["robot_kurulmadi"], E.CALISIYOR_GUN, E.CALISIYOR_GUN),
-            "%d robots are installed or partly installed, %d is not installed. “Running”: it has a timed record in the last %d days or a switched-on flow in the live list. “Installed”: it has a definition and a runnable part, but no record in the last %d days or its record was not read. “Partly”: one part is on, a required channel is not connected."
-            % (s["adli_robot"], s["robot_kurulmadi"], E.CALISIYOR_GUN, E.CALISIYOR_GUN)) + "</p>"
+            "%d robot kurulu ya da kısmen kurulu%s. “Çalışıyor”: son %d günde saatli kaydı ya da canlı listede açık akışı var. “Kurulu”: tanım ve çalıştırılabilir parçası var, son %d günde kaydı yok ya da kaydı okunmadı. “Kısmen”: bir parçası açık, gerekli kanalı bağlı değil."
+            % (s["adli_robot"], (", %d robot kurulmadı" % s["robot_kurulmadi"]) if s["robot_kurulmadi"] else "; kurulmamış adlı robot yok", E.CALISIYOR_GUN, E.CALISIYOR_GUN),
+            "%d robots are installed or partly installed%s. “Running”: it has a timed record in the last %d days or a switched-on flow in the live list. “Installed”: it has a definition and a runnable part, but no record in the last %d days or its record was not read. “Partly”: one part is on, a required channel is not connected."
+            % (s["adli_robot"], (", %d is not installed" % s["robot_kurulmadi"]) if s["robot_kurulmadi"] else "; no named robot is uninstalled", E.CALISIYOR_GUN, E.CALISIYOR_GUN)) + "</p>"
          '<div class="sistemler">']
     for r in rb:
         tr, en, ne_tr, ne_en = E.ROBOT_METIN.get(r["id"], (r["id"], r["id"]) + E.ROBOT_METIN_YOK)
@@ -463,6 +466,13 @@ def numarali(m, v, k, kim):
         p.append('<p class="aciklama">' + m.s(tr + ". Robot sayısına girmez.", en + ". Not counted among the robots.") + "</p>")
     p.append("</section>")
     return "".join(p)
+
+
+# ——— KESME İŞARETİ: tek biçim (’) · öz-denetim 7-c (kıvrık 5 · düz 36); şef 26 Eyl: "kesme işareti tek biçim (’)" ————————————
+_KESME = re.compile(r"(?<=[^\W_])'(?=[^\W\d_])")          # harf ya da sayıdan sonra, harften önce (Reader'ın · 21'i)
+def kesme(s):
+    """Harf arasındaki düz kesme işaretini (Reader'ın · Recla's) tipografik kesmeye (’) çevirir; tırnak ve kod dokunulmaz."""
+    return _KESME.sub("’", s)
 
 
 # ——— ROZET KAPISI: ortak CSS'te .rozet white-space:nowrap; uzun rozet 375 px'te sağdan taşar (26 Eyl ölçümü: 4 öğe) ———————

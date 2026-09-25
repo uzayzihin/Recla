@@ -1238,8 +1238,14 @@ def kayit_sayisi(robot):
         if h != n:
             raise KatDurdu("denetçi: kayıt dizini %d ≠ hüküm %d; 'hüküm' birimi sayıyı taşımıyor. BASILMADI" % (n, h))
     return n
+# /robots aynı sayfada robotun daha yeni sayısını da basar (kadro envanteri): orada "(tamamı)" çelişki okunur (#73 denetçi
+# 20260926-013348: "115 hüküm" ↔ "(tamamı): 76 hüküm"). Üretici kesit anını verirse etiket o anı söyler: "(24 Eyl 10:02 kesiti)".
+# Verilmezse (/ · /yatirimci · günlükler) biçim değişmez. test/sayi-esligi.test.mjs iki biçimi de okur.
+KAYIT_KESIT = None      # (TR, EN) · ör. ("24 Eyl 10:02", "Sep 24, 10:02")
 def _kayit_metni(robot):
     tr, en = KAYIT_BASLIK[robot]; n = kayit_sayisi(robot); btr, ben = kayit_birimi(robot)
+    if KAYIT_KESIT:
+        return "%s (%s kesiti): %d %s" % (tr, KAYIT_KESIT[0], n, btr), "%s (%s snapshot): %d %s" % (en, KAYIT_KESIT[1], n, ben)
     return "%s (tamamı): %d %s" % (tr, n, btr), "%s (all of it): %d %s" % (en, n, ben)
 def kayit_bag(m, robot):
     """Günlüğe giden TEK bağlantı biçimi (öz-denetim 6. tur Y1 · 8. tur c2): "‹başlık› (tamamı): N ‹birim›"; başlık KAYIT_BASLIK'tan,

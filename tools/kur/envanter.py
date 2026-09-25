@@ -715,7 +715,7 @@ def robotlar(kok=KOK, oturum_listesi=(), ajan_listesi=(), an=None, gunluk=True, 
     ekle("github", kok/"Robotlar/motor/GITHUB-ROBOTU.md", None, "calisiyor" if yakin(son_b[0]) else "kurulu",
          kosu=len(bir), birim=("birleştirme", "merges"), son=son_b[0],
          olctu=("testler, çakışma ve denetçi hükmü: kapı", "tests, conflicts and the auditor's verdict: the gate"),
-         ogrendi=("değişiklik %d birleşti" % son_b[1], "change %d merged" % son_b[1]) if son_b[1] else YOK,
+         ogrendi=("%d numaralı değişiklik birleşti" % son_b[1], "change %d merged" % son_b[1]) if son_b[1] else YOK,   # öz-denetim 7-b
          sonraki=("yayın bekçisi canlıyı ölçer", "the release watcher measures the live site") if son_b[0] else YOK,
          log="/robots/hareket")
 
@@ -803,7 +803,9 @@ def robotlar(kok=KOK, oturum_listesi=(), ajan_listesi=(), an=None, gunluk=True, 
                "incoming flow %s, reply flow %s" % ("on" if ig_gelen else "off", "on" if ig_giden else "off")))
     wa_gelen = akis_acik("Recla - WhatsApp Inbound (Baileys webhook)", liste)
     wa_giden = akis_acik("Recla - WhatsApp Outbound (Baileys)", liste)
-    ekle("whatsapp", DEPO/"wa-worker/README.md", None, "kurulmadi",
+    # 26 Eyl (şef, denetçi 20260926-013348-pr73): sayfanın kendi "kısmen" tanımı ("bir parçası açık, gerekli kanalı bağlı değil") ve
+    # Instagram satırıyla aynı kural: bir akışı canlı listede açıksa "kısmen"; hat bağlı olmadığı için "çalışıyor" basılmaz.
+    ekle("whatsapp", DEPO/"wa-worker/README.md", None, "kismen" if (wa_gelen or wa_giden) else "kurulmadi",
          not_=("hat bağlı değil: bağlantı süreci dağıtılmadı; gelen akış %s, giden akış %s" % ("açık" if wa_gelen else "kapalı", "açık" if wa_giden else "kapalı"),
                "no line is connected: the connection process is not deployed; incoming flow %s, outgoing flow %s" % ("on" if wa_gelen else "off", "on" if wa_giden else "off")))
     ekle("uygulama-asistani", DEPO/"supabase/functions/claude-proxy/index.ts", None, "kurulu",

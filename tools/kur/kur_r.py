@@ -174,6 +174,9 @@ else:
 _uzun = lambda a, ay: "%d %s %d" % (a.day, ay[a.month], a.year)
 OLCUM_TR, OLCUM_EN, SAAT = _uzun(_SAYIM, _AY), _uzun(_SAYIM, _AY_EN), _SAYIM.strftime("%H:%M")
 SAYIM_TR, SAYIM_EN = OLCUM_TR, OLCUM_EN
+# Günlük bağlantıları bu sayfada kesit anını söyler ("(tamamı)" değil): robot satırı aynı günlüğün daha yeni sayısını basıyor.
+import kur_ortak as _KO
+_KO.KAYIT_KESIT = (_KD.tarih(_SAYIM.isoformat(timespec="seconds")), _KD.tarih(_SAYIM.isoformat(timespec="seconds"), True))
 KULLANILAN = set()   # sayfada anılan skill yolları; sonda diskle karşılaştırılır
 
 EK_CSS = """
@@ -405,7 +408,7 @@ EK_SATIRLAR = {
    "A field is chosen and the accounts in it are screened by numeric measures: follower range, how often they post, engagement, the age of the account. The rest are scored from zero to a hundred, and the warm ones sit in a separate tab. You log in to the account with your own hands; no password ever goes into the code.",
    None, ["01KYKP0G226AXYM7Z35Q804YRN", "HodNXn88"]),
   ("İlk müşteri merdiveni", "The first-client ladder",
-   "Sıra deneyimsizden deneyimliye kurulur: önce tanıdık çevre, sonra şehrindeki işletmeler, online'a ancak bir üç referansla geçilir.",
+   "Sıra deneyimsizden deneyimliye kurulur: önce tanıdık çevre, sonra şehrindeki işletmeler, online’a ancak bir üç referansla geçilir.",
    "The order runs from inexperienced to experienced: first people you know, then businesses in your city; you move online only with one to three referrals.",
    None, ["01KYKP0G1B7BG3643KVPC13X56", "reNTvFS0"]),
  ],
@@ -454,8 +457,11 @@ _KD_ANAHTAR = []                               # yalnız kur_kadro'nun eklediği
 def _kd(f, *a):
     bas = m.n
     h = f(m, *a)
-    _KD_ANAHTAR.extend("k%d" % i for i in range(bas + 1, m.n + 1))
-    return h
+    yeni = ["k%d" % i for i in range(bas + 1, m.n + 1)]
+    _KD_ANAHTAR.extend(yeni)
+    for kk in yeni:                                    # kesme işareti tek biçim (’): görünür metin ve TR/EN sözlük birlikte
+        m.tr[kk], m.en[kk] = _KD.kesme(m.tr[kk]), _KD.kesme(m.en[kk])
+    return _KD.kesme(h)
 # Sıra (kullanıcı 25 Eyl 23:0x-23:2x): kadro (tepe: The Reader · The Run Keyboard · Reader Robot · One Key Robotu · Reader'ın asistan
 # robotları) sayfada adı geçen İLK kadro; kayıtlar bölümü robot adlarını taşıdığı için tepenin önünde durmaz, adlı robotlardan sonra gelir.
 _KADRO_HTML = (_kd(_KD.kadro, ENV, k, set(KIM)) + _kd(_KD.robotlar, ENV, k, set(KIM)) + _kd(_KD.isci_asistan, ENV, k, set(KIM)) +
@@ -819,7 +825,7 @@ for g, etiket in (("organized", "ORGANIZED"), ("optimized", "OPTIMIZED"), ("syst
 # Kaynak izinin sayı cümlesi (MEKANIZMA-ADI §3.2 · §5): sayfadaki tekil kimlikler kart klasörüne göre sayılır. "Her satır 511'den"
 # yazılamaz: /robots'ta Business Mastery ve Profit Systems kimlikleri de var. Sayılar basılı gövdeden, elle yazılmaz.
 from kur_ortak import iz_cumlesi
-YER["%%IZ_TR%%"], YER["%%IZ_EN%%"] = iz_cumlesi(doc)   # kaynak alanları bölümünde (hero'dan taşındı)
+YER["%%IZ_TR%%"], YER["%%IZ_EN%%"] = (_KD.kesme(x) for x in iz_cumlesi(doc))   # kaynak alanları bölümünde (hero'dan taşındı)
 for a, b in YER.items():
     doc = doc.replace(a, b)
 assert "@@" not in doc and "%%IZ_" not in doc, "doldurulmamış yer tutucu kaldı"
