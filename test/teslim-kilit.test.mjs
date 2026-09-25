@@ -253,7 +253,11 @@ test('Göç kuralı: 0077 nesneleri 0077\'den otomatik çıkar; supabase/migrati
   assert.deepEqual(nesneler, NESNELER_0077, '0077\'den çıkan nesne listesi değişti: 0077 bilerek değiştiyse bu listeyi de güncelle');
   assert.ok(Object.keys(gocler).length >= 60 && !(GOC_0077 in gocler), `taranan göç sayısı ${Object.keys(gocler).length}; 0077 taranmaz`);
   assert.deepEqual(farklar, [], `\n  GÖÇ KURALI KIRMIZI\n  ${farklar.join('\n  ')}\n`);
-  assert.deepEqual(GOC_IZINLERI, [], 'izin tablosu boş başlar; bir izin eklenirse bu satır da gerekçeyle güncellenir');
+  // 25 Eyl (0080): ilk izin. Bekçinin ilk canlı koşusu (04:00, yürütme 621) yanlış alarm verdi; 0080 yalnız resend_bekci_raporu'nu
+  // değiştirir (imza aynı), 0077 dosyası ve nesne listesi değişmedi. Gerekçe kanonik.mjs'de, kırmızı örnek teslim_bekcisi_sinama.py 41-44.
+  assert.deepEqual(GOC_IZINLERI.map((z) => `${z.dosya} → ${z.nesne}`),
+    ['supabase/migrations/0080_bekci_yanlis_alarm.sql → resend_bekci_raporu'],
+    'izin tablosu: yalnız 0080 → resend_bekci_raporu; yeni izin eklenirse bu satır da gerekçeyle güncellenir');
 });
 
 // Kırmızı örnek: S07 · S08 sınayıcının mut.py'sinden BİREBİR (scratchpad/sinayici-fb235e3/mut.py: 0077'nin bölüm 5
