@@ -55,7 +55,10 @@ AKIS_METIN = {
 }
 
 # Araç tablosunda Türkçe kalan ad ve sahip parçalarının EN'i (öz-denetim 4: EN'de 2 Türkçe satır). Özel adlar çevrilmez.
-ARAC_AD_EN = {"Trends ve otomatik tamamlama": "Trends and autocomplete", "açık kaynak topluluk": "open-source community"}
+ARAC_AD_EN = {"Trends ve otomatik tamamlama": "Trends and autocomplete", "açık kaynak topluluk": "open-source community",
+              "Google Workspace (robot kimliği)": "Google Workspace (robot identity)", "Instagram (mesaj)": "Instagram (messages)"}
+# Üretici satırının "Basar:" hedefi Türkçe olanların EN'i (öz-denetim 5: EN'de "Prints: hukuk ve bilgi sayfaları").
+URETICI_HEDEF_EN = {"hukuk ve bilgi sayfaları": "legal and information pages", "/robots sayıları": "/robots numbers"}
 DURUM_SINIF = {"calisiyor": "kurulu", "kurulu": "insa", "kismen": "insa", "kurulmadi": "yok"}
 SISTEM_SINIF = {"acik": "kurulu", "yuklu": "kurulu", "kurulu": "insa", "onay": "insa", "kapali": "yok", "depoda": "yok",
                 "yuklenmedi": "yok", "zamanlayici_kapali": "yok", "emekli": "yok", "eski": "yok"}
@@ -288,7 +291,9 @@ def robotlar(m, v, k, kim):
             notlar.append(("Asistan robotları: %d rol, %d koşu (%s)" % (n_rol, n_kosu, " · ".join("%s %d" % (E.ROL[x["rol"]][0], x["kosu"]) for x in own)),
                            "Assistant robots: %d roles, %d runs (%s)" % (n_rol, n_kosu, " · ".join("%s %d" % (E.ROL[x["rol"]][1], x["kosu"]) for x in own))))
         if r["log"] and r["log"].endswith("/log"):
-            bag = _bag(m, r["log"], "Günlüğü: basıldığı ana kadarki bütün kayıt", "Its log: the whole record up to when it was printed")
+            # Öz-denetim 5 (Robotlar/site/kayit/20260926-004806): satırdaki sayı günlükten yeni; bağlantı bunu söyler.
+            bag = _bag(m, r["log"], "Günlüğü: basıldığı anda donmuş kayıt (satırdaki sayı daha yeni ölçüm)",
+                       "Its log: the record frozen when it was printed (the count on this row is a newer measurement)")
         elif r["log"]:
             bag = _bag(m, r["log"], "Hareketleri canlı listede", "Its actions in the live list")
         else:
@@ -304,11 +309,16 @@ def robotlar(m, v, k, kim):
     ad_en = lambda i: E.ROBOT_METIN.get(i, (None, None))[1] or "no robot in the record"
     dokum_tr = " · ".join("%s %d" % (ad(i), n) for i, n in sorted(rs.items(), key=lambda x: (-x[1], x[0])))
     dokum_en = " · ".join("%s %d" % (ad_en(i), n) for i, n in sorted(rs.items(), key=lambda x: (-x[1], x[0])))
+    # Öz-denetim 5: "döküm sayısı onu doğrulayan ikinci kaynaktır" beş çiftin beşinde tutmuyordu: döküm OTURUM sayar, satır KOŞU/hüküm.
+    # Başsız koşuların açtığı asistan robotlar da sahibine göre adlandırılır (kadro özetindeki sayının dökümü).
+    bas_sahip = [(sh, _toplam(oz)[1]) for sh, oz in v["asistan"].items() if sh not in ("reader", "isci")]
+    bas_tr = " · ".join("%s %d" % (ad(sh.replace("robot_bilinmiyor", "")), n) for sh, n in sorted(bas_sahip, key=lambda x: (-x[1], x[0])))
+    bas_en = " · ".join("%s %d" % (ad_en(sh.replace("robot_bilinmiyor", "")), n) for sh, n in sorted(bas_sahip, key=lambda x: (-x[1], x[0])))
     p.append("</div>" + '<p class="aciklama">' + m.s(
-        "Robotların başsız koşu dökümü: %d oturum (%s). Koşu sayısı günlük sayfasıyla aynı tanımdan sayılır; döküm sayısı onu doğrulayan ikinci kaynaktır."
-        % (o["robot"], dokum_tr),
-        "The robots' headless run transcripts: %d sessions (%s). Run counts use the same definition as the log pages; the transcript count is a second source that checks them."
-        % (o["robot"], dokum_en)) + "</p></section>")
+        "Robotların başsız koşu dökümü: %d oturum (%s). Döküm oturum sayar; robot satırı günlük sayfasıyla aynı tanımdan koşu ya da hüküm sayar. İki ayrı ölçüdür; birbirine eşit çıkması beklenmez. Başsız koşuların açtığı asistan robotlar: %s."
+        % (o["robot"], dokum_tr, bas_tr),
+        "The robots' headless run transcripts: %d sessions (%s). The transcripts count sessions; a robot row counts runs or verdicts, with the same definition as its log page. They are separate measures and are not expected to match. Assistant robots opened by headless runs: %s."
+        % (o["robot"], dokum_en, bas_en)) + "</p></section>")
     return "".join(p)
 
 
@@ -321,7 +331,7 @@ def _sistem_adi(x, v):
     if sid.startswith("uretici:"):
         u = E.URETICI.get(sid.split(":", 1)[1])
         # "<robot>" gibi yer tutucu HTML etiketi sanılıp yutuluyordu ("/robots//log"; öz-denetim 3, Robotlar/site/kayit/20260926-001507)
-        return (u[0], u[1], "Basar: %s." % _e(u[2]), "Prints: %s." % _e(u[2])) if u else (sid, sid) + E.SISTEM_METIN_YOK
+        return (u[0], u[1], "Basar: %s." % _e(u[2]), "Prints: %s." % _e(URETICI_HEDEF_EN.get(u[2], u[2]))) if u else (sid, sid) + E.SISTEM_METIN_YOK
     if sid in E.SISTEM_METIN:
         t = E.SISTEM_METIN[sid]
         if sid == "veritabani:goc" and x.get("ek"):
