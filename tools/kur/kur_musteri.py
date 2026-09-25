@@ -3677,6 +3677,137 @@ def akis_satirlari(S, v):
 
 HUKUM = {"aligned": "bitti", "drifted": "saptı, düzeltildi", "incomplete": "eksik", "suruyor": "sürüyor"}
 
+# ——— H2 · canlı hareket (working-robots) ——————————————————————————————————————————————————————————————————————————————
+# Fiş Bilinc/recla/kararlar-25eyl/HAREKET-KAYNAKLARI.md:138 (H2). Kullanıcı 25 Eyl (dökümden, birebir parçalar): "buradaki suruyor 0
+# yazisi beni tilt ediyor" · "ben 7/24 calisiyorum. reader robotu yani sen de oyle". "0 sürüyor" o an yarım kalmış kayıt sayısıydı;
+# sayfa bu yüzden "çalışmıyor" diye okunuyordu. Yerine gerçek veri: son hareketin kaç dakika önce olduğu ve ne olduğu, toplayıcının
+# son yazımı (CANLI_DK dakika yazım yoksa "akış durdu": B8 ve 0078 kuralı) ve bu portalın kendi satırları (sahibe göre: müşterinin
+# hareketi yalnız kendi portalında, konuşma satırı yalnız Recla'nın). Veri BASIMDA OKUNMAZ: basım girdisi, girdi envanteri ve iki kilit
+# değişmez; satırlar tarayıcıda /<slug>/hareket.json'dan (aynı köken; vercel.json → 0082 robot_hareket_sahip_oku). Basılı hâl dürüst
+# boş durumdur ("canlı akış bağlanmadı"); "sürüyor" sayısı yalnız sıfırdan büyükken kayıt akışının başlığında yazılır. Sonsuz
+# animasyon yok, metin yalnız textContent ile, hata yakalayıcı sessiz değil (durum satırına yazar). Sözlükler tools/kur/hareket.py
+# ROBOT · SONUC · KAYNAK ile eş (hareket.py içe aktarılmaz: girdi envanterine yeni okuma girmesin; eşliği test/robot-hareket.test.mjs ölçer).
+CANLI_DK = 60
+CANLI_YENILE_DK = 5
+CANLI_GORUNUR = 10
+CANLI_ROBOT = {"organizasyon": "denetçi", "site": "site", "satis": "satış", "kurulum": "kurulum", "musteri-bulma": "müşteri bulma",
+               "birlestirme": "birleştirme", "yayin": "yayın bekçisi", "akis": "otomasyon akışı", "insan": "insan onayı", "sef": "şef"}
+CANLI_SONUC = {"gecti": ("geçti", "aligned"), "basarili": ("başarılı", "aligned"), "kaldi": ("kaldı", "drifted"),
+               "sapti": ("saptı", "drifted"), "hata": ("hata", "drifted"), "eksik": ("eksik", "incomplete"),
+               "yarim": ("yarım kaldı", "incomplete"), "bekliyor": ("bekliyor", "incomplete"), "kaydedildi": ("kaydedildi", "incomplete")}
+CANLI_KAYNAK = {"kayit": "robot kaydı", "git": "birleşme", "akis": "otomasyon akışı", "olay": "veritabanı olayı", "konusma": "konuşma"}
+JS_CANLI = r"""
+/* Canlı hareket: bu portalın satırları aynı kökenden okunur (data-hk-kaynak). Metin yalnız textContent ile yazılır. Durum son
+   yazımdan: __DK__ dk içinde "canlı", sonra "akış durdu" (liste gizlenmez). Son hareket en yeni satırdan: kaç dakika önce ve ne.
+   Cevap yoksa ya da biçimi tanınmazsa basılı metin kalır. Sonsuz animasyon yok; sekme gizliyken istek yok. */
+(function(){
+  var K=document.querySelector("[data-hk-portal]"); if(!K) return;
+  var URL=K.getAttribute("data-hk-kaynak"), DURDU=__DK__, YENILE=__YENILE__, GORUNUR=__GORUNUR__;
+  var ROBOT=__ROBOT__, SONUC=__SONUC__, KAYNAK=__KAYNAK__, DURUM={okunamadi:"okunamadı",kurulmadi:"kurulmadı"};
+  var AY=["","Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"], VERI=null, T0=0, PARCA=null;
+  try{ PARCA=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}); }catch(e){}
+  function el(ad,sinif,metin){ var e=document.createElement(ad); if(sinif) e.className=sinif; if(metin!=null) e.textContent=metin; return e; }
+  function once(dk){ if(dk<1) return "az önce"; if(dk<60) return dk+" dk önce"; var s=Math.floor(dk/60); if(s<48) return s+" sa önce"; return Math.floor(s/24)+" gün önce"; }
+  function kisa(dk){ if(dk<1) return "az önce"; if(dk<60) return dk+" dk"; var s=Math.floor(dk/60); if(s<48) return s+" sa"; return Math.floor(s/24)+" gün"; }
+  function saat(iso){ var d=new Date(iso), o={};
+    if(PARCA){ PARCA.formatToParts(d).forEach(function(p){ o[p.type]=p.value; }); return o.day+" "+AY[+o.month]+" "+o.hour+":"+o.minute; }
+    var t=new Date(d.getTime()+3*3600000); function p2(n){ return (n<10?"0":"")+n; }
+    return t.getUTCDate()+" "+AY[t.getUTCMonth()+1]+" "+p2(t.getUTCHours())+":"+p2(t.getUTCMinutes()); }
+  function gecerli(v){
+    if(!v||v.surum!==1||!Array.isArray(v.son)||!v.sayac||!v.simdi||typeof v.sahip!=="string"||isNaN(Date.parse(v.simdi))) return false;
+    for(var i=0;i<v.son.length;i++){ var r=v.son[i];
+      if(!r||!ROBOT[r.robot]||!SONUC[r.sonuc]||typeof r.tr!=="string"||isNaN(Date.parse(r.zaman))) return false;
+      if(r.ozet!=null&&typeof r.ozet!=="string") return false; }
+    return true;
+  }
+  function durum(v,gecen){
+    if(!gecerli(v)) return {kip:"basili"};
+    if(!v.son_yazim||isNaN(Date.parse(v.son_yazim))) return {kip:"yok"};
+    var dk=Math.max(0,Math.round((Date.parse(v.simdi)-Date.parse(v.son_yazim)+(gecen||0))/60000));
+    return {kip:dk<=DURDU?"canli":"durdu",dk:dk};
+  }
+  function satir(r){
+    var li=el("li"), t=el("time",null,saat(r.zaman)), s=SONUC[r.sonuc]; t.setAttribute("datetime",r.zaman); li.appendChild(t);
+    li.appendChild(el("i","hukum h-"+s[1],s[0])); li.appendChild(el("span","robot-adi",ROBOT[r.robot]));
+    var is=el("span","is",r.tr+(r.pr?" · değişiklik "+r.pr:""));
+    if(r.ozet){ is.appendChild(document.createTextNode(": ")); var o=el("span",null,r.ozet); o.setAttribute("lang","tr"); is.appendChild(o); }
+    li.appendChild(is); return li;
+  }
+  function ciz(){
+    if(!VERI) return;
+    var v=VERI, gecen=Date.now()-T0, simdi=Date.parse(v.simdi)+gecen, d=durum(v,gecen);
+    var roz=K.querySelector("[data-hk-durum]");
+    if(roz){ roz.textContent=d.kip==="canli"?"canlı · akış "+once(d.dk)+" güncellendi":(d.kip==="durdu"?"akış durdu · son güncelleme "+once(d.dk):"canlı akış bağlanmadı");
+      roz.classList.toggle("olcum",d.kip==="canli"); }
+    var ilk=v.son[0], sat=K.querySelector("[data-hk-son-satir]"), kutu=document.querySelector("[data-hk-son]");
+    if(ilk){
+      var dk=Math.max(0,Math.round((simdi-Date.parse(ilk.zaman))/60000)), ne=ROBOT[ilk.robot]+" · "+ilk.tr;
+      if(sat) sat.textContent="son hareket "+once(dk)+": "+ne;
+      if(kutu){ kutu.querySelector("[data-hk-son-once]").textContent=kisa(dk); kutu.querySelector("[data-hk-son-ne]").textContent=(dk<1?"":"önce ")+"son hareket: "+ne; kutu.hidden=false; }
+    } else if(sat){ sat.textContent="bu portala ait hareket henüz yok"; }
+    var ul=K.querySelector("[data-hk-liste]");
+    if(ul){ while(ul.firstChild) ul.removeChild(ul.firstChild); v.son.slice(0,GORUNUR).forEach(function(r){ ul.appendChild(satir(r)); }); }
+    var kp=K.querySelector("[data-hk-kaynaklar]"), ky=v.kaynaklar, sk=(v.sayac&&v.sayac.kaynak)||{};
+    if(kp&&ky&&typeof ky==="object"){
+      var p=[];
+      Object.keys(KAYNAK).forEach(function(a){ var x=ky[a]; if(!x) return;
+        if(x.durum==="okundu"){ var t=KAYNAK[a]+" "+(sk[a]||0)+" satır"; if(a==="konusma"&&x.reddedilen) t+=" ("+x.reddedilen+" satır gizlilik süzgecinde kaldı)"; p.push(t); }
+        else if(DURUM[x.durum]) p.push(KAYNAK[a]+" "+DURUM[x.durum]); });
+      if(p.length){ kp.textContent="Kaynaklar, son 30 gün: "+p.join(" · ")+"."; kp.hidden=false; }
+    }
+  }
+  function yenile(){
+    if(document.hidden||!window.fetch) return;
+    fetch(URL,{cache:"no-store",headers:{Accept:"application/json"}}).then(function(r){ return r.ok?r.json():null; })
+      .then(function(v){ if(gecerli(v)){ VERI=v; T0=Date.now(); ciz(); } })
+      .catch(function(e){ var roz=K.querySelector("[data-hk-durum]"); if(roz&&!VERI){ roz.textContent="canlı akış okunamadı"; roz.classList.remove("olcum"); } if(window.console) console.error("canlı hareket okunamadı", e&&e.message); });
+  }
+  window.RC_CANLI={durum:durum,once:once,kisa:kisa,gecerli:gecerli};
+  yenile(); setInterval(function(){ if(VERI&&!document.hidden) ciz(); },60000); setInterval(yenile,YENILE*60000);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) yenile(); });
+})();
+"""
+
+def js_canli():
+    return (JS_CANLI.replace("__DK__", str(CANLI_DK)).replace("__YENILE__", str(CANLI_YENILE_DK))
+            .replace("__GORUNUR__", str(CANLI_GORUNUR)).replace("__ROBOT__", json.dumps(CANLI_ROBOT, ensure_ascii=False))
+            .replace("__SONUC__", json.dumps({k: list(v_) for k, v_ in CANLI_SONUC.items()}, ensure_ascii=False))
+            .replace("__KAYNAK__", json.dumps(CANLI_KAYNAK, ensure_ascii=False)).strip("\n"))
+
+def canli_son_kutusu():
+    """Mektubun ilk ekranındaki dördüncü sayı: son hareket. Veri gelene dek gizli (display none: yer ve tıklama alanı bırakmaz)."""
+    return '<div class="m-sayi" data-hk-son hidden><b data-hk-son-once></b><span data-hk-son-ne></span></div>'
+
+def canli_hareket_bolumu(S, kendi):
+    """/<slug>/working-robots "Canlı hareket" bölümü. Basılı hâl: durum "canlı akış bağlanmadı", liste boş, kaynak satırı gizli."""
+    N = S.N
+    if kendi:
+        kapsam = ("Bu bölüm Recla'nın kendi işini gösterir: robotların kaydı, birleşen değişiklikler, otomasyon akışları ve şefin "
+                  "konuşmasından yazılan tek cümlelik kayıtlar, en yenisi üstte. Müşteriye ait hareket burada yok, o müşterinin kendi portalındadır. ")
+    else:
+        kapsam = ("Bu bölüm yalnız bu işe ait hareketi gösterir: sitenizi ölçen ve bu sayfaları kuran robotların kaydı, en yenisi üstte. "
+                  "Recla'nın kendi işi ve başka bir işe ait hareket burada yok. ")
+    kapsam += ("Liste sayfa açıkken %s dk'da bir yenilenir; hareket kaydı %s dk gelmediyse üstteki satır \"akış durdu\" der, liste gizlenmez."
+               % (N(CANLI_YENILE_DK), N(CANLI_DK)))
+    return ('<section class="bolum" data-hk-portal data-hk-kaynak="/%s/hareket.json"><h2 class="gozetim">Canlı hareket</h2>'
+            # Rozet yalnız canlıyken yeşil ("olcum" sınıfı betikte eklenir); bağlanmadı · okunamadı · akış durdu sayfanın uyarı rozeti.
+            '<div class="kosu m-akis acil"><div class="kosu-ust"><span class="rozetli" role="note" aria-label="Canlı akışın durumu"'
+            ' data-hk-durum>canlı akış bağlanmadı</span><span data-hk-son-satir></span></div>'
+            '<ul class="kosu-liste" data-hk-liste></ul></div>'
+            '<p class="m-not" data-hk-kaynaklar hidden></p>'
+            '<p class="m-not">%s %s</p></section>' % (S.slug, kapsam, k("XJUqWH34")))
+
+def akis_basligi(N, R, say):
+    """Kayıt akışının başlığı ve dağılım etiketi. "sürüyor" yalnız sıfırdan büyükken yazılır (H2: "0 sürüyor" okuru yanıltıyordu)."""
+    sr = say.get("suruyor", 0)
+    ek_ = (" · %s sürüyor" % N(sr)) if sr else ""
+    ek_aria = (", %s sürüyor" % N(sr)) if sr else ""
+    return ('<div class="kosu-ust"><span class="rozetli olcum" role="note" aria-label="Recla\'nın kendi ölçümü">%s kayıttan %s\'%s bitti</span>'
+            '<span>%s saptı · %s eksik%s</span></div>'
+            '<div class="m-dagilim" role="img" aria-label="Durum dağılımı: %s bitti, %s saptı, %s eksik%s">'
+            % (N(len(R)), N(say.get("aligned", 0)), ek(say.get("aligned", 0)), N(say.get("drifted", 0)), N(say.get("incomplete", 0)), ek_,
+               N(say.get("aligned", 0)), N(say.get("drifted", 0)), N(say.get("incomplete", 0)), ek_aria))
+
 def sayfa_robotlar(S, v, maliyet=False):
     N = S.N
     R = akis_satirlari(S, v)
@@ -3691,8 +3822,9 @@ def sayfa_robotlar(S, v, maliyet=False):
              % (N.aralik(ilk, son), N(len(robotlar)), k("SJ9l98kf", "DruFs8PM"))
              + '<div class="m-sayilar" data-giris="4">'
              + "".join('<div class="m-sayi%s"><b>%s</b><span>%s</span></div>' % (" sifir" if d in ("drifted", "incomplete") else "", N(say.get(d, 0)), HUKUM[d])
-                       for d in ("aligned", "drifted", "incomplete", "suruyor"))
-             + "</div></section>")
+                       for d in ("aligned", "drifted", "incomplete"))
+             + canli_son_kutusu() + "</div></section>")
+    g.append(canli_hareket_bolumu(S, kendi=False))                      # H2: dördüncü sayı ve bu bölüm canlı veriden
     # 21. tur (öz-denetim 18. tur İ-4/A, kullanıcı kararı B): 20. turun tekrar-silme kuralı KALKTI. O kural ardışık iki satır aynı hükmü
     # ve aynı kimliği taşıyınca ikincisini çipsiz basıyordu; 23:04 Gemini satırı ("… Ölçülmedi.") böylece izsiz kaldı, oysa sayfanın
     # künyesi "cümle yanındaki kod o cümlenin kaynak izidir" diyor. İlke: iddia taşıyan her cümle kendi izini taşır; aynı iz komşu
@@ -3710,21 +3842,15 @@ def sayfa_robotlar(S, v, maliyet=False):
                 % (' data-n="%d"' % i if i is not None and i < 3 else "", a_r, i or 0, N.saat(r["an"]), r["durum"], HUKUM[r["durum"]],
                    r["robot"], r["is"], ('<span class="m-olcu">%s</span>' % alt) if alt else "", '<span class="m-kler">%s</span>' % k(*r["ders"]) if r["ders"] else "", n_r))
     dag = "".join('<i class="d-%s" style="width:%.2f%%"></i>' % (d, 100.0 * say[d] / len(R)) for d in ("aligned", "drifted", "incomplete", "suruyor") if say.get(d))
-    g.append('<section class="bolum"><h2 class="gozetim">Kayıt akışı</h2><div class="kosu m-akis acil">'
-             '<div class="kosu-ust"><span class="rozetli olcum" role="note" aria-label="Recla\'nın kendi ölçümü">%s kayıttan %s\'%s bitti</span>'
-             '<span>%s saptı · %s eksik · %s sürüyor</span></div>'
-             '<div class="m-dagilim" role="img" aria-label="Durum dağılımı: %s bitti, %s saptı, %s eksik, %s sürüyor">%s</div>'
-             '<ul class="kosu-liste">%s</ul></div></section>'
-             % (N(len(R)), N(say.get("aligned", 0)), ek(say.get("aligned", 0)), N(say.get("drifted", 0)), N(say.get("incomplete", 0)), N(say.get("suruyor", 0)),
-                N(say.get("aligned", 0)), N(say.get("drifted", 0)), N(say.get("incomplete", 0)), N(say.get("suruyor", 0)), dag,
-                "".join(li(r, i) for i, r in enumerate(sira))))
+    g.append('<section class="bolum"><h2 class="gozetim">Kayıt akışı</h2><div class="kosu m-akis acil">' + akis_basligi(N, R, say)
+             + '%s</div><ul class="kosu-liste">%s</ul></div></section>' % (dag, "".join(li(r, i) for i, r in enumerate(sira))))
     a_d, n_d = NS("n-denetim")
     # 17. tur (çip denetçisi): IcFneFCE (müşteriye giden ilerleme mesajının "ne yaptık → ne öğrendik → sıradaki adım" biçimi) bu paragrafı
     # açıklamıyordu; bağ yalnız "güncellenir" ile "güncel" gövdesindeydi. Paragraf kanıtı ("elle yazılmış satır yoktur") ve dürüst
     # gösterimi ("inşa ediliyor") söylüyor: XJUqWH34 ("Proof is best. Proxies are acceptable. Lying is never allowed.").
     g.append('<section class="bolum"' + a_d + '><h2 class="gozetim">Bu sayfa nasıl güncellenir</h2><p class="gorunen acil">Yeni bir kayıt düştüğünde sayfa kayıtlardan yeniden basılır; '
              'elle yazılmış satır yoktur. Sayfa açıkken dakikada bir yeni basım olup olmadığına bakar; varsa üstte haber verir. '
-             'Robot çalışırken satırın kendiliğinden akması ise inşa ediliyor; o gelene kadar üstteki "son kaynak kaydı" saati ölçümün anıdır. %s</p>'
+             'Robot çalışırken satırın kendiliğinden akması yukarıdaki "Canlı hareket" bölümündedir; üstteki "son kaynak kaydı" saati ise bu sayfadaki ölçümün anıdır. %s</p>'
              '<p class="m-not">Satırlar işi ve sonucu anlatır, kullanılan yazılımın adını değil. %s Teşhis belgesindeki %s iddiayı, işi yapan robottan ayrı bir denetçi robot yeniden hesapladı; o turun sapmaları da yukarıda. %s</p>%s</section>'
              % (k("XJUqWH34"), k("oAsDFGO7"), N(v["skill"]["curutme"]["iddia"]), k("lX9YlG3M", "XJUqWH34"), n_d))
     return "".join(g)
@@ -5616,6 +5742,7 @@ YERLESIM = [
     ("working-robots", "İlk teşhis:", ("XJUqWH34",)),                             # B-2: nbjnnQSi kalktı · 20. tur: BitpU5y9 → XJUqWH34
     ("working-robots", "soru web araması yapan Claude'a soruldu", ("BitpU5y9",)),
     ("working-robots", "Robot çalışırken satırın kendiliğinden akması", ("XJUqWH34",)),   # 17. tur: IcFneFCE yerine
+    ("working-robots", "yalnız bu işe ait hareketi gösterir", ("XJUqWH34",)),     # H2: Canlı hareket bölümü (kayıt · dürüst boş durum)
     ("working-robots", "Satırlar işi ve sonucu anlatır", ("oAsDFGO7",)),
     ("working-robots", "Teşhis belgesindeki", ("lX9YlG3M", "XJUqWH34")),          # 18. tur: ormd8kWA yerine
     ("working-robots", KUNYE_PARCA, ("SJ9l98kf",)),
@@ -5744,7 +5871,7 @@ def uret(slug, maliyet=False):
     sayfalar = {}
     for a, (title, desc, gv) in govdeler.items():
         doc = iskelet(S, a, title, desc, gv, cta, an, dict(sorted(ad_.items())), dict(sorted(soz_.items())),
-                      JS_KOPYALA if a == "e-posta" else "",
+                      JS_KOPYALA if a == "e-posta" else (js_canli() if a == "working-robots" else ""),
                       og={"title": og_metin[a][0], "desc": og_metin[a][1], "image": v["og"]["url"], "alt": og_alt})
         sayfalar[a] = doc
     # Onarım 5 (şef kararı 24 Eyl): üretici okuduğu yolların kümesini envanterle karşılaştırır; envanter dışı okuma = DUR.
@@ -10929,8 +11056,9 @@ def sayfa_robotlar_kendi(S, v, maliyet=False):
              % (N.aralik(ilk, son), N(len(robotlar)), k("XJUqWH34", "DruFs8PM"))
              + '<div class="m-sayilar" data-giris="4">'
              + "".join('<div class="m-sayi%s"><b>%s</b><span>%s</span></div>' % (" sifir" if d in ("drifted", "incomplete") else "", N(say.get(d, 0)), HUKUM[d])
-                       for d in ("aligned", "drifted", "incomplete", "suruyor"))
-             + "</div></section>")
+                       for d in ("aligned", "drifted", "incomplete"))
+             + canli_son_kutusu() + "</div></section>")
+    g.append(canli_hareket_bolumu(S, kendi=True))                       # H2: dördüncü sayı ve bu bölüm canlı veriden
     sira = list(reversed(R))
     def li(r, i):
         alt = " · ".join(x for x in (r["sure"], r["olcu"]) if x)
@@ -10940,17 +11068,11 @@ def sayfa_robotlar_kendi(S, v, maliyet=False):
                 % (' data-n="%d"' % i if i is not None and i < 3 else "", a_r, i or 0, N.saat(r["an"]), r["durum"], HUKUM[r["durum"]],
                    r["robot"], r["is"], ('<span class="m-olcu">%s</span>' % alt) if alt else "", '<span class="m-kler">%s</span>' % k(*r["ders"]) if r["ders"] else "", n_r))
     dag = "".join('<i class="d-%s" style="width:%.2f%%"></i>' % (d, 100.0 * say[d] / len(R)) for d in ("aligned", "drifted", "incomplete", "suruyor") if say.get(d))
-    g.append('<section class="bolum"><h2 class="gozetim">Kayıt akışı</h2><div class="kosu m-akis acil">'
-             '<div class="kosu-ust"><span class="rozetli olcum" role="note" aria-label="Recla\'nın kendi ölçümü">%s kayıttan %s\'%s bitti</span>'
-             '<span>%s saptı · %s eksik · %s sürüyor</span></div>'
-             '<div class="m-dagilim" role="img" aria-label="Durum dağılımı: %s bitti, %s saptı, %s eksik, %s sürüyor">%s</div>'
-             '<ul class="kosu-liste">%s</ul></div></section>'
-             % (N(len(R)), N(say.get("aligned", 0)), ek(say.get("aligned", 0)), N(say.get("drifted", 0)), N(say.get("incomplete", 0)), N(say.get("suruyor", 0)),
-                N(say.get("aligned", 0)), N(say.get("drifted", 0)), N(say.get("incomplete", 0)), N(say.get("suruyor", 0)), dag,
-                "".join(li(r, i) for i, r in enumerate(sira))))
+    g.append('<section class="bolum"><h2 class="gozetim">Kayıt akışı</h2><div class="kosu m-akis acil">' + akis_basligi(N, R, say)
+             + '%s</div><ul class="kosu-liste">%s</ul></div></section>' % (dag, "".join(li(r, i) for i, r in enumerate(sira))))
     g.append('<section class="bolum"><h2 class="gozetim">Bu sayfa nasıl güncellenir</h2><p class="gorunen acil">Yeni bir kayıt düştüğünde sayfa kayıtlardan yeniden basılır; '
              'elle yazılmış satır yoktur. Sayfa açıkken dakikada bir yeni basım olup olmadığına bakar; varsa üstte haber verir. '
-             'Robot çalışırken satırın kendiliğinden akması ise inşa ediliyor; o gelene kadar üstteki "son kaynak kaydı" saati ölçümün anıdır. %s</p>'
+             'Robot çalışırken satırın kendiliğinden akması yukarıdaki "Canlı hareket" bölümündedir; üstteki "son kaynak kaydı" saati ise bu sayfadaki ölçümün anıdır. %s</p>'
              '<p class="m-not">Satırlar işi ve sonucu anlatır, kullanılan yazılımın adını değil. %s Tarama ve başvuru listesi işlerinde, işi yapan robottan ayrı bir '
              'denetçi işi denetledi; o turların sapmaları da yukarıda. %s</p></section>'
              % (k("XJUqWH34"), k("oAsDFGO7"), k("lX9YlG3M", "XJUqWH34")))
@@ -11018,7 +11140,8 @@ def uret_kendi(slug, maliyet=False):
     sayfalar = {}
     for a in c["sayfalar"]:
         title, desc, gv = govdeler[a]
-        sayfalar[a] = iskelet(S, a, title, desc, gv, cta, an, dict(sorted(ad_.items())), dict(sorted(soz_.items())), "",
+        sayfalar[a] = iskelet(S, a, title, desc, gv, cta, an, dict(sorted(ad_.items())), dict(sorted(soz_.items())),
+                              js_canli() if a == "working-robots" else "",
                               og={"title": og_metin[a][0], "desc": og_metin[a][1], "image": v["og"]["url"], "alt": og_alt})
     return sayfalar, N, v, ad_
 
@@ -11521,6 +11644,7 @@ YERLESIM_RECLA = [
     ("working-robots", "hacim ölçülemedi", ("XJUqWH34",)),
     ("working-robots", "Site robotu bu", ("XJUqWH34",)),
     ("working-robots", "Robot çalışırken satırın kendiliğinden akması", ("XJUqWH34",)),
+    ("working-robots", "Recla'nın kendi işini gösterir", ("XJUqWH34",)),         # H2: Canlı hareket bölümü
     ("working-robots", "Satırlar işi ve sonucu anlatır", ("oAsDFGO7",)),
     ("working-robots", "işi yapan robottan ayrı bir", ("lX9YlG3M", "XJUqWH34")),
     ("working-robots", KUNYE_PARCA, ("SJ9l98kf",)),
