@@ -228,7 +228,9 @@ def kadro(m, v, k, kim):
                 "Reader'ın açtığı işçi oturumu: %d; onların asistan robotları: %d rol, %d koşu." % (s["isci_oturumu"], i_rol, i_kosu),
                 "Worker sessions Reader opened: %d; their assistant robots: %d roles, %d runs." % (s["isci_oturumu"], i_rol, i_kosu)) + "</p></div>")
     # TEPE 3 · One Key Robotu (işi ölçülmedi: ████; tek tuş sayısıyla bağ kurulmaz)
-    p.append('<div class="rol" data-tepe="3"><h3>' + m.s(*E.TEPE_METIN["one-key"][:2]) + "</h3><p>" + m.s(*E.TEPE_METIN["one-key"][2:]) + "</p></div>")
+    ok = next((x for x in v.get("tepe", []) if x["id"] == "one-key"), {})
+    soz = ('<p class="sayac">' + m.s("The Reader'ın sözü: “%s”" % E.TEPE_SOZ, "In The Reader's words: “%s”" % E.TEPE_SOZ) + "</p>") if ok.get("kaynak") else ""
+    p.append('<div class="rol" data-tepe="3"><h3>' + m.s(*E.TEPE_METIN["one-key"][:2]) + "</h3><p>" + m.s(*E.TEPE_METIN["one-key"][2:]) + "</p>" + soz + "</div>")
     # TEPE 4 · Reader'ın asistan robotları
     p.append('<details class="tik" data-tepe="4"><summary>' + m.s("Reader'ın asistan robotları", "Reader's assistant robots") +
              '<span class="rozet">' + m.s("%d rol · %d koşu" % (r_rol, r_kosu), "%d roles · %d runs" % (r_rol, r_kosu)) + "</span></summary>"

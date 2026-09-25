@@ -1067,6 +1067,9 @@ TEPE_METIN = {
   "one-key": ("One Key Robotu", "One Key Robot", "Reader Robot'un hemen ardından gelir. Ne yaptığı: ████ tanım bekleniyor.",
               "Comes right after Reader Robot. What it does: ████ definition pending."),
 }
+# The Reader'ın tepe cümlesi (kullanıcı 25 Eyl 23:28, 01-DURUM; İngilizce, DÜZELTİLMEDEN birebir). One Key Robotu'nun işine
+# dair tek kaynak bu; kendi cümlemizle tanım yazılmaz. Sayfaya yalnız kayıttaki satırı bulunursa basılır (tepe()["kaynak"]).
+TEPE_SOZ = "I am The Reader who runs The Run Keyboard is read by Reader Robot 's Story of how One Key Robot built an empire."
 # Numaralı robotlar: araçlardan SONRA, kaynak alanlarından ÖNCE. Bilinen üye robot sayısına GİRER; açıklanmamış yer girmez.
 # · 6. Robot: kullanıcı (25 Eyl 19:42, birebir, kullanıcı adı çıkarıldı): "Tamam bu whats'app taki … un ismi de 6. Robot". Dış göz:
 #   markayı bilmeyen sınayıcı; ana logonun rengini ve şimşek yönünü seçti (marka/KARAR-logo-pil.md). Gerçek ad ve kullanıcı adı JSON'a ve
@@ -1091,7 +1094,9 @@ def tepe(kok=KOK):
     durum = kok/"Bilinc/orkestra/01-DURUM.md"
     tanim = {"run-keyboard": satir_no(durum, r"ikisinin birlesimi 1 adet robot"),
              "one-key": satir_no(durum, r"Reader Robot dan hemen sonra One Key Robotu")}
-    return [{"id": t, "tanim": ("%s:%d" % (_rel(durum), tanim[t])) if tanim.get(t) else None} for t in TEPE]
+    soz = satir_no(durum, re.escape(TEPE_SOZ))
+    return [dict({"id": t, "tanim": ("%s:%d" % (_rel(durum), tanim[t])) if tanim.get(t) else None},
+                 **({"kaynak": "%s:%d" % (_rel(durum), soz)} if t == "one-key" and soz else {})) for t in TEPE]
 
 def numarali(kok=KOK, isaretler=None):
     """Numaralı robotlar. isaretler: {kimlik: The Reader'ın o robotu andığı ilk mesajın anı} (oturumlar()'dan; içerik yok)."""
@@ -1292,7 +1297,7 @@ def _sahte_dunya(kok, dokum, ad_aciklamasi):
     for yol, icerik in [("Robotlar/alfa/KIMLIK.md", "# Alfa\n`01M080C5`\n"), ("Robotlar/beta/notlar.md", "kimliksiz\n"),
                         ("Bilinc/orkestra/00-SEF.md", "# Orkestra Şefi\n`01M0YYWE`\n"),
                         ("Bilinc/orkestra/01-DURUM.md", "# durum\n- kullanıcı: \"ikisinin birlesimi 1 adet robot ediyor\" · "
-                         "\"Reader Robot dan hemen sonra One Key Robotu gelir\"\n"),
+                         "\"Reader Robot dan hemen sonra One Key Robotu gelir\"\n- kullanıcı: \"" + TEPE_SOZ + "\"\n"),
                         ("Bilinc/kartlar/strategic-marketing/a.md", "kart\n"),
                         ("Bilinc/recla/gorsel-plan-24eyl/00-OKUMA.md", "# okuma\n## Kullanıcının açıklaması · KEY / KEYBOARD\nsöz\n(SJ9l98kf · XJUqWH34)\n"),
                         ("Bilinc/recla/marka/KARAR-logo-pil.md",
@@ -1423,7 +1428,7 @@ def sina():
         assert "Deneme" not in html and "Hanım" not in html and "deneme_kisi" not in html, "sayfaya açıklama ya da kullanıcı adı düştü"
         assert "Yazım ajanı" in html and "Reader'ın asistan robotu" in html, "rol adı basılmadı"
         assert "6. Robot" in html and "1–5. Robot · zamanla açıklanacak" in html and "The Reader · The Run Keyboard" in html, "tepe ya da numaralı robotlar basılmadı"
-        assert "One Key Robotu" in html and "████ tanım bekleniyor" in html, "One Key Robotu basılmadı"
+        assert "One Key Robotu" in html and "████ tanım bekleniyor" in html and "“%s”" % TEPE_SOZ in html, "One Key Robotu basılmadı"
         kirmizi += 1
         # K12 · basılı sayfada SIRA: temiz basım geçer; bir robot The Reader'ın önüne konursa, tepe kartlarının arasına bir satır girerse
         # ya da 6. Robot araçlardan önce basılırsa hiyerarsi_kapisi DURUR
