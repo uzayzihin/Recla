@@ -52,7 +52,7 @@ const secKos = async (hunterData, alan = 'firma.com.tr', js = by[SEC].parameters
     assert.fail(`beklenmeyen başvuru $('${ad}')`);
   };
   const girdi = { json: { data: hunterData } };
-  return (await kodKos(js, { $, $input: { first: () => girdi, all: () => [girdi] } }))[0].json;
+  return (await kodKos(js, { $, $input: { first: () => girdi, all: () => [girdi] }, URL }))[0].json;
 };
 const kaynak = (uri, domain = 'firma.com.tr') => ({ domain, uri, extracted_on: '2026-01-01', last_seen_on: '2026-09-01', still_on_page: true });
 const GECERLI = { date: '2026-09-01', status: 'valid' };
@@ -192,6 +192,33 @@ test('Kurumsal adres seç: kişisel adres (karar verici dahil) seçilmez, yalnı
   assert.equal((await secKos(undefined)).yanit.sebep, 'hunter_sonuc_yok');
 });
 
+// ── 4b · kaynak: lead'in kendi sitesi www. önekiyle ve alt alan adında da tanınır ──
+// Hunter adresin görüldüğü sayfayı (sources[].uri) "www." önekiyle ya da alt alan adında verebilir (belgesindeki örnek:
+// intercom.com adresi "blog.intercom.com" sayfasında). Eski birebir karşılaştırma (k.domain === alan) o sayfayı kaçırıp
+// listedeki ilk sayfayı source_url'e yazıyordu (#67 denetçisi, 25 Eyl). Rehber her durumda İLK sırada: kendi sayfası
+// tanınmazsa rehber yazılır.
+test("Kurumsal adres seç: kaynak, lead'in kendi sitesi www. önekli, büyük harfli ve alt alan adında da önce; benzer ama farklı alan kendi sayılmaz (eşleşen + eşleşMEyen)", async () => {
+  const REHBER = kaynak('https://rehber.example/firma', 'rehber.example');
+  const durumlar = [
+    // [ad, lead alan adı (Domain extract çıktısı), ikinci kaynak, beklenen source_url]
+    ['www. önekli sayfa → kendi', 'firma.com.tr', kaynak('https://www.firma.com.tr/iletisim', 'www.firma.com.tr'), 'https://www.firma.com.tr/iletisim'],
+    ['büyük harfli host → kendi', 'firma.com.tr', kaynak('http://WWW.Firma.COM.TR/iletisim', 'www.firma.com.tr'), 'http://WWW.Firma.COM.TR/iletisim'],
+    ['alt alan adı (blog.) → kendi', 'firma.com.tr', kaynak('http://blog.firma.com.tr/ekibimiz/', 'blog.firma.com.tr'), 'http://blog.firma.com.tr/ekibimiz/'],
+    ['lead alan adı www. önekli ve büyük harfli gelse de → kendi', 'www.Firma.com.tr', kaynak('https://firma.com.tr/iletisim'), 'https://firma.com.tr/iletisim'],
+    // eşleşMEyen: nokta sınırı ya da sayfanın kendi adresi ölçülmezse bunlar kendi sanılır → rehber kalmalı
+    ['evilfirma.com.tr kendi DEĞİL', 'firma.com.tr', kaynak('https://evilfirma.com.tr/iletisim', 'evilfirma.com.tr'), 'https://rehber.example/firma'],
+    ['firma.com.tr-fake.com kendi DEĞİL', 'firma.com.tr', kaynak('https://firma.com.tr-fake.com/iletisim', 'firma.com.tr-fake.com'), 'https://rehber.example/firma'],
+    ['www.firma.com.tr.evil.com kendi DEĞİL', 'firma.com.tr', kaynak('https://www.firma.com.tr.evil.com/iletisim', 'firma.com.tr.evil.com'), 'https://rehber.example/firma'],
+    ['domain alanı kendi ama sayfa başka host (kullanıcı@host) kendi DEĞİL', 'firma.com.tr', kaynak('https://firma.com.tr@evil.example/iletisim', 'firma.com.tr'), 'https://rehber.example/firma'],
+  ];
+  for (const [ad, alan, ikinci, beklenen] of durumlar) {
+    const r = await secKos({ domain: alan, emails: [{ ...INFO, sources: [REHBER, ikinci] }] }, alan);
+    assert.equal(r.email, 'info@firma.com.tr', ad);
+    assert.equal(r.kaynak_url, beklenen, ad);
+    assert.equal(r.yanit.kaynak_url, beklenen, `${ad}: yanıt`);
+  }
+});
+
 // ── 5 · yazma düğümü: parametre sırası üretici düğümün GERÇEK çıktısıyla, şemadaki sütunlar ──
 test('Lead güncelle: $1..$4 = lead_id · owner_id · email · kaynak_url; yalnız şemada olan sütun; Respond gövdesi (eşleşen + eşleşMEyen)', async () => {
   const cikti = await secKos({ emails: [KISISEL, INFO] });
@@ -218,7 +245,7 @@ test('Lead güncelle: $1..$4 = lead_id · owner_id · email · kaynak_url; yaln�
 });
 
 // ── 6 · denetçinin kendisi: kırmızı örnekle (bellekteki kopya; dosya değişmez) ──
-test('kırmızı örnek: eski kusurlar geri gelirse yakalanır — şemada olmayan sütun · KVKK filtresi · doğrulama kapısı · alan adı kuralı · liste kayar', async () => {
+test('kırmızı örnek: eski kusurlar geri gelirse yakalanır — şemada olmayan sütun · KVKK filtresi · doğrulama kapısı · alan adı kuralı · kaynak eşleşmesi · liste kayar', async () => {
   // (a) şemada olmayan sütun: analizci görür, PG_BILINEN_KUSUR boş olduğu için kilit testi kırmızı olur
   const n = JSON.parse(JSON.stringify(by[YAZ]));
   n.parameters.query = n.parameters.query.replace("set email = $3::text,", 'set email = $3::text, contact_first_name = $3::text,');
@@ -240,4 +267,17 @@ test('kırmızı örnek: eski kusurlar geri gelirse yakalanır — şemada olmay
   assert.equal((await alanKos({ ...LEAD, website: 'https://instagram.com/atenea' }, ajs)).hunter_domain, 'instagram.com');
   // (d) liste kayması: kaynakta bir alan adı eklenirse kopya eşit sayılmaz
   assert.notDeepEqual(dizi(by[ALAN].parameters.jsCode, 'KURUMSAL_OLMAYAN'), [...tsListe(), 'yeni-platform.com']);
+  // (e) kaynak eşleşmesi: eski birebir k.domain === alan geri gelirse www. sayfası kaçar (rehber yazılır);
+  //     nokta sınırı kalkarsa benzer alan "kendi" sayılır
+  const bul = 's.find((k) => kendiSitesi(k.uri))';
+  assert.equal(js.split(bul).length, 2);
+  const rehber = kaynak('https://rehber.example/firma', 'rehber.example');
+  const www = { ...INFO, sources: [rehber, kaynak('https://www.firma.com.tr/iletisim', 'www.firma.com.tr')] };
+  assert.equal((await secKos({ emails: [www] }, 'firma.com.tr', js.replace(bul, 's.find((k) => k.domain === alan)'))).kaynak_url, 'https://rehber.example/firma', 'birebir kopya www. sayfasını kaçırmalıydı');
+  assert.equal((await secKos({ emails: [www] })).kaynak_url, 'https://www.firma.com.tr/iletisim');
+  const sinir = "h.endsWith('.' + leadHost)";
+  assert.equal(js.split(sinir).length, 2);
+  const evil = { ...INFO, sources: [rehber, kaynak('https://evilfirma.com.tr/iletisim', 'evilfirma.com.tr')] };
+  assert.equal((await secKos({ emails: [evil] }, 'firma.com.tr', js.replace(sinir, 'h.endsWith(leadHost)'))).kaynak_url, 'https://evilfirma.com.tr/iletisim', 'nokta sınırsız kopya benzer alanı kendi saymalıydı');
+  assert.equal((await secKos({ emails: [evil] })).kaynak_url, 'https://rehber.example/firma');
 });
