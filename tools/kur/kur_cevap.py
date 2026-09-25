@@ -249,8 +249,8 @@ def _o4():
         h = dict(zip(tb, r))
         if "25 Eyl" not in h["Tarih"]:
             dur("o4 ozet: %s satırı 25 Eyl ölçümü değil" % onek)
-        # Yalnız BASILAN alan okunur. 25 Eyl çürütmesi: bu tablonun "tekil adres" (Gemini 73 → 71, AI Overview 108 → 101) ve
-        # "gerçekten tanıyan" sütunları düzeltilecek; basılmayan sütuna bağlı ayrıştırıcı o düzeltmede boşuna dururdu.
+        # Yalnız BASILAN alan okunur. 25 Eyl çürütmesiyle bu tablonun "tekil adres" (Gemini 73 → 71, AI Overview 108 → 101) ve
+        # "gerçekten tanıyan" hücreleri 21:49'da düzeltildi; basılmayan sütuna bağlı ayrıştırıcı böyle bir düzeltmede boşuna durur.
         sat[anahtar] = {"kaynakta": _pay(h["recla.app kaynakta"], "o4 " + anahtar)}
     disi = [s for s in satirlar if "recla" not in katla(s["sorgu"])]
     md_say = {m: "%d/%d" % (sum(1 for s in disi if s[m][0] == "evet"), len(disi)) for m in ("gemini", "aimode", "aio")}
