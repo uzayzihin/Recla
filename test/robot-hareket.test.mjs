@@ -124,6 +124,22 @@ test('3 · sayfalarda dış veri adresi, anahtar ve yazıcı adı 0', () => {
   assert.match(oku('robots/hareket/index.html'), /data-hk-kaynak="\/robots\/hareket-tam\.json"/);
 });
 
+test('3 · JS yorumları: iç dosya adı · okuyucu/yazıcı işlev adı · migration numarası · yasak ad 0 (kaynağı görüntüleyen de görmez)', () => {
+  // Denetçi 2. tur ikinci koşusu (25 Eyl 04:15): bu PR'ın eklediği "/* Canlı hareket (kur_hareket.py) … → Vercel rewrite → robot_hareket_oku() (0078) */"
+  // yorumu ziyaretçiye iç dosya adı ve yasak ad taşıyordu; terim/metin kapısı betik yorumlarını taramaz. Bu kapı yalnız blok yorumları ölçer:
+  // dizge içindeki metin (RC_KIMLIK ders adları gibi) yorum değildir, kapsam dışı.
+  const YASAK = /\.py\b|robot_hareket_|0078|vercel|supabase|n8n|github|claude|playwright|lighthouse/i;
+  for (const f of ['robots.html', 'robots/hareket/index.html']) {
+    const s = oku(f);
+    const yorumlar = [...s.matchAll(/<script[\s>][\s\S]*?<\/script>/g)].flatMap((m) => {
+      const dizgesiz = m[0].replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""');
+      return [...dizgesiz.matchAll(/\/\*[\s\S]*?\*\//g)].map((y) => y[0]);
+    });
+    assert.ok(yorumlar.some((y) => y.includes('Canlı hareket')), `${f}: canlı hareket betiğinin açıklama yorumu bulunamadı`);
+    for (const y of yorumlar) assert.ok(!YASAK.test(y), `${f}: JS yorumu iç ad ya da yasak ad taşıyor: ${y.slice(0, 140).replace(/\s+/g, ' ')}`);
+  }
+});
+
 const gorunur = (s) => s.replace(/<script[\s>][\s\S]*?<\/script>/g, '').replace(/<style[\s>][\s\S]*?<\/style>/g, '');
 
 test('4 · /robots bölümü: anlık dosyanın sayıları · 10 + 20 satır · "koşu"/"hüküm" sayısı yok', () => {
