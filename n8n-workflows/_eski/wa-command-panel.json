@@ -6,6 +6,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "wa-command",
+        "authentication": "headerAuth",
         "responseMode": "responseNode"
       },
       "id": "webhook-trigger",
@@ -16,7 +17,46 @@
         200,
         300
       ],
-      "webhookId": "wa-command"
+      "webhookId": "wa-command",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "recla-wa-command-header-auth",
+          "name": "Recla WA-Command Webhook Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// =============================================================================\n// KAPI — kimlik başlığı (ikinci hat) + gönderen biçimi. Buraya kadar hiçbir şey\n// okunmadı, hiçbir şey yazılmadı.\n//\n// Asıl kapı webhook düğümünün Header Auth credential'ı: \"Recla WA-Command Webhook\n// Header Auth\" (başlık x-recla-wa-command-key; çağıran Baileys worker bu başlığı yollar).\n// Anahtarsız ya da yanlış anahtarlı istek bu düğüme HİÇ gelmez (n8n 403).\n// Aynı desen: teshis-formu.json · mail-outbound.json.\n// İkinci hat: credential yanlışlıkla kaldırılır ya da webhook \"None\"a çevrilirse başlık\n// yine aranır; boşsa 401. Anahtar DEĞERİ hiçbir çıktıya yazılmaz.\n// Gönderen: Baileys '905321234567@s.whatsapp.net' (Payload parse sonekini ve +'yı atar).\n// Rakam dışı gönderen owner eşleşmesine hiç inmez (400).\n// Gövde olduğu gibi geçer; Payload parse `$json.body` okur.\n// =============================================================================\nconst w = $json || {};\nconst headers = w.headers || {};\nconst body = (w.body && typeof w.body === 'object' && !Array.isArray(w.body)) ? w.body : {};\n\nfunction red(reason, code) { return [{ json: { ok: false, reason, code } }]; }\n\nconst gelen = headers['x-recla-wa-command-key'];\nif (!gelen || !String(gelen).trim()) return red('unauthorized', 401);\n\nconst from = String(body.from === null || body.from === undefined ? '' : body.from).trim();\nif (!/^\\+?\\d{7,15}(@s\\.whatsapp\\.net)?$/.test(from)) return red('from_invalid', 400);\n\nreturn [{ json: { ok: true, reason: null, code: 200, body } }];"
+      },
+      "id": "gate",
+      "name": "Kapı: kimlik başlığı + gönderen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.ok }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-gate",
+      "name": "Geçerli mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        600,
+        300
+      ]
     },
     {
       "parameters": {
@@ -27,21 +67,24 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        400,
+        800,
         300
       ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT id, business_name, meta, plan FROM owners WHERE replace(wa_phone, '+', '') = '{{ $json.from_wa }}' LIMIT 1"
+        "query": "SELECT id, business_name, meta, plan FROM owners WHERE replace(wa_phone, '+', '') = $1::text LIMIT 1",
+        "options": {
+          "queryReplacement": "={{ [ $json.from_wa ] }}"
+        }
       },
       "id": "match-owner",
       "name": "Owner match (from_wa)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        600,
+        1000,
         300
       ],
       "credentials": {
@@ -67,7 +110,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
-        800,
+        1200,
         300
       ]
     },
@@ -80,7 +123,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1000,
+        1400,
         200
       ]
     },
@@ -101,7 +144,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
-        1200,
+        1600,
         200
       ]
     },
@@ -114,7 +157,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1400,
+        1800,
         100
       ]
     },
@@ -135,21 +178,24 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
-        1200,
+        1600,
         300
       ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT business_name, score, status, district FROM leads WHERE owner_id = '{{ $('Slash komut parse').item.json.owner_id }}'::uuid {{ $('Slash komut parse').item.json.args === 'bugün' ? \"AND created_at > NOW() - INTERVAL '1 day'\" : $('Slash komut parse').item.json.args === 'hafta' ? \"AND created_at > NOW() - INTERVAL '7 days'\" : '' }} ORDER BY score DESC LIMIT 10"
+        "query": "SELECT business_name, score, status, district FROM leads WHERE owner_id = $1::uuid AND ($2::int = 0 OR created_at > NOW() - $2::int * INTERVAL '1 day') ORDER BY score DESC LIMIT 10",
+        "options": {
+          "queryReplacement": "={{ [ $('Slash komut parse').item.json.owner_id, $('Slash komut parse').item.json.args === 'bugün' ? 1 : $('Slash komut parse').item.json.args === 'hafta' ? 7 : 0 ] }}"
+        }
       },
       "id": "fetch-leads",
       "name": "Top 10 lead",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1400,
+        1800,
         300
       ],
       "credentials": {
@@ -168,7 +214,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1600,
+        2000,
         300
       ]
     },
@@ -189,21 +235,24 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
-        1200,
+        1600,
         500
       ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT count(*) AS pending FROM batches WHERE owner_id = '{{ $('Slash komut parse').item.json.owner_id }}'::uuid AND status = 'awaiting_approval'"
+        "query": "SELECT count(*) AS pending FROM batches WHERE owner_id = $1::uuid AND status = 'awaiting_approval'",
+        "options": {
+          "queryReplacement": "={{ [ $('Slash komut parse').item.json.owner_id ] }}"
+        }
       },
       "id": "fetch-pending",
       "name": "Pending batch sayısı",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1400,
+        1800,
         500
       ],
       "credentials": {
@@ -222,7 +271,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1600,
+        2000,
         500
       ]
     },
@@ -242,7 +291,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
-        1200,
+        1600,
         700
       ]
     },
@@ -276,7 +325,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1400,
+        1800,
         700
       ]
     },
@@ -289,7 +338,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1600,
+        2000,
         700
       ]
     },
@@ -319,7 +368,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1800,
+        2200,
         400
       ]
     },
@@ -333,7 +382,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        2000,
+        2400,
         400
       ]
     },
@@ -359,7 +408,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        800,
+        1200,
         500
       ]
     },
@@ -373,8 +422,39 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        1000,
+        1400,
         500
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": "={{ $json.code || 401 }}",
+        "responseBody": "={{ JSON.stringify({ ok: false, reason: $json.reason }) }}"
+      },
+      "id": "respond-red",
+      "name": "Respond: reddedildi",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        800,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## EMEKLİ — `n8n-workflows/_eski/` (24 Eyl 2026) · canlı kopya 25 Eyl 00:09 TR pasife alındı (kullanıcı \"evet\")\n\nKarar: `$/Bilinc/recla/kararlar-24eyl/WA-PANEL-KARAR.md`. Ölçüm 24 Eyl 23:13–23:16 TR, yalnız GET / okuma:\n· canlı akış `4d2093e1…` o sırada AKTİF (27 May sürümü, webhook kimliksiz); 25 Eyl 00:09 pasif, `GET /webhook/wa-command` → 404 \"not registered\" · yürütme 0 (saklanan 316 yürütme, 11–24 Eyl) · çağıran 0 (canlı 82 akış + depo)\n· `owners.wa_phone` dolu 0/4 ve bu sütunu YAZAN kod yok; numara bağlama (RECLA-XXXX kodu) `owners.whatsapp_phone`'a yazar → `Owner match` kimseyi bulamaz\n· `http://wa-worker:3000/send`: depodaki worker'da `/send` yolu yok (`/sessions/:id/send`), kimlik başlığı `x-worker-secret` (`wa-worker/index.js:53-54`, `X-Internal-Token` → 401) · `recla-wa-worker.fly.dev` DNS kaydı yok · `wa_sessions` 0 satır\n· `$env`: canlı yürütme 266 (22 Eyl 15:21 TR, Teşhis Formu) \"access to env vars denied\"\n· `| replace(…)`: düz JavaScript'te `ReferenceError: replace is not defined` (n8n'de koşturulmadı [TÜRETİLDİ])\n· `/yardim` metni `/batch` · `/reach` diyor, iki komutun dalı yok\n\nYerine geçen: `supabase/functions/claude-proxy/index.ts` WA komut dalı (`wa_command: true`): bu akışın 3 işlevinin karşılığı (`/yardim` · `/onay` aynı adla; `/leads` → `/lead` · `/sıcak`) + 11 komut daha, numara bağlama, geçmişli sohbet. O yolun canlı eksikleri (cevap göndericisi, gelen uç kimliği) ayrı iş, karar belgesi §5.\nYeniden kullanılacaksa: önce yukarıdaki beş kusur + aşağıdaki \"DÜZELTİLMEYEN\" listesi; `n8n.sh import` eşleşeni pasife alıp yeni kopyayı HEMEN aktive eder.\n\n---\n\n## TEST EDİLMEDİ — canlıya ALINMADI (24 Eyl 2026)\n\nKaynak: `$/Bilinc/recla/kararlar-24eyl/RECLA-POSTGRES-KOPUK.md` §4 E. Canlıdaki eski sürüm kimliksiz webhook + SQL'e metin olarak gömülü `from_wa` / `owner_id` / `INTERVAL` parçasıydı; bu sürümde üç Postgres düğümü de bağlı parametre (`$1::tip`), komut metni SQL'e hiç girmez.\n\n**Credential (n8n) — ikisi de ŞART, ikisi de canlıda YOK (24 Eyl 22:20, `GET /api/v1/credentials`):**\n· webhook → Header Auth **\"Recla WA-Command Webhook Header Auth\"** · başlık `x-recla-wa-command-key` · çağıran (Baileys worker) aynı değeri yollamalı\n· Postgres → `recla-postgres` yer tutucu → import `--cred 'postgres=0RrRQGJ2Gsb7UA1J:Recla Supabase Postgres'`\n\n| # | İstek | Beklenen |\n|---|---|---|\n| 1 | başlıksız POST | 403 (n8n Header Auth) |\n| 2 | başlıklı, `from` rakam değil (`x' OR '1'='1`) | 400 `from_invalid`, DB'ye gidilmez |\n| 3 | başlıklı, `/leads bugün` | owner'ın son 1 gündeki en yüksek skorlu 10 lead'i |\n| 4 | `/leads hafta` · `/leads` · `/leads x'; drop table leads;--` | 7 gün · süzgeçsiz · süzgeçsiz (metin SQL'e girmez) |\n\n**Bu PR'da DÜZELTİLMEYEN, ölçülmüş kusurlar** (kapsam: kimlik + SQL):\n· `Owner match` 0 satır dönerse akış durur → \"Owner yoksa kayıt davet\" dalı hiç koşmaz\n· `Reader Claud` ve `Baileys'e cevap yolla` gövdesinde `| replace(…)` Jinja süzgeci; n8n ifadesi JavaScript'tir [TÜRETİLDİ, canlıda koşturulmadı]\n· `$env.ANTHROPIC_API_KEY` · `$env.BAILEYS_INTERNAL_TOKEN`: düğüm içinden `$env` kapalı (22 Eyl)\n· WA komutlarını bugün Edge Function karşılıyor (`claude-proxy/index.ts` `wa_command: true`); bu akışı çağıran 0\n",
+        "height": 1240,
+        "width": 820,
+        "color": 3
+      },
+      "id": "sticky-test",
+      "name": "TEST EDİLMEDİ - nasıl doğrulanır",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -620
       ]
     }
   ],
@@ -383,7 +463,36 @@
       "main": [
         [
           {
+            "node": "Kapı: kimlik başlığı + gönderen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kapı: kimlik başlığı + gönderen": {
+      "main": [
+        [
+          {
+            "node": "Geçerli mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Geçerli mi?": {
+      "main": [
+        [
+          {
             "node": "Payload parse",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: reddedildi",
             "type": "main",
             "index": 0
           }
@@ -611,6 +720,12 @@
   },
   "meta": {
     "description": "Recla WA komut paneli — kullanıcı PCS hat'a (Recla'nın WA Business numarası) yazar, Baileys command panel session inbound → owner match (wa_phone) → slash komut parse veya Reader Claud chat → Baileys send. Recla.app PWA'sını açmadan WA üzerinden lead/batch/onay yönetimi.",
-    "version": "1.0"
+    "version": "1.0",
+    "emekli": {
+      "tarih": "2026-09-24",
+      "karar": "$/Bilinc/recla/kararlar-24eyl/WA-PANEL-KARAR.md",
+      "yerine": "supabase/functions/claude-proxy/index.ts — WA komut dalı (wa_command: true)",
+      "canli": "4d2093e1-1b82-422d-8b36-c205dc2ff9d2 pasif (25 Eyl 00:09 TR, n8n.sh pasife --uygula; geri: aktive --uygula)"
+    }
   }
 }

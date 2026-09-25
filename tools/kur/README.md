@@ -116,7 +116,8 @@ yok, canlı JSON-LD'deki değer olarak `KURUM`'da durur.
 | `kur_cerceve.py` | statik sayfaların ortak başlık/altbilgi, AA renkleri, em dash temizliği, kaşe künyesi (`kunye_hizala()`: şirket bloğu, veri sorumlusu, JSON-LD kurum düğümü) |
 | `kimlikler3.js` | kaynak izi → kaydın adı ve kaynağın kendi cümlesi (baloncuk; ipucu satırı `bir daha dokun: kaynak izi` · `tap again: Source Trail`); sonradan basılan çipleri de bağlar |
 | `ortak.css` · `canli2.js` | ortak tasarım katmanı · canlı teşhis alanı |
-| `kur_t.py` · `kur_n8n.py` | eski teşhis sayfası ve n8n akış belgeleri (tarihsel; basımda kullanılmaz) |
+| `kur_t.py` | eski teşhis sayfası (tarihsel; basımda kullanılmaz) |
+| `_eski/` | koşturulmayan üreticiler, silinmedi. `kur_n8n.py` (24 Eyl): `n8n-workflows/teshis-formu.json`'un bayat üreticisi; koşarsa webhook Header Auth'u olmayan eski akışı yazar. Sebep ve ölçüm `_eski/README.md`. Kapı `test/kur-teshis-uretici.test.mjs`: `tools/kur` altında (`_eski` dahil) o dosyayı yazan her üretici depo dışı kopyada koşar, yazdığı akışta webhook Header Auth yoksa kırmızı |
 
 ## Taşıma notu
 

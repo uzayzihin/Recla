@@ -16,16 +16,19 @@
       "     &hub.verify_token=<TOKEN>&hub.challenge=12345'",
       "   BEKLENEN: govde tam olarak `12345`, HTTP 200.",
       "   Yanlis token ile: BEKLENEN 403.",
-      "   NOT: token degeri env'de -> $env.META_WEBHOOK_VERIFY_TOKEN. Deger bu",
-      "        dosyada YOK, yalniz degisken adi gecti.",
+      "   NOT (24 Eyl): jeton Supabase Vault'ta -> meta_webhook_verify_token (0079",
+      "        meta_webhook_jetonu_dogru). $env OKUNMAZ (n8n'de kapali). Deger bu",
+      "        dosyada YOK, yalniz Vault adi gecti.",
       "",
-      "3) RET AKISI (POST):",
-      "   curl -X POST https://n8n.recla.app/webhook/ig-inbound \\",
-      "     -H 'Content-Type: application/json' \\",
-      "     -d '{\"object\":\"instagram\",\"entry\":[{\"id\":\"<IG_USER_ID>\",\"messaging\":[",
-      "          {\"sender\":{\"id\":\"17841400000000000\"},\"message\":{\"text\":\"Beni listeden cikar\",",
-      "           \"mid\":\"m1\"}}]}]}'",
+      "3) RET AKISI (POST) — IMZALI (on kosul: 0079 + Vault 'meta_app_secret'):",
+      "   GOVDE='{\"object\":\"instagram\",\"entry\":[{\"id\":\"<IG_USER_ID>\",\"messaging\":[",
+      "     {\"sender\":{\"id\":\"17841400000000000\"},\"message\":{\"text\":\"Beni listeden cikar\",\"mid\":\"m1\"}}]}]}'",
+      "   IMZA=\"sha256=$(printf %s \"$GOVDE\" | openssl dgst -sha256 -hmac \"$META_APP_SECRET\" -r | cut -d\" \" -f1)\"",
+      "   curl -X POST https://n8n.recla.app/webhook/ig-inbound -H \"Content-Type: application/json\" \\",
+      "     -H \"X-Hub-Signature-256: $IMZA\" --data-binary \"$GOVDE\"",
       "   BEKLENEN: 200, {ok:true, optout:true}",
+      "   Imzasiz ya da yanlis imza: BEKLENEN 401, hicbir satir yazilmaz.",
+      "   Vault'ta sir yok: BEKLENEN 500 secret_not_configured (kapali ariza).",
       "   BEKLENEN DB:",
       "     select * from channel_suppressions where channel='instagram'",
       "        and addr_norm='17841400000000000';   -- 1 satir, reason='opt_out'",
@@ -75,9 +78,20 @@
       "     (i)  GET dogrulama token'i,",
       "     (ii) payload'daki ig_user_id, channels.credentials ile eslesmek ZORUNDA;",
       "          eslesmezse hicbir sey yazilmaz.",
-      "   ⚠️ EKSIK: Meta'nin `x-hub-signature-256` HMAC dogrulamasi.",
-      "      [ARASTIRILMADI] — PLATFORM-KURALLARI-ACIK.md'de acik kalem.",
-      "      Index.ts:6092 yorumu da ayni eksigi 'v1.5' diye erteliyor."
+      "   ⚠️ (ii) ret dalinda GECERSIZDI: ret, owner eslesmesinden bagimsiz yazilir (D);",
+      "      imzasiz uca gelen sahte 'iptal' herhangi bir IGSID'yi bastirabiliyordu.",
+      "",
+      "F. IMZA KAPISI (24 Eyl; Bilinc/recla/kararlar-24eyl/RECLA-POSTGRES-KOPUK.md §4 E)",
+      "   E'deki eksik kapandi. X-Hub-Signature-256 = sha256=hex(HMAC-SHA256(App Secret,",
+      "   HAM govde)). Sir Supabase Vault'ta (meta_app_secret); beklenen imzayi 0079",
+      "   meta_imza_beklenen() VERITABANINDA hesaplar, sir n8n'e gelmez. Imzasiz ya da",
+      "   yanlis imza 401 · Vault'ta sir yok 500 (kapali ariza). Imza gecmeden DB'ye",
+      "   yalniz imza hesabi icin inilir; hicbir satir yazilmaz.",
+      "   GET dogrulama jetonu da Vault'tan (meta_webhook_verify_token, 0079",
+      "   meta_webhook_jetonu_dogru). $env.META_WEBHOOK_VERIFY_TOKEN kalkti: n8n'de",
+      "   $env kapali (22 Eyl) -> eski hal her dogrulamayi 403'e dusururdu.",
+      "   Ders: KAPSAMIYOR (ham ai-automation'da 'sql injection' 0 dosya) -> [TURETILDI].",
+      "   Kaynak: developers.facebook.com/docs/graph-api/webhooks/getting-started."
     ],
     "description": "Instagram DM inbound — ret (opt-out) yakalama + Meta GET hub.challenge dogrulamasi eklenmis surum. IGSID artik messages.meta.from_igsid'e yaziliyor; ig-outbound.json 24 saat penceresini oradan okuyor.",
     "version": "2.0-compliance",
@@ -85,16 +99,17 @@
       "0044",
       "0047",
       "0048",
-      "0051"
-    ],
-    "requires_env": [
-      "META_WEBHOOK_VERIFY_TOKEN"
+      "0051",
+      "0079"
     ],
     "arastirilmadi": [
-      "x-hub-signature-256 HMAC dogrulamasi",
       "Meta ticari mesaj politikasi",
       "24 saat penceresi",
       "-> n8n/PLATFORM-KURALLARI-ACIK.md"
+    ],
+    "requires_vault": [
+      "meta_app_secret",
+      "meta_webhook_verify_token"
     ]
   },
   "id": "b02d4484-85a0-4f5f-84df-82cc8892475e",
@@ -105,7 +120,9 @@
         "httpMethod": "POST",
         "path": "ig-inbound",
         "responseMode": "responseNode",
-        "options": {}
+        "options": {
+          "rawBody": true
+        }
       },
       "id": "webhook-trigger",
       "name": "Webhook POST /ig-inbound",
@@ -116,6 +133,110 @@
         300
       ],
       "webhookId": "ig-inbound"
+    },
+    {
+      "parameters": {
+        "jsCode": "// =============================================================================\n// KAPI 1 — Meta imza başlığı + ham gövde. Bu düğümde SIR YOK; beklenen imzayı sonraki\n// düğüm VERİTABANINDA hesaplar (0079 meta_imza_beklenen, sır Supabase Vault'ta).\n// Buraya kadar hiçbir şey yazılmadı, veritabanına da gidilmedi: başlıksız ya da bozuk\n// başlıklı istek DB'ye inmez.\n//   X-Hub-Signature-256: sha256=<64 hex>   (n8n başlık adlarını küçük harfe çevirir)\n// Meta özel başlık gönderemez → Header Auth kullanılamaz; bu uçta kimlik bu imzadır.\n// Ham gövde: Webhook düğümü Options → Raw Body açık. İmza HAM baytlar üzerinedir; Meta\n// gövdeyi kaçışlı unicode (ä) ile imzalar, parse edip yeniden stringify etmek\n// imzayı bozar.\n//   · bellek kipi (n8n varsayılanı): binary.data.data = base64 metin\n//   · dosya/S3 kipi: binary.data.id dolu → this.helpers.getBinaryDataBuffer(0, 'data')\n//   (mail-bounce.json Kapı 1 ile aynı; canlının kipi ÖLÇÜLMEDİ, iki yol da burada)\n// Kaynak: developers.facebook.com/docs/graph-api/webhooks/getting-started \"Validating\n// Payloads\" · developers.facebook.com/docs/instagram-platform/webhooks (24 Eyl okundu)\n// [TÜRETİLDİ: derslerde yok]\n// =============================================================================\nconst item = $input.first() || {};\nconst w = item.json || {};\nconst headers = w.headers || {};\nconst body = (w.body && typeof w.body === 'object') ? w.body : {};\nfunction red(reason, code) { return [{ json: { ok: false, reason, code, imza: '', govde_b64: '' } }]; }\n\nconst hamBaslik = headers['x-hub-signature-256'];\nconst tek = Array.isArray(hamBaslik) ? hamBaslik[0] : hamBaslik;\nconst imza = (tek === undefined || tek === null) ? '' : String(tek).trim();\nif (!imza) return red('missing_signature_header', 401);\nif (!/^sha256=[0-9a-fA-F]{64}$/.test(imza)) return red('malformed_signature_header', 401);\n\n// base64 kodlayıcı (saf JS; Buffer'a bağlı değil — mail-bounce.json Kapı 1 ile aynı)\nconst B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';\nfunction b64encode(u8) {\n  let out = '';\n  for (let i = 0; i < u8.length; i += 3) {\n    const a = u8[i], b = i + 1 < u8.length ? u8[i + 1] : 0, c = i + 2 < u8.length ? u8[i + 2] : 0;\n    const n = (a << 16) | (b << 8) | c;\n    out += B64[(n >> 18) & 63] + B64[(n >> 12) & 63]\n         + (i + 1 < u8.length ? B64[(n >> 6) & 63] : '=')\n         + (i + 2 < u8.length ? B64[n & 63] : '=');\n  }\n  return out;\n}\n\nconst bin = item.binary && item.binary.data;\nif (!bin) return red('raw_body_missing', 500); // Webhook düğümünde Raw Body kapalı\nlet govdeB64 = null;\nif (bin.id) {\n  const yardim = (this && this.helpers) || null;\n  if (!yardim || typeof yardim.getBinaryDataBuffer !== 'function') return red('raw_body_unreadable', 500);\n  const tampon = await yardim.getBinaryDataBuffer(0, 'data');\n  govdeB64 = b64encode(tampon);\n} else if (typeof bin.data === 'string') {\n  govdeB64 = bin.data;\n} else {\n  return red('raw_body_missing', 500);\n}\n// Yalnız ASCII hex küçültülür (0079 hex'i küçük harfle üretir); Türkçe metin kuralı (§2) burada geçmez.\nreturn [{ json: { ok: true, imza: 'sha256=' + imza.slice(7).toLowerCase(), govde_b64: govdeB64, body } }];"
+      },
+      "id": "gate-1",
+      "name": "Kapı 1: imza başlığı + ham gövde",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.ok }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-header",
+      "name": "İmza başlığı var mı?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        600,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select meta_imza_beklenen($1::text) as beklenen;",
+        "options": {
+          "queryReplacement": "={{ [ $json.govde_b64 ] }}"
+        }
+      },
+      "id": "vault-sig",
+      "name": "İmza sırrı: Vault (beklenen imza)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        800,
+        240
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// =============================================================================\n// KAPI 2 — imza karşılaştırması. Önceki düğüm beklenen imzayı 0079 meta_imza_beklenen()\n// ile VERİTABANINDA hesapladı: sır Supabase Vault'ta (ad: meta_app_secret), n8n'e ve koşu\n// kaydına hiç gelmez. NULL = Vault'ta sır yok → hiçbir çağrı kabul edilmez (kapalı arıza,\n// 500). $env yolu YOK: bu n8n'de düğüm içinden $env okumak kapalı (22 Eyl ölçümü).\n// Karşılaştırma sabit zamanlı (ortak ön ek uzunluğu süreye yansımaz).\n// =============================================================================\nconst k1 = $('Kapı 1: imza başlığı + ham gövde').first().json;\nconst db = ($input.first() && $input.first().json) || {};\nfunction red(reason, code) { return [{ json: { ok: false, reason, code } }]; }\n\nconst beklenen = typeof db.beklenen === 'string' ? db.beklenen : '';\nif (!beklenen) return red('secret_not_configured', 500);\nif (!/^sha256=[0-9a-f]{64}$/.test(beklenen)) return red('secret_malformed', 500);\n\nconst gelen = String(k1.imza || '');\nlet fark = gelen.length ^ beklenen.length;\nfor (let i = 0; i < beklenen.length; i++) fark |= (gelen.charCodeAt(i) | 0) ^ beklenen.charCodeAt(i);\nif (fark !== 0) return red('invalid_signature', 401);\nreturn [{ json: { ok: true, body: k1.body } }];"
+      },
+      "id": "gate-2",
+      "name": "Kapı 2: imza doğrula",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.ok }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-sig",
+      "name": "İmza geçerli mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": "={{ $json.code || 401 }}",
+        "responseBody": "={{ JSON.stringify({ ok: false, reason: $json.reason }) }}"
+      },
+      "id": "respond-red",
+      "name": "Respond: reddedildi",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        440
+      ]
     },
     {
       "parameters": {
@@ -136,16 +257,26 @@
     },
     {
       "parameters": {
-        "jsCode": "// Meta webhook dogrulamasi (GET). Meta abonelik kurarken bu ucu cagirir ve\n// hub.challenge'i AYNEN geri bekler. [KANIT] analiz/05 §1.7: bu handler\n// eski dosyada hic yoktu -> webhook Meta'da kaydedilemiyordu.\n// Token DEGERI burada yok; yalniz degisken adi: META_WEBHOOK_VERIFY_TOKEN.\nconst q = $json.query || {};\nconst expected = $env.META_WEBHOOK_VERIFY_TOKEN;\n// FAIL-CLOSED: env yoksa dogrulama BASARISIZ olur (Y-7 deseni,\n// index.ts:6096-6098'deki cron kapisiyla ayni). Eskiden bu ucta hic\n// kontrol yoktu; 'pilot modda gecmis olsun' yolu bilerek acilmadi.\nconst ok = !!expected && q['hub.mode'] === 'subscribe'\n           && q['hub.verify_token'] === expected;\nreturn [{ json: { verify_ok: ok, challenge: ok ? String(q['hub.challenge'] ?? '') : '' } }];"
+        "operation": "executeQuery",
+        "query": "select ($1::text = 'subscribe' and meta_webhook_jetonu_dogru($2::text)) as verify_ok;",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.query || {})['hub.mode'] || ''), String(($json.query || {})['hub.verify_token'] || '') ] }}"
+        }
       },
       "id": "verify",
-      "name": "Meta dogrulama (fail-closed)",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
+      "name": "Meta doğrulama: Vault (fail-closed)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
       "position": [
         400,
         640
-      ]
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
     },
     {
       "parameters": {
@@ -170,7 +301,7 @@
     {
       "parameters": {
         "respondWith": "text",
-        "responseBody": "={{ $json.challenge }}",
+        "responseBody": "={{ String(($('Webhook GET /ig-inbound (hub.challenge)').item.json.query || {})['hub.challenge'] || '') }}",
         "options": {}
       },
       "id": "respond-challenge",
@@ -185,7 +316,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: false, error: 'verify token mismatch or META_WEBHOOK_VERIFY_TOKEN not set' }) }}",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'verify token mismatch or meta_webhook_verify_token not in Vault' }) }}",
         "options": {},
         "responseCode": 403
       },
@@ -207,14 +338,14 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        400,
+        1400,
         300
       ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "select ((select count(*) from detect_tr_optout($1)) > 0)              as is_optout,\n       (select pattern    from detect_tr_optout($1) limit 1)          as optout_pattern,\n       coalesce((select sole_token from detect_tr_optout($1) limit 1), false) as optout_sole,\n       coalesce((select ambiguous  from detect_tr_optout($1) limit 1), false) as optout_ambiguous",
+        "query": "select ((select count(*) from detect_tr_optout($1::text)) > 0)              as is_optout,\n       (select pattern    from detect_tr_optout($1::text) limit 1)          as optout_pattern,\n       coalesce((select sole_token from detect_tr_optout($1::text) limit 1), false) as optout_sole,\n       coalesce((select ambiguous  from detect_tr_optout($1::text) limit 1), false) as optout_ambiguous",
         "options": {
           "queryReplacement": "={{ [ $json.text ] }}"
         }
@@ -224,7 +355,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        600,
+        1600,
         300
       ],
       "credentials": {
@@ -237,7 +368,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "select c.owner_id,\n       lk.lead_id,\n       lk.business_name as lead_name\n  from channels c\n  left join lateral (\n        select l.id as lead_id, l.business_name\n          from leads l\n          join messages m on m.lead_id = l.id\n                         and m.direction = 'in'\n                         and m.meta->>'from_igsid' = $2\n         where l.owner_id = c.owner_id\n         order by m.created_at desc\n         limit 1\n  ) lk on true\n where c.type = 'instagram'\n   and c.credentials->>'ig_user_id' = $1\n limit 1",
+        "query": "select c.owner_id,\n       lk.lead_id,\n       lk.business_name as lead_name\n  from channels c\n  left join lateral (\n        select l.id as lead_id, l.business_name\n          from leads l\n          join messages m on m.lead_id = l.id\n                         and m.direction = 'in'\n                         and m.meta->>'from_igsid' = $2::text\n         where l.owner_id = c.owner_id\n         order by m.created_at desc\n         limit 1\n  ) lk on true\n where c.type = 'instagram'\n   and c.credentials->>'ig_user_id' = $1::text\n limit 1",
         "options": {
           "queryReplacement": "={{ [ $('Meta webhook parse').item.json.ig_user_id, $('Meta webhook parse').item.json.sender_id ] }}"
         }
@@ -247,7 +378,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        800,
+        1800,
         300
       ],
       "credentials": {
@@ -273,7 +404,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
-        1000,
+        2000,
         300
       ]
     },
@@ -290,7 +421,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1220,
+        2220,
         160
       ],
       "credentials": {
@@ -311,7 +442,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        1440,
+        2440,
         160
       ]
     },
@@ -331,7 +462,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
-        1220,
+        2220,
         440
       ]
     },
@@ -348,7 +479,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1440,
+        2440,
         380
       ],
       "credentials": {
@@ -371,7 +502,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        1660,
+        2660,
         380
       ],
       "credentials": {
@@ -392,7 +523,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        1880,
+        2880,
         380
       ]
     },
@@ -407,7 +538,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        1440,
+        2440,
         540
       ]
     }
@@ -417,14 +548,14 @@
       "main": [
         [
           {
-            "node": "Meta dogrulama (fail-closed)",
+            "node": "Meta doğrulama: Vault (fail-closed)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Meta dogrulama (fail-closed)": {
+    "Meta doğrulama: Vault (fail-closed)": {
       "main": [
         [
           {
@@ -457,7 +588,7 @@
       "main": [
         [
           {
-            "node": "Meta webhook parse",
+            "node": "Kapı 1: imza başlığı + ham gövde",
             "type": "main",
             "index": 0
           }
@@ -560,6 +691,75 @@
         [
           {
             "node": "Respond OK (Meta 200)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kapı 1: imza başlığı + ham gövde": {
+      "main": [
+        [
+          {
+            "node": "İmza başlığı var mı?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "İmza başlığı var mı?": {
+      "main": [
+        [
+          {
+            "node": "İmza sırrı: Vault (beklenen imza)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: reddedildi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "İmza sırrı: Vault (beklenen imza)": {
+      "main": [
+        [
+          {
+            "node": "Kapı 2: imza doğrula",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kapı 2: imza doğrula": {
+      "main": [
+        [
+          {
+            "node": "İmza geçerli mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "İmza geçerli mi?": {
+      "main": [
+        [
+          {
+            "node": "Meta webhook parse",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: reddedildi",
             "type": "main",
             "index": 0
           }

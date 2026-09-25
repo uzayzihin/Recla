@@ -85,7 +85,17 @@ export const HARIC_OZET = HARIC.map((h) => h.alan).join(' · ');
 // listesi kilit dosyasının başlığına yazılır, yani izin eklemek kilit farkı doğurur ve AYNI PR'da görünür.
 export const GOC_KLASORU = 'supabase/migrations';
 export const GOC_0077 = 'supabase/migrations/0077_teslim_bekcisi.sql';
-export const GOC_IZINLERI = [];
+export const GOC_IZINLERI = [
+  {
+    dosya: 'supabase/migrations/0080_bekci_yanlis_alarm.sql',
+    nesne: 'resend_bekci_raporu',
+    gerekce: "25 Eyl 04:00 ilk canlı koşu (n8n yürütme 621) iki yanlış alarm verdi: 3 × domain.updated (warn, BILINEN tip; " +
+      "bildirim.recla.app DNS doğrulama adımları) 'teslim sorunu' sayıldı; 'webhook kırık' tek kaydı (teshis.notified 24 Eyl " +
+      "14:35Z, send.recla.app) webhook'un ilk olayından (18:10:31Z) önceydi, aynı pencerede 3 e-postanın sent+delivered olayı " +
+      "gelmişti. 0080 yalnız bu fonksiyonu değiştirir (imza aynı): sorun_o error/critical ya da ham_tip; bizim ilk olaydan sonrası. " +
+      "Sınama 41-44 (0077 ile KIRMIZI 5 = 41-44 + 21 · 0080 ile YEŞİL), 21-22 fikstürü ilk olaydan sonraya alındı (21 bu fikstürle 0077'de kırmızı).",
+  },
+];
 export const GOC_IZNI_OZET = GOC_IZINLERI.length
   ? GOC_IZINLERI.map((z) => `${z.dosya} → ${z.nesne}`).join(' · ')
   : '(yok)';

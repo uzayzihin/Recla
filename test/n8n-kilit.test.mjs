@@ -91,7 +91,7 @@ test('Postgres: HER düğümün queryReplacement öğeleri SQL fonksiyonu parame
   const { farklar, sayi } = pgFarklari(akislar());
   assert.deepEqual(farklar, [], `\n  ${farklar.join('\n  ')}\n`);
   assert.equal(sayi, Object.keys(PG_ESLEME).length);
-  assert.ok(sayi >= 56, `Postgres düğüm sayısı ${sayi}`);
+  assert.ok(sayi >= 55, `Postgres düğüm sayısı ${sayi}`); // 24 Eyl: 58 → 55, wa-command-panel emekli (3 düğüm _eski/'de)
 });
 
 // ── 2 · IF / Switch ──────────────────────────────────────────────────────────
@@ -199,4 +199,15 @@ test('kilit denetçisi kırmızı örnekle: yer değişimi · sorguda $N kaymas�
     'varsayılan pencere': [sabitDegis("p_pencere     interval    default '24 hours'", "p_pencere     interval    default '48 hours'"), /\+ sure: p_pencere varsayılan '48 hours'/],
   };
   for (const [ad, [f, desen]] of Object.entries(SABIT_ORNEK)) assert.ok(f.some((x) => desen.test(x)), `${ad}: denetçi görmedi\n  ${f.join('\n  ')}`);
+  // 0080 sabitleri (resend_bekci_raporu'nun yerine geçen göç; tabloda ayrı anahtar). 25 Eyl 04:00 yanlış alarmının
+  // iki kökü geri gelirse denetçi görmeli: warn düzeyli bilinen olay yeniden sorun · tanınmayan tip koşulu silinmiş ·
+  // ilk olay deseni daraltılmış (domain.created ilk olay sayılmaz → 14:35Z kaydı yeniden "kırık" derdi).
+  const sql80 = fs.readFileSync(path.join(MIG_DIR, '0080_bekci_yanlis_alarm.sql'), 'utf8');
+  const sabitDegis80 = (eski, yeni) => { assert.equal(sql80.split(eski).length, 2, eski); return sabitFarklari('0080_bekci_yanlis_alarm.sql', sql80.replace(eski, yeni)); };
+  const SABIT_ORNEK_80 = {
+    'T2b 0080 severity listesi eski hâline (warn yeniden sorun)': [sabitDegis80("severity in ('error', 'critical')", "severity in ('warn', 'error', 'critical')"), /\+ liste: severity in \('warn', 'error', 'critical'\)/],
+    'T2c 0080 tanınmayan tip koşulu silindi': [sabitDegis80("          or coalesce(payload->'detay'->>'ham_tip', '') <> '')", '          or false)'), /− esit: coalesce\(payload -> 'detay' ->> 'ham_tip', ''\) <> ''/],
+    'Z8 0080 ilk olay deseni daraltıldı (yalnız e-posta olayı)': [sabitDegis80("as ilk_at from events where type like 'resend.%'", "as ilk_at from events where type like 'resend.email.%'"), /\+ desen: type like 'resend\.email\.%'/],
+  };
+  for (const [ad, [f, desen]] of Object.entries(SABIT_ORNEK_80)) assert.ok(f.some((x) => desen.test(x)), `${ad}: denetçi görmedi\n  ${f.join('\n  ')}`);
 });

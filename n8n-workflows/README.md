@@ -31,12 +31,12 @@ Hetzner VPS üzerinde n8n self-host'a import edilecek workflow taslakları.
 | `cron-followup.json` | Schedule daily 06:00 UTC | Stale lead'lere otomatik takip draft |
 | `cron-retry.json` | Schedule daily 05:30 UTC | Queued mesajları yeniden dene |
 | `wa-outbound.json` | Webhook `/webhook/send-wa` | Baileys worker'a forward (kullanıcının kendi numarası) |
-| `wa-inbound.json` | Webhook `/webhook/baileys-inbound` | WA cevap → messages insert |
+| `wa-inbound.json` | Webhook `/webhook/baileys-inbound` | WA cevap → messages insert · Header Auth credential'ı **yer tutucu** `recla-n8n-webhook-auth`, canlıda YOK (aşağıda "Kimliksiz webhook onarımı") |
 | `ig-outbound.json` | Webhook `/webhook/send-ig` | Meta Graph API (kullanıcı IG token) → DM gönder |
-| `ig-inbound.json` | Webhook `/webhook/ig-message` | IG DM cevap → messages insert |
+| `ig-inbound.json` | Webhook POST + GET `/webhook/ig-inbound` | IG DM cevap → ret tespiti / messages insert · POST: Meta `X-Hub-Signature-256` imza kapısı (sır Vault'ta, `0079`) · GET: `hub.challenge` doğrulaması (jeton Vault'ta) |
 | `channel-connect.json` | Webhook `/webhook/channel-connect` | Universal channel connect — type switch (gmail OAuth code exchange / resend key validate / IG Meta token validate / WA Baileys init), `channels` row upsert |
 | `channel-disconnect.json` | Webhook `/webhook/channel-disconnect` | Universal channel disconnect — type switch (Gmail revoke / IG Meta revoke / WA Baileys logout best-effort), `channels` row DELETE |
-| `wa-command-panel.json` | Webhook `/webhook/wa-command` | Yusuf/kullanıcı ↔ Recla WhatsApp komut paneli |
+| `_eski/wa-command-panel.json` | ~~Webhook `/webhook/wa-command`~~ **EMEKLİ (24 Eyl)** | WA komutlarını `supabase/functions/claude-proxy/index.ts` karşılıyor (panelin 3 işlevi + 11 komut, numara bağlama). Ölçüm (yalnız GET/okuma): canlı kopya aktif, yürütme 0, çağıran 0 · `owners.wa_phone`'u yazan kod yok (canlıda 0/4) · `wa-worker`'da `/send` yok · `$env` kapalı. Canlı kopya 25 Eyl 00:09 TR pasife alındı (kullanıcı "evet"; geri: `n8n.sh aktive 4d2093e1-1b82-422d-8b36-c205dc2ff9d2 --uygula`). Karar: `$/Bilinc/recla/kararlar-24eyl/WA-PANEL-KARAR.md` |
 | `teshis-formu.json` | Webhook POST `/webhook/teshis-formu` | recla.app/teshis → `/api/teshis` (Vercel) → Recla owner altına lead (telefonla dedupe) + `iys_consents` (call opt_in; kutu işaretliyse email opt_in) + `events`; e-posta verildiyse `messages` (kind=notice, meta.html) → `send-mail`; operatöre Resend bildirimi (5 dk sayacı). Kaynak: `$/Bilinc/recla/KARAR-kurulum-form.md` §b3–b4 |
 | `cal-booking.json` | Webhook POST `/webhook/cal-booking?k=<CAL_WEBHOOK_SECRET>` | Cal.com rezervasyon olayı → lead eşle (e-posta, sonra telefon) → status `booked`/`qualified` + `raw.cal_booking` + `events`. İmza doğrulaması yok (paylaşılan anahtar), KARAR §e [ARAŞTIRILMADI] 7 |
 
@@ -78,6 +78,42 @@ koş, kilit dosyasını AYNI PR'a koy, PR gövdesine gerekçe yaz. Elle sha yaz�
 tanımladığı nesneler (adları 0077'den otomatik çıkar: 3 fonksiyon · `resend_teslim` · 2 indeks) `supabase/migrations/`
 altındaki başka bir dosyada create / replace / alter / drop / grant / revoke edilirse test ve `node tools/teslim-kilidi.mjs`
 KIRMIZI verir. Bilinçliyse `test/kilit/kanonik.mjs` → `GOC_IZINLERI`'ne `{ dosya, nesne, gerekce }` gir, sonra `--yaz`.
+
+**0080 (25 Eyl 04:00, ilk canlı koşunun yanlış alarmı; n8n yürütme 621):** bekçi 3 × `domain.updated` (warn, BİLİNEN tip; bildirim.recla.app DNS doğrulama adımları) olayını "teslim sorunu" ve webhook'un ilk olayından (24 Eyl 18:10:31Z) ÖNCE, başka alandan (send.recla.app) giden tek gönderimi (`teshis.notified` 14:35Z) "webhook kırık" saydı; aynı pencerede 3 e-postanın `sent`+`delivered` olayı gelmişti. `supabase/migrations/0080_bekci_yanlis_alarm.sql` YALNIZ `resend_bekci_raporu`'nu değiştirir (`test/kilit/kanonik.mjs` GOC_IZINLERI): e-posta dışı olayda sorun = error/critical düzey ya da tanınmayan tip (`detay.ham_tip`); webhook doğrulayıcı yalnız ilk `resend.*` olayından sonraki kayıtları sayar (hiç olay yoksa eski davranış: kırık). Akış dosyası değişmedi → n8n import gerekmez; canlı adım yalnız göç. Sınama: `teslim_bekcisi_sinama.py` 41-44 (0077 ile kırmızı).
+
+**Kimliksiz webhook onarımı (24 Eyl; `$/Bilinc/recla/kararlar-24eyl/RECLA-POSTGRES-KOPUK.md` §4 E):** canlıdaki 4 aktif
+akış (Lead Search · WhatsApp Inbound · WA Komut Paneli · Instagram DM Inbound) var olmayan `recla-postgres` credential'ına
+bağlı; eski sürümlerinin 4'ü de webhook'u kimliksiz bırakıp istek alanını SQL'e metin olarak gömüyor
+(`'{{ $json.from_wa }}'`). Credential kopuk olduğu için açık bugün ilk Postgres düğümünde düşüyor; yalnız credential'ı
+bağlamak açığı çalışan veritabanı kimliğiyle açar. Depo sürümleri artık teşhis-formu standardında: webhook Header Auth +
+Kapı'da ikinci hat (başlık boşsa 401, alan bozuksa 400, veritabanına inilmez) + her Postgres düğümü `$1::tip` +
+`queryReplacement`, sorguda `{{ }}` yok. Sınama: `test/n8n-yapi.test.mjs` "kimlik + bağlı parametre" (kırmızı örnekli).
+
+| Akış · uç | Kimlik | Credential / sır | Canlıda (24 Eyl 22:20, yalnız GET) |
+|---|---|---|---|
+| `lead-search` · POST `/webhook/lead-search` | Header Auth, başlık `x-recla-lead-search-key` | "Recla Lead-Search Webhook Header Auth" (`recla-lead-search-header-auth`) | YOK |
+| ~~`wa-command-panel`~~ (emekli, `_eski/`) · POST `/webhook/wa-command` | Header Auth, başlık `x-recla-wa-command-key` (arşiv kopyasında) | "Recla WA-Command Webhook Header Auth" (`recla-wa-command-header-auth`) — kurulmayacak | YOK · canlıdaki eski kopya (kimliksiz) 25 Eyl 00:09 pasife alındı |
+| `wa-inbound` · POST `/webhook/baileys-inbound` | Header Auth (dosyadaki sınama adımı `X-Recla-N8N-Token`) | "Recla n8n Webhook Header Auth" — **`recla-n8n-webhook-auth` yer tutucudur** | **YOK** (ne kimlik ne ad) |
+| `ig-inbound` · POST `/webhook/ig-inbound` | Meta `X-Hub-Signature-256` = `sha256=` + hex HMAC-SHA256(App Secret, ham gövde). Header Auth olamaz: Meta özel başlık göndermez | Supabase Vault `meta_app_secret` → `meta_imza_beklenen()` (`0079`); sır n8n'e gelmez | `0079` canlıda ████ (ölçülmedi) |
+| `ig-inbound` · GET `/webhook/ig-inbound` | `hub.mode=subscribe` + `hub.verify_token` | Vault `meta_webhook_verify_token` → `meta_webhook_jetonu_dogru()` (`0079`); `$env` okunmaz | ████ |
+| dördü de · Postgres | — | depoda yer tutucu `recla-postgres`; canlıdaki tek PG credential `0RrRQGJ2Gsb7UA1J` "Recla Supabase Postgres" → import `--cred 'postgres=0RrRQGJ2Gsb7UA1J:Recla Supabase Postgres'` | `recla-postgres` YOK |
+
+Ölçüm: canlı n8n `GET /api/v1/credentials` → 22 credential, `httpHeaderAuth` olanlar arasında yukarıdaki üç ad ve kimlik yok.
+`wa-inbound`'un bugün besleyicisi de yok (dosyanın `meta.uyari`: wa-worker gelen mesajı Edge Function'a yolluyor);
+yer tutucu kimlikle import edilirse webhook düğümünün ne yapacağı ████ (ölçmek canlıya yazma ister). `lead-search`
+cevabı artık yalnız `{ ok, count }`: bu ucu depoda çağıran 0 (app `lead-pipeline`'ı çağırıyor), canlı 82 akışta 0,
+yürütme 0 → eski cevaptaki ilk 5 lead satırının (Places `raw` dahil) okuyucusu yoktu.
+
+Canlıya geçiş (bu PR'da hiçbiri yapılmadı; her adım ayrı "evet"): (1) `0079` canlı Supabase'e (yalnız `ig-inbound`) ·
+(2) Vault'a `meta_app_secret` + `meta_webhook_verify_token` · (3) n8n'de Header Auth credential'ları
+(`n8n.sh credential httpHeaderAuth "<ad>" name=<başlık> value=--uret`) ve çağırana aynı değer · (4) import.
+`n8n.sh import` eşleşeni pasife alıp yeni kopyayı **hemen aktive eder** (`n8n_araci.py:174-176`); bu 4 akışın çağıranı
+0 olduğundan önce eski 4 akış pasife (RECLA-POSTGRES-KOPUK §4 C), sonra import, sticky'deki çağrı sınamaları, çağıran
+bağlanınca aktive. Ders: SQL parametresi ve webhook imzası için KAPSAMIYOR (ham ai-automation'da "sql injection" 0
+dosya, "prepared statement" 0, "webhook authentication" 0) → `[TÜRETİLDİ]`; Meta kısmı
+`developers.facebook.com/docs/graph-api/webhooks/getting-started` (24 Eyl okundu). Kısmi dayanak yalnız "sır dosyada
+değil credential'da" için: `ormd8kWA` (AI Agents atölyesi) `01-EKRAN.md:11889-11890` ekrandaki yardımcının önerisi
+"move it into a proper n8n credential (eg. a Header Auth credential)" — ekran metni, öğreten cümle değil.
 
 ## Import nasıl yapılır?
 

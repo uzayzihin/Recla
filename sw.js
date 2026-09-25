@@ -6,7 +6,10 @@
 // v396: kök (`/`) artık kullanıcı sayfası, uygulama `/app/`e taşındı. Sürüm atlanmazsa
 // eski ziyaretçide v395 önbelleğindeki ESKİ uygulama kabuğu `/` anahtarıyla kalır;
 // activate sırasında eski anahtarlar siliniyor, yeni kök taze gelir.
-const CACHE = 'recla-shell-v396';
+// v397: manifest start_url `/app` (SHELL'deki manifest değişti; `/app/` → 308 idi) +
+// güncelleme mesajı yalnız gerçek güncellemede (ilk kurulumda yollanınca Safari'de
+// ilk ziyaret sayfayı kendiliğinden yeniliyordu).
+const CACHE = 'recla-shell-v397';
 const SHELL = ['/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -20,12 +23,16 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    // claim()'den ÖNCE: yalnız önceki SW'nin kontrolündeki sekmeler döner
+    // (includeUncontrolled yok). İlk kurulumda hiçbir sekme kontrollü değildir
+    // → liste boş → mesaj yok → sayfa yenilenmez. Eskiden her kurulumda
+    // yollanıyordu; Safari'de ilk ziyarette sayfa kendiliğinden yenileniyor,
+    // uçuştaki esm.sh importu iptal oluyordu ("hydrate failed").
+    const guncellenenler = await self.clients.matchAll({ type: 'window' });
     await self.clients.claim();
-    // Tell every open tab a new SW is in charge so the page can show a
-    // soft "yeni sürüm" cue or auto-refresh. Page-side listener is
-    // optional — a missing listener just gets ignored.
-    const clients = await self.clients.matchAll({ type: 'window' });
-    for (const c of clients) c.postMessage({ type: 'recla-sw-updated', cache: CACHE });
+    // Güncelleme: önceki sürümün sekmelerine "yeni sürüm" de. Sayfa sürüm
+    // başına en fazla bir kez yeniler (sessionStorage 'recla.sw_reload_v').
+    for (const c of guncellenenler) c.postMessage({ type: 'recla-sw-updated', cache: CACHE });
   })());
 });
 
