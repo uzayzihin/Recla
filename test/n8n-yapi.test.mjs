@@ -12,12 +12,15 @@ import crypto from 'node:crypto';
 import { WF_DIR as DIR, oku, kodKos, ifadeCoz, pgArgumanlar, sqlImza } from './n8n-taklit.mjs';
 
 const dosyalar = fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).sort();
+// Emekli akışlar (n8n-workflows/_eski/): canlıya import edilmez, ama bütünlük ve sır taramasından çıkmaz
+const ESKI_DIR = path.join(DIR, '_eski');
+const eskiler = (fs.existsSync(ESKI_DIR) ? fs.readdirSync(ESKI_DIR) : []).filter((f) => f.endsWith('.json')).sort().map((f) => `_eski/${f}`);
 
 // Bilinen, henüz düzeltilmemiş eski kusurlar (dosya adı → sebep). Şu an BOŞ: her dosya tam sert denetlenir.
 // `todo` = kırmızı ama beklenen; düzeltilince buradan silinir, test kendiliğinden sertleşir.
 const BILINEN_KUSUR = {};
 
-for (const f of dosyalar) {
+for (const f of [...dosyalar, ...eskiler]) {
   test(`${f}: JSON + düğüm/bağlantı bütünlüğü + $() başvuruları`, { todo: BILINEN_KUSUR[f] }, () => {
     const d = oku(f);
     const adlar = d.nodes.map((n) => n.name);
@@ -40,7 +43,7 @@ for (const f of dosyalar) {
 // Sır politikası: anahtar DEĞERİ hiçbir workflow dosyasında olamaz (yalnız $env adı).
 test('hiçbir workflow dosyasında anahtar değeri yok', () => {
   const desenler = [/\bre_[A-Za-z0-9]{20,}/, /\bsk-ant-[A-Za-z0-9-]{10,}/, /\beyJ[A-Za-z0-9_-]{30,}\./, /\bAIza[0-9A-Za-z_-]{30,}/, /\bwhsec_[A-Za-z0-9+/=]{16,}/];
-  for (const f of dosyalar) {
+  for (const f of [...dosyalar, ...eskiler]) {
     const metin = fs.readFileSync(path.join(DIR, f), 'utf8');
     for (const p of desenler) assert.ok(!p.test(metin), `${f}: ${p} deseni eşleşti`);
   }
@@ -738,10 +741,13 @@ test('resend-geriye-donuk.json: liste ölçümle aynı, sonuç satırları sıra
 // X-Hub-Signature-256 imzasıdır; sır Supabase Vault'ta, beklenen imzayı 0079 hesaplar ($env bu n8n'de kapalı).
 // Ders: KAPSAMIYOR (ham ai-automation'da "sql injection" 0 dosya; webhook kimliği öğreten cümle yok) → [TÜRETİLDİ].
 // Denetçiler kusurları LİSTE olarak döner (ilk farkta durmaz): gerçek dosyada [] beklenir, kırmızı örneklerde dolu.
+// wa-command-panel emekli (n8n-workflows/_eski/, 24 Eyl; $/Bilinc/recla/kararlar-24eyl/WA-PANEL-KARAR.md). Kimlik
+// denetçisi arşiv kopyasında da koşar: biri onu yeniden import ederse kimliksiz sürüm geri gelmesin.
+const WA_PANEL = '_eski/wa-command-panel.json';
 const KIMLIKLI = {
   'lead-search.json': { webhook: 'Webhook (POST /lead-search)', kapi: 'Kapı: kimlik başlığı + alanlar', baslik: 'x-recla-lead-search-key',
     credential: { id: 'recla-lead-search-header-auth', name: 'Recla Lead-Search Webhook Header Auth' } },
-  'wa-command-panel.json': { webhook: "Webhook POST /wa-command (Baileys'ten)", kapi: 'Kapı: kimlik başlığı + gönderen', baslik: 'x-recla-wa-command-key',
+  [WA_PANEL]: { webhook: "Webhook POST /wa-command (Baileys'ten)", kapi: 'Kapı: kimlik başlığı + gönderen', baslik: 'x-recla-wa-command-key',
     credential: { id: 'recla-wa-command-header-auth', name: 'Recla WA-Command Webhook Header Auth' } },
 };
 const IG_POST = 'Webhook POST /ig-inbound';
@@ -860,13 +866,13 @@ test('kimlik + parametre denetçisi kırmızı örnekle: gömülü {{ $json }} �
     // canlıdaki sürümün birebir SQL'i (RECLA-POSTGRES-KOPUK.md §2: depo = canlı, fark yok)
     'lead-search: eski gömülü owner_id': ['lead-search.json', (d) => { const x = n(d, 'Owner + meta.api_keys oku'); x.parameters = { operation: 'executeQuery', query: "SELECT id, meta FROM owners WHERE id = '{{ $json.body.owner_id }}'::uuid" }; }, /sorguda \{\{ \}\}.*gömülü/],
     'lead-search: $1 yerinde ama {{ $json }} de eklendi': ['lead-search.json', (d) => { n(d, 'Owner + meta.api_keys oku').parameters.query += " OR id = '{{ $json.body.owner_id }}'::uuid"; }, /sorguda \{\{ \}\}/],
-    'wa-command: eski gömülü from_wa': ['wa-command-panel.json', (d) => { const x = n(d, 'Owner match (from_wa)'); x.parameters = { operation: 'executeQuery', query: "SELECT id, business_name, meta, plan FROM owners WHERE replace(wa_phone, '+', '') = '{{ $json.from_wa }}' LIMIT 1" }; }, /Owner match.*(gömülü|\$1::tip)/],
-    'wa-command: eski INTERVAL sql-parçası': ['wa-command-panel.json', (d) => { n(d, 'Top 10 lead').parameters.query = "SELECT business_name, score, status, district FROM leads WHERE owner_id = $1::uuid {{ $('Slash komut parse').item.json.args === 'bugün' ? \"AND created_at > NOW() - INTERVAL '1 day'\" : '' }} ORDER BY score DESC LIMIT 10"; }, /Top 10 lead: sorguda \{\{/],
-    'wa-command: queryReplacement silindi': ['wa-command-panel.json', (d) => { delete n(d, 'Pending batch sayısı').parameters.options; }, /Pending batch sayısı: queryReplacement/],
+    'wa-command: eski gömülü from_wa': [WA_PANEL, (d) => { const x = n(d, 'Owner match (from_wa)'); x.parameters = { operation: 'executeQuery', query: "SELECT id, business_name, meta, plan FROM owners WHERE replace(wa_phone, '+', '') = '{{ $json.from_wa }}' LIMIT 1" }; }, /Owner match.*(gömülü|\$1::tip)/],
+    'wa-command: eski INTERVAL sql-parçası': [WA_PANEL, (d) => { n(d, 'Top 10 lead').parameters.query = "SELECT business_name, score, status, district FROM leads WHERE owner_id = $1::uuid {{ $('Slash komut parse').item.json.args === 'bugün' ? \"AND created_at > NOW() - INTERVAL '1 day'\" : '' }} ORDER BY score DESC LIMIT 10"; }, /Top 10 lead: sorguda \{\{/],
+    'wa-command: queryReplacement silindi': [WA_PANEL, (d) => { delete n(d, 'Pending batch sayısı').parameters.options; }, /Pending batch sayısı: queryReplacement/],
     'lead-search: webhook kimliksiz (canlıdaki hâl)': ['lead-search.json', (d) => { const w = n(d, 'Webhook (POST /lead-search)'); delete w.parameters.authentication; delete w.credentials; }, /authentication 'undefined'/],
-    'wa-command: başka akışın credential\'ı (teşhis)': ['wa-command-panel.json', (d) => { n(d, "Webhook POST /wa-command (Baileys'ten)").credentials.httpHeaderAuth = { id: 'recla-teshis-header-auth', name: 'Recla Teşhis Webhook Header Auth' }; }, /credential/],
+    'wa-command: başka akışın credential\'ı (teşhis)': [WA_PANEL, (d) => { n(d, "Webhook POST /wa-command (Baileys'ten)").credentials.httpHeaderAuth = { id: 'recla-teshis-header-auth', name: 'Recla Teşhis Webhook Header Auth' }; }, /credential/],
     'lead-search: webhook Kapı\'yı atlayıp DB\'ye': ['lead-search.json', (d) => { d.connections['Webhook (POST /lead-search)'].main[0].push({ node: 'Owner + meta.api_keys oku', type: 'main', index: 0 }); }, /Kapı geçilmeden ulaşılan/],
-    'wa-command: Geçerli mi? yanlış dalı da devam ediyor': ['wa-command-panel.json', (d) => { d.connections['Geçerli mi?'].main[1] = [{ node: 'Payload parse', type: 'main', index: 0 }]; }, /Geçerli mi\? dalları/],
+    'wa-command: Geçerli mi? yanlış dalı da devam ediyor': [WA_PANEL, (d) => { d.connections['Geçerli mi?'].main[1] = [{ node: 'Payload parse', type: 'main', index: 0 }]; }, /Geçerli mi\? dalları/],
     'lead-search: ikinci hat silindi': ['lead-search.json', (d) => { const x = n(d, 'Kapı: kimlik başlığı + alanlar'); x.parameters.jsCode = x.parameters.jsCode.replace("return red('unauthorized', 401);", ''); }, /ikinci hat yok/],
     'lead-search: Google gövdesi yine webhook\'tan': ['lead-search.json', (d) => { const x = n(d, 'Google Places API (kullanıcı key)'); x.parameters.jsonBody = x.parameters.jsonBody.replaceAll("$('Kapı: kimlik başlığı + alanlar').item.json.body", "$('Webhook (POST /lead-search)').item.json.body"); }, /webhook gövdesi yeniden okunuyor/],
     'ig: Vault sorgusunda gömülü gövde': ['ig-inbound.json', (d) => { n(d, IG_VAULT).parameters.query = "select meta_imza_beklenen('{{ $json.govde_b64 }}') as beklenen;"; }, /(gömülü|meta_imza_beklenen)/],
@@ -942,10 +948,10 @@ test('lead-search.json: Kapı — başlık, owner_id, segment, ülke, limit (eş
   assert.equal(by['Respond OK'].parameters.responseBody, '={ "ok": true, "count": {{ $items().length }} }');
 });
 
-test('wa-command-panel.json: Kapı — başlık + gönderen (eşleşen + eşleşMEyen) · komut metni SQL\'e girmez · üç Postgres bağlı parametre', async () => {
-  const d = oku('wa-command-panel.json');
+test('_eski/wa-command-panel.json: Kapı — başlık + gönderen (eşleşen + eşleşMEyen) · komut metni SQL\'e girmez · üç Postgres bağlı parametre', async () => {
+  const d = oku(WA_PANEL);
   const by = Object.fromEntries(d.nodes.map((n) => [n.name, n]));
-  const K = KIMLIKLI['wa-command-panel.json'];
+  const K = KIMLIKLI[WA_PANEL];
   const kapi = async (headers, body) => (await kodKos(by[K.kapi].parameters.jsCode, { $json: { headers, body } }))[0].json;
   const H = { [K.baslik]: 'gizli' };
   const RED = {
@@ -981,6 +987,101 @@ test('wa-command-panel.json: Kapı — başlık + gönderen (eşleşen + eşleş
   const s = await komut('/onay');
   assert.deepEqual([...pgArgumanlar(d, 'Pending batch sayısı', null, { $: () => ({ item: { json: s } }) }).dizi], [UUID]);
   assert.match(by['Pending batch sayısı'].parameters.query, /WHERE owner_id = \$1::uuid AND status = 'awaiting_approval'$/);
+});
+
+// ── wa-command-panel EMEKLİ: canlı akış dizinine dönmez · /webhook/wa-command'ı kimse çağırmaz · yerine geçen yol durur ──
+// Ölçüm (24 Eyl 23:13–23:16 TR, yalnız GET / okuma; $/Bilinc/recla/kararlar-24eyl/WA-PANEL-KARAR.md): canlı kopya aktif
+// ama yürütme 0 · çağıran 0 · owners.wa_phone'u YAZAN kod yok (canlıda 0/4 dolu; bağlama whatsapp_phone'a yazar) ·
+// wa-worker'da /send yolu yok · $env bu n8n'de kapalı. WA komutlarını Edge Function karşılıyor (panelin 3 işlevi + 11 komut).
+// Ders: KAPSAMIYOR (kart dizininde unused · duplicate · archive · deactivate · single source: 0 ders); en yakın
+// HGrVMaJI 02-ALTYAZI-ASR-SES.txt:9 "Now your daily limit is controlled from one place." (tek parametre için) → [TÜRETİLDİ].
+const EDGE = 'supabase/functions/claude-proxy/index.ts';
+const KOK = path.join(DIR, '..');
+// Panelin üç işlevi Edge'de hangi komutla karşılanır (panel adı → Edge'in kendi kalıplarıyla eşleşmesi gereken metin)
+const PANEL_KARSILIK = { '/yardim': '/yardim', '/onay': '/onay', '/leads': '/lead' };
+function edgeKaliplari(edge) {
+  // WA komut dalındaki `/^\/( … )\b/` kalıpları, kaynak metinden (elle kopya değil) → gerçek RegExp
+  const bas = edge.indexOf('WA komut paneli'); const son = edge.indexOf('wa_command: true');
+  if (bas < 0 || son < 0) return [];
+  return [...edge.slice(bas, son).matchAll(/\/\^\\\/\((.*?)\)\\b\//g)].map((m) => new RegExp('^\\/(' + m[1] + ')\\b'));
+}
+function cagiranDosyalar() {
+  const out = [];
+  const gez = (goreli) => {
+    const tam = path.join(KOK, goreli);
+    if (!fs.existsSync(tam)) return;
+    if (fs.statSync(tam).isFile()) { out.push([goreli, fs.readFileSync(tam, 'utf8')]); return; }
+    for (const a of fs.readdirSync(tam)) {
+      if (a === 'node_modules' || a === '_eski' || a.startsWith('.')) continue;
+      const alt = path.join(goreli, a);
+      if (fs.statSync(path.join(KOK, alt)).isDirectory()) gez(alt);
+      else if (/\.(m?js|ts|html|json|py|sh)$/.test(a)) out.push([alt, fs.readFileSync(path.join(KOK, alt), 'utf8')]);
+    }
+  };
+  const kokHtml = fs.readdirSync(KOK).filter((a) => a.endsWith('.html'));
+  for (const g of ['app', 'api', 'supabase/functions', 'wa-worker', 'n8n', 'tools', 'p', 'supervise', 'vaka', 'robots', 'recla', 'vercel.json', ...kokHtml]) gez(g);
+  return out;
+}
+function emeklilikKusurlari({ ust, akislar, kodlar, edge, arsiv }) {
+  const k = [];
+  if (ust.includes('wa-command-panel.json')) k.push('n8n-workflows/wa-command-panel.json canlı akış dizininde — emekli akış _eski/ altında durur');
+  if (!arsiv) k.push('n8n-workflows/_eski/wa-command-panel.json yok (silme yok, taşı)');
+  else if (!arsiv.meta?.emekli?.karar || !arsiv.nodes.some((n) => n.type === 'n8n-nodes-base.stickyNote' && n.parameters.content.startsWith('## EMEKLİ'))) k.push('arşiv kopyasında EMEKLİ notu / meta.emekli yok');
+  for (const [f, d] of akislar) {
+    for (const n of d.nodes) if (n.type === 'n8n-nodes-base.webhook' && n.parameters?.path === 'wa-command') k.push(`${f} · ${n.name}: /webhook/wa-command yolunu yeniden kuruyor`);
+    if (JSON.stringify(d).includes('webhook/wa-command')) k.push(`${f}: /webhook/wa-command çağırıyor`);
+  }
+  for (const [f, metin] of kodlar) if (metin.includes('webhook/wa-command')) k.push(`${f}: /webhook/wa-command çağırıyor`);
+  // Yerine geçen yol: Edge Function WA komut dalı — cevap verir, numarayı bağlar, panelin üç işlevini karşılar
+  if (!/await sendWhatsApp\(senderClean, cmdReply\);\s*return json\(\{ ok: true, wa_command: true \}\);/.test(edge)) k.push(`${EDGE}: WA komut dalı (cevap + wa_command: true) yok`);
+  if (!edge.includes('.from("wa_link_codes")') || !edge.includes('.eq("whatsapp_phone", senderClean)')) k.push(`${EDGE}: numara bağlama (wa_link_codes → owners.whatsapp_phone) yok`);
+  const kaliplar = edgeKaliplari(edge);
+  for (const [panel, komut] of Object.entries(PANEL_KARSILIK)) {
+    if (!kaliplar.some((r) => r.test(komut))) k.push(`${EDGE}: panelin ${panel} işlevi karşılıksız ('${komut}' hiçbir komut kalıbına uymuyor)`);
+  }
+  return k;
+}
+const emeklilikDurumu = () => ({
+  ust: dosyalar, akislar: dosyalar.map((f) => [f, oku(f)]), kodlar: cagiranDosyalar(),
+  edge: fs.readFileSync(path.join(KOK, EDGE), 'utf8'),
+  arsiv: fs.existsSync(path.join(DIR, WA_PANEL)) ? oku(WA_PANEL) : null,
+});
+
+test('wa-command-panel EMEKLİ: _eski/ altında · /webhook/wa-command yolunu kuran ya da çağıran 0 · Edge Function panelin 3 işlevini karşılıyor — kusur listesi boş', () => {
+  const durum = emeklilikDurumu();
+  assert.deepEqual(emeklilikKusurlari(durum), []);
+  assert.ok(durum.kodlar.length >= 60, `taranan kod dosyası ${durum.kodlar.length} (24 Eyl: 73; tarayıcı kör mü?)`);
+  assert.ok(durum.kodlar.some(([f]) => f === 'wa-worker/index.js'), 'wa-worker taranıyor');
+  // Edge kalıpları kaynaktan çıkıyor ve eşleşMEYENi de ayırıyor (tarayıcı her şeye "var" demesin)
+  const kaliplar = edgeKaliplari(durum.edge);
+  assert.ok(kaliplar.length >= 6, `Edge komut kalıbı ${kaliplar.length}`);
+  for (const t of ['/yardim', '/yardım', '/help', '/lead', '/sıcak', '/rapor', '/hafta', '/onay', '/bekleyenler']) assert.ok(kaliplar.some((r) => r.test(t)), t);
+  for (const t of ['/leads', '/batch', '/reach', '/leadx', 'lead', 'yardim']) assert.ok(!kaliplar.some((r) => r.test(t)), `${t} eşleşmemeli`);
+  // README emekliliği yazar
+  const rd = fs.readFileSync(path.join(DIR, 'README.md'), 'utf8');
+  assert.ok(rd.includes('`_eski/wa-command-panel.json`') && rd.includes('WA-PANEL-KARAR.md'), 'README: _eski satırı + karar belgesi');
+});
+
+test('emeklilik denetçisi kırmızı örnekle: dizine geri dönüş · arşiv silinmesi · yeni çağıran · Edge dalının kaybı yakalanır', () => {
+  const kopya = () => JSON.parse(JSON.stringify(emeklilikDurumu()));
+  const ORNEK = {
+    'panel canlı dizine geri kopyalandı': [(s) => { s.ust.push('wa-command-panel.json'); }, /canlı akış dizininde/],
+    'arşiv silindi': [(s) => { s.arsiv = null; }, /_eski\/wa-command-panel\.json yok/],
+    'arşivin EMEKLİ notu silindi': [(s) => { delete s.arsiv.meta.emekli; }, /EMEKLİ notu/],
+    'başka akış /wa-command yolunu kurdu': [(s) => { const [, d] = s.akislar.find(([f]) => f === 'lead-search.json'); d.nodes.find((n) => n.type === 'n8n-nodes-base.webhook').parameters.path = 'wa-command'; }, /lead-search\.json · .*yeniden kuruyor/],
+    'bir akış HTTP ile çağırıyor': [(s) => { s.akislar[0][1].nodes.push({ name: 'x', type: 'n8n-nodes-base.httpRequest', parameters: { url: 'https://n8n.recla.app/webhook/wa-command' } }); }, /çağırıyor/],
+    'wa-worker gelen mesajı panele yolluyor': [(s) => { const w = s.kodlar.find(([f]) => f === 'wa-worker/index.js'); w[1] += "\nfetch(`${N8N}/webhook/wa-command`)"; }, /wa-worker\/index\.js: .*çağırıyor/],
+    'Edge WA komut dalı kaldırıldı': [(s) => { s.edge = s.edge.replace('return json({ ok: true, wa_command: true });', 'return json({ ok: true });'); }, /WA komut dalı/],
+    'Edge numara bağlama kaldırıldı': [(s) => { s.edge = s.edge.replaceAll('.eq("whatsapp_phone", senderClean)', '.eq("wa_phone", senderClean)'); }, /numara bağlama/],
+    'Edge /onay kalıbı daraldı': [(s) => { s.edge = s.edge.replace('/^\\/(bekleyenler|onay(lar)?|pending)\\b/', '/^\\/(bekleyenler|pending)\\b/'); }, /\/onay işlevi karşılıksız/],
+    'Edge /yardim kalıbı silindi': [(s) => { s.edge = s.edge.replace('/^\\/(help|yardım|yardim|komut(lar)?)\\b/', '/^\\/(help)\\b/'); }, /\/yardim işlevi karşılıksız/],
+  };
+  for (const [ad, [boz, desen]] of Object.entries(ORNEK)) {
+    const s = kopya(); const once = JSON.stringify(s); boz(s);
+    assert.notEqual(JSON.stringify(s), once, `${ad}: bozma işlemi hiçbir şeyi değiştirmedi (örnek ölü)`);
+    const kusur = emeklilikKusurlari(s);
+    assert.ok(kusur.some((x) => desen.test(x)), `${ad}: denetçi görmedi\n  ${kusur.join('\n  ')}`);
+  }
 });
 
 // ── ig-inbound.json: Meta imza kapısı. 0079 meta_imza_beklenen()'in JS modeli: Vault'ta sır varsa

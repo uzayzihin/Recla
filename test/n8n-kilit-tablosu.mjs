@@ -257,16 +257,8 @@ export const PG_ESLEME = {
     ["JSON.stringify({ workflow: 'teshis-formu', email: $json.email, notify: $json.notify, mail_hazir: $json.mail_hazir, mail_sebep: $json.mail_sebep })", "fn:log_event.p_payload"],
     ["$json.severity", "fn:log_event.p_severity"],
   ],
-  "wa-command-panel.json :: Owner match (from_wa)": [
-    ["$json.from_wa", "kar:owners.wa_phone"],
-  ],
-  "wa-command-panel.json :: Top 10 lead": [
-    ["$('Slash komut parse').item.json.owner_id", "kar:leads.owner_id"],
-    ["$('Slash komut parse').item.json.args === 'bugün' ? 1 : $('Slash komut parse').item.json.args === 'hafta' ? 7 : 0", "kosul"],
-  ],
-  "wa-command-panel.json :: Pending batch sayısı": [
-    ["$('Slash komut parse').item.json.owner_id", "kar:batches.owner_id"],
-  ],
+  // wa-command-panel.json EMEKLİ (n8n-workflows/_eski/, 24 Eyl; $/Bilinc/recla/kararlar-24eyl/WA-PANEL-KARAR.md): kilit
+  // test canlı akış dizinini tarar, arşiv buraya girmez. Üç sorgunun kilidi n8n-yapi.test.mjs '_eski/wa-command-panel.json: Kapı'.
   "wa-inbound.json :: Ret (opt-out) tespiti": [
     ["$json.text", "fn:detect_tr_optout.p_text"],
   ],
@@ -412,24 +404,7 @@ export const KOSUL_DUGUMLERI = {
   "teshis-formu.json :: E-posta verildi mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.has_email }}","value2":true}]}},
     dallar: [["messages.out (notice, queued)"],["Operatöre bildirim (Resend)"]] },
-  "wa-command-panel.json :: Geçerli mi?": { tur: "if", surum: 1,
-    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok }}","value2":true}]}},
-    dallar: [["Payload parse"],["Respond: reddedildi"]] },
-  "wa-command-panel.json :: Owner bulundu mu?": { tur: "if", surum: 1,
-    parametreler: {"conditions":{"string":[{"value1":"={{ $json.id }}","operation":"isNotEmpty"}]}},
-    dallar: [["Slash komut parse"],["Owner yoksa kayıt davet"]] },
-  "wa-command-panel.json :: Komut yardim mı?": { tur: "if", surum: 1,
-    parametreler: {"conditions":{"string":[{"value1":"={{ $json.command }}","operation":"equal","value2":"yardim"}]}},
-    dallar: [["Yardim mesajı oluştur"],["Komut leads mi?"]] },
-  "wa-command-panel.json :: Komut leads mi?": { tur: "if", surum: 1,
-    parametreler: {"conditions":{"string":[{"value1":"={{ $('Slash komut parse').item.json.command }}","operation":"equal","value2":"leads"}]}},
-    dallar: [["Top 10 lead"],["Komut onay mı?"]] },
-  "wa-command-panel.json :: Komut onay mı?": { tur: "if", surum: 1,
-    parametreler: {"conditions":{"string":[{"value1":"={{ $('Slash komut parse').item.json.command }}","operation":"equal","value2":"onay"}]}},
-    dallar: [["Pending batch sayısı"],["Reader Claud chat mı?"]] },
-  "wa-command-panel.json :: Reader Claud chat mı?": { tur: "if", surum: 1,
-    parametreler: {"conditions":{"boolean":[{"value1":"={{ $('Slash komut parse').item.json.isChat }}","value2":true}]}},
-    dallar: [["Reader Claud (Sonnet 4.6)"]] },
+  // wa-command-panel.json EMEKLİ (_eski/, 24 Eyl): 6 IF satırı kaldırıldı — arşiv kilit dizininde değil.
   "wa-inbound.json :: Ret beyani var mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $('Ret (opt-out) tespiti').item.json.is_optout }}","value2":"true"}]}},
     dallar: [["Bastir + lead reddedildi"],["Lead bulundu mu?"]] },
