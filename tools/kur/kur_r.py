@@ -734,8 +734,12 @@ TOGGLE = """
 
 BASLIK = "Recla’nın kadrosu"
 # 25 Eyl: eski açıklama "Recla’yı kuran üç robot" diyordu (grup sayısı). Sayı yazılmaz: arama sonucunda bayatlamasın.
-DESC = ("Recla’yı kuran robotlar, asistan robotları ve sistemleri: hepsi diskten ve kayıttan sayıldı, kayıtları açık. "
+# 26 Eyl (#73 magician 13): açıklama <160 karakter (12-MAGICIAN §3 M13); 174'ten kısaltıldı, kapı aşağıda.
+DESC = ("Recla’yı kuran robotlar, asistan robotları ve sistemleri diskten ve kayıttan sayıldı. "
         "Her hizmet satırı kaynak izini taşıyor. Müşteri sonucu henüz yok.")
+if not len(DESC) < 160 or not len(BASLIK + " · Recla") < 60:
+    raise SystemExit("kur_r: başlık %d / açıklama %d karakter; magician 13: başlık <60, açıklama <160. BASILMADI"
+                     % (len(BASLIK + " · Recla"), len(DESC)))
 head = ('<!doctype html><html lang="tr"><head><meta charset="utf-8">'
   '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
   '<link rel="canonical" href="https://recla.app/robots"><meta name="robots" content="index,follow">'
