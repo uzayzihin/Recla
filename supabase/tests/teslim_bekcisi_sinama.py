@@ -238,18 +238,20 @@ S.append(test(20, "suppression.added sorun sayılır (sinif olay), info düzeyli
   "   from k6, jsonb_array_elements(rapor->'sorunlar') x)"))
 
 # ── 21-24 · webhook doğrulayıcı (bizim kaydımız ↔ Resend olayları) ──
+# 0080: ilk Resend olayından (fikstürlerde created_at = t0) ÖNCE yazılmış kayıt ölçülemez → kayıtlar t0 + 1 sa,
+# rapor t0 + 3 sa (eşik 30 dk). 0077'de kayıtlar t0 − 2 sa, rapor t0 + 1 dk idi.
 S.append("""insert into events (owner_id, type, payload, actor, severity, created_at) values
-  (null, 'teshis.notified', '{"notify": {"sent": true, "provider_id": "e-yok-1"}}', 'system', 'info', (select t0 from _t0) - interval '2 hours'),
-  (null, 'message.sent', '{"workflow": "mail-outbound", "provider_message_id": "e-ses-1"}', 'system', 'info', (select t0 from _t0) - interval '2 hours');""")
-S.append(rapor("k7"))
+  (null, 'teshis.notified', '{"notify": {"sent": true, "provider_id": "e-yok-1"}}', 'system', 'info', (select t0 from _t0) + interval '1 hour'),
+  (null, 'message.sent', '{"workflow": "mail-outbound", "provider_message_id": "e-ses-1"}', 'system', 'info', (select t0 from _t0) + interval '1 hour');""")
+S.append(rapor("k7", "(select t0 from _t0) + interval '3 hours'"))
 S.append(test(21, "bizim 2 kaydımızdan 1'inin olayı yok → webhook 'eksik' + sorun",
   "(select rapor->'webhook'->>'durum' = 'eksik' and (rapor->'webhook'->>'bizim_kayit')::int = 2 "
   "        and (rapor->'webhook'->>'resend_gormedi')::int = 1 "
   "        and exists (select 1 from jsonb_array_elements(rapor->'yeni_sorunlar') x where x->>'anahtar' = 'webhook:eksik') from k7)",
   "(select rapor->'webhook' from k7)"))
 S.append("""insert into events (owner_id, type, payload, actor, severity, created_at) values
-  (null, 'bekci.uyari', '{"anahtarlar": ["webhook:eksik"]}', 'cron', 'warn', (select t0 from _t0) - interval '1 hour');""")
-S.append(rapor("k8"))
+  (null, 'bekci.uyari', '{"anahtarlar": ["webhook:eksik"]}', 'cron', 'warn', (select t0 from _t0) + interval '2 hours');""")
+S.append(rapor("k8", "(select t0 from _t0) + interval '3 hours'"))
 S.append(test(22, "webhook uyarısı 24 saat içinde tekrarlanmaz",
   "(select not exists (select 1 from jsonb_array_elements(rapor->'yeni_sorunlar') x where x->>'anahtar' = 'webhook:eksik') "
   "        and exists (select 1 from jsonb_array_elements(rapor->'sorunlar') x where x->>'anahtar' = 'webhook:eksik') from k8)"))
@@ -454,6 +456,69 @@ S.append(test(40, "aynı gecikme TEK sorun (olay:svix olarak ikinci kez sayılma
   "        and not exists (select 1 from jsonb_array_elements(rapor->'sorunlar') x where x->>'email_id' = 'e-onc-5') from kd)",
   "(select jsonb_agg(x->>'anahtar') from kd, jsonb_array_elements(rapor->'sorunlar') x "
   "   where x->>'email_id' in ('e-onc-5', 'e-onc-6') or x->>'tur' = 'email.delivery_delayed')"))
+
+# ── 41-44 · 25 Eyl 04:00 ilk canlı koşu (n8n yürütme 621) — iki yanlış alarm (0080; 0077 ile 4'ü de KIRMIZI) ──
+# Canlı ölçüm (Robotlar/site/kayit/*-bekci-yanlis-alarm/OLGULAR.md): 3 × domain.updated (warn, DNS doğrulama)
+# "teslim sorunu" sayıldı; "webhook kırık" tek kaydı (teshis.notified 14:35Z, send.recla.app) webhook'un ilk
+# olayından (18:10:31Z domain.created) ÖNCEYDİ; aynı pencerede 3 e-postanın sent+delivered olayı gelmişti.
+# Zaman tabanı B1 = t0 − 200 sa: bu fikstürler events'teki EN ESKİ resend.* satırları (ilk olay kuralı burada ölçülür).
+B1 = "((select t0 from _t0) - interval '200 hours')"
+def canli(tip, svix, sev, dk_once, payload, email_id=None):
+    p = dict(payload); p["svix_id"] = svix; p["email_id"] = email_id
+    return (f"insert into events (owner_id, type, payload, actor, severity, created_at) values "
+            f"(null, {lit(tip)}, {lit(json.dumps(p, ensure_ascii=False))}::jsonb, 'system', {lit(sev)}, {B1} - interval '{dk_once} minutes');")
+def bizim_kayit(rid, dk_once):
+    return (f"insert into events (owner_id, type, payload, actor, severity, created_at) values "
+            f"(null, 'teshis.notified', '{{\"workflow\": \"teshis-formu\", \"notify\": {{\"sent\": true, \"provider_id\": \"{rid}\"}}}}', "
+            f"'system', 'info', {B1} - interval '{dk_once} minutes');")
+DNS = {"to": [], "from": None, "subject": None, "kaynak": None, "tags": {}, "detay": {"data": {"name": "bildirim.recla.app", "region": "eu-west-1", "status": "pending"}}}
+S.append(bizim_kayit("e-once-1", 630))                                        # 14:35Z: webhook'tan 3,5 sa önce, başka alan
+S.append(canli("resend.domain.created", "sv-b1-dc", "info", 420, DNS))         # 18:10:31Z: webhook'un İLK olayı
+S.append(canli("resend.domain.updated", "sv-b1-du1", "warn", 418, DNS))        # 18:11:23Z
+S.append(canli("resend.domain.updated", "sv-b1-du2", "warn", 417, DNS))        # 18:12:19Z
+S.append(canli("resend.domain.updated", "sv-b1-du3", "warn", 414, DNS))        # 18:15:31Z
+S.append(rapor("k41", B1))
+S.append(test(41, "25 Eyl 04:00: 3 × domain.updated (warn, bilinen tip) sorun DEĞİL; ilk olaydan önceki kayıt ölçülemez → webhook 'trafik_yok', sorun 0 (0077: 4 sorun + kırık)",
+  "(select jsonb_array_length(rapor->'sorunlar') = 0 and jsonb_array_length(rapor->'yeni_sorunlar') = 0 "
+  "        and rapor->'webhook'->>'durum' = 'trafik_yok' and (rapor->'webhook'->>'bizim_kayit')::int = 0 from k41)",
+  "(select jsonb_build_object('sorunlar', (select jsonb_agg(x->>'anahtar') from jsonb_array_elements(rapor->'sorunlar') x), 'webhook', rapor->'webhook') from k41)"))
+# ilk olaydan SONRA gönderilen e-postanın olayı geldi (Deneme A/B: sent + delivered) → webhook sağlıklı, sorun yine 0
+S.append(bizim_kayit("e-sonra-1", 40))
+EP = {"to": ["hello@recla.app"], "from": "Recla Bildirim <sistem@bildirim.recla.app>", "subject": "Deneme", "kaynak": None, "tags": {}, "detay": {}}
+S.append(canli("resend.email.sent", "sv-b1-s1", "info", 40, EP, "e-sonra-1"))
+S.append(canli("resend.email.delivered", "sv-b1-d1", "info", 39, EP, "e-sonra-1"))
+S.append(rapor("k42", B1))
+S.append(test(42, "ilk olaydan sonraki kaydın olayı geldi → webhook 'saglikli' (bizim 1 · gelmeyen 0); teslim 1; sorun 0 → bekçi sessiz",
+  "(select rapor->'webhook'->>'durum' = 'saglikli' and (rapor->'webhook'->>'bizim_kayit')::int = 1 "
+  "        and (rapor->'webhook'->>'resend_gormedi')::int = 0 and (rapor->'sayilar'->>'teslim')::int = 1 "
+  "        and jsonb_array_length(rapor->'sorunlar') = 0 from k42)",
+  "(select jsonb_build_object('webhook', rapor->'webhook', 'sayilar', rapor->'sayilar', 'sorunlar', rapor->'sorunlar') from k42)"))
+# gerçek bounce → tam 1 sorun (e-posta sınıfı), webhook hâlâ sağlıklı
+BP = {"to": ["z@ornek.test"], "from": "Recla Bildirim <sistem@bildirim.recla.app>", "subject": "Deneme", "kaynak": None, "tags": {},
+      "detay": {"bounce": {"type": "Permanent", "subType": "General", "message": "550 no such user"}}}
+S.append(canli("resend.email.sent", "sv-b1-s2", "info", 50, {**BP, "detay": {}}, "e-bounce-1"))
+S.append(canli("resend.email.bounced", "sv-b1-b2", "error", 49, BP, "e-bounce-1"))
+S.append(rapor("k43", B1))
+S.append(test(43, "gerçek bounce → tam 1 sorun ('e-bounce-1:bounce', sınıf eposta), webhook 'saglikli' kalır",
+  "(select jsonb_array_length(rapor->'sorunlar') = 1 "
+  "        and (select x->>'anahtar' = 'e-bounce-1:bounce' and x->>'sinif' = 'eposta' from jsonb_array_elements(rapor->'sorunlar') x) "
+  "        and (rapor->'sayilar'->>'bounce')::int = 1 and rapor->'webhook'->>'durum' = 'saglikli' from k43)",
+  "(select jsonb_build_object('sorunlar', (select jsonb_agg(x->>'anahtar') from jsonb_array_elements(rapor->'sorunlar') x), 'webhook', rapor->'webhook') from k43)"))
+# e-posta dışı olayda sorun tanımı: tanınmayan tip (ham_tip) ve error düzeyli bilinen tip sorun; warn/info düzeyli bilinen tip değil
+B2 = "((select t0 from _t0) - interval '100 hours')"
+def olay_b2(tip, svix, sev, detay):
+    p = {"to": [], "from": None, "subject": None, "kaynak": None, "tags": {}, "detay": detay, "svix_id": svix, "email_id": None}
+    return (f"insert into events (owner_id, type, payload, actor, severity, created_at) values "
+            f"(null, {lit(tip)}, {lit(json.dumps(p, ensure_ascii=False))}::jsonb, 'system', {lit(sev)}, {B2} - interval '60 minutes');")
+S.append(olay_b2("resend.email.yeni_tip", "sv-b2-ht", "warn", {"ham_tip": "email.yeni_tip"}))     # parse: tanınmayan → warn + ham_tip
+S.append(olay_b2("resend.domain.deleted", "sv-b2-dd", "error", {"data": {"name": "bildirim.recla.app"}}))
+S.append(olay_b2("resend.domain.updated", "sv-b2-du", "warn", {"data": {"name": "bildirim.recla.app", "status": "verified"}}))
+S.append(olay_b2("resend.contact.updated", "sv-b2-cu", "info", {"data": {}}))
+S.append(rapor("k44", B2))
+S.append(test(44, "e-posta dışı olay: tanınmayan tip (ham_tip, warn) ve error düzeyli bilinen tip (domain.deleted) sorun; warn/info düzeyli bilinen tip (domain.updated · contact.updated) değil",
+  "(select jsonb_agg(x->>'anahtar' order by x->>'anahtar') = '[\"olay:sv-b2-dd\", \"olay:sv-b2-ht\"]'::jsonb "
+  "   from k44, jsonb_array_elements(rapor->'sorunlar') x)",
+  "(select jsonb_agg(x->>'anahtar') from k44, jsonb_array_elements(rapor->'sorunlar') x)"))
 
 S.append(r"\echo '__TB_BAS__'")
 S.append("select 'TB|' || no || '|' || gecti || '|' || ad || '|' || coalesce(detay, '') from _tb order by no;")

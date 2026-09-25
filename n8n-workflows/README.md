@@ -79,6 +79,8 @@ tanımladığı nesneler (adları 0077'den otomatik çıkar: 3 fonksiyon · `res
 altındaki başka bir dosyada create / replace / alter / drop / grant / revoke edilirse test ve `node tools/teslim-kilidi.mjs`
 KIRMIZI verir. Bilinçliyse `test/kilit/kanonik.mjs` → `GOC_IZINLERI`'ne `{ dosya, nesne, gerekce }` gir, sonra `--yaz`.
 
+**0080 (25 Eyl 04:00, ilk canlı koşunun yanlış alarmı; n8n yürütme 621):** bekçi 3 × `domain.updated` (warn, BİLİNEN tip; bildirim.recla.app DNS doğrulama adımları) olayını "teslim sorunu" ve webhook'un ilk olayından (24 Eyl 18:10:31Z) ÖNCE, başka alandan (send.recla.app) giden tek gönderimi (`teshis.notified` 14:35Z) "webhook kırık" saydı; aynı pencerede 3 e-postanın `sent`+`delivered` olayı gelmişti. `supabase/migrations/0080_bekci_yanlis_alarm.sql` YALNIZ `resend_bekci_raporu`'nu değiştirir (`test/kilit/kanonik.mjs` GOC_IZINLERI): e-posta dışı olayda sorun = error/critical düzey ya da tanınmayan tip (`detay.ham_tip`); webhook doğrulayıcı yalnız ilk `resend.*` olayından sonraki kayıtları sayar (hiç olay yoksa eski davranış: kırık). Akış dosyası değişmedi → n8n import gerekmez; canlı adım yalnız göç. Sınama: `teslim_bekcisi_sinama.py` 41-44 (0077 ile kırmızı).
+
 **Kimliksiz webhook onarımı (24 Eyl; `$/Bilinc/recla/kararlar-24eyl/RECLA-POSTGRES-KOPUK.md` §4 E):** canlıdaki 4 aktif
 akış (Lead Search · WhatsApp Inbound · WA Komut Paneli · Instagram DM Inbound) var olmayan `recla-postgres` credential'ına
 bağlı; eski sürümlerinin 4'ü de webhook'u kimliksiz bırakıp istek alanını SQL'e metin olarak gömüyor
