@@ -11,8 +11,14 @@ sahipleri yuzlerce belki binlerce robot ve sistem var." · "hangi robotun ajanla
     python3 tools/kur/envanter.py --yaz <dosya>    # ölçer, JSON yazar (sayfanın kaynağı: tools/kur/envanter-son.json)
     python3 tools/kur/envanter.py --sina           # kırmızı/yeşil sınama, geçici kopyada (gerçek kayda ve depoya yazmaz)
 
-Katmanlar (sayfada bu sırayla): 0 The Reader · 1 Reader Robot (Reader Claude, şef) · 2 adlı robotlar · 3 asistan robot rolleri ve
-koşuları · 4 sistemler · 5 araçlar ve sahipleri · 6 kaynak alanları.
+Katmanlar (sayfada bu sırayla, KATMAN; kullanıcı 25 Eyl 23:0x-23:2x): TEPE = The Reader · The Run Keyboard (ikisi birlikte TEK robot)
+· Reader Robot (Reader Claude, şef) · One Key Robotu · Reader'ın asistan robotları; sonra adlı robotlar · işçi ve öteki asistan robotlar
+· sistemler · araçlar ve sahipleri · numaralı robotlar (6. Robot; "1–5. Robot · zamanla açıklanacak") · kaynak alanları.
+Kullanıcı (birebir): "hiyerarsi de The Reader - The Run Keyboard - Reader Robot - One Key - Reader Asistanlari bunlardan once hicbir
+zaman bir baska robot once gelemez" · "The Run Keyboard ... ikisinin birlesimi 1 adet robot ediyor ikisi de tek basina bir robot degil"
+· "Reader Robot dan hemen sonra One Key Robotu gelir bunlarin arasina da hic bir sey giremez" · 6. Robot ve 1-5: "bunlar insan degil
+ve de neredeyse hiyerarside sonlara geliyorlar". İnsan olan yalnız The Reader. Sıra kapısı: sira_kapisi() (JSON) + kur_kadro.
+hiyerarsi_kapisi() (basılı sayfa); ikisinin kırmızı örneği --sina'da.
 
 KURAL (XJUqWH34 "Proof is best. Proxies are acceptable. Lying is never allowed." · a0GjG6td "Log everything"):
   · Robot sayısı ile koşu sayısı karışmaz: robot = tanım dosyası ya da çalışan betiği olan adlı işçi; koşu = o işçinin bir çalışması.
@@ -453,6 +459,9 @@ ROBOT_METIN = {
   "uygulama-asistani": ("Uygulama asistanı", "App assistant",
       "Recla uygulamasının içindeki sohbet asistanı; işletme sahibinin sorusunu cevaplar, taslağı onaya düşürür.",
       "The chat assistant inside the Recla app; it answers the owner's questions and puts drafts up for approval."),
+  "kaynak-izi": ("Kaynak İzi Robotu", "Source Trail Robot",
+      "Yeni kaynak izlerini bulur ve doğru klasörlerini bilgisayara koyar. İki asistan robotu var: biri bulunanları belgeye çevirir, öteki yerelde yerleştirir.",
+      "Finds new Source Trails and puts their folders in the right place on the computer. It has two assistant robots: one turns what is found into documents, the other places them locally."),
   "okuma-bekcisi": ("Okuma hattı bekçisi", "Reading pipeline watcher",
       "Ham kaynağın metne çevrilmesini parça parça koşturur, donan parçayı yeniden başlatır.",
       "Runs the conversion of raw source into text piece by piece and restarts any piece that freezes."),
@@ -799,6 +808,27 @@ def robotlar(kok=KOK, oturum_listesi=(), ajan_listesi=(), an=None, gunluk=True, 
                "no line is connected: the connection process is not deployed; incoming flow %s, outgoing flow %s" % ("on" if wa_gelen else "off", "on" if wa_giden else "off")))
     ekle("uygulama-asistani", DEPO/"supabase/functions/claude-proxy/index.ts", None, "kurulu",
          not_=("koşu kaydı bu ölçümde okunmadı", "its run records were not read in this measurement"))
+    # Kaynak İzi Robotu (kullanıcı 25 Eyl 23:2x, birebir: "kaynak izlerini 7/24 guncellemeye calisiyor dogru klasörleri bilgisayara
+    # koymak icin bulan kaynak izi robotu bir de bunun asistani var bulunanlari dokumana ceviriyor bir de bunun bir asistani daha var o
+    # da localde yerlestiriyor"). Eşleme [TÜRETİLDİ, betiklerin kendi başlığından]: bulucu = 00-YENI-DERS-KUR.py ("canlıda olup diskte
+    # klasörü olmayan dersleri kurar"; girdisi 00-CANLI-EKSIK.json) · belgeye çeviren = 00-DERS/ALTYAZI/EKRAN-BELGE.py · yerleştiren =
+    # 00-ALTYAZI-DAGIT.py + 00-AKTARIM-KUR.py. Okuma bekçisi (00-OCR-BEKCI.command) ayrı iş: ekran karelerinin metne çevrilmesini
+    # bekler; çift sayılmaz. Son koşu = bulucunun girdisi olan eksik listesinin yazıldığı an ("7/24" yazılmaz, XJUqWH34:15).
+    mas = kok/"Masters"
+    eksik = mas/"00-CANLI-EKSIK.json"
+    t_ki, n_eksik = (_mtime(eksik), None) if eksik.is_file() else (None, None)
+    if t_ki:
+        try:
+            n_eksik = len(json.loads(eksik.read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            n_eksik = None
+    ki_asistan = [sum(1 for f in fs if (mas/f).is_file()) for fs in (("00-DERS-BELGE.py", "00-ALTYAZI-BELGE.py", "00-EKRAN-BELGE.py"),
+                                                                       ("00-ALTYAZI-DAGIT.py", "00-AKTARIM-KUR.py"))]
+    ekle("kaynak-izi", mas/"00-YENI-DERS-KUR.py", None, "calisiyor" if yakin(t_ki) else "kurulu", son=t_ki,
+         olctu=("canlıda olup diskte klasörü olmayan kayıt: %d" % n_eksik, "records live but with no folder on disk: %d" % n_eksik)
+               if n_eksik is not None else YOK,
+         not_=("asistan robotlarının betikleri: belgeye çeviren %d · yerleştiren %d; ekran okuma bekçisi ayrı robot, çift sayılmaz" % tuple(ki_asistan),
+               "its assistant robots' scripts: %d that turn finds into documents · %d that place them; the screen-reading watcher is a separate robot, not counted twice" % tuple(ki_asistan)))
     lg = sorted((kok/"Masters/00-LOG").glob("bekci-*.log")) if (kok/"Masters/00-LOG").is_dir() else []
     t_ob = max((_mtime(x) for x in lg), default=None)
     ekle("okuma-bekcisi", kok/"Masters/00-OCR-BEKCI.command", None, "calisiyor" if yakin(t_ob) else "kurulu",
@@ -1017,33 +1047,56 @@ def kaynak_alanlari(kok=KOK):
     return sonuc
 
 
-# ——— 0 · insanlar: The Reader + kullanıcının adlandırdığı insan üyeler ——————————————————————————————————————
-# Katman 0 = insan üye sayısı (robot sayısına girmez). Üye ancak tanımı bir kayıt dosyasında bulunursa sayılır; gerçek ad ve kullanıcı
-# adı JSON'a ve sayfaya girmez (kayıttaki satır okunur, yalnız satır numarası ve zamanı alınır).
-# · The Reader: Run Keyboard'un başındaki insan (00-OKUMA.md "KEY / KEYBOARD", kullanıcının açıklaması 24 Eyl).
-# · 6. Robot: kullanıcı (25 Eyl 19:42, birebir, kullanıcı adı çıkarıldı): "Tamam bu whats'app taki … un ismi de 6. Robot". Dış göz:
-#   markayı bilmeyen sınayıcı; ana logonun rengini ve şimşek yönünü seçti (marka/KARAR-logo-pil.md). 1-5. Robot kimler: kayıtta yok,
-#   uydurulmaz (sıra numarası kullanıcının).
+# ——— tepe · numaralı robotlar · katman sırası ————————————————————————————————————————————————————————————————
+# TEPE (değişmez, bitişik; kullanıcı 25 Eyl 23:0x-23:2x, birebir): "hiyerarsi de The Reader - The Run Keyboard - Reader Robot - One Key -
+# Reader Asistanlari bunlardan once hicbir zaman bir baska robot once gelemez" · "The Run Keyboard bundan once gelir direkt The Reader
+# dan hemen sonra ... ikisinin birlesimi 1 adet robot ediyor ikisi de tek basina bir robot degil." · "The Run Keyboard ile Reader Robot
+# ic icedir, iksinin arasina bir sey girmez" · "Reader Robot dan hemen sonra One Key Robotu gelir bunlarin arasina da hic bir sey
+# giremez." Kayıt: Bilinc/orkestra/01-DURUM.md (23:13 satırı). "Her şey GEO Robotu'na hizmet ediyor" AMAÇ cümlesidir, sıra değil;
+# sayfaya yazılmaz (kullanıcı: "yazilmaz"). One Key Robotu'nun işi ölçülmedi: tek_tus sayısıyla bağ KURULMAZ (doğrulanmadı).
+KATMAN = ["the-reader", "run-keyboard", "reader-robot", "one-key", "reader-asistan",
+          "adli-robot", "isci-asistan", "sistem", "arac", "numarali", "kaynak"]
+TEPE = KATMAN[:5]
+# İnsan olan yalnız The Reader (6. Robot ve 1-5. Robot, kullanıcı 25 Eyl 23:0x: "bunlar insan degil").
 INSAN_METIN = {
-  "the-reader": ("The Reader", "The Reader",
-      "Run Keyboard'un başındaki insan, sistemin kök anahtarı. Hesabı o açar, “evet”i o verir; gerisini robotlar yapar. Tek tuş (One Key): bir tuş, bir hareket; her basışın kaydı tutulur.",
-      "The person at the Run Keyboard, the system's root key. They open the accounts and give the “yes”; the robots do the rest. One Key: one key, one action, and every press is on record."),
-  "robot-6": ("6. Robot", "Robot No. 6",
-      "Dış göz: markayı bilmeyen sınayıcı. İnsan üye; adı ve kullanıcı adı yayında yok.",
-      "Outside eye: a tester who does not know the brand. A human member; name and handle are not published."),
+  "the-reader": ("The Reader · The Run Keyboard", "The Reader · The Run Keyboard",
+      "İkisi birlikte tek robottur; ikisi de tek başına robot değildir. The Reader, Run Keyboard'un başındaki insan ve sistemin kök anahtarıdır: hesabı o açar, “evet”i o verir; gerisini robotlar yapar. The Run Keyboard, Reader Robot ile iç içedir. The Run Keyboard'un kendi işi: ████ tanım bekleniyor.",
+      "The two together are one robot; neither is a robot on its own. The Reader is the person at the Run Keyboard and the system's root key: they open the accounts and give the “yes”; the robots do the rest. The Run Keyboard is interlocked with Reader Robot. What The Run Keyboard itself does: ████ definition pending."),
 }
-INSAN_KATKI = {"robot-6": ("ana logonun rengi ve şimşek yönü; logo bu dış göz sınamasıyla kesinleşti",
-                           "the main logo's colour and the direction of its bolt; the logo was settled by this outside-eye test")}
+TEPE_METIN = {
+  "one-key": ("One Key Robotu", "One Key Robot", "Reader Robot'un hemen ardından gelir. Ne yaptığı: ████ tanım bekleniyor.",
+              "Comes right after Reader Robot. What it does: ████ definition pending."),
+}
+# Numaralı robotlar: araçlardan SONRA, kaynak alanlarından ÖNCE. Bilinen üye robot sayısına GİRER; açıklanmamış yer girmez.
+# · 6. Robot: kullanıcı (25 Eyl 19:42, birebir, kullanıcı adı çıkarıldı): "Tamam bu whats'app taki … un ismi de 6. Robot". Dış göz:
+#   markayı bilmeyen sınayıcı; ana logonun rengini ve şimşek yönünü seçti (marka/KARAR-logo-pil.md). Gerçek ad ve kullanıcı adı JSON'a ve
+#   sayfaya girmez (kayıttaki satır okunur, yalnız satır numarası ve zamanı alınır). 1-5. Robot kimler: kayıtta yok, uydurulmaz.
+NUMARALI_METIN = {
+  "robot-6": ("6. Robot", "Robot No. 6",
+      "Dış göz: markayı bilmeyen sınayıcı. Adı ve kullanıcı adı yayında yok.",
+      "Outside eye: a tester who does not know the brand. Its name and handle are not published."),
+}
+NUMARALI_KATKI = {"robot-6": ("ana logonun rengi ve şimşek yönü; logo bu dış göz sınamasıyla kesinleşti",
+                              "the main logo's colour and the direction of its bolt; the logo was settled by this outside-eye test")}
 _KAYIT_ANI = re.compile(r"\((\d{1,2}) (Sep|Eyl) (\d{4}) (\d\d):(\d\d)\)")
 
-def insanlar(kok=KOK, isaretler=None):
-    """Katman 0 üyeleri. isaretler: {üye kimliği: The Reader'ın o üyeyi andığı ilk mesajın anı} (oturumlar()'dan; içerik yok)."""
-    isaretler = isaretler or {}
-    uye = []
+def insanlar(kok=KOK):
+    """Katman 0'daki insan: yalnız The Reader (The Run Keyboard ile tek robot). Tanım satırı kayıttan."""
     okuma = kok/"Bilinc/recla/gorsel-plan-24eyl/00-OKUMA.md"
     n = satir_no(okuma, r"KEY / KEYBOARD")
-    if n:
-        uye.append({"id": "the-reader", "tanim": "%s:%d" % (_rel(okuma), n), "iz": izler_satir(okuma, n, n + 2)})
+    return [{"id": "the-reader", "tanim": "%s:%d" % (_rel(okuma), n), "iz": izler_satir(okuma, n, n + 2)}] if n else []
+
+def tepe(kok=KOK):
+    """Tepe sırası (TEPE) + her birinin kayıttaki tanım satırı (yoksa tanim: None; uydurma yok)."""
+    durum = kok/"Bilinc/orkestra/01-DURUM.md"
+    tanim = {"run-keyboard": satir_no(durum, r"ikisinin birlesimi 1 adet robot"),
+             "one-key": satir_no(durum, r"Reader Robot dan hemen sonra One Key Robotu")}
+    return [{"id": t, "tanim": ("%s:%d" % (_rel(durum), tanim[t])) if tanim.get(t) else None} for t in TEPE]
+
+def numarali(kok=KOK, isaretler=None):
+    """Numaralı robotlar. isaretler: {kimlik: The Reader'ın o robotu andığı ilk mesajın anı} (oturumlar()'dan; içerik yok)."""
+    isaretler = isaretler or {}
+    uye = []
     logo = kok/"Bilinc/recla/marka/KARAR-logo-pil.md"
     n = satir_no(logo, r"Dış göz = 6\. Robot")
     if n:
@@ -1057,11 +1110,27 @@ def insanlar(kok=KOK, isaretler=None):
     return uye
 
 INSAN_ISARET = {"robot-6": re.compile(r"(?<![0-9])6\.\s*Robot")}
-# Açıklanmamış yer (elle tanımlı, kullanıcının sözüne dayanır): 1-5. Robot. Bilinen üye sayısına KATILMAZ (XJUqWH34:15 "pretend"
-# yasağı: bilinmeyen biri biliniyormuş gibi gösterilmez). Bir üye açıklanınca bu kayıt o üyeyle değiştirilir (INSAN_METIN + insanlar()).
+# Açıklanmamış yer (elle tanımlı, kullanıcının sözüne dayanır): 1-5. Robot. Robot sayısına KATILMAZ (XJUqWH34:15 "pretend" yasağı:
+# bilinmeyen biri biliniyormuş gibi gösterilmez). Bir üye açıklanınca bu kayıt o üyeyle değiştirilir (NUMARALI_METIN + numarali()).
 ACIKLANMAMIS = [{"id": "robot-1-5", "kaynak": "kullanici-25eyl"}]
 ACIKLANMAMIS_METIN = {"robot-1-5": ("1–5. Robot · zamanla açıklanacak", "Robots No. 1–5 · to be revealed in time")}
 ACIKLANMAMIS_KAYNAK = {"kullanici-25eyl": 'kullanıcı, 25 Eyl 2026 (birebir, 1-5. Robot için): "olmalı, zamanla açığa çıkabilir."'}
+
+def sira_kapisi(veri):
+    """SIRA KAPISI: katman 0'da yalnız The Reader; tepe dörtlü + Reader'ın asistanları KATMAN'ın başında, bitişik ve bu sırayla;
+    numaralı robotlar araçlardan sonra, kaynak alanlarından önce; numaralı robot katman 0'da değil. Bozuksa EnvanterDurdu."""
+    ins = [x.get("id") for x in veri.get("insanlar", [])]
+    if ins != ["the-reader"]:
+        raise EnvanterDurdu("sıra: katman 0'da yalnız The Reader durur, bulunan %r. YAZILMADI" % ins)
+    k = veri.get("katman") or []
+    if k[:len(TEPE)] != TEPE or [x.get("id") for x in veri.get("tepe", [])] != TEPE:
+        raise EnvanterDurdu("sıra: tepe The Reader · The Run Keyboard · Reader Robot · One Key · Reader'ın asistanları olmalı, bulunan %r. YAZILMADI" % k[:len(TEPE)])
+    if sorted(k) != sorted(KATMAN) or not (k.index("arac") < k.index("numarali") < k.index("kaynak")):
+        raise EnvanterDurdu("sıra: numaralı robotlar araçlardan sonra, kaynak alanlarından önce olmalı: %r. YAZILMADI" % k)
+    cakisan = set(ins) & {x.get("id") for x in veri.get("numarali", [])}
+    if cakisan:
+        raise EnvanterDurdu("sıra: numaralı robot katman 0'da: %r. YAZILMADI" % sorted(cakisan))
+    return True
 
 
 # ——— 0 · The Reader ——————————————————————————————————————————————————————————————————————————————
@@ -1097,13 +1166,17 @@ def olc(kok=KOK, dokum=DOKUM, an=None, gunluk=True, birlesmeler=None):
     for o in ot:
         for uid, t in o["isaret"].items():
             isaret[uid] = min(isaret.get(uid, t), t)
-    ins = insanlar(kok, isaret)
+    ins = insanlar(kok)
+    nu = numarali(kok, isaret)
     wf = {p.parts[-1] + "@" + p.parts[-4] for p in dokum.glob("*/*/subagents/workflows/wf_*") if p.is_dir()}
     wf_sef = {w for w in wf if tur.get(w.split("@")[1], ("", None))[0] == "sef"}
     sef = [o for o in ot if o["tur"] == "sef"]
     say = {
-        "insan": len(ins), "insan_acik_yer": len(ACIKLANMAMIS),
-        "robot": sum(1 for r in rb if r["durum"] != "kurulmadi"), "robot_kurulmadi": sum(1 for r in rb if r["durum"] == "kurulmadi"),
+        "insan": len(ins),
+        # robot = adlı robot (kurulu/kısmen/çalışıyor) + bilinen numaralı robot; açıklanmamış yer (1-5) girmez. Tepe kartları (The Reader ·
+        # The Run Keyboard tek robot; One Key Robotu) bu sayıya ayrıca eklenmez: tanımı bekleniyor (PR #73 açık soru).
+        "adli_robot": sum(1 for r in rb if r["durum"] != "kurulmadi"), "numarali_robot": len(nu), "numarali_acik_yer": len(ACIKLANMAMIS),
+        "robot": sum(1 for r in rb if r["durum"] != "kurulmadi") + len(nu), "robot_kurulmadi": sum(1 for r in rb if r["durum"] == "kurulmadi"),
         "robot_calisiyor": sum(1 for r in rb if r["durum"] == "calisiyor"),
         "asistan_rol": len({a["rol"] for a in aj}), "asistan_kosu": len(aj),
         "reader_rol": len({a["rol"] for a in aj if a["sahip"] == "reader"}), "reader_kosu": sum(1 for a in aj if a["sahip"] == "reader"),
@@ -1117,8 +1190,11 @@ def olc(kok=KOK, dokum=DOKUM, an=None, gunluk=True, birlesmeler=None):
     veri = {
         "surum": SURUM, "an": iso(an),
         "sayilar": say,
+        "katman": list(KATMAN),
         "insanlar": ins,
-        "insan_acik_yer": [dict(x) for x in ACIKLANMAMIS],
+        "tepe": tepe(kok),
+        "numarali": nu,
+        "numarali_acik_yer": [dict(x) for x in ACIKLANMAMIS],
         "reader": reader(ot, an),
         "reader_robot": {"sef_oturumu": len(sef), "ilk": iso(min((o["ilk"] for o in sef if o["ilk"]), default=None)),
                          "son": iso(max((o["son"] for o in sef if o["son"]), default=None)), "is_akisi": len(wf_sef)},
@@ -1175,6 +1251,7 @@ def _gizli_metinler(dokum):
 def kapi(veri, gizli=()):
     """YAPI + METİN kapısı. Her dizge: ISO zaman · kimlik (küçük harf, boşluksuz) · dosya:satır kanıtı · sabit sözlük metni ·
     günlük okuyucusunun sabit sözlüğünden gelen iş türü. Yasak: e-posta, mutlak yol, adres, jeton biçimi; açıklama/başlık metni."""
+    sira_kapisi(veri)
     metin = json.dumps(veri, ensure_ascii=False)
     for g in gizli:
         if g in metin:
@@ -1214,6 +1291,8 @@ def _sahte_dunya(kok, dokum, ad_aciklamasi):
     derinlik 2 ajan, biri iş akışında denetim adımı)."""
     for yol, icerik in [("Robotlar/alfa/KIMLIK.md", "# Alfa\n`01M080C5`\n"), ("Robotlar/beta/notlar.md", "kimliksiz\n"),
                         ("Bilinc/orkestra/00-SEF.md", "# Orkestra Şefi\n`01M0YYWE`\n"),
+                        ("Bilinc/orkestra/01-DURUM.md", "# durum\n- kullanıcı: \"ikisinin birlesimi 1 adet robot ediyor\" · "
+                         "\"Reader Robot dan hemen sonra One Key Robotu gelir\"\n"),
                         ("Bilinc/kartlar/strategic-marketing/a.md", "kart\n"),
                         ("Bilinc/recla/gorsel-plan-24eyl/00-OKUMA.md", "# okuma\n## Kullanıcının açıklaması · KEY / KEYBOARD\nsöz\n(SJ9l98kf · XJUqWH34)\n"),
                         ("Bilinc/recla/marka/KARAR-logo-pil.md",
@@ -1304,26 +1383,69 @@ def sina():
         # Y · temiz ölçüm kapıdan geçer; şef oturumu ve The Reader sayılır
         assert kapi(v, _gizli_metinler(dokum)) and v["sayilar"]["sef_oturumu"] == 1 and v["reader"]["toplam"]["mesaj"] == 2
         yesil += 1
-        # K9 · katman 0: 6. Robot kayıttan sayılır (bilinen üye 2), açıklanmamış yer sayıya girmez; kullanıcı adı JSON'da 0
-        assert v["sayilar"]["insan"] == 2 and v["sayilar"]["insan_acik_yer"] == 1, v["sayilar"]
-        r6 = [x for x in v["insanlar"] if x["id"] == "robot-6"][0]
+        # K9 · katman 0'da yalnız The Reader (insan 1); 6. Robot numaralı robot, robot sayısına girer; 1-5 girmez; kullanıcı adı JSON'da 0
+        s_ = v["sayilar"]
+        assert s_["insan"] == 1 and s_["numarali_robot"] == 1 and s_["numarali_acik_yer"] == 1, s_
+        assert s_["robot"] == s_["adli_robot"] + 1, s_
+        assert [x["id"] for x in v["tepe"]] == TEPE and all(x["tanim"] for x in v["tepe"] if x["id"] in ("run-keyboard", "one-key")), v["tepe"]
+        r6 = [x for x in v["numarali"] if x["id"] == "robot-6"][0]
         assert r6["katki"] == "2026-09-25T19:42:00" and r6["mesaj"] and "OULS5Fpu" in r6["iz"], r6
         assert "deneme_kisi" not in metin, "kullanıcı adı JSON'a girdi"
         bozuk = json.loads(metin)
-        bozuk["insanlar"][-1]["tanim"] = "@deneme_kisi"
+        bozuk["numarali"][-1]["tanim"] = "@deneme_kisi"
         try:
             kapi(bozuk)
             raise AssertionError("kapı @kullanıcı adını geçirdi")
         except EnvanterDurdu:
             kirmizi += 1
+        # K10 · SIRA: 6. Robot katman 0'a girerse DURUR
+        bozuk = json.loads(metin)
+        bozuk["insanlar"].append(dict(bozuk["numarali"][0]))
+        try:
+            kapi(bozuk)
+            raise AssertionError("kapı 6. Robot'u katman 0'da geçirdi")
+        except EnvanterDurdu:
+            kirmizi += 1
+        # K11 · SIRA: bir robot The Reader'ın önüne geçerse (tepe sırası bozulursa) ya da numaralı robotlar araçlardan önce durursa DURUR
+        for bozuk_k in (["adli-robot"] + [x for x in KATMAN if x != "adli-robot"],
+                        [x for x in KATMAN if x != "numarali"][:8] + ["numarali"] + [x for x in KATMAN if x != "numarali"][8:]):
+            bozuk = json.loads(metin)
+            bozuk["katman"] = bozuk_k
+            try:
+                kapi(bozuk)
+                raise AssertionError("kapı bozuk sırayı geçirdi: %r" % bozuk_k)
+            except EnvanterDurdu:
+                kirmizi += 1
         # K8 · sayfa bölümü: aynı veriden basılan HTML'de açıklama yok, rol adı var
         sys.path.insert(0, str(KUR))
         import kur_kadro
         html = kur_kadro.sina_html(v)
         assert "Deneme" not in html and "Hanım" not in html and "deneme_kisi" not in html, "sayfaya açıklama ya da kullanıcı adı düştü"
         assert "Yazım ajanı" in html and "Reader'ın asistan robotu" in html, "rol adı basılmadı"
-        assert "6. Robot" in html and "1–5. Robot · zamanla açıklanacak" in html and "İnsanlar: 2 bilinen üye" in html, "katman 0 basılmadı"
+        assert "6. Robot" in html and "1–5. Robot · zamanla açıklanacak" in html and "The Reader · The Run Keyboard" in html, "tepe ya da numaralı robotlar basılmadı"
+        assert "One Key Robotu" in html and "████ tanım bekleniyor" in html, "One Key Robotu basılmadı"
         kirmizi += 1
+        # K12 · basılı sayfada SIRA: temiz basım geçer; bir robot The Reader'ın önüne konursa, tepe kartlarının arasına bir satır girerse
+        # ya da 6. Robot araçlardan önce basılırsa hiyerarsi_kapisi DURUR
+        h = kur_kadro.sina_html(v, ham=True)
+        assert kur_kadro.hiyerarsi_kapisi(h)
+        yesil += 1
+        ilk = h.index('data-tepe="1"')
+        bas_ = h.rindex("<div", 0, ilk)
+        araya = h.index('data-tepe="3"')
+        araya = h.rindex("<div", 0, araya)
+        r6_bas = h.index('data-numarali="robot-6"')
+        r6_bas = h.rindex("<div", 0, r6_bas)
+        r6_son = h.index("</div>", h.index("</p>", r6_bas)) + len("</div>")
+        for ad_, bozuk_h in (("robot The Reader'dan önce", h[:bas_] + '<div class="rol"><h3>Site robotu</h3></div>' + h[bas_:]),
+                             ("tepe kartları arasında satır", h[:araya] + '<p class="aciklama">ara</p>' + h[araya:]),
+                             ("6. Robot araçlardan önce", (h[:r6_bas] + h[r6_son:]).replace('<section class="bolum" id="araclar"',
+                                                                                          h[r6_bas:r6_son] + '<section class="bolum" id="araclar"', 1))):
+            try:
+                kur_kadro.hiyerarsi_kapisi(bozuk_h)
+                raise AssertionError("hiyerarsi_kapisi geçirdi: %s" % ad_)
+            except kur_kadro.KadroDurdu:
+                kirmizi += 1
         # Y · K1'in karşılığı: aynı klasöre (beta) KIMLIK.md konunca robot sayılır; sayım tanım dosyasına bağlı, klasöre değil
         (kok/"Robotlar"/"beta"/"KIMLIK.md").write_text("# Beta\n", encoding="utf-8")
         v2 = olc(kok=kok, dokum=dokum, an=an, gunluk=False, birlesmeler=[])

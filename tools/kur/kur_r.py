@@ -458,8 +458,10 @@ def _kd(f, *a):
     h = f(m, *a)
     _KD_ANAHTAR.extend("k%d" % i for i in range(bas + 1, m.n + 1))
     return h
-_KADRO_HTML = (_kd(_KD.kayitlar, kayit_bag, ("organizasyon", "site", "satis", "kurulum", "musteri-bulma"), SAYIM_TR, SAYIM_EN, SAAT) +
-               _kd(_KD.kadro, ENV, k, set(KIM)) + _kd(_KD.robotlar, ENV, k, set(KIM)))
+# Sıra (kullanıcı 25 Eyl 23:0x-23:2x): kadro (tepe: The Reader · The Run Keyboard · Reader Robot · One Key Robotu · Reader'ın asistan
+# robotları) sayfada adı geçen İLK kadro; kayıtlar bölümü robot adlarını taşıdığı için tepenin önünde durmaz, adlı robotlardan sonra gelir.
+_KADRO_HTML = (_kd(_KD.kadro, ENV, k, set(KIM)) + _kd(_KD.robotlar, ENV, k, set(KIM)) + _kd(_KD.isci_asistan, ENV, k, set(KIM)) +
+               _kd(_KD.kayitlar, kayit_bag, ("organizasyon", "site", "satis", "kurulum", "musteri-bulma"), SAYIM_TR, SAYIM_EN, SAAT))
 P.append(_KADRO_HTML)
 
 # Canlı hareket (24 Eyl, robots-canli). Kullanıcı 24 Eyl 19:4x, birebir: "recla.app/robots sayfasi neden calismiyor, yani sayfa
@@ -648,12 +650,16 @@ P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Rafın geri kalan�
   '<span class="rozet">' + m.s("hiçbiri başlamadı", "none started") + "</span></summary>"
   '<div class="ic"><ul class="raf">' + raf_html + "</ul></div></details></section>")
 
-# Araçlar ve sahipleri (katman 5) · kaynak alanları (katman 6). Kullanıcı (25 Eyl): "tool sahipleri".
-_ARAC_HTML = _kd(_KD.araclar, ENV, k, set(KIM)) + _kd(_KD.kaynaklar, ENV, k, set(KIM), set(KART_BITEN))
+# Araçlar ve sahipleri · numaralı robotlar (6. Robot; "1–5. Robot · zamanla açıklanacak") · kaynak alanları. Kullanıcı (25 Eyl):
+# "tool sahipleri" · 6. Robot ve 1-5 araçlardan sonra, kaynak alanlarından önce (23:0x).
+_ARAC_HTML = (_kd(_KD.araclar, ENV, k, set(KIM)) + _kd(_KD.numarali, ENV, k, set(KIM)) +
+              _kd(_KD.kaynaklar, ENV, k, set(KIM), set(KART_BITEN)))
 _KADRO_HTML += _ARAC_HTML
 P.append(_ARAC_HTML)
 # KAPI: yeni bölümlerin görünür metni ve TR/EN sözlük değerleri ("ders", "kampüs", para sözcükleri, e-posta, yol, adres 0).
 _KD.kadro_kapisi(_KADRO_HTML, [m.tr[a] for a in _KD_ANAHTAR], [m.en[a] for a in _KD_ANAHTAR])
+# SIRA KAPISI: tepe dörtlü bitişik ve ilk; numaralı robotlar araçlardan sonra (kırmızı örnekler: envanter.py --sina K12).
+_KD.hiyerarsi_kapisi(_KADRO_HTML)
 
 # dürüstlük
 P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Söylemediğimiz şey yok", "Nothing left unsaid") + "</h2>"
@@ -675,8 +681,8 @@ P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Söylemediğimiz �
 SSS = [
  # 25 Eyl (robot/robots-envanter): eski cevap "Sistemi üç robot kurar" diyordu; "3" şema bölümlerinin sayısıydı. Sayı artık envanterden.
  ("Bu sistemleri kim kurdu?", "Who built these systems?",
-  "Reader Claude, yani şef, işi tek sonuçlu görevlere böler ve asistan robotlarına dağıtır; kaynak kayıtlarını okuyup karta çeviren de onun asistan robotlarıdır. Sistemleri %d adlı robot kurar ve çalıştırır; her iş ayrı bir denetçiye kontrol ettirilir. İnsanın yaptığı tek şey onay vermek." % ENS["robot"],
-  "Reader Claude, the conductor, splits the work into single-outcome tasks and hands them to its assistant robots; reading the source records and turning them into cards is also done by its assistant robots. %d named robots build and run the systems, and every job is checked by a separate auditor. The only thing a human does is approve." % ENS["robot"],
+  "Reader Claude, yani şef, işi tek sonuçlu görevlere böler ve asistan robotlarına dağıtır; kaynak kayıtlarını okuyup karta çeviren de onun asistan robotlarıdır. Sistemleri %d adlı robot kurar ve çalıştırır; her iş ayrı bir denetçiye kontrol ettirilir. İnsanın yaptığı tek şey onay vermek." % ENS["adli_robot"],
+  "Reader Claude, the conductor, splits the work into single-outcome tasks and hands them to its assistant robots; reading the source records and turning them into cards is also done by its assistant robots. %d named robots build and run the systems, and every job is checked by a separate auditor. The only thing a human does is approve." % ENS["adli_robot"],
   ("01M080C5", "ormd8kWA")),
  ("“Kurulu” tam olarak ne demek?", "What exactly does “installed” mean?",
   "O sistemin çalıştırılabilir bir dosyası var demek. Sayfadaki sayıları robot diskten sayar; kurulu satır sayısı diskteki dosya sayısına eşit değilse sayfa basılmaz, üretici durur.",

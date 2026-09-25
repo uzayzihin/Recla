@@ -1,28 +1,43 @@
 {
  "surum": 1,
- "an": "2026-09-25T19:46:45",
+ "an": "2026-09-25T23:21:32",
  "sayilar": {
-  "insan": 2,
-  "insan_acik_yer": 1,
-  "robot": 20,
+  "insan": 1,
+  "adli_robot": 21,
+  "numarali_robot": 1,
+  "numarali_acik_yer": 1,
+  "robot": 22,
   "robot_kurulmadi": 1,
-  "robot_calisiyor": 15,
+  "robot_calisiyor": 16,
   "asistan_rol": 14,
-  "asistan_kosu": 1480,
+  "asistan_kosu": 1489,
   "reader_rol": 14,
-  "reader_kosu": 1435,
+  "reader_kosu": 1441,
   "is_akisi": 125,
   "is_akisi_sef": 122,
-  "oturum": 368,
-  "sef_oturumu": 2,
-  "isci_oturumu": 33,
-  "robot_oturumu": 333,
-  "robot_kayit": 575,
+  "oturum": 372,
+  "sef_oturumu": 3,
+  "isci_oturumu": 35,
+  "robot_oturumu": 334,
+  "robot_kayit": 577,
   "sistem": 60,
   "arac": 31,
   "arac_sahip": 23,
   "kaynak_kayit": 686
  },
+ "katman": [
+  "the-reader",
+  "run-keyboard",
+  "reader-robot",
+  "one-key",
+  "reader-asistan",
+  "adli-robot",
+  "isci-asistan",
+  "sistem",
+  "arac",
+  "numarali",
+  "kaynak"
+ ],
  "insanlar": [
   {
    "id": "the-reader",
@@ -31,7 +46,31 @@
     "SJ9l98kf",
     "XJUqWH34"
    ]
+  }
+ ],
+ "tepe": [
+  {
+   "id": "the-reader",
+   "tanim": null
   },
+  {
+   "id": "run-keyboard",
+   "tanim": "$/Bilinc/orkestra/01-DURUM.md:3332"
+  },
+  {
+   "id": "reader-robot",
+   "tanim": null
+  },
+  {
+   "id": "one-key",
+   "tanim": "$/Bilinc/orkestra/01-DURUM.md:3332"
+  },
+  {
+   "id": "reader-asistan",
+   "tanim": null
+  }
+ ],
+ "numarali": [
   {
    "id": "robot-6",
    "tanim": "$/Bilinc/recla/marka/KARAR-logo-pil.md:168",
@@ -42,7 +81,7 @@
    ]
   }
  ],
- "insan_acik_yer": [
+ "numarali_acik_yer": [
   {
    "id": "robot-1-5",
    "kaynak": "kullanici-25eyl"
@@ -50,26 +89,26 @@
  ],
  "reader": {
   "toplam": {
-   "mesaj": 508,
-   "oturum": 35,
+   "mesaj": 526,
+   "oturum": 38,
    "ilk": "2026-08-03T19:28:44"
   },
   "hafta": {
    "gun": 7,
-   "bas": "2026-09-18T19:46:45",
-   "mesaj": 409,
-   "oturum": 33,
+   "bas": "2026-09-18T23:21:32",
+   "mesaj": 427,
+   "oturum": 36,
    "etkin_gun": 6,
-   "etkin_saat": 71,
+   "etkin_saat": 74,
    "ilk": "2026-09-20T18:58:47",
-   "son": "2026-09-25T19:43:14"
+   "son": "2026-09-25T23:12:36"
   },
-  "tek_tus": 27
+  "tek_tus": 29
  },
  "reader_robot": {
-  "sef_oturumu": 2,
+  "sef_oturumu": 3,
   "ilk": "2026-08-20T21:40:32",
-  "son": "2026-09-25T19:43:44",
+  "son": "2026-09-25T23:14:33",
   "is_akisi": 122
  },
  "robotlar": [
@@ -90,15 +129,15 @@
     "01KZRKNR8F"
    ],
    "durum": "calisiyor",
-   "kosu": 2,
+   "kosu": 3,
    "birim": [
     "şef oturumu",
     "conductor sessions"
    ],
-   "son": "2026-09-25T19:43:44",
+   "son": "2026-09-25T23:14:33",
    "olctu": [
-    "son 24 saatte 142 asistan robot koşusu başlattı",
-    "started 142 assistant robot runs in the last 24 hours"
+    "son 24 saatte 124 asistan robot koşusu başlattı",
+    "started 124 assistant robot runs in the last 24 hours"
    ],
    "ogrendi": [
     "kayıtta var; serbest metin olduğu için buraya basılmaz",
@@ -129,12 +168,12 @@
     "af8m22FX"
    ],
    "durum": "calisiyor",
-   "kosu": 90,
+   "kosu": 91,
    "birim": [
     "koşu",
     "runs"
    ],
-   "son": "2026-09-25T11:15:00",
+   "son": "2026-09-25T20:19:00",
    "olctu": [
     "koşu",
     "run"
@@ -209,23 +248,23 @@
     "OPN4maSV"
    ],
    "durum": "calisiyor",
-   "kosu": 112,
+   "kosu": 113,
    "birim": [
     "hüküm",
     "verdicts"
    ],
-   "son": "2026-09-25T13:07:00",
+   "son": "2026-09-25T23:03:00",
    "olctu": [
-    "70 numaralı değişiklik fişiyle karşılaştırıldı",
-    "change 70 checked against its brief"
+    "76 numaralı değişiklik fişiyle karşılaştırıldı",
+    "change 76 checked against its brief"
    ],
    "ogrendi": [
-    "hüküm: eksik",
-    "verdict: incomplete"
+    "hüküm: geçti",
+    "verdict: passed"
    ],
    "sonraki": [
-    "işi yapan robot düzeltir, denetçi yeniden bakar",
-    "the robot that did the work fixes it, the auditor checks again"
+    "kapıya: testler yeşilse birleştirme sırasına girer",
+    "to the gate: if the tests are green it joins the merge queue"
    ],
    "log": "/robots/organizasyon/log",
    "not": null
@@ -317,19 +356,19 @@
     "lX9YlG3M"
    ],
    "durum": "calisiyor",
-   "kosu": 34,
+   "kosu": 35,
    "birim": [
     "birleştirme",
     "merges"
    ],
-   "son": "2026-09-25T11:57:22",
+   "son": "2026-09-25T23:09:17",
    "olctu": [
     "testler, çakışma ve denetçi hükmü: kapı",
     "tests, conflicts and the auditor's verdict: the gate"
    ],
    "ogrendi": [
-    "değişiklik 69 birleşti",
-    "change 69 merged"
+    "değişiklik 76 birleşti",
+    "change 76 merged"
    ],
    "sonraki": [
     "yayın bekçisi canlıyı ölçer",
@@ -508,15 +547,15 @@
     "a0GjG6td"
    ],
    "durum": "calisiyor",
-   "kosu": 87,
+   "kosu": 101,
    "birim": [
     "toplama",
     "collections"
    ],
-   "son": "2026-09-25T19:34:20",
+   "son": "2026-09-25T23:06:33",
    "olctu": [
-    "838 hareket satırı topladı",
-    "collected 838 activity rows"
+    "842 hareket satırı topladı",
+    "collected 842 activity rows"
    ],
    "ogrendi": [
     "yazıldı (sunucu cevabı 200)",
@@ -716,6 +755,35 @@
    ]
   },
   {
+   "id": "kaynak-izi",
+   "tanim": "$/Masters/00-YENI-DERS-KUR.py:1",
+   "iz": [],
+   "durum": "calisiyor",
+   "kosu": null,
+   "birim": [
+    "koşu",
+    "runs"
+   ],
+   "son": "2026-09-21T18:13:58",
+   "olctu": [
+    "canlıda olup diskte klasörü olmayan kayıt: 0",
+    "records live but with no folder on disk: 0"
+   ],
+   "ogrendi": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": null,
+   "not": [
+    "asistan robotlarının betikleri: belgeye çeviren 3 · yerleştiren 2; ekran okuma bekçisi ayrı robot, çift sayılmaz",
+    "its assistant robots' scripts: 3 that turn finds into documents · 2 that place them; the screen-reading watcher is a separate robot, not counted twice"
+   ]
+  },
+  {
    "id": "okuma-bekcisi",
    "tanim": "$/Masters/00-OCR-BEKCI.command:1",
    "iz": [],
@@ -808,32 +876,32 @@
    },
    {
     "rol": "onarici",
-    "kosu": 169,
-    "bitti": 119,
+    "kosu": 170,
+    "bitti": 120,
     "durduruldu": 50,
     "suruyor": 0,
     "ilk": "2026-09-09T15:31:13",
-    "son": "2026-09-25T10:05:42",
+    "son": "2026-09-25T20:17:25",
     "alt": []
    },
    {
     "rol": "yapici",
-    "kosu": 107,
-    "bitti": 79,
+    "kosu": 108,
+    "bitti": 81,
     "durduruldu": 27,
-    "suruyor": 1,
+    "suruyor": 0,
     "ilk": "2026-09-21T03:17:12",
-    "son": "2026-09-25T18:41:28",
+    "son": "2026-09-25T20:17:04",
     "alt": []
    },
    {
     "rol": "olcucu",
-    "kosu": 92,
-    "bitti": 80,
+    "kosu": 93,
+    "bitti": 82,
     "durduruldu": 11,
-    "suruyor": 1,
+    "suruyor": 0,
     "ilk": "2026-08-31T13:06:34",
-    "son": "2026-09-25T18:35:37",
+    "son": "2026-09-25T20:17:43",
     "alt": [
      {
       "rol": "olcucu",
@@ -843,6 +911,44 @@
       "suruyor": 0,
       "ilk": "2026-09-25T18:40:39",
       "son": "2026-09-25T18:40:54"
+     },
+     {
+      "rol": "curutucu",
+      "kosu": 1,
+      "bitti": 1,
+      "durduruldu": 0,
+      "suruyor": 0,
+      "ilk": "2026-09-25T21:29:43",
+      "son": "2026-09-25T21:29:43"
+     }
+    ]
+   },
+   {
+    "rol": "yazar",
+    "kosu": 25,
+    "bitti": 24,
+    "durduruldu": 1,
+    "suruyor": 0,
+    "ilk": "2026-09-08T23:40:37",
+    "son": "2026-09-25T18:59:19",
+    "alt": [
+     {
+      "rol": "soguk_okur",
+      "kosu": 2,
+      "bitti": 2,
+      "durduruldu": 0,
+      "suruyor": 0,
+      "ilk": "2026-09-25T19:32:01",
+      "son": "2026-09-25T19:59:16"
+     },
+     {
+      "rol": "onarici",
+      "kosu": 1,
+      "bitti": 1,
+      "durduruldu": 0,
+      "suruyor": 0,
+      "ilk": "2026-09-25T20:38:35",
+      "son": "2026-09-25T20:38:35"
      }
     ]
    },
@@ -863,26 +969,6 @@
       "suruyor": 0,
       "ilk": "2026-09-22T16:09:11",
       "son": "2026-09-22T16:09:11"
-     }
-    ]
-   },
-   {
-    "rol": "yazar",
-    "kosu": 25,
-    "bitti": 23,
-    "durduruldu": 1,
-    "suruyor": 1,
-    "ilk": "2026-09-08T23:40:37",
-    "son": "2026-09-25T18:59:19",
-    "alt": [
-     {
-      "rol": "soguk_okur",
-      "kosu": 1,
-      "bitti": 0,
-      "durduruldu": 0,
-      "suruyor": 1,
-      "ilk": "2026-09-25T19:32:01",
-      "son": "2026-09-25T19:32:01"
      }
     ]
    },
@@ -974,12 +1060,12 @@
   "isci": [
    {
     "rol": "kaynak_okuyucu",
-    "kosu": 8,
+    "kosu": 11,
     "bitti": 8,
     "durduruldu": 0,
-    "suruyor": 0,
+    "suruyor": 3,
     "ilk": "2026-09-22T07:21:33",
-    "son": "2026-09-24T17:05:25",
+    "son": "2026-09-25T23:14:47",
     "alt": []
    },
    {
@@ -1045,16 +1131,16 @@
   ]
  },
  "oturum": {
-  "sef": 2,
-  "isci": 33,
-  "robot": 333,
+  "sef": 3,
+  "isci": 35,
+  "robot": 334,
   "robot_sahibi": {
    "bilinmiyor": 14,
    "satis": 45,
    "site": 133,
    "kurulum": 2,
    "musteri-bulma": 3,
-   "organizasyon": 136
+   "organizasyon": 137
   }
  },
  "n8n_liste": {
@@ -1850,7 +1936,7 @@
    "durum": "kullanildi",
    "kanit": [
     {
-     "dosya": "vercel.json:93",
+     "dosya": "vercel.json:95",
      "tur": "kod"
     }
    ]

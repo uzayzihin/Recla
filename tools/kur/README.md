@@ -110,12 +110,12 @@ Eski `/robots` "Üç robot, iki üst rol" ve "3 robot" diyordu; "3" `kur_r.py`'d
 |---|---|---|
 | Ölçüm | `envanter.py` | diskten ve kayıttan: robot (tanım dosyası olan adlı işçi; `KIMLIK.md`'siz klasör sayılmaz) · Reader'ın ve işçi oturumlarının asistan robot koşuları (`~/.claude/projects/**/subagents/*.meta.json`, rol açıklamadan sabit kurallarla) · oturumlar (şef · işçi · başsız robot) · The Reader'ın mesaj ZAMANLARI (içerik okunmaz) · sistemler (akış · veritabanı · üretici · zamanlı iş · skill) · araçlar ve sahipleri (kanıt dosya:satır) · kaynak alanları |
 | Basılı son ölçüm | `envanter-son.json` | `envanter.py --yaz` çıktısı; `/robots` bundan basılır (yoksa ya da kapıdan geçmezse sayfa BASILMAZ) |
-| Sayfa | `kur_kadro.py` (`kur_r.py` içe aktarır) | Kayıtlar (canlı hareket + beş günlük) · Kadro (The Reader · Reader Robot · Reader'ın asistan robotları · işçi oturumları) · Adlı robotlar · Sistemler · Araçlar ve sahipleri · Kaynak alanları |
-| Kapı | `envanter.kapi()` · `kur_kadro.kadro_kapisi()` · `test/robots-envanter.test.mjs` | JSON'a yalnız sayı, zaman, sözlük kimliği girer; ajan açıklaması ve unvanlı ad ("<Ad> Hanım/Bey/Hoca") JSON'da 0; yeni bölümlerde "ders", "kampüs", para sözcükleri 0; sayfadaki her kadro sayısı JSON'la bayt bayt |
+| Sayfa | `kur_kadro.py` (`kur_r.py` içe aktarır) | Kadro (tepe, bitişik ve değişmez: The Reader · The Run Keyboard (tek robot) · Reader Robot · One Key Robotu · Reader'ın asistan robotları) · Adlı robotlar · İşçi oturumlarının asistan robotları · Kayıtlar (beş günlük) · Sistemler · Araçlar ve sahipleri · Numaralı robotlar (6. Robot; "1–5. Robot · zamanla açıklanacak") · Kaynak alanları |
+| Kapı | `envanter.kapi()` (+ `sira_kapisi()`) · `kur_kadro.kadro_kapisi()` · `kur_kadro.hiyerarsi_kapisi()` · `test/robots-envanter.test.mjs` | SIRA (kullanıcı 25 Eyl 23:0x-23:2x): katman 0'da yalnız The Reader; tepe dörtlü bitişik, önünde ve arasında başka robot ya da satır yok; numaralı robotlar araçlardan sonra, kaynak alanlarından önce; "Her şey GEO Robotu'na hizmet ediyor" sayfada 0. JSON'a yalnız sayı, zaman, sözlük kimliği girer; ajan açıklaması ve unvanlı ad ("<Ad> Hanım/Bey/Hoca") JSON'da 0; yeni bölümlerde "ders", "kampüs", para sözcükleri 0; sayfadaki her kadro sayısı JSON'la bayt bayt |
 
 ```bash
 python3 tools/kur/envanter.py                                   # ölçer, özet yazar; dosya yazmaz
-python3 tools/kur/envanter.py --sina                            # kırmızı 8 · yeşil 3 (geçici kopyada)
+python3 tools/kur/envanter.py --sina                            # kırmızı 15 · yeşil 4 (geçici kopyada)
 python3 tools/kur/envanter.py --yaz tools/kur/envanter-son.json # sayfanın kaynağı
 RECLA_OLCUM_KOK=<kesit> RECLA_KESIT=<an> python3 tools/kur/kur_r.py robots.html   # öteki sayılar kesitle (yukarıda)
 node --test test/robots-envanter.test.mjs
