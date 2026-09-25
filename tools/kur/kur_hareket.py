@@ -60,7 +60,11 @@ TUR_AD = {"denetim": ("denetim", "audit"), "ozdenetim": ("öz-denetim", "self-au
           "birlesme": ("birleşme", "merge"), "yayin": ("yayın kontrolü", "release check"),
           "akis_calismasi": ("akış çalışması", "flow run"), "kayit": ("iş kaydı", "work record"),
           "sinama": ("sınama ya da eski sürüm çalışması", "test or old-version run"),
-          "konusma": ("konuşma kaydı", "conversation record")}
+          "konusma": ("konuşma kaydı", "conversation record"), "ajan": ("ajan koşusu", "agent run")}
+# 0083: ajan koşusunun durumu (yalnız ajan bölümünde; /robots'un SONUC_AD'ı ve betiği değişmez)
+AJAN_SONUC_AD = {"bitti": ("bitti", "finished", "s-iyi"), "durduruldu": ("durduruldu", "stopped", "s-orta"),
+                 "hata": ("hata", "error", "s-kotu"), "yarim": ("yarım kaldı", "unfinished", "s-orta")}
+assert set(AJAN_SONUC_AD) == set(H.AJAN_SONUC)
 GECMEYEN = ("kaldi", "sapti", "hata", "eksik", "yarim")
 assert set(ROBOT_AD) == set(H.ROBOT) and set(SONUC_AD) == set(H.SONUC) and set(TUR_AD) == set(H.TUR)
 AY = ("", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
@@ -87,7 +91,9 @@ def anlik_oku(yol=None):
         raise HareketSayfaDurdu("anlık satırda beyaz liste dışı alan. BASILMADI")
     for r in v["son"]:
         # sahip anlık dosyaya yazılmaz (genel liste); yapı kapısı için Recla verilir: konuşma satırının sahibi zaten Recla.
-        sahte = dict({k: r[k] for k in H.ALANLAR_V1 if k != "id"}, id="0" * 40, sahip="recla", ozet=r.get("ozet"))
+        # 0083: ajan alanları anlık listede yok (ajan koşuları ayrı bölümde, canlı): yapı kapısı için boş verilir.
+        sahte = dict({k: r[k] for k in H.ALANLAR_V1 if k != "id"}, id="0" * 40, sahip="recla", ozet=r.get("ozet"),
+                     tus=None, arac=None, jeton=None, ust=None, adimlar=None)
         try:
             H.yapi_kapisi([sahte])
         except H.HareketDurdu as e:
@@ -429,6 +435,182 @@ def js(tam=False):
               .replace("__AY__", json.dumps(list(AY), ensure_ascii=False)).replace("__AY_EN__", json.dumps(list(AY_EN))))
 
 
+# ——— 0083 · ajan koşuları (YALNIZ /robots/hareket; /robots bölümünün ortak CSS · JS · sözlüğü bayt aynı kalır) ——————————————————
+# Kullanıcı 25 Eyl (birebir): "sen neden robotlari sistemleri yok sayiyior log vermiyorsun robots/hareket sayfasinda da eksik her
+# sey" · "hangi robotun ajanlariysa onlara o robotun asistan robotu de ve robotlarin gercek logunu paylsalim". Basılı hâl dürüst boş
+# durumdur (anlık dosya ajan verisi taşımaz); sayılar, liste ve log tarayıcıda aynı kökenden gelir: /robots/hareket-ajan/<sayfa>
+# (0083 robot_hareket_ajan_oku) ve /robots/hareket-log/<koşu>/<sayfa> (robot_hareket_log_oku). Ders a0GjG6td "Log everything - every
+# action auditable" (kareler-ocr.jsonl:7568) · XJUqWH34:15 (ölçülemeyen "ölçülemedi", bitmemiş koşu listede yok).
+KAYNAK_AJAN = "/robots/hareket-ajan/"
+KAYNAK_LOG = "/robots/hareket-log/"
+KOSAN_TAZE_DK = 20      # toplayıcı 15 dk'da bir yazar: "şu an koşan" satırı yalnız son yazım bu kadar tazeyken görünür, yoksa gizli
+
+
+def kosan_html(m):
+    """Sayfanın üstündeki "şu an koşan ajan" satırı: basılı hâlde GİZLİ (veri yoksa gösterilmez); canlı akış taze sayı verince açılır."""
+    return ('<p class="ha-kosan" data-ha-kosan hidden><span class="hk-nokta" aria-hidden="true"></span>'
+            '<span data-ha-kosan-metin></span></p>')
+
+
+def ajan_bolumu(m, k):
+    S = m.s
+    return ('<section class="bolum ha" id="ajanlar" data-ha data-ha-kaynak="%s" data-ha-log="%s">' % (KAYNAK_AJAN, KAYNAK_LOG)
+            + '<h2 class="gozetim">' + S("Ajan koşuları · asistan robotlar", "Agent runs · assistant robots") + "</h2>"
+            + '<p class="duz">' + S(
+                "Robotların açtığı ajanlar da iş yapar: kaynak okur, denetler, çürütür, sınar, ölçer, yazar, kod değiştirir. Her koşu bir satırdır ve açan robotun asistan robotu diye adlandırılır: şefin açtığı ajan \"Reader'ın asistan robotu\", bir ajanın kendi açtığı yardımcı o ajanın asistan robotudur. Satırda tuş (şefin fişi mi, iş akışı mı), saat, süre, araç adımı sayısı, işlenen jeton ve son durum yazar; her koşunun logu adım adım açılır.",
+                "The agents the robots open do work too: they read sources, audit, refute, test, measure, write and change code. Every run is one row, named as the assistant robot of the robot that opened it: an agent opened by the chief is \"Reader's assistant robot\", and a helper an agent opens is that agent's assistant robot. Each row shows the trigger (the chief's brief or a workflow), the time, the duration, the number of tool steps, the units the model processed and the final status; each run's log opens step by step.")
+            + " " + k("a0GjG6td") + "</p>"
+            + '<p class="hk-baslik"><span data-ha-ozet-metin>' + S(
+                "Ajan koşuları canlı akıştan gelir; akış bağlanınca burada rol ve koşu sayısı yazar.",
+                "Agent runs come from the live feed; once it is connected, the number of roles and runs appears here.") + "</span></p>"
+            + '<p class="hk-alt" data-ha-alt hidden></p><p class="hk-alt ha-roller" data-ha-roller hidden></p>'
+            + '<ol class="hk-liste" data-ha-liste></ol>'
+            + '<nav class="ha-sayfa" data-ha-sayfa hidden aria-label="' + "Ajan koşularının sayfaları" + '">'
+            + '<button type="button" data-ha-once>' + S("‹ önceki", "‹ previous") + "</button>"
+            + '<span data-ha-sayfa-metin></span>'
+            + '<button type="button" data-ha-sonra>' + S("sonraki ›", "next ›") + "</button></nav>"
+            + '<p class="aciklama">' + S(
+                "Logda adımın saati, türü (komut · okuma · yazma · arama · alt ajan · tarayıcı · rapor · diğer araç) ve kısa açıklaması yazar. Komutun kendisi, dosya yolu, dosya içeriği, çıktı, kişi ve müşteri adı, e-posta, telefon ve iç kimlik basılmaz; açıklamasında bunlardan biri geçen adım silinmez, \"adım · ayrıntı gizli (gizlilik)\" diye sayılır. İşlenen jeton, koşunun son model çağrısında işlenen birim sayısıdır; ölçülemeyen koşuda \"ölçülemedi\" yazar. Bitmemiş koşu listeye girmez, bitince girer. Müşteri için yapılan koşuda müşterinin adı yazmaz, \"müşteri için\" yazar.",
+                "The log shows each step's time, its type (command · read · write · search · sub-agent · browser · report · other tool) and a short description. The command itself, file paths, file contents, output, names of people and clients, emails, phone numbers and internal IDs are not printed; a step whose description contains any of these is not deleted, it is counted as \"step · detail hidden (privacy)\". The units processed are the count the model processed in the run's last model call; where it could not be measured the row says \"not measured\". An unfinished run joins the list once it finishes. For a run done for a client, the client's name is not printed; it says \"for a client\".")
+            + " " + k("XJUqWH34") + "</p></section>")
+
+
+AJAN_CSS = """
+.ha-kosan{font-size:15px;line-height:1.45;margin:4px 0 14px;color:var(--murekkep)}
+.ha-kosan .hk-nokta{background:var(--iyi)}
+.ha-kosan.ha-yok .hk-nokta{background:var(--soluk)}
+.ha-etiket{font-size:11px;font-weight:600;letter-spacing:.04em;border:1px solid var(--cizgi);border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap;color:var(--soluk)}
+.ha-alt{display:block;font-size:13px;line-height:1.45;color:var(--soluk);margin-top:2px}
+.ha-log{margin-top:6px}
+.ha-log summary{cursor:pointer;font-size:13px;color:var(--murekkep);text-underline-offset:2px;min-height:32px;display:flex;align-items:center}
+.ha-adimlar{list-style:none;margin:6px 0 0;padding:0 0 0 10px;border-left:2px solid var(--cizgi);font-size:13px;line-height:1.5}
+.ha-adim{padding:2px 0;overflow-wrap:anywhere}
+.ha-adim time{font-family:var(--mono);font-size:12px;color:var(--soluk);margin-right:6px;display:inline}
+.ha-gizli{color:var(--soluk);font-style:italic}
+.ha-son{font-weight:600;margin-top:4px}
+.ha-daha,.ha-sayfa button{font:inherit;font-size:13px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);border-radius:10px;padding:6px 12px;min-height:44px;cursor:pointer}
+.ha-sayfa button:disabled{opacity:.45;cursor:default}
+.ha-sayfa{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;font-size:13.5px;color:var(--soluk)}
+.ha-roller{overflow-wrap:anywhere}
+"""
+
+JS_AJAN = r"""
+/* Ajan koşuları: robotların açtığı ajanlar, açan robotun asistan robotu olarak. Veri aynı kökenden: liste data-ha-kaynak + sayfa
+   numarası, log data-ha-log + koşu + sayfa. Metin yalnız textContent ile yazılır; sonsuz animasyon yok; sekme gizliyken istek yok.
+   Şu an koşan ajan sayısı yalnız toplayıcının son yazımı __TAZE__ dk'dan tazeyse görünür; veri yoksa satır gizli kalır.
+   Ölü CSS ayıklaması betiğin sınıflarını buradan okur: class="ha-s ha-alt ha-etiket ha-log ha-adimlar ha-adim ha-gizli ha-son ha-daha ha-yok hk-s hk-is hk-r hk-gun hk-sonuc s-iyi s-kotu s-orta s-notr" */
+(function(){
+  var K=document.querySelector("[data-ha]"); if(!K) return;
+  var KAYNAK=K.getAttribute("data-ha-kaynak"), LOG=K.getAttribute("data-ha-log");
+  var ROL=__ROL__, TUS=__TUS__, SONUC=__SONUC__, ADIM=__ADIM__, TAZE=__TAZE__, AY={tr:__AY__,en:__AY_EN__};
+  var M={tr:{rol:" rol",kosu:" koşu",s24:"son 24 saatte ",g7:"7 günde ",roller:"Rol başına: ",sayfa:"Sayfa ",sayfaBasi:"sayfa başı ",tus:"tuş: ",adim:" araç adımı",jeton:"işlenen jeton ",olculemedi:"ölçülemedi",gizliAdim:" adımın ayrıntısı gizli",log:"log",daha:"daha fazla adım",logYok:"log okunamadı",gizli:"adım · ayrıntı gizli (gizlilik)",sonDurum:"son durum: ",sure:"süre ",sureYok:"süre ölçülemedi",reader:"Reader'ın asistan robotu",belirsiz:"üstü belirsiz asistan robot",musteri:"müşteri için",icin:" için",kosan:"Şu an koşan ajan: ",kosanYok:"Şu an koşan ajan yok",tur:" · toplayıcının son turu ",durum:"canlı · son güncelleme "},
+         en:{rol:" roles",kosu:" runs",s24:"last 24 hours ",g7:"last 7 days ",roller:"By role: ",sayfa:"Page ",sayfaBasi:"per page ",tus:"trigger: ",adim:" tool steps",jeton:"units processed ",olculemedi:"not measured",gizliAdim:" steps with hidden detail",log:"log",daha:"more steps",logYok:"the log could not be read",gizli:"step · detail hidden (privacy)",sonDurum:"final status: ",sure:"duration ",sureYok:"duration not measured",reader:"Reader's assistant robot",belirsiz:"assistant robot, parent unknown",musteri:"for a client",icin:"",kosan:"Agents running now: ",kosanYok:"No agent running now",tur:" · collector's last round ",durum:"live · last update "}};
+  var VERI=null, T0=0, MUSTERI={};
+  function dil(){ return document.documentElement.lang==="en"?"en":"tr"; }
+  function el(ad,sinif,metin){ var e=document.createElement(ad); if(sinif) e.className=sinif; if(metin!=null) e.textContent=metin; return e; }
+  var PARCA=null; try{ PARCA=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}); }catch(e){}
+  function an(ms){ var d=new Date(ms), o={};
+    if(PARCA){ PARCA.formatToParts(d).forEach(function(p){ o[p.type]=p.value; }); return {a:+o.month,g:+o.day,s:o.hour+":"+o.minute,sn:o.hour+":"+o.minute+":"+o.second}; }
+    var t=new Date(d.getTime()+3*3600000); function p2(n){ return (n<10?"0":"")+n; }
+    return {a:t.getUTCMonth()+1,g:t.getUTCDate(),s:p2(t.getUTCHours())+":"+p2(t.getUTCMinutes()),sn:p2(t.getUTCHours())+":"+p2(t.getUTCMinutes())+":"+p2(t.getUTCSeconds())}; }
+  function once(dk,l){ if(dk<1) return l==="en"?"just now":"az önce"; if(dk<60) return l==="en"?dk+" min ago":dk+" dk önce"; var s=Math.floor(dk/60); return l==="en"?s+" h ago":s+" sa önce"; }
+  function sure(sn,l){ if(typeof sn!=="number") return M[l].sureYok; if(sn<60) return sn+(l==="en"?" s":" sn"); var dk=Math.round(sn/60); if(dk<60) return dk+(l==="en"?" min":" dk"); var s=Math.floor(dk/60), k=dk%60; return s+(l==="en"?" h":" sa")+(k?" "+k+(l==="en"?" min":" dk"):""); }
+  function sayi(n,l){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,l==="en"?",":"."); }
+  function buyuk(s,l){ return (l==="tr"&&s.charAt(0)==="i")?"İ"+s.slice(1):s.charAt(0).toUpperCase()+s.slice(1); }
+  function ustAd(u,l){ if(u==="reader") return M[l].reader; if(u==="belirsiz") return M[l].belirsiz; var r=ROL[u]; return l==="en"?r[2]+"'s assistant robot":r[1]+" asistan robotu"; }
+  function kosuGecerli(k){ return !!(k&&ROL[k.rol]&&SONUC[k.sonuc]&&TUS[k.tus]&&(k.ust==="reader"||k.ust==="belirsiz"||ROL[k.ust])&&typeof k.kosu==="string"&&/^[0-9a-f]{12}$/.test(k.kosu)
+      &&!isNaN(Date.parse(k.zaman))&&typeof k.arac==="number"&&(k.jeton===null||typeof k.jeton==="number")&&typeof k.ozet==="string"&&typeof k.sahip==="string"); }
+  function gecerli(v){ if(!v||v.surum!==1||!Array.isArray(v.kosular)||!v.sayac||typeof v.sayac.toplam!=="number"||typeof v.sayfa!=="number"||typeof v.sayfa_sayisi!=="number") return false;
+    for(var i=0;i<v.kosular.length;i++) if(!kosuGecerli(v.kosular[i])) return false; return true; }
+  function logGecerli(v){ if(!v||v.surum!==1||!Array.isArray(v.adimlar)||typeof v.sayfa!=="number"||typeof v.sayfa_sayisi!=="number") return false;
+    for(var i=0;i<v.adimlar.length;i++){ var a=v.adimlar[i]; if(!Array.isArray(a)||a.length!==4||typeof a[0]!=="number"||!ADIM[a[1]]||(a[2]!==null&&typeof a[2]!=="string")||(a[3]!==0&&a[3]!==1)||(a[3]===1&&a[2]!==null)) return false; }
+    return true; }
+  function al(URL){ return fetch(URL,{cache:"no-store",headers:{Accept:"application/json"}}).then(function(r){ return r.ok?r.json():null; }); }
+  function etiket(k,l){ if(!k.sahip||k.sahip==="recla") return null; var ad=k.sahip!=="musteri"&&MUSTERI[k.sahip];
+    return ad?(l==="en"?"for "+ad:ad+M[l].icin):M[l].musteri; }
+  function adimSatiri(bas,a,l){ var li=el("li",a[3]?"ha-adim ha-gizli":"ha-adim"); li.appendChild(el("time",null,an(bas+a[0]*1000).sn));
+    li.appendChild(document.createTextNode(ADIM[a[1]][l==="en"?1:0]+(a[3]?" · "+M[l].gizli:(a[2]?" · "+a[2]:"")))); return li; }
+  function kosuSatiri(k,l){
+    var bas=Date.parse(k.zaman), a=an(bas), li=el("li","hk-s ha-s"), t=el("time"), so=SONUC[k.sonuc];
+    t.setAttribute("datetime",k.zaman); t.appendChild(el("span","hk-gun",a.g+" "+AY[l][a.a].slice(0,3))); t.appendChild(document.createTextNode(a.s)); li.appendChild(t);
+    var is=el("span","hk-is"); is.appendChild(el("span","hk-r",buyuk(ROL[k.rol][l==="en"?2:0],l)));
+    is.appendChild(document.createTextNode(" · "+ustAd(k.ust,l)));
+    var e=etiket(k,l); if(e) is.appendChild(el("span","ha-etiket",e));
+    is.appendChild(el("span","ha-alt",M[l].tus+TUS[k.tus][l==="en"?1:0]+" · "+sayi(k.arac,l)+M[l].adim+" · "+sure(k.sure_sn,l)+" · "+M[l].jeton
+      +(k.jeton===null?M[l].olculemedi:sayi(k.jeton,l))+(k.gizli?" · "+sayi(k.gizli,l)+M[l].gizliAdim:"")));
+    var d=el("details","ha-log"), ol=el("ol","ha-adimlar"), daha=el("button","ha-daha",M[l].daha), yuklenen=0;
+    d.appendChild(el("summary",null,M[l].log+" · "+sayi(k.arac,l)+M[l].adim)); daha.type="button"; daha.hidden=true;
+    var oz=el("li","ha-adim",k.ozet); oz.setAttribute("lang","tr"); ol.appendChild(oz);
+    d.appendChild(ol); d.appendChild(daha);
+    function logYukle(n){ al(LOG+k.kosu+"/"+n).then(function(v){
+        if(!logGecerli(v)){ ol.appendChild(el("li","ha-adim",M[l].logYok)); return; }
+        yuklenen=v.sayfa; v.adimlar.forEach(function(x){ ol.appendChild(adimSatiri(bas,x,l)); });
+        daha.hidden=yuklenen>=v.sayfa_sayisi;
+        if(daha.hidden) ol.appendChild(el("li","ha-adim ha-son",M[l].sonDurum+so[l==="en"?1:0]+" · "+M[l].sure+sure(k.sure_sn,l)));
+      }).catch(function(){ ol.appendChild(el("li","ha-adim",M[l].logYok)); }); }
+    d.addEventListener("toggle",function(){ if(d.open&&!yuklenen) logYukle(1); });
+    daha.addEventListener("click",function(){ daha.hidden=true; logYukle(yuklenen+1); });
+    is.appendChild(d); li.appendChild(is);
+    li.appendChild(el("span","hk-sonuc "+so[2],so[l==="en"?1:0]));
+    return li;
+  }
+  function cizKosan(){
+    if(!VERI) return;
+    var l=dil(), v=VERI, kp=document.querySelector("[data-ha-kosan]"), km=document.querySelector("[data-ha-kosan-metin]");
+    if(!kp||!km) return;
+    var dk=(v.son_yazim&&v.simdi)?Math.max(0,Math.round((Date.parse(v.simdi)-Date.parse(v.son_yazim)+(Date.now()-T0))/60000)):NaN;
+    if(typeof v.kosan==="number"&&!isNaN(dk)&&dk<=TAZE){
+      km.textContent=(v.kosan>0?M[l].kosan+sayi(v.kosan,l):M[l].kosanYok)+M[l].tur+once(dk,l)+".";
+      kp.classList.toggle("ha-yok",v.kosan===0); kp.hidden=false;
+    } else kp.hidden=true;
+  }
+  function ciz(){
+    if(!VERI) return;
+    var l=dil(), v=VERI, sy=v.sayac;
+    MUSTERI=(v.musteri_adlari&&typeof v.musteri_adlari==="object")?v.musteri_adlari:{};
+    cizKosan();
+    var roller=Object.keys(sy.rol||{}).filter(function(r){ return ROL[r]; }).sort(function(a,b){ return sy.rol[b]-sy.rol[a]; });
+    var oz=K.querySelector("[data-ha-ozet-metin]");
+    if(oz){ oz.removeAttribute("data-i18n"); oz.textContent=sayi(roller.length,l)+(l==="en"&&roller.length===1?" role":M[l].rol)+", "+sayi(sy.toplam,l)+(l==="en"&&sy.toplam===1?" run":M[l].kosu); }
+    var alt=K.querySelector("[data-ha-alt]");
+    if(alt){ var p=[M[l].s24+sayi(sy.s24||0,l),M[l].g7+sayi(sy.g7||0,l)];
+      Object.keys(sy.sonuc||{}).forEach(function(x){ if(SONUC[x]) p.push(SONUC[x][l==="en"?1:0]+" "+sayi(sy.sonuc[x],l)); });
+      Object.keys(sy.tus||{}).forEach(function(x){ if(TUS[x]) p.push(TUS[x][l==="en"?1:0]+" "+sayi(sy.tus[x],l)); });
+      alt.textContent=p.join(" · ")+"."; alt.hidden=false; }
+    var rp=K.querySelector("[data-ha-roller]");
+    if(rp){ rp.textContent=M[l].roller+roller.map(function(r){ return ROL[r][l==="en"?2:0]+" "+sayi(sy.rol[r],l); }).join(" · ")+"."; rp.hidden=!roller.length; }
+    var ol=K.querySelector("[data-ha-liste]");
+    if(ol){ while(ol.firstChild) ol.removeChild(ol.firstChild); v.kosular.forEach(function(k){ ol.appendChild(kosuSatiri(k,l)); }); }
+    var nav=K.querySelector("[data-ha-sayfa]");
+    if(nav){ var sm=nav.querySelector("[data-ha-sayfa-metin]"), bo=nav.querySelector("[data-ha-once]"), bs=nav.querySelector("[data-ha-sonra]");
+      if(sm) sm.textContent=M[l].sayfa+sayi(v.sayfa,l)+" / "+sayi(v.sayfa_sayisi,l)+" · "+M[l].sayfaBasi+v.n;
+      if(bo) bo.disabled=v.sayfa<=1; if(bs) bs.disabled=v.sayfa>=v.sayfa_sayisi; nav.hidden=!v.kosular.length; }
+  }
+  function yukle(n){
+    if(document.hidden||!window.fetch) return;
+    al(KAYNAK+n).then(function(v){ if(gecerli(v)){ VERI=v; T0=Date.now(); ciz(); } }).catch(function(){});
+  }
+  var bo=K.querySelector("[data-ha-once]"), bs=K.querySelector("[data-ha-sonra]");
+  if(bo) bo.addEventListener("click",function(){ if(VERI&&VERI.sayfa>1) yukle(VERI.sayfa-1); });
+  if(bs) bs.addEventListener("click",function(){ if(VERI&&VERI.sayfa<VERI.sayfa_sayisi) yukle(VERI.sayfa+1); });
+  window.RC_AJAN={gecerli:gecerli,logGecerli:logGecerli,sure:sure,once:once,ustAd:ustAd};
+  if(window.MutationObserver) new MutationObserver(ciz).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  yukle(1); setInterval(cizKosan,60000);
+  setInterval(function(){ if(!K.querySelector("details.ha-log[open]")) yukle(VERI?VERI.sayfa:1); },300000);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden&&!K.querySelector("details.ha-log[open]")) yukle(VERI?VERI.sayfa:1); });
+})();
+"""
+
+
+def js_ajan():
+    return (JS_AJAN.replace("__ROL__", json.dumps({k: list(v) for k, v in H.ROL_AD.items()}, ensure_ascii=False))
+            .replace("__TUS__", json.dumps({k: list(v) for k, v in H.TUS_AD.items()}, ensure_ascii=False))
+            .replace("__SONUC__", json.dumps({k: list(v) for k, v in AJAN_SONUC_AD.items()}, ensure_ascii=False))
+            .replace("__ADIM__", json.dumps({k: list(v) for k, v in H.ADIM_AD.items()}, ensure_ascii=False))
+            .replace("__TAZE__", str(KOSAN_TAZE_DK))
+            .replace("__AY__", json.dumps(list(AY), ensure_ascii=False)).replace("__AY_EN__", json.dumps(list(AY_EN))))
+
+
 # ——— /robots/hareket ———————————————————————————————————————————————————————————————————————————————
 # E2 (öz-denetim 1. tur, 24 Eyl 22:0x): ≤160 karakter, güven cümlesi BAŞTA; eski 217 karakterlik açıklama arama sonucunda
 # tam "müşteri adı ve dosya yolu basılmaz" cümlesinde kesiliyordu. Kimlik eşiği TBhS34km "description 150–160 karakter".
@@ -494,12 +676,12 @@ def sayfa(v):
           '<span aria-current="page">' + S("hareket", "activity") + "</span></nav>")
     ilk = _gun(sy["ilk"])[0] if sy.get("ilk") else None
     govde = ('<section class="bolum hk" data-hk data-hk-kip="tam" data-hk-kaynak="%s">' % KAYNAK_TAM
-             + "<h1>" + S("Robotların hareket defteri", "The robots' activity log") + "</h1>"
+             + "<h1>" + S("Robotların hareket defteri", "The robots' activity log") + "</h1>" + kosan_html(m)
              + '<p class="duz">' + S(
                  "Recla'yı kuran robotların ve Recla'da çalışan otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre. Ne yapıldığı ve neyin takıldığı aynı listede: geçmeyen denetim, yarım kalan görev ve hata veren akış ayıklanmadan yazılır.",
                  "Everything done by the robots building Recla and the automation flows running on it, newest first, by day. What was done and what got stuck sit in the same list: failed audits, unfinished tasks and flows that errored are written down without filtering.")
              + " " + k("a0GjG6td", "IcFneFCE") + "</p>" + baslik_html(m, v, k) + konusma_html(m, v)
-             + durum_html(m, v, k) + sayac_html(m, v, k, robots=False) + dokum
+             + durum_html(m, v, k) + sayac_html(m, v, k, robots=False) + dokum + ajan_bolumu(m, k)
              + '<div class="hk-gunler" data-hk-gunler>' + gun_html + "</div>"
              + '<section class="bolum log-not"><h2 class="gozetim">' + S("Bu liste neyi kanıtlar, neyi kanıtlamaz", "What this list proves and what it does not") + "</h2>"
              + '<p class="duz">' + S(
@@ -528,10 +710,11 @@ def sayfa(v):
     iz_css = (".iz{display:flex;flex-wrap:wrap;gap:2px 6px;font-size:13px;color:var(--soluk);margin:-14px 0 22px}"
               ".iz a{color:var(--soluk);text-underline-offset:2px}.iz [aria-current]{color:var(--murekkep);font-weight:600}"
               ".hk h1{margin-bottom:12px}.log-not .duz + .duz{margin-top:10px}")
-    doc = (meta(url, "index,follow", esc(title), esc(desc), esc(title)) + kafa(esc(title), esc(desc), CSS + iz_css)
+    # 0083: ajan bölümünün betiği AYRI <script> bloğunda (biri düşerse öteki çalışır); CSS'i yalnız bu sayfada (robots.html değişmez).
+    doc = (meta(url, "index,follow", esc(title), esc(desc), esc(title)) + kafa(esc(title), esc(desc), CSS + iz_css + AJAN_CSS)
            + ld(sayfa=sayfa_dugumu, ekstra=[iz_ld]) + "</head><body>" + JS_ISARET + dil_ui()
            + '<main class="sayfa">' + ust(m) + iz + govde + "</main>"
-           + kuyruk(m, js(tam=True), canli=False, kutu=False) + "</body></html>")
+           + kuyruk(m, js(tam=True) + "\n</script>\n<script>\n" + js_ajan().strip("\n"), canli=False, kutu=False) + "</body></html>")
     yer = "robots/hareket/index.html"
     doc, _ = O.sayfa_ayikla(doc, yer)
     O.css_kapisi(doc, yer); O.hareket_kapisi(doc, yer); O.cip_kapisi(doc, yer); O.kunye_kapisi(doc, yer); O.terim_kapisi(doc, yer)
@@ -625,9 +808,25 @@ def sina():
         except HareketSayfaDurdu:
             meta_durdu += 1
     doc = sayfa(v)
+    # 0083: ajan bölümü basılı hâlde dürüst boş (sayı, satır, log YOK; "şu an koşan" gizli) ve ayrı betikte. Kırmızı: bölümün metnine
+    # araç adı ya da eski tabir sızarsa sayfa kapısı basımı DURDURUR.
+    assert '<p class="ha-kosan" data-ha-kosan hidden>' in doc and '<ol class="hk-liste" data-ha-liste></ol>' in doc, "ajan bölümü basılı boş değil"
+    assert doc.count('id="ajanlar"') == 1 and "RC_AJAN" in doc and "RC_HAREKET" in doc
+    global ajan_bolumu
+    asil = ajan_bolumu
+    ajan_durdu = 0
+    for sizinti in ("Sayılar görev panelinden (Claude Code) okunur.", "Her ders kartı da bir koşudur."):
+        ajan_bolumu = lambda m, k, s_=sizinti: asil(m, k).replace("</section>", '<p class="duz">%s</p></section>' % s_)
+        try:
+            sayfa(v); raise AssertionError("ajan bölümü kapısı kaçırdı: %s" % sizinti)
+        except (HareketSayfaDurdu, SystemExit):
+            ajan_durdu += 1
+        finally:
+            ajan_bolumu = asil
     print("kur_hareket sınama: kırmızı %d/%d durdu · meta kırmızı %d/%d durdu · yeşil %d bayt · açıklama %d karakter · "
-          "H1 konuşma kırmızı %d/%d durdu, yeşil özet basıldı (lang tr) ve ayrı sayıldı" % (
-              durdu, len(tuzak), meta_durdu, len(meta_tuzak), len(doc), len(HAREKET_DESC), h1_durdu, len(h1_tuzak)))
+          "H1 konuşma kırmızı %d/%d durdu, yeşil özet basıldı (lang tr) ve ayrı sayıldı · ajan bölümü basılı boş (liste 0, şu an koşan "
+          "gizli), ayrı betik · ajan kırmızı %d/2 durdu" % (
+              durdu, len(tuzak), meta_durdu, len(meta_tuzak), len(doc), len(HAREKET_DESC), h1_durdu, len(h1_tuzak), ajan_durdu))
 
 
 if __name__ == "__main__":
