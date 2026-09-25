@@ -21,6 +21,10 @@ ONARIM (24 Eyl 20:5x, PR #60): D1 başlık "Recla 7/24 çalışıyor · son 24 s
 ÖZ-DENETİM 1. TUR (25 Eyl 01:0x, PR #60): E1 başlığın altına ölçülmüş ayrım satırı (ayrim_html: hareket öbek öbek gelir,
   sistem açıklığı ayrı ölçülür, ölçüm kurulana dek yüzde yok). E2 /robots/hareket meta açıklaması ≤160, güven cümlesi başta
   (DESC_UST · TITLE_UST kapısı; --sina kırmızı örneği).
+H1 (25 Eyl, fiş HAREKET-KAYNAKLARI.md:137): /robots/hareket konuşma satırını da gösterir (okuma yolu robot_hareket_konusmali_oku,
+  0082): "Reader Claude · şef · konuşmada karar: <özet>". Özet toplayıcının gizlilik süzgecinden geçmiş tek cümledir; Türkçedir,
+  İngilizce görünümde de Türkçe kalır (lang="tr"), uydurma çeviri yok. Konuşma kaydı "hareket" sayısına girmez, ayrı sayılır.
+  /robots bölümü (robot_hareket_oku) konuşma satırı göstermez; basılı durumda da ayıklanır.
 
 Kaynak izi (ham Masters, grep -F): XJUqWH34 "And you've got process proof, which is your delivery framework," ·
 SJ9l98kf "That is not a pitch. That is a paper trail." · a0GjG6td "Log everything - every action auditable" ·
@@ -44,7 +48,7 @@ ROBOT_AD = {
     "satis": ("satış robotu", "sales robot"), "kurulum": ("kurulum robotu", "setup robot"),
     "musteri-bulma": ("müşteri bulma robotu", "customer-finding robot"), "birlestirme": ("birleştirme robotu", "merge robot"),
     "yayin": ("yayın bekçisi", "release watcher"), "akis": ("otomasyon akışı", "automation flow"),
-    "insan": ("insan onayı", "human approval"),
+    "insan": ("insan onayı", "human approval"), "sef": ("Reader Claude · şef", "Reader Claude · chief"),
 }
 SONUC_AD = {   # anahtar → (TR, EN, sınıf)
     "gecti": ("geçti", "passed", "s-iyi"), "basarili": ("başarılı", "succeeded", "s-iyi"),
@@ -55,7 +59,8 @@ SONUC_AD = {   # anahtar → (TR, EN, sınıf)
 TUR_AD = {"denetim": ("denetim", "audit"), "ozdenetim": ("öz-denetim", "self-audit"), "kosu": ("robot görevi", "robot task"),
           "birlesme": ("birleşme", "merge"), "yayin": ("yayın kontrolü", "release check"),
           "akis_calismasi": ("akış çalışması", "flow run"), "kayit": ("iş kaydı", "work record"),
-          "sinama": ("sınama ya da eski sürüm çalışması", "test or old-version run")}
+          "sinama": ("sınama ya da eski sürüm çalışması", "test or old-version run"),
+          "konusma": ("konuşma kaydı", "conversation record")}
 GECMEYEN = ("kaldi", "sapti", "hata", "eksik", "yarim")
 assert set(ROBOT_AD) == set(H.ROBOT) and set(SONUC_AD) == set(H.SONUC) and set(TUR_AD) == set(H.TUR)
 AY = ("", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
@@ -74,11 +79,15 @@ def anlik_oku(yol=None):
     v = json.loads(metin)
     if v.get("surum") != 1 or not isinstance(v.get("son"), list) or not isinstance(v.get("sayac"), dict):
         raise HareketSayfaDurdu("anlık dosyanın biçimi tanınmadı. BASILMADI")
-    alan = set(H.ALANLAR) - {"id"} | {"tr", "en"}
+    # İki biçim: 0078 dönemi (ozet alanı yok) ve 0082 (ozet alanı her satırda; yalnız konuşma satırında dolu). Karışık dosya DURUR.
+    alan1 = set(H.ALANLAR_V1) - {"id"} | {"tr", "en"}
+    alan2 = alan1 | {"ozet"}
+    bicim = {frozenset(r) for r in v["son"]}
+    if bicim and not (bicim == {frozenset(alan1)} or bicim == {frozenset(alan2)}):
+        raise HareketSayfaDurdu("anlık satırda beyaz liste dışı alan. BASILMADI")
     for r in v["son"]:
-        if set(r) != alan:
-            raise HareketSayfaDurdu("anlık satırda beyaz liste dışı alan. BASILMADI")
-        sahte = dict({k: r[k] for k in H.ALANLAR if k != "id"}, id="0" * 40)
+        # sahip anlık dosyaya yazılmaz (genel liste); yapı kapısı için Recla verilir: konuşma satırının sahibi zaten Recla.
+        sahte = dict({k: r[k] for k in H.ALANLAR_V1 if k != "id"}, id="0" * 40, sahip="recla", ozet=r.get("ozet"))
         try:
             H.yapi_kapisi([sahte])
         except H.HareketDurdu as e:
@@ -154,6 +163,12 @@ def is_metni(r):
     return tr, en
 
 
+def ozet_html(r):
+    """H1: konuşma satırının özeti. Türkçe tek cümle; İngilizce görünümde de aynen kalır (lang="tr"), sözlüğe girmez."""
+    o = r.get("ozet")
+    return (': <span lang="tr">%s</span>' % html.escape(o, quote=False)) if o else ""
+
+
 def satir_html(m, r, gun=True):
     rtr, ren = ROBOT_AD[r["robot"]]
     str_, sen, sinif = SONUC_AD[r["sonuc"]]
@@ -162,9 +177,9 @@ def satir_html(m, r, gun=True):
     g = ('<span class="hk-gun">' + _s(m, *_gun_kisa(r["zaman"])) + "</span>") if gun else ""
     kanit = (' <a class="hk-kanit" href="%s">%s</a>' % (r["kanit_yolu"], _s(m, *kanit_adi(r["kanit_yolu"])))) if r["kanit_yolu"] else ""
     li = "hk-s hk-sinama" if r["tur"] == H.SINAMA_TUR else "hk-s"
-    return ('<li class="%s"><time datetime="%s">%s%s</time><span class="hk-is"><span class="hk-r">%s</span> %s%s</span>'
-            '<span class="hk-sonuc %s">%s</span></li>' % (li, r["zaman"], g, zaman, _s(m, rtr, ren), _s(m, itr, ien), kanit,
-                                                         sinif, _s(m, str_, sen)))
+    return ('<li class="%s"><time datetime="%s">%s%s</time><span class="hk-is"><span class="hk-r">%s</span> %s%s%s</span>'
+            '<span class="hk-sonuc %s">%s</span></li>' % (li, r["zaman"], g, zaman, _s(m, rtr, ren), _s(m, itr, ien), ozet_html(r),
+                                                         kanit, sinif, _s(m, str_, sen)))
 
 
 def durum_html(m, v, k):
@@ -203,6 +218,21 @@ def baslik_html(m, v, k):
             + ayrim_html(m))
 
 
+def konusma_html(m, v):
+    """H1: konuşma kaydının ayrı sayacı (/robots/hareket). Anlık dosya konuşma kaynağından önce yazıldıysa 0 değil "bu basımda yok"
+    yazılır (XJUqWH34:15); canlı cevap konuşma sayacını taşıyınca betik satırı sayıyla yeniden yazar."""
+    sy = v["sayac"]
+    if isinstance(sy.get("konusma24"), int) and isinstance(sy.get("konusma7"), int):
+        tr = "Konuşma kaydı bu sayılara girmez, ayrı sayılır: son 24 saatte %d, 7 günde %d." % (sy["konusma24"], sy["konusma7"])
+        en = "Conversation records are not in these numbers; they are counted separately: last 24 hours %d, last 7 days %d." % (
+            sy["konusma24"], sy["konusma7"])
+    else:
+        tr = "Konuşma kaydı bu basımda yok: basılı son durum konuşma kaynağından önce yazıldı; canlı akış bağlanınca burada ayrı sayılır."
+        en = ("Conversation records are not in this snapshot: it was written before the conversation source was added; once the "
+              "live feed is connected, they are counted here separately.")
+    return '<p class="hk-alt" data-hk-konusma><span data-hk-konusma-metin>' + m.s(tr, en) + "</span></p>"
+
+
 def ayrim_html(m):
     """E1 (öz-denetim 1. tur, 24 Eyl 22:0x): "7/24" şirketin sözü; robot hareketi saat saat ölçülünce öbek çıkıyor
     (7 günlük pencerede 71/161 saat, 18-22 Eyl'de dört ~20-23,5 saatlik sessizlik). Sistemlerin (site · otomasyon
@@ -230,8 +260,9 @@ def sayac_html(m, v, k, robots=True):
 
 
 def bolum(m, v, k):
-    """/robots bölümü. m: sayfanın Metin'i · v: anlik_oku() · k: sayfanın çip işlevi."""
-    son = v["son"][:30]
+    """/robots bölümü. m: sayfanın Metin'i · v: anlik_oku() · k: sayfanın çip işlevi. Konuşma satırı bu bölümde yok (canlı okuyucu
+    robot_hareket_oku da vermez): basılı ve canlı hâl aynı listeyi söyler."""
+    son = [r for r in v["son"] if r.get("kaynak") != "konusma"][:30]
     ust, alt = son[:OZET_GORUNUR], son[OZET_GORUNUR:]
     devam = ('<details class="tik hk-devam"><summary>' + m.s("Son 30 hareketin kalanı", "The rest of the last 30 actions")
              + '<span class="rozet" data-hk-devam-sayi>%d</span></summary><div class="ic"><ol class="hk-liste" data-hk-devam>' % len(alt)
@@ -297,10 +328,10 @@ JS = r"""
   var K=document.querySelector("[data-hk]"); if(!K) return;
   var TAM=K.getAttribute("data-hk-kip")==="tam", URL=K.getAttribute("data-hk-kaynak");
   var ROBOT=__ROBOT__, SONUC=__SONUC__, KANIT=__KANIT__, GECMEYEN=__GECMEYEN__, DURDU=__DURDU__, GORUNUR=__GORUNUR__;
-  var KANIT_AD=__KANIT_AD__, SINAMA=__SINAMA__;
+  var KANIT_AD=__KANIT_AD__, SINAMA=__SINAMA__, KONUSMA=__KONUSMA__;
   var AY={tr:__AY__,en:__AY_EN__};
-  var M={tr:{canli:"Canlı · son güncelleme ",durdu:"Akış durdu · son güncelleme ",durdu2:". Liste o anki hâliyle duruyor; toplayıcı yeniden yazınca kendiliğinden güncellenir.",sayfa:"sayfa",degisiklik:" · değişiklik ",hareket:" hareket",takilan:" geçmedi ya da hata verdi",sinama:" sınama ya da eski sürüm"},
-         en:{canli:"Live · last update ",durdu:"Feed stopped · last update ",durdu2:". The list stays as it was; it refreshes on its own when the collector writes again.",sayfa:"page",degisiklik:" · change ",hareket:" actions",takilan:" did not pass or failed",sinama:" test or old-version runs"}};
+  var M={tr:{canli:"Canlı · son güncelleme ",durdu:"Akış durdu · son güncelleme ",durdu2:". Liste o anki hâliyle duruyor; toplayıcı yeniden yazınca kendiliğinden güncellenir.",sayfa:"sayfa",degisiklik:" · değişiklik ",hareket:" hareket",takilan:" geçmedi ya da hata verdi",sinama:" sınama ya da eski sürüm",konusma:" konuşma kaydı",konusma1:"Konuşma kaydı bu sayılara girmez, ayrı sayılır: son 24 saatte ",konusma2:", 7 günde "},
+         en:{canli:"Live · last update ",durdu:"Feed stopped · last update ",durdu2:". The list stays as it was; it refreshes on its own when the collector writes again.",sayfa:"page",degisiklik:" · change ",hareket:" actions",takilan:" did not pass or failed",sinama:" test or old-version runs",konusma:" conversation records",konusma1:"Conversation records are not in these numbers; they are counted separately: last 24 hours ",konusma2:", last 7 days "}};
   var VERI=null, T0=0;
   function dil(){ return document.documentElement.lang==="en"?"en":"tr"; }
   function once(dk,l){
@@ -314,7 +345,8 @@ JS = r"""
     if(isNaN(Date.parse(v.son_yazim))||isNaN(Date.parse(v.simdi))) return false;
     for(var i=0;i<v.son.length;i++){ var r=v.son[i];
       if(!r||!ROBOT[r.robot]||!SONUC[r.sonuc]||typeof r.tr!=="string"||typeof r.en!=="string"||isNaN(Date.parse(r.zaman))) return false;
-      if(r.kanit_yolu!=null&&KANIT.indexOf(r.kanit_yolu)<0) return false; }
+      if(r.kanit_yolu!=null&&KANIT.indexOf(r.kanit_yolu)<0) return false;
+      if(r.ozet!=null&&(typeof r.ozet!=="string"||r.kaynak!==KONUSMA)) return false; }
     return true;
   }
   function durum(v,gecen){
@@ -337,6 +369,7 @@ JS = r"""
     t.appendChild(document.createTextNode(a.s)); li.appendChild(t);
     var is=el("span","hk-is"); is.appendChild(el("span","hk-r",ROBOT[r.robot][l==="en"?1:0]));
     is.appendChild(document.createTextNode(" "+(l==="en"?r.en:r.tr)+(r.pr?M[l].degisiklik+r.pr:"")));
+    if(r.ozet){ is.appendChild(document.createTextNode(": ")); var oz=el("span",null,r.ozet); oz.setAttribute("lang","tr"); is.appendChild(oz); }
     if(r.kanit_yolu){ var ka=KANIT_AD[r.kanit_yolu], k=el("a","hk-kanit",ka?ka[l==="en"?1:0]:M[l].sayfa); k.href=r.kanit_yolu; is.appendChild(document.createTextNode(" ")); is.appendChild(k); }
     li.appendChild(is);
     var s=SONUC[r.sonuc]; li.appendChild(el("span","hk-sonuc "+s[2],s[l==="en"?1:0]));
@@ -355,13 +388,15 @@ JS = r"""
     var sy=v.sayac, gec=0; GECMEYEN.forEach(function(x){ gec+=(sy.sonuc&&sy.sonuc[x])||0; });
     var deger={s24:sy.s24,g7:sy.g7,gecmeyen7:gec,birlesme7:(sy.tur&&sy.tur.birlesme)||0,sinama24:sy.sinama24,sinama7:sy.sinama7};
     [].forEach.call(K.querySelectorAll("[data-hk-sayac]"),function(b){ var x=deger[b.getAttribute("data-hk-sayac")]; if(typeof x==="number") b.textContent=String(x); });
+    var kz=K.querySelector("[data-hk-konusma-metin]");
+    if(kz&&typeof sy.konusma24==="number"&&typeof sy.konusma7==="number"){ kz.removeAttribute("data-i18n"); kz.textContent=M[l].konusma1+sy.konusma24+M[l].konusma2+sy.konusma7+"."; }
     if(TAM){
       var gunler=K.querySelector("[data-hk-gunler]"); if(!gunler) return;
       while(gunler.firstChild) gunler.removeChild(gunler.firstChild);
       var grup={}, sira=[];
       v.son.forEach(function(r){ var a=an(r.zaman), key=a.y+"-"+a.a+"-"+a.g; if(!grup[key]){ grup[key]={a:a,s:[]}; sira.push(key); } grup[key].s.push(r); });
-      sira.forEach(function(key){ var g=grup[key], tk=0, sn=0; g.s.forEach(function(r){ if(r.tur===SINAMA) sn++; else if(GECMEYEN.indexOf(r.sonuc)>=0) tk++; });
-        var sec=el("section","bolum"), h=el("h2","gozetim",gunUzun(g.a,l)+" · "+(g.s.length-sn)+M[l].hareket+(tk?" · "+tk+M[l].takilan:"")+(sn?" · "+sn+M[l].sinama:""));
+      sira.forEach(function(key){ var g=grup[key], tk=0, sn=0, kn=0; g.s.forEach(function(r){ if(r.tur===SINAMA) sn++; else if(r.tur===KONUSMA) kn++; else if(GECMEYEN.indexOf(r.sonuc)>=0) tk++; });
+        var sec=el("section","bolum"), h=el("h2","gozetim",gunUzun(g.a,l)+" · "+(g.s.length-sn-kn)+M[l].hareket+(tk?" · "+tk+M[l].takilan:"")+(kn?" · "+kn+M[l].konusma:"")+(sn?" · "+sn+M[l].sinama:""));
         var ol=el("ol","hk-liste"); sec.appendChild(h); sec.appendChild(ol); doldur(ol,g.s,l,false); gunler.appendChild(sec); });
     } else {
       doldur(K.querySelector("[data-hk-liste]"),v.son.slice(0,GORUNUR),l,true);
@@ -389,7 +424,7 @@ def js(tam=False):
               .replace("__KANIT__", json.dumps(list(H.KANIT)))
               .replace("__GECMEYEN__", json.dumps(list(GECMEYEN)))
               .replace("__KANIT_AD__", json.dumps({y: kanit_adi(y) for y in H.KANIT}, ensure_ascii=False))
-              .replace("__SINAMA__", json.dumps(H.SINAMA_TUR))
+              .replace("__SINAMA__", json.dumps(H.SINAMA_TUR)).replace("__KONUSMA__", json.dumps(H.KONUSMA_TUR))
               .replace("__DURDU__", str(DURDU_DK)).replace("__GORUNUR__", str(OZET_GORUNUR))
               .replace("__AY__", json.dumps(list(AY), ensure_ascii=False)).replace("__AY_EN__", json.dumps(list(AY_EN))))
 
@@ -434,11 +469,14 @@ def sayfa(v):
     gun_html = ""
     for (gtr, gen), satirlar in gruplar:
         sn = sum(1 for r in satirlar if r["tur"] == H.SINAMA_TUR)
-        tk = sum(1 for r in satirlar if r["tur"] != H.SINAMA_TUR and r["sonuc"] in GECMEYEN)
-        bas = _s(m, "%s · %d hareket%s%s" % (gtr, len(satirlar) - sn, (" · %d geçmedi ya da hata verdi" % tk) if tk else "",
-                                             (" · %d sınama ya da eski sürüm" % sn) if sn else ""),
-                 "%s · %d actions%s%s" % (gen, len(satirlar) - sn, (" · %d did not pass or failed" % tk) if tk else "",
-                                          (" · %d test or old-version runs" % sn) if sn else ""))
+        kn = sum(1 for r in satirlar if r["tur"] == H.KONUSMA_TUR)
+        tk = sum(1 for r in satirlar if r["tur"] not in (H.SINAMA_TUR, H.KONUSMA_TUR) and r["sonuc"] in GECMEYEN)
+        bas = _s(m, "%s · %d hareket%s%s%s" % (gtr, len(satirlar) - sn - kn, (" · %d geçmedi ya da hata verdi" % tk) if tk else "",
+                                               (" · %d konuşma kaydı" % kn) if kn else "",
+                                               (" · %d sınama ya da eski sürüm" % sn) if sn else ""),
+                 "%s · %d actions%s%s%s" % (gen, len(satirlar) - sn - kn, (" · %d did not pass or failed" % tk) if tk else "",
+                                            (" · %d conversation records" % kn) if kn else "",
+                                            (" · %d test or old-version runs" % sn) if sn else ""))
         gun_html += ('<section class="bolum"><h2 class="gozetim">' + bas + '</h2><ol class="hk-liste">'
                      + "".join(satir_html(m, r, gun=False) for r in satirlar) + "</ol></section>")
     turler = sorted(sy["tur"].items(), key=lambda x: -x[1])
@@ -460,7 +498,7 @@ def sayfa(v):
              + '<p class="duz">' + S(
                  "Recla'yı kuran robotların ve Recla'da çalışan otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre. Ne yapıldığı ve neyin takıldığı aynı listede: geçmeyen denetim, yarım kalan görev ve hata veren akış ayıklanmadan yazılır.",
                  "Everything done by the robots building Recla and the automation flows running on it, newest first, by day. What was done and what got stuck sit in the same list: failed audits, unfinished tasks and flows that errored are written down without filtering.")
-             + " " + k("a0GjG6td", "IcFneFCE") + "</p>" + baslik_html(m, v, k)
+             + " " + k("a0GjG6td", "IcFneFCE") + "</p>" + baslik_html(m, v, k) + konusma_html(m, v)
              + durum_html(m, v, k) + sayac_html(m, v, k, robots=False) + dokum
              + '<div class="hk-gunler" data-hk-gunler>' + gun_html + "</div>"
              + '<section class="bolum log-not"><h2 class="gozetim">' + S("Bu liste neyi kanıtlar, neyi kanıtlamaz", "What this list proves and what it does not") + "</h2>"
@@ -468,6 +506,10 @@ def sayfa(v):
                  "Robotların Recla'nın kendi işinde çalıştığını kanıtlar: her satır bir kayıt dosyasından, bir birleşmeden ya da bir akış çalışmasından gelir. Müşteri sonucu değildir; ölçülmüş müşteri sonucu hâlâ sıfır. Adında sınama geçen akışın çalışması ve sonradan değiştirilen akış sürümünde yapılan çalışma soluk yazılır ve sayılmaz: o çalışmanın gerçek bir iş mi sınama mı olduğu akışın adından anlaşılmıyor, bu yüzden gerçek iş diye sayılmıyor.",
                  "It proves the robots are working on Recla's own work: every row comes from a record file, a merge or a flow run. It is not a client result; measured client results are still zero. Runs of a flow whose name marks it as a test, and runs on a flow version that was replaced later, are faded and not counted: the flow's name does not tell whether such a run was real work or a test, so it is not counted as real work.")
              + " " + k("XJUqWH34", "SJ9l98kf") + "</p>"
+             + '<p class="duz">' + S(
+                 "Konuşma satırı, Reader Claude şefin konuşmasından yazılmış tek cümlelik bir kayıttır; yalnız kanıt eşi olan satır yayına çıkar. Kişi adı, e-posta, adres, telefon, fiyat ya da araç adı geçen satır, kaynağın adını taşıyan satır ve sayfanın tabir kuralına uymayan satır yayına çıkmaz; süzgeçte kalan satır sayılır. Konuşma satırı hareket sayısına girmez, ayrı sayılır.",
+                 "A conversation row is a one-sentence record written from the Reader Claude chief's conversation; only rows with a matching evidence record are published. Rows naming a person, an email, an address, a phone number, a price or a tool, rows naming the source, and rows that break the page's wording rule are not published; the rows held back by the filter are counted. Conversation rows are not in the action counts; they are counted separately.")
+             + " " + k("a0GjG6td", "XJUqWH34") + "</p>"
              + '<p class="duz">' + S(
                  "Liste son 30 günün son 500 hareketini gösterir%s. Saati kayıtta olmayan iş kaydı listeye alınmaz; saat tahmin edilmez. Dal adı, dosya yolu, görev metni, müşteri adı ve kullanılan aracın adı basılmaz." % ((", ilk satır " + ilk) if ilk else ""),
                  "The list shows the last 500 actions of the last 30 days%s. A work record without a time in it is left out; the time is not guessed. Branch names, file paths, task text, client names and the name of the tool used are not printed." % ((", first row " + _gun(sy["ilk"])[1]) if ilk else ""))
@@ -542,6 +584,35 @@ def sina():
                 sayfa(anlik_oku(p)); raise AssertionError("kapı kaçırdı: %s" % alan)
             except HareketSayfaDurdu:
                 durdu += 1
+    # H1: 0082 biçimi (her satırda ozet). Kırmızı: konuşma dışı satırda ozet · konuşma satırında süzgeçten geçmeyen özet.
+    # Yeşil: temiz özetli konuşma satırı basılır, özet lang="tr" ile görünür, hareket sayısına girmez.
+    def v2(ozet_konusma, ozet_diger=None):
+        vv = copy.deepcopy(v)
+        for r in vv["son"]:
+            r["ozet"] = None
+        k0 = vv["son"][0]
+        tr, en = H.ETIKET["konusma_karar"]
+        k0.update(robot="sef", tur="konusma", kaynak="konusma", etiket="konusma_karar", sonuc="kaydedildi", pr=None, sure_sn=None,
+                  kanit_yolu=None, tr=tr, en=en, ozet=ozet_konusma)
+        vv["son"][1]["ozet"] = ozet_diger
+        vv["sayac"].update(konusma24=1, konusma7=1, konusma_toplam=1)
+        return vv
+    h1_tuzak = [v2("Sitenin ana sayfası yeniden ölçüldü ve üç hata düzeltildi.", "Kırlangıç Nakliyat için teklif yazıldı."),
+                v2("Rapor ali.veli@kirlangic.com.tr adresine iletildi."), v2("Akış n8n üzerinde yeniden kuruldu.")]
+    h1_durdu = 0
+    for vv in h1_tuzak:
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "a.json"; p.write_text(json.dumps(vv, ensure_ascii=False), encoding="utf-8")
+            try:
+                sayfa(anlik_oku(p)); raise AssertionError("H1 kapı kaçırdı")
+            except HareketSayfaDurdu:
+                h1_durdu += 1
+    temiz = "Sitenin ana sayfası yeniden ölçüldü ve üç hata düzeltildi."
+    with tempfile.TemporaryDirectory() as d:
+        p = pathlib.Path(d) / "a.json"; p.write_text(json.dumps(v2(temiz), ensure_ascii=False), encoding="utf-8")
+        yesil = sayfa(anlik_oku(p))
+    assert ('<span lang="tr">%s</span>' % temiz) in yesil and "Reader Claude · şef" in yesil, "H1 yeşil: özet basılmadı"
+    assert "Konuşma kaydı bu sayılara girmez, ayrı sayılır: son 24 saatte 1, 7 günde 1." in yesil
     # E2: 217 karakterlik eski açıklama · güven cümlesi sonda · 61 karakterlik title → üçü de durmalı
     eski = ("Recla robotlarının ve otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre: saat, robot, işin türü, "
             "sonuç. Geçmeyen ve hata veren de listede. Sabit sözlükten basılır; müşteri adı ve dosya yolu basılmaz.")
@@ -554,8 +625,9 @@ def sina():
         except HareketSayfaDurdu:
             meta_durdu += 1
     doc = sayfa(v)
-    print("kur_hareket sınama: kırmızı %d/%d durdu · meta kırmızı %d/%d durdu · yeşil %d bayt · açıklama %d karakter" % (
-        durdu, len(tuzak), meta_durdu, len(meta_tuzak), len(doc), len(HAREKET_DESC)))
+    print("kur_hareket sınama: kırmızı %d/%d durdu · meta kırmızı %d/%d durdu · yeşil %d bayt · açıklama %d karakter · "
+          "H1 konuşma kırmızı %d/%d durdu, yeşil özet basıldı (lang tr) ve ayrı sayıldı" % (
+              durdu, len(tuzak), meta_durdu, len(meta_tuzak), len(doc), len(HAREKET_DESC), h1_durdu, len(h1_tuzak)))
 
 
 if __name__ == "__main__":
