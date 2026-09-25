@@ -728,3 +728,346 @@ test('resend-geriye-donuk.json: liste ölçümle aynı, sonuç satırları sıra
   const bos = await kodKos(js, { $input: { all: () => [{ json: { statusCode: 404, name: 'not_found' } }] }, $: () => ({ all: () => [{ json: { success: true } }] }) });
   assert.equal(bos.length, 0);
 });
+
+// ── Kopuk webhook akışlarının depo onarımı: lead-search · wa-command-panel · ig-inbound ──
+// Kaynak: $/Bilinc/recla/kararlar-24eyl/RECLA-POSTGRES-KOPUK.md §4 E (24 Eyl 21:5x ölçümü). Canlıdaki eski sürümler
+// webhook'u kimliksiz bırakıp istek alanını SQL'e metin olarak gömüyordu ('{{ $json.from_wa }}', '{{ $json.body.owner_id }}');
+// credential kopuk olduğu için açık kapalıydı, depo sürümü import edilince açılacaktı.
+// Standart teshis-formu testindeki (yukarıda): webhook Header Auth + credential adı · Kapı'da ikinci hat (başlık boşsa 401) ·
+// Postgres $1::tip + queryReplacement · sorguda {{ }} yok. ig-inbound'da Meta özel başlık gönderemez → kimlik
+// X-Hub-Signature-256 imzasıdır; sır Supabase Vault'ta, beklenen imzayı 0079 hesaplar ($env bu n8n'de kapalı).
+// Ders: KAPSAMIYOR (ham ai-automation'da "sql injection" 0 dosya; webhook kimliği öğreten cümle yok) → [TÜRETİLDİ].
+// Denetçiler kusurları LİSTE olarak döner (ilk farkta durmaz): gerçek dosyada [] beklenir, kırmızı örneklerde dolu.
+const KIMLIKLI = {
+  'lead-search.json': { webhook: 'Webhook (POST /lead-search)', kapi: 'Kapı: kimlik başlığı + alanlar', baslik: 'x-recla-lead-search-key',
+    credential: { id: 'recla-lead-search-header-auth', name: 'Recla Lead-Search Webhook Header Auth' } },
+  'wa-command-panel.json': { webhook: "Webhook POST /wa-command (Baileys'ten)", kapi: 'Kapı: kimlik başlığı + gönderen', baslik: 'x-recla-wa-command-key',
+    credential: { id: 'recla-wa-command-header-auth', name: 'Recla WA-Command Webhook Header Auth' } },
+};
+const IG_POST = 'Webhook POST /ig-inbound';
+const IG_GET = 'Webhook GET /ig-inbound (hub.challenge)';
+const IG_K1 = 'Kapı 1: imza başlığı + ham gövde';
+const IG_K2 = 'Kapı 2: imza doğrula';
+const IG_VAULT = 'İmza sırrı: Vault (beklenen imza)';
+const IG_DOG = 'Meta doğrulama: Vault (fail-closed)';
+const IG_PARSE = 'Meta webhook parse';
+
+const dallar = (d, ad) => (d.connections[ad]?.main || []).map((x) => (x || []).map((c) => c.node));
+// kapiIf'in true dalını (çıkış 0) izlemeden ulaşılan düğümler = kapı geçilmeden çalışabilecek her şey
+function kapiOncesi(d, baslangic, kapiIf) {
+  const gor = new Set(); const kuyruk = [baslangic];
+  while (kuyruk.length) {
+    const k = kuyruk.pop(); if (gor.has(k)) continue; gor.add(k);
+    (d.connections[k]?.main || []).forEach((dal, i) => { if (!(k === kapiIf && i === 0)) for (const c of dal || []) kuyruk.push(c.node); });
+  }
+  return gor;
+}
+function pgKusurlari(f, d) {
+  const k = [];
+  for (const n of d.nodes.filter((x) => x.type === 'n8n-nodes-base.postgres')) {
+    if (n.credentials?.postgres?.id !== 'recla-postgres') k.push(`${f} · ${n.name}: Postgres credential '${n.credentials?.postgres?.id}' (depo yer tutucusu recla-postgres)`);
+    if (n.parameters.operation !== 'executeQuery') continue; // upsert: n8n sütunları kendisi bağlar
+    const q = n.parameters.query || '';
+    if (/\{\{/.test(q)) k.push(`${f} · ${n.name}: sorguda {{ }} ifadesi — istek alanı SQL'e metin olarak gömülü`);
+    if (!/\$1::[a-z]/i.test(q)) k.push(`${f} · ${n.name}: bağlı parametre ($1::tip) yok`);
+    const qr = n.parameters.options?.queryReplacement;
+    if (typeof qr !== 'string' || !/^=\{\{\s*\[[\s\S]*\]\s*\}\}$/.test(qr)) k.push(`${f} · ${n.name}: queryReplacement ={{ [ … ] }} dizisi değil`);
+  }
+  return k;
+}
+function kimlikKusurlari(f, d, b = KIMLIKLI[f]) {
+  const k = [];
+  const by = Object.fromEntries(d.nodes.map((n) => [n.name, n]));
+  const wh = by[b.webhook];
+  if (!wh) return [`${f}: '${b.webhook}' yok`];
+  if (wh.parameters.authentication !== 'headerAuth') k.push(`${f}: webhook authentication '${wh.parameters.authentication}' (headerAuth bekleniyor)`);
+  const cr = wh.credentials?.httpHeaderAuth;
+  if (!cr || cr.id !== b.credential.id || cr.name !== b.credential.name) k.push(`${f}: webhook Header Auth credential ${JSON.stringify(cr)} (beklenen ${JSON.stringify(b.credential)})`);
+  const kapi = by[b.kapi];
+  if (!kapi) k.push(`${f}: '${b.kapi}' yok`);
+  else {
+    const js = kapi.parameters.jsCode;
+    if (js.includes('$env')) k.push(`${f}: Kapı $env okuyor (bu n8n'de kapalı)`);
+    if (!js.includes(`headers['${b.baslik}']`)) k.push(`${f}: Kapı '${b.baslik}' başlığına bakmıyor`);
+    if (!js.includes("red('unauthorized', 401)")) k.push(`${f}: ikinci hat yok (başlık boşsa 401)`);
+  }
+  if (JSON.stringify(dallar(d, b.webhook)) !== JSON.stringify([[b.kapi]])) k.push(`${f}: webhook → ${JSON.stringify(dallar(d, b.webhook))} (yalnız Kapı bekleniyor)`);
+  if (JSON.stringify(dallar(d, b.kapi)) !== JSON.stringify([['Geçerli mi?']])) k.push(`${f}: Kapı → ${JSON.stringify(dallar(d, b.kapi))} (Geçerli mi? bekleniyor)`);
+  const g = dallar(d, 'Geçerli mi?');
+  if (g.length !== 2 || JSON.stringify(g[1]) !== JSON.stringify(['Respond: reddedildi']) || g[0].length !== 1 || g[0][0] === 'Respond: reddedildi') k.push(`${f}: Geçerli mi? dalları ${JSON.stringify(g)}`);
+  const once = [...kapiOncesi(d, b.webhook, 'Geçerli mi?')].sort();
+  const izinli = [b.webhook, b.kapi, 'Geçerli mi?', 'Respond: reddedildi'].sort();
+  if (JSON.stringify(once) !== JSON.stringify(izinli)) k.push(`${f}: Kapı geçilmeden ulaşılan düğümler ${JSON.stringify(once)}`);
+  const kalan = JSON.stringify(d.nodes.filter((n) => n.name !== b.kapi));
+  if (kalan.includes(`$('${b.webhook}')`) || kalan.includes(`$(\\"${b.webhook}\\")`)) k.push(`${f}: Kapı'dan sonra webhook gövdesi yeniden okunuyor (doğrulanmamış alan)`);
+  if (by['Respond: reddedildi']?.parameters.responseCode !== '={{ $json.code || 401 }}') k.push(`${f}: Respond: reddedildi Kapı'nın kodunu dönmüyor`);
+  return k.concat(pgKusurlari(f, d));
+}
+function igKusurlari(d) {
+  const f = 'ig-inbound.json';
+  const k = [];
+  const by = Object.fromEntries(d.nodes.map((n) => [n.name, n]));
+  const post = by[IG_POST];
+  if (post.parameters.options?.rawBody !== true) k.push(`${f}: POST webhook Raw Body kapalı (imza HAM gövde ister)`);
+  if ((post.parameters.authentication || 'none') !== 'none') k.push(`${f}: POST webhook '${post.parameters.authentication}' — Meta özel başlık gönderemez, her DM reddedilir`);
+  const ZINCIR = [[IG_POST, [[IG_K1]]], [IG_K1, [['İmza başlığı var mı?']]], ['İmza başlığı var mı?', [[IG_VAULT], ['Respond: reddedildi']]],
+    [IG_VAULT, [[IG_K2]]], [IG_K2, [['İmza geçerli mi?']]], ['İmza geçerli mi?', [[IG_PARSE], ['Respond: reddedildi']]],
+    [IG_GET, [[IG_DOG]]], [IG_DOG, [['Token dogru mu?']]]];
+  for (const [ad, bek] of ZINCIR) if (JSON.stringify(dallar(d, ad)) !== JSON.stringify(bek)) k.push(`${f}: ${ad} → ${JSON.stringify(dallar(d, ad))} (beklenen ${JSON.stringify(bek)})`);
+  const once = [...kapiOncesi(d, IG_POST, 'İmza geçerli mi?')];
+  const pgOnce = once.filter((a) => by[a]?.type === 'n8n-nodes-base.postgres');
+  if (JSON.stringify(pgOnce) !== JSON.stringify([IG_VAULT])) k.push(`${f}: imza geçilmeden koşan Postgres düğümleri ${JSON.stringify(pgOnce)} (yalnız Vault okuması izinli)`);
+  if (once.some((a) => a === 'İmza başlığı var mı?') && kapiOncesi(d, IG_POST, 'İmza başlığı var mı?').has(IG_VAULT)) k.push(`${f}: başlıksız istek Vault düğümüne (DB) varıyor`);
+  const k1 = by[IG_K1]?.parameters.jsCode || ''; const k2 = by[IG_K2]?.parameters.jsCode || '';
+  if (!k1.includes("headers['x-hub-signature-256']")) k.push(`${f}: Kapı 1 X-Hub-Signature-256 başlığına bakmıyor`);
+  if (!k2.includes("red('secret_not_configured', 500)")) k.push(`${f}: Kapı 2 Vault boşken kapalı arıza (500) vermiyor`);
+  if (!k2.includes("red('invalid_signature', 401)")) k.push(`${f}: Kapı 2 yanlış imzayı 401 ile reddetmiyor`);
+  if (!/^select meta_imza_beklenen\(\$1::text\) as beklenen;$/.test(by[IG_VAULT]?.parameters.query || '')) k.push(`${f}: Vault düğümü 0079 meta_imza_beklenen($1::text) çağırmıyor`);
+  if (!/^select \(\$1::text = 'subscribe' and meta_webhook_jetonu_dogru\(\$2::text\)\) as verify_ok;$/.test(by[IG_DOG]?.parameters.query || '')) k.push(`${f}: GET doğrulaması 0079 meta_webhook_jetonu_dogru'ya bakmıyor`);
+  const yorumsuz = (n) => JSON.stringify(n.type === 'n8n-nodes-base.code'
+    ? n.parameters.jsCode.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n') : n.parameters);
+  if (d.nodes.some((n) => yorumsuz(n).includes('$env'))) k.push(`${f}: bir düğüm $env okuyor (bu n8n'de kapalı)`);
+  if (by['Respond: reddedildi']?.parameters.responseCode !== '={{ $json.code || 401 }}') k.push(`${f}: Respond: reddedildi Kapı'nın kodunu dönmüyor`);
+  return k.concat(pgKusurlari(f, d));
+}
+
+test('lead-search · wa-command-panel · ig-inbound: kimlik + bağlı parametre (teşhis-formu standardı) — kusur listesi boş', () => {
+  // üç akışın kusurları tek listede: kırmızıda hangi akışın hangi düğümü, bir kerede
+  assert.deepEqual([...Object.keys(KIMLIKLI).flatMap((f) => kimlikKusurlari(f, oku(f))), ...igKusurlari(oku('ig-inbound.json'))], []);
+  // wa-inbound zaten standartta (Header Auth + $1); credential'ı yer tutucu, canlıda YOK → README
+  const wa = oku('wa-inbound.json').nodes.find((n) => n.type === 'n8n-nodes-base.webhook');
+  assert.equal(wa.parameters.authentication, 'headerAuth');
+  assert.equal(wa.credentials.httpHeaderAuth.id, 'recla-n8n-webhook-auth');
+  assert.ok(fs.readFileSync(path.join(DIR, 'README.md'), 'utf8').includes('`recla-n8n-webhook-auth`'), 'README yer tutucunun canlıda olmadığını yazar');
+  // Her akış kendi credential'ı (paylaşılan sır bir akıştan sızınca ötekini açmasın): teşhis · send-mail · wa-inbound ile çakışmaz
+  const kimlikler = ['teshis-formu.json', 'wa-inbound.json', ...Object.keys(KIMLIKLI)]
+    .map((f) => oku(f).nodes.find((n) => n.type === 'n8n-nodes-base.webhook').credentials.httpHeaderAuth.id);
+  assert.equal(new Set(kimlikler).size, kimlikler.length, JSON.stringify(kimlikler));
+  // sticky: canlı durumu ve credential adını yazar
+  for (const [f, b] of Object.entries(KIMLIKLI)) {
+    const st = oku(f).nodes.find((n) => n.type === 'n8n-nodes-base.stickyNote');
+    assert.ok(st && st.parameters.content.includes(b.credential.name) && st.parameters.content.includes(b.baslik), `${f}: sticky credential + başlık`);
+    assert.ok(st.parameters.content.includes('canlıya ALINMADI'), `${f}: sticky canlı durumu`);
+  }
+});
+
+// Kırmızı örnek: canlıdaki eski hâller ve kapıyı delen değişiklikler denetçiye verilir; HER BİRİ görülmeli.
+// Neden: denetçi yeşil diyorsa ya kusur yoktur ya denetçi kördür — ikincisini bu liste eler.
+test('kimlik + parametre denetçisi kırmızı örnekle: gömülü {{ $json }} · kimliksiz webhook · Kapı atlama · imzasız IG yakalanır', () => {
+  const kopya = (f) => JSON.parse(JSON.stringify(oku(f)));
+  const n = (d, ad) => d.nodes.find((x) => x.name === ad);
+  const ORNEK = {
+    // canlıdaki sürümün birebir SQL'i (RECLA-POSTGRES-KOPUK.md §2: depo = canlı, fark yok)
+    'lead-search: eski gömülü owner_id': ['lead-search.json', (d) => { const x = n(d, 'Owner + meta.api_keys oku'); x.parameters = { operation: 'executeQuery', query: "SELECT id, meta FROM owners WHERE id = '{{ $json.body.owner_id }}'::uuid" }; }, /sorguda \{\{ \}\}.*gömülü/],
+    'lead-search: $1 yerinde ama {{ $json }} de eklendi': ['lead-search.json', (d) => { n(d, 'Owner + meta.api_keys oku').parameters.query += " OR id = '{{ $json.body.owner_id }}'::uuid"; }, /sorguda \{\{ \}\}/],
+    'wa-command: eski gömülü from_wa': ['wa-command-panel.json', (d) => { const x = n(d, 'Owner match (from_wa)'); x.parameters = { operation: 'executeQuery', query: "SELECT id, business_name, meta, plan FROM owners WHERE replace(wa_phone, '+', '') = '{{ $json.from_wa }}' LIMIT 1" }; }, /Owner match.*(gömülü|\$1::tip)/],
+    'wa-command: eski INTERVAL sql-parçası': ['wa-command-panel.json', (d) => { n(d, 'Top 10 lead').parameters.query = "SELECT business_name, score, status, district FROM leads WHERE owner_id = $1::uuid {{ $('Slash komut parse').item.json.args === 'bugün' ? \"AND created_at > NOW() - INTERVAL '1 day'\" : '' }} ORDER BY score DESC LIMIT 10"; }, /Top 10 lead: sorguda \{\{/],
+    'wa-command: queryReplacement silindi': ['wa-command-panel.json', (d) => { delete n(d, 'Pending batch sayısı').parameters.options; }, /Pending batch sayısı: queryReplacement/],
+    'lead-search: webhook kimliksiz (canlıdaki hâl)': ['lead-search.json', (d) => { const w = n(d, 'Webhook (POST /lead-search)'); delete w.parameters.authentication; delete w.credentials; }, /authentication 'undefined'/],
+    'wa-command: başka akışın credential\'ı (teşhis)': ['wa-command-panel.json', (d) => { n(d, "Webhook POST /wa-command (Baileys'ten)").credentials.httpHeaderAuth = { id: 'recla-teshis-header-auth', name: 'Recla Teşhis Webhook Header Auth' }; }, /credential/],
+    'lead-search: webhook Kapı\'yı atlayıp DB\'ye': ['lead-search.json', (d) => { d.connections['Webhook (POST /lead-search)'].main[0].push({ node: 'Owner + meta.api_keys oku', type: 'main', index: 0 }); }, /Kapı geçilmeden ulaşılan/],
+    'wa-command: Geçerli mi? yanlış dalı da devam ediyor': ['wa-command-panel.json', (d) => { d.connections['Geçerli mi?'].main[1] = [{ node: 'Payload parse', type: 'main', index: 0 }]; }, /Geçerli mi\? dalları/],
+    'lead-search: ikinci hat silindi': ['lead-search.json', (d) => { const x = n(d, 'Kapı: kimlik başlığı + alanlar'); x.parameters.jsCode = x.parameters.jsCode.replace("return red('unauthorized', 401);", ''); }, /ikinci hat yok/],
+    'lead-search: Google gövdesi yine webhook\'tan': ['lead-search.json', (d) => { const x = n(d, 'Google Places API (kullanıcı key)'); x.parameters.jsonBody = x.parameters.jsonBody.replaceAll("$('Kapı: kimlik başlığı + alanlar').item.json.body", "$('Webhook (POST /lead-search)').item.json.body"); }, /webhook gövdesi yeniden okunuyor/],
+    'ig: Vault sorgusunda gömülü gövde': ['ig-inbound.json', (d) => { n(d, IG_VAULT).parameters.query = "select meta_imza_beklenen('{{ $json.govde_b64 }}') as beklenen;"; }, /(gömülü|meta_imza_beklenen)/],
+    'ig: Raw Body kapalı': ['ig-inbound.json', (d) => { n(d, IG_POST).parameters.options = {}; }, /Raw Body kapalı/],
+    'ig: imza kapısı atlandı (eski akış)': ['ig-inbound.json', (d) => { d.connections[IG_POST].main = [[{ node: IG_PARSE, type: 'main', index: 0 }]]; }, /imza geçilmeden koşan Postgres/],
+    'ig: başlıksız istek Vault\'a (IF ters)': ['ig-inbound.json', (d) => { d.connections['İmza başlığı var mı?'].main.reverse(); }, /İmza başlığı var mı\? →/],
+    'ig: GET yine $env': ['ig-inbound.json', (d) => { n(d, 'Respond: dogrulama basarisiz').parameters.responseBody = '={{ $env.META_WEBHOOK_VERIFY_TOKEN }}'; }, /\$env/],
+    'ig: Vault boşken kabul': ['ig-inbound.json', (d) => { const x = n(d, IG_K2); x.parameters.jsCode = x.parameters.jsCode.replace("if (!beklenen) return red('secret_not_configured', 500);", ''); }, /kapalı arıza/],
+    'ig: POST\'a Header Auth (Meta gönderemez)': ['ig-inbound.json', (d) => { n(d, IG_POST).parameters.authentication = 'headerAuth'; }, /Meta özel başlık gönderemez/],
+    'ig: eski türsüz $1': ['ig-inbound.json', (d) => { const x = n(d, 'Ret (opt-out) tespiti'); x.parameters.query = x.parameters.query.replaceAll('$1::text', '$1'); }, /Ret \(opt-out\) tespiti: bağlı parametre/],
+  };
+  for (const [ad, [f, boz, desen]] of Object.entries(ORNEK)) {
+    const d = kopya(f); boz(d);
+    const kusur = f === 'ig-inbound.json' ? igKusurlari(d) : kimlikKusurlari(f, d);
+    assert.ok(kusur.some((x) => desen.test(x)), `${ad}: denetçi görmedi\n  ${kusur.join('\n  ')}`);
+  }
+});
+
+const UUID = '6f1c2a4e-9b3d-4c21-8f00-1a2b3c4d5e6f';
+test('lead-search.json: Kapı — başlık, owner_id, segment, ülke, limit (eşleşen + eşleşMEyen) · IF · bağlı parametre · Google gövdesi · cevapta lead yok', async () => {
+  const d = oku('lead-search.json');
+  const by = Object.fromEntries(d.nodes.map((n) => [n.name, n]));
+  const K = KIMLIKLI['lead-search.json'];
+  const kapi = async (headers, body) => (await kodKos(by[K.kapi].parameters.jsCode, { $json: { headers, body } }))[0].json;
+  const H = { [K.baslik]: 'gizli' };
+  // ── eşleşMEyenler: DB'ye inmez, Respond: reddedildi doğru kodla ──
+  const RED = {
+    'başlık yok': [{}, { owner_id: UUID, segment: 'klima' }, 'unauthorized', 401],
+    'başlık boşluk': [{ [K.baslik]: '   ' }, { owner_id: UUID, segment: 'klima' }, 'unauthorized', 401],
+    'başka akışın başlığı': [{ 'x-recla-secret': 'gizli' }, { owner_id: UUID, segment: 'klima' }, 'unauthorized', 401],
+    'owner_id enjeksiyon': [H, { owner_id: "x'::uuid OR '1'='1", segment: 'klima' }, 'owner_id_invalid', 400],
+    'owner_id eksik': [H, { segment: 'klima' }, 'owner_id_invalid', 400],
+    'owner_id dizi': [H, { owner_id: [UUID], segment: 'klima' }, 'owner_id_invalid', 400],
+    'segment boş': [H, { owner_id: UUID, segment: '  ' }, 'segment_missing', 400],
+    'ülke 3 harf': [H, { owner_id: UUID, segment: 'klima', country: 'TUR' }, 'country_invalid', 400],
+    'ülke JSON kaçışı': [H, { owner_id: UUID, segment: 'klima', country: 'T"' }, 'country_invalid', 400],
+  };
+  for (const [ad, [h, b, reason, code]] of Object.entries(RED)) {
+    const r = await kapi(h, b);
+    assert.deepEqual({ ok: r.ok, reason: r.reason, code: r.code }, { ok: false, reason, code }, ad);
+    assert.equal(ifHedef(d, 'Geçerli mi?', { $json: r }), 'Respond: reddedildi', ad);
+    assert.equal(ifadeCoz(by['Respond: reddedildi'].parameters.responseCode, { $json: r }), code, ad);
+    assert.ok(!JSON.stringify(r).includes('gizli'), `${ad}: anahtar değeri çıktıda`);
+  }
+  // ── eşleşenler ──
+  const ok = await kapi(H, { owner_id: UUID.toUpperCase(), segment: '  Klima   servisi ', city: 'Pendik', country: 'tr', limit: '50', fazla: 'x' });
+  assert.equal(ok.ok, true); assert.equal(ifHedef(d, 'Geçerli mi?', { $json: ok }), 'Owner + meta.api_keys oku');
+  assert.deepEqual({ ...ok.body }, { owner_id: UUID.toUpperCase(), segment: 'Klima servisi', city: 'Pendik', country: 'TR', limit: 20 }, 'API >20\'yi 20\'ye indirir; fazla alan düşer');
+  for (const [lim, bek] of [[undefined, 20], ['5', 5], [7, 7], ['0', 20], ['-3', 20], ['abc', 20], [20, 20], [21, 20]]) {
+    assert.equal((await kapi(H, { owner_id: UUID, segment: 's', limit: lim })).body.limit, bek, `limit ${lim}`);
+  }
+  assert.equal((await kapi(H, { owner_id: UUID, segment: 's' })).body.country, 'TR', 'ülke boşsa TR (eski varsayılan)');
+  // Owner düğümü: değer PARAMETRE olarak gider; sorgu metni istekle değişmez
+  const kotu = "00000000-0000-0000-0000-000000000000'::uuid OR true --";
+  const pg = pgArgumanlar(d, 'Owner + meta.api_keys oku', null, { $json: { body: { owner_id: kotu } } });
+  assert.deepEqual([...pg.dizi], [kotu]);
+  assert.equal(by['Owner + meta.api_keys oku'].parameters.query, 'SELECT id, meta FROM owners WHERE id = $1::uuid');
+  // Google Places gövdesi: JSON.stringify — tırnaklı segment gövdeye alan ekleyemez (eski şablon ekliyordu)
+  const govde = (b) => JSON.parse(ifadeCoz(by['Google Places API (kullanıcı key)'].parameters.jsonBody,
+    { $: (ad) => { assert.equal(ad, K.kapi); return { item: { json: { body: b } } }; } }, 'Google Places'));
+  assert.deepEqual(govde(ok.body), { textQuery: 'Klima servisi Pendik', languageCode: 'tr', regionCode: 'TR', pageSize: 20 });
+  assert.deepEqual(govde({ segment: 'klima', city: '', country: 'TR', limit: 5 }).textQuery, 'klima');
+  const sinsi = (await kapi(H, { owner_id: UUID, segment: 'klima", "pageSize": 999, "regionCode": "US', limit: 3 })).body;
+  const g = govde(sinsi);
+  assert.deepEqual(Object.keys(g).sort(), ['languageCode', 'pageSize', 'regionCode', 'textQuery']);
+  assert.equal(g.pageSize, 3); assert.equal(g.regionCode, 'TR'); assert.equal(g.textQuery, 'klima", "pageSize": 999, "regionCode": "US');
+  // Normalize doğrulanmış gövdeden okur
+  const satir = (await kodKos(by['Normalize → leads row formatı'].parameters.jsCode, {
+    $: (ad) => ({ item: { json: ad === K.kapi ? ok : { id: UUID, meta: {} } } }),
+    $input: { first: () => ({ json: { places: [{ id: 'p1', displayName: { text: 'A' } }] } }) } }))[0].json;
+  assert.equal(satir.segment, 'Klima servisi'); assert.equal(satir.owner_id, UUID);
+  // Cevap: yalnız ok + count. Ölçüm (24 Eyl): bu ucu çağıran 0 → lead satırlarının (Places raw dahil) okuyucusu yok
+  assert.equal(by['Respond OK'].parameters.responseBody, '={ "ok": true, "count": {{ $items().length }} }');
+});
+
+test('wa-command-panel.json: Kapı — başlık + gönderen (eşleşen + eşleşMEyen) · komut metni SQL\'e girmez · üç Postgres bağlı parametre', async () => {
+  const d = oku('wa-command-panel.json');
+  const by = Object.fromEntries(d.nodes.map((n) => [n.name, n]));
+  const K = KIMLIKLI['wa-command-panel.json'];
+  const kapi = async (headers, body) => (await kodKos(by[K.kapi].parameters.jsCode, { $json: { headers, body } }))[0].json;
+  const H = { [K.baslik]: 'gizli' };
+  const RED = {
+    'başlık yok': [{}, { from: '905321234567@s.whatsapp.net' }, 'unauthorized', 401],
+    'başlık boş': [{ [K.baslik]: '' }, { from: '905321234567@s.whatsapp.net' }, 'unauthorized', 401],
+    'from enjeksiyon': [H, { from: "905321234567' OR '1'='1" }, 'from_invalid', 400],
+    'from boş': [H, {}, 'from_invalid', 400],
+    'from grup': [H, { from: '120363000000000000@g.us' }, 'from_invalid', 400],
+    'from kısa': [H, { from: '12345' }, 'from_invalid', 400],
+  };
+  for (const [ad, [h, b, reason, code]] of Object.entries(RED)) {
+    const r = await kapi(h, b);
+    assert.deepEqual({ ok: r.ok, reason: r.reason, code: r.code }, { ok: false, reason, code }, ad);
+    assert.equal(ifHedef(d, 'Geçerli mi?', { $json: r }), 'Respond: reddedildi', ad);
+  }
+  for (const from of ['905321234567@s.whatsapp.net', '+905321234567', '905321234567']) {
+    const r = await kapi(H, { from, text: '/leads bugün' });
+    assert.equal(r.ok, true, from); assert.equal(ifHedef(d, 'Geçerli mi?', { $json: r }), 'Payload parse');
+    // Payload parse Kapı çıktısından okur ($json.body)
+    const p = (await kodKos(by['Payload parse'].parameters.jsCode, { $json: r }))[0].json;
+    assert.equal(p.from_wa, '905321234567', from);
+    assert.deepEqual([...pgArgumanlar(d, 'Owner match (from_wa)', null, { $json: p }).dizi], ['905321234567']);
+  }
+  // Slash komut parse → Top 10 lead: komutun argümanı SQL'e metin olarak HİÇ girmez, yalnız gün sayısı (1 · 7 · 0)
+  const komut = async (text) => (await kodKos(by['Slash komut parse'].parameters.jsCode, {
+    $: (ad) => ({ item: { json: ad === 'Payload parse' ? { text, from_wa: '905321234567' } : { id: UUID, business_name: 'B', plan: 'p', meta: {} } } }) }))[0].json;
+  const top = async (text) => { const s = await komut(text); return pgArgumanlar(d, 'Top 10 lead', null, { $: (ad) => { assert.equal(ad, 'Slash komut parse'); return { item: { json: s } }; } }).dizi; };
+  const GUN = { '/leads bugün': 1, '/leads hafta': 7, '/leads': 0, '/leads all': 0, "/leads x'; drop table leads;--": 0,
+    "/leads bugün' OR '1'='1": 0, '/leads Bugün': 0 /* eski davranış: tam eşleşme (büyük harf süzgeçsiz) — kapsam dışı */ };
+  for (const [t, gun] of Object.entries(GUN)) assert.deepEqual([...await top(t)], [UUID, gun], t);
+  const q = by['Top 10 lead'].parameters.query;
+  assert.equal(q, "SELECT business_name, score, status, district FROM leads WHERE owner_id = $1::uuid AND ($2::int = 0 OR created_at > NOW() - $2::int * INTERVAL '1 day') ORDER BY score DESC LIMIT 10");
+  const s = await komut('/onay');
+  assert.deepEqual([...pgArgumanlar(d, 'Pending batch sayısı', null, { $: () => ({ item: { json: s } }) }).dizi], [UUID]);
+  assert.match(by['Pending batch sayısı'].parameters.query, /WHERE owner_id = \$1::uuid AND status = 'awaiting_approval'$/);
+});
+
+// ── ig-inbound.json: Meta imza kapısı. 0079 meta_imza_beklenen()'in JS modeli: Vault'ta sır varsa
+// 'sha256=' + hex(HMAC-SHA256(sır, ham gövde)). SQL'in kendisi supabase/tests/meta_imza_sinama.py'de Python hmac'e
+// karşı koşar. Model, Vault düğümünün KENDİ queryReplacement'ıyla parametre ADINDAN çağrılır (yer değişirse tutmaz).
+function metaVault(sir) {
+  return ({ p_govde_b64 }) => (p_govde_b64 == null ? null
+    : 'sha256=' + crypto.createHmac('sha256', Buffer.from(sir, 'utf8')).update(Buffer.from(p_govde_b64, 'base64')).digest('hex'));
+}
+function metaIstek(sir, ham, { baslik, binary } = {}) {
+  const govde = Buffer.from(ham, 'utf8');
+  const imza = baslik !== undefined ? baslik : 'sha256=' + crypto.createHmac('sha256', Buffer.from(sir, 'utf8')).update(govde).digest('hex');
+  return { json: { headers: imza === null ? {} : { 'x-hub-signature-256': imza }, body: JSON.parse(ham) },
+    binary: binary !== undefined ? binary : { data: { data: govde.toString('base64'), mimeType: 'application/json' } } };
+}
+// Webhook → Kapı 1 → IF → (Vault) → Kapı 2 → IF: akışın KENDİ bağlantıları ve IF koşullarıyla; Vault'a gidildiyse işaretlenir
+async function igKos(item, vault, bu = {}) {
+  const d = oku('ig-inbound.json');
+  const by = Object.fromEntries(d.nodes.map((n) => [n.name, n]));
+  const k1 = (await kodKos(by[IG_K1].parameters.jsCode, { $input: { first: () => item, all: () => [item] } }, bu))[0].json;
+  const h1 = ifHedef(d, dallar(d, IG_K1)[0][0], { $json: k1 });
+  if (h1 !== IG_VAULT) return { hedef: h1, json: k1, vaultCagrildi: false };
+  const argumanlar = pgArgumanlar(d, IG_VAULT, 'meta_imza_beklenen', { $json: k1 }).adlar;
+  const beklenen = typeof vault === 'function' ? vault(argumanlar) : vault;
+  const k2 = (await kodKos(by[IG_K2].parameters.jsCode, { $: (ad) => { assert.equal(ad, IG_K1); return { first: () => ({ json: k1 }) }; },
+    $input: { first: () => ({ json: { beklenen } }) } }))[0].json;
+  return { hedef: ifHedef(d, dallar(d, IG_K2)[0][0], { $json: k2 }), json: k2, vaultCagrildi: true };
+}
+
+test('ig-inbound.json: Meta X-Hub-Signature-256 kapısı — Node crypto oracle, Vault yolu, ham gövde (eşleşen + eşleşMEyen)', async () => {
+  const d = oku('ig-inbound.json');
+  const by = Object.fromEntries(d.nodes.map((n) => [n.name, n]));
+  const sir = crypto.randomBytes(16).toString('hex'); // Meta App Secret: 32 hex karakter, anahtar = metnin UTF-8 baytları
+  // Meta gövdeyi kaçışlı unicode ile gönderir/imzalar (Messenger belgesi: äöå → äöå); ham baytlar imzalanır
+  const ham = '{"object":"instagram","entry":[{"id":"17841400000000001","messaging":[{"sender":{"id":"17841400000000000"},"message":{"text":"Beni listeden \\u00e7\\u0131kar","mid":"m1"}}]}]}';
+  // ── eşleşenler ──
+  const ok = await igKos(metaIstek(sir, ham), metaVault(sir));
+  assert.equal(ok.hedef, IG_PARSE); assert.deepEqual(JSON.parse(JSON.stringify(ok.json.body)), JSON.parse(ham));
+  const buyuk = 'sha256=' + crypto.createHmac('sha256', sir).update(ham).digest('hex').toUpperCase();
+  assert.equal((await igKos(metaIstek(sir, ham, { baslik: buyuk }), metaVault(sir))).hedef, IG_PARSE, 'büyük harf hex');
+  let istenen = null;
+  const dosya = metaIstek(sir, ham, { binary: { data: { id: 'filesystem-v2:1', data: 'filesystem-v2' } } });
+  assert.equal((await igKos(dosya, metaVault(sir), { helpers: { getBinaryDataBuffer: async (i, ad) => { istenen = [i, ad]; return new Uint8Array(Buffer.from(ham)); } } })).hedef, IG_PARSE, 'dosya/S3 kipi');
+  assert.deepEqual(istenen, [0, 'data']);
+  // Kapı 2'den sonra parse gövdeyi olduğu gibi işler (ret metni çözülmüş)
+  const olaylar = JSON.parse(JSON.stringify((await kodKos(by[IG_PARSE].parameters.jsCode, { $json: ok.json })).map((x) => x.json)));
+  assert.deepEqual(olaylar, [{ ig_user_id: '17841400000000001', sender_id: '17841400000000000', text: 'Beni listeden çıkar', ig_message_id: 'm1' }]);
+  // ── eşleşMEyenler: HER BİRİ Respond: reddedildi'de biter, parse'a (DB yazımına) varmaz ──
+  const tekrarJson = 'sha256=' + crypto.createHmac('sha256', sir).update(JSON.stringify(JSON.parse(ham))).digest('hex');
+  const RED = {
+    'başlık yok (DB\'ye inmez)': [metaIstek(sir, ham, { baslik: null }), metaVault(sir), 'missing_signature_header', 401, false],
+    'eski sha1 başlığı': [metaIstek(sir, ham, { baslik: 'sha1=' + crypto.createHmac('sha1', sir).update(ham).digest('hex') }), metaVault(sir), 'malformed_signature_header', 401, false],
+    'öneksiz hex': [metaIstek(sir, ham, { baslik: crypto.createHmac('sha256', sir).update(ham).digest('hex') }), metaVault(sir), 'malformed_signature_header', 401, false],
+    'kısa hex': [metaIstek(sir, ham, { baslik: 'sha256=' + 'a'.repeat(63) }), metaVault(sir), 'malformed_signature_header', 401, false],
+    'başka sır': [metaIstek('baska-sir', ham), metaVault(sir), 'invalid_signature', 401, true],
+    'gövde değişti': [(() => { const r = metaIstek(sir, ham); r.binary.data.data = Buffer.from(ham.replace('m1', 'm2')).toString('base64'); return r; })(), metaVault(sir), 'invalid_signature', 401, true],
+    'parse edilmiş gövde yeniden imzalandı (ham değil)': [metaIstek(sir, ham, { baslik: tekrarJson }), metaVault(sir), 'invalid_signature', 401, true],
+    'Vault\'ta sır yok (kapalı arıza)': [metaIstek(sir, ham), null, 'secret_not_configured', 500, true],
+    'Vault bozuk değer': [metaIstek(sir, ham), 'sha256=zz', 'secret_malformed', 500, true],
+    'Raw Body kapalı': [metaIstek(sir, ham, { binary: null }), metaVault(sir), 'raw_body_missing', 500, false],
+    'dosya kipi yardımcısız': [metaIstek(sir, ham, { binary: { data: { id: 'fs:1', data: 'filesystem-v2' } } }), metaVault(sir), 'raw_body_unreadable', 500, false],
+  };
+  assert.notEqual(tekrarJson.slice(7), buyuk.slice(7).toLowerCase(), 'örnek anlamlı: yeniden stringify imzayı değiştiriyor');
+  for (const [ad, [item, vault, reason, code, vaultBeklenen]] of Object.entries(RED)) {
+    const r = await igKos(item, vault);
+    assert.equal(r.hedef, 'Respond: reddedildi', `${ad}: ${r.hedef}`);
+    assert.deepEqual({ ok: r.json.ok, reason: r.json.reason, code: r.json.code }, { ok: false, reason, code }, ad);
+    assert.equal(r.vaultCagrildi, vaultBeklenen, `${ad}: Vault (DB) çağrısı`);
+    assert.equal(ifadeCoz(by['Respond: reddedildi'].parameters.responseCode, { $json: r.json }), code, ad);
+    assert.equal(r.json.body, undefined, `${ad}: gövde geçmemeli`);
+  }
+});
+
+test('ig-inbound.json: GET doğrulaması Vault\'tan — mod + jeton parametre, challenge yalnız doğrulanınca, $env yok', () => {
+  const d = oku('ig-inbound.json');
+  const by = Object.fromEntries(d.nodes.map((n) => [n.name, n]));
+  const q = { 'hub.mode': 'subscribe', 'hub.verify_token': "t' OR '1'='1", 'hub.challenge': '1158201444' };
+  const a = pgArgumanlar(d, IG_DOG, 'meta_webhook_jetonu_dogru', { $json: { query: q } });
+  assert.deepEqual([...a.dizi], ['subscribe', "t' OR '1'='1"]);
+  assert.deepEqual({ ...a.adlar }, { p_jeton: "t' OR '1'='1" }, 'jeton 0079 fonksiyonunun p_jeton parametresine');
+  assert.deepEqual([...pgArgumanlar(d, IG_DOG, null, { $json: {} }).dizi], ['', ''], 'sorgusuz istek: boş (fonksiyon false döner)');
+  assert.equal(ifadeCoz(by['Respond: hub.challenge'].parameters.responseBody,
+    { $: (ad) => { assert.equal(ad, IG_GET); return { item: { json: { query: q } } }; } }, 'challenge'), '1158201444');
+  // IF "Token dogru mu?" değişmedi: verify_ok (SQL boolean) — true/yanlış dalı
+  assert.deepEqual(dallar(d, 'Token dogru mu?'), [['Respond: hub.challenge'], ['Respond: dogrulama basarisiz']]);
+  assert.equal(by['Respond: dogrulama basarisiz'].parameters.responseCode, 403);
+  assert.ok(!('requires_env' in d.meta)); assert.deepEqual(d.meta.requires_vault, ['meta_app_secret', 'meta_webhook_verify_token']);
+  assert.ok(d.meta.requires_sql.includes('0079'));
+  assert.ok(!d.meta.arastirilmadi.some((x) => /x-hub-signature/i.test(x)), 'imza artık araştırılmamış kalem değil');
+});
