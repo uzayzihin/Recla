@@ -71,10 +71,11 @@ export const PG_ESLEME = {
     ["$json.body.lead_id", "kar:leads.id"],
     ["$json.body.owner_id", "kar:owners.id"],
   ],
-  "enrich-lead.json :: Lead güncelle (kurumsal e-posta)": [
+  "enrich-lead.json :: Lead güncelle (kurumsal e-posta + kaynak)": [
     ["$json.lead_id", "kar:leads.id"],
     ["$json.owner_id", "kar:leads.owner_id"],
     ["$json.email", "col:leads.email · kosul"],
+    ["$json.kaynak_url", "col:leads.source_url"],
   ],
   "ig-inbound.json :: Ret (opt-out) tespiti": [
     ["$json.text", "fn:detect_tr_optout.p_text"],
@@ -305,7 +306,7 @@ export const PG_ESLEME = {
 //   (contact_first_name · contact_last_name · contact_position · enrich_confidence · enriched_at). Canlıda
 //   ölçüldü: beşi de yok (PostgREST 42703; kontrol leads.email 200). Migration YAZILMADI: kişi adı / soyadı /
 //   pozisyonu ürünün KVKK kuralına aykırı (uyum.js kvkkFiltresi · claude-proxy "contact_name YAZILMAZ"); akış
-//   mevcut sütuna (email) indi, test/enrich-lead.test.mjs.
+//   mevcut sütunlara (email · source_url) indi, test/enrich-lead.test.mjs.
 export const PG_BILINEN_KUSUR = {};
 
 // ── IF / Switch düğümleri: koşul (parametrelerin tamamı) + sürüm + dallar (çıkış sırasıyla hedef düğümler) ──
@@ -322,6 +323,9 @@ export const KOSUL_DUGUMLERI = {
   "enrich-lead.json :: Hunter key + website var mı?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"string":[{"value1":"={{ $json.meta?.api_keys?.hunter }}","operation":"isNotEmpty"},{"value1":"={{ $json.website }}","operation":"isNotEmpty"}],"combineOperation":"all"}},
     dallar: [["Domain extract"],["Respond: key veya website yok"]] },
+  "enrich-lead.json :: Hunter'a sorulacak mı?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.sorulacak }}","value2":true}]}},
+    dallar: [["Hunter.io domain-search"],["Respond: Hunter'a sorulmadı"]] },
   "ig-inbound.json :: Token dogru mu?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.verify_ok }}","value2":"true"}]}},
     dallar: [["Respond: hub.challenge"],["Respond: dogrulama basarisiz"]] },
