@@ -66,7 +66,10 @@ const gectiEkle = (a, eskiSha, yeniSha, ek = '') => {
 test('yeşil: supervise --kilit → kilit defteri (1), özet denetimi yeniden üretildi (2), önbelleksiz yükleme (3), ortam (4)', () => {
   const r = spawnSync('python3', [path.join(KUR, 'kur_musteri.py'), 'supervise', '--kilit'], { cwd: KOK, encoding: 'utf8', timeout: 900000, env: ortam() });
   assert.equal(r.status, 0, cikti(r));
-  assert.match(r.stdout, /^KİLİT DEFTERİ YEŞİL \(R1\): test\/kilit\/supervise-kilit-farki\.md · test\/kilit \d+ dosya, taban origin\/main [0-9a-f]{12} · origin\/main'den farklı değer (\d+), hepsi zincirli \(ilk ekleme \1\)/m);
+  // 25 Eyl (0080): origin/main'de VAR OLAN kilit dosyası da değişebilir (kanonik.mjs GOC_IZINLERI · teslim-bekcisi.sha256 başlığı);
+  // o zaman satır "farklı değer 2, hepsi zincirli (ilk ekleme 0)" olur. Güvence "hepsi zincirli"dir (eski → yeni, gerekçe, metin farkı);
+  // PR #55'teki "ilk ekleme = farklı değer" eşitliği defterin ilk eklendiği PR'a özgüydü.
+  assert.match(r.stdout, /^KİLİT DEFTERİ YEŞİL \(R1\): test\/kilit\/supervise-kilit-farki\.md · test\/kilit \d+ dosya, taban origin\/main [0-9a-f]{12} · origin\/main'den farklı değer \d+, hepsi zincirli \(ilk ekleme \d+\)/m);
   assert.match(r.stdout, /^ÖZET DENETİMİ YENİDEN ÜRETİLDİ \(2\): denetçi salt okur koştu \(denetle\.py=[0-9a-f]{12} ortak\.py=[0-9a-f]{12}\) · .* · GEÇTİ · .* · bağlı 1 satırın hepsi birebir$/m);
   assert.match(r.stdout, /^ÖNBELLEKSİZ YÜKLEME YEŞİL \(3\): .* önbellek kökü dışında okunan \.pyc 0$/m);
   assert.match(r.stdout, /^ORTAM YEŞİL \(4\): 6 değişken envanterde \(HOME · RECLA_HEDEF · RECLA_KROM · RECLA_NOTR_AD · RECLA_OLCUM_KOK · TMPDIR\)/m);
