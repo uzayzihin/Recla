@@ -1271,7 +1271,7 @@ def musteri_adlari(kok=KOK):
                 ad |= set(re.findall(r'"([a-zçğıöşü]{4,})"', h[2]))
     return frozenset(k for k in (katla(x).split("'")[0] for x in ad) if len(k) >= 4 and k not in _AD_DIS)
 
-_TARIH_SOZCUK = re.compile(r"(?i)#\d|@?(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![0-9a-z])|\d{4}-\d\d-\d\d|\d{7}|(?<!\d)\d\d:\d\d")
+_TARIH_SOZCUK = re.compile(r"(?i)#\d|@?(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![0-9a-z])|\d{4}-\d\d-\d\d|\d{7}|(?<!\d)\d\d:\d[\dx]")
 def kirp(ad):
     """robot.sh görev satırı: parantez içi ayrıntı, tarih, sha ve PR numarası düşer (aynı işin koşuları aynı ada iner). Öz-denetim 12
     (Robotlar/site/kayit/20260926-180828, C1): ilk sürüm yalnız eşleşen parçayı siliyordu; 66 adda kapanmayan parantez ve yalnız eki
@@ -1288,7 +1288,8 @@ def kirp(ad):
     s = " ".join(w for w in s.split() if not _TARIH_SOZCUK.search(w) and w.lower() != "head")
     s = re.sub(r"\s+([,.;:!?])", r"\1", s)
     s = re.sub(r"([,;:])(?:\s*[,;:·])+", r"\1", s)
-    s = re.sub(r"[,;:]+\.", ".", s)                   # parantez düşünce "bulgu (…):." → "bulgu." (öz-denetim 12, 3. koşu öncesi ölçüm: 2 ad)
+    s = re.sub(r"[,;:]+\.", ".", s)
+    s = re.sub(r"(?<!\S)=\s+\+(?=\s)", "+", s)          # "dal X = <sha> + merge": sha düşünce "= +" kalıyordu (öz-denetim 12 3. koşu C1: 4 ad)                   # parantez düşünce "bulgu (…):." → "bulgu." (öz-denetim 12, 3. koşu öncesi ölçüm: 2 ad)
     s = re.sub(r"(\s*·\s*)+", " · ", s)
     s = re.sub(r"(?:\s*·\s*)?[,;:]\s*·", " ·", s)
     return re.sub(r"\s+", " ", s).strip(" ·,;:-")
@@ -2260,6 +2261,12 @@ def sina():
             kirmizi += 1
         assert suz("ÖZ-DENETİM 3. TUR · dal robots-canli", govde=gv | {"oz-denetim"})[0] == "ÖZ-DENETİM 3. TUR · dal robots-canli"
         assert kirp("ÖZ-DENETİM 12. TUR · magician standardı 12. satır") == "ÖZ-DENETİM 12. TUR · magician standardı 12. satır"
+        # öz-denetim 12 3. koşu C1-C2 (Robotlar/site/kayit/20260926-234859): sha düşünce "= +" artığı; "17:2x" saat biçimi düşmüyordu
+        for ham, bek in (("dal x-7-24 · = a4a5090 + merge · son", "dal x-7-24 · + merge · son"), ("TEK MAİLDE · 17:2x", "TEK MAİLDE")):
+            assert kirp(ham) == bek, (ham, kirp(ham))
+            kirmizi += 1
+        assert kirp("yazılı anlaşma + kurulum = tek mail") == "yazılı anlaşma + kurulum = tek mail"   # yerindeki + ve = kalır
+        yesil += 1
         # asılı noktalama: parantez düşünce iki nokta ile nokta yan yana kalmaz (26 Eyl 23:18 ölçümü 2 ad: "bulgu:." · "uyguladı:.")
         for ham, bek in (("8 engel-değil bulgu (a · b):. Bu tur", "8 engel-değil bulgu. Bu tur"), ("İşçi altısını uyguladı (x):.", "İşçi altısını uyguladı.")):
             assert kirp(ham) == bek, (ham, kirp(ham))
