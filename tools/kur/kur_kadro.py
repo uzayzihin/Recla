@@ -59,8 +59,9 @@ ARAC_AD_EN = {"Trends ve otomatik tamamlama": "Trends and autocomplete", "açık
               "Google Workspace (robot kimliği)": "Google Workspace (robot identity)", "Instagram (mesaj)": "Instagram (messages)"}
 # Üretici satırının "Basar:" hedefi Türkçe olanların EN'i (öz-denetim 5: EN'de "Prints: hukuk ve bilgi sayfaları").
 URETICI_HEDEF_EN = {"hukuk ve bilgi sayfaları": "legal and information pages", "/robots sayıları": "/robots numbers"}
-DURUM_SINIF = {"calisiyor": "kurulu", "kurulu": "insa", "kismen": "insa", "kurulmadi": "yok"}
-SISTEM_SINIF = {"acik": "kurulu", "yuklu": "kurulu", "kurulu": "insa", "onay": "insa", "kapali": "yok", "depoda": "yok",
+# "kurulu" her yerde aynı renk (öz-denetim 11-C3: robot/sistem satırında soluk, hizmet satırında yeşildi); "kısmen" soluk kalır.
+DURUM_SINIF = {"calisiyor": "kurulu", "kurulu": "kurulu", "kismen": "insa", "kurulmadi": "yok"}
+SISTEM_SINIF = {"acik": "kurulu", "yuklu": "kurulu", "kurulu": "kurulu", "onay": "insa", "kapali": "yok", "depoda": "yok",
                 "yuklenmedi": "yok", "zamanlayici_kapali": "yok", "emekli": "yok", "eski": "yok"}
 ARAC_SINIF = {"kullanildi": "kurulu", "denendi": "yok", "kod": "insa"}
 # Yeni metinde yayına çıkmayanlar (HAREKET-KAYNAKLARI süzgeci + kur_ortak.TERIM_TR): katlanmış metinde gövde araması.

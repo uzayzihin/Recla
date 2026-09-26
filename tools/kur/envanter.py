@@ -459,7 +459,7 @@ ROBOT_METIN = {
   "uygulama-asistani": ("Uygulama asistanı", "App assistant",
       "Recla uygulamasının içindeki sohbet asistanı; işletme sahibinin sorusunu cevaplar, taslağı onaya düşürür.",
       "The chat assistant inside the Recla app; it answers the owner's questions and puts drafts up for approval."),
-  "kaynak-izi": ("Kaynak İzi Robotu", "Source Trail Robot",
+  "kaynak-izi": ("Kaynak izi robotu", "Source Trail robot",      # öz-denetim 11-C1: "Site robotu" kalıbı; terim "kaynak izi"
       "Yeni kaynak izlerini bulur ve her birine bilgisayarda doğru klasörü açar. İki asistan robotu var: biri bulunanları belgeye çevirir, öteki belgeyi o klasöre yerleştirir.",
       "Finds new Source Trails and opens the right folder for each on the computer. It has two assistant robots: one turns what is found into documents, the other places each document in its folder."),
   "okuma-bekcisi": ("Okuma hattı bekçisi", "Reading pipeline watcher",
@@ -1494,7 +1494,7 @@ def sina():
         assert kur_kadro.sayfa_sira_kapisi('<section class="hero"><p>9 robot · 9 kaynak kaydı</p></section>' + h)
         yesil += 1
         for hero_ in ('<section class="hero"><p>kaynak kaydı: Strategic Marketing 191</p></section>',
-                      '<section class="hero"><p>Kaynak İzi Robotu</p></section>'):
+                      '<section class="hero"><p>Kaynak izi robotu</p></section>'):
             try:
                 kur_kadro.sayfa_sira_kapisi(hero_ + h)
                 raise AssertionError("sayfa_sira_kapisi geçirdi: %s" % hero_)

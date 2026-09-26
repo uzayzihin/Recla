@@ -433,9 +433,9 @@ _HERO_BAS = m.n                                   # hero anahtarları da kesme i
 P.append('<section class="hero">'
   '<h1 class="giris">' + m.s("Recla’yı Recla’nın robotları kuruyor.", "Recla is being built by Recla’s own robots.") + "</h1>" + k("a0GjG6td", "XJUqWH34") +
   '<p class="alt giris">' + m.s(
-     "%d robot, %d rolde %d asistan robot koşusu ve %d sistem: hepsi %s kadro envanterinde diskten ve kayıttan sayıldı, aşağıda tek tek duruyor. Hizmet bölümlerindeki @@TOPLAM@@ satırın her birinin yanında ya “kurulu” ya “inşa ediliyor” yazar; ikisi arasında bir şey yok. Her hizmet satırının kaynak izi de yanında."
+     "%d robot, %d rolde %d asistan robot koşusu ve %d sistem: hepsi %s kadro envanterinde diskten ve kayıttan sayıldı; dökümleri aşağıda. Hizmet bölümlerindeki @@TOPLAM@@ satırın her birinin yanında ya “kurulu” ya “inşa ediliyor” yazar; ikisi arasında bir şey yok. Her hizmet satırının kaynak izi de yanında."
      % (ENS["robot"], ENS["asistan_rol"], ENS["asistan_kosu"], ENS["sistem"], ENV_TR),
-     "%d robots, %d assistant robot runs in %d roles and %d systems: all counted from disk and records in the crew inventory of %s, each one listed below. Each of the @@TOPLAM@@ rows in the service sections says either “installed” or “being built”; there is nothing in between. Each service row carries its Source Trail too."
+     "%d robots, %d assistant robot runs in %d roles and %d systems: all counted from disk and records in the crew inventory of %s; the breakdowns are below. Each of the @@TOPLAM@@ rows in the service sections says either “installed” or “being built”; there is nothing in between. Each service row carries its Source Trail too."
      % (ENS["robot"], ENS["asistan_kosu"], ENS["asistan_rol"], ENS["sistem"], ENV_EN)) + "</p>" + k("UlyZHxIs", "XJUqWH34") +
   '<div class="sifir giris">'
     '<div><b data-sayac>' + str(ENS["robot"]) + '</b><span>' + m.s("robot", "robots") + "</span></div>"
