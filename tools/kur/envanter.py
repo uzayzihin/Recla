@@ -1201,7 +1201,7 @@ _TANITICI = re.compile(r"(?i)session|token|secret")          # tanıtıcıda (ar
 _YOL = re.compile(r"^[~$.]*/|/[^/\s]*\.[A-Za-z0-9]{1,6}(?::\d+)?$|(?:^|/)(?:Bilinc|Robotlar|Masters|Recla|Reader|tools|kur|kayit|supabase|"
                   r"n8n-workflows|test|robots|scratchpad|worktrees|projects|memory|orkestra|kartlar|skills|motor)/")
 _DOSYA_ADI = re.compile(r"[\w.-]+\.(?:md|py|js|mjs|cjs|sh|json|jsonl|txt|html|css|ts|sql|ya?ml|command|plist|csv|log|toml|vtt)(?![\w])", re.I)
-_SITE_YOLU = re.compile(r"^/[a-z0-9._-]+(?:/[a-z0-9._-]+)*/?$")
+_SITE_YOLU = re.compile(r"^/[a-z0-9._-]+(?:/(?:[a-z0-9._-]+|…))*/?$")   # "…" = yönlendirmenin yol parametresi (K22)
 _DESEN = {}
 # Uzantısız iç dosya adı (öz-denetim 12 2. koşu, Robotlar/site/kayit/20260926-183336 HATA 3: "12-MAGICIAN-STANDARDI §2 satır 12"
 # yayındaydı; _DOSYA_ADI uzantı ister). Gövde listesi diskten: Bilinc ve Robotlar altındaki dosyaların (kayıt klasörü hariç) tireli
@@ -1288,6 +1288,7 @@ def kirp(ad):
     s = " ".join(w for w in s.split() if not _TARIH_SOZCUK.search(w) and w.lower() != "head")
     s = re.sub(r"\s+([,.;:!?])", r"\1", s)
     s = re.sub(r"([,;:])(?:\s*[,;:·])+", r"\1", s)
+    s = re.sub(r"[,;:]+\.", ".", s)                   # parantez düşünce "bulgu (…):." → "bulgu." (öz-denetim 12, 3. koşu öncesi ölçüm: 2 ad)
     s = re.sub(r"(\s*·\s*)+", " · ", s)
     s = re.sub(r"(?:\s*·\s*)?[,;:]\s*·", " ·", s)
     return re.sub(r"\s+", " ", s).strip(" ·,;:-")
@@ -1695,8 +1696,15 @@ def sistem_tam(kok=KOK, liste=None, ev=None, mcp=(), musteri=frozenset(), arac_s
         rw = json.loads((DEPO/"vercel.json").read_text(encoding="utf-8")).get("rewrites", [])
     except (OSError, ValueError):
         raise EnvanterDurdu("vercel.json okunamadı")
+    # Yol parametresi (":token", ":slug") bir yer tutucudur, sır değil: süzgeç "token" sözcüğüyle bütün yolu ████ yapıyordu
+    # (öz-denetim 12 2. koşu HATA 5: 10 satırın 4'ü yalnız ████). Parametre "…" basılır; kalan sabit yol süzgeçten geçmezse eskisi gibi ████.
     for r in rw:
-        ekle("rewrite", r.get("source", ""))             # yalnız kaynak yolu: hedef adres ve anahtar basılmaz
+        src = r.get("source", "")                        # yalnız kaynak yolu: hedef adres ve anahtar basılmaz
+        duz = re.sub(r"(?<=/):[A-Za-z_]\w*", "x", src)
+        if duz != src and suz(duz, musteri, tanitici=True)[0] == duz:
+            sinif["rewrite"].append({"ad": re.sub(r"(?<=/):[A-Za-z_]\w*", "…", src)})
+        else:
+            ekle("rewrite", src)
     for y in sorted((DEPO/".github/workflows").glob("*.yml")):
         t = y.read_text(encoding="utf-8", errors="replace")
         ekle("actions", y.name, "acik" if re.search(r"^\s*schedule\s*:", t, re.M) else "zamanlayici_kapali")
@@ -2252,6 +2260,10 @@ def sina():
             kirmizi += 1
         assert suz("ÖZ-DENETİM 3. TUR · dal robots-canli", govde=gv | {"oz-denetim"})[0] == "ÖZ-DENETİM 3. TUR · dal robots-canli"
         assert kirp("ÖZ-DENETİM 12. TUR · magician standardı 12. satır") == "ÖZ-DENETİM 12. TUR · magician standardı 12. satır"
+        # asılı noktalama: parantez düşünce iki nokta ile nokta yan yana kalmaz (26 Eyl 23:18 ölçümü 2 ad: "bulgu:." · "uyguladı:.")
+        for ham, bek in (("8 engel-değil bulgu (a · b):. Bu tur", "8 engel-değil bulgu. Bu tur"), ("İşçi altısını uyguladı (x):.", "İşçi altısını uyguladı.")):
+            assert kirp(ham) == bek, (ham, kirp(ham))
+            kirmizi += 1
         assert suz("12-MAGICIAN-STANDARDI.md oku", govde=gv)[0].endswith(" oku") and "MAGICIAN" not in suz("12-MAGICIAN-STANDARDI.md oku", govde=gv)[0]
         # yarım sözcük kalmaz: 140 kesmesi sözcük sınırında, "…" görünür
         assert kes("aaa bbb ccc", 6) == "aaa…" and kes("kısa", 10) == "kısa"
@@ -2263,6 +2275,10 @@ def sina():
         adlar = [x["ad"] for x in n8]
         assert len(adlar) == 3 and len(set(adlar)) == 3, adlar
         assert adlar[0].endswith("… · 1/2") and adlar[1].endswith("… · 2/2") and adlar[2] == "Recla - Kısa", adlar
+        kirmizi += 1
+        # K22 · yönlendirme satırı yalnız ████ olmaz: yol parametresi ("/ret/:token") "…" basılır (öz-denetim 12 2. koşu HATA 5)
+        rw_ = [x["ad"] for x in next(x["satir"] for x in st if x["sinif"] == "rewrite")]
+        assert all(a_.strip("█ ") for a_ in rw_) and "/ret/…" in rw_ and not any(":" in a_ for a_ in rw_), rw_
         kirmizi += 1
         # K19 · BÜYÜK SÖZ: "empire" sayfaya düşerse DURUR (The Run Keyboard madde 5)
         try:
