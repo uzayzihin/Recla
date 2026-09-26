@@ -1,6 +1,6 @@
 {
  "surum": 1,
- "an": "2026-09-26T18:31:25",
+ "an": "2026-09-26T23:18:03",
  "sayilar": {
   "insan": 1,
   "adli_robot": 22,
@@ -8,31 +8,31 @@
   "numarali_robot": 1,
   "numarali_acik_yer": 1,
   "ordu_robot": 5,
-  "gorev_robot": 1222,
-  "gorev_kosu": 1476,
+  "gorev_robot": 1240,
+  "gorev_kosu": 1495,
   "gorev_asistan": 23,
   "ic_ice_asistan": 26,
   "adsiz_kosu": 228,
-  "gorev_gizli_ad": 160,
-  "robot": 1252,
+  "gorev_gizli_ad": 173,
+  "robot": 1270,
   "robot_kurulmadi": 0,
   "robot_calisiyor": 16,
   "asistan_rol": 14,
-  "asistan_kosu": 1560,
+  "asistan_kosu": 1576,
   "reader_rol": 14,
   "reader_kosu": 1484,
   "is_akisi": 125,
   "is_akisi_sef": 122,
-  "oturum": 419,
-  "sef_oturumu": 3,
-  "isci_oturumu": 55,
-  "robot_oturumu": 361,
-  "robot_kayit": 613,
-  "sistem": 307,
+  "oturum": 438,
+  "sef_oturumu": 4,
+  "isci_oturumu": 68,
+  "robot_oturumu": 366,
+  "robot_kayit": 619,
+  "sistem": 309,
   "sistem_durumlu": 60,
-  "arac_tam": 2015,
+  "arac_tam": 2055,
   "arac_gizli": 26,
-  "arac_cagrisi": 90891,
+  "arac_cagrisi": 93723,
   "arac": 31,
   "arac_sahip": 23,
   "kaynak_kayit": 686
@@ -1335,7 +1335,25 @@
   "gorev:1219",
   "gorev:1220",
   "gorev:1221",
-  "gorev:1222"
+  "gorev:1222",
+  "gorev:1223",
+  "gorev:1224",
+  "gorev:1225",
+  "gorev:1226",
+  "gorev:1227",
+  "gorev:1228",
+  "gorev:1229",
+  "gorev:1230",
+  "gorev:1231",
+  "gorev:1232",
+  "gorev:1233",
+  "gorev:1234",
+  "gorev:1235",
+  "gorev:1236",
+  "gorev:1237",
+  "gorev:1238",
+  "gorev:1239",
+  "gorev:1240"
  ],
  "numarali": [
   {
@@ -1356,26 +1374,26 @@
  ],
  "reader": {
   "toplam": {
-   "mesaj": 576,
-   "oturum": 58,
+   "mesaj": 603,
+   "oturum": 72,
    "ilk": "2026-08-03T19:28:44"
   },
   "hafta": {
    "gun": 7,
-   "bas": "2026-09-19T18:31:25",
-   "mesaj": 477,
-   "oturum": 56,
+   "bas": "2026-09-19T23:18:03",
+   "mesaj": 504,
+   "oturum": 70,
    "etkin_gun": 7,
-   "etkin_saat": 78,
+   "etkin_saat": 81,
    "ilk": "2026-09-20T18:58:47",
-   "son": "2026-09-26T17:48:08"
+   "son": "2026-09-26T23:15:22"
   },
-  "tek_tus": 48
+  "tek_tus": 60
  },
  "reader_robot": {
-  "sef_oturumu": 3,
+  "sef_oturumu": 4,
   "ilk": "2026-08-20T21:40:32",
-  "son": "2026-09-26T18:19:29",
+  "son": "2026-09-26T23:17:57",
   "is_akisi": 122
  },
  "robotlar": [
@@ -1396,15 +1414,15 @@
     "01KZRKNR8F"
    ],
    "durum": "calisiyor",
-   "kosu": 3,
+   "kosu": 4,
    "birim": [
     "şef oturumu",
     "conductor sessions"
    ],
-   "son": "2026-09-26T18:19:29",
+   "son": "2026-09-26T23:17:57",
    "olctu": [
-    "son 24 saatte 56 asistan robot koşusu başlattı",
-    "started 56 assistant robot runs in the last 24 hours"
+    "son 24 saatte 43 asistan robot koşusu başlattı",
+    "started 43 assistant robot runs in the last 24 hours"
    ],
    "ogrendi": [
     "kayıtta var; serbest metin olduğu için buraya basılmaz",
@@ -1515,23 +1533,23 @@
     "OPN4maSV"
    ],
    "durum": "calisiyor",
-   "kosu": 118,
+   "kosu": 120,
    "birim": [
     "hüküm",
     "verdicts"
    ],
-   "son": "2026-09-26T17:08:00",
+   "son": "2026-09-26T23:06:00",
    "olctu": [
     "73 numaralı değişiklik fişiyle karşılaştırıldı",
     "change 73 checked against its brief"
    ],
    "ogrendi": [
-    "hüküm: eksik",
-    "verdict: incomplete"
+    "hüküm: geçti",
+    "verdict: passed"
    ],
    "sonraki": [
-    "işi yapan robot düzeltir, denetçi yeniden bakar",
-    "the robot that did the work fixes it, the auditor checks again"
+    "kapıya: testler yeşilse birleştirme sırasına girer",
+    "to the gate: if the tests are green it joins the merge queue"
    ],
    "log": "/robots/organizasyon/log",
    "not": null
@@ -1593,23 +1611,23 @@
     "IleSxw3m"
    ],
    "durum": "calisiyor",
-   "kosu": 259,
+   "kosu": 263,
    "birim": [
     "koşu",
     "runs"
    ],
-   "son": "2026-09-26T18:08:00",
+   "son": "2026-09-26T22:55:00",
    "olctu": [
     "öz-denetim",
     "self-audit"
    ],
    "ogrendi": [
-    "hüküm biçimsiz, basılmadı",
-    "verdict not in a fixed format, not printed"
+    "hüküm: kaldı",
+    "verdict: failed"
    ],
    "sonraki": [
-    "kayıtta yok",
-    "not in the record"
+    "işi yapan robot düzeltir, denetçi yeniden bakar",
+    "the robot that did the work fixes it, the auditor checks again"
    ],
    "log": "/robots/site/log",
    "not": null
@@ -1814,15 +1832,15 @@
     "a0GjG6td"
    ],
    "durum": "calisiyor",
-   "kosu": 177,
+   "kosu": 196,
    "birim": [
     "toplama",
     "collections"
    ],
-   "son": "2026-09-26T18:19:38",
+   "son": "2026-09-26T23:07:45",
    "olctu": [
-    "882 hareket satırı topladı",
-    "collected 882 activity rows"
+    "889 hareket satırı topladı",
+    "collected 889 activity rows"
    ],
    "ogrendi": [
     "yazıldı (sunucu cevabı 200)",
@@ -2310,22 +2328,22 @@
   "isci": [
    {
     "rol": "kaynak_okuyucu",
-    "kosu": 19,
+    "kosu": 23,
     "bitti": 19,
     "durduruldu": 0,
-    "suruyor": 0,
+    "suruyor": 4,
     "ilk": "2026-09-22T07:21:33",
-    "son": "2026-09-26T17:33:52",
+    "son": "2026-09-26T23:14:01",
     "alt": []
    },
    {
     "rol": "diger",
-    "kosu": 10,
-    "bitti": 8,
-    "durduruldu": 0,
-    "suruyor": 2,
+    "kosu": 21,
+    "bitti": 18,
+    "durduruldu": 2,
+    "suruyor": 1,
     "ilk": "2026-08-04T00:41:57",
-    "son": "2026-09-26T18:05:21",
+    "son": "2026-09-26T22:34:41",
     "alt": []
    },
    {
@@ -2340,12 +2358,12 @@
    },
    {
     "rol": "curutucu",
-    "kosu": 8,
-    "bitti": 6,
+    "kosu": 9,
+    "bitti": 9,
     "durduruldu": 0,
-    "suruyor": 2,
+    "suruyor": 0,
     "ilk": "2026-09-22T22:35:08",
-    "son": "2026-09-26T18:22:39",
+    "son": "2026-09-26T23:15:53",
     "alt": []
    },
    {
@@ -2437,16 +2455,16 @@
   ]
  },
  "oturum": {
-  "sef": 3,
-  "isci": 55,
-  "robot": 361,
+  "sef": 4,
+  "isci": 68,
+  "robot": 366,
   "robot_sahibi": {
    "bilinmiyor": 14,
    "satis": 45,
-   "site": 154,
+   "site": 157,
    "kurulum": 3,
    "musteri-bulma": 3,
-   "organizasyon": 142
+   "organizasyon": 144
   }
  },
  "n8n_liste": {
@@ -10068,7 +10086,7 @@
    ],
    "ilk": "2026-09-21T04:30:48",
    "son": "2026-09-21T04:32:44",
-   "ad": "recla.app canlı sitesinde ÖLÇÜM yap ve rapor yaz. Adımlar: curl ile ████ HTML'ini çek. Şu iki dizgeyi ara: 'o maili Recla yazd…",
+   "ad": "recla.app canlı sitesinde ÖLÇÜM yap ve rapor yaz. Adımlar: curl ile ████ HTML'ini çek. Şu iki dizgeyi ara: 'o maili Recla…",
    "gizli": 1,
    "alt": []
   },
@@ -10233,7 +10251,7 @@
    ],
    "ilk": "2026-09-21T04:33:44",
    "son": "2026-09-21T04:36:14",
-   "ad": "recla.app canli sitesinde OLCUM yap. curl -s ████ ile HTML cek. Su iki dizgeyi ara ve KAC KEZ gectigini say: 'o maili Recla ya…",
+   "ad": "recla.app canli sitesinde OLCUM yap. curl -s ████ ile HTML cek. Su iki dizgeyi ara ve KAC KEZ gectigini say: 'o maili Recla…",
    "gizli": 1,
    "alt": []
   },
@@ -10743,7 +10761,7 @@
    ],
    "ilk": "2026-09-22T01:47:16",
    "son": "2026-09-22T01:58:33",
-   "ad": "Görev: Recla'nın YATIRIMCI sunum sayfası metnini karara bağla. Dosyalar: ████ WWP-…",
+   "ad": "Görev: Recla'nın YATIRIMCI sunum sayfası metnini karara bağla. Dosyalar: ████",
    "gizli": 1,
    "alt": []
   },
@@ -10758,8 +10776,8 @@
    ],
    "ilk": "2026-09-22T01:47:29",
    "son": "2026-09-22T01:54:00",
-   "ad": "Görev: Recla'nın KULLANICI sunum/landing sayfası metnini karara bağla. Dosyalar: ████",
-   "gizli": 1,
+   "ad": "Görev: Recla'nın KULLANICI sunum/landing sayfası metnini karara bağla. Dosyalar…",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -10773,7 +10791,7 @@
    ],
    "ilk": "2026-09-22T02:35:24",
    "son": "2026-09-22T02:46:55",
-   "ad": "Görev: Recla'nın iki sunum sayfası için ████ kararlaştır ve metinleri güncelle. Dosyalar: ████-████-████, SUNUM-yatirim…",
+   "ad": "Görev: Recla'nın iki sunum sayfası için ████ kararlaştır ve metinleri güncelle. Dosyalar: ████-████-████",
    "gizli": 5,
    "alt": []
   },
@@ -10968,8 +10986,8 @@
    ],
    "ilk": "2026-09-22T09:42:56",
    "son": "2026-09-22T09:48:07",
-   "ad": "Öz-denetim koşusu — 12-MAGICIAN-STANDARDI §2 satır 12. Dosyalar: Her sayfa için üç soru: sıkıcı ya da karışık mı — ilk 5 saniyede ne anlaşı…",
-   "gizli": 0,
+   "ad": "Öz-denetim koşusu — ████ §2 satır 12. Dosyalar: Her sayfa için üç soru: sıkıcı ya da karışık mı — ilk 5 saniyede ne…",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -10983,7 +11001,7 @@
    ],
    "ilk": "2026-09-22T09:43:01",
    "son": "2026-09-22T09:45:55",
-   "ad": "ÖZ-DENETİM · magician standardı satır 12. Denetlenecek sayfa: ████ Say…",
+   "ad": "ÖZ-DENETİM · magician standardı satır 12. Denetlenecek sayfa: ████",
    "gizli": 1,
    "alt": []
   },
@@ -10998,7 +11016,7 @@
    ],
    "ilk": "2026-09-22T09:46:46",
    "son": "2026-09-22T09:47:46",
-   "ad": "ÖZ-DENETİM · 2. TUR. Aynı sayfa düzeltildi: ████ Önceki turda hüküm \"k…",
+   "ad": "ÖZ-DENETİM · 2. TUR. Aynı sayfa düzeltildi: ████ Önceki turda hüküm…",
    "gizli": 1,
    "alt": []
   },
@@ -11028,7 +11046,7 @@
    ],
    "ilk": "2026-09-22T09:54:15",
    "son": "2026-09-22T09:55:45",
-   "ad": "ÖZ-DENETİM · 4. TUR. Sayfa: ████ 3. turda hüküm \"kaldı\" idi, dört bulg…",
+   "ad": "ÖZ-DENETİM · 4. TUR. Sayfa: ████ 3. turda hüküm \"kaldı\" idi, dört…",
    "gizli": 1,
    "alt": []
   },
@@ -11043,7 +11061,7 @@
    ],
    "ilk": "2026-09-22T09:57:08",
    "son": "2026-09-22T09:58:12",
-   "ad": "ÖZ-DENETİM · 5. TUR. Sayfa: ████ 4. turda hüküm \"kaldı\" idi; sebep: ku…",
+   "ad": "ÖZ-DENETİM · 5. TUR. Sayfa: ████ 4. turda hüküm \"kaldı\" idi; sebep…",
    "gizli": 1,
    "alt": []
   },
@@ -11058,7 +11076,7 @@
    ],
    "ilk": "2026-09-22T10:00:12",
    "son": "2026-09-22T10:01:38",
-   "ad": "ÖZ-DENETİM · 6. TUR. Sayfa: ████ 5. turda hüküm \"kaldı\" idi ve sebep S…",
+   "ad": "ÖZ-DENETİM · 6. TUR. Sayfa: ████ 5. turda hüküm \"kaldı\" idi ve sebep…",
    "gizli": 1,
    "alt": []
   },
@@ -11133,7 +11151,7 @@
    ],
    "ilk": "2026-09-22T10:03:06",
    "son": "2026-09-22T10:04:27",
-   "ad": "ÖZ-DENETİM · 7. TUR. Sayfa: ████ 6. turda hüküm \"kaldı\" idi; sebep: ba…",
+   "ad": "ÖZ-DENETİM · 7. TUR. Sayfa: ████ 6. turda hüküm \"kaldı\" idi; sebep…",
    "gizli": 1,
    "alt": []
   },
@@ -12198,8 +12216,8 @@
    ],
    "ilk": "2026-09-22T23:40:43",
    "son": "2026-09-22T23:50:17",
-   "ad": "Öz-denetim, yalnız OKU ve RAPORLA, hiçbir dosyayı değiştirme. Konu: ████ müşterisine e-postayla gidecek dört sayfa, önizleme: ████",
-   "gizli": 2,
+   "ad": "Öz-denetim, yalnız OKU ve RAPORLA, hiçbir dosyayı değiştirme. Konu: ████ müşterisine e-postayla gidecek dört sayfa, önizleme…",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -12213,8 +12231,8 @@
    ],
    "ilk": "2026-09-22T23:46:13",
    "son": "2026-09-23T00:25:26",
-   "ad": "kur:ILK-MUSTERI",
-   "gizli": 0,
+   "ad": "kur:████",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -12228,7 +12246,7 @@
    ],
    "ilk": "2026-09-22T23:46:15",
    "son": "2026-09-22T23:58:16",
-   "ad": "kur:ARASTIRMA-████",
+   "ad": "kur:████ #2",
    "gizli": 1,
    "alt": []
   },
@@ -12243,8 +12261,8 @@
    ],
    "ilk": "2026-09-22T23:46:15",
    "son": "2026-09-23T00:02:09",
-   "ad": "kur:TELEFON-YUZYUZE",
-   "gizli": 0,
+   "ad": "kur:████ #3",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -12258,38 +12276,8 @@
    ],
    "ilk": "2026-09-22T23:50:50",
    "son": "2026-09-23T00:09:01",
-   "ad": "ölç:SM-ZIYARETCI",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 2,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-22T23:50:52",
-   "son": "2026-09-23T00:07:35",
-   "ad": "ölç:DURUSTLUK-VAAT",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 3,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-22T23:50:52",
-   "son": "2026-09-23T00:26:45",
-   "ad": "ölç:GORSEL-ROBOT",
-   "gizli": 0,
+   "ad": "ölç:████",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -12305,6 +12293,36 @@
    "son": "2026-09-23T00:02:20",
    "ad": "ölç:TEKNIK",
    "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 3,
+   "asistan": 0,
+   "kaynak": [
+    "is_akisi"
+   ],
+   "sahip": [
+    "reader"
+   ],
+   "ilk": "2026-09-22T23:50:52",
+   "son": "2026-09-23T00:26:45",
+   "ad": "ölç:████ #2",
+   "gizli": 1,
+   "alt": []
+  },
+  {
+   "kosu": 2,
+   "asistan": 0,
+   "kaynak": [
+    "is_akisi"
+   ],
+   "sahip": [
+    "reader"
+   ],
+   "ilk": "2026-09-22T23:50:52",
+   "son": "2026-09-23T00:07:35",
+   "ad": "ölç:████ #3",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -12348,7 +12366,7 @@
    ],
    "ilk": "2026-09-22T23:58:18",
    "son": "2026-09-23T00:21:35",
-   "ad": "cürüt:ARASTIRMA-████",
+   "ad": "cürüt:████",
    "gizli": 1,
    "alt": []
   },
@@ -12363,8 +12381,8 @@
    ],
    "ilk": "2026-09-23T00:02:11",
    "son": "2026-09-23T00:12:29",
-   "ad": "cürüt:TELEFON-YUZYUZE",
-   "gizli": 0,
+   "ad": "cürüt:████ #2",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -12393,8 +12411,8 @@
    ],
    "ilk": "2026-09-23T00:07:37",
    "son": "2026-09-23T00:44:16",
-   "ad": "çürüt:DURUSTLUK-VAAT",
-   "gizli": 0,
+   "ad": "çürüt:████ #3",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -12408,8 +12426,8 @@
    ],
    "ilk": "2026-09-23T00:09:02",
    "son": "2026-09-23T00:40:13",
-   "ad": "çürüt:SM-ZIYARETCI",
-   "gizli": 0,
+   "ad": "çürüt:████ #4",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -12438,8 +12456,8 @@
    ],
    "ilk": "2026-09-23T00:12:33",
    "son": "2026-09-23T00:19:27",
-   "ad": "düzelt:TELEFON-YUZYUZE",
-   "gizli": 0,
+   "ad": "düzelt:████",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -12453,7 +12471,7 @@
    ],
    "ilk": "2026-09-23T00:21:36",
    "son": "2026-09-23T00:27:02",
-   "ad": "düzelt:ARASTIRMA-████",
+   "ad": "düzelt:████ #2",
    "gizli": 1,
    "alt": []
   },
@@ -12468,8 +12486,8 @@
    ],
    "ilk": "2026-09-23T00:25:28",
    "son": "2026-09-23T00:57:45",
-   "ad": "cürüt:ILK-MUSTERI",
-   "gizli": 0,
+   "ad": "cürüt:████ #5",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -12483,8 +12501,8 @@
    ],
    "ilk": "2026-09-23T00:26:47",
    "son": "2026-09-23T01:14:40",
-   "ad": "çürüt:GORSEL-ROBOT",
-   "gizli": 0,
+   "ad": "çürüt:████ #6",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -12633,8 +12651,8 @@
    ],
    "ilk": "2026-09-23T00:57:47",
    "son": "2026-09-23T01:08:13",
-   "ad": "düzelt:ILK-MUSTERI",
-   "gizli": 0,
+   "ad": "düzelt:████ #3",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -12768,7 +12786,7 @@
    ],
    "ilk": "2026-09-23T01:20:01",
    "son": "2026-09-23T01:28:43",
-   "ad": "çürüt:████",
+   "ad": "çürüt:████ #7",
    "gizli": 1,
    "alt": []
   },
@@ -12993,8 +13011,8 @@
    ],
    "ilk": "2026-09-23T03:31:44",
    "son": "2026-09-23T03:35:03",
-   "ad": "ÖZ-DENETİM: Yeni sayfa recla.app/robotla-konus. Kaynak HTML: ████ · üretici: ████",
-   "gizli": 2,
+   "ad": "ÖZ-DENETİM: Yeni sayfa recla.app/robotla-konus. Kaynak HTML: ████ · üretici…",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -13023,8 +13041,8 @@
    ],
    "ilk": "2026-09-23T03:37:15",
    "son": "2026-09-23T03:42:08",
-   "ad": "ÖZ-DENETİM 2. TUR. 1. tur KALDI dedi ve beş düzeltme önerdi; hepsi uygulandı. Güncel sayfa: ████",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 2. TUR. 1. tur KALDI dedi ve beş düzeltme önerdi; hepsi uygulandı. Güncel sayfa…",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -13038,7 +13056,7 @@
    ],
    "ilk": "2026-09-23T04:12:49",
    "son": "2026-09-23T04:19:02",
-   "ad": "ÖZ-DENETİM 3. TUR. 2. tur KALDI dedi ve üç düzeltme önerdi. Güncel sayfa: ████ ·…",
+   "ad": "ÖZ-DENETİM 3. TUR. 2. tur KALDI dedi ve üç düzeltme önerdi. Güncel sayfa: ████",
    "gizli": 1,
    "alt": []
   },
@@ -13083,8 +13101,8 @@
    ],
    "ilk": "2026-09-23T04:22:56",
    "son": "2026-09-23T04:31:56",
-   "ad": "ÖZ-DENETİM 4. TUR. 3. tur KALDI dedi ve bu sayfanın dosyalarıyla giderilebilecek üç düzeltme verdi; üçü de uygulandı. Güncel sayfa: ████",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 4. TUR. 3. tur KALDI dedi ve bu sayfanın dosyalarıyla giderilebilecek üç düzeltme verdi; üçü de uygulandı. Güncel sayfa…",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -13098,8 +13116,8 @@
    ],
    "ilk": "2026-09-23T04:33:36",
    "son": "2026-09-23T04:43:31",
-   "ad": "ÖZ-DENETİM 5. TUR. 4. tur KALDI dedi ve üç düzeltme verdi; üçü uygulandı. Güncel sayfa: ████",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 5. TUR. 4. tur KALDI dedi ve üç düzeltme verdi; üçü uygulandı. Güncel sayfa…",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -13203,8 +13221,8 @@
    ],
    "ilk": "2026-09-23T04:45:13",
    "son": "2026-09-23T04:55:15",
-   "ad": "ÖZ-DENETİM 6. TUR. 5. tur KALDI dedi ve üç düzeltme verdi; üçü uygulandı. Güncel sayfa: ████",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 6. TUR. 5. tur KALDI dedi ve üç düzeltme verdi; üçü uygulandı. Güncel sayfa…",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -13323,8 +13341,8 @@
    ],
    "ilk": "2026-09-23T04:56:57",
    "son": "2026-09-23T05:05:38",
-   "ad": "ÖZ-DENETİM 7. TUR. 6. tur KALDI dedi ve iki düzeltme verdi; ikisi uygulandı. Güncel sayfa: ████",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 7. TUR. 6. tur KALDI dedi ve iki düzeltme verdi; ikisi uygulandı. Güncel sayfa…",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -13413,7 +13431,7 @@
    ],
    "ilk": "2026-09-23T05:06:49",
    "son": "2026-09-23T05:16:15",
-   "ad": "ÖZ-DENETİM 8. TUR. 7. tur KALDI dedi tek düzeltmeyle: kapı CTA karşıtlığını dizeden okuyordu, daha güçlü seçici geçebiliyordu. Uygulandı: d…",
+   "ad": "ÖZ-DENETİM 8. TUR. 7. tur KALDI dedi tek düzeltmeyle: kapı CTA karşıtlığını dizeden okuyordu, daha güçlü seçici geçebiliyordu. Uygulandı…",
    "gizli": 0,
    "alt": []
   },
@@ -13518,8 +13536,8 @@
    ],
    "ilk": "2026-09-23T05:17:50",
    "son": "2026-09-23T05:34:38",
-   "ad": "ÖZ-DENETİM 9. TUR. 8. tur KALDI dedi: dizeden okuyan kapının kaçak yolları. Uygulandı: ÇİZİM KAPISI ████",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 9. TUR. 8. tur KALDI dedi: dizeden okuyan kapının kaçak yolları. Uygulandı: ÇİZİM KAPISI…",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -13553,7 +13571,7 @@
    "alt": []
   },
   {
-   "kosu": 9,
+   "kosu": 10,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -13848,8 +13866,8 @@
    ],
    "ilk": "2026-09-23T05:54:54",
    "son": "2026-09-23T05:57:15",
-   "ad": "SALT OKUMA öz-denetimi, 12-MAGICIAN-STANDARDI §2 satır 12. HİÇBİR DOSYAYI DÜZENLEME VE YENİ DOSYA YAZMA; cevabın yalnız son mesajında olsun…",
-   "gizli": 0,
+   "ad": "SALT OKUMA öz-denetimi, ████ §2 satır 12. HİÇBİR DOSYAYI DÜZENLEME VE YENİ DOSYA YAZMA; cevabın yalnız son mesajında…",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -13878,8 +13896,8 @@
    ],
    "ilk": "2026-09-23T06:01:40",
    "son": "2026-09-23T06:03:26",
-   "ad": "SALT OKUMA öz-denetimi, 2. koşu, 12-MAGICIAN-STANDARDI §2 satır 12. HİÇBİR DOSYAYI DÜZENLEME VE YENİ DOSYA YAZMA; cevabın yalnız son mesajı…",
-   "gizli": 0,
+   "ad": "SALT OKUMA öz-denetimi, 2. koşu, ████ §2 satır 12. HİÇBİR DOSYAYI DÜZENLEME VE YENİ DOSYA YAZMA; cevabın yalnız son…",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -14193,7 +14211,7 @@
    ],
    "ilk": "2026-09-23T07:17:15",
    "son": "2026-09-23T07:30:52",
-   "ad": "ÖZ-DENETİM 10. TUR. Sayfa: ████ 9. tur raporu: 2. düzeltme turunda sayfada DEĞİŞ…",
+   "ad": "ÖZ-DENETİM 10. TUR. Sayfa: ████ 9. tur raporu: 2. düzeltme turunda sayfada…",
    "gizli": 1,
    "alt": []
   },
@@ -14315,21 +14333,6 @@
    "son": "2026-09-23T08:30:22",
    "ad": "kur:P-TK3",
    "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T08:40:45",
-   "son": "2026-09-23T09:24:07",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 9025994 · magician standardı 12. satır.",
-   "gizli": 1,
    "alt": []
   },
   {
@@ -15783,38 +15786,8 @@
    ],
    "ilk": "2026-09-24T01:33:01",
    "son": "2026-09-24T01:38:43",
-   "ad": "ölç:14-acik",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-24T01:33:02",
-   "son": "2026-09-24T01:42:07",
-   "ad": "ölç:15-dalga",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-24T01:33:02",
-   "son": "2026-09-24T01:38:05",
-   "ad": "ölç:17-ucusta",
-   "gizli": 0,
+   "ad": "ölç:████ #4",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -15830,6 +15803,36 @@
    "son": "2026-09-24T01:39:15",
    "ad": "ölç:onaylar",
    "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "is_akisi"
+   ],
+   "sahip": [
+    "reader"
+   ],
+   "ilk": "2026-09-24T01:33:02",
+   "son": "2026-09-24T01:42:07",
+   "ad": "ölç:████ #5",
+   "gizli": 1,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "is_akisi"
+   ],
+   "sahip": [
+    "reader"
+   ],
+   "ilk": "2026-09-24T01:33:02",
+   "son": "2026-09-24T01:38:05",
+   "ad": "ölç:████ #6",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -16248,7 +16251,7 @@
    ],
    "ilk": "2026-09-24T02:06:43",
    "son": "2026-09-24T02:10:29",
-   "ad": "ölç:████",
+   "ad": "ölç:████ #7",
    "gizli": 1,
    "alt": []
   },
@@ -18543,7 +18546,7 @@
    ],
    "ilk": "2026-09-24T20:41:01",
    "son": "2026-09-24T20:46:47",
-   "ad": "ÖZ-DENETİM 5. TUR · dal ████-████ · magician standardı 12. satır: \"sıkıcı mı · AI üretimi gibi mi · insider 'bunu bir magician mı yaptı?'…",
+   "ad": "ÖZ-DENETİM 5. TUR · dal ████-████ · magician standardı 12. satır: \"sıkıcı mı · AI üretimi gibi mi · insider 'bunu bir magician mı…",
    "gizli": 2,
    "alt": []
   },
@@ -18843,7 +18846,7 @@
    ],
    "ilk": "2026-09-25T01:33:01",
    "son": "2026-09-25T01:50:46",
-   "ad": "ÖZ-DENETİM 3. TUR · dal ████-7-24 · = + k182 commit'i · origin/main 6346334 · magician standardı 12. satır.",
+   "ad": "ÖZ-DENETİM 3. TUR · dal ████-7-24 · = + k182 commit'i · origin/main · magician standardı 12. satır.",
    "gizli": 1,
    "alt": []
   },
@@ -18948,7 +18951,7 @@
    ],
    "ilk": "2026-09-25T02:01:13",
    "son": "2026-09-25T02:05:59",
-   "ad": "ölç:████ #2",
+   "ad": "ölç:████ #8",
    "gizli": 1,
    "alt": []
   },
@@ -19158,7 +19161,7 @@
    ],
    "ilk": "2026-09-25T03:48:37",
    "son": "2026-09-25T04:01:18",
-   "ad": "ÖZ-DENETİM 1. TUR · dal app-sw-yenileme · magician standardı 12. satır. Denetçi INCOMPLETE dedi: PR gövdesinde magician tablosu yok, app/in…",
+   "ad": "ÖZ-DENETİM 1. TUR · dal app-sw-yenileme · magician standardı 12. satır. Denetçi INCOMPLETE dedi: PR gövdesinde magician tablosu yok…",
    "gizli": 0,
    "alt": []
   },
@@ -19398,7 +19401,7 @@
    ],
    "ilk": "2026-09-25T04:39:11",
    "son": "2026-09-25T04:56:29",
-   "ad": "ÖZ-DENETİM 4. TUR · dal robots-canli · magician standardı 12. satır. Bu koşunun adı PR60-oz-denetim-4; tek koşu, paralel koşu yok.",
+   "ad": "ÖZ-DENETİM 4. TUR · dal robots-canli · magician standardı 12. satır. tek koşu, paralel koşu yok.",
    "gizli": 0,
    "alt": []
   },
@@ -19548,7 +19551,7 @@
    ],
    "ilk": "2026-09-25T05:10:24",
    "son": "2026-09-25T05:37:29",
-   "ad": "ÖZ-DENETİM 5. TUR · dal robots-canli · magician standardı 12. satır. Bu koşunun adı PR60-oz-denetim-5; tek koşu, paralel koşu yok.",
+   "ad": "ÖZ-DENETİM 5. TUR · dal robots-canli · magician standardı 12. satır. tek koşu, paralel koşu yok.",
    "gizli": 0,
    "alt": []
   },
@@ -19683,7 +19686,7 @@
    ],
    "ilk": "2026-09-25T07:58:31",
    "son": "2026-09-25T08:32:44",
-   "ad": "ÖZ-DENETİM 5. TUR · koşu adı pr59-oz-denetim-5 · dal ████-7-24 · = + `git merge origin/main` · origin/main · push · magician standardı…",
+   "ad": "ÖZ-DENETİM 5. TUR · dal ████-7-24 · = + `git merge origin/main` · origin/main · push · magician standardı 12. satır.",
    "gizli": 1,
    "alt": []
   },
@@ -19713,7 +19716,7 @@
    ],
    "ilk": "2026-09-25T08:32:55",
    "son": "2026-09-25T08:51:12",
-   "ad": "ÖZ-DENETİM 6. TUR · dal robots-canli · magician standardı 12. satır. Bu koşunun adı PR60-oz-denetim-6; tek koşu, paralel koşu yok.",
+   "ad": "ÖZ-DENETİM 6. TUR · dal robots-canli · magician standardı 12. satır. tek koşu, paralel koşu yok.",
    "gizli": 0,
    "alt": []
   },
@@ -19728,7 +19731,7 @@
    ],
    "ilk": "2026-09-25T09:11:41",
    "son": "2026-09-25T09:30:52",
-   "ad": "ÖZ-DENETİM 7. TUR · dal robots-canli · magician standardı 12. satır. Bu koşunun adı PR60-oz-denetim-7; tek koşu, paralel koşu yok.",
+   "ad": "ÖZ-DENETİM 7. TUR · dal robots-canli · magician standardı 12. satır. tek koşu, paralel koşu yok.",
    "gizli": 0,
    "alt": []
   },
@@ -19743,7 +19746,7 @@
    ],
    "ilk": "2026-09-25T09:44:03",
    "son": "2026-09-25T10:04:36",
-   "ad": "ÖZ-DENETİM 8. TUR · dal robots-canli · magician standardı 12. satır. Bu koşunun adı PR60-oz-denetim-8; tek koşu, paralel koşu yok.",
+   "ad": "ÖZ-DENETİM 8. TUR · dal robots-canli · magician standardı 12. satır. tek koşu, paralel koşu yok.",
    "gizli": 0,
    "alt": []
   },
@@ -19773,7 +19776,7 @@
    ],
    "ilk": "2026-09-25T10:14:49",
    "son": "2026-09-25T10:32:56",
-   "ad": "ÖZ-DENETİM 9. TUR · dal robots-canli · magician standardı 12. satır. Bu koşunun adı PR60-oz-denetim-9; tek koşu, paralel koşu yok.",
+   "ad": "ÖZ-DENETİM 9. TUR · dal robots-canli · magician standardı 12. satır. tek koşu, paralel koşu yok.",
    "gizli": 0,
    "alt": []
   },
@@ -19818,7 +19821,7 @@
    ],
    "ilk": "2026-09-25T10:57:26",
    "son": "2026-09-25T11:05:27",
-   "ad": "ÖZ-DENETİM 1. TUR · dal favicon-ucgen · PR henüz açılmadı · magician standardı 12. satır. Tek koşu, paralel koşu yok. Depoya ve canlıya YAZ…",
+   "ad": "ÖZ-DENETİM 1. TUR · dal favicon-ucgen · PR henüz açılmadı · magician standardı 12. satır. Tek koşu, paralel koşu yok. Depoya ve canlıya…",
    "gizli": 0,
    "alt": []
   },
@@ -19833,7 +19836,7 @@
    ],
    "ilk": "2026-09-25T11:08:27",
    "son": "2026-09-25T11:15:55",
-   "ad": "ÖZ-DENETİM 10. TUR · dal robots-canli · magician standardı 12. satır. Bu koşunun adı PR60-oz-denetim-10; tek koşu, paralel koşu yok.",
+   "ad": "ÖZ-DENETİM 10. TUR · dal robots-canli · magician standardı 12. satır. tek koşu, paralel koşu yok.",
    "gizli": 0,
    "alt": []
   },
@@ -19878,7 +19881,7 @@
    ],
    "ilk": "2026-09-25T11:17:39",
    "son": "2026-09-25T11:38:41",
-   "ad": "ÖZ-DENETİM 10. TUR · dal robots-canli · magician standardı 12. satır. Bu koşunun adı PR60-oz-denetim-10; tek koşu, paralel koşu yok. Bu tur…",
+   "ad": "ÖZ-DENETİM 10. TUR · dal robots-canli · magician standardı 12. satır. tek koşu, paralel koşu yok. Bu turun ilk denemesi dışarıdan gelen…",
    "gizli": 0,
    "alt": []
   },
@@ -19938,7 +19941,7 @@
    ],
    "ilk": "2026-09-25T11:38:53",
    "son": "2026-09-25T11:47:40",
-   "ad": "ÖZ-DENETİM 2. TUR · dal favicon-ucgen · PR henüz açılmadı · magician standardı 12. satır. Tek koşu, paralel koşu yok. Depoya ve canlıya YAZ…",
+   "ad": "ÖZ-DENETİM 2. TUR · dal favicon-ucgen · PR henüz açılmadı · magician standardı 12. satır. Tek koşu, paralel koşu yok. Depoya ve canlıya…",
    "gizli": 0,
    "alt": []
   },
@@ -21008,7 +21011,7 @@
    ],
    "ilk": "2026-09-26T00:21:25",
    "son": "2026-09-26T00:41:22",
-   "ad": "ÖZ-DENETİM · dal robot/h1-h2-konusma-hareket · magician standardı 12. satır. Denetçi INCOMPLETE dedi: PR gövdesinde magician tablosu yok, s…",
+   "ad": "ÖZ-DENETİM · dal robot/h1-h2-konusma-hareket · magician standardı 12. satır. Denetçi INCOMPLETE dedi: PR gövdesinde magician tablosu yok…",
    "gizli": 0,
    "alt": []
   },
@@ -21149,8 +21152,8 @@
    ],
    "ilk": "2026-09-26T00:48:06",
    "son": "2026-09-26T01:01:43",
-   "ad": "ÖZ-DENETİM · ████ · /robots · 5. koşu.",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM · /robots · 5. koşu.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -21374,7 +21377,7 @@
    ],
    "ilk": "2026-09-26T17:12:48",
    "son": "2026-09-26T17:36:49",
-   "ad": "ÖZ-DENETİM · /robots/hareket + /recla/working-robots + ████-robots · gövde taslağı: kanıtlar aynı dizin ve bir üstü · kuralla…",
+   "ad": "ÖZ-DENETİM · /robots/hareket + /recla/working-robots + ████-robots · gövde taslağı: kanıtlar aynı dizin ve bir üstü…",
    "gizli": 1,
    "alt": []
   },
@@ -21748,7 +21751,7 @@
     "isci"
    ],
    "ilk": "2026-09-26T18:03:47",
-   "son": "2026-09-26T18:31:25",
+   "son": "2026-09-26T18:53:41",
    "ad": "Hat A parti 1: q1-q5 Google+Gemini",
    "gizli": 0,
    "alt": []
@@ -21763,7 +21766,7 @@
     "isci"
    ],
    "ilk": "2026-09-26T18:05:21",
-   "son": "2026-09-26T18:28:23",
+   "son": "2026-09-26T18:55:03",
    "ad": "Hat B parti 1: ChatGPT q1-q20",
    "gizli": 0,
    "alt": []
@@ -21793,7 +21796,7 @@
     "isci"
    ],
    "ilk": "2026-09-26T18:19:46",
-   "son": "2026-09-26T18:31:19",
+   "son": "2026-09-26T19:08:50",
    "ad": "Bağımsız çürütme K10 K11 K13",
    "gizli": 0,
    "alt": []
@@ -21808,9 +21811,294 @@
     "isci"
    ],
    "ilk": "2026-09-26T18:22:39",
-   "son": "2026-09-26T18:31:28",
+   "son": "2026-09-26T18:52:20",
    "ad": "Bağımsız çürütme: A2-A10 ████ kararları",
    "gizli": 1,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "robot_sh"
+   ],
+   "sahip": [
+    "site"
+   ],
+   "ilk": "2026-09-26T18:33:36",
+   "son": "2026-09-26T18:47:32",
+   "ad": "ÖZ-DENETİM · dal robot/kadro-tam-sayim · 2. koşu.",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T19:05:15",
+   "son": "2026-09-26T19:48:10",
+   "ad": "Hat P parti 1: Perplexity q1-q20 panel",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T19:07:47",
+   "son": "2026-09-26T21:23:49",
+   "ad": "Hat B parti 1b: ChatGPT v2 q1-q20",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T19:49:06",
+   "son": "2026-09-26T20:26:48",
+   "ad": "Hat P parti 2: Perplexity q21-q45",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T20:27:09",
+   "son": "2026-09-26T21:49:49",
+   "ad": "Hat P parti 3: Perplexity q46-q75",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T20:50:31",
+   "son": "2026-09-26T21:45:26",
+   "ad": "Hat G parti 1: Google q1-q34",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T21:24:29",
+   "son": "2026-09-26T21:59:28",
+   "ad": "Hat B parti 2: ChatGPT q21-q45",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T21:45:47",
+   "son": "2026-09-26T21:59:27",
+   "ad": "Hat G parti 2: Google q35-q67",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T22:32:03",
+   "son": "2026-09-26T22:34:12",
+   "ad": "ChatGPT q32-q55 partisi",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T22:32:25",
+   "son": "2026-09-26T23:18:10",
+   "ad": "Perplexity q53-q100 partisi",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T22:33:04",
+   "son": "2026-09-26T23:00:42",
+   "ad": "Gemini q4 tek deneme",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T22:34:41",
+   "son": "2026-09-26T22:36:24",
+   "ad": "ChatGPT panelde q32-q55",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "robot_sh"
+   ],
+   "sahip": [
+    "site"
+   ],
+   "ilk": "2026-09-26T22:37:45",
+   "son": "2026-09-26T22:45:40",
+   "ad": "ÖZ-DENETİM · /robots · 14. koşu.",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "robot_sh"
+   ],
+   "sahip": [
+    "site"
+   ],
+   "ilk": "2026-09-26T22:55:03",
+   "son": "2026-09-26T23:14:02",
+   "ad": "ÖZ-DENETİM · 23 cevap sayfası · 2. koşu. 1. koşu KALDI, engel 3 + bulgu 11: Standart…",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T23:04:51",
+   "son": "2026-09-26T23:13:32",
+   "ad": "K15 logo-on-white ████ search",
+   "gizli": 1,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T23:04:51",
+   "son": "2026-09-26T23:10:05",
+   "ad": "K16+K20 landing ████ search",
+   "gizli": 1,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T23:04:51",
+   "son": "2026-09-26T23:18:10",
+   "ad": "K17+K18+K19 ████ search",
+   "gizli": 1,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T23:14:01",
+   "son": "2026-09-26T23:18:00",
+   "ad": "K21 GEO measurement ████ search",
+   "gizli": 1,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T23:15:53",
+   "son": "2026-09-26T23:16:50",
+   "ad": "Bağımsız çürütme 20 satır",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -21918,27 +22206,27 @@
   {
    "ad": "Bash",
    "tur": "arac_cagrisi",
-   "cagri": 66634
+   "cagri": 67922
   },
   {
    "ad": "Read",
    "tur": "arac_cagrisi",
-   "cagri": 8270
+   "cagri": 8339
   },
   {
    "ad": "Write",
    "tur": "arac_cagrisi",
-   "cagri": 3040
+   "cagri": 3091
   },
   {
    "ad": "Edit",
    "tur": "arac_cagrisi",
-   "cagri": 3008
+   "cagri": 3028
   },
   {
    "ad": "Grep",
    "tur": "arac_cagrisi",
-   "cagri": 1558
+   "cagri": 1630
   },
   {
    "ad": "WebFetch",
@@ -21951,14 +22239,29 @@
    "cagri": 808
   },
   {
-   "ad": "Glob",
-   "tur": "arac_cagrisi",
-   "cagri": 583
-  },
-  {
    "ad": "mcp__Claude_Browser__javascript_tool",
    "tur": "arac_cagrisi",
-   "cagri": 527
+   "cagri": 783
+  },
+  {
+   "ad": "mcp__Claude_Browser__browser_batch",
+   "tur": "arac_cagrisi",
+   "cagri": 609
+  },
+  {
+   "ad": "Glob",
+   "tur": "arac_cagrisi",
+   "cagri": 585
+  },
+  {
+   "ad": "mcp__claude-in-chrome__javascript_tool",
+   "tur": "arac_cagrisi",
+   "cagri": 555
+  },
+  {
+   "ad": "mcp__claude-in-chrome__browser_batch",
+   "tur": "arac_cagrisi",
+   "cagri": 458
   },
   {
    "ad": "WebSearch",
@@ -21966,49 +22269,34 @@
    "cagri": 453
   },
   {
-   "ad": "mcp__claude-in-chrome__browser_batch",
-   "tur": "arac_cagrisi",
-   "cagri": 417
-  },
-  {
-   "ad": "mcp__claude-in-chrome__javascript_tool",
-   "tur": "arac_cagrisi",
-   "cagri": 405
-  },
-  {
    "ad": "ToolSearch",
    "tur": "arac_cagrisi",
-   "cagri": 382
-  },
-  {
-   "ad": "mcp__Claude_Browser__browser_batch",
-   "tur": "arac_cagrisi",
-   "cagri": 376
-  },
-  {
-   "ad": "mcp__Claude_Browser__navigate",
-   "tur": "arac_cagrisi",
-   "cagri": 339
-  },
-  {
-   "ad": "Agent",
-   "tur": "arac_cagrisi",
-   "cagri": 287
-  },
-  {
-   "ad": "SendMessage",
-   "tur": "arac_cagrisi",
-   "cagri": 281
+   "cagri": 414
   },
   {
    "ad": "mcp__Claude_Browser__computer",
    "tur": "arac_cagrisi",
-   "cagri": 229
+   "cagri": 382
+  },
+  {
+   "ad": "mcp__Claude_Browser__navigate",
+   "tur": "arac_cagrisi",
+   "cagri": 356
+  },
+  {
+   "ad": "SendMessage",
+   "tur": "arac_cagrisi",
+   "cagri": 333
+  },
+  {
+   "ad": "Agent",
+   "tur": "arac_cagrisi",
+   "cagri": 307
   },
   {
    "ad": "mcp__claude-in-chrome__computer",
    "tur": "arac_cagrisi",
-   "cagri": 165
+   "cagri": 295
   },
   {
    "ad": "mcp__ccd_session_mgmt__send_message",
@@ -22026,24 +22314,24 @@
    "cagri": 118
   },
   {
+   "ad": "mcp__claude-in-chrome__navigate",
+   "tur": "arac_cagrisi",
+   "cagri": 115
+  },
+  {
    "ad": "SendUserFile",
    "tur": "arac_cagrisi",
-   "cagri": 107
+   "cagri": 108
   },
   {
    "ad": "Monitor",
    "tur": "arac_cagrisi",
-   "cagri": 99
+   "cagri": 105
   },
   {
    "ad": "mcp__Claude_Browser__resize_window",
    "tur": "arac_cagrisi",
-   "cagri": 99
-  },
-  {
-   "ad": "mcp__claude-in-chrome__navigate",
-   "tur": "arac_cagrisi",
-   "cagri": 93
+   "cagri": 102
   },
   {
    "ad": "mcp__Claude_Browser__get_page_text",
@@ -22051,49 +22339,64 @@
    "cagri": 88
   },
   {
+   "ad": "SubagentHandback",
+   "tur": "arac_cagrisi",
+   "cagri": 87
+  },
+  {
+   "ad": "mcp__ccd_session__spawn_task",
+   "tur": "arac_cagrisi",
+   "cagri": 83
+  },
+  {
    "ad": "mcp__Claude_Browser__preview_start",
    "tur": "arac_cagrisi",
    "cagri": 82
   },
   {
-   "ad": "SubagentHandback",
+   "ad": "ExitPlanMode",
    "tur": "arac_cagrisi",
    "cagri": 74
   },
   {
    "ad": "mcp__Claude_Browser__find",
    "tur": "arac_cagrisi",
-   "cagri": 68
-  },
-  {
-   "ad": "ExitPlanMode",
-   "tur": "arac_cagrisi",
-   "cagri": 64
-  },
-  {
-   "ad": "mcp__ccd_session__spawn_task",
-   "tur": "arac_cagrisi",
-   "cagri": 63
-  },
-  {
-   "ad": "ReadNotifications",
-   "tur": "arac_cagrisi",
-   "cagri": 62
+   "cagri": 73
   },
   {
    "ad": "mcp__claude-in-chrome__tabs_context_mcp",
    "tur": "arac_cagrisi",
-   "cagri": 61
+   "cagri": 73
+  },
+  {
+   "ad": "ReadNotifications",
+   "tur": "arac_cagrisi",
+   "cagri": 66
+  },
+  {
+   "ad": "mcp__claude-in-chrome__find",
+   "tur": "arac_cagrisi",
+   "cagri": 62
   },
   {
    "ad": "AskUserQuestion",
    "tur": "arac_cagrisi",
-   "cagri": 59
+   "cagri": 60
+  },
+  {
+   "ad": "ListAgents",
+   "tur": "arac_cagrisi",
+   "cagri": 60
+  },
+  {
+   "ad": "mcp__claude-in-chrome__tabs_close_mcp",
+   "tur": "arac_cagrisi",
+   "cagri": 50
   },
   {
    "ad": "mcp__ccd_session__mark_chapter",
    "tur": "arac_cagrisi",
-   "cagri": 48
+   "cagri": 49
   },
   {
    "ad": "TaskStop",
@@ -22101,22 +22404,22 @@
    "cagri": 44
   },
   {
-   "ad": "ListAgents",
-   "tur": "arac_cagrisi",
-   "cagri": 43
-  },
-  {
    "ad": "mcp__ccd_session_mgmt__get_usage",
    "tur": "arac_cagrisi",
+   "cagri": 44
+  },
+  {
+   "ad": "mcp__ccd_session_mgmt__list_sessions",
+   "tur": "arac_cagrisi",
    "cagri": 43
   },
   {
-   "ad": "mcp__claude-in-chrome__tabs_close_mcp",
+   "ad": "mcp__Claude_Browser__tabs_context",
    "tur": "arac_cagrisi",
    "cagri": 40
   },
   {
-   "ad": "mcp__ccd_session_mgmt__list_sessions",
+   "ad": "mcp__ccd_session_mgmt__archive_session",
    "tur": "arac_cagrisi",
    "cagri": 37
   },
@@ -22126,9 +22429,19 @@
    "cagri": 33
   },
   {
+   "ad": "mcp__claude-in-chrome__tabs_create_mcp",
+   "tur": "arac_cagrisi",
+   "cagri": 32
+  },
+  {
    "ad": "mcp__claude-in-chrome__get_page_text",
    "tur": "arac_cagrisi",
    "cagri": 31
+  },
+  {
+   "ad": "mcp__Claude_Browser__read_console_messages",
+   "tur": "arac_cagrisi",
+   "cagri": 30
   },
   {
    "ad": "Artifact",
@@ -22136,29 +22449,9 @@
    "cagri": 29
   },
   {
-   "ad": "mcp__Claude_Browser__read_console_messages",
-   "tur": "arac_cagrisi",
-   "cagri": 29
-  },
-  {
-   "ad": "mcp__ccd_session_mgmt__archive_session",
-   "tur": "arac_cagrisi",
-   "cagri": 29
-  },
-  {
-   "ad": "mcp__claude-in-chrome__tabs_create_mcp",
-   "tur": "arac_cagrisi",
-   "cagri": 27
-  },
-  {
    "ad": "mcp__87f2c476-33d3-4d36-b762-c5aac20c7db6__search_threads",
    "tur": "arac_cagrisi",
    "cagri": 26
-  },
-  {
-   "ad": "mcp__Claude_Browser__tabs_context",
-   "tur": "arac_cagrisi",
-   "cagri": 25
   },
   {
    "ad": "mcp__ccd_session_mgmt__list_events",
@@ -22171,9 +22464,19 @@
    "cagri": 23
   },
   {
+   "ad": "mcp__Claude_Browser__tabs_create",
+   "tur": "arac_cagrisi",
+   "cagri": 23
+  },
+  {
    "ad": "mcp__ccd_session_mgmt__set_session_model",
    "tur": "arac_cagrisi",
    "cagri": 23
+  },
+  {
+   "ad": "mcp__ccd_session__dismiss_task",
+   "tur": "arac_cagrisi",
+   "cagri": 22
   },
   {
    "ad": "mcp__ccd_session_mgmt__set_session_effort",
@@ -22191,19 +22494,14 @@
    "cagri": 20
   },
   {
-   "ad": "mcp__claude-in-chrome__find",
+   "ad": "mcp__ccd_session_mgmt__set_session_permission_mode",
    "tur": "arac_cagrisi",
    "cagri": 20
   },
   {
-   "ad": "mcp__Claude_Browser__tabs_create",
+   "ad": "mcp__claude-in-chrome__read_network_requests",
    "tur": "arac_cagrisi",
-   "cagri": 19
-  },
-  {
-   "ad": "mcp__ccd_session__dismiss_task",
-   "tur": "arac_cagrisi",
-   "cagri": 19
+   "cagri": 18
   },
   {
    "ad": "mcp__Claude_Browser__tabs_close",
@@ -22211,27 +22509,17 @@
    "cagri": 16
   },
   {
+   "ad": "mcp__Claude_Browser__read_page",
+   "tur": "arac_cagrisi",
+   "cagri": 15
+  },
+  {
    "ad": "mcp__ccd_session_mgmt__get_session",
    "tur": "arac_cagrisi",
    "cagri": 15
   },
   {
-   "ad": "mcp__Claude_Browser__read_page",
-   "tur": "arac_cagrisi",
-   "cagri": 12
-  },
-  {
-   "ad": "mcp__ccd_session_mgmt__set_session_permission_mode",
-   "tur": "arac_cagrisi",
-   "cagri": 9
-  },
-  {
    "ad": "mcp__Claude_Browser__preview_logs",
-   "tur": "arac_cagrisi",
-   "cagri": 8
-  },
-  {
-   "ad": "mcp__claude-in-chrome__read_network_requests",
    "tur": "arac_cagrisi",
    "cagri": 8
   },
@@ -22246,9 +22534,19 @@
    "cagri": 5
   },
   {
+   "ad": "mcp__claude-in-chrome__list_connected_browsers",
+   "tur": "arac_cagrisi",
+   "cagri": 5
+  },
+  {
    "ad": "mcp__terminal__read_terminal",
    "tur": "arac_cagrisi",
    "cagri": 5
+  },
+  {
+   "ad": "mcp__ccd_view__show_pane",
+   "tur": "arac_cagrisi",
+   "cagri": 4
   },
   {
    "ad": "mcp__claude-in-chrome__read_page",
@@ -22272,6 +22570,11 @@
   },
   {
    "ad": "mcp__Claude_Browser__preview_list",
+   "tur": "arac_cagrisi",
+   "cagri": 2
+  },
+  {
+   "ad": "mcp__Claude_Browser__tabs_select",
    "tur": "arac_cagrisi",
    "cagri": 2
   },
@@ -22301,17 +22604,12 @@
    "cagri": 2
   },
   {
-   "ad": "mcp__ccd_view__show_pane",
+   "ad": "mcp__ccd_view__get_layout",
    "tur": "arac_cagrisi",
    "cagri": 2
   },
   {
    "ad": "mcp__claude-in-chrome__form_input",
-   "tur": "arac_cagrisi",
-   "cagri": 2
-  },
-  {
-   "ad": "mcp__claude-in-chrome__list_connected_browsers",
    "tur": "arac_cagrisi",
    "cagri": 2
   },
@@ -22331,6 +22629,11 @@
    "cagri": 2
   },
   {
+   "ad": "EnterPlanMode",
+   "tur": "arac_cagrisi",
+   "cagri": 1
+  },
+  {
    "ad": "RemoteTrigger",
    "tur": "arac_cagrisi",
    "cagri": 1
@@ -22346,7 +22649,12 @@
    "cagri": 1
   },
   {
-   "ad": "mcp__Claude_Browser__tabs_select",
+   "ad": "mcp__Claude_Browser__form_input",
+   "tur": "arac_cagrisi",
+   "cagri": 1
+  },
+  {
+   "ad": "mcp__Claude_Code_iOS_Simulator__control",
    "tur": "arac_cagrisi",
    "cagri": 1
   },
@@ -22376,6 +22684,11 @@
    "cagri": 1
   },
   {
+   "ad": "mcp__ccd_window__get_window_layout",
+   "tur": "arac_cagrisi",
+   "cagri": 1
+  },
+  {
    "ad": "mcp__claude-in-chrome__resize_window",
    "tur": "arac_cagrisi",
    "cagri": 1
@@ -22388,152 +22701,152 @@
   {
    "ad": "echo",
    "tur": "komut",
-   "cagri": 55736
+   "cagri": 56779
   },
   {
    "ad": "grep",
    "tur": "komut",
-   "cagri": 49650
+   "cagri": 50613
   },
   {
    "ad": "cd",
    "tur": "komut",
-   "cagri": 35418
+   "cagri": 35832
   },
   {
    "ad": "head",
    "tur": "komut",
-   "cagri": 34175
+   "cagri": 34634
   },
   {
    "ad": "python3",
    "tur": "komut",
-   "cagri": 23591
+   "cagri": 24074
   },
   {
    "ad": "sed",
    "tur": "komut",
-   "cagri": 18749
+   "cagri": 19117
   },
   {
    "ad": "ls",
    "tur": "komut",
-   "cagri": 13372
+   "cagri": 13606
   },
   {
    "ad": "cat",
    "tur": "komut",
-   "cagri": 13080
+   "cagri": 13224
   },
   {
    "ad": "cut",
    "tur": "komut",
-   "cagri": 12770
+   "cagri": 13058
   },
   {
    "ad": "git",
    "tur": "komut",
-   "cagri": 12628
+   "cagri": 12835
   },
   {
    "ad": "tail",
    "tur": "komut",
-   "cagri": 8462
+   "cagri": 8797
   },
   {
    "ad": "wc",
    "tur": "komut",
-   "cagri": 7408
+   "cagri": 7530
   },
   {
    "ad": "awk",
    "tur": "komut",
-   "cagri": 4214
+   "cagri": 4340
   },
   {
    "ad": "sort",
    "tur": "komut",
-   "cagri": 4085
+   "cagri": 4129
   },
   {
    "ad": "curl",
    "tur": "komut",
-   "cagri": 2555
+   "cagri": 2568
   },
   {
    "ad": "find",
    "tur": "komut",
-   "cagri": 2432
+   "cagri": 2464
   },
   {
    "ad": "date",
    "tur": "komut",
-   "cagri": 2337
+   "cagri": 2408
   },
   {
    "ad": "printf",
    "tur": "komut",
-   "cagri": 2328
+   "cagri": 2361
   },
   {
    "ad": "tr",
    "tur": "komut",
-   "cagri": 2212
+   "cagri": 2252
   },
   {
    "ad": "gh",
    "tur": "komut",
-   "cagri": 2211
+   "cagri": 2249
   },
   {
    "ad": "node",
    "tur": "komut",
-   "cagri": 2136
+   "cagri": 2186
   },
   {
    "ad": "mkdir",
    "tur": "komut",
-   "cagri": 1836
+   "cagri": 1855
   },
   {
    "ad": "uniq",
    "tur": "komut",
-   "cagri": 1704
+   "cagri": 1717
   },
   {
    "ad": "[",
    "tur": "komut",
-   "cagri": 1472
+   "cagri": 1503
   },
   {
    "ad": "cp",
    "tur": "komut",
-   "cagri": 1412
+   "cagri": 1442
   },
   {
    "ad": "sleep",
    "tur": "komut",
-   "cagri": 1086
+   "cagri": 1122
   },
   {
    "ad": "tee",
    "tur": "komut",
-   "cagri": 897
+   "cagri": 898
   },
   {
    "ad": "rm",
    "tur": "komut",
-   "cagri": 799
+   "cagri": 811
   },
   {
    "ad": "cmp",
    "tur": "komut",
-   "cagri": 751
+   "cagri": 770
   },
   {
    "ad": "diff",
    "tur": "komut",
-   "cagri": 627
+   "cagri": 641
   },
   {
    "ad": "bash",
@@ -22543,7 +22856,7 @@
   {
    "ad": "id",
    "tur": "komut",
-   "cagri": 438
+   "cagri": 440
   },
   {
    "ad": "pgrep",
@@ -22553,7 +22866,7 @@
   {
    "ad": "shasum",
    "tur": "komut",
-   "cagri": 414
+   "cagri": 421
   },
   {
    "ad": "perl",
@@ -22563,17 +22876,17 @@
   {
    "ad": "read",
    "tur": "komut",
-   "cagri": 375
+   "cagri": 379
   },
   {
    "ad": "which",
    "tur": "komut",
-   "cagri": 315
+   "cagri": 317
   },
   {
    "ad": "seq",
    "tur": "komut",
-   "cagri": 279
+   "cagri": 288
   },
   {
    "ad": "ps",
@@ -22583,17 +22896,22 @@
   {
    "ad": "fold",
    "tur": "komut",
-   "cagri": 198
+   "cagri": 202
   },
   {
    "ad": "chmod",
    "tur": "komut",
-   "cagri": 196
+   "cagri": 197
   },
   {
    "ad": "stat",
    "tur": "komut",
-   "cagri": 190
+   "cagri": 191
+  },
+  {
+   "ad": "mv",
+   "tur": "komut",
+   "cagri": 184
   },
   {
    "ad": "psql",
@@ -22601,14 +22919,9 @@
    "cagri": 182
   },
   {
-   "ad": "mv",
-   "tur": "komut",
-   "cagri": 180
-  },
-  {
    "ad": "lsof",
    "tur": "komut",
-   "cagri": 160
+   "cagri": 167
   },
   {
    "ad": "dig",
@@ -22618,7 +22931,7 @@
   {
    "ad": "dirname",
    "tur": "komut",
-   "cagri": 149
+   "cagri": 152
   },
   {
    "ad": "pg_ctl",
@@ -22628,7 +22941,7 @@
   {
    "ad": "pkill",
    "tur": "komut",
-   "cagri": 134
+   "cagri": 135
   },
   {
    "ad": "tar",
@@ -22636,14 +22949,24 @@
    "cagri": 121
   },
   {
+   "ad": "nl",
+   "tur": "komut",
+   "cagri": 120
+  },
+  {
    "ad": "basename",
    "tur": "komut",
-   "cagri": 117
+   "cagri": 118
   },
   {
    "ad": "supabase",
    "tur": "komut",
    "cagri": 107
+  },
+  {
+   "ad": "true",
+   "tur": "komut",
+   "cagri": 105
   },
   {
    "ad": "npx",
@@ -22656,14 +22979,24 @@
    "cagri": 98
   },
   {
-   "ad": "true",
-   "tur": "komut",
-   "cagri": 98
-  },
-  {
    "ad": "kill",
    "tur": "komut",
    "cagri": 87
+  },
+  {
+   "ad": "du",
+   "tur": "komut",
+   "cagri": 84
+  },
+  {
+   "ad": "exit",
+   "tur": "komut",
+   "cagri": 83
+  },
+  {
+   "ad": "test",
+   "tur": "komut",
+   "cagri": 83
   },
   {
    "ad": "sips",
@@ -22671,39 +23004,19 @@
    "cagri": 82
   },
   {
-   "ad": "test",
-   "tur": "komut",
-   "cagri": 82
-  },
-  {
-   "ad": "du",
-   "tur": "komut",
-   "cagri": 81
-  },
-  {
    "ad": "ex",
    "tur": "komut",
    "cagri": 81
   },
   {
-   "ad": "nl",
+   "ad": "set",
    "tur": "komut",
-   "cagri": 81
-  },
-  {
-   "ad": "exit",
-   "tur": "komut",
-   "cagri": 79
+   "cagri": 77
   },
   {
    "ad": "pwd",
    "tur": "komut",
    "cagri": 74
-  },
-  {
-   "ad": "set",
-   "tur": "komut",
-   "cagri": 73
   },
   {
    "ad": "w",
@@ -22712,6 +23025,11 @@
   },
   {
    "ad": "md5",
+   "tur": "komut",
+   "cagri": 50
+  },
+  {
+   "ad": "paste",
    "tur": "komut",
    "cagri": 49
   },
@@ -22736,9 +23054,9 @@
    "cagri": 45
   },
   {
-   "ad": "paste",
+   "ad": "comm",
    "tur": "komut",
-   "cagri": 45
+   "cagri": 42
   },
   {
    "ad": "npm",
@@ -22746,7 +23064,12 @@
    "cagri": 39
   },
   {
-   "ad": "comm",
+   "ad": "print",
+   "tur": "komut",
+   "cagri": 38
+  },
+  {
+   "ad": "base64",
    "tur": "komut",
    "cagri": 37
   },
@@ -22754,11 +23077,6 @@
    "ad": "mktemp",
    "tur": "komut",
    "cagri": 37
-  },
-  {
-   "ad": "print",
-   "tur": "komut",
-   "cagri": 36
   },
   {
    "ad": "file",
@@ -22776,12 +23094,12 @@
    "cagri": 30
   },
   {
-   "ad": "pg_isready",
+   "ad": "xxd",
    "tur": "komut",
-   "cagri": 26
+   "cagri": 28
   },
   {
-   "ad": "xxd",
+   "ad": "pg_isready",
    "tur": "komut",
    "cagri": 26
   },
@@ -22794,11 +23112,6 @@
    "ad": "sandbox-exec",
    "tur": "komut",
    "cagri": 24
-  },
-  {
-   "ad": "base64",
-   "tur": "komut",
-   "cagri": 22
   },
   {
    "ad": "sh",
@@ -22818,7 +23131,7 @@
   {
    "ad": "wait",
    "tur": "komut",
-   "cagri": 19
+   "cagri": 20
   },
   {
    "ad": "strip",
@@ -22826,14 +23139,14 @@
    "cagri": 17
   },
   {
+   "ad": "open",
+   "tur": "komut",
+   "cagri": 16
+  },
+  {
    "ad": "unzip",
    "tur": "komut",
    "cagri": 15
-  },
-  {
-   "ad": "open",
-   "tur": "komut",
-   "cagri": 14
   },
   {
    "ad": "openssl",
@@ -22844,6 +23157,11 @@
    "ad": "dd",
    "tur": "komut",
    "cagri": 13
+  },
+  {
+   "ad": "pbpaste",
+   "tur": "komut",
+   "cagri": 11
   },
   {
    "ad": "defaults",
@@ -22897,11 +23215,6 @@
   },
   {
    "ad": "nslookup",
-   "tur": "komut",
-   "cagri": 8
-  },
-  {
-   "ad": "pbpaste",
    "tur": "komut",
    "cagri": 8
   },
@@ -22996,6 +23309,11 @@
    "cagri": 4
   },
   {
+   "ad": "split",
+   "tur": "komut",
+   "cagri": 4
+  },
+  {
    "ad": "type",
    "tur": "komut",
    "cagri": 4
@@ -23007,6 +23325,11 @@
   },
   {
    "ad": "docker",
+   "tur": "komut",
+   "cagri": 3
+  },
+  {
+   "ad": "jobs",
    "tur": "komut",
    "cagri": 3
   },
@@ -23141,11 +23464,6 @@
    "cagri": 1
   },
   {
-   "ad": "jobs",
-   "tur": "komut",
-   "cagri": 1
-  },
-  {
    "ad": "join",
    "tur": "komut",
    "cagri": 1
@@ -23253,17 +23571,17 @@
   {
    "ad": "kur_cerceve.py",
    "tur": "betik",
-   "cagri": 255
+   "cagri": 262
   },
   {
    "ad": "kur_r.py",
    "tur": "betik",
-   "cagri": 177
+   "cagri": 182
   },
   {
    "ad": "ipucu.py",
    "tur": "betik",
-   "cagri": 166
+   "cagri": 168
   },
   {
    "ad": "kasa.sh",
@@ -23273,7 +23591,12 @@
   {
    "ad": "bas.py",
    "tur": "betik",
-   "cagri": 151
+   "cagri": 153
+  },
+  {
+   "ad": "github.sh",
+   "tur": "betik",
+   "cagri": 133
   },
   {
    "ad": "n8n.sh",
@@ -23281,14 +23604,9 @@
    "cagri": 127
   },
   {
-   "ad": "github.sh",
-   "tur": "betik",
-   "cagri": 126
-  },
-  {
    "ad": "kur_log.py",
    "tur": "betik",
-   "cagri": 117
+   "cagri": 118
   },
   {
    "ad": "kur_insider.py",
@@ -23303,7 +23621,7 @@
   {
    "ad": "olc.py",
    "tur": "betik",
-   "cagri": 95
+   "cagri": 96
   },
   {
    "ad": "denetle.py",
@@ -23316,6 +23634,11 @@
    "cagri": 87
   },
   {
+   "ad": "kur_cevap.py",
+   "tur": "betik",
+   "cagri": 84
+  },
+  {
    "ad": "kur_vaka.py",
    "tur": "betik",
    "cagri": 83
@@ -23323,7 +23646,7 @@
   {
    "ad": "kur_ortak.py",
    "tur": "betik",
-   "cagri": 80
+   "cagri": 81
   },
   {
    "ad": "olc.js",
@@ -23338,7 +23661,7 @@
   {
    "ad": "robot.sh",
    "tur": "betik",
-   "cagri": 69
+   "cagri": 72
   },
   {
    "ad": "vt.sh",
@@ -23351,14 +23674,9 @@
    "cagri": 64
   },
   {
-   "ad": "kur_cevap.py",
-   "tur": "betik",
-   "cagri": 63
-  },
-  {
    "ad": "envanter.py",
    "tur": "betik",
-   "cagri": 57
+   "cagri": 62
   },
   {
    "ad": "kur_robotla.py",
@@ -23371,14 +23689,14 @@
    "cagri": 51
   },
   {
-   "ad": "kur.py",
-   "tur": "betik",
-   "cagri": 48
-  },
-  {
    "ad": "robots-envanter.test.mjs",
    "tur": "betik",
-   "cagri": 46
+   "cagri": 51
+  },
+  {
+   "ad": "kur.py",
+   "tur": "betik",
+   "cagri": 50
   },
   {
    "ad": "sina.js",
@@ -23391,14 +23709,14 @@
    "cagri": 45
   },
   {
+   "ad": "kesit.py",
+   "tur": "betik",
+   "cagri": 43
+  },
+  {
    "ad": "olc.mjs",
    "tur": "betik",
    "cagri": 42
-  },
-  {
-   "ad": "kesit.py",
-   "tur": "betik",
-   "cagri": 41
   },
   {
    "ad": "teklif.py",
@@ -23496,6 +23814,11 @@
    "cagri": 28
   },
   {
+   "ad": "ctx.py",
+   "tur": "betik",
+   "cagri": 27
+  },
+  {
    "ad": "vercel.sh",
    "tur": "betik",
    "cagri": 27
@@ -23514,6 +23837,11 @@
    "ad": "tara.py",
    "tur": "betik",
    "cagri": 25
+  },
+  {
+   "ad": "cevap-sayfalari.test.mjs",
+   "tur": "betik",
+   "cagri": 24
   },
   {
    "ad": "ocr.py",
@@ -23539,11 +23867,6 @@
    "ad": "ozet.py",
    "tur": "betik",
    "cagri": 23
-  },
-  {
-   "ad": "ctx.py",
-   "tur": "betik",
-   "cagri": 22
   },
   {
    "ad": "teslim.py",
@@ -23661,7 +23984,7 @@
    "cagri": 16
   },
   {
-   "ad": "cevap-sayfalari.test.mjs",
+   "ad": "ara.py",
    "tur": "betik",
    "cagri": 15
   },
@@ -23736,6 +24059,16 @@
    "cagri": 13
   },
   {
+   "ad": "magician_olc.py",
+   "tur": "betik",
+   "cagri": 13
+  },
+  {
+   "ad": "olc375.js",
+   "tur": "betik",
+   "cagri": 13
+  },
+  {
    "ad": "sina_rfc.py",
    "tur": "betik",
    "cagri": 13
@@ -23751,11 +24084,6 @@
    "cagri": 12
   },
   {
-   "ad": "magician_olc.py",
-   "tur": "betik",
-   "cagri": 12
-  },
-  {
    "ad": "mut.py",
    "tur": "betik",
    "cagri": 12
@@ -23766,7 +24094,7 @@
    "cagri": 12
   },
   {
-   "ad": "olc375.js",
+   "ad": "olcum-robotu.sh",
    "tur": "betik",
    "cagri": 12
   },
@@ -23817,11 +24145,6 @@
   },
   {
    "ad": "olc3.py",
-   "tur": "betik",
-   "cagri": 11
-  },
-  {
-   "ad": "olcum-robotu.sh",
    "tur": "betik",
    "cagri": 11
   },
@@ -23897,11 +24220,6 @@
   },
   {
    "ad": "alinti.py",
-   "tur": "betik",
-   "cagri": 9
-  },
-  {
-   "ad": "ara.py",
    "tur": "betik",
    "cagri": 9
   },
@@ -24261,6 +24579,11 @@
    "cagri": 6
   },
   {
+   "ad": "logo-ana.test.mjs",
+   "tur": "betik",
+   "cagri": 6
+  },
+  {
    "ad": "m15.py",
    "tur": "betik",
    "cagri": 6
@@ -24501,11 +24824,6 @@
    "cagri": 5
   },
   {
-   "ad": "logo-ana.test.mjs",
-   "tur": "betik",
-   "cagri": 5
-  },
-  {
    "ad": "n8n_sql_denetimi.py",
    "tur": "betik",
    "cagri": 5
@@ -24717,6 +25035,11 @@
   },
   {
    "ad": "kirmizi-sinayici.py",
+   "tur": "betik",
+   "cagri": 4
+  },
+  {
+   "ad": "kontrast.py",
    "tur": "betik",
    "cagri": 4
   },
@@ -25111,6 +25434,11 @@
    "cagri": 3
   },
   {
+   "ad": "govde_duzelt.py",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
    "ad": "govde_uygula.py",
    "tur": "betik",
    "cagri": 3
@@ -25122,6 +25450,11 @@
   },
   {
    "ad": "hucre.py",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
+   "ad": "indeks.py",
    "tur": "betik",
    "cagri": 3
   },
@@ -25207,11 +25540,6 @@
   },
   {
    "ad": "konsol.js",
-   "tur": "betik",
-   "cagri": 3
-  },
-  {
-   "ad": "kontrast.py",
    "tur": "betik",
    "cagri": 3
   },
@@ -25601,6 +25929,11 @@
    "cagri": 3
   },
   {
+   "ad": "tekrar.sh",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
    "ad": "terim_tarayici.js",
    "tur": "betik",
    "cagri": 3
@@ -25699,6 +26032,11 @@
    "ad": "yigin.sh",
    "tur": "betik",
    "cagri": 3
+  },
+  {
+   "ad": "09-basim.py",
+   "tur": "betik",
+   "cagri": 2
   },
   {
    "ad": "a.sh",
@@ -26186,6 +26524,11 @@
    "cagri": 2
   },
   {
+   "ad": "hizmet.py",
+   "tur": "betik",
+   "cagri": 2
+  },
+  {
    "ad": "html2pdf.mjs",
    "tur": "betik",
    "cagri": 2
@@ -26217,11 +26560,6 @@
   },
   {
    "ad": "ince_isaretci.py",
-   "tur": "betik",
-   "cagri": 2
-  },
-  {
-   "ad": "indeks.py",
    "tur": "betik",
    "cagri": 2
   },
@@ -27091,6 +27429,16 @@
    "cagri": 2
   },
   {
+   "ad": "yapi.py",
+   "tur": "betik",
+   "cagri": 2
+  },
+  {
+   "ad": "yaz.py",
+   "tur": "betik",
+   "cagri": 2
+  },
+  {
    "ad": "yeniden_bas.py",
    "tur": "betik",
    "cagri": 2
@@ -27106,7 +27454,22 @@
    "cagri": 2
   },
   {
+   "ad": "01-yasak.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "02-baglanti-kimlik.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "02-sozluk.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "03-c100.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -27116,7 +27479,17 @@
    "cagri": 1
   },
   {
+   "ad": "04-ek-esleme.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "04-ic-baglanti.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "05-bulgu.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -27131,12 +27504,22 @@
    "cagri": 1
   },
   {
+   "ad": "06-gorunurluk.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "06-mobil-olc.js",
    "tur": "betik",
    "cagri": 1
   },
   {
    "ad": "07-dayanak-satir.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "07-eti.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -27151,7 +27534,17 @@
    "cagri": 1
   },
   {
+   "ad": "08-dayanak.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "09-sozluk.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "09b-basim.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -27161,7 +27554,57 @@
    "cagri": 1
   },
   {
+   "ad": "10-statik.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "11-baglanti.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "11-sozluk-3.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "12-dis.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "13-vaka.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "14-canli.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "15-i18n.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "16-marka-satir.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "17-satirlar.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "18-izinli.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "19-izinli2.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -27217,6 +27660,11 @@
   },
   {
    "ad": "agac.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "ai.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -27486,6 +27934,11 @@
    "cagri": 1
   },
   {
+   "ad": "bassiz.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "batch_verify.py",
    "tur": "betik",
    "cagri": 1
@@ -27526,6 +27979,11 @@
    "cagri": 1
   },
   {
+   "ad": "bol.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "bolum.py",
    "tur": "betik",
    "cagri": 1
@@ -27557,6 +28015,26 @@
   },
   {
    "ad": "c-karsilastir.mjs",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "c12.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "c1son.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "c2.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "c3.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -27737,6 +28215,11 @@
   },
   {
    "ad": "cross.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "cs.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -28556,11 +29039,6 @@
    "cagri": 1
   },
   {
-   "ad": "govde_duzelt.py",
-   "tur": "betik",
-   "cagri": 1
-  },
-  {
    "ad": "govde_guncelle.py",
    "tur": "betik",
    "cagri": 1
@@ -28582,6 +29060,11 @@
   },
   {
    "ad": "gram.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "grup.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -28727,11 +29210,6 @@
   },
   {
    "ad": "hizli.py",
-   "tur": "betik",
-   "cagri": 1
-  },
-  {
-   "ad": "hizmet.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -29462,6 +29940,11 @@
   },
   {
    "ad": "lh_kendi.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "lines.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -31016,6 +31499,11 @@
    "cagri": 1
   },
   {
+   "ad": "sis.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "slice.py",
    "tur": "betik",
    "cagri": 1
@@ -31721,11 +32209,6 @@
    "cagri": 1
   },
   {
-   "ad": "yapi.py",
-   "tur": "betik",
-   "cagri": 1
-  },
-  {
    "ad": "yarim.py",
    "tur": "betik",
    "cagri": 1
@@ -31846,6 +32329,11 @@
    "cagri": 1
   },
   {
+   "ad": "yuk.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "z.py",
    "tur": "betik",
    "cagri": 1
@@ -31882,7 +32370,7 @@
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Cron Retry (queued mesajlari) [TR uyum + Y-2] -eski 2026",
+     "ad": "Recla - Cron Retry (queued mesajlari) [TR uyum + Y-2] -eski…",
      "durum": "kapali"
     },
     {
@@ -31890,63 +32378,63 @@
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Insider Testi (recla.app/insider-test → events insider.y",
+     "ad": "Recla - Insider Testi (recla.app/insider-test → events… · 1/14",
      "durum": "acik"
     },
     {
-     "ad": "Recla - Insider Testi (recla.app/insider-test → events insider.y",
+     "ad": "Recla - Insider Testi (recla.app/insider-test → events… · 2/14",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Insider Testi (recla.app/insider-test → events insider.y",
+     "ad": "Recla - Insider Testi (recla.app/insider-test → events… · 3/14",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Insider Testi (recla.app/insider-test → events insider.y",
+     "ad": "Recla - Insider Testi (recla.app/insider-test → events… · 4/14",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Insider Testi (recla.app/insider-test → events insider.y",
+     "ad": "Recla - Insider Testi (recla.app/insider-test → events… · 5/14",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Insider Testi (recla.app/insider-test → events insider.y",
+     "ad": "Recla - Insider Testi (recla.app/insider-test → events… · 6/14",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Insider Testi (recla.app/insider-test → events insider.y",
+     "ad": "Recla - Insider Testi (recla.app/insider-test → events… · 7/14",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Insider Testi (recla.app/insider-test → events insider.y",
+     "ad": "Recla - Insider Testi (recla.app/insider-test → events… · 8/14",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Insider Testi (recla.app/insider-test → events insider.y",
+     "ad": "Recla - Insider Testi (recla.app/insider-test → events… · 9/14",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Insider Testi (recla.app/insider-test → events insider.y",
+     "ad": "Recla - Insider Testi (recla.app/insider-test → events… · 10/14",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Insider Testi (recla.app/insider-test → events insider.y",
+     "ad": "Recla - Insider Testi (recla.app/insider-test → events… · 11/14",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Insider Testi (recla.app/insider-test → events insider.y",
+     "ad": "Recla - Insider Testi (recla.app/insider-test → events… · 12/14",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Insider Testi (recla.app/insider-test → events insider.y",
+     "ad": "Recla - Insider Testi (recla.app/insider-test → events… · 13/14",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Insider Testi (recla.app/insider-test → events insider.y",
+     "ad": "Recla - Insider Testi (recla.app/insider-test → events… · 14/14",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Instagram DM Inbound (Meta webhook) -eski 20260925-09454",
+     "ad": "Recla - Instagram DM Inbound (Meta webhook) -eski…",
      "durum": "kapali"
     },
     {
@@ -31954,7 +32442,7 @@
      "durum": "acik"
     },
     {
-     "ad": "Recla - Instagram DM Inbound (Meta webhook) [uyum] -eski 2026092",
+     "ad": "Recla - Instagram DM Inbound (Meta webhook) [uyum] -eski…",
      "durum": "kapali"
     },
     {
@@ -31978,7 +32466,7 @@
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Mail Bounce/Complaint (Resend webhook) -eski 20260924-17",
+     "ad": "Recla - Mail Bounce/Complaint (Resend webhook) -eski…",
      "durum": "kapali"
     },
     {
@@ -31990,7 +32478,7 @@
      "durum": "acik"
     },
     {
-     "ad": "Recla - Mail Outbound (BYO + trial fallback) -eski 20260922-0641",
+     "ad": "Recla - Mail Outbound (BYO + trial fallback) -eski…",
      "durum": "kapali"
     },
     {
@@ -31998,11 +32486,11 @@
      "durum": "acik"
     },
     {
-     "ad": "Recla - Mail Outbound (BYO + trial fallback) [TR uyum] -eski 202",
+     "ad": "Recla - Mail Outbound (BYO + trial fallback) [TR uyum] -eski… · 1/2",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Mail Outbound (BYO + trial fallback) [TR uyum] -eski 202",
+     "ad": "Recla - Mail Outbound (BYO + trial fallback) [TR uyum] -eski… · 2/2",
      "durum": "kapali"
     },
     {
@@ -32018,147 +32506,147 @@
      "durum": "acik"
     },
     {
-     "ad": "Recla - Teşhis Formu (recla.app/teshis → lead + rıza + onay e-po",
+     "ad": "Recla - Teşhis Formu (recla.app/teshis → lead + rıza + onay… · 1/5",
      "durum": "acik"
     },
     {
-     "ad": "Recla - Teşhis Formu (recla.app/teshis → lead + rıza + onay e-po",
+     "ad": "Recla - Teşhis Formu (recla.app/teshis → lead + rıza + onay… · 2/5",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Teşhis Formu (recla.app/teshis → lead + rıza + onay e-po",
+     "ad": "Recla - Teşhis Formu (recla.app/teshis → lead + rıza + onay… · 3/5",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Teşhis Formu (recla.app/teshis → lead + rıza + onay e-po",
+     "ad": "Recla - Teşhis Formu (recla.app/teshis → lead + rıza + onay… · 4/5",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Teşhis Formu (recla.app/teshis → lead + rıza + onay e-po",
+     "ad": "Recla - Teşhis Formu (recla.app/teshis → lead + rıza + onay… · 5/5",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet + hell",
+     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet +… · 1/9",
      "durum": "acik"
     },
     {
-     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet + hell",
+     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet +… · 2/9",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet + hell",
+     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet +… · 3/9",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet + hell",
+     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet +… · 4/9",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet + hell",
+     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet +… · 5/9",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet + hell",
+     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet +… · 6/9",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet + hell",
+     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet +… · 7/9",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet + hell",
+     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet +… · 8/9",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet + hell",
+     "ad": "Recla - Vapi Arama Özeti (end-of-call → events arama.ozet +… · 9/9",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Randevu (sesli ajan aracı → Cal.com boş saat + rand",
+     "ad": "Recla - Vapi Randevu (sesli ajan aracı → Cal.com boş saat +… · 1/8",
      "durum": "acik"
     },
     {
-     "ad": "Recla - Vapi Randevu (sesli ajan aracı → Cal.com boş saat + rand",
+     "ad": "Recla - Vapi Randevu (sesli ajan aracı → Cal.com boş saat +… · 2/8",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Randevu (sesli ajan aracı → Cal.com boş saat + rand",
+     "ad": "Recla - Vapi Randevu (sesli ajan aracı → Cal.com boş saat +… · 3/8",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Randevu (sesli ajan aracı → Cal.com boş saat + rand",
+     "ad": "Recla - Vapi Randevu (sesli ajan aracı → Cal.com boş saat +… · 4/8",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Randevu (sesli ajan aracı → Cal.com boş saat + rand",
+     "ad": "Recla - Vapi Randevu (sesli ajan aracı → Cal.com boş saat +… · 5/8",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Randevu (sesli ajan aracı → Cal.com boş saat + rand",
+     "ad": "Recla - Vapi Randevu (sesli ajan aracı → Cal.com boş saat +… · 6/8",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Randevu (sesli ajan aracı → Cal.com boş saat + rand",
+     "ad": "Recla - Vapi Randevu (sesli ajan aracı → Cal.com boş saat +… · 7/8",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Randevu (sesli ajan aracı → Cal.com boş saat + rand",
+     "ad": "Recla - Vapi Randevu (sesli ajan aracı → Cal.com boş saat +… · 8/8",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan → Va",
+     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan… · 1/10",
      "durum": "acik"
     },
     {
-     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan → Va",
+     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan… · 2/10",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan → Va",
+     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan… · 3/10",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan → Va",
+     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan… · 4/10",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan → Va",
+     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan… · 5/10",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan → Va",
+     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan… · 6/10",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan → Va",
+     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan… · 7/10",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan → Va",
+     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan… · 8/10",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan → Va",
+     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan… · 9/10",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan → Va",
+     "ad": "Recla - Vapi Web Görüşmesi (recla.app/robotla-konus → tavan… · 10/10",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Web Görüşmesi SINAMA İKİZİ (yalnız canlı tavan sına",
+     "ad": "Recla - Vapi Web Görüşmesi SINAMA İKİZİ (yalnız canlı tavan… · 1/4",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Web Görüşmesi SINAMA İKİZİ (yalnız canlı tavan sına",
+     "ad": "Recla - Vapi Web Görüşmesi SINAMA İKİZİ (yalnız canlı tavan… · 2/4",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Web Görüşmesi SINAMA İKİZİ (yalnız canlı tavan sına",
+     "ad": "Recla - Vapi Web Görüşmesi SINAMA İKİZİ (yalnız canlı tavan… · 3/4",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - Vapi Web Görüşmesi SINAMA İKİZİ (yalnız canlı tavan sına",
+     "ad": "Recla - Vapi Web Görüşmesi SINAMA İKİZİ (yalnız canlı tavan… · 4/4",
      "durum": "kapali"
     },
     {
@@ -32174,67 +32662,67 @@
      "durum": "kapali"
     },
     {
-     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████ k",
+     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████… · 1/16",
      "durum": "acik"
     },
     {
-     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████ k",
+     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████… · 2/16",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████ k",
+     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████… · 3/16",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████ k",
+     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████… · 4/16",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████ k",
+     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████… · 5/16",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████ k",
+     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████… · 6/16",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████ k",
+     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████… · 7/16",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████ k",
+     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████… · 8/16",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████ k",
+     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████… · 9/16",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████ k",
+     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████… · 10/16",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████ k",
+     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████… · 11/16",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████ k",
+     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████… · 12/16",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████ k",
+     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████… · 13/16",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████ k",
+     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████… · 14/16",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████ k",
+     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████… · 15/16",
      "durum": "kapali"
     },
     {
-     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████ k",
+     "ad": "Recla - İşletme Teşhisi (recla.app/api/isletme → Claude → ████… · 16/16",
      "durum": "kapali"
     }
    ]
@@ -32853,6 +33341,9 @@
      "ad": "Claude_Browser"
     },
     {
+     "ad": "Claude_Code_iOS_Simulator"
+    },
+    {
      "ad": "Control_Chrome"
     },
     {
@@ -32872,6 +33363,9 @@
     },
     {
      "ad": "ccd_view"
+    },
+    {
+     "ad": "ccd_window"
     },
     {
      "ad": "claude-in-chrome"
@@ -32968,7 +33462,7 @@
    "parca": [
     {
      "id": "fis",
-     "sayi": 165
+     "sayi": 173
     },
     {
      "id": "etiket",
@@ -32976,7 +33470,7 @@
     },
     {
      "id": "gorev_txt",
-     "sayi": 171
+     "sayi": 174
     }
    ],
    "adlar": []
@@ -32994,7 +33488,7 @@
     },
     {
      "id": "hafiza",
-     "sayi": 30
+     "sayi": 31
     }
    ],
    "adlar": []
@@ -33004,7 +33498,7 @@
    "parca": [
     {
      "id": "karar_dosyasi",
-     "sayi": 130
+     "sayi": 132
     }
    ],
    "adlar": []
@@ -33014,15 +33508,15 @@
    "parca": [
     {
      "id": "kayit",
-     "sayi": 616
+     "sayi": 622
     },
     {
      "id": "rapor",
-     "sayi": 377
+     "sayi": 382
     },
     {
      "id": "hukum",
-     "sayi": 118
+     "sayi": 120
     }
    ],
    "adlar": []
@@ -33094,15 +33588,15 @@
    "parca": [
     {
      "id": "sef",
-     "sayi": 3
+     "sayi": 4
     },
     {
      "id": "isci",
-     "sayi": 55
+     "sayi": 68
     },
     {
      "id": "robot",
-     "sayi": 361
+     "sayi": 366
     }
    ],
    "adlar": []
@@ -33144,14 +33638,14 @@
   "tanim": "$/Bilinc/orkestra/23-VIZYON-VE-TALEPLER.md:134",
   "is_listesi": "$/Bilinc/orkestra/21-IS-LISTESI-24eyl.md:66",
   "tetik": {
-   "kullanici": 477,
-   "sef_fisi": 171,
-   "zamanlayici": 177,
+   "kullanici": 504,
+   "sef_fisi": 174,
+   "zamanlayici": 196,
    "webhook": null
   },
   "bugun": {
-   "tus": 48,
-   "arac_cagrisi": 5350
+   "tus": 75,
+   "arac_cagrisi": 8178
   }
  }
 }
