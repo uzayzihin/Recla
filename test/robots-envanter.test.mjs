@@ -15,12 +15,12 @@ const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SAYFA = readFileSync(path.join(KOK, 'robots.html'), 'utf8');
 const ENV = JSON.parse(readFileSync(path.join(KOK, 'tools/kur/envanter-son.json'), 'utf8'));
 const GUNLUK = ['organizasyon', 'site', 'satis', 'kurulum', 'musteri-bulma'];
-const BOLUM = ['kadro', 'robotlar', 'isci-asistan', 'kayitlar', 'sistemler', 'araclar', 'numarali', 'kaynaklar'];
+const BOLUM = ['kadro', 'robotlar', 'robot-listesi', 'isci-asistan', 'kayitlar', 'sistemler', 'araclar', 'numarali', 'kaynaklar', 'ek'];
 // Kadro sırası (kullanıcı 25 Eyl 23:0x-23:2x, birebir): "hiyerarsi de The Reader - The Run Keyboard - Reader Robot - One Key - Reader
 // Asistanlari bunlardan once hicbir zaman bir baska robot once gelemez" · The Reader + The Run Keyboard tek robot · "Reader Robot dan
 // hemen sonra One Key Robotu gelir bunlarin arasina da hic bir sey giremez" · 6. Robot ve 1-5 araçlardan sonra, kaynak alanlarından önce.
 const TEPE_AD = ['The Reader', 'The Run Keyboard', 'Reader Robot', 'One Key'];
-const SIRA = ['kadro', 'robotlar', 'isci-asistan', 'sistemler', 'araclar', 'numarali', 'kaynaklar'];
+const SIRA = ['kadro', 'robotlar', 'robot-listesi', 'isci-asistan', 'sistemler', 'araclar', 'numarali', 'kaynaklar', 'ek'];
 const AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 const AY_UZUN = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
@@ -51,25 +51,48 @@ function denetle(s, v) {
   const d = duz(s);
   const var_ = (metin, ne) => { if (!d.includes(metin)) sorun.push(`${ne}: "${metin}" sayfada yok`); };
   // 1 · hero sayaçları (görünür <b data-sayac>N</b><span …>etiket</span>)
-  for (const [n, etiket] of [[S.robot, 'robot'], [S.asistan_rol, 'asistan robot rolü'], [S.asistan_kosu, 'asistan robot koşusu']]) {
+  for (const [n, etiket] of [[S.robot, 'robot'], [S.asistan_rol, 'asistan robot rolü'], [S.asistan_kosu, 'asistan robot koşusu'], [S.arac_tam, 'araç']]) {
     if (!new RegExp(`<b data-sayac>${n}</b><span><span data-i18n="k\\d+">${etiket}</span>`).test(s)) sorun.push(`hero sayacı: ${n} ${etiket} yok`);
   }
   if (!new RegExp(`<b data-sayac>${S.sistem}</b><span><span data-i18n="k\\d+">sistem · `).test(s)) sorun.push(`hero sayacı: ${S.sistem} sistem yok`);
-  var_(`${S.robot} robot, ${S.asistan_rol} rolde ${S.asistan_kosu} asistan robot koşusu ve ${S.sistem} sistem`, 'hero cümlesi');
+  var_(`${S.robot} robot, ${S.asistan_rol} rolde ${S.asistan_kosu} asistan robot koşusu, ${S.sistem} sistem ve ${S.arac_tam} araç`, 'hero cümlesi');
   // 2 · ölçüm saati (kadro bölümü + sayfa altı)
   var_(`Ölçüm: ${uzun(v.an)}.`, 'ölçüm saati');
   var_(`${uzun(v.an)} envanterinden`, 'sayfa altı ölçüm saati');
   // 3 · kadro: toplam cümlesi, The Reader, Reader Robot
   const [rr, rk] = toplam(v.asistan.reader || []);
   const [ir, ik] = toplam(v.asistan.isci || []);
-  var_(`${S.robot} robot (tepede ${S.tepe_robot} · adlı ${S.adli_robot} · numaralı ${S.numarali_robot}; hem tepede hem adlı robotlarda duran robot bir kez sayılır${S.robot_kurulmadi ? `, kurulmamış ${S.robot_kurulmadi} adlı robot sayıya girmez` : ''}) · ${S.asistan_rol} asistan robot rolünde ${S.asistan_kosu} koşu (Reader’ın ${rk}, işçi oturumlarının ${ik}, başsız robot koşularının ${S.asistan_kosu - rk - ik}) · ${S.sistem} sistem · ${S.arac_sahip} sahibin ${S.arac} aracı.`, 'kadro cümlesi');
+  var_(`${S.robot} robot (tepede ${S.tepe_robot} · adlı ${S.adli_robot} · ordu ${S.ordu_robot} · görev adıyla ${S.gorev_robot} · numaralı ${S.numarali_robot}; hem tepede hem adlı robotlarda duran robot bir kez sayılır${S.robot_kurulmadi ? `, kurulmamış ${S.robot_kurulmadi} adlı robot sayıya girmez` : ''}) · ${S.asistan_rol} asistan robot rolünde ${S.asistan_kosu} koşu (Reader’ın ${rk}, işçi oturumlarının ${ik}, başsız robot koşularının ${S.asistan_kosu - rk - ik}) · ${S.sistem} sistem · ${S.arac_tam} araç.`, 'kadro cümlesi');
   // 3a · katman 0'da yalnız The Reader (insan 1) · numaralı robotlar robot sayısına girer, açıklanmamış yer girmez
   var_(`İnsan sayısı ayrıca tutulur: ${S.insan}, yalnız The Reader;`, 'katman 0 sayısı');
   if (S.insan !== 1 || (v.insanlar || []).map((x) => x.id).join() !== 'the-reader') sorun.push(`katman 0: ${JSON.stringify((v.insanlar || []).map((x) => x.id))}`);
   // robot = sayılan liste (adlı + tepede olup adlılarda olmayan + numaralı); aynı kimlik iki kez sayılmaz (Reader Robot = reader-claude)
   const sl = v.sayilan_robot || [];
   if (new Set(sl).size !== sl.length) sorun.push(`sayım: aynı robot iki kez: ${sl.filter((x, i) => sl.indexOf(x) !== i).join(', ')}`);
-  if (S.robot !== sl.length || S.robot !== S.adli_robot + S.tepe_robot + (v.numarali || []).length) sorun.push(`robot ${S.robot} ≠ sayılan ${sl.length} / adlı ${S.adli_robot} + tepe ${S.tepe_robot} + numaralı ${(v.numarali || []).length}`);
+  if (S.robot !== sl.length || S.robot !== S.adli_robot + S.tepe_robot + (v.numarali || []).length + (v.ordu || []).length + (v.gorev_robotlari || []).length) sorun.push(`robot ${S.robot} ≠ sayılan ${sl.length} / adlı ${S.adli_robot} + tepe ${S.tepe_robot} + numaralı ${(v.numarali || []).length} + ordu ${(v.ordu || []).length} + görev ${(v.gorev_robotlari || []).length}`);
+  // 3b · TAM SAYIM (26 Eyl, S10): robotlar ad ad · araçlar ad ad · sistemler sınıf sınıf; satır sayısı JSON listesinin boyu (elle sayı 0)
+  const rl = bolum(s, 'robot-listesi') || '';
+  const gSatir = (rl.match(/<tr data-r="gorev">/g) || []).length, oSatir = (rl.match(/<tr data-r="ordu">/g) || []).length;
+  if (gSatir !== (v.gorev_robotlari || []).length || S.gorev_robot !== gSatir) sorun.push(`görev robotu satırı ${gSatir}, envanterde ${(v.gorev_robotlari || []).length} / sayı ${S.gorev_robot}`);
+  if (oSatir !== (v.ordu || []).length) sorun.push(`ordu satırı ${oSatir}, envanterde ${(v.ordu || []).length}`);
+  var_(`${S.gorev_robot} robot görev adıyla:`, 'görev robotu cümlesi');
+  // aynı görev adı iki ayrı robot olmaz (aynı görevin koşusu asistan robotudur)
+  const adlar_ = [...rl.matchAll(/<tr data-r="gorev"><td>([^<]+)/g)].map((x) => katla(x[1]));
+  const cift = adlar_.filter((x, i) => adlar_.indexOf(x) !== i);
+  if (cift.length) sorun.push(`aynı görev adı iki ayrı robot: ${cift.slice(0, 3).join(' | ')}`);
+  // görev adında yol, e-posta, adres süzülmüş olmalı
+  const yol = adlar_.find((x) => /(^|\s)(\/users\/|\/private\/|~\/|\$\/)|(^|[\s(])(tools|bilinc|robotlar|masters|kur|kayit)\/|[\w.+-]+@[\w-]+\.[a-z]{2,}|https?:\/\//.test(x));
+  if (yol) sorun.push(`görev adında süzülmemiş yol/e-posta/adres: ${yol.slice(0, 60)}`);
+  const aSatir = (bolum(s, 'araclar') || '').match(/<tr data-a>/g) || [];
+  if (aSatir.length !== (v.arac_tam || []).length || S.arac_tam !== aSatir.length + S.arac_gizli) sorun.push(`araç satırı ${aSatir.length} + gizli ${S.arac_gizli}, sayı ${S.arac_tam}`);
+  const sisSatir = (v.sistem_tam || []).reduce((t, x) => t + x.satir.length, 0);
+  if (S.sistem !== sisSatir) sorun.push(`sistem ${S.sistem}, sınıf satırları ${sisSatir}`);
+  var_(`${S.sistem} sistem, ${(v.sistem_tam || []).length} sınıf:`, 'sistem sınıfları cümlesi');
+  // The Run Keyboard beş madde · büyük söz gizli
+  const rkb = v.run_keyboard || { tetik: {}, bugun: {} };
+  var_(`Enter sayımı, bugün: ${rkb.bugun.tus} tuş → ${rkb.bugun.arac_cagrisi} araç çağrısı.`, 'Enter sayımı');
+  var_(`Tetik etiketi (son 7 gün): kullanıcı isteği ${rkb.tetik.kullanici} · şef fişi ${rkb.tetik.sef_fisi} · zamanlayıcı ${rkb.tetik.zamanlayici} ·`, 'tetik etiketi');
+  if (/empire|imparatorluk/.test(katla(duz(s)))) sorun.push('büyük söz (empire) sayfada');
   for (const x of v.numarali || []) if (x.katki) var_(`İlk katkısı (${tarih(x.katki)} kaydı):`, `numaralı ${x.id}`);
   const acik = (d.match(/1–5\. Robot · zamanla açıklanacak\. Robot sayısına girmez\./g) || []).length;
   if (acik !== (v.numarali_acik_yer || []).length) sorun.push(`açıklanmamış yer satırı ${acik}, envanterde ${(v.numarali_acik_yer || []).length}`);
@@ -99,8 +122,8 @@ function denetle(s, v) {
     if (r.log && !rb.includes(`href="${r.log}"`)) sorun.push(`robot ${r.id}: ${r.log} bağlantısı yok`);
   }
   // 6 · sistemler, araçlar, kaynak alanları
-  if (!d.includes(`${S.sistem} sistem: `)) sorun.push(`sistemler: "${S.sistem} sistem:" yok`);
-  var_(`Kadronun kullandığı ${S.arac} araç, ${S.arac_sahip} sahip.`, 'araçlar');
+  if (!d.includes(`${S.sistem_durumlu} sistem: `)) sorun.push(`sistemler: "${S.sistem_durumlu} sistem:" yok`);
+  var_(`Dış servislerden kullanılan ${S.arac} araç, ${S.arac_sahip} sahip.`, 'araçlar');
   const ad = { 'strategic-marketing': 'Strategic Marketing', 'ai-automation': 'AI Automation', 'business-mastery': 'Business Mastery', 'profit-systems': 'Profit Systems' };
   for (const x of v.kaynak_alanlari) if (!s.includes(`<b>${x.kayit}</b><span>${ad[x.id]}</span>`)) sorun.push(`kaynak alanı ${x.id} ${x.kayit} yok`);
   var_(`Toplam ${S.kaynak_kayit} kaynak kaydı`, 'kaynak toplamı');
@@ -164,7 +187,7 @@ test('yeşil: envanter kapısının sınırları (sayı, kimlik, zaman; açıkla
   // robot = tanım dosyası olan adlı işçi: her satırın tanım dosyası:satır alanı var
   for (const r of ENV.robotlar) assert.match(r.tanim, /:\d+$/, r.id);
   assert.equal(ENV.sayilar.adli_robot + ENV.sayilar.robot_kurulmadi, ENV.robotlar.length);
-  assert.equal(ENV.sayilar.robot, ENV.sayilar.adli_robot + ENV.sayilar.tepe_robot + ENV.numarali.length);
+  assert.equal(ENV.sayilar.robot, ENV.sayilar.adli_robot + ENV.sayilar.tepe_robot + ENV.numarali.length + ENV.ordu.length + ENV.gorev_robotlari.length);
   assert.equal(ENV.sayilar.robot, ENV.sayilan_robot.length);
   assert.equal(new Set(ENV.sayilan_robot).size, ENV.sayilan_robot.length);
   assert.equal(ENV.sayilan_robot.filter((x) => x === 'reader-claude').length, 1);
@@ -255,4 +278,34 @@ test('kırmızı: aynı robot iki kez sayılırsa (Reader Robot hem tepede hem a
 test('kırmızı: kadro bölümüne düz kesme işareti dönerse durur', () => {
   const s = SAYFA.replace('Reader’ın asistan robotları', "Reader'ın asistan robotları");
   assert.ok(denetle(s, ENV).some((x) => x.startsWith('kesme işareti:')), 'düz kesme yakalanmadı');
+});
+
+// ——— TAM SAYIM kırmızı örnekleri (26 Eyl, S10 fişi): elle yazılmış sayı · aynı görev adı iki robot · görev adında yol · tepe arasına satır
+test('kırmızı: robot listesine elle satır eklenirse (sayı JSON’dan saparsa) durur', () => {
+  const s = SAYFA.replace('<tr data-r="gorev">', '<tr data-r="gorev"><td>Elle eklenen robotu</td><td>1</td><td>0</td><td>–</td></tr><tr data-r="gorev">');
+  const sorun = denetle(s, ENV);
+  assert.ok(sorun.some((x) => x.startsWith('görev robotu satırı')), sorun.join('\n'));
+});
+
+test('kırmızı: aynı görev adı iki ayrı robot satırında durursa durur', () => {
+  const m = SAYFA.match(/<tr data-r="gorev"><td>[^<]+<\/td><td>\d+<\/td><td>\d+<\/td><td>[^<]*<\/td><\/tr>/);
+  const s = SAYFA.replace(m[0], m[0] + m[0]);
+  const v = JSON.parse(JSON.stringify(ENV));
+  v.gorev_robotlari.push(v.gorev_robotlari[0]); v.sayilar.gorev_robot += 1; v.sayilar.robot += 1; v.sayilan_robot.push('gorev:9999');
+  assert.ok(denetle(s, v).some((x) => x.startsWith('aynı görev adı iki ayrı robot')), 'çift ad yakalanmadı');
+});
+
+test('kırmızı: görev adında yol süzülmeden basılırsa durur', () => {
+  const s = SAYFA.replace(/(<tr data-r="gorev"><td>)[^<]+/, '$1tools/kur/gizli.py düzelt robotu');
+  assert.ok(denetle(s, ENV).some((x) => x.startsWith('görev adında süzülmemiş')), 'yol yakalanmadı');
+});
+
+test('kırmızı: tepe 1 ile tepe 2 arasına satır girerse durur', () => {
+  const s = SAYFA.replace('</p></div><div class="rol" data-tepe="2">', '</p></div><p>ara</p><div class="rol" data-tepe="2">');
+  assert.ok(denetle(s, ENV).includes('sıra: tepe 1-2 bitişik değil ya da eksik'), 'tepe arası satır yakalanmadı');
+});
+
+test('kırmızı: büyük söz (empire) sayfaya düşerse durur', () => {
+  const s = SAYFA.replace('<section class="bolum" id="ek">', '<section class="bolum" id="ek"><p>built an empire</p>');
+  assert.ok(denetle(s, ENV).includes('büyük söz (empire) sayfada'));
 });

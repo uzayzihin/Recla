@@ -224,6 +224,20 @@ EK_CSS = """
 .sss details[open] summary::before,.itiraz details[open] summary::before{content:"–"}
 .sss .cevap,.itiraz .cevap{padding:0 0 14px 28px;font-size:16px;line-height:1.6;display:grid;gap:6px}
 @media (max-width:420px){.sistem{grid-template-columns:minmax(0,1fr)}.durum{justify-self:start;margin-top:2px}}
+.lt-kap{overflow-x:auto;max-width:100%}
+.lt{width:100%;border-collapse:collapse;font-size:13px;line-height:1.35}
+.lt th{text-align:left;font-weight:600;color:var(--soluk);border-bottom:1px solid var(--cizgi);padding:4px 6px}
+.lt td{border-bottom:1px solid var(--cizgi);padding:4px 6px;vertical-align:top;overflow-wrap:anywhere}
+.lt td+td,.lt th+th{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;overflow-wrap:normal}
+.lt small{color:var(--soluk)}
+.rk{margin:6px 0 0 18px;padding:0;font-size:14px;line-height:1.5}
+.rk li{margin:4px 0}
+.alt-bas{font-size:16px;margin:22px 0 6px}
+.ek-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.ek-kart{border:1px solid var(--cizgi);border-radius:10px;padding:10px;background:var(--kart)}
+.ek-kart b{display:block;font-size:22px}
+.ek-kart span{display:block;font-weight:600}
+.ek-kart small{display:block;color:var(--soluk);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
 """
 
 class M:
@@ -433,15 +447,16 @@ _HERO_BAS = m.n                                   # hero anahtarları da kesme i
 P.append('<section class="hero">'
   '<h1 class="giris">' + m.s("Recla’yı Recla’nın robotları kuruyor.", "Recla is being built by Recla’s own robots.") + "</h1>" + k("a0GjG6td", "XJUqWH34") +
   '<p class="alt giris">' + m.s(
-     "%d robot, %d rolde %d asistan robot koşusu ve %d sistem: hepsi %s kadro envanterinde diskten ve kayıttan sayıldı, aşağıda tek tek duruyor. Hizmet bölümlerindeki @@TOPLAM@@ satırın her birinin yanında ya “kurulu” ya “inşa ediliyor” yazar; ikisi arasında bir şey yok. Her hizmet satırının kaynak izi de yanında."
-     % (ENS["robot"], ENS["asistan_rol"], ENS["asistan_kosu"], ENS["sistem"], ENV_TR),
-     "%d robots, %d assistant robot runs in %d roles and %d systems: all counted from disk and records in the crew inventory of %s, each one listed below. Each of the @@TOPLAM@@ rows in the service sections says either “installed” or “being built”; there is nothing in between. Each service row carries its Source Trail too."
-     % (ENS["robot"], ENS["asistan_kosu"], ENS["asistan_rol"], ENS["sistem"], ENV_EN)) + "</p>" + k("UlyZHxIs", "XJUqWH34") +
+     "%d robot, %d rolde %d asistan robot koşusu, %d sistem ve %d araç: hepsi %s kadro envanterinde diskten ve kayıttan sayıldı, aşağıda tek tek duruyor. Hizmet bölümlerindeki @@TOPLAM@@ satırın her birinin yanında ya “kurulu” ya “inşa ediliyor” yazar; ikisi arasında bir şey yok. Her hizmet satırının kaynak izi de yanında."
+     % (ENS["robot"], ENS["asistan_rol"], ENS["asistan_kosu"], ENS["sistem"], ENS["arac_tam"], ENV_TR),
+     "%d robots, %d assistant robot runs in %d roles, %d systems and %d tools: all counted from disk and records in the crew inventory of %s, each one listed below. Each of the @@TOPLAM@@ rows in the service sections says either “installed” or “being built”; there is nothing in between. Each service row carries its Source Trail too."
+     % (ENS["robot"], ENS["asistan_kosu"], ENS["asistan_rol"], ENS["sistem"], ENS["arac_tam"], ENV_EN)) + "</p>" + k("UlyZHxIs", "XJUqWH34") +
   '<div class="sifir giris">'
     '<div><b data-sayac>' + str(ENS["robot"]) + '</b><span>' + m.s("robot", "robots") + "</span></div>"
     '<div><b data-sayac>' + str(ENS["asistan_rol"]) + '</b><span>' + m.s("asistan robot rolü", "assistant robot roles") + "</span></div>"
     '<div><b data-sayac>' + str(ENS["asistan_kosu"]) + '</b><span>' + m.s("asistan robot koşusu", "assistant robot runs") + "</span></div>"
     '<div><b data-sayac>' + str(ENS["sistem"]) + '</b><span>' + m.s("sistem · @@KURULU@@’%s kurulu hizmet" % __import__("kur_ortak").sayi_iyelik(len(O["skiller"])), "systems · @@KURULU@@ installed services") + "</span></div>"
+    '<div><b data-sayac>' + str(ENS["arac_tam"]) + '</b><span>' + m.s("araç", "tools") + "</span></div>"
     '<div><b data-sayac>' + str(KART) + '</b><span>' + m.s("kaynak kaydı · iki alanın müfredatı", "source records · two fields' curriculum") + "</span></div>"
     '<div><b>0</b><span>' + m.s("müşteri sonucu", "client results") + "</span></div>"
     '<div><b data-sayac>' + str(sum(KART_SUREN.values())) + '</b><span>' + m.s("kart, okuma sürüyor", "cards, still being read") + "</span></div>"
@@ -470,7 +485,8 @@ for _kk in ("k%d" % i for i in range(_HERO_BAS + 1, m.n + 1)):
     _iz_en = __import__("kur_ortak").IZ_NASIL_EN
     _on, _ip, _son = m.en[_kk].partition(_iz_en)
     m.tr[_kk], m.en[_kk] = _KD.kesme(m.tr[_kk]), _KD.kesme(_on) + _ip + _KD.kesme(_son)
-_KADRO_HTML = (_kd(_KD.kadro, ENV, k, set(KIM)) + _kd(_KD.robotlar, ENV, k, set(KIM)) + _kd(_KD.isci_asistan, ENV, k, set(KIM)) +
+_KADRO_HTML = (_kd(_KD.kadro, ENV, k, set(KIM)) + _kd(_KD.robotlar, ENV, k, set(KIM)) + _kd(_KD.robot_listesi, ENV, k, set(KIM)) +
+               _kd(_KD.isci_asistan, ENV, k, set(KIM)) +
                _kd(_KD.kayitlar, kayit_bag, ("organizasyon", "site", "satis", "kurulum", "musteri-bulma"), SAYIM_TR, SAYIM_EN, SAAT))
 P.append(_KADRO_HTML)
 
@@ -666,7 +682,7 @@ P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Rafın geri kalan�
 # Araçlar ve sahipleri · numaralı robotlar (6. Robot; "1–5. Robot · zamanla açıklanacak") · kaynak alanları. Kullanıcı (25 Eyl):
 # "tool sahipleri" · 6. Robot ve 1-5 araçlardan sonra, kaynak alanlarından önce (23:0x).
 _ARAC_HTML = (_kd(_KD.araclar, ENV, k, set(KIM)) + _kd(_KD.numarali, ENV, k, set(KIM)) +
-              _kd(_KD.kaynaklar, ENV, k, set(KIM), set(KART_BITEN), ("%%IZ_TR%%", "%%IZ_EN%%")))   # "@" kadro_kapisi'nde @kullanıcı adı sayılır
+              _kd(_KD.kaynaklar, ENV, k, set(KIM), set(KART_BITEN), ("%%IZ_TR%%", "%%IZ_EN%%")) + _kd(_KD.ek_kategoriler, ENV, k, set(KIM)))   # "@" kadro_kapisi'nde @kullanıcı adı sayılır
 _KADRO_HTML += _ARAC_HTML
 P.append(_ARAC_HTML)
 # KAPI: yeni bölümlerin görünür metni ve TR/EN sözlük değerleri ("ders", "kampüs", para sözcükleri, e-posta, yol, adres 0).
