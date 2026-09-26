@@ -593,6 +593,26 @@ def akis_acik(ad, liste):
             sonuc = bool(sonuc) or acik
     return sonuc
 
+def n8n_kopru(liste):
+    """Canlı listenin satırları ↔ durumu ölçülen akışlar (öz-denetim 12 4. koşu D3: 93 satır ile 23 akış sayfada bağlanmıyordu).
+    Satır bir ölçülen akışa denk gelir: depodaki akış dosyasının adıyla aynı tabandan (akis_acik'in kuralı; aynı akışın eski
+    sürümleri dahil) ya da depoda dosyası olmayan canlı akışın desenine (CANLI_AKIS) uyuyorsa. Sınama kopyası ayrı sayılır."""
+    adlar = []
+    for f in sorted((DEPO/"n8n-workflows").glob("*.json")):
+        try:
+            adlar.append(_taban(json.loads(f.read_text(encoding="utf-8")).get("name", "")))
+        except ValueError:
+            raise EnvanterDurdu("okunamayan akış: %s" % f.name)
+    def denk(n):
+        nt = _taban(n)
+        return any(t and nt and (nt == t or (len(nt) >= 30 and t.startswith(nt)) or (len(t) >= 30 and nt.startswith(t))) for t in adlar) \
+            or any(re.search(d, n) for d in CANLI_AKIS.values())
+    sinama = [(n, a) for n, a in liste if "sinama" in katla(n)]
+    esli = [(n, a) for n, a in liste if "sinama" not in katla(n) and denk(n)]
+    return {"canli": len(liste), "esli": len(esli), "esli_acik": sum(1 for _, a in esli if a), "esli_kapali": sum(1 for _, a in esli if not a),
+            "sinama": len(sinama), "essiz": len(liste) - len(esli) - len(sinama),
+            "essiz_acik": sum(1 for n, a in liste if a and "sinama" not in katla(n) and not denk(n))}
+
 def _son_kayit(desen, kok=KOK):
     """Kayıt klasörlerinde desene uyan dosya/dizinler: (sayı, en yeni an)."""
     ogeler = list((kok/"Robotlar").glob(desen))
@@ -1294,12 +1314,22 @@ def kirp(ad):
     s = re.sub(r"(?:\s*·\s*)?[,;:]\s*·", " ·", s)
     return re.sub(r"\s+", " ", s).strip(" ·,;:-")
 
+# Kimlik parçaları (öz-denetim 12 4. koşu, Robotlar/site/kayit/20260927-000719 D4-D5): bağlı araç sunucusunun UUID'si 3 satırda,
+# oturum dökümü kimliği ("Konuşma okuyucu 58ef019e-1") 7 adda yayındaydı. UUID her adda yalnız kendi yeri ████ olur
+# ("mcp__████__send_message": aracın geri kalanı ad olarak kalır). Görev adında (tanıtıcı değil) harf+rakamlı 7-40 haneli onaltılık
+# parça bir kayıt/oturum kimliği ya da sha'dır: taşıdığı sözcük bütün olarak ████ olur (kirp başsız koşuda aynı parçayı düşürür).
+_UUID = re.compile(r"(?<![0-9A-Za-z])[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![0-9A-Za-z])")
+_HEX_KIMLIK = re.compile(r"\S*(?<![0-9A-Za-z])(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![0-9A-Za-z])\S*")
+
 def suz(ad, musteri=frozenset(), tanitici=False, govde=None):
     """Yayın adı süzgeci → (ad, gizlenen sözcük sayısı). Yasak aralığa değen her sözcük (boşlukla ayrılmış) GIZLI olur; "/" taşıyan
     sözcük yoldur (sitenin kendi yolu ve "TR/EN" gibi kısa çift hariç). tanitici: araç/dosya adında "session/token" sözcüğü serbest."""
     D = _desenler()
     s = re.sub(r"\s+", " ", str(ad or "")).strip()
-    n0 = 0
+    s, n0 = _UUID.subn(GIZLI, s)
+    if not tanitici:
+        s, n_ = _HEX_KIMLIK.subn(GIZLI, s)
+        n0 += n_
     if not tanitici:                                   # uzantısız iç ad ("12-MAGICIAN-STANDARDI", "kur:ILK-MUSTERI"): parça bütün olarak ████
         govde = ic_govdeler() if govde is None else govde
         def _ic(m):                                    # uzantılı ad _DOSYA_ADI'nın; sondaki nokta cümlenin
@@ -1502,12 +1532,15 @@ def gorev_robotlari(kosular, musteri=frozenset(), kok=KOK):
     for ka, xs in bagsiz.items():
         ad, n = suz(xs[0]["ad_n"], musteri)
         satir.append(dict(ozet(xs), ad=ad, gizli=n, alt=[]))
-    # süzgeç iki ayrı görevi aynı görünür ada indirdiyse: ayrı robotlar, ad "#2 #3" ile ayrılır (birleştirilmez; görev ayrı)
-    say = collections.Counter()
+    # süzgeç iki ayrı görevi aynı görünür ada indirdiyse: ayrı robotlar, ad " · sıra/toplam" ile ayrılır (birleştirilmez; görev ayrı).
+    # Öz-denetim 12 4. koşu D2: önce "#2" basılıyordu; kaynağın kendi "#63" numarasıyla aynı yazımdı (64 satır, iki anlam). Biçim
+    # otomasyon akışlarıyla aynı (sistem_tam, "k/n"); sayfa ikisini tek cümlede açıklar.
+    top, say = collections.Counter(katla(z["ad"]) for z in satir), collections.Counter()
     for s in sorted(satir, key=lambda z: (z["ilk"] or "9999", z["ad"])):
-        say[katla(s["ad"])] += 1
-        if say[katla(s["ad"])] > 1:
-            s["ad"] = "%s #%d" % (s["ad"], say[katla(s["ad"])])
+        ka = katla(s["ad"])
+        if top[ka] > 1:
+            say[ka] += 1
+            s["ad"] = "%s · %d/%d" % (s["ad"], say[ka], top[ka])
     satir.sort(key=lambda z: (z["ilk"] or "9999", katla(z["ad"])))   # geçmişten geleceğe
     return satir, ordu, adsiz
 
@@ -1640,7 +1673,10 @@ def arac_tam(dokum=DOKUM, musteri=frozenset(), an=None, dizinler=None):
                 continue
             gor.add(y)
             satir.append({"ad": y, "tur": tur, "cagri": n})
-    return satir, gizli, bugun, sum(tu.values())
+    # Sunucu listesi HAM adlardan: adı gizli araç (ör. UUID'li sunucunun araçları, öz-denetim 12 4. koşu D5) listeden düşer ama
+    # sunucusu sayıdan düşmez; sunucu adı sistem_tam'da süzgeçten geçer (UUID → ████).
+    mcp = sorted({a.split("__")[1] for a in tu if a.startswith("mcp__") and a.count("__") >= 2})
+    return satir, gizli, bugun, sum(tu.values()), mcp
 
 # ——— sistemler sınıf sınıf (ölçüm tanımları: Bilinc/orkestra/25-CANLI-PLAN.md:57 ve :197-217; 26 Eyl yardımcı ölçüm) ————————————
 # Her sınıf diskten ya da kayıttan sayılır; satır = sistemin adı (dosya adı, akış adı, uç yolu, sunucu kimliği, servis sahibi), süzgeçten.
@@ -1664,6 +1700,15 @@ def sistem_tam(kok=KOK, liste=None, ev=None, mcp=(), musteri=frozenset(), arac_s
     sinif = collections.OrderedDict((k, []) for k, _, _ in SISTEM_SINIF)
     def ekle(k, ad, durum=None):
         y, g = suz(ad, musteri, tanitici=True)
+        if y == GIZLI:
+            # Öz-denetim 12 4. koşu (HATA 5'in 5'incisi): "00-KAMPUS-KUR.py" kaynağın özel sözcüğüyle BÜTÜN olarak ████ oluyordu,
+            # satır yalnız ████ kalıyordu. Yönlendirmedeki yer tutucu gibi: ad tire/alt çizgi/nokta parçalarına bölünür, süzgeçten
+            # değişmeden geçmeyen parça ████ olur, geçen kalır ("00-████-KUR.py"). Görünür parça kalmazsa ya da birleşik ad süzgecin
+            # sabit noktası değilse eskisi gibi ████.
+            pr = re.split(r"([-_.])", ad)
+            aday = "".join(q if (q in "-_." or suz(q, musteri, tanitici=True)[0] == q) else GIZLI for q in pr)
+            if re.search(r"[0-9A-Za-zÇĞİÖŞÜçğıöşü]", aday.replace(GIZLI, "")) and suz(aday, musteri, tanitici=True)[0] == aday:
+                y = aday
         sinif[k].append({"ad": y, "durum": durum} if durum else {"ad": y})
     # Canlı liste satırında ad N8N_AD_KESIM harfte kesili (Robotlar/motor/n8n_araci.py:122 `w['name'][:64]`); tam ad listede yok.
     # Kesik ad sözcük sınırında "…" ile biter; aynı görünen satırlar "k/n" ile ayrılır (öz-denetim 12 2. koşu HATA 4: 93 satırın
@@ -1729,10 +1774,6 @@ def sistem_tam(kok=KOK, liste=None, ev=None, mcp=(), musteri=frozenset(), arac_s
     for s in arac_sahipleri:
         ekle("dis_servis", s)
     return [{"sinif": k, "satir": v} for k, v in sinif.items()]
-
-def mcp_sunuculari(araclar_):
-    """Araç çağrısı adlarındaki mcp__<sunucu>__ öneki: tekil sunucu."""
-    return sorted({x["ad"].split("__")[1] for x in araclar_ if x["tur"] == "arac_cagrisi" and x["ad"].startswith("mcp__") and x["ad"].count("__") >= 2})
 
 # ——— ek kategoriler: talimat · referans · karar · kanıt · tablo · sayfa · uç · hesap (yalnız ad) · sır (yalnız sayı) · oturum ·
 # müşteri/portal (yalnız sayı) · tuzak. Tanım 25-CANLI-PLAN.md:266 ve 26 Eyl yardımcı ölçümü; sayı her ölçümde diskten.
@@ -1871,8 +1912,8 @@ def olc(kok=KOK, dokum=DOKUM, an=None, gunluk=True, birlesmeler=None):
     mus = musteri_adlari(kok)
     gk = gorev_kosulari(dokum, kok, tur)
     gr, ordu, adsiz = gorev_robotlari(gk, mus, kok)
-    at, at_gizli, bugun_arac, cagri = arac_tam(dokum, mus, an)
-    st = sistem_tam(kok, liste, mcp=mcp_sunuculari(at), musteri=mus,
+    at, at_gizli, bugun_arac, cagri, mcp_ham = arac_tam(dokum, mus, an)
+    st = sistem_tam(kok, liste, mcp=mcp_ham, musteri=mus,
                     arac_sahipleri=list(dict.fromkeys(_arac_sahip(x["id"]) for x in ar)))
     ek = ek_kategoriler(kok, dokum, ot, sum(1 for x in gk if x["kaynak"] == "is_akisi" and x["ad"]), mus)
     hg = pathlib.Path(os.environ.get("RECLA_HAREKET_GUNLUK", str(pathlib.Path.home()/"Library/Logs/recla-hareket.log")))
@@ -1919,6 +1960,7 @@ def olc(kok=KOK, dokum=DOKUM, an=None, gunluk=True, birlesmeler=None):
         "oturum": {"sef": len(sef), "isci": say["isci_oturumu"], "robot": say["robot_oturumu"],
                    "robot_sahibi": dict(collections.Counter(o["robot"] or "bilinmiyor" for o in ot if o["tur"] == "robot"))},
         "n8n_liste": {"dosya": liste_dosya, "an": liste_an},
+        "n8n_kopru": n8n_kopru(liste),
         "sistemler": sis,
         "araclar": ar,
         "kaynak_alanlari": ka,
@@ -2287,6 +2329,35 @@ def sina():
         rw_ = [x["ad"] for x in next(x["satir"] for x in st if x["sinif"] == "rewrite")]
         assert all(a_.strip("█ ") for a_ in rw_) and "/ret/…" in rw_ and not any(":" in a_ for a_ in rw_), rw_
         kirmizi += 1
+        # K24 · öz-denetim 12 4. koşu (Robotlar/site/kayit/20260927-000719): D5 UUID 3 satırda · D4 oturum kimliği 7 adda · HATA 5'in
+        # 5'incisi "00-KAMPUS-KUR.py" bütün ████ · D1 "robotu" eki noktalamaya yapışık (136 satır) · D2 sayaç "#2" kaynağın "#63"üyle
+        # aynı yazım · D3 93 canlı satır ↔ ölçülen akışlar köprüsü. Kırmızı: hepsi düzelmiş biçimde; yeşil: sıradan ad değişmez.
+        uu = "87f2c476-33d3-4d36-b762-c5aac20c7db6"
+        for ham, tan, bek in (("mcp__%s__send_message" % uu, True, "mcp__████__send_message"), (uu, True, "████"),
+                              ("Konuşma okuyucu 58ef019e-1", False, "Konuşma okuyucu ████"), ("denetçi head=2bb3e49,", False, "denetçi ████")):
+            assert suz(ham, tanitici=tan)[0] == bek, (ham, suz(ham, tanitici=tan))
+            kirmizi += 1
+        for ham in ("ÖZ-DENETİM 4. TUR · dal robots-canli", "deadbeef kur", "denetçi:#63", "mcp__claude_ai_Gmail__search_threads"):
+            assert suz(ham, tanitici=ham.startswith("mcp__"))[0] == ham, (ham, suz(ham))
+        (kok/"Masters").mkdir(exist_ok=True)
+        (kok/"Masters"/"00-KAMPUS-KUR.py").write_text("#\n", encoding="utf-8")
+        st2 = sistem_tam(kok=kok, liste=[], ev=pathlib.Path(g)/"ev")
+        ma = [x["ad"] for x in next(x["satir"] for x in st2 if x["sinif"] == "masters")]
+        assert "00-████-KUR.py" in ma and GIZLI not in ma, ma
+        kirmizi += 1
+        st3 = sistem_tam(kok=kok, liste=[], ev=pathlib.Path(g)/"ev", mcp=[uu, "terminal"])
+        mc = [x["ad"] for x in next(x["satir"] for x in st3 if x["sinif"] == "mcp")]
+        assert mc == [GIZLI, "terminal"], mc                  # UUID'li sunucu sayıdan düşmez, adı ████
+        kirmizi += 1
+        for ham, bek in (("ÖZ-DENETİM · /robots · 14. koşu.", "ÖZ-DENETİM · /robots · 14. koşu robotu"), ("uzun ad burada…", "uzun ad burada (…) robotu"),
+                         ("inşa:robot", "inşa:robot robotu"), ("Konuşma okuyucu ████ · 2/7", "Konuşma okuyucu ████ robotu · 2/7")):
+            assert kur_kadro._robot_ad(ham) == bek, (ham, kur_kadro._robot_ad(ham))
+            kirmizi += 1
+        assert kur_kadro._robot_ad("Kaynak izi robotu") == "Kaynak izi robotu" and kur_kadro._robot_ad("Site robotu · 1/2") == "Site robotu · 1/2"
+        kp_ = n8n_kopru([("Recla - Tamamen Uydurma Deneme Akışı", True), ("Recla - Uydurma sinama", False)])
+        assert (kp_["canli"], kp_["esli"], kp_["sinama"], kp_["essiz"], kp_["essiz_acik"]) == (2, 0, 1, 1, 1), kp_
+        kirmizi += 1
+        yesil += 1
         # K19 · BÜYÜK SÖZ: "empire" sayfaya düşerse DURUR (The Run Keyboard madde 5)
         try:
             kur_kadro.kadro_kapisi("<p>One Key Robot built an empire</p>", [], [])
@@ -2337,6 +2408,18 @@ def sina():
         v2 = olc(kok=kok, dokum=dokum, an=an, gunluk=False, birlesmeler=[])
         assert "beta" in [r["id"] for r in v2["robotlar"]] and v2["sayilar"]["robot"] == v["sayilar"]["robot"] + 1
         yesil += 1
+    # K23 · kurulum günlüğünün vaka eşlemesi (envanter kurulum koşularını kur_log.oku_kurulum'dan okur): iki müşteri (biri vakasız)
+    # basılır, bağlantı yalnız vakalıya; slug sayfada 0; basılı olmayan vakaya bağlantı yok (yeşil 3) · aynı müşteriye iki vaka,
+    # bir desene iki müşteri, sızan slug → DUR (kırmızı 3). Geçici dizinde; gerçek kayda dokunmaz.
+    sys.path.insert(0, str(KUR))
+    import kur_log
+    for ad_, ok in kur_log.sina_kurulum_vaka():
+        if not ok:
+            raise AssertionError("kurulum vaka eşlemesi: %s" % ad_)
+        if "DUR" in ad_:
+            kirmizi += 1
+        else:
+            yesil += 1
     print("envanter --sina: kırmızı %d · yeşil %d · hepsi beklendiği gibi" % (kirmizi, yesil))
     return kirmizi, yesil
 

@@ -409,6 +409,16 @@ def sistemler(m, v, k, kim):
         ek_en = ("; listed but not counted: %s" % " · ".join(dis_en)) if dis_en else ""
         dokum = '<p class="sayac">' + m.s("Durum: %s (toplam %d)%s." % (" · ".join(parca_tr), n_say, ek_tr),
                                           "Status: %s (%d in total)%s." % (" · ".join(parca_en), n_say, ek_en)) + "</p>"
+        kp = v.get("n8n_kopru") or {}
+        if g == "n8n" and kp.get("canli"):
+            # Öz-denetim 12 4. koşu D3: yukarıdaki "Otomasyon akışları (canlı liste)" tablosu ile bu grup hiçbir cümlede bağlanmıyordu.
+            if kp["esli"] + kp["sinama"] + kp["essiz"] != kp["canli"]:
+                raise KadroDurdu("kadro: akış köprüsü %d satırın %d'ini söylüyor. BASILMADI" % (kp["canli"], kp["esli"] + kp["sinama"] + kp["essiz"]))
+            dokum += '<p class="aciklama">' + m.s(
+                "Canlı liste tablosuyla bağı: listedeki akış satırı %d. Bu gruptaki akışlardan birine denk gelen satır %d (%d açık · %d kapalı; aynı akışın eski sürümleri de ayrı satırdır). Sınama kopyası %d. Bu gruptaki hiçbir akışa denk gelmeyen %d (açık olan %d)."
+                % (kp["canli"], kp["esli"], kp["esli_acik"], kp["esli_kapali"], kp["sinama"], kp["essiz"], kp["essiz_acik"]),
+                "Link to the live list table: flow rows in the list: %d. Rows matching one of the flows in this group: %d (%d on · %d off; old versions of the same flow are separate rows). Test copies: %d. Rows matching no flow in this group: %d (%d of them on)."
+                % (kp["canli"], kp["esli"], kp["esli_acik"], kp["esli_kapali"], kp["sinama"], kp["essiz"], kp["essiz_acik"])) + "</p>"
         satirlar = []
         for x in xs:
             a_tr, a_en, n_tr, n_en = _sistem_adi(x, v)
@@ -501,8 +511,18 @@ def _aralik(x):
 
 def _robot_ad(ad):
     """Tekil görev = "<görev> robotu"; ad zaten robot sözcüğüyle bitiyorsa ("Kaynak izi robotu") eklenmez. Öz-denetim 12 3. koşu C7:
-    önce adın herhangi bir yerinde "robot" aranıyordu; "/robots", "robot/kadro-…" gibi yol parçaları eki düşürüyordu (62 satır)."""
-    return ad if re.search(r"(?<![/\w-])robot\w*[\s.…]*$", E.katla(ad)) else ad + " robotu"
+    önce adın herhangi bir yerinde "robot" aranıyordu; "/robots", "robot/kadro-…" gibi yol parçaları eki düşürüyordu (62 satır).
+    Öz-denetim 12 4. koşu D1 (136 satır): ek cümle sonu noktalamasına yapışıyordu ("14. koşu. robotu"); sondaki . : ; , düşer.
+    Kesik ad ("…") kesildiğini göstermeye devam eder, ek kesilen yerden sonra gelir: "… (…) robotu". Aynı görünen adın sayacı
+    (" · 2/7") ekten sonra kalır. "inşa:robot" gibi etiketteki robot, ad sonu robot sözcüğü sayılmaz (ek alır)."""
+    sayac = re.search(r" · \d+/\d+$", ad)
+    govde, son = (ad[:sayac.start()], sayac.group(0)) if sayac else (ad, "")
+    govde = govde.rstrip()
+    kesik = govde.endswith("…")
+    govde = govde.rstrip("…").rstrip(" .:;,")
+    if re.search(r"(?:^|\s)robot\w*$", E.katla(govde)) and not re.search(r"[:/\-]robot\w*$", govde, re.I):
+        return govde + (" (…)" if kesik else "") + son
+    return govde + (" (…)" if kesik else "") + " robotu" + son
 
 RK_ISTEK = "the run keyboard önemli bir detay the run keyboard u netleştirmeliyiz"   # 23-VIZYON-VE-TALEPLER.md:138, birebir
 def run_keyboard(m, v, k, kim):
@@ -541,9 +561,9 @@ def robot_listesi(m, v, k, kim):
     bas = [("Robot", "Robot"), ("Koşu", "Runs"), ("Asistan", "Assistants"), ("İlk–son", "First–last")]
     p = ['<section class="bolum" id="robot-listesi"><h2 class="gozetim">' + m.s("Robotlar ad ad", "Every robot by name") + "</h2>"
          '<p class="duz">' + m.s(
-            "%d robot görev adıyla: her tekil görev bir robottur (“görev adı + robotu”). Aynı görevle paralel koşan, o robotun asistan robotudur (%d); bir ajanın açtığı ajan, açanın asistanıdır (%d koşu, satırında ↳). Toplam %d koşu; adı olmayan %d iş akışı adımı robot sayılmaz. Kaynak: alt ajan kayıtları, iş akışı etiketleri ve başsız koşuların görev dosyaları; sıralama ilk koşuya göre, geçmişten bugüne. Adda yol, iç dosya adı, sır, e-posta, müşteri adı ya da yayına çıkmayan sözcük varsa o parça ████ olur (%d adda); başsız koşu görevlerinde parantez içi ayrıntı, tarih, sha ve PR numarası düşer. Görev silinmez."
+            "%d robot görev adıyla: her tekil görev bir robottur (“görev adı + robotu”). Aynı görevle paralel koşan, o robotun asistan robotudur (%d); bir ajanın açtığı ajan, açanın asistanıdır (%d koşu, satırında ↳). Toplam %d koşu; adı olmayan %d iş akışı adımı robot sayılmaz. Kaynak: alt ajan kayıtları, iş akışı etiketleri ve başsız koşuların görev dosyaları; sıralama ilk koşuya göre, geçmişten bugüne. Adda yol, iç dosya adı, sır, e-posta, müşteri adı ya da yayına çıkmayan sözcük varsa o parça ████ olur (%d adda); başsız koşu görevlerinde parantez içi ayrıntı, tarih, sha ve PR numarası düşer. Adın sonundaki “sıra/toplam” (ör. · 2/7), süzgeçten sonra aynı görünen ayrı görevleri ayırır; adın içindeki #63 gibi numara görevi yazanın kendi yazımıdır. Görev silinmez."
             % (s["gorev_robot"], s["gorev_asistan"], s["ic_ice_asistan"], s["gorev_kosu"], s["adsiz_kosu"], s["gorev_gizli_ad"]),
-            "%d robots named by their task: every distinct task is a robot (“task name + robot”). A run of the same task in parallel is that robot's assistant robot (%d); an agent opened by another agent is the opener's assistant (%s, marked ↳ on its row). %s in total; %d workflow steps without a name are not counted as robots. Sources: subagent records, workflow labels and the task files of headless runs; ordered by first run, from the past to today. Where a name holds a path, internal file name, secret, email, client name or a word that is not published, that part becomes ████ (in %d names); in headless run tasks the bracketed detail, dates, commit hashes and change numbers are dropped. The task is not deleted."
+            "%d robots named by their task: every distinct task is a robot (“task name + robot”). A run of the same task in parallel is that robot's assistant robot (%d); an agent opened by another agent is the opener's assistant (%s, marked ↳ on its row). %s in total; %d workflow steps without a name are not counted as robots. Sources: subagent records, workflow labels and the task files of headless runs; ordered by first run, from the past to today. Where a name holds a path, internal file name, secret, email, client name or a word that is not published, that part becomes ████ (in %d names); in headless run tasks the bracketed detail, dates, commit hashes and change numbers are dropped. The “number/total” at the end of a name (e.g. · 2/7) tells apart separate tasks that look the same after filtering; a number such as #63 inside a name was written by whoever wrote the task. The task is not deleted."
             % (s["gorev_robot"], s["gorev_asistan"], _say_en(s["ic_ice_asistan"], "runs"), _say_en(s["gorev_kosu"], "runs"), s["adsiz_kosu"], s["gorev_gizli_ad"])) +
          "</p>" + _iz(k, kim, ["a0GjG6td", "XJUqWH34"])]
     # Öz-denetim 12 3. koşu C4: başsız oturumu olan ama görev adıyla robotu çıkmayan robotlar (görev dosyası yazmıyor) sessiz kalmasın
@@ -603,8 +623,8 @@ def sistem_siniflari(m, v, k, kim):
     ozet_en = " · ".join("%s %d" % (E.SISTEM_SINIF_METIN[x["sinif"]][1].lower(), len(x["satir"])) for x in st)
     p = ['<p class="duz">' + m.s("%d sistem, %d sınıf: %s. Her satır diskten ya da kayıttan sayıldı; akışların açık/kapalı durumu canlı listeden." % (say, len(st), ozet_tr),
                                 "%d systems in %d classes: %s. Every row was counted from disk or records; whether a flow is on or off comes from the live list." % (say, len(st), ozet_en)) + " " + _iz(k, kim, ["a0GjG6td", "XJUqWH34"]) + "</p>"
-         '<p class="aciklama">' + m.s("● açık ya da yüklü · ○ kapalı · ◐ kurulu, sayıya girmesi şef onayı bekliyor. Otomasyon akışlarının adı canlı listenin satırında %d harfte kesili gelir (“…”); aynı görünen akışlar “sıra/toplam” ile ayrılır, her satır listede ayrı bir akıştır." % E.N8N_AD_KESIM,
-                                     "● on or loaded · ○ off · ◐ installed, awaiting the conductor's approval to count. Flow names arrive cut at %d characters in the live list row (“…”); flows that look the same are told apart by “number/total”, and every row is a separate flow in the list." % E.N8N_AD_KESIM) + "</p>"]
+         '<p class="aciklama">' + m.s("● açık ya da yüklü · ○ kapalı · ◐ kurulu, sayıya girmesi şef onayı bekliyor. Otomasyon akışlarının adı canlı listenin satırında %d harfte kesili gelir (“…”); aynı görünen akışlar “sıra/toplam” ile ayrılır, her satır listede ayrı bir akıştır. Adda ████, kayıtta olup yayına çıkmayan bir parçadır (kaynağın özel adı, iç dosya adı ya da kimlik); satır yine sayılır." % E.N8N_AD_KESIM,
+                                     "● on or loaded · ○ off · ◐ installed, awaiting the conductor's approval to count. Flow names arrive cut at %d characters in the live list row (“…”); flows that look the same are told apart by “number/total”, and every row is a separate flow in the list. ████ in a name is a part that is in the record but not published (a source's own name, an internal file name or an ID); the row still counts." % E.N8N_AD_KESIM) + "</p>"]
     for x in st:
         satir = ['<tr><td>%s</td><td>%s</td></tr>' % (_e(y["ad"]), DURUM_ISARET.get(y.get("durum"), "")) for y in x["satir"]]
         p.append('<details class="tik"><summary>' + m.s(*E.SISTEM_SINIF_METIN[x["sinif"]]) + '<span class="rozet">' +
@@ -618,9 +638,9 @@ def arac_listesi(m, v, k, kim):
     at, s = v.get("arac_tam") or [], v["sayilar"]
     n = {t: sum(1 for x in at if x["tur"] == t) for t in ARAC_TUR}
     p = ['<p class="duz">' + m.s(
-            "%d araç: dökümdeki araç çağrısı adı %d · Bash'in çalıştırdığı kabuk programı %d · betik %d · adı gizli %d. Toplam %d araç çağrısı. Kabuk programı, bir Bash komutunun çalıştırdığı addır: PATH'teki program ya da kabuk yerleşiği (cd, set gibi); betik, yorumlayıcıyla ya da yoluyla çalıştırılan dosyadır (yol parçası düşer, yalnız dosya adı). Değişken ataması ve tırnak içindeki kod araç sayılmaz."
+            "%d araç: dökümdeki araç çağrısı adı %d · Bash'in çalıştırdığı kabuk programı %d · betik %d · adı gizli %d. Toplam %d araç çağrısı. Kabuk programı, bir Bash komutunun çalıştırdığı addır: PATH'teki program ya da kabuk yerleşiği (cd, set gibi); betik, yorumlayıcıyla ya da yoluyla çalıştırılan dosyadır (yol parçası düşer, yalnız dosya adı). Değişken ataması ve tırnak içindeki kod araç sayılmaz. Adı gizli: adı kayıtta olup yayına çıkmayan araç (yol, sır, iç dosya adı ya da kimlik taşıyor); listede ████ olarak durur, sayıya girer."
             % (s["arac_tam"], n["arac_cagrisi"], n["komut"], n["betik"], s["arac_gizli"], s["arac_cagrisi"]),
-            "%d tools: %d tool call names in the transcripts · %d shell programs run by Bash · %d scripts · %d with a hidden name. %d tool calls in total. A shell program is the name a Bash command runs: a program on the PATH or a shell builtin (such as cd or set); a script is a file run through an interpreter or by its path (the path is dropped, only the file name stays). Variable assignments and quoted code are not counted as tools."
+            "%d tools: %d tool call names in the transcripts · %d shell programs run by Bash · %d scripts · %d with a hidden name. %d tool calls in total. A shell program is the name a Bash command runs: a program on the PATH or a shell builtin (such as cd or set); a script is a file run through an interpreter or by its path (the path is dropped, only the file name stays). Variable assignments and quoted code are not counted as tools. Hidden name: a tool whose name is in the record but not published (it holds a path, a secret, an internal file name or an ID); it stays in the list as ████ and is counted."
             % (s["arac_tam"], n["arac_cagrisi"], n["komut"], n["betik"], s["arac_gizli"], s["arac_cagrisi"])) + " " + _iz(k, kim, ["a0GjG6td", "XJUqWH34"]) + "</p>"]
     for t in ARAC_TUR:
         satir = ['<tr data-a><td>%s</td><td>%d</td></tr>' % (_e(x["ad"]), x["cagri"]) for x in at if x["tur"] == t]
