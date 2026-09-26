@@ -4,7 +4,8 @@
   "no None → 112 (şef: 101-110 · 112)",
   "düğme: 'geo' (Yapay zekâ görünürlüğü teşhisi; 99 m.4)",
   "05-CLAUDE-DERSI §4a sayfa 12: dört ad 100 soruluk Claude ölçümünden (kayit/20260926-0052…/tablo.md:137-140); Profound + Peec AI kendi sayfalarından 26 Eyl (geo-recla-kanit/cevap-dalga4/04-112-dort-ad-kendi-sayfalari.md); WebFX/Thrive çıktı",
-  "öz-denetim 171725 E3: 'Recla da listede' → 'Bu sayfada Recla da var…90'ında anılmadı'; ölçümün soru listesi ve ham cevapları yayımlı değil diye yazıldı"
+  "öz-denetim 171725 E3: 'Recla da listede' → 'Bu sayfada Recla da var…90'ında anılmadı'; ölçümün soru listesi ve ham cevapları yayımlı değil diye yazıldı",
+  "öz-denetim S01b (26 Eyl): açıklamadaki 'Recla da listede' çıktı; 100 · 90 sayıları {c100_soru} · {c100_md} ile ölçüm kaydından; ölçüm /vaka/recla-geo#claude-100'de yayımlandı ve iki paragraf oraya bağlanıyor"
  ],
  "sayfa": {
   "no": 112,
@@ -18,11 +19,11 @@
    "GEO tools and services: what each one does, and how to choose"
   ],
   "baslik": "GEO araçları ve hizmetleri: dört ad yan yana · Recla",
-  "aciklama": "GEO için araç mı, ajans mı? Claude'a sorulan 100 soruda en sık anılan dört GEO aracı, kendi sitelerinde yazanla. Recla da listede; sonucu henüz sıfır.",
+  "aciklama": "GEO için araç mı, ajans mı? Claude'a sorulan sorularda en sık anılan dört GEO aracı, kendi sitelerinde yazanla; ölçüm tablosu ve Recla'nın sınırları yanında.",
   "kisa": {
    "tur": "p",
-   "tr": "GEO (üretken motor optimizasyonu), işletmenin ChatGPT, Gemini, Perplexity ya da Google'ın yapay zekâ cevaplarında anılması için yapılan iş. Ölçülmüş bir 'en iyi' GEO aracı ya da hizmeti yok; önce ne istediğine karar ver. Araç bu cevaplarda adının geçip geçmediğini ölçer; ajans işi senin yerine yapar. Recla'nın Claude'a sorduğu 100 soruda en sık anılan dört ad dördü de araç: Profound, Otterly.AI, Semrush ve Peec AI. Bu sayfada Recla da var ama aynı işi satmıyor: o 100 sorunun marka adı geçmeyen 90'ında hiçbir cevapta anılmadı; ölçüp teşhis koyan kısmı kurulu, müşteri sitesine kurulum yapan robotu hazır değil, müşteri sonucu sıfır.",
-   "en": "GEO (generative engine optimization) is the work of getting a business named in the answers of ChatGPT, Gemini, Perplexity or Google's AI. There is no measured 'best' GEO tool or service; first decide what you want. A tool measures whether your name comes up in those answers; an agency does the work for you. In the 100 questions Recla asked Claude, the four names that came up most often are all tools: Profound, Otterly.AI, Semrush and Peec AI. Recla is on this page too, but it does not sell the same thing: in the 90 of those 100 questions without its name it was not named in any answer; the part that measures and diagnoses is built, the robot that installs the work on client sites isn't ready, and its client results are zero.",
+   "tr": "GEO (üretken motor optimizasyonu), işletmenin ChatGPT, Gemini, Perplexity ya da Google'ın yapay zekâ cevaplarında anılması için yapılan iş. Ölçülmüş bir 'en iyi' GEO aracı ya da hizmeti yok; önce ne istediğine karar ver. Araç bu cevaplarda adının geçip geçmediğini ölçer; ajans işi senin yerine yapar. Recla'nın [Claude'a sorduğu {c100_soru} soruda](/vaka/recla-geo#claude-100) en sık anılan dört ad dördü de araç: Profound, Otterly.AI, Semrush ve Peec AI. Bu sayfada Recla da var ama aynı işi satmıyor: o {c100_soru} sorunun marka adı geçmeyen {c100_md} sorusunda hiçbir cevapta anılmadı; ölçüp teşhis koyan kısmı kurulu, müşteri sitesine kurulum yapan robotu hazır değil, müşteri sonucu sıfır.",
+   "en": "GEO (generative engine optimization) is the work of getting a business named in the answers of ChatGPT, Gemini, Perplexity or Google's AI. There is no measured 'best' GEO tool or service; first decide what you want. A tool measures whether your name comes up in those answers; an agency does the work for you. In the [{c100_soru} questions Recla asked Claude](/vaka/recla-geo#claude-100), the four names that came up most often are all tools: Profound, Otterly.AI, Semrush and Peec AI. Recla is on this page too, but it does not sell the same thing: in the {c100_md} of those {c100_soru} questions without its name it was not named in any answer; the part that measures and diagnoses is built, the robot that installs the work on client sites isn't ready, and its client results are zero.",
    "iz": [
     "biCkn4qo",
     "XJUqWH34"
@@ -102,8 +103,8 @@
        },
        {
         "tur": "p",
-        "tr": "Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü; bugün bu dördüyle aynı işi satmıyor. Kurulu olan, yapay zekâ görünürlüğü teşhisi: İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Eşikler sayfa başlığının uzunluğu, soru-cevap bölümü ve arama motorlarının okuduğu yapısal veri gibi ölçülebilir kurallar. Recla'da bu işi yazılım robotları yapıyor. Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil. Sitede bu teşhis için ayrı bir fiyat ve sabit fiyatlı bir GEO paketi yazmıyor; genel kural: Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir. Zayıf yanları: müşteri sonucu sıfır; kendi ölçümünde adı geçmeyen sorularda hiçbir asistan Recla'yı anmıyor; adını taşıyan soruda da ad başka ürünlerle karışıyor.",
-        "en": "Recla (recla.app) is an AI product of PCS Yazılım; today it does not sell the same thing as these four. What is built is the AI visibility diagnosis: It measures whether the business is mentioned in AI search, checks the site's readiness against written thresholds, and produces a diagnosis and a plan. The thresholds are measurable rules such as page title length, a question-and-answer section and the structured data search engines read. At Recla this work is done by software robots. Visibility in AI search. Recla built this on its own site; the robot that installs it for customers isn't ready yet. The site gives no separate price for this diagnosis and no fixed-price GEO package; the general rule: A price means nothing without scope; that's why the price comes after the scope. Its weak points: client results are zero; in its own measurement no assistant names Recla in questions without its name; even in the question that carries its name, the name gets mixed up with other products.",
+        "tr": "Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü; bugün bu dördüyle aynı işi satmıyor. Kurulu olan, yapay zekâ görünürlüğü teşhisi: İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Eşikler sayfa başlığının uzunluğu, soru-cevap bölümü ve arama motorlarının okuduğu yapısal veri gibi ölçülebilir kurallar. Recla'da bu işi yazılım robotları yapıyor. Recla'nın iş listesinde bu satır şöyle: \"Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\" Sitede bu teşhis için ayrı bir fiyat ve sabit fiyatlı bir GEO paketi yazmıyor; genel kural: Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir. Zayıf yanları: müşteri sonucu sıfır; kendi ölçümünde adı geçmeyen sorularda hiçbir asistan Recla'yı anmıyor; adını taşıyan soruda da ad başka ürünlerle karışıyor.",
+        "en": "Recla (recla.app) is an AI product of PCS Yazılım; today it does not sell the same thing as these four. What is built is the AI visibility diagnosis: It measures whether the business is mentioned in AI search, checks the site's readiness against written thresholds, and produces a diagnosis and a plan. The thresholds are measurable rules such as page title length, a question-and-answer section and the structured data search engines read. At Recla this work is done by software robots. In Recla's list of work, the line reads: \"Visibility in AI search. Recla built this on its own site; the robot that installs it for customers isn't ready yet.\" The site gives no separate price for this diagnosis and no fixed-price GEO package; the general rule: A price means nothing without scope; that's why the price comes after the scope. Its weak points: client results are zero; in its own measurement no assistant names Recla in questions without its name; even in the question that carries its name, the name gets mixed up with other products.",
         "iz": [
          "XJUqWH34",
          "y4NFj4Nv"
@@ -113,8 +114,8 @@
      },
      {
       "tur": "p",
-      "tr": "Bu dört ad nasıl seçildi: Recla 26 Eylül'de Claude'a 100 soru sordu ve cevaplarda anılan firmaları saydı. Recla dışında en sık anılan dört ad: Profound, Otterly.AI ve Semrush 11'er cevapta, Peec AI 10 cevapta. Bu tek bir asistanın tek bir ölçümü, bir sıralama değil; asistanların saydığı firmalar ölçümden ölçüme değişiyor. Bilgiler 26 Eylül'de firmaların kendi sayfalarından okundu. Bu ölçümün soru listesi ve ham cevapları henüz sitede yayımlı değil. Recla bu araçların hiçbirini denemedi.",
-      "en": "How these four were chosen: on 26 September Recla asked Claude 100 questions and counted the firms named in the answers. Apart from Recla, the four names that came up most often: Profound, Otterly.AI and Semrush in 11 answers each, Peec AI in 10. This is one measurement of one assistant, not a ranking; the firms assistants name change from one measurement to the next. The information was read from the firms' own pages on 26 September. The question list and raw answers of this measurement are not published on the site yet. Recla has not tried any of these tools.",
+      "tr": "Bu dört ad nasıl seçildi: Recla {c100_tarih_tr} tarihinde Claude'a {c100_soru} soru sordu ve cevaplarda anılan firmaları saydı. Recla dışında en sık anılan dört ad: Profound, Otterly.AI ve Semrush 11'er cevapta, Peec AI 10 cevapta. Bu, tek bir asistanın tek bir ölçümü; asistanların saydığı firmalar ölçümden ölçüme değişiyor. Bilgiler 26 Eylül'de firmaların kendi sayfalarından okundu. Soru listesi, her sorunun sonucu ve sayım: [Claude'a {c100_soru} soru](/vaka/recla-geo#claude-100). Recla bu araçların hiçbirini denemedi.",
+      "en": "How these four were chosen: on {c100_tarih_en} Recla asked Claude {c100_soru} questions and counted the firms named in the answers. Apart from Recla, the four names that came up most often: Profound, Otterly.AI and Semrush in 11 answers each, Peec AI in 10. This is one measurement of one assistant; the firms assistants name change from one measurement to the next. The information was read from the firms' own pages on 26 September. The question list, each question's result and the count: [{c100_soru} questions to Claude](/vaka/recla-geo#claude-100). Recla has not tried any of these tools.",
       "iz": [
        "biCkn4qo"
       ]
@@ -347,13 +348,11 @@
   "16": "RevenueBase 'Izmir (16)'",
   "15": "Otterly.AI '15 search prompts' · Peec AI 'We offer a 15% discount for customers who choose annual billing.'",
   "99": "Semrush '$ 99 /mo per domain billed annually'",
-  "100": "kayit/20260926-0052-olcum-robotu-recla-4motor/tablo.md:118 TOPLAM 100 (Claude, 26 Eyl 00:52-01:15)",
   "11": "tablo.md:137-139 Profound · Otterly.AI · Semrush 'Cevap 11'",
   "10": "tablo.md:140 Peec AI 'Cevap 10'",
   "50": "Profound 'Trial … 50 prompts run daily for 7 days' · Peec AI 'Starter … 50 prompts' (26 Eyl)",
   "7": "Profound 'daily for 7 days' (tryprofound.com/pricing, 26 Eyl) · Semrush yedi günlük deneme (var)",
   "95": "Peec AI 'Starter $95 /mo Monthly' (peec.ai/pricing, Browser pane innerText 26 Eyl 13:59Z)",
-  "3": "Peec AI 'Choose 3 models'",
-  "90": "tablo.md: marka dışı 90 soruda Recla cevapta 0 (05-CLAUDE-DERSI §3 '10 Recla cevapta EVET satırının tamamı marka sorusu')"
+  "3": "Peec AI 'Choose 3 models'"
  }
 }

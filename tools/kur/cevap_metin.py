@@ -42,6 +42,9 @@ TASLAK_TR = B("Teşhisi ve taslağı robot yapar. Son metni sen onaylarsın.")
 TASLAK_EN = B("The robot does the diagnosis and the draft. You approve the final copy.")
 GORUNURLUK_TR = B("Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.")
 GORUNURLUK_EN = B("Visibility in AI search. Recla built this on its own site; the robot that installs it for customers isn't ready yet.")
+# Görünürlük satırı ana sayfada bir iş listesinin öğesi (k193): ilk parçası yüklemsiz etiket. Akan metne yapıştırılınca cümle olmuyordu
+# (öz-denetim 171725, "AI üretimi gibi mi" (c)); paragrafta alıntı olarak, kaynağıyla basılır. Liste öğesinde (L) olduğu gibi kalır.
+LISTE_TR, LISTE_EN = 'Recla\'nın iş listesinde bu satır şöyle: "%s"', 'In Recla\'s list of work, the line reads: "%s"'
 GORUSME_TR = B("Görüşmeyi insan yapar; robot önce hazırlar, bitince yedi blokta puanlar.")
 GORUSME_EN = B("A person makes the call; the robot prepares it first and, when it ends, scores it in seven blocks.")
 CTA_TR = B("On beş dakikalık müşteri kaçağı teşhisini al")
@@ -253,7 +256,7 @@ dict(no=2, dil="tr", eksen="gorunurluk", asama="farkindalik", dugme="geo",
         "Recla was not named by any engine in the {o3_marka_disi_n} questions that do not contain its name: on 24 September Claude {o3_md_claude}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}; on 25 September Gemini {o4_md_gemini}, Google's AI Mode {o4_md_aimode}, AI Overviews {o4_md_aio}. This page is one of the answer pages for those questions. The baseline, the work done and the method are on [Recla first, for Recla](/vaka/recla-geo).",
         "XJUqWH34")),
     BOL("Recla bunu senin sitende yapabilir mi?", "Can Recla do this on your site?",
-      P(GORUNURLUK_TR, GORUNURLUK_EN, "biCkn4qo", "tgbi10vb"),
+      P(LISTE_TR % GORUNURLUK_TR, LISTE_EN % GORUNURLUK_EN, "biCkn4qo", "tgbi10vb"),
       P("Teşhis tarafı kurulu: " + TESHIS_GEO_TR + " İlk teşhisin adı çıkarılmış vakası [burada](/vaka/danismanlik-gorunurluk).",
         "The diagnosis side is installed: " + TESHIS_GEO_EN + " The first diagnosis is published as [an anonymised case](/vaka/danismanlik-gorunurluk).",
         "hdeDjMxG")),
@@ -275,8 +278,8 @@ dict(no=2, dil="tr", eksen="gorunurluk", asama="farkindalik", dugme="geo",
       "Nobody can give a firm date. The honest way is to measure the same questions before and after, with the same method.",
       "biCkn4qo"),
     S("Recla benim için bunu yapabilir mi?", "Can Recla do this for me?",
-      GORUNURLUK_TR + " " + FIYAT_TR,
-      GORUNURLUK_EN + " " + FIYAT_EN,
+      LISTE_TR % GORUNURLUK_TR + " Fiyat: " + FIYAT_TR,        # "Fiyat:" etiketi: "Teşhis sıfır" sonuç değil fiyat (öz-denetim bulgu 3)
+      LISTE_EN % GORUNURLUK_EN + " Price: " + FIYAT_EN,
       "XJUqWH34", "y4NFj4Nv"),
   ],
   ilgili=[7, 12, 5]),
@@ -799,8 +802,8 @@ DIZIN = dict(
   eksen_sira=["musteri", "otomasyon", "gorunurluk"],
   # Dalga 4 (SAYFALAR_EK): hedef soruların dışında, soru evreninden seçilen sorular; yapay zekâ cevaplarında ölçülmediler.
   ek_h2=("Daha fazla soru (altı motorda henüz ölçülmedi)", "More questions (not yet measured across six engines)"),
-  ek_giris=P("Bu {ek_sayisi} soru yukarıdaki hedef soruların dışında: insanların arama kutusuna yazdığı soru öbeklerinden seçildi. Altısı 26 Eylül'de yalnız Claude'a soruldu: marka adı geçmeyen dördünde Recla anılmadı, adı geçen ikisinde Claude adı andı ama Recla'yı bulamadığını söyledi, recla.app hiçbir cevabın kaynakları arasında yoktu. Altı motorda önce ve sonra ölçümü henüz yok.",
-             "These {ek_sayisi} questions are outside the target questions above: they were picked from the clusters of questions people type into search. Six of them were asked to Claude alone on 26 September: in the four without its name Recla was not named, in the two with its name Claude used the name but said it could not find Recla, and recla.app was not among the sources of any answer. A before-and-after measurement across six engines does not exist yet.",
+  ek_giris=P("Bu {ek_sayisi} soru yukarıdaki hedef soruların dışında: insanların arama kutusuna yazdığı soru öbeklerinden seçildi. Bunlardan {ek_c_sayfa} sayfanın sorgusu {c100_tarih_tr} tarihinde yalnız Claude'a soruldu, toplam {ek_c_sorgu} sorgu: marka adı geçmeyen {ek_c_md} sorguda Recla anılmadı; adı geçen {ek_c_mk} sorguda Claude adı andı ama Recla'yı bulamadığını söyledi; recla.app hiçbir cevabın kaynakları arasında yoktu. Sorular ve sonuçlar [Claude'a {c100_soru} soru](/vaka/recla-geo#claude-100) tablosunda. Altı motorda önce ve sonra ölçümü henüz yok.",
+             "These {ek_sayisi} questions are outside the target questions above: they were picked from the clusters of questions people type into search. The queries of {ek_c_sayfa} of these pages were asked to Claude alone on {c100_tarih_en}, {ek_c_sorgu} queries in all: in the {ek_c_md} without its name Recla was not named; in the {ek_c_mk} with its name Claude used the name but said it could not find Recla; and recla.app was not among the sources of any answer. The questions and results are in the table [{c100_soru} questions to Claude](/vaka/recla-geo#claude-100). A before-and-after measurement across six engines does not exist yet.",
              "tgbi10vb"),
 )
 
@@ -844,8 +847,8 @@ VAKA = dict(
     ("Cevap robotu", "Answer robot",
      "Hedef sorulara ilk paragrafı doğrudan cevap veren sayfa, soru-cevap bölümü ve makine okur etiket yazar; bu vaka sayfasını da o yazdı.",
      "Writes a page per target question whose first paragraph answers directly, with a Q&A section and machine-readable tags; it also wrote this case page.",
-     "{cevap_sayisi} cevap sayfası ve dizini bu sayfayla birlikte kuruldu; sonra {ek_sayisi} soruya daha cevap sayfası eklendi; bunların altısı 26 Eylül'de yalnız Claude'a soruldu, altı motorda ölçülmedi. Etkisi henüz ölçülmedi.",
-     "{cevap_sayisi} answer pages and their index were built together with this page; answer pages for {ek_sayisi} more questions were added later; six of them were asked to Claude alone on 26 September, none across six engines. Their effect has not been measured yet.",
+     "{cevap_sayisi} cevap sayfası ve dizini bu sayfayla birlikte kuruldu; sonra {ek_sayisi} soruya daha cevap sayfası eklendi; bunlardan {ek_c_sayfa} sayfanın sorgusu {c100_tarih_tr} tarihinde yalnız Claude'a soruldu, altı motorda ölçülmedi. Etkisi henüz ölçülmedi.",
+     "{cevap_sayisi} answer pages and their index were built together with this page; answer pages for {ek_sayisi} more questions were added later; the queries of {ek_c_sayfa} of them were asked to Claude alone on {c100_tarih_en}, none across six engines. Their effect has not been measured yet.",
      "[Cevaplar](/cevaplar)", "[Answers](/cevaplar)",
      ("tgbi10vb", "nbjnnQSi")),
     ("Teknik robotu", "Technical robot",

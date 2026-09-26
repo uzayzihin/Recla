@@ -147,6 +147,17 @@ const DAYANAK = JSON.parse(oku('tools/kur/cevap-dayanak.json')).kimlikler;
 const KIM = JSON.parse(oku('tools/kur/kimlikler3.js').match(/window\.RC_KIMLIK = (\{[\s\S]*?\});\n/)[1]);
 const katlaA = (s) => s.replace(/\s+/g, ' ').trim().toLowerCase();
 
+// Öz-denetim 26 Eyl 171725 bulgu 6: 8 cevap sayfasına hiçbir kardeş cevap sayfasından bağlantı gelmiyordu.
+test('her cevap sayfasına en az bir kardeş cevap sayfasından bağlantı gelir', () => {
+  const gelen = Object.fromEntries(CEVAP.map((f) => [f.slice(0, -5), 0]));
+  for (const f of CEVAP) {
+    for (const h of new Set([...oku(`cevap/${f}`).matchAll(/href="\/cevap\/([^"#]+)"/g)].map((m) => m[1]))) {
+      if (h in gelen && h !== f.slice(0, -5)) gelen[h] += 1;
+    }
+  }
+  assert.deepEqual(Object.keys(gelen).filter((k) => gelen[k] === 0), []);
+});
+
 test('kaynak izi çipleri sözlükte, dayanakta ve ham derste var', () => {
   const masters = path.join(OLCUM_KOK, 'Masters');
   assert.ok(existsSync(masters), `ham ders kökü yok: ${masters} (RECLA_OLCUM_KOK)`);
@@ -362,7 +373,10 @@ test('vaka: 12 soru × altı motor; marka dışı sorularda "anıldı" sayısı 
 test('kamusal: vakada ve dizinde kampüs ve fiyat sözcüğü 0 (soru metni hariç) · /recla Durum satırı /cevaplar\'a bağlı', () => {
   const yasak = /(?<![0-9a-zçğıöşüâîû])(kamp[üu]s\S*|campus\S*|fiyat\S*|ücret\S*|dolar\S*|maliyet\S*|bütçe\S*|abonelik\S*|price\S*|pricing|costs?|fees?|free|paid|budgets?|subscriptions?|usd|tl)(?![0-9a-zçğıöşüâîû])|[$₺€]/i;
   for (const rel of ['vaka/recla-geo/index.html', 'cevaplar.html']) {
-    const h = oku(rel).replace(/<a href="\/cevap\/[^"]+"[^>]*>[\s\S]*?<\/a>/g, ' ');   // soru metni (bağlantı yazısı) muaf
+    // soru metni (bağlantı yazısı) muaf · Claude 100 soru tablosu da muaf: hücreleri ölçülen sorgu ve cevaptaki firma adı (veri);
+    // tablonun kayıtla birebir olduğu ayrı testte ('vaka: Claude 100 soru') sınanır
+    const h = oku(rel).replace(/<a href="\/cevap\/[^"]+"[^>]*>[\s\S]*?<\/a>/g, ' ')
+      .replace(/<table class="vaka-tablo genis" aria-labelledby="claude-100">[\s\S]*?<\/table>/, ' ');
     const [tr, en] = sozlukler(h);
     const bas = [...h.split('</head>')[0].matchAll(/<title>([^<]*)<\/title>|<meta name="description" content="([^"]*)"/g)].map((m) => m[1] || m[2]).join(' ');
     const metin = govde(h) + ' ' + parcaMetin(Object.values(tr).join(' ')) + ' ' + parcaMetin(Object.values(en).join(' ')) + ' ' + cozVarlik(bas);
@@ -377,6 +391,28 @@ test('kamusal: vakada ve dizinde kampüs ve fiyat sözcüğü 0 (soru metni hari
   assert.ok(!/href="\/vaka\//.test(r), '/recla vaka yoluna bağlanmaz (portal sızıntı kapısı)');
 });
 
+// Öz-denetim 26 Eyl 171725 E3: 112 ve /cevaplar Claude'a sorulan 100 soruyu anıyordu, ölçüm nesnesi yayımlı değildi. Vakadaki tablo
+// ölçüm kaydıyla (olcum.json) satır satır aynı olmalı; ölçümü anan sayfa tabloya bağlanmalı.
+test('vaka: Claude 100 soru tablosu ölçüm kaydıyla birebir · 112 ve /cevaplar tabloya bağlı', () => {
+  const kayit = path.join(OLCUM_KOK, 'Robotlar/kurulum/kayit/20260926-0052-olcum-robotu-recla-4motor/olcum.json');
+  assert.ok(existsSync(kayit), `ölçüm kaydı yok: ${kayit}`);
+  const o = JSON.parse(readFileSync(kayit, 'utf8'));
+  const h = oku('vaka/recla-geo/index.html');
+  const tablo = h.match(/<table class="vaka-tablo genis" aria-labelledby="claude-100">([\s\S]*?)<\/table>/);
+  assert.ok(tablo && /<h2 id="claude-100">/.test(h), 'vakada Claude 100 soru bölümü yok');
+  const satir = [...tablo[1].split('<tbody>')[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<td[^>]*><span>([\s\S]*?)<\/span><\/td>/g)].map((x) => parcaMetin(x[1]).trim()));
+  assert.equal(satir.length, o.sonuclar.length);
+  const evet = (b) => (b ? 'evet' : 'hayır');
+  for (const r of o.sonuclar) {
+    const s = satir[r.no - 1];
+    assert.deepEqual(s.slice(0, 4), [String(r.no), r.sorgu, evet(r.anildi_cevapta), evet(r.anildi_kaynakta)], `satır ${r.no}`);
+    assert.equal(s[4], r.firmalar.length ? r.firmalar.join(', ') : 'firma yok', `satır ${r.no} firmalar`);
+  }
+  for (const rel of ['cevap/geo-araclari-ve-hizmetleri-karsilastirma.html', 'cevaplar.html']) {
+    assert.ok(oku(rel).includes('href="/vaka/recla-geo#claude-100"'), `${rel}: ölçüm tablosuna bağlantı yok`);
+  }
+});
+
 test('em dash 0 · görünen metinde kişi adı 0 · eski tabir 0 · sonsuz animasyon 0', () => {
   const eski = /(?<![a-zçğıöşüâîûA-ZÇĞİÖŞÜÂÎÛ])(?:[Dd][Ee][Rr][Ss]|[Pp]rofesör)|\blessons?\b|\bprofessor/;
   for (const s of SAYFALAR) {
@@ -388,6 +424,25 @@ test('em dash 0 · görünen metinde kişi adı 0 · eski tabir 0 · sonsuz anim
     assert.ok(!katla(metin).includes(katla(kurucu)), `${s.rel}: görünen metinde kişi adı`);
     assert.ok(!eski.test(metin.replace(/<[^>]+>/g, ' ')), `${s.rel}: eski tabir`);
     for (const st of h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) assert.ok(!/infinite/.test(st[1]), `${s.rel}: sonsuz animasyon`);
+  }
+});
+
+// Öz-denetim 26 Eyl 171725 E1: "The CIA Method" gömülü baloncuk sözlüğünde 24 sayfada kapının dışındaydı. Liste elle kopyalanmaz:
+// kur_insider.YASAK_AD ∪ kimlik_ekle.YASAK kaynak dosyadan okunur; tarama dosyanın TAMAMI (sözlük, JSON-LD, meta dahil).
+test('kaynağın özel adı basılı dosyanın tamamında 0 (kur_insider.YASAK_AD ∪ kimlik_ekle.YASAK)', () => {
+  const desen = (dosya, ad) => {
+    const m = oku(`tools/kur/${dosya}`).match(new RegExp(`^${ad} = re\\.compile\\(r"(.*?)"(?:, re\\.I)?\\)`, 'm'));
+    assert.ok(m, `${dosya}: ${ad} bulunamadı`);
+    return new RegExp(m[1].replace(/^\(\?i\)/, ''), 'i');
+  };
+  const listeler = [desen('kur_insider.py', 'YASAK_AD'), desen('kimlik_ekle.py', 'YASAK')];
+  assert.ok(listeler[0].test('The CIA Method') && listeler[0].test('bulmaca') && !listeler[0].test('Recla'), 'desen okunamadı');
+  for (const s of SAYFALAR) {
+    const h = oku(s.rel);
+    for (const rx of listeler) {
+      const m = h.match(rx);
+      assert.ok(!m, `${s.rel}: kaynağın özel adı ${m && JSON.stringify(m[0])}`);
+    }
   }
 });
 

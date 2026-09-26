@@ -19,7 +19,7 @@
     },
     {
      "dosya": "02-ALTYAZI-ASR-SES.txt",
-     "satir": 198,
+     "satir": 200,
      "metin": "The question answer format is golden.",
      "dayanak": "soru-cevap biçimi"
     },
@@ -55,7 +55,7 @@
     },
     {
      "dosya": "02-ALTYAZI-ASR-SES.txt",
-     "satir": 359,
+     "satir": 361,
      "metin": "they're going to give three, three options",
      "dayanak": "motorlar birkaç seçenek sayar"
     },
@@ -283,7 +283,7 @@
    "alinti": [
     {
      "dosya": "02-ALTYAZI-ASR-SES.txt",
-     "satir": 14,
+     "satir": 15,
      "metin": "I don't recommend any of you pretend that something is implemented when it isn't.",
      "dayanak": "kurulmamış kurulmuş gibi anlatılmaz"
     },
@@ -559,7 +559,7 @@
    "alinti": [
     {
      "dosya": "02-ALTYAZI-ASR-SES.txt",
-     "satir": 59,
+     "satir": 91,
      "metin": "the Google business profile and the website aren't the same thing",
      "dayanak": "Google İşletme Profili"
     }
