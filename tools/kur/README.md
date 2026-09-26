@@ -93,13 +93,37 @@ Sayfadaki **hiçbir sayı elle yazılmaz**. Hepsi `kur_ortak.olcum()`'dan:
 | içerikli (508) | `kart − kaldirilmis` (türetilir) |
 | kaldırılmış (3) | **sabit** `KAYITLI_KALDIRILMIS`; diskten türetilemiyor, kaynağı `01-DURUM` |
 | kurulu sistem (16) | `Robotlar/*/skills/*/SKILL.md` sayımı, `BEKLEYEN_SKILL` hariç |
-| robot (3) | `KADRO` dizinlerinde `KIMLIK.md` sayımı (`organizasyon` ve `site` üst rol, sayılmaz) |
+| robot (3) · yalnız `/` ve `/yatirimci` | `KADRO` dizinlerinde `KIMLIK.md` sayımı (`organizasyon` ve `site` üst rol, sayılmaz). **`/robots` bu sayıyı artık basmaz** (aşağıda: kadro envanteri); `/` ve `/yatirimci` yeniden basılana dek "3 robot" der |
 | kayıtlı koşu | `Robotlar/*/kayit/<zaman damgası>` benzersiz sayımı (denetçide yalnız `hukum.json` yazmış dizin) |
 | ölçüm tarihi | kaynak dosyaların en yeni `mtime`'ı |
 
 Şirket künyesi de elle yazılmaz: unvan, kaşe adresi, VKN, MERSİS, kuruluş yılı, kurucu ve `/yatirimci`'nin kurumu
 `kur_ortak.kase()` ile `Bilinc/recla/OLGULAR.md`'den okunur (şefin dosyası, salt okunur). Posta kodu (34303) kaşede
 yok, canlı JSON-LD'deki değer olarak `KURUM`'da durur.
+
+## Kadro envanteri · `/robots` kadro katmanları (25 Eyl, robots-envanter)
+
+Kullanıcı (25 Eyl, birebir): *"robot sayisini yanlis soyluyon sirf benim bildigim 15 tane robot var sen siteye 3 yazmissin"*.
+Eski `/robots` "Üç robot, iki üst rol" ve "3 robot" diyordu; "3" `kur_r.py`'de `@@ROBOT@@` = hizmet şemasının **grup** sayısıydı.
+
+| Parça | Dosya | İş |
+|---|---|---|
+| Ölçüm | `envanter.py` | diskten ve kayıttan: robot (tanım dosyası olan adlı işçi; `KIMLIK.md`'siz klasör sayılmaz) · Reader'ın ve işçi oturumlarının asistan robot koşuları (`~/.claude/projects/**/subagents/*.meta.json`, rol açıklamadan sabit kurallarla) · oturumlar (şef · işçi · başsız robot) · The Reader'ın mesaj ZAMANLARI (içerik okunmaz) · sistemler (akış · veritabanı · üretici · zamanlı iş · skill) · araçlar ve sahipleri (kanıt dosya:satır) · kaynak alanları |
+| Basılı son ölçüm | `envanter-son.json` | `envanter.py --yaz` çıktısı; `/robots` bundan basılır (yoksa ya da kapıdan geçmezse sayfa BASILMAZ) |
+| Sayfa | `kur_kadro.py` (`kur_r.py` içe aktarır) | Kadro (tepe, bitişik ve değişmez: The Reader · The Run Keyboard (tek robot) · Reader Robot · One Key Robotu · Reader'ın asistan robotları) · Adlı robotlar · İşçi oturumlarının asistan robotları · Kayıtlar (beş günlük) · Sistemler · Araçlar ve sahipleri · Numaralı robotlar (6. Robot; "1–5. Robot · zamanla açıklanacak") · Kaynak alanları |
+| Kapı | `envanter.kapi()` (+ `sira_kapisi()`) · `kur_kadro.kadro_kapisi()` · `kur_kadro.hiyerarsi_kapisi()` · `test/robots-envanter.test.mjs` | SIRA (kullanıcı 25 Eyl 23:0x-23:2x): katman 0'da yalnız The Reader; tepe dörtlü bitişik, önünde ve arasında başka robot ya da satır yok; numaralı robotlar araçlardan sonra, kaynak alanlarından önce; "Her şey GEO Robotu'na hizmet ediyor" sayfada 0; `sayfa_sira_kapisi()`: hero'dan tepeye kadar robot ya da kaynak alanı adı 0 (site geneli başlık satırı kapsam dışı). SAYIM: robot = `sayilan_robot` (adlı + tepede olup adlılarda olmayan + numaralı), aynı kimlik iki kez = DUR. JSON'a yalnız sayı, zaman, sözlük kimliği girer; ajan açıklaması ve unvanlı ad ("<Ad> Hanım/Bey/Hoca") JSON'da 0; yeni bölümlerde "ders", "kampüs", para sözcükleri 0; sayfadaki her kadro sayısı JSON'la bayt bayt |
+
+```bash
+python3 tools/kur/envanter.py                                   # ölçer, özet yazar; dosya yazmaz
+python3 tools/kur/envanter.py --sina                            # kırmızı 20 · yeşil 6 (geçici kopyada)
+python3 tools/kur/envanter.py --yaz tools/kur/envanter-son.json # sayfanın kaynağı
+RECLA_OLCUM_KOK=<kesit> RECLA_KESIT=<an> python3 tools/kur/kur_r.py robots.html   # öteki sayılar kesitle (yukarıda)
+node --test test/robots-envanter.test.mjs
+```
+
+İki ölçüm, iki saat: kurulu hizmet, kaynak kaydı, kart ve günlük sayıları kesitin (`RECLA_KESIT`) anını; robot, asistan robot,
+oturum, sistem ve araç sayıları envanterin anını gösterir. Sayfa ikisini de yazar. Canlı n8n'e bağlanılmaz: akışların açık/kapalı
+hâli kayıtlı en yeni liste dosyasından (`n8n.sh` liste çıktısı) okunur, saati sayfada yazar.
 
 ## Dosyalar
 
@@ -109,7 +133,8 @@ yok, canlı JSON-LD'deki değer olarak `KURUM`'da durur.
 | `kur_ortak.py` | ortak katman: `olcum()` · iki dilli metin · JSON-LD · `css_kapisi()` · CSS |
 | `kur_k.py` | kullanıcı sayfasının metni ve teşhis formu |
 | `kur_y.py` | yatırımcı sayfasının metni |
-| `kur_r.py` | `robots.html` (kadro sayfası), dört kapılı |
+| `kur_r.py` | `robots.html` (kadro sayfası), dört kapılı; kadro katmanları `kur_kadro.py` ile `envanter-son.json`'dan |
+| `envanter.py` · `envanter-son.json` · `kur_kadro.py` | kadro envanteri ölçümü · basılı son ölçüm · `/robots` kadro bölümleri (yukarıda) |
 | `kur_log.py` · `kur_karne.py` | robot başına yapım günlüğü · satış karnesi veri katmanı (beyaz liste) |
 | `kur_vaka.py` | anonim vaka sayfası (`Bilinc/recla/vakalar/*-anonim.md`) |
 | `kimlik_ekle.py` | eksik ders kimliğini karttan sözlüğe ekler |

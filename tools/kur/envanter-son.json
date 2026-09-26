@@ -1,0 +1,2151 @@
+{
+ "surum": 1,
+ "an": "2026-09-26T01:41:12",
+ "sayilar": {
+  "insan": 1,
+  "adli_robot": 22,
+  "tepe_robot": 2,
+  "numarali_robot": 1,
+  "numarali_acik_yer": 1,
+  "robot": 25,
+  "robot_kurulmadi": 0,
+  "robot_calisiyor": 16,
+  "asistan_rol": 14,
+  "asistan_kosu": 1533,
+  "reader_rol": 14,
+  "reader_kosu": 1480,
+  "is_akisi": 125,
+  "is_akisi_sef": 122,
+  "oturum": 386,
+  "sef_oturumu": 3,
+  "isci_oturumu": 35,
+  "robot_oturumu": 348,
+  "robot_kayit": 596,
+  "sistem": 60,
+  "arac": 31,
+  "arac_sahip": 23,
+  "kaynak_kayit": 686
+ },
+ "katman": [
+  "the-reader",
+  "run-keyboard",
+  "reader-robot",
+  "one-key",
+  "reader-asistan",
+  "adli-robot",
+  "isci-asistan",
+  "sistem",
+  "arac",
+  "numarali",
+  "kaynak"
+ ],
+ "insanlar": [
+  {
+   "id": "the-reader",
+   "tanim": "$/Bilinc/recla/gorsel-plan-24eyl/00-OKUMA.md:81",
+   "iz": [
+    "SJ9l98kf",
+    "XJUqWH34"
+   ]
+  }
+ ],
+ "tepe": [
+  {
+   "id": "the-reader",
+   "tanim": null
+  },
+  {
+   "id": "run-keyboard",
+   "tanim": "$/Bilinc/orkestra/01-DURUM.md:3332"
+  },
+  {
+   "id": "reader-robot",
+   "tanim": null
+  },
+  {
+   "id": "one-key",
+   "tanim": "$/Bilinc/orkestra/01-DURUM.md:3332",
+   "kaynak": "$/Bilinc/orkestra/01-DURUM.md:3335"
+  },
+  {
+   "id": "reader-asistan",
+   "tanim": null
+  }
+ ],
+ "sayilan_robot": [
+  "reader-claude",
+  "kurulum",
+  "musteri-bulma",
+  "organizasyon",
+  "satis",
+  "site",
+  "github",
+  "yayin-bekcisi",
+  "supabase",
+  "n8n",
+  "calcom",
+  "giris",
+  "kasa",
+  "hareket-toplayici",
+  "teslim-bekcisi",
+  "eposta-botu",
+  "sesli-asistan",
+  "instagram",
+  "whatsapp",
+  "uygulama-asistani",
+  "kaynak-izi",
+  "okuma-bekcisi",
+  "the-reader",
+  "one-key",
+  "robot-6"
+ ],
+ "numarali": [
+  {
+   "id": "robot-6",
+   "tanim": "$/Bilinc/recla/marka/KARAR-logo-pil.md:168",
+   "katki": "2026-09-25T19:42:00",
+   "mesaj": "2026-09-25T19:41:40",
+   "iz": [
+    "OULS5Fpu"
+   ]
+  }
+ ],
+ "numarali_acik_yer": [
+  {
+   "id": "robot-1-5",
+   "kaynak": "kullanici-25eyl"
+  }
+ ],
+ "reader": {
+  "toplam": {
+   "mesaj": 547,
+   "oturum": 38,
+   "ilk": "2026-08-03T19:28:44"
+  },
+  "hafta": {
+   "gun": 7,
+   "bas": "2026-09-19T01:41:12",
+   "mesaj": 448,
+   "oturum": 36,
+   "etkin_gun": 7,
+   "etkin_saat": 76,
+   "ilk": "2026-09-20T18:58:47",
+   "son": "2026-09-26T01:33:07"
+  },
+  "tek_tus": 29
+ },
+ "reader_robot": {
+  "sef_oturumu": 3,
+  "ilk": "2026-08-20T21:40:32",
+  "son": "2026-09-26T01:41:12",
+  "is_akisi": 122
+ },
+ "robotlar": [
+  {
+   "id": "reader-claude",
+   "tanim": "$/Bilinc/orkestra/00-SEF.md:3",
+   "iz": [
+    "01M0YYWE",
+    "01M080C5",
+    "ormd8kWA",
+    "fsOHWDD4",
+    "SJ9l98kf",
+    "lX9YlG3M",
+    "LjQsq9C8",
+    "A7xKdtVS",
+    "vi8KIeQK",
+    "a0GjG6td",
+    "01KZRKNR8F"
+   ],
+   "durum": "calisiyor",
+   "kosu": 3,
+   "birim": [
+    "şef oturumu",
+    "conductor sessions"
+   ],
+   "son": "2026-09-26T01:41:12",
+   "olctu": [
+    "son 24 saatte 149 asistan robot koşusu başlattı",
+    "started 149 assistant robot runs in the last 24 hours"
+   ],
+   "ogrendi": [
+    "kayıtta var; serbest metin olduğu için buraya basılmaz",
+    "in the record; free text, so it is not printed here"
+   ],
+   "sonraki": [
+    "kayıtta var; serbest metin olduğu için buraya basılmaz",
+    "in the record; free text, so it is not printed here"
+   ],
+   "log": null,
+   "not": null
+  },
+  {
+   "id": "kurulum",
+   "tanim": "$/Robotlar/kurulum/KIMLIK.md:1",
+   "iz": [
+    "z6R1RS6r",
+    "R1UE3nMW",
+    "Buqhb2Ij",
+    "ozE4xGWv",
+    "zioVy0ty",
+    "jUr8cr0P",
+    "wrRq5VeO",
+    "eYc0AuQE",
+    "zjS7ZUmA",
+    "tvJ6e4rc",
+    "Wxi5vXCh",
+    "af8m22FX"
+   ],
+   "durum": "calisiyor",
+   "kosu": 92,
+   "birim": [
+    "koşu",
+    "runs"
+   ],
+   "son": "2026-09-26T00:52:00",
+   "olctu": [
+    "koşu",
+    "run"
+   ],
+   "ogrendi": [
+    "hüküm yok",
+    "no verdict"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": "/robots/kurulum/log",
+   "not": [
+    "Kayıtlarından 55 tanesi yayın bekçisinin kontrolü (aynı klasörde tutulur); son kayıt onlar dışında",
+    "55 of its records are the release watcher's checks (kept in the same folder); the last record excludes them"
+   ]
+  },
+  {
+   "id": "musteri-bulma",
+   "tanim": "$/Robotlar/musteri-bulma/KIMLIK.md:1",
+   "iz": [
+    "HodNXn88",
+    "THAiMzs3",
+    "XZP9xr9t",
+    "Op5c8c3o",
+    "Egw4xE0g",
+    "dQiKNf7S",
+    "Halxx7QP",
+    "zuGOnW1X",
+    "pxc0C958",
+    "nlun6CvF",
+    "fvDX7w77",
+    "BRhkHwj5"
+   ],
+   "durum": "kurulu",
+   "kosu": 2,
+   "birim": [
+    "koşu",
+    "runs"
+   ],
+   "son": null,
+   "olctu": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "ogrendi": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": "/robots/musteri-bulma/log",
+   "not": null
+  },
+  {
+   "id": "organizasyon",
+   "tanim": "$/Robotlar/organizasyon/KIMLIK.md:1",
+   "iz": [
+    "01M080C5Z3J4NWG1WJXBY29WEM",
+    "01M0YYWE25BV7C9TWX271AZ149",
+    "a0GjG6td",
+    "lX9YlG3M",
+    "ormd8kWA",
+    "BbuLZKd8",
+    "Buqhb2Ij",
+    "VY7XkaR1",
+    "Zq08YOqu",
+    "MRu45EBq",
+    "OPN4maSV"
+   ],
+   "durum": "calisiyor",
+   "kosu": 117,
+   "birim": [
+    "hüküm",
+    "verdicts"
+   ],
+   "son": "2026-09-26T01:37:00",
+   "olctu": [
+    "73 numaralı değişiklik fişiyle karşılaştırıldı",
+    "change 73 checked against its brief"
+   ],
+   "ogrendi": [
+    "hüküm: eksik",
+    "verdict: incomplete"
+   ],
+   "sonraki": [
+    "işi yapan robot düzeltir, denetçi yeniden bakar",
+    "the robot that did the work fixes it, the auditor checks again"
+   ],
+   "log": "/robots/organizasyon/log",
+   "not": null
+  },
+  {
+   "id": "satis",
+   "tanim": "$/Robotlar/satis/KIMLIK.md:1",
+   "iz": [
+    "KSM5bWrT",
+    "HodNXn88",
+    "UIW8S9SA",
+    "FKndB1AL",
+    "jFJenl6o",
+    "y7Od6Ha0",
+    "OefXzt2F",
+    "LG9ItYRy",
+    "UXM1QkBn",
+    "uhgWRc4g",
+    "y4NFj4Nv",
+    "WeGOs99b"
+   ],
+   "durum": "calisiyor",
+   "kosu": 24,
+   "birim": [
+    "koşu",
+    "runs"
+   ],
+   "son": "2026-09-23T18:20:00",
+   "olctu": [
+    "çıktı dizini olmayan koşu",
+    "run without an output folder"
+   ],
+   "ogrendi": [
+    "hüküm yok",
+    "no verdict"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": "/robots/satis/log",
+   "not": null
+  },
+  {
+   "id": "site",
+   "tanim": "$/Robotlar/site/KIMLIK.md:1",
+   "iz": [
+    "VD3XtFoP",
+    "01M1A5A53QC4VG33DDY96V3NYE",
+    "QngR7W3B",
+    "TBhS34km",
+    "LjQsq9C8",
+    "Gcw5ofMV",
+    "tmGQWDH0",
+    "DruFs8PM",
+    "01M20FC3Q9H769T66W4MFJMA28",
+    "iu2eRkwf",
+    "K4guyxQH",
+    "IleSxw3m"
+   ],
+   "durum": "calisiyor",
+   "kosu": 247,
+   "birim": [
+    "koşu",
+    "runs"
+   ],
+   "son": "2026-09-26T01:16:00",
+   "olctu": [
+    "öz-denetim",
+    "self-audit"
+   ],
+   "ogrendi": [
+    "hüküm biçimsiz, basılmadı",
+    "verdict not in a fixed format, not printed"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": "/robots/site/log",
+   "not": null
+  },
+  {
+   "id": "github",
+   "tanim": "$/Robotlar/motor/GITHUB-ROBOTU.md:1",
+   "iz": [
+    "GsM5Mjkk",
+    "01M080C5",
+    "lX9YlG3M"
+   ],
+   "durum": "calisiyor",
+   "kosu": 35,
+   "birim": [
+    "birleştirme",
+    "merges"
+   ],
+   "son": "2026-09-25T23:09:17",
+   "olctu": [
+    "testler, çakışma ve denetçi hükmü: kapı",
+    "tests, conflicts and the auditor's verdict: the gate"
+   ],
+   "ogrendi": [
+    "76 numaralı değişiklik birleşti",
+    "change 76 merged"
+   ],
+   "sonraki": [
+    "yayın bekçisi canlıyı ölçer",
+    "the release watcher measures the live site"
+   ],
+   "log": "/robots/hareket",
+   "not": null
+  },
+  {
+   "id": "yayin-bekcisi",
+   "tanim": "$/Robotlar/motor/YAYIN-BEKCISI.md:1",
+   "iz": [
+    "a0GjG6td",
+    "lX9YlG3M"
+   ],
+   "durum": "calisiyor",
+   "kosu": 55,
+   "birim": [
+    "yayın kontrolü",
+    "release checks"
+   ],
+   "son": "2026-09-25T11:57:23",
+   "olctu": [
+    "canlı sürümü ana daldaki son sürümle karşılaştırdı ve canlıyı ölçtü",
+    "compared the live version with the latest on the main branch and measured the live site"
+   ],
+   "ogrendi": [
+    "canlı sürüm ana dalla eşit",
+    "the live version matches the main branch"
+   ],
+   "sonraki": [
+    "bir sonraki birleşmeden sonra yeniden bakar",
+    "checks again after the next merge"
+   ],
+   "log": "/robots/hareket",
+   "not": null
+  },
+  {
+   "id": "supabase",
+   "tanim": "$/Bilinc/orkestra/06-ROBOT-BEDENI.md:26",
+   "iz": [],
+   "durum": "calisiyor",
+   "kosu": 1,
+   "birim": [
+    "göç uygulama kaydı",
+    "migration records"
+   ],
+   "son": "2026-09-25T05:21:34",
+   "olctu": [
+    "veritabanı göçünü uyguladı",
+    "applied a database migration"
+   ],
+   "ogrendi": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": null,
+   "not": null
+  },
+  {
+   "id": "n8n",
+   "tanim": "$/Bilinc/orkestra/06-ROBOT-BEDENI.md:27",
+   "iz": [],
+   "durum": "calisiyor",
+   "kosu": 45,
+   "birim": [
+    "içe aktarma",
+    "imports"
+   ],
+   "son": "2026-09-25T10:05:03",
+   "olctu": [
+    "içe aktarmadan önce canlı akışın yedeğini aldı",
+    "backed up the live flow before importing"
+   ],
+   "ogrendi": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": null,
+   "not": null
+  },
+  {
+   "id": "calcom",
+   "tanim": "$/Bilinc/orkestra/06-ROBOT-BEDENI.md:29",
+   "iz": [
+    "A7xKdtVS"
+   ],
+   "durum": "calisiyor",
+   "kosu": 1,
+   "birim": [
+    "keşif kaydı",
+    "discovery records"
+   ],
+   "son": "2026-09-22T08:36:47",
+   "olctu": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "ogrendi": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": null,
+   "not": null
+  },
+  {
+   "id": "giris",
+   "tanim": "$/Bilinc/orkestra/06-ROBOT-BEDENI.md:32",
+   "iz": [],
+   "durum": "calisiyor",
+   "kosu": 1,
+   "birim": [
+    "giriş durumu kaydı",
+    "sign-in status records"
+   ],
+   "son": "2026-09-22T08:45:19",
+   "olctu": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "ogrendi": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": null,
+   "not": null
+  },
+  {
+   "id": "kasa",
+   "tanim": "$/Bilinc/orkestra/06-ROBOT-BEDENI.md:35",
+   "iz": [],
+   "durum": "kurulu",
+   "kosu": null,
+   "birim": [
+    "koşu",
+    "runs"
+   ],
+   "son": null,
+   "olctu": [
+    "koşu günlüğü tutmuyor",
+    "keeps no run log"
+   ],
+   "ogrendi": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": null,
+   "not": null
+  },
+  {
+   "id": "hareket-toplayici",
+   "tanim": "tools/kur/hareket.py:1",
+   "iz": [
+    "XJUqWH34",
+    "SJ9l98kf",
+    "a0GjG6td"
+   ],
+   "durum": "calisiyor",
+   "kosu": 111,
+   "birim": [
+    "toplama",
+    "collections"
+   ],
+   "son": "2026-09-26T01:37:58",
+   "olctu": [
+    "859 hareket satırı topladı",
+    "collected 859 activity rows"
+   ],
+   "ogrendi": [
+    "yazıldı (sunucu cevabı 200)",
+    "written (server reply 200)"
+   ],
+   "sonraki": [
+    "on beş dakika sonra yeniden toplar",
+    "collects again in fifteen minutes"
+   ],
+   "log": "/robots/hareket",
+   "not": null
+  },
+  {
+   "id": "teslim-bekcisi",
+   "tanim": "n8n-workflows/resend-bekci.json:2",
+   "iz": [
+    "lX9YlG3M",
+    "a0GjG6td"
+   ],
+   "durum": "calisiyor",
+   "kosu": null,
+   "birim": [
+    "koşu",
+    "runs"
+   ],
+   "son": "2026-09-25T07:34:26",
+   "olctu": [
+    "çalışmalarını doğrulayan kayıt var",
+    "a record verifying its executions exists"
+   ],
+   "ogrendi": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": null,
+   "not": [
+    "canlı akış listesinde açık",
+    "switched on in the live flow list"
+   ]
+  },
+  {
+   "id": "eposta-botu",
+   "tanim": "n8n-workflows/mail-outbound.json:3",
+   "iz": [
+    "JyW8M2wX",
+    "eYc0AuQE"
+   ],
+   "durum": "calisiyor",
+   "kosu": null,
+   "birim": [
+    "koşu",
+    "runs"
+   ],
+   "son": "2026-09-25T03:21:59",
+   "olctu": [
+    "gönderim denemesi kayıtlı",
+    "a sending test is on record"
+   ],
+   "ogrendi": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": null,
+   "not": [
+    "canlı akış listesinde açık",
+    "switched on in the live flow list"
+   ]
+  },
+  {
+   "id": "sesli-asistan",
+   "tanim": "$/Robotlar/satis/skills/sesli-ajan/SKILL.md:2",
+   "iz": [
+    "01M02GSQ",
+    "Zq08YOqu",
+    "UXM1QkBn",
+    "a0GjG6td",
+    "s9rDL3Fr"
+   ],
+   "durum": "kismen",
+   "kosu": 1,
+   "birim": [
+    "sınama kaydı",
+    "test records"
+   ],
+   "son": "2026-09-23T06:05:59",
+   "olctu": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "ogrendi": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": null,
+   "not": [
+    "dosyası kurulu, 3 akışı açık; telefonla arama ve sitedeki konuşma düğmesi açık değil",
+    "its file is installed and 3 of its flows are on; phone calling and the talk button on the site are not open"
+   ]
+  },
+  {
+   "id": "instagram",
+   "tanim": "n8n-workflows/ig-inbound.json:116",
+   "iz": [],
+   "durum": "kismen",
+   "kosu": null,
+   "birim": [
+    "koşu",
+    "runs"
+   ],
+   "son": null,
+   "olctu": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "ogrendi": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": null,
+   "not": [
+    "gelen mesaj akışı açık, cevap akışı kapalı",
+    "incoming flow on, reply flow off"
+   ]
+  },
+  {
+   "id": "whatsapp",
+   "tanim": "wa-worker/README.md:1",
+   "iz": [],
+   "durum": "kismen",
+   "kosu": null,
+   "birim": [
+    "koşu",
+    "runs"
+   ],
+   "son": null,
+   "olctu": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "ogrendi": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": null,
+   "not": [
+    "hat bağlı değil: bağlantı süreci dağıtılmadı; gelen akış açık, giden akış kapalı",
+    "no line is connected: the connection process is not deployed; incoming flow on, outgoing flow off"
+   ]
+  },
+  {
+   "id": "uygulama-asistani",
+   "tanim": "supabase/functions/claude-proxy/index.ts:1",
+   "iz": [],
+   "durum": "kurulu",
+   "kosu": null,
+   "birim": [
+    "koşu",
+    "runs"
+   ],
+   "son": null,
+   "olctu": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "ogrendi": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": null,
+   "not": [
+    "koşu kaydı bu ölçümde okunmadı",
+    "its run records were not read in this measurement"
+   ]
+  },
+  {
+   "id": "kaynak-izi",
+   "tanim": "$/Masters/00-YENI-DERS-KUR.py:1",
+   "iz": [],
+   "durum": "calisiyor",
+   "kosu": null,
+   "birim": [
+    "koşu",
+    "runs"
+   ],
+   "son": "2026-09-21T18:13:58",
+   "olctu": [
+    "canlıda olup diskte klasörü olmayan kayıt: 0",
+    "records live but with no folder on disk: 0"
+   ],
+   "ogrendi": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": null,
+   "not": [
+    "asistan robotlarının betikleri: belgeye çeviren 3 · yerleştiren 2; aşağıdaki okuma hattı bekçisi ayrı robottur, çift sayılmaz",
+    "its assistant robots' scripts: 3 that turn finds into documents · 2 that place them; the reading pipeline watcher below is a separate robot, not counted twice"
+   ]
+  },
+  {
+   "id": "okuma-bekcisi",
+   "tanim": "$/Masters/00-OCR-BEKCI.command:1",
+   "iz": [],
+   "durum": "calisiyor",
+   "kosu": 11,
+   "birim": [
+    "bekçi günlüğü",
+    "watch logs"
+   ],
+   "son": "2026-09-21T18:13:58",
+   "olctu": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "ogrendi": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "sonraki": [
+    "kayıtta yok",
+    "not in the record"
+   ],
+   "log": null,
+   "not": null
+  }
+ ],
+ "asistan": {
+  "reader": [
+   {
+    "rol": "kaynak_okuyucu",
+    "kosu": 471,
+    "bitti": 454,
+    "durduruldu": 17,
+    "suruyor": 0,
+    "ilk": "2026-09-08T23:23:47",
+    "son": "2026-09-26T01:31:51",
+    "alt": [
+     {
+      "rol": "kaynak_okuyucu",
+      "kosu": 6,
+      "bitti": 5,
+      "durduruldu": 1,
+      "suruyor": 0,
+      "ilk": "2026-09-22T14:45:01",
+      "son": "2026-09-22T14:47:38"
+     },
+     {
+      "rol": "curutucu",
+      "kosu": 1,
+      "bitti": 1,
+      "durduruldu": 0,
+      "suruyor": 0,
+      "ilk": "2026-09-25T23:38:09",
+      "son": "2026-09-25T23:38:09"
+     }
+    ]
+   },
+   {
+    "rol": "denetci",
+    "kosu": 304,
+    "bitti": 194,
+    "durduruldu": 110,
+    "suruyor": 0,
+    "ilk": "2026-09-09T01:18:03",
+    "son": "2026-09-26T00:23:08",
+    "alt": [
+     {
+      "rol": "soguk_okur",
+      "kosu": 1,
+      "bitti": 1,
+      "durduruldu": 0,
+      "suruyor": 0,
+      "ilk": "2026-09-26T00:35:34",
+      "son": "2026-09-26T00:35:34"
+     }
+    ]
+   },
+   {
+    "rol": "curutucu",
+    "kosu": 204,
+    "bitti": 158,
+    "durduruldu": 46,
+    "suruyor": 0,
+    "ilk": "2026-09-09T14:52:39",
+    "son": "2026-09-25T06:02:25",
+    "alt": []
+   },
+   {
+    "rol": "onarici",
+    "kosu": 171,
+    "bitti": 120,
+    "durduruldu": 50,
+    "suruyor": 1,
+    "ilk": "2026-09-09T15:31:13",
+    "son": "2026-09-25T23:45:33",
+    "alt": []
+   },
+   {
+    "rol": "yapici",
+    "kosu": 111,
+    "bitti": 83,
+    "durduruldu": 27,
+    "suruyor": 1,
+    "ilk": "2026-09-21T03:17:12",
+    "son": "2026-09-26T01:32:08",
+    "alt": []
+   },
+   {
+    "rol": "olcucu",
+    "kosu": 97,
+    "bitti": 85,
+    "durduruldu": 11,
+    "suruyor": 1,
+    "ilk": "2026-08-31T13:06:34",
+    "son": "2026-09-26T01:29:06",
+    "alt": [
+     {
+      "rol": "olcucu",
+      "kosu": 2,
+      "bitti": 2,
+      "durduruldu": 0,
+      "suruyor": 0,
+      "ilk": "2026-09-25T18:40:39",
+      "son": "2026-09-25T18:40:54"
+     },
+     {
+      "rol": "curutucu",
+      "kosu": 1,
+      "bitti": 1,
+      "durduruldu": 0,
+      "suruyor": 0,
+      "ilk": "2026-09-25T21:29:43",
+      "son": "2026-09-25T21:29:43"
+     }
+    ]
+   },
+   {
+    "rol": "yazar",
+    "kosu": 28,
+    "bitti": 27,
+    "durduruldu": 1,
+    "suruyor": 0,
+    "ilk": "2026-09-08T23:40:37",
+    "son": "2026-09-26T00:23:03",
+    "alt": [
+     {
+      "rol": "soguk_okur",
+      "kosu": 9,
+      "bitti": 8,
+      "durduruldu": 1,
+      "suruyor": 0,
+      "ilk": "2026-09-25T19:32:01",
+      "son": "2026-09-26T00:40:07"
+     },
+     {
+      "rol": "onarici",
+      "kosu": 1,
+      "bitti": 1,
+      "durduruldu": 0,
+      "suruyor": 0,
+      "ilk": "2026-09-25T20:38:35",
+      "son": "2026-09-25T20:38:35"
+     }
+    ]
+   },
+   {
+    "rol": "birlestirici",
+    "kosu": 25,
+    "bitti": 24,
+    "durduruldu": 1,
+    "suruyor": 0,
+    "ilk": "2026-09-09T18:16:16",
+    "son": "2026-09-25T15:40:24",
+    "alt": [
+     {
+      "rol": "yapici",
+      "kosu": 1,
+      "bitti": 1,
+      "durduruldu": 0,
+      "suruyor": 0,
+      "ilk": "2026-09-22T16:09:11",
+      "son": "2026-09-22T16:09:11"
+     }
+    ]
+   },
+   {
+    "rol": "diger",
+    "kosu": 15,
+    "bitti": 14,
+    "durduruldu": 1,
+    "suruyor": 0,
+    "ilk": "2026-09-23T07:47:49",
+    "son": "2026-09-25T23:55:13",
+    "alt": [
+     {
+      "rol": "olcucu",
+      "kosu": 4,
+      "bitti": 4,
+      "durduruldu": 0,
+      "suruyor": 0,
+      "ilk": "2026-09-25T23:28:21",
+      "son": "2026-09-25T23:58:07"
+     }
+    ]
+   },
+   {
+    "rol": "planlayici",
+    "kosu": 12,
+    "bitti": 12,
+    "durduruldu": 0,
+    "suruyor": 0,
+    "ilk": "2026-09-22T16:04:15",
+    "son": "2026-09-25T04:27:52",
+    "alt": []
+   },
+   {
+    "rol": "konusma_okuyucu",
+    "kosu": 7,
+    "bitti": 7,
+    "durduruldu": 0,
+    "suruyor": 0,
+    "ilk": "2026-09-25T15:12:15",
+    "son": "2026-09-25T15:13:25",
+    "alt": []
+   },
+   {
+    "rol": "web_okuyucu",
+    "kosu": 5,
+    "bitti": 5,
+    "durduruldu": 0,
+    "suruyor": 0,
+    "ilk": "2026-09-17T00:53:42",
+    "son": "2026-09-24T02:12:17",
+    "alt": []
+   },
+   {
+    "rol": "rehber",
+    "kosu": 2,
+    "bitti": 1,
+    "durduruldu": 1,
+    "suruyor": 0,
+    "ilk": "2026-09-25T02:01:11",
+    "son": "2026-09-25T02:06:00",
+    "alt": []
+   },
+   {
+    "rol": "soguk_okur",
+    "kosu": 2,
+    "bitti": 2,
+    "durduruldu": 0,
+    "suruyor": 0,
+    "ilk": "2026-09-25T17:30:43",
+    "son": "2026-09-25T18:04:21",
+    "alt": []
+   }
+  ],
+  "robot_bilinmiyor": [
+   {
+    "rol": "web_okuyucu",
+    "kosu": 3,
+    "bitti": 3,
+    "durduruldu": 0,
+    "suruyor": 0,
+    "ilk": "2026-09-22T07:23:35",
+    "son": "2026-09-22T07:23:38",
+    "alt": []
+   },
+   {
+    "rol": "kaynak_okuyucu",
+    "kosu": 1,
+    "bitti": 1,
+    "durduruldu": 0,
+    "suruyor": 0,
+    "ilk": "2026-09-23T05:24:14",
+    "son": "2026-09-23T05:24:14",
+    "alt": []
+   }
+  ],
+  "site": [
+   {
+    "rol": "web_okuyucu",
+    "kosu": 3,
+    "bitti": 3,
+    "durduruldu": 0,
+    "suruyor": 0,
+    "ilk": "2026-09-24T02:08:38",
+    "son": "2026-09-24T12:31:38",
+    "alt": []
+   }
+  ],
+  "satis": [
+   {
+    "rol": "kaynak_okuyucu",
+    "kosu": 1,
+    "bitti": 1,
+    "durduruldu": 0,
+    "suruyor": 0,
+    "ilk": "2026-09-23T10:58:25",
+    "son": "2026-09-23T10:58:25",
+    "alt": []
+   }
+  ],
+  "isci": [
+   {
+    "rol": "kaynak_okuyucu",
+    "kosu": 12,
+    "bitti": 12,
+    "durduruldu": 0,
+    "suruyor": 0,
+    "ilk": "2026-09-22T07:21:33",
+    "son": "2026-09-25T23:37:01",
+    "alt": []
+   },
+   {
+    "rol": "diger",
+    "kosu": 7,
+    "bitti": 7,
+    "durduruldu": 0,
+    "suruyor": 0,
+    "ilk": "2026-08-04T00:41:57",
+    "son": "2026-08-04T00:41:57",
+    "alt": []
+   },
+   {
+    "rol": "denetci",
+    "kosu": 6,
+    "bitti": 6,
+    "durduruldu": 0,
+    "suruyor": 0,
+    "ilk": "2026-08-04T00:41:57",
+    "son": "2026-08-20T00:50:19",
+    "alt": []
+   },
+   {
+    "rol": "olcucu",
+    "kosu": 6,
+    "bitti": 6,
+    "durduruldu": 0,
+    "suruyor": 0,
+    "ilk": "2026-08-19T14:40:39",
+    "son": "2026-09-22T08:30:33",
+    "alt": []
+   },
+   {
+    "rol": "web_okuyucu",
+    "kosu": 6,
+    "bitti": 6,
+    "durduruldu": 0,
+    "suruyor": 0,
+    "ilk": "2026-09-22T04:32:39",
+    "son": "2026-09-24T22:10:13",
+    "alt": []
+   },
+   {
+    "rol": "curutucu",
+    "kosu": 5,
+    "bitti": 5,
+    "durduruldu": 0,
+    "suruyor": 0,
+    "ilk": "2026-09-22T22:35:08",
+    "son": "2026-09-25T23:44:44",
+    "alt": []
+   },
+   {
+    "rol": "yapici",
+    "kosu": 3,
+    "bitti": 1,
+    "durduruldu": 2,
+    "suruyor": 0,
+    "ilk": "2026-08-04T00:43:32",
+    "son": "2026-08-04T00:43:32",
+    "alt": []
+   }
+  ]
+ },
+ "oturum": {
+  "sef": 3,
+  "isci": 35,
+  "robot": 348,
+  "robot_sahibi": {
+   "bilinmiyor": 14,
+   "satis": 45,
+   "site": 143,
+   "kurulum": 2,
+   "musteri-bulma": 3,
+   "organizasyon": 141
+  }
+ },
+ "n8n_liste": {
+  "dosya": "$/Robotlar/kurulum/kayit/20260925-052320-webhook-kimlik-gecis/liste-sonrasi.txt",
+  "an": "2026-09-25T05:49:08"
+ },
+ "sistemler": [
+  {
+   "grup": "n8n",
+   "id": "n8n:cal-booking",
+   "durum": "acik",
+   "kaynak": "n8n-workflows/cal-booking.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": [
+    "A7xKdtVS"
+   ]
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:channel-connect",
+   "durum": "depoda",
+   "kaynak": "n8n-workflows/channel-connect.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:channel-disconnect",
+   "durum": "depoda",
+   "kaynak": "n8n-workflows/channel-disconnect.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:cron-followup",
+   "durum": "kapali",
+   "kaynak": "n8n-workflows/cron-followup.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:cron-retry",
+   "durum": "kapali",
+   "kaynak": "n8n-workflows/cron-retry.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": [
+    "JyW8M2wX"
+   ]
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:enrich-lead",
+   "durum": "acik",
+   "kaynak": "n8n-workflows/enrich-lead.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:ig-inbound",
+   "durum": "acik",
+   "kaynak": "n8n-workflows/ig-inbound.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:ig-outbound",
+   "durum": "kapali",
+   "kaynak": "n8n-workflows/ig-outbound.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:insider-test",
+   "durum": "acik",
+   "kaynak": "n8n-workflows/insider-test.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:isletme-tanisi",
+   "durum": "acik",
+   "kaynak": "n8n-workflows/isletme-tanisi.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": [
+    "c222SgTu",
+    "SiMKdsr2",
+    "01KZ7WTXGKZPAE3CHDWETTXA7C",
+    "O77lZXzD",
+    "dwFJ4cP7",
+    "TK8v52Wh"
+   ]
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:lead-search",
+   "durum": "acik",
+   "kaynak": "n8n-workflows/lead-search.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:mail-bounce",
+   "durum": "acik",
+   "kaynak": "n8n-workflows/mail-bounce.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:mail-inbound",
+   "durum": "acik",
+   "kaynak": "n8n-workflows/mail-inbound.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:mail-outbound",
+   "durum": "acik",
+   "kaynak": "n8n-workflows/mail-outbound.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": [
+    "JyW8M2wX",
+    "eYc0AuQE"
+   ]
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:resend-bekci",
+   "durum": "acik",
+   "kaynak": "n8n-workflows/resend-bekci.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": [
+    "lX9YlG3M",
+    "a0GjG6td"
+   ]
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:resend-geriye-donuk",
+   "durum": "depoda",
+   "kaynak": "n8n-workflows/resend-geriye-donuk.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:robot-hareket",
+   "durum": "acik",
+   "kaynak": "n8n-workflows/robot-hareket.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": [
+    "a0GjG6td",
+    "SJ9l98kf"
+   ]
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:teshis-formu",
+   "durum": "acik",
+   "kaynak": "n8n-workflows/teshis-formu.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:wa-inbound",
+   "durum": "acik",
+   "kaynak": "n8n-workflows/wa-inbound.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:wa-outbound",
+   "durum": "kapali",
+   "kaynak": "n8n-workflows/wa-outbound.json",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:wa-command-panel",
+   "durum": "emekli",
+   "kaynak": "n8n-workflows/_eski/wa-command-panel.json",
+   "sayilir": false,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:batch-fire",
+   "durum": "eski",
+   "kaynak": "n8n/workflows/batch-fire.json",
+   "sayilir": false,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:lead-pipeline",
+   "durum": "eski",
+   "kaynak": "n8n/workflows/lead-pipeline.json",
+   "sayilir": false,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "n8n:wa-webhook",
+   "durum": "eski",
+   "kaynak": "n8n/workflows/wa-webhook.json",
+   "sayilir": false,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "canli:vapi-arama-ozeti",
+   "durum": "acik",
+   "kaynak": "canlı n8n listesi (depoda dosyası yok)",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "canli:vapi-randevu",
+   "durum": "acik",
+   "kaynak": "canlı n8n listesi (depoda dosyası yok)",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "n8n",
+   "id": "canli:vapi-web",
+   "durum": "acik",
+   "kaynak": "canlı n8n listesi (depoda dosyası yok)",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "veritabani",
+   "id": "islev:claude-proxy",
+   "durum": "kurulu",
+   "kaynak": "supabase/functions/claude-proxy/index.ts",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "veritabani",
+   "id": "veritabani:goc",
+   "durum": "kurulu",
+   "kaynak": "supabase/migrations",
+   "sayilir": true,
+   "ek": {
+    "goc": 66,
+    "tablo": 42
+   },
+   "iz": []
+  },
+  {
+   "grup": "uretici",
+   "id": "uretici:bas.py",
+   "durum": "kurulu",
+   "kaynak": "tools/kur/bas.py",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "uretici",
+   "id": "uretici:kur_r.py",
+   "durum": "kurulu",
+   "kaynak": "tools/kur/kur_r.py",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "uretici",
+   "id": "uretici:kur_log.py",
+   "durum": "kurulu",
+   "kaynak": "tools/kur/kur_log.py",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "uretici",
+   "id": "uretici:kur_hareket.py",
+   "durum": "kurulu",
+   "kaynak": "tools/kur/kur_hareket.py",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "uretici",
+   "id": "uretici:kur_vaka.py",
+   "durum": "kurulu",
+   "kaynak": "tools/kur/kur_vaka.py",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "uretici",
+   "id": "uretici:kur_musteri.py",
+   "durum": "kurulu",
+   "kaynak": "tools/kur/kur_musteri.py",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "uretici",
+   "id": "uretici:kur_insider.py",
+   "durum": "kurulu",
+   "kaynak": "tools/kur/kur_insider.py",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "uretici",
+   "id": "uretici:kur_cerceve.py",
+   "durum": "kurulu",
+   "kaynak": "tools/kur/kur_cerceve.py",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "uretici",
+   "id": "uretici:envanter.py",
+   "durum": "kurulu",
+   "kaynak": "tools/kur/envanter.py",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "zamanli",
+   "id": "launchd:app.recla.hareket",
+   "durum": "yuklu",
+   "kaynak": "tools/launchd/app.recla.hareket.plist",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "zamanli",
+   "id": "kanca:sessionstart:gundogumu",
+   "durum": "kurulu",
+   "kaynak": "~/.claude/settings.json (hooks)",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "zamanli",
+   "id": "kanca:userpromptsubmit:reader-move",
+   "durum": "kurulu",
+   "kaynak": "~/.claude/settings.json (hooks)",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "zamanli",
+   "id": "actions:followup-cron",
+   "durum": "zamanlayici_kapali",
+   "kaynak": ".github/workflows/followup-cron.yml",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "zamanli",
+   "id": "actions:gmail-poll",
+   "durum": "zamanlayici_kapali",
+   "kaynak": ".github/workflows/gmail-poll.yml",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "zamanli",
+   "id": "actions:queued-retry-cron",
+   "durum": "zamanlayici_kapali",
+   "kaynak": ".github/workflows/queued-retry-cron.yml",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "zamanli",
+   "id": "actions:wa-brief-cron",
+   "durum": "zamanlayici_kapali",
+   "kaynak": ".github/workflows/wa-brief-cron.yml",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "zamanli",
+   "id": "actions:wa-inbound-ping-cron",
+   "durum": "zamanlayici_kapali",
+   "kaynak": ".github/workflows/wa-inbound-ping-cron.yml",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:kurulum/skills/geo",
+   "durum": "kurulu",
+   "kaynak": "$/Robotlar/kurulum/skills/geo/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:kurulum/skills/gmb-seo",
+   "durum": "kurulu",
+   "kaynak": "$/Robotlar/kurulum/skills/gmb-seo/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:kurulum/skills/google-ads",
+   "durum": "kurulu",
+   "kaynak": "$/Robotlar/kurulum/skills/google-ads/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:kurulum/skills/meta-ads",
+   "durum": "kurulu",
+   "kaynak": "$/Robotlar/kurulum/skills/meta-ads/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:kurulum/skills/site",
+   "durum": "kurulu",
+   "kaynak": "$/Robotlar/kurulum/skills/site/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:kurulum/skills/yayin-bekcisi",
+   "durum": "onay",
+   "kaynak": "$/Robotlar/kurulum/skills/yayin-bekcisi/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:musteri-bulma/skills/lead-makinesi",
+   "durum": "kurulu",
+   "kaynak": "$/Robotlar/musteri-bulma/skills/lead-makinesi/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:musteri-bulma/skills/outreach",
+   "durum": "kurulu",
+   "kaynak": "$/Robotlar/musteri-bulma/skills/outreach/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:organizasyon/skills/denetci",
+   "durum": "kurulu",
+   "kaynak": "$/Robotlar/organizasyon/skills/denetci/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:organizasyon/skills/fis",
+   "durum": "kurulu",
+   "kaynak": "$/Robotlar/organizasyon/skills/fis/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:organizasyon/skills/rapor",
+   "durum": "kurulu",
+   "kaynak": "$/Robotlar/organizasyon/skills/rapor/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:organizasyon/skills/vaka",
+   "durum": "kurulu",
+   "kaynak": "$/Robotlar/organizasyon/skills/vaka/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:satis/skills/karar-gorusmesi",
+   "durum": "kurulu",
+   "kaynak": "$/Robotlar/satis/skills/karar-gorusmesi/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:satis/skills/sesli-ajan",
+   "durum": "kurulu",
+   "kaynak": "$/Robotlar/satis/skills/sesli-ajan/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:satis/skills/teklif",
+   "durum": "kurulu",
+   "kaynak": "$/Robotlar/satis/skills/teklif/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:site/skills/insider-testi",
+   "durum": "onay",
+   "kaynak": "$/Robotlar/site/skills/insider-testi/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:site/skills/isletme-tanisi",
+   "durum": "kurulu",
+   "kaynak": "$/Robotlar/site/skills/isletme-tanisi/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  },
+  {
+   "grup": "skill",
+   "id": "skill:site/skills/prototip",
+   "durum": "kurulu",
+   "kaynak": "$/Robotlar/site/skills/prototip/SKILL.md",
+   "sayilir": true,
+   "ek": null,
+   "iz": []
+  }
+ ],
+ "araclar": [
+  {
+   "id": "claude-api",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "n8n-workflows/cron-followup.json:65",
+     "tur": "kod"
+    },
+    {
+     "dosya": "$/Robotlar/kurulum/kayit/20260924-0515-geo-recla-12sorgu/olcum-kosu.txt:2",
+     "tur": "kosu"
+    }
+   ]
+  },
+  {
+   "id": "claude-code",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "$/Robotlar/motor/robot.sh:49",
+     "tur": "kod"
+    },
+    {
+     "dosya": "$/Robotlar/organizasyon/kayit/20260925-130249-pr70/hukum.json:14",
+     "tur": "kosu"
+    }
+   ]
+  },
+  {
+   "id": "claude-chrome",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "$/Robotlar/kurulum/kayit/20260924-0515-geo-recla-12sorgu/kosu-perplexity.txt:4",
+     "tur": "kosu"
+    }
+   ]
+  },
+  {
+   "id": "chatgpt",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "$/Robotlar/kurulum/kayit/20260924-0515-geo-recla-12sorgu/kosu.txt:1",
+     "tur": "kosu"
+    }
+   ]
+  },
+  {
+   "id": "perplexity",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "$/Robotlar/kurulum/kayit/20260924-0515-geo-recla-12sorgu/kosu-perplexity.txt:1",
+     "tur": "kosu"
+    }
+   ]
+  },
+  {
+   "id": "grok",
+   "durum": "denendi",
+   "kanit": [
+    {
+     "dosya": "$/Robotlar/kurulum/kayit/20260922-geo-supervise-motorlar/grok.md:1",
+     "tur": "kosu"
+    }
+   ]
+  },
+  {
+   "id": "gemini",
+   "durum": "denendi",
+   "kanit": [
+    {
+     "dosya": "$/Robotlar/kurulum/skills/geo/olcum.py:11",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "places",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "n8n-workflows/lead-search.json:107",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "gmail",
+   "durum": "kod",
+   "kanit": [
+    {
+     "dosya": "n8n-workflows/channel-connect.json:3",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "trends",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "$/Robotlar/kurulum/skills/geo/sorgu.py:17",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "lighthouse",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "$/Robotlar/kurulum/skills/geo/kontrol.py:8",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "playwright",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "$/Robotlar/motor/tarayici.js:3",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "github",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "$/Robotlar/motor/github_araci.py:53",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "vercel",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "$/Robotlar/motor/vercel_araci.py:2",
+     "tur": "kod"
+    },
+    {
+     "dosya": "$/Robotlar/kurulum/kayit/20260925-115723-yayin-recla/rapor.md:3",
+     "tur": "kosu"
+    }
+   ]
+  },
+  {
+   "id": "supabase",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "supabase/functions/claude-proxy/index.ts:9",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "n8n",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "$/Robotlar/motor/n8n_araci.py:4",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "resend",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "n8n-workflows/mail-outbound.json:151",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "calcom",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "vercel.json:95",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "vapi",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "$/Robotlar/satis/skills/sesli-ajan/vapi_araci.py:2",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "hunter",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "n8n-workflows/enrich-lead.json:3",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "instagram",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "n8n-workflows/ig-outbound.json:184",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "d360",
+   "durum": "kod",
+   "kanit": [
+    {
+     "dosya": "supabase/functions/claude-proxy/index.ts:536",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "baileys",
+   "durum": "kod",
+   "kanit": [
+    {
+     "dosya": "wa-worker/package.json:4",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "fly",
+   "durum": "kod",
+   "kanit": [
+    {
+     "dosya": "wa-worker/fly.toml:9",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "stripe",
+   "durum": "kod",
+   "kanit": [
+    {
+     "dosya": "supabase/functions/claude-proxy/index.ts:5468",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "brave",
+   "durum": "kod",
+   "kanit": [
+    {
+     "dosya": "supabase/functions/claude-proxy/index.ts:160",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "godaddy",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "$/Robotlar/kurulum/kayit/20260923-071326-onayli-www-recla/02-oncesi-dns-http.txt:7",
+     "tur": "kosu"
+    }
+   ]
+  },
+  {
+   "id": "jsdelivr",
+   "durum": "kullanildi",
+   "kanit": [
+    {
+     "dosya": "ret.html:115",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "esmsh",
+   "durum": "kod",
+   "kanit": [
+    {
+     "dosya": "supabase/functions/claude-proxy/index.ts:28",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "actions",
+   "durum": "kod",
+   "kanit": [
+    {
+     "dosya": ".github/workflows/gmail-poll.yml:4",
+     "tur": "kod"
+    }
+   ]
+  },
+  {
+   "id": "workspace",
+   "durum": "kod",
+   "kanit": [
+    {
+     "dosya": "$/Robotlar/motor/gws_araci.py:3",
+     "tur": "kod"
+    }
+   ]
+  }
+ ],
+ "kaynak_alanlari": [
+  {
+   "id": "ai-automation",
+   "kayit": 320
+  },
+  {
+   "id": "business-mastery",
+   "kayit": 98
+  },
+  {
+   "id": "profit-systems",
+   "kayit": 77
+  },
+  {
+   "id": "strategic-marketing",
+   "kayit": 191
+  }
+ ]
+}
