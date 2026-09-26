@@ -13,7 +13,11 @@
 // döndü (saydam zemin, marka rengi #E93957); manifest'e 192/512 PNG ikonları eklendi, zemin
 // ve tema rengi site zeminine (#F6F4EF) eşitlendi. Sürüm atlanmazsa önbellekten
 // (cache-first) eski ikon sunulmaya devam eder.
-const CACHE = 'recla-shell-v398';
+// v399: ana logo (S11 fişi, kullanıcı kararı 25 Eyl 19:39): `/icon.svg` üçgenden yeşil robot başına döndü (moda uyar),
+// apple-touch-icon · icon-192/512 · favicon 16/32/ico yenilendi, manifest ikonları "any" (saydam logo maskable güvenli
+// alanına uymaz). Sürüm atlanmazsa cache-first eski ikonu sunmaya devam eder. Ayrıca /robots/hareket*.json ağdan gelir:
+// logo canlı hâli ve /robots/hareket sayfası bu veriyi okur; cache-first onu ilk ziyaretteki hâlinde dondururdu.
+const CACHE = 'recla-shell-v399';
 const SHELL = ['/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -52,6 +56,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/rest/') ||
     url.pathname.startsWith('/auth/') ||
     url.pathname.startsWith('/webhook/') ||
+    (url.pathname.startsWith('/robots/hareket') && url.pathname.endsWith('.json')) ||
     url.hostname.endsWith('.supabase.co') ||
     url.hostname.endsWith('.trycloudflare.com') ||
     url.hostname.endsWith('.ngrok.io') ||

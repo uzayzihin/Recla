@@ -77,7 +77,10 @@ ROLLER = [("isletme", "İşletme sahibiyim", "I own a business"),
           ("kurum", "Kurum yöneticisiyim", "I run an institution"),
           ("diger", "Diğer", "Other")]
 
-ISARET = '<svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'
+ISARET = '<svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'   # kart sırtı + og görseli (oyunun kendi süsü)
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from kur_logo import IKON_BAG as _IKON_BAG, LOGO_URL as _LOGO_URL, ortak_isaret as _ortak_isaret
+_LOGO_ISARET = _ortak_isaret()   # başlık: ana logo (S11), kur_ortak.ISARET ile birebir
 
 
 class KapiDurdu(SystemExit):
@@ -861,7 +864,7 @@ def json_ld():
     """Kurum ve sayfa (landing'in @id'leriyle aynı düğümler; kişi adı ve adres BASILMAZ)."""
     return {"@context": "https://schema.org", "@graph": [
         {"@type": "Organization", "@id": "https://recla.app/#kurum", "name": "Recla", "url": "https://recla.app/",
-         "logo": "https://recla.app/icon.svg"},
+         "logo": _LOGO_URL},
         {"@type": "WebSite", "@id": "https://recla.app/#site", "url": "https://recla.app/", "name": "Recla",
          "publisher": {"@id": "https://recla.app/#kurum"}},
         {"@type": "WebPage", "@id": SAYFA_URL + "#sayfa", "url": SAYFA_URL, "name": M["title"][0],
@@ -904,7 +907,7 @@ def sayfa_bas(testler):
         # dışında kalan içerik axe 'region' ihlali (ölçüldü 23 Eyl 03:5x).
         '<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button>'
         '<button type="button" data-dil="en" aria-pressed="false">EN</button></div>\n'
-        '<header class="ust">' + ISARET +
+        '<header class="ust">' + _LOGO_ISARET +
         '<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>\n'
         '<section class="giris">'
         '<p class="rozetli" data-sinama hidden>' + s("sinama") + '</p>'
@@ -964,8 +967,8 @@ def sayfa_bas(testler):
         '<meta property="og:locale" content="tr_TR"><meta property="og:locale:alternate" content="en_US">'
         '<meta name="twitter:card" content="summary_large_image">'
         '<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">'
-        '<meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">'
-        '<link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
+        '<meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">' +
+        _IKON_BAG + '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
         '<script type="application/ld+json">' + jsonyaz(json_ld()) + '</script>\n'
         '<!-- ÜRETİLDİ: python3 tools/kur/kur_insider.py · kaynak tools/kur/insider/*.json · elle düzenleme bir sonraki basımda kaybolur -->\n'
         '<style>\n:root{color-scheme:light dark}html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}\n'

@@ -409,7 +409,8 @@ P = []
 P.append(JS_ISARET)
 P.append('<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>')
 P.append('<main class="sayfa">')
-P.append('<header class="ust giris"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'
+from kur_ortak import ISARET as _ISARET, IKON_BAG as _IKON_BAG   # ana logo (S11): tek kaynak kur_ortak
+P.append('<header class="ust giris">'+_ISARET+''
          '<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>')
 
 # hero
@@ -701,10 +702,10 @@ head = ('<!doctype html><html lang="tr"><head><meta charset="utf-8">'
   '<link rel="canonical" href="https://recla.app/robots"><meta name="robots" content="index,follow">'
   '<meta property="og:type" content="website"><meta property="og:url" content="https://recla.app/robots">'
   '<meta property="og:title" content="' + BASLIK + ' · Recla"><meta property="og:description" content="' + DESC + '">'
-  '<meta property="og:image" content="https://recla.app/public/og-cover.png"><meta name="twitter:card" content="summary_large_image">'
+  '<meta property="og:image" content="https://recla.app/public/og-recla.png"><meta name="twitter:card" content="summary_large_image">'
   '<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">'
   '<meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">'
-  '<link rel="icon" type="image/svg+xml" href="/icon.svg">'
+  +_IKON_BAG+
   '<style>:root{color-scheme:light dark}html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n'
   "<title>" + BASLIK + " · Recla</title>\n"
   '<meta name="description" content="' + DESC + '">\n'

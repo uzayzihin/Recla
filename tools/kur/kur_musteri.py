@@ -128,6 +128,8 @@ Yeni müşteri = MUSTERI sözlüğüne bir kayıt (kayıt dizinleri + teklif + k
 """
 import atexit, contextlib, datetime, hashlib, html, json, os, pathlib, pwd, re, shutil, struct, subprocess, sys, tempfile, types, unicodedata, zlib, collections
 from urllib.parse import urlparse
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from kur_logo import IKON_BAG as _IKON_BAG   # favicon bağları (S11 ana logo); kur_logo yan etkisiz
 
 # ==== ÖNBELLEKSİZ YÜKLEME (şef kararı 24 Eyl (3), PR #55 onarım 6) ==========================================================
 # Neden: bağımsız sınayıcı KALDI @f9774ef (Robotlar/site/kayit/20260924-fiyat-supervise-6tur-sinayici/pyc.py): ipucu.py'nin derlenmiş
@@ -2039,8 +2041,8 @@ def iskelet(S, anahtar, title, desc, govde, cta_metin, an_metin, ders_ad, ders_s
         + '<meta property="og:image:alt" content="' + html.escape(og.get("alt", "")) + '"><meta property="og:locale" content="tr_TR">'
         '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="' + html.escape(og.get("image", "")) + '">'
         '<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">'
-        '<meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">'
-        '<link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'
+        '<meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">' +
+        _IKON_BAG + '<link rel="apple-touch-icon" href="/apple-touch-icon.png">'
         '<title>' + title + '</title>\n<meta name="description" content="' + html.escape(desc) + '">\n'
         '<style>:root{color-scheme:light dark}html,body{margin:0}[hidden]{display:none!important}\n'
         + CSS_ORTAK_SAYFA + CSS_EK + '</style>\n' + JS_ISARET + '\n'
@@ -4219,6 +4221,8 @@ def gorunen_metin(doc, musteri_sozu=True, bitisik=False):
     """bitisik=True (onarım 2): yorum ve satır içi etiket boşluksuz silinir, tarayıcının gösterdiği sözcük birleşir (Rapor<b></b>umuzda)."""
     x = re.sub(r"<script\b.*?</script>", " ", doc, flags=re.S)
     x = re.sub(r"<style\b.*?</style>", " ", x, flags=re.S)
+    # Ana logo (S11, kur_ortak.ISARET): aria-hidden grafik; maskedeki "KPnYjr42" oyuk çizimdir, cümle değil (sayı kapısı "42" sanıyordu)
+    x = re.sub(r'<svg class="rl[ "].*?</svg>', " ", x, flags=re.S)
     x = re.sub(r'<code class="k">.*?</code>', " ", x, flags=re.S)
     x = re.sub(r'<span class="maliyet">.*?</span>', " ", x, flags=re.S) if musteri_sozu is None else x
     if not musteri_sozu:
@@ -5674,7 +5678,7 @@ def onizleme_hatalari(doc, N, v):
     if len(t) != 1 or len(d) != 1 or len(im) != 1:
         return ["önizleme: og:title, og:description ve og:image birer tane değil"]
     t, d, im = t[0], d[0], im[0]
-    if not og.get("url") or im != og["url"] or "og-cover" in im:
+    if not og.get("url") or im != og["url"] or "og-cover" in im or "og-recla" in im:   # iki genel Recla kartı da müşterinin kartı değil
         h.append("önizleme görseli müşterinin kartı değil: %s" % im)
     if meta(doc, "twitter:image") != [im]:
         h.append("önizleme: twitter:image og:image ile aynı değil")

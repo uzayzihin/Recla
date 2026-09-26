@@ -1,0 +1,43 @@
+{
+ "apple-touch-icon.png": {
+  "kaynak": "recla-logo-ana-180.png",
+  "kaynak_sha256": "83dbc6d1fa9baa5d618f0dccbc9e9bb471acb9ab10b00a03384961ed183742de",
+  "sha256": "83dbc6d1fa9baa5d618f0dccbc9e9bb471acb9ab10b00a03384961ed183742de"
+ },
+ "favicon-16.png": {
+  "kaynak": "recla-logo-ana-16.png",
+  "kaynak_sha256": "b40750b0cddb9a7f0ad44db814887698b9b530ce514bd2c97b0e50f4c0404854",
+  "sha256": "b40750b0cddb9a7f0ad44db814887698b9b530ce514bd2c97b0e50f4c0404854"
+ },
+ "favicon-32.png": {
+  "kaynak": "recla-logo-ana-32.png",
+  "kaynak_sha256": "5bd3ca8bab4cbeb194c7157daaf3b9ae2db74e7abb26bbf6979de21f777f0a95",
+  "sha256": "5bd3ca8bab4cbeb194c7157daaf3b9ae2db74e7abb26bbf6979de21f777f0a95"
+ },
+ "favicon.ico": {
+  "kaynak": "favicon.ico",
+  "kaynak_sha256": "df02bee86146871a424f2805cbbfb93e2cada2de30168e14abf7807864c7a5e7",
+  "sha256": "df02bee86146871a424f2805cbbfb93e2cada2de30168e14abf7807864c7a5e7"
+ },
+ "icon-192.png": {
+  "islem": "sips -z 192 192",
+  "kaynak": "recla-logo-ana-1024.png",
+  "kaynak_sha256": "2ab31a2040a73e63c1af10a6a0c984932558a4411b5078560de60bd2c1cd7897",
+  "sha256": "f5802e44c9dcc01ac72ee148fa13d5436e93360fe8988f1a9aed17610ab4233e"
+ },
+ "icon-512.png": {
+  "kaynak": "recla-logo-ana-512.png",
+  "kaynak_sha256": "978b23e5890cde58e26e358567a7fcfadf6e20afc1d178266a903173212595ff",
+  "sha256": "978b23e5890cde58e26e358567a7fcfadf6e20afc1d178266a903173212595ff"
+ },
+ "icon.svg": {
+  "kaynak": "recla-logo-ana.svg",
+  "kaynak_sha256": "f140fc11b791594b70345d21d384366c4aff845a2be0c9449bbec8bc6118d944",
+  "sha256": "d6d805041cc712aeb6846f04cc5760b878abcc65eaca980c7dc2cb3f600b7a3e"
+ },
+ "public/og-recla.png": {
+  "imza": "fc482a7886d034e0",
+  "kaynak": "og_sablon()",
+  "sha256": "8305c28ee8fca63a2538f3d21c47b1bca319559fa0e62eebbb132be392e1a5db"
+ }
+}

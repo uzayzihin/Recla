@@ -117,7 +117,8 @@ test('3 · sayfalarda dış veri adresi, anahtar ve yazıcı adı 0', () => {
   for (const f of ['robots.html', 'robots/hareket/index.html']) {
     const s = oku(f);
     assert.ok(!/supabase\.co|apikey|eyJ[A-Za-z0-9_-]{20,}|robot_hareket_yaz/.test(s), f);
-    const fetchler = [...s.matchAll(/fetch\(([^,)]+)/g)].map((m) => m[1].trim());
+    // Ana logo (S11, kur_ortak.ISARET) canlı hâli aynı kökenin özet dosyasını sabit yolla okur; başka adres yok.
+    const fetchler = [...s.matchAll(/fetch\(([^,)]+)/g)].map((m) => m[1].trim()).filter((a) => a !== '"/robots/hareket.json"');
     assert.deepEqual([...new Set(fetchler)], ['URL'], `${f}: fetch yalnız data-hk-kaynak'tan (aynı köken)`);
   }
   assert.match(oku('robots.html'), /data-hk-kaynak="\/robots\/hareket\.json"/);

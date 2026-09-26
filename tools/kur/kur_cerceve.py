@@ -13,7 +13,8 @@ import kur_ortak as _ko
 
 # Varsayılan hedef: DEPO KÖKÜ (tools/kur/../..). Başka yere basmak için RECLA_HEDEF.
 HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", pathlib.Path(__file__).resolve().parent.parent.parent))
-ISARET = '<svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>'
+# Ana logo (S11): üst ve alt işaret kur_logo'dan; üstteki canlı hâl betiğini taşır, alttaki taşımaz (sayfada tek betik).
+from kur_logo import isaret_cerceve, isaret as _logo_isaret
 ALT_METIN = "Strategic Marketing · Reader Claude"
 
 # Her sayfada AYNI gezinme; bulunduğun sayfa aria-current ile işaretli.
@@ -35,12 +36,12 @@ def ust(kendi, nav=True):
         g='<nav class="rc-legal__nav">'+"".join(
           '<a href="%s"%s>%s</a>'%(y," aria-current=\"page\"" if y==kendi else "",a) for y,a in NAV)+'</nav>'
     return ('<header class="rc-legal__top">'
-      '<a class="rc-legal__brand" href="/">'+ISARET+
+      '<a class="rc-legal__brand" href="/">'+isaret_cerceve()+
       '<span class="rc-legal__brand-text"><b>Recla</b><small>'+ALT_METIN+'</small></span></a>'+g+'</header>')
 
 def alt(kendi):
     return ('<footer class="rc-legal__foot">'
-      '<div class="rc-legal__foot-brand">'+ISARET+'<span>Recla<small>'+KASE["unvan"]+'</small></span></div>'
+      '<div class="rc-legal__foot-brand">'+isaret_cerceve(True)+'<span>Recla<small>'+KASE["unvan"]+'</small></span></div>'
       '<div class="rc-legal__foot-links">'+"".join(
         '<a href="%s"%s>%s</a>'%(y," aria-current=\"page\"" if y==kendi else "",a) for y,a in ALT_BAG)+'</div>'
       '<div class="rc-legal__foot-copy">© 2026 '+kunye()+' · '
@@ -168,7 +169,7 @@ def randevu_yama():
     d = 0
     eski_logo = '<img src="/icon.svg" alt="" width="28" height="28">'
     if eski_logo in s:
-        s = s.replace(eski_logo, '<svg viewBox="0 0 5 4" aria-hidden="true" style="width:16px;height:23px;flex:none"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>', 1); d += 1
+        s = s.replace(eski_logo, _logo_isaret(), 1); d += 1
     eski_alt = '<span class="alt">Müşteri kaçağı teşhisi</span>'
     if eski_alt in s:
         s = s.replace(eski_alt, '<span class="alt">' + ALT_METIN + '</span>', 1); d += 1
@@ -180,7 +181,7 @@ def randevu_yama():
           '\n  <meta property="og:url" content="https://recla.app/randevu">'
           '\n  <meta property="og:title" content="On beş dakikalık teşhis · saat seç · Recla">'
           '\n  <meta property="og:description" content="On beş dakika. İşletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Ücretsiz, bir kez, yükümlülük yok.">'
-          '\n  <meta property="og:image" content="https://recla.app/public/og-cover.png">'
+          '\n  <meta property="og:image" content="https://recla.app/public/og-recla.png">'
           '\n  <meta property="og:image:width" content="1200">'
           '\n  <meta property="og:image:height" content="630">'
           '\n  <meta name="twitter:card" content="summary_large_image">')
@@ -227,7 +228,7 @@ def randevu_jsonld():
        "name":"On beş dakikalık teşhis · saat seç · Recla",
        "description":"On beş dakika. İşletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Ücretsiz, bir kez, yükümlülük yok.",
        "inLanguage":"tr","isPartOf":{"@id":"https://recla.app/#site"},"about":{"@id":"https://recla.app/#kurum"},
-       "primaryImageOfPage":"https://recla.app/public/og-cover.png"}]}
+       "primaryImageOfPage":"https://recla.app/public/og-recla.png"}]}
     g = json.dumps(graf, ensure_ascii=False, separators=(",",":"))
     g = g.replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
     s = s.replace("</head>", '  <script type="application/ld+json">' + g + '</script>\n</head>', 1)
