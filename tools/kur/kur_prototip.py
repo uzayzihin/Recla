@@ -87,6 +87,7 @@ SV = {
     "agm_sv2": (SV_AG, "İlk aşamada firma ile bir ön görüşme yapılır ve mevcut personel sayısı, yürütülen projeler, teknik altyapı ve büyüme planları analiz edilir."),
     "agm_sv3": (SV_AG, "Bu analiz sonucunda firmanın Ar-Ge Merkezi şartlarını sağlayıp sağlayamayacağı netleştirilir."),
     "agm_sv4": (SV_AG, "Başvuru dosyası Bakanlık sistemine yüklenir ve ön inceleme süreci takip edilir."),
+    "agm_sv4b": (SV_AG, "Bu aşamada Supervise, firmaya yerinde denetime hazırlık yapar; personel görüşmeleri, Ar-Ge birimi düzenlemeleri ve raporlama formatları konusunda ön prova niteliğinde çalışmalar yürütür."),
     "agm_sv5": (SV_AG, "Denetim sonrası doğabilecek ek belge veya açıklama taleplerinde de doğrudan muhatap olarak süreci hızlandırır."),
     "agm_tp_s": (VER, "Ar-Ge Merkezi mi, yoksa Teknopark mı benim için daha avantajlı?"),
     "agm_tp_c": (VER, "Bu, faaliyetinizin niteliğine bağlıdır. Eğer ana işiniz yazılım geliştirmek ve satmak ise Teknopark'ın KDV ve Kurumlar Vergisi istisnaları genellikle daha caziptir. Eğer bir üretim firmasıysanız ve kendi bünyenizde sürekli ürün geliştirme yapıyorsanız, Ar-Ge Merkezi'nin tüm şirket harcamalarınıza entegre olabilen yapısı daha avantajlı olabilir."),
@@ -106,13 +107,14 @@ SV = {
 SV_DOSYA = {"": "app/layout.js"}          # boş adres parçası = kök düzey meta; diğerleri data/libraryData.js
 
 # Depo ölçümü (Supervise deposu, 22 Eyl 2026 tarihli son sürüm; salt okundu 27 Eyl 2026). --kaynak ile yeniden ölçülür.
-DEPO_OLCUM = {"surum": "f102cf59b184f3528635ced59d7d70e55060063c", "surum_tarihi": "2026-09-22", "llms_txt": False, "jsonld_dosya": 0, "metasiz_sayfa": 12, "html_lang": "en", "robots_sitemap": "/sitemap.xml"}
+DEPO_OLCUM = {"surum": "f102cf59b184f3528635ced59d7d70e55060063c", "surum_tarihi": "2026-09-22", "llms_txt": False, "jsonld_dosya": 0, "metasiz_sayfa": 9, "html_lang": "en", "robots_sitemap": "/sitemap.xml"}
 
 
 def depo_olc(klon):
     klon = pathlib.Path(klon)
     kodlar = [p for d in ("app", "components", "lib") for p in (klon / d).rglob("*.js")]
-    sayfa = sorted((klon / "app").glob("*/page.js"))
+    haritada = re.findall(r"'(/[a-z0-9-]+)'", (klon / "app" / "sitemap.js").read_text(encoding="utf-8"))
+    sayfa = sorted(p for p in (klon / "app").glob("*/page.js") if "/" + p.parent.name in haritada)
     lang = re.search(r'<html lang="([^"]+)"', (klon / "app" / "layout.js").read_text(encoding="utf-8"))
     sm = re.search(r"^Sitemap:\s*(\S+)", (klon / "public" / "robots.txt").read_text(encoding="utf-8"), re.M)
     git = lambda *a: subprocess.run(["git", "-C", str(klon)] + list(a), capture_output=True, text=True).stdout.strip()
@@ -188,11 +190,11 @@ CEVAPLAR = [
      "kisa": ["kosgeb_odak", "kosgeb_hibe"], "bolum": [],
      "bos": "Supervise'ın KOSGEB başvurusunda üstlendiği işi anlatan kendi cümleniz sitede yok; pilotta sizden iki üç cümle istenir.",
      "sss": [("kosgeb_s1", "kosgeb_c1"), ("kosgeb_s3", "kosgeb_c3"), ("hata_s", "hata_c")]},
-    {"slug": "ar-ge-merkezi-danismanligi", "desc": "Ar-Ge merkezi statüsü, kimlerin yararlanacağı ve Supervise başvuruyu nasıl yürütür: pilot başlasaydı üretilecek cevap sayfasının prototipi, canlı sitede değil.", "konu": "Ar-Ge merkezi danışmanlığı", "sorgu": "Ar-Ge merkezi danışmanlığı",
+    {"slug": "ar-ge-merkezi-danismanligi", "desc": "Ar-Ge merkezinden kimlerin yararlanacağı ve Supervise'ın başvuruyu nasıl yürüttüğü: pilot başlasaydı üretilecek sayfanın prototipi; canlı sitede değil.", "konu": "Ar-Ge merkezi danışmanlığı", "sorgu": "Ar-Ge merkezi danışmanlığı",
      "soru": "Ar-Ge merkezi danışmanlığı: kimler yararlanır, Supervise süreci nasıl yürütür?",
      "title": "Prototip · Ar-Ge merkezi danışmanlığı cevabı · Supervise",
-     "kisa": ["tm_yapi"],
-     "bolum": [(SV["agm_kim_s"][1], ["agm_kim"]), ("Supervise süreci nasıl yürütür?", ["agm_sv1", "agm_sv2", "agm_sv3", "agm_sv4", "agm_sv5"])],
+     "kisa": [],
+     "bolum": [(SV["agm_kim_s"][1], ["agm_kim"]), ("Supervise süreci nasıl yürütür?", ["agm_sv1", "agm_sv2", "agm_sv3", "agm_sv4", "agm_sv4b", "agm_sv5"])],
      "bos": None, "sss": [("agm_tp_s", "agm_tp_c"), ("buyuk_s", "buyuk_c")]},
     {"slug": "tasarim-merkezi-danismanligi", "desc": "Tasarım merkezi statüsü nasıl kazanılır, vergi avantajları neler? Supervise pilotu başlasaydı üretilecek cevap sayfasının prototipi; canlı sitede değil.", "konu": "tasarım merkezi danışmanlığı", "sorgu": "tasarım merkezi danışmanlığı",
      "soru": "Tasarım merkezi danışmanlığı: statü nasıl kazanılır, avantajları neler?",
@@ -310,7 +312,7 @@ def sayfa(url, title, desc, govde, ld=None):
 
 def cevap_sayfasi(c, M):
     kisa = " ".join(alinti(a)[0] for a in c["kisa"])
-    parca = ['<h2>%s</h2>' % esc(c["soru"]), '<p>%s</p>' % kisa]
+    parca = ['<h2>%s</h2>' % esc(c["soru"])] + (['<p>%s</p>' % kisa] if kisa else [])
     kullanilan = list(c["kisa"])
     for bas, adlar in c["bolum"]:
         if c.get("liste"):
@@ -388,7 +390,8 @@ def ozet_sayfasi(M):
          "Aynı 6 soru aynı motorlarda yeniden ölçülür; sonuç ve tarih sözü verilmez.", ("biCkn4qo",)),
         ("Yapay zekânın okuduğu kaynaklarda Supervise (arama havuzu)",
          " · ".join("%s %s" % (a, M["havuz"][a]) for a in ("ChatGPT", "Claude") if re.fullmatch(r"\d+/\d+", M["havuz"][a]))
-         + ": asistan sitenizi bulabiliyor, cevaba almıyor." * any(M["havuz"][a] not in ("0/6", "—") for a in M["havuz"]),
+         + "".join(". %s %s soruda sitenizi kaynaklarına aldı, cevapta anmadı" % (a, M["havuz"][a].split("/")[0])
+                   for a in ("ChatGPT", "Claude") if re.fullmatch(r"[1-9]\d*/\d+", M["havuz"][a])) + ".",
          "Bulunan sayfanın cevaba girecek biçimde yazılması pilotun işi.", ("biCkn4qo",)),
         ("Hedef sorunun kendi sayfası", "%d sorudan yalnız %d soru için kendi sayfası var." % (ks[1], ks[0]),
          "%d cevap sayfası eklenir (aşağıda örnekleri); %s sorusunun sayfası zaten var." % (len(CEVAPLAR), " · ".join(
@@ -408,7 +411,7 @@ def ozet_sayfasi(M):
          "Sitemap: %s/sitemap.xml" % SITE),
         ("Sayfa dili", "Kod dili <html lang=\"%s\">; içerik Türkçe." % DEPO_OLCUM["html_lang"], "<html lang=\"tr\">"),
         ("Kanonik adres", kac(*oran("canonical")), "Her sayfada tek tercih edilen adres."),
-        ("Sayfa başına başlık", "%d sayfa dosyasının kendi başlığı yok; hepsi kök başlığı kullanıyor." % DEPO_OLCUM["metasiz_sayfa"],
+        ("Sayfa başına başlık", "Site haritasındaki %d alt sayfanın kendi başlığı yok; hepsi ana sayfanın başlığını kullanıyor." % DEPO_OLCUM["metasiz_sayfa"],
          "Her sayfa dosyasına kendi başlık ve açıklaması."),
     ]
     gm = "".join('<tr><td>%s</td><td>%s</td><td><code>%s</code></td></tr>' % (esc(a), esc(o), esc(s)) for a, o, s in gorunmez)
