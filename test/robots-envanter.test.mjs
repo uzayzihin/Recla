@@ -115,7 +115,9 @@ function denetle(s, v) {
   const rb = bolum(s, 'robotlar') || '';
   const satir = (rb.match(/<div class="sistem">/g) || []).length;
   if (satir !== v.robotlar.length) sorun.push(`robot satırı ${satir}, envanterde ${v.robotlar.length}`);
-  var_(`${S.adli_robot} robot kurulu ya da kısmen kurulu${S.robot_kurulmadi ? `, ${S.robot_kurulmadi} robot kurulmadı` : '; kurulmamış adlı robot yok'}.`, 'robot sayısı cümlesi');
+  const dSay = (d) => v.robotlar.filter((r) => r.durum === d).length;
+  var_(`${S.adli_robot} adlı robot: çalışıyor ${dSay('calisiyor')} · kurulu ${dSay('kurulu')} · kısmen ${dSay('kismen')}${S.robot_kurulmadi ? ` · kurulmadı ${S.robot_kurulmadi}` : '; kurulmamış adlı robot yok'}.`, 'robot sayısı cümlesi');
+  if (dSay('calisiyor') + dSay('kurulu') + dSay('kismen') !== S.adli_robot) sorun.push('adlı robot durumlarının toplamı sayıdan sapıyor');
   for (const r of v.robotlar) {
     const k = r.kosu === null ? 'koşu sayısı kayıtta yok' : `${r.kosu} ${r.birim[0]}`;
     var_(`Son kayıt: ${tarih(r.son)} · ${k}`, `robot ${r.id}`);
