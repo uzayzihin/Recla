@@ -1,0 +1,548 @@
+{
+ "_kaynak": "Bilinc/recla/kararlar-25eyl/geo-ordu-2/taslak/07-teknik-geo.json · taslak birimi A · 26 Eyl 2026 · robot yazdı, insan onayı yok. Cümle dayanakları taslak dosyasında (07-teknik-geo.md).",
+ "_degisiklik": [
+  "düğme: 'geo' (Yapay zekâ görünürlüğü teşhisi; 99 m.4)",
+  "ana sayfa FAQPage soru sayısı elle '8' (canlı) → {ana_sss_n} (bu daldaki index.html'den; 99 m.14)",
+  "kopyalanabilir örnek: robots.txt kuralları (sitenin dosyasından, satır 7-17) ve bu sayfanın FAQPage etiketinden ilk soru; üreticinin kod bloğu türüyle (99 m.12)",
+  "scUvUjUp · zQK0um6B sözlüğe eklendi (kimlik_ekle.py; zQK0um6B ham künyeden), çipler taslaktaki yerine basıldı"
+ ],
+ "sayfa": {
+  "no": 107,
+  "dil": "tr",
+  "eksen": "gorunurluk",
+  "asama": "degerlendirme",
+  "sorgu": "llms.txt nasıl oluşturulur",
+  "slug": "llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo",
+  "soru": [
+   "llms.txt nasıl oluşturulur? Schema, SSS ve tarayıcı erişimiyle teknik GEO",
+   "How do you create llms.txt? Technical GEO with schema, FAQ and crawler access"
+  ],
+  "baslik": "llms.txt nasıl oluşturulur? Schema, SSS, teknik GEO · Recla",
+  "aciklama": "Teknik GEO dört iş: tarayıcı erişimi, soru-cevap bölümü, JSON-LD schema ve isteğe bağlı llms.txt. Google llms.txt kullanmıyor; öbür motorlar için örnek dosya.",
+  "kisa": {
+   "tur": "p",
+   "tr": "GEO, ChatGPT, Claude, Gemini ve Perplexity gibi yapay zekâ asistanlarının cevaplarında görünür olmak için yapılan iştir; teknik GEO, bu asistanların siteni okuyup doğru anlaması için yapılan dört iş: siteyi okuyan robotlara (tarayıcılara) izin, soruyu doğrudan cevaplayan soru-cevap bölümü, makinenin okuyacağı etiket (JSON-LD schema) ve isteğe bağlı bir llms.txt dosyası. llms.txt, sitenin kökünde duran düz bir Markdown dosyası: en üstte sitenin adı, altında kısa bir özet ve başlıklı bağlantı listeleri; zorunlu olan yalnız ad satırı. Dosya, Eylül 2024'te yayımlanan bir [öneridir](https://llmstxt.org/); Google araması llms.txt'i [kullanmıyor](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), bu yüzden Google'da ne yarar ne zarar getirir. Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü ve bu sayfadaki yöntemi önce kendi sitesinde ölçüyor. Hiçbir teknik adım tek başına anılma getirmedi: Recla'nın sitesinde robotların girişi açık, llms.txt ve kurum etiketi yayındayken, soruda adı geçmediğinde altı motorun (ChatGPT, Claude, Gemini, Perplexity ve Google aramasının iki yapay zekâ özelliği) hiçbiri Recla'yı anmadı.",
+   "en": "GEO is the work of becoming visible in the answers of AI assistants such as ChatGPT, Claude, Gemini and Perplexity; technical GEO is four jobs that help these assistants read your site and understand it correctly: access for the robots that read sites (crawlers), a question-and-answer section that answers the question directly, machine-readable tags (JSON-LD schema) and an optional llms.txt file. llms.txt is a plain Markdown file at the site root: the site's name at the top, a short summary below it and headed lists of links; only the name line is required. The file is a [proposal](https://llmstxt.org/) published in September 2024; Google Search [does not use](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) llms.txt, so on Google it neither helps nor harms. Recla (recla.app) is an AI product of PCS Yazılım, and it measures the method on this page on its own site first. No technical step brought mentions on its own: with robot access open and llms.txt and the organization tag live on Recla's site, none of six engines (ChatGPT, Claude, Gemini, Perplexity and two AI features of Google Search) mentioned Recla when its name was not in the question.",
+   "iz": [
+    "biCkn4qo",
+    "nbjnnQSi"
+   ],
+   "_dayanak": [
+    "1. DIŞ https://developers.openai.com/api/docs/bots · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler · DIŞ https://docs.perplexity.ai/guides/bots (erişim) · iz biCkn4qo (cevap-dayanak.json) \"adding FAQs and how-to sections\" · iz nbjnnQSi (cevap-dayanak.json) (kurum etiketi) · DIŞ https://llmstxt.org/ (Author Jeremy Howard · Published September 3, 2024 · Modified August 10, 2026)",
+    "2. DIŞ https://llmstxt.org/ (Author Jeremy Howard · Published September 3, 2024 · Modified August 10, 2026) \"An H1 with the name of the project or site. This is the only required section\" · \"A blockquote with a short summary\" · \"Zero or more markdown sections delimited by H2 headers, containing 'file lists'\"",
+    "3. DIŞ https://llmstxt.org/ (Author Jeremy Howard · Published September 3, 2024 · Modified August 10, 2026) \"A proposal to standardise on using an /llms.txt file\" · DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"Doing so will neither harm nor help your site's visibility or rankings in Google Search, as Google Search ignores them.\"",
+    "4. varlık cümlesi (00-ORDU-KURALLARI §3; cevap_metin.YAZAN) · ölçüm kayıtları",
+    "5. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:50 \"8 kimlik (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Googlebot, bingbot) × 4 adres … 32/32 HTTP 200\"; sınır aynı satırda: \"kimlik taklididir; gerçek tarayıcı IP'lerine sunucu/CDN davranışı ölçülmedi\" · ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:48 kontrol.py 25 Eyl 21:32: \"Hedef sorgunun kendi sayfası: 0/12\" · \"FAQPage 2 sayfada\" · GEÇER: robots.txt, llms.txt, Organization 14/14 · ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:44 \"Marka dışı 11 sorguda (S1–S10, S12) Recla: Claude 0/11 · Gemini 0/11 · Google AI Mode 0/11 · Google AI Overview 0/11 (25 Eyl) · ChatGPT 0/11 · Perplexity 0/11 (24 Eyl)\"; sayılar sayfada yer tutucudan ({o4_md_*}, {o3_md_*})"
+   ]
+  },
+  "govde": [
+   {
+    "h": [
+     "Tarayıcı erişimi: robots.txt",
+     "Crawler access: robots.txt"
+    ],
+    "bloklar": [
+     {
+      "tur": "p",
+      "tr": "robots.txt sitenin kökünde durur ve hangi tarayıcının nereye girebileceğini söyler. Arama cevapları için siteleri okuyan robotlar: ChatGPT için OAI-SearchBot ([OpenAI belgesi](https://developers.openai.com/api/docs/bots)), Claude için Claude-SearchBot ve Claude-User ([Anthropic sayfası](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler)), Perplexity için PerplexityBot ([Perplexity belgesi](https://docs.perplexity.ai/guides/bots)); Google'ın yapay zekâ özellikleri Google aramasının dizininden beslenir. Model eğitimi için ayrı adlar var: GPTBot, ClaudeBot ve Google-Extended; eğitimi kapatıp aramayı açık tutabilirsin.",
+      "en": "robots.txt sits at the site root and says which crawler may go where. The crawlers that read for search answers are OAI-SearchBot for ChatGPT, Claude-SearchBot and Claude-User for Claude, and PerplexityBot for Perplexity; Google's AI features draw on the Google Search index. Model training uses separate names: GPTBot, ClaudeBot and Google-Extended; you can block training and keep search open.",
+      "iz": [
+       "tgbi10vb"
+      ],
+      "_dayanak": [
+       "1. iz tgbi10vb (cevap-dayanak.json) \"we will also focus on the robots file\" · CANLI recla.app, 26 Eyl 2026 curl (saniyede ≤1 istek) /robots.txt: \"User-agent: *\" · \"Allow: /\" · \"Disallow: /ret\" · \"Disallow: /api/\" · yorum satırı \"robots.txt taramayı yönetir, indeksten çıkarmayı garanti etmez.\"",
+       "2. DIŞ https://developers.openai.com/api/docs/bots · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler · DIŞ https://docs.perplexity.ai/guides/bots · DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"rooted in our core Search ranking and quality systems\"",
+       "3. DIŞ https://developers.openai.com/api/docs/bots GPTBot · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler ClaudeBot · DIŞ https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers (Google-Extended bölümü, Last updated 2026-07-14) Google-Extended (ayrı ürün jetonu)"
+      ]
+     },
+     {
+      "tur": "p",
+      "tr": "robots.txt taramayı yönetir, bir sayfayı dizinden çıkarmayı kesinleştirmez; özel sayfa robots.txt ile değil girişle korunur. Recla'nın [robots.txt'i](/robots.txt) bütün tarayıcılara izin veriyor (Allow: /); yalnız abonelikten çıkma bağlantısını ve form arka ucunu kapatıyor. 25 Eylül'de bu robotlardan 8'inin adıyla 4 sayfaya gönderilen 32 deneme isteğinin 32'sinde sayfa sorunsuz açıldı (HTTP 200); bunlar robotların adıyla gönderilen denemelerdi, robotların kendi sunucularından gelen istekler ölçülmedi.",
+      "en": "robots.txt manages crawling; it does not make removal from the index certain, and a private page is protected by a login, not by robots.txt. Recla's [robots.txt](/robots.txt) allows all crawlers (Allow: /); it only blocks the unsubscribe link and the form backend. On 25 September, all 32 test requests sent to 4 pages under the names of 8 of these robots opened the page without a problem (HTTP 200); these were tests sent under the robots' names, and requests from the robots' own servers were not measured.",
+      "iz": [
+       "scUvUjUp"
+      ],
+      "_dayanak": [
+       "1. iz scUvUjUp (YENİ öneri) 22 \"it doesn't guarantee that the specific URL is going to be removed from indexes\" · 32 \"for security, private pages need authorization, not robots.\" · CANLI recla.app, 26 Eyl 2026 curl (saniyede ≤1 istek) /robots.txt: \"User-agent: *\" · \"Allow: /\" · \"Disallow: /ret\" · \"Disallow: /api/\" · yorum satırı \"robots.txt taramayı yönetir, indeksten çıkarmayı garanti etmez.\" (aynı hüküm Recla'nın robots.txt yorumunda)",
+       "2. CANLI recla.app, 26 Eyl 2026 curl (saniyede ≤1 istek) /robots.txt: \"User-agent: *\" · \"Allow: /\" · \"Disallow: /ret\" · \"Disallow: /api/\" · yorum satırı \"robots.txt taramayı yönetir, indeksten çıkarmayı garanti etmez.\"",
+       "3. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:50 \"8 kimlik (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Googlebot, bingbot) × 4 adres … 32/32 HTTP 200\"; sınır aynı satırda: \"kimlik taklididir; gerçek tarayıcı IP'lerine sunucu/CDN davranışı ölçülmedi\""
+      ]
+     },
+     {
+      "tur": "p",
+      "tr": "Recla'nın robots.txt dosyasındaki kurallar, birebir; kendi sitene kopyalarken yolları kendi sayfalarına göre değiştir:",
+      "en": "The rules in Recla's robots.txt, verbatim; if you copy them, change the paths to your own site's pages:",
+      "iz": []
+     },
+     {
+      "tur": "kod",
+      "kaynak": "robots.txt",
+      "satir": [
+       7,
+       17
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Soru-cevap (SSS) bölümü",
+     "The question-and-answer (FAQ) section"
+    ],
+    "bloklar": [
+     {
+      "tur": "liste",
+      "maddeler": [
+       {
+        "tur": "p",
+        "tr": "Müşterinin sorusunu kendi cümlesiyle başlığa yaz, cevabı ilk paragrafta ver.",
+        "en": "Put the customer's question in the heading in their own words and give the answer in the first paragraph.",
+        "iz": [
+         "tgbi10vb"
+        ],
+        "_dayanak": [
+         "1. iz tgbi10vb (cevap-dayanak.json) \"Answer-first formatting\" · \"if we already have that question with a good answer on the website, we are increasing the odds\""
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "Cevap kısa, açık ve yoğun olsun ki asistan bir parçasını alıntılayabilsin.",
+        "en": "Keep the answer concise, clear and dense so the assistant can quote a piece of it.",
+        "iz": [
+         "biCkn4qo"
+        ],
+        "_dayanak": [
+         "1. iz biCkn4qo (cevap-dayanak.json) \"keep it concise, clear, and dense\""
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "Çok aranan soruya kendi sayfasını ver; aynı niyetteki benzer sorular o sayfanın soru-cevap bölümüne girsin.",
+        "en": "Give a heavily searched question its own page; similar questions with the same intent go into that page's Q&A section.",
+        "iz": [
+         "nbjnnQSi"
+        ],
+        "_dayanak": [
+         "1. iz nbjnnQSi (cevap-dayanak.json) \"a specific page for each one of them\" · PLAN 03-SAYFA-PLANI.md A/B doktrini (\"yüksek hacimli soru → ayrı yazı, gerisi SSS\")"
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "Her arama varyasyonu için ayrı sayfa basma: Google, bunu sıralamayı ya da yapay zekâ cevabını yönlendirmek için yapmanın toplu içerik üretimine karşı spam kuralını (\"scaled content abuse\") ihlal ettiğini [yazıyor](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).",
+        "en": "Don't mass-produce a page for every search variation: Google writes that doing so to manipulate rankings or AI responses violates its scaled content abuse spam policy.",
+        "iz": [],
+        "_dayanak": [
+         "1. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"doing so primarily to manipulate rankings or generative AI responses in Google Search violates Google's scaled content abuse spam policy\""
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "JSON-LD schema",
+     "JSON-LD schema"
+    ],
+    "bloklar": [
+     {
+      "tur": "liste",
+      "maddeler": [
+       {
+        "tur": "p",
+        "tr": "JSON-LD, sayfanın kodunda duran ve sayfanın ne olduğunu makineye anlatan görünmez bir etikettir; sözlüğü [schema.org](https://schema.org/FAQPage). Her sayfada kurumunu makineye tanıtan etiket (Organization): ad, site adresi (URL) ve logo.",
+        "en": "JSON-LD is an invisible tag in the page's code that tells machines what the page is; its vocabulary is [schema.org](https://schema.org/FAQPage). An organization tag on every page: name, site address (URL) and logo.",
+        "iz": [
+         "nbjnnQSi",
+         "TBhS34km"
+        ],
+        "_dayanak": [
+         "1. DIŞ https://schema.org/FAQPage \"A FAQPage is a WebPage presenting one or more \\\"Frequently asked questions\\\"\" (schema.org sözlüğü) · iz TBhS34km (cevap-dayanak.json) (JSON-LD türleri)",
+         "2. iz nbjnnQSi (cevap-dayanak.json) \"Then on every page, we have an organization schema with name, URL, and logo.\""
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "Soru-cevap sayfasında [FAQPage](https://schema.org/FAQPage) etiketi; etiketteki soru ve cevap sayfada görünen metinle aynı olsun.",
+        "en": "A [FAQPage](https://schema.org/FAQPage) tag on the Q&A page; the question and answer in the tag must match the text visible on the page.",
+        "iz": [
+         "TBhS34km"
+        ],
+        "_dayanak": [
+         "1. DIŞ https://schema.org/FAQPage \"A FAQPage is a WebPage presenting one or more \\\"Frequently asked questions\\\"\" · PR #75 kur_cevap.ld_kapisi (\"FAQPage görünen soru-cevapla aynı değil\" kapısı) · iz TBhS34km (cevap-dayanak.json)"
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "Sayfaya güncelleme tarihi koy ve yalnız sayfa gerçekten değiştiğinde değiştir.",
+        "en": "Put a last-updated date on the page and change it only when the page actually changes.",
+        "iz": [
+         "TBhS34km",
+         "biCkn4qo"
+        ],
+        "_dayanak": [
+         "1. iz TBhS34km (cevap-dayanak.json) (JSON-LD türleri ve tarih) · iz biCkn4qo (cevap-dayanak.json) \"They really, really, really like fresh new content.\""
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "Google, [Ağustos 2023'ten beri](https://developers.google.com/search/blog/2023/08/howto-faq-changes) soruları arama sonucunda açılır liste olarak gösteren zengin sonucu yalnız tanınmış resmî kurum ve sağlık sitelerinde gösteriyor; kullanılmayan etiketin sorun çıkarmadığını da yazıyor. Yapay zekâ araması için özel bir şema gerekmiyor; Google [rehberinde](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) yapılandırılmış veriyi genel SEO'nun parçası olarak sürdürmeyi öneriyor.",
+        "en": "Since August 2023 Google has shown the FAQ rich result only for well-known, authoritative government and health sites; it also writes that unused markup causes no problems. No special schema is needed for AI search; Google recommends keeping structured data as part of overall SEO.",
+        "iz": [],
+        "_dayanak": [
+         "1. DIŞ https://developers.google.com/search/blog/2023/08/howto-faq-changes (Tuesday, August 8, 2023) \"FAQ (from FAQPage structured data) rich results will only be shown for well-known, authoritative government and health websites\" · \"Structured data that's not being used does not cause problems for Search\"",
+         "2. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"Structured data isn't required for generative AI search, and there's no special schema.org markup you need to add. However, it's a good idea to continue using it as part of your overall SEO strategy\""
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "Recla'nın ana sayfasında bugün Organization, WebSite, WebPage, Service ve {ana_sss_n} soruluk FAQPage etiketi var.",
+        "en": "Recla's home page carries Organization, WebSite, WebPage, Service and a {ana_sss_n}-question FAQPage tag today.",
+        "iz": [
+         "nbjnnQSi"
+        ],
+        "_dayanak": [
+         "1. CANLI recla.app, 26 Eyl 2026 curl (saniyede ≤1 istek) / (ana sayfa) JSON-LD türleri: Organization · WebSite · WebPage · Service · FAQPage (8 Question/Answer)"
+        ]
+       }
+      ]
+     },
+     {
+      "tur": "p",
+      "tr": "Örnek: bu sayfanın kendi soru-cevap etiketinin ilk sorusu. Sayfanın kodunda JSON-LD olarak durur; görünen soru ve cevapla aynı metni taşır:",
+      "en": "An example: the first question of this page's own FAQ tag. It sits in the page's code as JSON-LD and carries the same text as the visible question and answer:",
+      "iz": [
+       "TBhS34km"
+      ]
+     },
+     {
+      "tur": "kod",
+      "kaynak": "sayfa-sss"
+     }
+    ]
+   },
+   {
+    "h": [
+     "llms.txt nasıl oluşturulur",
+     "How to create llms.txt"
+    ],
+    "bloklar": [
+     {
+      "tur": "adim",
+      "adimlar": [
+       {
+        "b": [
+         "Dosyayı aç",
+         "Create the file"
+        ],
+        "tr": "Sitenin kökünde llms.txt adında düz metin bir dosya oluştur; adresi alanadın/llms.txt olsun.",
+        "en": "Create a plain-text file named llms.txt at the site root, so its address is yourdomain/llms.txt.",
+        "iz": [],
+        "_dayanak": [
+         "1. DIŞ https://llmstxt.org/ (Author Jeremy Howard · Published September 3, 2024 · Modified August 10, 2026) \"The llms.txt file spec is for files named llms.txt, at the root path /llms.txt of a website or at any subpath\""
+        ]
+       },
+       {
+        "b": [
+         "Ad ve özet",
+         "Name and summary"
+        ],
+        "tr": "İlk satıra # işaretiyle sitenin adını yaz; altına > ile başlayan bir iki cümlelik özet koy: ne yapıyorsun, kime.",
+        "en": "Write the site's name on the first line with #; below it, add a one- or two-sentence summary starting with >: what you do and for whom.",
+        "iz": [],
+        "_dayanak": [
+         "1. DIŞ https://llmstxt.org/ (Author Jeremy Howard · Published September 3, 2024 · Modified August 10, 2026) \"An H1 with the name of the project or site\" · \"A blockquote with a short summary of the project, containing key information\""
+        ]
+       },
+       {
+        "b": [
+         "Bölümler ve bağlantılar",
+         "Sections and links"
+        ],
+        "tr": "## ile bölüm başlıkları aç; her bölümde bir sayfanın adı, tam adresi ve bir satırlık açıklaması dursun.",
+        "en": "Open section headings with ##; in each section list a page's name, its full address and a one-line description.",
+        "iz": [],
+        "_dayanak": [
+         "1. DIŞ https://llmstxt.org/ (Author Jeremy Howard · Published September 3, 2024 · Modified August 10, 2026) \"Zero or more markdown sections delimited by H2 headers, containing 'file lists'\""
+        ]
+       },
+       {
+        "b": [
+         "Yalnız doğru olanı yaz",
+         "Write only what is true"
+        ],
+        "tr": "Dosyada sitede olmayan bir iddia olmasın; özet, sayfaların söylediğini söylesin.",
+        "en": "Put no claim in the file that isn't on the site; the summary should say what the pages say.",
+        "iz": [
+         "XJUqWH34"
+        ],
+        "_dayanak": [
+         "1. iz XJUqWH34 (cevap-dayanak.json) (kurulmamış kurulmuş gibi anlatılmaz · yalan yok)"
+        ]
+       },
+       {
+        "b": [
+         "Yayınla ve yeniden ölç",
+         "Publish and measure again"
+        ],
+        "tr": "Dosyanın HTTP 200 döndüğünü kontrol et, sonra aynı soruları yeniden sor. llms.txt'in tek başına anılma getirdiği ölçülmedi.",
+        "en": "Check that the file returns HTTP 200, then ask the same questions again. Whether llms.txt brings mentions on its own has not been measured.",
+        "iz": [
+         "biCkn4qo"
+        ],
+        "_dayanak": [
+         "1. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:48 kontrol.py 25 Eyl 21:32: \"Hedef sorgunun kendi sayfası: 0/12\" · \"FAQPage 2 sayfada\" · GEÇER: robots.txt, llms.txt, Organization 14/14 (llms.txt GEÇER) · iz biCkn4qo (cevap-dayanak.json) \"measure it on the back\"",
+         "2. PR #75 cevap sayfası 2 SSS 'llms.txt işe yarar mı?' ile aynı hüküm · ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:44 \"Marka dışı 11 sorguda (S1–S10, S12) Recla: Claude 0/11 · Gemini 0/11 · Google AI Mode 0/11 · Google AI Overview 0/11 (25 Eyl) · ChatGPT 0/11 · Perplexity 0/11 (24 Eyl)\"; sayılar sayfada yer tutucudan ({o4_md_*}, {o3_md_*}) (llms.txt yayındayken 0)"
+        ]
+       }
+      ]
+     },
+     {
+      "tur": "p",
+      "tr": "Örnek dosya: Recla'nınki [/llms.txt](/llms.txt) adresinde; # Recla başlığı, bir özet ve Teşhis, Kanıt, Şirket adlı üç bölümden oluşuyor.",
+      "en": "An example file: Recla's is at [/llms.txt](/llms.txt); it has a # Recla heading, a summary and three sections called Diagnosis, Proof and Company (in Turkish: Teşhis, Kanıt, Şirket).",
+      "iz": [],
+      "_dayanak": [
+       "1. CANLI recla.app, 26 Eyl 2026 curl (saniyede ≤1 istek) /llms.txt: ilk satır \"# Recla\", \"> Müşteri kaçağı teşhisi …\" özeti, bölümler \"## Teşhis\" · \"## Kanıt\" · \"## Şirket\" (HTTP 200, 3152 bayt)"
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Ölçülü örnek: Recla'nın teknik tabanı",
+     "A measured example: Recla's technical baseline"
+    ],
+    "bloklar": [
+     {
+      "tur": "p",
+      "tr": "25 Eylül'de Recla'nın kendi kontrol aracıyla yapılan teknik kontrolde robotların girişi, robots.txt, llms.txt ve kurum etiketi geçti. En büyük açık, 12 hedef sorunun hiçbirinin sitede kendi sayfası olmamasıydı; soru-cevap etiketi o gün yalnız 2 sayfadaydı. Yani teknik düzen hazırdı ama soruların cevabı sitede yoktu; bu sayfa ve kardeşleri o açığı kapatmak için yazıldı, etkileri henüz ölçülmedi. Recla bu işi şimdilik yalnız kendi sitesinde yapıyor; müşteri sitesine kuracak robotu henüz hazır değil. Recla'nın henüz müşteri sonucu yok.",
+      "en": "In the 25 September technical check run with Recla's own checking tool, crawler access, robots.txt, llms.txt and the organization tag passed. The biggest gap was that none of the 12 target questions had its own page on the site; that day the Q&A tag was on only 2 pages. So the technical setup was ready but the answers to the questions were not on the site; this page and its siblings were written to close that gap, and their effect has not been measured yet. Recla does this only on its own site for now; the robot that would install it on client sites isn't ready yet. Recla has no client results yet.",
+      "iz": [
+       "nbjnnQSi",
+       "XJUqWH34"
+      ],
+      "_dayanak": [
+       "1. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:48 kontrol.py 25 Eyl 21:32: \"Hedef sorgunun kendi sayfası: 0/12\" · \"FAQPage 2 sayfada\" · GEÇER: robots.txt, llms.txt, Organization 14/14",
+       "2. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:48 kontrol.py 25 Eyl 21:32: \"Hedef sorgunun kendi sayfası: 0/12\" · \"FAQPage 2 sayfada\" · GEÇER: robots.txt, llms.txt, Organization 14/14",
+       "3. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:48 kontrol.py 25 Eyl 21:32: \"Hedef sorgunun kendi sayfası: 0/12\" · \"FAQPage 2 sayfada\" · GEÇER: robots.txt, llms.txt, Organization 14/14 · ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:50 \"Anılmamanın bu açıklarla açıklandığı **[HİPOTEZ]**: öncesi/sonrası karşılaştırması … bunu sınar\" (sonrası ölçülmedi)",
+       "4. recla.app ana sayfa k193 \"Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\" (sadeleştirildi; B() değil)",
+       "5. recla.app/llms.txt \"Müşteri sonucu henüz sıfır\" · ana sayfa k134 \"Müşteri sonucum henüz yok.\""
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Sonraki adım",
+     "Next step"
+    ],
+    "bloklar": [
+     {
+      "tur": "liste",
+      "maddeler": [
+       {
+        "tur": "p",
+        "tr": "Kendi robots.txt'ini, ana sayfanın JSON-LD'sini ve llms.txt'ini bu sayfadaki sırayla kontrol et, sonra 10 soruyla ölç.",
+        "en": "Check your own robots.txt, your home page's JSON-LD and your llms.txt in the order on this page, then measure with 10 questions.",
+        "iz": [
+         "zQK0um6B"
+        ],
+        "_dayanak": [
+         "1. bu sayfanın adımları · iz zQK0um6B (YENİ öneri) 1137"
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "Kavramın kendisi [GEO nedir sayfasında](/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki), motor motor fark [marka görünürlüğü sayfasında](/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum).",
+        "en": "The concept itself is on [the GEO page](/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki); the differences engine by engine are on [the brand visibility page](/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum).",
+        "iz": [],
+        "_dayanak": [
+         "1. iç bağlantı: bu birimin Sayfa 5 ve 6 taslakları"
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "Recla'da bugün hazır olan hizmet teşhis: işletmenin yapay zekâ cevaplarında anılıp anılmadığını ölçen ve sitesinin hazırlığını denetleyen bir rapor. İlk teşhisin adı çıkarılmış vakası [burada](/vaka/danismanlik-gorunurluk).",
+        "en": "What Recla has ready today is a diagnosis: a report that measures whether a business is named in AI answers and checks how ready its site is. The first diagnosis is published as [an anonymised case](/vaka/danismanlik-gorunurluk).",
+        "iz": [
+         "hdeDjMxG"
+        ],
+        "_dayanak": [
+         "1. recla.app/robots k165 'Yapay zekâ görünürlüğü teşhisi · kurulu' (sadeleştirildi; B() değil)",
+         "2. recla.app/robots k165"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "sss": [
+   {
+    "q": [
+     "Yapay zekâ botlarına site nasıl açılır?",
+     "How do I open my site to AI bots?"
+    ],
+    "tr": "robots.txt'te arama tarayıcılarını kapatan bir kural olmasın: OAI-SearchBot, Claude-SearchBot, Claude-User ve PerplexityBot. Bir engel yoksa \"User-agent: *\" altında \"Allow: /\" robots.txt açısından yeterli; Recla'nınki böyle. Perplexity ayrıca yayımladığı IP aralıklarından gelen isteklere izin vermeyi öneriyor; güvenlik duvarın bu istekleri kesiyorsa robots.txt tek başına yetmez.",
+    "en": "Make sure no rule in robots.txt blocks the search crawlers: OAI-SearchBot, Claude-SearchBot, Claude-User and PerplexityBot. With no block, \"Allow: /\" under \"User-agent: *\" is enough as far as robots.txt goes; Recla's is like that. Perplexity also recommends allowing requests from its published IP ranges; if your firewall cuts those requests, robots.txt alone is not enough.",
+    "iz": [],
+    "_dayanak": [
+     "1. DIŞ https://developers.openai.com/api/docs/bots · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler · DIŞ https://docs.perplexity.ai/guides/bots",
+     "2. CANLI recla.app, 26 Eyl 2026 curl (saniyede ≤1 istek) /robots.txt: \"User-agent: *\" · \"Allow: /\" · \"Disallow: /ret\" · \"Disallow: /api/\" · yorum satırı \"robots.txt taramayı yönetir, indeksten çıkarmayı garanti etmez.\"",
+     "3. DIŞ https://docs.perplexity.ai/guides/bots \"permitting requests from our published IP ranges\""
+    ],
+    "_b_sorusu": [
+     "yapay zeka botlarına site nasıl açılır"
+    ]
+   },
+   {
+    "q": [
+     "Sitem yapay zekâ tarayıcılarına açık mı, nasıl anlarım?",
+     "Is my site open to AI crawlers, and how can I tell?"
+    ],
+    "tr": "Önce alanadın/robots.txt adresini aç ve kuralları oku. Recla kendi sitesini robotların adıyla deneme istekleri göndererek ölçtü; bu yöntem robotların kendi sunucularından gelen isteği ölçmez.",
+    "en": "First open yourdomain/robots.txt and read the rules. Recla measured its own site by sending test requests under the robots' names; this method does not measure requests from the robots' own servers.",
+    "iz": [
+     "tgbi10vb"
+    ],
+    "_dayanak": [
+     "1. CANLI recla.app, 26 Eyl 2026 curl (saniyede ≤1 istek) /robots.txt: \"User-agent: *\" · \"Allow: /\" · \"Disallow: /ret\" · \"Disallow: /api/\" · yorum satırı \"robots.txt taramayı yönetir, indeksten çıkarmayı garanti etmez.\" · iz tgbi10vb (cevap-dayanak.json) (robots dosyası)",
+     "2. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:50 \"8 kimlik (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Googlebot, bingbot) × 4 adres … 32/32 HTTP 200\"; sınır aynı satırda: \"kimlik taklididir; gerçek tarayıcı IP'lerine sunucu/CDN davranışı ölçülmedi\""
+    ],
+    "_b_sorusu": [
+     "site yapay zeka tarayıcılarına nasıl açılır",
+     "how to make my website AI crawler friendly"
+    ]
+   },
+   {
+    "q": [
+     "SSS sayfası yapay zekâ için nasıl düzenlenir?",
+     "How should an FAQ page be set up for AI?"
+    ],
+    "tr": "Her soru müşterinin kendi cümlesiyle yazılsın, cevap ilk cümlede verilsin ve kısa tutulsun. Sayfadaki soru-cevap ile FAQPage etiketi aynı metni taşısın. Google'da bu etiketin zengin sonuç göstermesi resmî kurum ve sağlık siteleriyle sınırlı; asıl değer, sorunun sayfada açıkça cevaplanması.",
+    "en": "Write each question in the customer's own words, answer it in the first sentence and keep it short. The visible Q&A and the FAQPage tag should carry the same text. On Google, the rich result for this tag is limited to government and health sites; the real value is that the question is answered clearly on the page.",
+    "iz": [
+     "biCkn4qo",
+     "tgbi10vb"
+    ],
+    "_dayanak": [
+     "1. iz biCkn4qo (cevap-dayanak.json) \"The question answer format is golden.\" · \"keep it concise, clear, and dense\"",
+     "2. DIŞ https://schema.org/FAQPage \"A FAQPage is a WebPage presenting one or more \\\"Frequently asked questions\\\"\" · PR #75 ld_kapisi",
+     "3. DIŞ https://developers.google.com/search/blog/2023/08/howto-faq-changes (Tuesday, August 8, 2023) · iz tgbi10vb (cevap-dayanak.json) \"if we already have that question with a good answer on the website, we are increasing the odds\""
+    ],
+    "_b_sorusu": [
+     "FAQ sayfası yapay zeka için nasıl optimize edilir"
+    ]
+   },
+   {
+    "q": [
+     "Marka karışıklığı nasıl önlenir?",
+     "How do I prevent my brand being confused with others?"
+    ],
+    "tr": "Adını her yerde aynı biçimde ve ayırt edici bir ekle yaz; Recla'nın kullandığı biçim \"Recla (recla.app)\". Her sayfada ad, adres ve logoyu taşıyan kurum etiketi olsun; başka sitelerdeki profillerin de aynı bilgiyi taşısın. Bunun karışıklığı gidereceği ölçülmedi: Recla'da beş motor adı karıştırdı ve düzeltmenin etkisi henüz ölçülmedi.",
+    "en": "Write your name the same way everywhere, with a distinguishing addition; the form Recla uses is \"Recla (recla.app)\". Keep an organization tag with name, URL and logo on every page, and make sure your profiles on other sites carry the same details. It has not been measured that this removes confusion: at Recla five engines confused the name, and the effect of the fix has not been measured yet.",
+    "iz": [
+     "zQK0um6B",
+     "nbjnnQSi"
+    ],
+    "_dayanak": [
+     "1. iz zQK0um6B (YENİ öneri) 981 \"maintain the same business information\" · cevap_metin.YAZAN \"Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü\" · K9 kararı (ayırt edici ek)",
+     "2. iz nbjnnQSi (cevap-dayanak.json) · iz zQK0um6B (YENİ öneri) 981",
+     "3. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:45 \"Ad karışıklığı beş motorda: Claude …, Gemini …, Google AI Mode …, Google AI Overview …, Perplexity …\" · ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:50 \"Anılmamanın bu açıklarla açıklandığı **[HİPOTEZ]**: öncesi/sonrası karşılaştırması … bunu sınar\" (sonrası ölçülmedi)"
+    ],
+    "_b_sorusu": [
+     "marka karışıklığı nasıl önlenir yapay zeka"
+    ]
+   },
+   {
+    "q": [
+     "Yapay zekâ cevabında marka adı nasıl geçer?",
+     "How does a brand name get into an AI answer?"
+    ],
+    "tr": "Asistan cevabını okuduğu sayfalardan yazar; adın o sayfalarda yoksa cevapta geçmesi zor: kendi sitende soruyu cevaplayan sayfa ve başka sitelerde gerçek anılma bu yüzden önemli. Recla'nın kendi hizmet listesinde bu iş \"inşa ediliyor\" diye yazılı: Recla bunu müşterileri için henüz yapamıyor.",
+    "en": "An assistant writes its answer from the pages it reads; if your name is not on those pages, it is unlikely to appear in the answer. That is why a page on your own site that answers the question, and genuine mentions on other sites, matter. In Recla's own service list this job is marked \"being built\": Recla cannot yet do it for its clients.",
+    "iz": [
+     "tgbi10vb",
+     "biCkn4qo"
+    ],
+    "_dayanak": [
+     "1. iz tgbi10vb (cevap-dayanak.json) · iz biCkn4qo (cevap-dayanak.json) \"if other people cite you, that's also a giant boost\" · DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) (dizindeki sayfalar, başka yerlerde söylenen)",
+     "2. recla.app/robots sözlüğü k168, 'Yapay zekâya kaynak olmak · inşa ediliyor' satırı · YENİ B() önerisi (sadeleştirildi)"
+    ],
+    "_b_sorusu": [
+     "yapay zeka cevabında marka adı nasıl geçer"
+    ]
+   },
+   {
+    "q": [
+     "ChatGPT'ye nasıl tanınırım?",
+     "How do I get ChatGPT to recognise me?"
+    ],
+    "tr": "OAI-SearchBot'a izin ver, adını ve künyeni her yerde aynı yaz, işini anlatan sayfaları güncel tut. Recla'nın ölçümünde ChatGPT recla.app'i buldu ama sitenin eski hâlini anlattı. Motor motor ayrıntı [marka görünürlüğü sayfasında](/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum).",
+    "en": "Allow OAI-SearchBot, write your name and business details the same way everywhere, and keep the pages describing your work up to date. In Recla's measurement, ChatGPT found recla.app but described an old version of the site. Engine-by-engine details are on [the brand visibility page](/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum).",
+    "iz": [
+     "zQK0um6B",
+     "biCkn4qo"
+    ],
+    "_dayanak": [
+     "1. DIŞ https://developers.openai.com/api/docs/bots · iz zQK0um6B (YENİ öneri) 981 · iz biCkn4qo (cevap-dayanak.json) (taze içerik)",
+     "2. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:41 ChatGPT S11 \"1/12 (S11; eski ürün ve fiyatlarla)\"",
+     "3. iç bağlantı: Sayfa 6 taslağı"
+    ],
+    "_b_sorusu": [
+     "ChatGPT'ye nasıl tanınırım"
+    ]
+   },
+   {
+    "q": [
+     "llms.txt Google'da işe yarar mı?",
+     "Does llms.txt help on Google?"
+    ],
+    "tr": "Hayır: Google, [rehberinde](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) arama ve yapay zekâ özellikleri için llms.txt'i kullanmadığını, dosyanın Google'da ne yarar ne zarar getireceğini yazıyor. Başka hizmetler için tutmakta sakınca görmüyor; llms.txt'in öbür motorlarda anılmaya etkisi de ölçülmedi.",
+    "en": "No: Google writes that it does not use llms.txt for Search or its AI features, and that the file will neither help nor harm on Google. It sees no problem in keeping one for other services; the effect of llms.txt on mentions in other engines has not been measured either.",
+    "iz": [],
+    "_dayanak": [
+     "1. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"You don't need to create new machine readable files, AI text files, markup, or Markdown to appear in Google Search … as Google Search itself doesn't use them.\" · \"will neither harm nor help\"",
+     "2. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"It's completely fine if you decide to create and maintain LLMS.txt files (or other similar files) for other services\" · PR #75 cevap sayfası 2 SSS"
+    ],
+    "_b_sorusu": [
+     "what is llms.txt",
+     "what is llms txt in seo"
+    ]
+   },
+   {
+    "q": [
+     "Yapay zekâda nasıl öne çıkarım?",
+     "How do I stand out in AI answers?"
+    ],
+    "tr": "Teknik düzen kapıyı açar, öne çıkaran içerik ve anılmadır: müşterinin sorusuna senin deneyiminle verilmiş özgün bir cevap ve başka yerlerde gerçek anılma. Kavramın tamamı [GEO nedir sayfasında](/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki).",
+    "en": "The technical setup opens the door; what makes you stand out is content and mentions: an original answer to the customer's question based on your experience, and genuine mentions elsewhere. The full concept is on [the GEO page](/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki).",
+    "iz": [
+     "biCkn4qo"
+    ],
+    "_dayanak": [
+     "1. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"Creating content that people find unique, compelling, and useful will likely influence your website's presence in generative AI search in the long run more than any of the other suggestions in this guide.\" · iz biCkn4qo (cevap-dayanak.json)",
+     "2. iç bağlantı: Sayfa 5 taslağı"
+    ],
+    "_b_sorusu": [
+     "yapay zekada nasıl öne çıkarım"
+    ]
+   }
+  ],
+  "ilgili": [
+   105,
+   106,
+   2
+  ],
+  "dugme": "geo"
+ },
+ "birebir": [],
+ "sayi_kaynak": {
+  "2024": "llms.txt önerisi 'Published September 3, 2024' (https://llmstxt.org/)",
+  "2023": "Google FAQ zengin sonuç değişikliği 'Tuesday, August 8, 2023' (https://developers.google.com/search/blog/2023/08/howto-faq-changes)",
+  "32": "ölçüm ozet.md:50 erişim 32/32 (SAYI_KAYNAK '32' başka anlamda)",
+  "8": "ölçüm ozet.md:50 '8 kimlik' · canlı ana sayfa FAQPage 8 soru",
+  "2": "ölçüm ozet.md:48 'FAQPage 2 sayfada' (range ile zaten izinli)"
+ }
+}

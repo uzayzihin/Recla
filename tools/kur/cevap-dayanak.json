@@ -100,6 +100,30 @@
      "satir": 273,
      "metin": "Reddit and Quora are like two places",
      "dayanak": "forum"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 238,
+     "metin": "Competitor comparisons, you know, which of the, you know, comparing all you against your three or four",
+     "dayanak": "aynı kategoride üç-dört rakiple karşılaştırma (K9)"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 244,
+     "metin": "So doing the competitor comparison is good.",
+     "dayanak": "rakip karşılaştırması"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 445,
+     "metin": "But comparison is like your best friend.",
+     "dayanak": "karşılaştırma farkı gösterir"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 523,
+     "metin": "a competitor blog post, like Amber did for hers, you know, the top five landscapers in Boise,",
+     "dayanak": "yer + rakip karşılaştırma yazısı (Sayfa 10)"
     }
    ]
   },
@@ -538,6 +562,48 @@
      "satir": 59,
      "metin": "the Google business profile and the website aren't the same thing",
      "dayanak": "Google İşletme Profili"
+    }
+   ]
+  },
+  "zQK0um6B": {
+   "tam_kimlik": "zQK0um6B",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/Live Call Recordings /Copy Conqueror Show/WINNING PROJECT BREAKDOWNS/Winning Project Walkthrough - Generating leads via AI search",
+   "alinti": [
+    {
+     "dosya": "00-ALTYAZI-en-auto.vtt",
+     "satir": 1137,
+     "metin": "many times your brand was mentioned in AI, citation frequency, what your position is.",
+     "dayanak": "ölçüm: anılma, alıntı sıklığı, konum"
+    },
+    {
+     "dosya": "00-ALTYAZI-en-auto.vtt",
+     "satir": 981,
+     "metin": "maintain the same business information",
+     "dayanak": "her yerde aynı işletme bilgisi"
+    },
+    {
+     "dosya": "00-ALTYAZI-en-auto.vtt",
+     "satir": 1197,
+     "metin": "monitor your brand's mentions as it goes along in AI.",
+     "dayanak": "anılmayı zamanla izle"
+    }
+   ]
+  },
+  "scUvUjUp": {
+   "tam_kimlik": "scUvUjUp",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Robots & Sitemap",
+   "alinti": [
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 22,
+     "metin": "it doesn't guarantee that the specific URL is going to be removed from indexes",
+     "dayanak": "robots.txt dizinden çıkarmaz"
+    },
+    {
+     "dosya": "02-ALTYAZI-ASR-SES.txt",
+     "satir": 32,
+     "metin": "for security, private pages need authorization, not robots.",
+     "dayanak": "özel sayfa girişle korunur"
     }
    ]
   }

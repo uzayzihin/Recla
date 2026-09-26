@@ -4,7 +4,7 @@ Kullanım:  python3 tools/kur/kimlik_ekle.py waxH48FI iBfWjTFg ...
 Kart başlığı biçimi (ölçüldü, 22 Eyl): `# <Ders adı> · `<kimlik>` · <Alan> › <bölüm> › ... › <modül> · <süre> sn`
 Yazılan ad: "<Ders adı> · <modül> · <Alan>" (sözlükteki mevcut biçim). Profesörün sözü (RC_SOZ) EKLENMEZ:
 söz kartın birebir alıntısından seçilir ve seçim bir yargıdır; boş söz = baloncuk yalnız adı gösterir.
-Kart yoksa DURUR (uydurma ad yok). Kaynağın özel adları (8 yasaklı ad) başlıkta geçerse DURUR.
+Kart yoksa ham künyeye (Masters/…/00-DERS.md, tek eşleşme) bakar; o da yoksa DURUR (uydurma ad yok). Kaynağın özel adları (8 yasaklı ad) başlıkta geçerse DURUR.
 Terim kuralı (kullanıcı kararı 23 Eyl 01:10, MEKANIZMA-ADI: "ders" → kaynak izi · Source Trail HER yüzeyde, EN "lesson"
 dahil): ad ziyaretçiye basılır (baloncuk başlığı + çipin aria-label'ı). Kart başlığındaki "Lesson" sözcüğü düşer
 ("LIVE BEGINNER LESSON #15" → "LIVE BEGINNER #15"); düşürdükten sonra tabir kalırsa DURUR, ad elle yazılmaz.
@@ -12,6 +12,7 @@ Kapının kendisi basımda kur_ortak.terim_kapisi() (#45 robot denetimi 23 Eyl 0
 import sys, re, json, pathlib, os
 KUR = pathlib.Path(__file__).resolve().parent
 KARTLAR = pathlib.Path(os.environ.get("RECLA_OLCUM_KOK", pathlib.Path.home()/"Documents"/"$"))/"Bilinc"/"kartlar"
+MASTERS = KARTLAR.parent.parent/"Masters"
 YASAK = re.compile(r"TRW|The Real World|Real World|kamp[üu]s|Dojo|puzzle|cheatsheet", re.I)
 # kur_ortak.TERIM_TR / TERIM_EN ile aynı sözcükler (kur_ortak içe aktarılınca ölçüm kapıları koşar; burada gerekmez).
 TERIM_DUS = re.compile(r"\s*\blessons?\b", re.I)
@@ -38,7 +39,46 @@ def ad_bul(kimlik):
             if YASAK.search(ad): raise SystemExit("yasaklı kaynak adı: %s → %r" % (kimlik, ad))
             if TERIM.search(ad): raise SystemExit("eski tabir adda kaldı: %s → %r (ders · profesör · lesson · professor). EKLENMEDİ" % (kimlik, ad))
             return ad
-    raise SystemExit("kart yok: %s (%s altında)" % (kimlik, KARTLAR))
+    return ham_ad_bul(kimlik)
+
+def ad_kur(kimlik, ders, parca, alan_ad):
+    ders = re.sub(r"\s{2,}", " ", TERIM_DUS.sub("", ders)).strip()
+    son = [x for x in parca[1:] if x.lower() != ders.lower()]
+    modul = son[-1] if son else ""
+    if modul.lower() == ders.lower(): modul = ""
+    ad = " · ".join(x for x in (ders, modul, alan_ad) if x)
+    if YASAK.search(ad): raise SystemExit("yasaklı kaynak adı: %s → %r" % (kimlik, ad))
+    if TERIM.search(ad): raise SystemExit("eski tabir adda kaldı: %s → %r (ders · profesör · lesson · professor). EKLENMEDİ" % (kimlik, ad))
+    return ad
+
+def ham_ad_bul(kimlik):
+    """Kart yoksa ham künye: Masters/<alan>/…/00-DERS.md (00-DERS-BELGE.py yazar; "her satır diskten ölçüldü").
+    Satırlar birebir aranır: "**Ders kimliği:** `<kimlik>`" tek dosyada olmalı; ad "# <başlık>", yol "**Yol:**", alan "**Kampüs:**"."""
+    hedef = "**Ders kimliği:** `%s`" % kimlik
+    bulunan = []
+    for alan_dizin in ALAN:
+        kok = MASTERS/alan_dizin
+        if not kok.exists(): continue
+        for f in kok.rglob("00-DERS.md"):
+            if any(p.startswith("_") for p in f.relative_to(kok).parts): continue
+            t = f.read_text(encoding="utf-8", errors="replace")
+            if hedef in t.splitlines(): bulunan.append((alan_dizin, f, t))
+    if len(bulunan) != 1:
+        raise SystemExit("kart yok ve ham künye %d dosyada: %s (%s ve %s altında). EKLENMEDİ" % (len(bulunan), kimlik, KARTLAR, MASTERS))
+    alan_dizin, f, t = bulunan[0]
+    satir = t.splitlines()
+    baslik = [x for x in satir if x.startswith("# ")]
+    yol = [x for x in satir if x.startswith("**Yol:** `")]
+    kampus = [x for x in satir if x.startswith("**Kampüs:** ")]
+    if len(baslik) != 1 or len(yol) != 1 or len(kampus) != 1:
+        raise SystemExit("ham künye beklenen biçimde değil: %s" % f)
+    alan_ad = kampus[0][len("**Kampüs:** "):].strip()
+    if alan_ad != ALAN[alan_dizin]:
+        raise SystemExit("ham künyede kampüs klasörle uyuşmuyor: %s %r ≠ %r" % (f, alan_ad, ALAN[alan_dizin]))
+    parca = [x.strip() for x in yol[0][len("**Yol:** `"):].rstrip("`").split("/")]
+    ad = ad_kur(kimlik, baslik[0][2:].strip(), [alan_ad] + parca, alan_ad)
+    print("ham künye  %-28s %s" % (kimlik, f))
+    return ad
 
 def main(ids):
     f = KUR/"kimlikler3.js"; t = f.read_text(encoding="utf-8")

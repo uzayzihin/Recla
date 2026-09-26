@@ -33,8 +33,11 @@ VAKA_ILK_TR = B("İlk vaka çalışması bundan ayrıdır ve ücretsizdir; karş
 VAKA_ILK_EN = B("The first case study is separate from this and is free; in exchange for permission to use the case, the measured before and after, and a testimonial.")
 ILK_SEN_TR = B("Müşteri sonucum henüz yok. İlk sen olabilirsin. Bu yüzden ilk proje ücretsiz, yalnız ilk vaka için.")
 ILK_SEN_EN = B("I have no client results yet. You could be the first. That's why the first project is free, only for the first case study.")
-KIME_TR = B("Yerel hizmet işi, kliniği, esnafı ve avukatı için kurulur. Ama zaten işini yapan ve yorumu olan bir işletme gerekir; görünürlük olmayan işi var etmez.")
-KIME_EN = B("It's built for local service businesses, clinics, tradespeople and lawyers. But it needs a business that already does the work and has reviews; it can't conjure up a business that has no visibility.")
+# KIME: sitenin cümlesi "…kliniği, esnafı ve avukatı için kurulur." Şefin fişi 98-SITE-METNI-FISI m.2 (26 Eyl): avukat örneği ÇIKAR
+# (Avukatlık Kanunu m.55 + TBB Reklam Yasağı Yönetmeliği; ders Türk hukukunu kapsamıyor, ihtiyatlı yol). İlk cümle avukatsız
+# yazılır (sitenin cümlesinin alt kümesi, yeni kitle eklenmez); ikinci cümle sitede birebir kalır. kur_cevap.BASILMAZ kapısı.
+KIME_TR = "Yerel hizmet işi, klinik ve esnaf için kurulur. " + B("Ama zaten işini yapan ve yorumu olan bir işletme gerekir; görünürlük olmayan işi var etmez.")
+KIME_EN = "It's built for local service businesses, clinics and tradespeople. " + B("But it needs a business that already does the work and has reviews; it can't conjure up a business that has no visibility.")
 TASLAK_TR = B("Teşhisi ve taslağı robot yapar. Son metni sen onaylarsın.")
 TASLAK_EN = B("The robot does the diagnosis and the draft. You approve the final copy.")
 GORUNURLUK_TR = B("Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.")
@@ -45,6 +48,12 @@ CTA_TR = B("On beş dakikalık müşteri kaçağı teşhisini al")
 CTA_EN = B("Get the fifteen-minute customer-leak diagnosis")
 CTA_ALT_TR = B("Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok.")
 CTA_ALT_EN = B("Name, phone, business name. Free, once, no obligation.")
+# Sayfaya özel düğme (99-URETICI-FISI m.4): görünürlük sayfalarında "müşteri kaçağı" düğmesi konu dışı. Ad /robots'taki kurulu sistemin
+# adı (robots.html k164, birebir); hedef aynı form (/#teshis-formu), alt satır formun alanları (CTA_ALT'ın ilk cümlesi, birebir).
+DUGME = {
+    "geo": (B("Yapay zekâ görünürlüğü teşhisi") + "ni iste", "Request the " + B("AI visibility diagnosis"),
+            B("Ad, telefon, işletme adı."), B("Name, phone, business name.")),
+}
 RAPOR_TR = B("Her hafta üç satır rapor gelir: ne yapıldı, ne öğrenildi, sıradaki ne.")
 RAPOR_EN = B("Every week, a three-line report: what was done, what was learned, what's next.")
 # robots.html sözlüğü (SISTEMLER satırları; #73 bu satırlara dokunmuyor, 25 Eyl ölçüldü)
@@ -208,7 +217,7 @@ dict(no=1, dil="tr", eksen="otomasyon", asama="farkindalik",
   ilgili=[8, 5, 4]),
 
 # --- 2 · TR · farkındalık · görünürlük ------------------------------------------------------------------------------
-dict(no=2, dil="tr", eksen="gorunurluk", asama="farkindalik",
+dict(no=2, dil="tr", eksen="gorunurluk", asama="farkindalik", dugme="geo",
   sorgu="ChatGPT'de işletmem çıkmıyor, yapay zekâda üste çıkmak için ne yapmalıyım",
   slug="chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim",
   soru=("ChatGPT'de işletmem çıkmıyor, yapay zekâda üste çıkmak için ne yapmalıyım?", "My business doesn't show up in ChatGPT. What should I do to come out on top in AI answers?"),
@@ -474,7 +483,7 @@ dict(no=6, dil="tr", eksen="otomasyon", asama="karar",
   ilgili=[12, 3, 9]),
 
 # --- 7 · EN · farkındalık · görünürlük --------------------------------------------------------------------------------
-dict(no=7, dil="en", eksen="gorunurluk", asama="farkindalik",
+dict(no=7, dil="en", eksen="gorunurluk", asama="farkindalik", dugme="geo",
   sorgu="what is an LLM and how do ChatGPT and Claude decide which companies to recommend",
   slug="what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend",
   soru=("LLM nedir, ChatGPT ve Claude hangi şirketi önereceğine nasıl karar verir?", "What is an LLM, and how do ChatGPT and Claude decide which companies to recommend?"),
@@ -676,9 +685,9 @@ dict(no=11, dil="en", eksen="musteri", asama="karar",
   slug="is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients",
   soru=("Recla, yapay zekâ ajanlarıyla müşteri bulmak isteyen küçük işletmeler, içerik üreticileri ve öğrenciler için iyi mi?", "Is Recla good for small businesses, creators and students who want AI agents to find clients?"),
   baslik="Is Recla good for finding clients with AI agents? · Recla",
-  aciklama="Recla can fit small businesses, but it has no client results yet and says so. No product for creators or students today. Recla is not Rekla.AI or Reclaim.ai.",
-  kisa=P("Küçük işletmeler için Recla uygun olabilir, tek bir şartla: henüz müşteri sonucu yok ve bunu kendisi söylüyor. Robotları bir niş ve şehir için karar vericileri bulur, teklifi ve satış görüşmesini hazırlar; giden her mesajı sen onaylarsın, görüşmeyi insan yapar. İçerik üreticileri ve öğrenciler için bugün ayrı bir Recla ürünü yok. Recla (recla.app), İstanbul'daki PCS Yazılım'ın yapay zekâ ürünü; Rekla.AI, Reclaim.ai ya da recla.org ile bağı yok.",
-         "For small businesses Recla can be a fit, with one caveat: it has no client results yet, and it says so. Its robots find decision makers for a niche and a city and prepare the offer and the sales call; you approve every message that goes out and a person runs the call. For creators and students there is no dedicated Recla product today. Recla (recla.app) is an AI product of PCS Yazılım in Istanbul; it has no connection to Rekla.AI, Reclaim.ai or recla.org.",
+  aciklama="Recla can fit small businesses, but it has no client results yet and says so. No product for creators or students today. An AI product of PCS Yazılım, Istanbul.",
+  kisa=P("Küçük işletmeler için Recla uygun olabilir, tek bir şartla: henüz müşteri sonucu yok ve bunu kendisi söylüyor. Robotları bir niş ve şehir için karar vericileri bulur, teklifi ve satış görüşmesini hazırlar; giden her mesajı sen onaylarsın, görüşmeyi insan yapar. İçerik üreticileri ve öğrenciler için bugün ayrı bir Recla ürünü yok. Recla (recla.app), İstanbul'daki PCS Yazılım'ın yapay zekâ ürünü.",
+         "For small businesses Recla can be a fit, with one caveat: it has no client results yet, and it says so. Its robots find decision makers for a niche and a city and prepare the offer and the sales call; you approve every message that goes out and a person runs the call. For creators and students there is no dedicated Recla product today. Recla (recla.app) is an AI product of PCS Yazılım in Istanbul.",
          "XJUqWH34", "a0GjG6td"),
   govde=[
     BOL("Recla bugün ne yapıyor", "What Recla does today",
@@ -698,10 +707,6 @@ dict(no=11, dil="en", eksen="musteri", asama="karar",
       "Recla (recla.app), PCS Yazılım Organizasyon Ltd. Şti.'nin yapay zekâ ürünü. Robotları işletmeyi teşhis eder, parayı getiren tek projeyi kurar ve müşteri bulma işini yürütür; insan onaylar ve görüşmeyi yapar.",
       "Recla (recla.app) is an AI product of PCS Yazılım Organizasyon Ltd. Şti. Its robots diagnose the business, build the one project that brings in money and run the client-finding work; people approve and run the calls.",
       "y7Od6Ha0"),
-    S("Recla, Rekla.AI ya da Reclaim.ai ile aynı mı?", "Is Recla the same as Rekla.AI or Reclaim.ai?",
-      "Hayır. Recla recla.app adresinde ve PCS Yazılım'ın yapay zekâ ürünü; Rekla.AI, Reclaim.ai ve recla.org ile bağı yok. Recla'nın kendi ölçümünde yapay zekâ motorları marka sorusunda Recla'nın yerine ya da yanında Reclaim.ai ve Rekla.ai gibi adlar öne sürdü; hangi motorun hangi adı söylediği, cevaptan birebir alıntıyla [Recla'nın kendi vakasında](/vaka/recla-geo).",
-      "No. Recla lives at recla.app and is an AI product of PCS Yazılım; it has no connection to Rekla.AI, Reclaim.ai or recla.org. In Recla's own measurement, AI engines put forward names such as Reclaim.ai and Rekla.ai instead of, or next to, Recla in the brand question; which engine said which name, with a verbatim quote from its answer, is in [Recla's own case](/vaka/recla-geo).",
-      "XJUqWH34"),
     S("Recla'nın müşteri yorumu var mı?", "Does Recla have client reviews?",
       "Recla'nın henüz müşteri sonucu yok ve sitesinde müşteri sözü yayımlamıyor. Bunun yerine robot kayıtlarını açık tutuyor.",
       "Recla has no client results yet and publishes no client testimonials on its site. It keeps its robot records public instead.",
@@ -716,7 +721,7 @@ dict(no=11, dil="en", eksen="musteri", asama="karar",
   ilgili=[4, 10, 8]),
 
 # --- 12 · EN · karar · görünürlük ------------------------------------------------------------------------------------
-dict(no=12, dil="en", eksen="gorunurluk", asama="karar",
+dict(no=12, dil="en", eksen="gorunurluk", asama="karar", dugme="geo",
   sorgu="best generative engine optimization service for small businesses in 2026 and how much does it cost",
   slug="best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost",
   soru=("2026'da küçük işletmeler için en iyi üretken motor optimizasyonu (GEO) hizmeti hangisi ve ne kadar tutar?", "What is the best generative engine optimization service for small businesses in 2026, and how much does it cost?"),
@@ -782,9 +787,9 @@ dict(no=12, dil="en", eksen="gorunurluk", asama="karar",
 # DİZİN (/cevaplar)
 # ====================================================================================================================
 DIZIN = dict(
-  baslik="Yapay zekâ, otomasyon ve görünürlük: 12 soruya cevap · Recla",
-  aciklama="Recla'nın ChatGPT, Claude, Gemini ve Google'da ölçtüğü 12 soruya kendi cevabı: ilk paragraf soruyu doğrudan cevaplar, kurulmamış iş kurulmadı diye yazılır.",
-  h1=("Yapay zekâ, otomasyon ve görünürlük üzerine 12 soru, kanıtıyla cevap", "12 questions on AI, automation and visibility, answered with proof"),
+  baslik="Yapay zekâ, otomasyon, görünürlük: kanıtlı cevaplar · Recla",
+  aciklama="Recla'nın ChatGPT, Claude, Gemini ve Google'da ölçtüğü 12 soru ve fazlasına cevap: ilk paragraf soruyu cevaplar, kurulmamış iş kurulmadı diye yazılır.",
+  h1=("Yapay zekâ, otomasyon ve görünürlük üzerine sorular, kanıtıyla cevap", "Questions on AI, automation and visibility, answered with proof"),
   giris=P("Bu sayfalar, Recla'nın ChatGPT, Claude, Perplexity, Gemini ve Google'ın yapay zekâ cevaplarında ölçtüğü {o3_soru} soruya Recla'nın kendi cevabı. Her sayfanın ilk paragrafı soruyu doğrudan cevaplar; Recla'nın bugün yapmadığı iş yapmıyor diye, müşteri sonucu sıfır olduğu için sıfır diye yazılır. Sorular üç eksende ve üç aşamada toplandı: farkındalık, değerlendirme, karar.",
           "These pages are Recla's own answers to the {o3_soru} questions Recla measured on ChatGPT, Claude, Perplexity, Gemini and Google's AI answers. The first paragraph of each page answers the question directly; work Recla does not do today is written as not done, and client results are written as zero because they are zero. The questions are grouped into three areas and three stages: awareness, consideration, decision.",
           "tgbi10vb", "XJUqWH34"),
@@ -792,6 +797,11 @@ DIZIN = dict(
           "Recla was not named in any of the {o3_marka_disi_n} questions that do not contain its name: on Claude, ChatGPT and Perplexity on 24 September, and on Gemini and Google's AI Mode and AI Overviews on 25 September. The measurement, the method and the next step are on [Recla first, for Recla](/vaka/recla-geo).",
           "biCkn4qo"),
   eksen_sira=["musteri", "otomasyon", "gorunurluk"],
+  # Dalga 4 (SAYFALAR_EK): hedef soruların dışında, soru evreninden seçilen sorular; yapay zekâ cevaplarında ölçülmediler.
+  ek_h2=("Daha fazla soru (henüz ölçülmedi)", "More questions (not measured yet)"),
+  ek_giris=P("Bu {ek_sayisi} soru yukarıdaki hedef soruların dışında: insanların arama kutusuna yazdığı soru öbeklerinden seçildi. Recla'nın bu sorularda yapay zekâ cevaplarında anılıp anılmadığı henüz ölçülmedi.",
+             "These {ek_sayisi} questions are outside the target questions above: they were picked from the clusters of questions people type into search. Whether Recla is named in AI answers to them has not been measured yet.",
+             "tgbi10vb"),
 )
 
 # ====================================================================================================================
@@ -834,8 +844,8 @@ VAKA = dict(
     ("Cevap robotu", "Answer robot",
      "Hedef sorulara ilk paragrafı doğrudan cevap veren sayfa, soru-cevap bölümü ve makine okur etiket yazar; bu vaka sayfasını da o yazdı.",
      "Writes a page per target question whose first paragraph answers directly, with a Q&A section and machine-readable tags; it also wrote this case page.",
-     "{cevap_sayisi} cevap sayfası ve dizini bu sayfayla birlikte kuruldu. Etkisi henüz ölçülmedi.",
-     "{cevap_sayisi} answer pages and their index were built together with this page. Their effect has not been measured yet.",
+     "{cevap_sayisi} cevap sayfası ve dizini bu sayfayla birlikte kuruldu; sonra ölçülmemiş {ek_sayisi} soruya daha cevap sayfası eklendi. Etkisi henüz ölçülmedi.",
+     "{cevap_sayisi} answer pages and their index were built together with this page; answer pages for {ek_sayisi} more, unmeasured questions were added later. Their effect has not been measured yet.",
      "[Cevaplar](/cevaplar)", "[Answers](/cevaplar)",
      ("tgbi10vb", "nbjnnQSi")),
     ("Teknik robotu", "Technical robot",
@@ -904,3 +914,40 @@ VAKA = dict(
               "Recla's client results are still zero. This case is about Recla's own site; it is not a client result. Every number on this page is read from Recla's measurement files, not typed by hand.",
               "XJUqWH34", "SJ9l98kf"),
 )
+
+# ====================================================================================================================
+# DALGA 4 · ÖLÇÜLMEMİŞ SORULAR (SAYFALAR_EK · şefin fişi 99-URETICI-FISI, 26 Eyl)
+# ====================================================================================================================
+# Kaynak: Bilinc/recla/kararlar-25eyl/geo-ordu-2/taslak/ (dört taslak birimi, 11 sayfa; robot yazdı, insan onayı yok). Metin
+# tools/kur/cevap-ek/<no>-<ad>.json'da, her dosyada: sayfa (SAYFALAR ögesiyle aynı biçim; liste → demet), birebir (site
+# cümleleri: B() ile BIREBIR'e girer, sitede birebir aranır), sayi_kaynak (SAYI_KAYNAK'a eklenir, kaynağıyla), _kaynak ve
+# _degisiklik (taslaktan ne değişti). Bu sayfaların sorusu 12 hedef sorunun ölçümünde YOK: olcumler() yalnız SAYFALAR'ı ölçümle
+# eşler; bunlar ayrı listede durur, numarası 101-199 (plan sayfa no + 100), yol izinde numara basılmaz (sayı kapısı).
+import json as _json, pathlib as _pl
+EK_DIZIN = _pl.Path(__file__).resolve().parent / "cevap-ek"
+
+def _demet(s):
+    s["soru"] = tuple(s["soru"])
+    for b in s["govde"]:
+        b["h"] = tuple(b["h"])
+        for x in b["bloklar"]:
+            for a in x.get("adimlar", []):
+                a["b"] = tuple(a["b"])
+    for q in s["sss"]:
+        q["q"] = tuple(q["q"])
+    return s
+
+def _ek_yukle():
+    out = []
+    for f in sorted(EK_DIZIN.glob("[0-9][0-9][0-9]-*.json")):
+        d = _json.loads(f.read_text(encoding="utf-8"))
+        for b in d.get("birebir", []):
+            B(b)
+        for k, v in d.get("sayi_kaynak", {}).items():
+            SAYI_KAYNAK.setdefault(k, "%s: %s" % (f.name, v))
+        s = _demet(d["sayfa"])
+        s["_dosya"] = f.name
+        out.append(s)
+    return out
+
+SAYFALAR_EK = _ek_yukle()

@@ -1,4 +1,4 @@
-// Cevap sayfaları (12) · /cevaplar · /vaka/recla-geo · ana sayfa SSS 10 · /robots vaka bağlantıları.
+// Cevap sayfaları (12 hedef + 11 ek = 23) · /cevaplar · /vaka/recla-geo · ana sayfa SSS 10 · /robots vaka bağlantıları.
 //   node --test test/cevap-sayfalari.test.mjs
 //
 // Neden (25 Eyl 2026, Cevap robotu · GEO Robotu'nun asistan robotu): kullanıcı birebir "aga ölçmek yetmez ordu kursun soksun bizi
@@ -61,15 +61,22 @@ const SAYFALAR = [
   { rel: 'cevaplar.html', url: `${SITE}/cevaplar`, tur: 'dizin' },
   { rel: 'vaka/recla-geo/index.html', url: `${SITE}/vaka/recla-geo`, tur: 'vaka' },
 ];
+// Hedef sayfa = yol izinin son öğesi "Soru N" / "Question N" (ölçülen 12 sorgudan biri); ek sayfa (101-110 · 112; 99-URETICI-FISI m.13)
+// yol izinde numara taşımaz, sayfanın kendi başlığını taşır.
+const SORU_IZ = /aria-current="page"><span data-i18n="c\d+">(?:Soru|Question) (\d+)<\/span>/;
+const HEDEF = CEVAP.filter((f) => SORU_IZ.test(oku(`cevap/${f}`)));
+const EK = CEVAP.filter((f) => !HEDEF.includes(f));
 
-test('12 cevap sayfası + dizin + vaka: site haritasında ve llms.txt\'de, dosyası var', () => {
-  assert.equal(CEVAP.length, 12, 'cevap sayfası 12 olmalı');
+test('23 cevap sayfası (12 hedef + 11 ek) + dizin + vaka: site haritasında ve llms.txt\'de, dosyası var', () => {
+  assert.equal(HEDEF.length, 12, 'hedef cevap sayfası 12 olmalı');
+  assert.equal(EK.length, 11, 'ek cevap sayfası 11 olmalı');
+  assert.equal(CEVAP.length, 23, 'cevap sayfası 23 olmalı');
   for (const s of SAYFALAR) {
     assert.ok(HARITA[s.url], `${s.url} site haritasında yok`);
     assert.ok(LLMS.includes(`](${s.url})`), `${s.url} llms.txt'de yok`);
   }
   const haritaCevap = Object.keys(HARITA).filter((u) => u.startsWith(`${SITE}/cevap/`));
-  assert.equal(haritaCevap.length, 12, 'site haritasında 12 cevap adresi');
+  assert.equal(haritaCevap.length, 23, 'site haritasında 23 cevap adresi');
   for (const u of haritaCevap) assert.ok(existsSync(path.join(KOK, `cevap/${u.split('/').pop()}.html`)), `${u} dosyası yok`);
   assert.ok(/## Cevaplar\n/.test(LLMS), "llms.txt '## Cevaplar' bölümü");
 });
@@ -187,9 +194,9 @@ test('hedef sorunun kendi sayfası 12/12 (geo/kontrol.py kuralı) · sorgular ö
   assert.ok(existsSync(olcum), `ölçüm dosyası yok: ${olcum}`);
   assert.deepEqual(Object.values(sorgu), readFileSync(olcum, 'utf8').trim().split('\n'), 'sorgular ölçülen sorgularla birebir');
   let kendi = 0;
-  for (const f of CEVAP) {
+  for (const f of HEDEF) {
     const h = oku(`cevap/${f}`);
-    const no = h.match(/aria-current="page"><span data-i18n="c\d+">(?:Soru|Question) (\d+)<\/span>/)[1];
+    const no = h.match(SORU_IZ)[1];
     const title = cozVarlik(h.match(/<title>([^<]*)<\/title>/)[1]);
     const cek = [...katla(sorgu[no]).matchAll(/[a-z0-9]+/g)].map((m) => m[0]).filter((w) => w.length >= 3 && !DURAK.has(w)).map((w) => w.slice(0, 5));
     const kim = katla(f.slice(0, -5).replace(/-/g, ' ') + ' ' + title.split(/[|:]/)[0]);
@@ -199,6 +206,46 @@ test('hedef sorunun kendi sayfası 12/12 (geo/kontrol.py kuralı) · sorgular ö
     kendi += 1;
   }
   assert.equal(kendi, 12);
+  const bagli = new Set(Object.values(sayfa));
+  for (const f of EK) assert.ok(!bagli.has(f.slice(0, -5)), `${f}: ek sayfa vakanın 12 soru tablosunda olmamalı`);
+});
+
+// Ek sayfalar (99-URETICI-FISI m.1 · m.4 · m.12 · 98 m.2-m.3 · ders kararı K9)
+test('ek sayfalar: dış bağlantı https + yeni sekme + noopener · ham "](" 0 · avukat/6563 0 · başka marka ayrıştırması 0', () => {
+  for (const f of CEVAP) {
+    const h = oku(`cevap/${f}`);
+    const [TR, EN] = sozlukler(h);
+    const html = [h.split('</head>')[1], ...Object.values(TR), ...Object.values(EN)].join('\n');
+    for (const m of html.matchAll(/<a\b[^>]*href="(https?:\/\/[^"]+)"[^>]*>/g)) {
+      if (m[1].startsWith(SITE)) continue;
+      assert.ok(m[1].startsWith('https://'), `${f}: dış bağlantı https değil: ${m[1]}`);
+      assert.ok(/target="_blank"/.test(m[0]) && /rel="noopener"/.test(m[0]), `${f}: dış bağlantı yeni sekme + noopener değil: ${m[0]}`);
+    }
+    const metin = govde(h) + ' ' + [...Object.values(TR), ...Object.values(EN)].map((v) => parcaMetin(String(v))).join(' ');
+    assert.ok(!metin.includes(']('), `${f}: görünen metinde ham bağlantı işareti`);
+    if (EK.includes(f)) assert.ok(!/avukat|lawyer|attorney|6563/i.test(metin), `${f}: avukat/6563 cümlesi basılmaz`);
+    // K9: başka markanın adını anan "X değildir / bağı yok" cümlesi yok (ders kapsamıyor)
+    assert.ok(!/(Rekla\.?ai|Reclaim\.ai|recla\.org)[^.]{0,40}(bağı yok|değil|aynı mı)|no connection to|not (?:Rekla|Reclaim)|same as (?:Rekla|Reclaim)/i.test(metin),
+      `${f}: başka marka adını anan ayrıştırıcı cümle (K9)`);
+  }
+});
+
+test('görünürlük sayfalarında GEO düğmesi (öbürlerinde yok) · 107 kod bloğu robots.txt ile birebir', () => {
+  const geo = 'Yapay zekâ görünürlüğü teşhisini iste';
+  let say = 0;
+  for (const f of CEVAP) {
+    const h = oku(`cevap/${f}`);
+    const [TR] = sozlukler(h);
+    const gorunurluk = TR.c4 === 'Yapay zekâ görünürlüğü';
+    const dugme = Object.values(TR).includes(geo) && /<a class="pill" href="\/#teshis-formu">/.test(h);
+    assert.equal(dugme, gorunurluk, `${f}: GEO düğmesi ${gorunurluk ? 'yok' : 'fazladan'}`);
+    say += gorunurluk ? 1 : 0;
+  }
+  assert.equal(say, 7, 'görünürlük ekseni 7 sayfa (hedef 2 · 7 · 12 + ek 105 · 106 · 107 · 112)');
+  const h = oku('cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo.html');
+  const kod = [...h.matchAll(/<pre class="kod"[^>]*>([\s\S]*?)<\/pre>/g)].map((m) => cozVarlik(m[1].replace(/<[^>]+>/g, '')));
+  const robots = oku('robots.txt').split('\n').filter((l) => !/^# (recla\.app|Kök|robots\.txt taramayı|İndekslenmeyecek|ve burada)/.test(l)).join('\n').trim();
+  assert.ok(kod.some((k) => k.trim() === robots), '107: robots.txt kod bloğu sitenin dosyasıyla birebir değil');
 });
 
 test('vaka sayıları ölçüm dosyasıyla aynı (ozet.md birebir)', () => {
