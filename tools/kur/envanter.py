@@ -1203,6 +1203,38 @@ _YOL = re.compile(r"^[~$.]*/|/[^/\s]*\.[A-Za-z0-9]{1,6}(?::\d+)?$|(?:^|/)(?:Bili
 _DOSYA_ADI = re.compile(r"[\w.-]+\.(?:md|py|js|mjs|cjs|sh|json|jsonl|txt|html|css|ts|sql|ya?ml|command|plist|csv|log|toml|vtt)(?![\w])", re.I)
 _SITE_YOLU = re.compile(r"^/[a-z0-9._-]+(?:/[a-z0-9._-]+)*/?$")
 _DESEN = {}
+# Uzantısız iç dosya adı (öz-denetim 12 2. koşu, Robotlar/site/kayit/20260926-183336 HATA 3: "12-MAGICIAN-STANDARDI §2 satır 12"
+# yayındaydı; _DOSYA_ADI uzantı ister). Gövde listesi diskten: Bilinc ve Robotlar altındaki dosyaların (kayıt klasörü hariç) tireli
+# ve büyük harf öbeği ya da numara öneki taşıyan adları. Adda sözcüğün tamamı ya da tire sınırında başı böyle bir ada denkse ████.
+# "ÖZ-DENETİM" görev türünün adıdır, aynı adlı dosya olsa da serbest.
+_IC_GOVDE_SERBEST = {"oz-denetim"}
+_IC_GOVDE = {}
+
+def ic_govdeler(kok=KOK):
+    """Katlanmış iç dosya gövdeleri (uzantısız ad). Yalnız tireli ve BÜYÜK harf öbeği (≥3) ya da "12-" gibi numara öneki taşıyanlar:
+    sıradan sözcük gövde sayılmaz."""
+    anahtar = str(kok)
+    if anahtar not in _IC_GOVDE:
+        g = set()
+        for alt in ("Bilinc", "Robotlar"):
+            for kokd, dizin, dosya in os.walk(kok/alt):
+                dizin[:] = [d for d in dizin if d not in ("kayit", ".git", "node_modules")]
+                for f in dosya:
+                    st = f.split(".")[0]
+                    if "-" in st and (re.search(r"[A-Z]{3}", st) or re.match(r"\d{2}-[A-Za-z]", st)):
+                        k = katla(st)
+                        if len(k) >= 6 and k not in _IC_GOVDE_SERBEST:
+                            g.add(k)
+        _IC_GOVDE[anahtar] = frozenset(g)
+    return _IC_GOVDE[anahtar]
+
+def _ic_govde_mi(parca, govde):
+    """parca (katlanmış, tireli) bir iç dosya adının tamamı ya da tire sınırında başı mı; "…" ile kesilmişse düz başı da yeter."""
+    kesik = parca.endswith("…")
+    p = parca.rstrip("…").strip("-")
+    if len(p) < 6 or "-" not in p or p in _IC_GOVDE_SERBEST:
+        return False
+    return any(x == p or x.startswith(p + "-") or (kesik and x.startswith(p)) for x in govde)
 
 def _kaynaktan_desen(dosya, ad):
     """`AD = re.compile(r"...")` tek satırlık desenini kaynağından okur (içe aktarma yok: kur_ortak/kur_insider kapı koşturur)."""
@@ -1239,20 +1271,20 @@ def musteri_adlari(kok=KOK):
                 ad |= set(re.findall(r'"([a-zçğıöşü]{4,})"', h[2]))
     return frozenset(k for k in (katla(x).split("'")[0] for x in ad) if len(k) >= 4 and k not in _AD_DIS)
 
-_TARIH_SHA_PR = re.compile(r"(?i)\(?\b(?:PR|değişiklik)\s*#?\d+\)?|#\d+\b|@?\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b"
-                           r"|\bhead\b|\b\d{4}-\d\d-\d\d(?:[T ]\d\d:\d\d(?::\d\d)?)?\b|\b\d{8}(?:-\d{4,6})?\b"
-                           r"|\b\d{1,2}\s+(?:Eyl|Eylül|Sep|Sept)\w*(?:\s+\d{4})?\b|\b\d\d:\d\d(?::\d\d)?\b")
-_TARIH_SOZCUK = re.compile(r"(?i)#\d|@?(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![0-9a-z])|\d{4}-\d\d-\d\d|\d{8}|(?<!\d)\d\d:\d\d")
+_TARIH_SOZCUK = re.compile(r"(?i)#\d|@?(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![0-9a-z])|\d{4}-\d\d-\d\d|\d{7}|(?<!\d)\d\d:\d\d")
 def kirp(ad):
     """robot.sh görev satırı: parantez içi ayrıntı, tarih, sha ve PR numarası düşer (aynı işin koşuları aynı ada iner). Öz-denetim 12
     (Robotlar/site/kayit/20260926-180828, C1): ilk sürüm yalnız eşleşen parçayı siliyordu; 66 adda kapanmayan parantez ve yalnız eki
-    kalmış sözcük ("#70'de" → "'de") kalıyordu. Şimdi parantez bütün olarak, tarih/sha/PR taşıyan sözcük ekiyle birlikte düşer."""
+    kalmış sözcük ("#70'de" → "'de") kalıyordu. Şimdi parantez bütün olarak, tarih/sha/PR taşıyan sözcük ekiyle birlikte düşer.
+    Öz-denetim 12 2. koşu (Robotlar/site/kayit/20260926-183336): salt rakamlı sha ("head 9025994") ve boşluksuz PR ("PR60-oz-denetim-4",
+    "pr59-…") kalıyordu; sha 7 rakamla, PR boşluksuz da düşer (kırmızı örnek --sina K20)."""
     s = ad or ""
     while re.search(r"\([^()]*\)", s):
         s = re.sub(r"\([^()]*\)", " ", s)
     s = s.split("(")[0].replace(")", " ")
     s = re.sub(r"(?i)\b\d{1,2}\s+(?:Eyl|Eylül|Sep|Sept)\w*(?:\s+\d{4})?", " ", s)
-    s = re.sub(r"(?i)\b(?:PR|değişiklik)\s+#?\d+\S*", " ", s)
+    s = re.sub(r"(?i)(?<!\w)(?:bu\s+)?koşu(?:nun)?\s+adı\s+(?=(?:PR|değişiklik)\s*#?\d)", " ", s)   # "koşunun adı PR60-…" bütün düşer
+    s = re.sub(r"(?i)\b(?:PR|değişiklik)\s*#?\d+\S*", " ", s)
     s = " ".join(w for w in s.split() if not _TARIH_SOZCUK.search(w) and w.lower() != "head")
     s = re.sub(r"\s+([,.;:!?])", r"\1", s)
     s = re.sub(r"([,;:])(?:\s*[,;:·])+", r"\1", s)
@@ -1260,11 +1292,23 @@ def kirp(ad):
     s = re.sub(r"(?:\s*·\s*)?[,;:]\s*·", " ·", s)
     return re.sub(r"\s+", " ", s).strip(" ·,;:-")
 
-def suz(ad, musteri=frozenset(), tanitici=False):
+def suz(ad, musteri=frozenset(), tanitici=False, govde=None):
     """Yayın adı süzgeci → (ad, gizlenen sözcük sayısı). Yasak aralığa değen her sözcük (boşlukla ayrılmış) GIZLI olur; "/" taşıyan
     sözcük yoldur (sitenin kendi yolu ve "TR/EN" gibi kısa çift hariç). tanitici: araç/dosya adında "session/token" sözcüğü serbest."""
     D = _desenler()
     s = re.sub(r"\s+", " ", str(ad or "")).strip()
+    n0 = 0
+    if not tanitici:                                   # uzantısız iç ad ("12-MAGICIAN-STANDARDI", "kur:ILK-MUSTERI"): parça bütün olarak ████
+        govde = ic_govdeler() if govde is None else govde
+        def _ic(m):                                    # uzantılı ad _DOSYA_ADI'nın; sondaki nokta cümlenin
+            nonlocal n0
+            w = m.group(0)
+            g = w.rstrip(".")
+            if not _DOSYA_ADI.fullmatch(g) and _ic_govde_mi(katla(g), govde):
+                n0 += 1
+                return GIZLI + w[len(g):]
+            return w
+        s = re.sub(r"[^\s:()\[\],;'’\"`]+", _ic, s)
     tam, ar = [], []                                   # tam: sözcüğün tamamı gizlenir (jeton · e-posta · adres · yol · sır sözcüğü)
     for m in D["hareket"].finditer(s):
         g = m.group(0).lower()
@@ -1282,7 +1326,7 @@ def suz(ad, musteri=frozenset(), tanitici=False):
         ar += [m.span() for m in YASAK_YENI.finditer(k)]
         for c in musteri:
             ar += [m.span() for m in re.finditer(r"(?<![a-z0-9])" + re.escape(c), k)]
-    cikti, n = [], 0
+    cikti, n = [], n0
     for m in re.finditer(r"\S+", s):
         a, b, w = m.start(), m.end(), m.group(0)
         ws = w.strip(".,;:()[]\"'’")
@@ -1378,6 +1422,14 @@ ORDU = [("geo", "GEO Robotu", "GEO Robot", r"^geo robotu", r"GEO Robotu"),
         ("teknik", "Teknik robotu", "Technical robot", r"^teknik robotu", r"Teknik robotu"),
         ("otorite", "Otorite robotu", "Authority robot", r"^otorite robotu", r"Otorite robotu")]
 
+def kes(ad, n):
+    """ad n harfe sığmıyorsa son tam sözcükte kesilir, sonuna "…" konur (kesildiği görünür; yarım sözcük kalmaz)."""
+    if len(ad) <= n:
+        return ad
+    a = ad[:n + 1]
+    a = a.rsplit(" ", 1)[0] if " " in a.strip() else a[:n]
+    return a.rstrip(" ,;:·-—→(") + "…"
+
 def _robot_adi_mi(ad):
     return bool(re.search(r"robot", katla(ad)))
 
@@ -1387,8 +1439,8 @@ def gorev_robotlari(kosular, musteri=frozenset(), kok=KOK):
     grup, ic, ordu_k, adsiz = collections.OrderedDict(), [], collections.defaultdict(list), 0
     for x in kosular:
         ad = re.sub(r"\s+", " ", x["ad"] or "").strip()
-        if len(ad) > 140:
-            ad = ad[:139].rstrip() + "…"
+        if len(ad) > 140:                              # sözcük sınırında kesilir: yarım sözcük ("SUNUM-yatirim…") süzgeçten kaçıyordu
+            ad = kes(ad, 139)
         if not ad:
             adsiz += 1
             continue
@@ -1603,6 +1655,7 @@ SISTEM_SINIF = [("n8n", "Otomasyon akışları (canlı liste)", "Automation flow
                 ("mcp", "Bağlı araç sunucuları", "Connected tool servers"),
                 ("dis_servis", "Dış servisler", "External services")]
 SISTEM_SINIF_METIN = {k: (tr, en) for k, tr, en in SISTEM_SINIF}
+N8N_AD_KESIM = 64                                       # Robotlar/motor/n8n_araci.py:122 liste satırındaki ad genişliği
 
 def sistem_tam(kok=KOK, liste=None, ev=None, mcp=(), musteri=frozenset(), arac_sahipleri=()):
     ev = pathlib.Path(ev or pathlib.Path.home())
@@ -1610,8 +1663,21 @@ def sistem_tam(kok=KOK, liste=None, ev=None, mcp=(), musteri=frozenset(), arac_s
     def ekle(k, ad, durum=None):
         y, g = suz(ad, musteri, tanitici=True)
         sinif[k].append({"ad": y, "durum": durum} if durum else {"ad": y})
+    # Canlı liste satırında ad N8N_AD_KESIM harfte kesili (Robotlar/motor/n8n_araci.py:122 `w['name'][:64]`); tam ad listede yok.
+    # Kesik ad sözcük sınırında "…" ile biter; aynı görünen satırlar "k/n" ile ayrılır (öz-denetim 12 2. koşu HATA 4: 93 satırın
+    # 60'ı birebir aynıydı). Satır sayısı değişmez: her satır canlı listede ayrı bir akış.
+    # "…" süzgeçten SONRA eklenir: kesik son sözcük gizlenirse işaret de ████'ın içinde kayboluyordu.
+    ns = []
     for n, acik in (liste or []):
-        ekle("n8n", n, "acik" if acik else "kapali")
+        c = kes(n, N8N_AD_KESIM - 1)[:-1] if len(n) >= N8N_AD_KESIM else n
+        ns.append((suz(c, musteri, tanitici=True)[0] + ("…" if c != n else ""), acik))
+    top, sira = collections.Counter(katla(n) for n, _ in ns), collections.Counter()
+    for n, acik in ns:
+        k = katla(n)
+        if top[k] > 1:
+            sira[k] += 1
+            n = "%s · %d/%d" % (n, sira[k], top[k])
+        sinif["n8n"].append({"ad": n, "durum": "acik" if acik else "kapali"})
     for f in sorted(KUR.glob("*.py")):
         ekle("uretici", f.name)
     for f in sorted((kok/"Robotlar/motor").glob("*")):
@@ -2171,6 +2237,33 @@ def sina():
         assert suz("tools/kur/gizli.py düzelt")[0] == "████ düzelt" and suz("Denememusteri portalı", frozenset({"denememusteri"}))[0] == "████ portalı"
         assert suz("çürüt:denememusteri-teklif", frozenset({"denememusteri"}))[0] == "çürüt:████-teklif" and suz("ghp_ABCDEF123456 kur")[0] == "████ kur"
         yesil += 1
+        # K20 · öz-denetim 12 2. koşu (Robotlar/site/kayit/20260926-183336): sayfa "sha ve PR numarası düşer, iç dosya adı ████" diyor;
+        # salt rakamlı sha, boşluksuz PR ve uzantısız iç dosya adı yayındaydı. Kırmızı: üçü de düşer; yeşil: görev türü ve tur no kalır.
+        for ham, yasak in (("ÖZ-DENETİM · head 9025994 · magician", "9025994"), ("origin/main 6346334 · a4a5090", "6346334"),
+                           ("ÖZ-DENETİM 4. TUR. Bu koşunun adı PR60-oz-denetim-4; tek koşu", "PR60"),
+                           ("koşu adı pr59-oz-denetim-5 · dal x", "pr59"), ("ÖZ-DENETİM · PR #36 · portal", "36")):
+            k = kirp(ham)
+            assert yasak not in k and "koşunun adı" not in k and "koşu adı" not in k, (ham, k)
+            kirmizi += 1
+        gv = frozenset({"12-magician-standardi", "ilk-musteri-yerlesim", "sunum-yatirimci-v2"})
+        for ham, bek in (("12-MAGICIAN-STANDARDI §2 satır 12.", "████ §2 satır 12."), ("kur:ILK-MUSTERI", "kur:████"),
+                         ("Dosyalar: SUNUM-yatirim…", "Dosyalar: ████")):
+            assert suz(ham, govde=gv)[0] == bek, (ham, suz(ham, govde=gv))
+            kirmizi += 1
+        assert suz("ÖZ-DENETİM 3. TUR · dal robots-canli", govde=gv | {"oz-denetim"})[0] == "ÖZ-DENETİM 3. TUR · dal robots-canli"
+        assert kirp("ÖZ-DENETİM 12. TUR · magician standardı 12. satır") == "ÖZ-DENETİM 12. TUR · magician standardı 12. satır"
+        assert suz("12-MAGICIAN-STANDARDI.md oku", govde=gv)[0].endswith(" oku") and "MAGICIAN" not in suz("12-MAGICIAN-STANDARDI.md oku", govde=gv)[0]
+        # yarım sözcük kalmaz: 140 kesmesi sözcük sınırında, "…" görünür
+        assert kes("aaa bbb ccc", 6) == "aaa…" and kes("kısa", 10) == "kısa"
+        yesil += 1
+        # K21 · n8n canlı listesi ad 64'te keser (Robotlar/motor/n8n_araci.py:122): kesik ad "…" ile, aynı görünenler "k/n" ile ayrılır
+        uzun = ("Recla - Deneme Akışı (recla.app/deneme → kayıt → bildirim → onay e-postası")[:N8N_AD_KESIM]
+        st = sistem_tam(kok=kok, liste=[(uzun, True), (uzun, False), ("Recla - Kısa", False)], ev=pathlib.Path(g)/"ev")
+        n8 = next(x["satir"] for x in st if x["sinif"] == "n8n")
+        adlar = [x["ad"] for x in n8]
+        assert len(adlar) == 3 and len(set(adlar)) == 3, adlar
+        assert adlar[0].endswith("… · 1/2") and adlar[1].endswith("… · 2/2") and adlar[2] == "Recla - Kısa", adlar
+        kirmizi += 1
         # K19 · BÜYÜK SÖZ: "empire" sayfaya düşerse DURUR (The Run Keyboard madde 5)
         try:
             kur_kadro.kadro_kapisi("<p>One Key Robot built an empire</p>", [], [])
