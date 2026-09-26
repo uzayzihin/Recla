@@ -672,6 +672,8 @@ CEVAP_CSS = VAKA_CSS + """
 .soru-liste a:hover,.soru-liste a:focus-visible{text-decoration:underline}
 .soru-liste small{display:block;margin-top:6px;font-size:13px;color:var(--soluk)}
 .kod{background:var(--kart);border-radius:14px;padding:12px 14px;margin:10px 0 14px;overflow-x:auto;font-size:13px;line-height:1.5;box-shadow:var(--golge);white-space:pre-wrap;overflow-wrap:anywhere}
+.uzun-tablo{margin-top:16px}
+.uzun-tablo summary{cursor:pointer;font-weight:600;padding:10px 0;line-height:24px}
 .imza a,.iz a{position:relative}
 .imza a::after,.iz a::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 """
@@ -993,9 +995,15 @@ def vaka_sayfasi(Y, M):
               esc(", ".join(r["firmalar"])) if r["firmalar"] else S.s("firma yok", "no companies")] for r in c["satirlar"]]
     tablo_c = _tablo(S, [("#", "#"), ("Soru", "Question"), ("Recla cevapta", "Recla in the answer"), ("recla.app kaynakta", "recla.app in sources"),
                          ("Cevapta sayılan firmalar", "Companies named in the answer")], sat_c, "claude-100", genis=True)
-    tablo_r = _tablo(S, [("#", "#"), ("Firma", "Company"), ("Yazımlar", "Spellings"), ("Cevap", "Answers")],
-                     [[str(x["sira"]), esc(x["firma"]), esc(" · ".join(x["yazimlar"])), str(x["cevap"])] for x in c["rakip"]], "claude-100-rakip")
-    bolum_c = ('<section class="bolum"><h2 id="claude-100">%s</h2><p>%s%s</p>%s<h3 id="claude-100-rakip">%s</h3><p>%s</p>%s</section>'
+    # Sayım numaralı liste (tablo 375 px'te satır başına kart olur): "Firma: N cevap", birden çok yazım varsa yazımlarıyla.
+    tablo_r = '<ol class="liste">%s</ol>' % "".join(
+        "<li>%s: %s%s</li>" % (esc(x["firma"]), S.s("%d cevap" % x["cevap"], "%d answers" % x["cevap"]),
+                              (" (" + S.s("yazımlar: ", "spellings: ") + esc(" · ".join(x["yazimlar"])) + ")") if len(x["yazimlar"]) > 1 else "")
+        for x in c["rakip"])
+    # 375 px'te tablo satır başına kart olur: 100 kart sayfayı boğar. Sayım (10 satır) açık, 100 soru varsayılan kapalı <details> içinde
+    # (HTML'de durur; tarayıcı ve yapay zekâ tarayıcısı okur).
+    bolum_c = ('<section class="bolum"><h2 id="claude-100">%s</h2><p>%s%s</p><h3 id="claude-100-rakip">%s</h3><p>%s</p>%s'
+               '<details class="uzun-tablo"><summary>%s</summary>%s</details></section>'
                % (S.s("Claude'a %d soru (%s)" % (c["soru"], ctr), "%d questions to Claude (%s)" % (c["soru"], cen)),
                   S.s("%s, %s ile %s arası Claude'a (model %s, web aramasıyla; konum ayarı ülke %s, saat dilimi %s) %d soru soruldu. %d soru Recla adını taşıyor; "
                       "Recla'nın adı yalnız bu %d sorunun cevabında geçti, marka adı geçmeyen %d soruda hiçbir cevapta geçmedi. recla.app hiçbir cevabın kaynakları arasında yok. "
@@ -1007,11 +1015,12 @@ def vaka_sayfasi(Y, M):
                       "The last column is the list of a second model that extracts the companies in the answer, as written. The raw answer text of each question stays in Recla's measurement record; "
                       "it is not published on this page because it carries quotes from other companies' sites and has not been read by a person."
                       % (cen, c["bas"][11:], c["son"][11:], c["model"], c["ulke"], c["sd"], c["soru"], c["marka_n"], c["marka_n"], c["soru"] - c["marka_n"])),
-                  S.iz(["XJUqWH34"]), tablo_c,
+                  S.iz(["XJUqWH34"]),
                   S.s("En sık anılan %d firma" % len(c["rakip"]), "The %d most often named companies" % len(c["rakip"])),
                   S.s("Ölçüm robotunun kendi sayımı: aynı firmanın farklı yazımları birleştirildi, bir cevap bir kez sayıldı. Recla bu sayımın dışında.",
                       "The measurement robot's own count: different spellings of the same company were merged, and each answer counts once. Recla is left out of this count."),
-                  tablo_r))
+                  tablo_r,
+                  S.s("%d sorunun tamamı ve her birinin sonucu" % c["soru"], "All %d questions and the result of each" % c["soru"]), tablo_c))
     bas3 = [("Robot", "Robot"), ("Görevi", "Job"), ("Bugünkü durum", "Status today"), ("Kanıt", "Evidence")]
     sat3 = []
     for r in V["ordu"]:
