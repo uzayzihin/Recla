@@ -21,6 +21,9 @@ const BANT = 'PROTOTİP · pilot başlasaydı üretilecekler · canlı sitenizde
 const OLCUM_KOK = process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents', '$');
 const GIRDI_VAR = existsSync(path.join(OLCUM_KOK, 'Robotlar', 'kurulum', 'kayit', '20260922-2206-geo-supervise', 'olcum.md'))
   && existsSync(path.join(OLCUM_KOK, 'Bilinc', 'recla', 'musteriler', 'supervise.md'));
+// Supervise deposunun salt okunmuş klonu (git clone --depth 1; depo dışı). Varsa sayfadaki her Supervise cümlesi ve depo
+// ölçümü (sürüm, tarih, llms.txt, JSON-LD, metasız sayfa, dil, robots) klonda yeniden ölçülür (öz-denetim 27 Eyl K2/K3).
+const KLON = process.env.SUPERVISE_KLON || '/private/tmp/claude-502/supervise-okuma/supervise';
 const oku = (s) => readFileSync(path.join(DIZIN, s + '.html'), 'utf8');
 const gorunen = (s) => s.replace(/<script[\s>][\s\S]*?<\/script>/g, ' ').replace(/<style[\s>][\s\S]*?<\/style>/g, ' ')
   .replace(/<code class="k">[\s\S]*?<\/code>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&#x27;|&#39;/g, "'").replace(/\s+/g, ' ');
@@ -66,5 +69,14 @@ test('basılı sayfalar taze basıma bayt eşit', { skip: !GIRDI_VAR && 'ölçü
     for (const s of SAYFA) {
       assert.equal(readFileSync(path.join(t, 'supervise', 'pilot', 'prototip', s + '.html'), 'utf8'), oku(s), `${s} taze basımla farklı`);
     }
+  } finally { rmSync(t, { recursive: true, force: true }); }
+});
+
+test('Supervise cümleleri ve depo ölçümü klonda birebir', { skip: !(GIRDI_VAR && existsSync(path.join(KLON, 'data', 'libraryData.js'))) && 'klon yok' }, () => {
+  const t = mkdtempSync(path.join(os.tmpdir(), 'prototip-k-'));
+  try {
+    const r = spawnSync('python3', [path.join(KOK, 'tools', 'kur', 'kur_prototip.py'), '--kaynak', KLON], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /\d+ Supervise cümlesi klonda birebir; depo ölçümü aynı/);
   } finally { rmSync(t, { recursive: true, force: true }); }
 });

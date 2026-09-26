@@ -81,7 +81,7 @@ SV = {
     "kosgeb_c3": (SAN, "En temel şart, KOBİ tanımına uymanızdır (Yıllık net satış hasılatı veya mali bilançosu 500 Milyon TL'yi aşmayan ve 250 kişiden az çalışanı olan işletmeler). Ayrıca, KOSGEB Veri Tabanı'na kayıtlı ve KOBİ Beyannamenizin güncel olması gerekir."),
     "hata_s": (SAN, "Destek süreçlerinde en sık yapılan hata nedir?"),
     "hata_c": (SAN, "En sık yapılan hata, 'Nasılsa bir şekilde alırız' düşüncesiyle sürece profesyonel bir hazırlık yapmadan başlamaktır."),
-    "agm_tanim": (VER, "Kendi bünyesinde sürekli olarak Ar-Ge veya tasarım faaliyeti yürüten işletmeler için tasarlanmış en güçlü teşvik mekanizmalarından biridir."),
+    "agm_kim_s": (VER, "Kimler Faydalanabilir?"),
     "agm_kim": (VER, "En az 15 tam zamanlı Ar-Ge personeli (Tasarım Merkezleri için 10) istihdam eden ve Ar-Ge/Tasarım faaliyetleri için ayrı bir fiziksel alan ayıran tüm sermaye şirketleri."),
     "agm_sv1": (SV_AG, "Supervise, başvuru sürecini firmanın üzerinde minimum iş yükü bırakacak şekilde uçtan uca yönetir."),
     "agm_sv2": (SV_AG, "İlk aşamada firma ile bir ön görüşme yapılır ve mevcut personel sayısı, yürütülen projeler, teknik altyapı ve büyüme planları analiz edilir."),
@@ -92,22 +92,21 @@ SV = {
     "agm_tp_c": (VER, "Bu, faaliyetinizin niteliğine bağlıdır. Eğer ana işiniz yazılım geliştirmek ve satmak ise Teknopark'ın KDV ve Kurumlar Vergisi istisnaları genellikle daha caziptir. Eğer bir üretim firmasıysanız ve kendi bünyenizde sürekli ürün geliştirme yapıyorsanız, Ar-Ge Merkezi'nin tüm şirket harcamalarınıza entegre olabilen yapısı daha avantajlı olabilir."),
     "buyuk_s": (VER, "Vergi teşvikleri sadece büyük firmalar için midir?"),
     "buyuk_c": (VER, "Kesinlikle hayır. KOSGEB aracılığıyla sunulan teknoloji odaklı destekler, 15 kişilik Ar-Ge Merkezi veya 10 kişilik Tasarım Merkezi şartı ve özellikle KOBİ'lere yönelik Yatırım Teşvik Belgesi uygulamaları, küçük ve orta ölçekli işletmelerin de bu avantajlardan sonuna kadar faydalanmasını sağlar."),
-    "tm_yapi": (AR, "Yapı: Kendi bünyesinde en az 15 tam zamanlı Ar-Ge personeli (Tasarım Merkezi için 10) çalıştıran firmalar, Bakanlık onayıyla 'Ar-Ge/Tasarım Merkezi' statüsü kazanır."),
+    "tm_yapi": (AR, "Kendi bünyesinde en az 15 tam zamanlı Ar-Ge personeli (Tasarım Merkezi için 10) çalıştıran firmalar, Bakanlık onayıyla 'Ar-Ge/Tasarım Merkezi' statüsü kazanır."),
     "tm_ind": (AR, "%100 Ar-Ge/Tasarım İndirimi: Yaptıkları tüm harcamaları Kurumlar Vergisi matrahından düşerler."),
     "tm_sgk": (AR, "SGK İşveren Primi Desteği: Personelin SGK işveren priminin %50'si devlet tarafından karşılanır."),
-    "tm_mek": (AR, "Bu mekanizma, proje bazlı bir nakit hibe değil, sürekli Ar-Ge ve tasarım yapan firmalar için tasarlanmış, çok güçlü bir vergi teşviki sistemidir."),
     "tp_sv1": (SV_AG, "Teknopark başvurularında ise Supervise, öncelikle firmanın sunacağı projenin teknolojik yenilikçilik ve ticarileşebilirlik kriterlerini sağlayıp sağlamadığını değerlendirir."),
     "tp_sv2": (SV_AG, "Proje içeriği firmanın hedef pazarı ve rekabet avantajlarıyla birlikte yeniden kurgulanır; iş planı, proje çıktıları ve ekip yetkinlikleri vurgulu hale getirilir."),
     "tp_sv3": (SV_AG, "Başvuru dosyası Teknopark yönetimine sunulduktan sonra Supervise, akademik kurul veya yönetim görüşmelerinde firmaya sunum ve mülakat desteği verir."),
     "tp_sv4": (SV_AG, "Bu noktada Supervise, hem proje raporlarının hazırlanmasında hem de Teknopark yönetimiyle iletişimde aracılık yaparak şirketin operasyonel yükünü minimize eder."),
-    "tp_vergi": (SAN, "Teknopark'ta yer alarak doğrudan nakit hibe almazsınız, ancak çok önemli vergi muafiyetleri elde edersiniz:"),
+    "tp_kabul": (SV_AG, "Kabul sonrası, Teknopark’a giriş yapan firmaların raporlama ve proje ilerleme yükümlülükleri bulunur."),
     # Kök düzey tanım (sitenin app/layout.js meta açıklaması; llms.txt ve Organization önizlemesinde)
     "tanim": ("", "Supervise olarak R&D ve inovasyon şirketlerinin kurumsal gelişimini destekliyoruz. Hibe yönetimi, teşvik danışmanlığı, AB projeleri ve uluslararası iş geliştirme hizmetleri."),
 }
 SV_DOSYA = {"": "app/layout.js"}          # boş adres parçası = kök düzey meta; diğerleri data/libraryData.js
 
 # Depo ölçümü (Supervise deposu, 22 Eyl 2026 tarihli son sürüm; salt okundu 27 Eyl 2026). --kaynak ile yeniden ölçülür.
-DEPO_OLCUM = {"llms_txt": False, "jsonld_dosya": 0, "metasiz_sayfa": 12, "html_lang": "en", "robots_sitemap": "/sitemap.xml"}
+DEPO_OLCUM = {"surum": "f102cf59b184f3528635ced59d7d70e55060063c", "surum_tarihi": "2026-09-22", "llms_txt": False, "jsonld_dosya": 0, "metasiz_sayfa": 12, "html_lang": "en", "robots_sitemap": "/sitemap.xml"}
 
 
 def depo_olc(klon):
@@ -116,7 +115,9 @@ def depo_olc(klon):
     sayfa = sorted((klon / "app").glob("*/page.js"))
     lang = re.search(r'<html lang="([^"]+)"', (klon / "app" / "layout.js").read_text(encoding="utf-8"))
     sm = re.search(r"^Sitemap:\s*(\S+)", (klon / "public" / "robots.txt").read_text(encoding="utf-8"), re.M)
-    return {"llms_txt": (klon / "public" / "llms.txt").exists(),
+    git = lambda *a: subprocess.run(["git", "-C", str(klon)] + list(a), capture_output=True, text=True).stdout.strip()
+    return {"surum": git("rev-parse", "HEAD"), "surum_tarihi": git("log", "-1", "--format=%cs"),
+            "llms_txt": (klon / "public" / "llms.txt").exists(),
             "jsonld_dosya": sum(1 for p in kodlar if re.search(r"ld\+json|schema\.org", p.read_text(encoding="utf-8", errors="replace"))),
             "metasiz_sayfa": sum(1 for p in sayfa if not re.search(r"export const metadata|generateMetadata", p.read_text(encoding="utf-8"))),
             "html_lang": lang.group(1) if lang else None, "robots_sitemap": sm.group(1) if sm else None}
@@ -156,11 +157,12 @@ def olcumler(kayit=KAYIT):
     kz = re.search(r"kontrol\.py · ölçüm (\d{4}-\d\d-\d\d)T(\d\d:\d\d)", km)
     S = _satirlar(om)
     sorgular = [r[1] for r in S if re.fullmatch(r"\d", r[0]) and len(r) == 5 and "cevapta" in r[2]]
-    motor = {}
+    motor, havuz = {}, {}
     for r in S:
         for ad, gorunen in (("claude", "Claude"), ("chatgpt", "ChatGPT"), ("perplexity", "Perplexity")):
             if r and r[0].startswith(ad + " ·") and re.fullmatch(r"\d+/\d+", r[1]):
                 motor[gorunen] = r[1]
+                havuz[gorunen] = r[3]
     kont = {r[0]: r[1] for r in _satirlar(km) if len(r) >= 5}
     kendi = {r[0]: r[1] for r in _satirlar(km) if len(r) == 3 and r[0] != "Hedef sorgu"}
     gerek = ["JSON-LD şemaları", "FAQ bloğu (FAQPage)", "<title> uzunluğu", "meta description", "canonical", "robots.txt",
@@ -169,7 +171,7 @@ def olcumler(kayit=KAYIT):
     if not zaman or not kz or len(sorgular) != 6 or len(motor) != 3 or eksik or len(kendi) != 6:
         dur("ölçüm dosyası beklenen biçimde değil (sorgu %d · motor %d · eksik %s · kendi %d)" % (len(sorgular), len(motor), eksik, len(kendi)))
     return {"tarih": zaman.group(1), "saat": zaman.group(2), "ktarih": kz.group(1), "sorgular": sorgular, "motor": motor,
-            "kontrol": kont, "kendi": kendi}
+            "kontrol": kont, "kendi": kendi, "havuz": havuz}
 
 
 def gun(tarih):
@@ -180,35 +182,31 @@ def gun(tarih):
 # ——— Cevap sayfaları ————————————————————————————————————————————————————————————————————————————————————
 # Her sayfa bir hedef sorguya (olcum.md'deki birebir metin) karşılık gelir. "bos" = sitede karşılığı yok → ████.
 CEVAPLAR = [
-    {"slug": "kosgeb-danismanligi", "konu": "KOSGEB danışmanlığı", "sorgu": "KOSGEB danışmanlığı hizmeti",
-     "soru": "KOSGEB danışmanlığı: kimler başvurabilir, destek neye odaklanır?",
+    {"slug": "kosgeb-danismanligi", "desc": "KOSGEB desteği neye odaklanır, kimler başvurabilir? Supervise pilotu başlasaydı bu soruya verilecek cevabın prototipi; metin Supervise yazılarından birebir.", "konu": "KOSGEB danışmanlığı", "sorgu": "KOSGEB danışmanlığı hizmeti",
+     "soru": "KOSGEB danışmanlığı: destek neye odaklanır, kimler başvurabilir?",
      "title": "Prototip · KOSGEB danışmanlığı cevap sayfası · Supervise",
-     "kisa": ["kosgeb_c3"], "bolum": [("KOSGEB desteği neye odaklanır?", ["kosgeb_odak", "kosgeb_hibe"])],
+     "kisa": ["kosgeb_odak", "kosgeb_hibe"], "bolum": [],
      "bos": "Supervise'ın KOSGEB başvurusunda üstlendiği işi anlatan kendi cümleniz sitede yok; pilotta sizden iki üç cümle istenir.",
      "sss": [("kosgeb_s1", "kosgeb_c1"), ("kosgeb_s3", "kosgeb_c3"), ("hata_s", "hata_c")]},
-    {"slug": "ar-ge-merkezi-danismanligi", "konu": "Ar-Ge merkezi danışmanlığı", "sorgu": "Ar-Ge merkezi danışmanlığı",
+    {"slug": "ar-ge-merkezi-danismanligi", "desc": "Ar-Ge merkezi statüsü, kimlerin yararlanacağı ve Supervise başvuruyu nasıl yürütür: pilot başlasaydı üretilecek cevap sayfasının prototipi, canlı sitede değil.", "konu": "Ar-Ge merkezi danışmanlığı", "sorgu": "Ar-Ge merkezi danışmanlığı",
      "soru": "Ar-Ge merkezi danışmanlığı: kimler yararlanır, Supervise süreci nasıl yürütür?",
      "title": "Prototip · Ar-Ge merkezi danışmanlığı cevabı · Supervise",
-     "kisa": ["agm_tanim", "agm_kim"],
-     "bolum": [("Supervise süreci nasıl yürütür?", ["agm_sv1", "agm_sv2", "agm_sv3", "agm_sv4", "agm_sv5"])],
+     "kisa": ["tm_yapi"],
+     "bolum": [(SV["agm_kim_s"][1], ["agm_kim"]), ("Supervise süreci nasıl yürütür?", ["agm_sv1", "agm_sv2", "agm_sv3", "agm_sv4", "agm_sv5"])],
      "bos": None, "sss": [("agm_tp_s", "agm_tp_c"), ("buyuk_s", "buyuk_c")]},
-    {"slug": "tasarim-merkezi-danismanligi", "konu": "tasarım merkezi danışmanlığı", "sorgu": "tasarım merkezi danışmanlığı",
+    {"slug": "tasarim-merkezi-danismanligi", "desc": "Tasarım merkezi statüsü nasıl kazanılır, vergi avantajları neler? Supervise pilotu başlasaydı üretilecek cevap sayfasının prototipi; canlı sitede değil.", "konu": "tasarım merkezi danışmanlığı", "sorgu": "tasarım merkezi danışmanlığı",
      "soru": "Tasarım merkezi danışmanlığı: statü nasıl kazanılır, avantajları neler?",
      "title": "Prototip · Tasarım merkezi danışmanlığı cevabı · Supervise",
-     "kisa": ["tm_yapi"], "bolum": [("Statünün avantajları", ["tm_mek", "tm_ind", "tm_sgk"])],
+     "kisa": ["tm_yapi"], "bolum": [("Statünün avantajları", ["tm_ind", "tm_sgk"])], "liste": True,
      "bos": "Tasarım merkezi başvurusunda Supervise'ın rolü sitede ayrıca anlatılmıyor; Ar-Ge merkezi süreciyle aynıysa pilotta onayınızla oradan alınır.",
      "sss": [("buyuk_s", "buyuk_c")]},
-    {"slug": "teknopark-danismanligi", "konu": "teknopark danışmanlığı", "sorgu": "teknopark danışmanlık hizmeti veren şirketler",
+    {"slug": "teknopark-danismanligi", "desc": "Teknopark başvurusu nasıl hazırlanır, kabulden sonra ne olur? Supervise pilotu başlasaydı üretilecek cevap sayfasının prototipi; henüz canlı sitede değil.", "konu": "teknopark danışmanlığı", "sorgu": "teknopark danışmanlık hizmeti veren şirketler",
      "soru": "Teknopark danışmanlığı: başvuru nasıl hazırlanır, kabulden sonra ne olur?",
      "title": "Prototip · Teknopark danışmanlığı cevap sayfası · Supervise",
-     "kisa": ["tp_vergi"], "bolum": [("Supervise başvuruyu nasıl hazırlar?", ["tp_sv1", "tp_sv2", "tp_sv3", "tp_sv4"])],
+     "kisa": ["tp_sv1"], "bolum": [("Başvuru dosyası nasıl hazırlanır?", ["tp_sv2", "tp_sv3"]),
+                                    ("Kabulden sonra ne olur?", ["tp_kabul", "tp_sv4"])],
      "bos": None, "sss": [("agm_tp_s", "agm_tp_c")]},
 ]
-ACIKLAMA = ("Prototip: Supervise pilotu başlasaydı %s sorusuna verilecek cevap sayfası. Metin yalnız Supervise'ın "
-            "yazılarından; canlı sitede değil.")
-ACIKLAMA_KISA = "Prototip: Supervise pilotu başlasaydı %s sorusuna verilecek cevap sayfası. Metin Supervise'ın yazılarından; canlı sitede değil."
-
-
 def sv(ad):
     parca, cumle = SV[ad]
     return cumle, (SITE + "/icerik-merkezi/" + parca) if parca else SITE
@@ -250,6 +248,8 @@ def bant():
 
 
 BAS_EK = ('<meta property="og:type" content="website"><meta property="og:site_name" content="Recla">'
+          '<meta property="og:image" content="%s"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+          % O.KURUM["gorsel"] +
           '<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">'
           '<meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">'
           '<link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">')
@@ -313,7 +313,10 @@ def cevap_sayfasi(c, M):
     parca = ['<h2>%s</h2>' % esc(c["soru"]), '<p>%s</p>' % kisa]
     kullanilan = list(c["kisa"])
     for bas, adlar in c["bolum"]:
-        parca.append('<h3>%s</h3><p>%s</p>' % (esc(bas), " ".join(alinti(a)[0] for a in adlar)))
+        if c.get("liste"):
+            parca.append('<h3>%s</h3><ul class="pp-liste">%s</ul>' % (esc(bas), "".join("<li>%s</li>" % alinti(a)[0] for a in adlar)))
+        else:
+            parca.append('<h3>%s</h3><p>%s</p>' % (esc(bas), " ".join(alinti(a)[0] for a in adlar)))
         kullanilan += adlar
     if c["bos"]:
         parca.append('<p class="pp-bos">████ %s</p>' % esc(c["bos"]))
@@ -322,9 +325,7 @@ def cevap_sayfasi(c, M):
         parca.append('<p><b>%s</b></p><p>%s</p>' % (alinti(s)[0], alinti(a)[0]))
         kullanilan += [s, a]
     parca.append(kaynak_notu(kullanilan))
-    desc = ACIKLAMA % c["konu"]
-    if len(desc) > 160:
-        desc = ACIKLAMA_KISA % c["konu"]
+    desc = c["desc"]
     govde = (bant()
              + '<h1>%s</h1>' % esc("Cevap sayfası örneği: " + c["sorgu"])
              + '<p class="pp-alt">Yapay zekâ asistanına sorulan soru birebir: <q>%s</q>. %s tarihli ölçümde bu soruya %s '
@@ -385,6 +386,10 @@ def ozet_sayfasi(M):
         ("Yapay zekâ cevabında Supervise (6 soru)",
          "Claude %s · ChatGPT %s · Perplexity %s (%s)" % (mt["Claude"], mt["ChatGPT"], mt["Perplexity"], gun(M["tarih"])),
          "Aynı 6 soru aynı motorlarda yeniden ölçülür; sonuç ve tarih sözü verilmez.", ("biCkn4qo",)),
+        ("Yapay zekânın okuduğu kaynaklarda Supervise (arama havuzu)",
+         " · ".join("%s %s" % (a, M["havuz"][a]) for a in ("ChatGPT", "Claude") if re.fullmatch(r"\d+/\d+", M["havuz"][a]))
+         + ": asistan sitenizi bulabiliyor, cevaba almıyor." * any(M["havuz"][a] not in ("0/6", "—") for a in M["havuz"]),
+         "Bulunan sayfanın cevaba girecek biçimde yazılması pilotun işi.", ("biCkn4qo",)),
         ("Hedef sorunun kendi sayfası", "%d sorudan yalnız %d soru için kendi sayfası var." % (ks[1], ks[0]),
          "%d cevap sayfası eklenir (aşağıda örnekleri); %s sorusunun sayfası zaten var." % (len(CEVAPLAR), " · ".join(
              "«%s»" % s for s in M["sorgular"] if M["kendi"][s] != "**yok**")), ("biCkn4qo", "tgbi10vb")),
@@ -392,7 +397,7 @@ def ozet_sayfasi(M):
          "Her sayfada kurum bloğu (Organization); soru-cevaplı sayfalarda FAQPage.", ("nbjnnQSi",)),
         ("Sık sorulan sorular bloğu", "FAQPage işareti hiçbir sayfada yok; %s sayfada soru biçimli başlık var." % fq.group(1),
          "Sitenizde zaten yazılı olan soru-cevaplar FAQPage olarak işaretlenir.", ("nbjnnQSi",)),
-        ("Sayfa başlığı ve açıklaması", "Başlık ölçüde (50-60): %d sayfadan %d. Açıklama ölçüde (150-160): %d sayfadan %d." % (tt[1], tt[0], dd[1], dd[0]),
+        ("Sayfa başlığı ve açıklaması", "Ölçüye uyan başlık (50-60 karakter): %d sayfadan %d. Ölçüye uyan açıklama (150-160): %d sayfadan %d." % (tt[1], tt[0], dd[1], dd[0]),
          "Her sayfaya kendi başlığı (50-60 karakter) ve açıklaması (150-160).", ("TBhS34km",)),
         ("Paylaşım görseli", kac(*oran("og:image")), "1200×630 görsel.", ("TBhS34km",)),
         ("llms.txt (yapay zekâya site özeti)", "Deponuzda yok.", "Önerilen dosya aşağıda; yalnız sitenizin kendi cümleleri.", ("tgbi10vb",)),
@@ -403,7 +408,7 @@ def ozet_sayfasi(M):
          "Sitemap: %s/sitemap.xml" % SITE),
         ("Sayfa dili", "Kod dili <html lang=\"%s\">; içerik Türkçe." % DEPO_OLCUM["html_lang"], "<html lang=\"tr\">"),
         ("Kanonik adres", kac(*oran("canonical")), "Her sayfada tek tercih edilen adres."),
-        ("Sayfa başına başlık", "%d sayfa dosyası kök başlığı paylaşıyor." % DEPO_OLCUM["metasiz_sayfa"],
+        ("Sayfa başına başlık", "%d sayfa dosyasının kendi başlığı yok; hepsi kök başlığı kullanıyor." % DEPO_OLCUM["metasiz_sayfa"],
          "Her sayfa dosyasına kendi başlık ve açıklaması."),
     ]
     gm = "".join('<tr><td>%s</td><td>%s</td><td><code>%s</code></td></tr>' % (esc(a), esc(o), esc(s)) for a, o, s in gorunmez)
@@ -415,7 +420,7 @@ def ozet_sayfasi(M):
     sira = [
         ("Ölçüm (yapıldı)", "%s: %d soru üç motorda soruldu, sitenizin %d sayfası tarandı." % (gun(M["tarih"]), len(M["sorgular"]), n_sayfa), ("biCkn4qo",)),
         ("Pilot (bu prototip)", "Onayınızla bu sayfalar deponuza ayrı bir öneri (pull request) olarak açılır; "
-                                "Merge'e yalnız siz basarsınız.", ("UXM1QkBn",)),
+                                "birleştirme (Merge) düğmesine yalnız siz basarsınız.", ("UXM1QkBn",)),
         ("Yeniden ölçüm", "Aynı 6 soru, aynı motorlar; önce ve sonra yan yana.", ("biCkn4qo",)),
         ("Yaygınlaştırma", "Yalnız pilotun sonucu görüldükten sonra konuşulur.", ("UXM1QkBn",)),
     ]
@@ -428,10 +433,10 @@ def ozet_sayfasi(M):
              + '<p class="pp-alt">%s ölçümünde hizmetlerinizi soran 6 sorunun hiçbirinde yapay zekâ cevabı Supervise\'ı '
                'anmadı. Pilotun ilk teslimi bu soruları sitenizin kendi cümleleriyle cevaplayan sayfalar ve arka plandaki '
                'düzeltmelerdir. Aşağıdakiler sizin için kuracağımız şeyin prototipi; kurulmuş değil.%s</p>' % (gun(M["tarih"]), k("biCkn4qo", "XJUqWH34"))
-             + '<section class="bolum"><h2>Önce (bugün) ve sonra (pilot)</h2><p class="pp-alt">Aynı ölçütler, iki sütun: bugün ölçülen ve pilotun değiştireceği.%s</p><div class="tablo-kutu">' % k("fibPdlDw") + '<table class="pp-tablo">'
+             + '<section class="bolum"><h2>Önce (bugün) ve sonra (pilot)</h2><p class="pp-alt">Aynı ölçütler yan yana: bugün ölçülen ve pilotun değiştireceği.%s</p><div class="tablo-kutu">' % k("fibPdlDw") + '<table class="pp-tablo">'
                '<thead><tr><th>Ne</th><th>Bugün (ölçüm)</th><th>Pilotta</th></tr></thead><tbody>' + tablo + '</tbody></table></div>'
              + '<p class="pp-alt">Bugün sütunu %s tarihli canlı site taramasından ve kod deponuzun %s tarihli son sürümünden.</p></section>'
-               % (gun(M["ktarih"]), "22 Eylül 2026")
+               % (gun(M["ktarih"]), gun(DEPO_OLCUM["surum_tarihi"]))
              + '<section class="bolum"><h2>Cevap sayfası örnekleri</h2><p class="pp-alt">Her biri ölçülen bir soruya karşılık '
                'gelir; metin sitenizdeki yazılardan birebir.%s</p><div class="pp-kartlar">%s</div>%s</section>'
                % (k("biCkn4qo", "tgbi10vb"), kartlar, bos)
@@ -535,7 +540,8 @@ def kapilar(ad, doc, ozetler):
             o = json.loads(v)
             if o.get("@type") == "FAQPage":
                 for q in o["mainEntity"]:
-                    if html.escape(q["name"], quote=False) not in doc.split('<pre class="pp-kod">', 1)[0]:
+                    if any(html.escape(x, quote=False) not in doc.split('<pre class="pp-kod">', 1)[0]
+                           for x in (q["name"], q["acceptedAnswer"]["text"])):
                         h.append("FAQ önizlemesindeki soru görünen metinde yok")
     if h:
         dur("%s: %s" % (ad, " · ".join(h)))
@@ -617,6 +623,20 @@ def sina():
         uret(t, sessiz=True)
         n = sorted(p.name for p in (pathlib.Path(t) / CIKTI).iterdir())
         sonuc.append(("geçti" if len(n) == len(CEVAPLAR) + 1 else "KALDI") + ": yeşil basım %d dosya" % len(n))
+    klon = pathlib.Path(os.environ.get("SUPERVISE_KLON", "/private/tmp/claude-502/supervise-okuma/supervise"))
+    if (klon / "data" / "libraryData.js").exists():
+        eski = SV["kosgeb_odak"]
+        SV["kosgeb_odak"] = (eski[0], eski[1].replace("odaklanır", "odaklanıyor"))      # tek sözcük yumuşatıldı
+        try:
+            kaynak_dogrula(klon)
+            sonuc.append("KALDI: bozuk Supervise cümlesi klon kapısından geçti")
+        except Durdu as e:
+            sonuc.append(("geçti" if "kosgeb_odak" in str(e) else "KALDI (yanlış sebep)") + ": bozuk Supervise cümlesi → klon kapısı durur")
+        finally:
+            SV["kosgeb_odak"] = eski
+        sonuc.append("geçti: temiz klon kapısı %d cümle" % kaynak_dogrula(klon))
+    else:
+        sonuc.append("atlandı: klon yok, birebir kapısı sınanmadı")
     for s in sonuc:
         print(s)
     kaldi = [s for s in sonuc if s.startswith("KALDI")]
