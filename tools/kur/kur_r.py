@@ -791,6 +791,14 @@ def jsonld():
     return "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False) + "</script>\n"
                    for x in (org, sayfa, sss, hizmet))
 
+# Kesme işareti tek biçim (’) BÜTÜN sözlükte (denetçi 20260926-195327-pr73: EN'de hizmet bölümleri ve rol dökümü düz ' taşıyordu;
+# kadro ve hero kıvrıktı). Yalnız /robots'un sözlüğü: aynı metinler / ve /yatirimci'de kendi basımlarıyla kalır.
+# Kilitli ipucu cümlesi (IZ_NASIL_*) birebir kalır; kaynak alıntıları (RC_SOZ) sözlükte değil, dokunulmaz.
+for _kk in list(m.en):
+    for _dil, _ip in ((m.tr, __import__("kur_ortak").IZ_NASIL_TR), (m.en, __import__("kur_ortak").IZ_NASIL_EN)):
+        _on, _a, _son = _dil[_kk].partition(_ip)
+        _dil[_kk] = _KD.kesme(_on) + _a + _KD.kesme(_son)
+
 kuyruk = (jsonld() + "<script>\nwindow.RC_KIMLIK = " + json.dumps(KIM, ensure_ascii=False) + ";\n"
           "window.RC_SOZ = " + json.dumps(SOZ, ensure_ascii=False).replace("\u2014", "\\u2014") + ";\n" + DAVRANIS + "\n</script>\n"
           "<script>\n" + TOGGLE.replace("__TR__", json.dumps(m.tr, ensure_ascii=False)).replace("__EN__", json.dumps(m.en, ensure_ascii=False)) + "\n</script>\n" +

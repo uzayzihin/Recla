@@ -281,15 +281,16 @@ def robotlar(m, v, k, kim):
     rb = v["robotlar"]
     s = v["sayilar"]
     # Özet, satırlardaki dört durum etiketinin hepsini sayısıyla anar (öz-denetim 12-C3: "kurulu ya da kısmen kurulu" 16 "çalışıyor"u anmıyordu).
+    # Biçim sayfanın öteki durum öbekleriyle aynı (öz-denetim 13): TR "16 çalışıyor" (sayı + etiket), EN "running (16)" (etiket + sayı).
     d_say = {d: sum(1 for r in rb if r["durum"] == d) for d in DURUM_SINIF}
     p = ['<section class="bolum" id="robotlar"><h2 class="gozetim">' + m.s("Adlı robotlar", "Named robots") + "</h2>"
          '<p class="duz">' + m.s(
-            "%d adlı robot: çalışıyor %d · kurulu %d · kısmen %d%s. “Çalışıyor”: son %d günde saatli kaydı ya da canlı listede açık akışı var. “Kurulu”: tanım ve çalıştırılabilir parçası var, son %d günde kaydı yok ya da kaydı okunmadı. “Kısmen”: bir parçası açık, gerekli kanalı bağlı değil."
+            "%d adlı robot: %d çalışıyor · %d kurulu · %d kısmen%s. “Çalışıyor”: son %d günde saatli kaydı ya da canlı listede açık akışı var. “Kurulu”: tanım ve çalıştırılabilir parçası var, son %d günde kaydı yok ya da kaydı okunmadı. “Kısmen”: bir parçası açık, gerekli kanalı bağlı değil."
             % (s["adli_robot"], d_say["calisiyor"], d_say["kurulu"], d_say["kismen"],
-               (" · kurulmadı %d" % s["robot_kurulmadi"]) if s["robot_kurulmadi"] else "; kurulmamış adlı robot yok", E.CALISIYOR_GUN, E.CALISIYOR_GUN),
-            "%d named robots: running %d · installed %d · partly %d%s. “Running”: it has a timed record in the last %d days or a switched-on flow in the live list. “Installed”: it has a definition and a runnable part, but no record in the last %d days or its record was not read. “Partly”: one part is on, a required channel is not connected."
+               (" · %d kurulmadı" % s["robot_kurulmadi"]) if s["robot_kurulmadi"] else "; kurulmamış adlı robot yok", E.CALISIYOR_GUN, E.CALISIYOR_GUN),
+            "%d named robots: running (%d) · installed (%d) · partly (%d)%s. “Running”: it has a timed record in the last %d days or a switched-on flow in the live list. “Installed”: it has a definition and a runnable part, but no record in the last %d days or its record was not read. “Partly”: one part is on, a required channel is not connected."
             % (s["adli_robot"], d_say["calisiyor"], d_say["kurulu"], d_say["kismen"],
-               (" · not installed %d" % s["robot_kurulmadi"]) if s["robot_kurulmadi"] else "; no named robot is uninstalled", E.CALISIYOR_GUN, E.CALISIYOR_GUN)) + "</p>"
+               (" · not installed (%d)" % s["robot_kurulmadi"]) if s["robot_kurulmadi"] else "; no named robot is uninstalled", E.CALISIYOR_GUN, E.CALISIYOR_GUN)) + "</p>"
          '<div class="sistemler">']
     for r in rb:
         tr, en, ne_tr, ne_en = E.ROBOT_METIN.get(r["id"], (r["id"], r["id"]) + E.ROBOT_METIN_YOK)
