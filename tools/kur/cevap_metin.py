@@ -798,9 +798,9 @@ DIZIN = dict(
           "biCkn4qo"),
   eksen_sira=["musteri", "otomasyon", "gorunurluk"],
   # Dalga 4 (SAYFALAR_EK): hedef soruların dışında, soru evreninden seçilen sorular; yapay zekâ cevaplarında ölçülmediler.
-  ek_h2=("Daha fazla soru (henüz ölçülmedi)", "More questions (not measured yet)"),
-  ek_giris=P("Bu {ek_sayisi} soru yukarıdaki hedef soruların dışında: insanların arama kutusuna yazdığı soru öbeklerinden seçildi. Recla'nın bu sorularda yapay zekâ cevaplarında anılıp anılmadığı henüz ölçülmedi.",
-             "These {ek_sayisi} questions are outside the target questions above: they were picked from the clusters of questions people type into search. Whether Recla is named in AI answers to them has not been measured yet.",
+  ek_h2=("Daha fazla soru (altı motorda henüz ölçülmedi)", "More questions (not yet measured across six engines)"),
+  ek_giris=P("Bu {ek_sayisi} soru yukarıdaki hedef soruların dışında: insanların arama kutusuna yazdığı soru öbeklerinden seçildi. Altısı 26 Eylül'de yalnız Claude'a soruldu: marka adı geçmeyen dördünde Recla anılmadı, adı geçen ikisinde Claude adı andı ama Recla'yı bulamadığını söyledi, recla.app hiçbir cevabın kaynakları arasında yoktu. Altı motorda önce ve sonra ölçümü henüz yok.",
+             "These {ek_sayisi} questions are outside the target questions above: they were picked from the clusters of questions people type into search. Six of them were asked to Claude alone on 26 September: in the four without its name Recla was not named, in the two with its name Claude used the name but said it could not find Recla, and recla.app was not among the sources of any answer. A before-and-after measurement across six engines does not exist yet.",
              "tgbi10vb"),
 )
 
@@ -844,8 +844,8 @@ VAKA = dict(
     ("Cevap robotu", "Answer robot",
      "Hedef sorulara ilk paragrafı doğrudan cevap veren sayfa, soru-cevap bölümü ve makine okur etiket yazar; bu vaka sayfasını da o yazdı.",
      "Writes a page per target question whose first paragraph answers directly, with a Q&A section and machine-readable tags; it also wrote this case page.",
-     "{cevap_sayisi} cevap sayfası ve dizini bu sayfayla birlikte kuruldu; sonra ölçülmemiş {ek_sayisi} soruya daha cevap sayfası eklendi. Etkisi henüz ölçülmedi.",
-     "{cevap_sayisi} answer pages and their index were built together with this page; answer pages for {ek_sayisi} more, unmeasured questions were added later. Their effect has not been measured yet.",
+     "{cevap_sayisi} cevap sayfası ve dizini bu sayfayla birlikte kuruldu; sonra {ek_sayisi} soruya daha cevap sayfası eklendi; bunların altısı 26 Eylül'de yalnız Claude'a soruldu, altı motorda ölçülmedi. Etkisi henüz ölçülmedi.",
+     "{cevap_sayisi} answer pages and their index were built together with this page; answer pages for {ek_sayisi} more questions were added later; six of them were asked to Claude alone on 26 September, none across six engines. Their effect has not been measured yet.",
      "[Cevaplar](/cevaplar)", "[Answers](/cevaplar)",
      ("tgbi10vb", "nbjnnQSi")),
     ("Teknik robotu", "Technical robot",

@@ -13,7 +13,7 @@ import sys, re, json, pathlib, os
 KUR = pathlib.Path(__file__).resolve().parent
 KARTLAR = pathlib.Path(os.environ.get("RECLA_OLCUM_KOK", pathlib.Path.home()/"Documents"/"$"))/"Bilinc"/"kartlar"
 MASTERS = KARTLAR.parent.parent/"Masters"
-YASAK = re.compile(r"TRW|The Real World|Real World|kamp[üu]s|Dojo|puzzle|cheatsheet", re.I)
+YASAK = re.compile(r"TRW|The Real World|Real World|kamp[üu]s|Dojo|puzzle|cheatsheet|\bCIA\b", re.I)   # CIA: kur_insider.YASAK_AD (öz-denetim 26 Eyl 171725 E1)
 # kur_ortak.TERIM_TR / TERIM_EN ile aynı sözcükler (kur_ortak içe aktarılınca ölçüm kapıları koşar; burada gerekmez).
 TERIM_DUS = re.compile(r"\s*\blessons?\b", re.I)
 TERIM = re.compile(r"(?i)\blessons?\b|\bprofessor|(?<![a-zçğıöşüâîû])(?:ders|profesör)")

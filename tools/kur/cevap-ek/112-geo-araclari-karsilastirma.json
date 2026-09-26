@@ -3,7 +3,8 @@
  "_degisiklik": [
   "no None → 112 (şef: 101-110 · 112)",
   "düğme: 'geo' (Yapay zekâ görünürlüğü teşhisi; 99 m.4)",
-  "05-CLAUDE-DERSI §4a sayfa 12: dört ad 100 soruluk Claude ölçümünden (kayit/20260926-0052…/tablo.md:137-140); Profound + Peec AI kendi sayfalarından 26 Eyl (geo-recla-kanit/cevap-dalga4/04-112-dort-ad-kendi-sayfalari.md); WebFX/Thrive çıktı"
+  "05-CLAUDE-DERSI §4a sayfa 12: dört ad 100 soruluk Claude ölçümünden (kayit/20260926-0052…/tablo.md:137-140); Profound + Peec AI kendi sayfalarından 26 Eyl (geo-recla-kanit/cevap-dalga4/04-112-dort-ad-kendi-sayfalari.md); WebFX/Thrive çıktı",
+  "öz-denetim 171725 E3: 'Recla da listede' → 'Bu sayfada Recla da var…90'ında anılmadı'; ölçümün soru listesi ve ham cevapları yayımlı değil diye yazıldı"
  ],
  "sayfa": {
   "no": 112,
@@ -20,8 +21,8 @@
   "aciklama": "GEO için araç mı, ajans mı? Claude'a sorulan 100 soruda en sık anılan dört GEO aracı, kendi sitelerinde yazanla. Recla da listede; sonucu henüz sıfır.",
   "kisa": {
    "tur": "p",
-   "tr": "GEO (üretken motor optimizasyonu), işletmenin ChatGPT, Gemini, Perplexity ya da Google'ın yapay zekâ cevaplarında anılması için yapılan iş. Ölçülmüş bir 'en iyi' GEO aracı ya da hizmeti yok; önce ne istediğine karar ver. Araç bu cevaplarda adının geçip geçmediğini ölçer; ajans işi senin yerine yapar. Recla'nın Claude'a sorduğu 100 soruda en sık anılan dört ad dördü de araç: Profound, Otterly.AI, Semrush ve Peec AI. Recla da listede ama aynı işi satmıyor: ölçüp teşhis koyan kısmı kurulu, müşteri sitesine kurulum yapan robotu hazır değil, müşteri sonucu sıfır.",
-   "en": "GEO (generative engine optimization) is the work of getting a business named in the answers of ChatGPT, Gemini, Perplexity or Google's AI. There is no measured 'best' GEO tool or service; first decide what you want. A tool measures whether your name comes up in those answers; an agency does the work for you. In the 100 questions Recla asked Claude, the four names that came up most often are all tools: Profound, Otterly.AI, Semrush and Peec AI. Recla is on the list too, but it does not sell the same thing: the part that measures and diagnoses is built, the robot that installs the work on client sites isn't ready, and its client results are zero.",
+   "tr": "GEO (üretken motor optimizasyonu), işletmenin ChatGPT, Gemini, Perplexity ya da Google'ın yapay zekâ cevaplarında anılması için yapılan iş. Ölçülmüş bir 'en iyi' GEO aracı ya da hizmeti yok; önce ne istediğine karar ver. Araç bu cevaplarda adının geçip geçmediğini ölçer; ajans işi senin yerine yapar. Recla'nın Claude'a sorduğu 100 soruda en sık anılan dört ad dördü de araç: Profound, Otterly.AI, Semrush ve Peec AI. Bu sayfada Recla da var ama aynı işi satmıyor: o 100 sorunun marka adı geçmeyen 90'ında hiçbir cevapta anılmadı; ölçüp teşhis koyan kısmı kurulu, müşteri sitesine kurulum yapan robotu hazır değil, müşteri sonucu sıfır.",
+   "en": "GEO (generative engine optimization) is the work of getting a business named in the answers of ChatGPT, Gemini, Perplexity or Google's AI. There is no measured 'best' GEO tool or service; first decide what you want. A tool measures whether your name comes up in those answers; an agency does the work for you. In the 100 questions Recla asked Claude, the four names that came up most often are all tools: Profound, Otterly.AI, Semrush and Peec AI. Recla is on this page too, but it does not sell the same thing: in the 90 of those 100 questions without its name it was not named in any answer; the part that measures and diagnoses is built, the robot that installs the work on client sites isn't ready, and its client results are zero.",
    "iz": [
     "biCkn4qo",
     "XJUqWH34"
@@ -112,8 +113,8 @@
      },
      {
       "tur": "p",
-      "tr": "Bu dört ad nasıl seçildi: Recla 26 Eylül'de Claude'a 100 soru sordu ve cevaplarda anılan firmaları saydı. Recla dışında en sık anılan dört ad: Profound, Otterly.AI ve Semrush 11'er cevapta, Peec AI 10 cevapta. Bu tek bir asistanın tek bir ölçümü, bir sıralama değil; asistanların saydığı firmalar ölçümden ölçüme değişiyor. Bilgiler 26 Eylül'de firmaların kendi sayfalarından okundu. Recla bu araçların hiçbirini denemedi.",
-      "en": "How these four were chosen: on 26 September Recla asked Claude 100 questions and counted the firms named in the answers. Apart from Recla, the four names that came up most often: Profound, Otterly.AI and Semrush in 11 answers each, Peec AI in 10. This is one measurement of one assistant, not a ranking; the firms assistants name change from one measurement to the next. The information was read from the firms' own pages on 26 September. Recla has not tried any of these tools.",
+      "tr": "Bu dört ad nasıl seçildi: Recla 26 Eylül'de Claude'a 100 soru sordu ve cevaplarda anılan firmaları saydı. Recla dışında en sık anılan dört ad: Profound, Otterly.AI ve Semrush 11'er cevapta, Peec AI 10 cevapta. Bu tek bir asistanın tek bir ölçümü, bir sıralama değil; asistanların saydığı firmalar ölçümden ölçüme değişiyor. Bilgiler 26 Eylül'de firmaların kendi sayfalarından okundu. Bu ölçümün soru listesi ve ham cevapları henüz sitede yayımlı değil. Recla bu araçların hiçbirini denemedi.",
+      "en": "How these four were chosen: on 26 September Recla asked Claude 100 questions and counted the firms named in the answers. Apart from Recla, the four names that came up most often: Profound, Otterly.AI and Semrush in 11 answers each, Peec AI in 10. This is one measurement of one assistant, not a ranking; the firms assistants name change from one measurement to the next. The information was read from the firms' own pages on 26 September. The question list and raw answers of this measurement are not published on the site yet. Recla has not tried any of these tools.",
       "iz": [
        "biCkn4qo"
       ]
@@ -352,6 +353,7 @@
   "50": "Profound 'Trial … 50 prompts run daily for 7 days' · Peec AI 'Starter … 50 prompts' (26 Eyl)",
   "7": "Profound 'daily for 7 days' (tryprofound.com/pricing, 26 Eyl) · Semrush yedi günlük deneme (var)",
   "95": "Peec AI 'Starter $95 /mo Monthly' (peec.ai/pricing, Browser pane innerText 26 Eyl 13:59Z)",
-  "3": "Peec AI 'Choose 3 models'"
+  "3": "Peec AI 'Choose 3 models'",
+  "90": "tablo.md: marka dışı 90 soruda Recla cevapta 0 (05-CLAUDE-DERSI §3 '10 Recla cevapta EVET satırının tamamı marka sorusu')"
  }
 }

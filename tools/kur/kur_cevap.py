@@ -544,8 +544,22 @@ TOGGLE_CEVAP = """(function(){
 def sozluk_js(d):
     return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
 
+def kim_kirp(ids):
+    """Baloncuk sözlüğü (kimlikler3.js RC_KIMLIK + RC_SOZ) yalnız sayfanın çiplerine kırpılır (öz-denetim 26 Eyl 171725
+    E1 + bulgu 1: tam sözlük her sayfada 159 ad + 113 cümle taşıyordu, 134/93'ü kullanılmıyor, biri yasaklı bir kaynak adı).
+    Tutulan anahtar JS bul() ile aynı kural: tam kimlik, boşluktan önceki ilk parça ya da "CS" öneki."""
+    tut = set(ids) | set(i.split(" ")[0] for i in ids) | ({"CS"} if any(i.startswith("CS") for i in ids) else set())
+    t = KIM
+    for ad in ("RC_KIMLIK", "RC_SOZ"):
+        m = re.search(r"(window\.%s = )(\{.*?\})(;\n)" % ad, t, re.S)
+        if not m:
+            dur("kimlikler3.js: %s sözlüğü bulunamadı" % ad)
+        d = json.loads(m.group(2))
+        t = t[:m.start(2)] + json.dumps({k: v for k, v in d.items() if k in tut}, ensure_ascii=False) + t[m.end(2):]
+    return t
+
 def kuyruk(S):
-    return ("<script>\n" + KIM + "\n</script>\n<script>\n"
+    return ("<script>\n" + kim_kirp(S.idler) + "\n</script>\n<script>\n"
             + TOGGLE_CEVAP.replace("__TR__", sozluk_js(S.tr)).replace("__EN__", sozluk_js(S.en)).replace("__V__", S.dil)
             + "\n</script>\n<script>\n" + HAREKET + "\n</script>\n")
 
@@ -1235,7 +1249,7 @@ def ek_kapisi():
                 dur("niyet çakışması: %d ve %d aynı sorgu çekirdeği %s, ikiz değiller" % (a["no"], b["no"], list(cek[a["no"]])))
 
 def ortak_kapilar(ad, doc):
-    css_kapisi(doc, ad); hareket_kapisi(doc, ad); cip_kapisi(doc, ad); kunye_kapisi(doc, ad); terim_kapisi(doc, ad)
+    css_kapisi(doc, ad); hareket_kapisi(doc, ad); cip_kapisi(doc, ad, sozluk=json.loads(re.search(r"window\.RC_KIMLIK = (\{.*?\});\n", doc, re.S).group(1))); kunye_kapisi(doc, ad); terim_kapisi(doc, ad)
     for yer, t in (("sayfa", doc),):
         if "\u2014" in t or "&mdash;" in t or "&#8212;" in t:
             dur("%s: em dash" % ad)
