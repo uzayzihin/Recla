@@ -86,10 +86,12 @@ LOGO_JS = ('<script>(function(){if(!window.fetch)return;fetch("/robots/hareket.j
            '.catch(function(){})})()</script>')
 
 
-def baslik_svg(boy=32, sinif="rl", stil_ek=""):
+def baslik_svg(boy=32, sinif="rl", stil_ek="", on="rl"):
+    """on: mask kimliklerinin öneki. Aynı sayfada iki işaret varsa (hukuk çerçevesi üst + alt) ikincisi ayrı önek alır:
+    yinelenen id geçersiz HTML'dir (axe duplicate-id; şefin ikiz ölçümü 26 Eyl 17:24)."""
     s = ana_svg()
     ic = s[s.index("</style>") + len("</style>"):s.rindex("</svg>")]
-    for eski, yeni in (("mgkarekafa", "rl-mk"), ("mgkare0", "rl-m0"), ("mgkare1", "rl-m1")):
+    for eski, yeni in (("mgkarekafa", on + "-mk"), ("mgkare0", on + "-m0"), ("mgkare1", on + "-m1")):
         ic = ic.replace(eski, yeni)
     ic = ic.replace('class="kafa"', 'class="rl-k"').replace('class="kr"', 'class="rl-g"')
     if "mgkare" in ic or 'class="kafa"' in ic:
@@ -105,7 +107,7 @@ def isaret():
 
 def isaret_cerceve(ayak=False):
     """Hukuk çerçevesi (kur_cerceve): .rc-mark sınıfı yerinde kalır (CSS'i ölü kalmasın); renk bağlantınınkini alır."""
-    svg = baslik_svg(24 if ayak else 32, "rl rc-mark", ";color:inherit")
+    svg = baslik_svg(24 if ayak else 32, "rl rc-mark", ";color:inherit", "rl-a" if ayak else "rl")
     return svg if ayak else svg + LOGO_JS
 
 
@@ -278,8 +280,10 @@ def tarih():
 
 
 # ——— denetim (fişin kırmızı örnekleri) ———————————————————————————————————————————————————
-def denetle(kok=None, ana_var=True):
+def denetle(kok=None, ana_var=None):
     kok = kok or HEDEF
+    if ana_var is None:                       # ölçüm kökü yoksa (başka makine) marka karşılaştırması atlanır, site kayıtları yine ölçülür
+        ana_var = (ANA / "recla-logo-ana.svg").exists()
     kusur, say = [], {"sayfa": 0, "logo": 0, "jsonld_logo": 0, "og": 0}
     for p in sayfalar(kok):
         s = p.read_text(encoding="utf-8")
@@ -292,6 +296,9 @@ def denetle(kok=None, ana_var=True):
             kusur.append("%s: başlıkta eski üçgen işaret" % a)
         if 'class="rl' in s:
             say["logo"] += 1
+        cift = sorted({i for i in re.findall(r'id="(rl[^"]*)"', s) if s.count('id="%s"' % i) > 1})
+        if cift:
+            kusur.append("%s: yinelenen logo kimliği %s" % (a, cift[:3]))
         for bag in re.findall(r'<(?:link|meta)\b[^>]*(?:icon|og:image")[^>]*>', s):
             if "Bilinc" in bag or "marka/" in bag or "file:" in bag or "/Users/" in bag:
                 kusur.append("%s: simge yolu site dışı: %s" % (a, bag[:90]))
