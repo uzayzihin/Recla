@@ -1200,6 +1200,7 @@ _TANITICI = re.compile(r"(?i)session|token|secret")          # tanıtıcıda (ar
 # "site/kurulum" gibi seçenek listeleri yol değildir (ilk sürüm 150 sözcüğü yol sanıp gizledi, 26 Eyl ölçümü).
 _YOL = re.compile(r"^[~$.]*/|/[^/\s]*\.[A-Za-z0-9]{1,6}(?::\d+)?$|(?:^|/)(?:Bilinc|Robotlar|Masters|Recla|Reader|tools|kur|kayit|supabase|"
                   r"n8n-workflows|test|robots|scratchpad|worktrees|projects|memory|orkestra|kartlar|skills|motor)/")
+_DOSYA_ADI = re.compile(r"[\w.-]+\.(?:md|py|js|mjs|cjs|sh|json|jsonl|txt|html|css|ts|sql|ya?ml|command|plist|csv|log|toml|vtt)(?![\w])", re.I)
 _SITE_YOLU = re.compile(r"^/[a-z0-9._-]+(?:/[a-z0-9._-]+)*/?$")
 _DESEN = {}
 
@@ -1241,11 +1242,22 @@ def musteri_adlari(kok=KOK):
 _TARIH_SHA_PR = re.compile(r"(?i)\(?\b(?:PR|değişiklik)\s*#?\d+\)?|#\d+\b|@?\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b"
                            r"|\bhead\b|\b\d{4}-\d\d-\d\d(?:[T ]\d\d:\d\d(?::\d\d)?)?\b|\b\d{8}(?:-\d{4,6})?\b"
                            r"|\b\d{1,2}\s+(?:Eyl|Eylül|Sep|Sept)\w*(?:\s+\d{4})?\b|\b\d\d:\d\d(?::\d\d)?\b")
+_TARIH_SOZCUK = re.compile(r"(?i)#\d|@?(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![0-9a-z])|\d{4}-\d\d-\d\d|\d{8}|(?<!\d)\d\d:\d\d")
 def kirp(ad):
-    """robot.sh görev satırı: tarih, sha ve PR numarası düşer (aynı işin koşuları aynı ada iner)."""
-    s = _TARIH_SHA_PR.sub(" ", ad or "")
-    s = re.sub(r"\(\s*[·,;:]*\s*\)", " ", s)
+    """robot.sh görev satırı: parantez içi ayrıntı, tarih, sha ve PR numarası düşer (aynı işin koşuları aynı ada iner). Öz-denetim 12
+    (Robotlar/site/kayit/20260926-180828, C1): ilk sürüm yalnız eşleşen parçayı siliyordu; 66 adda kapanmayan parantez ve yalnız eki
+    kalmış sözcük ("#70'de" → "'de") kalıyordu. Şimdi parantez bütün olarak, tarih/sha/PR taşıyan sözcük ekiyle birlikte düşer."""
+    s = ad or ""
+    while re.search(r"\([^()]*\)", s):
+        s = re.sub(r"\([^()]*\)", " ", s)
+    s = s.split("(")[0].replace(")", " ")
+    s = re.sub(r"(?i)\b\d{1,2}\s+(?:Eyl|Eylül|Sep|Sept)\w*(?:\s+\d{4})?", " ", s)
+    s = re.sub(r"(?i)\b(?:PR|değişiklik)\s+#?\d+\S*", " ", s)
+    s = " ".join(w for w in s.split() if not _TARIH_SOZCUK.search(w) and w.lower() != "head")
+    s = re.sub(r"\s+([,.;:!?])", r"\1", s)
+    s = re.sub(r"([,;:])(?:\s*[,;:·])+", r"\1", s)
     s = re.sub(r"(\s*·\s*)+", " · ", s)
+    s = re.sub(r"(?:\s*·\s*)?[,;:]\s*·", " ·", s)
     return re.sub(r"\s+", " ", s).strip(" ·,;:-")
 
 def suz(ad, musteri=frozenset(), tanitici=False):
@@ -1263,6 +1275,8 @@ def suz(ad, musteri=frozenset(), tanitici=False):
     for rx in (D["kaynak"], D["terim"]):
         ar += [m.span() for m in rx.finditer(s)]
     ar += [m.span() for m in _UNVANLI_AD2.finditer(s)]
+    if not tanitici:                                   # öz-denetim 12 C2: görev adında iç dosya adı ("SKILL.md", "hazirlik.py") gizlenir
+        ar += [m.span() for m in _DOSYA_ADI.finditer(s)]
     k = katla(s)
     if len(k) == len(s):
         ar += [m.span() for m in YASAK_YENI.finditer(k)]

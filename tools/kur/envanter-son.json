@@ -1,6 +1,6 @@
 {
  "surum": 1,
- "an": "2026-09-26T17:39:00",
+ "an": "2026-09-26T18:31:25",
  "sayilar": {
   "insan": 1,
   "adli_robot": 22,
@@ -8,31 +8,31 @@
   "numarali_robot": 1,
   "numarali_acik_yer": 1,
   "ordu_robot": 5,
-  "gorev_robot": 1214,
-  "gorev_kosu": 1466,
+  "gorev_robot": 1222,
+  "gorev_kosu": 1476,
   "gorev_asistan": 23,
   "ic_ice_asistan": 26,
   "adsiz_kosu": 228,
-  "gorev_gizli_ad": 190,
-  "robot": 1244,
+  "gorev_gizli_ad": 160,
+  "robot": 1252,
   "robot_kurulmadi": 0,
   "robot_calisiyor": 16,
   "asistan_rol": 14,
-  "asistan_kosu": 1553,
+  "asistan_kosu": 1560,
   "reader_rol": 14,
   "reader_kosu": 1484,
   "is_akisi": 125,
   "is_akisi_sef": 122,
-  "oturum": 415,
+  "oturum": 419,
   "sef_oturumu": 3,
   "isci_oturumu": 55,
-  "robot_oturumu": 357,
-  "robot_kayit": 607,
+  "robot_oturumu": 361,
+  "robot_kayit": 613,
   "sistem": 307,
   "sistem_durumlu": 60,
-  "arac_tam": 1996,
+  "arac_tam": 2015,
   "arac_gizli": 26,
-  "arac_cagrisi": 89526,
+  "arac_cagrisi": 90891,
   "arac": 31,
   "arac_sahip": 23,
   "kaynak_kayit": 686
@@ -1327,7 +1327,15 @@
   "gorev:1211",
   "gorev:1212",
   "gorev:1213",
-  "gorev:1214"
+  "gorev:1214",
+  "gorev:1215",
+  "gorev:1216",
+  "gorev:1217",
+  "gorev:1218",
+  "gorev:1219",
+  "gorev:1220",
+  "gorev:1221",
+  "gorev:1222"
  ],
  "numarali": [
   {
@@ -1348,26 +1356,26 @@
  ],
  "reader": {
   "toplam": {
-   "mesaj": 574,
+   "mesaj": 576,
    "oturum": 58,
    "ilk": "2026-08-03T19:28:44"
   },
   "hafta": {
    "gun": 7,
-   "bas": "2026-09-19T17:39:00",
-   "mesaj": 475,
+   "bas": "2026-09-19T18:31:25",
+   "mesaj": 477,
    "oturum": 56,
    "etkin_gun": 7,
    "etkin_saat": 78,
    "ilk": "2026-09-20T18:58:47",
-   "son": "2026-09-26T17:30:29"
+   "son": "2026-09-26T17:48:08"
   },
   "tek_tus": 48
  },
  "reader_robot": {
   "sef_oturumu": 3,
   "ilk": "2026-08-20T21:40:32",
-  "son": "2026-09-26T17:33:14",
+  "son": "2026-09-26T18:19:29",
   "is_akisi": 122
  },
  "robotlar": [
@@ -1393,10 +1401,10 @@
     "şef oturumu",
     "conductor sessions"
    ],
-   "son": "2026-09-26T17:33:14",
+   "son": "2026-09-26T18:19:29",
    "olctu": [
-    "son 24 saatte 57 asistan robot koşusu başlattı",
-    "started 57 assistant robot runs in the last 24 hours"
+    "son 24 saatte 56 asistan robot koşusu başlattı",
+    "started 56 assistant robot runs in the last 24 hours"
    ],
    "ogrendi": [
     "kayıtta var; serbest metin olduğu için buraya basılmaz",
@@ -1427,12 +1435,12 @@
     "af8m22FX"
    ],
    "durum": "calisiyor",
-   "kosu": 92,
+   "kosu": 93,
    "birim": [
     "koşu",
     "runs"
    ],
-   "son": "2026-09-26T00:52:00",
+   "son": "2026-09-26T17:53:00",
    "olctu": [
     "koşu",
     "run"
@@ -1585,19 +1593,19 @@
     "IleSxw3m"
    ],
    "durum": "calisiyor",
-   "kosu": 256,
+   "kosu": 259,
    "birim": [
     "koşu",
     "runs"
    ],
-   "son": "2026-09-26T17:37:00",
+   "son": "2026-09-26T18:08:00",
    "olctu": [
     "öz-denetim",
     "self-audit"
    ],
    "ogrendi": [
-    "raporda hüküm yok",
-    "no verdict in the report"
+    "hüküm biçimsiz, basılmadı",
+    "verdict not in a fixed format, not printed"
    ],
    "sonraki": [
     "kayıtta yok",
@@ -1806,15 +1814,15 @@
     "a0GjG6td"
    ],
    "durum": "calisiyor",
-   "kosu": 174,
+   "kosu": 177,
    "birim": [
     "toplama",
     "collections"
    ],
-   "son": "2026-09-26T17:33:55",
+   "son": "2026-09-26T18:19:38",
    "olctu": [
-    "873 hareket satırı topladı",
-    "collected 873 activity rows"
+    "882 hareket satırı topladı",
+    "collected 882 activity rows"
    ],
    "ogrendi": [
     "yazıldı (sunucu cevabı 200)",
@@ -2303,21 +2311,41 @@
    {
     "rol": "kaynak_okuyucu",
     "kosu": 19,
-    "bitti": 13,
+    "bitti": 19,
     "durduruldu": 0,
-    "suruyor": 6,
+    "suruyor": 0,
     "ilk": "2026-09-22T07:21:33",
     "son": "2026-09-26T17:33:52",
     "alt": []
    },
    {
+    "rol": "diger",
+    "kosu": 10,
+    "bitti": 8,
+    "durduruldu": 0,
+    "suruyor": 2,
+    "ilk": "2026-08-04T00:41:57",
+    "son": "2026-09-26T18:05:21",
+    "alt": []
+   },
+   {
     "rol": "olcucu",
     "kosu": 10,
-    "bitti": 7,
-    "durduruldu": 0,
-    "suruyor": 3,
+    "bitti": 8,
+    "durduruldu": 2,
+    "suruyor": 0,
     "ilk": "2026-08-19T14:40:39",
     "son": "2026-09-26T17:30:51",
+    "alt": []
+   },
+   {
+    "rol": "curutucu",
+    "kosu": 8,
+    "bitti": 6,
+    "durduruldu": 0,
+    "suruyor": 2,
+    "ilk": "2026-09-22T22:35:08",
+    "son": "2026-09-26T18:22:39",
     "alt": []
    },
    {
@@ -2331,16 +2359,6 @@
     "alt": []
    },
    {
-    "rol": "diger",
-    "kosu": 7,
-    "bitti": 7,
-    "durduruldu": 0,
-    "suruyor": 0,
-    "ilk": "2026-08-04T00:41:57",
-    "son": "2026-08-04T00:41:57",
-    "alt": []
-   },
-   {
     "rol": "web_okuyucu",
     "kosu": 6,
     "bitti": 6,
@@ -2351,33 +2369,23 @@
     "alt": []
    },
    {
-    "rol": "curutucu",
-    "kosu": 5,
-    "bitti": 5,
+    "rol": "soguk_okur",
+    "kosu": 4,
+    "bitti": 4,
     "durduruldu": 0,
     "suruyor": 0,
-    "ilk": "2026-09-22T22:35:08",
-    "son": "2026-09-25T23:44:44",
+    "ilk": "2026-09-26T17:21:35",
+    "son": "2026-09-26T17:54:01",
     "alt": []
    },
    {
     "rol": "yapici",
     "kosu": 4,
     "bitti": 1,
-    "durduruldu": 2,
-    "suruyor": 1,
+    "durduruldu": 3,
+    "suruyor": 0,
     "ilk": "2026-08-04T00:43:32",
     "son": "2026-09-26T17:24:21",
-    "alt": []
-   },
-   {
-    "rol": "soguk_okur",
-    "kosu": 3,
-    "bitti": 3,
-    "durduruldu": 0,
-    "suruyor": 0,
-    "ilk": "2026-09-26T17:21:35",
-    "son": "2026-09-26T17:33:22",
     "alt": []
    }
   ],
@@ -2431,12 +2439,12 @@
  "oturum": {
   "sef": 3,
   "isci": 55,
-  "robot": 357,
+  "robot": 361,
   "robot_sahibi": {
    "bilinmiyor": 14,
    "satis": 45,
-   "site": 151,
-   "kurulum": 2,
+   "site": 154,
+   "kurulum": 3,
    "musteri-bulma": 3,
    "organizasyon": 142
   }
@@ -4405,8 +4413,8 @@
    ],
    "ilk": "2026-09-09T19:34:45",
    "son": "2026-09-09T19:47:49",
-   "ad": "SKILL.md tazeleme",
-   "gizli": 0,
+   "ad": "████ tazeleme",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -10060,7 +10068,7 @@
    ],
    "ilk": "2026-09-21T04:30:48",
    "son": "2026-09-21T04:32:44",
-   "ad": "recla.app canlı sitesinde ÖLÇÜM yap ve rapor yaz. Adımlar: (1) curl ile ████ HTML'ini çek. (2) Şu iki dizgeyi ara: 'o maili Re…",
+   "ad": "recla.app canlı sitesinde ÖLÇÜM yap ve rapor yaz. Adımlar: curl ile ████ HTML'ini çek. Şu iki dizgeyi ara: 'o maili Recla yazd…",
    "gizli": 1,
    "alt": []
   },
@@ -10225,7 +10233,7 @@
    ],
    "ilk": "2026-09-21T04:33:44",
    "son": "2026-09-21T04:36:14",
-   "ad": "recla.app canli sitesinde OLCUM yap. (1) curl -s ████ ile HTML cek. (2) Su iki dizgeyi ara ve KAC KEZ gectigini say: 'o maili…",
+   "ad": "recla.app canli sitesinde OLCUM yap. curl -s ████ ile HTML cek. Su iki dizgeyi ara ve KAC KEZ gectigini say: 'o maili Recla ya…",
    "gizli": 1,
    "alt": []
   },
@@ -10735,7 +10743,7 @@
    ],
    "ilk": "2026-09-22T01:47:16",
    "son": "2026-09-22T01:58:33",
-   "ad": "Görev: Recla'nın YATIRIMCI sunum sayfası metnini karara bağla. Dosyalar: ████ (meti…",
+   "ad": "Görev: Recla'nın YATIRIMCI sunum sayfası metnini karara bağla. Dosyalar: ████ WWP-…",
    "gizli": 1,
    "alt": []
   },
@@ -10750,7 +10758,7 @@
    ],
    "ilk": "2026-09-22T01:47:29",
    "son": "2026-09-22T01:54:00",
-   "ad": "Görev: Recla'nın KULLANICI (KOBİ sahibi) sunum/landing sayfası metnini karara bağla. Dosyalar: ████",
+   "ad": "Görev: Recla'nın KULLANICI sunum/landing sayfası metnini karara bağla. Dosyalar: ████",
    "gizli": 1,
    "alt": []
   },
@@ -10765,8 +10773,8 @@
    ],
    "ilk": "2026-09-22T02:35:24",
    "son": "2026-09-22T02:46:55",
-   "ad": "Görev: Recla'nın iki sunum sayfası için ████ kararlaştır ve metinleri güncelle. Dosyalar (hepsi ████",
-   "gizli": 3,
+   "ad": "Görev: Recla'nın iki sunum sayfası için ████ kararlaştır ve metinleri güncelle. Dosyalar: ████-████-████, SUNUM-yatirim…",
+   "gizli": 5,
    "alt": []
   },
   {
@@ -10885,8 +10893,8 @@
    ],
    "ilk": "2026-09-22T07:44:44",
    "son": "2026-09-22T07:56:00",
-   "ad": "Aşağıdaki deterministik senaryo iskeleti `hazirlik.py` tarafından üretildi. Sayılar, kapı",
-   "gizli": 0,
+   "ad": "Aşağıdaki deterministik senaryo iskeleti ████ tarafından üretildi. Sayılar, kapı",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -10960,7 +10968,7 @@
    ],
    "ilk": "2026-09-22T09:42:56",
    "son": "2026-09-22T09:48:07",
-   "ad": "Öz-denetim koşusu — 12-MAGICIAN-STANDARDI §2 satır 12 , dal site-el-atma). Dosyalar (salt oku, DOSYA YAZMA, DÜZELTME YAPMA; yalnız rapor):…",
+   "ad": "Öz-denetim koşusu — 12-MAGICIAN-STANDARDI §2 satır 12. Dosyalar: Her sayfa için üç soru: sıkıcı ya da karışık mı — ilk 5 saniyede ne anlaşı…",
    "gizli": 0,
    "alt": []
   },
@@ -10975,7 +10983,7 @@
    ],
    "ilk": "2026-09-22T09:43:01",
    "son": "2026-09-22T09:45:55",
-   "ad": "ÖZ-DENETİM · magician standardı satır 12. Denetlenecek sayfa: ████ (yay…",
+   "ad": "ÖZ-DENETİM · magician standardı satır 12. Denetlenecek sayfa: ████ Say…",
    "gizli": 1,
    "alt": []
   },
@@ -11005,7 +11013,7 @@
    ],
    "ilk": "2026-09-22T09:49:42",
    "son": "2026-09-22T09:51:02",
-   "ad": "ÖZ-DENETİM · 3. TUR (son). Sayfa: ████ 2. turda hüküm \"kaldı\" idi, üç…",
+   "ad": "ÖZ-DENETİM · 3. TUR. Sayfa: ████ 2. turda hüküm \"kaldı\" idi, üç kalan…",
    "gizli": 1,
    "alt": []
   },
@@ -11125,7 +11133,7 @@
    ],
    "ilk": "2026-09-22T10:03:06",
    "son": "2026-09-22T10:04:27",
-   "ad": "ÖZ-DENETİM · 7. TUR (son). Sayfa: ████ 6. turda hüküm \"kaldı\" idi; seb…",
+   "ad": "ÖZ-DENETİM · 7. TUR. Sayfa: ████ 6. turda hüküm \"kaldı\" idi; sebep: ba…",
    "gizli": 1,
    "alt": []
   },
@@ -11185,8 +11193,8 @@
    ],
    "ilk": "2026-09-22T10:05:33",
    "son": "2026-09-22T10:06:34",
-   "ad": "ÖZ-DENETİM · 8. VE SON TUR (████ döngü tavanı). Sayfa: ████",
-   "gizli": 2,
+   "ad": "ÖZ-DENETİM · 8. VE SON TUR. Sayfa: ████",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -11200,7 +11208,7 @@
    ],
    "ilk": "2026-09-22T10:07:14",
    "son": "2026-09-22T10:08:39",
-   "ad": "ÖZ-DENETİM · 9. TUR (yalnız doğrulama). Sayfa: ████",
+   "ad": "ÖZ-DENETİM · 9. TUR. Sayfa: ████",
    "gizli": 1,
    "alt": []
   },
@@ -11454,7 +11462,7 @@
    "gizli": 0,
    "alt": [
     {
-     "ad": "Summarize 12 SKILL.md files",
+     "ad": "Summarize 12 ████ files",
      "kosu": 1
     }
    ]
@@ -11470,7 +11478,7 @@
    ],
    "ilk": "2026-09-22T16:19:15",
    "son": "2026-09-22T16:21:07",
-   "ad": "ÖZ-DENETİM (magician standardı 12. satır). Denetlenecek iş: recla.app'in 'İşletmeni yaz' kutusunun arka ucu.",
+   "ad": "ÖZ-DENETİM. Denetlenecek iş: recla.app'in 'İşletmeni yaz' kutusunun arka ucu.",
    "gizli": 0,
    "alt": []
   },
@@ -11485,8 +11493,8 @@
    ],
    "ilk": "2026-09-22T16:25:31",
    "son": "2026-09-22T16:27:29",
-   "ad": "ÖZ-DENETİM İKİNCİ TUR (magician standardı 12. satır). Birinci turda ████ /rapor.md) ÜÇ kusur bulundun",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM İKİNCİ TUR. Birinci turda ÜÇ kusur bulundun",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -11575,8 +11583,8 @@
    ],
    "ilk": "2026-09-22T17:38:38",
    "son": "2026-09-22T17:51:24",
-   "ad": "ÖZ-DENETİM · magician standardı 12. satır ████ §2 satır 12, ████ `dkgzCY1z` ve `fKqscbp8`).",
-   "gizli": 2,
+   "ad": "ÖZ-DENETİM · magician standardı 12. satır.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -11590,7 +11598,7 @@
    ],
    "ilk": "2026-09-22T17:40:18",
    "son": "2026-09-22T17:41:54",
-   "ad": "ÖZ-DENETİM ÜÇÜNCÜ TUR (magician standardı 12. satır). İki tur yapıldı, ikisi de KALDI dedi.",
+   "ad": "ÖZ-DENETİM ÜÇÜNCÜ TUR. İki tur yapıldı, ikisi de KALDI dedi.",
    "gizli": 0,
    "alt": []
   },
@@ -11605,8 +11613,8 @@
    ],
    "ilk": "2026-09-22T17:47:46",
    "son": "2026-09-22T17:49:21",
-   "ad": "ÖZ-DENETİM DÖRDÜNCÜ TUR (magician standardı 12. satır). Üçüncü tur ████ ) KALDI dedi, üç kusur saydı",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM DÖRDÜNCÜ TUR. Üçüncü tur KALDI dedi, üç kusur saydı",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -11620,7 +11628,7 @@
    ],
    "ilk": "2026-09-22T17:55:50",
    "son": "2026-09-22T18:06:46",
-   "ad": "ÖZ-DENETİM · 2. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · 2. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -11635,7 +11643,7 @@
    ],
    "ilk": "2026-09-22T18:19:12",
    "son": "2026-09-22T18:20:04",
-   "ad": "ÖZ-DENETİM BEŞİNCİ TUR (magician standardı 12. satır). Yeni kural: tablo son 'de yeniden ölçülmeden 'geçti' yazılmaz. Bu koşu o yeniden ölç…",
+   "ad": "ÖZ-DENETİM BEŞİNCİ TUR. Yeni kural: tablo son head'de yeniden ölçülmeden 'geçti' yazılmaz. Bu koşu o yeniden ölçüm.",
    "gizli": 0,
    "alt": []
   },
@@ -11650,7 +11658,7 @@
    ],
    "ilk": "2026-09-22T18:43:55",
    "son": "2026-09-22T19:12:47",
-   "ad": "ÖZ-DENETİM · 3. TUR (SON) · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · 3. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -11995,7 +12003,7 @@
    ],
    "ilk": "2026-09-22T22:26:37",
    "son": "2026-09-22T22:39:38",
-   "ad": "ÖZ-DENETİM · F7 (görsel katman Faz 2) · 1. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · F7 · 1. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12040,7 +12048,7 @@
    ],
    "ilk": "2026-09-22T22:49:37",
    "son": "2026-09-22T23:05:25",
-   "ad": "ÖZ-DENETİM · F7 (görsel katman Faz 2) · 2. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · F7 · 2. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12145,7 +12153,7 @@
    ],
    "ilk": "2026-09-22T23:14:32",
    "son": "2026-09-22T23:32:19",
-   "ad": "ÖZ-DENETİM · F7 (görsel katman Faz 2) · 3. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · F7 · 3. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12175,7 +12183,7 @@
    ],
    "ilk": "2026-09-22T23:35:17",
    "son": "2026-09-22T23:51:30",
-   "ad": "ÖZ-DENETİM · F7 (görsel katman Faz 2) · 4. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · F7 · 4. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12190,8 +12198,8 @@
    ],
    "ilk": "2026-09-22T23:40:43",
    "son": "2026-09-22T23:50:17",
-   "ad": "Öz-denetim (magician standardı satır 12), yalnız OKU ve RAPORLA, hiçbir dosyayı değiştirme. Konu: ████ müşterisine e-postayla gidecek…",
-   "gizli": 1,
+   "ad": "Öz-denetim, yalnız OKU ve RAPORLA, hiçbir dosyayı değiştirme. Konu: ████ müşterisine e-postayla gidecek dört sayfa, önizleme: ████",
+   "gizli": 2,
    "alt": []
   },
   {
@@ -12325,7 +12333,7 @@
    ],
    "ilk": "2026-09-22T23:54:53",
    "son": "2026-09-23T00:09:00",
-   "ad": "ÖZ-DENETİM · F7 (görsel katman Faz 2) · 5. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · F7 · 5. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12415,7 +12423,7 @@
    ],
    "ilk": "2026-09-23T00:11:58",
    "son": "2026-09-23T00:30:34",
-   "ad": "ÖZ-DENETİM · F7 (görsel katman Faz 2) · 6. TUR (SON) · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · F7 · 6. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12490,7 +12498,7 @@
    ],
    "ilk": "2026-09-23T00:36:50",
    "son": "2026-09-23T01:01:33",
-   "ad": "ÖZ-DENETİM · F7 (görsel katman Faz 2) · 7. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · F7 · 7. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12550,7 +12558,7 @@
    ],
    "ilk": "2026-09-23T00:53:25",
    "son": "2026-09-23T00:58:44",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı (4 sayfa) · 2. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 2. TUR · magician standardı 12. satır.",
    "gizli": 1,
    "alt": []
   },
@@ -12730,7 +12738,7 @@
    ],
    "ilk": "2026-09-23T01:12:10",
    "son": "2026-09-23T01:29:08",
-   "ad": "ÖZ-DENETİM · F7b dikiş + /yatirimci kurumu + kaşe künyesi) · 8. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · F7b · 8. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12775,8 +12783,8 @@
    ],
    "ilk": "2026-09-23T01:24:28",
    "son": "2026-09-23T01:43:02",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı (5 sayfa, yeni: ████-posta) · 3. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`…",
-   "gizli": 2,
+   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 3. TUR · magician standardı 12. satır.",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -12805,7 +12813,7 @@
    ],
    "ilk": "2026-09-23T01:35:16",
    "son": "2026-09-23T01:54:02",
-   "ad": "ÖZ-DENETİM · F7b · 9. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · F7b · 9. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12820,7 +12828,7 @@
    ],
    "ilk": "2026-09-23T01:53:48",
    "son": "2026-09-23T02:12:50",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı (5 sayfa) · 4. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 4. TUR · magician standardı 12. satır.",
    "gizli": 1,
    "alt": []
   },
@@ -12835,7 +12843,7 @@
    ],
    "ilk": "2026-09-23T02:03:12",
    "son": "2026-09-23T02:17:42",
-   "ad": "ÖZ-DENETİM · F7b · 10. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · F7b · 10. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12850,7 +12858,7 @@
    ],
    "ilk": "2026-09-23T02:22:12",
    "son": "2026-09-23T02:41:22",
-   "ad": "ÖZ-DENETİM · F7b · 11. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · F7b · 11. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12865,7 +12873,7 @@
    ],
    "ilk": "2026-09-23T02:27:58",
    "son": "2026-09-23T02:42:05",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı (5 sayfa) · 5. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 5. TUR · magician standardı 12. satır.",
    "gizli": 1,
    "alt": []
   },
@@ -12880,7 +12888,7 @@
    ],
    "ilk": "2026-09-23T02:31:07",
    "son": "2026-09-23T02:45:39",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test (iki seçenekli çevrimiçi insider incelemesi) · 1. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKq…",
+   "ad": "ÖZ-DENETİM · recla.app/insider-test · 1. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12895,7 +12903,7 @@
    ],
    "ilk": "2026-09-23T02:44:35",
    "son": "2026-09-23T03:01:47",
-   "ad": "ÖZ-DENETİM · F7b · 12. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · F7b · 12. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12910,7 +12918,7 @@
    ],
    "ilk": "2026-09-23T02:48:50",
    "son": "2026-09-23T03:09:50",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı (5 sayfa) · 6. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 6. TUR · magician standardı 12. satır.",
    "gizli": 1,
    "alt": []
   },
@@ -12925,7 +12933,7 @@
    ],
    "ilk": "2026-09-23T02:54:45",
    "son": "2026-09-23T03:03:57",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 2. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · recla.app/insider-test · 2. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12940,7 +12948,7 @@
    ],
    "ilk": "2026-09-23T03:03:19",
    "son": "2026-09-23T03:21:06",
-   "ad": "ÖZ-DENETİM · F7b · 13. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · F7b · 13. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12955,7 +12963,7 @@
    ],
    "ilk": "2026-09-23T03:14:18",
    "son": "2026-09-23T03:29:30",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 3. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · recla.app/insider-test · 3. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12970,7 +12978,7 @@
    ],
    "ilk": "2026-09-23T03:19:02",
    "son": "2026-09-23T03:36:15",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı (5 sayfa) · 7. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 7. TUR · magician standardı 12. satır.",
    "gizli": 1,
    "alt": []
   },
@@ -12985,8 +12993,8 @@
    ],
    "ilk": "2026-09-23T03:31:44",
    "son": "2026-09-23T03:35:03",
-   "ad": "ÖZ-DENETİM (magician standardı satır 12, salt okuma, hiçbir dosyaya yazma): Yeni sayfa recla.app/robotla-konus. Kaynak HTML: ████",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM: Yeni sayfa recla.app/robotla-konus. Kaynak HTML: ████ · üretici: ████",
+   "gizli": 2,
    "alt": []
   },
   {
@@ -13000,7 +13008,7 @@
    ],
    "ilk": "2026-09-23T03:32:20",
    "son": "2026-09-23T03:48:46",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 4. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · recla.app/insider-test · 4. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -13015,7 +13023,7 @@
    ],
    "ilk": "2026-09-23T03:37:15",
    "son": "2026-09-23T03:42:08",
-   "ad": "ÖZ-DENETİM 2. TUR (magician standardı satır 12, salt okuma, hiçbir dosyaya yazma). 1. tur KALDI dedi (rapor: ████",
+   "ad": "ÖZ-DENETİM 2. TUR. 1. tur KALDI dedi ve beş düzeltme önerdi; hepsi uygulandı. Güncel sayfa: ████",
    "gizli": 1,
    "alt": []
   },
@@ -13030,7 +13038,7 @@
    ],
    "ilk": "2026-09-23T04:12:49",
    "son": "2026-09-23T04:19:02",
-   "ad": "ÖZ-DENETİM 3. TUR (magician standardı satır 12, salt okuma, hiçbir dosyaya yazma). 2. tur KALDI dedi (rapor: ████",
+   "ad": "ÖZ-DENETİM 3. TUR. 2. tur KALDI dedi ve üç düzeltme önerdi. Güncel sayfa: ████ ·…",
    "gizli": 1,
    "alt": []
   },
@@ -13045,7 +13053,7 @@
    ],
    "ilk": "2026-09-23T04:22:25",
    "son": "2026-09-23T04:43:55",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı (5 sayfa) · 8. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 8. TUR · magician standardı 12. satır.",
    "gizli": 1,
    "alt": []
   },
@@ -13060,7 +13068,7 @@
    ],
    "ilk": "2026-09-23T04:22:49",
    "son": "2026-09-23T04:42:13",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 5. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · recla.app/insider-test · 5. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -13075,7 +13083,7 @@
    ],
    "ilk": "2026-09-23T04:22:56",
    "son": "2026-09-23T04:31:56",
-   "ad": "ÖZ-DENETİM 4. TUR (magician standardı satır 12, salt okuma, hiçbir proje dosyasına yazma). 3. tur KALDI dedi (rapor: ████",
+   "ad": "ÖZ-DENETİM 4. TUR. 3. tur KALDI dedi ve bu sayfanın dosyalarıyla giderilebilecek üç düzeltme verdi; üçü de uygulandı. Güncel sayfa: ████",
    "gizli": 1,
    "alt": []
   },
@@ -13090,7 +13098,7 @@
    ],
    "ilk": "2026-09-23T04:33:36",
    "son": "2026-09-23T04:43:31",
-   "ad": "ÖZ-DENETİM 5. TUR (magician standardı satır 12, salt okuma, hiçbir proje dosyasına yazma). 4. tur KALDI dedi (rapor: ████",
+   "ad": "ÖZ-DENETİM 5. TUR. 4. tur KALDI dedi ve üç düzeltme verdi; üçü uygulandı. Güncel sayfa: ████",
    "gizli": 1,
    "alt": []
   },
@@ -13165,7 +13173,7 @@
    ],
    "ilk": "2026-09-23T04:42:59",
    "son": "2026-09-23T05:00:52",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 6. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · recla.app/insider-test · 6. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -13195,7 +13203,7 @@
    ],
    "ilk": "2026-09-23T04:45:13",
    "son": "2026-09-23T04:55:15",
-   "ad": "ÖZ-DENETİM 6. TUR (magician standardı satır 12, salt okuma, hiçbir proje dosyasına yazma). 5. tur KALDI dedi (rapor: ████",
+   "ad": "ÖZ-DENETİM 6. TUR. 5. tur KALDI dedi ve üç düzeltme verdi; üçü uygulandı. Güncel sayfa: ████",
    "gizli": 1,
    "alt": []
   },
@@ -13315,7 +13323,7 @@
    ],
    "ilk": "2026-09-23T04:56:57",
    "son": "2026-09-23T05:05:38",
-   "ad": "ÖZ-DENETİM 7. TUR (magician standardı satır 12, salt okuma, hiçbir proje dosyasına yazma). 6. tur KALDI dedi (rapor: ████",
+   "ad": "ÖZ-DENETİM 7. TUR. 6. tur KALDI dedi ve iki düzeltme verdi; ikisi uygulandı. Güncel sayfa: ████",
    "gizli": 1,
    "alt": []
   },
@@ -13390,7 +13398,7 @@
    ],
    "ilk": "2026-09-23T05:02:27",
    "son": "2026-09-23T05:16:36",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 7. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · recla.app/insider-test · 7. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -13405,8 +13413,8 @@
    ],
    "ilk": "2026-09-23T05:06:49",
    "son": "2026-09-23T05:16:15",
-   "ad": "ÖZ-DENETİM 8. TUR (magician standardı satır 12, salt okuma, hiçbir proje dosyasına yazma). 7. tur KALDI dedi (rapor: ████",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 8. TUR. 7. tur KALDI dedi tek düzeltmeyle: kapı CTA karşıtlığını dizeden okuyordu, daha güçlü seçici geçebiliyordu. Uygulandı: d…",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -13510,7 +13518,7 @@
    ],
    "ilk": "2026-09-23T05:17:50",
    "son": "2026-09-23T05:34:38",
-   "ad": "ÖZ-DENETİM 9. TUR (magician standardı satır 12, salt okuma, hiçbir proje dosyasına yazma). 8. tur KALDI dedi (rapor: ████",
+   "ad": "ÖZ-DENETİM 9. TUR. 8. tur KALDI dedi: dizeden okuyan kapının kaçak yolları. Uygulandı: ÇİZİM KAPISI ████",
    "gizli": 1,
    "alt": []
   },
@@ -13545,7 +13553,7 @@
    "alt": []
   },
   {
-   "kosu": 6,
+   "kosu": 9,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -13554,8 +13562,8 @@
     "site"
    ],
    "ilk": "2026-09-23T05:22:28",
-   "son": "2026-09-23T09:46:25",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "son": "2026-09-23T15:29:02",
+   "ad": "ÖZ-DENETİM · ████ müşteri portalı · magician standardı 12. satır.",
    "gizli": 1,
    "alt": []
   },
@@ -13600,7 +13608,7 @@
    ],
    "ilk": "2026-09-23T05:24:22",
    "son": "2026-09-23T05:37:05",
-   "ad": "ÖZ-DENETİM · terim: ████ → kaynak izi (site + teşhis) · 1. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`). Salt okuma: hiçbir…",
+   "ad": "ÖZ-DENETİM · terim: ████ → kaynak izi · 1. TUR · magician standardı 12. satır. Salt okuma: hiçbir proje dosyasına YAZMA.",
    "gizli": 1,
    "alt": []
   },
@@ -13810,7 +13818,7 @@
    ],
    "ilk": "2026-09-23T05:50:28",
    "son": "2026-09-23T05:57:36",
-   "ad": "ÖZ-DENETİM · terim: ████ → kaynak izi (site + teşhis) · 2. TUR · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`). Salt okuma: hiçbir…",
+   "ad": "ÖZ-DENETİM · terim: ████ → kaynak izi · 2. TUR · magician standardı 12. satır. Salt okuma: hiçbir proje dosyasına YAZMA.",
    "gizli": 1,
    "alt": []
   },
@@ -13840,8 +13848,8 @@
    ],
    "ilk": "2026-09-23T05:54:54",
    "son": "2026-09-23T05:57:15",
-   "ad": "SALT OKUMA öz-denetimi, 12-MAGICIAN-STANDARDI §2 satır 12 ████ HİÇBİR DOSYAYI DÜZENLEME VE YENİ DOSY…",
-   "gizli": 1,
+   "ad": "SALT OKUMA öz-denetimi, 12-MAGICIAN-STANDARDI §2 satır 12. HİÇBİR DOSYAYI DÜZENLEME VE YENİ DOSYA YAZMA; cevabın yalnız son mesajında olsun…",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -13870,8 +13878,8 @@
    ],
    "ilk": "2026-09-23T06:01:40",
    "son": "2026-09-23T06:03:26",
-   "ad": "SALT OKUMA öz-denetimi, 2. koşu, 12-MAGICIAN-STANDARDI §2 satır 12 ████ HİÇBİR DOSYAYI DÜZENLEME VE…",
-   "gizli": 1,
+   "ad": "SALT OKUMA öz-denetimi, 2. koşu, 12-MAGICIAN-STANDARDI §2 satır 12. HİÇBİR DOSYAYI DÜZENLEME VE YENİ DOSYA YAZMA; cevabın yalnız son mesajı…",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -13915,7 +13923,7 @@
    ],
    "ilk": "2026-09-23T06:22:00",
    "son": "2026-09-23T06:38:21",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 8. TUR , 2. düzeltme turu) · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · recla.app/insider-test · 8. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -14005,7 +14013,7 @@
    ],
    "ilk": "2026-09-23T06:36:04",
    "son": "2026-09-23T06:45:30",
-   "ad": "ÖZ-DENETİM · terim: ████ → kaynak izi (site + teşhis) · DÜZELTME TURU (denetçi 17 bulgu) · magician standardı 12. satır (`dkgzCY1z` · `fKqs…",
+   "ad": "ÖZ-DENETİM · terim: ████ → kaynak izi · DÜZELTME TURU · magician standardı 12. satır. Salt okuma: hiçbir proje dosyasına YAZMA.",
    "gizli": 1,
    "alt": []
   },
@@ -14080,7 +14088,7 @@
    ],
    "ilk": "2026-09-23T06:59:20",
    "son": "2026-09-23T07:19:40",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 9. TUR , 2. düzeltme turu, 8. turun ardı) · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · recla.app/insider-test · 9. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -14185,7 +14193,7 @@
    ],
    "ilk": "2026-09-23T07:17:15",
    "son": "2026-09-23T07:30:52",
-   "ad": "ÖZ-DENETİM 10. TUR (magician standardı satır 12, SALT OKUMA: hiçbir proje dosyasına yazma, rapor yalnız cevabında). Sayfa: ████",
+   "ad": "ÖZ-DENETİM 10. TUR. Sayfa: ████ 9. tur raporu: 2. düzeltme turunda sayfada DEĞİŞ…",
    "gizli": 1,
    "alt": []
   },
@@ -14230,7 +14238,7 @@
    ],
    "ilk": "2026-09-23T07:33:27",
    "son": "2026-09-23T07:50:51",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 10. TUR , 2. düzeltme turu, 9. turun ardı) · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · recla.app/insider-test · 10. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -14290,8 +14298,8 @@
    ],
    "ilk": "2026-09-23T08:00:31",
    "son": "2026-09-23T08:13:58",
-   "ad": "ÖZ-DENETİM · (terim: ████ → kaynak izi · Source Trail) · 3. TUR (GitHub robotu 1. tur INCOMPLETE bulguları) · magician standardı 12. satır…",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM · 3. TUR · magician standardı 12. satır. SALT OKUMA: hiçbir proje dosyasına YAZMA, rapor yalnız cevabında.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -14320,7 +14328,7 @@
    ],
    "ilk": "2026-09-23T08:40:45",
    "son": "2026-09-23T09:24:07",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 9025994 · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 9025994 · magician standardı 12. satır.",
    "gizli": 1,
    "alt": []
   },
@@ -14350,23 +14358,8 @@
    ],
    "ilk": "2026-09-23T09:46:32",
    "son": "2026-09-23T09:53:33",
-   "ad": "ÖZ-DENETİM · Baloncuk ipucu \"bir daha dokun: kaynak izi\" · EN \"tap again: Source Trail\" · magician standardı 12. satır (`dkgzCY1z` · `fKqsc…",
+   "ad": "ÖZ-DENETİM · Baloncuk ipucu \"bir daha dokun: kaynak izi\" · EN \"tap again: Source Trail\" · magician standardı 12. satır.",
    "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T09:59:15",
-   "son": "2026-09-23T10:23:12",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı · (main üstüne rebase) · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
-   "gizli": 1,
    "alt": []
   },
   {
@@ -14380,7 +14373,7 @@
    ],
    "ilk": "2026-09-23T10:11:18",
    "son": "2026-09-23T10:22:54",
-   "ad": "GÖREV FİŞİ · satış robotu · karar-gorusmesi sistemi (görüşme sonrası takip)",
+   "ad": "GÖREV FİŞİ · satış robotu · karar-gorusmesi sistemi",
    "gizli": 0,
    "alt": []
   },
@@ -14575,7 +14568,7 @@
    ],
    "ilk": "2026-09-23T10:31:48",
    "son": "2026-09-23T10:41:04",
-   "ad": "ÖZ-DENETİM 2. TUR · Baloncuk ipucu \"bir daha dokun: kaynak izi\" · EN \"tap again: Source Trail\" · magician standardı 12. satır (`dkgzCY1z` ·…",
+   "ad": "ÖZ-DENETİM 2. TUR · Baloncuk ipucu \"bir daha dokun: kaynak izi\" · EN \"tap again: Source Trail\" · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -14620,7 +14613,7 @@
    ],
    "ilk": "2026-09-23T10:52:51",
    "son": "2026-09-23T11:03:11",
-   "ad": "ÖZ-DENETİM 3. TUR · Baloncuk ipucu \"bir daha dokun: kaynak izi\" · EN \"tap again: Source Trail\" · magician standardı 12. satır (`dkgzCY1z` ·…",
+   "ad": "ÖZ-DENETİM 3. TUR · Baloncuk ipucu \"bir daha dokun: kaynak izi\" · EN \"tap again: Source Trail\" · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -14955,21 +14948,6 @@
    "alt": []
   },
   {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T12:43:22",
-   "son": "2026-09-23T13:25:19",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı · (main üstüne; 16. turdan bu yana 4 commit: · ) · magician standardı 12. satır (`dkgzCY1z` · `fKqsc…",
-   "gizli": 1,
-   "alt": []
-  },
-  {
    "kosu": 3,
    "asistan": 0,
    "kaynak": [
@@ -15072,21 +15050,6 @@
    "son": "2026-09-23T15:30:24",
    "ad": "öz-denetim-18",
    "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T14:42:55",
-   "son": "2026-09-23T15:29:02",
-   "ad": "ÖZ-DENETİM (18. tur) · ████ müşteri portalı · (main üstüne; 17. turdan bu yana 1 commit: ) · magician standardı 12. satır (`dkgzCY1z`…",
-   "gizli": 1,
    "alt": []
   },
   {
@@ -15535,7 +15498,7 @@
    ],
    "ilk": "2026-09-23T19:48:39",
    "son": "2026-09-23T20:05:22",
-   "ad": "ÖZ-DENETİM 4. TUR · son · Baloncuk ipucu \"bir daha dokun: kaynak izi\" · EN \"tap again: Source Trail\" · (PR'ın GitHub'daki 'i, MERGEABLE · C…",
+   "ad": "ÖZ-DENETİM 4. TUR · son · Baloncuk ipucu \"bir daha dokun: kaynak izi\" · EN \"tap again: Source Trail\" · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -15595,7 +15558,7 @@
    ],
    "ilk": "2026-09-23T20:48:13",
    "son": "2026-09-23T21:01:49",
-   "ad": "ÖZ-DENETİM 5. TUR · son · Baloncuk ipucu \"bir daha dokun: kaynak izi\" · EN \"tap again: Source Trail\" · (PR'ın GitHub'daki 'i, MERGEABLE · C…",
+   "ad": "ÖZ-DENETİM 5. TUR · son · Baloncuk ipucu \"bir daha dokun: kaynak izi\" · EN \"tap again: Source Trail\" · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -16240,7 +16203,7 @@
    ],
    "ilk": "2026-09-24T02:06:33",
    "son": "2026-09-24T02:13:09",
-   "ad": "ÖZ-DENETİM 1. TUR · (dal terim-app) · /app müşteri paneli: ████ → \"kaynak izi\" + şirket kimliği (JSON-LD #kurum) + F8-F canonical · magic…",
+   "ad": "ÖZ-DENETİM 1. TUR · /app müşteri paneli: ████ → \"kaynak izi\" + şirket kimliği + F8-F canonical · magician standardı 12. satır.",
    "gizli": 1,
    "alt": []
   },
@@ -16540,7 +16503,7 @@
    ],
    "ilk": "2026-09-24T02:12:43",
    "son": "2026-09-24T02:26:08",
-   "ad": "ÖZ-DENETİM 1. TUR · dal canli-duzeltmeler · (origin/main üstüne 3 commit) · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM 1. TUR · dal canli-duzeltmeler · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -16630,7 +16593,7 @@
    ],
    "ilk": "2026-09-24T02:26:17",
    "son": "2026-09-24T02:36:40",
-   "ad": "ÖZ-DENETİM 2. TUR · (dal terim-app) · (GitHub'daki ; MERGEABLE · CLEAN; Vercel önizlemesi başarılı) · /app müşteri paneli: ████ → \"kaynak…",
+   "ad": "ÖZ-DENETİM 2. TUR · /app müşteri paneli: ████ → \"kaynak izi\" + şirket kimliği + F8-F canonical · magician standardı 12. satır.",
    "gizli": 1,
    "alt": []
   },
@@ -16645,7 +16608,7 @@
    ],
    "ilk": "2026-09-24T02:30:49",
    "son": "2026-09-24T02:43:28",
-   "ad": "ÖZ-DENETİM 2. TUR · dal canli-duzeltmeler · ( üstüne 1 commit, force yok) · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM 2. TUR · dal canli-duzeltmeler · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -16690,7 +16653,7 @@
    ],
    "ilk": "2026-09-24T02:43:47",
    "son": "2026-09-24T03:06:10",
-   "ad": "ÖZ-DENETİM 1. TUR · (dal recla-portal) · recla.app/recla, Recla'nın kendi portalı · (GitHub'daki , MERGEABLE) · magician standardı 12. satı…",
+   "ad": "ÖZ-DENETİM 1. TUR · recla.app/recla, Recla'nın kendi portalı · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -16705,7 +16668,7 @@
    ],
    "ilk": "2026-09-24T02:48:00",
    "son": "2026-09-24T03:04:33",
-   "ad": "ÖZ-DENETİM 3. TUR · dal canli-duzeltmeler · ( üstüne 1 commit, force yok) · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM 3. TUR · dal canli-duzeltmeler · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -16720,7 +16683,7 @@
    ],
    "ilk": "2026-09-24T03:10:28",
    "son": "2026-09-24T03:28:43",
-   "ad": "ÖZ-DENETİM 4. TUR · dal canli-duzeltmeler · ( üstüne 2 commit, force yok) · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM 4. TUR · dal canli-duzeltmeler · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -16780,7 +16743,7 @@
    ],
    "ilk": "2026-09-24T03:52:49",
    "son": "2026-09-24T04:15:45",
-   "ad": "ÖZ-DENETİM 5. TUR · dal canli-duzeltmeler · ( üstüne 1 commit, force yok) · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM 5. TUR · dal canli-duzeltmeler · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -16930,7 +16893,7 @@
    ],
    "ilk": "2026-09-24T04:57:24",
    "son": "2026-09-24T05:13:12",
-   "ad": "ÖZ-DENETİM 6. TUR · dal canli-duzeltmeler · ( üstüne 1 commit, force yok) · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
+   "ad": "ÖZ-DENETİM 6. TUR · dal canli-duzeltmeler · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -17005,7 +16968,7 @@
    ],
    "ilk": "2026-09-24T05:25:13",
    "son": "2026-09-24T05:40:11",
-   "ad": "ÖZ-DENETİM 7. TUR · dal canli-duzeltmeler · ( üstüne 1 commit, force yok; GitHub'daki , OPEN · MERGEABLE · CLEAN) · magician standardı 12.…",
+   "ad": "ÖZ-DENETİM 7. TUR · dal canli-duzeltmeler · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -17125,8 +17088,8 @@
    ],
    "ilk": "2026-09-24T06:16:01",
    "son": "2026-09-24T06:30:51",
-   "ad": "ÖZ-DENETİM 8. TUR (SON TUR: ████ `lX9YlG3M` döngü sınırı 8, bu 8/8; KALDI çıkarsa bir daha koşulmaz, şefe döner) · dal canli-duzeltmeler ·…",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 8. TUR · dal canli-duzeltmeler · magician standardı 12. satır.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -17185,7 +17148,7 @@
    ],
    "ilk": "2026-09-24T06:31:35",
    "son": "2026-09-24T06:47:59",
-   "ad": "ÖZ-DENETİM 3. TUR · (dal terim-app) · (GitHub'daki ; OPEN · MERGEABLE · CLEAN, 06:2x) · /app müşteri paneli: ████ → \"kaynak izi\" + kaynak…",
+   "ad": "ÖZ-DENETİM 3. TUR · /app müşteri paneli: ████ → \"kaynak izi\" + kaynak izi çipi + şirket kimliği + F8-F canonical · magician standardı 12.…",
    "gizli": 1,
    "alt": []
   },
@@ -17470,8 +17433,8 @@
    ],
    "ilk": "2026-09-24T10:10:36",
    "son": "2026-09-24T10:25:23",
-   "ad": "ÖZ-DENETİM 1. TUR · (dal ████-app) · \"/app: eski plan ████ kalktı + og:url\" · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
-   "gizli": 2,
+   "ad": "ÖZ-DENETİM 1. TUR · \"/app: eski plan ████ kalktı + og:url\" · magician standardı 12. satır.",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -17485,7 +17448,7 @@
    ],
    "ilk": "2026-09-24T10:25:33",
    "son": "2026-09-24T10:45:36",
-   "ad": "ÖZ-DENETİM 1. TUR · dal ████-████ · (TASLAK, hukuk onayı bekliyor) · ████ beyanı: Stripe sözleri kalktı, bugünkü gerçek (hukuk onayı be…",
+   "ad": "ÖZ-DENETİM 1. TUR · dal ████-████ · ████ beyanı: Stripe sözleri kalktı, bugünkü gerçek \" · magician standardı 12. satır.",
    "gizli": 3,
    "alt": []
   },
@@ -17500,8 +17463,8 @@
    ],
    "ilk": "2026-09-24T10:33:48",
    "son": "2026-09-24T10:44:06",
-   "ad": "ÖZ-DENETİM 2. TUR · (dal ████-app) · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`).",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 2. TUR · magician standardı 12. satır.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -17515,8 +17478,8 @@
    ],
    "ilk": "2026-09-24T10:45:46",
    "son": "2026-09-24T11:08:10",
-   "ad": "ÖZ-DENETİM 1. TUR · dal ████-site · ████ · (origin/main üstüne 2 commit: ████ · iyelik eki) · mag…",
-   "gizli": 3,
+   "ad": "ÖZ-DENETİM 1. TUR · dal ████-site · magician standardı 12. satır.",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -17590,7 +17553,7 @@
    ],
    "ilk": "2026-09-24T11:08:16",
    "son": "2026-09-24T11:25:14",
-   "ad": "ÖZ-DENETİM 1. TUR · İş 1b · dal ████-████ · (PR henüz açılmadı; önizleme hazır) · ████ portalı: tek pilot (ilk vaka), iki çalış…",
+   "ad": "ÖZ-DENETİM 1. TUR · İş 1b · dal ████-████ · ████ portalı: tek pilot, iki çalışma biçimi kalktı\" · magician standardı 12. satır.",
    "gizli": 3,
    "alt": []
   },
@@ -17635,8 +17598,8 @@
    ],
    "ilk": "2026-09-24T11:25:26",
    "son": "2026-09-24T11:43:06",
-   "ad": "ÖZ-DENETİM 3. TUR · ████ OPEN · MERGEABLE) · dal ████-app · (origin/main üstüne 3 commit: · ; forc…",
-   "gizli": 2,
+   "ad": "ÖZ-DENETİM 3. TUR · dal ████-app · magician standardı 12. satır.",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -17680,8 +17643,8 @@
    ],
    "ilk": "2026-09-24T11:43:11",
    "son": "2026-09-24T12:02:58",
-   "ad": "ÖZ-DENETİM 2. TUR · dal ████-████ · (TASLAK, hukuk onayı bekliyor) · ( ; origin/main üstüne 1 commit, force yok; GitHub'daki , OPEN · isD…",
-   "gizli": 2,
+   "ad": "ÖZ-DENETİM 2. TUR · dal ████-████ · ████ beyanı: Stripe sözleri kalktı, bugünkü gerçek \" · magician standardı 12. satır.",
+   "gizli": 3,
    "alt": []
   },
   {
@@ -17695,7 +17658,7 @@
    ],
    "ilk": "2026-09-24T12:03:11",
    "son": "2026-09-24T12:18:01",
-   "ad": "ÖZ-DENETİM 2. TUR · İş 1b · ████ OPEN · MERGEABLE) · dal ████-████ · (origin/main üstüne 2 co…",
+   "ad": "ÖZ-DENETİM 2. TUR · İş 1b · dal ████-████ · ████ portalı: tek pilot, iki çalışma biçimi kalktı\" · magician standardı 12. satır.",
    "gizli": 3,
    "alt": []
   },
@@ -17710,7 +17673,7 @@
    ],
    "ilk": "2026-09-24T12:18:48",
    "son": "2026-09-24T12:43:50",
-   "ad": "ÖZ-DENETİM 2. TUR · dal ████-site · ████ OPEN · MERGEABLE · CLEAN) · ( ; origin/main üstüne 2 comm…",
+   "ad": "ÖZ-DENETİM 2. TUR · dal ████-site · ████: sitede rakam yok, tek pilot, devam görüşmede 2-3 seçenek\" · magician standardı 12. satır.",
    "gizli": 2,
    "alt": []
   },
@@ -18250,7 +18213,7 @@
    ],
    "ilk": "2026-09-24T18:31:30",
    "son": "2026-09-24T18:44:26",
-   "ad": "ÖZ-DENETİM 3. TUR · dal ████-████ · (OPEN, taslak değil) · ( = + origin/main merge commit, force yok, rebase yok) · ████ beyanı: Stripe…",
+   "ad": "ÖZ-DENETİM 3. TUR · dal ████-████ · ████ beyanı: Stripe sözleri kalktı, bugünkü gerçek \" · magician standardı 12. satır.",
    "gizli": 3,
    "alt": []
   },
@@ -18370,8 +18333,8 @@
    ],
    "ilk": "2026-09-24T19:00:56",
    "son": "2026-09-24T19:17:57",
-   "ad": "ÖZ-DENETİM 1. TUR · dal ████-terimi · ████ OPEN · MERGEABLE · CLEAN, taslak değil) · ( ; origin…",
-   "gizli": 2,
+   "ad": "ÖZ-DENETİM 1. TUR · dal ████-terimi · ████: 'aylık iş' terimi 'aylık ████ döndü \" · magician standardı 12. satır.",
+   "gizli": 3,
    "alt": []
   },
   {
@@ -18385,8 +18348,8 @@
    ],
    "ilk": "2026-09-24T19:18:00",
    "son": "2026-09-24T19:38:32",
-   "ad": "ÖZ-DENETİM 4. TUR · dal ████-████ · (OPEN, taslak değil, MERGEABLE · CLEAN) · ( , ████ sözleri geri: yalnız bugün yanlış olanlar değ…",
-   "gizli": 3,
+   "ad": "ÖZ-DENETİM 4. TUR · dal ████-████ · magician standardı 12. satır.",
+   "gizli": 2,
    "alt": []
   },
   {
@@ -18460,8 +18423,8 @@
    ],
    "ilk": "2026-09-24T19:49:59",
    "son": "2026-09-24T20:07:39",
-   "ad": "ÖZ-DENETİM 3. TUR · İş 1b · ████ OPEN, taslak değil) · dal ████-████ · (████: KOK kaydı…",
-   "gizli": 4,
+   "ad": "ÖZ-DENETİM 3. TUR · İş 1b · dal ████-████ · ████ portalı: tek pilot, iki çalışma biçimi kalktı\" · magician standardı 12. satır…",
+   "gizli": 3,
    "alt": []
   },
   {
@@ -18580,7 +18543,7 @@
    ],
    "ilk": "2026-09-24T20:41:01",
    "son": "2026-09-24T20:46:47",
-   "ad": "ÖZ-DENETİM 5. TUR · dal ████-████ · (= + origin/main merge commit, force yok, rebase yok) · magician standardı 12. satır (`dkgzCY1z` · `f…",
+   "ad": "ÖZ-DENETİM 5. TUR · dal ████-████ · magician standardı 12. satır: \"sıkıcı mı · AI üretimi gibi mi · insider 'bunu bir magician mı yaptı?'…",
    "gizli": 2,
    "alt": []
   },
@@ -18655,8 +18618,8 @@
    ],
    "ilk": "2026-09-24T21:14:38",
    "son": "2026-09-24T21:33:57",
-   "ad": "ÖZ-DENETİM 2. TUR · dal ████-7-24 · ████ · = + `git merge origin/main` ( , birleşti; force yok)…",
-   "gizli": 2,
+   "ad": "ÖZ-DENETİM 2. TUR · dal ████-7-24 · = + `git merge origin/main` · magician standardı 12. satır.",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -18700,8 +18663,8 @@
    ],
    "ilk": "2026-09-24T22:00:10",
    "son": "2026-09-24T22:22:12",
-   "ad": "ÖZ-DENETİM 1. TUR · dal robots-canli · ████ · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`…",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 1. TUR · dal robots-canli · magician standardı 12. satır. Kod değişikliği yok; bu tur gövdeyi ve sayfayı tartar.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -18880,8 +18843,8 @@
    ],
    "ilk": "2026-09-25T01:33:01",
    "son": "2026-09-25T01:50:46",
-   "ad": "ÖZ-DENETİM 3. TUR · dal ████-7-24 · ████ · = (git merge origin/main 6346334, birleşti; force yo…",
-   "gizli": 2,
+   "ad": "ÖZ-DENETİM 3. TUR · dal ████-7-24 · = + k182 commit'i · origin/main 6346334 · magician standardı 12. satır.",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -18895,8 +18858,8 @@
    ],
    "ilk": "2026-09-25T01:35:18",
    "son": "2026-09-25T01:54:41",
-   "ad": "ÖZ-DENETİM 2. TUR · dal robots-canli · ████ · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`…",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 2. TUR · dal robots-canli · magician standardı 12. satır. 1. tur KALDI 2 engel + 8 engel-değil bulgu:. Bu tur: iki engel kapandı…",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -19195,8 +19158,8 @@
    ],
    "ilk": "2026-09-25T03:48:37",
    "son": "2026-09-25T04:01:18",
-   "ad": "ÖZ-DENETİM 1. TUR · dal app-sw-yenileme · ████ · magician standardı 12. satır (dkgzCY1z · fKqscbp8)…",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 1. TUR · dal app-sw-yenileme · magician standardı 12. satır. Denetçi INCOMPLETE dedi: PR gövdesinde magician tablosu yok, app/in…",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -19375,8 +19338,8 @@
    ],
    "ilk": "2026-09-25T04:24:16",
    "son": "2026-09-25T04:29:37",
-   "ad": "ORKESTRA.md ile Reader Claude şef karşılaştırması",
-   "gizli": 0,
+   "ad": "████ ile Reader Claude şef karşılaştırması",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -19435,8 +19398,8 @@
    ],
    "ilk": "2026-09-25T04:39:11",
    "son": "2026-09-25T04:56:29",
-   "ad": "ÖZ-DENETİM 4. TUR · dal robots-canli · ████ · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`…",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 4. TUR · dal robots-canli · magician standardı 12. satır. Bu koşunun adı PR60-oz-denetim-4; tek koşu, paralel koşu yok.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -19585,8 +19548,8 @@
    ],
    "ilk": "2026-09-25T05:10:24",
    "son": "2026-09-25T05:37:29",
-   "ad": "ÖZ-DENETİM 5. TUR · dal robots-canli · ████ · ( , 4. turla AYNI ; depo dosyası değişmedi) · magicia…",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 5. TUR · dal robots-canli · magician standardı 12. satır. Bu koşunun adı PR60-oz-denetim-5; tek koşu, paralel koşu yok.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -19615,8 +19578,8 @@
    ],
    "ilk": "2026-09-25T05:38:31",
    "son": "2026-09-25T06:02:15",
-   "ad": "ÖZ-DENETİM 4. TUR · dal ████-7-24 · ████ · = + `git merge origin/main` ( - ; force yok, çakışma…",
-   "gizli": 2,
+   "ad": "ÖZ-DENETİM 4. TUR · dal ████-7-24 · = + `git merge origin/main` · origin/main · magician standardı 12. satır.",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -19720,8 +19683,8 @@
    ],
    "ilk": "2026-09-25T07:58:31",
    "son": "2026-09-25T08:32:44",
-   "ad": "ÖZ-DENETİM 5. TUR · koşu adı -oz-denetim-5 · dal ████-7-24 · ████ · = + `git merge origin/main`…",
-   "gizli": 2,
+   "ad": "ÖZ-DENETİM 5. TUR · koşu adı pr59-oz-denetim-5 · dal ████-7-24 · = + `git merge origin/main` · origin/main · push · magician standardı…",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -19750,8 +19713,8 @@
    ],
    "ilk": "2026-09-25T08:32:55",
    "son": "2026-09-25T08:51:12",
-   "ad": "ÖZ-DENETİM 6. TUR · dal robots-canli · ████ · magician standardı 12. satır (`dkgzCY1z` · `fKqscbp8`…",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 6. TUR · dal robots-canli · magician standardı 12. satır. Bu koşunun adı PR60-oz-denetim-6; tek koşu, paralel koşu yok.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -19765,8 +19728,8 @@
    ],
    "ilk": "2026-09-25T09:11:41",
    "son": "2026-09-25T09:30:52",
-   "ad": "ÖZ-DENETİM 7. TUR · dal robots-canli · ████ · ( = + origin/main birleşmesi) · magician standardı 12…",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 7. TUR · dal robots-canli · magician standardı 12. satır. Bu koşunun adı PR60-oz-denetim-7; tek koşu, paralel koşu yok.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -19780,8 +19743,8 @@
    ],
    "ilk": "2026-09-25T09:44:03",
    "son": "2026-09-25T10:04:36",
-   "ad": "ÖZ-DENETİM 8. TUR · dal robots-canli · ████ · ( = + origin/main birleşmesi; 7. turla AYNI , depo do…",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 8. TUR · dal robots-canli · magician standardı 12. satır. Bu koşunun adı PR60-oz-denetim-8; tek koşu, paralel koşu yok.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -19810,8 +19773,8 @@
    ],
    "ilk": "2026-09-25T10:14:49",
    "son": "2026-09-25T10:32:56",
-   "ad": "ÖZ-DENETİM 9. TUR · dal robots-canli · ████ · ( ; 7. ve 8. turla AYNI , depo dosyası değişmedi) · m…",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 9. TUR · dal robots-canli · magician standardı 12. satır. Bu koşunun adı PR60-oz-denetim-9; tek koşu, paralel koşu yok.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -19855,12 +19818,12 @@
    ],
    "ilk": "2026-09-25T10:57:26",
    "son": "2026-09-25T11:05:27",
-   "ad": "ÖZ-DENETİM 1. TUR · dal favicon-ucgen · PR henüz açılmadı (bu turdan sonra açılacak) · magician standardı 12. satır (dkgzCY1z · fKqscbp8).…",
+   "ad": "ÖZ-DENETİM 1. TUR · dal favicon-ucgen · PR henüz açılmadı · magician standardı 12. satır. Tek koşu, paralel koşu yok. Depoya ve canlıya YAZ…",
    "gizli": 0,
    "alt": []
   },
   {
-   "kosu": 2,
+   "kosu": 1,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -19869,9 +19832,9 @@
     "site"
    ],
    "ilk": "2026-09-25T11:08:27",
-   "son": "2026-09-25T11:38:41",
-   "ad": "ÖZ-DENETİM 10. TUR · dal robots-canli · ████ · ( ; 7-9. turlarla AYNI , depo dosyası değişmedi) · m…",
-   "gizli": 1,
+   "son": "2026-09-25T11:15:55",
+   "ad": "ÖZ-DENETİM 10. TUR · dal robots-canli · magician standardı 12. satır. Bu koşunun adı PR60-oz-denetim-10; tek koşu, paralel koşu yok.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -19901,6 +19864,21 @@
    "ilk": "2026-09-25T11:11:07",
    "son": "2026-09-25T13:13:44",
    "ad": "/app ve n8n e-posta: yeni marka paleti PR",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "robot_sh"
+   ],
+   "sahip": [
+    "site"
+   ],
+   "ilk": "2026-09-25T11:17:39",
+   "son": "2026-09-25T11:38:41",
+   "ad": "ÖZ-DENETİM 10. TUR · dal robots-canli · magician standardı 12. satır. Bu koşunun adı PR60-oz-denetim-10; tek koşu, paralel koşu yok. Bu tur…",
    "gizli": 0,
    "alt": []
   },
@@ -19960,7 +19938,7 @@
    ],
    "ilk": "2026-09-25T11:38:53",
    "son": "2026-09-25T11:47:40",
-   "ad": "ÖZ-DENETİM 2. TUR · dal favicon-ucgen · PR henüz açılmadı (bu turdan sonra açılacak) · magician standardı 12. satır (dkgzCY1z · fKqscbp8).…",
+   "ad": "ÖZ-DENETİM 2. TUR · dal favicon-ucgen · PR henüz açılmadı · magician standardı 12. satır. Tek koşu, paralel koşu yok. Depoya ve canlıya YAZ…",
    "gizli": 0,
    "alt": []
   },
@@ -19975,8 +19953,8 @@
    ],
    "ilk": "2026-09-25T12:41:50",
    "son": "2026-09-25T12:59:21",
-   "ad": "ÖZ-DENETİM 1. TUR · dal palet-app-eposta · PR henüz açılmadı (gövde TASLAĞI) · ( , `git -C ████",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM 1. TUR · dal palet-app-eposta · PR henüz açılmadı · taban · origin/main · magician standardı 12. satır.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -20985,7 +20963,7 @@
    ],
    "ilk": "2026-09-25T23:59:32",
    "son": "2026-09-26T00:04:13",
-   "ad": "ÖZ-DENETİM (magician 12) · /robots · magician 1-16 çapraz bakış.",
+   "ad": "ÖZ-DENETİM · /robots · magician 1-16 çapraz bakış.",
    "gizli": 0,
    "alt": []
   },
@@ -21000,8 +20978,8 @@
    ],
    "ilk": "2026-09-26T00:05:54",
    "son": "2026-09-26T00:10:36",
-   "ad": "ÖZ-DENETİM (magician 12) · /robots · 2. koşu (1. koşu ████ : 4. soru KALDI; bu o bulgulara göre düzeltildi).",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM · /robots · 2. koşu.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -21015,8 +20993,8 @@
    ],
    "ilk": "2026-09-26T00:15:07",
    "son": "2026-09-26T00:23:13",
-   "ad": "ÖZ-DENETİM (magician 12) · /robots · 3. koşu (1. koşu ████ , 2. koşu ████ ; ikisinin bulguları bu 'de düzel…",
-   "gizli": 2,
+   "ad": "ÖZ-DENETİM · /robots · 3. koşu.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -21030,8 +21008,8 @@
    ],
    "ilk": "2026-09-26T00:21:25",
    "son": "2026-09-26T00:41:22",
-   "ad": "ÖZ-DENETİM · ████ · dal robot/h1-h2-konusma-hareket · magician standardı 12. satır (dkgzCY1z · fKqs…",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM · dal robot/h1-h2-konusma-hareket · magician standardı 12. satır. Denetçi INCOMPLETE dedi: PR gövdesinde magician tablosu yok, s…",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -21141,8 +21119,8 @@
    ],
    "ilk": "2026-09-26T00:24:48",
    "son": "2026-09-26T00:46:56",
-   "ad": "ÖZ-DENETİM (magician 12) · /robots · 4. koşu (önceki koşular: ████ · ; bulguları bu 'de düzeltildi).",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM · /robots · 4. koşu.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -21156,7 +21134,7 @@
    ],
    "ilk": "2026-09-26T00:44:24",
    "son": "2026-09-26T00:56:23",
-   "ad": "ÖZ-DENETİM 2. TUR · (değişmedi; yalnız gövde taslağı düzeltildi) · magician 12. satır (dkgzCY1z · fKqscbp8).",
+   "ad": "ÖZ-DENETİM 2. TUR · magician 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -21171,8 +21149,8 @@
    ],
    "ilk": "2026-09-26T00:48:06",
    "son": "2026-09-26T01:01:43",
-   "ad": "ÖZ-DENETİM (magician 12) · ████ · /robots · 5. koşu (önceki: ████ · ; bulguları düzeltildi).",
-   "gizli": 2,
+   "ad": "ÖZ-DENETİM · ████ · /robots · 5. koşu.",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -21186,7 +21164,7 @@
    ],
    "ilk": "2026-09-26T00:57:30",
    "son": "2026-09-26T01:06:16",
-   "ad": "ÖZ-DENETİM 3. TUR · (değişmedi; yalnız gövde taslağı) · magician 12. satır (dkgzCY1z · fKqscbp8).",
+   "ad": "ÖZ-DENETİM 3. TUR · magician 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -21201,8 +21179,8 @@
    ],
    "ilk": "2026-09-26T01:03:14",
    "son": "2026-09-26T01:15:45",
-   "ad": "ÖZ-DENETİM (magician 12) · /robots · 6. koşu, SON (önceki: ████ · ; bulguları düzeltildi).",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM · /robots · 6. koşu, SON.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -21231,8 +21209,8 @@
    ],
    "ilk": "2026-09-26T01:16:38",
    "son": "2026-09-26T01:28:24",
-   "ad": "ÖZ-DENETİM (magician 12) · /robots · 7. koşu (önceki 6 koşu: ████ · ; bulguları düzeltildi).",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM · /robots · 7. koşu.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -21276,8 +21254,8 @@
    ],
    "ilk": "2026-09-26T01:42:33",
    "son": "2026-09-26T02:27:06",
-   "ad": "ÖZ-DENETİM (magician 12) · /robots · 8. koşu (önceki 7 koşu: ████ … ; 7. koşunun üç bulgusu bu 'de düzeltildi).",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM · /robots · 8. koşu.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -21336,8 +21314,8 @@
    ],
    "ilk": "2026-09-26T02:28:43",
    "son": "2026-09-26T02:39:33",
-   "ad": "ÖZ-DENETİM (magician 12) · /robots · 9. koşu (8. koşu ████ : tek bulgu EN'de kesme iki biçim; bu 'de düzeltildi).",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM · /robots · 9. koşu.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -21351,8 +21329,8 @@
    ],
    "ilk": "2026-09-26T02:40:59",
    "son": "2026-09-26T02:58:10",
-   "ad": "ÖZ-DENETİM (magician 12) · /robots · 10. koşu (9. koşu ████ : tek bulgu EN'de sayı–ad uyumu, 14 yer; bu 'de düzeltildi).",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM · /robots · 10. koşu.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -21396,7 +21374,7 @@
    ],
    "ilk": "2026-09-26T17:12:48",
    "son": "2026-09-26T17:36:49",
-   "ad": "ÖZ-DENETİM (magician 12) · /robots/hareket + /recla/working-robots + ████-robots · gövde taslağı (yayımlanacak PR gövdesi, 12…",
+   "ad": "ÖZ-DENETİM · /robots/hareket + /recla/working-robots + ████-robots · gövde taslağı: kanıtlar aynı dizin ve bir üstü · kuralla…",
    "gizli": 1,
    "alt": []
   },
@@ -21410,9 +21388,9 @@
     "site"
    ],
    "ilk": "2026-09-26T17:17:25",
-   "son": "2026-09-26T17:39:07",
-   "ad": "ÖZ-DENETİM (magician 12) · 23 cevap sayfası · worktree ████ · dal robot/geo-recla-ce…",
-   "gizli": 1,
+   "son": "2026-09-26T17:44:22",
+   "ad": "ÖZ-DENETİM · 23 cevap sayfası · worktree · dal robot/geo-recla-cevap",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -21456,8 +21434,8 @@
    ],
    "ilk": "2026-09-26T17:22:52",
    "son": "2026-09-26T17:36:29",
-   "ad": "ÖZ-DENETİM (magician 12) · /robots · 11. koşu (10. koşu ████ : beş soru geçti, tek bulgu 'kurulu on altı sistem'; 'de düzel…",
-   "gizli": 1,
+   "ad": "ÖZ-DENETİM · /robots · 11. koşu.",
+   "gizli": 0,
    "alt": []
   },
   {
@@ -21545,7 +21523,7 @@
     "isci"
    ],
    "ilk": "2026-09-26T17:29:07",
-   "son": "2026-09-26T17:33:16",
+   "son": "2026-09-26T18:10:33",
    "ad": "K10 sözleşme ████ araştırması",
    "gizli": 1,
    "alt": []
@@ -21560,7 +21538,7 @@
     "isci"
    ],
    "ilk": "2026-09-26T17:29:43",
-   "son": "2026-09-26T17:39:05",
+   "son": "2026-09-26T18:12:00",
    "ad": "K11 kelime hacmi ve K13 onay modeli ████",
    "gizli": 1,
    "alt": []
@@ -21575,7 +21553,7 @@
     "isci"
    ],
    "ilk": "2026-09-26T17:30:27",
-   "son": "2026-09-26T17:38:57",
+   "son": "2026-09-26T18:22:48",
    "ad": "K12 kadro/alt ajan ve K14 logo hareketi ████",
    "gizli": 1,
    "alt": []
@@ -21590,7 +21568,7 @@
     "isci"
    ],
    "ilk": "2026-09-26T17:30:51",
-   "son": "2026-09-26T17:38:57",
+   "son": "2026-09-26T17:45:08",
    "ad": "Bugünkü Recla altyapısını ölç",
    "gizli": 0,
    "alt": []
@@ -21605,7 +21583,7 @@
     "isci"
    ],
    "ilk": "2026-09-26T17:32:29",
-   "son": "2026-09-26T17:38:56",
+   "son": "2026-09-26T18:04:10",
    "ad": "████ araması: dil anahtarı, menü, SSS",
    "gizli": 1,
    "alt": []
@@ -21620,7 +21598,7 @@
     "isci"
    ],
    "ilk": "2026-09-26T17:33:13",
-   "son": "2026-09-26T17:39:06",
+   "son": "2026-09-26T18:09:31",
    "ad": "████ araması: kanıt, sayaç, kurucu, dürüstlük",
    "gizli": 1,
    "alt": []
@@ -21650,7 +21628,7 @@
     "isci"
    ],
    "ilk": "2026-09-26T17:33:52",
-   "son": "2026-09-26T17:39:06",
+   "son": "2026-09-26T17:59:35",
    "ad": "████ araması: izin, indeks, onay kutusu, sohbet",
    "gizli": 1,
    "alt": []
@@ -21665,8 +21643,8 @@
     "site"
    ],
    "ilk": "2026-09-26T17:37:52",
-   "son": "2026-09-26T17:39:05",
-   "ad": "ÖZ-DENETİM (magician 12) · /robots/hareket + /recla/working-robots + ████-robots · 4. tur 2. koşu. 1. koşu KALDI (1 engel + 5…",
+   "son": "2026-09-26T17:50:03",
+   "ad": "ÖZ-DENETİM · /robots/hareket + /recla/working-robots + ████-robots · 4. tur 2. koşu. 1. koşu KALDI: İşçi altısını uyguladı:.…",
    "gizli": 1,
    "alt": []
   },
@@ -21680,8 +21658,158 @@
     "site"
    ],
    "ilk": "2026-09-26T17:37:57",
-   "son": "2026-09-26T17:39:06",
-   "ad": "ÖZ-DENETİM (magician 12) · /robots · 12. koşu (11. koşu ████ : 4/5; C1 'Kaynak İzi Robotu' · C2 'tek tek duruyor' · C3 'kur…",
+   "son": "2026-09-26T17:49:03",
+   "ad": "ÖZ-DENETİM · /robots · 12. koşu.",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T17:44:30",
+   "son": "2026-09-26T18:01:28",
+   "ad": "Bağımsız çürütme: Run Keyboard dosyası",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T17:45:53",
+   "son": "2026-09-26T18:05:22",
+   "ad": "Replace hard-coded 3 robot counts",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "robot_sh"
+   ],
+   "sahip": [
+    "site"
+   ],
+   "ilk": "2026-09-26T17:50:38",
+   "son": "2026-09-26T18:09:02",
+   "ad": "ÖZ-DENETİM · /robots · 13. koşu.",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "robot_sh"
+   ],
+   "sahip": [
+    "site"
+   ],
+   "ilk": "2026-09-26T17:52:58",
+   "son": "2026-09-26T17:59:54",
+   "ad": "ÖZ-DENETİM · logo-ana",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T17:54:01",
+   "son": "2026-09-26T18:01:42",
+   "ad": "Soğuk okur: sohbet sözlüğü ve davranış",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T18:03:47",
+   "son": "2026-09-26T18:31:25",
+   "ad": "Hat A parti 1: q1-q5 Google+Gemini",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T18:05:21",
+   "son": "2026-09-26T18:28:23",
+   "ad": "Hat B parti 1: ChatGPT q1-q20",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "robot_sh"
+   ],
+   "sahip": [
+    "site"
+   ],
+   "ilk": "2026-09-26T18:08:28",
+   "son": "2026-09-26T18:30:18",
+   "ad": "ÖZ-DENETİM · dal robot/kadro-tam-sayim · /robots kadro tam sayım + ████ ve /yatirimci robot sayısı · 1. koşu.",
+   "gizli": 1,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T18:19:46",
+   "son": "2026-09-26T18:31:19",
+   "ad": "Bağımsız çürütme K10 K11 K13",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-09-26T18:22:39",
+   "son": "2026-09-26T18:31:28",
+   "ad": "Bağımsız çürütme: A2-A10 ████ kararları",
    "gizli": 1,
    "alt": []
   },
@@ -21790,27 +21918,27 @@
   {
    "ad": "Bash",
    "tur": "arac_cagrisi",
-   "cagri": 65559
+   "cagri": 66634
   },
   {
    "ad": "Read",
    "tur": "arac_cagrisi",
-   "cagri": 8195
+   "cagri": 8270
   },
   {
    "ad": "Write",
    "tur": "arac_cagrisi",
-   "cagri": 3011
+   "cagri": 3040
   },
   {
    "ad": "Edit",
    "tur": "arac_cagrisi",
-   "cagri": 2995
+   "cagri": 3008
   },
   {
    "ad": "Grep",
    "tur": "arac_cagrisi",
-   "cagri": 1551
+   "cagri": 1558
   },
   {
    "ad": "WebFetch",
@@ -21825,12 +21953,12 @@
   {
    "ad": "Glob",
    "tur": "arac_cagrisi",
-   "cagri": 580
+   "cagri": 583
   },
   {
    "ad": "mcp__Claude_Browser__javascript_tool",
    "tur": "arac_cagrisi",
-   "cagri": 507
+   "cagri": 527
   },
   {
    "ad": "WebSearch",
@@ -21845,47 +21973,47 @@
   {
    "ad": "mcp__claude-in-chrome__javascript_tool",
    "tur": "arac_cagrisi",
-   "cagri": 398
+   "cagri": 405
   },
   {
    "ad": "ToolSearch",
    "tur": "arac_cagrisi",
-   "cagri": 371
+   "cagri": 382
   },
   {
    "ad": "mcp__Claude_Browser__browser_batch",
    "tur": "arac_cagrisi",
-   "cagri": 369
+   "cagri": 376
   },
   {
    "ad": "mcp__Claude_Browser__navigate",
    "tur": "arac_cagrisi",
-   "cagri": 330
+   "cagri": 339
   },
   {
    "ad": "Agent",
    "tur": "arac_cagrisi",
-   "cagri": 280
+   "cagri": 287
   },
   {
    "ad": "SendMessage",
    "tur": "arac_cagrisi",
-   "cagri": 258
+   "cagri": 281
   },
   {
    "ad": "mcp__Claude_Browser__computer",
    "tur": "arac_cagrisi",
-   "cagri": 216
+   "cagri": 229
+  },
+  {
+   "ad": "mcp__claude-in-chrome__computer",
+   "tur": "arac_cagrisi",
+   "cagri": 165
   },
   {
    "ad": "mcp__ccd_session_mgmt__send_message",
    "tur": "arac_cagrisi",
    "cagri": 154
-  },
-  {
-   "ad": "mcp__claude-in-chrome__computer",
-   "tur": "arac_cagrisi",
-   "cagri": 151
   },
   {
    "ad": "Workflow",
@@ -21900,42 +22028,47 @@
   {
    "ad": "SendUserFile",
    "tur": "arac_cagrisi",
-   "cagri": 105
+   "cagri": 107
   },
   {
    "ad": "Monitor",
    "tur": "arac_cagrisi",
-   "cagri": 98
+   "cagri": 99
   },
   {
    "ad": "mcp__Claude_Browser__resize_window",
    "tur": "arac_cagrisi",
-   "cagri": 98
-  },
-  {
-   "ad": "mcp__Claude_Browser__get_page_text",
-   "tur": "arac_cagrisi",
-   "cagri": 87
+   "cagri": 99
   },
   {
    "ad": "mcp__claude-in-chrome__navigate",
    "tur": "arac_cagrisi",
-   "cagri": 87
+   "cagri": 93
+  },
+  {
+   "ad": "mcp__Claude_Browser__get_page_text",
+   "tur": "arac_cagrisi",
+   "cagri": 88
   },
   {
    "ad": "mcp__Claude_Browser__preview_start",
    "tur": "arac_cagrisi",
-   "cagri": 78
+   "cagri": 82
   },
   {
    "ad": "SubagentHandback",
    "tur": "arac_cagrisi",
-   "cagri": 71
+   "cagri": 74
   },
   {
    "ad": "mcp__Claude_Browser__find",
    "tur": "arac_cagrisi",
    "cagri": 68
+  },
+  {
+   "ad": "ExitPlanMode",
+   "tur": "arac_cagrisi",
+   "cagri": 64
   },
   {
    "ad": "mcp__ccd_session__spawn_task",
@@ -21948,7 +22081,7 @@
    "cagri": 62
   },
   {
-   "ad": "ExitPlanMode",
+   "ad": "mcp__claude-in-chrome__tabs_context_mcp",
    "tur": "arac_cagrisi",
    "cagri": 61
   },
@@ -21958,17 +22091,17 @@
    "cagri": 59
   },
   {
-   "ad": "mcp__claude-in-chrome__tabs_context_mcp",
-   "tur": "arac_cagrisi",
-   "cagri": 57
-  },
-  {
    "ad": "mcp__ccd_session__mark_chapter",
    "tur": "arac_cagrisi",
    "cagri": 48
   },
   {
    "ad": "TaskStop",
+   "tur": "arac_cagrisi",
+   "cagri": 44
+  },
+  {
+   "ad": "ListAgents",
    "tur": "arac_cagrisi",
    "cagri": 43
   },
@@ -21980,12 +22113,7 @@
   {
    "ad": "mcp__claude-in-chrome__tabs_close_mcp",
    "tur": "arac_cagrisi",
-   "cagri": 38
-  },
-  {
-   "ad": "ListAgents",
-   "tur": "arac_cagrisi",
-   "cagri": 37
+   "cagri": 40
   },
   {
    "ad": "mcp__ccd_session_mgmt__list_sessions",
@@ -22000,7 +22128,7 @@
   {
    "ad": "mcp__claude-in-chrome__get_page_text",
    "tur": "arac_cagrisi",
-   "cagri": 30
+   "cagri": 31
   },
   {
    "ad": "Artifact",
@@ -22015,6 +22143,11 @@
   {
    "ad": "mcp__ccd_session_mgmt__archive_session",
    "tur": "arac_cagrisi",
+   "cagri": 29
+  },
+  {
+   "ad": "mcp__claude-in-chrome__tabs_create_mcp",
+   "tur": "arac_cagrisi",
    "cagri": 27
   },
   {
@@ -22023,17 +22156,17 @@
    "cagri": 26
   },
   {
-   "ad": "mcp__claude-in-chrome__tabs_create_mcp",
+   "ad": "mcp__Claude_Browser__tabs_context",
    "tur": "arac_cagrisi",
    "cagri": 25
   },
   {
-   "ad": "mcp__Claude_Browser__tabs_context",
+   "ad": "mcp__ccd_session_mgmt__list_events",
    "tur": "arac_cagrisi",
-   "cagri": 23
+   "cagri": 25
   },
   {
-   "ad": "mcp__ccd_session_mgmt__list_events",
+   "ad": "mcp__Claude_Browser__preview_stop",
    "tur": "arac_cagrisi",
    "cagri": 23
   },
@@ -22048,9 +22181,9 @@
    "cagri": 22
   },
   {
-   "ad": "mcp__Claude_Browser__preview_stop",
+   "ad": "Skill",
    "tur": "arac_cagrisi",
-   "cagri": 21
+   "cagri": 20
   },
   {
    "ad": "mcp__Claude_Browser__read_network_requests",
@@ -22058,7 +22191,12 @@
    "cagri": 20
   },
   {
-   "ad": "Skill",
+   "ad": "mcp__claude-in-chrome__find",
+   "tur": "arac_cagrisi",
+   "cagri": 20
+  },
+  {
+   "ad": "mcp__Claude_Browser__tabs_create",
    "tur": "arac_cagrisi",
    "cagri": 19
   },
@@ -22066,16 +22204,6 @@
    "ad": "mcp__ccd_session__dismiss_task",
    "tur": "arac_cagrisi",
    "cagri": 19
-  },
-  {
-   "ad": "mcp__claude-in-chrome__find",
-   "tur": "arac_cagrisi",
-   "cagri": 19
-  },
-  {
-   "ad": "mcp__Claude_Browser__tabs_create",
-   "tur": "arac_cagrisi",
-   "cagri": 18
   },
   {
    "ad": "mcp__Claude_Browser__tabs_close",
@@ -22109,6 +22237,11 @@
   },
   {
    "ad": "PushNotification",
+   "tur": "arac_cagrisi",
+   "cagri": 5
+  },
+  {
+   "ad": "mcp__ccd_session_mgmt__stop_session",
    "tur": "arac_cagrisi",
    "cagri": 5
   },
@@ -22238,11 +22371,6 @@
    "cagri": 1
   },
   {
-   "ad": "mcp__ccd_session_mgmt__stop_session",
-   "tur": "arac_cagrisi",
-   "cagri": 1
-  },
-  {
    "ad": "mcp__ccd_settings__set_setting",
    "tur": "arac_cagrisi",
    "cagri": 1
@@ -22260,157 +22388,157 @@
   {
    "ad": "echo",
    "tur": "komut",
-   "cagri": 55076
+   "cagri": 55736
   },
   {
    "ad": "grep",
    "tur": "komut",
-   "cagri": 48715
+   "cagri": 49650
   },
   {
    "ad": "cd",
    "tur": "komut",
-   "cagri": 34728
+   "cagri": 35418
   },
   {
    "ad": "head",
    "tur": "komut",
-   "cagri": 33741
+   "cagri": 34175
   },
   {
    "ad": "python3",
    "tur": "komut",
-   "cagri": 23093
+   "cagri": 23591
   },
   {
    "ad": "sed",
    "tur": "komut",
-   "cagri": 18487
+   "cagri": 18749
   },
   {
    "ad": "ls",
    "tur": "komut",
-   "cagri": 13191
+   "cagri": 13372
   },
   {
    "ad": "cat",
    "tur": "komut",
-   "cagri": 12916
-  },
-  {
-   "ad": "git",
-   "tur": "komut",
-   "cagri": 12489
+   "cagri": 13080
   },
   {
    "ad": "cut",
    "tur": "komut",
-   "cagri": 12432
+   "cagri": 12770
+  },
+  {
+   "ad": "git",
+   "tur": "komut",
+   "cagri": 12628
   },
   {
    "ad": "tail",
    "tur": "komut",
-   "cagri": 8344
+   "cagri": 8462
   },
   {
    "ad": "wc",
    "tur": "komut",
-   "cagri": 7316
-  },
-  {
-   "ad": "sort",
-   "tur": "komut",
-   "cagri": 4053
+   "cagri": 7408
   },
   {
    "ad": "awk",
    "tur": "komut",
-   "cagri": 3993
+   "cagri": 4214
+  },
+  {
+   "ad": "sort",
+   "tur": "komut",
+   "cagri": 4085
   },
   {
    "ad": "curl",
    "tur": "komut",
-   "cagri": 2522
+   "cagri": 2555
   },
   {
    "ad": "find",
    "tur": "komut",
-   "cagri": 2390
+   "cagri": 2432
   },
   {
    "ad": "date",
    "tur": "komut",
-   "cagri": 2319
+   "cagri": 2337
   },
   {
    "ad": "printf",
    "tur": "komut",
-   "cagri": 2287
-  },
-  {
-   "ad": "gh",
-   "tur": "komut",
-   "cagri": 2191
+   "cagri": 2328
   },
   {
    "ad": "tr",
    "tur": "komut",
-   "cagri": 2097
+   "cagri": 2212
+  },
+  {
+   "ad": "gh",
+   "tur": "komut",
+   "cagri": 2211
   },
   {
    "ad": "node",
    "tur": "komut",
-   "cagri": 2094
+   "cagri": 2136
   },
   {
    "ad": "mkdir",
    "tur": "komut",
-   "cagri": 1809
+   "cagri": 1836
   },
   {
    "ad": "uniq",
    "tur": "komut",
-   "cagri": 1688
+   "cagri": 1704
   },
   {
    "ad": "[",
    "tur": "komut",
-   "cagri": 1458
+   "cagri": 1472
   },
   {
    "ad": "cp",
    "tur": "komut",
-   "cagri": 1400
+   "cagri": 1412
   },
   {
    "ad": "sleep",
    "tur": "komut",
-   "cagri": 1070
+   "cagri": 1086
   },
   {
    "ad": "tee",
    "tur": "komut",
-   "cagri": 891
+   "cagri": 897
   },
   {
    "ad": "rm",
    "tur": "komut",
-   "cagri": 784
+   "cagri": 799
   },
   {
    "ad": "cmp",
    "tur": "komut",
-   "cagri": 742
+   "cagri": 751
   },
   {
    "ad": "diff",
    "tur": "komut",
-   "cagri": 619
+   "cagri": 627
   },
   {
    "ad": "bash",
    "tur": "komut",
-   "cagri": 561
+   "cagri": 566
   },
   {
    "ad": "id",
@@ -22420,22 +22548,22 @@
   {
    "ad": "pgrep",
    "tur": "komut",
-   "cagri": 418
+   "cagri": 424
   },
   {
    "ad": "shasum",
    "tur": "komut",
-   "cagri": 409
+   "cagri": 414
   },
   {
    "ad": "perl",
    "tur": "komut",
-   "cagri": 393
+   "cagri": 395
   },
   {
    "ad": "read",
    "tur": "komut",
-   "cagri": 370
+   "cagri": 375
   },
   {
    "ad": "which",
@@ -22445,12 +22573,17 @@
   {
    "ad": "seq",
    "tur": "komut",
-   "cagri": 278
+   "cagri": 279
   },
   {
    "ad": "ps",
    "tur": "komut",
-   "cagri": 254
+   "cagri": 262
+  },
+  {
+   "ad": "fold",
+   "tur": "komut",
+   "cagri": 198
   },
   {
    "ad": "chmod",
@@ -22458,14 +22591,9 @@
    "cagri": 196
   },
   {
-   "ad": "fold",
-   "tur": "komut",
-   "cagri": 188
-  },
-  {
    "ad": "stat",
    "tur": "komut",
-   "cagri": 187
+   "cagri": 190
   },
   {
    "ad": "psql",
@@ -22475,7 +22603,12 @@
   {
    "ad": "mv",
    "tur": "komut",
-   "cagri": 179
+   "cagri": 180
+  },
+  {
+   "ad": "lsof",
+   "tur": "komut",
+   "cagri": 160
   },
   {
    "ad": "dig",
@@ -22483,14 +22616,9 @@
    "cagri": 155
   },
   {
-   "ad": "lsof",
-   "tur": "komut",
-   "cagri": 153
-  },
-  {
    "ad": "dirname",
    "tur": "komut",
-   "cagri": 146
+   "cagri": 149
   },
   {
    "ad": "pg_ctl",
@@ -22500,7 +22628,7 @@
   {
    "ad": "pkill",
    "tur": "komut",
-   "cagri": 130
+   "cagri": 134
   },
   {
    "ad": "tar",
@@ -22523,19 +22651,34 @@
    "cagri": 103
   },
   {
-   "ad": "true",
-   "tur": "komut",
-   "cagri": 96
-  },
-  {
    "ad": "od",
    "tur": "komut",
-   "cagri": 94
+   "cagri": 98
+  },
+  {
+   "ad": "true",
+   "tur": "komut",
+   "cagri": 98
   },
   {
    "ad": "kill",
    "tur": "komut",
-   "cagri": 86
+   "cagri": 87
+  },
+  {
+   "ad": "sips",
+   "tur": "komut",
+   "cagri": 82
+  },
+  {
+   "ad": "test",
+   "tur": "komut",
+   "cagri": 82
+  },
+  {
+   "ad": "du",
+   "tur": "komut",
+   "cagri": 81
   },
   {
    "ad": "ex",
@@ -22543,29 +22686,14 @@
    "cagri": 81
   },
   {
-   "ad": "test",
+   "ad": "nl",
    "tur": "komut",
    "cagri": 81
   },
   {
-   "ad": "nl",
-   "tur": "komut",
-   "cagri": 80
-  },
-  {
-   "ad": "du",
-   "tur": "komut",
-   "cagri": 78
-  },
-  {
    "ad": "exit",
    "tur": "komut",
-   "cagri": 78
-  },
-  {
-   "ad": "sips",
-   "tur": "komut",
-   "cagri": 78
+   "cagri": 79
   },
   {
    "ad": "pwd",
@@ -22575,7 +22703,7 @@
   {
    "ad": "set",
    "tur": "komut",
-   "cagri": 72
+   "cagri": 73
   },
   {
    "ad": "w",
@@ -22588,19 +22716,19 @@
    "cagri": 49
   },
   {
-   "ad": "initdb",
+   "ad": "rev",
    "tur": "komut",
-   "cagri": 47
+   "cagri": 48
   },
   {
    "ad": "rsync",
    "tur": "komut",
-   "cagri": 47
+   "cagri": 48
   },
   {
-   "ad": "rev",
+   "ad": "initdb",
    "tur": "komut",
-   "cagri": 46
+   "cagri": 47
   },
   {
    "ad": "ln",
@@ -22610,7 +22738,7 @@
   {
    "ad": "paste",
    "tur": "komut",
-   "cagri": 43
+   "cagri": 45
   },
   {
    "ad": "npm",
@@ -22628,17 +22756,17 @@
    "cagri": 37
   },
   {
+   "ad": "print",
+   "tur": "komut",
+   "cagri": 36
+  },
+  {
    "ad": "file",
    "tur": "komut",
    "cagri": 33
   },
   {
    "ad": "jq",
-   "tur": "komut",
-   "cagri": 31
-  },
-  {
-   "ad": "print",
    "tur": "komut",
    "cagri": 31
   },
@@ -22653,12 +22781,12 @@
    "cagri": 26
   },
   {
-   "ad": "pr",
+   "ad": "xxd",
    "tur": "komut",
-   "cagri": 25
+   "cagri": 26
   },
   {
-   "ad": "xxd",
+   "ad": "pr",
    "tur": "komut",
    "cagri": 25
   },
@@ -22666,6 +22794,11 @@
    "ad": "sandbox-exec",
    "tur": "komut",
    "cagri": 24
+  },
+  {
+   "ad": "base64",
+   "tur": "komut",
+   "cagri": 22
   },
   {
    "ad": "sh",
@@ -22676,11 +22809,6 @@
    "ad": "touch",
    "tur": "komut",
    "cagri": 22
-  },
-  {
-   "ad": "base64",
-   "tur": "komut",
-   "cagri": 21
   },
   {
    "ad": "textutil",
@@ -22743,6 +22871,11 @@
    "cagri": 9
   },
   {
+   "ad": "rmdir",
+   "tur": "komut",
+   "cagri": 9
+  },
+  {
    "ad": "say",
    "tur": "komut",
    "cagri": 9
@@ -22774,11 +22907,6 @@
   },
   {
    "ad": "postgres",
-   "tur": "komut",
-   "cagri": 8
-  },
-  {
-   "ad": "rmdir",
    "tur": "komut",
    "cagri": 8
   },
@@ -22823,6 +22951,11 @@
    "cagri": 6
   },
   {
+   "ad": "column",
+   "tur": "komut",
+   "cagri": 5
+  },
+  {
    "ad": "crontab",
    "tur": "komut",
    "cagri": 5
@@ -22843,14 +22976,14 @@
    "cagri": 5
   },
   {
-   "ad": "time",
+   "ad": "swift",
    "tur": "komut",
    "cagri": 5
   },
   {
-   "ad": "column",
+   "ad": "time",
    "tur": "komut",
-   "cagri": 4
+   "cagri": 5
   },
   {
    "ad": "mg",
@@ -22859,11 +22992,6 @@
   },
   {
    "ad": "nc",
-   "tur": "komut",
-   "cagri": 4
-  },
-  {
-   "ad": "swift",
    "tur": "komut",
    "cagri": 4
   },
@@ -23125,17 +23253,17 @@
   {
    "ad": "kur_cerceve.py",
    "tur": "betik",
-   "cagri": 246
+   "cagri": 255
   },
   {
    "ad": "kur_r.py",
    "tur": "betik",
-   "cagri": 173
+   "cagri": 177
   },
   {
    "ad": "ipucu.py",
    "tur": "betik",
-   "cagri": 164
+   "cagri": 166
   },
   {
    "ad": "kasa.sh",
@@ -23145,7 +23273,7 @@
   {
    "ad": "bas.py",
    "tur": "betik",
-   "cagri": 146
+   "cagri": 151
   },
   {
    "ad": "n8n.sh",
@@ -23160,7 +23288,7 @@
   {
    "ad": "kur_log.py",
    "tur": "betik",
-   "cagri": 112
+   "cagri": 117
   },
   {
    "ad": "kur_insider.py",
@@ -23195,7 +23323,7 @@
   {
    "ad": "kur_ortak.py",
    "tur": "betik",
-   "cagri": 78
+   "cagri": 80
   },
   {
    "ad": "olc.js",
@@ -23210,7 +23338,7 @@
   {
    "ad": "robot.sh",
    "tur": "betik",
-   "cagri": 67
+   "cagri": 69
   },
   {
    "ad": "vt.sh",
@@ -23225,17 +23353,17 @@
   {
    "ad": "kur_cevap.py",
    "tur": "betik",
-   "cagri": 58
+   "cagri": 63
+  },
+  {
+   "ad": "envanter.py",
+   "tur": "betik",
+   "cagri": 57
   },
   {
    "ad": "kur_robotla.py",
    "tur": "betik",
    "cagri": 54
-  },
-  {
-   "ad": "envanter.py",
-   "tur": "betik",
-   "cagri": 52
   },
   {
    "ad": "n8n-yapi.test.mjs",
@@ -23246,6 +23374,11 @@
    "ad": "kur.py",
    "tur": "betik",
    "cagri": 48
+  },
+  {
+   "ad": "robots-envanter.test.mjs",
+   "tur": "betik",
+   "cagri": 46
   },
   {
    "ad": "sina.js",
@@ -23266,11 +23399,6 @@
    "ad": "kesit.py",
    "tur": "betik",
    "cagri": 41
-  },
-  {
-   "ad": "robots-envanter.test.mjs",
-   "tur": "betik",
-   "cagri": 40
   },
   {
    "ad": "teklif.py",
@@ -23338,17 +23466,22 @@
    "cagri": 30
   },
   {
-   "ad": "olcum.py",
-   "tur": "betik",
-   "cagri": 29
-  },
-  {
    "ad": "sayfa-tarihi.test.mjs",
    "tur": "betik",
-   "cagri": 29
+   "cagri": 30
+  },
+  {
+   "ad": "sayi-esligi.test.mjs",
+   "tur": "betik",
+   "cagri": 30
   },
   {
    "ad": "sozluk.py",
+   "tur": "betik",
+   "cagri": 30
+  },
+  {
+   "ad": "olcum.py",
    "tur": "betik",
    "cagri": 29
   },
@@ -23361,11 +23494,6 @@
    "ad": "q.py",
    "tur": "betik",
    "cagri": 28
-  },
-  {
-   "ad": "sayi-esligi.test.mjs",
-   "tur": "betik",
-   "cagri": 27
   },
   {
    "ad": "vercel.sh",
@@ -23403,17 +23531,17 @@
    "cagri": 24
   },
   {
+   "ad": "dogrula.py",
+   "tur": "betik",
+   "cagri": 23
+  },
+  {
    "ad": "ozet.py",
    "tur": "betik",
    "cagri": 23
   },
   {
    "ad": "ctx.py",
-   "tur": "betik",
-   "cagri": 22
-  },
-  {
-   "ad": "dogrula.py",
    "tur": "betik",
    "cagri": 22
   },
@@ -23443,6 +23571,11 @@
    "cagri": 21
   },
   {
+   "ad": "cip.py",
+   "tur": "betik",
+   "cagri": 20
+  },
+  {
    "ad": "denetim.py",
    "tur": "betik",
    "cagri": 20
@@ -23454,11 +23587,6 @@
   },
   {
    "ad": "bul.py",
-   "tur": "betik",
-   "cagri": 19
-  },
-  {
-   "ad": "cip.py",
    "tur": "betik",
    "cagri": 19
   },
@@ -23523,9 +23651,19 @@
    "cagri": 16
   },
   {
+   "ad": "sina.py",
+   "tur": "betik",
+   "cagri": 16
+  },
+  {
    "ad": "tr_sina.js",
    "tur": "betik",
    "cagri": 16
+  },
+  {
+   "ad": "cevap-sayfalari.test.mjs",
+   "tur": "betik",
+   "cagri": 15
   },
   {
    "ad": "ekran.js",
@@ -23553,22 +23691,12 @@
    "cagri": 14
   },
   {
-   "ad": "cevap-sayfalari.test.mjs",
-   "tur": "betik",
-   "cagri": 14
-  },
-  {
    "ad": "kapi_sina2.py",
    "tur": "betik",
    "cagri": 14
   },
   {
    "ad": "olc2.py",
-   "tur": "betik",
-   "cagri": 14
-  },
-  {
-   "ad": "sina.py",
    "tur": "betik",
    "cagri": 14
   },
@@ -23623,12 +23751,22 @@
    "cagri": 12
   },
   {
+   "ad": "magician_olc.py",
+   "tur": "betik",
+   "cagri": 12
+  },
+  {
    "ad": "mut.py",
    "tur": "betik",
    "cagri": 12
   },
   {
    "ad": "n8n-kilit.test.mjs",
+   "tur": "betik",
+   "cagri": 12
+  },
+  {
+   "ad": "olc375.js",
    "tur": "betik",
    "cagri": 12
   },
@@ -23673,17 +23811,17 @@
    "cagri": 11
   },
   {
-   "ad": "magician_olc.py",
-   "tur": "betik",
-   "cagri": 11
-  },
-  {
    "ad": "olc.cjs",
    "tur": "betik",
    "cagri": 11
   },
   {
    "ad": "olc3.py",
+   "tur": "betik",
+   "cagri": 11
+  },
+  {
+   "ad": "olcum-robotu.sh",
    "tur": "betik",
    "cagri": 11
   },
@@ -23734,11 +23872,6 @@
   },
   {
    "ad": "lh.py",
-   "tur": "betik",
-   "cagri": 10
-  },
-  {
-   "ad": "olc375.js",
    "tur": "betik",
    "cagri": 10
   },
@@ -23988,6 +24121,11 @@
    "cagri": 7
   },
   {
+   "ad": "kur_logo.py",
+   "tur": "betik",
+   "cagri": 7
+  },
+  {
    "ad": "kur_taslak_d.py",
    "tur": "betik",
    "cagri": 7
@@ -24093,6 +24231,11 @@
    "cagri": 6
   },
   {
+   "ad": "ex.py",
+   "tur": "betik",
+   "cagri": 6
+  },
+  {
    "ad": "ig_test.cjs",
    "tur": "betik",
    "cagri": 6
@@ -24118,11 +24261,6 @@
    "cagri": 6
   },
   {
-   "ad": "kur_logo.py",
-   "tur": "betik",
-   "cagri": 6
-  },
-  {
    "ad": "m15.py",
    "tur": "betik",
    "cagri": 6
@@ -24139,11 +24277,6 @@
   },
   {
    "ad": "olc5.py",
-   "tur": "betik",
-   "cagri": 6
-  },
-  {
-   "ad": "olcum-robotu.sh",
    "tur": "betik",
    "cagri": 6
   },
@@ -24278,11 +24411,6 @@
    "cagri": 5
   },
   {
-   "ad": "ex.py",
-   "tur": "betik",
-   "cagri": 5
-  },
-  {
    "ad": "fix2.py",
    "tur": "betik",
    "cagri": 5
@@ -24364,6 +24492,16 @@
   },
   {
    "ad": "kontrast_ozet.py",
+   "tur": "betik",
+   "cagri": 5
+  },
+  {
+   "ad": "lh.mjs",
+   "tur": "betik",
+   "cagri": 5
+  },
+  {
+   "ad": "logo-ana.test.mjs",
    "tur": "betik",
    "cagri": 5
   },
@@ -24653,6 +24791,11 @@
    "cagri": 4
   },
   {
+   "ad": "olcum_robotu.py",
+   "tur": "betik",
+   "cagri": 4
+  },
+  {
    "ad": "onizleme-olc.js",
    "tur": "betik",
    "cagri": 4
@@ -24718,6 +24861,11 @@
    "cagri": 4
   },
   {
+   "ad": "tasma.js",
+   "tur": "betik",
+   "cagri": 4
+  },
+  {
    "ad": "tekekran.py",
    "tur": "betik",
    "cagri": 4
@@ -24764,6 +24912,11 @@
   },
   {
    "ad": "03-mobil.js",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
+   "ad": "14-govde-kur-4tur.py",
    "tur": "betik",
    "cagri": 3
   },
@@ -24829,6 +24982,11 @@
   },
   {
    "ad": "cek.py",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
+   "ad": "cip2.py",
    "tur": "betik",
    "cagri": 3
   },
@@ -24914,6 +25072,11 @@
   },
   {
    "ad": "etiket375.js",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
+   "ad": "fis-yaz.py",
    "tur": "betik",
    "cagri": 3
   },
@@ -25203,11 +25366,6 @@
    "cagri": 3
   },
   {
-   "ad": "olcum_robotu.py",
-   "tur": "betik",
-   "cagri": 3
-  },
-  {
    "ad": "olu.py",
    "tur": "betik",
    "cagri": 3
@@ -25338,6 +25496,11 @@
    "cagri": 3
   },
   {
+   "ad": "sozluk_fark.py",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
    "ad": "spread.py",
    "tur": "betik",
    "cagri": 3
@@ -25419,11 +25582,6 @@
   },
   {
    "ad": "taslak_kur.py",
-   "tur": "betik",
-   "cagri": 3
-  },
-  {
-   "ad": "tasma.js",
    "tur": "betik",
    "cagri": 3
   },
@@ -25541,11 +25699,6 @@
    "ad": "yigin.sh",
    "tur": "betik",
    "cagri": 3
-  },
-  {
-   "ad": "14-govde-kur-4tur.py",
-   "tur": "betik",
-   "cagri": 2
   },
   {
    "ad": "a.sh",
@@ -25714,11 +25867,6 @@
   },
   {
    "ad": "cik.py",
-   "tur": "betik",
-   "cagri": 2
-  },
-  {
-   "ad": "cip2.py",
    "tur": "betik",
    "cagri": 2
   },
@@ -26248,6 +26396,11 @@
    "cagri": 2
   },
   {
+   "ad": "leak.py",
+   "tur": "betik",
+   "cagri": 2
+  },
+  {
    "ad": "lh2.py",
    "tur": "betik",
    "cagri": 2
@@ -26418,6 +26571,11 @@
    "cagri": 2
   },
   {
+   "ad": "olcum.mjs",
+   "tur": "betik",
+   "cagri": 2
+  },
+  {
    "ad": "olcum724.py",
    "tur": "betik",
    "cagri": 2
@@ -26564,6 +26722,11 @@
   },
   {
    "ad": "repo2.py",
+   "tur": "betik",
+   "cagri": 2
+  },
+  {
+   "ad": "rol.py",
    "tur": "betik",
    "cagri": 2
   },
@@ -27369,6 +27532,16 @@
   },
   {
    "ad": "bos_durum.js",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "bozuk.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "bozuk2.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -28743,6 +28916,11 @@
    "cagri": 1
   },
   {
+   "ad": "kafa-ana.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "kafa-ekran.mjs",
    "tur": "betik",
    "cagri": 1
@@ -28759,6 +28937,11 @@
   },
   {
    "ad": "kafa-standart.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "kafa-yesil.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -29248,7 +29431,12 @@
    "cagri": 1
   },
   {
-   "ad": "leak.py",
+   "ad": "leak2.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "leak3.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -29283,6 +29471,11 @@
    "cagri": 1
   },
   {
+   "ad": "list_dir.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "liste.py",
    "tur": "betik",
    "cagri": 1
@@ -29294,6 +29487,11 @@
   },
   {
    "ad": "logic.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "logo-ana-png.mjs",
    "tur": "betik",
    "cagri": 1
   },
@@ -29603,6 +29801,26 @@
    "cagri": 1
   },
   {
+   "ad": "num.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "num2.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "num3.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "num4.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "nums.py",
    "tur": "betik",
    "cagri": 1
@@ -29759,11 +29977,6 @@
   },
   {
    "ad": "olc_mham3.py",
-   "tur": "betik",
-   "cagri": 1
-  },
-  {
-   "ad": "olcum.mjs",
    "tur": "betik",
    "cagri": 1
   },
@@ -30438,11 +30651,6 @@
    "cagri": 1
   },
   {
-   "ad": "rol.py",
-   "tur": "betik",
-   "cagri": 1
-  },
-  {
    "ad": "roz.py",
    "tur": "betik",
    "cagri": 1
@@ -30488,6 +30696,11 @@
    "cagri": 1
   },
   {
+   "ad": "s.test.mjs",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "s11_ham.py",
    "tur": "betik",
    "cagri": 1
@@ -30509,6 +30722,11 @@
   },
   {
    "ad": "sablon_duzelt.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "sagla.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -31059,6 +31277,11 @@
   },
   {
    "ad": "tasma-canli.cjs",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "tasma-kadro.js",
    "tur": "betik",
    "cagri": 1
   },
@@ -32745,7 +32968,7 @@
    "parca": [
     {
      "id": "fis",
-     "sayi": 157
+     "sayi": 165
     },
     {
      "id": "etiket",
@@ -32753,7 +32976,7 @@
     },
     {
      "id": "gorev_txt",
-     "sayi": 168
+     "sayi": 171
     }
    ],
    "adlar": []
@@ -32781,7 +33004,7 @@
    "parca": [
     {
      "id": "karar_dosyasi",
-     "sayi": 124
+     "sayi": 130
     }
    ],
    "adlar": []
@@ -32791,11 +33014,11 @@
    "parca": [
     {
      "id": "kayit",
-     "sayi": 610
+     "sayi": 616
     },
     {
      "id": "rapor",
-     "sayi": 371
+     "sayi": 377
     },
     {
      "id": "hukum",
@@ -32879,7 +33102,7 @@
     },
     {
      "id": "robot",
-     "sayi": 357
+     "sayi": 361
     }
    ],
    "adlar": []
@@ -32921,14 +33144,14 @@
   "tanim": "$/Bilinc/orkestra/23-VIZYON-VE-TALEPLER.md:134",
   "is_listesi": "$/Bilinc/orkestra/21-IS-LISTESI-24eyl.md:66",
   "tetik": {
-   "kullanici": 475,
-   "sef_fisi": 168,
-   "zamanlayici": 174,
+   "kullanici": 477,
+   "sef_fisi": 171,
+   "zamanlayici": 177,
    "webhook": null
   },
   "bugun": {
-   "tus": 46,
-   "arac_cagrisi": 3982
+   "tus": 48,
+   "arac_cagrisi": 5350
   }
  }
 }
