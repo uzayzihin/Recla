@@ -625,6 +625,10 @@ def _dizin_ani(ad):
     return datetime.datetime(*[int(z.group(i)) for i in (1, 2, 3, 4, 5)], int(z.group(6) or 0)) if z else None
 
 
+def _kosu_kayitlari(kok=KOK, robot="*"):
+    """Robotların koşu kaydı klasörleri: Robotlar/<robot>/kayit/<klasör>, "_" ya da "." önekli olmayanlar (arşiv, fiş, sınama değil)."""
+    return [d for d in (kok/"Robotlar").glob("%s/kayit/*" % robot) if d.is_dir() and not d.name.startswith(("_", "."))]
+
 def kimlik_robotlari(kok=KOK):
     """Robotlar/<ad>/KIMLIK.md taşıyan klasörler. KIMLIK.md'siz klasör robot değildir."""
     r = kok/"Robotlar"
@@ -1850,8 +1854,10 @@ def ek_kategoriler(kok=KOK, dokum=DOKUM, oturum_listesi=(), etiket_sayisi=0, mus
                     ("kaynak_klasoru", _kaynak_klasoru(kok/"Masters")),
                     ("hafiza", len(hafiza))]),
       ("karar", [("karar_dosyasi", say((kok/"Bilinc/recla").glob("kararlar-*/**/*.md")))]),
-      ("kanit", [("kayit", sum(1 for d in (kok/"Robotlar").glob("*/kayit/*") if d.is_dir())), ("rapor", say((kok/"Robotlar").glob("*/kayit/*/rapor.md"))),
-                 ("hukum", say((kok/"Robotlar/organizasyon/kayit").glob("*/hukum.json")))]),
+      # Koşu kaydı klasörü = "_"/"." önekli olmayan (sayilar.robot_kayit ve kur_log ile aynı kural; "_fis", "_eski-…", "_kirmizi-…"
+      # koşu değil). Öz-denetim 12 5. koşu (Robotlar/site/kayit/20260927-011234): kart 627, JSON robot_kayit 624 diyordu.
+      ("kanit", [("kayit", len(_kosu_kayitlari(kok))), ("rapor", sum(1 for d in _kosu_kayitlari(kok) if (d/"rapor.md").is_file())),
+                 ("hukum", sum(1 for d in _kosu_kayitlari(kok, "organizasyon") if (d/"hukum.json").is_file()))]),
       ("tablo", [("tablo", len(tablo))]),
       ("sayfa", [("sitemap", len(re.findall(r"<loc>", sm)))]),
       ("uc", [("rewrite", len(rw)), ("webhook", wh), ("api", say(p for p in (DEPO/"api").glob("*") if p.is_file()))]),
@@ -1938,7 +1944,7 @@ def olc(kok=KOK, dokum=DOKUM, an=None, gunluk=True, birlesmeler=None):
         "is_akisi": len(wf), "is_akisi_sef": len(wf_sef),
         "oturum": len(ot), "sef_oturumu": len(sef), "isci_oturumu": sum(1 for o in ot if o["tur"] == "isci"),
         "robot_oturumu": sum(1 for o in ot if o["tur"] == "robot"),
-        "robot_kayit": sum(1 for d in (kok/"Robotlar").glob("*/kayit/*") if d.is_dir() and not d.name.startswith(("_", "."))),
+        "robot_kayit": len(_kosu_kayitlari(kok)),
         "sistem": sum(len(x["satir"]) for x in st), "sistem_durumlu": sum(1 for x in sis if x["sayilir"]),
         "arac_tam": len(at) + at_gizli, "arac_gizli": at_gizli, "arac_cagrisi": cagri, "arac": len(ar), "arac_sahip": len({_arac_sahip(x["id"]) for x in ar}),
         "kaynak_kayit": sum(x["kayit"] for x in ka),
@@ -2405,7 +2411,12 @@ def sina():
                 kirmizi += 1
         # Y · K1'in karşılığı: aynı klasöre (beta) KIMLIK.md konunca robot sayılır; sayım tanım dosyasına bağlı, klasöre değil
         (kok/"Robotlar"/"beta"/"KIMLIK.md").write_text("# Beta\n", encoding="utf-8")
+        ars = next((kok/"Robotlar").glob("*/kayit")) / "_arsiv-sinama"          # K25: arşiv klasörü koşu kaydı sayılmaz (iki sayı tek kural)
+        ars.mkdir()
         v2 = olc(kok=kok, dokum=dokum, an=an, gunluk=False, birlesmeler=[])
+        kk_ = lambda vv: next(p_["sayi"] for e_ in vv["ek"] if e_["id"] == "kanit" for p_ in e_["parca"] if p_["id"] == "kayit")
+        assert kk_(v2) == v2["sayilar"]["robot_kayit"] == v["sayilar"]["robot_kayit"] == kk_(v), (kk_(v2), v2["sayilar"]["robot_kayit"])
+        kirmizi += 1
         assert "beta" in [r["id"] for r in v2["robotlar"]] and v2["sayilar"]["robot"] == v["sayilar"]["robot"] + 1
         yesil += 1
     # K23 · kurulum günlüğünün vaka eşlemesi (envanter kurulum koşularını kur_log.oku_kurulum'dan okur): iki müşteri (biri vakasız)
