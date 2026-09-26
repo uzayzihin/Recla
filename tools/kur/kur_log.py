@@ -52,7 +52,8 @@ GENEL_KELIME = {"kosu", "kisi", "isletme", "denetim", "sayfa", "canli", "teshis"
 # Robot adları (sayfa başlığı ve yol izi). KISA AD TEK KAYNAKTAN: kur_ortak.KAYIT_AD (/robots rol dökümü de oradan basar).
 # F7 öz-denetim 3. tur Y6/Y7: ad iki sözlükte ayrı yazılıydı; İngilizcede /robots "setup robot" derken indiği sayfa
 # "build robot" diyordu. Burada yalnız sayfa başlığı ("…nun kaydı") yerel; kapı aşağıda ikisini karşılaştırır.
-# organizasyon ve site kadroda sayılmaz (plan v9.1 §5 "üst rol"; /robots "Üç robot, iki üst rol": Şef ve Reader Claude).
+# organizasyon ve site plan v9.1 §5'te "üst rol"dür (/robots hizmet bölümlerinde "(üst rol)"); kadro envanteri ikisini de adlı robot
+# olarak SAYAR (26 Eyl, kadro-tam-sayim: günlükler önce "üç robotluk kadroda sayılmaz" diyordu). Cümle envanterden kapılı: _kadroda().
 AD = {d: O.KAYIT_AD[d][:2] + O.KAYIT_BASLIK[d] for d in O.KAYIT_BASLIK}
 # KAPI (Y7): kadro robotunun sayfa başlığı kısa adıyla başlamalı ("satış robotu" → "Satış robotunun kaydı"); üst rolün
 # başlığı rolün kendi adını taşımaz, o yüzden onlar /robots kartındaki bağlantıyla aynı KAYIT_BASLIK dizgesinden basılır.
@@ -556,6 +557,13 @@ def _liste(m, satirlar, ad):
     return "".join(out)
 
 
+def _kadroda(ad):
+    """Günlük "kadroda adlı robot olarak sayılır" der; bu söz kadro envanterinden ölçülür (/robots aynı envanterden sayar).
+    Envanter robotu saymıyorsa ya da okunamıyorsa sayfa BASILMAZ (önce elle "üç robotluk kadroda sayılmaz" yazılıydı)."""
+    if ad not in O.kadro_sayimi()["sayilan"]:
+        raise SystemExit("kur_log: %s kadro envanterinin saydığı robotlarda yok; günlük 'kadroda sayılır' diyemez. BASILMADI" % ad)
+
+
 def _sayilar(ad, m, v):
     """Başlık sayısı · açıklama cümlesi · sayı satırı · dürüstlük notu. Hepsi veriden; elle sayı yok."""
     S, n, sy = m.s, v["sayi"]["toplam"], v["sayi"]
@@ -570,8 +578,9 @@ def _sayilar(ad, m, v):
              "Client results are still zero: these records are proxy evidence from robots working on Recla's own work.")
     if ad == "organizasyon":
         d = sy["dagilim"]
-        ne = S("Recla'da bir robotun yaptığı her değişikliği, işi yapan robot değil şefin ayrı denetçisi fişiyle karşılaştırır ve hükmünü yazar. Denetçi üç robotluk kadroda sayılmaz; üstteki iki rolden şefe bağlıdır. Bu sayfa o hükümlerin tamamı, en yenisi üstte.",
-               "At Recla, every change a robot makes is checked against its brief by the conductor's separate auditor, not by the robot that did the work, and the verdict is written down. The auditor is not counted in the three-robot crew; it belongs to the conductor, one of the two roles above it. This page lists all of those verdicts, newest first.") + " " + k("ormd8kWA", "SJ9l98kf")
+        _kadroda(ad)
+        ne = S("Recla'da bir robotun yaptığı her değişikliği, işi yapan robot değil şefin ayrı denetçisi fişiyle karşılaştırır ve hükmünü yazar. Denetçi de kadroda adlı robot olarak sayılır; üst rol olarak şefe bağlıdır. Bu sayfa o hükümlerin tamamı, en yenisi üstte.",
+               "At Recla, every change a robot makes is checked against its brief by the conductor's separate auditor, not by the robot that did the work, and the verdict is written down. The auditor is counted in the crew as a named robot too; it is a role above and reports to the conductor. This page lists all of those verdicts, newest first.") + " " + k("ormd8kWA", "SJ9l98kf")
         sayi = (rozet(m, "%d hükümden %d'%s geçti%s" % (n, d["aligned"], ek(d["aligned"]), an_tr),
                       "%d of %d verdicts passed%s" % (d["aligned"], n, an_en), olcum=True)
                 + "<span>" + S("%d saptı · %d eksik" % (d["drifted"], d["incomplete"]),
@@ -583,8 +592,9 @@ def _sayilar(ad, m, v):
         desc = ("Recla şefinin denetçisinin %d hükmünün tamamı, en yenisi üstte: saat, değişiklik numarası, hüküm. Geçmeyenler de listede; ayıklama yok." % n)
     elif ad == "site":
         hk, t = sy["hukum"], sy["tur"]
-        ne = S("Reader Claude Recla'nın sayfalarını kurar ve canlıda ölçer; her değişiklikten sonra iş ayrıca denetlenir. Site işi üç robotluk kadroda sayılmaz; üstteki iki rolden Reader Claude'undur. Bu sayfa koşuların tamamı, en yenisi üstte.",
-               "Reader Claude builds Recla's pages and measures them live; after every change the work is audited again. Site work is not counted in the three-robot crew; it belongs to Reader Claude, one of the two roles above it. This page lists every run, newest first.") + " " + k("SJ9l98kf", "fKqscbp8")
+        _kadroda(ad)
+        ne = S("Reader Claude Recla'nın sayfalarını kurar ve canlıda ölçer; her değişiklikten sonra iş ayrıca denetlenir. Site işi de kadroda sayılır: site robotu adlı robotlardan biridir, üst rol olarak Reader Claude'undur. Bu sayfa koşuların tamamı, en yenisi üstte.",
+               "Reader Claude builds Recla's pages and measures them live; after every change the work is audited again. Site work counts in the crew too: the site robot is one of the named robots and, as a role above, belongs to Reader Claude. This page lists every run, newest first.") + " " + k("SJ9l98kf", "fKqscbp8")
         acik = hk["gecti"] + hk["kaldi"]
         turler = sorted(t.items(), key=lambda x: -x[1])
         sayi = (rozet(m, "%d raporda açık hüküm: %d geçti · %d kaldı%s" % (acik, hk["gecti"], hk["kaldi"], an_tr),
