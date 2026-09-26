@@ -280,12 +280,16 @@ def isci_asistan(m, v, k, kim):
 def robotlar(m, v, k, kim):
     rb = v["robotlar"]
     s = v["sayilar"]
+    # Özet, satırlardaki dört durum etiketinin hepsini sayısıyla anar (öz-denetim 12-C3: "kurulu ya da kısmen kurulu" 16 "çalışıyor"u anmıyordu).
+    d_say = {d: sum(1 for r in rb if r["durum"] == d) for d in DURUM_SINIF}
     p = ['<section class="bolum" id="robotlar"><h2 class="gozetim">' + m.s("Adlı robotlar", "Named robots") + "</h2>"
          '<p class="duz">' + m.s(
-            "%d robot kurulu ya da kısmen kurulu%s. “Çalışıyor”: son %d günde saatli kaydı ya da canlı listede açık akışı var. “Kurulu”: tanım ve çalıştırılabilir parçası var, son %d günde kaydı yok ya da kaydı okunmadı. “Kısmen”: bir parçası açık, gerekli kanalı bağlı değil."
-            % (s["adli_robot"], (", %d robot kurulmadı" % s["robot_kurulmadi"]) if s["robot_kurulmadi"] else "; kurulmamış adlı robot yok", E.CALISIYOR_GUN, E.CALISIYOR_GUN),
-            "%d robots are installed or partly installed%s. “Running”: it has a timed record in the last %d days or a switched-on flow in the live list. “Installed”: it has a definition and a runnable part, but no record in the last %d days or its record was not read. “Partly”: one part is on, a required channel is not connected."
-            % (s["adli_robot"], (", %d is not installed" % s["robot_kurulmadi"]) if s["robot_kurulmadi"] else "; no named robot is uninstalled", E.CALISIYOR_GUN, E.CALISIYOR_GUN)) + "</p>"
+            "%d adlı robot: çalışıyor %d · kurulu %d · kısmen %d%s. “Çalışıyor”: son %d günde saatli kaydı ya da canlı listede açık akışı var. “Kurulu”: tanım ve çalıştırılabilir parçası var, son %d günde kaydı yok ya da kaydı okunmadı. “Kısmen”: bir parçası açık, gerekli kanalı bağlı değil."
+            % (s["adli_robot"], d_say["calisiyor"], d_say["kurulu"], d_say["kismen"],
+               (" · kurulmadı %d" % s["robot_kurulmadi"]) if s["robot_kurulmadi"] else "; kurulmamış adlı robot yok", E.CALISIYOR_GUN, E.CALISIYOR_GUN),
+            "%d named robots: running %d · installed %d · partly %d%s. “Running”: it has a timed record in the last %d days or a switched-on flow in the live list. “Installed”: it has a definition and a runnable part, but no record in the last %d days or its record was not read. “Partly”: one part is on, a required channel is not connected."
+            % (s["adli_robot"], d_say["calisiyor"], d_say["kurulu"], d_say["kismen"],
+               (" · not installed %d" % s["robot_kurulmadi"]) if s["robot_kurulmadi"] else "; no named robot is uninstalled", E.CALISIYOR_GUN, E.CALISIYOR_GUN)) + "</p>"
          '<div class="sistemler">']
     for r in rb:
         tr, en, ne_tr, ne_en = E.ROBOT_METIN.get(r["id"], (r["id"], r["id"]) + E.ROBOT_METIN_YOK)
@@ -317,8 +321,9 @@ def robotlar(m, v, k, kim):
     o = v["oturum"]
     rs = o["robot_sahibi"]
     # Öz-denetim 4 (Robotlar/site/kayit/20260926-002448): "robotu kayıtta yok 14" kalıbı kırıyordu ("ad + sayı").
-    ad = lambda i: E.ROBOT_METIN.get(i, (None, None))[0] or "robotu kayıtta olmayan"
-    ad_en = lambda i: E.ROBOT_METIN.get(i, (None, None))[1] or "no robot in the record"
+    # Liste içinde adın " · rol" eki kalkar: "Organizasyon robotu · denetçi 141" ayraçla karışıyordu (öz-denetim 12-C2).
+    ad = lambda i: (E.ROBOT_METIN.get(i, (None, None))[0] or "robotu kayıtta olmayan").split(" · ")[0]
+    ad_en = lambda i: (E.ROBOT_METIN.get(i, (None, None))[1] or "no robot in the record").split(" · ")[0]
     dokum_tr = " · ".join("%s %d" % (ad(i), n) for i, n in sorted(rs.items(), key=lambda x: (-x[1], x[0])))
     dokum_en = " · ".join("%s %d" % (ad_en(i), n) for i, n in sorted(rs.items(), key=lambda x: (-x[1], x[0])))
     # Öz-denetim 5: "döküm sayısı onu doğrulayan ikinci kaynaktır" beş çiftin beşinde tutmuyordu: döküm OTURUM sayar, satır KOŞU/hüküm.
