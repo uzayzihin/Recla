@@ -801,7 +801,7 @@ DIZIN = dict(
           "biCkn4qo"),
   eksen_sira=["musteri", "otomasyon", "gorunurluk"],
   # Dalga 4 (SAYFALAR_EK): hedef soruların dışında, soru evreninden seçilen sorular; yapay zekâ cevaplarında ölçülmediler.
-  ek_h2=("Daha fazla soru (altı motorda henüz ölçülmedi)", "More questions (not yet measured across six engines)"),
+  ek_h2=("Daha fazla soru ({ek_c_sayfa} tanesi yalnız Claude'da ölçüldü)", "More questions ({ek_c_sayfa} measured on Claude only)"),   # öz-denetim 225517 B7
   ek_giris=P("Bu {ek_sayisi} soru yukarıdaki hedef soruların dışında: insanların arama kutusuna yazdığı soru öbeklerinden seçildi. Bunlardan {ek_c_sayfa} sayfanın sorgusu {c100_tarih_tr} tarihinde yalnız Claude'a soruldu, toplam {ek_c_sorgu} sorgu: marka adı geçmeyen {ek_c_md} sorguda Recla anılmadı; adı geçen {ek_c_mk} sorguda Claude adı andı ama Recla'yı bulamadığını söyledi; recla.app hiçbir cevabın kaynakları arasında yoktu. Sorular ve sonuçlar [Claude'a {c100_soru} soru](/vaka/recla-geo#claude-100) tablosunda. Altı motorda önce ve sonra ölçümü henüz yok.",
              "These {ek_sayisi} questions are outside the target questions above: they were picked from the clusters of questions people type into search. The queries of {ek_c_sayfa} of these pages were asked to Claude alone on {c100_tarih_en}, {ek_c_sorgu} queries in all: in the {ek_c_md} without its name Recla was not named; in the {ek_c_mk} with its name Claude used the name but said it could not find Recla; and recla.app was not among the sources of any answer. The questions and results are in the table [{c100_soru} questions to Claude](/vaka/recla-geo#claude-100). A before-and-after measurement across six engines does not exist yet.",
              "tgbi10vb"),

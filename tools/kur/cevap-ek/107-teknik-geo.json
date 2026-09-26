@@ -4,7 +4,8 @@
   "düğme: 'geo' (Yapay zekâ görünürlüğü teşhisi; 99 m.4)",
   "ana sayfa FAQPage soru sayısı elle '8' (canlı) → {ana_sss_n} (bu daldaki index.html'den; 99 m.14)",
   "kopyalanabilir örnek: robots.txt kuralları (sitenin dosyasından, satır 7-17) ve bu sayfanın FAQPage etiketinden ilk soru; üreticinin kod bloğu türüyle (99 m.12)",
-  "scUvUjUp · zQK0um6B sözlüğe eklendi (kimlik_ekle.py; zQK0um6B ham künyeden), çipler taslaktaki yerine basıldı"
+  "scUvUjUp · zQK0um6B sözlüğe eklendi (kimlik_ekle.py; zQK0um6B ham künyeden), çipler taslaktaki yerine basıldı",
+  "öz-denetim 225517 B4 (26 Eyl): docs.perplexity.ai/guides/bots 308 → /docs/resources/perplexity-crawlers (200); alıntılanan cümleler yeni adreste birebir (curl)"
  ],
  "sayfa": {
   "no": 107,
@@ -28,7 +29,7 @@
     "nbjnnQSi"
    ],
    "_dayanak": [
-    "1. DIŞ https://developers.openai.com/api/docs/bots · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler · DIŞ https://docs.perplexity.ai/guides/bots (erişim) · iz biCkn4qo (cevap-dayanak.json) \"adding FAQs and how-to sections\" · iz nbjnnQSi (cevap-dayanak.json) (kurum etiketi) · DIŞ https://llmstxt.org/ (Author Jeremy Howard · Published September 3, 2024 · Modified August 10, 2026)",
+    "1. DIŞ https://developers.openai.com/api/docs/bots · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler · DIŞ https://docs.perplexity.ai/docs/resources/perplexity-crawlers (erişim) · iz biCkn4qo (cevap-dayanak.json) \"adding FAQs and how-to sections\" · iz nbjnnQSi (cevap-dayanak.json) (kurum etiketi) · DIŞ https://llmstxt.org/ (Author Jeremy Howard · Published September 3, 2024 · Modified August 10, 2026)",
     "2. DIŞ https://llmstxt.org/ (Author Jeremy Howard · Published September 3, 2024 · Modified August 10, 2026) \"An H1 with the name of the project or site. This is the only required section\" · \"A blockquote with a short summary\" · \"Zero or more markdown sections delimited by H2 headers, containing 'file lists'\"",
     "3. DIŞ https://llmstxt.org/ (Author Jeremy Howard · Published September 3, 2024 · Modified August 10, 2026) \"A proposal to standardise on using an /llms.txt file\" · DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"Doing so will neither harm nor help your site's visibility or rankings in Google Search, as Google Search ignores them.\"",
     "4. varlık cümlesi (00-ORDU-KURALLARI §3; cevap_metin.YAZAN) · ölçüm kayıtları",
@@ -44,14 +45,14 @@
     "bloklar": [
      {
       "tur": "p",
-      "tr": "robots.txt sitenin kökünde durur ve hangi tarayıcının nereye girebileceğini söyler. Arama cevapları için siteleri okuyan robotlar: ChatGPT için OAI-SearchBot ([OpenAI belgesi](https://developers.openai.com/api/docs/bots)), Claude için Claude-SearchBot ve Claude-User ([Anthropic sayfası](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler)), Perplexity için PerplexityBot ([Perplexity belgesi](https://docs.perplexity.ai/guides/bots)); Google'ın yapay zekâ özellikleri Google aramasının dizininden beslenir. Model eğitimi için ayrı adlar var: GPTBot, ClaudeBot ve Google-Extended; eğitimi kapatıp aramayı açık tutabilirsin.",
+      "tr": "robots.txt sitenin kökünde durur ve hangi tarayıcının nereye girebileceğini söyler. Arama cevapları için siteleri okuyan robotlar: ChatGPT için OAI-SearchBot ([OpenAI belgesi](https://developers.openai.com/api/docs/bots)), Claude için Claude-SearchBot ve Claude-User ([Anthropic sayfası](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler)), Perplexity için PerplexityBot ([Perplexity belgesi](https://docs.perplexity.ai/docs/resources/perplexity-crawlers)); Google'ın yapay zekâ özellikleri Google aramasının dizininden beslenir. Model eğitimi için ayrı adlar var: GPTBot, ClaudeBot ve Google-Extended; eğitimi kapatıp aramayı açık tutabilirsin.",
       "en": "robots.txt sits at the site root and says which crawler may go where. The crawlers that read for search answers are OAI-SearchBot for ChatGPT, Claude-SearchBot and Claude-User for Claude, and PerplexityBot for Perplexity; Google's AI features draw on the Google Search index. Model training uses separate names: GPTBot, ClaudeBot and Google-Extended; you can block training and keep search open.",
       "iz": [
        "tgbi10vb"
       ],
       "_dayanak": [
        "1. iz tgbi10vb (cevap-dayanak.json) \"we will also focus on the robots file\" · CANLI recla.app, 26 Eyl 2026 curl (saniyede ≤1 istek) /robots.txt: \"User-agent: *\" · \"Allow: /\" · \"Disallow: /ret\" · \"Disallow: /api/\" · yorum satırı \"robots.txt taramayı yönetir, indeksten çıkarmayı garanti etmez.\"",
-       "2. DIŞ https://developers.openai.com/api/docs/bots · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler · DIŞ https://docs.perplexity.ai/guides/bots · DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"rooted in our core Search ranking and quality systems\"",
+       "2. DIŞ https://developers.openai.com/api/docs/bots · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler · DIŞ https://docs.perplexity.ai/docs/resources/perplexity-crawlers · DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"rooted in our core Search ranking and quality systems\"",
        "3. DIŞ https://developers.openai.com/api/docs/bots GPTBot · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler ClaudeBot · DIŞ https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers (Google-Extended bölümü, Last updated 2026-07-14) Google-Extended (ayrı ürün jetonu)"
       ]
      },
@@ -388,9 +389,9 @@
     "en": "Make sure no rule in robots.txt blocks the search crawlers: OAI-SearchBot, Claude-SearchBot, Claude-User and PerplexityBot. With no block, \"Allow: /\" under \"User-agent: *\" is enough as far as robots.txt goes; Recla's is like that. Perplexity also recommends allowing requests from its published IP ranges; if your firewall cuts those requests, robots.txt alone is not enough.",
     "iz": [],
     "_dayanak": [
-     "1. DIŞ https://developers.openai.com/api/docs/bots · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler · DIŞ https://docs.perplexity.ai/guides/bots",
+     "1. DIŞ https://developers.openai.com/api/docs/bots · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler · DIŞ https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
      "2. CANLI recla.app, 26 Eyl 2026 curl (saniyede ≤1 istek) /robots.txt: \"User-agent: *\" · \"Allow: /\" · \"Disallow: /ret\" · \"Disallow: /api/\" · yorum satırı \"robots.txt taramayı yönetir, indeksten çıkarmayı garanti etmez.\"",
-     "3. DIŞ https://docs.perplexity.ai/guides/bots \"permitting requests from our published IP ranges\""
+     "3. DIŞ https://docs.perplexity.ai/docs/resources/perplexity-crawlers \"permitting requests from our published IP ranges\""
     ],
     "_b_sorusu": [
      "yapay zeka botlarına site nasıl açılır"

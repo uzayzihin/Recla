@@ -187,7 +187,7 @@
     },
     {
      "dosya": "02-ALTYAZI-ASR-SES.txt",
-     "satir": 0,
+     "satir": 19,
      "metin": "these three work together",
      "dayanak": "üçü birlikte"
     },
@@ -205,7 +205,7 @@
    "alinti": [
     {
      "dosya": "02-ALTYAZI-ASR-SES.txt",
-     "satir": 0,
+     "satir": 3,
      "metin": "a specific page for each one of them",
      "dayanak": "her konuya kendi sayfası"
     },

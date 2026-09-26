@@ -405,7 +405,12 @@ test('vaka: Claude 100 soru tablosu ölçüm kaydıyla birebir · 112 ve /cevapl
   const evet = (b) => (b ? 'evet' : 'hayır');
   for (const r of o.sonuclar) {
     const s = satir[r.no - 1];
-    assert.deepEqual(s.slice(0, 4), [String(r.no), r.sorgu, evet(r.anildi_cevapta), evet(r.anildi_kaynakta)], `satır ${r.no}`);
+    assert.deepEqual([s[0], s[1], s[2].split(/\s+·\s+/)[0], s[3]], [String(r.no), r.sorgu, evet(r.anildi_cevapta), evet(r.anildi_kaynakta)], `satır ${r.no}`);
+    // öz-denetim 225517 E1-yeni: markalı "evet" şerhsiz basılmaz; şerh Claude'un ham cevabındaki kendi cümlesi (birebir önek)
+    if (/recla/i.test(r.sorgu) && r.anildi_cevapta) {
+      const q = s[2].split(/\s+·\s+/).slice(1).join(' · ').trim().replace(/…$/, '');
+      assert.ok(q.length > 20 && r.cevap.replace(/\*\*/g, '').includes(q), `satır ${r.no}: markalı "evet" ham cevaptan alıntısız`);
+    }
     assert.equal(s[4], r.firmalar.length ? r.firmalar.join(', ') : 'firma yok', `satır ${r.no} firmalar`);
   }
   for (const rel of ['cevap/geo-araclari-ve-hizmetleri-karsilastirma.html', 'cevaplar.html']) {

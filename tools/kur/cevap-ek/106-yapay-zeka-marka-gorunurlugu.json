@@ -2,7 +2,8 @@
  "_kaynak": "Bilinc/recla/kararlar-25eyl/geo-ordu-2/taslak/06-yapay-zeka-marka-gorunurlugu.json · taslak birimi A · 26 Eyl 2026 · robot yazdı, insan onayı yok. Cümle dayanakları taslak dosyasında (06-yapay-zeka-marka-gorunurlugu.md).",
  "_degisiklik": [
   "düğme: 'geo' (Yapay zekâ görünürlüğü teşhisi; 99 m.4)",
-  "scUvUjUp · zQK0um6B sözlüğe eklendi (kimlik_ekle.py; zQK0um6B ham künyeden), çipler taslaktaki yerine basıldı"
+  "scUvUjUp · zQK0um6B sözlüğe eklendi (kimlik_ekle.py; zQK0um6B ham künyeden), çipler taslaktaki yerine basıldı",
+  "öz-denetim 225517 B4 (26 Eyl): docs.perplexity.ai/guides/bots 308 → /docs/resources/perplexity-crawlers (200); alıntılanan cümleler yeni adreste birebir (curl)"
  ],
  "sayfa": {
   "no": 106,
@@ -25,9 +26,9 @@
     "biCkn4qo"
    ],
    "_dayanak": [
-    "1. DIŞ https://developers.openai.com/api/docs/bots · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler · DIŞ https://docs.perplexity.ai/guides/bots (arama tarayıcısı) · DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) (yararlı içerik, başka yerlerde söylenen) · iz biCkn4qo (cevap-dayanak.json) (soru-cevap, başkalarının anması)",
-    "2. DIŞ https://developers.openai.com/api/docs/bots \"OAI-SearchBot is used to surface websites in search results in ChatGPT's search features\" · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler Claude-SearchBot / Claude-User · DIŞ https://docs.perplexity.ai/guides/bots PerplexityBot · DIŞ https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers (Google-Extended bölümü, Last updated 2026-07-14) \"grounding (providing content from the Google Search index to the model at prompt time …) in Gemini Apps\" · DIŞ https://developers.google.com/search/docs/appearance/ai-features (Last updated 2025-12-10)",
-    "3. DIŞ https://developers.openai.com/api/docs/bots \"Sites that are opted out of OAI-SearchBot will not be shown in ChatGPT search answers\" · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler \"Disabling Claude-SearchBot … may reduce your site's visibility\" · DIŞ https://docs.perplexity.ai/guides/bots \"we recommend allowing PerplexityBot\"",
+    "1. DIŞ https://developers.openai.com/api/docs/bots · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler · DIŞ https://docs.perplexity.ai/docs/resources/perplexity-crawlers (arama tarayıcısı) · DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) (yararlı içerik, başka yerlerde söylenen) · iz biCkn4qo (cevap-dayanak.json) (soru-cevap, başkalarının anması)",
+    "2. DIŞ https://developers.openai.com/api/docs/bots \"OAI-SearchBot is used to surface websites in search results in ChatGPT's search features\" · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler Claude-SearchBot / Claude-User · DIŞ https://docs.perplexity.ai/docs/resources/perplexity-crawlers PerplexityBot · DIŞ https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers (Google-Extended bölümü, Last updated 2026-07-14) \"grounding (providing content from the Google Search index to the model at prompt time …) in Gemini Apps\" · DIŞ https://developers.google.com/search/docs/appearance/ai-features (Last updated 2025-12-10)",
+    "3. DIŞ https://developers.openai.com/api/docs/bots \"Sites that are opted out of OAI-SearchBot will not be shown in ChatGPT search answers\" · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler \"Disabling Claude-SearchBot … may reduce your site's visibility\" · DIŞ https://docs.perplexity.ai/docs/resources/perplexity-crawlers \"we recommend allowing PerplexityBot\"",
     "4. varlık cümlesi (00-ORDU-KURALLARI §3; cevap_metin.YAZAN) · ölçüm kayıtları",
     "5. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:50 \"8 kimlik (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Googlebot, bingbot) × 4 adres … 32/32 HTTP 200\"; sınır aynı satırda: \"kimlik taklididir; gerçek tarayıcı IP'lerine sunucu/CDN davranışı ölçülmedi\" · ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:44 \"Marka dışı 11 sorguda (S1–S10, S12) Recla: Claude 0/11 · Gemini 0/11 · Google AI Mode 0/11 · Google AI Overview 0/11 (25 Eyl) · ChatGPT 0/11 · Perplexity 0/11 (24 Eyl)\"; sayılar sayfada yer tutucudan ({o4_md_*}, {o3_md_*})",
     "6. iç bağlantı: PR #75 cevap sayfası 2 (şef kararı 26 Eyl: ayrı sayfa kalır, ilk paragrafta ve SSS'de bağlanır)"
@@ -65,11 +66,11 @@
        },
        {
         "tur": "p",
-        "tr": "Perplexity: [Perplexity'nin tarayıcı belgesine](https://docs.perplexity.ai/guides/bots) göre PerplexityBot siteleri Perplexity'nin arama sonuçlarında göstermek için tarar ve temel model eğitimi için kullanılmaz; Perplexity görünmek için ona robots.txt'te izin vermeyi öneriyor.",
-        "en": "Perplexity: according to [Perplexity's crawler documentation](https://docs.perplexity.ai/guides/bots), PerplexityBot crawls to surface and link sites in Perplexity's search results and is not used for foundation-model training; Perplexity recommends allowing it in robots.txt.",
+        "tr": "Perplexity: [Perplexity'nin tarayıcı belgesine](https://docs.perplexity.ai/docs/resources/perplexity-crawlers) göre PerplexityBot siteleri Perplexity'nin arama sonuçlarında göstermek için tarar ve temel model eğitimi için kullanılmaz; Perplexity görünmek için ona robots.txt'te izin vermeyi öneriyor.",
+        "en": "Perplexity: according to [Perplexity's crawler documentation](https://docs.perplexity.ai/docs/resources/perplexity-crawlers), PerplexityBot crawls to surface and link sites in Perplexity's search results and is not used for foundation-model training; Perplexity recommends allowing it in robots.txt.",
         "iz": [],
         "_dayanak": [
-         "1. DIŞ https://docs.perplexity.ai/guides/bots \"designed to surface and link websites in search results on Perplexity. It is not used to crawl content for AI foundation models.\" · \"we recommend allowing PerplexityBot in your site's robots.txt file\""
+         "1. DIŞ https://docs.perplexity.ai/docs/resources/perplexity-crawlers \"designed to surface and link websites in search results on Perplexity. It is not used to crawl content for AI foundation models.\" · \"we recommend allowing PerplexityBot in your site's robots.txt file\""
         ]
        },
        {
@@ -106,7 +107,7 @@
          "scUvUjUp"
         ],
         "_dayanak": [
-         "1. DIŞ https://developers.openai.com/api/docs/bots · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler · DIŞ https://docs.perplexity.ai/guides/bots",
+         "1. DIŞ https://developers.openai.com/api/docs/bots · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler · DIŞ https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
          "2. CANLI recla.app, 26 Eyl 2026 curl (saniyede ≤1 istek) /robots.txt: \"User-agent: *\" · \"Allow: /\" · \"Disallow: /ret\" · \"Disallow: /api/\" · yorum satırı \"robots.txt taramayı yönetir, indeksten çıkarmayı garanti etmez.\""
         ]
        },
@@ -326,7 +327,7 @@
      "biCkn4qo"
     ],
     "_dayanak": [
-     "1. DIŞ https://docs.perplexity.ai/guides/bots \"we recommend allowing PerplexityBot in your site's robots.txt file and permitting requests from our published IP ranges\"",
+     "1. DIŞ https://docs.perplexity.ai/docs/resources/perplexity-crawlers \"we recommend allowing PerplexityBot in your site's robots.txt file and permitting requests from our published IP ranges\"",
      "2. iz tgbi10vb (cevap-dayanak.json) · iz biCkn4qo (cevap-dayanak.json)",
      "3. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:42 Perplexity S11 \"→ Rekla.AI\" (sayfada başka ürün adı yazılmadı)"
     ],
