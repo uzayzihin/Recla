@@ -583,7 +583,7 @@ def sistem_siniflari(m, v, k, kim):
     ozet_tr = " · ".join("%s %d" % (E.SISTEM_SINIF_METIN[x["sinif"]][0].lower(), len(x["satir"])) for x in st)
     ozet_en = " · ".join("%s %d" % (E.SISTEM_SINIF_METIN[x["sinif"]][1].lower(), len(x["satir"])) for x in st)
     p = ['<p class="duz">' + m.s("%d sistem, %d sınıf: %s. Her satır diskten ya da kayıttan sayıldı; akışların açık/kapalı durumu canlı listeden." % (say, len(st), ozet_tr),
-                                "%d systems in %d classes: %s. Every row was counted from disk or records; whether a flow is on or off comes from the live list." % (say, len(st), ozet_en)) + "</p>"
+                                "%d systems in %d classes: %s. Every row was counted from disk or records; whether a flow is on or off comes from the live list." % (say, len(st), ozet_en)) + " " + _iz(k, kim, ["a0GjG6td", "XJUqWH34"]) + "</p>"
          '<p class="aciklama">' + m.s("● açık ya da yüklü · ○ kapalı · ◐ kurulu, sayıya girmesi şef onayı bekliyor.",
                                      "● on or loaded · ○ off · ◐ installed, awaiting the conductor's approval to count.") + "</p>"]
     for x in st:
@@ -602,7 +602,7 @@ def arac_listesi(m, v, k, kim):
             "%d araç: dökümdeki araç çağrısı adı %d · Bash'in çalıştırdığı kabuk programı %d · betik %d · adı gizli %d. Toplam %d araç çağrısı. Program ve betik, bir Bash komutunun gerçekten çalıştırdığı addır (yol parçası düşer, yalnız dosya adı); değişken ataması ve tırnak içindeki kod araç sayılmaz."
             % (s["arac_tam"], n["arac_cagrisi"], n["komut"], n["betik"], s["arac_gizli"], s["arac_cagrisi"]),
             "%d tools: %d tool call names in the transcripts · %d shell programs run by Bash · %d scripts · %d with a hidden name. %d tool calls in total. A program or script is a name a Bash command actually ran (the path is dropped, only the file name stays); variable assignments and quoted code are not counted as tools."
-            % (s["arac_tam"], n["arac_cagrisi"], n["komut"], n["betik"], s["arac_gizli"], s["arac_cagrisi"])) + "</p>"]
+            % (s["arac_tam"], n["arac_cagrisi"], n["komut"], n["betik"], s["arac_gizli"], s["arac_cagrisi"])) + " " + _iz(k, kim, ["a0GjG6td", "XJUqWH34"]) + "</p>"]
     for t in ARAC_TUR:
         satir = ['<tr data-a><td>%s</td><td>%d</td></tr>' % (_e(x["ad"]), x["cagri"]) for x in at if x["tur"] == t]
         p.append('<details class="tik"><summary>' + m.s(*ARAC_TUR[t]) + '<span class="rozet">' + m.s("%d araç" % n[t], _say_en(n[t], "tools")) +
@@ -613,7 +613,7 @@ def ek_kategoriler(m, v, k, kim):
     ek = v.get("ek") or []
     p = ['<section class="bolum" id="ek"><h2 class="gozetim">' + m.s("Ek kategoriler: kadronun izi", "More categories: the crew's trail") + "</h2>"
          '<p class="duz">' + m.s("Robot, sistem ve araç dışında sayılan her şey: talimat, referans, karar, kanıt ve ötekiler. Hesaplarda yalnız ad, sırlarda ve müşterilerde yalnız sayı yazar.",
-                                "Everything counted beyond robots, systems and tools: instructions, references, decisions, evidence and more. Accounts show names only; secrets and clients show counts only.") + "</p>"
+                                "Everything counted beyond robots, systems and tools: instructions, references, decisions, evidence and more. Accounts show names only; secrets and clients show counts only.") + " " + _iz(k, kim, ["a0GjG6td", "XJUqWH34"]) + "</p>"
          '<div class="ek-izgara">']
     for x in ek:
         par = " · ".join("%s %s" % ("████" if q["sayi"] is None else str(q["sayi"]), E.EK_PARCA[q["id"]][0]) for q in x["parca"])
