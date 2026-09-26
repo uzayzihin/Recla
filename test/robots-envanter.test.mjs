@@ -116,7 +116,7 @@ function denetle(s, v) {
   const satir = (rb.match(/<div class="sistem">/g) || []).length;
   if (satir !== v.robotlar.length) sorun.push(`robot satırı ${satir}, envanterde ${v.robotlar.length}`);
   const dSay = (d) => v.robotlar.filter((r) => r.durum === d).length;
-  var_(`${S.adli_robot} adlı robot: çalışıyor ${dSay('calisiyor')} · kurulu ${dSay('kurulu')} · kısmen ${dSay('kismen')}${S.robot_kurulmadi ? ` · kurulmadı ${S.robot_kurulmadi}` : '; kurulmamış adlı robot yok'}.`, 'robot sayısı cümlesi');
+  var_(`${S.adli_robot} adlı robot: ${dSay('calisiyor')} çalışıyor · ${dSay('kurulu')} kurulu · ${dSay('kismen')} kısmen${S.robot_kurulmadi ? ` · ${S.robot_kurulmadi} kurulmadı` : '; kurulmamış adlı robot yok'}.`, 'robot sayısı cümlesi');
   if (dSay('calisiyor') + dSay('kurulu') + dSay('kismen') !== S.adli_robot) sorun.push('adlı robot durumlarının toplamı sayıdan sapıyor');
   for (const r of v.robotlar) {
     const k = r.kosu === null ? 'koşu sayısı kayıtta yok' : `${r.kosu} ${r.birim[0]}`;
@@ -310,4 +310,34 @@ test('kırmızı: tepe 1 ile tepe 2 arasına satır girerse durur', () => {
 test('kırmızı: büyük söz (empire) sayfaya düşerse durur', () => {
   const s = SAYFA.replace('<section class="bolum" id="ek">', '<section class="bolum" id="ek"><p>built an empire</p>');
   assert.ok(denetle(s, ENV).includes('büyük söz (empire) sayfada'));
+});
+
+// Sözlükteki düz kesme (denetçi 20260926-195327-pr73: EN'de hizmet bölümleri ve rol dökümü 31 yerde düz ' taşıyordu, görünür
+// metin taramasına görünmüyordu: dizgeler data-i18n ile JS'ten basılıyor). Tek istisna kilitli ipucu cümlesi (ipucu.py IZ_NASIL_*).
+const IPUCU = readFileSync(path.join(KOK, 'tools/kur/ipucu.py'), 'utf8');
+const IZ_NASIL = ['IZ_NASIL_TR', 'IZ_NASIL_EN'].map((ad) => {
+  const m = IPUCU.match(new RegExp(`^${ad} = "([^"]*)" % (IPUCU_\\w+)`, 'm'));
+  const ip = IPUCU.match(new RegExp(`^${m[2]} = "([^"]*)"`, 'm'));
+  return m[1].replace('%s', ip[1]);
+});
+function sozlukKesme(s) {
+  const satir = s.split('\n').find((x) => x.includes('var TR='));
+  const bul = [];
+  for (const [, k, v] of satir.matchAll(/"(k\d+)": "((?:[^"\\]|\\.)*)"/g)) {
+    let d = v;
+    for (const c of IZ_NASIL) d = d.split(c).join('');
+    for (const x of d.matchAll(/(?<=[\p{L}\p{N}])'(?=\p{L})|(?<=[sS])'(?=[\s,.;:)])/gu)) bul.push(`${k}: …${d.slice(Math.max(0, x.index - 15), x.index + 8)}…`);
+  }
+  return bul;
+}
+
+test('yeşil: TR/EN sözlükte düz kesme yalnız kilitli ipucu cümlesinde', () => {
+  assert.ok(IZ_NASIL.every((c) => SAYFA.includes(c)), 'ipucu cümlesi sayfada birebir değil');
+  assert.deepEqual(sozlukKesme(SAYFA), []);
+});
+
+test('kırmızı: sözlüğe düz kesme dönerse durur ("This section’s" → "This section\'s")', () => {
+  const s = SAYFA.replace('This section’s', "This section's");
+  assert.notEqual(s, SAYFA, 'örnek dizge sayfada yok');
+  assert.equal(sozlukKesme(s).length, 1);
 });
