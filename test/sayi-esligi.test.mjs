@@ -120,7 +120,10 @@ function denetle(d) {
   // 4 · /yatirimci "N kayıt" = günlüklerin toplamı (TR + EN)
   const tum = GUNLUK.reduce((t, g) => t + G[g].n, 0);
   const yc = coz(d['yatirimci.html']);
-  const ty = [...yc.matchAll(/\d+ kurulu sistem, \d+ robot, (\d+) kayıt/g), ...yc.matchAll(/\d+ built systems, \d+ robots, (\d+) records/g)];
+  // 26 Eyl (kadro-tam-sayim): robot sayısı bu cümleden çıktı, kendi günüyle ayrı yazılır ("…; kadroda N robot (26 Eyl envanteri)");
+  // robot sayısını aşağıdaki 7. kapı (robotSayisi) envanterle karşılaştırır.
+  // Cümlenin başıyla: şema düğümünün aria-label'ı da "N kurulu sistem, M kayıt" der (rolün toplamı, 3. kapıda ölçülür).
+  const ty = [...yc.matchAll(/Süreç kanıtım var: \d+ kurulu sistem, (\d+) kayıt/g), ...yc.matchAll(/I have process proof: \d+ built systems, (\d+) records/g)];
   if (ty.length < 3) sorun.push(`yatirimci.html: toplam kayıt cümlesi ${ty.length} (en az 3: görünür + TR + EN); kalıp okunamadı`);
   for (const m of ty) if (Number(m[1]) !== tum) sorun.push(`yatirimci.html: ${m[1]} kayıt diyor, günlüklerin toplamı ${tum}`);
 

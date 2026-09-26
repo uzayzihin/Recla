@@ -93,7 +93,8 @@ Sayfadaki **hiçbir sayı elle yazılmaz**. Hepsi `kur_ortak.olcum()`'dan:
 | içerikli (508) | `kart − kaldirilmis` (türetilir) |
 | kaldırılmış (3) | **sabit** `KAYITLI_KALDIRILMIS`; diskten türetilemiyor, kaynağı `01-DURUM` |
 | kurulu sistem (16) | `Robotlar/*/skills/*/SKILL.md` sayımı, `BEKLEYEN_SKILL` hariç |
-| robot (3) · yalnız `/` ve `/yatirimci` | `KADRO` dizinlerinde `KIMLIK.md` sayımı (`organizasyon` ve `site` üst rol, sayılmaz). **`/robots` bu sayıyı artık basmaz** (aşağıda: kadro envanteri); `/` ve `/yatirimci` yeniden basılana dek "3 robot" der |
+| robot · `/` · `/yatirimci` · `/robots` | **`olcum()`'dan değil**: kadro envanteri `envanter-son.json` → `sayilar.robot`, `kur_ortak.kadro_sayimi()` (`kur_kadro.oku()`, envanter kapısı; geçmezse sayfa BASILMAZ). Sayfa sayıyı envanterin günüyle basar ("robot (26 Eyl)", "26 Eyl envanteri"): kesitin anından ayrı ölçüm. 26 Eyl'e dek / ve /yatirimci `KADRO`'daki `KIMLIK.md` sayımından "3 robot" diyordu; `olcum()["robot"]` ve `["ust_rol"]` kalktı. Kapı: `test/sayi-esligi.test.mjs` 7 (rakamla her robot sayısı = envanter; yazıyla "üç robot" DUR) |
+| hizmet hattı (3) | `len(ROL)` yazıyla (`kur_ortak.hat_sayisi()`): şemanın düğümleri organized · optimized · systemized hizmet hattıdır, robot değil ("Üç hizmet hattı sırayla çalışır", `hat_cumlesi()`) |
 | kayıtlı koşu | `Robotlar/*/kayit/<zaman damgası>` benzersiz sayımı (denetçide yalnız `hukum.json` yazmış dizin) |
 | ölçüm tarihi | kaynak dosyaların en yeni `mtime`'ı |
 
