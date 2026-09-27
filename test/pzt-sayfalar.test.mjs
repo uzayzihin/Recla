@@ -129,7 +129,7 @@ test('kırmızı: robots meta · em dash · ölü iç bağlantı · askıdaki ad
   assert.ok(boz('supervise/pilot/index.html', (h) => h.replace('noindex,follow', 'index,follow')).some((x) => x.includes('robots index,follow')));
   assert.ok(boz('geo/index.html', (h) => h.replace('index,follow', 'noindex')).some((x) => x.includes('robots noindex')));
   assert.ok(boz('vaka/index.html', (h) => h.replace('</h1>', ' — ek</h1>')).some((x) => x.endsWith('em dash')));
-  // /cevaplar #75 ile basıldı (28 Eyl): ölü bağlantı örneği gerçekten olmayan bir yola taşındı (kapı aynı).
+  // /cevaplar #96'dan sonra yayına girdi (cevaplar.html): ölü bağlantı örneği yayında olmayan bir adresle
   assert.ok(boz('geo/index.html', (h) => h.replace('</main>', '<a href="/olmayan-sayfa">x</a></main>')).some((x) => x.includes('/olmayan-sayfa → 404')));
   assert.ok(boz('geo/index.html', (h) => h.replace('/#teshis-formu', '/#yok-boyle')).some((x) => x.includes('parçası yok')));
   assert.ok(boz('vaka/index.html', (h) => h.replace('</main>', '<a href="/vaka/supervise-geo">x</a></main>')).some((x) => x.includes('askıdaki adlı')));
@@ -169,16 +169,10 @@ test('/supervise/pilot: pilot başlamadı der, prototip bağlantılarının heps
   assert.equal(/(Hoca|Hanım|Bey)\b/.test(g), false, 'hitapla kişi adı');
 });
 
-// Landing v6 (28 Eyl): #75 ve #96 birleşti; kuralın amacı başka dalın site haritasının ADRES kümesine dokunmamaktı. Sayfa
-// tarihi kapısı (test/sayfa-tarihi, kur_cerceve) içeriği değişen sayfanın <lastmod>'unu günceller: yalnız o satırlar serbest.
-test('site haritası bu dalda değişmedi (sitemap #75 sonrası ek; yalnız <lastmod> satırı serbest)', () => {
-  const k = spawnSync('git', ['-C', KOK, 'diff', '--quiet', 'origin/main', '--', 'tools/kur/kur_musteri.py'], { encoding: 'utf8' });
-  assert.ok(k.status === 0 || k.status === 128, 'kur_musteri.py değişmiş');
-  const r = spawnSync('git', ['-C', KOK, 'diff', '-U0', 'origin/main', '--', 'sitemap.xml'], { encoding: 'utf8' });
-  if (r.status === 128) return;
-  const satir = r.stdout.split('\n').filter((l) => /^[+-](?![+-])/.test(l));
-  const disi = satir.filter((l) => !/^[+-]\s*<lastmod>\d{4}-\d\d-\d\d<\/lastmod>\s*$/.test(l));
-  assert.deepEqual(disi, [], 'sitemap.xml <lastmod> dışında değişmiş');
+// 28 Eyl: /vaka ve /geo satırlarını artık kur_vaka --dizin yazar (test/kucukler.test.mjs ölçer); sitemap bu kapıdan çıktı.
+test('kur_musteri.py bu dalda değişmedi', () => {
+  const r = spawnSync('git', ['-C', KOK, 'diff', '--quiet', 'origin/main', '--', 'tools/kur/kur_musteri.py'], { encoding: 'utf8' });
+  assert.ok(r.status === 0 || r.status === 128, 'kur_musteri.py değişmiş');
 });
 
 test('üretici: kur_vaka --dizin-sina kırmızı/yeşil geçer', () => {

@@ -22,6 +22,9 @@
 #   · Soğuk okur (28 Eyl, markayı bilmeyen işletme sahibi gözüyle): satır 4 (iz sayısı) çıktı; robot adları "Bu adımları yapan
 #     robotların adları:" ile açıklandı; itirazdaki "vekil kanıt" → "kanıt müşteride değil, Recla'da ölçüldü"; denetçi satırı
 #     "geçmeyenler dahil" der (6 saptı · 34 eksik neden yazılıyor, okura söylenir).
+#   · #99 denetçisinin soğuk okuru (28 Eyl, formu doldurmadı): hero'da kaynak izi kodu yok (lejant misyonda); "maskeli vaka"
+#     → "Adı gizli bir müşteri"; GEO bölümünde "GEO: yapay zekâ cevaplarında görünür olmak"; satır 1 Magician 10 cümlesi birebir;
+#     denetçi satırı önce denetçinin ne yaptığını söyler. Fiyat rakamı 0 kararı v6'nın (FIYAT-YENIDEN K1), değişmedi.
 import json, pathlib, re
 from kur_ortak import *
 from kur_ortak import _OLCUM_KOK, _AY, OlcumDurdu
@@ -210,7 +213,7 @@ def landing(takvim=""):
                  ("Cevap hazırlanırken dönen kaynak sayfa", "Source pages returned while answering", str(v["kaynak"])),
                  ("Bunlardan firmanın sayfası", "Of these, the firm's own pages", str(v["musteri"])),
                  ("Adıyla aramada sitenin sırası", "Site's rank when searched by name", "%d." % v["sira"]))
-        return ('<div class="taban%s"><p class="etiket">' % ek_sinif + S("Maskeli vaka · önce", "Masked case · before") + '</p><table>'
+        return ('<div class="taban%s"><p class="etiket">' % ek_sinif + S("Adı gizli bir müşteri · önce", "A client, name withheld · before") + '</p><table>'
                 + "".join('<tr><td>%s</td><td>%s</td></tr>' % (S(a, b_), c) for a, b_, c in satir)
                 + '</table><p class="sonra">' + S("Sonrası henüz ölçülmedi.", "After: not measured yet.") + '</p></div>')
 
@@ -221,17 +224,17 @@ def landing(takvim=""):
       '<p class="ust-satir" data-giris="1">' + S("Reader'ın sorusu: Paran neden girmiyor?", "Reader's question: Why isn't your money coming in?") + '</p>'
       '<h1 data-giris="2">' + S("Adını yapay zekâ cevaplarına taşımak için eksik olanı ölçer, onayınla sırasıyla kurarım.",
                                "To get your name into AI answers, I measure what's missing and, with your approval, set it up in order.")
-      + ' ' + k("01M0TQER954B12GZPNR0K228JT", "XJUqWH34") + '</h1>'
+      + '</h1>'
       '<p class="alt" data-giris="3">' + S("Sitesi olan ve müşterisi beklediği kadar gelmeyen işletmeler için. İlk adım on beş dakikalık ücretsiz müşteri kaçağı teşhisi.",
                                         "For businesses with a website whose customers aren't coming in as expected. The first step is a free fifteen-minute customer-leak diagnosis.")
-      + ' ' + k("zwJyUuIr", "HtOZxJJZ") + '</p>'
+      + '</p>'
       '<div class="eylem" data-giris="4">' + dugme()
       + '<details class="pencere"><summary>' + S("Ölçümü gör →", "See the measurement →") + '</summary><div class="ic"><p>'
       + S("Bir danışmanlık firmasının alanında, firma adının geçmediği %d soru bir yapay zekâ modeline soruldu: firma %d kez anıldı. Cevaplar hazırlanırken dönen %d kaynak sayfanın %d tanesi firmanın sayfasıydı. Adıyla arandığında sitesi %d. sırada; yani adıyla bulunuyor, alanındaki sorularda anılmıyor. Sonrası henüz ölçülmedi."
           % (v["soru"], v["anilma"], v["kaynak"], v["musteri"], v["sira"]),
           "In a consulting firm's field, an AI model was asked %d questions that didn't include the firm's name: it named the firm %d times. Of the %d source pages returned while the answers were prepared, %d were the firm's. Searched by name, its site ranks %d; so it can be found by name, yet it isn't named in its field's questions. The \"after\" isn't measured yet."
           % (v["soru"], v["anilma"], v["kaynak"], v["musteri"], v["sira"]))
-      + ' ' + k("XJUqWH34", "QaqyxM6Q") + '</p></div></details></div>'
+      + '</p></div></details></div>'
       + taban_tablo() + '</section>')
 
     # 2.4 · KANIT (2.4a kayıt · 2.4b içeriden görünen · 2.4c sayaç şeridi)
@@ -240,12 +243,12 @@ def landing(takvim=""):
       '<h2>' + S("Robotların kaydını oku", "Read the robots' log") + '</h2>'
       '<p class="tarih-satiri">' + S("Sayıların ölçüm günü: %s" % OLCUM["tarih_tr_uzun"], "Numbers measured on: %s" % OLCUM["tarih_en_uzun"]) + '</p>'
       '<ul class="kayit">'
-      '<li>' + S("Recla'yı robotları inşa ediyor ve çalıştırıyor: site robotunun %d koşusu açık kayıtta." % site_kosu,
-                 "Recla's robots build and run it: the site robot's %d runs are in the open log." % site_kosu) + ' ' + k("XJUqWH34") + kayit_bag(m, "site") + '</li>'
+      '<li>' + S("Recla'yı Recla'nın robotları inşa ediyor ve çalıştırıyor: site robotunun %d koşusu açık kayıtta." % site_kosu,
+                 "Recla is built and run by Recla's own robots: the site robot's %d runs are in the open log." % site_kosu) + ' ' + k("XJUqWH34") + kayit_bag(m, "site") + '</li>'
       '<li>' + S("Müşteri sonucum henüz yok.", "My client result: none yet.") + ' ' + k("UlyZHxIs") + '</li>'
       '<li>' + S("Onayın olmadan dışarı hiçbir mesaj gitmez.", "No message goes out without your yes.") + ' ' + k("ormd8kWA") + kayit_bag(m, "satis") + '</li>'
-      '<li>' + S("Ayrı bir denetçinin kaydı, geçmeyenler dahil: %d hükümden %d'%s geçti (%s), %d saptı, %d eksik." % (kv["toplam"], d["aligned"], sayi_iyelik(d["aligned"]), kv["an_tr"], d["drifted"], d["incomplete"]),
-                 "A separate auditor's log, failures included: %d of %d verdicts passed (%s), %d drifted, %d incomplete." % (d["aligned"], kv["toplam"], kv["an_en"], d["drifted"], d["incomplete"]))
+      '<li>' + S("Robotların işini ayrı bir denetçi kontrol eder. Kaydı, geçmeyenler dahil: %d hükümden %d'%s geçti (%s), %d saptı, %d eksik." % (kv["toplam"], d["aligned"], sayi_iyelik(d["aligned"]), kv["an_tr"], d["drifted"], d["incomplete"]),
+                 "A separate auditor checks the robots' work. Its log, failures included: %d of %d verdicts passed (%s), %d drifted, %d incomplete." % (d["aligned"], kv["toplam"], kv["an_en"], d["drifted"], d["incomplete"]))
       + ' ' + k("SJ9l98kf") + kayit_bag(m, "organizasyon") + '</li>'
       '<li>' + S("Ölçülmeyen şey vaka dosyamda boş durur, tahminle doldurulmaz.", "What isn't measured stays blank in my case file. No guesses.") + ' ' + k("NYO8E9eD") + '</li>'
       '<li>' + S("Tek tuş, tek eylem: robotların koşuları açık kayda basılır.", "One key, one action: the robots' runs are printed to an open log.") + '</li>'
@@ -290,7 +293,8 @@ def landing(takvim=""):
     b.append('<section class="bolum" id="geo">'
       '<p class="ust-satir">' + S("Biri yapay zekâya senin gibi bir işletme sorduğunda", "When someone asks AI for a business like yours") + '</p>'
       '<h2 class="kimlik-kutu">' + UCGEN + S("GEO robotu", "The GEO robot") + '</h2>'
-      '<p class="alt-etiket">' + S("kurulum robotunun (run optimized) GEO işi", "the GEO work of the build robot (run optimized)") + '</p>'
+      '<p class="alt-etiket">' + S("GEO: yapay zekâ cevaplarında görünür olmak. Bu iş kurulum robotunun (run optimized) işidir.",
+                                "GEO: being visible in AI answers. This is work done by the build robot (run optimized).") + '</p>'
       '<p class="soru">' + S("Para getiren işin internette nerede kaçıyor?", "Where is the work that brings your money in leaking online?") + '</p>'
       '<p class="duz" style="margin-top:10px">' + S("Yapay zekâ seni anmıyorsa, GEO robotu önce nerede durduğunu ölçer, sonra neyin düzelmesi gerektiğini sırasıyla listeler.",
                                                   "If AI doesn't name your business, the GEO robot first measures where you stand, then lists what to fix, in order.") + ' ' + k("HK7J3lxd", "tgbi10vb") + '</p>'

@@ -895,21 +895,48 @@ def dizin_uret(hedef=None, kaynak=None, sessiz=False):
     plan = {DIZIN_CIKTI: dizin_html(vakalar), GEO_CIKTI: geo_html(ana, robots, adsiz)}
     for yol, doc in plan.items():
         dizin_kapilari(doc, kaynak, str(yol), {y.as_posix(): d for y, d in plan.items()})
+    xml = dizin_sitemap(kaynak, plan)            # okunan harita kaynaktan, yazılan hedefe (RECLA_HEDEF boş dizin olabilir)
     for yol, doc in plan.items():
         (hedef / yol).parent.mkdir(parents=True, exist_ok=True)
         (hedef / yol).write_text(doc, encoding="utf-8")
+    (hedef / "sitemap.xml").write_text(xml, encoding="utf-8")
     if not sessiz:
-        print("kur_vaka --dizin: %s (%d vaka) · %s" % (DIZIN_CIKTI, len(vakalar), GEO_CIKTI))
+        print("kur_vaka --dizin: %s (%d vaka) · %s · sitemap %s" % (DIZIN_CIKTI, len(vakalar), GEO_CIKTI, " ".join(DIZIN_HARITA)))
     return plan
 
 
+# Site haritası (27 Eyl 23:xx ölçüm: #96 /vaka ve /geo'yu canlıya aldı, sitemap.xml'e girmediler; #96 denetçisi). Satırı sayfanın
+# üreticisi yazar, elle değil: kur_cevap.sitemap_yaz (var olanın yalnız lastmod'u, yoksa danışmanlık vakasının ardına).
+# noindex kuralı (sitemap.xml başlık yorumu): yalnız index,follow sayfa girer; dizin_kapilari zaten durdurur, burada ikinci kez
+# bakılır ki kapı gevşerse noindex sayfa haritaya sızmasın. lastmod = sayfa_tarihi (kur_cerceve --tarih-denetle ile aynı ölçü).
+DIZIN_HARITA = {"/vaka": (DIZIN_CIKTI, "weekly", "0.6"), "/geo": (GEO_CIKTI, "monthly", "0.7")}
+
+
+def dizin_sitemap(kaynak, plan):
+    import kur_cevap as _C              # yerel içe aktarma: kur_cevap kur_vaka'yı içe aktarıyor (döngü)
+    import kur_ortak as _O
+    sm = kaynak / "sitemap.xml"
+    if not sm.is_file():
+        dizin_dur("sitemap.xml yok")
+    girdi = []
+    for url, (yol, cf, pr) in DIZIN_HARITA.items():
+        doc = plan[yol]
+        if re.findall(r'<meta name="robots" content="([^"]+)"', doc) != ["index,follow"]:
+            dizin_dur("%s: noindex sayfa site haritasına girmez" % yol)
+        girdi.append((_C.SITE + url, _O.sayfa_tarihi(yol.as_posix(), doc).isoformat(), cf, pr))
+    try:
+        return _C.sitemap_yaz(sm.read_text(encoding="utf-8"), girdi)
+    except SystemExit as e:
+        dizin_dur(str(e))
+
+
 def dizin_sina():
-    """Kırmızı: her bozukluk DURUR ve yazılan dosya 0. Yeşil: temiz basım iki dosya."""
+    """Kırmızı: her bozukluk DURUR ve yazılan dosya 0. Yeşil: temiz basım iki sayfa + sitemap satırları."""
     kok = pathlib.Path(HEDEF)
     sonuc = []
 
     def kopya(t):
-        for a in ("index.html", "robots.html", "kvkk.html", "iletisim.html"):
+        for a in ("index.html", "robots.html", "kvkk.html", "iletisim.html", "sitemap.xml"):
             shutil.copy(kok / a, t / a)
         shutil.copytree(kok / "vaka", t / "vaka")
         (t / "vaka" / "index.html").unlink(missing_ok=True)
@@ -933,12 +960,14 @@ def dizin_sina():
         ("vaka açıklamasında em dash", "vaka/danismanlik-gorunurluk/index.html", '<meta name="description" content="', '<meta name="description" content="Ek — '),
         ("vaka açıklamasında araç adı", "vaka/danismanlik-gorunurluk/index.html", '<meta name="description" content="', '<meta name="description" content="ChatGPT '),
         ("kvkk sayfası yok (ölü iç bağlantı)", "kvkk.html", None, None),
+        ("sitemap.xml yok", "sitemap.xml", None, None),
     ]
-    BEKLENEN = {'/ görünürlük cümlesi değişti': 'kaynakta birebir yok', '/ ücret cümlesi değişti': 'kaynakta birebir yok', '/robots teşhis rozeti değişti': 'demiyor', 'vaka tabanı okunamıyor': 'taban', 'vaka adı sızdı': 'müşteri adı', 'vaka açıklamasında em dash': 'em dash', 'vaka açıklamasında araç adı': 'araç adı', 'kvkk sayfası yok (ölü iç bağlantı)': 'iç bağlantı dosyasız'}
+    BEKLENEN = {'/ görünürlük cümlesi değişti': 'kaynakta birebir yok', '/ ücret cümlesi değişti': 'kaynakta birebir yok', '/robots teşhis rozeti değişti': 'demiyor', 'vaka tabanı okunamıyor': 'taban', 'vaka adı sızdı': 'müşteri adı', 'vaka açıklamasında em dash': 'em dash', 'vaka açıklamasında araç adı': 'araç adı', 'kvkk sayfası yok (ölü iç bağlantı)': 'iç bağlantı dosyasız', 'sitemap.xml yok': 'sitemap.xml yok'}
     for ad, yol, eski, yeni in kirmizi:
         with tempfile.TemporaryDirectory() as t_:
             t = pathlib.Path(t_)
             kopya(t)
+            sm0 = (t / "sitemap.xml").read_bytes()
             if eski is None:
                 (t / yol).unlink()
             else:
@@ -952,12 +981,31 @@ def dizin_sina():
                 sonuc.append("KALDI (durmadı): " + ad)
             except DizinDurdu as e:
                 yazilan = [p for p in (t / "vaka" / "index.html", t / "geo" / "index.html") if p.exists() and p.stat().st_size]
+                sm = t / "sitemap.xml"
+                if sm.exists() and not ad.startswith("sitemap") and sm.read_bytes() != sm0:
+                    yazilan.append(sm)
                 if BEKLENEN[ad] not in str(e):
                     sonuc.append("KALDI (yanlış sebep: %s): %s" % (e, ad))
                 else:
                     sonuc.append(("geçti" if not yazilan else "KALDI (%d dosya yazıldı)" % len(yazilan)) + ": " + ad)
             except SystemExit as e:
                 sonuc.append("geçti (%s): %s" % (type(e).__name__, ad))
+    with tempfile.TemporaryDirectory() as t_:
+        # /vaka ve /geo haritada yokken (ilk basım) çapa da yoksa DURUR; yeni satır başka yere sessizce eklenmez
+        t = pathlib.Path(t_)
+        kopya(t)
+        sm = t / "sitemap.xml"
+        x = re.sub(r"  <url>\n    <loc>https://recla\.app/(vaka|geo)</loc>.*?</url>\n", "", sm.read_text(encoding="utf-8"), flags=re.S)
+        sm.write_text(x.replace("/vaka/danismanlik-gorunurluk</loc>", "/vaka/danismanlik</loc>"), encoding="utf-8")
+        sm0 = sm.read_bytes()
+        try:
+            dizin_uret(t, kaynak=t, sessiz=True)
+            sonuc.append("KALDI (durmadı): sitemap çapası (danışmanlık vakası) yok")
+        except DizinDurdu as e:
+            yazilan = [p for p in (t / "vaka" / "index.html", t / "geo" / "index.html") if p.exists() and p.stat().st_size]
+            yazilan += [sm] if sm.read_bytes() != sm0 else []
+            sonuc.append(("geçti" if "çapa" in str(e) and not yazilan else "KALDI (%s · yazılan %d)" % (e, len(yazilan)))
+                         + ": sitemap çapası (danışmanlık vakası) yok, ilk basım")
     with tempfile.TemporaryDirectory() as t_:
         t = pathlib.Path(t_)
         kopya(t)
@@ -966,6 +1014,20 @@ def dizin_sina():
         d = (t / "vaka" / "index.html").read_text(encoding="utf-8")
         sonuc.append(("geçti" if "supervise-geo" not in d and "danismanlik-gorunurluk" in d else "KALDI")
                      + ": yeşil basım askıdaki adlı sürümü listelemez, adsız vakayı listeler")
+        x = (t / "sitemap.xml").read_text(encoding="utf-8")
+        sonuc.append(("geçti" if all(x.count("<loc>https://recla.app%s</loc>" % u) == 1 for u in DIZIN_HARITA)
+                      and "<loc>https://recla.app/vaka/supervise-geo</loc>" not in x else "KALDI")
+                     + ": yeşil basım sitemap'e /vaka ve /geo'yu birer kez yazar, askıdaki adlı sürümü yazmaz")
+        dizin_uret(t, kaynak=t, sessiz=True)
+        sonuc.append(("geçti" if (t / "sitemap.xml").read_text(encoding="utf-8") == x else "KALDI")
+                     + ": ikinci basım sitemap'i değiştirmez")
+        plan = {y: (t / y).read_text(encoding="utf-8") for y in (DIZIN_CIKTI, GEO_CIKTI)}
+        plan[GEO_CIKTI] = plan[GEO_CIKTI].replace('content="index,follow"', 'content="noindex,follow"')
+        try:
+            dizin_sitemap(t, plan)
+            sonuc.append("KALDI: noindex /geo site haritasına girdi")
+        except DizinDurdu as e:
+            sonuc.append(("geçti" if "noindex" in str(e) else "KALDI (yanlış sebep: %s)" % e) + ": noindex sayfa site haritasına girmez")
         degistir(t, "vaka/supervise-geo/index.html", 'content="noindex', 'content="index,follow" data-x="')
         try:
             dizin_uret(t, kaynak=t, sessiz=True)

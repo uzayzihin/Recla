@@ -66,6 +66,7 @@ function denetle(h) {
     }
     if (!/data-menu\b[^>]*aria-expanded="false"[^>]*aria-controls="menu-panel"/.test(bas[1])) s.push('Menü düğmesi (aria-expanded + aria-controls) yok');
     if ((bas[1].match(/data-dil="(tr|en)"/g) || []).length !== 2) s.push('başlıkta TR/EN iki düğme değil');
+    if (!/<nav\b[^>]*id="menu-panel"[^>]*><button type="button" class="menu-kapat" data-menu-kapat>/.test(bas[1])) s.push('menü panelinde Kapat düğmesi yok (v6 2.2 KORU)');
     if (!/<div class="alt">Reader<\/div>/.test(bas[1])) s.push('logo altyazısı "Reader" değil');
   }
   // 2 · bölüm sırası + tek h1
@@ -73,6 +74,9 @@ function denetle(h) {
   const ids = [...govde.matchAll(/<section\b[^>]*\bid="([a-z-]+)"/g)].map((x) => x[1]);
   if (JSON.stringify(ids) !== JSON.stringify(SIRA)) s.push(`bölüm sırası ${ids.join(' · ')} ≠ ${SIRA.join(' · ')}`);
   if ((govde.match(/<h1\b/g) || []).length !== 1) s.push('h1 sayısı 1 değil');
+  // #99 denetçisinin soğuk okuru: ilk ekranda açıklanmamış kaynak izi kodu okuru durduruyor; lejant misyon bölümünde.
+  const hero = govde.match(/<section\b[^>]*id="hero"[\s\S]*?<\/section>/);
+  if (hero && /<code class="k">/.test(hero[0])) s.push('hero\'da kaynak izi kodu var');
   // 3 · tek dönüşüm: her .pill bağlantısı #teshis-formu; form #son içinde
   const pill = [...govde.matchAll(/<a class="pill[^"]*" href="([^"]+)"/g)].map((x) => x[1]);
   if (pill.length < 4) s.push(`düğme ${pill.length} (en az 4: hero · kanıt · fayda · teklif)`);
@@ -139,6 +143,8 @@ test('yeşil: izin listesindeki her cümle sayfada gerçekten var (bayat izin yo
 const KIRMIZI = [
   ['menü barı yok (main e5029fc hâli: <nav> 0)', (h) => h.replace(/<nav\b[\s\S]*?<\/nav>/, ''), 'başlıkta <nav'],
   ['RUN KEYBOARD hedefi sabitten sapar', (h) => h.replace(`<a href="${RUN_KEYBOARD_HEDEF}"><span`, '<a href="/app"><span'), 'menü bağlantıları'],
+  ['Kapat düğmesi düşer', (h) => h.replace(/<button type="button" class="menu-kapat" data-menu-kapat>[\s\S]*?<\/button>/, ''), 'Kapat düğmesi'],
+  ['hero\'ya kaynak izi kodu', (h) => h.replace('sırasıyla kurarım.</span></h1>', 'sırasıyla kurarım.</span> <code class="k">XJUqWH34</code></h1>'), 'kaynak izi kodu'],
   ['menüye altıncı bağlantı', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a href="/bulten">Bülten</a><a class="silik" href="/yatirimci">'), 'menü bağlantıları'],
   ['yatırım bağlantısı düğme', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a class="pill" href="/yatirimci">'), 'silik değil'],
   ['kanıt hero\'nun altından iner', (h) => h.replace('id="kanit"', 'id="kanit-x"').replace('id="problem"', 'id="kanit"').replace('id="kanit-x"', 'id="problem"'), 'bölüm sırası'],
