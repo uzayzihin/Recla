@@ -387,15 +387,15 @@ def ozet_sayfasi(M):
     satirlar = [
         ("Yapay zekâ cevabında Supervise (6 soru)",
          "Claude %s · ChatGPT %s · Perplexity %s (%s)" % (mt["Claude"], mt["ChatGPT"], mt["Perplexity"], gun(M["tarih"])),
-         "Aynı 6 soru aynı motorlarda yeniden ölçülür; sonuç ve tarih sözü verilmez.", ("biCkn4qo",)),
+         "Aynı 6 soru aynı motorlarda 14. gün yeniden ölçülür; sonuç sözü verilmez.", ("biCkn4qo",)),
         ("Yapay zekânın okuduğu kaynaklarda Supervise (arama havuzu)",
          " · ".join("%s %s" % (a, M["havuz"][a]) for a in ("ChatGPT", "Claude") if re.fullmatch(r"\d+/\d+", M["havuz"][a]))
          + "".join(". %s %s soruda sitenizi kaynaklarına aldı, cevapta anmadı" % (a, M["havuz"][a].split("/")[0])
                    for a in ("ChatGPT", "Claude") if re.fullmatch(r"[1-9]\d*/\d+", M["havuz"][a])) + ".",
          "Bulunan sayfanın cevaba girecek biçimde yazılması pilotun işi.", ("biCkn4qo",)),
         ("Hedef sorunun kendi sayfası", "%d sorudan yalnız %d soru için kendi sayfası var." % (ks[1], ks[0]),
-         "%d cevap sayfası eklenir (aşağıda örnekleri); %s sorusunun sayfası zaten var." % (len(CEVAPLAR), " · ".join(
-             "«%s»" % s for s in M["sorgular"] if M["kendi"][s] != "**yok**")), ("biCkn4qo", "tgbi10vb")),
+         "%d sorunun her biri için yeni, ayrı bir cevap sayfası eklenir; %d tanesinin örneği aşağıda." % (
+             len(M["sorgular"]), len(CEVAPLAR)), ("biCkn4qo", "tgbi10vb")),
         ("Yapılandırılmış veri (JSON-LD)", kac(0, n_sayfa),
          "Her sayfada kurum bloğu (Organization); soru-cevaplı sayfalarda FAQPage.", ("nbjnnQSi",)),
         ("Sık sorulan sorular bloğu", "FAQPage işareti hiçbir sayfada yok; %s sayfada soru biçimli başlık var." % fq.group(1),
@@ -419,12 +419,14 @@ def ozet_sayfasi(M):
                       % (c["slug"], esc(c["soru"]), esc(c["sorgu"])) for c in CEVAPLAR)
     kapsanmayan = [s for s in M["sorgular"] if s not in {c["sorgu"] for c in CEVAPLAR} and M["kendi"].get(s) == "**yok**"]
     bos = ("".join('<p class="pp-bos">████ <q>%s</q> sorusu için sitenizde kendi cümleniz yok; bu sayfa ancak sizden gelen '
-                   'metinle yazılır.</p>' % esc(s) for s in kapsanmayan))
+                   'metinle yazılır.</p>' % esc(s) for s in kapsanmayan)
+           + "".join('<p class="pp-alt"><q>%s</q> sorusunun örneği bu prototipte yok; sitenizde bu konuda kendi sayfanız '
+                     'var.</p>' % esc(s) for s in M["sorgular"] if s not in {c["sorgu"] for c in CEVAPLAR} and M["kendi"].get(s) != "**yok**"))
     sira = [
         ("Ölçüm (yapıldı)", "%s: %d soru üç motorda soruldu, sitenizin %d sayfası tarandı." % (gun(M["tarih"]), len(M["sorgular"]), n_sayfa), ("biCkn4qo",)),
         ("Pilot (bu prototip)", "Onayınızla bu sayfalar deponuza ayrı bir öneri (pull request) olarak açılır; "
                                 "birleştirme (Merge) düğmesine yalnız siz basarsınız.", ("UXM1QkBn",)),
-        ("Yeniden ölçüm", "Aynı 6 soru, aynı motorlar; önce ve sonra yan yana.", ("biCkn4qo",)),
+        ("Yeniden ölçüm", "14. gün aynı 6 soru, aynı motorlar; önce ve sonra yan yana.", ("biCkn4qo",)),
         ("Yaygınlaştırma", "Yalnız pilotun sonucu görüldükten sonra konuşulur.", ("UXM1QkBn",)),
     ]
     sl = "".join('<li><b>%s.</b> %s%s</li>' % (esc(a), esc(b), k(*i)) for a, b, i in sira)
