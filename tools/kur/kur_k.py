@@ -88,6 +88,9 @@ SON_METIN=None
 def kullanici(FORM_URL="https://recla.app/teshis",form_ici=False,takvim=""):
     m=Metin(); S=m.s
     def R(tr,en,olcum=False): return rozet(m,tr,en,olcum)
+    # K51 (ders kararı 27 Eyl): müşteri sayfasında robot sayısı basılmaz; sayı /robots'ta ve /yatirimci kanıt bölümünde
+    # (kadro_sayimi()). Akış "üç adım": adım sayısı ROL'den (adim_sayisi()). Kapı: kur_ortak.k51_kapisi (bas.py).
+    AD=adim_sayisi()
     cta_tr="On beş dakikalık müşteri kaçağı teşhisini al"; cta_en="Get the fifteen-minute customer-leak diagnosis"
     # açıklama bas.py SAYFA[..]['desc']'ten basılır (tek kaynak); burada yazılan sayfaya çıkmıyordu (öz-denetim 2. tur Y5)
     h=kafa("Recla Müşteri Kaçağı Teşhisi","",KONUM_CSS,kutu=True)
@@ -102,14 +105,16 @@ def kullanici(FORM_URL="https://recla.app/teshis",form_ici=False,takvim=""):
       '<p class="alt" data-giris="2">'+S("Reader Claude iki alanın müfredatındaki %d kaydın hepsini karta döktü ve %d sistem kurdu. Robotlar işletmende parayı getiren tek projeyi seçip kurar."%(OLCUM["kart"],OLCUM["skill"]),"Reader Claude turned all %d records in the two fields' curriculum into cards and built %d systems. The robots pick the one project that brings your business money, and build it."%(OLCUM["kart"],OLCUM["skill"]))+' '+k("e5bkcnDJ","dwFJ4cP7","X6bW5BcZ")+' '+R("ölçüldü: %d kayıt · %d sistem"%(OLCUM["kart"],OLCUM["skill"]),"measured: %d records · %d systems"%(OLCUM["kart"],OLCUM["skill"]),True)+'</p>'
       '<div class="sayaclar" data-giris="3"><span>'+sayac(OLCUM["kart"])+' '+S("kaynak kaydı","source records")+'</span>'
       +(('<span>'+sayac(OLCUM["skill"])+' '+S("kurulu sistem (%s)"%OLCUM["tarih"],"built systems (%s)"%OLCUM["tarih_en"])+'</span>') if OLCUM["olculdu"] else '')
-      +'<span>'+sayac(OLCUM["robot"])+' '+S("robot","robots")+'<small>'+S("+ %d üst rol"%OLCUM["ust_rol"],"+ %d roles above"%OLCUM["ust_rol"])+'</small></span></div>'
+      # K51: robot sayacı yerine "3 adım" (şef kararı; ders "sayaç kaldırılır ya da 3 adım" diyor). 26 Eyl'e dek "3 robot + 2 üst
+      # rol" (KADRO sayımı), #78'de "832 robot (27 Eyl · 1506 görev koşusu)" idi; robot sayısı /robots'ta.
+      +'<span>'+sayac(len(ROL))+' '+S("adım","steps")+'</span></div>'
       '<p class="mufredat" title="'+mufredat_metni()+'">'+S(mufredat_metni(),mufredat_metni(True))+'</p>'
       '<div class="eylem" data-giris="4"><a class="pill" href="'+HEDEF_CTA+'">'+S(cta_tr,cta_en)+'</a>'
       '<small>'+S("Ad, telefon, işletme adı. Üç alan; başkası sorulmaz.","Name, phone, business name. Three fields; nothing else is asked.")+' '+k("O77lZXzD","BqtrxpjV","CS Website")+'</small></div>'
       +'</div>'
       '<div class="hero-sag" data-giris="5">'+isletme_kutusu(m)+'</div>'
       '<div class="hero-alt" data-giris="6"><p class="gozetim">'+S("Denetçi en son ne dedi","What the auditor said last")+'</p>'+kosu_seridi(m,bolum=False)[0]+legend(m)
-      +'<p class="gozetim hat-bas">'+S("Robotların hattı, canlı","The robots' line, live")+'</p>'+sema(m)+'</div>'
+      +'<p class="gozetim hat-bas">'+S("%s adım, canlı"%AD[0].capitalize(),"The %s steps, live"%AD[1])+'</p>'+sema(m)+'</div>'
       '</section>')
     b.append('<section class="bolum teshis-bolum"><h2 class="bas">'+S("Numaranı bırakırsan beş dakikada ne olur?","Leave your number: what happens in five minutes?")+'</h2>'
       '<div class="teshis-izgara"><div class="teshis-sol">'
@@ -141,7 +146,7 @@ def kullanici(FORM_URL="https://recla.app/teshis",form_ici=False,takvim=""):
       '<div class="adim"><div class="no">3</div><div><h3>'+S("Kurulum","Build")+'</h3><p>'+S("Otuz gün. Tek proje, sayıyla rapor.","Thirty days. One project, reported in numbers.")+' '+k("fibPdlDw","y4NFj4Nv")+' '+R("proje: 30 gün","plan: 30 days")+'</p></div></div></div></section>')
     b.append(karne_bolumu(m))
     b.append('<section class="bolum"><h2 class="bas">'+S("Bu sayfayı kim yazdı?","Who wrote this page?")+'</h2>'
-      '<p class="robot">'+S("Ben Reader Claude. Strategic Marketing ve AI Automation müfredatındaki %d kaydın hepsini okuyup karta döktüm; %d'%s içerikli, %d'%s sonradan kaldırılmış kayıt. %d sistemi kurdum, %d robotu çalıştırıyorum."%(OLCUM["kart"],OLCUM["icerikli"],sayi_iyelik(OLCUM["icerikli"]),OLCUM["kaldirilmis"],sayi_iyelik(OLCUM["kaldirilmis"]),OLCUM["skill"],OLCUM["robot"]),"I'm Reader Claude. I read all %d records in the Strategic Marketing and AI Automation curriculum and turned them into cards; %d have content, %d are records removed later. I built %d systems and run %d robots."%(OLCUM["kart"],OLCUM["icerikli"],OLCUM["kaldirilmis"],OLCUM["skill"],OLCUM["robot"]))+' '+R("ölçüldü","measured",True)+'</p>'
+      '<p class="robot">'+S("Ben Reader Claude. Strategic Marketing ve AI Automation müfredatındaki %d kaydın hepsini okuyup karta döktüm; %d'%s içerikli, %d'%s sonradan kaldırılmış kayıt. %d sistem kurdum; nasıl çalıştıkları <a href=\"/robots\">kadro sayfasında</a>."%(OLCUM["kart"],OLCUM["icerikli"],sayi_iyelik(OLCUM["icerikli"]),OLCUM["kaldirilmis"],sayi_iyelik(OLCUM["kaldirilmis"]),OLCUM["skill"]),"I'm Reader Claude. I read all %d records in the Strategic Marketing and AI Automation curriculum and turned them into cards; %d have content, %d are records removed later. I built %d systems; how they run is on the <a href=\"/robots\">crew page</a>."%(OLCUM["kart"],OLCUM["icerikli"],OLCUM["kaldirilmis"],OLCUM["skill"]))+' '+R("ölçüldü","measured",True)+'</p>'
       '<p class="robot" style="margin-top:10px">'+S("Bu sayfayı da ben kurdum: metni, kodu, arama motoru ve yapay zekâ için gereken yapısal veriyi. Bakmak istersen kaynağı açık.","I built this page too: the copy, the code, and the structured data search engines and AI assistants need. The source is open if you want to look.")+' '+k("XJUqWH34","nbjnnQSi","GsM5Mjkk")+'</p>'
       +kayit_bag(m,"site")+
       '<p class="robot" style="margin-top:10px">'+S("Belirsizlik arttığında insan araç aramaz, kesinlik arar. Sana sattığım şey araç değil: sırası belli bir düzen ve ölçülen tek sonuç.","When uncertainty rises, people don't look for tools. They look for certainty. What I sell you isn't a tool: it's an order with a sequence, and one measured outcome.")+' '+k("MZbTqB9x","uhgWRc4g")+'</p>'
@@ -190,7 +195,7 @@ def kullanici(FORM_URL="https://recla.app/teshis",form_ici=False,takvim=""):
       '<li>'+S("Google Haritalar ve arama sıralaması. Kaynaktaki bir vakada bu iş ayda 110 telefon çağrısı getirdi, reklam harcaması sıfırdı.","Google Maps and search ranking. In one case recorded in the source, this brought 110 phone calls a month with zero ad spend.")+' '+k("kETG9fgX")+' '+R("sahadan vaka","field case")+'</li>'
       '<li>'+S("Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.","Visibility in AI search. Recla built this on its own site; the robot that installs it for customers isn't ready yet.")+' '+k("biCkn4qo","tgbi10vb")+' '+R("inşa ediliyor","being built")+'</li>'
       '<li>'+S("Sitesi olanın kendi sitesi içinde çalışılır, taşıma dayatılmaz.","If you have a site, the work happens inside it; no forced migration.")+' '+k("D3O2L41m","CS Website")+'</li>'
-      '<li>'+S("Üç robot sırayla çalışır: biri kaçağı teşhis eder, biri kapatan sistemi kurar, biri gelen müşteriyi takip eder.","Three robots work in sequence: one diagnoses the leak, one builds what closes it, one follows up with incoming customers.")+' '+k("y7Od6Ha0","qSMgFypg","uhgWRc4g")+'</li></ul>'  # ders kararı 5 (Bilinc/recla/kararlar-22eyl/5-uc-adim-cumlesi.md §5 satır 5): XWobK9US çıktı
+      '<li>'+S(*adim_cumlesi())+' '+k("y7Od6Ha0","qSMgFypg","uhgWRc4g")+'</li></ul>'  # ders kararı 5 (Bilinc/recla/kararlar-22eyl/5-uc-adim-cumlesi.md §5 satır 5): XWobK9US çıktı
       '<details class="tik"><summary>'+S("Sahadan vaka ne demek","What 'field case' means")+' <span class="rozet">'+S("dürüstlük notu","honesty note")+'</span></summary><div class="ic"><p>'+S("'Sahadan vaka' etiketli sayılar kaynağın kendi kaydıdır; Recla bu sayıları ölçmedi, Recla müşterisinin sonucu da değildir. 110 çağrı tek bir vakanın kaydıdır, genel eşik değildir; kaynağın kendi uyarısı gereği müşteri değeriyle çarpılmadı.","Numbers tagged 'field case' are the source's own records; Recla did not measure them, and they are not a Recla client's result. The 110 calls are one case's record, not a general benchmark; per the source's own warning, they were not multiplied by customer value.")+' '+k("kETG9fgX","XJUqWH34")+'</p></div></details></section>')
     def sss(q_tr,q_en,parts):
         m.sss.append((q_tr,[t for t,e,ids in parts]))   # görünür metnin TR hali; FAQPage JSON-LD bundan üretilir

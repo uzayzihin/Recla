@@ -7,6 +7,10 @@
 // status !== 'ok' iken findings HER ZAMAN boştur; hata sayfasından
 // og/başlık çıkarımı yapılmaz, o siteye mesaj üretilmez.
 
+// Birebir alıntı çıkarımı uyum.js'te yaşıyor (kapı da orada) — tek kaynak,
+// tek davranış. uyum.js hiçbir şey import etmiyor → döngüsel bağımlılık yok.
+import { verbatimAlinti } from "./uyum.js";
+
 export const AUDIT_MAX_AGE_DAYS = 7;        // kapı: denetim bundan bayatsa yeniden denetle
 export const AUDIT_FETCH_TIMEOUT_MS = 15000; // site başına fetch tavanı
 export const AUDIT_MAX_BYTES = 2 * 1024 * 1024;
@@ -553,8 +557,34 @@ export function buildDraftAuditBlock(auditRow) {
   }
   if (f.length) {
     L.push(`ADIM 2 — ANCAK BUNDAN SONRA ARIZA (mesajda EN FAZLA BİR tane):`);
-    L.push(`DOĞRULANABİLİR ARIZA — birincil: ${f[0].mesaj} KANIT: ${f[0].kanit}`);
-    if (f[1]) L.push(`(yedek arıza, birincil uymuyorsa: ${f[1].mesaj} KANIT: ${f[1].kanit})`);
+    // ⭐ YALNIZ BİRİNCİL ARIZA VERİLİR (kullanıcı kararı, 20 Ağu).
+    // Blok eskiden "yedek arıza" da sunuyordu; bu, "tek bulgu kullan"
+    // kuralıyla ÇELİŞİYORDU — kural yasaklarken girdi ikinci arızayı
+    // gösteriyordu. Canlıda ölçüldü: dört bulgulu lead'de model her turda
+    // farklı bir arızaya kayıp kapılara takıldı, 6 koşumda geçemedi.
+    // Sözleşme–girdi hizalaması: modele tek malzeme verilir.
+    L.push(`DOĞRULANABİLİR ARIZA — bu mesajda kullanacağın TEK arıza: ${f[0].mesaj} KANIT: ${f[0].kanit}`);
+    // ⭐ VERBATIM (kullanıcı kararı, 20 Ağu — canlı vaka D1). Denetim
+    // `3×: "Buraya Başlık Gelecek …"` bulmuştu; model bunu "ürün
+    // açıklamalarında aynı metin 3 kez tekrarlanıyor" diye GENELLEŞTİRDİ.
+    // Kopyalanamaz kanıt silinmiş, üstüne denetimde olmayan bir konum
+    // uydurulmuştu. Alıntı artık ayrı satırda ve ZORUNLU — kapı da kontrol
+    // eder (verbatimKapisi), yani girdi ile sözleşme aynı şeyi söylüyor.
+    const alinti = verbatimAlinti(f[0]);
+    if (alinti) {
+      L.push(`BİREBİR ALINTI — bu ifadeyi bulgu cümlesinde TIRNAK İÇİNDE aynen kullan: "${alinti}"`);
+      L.push(`Alıntının kendisi kanıttır: alıcı 10 saniyede kendi sitesinde aratıp doğrulayabilir, hiçbir rakip mesajına kopyalayamaz. Genellersen ("aynı metin tekrarlanıyor") mesajın tek somut delilini silmiş olursun.`);
+      // ⛔ DÜZELTME (21 Ağu): bu satır eskiden "kanca ALINTININ KENDİSİ olsun"
+      // diyordu — yeni kural tam tersini istiyor (şablon metni konuda
+      // alıntılanamaz). Girdi, kapının yasakladığını emrediyordu: yedek-arıza,
+      // "ULAŞMADIĞINI söyle" ve FORMAT bloğu vakalarının dördüncüsü.
+      L.push(`⛔ KONU SATIRI: yukarıdaki alıntıyı KONUYA KOYMA. Şablon/yer-tutucu metni ("Buraya Başlık Gelecek" sınıfı) konu satırında alıcının kutusunda BİZİM şablonumuz bozukmuş gibi okunur, üstelik "önce güç sonra arıza" sırasını mesaj açılmadan bozar. Alıntı GÖVDEDE kalır, konuda değil.`);
+      L.push(`⭐ KONU SATIRI = VERİ ÇAPASI: lead'in ölçülen verisiyle kur ve bulgunun VARLIĞINI ima et, içeriğini açma. Örn: "Bağcılar'da 73 yoruma ulaşan sitenizde tek bulgu". Rakamı kullanmak serbest; sadece bulguyu ona nedensel olarak BAĞLAMA ("73 yorumun altında gizli sorun" ✗ — yorumlar arıza gizlemez).`);
+    }
+    L.push(`⛔ KONUM UYDURMA: yukarıdaki kayıt arızanın sayfanın NERESİNDE olduğunu söylemiyor. "ürün açıklamalarında", "ana sayfanızda", "menüde" gibi bir yer YAZMA — kayıtta olmayan konum uydurmadır ve kodda reddedilir.`);
+    if (f.length > 1) {
+      L.push(`(Denetimde ${f.length - 1} arıza daha var ama SANA VERİLMİYOR — onlar görüşme cephanesi. Bu mesajda yalnız yukarıdakini kullan.)`);
+    }
     L.push(`KURAL: Bu blokta olmayan hiçbir site iddiası kurulamaz. Mesajın sırası: ÖNCE güç (Adım 1), SONRA tek arıza (Adım 2), sonra teklif. Arızayla açılan mesaj saldırgan olur — sıra bozulamaz.`);
   } else {
     // ⭐ EKSEN DEĞİŞİKLİĞİ (kullanıcı kararı, 20 Ağu): temiz site ELENMEZ.
@@ -564,7 +594,14 @@ export function buildDraftAuditBlock(auditRow) {
     // MÜŞTERİ BULMAK. Arıza yoksa mesajın ekseni pozitif gözleme döner.
     L.push(`ADIM 2 — ARIZA YOK: bu sitede doğrulanabilir arıza bulunamadı.`);
     L.push(`⛔ "arıza bulamadım" / "sorun göremedim" / "her şey yolunda görünüyor" DEME. Denetim sürecini alıcıya anlatma — o senin iç işin.`);
-    L.push(`⭐ EKSENİ DEĞİŞTİR: mesaj arıza üzerine değil, Adım 1'deki GÜÇ üzerine kurulur. Kalıp: gücü teslim et → o gücün hak ettiği görünürlüğe/kurumsal alıcıya ULAŞMADIĞINI söyle → teklifi MÜŞTERİ BULMAYA bağla (Recla'nın işi müşteri bulmaktır, site tamiri değil) → somut ve tarihli tek adım.`);
+    // ⛔ DÜZELTME (kullanıcı kararı, 20 Ağu — canlı vaka D2): bu satır eskiden
+    // "o gücün hak ettiği kurumsal alıcıya ULAŞMADIĞINI söyle" diyordu.
+    // Sonuç: 0 bulgulu lead'e "kurumsal alıcılara ulaşamadığınızı GÖRÜYORUM"
+    // yazıldı — ölçülmemiş bir kusurun gözlem diliyle iddiası, yani ürünün
+    // ana vaadinin tam tersi. Model uydurmamıştı; GİRDİ emrediyordu.
+    // Yedek-arıza vakasının aynısı. Talep kaldırıldı, eksen ileriye döndü.
+    L.push(`⭐ EKSENİ DEĞİŞTİR: mesaj arıza üzerine değil, Adım 1'deki GÜÇ üzerine kurulur. Kalıp: gücü teslim et → Recla'nın İLERİYE DÖNÜK ne yapacağını söyle ("bu gücü daha fazla kurumsal alıcının önüne çıkarırız") → teklifi MÜŞTERİ BULMAYA bağla (Recla'nın işi müşteri bulmaktır, site tamiri değil) → somut ve tarihli tek adım.`);
+    L.push(`⛔ ARIZA İDDİASI YASAK: bu sitede ölçülmüş bir kusur YOK. "ulaşamıyorsunuz", "görünmüyor", "eksik", "yetersiz", "kaçırıyorsunuz", "yeterince …değil", "tam potansiyelini göstermiyor" gibi hiçbir eksiklik çerçevesi kurma — ölçmediğin kusuru iddia etmek, ürünün "yalnız doğrulanabilir gözlem" vaadini çürütür. Ne YAPACAĞINI anlat, onların neyi BECEREMEDİĞİNİ değil. Kodda reddedilir.`);
     L.push(`KURAL: Bu blokta olmayan hiçbir site iddiası kurulamaz. Site hakkında olumsuz bir şey UYDURMA; arıza yoksa yok.`);
   }
   return L.join("\n");

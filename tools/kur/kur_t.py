@@ -5,10 +5,10 @@ from kur_k import kullanici, FORM_CSS
 WT=pathlib.Path(os.environ.get("RECLA_HEDEF", pathlib.Path(__file__).resolve().parent.parent.parent))
 SRV=pathlib.Path(os.environ.get("RECLA_SERVE", os.environ.get("RECLA_HEDEF", pathlib.Path(__file__).resolve().parent.parent.parent)))
 TAKVIM=""   # Cal.com 15 dk etkinlik linki hazır olunca buraya yazılır (KARAR §b7); boşken sayfa "aramada söyle" cümlesini gösterir.
-DESC="Recla: işletmen için parayı getiren tek projeyi seçip kuran üç robot. On beş dakikalık ücretsiz teşhis; ad, telefon, işletme adı yeter, beş dakika içinde aranırsın."
+DESC="Recla üç adımda çalışır: işletmen için parayı getiren tek projeyi seçer ve kurar. On beş dakikalık ücretsiz teşhis; ad, telefon, işletme adı yeter, beş dakika içinde aranırsın."
 def kur():
     html=kullanici(form_ici=True,takvim=TAKVIM)
-    html=html.replace('<meta name="description" content="Recla: işletmen için parayı getiren tek projeyi seçip kuran üç robot. On beş dakikalık ücretsiz teşhis.">','<meta name="description" content="'+DESC+'">',1)
+    html=html.replace('<meta name="description" content="Recla üç adımda çalışır: işletmen için parayı getiren tek projeyi seçer ve kurar. On beş dakikalık ücretsiz teşhis.">','<meta name="description" content="'+DESC+'">',1)
     stil,govde=html.split("</style>",1)
     stil=stil.replace("</title>","</title>",1)
     stil=stil.replace("<style>\n","<style>\n",1)

@@ -32,8 +32,12 @@ ADLAR = ("organizasyon", "site", "satis", "kurulum", "musteri-bulma")
 # çıplak KeyError veriyordu (6. tur Y5).
 O.kume_kapisi("kur_log", ADLAR=ADLAR)
 SITE_KOK = "https://recla.app"
-VAKA = "/vaka/danismanlik-gorunurluk"          # anonim vaka sayfası (başka ajan basıyor; adres sabit)
-IC_BAG = {"/", "/robots", "/kvkk", "/iletisim", VAKA}
+# Vaka adresleri AÇIK sözlükten: kur_vaka.SLUG (anonim vakanın maskeli kayıt deseni → adsız adres; ad taşımaz).
+# Adlı vaka sayfasına bağlantı verilmez: adresi müşteri adını taşır.
+import kur_vaka
+VAKA_SLUG = dict(kur_vaka.SLUG)
+VAKA_DEPO = O.DEPO                                     # vaka sayfasının basılı olup olmadığı burada ölçülür (--sina geçici dizin koyar)
+IC_BAG = {"/", "/robots", "/kvkk", "/iletisim"} | {"/vaka/" + s for s in VAKA_SLUG.values()}
 # Parça iğnesinden çıkarılan GENEL kelimeler: sayfanın kendi sözlüğünde geçerler, ad değildirler.
 # "kosu": bir dizin adında ("…-kosu") · "kisi": gerçek lead kaydının kişi alanında açıklama kelimesi olarak ·
 # "isletme": bir örnek girdinin unvanında. TAM ad iğnesi ve adın öteki kelimeleri yine taranır.
@@ -47,12 +51,15 @@ IC_BAG = {"/", "/robots", "/kvkk", "/iletisim", VAKA}
 # günlük basımı main'de de duruyordu (PR #47 denetçi bulgu 7, ölçüldü 10:1x). "kontroller" iğnesi yerinde kalır.
 # 24 Eyl: "olcum" eklendi. Başka bir oturumun kayıt dizini (…-recla-portal-u5b-olcum) bu genel kelimeyi iğne yaptı ve
 # günlük metnindeki "ölçüm" yüzünden herkesin basımı durdu (site: "ol…(5 harf)"). Kelime sır değil, sayfanın kendi dili.
-GENEL_KELIME = {"kosu", "kisi", "isletme", "denetim", "sayfa", "canli", "teshis", "olcum"}
+# 27 Eyl: "robotu" eklendi. 25-26 Eyl kurulum dizinleri (…-olcum-robotu-recla-4motor) bu kelimeyi iğne yaptı; kurulum günlüğünün
+# kendi yol izi "Kurulum robotu" diyor, basım "ro…(6 harf)" ile duruyordu. Kelime sır değil, sayfanın kendi dili.
+GENEL_KELIME = {"kosu", "kisi", "isletme", "denetim", "sayfa", "canli", "teshis", "olcum", "robotu"}
 
 # Robot adları (sayfa başlığı ve yol izi). KISA AD TEK KAYNAKTAN: kur_ortak.KAYIT_AD (/robots rol dökümü de oradan basar).
 # F7 öz-denetim 3. tur Y6/Y7: ad iki sözlükte ayrı yazılıydı; İngilizcede /robots "setup robot" derken indiği sayfa
 # "build robot" diyordu. Burada yalnız sayfa başlığı ("…nun kaydı") yerel; kapı aşağıda ikisini karşılaştırır.
-# organizasyon ve site kadroda sayılmaz (plan v9.1 §5 "üst rol"; /robots "Üç robot, iki üst rol": Şef ve Reader Claude).
+# organizasyon ve site plan v9.1 §5'te "üst rol"dür (/robots hizmet bölümlerinde "(üst rol)"); kadro envanteri ikisini de adlı robot
+# olarak SAYAR (26 Eyl, kadro-tam-sayim: günlükler önce "üç robotluk kadroda sayılmaz" diyordu). Cümle envanterden kapılı: _kadroda().
 AD = {d: O.KAYIT_AD[d][:2] + O.KAYIT_BASLIK[d] for d in O.KAYIT_BASLIK}
 # KAPI (Y7): kadro robotunun sayfa başlığı kısa adıyla başlamalı ("satış robotu" → "Satış robotunun kaydı"); üst rolün
 # başlığı rolün kendi adını taşımaz, o yüzden onlar /robots kartındaki bağlantıyla aynı KAYIT_BASLIK dizgesinden basılır.
@@ -109,6 +116,7 @@ GERCEK_KARNE = ("gerçek görüşme karnesi; puanları yayın onayı bekliyor", 
 GEO = ("yapay zekâ aramalarında görünürlük teşhisi", "visibility check in AI search")
 GEO_KENDI = ("Recla'nın kendi sitesi", "Recla's own site")
 GEO_MUSTERI = ("bir danışmanlık müşterisi · anonim vaka", "a consultancy client · anonymised case (page in Turkish)")   # C5: İngilizceden Türkçe sayfaya uyarısız düşülmesin
+GEO_VAKASIZ = ("bir müşteri · vaka sayfası yok", "a client · no case page")   # müşteri görünürlük koşusu: satır sayılır, bağlantı yok
 
 # musteri-bulma
 MB_TUR = ("müşteri adayı arama koşusu", "prospect search run")
@@ -123,7 +131,14 @@ IZINLI_TUR = {
   "musteri-bulma": [re.compile("^" + re.escape(MB_TUR[0]) + "$")],
 }
 O.kume_kapisi("kur_log", IZINLI_TUR=IZINLI_TUR)
-IZINLI_NOT = {NOT_BICIMSIZ, NOT_HUKUMSUZ, GEO_KENDI, GEO_MUSTERI, GERCEK_KARNE}
+IZINLI_NOT = {NOT_BICIMSIZ, NOT_HUKUMSUZ, GEO_KENDI, GEO_MUSTERI, GEO_VAKASIZ, GERCEK_KARNE}
+
+# <title> eki (D4, 25 Eyl): başlığı 50-60 karaktere taşıyan kısa ek, sayfanın kendi cümlesinden. Kaynak cümleler:
+# organizasyon "Geçmeyen hükümler de burada" · site ve kurulum "Bu sayfa koşuların tamamı, en yenisi üstte." ·
+# satis "görüşmeyi karneyle puanlar" · musteri-bulma "Bu sayfa koşuların tamamı."
+BASLIK_EK = {"organizasyon": "geçmeyen de listede", "site": "en yenisi üstte", "satis": "karneleriyle",
+             "kurulum": "en yenisi üstte", "musteri-bulma": "tamamı"}
+O.kume_kapisi("kur_log", BASLIK_EK=BASLIK_EK)
 
 # ——— Genel YASAK (kur_kosu.YASAK'ı genişletir) ————————————————————————————————————————————
 YASAK_EK = re.compile(
@@ -307,6 +322,36 @@ def oku_satis():
             "gizli": gizli, "kirmizi": kirmizi, "an": max(s["_sira"] for s in satirlar)}
 
 
+def _musteri(sonek):
+    """geo-<slug> sonekinden müşteri anahtarı: "geo-"dan sonraki İLK parça (aynı müşterinin ek koşusu "geo-<ad>-motorlar"
+    ayrı müşteri sayılmaz). Recla'nın kendi sitesi (MARKA) ve geo dışı sonek → None."""
+    if not sonek.startswith("geo-"):
+        return None
+    m = sonek[4:].split("-")[0]
+    return None if m in kur_karne.MARKA else m
+
+def vaka_eslemesi(adlar, slug_tablosu=None, depo=None):
+    """{müşteri anahtarı: vaka adresi}. Kaynak AÇIK sözlük (kur_vaka.SLUG): maskeli kayıt deseni hangi kayıt dizinine
+    uyuyorsa o dizinin müşterisi o vakanındır. Vaka sayfası depoda basılı değilse eşleme yok (ölü bağlantı basılmaz).
+    Sözlükte olmayan müşteri → eşlemede yok: satırı basılır, bağlantısız. Belirsizlik = DUR (yanlış vakaya bağlantı = yalan
+    kanıt): bir vaka desenine iki müşteri uyuyorsa ya da bir müşteriye iki vaka düşüyorsa."""
+    slug_tablosu = VAKA_SLUG if slug_tablosu is None else slug_tablosu
+    depo = pathlib.Path(VAKA_DEPO if depo is None else depo)
+    es = {}
+    for kayit, vslug in slug_tablosu.items():
+        if not (depo/"vaka"/vslug/"index.html").is_file():
+            continue
+        desen = re.compile("^" + r"[^\s/`]+".join(re.escape(p) for p in kayit.split(kur_vaka.MASKE)) + "$")
+        uyan = {_musteri(a[len(_damga(a)[2]):].lstrip("-")) for a in adlar if _damga(a) and desen.match(a)} - {None}
+        if len(uyan) > 1:
+            raise LogDurdu("kurulum: bir vaka desenine %d ayrı müşteri koşusu uyuyor; vaka eşlemesi belirsiz, BASILMADI" % len(uyan))
+        for m_ in uyan:
+            es.setdefault(m_, set()).add("/vaka/" + vslug)
+    iki = [m_ for m_, v in es.items() if len(v) > 1]
+    if iki:
+        raise LogDurdu("kurulum: aynı müşteri koşusuna %d ayrı vaka düşüyor; vaka eşlemesi belirsiz, BASILMADI" % len(es[iki[0]]))
+    return {m_: v.pop() for m_, v in es.items()}
+
 def oku_kurulum():
     kok, dizinler = _dizinler("kurulum")
     gruplar = {}
@@ -318,23 +363,23 @@ def oku_kurulum():
             raise LogDurdu("kurulum: zaman damgasız kayıt dizini; BASILMADI")
         sonek = d.name[len(dm[2]):].lstrip("-")
         gruplar.setdefault(dm, []).append(sonek)
-    # geo-<slug>: slug "recla" = Recla'nın kendi sitesi; başka slug = müşteri. Müşteri slug'ı birden çoksa
-    # hangi vakaya bağlanacağı belirsizdir → DUR (yanlış vakaya bağlantı = yalan kanıt).
-    # Müşteri anahtarı "geo-"dan sonraki İLK parça: aynı müşterinin ek koşusu ("geo-<ad>-motorlar") ayrı müşteri sayılmaz.
-    musteri = {s[4:].split("-")[0] for ss in gruplar.values() for s in ss if s.startswith("geo-") and s[4:].split("-")[0] not in kur_karne.MARKA}
-    if len(musteri) > 1:
-        raise LogDurdu("kurulum: %d ayrı müşteri görünürlük koşusu var; vaka eşlemesi belirsiz, BASILMADI" % len(musteri))
+    # geo-<slug>: slug "recla" = Recla'nın kendi sitesi; başka slug = müşteri. Vaka bağlantısı yalnız vaka_eslemesi'nden
+    # (açık sözlük); vakası olmayan müşteri koşusu satır olur, sayılır, bağlantısı yoktur, adı basılmaz.
+    esleme = vaka_eslemesi([d.name for d in dizinler if not d.name.startswith("_")])
+    musteriler = {m_ for ss in gruplar.values() for s in ss for m_ in [_musteri(s)] if m_}
     satirlar = []
     for (gun, saat, sira), sonekler in gruplar.items():
-        geo = [s for s in sonekler if s.startswith("geo-")]
+        geo = sorted((s for s in sonekler if s.startswith("geo-")), key=lambda s: _musteri(s) is not None)
         if geo:
-            notlar = [GEO_KENDI if s[4:].split("-")[0] in kur_karne.MARKA else GEO_MUSTERI for s in sorted(geo, key=lambda s: s[4:].split("-")[0] not in kur_karne.MARKA)]
+            notlar = [GEO_KENDI if _musteri(s) is None else GEO_MUSTERI if _musteri(s) in esleme else GEO_VAKASIZ for s in geo]
+            baglar = {esleme[_musteri(s)] for s in geo if _musteri(s) in esleme}
+            if len(baglar) > 1:
+                raise LogDurdu("kurulum: aynı koşuda %d ayrı vaka; hangisine bağlanacağı belirsiz, BASILMADI" % len(baglar))
             tur = GEO if len(geo) == 1 else ("%s · %d hedef" % (GEO[0], len(geo)), "%s · %d targets" % (GEO[1], len(geo)))
-            bag = VAKA if GEO_MUSTERI in notlar else None
-            satirlar.append(dict(_satir(gun, saat, tur, notlar=notlar, bag=bag), _sira=sira, _tur="geo"))
+            satirlar.append(dict(_satir(gun, saat, tur, notlar=notlar, bag=(baglar.pop() if baglar else None)), _sira=sira, _tur="geo"))
         else:
             satirlar.append(dict(_satir(gun, saat, KOSU), _sira=sira, _tur="kosu"))
-    gizli = _ortak_gizli(kok, dizinler)
+    gizli = _ortak_gizli(kok, dizinler) | musteriler
     alan = set()
     for f in kok.glob("*/girdi.json"):
         d = json.loads(f.read_text(encoding="utf-8"))
@@ -342,10 +387,15 @@ def oku_kurulum():
             for x in _degerler(d, a):
                 if katla(x) not in {"recla", "recla app", "https recla app"}:
                     alan.add(x); gizli |= set(_parcalar(x)) - kur_karne.MARKA
-    ornek = next((d for d in dizinler if "-geo-" in d.name and not d.name.endswith("-geo-recla")), dizinler[-1])
-    kirmizi = [("müşteri slug kelimesi", ornek.name.rsplit("-", 1)[-1]), ("dizin adı", ornek.name)] + \
-              [("müşteri alan adı", sorted(alan)[0])] if alan else []
-    return {"satirlar": satirlar, "sayi": {"toplam": len(satirlar), "geo": sum(s["_tur"] == "geo" for s in satirlar),
+    # Kırmızı: HER müşterinin slug'ı ve dizin adı (vakalı da vakasız da sayfada 0 olmalı) + girdideki alan adı.
+    # (Önceki satır "[..] + [..] if alan else []" diye ayrışıyordu: alan yoksa kırmızı listesi tümden boş kalıyordu.)
+    kirmizi = [("müşteri slug kelimesi", m_) for m_ in sorted(musteriler)] + \
+              [("dizin adı", d.name) for d in dizinler if _musteri(d.name[len(_damga(d.name)[2]):].lstrip("-") if _damga(d.name) else "")] + \
+              ([("müşteri alan adı", sorted(alan)[0])] if alan else [])
+    geo_s = [s for s in satirlar if s["_tur"] == "geo"]
+    return {"satirlar": satirlar, "sayi": {"toplam": len(satirlar), "geo": len(geo_s),
+            "musteri": len(musteriler), "vakali": len(set(esleme) & musteriler),
+            "vakasiz_satir": sum(GEO_VAKASIZ in s["notlar"] for s in geo_s),
             "dizin": sum(1 for d in dizinler if not d.name.startswith("_"))},
             "gizli": gizli, "kirmizi": kirmizi, "an": max(s["_sira"] for s in satirlar)}
 
@@ -556,6 +606,13 @@ def _liste(m, satirlar, ad):
     return "".join(out)
 
 
+def _kadroda(ad):
+    """Günlük "kadroda adlı robot olarak sayılır" der; bu söz kadro envanterinden ölçülür (/robots aynı envanterden sayar).
+    Envanter robotu saymıyorsa ya da okunamıyorsa sayfa BASILMAZ (önce elle "üç robotluk kadroda sayılmaz" yazılıydı)."""
+    if ad not in O.kadro_sayimi()["sayilan"]:
+        raise SystemExit("kur_log: %s kadro envanterinin saydığı robotlarda yok; günlük 'kadroda sayılır' diyemez. BASILMADI" % ad)
+
+
 def _sayilar(ad, m, v):
     """Başlık sayısı · açıklama cümlesi · sayı satırı · dürüstlük notu. Hepsi veriden; elle sayı yok."""
     S, n, sy = m.s, v["sayi"]["toplam"], v["sayi"]
@@ -570,8 +627,9 @@ def _sayilar(ad, m, v):
              "Client results are still zero: these records are proxy evidence from robots working on Recla's own work.")
     if ad == "organizasyon":
         d = sy["dagilim"]
-        ne = S("Recla'da bir robotun yaptığı her değişikliği, işi yapan robot değil şefin ayrı denetçisi fişiyle karşılaştırır ve hükmünü yazar. Denetçi üç robotluk kadroda sayılmaz; üstteki iki rolden şefe bağlıdır. Bu sayfa o hükümlerin tamamı, en yenisi üstte.",
-               "At Recla, every change a robot makes is checked against its brief by the conductor's separate auditor, not by the robot that did the work, and the verdict is written down. The auditor is not counted in the three-robot crew; it belongs to the conductor, one of the two roles above it. This page lists all of those verdicts, newest first.") + " " + k("ormd8kWA", "SJ9l98kf")
+        _kadroda(ad)
+        ne = S("Recla'da bir robotun yaptığı her değişikliği, işi yapan robot değil şefin ayrı denetçisi fişiyle karşılaştırır ve hükmünü yazar. Denetçi de kadroda adlı robot olarak sayılır; üst rol olarak şefe bağlıdır. Bu sayfa o hükümlerin tamamı, en yenisi üstte.",
+               "At Recla, every change a robot makes is checked against its brief by the conductor's separate auditor, not by the robot that did the work, and the verdict is written down. The auditor is counted in the crew as a named robot too; it is a role above and reports to the conductor. This page lists all of those verdicts, newest first.") + " " + k("ormd8kWA", "SJ9l98kf")
         sayi = (rozet(m, "%d hükümden %d'%s geçti%s" % (n, d["aligned"], ek(d["aligned"]), an_tr),
                       "%d of %d verdicts passed%s" % (d["aligned"], n, an_en), olcum=True)
                 + "<span>" + S("%d saptı · %d eksik" % (d["drifted"], d["incomplete"]),
@@ -580,11 +638,12 @@ def _sayilar(ad, m, v):
                    ("The verdicts that did not pass are here too; none were filtered out. " + vekil[1]), ("XJUqWH34", "UlyZHxIs", "DruFs8PM")),
                   ("Kayıttaki dal adları, dosya yolları, kanıt metinleri ve kullanılan araç adı bu sayfaya basılmaz; yalnız saat, değişiklik numarası ve hüküm basılır.",
                    "Branch names, file paths, evidence text and the tool used are in the record but are not printed here; only the time, the change number and the verdict are.", ("GsM5Mjkk",))]
-        desc = ("Recla şefinin denetçisinin %d hükmünün tamamı, en yenisi üstte: saat, değişiklik numarası, hüküm. Geçmeyenler de listede; ayıklama yok." % n)
+        desc = ("Recla şefinin ayrı denetçisinin %d hükmünün tamamı, en yenisi üstte: saat, değişiklik numarası, hüküm. İşi yapan robot hüküm yazmaz; geçmeyenler de listede." % n)
     elif ad == "site":
         hk, t = sy["hukum"], sy["tur"]
-        ne = S("Reader Claude Recla'nın sayfalarını kurar ve canlıda ölçer; her değişiklikten sonra iş ayrıca denetlenir. Site işi üç robotluk kadroda sayılmaz; üstteki iki rolden Reader Claude'undur. Bu sayfa koşuların tamamı, en yenisi üstte.",
-               "Reader Claude builds Recla's pages and measures them live; after every change the work is audited again. Site work is not counted in the three-robot crew; it belongs to Reader Claude, one of the two roles above it. This page lists every run, newest first.") + " " + k("SJ9l98kf", "fKqscbp8")
+        _kadroda(ad)
+        ne = S("Reader Claude Recla'nın sayfalarını kurar ve canlıda ölçer; her değişiklikten sonra iş ayrıca denetlenir. Site işi de kadroda sayılır: site robotu adlı robotlardan biridir, üst rol olarak Reader Claude'undur. Bu sayfa koşuların tamamı, en yenisi üstte.",
+               "Reader Claude builds Recla's pages and measures them live; after every change the work is audited again. Site work counts in the crew too: the site robot is one of the named robots and, as a role above, belongs to Reader Claude. This page lists every run, newest first.") + " " + k("SJ9l98kf", "fKqscbp8")
         acik = hk["gecti"] + hk["kaldi"]
         turler = sorted(t.items(), key=lambda x: -x[1])
         sayi = (rozet(m, "%d raporda açık hüküm: %d geçti · %d kaldı%s" % (acik, hk["gecti"], hk["kaldi"], an_tr),
@@ -613,20 +672,23 @@ def _sayilar(ad, m, v):
                    "%d of %d scorecards are tests run on made-up call notes, not the score of a real call. " % (sy["kurgusal"], kr) + vekil[1], ("VD3XtFoP", "XJUqWH34", "UlyZHxIs")),
                   ("İşletme ve kişi adları, görüşme özeti, teklif metni ve kayıt dizinlerinin adı bu sayfaya basılmaz; yalnız saat, iş türü ve karnenin blok puanları basılır.",
                    "Business and person names, call summaries, proposal text and record folder names are not printed here; only the time, the job type and the scorecard's block scores are.", ("GsM5Mjkk", "RPM72U4M"))]
-        desc = ("Recla'nın satış robotunun %d koşusunun tamamı, en yenisi üstte: saat, iş türü ve karnelerin blok puanları. İşletme ve kişi adı basılmaz." % n)
+        desc = ("Recla'nın satış robotunun %d koşusunun tamamı, en yenisi üstte: saat, iş türü ve karnelerin blok puanları. İşletme ve kişi adı basılmaz; ayıklama yapılmaz." % n)
     elif ad == "kurulum":
         ne = S("Kurulum robotu Recla'nın ve müşterinin sistemlerini kurar, sonra ölçer. Bu sayfa koşuların tamamı, en yenisi üstte.",
                "The setup robot sets up Recla's and the client's systems, then measures them. This page lists every run, newest first.") + " " + k("SJ9l98kf")
         sayi = (rozet(m, "%d koşu%s" % (n, an_tr), "%d runs%s" % (n, an_en), olcum=True)
                 + "<span>" + S("%d %s · %d %s" % (sy["geo"], GEO[0], n - sy["geo"], "diğer koşu"),
-                               "%d %s · %d %s" % (sy["geo"], GEO[1], n - sy["geo"], "other runs")) + "</span>" + k("SJ9l98kf"))
-        notlar = [("Müşterinin adı, sitesi ve iletişim bilgisi bu sayfaya basılmaz; o teşhisin adı çıkarılmış hâli vaka sayfasında. Teşhis bir ölçümdür, sonuç değildir: ölçülmüş müşteri sonucu hâlâ sıfır.",
-                   "The client's name, site and contact details are not printed here; the anonymised version of that check is on the case page. A check is a measurement, not a result: measured client results are still zero.", ("XJUqWH34", "UlyZHxIs")),
+                               "%d %s · %d %s" % (sy["geo"], GEO[1], n - sy["geo"], "other runs")) + "</span>"
+                + "<span>" + S("görünürlük teşhisi yapılan müşteri: %d · vaka sayfası olan: %d" % (sy["musteri"], sy["vakali"]),
+                               "clients given a visibility check: %d · with a case page: %d" % (sy["musteri"], sy["vakali"])) + "</span>" + k("SJ9l98kf"))
+        notlar = [("Müşterilerin adı, sitesi ve iletişim bilgisi bu sayfaya basılmaz. Vakası yazılmış teşhisin adı çıkarılmış hâli vaka sayfasında; vaka sayfası olmayan müşteri koşusu yalnız satır olarak sayılır, bağlantısı yoktur. Teşhis bir ölçümdür, sonuç değildir: ölçülmüş müşteri sonucu hâlâ sıfır.",
+                   "Clients' names, sites and contact details are not printed here. Where a case has been written, the anonymised version of the check is on the case page; a client run with no case page is only counted as a row and has no link. A check is a measurement, not a result: measured client results are still zero.", ("XJUqWH34", "UlyZHxIs")),
                   ("Aynı dakikada açılan kayıtlar tek koşu sayılır ve hedefleri satırın altında yazılır.",
                    "Records opened in the same minute count as one run, and their targets are listed under the row.", ("SJ9l98kf",))]
-        desc = ("Recla'nın kurulum robotunun %d koşusunun tamamı, en yenisi üstte: saat ve iş türü. Müşteri adı basılmaz; görünürlük teşhisinin anonim vakasına bağlantı var." % n)
+        # #74 × #78 (27 Eyl): #78'in "vakası yazılmış" eki açıklamayı 172 karaktere çıkarıyordu; #74 uzunluk kapısı 150-160.
+        desc = ("Recla'nın kurulum robotunun %d koşusunun tamamı, en yenisi üstte: saat ve iş türü. Müşteri adı basılmaz; vakası yazılan teşhis anonim vakasına bağlanır." % n)
     else:
-        ne = S("Müşteri bulma robotu hedef tarife uyan işletmeleri arar ve iletişim bilgisini doğrular. Bu sayfa koşuların tamamı.",
+        ne = S("Müşteri bulma robotu hedef tanımına uyan işletmeleri arar ve iletişim bilgisini doğrular. Bu sayfa koşuların tamamı.",
                "The customer-finding robot searches for businesses that fit the target description and checks their contact details. This page lists every run.") + " " + k("SJ9l98kf")
         sayi = (rozet(m, "%d koşu" % n, "%d runs" % n, olcum=True)
                 + "<span>" + S("%d koşunun tarihi kayıtta" % sy["zamanli"] if sy["zamanli"] else "koşuların tarihi kayıtta yok",
@@ -635,7 +697,7 @@ def _sayilar(ad, m, v):
                    "This robot's records have no date field; the date is not guessed from file times, \"date not in the record\" is written instead. " + vekil[1], ("XJUqWH34", "UlyZHxIs")),
                   ("Bulunan adayların adı, iletişim bilgisi ve listesi bu sayfaya basılmaz; yalnız koşu sayısı basılır.",
                    "The names, contact details and list of prospects found are not printed here; only the number of runs is.", ("GsM5Mjkk",))]
-        desc = ("Recla'nın müşteri bulma robotunun %d koşusu. Adayların adı ve iletişim bilgisi basılmaz; kayıtta tarih alanı olmadığı için tarih yazılmaz." % n)
+        desc = ("Recla'nın müşteri bulma robotu hedef tanımına uyan işletmeleri arar ve iletişim bilgisini doğrular; %d koşusu burada. Adayların adı basılmaz; tarih alanı yok." % n)
     return h1, ne, sayi, notlar, desc
 
 
@@ -646,7 +708,11 @@ def sayfa(ad, v):
     S = m.s
     h1, ne, sayi, notlar, desc = _sayilar(ad, m, v)
     url = SITE_KOK + O.kayit_yolu(ad)
-    title = "%s · Recla" % h1[0]
+    # D4 eşiği (25 Eyl, GEO Teknik robotu): başlık 50-60, açıklama 150-160 (TBhS34km; kapı kur_ortak.uzunluk_kapisi).
+    # Başlık h1 + sayfanın kendi cümlesinden kısa bir ek; h1 değişmez (sayı eşliği testi h1'i okur). Ekler n = 1 … 1000
+    # aralığında 50-60'ta kalacak biçimde ölçüldü.
+    title = "%s, %s · Recla" % (h1[0], BASLIK_EK[ad])
+    O.uzunluk_kapisi(title, desc, "robots/%s/log/index.html" % ad)
     esc = lambda x: html.escape(x, quote=True)
     iz = ('<nav class="iz" aria-label="' + esc("Konum") + '"><a href="/">recla.app</a><span aria-hidden="true">›</span>'
           '<a href="/robots">' + S("robotlar", "robots") + '</a><span aria-hidden="true">›</span>'
@@ -699,7 +765,8 @@ def bas():
         dag = {"organizasyon": lambda: sy["dagilim"],
                "site": lambda: dict(sy["hukum"], tur={t[0]: c for t, c in sy["tur"].items()}),
                "satis": lambda: dict(cikti_tur=sy["tur"], karne=sy["karne"], kurgusal=sy["kurgusal"], dizin=sy["dizin"], cikti=sy["cikti"], ciktisiz=sy["ciktisiz"], tanimsiz=sy["tanimsiz"]),
-               "kurulum": lambda: dict(geo=sy["geo"], diger=sy["toplam"] - sy["geo"], dizin=sy["dizin"]),
+               "kurulum": lambda: dict(geo=sy["geo"], diger=sy["toplam"] - sy["geo"], dizin=sy["dizin"], musteri=sy["musteri"],
+                                       vakali=sy["vakali"], vakasiz_satir=sy["vakasiz_satir"]),
                "musteri-bulma": lambda: dict(zamanli=sy["zamanli"])}[ad]()
         print("%-40s %7d bayt · satır %3d · çip %3d · i18n %3d · em dash %d · %s" % (
             "robots/%s/log/index.html" % ad, len(doc), sy["toplam"], doc.count('<code class="k">'),
@@ -735,11 +802,75 @@ def _kirmizi_dene(ad, v, iz, katman):
             IZINLI_TUR[ad].remove(ek_kalip)
 
 
+def sina_kurulum_vaka():
+    """Vaka eşlemesi kırmızı/yeşil (geçici dizin; gerçek kayda dokunmaz). Beklenen:
+    ① iki müşteri, biri vakasız → basılır; bağlantı yalnız vakalıya, vakasız satırda not var bağlantı yok
+    ② iki müşterinin slug'ı basılan sayfada 0 (TR metin + EN sözlük)
+    ③ vaka sayfası depoda basılı değil → bağlantı yok
+    ④ aynı müşteriye iki vaka → DUR  ⑤ bir vaka desenine iki müşteri → DUR  ⑥ sızan slug → metin kapısı DURUR"""
+    import tempfile
+    global ROBOTLAR, VAKA_SLUG, VAKA_DEPO, IC_BAG
+    eski = ROBOTLAR, VAKA_SLUG, VAKA_DEPO, IC_BAG
+    M = kur_vaka.MASKE
+    sonuc = []
+    def kur(kok, adlar, tablo, basili):
+        for a in adlar:
+            (kok/"Robotlar"/"kurulum"/"kayit"/a).mkdir(parents=True)
+        for v_ in basili:
+            (kok/"depo"/"vaka"/v_).mkdir(parents=True); (kok/"depo"/"vaka"/v_/"index.html").write_text("x", encoding="utf-8")
+        global ROBOTLAR, VAKA_SLUG, VAKA_DEPO, IC_BAG
+        ROBOTLAR, VAKA_SLUG, VAKA_DEPO = kok/"Robotlar", tablo, kok/"depo"
+        IC_BAG = eski[3] | {"/vaka/" + x for x in tablo.values()}
+    def durur(f):
+        try:
+            f(); return False
+        except SystemExit:
+            return True
+    try:
+        with tempfile.TemporaryDirectory() as t:
+            t = pathlib.Path(t)
+            kur(t, ["20260101-1000-geo-vakaliornek", "20260102-1100-geo-vakasizornek", "20260103-1200-geo-recla", "20260104-1300-kosu"],
+                {"20260101-1000-geo-" + M: "ornek-vaka"}, ["ornek-vaka"])
+            v = oku_kurulum()
+            geo = {s["saat"]: s for s in v["satirlar"] if s["_tur"] == "geo"}
+            sonuc.append(("① iki müşteri, bağlantı yalnız vakalıya", geo["10:00"]["bag"] == "/vaka/ornek-vaka" and geo["11:00"]["bag"] is None
+                          and GEO_VAKASIZ in geo["11:00"]["notlar"] and geo["12:00"]["bag"] is None
+                          and (v["sayi"]["musteri"], v["sayi"]["vakali"], v["sayi"]["geo"], v["sayi"]["toplam"]) == (2, 1, 3, 4)))
+            doc, m = sayfa("kurulum", v)
+            metin = katla(_metin(doc, m))
+            sonuc.append(("② slug adı sayfada 0", all(katla(x) not in metin for x in ("vakaliornek", "vakasizornek"))
+                          and doc.count('href="/vaka/ornek-vaka"') == 1))
+            vv = copy.deepcopy(v); vv["satirlar"][0]["notlar"] = []
+            vv["satirlar"][0]["tur"] = (GEO[0], GEO[1] + " vakasizornek")
+            sonuc.append(("⑥ sızan slug (EN) → DUR", durur(lambda: sayfa("kurulum", vv))))
+        with tempfile.TemporaryDirectory() as t:
+            t = pathlib.Path(t)
+            kur(t, ["20260101-1000-geo-vakaliornek"], {"20260101-1000-geo-" + M: "ornek-vaka"}, [])
+            v = oku_kurulum()
+            sonuc.append(("③ vaka basılı değil → bağlantı yok", v["satirlar"][0]["bag"] is None and GEO_VAKASIZ in v["satirlar"][0]["notlar"]))
+        with tempfile.TemporaryDirectory() as t:
+            t = pathlib.Path(t)
+            kur(t, ["20260101-1000-geo-vakaliornek", "20260105-0900-geo-vakaliornek-motorlar"],
+                {"20260101-1000-geo-" + M: "ornek-vaka", "20260105-0900-geo-" + M + "-motorlar": "ornek-vaka-iki"}, ["ornek-vaka", "ornek-vaka-iki"])
+            sonuc.append(("④ aynı müşteriye iki vaka → DUR", durur(oku_kurulum)))
+        with tempfile.TemporaryDirectory() as t:
+            t = pathlib.Path(t)
+            kur(t, ["20260101-1000-geo-vakaliornek", "20260101-1000-geo-baskaornek"], {"20260101-1000-geo-" + M: "ornek-vaka"}, ["ornek-vaka"])
+            sonuc.append(("⑤ bir desene iki müşteri → DUR", durur(oku_kurulum)))
+    finally:
+        ROBOTLAR, VAKA_SLUG, VAKA_DEPO, IC_BAG = eski
+    for ad_, ok in sonuc:
+        print("  kurulum-vaka   %-44s %s" % (ad_, "beklendiği gibi" if ok else "BEKLENMEDİK"))
+    print("kurulum vaka eşlemesi: %d/%d beklendiği gibi" % (sum(ok for _, ok in sonuc), len(sonuc)))
+    return sonuc
+
+
 def sina():
     """Her robot için yeşil (gerçek veri) GEÇMELİ; her kırmızı iz üç katmanda ayrı ayrı DURMALI.
     İzler kayıttan alınır (dal, sha, model, dizin, slug, işletme adı, görev metni) + lead biçimli ve genel izler.
     İstisna: iz yasak bir kalıp taşımayan serbest metinse (ör. yolsuz görev satırı) metin taraması onu tanıyamaz;
     koruma yapı kapısındadır. Bu beklenti açıkça işaretlenir ve raporlanır, gizlenmez. Dosya yazılmaz."""
+    vaka_ok = all(ok for _, ok in sina_kurulum_vaka())         # önce: aşağıdaki gerçek-veri yeşillerinden biri durursa da görünsün
     genel = [("mutlak yol", "/Users/ornek/kayit/rapor.md"), ("URL", "https://ornek-isletme.com"), ("em dash", "iş bitti — geçti")]
     top_bek, top_dur, yalniz_yapi = 0, 0, []
     for ad in ADLAR:
@@ -762,7 +893,7 @@ def sina():
         print("%-14s yeşil geçti · kırmızı %d/%d beklenen durdu" % (ad, dur, bek))
     print("kur_log sınama: kırmızı %d/%d durdu · yeşil 5/5 geçti · yalnız yapı kapısının tuttuğu serbest metin: %s"
           % (top_dur, top_bek, ", ".join(yalniz_yapi) or "yok"))
-    if top_dur != top_bek:
+    if not vaka_ok or top_dur != top_bek:
         raise SystemExit(1)
 
 

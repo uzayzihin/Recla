@@ -2,7 +2,9 @@
 
 > Müşteri kaçağı teşhisi · 15 dakika, ücretsiz. Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır. On beş dakikalık ücretsiz teşhis; parayı getiren tek proje seçilip kurulur.
 
-Recla'yı Recla'nın robotları kuruyor. Robotlar sırayla çalışır: biri kaçağı teşhis eder, biri kapatan sistemi kurar, biri gelen müşteriyi takip eder. Üst rollerde Reader Claude kaynak kayıtlarını okuyup sistemleri yazar; şef işi böler ve çıkan işi ayrı bir denetçiye kontrol ettirir. Müşteri sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. İlk proje ücretsiz, yalnız ilk vaka için: karşılığı vaka izni, ölçülmüş öncesi ve sonrası ve teyit cümlesi.
+Recla bir ürün ve markadır; şirketi PCS Yazılım Organizasyon Limited Şirketidir (Zaim Teknopark, İstanbul). Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.
+
+Recla'yı robotları inşa ediyor ve çalıştırıyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen müşteriyi takip eder. Üst rollerde Reader Claude kaynak kayıtlarını okuyup sistemleri yazar; şef işi böler ve çıkan işi ayrı bir denetçiye kontrol ettirir. Müşteri sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. İlk proje ücretsiz, yalnız ilk vaka için: karşılığı vaka izni, ölçülmüş öncesi ve sonrası ve teyit cümlesi.
 
 Sitedeki cümlelerin yanındaki kısa kod kaynak izidir (Source Trail): o cümlenin dayandığı yazılı talimatın kimliği. Koda dokununca kaydın adı açılır; talimatın metni sayfada olan izlerde ikinci dokunuş talimatın kendisini açar.
 
@@ -14,20 +16,28 @@ Sonraki adım: https://recla.app/#teshis-formu adresindeki formla teşhis. Ad, t
 
 ## Kanıt
 
-- [Recla'nın kadrosu](https://recla.app/robots): Recla'yı kuran robotlar, üst roller ve sistemleri. Hangisinin kurulu, hangisinin inşa hâlinde olduğu yazılı; her satır kaynak izini taşır. Müşteri sonucu henüz yok.
+- [Recla'nın kadrosu: robotlar, sistemler ve kayıtları](https://recla.app/robots): Recla'yı inşa eden robotlar, asistan robotları ve sistemleri: hepsi diskten ve kayıttan sayıldı. Her hizmet satırı kaynak izini taşıyor; hangisinin kurulu, hangisinin inşa hâlinde olduğu yazılı. Müşteri sonucu henüz yok.
+- [Robotların hareket defteri](https://recla.app/robots/hareket): Robotların ve otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre: saat, robot, işin türü, sonuç. Geçmeyen ve hata veren de listede; müşteri adı ve dosya yolu basılmaz.
 - [Denetçinin kaydı](https://recla.app/robots/organizasyon/log): Üst rol. Şefin denetçisinin hükümlerinin tamamı, en yenisi üstte. Geçmeyenler de listede.
 - [Sitenin yapım kaydı](https://recla.app/robots/site/log): Üst rol. Bu sitenin yapım koşularının tamamı, en yenisi üstte.
 - [Satış robotunun kaydı](https://recla.app/robots/satis/log): Satış robotunun koşuları ve karnelerin blok puanları. İşletme ve kişi adı basılmaz.
 - [Kurulum robotunun kaydı](https://recla.app/robots/kurulum/log): Kurulum robotunun koşuları. Müşteri adı basılmaz.
 - [Müşteri bulma robotunun kaydı](https://recla.app/robots/musteri-bulma/log): Müşteri bulma robotunun koşuları. Adayların adı ve iletişim bilgisi basılmaz.
-- [Vaka: Supervise · yapay zekâ aramalarında görünürlük teşhisi](https://recla.app/vaka/supervise-geo): Adlı sürüm, müşterinin onayıyla. Önce ölçüldü; sonrası henüz ölçülmedi, tarih verilmez. Aynı vakanın ad ve alan adı maskeli sürümü: https://recla.app/vaka/danismanlik-gorunurluk
+- [Vaka: yapay zekâ aramalarında görünürlük teşhisi](https://recla.app/vaka/danismanlik-gorunurluk): Teknopark'ta bir danışmanlık firması; ad ve alan adı maskeli. Önce ölçüldü; sonrası henüz ölçülmedi, tarih verilmez.
 
 ## Şirket
 
+- Ürün ve marka: Recla (https://recla.app) · şirketi: PCS Yazılım Organizasyon Limited Şirketi
 - Tüzel ad: PCS YAZILIM ORGANİZASYON LTD. ŞTİ. (kuruluş 2021)
 - Kurucu: Yusuf İslam Aydın
-- Adres: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL
+- Adres: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · posta kodu 34303
 - MERSİS: 0723082209700001
 - KVKK veri sorumlusu: PCS Yazılım Organizasyon Limited Şirketi
+- Recla'nın hesabı: Instagram https://www.instagram.com/recla.app/ · PCS Yazılımın kurumsal hesabı: LinkedIn https://www.linkedin.com/company/pcssoft/ (Recla'nın ayrı bir LinkedIn sayfası henüz yok)
+- [Hakkımızda](https://recla.app/hakkimizda): Recla'yı kim kurdu, nasıl çalışır. Recla'yı PCS Yazılım kurdu.
+- [İletişim](https://recla.app/iletisim): Recla ve PCS Yazılıma ulaşın: şirket adresi, genel ve destek e-postaları, acil durum yolu, ölçülmüş sosyal hesaplar ve geri bildirim kanalı bir arada.
+- [Kullanım koşulları](https://recla.app/kosullar): Recla.app'i kullanma koşulları: hesap ve abonelik kuralları, kabul edilebilir kullanım politikası, sorumluluk sınırları, fesih ve uyuşmazlık çözümü tek sayfada.
+- [Gizlilik politikası](https://recla.app/gizlilik): Recla.app hangi veriyi toplar, neden işler, kimlerle paylaşır ve ne kadar saklar. Reklam, analitik ve üçüncü taraf izleyici çerezi kullanılmaz; haklarınız açık.
+- [KVKK aydınlatma metni](https://recla.app/kvkk): Recla.app'te hangi kişisel veri hangi hukuki sebeple işlenir, nereye aktarılır, ne kadar saklanır ve KVKK 11. madde haklarınızı nasıl kullanırsınız: tam metin.
 - E-posta: hello@recla.app
 - Telefon: 0535 207 26 06

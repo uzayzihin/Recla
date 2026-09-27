@@ -9,7 +9,11 @@
 // v397: manifest start_url `/app` (SHELL'deki manifest değişti; `/app/` → 308 idi) +
 // güncelleme mesajı yalnız gerçek güncellemede (ilk kurulumda yollanınca Safari'de
 // ilk ziyaret sayfayı kendiliğinden yeniliyordu).
-const CACHE = 'recla-shell-v397';
+// v398: SHELL'deki iki dosya değişti: `/icon.svg` "Rc" yazısından harfsiz üçgen işarete
+// döndü (saydam zemin, marka rengi #E93957); manifest'e 192/512 PNG ikonları eklendi, zemin
+// ve tema rengi site zeminine (#F6F4EF) eşitlendi. Sürüm atlanmazsa önbellekten
+// (cache-first) eski ikon sunulmaya devam eder.
+const CACHE = 'recla-shell-v398';
 const SHELL = ['/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
