@@ -234,7 +234,8 @@ def main():
     # robot_hareket_sahip_sinama.py ve robot_hareket_ajan_sinama.py ölçer.
     kontrol("etiket tohumu = hareket.py ETIKET'in 0078 kısmı (%s kod; konusma_* 0082'de, ajan_* 0083'te)" % etiket_sayisi,
             tohum == {k: list(v) for k, v in py["etiket"].items()
-                      if not k.startswith("konusma_") and k not in py.get("ek_0083", {}).get("etiket", [])})
+                      if not k.startswith("konusma_") and k not in py.get("ek_0083", {}).get("etiket", [])
+                      and k not in py.get("ek_0088", {}).get("etiket", [])})
 
     print("▸ (B) yığın: %s (bütün migration'lar) · BEGIN … ROLLBACK" % DB)
     rc, o, e = yaz(paket, DB, on="begin;\n")
