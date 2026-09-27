@@ -383,19 +383,22 @@ ROL = (("organized", ("satis", "organizasyon"), "satis"),
 class KatDurdu(SystemExit):
     """Şemanın canlı katı ölçümle tutmuyor. Sayfa BASILMAZ."""
 
-# Şemanın üç düğümü HİZMET HATTIDIR, robot değil (26 Eyl, kadro-tam-sayim): / ve /yatirimci "üç robot sırayla çalışır" diyordu;
-# "üç" ROL'ün uzunluğuydu (/robots bu bölümlere "hizmet" der: "Hizmet bölümlerindeki N satır"). Robot sayısı kadro_sayimi()'nde.
-# Hat sayısı ROL'den yazıyla basılır; ROL değişir de sözlükte karşılığı yoksa basım durur (elle "üç" kalmaz).
+# Şemanın üç düğümü ADIMDIR, robot değil. 26 Eyl (kadro-tam-sayim): / ve /yatirimci "üç robot sırayla çalışır" diyordu, "üç" ROL'ün
+# uzunluğuydu; #78 düğümlere "hizmet hattı" dedi. K51 (ders kararı 27 Eyl, şef 16:0x: Bilinc/orkestra/plan-anlik/20260927-ders-
+# kararlari-9.md): müşteri akışı "üç adım" diye, sonuç adıyla anlatılır; "hizmet hattı" dördüncü terimdi, "üç adım"a indi (tek kavram,
+# tek kelime). Robot sayısı müşteri sayfasında basılmaz (kadro_sayimi() yalnız /robots ve /yatirimci kanıt bölümü). Dayanak:
+# BjdAwbAU vtt:101 "It creates confusion and confusion kills sales." · oAsDFGO7 vtt:265 "The first, no tool names."
+# Adım sayısı ROL'den yazıyla basılır; ROL değişir de sözlükte karşılığı yoksa basım durur (elle "üç" kalmaz).
 _SAYI_YAZI = {3: ("üç", "three")}
-def hat_sayisi():
+def adim_sayisi():
     if len(ROL) not in _SAYI_YAZI:
-        raise KatDurdu("ROL %d hat, _SAYI_YAZI'da yazısı yok. BASILMADI" % len(ROL))
+        raise KatDurdu("ROL %d adım, _SAYI_YAZI'da yazısı yok. BASILMADI" % len(ROL))
     return _SAYI_YAZI[len(ROL)]
-def hat_cumlesi():
-    """Mekanizma cümlesi (TR, EN): şema altı · / hizmet listesi · /yatirimci Mekanizma aynı cümleyi buradan basar."""
-    tr, en = hat_sayisi()
-    return ("%s hizmet hattı sırayla çalışır: biri kaçağı teşhis eder, biri kapatan sistemi kurar, biri gelen müşteriyi takip eder." % tr.capitalize(),
-            "%s service lines work in sequence: one diagnoses the leak, one builds what closes it, one follows up with incoming customers." % en.capitalize())
+def adim_cumlesi():
+    """Mekanizma cümlesi (TR, EN), K51 ana sayfa kalıbı birebir: şema altı · / hizmet listesi · /yatirimci Mekanizma buradan basar."""
+    tr, en = adim_sayisi()
+    return ("Recla %s adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen müşteriyi takip eder." % tr,
+            "Recla works in %s steps: first it diagnoses the leak, then it builds the system that closes it, then it follows up with incoming customers." % en)
 def canli_kat():
     kat = {}
     for rol, dizinler, robot in ROL:
@@ -412,7 +415,7 @@ def canli_kat():
     return kat
 
 def sema(m):
-    """a2 · canlı şema: üç hizmet hattı düğümü (ROL; robot değil) + 6 akış çizgisi (4 ileri, 2 geri besleme), görünür alana
+    """a2 · canlı şema: üç adım düğümü (ROL; robot değil) + 6 akış çizgisi (4 ileri, 2 geri besleme), görünür alana
     girince 90 ms arayla çizilir. Ok uçları yolun parçası; çizgiler çizilmeden ok ucu görünmez.
     İKİNCİ KAT (F7): her robot düğümü diskten ölçülmüş iki sayı taşır (kurulu sistem · koşu) ve o
     robotun yapım günlüğüne bağlanır. Böylece şema süs değil, sistemin kendisi: tıkla, kaydı gör.
@@ -459,12 +462,12 @@ def sema(m):
     ileri = [hat(i, "M180 %d V%d%s" % (UST[i] + H[i], UST[i + 1] - 4, OK_ASAGI)) for i in range(4)]
     geri = [hat(4, "M%d %d H40 V%d H%d%s" % (KUTU_X, orta(3), orta(1), KUTU_X - 4, OK_SAGA)),
             hat(5, "M%d %d H320 V%d H%d%s" % (KUTU_X + KUTU_G, orta(2), orta(1), KUTU_X + KUTU_G + 4, OK_SOLA))]
-    # Düğüm hizmet hattıdır, robot değil (26 Eyl, kadro-tam-sayim); bağlantı /robots#<rol> hizmet bölümüne gider (canli_kat "log").
-    htr, hen = hat_sayisi()
-    baslik_tr = ("Recla'nın akışı: işletme gelir, %s hizmet hattı sırayla çalışır, müşteri geri döner. İki çizgi organized'a geri döner: ölçüm ve tekrar. "
-                 "Her hat düğümü kurulu sistem ve kayıt sayısını taşır, kadro sayfasındaki bölümüne bağlanır." % htr)
-    baslik_en = ("Recla's flow: a business arrives, %s service lines work in sequence, a customer comes back. Two lines return to organized: the measurement and the repeat. "
-                 "Each line node carries its installed systems and record count, and links to its section on the crew page." % hen)
+    # Düğüm adımdır, robot değil (K51); bağlantı /robots#<rol> hizmet bölümüne gider (canli_kat "log").
+    htr, hen = adim_sayisi()
+    baslik_tr = ("Recla'nın akışı: işletme gelir, %s adım sırayla işler, müşteri geri döner. İki çizgi organized'a geri döner: ölçüm ve tekrar. "
+                 "Her adım düğümü kurulu sistem ve kayıt sayısını taşır, kadro sayfasındaki bölümüne bağlanır." % htr)
+    baslik_en = ("Recla's flow: a business arrives, %s steps run in sequence, a customer comes back. Two lines return to organized: the measurement and the repeat. "
+                 "Each step node carries its installed systems and record count, and links to its section on the crew page." % hen)
     return ('<svg class="sema" viewBox="0 0 %d %d" style="aspect-ratio:%d/%d" role="img" aria-labelledby="%s" xmlns="http://www.w3.org/2000/svg">'
       % (G, Y, G, Y, kimlik)
       + '<title id="%s" data-i18n="%s">%s</title>' % (kimlik, m.ph(baslik_tr, baslik_en), baslik_tr)
@@ -477,10 +480,10 @@ def sema(m):
       + yazi(4, "Müşteri", "Customer", "geri döner", "comes back")
       + "</svg>"
       + '<p class="sema-alt">' + m.s(
-          hat_cumlesi()[0] + " Soldaki çizgi tekrarı, sağdaki ölçümü geri götürür.",
-          hat_cumlesi()[1] + " The line on the left carries the repeat back, the one on the right the measurement.")
+          adim_cumlesi()[0] + " Soldaki çizgi tekrarı, sağdaki ölçümü geri götürür.",
+          adim_cumlesi()[1] + " The line on the left carries the repeat back, the one on the right the measurement.")
         + " " + k("y7Od6Ha0", "uhgWRc4g", "IcFneFCE")          # ders kararı 5 (§5): XWobK9US sıra vermiyor, çıktı
-        + " " + m.s("Düğüme dokun: o hattın sistemleri ve kayıtları açılır.", "Tap a node: that line's systems and logs open.") + " " + k("SJ9l98kf") + "</p>")
+        + " " + m.s("Düğüme dokun: o adımın sistemleri ve kayıtları açılır.", "Tap a node: that step's systems and logs open.") + " " + k("SJ9l98kf") + "</p>")
 
 def kosu_seridi(m, bolum=True):
     """b1 · koşu şeridi: GERÇEK denetçi hükümlerinden 6 satır (kur_kosu.veri()).
@@ -1146,6 +1149,19 @@ def ipucu_kapisi(doc, ad="sayfa"):
     s = _ipucu.sorunlar(doc, ek_css=_ipucu.bagli_css(doc, _ipucu.KOK))      # katı: karşıtlığı ölçülemeyen ipucu da durur
     if s:
         raise IzDurdu("%s: %s. Yeni: '%s' · '%s'. BASILMADI" % (ad, " · ".join(s), IPUCU_TR, IPUCU_EN))
+    return 0
+# ——— K51 tek anlam kapısı (ders kararı 27 Eyl) ——————————————————————————————————————————————————————————————————
+# Kapı TEK: tools/kur/k51.py (yan etkisiz; ipucu.py deseni). Müşteri sayfasında (index · cevap/* · yatırımcı üstü ve kanıt dışı ·
+# hakkimizda · llms.txt) robot sayısı, "hizmet hattı", "ajan", niteleyicisiz "üç robot", "Recla'yı kuran robot" basılmaz; yatırımcı
+# kanıt bölümünde "N robot" yalnız kadro + sayım kuralı + koşuyla. Türkçe: ipucu.katla (rcTrKatla karşılığı), \b yok, gövde araması.
+# Çağıran: bas.py (index, yatırımcı) · kur_cerceve.py (hakkimizda). Geçmezse K51Durdu: sayfa BASILMAZ, yazılan dosya 0.
+import k51 as _k51
+class K51Durdu(SystemExit):
+    """K51 yasak ifadesi müşteri sayfasında. Sayfa BASILMAZ."""
+def k51_kapisi(doc, ad="sayfa"):
+    s = _k51.sorunlar(doc, ad)
+    if s:
+        raise K51Durdu("%s: K51 yasak ifadesi %d yerde: %s. BASILMADI" % (ad, len(s), " | ".join(s[:4])))
     return 0
 def terim_kapisi(doc, ad="sayfa"):
     ipucu_kapisi(doc, ad)

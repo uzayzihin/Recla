@@ -6,7 +6,7 @@ import os, pathlib, re, sys, json
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 # Künye TEK kaynaktan (F7b): kaşe OLGULAR.md'den kur_ortak.KASE'ye okunur; altbilgi, hukuk metinlerindeki şirket bloğu ve
 # JSON-LD kurum düğümü aynı dizgeyi basar (kETG9fgX NAP birebir).
-from kur_ortak import KASE, kunye, ld_kurum, kunye_kapisi, KunyeDurdu, sayi_ayrilma_eki, terim_kapisi, IzDurdu
+from kur_ortak import KASE, kunye, ld_kurum, kunye_kapisi, KunyeDurdu, sayi_ayrilma_eki, terim_kapisi, IzDurdu, k51_kapisi, K51Durdu
 # Sayfa tarihi TEK kaynaktan (öz-denetim 7. tur engel 1-2): sitemap lastmod · "Son güncelleme" · dateModified.
 from kur_ortak import sayfa_tarihi, tarih_yaz, tarih_beyanlari, tarih_uzun, TarihDurdu
 import kur_ortak as _ko
@@ -751,6 +751,11 @@ def sahneli_bas(gercek=None, sessiz=False):
                     terim_kapisi((sahne/rel).read_text(encoding="utf-8"), rel)
                 except IzDurdu as e:
                     raise IzDurdu("kur_cerceve: %s (yazılan dosya 0)" % e)
+                # K51 (ders kararı 27 Eyl): /hakkimizda müşteri sayfası; türü olmayan sayfada kapı koşmaz (k51.tur()).
+                try:
+                    k51_kapisi((sahne/rel).read_text(encoding="utf-8"), rel)
+                except K51Durdu as e:
+                    raise K51Durdu("kur_cerceve: %s (yazılan dosya 0)" % e)
         for rel in degisen:
             shutil.copy2(sahne/rel, gercek/rel)
         if not sessiz:
