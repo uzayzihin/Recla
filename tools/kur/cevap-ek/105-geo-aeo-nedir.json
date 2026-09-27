@@ -1,0 +1,513 @@
+{
+ "_kaynak": "Bilinc/recla/kararlar-25eyl/geo-ordu-2/taslak/05-geo-aeo-nedir.json · taslak birimi A · 26 Eyl 2026 · robot yazdı, insan onayı yok. Cümle dayanakları taslak dosyasında (05-geo-aeo-nedir.md).",
+ "_degisiklik": [
+  "düğme: 'geo' (Yapay zekâ görünürlüğü teşhisi; 99 m.4)",
+  "scUvUjUp · zQK0um6B sözlüğe eklendi (kimlik_ekle.py; zQK0um6B ham künyeden), çipler taslaktaki yerine basıldı"
+ ],
+ "sayfa": {
+  "no": 105,
+  "dil": "tr",
+  "eksen": "gorunurluk",
+  "asama": "farkindalik",
+  "sorgu": "GEO nedir",
+  "slug": "geo-nedir-generative-engine-optimization-ve-aeo-farki",
+  "soru": [
+   "GEO nedir? Yapay zekâ cevaplarında görünür olmak ve AEO'dan farkı",
+   "What is GEO (generative engine optimization), and how is it different from AEO?"
+  ],
+  "baslik": "GEO nedir? Yapay zekâ cevaplarında görünürlük, AEO · Recla",
+  "aciklama": "GEO, generative engine optimization: işletmenin ChatGPT, Claude, Gemini ve Perplexity cevaplarında anılması için yapılan iş. AEO ve SEO farkı, Recla'nın ölçümü.",
+  "kisa": {
+   "tur": "p",
+   "tr": "GEO, İngilizce \"generative engine optimization\" kısaltmasıdır: bir işletmenin ya da sayfanın ChatGPT, Claude, Gemini ve Perplexity gibi yapay zekâ asistanlarının cevabında adıyla anılması ve kaynak olarak gösterilmesi için yapılan çalışma. Terim, Kasım 2023'te yayımlanan [\"GEO: Generative Engine Optimization\" makalesinden](https://arxiv.org/abs/2311.09735) geliyor. AEO (answer engine optimization, cevap motoru optimizasyonu) yakın bir terim: sayfanın bir soruya doğrudan, hazır cevap vermesine odaklanır. Google'ın [yapay zekâ araması rehberine](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) göre bu iki ad yapay zekâ aramasında görünürlük çalışması için kullanılıyor ve Google açısından bu iş hâlâ SEO. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu sayfadaki yöntemi önce kendi sitesinde ölçüyor. 24 ve 25 Eylül'de, soruda adı geçmediğinde altı motorun hiçbiri (ChatGPT, Claude, Gemini, Perplexity ve Google aramasının iki yapay zekâ özelliği) Recla'yı anmadı.",
+   "en": "GEO stands for \"generative engine optimization\": the work of getting a business or a page named, and cited as a source, in the answers of AI assistants such as ChatGPT, Claude, Gemini and Perplexity. The term comes from [the paper \"GEO: Generative Engine Optimization\"](https://arxiv.org/abs/2311.09735), published in November 2023. AEO (answer engine optimization) is a close term: it focuses on a page giving a direct, ready answer to a question. According to [Google's guide to generative AI search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), both names are used for work on visibility in AI search, and from Google's point of view that work is still SEO. Recla (recla.app) is an AI product of PCS Yazılım, and it measures the method on this page on its own site first. On 24 and 25 September, when its name was not in the question, none of six engines (ChatGPT, Claude, Gemini, Perplexity and two AI features of Google Search) mentioned Recla.",
+   "iz": [
+    "biCkn4qo",
+    "tgbi10vb"
+   ],
+   "_dayanak": [
+    "1. DIŞ https://arxiv.org/abs/2311.09735 (GEO: Generative Engine Optimization; Aggarwal, Murahari, Rajpurohit, Kalyan, Narasimhan, Deshpande; v1 16 Kasım 2023; KDD 2024) özet: \"aid content creators in improving their content visibility in generative engine responses\"; motor adları: ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:37-42 (motorlar arası taban tablosu: Claude, Gemini, Google AI Mode, Google AI Overview 25 Eyl; ChatGPT, Perplexity 24 Eyl; 12/12 soru)",
+    "2. DIŞ https://arxiv.org/abs/2311.09735 (GEO: Generative Engine Optimization; Aggarwal, Murahari, Rajpurohit, Kalyan, Narasimhan, Deshpande; v1 16 Kasım 2023; KDD 2024)",
+    "3. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"'AEO' stands for 'answer engine optimization'\" · iz tgbi10vb (cevap-dayanak.json) \"AEO makes you answer-ready\" (recla.app ana sayfa EN sözlüğündeki çip metni)",
+    "4. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"These are both terms you may see used to describe work specifically focused on improving visibility in AI search experiences. From Google Search's perspective, optimizing for generative AI search is optimizing for the search experience, and thus still SEO.\"",
+    "5. varlık cümlesi (00-ORDU-KURALLARI §3; cevap_metin.YAZAN) · ölçüm kayıtları",
+    "6. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:44 \"Marka dışı 11 sorguda (S1–S10, S12) Recla: Claude 0/11 · Gemini 0/11 · Google AI Mode 0/11 · Google AI Overview 0/11 (25 Eyl) · ChatGPT 0/11 · Perplexity 0/11 (24 Eyl)\"; sayılar sayfada yer tutucudan ({o4_md_*}, {o3_md_*})"
+   ]
+  },
+  "govde": [
+   {
+    "h": [
+     "GEO, AEO ve SEO: üç ayrı iş",
+     "GEO, AEO and SEO: three different jobs"
+    ],
+    "bloklar": [
+     {
+      "tur": "liste",
+      "maddeler": [
+       {
+        "tur": "p",
+        "tr": "SEO: sayfanın arama motorunda bulunabilir olması; taranması, dizine girmesi ve sıralanması.",
+        "en": "SEO: making a page discoverable in a search engine; crawled, indexed and ranked.",
+        "iz": [
+         "tgbi10vb"
+        ],
+        "_dayanak": [
+         "1. iz tgbi10vb (cevap-dayanak.json) \"SEO makes you discoverable\" · DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) (SEO temelleri)"
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "AEO: sayfanın bir soruya hazır cevap vermesi; soru başlıkta, cevap ilk paragrafta.",
+        "en": "AEO: making a page answer-ready; the question in the heading, the answer in the first paragraph.",
+        "iz": [
+         "tgbi10vb"
+        ],
+        "_dayanak": [
+         "1. iz tgbi10vb (cevap-dayanak.json) \"Answer-first formatting\" · \"AEO makes you answer-ready\""
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "GEO: yapay zekâ cevabının seni adınla anması ve kaynak olarak göstermesi.",
+        "en": "GEO: getting an AI answer to name you and cite you as a source.",
+        "iz": [
+         "tgbi10vb"
+        ],
+        "_dayanak": [
+         "1. iz tgbi10vb (cevap-dayanak.json) \"GEO makes you citation-ready\" · DIŞ https://arxiv.org/abs/2311.09735 (GEO: Generative Engine Optimization; Aggarwal, Murahari, Rajpurohit, Kalyan, Narasimhan, Deshpande; v1 16 Kasım 2023; KDD 2024)"
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "Recla'nın kendi hizmet listesinde bu üçüncü iş, yani yapay zekâ cevabında adıyla anılmak, \"inşa ediliyor\" diye yazılı: Recla bunu müşterileri için henüz yapamıyor.",
+        "en": "In Recla's own service list this third job, being named in an AI answer, is marked \"being built\": Recla cannot yet do it for its clients.",
+        "iz": [
+         "biCkn4qo",
+         "tgbi10vb"
+        ],
+        "_dayanak": [
+         "1. recla.app/robots sözlüğü k168, 'Yapay zekâya kaynak olmak · inşa ediliyor' satırı · YENİ B() önerisi (sadeleştirildi) · k167 'Yapay zekâya kaynak olmak' · durum 'inşa ediliyor'"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Nasıl çalışır",
+     "How it works"
+    ],
+    "bloklar": [
+     {
+      "tur": "adim",
+      "adimlar": [
+       {
+        "b": [
+         "Asistan arar",
+         "The assistant searches"
+        ],
+        "tr": "Google'ın [rehberine](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) göre web araması açık bir asistan soruyu okur, onu birkaç ilişkili aramaya böler ve bulduğu sayfalardan cevabı yazar.",
+        "en": "According to Google's [guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), an assistant with web search on reads the question, splits it into several related searches and writes the answer from the pages it finds.",
+        "iz": [
+         "tgbi10vb"
+        ],
+        "_dayanak": [
+         "1. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"Query fan-out: A set of concurrent, related queries generated by the model …\" · \"Retrieval-augmented generation (RAG)\""
+        ]
+       },
+       {
+        "b": [
+         "Birkaç kaynak seçer",
+         "It picks a few sources"
+        ],
+        "tr": "Cevap sayfalarca liste değildir; asistan çoğu zaman birkaç kaynak ve birkaç ad sayar.",
+        "en": "An answer is not pages of results; the assistant usually names a few sources and a few names.",
+        "iz": [
+         "biCkn4qo"
+        ],
+        "_dayanak": [
+         "1. iz biCkn4qo (cevap-dayanak.json) \"they're going to give three, three options\" · \"Chat GPT will never give a list of a thousand things.\""
+        ]
+       },
+       {
+        "b": [
+         "Okuyabildiğini ve güvendiğini alır",
+         "It takes what it can read and trust"
+        ],
+        "tr": "Tarayıcısının girebildiği, soruyu doğrudan cevaplayan, başlıkları açık ve özgün bilgi taşıyan sayfalar öne çıkar.",
+        "en": "Pages its crawler can enter, that answer the question directly, have clear headings and carry original information come forward.",
+        "iz": [
+         "biCkn4qo",
+         "tgbi10vb"
+        ],
+        "_dayanak": [
+         "1. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"ensure your content is crawlable\" · \"headings that provide a clear structure\" · \"Create valuable, non-commodity content\" · iz biCkn4qo (cevap-dayanak.json) \"clear headings\""
+        ]
+       },
+       {
+        "b": [
+         "Başka yerlerde söyleneni de görür",
+         "It also sees what is said elsewhere"
+        ],
+        "tr": "Asistan yalnız senin siteni okumaz; bloglarda, videolarda ve forumlarda senin hakkında söyleneni de görebilir. Google, gerçek olmayan anılmalar toplamanın sanıldığı kadar yardımcı olmadığını yazıyor.",
+        "en": "The assistant doesn't only read your site; it can also see what is said about you in blogs, videos and forums. Google writes that collecting inauthentic mentions isn't as helpful as it might seem.",
+        "iz": [
+         "biCkn4qo"
+        ],
+        "_dayanak": [
+         "1. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"can show what's being said about products and services across the web, including in blogs, videos, and forum discussions\" · iz biCkn4qo (cevap-dayanak.json) \"earned media is valued really, really highly by LLMs\"",
+         "2. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"seeking inauthentic 'mentions' across the web isn't as helpful as it might seem\""
+        ]
+       },
+       {
+        "b": [
+         "Cevap her soruluşta değişebilir",
+         "Answers can change each time"
+        ],
+        "tr": "Recla aynı 12 soruyu 24 ve 25 Eylül'de, bir gün arayla Claude'a sordu: cevaplarda sayılan firmalar büyük ölçüde değişti; değişmeyen, soruda adı geçmediğinde Recla'nın iki ölçümde de anılmamasıydı.",
+        "en": "Recla asked Claude the same 12 questions on 24 and 25 September, a day apart: the firms listed in the answers changed a lot; what stayed the same was that Recla was not mentioned in either measurement when its name was not in the question.",
+        "iz": [
+         "zQK0um6B"
+        ],
+        "_dayanak": [
+         "1. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:75 \"Claude 24 Eyl → 25 Eyl: anılma sonucu 12/12 aynı; firma örtüşmesi (Jaccard) 0,06–0,42 … Firma listeleri örnektir; anılma evet/hayır kararlıdır\""
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Ölçülmüş örnek: Recla kendi sitesinde",
+     "A measured example: Recla on its own site"
+    ],
+    "bloklar": [
+     {
+      "tur": "p",
+      "tr": "Recla aynı 12 soruyu altı yapay zekâ motoruna sordu: 24 Eylül'de Claude, ChatGPT ve Perplexity'ye; 25 Eylül'de Claude'a yeniden, ayrıca Gemini ve Google'ın yapay zekâ modu ile yapay zekâ özetine. Marka adı geçmeyen {o3_marka_disi_n} soruda Recla hiçbir motorda anılmadı (Claude için 25 Eylül): Claude {o4_md_claude}, Gemini {o4_md_gemini}, yapay zekâ modu {o4_md_aimode}, yapay zekâ özeti {o4_md_aio}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}. Adı soruda geçen marka sorusunda da doğru tanınmadı: ChatGPT recla.app'i buldu ama sitenin eski hâlini anlattı; öbür beş motor adı benzer adlı başka ürünlerle karıştırdı (Google'ın yapay zekâ modu Recla'yı andı ama başka bir ürünle karıştırılmış olabileceğini ekledi). Yöntem: her soru her motora web araması açıkken soruldu ve cevapta Recla'nın adı, kaynaklarda recla.app adresi arandı; soruların listesi ve cevaplardan alıntılar [Recla'nın ölçüm sayfasında](/vaka/recla-geo).",
+      "en": "Recla asked the same 12 questions to six AI engines: Claude, ChatGPT and Perplexity on 24 September; Claude again, plus Gemini and Google's AI Mode and AI Overviews, on 25 September. In the {o3_marka_disi_n} questions without its name, no engine mentioned Recla (Claude as of 25 September): Claude {o4_md_claude}, Gemini {o4_md_gemini}, AI Mode {o4_md_aimode}, AI Overviews {o4_md_aio}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}. It was not recognised correctly in the brand question either: ChatGPT found recla.app but described an old version of the site; the other five engines confused the name with other products that have similar names (Google's AI Mode mentioned Recla but added that it might be confused with another product). Method: each question was asked to each engine with web search on, and the answer was checked for Recla's name and the sources for the recla.app address; the list of questions and quotes from the answers are on [Recla's measurement page](/vaka/recla-geo).",
+      "iz": [
+       "zQK0um6B"
+      ],
+      "_dayanak": [
+       "1. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:37-42 (motorlar arası taban tablosu: Claude, Gemini, Google AI Mode, Google AI Overview 25 Eyl; ChatGPT, Perplexity 24 Eyl; 12/12 soru)",
+       "2. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:44 \"Marka dışı 11 sorguda (S1–S10, S12) Recla: Claude 0/11 · Gemini 0/11 · Google AI Mode 0/11 · Google AI Overview 0/11 (25 Eyl) · ChatGPT 0/11 · Perplexity 0/11 (24 Eyl)\"; sayılar sayfada yer tutucudan ({o4_md_*}, {o3_md_*})",
+       "3. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:37-45 (S11 marka sorusu: ChatGPT 1/12 'eski ürün ve fiyatlarla'; Google AI Mode 'kısmi, koşullu', tek recla.app adresi /kosullar; Claude, Gemini, AI Overview, Perplexity 0/12; 'Ad karışıklığı beş motorda') · ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:39 \"If you are referring to Recla.app … or if there is a mix-up with …\"",
+       "4. ÖLÇÜM ozet.md:13-20 (ölçüm yolu), :22-24 (Recla cevapta / recla.app kaynakta tanımı) · /vaka/recla-geo PR #75 ile aynı basımda üretilir (canlıda 404)"
+      ]
+     },
+     {
+      "tur": "p",
+      "tr": "Sitede neyin eksik olduğu da ölçüldü: 25 Eylül'de 12 hedef sorunun hiçbirinin sitede kendi sayfası yoktu. Siteyi okuyan robotların (tarayıcıların) girişi ise açıktı: bu robotlardan 8'inin adıyla 4 sayfaya gönderilen 32 deneme isteğinin 32'sinde sayfa sorunsuz açıldı (HTTP 200).",
+      "en": "What the site was missing was measured too: on 25 September none of the 12 target questions had its own page on the site. Access for the robots that read sites (crawlers), on the other hand, was open: all 32 test requests sent to 4 pages under the names of 8 of these robots opened the page without a problem (HTTP 200).",
+      "iz": [
+       "nbjnnQSi"
+      ],
+      "_dayanak": [
+       "1. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:48 kontrol.py 25 Eyl 21:32: \"Hedef sorgunun kendi sayfası: 0/12\" · \"FAQPage 2 sayfada\" · GEÇER: robots.txt, llms.txt, Organization 14/14",
+       "2. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:50 \"8 kimlik (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Googlebot, bingbot) × 4 adres … 32/32 HTTP 200\"; sınır aynı satırda: \"kimlik taklididir; gerçek tarayıcı IP'lerine sunucu/CDN davranışı ölçülmedi\""
+      ]
+     },
+     {
+      "tur": "p",
+      "tr": "Bu sayfa o açığı kapatmak için yazılan cevap sayfalarından biri; etkisi ancak aynı sorular aynı yöntemle yeniden sorulunca bilinir ve kimse kesin tarih veremez. Recla bu işi şimdilik yalnız kendi sitesinde yapıyor; müşteri sitesine kuracak robotu henüz hazır değil. Recla'nın henüz müşteri sonucu yok.",
+      "en": "This page is one of the answer pages written to close that gap; its effect will only be known when the same questions are asked again with the same method, and nobody can give a firm date. Recla does this only on its own site for now; the robot that would install it on client sites isn't ready yet. Recla has no client results yet.",
+      "iz": [
+       "biCkn4qo",
+       "XJUqWH34"
+      ],
+      "_dayanak": [
+       "1. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:50 \"Anılmamanın bu açıklarla açıklandığı **[HİPOTEZ]**: öncesi/sonrası karşılaştırması … bunu sınar\" (sonrası ölçülmedi) · iz biCkn4qo (cevap-dayanak.json) \"You can't really set firm deadlines\" · \"measure it on the back\"",
+       "2. recla.app ana sayfa k193 \"Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\" (sadeleştirildi; B() değil)",
+       "3. recla.app/llms.txt \"Müşteri sonucu henüz sıfır\" · ana sayfa k134 \"Müşteri sonucum henüz yok.\""
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Sonraki adım",
+     "Next step"
+    ],
+    "bloklar": [
+     {
+      "tur": "liste",
+      "maddeler": [
+       {
+        "tur": "p",
+        "tr": "Kendin ölç: müşterinin yapay zekâya soracağı 10 soruyu onun cümleleriyle yaz, her motora sor ve adının geçip geçmediğini, kaynak gösterilip gösterilmediğini not et.",
+        "en": "Measure it yourself: write the 10 questions your customers would ask AI, in their words, ask every engine, and note whether your name appears and whether you are cited as a source.",
+        "iz": [
+         "biCkn4qo",
+         "zQK0um6B"
+        ],
+        "_dayanak": [
+         "1. iz biCkn4qo (cevap-dayanak.json) \"You're going to want to be testing these out yourself.\" · iz zQK0um6B (YENİ öneri) 1137 \"many times your brand was mentioned in AI, citation frequency, what your position is.\""
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "Teknik hazırlık (siteyi okuyan robotlara izin, soru-cevap bölümü, makinenin okuyacağı etiketler ve llms.txt dosyası) [teknik GEO sayfasında](/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo).",
+        "en": "Technical preparation (crawler access, Q&A, schema, llms.txt) is on [the technical GEO page](/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo).",
+        "iz": [],
+        "_dayanak": [
+         "1. iç bağlantı: bu birimin Sayfa 7 taslağı (aynı basımda üretilirse bağlantı kapısı geçer)"
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "Motor motor ne yapılacağı [ChatGPT, Claude, Gemini ve Perplexity sayfasında](/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum).",
+        "en": "What to do engine by engine is on [the ChatGPT, Claude, Gemini and Perplexity page](/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum).",
+        "iz": [],
+        "_dayanak": [
+         "1. iç bağlantı: bu birimin Sayfa 6 taslağı"
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "Recla'da bugün hazır olan hizmet teşhis: işletmenin yapay zekâ cevaplarında anılıp anılmadığını ölçen ve sitesinin hazırlığını denetleyen bir rapor. İlk teşhisin adı çıkarılmış vakası [burada](/vaka/danismanlik-gorunurluk).",
+        "en": "What Recla has ready today is a diagnosis: a report that measures whether a business is named in AI answers and checks how ready its site is. The first diagnosis is published as [an anonymised case](/vaka/danismanlik-gorunurluk).",
+        "iz": [
+         "hdeDjMxG"
+        ],
+        "_dayanak": [
+         "1. recla.app/robots k165 'Yapay zekâ görünürlüğü teşhisi · kurulu' (sadeleştirildi; B() değil)",
+         "2. recla.app/robots k165 \"Siteye yazmaz; ilk teşhisin adı çıkarılmış vakası yayında.\" · canlı adres /vaka/danismanlik-gorunurluk site haritasında (26 Eyl)"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "sss": [
+   {
+    "q": [
+     "GEO ne demek?",
+     "What does GEO mean?"
+    ],
+    "tr": "Pazarlamada GEO, \"generative engine optimization\"ın baş harfleri; Türkçesi üretken motor optimizasyonu, yani cevabı kendisi yazan yapay zekâ araçları için düzenleme. Aynı kısaltma coğrafya, oyun ve başka alanlarda başka anlamlarda da kullanılıyor; bu sayfadaki anlamı yapay zekâ cevaplarında görünürlük.",
+    "en": "In marketing, GEO is short for \"generative engine optimization\": optimising for AI tools that write the answer themselves. The same abbreviation is used with other meanings in geography, games and elsewhere; on this page it means visibility in AI answers.",
+    "iz": [
+     "tgbi10vb"
+    ],
+    "_dayanak": [
+     "1. DIŞ https://arxiv.org/abs/2311.09735 (GEO: Generative Engine Optimization; Aggarwal, Murahari, Rajpurohit, Kalyan, Narasimhan, Deshpande; v1 16 Kasım 2023; KDD 2024) \"generative models to gather and summarize information to answer user queries\"",
+     "2. PLAN `geo-ordu-2/03-SAYFA-PLANI.md` Sayfa 5 (C, cok_anlamli: \"geo dash oyunu … 'TYT/AYT geo' lise coğrafya dersi …\" 388 soru; Google Suggest ölçümü 25-26 Eyl)"
+    ],
+    "_b_sorusu": [
+     "GEO ne demek",
+     "geo nedir açılımı",
+     "GEO pazarlama nedir",
+     "what is geo marketing"
+    ]
+   },
+   {
+    "q": [
+     "AEO nedir, GEO'dan farkı ne?",
+     "What is AEO, and how is it different from GEO?"
+    ],
+    "tr": "AEO, answer engine optimization: sayfanın bir soruya ilk paragrafta doğrudan cevap vermesi. GEO bir adım ileri bakar: yapay zekâ cevabının seni adınla anması ve kaynak göstermesi. İkisi aynı sayfada birlikte yapılabilir.",
+    "en": "AEO, answer engine optimization, means a page answers a question directly in its first paragraph. GEO looks one step further: an AI answer naming you and citing you as a source. Both can be done together on the same page.",
+    "iz": [
+     "tgbi10vb"
+    ],
+    "_dayanak": [
+     "1. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) · iz tgbi10vb (cevap-dayanak.json) \"Answer-first formatting\"",
+     "2. iz tgbi10vb (cevap-dayanak.json) \"GEO makes you citation-ready\"",
+     "3. iz tgbi10vb (cevap-dayanak.json) \"these three work together\""
+    ],
+    "_b_sorusu": [
+     "AEO nedir",
+     "AEO ile GEO farkı",
+     "what is AEO",
+     "geo vs aeo"
+    ]
+   },
+   {
+    "q": [
+     "GEO ile SEO arasındaki fark ne?",
+     "What is the difference between GEO and SEO?"
+    ],
+    "tr": "SEO sitenin arama sonuçlarında bulunmasını sağlar; GEO işletmenin yapay zekâ cevabında anılmasını hedefler. Google, [rehberinde](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) yapay zekâ özelliklerinin kendi arama sıralama ve kalite sistemlerine dayandığını, bu yüzden bu işi hâlâ SEO saydığını yazıyor.",
+    "en": "SEO helps your site get found in search results; GEO aims to get your business named in an AI answer. Google writes that its AI features are rooted in its core Search ranking and quality systems, so it still counts this work as SEO.",
+    "iz": [
+     "tgbi10vb"
+    ],
+    "_dayanak": [
+     "1. iz tgbi10vb (cevap-dayanak.json) \"SEO makes you discoverable\" · \"GEO makes you citation-ready\"",
+     "2. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"our generative AI features on Google Search are rooted in our core Search ranking and quality systems\" · \"and thus still SEO\""
+    ],
+    "_b_sorusu": [
+     "GEO ile SEO arasındaki fark",
+     "GEO SEO farkı",
+     "SEO mu GEO mu",
+     "GEO vs SEO",
+     "geo vs seo vs aeo"
+    ]
+   },
+   {
+    "q": [
+     "Yapay zekâ çağında SEO ölüyor mu?",
+     "Is SEO dying in the age of AI?"
+    ],
+    "tr": "Google'ın Temmuz 2026'da güncellediği rehbere göre hayır: SEO'nun temel uygulamaları yapay zekâ aramasında da geçerli, çünkü bu özellikler arama dizinindeki sayfalardan beslenir. ChatGPT, Claude ve Perplexity de cevap için web'de arar ve sayfa okur; OpenAI, arama robotunu engelleyen sitelerin ChatGPT'nin arama cevaplarında gösterilmediğini [yazıyor](https://developers.openai.com/api/docs/bots).",
+    "en": "According to the guide Google updated in July 2026, no: the foundations of SEO still apply to AI search, because these features are fed by pages in the search index. ChatGPT, Claude and Perplexity also search the web and read pages to answer; OpenAI [writes](https://developers.openai.com/api/docs/bots) that sites blocking its search crawler are not shown in ChatGPT search answers.",
+    "iz": [],
+    "_dayanak": [
+     "1. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"Is SEO still relevant for generative AI search? In short, yes!\"",
+     "2. DIŞ https://developers.openai.com/api/docs/bots \"OAI-SearchBot is used to surface websites in search results in ChatGPT's search features\" · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler Claude-SearchBot · DIŞ https://docs.perplexity.ai/guides/bots PerplexityBot"
+    ],
+    "_b_sorusu": [
+     "yapay zeka çağında SEO ölüyor mu",
+     "geleneksel SEO hala işe yarıyor mu",
+     "LLM SEO nedir"
+    ]
+   },
+   {
+    "q": [
+     "GEO nasıl yapılır?",
+     "How is GEO done?"
+    ],
+    "tr": "Bu sayfanın önerdiği beş iş: müşterinin sorularını bul, her önemli soruya ilk paragrafı cevap olan bir sayfa yaz, sitenin arama robotlarına açık ve makinenin okuyabileceği biçimde olduğunu doğrula, başka sitelerde gerçek anılma kazan, aynı sorularla yeniden ölç. Teknik kısmı [teknik GEO sayfasında](/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo).",
+    "en": "The five jobs this page suggests: find your customers' questions, write a page for each important question whose first paragraph is the answer, confirm the site is open to crawlers and machine-readable, earn real mentions on other sites, and measure again with the same questions. The technical part is on [the technical GEO page](/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo).",
+    "iz": [
+     "biCkn4qo",
+     "nbjnnQSi",
+     "zQK0um6B"
+    ],
+    "_dayanak": [
+     "1. iz biCkn4qo (cevap-dayanak.json) (soru odaklı · soru-cevap · başkalarının anması · sonra ölç) · iz nbjnnQSi (cevap-dayanak.json) \"a specific page for each one of them\" · iz zQK0um6B (YENİ öneri) 1197",
+     "2. iç bağlantı: Sayfa 7 taslağı"
+    ],
+    "_b_sorusu": [
+     "GEO nasıl yapılır",
+     "geo nedir nasıl yapılır",
+     "how to do generative engine optimization",
+     "how to get cited by AI",
+     "how to rank in ai search results"
+    ]
+   },
+   {
+    "q": [
+     "GEO ölçümü nasıl yapılır?",
+     "How is GEO measured?"
+    ],
+    "tr": "Aynı soru listesini aynı motorlara belli aralıklarla sor; her cevapta adının geçip geçmediğini, kaynak gösterilip gösterilmediğini ve kaçıncı sırada sayıldığını yaz. Tek bir sorgulamanın saydığı firmalar oynak olduğu için karşılaştırılan şey anılmadır. Google tarafında Search Console'un üretken yapay zekâ performans raporu da var ([Google'ın rehberi](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)).",
+    "en": "Ask the same list of questions to the same engines at regular intervals; for each answer, record whether your name appears, whether you are cited as a source and in which position you are listed. Because one run's list of firms is unstable, what you compare is being mentioned. On Google's side there is also Search Console's generative AI performance report.",
+    "iz": [
+     "zQK0um6B"
+    ],
+    "_dayanak": [
+     "1. iz zQK0um6B (YENİ öneri) 1137 \"many times your brand was mentioned in AI, citation frequency, what your position is.\" · 1197 \"monitor your brand's mentions as it goes along in AI.\"",
+     "2. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:75 \"Claude 24 Eyl → 25 Eyl: anılma sonucu 12/12 aynı; firma örtüşmesi (Jaccard) 0,06–0,42 … Firma listeleri örnektir; anılma evet/hayır kararlıdır\"",
+     "3. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"use the Generative AI performance report in Search Console\""
+    ],
+    "_b_sorusu": [
+     "how to measure generative engine optimization",
+     "how to track generative engine optimization",
+     "GEO ölçümü nasıl yapılır"
+    ]
+   },
+   {
+    "q": [
+     "LLM nedir?",
+     "What is an LLM?"
+    ],
+    "tr": "LLM (büyük dil modeli), ChatGPT, Claude ve Gemini gibi asistanların arkasındaki model: soruyu düz dille okur ve cevabı yazar. Web araması açıkken önce arar, sayfaları okur, sonra cevaplar; ayrıntısı [bu cevapta](/cevap/what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend).",
+    "en": "An LLM (large language model) is the model behind assistants such as ChatGPT, Claude and Gemini: it reads a question in plain language and writes the answer. With web search on, it searches first, reads pages and then answers; details are in [this answer](/cevap/what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend).",
+    "iz": [],
+    "_dayanak": [
+     "1. PR #75 cevap sayfası 7'nin kısa cevabı (aynı tanım) · DIŞ https://arxiv.org/abs/2311.09735 (GEO: Generative Engine Optimization; Aggarwal, Murahari, Rajpurohit, Kalyan, Narasimhan, Deshpande; v1 16 Kasım 2023; KDD 2024) özet: \"large language models (LLMs) … generative engines … gather and summarize information\"",
+     "2. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) RAG tanımı · iç bağlantı: PR #75 cevap sayfası 7"
+    ],
+    "_b_sorusu": [
+     "LLM nedir",
+     "llm nedir nasıl çalışır",
+     "what is an LLM"
+    ]
+   },
+   {
+    "q": [
+     "GEO hizmeti ne iş yapar?",
+     "What does a GEO service do?"
+    ],
+    "tr": "Bu sayfadaki beş iş, bir GEO hizmetine sorabileceğin işlerdir: soruları bulmak, cevap sayfası yazmak, teknik düzeni kurmak, site dışında anılma için çalışmak ve düzenli ölçmek. Google, üçüncü taraf GEO önerilerini [kendi rehberine](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) göre sınamayı ve iç sıralama verisine eriştiğini söyleyen araçlara temkinli yaklaşmayı öneriyor. Recla'da bugün hazır olan teşhis; müşteri sitesine kurulum yapacak robot henüz yapım aşamasında.",
+    "en": "The five jobs on this page are what you can ask a GEO service about: finding the questions, writing answer pages, building the technical setup, working on mentions off the site, and measuring regularly. Google recommends checking third-party GEO advice against its own guidance and being wary of tools that claim to use internal ranking data. At Recla the diagnosis is installed today; the robot that installs on client sites is being built.",
+    "iz": [
+     "biCkn4qo",
+     "XJUqWH34"
+    ],
+    "_dayanak": [
+     "1. iz biCkn4qo (cevap-dayanak.json) · iz nbjnnQSi (cevap-dayanak.json) · iz zQK0um6B (YENİ öneri) (PR #75 cevap sayfası 12'deki 'Bir GEO hizmeti ne yapmalı' adımlarıyla aynı)",
+     "2. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"If you're considering third-party 'AEO' or 'GEO' advice or services, review our guidance on evaluating third-party SEO advice\" · \"Be wary of third-party tools that promise ranking success or claim to use 'internal' Google metrics.\"",
+     "3. recla.app/robots sözlüğü k165, 'Yapay zekâ görünürlüğü teşhisi · kurulu' satırı (cevap_metin.TESHIS_GEO_TR) · recla.app/robots sözlüğü k168, 'Yapay zekâya kaynak olmak · inşa ediliyor' satırı · YENİ B() önerisi · recla.app ana sayfa sözlüğü k193 (cevap_metin.GORUNURLUK_TR ile aynı)"
+    ],
+    "_b_sorusu": [
+     "GEO hizmeti nedir",
+     "GEO ajansı ne iş yapar",
+     "geo agency meaning",
+     "geo uzmanı"
+    ]
+   },
+   {
+    "q": [
+     "Yapay zekâ hangi kaynaklara güveniyor?",
+     "Which sources does AI trust?"
+    ],
+    "tr": "Tek bir liste yok. Google, [rehberinde](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) yapay zekâ özelliklerinin kendi arama sıralama ve kalite sistemleriyle seçilen sayfalara dayandığını ve özgün, deneyime dayanan içeriği öne çıkardığını yazıyor. Motorların kaynak havuzu da çok farklı: 24 Eylül'de aynı 12 soruda Claude {o3_adres_claude}, ChatGPT {o3_adres_chatgpt}, Perplexity {o3_adres_perplexity} farklı adres gördü.",
+    "en": "There is no single list. Google writes that its AI features rely on pages chosen by its core ranking and quality systems and favour original, experience-based content. The engines' source pools also differ widely: on 24 September, across the same 12 questions, Claude saw {o3_adres_claude}, ChatGPT {o3_adres_chatgpt} and Perplexity {o3_adres_perplexity} distinct addresses.",
+    "iz": [
+     "biCkn4qo"
+    ],
+    "_dayanak": [
+     "1. tanım gereği; aşağıdaki iki dayanak",
+     "2. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"rooted in our core Search ranking and quality systems\" · \"a first-hand review provides a unique perspective based on personal experience\"",
+     "3. ÖLÇÜM `Robotlar/kurulum/kayit/20260924-0515-geo-recla-12sorgu/` (üretici yer tutucusu, elle sayı yok) ozet.md: 24 Eyl motor başına tekil adres ({o3_adres_claude} · {o3_adres_chatgpt} · {o3_adres_perplexity}); PR #75 cevap sayfası 7 aynı yer tutucuyu basıyor"
+    ],
+    "_b_sorusu": [
+     "yapay zeka hangi kaynaklara güveniyor",
+     "how does ChatGPT choose sources",
+     "how AI search engines rank businesses"
+    ]
+   },
+   {
+    "q": [
+     "GEO gerçekten işe yarıyor mu?",
+     "Does GEO actually work?"
+    ],
+    "tr": "Terimi tanımlayan makale, kendi deney kümesinde içerik düzenlemelerinin üretken motor cevaplarındaki görünürlüğü yüzde 40'a kadar artırabildiğini bildiriyor. Bu bir araştırma sonucu, senin işletmen için bir söz değil. Recla'nın kendi \"sonra\" ölçümü henüz yapılmadı.",
+    "en": "The paper that defined the term reports that, on its own test set, content edits could raise visibility in generative engine answers by up to 40%. That is a research result, not a promise for your business. Recla's own \"after\" measurement has not been done yet.",
+    "iz": [
+     "XJUqWH34"
+    ],
+    "_dayanak": [
+     "1. DIŞ https://arxiv.org/abs/2311.09735 (GEO: Generative Engine Optimization; Aggarwal, Murahari, Rajpurohit, Kalyan, Narasimhan, Deshpande; v1 16 Kasım 2023; KDD 2024) \"GEO can boost visibility by up to 40% in generative engine responses\" (GEO-bench deney kümesi)",
+     "2. yorum: dış sonuç tek işletmeye aktarılamaz · iz XJUqWH34 (cevap-dayanak.json)",
+     "3. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:50 \"Anılmamanın bu açıklarla açıklandığı **[HİPOTEZ]**: öncesi/sonrası karşılaştırması … bunu sınar\" (sonrası ölçülmedi)"
+    ],
+    "_b_sorusu": [
+     "is generative engine optimization real",
+     "generative engine optimization benefits",
+     "generative engine optimization research paper"
+    ]
+   }
+  ],
+  "ilgili": [
+   106,
+   107,
+   7
+  ],
+  "dugme": "geo"
+ },
+ "birebir": [],
+ "sayi_kaynak": {
+  "2023": "arXiv 2311.09735 v1 16 Kasım 2023 (https://arxiv.org/abs/2311.09735)",
+  "40": "arXiv 2311.09735 özeti: \"GEO can boost visibility by up to 40% in generative engine responses\"",
+  "32": "ölçüm ozet.md:50 erişim ölçümü 32/32 HTTP 200 (SAYI_KAYNAK'taki '32' başka anlamda: 32 tarayıcı adı; açıklaması genişletilmeli)",
+  "8": "ölçüm ozet.md:50 '8 kimlik' (SAYI_KAYNAK'taki '8' başka anlamda)",
+  "4": "ölçüm ozet.md:50 '4 adres' (range(1, sayfa sayısı) ile zaten izinli)"
+ }
+}

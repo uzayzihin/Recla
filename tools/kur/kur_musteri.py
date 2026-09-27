@@ -282,6 +282,10 @@ MUSTERI = {
         "soru_havuzu": KAYIT / "20260923-1439-g4-recla",               # G4
         "varlik": KAYIT / "20260923-1439-g9-varlik-recla",             # G9
         "indeks": KAYIT / "20260923-145707-alan-recla",                # G2
+        # 12 hedef soru (koordinatör 25 Eyl: soruların hepsi /vaka/recla-geo'da birebir; bu portal tek satırla bağlanır). Bağlantı
+        # /cevaplar'a: portal "vaka" demez ve /vaka/ yolu taşımaz (sızıntı kapısı, sizmaz_kendi + "vaka sözü"); /cevaplar 12 soruyu
+        # cevap sayfalarıyla ve vakaya bağlantıyla verir. Sayı bu kayıttan: sorgular.txt = girdi.json "sorgular". Soru metni basılmaz.
+        "hedef": KAYIT / "20260924-0515-geo-recla-12sorgu",
         "olgular": KOK / "Bilinc" / "recla" / "OLGULAR.md",
         # Sahibin yazılı isteği (kullanıcı 23 Eyl 17:12:21, transkript satırı kayıtta); şefin onayına sunulan kayıt (K-R2).
         "izin": KOK / "Robotlar" / "site" / "kayit" / "20260923-2205-recla-portal-insa" / "recla-portal.izin.json",
@@ -10577,11 +10581,16 @@ def topla_kendi(c):
     yap_ = [re.sub(r"\s+", " ", y_).strip() for y_ in _yapraklar({k_: v[k_] for k_ in KAYIT_ALAN_KENDI if k_ in v})]
     v["kayit_kendi"] = {"yaprak": frozenset(yap_), "metin": " \n ".join(yap_),
                         "kamu": frozenset("%s/%s" % (c.get("site_url", "https://" + c["alan_adi"]).rstrip("/"), a_) for a_ in KAMU_AD if a_ in yap_)}
+    # · 24 Eyl: 12 hedef soru (/vaka/recla-geo'da birebir)
+    hq = [l_ for l_ in oku_metin(c["hedef"] / "sorgular.txt").splitlines() if l_.strip()]
+    if list(oku_json(c["hedef"] / "girdi.json")["sorgular"]) != hq:
+        raise OlcumDurdu("hedef soru kaydının iki dosyası (sorgular.txt · girdi.json) aynı soruları taşımıyor")
+    v["hedef"] = {"q": hq, "an": _dt(oku_json(c["hedef"] / "olcum.json")["damga_bitis"])}
     v["anlar"] = [v["prova"]["bas"], v["prova"]["site"]["an"], v["prova"]["duz_an"], v["secim"]["an"], v["claude"]["bas"],
                   v["claude"]["bit"], v["site_ilk"]["an"], v["perplexity"]["bas"], v["perplexity"]["bit"], v["chatgpt"]["bit"],
                   v["chatgpt"]["birlesim"], v["duzeltme_an"], v["tarama"]["once"], v["tarama"]["sonra"], v["tarama"]["tur2"]["an"],
                   v["site_son"]["an"], v["soru_havuzu"]["an"], v["soru_havuzu"]["tur1"], v["varlik"]["bas"], v["varlik"]["an"],
-                  v["varlik"]["denetci"]["an"], v["indeks"]["an"]] + list(ch_an.values())
+                  v["varlik"]["denetci"]["an"], v["indeks"]["an"], v["hedef"]["an"]] + list(ch_an.values())
     v["simdi"] = basim_ani(v)                                           # şef kararı (4), onarım 5 (supervise ile aynı kural)
     return v
 
@@ -10785,6 +10794,7 @@ def sayfa_index_kendi(S, v):
                  '<li class="%s"><span class="cizgi"><i></i></span><b>%s</b><small>%s</small></li>' % (cl, ad, dr) for ad, dr, cl in adim) + "</ol>"
              + '<p class="m-not" data-giris="5">%s düzeltme maddesinin %s\'%s son site ölçümünde (%s) karşılandı; maddeler tek tek uygulanır. %s</p>'
              % (N(len(D)), N(len(kars)), ek(len(kars)), N.tarih(s2["an"], saat=True), k("TBhS34km"))
+             + '<p class="m-not" data-giris="5">%s hedef soru ve ölçüm: <a class="m-yenile" href="/cevaplar">/cevaplar</a></p>' % N(len(v["hedef"]["q"]))
              + n_h + "</section>")
     a_o, n_o = NS("n-soru")
     g.append('<section class="bolum"%s><h2 class="gozetim">Ölçülen %s motor</h2><p class="gorunen acil">Ölçüm %s motorda: %s. %s '
@@ -11671,6 +11681,8 @@ def sayi_bagi_kendi(v):
     motor = len([m_ for m_, _ in MOTOR_SIRA if m_ in v.get("anil", {})])
     robot = len({r["robot"] for r in v.get("akis", [])})
     soru = {len(v["q"]), len(v["prova"]["q"]), sh["aday"], sh["secilebilir"], se["tr"], se["en"]} | set(se["ilk"])
+    if v.get("hedef"):
+        soru.add(len(v["hedef"]["q"]))                                   # 24 Eyl hedef sorular (Durum sayfasındaki bağlantı satırı)
     cl, pe, ch, r0 = v["claude"], v["perplexity"], v["chatgpt"], v["prova"]
     s1, s2, ix, ta = v["site_ilk"], v["site_son"], v["indeks"], v["tarama"]
     adres = ({len(cl["url"]), cl["recla"], len(pe["url"]), pe["recla"], len(r0["url"]), r0["recla"], len(r0["site"]["sayfalar"]),
@@ -11994,7 +12006,9 @@ def sina_kendi(slug):
         ("yazıyla sayı: otuz yedi", lambda: kayitsiz_ile(lambda: h1e("Otuz yedi sayfa."), 37), "kayıtsız yazıyla sayı", None),
         ("yazıyla sayı: öznitelikte kırk üç", lambda: kayitsiz_ile(lambda: main_oz('aria-label="Kırk üç adres"'), 43), "kayıtsız yazıyla sayı", None),
         ("sayı bağlamı: yedi motor (7 kayıtlı)", lambda: kayitli_ile(lambda: h1e("Yedi motor bakıldı."), 7), "sayı bağlamı", None),
-        ("sayı bağlamı: on iki soru (12 kayıtlı)", lambda: kayitli_ile(lambda: h1e("On iki soru hazır."), 12), "sayı bağlamı", None),
+        # 25 Eyl (Cevap robotu): 12 artık kayıtlı bir SORU sayısı (24 Eyl hedef soruları, Durum sayfasındaki bağlantı satırı); bu
+        # kırmızı kayıtlı ama soru ailesinde olmayan bir sayıyla aynı şeyi sınar (15: sayfadaki adres sayısı).
+        ("sayı bağlamı: on beş soru (15 kayıtlı)", lambda: kayitli_ile(lambda: h1e("On beş soru hazır."), 15), "sayı bağlamı", None),
         ("sayı bağlamı: yirmi robot (20 kayıtlı)", lambda: kayitli_ile(lambda: h1e("Yirmi robot hazır."), 20), "sayı bağlamı", None),
         ("sayı bağlamı: aria-label 17 soru (17 kayıtlı)", lambda: kayitli_ile(lambda: main_oz('aria-label="17 soru"'), 17), "sayı bağlamı", None),
         ("sayı bağlamı: 8 müşteri", lambda: kayitli_ile(lambda: h1e("Recla 8 müşteriyle çalışıyor."), 8), "sayılan şeyin kaydı yok", None),
