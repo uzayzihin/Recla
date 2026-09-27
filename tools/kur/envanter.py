@@ -1892,6 +1892,33 @@ def sistem_tam(kok=KOK, liste=None, ev=None, mcp=(), musteri=frozenset(), arac_s
 
 # ——— ek kategoriler: talimat · referans · karar · kanıt · tablo · sayfa · uç · hesap (yalnız ad) · sır (yalnız sayı) · oturum ·
 # müşteri/portal (yalnız sayı) · tuzak. Tanım 25-CANLI-PLAN.md:266 ve 26 Eyl yardımcı ölçümü; sayı her ölçümde diskten.
+# Müşteri sayıları (müşteri sayısı robotu 28 Eyl 00:5x, 20260928-MUSTERI-SAYISI-SONUC §5 D1): /robots "4 müşteri portalı" diyordu;
+# p/ altındaki 4 dizinin 3'ü örnek işletme (sayfanın kendi data-demo="1" işareti), 1'i Recla'nın kendi portalı (data-demo="0"); tek
+# gerçek müşteri portalı kökteki /supervise'dı ve sayılmıyordu. Müşteri portalı = adı müşteri kaydıyla (Bilinc/recla/musteriler/<ad>.md)
+# eşleşen, örnek olmayan portal (kökte /<ad> ya da p/<ad>). Ödeyen müşteri: /supervise'ın okuduğu teklif satırı (kur_musteri.py
+# "Recla'nın kanıtı | ödeyen müşteri N"); okunamazsa sayı yok (████), 0 uydurulmaz.
+MUSTERI_TEKLIF = "Bilinc/recla/kararlar-22eyl/1-supervise-teklif.md"
+def _demo(sayfa):
+    try:
+        m = re.search(r'data-demo="([01])"', sayfa.read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        return None
+    return m.group(1) if m else None
+
+def musteri_parcalari(kok=KOK, depo=DEPO):
+    kayit = sorted({katla(f.stem) for f in (kok/"Bilinc/recla/musteriler").glob("*.md")})
+    ornek = sum(1 for d in (depo/"p").glob("*/") if _demo(d/"index.html") == "1")
+    portal = sum(1 for a in kayit if (depo/a/"index.html").is_file()
+                 or ((depo/"p"/a/"index.html").is_file() and _demo(depo/"p"/a/"index.html") != "1"))
+    try:
+        m = re.search(r"\| Recla'nın kanıtı \| ödeyen müşteri (\d+),", (kok/MUSTERI_TEKLIF).read_text(encoding="utf-8"))
+    except OSError:
+        m = None
+    # Vaka = yayındaki vaka sayfası: askıdaki (noindex, yönlendirilen /vaka/supervise-geo) sayılmaz.
+    vaka = sum(1 for d in (depo/"vaka").glob("*/") if (d/"index.html").is_file()
+               and "noindex" not in (d/"index.html").read_text(encoding="utf-8", errors="replace")[:3000])
+    return [("musteri_kaydi", len(kayit)), ("portal", portal), ("ornek_portal", ornek), ("vaka", vaka), ("odeyen", int(m.group(1)) if m else None)]
+
 EK_METIN = {
   "talimat": ("Talimatlar", "Instructions"), "referans": ("Referanslar", "References"), "karar": ("Kararlar", "Decisions"),
   "kanit": ("Kanıtlar", "Evidence"), "tablo": ("Veritabanı tabloları", "Database tables"), "sayfa": ("Yayındaki sayfalar", "Published pages"),
@@ -1899,7 +1926,10 @@ EK_METIN = {
   "oturum": ("Oturumlar", "Sessions"), "musteri": ("Müşteriler ve portallar (yalnız sayı)", "Clients and portals (count only)"),
   "tuzak": ("Tuzaklar", "Pitfalls"),
 }
-EK_PARCA = {  # parça kimliği → (TR, EN)
+# Kartın büyük sayısı parçaların toplamıdır; birimleri ayrı olan kartta o kartın ana parçası (müşteri kartında "8" müşteri sanılıyordu:
+# 2 kayıt + 1 portal + 3 örnek + 2 vaka). EK_PARCA'nın 3. öğesi İngilizce tekil (sayı 1 ise).
+EK_BUYUK = {"musteri": "musteri_kaydi"}
+EK_PARCA = {  # parça kimliği → (TR, EN[, EN tekil])
   "fis": ("fiş", "briefs"), "etiket": ("iş akışı etiketi", "workflow labels"), "gorev_txt": ("başsız koşu görev dosyası", "headless run task files"),
   "kart": ("kaynak kaydı (kart)", "source records (cards)"), "kaynak_klasoru": ("kaynak içeriği klasörü", "source content folders"),
   "hafiza": ("hafıza kaydı", "memory records"), "karar_dosyasi": ("karar dosyası", "decision files"),
@@ -1908,7 +1938,8 @@ EK_PARCA = {  # parça kimliği → (TR, EN)
   "webhook": ("akış giriş ucu", "flow webhooks"), "api": ("sunucu işlevi", "server functions"), "cli": ("komut satırı hesabı", "command-line accounts"),
   "kasa": ("kasadaki sır adı", "secret names in the vault"), "sef": ("şef oturumu", "conductor sessions"), "isci": ("işçi oturumu", "worker sessions"),
   "robot": ("başsız robot oturumu", "headless robot sessions"), "musteri_kaydi": ("müşteri kaydı", "client records"),
-  "portal": ("müşteri portalı", "client portals"), "vaka": ("vaka sayfası", "case pages"), "konusma": ("konuşma dökümünden çıkan tuzak", "pitfalls from conversation transcripts"),
+  "portal": ("müşteri portalı", "client portals", "client portal"), "ornek_portal": ("örnek portal", "sample portals", "sample portal"),
+  "odeyen": ("ödeyen müşteri", "paying clients", "paying client"), "vaka": ("vaka sayfası", "case pages", "case page"), "konusma": ("konuşma dökümünden çıkan tuzak", "pitfalls from conversation transcripts"),
   "hafiza_tuzak": ("hafızadaki tuzak maddesi", "pitfall items in memory"),
 }
 
@@ -1975,8 +2006,7 @@ def ek_kategoriler(kok=KOK, dokum=DOKUM, oturum_listesi=(), etiket_sayisi=0, mus
       ("hesap", [("cli", len(cli))]),
       ("sir", [("kasa", n_sir)]),
       ("oturum", [("sef", ot.get("sef", 0)), ("isci", ot.get("isci", 0)), ("robot", ot.get("robot", 0))]),
-      ("musteri", [("musteri_kaydi", say((kok/"Bilinc/recla/musteriler").glob("*.md"))),
-                   ("portal", sum(1 for d in (DEPO/"p").glob("*/") if d.is_dir())), ("vaka", sum(1 for d in (DEPO/"vaka").glob("*/") if d.is_dir()))]),
+      ("musteri", musteri_parcalari(kok)),
       ("tuzak", [("konusma", tz), ("hafiza_tuzak", hz)]),
     ]
     return [{"id": k, "parca": [{"id": p, "sayi": n} for p, n in ps], "adlar": (cli if k == "hesap" else [])} for k, ps in ek]
@@ -2553,6 +2583,25 @@ def sina():
             kirmizi += 1
         else:
             yesil += 1
+    # M · MÜŞTERİ SAYISI: örnek portal (data-demo="1") müşteri portalı sayılmaz; kökteki müşteri portalı sayılır; Recla'nın kendi
+    # portalı (data-demo="0", müşteri kaydı yok) ikisine de girmez; teklif okunamazsa ödeyen müşteri 0 değil None (████)
+    with tempfile.TemporaryDirectory(prefix="recla-envanter-musteri-") as g:
+        k_, d_ = pathlib.Path(g)/"kok", pathlib.Path(g)/"depo"
+        (k_/"Bilinc/recla/musteriler").mkdir(parents=True)
+        for ad_ in ("alfaco", "betaco"):
+            (k_/"Bilinc/recla/musteriler"/(ad_ + ".md")).write_text("# sahte\n", encoding="utf-8")
+        for ad_, dm in (("ornek-1", "1"), ("ornek-2", "1"), ("recla", "0")):
+            (d_/"p"/ad_).mkdir(parents=True); (d_/"p"/ad_/"index.html").write_text('<form data-demo="%s">' % dm, encoding="utf-8")
+        (d_/"alfaco").mkdir(parents=True); (d_/"alfaco"/"index.html").write_text("<h1>alfaco</h1>", encoding="utf-8")
+        for ad_, rb in (("v1", "index,follow"), ("v2-askida", "noindex,nofollow")):
+            (d_/"vaka"/ad_).mkdir(parents=True); (d_/"vaka"/ad_/"index.html").write_text('<meta name="robots" content="%s">' % rb, encoding="utf-8")
+        mp = dict(musteri_parcalari(k_, d_))
+        assert mp == {"musteri_kaydi": 2, "portal": 1, "ornek_portal": 2, "vaka": 1, "odeyen": None}, mp  # askıdaki vaka sayılmaz
+        assert mp["portal"] != sum(1 for _ in (d_/"p").glob("*/")), "örnek portallar müşteri portalı sayıldı"
+        (k_/MUSTERI_TEKLIF).parent.mkdir(parents=True)
+        (k_/MUSTERI_TEKLIF).write_text("| Recla'nın kanıtı | ödeyen müşteri 0, vaka 0 | x |\n", encoding="utf-8")
+        assert dict(musteri_parcalari(k_, d_))["odeyen"] == 0
+        kirmizi += 1
     print("envanter --sina: kırmızı %d · yeşil %d · hepsi beklendiği gibi" % (kirmizi, yesil))
     return kirmizi, yesil
 
@@ -2589,7 +2638,20 @@ if __name__ == "__main__":
               % (v["an"], oz["once"], oz["sonra"], oz["tur_grup"], oz["tur_uye"], oz["seri_grup"], oz["seri_uye"], v["sayilar"]["gorev_ad"], v["sayilar"]["gorev_robot"], v["sayilar"]["robot_ham"], v["sayilar"]["robot"]))
         print(ozet(v))
         print("yazıldı: %s" % yol)
+    elif a[:1] == ["--musteri"] and len(a) == 2:
+        # Yalnız müşteri bloğu bugünkü diskten yeniden ölçülür (--tekillestir gibi kayıtlı ölçüme uygulanır; robot sayımı değişmez,
+        # / ve /yatirimci ile eşlik korunur). Bloğun ölçüm anı blokta yazar (kaydın "an"ı değil). Kapılar: yapı · ad.
+        yol = pathlib.Path(a[1])
+        v = json.loads(yol.read_text(encoding="utf-8"))
+        blok = next(e for e in v["ek"] if e["id"] == "musteri")
+        once = [(q["id"], q["sayi"]) for q in blok["parca"]]
+        blok["parca"] = [{"id": i, "sayi": n} for i, n in musteri_parcalari()]
+        blok["an"] = datetime.datetime.now().replace(microsecond=0).isoformat()
+        kapi(v)
+        yol.write_text(json.dumps(v, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print("müşteri bloğu (an %s, kayıt an %s): %s → %s" % (blok["an"], v["an"], once, [(q["id"], q["sayi"]) for q in blok["parca"]]))
+        print("yazıldı: %s" % yol)
     elif not a:
         print(ozet(olc()))
     else:
-        raise SystemExit("kullanım: python3 tools/kur/envanter.py [--yaz <dosya> | --tekillestir <dosya> | --sina]")
+        raise SystemExit("kullanım: python3 tools/kur/envanter.py [--yaz <dosya> | --tekillestir <dosya> | --musteri <dosya> | --sina]")

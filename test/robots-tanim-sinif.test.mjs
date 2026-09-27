@@ -6,7 +6,7 @@
 // it isn't." → ölçülemeyen sınıf 0 değil ████ + "ölçülemedi".
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
@@ -99,4 +99,24 @@ test('robots/hareket: kaynaklı cevap → ek canlı durumdan yazılır (yalnız 
   assert.equal(r.kaynak, 'Şu an okunamayan kaynak: dağıtım; bu kaynağın hareketi sayılara girmedi.');
   const r2 = await betikKos('robots/hareket/index.html', { ...ozet, kaynaklar: { dagitim: { durum: 'okundu' } } });
   assert.equal(r2.kaynak, '', 'kaynaklar okununca ek kalkmalı');
+});
+
+// Müşteri sayısı robotu (28 Eyl 00:5x, 20260928-MUSTERI-SAYISI-SONUC §5 D1): /robots "4 müşteri portalı" diyordu; p/ altındaki 4 dizinin
+// 3'ü örnek (data-demo="1"), 1'i Recla'nın kendi portalı; tek gerçek müşteri portalı kökteki /supervise ve sayılmıyordu.
+test('robots.html: örnek portal müşteri portalı sayılmaz (data-demo="1" ayrı), ödeyen müşteri kayıttan', () => {
+  const s = gorunur(oku('robots.html'));
+  const demo = readdirSync(path.join(KOK, 'p')).filter((d) => {
+    try { return /data-demo="1"/.test(oku(`p/${d}/index.html`)); } catch { return false; }
+  }).length;
+  assert.ok(demo > 0, 'örnek portal yok: sınama boş geçer');
+  const sat = (s.match(/\d+ müşteri kaydı · [^<]*/) || [''])[0];
+  assert.ok(sat.includes(`${demo} örnek portal`), `örnek portal ayrı sayılmıyor: ${sat}`);
+  const portal = Number((sat.match(/(\d+) müşteri portalı/) || [])[1]);
+  const pDizin = readdirSync(path.join(KOK, 'p')).filter((d) => existsSync(path.join(KOK, 'p', d, 'index.html'))).length;
+  assert.ok(Number.isInteger(portal) && portal !== pDizin, `müşteri portalı p/ dizin sayısı (${pDizin}): örnekler sayılıyor`);
+  assert.match(sat, /(\d+|████) ödeyen müşteri/, `ödeyen müşteri sayısı yok: ${sat}`);
+  // Kartın büyük sayısı müşteri kaydıdır, parçaların toplamı değil ("8" müşteri sanılıyordu)
+  const kart = (s.match(/<b>(\d+)<\/b><span><span data-i18n="k\d+">Müşteriler ve portallar/) || [])[1];
+  assert.equal(kart, (sat.match(/^(\d+) müşteri kaydı/) || [])[1], 'müşteri kartının büyük sayısı müşteri kaydı değil');
+  assert.ok(!/\b1 (client portals|sample portals|case pages|paying clients)\b/.test(oku('robots.html')), 'İngilizcede "1 … portals"');
 });

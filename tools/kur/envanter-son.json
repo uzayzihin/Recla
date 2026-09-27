@@ -26751,14 +26751,23 @@
     },
     {
      "id": "portal",
-     "sayi": 4
+     "sayi": 1
+    },
+    {
+     "id": "ornek_portal",
+     "sayi": 3
     },
     {
      "id": "vaka",
      "sayi": 2
+    },
+    {
+     "id": "odeyen",
+     "sayi": 0
     }
    ],
-   "adlar": []
+   "adlar": [],
+   "an": "2026-09-28T00:52:45"
   },
   {
    "id": "tuzak",

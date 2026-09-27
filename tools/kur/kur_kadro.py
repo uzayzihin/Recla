@@ -805,9 +805,13 @@ def ek_kategoriler(m, v, k, kim):
          '<div class="ek-izgara">']
     for x in ek:
         par = " · ".join("%s %s" % ("████" if q["sayi"] is None else str(q["sayi"]), E.EK_PARCA[q["id"]][0]) for q in x["parca"])
-        par_en = " · ".join("%s %s" % ("████" if q["sayi"] is None else str(q["sayi"]), E.EK_PARCA[q["id"]][1]) for q in x["parca"])
+        par_en = " · ".join("%s %s" % ("████" if q["sayi"] is None else str(q["sayi"]),
+                                       E.EK_PARCA[q["id"]][2] if q["sayi"] == 1 and len(E.EK_PARCA[q["id"]]) > 2 else E.EK_PARCA[q["id"]][1])
+                            for q in x["parca"])
+        buyuk = getattr(E, "EK_BUYUK", {}).get(x["id"])
+        toplam = next((q["sayi"] or 0 for q in x["parca"] if q["id"] == buyuk), None) if buyuk else sum(q["sayi"] or 0 for q in x["parca"])
         ad = (": " + ", ".join(x["adlar"])) if x.get("adlar") else ""
-        p.append('<div class="ek-kart"><b>%d</b><span>' % sum(q["sayi"] or 0 for q in x["parca"]) + m.s(E.EK_METIN[x["id"]][0], E.EK_METIN[x["id"]][1]) +
+        p.append('<div class="ek-kart"><b>%d</b><span>' % toplam + m.s(E.EK_METIN[x["id"]][0], E.EK_METIN[x["id"]][1]) +
                  "</span><small>" + m.s(par + _e(ad), par_en + _e(ad)) + "</small></div>")
     p.append("</div></section>")
     return "".join(p)
