@@ -623,20 +623,28 @@ GENEL_POSTA = frozenset(("info", "iletisim", "hello", "bildirim", "noreply", "re
 def musteri_sozlugu(kok=None):
     """Bilinc/recla/musteriler/*.md → {kod: {"sirket": {katlanmış sözcük}, "kisi": {katlanmış ad}}}. Kod dosyanın adı. Şirket: dosya
     adı · "Şirket" satırı · müşterinin alan adı. Kişi: hitaplı ad ("<Ad> Hanım/Bey/Hoca") · müşteri alan adındaki e-postanın yerel
-    kısmı · "kişi" geçen satırda tırnak içindeki tek sözcük. Sözlük YALNIZ bellekte: hiçbir dosyaya, pakete, sayfaya yazılmaz."""
+    kısmı · "kişi" geçen satırda tırnak içindeki tek sözcük. Sözlük YALNIZ bellekte: hiçbir dosyaya, pakete, sayfaya yazılmaz.
+
+    Sözlük okunamazsa DURUR (HareketDurdu: çıkış kodu ≠ 0, paket gönderilmez). Önceden dizin yoksa ya da bir dosya okunamazsa
+    sözlük sessizce eksik kalıyor, ajan adımları o müşterinin adına karşı süzülmüyordu: gizlilik süzgeci açık kalıyor, bunu kimse
+    görmüyordu (#71 bağımsız denetçi, 27 Eyl). Durma sebepleri: dizin yok · dizin okunamadı · müşteri dosyası 0 · bir dosya
+    okunamadı ya da UTF-8 değil. Sebep metninde yalnız dosya sayısı/sırası yazar, müşteri adı yazmaz."""
     kok = pathlib.Path(kok or MUSTERI_KOK)
     out = {}
     try:
-        dosyalar = sorted(kok.glob("*.md")) if kok.is_dir() else []
-    except OSError:
-        return out
-    for f in dosyalar:
-        if f.name.startswith(("_", ".")):
-            continue
+        if not kok.is_dir():
+            raise HareketDurdu("müşteri sözlüğü okunamadı: dizin yok (RECLA_MUSTERILER); gizlilik süzgeci açık kalmasın diye durdu")
+        dosyalar = [f for f in sorted(kok.glob("*.md")) if not f.name.startswith(("_", "."))]
+    except OSError as e:
+        raise HareketDurdu("müşteri sözlüğü okunamadı: dizin okunamadı (%s); gizlilik süzgeci açık kalmasın diye durdu" % type(e).__name__)
+    if not dosyalar:
+        raise HareketDurdu("müşteri sözlüğü boş: müşteri dosyası 0; gizlilik süzgeci açık kalmasın diye durdu")
+    for i, f in enumerate(dosyalar, 1):
         try:
             metin = f.read_text(encoding="utf-8")
-        except (OSError, UnicodeError):
-            continue
+        except (OSError, UnicodeError) as e:
+            raise HareketDurdu("müşteri sözlüğü okunamadı: %d/%d. dosya okunamadı (%s); gizlilik süzgeci açık kalmasın diye durdu"
+                               % (i, len(dosyalar), type(e).__name__))
         kod = katla(f.stem)
         sirket, kisi = {kod}, set()
         for m in re.finditer(r"^\|\s*(?:Şirket|Firma|İşletme|Company)\s*\|\s*([^|(]+)", metin, re.M):
@@ -1586,6 +1594,7 @@ def ajan_paketle(satirlar, gizli, simdi):
 
 def topla(n8n=True, simdi=None, ajan=True):
     simdi = simdi or dt.datetime.now(TR_SAAT)
+    soz = musteri_sozlugu() if ajan else None        # ilk iş: sözlük okunamazsa hiçbir kaynak okunmadan durur (gönderim yok)
     satirlar, gizli, notlar = [], set(), {}
     k, g, say = oku_kayit(simdi=simdi)
     satirlar += k; gizli |= g; notlar["kayit"] = dict(say, satir=len(k))
@@ -1608,7 +1617,7 @@ def topla(n8n=True, simdi=None, ajan=True):
     paket, psay = paketle(satirlar, gizli, simdi)
     notlar["paket"] = psay
     if ajan:
-        ajs, asay = oku_ajan(simdi=simdi, sozluk=musteri_sozlugu(), igne=igne_kimlik(gizli))
+        ajs, asay = oku_ajan(simdi=simdi, sozluk=soz, igne=igne_kimlik(gizli))
         if asay.get("durum") == "okundu":
             ajs, apsay = ajan_paketle(ajs, gizli, simdi)
             asay["paket"] = apsay
