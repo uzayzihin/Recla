@@ -459,7 +459,7 @@ test('ana sayfa: FAQPage 10 soru = görünen akordeon; cevap sayfalarına ve vak
   const h = oku('index.html');
   const faq = ldGraf(h).find((n) => n['@type'] === 'FAQPage');
   assert.equal(faq.mainEntity.length, 10, 'FAQPage 10 soru (D5)');
-  const sss = h.split('<section class="bolum sss">')[1].split('</section>')[0];
+  const sss = h.split(/<section class="bolum sss"[^>]*>/)[1].split('</section>')[0];   // landing v6: bölümün id="sss"si var
   assert.equal((sss.match(/<details>/g) || []).length, 10, 'görünen akordeon 10');
   const gor = bosluksuz(govde(h));
   for (const q of faq.mainEntity) assert.ok(gor.includes(bosluksuz(q.name)) && gor.includes(bosluksuz(q.acceptedAnswer.text)), `SSS görünmüyor: ${q.name}`);

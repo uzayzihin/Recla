@@ -140,10 +140,11 @@ test('/geo ücret cümlesi canlı / ile birebir aynı; durum sözü / ve /robots
   const geo = gorunen(oku('geo/index.html'));
   const ana = gorunen(oku('index.html'));
   const rob = gorunen(oku('robots.html'));
-  const ucret = 'Teşhis sıfır. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.';
+  // Landing v6 (28 Eyl): /'un "Ne kadar tutar?" cevabı değişti; /geo onu birebir alıntılar (kur_vaka.geo_html).
+  const ucret = "Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.";
   assert.ok(geo.includes(ucret) && ana.includes(ucret), 'ücret cümlesi');
   assert.equal((geo.match(/fiyat|ücret|\$|₺|\bTL\b|dolar/gi) || []).length, (ucret.match(/fiyat|ücret|\$|₺|\bTL\b|dolar/gi) || []).length, '/geo ücret cümlesi dışında fiyat sözü taşıyor');
-  assert.ok(ana.includes('müşteri kurulumunu yapan robot henüz hazır değil') && geo.includes('müşteri kurulumunu yapan robot henüz hazır değil'));
+  assert.ok(ana.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil') && geo.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil'));
   assert.ok(rob.includes('Yapay zekâya kaynak olmak inşa ediliyor') && geo.includes('Yapay zekâya kaynak olmak inşa ediliyor'));
   assert.ok(rob.includes('Yapay zekâ görünürlüğü teşhisi kurulu') && geo.includes('Yapay zekâ görünürlüğü teşhisi kurulu'));
 });

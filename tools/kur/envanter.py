@@ -1280,7 +1280,11 @@ def _desenler():
     return _DESEN
 
 _UNVANLI_AD2 = re.compile(r"(?:[A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,}\s+){1,2}(?:Hanım|Hanim|Bey|Hoca)")
-_AD_DIS = {"recla", "reader", "claude", "hoca", "hanim", "bey", "github", "google", "whatsapp", "gmail", "teknopark", "istanbul"}
+# 28 Eyl (#99): "pcssoft" eklendi. Bilinc/recla/musteriler/pcssoft.md (28 Eyl 01:01, "kendi-işi" defteri) Recla'nın sahibi
+# şirketi müşteri adı listesine soktu; ad künyede, JSON-LD parentOrganization'da (pcssoft.org) ve OLGULAR'da herkese açık,
+# sır değil ("recla" ile aynı gerekçe). Envanterdeki "yap:pcssoft" görev adı bütün basımları durduruyordu (ad kapısı).
+_AD_DIS = {"recla", "reader", "claude", "hoca", "hanim", "bey", "github", "google", "whatsapp", "gmail", "teknopark", "istanbul",
+           "pcssoft"}
 def musteri_adlari(kok=KOK):
     """Müşteri kayıtlarından (Bilinc/recla/musteriler/*.md; git dışı, yayınlanmaz) katlanmış adlar: dosya adı (şirket), unvanlı ad
     ("<Ad> Hanım/Bey/Hoca"), alan adı "kişi" olan satırdaki tırnaklı tek sözcük. Adlar koda yazılmaz, her ölçümde diskten. İlk
