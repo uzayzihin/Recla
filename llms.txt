@@ -2,9 +2,9 @@
 
 > Müşteri kaçağı teşhisi · 15 dakika, ücretsiz. Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır. On beş dakikalık ücretsiz teşhis; parayı getiren tek proje seçilip kurulur.
 
-Recla bir ürün ve markadır; şirketi PCS Yazılım Organizasyon Limited Şirketi'dir (Zaim Teknopark, İstanbul). Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.
+Recla bir ürün ve markadır; şirketi PCS Yazılım Organizasyon Limited Şirketidir (Zaim Teknopark, İstanbul). Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.
 
-Recla'yı Recla'nın robotları kuruyor. Robotlar sırayla çalışır: biri kaçağı teşhis eder, biri kapatan sistemi kurar, biri gelen müşteriyi takip eder. Üst rollerde Reader Claude kaynak kayıtlarını okuyup sistemleri yazar; şef işi böler ve çıkan işi ayrı bir denetçiye kontrol ettirir. Müşteri sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. İlk proje ücretsiz, yalnız ilk vaka için: karşılığı vaka izni, ölçülmüş öncesi ve sonrası ve teyit cümlesi.
+Recla'nın işlerini robotları yapıyor. Robotlar sırayla çalışır: biri kaçağı teşhis eder, biri kapatan sistemi kurar, biri gelen müşteriyi takip eder. Üst rollerde Reader Claude kaynak kayıtlarını okuyup sistemleri yazar; şef işi böler ve çıkan işi ayrı bir denetçiye kontrol ettirir. Müşteri sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. İlk proje ücretsiz, yalnız ilk vaka için: karşılığı vaka izni, ölçülmüş öncesi ve sonrası ve teyit cümlesi.
 
 Sitedeki cümlelerin yanındaki kısa kod kaynak izidir (Source Trail): o cümlenin dayandığı yazılı talimatın kimliği. Koda dokununca kaydın adı açılır; talimatın metni sayfada olan izlerde ikinci dokunuş talimatın kendisini açar.
 
@@ -33,9 +33,9 @@ Sonraki adım: https://recla.app/#teshis-formu adresindeki formla teşhis. Ad, t
 - Adres: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · posta kodu 34303
 - MERSİS: 0723082209700001
 - KVKK veri sorumlusu: PCS Yazılım Organizasyon Limited Şirketi
-- Recla'nın hesabı: Instagram https://www.instagram.com/recla.app/ · PCS Yazılım'ın kurumsal hesabı: LinkedIn https://www.linkedin.com/company/pcssoft/ (Recla'nın ayrı bir LinkedIn sayfası henüz yok)
+- Recla'nın hesabı: Instagram https://www.instagram.com/recla.app/ · PCS Yazılımın kurumsal hesabı: LinkedIn https://www.linkedin.com/company/pcssoft/ (Recla'nın ayrı bir LinkedIn sayfası henüz yok)
 - [Hakkımızda](https://recla.app/hakkimizda): Recla'yı kim kurdu, nasıl çalışır. Recla'yı PCS Yazılım kurdu.
-- [İletişim](https://recla.app/iletisim): Recla ve PCS Yazılım'a ulaşın: şirket adresi, genel ve destek e-postaları, acil durum yolu, ölçülmüş sosyal hesaplar ve geri bildirim kanalı bir arada.
+- [İletişim](https://recla.app/iletisim): Recla ve PCS Yazılıma ulaşın: şirket adresi, genel ve destek e-postaları, acil durum yolu, ölçülmüş sosyal hesaplar ve geri bildirim kanalı bir arada.
 - [Kullanım koşulları](https://recla.app/kosullar): Recla.app'i kullanma koşulları: hesap ve abonelik kuralları, kabul edilebilir kullanım politikası, sorumluluk sınırları, fesih ve uyuşmazlık çözümü tek sayfada.
 - [Gizlilik politikası](https://recla.app/gizlilik): Recla.app hangi veriyi toplar, neden işler, kimlerle paylaşır ve ne kadar saklar. Reklam, analitik ve üçüncü taraf izleyici çerezi kullanılmaz; haklarınız açık.
 - [KVKK aydınlatma metni](https://recla.app/kvkk): Recla.app'te hangi kişisel veri hangi hukuki sebeple işlenir, nereye aktarılır, ne kadar saklanır ve KVKK 11. madde haklarınızı nasıl kullanırsınız: tam metin.
