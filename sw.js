@@ -13,7 +13,10 @@
 // döndü (saydam zemin, marka rengi #E93957); manifest'e 192/512 PNG ikonları eklendi, zemin
 // ve tema rengi site zeminine (#F6F4EF) eşitlendi. Sürüm atlanmazsa önbellekten
 // (cache-first) eski ikon sunulmaya devam eder.
-const CACHE = 'recla-shell-v398';
+// v399: `/icon.svg` rengi #E93957 → #C85A3A (site vurgusu, başlık üçgeniyle aynı; kullanıcı
+// 28 Eyl 00:0x "logo = yatay üçgen", renk 25 Eyl 19:39 "site vurgusuna dokunma"). Sürüm
+// atlanmazsa önbellekten (cache-first) eski renkli simge sunulur.
+const CACHE = 'recla-shell-v399';
 const SHELL = ['/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
