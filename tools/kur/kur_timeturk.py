@@ -11,6 +11,7 @@ Portföy portal robotunun dalında; bu dosya ona bağlı değil.
 
 İçerik kaynağı (sayfa metni bu kayıtlardan; her rakam N() ile kayda geçer, kayıtsız rakam = DUR):
   · gonderim/02-teshis-tek-sayfa.md: WhatsApp ekinin yapısı ve sözü (tek sayfa ek ile portal aynı şeyi söyler)
+  · gonderim/01-whatsapp-mesaji-v3.txt: görüşme süresi ("N-M dakikalık"), CTA e-postasının görüşme satırında
   · ham/aio-S1.txt · ham/aio-S2.txt: sorgu (birebir), zaman, AI Bakışı var/yok, sayfada Timeturk ve kişi adı
   · asama3-olcum.md: yanıtta adı geçen yayınlar · gizli kaynak sayısı · V4 · V5 · V7 · D1 · D3 · D4
   · Bilinc/recla/musteriler/timeturk.md: önce ölçümü günü; kişi adı ve telefon YALNIZ kapı için okunur, basılmaz
@@ -40,6 +41,7 @@ KAYNAK = {
     "aio2": KOSU / "ham" / "aio-S2.txt",
     "olcum": KOSU / "asama3-olcum.md",
     "ek": KOSU / "gonderim" / "02-teshis-tek-sayfa.md",
+    "wa": KOSU / "gonderim" / "01-whatsapp-mesaji-v3.txt",   # görüşme süresi (mesajla aynı söz)
     "musteri": km.KOK / "Bilinc" / "recla" / "musteriler" / "timeturk.md",
     "olgular": km.KOK / "Bilinc" / "recla" / "OLGULAR.md",
 }
@@ -129,6 +131,7 @@ def topla():
     v["eposta"] = satir(oku("olgular"), "E-posta", "OLGULAR e-posta")[0]
     if not re.fullmatch(r"[\w.+-]+@recla\.app", v["eposta"]):
         raise OlcumDurdu("OLGULAR e-postası Recla adresi değil")
+    v["sure"] = bul(r"(\d+-\d+) dakikalık", oku("wa"), "WhatsApp v3 görüşme süresi", 0).group(1)
     ek = oku("ek")
     for soz in ("İlk üç adım", "Sizden üç cevap", "Sitenin kendini doğru tanıtması", "Yeniden ölçüm", "tarih verilmez"):
         if soz not in ek:
@@ -192,10 +195,10 @@ def uret(v):
                 % (e(s["sorgu"]), "var" if s["aio"] else "yok", durum(s["timeturk"]), durum(s["kisi"]), e(", ".join(s["kaynak"])), ek))
 
     konu = "Timeturk: üç cevap ve görüşme saati"
-    govde = ("1) Esas site adresi: timeturk.com / timeturk.com.tr\n"
-             "2) Türkçe Vikipedi'de benimle aynı adı taşıyan kişi maddesi: beni anlatıyor / ad benzerliği\n"
-             "3) \"Bağımsız\" ve \"İstanbul merkezli\" diye tanıtmak, beni kurucu olarak yazmak: doğru / doğru değil\n\n"
-             "15-20 dakikalık görüşme için size uyan gün ve saat: \n")
+    govde = ("%s) Esas site adresi: timeturk.com / timeturk.com.tr\n"
+             "%s) Türkçe Vikipedi'de benimle aynı adı taşıyan kişi maddesi: beni anlatıyor / ad benzerliği\n"
+             "%s) \"Bağımsız\" ve \"İstanbul merkezli\" diye tanıtmak, beni kurucu olarak yazmak: doğru / doğru değil\n\n"
+             "%s dakikalık görüşme için size uyan gün ve saat: \n") % (N(1), N(2), N(3), N(v["sure"]))
     mailto = "mailto:%s?subject=%s&body=%s" % (v["eposta"], urllib.parse.quote(konu), urllib.parse.quote(govde))
     title = "Timeturk · Google'ın yapay zekâ yanıtında iki soru · Recla"
     desc = ("Timeturk için hazırlandı: iki soruda Google'ın en üstteki yapay zekâ yanıtı, Timeturk ve adınızın durumu, "
@@ -318,7 +321,9 @@ def kapi(doc, N, v):
     # metin taşıyan head alanları (renk kodu gibi öznitelikler sayı değil)
     meta = " ".join(re.findall(r"<title>([^<]*)</title>", doc)
                     + re.findall(r'<meta (?:name|property)="(?:description|og:title|og:description)" content="([^"]*)"', doc))
-    kayitsiz = sorted(set(re.findall(r"\d+", g + " " + html.unescape(meta))) - N.kayit)
+    # gövdedeki bağlantılar (CTA e-postasının konu ve gövdesi) URL çözülmüş hâliyle; denetçi #107 @d459cd6: mailto kapsam dışıydı
+    bag = urllib.parse.unquote(" ".join(html.unescape(x) for x in hr))
+    kayitsiz = sorted(set(re.findall(r"\d+", g + " " + html.unescape(meta) + " " + bag)) - N.kayit)
     if kayitsiz:
         h.append("kayıtsız sayı: %s" % kayitsiz)
     return h
@@ -369,7 +374,7 @@ def sina():
         ("em dash varlık", doc.replace("</h1>", " &mdash; x</h1>"), "em dash"),
         ("fiyat", doc.replace(ic, "<p>Ücretsiz başlangıç</p>" + ic), "fiyat"),
         ("fiyat büyük harf İ", doc.replace(ic, "<p>ÜCRETİ görüşmede</p>" + ic), "fiyat"),
-        ("fiyat mailto gövdesinde", doc.replace("15-20%20dakikal", "%C3%BCcret%2015-20%20dakikal"), "fiyat"),
+        ("fiyat mailto gövdesinde", doc.replace("%s%%20dakikal" % v["sure"], "%%C3%%BCcret%%20%s%%20dakikal" % v["sure"]), "fiyat"),
         ("biz dili", doc.replace(ic, "<p>Sonucu yeniden sorduk.</p>" + ic), "biz dili"),
         ("biz eki", doc.replace(ic, "<p>Ekibimiz hazır.</p>" + ic), "biz dili"),
         ("sen dili", doc.replace(ic, "<p>Adem abi selam, senin siten.</p>" + ic), "sen dili"),
@@ -384,6 +389,8 @@ def sina():
         ("araç adı", doc.replace(ic, "<p>Claude in Chrome ile ölçüldü</p>" + ic), "iç yol"),
         ("kayıt işareti", doc.replace(ic, "<p>[ÇIKARIM]</p>" + ic), "iç yol"),
         ("kayıtsız sayı", doc.replace(ic, "<p>9 sayfa bakıldı</p>" + ic), "kayıtsız sayı"),
+        ("kayıtsız sayı mailto gövdesinde", doc.replace("%s%%20dakikal" % v["sure"], "45-90%20dakikal"), "kayıtsız sayı"),
+        ("kayıtsız madde no mailto gövdesinde", doc.replace("body=1%29", "body=7%29"), "kayıtsız sayı"),
         ("kayıtsız sayı açıklamada", doc.replace('<meta name="description" content="', '<meta name="description" content="12 bulgu '), "kayıtsız sayı"),
     ]
     kacti = []
