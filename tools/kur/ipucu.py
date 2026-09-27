@@ -17,7 +17,7 @@ Kurallar (bir sayfa ya da betik için):
      source trail" durur; şefin yazımı "Source Trail").
   3. Baloncuk betiği (className "k-balon") taşıyan her betikte iki dilin yeni ipucu da birebir, yorum dışında bulunur.
   4. Çipli (<code class="k">) ve baloncuk betikli sayfa açıklama cümlesini (IZ_NASIL_TR; portalda IZ_NASIL_TR_SIZ, 6. kural)
-     birebir taşır; dil düğmesi (data-dil="en") olan sayfa EN'sini de (IZ_NASIL_EN). İpucu anlamını bu cümleden alır (PR #47
+     birebir taşır; dil düğmesi (data-dil="en") olan sayfa EN'sini de (IZ_NASIL_EN); EN ikiz sayfa (yalnız EN düğmesi + TR ikize class="dil-ikiz" hreflang="tr" bağlantı) yalnız EN'sini. İpucu anlamını bu cümleden alır (PR #47
      öz-denetimi 2. tur, 20260923-103148 bulgu 2-3: beş günlük sayfası ipucuyu lejantsız basıyordu, kapı bunu görmüyordu).
   5. İpucu satırının (.k .k-balon u) karşıtlığı her temada ≥ 4,5:1: --pill zemini üstünde --pill-yazi, opaklıkla
      harmanlanır (aynı öz-denetim bulgu 1: koyu temada .6 opaklık 4,43:1 veriyordu). Ders 01M0TQHGA891R175Y8RMWC1Q5B:
@@ -248,7 +248,10 @@ def sorunlar(doc, js=False, ek_css=None, portal=None):
     isaret = [] if js else portal_isaretleri(doc)
     portal = (not js) and (bool(isaret) if portal is None else bool(portal))
     if not js and '<code class="k"' in doc and any(_BALON.search(b) for b in _betikler(doc, js)):
-        lazim = [IZ_NASIL_TR_SIZ if portal else IZ_NASIL_TR] + ([IZ_NASIL_EN] if re.search(r"""data-dil\s*=\s*["']en["']""", doc) else [])
+        _en = re.search(r"""data-dil\s*=\s*["']en["']""", doc)
+        _ikiz_en = _en and not re.search(r"""data-dil\s*=\s*["']tr["']""", doc) and re.search(r'class="dil-ikiz"[^>]*hreflang="tr"', doc)
+        _tr = portal or not _ikiz_en                     # EN ikiz sayfa: TR'si ayrı adreste (dil-ikiz bağlantısı), TR cümlesi orada
+        lazim = ([IZ_NASIL_TR_SIZ if portal else IZ_NASIL_TR] if _tr else []) + ([IZ_NASIL_EN] if _en else [])
         eksik = [x for x in lazim if x not in cozuk]
         if eksik:
             s.append("çipli sayfada açıklama cümlesi yok, ipucu anlamsız kalır (%s)" % " · ".join(x[:48] + "…" for x in eksik))
@@ -366,6 +369,7 @@ YESIL = [
     ("baloncuksuz sayfa (ipucu şartı yok)", "<p>Kaynak izi</p>"),
     ("çipli + açıklama TR/EN + opaklık .72 (koyu 6,58:1 · açık 8,60:1)", _CIPLI),
     ("dil düğmesiz (yalnız TR) çipli sayfa: EN açıklama şartı yok", _CIPLI.replace('<button data-dil="en">EN</button>', "").replace("<p>%s</p>" % IZ_NASIL_EN, "")),
+    ("EN ikiz çipli sayfa (TR'si ikiz adreste): TR açıklama şartı yok", _CIPLI.replace('<button data-dil="en">EN</button>', '<button data-dil="en">EN</button><a class="dil-ikiz" href="/cevap/x" hreflang="tr" lang="tr">TR</a>').replace("<p>%s</p>" % IZ_NASIL_TR, "")),
     ("baloncuk betiği var, çip yok (p/kirlangic-nakliyat): açıklama şartı yok", _TAMAM),
     ("portal: künye siz hâli, balon ipucusu alıntı olarak aynen", _PORTAL),
     ("portal: siz fiilleri ve sen emriyle başlayan başka sözcükler (gelin · görün · dokunun · göre · gelen · görünüyor · gelir)",
