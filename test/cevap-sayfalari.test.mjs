@@ -61,10 +61,11 @@ const SAYFALAR = [
   { rel: 'cevaplar.html', url: `${SITE}/cevaplar`, tur: 'dizin' },
   { rel: 'vaka/recla-geo/index.html', url: `${SITE}/vaka/recla-geo`, tur: 'vaka' },
 ];
-// Hedef sayfa = yol izinin son öğesi "Soru N" / "Question N" (ölçülen 12 sorgudan biri); ek sayfa (101-110 · 112; 99-URETICI-FISI m.13)
-// yol izinde numara taşımaz, sayfanın kendi başlığını taşır.
-const SORU_IZ = /aria-current="page"><span data-i18n="c\d+">(?:Soru|Question) (\d+)<\/span>/;
-const HEDEF = CEVAP.filter((f) => SORU_IZ.test(oku(`cevap/${f}`)));
+// Hedef sayfa = vakanın 12 soru tablosunun bağlandığı sayfa (ölçülen 12 sorgudan biri). Öz-denetim 2 A3-3 (27 Eyl): yol izindeki
+// "Soru N" numarası kalktı (okur o numarayı hiçbir yerde görmüyordu); numara vaka tablosunun satırından okunur.
+const HEDEF_NO = Object.fromEntries([...oku('vaka/recla-geo/index.html').split('id="v-soru"')[1].split('</table>')[0]
+  .matchAll(/<tr><td[^>]*><span>(\d+)<\/span><\/td><td[^>]*><span><a href="\/cevap\/([^"]+)"/g)].map((m) => [`${m[2]}.html`, m[1]]));
+const HEDEF = CEVAP.filter((f) => HEDEF_NO[f]);
 const EK = CEVAP.filter((f) => !HEDEF.includes(f));
 
 test('23 cevap sayfası (12 hedef + 11 ek) + dizin + vaka: site haritasında ve llms.txt\'de, dosyası var', () => {
@@ -93,7 +94,8 @@ test('başlık 50-60 · açıklama 150-160 · canonical · dil · robots', () =>
     assert.equal(h.match(/<meta property="og:locale" content="([^"]+)"/)[1], lang === 'tr' ? 'tr_TR' : 'en_US', `${s.rel}: og:locale`);
     assert.match(h, /<meta name="robots" content="index,follow">/, `${s.rel}: index,follow`);
     assert.equal((h.split('</head>')[1].match(/<h1\b/g) || []).length, 1, `${s.rel}: tek h1`);
-    assert.match(h, /data-dil="tr"/); assert.match(h, /data-dil="en"/);
+    // iki dil: aynı sayfada düğme (data-dil) ya da ikiz sayfaya bağlantı (dil-ikiz, hreflang; öz-denetim 2 A1-3, 27 Eyl)
+    for (const d of ['tr', 'en']) assert.ok(h.includes(`data-dil="${d}"`) || new RegExp(`class="dil-ikiz"[^>]*hreflang="${d}"`).test(h), `${s.rel}: ${d} dili yok`);
   }
 });
 
@@ -207,7 +209,7 @@ test('hedef sorunun kendi sayfası 12/12 (geo/kontrol.py kuralı) · sorgular ö
   let kendi = 0;
   for (const f of HEDEF) {
     const h = oku(`cevap/${f}`);
-    const no = h.match(SORU_IZ)[1];
+    const no = HEDEF_NO[f];
     const title = cozVarlik(h.match(/<title>([^<]*)<\/title>/)[1]);
     const cek = [...katla(sorgu[no]).matchAll(/[a-z0-9]+/g)].map((m) => m[0]).filter((w) => w.length >= 3 && !DURAK.has(w)).map((w) => w.slice(0, 5));
     const kim = katla(f.slice(0, -5).replace(/-/g, ' ') + ' ' + title.split(/[|:]/)[0]);
@@ -289,8 +291,10 @@ test('varlık tanımı her sayfada (TR + EN) · alıntı dışında "Recla.app" 
     const [tr, en] = sozlukler(h);
     const alintisiz = h.replace(/<q\b[^>]*>[\s\S]*?<\/q>/g, ' ');
     const metin = govde(alintisiz) + ' ' + parcaMetin(Object.values(tr).join(' ')) + ' ' + parcaMetin(Object.values(en).join(' '));
-    assert.ok(metin.includes("Recla (recla.app), PCS Yazılımın yapay zekâ ürünü"), `${s.rel}: TR varlık tanımı`);
-    assert.ok(metin.includes('Recla (recla.app), an AI product of PCS Yazılım'), `${s.rel}: EN varlık tanımı`);
+    // sayfanın sunduğu her dilde (ikiz sayfa öbür dili ikizinde sunar, sözlüğü boş)
+    const dil = h.match(/<html lang="(tr|en)">/)[1];
+    if (dil === 'tr' || Object.keys(tr).length) assert.ok(metin.includes("Recla (recla.app), PCS Yazılımın yapay zekâ ürünü"), `${s.rel}: TR varlık tanımı`);
+    if (dil === 'en' || Object.keys(en).length) assert.ok(metin.includes('Recla (recla.app), an AI product of PCS Yazılım'), `${s.rel}: EN varlık tanımı`);
     assert.ok(!metin.includes('Recla.app'), `${s.rel}: alan adı alıntı dışında "Recla.app" yazılmış (tutarlı yazım: recla.app)`);
     const g = ldGraf(h);
     const dugum = [];

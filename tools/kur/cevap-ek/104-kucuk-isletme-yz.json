@@ -165,7 +165,7 @@
      "Esnaf için yapay zekâ işe yarar mı?",
      "Is AI useful for tradespeople?"
     ],
-    "tr": "Yararı, işin zaten müşteri almasına bağlı: yapay zekâ, işini yapan ve yorumu olan bir işletmenin kaçağını kapatabilir; görünürlüğü hiç olmayan bir işi var edemez.",
+    "tr": "Yararı, işin zaten müşteri almasına bağlı: yapay zekâ, işini yapan ve yorumu olan bir işletmenin kaçağını kapatabilir; olmayan bir işi var edemez.",
     "en": "It depends on whether the business already gets customers: AI can close the leak in a business that does the work and has reviews; it can't create a business that has no visibility at all.",
     "iz": [
      "kETG9fgX"
@@ -233,7 +233,7 @@
      "Do I have to hand over my site or accounts?"
     ],
     "tr": "Şifre yok. Kendi hesabında yetki verirsin, istediğin an geri alırsın. Sahiplik sende. Sitenin başka yere taşınması da dayatılmaz.",
-    "en": "No passwords. You grant access in your own account and can revoke it any time. Ownership stays with you. Nor are you forced to move your site elsewhere.",
+    "en": "No passwords. Access is granted inside your own account, and you can take it back at any time. Ownership stays with you. Nor are you forced to move your site elsewhere.",
     "iz": [
      "a0GjG6td"
     ]

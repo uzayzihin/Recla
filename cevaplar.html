@@ -147,7 +147,7 @@ window.RC_SOZ = {"SJ9l98kf": "That is not a pitch. That is a paper trail.", "biC
     try{ localStorage.setItem("rc-dil",l); }catch(e){}
   }
   var l=V; try{ l=localStorage.getItem("rc-dil")||V; }catch(e){}
-  if(l!==V) uygula(l);
+  if(l!==V && Object.keys(l==="en"?EN:TR).length) uygula(l);
   document.querySelectorAll("[data-dil]").forEach(function(b){ b.addEventListener("click",function(){ uygula(b.getAttribute("data-dil")); }); });
 })();
 </script>

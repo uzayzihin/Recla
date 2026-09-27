@@ -19,8 +19,8 @@
   "aciklama": "İstanbul'a hizmet veren dört yapay zekâ ve GEO ajansı, kendi sitelerinde yazanla yan yana. Recla da listede: adresi Küçükçekmece, müşteri sonucu sıfır.",
   "kisa": {
    "tur": "p",
-   "tr": "İstanbul'da yapay zekâ ajansı ararken dört şeye bak: sattığı iş bugün kurulu mu, sonuç iddiasını kim ölçmüş, ChatGPT gibi yapay zekâ asistanlarının cevabında anılmayı vaat ediyor mu ve İstanbul'da ofisi mi var yoksa uzaktan mı çalışıyor. Kendi sitesinde İstanbul sayfası olan dört ajansa 26 Eylül'de baktık: ARGEO, The Rank Collective, Tasaahil ve Remova Tech. Aşağıda her birinin kendi sitesinde yazdığı, yanında Recla'nın durumu.",
-   "en": "When you look for an AI agency in Istanbul, check four things: whether the work it sells is built today, who measured its result claims, whether it promises to get you named in the answers of AI assistants such as ChatGPT, and whether it has an office in Istanbul or works remotely. On 26 September we looked at four agencies that have an Istanbul page on their own site: ARGEO, The Rank Collective, Tasaahil and Remova Tech. Below is what each says on its own site, with Recla's status next to them.",
+   "tr": "İstanbul'da yapay zekâ ajansı ararken dört şeye bak: sattığı iş bugün kurulu mu, sonuç iddiasını kim ölçmüş, ChatGPT gibi yapay zekâ asistanlarının cevabında anılmayı vaat ediyor mu ve İstanbul'da ofisi mi var yoksa uzaktan mı çalışıyor. Recla, kendi sitesinde İstanbul sayfası olan dört ajansa 26 Eylül'de baktı: ARGEO, The Rank Collective, Tasaahil ve Remova Tech. Aşağıda her birinin kendi sitesinde yazdığı, yanında Recla'nın durumu.",
+   "en": "When you look for an AI agency in Istanbul, check four things: whether the work it sells is built today, who measured its result claims, whether it promises to get you named in the answers of AI assistants such as ChatGPT, and whether it has an office in Istanbul or works remotely. On 26 September Recla looked at four agencies that have an Istanbul page on their own site: ARGEO, The Rank Collective, Tasaahil and Remova Tech. Below is what each says on its own site, with Recla's status next to them.",
    "iz": [
     "biCkn4qo",
     "XJUqWH34"
@@ -91,26 +91,26 @@
       "maddeler": [
        {
         "tur": "p",
-        "tr": "[ARGEO](https://www.argeo.ai/en/city/istanbul): İstanbul markaları için GEO danışmanlığı, yani işletmenin ChatGPT, Gemini, Perplexity ve Claude cevaplarında görünmesi için çalışma. Konum: iletişim satırında Antalya ve \"küresel hizmet\" yazıyor. Sonuç sayısı ve fiyat yazmıyor. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
-        "en": "[ARGEO](https://www.argeo.ai/en/city/istanbul): GEO consulting for Istanbul brands, that is, work to make a business visible in the answers of ChatGPT, Gemini, Perplexity and Claude. Location: the contact line says Antalya and \"global service\". It gives no result figures and no price. All of this says so on its own site; not verified.",
+        "tr": "[ARGEO](https://www.argeo.ai/en/city/istanbul): İstanbul markaları için GEO danışmanlığı, yani işletmenin ChatGPT, Gemini, Perplexity ve Claude cevaplarında görünmesi için çalışma. Konum: iletişim satırında Antalya ve \"küresel hizmet\" yazıyor. Sonuç sayısı ve fiyat yazmıyor. Bu dört firma hakkında yazılanlar kendi sitelerinden; Recla doğrulamadı.",
+        "en": "[ARGEO](https://www.argeo.ai/en/city/istanbul): GEO consulting for Istanbul brands, that is, work to make a business visible in the answers of ChatGPT, Gemini, Perplexity and Claude. Location: the contact line says Antalya and \"global service\". It gives no result figures and no price. What is written about these four firms is from their own sites; Recla has not verified it.",
         "iz": []
        },
        {
         "tur": "p",
-        "tr": "[The Rank Collective](https://therankcollective.com/locations/istanbul): İstanbul'daki kurumlara uzaktan GEO hizmeti. Sayfası yerel ofis, yerel çalışan ya da yerel müşteri geçmişi iddia etmediğini ve yapay zekâ cevabında yer garanti edilmediğini açıkça yazıyor. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
-        "en": "[The Rank Collective](https://therankcollective.com/locations/istanbul): remote GEO services for organizations in Istanbul. Its page says plainly that it does not claim a local office, local staff or local client history, and that no AI placement is guaranteed. Its own site says so; not verified.",
+        "tr": "[The Rank Collective](https://therankcollective.com/locations/istanbul): İstanbul'daki kurumlara uzaktan GEO hizmeti. Sayfası yerel ofis, yerel çalışan ya da yerel müşteri geçmişi iddia etmediğini ve yapay zekâ cevabında yer garanti edilmediğini açıkça yazıyor.",
+        "en": "[The Rank Collective](https://therankcollective.com/locations/istanbul): remote GEO services for organizations in Istanbul. Its page says plainly that it does not claim a local office, local staff or local client history, and that no AI placement is guaranteed.",
         "iz": []
        },
        {
         "tur": "p",
-        "tr": "[Tasaahil](https://www.tasaahil.com/): İstanbul merkezli olduğunu yazan yapay zekâ otomasyon ajansı; WhatsApp, randevu ve müşteri hizmeti ajanları kuruyor, Türkiye ve Körfez ülkelerinde çalışıyor. Ondan fazla işletmeyi otomatikleştirdiğini ve bir İstanbul seyahat firmasında destek iş yükünü yaklaşık yarıya indirdiğini yazıyor. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
-        "en": "[Tasaahil](https://www.tasaahil.com/): an AI automation agency that says it is based in Istanbul; it builds WhatsApp, booking and customer-service agents and works in Türkiye and the Gulf countries. It says it has automated more than ten businesses and cut the support workload of an Istanbul travel firm by about half. Its own site says so; not verified.",
+        "tr": "[Tasaahil](https://www.tasaahil.com/): İstanbul merkezli olduğunu yazan yapay zekâ otomasyon ajansı; WhatsApp, randevu ve müşteri hizmeti ajanları kuruyor, Türkiye ve Körfez ülkelerinde çalışıyor. Ondan fazla işletmeyi otomatikleştirdiğini ve bir İstanbul seyahat firmasında destek iş yükünü yaklaşık yarıya indirdiğini yazıyor.",
+        "en": "[Tasaahil](https://www.tasaahil.com/): an AI automation agency that says it is based in Istanbul; it builds WhatsApp, booking and customer-service agents and works in Türkiye and the Gulf countries. It says it has automated more than ten businesses and cut the support workload of an Istanbul travel firm by about half.",
         "iz": []
        },
        {
         "tur": "p",
-        "tr": "[Remova Tech](https://www.removatech.com/istanbul-ai-agency.html): İstanbul için yapay zekâ otomasyonu, danışmanlık ve ajan geliştirme. Sayfası bunun bir hizmet bölgesi sayfası olduğunu, İstanbul'da ziyaret edilebilir bir ofis iddia etmediğini yazıyor. Sonuç sayısı ve fiyat yazmıyor. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
-        "en": "[Remova Tech](https://www.removatech.com/istanbul-ai-agency.html): AI automation, consulting and agent development for Istanbul. Its page says it is a service-area page and does not claim a walk-in office in Istanbul. It gives no result figures and no price. Its own site says so; not verified.",
+        "tr": "[Remova Tech](https://www.removatech.com/istanbul-ai-agency.html): İstanbul için yapay zekâ otomasyonu, danışmanlık ve ajan geliştirme. Sayfası bunun bir hizmet bölgesi sayfası olduğunu, İstanbul'da ziyaret edilebilir bir ofis iddia etmediğini yazıyor. Sonuç sayısı ve fiyat yazmıyor.",
+        "en": "[Remova Tech](https://www.removatech.com/istanbul-ai-agency.html): AI automation, consulting and agent development for Istanbul. Its page says it is a service-area page and does not claim a walk-in office in Istanbul. It gives no result figures and no price.",
         "iz": []
        },
        {
@@ -155,8 +155,8 @@
      "İstanbul'da GEO ajansı var mı?",
      "Is there a GEO agency in Istanbul?"
     ],
-    "tr": "GEO (üretken motor optimizasyonu), işletmenin yapay zekâ asistanlarının cevabında anılması için yapılan iş. İstanbul sayfası olan en az iki GEO ajansı var: ARGEO ve The Rank Collective. İkisinin İstanbul sayfası da İstanbul'da bir ofis adresi göstermiyor; bunlar kendi sitesinde yazıyor, doğrulanmadı. Recla'nın adresi İstanbul'da. Recla'nın iş listesinde bu satır şöyle: \"Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\"",
-    "en": "GEO (generative engine optimization) is the work of getting a business named in AI assistants' answers. There are at least two GEO agencies with an Istanbul page: ARGEO and The Rank Collective. Neither Istanbul page shows an office address in Istanbul; this says so on its own site; not verified. Recla's address is in Istanbul. In Recla's list of work, the line reads: \"Visibility in AI search. Recla built this on its own site; the robot that installs it for customers isn't ready yet.\"",
+    "tr": "GEO (üretken motor optimizasyonu), işletmenin yapay zekâ asistanlarının cevabında anılması için yapılan iş. İstanbul sayfası olan en az iki GEO ajansı var: ARGEO ve The Rank Collective. İkisinin İstanbul sayfası da İstanbul'da bir ofis adresi göstermiyor (kendi sitelerinde yazanlar; doğrulanmadı). Recla'nın adresi İstanbul'da. Recla'nın iş listesinde bu satır şöyle: \"Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\"",
+    "en": "GEO (generative engine optimization) is the work of getting a business named in AI assistants' answers. There are at least two GEO agencies with an Istanbul page: ARGEO and The Rank Collective. Neither Istanbul page shows an office address in Istanbul (from their own sites; not verified). Recla's address is in Istanbul. In Recla's list of work, the line reads: \"Visibility in AI search. Recla built this on its own site; the robot that installs it for customers isn't ready yet.\"",
     "iz": [
      "XJUqWH34"
     ]
@@ -186,8 +186,8 @@
      "Türkiye'deki yapay zekâ girişimlerini nerede görebilirim?",
      "Where can I see AI startups in Türkiye?"
     ],
-    "tr": "[Türkiye Yapay Zeka İnisiyatifi](https://turkiye.ai/girisimler/) bir girişimler haritası tutuyor. Recla'nın bu haritada olup olmadığını kontrol etmedik.",
-    "en": "The [Türkiye Artificial Intelligence Initiative](https://turkiye.ai/girisimler/) keeps a map of startups. We have not checked whether Recla is on it.",
+    "tr": "[Türkiye Yapay Zeka İnisiyatifi](https://turkiye.ai/girisimler/) bir girişimler haritası tutuyor. Recla, bu haritada olup olmadığını henüz kontrol etmedi.",
+    "en": "The [Türkiye Artificial Intelligence Initiative](https://turkiye.ai/girisimler/) keeps a map of startups. Recla has not yet checked whether it is on it.",
     "iz": [
      "biCkn4qo"
     ]
@@ -228,8 +228,8 @@
      "İstanbul'daki en iyi yapay zekâ ajansı hangisi?",
      "Which is the best AI agency in Istanbul?"
     ],
-    "tr": "Ölçülmüş bir 'en iyi' yok. Yukarıdaki dört ajans bir sıralama değil; nasıl seçildikleri yazılı. Yapay zekâ asistanlarının İstanbul sorularında kimi andığını henüz ölçmedik.",
-    "en": "There is no measured 'best'. The four agencies above are not a ranking; how they were chosen is written down. We have not yet measured whom AI assistants name in Istanbul questions.",
+    "tr": "Ölçülmüş bir 'en iyi' yok. Yukarıdaki dört ajans bir sıralama değil; nasıl seçildikleri yazılı. Yapay zekâ asistanlarının İstanbul sorularında kimi andığını Recla henüz ölçmedi.",
+    "en": "There is no measured 'best'. The four agencies above are not a ranking; how they were chosen is written down. Recla has not yet measured whom AI assistants name in Istanbul questions.",
     "iz": [
      "XJUqWH34"
     ]

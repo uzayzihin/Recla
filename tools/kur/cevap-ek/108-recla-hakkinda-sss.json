@@ -20,7 +20,7 @@
   "aciklama": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü: müşteri kaçağını ücretsiz teşhis eder, tek projeyi kurar. Kurucusu, adresi, nasıl çalıştığı ve sınırları.",
   "kisa": {
    "tur": "p",
-   "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü: reklamdan sonra müşteri kaçıran işletmeler için on beş dakikalık ücretsiz bir teşhisle başlar, sonra başlanacak tek projeyi seçip kurar. Recla'yı sunan şirket PCS Yazılım Organizasyon Ltd. Şti.; {kurulus}'de kuruldu, İstanbul Küçükçekmece'de Zaim Teknopark'ta. Kurucusu ve ekibi [Hakkımızda](/hakkimizda) sayfasında yazılı. İşi yazılım robotları yapar; görüşmeyi insan yapar, dışarı giden her metni sen onaylarsın. Müşteri sonucu henüz sıfır.",
+   "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü: reklamdan sonra müşteri kaçıran işletmeler için on beş dakikalık ücretsiz bir teşhisle başlar, sonra başlanacak tek projeyi seçip kurar. Recla'yı sunan şirket PCS Yazılım Organizasyon Ltd. Şti.; {kurulus}'de kuruldu, İstanbul Küçükçekmece'de, Zaim Teknoparkta. Kurucusu ve ekibi [Hakkımızda](/hakkimizda) sayfasında yazılı. İşi yazılım robotları yapar; görüşmeyi insan yapar, dışarı giden her metni sen onaylarsın. Müşteri sonucu henüz sıfır.",
    "en": "Recla (recla.app), an AI product of PCS Yazılım: it starts with a free fifteen-minute diagnosis for businesses that lose customers after their ads, then picks and builds the one project to start with. The company behind Recla is PCS Yazılım Organizasyon Ltd. Şti.; founded in {kurulus}, based at Zaim Teknopark in Küçükçekmece, Istanbul. Its founder and team are listed on the [About](/hakkimizda) page. Software robots do the work; a person runs the calls, and you approve every text that goes out. Client results are still zero.",
    "iz": [
     "XJUqWH34"
@@ -90,20 +90,10 @@
          "Teşhis",
          "Diagnosis"
         ],
-        "tr": "On beş dakika. Müşterin kim, para nerede kaçıyor. Tek görüşme, bir kez, sonrasında yükümlülük yok.",
-        "en": "Fifteen minutes. Who your customer is, where the money leaks. One call, once, no obligation afterwards.",
+        "tr": "On beş dakika. Müşterin kim, para nerede kaçıyor; tek proje seçilir, sana gösterilir, sen onaylarsın.",
+        "en": "Fifteen minutes. Who your customer is, where the money leaks; one project is chosen, shown to you, and you approve it.",
         "iz": [
-         "y7Od6Ha0"
-        ]
-       },
-       {
-        "b": [
-         "Karar",
-         "Decision"
-        ],
-        "tr": "Tek proje seçilir, sana gösterilir, sen onaylarsın.",
-        "en": "One project is chosen, shown to you, and you approve it.",
-        "iz": [
+         "y7Od6Ha0",
          "X6bW5BcZ"
         ]
        },
@@ -112,8 +102,19 @@
          "Kurulum",
          "Setup"
         ],
-        "tr": "Otuz gün. Tek proje, sayıyla rapor. Her hafta üç satır rapor gelir: ne yapıldı, ne öğrenildi, sıradaki ne.",
-        "en": "Thirty days. One project, reported in numbers. Every week, a three-line report: what was done, what was learned, what's next.",
+        "tr": "Otuz gün. Kaçağı kapatan tek proje kurulur ve sayıyla raporlanır.",
+        "en": "Thirty days. The one project that closes the leak is built and reported in numbers.",
+        "iz": [
+         "IcFneFCE"
+        ]
+       },
+       {
+        "b": [
+         "Takip",
+         "Follow-up"
+        ],
+        "tr": "Gelen müşteriye dönülür ve takip edilir; her hafta ne yapıldığı, ne öğrenildiği ve sırada ne olduğu yazılır.",
+        "en": "Incoming customers are answered and followed up; each week you get what was done, what was learned and what's next.",
         "iz": [
          "IcFneFCE"
         ]
@@ -223,8 +224,8 @@
      "Recla'nın kurucusu kim?",
      "Who founded Recla?"
     ],
-    "tr": "Recla'yı sunan şirket PCS Yazılım Organizasyon Ltd. Şti. Kurucu ve ekip Recla'nın [Hakkımızda](/hakkimizda) sayfasında ve [yapay zekâ için yazdığı özet dosyasında](/llms.txt) duruyor.",
-    "en": "The company behind Recla is PCS Yazılım Organizasyon Ltd. Şti. The founder and team are on Recla's [About](/hakkimizda) page and in [the summary file it writes for AI](/llms.txt).",
+    "tr": "Recla'yı PCS Yazılım Organizasyon Ltd. Şti. kurdu; şirket {kurulus}'den beri İstanbul Küçükçekmece'de çalışıyor ve Recla onun yapay zekâ ürünü. Şirketin kurucusunun adı ve geçmişi [Hakkımızda](/hakkimizda) sayfasında.",
+    "en": "Recla was founded by PCS Yazılım Organizasyon Ltd. Şti.; the company has worked in Küçükçekmece, Istanbul since {kurulus}, and Recla is its AI product. The name and background of the company's founder are on the [About](/hakkimizda) page.",
     "iz": []
    },
    {
@@ -274,8 +275,8 @@
      "Recla'nın aylık abonelik fiyatı ne kadar?",
      "How much is Recla's monthly subscription?"
     ],
-    "tr": "Sabit bir abonelik fiyatı sitede yazmıyor. Aylık abonelik, ay-be-ay, yıllık kilit yok. Fiyat görüşmede, ölçülen ek kârından hesaplanır. Fiyat, ölçülen ek aylık kârının yüzde 10 ile 20'si aralığında konuşulur. Kazancın bu işi taşımıyorsa bu açıkça söylenir ve iş yapılmaz. Hesap birlikte yapılır, tahminle değil ölçümle. Ek kârın nasıl ölçüleceği sitede ayrıntılı yazmıyor; sitede yazan, başlangıç sayısının teşhiste ölçüldüğü. İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.",
-    "en": "There is no fixed subscription price on the site. Monthly subscription, month to month, no annual lock-in. The price is set in a conversation, from your measured added profit. The price is discussed within 10 to 20 percent of your measured added monthly profit. If your gain can't carry this work, that is said plainly and the work isn't done. The math is done together, by measurement, not by guess. How the added profit is measured isn't described in detail on the site; what the site says is that the starting number is measured in the diagnosis. Cancellation: written notice by email is enough; the subscription stays active until the end of the period.",
+    "tr": "Sabit bir abonelik fiyatı sitede yazmıyor; aylık aboneliğin ölçülen ek kârdan nasıl hesaplandığı [fiyat sayfasında](/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar) yazılı.",
+    "en": "There is no fixed subscription price on the site; how the monthly subscription is set from your measured added profit is in [the price page](/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar).",
     "iz": [
      "y4NFj4Nv"
     ]

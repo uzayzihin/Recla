@@ -245,7 +245,7 @@
   },
   {
    "sayfa": 108,
-   "bas": "Recla'yı sunan şirket PCS",
+   "bas": "Recla'yı PCS Yazılım Organizasyon",
    "kova": "degil",
    "neden": "künye"
   },
@@ -307,7 +307,8 @@
    "bas": "Bu dört ad nasıl seçildi:",
    "kova": "olcum",
    "gun": "2026-09-25",
-   "sorgu": "web araması, altı sorgu (metinde)"
+   "sorgu": "web araması, altı sorgu (metinde)",
+   "sorgu_en": "web search, six queries (in the text)"
   },
   {
    "sayfa": 110,
@@ -320,7 +321,8 @@
    "bas": "'Ajans' sözcüğü Türkçe aramada",
    "kova": "olcum",
    "gun": "2026-09-25",
-   "sorgu": "Google önerisi · İstanbul yapay zeka ajansı"
+   "sorgu": "Google önerisi · İstanbul yapay zeka ajansı",
+   "sorgu_en": "Google suggestion · İstanbul yapay zeka ajansı"
   },
   {
    "sayfa": 112,
@@ -401,6 +403,98 @@
    "bas": "Aynı yöntemin bir müşteride uygulanışı",
    "kova": "degil",
    "neden": "yönlendirme"
+  },
+  {
+   "sayfa": "*",
+   "bas": "Ad, telefon, işletme adı.",
+   "kova": "olcum",
+   "adres": "/"
+  },
+  {
+   "sayfa": 101,
+   "bas": "Reklam verdin, tıklandı",
+   "kova": "degil",
+   "neden": "tanım"
+  },
+  {
+   "sayfa": 101,
+   "bas": "Ya da aradılar",
+   "kova": "degil",
+   "neden": "tanım"
+  },
+  {
+   "sayfa": 106,
+   "bas": "Bu yüzden tek bir motora bakmak yetmez",
+   "kova": "olcum",
+   "iz_ek": true,
+   "adres": "/vaka/recla-geo#v-adres",
+   "gun": "2026-09-24"
+  },
+  {
+   "sayfa": 105,
+   "bas": "Tek bir liste yok.",
+   "kova": "olcum",
+   "iz_ek": true,
+   "adres": "/vaka/recla-geo#v-adres",
+   "gun": "2026-09-24"
+  },
+  {
+   "sayfa": 7,
+   "bas": "Recla 24 Eylül'de aynı",
+   "kova": "olcum",
+   "iz_ek": true,
+   "adres": "/vaka/recla-geo#v-adres",
+   "gun": "2026-09-24"
+  },
+  {
+   "sayfa": 105,
+   "bas": "Sitede neyin eksik olduğu da ölçüldü",
+   "kova": "olcum",
+   "iz_ek": true,
+   "gun": "2026-09-25",
+   "sorgu": "recla.app site kontrolü ve tarayıcı adıyla erişim denemesi",
+   "sorgu_en": "recla.app site check and access test under crawler names"
+  },
+  {
+   "sayfa": 107,
+   "bas": "robots.txt taramayı yönetir",
+   "kova": "olcum",
+   "iz_ek": true,
+   "gun": "2026-09-25",
+   "sorgu": "tarayıcı adıyla erişim denemesi, recla.app",
+   "sorgu_en": "access test under crawler names, recla.app"
+  },
+  {
+   "sayfa": 107,
+   "bas": "25 Eylül'de Recla'nın kendi kontrol aracıyla",
+   "kova": "olcum",
+   "iz_ek": true,
+   "gun": "2026-09-25",
+   "sorgu": "recla.app site kontrolü",
+   "sorgu_en": "recla.app site check"
+  },
+  {
+   "sayfa": 103,
+   "bas": "Ölçülmüş bir \"en iyi\" yok. Yapay zekâ cevap motorları bu tür",
+   "kova": "olcum",
+   "iz_ek": true,
+   "gun": "2026-09-25",
+   "sorgu": "hedef sorular · Claude, Gemini, Google yapay zekâ modu ve özeti",
+   "sorgu_en": "target questions · Claude, Gemini, Google AI Mode and AI Overviews"
+  },
+  {
+   "sayfa": 106,
+   "bas": "Recla aynı 12 soruyu 24 Eylül'de ChatGPT",
+   "kova": "olcum",
+   "iz_ek": true,
+   "adres": "/vaka/recla-geo#v-olcum"
+  },
+  {
+   "sayfa": 105,
+   "bas": "Recla aynı 12 soruyu 24 ve 25 Eylül'de",
+   "kova": "olcum",
+   "iz_ek": true,
+   "adres": "/vaka/recla-geo#v-olcum"
   }
  ]
 }

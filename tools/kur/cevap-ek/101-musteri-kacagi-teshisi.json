@@ -167,7 +167,7 @@
     "bloklar": [
      {
       "tur": "p",
-      "tr": "Recla'nın müşteri kaçağı teşhisinde ölçülmüş bir müşteri sonucu yok. Sitede robotların yaptığı işin kayıtları (hangi robot ne zaman ne yaptı, işi kontrol eden ayrı denetçi ne dedi) herkesin okuyabileceği biçimde duruyor; bunlar müşteri sonucu değil, Recla'nın kendi işinin kaydı. Yayındaki tek ölçülü teşhis başka bir konuda: bir danışmanlık firmasının yapay zekâ cevaplarında anılıp anılmadığı ve sitesinin buna hazırlığı ölçüldü; firmanın adı çıkarıldı, sonrası henüz ölçülmedi. Kaydı [burada](/vaka/danismanlik-gorunurluk).",
+      "tr": "Recla'nın müşteri kaçağı teşhisinde ölçülmüş bir müşteri sonucu yok. Sitede robotların yaptığı işin kayıtları (hangi robot ne zaman ne yaptı, işi kontrol eden ayrı denetçi ne dedi) herkesin okuyabileceği biçimde duruyor; bunlar müşteri sonucu değil, Recla'nın kendi işinin kaydı. Yayındaki tek ölçülmüş teşhis başka bir konuda: bir danışmanlık firmasının yapay zekâ cevaplarında anılıp anılmadığı ve sitesinin buna hazırlığı ölçüldü; firmanın adı çıkarıldı, sonrası henüz ölçülmedi. Kaydı [burada](/vaka/danismanlik-gorunurluk).",
       "en": "Recla has no measured client result from its customer-leak diagnosis. The site keeps records of the robots' work that anyone can read (which robot did what and when, and what the separate auditor checking the work said); these are not client results, they are the record of Recla's own work. The only measured diagnosis online is on another topic: whether a consultancy firm is named in AI answers, and how ready its site is for that, was measured; the firm's name is removed and the result after the change has not been measured yet. The record is [here](/vaka/danismanlik-gorunurluk).",
       "iz": [
        "XJUqWH34",
@@ -220,8 +220,8 @@
      "Müşteri kaçağı nasıl önlenir?",
      "How do you prevent customer leaks?"
     ],
-    "tr": "Önce nerede olduğu bulunur, sonra tek şey düzeltilir. Kırık yer bulunur, tek şey düzeltilir, sonra veri beklenir. İlk günlerin sayısına bakıp hemen yeni bir şey denemek yerine veri birikmesi beklenir.",
-    "en": "First find where it is, then fix one thing. Find the broken spot, fix one thing, then wait for the data. Instead of reacting to the first days' numbers with a new change, you wait for data to build up.",
+    "tr": "Önce nerede olduğu bulunur, sonra tek şey düzeltilir. İlk günlerin sayısına bakıp hemen yeni bir şey denemek yerine veri birikmesi beklenir.",
+    "en": "First find where it is, then fix one thing. Instead of reacting to the first days' numbers with a new change, you wait for data to build up.",
     "iz": [
      "y7Od6Ha0"
     ]
@@ -265,7 +265,7 @@
      "How do you fix missed appointments?"
     ],
     "tr": "Recla'nın sitesinde robotun kurabildiği işler arasında şu satır var: Meta reklamı ve bekleyen müşteriyi randevuya çeviren sayfa. Senin işinde doğru proje bu mu, teşhiste seçilir. Hangisi olduğunu şimdi seçmek zorunda değilsin. Teşhis görüşmesinde birlikte seçilir.",
-    "en": "Among the jobs the robot can build, Recla's site lists: Meta ads and a page that turns a waiting customer into a booking. Whether it's the right project for your business is decided in the diagnosis. You don't have to pick one now. We choose together in the diagnosis call.",
+    "en": "Among the jobs the robot can build, Recla's site lists: Meta ads and a page that turns a waiting customer into a booking. Whether it's the right project for your business is decided in the diagnosis. You don't have to pick one now. It is chosen together in the diagnosis call.",
     "iz": [
      "y7Od6Ha0"
     ]

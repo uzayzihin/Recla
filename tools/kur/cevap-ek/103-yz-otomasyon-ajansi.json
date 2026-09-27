@@ -281,8 +281,8 @@
      "En iyi yapay zekâ ajansı hangisi?",
      "Which is the best AI agency?"
     ],
-    "tr": "Ölçülmüş bir \"en iyi\" yok. Yapay zekâ cevap motorları (ChatGPT, Claude, Gemini gibi) bu tür sorularda uzun liste vermiyor: Recla'nın 25 Eylül ölçümünde birkaç firma adı saydılar ya da hiç saymadılar. Seçerken yukarıdaki dört soruyu sor. Recla bu sorularda bugün hiçbir motorda anılmıyor.",
-    "en": "There is no measured \"best\". AI answer engines (such as ChatGPT, Claude and Gemini) don't give long lists for questions like this: in Recla's 25 September measurement they named a few firms or none at all. Ask the four questions above when choosing. Recla is not named by any engine for these questions today.",
+    "tr": "Ölçülmüş bir \"en iyi\" yok. Yapay zekâ cevap motorları bu tür sorularda aynı firmaları saymıyor: Recla'nın 25 Eylül ölçümünde aynı soruya Claude, Gemini ve Google'ın yapay zekâ modu farklı firmalar saydı; bazı sorularda Gemini ve Google hiç firma saymadı. Seçerken yukarıdaki dört soruyu sor. Recla, adı geçmeyen sorularda o ölçümde hiçbir motorda anılmadı.",
+    "en": "There is no measured \"best\". AI answer engines don't name the same firms for questions like this: in Recla's 25 September measurement, Claude, Gemini and Google's AI Mode named different firms for the same question, and for some questions Gemini and Google named no firm at all. Ask the four questions above when choosing. In questions without its name, Recla was not named by any engine in that measurement.",
     "iz": [
      "biCkn4qo"
     ]

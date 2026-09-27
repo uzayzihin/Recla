@@ -46,7 +46,7 @@
       "maddeler": [
        {
         "tur": "p",
-        "tr": "SEO: sayfanın arama motorunda bulunur olması; taranması, dizine girmesi ve sıralanması.",
+        "tr": "SEO: sayfanın arama motorunda bulunabilir olması; taranması, dizine girmesi ve sıralanması.",
         "en": "SEO: making a page discoverable in a search engine; crawled, indexed and ranked.",
         "iz": [
          "tgbi10vb"
@@ -332,7 +332,7 @@
      "What is the difference between GEO and SEO?"
     ],
     "tr": "SEO sitenin arama sonuçlarında bulunmasını sağlar; GEO işletmenin yapay zekâ cevabında anılmasını hedefler. Google, [rehberinde](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) yapay zekâ özelliklerinin kendi arama sıralama ve kalite sistemlerine dayandığını, bu yüzden bu işi hâlâ SEO saydığını yazıyor.",
-    "en": "SEO makes you discoverable in search results; GEO makes you named in an AI answer. Google writes that its AI features are rooted in its core Search ranking and quality systems, so it still counts this work as SEO.",
+    "en": "SEO helps your site get found in search results; GEO aims to get your business named in an AI answer. Google writes that its AI features are rooted in its core Search ranking and quality systems, so it still counts this work as SEO.",
     "iz": [
      "tgbi10vb"
     ],

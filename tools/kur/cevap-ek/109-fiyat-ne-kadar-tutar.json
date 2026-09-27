@@ -73,7 +73,7 @@
      {
       "tur": "p",
       "tr": "Hangisi olduğunu şimdi seçmek zorunda değilsin. Teşhis görüşmesinde birlikte seçilir.",
-      "en": "You don't have to pick one now. We choose together in the diagnosis call.",
+      "en": "You don't have to pick one now. It is chosen together in the diagnosis call.",
       "iz": [
        "y7Od6Ha0"
       ]
@@ -115,8 +115,8 @@
        },
        {
         "tur": "p",
-        "tr": "Reklam bütçesi Recla'nın ücretine dâhil değildir; onu doğrudan sen ödersin. Hariç tutulanlar: reklam bütçesi (onu doğrudan sen ödersin), ikinci bir proje tipi, logo ve marka işi, ürün fotoğrafı, hukuk ve muhasebe.",
-        "en": "The ad budget isn't part of Recla's fee; you pay it directly. Excluded: the ad budget (you pay it directly), a second project type, logo and branding, product photography, legal and accounting.",
+        "tr": "Hariç tutulanlar: reklam bütçesi, ikinci bir proje tipi, logo ve marka işi, ürün fotoğrafı, hukuk ve muhasebe.",
+        "en": "Excluded: the ad budget, a second project type, logo and branding, product photography, legal and accounting.",
         "iz": [
          "aLuvVaV9",
          "y4NFj4Nv"
@@ -251,8 +251,8 @@
      "Chatbot kurulum fiyatı ne kadar?",
      "How much does a chatbot setup cost?"
     ],
-    "tr": "Recla sohbet robotu kurulumunu ayrı bir hizmet olarak satmıyor. Teşhis görüşmesini ayarlayan bir sesli asistanı var, ama asistanın telefonla araması ve sitedeki konuşma düğmesi henüz açık değil.",
-    "en": "Recla doesn't sell chatbot setup as a separate service. It has a voice assistant that books the diagnosis call, but phone calls and the talk button on the site are not open yet.",
+    "tr": "Recla sohbet robotu kurulumunu ayrı bir hizmet olarak satmıyor. Teşhis görüşmesini ayarlaması için bir sesli asistanın dosyası kurulu ve gerçek bir randevu yazıp iptal etme sınaması geçti; telefonla arama ve sitedeki konuşma düğmesi henüz açık değil.",
+    "en": "Recla doesn't sell chatbot setup as a separate service. The file of a voice assistant meant to book the diagnosis call is installed, and a test that wrote a real booking and cancelled it passed; phone calling and the talk button on the site are not open yet.",
     "iz": [
      "XJUqWH34"
     ]
