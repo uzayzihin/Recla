@@ -119,7 +119,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 # kur_ortak içe aktarılırken robot KÜME KAPISI koşar (KAYIT_AD · KAYIT_BASLIK · ROL ↔ diskteki KIMLIK.md); kayma varsa
 # /robots da basılmaz (öz-denetim 6. tur Y2: önce yalnız kur_log duruyordu, bu üretici rc=0 ile eksik kadro basıyordu).
 from kur_ortak import (OLCUM as O, mufredat_metni, css_kapisi, hareket_kapisi, JS_ISARET,
-                       kayit_bag, ld_kurum, kunye, kunye_kapisi, terim_kapisi)
+                       kayit_bag, ld_kurum, kunye, kunye_kapisi, terim_kapisi, k51_kapisi)
 
 KART = O["kart"]
 KART_BITEN = O["kart_biten"]
@@ -225,6 +225,20 @@ EK_CSS = """
 .sss details[open] summary::before,.itiraz details[open] summary::before{content:"–"}
 .sss .cevap,.itiraz .cevap{padding:0 0 14px 28px;font-size:16px;line-height:1.6;display:grid;gap:6px}
 @media (max-width:420px){.sistem{grid-template-columns:minmax(0,1fr)}.durum{justify-self:start;margin-top:2px}}
+.lt-kap{overflow-x:auto;max-width:100%}
+.lt{width:100%;border-collapse:collapse;font-size:13px;line-height:1.35}
+.lt th{text-align:left;font-weight:600;color:var(--soluk);border-bottom:1px solid var(--cizgi);padding:4px 6px}
+.lt td{border-bottom:1px solid var(--cizgi);padding:4px 6px;vertical-align:top;overflow-wrap:anywhere}
+.lt td+td,.lt th+th{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;overflow-wrap:normal}
+.lt small{color:var(--soluk)}
+.rk{margin:6px 0 0 18px;padding:0;font-size:14px;line-height:1.5}
+.rk li{margin:4px 0}
+.alt-bas{font-size:16px;margin:22px 0 6px}
+.ek-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.ek-kart{border:1px solid var(--cizgi);border-radius:10px;padding:10px;background:var(--kart)}
+.ek-kart b{display:block;font-size:22px}
+.ek-kart span{display:block;font-weight:600}
+.ek-kart small{display:block;color:var(--soluk);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
 """
 
 class M:
@@ -238,6 +252,7 @@ def k(*ids):
     for i in ids:
         assert i in KIM, "sözlükte yok: " + i
     return '<span class="kaynak">' + "".join('<code class="k">%s</code>' % i for i in ids) + "</span>"
+_CIP = k   # /robots/kadro basımı için: sonda "k, t = SAY[g]" döngüsü k adını eziyor
 
 SISTEMLER = []   # (grup, ad_tr, skill_yolu|None, kurulu)
 GRUP = "?"
@@ -432,17 +447,21 @@ _HERO_BAS = m.n                                   # hero anahtarları da kesme i
 # hero · kaynak alanı adları ve iz dağılımı burada basılmaz (şef 25 Eyl 23:4x: tepe dörtlüden önce robot ya da kaynak alanı adı 0);
 # dağılım kaynak alanları bölümünde (kur_kadro.kaynaklar, %%IZ_TR%%).
 P.append('<section class="hero">'
-  '<h1 class="giris">' + m.s("Recla’yı Recla’nın robotları kuruyor.", "Recla is being built by Recla’s own robots.") + "</h1>" + k("a0GjG6td", "XJUqWH34") +
+  # K51 (ders kararı 27 Eyl): "kurdu/kuruyor" (nesne Recla) yalnız PCS Yazılım; robotlar Recla'yı "inşa ediyor". EN kalıp birebir.
+  '<h1 class="giris">' + m.s("Recla’yı Recla’nın robotları inşa ediyor.", "Recla’s robots are building Recla.") + "</h1>" + k("a0GjG6td", "XJUqWH34") +
   '<p class="alt giris">' + m.s(
-     "%d robot, %d rolde %d asistan robot koşusu ve %d sistem: hepsi %s kadro envanterinde diskten ve kayıttan sayıldı; dökümleri aşağıda. Hizmet bölümlerindeki @@TOPLAM@@ satırın her birinin yanında ya “kurulu” ya “inşa ediliyor” yazar; ikisi arasında bir şey yok. Her hizmet satırının kaynak izi de yanında."
-     % (ENS["robot"], ENS["asistan_rol"], ENS["asistan_kosu"], ENS["sistem"], ENV_TR),
-     "%d robots, %d assistant robot runs in %d roles and %d systems: all counted from disk and records in the crew inventory of %s; the breakdowns are below. Each of the @@TOPLAM@@ rows in the service sections says either “installed” or “being built”; there is nothing in between. Each service row carries its Source Trail too."
-     % (ENS["robot"], ENS["asistan_kosu"], ENS["asistan_rol"], ENS["sistem"], ENV_EN)) + "</p>" + k("UlyZHxIs", "XJUqWH34") +
+     "%d robot (görev adıyla robotların %d koşusu yanında), %d rolde %d asistan robot koşusu, %d sistem ve %d araç: hepsi %s kadro envanterinde diskten ve kayıttan sayıldı; aynı işin tekrarları tek robot sayıldı, kuralı robot listesinin başında. Dökümleri aşağıda, robotların ve araçların ad ad listesi ayrı sayfada. Hizmet bölümlerindeki @@TOPLAM@@ satırın her birinin yanında ya “kurulu” ya “inşa ediliyor” yazar; ikisi arasında bir şey yok. Her hizmet satırının kaynak izi de yanında."
+     % (ENS["robot"], ENS["gorev_kosu"], ENS["asistan_rol"], ENS["asistan_kosu"], ENS["sistem"], ENS["arac_tam"], ENV_TR),
+     "%d robots (with the %d runs of the task-named robots beside them), %d assistant robot runs in %d roles, %d systems and %d tools: all counted from disk and records in the crew inventory of %s; repeats of the same job were counted as one robot, the rule is at the top of the robot list. The breakdowns are below, and every robot and tool by name is on a separate page. Each of the @@TOPLAM@@ rows in the service sections says either “installed” or “being built”; there is nothing in between. Each service row carries its Source Trail too."
+     % (ENS["robot"], ENS["gorev_kosu"], ENS["asistan_kosu"], ENS["asistan_rol"], ENS["sistem"], ENS["arac_tam"], ENV_EN)) + "</p>" + k("UlyZHxIs", "XJUqWH34") +
   '<div class="sifir giris">'
     '<div><b data-sayac>' + str(ENS["robot"]) + '</b><span>' + m.s("robot", "robots") + "</span></div>"
+    # K50: tekil robot sayısının yanında görev/koşu sayısı (aynı işin tekrarları tek robot; koşular burada)
+    '<div><b data-sayac>' + str(ENS["gorev_kosu"]) + '</b><span>' + m.s("görev koşusu", "task runs") + "</span></div>"
     '<div><b data-sayac>' + str(ENS["asistan_rol"]) + '</b><span>' + m.s("asistan robot rolü", "assistant robot roles") + "</span></div>"
     '<div><b data-sayac>' + str(ENS["asistan_kosu"]) + '</b><span>' + m.s("asistan robot koşusu", "assistant robot runs") + "</span></div>"
     '<div><b data-sayac>' + str(ENS["sistem"]) + '</b><span>' + m.s("sistem · @@KURULU@@’%s kurulu hizmet" % __import__("kur_ortak").sayi_iyelik(len(O["skiller"])), "systems · @@KURULU@@ installed services") + "</span></div>"
+    '<div><b data-sayac>' + str(ENS["arac_tam"]) + '</b><span>' + m.s("araç", "tools") + "</span></div>"
     '<div><b data-sayac>' + str(KART) + '</b><span>' + m.s("kaynak kaydı · iki alanın müfredatı", "source records · two fields' curriculum") + "</span></div>"
     '<div><b>0</b><span>' + m.s("müşteri sonucu", "client results") + "</span></div>"
     '<div><b data-sayac>' + str(sum(KART_SUREN.values())) + '</b><span>' + m.s("kart, okuma sürüyor", "cards, still being read") + "</span></div>"
@@ -471,7 +490,8 @@ for _kk in ("k%d" % i for i in range(_HERO_BAS + 1, m.n + 1)):
     _iz_en = __import__("kur_ortak").IZ_NASIL_EN
     _on, _ip, _son = m.en[_kk].partition(_iz_en)
     m.tr[_kk], m.en[_kk] = _KD.kesme(m.tr[_kk]), _KD.kesme(_on) + _ip + _KD.kesme(_son)
-_KADRO_HTML = (_kd(_KD.kadro, ENV, k, set(KIM)) + _kd(_KD.robotlar, ENV, k, set(KIM)) + _kd(_KD.isci_asistan, ENV, k, set(KIM)) +
+_KADRO_HTML = (_kd(_KD.kadro, ENV, k, set(KIM)) + _kd(_KD.robotlar, ENV, k, set(KIM)) + _kd(_KD.robot_listesi, ENV, k, set(KIM), _KD.KADRO_YOL) +
+               _kd(_KD.isci_asistan, ENV, k, set(KIM)) +
                _kd(_KD.kayitlar, kayit_bag, ("organizasyon", "site", "satis", "kurulum", "musteri-bulma"), SAYIM_TR, SAYIM_EN, SAAT))
 P.append(_KADRO_HTML)
 
@@ -667,8 +687,8 @@ P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Rafın geri kalan�
 
 # Araçlar ve sahipleri · numaralı robotlar (6. Robot; "1–5. Robot · zamanla açıklanacak") · kaynak alanları. Kullanıcı (25 Eyl):
 # "tool sahipleri" · 6. Robot ve 1-5 araçlardan sonra, kaynak alanlarından önce (23:0x).
-_ARAC_HTML = (_kd(_KD.araclar, ENV, k, set(KIM)) + _kd(_KD.numarali, ENV, k, set(KIM)) +
-              _kd(_KD.kaynaklar, ENV, k, set(KIM), set(KART_BITEN), ("%%IZ_TR%%", "%%IZ_EN%%")))   # "@" kadro_kapisi'nde @kullanıcı adı sayılır
+_ARAC_HTML = (_kd(_KD.araclar, ENV, k, set(KIM), _KD.KADRO_YOL) + _kd(_KD.numarali, ENV, k, set(KIM)) +
+              _kd(_KD.kaynaklar, ENV, k, set(KIM), set(KART_BITEN), ("%%IZ_TR%%", "%%IZ_EN%%")) + _kd(_KD.ek_kategoriler, ENV, k, set(KIM)))   # "@" kadro_kapisi'nde @kullanıcı adı sayılır
 _KADRO_HTML += _ARAC_HTML
 P.append(_ARAC_HTML)
 # KAPI: yeni bölümlerin görünür metni ve TR/EN sözlük değerleri ("ders", "kampüs", para sözcükleri, e-posta, yol, adres 0).
@@ -759,7 +779,8 @@ BASLIK = "Recla’nın kadrosu: robotlar, sistemler ve kayıtları"
 # 25 Eyl: eski açıklama "Recla’yı kuran üç robot" diyordu (grup sayısı). Sayı yazılmaz: arama sonucunda bayatlamasın.
 # 26 Eyl (#73 magician 13): açıklama <160 karakter (12-MAGICIAN §3 M13); 174'ten kısaltıldı, kapı aşağıda.
 # 27 Eyl (#74 birleşmesi): 151 karakter, D4 aralığı 150-160 da tutuyor; iki kapı birlikte.
-DESC = ("Recla’yı kuran robotlar, asistan robotları ve sistemleri diskten ve kayıttan sayıldı. "
+# 27 Eyl (K51): "kuran robotlar" → "inşa eden robotlar" (kurdu yalnız PCS Yazılım); 151 → 155 karakter.
+DESC = ("Recla’yı inşa eden robotlar, asistan robotları ve sistemleri diskten ve kayıttan sayıldı. "
         "Her hizmet satırı kaynak izini taşıyor. Müşteri sonucu henüz yok.")
 if not len(DESC) < 160 or not len(BASLIK + " · Recla") < 60:
     raise SystemExit("kur_r: başlık %d / açıklama %d karakter; magician 13: başlık <60, açıklama <160. BASILMADI"
@@ -870,12 +891,106 @@ css_kapisi(doc, "robots.html")
 hareket_kapisi(doc, "robots.html")
 kunye_kapisi(doc, "robots.html")
 terim_kapisi(doc, "robots.html")
+k51_kapisi(doc, "robots.html")          # K51 (27 Eyl, #87): "Recla'yı kurdu/kuruyor" yalnız PCS Yazılım; robotlar "inşa ediyor"
 # KAPI 5 (D4, 25 Eyl): başlık 50-60 · açıklama 150-160 (TBhS34km); aralık dışıysa BASILMAZ.
 from kur_ortak import uzunluk_kapisi
 uzunluk_kapisi(BASLIK + " · Recla", DESC, "robots.html")
 # SAYFA SIRA KAPISI (şef 25 Eyl 23:4x): hero'dan tepe 4'e kadar robot ya da kaynak alanı adı 0; ilk anılan tepe adı The Reader.
 _KD.sayfa_sira_kapisi(doc)
+
+# ——— /robots/kadro: robotlar ve araçlar AD AD (27 Eyl, #78 hız) ———————————————————————————————————————————————————————
+# /robots 589.117 bayt, Lighthouse mobil perf 80-82, LCP 3,6-3,9 sn; ağırlığın yarısı iki ad listesiydi (kur_kadro.KADRO_YOL notu).
+# Liste silinmez, bu sayfaya taşınır: AYNI üretici, AYNI envanter (ENV), AYNI koşu; /robots'taki özet ve bağlantı yukarıda. Kabuk
+# günlük sayfalarının kabuğu (kur_log.sayfa deseni: meta · kafa · ld · dil_ui · ust · yol izi · kuyruk), i18n sözlüğü bu sayfanın
+# kendisi. Kapılar /robots'unkilerin hepsi: kadro · rozet · sayfa sırası (tepe kartı yok: aralık hero → ilk ad listesi) · css ·
+# hareket · çip · künye · terim · uzunluk · h1 1. İKİ sayfa da geçerse ikisi birlikte yazılır (yarım basım yok).
+import html as _html
+from kur_ortak import Metin as _Metin, meta as _meta, kafa as _kafa, ld as _ld, dil_ui as _dil_ui, ust as _ust, kuyruk as _kuyruk, cip_kapisi
+KADRO_REL = "robots/kadro/index.html"
+KADRO_URL = "https://recla.app" + _KD.KADRO_YOL
+KADRO_CIKTI = CIKTI.parent / KADRO_REL
+km = _Metin()
+def _kkd(f, *a):
+    """_kd'nin alt sayfa eşi: kesme işareti tek biçim (’) görünür metinde ve bu sayfanın TR/EN sözlüğünde."""
+    bas = km.n
+    h = f(km, *a)
+    for kk in ("k%d" % i for i in range(bas + 1, km.n + 1)):
+        km.tr[kk], km.en[kk] = _KD.kesme(km.tr[kk]), _KD.kesme(km.en[kk])
+    return _KD.kesme(h)
+# Başlık 50-60 · açıklama 150-160 (uzunluk_kapisi, TBhS34km). Sayı yazılmaz: arama sonucunda bayatlamasın (/robots DESC ile aynı kural).
+KADRO_BASLIK = "Recla’nın kadrosu ad ad: görev robotları ve araçlar · Recla"
+# C5 (öz-denetim 1): söz sayfada olana göre: robot satırında koşu ve tarih, araç satırında çağrı (önce "koşu, çağrı ve tarih her satırın yanında").
+# 27 Eyl (K51): "kuran" → "inşa eden" (+4); ", ad ad" düştü (başlıkta var), 159 → 156 karakter.
+KADRO_DESC = ("Recla’yı inşa eden robotların ve kullandıkları araçların tam listesi, kadro envanterinden. "
+              "Robot satırında koşu ve tarih, araç satırında çağrı sayısı yazar.")
+_kiz = ('<nav class="iz" aria-label="Konum"><a href="/">recla.app</a><span aria-hidden="true">›</span>'
+        '<a href="/robots">' + km.s("robotlar", "robots") + '</a><span aria-hidden="true">›</span>'
+        '<span aria-current="page">' + km.s("kadro, ad ad", "crew, by name") + "</span></nav>")
+_khero = _kkd(lambda mm: '<section class="hero"><h1>' + mm.s("Robotlar ve araçlar ad ad", "Every robot and tool by name") + "</h1>"
+    '<p class="duz">' + mm.s(
+        "Kadronun tepesi The Reader; tepe kartları, adlı robotlar, sistemler ve bütün sayılar robotlar sayfasında. Bu sayfa aynı kadro "
+        "envanterinin (%s) iki ad listesini taşır: görev adıyla her robot ile GEO ordusu ve adı yayında olan her araç. İki liste robotlar sayfasındaki özetle aynı sayımdan "
+        "aynı anda basılır." % ENV_TR,
+        "The top of the crew is The Reader; the top cards, the named robots, the systems and every number are on the robots page. This "
+        "page carries the two name lists of the same crew inventory (%s): every robot by its task name with the GEO army, and every tool whose name is published. Both lists are "
+        "printed at the same moment, from the same count as the summary on the robots page." % ENV_EN) + " " + _CIP("a0GjG6td", "XJUqWH34") + "</p>"
+    '<p class="kayit-bag"><a href="/robots">' + mm.s("Robotlar sayfasına dön: kadro, sistemler ve sayılar", "Back to the robots page: crew, systems and numbers") +
+    "</a></p></section>")
+_KLISTE = _kkd(_KD.robot_listesi, ENV, _CIP, set(KIM)) + _kkd(_KD.arac_listesi_bolumu, ENV, _CIP, set(KIM))
+_KD.kadro_kapisi(_khero + _KLISTE, list(km.tr.values()), list(km.en.values()))
+_KD.rozet_kapisi(_KLISTE, km.en)
+_kimza = ('<p class="imza">' + km.s(
+    "Listeler " + ENV_TR + " kadro envanterinden basıldı. Robotlar iş ekledikçe bu sayfa ve robotlar sayfası aynı sayımla birlikte yeniden basılır.",
+    "The lists were printed from the crew inventory of " + ENV_EN + ". As the robots add work, this page and the robots page are reprinted together from the same count.")
+    + "<br>" + kunye() + "</p>")
+# Çip lejantı + ipucu cümlesi (ipucu kapısı: çipli sayfada ikisi birebir; kesme işaretine dokunulmaz, günlüklerle aynı cümle).
+_klejant = '<section class="bolum">' + __import__("kur_ortak").legend(km) + "</section>"
+_kiz_css = (".iz{display:flex;flex-wrap:wrap;gap:2px 6px;font-size:13px;color:var(--soluk);margin:-14px 0 22px}"   # kur_log.LOG_CSS ile aynı
+            ".iz a{color:var(--soluk);text-underline-offset:2px}.iz [aria-current]{color:var(--murekkep);font-weight:600}\n")
+_kdugum = {"@type": "WebPage", "@id": KADRO_URL + "#sayfa", "url": KADRO_URL, "name": KADRO_BASLIK, "description": KADRO_DESC,
+           "inLanguage": ["tr", "en"], "isPartOf": {"@id": "https://recla.app/#site"}, "about": {"@id": "https://recla.app/#kurum"},
+           "breadcrumb": {"@id": KADRO_URL + "#iz"},
+           # Geçici gün: gövde tamamlanınca sayfa_tarihi() üzerine yazar (robots.html ile aynı yol; sitemap lastmod kur_cerceve'den).
+           "dateModified": "%04d-%02d-%02d" % (_dt.date.today().timetuple()[:3])}
+_kiz_ld = {"@type": "BreadcrumbList", "@id": KADRO_URL + "#iz", "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Recla", "item": "https://recla.app/"},
+    {"@type": "ListItem", "position": 2, "name": "Robotlar", "item": "https://recla.app/robots"},
+    {"@type": "ListItem", "position": 3, "name": "Kadro, ad ad", "item": KADRO_URL}]}
+_kesc = lambda x: _html.escape(x, quote=True)
+kdoc = (_meta(KADRO_URL, "index,follow", _kesc(KADRO_BASLIK), _kesc(KADRO_DESC), _kesc(KADRO_BASLIK))
+        + _kafa(_kesc(KADRO_BASLIK), _kesc(KADRO_DESC), EK_CSS + _kiz_css)
+        + _ld(sayfa=_kdugum, ekstra=[_kiz_ld]) + "</head><body>" + JS_ISARET + _dil_ui()
+        + '<main class="sayfa">' + _ust(km) + _kiz + _khero + _KLISTE + _klejant + _kimza + "</main>"
+        + _kuyruk(km, "", canli=False, kutu=False) + "</body></html>\n")
+kdoc, _kolu = sayfa_ayikla(kdoc, KADRO_REL)
+kdoc, _n = tarih_yaz(kdoc, sayfa_tarihi(KADRO_REL, kdoc))
+assert _n == 1, "%s: dateModified %d kez yazıldı (1 olmalı)" % (KADRO_REL, _n)
+css_kapisi(kdoc, KADRO_REL)
+hareket_kapisi(kdoc, KADRO_REL)
+cip_kapisi(kdoc, KADRO_REL)
+kunye_kapisi(kdoc, KADRO_REL)
+terim_kapisi(kdoc, KADRO_REL)
+k51_kapisi(kdoc, KADRO_REL)
+uzunluk_kapisi(KADRO_BASLIK, KADRO_DESC, KADRO_REL)
+_KD.sayfa_sira_kapisi(kdoc, 'id="robot-listesi"')
+if kdoc.count("<h1") != 1:
+    raise SystemExit("%s: h1 sayısı %d (1 olmalı). BASILMADI" % (KADRO_REL, kdoc.count("<h1")))
+# BAĞLANTI KAPISI: /robots'tan alt sayfaya düz bağlantı (JS kapalıyken de) ve /robots'ta ad ad satır 0; alt sayfada satır = envanter.
+_bag_n = doc.count('href="%s"' % _KD.KADRO_YOL) + doc.count('href="%s#' % _KD.KADRO_YOL)
+_satir = lambda d, r: len(re.findall(r, d))
+if _bag_n < 2 or _satir(doc, r'<tr data-r=') or _satir(doc, r'<tr data-a>') \
+   or _satir(kdoc, r'<tr data-r="gorev">') != len(ENV["gorev_robotlari"]) or _satir(kdoc, r'<tr data-r="ordu">') != len(ENV["ordu"]) \
+   or _satir(kdoc, r'<tr data-a>') != len(ENV["arac_tam"]):
+    raise SystemExit("kur_r: ad ad listelerin yeri tutmuyor (bağlantı %d · /robots satır %d+%d · alt sayfa görev %d/%d · ordu %d/%d · araç %d/%d). BASILMADI"
+                     % (_bag_n, _satir(doc, r'<tr data-r='), _satir(doc, r'<tr data-a>'), _satir(kdoc, r'<tr data-r="gorev">'), len(ENV["gorev_robotlari"]),
+                        _satir(kdoc, r'<tr data-r="ordu">'), len(ENV["ordu"]), _satir(kdoc, r'<tr data-a>'), len(ENV["arac_tam"])))
 CIKTI.write_text(doc, encoding="utf-8")
+KADRO_CIKTI.parent.mkdir(parents=True, exist_ok=True)
+KADRO_CIKTI.write_text(kdoc, encoding="utf-8")
+_ksiz = re.findall(r"TRW|The Real World|Real World|kamp[üu]s|Dojo|puzzle|cheatsheet", kdoc, re.I)
+print("%s: %d karakter · %d bayt · ders kimliği %d · i18n %d · sızıntı %d · em dash %d · ölü CSS sınıfı %d → 0" %
+      (KADRO_REL, len(kdoc), len(kdoc.encode("utf-8")), len(re.findall(r'<code class="k">', kdoc)), len(re.findall(r'data-i18n=', kdoc)),
+       len(_ksiz), kdoc.count("—"), _kolu))
 
 sizinti = re.findall(r"TRW|The Real World|Real World|kamp[üu]s|Dojo|puzzle|cheatsheet", doc, re.I)
 print("robots.html: %d karakter · ders kimliği %d · i18n %d · sızıntı %d · em dash %d" %

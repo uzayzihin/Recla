@@ -83,6 +83,7 @@ RECLA_HEDEF=/bir/yol python3 tools/kur/bas.py
 | Kaynak izsiz satır | `kur_r.sistem()` | /robots "her satırın kaynak izi yanında" der; kimliksiz sistem satırı basılmaz |
 | İz sayısı | `kur_ortak.iz_cumlesi()` | /robots'un sayı cümlesi sayfanın kendi çiplerinden, kart klasörüne göre (müfredat · Business Mastery · Profit Systems · kartsız); adı bilinmeyen alan klasörü = `IzDurdu` |
 | Örnek kart tablosu | `kur_ortak._tablo_tazele()` | kutunun örnek kartlarındaki sunucu tablosu metni `dogrula.js` ile aynı olmalı; eşleme tablodan sapmışsa kutu basılmaz |
+| K51 tek anlam | `tools/kur/k51.py` (TEK kapı, yan etkisiz) → `kur_ortak.k51_kapisi()`: `bas.py` (index · yatırımcı) + `kur_cerceve.py` (/hakkimizda) + `kur_r.py` (/robots · /robots/kadro) · `test/k51-tek-anlam.test.mjs` (+ llms.txt ve `cevap/*.html`) | ders kararı K51 (27 Eyl): müşteri sayfasında robot sayısı ve araç adı basılmaz, akış "üç adım". Yasak: niteleyicisiz "üç robot" / "3 robot" / "three robots" · "Recla'nın üç robotu" · "üç robotluk kadro" · "hizmet hattı" (EN "service line") · "Recla'yı kuran robot" · "robotları kuruyor" · "Robotlar sırayla çalışır" · "Recla'yı … kurdu" öznesi PCS Yazılım değilse; ana sayfa ve `cevap/*` ayrıca rakamlı robot sayısı ve "ajan" ("ajans", "ajanda" değil); /yatirimci'de rakamlı robot sayısı yalnız kanıt bölümünde (`<section id="kanit">`), paragrafında kadro + sayım kuralı + koşuyla, üst bölümde (başlık + hero) "ajan" 0. /robots ve /robots/kadro'da (`kur_r.py`) kapı yalnız "kurdu" ailesini tarar (27 Eyl, #87: "Recla'yı kuran robot" · "robotları kuruyor" · "Recla'yı … kurdu/kuruyor" öznesi PCS Yazılım değilse); "N robot" orada K51'e uygun. Günlüklerde ve /robots/hareket'te kapı koşmaz. Türkçe: `ipucu.katla` (rcTrKatla karşılığı), `\b` yok. Geçmezse `K51Durdu`, yazılan dosya 0. Sınama: `python3 tools/kur/k51.py --sina` (kırmızı 32 · yeşil 21) · `python3 tools/kur/k51.py` (müşteri sayfaları + llms.txt) |
 
 ## Sayılar nereden gelir
 
@@ -94,7 +95,8 @@ Sayfadaki **hiçbir sayı elle yazılmaz**. Hepsi `kur_ortak.olcum()`'dan:
 | içerikli (508) | `kart − kaldirilmis` (türetilir) |
 | kaldırılmış (3) | **sabit** `KAYITLI_KALDIRILMIS`; diskten türetilemiyor, kaynağı `01-DURUM` |
 | kurulu sistem (16) | `Robotlar/*/skills/*/SKILL.md` sayımı, `BEKLEYEN_SKILL` hariç |
-| robot (3) · yalnız `/` ve `/yatirimci` | `KADRO` dizinlerinde `KIMLIK.md` sayımı (`organizasyon` ve `site` üst rol, sayılmaz). **`/robots` bu sayıyı artık basmaz** (aşağıda: kadro envanteri); `/` ve `/yatirimci` yeniden basılana dek "3 robot" der |
+| robot · `/yatirimci` kanıt bölümü · `/robots` | **`olcum()`'dan değil**: kadro envanteri `envanter-son.json` → `sayilar.robot`, `kur_ortak.kadro_sayimi()` (`kur_kadro.oku()`, envanter kapısı; geçmezse sayfa BASILMAZ). Sayfa sayıyı envanterin günüyle basar ("robot (26 Eyl)", "26 Eyl envanteri"): kesitin anından ayrı ölçüm. 26 Eyl'e dek / ve /yatirimci `KADRO`'daki `KIMLIK.md` sayımından "3 robot" diyordu; `olcum()["robot"]` ve `["ust_rol"]` kalktı. Kapı: `test/sayi-esligi.test.mjs` 7 (rakamla her robot sayısı = envanter; yazıyla "üç robot" DUR) · K51 (27 Eyl): / robot sayısı basmaz (sayaç "3 adım"), /yatirimci yalnız kanıt bölümünde (kadro + sayım kuralı + koşu), başlığı "üç adım" |
+| adım (3) | `len(ROL)` yazıyla (`kur_ortak.adim_sayisi()`): şemanın düğümleri organized · optimized · systemized adımdır, robot değil ("Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra …", `adim_cumlesi()`; K51 kalıbı birebir). 26 Eyl'e dek "üç robot", #78'de "üç hizmet hattı" idi |
 | kayıtlı koşu | `Robotlar/*/kayit/<zaman damgası>` benzersiz sayımı (denetçide yalnız `hukum.json` yazmış dizin) |
 | ölçüm tarihi | kaynak dosyaların en yeni `mtime`'ı |
 
@@ -201,3 +203,62 @@ bekçisi kaydı alınmaz. Supabase `events` satırları ████: kasada ser
    sonra `sed -e "s#__DEPO__#$HOME/Documents/Recla/hareket-toplayici#g" -e "s#__HOME__#$HOME#g" tools/launchd/app.recla.hareket.plist > ~/Library/LaunchAgents/app.recla.hareket.plist`
    → `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/app.recla.hareket.plist` → `tail ~/Library/Logs/recla-hareket.log`.
    ████ ölçülmedi: arka plandaki bash'in `~/Documents` erişimi (macOS izin penceresi) ilk koşuda istenebilir; günlükte "Operation not permitted" görülürse izin verilir.
+
+## H1 konuşma kaynağı + H2 working-robots canlı (25 Eyl)
+
+Fiş `$/Bilinc/recla/kararlar-25eyl/HAREKET-KAYNAKLARI.md:137-138`. Kullanıcı (25 Eyl, birebir): *"tum bu sureci logluyorsun di mi
+calisan robotlar ve sistemlerde gozukecek"* · *"buradaki suruyor 0 yazisi beni tilt ediyor"*.
+
+| Parça | Dosya | İş |
+|---|---|---|
+| Kaynak | `hareket.py` `oku_konusma` · `konusma_satirlari` | `$/Bilinc/orkestra/konusma/hareket-konusma.jsonl` (ya da `RECLA_KONUSMA`); satır yalnız kanıt eşi (`…-kanit.jsonl`, aynı sıra ve zaman) varsa; aynı (zaman, özet) bir kez; dosya yoksa `kurulmadi` (0 değil) |
+| Gizlilik süzgeci | `hareket.py` `ozet_suz` | kişi adı · e-posta · adres · telefon · fiyat · araç adı + yayın kuralları (müşteri adı · kaynak adı · eski tabir · sır izi · iç iz · biçim); satır bütün olarak kalır, sebebiyle sayılır; YASAK'ın ve terim kapısının üst kümesi |
+| Sahip | `hareket.py` `sahip_bul` | adında (dizin · dal · akış) müşteri kısa adı geçen satır o müşterinin, öteki her satır ve bütün konuşma satırları Recla'nın |
+| Yazma | `robot_hareket_yaz()` sürüm 2 (0082) | + `sahip` · `ozet` · kaynak durumu; sürüm 1 (bugünkü toplayıcı) değişmeden çalışır; toplayıcı sürümü okuyucudan yoklar (`yazici_surumu`) |
+| Okuma | `vercel.json` · 0082 | `/robots/hareket.json` → `robot_hareket_oku` (konuşmasız, /robots değişmez) · `/robots/hareket-tam.json` → `robot_hareket_konusmali_oku` · `/recla/hareket.json` ve `/supervise/hareket.json` → `robot_hareket_sahip_oku` |
+| Sayfa | `kur_hareket.py` · `kur_musteri.py` | /robots/hareket konuşma satırını `lang="tr"` özetle basar, ayrı sayar · working-robots: "0 sürüyor" yok; son hareket kutusu + "Canlı hareket" bölümü tarayıcıda dolar; basılı hâl "canlı akış bağlanmadı" |
+
+```bash
+python3 tools/kur/hareket.py --kuru                              # konuşma: okunan · alınan · süzgeçte kalan (sebep sebep)
+python3 tools/kur/hareket.py --sahip-anlik recla /tmp/r.json     # /recla/hareket.json'un cevabıyla aynı biçim (önizleme)
+PGHOST_ARG="-h 127.0.0.1 -p <port> -U postgres" python3 supabase/tests/robot_hareket_sahip_sinama.py <db>
+python3 tools/kur/kur_musteri.py recla && python3 tools/kur/kur_musteri.py supervise   # portallar (kapılar + iki kilit)
+```
+
+**Sıra (şef):** (1) `0082` canlıya, BİRLEŞMEDEN ÖNCE (geri uyumlu; yeni okuma yolları birleşince ilk istekte bu fonksiyonları
+arar) · (2) birleştir · (3) toplayıcı döngüsü bu kodun olduğu çalışma kopyasına geçer (bugün `~/Documents/Recla/robots-canli`,
+`Robotlar/motor/hareket-dongu.sh`); okuyucu `"yazici": 2` dediğinde toplayıcı sürüm 2 gönderir, satırlar sahibiyle portala düşer.
+Basılı son durum (`hareket-son.json`) bu değişiklikte tazelenmedi: tazelemek `robots.html`'in kesitle yeniden basımını ister
+(test `4`, sayı eşliği).
+
+## Ajan koşuları + görünürlük kuralı (25 Eyl, 0083)
+
+Kullanıcı (25 Eyl, birebir): *"sen neden robotlari sistemleri yok sayiyior log vermiyorsun robots/hareket sayfasinda da eksik her
+sey"* · *"recla app tum musterilerde olur, tum musteriler de /recla da olur, ama bir baska musteri bir baska musteride olmaz"* ·
+*"hangi robotun ajanlariysa onlara o robotun asistan robotu de ve robotlarin gercek logunu paylsalim"*. Ders a0GjG6td
+`kareler-ocr.jsonl:7568` "Log everything - every action auditable".
+
+| Parça | Dosya | İş |
+|---|---|---|
+| Kaynak | `hareket.py` `oku_ajan` · `_kosu_oku` · `_journal` | `~/.claude/projects/*/<oturum>/subagents/agent-*.meta.json` (+ `workflows/wf_*/journal.jsonl`) ve eşi `agent-*.jsonl`, satır satır (belleğe alınmaz). Her koşu bir satır; bitmemiş koşu satır olmaz, sayılır ("şu an koşan" = son yazımı `KOSAN_DK` dk'dan yeni); dökümü diske yazılmamış koşu "dökümsüz" sayılır |
+| Rol | `hareket.py` `ROL_AD` · `ROL_FIIL` · `ROL_KALIP` · `rol_bul` | robot = rol (18 rol, tablo betikte açık); "ders okuyucu" yayında "kaynak okuyucu" |
+| Asistan robotu | `oku_ajan` (üst zinciri) | `spawnDepth` 1 → "Reader'ın asistan robotu"; 2 → `toolUseId`'si hangi koşunun Agent çağrısıysa onun rolünün asistanı (`parentAgentId` yalnız teyit); bulunamazsa "üstü belirsiz" |
+| Alanlar | `satir` | tuş (şef fişi · iş akışı) · süre · araç sayısı = adım sayısı · jeton (son model çağrısının dört kullanım alanının toplamı; yoksa null = "ölçülemedi") · durum (bitti · durduruldu · hata · yarım) · şablon özet (ad yok) |
+| Adım süzgeci | `adim_suz` | `ozet_suz`'un bütün sınıfları + 2-160 biçim + iki tireli tanımlayıcı + müşteri sözlüğü (`musteri_sozlugu`: `Bilinc/recla/musteriler/*.md`; yalnız bellekte) + tanımlayıcı iğneler. Geçmeyen adım silinmez: "adım · ayrıntı gizli (gizlilik)" |
+| Sahip | `ajan_sahibi` | açıklama · iş akışı etiketi ve evresi · dal · proje adında tek müşteri → o müşteri (portalı yoksa `musteri`); iki müşteri → `musteri`; yoksa Recla. İç içe koşu üstünün müşterisini taşır (üst sürerken de) |
+| İç kanıt + tekrar | `defter_*` · `gonderilecek` | defter (`~/.recla/hareket-ajan-defter.json`, `RECLA_AJAN_DEFTER`): kimlik → oturum · ajan · üst ajan + iz. Yalnız yeni ya da değişen koşu gider; defteri yalnız `--gonder` yazar, yazıcı 2xx döndükten sonra |
+| Yazma | `robot_hareket_yaz()` sürüm 3 (0083) | ana paket + ajan paketleri (≤400 satır, ≤1,5 MB); adımlar `robot_hareket_adim`'e; sürüm 1 ve 2 değişmez |
+| Görünürlük | 0083 okuyucuları · `gorunur_mu` · `sahip_goster` | müşteri portalı: Recla + o müşteri · /recla: hepsi, ad izni kayıtlı değilse "müşteri" (`robot_hareket_musteri.ad_izni`; Supervise ASKIDA) · başka müşteri ASLA · /robots değişmez |
+| Okuma | `vercel.json` · 0083 | `/robots/hareket-ajan/<sayfa>` → `robot_hareket_ajan_oku` · `/robots/hareket-log/<koşu>/<sayfa>` → `robot_hareket_log_oku` (koşu = kimliğin ilk 12 hanesi) |
+| Sayfa | `kur_hareket.py` (`ajan_bolumu` · `JS_AJAN`) · `kur_musteri.py` (`JS_CANLI` · `canli_hareket_bolumu`) | /robots/hareket: üstte "şu an koşan ajan", "N rol, M koşu", rol başına toplam, sayfalı liste, her koşunun logu · working-robots: sahip etiketi + son 10 ajan koşusu |
+
+```bash
+python3 tools/kur/hareket.py --kuru                                   # ajan: meta · satır · sürüyor · adım · gizli adım (sebep sebep) · rol
+python3 tools/kur/hareket.py --kuru --json --surum 3                  # --gonder'in boş defterle göndereceği paketler
+python3 tools/kur/hareket.py --ajan-yayin /tmp/ajan-yayin.json.gz     # yayının tamamı (kapılardan sonra yazılır; ölçü)
+PGHOST_ARG="-h 127.0.0.1 -p <port> -U postgres" python3 supabase/tests/robot_hareket_ajan_sinama.py <db>
+```
+
+**Sıra (şef):** (1) `0082` ve `0083` canlıya, BİRLEŞMEDEN ÖNCE (geri uyumlu) · (2) birleştir · (3) toplayıcı döngüsü bu kodun olduğu
+çalışma kopyasına geçer; okuyucu `"yazici": 3` dediğinde toplayıcı ajan paketlerini gönderir (ilk turda bütün koşular, sonra yalnız
+yeni ya da değişen). Basılı son durum (`hareket-son.json`) tazelenmedi (robots.html'e dokunulmadı): ajan bölümü basılı hâlde dürüst boş.

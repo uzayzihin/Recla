@@ -110,6 +110,12 @@ echo
 echo "▸ robot hareketi sınaması (0078 + robot-hareket.json'un SQL'i; Supabase varsayılan yetkileriyle yalıtılmış DB + yığın ROLLBACK)"
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_hareket_sinama.py" "$DB" | tail -80
 rh_kod=${PIPESTATUS[0]}
+echo "▸ robot hareketi sahip + konuşma sınaması (0078 + 0082: sürüm 1/2 yazıcı, sahip okuyucusu, özet kısıtı; yalıtılmış DB + yığın ROLLBACK)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_hareket_sahip_sinama.py" "$DB" | tail -80
+[ "${PIPESTATUS[0]}" -eq 0 ] || rh_kod=1
+echo "▸ robot hareketi ajan + görünürlük sınaması (0078 + 0082 + 0083: sürüm 3 yazıcı, adımlar, sahte ikinci müşteriyle sızıntı, sayfalı okuyucu; yalıtılmış DB + yığın ROLLBACK)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_hareket_ajan_sinama.py" "$DB" | tail -90
+[ "${PIPESTATUS[0]}" -eq 0 ] || rh_kod=1
 
 echo
 echo "▸ uyum ve motor davranış testleri"

@@ -108,8 +108,9 @@ BEKLEYEN_SKILL = {
 # Bu yüzden SABİT. Kaynak: 01-DURUM "Son kararlar" · 22 Eyl. "İçerikli kart" bundan TÜRETİLİR,
 # böylece toplam değişirse kırılım sessizce bozulmaz (01-DURUM:857 uyarısı).
 KAYITLI_KALDIRILMIS = 3
-# Müşteriye görünen robot kadrosu: satış · kurulum · müşteri bulma.
-# organizasyon ve site ÜST ROL (plan v9.1 §5), kadro sayısına girmez. Diskten sayılır.
+# Hizmet şemasının üç hattının (ROL) kadro robotları: satış · kurulum · müşteri bulma. organizasyon ve site ÜST ROL (plan v9.1 §5).
+# Bu küme ROBOT SAYISI DEĞİLDİR (26 Eyl, kadro-tam-sayim): / ve /yatirimci bundan "3 robot" basıyordu; robot sayısı artık
+# kadro_sayimi()'nden (kadro envanteri; organizasyon ve site orada adlı robot olarak sayılır). KADRO yalnız ROL ve küme kapısı için.
 KADRO = ("satis", "kurulum", "musteri-bulma")
 
 _AY    = {1:"Ocak",2:"Şubat",3:"Mart",4:"Nisan",5:"Mayıs",6:"Haziran",7:"Temmuz",8:"Ağustos",9:"Eylül",10:"Ekim",11:"Kasım",12:"Aralık"}
@@ -264,10 +265,8 @@ def olcum():
         "skill": len(skiller), "skiller": skiller, "kosu": damga, "bekleyen": sorted(BEKLEYEN_SKILL),
         "yarim": {r: [d.name for d in yarim_kosular(r)] for r in HUKUMLU_KAYIT if yarim_kosular(r)},
         "kart": sum(kart_biten.values()), "kart_biten": kart_biten, "kart_suren": kart_suren,
-        "robot": sum(1 for d in KADRO if (ROBOTLAR/d/"KIMLIK.md").exists()),
-        # üst rol (plan v9.1 §5: organizasyon ve site kadroda sayılmaz). "3 robot" yazan sayfa 5 günlüğe bağlandığı için
-        # sayfada ayrıca basılır (F7 öz-denetim 1. tur K1). Diskten: KIMLIK.md taşıyan, KADRO'da olmayan dizin.
-        "ust_rol": sum(1 for d in ROBOTLAR.iterdir() if (d/"KIMLIK.md").exists() and d.name not in KADRO),
+        # "robot" (KADRO'daki KIMLIK.md sayımı: 3) ve "ust_rol" (2) buradan kalktı (26 Eyl, kadro-tam-sayim): robot sayısı
+        # tek kaynaktan, kadro_sayimi() (kadro envanteri). Eski anahtar okunursa KeyError: sayfa BASILMAZ, 3 geri gelmez.
         "icerikli": sum(kart_biten.values()) - KAYITLI_KALDIRILMIS,
         "kaldirilmis": KAYITLI_KALDIRILMIS, "olculdu": True,
         "tarih":    "%d %s" % (an.day, _AY_KISA[an.month]),
@@ -278,6 +277,28 @@ def olcum():
     }
 
 OLCUM = olcum()
+
+# --- ROBOT SAYISI · TEK KAYNAK: kadro envanteri (26 Eyl, kadro-tam-sayim) ------------------------------------------------
+# Kullanıcı (25 Eyl, birebir): "robot sayisini yanlis soyluyon sirf benim bildigim 15 tane robot var sen siteye 3 yazmissin".
+# /robots robotu kadro envanterinden sayıyor (tools/kur/envanter-son.json · sayilar.robot; organizasyon ve site adlı robot).
+# / ve /yatirimci aynı sayıyı buradan alır: kur_kadro.oku() envanteri kapısından geçirir, geçmezse KadroDurdu, sayfa BASILMAZ.
+# İçe aktarılırken okunmaz (kur_vaka ve kur_cerceve envanter istemez); ilk çağrıda okunur ve saklanır. Envanterin anı kesitin
+# anından ayrıdır: sayfa robot sayısını kendi günüyle ("26 Eyl") basar, kesitin sayılarıyla aynı parantezde değil.
+_KADRO = None
+def kadro_sayimi():
+    global _KADRO
+    if _KADRO is None:
+        import kur_kadro
+        v = kur_kadro.oku()
+        n, liste = v["sayilar"]["robot"], v["sayilan_robot"]
+        if not isinstance(n, int) or n <= 0 or n != len(liste) or len(set(liste)) != n:
+            raise kur_kadro.KadroDurdu("kadro: sayilar.robot %r ↔ sayilan_robot %d (benzersiz %d) tutmuyor. BASILMADI"
+                                       % (n, len(liste), len(set(liste))))
+        # K50 (27 Eyl): tekil robot sayısının yanında görev koşusu basılır (/robots ile aynı biçim; denetçi @016dec2 küçük b).
+        _KADRO = {"robot": n, "sayilan": frozenset(liste), "an": v["an"], "kosu": v["sayilar"]["gorev_kosu"],
+                  "gun": kur_kadro.gun(v["an"]), "gun_en": kur_kadro.gun(v["an"], en=True)}
+    return _KADRO
+
 # Rozet metni de tek kaynaktan: "SM 191 · AI 320" elle yazılmaz.
 def mufredat_metni(en=False):
     b = OLCUM["kart_biten"]
@@ -361,6 +382,23 @@ ROL = (("organized", ("satis", "organizasyon"), "satis"),
        ("systemized", ("musteri-bulma",), "musteri-bulma"))
 class KatDurdu(SystemExit):
     """Şemanın canlı katı ölçümle tutmuyor. Sayfa BASILMAZ."""
+
+# Şemanın üç düğümü ADIMDIR, robot değil. 26 Eyl (kadro-tam-sayim): / ve /yatirimci "üç robot sırayla çalışır" diyordu, "üç" ROL'ün
+# uzunluğuydu; #78 düğümlere "hizmet hattı" dedi. K51 (ders kararı 27 Eyl, şef 16:0x: Bilinc/orkestra/plan-anlik/20260927-ders-
+# kararlari-9.md): müşteri akışı "üç adım" diye, sonuç adıyla anlatılır; "hizmet hattı" dördüncü terimdi, "üç adım"a indi (tek kavram,
+# tek kelime). Robot sayısı müşteri sayfasında basılmaz (kadro_sayimi() yalnız /robots ve /yatirimci kanıt bölümü). Dayanak:
+# BjdAwbAU vtt:101 "It creates confusion and confusion kills sales." · oAsDFGO7 vtt:265 "The first, no tool names."
+# Adım sayısı ROL'den yazıyla basılır; ROL değişir de sözlükte karşılığı yoksa basım durur (elle "üç" kalmaz).
+_SAYI_YAZI = {3: ("üç", "three")}
+def adim_sayisi():
+    if len(ROL) not in _SAYI_YAZI:
+        raise KatDurdu("ROL %d adım, _SAYI_YAZI'da yazısı yok. BASILMADI" % len(ROL))
+    return _SAYI_YAZI[len(ROL)]
+def adim_cumlesi():
+    """Mekanizma cümlesi (TR, EN), K51 ana sayfa kalıbı birebir: şema altı · / hizmet listesi · /yatirimci Mekanizma buradan basar."""
+    tr, en = adim_sayisi()
+    return ("Recla %s adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen müşteriyi takip eder." % tr,
+            "Recla works in %s steps: first it diagnoses the leak, then it builds the system that closes it, then it follows up with incoming customers." % en)
 def canli_kat():
     kat = {}
     for rol, dizinler, robot in ROL:
@@ -377,7 +415,7 @@ def canli_kat():
     return kat
 
 def sema(m):
-    """a2 · canlı şema: üç robot düğümü + 6 akış çizgisi (4 ileri, 2 geri besleme), görünür alana
+    """a2 · canlı şema: üç adım düğümü (ROL; robot değil) + 6 akış çizgisi (4 ileri, 2 geri besleme), görünür alana
     girince 90 ms arayla çizilir. Ok uçları yolun parçası; çizgiler çizilmeden ok ucu görünmez.
     İKİNCİ KAT (F7): her robot düğümü diskten ölçülmüş iki sayı taşır (kurulu sistem · koşu) ve o
     robotun yapım günlüğüne bağlanır. Böylece şema süs değil, sistemin kendisi: tıkla, kaydı gör.
@@ -424,10 +462,12 @@ def sema(m):
     ileri = [hat(i, "M180 %d V%d%s" % (UST[i] + H[i], UST[i + 1] - 4, OK_ASAGI)) for i in range(4)]
     geri = [hat(4, "M%d %d H40 V%d H%d%s" % (KUTU_X, orta(3), orta(1), KUTU_X - 4, OK_SAGA)),
             hat(5, "M%d %d H320 V%d H%d%s" % (KUTU_X + KUTU_G, orta(2), orta(1), KUTU_X + KUTU_G + 4, OK_SOLA))]
-    baslik_tr = ("Recla'nın akışı: işletme gelir, üç robot sırayla çalışır, müşteri geri döner. İki çizgi organized'a geri döner: ölçüm ve tekrar. "
-                 "Her robot düğümü kurulu sistem ve kayıt sayısını taşır, robotun kaydına bağlanır.")
-    baslik_en = ("Recla's flow: a business arrives, three robots work in sequence, a customer comes back. Two lines return to organized: the measurement and the repeat. "
-                 "Each robot node carries its installed systems and record count, and links to the robot's log.")
+    # Düğüm adımdır, robot değil (K51); bağlantı /robots#<rol> hizmet bölümüne gider (canli_kat "log").
+    htr, hen = adim_sayisi()
+    baslik_tr = ("Recla'nın akışı: işletme gelir, %s adım sırayla işler, müşteri geri döner. İki çizgi organized'a geri döner: ölçüm ve tekrar. "
+                 "Her adım düğümü kurulu sistem ve kayıt sayısını taşır, kadro sayfasındaki bölümüne bağlanır." % htr)
+    baslik_en = ("Recla's flow: a business arrives, %s steps run in sequence, a customer comes back. Two lines return to organized: the measurement and the repeat. "
+                 "Each step node carries its installed systems and record count, and links to its section on the crew page." % hen)
     return ('<svg class="sema" viewBox="0 0 %d %d" style="aspect-ratio:%d/%d" role="img" aria-labelledby="%s" xmlns="http://www.w3.org/2000/svg">'
       % (G, Y, G, Y, kimlik)
       + '<title id="%s" data-i18n="%s">%s</title>' % (kimlik, m.ph(baslik_tr, baslik_en), baslik_tr)
@@ -440,10 +480,10 @@ def sema(m):
       + yazi(4, "Müşteri", "Customer", "geri döner", "comes back")
       + "</svg>"
       + '<p class="sema-alt">' + m.s(
-          "Üç robot sırayla çalışır: biri kaçağı teşhis eder, biri kapatan sistemi kurar, biri gelen müşteriyi takip eder. Soldaki çizgi tekrarı, sağdaki ölçümü geri götürür.",
-          "Three robots work in sequence: one diagnoses the leak, one builds what closes it, one follows up with incoming customers. The line on the left carries the repeat back, the one on the right the measurement.")
+          adim_cumlesi()[0] + " Soldaki çizgi tekrarı, sağdaki ölçümü geri götürür.",
+          adim_cumlesi()[1] + " The line on the left carries the repeat back, the one on the right the measurement.")
         + " " + k("y7Od6Ha0", "uhgWRc4g", "IcFneFCE")          # ders kararı 5 (§5): XWobK9US sıra vermiyor, çıktı
-        + " " + m.s("Düğüme dokun: o robotun sistemleri ve kayıtları açılır.", "Tap a node: that robot's systems and logs open.") + " " + k("SJ9l98kf") + "</p>")
+        + " " + m.s("Düğüme dokun: o adımın sistemleri ve kayıtları açılır.", "Tap a node: that step's systems and logs open.") + " " + k("SJ9l98kf") + "</p>")
 
 def kosu_seridi(m, bolum=True):
     """b1 · koşu şeridi: GERÇEK denetçi hükümlerinden 6 satır (kur_kosu.veri()).
@@ -1109,6 +1149,19 @@ def ipucu_kapisi(doc, ad="sayfa"):
     s = _ipucu.sorunlar(doc, ek_css=_ipucu.bagli_css(doc, _ipucu.KOK))      # katı: karşıtlığı ölçülemeyen ipucu da durur
     if s:
         raise IzDurdu("%s: %s. Yeni: '%s' · '%s'. BASILMADI" % (ad, " · ".join(s), IPUCU_TR, IPUCU_EN))
+    return 0
+# ——— K51 tek anlam kapısı (ders kararı 27 Eyl) ——————————————————————————————————————————————————————————————————
+# Kapı TEK: tools/kur/k51.py (yan etkisiz; ipucu.py deseni). Müşteri sayfasında (index · cevap/* · yatırımcı üstü ve kanıt dışı ·
+# hakkimizda · llms.txt) robot sayısı, "hizmet hattı", "ajan", niteleyicisiz "üç robot", "Recla'yı kuran robot" basılmaz; yatırımcı
+# kanıt bölümünde "N robot" yalnız kadro + sayım kuralı + koşuyla. Türkçe: ipucu.katla (rcTrKatla karşılığı), \b yok, gövde araması.
+# Çağıran: bas.py (index, yatırımcı) · kur_cerceve.py (hakkimizda). Geçmezse K51Durdu: sayfa BASILMAZ, yazılan dosya 0.
+import k51 as _k51
+class K51Durdu(SystemExit):
+    """K51 yasak ifadesi müşteri sayfasında. Sayfa BASILMAZ."""
+def k51_kapisi(doc, ad="sayfa"):
+    s = _k51.sorunlar(doc, ad)
+    if s:
+        raise K51Durdu("%s: K51 yasak ifadesi %d yerde: %s. BASILMADI" % (ad, len(s), " | ".join(s[:4])))
     return 0
 def terim_kapisi(doc, ad="sayfa"):
     ipucu_kapisi(doc, ad)

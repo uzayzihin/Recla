@@ -2,7 +2,7 @@
 # Kullanım:  RECLA_HEDEF=/yol/dal python3 bas.py
 import os, pathlib, sys, re
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from kur_ortak import ld, KURUM, KASE, css_kapisi, hareket_kapisi, meta, cip_kapisi, karne_sayfa_kapisi, sayfa_ayikla, kunye_kapisi, terim_kapisi
+from kur_ortak import ld, KURUM, KASE, css_kapisi, hareket_kapisi, meta, cip_kapisi, karne_sayfa_kapisi, sayfa_ayikla, kunye_kapisi, terim_kapisi, adim_sayisi, k51_kapisi
 from kur_k import kullanici, FORM_CSS
 from kur_y import yatirimci
 
@@ -21,7 +21,10 @@ SAYFA = {
    ogt="On beş dakikalık müşteri kaçağı teşhisi · Recla"),
  "yatirimci.html": dict(
    url="https://recla.app/yatirimci", robots="noindex,nofollow",
-   title="Yatırımcı sayfası · üç robot, ölçülen sayılar · Recla",
+   # K51 (ders kararı 27 Eyl): başlıkta robot sayısı yok; kalıp "Yatırımcı sayfası · üç adım, ölçülen sayılar" (adım sayısı ROL'den).
+   # 26 Eyl'e dek elle "üç robot", #78'de envanterden "832 robot" idi; sayı artık yalnız kanıt bölümünde (kur_y, id="kanit").
+   # Başlık ve JSON-LD name aynı dizge (sayfa_dugumu).
+   title="Yatırımcı sayfası · %s adım, ölçülen sayılar · Recla" % adim_sayisi()[0],
    # Kurum adı OLGULAR.md'den (F7b P0: önce "Teknopark İstanbul", yanlış kurum).
    desc=KASE["yatirimci_kurum"]+" ve ASKON için Recla: dert ve pazar sayıları, adlandırılmış mekanizma, dürüst kanıt, itirazlar ve karar yolu; cümlelerin yanında kaynak izi.",
    ogt="Recla · yatırımcı sayfası"),
@@ -57,17 +60,24 @@ def bas_yatirimci():
     ldb = ld(sayfa=sayfa_dugumu("yatirimci.html"))
     return kafa_meta("yatirimci.html")+stil+"</style>"+ldb+"</head><body>"+govde+"</body></html>"
 
-if __name__=="__main__":
-    HEDEF.mkdir(parents=True, exist_ok=True)
+def bas(uretenler=None, hedef=None):
+    """Kapılar + yazım. uretenler: ((ad, üretici), …); verilmezse index + yatırımcı. K51 sınaması (test/k51-tek-anlam) buraya
+    sahte üretici verir: basım durunca hedefte yazılan dosya 0 olmalı."""
+    hedef = pathlib.Path(hedef or HEDEF)
+    hedef.mkdir(parents=True, exist_ok=True)
     # İki sayfa da BÜTÜN kapılardan geçer, ANCAK ikisi de geçerse yazılır (yarım basım yok). F7b kırmızı sınaması: yatırımcı
     # sayfası künye kapısında durduğunda index.html çoktan yazılmış oluyordu.
     basim = []
-    for ad,uret in (("index.html",bas_index),("yatirimci.html",bas_yatirimci)):
-        d, olu_once = sayfa_ayikla(uret(), ad); css_kapisi(d, ad); hareket_kapisi(d, ad); cip_kapisi(d, ad); karne_sayfa_kapisi(d, ad); kunye_kapisi(d, ad); terim_kapisi(d, ad)
+    for ad,uret in (uretenler or (("index.html",bas_index),("yatirimci.html",bas_yatirimci))):
+        d, olu_once = sayfa_ayikla(uret(), ad); css_kapisi(d, ad); hareket_kapisi(d, ad); cip_kapisi(d, ad); karne_sayfa_kapisi(d, ad); kunye_kapisi(d, ad); terim_kapisi(d, ad); k51_kapisi(d, ad)
         basim.append((ad, d, olu_once))
     for ad, d, olu_once in basim:
-        (HEDEF/ad).write_text(d,encoding="utf-8")
+        (hedef/ad).write_text(d,encoding="utf-8")
         kaynak=len(re.findall(r'(?i)kampüs|TRW|Real World|Dojo|cheatsheet|puzzle', d.split("</style>",1)[1]))
         print("%-15s %7d bayt · çip %3d · i18n %3d · ld+json %d · sızıntı %d · ölü CSS sınıfı %d → 0" % (
           ad, len(d), d.count('<code class="k">'), d.count('data-i18n='),
           d.count('application/ld+json'), kaynak, olu_once))
+    return [ad for ad, _d, _o in basim]
+
+if __name__=="__main__":
+    bas()

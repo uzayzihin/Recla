@@ -4,7 +4,7 @@
 
 Recla bir ürün ve markadır; şirketi PCS Yazılım Organizasyon Limited Şirketidir (Zaim Teknopark, İstanbul). Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.
 
-Recla'nın işlerini robotları yapıyor. Robotlar sırayla çalışır: biri kaçağı teşhis eder, biri kapatan sistemi kurar, biri gelen müşteriyi takip eder. Üst rollerde Reader Claude kaynak kayıtlarını okuyup sistemleri yazar; şef işi böler ve çıkan işi ayrı bir denetçiye kontrol ettirir. Müşteri sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. İlk proje ücretsiz, yalnız ilk vaka için: karşılığı vaka izni, ölçülmüş öncesi ve sonrası ve teyit cümlesi.
+Recla'yı robotları inşa ediyor ve çalıştırıyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen müşteriyi takip eder. Üst rollerde Reader Claude kaynak kayıtlarını okuyup sistemleri yazar; şef işi böler ve çıkan işi ayrı bir denetçiye kontrol ettirir. Müşteri sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. İlk proje ücretsiz, yalnız ilk vaka için: karşılığı vaka izni, ölçülmüş öncesi ve sonrası ve teyit cümlesi.
 
 Sitedeki cümlelerin yanındaki kısa kod kaynak izidir (Source Trail): o cümlenin dayandığı yazılı talimatın kimliği. Koda dokununca kaydın adı açılır; talimatın metni sayfada olan izlerde ikinci dokunuş talimatın kendisini açar.
 
@@ -43,7 +43,7 @@ Sonraki adım: https://recla.app/#teshis-formu adresindeki formla teşhis. Ad, t
 
 ## Kanıt
 
-- [Recla'nın kadrosu: robotlar, sistemler ve kayıtları](https://recla.app/robots): Recla'yı kuran robotlar, asistan robotları ve sistemleri: hepsi diskten ve kayıttan sayıldı. Her hizmet satırı kaynak izini taşıyor; hangisinin kurulu, hangisinin inşa hâlinde olduğu yazılı. Müşteri sonucu henüz yok.
+- [Recla'nın kadrosu: robotlar, sistemler ve kayıtları](https://recla.app/robots): Recla'yı inşa eden robotlar, asistan robotları ve sistemleri: hepsi diskten ve kayıttan sayıldı. Her hizmet satırı kaynak izini taşıyor; hangisinin kurulu, hangisinin inşa hâlinde olduğu yazılı. Müşteri sonucu henüz yok.
 - [Robotların hareket defteri](https://recla.app/robots/hareket): Robotların ve otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre: saat, robot, işin türü, sonuç. Geçmeyen ve hata veren de listede; müşteri adı ve dosya yolu basılmaz.
 - [Denetçinin kaydı](https://recla.app/robots/organizasyon/log): Üst rol. Şefin denetçisinin hükümlerinin tamamı, en yenisi üstte. Geçmeyenler de listede.
 - [Sitenin yapım kaydı](https://recla.app/robots/site/log): Üst rol. Bu sitenin yapım koşularının tamamı, en yenisi üstte.
