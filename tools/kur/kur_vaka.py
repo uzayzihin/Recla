@@ -28,7 +28,7 @@ import os, sys, re, json, html, shutil, pathlib, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from kur_ortak import (KAYIT_BASLIK, kayit_yolu, meta, kafa, KIM, HAREKET, k, ust, giris, JS_ISARET, ld, KURUM, Metin, DEPO, _AY,
                        _OLCUM_KOK, css_kapisi, hareket_kapisi, cip_kapisi, kimlik_sozlugu, kunye, kunye_kapisi, terim_kapisi,
-                       LEJANT_TR, IZ_NASIL_TR)
+                       LEJANT_TR, IZ_NASIL_TR, uzunluk_kapisi)
 # Karşılaştırma reçetesi TEK: kur_karne.katla (CLAUDE.md §2: İ·I·i·ı → i, aksan düşer, harf/rakam dışı → boşluk).
 # F7b · öz-denetim 6. tur Y3: burada ikinci bir katla() vardı ve aynı şeyi yapmıyordu (aksanı korurdu: "Sağlık" → "sağlik"),
 # commit başlığı ise "katlama tek reçete" diyordu. Maske kapısı artık kur_karne ile aynı katlamayla ölçer (daha sıkı:
@@ -625,6 +625,354 @@ def calistir(vaka_kok=None, robotlar=None, hedef=None, istek=None, sessiz=False)
     return plan, notlar
 
 
+# --- DİZİN VE HİZMET SAYFASI · /vaka · /geo (Pazartesi sayfaları robotu · 27 Eyl 2026) ---------------------------
+# Ölçüm 27 Eyl 22:5x: recla.app/vaka ve /geo 404. İki sayfa da BASILI sayfalardan basılır (elle sayı yok):
+#   /vaka : vaka/*/index.html içinde index,follow olanlar (askıdaki adlı sürüm noindex → dizine girmez; yeni vaka sayfası
+#           birleşince yeniden basım onu kendiliğinden alır, basılı dizin eskirse test/pzt-sayfalar.test.mjs düşer).
+#   /geo  : durum cümleleri / (index.html) ve /robots'tan (robots.html) BİREBİR; ölçüm sayıları adsız vaka sayfasından; ücret
+#           cümlesi /'un "Ne kadar tutar?" cevabı birebir. Kaynakta cümle bulunmazsa sayfa BASILMAZ (canlı / ile çelişki 0).
+# Müşteri adı herkese açık bu iki sayfada 0 (izin askıda; test/vaka-askida.test.mjs). Araç adı yazılmaz, araç sınıfı yazılır.
+DIZIN_CIKTI = pathlib.Path("vaka") / "index.html"
+GEO_CIKTI = pathlib.Path("geo") / "index.html"
+TESHIS_CTA = "On beş dakikalık müşteri kaçağı teşhisini al"
+DIZIN_CSS = """
+.vk-liste{display:grid;gap:12px;margin-top:16px}
+.vk-kart{display:block;padding:16px;border-radius:18px;background:var(--kart);box-shadow:var(--golge);text-decoration:none;color:inherit}
+.vk-kart b{display:block;font-size:17px;line-height:1.35}
+.vk-kart span{display:block;margin-top:6px;font-size:15px;line-height:1.55;color:var(--soluk)}
+.vk-durum{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;font-size:14.5px}
+.vk-cta{margin-top:26px}
+"""
+
+
+class DizinDurdu(VakaDurdu):
+    """/vaka ya da /geo kapısı düştü. Hiçbir dosya yazılmadı."""
+
+
+def dizin_dur(m):
+    raise DizinDurdu("kur_vaka --dizin: " + m + ". BASILMADI")
+
+
+def _gorunen(d):
+    t = re.sub(r"<(script|style)\b.*?</\1>", " ", d, flags=re.S)
+    t = re.sub(r'<code class="k">.*?</code>', " ", t, flags=re.S)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t)))
+
+
+def yayindaki_vakalar(hedef):
+    """Basılı vaka sayfaları; yalnız robots meta'sı tek ve 'index,follow' olanlar, adres sırasıyla."""
+    out = []
+    for p in sorted((hedef / "vaka").glob("*/index.html")):
+        d = p.read_text(encoding="utf-8")
+        if re.findall(r'<meta name="robots" content="([^"]+)"', d) != ["index,follow"]:
+            continue
+        h1 = re.search(r"<h1[^>]*>(.*?)</h1>", d, re.S)
+        ds = re.search(r'<meta name="description" content="([^"]*)"', d)
+        if not h1 or not ds:
+            dizin_dur("vaka/%s: h1 ya da açıklama okunamadı" % p.parent.name)
+        t = re.search(r'<time datetime="(\d{4}-\d\d-\d\d)">', d)
+        rz = re.search(r'<span class="rozetli" role="note">([^<]+)</span>', d)
+        out.append({"slug": p.parent.name, "h1": _gorunen(h1.group(1)).strip(), "desc": html.unescape(ds.group(1)),
+                    "tarih": t.group(1) if t else None, "rozet": rz.group(1) if rz else None, "doc": d})
+    if not out:
+        dizin_dur("yayında vaka sayfası yok")
+    return out
+
+
+def _cumle(kaynak, ad, cumle):
+    """Cümle kaynak sayfanın görünen metninde birebir yoksa DURUR (tek kaynak: canlı sayfa ne diyorsa o)."""
+    if cumle not in _gorunen(kaynak):
+        dizin_dur("%s: cümle kaynakta birebir yok: %r" % (ad, cumle[:60]))
+    return cumle
+
+
+def _bas(url, title, desc, sayfa_d, iz_d, govde, ek=None):
+    uzunluk_kapisi(title, desc, url)
+    bas = meta(url, "index,follow", attr(title), attr(desc), attr(title)).replace(
+        '<meta property="og:locale:alternate" content="en_US">', "")
+    m = Metin()
+    doc = (bas + kafa(attr(title), attr(desc), VAKA_CSS + DIZIN_CSS) + ld(sayfa=sayfa_d, ekstra=[iz_d] + (ek or []))
+           + "</head><body>" + JS_ISARET + '<main class="sayfa">' + ust(m) + govde
+           + '<p class="imza">Recla · %s · <a href="/kvkk">KVKK</a> · <a href="/iletisim">İletişim</a><br>%s</p>'
+             % (KURUM["mail"], kunye())
+           + "</main><script>\n" + KIM + "\n</script>\n<script>\n" + HAREKET + "\n</script>\n</body></html>")
+    import kur_ortak as _O
+    return _O.sayfa_ayikla(doc, url)[0]
+
+
+def _iz(url, ad):
+    return {"@type": "BreadcrumbList", "@id": url + "#iz", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "recla.app", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 2, "name": ad, "item": url}]}
+
+
+def _nav(ad):
+    return ('<nav class="iz" aria-label="Sayfa yolu"><ol><li><a href="/">recla.app</a></li>'
+            '<li aria-current="page">%s</li></ol></nav>' % esc(ad))
+
+
+def dizin_html(vakalar):
+    url = SITE + "/vaka"
+    title = "Vakalar · Recla robotlarının önce ölçtüğü işler · Recla"
+    desc = ("Recla robotlarının işletmelerde yaptığı ölçümlerin vakaları: her vakada önce ölçüm, sonrası ölçülmeden sonuç "
+            "yazılmaz. Adı yalnız müşterinin onayıyla.")
+    kartlar = []
+    for v in vakalar:
+        durum = []
+        if v["tarih"]:
+            durum.append('<time datetime="%s">Ölçüm tarihi: %s</time>' % (v["tarih"], esc(tarih_uzun_tr(v["tarih"]))))
+        if v["rozet"]:
+            durum.append('<span class="rozetli" role="note">%s</span>' % esc(v["rozet"]))
+        kartlar.append('<a class="vk-kart" href="/vaka/%s"><b>%s</b><span>%s</span>%s</a>'
+                       % (v["slug"], esc(v["h1"]), esc(v["desc"]),
+                          '<span class="vk-durum">%s</span>' % " ".join(durum) if durum else ""))
+    govde = (_nav("vaka") + '<section class="hero">'
+             + "<h1%s>Vakalar: önce ölçülen işler</h1>" % giris(1)
+             + '<p class="alt"%s>Her vaka önce ölçülür; sonrası ölçülmeden sonuç yazılmaz, ölçülemeyen şey "ölçülemedi" diye '
+               'durur. %s</p>' % (giris(2), k("XJUqWH34"))
+             + '<p class="alt"%s>Müşterinin adı yalnız onayıyla görünür; onay yoksa ad ve alan adı çıkarılır. %s</p>'
+               % (giris(3), k("VD3XtFoP"))
+             + '<p class="vaka-lejant">%s %s</p>' % (esc(LEJANT_TR + " " + IZ_NASIL_TR), k("SJ9l98kf"))
+             + "</section>"
+             + '<section class="bolum"><h2>Yayındaki vakalar (%d)</h2><div class="vk-liste">%s</div></section>'
+               % (len(vakalar), "".join(kartlar))
+             + '<section class="bolum"><h2>Bu vakalardaki hizmet</h2><p>Yapay zekâ aramalarında görünürlük: ne yaptığı, nasıl '
+               'ölçtüğü ve bugünkü durumu <a href="/geo">yapay zekâ görünürlüğü sayfasında</a>. %s</p>'
+               '<p class="vk-cta"><a class="pill" href="/#teshis-formu">%s</a></p></section>'
+               % (k("biCkn4qo", "tgbi10vb"), esc(TESHIS_CTA)))
+    sayfa_d = {"@type": "CollectionPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc,
+               "inLanguage": "tr", "isPartOf": {"@id": SITE + "/#site"}, "publisher": {"@id": SITE + "/#kurum"},
+               "breadcrumb": {"@id": url + "#iz"}, "primaryImageOfPage": KURUM["gorsel"],
+               "mainEntity": {"@type": "ItemList", "itemListElement": [
+                   {"@type": "ListItem", "position": i + 1, "url": SITE + "/vaka/" + v["slug"], "name": v["h1"]}
+                   for i, v in enumerate(vakalar)]}}
+    return _bas(url, title, desc, sayfa_d, _iz(url, "vaka"), govde)
+
+
+def tarih_uzun_tr(iso):
+    y, a, g = iso.split("-")
+    return "%d %s %s" % (int(g), _AY[int(a)], y)
+
+
+def geo_olcumleri(vaka_doc):
+    """Adsız vaka sayfasından (tek kaynak) ölçüm sayıları; biçim tutmazsa DURUR."""
+    g = _gorunen(vaka_doc)
+    tb = re.search(r"Taban: (\d+)/(\d+)\.", g)
+    ks = re.search(r"aramalarda (\d+) farklı kaynak sayfa döndü; bunların (\d+) tanesi müşterinin sayfasıydı", g)
+    et = re.search(r"Makine okur etiket katmanı (\d+)/(\d+) sayfada yok", g)
+    if not (tb and ks and et):
+        dizin_dur("vaka sayfasında taban · kaynak · etiket satırı beklenen biçimde değil")
+    return {"anilma": int(tb.group(1)), "soru": int(tb.group(2)), "kaynak": int(ks.group(1)), "kaynak_musteri": int(ks.group(2)),
+            "etiketsiz": int(et.group(1)), "sayfa": int(et.group(2))}
+
+
+def geo_html(ana, robots, vaka):
+    url = SITE + "/geo"
+    O_ = geo_olcumleri(vaka["doc"])
+    durum = _cumle(ana, "/", "Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan "
+                            "robot henüz hazır değil.")
+    teshis = _cumle(robots, "/robots", "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını "
+                                       "yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Siteye yazmaz; ilk teşhisin adı "
+                                       "çıkarılmış vakası yayında.")
+    kaynak = _cumle(robots, "/robots", "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın cevabında "
+                                       "işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor.")
+    ucret = _cumle(ana, "/", "Teşhis sıfır. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan "
+                             "ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.")
+    for ad, rz in (("Yapay zekâ görünürlüğü teşhisi", "kurulu"), ("Yapay zekâya kaynak olmak", "inşa ediliyor")):
+        if (ad + " " + rz) not in _gorunen(robots):
+            dizin_dur("/robots: %s satırı '%s' demiyor" % (ad, rz))
+    if not re.search(r"inşa ediliyor", _gorunen(ana).split(durum, 1)[-1][:40]):
+        dizin_dur("/: görünürlük satırının rozeti 'inşa ediliyor' değil")
+    title = "Yapay zekâ aramalarında görünürlük (GEO) · Recla robotları"
+    desc = ("Yapay zekâ aramalarında görünürlük: işletme cevapta adıyla anılıyor mu, önce ölçülür. Teşhis kurulu, müşteri "
+            "kurulumunu yapan robot hâlâ inşa ediliyor.")
+    rozet = lambda t: '<span class="rozetli" role="note">%s</span>' % esc(t)
+    govde = (_nav("yapay zekâ görünürlüğü") + '<section class="hero">'
+             + "<h1%s>Yapay zekâ aramalarında görünürlük: önce ölçüm, sonra kurulum</h1>" % giris(1)
+             + '<p class="alt"%s>%s %s</p>' % (giris(2), esc(durum), k("biCkn4qo", "tgbi10vb"))
+             + '<p class="vk-durum"%s>%s</p>' % (giris(3), rozet("inşa ediliyor"))
+             + '<p class="vaka-lejant">%s %s</p>' % (esc(LEJANT_TR + " " + IZ_NASIL_TR), k("SJ9l98kf"))
+             + "</section>"
+             + '<section class="bolum"><h2>Ne yapar</h2>'
+               '<h3>Yapay zekâ görünürlüğü teşhisi</h3><p class="vk-durum">%s</p><p>%s %s</p>'
+               '<h3>Yapay zekâya kaynak olmak</h3><p class="vk-durum">%s</p><p>%s %s</p></section>'
+               % (rozet("kurulu"), esc(teshis), k("biCkn4qo", "tgbi10vb", "nbjnnQSi", "hdeDjMxG"),
+                  rozet("inşa ediliyor"), esc(kaynak), k("biCkn4qo", "tgbi10vb"))
+             + '<section class="bolum"><h2>Nasıl ölçer</h2><ol class="liste">'
+               '<li>İşletmenin hizmetini soran sorular, birebir metinle, web araması açık yapay zekâ asistanlarına sorulur. '
+               'Cevabın metninde işletmenin adı geçiyor mu, cevabın dayandığı kaynaklarda sitesi var mı, ayrı ayrı sayılır. %s</li>'
+               '<li>Sitenin sayfaları tek tek ölçülür: sekme başlığı, açıklama, makine okur etiket katmanı, adres tekilleştirme '
+               'etiketi. %s</li>'
+               '<li>Ölçülmeyen şey boş durur, tahminle doldurulmaz. %s</li></ol>'
+               '<p>İlk vakada anılma tabanı %d/%d: %s; cevaplar hazırlanırken dönen %d kaynak sayfanın %d tanesi firmanın '
+               'sayfasıydı; ölçülen %d sayfanın %s makine okur etiket katmanı yoktu. Ayrıntı: <a href="/vaka/%s">%s</a>. %s</p></section>'
+               % (k("hdeDjMxG"), k("XJUqWH34"), k("XJUqWH34"), O_["anilma"], O_["soru"],
+                  ("firma %d sorunun hiçbirinde cevapta anılmadı" % O_["soru"]) if O_["anilma"] == 0
+                  else ("firma %d sorudan %d tanesinde cevapta anıldı" % (O_["soru"], O_["anilma"])),
+                  O_["kaynak"], O_["kaynak_musteri"], O_["sayfa"],
+                  "hiçbirinde" if O_["etiketsiz"] == O_["sayfa"] else "%d tanesinde" % O_["etiketsiz"],
+                  vaka["slug"], esc(vaka["h1"]), k("hdeDjMxG", "XJUqWH34"))
+             + '<section class="bolum"><h2>Ne kadar tutar</h2><p>Ana sayfadaki cevapla aynı: %s %s</p>'
+               '<p class="vk-cta"><a class="pill" href="/#teshis-formu">%s</a></p>'
+               '<p class="not">Bütün vakalar: <a href="/vaka">vakalar</a>. Robotların bugünkü durumu: <a href="/robots">robotlar</a>.</p></section>'
+               % (esc(ucret), k("01M1W064", "Bodmxk4H", "CS Sales L11", "01M2DHQV"), esc(TESHIS_CTA)))
+    sayfa_d = {"@type": "WebPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc, "inLanguage": "tr",
+               "isPartOf": {"@id": SITE + "/#site"}, "publisher": {"@id": SITE + "/#kurum"}, "breadcrumb": {"@id": url + "#iz"},
+               "primaryImageOfPage": KURUM["gorsel"], "about": {"@id": url + "#hizmet"}}
+    hizmet = {"@type": "Service", "@id": url + "#hizmet", "name": "Yapay zekâ görünürlüğü teşhisi",
+              "serviceType": "Yapay zekâ görünürlüğü teşhisi", "provider": {"@id": SITE + "/#kurum"},
+              "areaServed": {"@type": "Country", "name": "Türkiye"}, "description": teshis}
+    return _bas(url, title, desc, sayfa_d, _iz(url, "yapay zekâ görünürlüğü"), govde, ek=[hizmet])
+
+
+MUSTERI_AD = re.compile(r"supervise", re.I)
+
+
+def ic_baglanti_kapisi(doc, hedef, ad, yeni=None):
+    """Sayfadaki her iç bağlantı depodaki bir dosyaya varır; #parça varsa hedef sayfada o id var."""
+    for h in re.findall(r'href="(/[^"]*)"', doc.split("</head>", 1)[-1]):
+        yol, _, parca = h.partition("#")
+        yol = yol.split("?")[0].strip("/")
+        aday = ["index.html"] if not yol else [yol + ".html", yol + "/index.html"]
+        yeni = yeni or {}
+        a_ = next((a for a in aday if a in yeni or (hedef / a).is_file()), None)
+        if a_ is None:
+            dizin_dur("%s: iç bağlantı dosyasız: %s" % (ad, h))
+        metin = yeni[a_] if a_ in yeni else (hedef / a_).read_text(encoding="utf-8")
+        if parca and ('id="%s"' % parca) not in metin:
+            dizin_dur("%s: %s içinde id=%s yok" % (ad, a_, parca))
+
+
+def dizin_kapilari(doc, hedef, ad, yeni=None):
+    ic = icerik(doc)
+    if MUSTERI_AD.search(katla(html.unescape(doc))):
+        dizin_dur("%s: müşteri adı sayfada (izin askıda)" % ad)
+    if "—" in doc or "&mdash;" in doc or "&#8212;" in doc:
+        dizin_dur("%s: em dash" % ad)
+    a = ARAC.search(ic)
+    if a:
+        dizin_dur("%s: araç adı %r" % (ad, a.group(0)))
+    for e in EPOSTA.findall(ic):
+        if e.lower() != KURUM["mail"].lower():
+            dizin_dur("%s: e-posta" % ad)
+    if DOSYA_METIN.search(ic) or KAYIT_DIZIN.search(ic) or re.search(r"Bilinc|Robotlar/|/Users/", doc):
+        dizin_dur("%s: dosya adı, kayıt dizini ya da iç yol" % ad)
+    govde = ic.split("</head>", 1)[-1]
+    seviye = [int(x) for x in re.findall(r"<h([1-6])\b", govde)]
+    if seviye.count(1) != 1 or seviye[0] != 1 or any(b > a_ + 1 for a_, b in zip(seviye, seviye[1:])):
+        dizin_dur("%s: başlık düzeni (tek h1, atlama yok)" % ad)
+    if re.findall(r'<meta name="robots" content="([^"]+)"', doc) != ["index,follow"]:
+        dizin_dur("%s: robots meta index,follow değil" % ad)
+    for yasak in ("/vaka/supervise-geo", "/cevaplar", "/vaka/recla-geo"):
+        if yasak in doc and not (hedef / (yasak.strip("/") + "/index.html")).is_file() and not (hedef / (yasak.strip("/") + ".html")).is_file():
+            dizin_dur("%s: yayında olmayan adrese bağlantı: %s" % (ad, yasak))
+    ic_baglanti_kapisi(doc, hedef, ad, yeni)
+    vaka_css_kapisi()
+    css_kapisi(doc, ad)
+    hareket_kapisi(doc, ad)
+    cip_kapisi(doc, ad)
+    kunye_kapisi(doc, ad)
+    terim_kapisi(doc, ad)
+    return doc
+
+
+def dizin_uret(hedef=None, kaynak=None, sessiz=False):
+    """kaynak: basılı sayfaların okunduğu kök (varsayılan depo kökü). Yazım en sonda; bir kapı düşerse dosya yazılmaz."""
+    hedef = pathlib.Path(hedef or HEDEF)
+    kaynak = pathlib.Path(kaynak or DEPO)          # okunan basılı sayfalar: depo kökü (RECLA_HEDEF yalnız yazılacak yer)
+    vakalar = yayindaki_vakalar(kaynak)
+    ana = (kaynak / "index.html").read_text(encoding="utf-8")
+    robots = (kaynak / "robots.html").read_text(encoding="utf-8")
+    adsiz = next((v for v in vakalar if v["slug"] in SLUG.values()), None)
+    if adsiz is None:
+        dizin_dur("adsız görünürlük vakası yayında değil")
+    plan = {DIZIN_CIKTI: dizin_html(vakalar), GEO_CIKTI: geo_html(ana, robots, adsiz)}
+    for yol, doc in plan.items():
+        dizin_kapilari(doc, kaynak, str(yol), {y.as_posix(): d for y, d in plan.items()})
+    for yol, doc in plan.items():
+        (hedef / yol).parent.mkdir(parents=True, exist_ok=True)
+        (hedef / yol).write_text(doc, encoding="utf-8")
+    if not sessiz:
+        print("kur_vaka --dizin: %s (%d vaka) · %s" % (DIZIN_CIKTI, len(vakalar), GEO_CIKTI))
+    return plan
+
+
+def dizin_sina():
+    """Kırmızı: her bozukluk DURUR ve yazılan dosya 0. Yeşil: temiz basım iki dosya."""
+    kok = pathlib.Path(HEDEF)
+    sonuc = []
+
+    def kopya(t):
+        for a in ("index.html", "robots.html", "kvkk.html", "iletisim.html"):
+            shutil.copy(kok / a, t / a)
+        shutil.copytree(kok / "vaka", t / "vaka")
+        (t / "vaka" / "index.html").unlink(missing_ok=True)
+        (t / "geo").mkdir(exist_ok=True)
+        (t / "geo" / "index.html").write_text("", encoding="utf-8")
+
+    def degistir(t, yol, eski, yeni):
+        p = t / yol
+        s = p.read_text(encoding="utf-8")
+        if eski not in s:
+            raise SystemExit("dizin_sina: bozucu tutmadı: %s" % eski[:40])
+        p.write_text(s.replace(eski, yeni), encoding="utf-8")      # hepsi: canlı sayfanın kendisi değişmiş gibi
+
+    kirmizi = [
+        ("/ görünürlük cümlesi değişti", "index.html", "müşteri kurulumunu yapan robot henüz hazır değil", "müşteri kurulumunu robot yapar"),
+        ("/ ücret cümlesi değişti", "index.html", "Teşhis sıfır. İlk proje ücretsiz", "Teşhis 100 dolar. İlk proje ücretsiz"),
+        ("/robots teşhis rozeti değişti", "robots.html", '<span data-i18n="k678">Yapay zekâ görünürlüğü teşhisi</span></div><span class="durum kurulu"><span data-i18n="k677">kurulu</span>',
+         '<span data-i18n="k678">Yapay zekâ görünürlüğü teşhisi</span></div><span class="durum"><span data-i18n="k677">inşa ediliyor</span>'),
+        ("vaka tabanı okunamıyor", "vaka/danismanlik-gorunurluk/index.html", "Taban: ", "Başlangıç: "),
+        ("vaka adı sızdı", "vaka/danismanlik-gorunurluk/index.html", "Teknopark'ta bir danışmanlık firması · yapay", "Supervise · yapay"),
+        ("vaka açıklamasında em dash", "vaka/danismanlik-gorunurluk/index.html", '<meta name="description" content="', '<meta name="description" content="Ek — '),
+        ("vaka açıklamasında araç adı", "vaka/danismanlik-gorunurluk/index.html", '<meta name="description" content="', '<meta name="description" content="ChatGPT '),
+        ("kvkk sayfası yok (ölü iç bağlantı)", "kvkk.html", None, None),
+    ]
+    BEKLENEN = {'/ görünürlük cümlesi değişti': 'kaynakta birebir yok', '/ ücret cümlesi değişti': 'kaynakta birebir yok', '/robots teşhis rozeti değişti': 'demiyor', 'vaka tabanı okunamıyor': 'taban', 'vaka adı sızdı': 'müşteri adı', 'vaka açıklamasında em dash': 'em dash', 'vaka açıklamasında araç adı': 'araç adı', 'kvkk sayfası yok (ölü iç bağlantı)': 'iç bağlantı dosyasız'}
+    for ad, yol, eski, yeni in kirmizi:
+        with tempfile.TemporaryDirectory() as t_:
+            t = pathlib.Path(t_)
+            kopya(t)
+            if eski is None:
+                (t / yol).unlink()
+            else:
+                try:
+                    degistir(t, yol, eski, yeni)
+                except SystemExit as e:
+                    sonuc.append("KALDI (%s): %s" % (e, ad))
+                    continue
+            try:
+                dizin_uret(t, kaynak=t, sessiz=True)
+                sonuc.append("KALDI (durmadı): " + ad)
+            except DizinDurdu as e:
+                yazilan = [p for p in (t / "vaka" / "index.html", t / "geo" / "index.html") if p.exists() and p.stat().st_size]
+                if BEKLENEN[ad] not in str(e):
+                    sonuc.append("KALDI (yanlış sebep: %s): %s" % (e, ad))
+                else:
+                    sonuc.append(("geçti" if not yazilan else "KALDI (%d dosya yazıldı)" % len(yazilan)) + ": " + ad)
+            except SystemExit as e:
+                sonuc.append("geçti (%s): %s" % (type(e).__name__, ad))
+    with tempfile.TemporaryDirectory() as t_:
+        t = pathlib.Path(t_)
+        kopya(t)
+        # askıdaki adlı sürüm (noindex) dizine girmez; index,follow'a çevrilirse ad sızar ve DURUR
+        dizin_uret(t, kaynak=t, sessiz=True)
+        d = (t / "vaka" / "index.html").read_text(encoding="utf-8")
+        sonuc.append(("geçti" if "supervise-geo" not in d and "danismanlik-gorunurluk" in d else "KALDI")
+                     + ": yeşil basım askıdaki adlı sürümü listelemez, adsız vakayı listeler")
+        degistir(t, "vaka/supervise-geo/index.html", 'content="noindex', 'content="index,follow" data-x="')
+        try:
+            dizin_uret(t, kaynak=t, sessiz=True)
+            sonuc.append("KALDI: askı kalkmadan index,follow olan adlı sürüm dizine girdi")
+        except DizinDurdu:
+            sonuc.append("geçti: adlı sürüm dizine girerse müşteri adı kapısı durur")
+    for s in sonuc:
+        print(s)
+    kaldi = [s for s in sonuc if s.startswith("KALDI")]
+    print("kur_vaka --dizin-sina: %d/%d geçti" % (len(sonuc) - len(kaldi), len(sonuc)))
+    return 1 if kaldi else 0
+
+
 # --- SINAMA --------------------------------------------------------------------------------------
 def sina():
     """Kırmızı: her biri DURMALI ve hiçbir dosya yazılmamalı. Yeşil: gerçek anonim md geçmeli; iki izin
@@ -823,6 +1171,15 @@ def sina():
 
 
 if __name__ == "__main__":
+    if "--dizin-sina" in sys.argv:
+        sys.exit(dizin_sina())
+    if "--dizin" in sys.argv:
+        try:
+            dizin_uret()
+        except VakaDurdu as e:
+            print(e, file=sys.stderr)
+            sys.exit(2)
+        sys.exit(0)
     if "--sina" in sys.argv:
         sina()
     else:
