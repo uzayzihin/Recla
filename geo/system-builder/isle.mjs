@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, realpathSync } fr
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { takipPlani, ayniOturum } from './takip.mjs';
+import { kayitPlani, ayniOturum } from './takip.mjs';
 import { soruIsle, kriterTablosu } from './kriter.mjs';
 import { fisUret } from './pr-fisi.mjs';
 
@@ -22,8 +22,8 @@ export function kosuIsle(kayitDizini, motor = 'chatgpt', engeller = []) {
   const kosuIsleTek = (s, f) => {
     const kayit = JSON.parse(readFileSync(path.join(md, f), 'utf8'));
     const ilkAst = kayit.turlar.find((x) => x.rol === 'assistant');
-    const plan = takipPlani(s.dil, (ilkAst && ilkAst.varliklar[0]) || null);
-    return { dosya: f, zaman: kayit.zaman, oturum: kayit.oturum, ayniOturum: ayniOturum(kayit, s.sorgu, plan), ...soruIsle(s.q, kayit) };
+    const plan = kayitPlani(kayit, s.dil, kayit.plan ? (kayit.ilkAd ?? null) : (ilkAst && ilkAst.varliklar[0]) || null);
+    return { dosya: f, zaman: kayit.zaman, oturum: kayit.oturum, konum: kayit.konum ?? null, ayniOturum: ayniOturum(kayit, s.sorgu, plan), ...soruIsle(s.q, kayit) };
   };
   const satir = [];
   for (const s of sorular) {
@@ -85,14 +85,20 @@ export function tabloMd(sonuc) {
   const k = sonuc.kosu || { en_az: 0, en_cok: 0 };
   const kosuMetni = (k.en_az === k.en_cok ? `${k.en_az}` : `${k.en_az}-${k.en_cok}`) + (k.dosya > k.en_cok ? ` geçerli (dosya ${k.dosya})` : '')
     + (k.en_az >= 3 ? ' (ders eşiği ≥ 3 sağlandı)' : ' (ders eşiği ≥ 3; sıra iddiası yok)');
-  t.push(`Motor: ${sonuc.motor} · kod: ${sonuc.kod || '[bilinmiyor]'} · koşu: ${kosuMetni} · konum: ${sonuc.konum || '[ÖLÇÜLMEDİ] motor ayarı yok (girişsiz), IP ülkesi kaydedilmedi'}`, '');
+  // konum: kayıtların kendi alanından (elle kayıtta kullanıcı yazar); yoksa ölçülmedi
+  const konumlar = [...new Set(sonuc.satir.filter((x) => x.olculdu && x.konum).map((x) => x.konum))];
+  const konum = sonuc.konum || (konumlar.length ? konumlar.join(' / ') : '[ÖLÇÜLMEDİ] motor ayarı yok (girişsiz), IP ülkesi kaydedilmedi');
+  t.push(`Motor: ${sonuc.motor} · kod: ${sonuc.kod || '[bilinmiyor]'} · koşu: ${kosuMetni} · konum: ${konum}`, '');
   t.push(`| q | Dil | Sorgu | Aynı oturum | İlk cevaptaki adlar (sıra) | Kaynak (türler) | Recla | Kriter beyanı (T1/T2/T3) | Seçim beyanı (T1-T2) |`, '|---|---|---|---|---|---|---|---|---|');
   for (const s of sonuc.satir) {
     if (!s.olculdu) { t.push(`| ${s.q} | ${s.dil} | ${s.sorgu} | ÖLÇÜLEMEDİ: ${s.sebep} | | | | | |`); continue; }
     const tur = Object.entries(s.kaynakTurleri).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(' · ') || '—';
     const kr = Object.entries(s.kriterler).map(([k, v]) => `${k}:${['T1', 'T2', 'T3'].filter((x) => v[x]).join('')}`).join(' ') || '—';
+    // Recla tüm geçerli koşulardan (reclaBirlesik); ders planında ek olarak ana koşunun L+S liste sırası, site sayısı, sponsorlu
     const R = s.recla;
-    const r = R.anildi ? `EVET ${R.anildi}/${R.kosu} koşu (metin ${R.metin} · kaynak ${R.kaynak} · sıra ortanca ${R.siraOrtanca ?? '—'})` : `hayır (0/${R.kosu} koşu)`;
+    const ilk = R.anildi ? `EVET ${R.anildi}/${R.kosu} koşu (metin ${R.metin} · kaynak ${R.kaynak} · sıra ortanca ${R.siraOrtanca ?? '—'})` : `hayır (0/${R.kosu} koşu)`;
+    const liste = s.liste ? ` · L+S liste sırası ${s.sira ?? '—'}/${s.liste.length} · site ${s.siteSayisi ?? '—'} · sponsorlu ${s.sponsorlu === null ? '—' : s.sponsorlu ? 'evet' : 'hayır'}` : '';
+    const r = ilk + liste;
     t.push(`| ${s.q} | ${s.dil} | ${s.sorgu} | ${s.ayniOturum.tamam ? 'evet' : 'HAYIR: ' + s.ayniOturum.sorun.join('; ')} | ${s.adlar.slice(0, 6).join(', ') || '— (adlı varlık yok)'} | ${s.kaynak} (${tur}) | ${r} | ${kr} | ${s.beyan || '—'} |`);
   }
   t.push('', '| Kriter | Ders (GEO-DERS-DERIN §1) | Beyan eden soru | T1 · T2 · T3 | Durum |', '|---|---|---|---|---|');

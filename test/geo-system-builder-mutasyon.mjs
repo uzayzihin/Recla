@@ -19,7 +19,7 @@ export const MUTASYONLAR = [
   ['katlama-yok', 'kriter.mjs', /export const katla = \(s\) => [^\n]*/, "export const katla = (s) => String(s ?? '').toLowerCase();"],
   ['basin-katli', 'kriter.mjs', "{ tr: 'basın' }", "'basin'"],
   ['recla-genis', 'kriter.mjs', 'export const RECLA = /(^|[^a-z0-9])recla([^a-z0-9]|$)/i;', 'export const RECLA = /recla/i;'],
-  ['reclaim-sira', 'kriter.mjs', 'adlar.findIndex((a) => RECLA.test(a))', 'adlar.findIndex((a) => /recla/i.test(a))'],
+  ['reclaim-sira', 'kriter.mjs', 'l.findIndex((a) => RECLA.test(a))', 'l.findIndex((a) => /recla/i.test(a))'],
   ['author-kok', 'kriter.mjs', "govde: [/(^|[^a-z])authors?([^a-z]|$)/, 'yazar',", "govde: ['author', 'yazar',"],
   ['k18-eski', 'kriter.mjs', /govde: \[\n {4}\/\/ yalnız YAYIN TÜRÜ[\s\S]*?\n {4}\/\(\^\|\[\^a-z\]\)\(vs\|versus\)[^\n]*\]/, "govde: ['comparison', 'karsilastirma', /(^|[^a-z])vs\\.?([^a-z]|$)/, 'versus', 'alternatif', 'alternative']"],
   ['k18-alternatif', 'kriter.mjs', '/(karsilastirma(li)?|comparison)( \\/ alternatif)?[ -](sayfa', '/(karsilastirma(li)?|comparison|alternatif|alternatives?)[^.\\n]{0,25}(sayfa'],
@@ -47,6 +47,17 @@ export const MUTASYONLAR = [
   ['recla-gecersiz-de', 'isle.mjs', 'const g = kosular.filter((k) => k.gecerli);', 'const g = kosular;'],
   ['k18-araya-ad', 'kriter.mjs', "( \\/ alternatif)?[ -](sayfa", "[^.\\n]{0,25}(sayfa"],
   ['kirli-isaretsiz', 'isle.mjs', "(git('status', '--porcelain', '--', '.').stdout || '').trim() ? '+kirli' : ''", "''"],
+  // v2 · Google AI Modu elle koşu kaydı
+  ['elle-metin-sonu', 'elle-kayit.mjs', '(?=\\n## TUR |\\s*(?![\\s\\S]))/gm', '(?=\\n## TUR |\\s*$)/gm'],
+  ['elle-oturum-yok', 'elle-kayit.mjs', '  if (!ayni.tamam) hata.push(...ayni.sorun);\n', ''],
+  ['elle-udm-yok', 'elle-kayit.mjs', '  if (!/[?&]udm=50(&|$)/.test(adres)) hata.push', '  if (false) hata.push'],
+  ['elle-engel-yok', 'elle-kayit.mjs', '  if (engel) return { engel };\n', ''],
+  ['ders-neden-yeri', 'kriter.mjs', "const nedenBas = kayit.plan === 'ders' ? null : ders ? 3 : 1;", 'const nedenBas = 1;'],
+  ['tablo-baslik-atlanmaz', 'kriter.mjs', '    if (!ad || /^(#|no|sıra|sira|ad|adı|name|şirket|sirket|company|firma|business)$/i.test(ad)) continue;', '    if (!ad) continue;'],
+  ['sira-listeden-degil', 'kriter.mjs', 'const l = liste || adlar;', 'const l = adlar;'],
+  ['ders-istemi-bozuk', 'takip.mjs', 'do not include any businesses from this list.', 'do not repeat.'],
+  ['tablo-liste-yok', 'isle.mjs', '    const r = ilk + liste;', '    const r = ilk;'],
+  ['tablo-konum-yok', 'isle.mjs', "konumlar.length ? konumlar.join(' / ') :", "false ? '' :"],
 ];
 
 // Temel çizgi: DEĞİŞTİRİLMEMİŞ kopyada 0 test düşmeli; yoksa mutasyon sayıları kopyalamanın kendi hatasını da sayar

@@ -165,6 +165,25 @@ export function adlarMetinden(metin, kaynaklar = null) {
 }
 
 /**
+ * Yapıştırılmış tablodan ad sütunu (ders L/S istemi "in a table that includes the name, …"): satır başına ilk hücre.
+ * Biçimler: markdown (| Ad | … |), sekmeli (Ad\t…). Başlık satırı (ad/name/şirket/company) ve ayraç (|---|) atılır; sıra korunur.
+ */
+export function tabloAdlari(metin) {
+  const adlar = [];
+  for (const ham of String(metin).split('\n')) {
+    const satir = ham.trim();
+    let hucre = null;
+    if (satir.startsWith('|')) { if (/^\|?\s*:?-{3,}/.test(satir)) continue; hucre = satir.split('|')[1]; }
+    else if (satir.includes('\t')) hucre = satir.split('\t')[0];
+    if (hucre === null || hucre === undefined) continue;
+    const ad = hucre.replace(/\*\*/g, '').replace(/^\d+[.)]\s*/, '').trim();
+    if (!ad || /^(#|no|sıra|sira|ad|adı|name|şirket|sirket|company|firma|business)$/i.test(ad)) continue;
+    if (!adlar.includes(ad)) adlar.push(ad);
+  }
+  return adlar;
+}
+
+/**
  * Bir soru dökümünü işler. `kayit` = yakalayıcı JSON'u ({turlar:[{rol, metin, kaynaklar, varliklar}]}).
  * Dönüş: { q, adlar, kaynakTurleri{}, kriterler{kod:{T1,T2,T3}}, reclaAnildi }.
  */
@@ -173,23 +192,30 @@ export const RECLA = /(^|[^a-z0-9])recla([^a-z0-9]|$)/i;
 
 export function soruIsle(q, kayit) {
   const ast = (kayit.turlar || []).filter((x) => x.rol === 'assistant');
+  // Plan: v1 = [ilk, T1, T2, T3] · 'ders' = [ilk, L, S] · 'ders+neden' = [ilk, L, S, T1, T2, T3] (takip.kayitPlani)
+  const ders = kayit.plan === 'ders' || kayit.plan === 'ders+neden';
+  const nedenBas = kayit.plan === 'ders' ? null : ders ? 3 : 1;
+  const liste = ders ? [...tabloAdlari((ast[1] || {}).metin || ''), ...tabloAdlari((ast[2] || {}).metin || '')].filter((a, i, d) => d.indexOf(a) === i) : null;
   const ilk = ast[0] || { metin: '', kaynaklar: [], varliklar: [] };
   const adKaynagi = (ilk.varliklar || []).length ? 'varlik' : 'metin';
   const adlar = adKaynagi === 'varlik' ? ilk.varliklar : adlarMetinden(ilk.metin, ilk.kaynaklar || []);
   const kaynakTurleri = {};
   for (const k of ilk.kaynaklar || []) { const t = kaynakTuru(k.url, k.baslik, adlar); kaynakTurleri[t] = (kaynakTurleri[t] || 0) + 1; }
   const kriterler = {};
-  ['T1', 'T2', 'T3'].forEach((tur, i) => {
-    const c = ast[i + 1];
+  if (nedenBas !== null) ['T1', 'T2', 'T3'].forEach((tur, i) => {
+    const c = ast[i + nedenBas];
     if (!c) return;
     for (const kod of kriterBul(c.metin)) (kriterler[kod] ||= {})[tur] = true;
   });
   const hepsi = ast.map((x) => x.metin + ' ' + (x.kaynaklar || []).map((k) => k.url).join(' ')).join(' ');
   return {
-    q, adlar, adKaynagi, sira: (() => { const i = adlar.findIndex((a) => RECLA.test(a)); return i >= 0 ? i + 1 : null; })(),
+    q, adlar, adKaynagi, liste,
+    // sıra: ders planında L+S listesindeki yer (≤ 40), v1'de ilk cevabın ad sırası
+    sira: (() => { const l = liste || adlar; const i = l.findIndex((a) => RECLA.test(a)); return i >= 0 ? i + 1 : null; })(),
+    siteSayisi: kayit.siteSayisi ?? null, sponsorlu: kayit.sponsorlu ?? null,
     kaynaklar: (ilk.kaynaklar || []).map((k) => k.url), kaynak: (ilk.kaynaklar || []).length, kaynakTurleri, kriterler,
     reclaAnildi: { ilkCevap: RECLA.test(ilk.metin), ilkKaynak: (ilk.kaynaklar || []).some((k) => /^recla\.app$/.test(alanAdi(k.url))), herhangiTur: RECLA.test(hepsi) },
-    beyan: beyanTuru(ast.slice(1, 3).map((c) => c.metin)),   // T1 + T2
+    beyan: nedenBas === null ? null : beyanTuru(ast.slice(nedenBas, nedenBas + 2).map((c) => c.metin)),   // T1 + T2
   };
 }
 

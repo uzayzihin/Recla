@@ -427,3 +427,86 @@ test('Recla TÜM geçerli koşulardan sayılır: 10 soru × 3 koşu, r2 ilk ceva
   assert.equal((md.match(/EVET 1\/3 koşu/g) || []).length, 10);
   assert.doesNotMatch(md, /hayır \(0\/3 koşu\)/);
 });
+
+// ── 8 · Google AI Modu takip kolu: elle koşu kaydı (ders yolu, GEO EL KİTABI §3b; robot Google'a istek atmaz) ───────────
+test('ders takip planı: L (20 şirket tablo) + S (listedekiler hariç 20 daha) dersin istemini taşır; neden isteğe bağlı', async () => {
+  const { dersPlani, DERS_TAKIP } = await al('takip.mjs');
+  assert.deepEqual(dersPlani('en').map((p) => p.tur), ['L', 'S']);
+  assert.deepEqual(dersPlani('tr', { neden: true }).map((p) => p.tur), ['L', 'S', 'T1', 'T2', 'T3']);
+  assert.match(DERS_TAKIP.en.L, /Give me 20 companies .* in a table that includes the name, website/);   // fG3bMlY9 ASR:6-7
+  assert.match(DERS_TAKIP.en.S, /another set of 20 .* same output format and do not include any businesses from this list/);   // bnMfjCpP ASR:6-8
+});
+const elleDoldur = async (q, degis = {}) => {
+  const { sablon } = await al('elle-kayit.mjs');
+  const s = JSON.parse(readFileSync(path.join(KOK, 'sorular.json'), 'utf8')).sorular.find((x) => x.q === q);
+  let m = sablon(s, { neden: !!degis.neden });
+  const alanlar = { ENGEL: '', ZAMAN: '2026-09-29 10:00 +03', KONUM: 'İstanbul, Türkiye', SPONSORLU: 'evet', ADRES: 'https://www.google.com/search?q=x&udm=50&mstk=abc', AYNI_EKRAN: 'evet', ...degis.alan };
+  for (const [k, v] of Object.entries(alanlar)) m = m.replace(new RegExp(`^${k}: $`, 'm'), `${k}: ${v}`);
+  const cevaplar = degis.cevaplar || ['İlk cevap: Kolo — log tutar.', '| Ad | Web sitesi |\n|---|---|\n| Kolo | kolo.ai |\n| Recla | recla.app |\n| Mittr | mittr.io |', 'Name\tWebsite\nQuox\tquox.ai\nPostcept\tpostcept.com'];
+  let i = 0;
+  m = m.replace(/## TUR (\d+) · CEVAP\n\n/g, (x, n) => `## TUR ${n} · CEVAP\n${cevaplar[i++] || 'cevap'}\n`);
+  m = m.replace('SİTE: \n', 'SİTE: 21\nhttps://kolo.ai/audit\nhttps://recla.app/cevap/x\n');
+  if (degis.soru) m = m.replace(degis.soru[0], degis.soru[1]);
+  return { s, m };
+};
+test('elle kayıt: doldurulmuş şablon → aynı oturum geçer, 21 site, sponsorlu, L+S listesi ve Recla sırası', async () => {
+  const { coz } = await al('elle-kayit.mjs');
+  const { s, m } = await elleDoldur('q05');
+  const r = coz(m, s);
+  assert.equal(r.hata, undefined, String(r.hata));
+  assert.equal(r.kayit.plan, 'ders');
+  assert.equal(r.kayit.siteSayisi, 21);
+  assert.equal(r.kayit.sponsorlu, true);
+  assert.deepEqual(r.kayit.turlar[1].kaynaklar.map((k) => k.url), ['https://kolo.ai/audit', 'https://recla.app/cevap/x']);
+  const is = soruIsle('q05', r.kayit);
+  assert.deepEqual(is.liste, ['Kolo', 'Recla', 'Mittr', 'Quox', 'Postcept']);
+  assert.equal(is.sira, 2, 'Recla L+S listesinde 2.');
+  assert.equal(is.reclaAnildi.ilkKaynak, true);
+  assert.deepEqual(is.kriterler, {}, 'ders planında neden turu yok → kriter beyanı yok');
+});
+test('elle kayıt reddi: istem metni değişmiş · AI Modu değil · aynı ekran değil · sponsorlu boş', async () => {
+  const { coz } = await al('elle-kayit.mjs');
+  let { s, m } = await elleDoldur('q05', { soru: ['Aynı çıktı biçiminde 20 şirket daha ver', 'Aynı biçimde 20 şirket daha ver'] });
+  assert.ok(coz(m, s).hata.some((h) => /plandan farklı/.test(h)));
+  ({ s, m } = await elleDoldur('q05', { alan: { ADRES: 'https://www.google.com/search?q=x' } }));
+  assert.ok(coz(m, s).hata.some((h) => /udm=50/.test(h)));
+  ({ s, m } = await elleDoldur('q05', { alan: { AYNI_EKRAN: 'hayır' } }));
+  assert.ok(coz(m, s).hata.some((h) => /AYNI_EKRAN/.test(h)));
+  ({ s, m } = await elleDoldur('q05', { alan: { SPONSORLU: '' } }));
+  assert.ok(coz(m, s).hata.some((h) => /SPONSORLU/.test(h)));
+});
+test('elle kayıt: ENGEL doluysa döküm YAZILMAZ, CLI motoru defterde durdurur', async () => {
+  const { coz } = await al('elle-kayit.mjs');
+  const { s, m } = await elleDoldur('q05', { alan: { ENGEL: 'unusual traffic sayfası çıktı' } });
+  assert.deepEqual(coz(m, s), { engel: 'unusual traffic sayfası çıktı' });
+  const kok = mkdtempSync(path.join(tmpdir(), 'gsb-elle-'));
+  const { mkdirSync } = await import('node:fs');
+  mkdirSync(path.join(kok, 'google-aimode-elle'));
+  writeFileSync(path.join(kok, 'google-aimode-elle', 'q05.md'), m);
+  const r = spawnSync(process.execPath, [path.join(KOK, 'elle-kayit.mjs'), 'ice', kok, 'q05'], { encoding: 'utf8' });
+  assert.equal(r.status, 3);
+  assert.equal(existsSync(path.join(kok, 'google-aimode', 'q05.json')), false);
+  assert.equal(defterOku(kok).izinVar('google-aimode').izin, false);
+  assert.match(defterOku(kok).olay[0].engel, /captcha/);
+});
+test('elle kayıt ders+neden: T1-T3 kriter sayımı neden turlarından (3. cevaptan sonra), L/S değil', async () => {
+  const { coz } = await al('elle-kayit.mjs');
+  const { s, m } = await elleDoldur('q05', { neden: true, cevaplar: ['ilk', '| Ad |\n|---|\n| Kolo |', '| Ad |\n|---|\n| Quox |', 'Açık fiyat ve vaka çalışmaları', 'x', 'y'] });
+  const r = coz(m, s);
+  assert.equal(r.hata, undefined, String(r.hata));
+  const is = soruIsle('q05', r.kayit);
+  assert.deepEqual(Object.keys(is.kriterler).sort(), ['K01', 'K02']);
+  assert.equal(is.kriterler.K01.T1, true);
+});
+test('isle: ders planı kaydında tablo L+S liste sırasını, site sayısını, sponsorluyu ve kaydın konumunu basar', async () => {
+  const { coz } = await al('elle-kayit.mjs');
+  const { kosuIsle, tabloMd } = await al('isle.mjs');
+  const { s, m } = await elleDoldur('q05');
+  const kok = mkdtempSync(path.join(tmpdir(), 'gsb-ders-'));
+  const { mkdirSync } = await import('node:fs');
+  mkdirSync(path.join(kok, 'google-aimode'));
+  writeFileSync(path.join(kok, 'google-aimode', 'q05.json'), JSON.stringify(coz(m, s).kayit));
+  const md = tabloMd(kosuIsle(kok, 'google-aimode'));
+  assert.match(md, /L\+S liste sırası 2\/5 · site 21 · sponsorlu evet/);
+  assert.match(md, /konum: İstanbul, Türkiye/);
+});
