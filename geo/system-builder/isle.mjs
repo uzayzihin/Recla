@@ -15,22 +15,29 @@ const BURASI = path.dirname(fileURLToPath(import.meta.url));
 
 export function kosuIsle(kayitDizini, motor = 'chatgpt', engeller = []) {
   const { sorular } = JSON.parse(readFileSync(path.join(BURASI, 'sorular.json'), 'utf8'));
-  const satir = [];
-  for (const s of sorular) {
-    const dosya = path.join(kayitDizini, motor, `${s.q}.json`);
-    if (!existsSync(dosya)) { satir.push({ ...s, olculdu: false, sebep: 'dosya yok' }); continue; }
-    const kayit = JSON.parse(readFileSync(dosya, 'utf8'));
+  const md = path.join(kayitDizini, motor);
+  const dosyalar = existsSync(md) ? readdirSync(md).sort() : [];
+  // Bir sorunun her koşusu (qNN.json + tekrarlar qNN-rK.json) işlenir; yalnız aynı-oturum sınamasını geçen koşu sayılır.
+  // "Eşik sağlandı" DOSYA sayısından değil İŞLENMİŞ GEÇERLİ koşu sayısından çıkar (denetçi #106 @9fa6574).
+  const kosuIsleTek = (s, f) => {
+    const kayit = JSON.parse(readFileSync(path.join(md, f), 'utf8'));
     const ilkAst = kayit.turlar.find((x) => x.rol === 'assistant');
     const plan = takipPlani(s.dil, (ilkAst && ilkAst.varliklar[0]) || null);
-    const oturum = ayniOturum(kayit, s.sorgu, plan);
-    satir.push({ ...s, olculdu: true, zaman: kayit.zaman, oturum: kayit.oturum, ayniOturum: oturum, ...soruIsle(s.q, kayit) });
+    return { dosya: f, zaman: kayit.zaman, oturum: kayit.oturum, ayniOturum: ayniOturum(kayit, s.sorgu, plan), ...soruIsle(s.q, kayit) };
+  };
+  const satir = [];
+  for (const s of sorular) {
+    const fs = dosyalar.filter((f) => new RegExp(`^${s.q}(-r[1-9])?\\.json$`).test(f));
+    if (!fs.includes(`${s.q}.json`)) { satir.push({ ...s, olculdu: false, sebep: 'dosya yok', kosular: [] }); continue; }
+    const kosular = fs.map((f) => kosuIsleTek(s, f));
+    const ana = kosular.find((k) => k.dosya === `${s.q}.json`);
+    // kriter tablosu ana koşudan (takip cevapları); anılma/sıra her geçerli koşudan (ders C1: çok koşu)
+    satir.push({ ...s, olculdu: true, ...ana, kosular: kosular.map((k) => ({ dosya: k.dosya, gecerli: k.ayniOturum.tamam, reclaAnildi: k.reclaAnildi, sira: k.sira, adlar: k.adlar })) });
   }
   const gecerli = satir.filter((x) => x.olculdu && x.ayniOturum.tamam);
-  // koşu sayısı dosyalardan: qNN.json + qNN-rK.json (kayıt sunucusunun izinli tekrar adları); sabit metin değil (denetçi @30d7e85)
-  const md = path.join(kayitDizini, motor);
-  const dosyalar = existsSync(md) ? readdirSync(md) : [];
-  const kosuSay = sorular.map((s) => dosyalar.filter((f) => new RegExp(`^${s.q}(-r[1-9])?\\.json$`).test(f)).length).filter((n) => n > 0);
-  const kosu = kosuSay.length ? { en_az: Math.min(...kosuSay), en_cok: Math.max(...kosuSay) } : { en_az: 0, en_cok: 0 };
+  const kosuSay = satir.filter((x) => x.olculdu).map((x) => x.kosular.filter((k) => k.gecerli).length);
+  const dosyaSay = satir.filter((x) => x.olculdu).map((x) => x.kosular.length);
+  const kosu = kosuSay.length ? { en_az: Math.min(...kosuSay), en_cok: Math.max(...kosuSay), dosya: Math.max(...dosyaSay) } : { en_az: 0, en_cok: 0, dosya: 0 };
   return { motor, sorular, satir, tablo: kriterTablosu(gecerli), engeller, kosu };
 }
 
@@ -38,7 +45,8 @@ export function tabloMd(sonuc) {
   const t = [];
   // ders C1: konum ve koşu sayısı her tabloda (Ç3 · Ç4)
   const k = sonuc.kosu || { en_az: 0, en_cok: 0 };
-  const kosuMetni = (k.en_az === k.en_cok ? `${k.en_az}` : `${k.en_az}-${k.en_cok}`) + (k.en_az >= 3 ? ' (ders eşiği ≥ 3 sağlandı)' : ' (ders eşiği ≥ 3; sıra iddiası yok)');
+  const kosuMetni = (k.en_az === k.en_cok ? `${k.en_az}` : `${k.en_az}-${k.en_cok}`) + (k.dosya > k.en_cok ? ` geçerli (dosya ${k.dosya})` : '')
+    + (k.en_az >= 3 ? ' (ders eşiği ≥ 3 sağlandı)' : ' (ders eşiği ≥ 3; sıra iddiası yok)');
   t.push(`Motor: ${sonuc.motor} · kod: ${sonuc.kod || '[bilinmiyor]'} · koşu: ${kosuMetni} · konum: ${sonuc.konum || '[ÖLÇÜLMEDİ] motor ayarı yok (girişsiz), IP ülkesi kaydedilmedi'}`, '');
   t.push(`| q | Dil | Sorgu | Aynı oturum | İlk cevaptaki adlar (sıra) | Kaynak (türler) | Recla | Kriter beyanı (T1/T2/T3) | Seçim beyanı (T1-T2) |`, '|---|---|---|---|---|---|---|---|---|');
   for (const s of sonuc.satir) {

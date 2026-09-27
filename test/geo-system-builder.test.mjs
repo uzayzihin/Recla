@@ -200,6 +200,7 @@ const YANLIS_POZITIF = [
   ['Kaynak seçimi: Önceki yanıtta web araştırması yapmadığım için herhangi bir dış kaynak, şirket veya araç hakkında güncel bir karşılaştırma yapmadım.', 'K18'], // q01 T1
   ['Creator vs agency vs brand', 'K18'],                                                 // q09 T1
   ['I can build a 10-criteria comparison matrix for you.', 'K18'],
+  ['Alternatif içerik stratejisi', 'K18'],                                                // [TÜRETİLDİ] denetçi #106 @9fa6574
   // [TÜRETİLDİ] külliyatta yok, ek kuralı genel olduğu için sınanır (denetçi #106)
   ['Eylül itibariyle geçerli', 'K11'], ['Bu sonuç farklı yorumlanabilir.', 'K03'], ['En yüksek puanlanan araç', 'K03'],
 ];
@@ -211,7 +212,7 @@ test('kriter çıkarımı: aynı gövdelerin DOĞRU kullanımları hâlâ eşle�
     ['Konumu İstanbul', 'K06'], ['Müşteri yorumları', 'K03'], ['Google puanı 4,8', 'K03'], ['author bio with credentials', 'K17'], ['current pricing', 'K07'],
     ['Düzenli müşteri yorumları ve yorumlara verilen yanıtlar', 'K03'], ['Yorumların sayısı, içeriği ve puanları önemli', 'K03'],
     ['doğrulanabilir kanıtların bulunması', 'K02'], ['fiyatlandırma sayfası', 'K01'], ['bütçeyle başlayın', 'K14'],
-    ['Karşılaştırmalı içerikler yayınlayın', 'K18'], ['5. Karşılaştırma / alternatif içerikleri', 'K18'], ["Cheerful's own comparison article says", 'K18'], ['Publish a vs page', 'K18']]) {
+    ['Karşılaştırmalı içerikler yayınlayın', 'K18'], ['5. Karşılaştırma / alternatif içerikleri', 'K18'], ["Cheerful's own comparison article says", 'K18'], ['Publish a vs page', 'K18'], ['Create an alternatives page', 'K18'], ['Rakip alternatifler sayfası', 'K18']]) {
     assert.ok(kriterBul(m).includes(kod), `${kod} kaçtı: ${m}`);
   }
 });
@@ -330,7 +331,7 @@ test('tarayıcı betiği engel listesi motor kapısıyla aynı sonucu verir', ()
   for (const [url, metin] of KULLIYAT) assert.equal(w.__gsbEngel(url, metin), engelTespit({ url, metin }), `${url} | ${metin}`);
 });
 
-test('isle: koşu sayısı dosyalardan hesaplanır (sabit "koşu: 1" değil)', async () => {
+test('isle: koşu sayısı işlenmiş GEÇERLİ koşulardan (sabit "koşu: 1" ya da dosya sayısı değil)', async () => {
   const { kosuIsle, tabloMd } = await al('isle.mjs');
   const kok = mkdtempSync(path.join(tmpdir(), 'gsb-isle-'));
   const { mkdirSync } = await import('node:fs');
@@ -340,8 +341,13 @@ test('isle: koşu sayısı dosyalardan hesaplanır (sabit "koşu: 1" değil)', a
   const k = JSON.stringify(kayitYap('o1', [soru, ...plan.map((p) => p.metin)]));
   for (const f of ['q01.json', 'q01-r2.json']) writeFileSync(path.join(kok, 'chatgpt', f), k);
   assert.match(tabloMd(kosuIsle(kok, 'chatgpt')), /koşu: 2 \(ders eşiği ≥ 3; sıra iddiası yok\)/);
-  writeFileSync(path.join(kok, 'chatgpt', 'q01-r3.json'), k);
-  assert.match(tabloMd(kosuIsle(kok, 'chatgpt')), /koşu: 3 \(ders eşiği ≥ 3 sağlandı\)/);
+  // tekrar dosyası aynı-oturum sınamasını geçmezse sayılmaz: 3 dosya ≠ 3 koşu (denetçi #106 @9fa6574)
+  writeFileSync(path.join(kok, 'chatgpt', 'q01-r3.json'), JSON.stringify(kayitYap(null, [soru, ...plan.map((p) => p.metin)])));
+  const s3 = kosuIsle(kok, 'chatgpt');
+  assert.equal(s3.satir[0].kosular.length, 3, 'tekrar dosyaları işlenir');
+  assert.match(tabloMd(s3), /koşu: 2 geçerli \(dosya 3\) \(ders eşiği ≥ 3; sıra iddiası yok\)/);
+  writeFileSync(path.join(kok, 'chatgpt', 'q01-r4.json'), k);
+  assert.match(tabloMd(kosuIsle(kok, 'chatgpt')), /koşu: 3 geçerli \(dosya 4\) \(ders eşiği ≥ 3 sağlandı\)/);
 });
 
 test('kayıt sunucusu: her döküm kullanıcı mesajı kadar hız sayacını artırır; iki hızlı döküm (8 mesaj) motoru bekletir', () => {

@@ -98,7 +98,9 @@ export const KRITERLER = [
   { kod: 'K18', ad: 'Rakip karşılaştırma sayfası', ders: ['K11'], govde: [
     // yalnız YAYIN TÜRÜ: şirketin yayımladığı karşılaştırma sayfası/içeriği. Modelin kendi yaptığı karşılaştırma ("karşılaştırma
     // yapmadım", "creator vs agency", tablo) kriter değildir (28 Eyl denetçisi @30d7e85: T1'deki 5 isabetin 5'i bu türdendi).
-    /(karsilastirma(li)?|comparison|alternatif|alternatives?)[^.\n]{0,25}(sayfa|icerik|yazi|makale|page|content|article|post)/,
+    /(karsilastirma(li)?|comparison)[^.\n]{0,25}(sayfa|icerik|yazi|makale|page|content|article|post)/,
+    // "alternatif" tek başına içerik sözüyle yetmez ("Alternatif içerik stratejisi" = başka strateji); yalnız alternatif SAYFASI
+    /(^|[^a-z])(alternatif(ler)?|alternatives?)[ -](sayfa|page)/,
     /(^|[^a-z])(vs|versus)\.? (page|pages|sayfa)/], recla: '/cevap/geo-araclari-ve-hizmetleri-karsilastirma türü sayfa' },
 ];
 
