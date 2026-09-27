@@ -200,7 +200,8 @@ const YANLIS_POZITIF = [
   ['Kaynak seçimi: Önceki yanıtta web araştırması yapmadığım için herhangi bir dış kaynak, şirket veya araç hakkında güncel bir karşılaştırma yapmadım.', 'K18'], // q01 T1
   ['Creator vs agency vs brand', 'K18'],                                                 // q09 T1
   ['I can build a 10-criteria comparison matrix for you.', 'K18'],
-  ['Alternatif içerik stratejisi', 'K18'],                                                // [TÜRETİLDİ] denetçi #106 @9fa6574
+  ['Alternatif içerik stratejisi', 'K18'],
+  ['Run a comparison of page speed across tools.', 'K18'],                               // [TÜRETİLDİ] denetçi #106 @2529a85                                                // [TÜRETİLDİ] denetçi #106 @9fa6574
   // [TÜRETİLDİ] külliyatta yok, ek kuralı genel olduğu için sınanır (denetçi #106)
   ['Eylül itibariyle geçerli', 'K11'], ['Bu sonuç farklı yorumlanabilir.', 'K03'], ['En yüksek puanlanan araç', 'K03'],
 ];
@@ -395,4 +396,34 @@ test('PR gövdesi fark tablosu: yalnız T1·T2·T3 değişen satır da girer (de
   const f = tabloFarki([k('K02', 9, 4, 4, 9), k('K03', 10, 8, 5, 10), k('K05', 9, 5, 4, 6)], [k('K02', 9, 3, 4, 9), k('K03', 9, 6, 4, 9), k('K05', 9, 5, 4, 6)]);
   assert.deepEqual(f.map((x) => x.kod), ['K02', 'K03']);
   assert.equal(f[0].turOnce + ' → ' + f[0].turSonra, '4·4·9 → 3·4·9');
+});
+
+test('Recla TÜM geçerli koşulardan sayılır: 10 soru × 3 koşu, r2 ilk cevapta Recla → tablo EVET 1/3, özet 10 soru (denetçi #106 @2529a85)', async () => {
+  const { kosuIsle, tabloMd, ozet } = await al('isle.mjs');
+  const { mkdirSync } = await import('node:fs');
+  const sorular = JSON.parse(readFileSync(path.join(KOK, 'sorular.json'), 'utf8')).sorular.slice(0, 10);
+  const kok = mkdtempSync(path.join(tmpdir(), 'gsb-recla-'));
+  mkdirSync(path.join(kok, 'chatgpt'));
+  for (const s of sorular) {
+    const tam = [s.sorgu, ...takipPlani(s.dil, null).map((p) => p.metin)];
+    for (const [f, recla] of [[`${s.q}.json`, false], [`${s.q}-r2.json`, true], [`${s.q}-r3.json`, false]]) {
+      const k = kayitYap(`o-${f}`, tam);
+      if (recla) k.turlar[1].metin = 'Recla — kanıtlı otomasyon';
+      writeFileSync(path.join(kok, 'chatgpt', f), JSON.stringify(k));
+    }
+  }
+  // aynı-oturum sınamasını GEÇMEYEN koşudaki Recla sayılmaz (oturum kimliği yok)
+  const bozuk = kayitYap(null, [sorular[0].sorgu, ...takipPlani(sorular[0].dil, null).map((p) => p.metin)]);
+  bozuk.turlar[1].metin = 'Recla — geçersiz koşu';
+  writeFileSync(path.join(kok, 'chatgpt', `${sorular[0].q}-r4.json`), JSON.stringify(bozuk));
+  const s = kosuIsle(kok, 'chatgpt');
+  const o = ozet(s);
+  assert.equal(s.satir[0].recla.kosu, 3, 'geçersiz r4 sayılmaz');
+  assert.equal(o.reclaSoru, 10);
+  assert.equal(o.reclaKosu, 10);
+  assert.equal(o.gecerliKosu, 30);
+  const md = tabloMd(s);
+  assert.match(md, /koşu: 3 geçerli \(dosya 4\) \(ders eşiği ≥ 3 sağlandı\)/);
+  assert.equal((md.match(/EVET 1\/3 koşu/g) || []).length, 10);
+  assert.doesNotMatch(md, /hayır \(0\/3 koşu\)/);
 });

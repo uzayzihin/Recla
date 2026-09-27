@@ -32,7 +32,8 @@ export function kosuIsle(kayitDizini, motor = 'chatgpt', engeller = []) {
     const kosular = fs.map((f) => kosuIsleTek(s, f));
     const ana = kosular.find((k) => k.dosya === `${s.q}.json`);
     // kriter tablosu ana koşudan (takip cevapları); anılma/sıra her geçerli koşudan (ders C1: çok koşu)
-    satir.push({ ...s, olculdu: true, ...ana, kosular: kosular.map((k) => ({ dosya: k.dosya, gecerli: k.ayniOturum.tamam, reclaAnildi: k.reclaAnildi, sira: k.sira, adlar: k.adlar })) });
+    const km = kosular.map((k) => ({ dosya: k.dosya, gecerli: k.ayniOturum.tamam, reclaAnildi: k.reclaAnildi, sira: k.sira, adlar: k.adlar }));
+    satir.push({ ...s, olculdu: true, ...ana, kosular: km, recla: reclaBirlesik(km) });
   }
   const gecerli = satir.filter((x) => x.olculdu && x.ayniOturum.tamam);
   const kosuSay = satir.filter((x) => x.olculdu).map((x) => x.kosular.filter((k) => k.gecerli).length);
@@ -49,6 +50,35 @@ export function kodSurumu(dizin) {
   return sha + ((git('status', '--porcelain', '--', '.').stdout || '').trim() ? '+kirli' : '');
 }
 
+/**
+ * Recla anılması TÜM GEÇERLİ koşulardan (ana + tekrarlar; yalnız aynı-oturumu geçenler). Tablo, özet ve PR gövdesi bunu okur.
+ * (Denetçi #106 @2529a85: yorum "her geçerli koşudan" diyordu ama tablo/özet yalnız ana koşuyu sayıyordu; 10 soru × 3 koşuda
+ *  r2'de 10/10 Recla varken tablo "Recla ilk cevapta 0" basıyordu.)
+ */
+export function reclaBirlesik(kosular) {
+  const g = kosular.filter((k) => k.gecerli);
+  const sira = g.map((k) => k.sira).filter((x) => x !== null && x !== undefined).sort((a, b) => a - b);
+  return {
+    kosu: g.length,
+    anildi: g.filter((k) => k.reclaAnildi.ilkCevap || k.reclaAnildi.ilkKaynak).length,
+    metin: g.filter((k) => k.reclaAnildi.ilkCevap).length,
+    kaynak: g.filter((k) => k.reclaAnildi.ilkKaynak).length,
+    siraOrtanca: sira.length ? sira[Math.floor((sira.length - 1) / 2)] : null,
+  };
+}
+
+/** Özet sayıları (CLI satırı ve PR gövdesi aynı kaynaktan). */
+export function ozet(sonuc) {
+  const g = sonuc.satir.filter((x) => x.olculdu);
+  return {
+    olculen: g.length, toplam: sonuc.satir.length, ayniOturum: g.filter((x) => x.ayniOturum.tamam).length,
+    reclaSoru: g.filter((x) => x.recla && x.recla.anildi > 0).length,
+    reclaKosu: g.reduce((t, x) => t + (x.recla ? x.recla.anildi : 0), 0), gecerliKosu: g.reduce((t, x) => t + (x.recla ? x.recla.kosu : 0), 0),
+    yontemsiz: g.filter((x) => x.beyan === 'yontemsiz').length, secimYok: g.filter((x) => x.beyan === 'secim-yok').length,
+  };
+}
+export const ozetSatiri = (o) => `ölçülen ${o.olculen}/${o.toplam} · aynı oturum ${o.ayniOturum} · Recla ilk cevapta ${o.reclaSoru} soru (${o.reclaKosu}/${o.gecerliKosu} geçerli koşu) · yöntemsiz ${o.yontemsiz} · seçim yok ${o.secimYok}`;
+
 export function tabloMd(sonuc) {
   const t = [];
   // ders C1: konum ve koşu sayısı her tabloda (Ç3 · Ç4)
@@ -61,7 +91,8 @@ export function tabloMd(sonuc) {
     if (!s.olculdu) { t.push(`| ${s.q} | ${s.dil} | ${s.sorgu} | ÖLÇÜLEMEDİ: ${s.sebep} | | | | | |`); continue; }
     const tur = Object.entries(s.kaynakTurleri).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(' · ') || '—';
     const kr = Object.entries(s.kriterler).map(([k, v]) => `${k}:${['T1', 'T2', 'T3'].filter((x) => v[x]).join('')}`).join(' ') || '—';
-    const r = s.reclaAnildi.ilkCevap || s.reclaAnildi.ilkKaynak ? `EVET (metin ${s.reclaAnildi.ilkCevap ? '✓' : '✗'} · kaynak ${s.reclaAnildi.ilkKaynak ? '✓' : '✗'} · sıra ${s.sira ?? '—'}/${s.adlar.length})` : `hayır (sıra —/${s.adlar.length})`;
+    const R = s.recla;
+    const r = R.anildi ? `EVET ${R.anildi}/${R.kosu} koşu (metin ${R.metin} · kaynak ${R.kaynak} · sıra ortanca ${R.siraOrtanca ?? '—'})` : `hayır (0/${R.kosu} koşu)`;
     t.push(`| ${s.q} | ${s.dil} | ${s.sorgu} | ${s.ayniOturum.tamam ? 'evet' : 'HAYIR: ' + s.ayniOturum.sorun.join('; ')} | ${s.adlar.slice(0, 6).join(', ') || '— (adlı varlık yok)'} | ${s.kaynak} (${tur}) | ${r} | ${kr} | ${s.beyan || '—'} |`);
   }
   t.push('', '| Kriter | Ders (GEO-DERS-DERIN §1) | Beyan eden soru | T1 · T2 · T3 | Durum |', '|---|---|---|---|---|');
@@ -86,5 +117,5 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   writeFileSync(path.join(dizin, 'tablo.md'), tabloMd(sonuc));
   writeFileSync(path.join(dizin, 'kriter-fisi.md'), fisUret({ tablo: sonuc.tablo, sorular: sonuc.sorular, olculen: sonuc.satir.filter((x) => x.olculdu && x.ayniOturum.tamam).map((x) => x.q), tarih: new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' }), kayitDizini: dizin.replace(/^.*\/Robotlar\//, 'Robotlar/') }));
   const g = sonuc.satir.filter((x) => x.olculdu);
-  console.log(`${motor}: ölçülen ${g.length}/${sonuc.satir.length} · aynı oturum ${g.filter((x) => x.ayniOturum.tamam).length} · Recla ilk cevapta ${g.filter((x) => x.reclaAnildi.ilkCevap || x.reclaAnildi.ilkKaynak).length} · yöntemsiz ${g.filter((x) => x.beyan === 'yontemsiz').length} · seçim yok ${g.filter((x) => x.beyan === 'secim-yok').length}`);
+  console.log(`${motor}: ${ozetSatiri(ozet(sonuc))}`);
 }

@@ -22,7 +22,7 @@ export const MUTASYONLAR = [
   ['reclaim-sira', 'kriter.mjs', 'adlar.findIndex((a) => RECLA.test(a))', 'adlar.findIndex((a) => /recla/i.test(a))'],
   ['author-kok', 'kriter.mjs', "govde: [/(^|[^a-z])authors?([^a-z]|$)/, 'yazar',", "govde: ['author', 'yazar',"],
   ['k18-eski', 'kriter.mjs', /govde: \[\n {4}\/\/ yalnız YAYIN TÜRÜ[\s\S]*?\n {4}\/\(\^\|\[\^a-z\]\)\(vs\|versus\)[^\n]*\]/, "govde: ['comparison', 'karsilastirma', /(^|[^a-z])vs\\.?([^a-z]|$)/, 'versus', 'alternatif', 'alternative']"],
-  ['k18-alternatif', 'kriter.mjs', '/(karsilastirma(li)?|comparison)[^.\\n]{0,25}(sayfa', '/(karsilastirma(li)?|comparison|alternatif|alternatives?)[^.\\n]{0,25}(sayfa'],
+  ['k18-alternatif', 'kriter.mjs', '/(karsilastirma(li)?|comparison)( \\/ alternatif)?[ -](sayfa', '/(karsilastirma(li)?|comparison|alternatif|alternatives?)[^.\\n]{0,25}(sayfa'],
   ['fiil-eki-yok', 'kriter.mjs', 'export const FIIL_EKI = /^l[ae][^r]/;', 'export const FIIL_EKI = /^$x/;'],
   ['cogul-reddi', 'kriter.mjs', 'export const FIIL_EKI = /^l[ae][^r]/;', 'export const FIIL_EKI = /^l[ae]/;'],
   ['haric-yok', 'kriter.mjs', /export const HARIC = \{[^\n]*\};/, 'export const HARIC = {};'],
@@ -43,6 +43,9 @@ export const MUTASYONLAR = [
   ['tekrar-islenmez', 'isle.mjs', 'const kosular = fs.map((f) => kosuIsleTek(s, f));', 'const kosular = [kosuIsleTek(s, `${s.q}.json`)];'],
   ['kod-satiri-yok', 'isle.mjs', " · kod: ${sonuc.kod || '[bilinmiyor]'}", ''],
   ['fark-yalniz-soru', 'pr-govde.mjs', ".filter(({ k, o }) => !o || o.soru !== k.soru || tur(o) !== tur(k))", ".filter(({ k, o }) => !o || o.soru !== k.soru)"],
+  ['recla-yalniz-ana', 'isle.mjs', 'const g = kosular.filter((k) => k.gecerli);', "const g = kosular.filter((k) => k.gecerli && !/-r\\d/.test(k.dosya));"],
+  ['recla-gecersiz-de', 'isle.mjs', 'const g = kosular.filter((k) => k.gecerli);', 'const g = kosular;'],
+  ['k18-araya-ad', 'kriter.mjs', "( \\/ alternatif)?[ -](sayfa", "[^.\\n]{0,25}(sayfa"],
   ['kirli-isaretsiz', 'isle.mjs', "(git('status', '--porcelain', '--', '.').stdout || '').trim() ? '+kirli' : ''", "''"],
 ];
 
