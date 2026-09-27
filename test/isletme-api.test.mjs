@@ -86,6 +86,8 @@ function ortam({ lead } = {}) {
   delete process.env.ISLETME_WEBHOOK_SECRET;
   delete process.env.N8N_ISLETME_WEBHOOK_URL;
   if (lead === undefined) delete process.env.LEAD_ALANLARI; else process.env.LEAD_ALANLARI = lead;
+  // K44 günlük sayaç modül başınadır; her senaryo temiz günle başlar (boz() modülleri zaten taze).
+  if (typeof gercek.gunlukSifirla === 'function') gercek.gunlukSifirla();
 }
 async function kos(h, govde, senaryo = 'ok', over) {
   sahteFetch(senaryo);
@@ -240,15 +242,18 @@ test('kırmızı: bal küpü denetimi `web` adını kaybederse test yakalar', as
 let selIp = 0;
 async function senaryo429(h) {
   ortam();
-  // sel sınırı: aynı IP 2 dk'da 7. istek → bu dosyanın kendi 429'u
+  // sel sınırı: aynı IP 2 dk'da 7. istek → bu dosyanın kendi 429'u.
+  // 27 Eyl (K44 bu katmanda): aynı IP'nin 4.-6. isteği günlük IP hakkına takılır, n8n'e yalnız 3 gider.
   selIp += 1;
   const ip = { headers: { 'x-forwarded-for': '203.0.113.' + selIp } };
   let son = null;
   let n8n = 0;
-  for (let i = 0; i < 7; i++) { son = await kos(h, ESKI, 'ok', ip); n8n += cagrilar.length; }
+  const sebepler = [];
+  for (let i = 0; i < 7; i++) { son = await kos(h, ESKI, 'ok', ip); n8n += cagrilar.length; sebepler.push(son.js().reason || 'ok'); }
   assert.equal(son.statusCode, 429);
   assert.deepEqual(son.js(), { ok: false, reason: 'rate_sel' }, 'sel sınırı günlük haktan AYRI');
-  assert.equal(n8n, 6, '7. istek n8n\'e gitmedi');
+  assert.deepEqual(sebepler, ['ok', 'ok', 'ok', 'rate_ip', 'rate_ip', 'rate_ip', 'rate_sel']);
+  assert.equal(n8n, 3, 'n8n\'e aynı IP\'den yalnız 3 istek gitti (K44 IP 3/gün)');
   for (const [senaryo, beklenen] of [['rate_ip', 'rate_ip'], ['rate_total', 'rate_total'], ['rate_bilinmeyen', 'rate']]) {
     const r = await kos(h, ESKI, senaryo);
     assert.equal(r.statusCode, 429, senaryo);
@@ -325,4 +330,91 @@ test('yeşil: başlık yorumu n8n tavanıyla aynı (50/gün · 3/IP), "200/gün"
   assert.match(kapi, /const GUNLUK_IP = 3;/);
   assert.match(kapi, /red\('rate_total', 429\)/, 'n8n sebep kodu adı api ile aynı');
   assert.match(kapi, /red\('rate_ip', 429\)/);
+});
+
+// ── 10 · K44 günlük tavan bu katmanda (güvenlik fişi B, 27 Eyl) ───────────────
+// Aşan istek n8n'e (dolayısıyla modele) HİÇ gitmez; sebep kodu n8n'inkiyle aynı, sayfa
+// (tools/kur/kutu.js) her 429'da dürüst yedeği gösterir.
+async function senaryoTavan(h) {
+  ortam();
+  if (typeof h.gunlukSifirla === 'function') h.gunlukSifirla();
+  // (a) aynı IP: 3 geçer, 4. rate_ip, n8n'e 3 çağrı
+  const ipA = { headers: { 'x-forwarded-for': '198.51.100.7' } };
+  let n8n = 0;
+  for (let i = 0; i < 3; i++) {
+    const r = await kos(h, ESKI, 'ok', ipA);
+    assert.equal(r.statusCode, 200, `aynı IP ${i + 1}. istek geçer`);
+    n8n += cagrilar.length;
+  }
+  const r4 = await kos(h, ESKI, 'ok', ipA);
+  assert.equal(r4.statusCode, 429, 'aynı IP 4. istek 429');
+  assert.deepEqual(r4.js(), { ok: false, reason: 'rate_ip' });
+  assert.equal(cagrilar.length, 0, '4. istek n8n\'e gitmedi (model çağrısı yok)');
+  assert.equal(n8n, 3);
+  // (b) bal küpü ve bozuk form hak yemez
+  const ipB = { headers: { 'x-forwarded-for': '198.51.100.8' } };
+  await kos(h, { ...ESKI, web: 'http://spam.example' }, 'ok', ipB);
+  await kos(h, { isletme: '', sehir: '' }, 'ok', ipB);
+  for (let i = 0; i < 3; i++) assert.equal((await kos(h, ESKI, 'ok', ipB)).statusCode, 200, `bal küpü/bozuk form sonrası ${i + 1}. hak duruyor`);
+  // (c) toplam: şimdiye dek 6 geçti; farklı IP'lerle 50'ye tamamla, 51. rate_total
+  let gecen = 6;
+  while (gecen < 50) {
+    const r = await kos(h, ESKI, 'ok');
+    assert.equal(r.statusCode, 200, `${gecen + 1}. istek geçer`);
+    gecen += 1;
+  }
+  const r51 = await kos(h, ESKI, 'ok');
+  assert.equal(r51.statusCode, 429, '51. istek 429');
+  assert.deepEqual(r51.js(), { ok: false, reason: 'rate_total' });
+  assert.equal(cagrilar.length, 0, '51. istek n8n\'e gitmedi');
+}
+test('yeşil: K44 tavan bu dosyada: IP 3/gün (4. → rate_ip) · toplam 50/gün (51. → rate_total) · aşan istek n8n\'e gitmez · bal küpü/bozuk form hak yemez', async () => {
+  await logla(() => senaryoTavan(gercek));
+});
+test('kırmızı: tavan çağrısı çıkarılırsa (d2237ee hâli: tavan yalnız n8n\'de) test yakalar', async () => {
+  const h = boz('const tavan = gunlukHakAl(ip);', 'const tavan = null;');
+  await logla(() => assert.rejects(() => senaryoTavan(h)));
+});
+test('kırmızı: tavan kontrolü doğrulamadan ÖNCE yapılırsa bozuk form hak yer, test yakalar', async () => {
+  const bozuk = KAYNAK
+    .replace("  const tavan = gunlukHakAl(ip);\n", '')
+    .replace("  const lead = leadAcikMi();\n", "  const tavan = gunlukHakAl(ip);\n  const lead = leadAcikMi();\n")
+    .replace("  if (tavan) {\n", "  if (tavan && d.ok) {\n");
+  assert.notEqual(bozuk, KAYNAK);
+  // doğrulamadan önce sayılırsa: bozuk form da hak yer → ipB'nin 3. geçerli isteği 429 olur
+  const h = yukle(bozuk);
+  await logla(() => assert.rejects(() => senaryoTavan(h)));
+});
+
+test('yeşil: gunlukHakAl: gün değişince (Europe/Istanbul) sayaç sıfırlanır', () => {
+  const h = yukle(KAYNAK);
+  const gun1 = Date.parse('2026-09-27T20:00:00Z'); // İstanbul 23:00
+  const gun2 = Date.parse('2026-09-27T21:30:00Z'); // İstanbul 00:30, ertesi gün
+  for (let i = 0; i < 3; i++) assert.equal(h.gunlukHakAl('ip-x', gun1), null);
+  assert.equal(h.gunlukHakAl('ip-x', gun1), 'rate_ip');
+  assert.equal(h.gunlukHakAl('ip-x', gun2), null, 'İstanbul gece yarısı yeni gün');
+});
+test('kırmızı: gün anahtarı UTC olursa İstanbul gece yarısı sıfırlanmaz, test yakalar', () => {
+  const h = boz("return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });", 'return new Date(ms).toISOString().slice(0, 10);');
+  const gun1 = Date.parse('2026-09-27T20:00:00Z');
+  const gun2 = Date.parse('2026-09-27T21:30:00Z');
+  for (let i = 0; i < 3; i++) h.gunlukHakAl('ip-x', gun1);
+  assert.throws(() => assert.equal(h.gunlukHakAl('ip-x', gun2), null));
+});
+
+test('yeşil: K44 tek değer: bu dosyanın K44_TAVAN\'ı n8n Kapı sabitleriyle aynı (50 · 3)', () => {
+  assert.deepEqual({ ...gercek.K44_TAVAN }, { GUNLUK_TOPLAM: 50, GUNLUK_IP: 3 });
+  const akis = JSON.parse(fs.readFileSync(path.join(KOK, 'n8n-workflows', 'isletme-tanisi.json'), 'utf8'));
+  const kapi = akis.nodes.find((n) => n.name.startsWith('Kapı')).parameters.jsCode;
+  assert.match(kapi, new RegExp(`const GUNLUK_TOPLAM = ${gercek.K44_TAVAN.GUNLUK_TOPLAM};`));
+  assert.match(kapi, new RegExp(`const GUNLUK_IP = ${gercek.K44_TAVAN.GUNLUK_IP};`));
+  // sayı kaynakta tek yerde: 50 ve 3 başka bir sabitte tekrar yazılmamış
+  assert.equal((KAYNAK.match(/GUNLUK_TOPLAM:\s*\d+/g) || []).length, 1);
+});
+test('yeşil: sayfa her 429\'da dürüst yedeği gösterir, kalan hak sayısı göstermez (K44: sahte sayaç yok)', () => {
+  const kutu = fs.readFileSync(path.join(KOK, 'tools', 'kur', 'kutu.js'), 'utf8');
+  assert.match(kutu, /yogun: "Bugünlük teşhis hakkın doldu, yarın yine dene\. Aşağıda örnek duruyor\."/);
+  assert.match(kutu, /if \(x\.kod === 429\) \{ durum\.textContent = l\.yogun; ornekGoster\(\); return; \}/);
+  // api yanıtı kalan hak ya da sayaç taşımaz
+  assert.ok(!/kalan|remaining/i.test(KAYNAK.split('function handler')[1] || ''), 'yanıtta kalan hak alanı yok');
 });

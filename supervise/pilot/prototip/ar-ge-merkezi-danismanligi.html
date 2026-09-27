@@ -1,0 +1,143 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,follow"><meta property="og:url" content="https://recla.app/supervise/pilot/prototip/ar-ge-merkezi-danismanligi"><meta property="og:title" content="Prototip · Ar-Ge merkezi danışmanlığı cevabı · Supervise"><meta property="og:description" content="Ar-Ge merkezinden kimlerin yararlanacağı ve Supervise&#x27;ın başvuruyu nasıl yürüttüğü: pilot başlasaydı üretilecek sayfanın prototipi; canlı sitede değil."><meta property="og:type" content="website"><meta property="og:site_name" content="Recla"><meta property="og:image" content="https://recla.app/public/og-cover.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)"><link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><style>
+:root{color-scheme:light dark}
+html,body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<title>Prototip · Ar-Ge merkezi danışmanlığı cevabı · Supervise</title>
+<meta name="description" content="Ar-Ge merkezinden kimlerin yararlanacağı ve Supervise&#x27;ın başvuruyu nasıl yürüttüğü: pilot başlasaydı üretilecek sayfanın prototipi; canlı sitede değil.">
+<style>
+:root{
+  --zemin:#F6F4EF; --kart:#FCFBF8; --cip:#EFEDE7; --cip2:#ECEAE3; --murekkep:#1E1D1A; --soluk:#5B564F; --cizgi:rgba(30,29,26,.10);
+  --vurgu:#C85A3A; --vurgu-metin:#A03F24; --vurgu-acik:#F3DCD3; --iyi:#1F7A3A; --pill:#1C1B18; --pill-yazi:#F6F4EF;
+  --golge:0 2px 14px rgba(0,0,0,.07); --golge-buyuk:0 6px 20px rgba(0,0,0,.14);
+  --serif:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --zemin:#1B1A17; --kart:#232220; --cip:#2E2C28; --cip2:#33312C; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.12);
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --iyi:#6FC48A; --pill:#F6F4EF; --pill-yazi:#1B1A17;
+  --golge:0 2px 14px rgba(0,0,0,.35); --golge-buyuk:0 6px 20px rgba(0,0,0,.5);
+}}
+:root[data-theme="dark"]{
+  --zemin:#1B1A17; --kart:#232220; --cip:#2E2C28; --cip2:#33312C; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.12);
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --iyi:#6FC48A; --pill:#F6F4EF; --pill-yazi:#1B1A17;
+  --golge:0 2px 14px rgba(0,0,0,.35); --golge-buyuk:0 6px 20px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--zemin);color:var(--murekkep);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.sayfa{max-width:680px;margin:0 auto;padding-inline:20px;padding-block:28px 140px}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,6.6vw,40px);line-height:1.12}
+h2{font-size:clamp(22px,5vw,27px);line-height:1.25}
+p{margin:0}
+.ust{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+.ust svg{width:22px;height:32px;flex:none}
+.ust .marka{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:-.02em}
+.ust .alt{font-size:14px;color:var(--soluk)}
+.bolum{padding-block:30px;border-top:1px solid var(--cizgi)}
+.bolum:first-of-type{border-top:0;padding-top:0}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--soluk);background:var(--cip);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
+.k:hover,.k:focus,.k.acik{color:var(--murekkep);background:var(--cip2);outline:none}
+.k.soz{background:var(--vurgu-acik);color:var(--vurgu-metin)}
+.k .k-balon{display:none;position:absolute;left:0;bottom:calc(100% + 8px);background:var(--pill);color:var(--pill-yazi);font-family:var(--sans);font-size:13px;line-height:1.4;padding:10px 12px;border-radius:12px;white-space:normal;width:max-content;max-width:300px;box-shadow:var(--golge-buyuk);z-index:30;letter-spacing:0;text-align:left;font-weight:400;cursor:default}
+.k.acik .k-balon{display:block;animation:k-gir .18s ease-out}
+.k .k-balon.alt{bottom:auto;top:calc(100% + 8px)}
+.k .k-balon b{display:block;font-weight:600}
+.k .k-balon u{display:block;margin-top:6px;text-decoration:none;opacity:.72;font-size:11.5px}
+.k .k-balon i{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18);font-style:italic;font-size:14.5px;line-height:1.45}
+.k .k-balon i::before{content:"";display:inline-block;width:8px;height:10px;margin-right:6px;background:var(--vurgu);clip-path:polygon(0 0,0 100%,100% 100%);vertical-align:-1px}
+@keyframes k-gir{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.k.acik .k-balon{animation:none}}
+@media (prefers-reduced-motion:no-preference){[data-giris]{animation:gir .7s cubic-bezier(.32,.72,.33,1) both}
+[data-giris="2"]{animation-delay:90ms}
+[data-giris="3"]{animation-delay:180ms}
+[data-giris="4"]{animation-delay:220ms}
+[data-giris="5"]{animation-delay:270ms}
+[data-giris="6"]{animation-delay:360ms}
+@keyframes gir{from{opacity:.4;transform:translateY(10px)}to{opacity:1;transform:none}}}
+[data-sayac]{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){.k.nabiz{animation:k-nabiz 1.3s ease-out 1}
+@keyframes k-nabiz{0%{box-shadow:0 0 0 0 var(--vurgu);color:var(--vurgu-metin)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}}
+.sayfa{padding-top:52px}
+@media (max-width:420px){table{table-layout:fixed;width:100%;font-size:12.5px}
+th,td{padding:8px 6px;overflow-wrap:anywhere;word-break:break-word}}
+.bolum:first-of-type{padding-top:30px;border-top:1px solid var(--cizgi)}
+.pp-bant{margin:0 0 22px;padding:12px 14px;border-radius:12px;background:var(--vurgu-acik);color:var(--vurgu-metin);font-size:15px;line-height:1.45}
+.pp-bant strong{letter-spacing:.02em}
+.pp-alt{margin-top:12px;color:var(--soluk)}
+.pp-cerceve{margin-top:18px;border:1px dashed var(--cizgi);border-radius:14px;padding:16px;background:var(--kart)}
+.pp-etiket{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin-bottom:8px}
+.pp-cerceve h2{font-size:clamp(20px,4.6vw,24px)}
+.pp-cerceve h3{font-size:17px;margin-top:18px}
+.pp-cerceve p{margin-top:8px}
+q.sv{quotes:none}
+.pp-kay{margin-top:10px;font-size:13px;color:var(--soluk);overflow-wrap:anywhere}
+.pp-kod{margin:12px 0 0;padding:12px;border-radius:10px;background:var(--cip);font:12.5px/1.5 var(--mono);overflow-x:auto;white-space:pre}
+.pp-geri{margin-top:30px;font-size:15px}
+</style>
+</head>
+<body><main class="sayfa"><header class="ust giris"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg><div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header><p class="pp-bant" role="note"><strong>PROTOTİP · pilot başlasaydı üretilecekler · canlı sitenizde değil.</strong> Bu sayfadaki hiçbir şey supervise.com.tr'de yayında değil; siteniz ve kod deponuz değişmedi. <code class="k">XJUqWH34</code></p><h1>Cevap sayfası örneği: Ar-Ge merkezi danışmanlığı</h1><p class="pp-alt">Yapay zekâ asistanına sorulan soru birebir: <q>Ar-Ge merkezi danışmanlığı</q>. 22 Eylül 2026 tarihli ölçümde bu soruya sitenizde kendi sayfası yoktu. <code class="k">biCkn4qo</code> <code class="k">tgbi10vb</code></p><section class="bolum"><div class="pp-cerceve" aria-label="Önizleme"><span class="pp-etiket">Önizleme · sitenizde böyle görünecekti</span><h2>Ar-Ge merkezi danışmanlığı: kimler yararlanır, Supervise süreci nasıl yürütür?</h2><h3>Kimler Faydalanabilir?</h3><p><q class="sv">En az 15 tam zamanlı Ar-Ge personeli (Tasarım Merkezleri için 10) istihdam eden ve Ar-Ge/Tasarım faaliyetleri için ayrı bir fiziksel alan ayıran tüm sermaye şirketleri.</q></p><h3>Supervise süreci nasıl yürütür?</h3><p><q class="sv">Supervise, başvuru sürecini firmanın üzerinde minimum iş yükü bırakacak şekilde uçtan uca yönetir.</q> <q class="sv">İlk aşamada firma ile bir ön görüşme yapılır ve mevcut personel sayısı, yürütülen projeler, teknik altyapı ve büyüme planları analiz edilir.</q> <q class="sv">Bu analiz sonucunda firmanın Ar-Ge Merkezi şartlarını sağlayıp sağlayamayacağı netleştirilir.</q> <q class="sv">Başvuru dosyası Bakanlık sistemine yüklenir ve ön inceleme süreci takip edilir.</q> <q class="sv">Bu aşamada Supervise, firmaya yerinde denetime hazırlık yapar; personel görüşmeleri, Ar-Ge birimi düzenlemeleri ve raporlama formatları konusunda ön prova niteliğinde çalışmalar yürütür.</q> <q class="sv">Denetim sonrası doğabilecek ek belge veya açıklama taleplerinde de doğrudan muhatap olarak süreci hızlandırır.</q></p><h3>Sık sorulanlar</h3><p><b><q class="sv">Ar-Ge Merkezi mi, yoksa Teknopark mı benim için daha avantajlı?</q></b></p><p><q class="sv">Bu, faaliyetinizin niteliğine bağlıdır. Eğer ana işiniz yazılım geliştirmek ve satmak ise Teknopark'ın KDV ve Kurumlar Vergisi istisnaları genellikle daha caziptir. Eğer bir üretim firmasıysanız ve kendi bünyenizde sürekli ürün geliştirme yapıyorsanız, Ar-Ge Merkezi'nin tüm şirket harcamalarınıza entegre olabilen yapısı daha avantajlı olabilir.</q></p><p><b><q class="sv">Vergi teşvikleri sadece büyük firmalar için midir?</q></b></p><p><q class="sv">Kesinlikle hayır. KOSGEB aracılığıyla sunulan teknoloji odaklı destekler, 15 kişilik Ar-Ge Merkezi veya 10 kişilik Tasarım Merkezi şartı ve özellikle KOBİ'lere yönelik Yatırım Teşvik Belgesi uygulamaları, küçük ve orta ölçekli işletmelerin de bu avantajlardan sonuna kadar faydalanmasını sağlar.</q></p><p class="pp-kay">Kaynak: <a href="https://www.supervise.com.tr/icerik-merkezi/vergi-tesvikleri-danismanligi" rel="nofollow">supervise.com.tr/icerik-merkezi/vergi-tesvikleri-danismanligi</a> · <a href="https://www.supervise.com.tr/icerik-merkezi/supervise-ile-arge-merkezi-teknopark-basvuru-sureci" rel="nofollow">supervise.com.tr/icerik-merkezi/supervise-ile-arge-merkezi-teknopark-basvuru-sureci</a></p></div><p class="pp-alt">Metnin tamamı sitenizdeki yazılardan birebir alındı; Recla yalnız düzeni ve başlıkları kurdu. ████ işaretli yer sizden gelir.</p></section><section class="bolum"><h2>Bu sayfanın yapılandırılmış verisi</h2><p class="pp-alt">Yapay zekâ ve arama motorlarının soru ile cevabı ayırarak okuduğu blok (FAQPage). Görünen soru cevapla birebir aynı. <code class="k">nbjnnQSi</code></p><pre class="pp-kod"><code>{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Ar-Ge Merkezi mi, yoksa Teknopark mı benim için daha avantajlı?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Bu, faaliyetinizin niteliğine bağlıdır. Eğer ana işiniz yazılım geliştirmek ve satmak ise Teknopark'ın KDV ve Kurumlar Vergisi istisnaları genellikle daha caziptir. Eğer bir üretim firmasıysanız ve kendi bünyenizde sürekli ürün geliştirme yapıyorsanız, Ar-Ge Merkezi'nin tüm şirket harcamalarınıza entegre olabilen yapısı daha avantajlı olabilir."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Vergi teşvikleri sadece büyük firmalar için midir?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Kesinlikle hayır. KOSGEB aracılığıyla sunulan teknoloji odaklı destekler, 15 kişilik Ar-Ge Merkezi veya 10 kişilik Tasarım Merkezi şartı ve özellikle KOBİ'lere yönelik Yatırım Teşvik Belgesi uygulamaları, küçük ve orta ölçekli işletmelerin de bu avantajlardan sonuna kadar faydalanmasını sağlar."
+      }
+    }
+  ]
+}</code></pre></section><section class="bolum"><p class="pp-alt">Cümlelerin yanındaki küçük kod o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği. Üstüne gel ya da dokun, kaydın adını gör. Balonda “bir daha dokun: kaynak izi” çıkarsa bir daha dokun, kaynağın kendi cümlesi açılır. <code class="k">SJ9l98kf</code></p></section><p class="pp-geri"><a href="/supervise/pilot/prototip">Prototipin özetine dön</a></p></main>
+<script>
+/* Kaynak izi (Source Trail) → kaydın adı ve kaynağın kendi cümlesi. Kaynağın özel adları yok. Davranış: üstüne gel = ad · tıkla = sabit, cümlesi olan izde ipucu "bir daha dokun: kaynak izi" (kullanıcı kararı 23 Eyl 09:2x) · tekrar tıkla = kaynağın cümlesi · dışarı tıkla = kapan. */
+window.RC_KIMLIK = {"SJ9l98kf": "Gearing Up For Launch · Strategic Marketing", "XJUqWH34": "Proof Stack / Proxy · Offer Blueprint · AI Automation", "biCkn4qo": "GEO 101 · Strategic Marketing", "tgbi10vb": "SEO, AEO, GEO · AI Automation", "nbjnnQSi": "Website Code Review · AI Automation"};
+window.RC_SOZ = {"SJ9l98kf": "That is not a pitch. That is a paper trail.", "biCkn4qo": "What does the platform want?", "tgbi10vb": "SEO makes you discoverable. AEO makes you answer-ready. GEO makes you citation-ready.", "XJUqWH34": "Proof is best. Proxies are acceptable. Lying is never allowed."};
+(function(){
+  var M=window.RC_KIMLIK||{}, Q=window.RC_SOZ||{}, acik=null;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function bul(T,id){ return T[id]||T[id.split(/\s/)[0]]||(id.indexOf("CS")===0?T.CS:null); }
+  function balon(el){ var b=el.querySelector(".k-balon"); if(!b){ b=document.createElement("span"); b.className="k-balon"; b.setAttribute("role","tooltip"); el.appendChild(b);} return b; }
+  function yerlestir(el,b){ b.classList.remove("alt"); var r=el.getBoundingClientRect(); var vw=window.innerWidth; var w=Math.min(300, vw-24); b.style.width=w+"px"; b.style.maxWidth=w+"px"; var abs=Math.min(Math.max(r.left,12), vw-12-w); b.style.left=(abs-r.left)+"px"; b.style.right="auto"; if(r.top<130) b.classList.add("alt"); }
+  function goster(el,sv){ var id=el.getAttribute("data-id"), a=bul(M,id); if(!a) return; var b=balon(el); var s=bul(Q,id);
+    b.innerHTML='<b>'+esc(a)+'</b>'+((sv>=2&&s)?'<i>\u201c'+esc(s)+'\u201d</i>':(s?'<u>'+(document.documentElement.lang==="en"?"tap again: Source Trail":"bir daha dokun: kaynak izi")+'</u>':''));
+    yerlestir(el,b); el.classList.add("acik"); el.classList.toggle("soz",sv>=2); el.setAttribute("data-seviye",String(sv)); }
+  function kapat(el){ if(!el) return; el.classList.remove("acik","soz"); el.removeAttribute("data-seviye"); el.removeAttribute("data-kilit"); if(acik===el) acik=null; }
+  /* Sonradan basılan çipler de bağlanır (23 Eyl, terim-kaynak-izi): teşhis kutusu çıktısını bu betikten SONRA basıyor;
+     tarayıcıda ölçüldü, kutudaki 9 çipe dokununca hiçbir şey açılmıyordu. Bağlanmamış çip = kırık kaynak izi. */
+  function bagla(kok){ if(!kok||!kok.querySelectorAll) return;
+    var liste=[].slice.call(kok.querySelectorAll("code.k:not([data-id])")); if(kok.matches&&kok.matches("code.k:not([data-id])")) liste.push(kok);
+    liste.forEach(tek); }
+  function tek(el){
+    var id=(el.textContent||"").trim(); if(!bul(M,id)) return;
+    el.setAttribute("data-id",id); el.setAttribute("tabindex","0"); el.setAttribute("role","button"); el.setAttribute("aria-label",bul(M,id)); el.setAttribute("aria-haspopup","true");
+    el.addEventListener("mouseenter",function(){ if(!el.getAttribute("data-kilit")) goster(el,1); });
+    el.addEventListener("mouseleave",function(){ if(!el.getAttribute("data-kilit")) kapat(el); });
+    el.addEventListener("click",function(e){ e.stopPropagation(); e.preventDefault();
+      var kilit=el.getAttribute("data-kilit")==="1", sv=+el.getAttribute("data-seviye")||0;
+      if(acik&&acik!==el) kapat(acik);
+      if(!kilit){ goster(el,1); el.setAttribute("data-kilit","1"); acik=el; }
+      else if(sv<2){ goster(el,2); }
+      else { kapat(el); } });
+    el.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); el.click(); } else if(e.key==="Escape"){ kapat(el); } });
+  }
+  bagla(document);
+  window.RC_IZ_BAGLA=bagla;
+  if("MutationObserver" in window) new MutationObserver(function(ms){ ms.forEach(function(m){ [].forEach.call(m.addedNodes,function(n){ if(n.nodeType===1) bagla(n); }); }); }).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener("click",function(){ if(acik) kapat(acik); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&acik) kapat(acik); });
+  window.addEventListener("resize",function(){ if(acik) yerlestir(acik,balon(acik)); });
+})();
+
+</script>
+</body></html>
