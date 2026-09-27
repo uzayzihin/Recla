@@ -1,6 +1,9 @@
 # Recla — kod standartları
 
-> **§0 · Oturum başlangıcı (her oturum, her model, worktree dahil).** Önce
+> **§0 · Oturum başlangıcı (her oturum, her model, worktree dahil).** Geçerli canlanma sırası:
+> `/Users/thereader/Documents/$/Bilinc/orkestra/16-HESAP-DEVIR.md` §3 (gündoğumu tablosu + §4 sınavı).
+>
+> eski (27 Eyl'e dek; aşağıdaki sıra → 16 §3 geçerli): Önce
 > `/Users/thereader/Documents/$/Bilinc/orkestra/00-SEF.md` §0 canlanma sırasını uygula:
 > `01-DURUM.md` (nerede kaldık) → `02-OTURUMLAR.md` (sahiplik; düzenlemeden önce satırını yaz) →
 > hafıza → `05-KAYNAKLAR.md` → `git fetch`. Bitişte `01-DURUM.md`'ye devir kaydı
