@@ -778,6 +778,7 @@ def geo_html(ana, robots, vaka):
                                        "işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor.")
     ucret = _cumle(ana, "/", "Teşhis sıfır. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan "
                              "ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.")
+    secim = _cumle(ana, "/", "Hangisi olduğunu şimdi seçmek zorunda değilsin. Teşhis görüşmesinde birlikte seçilir.")
     for ad, rz in (("Yapay zekâ görünürlüğü teşhisi", "kurulu"), ("Yapay zekâya kaynak olmak", "inşa ediliyor")):
         if (ad + " " + rz) not in _gorunen(robots):
             dizin_dur("/robots: %s satırı '%s' demiyor" % (ad, rz))
@@ -815,10 +816,10 @@ def geo_html(ana, robots, vaka):
                   "hiçbirinde" if O_["etiketsiz"] == O_["sayfa"] else "%d tanesinde" % O_["etiketsiz"],
                   vaka["slug"], esc(vaka["h1"]), k("biCkn4qo", "XJUqWH34"))
              + '<section class="bolum"><h2>Ne kadar tutar</h2><p>Ana sayfadaki "Ne kadar tutar?" sorusunun cevabı, birebir: %s %s</p>'
-               '<p>Başlangıç her işte aynı: on beş dakikalık teşhis görüşmesinde hangi işin kurulacağı birlikte seçilir.</p>'
+               '<p>%s %s</p>'
                '<p class="vk-cta"><a class="pill" href="/#teshis-formu">%s</a></p>'
                '<p class="not">Bütün vakalar: <a href="/vaka">vakalar</a>. Robotların bugünkü durumu: <a href="/robots">robotlar</a>.</p></section>'
-               % (esc(ucret), k("01M1W064", "Bodmxk4H", "CS Sales L11", "01M2DHQV"), esc(TESHIS_CTA)))
+               % (esc(ucret), k("01M1W064", "Bodmxk4H", "CS Sales L11", "01M2DHQV"), esc(secim), k("ahzoaYx8", "VD3XtFoP"), esc(TESHIS_CTA)))
     sayfa_d = {"@type": "WebPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc, "inLanguage": "tr",
                "isPartOf": {"@id": SITE + "/#site"}, "publisher": {"@id": SITE + "/#kurum"}, "breadcrumb": {"@id": url + "#iz"},
                "primaryImageOfPage": KURUM["gorsel"], "about": {"@id": url + "#hizmet"}}

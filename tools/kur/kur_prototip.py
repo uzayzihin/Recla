@@ -544,8 +544,8 @@ def pilot_sayfasi(M):
              + '<section class="bolum"><h2>Adımlar</h2><p class="pp-alt">%d iş kalemi %s tablosundan; görüşmede değişen olursa '
                'bu sayfa yeniden basılır.</p>%s</section>' % (kalem_n, esc(ANLASMA), adimlar)
              + '<section class="bolum"><h2>Onay ve kapsam dışı</h2><p class="pp-alt">Onay: 28 Eylül görüşmesinden sonra gelen özet '
-               'e-postasına "Onaylıyorum" cevabı; pilot bu cevapla başlar. Sitenize eklenecek her değişiklik için ayrıca onay '
-               'e-postası gelir (önce ve sonra hâliyle).%s</p><p class="pp-alt">Pilotta olmayanlar: %s. Tabloda sayılmayan iş '
+               'e-postasına "Onaylıyorum" cevabı; pilot bu cevapla başlar. Her adım için ayrıca bir onay e-postası gelir '
+               '(önce ve sonra hâliyle).%s</p><p class="pp-alt">Pilotta olmayanlar: %s. Tabloda sayılmayan iş '
                'pilotta yoktur.</p></section>' % (k("UXM1QkBn"), esc(" · ".join(KAPSAM_DISI)))
              + '<section class="bolum">' + lejant() + '</section>'
              + '<p class="pp-geri"><a href="/supervise">Supervise durum sayfasına dön</a></p>')
