@@ -893,7 +893,7 @@ def dizin_uret(hedef=None, kaynak=None, sessiz=False):
     plan = {DIZIN_CIKTI: dizin_html(vakalar), GEO_CIKTI: geo_html(ana, robots, adsiz)}
     for yol, doc in plan.items():
         dizin_kapilari(doc, kaynak, str(yol), {y.as_posix(): d for y, d in plan.items()})
-    xml = dizin_sitemap(hedef, plan)
+    xml = dizin_sitemap(kaynak, plan)            # okunan harita kaynaktan, yazılan hedefe (RECLA_HEDEF boş dizin olabilir)
     for yol, doc in plan.items():
         (hedef / yol).parent.mkdir(parents=True, exist_ok=True)
         (hedef / yol).write_text(doc, encoding="utf-8")
@@ -910,10 +910,10 @@ def dizin_uret(hedef=None, kaynak=None, sessiz=False):
 DIZIN_HARITA = {"/vaka": (DIZIN_CIKTI, "weekly", "0.6"), "/geo": (GEO_CIKTI, "monthly", "0.7")}
 
 
-def dizin_sitemap(hedef, plan):
+def dizin_sitemap(kaynak, plan):
     import kur_cevap as _C              # yerel içe aktarma: kur_cevap kur_vaka'yı içe aktarıyor (döngü)
     import kur_ortak as _O
-    sm = hedef / "sitemap.xml"
+    sm = kaynak / "sitemap.xml"
     if not sm.is_file():
         dizin_dur("sitemap.xml yok")
     girdi = []
@@ -929,7 +929,7 @@ def dizin_sitemap(hedef, plan):
 
 
 def dizin_sina():
-    """Kırmızı: her bozukluk DURUR ve yazılan dosya 0. Yeşil: temiz basım iki dosya."""
+    """Kırmızı: her bozukluk DURUR ve yazılan dosya 0. Yeşil: temiz basım iki sayfa + sitemap satırları."""
     kok = pathlib.Path(HEDEF)
     sonuc = []
 
@@ -959,10 +959,8 @@ def dizin_sina():
         ("vaka açıklamasında araç adı", "vaka/danismanlik-gorunurluk/index.html", '<meta name="description" content="', '<meta name="description" content="ChatGPT '),
         ("kvkk sayfası yok (ölü iç bağlantı)", "kvkk.html", None, None),
         ("sitemap.xml yok", "sitemap.xml", None, None),
-        ("sitemap çapası (danışmanlık vakası) yok", "sitemap.xml", "<loc>https://recla.app/vaka/danismanlik-gorunurluk</loc>",
-         "<loc>https://recla.app/vaka/danismanlik</loc>"),
     ]
-    BEKLENEN = {'/ görünürlük cümlesi değişti': 'kaynakta birebir yok', '/ ücret cümlesi değişti': 'kaynakta birebir yok', '/robots teşhis rozeti değişti': 'demiyor', 'vaka tabanı okunamıyor': 'taban', 'vaka adı sızdı': 'müşteri adı', 'vaka açıklamasında em dash': 'em dash', 'vaka açıklamasında araç adı': 'araç adı', 'kvkk sayfası yok (ölü iç bağlantı)': 'iç bağlantı dosyasız', 'sitemap.xml yok': 'sitemap.xml yok', 'sitemap çapası (danışmanlık vakası) yok': 'çapa'}
+    BEKLENEN = {'/ görünürlük cümlesi değişti': 'kaynakta birebir yok', '/ ücret cümlesi değişti': 'kaynakta birebir yok', '/robots teşhis rozeti değişti': 'demiyor', 'vaka tabanı okunamıyor': 'taban', 'vaka adı sızdı': 'müşteri adı', 'vaka açıklamasında em dash': 'em dash', 'vaka açıklamasında araç adı': 'araç adı', 'kvkk sayfası yok (ölü iç bağlantı)': 'iç bağlantı dosyasız', 'sitemap.xml yok': 'sitemap.xml yok'}
     for ad, yol, eski, yeni in kirmizi:
         with tempfile.TemporaryDirectory() as t_:
             t = pathlib.Path(t_)
@@ -990,6 +988,22 @@ def dizin_sina():
                     sonuc.append(("geçti" if not yazilan else "KALDI (%d dosya yazıldı)" % len(yazilan)) + ": " + ad)
             except SystemExit as e:
                 sonuc.append("geçti (%s): %s" % (type(e).__name__, ad))
+    with tempfile.TemporaryDirectory() as t_:
+        # /vaka ve /geo haritada yokken (ilk basım) çapa da yoksa DURUR; yeni satır başka yere sessizce eklenmez
+        t = pathlib.Path(t_)
+        kopya(t)
+        sm = t / "sitemap.xml"
+        x = re.sub(r"  <url>\n    <loc>https://recla\.app/(vaka|geo)</loc>.*?</url>\n", "", sm.read_text(encoding="utf-8"), flags=re.S)
+        sm.write_text(x.replace("/vaka/danismanlik-gorunurluk</loc>", "/vaka/danismanlik</loc>"), encoding="utf-8")
+        sm0 = sm.read_bytes()
+        try:
+            dizin_uret(t, kaynak=t, sessiz=True)
+            sonuc.append("KALDI (durmadı): sitemap çapası (danışmanlık vakası) yok")
+        except DizinDurdu as e:
+            yazilan = [p for p in (t / "vaka" / "index.html", t / "geo" / "index.html") if p.exists() and p.stat().st_size]
+            yazilan += [sm] if sm.read_bytes() != sm0 else []
+            sonuc.append(("geçti" if "çapa" in str(e) and not yazilan else "KALDI (%s · yazılan %d)" % (e, len(yazilan)))
+                         + ": sitemap çapası (danışmanlık vakası) yok, ilk basım")
     with tempfile.TemporaryDirectory() as t_:
         t = pathlib.Path(t_)
         kopya(t)
