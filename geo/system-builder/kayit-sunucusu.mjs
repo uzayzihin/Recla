@@ -8,8 +8,9 @@
 // Kullanım: node geo/system-builder/kayit-sunucusu.mjs <kayit-dizini> [port=8792]   (koşu bitince süreç durdurulur)
 import http from 'node:http';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, writeFileSync, appendFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, appendFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defterOku, defterYaz, engelIsle } from './kosu.mjs';
 
 export const IZINLI_YOL = /^(chatgpt|google-aimode|google-aio|perplexity|gemini-web)\/q(0[1-9]|[1-9][0-9])(-r[1-9])?\.json$/;
@@ -46,7 +47,8 @@ export function istekIsle(kok, adres) {
   return { kod: 404, not: 'yok' };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// doğrudan çalıştırıldı mı: gerçek yollar karşılaştırılır (macOS /var → /private/var bağlantısında file:// eşitliği tutmuyordu)
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const kok = path.resolve(process.argv[2] || '.');
   const port = Number(process.argv[3] || 8792);
   mkdirSync(kok, { recursive: true });

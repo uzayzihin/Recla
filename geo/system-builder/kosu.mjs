@@ -7,8 +7,9 @@
 //   node geo/system-builder/kosu.mjs gozlem <kayit> <motor> [--url U] [--metin-dosya F] [--tur T]  → engel varsa kapatır, çıkış 3
 //   node geo/system-builder/kosu.mjs durum <kayit>                 → defter özeti (JSON)
 //   Hesap gerektiren motor (semrush-ai-search) yalnız `--hesap <motor>` ile açılmış defterde sorulur; hesabı kullanıcı açar.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, realpathSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { KosuDefteri, ENGEL_KALIPLARI } from './motor-kapisi.mjs';
 
 export const defterYolu = (kok) => path.join(kok, 'defter.json');
@@ -31,7 +32,8 @@ export function engelIsle(kok, motor, tur, url = '') {
   return true;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// doğrudan çalıştırıldı mı: gerçek yollar karşılaştırılır (macOS /var → /private/var bağlantısında file:// eşitliği tutmuyordu)
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [komut, kayit, motor, ...a] = process.argv.slice(2);
   const kok = path.resolve(kayit || '.');
   const sec = (ad) => (a.includes(ad) ? a[a.indexOf(ad) + 1] : null);

@@ -3,7 +3,7 @@
 //   aynı-oturum sınaması (takip.ayniOturum) · soru tablosu · kriter tablosu (hipotez) · kaynak türü sayımı · kriter fişi (pr-fisi).
 // Kullanım: node geo/system-builder/isle.mjs <kayit-dizini> [--motor chatgpt] [--engel-json <dosya>]
 //   Çıktı: <kayit>/sonuc.json · <kayit>/tablo.md · <kayit>/kriter-fisi.md
-import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -41,6 +41,14 @@ export function kosuIsle(kayitDizini, motor = 'chatgpt', engeller = []) {
   return { motor, sorular, satir, tablo: kriterTablosu(gecerli), engeller, kosu };
 }
 
+/** Tabloyu basan kodun sürümü: git kısa sha; dizinde işlenmemiş değişiklik varsa "+kirli" (tablo o commit'in çıktısı değildir). */
+export function kodSurumu(dizin) {
+  const git = (...a) => spawnSync('git', ['-C', dizin, ...a], { encoding: 'utf8' });
+  const sha = (git('rev-parse', '--short', 'HEAD').stdout || '').trim();
+  if (!sha) return null;
+  return sha + ((git('status', '--porcelain', '--', '.').stdout || '').trim() ? '+kirli' : '');
+}
+
 export function tabloMd(sonuc) {
   const t = [];
   // ders C1: konum ve koşu sayısı her tabloda (Ç3 · Ç4)
@@ -62,7 +70,8 @@ export function tabloMd(sonuc) {
   return t.join('\n') + '\n';
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// doğrudan çalıştırıldı mı: gerçek yollar karşılaştırılır (macOS /var → /private/var bağlantısında file:// eşitliği tutmuyordu)
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const dizin = path.resolve(process.argv[2] || '.');
   const a = process.argv.slice(3);
   const motor = a.includes('--motor') ? a[a.indexOf('--motor') + 1] : 'chatgpt';
@@ -72,9 +81,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     : existsSync(defter) ? JSON.parse(readFileSync(defter, 'utf8')).olay || [] : [];
   const sonuc = kosuIsle(dizin, motor, engeller);
   // tablo hangi kodla basıldı (denetçi #106: kayıttaki tablo.md ile PR başı eşleşsin) — çalışma ağacı kirliyse "+kirli"
-  const git = (...a) => spawnSync('git', ['-C', BURASI, ...a], { encoding: 'utf8' });
-  const sha = git('rev-parse', '--short', 'HEAD').stdout.trim();
-  sonuc.kod = sha ? sha + (git('status', '--porcelain', '--', '.').stdout.trim() ? '+kirli' : '') : null;
+  sonuc.kod = kodSurumu(BURASI);
   writeFileSync(path.join(dizin, 'sonuc.json'), JSON.stringify(sonuc, null, 1));
   writeFileSync(path.join(dizin, 'tablo.md'), tabloMd(sonuc));
   writeFileSync(path.join(dizin, 'kriter-fisi.md'), fisUret({ tablo: sonuc.tablo, sorular: sonuc.sorular, olculen: sonuc.satir.filter((x) => x.olculdu && x.ayniOturum.tamam).map((x) => x.q), tarih: new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' }), kayitDizini: dizin.replace(/^.*\/Robotlar\//, 'Robotlar/') }));

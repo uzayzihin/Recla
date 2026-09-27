@@ -374,3 +374,17 @@ test('sayfa → /engel yolu: tarayıcının ürettiği adres sunucu işleyicisin
   assert.equal(istekIsle(kok, '/engel?motor=chatgpt&tur=uydurma').kod, 400);
   assert.equal(readFileSync(path.join(KOK, 'tarayici/chatgpt-yakala.js'), 'utf8').split('__gsbEngelAdresi(port').length - 1, 2, 'zincirin iki engel çıkışı da bu adresi kullanır');
 });
+
+test('tablo kod sürümünü basar; kodSurumu temiz ağaçta sha, değişiklikte +kirli, git dışında null', async () => {
+  const { tabloMd, kodSurumu } = await al('isle.mjs');
+  assert.match(tabloMd({ motor: 'chatgpt', kod: 'abc1234', satir: [], tablo: [], engeller: [], kosu: { en_az: 0, en_cok: 0, dosya: 0 } }), /^Motor: chatgpt · kod: abc1234 · /);
+  const git = (d, ...a) => spawnSync('git', ['-C', d, ...a], { encoding: 'utf8' });
+  const d = mkdtempSync(path.join(tmpdir(), 'gsb-git-'));
+  assert.equal(kodSurumu(d), null, 'git deposu değil');
+  git(d, 'init', '-q'); writeFileSync(path.join(d, 'a.txt'), '1');
+  git(d, 'add', '.'); git(d, '-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'a');
+  const sha = git(d, 'rev-parse', '--short', 'HEAD').stdout.trim();
+  assert.equal(kodSurumu(d), sha);
+  writeFileSync(path.join(d, 'a.txt'), '2');
+  assert.equal(kodSurumu(d), sha + '+kirli');
+});
