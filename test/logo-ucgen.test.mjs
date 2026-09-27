@@ -6,6 +6,8 @@
 // PNG/ICO çözümü, sha256 ve HTML okuması burada ayrıca yazıldı (Python denetçisine güvenmez).
 //   node --test test/logo-ucgen.test.mjs
 // /app hariç: orada R·M robotunun pil gözlü başı olacak (ayrı dal).
+// Renk #C85A3A = site vurgusu + başlık üçgeni (kullanıcı 25 Eyl 19:39 "site vurgusuna dokunma");
+// #E93957 yalnız /app ve e-postada, site simgelerinde piksel 0 (denetçi #100 @3c0a3c4).
 // =============================================================================
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,7 +21,8 @@ import { fileURLToPath } from 'node:url';
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (d) => fs.readFileSync(path.join(KOK, d));
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
-const MARKA = [0xE9, 0x39, 0x57];
+const MARKA = [0xC8, 0x5A, 0x3A];
+const YASAK = [0xE9, 0x39, 0x57];
 const ZEMIN_ACIK = [0xF6, 0xF4, 0xEF];
 const ZEMIN_OG = [0x1A, 0x17, 0x14];
 const ROBOT_IZI = /#?34C759|logo-ana|recla-logo|og-recla|kafa-/i;
@@ -50,6 +53,7 @@ function png(buf) {
 }
 const yakin = (p, r, t = 6) => r.every((v, i) => Math.abs(p[i] - v) <= t);
 const yesilSay = (im) => { let n = 0; for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { const [r, g, b, a] = im.al(x, y); if (a > 32 && g > r + 40 && g > b + 40) n++; } return n; };
+const yasakSay = (im) => { let n = 0; for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { const p = im.al(x, y); if (p[3] > 250 && yakin(p, YASAK)) n++; } return n; };
 // Marka renkli piksellerin kutusu → iç (sol alt çeyrek) marka, dış (sağ üst çeyrek) zemin, yeşil 0.
 function ucgenMi(im, zemin) {
   let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
@@ -61,6 +65,7 @@ function ucgenMi(im, zemin) {
   if (!yakin(ic, MARKA)) return 'iç marka rengi değil ' + ic;
   if (zemin === 'saydam' ? dis[3] > 8 : !yakin(dis, zemin)) return 'dış zemin değil ' + dis;
   const y = yesilSay(im); if (y) return 'yeşil piksel ' + y;
+  const e = yasakSay(im); if (e) return '#E93957 piksel ' + e;
   return null;
 }
 function ico(buf) {
@@ -77,13 +82,13 @@ function siteHtml(d = KOK, kok = true, l = []) {
   return l;
 }
 
-test('icon.svg tek üçgen: tek polygon, dik açı sol altta, #E93957, robot izi 0', () => {
+test('icon.svg tek üçgen: tek polygon, dik açı sol altta, #C85A3A, robot izi 0', () => {
   const s = oku('icon.svg').toString().replace(/<!--[\s\S]*?-->/g, '');
   assert.deepEqual(s.match(/<(polygon|path|circle|ellipse|rect|line|polyline|text|image|use|g)\b/g), ['<polygon']);
   const [, pts, fill] = s.match(/<polygon points="([^"]+)" fill="(#[0-9A-F]{6})"/i);
   const [a, b, c] = pts.trim().split(/\s+/).map((k) => k.split(',').map(Number));
   assert.ok(a[0] === b[0] && b[1] === c[1] && a[1] < b[1] && c[0] > b[0], 'dik açı sol altta değil: ' + pts);
-  assert.equal(fill.toUpperCase(), '#E93957');
+  assert.equal(fill.toUpperCase(), '#C85A3A');
   assert.doesNotMatch(s, ROBOT_IZI);
 });
 
@@ -101,6 +106,17 @@ test('favicon.ico: 16 · 32 · 48, her boy saydam zeminde üçgen', () => {
 test('og-cover.png üçgen işaretli; kırmızı: eski (işaretsiz) kart DURUR', () => {
   assert.equal(ucgenMi(png(oku('public/og-cover.png')), ZEMIN_OG), null);
   assert.equal(ucgenMi(png(oku('tools/kur/logo-kaynak/og-cover-metin.png')), ZEMIN_OG), 'marka renginde piksel yok');
+});
+
+test('#E93957 site simgelerinde 0; kırmızı: eski renk üçgen DURUR', () => {
+  const rasterler = [...['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'public/og-cover.png'].map((d) => png(oku(d))), ...ico(oku('favicon.ico')).map((e) => e.png)];
+  assert.deepEqual(rasterler.map(yasakSay), rasterler.map(() => 0));
+  assert.doesNotMatch(oku('icon.svg').toString(), /E93957/i);
+  const im = png(oku('icon-512.png'));
+  const eski = { ...im, al: (x, y) => { const p = im.al(x, y); return yakin(p, MARKA) ? [...YASAK, 255] : p; } };
+  assert.equal(ucgenMi(eski, ZEMIN_ACIK), 'marka renginde piksel yok');
+  const karisik = { ...im, al: (x, y) => (x > 150 && x < 170 && y > 300 && y < 320 ? [...YASAK, 255] : im.al(x, y)) };
+  assert.match(ucgenMi(karisik, ZEMIN_ACIK), /#E93957 piksel/);
 });
 
 test('kırmızı: çözücü yeşil gözü ve robot izini yakalar', () => {
@@ -141,12 +157,12 @@ test('sayfalar: sekme/ana ekran simgesi üçgen, JSON-LD logo icon.svg, head\'de
   assert.ok(isaretli >= 60, 'başlıkta üçgen işaretli sayfa ' + isaretli);
 });
 
-test('üretici: --denetle GEÇER, --sina kırmızı 7 · yeşil 1 doğru 8/8, depoya yazmaz', () => {
+test('üretici: --denetle GEÇER, --sina kırmızı 9 · yeşil 1 doğru 10/10, depoya yazmaz', () => {
   const once = sha(oku('public/og-cover.png')) + sha(oku('favicon.ico'));
   const d = spawnSync('python3', ['tools/kur/kur_logo.py', '--denetle'], { cwd: KOK, encoding: 'utf8' });
   assert.equal(d.status, 0, d.stdout + d.stderr);
   const s = spawnSync('python3', ['tools/kur/kur_logo.py', '--sina'], { cwd: KOK, encoding: 'utf8' });
   assert.equal(s.status, 0, s.stdout + s.stderr);
-  assert.match(s.stdout, /kırmızı 7 · yeşil 1 · doğru 8\/8/);
+  assert.match(s.stdout, /kırmızı 9 · yeşil 1 · doğru 10\/10/);
   assert.equal(sha(oku('public/og-cover.png')) + sha(oku('favicon.ico')), once);
 });

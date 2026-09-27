@@ -7,15 +7,18 @@ Yani: sitenin bütün simgeleri üçgen; pil gözlü robot başı YALNIZ /app'te
 (o sayfa ayrı dalda yeniden inşa ediliyor, bu üretici /app'e dokunmaz).
 
 Tek kaynak `icon.svg`: tek <polygon>, üç köşe, dik açı sol altta (index.html başlığındaki
-`2,1 2,4 5,4` biçimi), renk #E93957 (marka/PALET-uzayzihin.md, 25 Eyl 11:08 onayı; 6e30e22).
-Canlıda zaten bu olduğu için (ölçüm 28 Eyl: icon.svg · apple-touch · 192 · 512 canlı sha = main)
-üretici mevcut simgeleri YENİDEN BASMAZ, yalnız eksikleri üçgenden basar:
+`2,1 2,4 5,4` biçimi), renk #C85A3A = site vurgusu ve başlık üçgeni (kullanıcı 25 Eyl 19:39
+"site vurgusuna dokunma"; kaynak marka/recla-ucgen-1024.svg). #E93957 (PALET-uzayzihin, 25 Eyl
+11:08) yalnız /app ve e-postada; site simgelerinde 0 olmalı (denetçi #100 @3c0a3c4, şef 9a1767).
+Bütün raster simgeler icon.svg'den basılır:
 
-  favicon.ico          16 · 32 · 48, saydam zemin (canlıda /favicon.ico 404 idi)
+  apple-touch-icon.png 180 · icon-192.png · icon-512.png   #F6F4EF zemin, köşeler merkezden
+                       0,40 kenar (maskable güvenli daire; 6e30e22'nin geometrisi)
+  favicon.ico          16 · 32 · 48, saydam zemin, icon.svg geometrisi (canlıda 404 idi)
   public/og-cover.png  1200×630 paylaşım kartına üçgen işaret (kartta işaret yoktu);
                        metin katmanı tools/kur/logo-kaynak/og-cover-metin.png (eski kartın bayt kopyası)
 
-  python3 tools/kur/kur_logo.py --bas        eksikleri bas + tools/kur/logo-ucgen.sha256
+  python3 tools/kur/kur_logo.py --bas        hepsini bas + tools/kur/logo-ucgen.sha256
   python3 tools/kur/kur_logo.py --denetle    simgeler üçgen mi, robot başı 0 mı, sha kayıtla aynı mı
   python3 tools/kur/kur_logo.py --sina       kırmızı örnekler (depo kopyasında) DURUR, temiz GEÇER
 """
@@ -27,9 +30,12 @@ KAYIT = os.path.join("tools", "kur", "logo-ucgen.sha256")
 OG_METIN = os.path.join("tools", "kur", "logo-kaynak", "og-cover-metin.png")
 OG = os.path.join("public", "og-cover.png")
 ICO = "favicon.ico"
-# Canlıdaki (main) simgeler: bayt değişmez, yalnız üçgen oldukları denetlenir.
-MEVCUT = ("icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png")
-KAYITLI = MEVCUT + (ICO, OG, OG_METIN)
+PNG = (("apple-touch-icon.png", 180), ("icon-192.png", 192), ("icon-512.png", 512))
+KAYITLI = ("icon.svg",) + tuple(d for d, _ in PNG) + (ICO, OG, OG_METIN)
+SITE_VURGU = "#C85A3A"  # site simgelerinin tek rengi
+YASAK_RENK = "#E93957"  # /app ve e-posta rengi; site simgesinde piksel sayısı 0 olmalı
+ZEMIN = (0xF6, 0xF4, 0xEF)
+MASKABLE = 0.40  # köşenin merkeze uzaklığı / kenar (W3C maskable güvenli daire)
 # OG kartında işaretin kutusu: sağ üst boşluk (x 920..1120, y 100..300). Ölçüm 28 Eyl: eski kartta
 # x 880..1160 · y 70..330 tek renk #1A1714; başlık x≤730, alt metin y≥335'te.
 OG_KUTU = (920, 100, 200)
@@ -66,6 +72,8 @@ def ucgen_oku(kok):
     # dik açı sol altta: k0 sol üst, k1 sol alt, k2 sağ alt (2,1 2,4 5,4 biçimi)
     if not (k[0][0] == k[1][0] and k[1][1] == k[2][1] and k[0][1] < k[1][1] and k[2][0] > k[1][0]):
         raise SystemExit("DURDU icon.svg: dik açı sol altta değil " + str(k))
+    if m.group(2).upper() != SITE_VURGU:
+        raise SystemExit("DURDU icon.svg: renk " + m.group(2).upper() + ", site vurgusu " + SITE_VURGU + " olmalı")
     return kenar, k, m.group(2).upper()
 
 
@@ -86,8 +94,19 @@ def ucgen_katman(boy, kenar, koseler, hex_, zemin=None):
     return zem
 
 
+def maskable_koseler(kenar, k):
+    """icon.svg köşelerini merkez etrafında ölçekle: köşe–merkez uzaklığı = MASKABLE × kenar."""
+    c = kenar / 2
+    d = ((k[0][0] - c) ** 2 + (k[0][1] - c) ** 2) ** 0.5 / kenar
+    o = MASKABLE / d
+    return [(c + (x - c) * o, c + (y - c) * o) for x, y in k]
+
+
 def bas(kok=KOK):
     kenar, k, hex_ = ucgen_oku(kok)
+    mk = maskable_koseler(kenar, k)
+    for d, n in PNG:
+        ucgen_katman(n, kenar, mk, hex_, ZEMIN).save(os.path.join(kok, d), format="PNG", optimize=True)
     # favicon.ico: icon.svg ile aynı geometri, saydam zemin; her boy ayrı çizilir (küçültme değil)
     ikonlar = [ucgen_katman(n, kenar, k, hex_) for n in (48, 32, 16)]
     ikonlar[0].save(os.path.join(kok, ICO), format="ICO", sizes=[(48, 48), (32, 32), (16, 16)],
@@ -102,7 +121,7 @@ def bas(kok=KOK):
     taban.paste(isaret, (x0, y0), isaret)
     taban.save(os.path.join(kok, OG), format="PNG", optimize=True)
     kayit_yaz(kok)
-    print("BASILDI " + ICO + " · " + OG + " · " + KAYIT)
+    print("BASILDI " + " · ".join(d for d, _ in PNG) + " · " + ICO + " · " + OG + " · " + KAYIT)
 
 
 def kayit_yaz(kok):
@@ -134,6 +153,10 @@ def ucgen_pikselleri(yol, alan, hex_, zemin_bekle, ad=None):
     yesil = sum(1 for p in im.getdata() if p[3] > 32 and p[1] > p[0] + 40 and p[1] > p[2] + 40)
     if yesil:
         hata.append(yol + ": yeşil (robot gözü) piksel " + str(yesil))
+    yasak = renk(YASAK_RENK)
+    eski = sum(1 for p in im.getdata() if p[3] > 250 and max(abs(a - b) for a, b in zip(p[:3], yasak)) <= 6)
+    if eski:
+        hata.append(yol + ": " + YASAK_RENK + " piksel " + str(eski) + " (site simgesi " + SITE_VURGU + " olmalı)")
     return hata
 
 
@@ -168,7 +191,7 @@ def denetle(kok=KOK, sessiz=False):
                 hata.append(d + ": sha kayıtla aynı değil (" + sha(p)[:12] + " ≠ " + h[:12] + ")")
     # 2) raster simgeler üçgen mi. PNG simgeler: #F6F4EF zemin, köşeler merkezden 0,40 kenar
     #    (maskable güvenli daire, 6e30e22) → kutu ~%21,7..%78,3. Ölçülür, varsayılmaz.
-    for d in ("apple-touch-icon.png", "icon-192.png", "icon-512.png"):
+    for d, _ in PNG:
         p = os.path.join(kok, d)
         if not os.path.exists(p):
             hata.append(d + " yok"); continue
@@ -176,7 +199,7 @@ def denetle(kok=KOK, sessiz=False):
         kutu = kutu_olc(im, renk(hex_))
         if not kutu:
             hata.append(d + ": marka renginde piksel yok"); continue
-        hata += ucgen_pikselleri(p, kutu, hex_, (0xF6, 0xF4, 0xEF), d)
+        hata += ucgen_pikselleri(p, kutu, hex_, ZEMIN, d)
     p = os.path.join(kok, ICO)
     if os.path.exists(p):
         ico = Image.open(p)
@@ -262,6 +285,15 @@ def sina():
 
     ornek("icon.svg robot başı (#77 biçimi)", lambda k: yaz(k, "icon.svg", ROBOT_SVG))
     ornek("apple-touch-icon'a yeşil göz", yesil_goz)
+    ornek("icon.svg eski renk #E93957", lambda k: yaz(k, "icon.svg",
+          open(os.path.join(k, "icon.svg"), encoding="utf-8").read().replace(SITE_VURGU, YASAK_RENK)))
+
+    def eski_renk_png(kok):  # kayıt da yeniden yazılır: sha değil piksel denetimi yakalamalı
+        p = os.path.join(kok, "icon-512.png")
+        im = Image.open(p).convert("RGBA")
+        ImageDraw.Draw(im).polygon([(140, 140), (140, 380), (380, 380)], fill=renk(YASAK_RENK) + (255,))
+        im.save(p); kayit_yaz(kok)
+    ornek("icon-512'de #E93957 üçgen (sha kaydı güncel)", eski_renk_png)
     ornek("og kartı işaretsiz (eski kart)", lambda k: shutil.copy(os.path.join(k, OG_METIN), os.path.join(k, OG)))
     ornek("favicon.ico yok", lambda k: os.remove(os.path.join(k, ICO)))
     ornek("manifest robot simgesi", lambda k: yaz(k, "manifest.webmanifest",
