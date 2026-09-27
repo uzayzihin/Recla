@@ -1,0 +1,328 @@
+// =============================================================================
+// /api/isletme testi — K44/K46 lead alanları (LEAD_ALANLARI bayrağı) + O20 sebep ayrımı.
+//   node --test test/isletme-api.test.mjs
+// Ağ yok: fetch sahte; n8n yanıtı senaryoya göre üretilir.
+// Her "yeşil" senaryonun bir "kırmızı" eşi var: kaynak metin bilinçli bozulup (eski hâl ya da
+// tipik hata) aynı senaryo koşulur ve testin bunu YAKALADIĞI ölçülür (CLAUDE.md §4: karşı örnek).
+// =============================================================================
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import Module, { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const YOL = path.join(KOK, 'api', 'isletme.js');
+const KAYNAK = fs.readFileSync(YOL, 'utf8');
+const gercek = require('../api/isletme.js');
+const teshisApi = require('../api/teshis.js');
+
+// Kaynağı (gerekirse bozulmuş hâliyle) ayrı bir modül olarak derler. Sel sayacı modül başınadır.
+function yukle(kaynak) {
+  const m = new Module(YOL);
+  m.filename = YOL;
+  m.paths = Module._nodeModulePaths(path.dirname(YOL));
+  m._compile(kaynak, YOL);
+  return m.exports;
+}
+function boz(bul, koy) {
+  assert.ok(KAYNAK.includes(bul), `bozma kalıbı kaynakta yok (test eskidi): ${bul}`);
+  return yukle(KAYNAK.split(bul).join(koy));
+}
+
+// ── sahte istek / yanıt / n8n ────────────────────────────────────────────────
+let ipSayac = 0;
+function istek(govde, over = {}) {
+  ipSayac += 1;
+  return {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', host: 'recla.app', 'x-forwarded-for': `10.9.${Math.floor(ipSayac / 250)}.${ipSayac % 250}`, 'user-agent': 'TestUA', ...(over.headers || {}) },
+    body: govde,
+    socket: { remoteAddress: '127.0.0.1' },
+  };
+}
+function yanit() {
+  return {
+    statusCode: 200, headers: {}, body: '',
+    setHeader(k, v) { this.headers[k.toLowerCase()] = v; },
+    end(b) { this.body = String(b || ''); },
+    js() { return JSON.parse(this.body); },
+  };
+}
+const TESHIS = {
+  is_tipi: { sektor: 'klima' }, farkindalik: {}, sofistikasyon: {}, cita_gerekce: 'x',
+  gostergeler: [{}, {}, {}], proje: {}, teklif_15sn: {}, paket: {}, uyarilar: [{}, {}],
+};
+let cagrilar = [];
+function sahteFetch(senaryo) {
+  cagrilar = [];
+  globalThis.fetch = async (url, opts) => {
+    cagrilar.push({ url, opts, body: JSON.parse(opts.body) });
+    const j = (kod, g) => ({ ok: kod >= 200 && kod < 300, status: kod, text: async () => (typeof g === 'string' ? g : JSON.stringify(g)) });
+    switch (senaryo) {
+      case 'rate_ip': return j(429, { ok: false, reason: 'rate_ip' });
+      case 'rate_total': return j(429, { ok: false, reason: 'rate_total' });
+      case 'rate_bilinmeyen': return j(429, { ok: false, reason: 'baska' });
+      case 'model_yogun': return j(502, { ok: false, reason: 'model_yogun' });
+      case 'kota_google': return j(502, { ok: false, reason: 'kota_google' });
+      case 'dogrulama': return j(502, { ok: false, reason: 'dogrulama' });
+      case 'talep_yazilamadi': return j(502, { ok: false, reason: 'talep_yazilamadi' });
+      case 'n8n500': return j(500, { ok: false, reason: 'boom' });
+      case 'n8n401': return j(401, { ok: false, reason: 'unauthorized' });
+      // n8n hata gövdesi girdiyi yansıtırsa (01-TASARIM §4b-3 riski): log süzgeci sınanır
+      case 'yansitan500': return j(500, `{"message":"hata","body":{"iletisim":{"ad":"Ayşe Yıldız","eposta":"ayse@yildizklima.com"}}}`);
+      case 'bos2xx': return j(200, '');
+      case 'zaman': { const e = new Error('This operation was aborted'); e.name = 'AbortError'; throw e; }
+      case 'ag': throw new TypeError('fetch failed');
+      case 'ok_talepsiz': return j(200, { ok: true, teshis: TESHIS, olcum: { model: 'gemini-3.8-flash' } });
+      default: return j(200, { ok: true, teshis: TESHIS, olcum: { model: 'gemini-3.8-flash' }, talep_id: '11111111-1111-1111-1111-111111111111' });
+    }
+  };
+}
+function ortam({ lead } = {}) {
+  process.env.TESHIS_WEBHOOK_SECRET = 's3cr3t';
+  delete process.env.ISLETME_WEBHOOK_SECRET;
+  delete process.env.N8N_ISLETME_WEBHOOK_URL;
+  if (lead === undefined) delete process.env.LEAD_ALANLARI; else process.env.LEAD_ALANLARI = lead;
+}
+async function kos(h, govde, senaryo = 'ok', over) {
+  sahteFetch(senaryo);
+  const r = yanit();
+  await h(istek(govde, over), r);
+  return r;
+}
+// console.* yakalayıcı: loga ne basıldığını ölçer
+async function logla(fn) {
+  const satirlar = [];
+  const eski = { log: console.log, error: console.error, warn: console.warn };
+  for (const k of Object.keys(eski)) console[k] = (...a) => satirlar.push(a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' '));
+  try { await fn(); } finally { Object.assign(console, eski); }
+  return satirlar.join('\n');
+}
+
+const ESKI = { isletme: 'Pusula Klima', sehir: 'İzmir', kaynak: 'https://recla.app/' };
+const LEAD = { ...ESKI, ad: '  Ayşe   Yıldız ', eposta: 'Ayse@YildizKlima.com', ticari_onay: true, web: '' };
+
+// ── 1 · bayrak KAPALI = 27 Eyl öncesi gövde birebir ──────────────────────────
+async function senaryoKapali(h) {
+  for (const deger of [undefined, '', '0', 'false', 'yes', 'acik']) {
+    ortam({ lead: deger });
+    // lead alanları gövdede olsa bile ne doğrulanır ne iletilir
+    const r = await kos(h, { ...LEAD, eposta: 'bozuk', ad: '' });
+    assert.equal(r.statusCode, 200, `LEAD_ALANLARI=${JSON.stringify(deger)}: ad/e-posta bozukken de 200 (eski davranış)`);
+    const b = cagrilar[0].body;
+    assert.deepEqual(Object.keys(b).sort(), ['ip_hash', 'isletme', 'meta', 'sehir', 'site'], `bayrak ${JSON.stringify(deger)}: gövde anahtarları eski`);
+    assert.deepEqual(Object.keys(b.meta).sort(), ['page', 'submitted_at', 'user_agent']);
+    assert.equal(b.isletme, 'Pusula Klima');
+    assert.equal(b.sehir, 'İzmir');
+    assert.equal(b.site, '');
+    assert.equal(b.meta.page, 'https://recla.app/');
+    assert.equal(b.ip_hash.length, 24);
+    assert.ok(!JSON.stringify(b).includes('yildizklima'), 'e-posta n8n\'e gitmedi');
+  }
+  // eski istemcinin gövdesi (kutu.js bugün yalnız isletme/sehir/kaynak gönderiyor) aynen çalışır
+  ortam();
+  const r = await kos(h, { isletme: 'Pusula Klima', sehir: 'İzmir' }, 'ok_talepsiz');
+  assert.equal(r.statusCode, 200, 'bayrak kapalıyken talep_id aranmaz');
+  assert.equal(r.js().ok, true);
+}
+test('yeşil: bayrak kapalı (tanımsız · "" · "0" · "false" · tanınmayan değer) → n8n gövdesi eski, ad/e-posta yok', () => senaryoKapali(gercek));
+test('kırmızı: bayrak denetimi kaldırılırsa (hep açık) kapalı-bayrak testi yakalar', async () => {
+  const h = boz("return v === '1' || v === 'true';", 'return true;');
+  await assert.rejects(() => senaryoKapali(h));
+});
+
+// ── 2 · bayrak AÇIK: e-posta doğrulama ───────────────────────────────────────
+async function senaryoEposta(h) {
+  ortam({ lead: '1' });
+  let r = await kos(h, { ...ESKI, ad: 'Ayşe Yıldız' });
+  assert.equal(r.statusCode, 400, 'e-posta yoksa 400');
+  assert.deepEqual(Object.keys(r.js().hatalar), ['eposta']);
+  assert.equal(cagrilar.length, 0, 'n8n çağrılmadı');
+  for (const bozuk of ['ayse@yildiz', 'ayse yildiz@x.com', '@x.com', 'ayse']) {
+    r = await kos(h, { ...ESKI, ad: 'Ayşe Yıldız', eposta: bozuk });
+    assert.equal(r.statusCode, 400, `bozuk e-posta: ${bozuk}`);
+    assert.equal(r.js().hatalar.eposta, 'E-posta adresi bu hâliyle geçersiz.');
+    assert.equal(cagrilar.length, 0);
+  }
+  r = await kos(h, { ...ESKI, eposta: 'a@b.co' });
+  assert.equal(r.statusCode, 400, 'ad yoksa 400');
+  assert.deepEqual(Object.keys(r.js().hatalar), ['ad']);
+  r = await kos(h, { ...ESKI, ad: '12', eposta: 'a@b.co' });
+  assert.deepEqual(Object.keys(r.js().hatalar), ['ad'], 'ad en az bir harf ister');
+
+  r = await kos(h, LEAD);
+  assert.equal(r.statusCode, 200);
+  const b = cagrilar[0].body;
+  assert.equal(b.iletisim.ad, 'Ayşe Yıldız', 'boşluk sadeleşir');
+  assert.equal(b.iletisim.eposta, 'ayse@yildizklima.com', 'küçük harf');
+  assert.equal(b.iletisim.aydinlatma_surumu.length > 0, true, 'aydınlatma sürümünü sunucu yazar');
+  assert.equal(b.iletisim.kaynak_sayfa, 'https://recla.app/');
+  assert.ok(!('ad' in b) && !('eposta' in b), 'ad/e-posta kök düzeyde değil, yalnız iletisim içinde (modele gitmez)');
+  assert.ok(!('web' in b) && !('website' in b) && !('ticari_onay' in b), 'ham form alanları iletilmez');
+  assert.deepEqual(Object.keys(r.js()).sort(), ['ok', 'olcum', 'teshis'], 'yanıt ad/e-posta yansıtmaz');
+}
+test('yeşil: bayrak açık → ad ve e-posta zorunlu, e-posta küçük harf, iletisim ayrı nesnede', () => senaryoEposta(gercek));
+test('kırmızı: e-posta zorunluluğu düşerse test yakalar', async () => {
+  const h = boz("if (eposta === '') hatalar.eposta = 'E-posta adresini yaz.';", '');
+  await assert.rejects(() => senaryoEposta(h));
+});
+
+test('yeşil: epostaNormalle api/teshis.js ile birebir aynı (aynı külliyat, aynı sonuç)', () => {
+  const kulliyat = ['', '   ', null, undefined, 'Ali@Firma.COM', 'ali@firma', 'ali firma@x.com', '@x.com',
+    'a@b.co', 'a@b.c', ' ayse@yildizklima.com ', 'x'.repeat(250) + '@b.com', 'İlker@Örnek.com.tr', 'a@@b.com'];
+  for (const k of kulliyat) assert.equal(gercek.epostaNormalle(k), teshisApi.epostaNormalle(k), JSON.stringify(k));
+});
+
+// ── 3 · ticari_onay yalnız kutu && geçerli e-posta ───────────────────────────
+function senaryoOnay(h) {
+  const d = (g) => h.dogrula({ ...ESKI, ad: 'Ayşe Yıldız', ...g }, { lead: true });
+  const TABLO = [
+    [{ eposta: 'a@b.co', ticari_onay: true }, true],
+    [{ eposta: 'a@b.co', ticari_onay: 'on' }, true],
+    [{ eposta: 'a@b.co', ticari_onay: 'true' }, true],
+    [{ eposta: 'a@b.co', ticari_onay: 1 }, true],
+    [{ eposta: 'a@b.co' }, false],                                  // kutu işaretsiz (varsayılan)
+    [{ eposta: 'a@b.co', ticari_onay: false }, false],
+    [{ eposta: 'a@b.co', ticari_onay: 'false' }, false],
+    [{ eposta: 'a@b.co', ticari_onay: 'yes' }, false],               // tanınmayan değer işaretsiz sayılır
+    [{ eposta: '', ticari_onay: true }, false],                      // e-posta yok → kutu boş sayılır
+    [{ eposta: 'ayse@yildiz', ticari_onay: true }, false],           // bozuk e-posta → kutu boş sayılır
+  ];
+  for (const [g, beklenen] of TABLO) assert.equal(d(g).veri.ticari_onay, beklenen, JSON.stringify(g));
+  // bayrak kapalıyken dogrula lead alanı hiç üretmez
+  assert.deepEqual(Object.keys(h.dogrula({ ...ESKI, ad: 'A', eposta: 'a@b.co', ticari_onay: true }).veri).sort(), ['isletme', 'sehir', 'site']);
+}
+test('yeşil: ticari_onay yalnız kutu işaretli VE e-posta geçerliyken true', () => senaryoOnay(gercek));
+test('kırmızı: ticari_onay = kutu (e-posta şartı düşmüş) olursa test yakalar', () => {
+  const h = boz('const ticari_onay = kutu && !!eposta;', 'const ticari_onay = kutu;');
+  assert.throws(() => senaryoOnay(h));
+});
+
+test('yeşil: onay kaydı — onay varsa sürüm + an sunucudan, yoksa ikisi de null; kaynak yalnız http(s)', async () => {
+  ortam({ lead: 'true' });
+  let r = await kos(gercek, { ...LEAD, ticari_onay: true, kaynak: 'https://recla.app/en/' });
+  let i = cagrilar[0].body.iletisim;
+  assert.equal(r.statusCode, 200);
+  assert.equal(i.ticari_onay, true);
+  assert.ok(typeof i.onay_surumu === 'string' && i.onay_surumu.length > 0);
+  assert.ok(!Number.isNaN(Date.parse(i.onay_ani)), 'onay_ani ISO zaman');
+  assert.equal(i.kaynak_sayfa, 'https://recla.app/en/');
+  r = await kos(gercek, { ...LEAD, ticari_onay: false, onay_surumu: 'istemci-uydurdu', kaynak: 'javascript:alert(1)' });
+  i = cagrilar[0].body.iletisim;
+  assert.equal(i.ticari_onay, false);
+  assert.equal(i.onay_surumu, null, 'istemcinin gönderdiği sürüm yok sayılır');
+  assert.equal(i.onay_ani, null);
+  assert.equal(i.kaynak_sayfa, 'https://recla.app/', 'http(s) olmayan kaynak kök sayılır');
+});
+
+// ── 4 · bal küpü → dropped (bayrak açık ve kapalı) ───────────────────────────
+async function senaryoBalKupu(h) {
+  for (const lead of [undefined, '1']) {
+    ortam({ lead });
+    for (const alan of ['web', 'website']) {
+      const r = await kos(h, { ...LEAD, [alan]: 'http://spam.example' });
+      assert.equal(r.statusCode, 200, `${alan} · bayrak ${lead}`);
+      assert.deepEqual(r.js(), { ok: true, dropped: true });
+      assert.equal(cagrilar.length, 0, `${alan}: n8n çağrılmadı, talep yazılmaz, sayaç yenmez`);
+    }
+  }
+}
+test('yeşil: bal küpü (web · website) dolu → 200 dropped, n8n çağrılmaz — bayrak açık ve kapalı', () => senaryoBalKupu(gercek));
+test('kırmızı: bal küpü denetimi `web` adını kaybederse test yakalar', async () => {
+  const h = boz('metin(govde.website, 10) || metin(govde.web, 10)', 'metin(govde.website, 10)');
+  await assert.rejects(() => senaryoBalKupu(h));
+});
+
+// ── 5 · O20: 429 sebepleri ayrı ──────────────────────────────────────────────
+let selIp = 0;
+async function senaryo429(h) {
+  ortam();
+  // sel sınırı: aynı IP 2 dk'da 7. istek → bu dosyanın kendi 429'u
+  selIp += 1;
+  const ip = { headers: { 'x-forwarded-for': '203.0.113.' + selIp } };
+  let son = null;
+  let n8n = 0;
+  for (let i = 0; i < 7; i++) { son = await kos(h, ESKI, 'ok', ip); n8n += cagrilar.length; }
+  assert.equal(son.statusCode, 429);
+  assert.deepEqual(son.js(), { ok: false, reason: 'rate_sel' }, 'sel sınırı günlük haktan AYRI');
+  assert.equal(n8n, 6, '7. istek n8n\'e gitmedi');
+  for (const [senaryo, beklenen] of [['rate_ip', 'rate_ip'], ['rate_total', 'rate_total'], ['rate_bilinmeyen', 'rate']]) {
+    const r = await kos(h, ESKI, senaryo);
+    assert.equal(r.statusCode, 429, senaryo);
+    assert.deepEqual(r.js(), { ok: false, reason: beklenen }, senaryo);
+  }
+}
+test('yeşil: 429 sebepleri ayrı — rate_sel (2 dk/6) · rate_ip (3/gün) · rate_total (50/gün) · tanınmayan → rate', () => senaryo429(gercek));
+test('kırmızı: eski hâl (her 429 tek `rate`, O20) testte yakalanır', async () => {
+  const h1 = boz("reason: 'rate_sel'", "reason: 'rate'");
+  await assert.rejects(() => senaryo429(h1));
+  const h2 = boz("if (durum === 429) return N8N_429_KODLARI.has(r) ? r : 'rate';", "if (durum === 429) return 'rate';");
+  await assert.rejects(() => senaryo429(h2));
+});
+
+// ── 6 · O20: hata yolları tek 502 upstream'e düşmez ──────────────────────────
+async function senaryo502(h) {
+  ortam();
+  const TABLO = [
+    ['model_yogun', 'model_yogun'], ['kota_google', 'kota_google'], ['dogrulama', 'dogrulama'],
+    ['talep_yazilamadi', 'talep_yazilamadi'], ['n8n401', 'n8n_yetki'], ['zaman', 'zaman_asimi'],
+    ['ag', 'erisilemedi'], ['bos2xx', 'teshis_yok'], ['n8n500', 'upstream'],
+  ];
+  for (const [senaryo, beklenen] of TABLO) {
+    const r = await kos(h, ESKI, senaryo);
+    assert.equal(r.statusCode, 502, `${senaryo}: HTTP kodu değişmedi (kutu.js geri uyumu)`);
+    assert.deepEqual(r.js(), { ok: false, reason: beklenen }, senaryo);
+  }
+}
+test('yeşil: 502 sebepleri ayrı — n8n kodu aynen geçer (bilinenler), zaman aşımı/ağ/yetki/boş gövde ayrı, gerisi upstream', async () => {
+  await logla(() => senaryo502(gercek));
+});
+test('kırmızı: n8n\'in 502 kodu yutulursa (eski hâl: hep upstream) test yakalar', async () => {
+  const h = boz("return N8N_502_KODLARI.has(r) ? r : 'upstream';", "return 'upstream';");
+  await logla(() => assert.rejects(() => senaryo502(h)));
+});
+
+// ── 7 · bayrak açık + talep kaydı doğrulanmadı → kapalı arıza ────────────────
+test('yeşil: bayrak açık, n8n teşhis döndü ama talep_id yok → 502 talep_yok (kaydedilmemiş lead sessizce geçmez)', async () => {
+  ortam({ lead: '1' });
+  const log = await logla(async () => {
+    const r = await kos(gercek, LEAD, 'ok_talepsiz');
+    assert.equal(r.statusCode, 502);
+    assert.deepEqual(r.js(), { ok: false, reason: 'talep_yok' });
+  });
+  assert.ok(!/yildizklima|Yıldız/.test(log), 'log ad/e-posta basmadı');
+  const r = await kos(gercek, LEAD, 'ok');
+  assert.equal(r.statusCode, 200, 'talep_id varsa teşhis döner');
+});
+
+// ── 8 · log: ad ve e-posta ASLA basılmaz ─────────────────────────────────────
+async function senaryoLog(h) {
+  ortam({ lead: '1' });
+  let tum = '';
+  for (const s of ['yansitan500', 'ok', 'ok_talepsiz', 'n8n401', 'ag', 'rate_ip', 'bos2xx']) {
+    tum += await logla(() => kos(h, LEAD, s));
+  }
+  assert.ok(tum.length > 0, 'log gerçekten yakalandı');
+  assert.ok(!/ayse@yildizklima\.com/i.test(tum), 'e-posta loga basılmadı');
+  assert.ok(!tum.includes('Ayşe Yıldız'), 'ad loga basılmadı');
+}
+test('yeşil: n8n cevabı girdiyi yansıtsa bile log ad ve e-posta içermez', () => senaryoLog(gercek));
+test('kırmızı: log süzgeci (gizle) çıkarılırsa test e-postayı yakalar', async () => {
+  const h = boz("console.error('isletme: n8n HTTP', r.status, sebep, gizle(ham, adGizli));", "console.error('isletme: n8n HTTP', r.status, sebep, ham.slice(0, 500));");
+  await assert.rejects(() => senaryoLog(h));
+});
+
+// ── 9 · kaynak metin: eski "200/gün" yorumu gitti (tasarım §0) ────────────────
+test('yeşil: başlık yorumu n8n tavanıyla aynı (50/gün · 3/IP), "200/gün" kalmadı', () => {
+  assert.ok(!/200\s*\/\s*gün|200 toplam/.test(KAYNAK), 'eski 200/gün yorumu');
+  assert.ok(/50\/gün toplam · IP başına 3\/gün/.test(KAYNAK));
+  const akis = JSON.parse(fs.readFileSync(path.join(KOK, 'n8n-workflows', 'isletme-tanisi.json'), 'utf8'));
+  const kapi = akis.nodes.find((n) => n.name.startsWith('Kapı')).parameters.jsCode;
+  assert.match(kapi, /const GUNLUK_TOPLAM = 50;/, 'n8n tavanı hâlâ 50 (değişirse bu yorum da değişmeli)');
+  assert.match(kapi, /const GUNLUK_IP = 3;/);
+  assert.match(kapi, /red\('rate_total', 429\)/, 'n8n sebep kodu adı api ile aynı');
+  assert.match(kapi, /red\('rate_ip', 429\)/);
+});

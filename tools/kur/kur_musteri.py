@@ -3677,6 +3677,207 @@ def akis_satirlari(S, v):
 
 HUKUM = {"aligned": "bitti", "drifted": "saptı, düzeltildi", "incomplete": "eksik", "suruyor": "sürüyor"}
 
+# ——— H2 · canlı hareket (working-robots) ——————————————————————————————————————————————————————————————————————————————
+# Fiş Bilinc/recla/kararlar-25eyl/HAREKET-KAYNAKLARI.md:138 (H2). Kullanıcı 25 Eyl (dökümden, birebir parçalar): "buradaki suruyor 0
+# yazisi beni tilt ediyor" · "ben 7/24 calisiyorum. reader robotu yani sen de oyle". "0 sürüyor" o an yarım kalmış kayıt sayısıydı;
+# sayfa bu yüzden "çalışmıyor" diye okunuyordu. Yerine gerçek veri: son hareketin kaç dakika önce olduğu ve ne olduğu, toplayıcının
+# son yazımı (CANLI_DK dakika yazım yoksa "akış durdu": B8 ve 0078 kuralı) ve bu portalın kendi satırları (sahibe göre: müşterinin
+# hareketi yalnız kendi portalında, konuşma satırı yalnız Recla'nın). Veri BASIMDA OKUNMAZ: basım girdisi, girdi envanteri ve iki kilit
+# değişmez; satırlar tarayıcıda /<slug>/hareket.json'dan (aynı köken; vercel.json → 0082 robot_hareket_sahip_oku). Basılı hâl dürüst
+# boş durumdur ("canlı akış bağlanmadı"); "sürüyor" sayısı yalnız sıfırdan büyükken kayıt akışının başlığında yazılır. Sonsuz
+# animasyon yok, metin yalnız textContent ile, hata yakalayıcı sessiz değil (durum satırına yazar). Sözlükler tools/kur/hareket.py
+# ROBOT · SONUC · KAYNAK ile eş (hareket.py içe aktarılmaz: girdi envanterine yeni okuma girmesin; eşliği test/robot-hareket.test.mjs ölçer).
+CANLI_DK = 60
+CANLI_YENILE_DK = 5
+CANLI_GORUNUR = 10
+CANLI_ROBOT = {"organizasyon": "denetçi", "site": "site", "satis": "satış", "kurulum": "kurulum", "musteri-bulma": "müşteri bulma",
+               "birlestirme": "birleştirme", "yayin": "yayın bekçisi", "akis": "otomasyon akışı", "insan": "insan onayı", "sef": "şef"}
+CANLI_SONUC = {"gecti": ("geçti", "aligned"), "basarili": ("başarılı", "aligned"), "kaldi": ("kaldı", "drifted"),
+               "sapti": ("saptı", "drifted"), "hata": ("hata", "drifted"), "eksik": ("eksik", "incomplete"),
+               "yarim": ("yarım kaldı", "incomplete"), "bekliyor": ("bekliyor", "incomplete"), "kaydedildi": ("kaydedildi", "incomplete")}
+CANLI_KAYNAK = {"kayit": "robot kaydı", "git": "birleşme", "akis": "otomasyon akışı", "olay": "veritabanı olayı", "konusma": "konuşma",
+                "ajan": "ajan koşusu"}
+# 0083 · ajan koşuları (kullanıcı 25 Eyl: "hangi robotun ajanlariysa onlara o robotun asistan robotu de"). hareket.py ROL_AD (TR ad,
+# tamlayan) · TUS_AD · AJAN_SONUC ile eş (hareket.py içe aktarılmaz: girdi envanteri değişmesin; eşliği test/robot-hareket.test.mjs ölçer).
+CANLI_ROL = {"kaynak-okuyucu": ("kaynak okuyucu", "kaynak okuyucunun"), "soguk-okur": ("bağımsız soğuk okur", "bağımsız soğuk okurun"),
+             "yazim": ("yazım ajanı", "yazım ajanının"), "birlestirici": ("birleştirici", "birleştiricinin"),
+             "denetci": ("denetçi", "denetçinin"), "curutucu": ("çürütücü", "çürütücünün"), "sinayici": ("sınayıcı", "sınayıcının"),
+             "is-akisi": ("iş akışı ajanı", "iş akışı ajanının"), "kod": ("kod ajanı", "kod ajanının"),
+             "olcum": ("ölçüm ajanı", "ölçüm ajanının"), "arastirma": ("araştırma ajanı", "araştırma ajanının"),
+             "sayfa-okuyucu": ("sayfa okuyucu", "sayfa okuyucunun"), "konusma-okuyucu": ("konuşma okuyucu", "konuşma okuyucunun"),
+             "kanit-toplayici": ("kanıt toplayıcı", "kanıt toplayıcının"), "envanter": ("envanter ajanı", "envanter ajanının"),
+             "tasarim": ("tasarım ajanı", "tasarım ajanının"), "planlama": ("planlama ajanı", "planlama ajanının"),
+             "genel": ("genel ajan", "genel ajanın")}
+CANLI_TUS = {"sef_fisi": "şef fişi", "is_akisi": "iş akışı"}
+CANLI_AJAN_SONUC = {"bitti": ("bitti", "aligned"), "durduruldu": ("durduruldu", "incomplete"), "hata": ("hata", "drifted"),
+                    "yarim": ("yarım kaldı", "incomplete")}
+CANLI_AJAN_GORUNUR = 10
+JS_CANLI = r"""
+/* Canlı hareket: bu portalın gördüğü satırlar aynı kökenden okunur (data-hk-kaynak). Görünürlük: müşteri portalında Recla'nın
+   işi ve bu müşterinin işi; Recla portalında bütün iş, adı izinli olmayan müşterinin satırında "müşteri için". Metin yalnız
+   textContent ile yazılır. Durum son yazımdan: __DK__ dk içinde "canlı", sonra "akış durdu" (liste gizlenmez). Son hareket en yeni
+   satırdan: kaç dakika önce ve ne. Ajan koşuları ayrı listede: açan robotun asistan robotu, tuş, araç adımı, süre, işlenen jeton.
+   Cevap yoksa ya da biçimi tanınmazsa basılı metin kalır. Sonsuz animasyon yok; sekme gizliyken istek yok. */
+(function(){
+  var K=document.querySelector("[data-hk-portal]"); if(!K) return;
+  var URL=K.getAttribute("data-hk-kaynak"), DURDU=__DK__, YENILE=__YENILE__, GORUNUR=__GORUNUR__;
+  var ROBOT=__ROBOT__, SONUC=__SONUC__, KAYNAK=__KAYNAK__, DURUM={okunamadi:"okunamadı",kurulmadi:"kurulmadı"};
+  var ROL=__ROL__, TUS=__TUS__, AJAN_SONUC=__AJAN_SONUC__, AJAN_N=__AJAN_N__;
+  var AY=["","Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"], VERI=null, T0=0, PARCA=null;
+  try{ PARCA=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}); }catch(e){}
+  function el(ad,sinif,metin){ var e=document.createElement(ad); if(sinif) e.className=sinif; if(metin!=null) e.textContent=metin; return e; }
+  function once(dk){ if(dk<1) return "az önce"; if(dk<60) return dk+" dk önce"; var s=Math.floor(dk/60); if(s<48) return s+" sa önce"; return Math.floor(s/24)+" gün önce"; }
+  function kisa(dk){ if(dk<1) return "az önce"; if(dk<60) return dk+" dk"; var s=Math.floor(dk/60); if(s<48) return s+" sa"; return Math.floor(s/24)+" gün"; }
+  function saat(iso){ var d=new Date(iso), o={};
+    if(PARCA){ PARCA.formatToParts(d).forEach(function(p){ o[p.type]=p.value; }); return o.day+" "+AY[+o.month]+" "+o.hour+":"+o.minute; }
+    var t=new Date(d.getTime()+3*3600000); function p2(n){ return (n<10?"0":"")+n; }
+    return t.getUTCDate()+" "+AY[t.getUTCMonth()+1]+" "+p2(t.getUTCHours())+":"+p2(t.getUTCMinutes()); }
+  function gecerli(v){
+    if(!v||v.surum!==1||!Array.isArray(v.son)||!v.sayac||!v.simdi||typeof v.sahip!=="string"||isNaN(Date.parse(v.simdi))) return false;
+    for(var i=0;i<v.son.length;i++){ var r=v.son[i];
+      if(!r||!ROBOT[r.robot]||!SONUC[r.sonuc]||typeof r.tr!=="string"||isNaN(Date.parse(r.zaman))) return false;
+      if(r.ozet!=null&&typeof r.ozet!=="string") return false; }
+    return true;
+  }
+  function durum(v,gecen){
+    if(!gecerli(v)) return {kip:"basili"};
+    if(!v.son_yazim||isNaN(Date.parse(v.son_yazim))) return {kip:"yok"};
+    var dk=Math.max(0,Math.round((Date.parse(v.simdi)-Date.parse(v.son_yazim)+(gecen||0))/60000));
+    return {kip:dk<=DURDU?"canli":"durdu",dk:dk};
+  }
+  function etiket(r,v){
+    var s=r.sahip; if(!s) return "";
+    if(v.sahip==="recla"){ if(s==="recla") return ""; var ad=s!=="musteri"&&v.musteri_adlari&&v.musteri_adlari[s]; return ad?" · "+ad+" için":" · müşteri için"; }
+    return s==="recla"?" · Recla'nın işi":"";
+  }
+  function satir(r,v){
+    var li=el("li"), t=el("time",null,saat(r.zaman)), s=SONUC[r.sonuc]; t.setAttribute("datetime",r.zaman); li.appendChild(t);
+    li.appendChild(el("i","hukum h-"+s[1],s[0])); li.appendChild(el("span","robot-adi",ROBOT[r.robot]));
+    var is=el("span","is",r.tr+(r.pr?" · değişiklik "+r.pr:""));
+    if(r.ozet){ is.appendChild(document.createTextNode(": ")); var o=el("span",null,r.ozet); o.setAttribute("lang","tr"); is.appendChild(o); }
+    var e=etiket(r,v); if(e) is.appendChild(document.createTextNode(e));
+    li.appendChild(is); return li;
+  }
+  function sayi(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"."); }
+  function buyuk(s){ return s.charAt(0)==="i"?"İ"+s.slice(1):s.charAt(0).toUpperCase()+s.slice(1); }
+  function sure(sn){ if(typeof sn!=="number") return "süre ölçülemedi"; if(sn<60) return sn+" sn"; var dk=Math.round(sn/60); if(dk<60) return dk+" dk"; var s=Math.floor(dk/60), k=dk%60; return s+" sa"+(k?" "+k+" dk":""); }
+  function ustAd(u){ if(u==="reader") return "Reader'ın asistan robotu"; if(u==="belirsiz") return "üstü belirsiz asistan robot"; return ROL[u][1]+" asistan robotu"; }
+  function ajanGecerli(a){
+    if(!a||!a.sayac||typeof a.sayac.toplam!=="number"||!Array.isArray(a.son)) return false;
+    for(var i=0;i<a.son.length;i++){ var k=a.son[i];
+      if(!k||!ROL[k.rol]||!AJAN_SONUC[k.sonuc]||!TUS[k.tus]||!(k.ust==="reader"||k.ust==="belirsiz"||ROL[k.ust])||isNaN(Date.parse(k.zaman))
+         ||typeof k.arac!=="number"||(k.jeton!==null&&typeof k.jeton!=="number")||typeof k.sahip!=="string") return false; }
+    return true;
+  }
+  function ajanSatiri(k,v){
+    var li=el("li"), t=el("time",null,saat(k.zaman)), s=AJAN_SONUC[k.sonuc]; t.setAttribute("datetime",k.zaman); li.appendChild(t);
+    li.appendChild(el("i","hukum h-"+s[1],s[0])); li.appendChild(el("span","robot-adi",buyuk(ROL[k.rol][0])));
+    li.appendChild(el("span","is",ustAd(k.ust)+" · tuş: "+TUS[k.tus]+etiket(k,v)));
+    li.appendChild(el("span","m-olcu",sayi(k.arac)+" araç adımı · "+sure(k.sure_sn)+" · işlenen jeton "+(k.jeton===null?"ölçülemedi":sayi(k.jeton))
+      +(k.gizli?" · "+sayi(k.gizli)+" adımın ayrıntısı gizli":"")));
+    return li;
+  }
+  function ajanCiz(v){
+    var kutu=K.querySelector("[data-hk-ajan]"), not_=K.querySelector("[data-hk-ajan-not]"), a=v.ajan; if(!kutu) return;
+    if(!ajanGecerli(a)||!a.sayac.toplam){ kutu.hidden=true; if(not_) not_.hidden=true; return; }
+    var sr=a.sayac.rol||{}, roller=Object.keys(sr).filter(function(r){ return ROL[r]; }).sort(function(x,y){ return sr[y]-sr[x]; });
+    var oz=K.querySelector("[data-hk-ajan-ozet]"); if(oz) oz.textContent="ajan koşuları · "+sayi(roller.length)+" rol, "+sayi(a.sayac.toplam)+" koşu";
+    var alt=K.querySelector("[data-hk-ajan-alt]"); if(alt) alt.textContent="son 24 saatte "+sayi(a.sayac.s24||0)+" · 7 günde "+sayi(a.sayac.g7||0);
+    var rl=K.querySelector("[data-hk-ajan-roller]"); if(rl) rl.textContent="Rol başına: "+roller.map(function(r){ return ROL[r][0]+" "+sayi(sr[r]); }).join(" · ")+".";
+    var ul=K.querySelector("[data-hk-ajan-liste]");
+    if(ul){ while(ul.firstChild) ul.removeChild(ul.firstChild); a.son.slice(0,AJAN_N).forEach(function(k){ ul.appendChild(ajanSatiri(k,v)); }); }
+    kutu.hidden=false; if(not_) not_.hidden=false;
+  }
+  function ciz(){
+    if(!VERI) return;
+    var v=VERI, gecen=Date.now()-T0, simdi=Date.parse(v.simdi)+gecen, d=durum(v,gecen);
+    var roz=K.querySelector("[data-hk-durum]");
+    if(roz){ roz.textContent=d.kip==="canli"?"canlı · akış "+once(d.dk)+" güncellendi":(d.kip==="durdu"?"akış durdu · son güncelleme "+once(d.dk):"canlı akış bağlanmadı");
+      roz.classList.toggle("olcum",d.kip==="canli"); }
+    var ilk=v.son[0], sat=K.querySelector("[data-hk-son-satir]"), kutu=document.querySelector("[data-hk-son]");
+    if(ilk){
+      var dk=Math.max(0,Math.round((simdi-Date.parse(ilk.zaman))/60000)), ne=ROBOT[ilk.robot]+" · "+ilk.tr;
+      if(sat) sat.textContent="son hareket "+once(dk)+": "+ne;
+      if(kutu){ kutu.querySelector("[data-hk-son-once]").textContent=kisa(dk); kutu.querySelector("[data-hk-son-ne]").textContent=(dk<1?"":"önce ")+"son hareket: "+ne; kutu.hidden=false; }
+    } else if(sat){ sat.textContent="bu portala ait hareket henüz yok"; }
+    var ul=K.querySelector("[data-hk-liste]");
+    if(ul){ while(ul.firstChild) ul.removeChild(ul.firstChild); v.son.slice(0,GORUNUR).forEach(function(r){ ul.appendChild(satir(r,v)); }); }
+    ajanCiz(v);
+    var kp=K.querySelector("[data-hk-kaynaklar]"), ky=v.kaynaklar, sk=(v.sayac&&v.sayac.kaynak)||{};
+    if(kp&&ky&&typeof ky==="object"){
+      var p=[];
+      Object.keys(KAYNAK).forEach(function(a){ var x=ky[a]; if(!x) return;
+        if(x.durum==="okundu"){ var t=KAYNAK[a]+" "+(sk[a]||0)+" satır"; if(a==="konusma"&&x.reddedilen) t+=" (dosyanın tamamında "+x.reddedilen+" satır gizlilik süzgecinde kaldı)"; p.push(t); }
+        else if(DURUM[x.durum]) p.push(KAYNAK[a]+" "+DURUM[x.durum]); });
+      if(p.length){ kp.textContent="Kaynaklar, son 30 gün: "+p.join(" · ")+"."; kp.hidden=false; }
+    }
+  }
+  function yenile(){
+    if(document.hidden||!window.fetch) return;
+    fetch(URL,{cache:"no-store",headers:{Accept:"application/json"}}).then(function(r){ return r.ok?r.json():null; })
+      .then(function(v){ if(gecerli(v)){ VERI=v; T0=Date.now(); ciz(); } })
+      .catch(function(e){ var roz=K.querySelector("[data-hk-durum]"); if(roz&&!VERI){ roz.textContent="canlı akış okunamadı"; roz.classList.remove("olcum"); } if(window.console) console.error("canlı hareket okunamadı", e&&e.message); });
+  }
+  window.RC_CANLI={durum:durum,once:once,kisa:kisa,gecerli:gecerli,ajanGecerli:ajanGecerli,etiket:etiket,ustAd:ustAd,sure:sure};
+  yenile(); setInterval(function(){ if(VERI&&!document.hidden) ciz(); },60000); setInterval(yenile,YENILE*60000);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) yenile(); });
+})();
+"""
+
+def js_canli():
+    return (JS_CANLI.replace("__DK__", str(CANLI_DK)).replace("__YENILE__", str(CANLI_YENILE_DK))
+            .replace("__GORUNUR__", str(CANLI_GORUNUR)).replace("__ROBOT__", json.dumps(CANLI_ROBOT, ensure_ascii=False))
+            .replace("__SONUC__", json.dumps({k: list(v_) for k, v_ in CANLI_SONUC.items()}, ensure_ascii=False))
+            .replace("__KAYNAK__", json.dumps(CANLI_KAYNAK, ensure_ascii=False))
+            .replace("__ROL__", json.dumps({k: list(v_) for k, v_ in CANLI_ROL.items()}, ensure_ascii=False))
+            .replace("__TUS__", json.dumps(CANLI_TUS, ensure_ascii=False))
+            .replace("__AJAN_SONUC__", json.dumps({k: list(v_) for k, v_ in CANLI_AJAN_SONUC.items()}, ensure_ascii=False))
+            .replace("__AJAN_N__", str(CANLI_AJAN_GORUNUR)).strip("\n"))
+
+def canli_son_kutusu():
+    """Mektubun ilk ekranındaki dördüncü sayı: son hareket. Veri gelene dek gizli (display none: yer ve tıklama alanı bırakmaz)."""
+    return '<div class="m-sayi" data-hk-son hidden><b data-hk-son-once></b><span data-hk-son-ne></span></div>'
+
+def canli_hareket_bolumu(S, kendi):
+    """/<slug>/working-robots "Canlı hareket" bölümü. Basılı hâl: durum "canlı akış bağlanmadı", liste boş, kaynak satırı gizli."""
+    N = S.N
+    # 0083 görünürlük kuralı (kullanıcı 25 Eyl, birebir): "recla app her salise 7/24 hem kendine hem de musterisine calismis oluyor …
+    # recla app tum musterilerde olur, tum musteriler de /recla da olur, ama bir baska musteri bir baska musteride olmaz."
+    if kendi:
+        kapsam = ("Bu bölüm bütün hareketi gösterir: Recla'nın kendi işi (robotların kaydı, birleşen değişiklikler, otomasyon akışları, "
+                  "şefin konuşmasından yazılan tek cümlelik kayıtlar, robotların açtığı ajanların koşuları) ve müşteriler için yapılan iş, "
+                  "en yenisi üstte. Müşterinin adı, yazılı ad izni kayıtlı değilse yazmaz; o satırda \"müşteri için\" yazar. ")
+    else:
+        kapsam = ("Bu bölüm bu işe ait hareketi ve Recla'nın kendi işini gösterir: sitenizi ölçen ve bu sayfaları kuran robotların kaydı, "
+                  "Recla'nın robotlarının ve ajanlarının koşuları, şefin konuşmasından yazılan kayıtlar, en yenisi üstte. Başka bir müşteriye "
+                  "ait hareket burada yok. ")
+    kapsam += ("Liste sayfa açıkken %s dk'da bir yenilenir; hareket kaydı %s dk gelmediyse üstteki satır \"akış durdu\" der, liste gizlenmez."
+               % (N(CANLI_YENILE_DK), N(CANLI_DK)))
+    return ('<section class="bolum" data-hk-portal data-hk-kaynak="/%s/hareket.json"><h2 class="gozetim">Canlı hareket</h2>'
+            # Rozet yalnız canlıyken yeşil ("olcum" sınıfı betikte eklenir); bağlanmadı · okunamadı · akış durdu sayfanın uyarı rozeti.
+            '<div class="kosu m-akis acil"><div class="kosu-ust"><span class="rozetli" role="note" aria-label="Canlı akışın durumu"'
+            ' data-hk-durum>canlı akış bağlanmadı</span><span data-hk-son-satir></span></div>'
+            '<ul class="kosu-liste" data-hk-liste></ul></div>'
+            '<p class="m-not" data-hk-kaynaklar hidden></p>'
+            # 0083: ajan koşuları (açan robotun asistan robotu). Basılı hâlde gizli: veri yoksa gösterilmez.
+            # m-akis: kayıt akışının satır biçimi (.m-akis .m-olcu tam genişlik); acil YOK (bölüm başına tek ödül, canlı kutuda)
+            '<div class="kosu m-akis" data-hk-ajan hidden><div class="kosu-ust"><span data-hk-ajan-ozet></span><span data-hk-ajan-alt></span></div>'
+            '<p class="m-not" data-hk-ajan-roller></p><ul class="kosu-liste" data-hk-ajan-liste></ul></div>'
+            '<p class="m-not" data-hk-ajan-not hidden>Bütün ajan koşularının kaydı ve her birinin adım adım logu: '
+            '<a href="/robots/hareket#ajanlar">robotların hareket defteri</a>. %s</p>'
+            '<p class="m-not">%s %s</p></section>' % (S.slug, k("XJUqWH34"), kapsam, k("XJUqWH34")))
+
+def akis_basligi(N, R, say):
+    """Kayıt akışının başlığı ve dağılım etiketi. "sürüyor" yalnız sıfırdan büyükken yazılır (H2: "0 sürüyor" okuru yanıltıyordu)."""
+    sr = say.get("suruyor", 0)
+    ek_ = (" · %s sürüyor" % N(sr)) if sr else ""
+    ek_aria = (", %s sürüyor" % N(sr)) if sr else ""
+    return ('<div class="kosu-ust"><span class="rozetli olcum" role="note" aria-label="Recla\'nın kendi ölçümü">%s kayıttan %s\'%s bitti</span>'
+            '<span>%s saptı · %s eksik%s</span></div>'
+            '<div class="m-dagilim" role="img" aria-label="Durum dağılımı: %s bitti, %s saptı, %s eksik%s">'
+            % (N(len(R)), N(say.get("aligned", 0)), ek(say.get("aligned", 0)), N(say.get("drifted", 0)), N(say.get("incomplete", 0)), ek_,
+               N(say.get("aligned", 0)), N(say.get("drifted", 0)), N(say.get("incomplete", 0)), ek_aria))
+
 def sayfa_robotlar(S, v, maliyet=False):
     N = S.N
     R = akis_satirlari(S, v)
@@ -3691,8 +3892,9 @@ def sayfa_robotlar(S, v, maliyet=False):
              % (N.aralik(ilk, son), N(len(robotlar)), k("SJ9l98kf", "DruFs8PM"))
              + '<div class="m-sayilar" data-giris="4">'
              + "".join('<div class="m-sayi%s"><b>%s</b><span>%s</span></div>' % (" sifir" if d in ("drifted", "incomplete") else "", N(say.get(d, 0)), HUKUM[d])
-                       for d in ("aligned", "drifted", "incomplete", "suruyor"))
-             + "</div></section>")
+                       for d in ("aligned", "drifted", "incomplete"))
+             + canli_son_kutusu() + "</div></section>")
+    g.append(canli_hareket_bolumu(S, kendi=False))                      # H2: dördüncü sayı ve bu bölüm canlı veriden
     # 21. tur (öz-denetim 18. tur İ-4/A, kullanıcı kararı B): 20. turun tekrar-silme kuralı KALKTI. O kural ardışık iki satır aynı hükmü
     # ve aynı kimliği taşıyınca ikincisini çipsiz basıyordu; 23:04 Gemini satırı ("… Ölçülmedi.") böylece izsiz kaldı, oysa sayfanın
     # künyesi "cümle yanındaki kod o cümlenin kaynak izidir" diyor. İlke: iddia taşıyan her cümle kendi izini taşır; aynı iz komşu
@@ -3710,21 +3912,15 @@ def sayfa_robotlar(S, v, maliyet=False):
                 % (' data-n="%d"' % i if i is not None and i < 3 else "", a_r, i or 0, N.saat(r["an"]), r["durum"], HUKUM[r["durum"]],
                    r["robot"], r["is"], ('<span class="m-olcu">%s</span>' % alt) if alt else "", '<span class="m-kler">%s</span>' % k(*r["ders"]) if r["ders"] else "", n_r))
     dag = "".join('<i class="d-%s" style="width:%.2f%%"></i>' % (d, 100.0 * say[d] / len(R)) for d in ("aligned", "drifted", "incomplete", "suruyor") if say.get(d))
-    g.append('<section class="bolum"><h2 class="gozetim">Kayıt akışı</h2><div class="kosu m-akis acil">'
-             '<div class="kosu-ust"><span class="rozetli olcum" role="note" aria-label="Recla\'nın kendi ölçümü">%s kayıttan %s\'%s bitti</span>'
-             '<span>%s saptı · %s eksik · %s sürüyor</span></div>'
-             '<div class="m-dagilim" role="img" aria-label="Durum dağılımı: %s bitti, %s saptı, %s eksik, %s sürüyor">%s</div>'
-             '<ul class="kosu-liste">%s</ul></div></section>'
-             % (N(len(R)), N(say.get("aligned", 0)), ek(say.get("aligned", 0)), N(say.get("drifted", 0)), N(say.get("incomplete", 0)), N(say.get("suruyor", 0)),
-                N(say.get("aligned", 0)), N(say.get("drifted", 0)), N(say.get("incomplete", 0)), N(say.get("suruyor", 0)), dag,
-                "".join(li(r, i) for i, r in enumerate(sira))))
+    g.append('<section class="bolum"><h2 class="gozetim">Kayıt akışı</h2><div class="kosu m-akis acil">' + akis_basligi(N, R, say)
+             + '%s</div><ul class="kosu-liste">%s</ul></div></section>' % (dag, "".join(li(r, i) for i, r in enumerate(sira))))
     a_d, n_d = NS("n-denetim")
     # 17. tur (çip denetçisi): IcFneFCE (müşteriye giden ilerleme mesajının "ne yaptık → ne öğrendik → sıradaki adım" biçimi) bu paragrafı
     # açıklamıyordu; bağ yalnız "güncellenir" ile "güncel" gövdesindeydi. Paragraf kanıtı ("elle yazılmış satır yoktur") ve dürüst
     # gösterimi ("inşa ediliyor") söylüyor: XJUqWH34 ("Proof is best. Proxies are acceptable. Lying is never allowed.").
     g.append('<section class="bolum"' + a_d + '><h2 class="gozetim">Bu sayfa nasıl güncellenir</h2><p class="gorunen acil">Yeni bir kayıt düştüğünde sayfa kayıtlardan yeniden basılır; '
              'elle yazılmış satır yoktur. Sayfa açıkken dakikada bir yeni basım olup olmadığına bakar; varsa üstte haber verir. '
-             'Robot çalışırken satırın kendiliğinden akması ise inşa ediliyor; o gelene kadar üstteki "son kaynak kaydı" saati ölçümün anıdır. %s</p>'
+             'Robot çalışırken satırın kendiliğinden akması yukarıdaki "Canlı hareket" bölümündedir; üstteki "son kaynak kaydı" saati ise bu sayfadaki ölçümün anıdır. %s</p>'
              '<p class="m-not">Satırlar işi ve sonucu anlatır, kullanılan yazılımın adını değil. %s Teşhis belgesindeki %s iddiayı, işi yapan robottan ayrı bir denetçi robot yeniden hesapladı; o turun sapmaları da yukarıda. %s</p>%s</section>'
              % (k("XJUqWH34"), k("oAsDFGO7"), N(v["skill"]["curutme"]["iddia"]), k("lX9YlG3M", "XJUqWH34"), n_d))
     return "".join(g)
@@ -5616,6 +5812,8 @@ YERLESIM = [
     ("working-robots", "İlk teşhis:", ("XJUqWH34",)),                             # B-2: nbjnnQSi kalktı · 20. tur: BitpU5y9 → XJUqWH34
     ("working-robots", "soru web araması yapan Claude'a soruldu", ("BitpU5y9",)),
     ("working-robots", "Robot çalışırken satırın kendiliğinden akması", ("XJUqWH34",)),   # 17. tur: IcFneFCE yerine
+    ("working-robots", "bu işe ait hareketi ve Recla'nın kendi işini gösterir", ("XJUqWH34",)),   # H2 + 0083 görünürlük: Canlı hareket bölümü
+    ("working-robots", "Bütün ajan koşularının kaydı", ("XJUqWH34",)),   # PR #71 onarım 2 (5. satır): ajan bağlantı cümlesinin kaynak izi
     ("working-robots", "Satırlar işi ve sonucu anlatır", ("oAsDFGO7",)),
     ("working-robots", "Teşhis belgesindeki", ("lX9YlG3M", "XJUqWH34")),          # 18. tur: ormd8kWA yerine
     ("working-robots", KUNYE_PARCA, ("SJ9l98kf",)),
@@ -5744,7 +5942,7 @@ def uret(slug, maliyet=False):
     sayfalar = {}
     for a, (title, desc, gv) in govdeler.items():
         doc = iskelet(S, a, title, desc, gv, cta, an, dict(sorted(ad_.items())), dict(sorted(soz_.items())),
-                      JS_KOPYALA if a == "e-posta" else "",
+                      JS_KOPYALA if a == "e-posta" else (js_canli() if a == "working-robots" else ""),
                       og={"title": og_metin[a][0], "desc": og_metin[a][1], "image": v["og"]["url"], "alt": og_alt})
         sayfalar[a] = doc
     # Onarım 5 (şef kararı 24 Eyl): üretici okuduğu yolların kümesini envanterle karşılaştırır; envanter dışı okuma = DUR.
@@ -7707,7 +7905,12 @@ def sina_basim_ani(slug, n=10, eski=False):
     """Şef kararı (4): n ardışık "kaydı yaz, hemen bas" koşusu, en kötü durumda: telefon özeti aynı baytlarla yeniden yazılır, anı basımın
     başladığı saniyenin içine, basımdan 0,2 sn önceye düşer (sınayıcının 4 koşuda 3 kırmızı gördüğü durum). Geçici depo + KOK aynası; tek
     süreçte --girdi-yaz (an değişti; fark bölümü) → uret + kapi (dokunma hariç) + yaz, ayrı süreçte --kilit. eski=True: eski basım anı kuralı
-    (şimdi, mikro saniyesiyle) basımda ve kilitte. Döner [(kilit yeşil mi, kayıt → basım ms, aynı saniye mi, kırmızının ilk satırı)]."""
+    (şimdi, mikro saniyesiyle) basımda ve kilitte. Döner [(kilit yeşil mi, kayıt → basım ms, aynı saniye mi, kırmızının ilk satırı)].
+    Ön koşul ölçülü kurulur (26 Eyl, kararsız test supervise-girdi.test.mjs:176, main'de 20 koşuda 2 kırmızı): eskiden hedef saniye
+    şimdi + 1-2 sn'di; --girdi-yaz yük altında bunu aşınca basım bir sonraki saniyeye kayıyor, senaryo hiç kurulmadan eski kural YEŞİL
+    çıkıyordu. Şimdi her koşu --girdi-yaz'ı önce aynı yoldan (an değişmiş, yazmadan) bir kez ısınma olarak koşturur, hedef saniye bu
+    sürenin iki katı + 1 sn sonrasıdır. Ön koşul yine tutmazsa (kayıt, basım başlangıcı ve eski kuralda basım anı aynı saniyede değil) örnek
+    "GEÇERSİZ ÖRNEK" diye işaretlenir: aynı saniye False, kilit hükmü olduğu gibi (değiştirilmez); çağıran aynı saniye sayısını denetler."""
     out = []
     with tempfile.TemporaryDirectory() as td:
         td = pathlib.Path(td)
@@ -7718,7 +7921,9 @@ def sina_basim_ani(slug, n=10, eski=False):
         for i_ in range(n):
             kod = ("import sys, time, math, os, pathlib; sys.path.insert(0, %r); import kur_musteri as k\n%s"
                    "p = pathlib.Path(k.MUSTERI[%r]['skill']) / 'musteri-ozet-telefon.md'\n"
-                   "S = math.ceil(time.time()) + 1; T = S + 0.3\n"
+                   "w0 = time.time(); p.write_bytes(p.read_bytes()); os.utime(p, ns=(int(w0 * 1e9), int(w0 * 1e9)))\n"
+                   "k.girdi_kilidi_yaz(%r, 'sınama (şef kararı 4): ısınma, --girdi-yaz süresi ölçülür, yazılmaz'); w = time.time() - w0\n"
+                   "S = math.ceil(time.time() + 2 * w + 1); T = S + 0.3\n"
                    "p.write_bytes(p.read_bytes()); os.utime(p, ns=(int(T * 1e9), int(T * 1e9)))\n"
                    "m_, d_, b_ = k.girdi_kilidi_yaz(%r, 'sınama (şef kararı 4): kaydı yaz, hemen bas; %d. koşu, an değişti, içerik aynı')\n"
                    "pathlib.Path(k.MUSTERI[%r]['girdi_kilit']).write_text(m_, encoding='utf-8')\n"
@@ -7726,10 +7931,11 @@ def sina_basim_ani(slug, n=10, eski=False):
                    "time.sleep(max(0.0, S + 0.5 - time.time()))\n"
                    "t1 = time.time(); s_, N_, v_, a_ = k.uret(%r)\n"
                    "k.kapi_hepsi(s_, N_, v_, a_, dokunma=False); k.yaz(%r, s_, v_['og'])\n"
-                   "print('SONUC', int((t1 - p.stat().st_mtime) * 1000), int(t1) == int(p.stat().st_mtime), v_['simdi'].strftime('%%Y%%m%%d%%H%%M%%S'))\n"
-                   % (str(betik.parent), on, slug, slug, i_ + 1, slug, slug, slug, slug))
+                   "m1 = p.stat().st_mtime; b1 = int(v_['simdi'].timestamp()) == S if %r else True\n"
+                   "print('SONUC', int((t1 - m1) * 1000), int(t1) == int(m1) == S and b1, v_['simdi'].strftime('%%Y%%m%%d%%H%%M%%S'), int(w * 1000), int(S - w0))\n"
+                   % (str(betik.parent), on, slug, slug, slug, i_ + 1, slug, slug, slug, slug, eski))
             rc_, o_ = _kos(kod=kod, kok=kok)
-            m_ = re.search(r"SONUC (-?\d+) (True|False) (\d+)", o_)
+            m_ = re.search(r"SONUC (-?\d+) (True|False) (\d+) (\d+) (\d+)", o_)
             if rc_ != 0 or not m_:
                 out.append((False, None, None, "basım: " + o_.strip()[-200:]))
                 continue
@@ -7738,15 +7944,25 @@ def sina_basim_ani(slug, n=10, eski=False):
             else:
                 rc2, o2 = _kos((slug, "--kilit"), kok=kok, betik=betik)
             ilk = next((l_ for l_ in o2.splitlines() if "KIRMIZI" in l_ or "BAYAT" in l_), "")
-            out.append((rc2 == 0 and "ÇIKTI KİLİDİ YEŞİL" in o2, int(m_.group(1)), m_.group(2) == "True", ilk[:220]))
+            ayni = m_.group(2) == "True"
+            if not ayni:
+                ilk = ("GEÇERSİZ ÖRNEK: ön koşul kurulamadı (kayıt → basım %s ms, basım anı %s, ısınma %s ms, pay %s sn) · %s"
+                       % (m_.group(1), m_.group(3), m_.group(4), m_.group(5), ilk))
+            out.append((rc2 == 0 and "ÇIKTI KİLİDİ YEŞİL" in o2, int(m_.group(1)), ayni, ilk[:220]))
     return out
 
-def _sina_taban_ilk(d_, c):
+def _sina_taban_ilk(d_, c, eski_kural=False):
     """Onarım 8 (1): geçici depo aynasında SABİT 'ilk ekleme' tabanı, origin/main'in durumundan BAĞIMSIZ. Aynadaki origin/main yeni bir
     işlemeye taşınır: ağacı gerçek origin/main'in ağacı, ama test/kilit/ klasörü aynanın bugünkü test/kilit/ dosyalarıdır, eksi bu PR'ın
-    eklediği kilit dosyaları (defterde 'ilk ekleme' satırı olan dosyalar) ve defterin kendisi. Birleşme öncesi de sonrası da taban aynı
-    baytlardır: PR'ın ilk ekleme durumu (kilit dosyaları origin/main'de yok, öteki kilitler bugünkü hâliyle). Yalnız aynaya yazar
-    (alternates salt okunur, nesneler aynanın kendi klasörüne). Döner: tabandaki test/kilit/ adları."""
+    eklediği kilit dosyaları (defterde 'ilk ekleme' satırı olan dosyalar). Birleşme öncesi de sonrası da taban aynı baytlardır: PR'ın ilk
+    ekleme durumu (kilit dosyaları origin/main'de yok, öteki kilitler bugünkü hâliyle). Yalnız aynaya yazar (alternates salt okunur,
+    nesneler aynanın kendi klasörüne). Döner: tabandaki test/kilit/ adları (defter hariç).
+
+    Taban defteri (onarım 9, PR #71, 26 Eyl): tabanda bugünkü baytlarıyla kalan kilit dosyalarının defter satırları, o baytların geçmişidir;
+    tabanın defterinde de bulunur (aynanın taban kurulduğu andaki defterinden, bozmadan ÖNCE). 'İlk ekleme' dosyalarının bütün satırları
+    (ilk ekleme + F1, F2 … fark satırları) tabanda yoktur, yeni sayılır ve zinciri 'yok'tan başlar. Eski kural (eski_kural=True, onarım 8'in
+    hâli) defteri tümden dışarıda bırakıyordu: main'e 'ilk ekleme' olmayan satır girince (333ec79, 25 Eyl: kanonik.mjs ·
+    teslim-bekcisi.sha256) o satırlar yeni sayılıp bugünkü değerden başlayan zincirde kopuyordu; kırmızı örnek olarak korunur."""
     d_ = pathlib.Path(d_)
     g = "/usr/bin/git" if os.path.isfile("/usr/bin/git") else (shutil.which("git") or "git")
     env = {k_: v_ for k_, v_ in os.environ.items() if not k_.startswith("GIT_")}
@@ -7768,6 +7984,24 @@ def _sina_taban_ilk(d_, c):
     for a_ in kal_:
         git("update-index", "--add", "--cacheinfo", "100644,%s,test/kilit/%s" % (git("hash-object", "-w", "--", str(kd_ / a_)), a_),
             GIT_INDEX_FILE=idx_)
+    if not eski_kural and (kd_ / df_).is_file():                          # onarım 9: taban defteri = tabandaki dosyaların satırları
+        dosya_ = lambda l_: (_satir_hucreleri(l_)[0] if l_.startswith("| ") and l_.endswith(" |") and l_ != DEFTER_SUTUN
+                             and not l_.startswith("|---") and len(_satir_hucreleri(l_)) == 6 else None)
+        L_, tl_, i_ = (kd_ / df_).read_bytes().decode("utf-8").split("\n"), [], 0
+        while i_ < len(L_):
+            if re.match(r"^```diff F\d+$", L_[i_]):                        # fark blokları ilk ekleme dosyalarının F satırlarına ait
+                while i_ < len(L_) and not (L_[i_] == "```" and i_ > 0):
+                    i_ += 1
+                i_ += 1
+                continue
+            if dosya_(L_[i_]) not in ilk_:
+                tl_.append(L_[i_])
+            i_ += 1
+        tf_ = d_ / ".git" / "sina-taban-defter.md"
+        tf_.write_bytes("\n".join(tl_).encode("utf-8"))
+        git("update-index", "--add", "--cacheinfo", "100644,%s,test/kilit/%s" % (git("hash-object", "-w", "--", str(tf_)), df_),
+            GIT_INDEX_FILE=idx_)
+        os.unlink(tf_)
     kim_ = {"GIT_AUTHOR_NAME": "sina", "GIT_AUTHOR_EMAIL": "sina@invalid", "GIT_AUTHOR_DATE": "2026-09-24T00:00:00+0000",
             "GIT_COMMITTER_NAME": "sina", "GIT_COMMITTER_EMAIL": "sina@invalid", "GIT_COMMITTER_DATE": "2026-09-24T00:00:00+0000"}
     isleme_ = git("commit-tree", git("write-tree", GIT_INDEX_FILE=idx_), "-m", "sina: sabit ilk ekleme tabanı (onarım 8)", **kim_)
@@ -7897,8 +8131,27 @@ def sina_onarim6(slug):
             rc_, o_ = kilit_kos(k_, d_)
             return (rc_ == 0 and "KİLİT DEFTERİ YEŞİL (R1)" in o_ and "ÇIKTI KİLİDİ YEŞİL" in o_ and "GİRDİ ENVANTERİ TAM" in o_
                     and pathlib.Path(c["kilit_farki"]).name not in ad_), o_
-        yes(G, "sabit ilk ekleme tabanı (onarım 8): bozulmamış aynada --kilit yeşil (taban origin/main'den bağımsız)",
-            [("taban kurulur (defter ve ilk ekleme dosyaları yok, öteki kilitler bugünkü) → --kilit yeşil", taban_ilk_yesil)])
+        yes(G, "sabit ilk ekleme tabanı (onarım 8 + 9): bozulmamış aynada --kilit yeşil (taban origin/main'den bağımsız)",
+            [("taban kurulur (ilk ekleme dosyaları yok; öteki kilitler bugünkü, defterde yalnız onların satırları) → --kilit yeşil",
+              taban_ilk_yesil)])
+        # ── onarım 9 (PR #71): eski taban kuralı bugünkü defterle KALDI; yeni kuralda tabandaki dosyanın defter satırı bozulursa hâlâ KALDI ──
+        kir(G, "eski taban kuralı (onarım 8: defter tümden dışarıda) · bugünkü defter, bozulmamış ayna → 'ilk ekleme' olmayan satır zinciri kopar",
+            lambda k_, d_: _sina_taban_ilk(d_, c, eski_kural=True), "zincir kopuk")
+        def boz_taban_satiri(ad_):
+            def f_(k_, d_):
+                fp_ = kilit(d_, "supervise-kilit-farki.md")
+                s_ = [r_ for r_ in defter_ayristir(fp_.read_bytes())[0] if r_["dosya"] == ad_ and not r_["metin"].startswith("ilk ekleme")]
+                if not s_:
+                    raise SystemExit("sınama: defterde %s için 'ilk ekleme' olmayan satır yok (kırmızı örnek geçersiz)" % ad_)
+                y_ = fp_.read_bytes().replace(("| %s | %s |" % (s_[0]["eski"], s_[0]["yeni"])).encode(),
+                                              ("| %s | %s |" % ("0" * 64, s_[0]["yeni"])).encode(), 1)
+                if y_ == fp_.read_bytes():
+                    raise SystemExit("sınama: %s satırı bozulamadı (kırmızı örnek geçersiz)" % ad_)
+                fp_.write_bytes(y_)
+            return f_
+        for ad_ in ("teslim-bekcisi.sha256", "kanonik.mjs"):
+            kir(G, "yeni taban kuralı · tabandaki %s'in defter satırında eski değer elle (sahte kopuk zincir)" % ad_,
+                ilk(boz_taban_satiri(ad_)), "zincir kopuk")
         # ── (1) KİLİT DEFTERİ · birleşme sonrası (taban kilitleri taşır): zincir + metin farkı ──
         G = "(1) defter · birleşme sonrası"
         def taban_kilitli(d_):                                            # geçici depoda origin/main = bugünkü test/kilit (birleşmiş hâl)
@@ -10938,8 +11191,9 @@ def sayfa_robotlar_kendi(S, v, maliyet=False):
              % (N.aralik(ilk, son), N(len(robotlar)), k("XJUqWH34", "DruFs8PM"))
              + '<div class="m-sayilar" data-giris="4">'
              + "".join('<div class="m-sayi%s"><b>%s</b><span>%s</span></div>' % (" sifir" if d in ("drifted", "incomplete") else "", N(say.get(d, 0)), HUKUM[d])
-                       for d in ("aligned", "drifted", "incomplete", "suruyor"))
-             + "</div></section>")
+                       for d in ("aligned", "drifted", "incomplete"))
+             + canli_son_kutusu() + "</div></section>")
+    g.append(canli_hareket_bolumu(S, kendi=True))                       # H2: dördüncü sayı ve bu bölüm canlı veriden
     sira = list(reversed(R))
     def li(r, i):
         alt = " · ".join(x for x in (r["sure"], r["olcu"]) if x)
@@ -10949,17 +11203,11 @@ def sayfa_robotlar_kendi(S, v, maliyet=False):
                 % (' data-n="%d"' % i if i is not None and i < 3 else "", a_r, i or 0, N.saat(r["an"]), r["durum"], HUKUM[r["durum"]],
                    r["robot"], r["is"], ('<span class="m-olcu">%s</span>' % alt) if alt else "", '<span class="m-kler">%s</span>' % k(*r["ders"]) if r["ders"] else "", n_r))
     dag = "".join('<i class="d-%s" style="width:%.2f%%"></i>' % (d, 100.0 * say[d] / len(R)) for d in ("aligned", "drifted", "incomplete", "suruyor") if say.get(d))
-    g.append('<section class="bolum"><h2 class="gozetim">Kayıt akışı</h2><div class="kosu m-akis acil">'
-             '<div class="kosu-ust"><span class="rozetli olcum" role="note" aria-label="Recla\'nın kendi ölçümü">%s kayıttan %s\'%s bitti</span>'
-             '<span>%s saptı · %s eksik · %s sürüyor</span></div>'
-             '<div class="m-dagilim" role="img" aria-label="Durum dağılımı: %s bitti, %s saptı, %s eksik, %s sürüyor">%s</div>'
-             '<ul class="kosu-liste">%s</ul></div></section>'
-             % (N(len(R)), N(say.get("aligned", 0)), ek(say.get("aligned", 0)), N(say.get("drifted", 0)), N(say.get("incomplete", 0)), N(say.get("suruyor", 0)),
-                N(say.get("aligned", 0)), N(say.get("drifted", 0)), N(say.get("incomplete", 0)), N(say.get("suruyor", 0)), dag,
-                "".join(li(r, i) for i, r in enumerate(sira))))
+    g.append('<section class="bolum"><h2 class="gozetim">Kayıt akışı</h2><div class="kosu m-akis acil">' + akis_basligi(N, R, say)
+             + '%s</div><ul class="kosu-liste">%s</ul></div></section>' % (dag, "".join(li(r, i) for i, r in enumerate(sira))))
     g.append('<section class="bolum"><h2 class="gozetim">Bu sayfa nasıl güncellenir</h2><p class="gorunen acil">Yeni bir kayıt düştüğünde sayfa kayıtlardan yeniden basılır; '
              'elle yazılmış satır yoktur. Sayfa açıkken dakikada bir yeni basım olup olmadığına bakar; varsa üstte haber verir. '
-             'Robot çalışırken satırın kendiliğinden akması ise inşa ediliyor; o gelene kadar üstteki "son kaynak kaydı" saati ölçümün anıdır. %s</p>'
+             'Robot çalışırken satırın kendiliğinden akması yukarıdaki "Canlı hareket" bölümündedir; üstteki "son kaynak kaydı" saati ise bu sayfadaki ölçümün anıdır. %s</p>'
              '<p class="m-not">Satırlar işi ve sonucu anlatır, kullanılan yazılımın adını değil. %s Tarama ve başvuru listesi işlerinde, işi yapan robottan ayrı bir '
              'denetçi işi denetledi; o turların sapmaları da yukarıda. %s</p></section>'
              % (k("XJUqWH34"), k("oAsDFGO7"), k("lX9YlG3M", "XJUqWH34")))
@@ -11027,7 +11275,8 @@ def uret_kendi(slug, maliyet=False):
     sayfalar = {}
     for a in c["sayfalar"]:
         title, desc, gv = govdeler[a]
-        sayfalar[a] = iskelet(S, a, title, desc, gv, cta, an, dict(sorted(ad_.items())), dict(sorted(soz_.items())), "",
+        sayfalar[a] = iskelet(S, a, title, desc, gv, cta, an, dict(sorted(ad_.items())), dict(sorted(soz_.items())),
+                              js_canli() if a == "working-robots" else "",
                               og={"title": og_metin[a][0], "desc": og_metin[a][1], "image": v["og"]["url"], "alt": og_alt})
     return sayfalar, N, v, ad_
 
@@ -11530,6 +11779,8 @@ YERLESIM_RECLA = [
     ("working-robots", "hacim ölçülemedi", ("XJUqWH34",)),
     ("working-robots", "Site robotu bu", ("XJUqWH34",)),
     ("working-robots", "Robot çalışırken satırın kendiliğinden akması", ("XJUqWH34",)),
+    ("working-robots", "bütün hareketi gösterir", ("XJUqWH34",)),                # H2 + 0083 görünürlük: Canlı hareket bölümü
+    ("working-robots", "Bütün ajan koşularının kaydı", ("XJUqWH34",)),           # PR #71 onarım 2 (5. satır): ajan bağlantı cümlesinin kaynak izi
     ("working-robots", "Satırlar işi ve sonucu anlatır", ("oAsDFGO7",)),
     ("working-robots", "işi yapan robottan ayrı bir", ("lX9YlG3M", "XJUqWH34")),
     ("working-robots", KUNYE_PARCA, ("SJ9l98kf",)),

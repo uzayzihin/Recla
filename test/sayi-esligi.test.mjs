@@ -49,10 +49,11 @@ function gunluk(s) {
 // Sayfanın günlüğe verdiği "(tamamı): N" sayıları: görünür bağlantı + TR/EN sözlük değeri. [günlük, sayı, yer]
 function baglar(s) {
   const c = coz(s), out = [];
-  const L1 = /<a href="\/robots\/([a-z-]+)\/log"[^>]*>(?:<span data-i18n="k\d+">)?[^<]*?\((?:tamamı|all of it)\): (\d+) /g;
+  // /robots kesit anını yazar: "(24 Eyl 10:02 kesiti)" / "(Sep 24, 10:02 snapshot)" (#73); / ve /yatirimci "(tamamı)".
+  const L1 = /<a href="\/robots\/([a-z-]+)\/log"[^>]*>(?:<span data-i18n="k\d+">)?[^<]*?\((?:tamamı|all of it|[^()]{4,24} kesiti|[^()]{4,24} snapshot)\): (\d+) /g;
   for (const m of c.matchAll(L1)) out.push([m[1], Number(m[2]), 'bağlantı']);
   for (const m of c.matchAll(/<a href="\/robots\/([a-z-]+)\/log"><span data-i18n="(k\d+)">/g)) {
-    const L2 = new RegExp(`"${m[2]}": "[^"]*?\\((?:tamamı|all of it)\\): (\\d+) `, 'g');
+    const L2 = new RegExp(`"${m[2]}": "[^"]*?\\((?:tamamı|all of it|[^()]{4,24} kesiti|[^()]{4,24} snapshot)\\): (\\d+) `, 'g');
     for (const v of c.matchAll(L2)) out.push([m[1], Number(v[1]), `sözlük ${m[2]}`]);
   }
   return out;
@@ -119,7 +120,10 @@ function denetle(d) {
   // 4 · /yatirimci "N kayıt" = günlüklerin toplamı (TR + EN)
   const tum = GUNLUK.reduce((t, g) => t + G[g].n, 0);
   const yc = coz(d['yatirimci.html']);
-  const ty = [...yc.matchAll(/\d+ kurulu sistem, \d+ robot, (\d+) kayıt/g), ...yc.matchAll(/\d+ built systems, \d+ robots, (\d+) records/g)];
+  // 26 Eyl (kadro-tam-sayim): robot sayısı bu cümleden çıktı, kendi günüyle ayrı yazılır ("…; kadroda N robot (26 Eyl envanteri)");
+  // robot sayısını aşağıdaki 7. kapı (robotSayisi) envanterle karşılaştırır.
+  // Cümlenin başıyla: şema düğümünün aria-label'ı da "N kurulu sistem, M kayıt" der (rolün toplamı, 3. kapıda ölçülür).
+  const ty = [...yc.matchAll(/Süreç kanıtım var: \d+ kurulu sistem, (\d+) kayıt/g), ...yc.matchAll(/I have process proof: \d+ built systems, (\d+) records/g)];
   if (ty.length < 3) sorun.push(`yatirimci.html: toplam kayıt cümlesi ${ty.length} (en az 3: görünür + TR + EN); kalıp okunamadı`);
   for (const m of ty) if (Number(m[1]) !== tum) sorun.push(`yatirimci.html: ${m[1]} kayıt diyor, günlüklerin toplamı ${tum}`);
 
@@ -205,4 +209,97 @@ test('kırmızı: kalıp tutmazsa kapı sessizce geçmez', () => {
   d['index.html'] = d['index.html'].replaceAll('(tamamı)', '(hepsi)').replaceAll('(all of it)', '(every one)');
   const s = denetle(d);
   assert.ok(s.some((x) => x.startsWith('index.html: günlük bağlantısı 0')), s.join('\n'));
+});
+
+// ——— 7 · Robot SAYISI ↔ kadro envanteri (26 Eyl, kadro-tam-sayim) ————————————————————————————————————————————
+// Kullanıcı (25 Eyl, birebir): "robot sayisini yanlis soyluyon sirf benim bildigim 15 tane robot var sen siteye 3 yazmissin".
+// /robots robotu kadro envanterinden sayarken (tools/kur/envanter-son.json · sayilar.robot) / "3 robot + 2 üst rol" ve
+// "3 robotu çalıştırıyorum", /yatirimci başlıkta ve dört yerde "üç robot" / "3 robot", günlükler "üç robotluk kadroda sayılmaz"
+// diyordu (kur_ortak KADRO sayımı). Kural: bu sayfalarda robot SAYISI olarak geçen her rakam envanterin sayısıyla birebir; yazıyla
+// sayı ("üç robot", "three robots", "üç robotluk") her zaman DUR, çünkü envanterin sayısı rakamla basılır. Hizmet şemasının hatları
+// ("üç hizmet hattı") robot değildir, sayılmaz. Türkçe harf: \b yok, katlanmış metinde harf dışı ön bakış (CLAUDE.md §1-§2).
+// K51 (ders kararı 27 Eyl): / robot sayısı basmaz (sayaç "3 adım", Reader cümlesi "nasıl çalıştıkları kadro sayfasında"); /yatirimci
+// sayıyı yalnız kanıt bölümünde basar. Yerin kapısı test/k51-tek-anlam.test.mjs + tools/kur/k51.py; burada kalan kural aynı:
+// basılan her rakamlı robot sayısı envanterle birebir, yazıyla sayı DUR.
+const ENV = JSON.parse(readFileSync(path.join(KOK, 'tools/kur/envanter-son.json'), 'utf8'));
+// En az bu kadar rakamlı robot sayısı okunmalı (görünür + TR + EN); kalıp tutmazsa kapı sessizce geçmez. Günlükler sayı basmaz.
+const ROBOT_EN_AZ = { 'yatirimci.html': 3 };   // index.html: K51, robot sayısı 0 (k51-tek-anlam testi)
+const katla = (x) => x.replace(/[İIı]/g, 'i').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+// Etiket düşer (sayaç "<b data-sayac>N</b> <span …>robot" bitişsin), JS/CSS yorumu düşer (sayaç betiğinin "0 robot" ara değeri
+// notu sayı sözü değil), sözlük kaçışı çözülür.
+const duzMetin = (s) => katla(coz(s).replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' '));
+// "1244 robot" · "1.244 robot" · "3 robotu" · "3-robot"; "6. Robot" (numaralı robotun adı) sayı değil.
+const RAKAM = /(?<![\p{L}\p{N}.,])(\d{1,3}(?:[.,]\d{3})+|\d+)[\s-]*robot/gu;
+// "bir robot(un)" belirsizlik sıfatıdır, sayı değil; "on" (10) İngilizce edatla karışır: ikisi de listede yok.
+const YAZI = /(?<!\p{L})(iki|uc|dort|bes|alti|yedi|sekiz|dokuz|two|three|four|five|six|seven|eight|nine|ten)[\s-]+robot/gu;
+
+function robotSorun(metin, robot) {
+  const d = duzMetin(metin), sorun = [];
+  let n = 0;
+  for (const m of d.matchAll(RAKAM)) {
+    n++;
+    const v = Number(m[1].replace(/[.,]/g, ''));
+    if (v !== robot) sorun.push(`"${m[0]}" robot sayısı ${v}, kadro envanteri ${robot}`);
+  }
+  for (const m of d.matchAll(YAZI)) sorun.push(`yazıyla robot sayısı "${m[0]}" (kadro envanteri ${robot}; rakamla, envanterden basılır)`);
+  return { sorun, n };
+}
+
+function robotSayisi(d, env) {
+  const robot = env.sayilar.robot, sorun = [];
+  if (!Number.isInteger(robot) || robot <= 0) return [`envanter: sayilar.robot okunamadı (${robot})`];
+  for (const f of ['index.html', 'yatirimci.html', ...GUNLUK.map(gunlukYolu)]) {
+    const r = robotSorun(d[f], robot);
+    for (const x of r.sorun) sorun.push(`${f}: ${x}`);
+    if (r.n < (ROBOT_EN_AZ[f] ?? 0)) sorun.push(`${f}: rakamlı robot sayısı ${r.n} (en az ${ROBOT_EN_AZ[f]}); kalıp okunamadı`);
+  }
+  return sorun;
+}
+
+test('yeşil: / · /yatirimci · günlüklerdeki robot sayısı kadro envanteriyle birebir', () => {
+  assert.deepEqual(robotSayisi(TEMIZ, ENV), []);
+});
+
+test('külliyat: robot sayısı kalıbı (eşleşmesi ve eşleşmemesi gerekenler)', () => {
+  const R = ENV.sayilar.robot;
+  const DUR = ['3 robot', '3 robotu çalıştırıyorum', 'Üç robot sırayla çalışır', 'ÜÇ ROBOT', 'Denetçi üç robotluk kadroda sayılmaz',
+    'the three-robot crew', 'Three robots work', 'iki robot', '<b data-sayac>3</b> <span data-i18n="k6">robot</span>',
+    `${R + 1} robot`, '1.245 robot'];
+  const GECER = ['Üç hizmet hattı sırayla çalışır', "Recla'da bir robotun yaptığı", 'a robot', '6. Robot', 'Robotların hattı',
+    '/* Küçük sayı sayılmaz: "0 robot" ya da "1 kurulu sistem" */', `${R} robot`, `<b data-sayac>${R}</b> <span>robot (26 Eyl)</span>`,
+    `kadroda ${R} robot, üç hizmet hattı`, 'robots.txt', 'robot-adi', '24 Eyl) robot'];
+  for (const x of DUR) assert.ok(robotSorun(x, R).sorun.length > 0, `kaçtı: ${x}`);
+  for (const x of GECER) assert.deepEqual(robotSorun(x, R).sorun, [], `yanlış alarm: ${x}`);
+});
+
+test('kırmızı: eski hâl (802ccd6: "3 robot", "üç robot", "üç robotluk kadroda sayılmaz") durur', () => {
+  const R = ENV.sayilar.robot, d = kopya();
+  // K51 sonrası hâl: sayaç "3 adım" → "3 robot"; Reader cümlesine eski "3 robotu çalıştırıyorum" geri konur.
+  d['index.html'] = d['index.html'].replace(/(<b data-sayac>3<\/b> <span data-i18n="k\d+">)adım/, '$1robot')
+    .replaceAll(/(\d+) sistem kurdum; nasıl çalıştıkları/g, '$1 sistemi kurdum, 3 robotu çalıştırıyorum; nasıl çalıştıkları');
+  d['yatirimci.html'] = d['yatirimci.html'].replaceAll('Yatırımcı sayfası · üç adım', 'Yatırımcı sayfası · üç robot')
+    .replaceAll('Recla works in three steps', 'Three robots work in sequence');
+  const org = gunlukYolu('organizasyon');
+  d[org] = d[org].replaceAll('Denetçi de kadroda adlı robot olarak sayılır', 'Denetçi üç robotluk kadroda sayılmaz');
+  const s = robotSayisi(d, ENV);
+  // sayaç (görünür) + "3 robotu çalıştırıyorum" (görünür + TR sözlük)
+  assert.ok(s.filter((x) => x.startsWith(`index.html: "3 robot" robot sayısı 3, kadro envanteri ${R}`)).length >= 3, s.join('\n'));
+  assert.ok(s.some((x) => x.startsWith('yatirimci.html: yazıyla robot sayısı "uc robot"')), s.join('\n'));
+  assert.ok(s.some((x) => x.startsWith('yatirimci.html: yazıyla robot sayısı "three robot"')), s.join('\n'));
+  assert.ok(s.some((x) => x.startsWith(`${org}: yazıyla robot sayısı "uc robot"`)), s.join('\n'));
+});
+
+test('kırmızı: envanter yeniden ölçülür (robot +1), sayfalar eski sayıda kalırsa durur', () => {
+  const v = JSON.parse(JSON.stringify(ENV));
+  v.sayilar.robot += 1;
+  const s = robotSayisi(TEMIZ, v);
+  // K51: / robot sayısı basmaz; yatırımcı kanıt bölümü basar.
+  for (const f of ['yatirimci.html']) assert.ok(s.some((x) => x.startsWith(`${f}: "${ENV.sayilar.robot} robot`)), s.join('\n'));
+});
+
+test('kırmızı: robot sayısı sayfadan düşerse (kalıp tutmazsa) kapı sessizce geçmez', () => {
+  const R = ENV.sayilar.robot, d = kopya();
+  for (const f of ['yatirimci.html']) d[f] = d[f].replaceAll(`${R} robot`, 'robot').replaceAll(`<b data-sayac>${R}</b>`, '<b data-sayac></b>');
+  const s = robotSayisi(d, ENV);
+  for (const f of ['yatirimci.html']) assert.ok(s.some((x) => x.startsWith(`${f}: rakamlı robot sayısı 0`)), s.join('\n'));
 });
