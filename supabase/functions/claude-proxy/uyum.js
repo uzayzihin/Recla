@@ -19,6 +19,31 @@
  */
 const TR_ONCE = "(?<![a-zA-ZçğıöşüÇĞİÖŞÜ])";
 
+/**
+ * KARŞILAŞTIRMA katlaması — Recla/CLAUDE.md §2. `app/index.html` içindeki
+ * `rcTrKatla`'nın birebir kopyası (edge function tarayıcı kodunu import edemez).
+ * İki metni karşılaştırırken İKİ TARAFA DA uygula; görüntülenecek metni katlama.
+ *   "İŞLETME" · "işletme" · "Işletme" → "isletme"   "EMAIL" · "email" → "email"
+ * toLowerCase() "İ"yi "i̇"ye, toLocaleLowerCase("tr") ASCII "I"yı "ı"ya bozar;
+ * ikisi de yanlış. Burada İ · I · i · ı hepsi "i", aksanlar silinir.
+ * Canlı arıza (v248): tr-TR küçültme "LOREM IPSUM" alıntısını "lorem ıpsum"a
+ * çeviriyor, "Lorem ipsum" yazan mesaj verbatim kapısında reddediliyordu.
+ */
+export function trKatla(metin) {
+  return String(metin ?? "")
+    .normalize("NFD")                 // İ→I+nokta, ş→s+çengel, ğ→g+kısaltma…
+    .replace(/[\u0300-\u036f]/g, "")  // birleşen işaretleri at
+    .replace(/ı/g, "i")               // ı'nın birleşen işareti yok, elle
+    .toLowerCase();                   // artık saf ASCII — yerel tuzağı yok
+}
+
+/** Katlanmış metinle eşleşecek elle yazılmış regex kaynağını katlar (§2).
+ *  Büyük harfli kaçış (\S \W \D \B) küçülünce anlamı değişir → yüklemede patla. */
+function katliKalip(kaynak) {
+  if (/\\[A-Z]/.test(kaynak)) throw new Error(`katliKalip: büyük harfli kaçış katlanamaz: ${kaynak}`);
+  return trKatla(kaynak);
+}
+
 /** Gönderime izin veren TEK İYS durumu. */
 export const IYS_ONAYLI = "approved";
 
@@ -112,7 +137,7 @@ export function govdeyeImzaEkle(govde, compliance, token) {
 export function konuyaOnekEkle(konu) {
   const k = String(konu ?? "").trim();
   if (!k) return KONU_ONEKI.trim();
-  if (k.toLocaleLowerCase("tr-TR").startsWith(KONU_ONEKI.trim().toLocaleLowerCase("tr-TR"))) return k;
+  if (trKatla(k).startsWith(trKatla(KONU_ONEKI.trim()))) return k;
   return KONU_ONEKI + k;
 }
 
@@ -453,7 +478,7 @@ const JENERIK_AD_PARCASI = new Set([
   "ürün", "urun", "ürünler", "urunler", "mall", "store", "shop", "online",
   "istanbul", "türkiye", "turkiye", "com", "www", "net",
   "ayakkabı", "ayakkabi", "tekstil", "gıda", "gida", "hırdavat", "hirdavat",
-]);
+].map(trKatla));
 
 /**
  * ⛔ AÇILIŞ KAPISI (kullanıcı kuralı, 20 Ağu): her mesajın İLK cümlesi
@@ -484,7 +509,7 @@ export function acilisKapisi(metin, lead, auditRow) {
   if (KIMLIK_KALIBI.test(ilk)) {
     return { gecer: false, sebep: "ilk cümle gönderenin kimlik cümlesi — lead'e özgü gözlemle başlamalı", ilk, capa: "" };
   }
-  const ilkLow = ilk.toLocaleLowerCase("tr-TR");
+  const ilkKatli = trKatla(ilk);
 
   // ⭐ ÖLÇÜLEN VERİ ÖNCELİĞİ (kullanıcı kararı, 21 Ağu — canlı vaka D2).
   // Prompt "ölçülen veri varsa açılış onunla kurulur" diyordu ama model
@@ -513,15 +538,15 @@ export function acilisKapisi(metin, lead, auditRow) {
   // "Toptan" geçen her firmada özgün sanılırdı (testte yakalandı).
   const ad = String(lead?.business_name ?? "");
   const parcalar = ad.split(/[\s.,|—-]+/)
-    .filter((p) => p.length >= 4 && !JENERIK_AD_PARCASI.has(p.toLocaleLowerCase("tr-TR")))
+    .filter((p) => p.length >= 4 && !JENERIK_AD_PARCASI.has(trKatla(p)))
     .slice(0, 8);
-  if (parcalar.some((p) => ilkLow.includes(p.toLocaleLowerCase("tr-TR")))) {
+  if (parcalar.some((p) => ilkKatli.includes(trKatla(p)))) {
     return { gecer: true, sebep: "lead'e özgü açılış", ilk, capa: "a-isletme-adi" };
   }
 
   // (b) ilçe/semt
   const ilce = String(lead?.district ?? "").trim();
-  if (ilce.length >= 3 && ilkLow.includes(ilce.toLocaleLowerCase("tr-TR"))) {
+  if (ilce.length >= 3 && ilkKatli.includes(trKatla(ilce))) {
     return { gecer: true, sebep: "lead'e özgü açılış", ilk, capa: "b-ilce" };
   }
 
@@ -543,8 +568,8 @@ export function acilisKapisi(metin, lead, auditRow) {
     // Alıntının ayırt edici 3+ kelimelik parçaları
     const kelimeler = alinti.split(/\s+/).filter((k) => k.length >= 4);
     for (let i = 0; i + 2 < kelimeler.length; i++) {
-      const uclu = kelimeler.slice(i, i + 3).join(" ").toLocaleLowerCase("tr-TR");
-      if (uclu.length >= 12 && ilkLow.includes(uclu)) {
+      const uclu = trKatla(kelimeler.slice(i, i + 3).join(" "));
+      if (uclu.length >= 12 && ilkKatli.includes(uclu)) {
         return { gecer: true, sebep: "lead'e özgü açılış (site alıntısı)", ilk, capa: "c-site-alintisi" };
       }
     }
@@ -758,7 +783,8 @@ export function verbatimAlinti(finding) {
   return birim.length > 90 ? null : birim;
 }
 
-const trLow = (x) => String(x ?? "").replace(/\s+/g, " ").toLocaleLowerCase("tr-TR");
+/** Karşılaştırma biçimi: boşluk tekle + §2 katlaması (iki tarafa da). */
+const katliMetin = (x) => trKatla(String(x ?? "").replace(/\s+/g, " "));
 
 /**
  * @param {string} metin
@@ -768,7 +794,7 @@ const trLow = (x) => String(x ?? "").replace(/\s+/g, " ").toLocaleLowerCase("tr-
 export function verbatimKapisi(metin, findings) {
   const alinti = verbatimAlinti((findings ?? [])[0]);
   if (!alinti) return { gecer: true, sebep: "birebir alıntı yok", alinti: null };
-  if (trLow(safGovde(metin)).includes(trLow(alinti))) {
+  if (katliMetin(safGovde(metin)).includes(katliMetin(alinti))) {
     return { gecer: true, sebep: "alıntı yerinde", alinti };
   }
   return {
@@ -795,9 +821,9 @@ const KONUM_IFADELERI = [
  * @returns {{gecer:boolean, sebep:string, uydurulan:string[]}}
  */
 export function konumUydurmaKapisi(metin, auditRow) {
-  const g = trLow(safGovde(metin));
-  const kayit = trLow(JSON.stringify(auditRow ?? {}));
-  const uydurulan = KONUM_IFADELERI.filter((k) => g.includes(k) && !kayit.includes(k));
+  const g = katliMetin(safGovde(metin));
+  const kayit = katliMetin(JSON.stringify(auditRow ?? {}));
+  const uydurulan = KONUM_IFADELERI.filter((k) => g.includes(trKatla(k)) && !kayit.includes(trKatla(k)));
   if (uydurulan.length) {
     return {
       gecer: false,
@@ -978,15 +1004,20 @@ const SEGMENT_ALICI_HARITASI = [
   [/mutfak ekipman|endüstriyel mutfak/i, ["restoran", "kafe", "otel", "pastane"]],
 ];
 
+// Katlanmış kaynakla eşleşen hâller (§2) — yüklemede bir kez üretilir.
+const KATLI_DIKEYLER = SPESIFIK_DIKEYLER.map(([anahtar, kalip]) => [anahtar, new RegExp(katliKalip(kalip), "i")]);
+const KATLI_SEGMENT_ALICI = SEGMENT_ALICI_HARITASI.map(([re, alicilar]) => [new RegExp(katliKalip(re.source), "i"), alicilar]);
+
 /** Lead'in KENDİ verisinden (segment + işletme adı) türeyen beyaz liste. */
 export function segmentBeyazListesi(lead) {
-  const kaynak = trLow(`${lead?.segment ?? ""} ${lead?.business_name ?? ""}`);
+  // §2: kaynak katlanır, kalıplar da katlanmış hâlleriyle aranır (KATLI_*).
+  const kaynak = katliMetin(`${lead?.segment ?? ""} ${lead?.business_name ?? ""}`);
   const beyaz = new Set();
   if (!kaynak.trim()) return beyaz;
-  for (const [anahtar, kalip] of SPESIFIK_DIKEYLER) {
-    if (new RegExp(kalip, "i").test(kaynak)) beyaz.add(anahtar);
+  for (const [anahtar, re] of KATLI_DIKEYLER) {
+    if (re.test(kaynak)) beyaz.add(anahtar);
   }
-  for (const [re, alicilar] of SEGMENT_ALICI_HARITASI) {
+  for (const [re, alicilar] of KATLI_SEGMENT_ALICI) {
     if (re.test(kaynak)) for (const a of alicilar) beyaz.add(a);
   }
   return beyaz;
@@ -1089,6 +1120,8 @@ export const KURUMSAL_KUTULAR = [
   "muhasebe", "finans", "admin", "kurumsal", "toptan", "bayi",
 ];
 
+const KURUMSAL_KATLI = [...new Set(KURUMSAL_KUTULAR.map(trKatla))];
+
 /**
  * ⛔ KVKK FİLTRESİ — kişisel adres listeye GİRMEZ.
  * "ad.soyad@", "sbolat@", "mehmet@" gibi gerçek kişiye ait kutular elenir;
@@ -1097,12 +1130,13 @@ export const KURUMSAL_KUTULAR = [
  * @returns {{kabul:boolean, sebep:string, yerel:string}}
  */
 export function kvkkFiltresi(email) {
-  const e = String(email ?? "").trim().toLocaleLowerCase("tr-TR");
+  // §2: tr-TR küçültme "INFO@" → "ınfo@" yapıp kurumsal kutuyu eliyordu.
+  const e = trKatla(String(email ?? "").trim());
   if (!e || !e.includes("@")) return { kabul: false, sebep: "geçersiz adres", yerel: "" };
   const yerel = e.split("@")[0];
   // Nokta/alt çizgi/tire ile ayrılmış iki parça = büyük olasılıkla ad.soyad
   const parcali = /^[a-zçğıöşü]+[._-][a-zçğıöşü]+/i.test(yerel);
-  const kurumsal = KURUMSAL_KUTULAR.some((k) => yerel === k || yerel.startsWith(k + ".") || yerel.startsWith(k + "-") || yerel.startsWith(k + "_"));
+  const kurumsal = KURUMSAL_KATLI.some((k) => yerel === k || yerel.startsWith(k + ".") || yerel.startsWith(k + "-") || yerel.startsWith(k + "_"));
   if (kurumsal) return { kabul: true, sebep: "kurumsal rol kutusu", yerel };
   if (parcali) return { kabul: false, sebep: "kişisel görünüyor (ad.soyad kalıbı) — KVKK", yerel };
   // Tek kelime ve kurumsal listede yoksa: kişi adı olabilir (sbolat, mehmet).
@@ -1378,9 +1412,9 @@ export function ctaNetligiKapisi(metin, acikKanallar) {
   }
 
   // 4 — KAPALI KANAL VAADİ
-  const acik = new Set((acikKanallar ?? []).map((k) => String(k).toLowerCase()));
+  const acik = new Set((acikKanallar ?? []).map(trKatla));
   for (const [kanal, re] of Object.entries(KANAL_ADLARI)) {
-    if (re.test(govde) && !acik.has(kanal)) {
+    if (re.test(govde) && !acik.has(trKatla(kanal))) {
       return { gecer: false, sebep: `Mesajda "${kanal}" üzerinden temas vaat edilmiş ama o kanal BAĞLI DEĞİL. Açık olmayan kanaldan temas vaat etme — tutulmayan vaat olur. Cümleyi çıkar.` };
     }
   }

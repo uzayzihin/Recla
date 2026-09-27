@@ -98,9 +98,10 @@ test('KVKK kopyası uyum.js ile aynı: KURUMSAL_KUTULAR listesi + kvkkFiltresi a
     // kabul (uyum-test.html + ek)
     'info@firma.com', 'bilgi@firma.com.tr', 'iletisim@x.com', 'satis@x.com', 'siparis@toptanal.com', 'export@y.com',
     'İNFO@firma.com', 'destek-ist@firma.com', 'sales.tr@firma.com', 'satış@firma.com.tr',
-    // ret: kişisel (Şevket Bolat vakası dahil) · geçersiz · büyük I (tr küçültmesi ı yapar: kapalı yönde)
+    // büyük I: eskiden tr küçültmesi ı yapıp eliyordu; §2 katlamasıyla artık kabul (iki kopya aynı)
+    // ret: kişisel (Şevket Bolat vakası dahil) · geçersiz
     'sbolat@gezer.com', 'mehmet.yilmaz@firma.com', 'ahmet@firma.com', 'a.kaya@x.com', 'ayse_demir@firma.com',
-    'INFO@firma.com', 'informatik@firma.de', '', null, undefined, 'firma.com', '@x.com',
+    'INFO@firma.com', 'ILETISIM@firma.com', 'informatik@firma.de', 'VELI.DEMIR@firma.com', '', null, undefined, 'firma.com', '@x.com',
   ];
   // vm bağlamındaki nesnenin prototipi farklı → JSON üzerinden karşılaştır
   for (const e of kulliyat) assert.deepEqual(JSON.parse(JSON.stringify(kopya(e))), kvkkFiltresi(e), `kvkkFiltresi(${JSON.stringify(e)}) kopyada farklı`);
