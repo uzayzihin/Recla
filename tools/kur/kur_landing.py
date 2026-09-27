@@ -6,7 +6,7 @@
 #   · vaka tabanı (6 · 0 · 191 · 0 · 2. sıra · 22 Eylül 2026) → Bilinc/recla/vakalar/*-anonim.md (kur_vaka'nın kaynağı)
 #   · Recla'nın kendi GEO ölçümü (24 Eylül · 3 motor · 11 soru · 0) → Robotlar/kurulum/kayit/*-geo-recla-12sorgu/ozet.md
 #   · site koşusu · denetçi hükümleri → kayit_sayisi() · kur_kosu.veri() (sayi-esligi testinin okuduğu biçim)
-#   · kurulu sistem → OLCUM["skill"] · sayfadaki kaynak izi sayısı → iz_cumlesi(sayfanın kendisi)
+#   · kurulu sistem → OLCUM["skill"]
 # v6'dan bilerek ayrılan yerler (PR gövdesinde de yazılı):
 #   · K51 (27 Eyl, v6'dan yeni): müşteri sayfasında robot sayısı yok, "Recla'yı … kurdu" yalnız PCS Yazılım. v6 2.4a satır 1
 #     ("Bir robot birimi çalıştırıyorum: ‹3› robot, ‹2› üst rol. Recla'yı Recla'nın robotları kurdu") → "Recla'yı robotları
@@ -19,6 +19,9 @@
 #   · Reader asistanı: canlı yazışma kurulu değil. Pencere "Yapay zekâyla konuşuyorsun" DEMEZ; kurulmadığını söyler ve tek
 #     eylemi (teşhis formu) verir (XJUqWH34 "I don't recommend any of you pretend that something is implemented when it isn't.").
 #   · "Son basım: {tarih}" → "Sayıların ölçüm günü": basım günü her basımda değişir, sayılar kesitin anına aittir.
+#   · Soğuk okur (28 Eyl, markayı bilmeyen işletme sahibi gözüyle): satır 4 (iz sayısı) çıktı; robot adları "Bu adımları yapan
+#     robotların adları:" ile açıklandı; itirazdaki "vekil kanıt" → "kanıt müşteride değil, Recla'da ölçüldü"; denetçi satırı
+#     "geçmeyenler dahil" der (6 saptı · 34 eksik neden yazılıyor, okura söylenir).
 import json, pathlib, re
 from kur_ortak import *
 from kur_ortak import _OLCUM_KOK, _AY, OlcumDurdu
@@ -229,16 +232,15 @@ def landing(takvim=""):
                  "Recla's robots build and run it: the site robot's %d runs are in the open log." % site_kosu) + ' ' + k("XJUqWH34") + kayit_bag(m, "site") + '</li>'
       '<li>' + S("Müşteri sonucum henüz yok.", "My client result: none yet.") + ' ' + k("UlyZHxIs") + '</li>'
       '<li>' + S("Onayın olmadan dışarı hiçbir mesaj gitmez.", "No message goes out without your yes.") + ' ' + k("ormd8kWA") + kayit_bag(m, "satis") + '</li>'
-      '<li>' + S("@@IZ_TR@@", "@@IZ_EN@@") + '</li>'
-      '<li>' + S("Ayrı bir denetçinin kaydı: %d hükümden %d'%s geçti (%s), %d saptı, %d eksik." % (kv["toplam"], d["aligned"], sayi_iyelik(d["aligned"]), kv["an_tr"], d["drifted"], d["incomplete"]),
-                 "A separate auditor's log: %d of %d verdicts passed (%s), %d drifted, %d incomplete." % (d["aligned"], kv["toplam"], kv["an_en"], d["drifted"], d["incomplete"]))
+      '<li>' + S("Ayrı bir denetçinin kaydı, geçmeyenler dahil: %d hükümden %d'%s geçti (%s), %d saptı, %d eksik." % (kv["toplam"], d["aligned"], sayi_iyelik(d["aligned"]), kv["an_tr"], d["drifted"], d["incomplete"]),
+                 "A separate auditor's log, failures included: %d of %d verdicts passed (%s), %d drifted, %d incomplete." % (d["aligned"], kv["toplam"], kv["an_en"], d["drifted"], d["incomplete"]))
       + ' ' + k("SJ9l98kf") + kayit_bag(m, "organizasyon") + '</li>'
       '<li>' + S("Ölçülmeyen şey vaka dosyamda boş durur, tahminle doldurulmaz.", "What isn't measured stays blank in my case file. No guesses.") + ' ' + k("NYO8E9eD") + '</li>'
       '<li>' + S("Tek tuş, tek eylem: robotların koşuları açık kayda basılır.", "One key, one action: the robots' runs are printed to an open log.") + '</li>'
       '</ul>'
       '<p class="olcum-sifir" id="olcum-sifir">'
       + S("%d %s'%s %s, Recla'nın adı geçmeyen %d soruda Recla'yı %d kez andı. Adıyla sorulduğunda %s motordan %s buldu."
-          % (g["gun"], g["ay"], _AY_DE[g["ay"]], motor_tr, g["soru"], g["anilma"], sayi_yazi(n_motor), sayi_yazi(g["adiyla_bulan"])),
+          % (g["gun"], g["ay"], _AY_DE[g["ay"]], motor_tr, g["soru"], g["anilma"], sayi_yazi(n_motor), "biri" if g["adiyla_bulan"] == 1 else "%d tanesi" % g["adiyla_bulan"]),
           "On %d %s, %s named Recla %d times in %d questions that didn't include its name. Asked by name, %s of the %s engines found it."
           % (g["gun"], geo_ay_en, motor_en, g["anilma"], g["soru"], sayi_yazi(g["adiyla_bulan"], True), sayi_yazi(n_motor, True)))
       + ' ' + k("NYO8E9eD") + '</p>'
@@ -312,8 +314,8 @@ def landing(takvim=""):
                                                       "Recla exists to show a business what AI reads about it, and what it doesn't.") + ' ' + k("oAsDFGO7") + '</p>'
       '<p class="duz" style="margin-top:12px">' + S("%s adım: biri kaçağı teşhis eder, biri kapatan sistemi kurar, biri kurulunca gelen müşteriyi takip eder." % AD[0].capitalize(),
                                                   "%s steps: one diagnoses the leak, one builds the system that closes it, and once built, one follows up the customer who comes in." % AD[1].capitalize()) + '</p>'
-      '<p class="duz">' + S("run organized teşhis eder · run optimized kurar · run systemized kurulunca takip eder.",
-                            "run organized diagnoses · run optimized builds · run systemized follows up once built.") + '</p>'
+      '<p class="duz">' + S("Bu adımları yapan robotların adları: run organized teşhis eder · run optimized kurar · run systemized kurulunca takip eder.",
+                            "The robots doing these steps are named: run organized diagnoses · run optimized builds · run systemized follows up once built.") + '</p>'
       + sema(m)
       + '<p class="duz">' + S("Neyi yöneteceğim, teşhis görüşmesinde birlikte seçilir.", "What I'll manage is picked together, in the diagnosis.") + '</p>'
       '<p class="duz">' + S("%d sistem Recla'nın kendi içinde kurulu." % OLCUM["skill"], "%d systems running inside Recla itself." % OLCUM["skill"]) + '</p>'
@@ -356,8 +358,8 @@ def landing(takvim=""):
 
     # 2.10a · İTİRAZ
     b.append('<section class="bolum" id="itiraz"><h2>' + S("Söylenmemiş şey yok", "Nothing left unsaid") + '</h2>'
-      '<p class="duz" style="margin-top:12px">' + S("Henüz hiçbir müşteriye sonuç üretilmedi. Kurulu %d sistemin kanıtı, Recla'nın kendi işinde çalışmış olmaları; bu bir vekil kanıttır. Müşteri sonucu henüz yok." % OLCUM["skill"],
-                                                  "No client result has been produced yet. The proof for the %d installed systems is that they've worked in Recla's own business: that is proxy proof. There is no client result yet." % OLCUM["skill"]) + ' ' + k("UlyZHxIs", "XJUqWH34") + '</p>'
+      '<p class="duz" style="margin-top:12px">' + S("Henüz hiçbir müşteriye sonuç üretilmedi. Kurulu %d sistemin kanıtı, Recla'nın kendi işinde çalışmış olmaları: kanıt müşteride değil, Recla'da ölçüldü." % OLCUM["skill"],
+                                                  "No client result has been produced yet. The proof for the %d installed systems is that they've worked in Recla's own business: it was measured at Recla, not at a client." % OLCUM["skill"]) + ' ' + k("UlyZHxIs", "XJUqWH34") + '</p>'
       '<p class="duz">' + S("Müşterinin sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.",
                             "The robot that moves fixes onto a client's site by itself isn't ready yet; that part is done by hand, with your approval.") + ' ' + k("XJUqWH34") + '</p>'
       '<div class="kim"><p class="duz"><b>' + S("Kim için:", "Who it's for:") + '</b> ' + S("sitesi olan, işini zaten yapan ve adının yapay zekâ cevaplarında geçip geçmediğini bilmek isteyen işletme.",
@@ -438,13 +440,8 @@ def landing(takvim=""):
       '<a class="pill" href="%s">' % HEDEF + S("Müşteri kaçağı teşhisi formunu aç", "Open the customer-leak diagnosis form") + '</a></div>')
 
     govde = "".join(b)
-    # Satır 4 · kaynak izi sayısı sayfanın KENDİ çiplerinden (iz_cumlesi; önce "Robotlar sayfasındaki izler" idi, v6 2.4a satır 4).
-    iz_tr, iz_en = iz_cumlesi(govde)
-    for a_, b_ in (("@@IZ_TR@@", iz_tr), ("@@IZ_EN@@", iz_en)):
-        govde = govde.replace(a_, b_)
-        for d_ in (m.tr, m.en):
-            for kk in d_:
-                d_[kk] = d_[kk].replace(a_, b_)
+    # v6 2.4a satır 4 ("izler N ayrı talimata gider") basılmadı: soğuk okur (28 Eyl) "benim için ne anlama geldiğini hiç
+    # anlamadım" dedi; sayı /robots'ta duruyor. dkgzCY1z "Is it going to be misunderstood?"
     assert "@@" not in govde, "doldurulmamış yer tutucu"
     kur_k.SON_METIN = m
     h = kafa("Recla", "", MENU_CSS + LANDING_CSS + FORM_CSS)
