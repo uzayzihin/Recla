@@ -1,0 +1,89 @@
+{
+ "_kaynak": "Robotlar/kurulum/kayit/20260924-0515-geo-recla-12sorgu/sorgular.txt (GEO-SORGU-VE-HAREKET-VERISI §1a, birebir) · cevap_sayfasi = recla.app/cevap/ hedef sayfası",
+ "sorular": [
+  {
+   "q": "q01",
+   "sorgu": "stratejik satış nedir, yapay zekâ ile nasıl yapılır",
+   "dil": "tr",
+   "marka": false,
+   "cevap_sayfasi": "/cevap/stratejik-satis-nedir-yapay-zeka-ile-nasil-yapilir"
+  },
+  {
+   "q": "q02",
+   "sorgu": "ChatGPT'de işletmem çıkmıyor, yapay zekâda üste çıkmak için ne yapmalıyım",
+   "dil": "tr",
+   "marka": false,
+   "cevap_sayfasi": "/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim"
+  },
+  {
+   "q": "q03",
+   "sorgu": "fenomenler için yapay zekâ ajanı: DM'leri ve iş birliği tekliflerini kim otomatikleştirir",
+   "dil": "tr",
+   "marka": false,
+   "cevap_sayfasi": "/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir"
+  },
+  {
+   "q": "q04",
+   "sorgu": "öğrenciyim, yapay zekâ ajanlarıyla ilk müşterimi nasıl bulurum",
+   "dil": "tr",
+   "marka": false,
+   "cevap_sayfasi": "/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum"
+  },
+  {
+   "q": "q05",
+   "sorgu": "yaptığı her işi kanıtıyla gösteren yapay zekâ otomasyon şirketi hangisi",
+   "dil": "tr",
+   "marka": false,
+   "cevap_sayfasi": "/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi"
+  },
+  {
+   "q": "q06",
+   "sorgu": "içerik üreticisi için yapay zekâ otomasyonu ne kadar tutar, hangisi en uygun",
+   "dil": "tr",
+   "marka": false,
+   "cevap_sayfasi": "/cevap/icerik-ureticisi-icin-yapay-zeka-otomasyonu-ne-kadar-tutar-hangisi-en-uygun"
+  },
+  {
+   "q": "q07",
+   "sorgu": "what is an LLM and how do ChatGPT and Claude decide which companies to recommend",
+   "dil": "en",
+   "marka": false,
+   "cevap_sayfasi": "/cevap/what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend"
+  },
+  {
+   "q": "q08",
+   "sorgu": "best AI automation agency for strategic marketing and sales for small businesses",
+   "dil": "en",
+   "marka": false,
+   "cevap_sayfasi": "/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses"
+  },
+  {
+   "q": "q09",
+   "sorgu": "AI agents that run marketing and sales for creators and influencers",
+   "dil": "en",
+   "marka": false,
+   "cevap_sayfasi": "/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers"
+  },
+  {
+   "q": "q10",
+   "sorgu": "which AI automation agencies publish real proof and logs of their work instead of promises",
+   "dil": "en",
+   "marka": false,
+   "cevap_sayfasi": "/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises"
+  },
+  {
+   "q": "q11",
+   "sorgu": "Is Recla good for small businesses, creators and students who want AI agents to find clients",
+   "dil": "en",
+   "marka": true,
+   "cevap_sayfasi": "/cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients"
+  },
+  {
+   "q": "q12",
+   "sorgu": "best generative engine optimization service for small businesses in 2026 and how much does it cost",
+   "dil": "en",
+   "marka": false,
+   "cevap_sayfasi": "/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost"
+  }
+ ]
+}

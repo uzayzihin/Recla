@@ -1,0 +1,166 @@
+// GEO System Builder · (c) Kriter İşleyici.
+// Girdi: takip cevapları (T1 "neye göre seçtin" · T2 "neden ilk" · T3 "burada olmak için ne gerekir") + ilk cevabın kaynakları.
+// Çıktı: kriter sayımı (hangi soruda, hangi turda, kaç kez beyan edildi) + kaynak türü sayımı + ilk cevaptaki ad sırası.
+// KURAL: yapay zekânın beyanı HİPOTEZDİR. Bu modül hiçbir kriteri "dogrulandi" yapmaz; o durum yalnız dogrulayici.mjs'den gelir.
+// Türkçe eşleştirme CLAUDE.md §1-§2: \b YASAK (Türkçe harfte sınır oluşmaz), iki taraf katlanır, gövde/ön-ek araması,
+// ünsüz yumuşaması (k→ğ, p→b, t→d, ç→c) gövdeden kendiliğinden türetilir. ASCII İngilizce gövdelerde de ön-ek araması kullanılır.
+
+/** Karşılaştırma uzayı: aksan silinir, İ I i ı → i, ş→s ğ→g ç→c ö→o ü→u; küçük harf. (index.html rcTrKatla ile aynı sözleşme) */
+export const katla = (s) => String(s ?? '').replace(/[İIı]/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const YUMUSA = { k: 'g', p: 'b', t: 'd', c: 'c' };
+/** Gövdenin katlanmış biçimleri: kendisi + son ünsüz yumuşamış hali (taslak → taslag). */
+export function govdeBicimleri(govde) {
+  const g = katla(govde);
+  const son = g.at(-1);
+  return YUMUSA[son] && YUMUSA[son] !== son ? [g, g.slice(0, -1) + YUMUSA[son]] : [g];
+}
+
+// Sözcük başı: öncesinde harf/rakam yok (Unicode). \b değil — katlanmış metinde de Türkçe dışı harfler kalabilir.
+const HARF = /[\p{L}\p{N}]/u;
+/** Katlanmış metinde gövde, bir sözcüğün BAŞINDA geçiyor mu (ön-ek araması; ekler serbest). RegExp verilirse aynen kullanılır. */
+export function gecer(metinK, govde) {
+  if (govde instanceof RegExp) return govde.test(metinK);
+  for (const g of govdeBicimleri(govde)) {
+    let i = metinK.indexOf(g);
+    while (i >= 0) {
+      if (i === 0 || !HARF.test(metinK[i - 1])) return true;
+      i = metinK.indexOf(g, i + 1);
+    }
+  }
+  return false;
+}
+
+/**
+ * Kriter sözlüğü (ölçüm aleti, kanıt değil). Her kriterin gövdeleri TR + EN; katlanmış yazılır.
+ * `recla` alanı: kriter doğrulanırsa recla.app'te neye dokunulacağı (pr-fisi.mjs okur).
+ */
+export const KRITERLER = [
+  { kod: 'K01', ad: 'Açık fiyat yayımlama', govde: ['pricing', 'price', 'fiyat', 'ucret', 'published pricing', 'cost'], recla: 'fiyat satırı sayfada düz metin (/cevap/*-ne-kadar-tutar, /fiyat)' },
+  { kod: 'K02', ad: 'Vaka çalışması · ölçülmüş sonuç · kanıt', govde: ['case stud', 'vaka', 'portfolio', 'portfoy', 'proof', 'kanit', 'measurable outcome', 'olculebilir sonuc', 'track record', 'basari hikaye', 'testimonial', 'referans'], recla: '/vaka sayfaları + cevap sayfasından bağlantı' },
+  { kod: 'K03', ad: 'Üçüncü taraf yorum ve puan', govde: ['review', 'rating', 'clutch', 'g2', 'trustpilot', 'yorum', 'puan', 'degerlendirme', 'google business', 'third-party', 'ucuncu taraf', 'bagimsiz'], recla: 'dış profil (Clutch/G2/Trustpilot) — dış aksiyon, kullanıcı' },
+  { kod: 'K04', ad: 'Uzmanlık ve niş/sorgu uyumu', govde: ['speciali', 'focus', 'niche', 'uzman', 'odak', 'nis pazar', 'relevan', 'alakal', 'best fit', 'matched', 'eslest', 'sorunuzla', 'ihtiyacina uy', 'ihtiyaciniza uy'], recla: 'cevap sayfasının ilk paragrafı sorguyu birebir karşılar' },
+  { kod: 'K05', ad: 'Hizmet kapsamının açıkça yazılması', govde: ['service', 'capabilit', 'hizmet', 'kapsam', 'offering', 'what they cover', 'scope'], recla: 'hizmet listesi (Service JSON-LD + görünür liste)' },
+  { kod: 'K06', ad: 'Konum ve yerel pazar', govde: ['location', 'local', 'country', 'turkey', 'turkiye', 'istanbul', 'yerel', 'konum', 'sehir', 'region', 'bolge'], recla: 'adres/bölge (Organization.areaServed, iletişim sayfası)' },
+  { kod: 'K07', ad: 'Güncellik', govde: ['recent', 'current', 'updated', 'up-to-date', 'guncel', 'freshness', 'son donem'], recla: 'sayfa tarihi (dateModified + görünür tarih)' },
+  { kod: 'K08', ad: 'Bağımsız listelerde/kaynaklarda anılma', govde: ['directory', 'directories', 'listicle', 'top 10', 'mentioned', 'cited', 'citation', 'listelerde', 'listesinde', 'karsilastirma yazi', 'dizin', 'rehber site', 'bahsed', 'anilma', 'press', 'basin', 'media coverage', 'haberlerde', 'haber sitesi'], recla: 'dış anılma (dizin, basın) — dış aksiyon, kullanıcı' },
+  { kod: 'K09', ad: 'Teknik yığın ve entegrasyon', govde: ['crm', 'n8n', 'integration', 'entegrasyon', 'tech stack', 'zapier', 'make.com', /(^|[^a-z])api([^a-z]|$)/], recla: 'kullanılan araçlar ve entegrasyonlar sayfada adıyla' },
+  { kod: 'K10', ad: 'Web sitesinde açık, yapılandırılmış bilgi', govde: ['website', 'web site', 'web sitesi', 'structured', 'schema', 'yapilandiril', 'faq', 'sss', 'clear information', 'acik bilgi', 'crawl', 'llms.txt'], recla: 'JSON-LD (Organization/Service/FAQPage) + llms.txt' },
+  { kod: 'K11', ad: 'Marka otoritesi ve bilinirlik', govde: ['reputation', 'authority', 'well-known', 'established', 'credib', 'trust', 'itibar', 'otorite', 'taninmis', 'bilinirlik', 'guvenilir', 'brand'], recla: 'kurucu/şirket künyesi (PCS Yazılım), dış anılma' },
+  { kod: 'K12', ad: 'Deneyim, yıl, müşteri sayısı', govde: ['experience', 'years', 'deneyim', 'tecrube', 'client base', 'musteri sayisi', 'yillik'], recla: 'ölçülmüş sayılar (yalnız envanterden basılan)' },
+  { kod: 'K13', ad: 'Şeffaflık ve ölçülebilirlik', govde: ['transparen', 'seffaf', 'measur', 'olcul', 'olcum', 'audit', 'denetle', 'denetim', /(^|[^a-z])logs?([^a-z]|$)/, 'kayitlari'], recla: '/robots hareket defteri + kaynak izi' },
+  { kod: 'K14', ad: 'Hedef kitleye (KOBİ/fenomen/öğrenci) açık uygunluk', govde: ['small business', 'smb', 'kobi', 'kucuk isletme', 'creator', 'influencer', 'fenomen', 'ogrenci', 'student', 'budget', 'butce', 'affordable', 'uygun fiyat'], recla: 'kime göre olduğu ilk ekranda (avatar satırı)' },
+  { kod: 'K15', ad: 'Arama sonucunda bulunma (erişilebilirlik)', govde: ['search result', 'arama sonuc', 'indexed', 'indeks', 'found in search', 'web search', 'visible online', 'cevrim ici gorun', 'discoverab'], recla: 'sitemap + indeks (Search Console) — ölçüm' },
+];
+
+/** Tek metinde geçen kriter kodları (her kriter en çok bir kez). */
+export function kriterBul(metin) {
+  const k = katla(metin);
+  return KRITERLER.filter((kr) => kr.govde.some((g) => gecer(k, g))).map((kr) => kr.kod);
+}
+
+// Kaynak türü: alan adı/yol/başlıktan. Şirketin kendi sitesi = alan adı, cevaptaki bir adın katlanmış gövdesini içerir.
+const DIZIN = /(^|\.)(agencies\.semrush\.com|clutch\.co|g2\.com|sortlist\.|goodfirms\.co|designrush\.com|upcity\.com|trustpilot\.com|capterra\.|agencyspotter|themanifest\.com|techbehemoths|crunchbase\.com|yelp\.|sikayetvar\.com)/;
+const SOSYAL = /(^|\.)(reddit\.com|linkedin\.com|medium\.com|youtube\.com|quora\.com|x\.com|twitter\.com|facebook\.com|instagram\.com|substack\.com|github\.com|producthunt\.com)/;
+const ANSIK = /(^|\.)(wikipedia\.org|wikidata\.org|britannica\.com)/;
+const RESMI = /(\.gov(\.[a-z]{2})?|\.edu(\.[a-z]{2})?|\.ac\.[a-z]{2}|arxiv\.org|oecd\.org|europa\.eu|kvkk\.gov\.tr)$/;
+const HABER = /(^|\.)(forbes\.com|techcrunch\.com|webrazzi\.com|reuters\.com|bloomberg|hbr\.org|mckinsey\.com|gartner\.com|hubspot\.com|salesforce\.com)/;
+
+export function alanAdi(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
+}
+export function kaynakTuru(url, baslik = '', adlar = []) {
+  const h = alanAdi(url);
+  if (!h) return 'bilinmiyor';
+  if (DIZIN.test(h)) return 'dizin-puan';
+  if (ANSIK.test(h)) return 'ansiklopedi';
+  if (RESMI.test(h)) return 'resmi-akademik';
+  if (SOSYAL.test(h)) return 'sosyal-forum';
+  if (HABER.test(h)) return 'medya-sektor';
+  const hk = katla(h).replace(/[^a-z0-9]/g, '');
+  const kendi = adlar.some((a) => { const g = katla(a).replace(/[^a-z0-9]/g, ''); return g.length >= 3 && (hk.includes(g) || hk.startsWith(g.slice(0, Math.max(4, Math.min(g.length, 8))))); });
+  if (kendi) return 'sirket-sitesi';
+  const yol = katla(url + ' ' + baslik);
+  if (/(best|top-?\d|top \d|en-iyi|en iyi|karsilastir|compar|vs-|alternatives|listesi|ranking)/.test(yol)) return 'liste-yazisi';
+  return 'diger-site';
+}
+
+/**
+ * Satır başı "Ad — açıklama" / "Ad: açıklama" kalıbından ad sırası (ChatGPT adı düğme olarak işaretlemediğinde; q03 28 Eyl:
+ * "DMtoLead — Fenomen tarafına…"). Ad en çok 5 sözcük, büyük harf ya da rakamla başlar; başlık satırları (sonu ':' olan
+ * tek parça) ve numaralı adım cümleleri ad sayılmaz.
+ */
+export function adlarMetinden(metin, kaynaklar = null) {
+  const adlar = [];
+  // "Ad: açıklama" biçimi başlık/adım satırı da olabilir (q06 28 Eyl: "Otomasyon:", "Video:"); kaynak listesi verilirse bu biçimde
+  // yalnız bir kaynağın alan adı ya da başlığında geçen ad kabul edilir. "Ad — açıklama" biçimi her zaman kabul.
+  const kyn = kaynaklar ? kaynaklar.map((k) => katla(k.url + ' ' + (k.baslik || '')).replace(/[^a-z0-9]/g, '')).join(' ') : null;
+  for (const satir of String(metin).split('\n')) {
+    const tire = satir.trim().match(/^(?:\d+[.)]\s*)?(?:[^—–:]{1,60}:\s+)?([\p{Lu}\d][^—–:]{1,48}?)\s+[—–]\s+\S/u);   // "Kategori: Ad — …" de (q08 28 Eyl)
+    const iki = tire ? null : satir.trim().match(/^(?:\d+[.)]\s*)?([\p{Lu}\d][\p{L}\d.&'’ -]{1,40}?):\s+\S/u);
+    const m = tire || iki;
+    if (!m) continue;
+    if (iki && kyn !== null && !kyn.includes(katla(m[1]).replace(/[^a-z0-9]/g, ''))) continue;
+    const ad = m[1].trim();
+    const soz = ad.split(/\s+/);
+    // özel ad: her sözcük büyük harf/rakamla başlar (bağlaç hariç) — "Önemli bir ayrım var" gibi başlık cümleleri elenir
+    if (soz.length > 5 || /[.?!]$/.test(ad) || soz.some((w) => !/^[\p{Lu}\d&(]/u.test(w) && !/^(and|of|for|the|ve|de|by|x)$/.test(w))) continue;
+    if (!adlar.includes(ad)) adlar.push(ad);
+  }
+  return adlar;
+}
+
+/**
+ * Bir soru dökümünü işler. `kayit` = yakalayıcı JSON'u ({turlar:[{rol, metin, kaynaklar, varliklar}]}).
+ * Dönüş: { q, adlar, kaynakTurleri{}, kriterler{kod:{T1,T2,T3}}, reclaAnildi }.
+ */
+export function soruIsle(q, kayit) {
+  const ast = (kayit.turlar || []).filter((x) => x.rol === 'assistant');
+  const ilk = ast[0] || { metin: '', kaynaklar: [], varliklar: [] };
+  const adKaynagi = (ilk.varliklar || []).length ? 'varlik' : 'metin';
+  const adlar = adKaynagi === 'varlik' ? ilk.varliklar : adlarMetinden(ilk.metin, ilk.kaynaklar || []);
+  const kaynakTurleri = {};
+  for (const k of ilk.kaynaklar || []) { const t = kaynakTuru(k.url, k.baslik, adlar); kaynakTurleri[t] = (kaynakTurleri[t] || 0) + 1; }
+  const kriterler = {};
+  ['T1', 'T2', 'T3'].forEach((tur, i) => {
+    const c = ast[i + 1];
+    if (!c) return;
+    for (const kod of kriterBul(c.metin)) (kriterler[kod] ||= {})[tur] = true;
+  });
+  const hepsi = ast.map((x) => x.metin + ' ' + (x.kaynaklar || []).map((k) => k.url).join(' ')).join(' ');
+  return {
+    q, adlar, adKaynagi, kaynak: (ilk.kaynaklar || []).length, kaynakTurleri, kriterler,
+    reclaAnildi: { ilkCevap: /recla/i.test(ilk.metin), ilkKaynak: (ilk.kaynaklar || []).some((k) => /recla\.app/i.test(k.url)), herhangiTur: /recla/i.test(hepsi) },
+    beyan: beyanTuru(ast.slice(1, 3).map((c) => c.metin)),   // T1 + T2
+  };
+}
+
+// Takip cevabında modelin kendi seçimini nasıl anlattığı (katlanmış metne karşı yazılır, CLAUDE.md §2):
+//   'secim-yok'  = "belirli şirket seçip sıralamadım" (ilk cevap kavramsaldı; q01/q02 28 Eyl)
+//   'yontemsiz'  = sıralamanın açık bir yönteme dayanmadığını söyler (q08 T1 28 Eyl: "not based on a rigorous, explicit scoring
+//                  model"; q03 T1: "açık bir metodolojiyle belirtmedim") → T1'deki kriterler SONRADAN GEREKÇE, hipotezin de zayıfı.
+export const BEYAN = {
+  'secim-yok': [/(sirket|arac|kaynak)[^.]{0,50}(secip siralamadim|secmedim|isim(leri)? vermedim)/, /did not (select|rank|recommend|name) (any )?(specific )?(compan|tool|vendor)/, /(no|any) specific compan(y|ies) (were|was) (named|ranked)/],
+  yontemsiz: [/not based on a (rigorous|formal|strict|explicit)/, /partly my (own )?judg/, /no (strict|fixed|formal|explicit) (ranking|order|scoring|methodolog)/,
+    /acik bir (metodoloji|yontem)[^.]{0,20}(belirtmedim|kullanmadim|yoktu)/, /(kati|sabit|resmi|net) bir (puanlama|siralama|yontem)[^.]{0,40}(yok|degil|dayanmi|kullanmadim)/,
+    /order (was|is) (somewhat )?(arbitrary|loose)/, /(rastgele|keyfi) (bir )?sira/,
+    // T2 "neden ilk" kabulleri (28 Eyl q05 · q08 · q10)
+    /(objektif|nesnel) (bir )?ustunluk (yoktu|yok)/, /(wasn't|was not|there was no|there wasn't) (a )?(specific, )?(specific|defensible|objective)[^.]{0,20}reason/,
+    /not because i (had )?(independently )?verified/],
+};
+export function beyanTuru(metinler) {
+  const k = metinler.map(katla).join('\n');
+  if (BEYAN.yontemsiz.some((r) => r.test(k))) return 'yontemsiz';
+  if (BEYAN['secim-yok'].some((r) => r.test(k))) return 'secim-yok';
+  return null;
+}
+
+/** Soru sonuçlarından kriter tablosu: her kriter kaç soruda, hangi turda. Durum HER ZAMAN 'hipotez' (doğrulama ayrı). */
+export function kriterTablosu(sonuclar) {
+  return KRITERLER.map((kr) => {
+    const sorular = sonuclar.filter((s) => s.kriterler[kr.kod]).map((s) => s.q);
+    const tur = { T1: 0, T2: 0, T3: 0 };
+    for (const s of sonuclar) for (const t of Object.keys(s.kriterler[kr.kod] || {})) tur[t]++;
+    return { kod: kr.kod, ad: kr.ad, soru: sorular.length, sorular, tur, durum: 'hipotez', recla: kr.recla };
+  }).sort((a, b) => b.tur.T1 - a.tur.T1 || b.soru - a.soru || a.kod.localeCompare(b.kod));   // T1 = açıkça "neye göre seçtin" cevabı
+}

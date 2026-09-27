@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+// GEO System Builder · koşu işleyici (ağsız, ücretsiz): kayıt dizinindeki yakalamaları okur →
+//   aynı-oturum sınaması (takip.ayniOturum) · soru tablosu · kriter tablosu (hipotez) · kaynak türü sayımı · kriter fişi (pr-fisi).
+// Kullanım: node geo/system-builder/isle.mjs <kayit-dizini> [--motor chatgpt] [--engel-json <dosya>]
+//   Çıktı: <kayit>/sonuc.json · <kayit>/tablo.md · <kayit>/kriter-fisi.md
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { takipPlani, ayniOturum } from './takip.mjs';
+import { soruIsle, kriterTablosu } from './kriter.mjs';
+import { fisUret } from './pr-fisi.mjs';
+
+const BURASI = path.dirname(fileURLToPath(import.meta.url));
+
+export function kosuIsle(kayitDizini, motor = 'chatgpt', engeller = []) {
+  const { sorular } = JSON.parse(readFileSync(path.join(BURASI, 'sorular.json'), 'utf8'));
+  const satir = [];
+  for (const s of sorular) {
+    const dosya = path.join(kayitDizini, motor, `${s.q}.json`);
+    if (!existsSync(dosya)) { satir.push({ ...s, olculdu: false, sebep: 'dosya yok' }); continue; }
+    const kayit = JSON.parse(readFileSync(dosya, 'utf8'));
+    const ilkAst = kayit.turlar.find((x) => x.rol === 'assistant');
+    const plan = takipPlani(s.dil, (ilkAst && ilkAst.varliklar[0]) || null);
+    const oturum = ayniOturum(kayit, s.sorgu, plan);
+    satir.push({ ...s, olculdu: true, zaman: kayit.zaman, oturum: kayit.oturum, ayniOturum: oturum, ...soruIsle(s.q, kayit) });
+  }
+  const gecerli = satir.filter((x) => x.olculdu && x.ayniOturum.tamam);
+  return { motor, sorular, satir, tablo: kriterTablosu(gecerli), engeller };
+}
+
+export function tabloMd(sonuc) {
+  const t = [];
+  t.push(`| q | Dil | Sorgu | Aynı oturum | İlk cevaptaki adlar (sıra) | Kaynak (türler) | Recla | Kriter beyanı (T1/T2/T3) | Seçim beyanı (T1-T2) |`, '|---|---|---|---|---|---|---|---|---|');
+  for (const s of sonuc.satir) {
+    if (!s.olculdu) { t.push(`| ${s.q} | ${s.dil} | ${s.sorgu} | ÖLÇÜLEMEDİ: ${s.sebep} | | | | | |`); continue; }
+    const tur = Object.entries(s.kaynakTurleri).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(' · ') || '—';
+    const kr = Object.entries(s.kriterler).map(([k, v]) => `${k}:${['T1', 'T2', 'T3'].filter((x) => v[x]).join('')}`).join(' ') || '—';
+    const r = s.reclaAnildi.ilkCevap || s.reclaAnildi.ilkKaynak ? `EVET (metin ${s.reclaAnildi.ilkCevap ? '✓' : '✗'} · kaynak ${s.reclaAnildi.ilkKaynak ? '✓' : '✗'})` : 'hayır';
+    t.push(`| ${s.q} | ${s.dil} | ${s.sorgu} | ${s.ayniOturum.tamam ? 'evet' : 'HAYIR: ' + s.ayniOturum.sorun.join('; ')} | ${s.adlar.slice(0, 6).join(', ') || '— (adlı varlık yok)'} | ${s.kaynak} (${tur}) | ${r} | ${kr} | ${s.beyan || '—'} |`);
+  }
+  t.push('', '| Kriter | Beyan eden soru | T1 · T2 · T3 | Durum |', '|---|---|---|---|');
+  for (const k of sonuc.tablo) t.push(`| ${k.kod} ${k.ad} | ${k.soru}/${sonuc.satir.filter((x) => x.olculdu && x.ayniOturum.tamam).length} | ${k.tur.T1} · ${k.tur.T2} · ${k.tur.T3} | ${k.durum} |`);
+  if (sonuc.engeller.length) t.push('', '| Motor | Engel | Zaman | Adres |', '|---|---|---|---|', ...sonuc.engeller.map((e) => `| ${e.motor} | ${e.engel} | ${e.t} | ${e.url} |`));
+  return t.join('\n') + '\n';
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const dizin = path.resolve(process.argv[2] || '.');
+  const a = process.argv.slice(3);
+  const motor = a.includes('--motor') ? a[a.indexOf('--motor') + 1] : 'chatgpt';
+  const engeller = a.includes('--engel-json') ? JSON.parse(readFileSync(a[a.indexOf('--engel-json') + 1], 'utf8')) : [];
+  const sonuc = kosuIsle(dizin, motor, engeller);
+  writeFileSync(path.join(dizin, 'sonuc.json'), JSON.stringify(sonuc, null, 1));
+  writeFileSync(path.join(dizin, 'tablo.md'), tabloMd(sonuc));
+  writeFileSync(path.join(dizin, 'kriter-fisi.md'), fisUret({ tablo: sonuc.tablo, sorular: sonuc.sorular, olculen: sonuc.satir.filter((x) => x.olculdu && x.ayniOturum.tamam).map((x) => x.q), tarih: new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' }), kayitDizini: dizin.replace(/^.*\/Robotlar\//, 'Robotlar/') }));
+  const g = sonuc.satir.filter((x) => x.olculdu);
+  console.log(`${motor}: ölçülen ${g.length}/${sonuc.satir.length} · aynı oturum ${g.filter((x) => x.ayniOturum.tamam).length} · Recla ilk cevapta ${g.filter((x) => x.reclaAnildi.ilkCevap || x.reclaAnildi.ilkKaynak).length} · yöntemsiz ${g.filter((x) => x.beyan === 'yontemsiz').length} · seçim yok ${g.filter((x) => x.beyan === 'secim-yok').length}`);
+}
