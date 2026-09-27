@@ -878,7 +878,8 @@ def tek_kaynak(s):
     gorulen = {"tr": set(), "en": set()}             # sayfa içinde ≥SAYFA_ICI_ESIK sözcüklük cümle ve işaret bir kez (öz-denetim 2 A1)
     adim_gor = {"tr": False, "en": False}            # K51 adım cümlesi ({adim_*}) sayfada bir kez
     adim_metin = dict(zip(("tr", "en"), O.adim_cumlesi()))
-    def cevir(x, dil):
+    def degis(x, dil):
+        """K51 adım cümlesi sayfada bir kez + TEK_KAYNAK değişimleri (işaret · ayna · evde)."""
         for adim in ("{adim_%s}" % dil, adim_metin[dil]):   # yer tutucu ya da düz yazılmış K51 cümlesi: sayfada bir kez
             if adim in x:
                 if adim_gor[dil]:
@@ -895,8 +896,13 @@ def tek_kaynak(s):
                     x = x.replace(e[dil], _yer(e["yerine_" + dil], no))
                 elif e.get("evde_" + dil):            # ev sayfasında da ana sayfanın cümlesi birebir kalmaz (öz-denetim 2 A1, index SSS)
                     x = x.replace(e[dil], e["evde_" + dil])
-        x = re.sub(r"\s{2,}", " ", x).strip()
-        gor, cik = set(), []                       # birim içinde aynı cümle (ör. iki işaret aynı sayfaya) bir kez
+        return re.sub(r"\s{2,}", " ", x).strip()
+    def kisalt(x, dil, dusur=True, isle=True):
+        """Sayfa içi kısaltma: birimde aynı cümle bir kez; aynı adrese giden ikinci işaret düşer; sayfada daha önce geçmiş 7+
+        sözcüklük cümle ve işaret düşer. Döner (metin, düşen cümleler). dusur=False: hiçbir cümle düşmez (yalnız görülenlere yazılır);
+        isle=False: deneme, sayfanın görülen kümesi değişmez."""
+        gorulen_ = gorulen[dil] if isle else set(gorulen[dil])
+        gor, cik, dusen = set(), [], []                # birim içinde aynı cümle (ör. iki işaret aynı sayfaya) bir kez
         isaret = {_yer(e.get("yerine_" + dil), no) for e in CM.TEK_KAYNAK} - {"", None}
         parca = re.split(r"(?<=[.!?])\s+", x)
         hrf = lambda c: {h.split("#")[0] for h in re.findall(r"\]\(([^)]+)\)", c)}
@@ -904,22 +910,40 @@ def tek_kaynak(s):
         hedef_gor = set().union(*[hrf(c) for c in parca if c not in isaret]) if parca else set()
         for c in parca:
             k = katla(BAG.sub(lambda m: m.group(1), c))
+            dus = False
             if c and c in gor:
-                continue
+                dus = True
             h_ = hrf(c)
-            if c in isaret and h_ and h_ <= hedef_gor:
-                continue
+            if not dus and c in isaret and h_ and h_ <= hedef_gor:
+                dus = True
             hedef_gor |= h_
             kunye_ = re.search(r"(?:Mah|Cad|Şti|Ltd|Sok|No)\.$|MERSİS|Tüzel ad|^Adres:|^Address:", c)   # künye parçası (kısaltma noktası) tekilleşmez
-            if (len(c.split()) >= SAYFA_ICI_ESIK or c in isaret) and "{" not in c and not kunye_:
+            if not dus and (len(c.split()) >= SAYFA_ICI_ESIK or c in isaret) and "{" not in c and not kunye_:
                 bas_ = not cik and len(c.split()) < TEKRAR_ESIK and c not in isaret   # birimin baş cümlesi (maddenin adı) kısa tekrarda kalır
-                if k in gorulen[dil] and not bas_:
-                    continue
-                gorulen[dil].add(k)
+                if k in gorulen_ and not bas_:
+                    dus = True
+                gorulen_.add(k)
+            if dus and dusur:
+                dusen.append(c)
+                continue
             gor.add(c); cik.append(c)
-        return " ".join(cik) if cik else x          # birimin tamamı tekrar ise birim olduğu gibi kalır (boş cevap basılmaz)
+        return (" ".join(cik) if cik else x), dusen   # birimin tamamı tekrar ise birim olduğu gibi kalır (boş cevap basılmaz)
+    # öz-denetim 6 (27 Eyl): kısaltma dil- ve özne-duyarlı. Bir dilde kısaltılan birim öbür dilde de aynı sayıda cümleyle kısaltılır,
+    # yoksa hiçbir dilde kısaltılmaz (istanbul EN c20, musteri-kacagi EN c32, recla-nedir EN c43 yalnız EN'de cümle kaybediyordu).
+    # Öznesi kendine ait birim ("[ARGEO](…): …", "[Remova Tech](…): …") başka öznenin cümlesiyle tekrar sayılmaz: kısaltılmaz.
+    OZNELI = re.compile(r"^\s*\[[^\]]+\]\([^)]+\):\s")      # "[Ad](adres): …" = öznesi adlı madde
+    ikiz_ = bool(s.get("ikiz")) or any(x.get("ikiz") == no for x in CM.SAYFALAR + CM.SAYFALAR_EK)   # ikiz sayfa tek dilli basılır
+    def cevir_birim(tr, en):
+        xt, xe = degis(tr, "tr"), degis(en, "en")
+        if ikiz_ or not KISALTMA_DIL_OZNE:                                     # öbür dil ikiz adreste: kısaltma yalnız sayfanın kendi dilinde anlamlı
+            return kisalt(xt, "tr")[0], kisalt(xe, "en")[0]
+        _, dt = kisalt(xt, "tr", isle=False)
+        _, de = kisalt(xe, "en", isle=False)
+        ozneli = bool(OZNELI.match(xt)) or bool(OZNELI.match(xe))
+        kis = len(dt) == len(de) and not (ozneli and (dt or de))
+        return kisalt(xt, "tr", dusur=kis)[0], kisalt(xe, "en", dusur=kis)[0]
     def birim(u):
-        u["tr"], u["en"] = cevir(u["tr"], "tr"), cevir(u["en"], "en")
+        u["tr"], u["en"] = cevir_birim(u["tr"], u["en"])
         if bool(u["tr"].strip()) != bool(u["en"].strip()):   # öz-denetim 2 (27 Eyl): işaret boşsa bir dilde cevap boş kalıyordu
             dur("TEK_KAYNAK: sayfa %s'de bir birim tek dilde boş kaldı (TR %r · EN %r); satırın yerine_* işareti boş olmamalı"
                 % (no, u["tr"][:60], u["en"][:60]))
@@ -953,6 +977,7 @@ def tek_kaynak_kapisi():
 # iki ya da daha çok sayfada = DUR. Gezinme (bağlantı listesi), künye, yazan/lejant/not satırları, ölçüm izi dışarıda. Bilinçli ortak
 # blok tek yerde tanımlı: yalnız K51 adım cümlesi (kur_ortak.adim_cumlesi, TR ve EN).
 TEKRAR_ESIK = 12
+KISALTMA_DIL_OZNE = True                                 # öz-denetim 6: sayfa içi kısaltma dil- ve özne-duyarlı (--sina eski kuralı dener)
 SAYFA_ICI_ESIK = 7                                       # aynı sayfada (sss cevabı dahil) 7+ sözcüklük cümle ve işaret bir kez basılır
 def tekrar_kapisi(belgeler):
     """Öz-denetim 2 (27 Eyl): TR ve EN ayrı; her birimin varsayılan dildeki görünür metni ve öbür dildeki sözlük değeri taranır.
@@ -2008,6 +2033,8 @@ def sina():
     asil = copy.deepcopy((CM.SAYFALAR, CM.DIZIN, CM.VAKA, list(CM.BIREBIR), dict(CM.SAYI_KAYNAK), list(KARISIKLIK), CM.SAYFALAR_EK))
     asil_tk = copy.deepcopy(CM.TEK_KAYNAK)
     def geri():
+        global KISALTMA_DIL_OZNE
+        KISALTMA_DIL_OZNE = True
         CM.TEK_KAYNAK[:] = copy.deepcopy(asil_tk)
         CM.SAYFALAR[:], CM.BIREBIR[:] = copy.deepcopy(asil[0]), list(asil[3])
         CM.SAYFALAR_EK[:] = copy.deepcopy(asil[6])
@@ -2045,6 +2072,8 @@ def sina():
         ("iddia eşleme: /robots'ta kurulu işe 'hazır değil'", lambda: next(e for e in CM.TEK_KAYNAK if isinstance(e.get("yerine_en"), dict)
             and 110 in e["yerine_en"])["yerine_en"].update({110: "Recla's own status for this work is on [the list of robots](/robots): the robot for client sites isn't ready yet."}),
             "iddia eşleme"),
+        # öz-denetim 6 (27 Eyl): eski kısaltma (her dil kendi başına, özneye bakmadan) EN'de cümle düşürür → iddia eşleme (f) durur
+        ("kısaltma: dile ve özneye bakmayan eski kural", lambda: globals().__setitem__("KISALTMA_DIL_OZNE", False), "iddia eşleme"),
         ("kova: kısa çipsiz madde (kovasız)", lambda: next(x for b_ in s(101)["govde"] for x in b_["bloklar"] if x["tur"] == "liste")["maddeler"]
             .append({"tr": "Kısa madde.", "en": "Short item.", "iz": []}), "çipsiz iddia"),
         # öz-denetim 2 C5: tarihli ölçüm sayısı taşıyan çipli birim izsiz basılmaz

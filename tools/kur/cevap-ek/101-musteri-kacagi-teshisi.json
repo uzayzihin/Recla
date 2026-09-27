@@ -41,7 +41,7 @@
        {
         "tur": "p",
         "tr": "Reklam verdin, tıklandı, kimse aramadı.",
-        "en": "You ran the ad. People clicked. Nobody called.",
+        "en": "You ran the ad, people clicked, nobody called.",
         "iz": []
        },
        {
@@ -192,7 +192,7 @@
      "What is a customer leak?"
     ],
     "tr": "Reklamın ya da sayfanın getirdiği ilginin müşteriye dönüşmeden kaybolmasıdır. Reklam verdin, tıklandı, kimse aramadı. Ya da aradılar, sen geç döndün.",
-    "en": "It's interest from your ad or page that disappears before it turns into a customer. You ran the ad. People clicked. Nobody called. Or they called, and you got back too late.",
+    "en": "It's interest from your ad or page that disappears before it turns into a customer. You ran the ad, people clicked, nobody called. Or they called, and you got back too late.",
     "iz": []
    },
    {

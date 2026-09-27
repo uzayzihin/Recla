@@ -39,13 +39,20 @@ test('iddia_esle.py --sina: 5 hata yakalanır, karşı örnekler geçer, kalan 0
     ['@65d47fa istanbul-yapay-zeka-ajansi', 'en', 'c36'],
     ['@65d47fa is-recla-good-for-small-businesses-creat', 'tr', 'c19'],
     ['@65d47fa is-recla-good-for-small-businesses-creat', 'en', 'c19'],
+    // öz-denetim 6: TR↔EN birim eşliği (f), iki head'de
+    ['@65d47fa istanbul-yapay-zeka-ajansi', 'tr+en', 'c20'],
+    ['@65d47fa musteri-kacagi-teshisi', 'tr+en', 'c32'],
+    ['@65d47fa recla-nedir-kim-kurdu-nasil-calisir', 'tr+en', 'c43'],
+    ['@f041805 istanbul-yapay-zeka-ajansi', 'tr+en', 'c20'],
+    ['@f041805 musteri-kacagi-teshisi', 'tr+en', 'c32'],
+    ['@f041805 recla-nedir-kim-kurdu-nasil-calisir', 'tr+en', 'c43'],
   ]) {
     assert.ok(r.stdout.split('\n').some((l) => l.startsWith('DURDU') && l.includes(sayfa) && l.includes(` ${dil} ${birim} `)),
       `${sayfa} ${dil} ${birim} kırmızısı durmadı`);
   }
   assert.ok(!/^KAÇTI|^KALDI/m.test(r.stdout), r.stdout);
-  assert.ok((r.stdout.match(/^GEÇTİ .*\(yeşil\)/gm) || []).length >= 21, 'karşı örnekler en az 21');
-  for (const k of ["sitenin teklifini 'randevuya çeviren sayfa' ile anan", "durumu doğru söyleyen 'bugün ne yok' maddesi"]) {
+  assert.ok((r.stdout.match(/^GEÇTİ .*\(yeşil\)/gm) || []).length >= 26, 'karşı örnekler en az 26');
+  for (const k of ["sitenin teklifini 'randevuya çeviren sayfa' ile anan", "durumu doğru söyleyen 'bugün ne yok' maddesi", 'iki dilde aynı olguyu farklı sözle söyleyen birim']) {
     assert.ok(r.stdout.split('\n').some((l) => l.startsWith('GEÇTİ') && l.includes(k)), `${k} geçmedi`);
   }
 });
@@ -64,4 +71,20 @@ test('kur_cevap.py kapıyı yazmadan önce çağırır (kaynak)', () => {
   const cagri = kaynak.split('\n').find((l) => /^\d+:\s+iddia_kapisi\(\{/.test(l));
   assert.ok(cagri, 'uret() içinde çağrı');
   assert.ok(Number(cagri.split(':')[0]) < Number(yazim.split(':')[0]), 'çağrı yazım döngüsünden önce');
+});
+
+// öz-denetim 6: sayfa içi kısaltma dil- ve özne-duyarlı; tek dilde düşen üç cümle basılı EN'de duruyor
+test('kısaltma kuralı: istanbul EN c20 · musteri-kacagi EN c32 · recla-nedir EN c43 cümlelerini taşıyor', () => {
+  const r = py(['-c', `
+import sys; sys.path.insert(0, "tools/kur"); import iddia_esle as IE
+for f, k, cumle in [("cevap/istanbul-yapay-zeka-ajansi.html", "c20", "It gives no result figures and no price."),
+                    ("cevap/musteri-kacagi-teshisi.html", "c32", "Or they called, and you got back too late."),
+                    ("cevap/recla-nedir-kim-kurdu-nasil-calisir.html", "c43", "a count of leaked customers")]:
+    TR, EN = IE.sozluk(open(f, encoding="utf-8").read())
+    print(f, k, cumle in IE.md(EN[k]))
+`]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(!/ False$/m.test(r.stdout), r.stdout);
+  const k = spawnSync('grep', ['-c', 'kısaltma: dile ve özneye bakmayan eski kural', path.join(KOK, 'tools', 'kur', 'kur_cevap.py')], { encoding: 'utf8' }).stdout.trim();
+  assert.equal(k, '1', 'kur_cevap --sina eski kısaltma kuralı kırmızısı');
 });

@@ -12,6 +12,8 @@ Basılı cevap sayfalarında (cevap/*.html, cevaplar.html, vaka/recla-geo) TR ve
   (c) BİRİM İÇİ ÇELİŞKİ: aynı birimde aynı iş hem olumlu hem olumsuz durumla anılmaz.
   (e) "BUGÜN NE YOK" LİSTESİ (öz-denetim 5): başlığın altındaki her madde neyin olmadığını söyler (yok · değil · henüz · no · not …);
       TR ve EN aynı durumu söyler.
+  (f) TR↔EN BİRİM EŞLİĞİ (öz-denetim 6): aynı birimin iki dili aynı sayıları ve (eşdeğer sayfalı) iç bağlantıları taşır, olgu cümlesi
+      sayısı 2'den az ayrışır; sayfada iki birim TR'de ortak cümle paylaşıyorsa EN'de de paylaşır. İstisnalar tek yerde (ESDEGER üstü).
   (d) KURAL TEKRARI: aynı birimde aynı beş sözcüklük kural dizisi iki kez geçmez; aynı sayfada aynı kural parçası (iki nokta /
       noktalı virgül / nokta ile ayrılmış, ≥5 sözcük) üç ya da daha çok birimde geçmez.
 
@@ -85,6 +87,22 @@ VAAT = [
     ("abonelik", ["abonelik", "subscription"], ["abonelik", "subscription"]),
     ("kurucu", ["kurucu", "founder"], ["kurucu", "founder"]),
 ]
+# (f) TR↔EN birim eşliği (öz-denetim 6, 27 Eyl). Bilinçli tek-dil farkları TEK YERDE:
+#   · ikiz sayfalar (3↔9, 5↔10): öbür dilin sözlüğü boş basılır → sayfa denetime girmez
+#   · başlık, yol izi, şablon satırı (künye, açıklama, not, konu etiketi) → birim denetime girmez
+#   · iki dilde birebir aynı birim (ölçülmüş soru metni, ilgili sorunun kendi dilindeki başlığı) → birim denetime girmez
+#   · dile göre eşdeğer sayfa: TR birim TR sayfaya, EN birim EN karşılığına bağlanır (ESDEGER)
+ESDEGER = {
+    "geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar": "best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost",
+    "kucuk-isletmeler-icin-yapay-zeka": "is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients",
+    "yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi":
+        "which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises",
+    "fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir":
+        "ai-agents-that-run-marketing-and-sales-for-creators-and-influencers",
+}
+OLGU_FARK = 2          # (f) iki dilin olgu cümlesi sayısı bu kadar ya da daha çok ayrışırsa = bulgu
+# kısaltma noktası cümle bitirmez (ör. · e.g. · Şti. · Ltd. · Mah. · Cad. · No. · vb.)
+_KISA = r"(?<!\bör\.)(?<!e\.g\.)(?<!i\.e\.)(?<!Şti\.)(?<!Ltd\.)(?<!Mah\.)(?<!Cad\.)(?<!No\.)(?<!vb\.)"
 SAYFA_KURAL_ESIK = 3   # (d) sayfa içinde aynı kural parçası bu kadar birimde = bulgu
 DIZI = 5               # (d) birim içi tekrar dizisinin sözcük sayısı
 SAYFA_PARCA = 7        # (d) sayfa içi kural parçasının en az sözcük sayısı
@@ -154,6 +172,74 @@ def robots_satirlari(doc):
         ad_tr = md(TR.get(k.group(1), ad)) if k else md(ad)
         sat.setdefault(ad_tr, []).append(("olumlu" if cls.strip() == "kurulu" else "olumsuz", md(TR.get(s.group(1), "")) if s else ""))
     return sat
+
+
+def olgu_cumleleri(t):
+    """(f) Olgu cümleleri: nokta/ünlem/soru ve iki nokta ile bölünür. Tek sözcüklük etiket ('Diagnosis:', 'Kime:') sonraki parçaya,
+    tek sözcüklük artık öncekine katılır; bağlantı adının içindeki noktalama sayılmaz."""
+    ps = re.split(r"((?:(?<=[.!?])" + _KISA + r"|:)\s+)", BAG.sub("BAĞ", t))
+    out, bekleyen = [], ""
+    for i in range(0, len(ps), 2):
+        p_, ayr = ps[i], (ps[i + 1].strip() if i + 1 < len(ps) else "")
+        if not re.search(r"\w", p_):
+            continue
+        p_ = (bekleyen + " " + p_).strip() if bekleyen else p_
+        bekleyen = ""
+        n = len(re.findall(r"\w+", p_))
+        if n < 2 and ayr == ":":
+            bekleyen = p_
+        elif n < 2 and out:
+            out[-1] += " " + p_
+        else:
+            out.append(p_)
+    return out + ([bekleyen] if bekleyen else [])
+
+
+def tam_cumleler(t):
+    """(f) Sayfa içi ortak cümle eşliği için: noktalamayla biten, 3+ sözcüklük cümleler (katlanmış)."""
+    return {katla(duz(c)).strip() for c in re.split(r"(?<=[.!?])" + _KISA + r"\s+", t) if len(c.split()) >= 3 and re.search(r"[.!?]$", c.strip())}
+
+
+def _es_bag(t):
+    out = set()
+    for _, h in BAG.findall(t):
+        if h.startswith("/"):
+            h = h.split("#")[0]
+            sl = h.rsplit("/", 1)[-1]
+            out.add("/cevap/" + ESDEGER[sl] if sl in ESDEGER else h)
+    return out
+
+
+def _sayilar(t):
+    return set(re.findall(r"\d+(?:[.,/]\d+)?", duz(t)))
+
+
+def birim_esligi(ad, doc, ekle):
+    """(f) aynı birimin TR ve EN hâli: sayılar ve iç bağlantılar (eşdeğer sayfa ile) aynı; olgu cümlesi sayısı OLGU_FARK'tan az
+    ayrışır; sayfada iki birim TR'de ortak cümle paylaşıyorsa EN'de de paylaşır (tek dilde kısaltılan cümle)."""
+    TR, EN = sozluk(doc)
+    if not TR or not EN:
+        return                                           # ikiz sayfa: öbür dil ikiz adreste
+    sab = sablon_anahtarlari(doc) | set(re.findall(r'<h[1-6]\b[^>]*>.*?data-i18n="([a-z]\d+)"', doc))
+    ks = [k for k in TR if k in EN and k not in sab and md(TR[k]) != md(EN[k])]
+    for k in ks:
+        t, e = md(TR[k]), md(EN[k])
+        if _sayilar(t) != _sayilar(e):
+            ekle("f", ad, "tr+en", k, t + " | " + e, "sayılar iki dilde farklı: %s" % sorted(_sayilar(t) ^ _sayilar(e)))
+        if _es_bag(t) != _es_bag(e):
+            ekle("f", ad, "tr+en", k, t + " | " + e, "iç bağlantılar iki dilde farklı: TR %s · EN %s" % (sorted(_es_bag(t)), sorted(_es_bag(e))))
+        a_, b_ = olgu_cumleleri(t), olgu_cumleleri(e)
+        if abs(len(a_) - len(b_)) >= OLGU_FARK:
+            ekle("f", ad, "tr+en", k, t + " | " + e, "olgu cümlesi sayısı TR %d · EN %d: bir dilde cümle düşmüş" % (len(a_), len(b_)))
+    ct = {k: tam_cumleler(md(TR[k])) for k in ks}
+    ce = {k: tam_cumleler(md(EN[k])) for k in ks}
+    for i, u in enumerate(ks):
+        for v in ks[i + 1:]:
+            st, se = ct[u] & ct[v], ce[u] & ce[v]
+            if bool(st) != bool(se):
+                ekle("f", ad, "tr+en", u + "," + v, md(TR[v]) + " | " + md(EN[v]),
+                     "%s ile %s %s'de ortak cümle taşıyor, %s'de taşımıyor (tek dilde kısaltma): %s"
+                     % (u, v, "TR" if st else "EN", "EN" if st else "TR", sorted(st or se)[0][:80]))
 
 
 def yancumleler(c):
@@ -233,6 +319,7 @@ def denetle(belgeler, kok=KOK, kommit=None):
     for ad, doc in sorted(belgeler.items()):
         TR, EN = sozluk(doc)
         sablon = sablon_anahtarlari(doc)
+        birim_esligi(ad, doc, ekle)
         # (e) "bugün ne yok" listesi: başlığın hemen ardındaki listenin her maddesi
         for bk, liste in re.findall(r'<h2><span data-i18n="([a-z]\d+)">[^<]*</span></h2>\s*<ul\b[^>]*>(.*?)</ul>', doc, re.S):
             if not any(any(x in katla(md(dd.get(bk, ""))) for x in NE_YOK_BASLIK) for dd in (TR, EN)):
@@ -382,6 +469,20 @@ GERCEK_YESIL_2 = [
 ]
 
 
+# öz-denetim 6 (27 Eyl): 65d47fa ve f041805'te aynı üç TR↔EN kaybı (sayfa içi kısaltma dile ve özneye bakmıyordu)
+KIRMIZI_3 = [
+    ("cevap/istanbul-yapay-zeka-ajansi.html", "tr+en", "c20", "f"),
+    ("cevap/musteri-kacagi-teshisi.html", "tr+en", "c32", "f"),
+    ("cevap/recla-nedir-kim-kurdu-nasil-calisir.html", "tr+en", "c43", "f"),
+]
+GERCEK_YESIL_3 = [
+    ("cevap/istanbul-yapay-zeka-ajansi.html", "tr+en", "c21", "iki dilde aynı olgular, farklı cümle yapısı"),
+    ("cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar.html", "tr+en", "c14", "iki dilde aynı olgular"),
+    ("cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients.html", "tr+en", "c19", "aynı durum, farklı söz"),
+    ("cevap/recla-nedir-kim-kurdu-nasil-calisir.html", "tr+en", "c41", "aynı adımlar, farklı cümle bölümü"),
+]
+
+
 def _ne_yok(maddeler_tr, maddeler_en):
     """'Bugün ne yok' başlığı + liste: en küçük sayfa."""
     TR = {"c1": "Recla'da bugün ne yok"}
@@ -425,7 +526,8 @@ def sina():
     gecici = pathlib.Path(os.environ.get("TMPDIR", "/tmp")) / ("iddia-esle-%d" % os.getpid())
     gecici.mkdir(parents=True, exist_ok=True)
     (gecici / "robots.html").write_text(_git(KOK, KIRMIZI_KOMMIT, "robots.html") or "", encoding="utf-8")
-    for kommit, kirmizi, gercek_yesil in ((KIRMIZI_KOMMIT, KIRMIZI, GERCEK_YESIL), (KIRMIZI_KOMMIT_2, KIRMIZI_2, GERCEK_YESIL_2)):
+    for kommit, kirmizi, gercek_yesil in ((KIRMIZI_KOMMIT, KIRMIZI, GERCEK_YESIL), (KIRMIZI_KOMMIT_2, KIRMIZI_2 + KIRMIZI_3, GERCEK_YESIL_2),
+                                          ("f041805", KIRMIZI_3, GERCEK_YESIL_3)):
         bul = _kommit_bulgu(kommit, gecici)
         if bul is None:
             print("KALDI   kırmızı kommit %s okunamadı (git geçmişi yok)" % kommit)
@@ -464,6 +566,8 @@ def sina():
         ("sitenin teklifini 'randevuya çeviren sayfa' ile anan", _sahte(["Tek proje kurulur: arayan müşteriyi karşılayan sayfa ve reklam, ya da bekleyen müşteriyi randevuya çeviren sayfa."],
                                                                       ["One project is built: a page that receives the searching customer plus the ad, or a page that turns a waiting customer into a booking."])),
         ("randevu sayfasına 'inşa ediliyor' diyen", _sahte(["Randevu sayfası, hatırlatma ve ödeme bağlantısı henüz inşa ediliyor."], ["The booking page, reminders and payment link are still being built."])),
+        ("iki dilde aynı olguyu farklı sözle söyleyen birim", _sahte(["Teşhis on beş dakika sürer ve ücretsizdir. Sonuç sayıyla raporlanır."],
+                                                                   ["The diagnosis is free and takes fifteen minutes; the result is reported in numbers."])),
         ("durumu doğru söyleyen 'bugün ne yok' maddesi", _ne_yok(["Yapay zekâ aramasında görünürlüğü müşteri sitesine kuran robot henüz yok."],
                                                                  ["No robot yet that installs AI search visibility on client sites."])),
     ]
@@ -480,6 +584,11 @@ def sina():
         ("'Kurulu işler' listesinde randevu sayfası", _sahte(["Kurulu işler: Meta reklamı ve randevu sayfası; Google Haritalar."]), "b"),
         ("'bugün ne yok' maddesi durum söylemiyor", _ne_yok(["Görünürlük kurulumunun durumu robot listesinde yazılı."], ["Where the setup stands is on the list of robots."]), "e"),
         ("'bugün ne yok' maddesinde TR ile EN ayrışıyor", _ne_yok(["Harita görünürlüğü henüz yok."], ["Map visibility is on the list of robots."]), "e"),
+        ("EN'de iki cümle düşmüş birim", _sahte(["Teşhis ücretsiz. Sonuç sayıyla raporlanır. Takvim henüz hazır değil."], ["The diagnosis is free."]), "f"),
+        ("tek dilde kısaltılmış ortak cümle", _sahte(["[A](https://a.example): Hizmet bölgesi sayfası. Sonuç sayısı ve fiyat yazmıyor.",
+                                                      "[B](https://b.example): Uzaktan çalışıyor. Sonuç sayısı ve fiyat yazmıyor."],
+                                                     ["[A](https://a.example): A service-area page. It gives no result figures and no price.",
+                                                      "[B](https://b.example): Works remotely."]), "f"),
     ]
     geo = _sahte(["x"], ["x"], "GEO hizmeti", "What is the best GEO service and how much does it cost?")
     for etiket, doc, tur in sentetik:
@@ -490,8 +599,8 @@ def sina():
     for p in sorted(gecici.rglob("*"), reverse=True):
         p.unlink() if p.is_file() else p.rmdir()
     gecici.rmdir()
-    print("iddia eşleme sınaması: kırmızı %d · yeşil %d · kalan %d" % (len(KIRMIZI) + len(KIRMIZI_2) + len(sentetik),
-                                                                    len(yesil) + len(GERCEK_YESIL) + len(GERCEK_YESIL_2), kalan))
+    print("iddia eşleme sınaması: kırmızı %d · yeşil %d · kalan %d" % (len(KIRMIZI) + len(KIRMIZI_2) + 2 * len(KIRMIZI_3) + len(sentetik),
+                                                                    len(yesil) + len(GERCEK_YESIL) + len(GERCEK_YESIL_2) + len(GERCEK_YESIL_3), kalan))
     return 1 if kalan else 0
 
 
@@ -501,5 +610,5 @@ if __name__ == "__main__":
     kok = pathlib.Path(sys.argv[sys.argv.index("--kok") + 1]) if "--kok" in sys.argv else KOK
     bul = denetle(depo_belgeleri(kok), kok)
     yaz(bul)
-    print("iddia eşleme: bulgu %d (a %d · b %d · c %d · d %d · e %d)" % (len(bul), *[sum(b["tur"] == t for b in bul) for t in "abcde"]))
+    print("iddia eşleme: bulgu %d (a %d · b %d · c %d · d %d · e %d · f %d)" % (len(bul), *[sum(b["tur"] == t for b in bul) for t in "abcdef"]))
     sys.exit(1 if bul else 0)

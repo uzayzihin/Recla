@@ -234,7 +234,7 @@ dict(no=2, dil="tr", eksen="gorunurluk", asama="farkindalik", dugme="geo",
     BOL("Beş adım", "Five steps",
       A(("Soruları bul", "Find the questions",
          "Yapay zekâya kısa sözcük değil, tam soru sorulur; klasik arama birkaç sözcükle, yapay zekâ araması otuz sözcüğe kadar cümleyle çalışır. Soruları kendin de dene.",
-         "People ask AI full questions, not keywords; classic search works with a few words, AI search with sentences of up to 30 words. Test the questions yourself too.",
+         "People ask AI full questions, not keywords; classic search works with a few words, AI search with sentences of up to thirty words. Test the questions yourself too.",
          "tgbi10vb", "biCkn4qo"),
         ("Her soruya bir sayfa", "One page per question",
          "Her soru kendi sayfasını alır ve ilk paragraf cevabı verir; cevap kısa, açık ve yoğun olur ki motor bir parçasını alıntılayabilsin.",
@@ -732,7 +732,7 @@ dict(no=12, dil="en", eksen="gorunurluk", asama="karar", dugme="geo",
   baslik="Best generative engine optimization service and cost · Recla",
   aciklama="No one can show a measured best GEO service yet. Recla's client installer is still being built; its diagnosis is free and prices come after a written scope.",
   kisa=P("Ölçülmüş bir \"en iyi\" GEO hizmeti henüz kimse gösteremez ve Recla bugün bunu kurulu bir hizmet olarak satmıyor: yapay zekâ aramalarında görünürlüğü müşteri sitesine kuran robot hâlâ inşa ediliyor. Kurulu olan teşhis: işletmenin yapay zekâ cevaplarında anılıp anılmadığını ölçer ve sitesini yazılı eşiklere göre denetler. Fiyat: " + FIYAT_TR + " Recla GEO'yu önce kendi sitesinde yapıyor ve ölçümlerini yayımlıyor.",
-         "No one can show you a measured \"best\" GEO service yet, and Recla does not sell one as an installed service today: the robot that installs AI search visibility on client sites is still being built. What is installed is the diagnosis: it measures whether a business is named in AI answers and checks its site against written thresholds. On price: " + FIYAT_EN + " Recla is doing GEO on its own site first and publishing the measurements.",
+         "No one can show you a measured \"best\" GEO service yet, and Recla does not sell one as an installed service today: the robot that installs AI search visibility on client sites is still being built. What is installed is the diagnosis: it measures whether a business is named in AI answers and checks its site against written thresholds. Price: " + FIYAT_EN + " Recla is doing GEO on its own site first and publishing the measurements.",
          "biCkn4qo", "XJUqWH34"),
   govde=[
     BOL("Bir GEO hizmeti ne yapmalı", "What a GEO service should do",
@@ -1112,7 +1112,9 @@ TEK_KAYNAK += [
     _T1((12,), None, "The honest way is to measure the same questions before and after, with the same method.", "", "Honest measurement: same questions, same method, before and after."),
     _T1((101,), None, "Find the broken spot, fix one thing, then wait for the data.", "", "Find the break, fix one thing, then wait for data."),
     _T1((101,), None, "Included: a fifteen-minute call, a count of leaked customers, a one-page diagnosis, one project recommendation.",
-        "", "What the diagnosis includes is on [the customer-leak page](%s)." % S101),
+        # öz-denetim 6 (27 Eyl): recla-nedir (108) TR listeyi taşıyor; EN de taşır ("The counting method" öncülsüz kalıyordu)
+        "", {108: "What the diagnosis includes: a fifteen-minute call, a count of leaked customers, a one-page diagnosis and one project recommendation.",
+             "*": "What the diagnosis includes is on [the customer-leak page](%s)." % S101}),
     _T1((108,), None, "Once the case study is out, no more free projects are done.", "", "After the case study, there are no more free projects."),
     # bileşik: stratejik satış (1) ev; "Recla iyi mi?" (11) sayfasında işaret
     _T1((1,), "Karar verici listesi: " + LEAD_TR, "Decision-maker list: " + LEAD_EN,
@@ -1135,7 +1137,7 @@ def _evde(tr_ya_da_en, **kw):
     e.update(kw)
 _evde("Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
       evde_tr="Sonraki işin fiyatı, kapsam yazılıp kazancın ölçülmesinden sonra görüşmede verilir: iki ya da üç seçenek, hepsi yazılı.",
-      evde_en="Later work is priced in a conversation once the scope is written and your gain is measured: two or three options, all in writing.")
+      evde_en="Later work is priced in a conversation once the scope is written and your gain is measured, with two or three options, all in writing.")
 _evde(DOLAR_TR, evde_tr="Fiyat dolar cinsinden yazılır; ödeme, fatura günündeki kurla Türk lirası olarak yapılır.",
       evde_en="Prices are in dollars; you pay in Turkish lira at the rate of the invoice date.")
 _evde(KAPSAM_EN, evde_en="Without the scope a price means nothing, so the price follows the scope.")
@@ -1143,5 +1145,5 @@ _evde(REKLAM_EN, evde_en="You pay the ad budget directly; it is not part of Recl
 _evde("Client results are still zero; the robot records on the site are proxy evidence.",
       evde_en="Recla has no client results yet; the robot records on the site are proxy evidence.")
 # öz-denetim 3 (27 Eyl): TR evi 104 / 109 olan cümle o sayfanın EN'inde de aynı anlamla (ayna); EN evi 11 / 12'deki cümleyle birebir değil
-_duzelt("Ama zaten işini yapan", ayna_tr="Ama işini zaten yapan ve yorumu olan bir işletme gerekir: görünürlük var olan işe yarar, olmayan bir işi yaratamaz.", ayna_en="But it needs a business that already does the work and has reviews: visibility helps a business that exists, it can't create one.")
+_duzelt("Ama zaten işini yapan", ayna_tr="Ama işini zaten yapan ve yorumu olan bir işletme gerekir: görünürlük var olan işe yarar, olmayan bir işi yaratamaz.", ayna_en="But it needs a business that already does the work and has reviews; visibility helps a business that exists but can't create one.")
 _duzelt("Sonraki işin fiyatı", ayna_tr="Sonraki bir işin fiyatı, kapsam yazılıp kazanç ölçüldükten sonra görüşmede, iki ya da üç yazılı seçenekle verilir.", ayna_en="Any later work is priced in a conversation after the scope is written and your gain is measured, with two or three written options.")
