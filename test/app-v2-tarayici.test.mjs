@@ -54,9 +54,14 @@ async function olc(genislik, yukseklik) {
         const r = e.getBoundingClientRect(); if (r.width === 0 || r.height === 0) return false;
         return (r.right > W + 1 || r.left < -1) && !kirpik(e);
       }).map(e => e.tagName + '#' + e.id + '.' + [...e.classList].slice(0, 2).join('.'));
+      const kucuk = [...document.querySelectorAll('body *')].filter(e => {
+        if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return false;
+        const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
+        return r.width && r.height && cs.visibility !== 'hidden' && cs.opacity !== '0' && parseFloat(cs.fontSize) < 13;
+      }).map(e => e.tagName + '.' + [...e.classList].slice(0, 2).join('.') + ' ' + getComputedStyle(e).fontSize);
       const giris = document.querySelector('[data-rc-bas-giris]');
       const gr = giris && giris.getBoundingClientRect();
-      return { W, sw: document.documentElement.scrollWidth, tasan: tasan.slice(0, 10), tasanSayi: tasan.length,
+      return { W, sw: document.documentElement.scrollWidth, tasan: tasan.slice(0, 10), tasanSayi: tasan.length, kucuk,
         robot: document.querySelectorAll('[data-v2-robot] svg.v2r').length,
         girisGorunur: !!gr && gr.bottom <= innerHeight && gr.top >= 0 };
     })()` });
@@ -66,11 +71,12 @@ async function olc(genislik, yukseklik) {
 }
 
 for (const [w, h] of [[1280, 800], [375, 812]]) {
-  test(`/app ${w}px: taşma 0 · konsol hatası 0 · robot basılı`, { skip: atla }, async () => {
+  test(`/app ${w}px: taşma 0 · konsol hatası 0 · robot basılı · metin ≥13px`, { skip: atla }, async () => {
     const o = await olc(w, h);
     assert.equal(o.sw, o.W, `sayfa yatay kayıyor (${o.sw} > ${o.W})`);
     assert.deepEqual(o.tasan, [], 'taşan öğe');
     assert.deepEqual(o.hatalar, [], 'konsol hatası');
     assert.ok(o.robot >= 1, 'robot basılmadı');
+    assert.deepEqual(o.kucuk, [], 'görünür metin 13px altında (EQIYyExF:5057)');
   });
 }

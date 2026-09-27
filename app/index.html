@@ -2737,7 +2737,7 @@ html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
                 <button class="rc-plus" id="rc-plus" type="button" aria-label="Görsel ekle" title="Ürün görseli ekle">+</button>
                 <input type="file" id="rc-attach-input" accept="image/*" multiple hidden />
                 <!-- İŞ 5 — burada eskiden model satırı duruyordu:
-                     "Opus 4.8 · Adaptive Thinking · Max Effort · Plan Mode · Web Search · Deep Research · Claude Code"
+                     model adları satırı
                      Bir kuaför için buradaki anlaşılır kelime sayısı sıfırdı. O satır
                      KESİNLİK kaldıracı olmak için konmuştu ("güçlü bir şey kullanıyoruz"),
                      ama kaldıraç ancak anlaşılırsa çalışır; anlaşılmayan güç gösterisi
@@ -2981,12 +2981,12 @@ const i18n = {
         {n:"Anadolu Izgara",      m:"Suadiye · 3.2k takipçi · sipariş alıyor", tag:"premium"},
         {n:"Döner Evi (5 şube)",  m:"Göztepe · zincir · web aradı",            tag:"hot"},
       ],
-      abAsk:"İki varyantı 12 işletmede denedim, sonuçlar geldi.",
+      abAsk:"İki açılış varyantı hazır. Hangisiyle gidelim?",
       abTitle:"A / B sonuçları",
       abSub:"Cevap oranı, ilk 24 saat",
       abA:"A · Samimi açılış",
       abB:"B · Çözüm önde",
-      abCta:"B'yi seç, kalan 175'e gönder",
+      abCta:"B'yi seç, onaya hazırla",
       weekTitle:"Bu hafta",
       weekSub:"Robot çalışırken",
       weekL:["Ulaşılan","Cevap","Randevu","Satış"],
@@ -3053,12 +3053,12 @@ const i18n = {
         {n:"Studio Mira",  m:"Suadiye · 3.2k followers · no site",           tag:"premium"},
         {n:"Mavi Atölye",  m:"Göztepe · 540 followers · searched for web",  tag:"hot"},
       ],
-      abAsk:"I tested two variants on 12 businesses: results in.",
+      abAsk:"Two opening variants are ready. Which one should we use?",
       abTitle:"A / B results",
       abSub:"Reply rate, first 24h",
       abA:"A · Friendly opener",
       abB:"B · Solution first",
-      abCta:"Pick B, send to remaining 175",
+      abCta:"Pick B, prepare for approval",
       weekTitle:"This week",
       weekSub:"While robot was running",
       weekL:["Reached","Replied","Booked","Sales"],
@@ -7975,6 +7975,33 @@ function rcTeklifKartHtml(t){
     </div>`;
 }
 
+/* İmza önizlemesi = gönderimde basılan blok. supabase/functions/claude-proxy/uyum.js
+   retLinki + imzaBlogu'nun BİREBİR kopyası (test/app-v2-imza.test.mjs iki çıktıyı karşılaştırır).
+   Önceki önizlemede "Bu ileti ticari elektronik iletidir." satırı ve gerçek ret bağlantısı yoktu. */
+const RC_IMZA_JETON = 'RCIMZAJETON';
+function rcRetLinki(compliance, token) {
+  const taban = String(compliance?.unsub_base_url ?? "https://recla.app/ret.html")
+    .replace(/[?#].*$/, "")
+    .replace(/\/+$/, "");
+  return `${taban}?t=${encodeURIComponent(token ?? "")}`;
+}
+function rcImzaBlogu(compliance, token) {
+  if (!compliance) return null;
+  const s = [];
+  const unvan = String(compliance.legal_name ?? "").trim();
+  if (unvan) s.push(unvan);
+  const mersis = String(compliance.mersis_no ?? "").trim();
+  if (mersis) s.push(`MERSİS: ${mersis}`);
+  const adres = String(compliance.address ?? "").trim();
+  if (adres) s.push(adres);
+  const tel = String(compliance.contact_phone ?? "").trim();
+  if (tel) s.push(`Tel: ${tel}`);
+  s.push("");
+  s.push("Bu ileti ticari elektronik iletidir.");
+  s.push(`Listeden çıkmak için: ${rcRetLinki(compliance, token)}`);
+  return s.filter((x) => x !== null && x !== undefined).join("\n");
+}
+
 function rcUyumKartHtml(durum){
   const e = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   const v = durum.veri;
@@ -7986,9 +8013,7 @@ function rcUyumKartHtml(durum){
           <span class="rc-uyum__badge rc-uyum__badge--ok">UYUM TAMAM</span>
           <button class="rc-uyum__toggle" data-uyum-ac type="button">bilgileri düzenle</button>
         </div>
-        <div class="rc-uyum__onizleme">Her iletinin altına şu blok eklenir:<pre>${e(v.legal_name)} · MERSİS: ${e(v.mersis_no)}
-${e(v.address)} · ${e(v.contact_phone)}
-Bu iletileri almak istemiyorsanız: tek tıkla çık</pre></div>
+        <div class="rc-uyum__onizleme">Her iletinin altına şu blok eklenir (ret bağlantısının sonu her alıcıya özel):<pre>${e(rcImzaBlogu(v, RC_IMZA_JETON).replace(RC_IMZA_JETON, '(alıcıya özel)'))}</pre></div>
         <div class="rc-uyum__form" data-uyum-form hidden>${rcUyumFormHtml(v)}</div>
       </div>`;
   }
@@ -9062,7 +9087,7 @@ function showHelpSheet(){
 
     <details class="rc-help__q">
       <summary><span><span class="rc-gold">Re</span>ader <span class="rc-gold">Cla</span>ud kim?</span></summary>
-      <div class="rc-help__a">Recla'nın beyni. Claude Opus 4.8 + Adaptive Thinking + Web Search + Plan Mode + Max Effort. Komutu sana verir, ama Recla'nın aklı odur. Yanlış komutta filtre olarak durur, Recla'nın itibarını korur.</div>
+      <div class="rc-help__a">Recla'nın beyni: işe göre model seçen yapay zekâ. Komutu sana verir, ama Recla'nın aklı odur. Yanlış komutta filtre olarak durur, Recla'nın itibarını korur.</div>
     </details>
 
     <details class="rc-help__q">
@@ -9158,7 +9183,7 @@ function showHelpSheet(){
 
     <details class="rc-help__q">
       <summary>Reader Claud ayarları niye değiştirilemez?</summary>
-      <div class="rc-help__a">Tek bir Reader Claud var, tek bir ayar: Opus 4.8 + Adaptive Thinking + Web Search + Plan Mode + Max Effort. Yarı-yamalak bir beyin Recla'yı zayıflatır. Her zaman tavana çalışıyor. Beklemeye değer.</div>
+      <div class="rc-help__a">Model işe göre seçilir: günlük işte hızlı model, zor işte daha güçlüsü. Ayarı sen değiştirmezsin ki her mesaj aynı denetimden geçsin; hiçbir mesaj sen onaylamadan gitmez.</div>
     </details>
 
     <details class="rc-help__q">
@@ -10809,17 +10834,8 @@ async function showRobotsSheet(){
     <div class="rc-rc__lede">Reader Claud, Recla'nın beyni. Kullanıcının Recla'yı çalıştırdığı kapı. Buradan robotu doğrudan değil, beyni üzerinden yönetiyorsunuz: yanlış komut filtre olunur, mantıklı komut tool olarak yürütülür.</div>
 
     <div class="rc-rc__group">
-      <div class="rc-set__group-title">Aktif yapılandırma (sabit, değiştirilemez)</div>
-      <div class="rc-rc__cfg-list">
-        <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Opus 4.8</span><span class="rc-rc__cfg-desc">Anthropic'in en güçlü modeli; her sektörü kavrar, derin strateji kurar.</span></div>
-        <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Adaptive Thinking</span><span class="rc-rc__cfg-desc">Karmaşıklığa göre düşünme bütçesi otomatik ayarlanır: kolay soruda hızlı, zorda uzun düşünür.</span></div>
-        <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Max Effort</span><span class="rc-rc__cfg-desc">Cevap kalitesi tavanda; hız/maliyet için kısma yok. Plan tek seferde sağlam çıkar.</span></div>
-        <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Plan Mode</span><span class="rc-rc__cfg-desc">Önce yapılacakları planlar, sonra uygular. Adım atlaması yok.</span></div>
-        <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Web Search</span><span class="rc-rc__cfg-desc">Gerçek-zamanlı internet erişimi: pazar fiyatı, trend, rakip, sektör verisi.</span></div>
-        <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Deep Research</span><span class="rc-rc__cfg-desc">Çoklu kaynak + cross-reference; tek arama değil, doyana kadar araştırır.</span></div>
-        <div class="rc-rc__cfg-item"><span class="rc-rc__cfg-chip">Claude Code</span><span class="rc-rc__cfg-desc">Gerekirse hesap yapar, CSV parse eder, kendi mini tool'unu yazıp çalıştırır.</span></div>
-      </div>
-      <div class="rc-set__hint">Tek bir Reader Claud var, tek bir ayar: Recla'nın aklı yarı-yamalak olmasın diye kilitli. Bekleme tahammülü = sonuç kalitesi.</div>
+      <div class="rc-set__group-title">Nasıl çalışır</div>
+      <div class="rc-set__hint">Model işe göre seçilir. Hangi modelin çalıştığı bilgisi bu ekrana henüz gelmiyor; gelene dek model adı yazılmaz. Hiçbir mesaj sen onaylamadan gitmez.</div>
     </div>
 
     <div class="rc-rc__group">
@@ -12241,7 +12257,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         if (owner.icp && !meta.draft_plan) {
           // Onboarding tamamlandı, draft yok, ekran boş — Reader Claud
           // proaktif karşılama + suggestion chips göster. Tıklayınca chip
-          // composer'ı doldurur, kullanıcı Enter'a basana kadar Opus call yok.
+          // composer'ı doldurur, kullanıcı Enter'a basana kadar model çağrısı yok.
           const stream = document.getElementById('rc-stream');
           const composer = document.getElementById('composerInput');
           if (stream && rcSohbetBaslamadiMi(stream) && composer) {
@@ -17578,6 +17594,17 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
         <div class="dz-theme"><div class="dz-theme__card dz-theme__card--koyu"></div><span>Koyu</span></div>
         <div class="dz-theme"><div class="dz-theme__card dz-theme__card--sistem"></div><span>Yakında</span></div>
       </div>
+      <!-- K56 (ders-kararlari-12, 28 Eyl): acil durdurma düğmesi kurucuda (Recla) durur
+           (AGE:5429-5431 · SUB:3058-3060); müşteri durdurmayı İSTER. İstek müşterinin kendi
+           e-postasından, sitede yayımlı destek adresine gider. -->
+      <div class="dz-lbl">Acil durdurma</div>
+      <div class="dz-group">
+        <a class="dz-row" id="dz-set-durdur" href="mailto:destek@recla.app?subject=Robotlar%C4%B1%20durdurma%20iste%C4%9Fi">
+          <span class="dz-row__l">Robotları durdurmayı iste</span>
+          <svg class="dz-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+      <div class="dz-note">Durdurma düğmesi Recla'da durur; isteğin e-postanla Recla ekibine gider. O ana kadar da hiçbir mesaj sen onaylamadan gitmez.</div>
       <button type="button" class="dz-cell dz-cell--cikis" id="dz-set-cikis">
         <svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:var(--dz-red);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         Çıkış yap
@@ -17936,7 +17963,7 @@ body:not(.v2-girisli) #rc-side{display:none}
 body:not(.v2-girisli) #goCatalog,body:not(.v2-girisli) .rc-bell-icon{visibility:hidden}
 
 /* ── Ana ekran üst çubuğu ─────────────────────────────────────────── */
-.rc-home__top{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 0;height:52px;display:flex;align-items:center;gap:8px;box-sizing:content-box}
+.rc-home__top{padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 0;height:44px;display:flex;align-items:center;gap:8px;box-sizing:content-box}
 .rc-home__top .iconbtn,.ch__top .iconbtn{width:40px;height:40px;background:transparent;border:0;box-shadow:none;border-radius:10px}
 .rc-home__top .iconbtn:hover,.ch__top .iconbtn:hover{background:rgba(27,26,23,.06)}
 #goSettings{display:none !important}
@@ -18002,7 +18029,7 @@ body:not(.v2-girisli) #goCatalog,body:not(.v2-girisli) .rc-bell-icon{visibility:
 .dz-sent{font:500 15px/1.4 var(--v2-yazi);color:var(--dz-green)}
 
 /* ── Sohbet listesi ekranı ────────────────────────────────────────── */
-.ch__top{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 0;height:52px;box-sizing:content-box}
+.ch__top{padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 0;height:44px;box-sizing:content-box}
 .ch__top .iconbtn:disabled{opacity:.35}
 .ch__title{font:650 18px/1.2 var(--v2-yazi) !important;letter-spacing:-.01em;color:var(--ink)}
 .ch__list{padding:10px 16px 170px;gap:10px;max-width:var(--v2-icerik);margin:0 auto;box-sizing:border-box}
@@ -18093,12 +18120,19 @@ body:not(.v2-girisli) #goCatalog,body:not(.v2-girisli) .rc-bell-icon{visibility:
 .rc-welcome__chip,.rc-welcome__core-chip{min-height:40px}
 @media (max-width:420px){
   .rc-comp-row{gap:4px}
-  .rc-model-pill{padding:0 2px;gap:4px;font-size:12.5px}
-  .rc-model-pill svg{width:14px;height:14px}
+  .rc-model-pill{padding:0 1px;gap:3px;font-size:13px;letter-spacing:-.01em}
+  .rc-model-pill svg{width:13px;height:13px}
 }
 /* Etkin olmayan ekranlar yalnız saydam değil, erişilebilirlik ağacından da çekilir
    (ölçüm: pasif ekranın h1'i ve düğmeleri opacity 0 ile ekran okuyucuya açıktı). */
 .screen:not(.is-active){visibility:hidden}
+/* Okunurluk tabanı 13px (ders EQIYyExF:5057 "Dude, they can't read that. It's tiny." ·
+   :4885 "Bump that way up, man. Make it readable."). Üst çubuk 62 → 50px
+   (EQIYyExF:5133 "It's a little too tall. Make it smaller."). Ölçüm: görünür metinde <13px 0. */
+.v2-giris__etiket,.v2-giris__etiket *,.dz-side__lbl,.dz-lbl,.v2-rozet,
+.rc-checklist__progress,.rc-welcome__core-title,.rc-welcome__core-chip,.rc-welcome__group-title,
+.rc-welcome__chip,.onb__eyebrow,.onb__hint{font-size:13px !important}
+.v2-rozet{line-height:22px}
 </style>
 </body>
 </html>

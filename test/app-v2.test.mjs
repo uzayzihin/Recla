@@ -51,6 +51,11 @@ test('müşteriye görünen model jargonu yok', () => {
   assert.ok(!APP.includes("'<div class=\"rc-teknik__satir\">Opus 4.8"), 'girişsiz kartta model satırı');
   assert.ok(!/class="rc-model-pill"[^>]*title="[^"]*Opus/.test(APP), 'yazma kutusunda Opus başlığı');
   assert.ok(!APP.includes('batch onay bekliyor'));
+  // K58 (ders-kararlari-13): model adı veriden gelmiyorsa yazılmaz
+  for (const iddia of ['Opus', 'Max Effort', 'Adaptive Thinking', 'Deep Research'])
+    assert.equal(APP.split(iddia).length - 1, 0, `sabit "${iddia}"`);
+  // Kayıtta karşılığı olmayan sayı (MUSTERI-SAYISI-SONUC: dış müşteri 2, aktif 0)
+  assert.ok(!/\b12 işletme|12 businesses|kalan 175|remaining 175/.test(APP), 'uydurma sayı');
 });
 
 test('marka: işaret yatay dik üçgen, konuşan yüz pil gözlü robot', () => {
@@ -137,4 +142,12 @@ test('girişsiz ekran: tek eylem önde, dış yazı tipi yok', () => {
   assert.ok(APP.includes('.rc-home:has(.rc-bas.v2-giris) #rc-comp{display:none !important}'), 'girişsizken ikinci giriş kutusu yok');
   assert.ok(!APP.includes('fonts.googleapis.com'), 'Google Fonts isteği');
   assert.ok(!/'(Fraunces|Inter)'/.test(APP), 'eski yazı tipi adı');
+});
+
+test('acil durdurma: müşteri ister, düğme kurucuda (K56)', () => {
+  const i = APP.indexOf('<div id="dz-set" hidden>');
+  const set = APP.slice(i, APP.indexOf('id="dz-set-cikis"', i));
+  assert.ok(set.includes('Robotları durdurmayı iste'), 'istek satırı yok');
+  assert.ok(/href="mailto:destek@recla\.app\?subject=[^"]+"/.test(set), 'istek yayımlı destek adresine gitmiyor');
+  assert.ok(!/durdur[^<]{0,40}<\/button>/i.test(set), 'müşteri tarafında doğrudan durdurma düğmesi olmamalı');
 });
