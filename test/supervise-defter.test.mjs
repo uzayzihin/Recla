@@ -35,7 +35,7 @@ const py = (kod, ek = {}, kur = KUR) => spawnSync('python3', ['-c', `import sys;
   { cwd: KOK, encoding: 'utf8', timeout: 900000, env: ortam(ek) });
 const cikti = (r) => `${r.stdout}${r.stderr}`;
 const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
-const agac = (d) => Object.fromEntries(fs.readdirSync(d).map((a) => [a, fs.readFileSync(path.join(d, a)).toString('base64')]));
+const agac = (d) => Object.fromEntries(fs.readdirSync(d).filter((a) => !(a === 'pilot' && fs.statSync(path.join(d, a)).isDirectory())).map((a) => [a, fs.readFileSync(path.join(d, a)).toString('base64')]));
 
 // ayna: KOK aynası + depo aynası (tools/kur · test/kilit · hedef sayfalar + git tabanı: origin/main, nesneler asıl depodan salt okur)
 const ayna = () => {

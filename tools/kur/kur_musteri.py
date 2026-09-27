@@ -6105,7 +6105,7 @@ def cikti_kilidi_hatalari(slug, klasor=None, onbellek=None):
     klasor = pathlib.Path(klasor) if klasor else HEDEF / slug
     if not klasor.is_dir():
         return ["%s yok" % klasor], {}
-    disk = {p.name: p for p in klasor.iterdir() if p.name not in CIKTI_YOK_SAY}
+    disk = {p.name: p for p in klasor.iterdir() if p.name not in CIKTI_YOK_SAY and not (p.name == "pilot" and p.is_dir())}
     adlar = {"%s.html" % a for a, _, _ in yollar(MUSTERI[slug])} | {OG_DOSYA}   # üreticinin bastığı dosyalar (taze basımla yeniden sınanır)
     ek = ["üreticinin basmadığı dosya: %s/%s" % (slug, n) for n in sorted(set(disk) - adlar)]
     h, anlar = [], {}

@@ -27,17 +27,19 @@ import vm from 'node:vm';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
-const py = (...a) => spawnSync('python3', a, { cwd: KOK, encoding: 'utf8', env: { ...process.env, N8N_API_KEY: '' } });
+// RECLA_HAREKET_DIS=0: sınıf sayacının ağ isteyen kaynakları (gh) sınamada okunmaz (0088)
+const py = (...a) => spawnSync('python3', a, { cwd: KOK, encoding: 'utf8', env: { ...process.env, N8N_API_KEY: '', RECLA_HAREKET_DIS: '0' } });
 const SOZ = JSON.parse(py('tools/kur/hareket.py', '--sozluk-json').stdout);
 const MIG = oku('supabase/migrations/0078_robot_hareket.sql');
 const MIG82 = oku('supabase/migrations/0082_robot_hareket_sahip.sql');
 const MIG83 = oku('supabase/migrations/0083_robot_hareket_ajan.sql');
+const MIG88 = oku('supabase/migrations/0088_robot_hareket_sinif.sql');
 const ANLIK = JSON.parse(oku('tools/kur/hareket-son.json'));
 
-// Kümenin GEÇERLİ hâli: en son değiştiren migration'dan (0083 → 0082 → 0078'in sütun tanımı).
+// Kümenin GEÇERLİ hâli: en son değiştiren migration'dan (0088 → 0083 → 0082 → 0078'in sütun tanımı).
 function checkKumesi(sutun) {
   const kalip = new RegExp(`add constraint robot_hareket_${sutun}_check\\s+check \\((?:${sutun} is null or )?${sutun} in \\(([\\s\\S]*?)\\)\\)`);
-  const m = MIG83.match(kalip) || MIG82.match(kalip)
+  const m = MIG88.match(kalip) || MIG83.match(kalip) || MIG82.match(kalip)
     || MIG.match(new RegExp(`\\n\\s+${sutun}\\s+text[^\\n]*check \\(${sutun} in \\(([\\s\\S]*?)\\)\\)`));
   assert.ok(m, `0078/0082/0083: ${sutun} CHECK kümesi okunamadı`);
   return [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]).sort();
@@ -60,9 +62,9 @@ test('1 · kümeler: hareket.py = 0078 + 0082 + 0083 CHECK (robot + rol · tur �
   assert.ok(!MIG82.includes("'ajan'") && MIG83.includes("'ajan'"));
 });
 
-test('1 · etiket tohumu (0078 + 0082 + 0083) = hareket.py ETIKET (kod · TR · EN birebir)', () => {
+test('1 · etiket tohumu (0078 + 0082 + 0083 + 0088) = hareket.py ETIKET (kod · TR · EN birebir)', () => {
   const tohum = {};
-  for (const mig of [MIG, MIG82, MIG83]) {
+  for (const mig of [MIG, MIG82, MIG83, MIG88]) {
     const blok = mig.split('insert into robot_hareket_etiket')[1].split('on conflict')[0];
     for (const m of blok.matchAll(/\('([a-z0-9_]+)', '((?:[^']|'')*)', '((?:[^']|'')*)'\)/g)) {
       tohum[m[1]] = [m[2].replace(/''/g, "'"), m[3].replace(/''/g, "'")];
@@ -117,6 +119,15 @@ test('2 · toplayıcı --sina: sahte müşteri adı · e-posta · jeton · yol �
   assert.ok(a4 && a4[1] === a4[2], 'adım silinmez: gizli adım sayılır');
   const a7 = r.stdout.match(/A7 kırmızı (\d+)\/(\d+) kapıda durdu · yazılan dosya 0/);
   assert.ok(a7 && a7[1] === a7[2] && Number(a7[1]) >= 7, r.stdout);
+  // 0088: sınıf sayaçları (sahte ana oturum + kopya + alt ajan + dış kaynak dönüştürücüleri; sızıntı ve kapı kırmızıları)
+  const s1 = r.stdout.match(/S1 ana oturum H3 (\d+) = H1 (\d+) \+ H4 (\d+) \+ H5 (\d+) \+ H15 (\d+)/);
+  assert.ok(s1 && Number(s1[1]) === Number(s1[2]) + Number(s1[3]) + Number(s1[4]) + Number(s1[5]), r.stdout);
+  assert.match(r.stdout, /S2 kopya oturum ve yinelenen mesaj 1 kez/);
+  assert.match(r.stdout, /S6 dal eşitleme ayrı, sürüm 3'te eski etiket/);
+  const s7 = r.stdout.match(/S7 sızıntı 0\/(\d+) \((\d+) sayaç\)/);
+  assert.ok(s7 && Number(s7[1]) >= 15 && Number(s7[2]) > 50, 'sınıf paketinde komut/yol/mesaj/çıktı/model adı 0');
+  const s8 = r.stdout.match(/S8 kırmızı (\d+)\/(\d+) kapıda durdu · yazılan dosya 0/);
+  assert.ok(s8 && s8[1] === s8[2] && Number(s8[1]) >= 10, r.stdout);
 });
 
 test('2 · geçici klasör yarışı: başka sürecin hareket-sina-* klasörü bu testin sayımını değiştirmez', (t) => {
@@ -364,7 +375,8 @@ test('6 · D4: satır bağlantısı "kayıt" değil, günlüğün son satırın�
 
 test('6 · D5: toplayıcı ve 0078 boş paketle nabzı tazelemez', () => {
   assert.match(MIG, /if v_i = 0 then\s+return jsonb_build_object\('gelen', 0, 'yeni', 0, 'guncellenen', 0, 'nabiz', 'degismedi'\);/);
-  assert.match(oku('tools/kur/hareket.py'), /if not paket\.get\("satirlar"\):\s+raise HareketDurdu\("boş paket/);
+  // 0088: sayaç paketi satırsız olabilir; satır da sayaç da yoksa gönderilmez (D5 aynen)
+  assert.match(oku('tools/kur/hareket.py'), /if not paket\.get\("satirlar"\)(?: and not paket\.get\("siniflar"\))?:\s+raise HareketDurdu\("boş paket/);
 });
 
 // 7 · öz-denetim 1. tur (Robotlar/site/kayit/20260924-pr60-ozdenetim-1/rapor.md): E1 satır 14 · E2 satır 13

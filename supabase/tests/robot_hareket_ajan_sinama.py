@@ -158,6 +158,7 @@ def main():
     kontrol("anon yardımcıyı çağırınca REDDEDİLİR (çalıştırma)", rc != 0 and "permission denied" in e, e[:120])
 
     # kümeler = hareket.py
+    ek88 = sozluk.get("ek_0088", {})                     # 0088'in eki (dal eşitleme etiketi): eşliğini robot_hareket_sinif_sinama.py ölçer
     beklenen = {"robot": sozluk["robot"] + sozluk["rol"], "tur": sozluk["tur"], "sonuc": sorted(set(sozluk["sonuc"]) | set(sozluk["ajan_sonuc"])),
                 "kaynak": sozluk["kaynak"], "sahip": sozluk["sahip"], "tus": sozluk["tus"], "ust": sozluk["ust"]}
     for sutun, kum in beklenen.items():
@@ -167,7 +168,8 @@ def main():
                                                            "'robot_hareket_adim'::regclass and pg_get_constraintdef(oid) like '%tur =%';"))))
             == sorted(sozluk["adim_tur"]))
     tohum = dict((r.split("|")[0], r.split("|")[1:]) for r in q("select kod||'|'||tr||'|'||en from robot_hareket_etiket;").splitlines())
-    kontrol("etiket tohumu (0078 + 0082 + 0083) = hareket.py ETIKET (%d kod)" % len(tohum), tohum == {k: list(v) for k, v in sozluk["etiket"].items()})
+    kontrol("etiket tohumu (0078 + 0082 + 0083) = hareket.py ETIKET, 0088 eki hariç (%d kod)" % len(tohum),
+            tohum == {k: list(v) for k, v in sozluk["etiket"].items() if k not in ek88.get("etiket", [])})
     kontrol("müşteri tablosu: supervise portallı, ad izni ASKIDA (false)", q("select kod||':'||ad_izni||':'||portal from robot_hareket_musteri;")
             == "supervise:false:true")
 

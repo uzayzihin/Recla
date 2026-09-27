@@ -133,8 +133,9 @@ def main():
     # kümeler = hareket.py (0082 eski kısıtı gerçekten değiştirdi). (A) yalnız 0078 + 0082'yi kurar: 0083'ün kümelere eklediği
     # değerler (ek_0083: roller · ajan · musteri …) çıkarılarak karşılaştırılır; 0083'ün eşliğini robot_hareket_ajan_sinama.py ölçer.
     ek83 = sozluk.get("ek_0083", {})
+    ek88 = sozluk.get("ek_0088", {})                     # 0088'in eki de (dal eşitleme); eşliğini robot_hareket_sinif_sinama.py ölçer
     for sutun, py_ad in (("robot", "robot"), ("tur", "tur"), ("kaynak", "kaynak"), ("sahip", "sahip")):
-        beklenen = sorted(set(sozluk[py_ad]) - set(ek83.get(sutun, [])))
+        beklenen = sorted(set(sozluk[py_ad]) - set(ek83.get(sutun, [])) - set(ek88.get(sutun, [])))
         kontrol("küme %s = hareket.py %s (0083 eki hariç)" % (sutun, py_ad), kume(db, "robot_hareket_%s_check" % sutun) == beklenen,
                 str(kume(db, "robot_hareket_%s_check" % sutun)))
     kontrol("robot · tur · kaynak için tek CHECK (0078'in kısıtı kalmadı)",
@@ -142,7 +143,7 @@ def main():
               "and pg_get_constraintdef(oid) ~ '^CHECK \\(\\((robot|tur|kaynak) = ANY';") == "3")
     tohum = dict((r.split("|")[0], r.split("|")[1:]) for r in q("select kod||'|'||tr||'|'||en from robot_hareket_etiket;").splitlines())
     kontrol("etiket tohumu (0078 + 0082) = hareket.py ETIKET, 0083 eki hariç (%d kod)" % len(tohum),
-            tohum == {k: list(v) for k, v in sozluk["etiket"].items() if k not in ek83.get("etiket", [])})
+            tohum == {k: list(v) for k, v in sozluk["etiket"].items() if k not in ek83.get("etiket", []) + ek88.get("etiket", [])})
 
     # sürüm 1: bugünkü toplayıcı, değişmeden çalışır; satırlar sahipsiz
     rc, o, e = yaz(v1, db)
