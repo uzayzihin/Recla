@@ -27,7 +27,7 @@
     { "source": "/robots/:ad/log", "destination": "/robots/:ad/log/index.html" },
     { "source": "/vaka/:slug", "destination": "/vaka/:slug/index.html" },
     { "source": "/app", "destination": "/app/index.html" },
-    { "source": "/app/:yol(onay|raporlar|musteriler|sistemler|whatsapp|yardim|ayarlar|admin|reader-claud|plan|auth)", "destination": "/app/index.html" }
+    { "source": "/app/:yol", "destination": "/app/index.html" }
   ],
   "headers": [
     {

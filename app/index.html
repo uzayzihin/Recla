@@ -2704,7 +2704,7 @@ html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
             <div id="rc-mark" hidden></div>
             <div class="dz-greet" id="dz-greet">
               <div class="v2-hero__robot" data-v2-robot data-boyut="84"></div>
-              <div class="dz-greet__text" id="dz-greet-text">Hoş geldin!</div>
+              <div class="dz-greet__text" id="dz-greet-text">Bugün ne yapalım?</div>
             </div>
             <div class="rc-hero-name" id="rc-hero-name">Recla</div>
             <div class="rc-hero-sub" hidden></div>
@@ -17759,7 +17759,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
         sb.auth.getUser().then(({ data }) => {
           const tam = data?.user?.user_metadata?.full_name || data?.user?.user_metadata?.name || '';
           const ad = String(tam).trim().split(/\s+/)[0];
-          if (ad) { const el = $('dz-greet-text'); if (el) el.textContent = ad + ' döndü!'; }
+          if (ad) { const el = $('dz-greet-text'); if (el) el.textContent = ad + ', bugün ne yapalım?'; }
         }).catch(() => {});
         return;
       }
