@@ -1897,7 +1897,27 @@ def sistem_tam(kok=KOK, liste=None, ev=None, mcp=(), musteri=frozenset(), arac_s
 # gerçek müşteri portalı kökteki /supervise'dı ve sayılmıyordu. Müşteri portalı = adı müşteri kaydıyla (Bilinc/recla/musteriler/<ad>.md)
 # eşleşen, örnek olmayan portal (kökte /<ad> ya da p/<ad>). Ödeyen müşteri: /supervise'ın okuduğu teklif satırı (kur_musteri.py
 # "Recla'nın kanıtı | ödeyen müşteri N"); okunamazsa sayı yok (████), 0 uydurulmaz.
+# Şef 28 Eyl 01:1x (denetçi #97 @04f368a: musteriler/ 2 → 11 kart): sayı kartın "Defter türü" satırından (Robotlar/motor/musteri_defteri.py
+# TURLER, kapalı küme). Yalnız müşteri · ücretsiz-başlangıç · aday sayılır, türüyle ayrı; kendi-işi (recla.md vb.) ve örnek-demo
+# sayılmaz, portalı da müşteri portalı değildir. Türü okunamayan ya da küme dışı kart varsa envanter DURUR.
 MUSTERI_TEKLIF = "Bilinc/recla/kararlar-22eyl/1-supervise-teklif.md"
+MUSTERI_TUR = {"musteri": "musteri_tur", "ucretsiz-baslangic": "ucretsiz_tur", "aday": "aday_tur", "kendi-isi": None, "ornek-demo": None}
+_DEFTER_TURU = re.compile(r"^\|\s*Defter türü\s*\|\s*([^|]+?)\s*\|", re.M)
+
+def musteri_kartlari(kok=KOK):
+    """{kart adı (katlanmış): parça kimliği ya da None}. Üst dizin + kendi-isi/; "_" önekli dosya ve dizin kart değil."""
+    d = kok/"Bilinc/recla/musteriler"
+    kart = {}
+    for f in sorted(list(d.glob("*.md")) + list(d.glob("kendi-isi/*.md"))):
+        if f.name.startswith("_"):
+            continue
+        m = _DEFTER_TURU.search(f.read_text(encoding="utf-8", errors="replace"))
+        tur = katla(m.group(1)).strip() if m else None
+        if tur not in MUSTERI_TUR:
+            raise EnvanterDurdu("müşteri kartının türü okunamadı ya da küme dışı (%s): %s. YAZILMADI"
+                                % ("satır yok" if tur is None else tur[:24], f.relative_to(d)))
+        kart[katla(f.stem)] = MUSTERI_TUR[tur]
+    return kart
 def _demo(sayfa):
     try:
         m = re.search(r'data-demo="([01])"', sayfa.read_text(encoding="utf-8", errors="replace"))
@@ -1906,7 +1926,8 @@ def _demo(sayfa):
     return m.group(1) if m else None
 
 def musteri_parcalari(kok=KOK, depo=DEPO):
-    kayit = sorted({katla(f.stem) for f in (kok/"Bilinc/recla/musteriler").glob("*.md")})
+    kart = musteri_kartlari(kok)
+    kayit = sorted(a for a, t in kart.items() if t)
     ornek = sum(1 for d in (depo/"p").glob("*/") if _demo(d/"index.html") == "1")
     portal = sum(1 for a in kayit if (depo/a/"index.html").is_file()
                  or ((depo/"p"/a/"index.html").is_file() and _demo(depo/"p"/a/"index.html") != "1"))
@@ -1917,7 +1938,8 @@ def musteri_parcalari(kok=KOK, depo=DEPO):
     # Vaka = yayındaki vaka sayfası: askıdaki (noindex, yönlendirilen /vaka/supervise-geo) sayılmaz.
     vaka = sum(1 for d in (depo/"vaka").glob("*/") if (d/"index.html").is_file()
                and "noindex" not in (d/"index.html").read_text(encoding="utf-8", errors="replace")[:3000])
-    return [("musteri_kaydi", len(kayit)), ("portal", portal), ("ornek_portal", ornek), ("vaka", vaka), ("odeyen", int(m.group(1)) if m else None)]
+    return [(t, sum(1 for x in kart.values() if x == t)) for t in ("musteri_tur", "ucretsiz_tur", "aday_tur")] + \
+           [("portal", portal), ("ornek_portal", ornek), ("vaka", vaka), ("odeyen", int(m.group(1)) if m else None)]
 
 EK_METIN = {
   "talimat": ("Talimatlar", "Instructions"), "referans": ("Referanslar", "References"), "karar": ("Kararlar", "Decisions"),
@@ -1928,7 +1950,7 @@ EK_METIN = {
 }
 # Kartın büyük sayısı parçaların toplamıdır; birimleri ayrı olan kartta o kartın ana parçası (müşteri kartında "8" müşteri sanılıyordu:
 # 2 kayıt + 1 portal + 3 örnek + 2 vaka). EK_PARCA'nın 3. öğesi İngilizce tekil (sayı 1 ise).
-EK_BUYUK = {"musteri": "musteri_kaydi"}
+EK_BUYUK = {"musteri": ("musteri_tur", "ucretsiz_tur", "aday_tur")}
 EK_PARCA = {  # parça kimliği → (TR, EN[, EN tekil])
   "fis": ("fiş", "briefs"), "etiket": ("iş akışı etiketi", "workflow labels"), "gorev_txt": ("başsız koşu görev dosyası", "headless run task files"),
   "kart": ("kaynak kaydı (kart)", "source records (cards)"), "kaynak_klasoru": ("kaynak içeriği klasörü", "source content folders"),
@@ -1938,6 +1960,10 @@ EK_PARCA = {  # parça kimliği → (TR, EN[, EN tekil])
   "webhook": ("akış giriş ucu", "flow webhooks"), "api": ("sunucu işlevi", "server functions"), "cli": ("komut satırı hesabı", "command-line accounts"),
   "kasa": ("kasadaki sır adı", "secret names in the vault"), "sef": ("şef oturumu", "conductor sessions"), "isci": ("işçi oturumu", "worker sessions"),
   "robot": ("başsız robot oturumu", "headless robot sessions"), "musteri_kaydi": ("müşteri kaydı", "client records"),
+  "musteri_tur": ("müşteri kaydı", "client records", "client record"),
+  # "ücretsiz-başlangıç" türü sayfada "pilot": /robots'ta fiyat sözcüğü yasak (YASAK_YENI "ucret"); tür Supervise kartında pilot aşaması
+  "ucretsiz_tur": ("pilot kaydı", "pilot records", "pilot record"),
+  "aday_tur": ("aday kaydı", "prospect records", "prospect record"),
   "portal": ("müşteri portalı", "client portals", "client portal"), "ornek_portal": ("örnek portal", "sample portals", "sample portal"),
   "odeyen": ("ödeyen müşteri", "paying clients", "paying client"), "vaka": ("vaka sayfası", "case pages", "case page"), "konusma": ("konuşma dökümünden çıkan tuzak", "pitfalls from conversation transcripts"),
   "hafiza_tuzak": ("hafızadaki tuzak maddesi", "pitfall items in memory"),
@@ -2587,20 +2613,30 @@ def sina():
     # portalı (data-demo="0", müşteri kaydı yok) ikisine de girmez; teklif okunamazsa ödeyen müşteri 0 değil None (████)
     with tempfile.TemporaryDirectory(prefix="recla-envanter-musteri-") as g:
         k_, d_ = pathlib.Path(g)/"kok", pathlib.Path(g)/"depo"
-        (k_/"Bilinc/recla/musteriler").mkdir(parents=True)
-        for ad_ in ("alfaco", "betaco"):
-            (k_/"Bilinc/recla/musteriler"/(ad_ + ".md")).write_text("# sahte\n", encoding="utf-8")
+        mk = k_/"Bilinc/recla/musteriler"
+        (mk/"kendi-isi").mkdir(parents=True)
+        kartla = lambda yol, tur: yol.write_text("# sahte\n| Defter türü | %s | kaynak |\n" % tur, encoding="utf-8")
+        kartla(mk/"alfaco.md", "ücretsiz-başlangıç"); kartla(mk/"betaco.md", "aday")
+        kartla(mk/"kendi-isi"/"recla.md", "kendi-işi"); kartla(mk/"kendi-isi"/"gamma.md", "örnek-demo")
+        (d_/"recla").mkdir(parents=True); (d_/"recla"/"index.html").write_text("<h1>recla</h1>", encoding="utf-8")
         for ad_, dm in (("ornek-1", "1"), ("ornek-2", "1"), ("recla", "0")):
             (d_/"p"/ad_).mkdir(parents=True); (d_/"p"/ad_/"index.html").write_text('<form data-demo="%s">' % dm, encoding="utf-8")
         (d_/"alfaco").mkdir(parents=True); (d_/"alfaco"/"index.html").write_text("<h1>alfaco</h1>", encoding="utf-8")
         for ad_, rb in (("v1", "index,follow"), ("v2-askida", "noindex,nofollow")):
             (d_/"vaka"/ad_).mkdir(parents=True); (d_/"vaka"/ad_/"index.html").write_text('<meta name="robots" content="%s">' % rb, encoding="utf-8")
         mp = dict(musteri_parcalari(k_, d_))
-        assert mp == {"musteri_kaydi": 2, "portal": 1, "ornek_portal": 2, "vaka": 1, "odeyen": None}, mp  # askıdaki vaka sayılmaz
+        # kendi-işi (recla) ve örnek-demo sayılmaz; kökteki /recla portalı müşteri portalı değil; askıdaki vaka sayılmaz
+        assert mp == {"musteri_tur": 0, "ucretsiz_tur": 1, "aday_tur": 1, "portal": 1, "ornek_portal": 2, "vaka": 1, "odeyen": None}, mp
         assert mp["portal"] != sum(1 for _ in (d_/"p").glob("*/")), "örnek portallar müşteri portalı sayıldı"
         (k_/MUSTERI_TEKLIF).parent.mkdir(parents=True)
         (k_/MUSTERI_TEKLIF).write_text("| Recla'nın kanıtı | ödeyen müşteri 0, vaka 0 | x |\n", encoding="utf-8")
         assert dict(musteri_parcalari(k_, d_))["odeyen"] == 0
+        for bozuk_, ne_ in (("# türsüz kart\n", "satır yok"), ("| Defter türü | tedarikçi | x |\n", "tedarikci")):
+            (mk/"deltaco.md").write_text(bozuk_, encoding="utf-8")
+            try:
+                musteri_parcalari(k_, d_); raise AssertionError("türü okunamayan kart geçti: %s" % ne_)
+            except EnvanterDurdu as e:
+                assert ne_ in str(e), e
         kirmizi += 1
     print("envanter --sina: kırmızı %d · yeşil %d · hepsi beklendiği gibi" % (kirmizi, yesil))
     return kirmizi, yesil
