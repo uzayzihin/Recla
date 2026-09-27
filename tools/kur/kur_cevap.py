@@ -1317,12 +1317,14 @@ def satir_tutar(t, a, kat):
     return bool(ilk) and j != -1 and j < len(ilk)
 
 def dayanak_dogrula(masters=MASTERS, sessiz=False):
-    """Her alıntı ham ders dosyasında birebir (boşluk tekleşir, büyük/küçük eşlenir). Klasörün 00-DERS.md'si kimliği taşır."""
+    """Her alıntı ham ders dosyasında birebir, BOŞLUK VE HARF DÜZLEMELİ: boşluk tekleşir (ham altyazıda çift boşluk ve satır
+    kırılması olur), büyük/küçük eşlenir. Klasörün 00-DERS.md'si kimliği taşır. Denetçi 27 Eyl B3: "birebir" `grep -F` demek
+    değil; çıktı ikisini ayrı sayar (grep -F ile birebir · yalnız düzlemeli), yalnız düzlemeli olanları da listeler."""
     D = json.loads(DAYANAK.read_text(encoding="utf-8"))["kimlikler"]
     if not masters.is_dir():
         dur("ham ders kökü okunamadı: %s" % masters)
     def kat(s): return re.sub(r"\s+", " ", s).strip().lower()
-    say, kotu = 0, []
+    say, kotu, tam, duzlemeli = 0, [], 0, []
     for i, e in D.items():
         d = masters/e["klasor"]
         ders = d/"00-DERS.md"
@@ -1336,10 +1338,17 @@ def dayanak_dogrula(masters=MASTERS, sessiz=False):
                 kotu.append("%s: %s yok" % (i, a["dosya"])); continue
             t = p.read_text(encoding="utf-8", errors="replace")
             if a["dosya"].endswith(".jsonl"):
-                ok = any(kat(a["metin"]) in kat(json.loads(l).get("metin", "")) for l in t.splitlines() if l.strip())
+                jm = [json.loads(l).get("metin", "") for l in t.splitlines() if l.strip()]
+                ok = any(kat(a["metin"]) in kat(x) for x in jm)
+                harfi = any(a["metin"] in x for x in jm)
             else:
                 ok = kat(a["metin"]) in kat(t)
+                harfi = a["metin"] in t
             say += 1
+            if ok and harfi:
+                tam += 1
+            elif ok:
+                duzlemeli.append("%s %s:%s" % (i, a["dosya"], a.get("satir")))
             if not ok:
                 kotu.append("%s: %r %s'de yok" % (i, a["metin"][:50], a["dosya"]))
             elif a.get("satir") and not satir_tutar(t, a, kat):
@@ -1348,7 +1357,10 @@ def dayanak_dogrula(masters=MASTERS, sessiz=False):
                     satir_tutar(t, dict(a, satir=s), kat) for s in range(1, t.count("\n") + 2)):
                 kotu.append("%s: %r %s tek satırda duruyor, satır 0 yazılmış" % (i, a["metin"][:50], a["dosya"]))
     if not sessiz:
-        print("kur_cevap dayanak: %d kimlik · %d alıntı · ham dosyada bulunmayan %d" % (len(D), say, len(kotu)))
+        print("kur_cevap dayanak: %d kimlik · %d alıntı · ham dosyada bulunmayan %d · grep -F ile birebir %d · yalnız boşluk/harf "
+              "düzlemeli %d" % (len(D), say, len(kotu), tam, len(duzlemeli)))
+        for k in duzlemeli:
+            print("  DÜZLEMELİ", k)
         for k in kotu[:10]:
             print("  YOK", k)
     if kotu:
