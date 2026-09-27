@@ -116,6 +116,9 @@ PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_hareket_sahip
 echo "▸ robot hareketi ajan + görünürlük sınaması (0078 + 0082 + 0083: sürüm 3 yazıcı, adımlar, sahte ikinci müşteriyle sızıntı, sayfalı okuyucu; yalıtılmış DB + yığın ROLLBACK)"
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_hareket_ajan_sinama.py" "$DB" | tail -90
 [ "${PIPESTATUS[0]}" -eq 0 ] || rh_kod=1
+echo "▸ robot hareketi sınıf sayaçları sınaması (0078 + 0082 + 0083 + 0088: sürüm 4 yazıcı, ekle-yalnız sayaç, kırmızı paketler, okuyucuda oturum kimliği 0; yalıtılmış DB + yığın ROLLBACK)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_hareket_sinif_sinama.py" "$DB" | tail -60
+[ "${PIPESTATUS[0]}" -eq 0 ] || rh_kod=1
 
 echo
 echo "▸ uyum ve motor davranış testleri"

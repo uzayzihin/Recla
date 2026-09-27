@@ -31,6 +31,10 @@ yazılmaz; KAPI bunu ölçer (kırmızı örneklerle, --sina).
   python3 tools/kur/hareket.py --sina            kırmızı (müşteri adı · e-posta · jeton · yol · dal · sha içeren sahte
                                                  kayıt → çıktıda 0; satıra sızdırılan iz → KAPI durur; gizlilik süzgeci) + yeşil
   python3 tools/kur/hareket.py --sozluk-json     etiket sözlüğü (0078 + 0082 migration'larının tohumuyla eşliği test ölçer)
+  python3 tools/kur/hareket.py --kuru [--dis-yok] sınıf sayaçları (0088) dahil: kuru çıktının "SINIF" bölümü; --dis-yok ya da
+                                                 RECLA_HAREKET_DIS=0: gh (dağıtım · PR · olay) okunmaz
+  python3 tools/kur/hareket.py --kuru --json --surum 4
+                                                 sürüm 4 paketleri: ana (+ ilk 5000 sınıf sayacı) · kalan sayaç paketleri · ajan
 
 n8n salt okuma için N8N_API_KEY ortamda olmalı (kasa.sh n8n-api -- …); yoksa n8n kaynağı ATLANIR ve özet bunu söyler.
 Gönderim için RECLA_HAREKET_SIR (kasa.sh robot-hareket; şef kurar) + isteğe bağlı RECLA_HAREKET_URL.
@@ -62,6 +66,13 @@ H1 · KONUŞMA KAYNAĞI + H2 · SAHİP (25 Eyl, fiş Bilinc/recla/kararlar-25eyl
            sürümünü okuyucudan yoklar (yazici_surumu); 0082 uygulanmadıysa sürüm 1 gider (konuşma satırı gitmez, bu yazılır).
   Kurulmamış kaynak "0" değil "kurulmadi" diye yazılır (XJUqWH34:15 "I don't recommend any of you pretend that something
   is implemented when it isn't.").
+
+SINIF SAYAÇLARI (27 Eyl, 0088; 29-HAREKET-ANAYASASI §2; kullanıcı 27 Eyl 16:09 "sadece uretilen hareket olamaz her sey hareket"):
+  ana oturum ve alt ajan dökümlerinin her araç çağrısı sonucuyla eşlenir, tools/kur/hareket_sinif.py sınıflar (H1 okunan · H2 ölçülen
+  · H3 denenen · H4 reddedilen/başarısız + ret türü · H5 yapılan · H6 üretilen · H9 iletilen · H10 gelen · H11 devredilen · H12
+  tetiklenen · H13 bekleyen · H14 kapatılan · H15 yarım · H18 yayınlanan · H25 harcanan jeton · H26 kodlanan satır); dış kaynaklar
+  (dağıtım · depo PR/olay · n8n · toplayıcı günlüğü · git) aynı sayaca. Pakete YALNIZ sayı · sınıf · araç kodu · oturum kısa kimliği ·
+  gün gider (sinif_kapisi; --sina S7 sızıntı sınaması). git birleşmesi --first-parent ile: dala main'in alınması "dal_esitleme".
 
 AJAN KAYNAĞI + GÖRÜNÜRLÜK (25 Eyl, 0083; kullanıcı 25 Eyl, birebir: "sen neden robotlari sistemleri yok sayiyior log
 vermiyorsun robots/hareket sayfasinda da eksik her sey" · "recla app tum musterilerde olur, tum musteriler de /recla da olur,
@@ -108,7 +119,8 @@ PENCERE_GUN = 30                                    # D2: pakete yalnız bu kada
 PAKET_UST = 4000                                    # D2: 0078 robot_hareket_yaz 5000'den büyük paketi reddeder
 GELECEK_TOLERANS = dt.timedelta(minutes=5)          # 0078 10 dk'dan ileri zamanı reddeder; toplayıcı daha sıkı
 SURUM = 1                                           # anlık dosyanın ve okuyucu cevabının biçim sürümü (alan eklendi, biçim aynı)
-YAZICI_SURUM = 3                                    # paketin sürümü: 1 = 0078 · 2 = + sahip · ozet · kaynaklar (0082) · 3 = + ajan (0083)
+YAZICI_SURUM = 4                                    # paketin sürümü: 1 = 0078 · 2 = + sahip · ozet · kaynaklar (0082) · 3 = + ajan (0083)
+                                                    # · 4 = + siniflar (hareket sınıf sayaçları) + yeni kaynak durumları (0088)
 KONUSMA_YOL = pathlib.Path(os.environ.get("RECLA_KONUSMA", str(OLCUM_KOK / "Bilinc" / "orkestra" / "konusma" / "hareket-konusma.jsonl")))
 YOKLAMA_URL = os.environ.get("RECLA_HAREKET_YOKLA", "https://recla.app/robots/hareket.json")   # yazıcı sürümü okuyucudan
 AJAN_KOK = pathlib.Path(os.environ.get("RECLA_AJAN_KOK", str(pathlib.Path.home() / ".claude" / "projects")))
@@ -122,6 +134,9 @@ ADIM_UST = 20000                                    # bir koşunun adım üst s�
 # ——— Kümeler (0078 + 0082 migration'larının CHECK kısıtlarıyla BİREBİR; test/robot-hareket.test.mjs eşliği ölçer) ———————
 ROBOT = ("organizasyon", "site", "satis", "kurulum", "musteri-bulma", "birlestirme", "yayin", "akis", "insan", "sef")
 TUR = ("denetim", "ozdenetim", "kosu", "birlesme", "yayin", "akis_calismasi", "kayit", "sinama", "konusma", "ajan")
+ESITLEME_ETIKET = "dal_esitleme"                    # 0088: main'in dala alınması (ikinci ebeveyn birleşmesi); PR birleşmesi DEĞİL.
+                                                    # Tür "birlesme" kalır (sayfa üreticisinin tür sözlüğü değişmez, K51 sonrası
+                                                    # sayfa PR'ı "birleşen değişiklik" sayacını etiketle sayar); ayrım etikette.
 SINAMA_TUR = "sinama"                               # D1: bu türdeki satır "hareket" sayısına girmez, ayrı sayılır
 KONUSMA_TUR = "konusma"                             # H1: konuşma kaydı da "hareket" sayısına girmez, ayrı sayılır
 AJAN_TUR = "ajan"                                   # 0083: ajan koşusu da "hareket" sayısına girmez, ayrı sayılır (rol başına)
@@ -184,6 +199,9 @@ ETIKET = {
     "konusma_ogrenme":      ("konuşmada öğrenilen", "learned in the conversation"),
     # 0083 tohumu: ajan koşusu. Satırın asıl metni rol (ROL_AD) + üst robot + şablon özet; etiket yalnız türünü söyler.
     "ajan_kosusu":          ("ajan koşusu", "agent run"),
+    # 0088 tohumu: main'e birleşen dalın içinde, main'in o dala alınması (tarama B #8: 84 birleşmenin 25'i buydu, "insan birleştirdi"
+    # diye sayılıyordu). Gerçek iştir (dal eşitlendi) ama PR birleşmesi değildir: etiketi ayrı, satır kimliği aynı (güncellenir).
+    "dal_esitleme":         ("dal ana sürümle eşitlendi", "branch synced with main"),
 }
 
 # ——— 0083 · ajan koşusu: rol tablosu (robot = rol) ——————————————————————————————————————————————————————————————————————
@@ -993,15 +1011,22 @@ def oku_git(depo=DEPO, ref="origin/main", baslangic=GIT_BASLANGIC, simdi=None):
     # D2: pencerenin dışındaki birleşme okunmaz (paket zaten atar; git log'u da boşuna büyütmeyelim).
     if simdi is not None:
         baslangic = max(baslangic, (simdi - dt.timedelta(days=PENCERE_GUN)).astimezone(TR_SAAT).strftime("%Y-%m-%d"))
-    try:
-        r = subprocess.run(["git", "-C", str(depo), "log", ref, "--merges", "--since=%s" % baslangic,
-                            "--format=%H%x1f%cI%x1f%s"], capture_output=True, timeout=60)
-    except (OSError, subprocess.TimeoutExpired) as e:
-        raise HareketDurdu("git okunamadı (%s)" % type(e).__name__)
-    if r.returncode:
-        raise HareketDurdu("git log %s başarısız" % ref)
+    # 0088 · tarama B #8: "--merges" main'e dalla gelen İKİNCİ ebeveyn birleşmelerini de verir ("Merge branch 'main' into …": dala
+    # main'in alınması). Yalnız --first-parent zinciri PR birleşmesidir; öteki birleşme "dal_esitleme" etiketiyle (gerçek iş).
+    def _log(*ek):
+        try:
+            # "--since=YYYY-AA-GG" git'te o günün ŞİMDİKİ saatidir (approxidate), gün başı değil: saat açıkça verilir
+            r = subprocess.run(["git", "-C", str(depo), "log", ref, "--merges", *ek, "--since=%sT00:00:00+03:00" % baslangic,
+                                "--format=%H%x1f%cI%x1f%s"], capture_output=True, timeout=60)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            raise HareketDurdu("git okunamadı (%s)" % type(e).__name__)
+        if r.returncode:
+            raise HareketDurdu("git log %s başarısız" % ref)
+        return r.stdout.decode("utf-8", "replace")
+    ana_zincir = {l.split("\x1f", 1)[0] for l in _log("--first-parent").splitlines() if l}
+    r_metin = _log()
     satirlar, gizli = [], set()
-    for l in r.stdout.decode("utf-8", "replace").splitlines():
+    for l in r_metin.splitlines():
         p = l.split("\x1f")
         if len(p) != 3:
             continue
@@ -1009,14 +1034,18 @@ def oku_git(depo=DEPO, ref="origin/main", baslangic=GIT_BASLANGIC, simdi=None):
         gizli |= {h, h[:7]}
         m = re.match(r"^Merge pull request #(\d{1,5})\b", konu)
         pr = int(m.group(1)) if m else None
-        dallar = re.findall(r"from [\w-]+/([\w./-]+)", konu)
+        dallar = re.findall(r"from [\w-]+/([\w./-]+)", konu) + re.findall(r"into ([\w./-]+)", konu)
         gizli |= set(dallar)                        # dal adı iğne
         robotla = "(robot:" in konu and "denetçi aligned" in konu
         try:
             an = zaman_coz(zaman)
         except ValueError:
             continue                                # D3: tanınmayan tarih satırı atlanır (git %cI hep ISO; savunma)
-        satirlar.append(satir("git", h, an, "birlestirme" if robotla else "insan", "birlesme", "basarili",
+        robot = "birlestirme" if robotla else "insan"
+        if h not in ana_zincir:                     # dala main'in alınması: robot ataması değişmez (yeni çıkarım yok), etiket ayrı
+            satirlar.append(satir("git", h, an, robot, "birlesme", "basarili", ESITLEME_ETIKET, sahip=sahip_bul(*dallar)))
+            continue
+        satirlar.append(satir("git", h, an, robot, "birlesme", "basarili",
                               "birlesme_robot" if robotla else "birlesme_insan", pr=pr,
                               kanit_yolu="/robots/organizasyon/log" if robotla else None, sahip=sahip_bul(*dallar)))
     return satirlar, gizli
@@ -1097,9 +1126,11 @@ def _eski_mi(c, sinir):
         return False
 
 
-def oku_n8n(anahtar, simdi=None, say=None):
+def oku_n8n(anahtar, simdi=None, say=None, ham=None):
+    """ham: 0088 sınıf sayacı (verilirse akış sürümü, webhook/zamanlı ayrımı ve başarılı/hatalı dökümü oraya eklenir)."""
     simdi = simdi or dt.datetime.now(dt.timezone.utc)
-    akislar = {str(w["id"]): str(w.get("name", "")) for w in _n8n("/workflows?limit=250", anahtar).get("data", [])}
+    ak_ham = [w for w in _n8n("/workflows?limit=250", anahtar).get("data", []) if isinstance(w, dict)]
+    akislar = {str(w["id"]): str(w.get("name", "")) for w in ak_ham}
     calismalar, imlec, sinir = [], None, simdi - dt.timedelta(days=N8N_GUN)
     for _ in range(40):                             # en çok 40 × 250 = 10 000 çalışma
         y = "/executions?limit=250&includeData=false" + ("&cursor=" + urllib.request.quote(imlec) if imlec else "")
@@ -1109,6 +1140,9 @@ def oku_n8n(anahtar, simdi=None, say=None):
         imlec = d.get("nextCursor")
         if not imlec or not parti or any(_eski_mi(c, sinir) for c in parti):
             break
+    if ham is not None:
+        n8n_sinif_sayaclari([{k: w.get(k) for k in ("id", "name", "createdAt", "updatedAt")} for w in ak_ham], calismalar, simdi,
+                            sayac=ham)
     return n8n_satirlari(akislar, calismalar, simdi, say=say)
 
 
@@ -1427,6 +1461,495 @@ def igne_kimlik(gizli):
     return frozenset(katla(g) for g in gizli if len(g) >= 5 and re.search(r"[-_./\d]", g) and " " not in g)
 
 
+# ——— 0088 · HAREKET SINIF SAYAÇLARI (29-HAREKET-ANAYASASI §2 · tarama A ve B) ————————————————————————————————————————————
+# Satır DEĞİL sayaç: her kayıt [kaynak, oturum, gün, sınıf, alt, sayı]. Kaynak kümeden, oturum = döküm kimliğinin ilk 8 onaltılık
+# hanesi (ya da "-" = gün toplamı), gün = Türkiye tarihi, sınıf H1-H26, alt = ALT_KOD'dan (ret türü · gelen kökeni · araç kodu ·
+# jeton alanı …) ya da "" (sınıfın toplamı), sayı tamsayı. KOMUT METNİ · DOSYA YOLU · KULLANICI MESAJI · ÇIKTI İÇERİĞİ · MODEL ADI ·
+# AKIŞ ADI · DAL · SHA HİÇBİR ALANDA YOK (sinif_kapisi ölçer; sina_sinif sahte sırlarla kırmızı).
+# Sayaç veritabanında YALNIZ ARTAR (0088: greatest + eksilme tetiği): döküm silinse de, dış API penceresi kaysa da sayı düşmez.
+# "" = sınıfın toplamı; alt kodlar o toplamın dökümüdür. H25 (jeton) ve H26 (kod satırı) toplanamaz birimler taşır: yalnız alt.
+if str(KUR) not in sys.path:
+    sys.path.insert(0, str(KUR))
+import hareket_sinif as HS   # noqa: E402 (saf sınıflayıcı; tools/kur/hareket_sinif.py)
+
+SINIF_KAYNAK = ("oturum", "ajan", "git", "dagitim", "depo", "akis", "toplayici")   # "github" değil: araç adı pakette 0 (YASAK)
+SINIF_GUN = PENCERE_GUN                              # pakete giden sayaç penceresi (gün); dışındaki gün veritabanında kalır
+SINIF_PAKET = 5000                                   # bir pakette en çok bu kadar sayaç (0088 yazıcısı 20 000'den büyüğünü reddeder)
+SINIF_UST = 10 ** 13                                 # sayı üst sınırı (jeton günlük 2·10⁹ ölçüldü; 0088 CHECK ile aynı)
+DIS_KAYNAK = ("oturum", "dagitim", "depo", "toplayici")   # 0088 nabız kaynak durumuna eklenen kaynaklar (git · akis zaten var)
+DEPO_AD = os.environ.get("RECLA_DEPO_AD", "uzayzihin/Recla")
+TOPLAYICI_LOG = pathlib.Path(os.environ.get("RECLA_HAREKET_LOG", str(pathlib.Path.home() / "Library" / "Logs" / "recla-hareket.log")))
+ALT_EK = {"basarili", "hata", "gercek", "sinama", "toplayici", "webhook", "zamanli", "elle", "diger_mod", "uretim", "onizleme",
+          "pr_acildi", "pr_birlesti", "pr_kapandi", "pr_yorum", "push", "dal", "dal_silindi", "akis_surum", "akis_yeni", "gonderim",
+          "dosya_yok", "cikis", "commit", "dosya", "eklenen", "silinen", "emek_commit", "emek_dosya", "emek_eklenen", "emek_silinen"}
+ALT_KOD = frozenset(HS.alt_kodlari() | ALT_EK)
+_KISA = re.compile(r"^[0-9a-f]{8}$")
+
+
+def kisa_kimlik(ad):
+    """Oturum kısa kimliği: dökümün adı uuid ise ilk 8 onaltılık hane; değilse adın sha1'inin ilk 8'i (ad pakete gitmez)."""
+    a = str(ad or "").lower()
+    return a[:8] if re.match(r"^[0-9a-f]{8}(-|$)", a) else hashlib.sha1(a.encode("utf-8")).hexdigest()[:8]
+
+
+def gun_of(an):
+    return an.astimezone(TR_SAAT).strftime("%Y-%m-%d")
+
+
+def say_ekle(sayac, kaynak, oturum, gun, sinif, alt="", n=1):
+    k = (kaynak, oturum, gun, sinif, alt)
+    sayac[k] = sayac.get(k, 0) + n
+
+
+def _dokum_satirlari(yol):
+    with yol.open(encoding="utf-8", errors="replace") as f:
+        for l in f:
+            try:
+                d = json.loads(l)
+            except ValueError:
+                continue
+            if isinstance(d, dict):
+                yield d
+
+
+def dokum_say(yol, kaynak, oturum, sayac, gorulen, simdi, say):
+    """Bir döküm dosyası AKIŞLA okunur (belleğe alınmaz). Araç çağrısı sonucuyla eşlenir ve HS.sinifla'ya verilir; sonuç içeriği
+    yalnız ret türünü bulmak için bellekte bakılır. gorulen: {"arac", "mesaj", "olay"} tekilleştirme kümeleri (kopyalanmış oturum
+    iki proje dizininde: aynı tool_use kimliği bir kez sayılır). H25: döküm akış sırasında aynı mesaja birden çok usage satırı yazar
+    (alt ajan dökümünde çıktı jetonu ARTAN; ana oturumda eşit tekrar); mesaj başına SON satır sayılır (0083 _kosu_oku gibi, denetçi
+    #89 B1). Dönüş yok; sayac ve say güncellenir."""
+    bekleyen, sonuclar, mesajlar = {}, {}, {}
+    for d in _dokum_satirlari(yol):
+        t, m, ts = d.get("type"), d.get("message"), d.get("timestamp")
+        try:
+            an = zaman_coz(ts) if isinstance(ts, str) and ts else None
+        except ValueError:
+            an = None
+        if t == "assistant" and isinstance(m, dict) and an is not None:
+            mid = m.get("id") or d.get("requestId") or d.get("uuid")
+            u = m.get("usage")
+            if isinstance(u, dict) and mid and m.get("model") != "<synthetic>":
+                mesajlar[mid] = (an, m.get("model"), u)                  # son satır kazanır (dosya sonunda sayılır)
+            for c in m.get("content") or []:
+                if isinstance(c, dict) and c.get("type") == "tool_use" and c.get("id") and c["id"] not in gorulen["arac"]:
+                    gi = c.get("input") if isinstance(c.get("input"), dict) else {}
+                    # yalnız sınıflayıcının baktığı alanlar tutulur (komut bellekte kalır, dosyaya/pakete gitmez)
+                    bekleyen[c["id"]] = (an, str(c.get("name") or ""), {k: gi.get(k) for k in ("command", "run_in_background", "action")})
+        elif t == "user" and isinstance(m, dict):
+            c = m.get("content")
+            if isinstance(c, list):
+                for x in c:
+                    if isinstance(x, dict) and x.get("type") == "tool_result" and x.get("tool_use_id"):
+                        sonuclar[x["tool_use_id"]] = {"is_error": x.get("is_error") is True, "content": x.get("content")}
+            o = d.get("origin")
+            kok = HS.GELEN_KOKEN.get(o.get("kind")) if isinstance(o, dict) else None
+            if kok and an is not None and d.get("uuid") not in gorulen["olay"]:
+                gorulen["olay"].add(d.get("uuid"))
+                say_ekle(sayac, kaynak, oturum, gun_of(an), "H10")
+                say_ekle(sayac, kaynak, oturum, gun_of(an), "H10", kok)
+        elif t == "attachment" and an is not None:
+            a = d.get("attachment") or {}
+            at = a.get("type")
+            alt = None
+            if at == "queued_command":                                    # meşgulken gelen: kullanıcı · başka oturum · bildirim
+                ok = a.get("origin") if isinstance(a.get("origin"), dict) else {}
+                alt = "bildirim" if a.get("commandMode") == "task-notification" else HS.GELEN_KOKEN.get(ok.get("kind"))
+                sinif = "H10"
+            elif isinstance(at, str) and at.startswith("hook_"):
+                alt, sinif = HS.TETIK_OLAY.get(a.get("hookEvent")), "H12"
+            if alt and d.get("uuid") not in gorulen["olay"]:
+                gorulen["olay"].add(d.get("uuid"))
+                say_ekle(sayac, kaynak, oturum, gun_of(an), sinif)
+                say_ekle(sayac, kaynak, oturum, gun_of(an), sinif, alt)
+        elif t == "system" and d.get("subtype") == "stop_hook_summary" and an is not None and d.get("uuid") not in gorulen["olay"]:
+            gorulen["olay"].add(d.get("uuid"))
+            say_ekle(sayac, kaynak, oturum, gun_of(an), "H12")
+            say_ekle(sayac, kaynak, oturum, gun_of(an), "H12", "durma_kancasi")
+    for mid, (an, model, u) in mesajlar.items():
+        if mid in gorulen["mesaj"]:                                       # kopyalanmış oturum: mesaj bir kez
+            continue
+        gorulen["mesaj"].add(mid)
+        g, katman = gun_of(an), HS.model_katmani(model)
+        for alan, v in HS.jeton_alanlari(u).items():
+            if v:
+                say_ekle(sayac, kaynak, oturum, g, "H25", alan, v)
+                say_ekle(sayac, kaynak, "-", g, "H25", "%s_%s" % (alan, katman), v)
+        say_ekle(sayac, kaynak, oturum, g, "H25", "mesaj")
+    for cid, (an, arac, girdi) in bekleyen.items():
+        sonuc = sonuclar.get(cid)
+        if sonuc is None and simdi - an < dt.timedelta(hours=YARIM_SAAT):
+            if cid not in gorulen["suruyor"]:                              # sonucu henüz gelmemiş: yalnız sonraki turda sayılır
+                gorulen["suruyor"].add(cid)
+                say["suruyor"] += 1
+            continue
+        gorulen["arac"].add(cid)
+        siniflar, ret = HS.sinifla(arac, girdi, sonuc)
+        g = gun_of(an)
+        for s in siniflar:
+            say_ekle(sayac, kaynak, oturum, g, s)
+        say_ekle(sayac, kaynak, "-", g, "H3", HS.arac_kodu(arac))
+        if ret:
+            say_ekle(sayac, kaynak, oturum, g, "H4", ret)
+        if sonuc is None:                                                 # YARIM_SAAT'ten eski, sonucu hiç gelmemiş: yarım (H15)
+            say_ekle(sayac, kaynak, oturum, g, "H15")
+            say_ekle(sayac, kaynak, oturum, g, "H15", "sonucsuz")
+        if "H13" in siniflar and girdi.get("run_in_background") is True:
+            say_ekle(sayac, kaynak, oturum, g, "H13", "arka_plan")
+        say["arac"] += 1
+
+
+def oku_oturum(kok=None, simdi=None, ajan=True):
+    """0088 · tarama A1-A3, A6-A10, A14 + kapsam eki 2 (H25): ANA oturum dökümleri (<kök>/<proje>/<oturum>.jsonl) ve alt ajan dökümleri
+    (<kök>/<proje>/<oturum>/subagents/**/agent-*.jsonl). Kök bu Mac'te bu kullanıcının ~/.claude/projects'i (RECLA_AJAN_KOK ile
+    değiştirilebilir, yalnız sınama). Dönüş (sayac, say). Kök yoksa "kurulmadi" (0 değil)."""
+    kok = pathlib.Path(kok or AJAN_KOK)
+    simdi = simdi or dt.datetime.now(TR_SAAT)
+    say = {"durum": "okundu", "dosya": 0, "alt_dosya": 0, "bozuk": 0, "arac": 0, "suruyor": 0}
+    if not kok.is_dir():
+        return {}, {"durum": "kurulmadi", "satir": 0}
+    try:
+        ana = sorted(kok.glob("*/*.jsonl"))
+        alt = sorted(kok.glob("*/*/subagents/**/agent-*.jsonl")) if ajan else []
+    except OSError as e:
+        return {}, {"durum": "okunamadi", "satir": 0, "neden": type(e).__name__}
+    sayac, gorulen = {}, {"arac": set(), "mesaj": set(), "olay": set(), "suruyor": set()}
+    for yol, kaynak in [(y, "oturum") for y in ana] + [(y, "ajan") for y in alt]:
+        try:
+            oturum = kisa_kimlik(yol.stem if kaynak == "oturum" else yol.relative_to(kok).parts[1])
+            dokum_say(yol, kaynak, oturum, sayac, gorulen, simdi, say)
+            say["dosya" if kaynak == "oturum" else "alt_dosya"] += 1
+        except (OSError, UnicodeError, ValueError):
+            say["bozuk"] += 1
+    return sayac, say
+
+
+# ——— Dış kaynaklar (salt okuma; yalnız SAYI) ——————————————————————————————————————————————————————————————————————————
+def _gh(*arg, timeout=90):
+    """gh CLI (kullanıcının kendi oturumu, salt okuma: api GET/graphql sorgu). Hata → OSError (çağıran "okunamadi" yazar)."""
+    try:
+        r = subprocess.run(["gh", *arg], capture_output=True, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise OSError("gh çalışmadı (%s)" % type(e).__name__)
+    if r.returncode:
+        raise OSError("gh %d döndü" % r.returncode)
+    return json.loads(r.stdout.decode("utf-8"))
+
+
+DAGITIM_BITTI = {"SUCCESS": "basarili", "INACTIVE": "basarili", "FAILURE": "hata", "ERROR": "hata"}   # öteki: sürüyor, sayılmaz
+
+
+def dagitim_siniflari(dugumler, sayac=None):
+    """Saf: GitHub dağıtım düğümleri [{createdAt, environment, latestStatus:{state}}] → sayaç (kaynak "dagitim", oturum "-").
+    Tarama B #1-#2: üretim başarılı → H5 + H18 (canlı sürüm) · önizleme başarılı → H5 · başarısız → H4 · hepsi H12 (birleşme/itme
+    kendiliğinden tetikler). SHA · dal · adres ALINMAZ."""
+    sayac = {} if sayac is None else sayac
+    say = {"bitti": 0, "suruyor": 0}
+    for n in dugumler:
+        try:
+            an = zaman_coz(n["createdAt"])
+            ortam = "uretim" if str(n.get("environment")) == "Production" else "onizleme"
+            son = DAGITIM_BITTI.get(((n.get("latestStatus") or {}).get("state") or "").upper())
+        except (KeyError, TypeError, ValueError):
+            continue
+        if not son:
+            say["suruyor"] += 1
+            continue
+        g = gun_of(an)
+        say["bitti"] += 1
+        say_ekle(sayac, "dagitim", "-", g, "H12")
+        say_ekle(sayac, "dagitim", "-", g, "H12", ortam)
+        if son == "basarili":
+            say_ekle(sayac, "dagitim", "-", g, "H5")
+            say_ekle(sayac, "dagitim", "-", g, "H5", ortam)
+            if ortam == "uretim":
+                say_ekle(sayac, "dagitim", "-", g, "H18")
+                say_ekle(sayac, "dagitim", "-", g, "H18", ortam)
+        else:
+            say_ekle(sayac, "dagitim", "-", g, "H4")
+            say_ekle(sayac, "dagitim", "-", g, "H4", ortam)
+    return sayac, say
+
+
+def oku_dagitim(simdi, depo=DEPO_AD, gun=SINIF_GUN):
+    sahip, ad = depo.split("/", 1)
+    sinir, dugumler, imlec = simdi - dt.timedelta(days=gun), [], None
+    for _ in range(20):                                                  # en çok 2000 dağıtım (ölçüm 27 Eyl: toplam 839)
+        q = ('query($o:String!,$n:String!,$c:String){repository(owner:$o,name:$n){deployments(first:100,after:$c,orderBy:'
+             '{field:CREATED_AT,direction:DESC}){pageInfo{hasNextPage endCursor} nodes{createdAt environment latestStatus{state}}}}}')
+        arg = ["api", "graphql", "-f", "query=" + q, "-F", "o=" + sahip, "-F", "n=" + ad] + (["-F", "c=" + imlec] if imlec else [])
+        d = _gh(*arg)["data"]["repository"]["deployments"]
+        dugumler += d["nodes"]
+        if not d["pageInfo"]["hasNextPage"] or any(zaman_coz(x["createdAt"]) < sinir for x in d["nodes"]):
+            break
+        imlec = d["pageInfo"]["endCursor"]
+    return dagitim_siniflari([x for x in dugumler if zaman_coz(x["createdAt"]) >= sinir])
+
+
+def github_siniflari(prlar, olaylar, sayac=None):
+    """Saf: PR'lar [{createdAt, closedAt, mergedAt, comments:{nodes:[{createdAt}]}}] + depo olayları [{type, created_at, payload:{ref_type}}]
+    → sayaç (kaynak "depo", oturum "-"). Tarama B #3-#6: PR açıldı H6 · birleşti H5 · birleşmeden kapandı H14 · yorum H10 ·
+    push H5 · dal açıldı H6 · dal silindi H14. PR başlığı, gövdesi, yorum metni, kişi adı, dal adı ALINMAZ."""
+    sayac = {} if sayac is None else sayac
+
+    def ekle(ts, sinif, alt):
+        try:
+            g = gun_of(zaman_coz(ts))
+        except (TypeError, ValueError):
+            return
+        say_ekle(sayac, "depo", "-", g, sinif)
+        say_ekle(sayac, "depo", "-", g, sinif, alt)
+    for p in prlar:
+        if p.get("createdAt"):
+            ekle(p["createdAt"], "H6", "pr_acildi")
+        if p.get("mergedAt"):
+            ekle(p["mergedAt"], "H5", "pr_birlesti")
+        elif p.get("closedAt"):
+            ekle(p["closedAt"], "H14", "pr_kapandi")
+        for c in ((p.get("comments") or {}).get("nodes") or []):
+            if isinstance(c, dict) and c.get("createdAt"):
+                ekle(c["createdAt"], "H10", "pr_yorum")
+    for e in olaylar:
+        t, ts = e.get("type"), e.get("created_at")
+        rt = (e.get("payload") or {}).get("ref_type")
+        if t == "PushEvent":
+            ekle(ts, "H5", "push")
+        elif t == "CreateEvent" and rt == "branch":
+            ekle(ts, "H6", "dal")
+        elif t == "DeleteEvent" and rt == "branch":
+            ekle(ts, "H14", "dal_silindi")
+    return sayac
+
+
+def oku_github(simdi, depo=DEPO_AD, gun=SINIF_GUN):
+    sahip, ad = depo.split("/", 1)
+    sinir, prlar, imlec = simdi - dt.timedelta(days=gun), [], None
+    for _ in range(10):
+        q = ('query($o:String!,$n:String!,$c:String){repository(owner:$o,name:$n){pullRequests(first:100,after:$c,orderBy:'
+             '{field:UPDATED_AT,direction:DESC}){pageInfo{hasNextPage endCursor} nodes{createdAt closedAt mergedAt updatedAt '
+             'comments(last:100){nodes{createdAt}}}}}}')
+        arg = ["api", "graphql", "-f", "query=" + q, "-F", "o=" + sahip, "-F", "n=" + ad] + (["-F", "c=" + imlec] if imlec else [])
+        d = _gh(*arg)["data"]["repository"]["pullRequests"]
+        prlar += d["nodes"]
+        if not d["pageInfo"]["hasNextPage"] or any(zaman_coz(x["updatedAt"]) < sinir for x in d["nodes"]):
+            break
+        imlec = d["pageInfo"]["endCursor"]
+    olaylar = []
+    for s in (1, 2, 3):                                                  # olay API'si son 300 olayı verir (tarama B #6)
+        parti = _gh("api", "repos/%s/events?per_page=100&page=%d" % (depo, s))
+        olaylar += [{"type": e.get("type"), "created_at": e.get("created_at"),
+                     "payload": {"ref_type": (e.get("payload") or {}).get("ref_type")}} for e in parti if isinstance(e, dict)]
+        if len(parti) < 100:
+            break
+    return github_siniflari(prlar, olaylar), {"pr": len(prlar), "olay": len(olaylar)}
+
+
+N8N_MOD = {"webhook": ("H10", "webhook"), "trigger": ("H12", "zamanli"), "cron": ("H12", "zamanli"), "manual": (None, "elle")}
+
+
+def n8n_sinif_sayaclari(akislar, calismalar, simdi, gun=N8N_GUN, sayac=None):
+    """Saf: akış listesi [{id, name, createdAt, updatedAt}] + çalışmalar → sayaç (kaynak "akis", oturum "-"). Tarama B #12-#14:
+    başarılı H5 / hatalı H4 (her biri gerçek · sınama · toplayıcının kendi yazımı diye alt dökümle) · webhook = gelen H10 · zamanlı =
+    tetiklenen H12 · akış sürümü (updatedAt) H5 akis_surum · yeni akış H6. Akış adı yalnız sınıf için okunur, pakete girmez."""
+    sayac = {} if sayac is None else sayac
+    sinir = simdi - dt.timedelta(days=gun)
+    ad = {str(w.get("id")): str(w.get("name", "")) for w in akislar}
+    for w in akislar:
+        for alan, sinif, alt in (("updatedAt", "H5", "akis_surum"), ("createdAt", "H6", "akis_yeni")):
+            try:
+                an = zaman_coz(w[alan])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if an >= sinir:
+                say_ekle(sayac, "akis", "-", gun_of(an), sinif)
+                say_ekle(sayac, "akis", "-", gun_of(an), sinif, alt)
+    for c in calismalar:
+        try:
+            sonuc = N8N_SONUC.get(c.get("status"))
+            an = zaman_coz(c["startedAt"])
+        except (KeyError, TypeError, ValueError, AttributeError):
+            continue
+        if not sonuc or an < sinir:
+            continue
+        kod, tur = n8n_sinif(ad.get(str(c.get("workflowId")), ""))
+        tur_alt = "toplayici" if kod is None else ("sinama" if tur == SINAMA_TUR else "gercek")
+        g = gun_of(an)
+        sinif = "H5" if sonuc == "basarili" else "H4"
+        say_ekle(sayac, "akis", "-", g, sinif)
+        say_ekle(sayac, "akis", "-", g, sinif, tur_alt)
+        msinif, malt = N8N_MOD.get(str(c.get("mode")), (None, "diger_mod"))
+        if msinif:
+            say_ekle(sayac, "akis", "-", g, msinif)
+            say_ekle(sayac, "akis", "-", g, msinif, malt)
+    return sayac
+
+
+_LOG_ZAMAN = re.compile(r"^(\d{4}-\d\d-\d\d) \d\d:\d\d:\d\d")
+
+
+def toplayici_log_siniflari(metin):
+    """Saf: launchd günlüğü (recla-hareket.log) → sayaç (kaynak "toplayici", oturum "-"). Kapsam eki (e) + tarama B #11: kesinti
+    NABZIN üzerine yazılmasın, ekle-yalnız H4 olsun. Zamanlı satır: "gönderildi" → H5 gonderim. Zamansız hata satırı (betik hiç
+    koşmadığı için zaman basamaz: exit 127) ÖNCEKİ zamanlı satırın gününe yazılır (yoksa sonrakinin): "No such file" → H4 dosya_yok,
+    öteki hata → H4 cikis. Bir Python traceback'i (çerçeveleri, istisna satırı, zincirli "During handling…" devamı) TEK kesintidir:
+    tek H4 (denetçi #89 B3). Günlüğün metni (yol, cevap gövdesi) pakete girmez."""
+    sayac, gun, bekleyen, iz = {}, None, [], None                    # iz: None · "govde" · "son" (istisna satırı geçti) · "zincir"
+    for l in metin.splitlines():
+        m = _LOG_ZAMAN.match(l)
+        k = katla(l)
+        if m:
+            gun, iz = m.group(1), None
+            for alt in bekleyen:
+                say_ekle(sayac, "toplayici", "-", gun, "H4")
+                say_ekle(sayac, "toplayici", "-", gun, "H4", alt)
+            bekleyen = []
+        elif iz == "govde":
+            if not l.strip() or l[:1] in (" ", "\t"):
+                continue
+            iz = "son"                                                    # istisna satırı: aynı kesintinin parçası
+            continue
+        elif iz:
+            if not l.strip():
+                continue
+            if "during handling of the above exception" in k or "above exception was the direct cause" in k:
+                iz = "zincir"
+                continue
+            if iz == "zincir" and "traceback (most recent call last)" in k:
+                iz = "govde"
+                continue
+            iz = None                                                     # traceback bitti: satır olağan yoldan sayılır
+        if not m and "traceback (most recent call last)" in k:
+            iz = "govde"
+        alt = None
+        if "no such file" in k or "command not found" in k:
+            alt = "dosya_yok"
+        elif re.search(r"traceback|hareketdurdu|error|hata:|durdu|exit(?: code)? [1-9]", k) and "gonderildi" not in k:
+            alt = "cikis"
+        if alt:
+            if gun:
+                say_ekle(sayac, "toplayici", "-", gun, "H4")
+                say_ekle(sayac, "toplayici", "-", gun, "H4", alt)
+            else:
+                bekleyen.append(alt)
+        elif "gonderildi" in k and gun and m:
+            say_ekle(sayac, "toplayici", "-", gun, "H5")
+            say_ekle(sayac, "toplayici", "-", gun, "H5", "gonderim")
+    return sayac
+
+
+def oku_toplayici_log(yol=None):
+    yol = pathlib.Path(yol or TOPLAYICI_LOG)
+    if not yol.is_file():
+        return {}, {"durum": "kurulmadi", "satir": 0}
+    try:
+        return toplayici_log_siniflari(yol.read_text(encoding="utf-8", errors="replace")), {"durum": "okundu"}
+    except OSError as e:
+        return {}, {"durum": "okunamadi", "satir": 0, "neden": type(e).__name__}
+
+
+_SHORTSTAT = re.compile(r"(\d+) files? changed(?:, (\d+) insertions?\(\+\))?(?:, (\d+) deletions?\(-\))?")
+
+
+def kod_siniflari(metin, onek="", sayac=None):
+    """Saf: `git log --first-parent --diff-merges=first-parent --shortstat --format=%x1e%cI` çıktısı → sayaç (kaynak "git", oturum "-",
+    H26 kodlanan): ana daldaki her adımın (PR birleşmesi dahil, birinci ebeveyne göre) dosya · eklenen · silinen satır sayısı ve adım
+    sayısı. onek "emek_": aynı ölçü `--no-merges` ile (dallarda yazılıp main'e ulaşan her commit; şefin 27 Eyl ölçüsü bu tanım).
+    Karakter sayısı ████ (yamanın tamamını okumak gerekir; 15 dk'lık turda ölçülmedi). Commit konusu, dosya adı ALINMAZ."""
+    sayac, gun = ({} if sayac is None else sayac), None
+    for l in metin.split("\n"):                     # splitlines() DEĞİL: \x1e'yi de satır sonu sayar, ayraç kaybolur
+        if l.startswith("\x1e"):
+            try:
+                gun = gun_of(zaman_coz(l[1:].strip()))
+            except ValueError:
+                gun = None
+                continue
+            say_ekle(sayac, "git", "-", gun, "H26", onek + "commit")
+            continue
+        m = _SHORTSTAT.search(l)
+        if m and gun:
+            for i, alt in ((1, "dosya"), (2, "eklenen"), (3, "silinen")):
+                if m.group(i):
+                    say_ekle(sayac, "git", "-", gun, "H26", onek + alt, int(m.group(i)))
+    return sayac
+
+
+def oku_kod(simdi, depo=DEPO, ref="origin/main", gun=SINIF_GUN):
+    bas = (simdi - dt.timedelta(days=gun)).astimezone(TR_SAAT).strftime("%Y-%m-%d")
+    sayac = {}
+    for onek, secim in (("", ["--first-parent", "--diff-merges=first-parent"]), ("emek_", ["--no-merges"])):
+        try:
+            r = subprocess.run(["git", "-C", str(depo), "log", ref, *secim, "--shortstat",
+                                "--since=%sT00:00:00+03:00" % bas, "--format=%x1e%cI"], capture_output=True, timeout=120)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            return {}, {"durum": "okunamadi", "neden": type(e).__name__}
+        if r.returncode:
+            return {}, {"durum": "okunamadi", "neden": "git %d" % r.returncode}
+        kod_siniflari(r.stdout.decode("utf-8", "replace"), onek, sayac)
+    return sayac, {"durum": "okundu"}
+
+
+def siniflar_paketle(sayac, simdi, gun=SINIF_GUN):
+    """Sayaç → paket listesi [[kaynak, oturum, gün, sınıf, alt, sayı], …]: yalnız son `gun` gün ve bugün (gelecek gün atılır), sıfır
+    atılır, sıralı. Ardından kapı (sinif_kapisi): kural dışı tek değer bütün listeyi DURDURUR."""
+    alt_g, ust_g = gun_of(simdi - dt.timedelta(days=gun)), gun_of(simdi + GELECEK_TOLERANS)
+    liste = sorted([list(k) + [v] for k, v in sayac.items() if v and alt_g <= k[2] <= ust_g])
+    sinif_kapisi(liste)
+    return liste
+
+
+def sinif_kapisi(liste):
+    """① YAPI: her öğe altı parçalı; kaynak · sınıf · alt kümeden, oturum 8 onaltılık ya da "-", gün tarih, sayı aralıkta.
+    ② METİN: listenin JSON'unda YASAK 0 (emniyet: değerler zaten kapalı kümeden). Kural dışı → DURUR (liste gönderilmez)."""
+    if not isinstance(liste, list):
+        raise HareketDurdu("sınıf: liste değil")
+    for x in liste:
+        if not (isinstance(x, list) and len(x) == 6):
+            raise HareketDurdu("sınıf: sayaç altı parçalı değil")
+        kaynak, oturum, gun, sinif, alt, n = x
+        if kaynak not in SINIF_KAYNAK or sinif not in HS.SINIF or alt not in ALT_KOD:
+            raise HareketDurdu("sınıf: kaynak · sınıf ya da alt kümede yok (serbest metin?)")
+        if not (oturum == "-" or (isinstance(oturum, str) and _KISA.match(oturum))):
+            raise HareketDurdu("sınıf: oturum kısa kimlik değil")
+        if not (isinstance(gun, str) and re.match(r"^\d{4}-\d\d-\d\d$", gun)):
+            raise HareketDurdu("sınıf: gün biçimi dışı")
+        if type(n) is not int or not (0 < n <= SINIF_UST):
+            raise HareketDurdu("sınıf: sayı aralık dışı")
+    if YASAK.search(json.dumps(liste, ensure_ascii=False)):
+        raise HareketDurdu("sınıf: listede yasak iz")
+    return True
+
+
+def sinif_ozeti(sayac, simdi):
+    """Kuru çıktı ve sınama için: sınıf başına toplam (alt "") · bugün · H4/H10/H12 alt dökümü · H25/H26 alanları. Tarama A'nın
+    tablosuyla karşılaştırılır (tüm zaman ↔ bugün)."""
+    bugun = gun_of(simdi)
+    out = {"toplam": {}, "bugun": {}, "kaynak": {}, "alt": {}}
+    for (kaynak, oturum, gun, sinif, alt), n in sayac.items():
+        if alt == "":
+            out["toplam"][sinif] = out["toplam"].get(sinif, 0) + n
+            out["kaynak"].setdefault(kaynak, {})
+            out["kaynak"][kaynak][sinif] = out["kaynak"][kaynak].get(sinif, 0) + n
+            if gun == bugun:
+                out["bugun"][sinif] = out["bugun"].get(sinif, 0) + n
+        elif sinif != "H3" and not (sinif == "H25" and oturum == "-"):
+            d = out["alt"].setdefault(sinif, {})
+            d[alt] = d.get(alt, 0) + n
+            if gun == bugun:
+                d = out["alt"].setdefault(sinif + "_bugun", {})
+                d[alt] = d.get(alt, 0) + n
+    return out
+
+
+def sinif_kaynak_durumu(ad, say, satir):
+    """0088 nabız kaynak durumu: durum · satir (sayaç sayısı) · dosya (okunan döküm) · suruyor (sonucu beklenen çağrı)."""
+    d = {"durum": say.get("durum") or "kurulmadi"}
+    if d["durum"] == "okundu":
+        d["satir"] = satir
+        for a in ("dosya", "suruyor"):
+            if isinstance(say.get(a), int):
+                d[a] = say[a]
+    return d
+
+
 # ——— Paket ————————————————————————————————————————————————————————————————————————————————————————————————
 def yapi_suz(satirlar):
     """D3: yapı kapısından geçmeyen SATIR atlanır ve sayılır (bütün paket düşmez). Atlanan satır pakete girmediği için
@@ -1502,12 +2025,33 @@ def paket_surumu(paket, surum):
     paketlerde (ajan_paketleri). 2: 0082 alanları, ajan satırı ve ajan kaynağının durumu yok. 1: 0078 alanları; konuşma ve ajan
     satırı sürüm 1'de taşınamaz, gitmez."""
     ana = [s for s in paket["satirlar"] if s["kaynak"] != "ajan"]
-    if surum >= 3:
-        return {"surum": 3, "satirlar": ana, "kaynaklar": paket.get("kaynaklar") or {}}
+    kaynaklar = paket.get("kaynaklar") or {}
+    if surum >= 4:                                   # 0088: + sınıf sayaçlarının ilk dilimi + yeni kaynak durumları
+        return {"surum": 4, "satirlar": ana, "kaynaklar": kaynaklar, "sv": HS.SURUM,
+                "siniflar": (paket.get("siniflar") or [])[:SINIF_PAKET]}
+    # 0088 uygulanmadan: "dal_esitleme" etiketi eski yazıcının sözlüğünde YOK (paket hepsi ya da hiç reddedilir) → eski etiket
+    ana = [eski_bicim(s) for s in ana]
+    kaynaklar = {k: v for k, v in kaynaklar.items() if k not in DIS_KAYNAK}
+    if surum == 3:
+        return {"surum": 3, "satirlar": ana, "kaynaklar": kaynaklar}
     if surum == 2:
         return {"surum": 2, "satirlar": [{k: s[k] for k in ALANLAR_V2} for s in ana],
-                "kaynaklar": {k: v for k, v in (paket.get("kaynaklar") or {}).items() if k != "ajan"}}
+                "kaynaklar": {k: v for k, v in kaynaklar.items() if k != "ajan"}}
     return {"surum": 1, "satirlar": [{k: s[k] for k in ALANLAR_V1} for s in ana if s["kaynak"] != "konusma"]}
+
+
+def eski_bicim(s):
+    """0088 öncesi yazıcı için dal eşitleme satırı eski etiketiyle gider (şişme 0088 uygulanınca düzelir; satır kimliği aynı)."""
+    if s["etiket"] != ESITLEME_ETIKET:
+        return s
+    return dict(s, etiket="birlesme_robot" if s["robot"] == "birlestirme" else "birlesme_insan")
+
+
+def sinif_paketleri(paket):
+    """Ana paketin taşıdığı ilk dilimden sonra kalan sınıf sayaçları: yalnız sayaç taşıyan sürüm 4 paketleri (satırlar boş)."""
+    kalan = (paket.get("siniflar") or [])[SINIF_PAKET:]
+    return [{"surum": 4, "satirlar": [], "kaynaklar": paket.get("kaynaklar") or {}, "sv": HS.SURUM,
+             "siniflar": kalan[i:i + SINIF_PAKET]} for i in range(0, len(kalan), SINIF_PAKET)]
 
 
 # ——— 0083 · ajan paketleri ve defter (yalnız yeni ya da değişen koşu gider) ——————————————————————————————————————————————————
@@ -1550,7 +2094,7 @@ def defter_yaz(defter, yol=None):
     os.replace(str(gecici), str(yol))
 
 
-def ajan_paketleri(satirlar, kaynaklar, ust_bayt=AJAN_PAKET_BAYT, ust_satir=AJAN_PAKET_SATIR):
+def ajan_paketleri(satirlar, kaynaklar, ust_bayt=AJAN_PAKET_BAYT, ust_satir=AJAN_PAKET_SATIR, surum=3):
     """Ajan satırları (adımlarıyla) sürüm 3 paketlerine bölünür: her paket en çok ust_satir satır ve ust_bayt bayt. En eskiden en yeniye
     (yarıda kesilen gönderimde defter yalnız giden paketleri işler). Her pakette bütün kaynak durumu (yazıcı nabzı değiştirir)."""
     paketler, parca, boy = [], [], 0
@@ -1563,7 +2107,13 @@ def ajan_paketleri(satirlar, kaynaklar, ust_bayt=AJAN_PAKET_BAYT, ust_satir=AJAN
         boy += b
     if parca:
         paketler.append(parca)
-    return [{"surum": 3, "satirlar": [ic_kanitsiz(s) for s in p], "kaynaklar": kaynaklar or {}} for p in paketler], paketler
+    # 0088: sürüm 4'te ajan paketi de sürüm 4 gider (satırlar aynı, sayaç yok): yazıcı yeni kaynak durumlarını nabızda KORUR. Sürüm 3
+    # paketi 0083 yazıcısına gider; o yeni kaynak adlarını tanımaz (hepsi ya da hiç) ve nabzın kaynak durumunu baştan yazar.
+    if surum >= 4:
+        return [{"surum": 4, "satirlar": [ic_kanitsiz(s) for s in p], "kaynaklar": kaynaklar or {}, "sv": HS.SURUM, "siniflar": []}
+                for p in paketler], paketler
+    eski = {k: v for k, v in (kaynaklar or {}).items() if k not in DIS_KAYNAK}
+    return [{"surum": 3, "satirlar": [ic_kanitsiz(s) for s in p], "kaynaklar": eski} for p in paketler], paketler
 
 
 def ajan_paketle(satirlar, gizli, simdi):
@@ -1592,10 +2142,13 @@ def ajan_paketle(satirlar, gizli, simdi):
     return gecen, say
 
 
-def topla(n8n=True, simdi=None, ajan=True):
+def topla(n8n=True, simdi=None, ajan=True, sinif=True, dis=True):
+    """sinif: 0088 sınıf sayaçları (oturum dökümleri · kodlanan · toplayıcı günlüğü; n8n anahtarı varsa akış). dis: ağ isteyen
+    sayaç kaynakları (GitHub dağıtım ve PR/olay: gh CLI, salt okuma). Sınama dis=False koşar (ağ 0)."""
     simdi = simdi or dt.datetime.now(TR_SAAT)
     soz = musteri_sozlugu() if ajan else None        # ilk iş: sözlük okunamazsa hiçbir kaynak okunmadan durur (gönderim yok)
     satirlar, gizli, notlar = [], set(), {}
+    sayac, sinif_not = {}, {}
     k, g, say = oku_kayit(simdi=simdi)
     satirlar += k; gizli |= g; notlar["kayit"] = dict(say, satir=len(k))
     gs, gg = oku_git(simdi=simdi)
@@ -1604,7 +2157,7 @@ def topla(n8n=True, simdi=None, ajan=True):
     if n8n and anahtar:
         try:
             nsay = {}
-            ns, ng = oku_n8n(anahtar, say=nsay)
+            ns, ng = oku_n8n(anahtar, say=nsay, ham=sayac if sinif else None, simdi=simdi)
             satirlar += ns; gizli |= ng
             notlar["n8n"] = dict(nsay, satir=len(ns), sinama=sum(1 for s in ns if s["tur"] == SINAMA_TUR))
         except (urllib.error.URLError, OSError, ValueError) as e:
@@ -1626,7 +2179,35 @@ def topla(n8n=True, simdi=None, ajan=True):
     else:
         notlar["ajan"] = {"durum": "kurulmadi", "satir": 0}
         paket["ajan"] = []
+    if sinif:
+        ot, osay = oku_oturum(simdi=simdi, ajan=ajan)
+        sayac.update(ot)
+        sinif_not["oturum"] = sinif_kaynak_durumu("oturum", osay, sum(1 for k in ot if k[0] == "oturum"))
+        notlar["oturum"] = osay
+        kd, ksay = oku_kod(simdi)
+        sayac.update(kd)
+        tl, tsay = oku_toplayici_log()
+        sayac.update(tl)
+        sinif_not["toplayici"] = sinif_kaynak_durumu("toplayici", tsay, len(tl))
+        for ad, fn in (("dagitim", oku_dagitim), ("depo", oku_github)):
+            if not dis:
+                sinif_not[ad] = {"durum": "kurulmadi"}
+                continue
+            try:
+                ds, dsay = fn(simdi)
+                sayac.update(ds)
+                sinif_not[ad] = {"durum": "okundu", "satir": len(ds)}
+                notlar[ad] = dsay
+            except (OSError, ValueError, KeyError, TypeError) as e:
+                sinif_not[ad] = {"durum": "okunamadi"}
+                notlar[ad] = {"atlandi": "okunamadı (%s)" % type(e).__name__}
+        paket["siniflar"] = siniflar_paketle(sayac, simdi)
+        notlar["sinif"] = {"sayac": len(sayac), "giden": len(paket["siniflar"]), "kod": ksay.get("durum"),
+                           "ozet": sinif_ozeti(sayac, simdi)}
+    else:
+        paket["siniflar"] = []
     paket["kaynaklar"] = kaynak_durumu(notlar)
+    paket["kaynaklar"].update(sinif_not)
     return paket, notlar, gizli
 
 
@@ -1796,7 +2377,7 @@ def yazici_surumu(url=None):
     cevabındaki "yazici" alanı (0082'nin okuyucusu 2 yazar, 0078'inki yazmaz). Okunamazsa 1: 0078 yazıcısı sürüm 2'yi REDDEDER
     (hepsi ya da hiç), sürüm 1 iki yazıcıya da gider. Dönüş (sürüm, neden)."""
     z = os.environ.get("RECLA_HAREKET_YAZICI", "").strip()
-    if z in ("1", "2", "3"):
+    if z in ("1", "2", "3", "4"):
         return int(z), "ortamdan"
     url = url or YOKLAMA_URL
     if not url.startswith("https://"):
@@ -1807,15 +2388,17 @@ def yazici_surumu(url=None):
             v = json.loads(f.read().decode("utf-8"))
     except (urllib.error.URLError, OSError, ValueError) as e:
         return 1, "okuyucu okunamadı (%s)" % type(e).__name__
-    if isinstance(v, dict) and v.get("yazici") in (2, 3):
-        return v["yazici"], "okuyucu yazici %d dedi" % v["yazici"]          # 2 = 0082 · 3 = 0083 (ajan satırı ve adımları)
+    if isinstance(v, dict) and v.get("yazici") in (2, 3, 4):
+        return v["yazici"], "okuyucu yazici %d dedi" % v["yazici"]          # 2 = 0082 · 3 = 0083 (ajan) · 4 = 0088 (sınıf sayacı)
     return 1, "okuyucuda yazici alanı yok (0082 uygulanmadı)"
 
 
 def gonder(paket):
     # D5: boş paket gönderilmez. Gönderilseydi nabız tazelenir, sayfa hiçbir iş görmeden "canlı" derdi.
-    if not paket.get("satirlar"):
+    if not paket.get("satirlar") and not paket.get("siniflar"):
         raise HareketDurdu("boş paket: gönderilmedi (sayfa hiçbir iş görmeden 'canlı' demesin)")
+    if paket.get("siniflar"):
+        sinif_kapisi(paket["siniflar"])                                   # son emniyet: ağa çıkmadan önce kapı bir daha
     sir = os.environ.get("RECLA_HAREKET_SIR", "").strip()
     if not sir:
         raise HareketDurdu("RECLA_HAREKET_SIR yok: kasa.sh n8n-api,robot-hareket -- ile koş (şef kurar)")
@@ -1927,12 +2510,13 @@ def sina():
         sina_onarim(kok)
         sina_konusma(kok)
         sina_ajan(kok)
+        sina_sinif(kok)
         # YEŞİL: gerçek kaynaklar (n8n anahtarı varsa o da). Kayıt kökü olmayan makinede (CI) atlanır ve bu SÖYLENİR.
         if not ROBOTLAR.is_dir():
             print("hareket sınama: KIRMIZI 1 çıktıda sır 0/%d · KIRMIZI 2 kapı %d/%d durdu · YEŞİL atlandı: kayıt kökü yok"
                   % (len(SIR), durdu, len(tuzak) + 1 + len(metin_tuzak)))
             return
-        p, notlar, _ = topla()
+        p, notlar, _ = topla(dis=False)
         print("hareket sınama: KIRMIZI 1 sahte kayıt 6 dizin + 3 çalışma + 1 birleşme → çıktıda sır 0/%d · "
               "KIRMIZI 2 kapı %d/%d durdu · YEŞİL gerçek paket %d satır %s" %
               (len(SIR), durdu, len(tuzak) + 1 + len(metin_tuzak), len(p["satirlar"]),
@@ -2363,6 +2947,223 @@ def sina_ajan(kok):
              len(tuzak) + 1))
 
 
+def sina_sinif(kok):
+    """0088 kırmızı/yeşil (sahte ~/.claude/projects, sahte git deposu, sahte günlük; gerçek dosya OKUNMAZ, ağ 0, yazma yalnız kok):
+    S1 ana oturum: her araç çağrısı tam bir sınıfa (H1 · H4 · H5 · H15) düşer, alt kümeler (H2 H6 H9 H11 H13 H14) ve ret türleri
+    (izin · çıkış · zaman · araç) tutar; sonucu gelmemiş yeni çağrı sayılmaz · S2 kopya oturum ve akışla yinelenen mesaj iki kez
+    sayılmaz · S3 alt ajan dökümü "ajan" kaynağında · S4 gelen (H10) · tetiklenen (H12) · jeton (H25, model adı yok, katman var) ·
+    S5 dış kaynakların saf dönüştürücüleri (dağıtım · GitHub · n8n · toplayıcı günlüğü · kodlanan) · S6 --first-parent: dala main'in
+    alınması "dal_esitleme" etiketiyle, sürüm 3 paketinde eski etiketle · S7 SIZINTI: komut · yol · mesaj · çıktı · e-posta · jeton · müşteri adı ·
+    dal · akış adı · model adı pakette 0 · S8 kapı: kural dışı sayaç DURUR, gönderilmez."""
+    simdi = dt.datetime(2026, 9, 27, 16, 0, tzinfo=TR_SAAT)
+    utc = lambda dk: (simdi - dt.timedelta(minutes=dk)).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    SIR = ("Kırlangıç", "kirlangic", "ali.veli", "/Users/ali", "gizli.txt", "ghp_", "fiyat-kirlangic-ozel", "proje-ana", "proje-kopya",
+           "claude-opus", "opus", "sonnet", "haiku", "Traceback", "olcum.py", "aaaaaaaa-1111", "Nermin", "Robot Hareketi", "0532",
+           "hareket-topla.sh", "Merge branch")
+    C = kok / "claude-sinif"
+    oturum_ad = "aaaaaaaa-1111-2222-3333-444444444444"
+    ana_dizin = C / "-Users-x-Documents-proje-ana"
+    ana_dizin.mkdir(parents=True)
+    sonuc = {}
+    satirlar = []
+
+    def u(dk, metin, koken=None, uuid=None):
+        d = {"type": "user", "timestamp": utc(dk), "uuid": uuid or "u%d" % dk, "message": {"role": "user", "content": metin}}
+        if koken:
+            d["origin"] = {"kind": koken}
+        return d
+
+    def a(dk, mid, model, araclar, usage=None):
+        m = {"id": mid, "role": "assistant", "model": model, "content": [{"type": "tool_use", "id": i, "name": n, "input": g} for i, n, g in araclar]}
+        if usage is not None:
+            m["usage"] = usage
+        return {"type": "assistant", "timestamp": utc(dk), "uuid": "a%s%d" % (mid, dk), "message": m}
+
+    def r(dk, sonuclar):
+        return {"type": "user", "timestamp": utc(dk), "uuid": "r%d" % dk, "message": {"role": "user", "content": [
+            dict({"type": "tool_result", "tool_use_id": i, "content": c}, **({"is_error": True} if e else {})) for i, c, e in sonuclar]}}
+
+    YOL = "/Users/ali/Documents/$/gizli.txt"
+    us1 = {"input_tokens": 10, "output_tokens": 100, "cache_read_input_tokens": 1000, "cache_creation_input_tokens": 50}
+    satirlar += [
+        u(400, "Kırlangıç Nakliyat için mail at ali.veli@kirlangic-nakliyat.com.tr, dosya " + YOL, "human"),
+        u(399, "[Cross-session] Nermin Hanım'ın notu", "peer"),
+        u(398, "<task-notification>ajan bitti</task-notification>", "task-notification"),
+        {"type": "attachment", "timestamp": utc(397), "uuid": "q1", "attachment": {"type": "queued_command", "prompt": "0532 111 22 33 ara",
+                                                                                   "commandMode": "prompt", "origin": {"kind": "human"}}},
+        {"type": "attachment", "timestamp": utc(396), "uuid": "h1", "attachment": {"type": "hook_success", "hookEvent": "SessionStart"}},
+        {"type": "attachment", "timestamp": utc(395), "uuid": "h2", "attachment": {"type": "hook_additional_context",
+                                                                                   "hookEvent": "UserPromptSubmit", "content": YOL}},
+        {"type": "system", "subtype": "stop_hook_summary", "timestamp": utc(394), "uuid": "h3"},
+        a(360, "m1", "claude-opus-5-5", [("t1", "Bash", {"command": "cat " + YOL, "description": "Kırlangıç dosyası"})], us1),
+        a(360, "m1", "claude-opus-5-5", [("t2", "Bash", {"command": "sed -i s/a/b/ /Users/ali/x.txt"}),
+                                         ("t3", "Bash", {"command": "git push origin fiyat-kirlangic-ozel"}),
+                                         ("t4", "Bash", {"command": "rm -rf /Users/ali/gizli"}),
+                                         ("t5", "Bash", {"command": "python3 olcum.py --kuru"}),
+                                         ("t6", "Bash", {"command": "npm test"}),
+                                         ("t7", "Edit", {"file_path": YOL, "old_string": "Kırlangıç", "new_string": "x"}),
+                                         ("t8", "Read", {"file_path": YOL}),
+                                         ("t9", "Write", {"file_path": YOL, "content": "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8"}),
+                                         ("t10", "SendMessage", {"to": "kirlangic", "message": "Nermin Hanım"}),
+                                         ("t11", "Agent", {"description": "Kırlangıç teklif", "prompt": YOL}),
+                                         ("t12", "ScheduleWakeup", {"delaySeconds": 60}),
+                                         ("t13", "Bash", {"command": "node sunucu.js", "run_in_background": True}),
+                                         ("t14", "mcp__claude-in-chrome__computer", {"action": "screenshot"}),
+                                         ("t15", "mcp__ccd_session_mgmt__archive_session", {"session": "x"}),
+                                         ("t16", "Bash", {"command": "node --test test/*.test.mjs"}),
+                                         ("t17", "Bash", {"command": 'grep -F "Kırlangıç Nakliyat" ' + YOL}),
+                                         ("t20", "Bash", {"command": "ls /Users/ali"})], us1),
+        r(355, [("t1", "Kırlangıç ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8", False), ("t2", "", False), ("t3", "ok", False),
+                ("t4", "Permission to use Bash has been denied. " + YOL, True),
+                ("t5", "Exit code 1\nTraceback (most recent call last): Kırlangıç", True),
+                ("t6", "Command timed out after 2m 0s", True),
+                ("t7", "<tool_use_error>String to replace not found in file. " + YOL + "</tool_use_error>", True),
+                ("t8", "gizli içerik", False), ("t9", "ok", False), ("t10", "ok", False), ("t11", "Kırlangıç raporu", False),
+                ("t12", "ok", False), ("t13", "ok", False), ("t14", [{"type": "text", "text": "ekran"}], False), ("t15", "ok", False),
+                ("t16", "ok", False), ("t17", "Kırlangıç Nakliyat", False), ("t20", "Exit code 2\nls: /Users/ali: No such file", False)]),
+        a(480, "m2", "claude-sonnet-4-6", [("t18", "Bash", {"command": "cat " + YOL})],                     # 8 sa önce, sonuç yok → yarım
+          {"input_tokens": 5, "output_tokens": 20}),
+        a(30, "m3", "claude-opus-5-5", [("t19", "Bash", {"command": "cat " + YOL})]),                         # 30 dk önce, sonuç yok → sürüyor
+        a(29, "m4", "<synthetic>", [], {"input_tokens": 999, "output_tokens": 999}),                        # sentetik: sayılmaz
+    ]
+    metin = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in satirlar) + "{bozuk satır\n"
+    (ana_dizin / (oturum_ad + ".jsonl")).write_text(metin, encoding="utf-8")
+    kopya = C / "-Users-x-Documents-proje-kopya"
+    kopya.mkdir()
+    (kopya / (oturum_ad + ".jsonl")).write_text(metin, encoding="utf-8")                 # kopyalanmış oturum: sayı değişmemeli
+    alt = ana_dizin / oturum_ad / "subagents"
+    alt.mkdir(parents=True)
+    (alt / "agent-a1a1a1a1a1a1a1a1a.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in (
+        a(300, "m5", "claude-haiku-4-5", [("v1", "Grep", {"pattern": "Kırlangıç"}), ("v2", "Bash", {"command": "cat " + YOL})],
+          {"input_tokens": 1, "output_tokens": 2}),
+        r(299, [("v1", "Kırlangıç", False), ("v2", "The user doesn't want to proceed with this tool use.", True)]),
+        # B1 (denetçi #89): alt ajan dökümü akış sırasında aynı mesaja ARTAN usage yazar; mesaj başına SON satır sayılır
+        a(298, "m6", "claude-haiku-4-5", [], {"input_tokens": 1, "output_tokens": 5}),
+        a(298, "m6", "claude-haiku-4-5", [], {"input_tokens": 1, "output_tokens": 50}))), encoding="utf-8")
+    dosyalar_once = sorted(str(p) for p in kok.rglob("*"))
+
+    sayac, osay = oku_oturum(C, simdi)
+    G = "2026-09-27"
+    o = lambda s, alt_="", k="oturum", ot="aaaaaaaa": sayac.get((k, ot, G, s, alt_), 0)
+    # S1 · bölüşüm ve alt kümeler
+    s1 = {s: o(s) for s in ("H1", "H2", "H3", "H4", "H5", "H6", "H9", "H11", "H13", "H14", "H15", "H18")}
+    assert s1 == {"H1": 4, "H2": 2, "H3": 19, "H4": 5, "H5": 9, "H6": 4, "H9": 1, "H11": 1, "H13": 2, "H14": 1, "H15": 1, "H18": 0}, s1
+    assert o("H1") + o("H4") + o("H5") + o("H15") == o("H3"), "bölüşüm: her sonuçlu çağrı tek sınıfa"
+    assert {x: o("H4", x) for x in HS.RET} == {"izin": 1, "cikis": 2, "zaman": 1, "arac": 1, "kesilen": 0, "diger": 0}
+    assert o("H13", "arka_plan") == 1 and o("H15", "sonucsuz") == 1 and osay["suruyor"] == 1, (osay, o("H13", "arka_plan"))
+    assert o("H3", "bash", ot="-") == 11 and o("H3", "mcp_tarayici", ot="-") == 1 and o("H3", "mcp_kapatma", ot="-") == 1
+    # S2 · kopya ve yinelenen mesaj · S3 alt ajan
+    assert osay["dosya"] == 2 and osay["alt_dosya"] == 1 and osay["arac"] == 21, osay
+    aj = {s: o(s, k="ajan") for s in ("H1", "H3", "H4")}
+    assert aj == {"H1": 1, "H3": 2, "H4": 1} and o("H4", "izin", k="ajan") == 1, aj
+    # S4 · gelen · tetiklenen · jeton
+    assert {x: o("H10", x) for x in ("kullanici", "oturumlar_arasi", "bildirim")} == {"kullanici": 2, "oturumlar_arasi": 1, "bildirim": 1}
+    assert o("H10") == 4 and o("H12") == 3 and o("H12", "oturum_basi") == 1 and o("H12", "durma_kancasi") == 1
+    assert {x: o("H25", x) for x in HS.H25_ALT} == {"girdi": 15, "cikti": 120, "onbellek_okuma": 1000, "onbellek_yazma": 50, "mesaj": 2}
+    assert o("H25", "cikti_buyuk", ot="-") == 100 and o("H25", "cikti_orta", ot="-") == 20
+    aj25 = {x: o("H25", x, k="ajan") for x in ("girdi", "cikti", "mesaj")}
+    assert aj25 == {"girdi": 2, "cikti": 52, "mesaj": 2}, "artan usage: mesaj başına son satır (2 + 50): %s" % aj25
+    assert o("H25", "") == 0, "jetonun sınıf toplamı yok (birimler toplanmaz)"
+    # S5 · dış kaynakların saf dönüştürücüleri
+    d, dsay = dagitim_siniflari([{"createdAt": utc(60), "environment": "Production", "latestStatus": {"state": "SUCCESS"}, "sha": "9f3c2a1"},
+                                 {"createdAt": utc(70), "environment": "Production", "latestStatus": {"state": "INACTIVE"}},
+                                 {"createdAt": utc(80), "environment": "Preview", "latestStatus": {"state": "FAILURE"}, "ref": SIR[6]},
+                                 {"createdAt": utc(90), "environment": "Preview", "latestStatus": {"state": "SUCCESS"}},
+                                 {"createdAt": utc(5), "environment": "Preview", "latestStatus": {"state": "IN_PROGRESS"}}])
+    dg = lambda s, x="": d.get(("dagitim", "-", G, s, x), 0)
+    assert (dg("H5"), dg("H5", "uretim"), dg("H18"), dg("H4"), dg("H4", "onizleme"), dg("H12"), dsay["suruyor"]) == (3, 2, 2, 1, 1, 4, 1)
+    gh = github_siniflari([{"createdAt": utc(100), "mergedAt": utc(50), "title": "Kırlangıç", "comments": {"nodes": [{"createdAt": utc(40),
+                                                                                                                     "body": "ali.veli@x.com"}]}},
+                           {"createdAt": utc(100), "closedAt": utc(20)}, {"createdAt": utc(10), "comments": {"nodes": [{"createdAt": utc(9)}]}}],
+                          [{"type": "PushEvent", "created_at": utc(5), "actor": "ali"}, {"type": "PushEvent", "created_at": utc(6)},
+                           {"type": "CreateEvent", "created_at": utc(7), "payload": {"ref_type": "branch", "ref": SIR[6]}},
+                           {"type": "CreateEvent", "created_at": utc(7), "payload": {"ref_type": "tag"}},
+                           {"type": "DeleteEvent", "created_at": utc(8), "payload": {"ref_type": "branch"}}])
+    gg = lambda s, x="": gh.get(("depo", "-", G, s, x), 0)
+    assert (gg("H6", "pr_acildi"), gg("H5", "pr_birlesti"), gg("H14", "pr_kapandi"), gg("H10", "pr_yorum"), gg("H5", "push"),
+            gg("H6", "dal"), gg("H14", "dal_silindi"), gg("H5"), gg("H6"), gg("H14")) == (3, 1, 1, 2, 2, 1, 1, 3, 4, 2), gh
+    ak = [{"id": "W1", "name": "Recla - Kırlangıç Özel Akış (ali.veli@kirlangic-nakliyat.com.tr)", "updatedAt": utc(100), "createdAt": "2026-08-01T00:00:00Z"},
+          {"id": "W2", "name": "Recla - Robot Hareketi (toplayıcı → robot_hareket, webhook)"}, {"id": "W3", "name": "Deneme [SINAMA 27 Eyl]"}]
+    ca = [{"workflowId": "W1", "status": "success", "mode": "webhook", "startedAt": utc(50)},
+          {"workflowId": "W1", "status": "error", "mode": "trigger", "startedAt": utc(55)},
+          {"workflowId": "W2", "status": "success", "mode": "webhook", "startedAt": utc(56)},
+          {"workflowId": "W3", "status": "success", "mode": "manual", "startedAt": utc(57)},
+          {"workflowId": "W1", "status": "running", "mode": "webhook", "startedAt": utc(58)},
+          {"workflowId": "W1", "status": "success", "mode": "webhook", "startedAt": utc(60 * 24 * 8)}]
+    n8 = n8n_sinif_sayaclari(ak, ca, simdi)
+    ng = lambda s, x="": n8.get(("akis", "-", G, s, x), 0)
+    assert (ng("H5"), ng("H5", "gercek"), ng("H5", "toplayici"), ng("H5", "sinama"), ng("H5", "akis_surum"), ng("H4", "gercek"),
+            ng("H10", "webhook"), ng("H12", "zamanli"), ng("H6")) == (4, 1, 1, 1, 1, 1, 2, 1, 0), n8
+    log = ("2026-09-26 23:00:00 gönderildi: 10 satır → 200 · {\"ok\":true}\n" +
+           "/bin/bash: /Users/ali/Documents/Recla/hareket-toplayici/tools/launchd/hareket-topla.sh: No such file or directory\n" * 2 +
+           "2026-09-27 08:37:00 gönderildi: 12 satır → 200 · {}\nTraceback (most recent call last):\n2026-09-27 09:00:00 gönderildi: 1 satır → 200\n"
+           # B3 (denetçi #89): tek kesintinin (zincirli) traceback'i TEK H4; ardından gelen ayrı "No such file" ayrı sayılır
+           "Traceback (most recent call last):\n  File \"/x/hareket.py\", line 9, in <module>\n    raise HareketDurdu(\"kapı\")\n"
+           "HareketDurdu: kapı durdu\n\nDuring handling of the above exception, another exception occurred:\n\n"
+           "Traceback (most recent call last):\n  File \"/x/hareket.py\", line 12, in <module>\n    sys.exit(2)\nSystemExit: 2\n"
+           "/bin/bash: /x/hareket-topla.sh: No such file or directory\n")
+    tl = toplayici_log_siniflari(log)
+    tg = lambda g, s, x="": tl.get(("toplayici", "-", g, s, x), 0)
+    assert (tg("2026-09-26", "H4", "dosya_yok"), tg("2026-09-26", "H5", "gonderim"), tg(G, "H4", "cikis"), tg(G, "H5", "gonderim"),
+            tg(G, "H4", "dosya_yok"), tg(G, "H4")) == (2, 1, 2, 2, 1, 3), tl
+    kd = kod_siniflari("\x1e2026-09-27T10:00:00+03:00\n\n 3 files changed, 40 insertions(+), 2 deletions(-)\n\x1e2026-09-27T11:00:00+03:00\n\n"
+                       " 1 file changed, 1 deletion(-)\n")
+    assert {k[4]: v for k, v in kd.items()} == {"commit": 2, "dosya": 4, "eklenen": 40, "silinen": 3}, kd
+    # S6 · --first-parent: dala main'in alınması birleşme sayılmaz
+    g = kok / "depo-sinif"; g.mkdir()
+    e = dict(os.environ, GIT_AUTHOR_NAME="a", GIT_AUTHOR_EMAIL="a@b.c", GIT_COMMITTER_NAME="a", GIT_COMMITTER_EMAIL="a@b.c",
+             GIT_AUTHOR_DATE="2026-09-27T10:00:00+03:00", GIT_COMMITTER_DATE="2026-09-27T10:00:00+03:00")
+    for x in (["init", "-q", "-b", "main"], ["commit", "-q", "--allow-empty", "-m", "ilk"], ["checkout", "-q", "-b", SIR[6]],
+              ["commit", "-q", "--allow-empty", "-m", "dal işi"], ["checkout", "-q", "main"], ["commit", "-q", "--allow-empty", "-m", "ana işi"],
+              ["checkout", "-q", SIR[6]], ["merge", "-q", "--no-ff", "main", "-m", "Merge branch 'main' into " + SIR[6]],
+              ["checkout", "-q", "main"], ["merge", "-q", "--no-ff", SIR[6], "-m", "Merge pull request #5 from uzayzihin/" + SIR[6]]):
+        subprocess.run(["git", "-C", str(g)] + x, check=True, env=e, capture_output=True)
+    gs, ggz = oku_git(g, "main", "2026-09-01")
+    assert sorted((s["tur"], s["etiket"], s["pr"]) for s in gs) == [("birlesme", "birlesme_insan", 5), ("birlesme", "dal_esitleme", None)], gs
+    eski = paket_surumu({"satirlar": gs, "kaynaklar": {"git": {"durum": "okundu"}, "oturum": {"durum": "okundu"}}}, 3)
+    assert sorted(s["etiket"] for s in eski["satirlar"]) == ["birlesme_insan", "birlesme_insan"] and "oturum" not in eski["kaynaklar"], eski
+    # S7 · SIZINTI: bütün sayaçlar tek pakette; sır 0
+    hepsi = {}
+    for parca in (sayac, d, gh, n8, tl, kd):
+        hepsi.update(parca)
+    liste = siniflar_paketle(hepsi, simdi)
+    yeni = paket_surumu({"satirlar": gs, "kaynaklar": {"oturum": sinif_kaynak_durumu("oturum", osay, len(liste))}, "siniflar": liste}, 4)
+    assert yeni["surum"] == 4 and yeni["sv"] == HS.SURUM and len(yeni["siniflar"]) == len(liste) > 50, (len(liste), yeni.keys())
+    assert ESITLEME_ETIKET in {s["etiket"] for s in yeni["satirlar"]}
+    metin = json.dumps({k: v for k, v in yeni.items() if k != "satirlar"}, ensure_ascii=False)
+    sizan = [x for x in SIR if x.lower() in metin.lower() or katla(x) in katla(metin)]
+    assert not sizan, "sınıf paketinde sır: %s" % sizan
+    metin_kapisi(json.dumps(ozetsiz(yeni), ensure_ascii=False), ggz)
+    # S8 · kapı
+    tuzak = [["oturum", "aaaaaaaa", G, "H1", "kirlangic", 1], ["oturum", "/Users/ali", G, "H1", "", 1], ["n8n", "-", G, "H1", "", 1],
+             ["oturum", "-", G, "H99", "", 1], ["oturum", "-", "27 Eylül", "H1", "", 1], ["oturum", "-", G, "H1", "", -1],
+             ["oturum", "-", G, "H1", "", "3"], ["oturum", "-", G, "H1", "", 1, "fazla"], ["oturum", "aaaaaaaa-1111", G, "H1", "", 1],
+             ["oturum", "-", G, "H1", "", True], ["oturum", "-", G, "H1", "", SINIF_UST + 1]]
+    durdu = 0
+    for t in tuzak:
+        try:
+            sinif_kapisi(liste + [t]); raise AssertionError("S8 sınıf kapısı kaçırdı: %r" % (t,))
+        except HareketDurdu:
+            durdu += 1
+    try:
+        gonder({"surum": 4, "satirlar": [], "siniflar": [], "sv": 1}); raise AssertionError("boş sınıf paketi gönderilecekti")
+    except HareketDurdu:
+        durdu += 1
+    try:
+        gonder({"surum": 4, "satirlar": [], "siniflar": [tuzak[0]], "sv": 1}); raise AssertionError("kapısız sınıf paketi gönderilecekti")
+    except HareketDurdu:
+        durdu += 1
+    kalan = sinif_paketleri({"siniflar": [["git", "-", G, "H26", "commit", i + 1] for i in range(SINIF_PAKET * 2 + 7)], "kaynaklar": {}})
+    assert [len(p["siniflar"]) for p in kalan] == [SINIF_PAKET, 7] and all(p["satirlar"] == [] for p in kalan)
+    yazilan = sorted(set(str(p) for p in kok.rglob("*")) - set(dosyalar_once) - {str(p) for p in g.rglob("*")} - {str(g)})
+    assert not yazilan, "sınama dosya yazdı: %s" % yazilan
+    print("hareket sınıf sınaması: S1 ana oturum H3 %d = H1 %d + H4 %d + H5 %d + H15 %d · ret izin/çıkış/zaman/araç 1/2/1/1 · "
+          "S2 kopya oturum ve yinelenen mesaj 1 kez · S3 alt ajan ayrı kaynak · S4 gelen %d · tetiklenen %d · jeton mesaj %d · "
+          "S5 dağıtım · GitHub · n8n · günlük · kodlanan · S6 dal eşitleme ayrı, sürüm 3'te eski etiket · "
+          "S7 sızıntı 0/%d (%d sayaç) · S8 kırmızı %d/%d kapıda durdu · yazılan dosya 0"
+          % (o("H3"), o("H1"), o("H4"), o("H5"), o("H15"), o("H10"), o("H12"), o("H25", "mesaj"), len(SIR), len(liste), durdu, len(tuzak) + 2))
+
+
 def anlik_yaz(o, yol, gz=False):
     """Basılı son durum / önizleme / yayın dosyası: ÖNCE kapılar (yayin_kapisi), SONRA yazım. Kapı durursa yazılan dosya 0."""
     metin = json.dumps(o, ensure_ascii=False, indent=None if gz else 0) + "\n"
@@ -2403,6 +3204,25 @@ def ajan_yayin(ajan_satirlari, simdi, kaynaklar=None, izinli=()):
             "tum_kosular": [dict(ajan_satiri(s, None, izinli), adimlar=[list(a) for a in s["adimlar"]]) for s in aj]}
 
 
+def sinif_notu(notlar):
+    """Kuru çıktının sınıf bölümü (0088): sınıf başına toplam ve bugün · H4 ret türü · H10 gelen · H25 jeton · H26 kodlanan ·
+    kaynak başına. Tarama A (27 Eyl 16:1x) sayılarıyla karşılaştırılır; ölçülemeyen kaynak durumuyla yazılır."""
+    n = notlar.get("sinif")
+    if not n:
+        return "sınıf: kurulmadi"
+    o = n["ozet"]
+    sira = lambda d: " · ".join("%s %d" % (k, d[k]) for k in sorted(d, key=lambda x: (len(x), x)))
+    satir = ["SINIF (sayaç %d · pakete giden %d · sv %d) · oturum: %s" % (n["sayac"], n["giden"], HS.SURUM,
+                                                                          json.dumps(notlar.get("oturum"), ensure_ascii=False)),
+             "  tüm zaman: " + sira(o["toplam"]), "  bugün:     " + sira(o["bugun"])]
+    for k in sorted(o["kaynak"]):
+        satir.append("  kaynak %-9s %s" % (k, sira(o["kaynak"][k])))
+    for k in ("H4", "H4_bugun", "H10", "H10_bugun", "H12", "H25", "H25_bugun", "H26", "H26_bugun", "H5", "H6", "H14", "H18"):
+        if k in o["alt"]:
+            satir.append("  %-9s %s" % (k, sira(o["alt"][k])))
+    return "\n".join(satir)
+
+
 def konusma_notu(k):
     """Toplayıcı çıktısındaki konuşma satırı: okunan · alınan · gizlilik süzgecinin sebep sebep reddettiği · kanıtsız · tekrar."""
     if (k or {}).get("durum") != "okundu":
@@ -2415,6 +3235,7 @@ def konusma_notu(k):
 
 EK_0083 = {"robot": list(ROL), "tur": [AJAN_TUR], "sonuc": ["bitti", "durduruldu"], "kaynak": ["ajan"], "sahip": [GENEL_MUSTERI],
            "etiket": ["ajan_kosusu"]}                        # 0083'ün kümelere eklediği (0078/0082 sınamaları bunları çıkarıp karşılaştırır)
+EK_0088 = {"etiket": [ESITLEME_ETIKET]}             # 0088'in eklediği (0078/0082/0083 sınamaları bunu da çıkarır)
 
 
 def gonder_hepsi(paket, notlar, simdi, surum, defter_yolu=None):
@@ -2423,13 +3244,19 @@ def gonder_hepsi(paket, notlar, simdi, surum, defter_yolu=None):
     turda gider. Sürüm 3 değilse ajan koşusu GİTMEZ (0083 uygulanmadı) ve bu yazılır."""
     p = paket_surumu(paket, surum)
     durum, govde = gonder(p)
-    out = ["ana paket: %d satır → %d · %s" % (len(p["satirlar"]), durum, govde[:160])]
+    out = ["ana paket: %d satır · %d sınıf sayacı → %d · %s" % (len(p["satirlar"]), len(p.get("siniflar") or []), durum, govde[:160])]
+    if surum >= 4:
+        for sp in sinif_paketleri(paket):
+            d2, g2 = gonder(sp)
+            out.append("sınıf paketi: %d sayaç → %d" % (len(sp["siniflar"]), d2))
+    else:
+        out.append("sınıf sayacı GÖNDERİLMEDİ: yazıcı sürüm %d (0088 uygulanmadı)" % surum)
     if surum < 3:
         out.append("ajan koşusu GÖNDERİLMEDİ: yazıcı sürüm %d (0083 uygulanmadı)" % surum)
         return out
     defter = defter_oku(defter_yolu)
     giden = gonderilecek(paket.get("ajan") or [], defter)
-    paketler, parcalar = ajan_paketleri(giden, paket.get("kaynaklar"))
+    paketler, parcalar = ajan_paketleri(giden, paket.get("kaynaklar"), surum=surum)
     n = 0
     for pk, parca in zip(paketler, parcalar):
         durum, govde = gonder(pk)
@@ -2448,10 +3275,18 @@ def main(argv):
         print(json.dumps({"etiket": ETIKET, "robot": ROBOT, "tur": TUR, "sonuc": SONUC, "kaynak": KAYNAK, "kanit": KANIT,
                           "sahip": SAHIP, "musteri_sahip": MUSTERI_SAHIP, "rol": ROL, "rol_ad": ROL_AD, "ust": UST, "ust_ad": UST_AD,
                           "tus": TUS, "tus_ad": TUS_AD, "ajan_sonuc": AJAN_SONUC, "adim_tur": ADIM_TUR, "adim_ad": ADIM_AD,
-                          "ek_0083": EK_0083}, ensure_ascii=False, indent=1))
+                          "ek_0083": EK_0083, "ek_0088": EK_0088, "sinif": HS.SINIF, "sinif_ad": HS.SINIF_AD, "sinif_kaynak": SINIF_KAYNAK,
+                          "ret": HS.RET, "alt_kod": sorted(ALT_KOD), "dis_kaynak": DIS_KAYNAK, "sv": HS.SURUM},
+                         ensure_ascii=False, indent=1))
         return
     simdi = dt.datetime.now(TR_SAAT)
-    paket, notlar, _ = topla(simdi=simdi)
+    # Sınıf sayacı yalnız sürüm 4 paketinde taşınır: eski sürümün JSON'u için okunmaz (sınamalar 3 kez koşar, dökümler ~30 sn).
+    # Ağ isteyen sayaç kaynakları (gh): --dis-yok ya da RECLA_HAREKET_DIS=0 ile kapanır (sınamalar ağsız koşar).
+    json_surum = int(argv[argv.index("--surum") + 1]) if "--surum" in argv else 1
+    sinif = not ("--kuru" in argv and "--json" in argv and json_surum < 4) and not any(
+        a in argv for a in ("--anlik", "--sahip-anlik", "--tam-anlik", "--ajan-yayin", "--ajan-kanit")) or "--gonder" in argv
+    dis = "--dis-yok" not in argv and os.environ.get("RECLA_HAREKET_DIS", "1").strip() != "0"
+    paket, notlar, _ = topla(simdi=simdi, sinif=sinif, dis=dis)
     if "--tam-anlik" in argv:
         yol = pathlib.Path(argv[argv.index("--tam-anlik") + 1])
         o = gorunur_ozet(paket["satirlar"] + paket["ajan"], simdi, None, n=500, kaynaklar=paket.get("kaynaklar"))
@@ -2495,9 +3330,10 @@ def main(argv):
     if "--kuru" in argv:
         if "--json" in argv:
             surum = int(argv[argv.index("--surum") + 1]) if "--surum" in argv else 1
-            if surum >= 3:   # --gonder'in boş defterle göndereceği paketlerin hepsi (ana + ajan)
-                pk, _ = ajan_paketleri(paket["ajan"], paket.get("kaynaklar"))
-                print(json.dumps({"paketler": [paket_surumu(paket, 3)] + pk}, ensure_ascii=False))
+            if surum >= 3:   # --gonder'in boş defterle göndereceği paketlerin hepsi (ana + [sınıf] + ajan)
+                pk, _ = ajan_paketleri(paket["ajan"], paket.get("kaynaklar"), surum=surum)
+                ek = sinif_paketleri(paket) if surum >= 4 else []
+                print(json.dumps({"paketler": [paket_surumu(paket, surum)] + ek + pk}, ensure_ascii=False))
             else:
                 print(json.dumps(paket_surumu(paket, surum), ensure_ascii=False, indent=1))
             return
@@ -2522,7 +3358,8 @@ def main(argv):
             jt = [s["jeton"] for s in aj if s["jeton"] is not None]
             print("ajan jeton: ölçülen %d koşu · ölçülemeyen %d · son çağrı toplamı medyan %s" % (
                 len(jt), len(aj) - len(jt), sorted(jt)[len(jt) // 2] if jt else "-"))
-        print("kaynaklar: %s" % json.dumps({k: v for k, v in notlar.items() if k != "ajan"}, ensure_ascii=False))
+        print(sinif_notu(notlar))
+        print("kaynaklar: %s" % json.dumps({k: v for k, v in notlar.items() if k not in ("ajan", "sinif", "oturum")}, ensure_ascii=False))
         for s in paket["satirlar"][:12]:
             print("  %s  %-13s %-15s %-10s %-5s %s" % (s["zaman"][:16], s["robot"], s["tur"], s["sonuc"], s["pr"] or "", ETIKET[s["etiket"]][0]))
     if not any(a in argv for a in ("--anlik", "--gonder", "--kuru", "--sahip-anlik", "--tam-anlik", "--ajan-yayin", "--ajan-kanit")):
