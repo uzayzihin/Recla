@@ -368,7 +368,7 @@ async function senaryoTavan(h) {
   assert.deepEqual(r51.js(), { ok: false, reason: 'rate_total' });
   assert.equal(cagrilar.length, 0, '51. istek n8n\'e gitmedi');
 }
-test('yeşil: K44 tavan bu dosyada — IP 3/gün (4. → rate_ip) · toplam 50/gün (51. → rate_total) · aşan istek n8n\'e gitmez · bal küpü/bozuk form hak yemez', async () => {
+test('yeşil: K44 tavan bu dosyada: IP 3/gün (4. → rate_ip) · toplam 50/gün (51. → rate_total) · aşan istek n8n\'e gitmez · bal küpü/bozuk form hak yemez', async () => {
   await logla(() => senaryoTavan(gercek));
 });
 test('kırmızı: tavan çağrısı çıkarılırsa (d2237ee hâli: tavan yalnız n8n\'de) test yakalar', async () => {
@@ -386,7 +386,7 @@ test('kırmızı: tavan kontrolü doğrulamadan ÖNCE yapılırsa bozuk form hak
   await logla(() => assert.rejects(() => senaryoTavan(h)));
 });
 
-test('yeşil: gunlukHakAl — gün değişince (Europe/Istanbul) sayaç sıfırlanır', () => {
+test('yeşil: gunlukHakAl: gün değişince (Europe/Istanbul) sayaç sıfırlanır', () => {
   const h = yukle(KAYNAK);
   const gun1 = Date.parse('2026-09-27T20:00:00Z'); // İstanbul 23:00
   const gun2 = Date.parse('2026-09-27T21:30:00Z'); // İstanbul 00:30, ertesi gün
@@ -402,7 +402,7 @@ test('kırmızı: gün anahtarı UTC olursa İstanbul gece yarısı sıfırlanma
   assert.throws(() => assert.equal(h.gunlukHakAl('ip-x', gun2), null));
 });
 
-test('yeşil: K44 tek değer — bu dosyanın K44_TAVAN\'ı n8n Kapı sabitleriyle aynı (50 · 3)', () => {
+test('yeşil: K44 tek değer: bu dosyanın K44_TAVAN\'ı n8n Kapı sabitleriyle aynı (50 · 3)', () => {
   assert.deepEqual({ ...gercek.K44_TAVAN }, { GUNLUK_TOPLAM: 50, GUNLUK_IP: 3 });
   const akis = JSON.parse(fs.readFileSync(path.join(KOK, 'n8n-workflows', 'isletme-tanisi.json'), 'utf8'));
   const kapi = akis.nodes.find((n) => n.name.startsWith('Kapı')).parameters.jsCode;
