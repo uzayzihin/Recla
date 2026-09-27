@@ -355,7 +355,7 @@ export const KOSUL_DUGUMLERI = {
     dallar: [["hello@ bildirimi (Resend)"],["Sonuç özeti"]] },
   "isletme-tanisi.json :: Geçerli mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok }}","value2":true}]}},
-    dallar: [["Claude: teşhis"],["Respond: reddedildi"]] },
+    dallar: [["Gemini: teşhis"],["Respond: reddedildi"]] },
   "isletme-tanisi.json :: Teşhis geçerli mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok }}","value2":true}]}},
     dallar: [["Respond OK"],["Hata: yalnız sunucu logu"]] },
