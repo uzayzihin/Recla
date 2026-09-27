@@ -1,0 +1,69 @@
+{
+  "tablo": [
+    "batch_leads",
+    "batches",
+    "channels",
+    "chat_messages",
+    "chat_sessions",
+    "daily_counters",
+    "leads",
+    "messages",
+    "offers",
+    "owners",
+    "upgrade_requests"
+  ],
+  "rpc": [
+    "motor_kurallari",
+    "son_hareket",
+    "uyum_durumu",
+    "uyum_kaydet",
+    "zaman_cizelgesi"
+  ],
+  "depo": [
+    "product-photos"
+  ],
+  "proxy": [
+    "admin/",
+    "approve-batch",
+    "chat",
+    "draft",
+    "inbound/whatsapp",
+    "lead-tip",
+    "onboard/approve",
+    "owner/followup-now",
+    "owner/manual-send",
+    "owner/reach",
+    "owner/usage-today",
+    "owner/wa-link-code",
+    "owner/wa-outbound-start",
+    "owner/wa-outbound-status",
+    "reply",
+    "scheduled/followup-scan"
+  ],
+  "proxyApi": [
+    "/chat/sessions",
+    "/chat/sessions/"
+  ],
+  "webhook": [
+    "batch-fire",
+    "lead-pipeline"
+  ],
+  "auth": [
+    "getSession",
+    "getUser",
+    "onAuthStateChange",
+    "signInWithOAuth",
+    "signInWithOtp",
+    "signInWithPassword",
+    "signOut",
+    "signUp"
+  ],
+  "kanal": [
+    "recla-approvals-",
+    "recla-batches",
+    "recla-convos-panel",
+    "recla-inbound-",
+    "recla-inflight-",
+    "recla-msgs"
+  ]
+}
