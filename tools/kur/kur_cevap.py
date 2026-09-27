@@ -871,8 +871,15 @@ def tek_kaynak(s):
     düşer. Sayfanın kopyası döner (kaynak veri değişmez). Boş kalan liste maddesi düşer."""
     no = s["no"]
     s = copy.deepcopy(s)
-    gorulen = {"tr": set(), "en": set()}             # sayfa içinde ≥TEKRAR_ESIK sözcüklük cümle bir kez (öz-denetim 2 A1)
+    gorulen = {"tr": set(), "en": set()}             # sayfa içinde ≥SAYFA_ICI_ESIK sözcüklük cümle ve işaret bir kez (öz-denetim 2 A1)
+    adim_gor = {"tr": False, "en": False}            # K51 adım cümlesi ({adim_*}) sayfada bir kez
+    adim_metin = dict(zip(("tr", "en"), O.adim_cumlesi()))
     def cevir(x, dil):
+        for adim in ("{adim_%s}" % dil, adim_metin[dil]):   # yer tutucu ya da düz yazılmış K51 cümlesi: sayfada bir kez
+            if adim in x:
+                if adim_gor[dil]:
+                    x = x.replace(adim, "")
+                adim_gor[dil] = True
         for e in CM.TEK_KAYNAK:
             if e.get(dil) and e[dil] in x:
                 if no not in e.get("ev_" + dil, e["ev"]):
@@ -894,12 +901,14 @@ def tek_kaynak(s):
             if c in isaret and h_ and h_ <= hedef_gor:
                 continue
             hedef_gor |= h_
-            if len(c.split()) >= TEKRAR_ESIK and "{" not in c:
-                if k in gorulen[dil]:
+            kunye_ = re.search(r"(?:Mah|Cad|Şti|Ltd|Sok|No)\.$|MERSİS|Tüzel ad|^Adres:|^Address:", c)   # künye parçası (kısaltma noktası) tekilleşmez
+            if (len(c.split()) >= SAYFA_ICI_ESIK or c in isaret) and "{" not in c and not kunye_:
+                bas_ = not cik and len(c.split()) < TEKRAR_ESIK and c not in isaret   # birimin baş cümlesi (maddenin adı) kısa tekrarda kalır
+                if k in gorulen[dil] and not bas_:
                     continue
                 gorulen[dil].add(k)
             gor.add(c); cik.append(c)
-        return " ".join(cik)
+        return " ".join(cik) if cik else x          # birimin tamamı tekrar ise birim olduğu gibi kalır (boş cevap basılmaz)
     def birim(u):
         u["tr"], u["en"] = cevir(u["tr"], "tr"), cevir(u["en"], "en")
         if bool(u["tr"].strip()) != bool(u["en"].strip()):   # öz-denetim 2 (27 Eyl): işaret boşsa bir dilde cevap boş kalıyordu
@@ -935,6 +944,7 @@ def tek_kaynak_kapisi():
 # iki ya da daha çok sayfada = DUR. Gezinme (bağlantı listesi), künye, yazan/lejant/not satırları, ölçüm izi dışarıda. Bilinçli ortak
 # blok tek yerde tanımlı: yalnız K51 adım cümlesi (kur_ortak.adim_cumlesi, TR ve EN).
 TEKRAR_ESIK = 12
+SAYFA_ICI_ESIK = 7                                       # aynı sayfada (sss cevabı dahil) 7+ sözcüklük cümle ve işaret bir kez basılır
 def tekrar_kapisi(belgeler):
     """Öz-denetim 2 (27 Eyl): TR ve EN ayrı; her birimin varsayılan dildeki görünür metni ve öbür dildeki sözlük değeri taranır.
     Sayfalar arası ya da aynı sayfada iki ayrı birimde ≥TEKRAR_ESIK sözcüklük aynı cümle = DUR. Şablon satırları (künye, yazan,
