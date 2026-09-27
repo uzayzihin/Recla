@@ -866,6 +866,10 @@ def sayfa_rel(s):
 
 
 # --- SAYFALAR --------------------------------------------------------------------------------------------------------
+def _yer(y, no):
+    """İşaret sayfaya göre yazılabilir (öz-denetim 3, 27 Eyl: EN'de her birim kendi cümlesiyle, kopya kalıp yok): {no: metin, "*": varsayılan}."""
+    return y.get(no, y.get("*", "")) if isinstance(y, dict) else y
+
 def tek_kaynak(s):
     """Öz-denetim A2 (şef 27 Eyl): CM.TEK_KAYNAK'taki cümle yalnız ev sayfasında tam; öbür sayfalarda kısa işaretle değişir ya da
     düşer. Sayfanın kopyası döner (kaynak veri değişmez). Boş kalan liste maddesi düşer."""
@@ -882,13 +886,18 @@ def tek_kaynak(s):
                 adim_gor[dil] = True
         for e in CM.TEK_KAYNAK:
             if e.get(dil) and e[dil] in x:
-                if no not in e.get("ev_" + dil, e["ev"]):
-                    x = x.replace(e[dil], e["yerine_" + dil])
+                ev_her = set(e["ev"]) | set(e.get("ev_tr", ())) | set(e.get("ev_en", ()))
+                if no not in e.get("ev_" + dil, e["ev"]) and no in ev_her and not s.get("ikiz"):
+                    # öz-denetim 3 (27 Eyl): öbür dilin evi olan iki dilli sayfada bu dil de aynı anlamı taşır (104 EN c21)
+                    if e.get("ayna_" + dil):
+                        x = x.replace(e[dil], e["ayna_" + dil])
+                elif no not in e.get("ev_" + dil, e["ev"]):
+                    x = x.replace(e[dil], _yer(e["yerine_" + dil], no))
                 elif e.get("evde_" + dil):            # ev sayfasında da ana sayfanın cümlesi birebir kalmaz (öz-denetim 2 A1, index SSS)
                     x = x.replace(e[dil], e["evde_" + dil])
         x = re.sub(r"\s{2,}", " ", x).strip()
         gor, cik = set(), []                       # birim içinde aynı cümle (ör. iki işaret aynı sayfaya) bir kez
-        isaret = {e.get("yerine_" + dil) for e in CM.TEK_KAYNAK} - {"", None}
+        isaret = {_yer(e.get("yerine_" + dil), no) for e in CM.TEK_KAYNAK} - {"", None}
         parca = re.split(r"(?<=[.!?])\s+", x)
         hrf = lambda c: {h.split("#")[0] for h in re.findall(r"\]\(([^)]+)\)", c)}
         # öz-denetim 2 A2: birimin kendi cümlesi zaten aynı adrese gidiyorsa ya da işaret ikinci kez geliyorsa işaret düşer
@@ -950,7 +959,8 @@ def tekrar_kapisi(belgeler):
     Sayfalar arası ya da aynı sayfada iki ayrı birimde ≥TEKRAR_ESIK sözcüklük aynı cümle = DUR. Şablon satırları (künye, yazan,
     lejant, not, konu etiketi), gezinme ve ölçüm izi dışarıda; bilinçli ortak blok yalnız K51 adım cümlesi."""
     ortak = {katla(x) for x in O.adim_cumlesi()}
-    yer, orj = {}, {}
+    ortak_parca = ortak | {katla(p) for x in O.adim_cumlesi() for p in re.split(r"(?<=[.!?:;])\s+", x)}
+    yer, orj, ic_yer = {}, {}, {}
     for ad, doc in belgeler:
         sz = re.search(r"var TR=(\{.*?\}), EN=(\{.*?\});", doc, re.S)
         TRd, ENd = (json.loads(sz.group(1)), json.loads(sz.group(2))) if sz else ({}, {})
@@ -967,7 +977,16 @@ def tekrar_kapisi(belgeler):
                     k = katla(c.strip())
                     if len([w for w in c.split() if re.search(r"\w", w)]) >= TEKRAR_ESIK and k not in ortak:
                         yer.setdefault((dil, k), set()).add((ad, n)); orj[(dil, k)] = c.strip()
+                # öz-denetim 3 (27 Eyl): sayfa içinde iki nokta ve noktalı virgülden sonraki parça da ayrı sayılır (musteri-kacagi c36/c42)
+                for c in re.split(r"(?<=[.!?:;])\s+", metin):
+                    k = katla(c.strip())
+                    if len([w for w in c.split() if re.search(r"\w", w)]) >= TEKRAR_ESIK and k not in ortak_parca:
+                        ic_yer.setdefault((ad, dil, k), set()).add(n); orj[("ic", dil, k)] = c.strip()
     cok = sorted(((k, v) for k, v in yer.items() if len(v) > 1), key=lambda x: -len(x[1]))
+    ic = [(k, v) for k, v in ic_yer.items() if len(v) > 1]
+    if ic:
+        dur("birebir tekrar aynı sayfada %d parçada (≥%d sözcük, iki nokta/noktalı virgülden sonrası dahil): %s" % (len(ic), TEKRAR_ESIK,
+            " | ".join("%s %s %s: %s" % (k[0].replace("cevap/", "")[:14], k[1], sorted(v), orj[("ic",) + k[1:]][:110]) for k, v in ic[:20])))
     if cok:
         dur("birebir tekrar %d cümlede (≥%d sözcük; sayfalar arası ya da aynı sayfada iki birimde; ortak metin tek kaynakta dursun, "
             "CM.TEK_KAYNAK): %s" % (len(cok), TEKRAR_ESIK, " | ".join("%s %d yer (%s): %s" % (k[0], len(v), ",".join(sorted({a.replace("cevap/", "")[:14] for a, _ in v})), orj[k][:130]) for k, v in cok[:40])))
@@ -2014,6 +2033,9 @@ def sina():
         # öz-denetim 2 C5: tarihli ölçüm sayısı taşıyan çipli birim izsiz basılmaz
         ("kova: çipli birimde izsiz ölçüm sayısı", lambda: s(2)["kisa"].update(tr=s(2)["kisa"]["tr"] + " 24 Eylül'de marka adı geçmeyen 11 soruda 0/11."), "tarihli ölçüm sayısı izsiz"),
         # sayfalar arası birebir tekrar (şef 27 Eyl, öz-denetim A2): aynı ≥12 sözcüklük cümle iki sayfada
+        # öz-denetim 3 (27 Eyl): aynı sayfada iki SSS cevabında, farklı girişten sonra aynı 12+ sözcüklük cümle (musteri-kacagi c36/c42)
+        ("tekrar: aynı sayfada iki birimde iki noktadan sonra aynı cümle", lambda: [q.update(tr=q["tr"] + " " + g + " Bu cümle aynı sayfada iki ayrı cevapta kelimesi kelimesine aynı duruyor ve kapıyı sınıyor.")
+            for q, g in zip(s(101)["sss"][:2], ("Ölçüt şu:", "Hedef şu:"))], "birebir tekrar"),
         ("tekrar: aynı uzun cümle iki sayfada", lambda: [s(n)["kisa"].update(tr=s(n)["kisa"]["tr"] + " Bu cümle iki ayrı sayfada kelimesi kelimesine aynı duruyor ve tekrar kapısını sınamak için eklendi.") for n in (1, 2)]),
         ("kova: izsiz sayı ('iddia değil' tanıma rakam)", lambda: next(q for q in s(101)["sss"] if q["tr"].startswith("Reklamın ya da sayfanın"))
             .update(tr=next(q for q in s(101)["sss"] if q["tr"].startswith("Reklamın ya da sayfanın"))["tr"] + " Her 3 tıklamadan biri kaybolur.")),

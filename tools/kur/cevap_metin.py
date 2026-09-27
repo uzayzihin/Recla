@@ -205,8 +205,8 @@ dict(no=1, dil="tr", eksen="otomasyon", asama="farkindalik",
       "Tam olarak aynı değil. Bu sayfada stratejik satış, satışın teşhisten ulaşmaya kadar belli bir sırayla yapılması demek; yani pazarlamanın değil, satış sürecinin sırası. Recla'nın dayandığı kaynak kayıtlarında \"stratejik satış\" ayrı bir terim olarak geçmiyor.",
       "Not exactly. On this page strategic selling means doing the sale in a fixed order, from diagnosis to outreach; the order of the sales process, not of marketing. The source records Recla works from do not use \"strategic selling\" as a separate term."),
     S("Yapay zekâ satışı tek başına yapabilir mi?", "Can AI do the selling on its own?",
-      "Recla'da yapmaz: hazırlığı robot yapar, görüşmeyi insan yapar, dışarı giden mesajı sen onaylarsın. " + TASLAK_TR,
-      "Not at Recla: the robot prepares, a person runs the call, and you approve every outgoing message. " + TASLAK_EN,
+      "Recla'da yapmaz: hazırlığı, teşhisi ve taslağı robot yapar; görüşmeyi insan yapar; dışarı giden son metni sen onaylarsın.",
+      "Not at Recla: the robot does the preparation, the diagnosis and the draft; a person runs the call; you approve the final text before anything goes out.",
       "a0GjG6td"),
     S("İlk adım ne?", "What is the first step?",
       "Teşhis. Recla'da on beş dakikalık müşteri kaçağı teşhisi ücretsizdir; tek görüşme, bir kez, sonrasında yükümlülük yok.",
@@ -715,7 +715,7 @@ dict(no=11, dil="en", eksen="musteri", asama="karar",
       "XJUqWH34"),
     S("Recla ne kadar tutar?", "How much does Recla cost?", FIYAT_TR, FIYAT_EN, "y4NFj4Nv"),
     S("Recla onayım olmadan mesaj gönderir mi?", "Does Recla send messages without my approval?",
-      "Hayır. " + TASLAK_TR, "No. " + TASLAK_EN, "a0GjG6td"),
+      "Hayır. Robot hazırlar, ama dışarı giden hiçbir metin senin onayın olmadan gitmez.", "No. The robot prepares, but no text goes out without your approval.", "a0GjG6td"),
     S("Öğrenciler ve içerik üreticileri Recla'yı kullanabilir mi?", "Can students and creators use Recla?",
       "Onlar için bugün ayrı bir ürün yok; sitedeki teklif işletmeler için yazılı. Öğrenci olarak ilk müşteriyi bulmak üzerine ayrı bir cevap [burada](/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum).",
       "There is no separate product for them today; the offer on the site is written for businesses. A separate answer on finding a first client as a student is [here](/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum).", "XJUqWH34"),
@@ -1053,8 +1053,19 @@ TEK_KAYNAK = [
 # --- öz-denetim 2 (27 Eyl): TEK KAYNAK dile göre (TR ve EN ayrı ev), işaretler tam cümle ------------------------------
 # Aynı TR cümlesinin evi TR sayfası, EN'sinin evi EN sayfası olabilir: iki ayrı sayfada aynı dilde tam hâli kalmaz.
 S1 = _C + "stratejik-satis-nedir-yapay-zeka-ile-nasil-yapilir"
-_FIYAT_ISARET = ("Fiyatın ve ilk vakanın koşulları [fiyat sayfasında](%s) yazılı." % S109,
-                 "Pricing and first-case terms: [the price answer](%s)." % S12)
+_FIYAT_ISARET = ("Fiyatın ve ilk vakanın koşulları [fiyat sayfasında](%s) yazılı." % S109, {
+    # öz-denetim 3 (27 Eyl): "…: the price answer." kalıbı yerine her sayfada kendi cümlesi
+    1: "For Recla's prices, read [the answer on what GEO and automation cost](%s)." % S12,
+    2: "For what the diagnosis and later work cost, see [the pricing answer](%s)." % S12,
+    6: "Recla's general pricing is explained in [the answer on what GEO costs](%s)." % S12,
+    8: "What Recla charges, and what the free first case asks in return, is in [the pricing answer](%s)." % S12,
+    11: "Recla's prices and first-case terms are spelled out in [the pricing answer](%s)." % S12,
+    102: "How later work is priced is explained in [the pricing answer](%s)." % S12,
+    103: "The terms for later projects are in [the pricing answer](%s)." % S12,
+    104: "What later work costs is covered in [the pricing answer](%s)." % S12,
+    110: "Recla's price terms are laid out in [the pricing answer](%s)." % S12,
+    112: "Recla's own prices are covered in [the answer on GEO costs](%s)." % S12,
+    "*": "Prices and the first case study's terms are in [the pricing answer](%s)." % S12})
 def _duzelt(tr_bas, **kw):
     e = next(x for x in TEK_KAYNAK if x.get("tr") and x["tr"].startswith(tr_bas))
     e.update(kw)
@@ -1064,10 +1075,12 @@ _duzelt(VAKA_ILK_TR[:30], yerine_tr=_FIYAT_ISARET[0], yerine_en=_FIYAT_ISARET[1]
 _duzelt(ILK_SEN_TR[:25], ev={11}, yerine_tr=_FIYAT_ISARET[0], yerine_en=_FIYAT_ISARET[1])
 _duzelt("Ama zaten işini yapan", ev_tr={104}, ev_en={11},
         yerine_tr="Kime uyduğu [küçük işletme sayfasında](%s) yazılı." % S104, yerine_en="Who it fits: [whether Recla is a fit](%s)." % S11)
-_duzelt(GORUNURLUK_TR[:30], yerine_tr="Görünürlük kurulumunun bugünkü durumu [ChatGPT cevabında](%s) yazılı." % S2,
-        yerine_en="The status of the AI-visibility setup is in [the best-agency answer](%s)." % S8)
-_duzelt("Recla'nın iş listesinde", yerine_tr="Recla'nın görünürlük satırı ve durumu [ChatGPT cevabında](%s) yazılı." % S2,
-        yerine_en="Recla's AI-visibility line and status: [the ChatGPT answer](%s)." % S2)
+_duzelt(GORUNURLUK_TR[:30], yerine_tr="Görünürlük kurulumunun Recla'daki bugünkü durumu [robot listesinde](/robots) yazılı.",
+        yerine_en="Where Recla's AI-visibility setup stands today is written on [the list of robots](/robots).")
+_duzelt("Recla'nın iş listesinde", yerine_tr={110: "Recla'nın [robot listesine](/robots) göre müşteri sitesine görünürlük kuran robot henüz hazır değil.",
+                                          "*": "Bu işin Recla'daki durumu [robot listesinde](/robots) yazılı: müşteri sitesine kuran robot henüz hazır değil."},
+        yerine_en={110: "Recla's own status for this work is on [the list of robots](/robots): the robot for client sites isn't ready yet.",
+                   "*": "[Recla's list of robots](/robots) shows where this work stands: the robot for client sites isn't ready yet."})
 _duzelt("Recla'da bugün hazır olan hizmet teşhis", yerine_tr="Recla'da bugün hazır olan hizmet [görünürlük teşhisi](%s)." % S105,
         yerine_en="What Recla has ready today is [the visibility diagnosis](%s)." % S105)
 _duzelt("Recla'nın [robots.txt'i]", yerine_tr="Recla'nın robots.txt kuralları [teknik GEO sayfasında](%s) yazılı." % S107,
@@ -1084,20 +1097,27 @@ def _T1(ev, tr, en, ytr="", yen="", **kw):
     e = _T(ev, tr, en, ytr, yen); e.update(kw); return e
 TEK_KAYNAK += [
     # yalnız EN'de ≥12 sözcük olan site cümleleri: TR hâli kısa, olduğu gibi kalır; EN'nin evi tek sayfa
-    _T1((12,), None, KAPSAM_EN, "", "The price comes after the scope."),
+    _T1((12,), None, KAPSAM_EN, "", "Without a scope a price means little, so it comes after."),
     _T1((8,), None, REKLAM_EN, "", "The ad budget is not included; you pay it directly."),
-    _T1((11,), None, "What you get and where your price came from sit on the same page."),
-    _T1((1,), None, "Client results are still zero; the robot records on the site are proxy evidence."),
-    _T1((12,), None, "The honest way is to measure the same questions before and after, with the same method."),
-    _T1((101,), None, "Find the broken spot, fix one thing, then wait for the data."),
+    _T1((11,), None, "What you get and where your price came from sit on the same page.", "", "What you get and the price sit on one page."),
+    _T1((1,), None, "Client results are still zero; the robot records on the site are proxy evidence.", "", "Client results are zero so far; the robot records are proxy evidence."),
+    _T1((12,), None, "The honest way is to measure the same questions before and after, with the same method.", "", "Honest measurement: same questions, same method, before and after."),
+    _T1((101,), None, "Find the broken spot, fix one thing, then wait for the data.", "", "Find the break, fix one thing, then wait for data."),
     _T1((101,), None, "Included: a fifteen-minute call, a count of leaked customers, a one-page diagnosis, one project recommendation.",
         "", "What the diagnosis includes is on [the customer-leak page](%s)." % S101),
-    _T1((108,), None, "Once the case study is out, no more free projects are done."),
+    _T1((108,), None, "Once the case study is out, no more free projects are done.", "", "After the case study, there are no more free projects."),
     # bileşik: stratejik satış (1) ev; "Recla iyi mi?" (11) sayfasında işaret
     _T1((1,), "Karar verici listesi: " + LEAD_TR, "Decision-maker list: " + LEAD_EN,
-        "Karar verici listesi: [stratejik satış sayfasında](%s) anlatılıyor." % S1, "Decision-maker list: described in [the strategic selling answer](%s)." % S1),
+        # öz-denetim 3 (27 Eyl): 11'de iki madde aynı işaretle bitiyordu; her madde kendi işini söyler, bağlantı bir kez
+        {11: "Karar verici listesi: nişini ve şehrini söylersin, doğrulanmış adresli karar vericiler gelir; nasıl çalıştığı [stratejik satış sayfasında](%s)." % S1,
+         "*": "Karar verici listesi: [stratejik satış sayfasında](%s) anlatılıyor." % S1},
+        {11: "Decision-maker list: you name a niche and a city and get decision makers with verified addresses; how it works is in [the strategic selling answer](%s)." % S1,
+         "*": "Decision-maker list: described in [the strategic selling answer](%s)." % S1}),
     _T1((1,), "Karar görüşmesi: " + HAZIRLIK_TR, "Decision call: " + HAZIRLIK_EN,
-        "Karar görüşmesi: [stratejik satış sayfasında](%s) anlatılıyor." % S1, "Decision call: described in [the strategic selling answer](%s)." % S1),
+        {11: "Karar görüşmesi: robot soruları, rakamı ve itiraz karşılıklarını önceden hazırlar; görüşmeden sonra karne gelir.",
+         "*": "Karar görüşmesi: [stratejik satış sayfasında](%s) anlatılıyor." % S1},
+        {11: "Decision call: the robot prepares the questions, the numbers and the objection answers beforehand, and a scorecard follows the call.",
+         "*": "Decision call: described in [the strategic selling answer](%s)." % S1}),
 ]
 
 # --- öz-denetim 2 A1 (27 Eyl): ana sayfa SSS'iyle ≥12 sözcük birebir kalan cümleler ev sayfasında da aynı olguyla, başka sözle.
@@ -1114,3 +1134,6 @@ _evde(KAPSAM_EN, evde_en="Without the scope a price means nothing, so the price 
 _evde(REKLAM_EN, evde_en="You pay the ad budget directly; it is not part of Recla's fee.")
 _evde("Client results are still zero; the robot records on the site are proxy evidence.",
       evde_en="Recla has no client results yet; the robot records on the site are proxy evidence.")
+# öz-denetim 3 (27 Eyl): TR evi 104 / 109 olan cümle o sayfanın EN'inde de aynı anlamla (ayna); EN evi 11 / 12'deki cümleyle birebir değil
+_duzelt("Ama zaten işini yapan", ayna_tr="Ama işini zaten yapan ve yorumu olan bir işletme gerekir: görünürlük var olan işe yarar, olmayan bir işi yaratamaz.", ayna_en="But it needs a business that already does the work and has reviews: visibility helps a business that exists, it can't create one.")
+_duzelt("Sonraki işin fiyatı", ayna_tr="Sonraki bir işin fiyatı, kapsam yazılıp kazanç ölçüldükten sonra görüşmede, iki ya da üç yazılı seçenekle verilir.", ayna_en="Any later work is priced in a conversation after the scope is written and your gain is measured, with two or three written options.")

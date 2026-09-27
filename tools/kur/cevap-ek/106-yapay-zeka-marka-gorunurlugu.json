@@ -183,8 +183,8 @@
     "bloklar": [
      {
       "tur": "p",
-      "tr": "Recla aynı 12 soruyu 24 Eylül'de ChatGPT ve Perplexity'ye, 25 Eylül'de Claude, Gemini ve Google'ın yapay zekâ modu ile yapay zekâ özetine sordu. Marka adı geçmeyen {o3_marka_disi_n} soruda sonuç: Claude {o4_md_claude}, Gemini {o4_md_gemini}, yapay zekâ modu {o4_md_aimode}, yapay zekâ özeti {o4_md_aio}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}.",
-      "en": "Recla asked the same 12 questions to ChatGPT and Perplexity on 24 September and to Claude, Gemini and Google's AI Mode and AI Overviews on 25 September. Result in the {o3_marka_disi_n} questions without its name: Claude {o4_md_claude}, Gemini {o4_md_gemini}, AI Mode {o4_md_aimode}, AI Overviews {o4_md_aio}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}.",
+      "tr": "Recla aynı 12 soruyu 24 Eylül'de Claude, ChatGPT ve Perplexity'ye; 25 Eylül'de Claude'a yeniden, ayrıca Gemini ve Google'ın yapay zekâ modu ile yapay zekâ özetine sordu. Marka adı geçmeyen {o3_marka_disi_n} soruda sonuç (Claude için 25 Eylül): Claude {o4_md_claude}, Gemini {o4_md_gemini}, yapay zekâ modu {o4_md_aimode}, yapay zekâ özeti {o4_md_aio}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}.",
+      "en": "Recla asked the same 12 questions to Claude, ChatGPT and Perplexity on 24 September, and on 25 September to Claude again and to Gemini and Google's AI Mode and AI Overviews. Result in the {o3_marka_disi_n} questions without its name (Claude as of 25 September): Claude {o4_md_claude}, Gemini {o4_md_gemini}, AI Mode {o4_md_aimode}, AI Overviews {o4_md_aio}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}.",
       "iz": [
        "zQK0um6B"
       ],

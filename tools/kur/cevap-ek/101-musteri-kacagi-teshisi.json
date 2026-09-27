@@ -242,8 +242,8 @@
      "Dönüşüm oranım neden düşük?",
      "Why is my conversion rate low?"
     ],
-    "tr": "Ölçmeden bilinmez. Önce hangi tıklamanın müşteri hareketine dönüştüğü ölçülür; sonra kayıp tek bir yerde aranır. Recla'nın sayfa için koyduğu ölçüt şu: Sayfan ilk üç saniyede senin değil müşterinin derdini söyler; ki tıklayan kalsın.",
-    "en": "You can't know without measuring. First measure which click turns into a customer action; then look for the loss in one place. Recla's yardstick for a page is: In the first three seconds your page speaks to the customer's problem, not about you; so the visitor stays.",
+    "tr": "Ölçmeden bilinmez. Önce hangi tıklamanın müşteri hareketine dönüştüğü ölçülür; sonra kayıp tek bir yerde aranır. Sayfada ilk bakılacak yer ilk üç saniye: müşteri orada kendi derdini görüyor mu?",
+    "en": "You can't know without measuring. First measure which click turns into a customer action; then look for the loss in one place. On the page, check the first three seconds first: does the customer see their own problem there?",
     "iz": [
      "y7Od6Ha0"
     ]

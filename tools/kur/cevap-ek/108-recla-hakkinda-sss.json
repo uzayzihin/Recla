@@ -242,8 +242,8 @@
      "Recla nasıl çalışır?",
      "How does Recla work?"
     ],
-    "tr": "{adim_tr} Teşhis on beş dakika: müşterin kim, para nerede kaçıyor; tek proje seçilir, sana gösterilir, sen onaylarsın. Kurulum otuz gün: tek proje, sayıyla rapor. Robotlar hazırlar ve kurar; görüşmeyi insan yapar, dışarı giden metni sen onaylarsın.",
-    "en": "{adim_en} The diagnosis takes fifteen minutes: who your customer is, where the money leaks; one project is chosen, shown to you, and you approve it. Setup takes thirty days: one project, reported in numbers. Robots prepare and build; a person runs the call, and you approve any text that goes out.",
+    "tr": "{adim_tr} Teşhis on beş dakika sürer ve sonunda sana tek bir proje önerilir; onaylarsan kurulum otuz gün sürer ve sonuç sayıyla raporlanır. Robotlar hazırlar ve kurar; görüşmeyi insan yapar, dışarı giden metni sen onaylarsın.",
+    "en": "{adim_en} The diagnosis takes fifteen minutes and ends with one proposed project; if you approve it, setup takes thirty days and the result is reported in numbers. Robots prepare and build; a person runs the call, and you approve any text that goes out.",
     "iz": [
      "y7Od6Ha0"
     ]
@@ -276,7 +276,7 @@
      "How much is Recla's monthly subscription?"
     ],
     "tr": "Sabit bir abonelik fiyatı sitede yazmıyor; aylık aboneliğin ölçülen ek kârdan nasıl hesaplandığı [fiyat sayfasında](/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar) yazılı.",
-    "en": "There is no fixed subscription price on the site; how the monthly subscription is set from your measured added profit is in [the price page](/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar).",
+    "en": "There is no fixed subscription price on the site; how the monthly subscription is set from your measured added profit is explained on [the price page](/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar).",
     "iz": [
      "y4NFj4Nv"
     ]
