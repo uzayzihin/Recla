@@ -131,11 +131,11 @@ for (const [ad, ek] of [["\"Recla'yı kuran robotlar\" (main llms.txt:19 hâli)"
 }
 
 // ——— 3 · basılı sayfa taraması ——————————————————————————————————————————————————————————————————————————
-test('basılı müşteri sayfaları + llms.txt: K51 kapısı 0 sorun (k51.py, depo kopyası)', () => {
+test('basılı müşteri sayfaları + llms.txt + /robots + /robots/kadro: K51 kapısı 0 sorun (k51.py, depo kopyası)', () => {
   const k = py([KAPI]);
   assert.equal(k.status, 0, k.stdout + k.stderr);
   assert.match(k.stdout, /· durdu 0$/m);
-  for (const f of ['index.html', 'yatirimci.html', 'hakkimizda.html', 'llms.txt']) assert.match(k.stdout, new RegExp(`^GEÇTİ  ${f.replace('.', '\\.')} `, 'm'));
+  for (const f of ['index.html', 'yatirimci.html', 'hakkimizda.html', 'llms.txt', 'robots.html', 'robots/kadro/index.html']) assert.match(k.stdout, new RegExp(`^GEÇTİ  ${f.replaceAll('.', '\\.')} `, 'm'));
 });
 
 // Bağımsız ikinci okuma (JS; Python kapısının aynası değil): katlama rcTrKatla reçetesi, yorum ve etiket düşer, sözlük kaçışı çözülür.
@@ -168,6 +168,18 @@ test('müşteri sayfalarında "Recla\'yı … kurdu/kuran" yalnız PCS Yazılım
   }
   assert.deepEqual(kalan, []);
   assert.ok(n >= 3, `"Recla'yı … kurdu" geçişi ${n}; kalıp okunamadı (hakkimizda başlığı + açıklaması + llms.txt beklenir)`);
+});
+
+test('/robots ve /robots/kadro: "Recla\'yı … kurdu/kuruyor/kuran" yalnız PCS Yazılım öznesiyle; h1 "inşa ediyor" (27 Eyl, #87)', () => {
+  const KUR = /recla'?yi\s+(?:[\p{L}\p{N}']+\s+){0,3}?kur(?:du|an|uyor|mus|acak)(?!\p{L})/gu;
+  for (const f of ['robots.html', 'robots/kadro/index.html']) {
+    const t = duz(oku(f));
+    const kalan = [...t.matchAll(KUR)].filter((m) => !t.slice(Math.max(0, m.index - 80), m.index + m[0].length).includes('pcs yazilim'));
+    assert.deepEqual(kalan.map((m) => m[0]), [], f);
+    assert.doesNotMatch(t, /robotlari\s+kuruyor/, f);
+  }
+  assert.match(oku('robots.html'), /<h1 class="giris"><span data-i18n="k\d+">Recla’yı Recla’nın robotları inşa ediyor\.<\/span><\/h1>/);
+  assert.match(oku('robots.html'), /"Recla’s robots are building Recla\."/);
 });
 
 test('/ robot sayısı 0; yatırımcıda robot sayısı yalnız kanıt bölümünde (id="kanit"), başlıkta yok', () => {
