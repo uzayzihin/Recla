@@ -912,19 +912,20 @@ def _kkd(f, *a):
         km.tr[kk], km.en[kk] = _KD.kesme(km.tr[kk]), _KD.kesme(km.en[kk])
     return _KD.kesme(h)
 # Başlık 50-60 · açıklama 150-160 (uzunluk_kapisi, TBhS34km). Sayı yazılmaz: arama sonucunda bayatlamasın (/robots DESC ile aynı kural).
-KADRO_BASLIK = "Recla’nın kadrosu ad ad: her robot ve her araç · Recla"
-KADRO_DESC = ("Recla’yı kuran robotların ve kullandıkları araçların tam listesi, ad ad. Her satır kadro envanterinden basıldı; "
-              "koşu, çağrı ve tarih her satırın yanında.")
+KADRO_BASLIK = "Recla’nın kadrosu ad ad: görev robotları ve araçlar · Recla"
+# C5 (öz-denetim 1): söz sayfada olana göre: robot satırında koşu ve tarih, araç satırında çağrı (önce "koşu, çağrı ve tarih her satırın yanında").
+KADRO_DESC = ("Recla’yı kuran robotların ve kullandıkları araçların tam listesi, ad ad, kadro envanterinden. "
+              "Robot satırında koşu ve tarih, araç satırında çağrı sayısı yazar.")
 _kiz = ('<nav class="iz" aria-label="Konum"><a href="/">recla.app</a><span aria-hidden="true">›</span>'
         '<a href="/robots">' + km.s("robotlar", "robots") + '</a><span aria-hidden="true">›</span>'
         '<span aria-current="page">' + km.s("kadro, ad ad", "crew, by name") + "</span></nav>")
 _khero = _kkd(lambda mm: '<section class="hero"><h1>' + mm.s("Robotlar ve araçlar ad ad", "Every robot and tool by name") + "</h1>"
     '<p class="duz">' + mm.s(
         "Kadronun tepesi The Reader; tepe kartları, adlı robotlar, sistemler ve bütün sayılar robotlar sayfasında. Bu sayfa aynı kadro "
-        "envanterinin (%s) iki ad listesini taşır: görev adıyla her robot ve her araç. İki liste robotlar sayfasındaki özetle aynı sayımdan "
+        "envanterinin (%s) iki ad listesini taşır: görev adıyla her robot ile GEO ordusu ve adı yayında olan her araç. İki liste robotlar sayfasındaki özetle aynı sayımdan "
         "aynı anda basılır." % ENV_TR,
         "The top of the crew is The Reader; the top cards, the named robots, the systems and every number are on the robots page. This "
-        "page carries the two name lists of the same crew inventory (%s): every robot by its task name and every tool. Both lists are "
+        "page carries the two name lists of the same crew inventory (%s): every robot by its task name with the GEO army, and every tool whose name is published. Both lists are "
         "printed at the same moment, from the same count as the summary on the robots page." % ENV_EN) + " " + _CIP("a0GjG6td", "XJUqWH34") + "</p>"
     '<p class="kayit-bag"><a href="/robots">' + mm.s("Robotlar sayfasına dön: kadro, sistemler ve sayılar", "Back to the robots page: crew, systems and numbers") +
     "</a></p></section>")

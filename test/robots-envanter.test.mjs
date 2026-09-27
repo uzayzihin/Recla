@@ -97,6 +97,17 @@ function denetle(s, v, a = KADRO) {
   if (yol) sorun.push(`görev adında süzülmemiş yol/e-posta/adres: ${yol.slice(0, 60)}`);
   const aSatir = (bolum(a, 'arac-listesi') || '').match(/<tr data-a>/g) || [];
   if (aSatir.length !== (v.arac_tam || []).length || S.arac_tam !== aSatir.length + S.arac_gizli) sorun.push(`araç satırı ${aSatir.length} + gizli ${S.arac_gizli}, sayı ${S.arac_tam}`);
+  // Öz-denetim 1 C1 (27 Eyl): gizli araç listede satır DEĞİL, yalnız sayı (envanter türünü ve çağrısını tutmaz). Söz ölçülene göre:
+  // çağrı toplamı = araç çağrısı adları tablosunun Çağrı sütunu (sayfadan okunur) + listede satırı olmayan adların çağrısı.
+  const al = bolum(a, 'arac-listesi') || '';
+  const ilkTablo = al.slice(0, al.indexOf('</table>'));
+  const listeCagri = [...ilkTablo.matchAll(/<tr data-a><td>[^<]*<\/td><td>(\d+)<\/td>/g)].reduce((t, x) => t + Number(x[1]), 0);
+  const cagriCumle = `Toplam ${S.arac_cagrisi} araç çağrısı; araç çağrısı adları tablosunda ad ad ${listeCagri} çağrı var, kalan ${S.arac_cagrisi - listeCagri} çağrı listede satırı olmayan adlarda.`;
+  for (const [ad_, g] of [['robots.html', d], ['alt sayfa', duz(a)]]) {
+    if (!g.includes(cagriCumle)) sorun.push(`${ad_}: çağrı cümlesi tabloyla tutmuyor (beklenen "${cagriCumle}")`);
+    if (/listede ████ olarak durur/.test(g)) sorun.push(`${ad_}: "adı gizli araç listede ████ olarak durur" sözü (listede ████ satırı yok)`);
+  }
+  if (listeCagri > S.arac_cagrisi || listeCagri !== (v.arac_tam || []).filter((x) => x.tur === 'arac_cagrisi').reduce((t, x) => t + x.cagri, 0)) sorun.push(`araç çağrısı tablosu ${listeCagri}, envanter satırları ve toplam ${S.arac_cagrisi} ile tutmuyor`);
   const sisSatir = (v.sistem_tam || []).reduce((t, x) => t + x.satir.length, 0);
   if (S.sistem !== sisSatir) sorun.push(`sistem ${S.sistem}, sınıf satırları ${sisSatir}`);
   var_(`${S.sistem} sistem, ${(v.sistem_tam || []).length} sınıf:`, 'sistem sınıfları cümlesi');
@@ -339,6 +350,14 @@ test('kırmızı: eski hâl (ad ad listeler /robots’ta, alt sayfa yok) durur',
 test('kırmızı: /robots’taki öbek özeti tam listeden saparsa durur', () => {
   const s = SAYFA.replace(/(<tr data-o><td>[\s\S]*?<\/td><td>)(\d+)(<\/td><\/tr>)/, (_, x, n, y) => `${x}${Number(n) + 1}${y}`);
   assert.ok(denetle(s, ENV).some((x) => x.startsWith('robots.html: öbek özeti toplamı')), 'öbek özeti kayması yakalanmadı');
+});
+
+test('kırmızı: fbc740a sözü ("adı gizli araç listede ████ olarak durur") ya da tablo ile tutmayan çağrı toplamı durur', () => {
+  const s = SAYFA.replace('listede satırı yok, yalnız bu sayıya girer.', 'listede ████ olarak durur, sayıya girer.');
+  assert.ok(denetle(s, ENV).some((x) => x.startsWith('robots.html: "adı gizli araç')), 'eski söz yakalanmadı');
+  const a = KADRO.replace(/(<tr data-a><td>Bash<\/td><td>)(\d+)/, (_, x, n) => `${x}${Number(n) - 1}`);
+  assert.notEqual(a, KADRO, 'Bash satırı bulunamadı');
+  assert.ok(denetle(SAYFA, ENV, a).some((x) => x.startsWith('alt sayfa: çağrı cümlesi tabloyla tutmuyor')), 'çağrı kayması yakalanmadı');
 });
 
 test('kırmızı: alt sayfadan araç satırı düşerse durur', () => {

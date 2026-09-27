@@ -510,6 +510,66 @@ def _aralik(x):
     a, b = _kisa(x.get("ilk")), _kisa(x.get("son"))
     return a if a == b else "%s–%s" % (a, b)
 
+# ——— GÖRÜNEN AD SÜZGECİ (27 Eyl, #78 öz-denetim 1 C4 + B4/B5): yalnız sayfada görünen ad; kayıt verisi (envanter-son.json) ve sayım aynen.
+# Görev adları ajana verilmiş görev metninin ilk satırından geliyor; 18 adda iç çalışma talimatı ("SALT OKUMA", "HİÇBİR DOSYAYI
+# DÜZENLEME", "Görev:", "Dosyalar: …", "Adımlar: …"), 9 adda kesikten kalan eşsiz tırnak, 3 adda em dash yayına çıkıyordu. Kurallar:
+#  ① talimat parçası atılır: "Görev:" etiketi (içerik kalır) · "Dosyalar/Adımlar/Çalışma dizini" ve sonrası · "salt okuma" ifadesi ·
+#    "hiçbir …", "yalnız oku …", "rapor yalnız …", "cevabın yalnız …" yan cümlesi (sonraki . ; ya da ada kadar);
+#  ② eşsiz tırnak (" · “” · sözcük arası olmayan ') atılır; ③ em dash → " · ".
+# Türkçe harf düzeltmesi YAPILMAZ (ASCII yazılmış ad olduğu gibi kalır); tamamı ████ olan ad dokunulmadan kalır. Eşleştirme katlanmış
+# metinde (CLAUDE.md §2; \b yok), kesim özgün metinde aynı konumdan (katla uzunluğu korur, korumazsa süzgeç devre dışı).
+_TALIMAT_SONA = re.compile(r"(?:^|(?<=[\s.;,:(]))(?:(?:dosyalar|calisma dizini)\s*(?::|$)|adimlar\s*:).*$")
+_TALIMAT_CUMLE = re.compile(r"\s*(?:hicbir|yalniz oku|rapor yalniz|cevabin yalniz)(?![a-z])[^.;]*[.;]?")
+_TALIMAT_IFADE = re.compile(r"salt okuma(?![a-z])\s*[:;,]?\s*")
+_TALIMAT_ETIKET = re.compile(r"^gorev\s*:\s*")
+
+def _essiz_tirnak(s):
+    """Eşsiz tırnakları atar: düz " (tek sayıdaysa sonuncusu), “ ” (yığınla), sözcük arası olmayan ' (tek sayıdaysa sonuncusu)."""
+    if s.count('"') % 2:
+        i = s.rfind('"'); s = s[:i] + s[i + 1:]
+    at, yigin = set(), []
+    for i, c in enumerate(s):
+        if c == "“":
+            yigin.append(i)
+        elif c == "”":
+            (yigin.pop() if yigin else at.add(i))
+    at |= set(yigin)
+    s = "".join(c for i, c in enumerate(s) if i not in at)
+    tek = [i for i, c in enumerate(s) if c == "'" and not (0 < i < len(s) - 1 and s[i - 1].isalnum() and s[i + 1].isalpha())]
+    if len(tek) % 2:
+        s = s[:tek[-1]] + s[tek[-1] + 1:]
+    return s
+
+def gorunen_ad(ad):
+    """Görünen ad süzgeci (yukarıdaki üç kural). Dönüş: (ad, kuyruk_atildi) — kuyruk atıldıysa kesik işareti anlamsızdır."""
+    if not ad or re.fullmatch(r"[█\s·.:;,/\-\d]*", ad):
+        return ad, False
+    f = E.katla(ad)
+    kuyruk = False
+    if len(f) == len(ad):
+        sil = [False] * len(ad)
+        def isle(rx):
+            nonlocal kuyruk
+            for x in rx.finditer(f):
+                for i in range(x.start(), x.end()):
+                    sil[i] = True
+                if x.end() == len(f) and x.end() > x.start():
+                    kuyruk = True
+        for rx in (_TALIMAT_ETIKET, _TALIMAT_SONA, _TALIMAT_CUMLE, _TALIMAT_IFADE):
+            isle(rx)
+        yeni = "".join(c for i, c in enumerate(ad) if not sil[i])
+        if yeni.strip(" .:;,·") and yeni != ad:
+            ad = yeni
+        else:
+            kuyruk = False
+    ad = re.sub(r"\s*—\s*", " · ", ad)
+    ad = _essiz_tirnak(ad)
+    ad = re.sub(r"\s{2,}", " ", ad)
+    ad = re.sub(r"(?:\s*·\s*)+$", "", ad).strip(" ,;:")
+    ad = re.sub(r"^[\s·.,;:]+", "", ad)
+    ad = re.sub(r"\s+([,.;:])(?=\s|$)", r"\1", ad)
+    return ad, kuyruk
+
 def _robot_ad(ad):
     """Tekil görev = "<görev> robotu"; ad zaten robot sözcüğüyle bitiyorsa ("Kaynak izi robotu") eklenmez. Öz-denetim 12 3. koşu C7:
     önce adın herhangi bir yerinde "robot" aranıyordu; "/robots", "robot/kadro-…" gibi yol parçaları eki düşürüyordu (62 satır).
@@ -520,6 +580,8 @@ def _robot_ad(ad):
     govde, son = (ad[:sayac.start()], sayac.group(0)) if sayac else (ad, "")
     govde = govde.rstrip()
     kesik = govde.endswith("…")
+    govde, kuyruk = gorunen_ad(govde.rstrip("…"))
+    kesik = kesik and not kuyruk                       # kesilen yer atılan talimat kuyruğunun içindeyse "(…)" anlamsız
     govde = govde.rstrip("…").rstrip(" .:;,")
     if re.search(r"(?:^|\s)robot\w*$", E.katla(govde)) and not re.search(r"[:/\-]robot\w*$", govde, re.I):
         return govde + (" (…)" if kesik else "") + son
@@ -572,18 +634,28 @@ def robot_listesi(m, v, k, kim, bag=None):
     bag: özet kipi (öbek başına sayı + tam listeye bağlantı); None: tam liste."""
     s, gr, ordu, ok = v["sayilar"], v.get("gorev_robotlari") or [], v.get("ordu") or [], v.get("okunamayan") or {}
     bas = [("Robot", "Robot"), ("Koşu", "Runs"), ("Asistan", "Assistants"), ("İlk–son", "First–last")]
-    p = ['<section class="bolum" id="robot-listesi"><h2 class="gozetim">' + m.s("Robotlar ad ad", "Every robot by name") + "</h2>"
-         '<p class="duz">' + m.s(
-            "%d robot görev adıyla: her tekil görev bir robottur (“görev adı + robotu”). Aynı görevle paralel koşan, o robotun asistan robotudur (%d); bir ajanın açtığı ajan, açanın asistanıdır (%d koşu, satırında ↳). Toplam %d koşu; adı olmayan %d iş akışı adımı robot sayılmaz. Kaynak: alt ajan kayıtları, iş akışı etiketleri ve başsız koşuların görev dosyaları; sıralama ilk koşuya göre, geçmişten bugüne. Adda yol, iç dosya adı, sır, e-posta, müşteri adı ya da yayına çıkmayan sözcük varsa o parça ████ olur (%d adda); başsız koşu görevlerinde parantez içi ayrıntı, tarih, sha ve PR numarası düşer. Adın sonundaki “sıra/toplam” (ör. · 2/7), süzgeçten sonra aynı görünen ayrı görevleri ayırır; adın içindeki #63 gibi numara görevi yazanın kendi yazımıdır. Görev silinmez."
+    bas_ = '<section class="bolum" id="robot-listesi"><h2 class="gozetim">' + m.s("Robotlar ad ad", "Every robot by name") + "</h2>"
+    if bag:
+        # Özet kipi (öz-denetim 1 C3, 27 Eyl): satır biçimini (↳, "sıra/toplam", ████, sıralama) anlatan cümleler listeyle birlikte alt
+        # sayfada; burada yalnız sayım tanımı ve sayılar kalır.
+        p = [bas_ + '<p class="duz">' + m.s(
+            "%d robot görev adıyla: her tekil görev bir robottur (“görev adı + robotu”). Aynı görevle paralel koşan, o robotun asistan robotudur (%d); bir ajanın açtığı ajan, açanın asistanıdır (%d koşu). Toplam %d koşu; adı olmayan %d iş akışı adımı robot sayılmaz. Kaynak: alt ajan kayıtları, iş akışı etiketleri ve başsız koşuların görev dosyaları. Öbeklere göre sayılar aşağıda; adlar, satırlar ve adların nasıl süzüldüğü ayrı sayfada."
+            % (s["gorev_robot"], s["gorev_asistan"], s["ic_ice_asistan"], s["gorev_kosu"], s["adsiz_kosu"]),
+            "%d robots named by their task: every distinct task is a robot (“task name + robot”). A run of the same task in parallel is that robot's assistant robot (%d); an agent opened by another agent is the opener's assistant (%s). %s in total; %d workflow steps without a name are not counted as robots. Sources: subagent records, workflow labels and the task files of headless runs. The counts by group are below; the names, the rows and how the names are filtered are on a separate page."
+            % (s["gorev_robot"], s["gorev_asistan"], _say_en(s["ic_ice_asistan"], "runs"), _say_en(s["gorev_kosu"], "runs"), s["adsiz_kosu"])) +
+            "</p>" + _iz(k, kim, ["a0GjG6td", "XJUqWH34"])]
+    else:
+        p = [bas_ + '<p class="duz">' + m.s(
+            "%d robot görev adıyla: her tekil görev bir robottur (“görev adı + robotu”). Aynı görevle paralel koşan, o robotun asistan robotudur (%d); bir ajanın açtığı ajan, açanın asistanıdır (%d koşu, satırında ↳). Toplam %d koşu; adı olmayan %d iş akışı adımı robot sayılmaz. Kaynak: alt ajan kayıtları, iş akışı etiketleri ve başsız koşuların görev dosyaları; sıralama ilk koşuya göre, geçmişten bugüne. Adda yol, iç dosya adı, sır, e-posta, müşteri adı ya da yayına çıkmayan sözcük varsa o parça ████ olur (%d adda); başsız koşu görevlerinde parantez içi ayrıntı, tarih, sha ve PR numarası düşer. Görünen addan ajana verilmiş çalışma talimatı (salt okuma, dosya listesi, adımlar gibi) ve eşsiz tırnak atılır; kayıt aynen kalır. Adın sonundaki “sıra/toplam” (ör. · 2/7), süzgeçten sonra aynı görünen ayrı görevleri ayırır; adın içindeki #63 gibi numara görevi yazanın kendi yazımıdır. Görev silinmez."
             % (s["gorev_robot"], s["gorev_asistan"], s["ic_ice_asistan"], s["gorev_kosu"], s["adsiz_kosu"], s["gorev_gizli_ad"]),
-            "%d robots named by their task: every distinct task is a robot (“task name + robot”). A run of the same task in parallel is that robot's assistant robot (%d); an agent opened by another agent is the opener's assistant (%s, marked ↳ on its row). %s in total; %d workflow steps without a name are not counted as robots. Sources: subagent records, workflow labels and the task files of headless runs; ordered by first run, from the past to today. Where a name holds a path, internal file name, secret, email, client name or a word that is not published, that part becomes ████ (in %d names); in headless run tasks the bracketed detail, dates, commit hashes and change numbers are dropped. The “number/total” at the end of a name (e.g. · 2/7) tells apart separate tasks that look the same after filtering; a number such as #63 inside a name was written by whoever wrote the task. The task is not deleted."
+            "%d robots named by their task: every distinct task is a robot (“task name + robot”). A run of the same task in parallel is that robot's assistant robot (%d); an agent opened by another agent is the opener's assistant (%s, marked ↳ on its row). %s in total; %d workflow steps without a name are not counted as robots. Sources: subagent records, workflow labels and the task files of headless runs; ordered by first run, from the past to today. Where a name holds a path, internal file name, secret, email, client name or a word that is not published, that part becomes ████ (in %d names); in headless run tasks the bracketed detail, dates, commit hashes and pull request numbers are dropped. Working instructions given to the agent (read-only notes, file lists, steps and the like) and unmatched quotation marks are removed from the shown name; the record stays as it is. The “number/total” at the end of a name (e.g. · 2/7) tells apart separate tasks that look the same after filtering; a number such as #63 inside a name was written by whoever wrote the task. The task is not deleted."
             % (s["gorev_robot"], s["gorev_asistan"], _say_en(s["ic_ice_asistan"], "runs"), _say_en(s["gorev_kosu"], "runs"), s["adsiz_kosu"], s["gorev_gizli_ad"])) +
-         "</p>" + _iz(k, kim, ["a0GjG6td", "XJUqWH34"])]
+            "</p>" + _iz(k, kim, ["a0GjG6td", "XJUqWH34"])]
     # Öz-denetim 12 3. koşu C4: başsız oturumu olan ama görev adıyla robotu çıkmayan robotlar (görev dosyası yazmıyor) sessiz kalmasın
     bas_sahip = collections.Counter(sh for x in gr if "robot_sh" in x["kaynak"] for sh in x["sahip"])
     yok = [(r, n) for r, n in sorted(v["oturum"].get("robot_sahibi", {}).items(), key=lambda x: (-x[1], x[0]))
            if n and r != "bilinmiyor" and not bas_sahip.get(r)]
-    if yok:
+    if yok and not bag:                               # "burada görev adıyla robotu çıkmayan": listenin yanında anlamlı (öz-denetim 1 C3)
         _rol_ad = lambda i: tuple(x.split(" · ")[0] for x in E.ROBOT_METIN[i][:2])
         p.append('<p class="aciklama">' + m.s(
             "Başsız oturumu olup burada görev adıyla robotu çıkmayan robotlar (başsız oturum sayısıyla): %s. Bu robotların kayıt klasörleri görev dosyası taşımıyor; koşuları kendi adlı robot satırında sayılır."
@@ -606,29 +678,41 @@ def robot_listesi(m, v, k, kim, bag=None):
         ozet = ['<tr data-o><td>%s</td><td>%d</td></tr>' % (m.s("GEO ordusu", "The GEO army"), len(ordu))]
         ozet += ['<tr data-o><td>%s</td><td>%d</td></tr>' % (m.s(*_etiket(sh)), len(obek[sh])) for sh in sira]
         p.append(_tablo(m, [("Öbek", "Group"), ("Robot", "Robots")], ozet) +
-                 _liste_bag(m, bag, "Tam sayım, ad ad: her robotun adı, koşusu ve tarihi ayrı sayfada",
-                            "Full count, by name: every robot’s name, runs and dates are on a separate page"))
+                 _liste_bag(m, bag, "Tam sayım, ad ad: görev adıyla robotların ve GEO ordusunun adı, koşusu ve tarihi ayrı sayfada",
+                            "Full count, by name: the name, runs and dates of every task-named robot and of the GEO army are on a separate page"))
         _okunamayan(m, ok, p)
         p.append("</section>")
         return "".join(p)
     # GEO ordusu (adlı, planlı dahil): geleceğe dönük robotlar da burada
     satir = []
     for x in ordu:
-        tr = next(o[1] for o in E.ORDU if o[0] == x["id"])
-        durum = "%d koşu" % x["kosu"] if x["kosu"] else "planlı · 0 koşu"
-        satir.append('<tr data-r="ordu"><td>%s <small>%s</small></td><td>%d</td><td>%d</td><td>%s</td></tr>' % (_e(tr), _e(durum), x["kosu"], x["asistan"], _aralik(x)))
+        tr, en = next((o[1], o[2]) for o in E.ORDU if o[0] == x["id"])
+        # B6 (öz-denetim 1): tabloda tek biçim "… robotu" (envanterdeki özel ad "GEO Robotu" kayıtta aynen kalır). C2: durum EN'de İngilizce.
+        tr, en = re.sub(r"Robotu$", "robotu", tr), re.sub(r"Robot$", "robot", en)
+        durum = ("%d koşu" % x["kosu"], _say_en(x["kosu"], "runs")) if x["kosu"] else ("planlı · 0 koşu", "planned · 0 runs")
+        satir.append('<tr data-r="ordu"><td>%s <small>%s</small></td><td>%d</td><td>%d</td><td>%s</td></tr>' % (m.s(_e(tr), _e(en)), m.s(*durum), x["kosu"], x["asistan"], _aralik(x)))
     p.append('<details class="tik"><summary>' + m.s("GEO ordusu", "The GEO army") + '<span class="rozet">' +
              m.s("%d robot" % len(ordu), _say_en(len(ordu), "robots")) + "</span></summary><div class=\"ic\">" +
              '<p class="aciklama">' + m.s("Komutan ölçer, kurar, sokar ve yeniden ölçer. Koşusu olmayan robot “planlı · 0 koşu” yazar; uydurma koşu yok.",
                                         "The commander measures, builds, places and measures again. A robot with no run says “planned · 0 runs”; no invented runs.") + "</p>" +
              _tablo(m, bas, satir) + "</div></details>")
+    # Süzgeç iki ayrı görevi aynı görünen ada indirirse (ör. talimat kuyruğu atılınca) "sıra/toplam" eklenir: aynı görünen ayrı görevleri
+    # ayırma kuralı envanterdekiyle aynı (adın sonundaki · i/n). Satır ve sayı değişmez.
+    gorunen = {id(x): _robot_ad(x["ad"]) for x in gr}
+    esler = collections.defaultdict(list)
+    for x in gr:
+        esler[E.katla(gorunen[id(x)])].append(x)
+    for xs_ in esler.values():
+        if len(xs_) > 1:
+            for i, x in enumerate(xs_, 1):
+                gorunen[id(x)] += " · %d/%d" % (i, len(xs_))
     for sh in sira:
         xs = obek[sh]
         et = _etiket(sh)
         satir = []
         for x in xs:
-            alt = "".join("<br><small>↳ %s (%d)</small>" % (_e(a["ad"]), a["kosu"]) for a in x["alt"])
-            satir.append('<tr data-r="gorev"><td>%s%s</td><td>%d</td><td>%d</td><td>%s</td></tr>' % (_e(_robot_ad(x["ad"])), alt, x["kosu"], x["asistan"], _aralik(x)))
+            alt = "".join("<br><small>↳ %s (%d)</small>" % (_e(gorunen_ad(a["ad"])[0]), a["kosu"]) for a in x["alt"])
+            satir.append('<tr data-r="gorev"><td>%s%s</td><td>%d</td><td>%d</td><td>%s</td></tr>' % (_e(gorunen[id(x)]), alt, x["kosu"], x["asistan"], _aralik(x)))
         p.append('<details class="tik"><summary>' + m.s(*et) + '<span class="rozet">' + m.s("%d robot" % len(xs), _say_en(len(xs), "robots")) +
                  "</span></summary><div class=\"ic\">" + _tablo(m, bas, satir) + "</div></details>")
     _okunamayan(m, ok, p)
@@ -665,14 +749,17 @@ def arac_listesi(m, v, k, kim, bag=None):
     """Araçlar ad ad (türe göre üç tablo). bag: özet kipi (sayı cümlesi + tam listeye bağlantı); None: tam liste."""
     at, s = v.get("arac_tam") or [], v["sayilar"]
     n = {t: sum(1 for x in at if x["tur"] == t) for t in ARAC_TUR}
+    # Öz-denetim 1 C1 (27 Eyl): söz "adı gizli araç listede ████ olarak durur" diyordu, listede ████ satırı 0 (2041/2071). Envanter gizli
+    # araçların yalnız SAYISINI tutar (tür ve çağrı kayıtta yok), satır basmak uydurma olurdu: söz ölçülene göre düzeltildi.
+    liste_cagri = sum(x["cagri"] for x in at if x["tur"] == "arac_cagrisi")
     p = ['<p class="duz">' + m.s(
-            "%d araç: dökümdeki araç çağrısı adı %d · Bash'in çalıştırdığı kabuk programı %d · betik %d · adı gizli %d. Toplam %d araç çağrısı. Kabuk programı, bir Bash komutunun çalıştırdığı addır: PATH'teki program ya da kabuk yerleşiği (cd, set gibi); betik, yorumlayıcıyla ya da yoluyla çalıştırılan dosyadır (yol parçası düşer, yalnız dosya adı). Değişken ataması ve tırnak içindeki kod araç sayılmaz. Adı gizli: adı kayıtta olup yayına çıkmayan araç (yol, sır, iç dosya adı ya da kimlik taşıyor); listede ████ olarak durur, sayıya girer."
-            % (s["arac_tam"], n["arac_cagrisi"], n["komut"], n["betik"], s["arac_gizli"], s["arac_cagrisi"]),
-            "%d tools: %d tool call names in the transcripts · %d shell programs run by Bash · %d scripts · %d with a hidden name. %d tool calls in total. A shell program is the name a Bash command runs: a program on the PATH or a shell builtin (such as cd or set); a script is a file run through an interpreter or by its path (the path is dropped, only the file name stays). Variable assignments and quoted code are not counted as tools. Hidden name: a tool whose name is in the record but not published (it holds a path, a secret, an internal file name or an ID); it stays in the list as ████ and is counted."
-            % (s["arac_tam"], n["arac_cagrisi"], n["komut"], n["betik"], s["arac_gizli"], s["arac_cagrisi"])) + " " + _iz(k, kim, ["a0GjG6td", "XJUqWH34"]) + "</p>"]
+            "%d araç: dökümdeki araç çağrısı adı %d · Bash'in çalıştırdığı kabuk programı %d · betik %d · adı gizli %d. Toplam %d araç çağrısı; araç çağrısı adları tablosunda ad ad %d çağrı var, kalan %d çağrı listede satırı olmayan adlarda. Kabuk programı ve betik tablolarındaki sayı, Bash çağrılarının içinde çalışan program sayısıdır; bu toplama eklenmez. Kabuk programı, bir Bash komutunun çalıştırdığı addır: PATH'teki program ya da kabuk yerleşiği (cd, set gibi); betik, yorumlayıcıyla ya da yoluyla çalıştırılan dosyadır (yol parçası düşer, yalnız dosya adı). Değişken ataması ve tırnak içindeki kod araç sayılmaz. Adı gizli: adı kayıtta olup yayına çıkmayan araç (yol, sır, iç dosya adı ya da kimlik taşıyor); listede satırı yok, yalnız bu sayıya girer. Listede %d araç ad ad."
+            % (s["arac_tam"], n["arac_cagrisi"], n["komut"], n["betik"], s["arac_gizli"], s["arac_cagrisi"], liste_cagri, s["arac_cagrisi"] - liste_cagri, len(at)),
+            "%d tools: %d tool call names in the transcripts · %d shell programs run by Bash · %d scripts · %d with a hidden name. %d tool calls in total; the tool call names table lists %d of them by name, the other %d are under names with no row in the list. The number in the shell program and script tables counts programs run inside Bash calls; it is not added to this total. A shell program is the name a Bash command runs: a program on the PATH or a shell builtin (such as cd or set); a script is a file run through an interpreter or by its path (the path is dropped, only the file name stays). Variable assignments and quoted code are not counted as tools. Hidden name: a tool whose name is in the record but not published (it holds a path, a secret, an internal file name or an ID); it has no row in the list and is counted only in this number. %d tools are listed by name."
+            % (s["arac_tam"], n["arac_cagrisi"], n["komut"], n["betik"], s["arac_gizli"], s["arac_cagrisi"], liste_cagri, s["arac_cagrisi"] - liste_cagri, len(at))) + " " + _iz(k, kim, ["a0GjG6td", "XJUqWH34"]) + "</p>"]
     if bag:
-        p.append(_liste_bag(m, bag + "#" + ARAC_LISTE_ID, "Tam sayım, ad ad: her aracın adı ve çağrı sayısı ayrı sayfada",
-                            "Full count, by name: every tool’s name and call count are on a separate page"))
+        p.append(_liste_bag(m, bag + "#" + ARAC_LISTE_ID, "Tam sayım, ad ad: adı yayında olan %d aracın adı ve çağrı sayısı ayrı sayfada" % len(at),
+                            "Full count, by name: the name and call count of the %d tools with a published name are on a separate page" % len(at)))
         return "".join(p)
     for t in ARAC_TUR:
         satir = ['<tr data-a><td>%s</td><td>%d</td></tr>' % (_e(x["ad"]), x["cagri"]) for x in at if x["tur"] == t]
