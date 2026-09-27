@@ -505,9 +505,9 @@ JS_AJAN = r"""
   var K=document.querySelector("[data-ha]"); if(!K) return;
   var KAYNAK=K.getAttribute("data-ha-kaynak"), LOG=K.getAttribute("data-ha-log");
   var ROL=__ROL__, TUS=__TUS__, SONUC=__SONUC__, ADIM=__ADIM__, TAZE=__TAZE__, AY={tr:__AY__,en:__AY_EN__};
-  var M={tr:{rol:" rol",kosu:" koşu",s24:"son 24 saatte ",g7:"7 günde ",roller:"Rol başına: ",sayfa:"Sayfa ",sayfaBasi:"sayfa başı ",tus:"tuş: ",adim:" araç adımı",jeton:"işlenen jeton ",olculemedi:"ölçülemedi",gizliAdim:" adımın ayrıntısı gizli",log:"log",daha:"daha fazla adım",logYok:"log okunamadı",gizli:"adım · ayrıntı gizli (gizlilik)",sonDurum:"son durum: ",sure:"süre ",sureYok:"süre ölçülemedi",reader:"Reader'ın asistan robotu",belirsiz:"üstü belirsiz asistan robot",musteri:"müşteri için",icin:" için",kosan:"Şu an koşan ajan: ",kosanYok:"Şu an koşan ajan yok",tur:" · toplayıcının son turu ",durum:"canlı · son güncelleme "},
-         en:{rol:" roles",kosu:" runs",s24:"last 24 hours ",g7:"last 7 days ",roller:"By role: ",sayfa:"Page ",sayfaBasi:"per page ",tus:"trigger: ",adim:" tool steps",jeton:"units processed ",olculemedi:"not measured",gizliAdim:" steps with hidden detail",log:"log",daha:"more steps",logYok:"the log could not be read",gizli:"step · detail hidden (privacy)",sonDurum:"final status: ",sure:"duration ",sureYok:"duration not measured",reader:"Reader's assistant robot",belirsiz:"assistant robot, parent unknown",musteri:"for a client",icin:"",kosan:"Agents running now: ",kosanYok:"No agent running now",tur:" · collector's last round ",durum:"live · last update "}};
-  var VERI=null, T0=0, MUSTERI={};
+  var M={tr:{rol:" rol",kosu:" koşu",s24:"son 24 saatte ",g7:"7 günde ",roller:"Rol başına: ",sayfa:"Sayfa ",sayfaBasi:"sayfa başı ",tus:"tuş: ",adim:" araç adımı",jeton:"işlenen jeton ",olculemedi:"ölçülemedi",gizliAdim:" adımın ayrıntısı gizli",log:"log",daha:"daha fazla adım",logYok:"log okunamadı",gizli:"adım · ayrıntı gizli (gizlilik)",sonDurum:"son durum: ",sure:"süre ",sureYok:"süre ölçülemedi",reader:"Reader'ın asistan robotu",belirsiz:"üstü belirsiz asistan robot",musteri:"müşteri için",icin:" için",kosan:"Şu an koşan ajan: ",kosanYok:"Şu an koşan ajan yok",tur:" · toplayıcının son turu ",durum:"canlı · son güncelleme ",okunamadi:"Ajan koşuları canlı akıştan okunamadı; 5 dakikada bir yeniden denenir."},
+         en:{rol:" roles",kosu:" runs",s24:"last 24 hours ",g7:"last 7 days ",roller:"By role: ",sayfa:"Page ",sayfaBasi:"per page ",tus:"trigger: ",adim:" tool steps",jeton:"units processed ",olculemedi:"not measured",gizliAdim:" steps with hidden detail",log:"log",daha:"more steps",logYok:"the log could not be read",gizli:"step · detail hidden (privacy)",sonDurum:"final status: ",sure:"duration ",sureYok:"duration not measured",reader:"Reader's assistant robot",belirsiz:"assistant robot, parent unknown",musteri:"for a client",icin:"",kosan:"Agents running now: ",kosanYok:"No agent running now",tur:" · collector's last round ",durum:"live · last update ",okunamadi:"Agent runs could not be read from the live feed; retried every 5 minutes."}};
+  var VERI=null, T0=0, MUSTERI={}, HATA=false;
   function dil(){ return document.documentElement.lang==="en"?"en":"tr"; }
   function el(ad,sinif,metin){ var e=document.createElement(ad); if(sinif) e.className=sinif; if(metin!=null) e.textContent=metin; return e; }
   var PARCA=null; try{ PARCA=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}); }catch(e){}
@@ -566,14 +566,18 @@ JS_AJAN = r"""
       kp.classList.toggle("ha-yok",v.kosan===0); kp.hidden=false;
     } else kp.hidden=true;
   }
+  function cizHata(){
+    var oz=K.querySelector("[data-ha-ozet-metin]"); if(!oz) return;
+    oz.removeAttribute("data-i18n"); oz.textContent=M[dil()].okunamadi; oz.setAttribute("data-ha-hata","");
+  }
   function ciz(){
-    if(!VERI) return;
+    if(!VERI){ if(HATA) cizHata(); return; }
     var l=dil(), v=VERI, sy=v.sayac;
     MUSTERI=(v.musteri_adlari&&typeof v.musteri_adlari==="object")?v.musteri_adlari:{};
     cizKosan();
     var roller=Object.keys(sy.rol||{}).filter(function(r){ return ROL[r]; }).sort(function(a,b){ return sy.rol[b]-sy.rol[a]; });
     var oz=K.querySelector("[data-ha-ozet-metin]");
-    if(oz){ oz.removeAttribute("data-i18n"); oz.textContent=sayi(roller.length,l)+(l==="en"&&roller.length===1?" role":M[l].rol)+", "+sayi(sy.toplam,l)+(l==="en"&&sy.toplam===1?" run":M[l].kosu); }
+    if(oz){ oz.removeAttribute("data-i18n"); oz.removeAttribute("data-ha-hata"); oz.textContent=sayi(roller.length,l)+(l==="en"&&roller.length===1?" role":M[l].rol)+", "+sayi(sy.toplam,l)+(l==="en"&&sy.toplam===1?" run":M[l].kosu); }
     var alt=K.querySelector("[data-ha-alt]");
     if(alt){ var p=[M[l].s24+sayi(sy.s24||0,l),M[l].g7+sayi(sy.g7||0,l)];
       Object.keys(sy.sonuc||{}).forEach(function(x){ if(SONUC[x]) p.push(SONUC[x][l==="en"?1:0]+" "+sayi(sy.sonuc[x],l)); });
@@ -590,7 +594,10 @@ JS_AJAN = r"""
   }
   function yukle(n){
     if(document.hidden||!window.fetch) return;
-    al(KAYNAK+n).then(function(v){ if(gecerli(v)){ VERI=v; T0=Date.now(); ciz(); } }).catch(function(){});
+    /* Hata sessiz yutulmaz: konsola iz + veri hiç gelmediyse özet satırında okunur hata. Önceki veri varsa o kalır. */
+    function hata(neden){ HATA=true; if(window.console) console.error("ajan koşuları okunamadı", neden); if(!VERI) cizHata(); }
+    al(KAYNAK+n).then(function(v){ if(gecerli(v)){ VERI=v; HATA=false; T0=Date.now(); ciz(); } else hata("cevap yok ya da geçersiz"); })
+      .catch(function(e){ hata((e&&e.message)||"istek düştü"); });
   }
   var bo=K.querySelector("[data-ha-once]"), bs=K.querySelector("[data-ha-sonra]");
   if(bo) bo.addEventListener("click",function(){ if(VERI&&VERI.sayfa>1) yukle(VERI.sayfa-1); });
@@ -680,7 +687,7 @@ def sayfa(v):
     govde = ('<section class="bolum hk" data-hk data-hk-kip="tam" data-hk-kaynak="%s">' % KAYNAK_TAM
              + "<h1>" + S("Robotların hareket defteri", "The robots' activity log") + "</h1>" + kosan_html(m)
              + '<p class="duz">' + S(
-                 "Recla'yı kuran robotların ve Recla'da çalışan otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre. Ne yapıldığı ve neyin takıldığı aynı listede: geçmeyen denetim, yarım kalan görev ve hata veren akış ayıklanmadan yazılır.",
+                 "Recla'yı inşa eden robotların ve Recla'da çalışan otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre. Ne yapıldığı ve neyin takıldığı aynı listede: geçmeyen denetim, yarım kalan görev ve hata veren akış ayıklanmadan yazılır.",
                  "Everything done by the robots building Recla and the automation flows running on it, newest first, by day. What was done and what got stuck sit in the same list: failed audits, unfinished tasks and flows that errored are written down without filtering.")
              + " " + k("a0GjG6td", "IcFneFCE") + "</p>" + baslik_html(m, v, k) + konusma_html(m, v, k)
              + durum_html(m, v, k) + sayac_html(m, v, k, robots=False) + dokum + ajan_bolumu(m, k)
