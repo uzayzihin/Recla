@@ -9,6 +9,11 @@ export const MOTORLAR = {
   chatgpt: { yol: 'chatgpt.com · girişsiz · web araması · yerleşik tarayıcı', takip: 'aynı sohbet', ucret: 0 },
   perplexity: { yol: 'perplexity.ai · girişsiz · yerleşik tarayıcı', takip: 'aynı konu (Ask a follow-up)', ucret: 0 },
   'gemini-web': { yol: 'gemini.google.com · girişsiz', takip: 'aynı sohbet', ucret: 0 },
+  // Ders yolu (BitpU5y9 02-ALTYAZI-ASR-SES.txt :13 "we now have an AI search card" · :14 "they have a script to search" · :11 "use the free tier only";
+  // biCkn4qo:304): Semrush aramayı kendi betiğiyle yapar → Google AI cevabı tarayıcı CAPTCHA'sına takılmadan ölçülür (anılma
+  // sayısı · alıntılanan sayfa · ülke ve kaynak filtresi, "Google search only"). Cevap metni ve takip sorusu VERMEZ.
+  // Hesap açma kullanıcının evet'inde; 7 günlük deneme BAŞLATILMAZ (MONEY IN: denemenin ücretli aboneliğe dönüşüp dönüşmediği ölçülmedi).
+  'semrush-ai-search': { yol: 'semrush.com ücretsiz katman · AI search kartı', takip: 'yok', ucret: 0, hesap: true },
 };
 
 /** Sayfa adresi + görünür metinden engel türü; yoksa null. Katlanmamış metin: kalıplar ASCII ve Türkçe arayüz metni. */
@@ -24,9 +29,11 @@ export function engelTespit({ url = '', metin = '' } = {}) {
 
 /** Koşu defteri: motor başına durum; engel görülen motor kapanır ve kapalı kalır. */
 export class KosuDefteri {
-  constructor(hiz = 6) { this.hiz = hiz; this.kapali = new Map(); this.gonderim = []; this.olay = []; }
+  // hesaplar: kullanıcının açtığı (evet dediği) hesap gerektiren motorlar; boşsa hesap isteyen motor sorulmaz.
+  constructor(hiz = 6, hesaplar = []) { this.hiz = hiz; this.hesaplar = new Set(hesaplar); this.kapali = new Map(); this.gonderim = []; this.olay = []; }
   izinVar(motor, simdi = Date.now()) {
     if (!(motor in MOTORLAR)) return { izin: false, sebep: 'katalogda yok (ücretli ya da sınanmamış motor)' };
+    if (MOTORLAR[motor].hesap && !this.hesaplar.has(motor)) return { izin: false, sebep: 'hesap yok (açma kullanıcının evet\'inde)' };
     if (this.kapali.has(motor)) return { izin: false, sebep: `durdu: ${this.kapali.get(motor).engel}` };
     const son = this.gonderim.filter((x) => x.motor === motor && simdi - x.t < 60000).length;
     if (son >= this.hiz) return { izin: false, sebep: `hız sınırı: son 60 sn'de ${son} ≥ ${this.hiz}`, bekle: 60000 - (simdi - this.gonderim.filter((x) => x.motor === motor).at(-this.hiz).t) };

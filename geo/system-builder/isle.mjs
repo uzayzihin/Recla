@@ -30,16 +30,18 @@ export function kosuIsle(kayitDizini, motor = 'chatgpt', engeller = []) {
 
 export function tabloMd(sonuc) {
   const t = [];
+  // ders C1: konum ve koşu sayısı her tabloda (Ç3 · Ç4)
+  t.push(`Motor: ${sonuc.motor} · koşu: 1 (ders eşiği ≥ 3; sıra iddiası yok) · konum: ${sonuc.konum || '[ÖLÇÜLMEDİ] motor ayarı yok (girişsiz), IP ülkesi kaydedilmedi'}`, '');
   t.push(`| q | Dil | Sorgu | Aynı oturum | İlk cevaptaki adlar (sıra) | Kaynak (türler) | Recla | Kriter beyanı (T1/T2/T3) | Seçim beyanı (T1-T2) |`, '|---|---|---|---|---|---|---|---|---|');
   for (const s of sonuc.satir) {
     if (!s.olculdu) { t.push(`| ${s.q} | ${s.dil} | ${s.sorgu} | ÖLÇÜLEMEDİ: ${s.sebep} | | | | | |`); continue; }
     const tur = Object.entries(s.kaynakTurleri).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(' · ') || '—';
     const kr = Object.entries(s.kriterler).map(([k, v]) => `${k}:${['T1', 'T2', 'T3'].filter((x) => v[x]).join('')}`).join(' ') || '—';
-    const r = s.reclaAnildi.ilkCevap || s.reclaAnildi.ilkKaynak ? `EVET (metin ${s.reclaAnildi.ilkCevap ? '✓' : '✗'} · kaynak ${s.reclaAnildi.ilkKaynak ? '✓' : '✗'})` : 'hayır';
+    const r = s.reclaAnildi.ilkCevap || s.reclaAnildi.ilkKaynak ? `EVET (metin ${s.reclaAnildi.ilkCevap ? '✓' : '✗'} · kaynak ${s.reclaAnildi.ilkKaynak ? '✓' : '✗'} · sıra ${s.sira ?? '—'}/${s.adlar.length})` : `hayır (sıra —/${s.adlar.length})`;
     t.push(`| ${s.q} | ${s.dil} | ${s.sorgu} | ${s.ayniOturum.tamam ? 'evet' : 'HAYIR: ' + s.ayniOturum.sorun.join('; ')} | ${s.adlar.slice(0, 6).join(', ') || '— (adlı varlık yok)'} | ${s.kaynak} (${tur}) | ${r} | ${kr} | ${s.beyan || '—'} |`);
   }
-  t.push('', '| Kriter | Beyan eden soru | T1 · T2 · T3 | Durum |', '|---|---|---|---|');
-  for (const k of sonuc.tablo) t.push(`| ${k.kod} ${k.ad} | ${k.soru}/${sonuc.satir.filter((x) => x.olculdu && x.ayniOturum.tamam).length} | ${k.tur.T1} · ${k.tur.T2} · ${k.tur.T3} | ${k.durum} |`);
+  t.push('', '| Kriter | Ders (GEO-DERS-DERIN §1) | Beyan eden soru | T1 · T2 · T3 | Durum |', '|---|---|---|---|---|');
+  for (const k of sonuc.tablo) t.push(`| ${k.kod} ${k.ad} | ${k.ders ? k.ders.join(' ') : 'ders dışı'} | ${k.soru}/${sonuc.satir.filter((x) => x.olculdu && x.ayniOturum.tamam).length} | ${k.tur.T1} · ${k.tur.T2} · ${k.tur.T3} | ${k.durum} |`);
   if (sonuc.engeller.length) t.push('', '| Motor | Engel | Zaman | Adres |', '|---|---|---|---|', ...sonuc.engeller.map((e) => `| ${e.motor} | ${e.engel} | ${e.t} | ${e.url} |`));
   return t.join('\n') + '\n';
 }
