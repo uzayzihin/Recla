@@ -95,6 +95,9 @@ echo
 echo "▸ n8n SQL denetimi (workflow'lar şemaya karşı)"
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/n8n_sql_denetimi.py" "$DB" | tail -16
 n8n_kod=${PIPESTATUS[0]}
+echo "▸ cron pencere sınaması (cron-followup 14 gün · cron-retry kutu başına 30/gün; gerçek satırlarla, ROLLBACK)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/cron_pencere_sinama.py" "$DB" | tail -16
+[ "${PIPESTATUS[0]}" -eq 0 ] || n8n_kod=1
 
 echo
 echo "▸ teslim bekçisi sınaması (0077 + Resend akışlarının SQL'i, gerçek satırlarla, ROLLBACK; 35-37 akış zinciri node ister)"
