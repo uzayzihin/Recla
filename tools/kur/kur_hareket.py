@@ -29,6 +29,11 @@ H1 (25 Eyl, fiş HAREKET-KAYNAKLARI.md:137): /robots/hareket konuşma satırın�
 Kaynak izi (ham Masters, grep -F): XJUqWH34 "And you've got process proof, which is your delivery framework," ·
 SJ9l98kf "That is not a pitch. That is a paper trail." · a0GjG6td "Log everything - every action auditable" ·
 IcFneFCE "What we did → What we learned → Next" · zuZSOozp "AI does not reward intelligence, it rewards presence."
+
+HER ŞEY HAREKET (27 Eyl, kullanıcı 16:09 "uretilen hareket ayri · yapian hareket ayri · denenen hareket ayri · okunan ayri";
+  29-HAREKET-ANAYASASI.md §2 H1/H3/H5/H6 + H4): iki sayfada da dört sınıf sayacı (+ reddedilen). KAYNAK YALNIZ CANLI ANON OKUYUCU
+  (0088 robot_hareket_oku → sinif): basımda /robots/hareket-tam.json okunur (sinif_oku), tarayıcıda sayfanın kendi kaynağı. Okunamazsa
+  sayı yerine "ölçülemedi ████" (XJUqWH34:15); elle sayı yok. Biçim bozuksa (metin sayı, H1-H26 dışı anahtar) basım DURUR.
 """
 import datetime as dt, html, json, os, pathlib, re, sys
 
@@ -211,6 +216,80 @@ SAYAC_AD = (("s24", "son 24 saatte hareket", "actions in the last 24 hours"),
             ("sinama7", "7 günde sınama ya da eski sürüm çalışması (sayılara girmez)", "test or old-version runs in 7 days (not in the counts)"))
 
 
+# ——— her şey hareket · sınıf sayaçları (0088) ————————————————————————————————————————————————————————————————————————————
+# Tanımlar 29-HAREKET-ANAYASASI.md §2'den (H1 okunan · H3 denenen · H5 yapılan · H6 üretilen · H4 reddedilen ya da başarısız).
+# Alt döküm (sinif.alt · sinif.kaynak) basılmaz: H3'ün alt dökümü araç adıdır (0088: anon'a çıkmaz).
+SINIF_URL = os.environ.get("RECLA_HAREKET_SINIF_URL", "https://recla.app" + KAYNAK_TAM)
+SINIF_AD = (("H1", "okunan", "read", "bilgi alan her çağrı", "every call that takes in information"),
+            ("H3", "denenen", "tried", "her girişim, sonucu ne olursa olsun", "every attempt, whatever the result"),
+            ("H5", "yapılan", "done", "başarılı yazma ya da çalıştırma", "successful writes and runs"),
+            ("H6", "üretilen", "produced", "ortaya çıkan eser: dosya, sayfa sürümü, kayıt", "what comes out: a file, a page version, a record"),
+            ("H4", "reddedilen ya da başarısız", "refused or failed", "hata, izin reddi, kapı reddi", "errors, denied permissions, closed gates"))
+# Toplayıcının kaynakları (hareket.py kaynaklar); yalnız "okunamadi" olanlar sayfada adıyla anılır. Araç adı yok (metin kapısı).
+KAYNAK_AD = {"dagitim": ("dağıtım", "deployment"), "depo": ("kod deposu", "code repository"), "git": ("sürüm geçmişi", "version history"),
+             "ajan": ("ajan koşuları", "agent runs"), "akis": ("otomasyon akışları", "automation flows"), "oturum": ("oturum dökümleri", "session transcripts"),
+             "kayit": ("iş kayıtları", "work records"), "konusma": ("konuşma kaydı", "conversation records"),
+             "toplayici": ("toplayıcının kendi günlüğü", "the collector's own log"), "olay": ("olay kaynağı", "event source")}
+_SINIF_ANAHTAR = re.compile(r"^H(?:[1-9]|1[0-9]|2[0-6])$")
+_GUN_ISO = re.compile(r"^\d{4}-\d\d-\d\d$")
+GIZLI = "████"
+_SINIF_CANLI = object()          # bolum()/sayfa() varsayılanı: canlı okuyucudan oku (basım başına bir kez)
+_SINIF_ONBELLEK = {}
+
+
+def sinif_kapisi(sn):
+    """Okuyucunun sinif nesnesi → yalnız sayılar (toplam · g7 · bugun) + pencere günleri. Anahtar H1-H26 kapalı kümesi, değer
+    negatif olmayan tamsayı; değilse basım DURUR (yazılan dosya 0). Eksik anahtar 0'dır: okuyucu sıfırı yazmaz (bugun'de H15 yok)."""
+    if not isinstance(sn, dict):
+        raise HareketSayfaDurdu("sınıf sayacı nesne değil. BASILMADI")
+    o = {}
+    for alan in ("toplam", "g7", "bugun"):
+        d = sn.get(alan)
+        if not isinstance(d, dict):
+            raise HareketSayfaDurdu("sınıf sayacında %s yok. BASILMADI" % alan)
+        for a, x in d.items():
+            if not _SINIF_ANAHTAR.match(str(a)):
+                raise HareketSayfaDurdu("sınıf sayacında küme dışı anahtar (%s). BASILMADI" % str(a)[:6])
+            if type(x) is not int or x < 0:
+                raise HareketSayfaDurdu("sınıf sayacında sayı olmayan değer (%s.%s). BASILMADI" % (alan, a))
+        o[alan] = {h: d.get(h, 0) for h, *_ in SINIF_AD}
+    for alan in ("ilk_gun", "son_gun"):
+        if not _GUN_ISO.match(str(sn.get(alan))):
+            raise HareketSayfaDurdu("sınıf sayacında %s biçim dışı. BASILMADI" % alan)
+        o[alan] = sn[alan]
+    return o
+
+
+def sinif_oku(url=None):
+    """Canlı anon okuyucu (GET, anahtarsız). Dönüş {"sinif": kapıdan geçmiş sayılar ya da None, "okunamayan": [kaynak], "okundu": ISO,
+    "neden": okunamadıysa}. Ağ kapalıysa (RECLA_HAREKET_DIS=0, sınamalar) ya da istek düşerse sinif None: sayfa "ölçülemedi" basar."""
+    url = url or SINIF_URL
+    if url in _SINIF_ONBELLEK:
+        return _SINIF_ONBELLEK[url]
+    import ssl, urllib.error, urllib.request
+    o = {"sinif": None, "okunamayan": [], "okundu": dt.datetime.now(H.TR_SAAT).replace(microsecond=0).isoformat(), "neden": None}
+    if os.environ.get("RECLA_HAREKET_DIS", "1").strip() == "0":
+        o["neden"] = "ağ kapalı"
+    elif not url.startswith("https://"):
+        o["neden"] = "adres https değil"
+    else:
+        try:
+            istek = urllib.request.Request(url, headers={"Accept": "application/json"})
+            with urllib.request.urlopen(istek, timeout=60, context=ssl.create_default_context()) as f:
+                v = json.loads(f.read().decode("utf-8"))
+        except (urllib.error.URLError, OSError, ValueError) as e:
+            v = None
+            o["neden"] = "okuyucu okunamadı (%s)" % type(e).__name__
+        if isinstance(v, dict) and "sinif" in v:
+            o["sinif"] = sinif_kapisi(v["sinif"])
+            ky = v.get("kaynaklar") if isinstance(v.get("kaynaklar"), dict) else {}
+            o["okunamayan"] = sorted(a for a, d in ky.items() if isinstance(d, dict) and d.get("durum") == "okunamadi")
+        elif v is not None:
+            o["neden"] = "okuyucu cevabında sinif yok"
+    _SINIF_ONBELLEK[url] = o
+    return o
+
+
 def baslik_html(m, v, k):
     """Kullanıcı kararı (24 Eyl 20:3x, 01-DURUM): "Recla 7/24 çalışıyor". Sayı yalnız GERÇEK iş (D1); sınama yanında ayrı."""
     s = sayaclar(v)
@@ -266,7 +345,48 @@ def sayac_html(m, v, k, robots=True):
         + "</div>" + '<p class="hk-alt">' + m.s(*not_) + " " + k("XJUqWH34") + "</p>")
 
 
-def bolum(m, v, k):
+def _gun_uzun(g):
+    a = dt.date.fromisoformat(g)
+    return ("%d %s" % (a.day, AY[a.month]), "%d %s" % (a.day, AY_EN[a.month]))
+
+
+def sinif_html(m, k, o):
+    """Her şey hareket: beş kutu (H1 · H3 · H5 · H6 · H4), toplam büyük, altında 7 gün ve son gün. o: sinif_oku() dönüşü.
+    Ölçülemediyse sayı yerine ████ ve nedeni; 0 basılmaz. Canlı cevap sinif taşıyınca betik kutuları yeniden yazar."""
+    sn = o.get("sinif")
+    kutu = ""
+    for h, tr, en, atr, aen in SINIF_AD:
+        if sn:
+            alt = _s(m, "7 günde %d · son gün %d" % (sn["g7"][h], sn["bugun"][h]), "7 days %d · last day %d" % (sn["g7"][h], sn["bugun"][h]))
+            sayi = "%d" % sn["toplam"][h]
+        else:
+            alt, sayi = _s(m, "ölçülemedi", "not measured"), GIZLI
+        kutu += ('<div><b data-hk-sinif-sayac="%s">%s</b><span>%s</span><small>%s</small><small data-hk-sinif-alt="%s">%s</small></div>'
+                 % (h, sayi, _s(m, tr, en), _s(m, atr, aen), h, alt))
+    if sn:
+        itr, ien = _gun_uzun(sn["ilk_gun"]); str_, sen = _gun_uzun(sn["son_gun"])
+        tr = ("Sınıflar ayrı sayılır ve toplanmaz: bir araç çağrısı hem denenen hem okunan olabilir. Pencere %s – %s, son gün %s. "
+              "Sayılar canlı okuyucudan." % (itr, str_, str_))
+        en = ("The classes are counted apart and not added up: one tool call can be both tried and read. Window %s – %s, last day %s. "
+              "The numbers come from the live reader." % (ien, sen, sen))
+        oku = [KAYNAK_AD.get(a, ("bir kaynak", "one source")) for a in o.get("okunamayan") or []]
+        if len(oku) == 1:
+            tr += " Şu an okunamayan kaynak: %s; bu kaynağın hareketi sayılara girmedi." % oku[0][0]
+            en += " Source not readable right now: %s; its activity is not in the counts." % oku[0][1]
+        elif oku:
+            tr += " Şu an okunamayan kaynaklar: %s; bu kaynakların hareketi sayılara girmedi." % ", ".join(x[0] for x in oku)
+            en += " Sources not readable right now: %s; their activity is not in the counts." % ", ".join(x[1] for x in oku)
+    else:
+        tr = ("Sınıf sayaçları bu basımda ölçülemedi: canlı okuyucu okunamadı. Sayı uydurulmaz; canlı akış bağlanınca burada yazar.")
+        en = ("The class counters could not be measured for this snapshot: the live reader could not be read. No number is made up; "
+              "once the live feed is connected, they appear here.")
+    return ('<div class="hk-sinif" data-hk-sinif><p class="hk-baslik">' + m.s("Her şey hareket: okunan · denenen · yapılan · üretilen",
+                                                                          "Everything is activity: read · tried · done · produced")
+            + '</p><div class="hk-sayac">' + kutu + "</div>"
+            + '<p class="hk-alt"><span data-hk-sinif-metin%s>' % (" data-hk-sinif-kaynak" if sn and o.get("okunamayan") else "") + m.s(tr, en) + "</span> " + k("a0GjG6td", "XJUqWH34") + "</p></div>")
+
+
+def bolum(m, v, k, sinif=_SINIF_CANLI):
     """/robots bölümü. m: sayfanın Metin'i · v: anlik_oku() · k: sayfanın çip işlevi. Konuşma satırı bu bölümde yok (canlı okuyucu
     robot_hareket_oku da vermez): basılı ve canlı hâl aynı listeyi söyler."""
     son = [r for r in v["son"] if r.get("kaynak") != "konusma"][:30]
@@ -280,7 +400,7 @@ def bolum(m, v, k):
                 "Robotların ve otomasyon akışlarının yaptığı iş, en yenisi üstte. Liste seçilmez: denetçi hükmü, robot görevi, birleşme, yayın kontrolü ve akış çalışması kaydedildikçe buraya düşer; geçmeyen ve hata veren de.",
                 "The work done by the robots and the automation flows, newest first. Nothing is picked: audit verdicts, robot tasks, merges, release checks and flow runs land here as they are recorded, including the ones that did not pass or failed.")
             + " " + k("a0GjG6td", "SJ9l98kf") + "</p>"
-            + durum_html(m, v, k) + sayac_html(m, v, k)
+            + durum_html(m, v, k) + sayac_html(m, v, k) + sinif_html(m, k, sinif_oku() if sinif is _SINIF_CANLI else sinif)
             + '<ol class="hk-liste" data-hk-liste>' + "".join(satir_html(m, r) for r in ust) + "</ol>" + devam
             + '<p class="aciklama">' + m.s(
                 "Her satır sabit bir sözlükten basılır: saat, robot, işin türü, sonuç, varsa değişiklik numarası. Dal adı, dosya yolu, görev metni, müşteri adı ve kullanılan aracın adı basılmaz. Soluk satır sınama ya da sonradan değiştirilen akış sürümündeki çalışmadır, sayılara girmez. Günlükler basıldıkları anda donar: bağlantıdaki saat günlüğün son satırıdır, ondan yeni iş o günlükte henüz yoktur, bu listede vardır.",
@@ -300,6 +420,9 @@ CSS = """
 .hk-sayac{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 16px;margin-top:14px}
 .hk-sayac b{display:block;font-family:var(--serif);font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
 .hk-sayac span{display:block;font-size:13.5px;line-height:1.35;color:var(--soluk);margin-top:2px}
+.hk-sayac small{display:block;font-size:12px;line-height:1.35;color:var(--soluk);margin-top:2px;font-variant-numeric:tabular-nums}
+.hk-sinif{margin-top:18px}
+.hk-sinif .hk-baslik{font-size:18px}
 .hk-alt{font-size:13px;color:var(--soluk);margin-top:8px;line-height:1.5}
 .hk-liste{list-style:none;margin:14px 0 0;padding:4px 16px;background:var(--kart);border-radius:22px;box-shadow:var(--golge);font-size:14.5px;line-height:1.45}
 .hk-devam .hk-liste{margin:0;padding:0;background:transparent;box-shadow:none}
@@ -336,6 +459,10 @@ JS = r"""
   var TAM=K.getAttribute("data-hk-kip")==="tam", URL=K.getAttribute("data-hk-kaynak");
   var ROBOT=__ROBOT__, SONUC=__SONUC__, KANIT=__KANIT__, GECMEYEN=__GECMEYEN__, DURDU=__DURDU__, GORUNUR=__GORUNUR__;
   var KANIT_AD=__KANIT_AD__, SINAMA=__SINAMA__, KONUSMA=__KONUSMA__;
+  /* Her şey hareket (0088 sinif): yalnız sayı yazılır; anahtar H1-H26, değer negatif olmayan tamsayı, yoksa basılı hâl kalır. */
+  var SINIF=__SINIF__, SKAYNAK=__SKAYNAK__;
+  var MS={tr:{g7:"7 günde ",son:" · son gün ",m1:"Sınıflar ayrı sayılır ve toplanmaz: bir araç çağrısı hem denenen hem okunan olabilir. Pencere ",m2:", son gün ",m3:". Sayılar canlı okuyucudan.",ok1:" Şu an okunamayan kaynak: ",ok2:"; bu kaynağın hareketi sayılara girmedi.",okn1:" Şu an okunamayan kaynaklar: ",okn2:"; bu kaynakların hareketi sayılara girmedi."},
+          en:{g7:"7 days ",son:" · last day ",m1:"The classes are counted apart and not added up: one tool call can be both tried and read. Window ",m2:", last day ",m3:". The numbers come from the live reader.",ok1:" Source not readable right now: ",ok2:"; its activity is not in the counts.",okn1:" Sources not readable right now: ",okn2:"; their activity is not in the counts."}};
   var AY={tr:__AY__,en:__AY_EN__};
   var M={tr:{canli:"Canlı · son güncelleme ",durdu:"Akış durdu · son güncelleme ",durdu2:". Liste o anki hâliyle duruyor; toplayıcı yeniden yazınca kendiliğinden güncellenir.",sayfa:"sayfa",degisiklik:" · değişiklik ",hareket:" hareket",takilan:" geçmedi ya da hata verdi",sinama:" sınama ya da eski sürüm",konusma:" konuşma kaydı",konusma1:"Konuşma kaydı bu sayılara girmez, ayrı sayılır: son 24 saatte ",konusma2:", 7 günde ",okunamadi:"Canlı akış okunamadı; aşağıdaki liste basılı son durumdur. 5 dakikada bir yeniden denenir."},
          en:{canli:"Live · last update ",durdu:"Feed stopped · last update ",durdu2:". The list stays as it was; it refreshes on its own when the collector writes again.",sayfa:"page",degisiklik:" · change ",hareket:" actions",takilan:" did not pass or failed",sinama:" test or old-version runs",konusma:" conversation records",konusma1:"Conversation records are not in these numbers; they are counted separately: last 24 hours ",konusma2:", last 7 days ",okunamadi:"The live feed could not be read; the list below is the printed snapshot. Retried every 5 minutes."}};
@@ -401,6 +528,7 @@ JS = r"""
     var sy=v.sayac, gec=0; GECMEYEN.forEach(function(x){ gec+=(sy.sonuc&&sy.sonuc[x])||0; });
     var deger={s24:sy.s24,g7:sy.g7,gecmeyen7:gec,birlesme7:(sy.tur&&sy.tur.birlesme)||0,sinama24:sy.sinama24,sinama7:sy.sinama7};
     [].forEach.call(K.querySelectorAll("[data-hk-sayac]"),function(b){ var x=deger[b.getAttribute("data-hk-sayac")]; if(typeof x==="number") b.textContent=String(x); });
+    cizSinif(v,l);
     var kz=K.querySelector("[data-hk-konusma-metin]");
     if(kz&&typeof sy.konusma24==="number"&&typeof sy.konusma7==="number"){ kz.removeAttribute("data-i18n"); kz.textContent=M[l].konusma1+sy.konusma24+M[l].konusma2+sy.konusma7+"."; }
     if(TAM){
@@ -416,6 +544,28 @@ JS = r"""
       doldur(K.querySelector("[data-hk-devam]"),v.son.slice(GORUNUR,30),l,true);
       var n=K.querySelector("[data-hk-devam-sayi]"); if(n) n.textContent=String(Math.max(0,Math.min(30,v.son.length)-GORUNUR));
     }
+  }
+  function sinifGecerli(sn){
+    if(!sn||typeof sn!=="object"||!/^\d{4}-\d\d-\d\d$/.test(sn.ilk_gun||"")||!/^\d{4}-\d\d-\d\d$/.test(sn.son_gun||"")) return false;
+    return ["toplam","g7","bugun"].every(function(a){ var d=sn[a]; if(!d||typeof d!=="object") return false;
+      return Object.keys(d).every(function(h){ return /^H([1-9]|1[0-9]|2[0-6])$/.test(h)&&typeof d[h]==="number"&&d[h]>=0&&d[h]%1===0; }); });
+  }
+  function gunAd(g,l){ var p=g.split("-"); return +p[2]+" "+AY[l][+p[1]]; }
+  function cizSinif(v,l){
+    var sn=v.sinif, kap=K.querySelector("[data-hk-sinif]"); if(!kap||!sinifGecerli(sn)) return;
+    SINIF.forEach(function(h){
+      var b=kap.querySelector('[data-hk-sinif-sayac="'+h+'"]'), a=kap.querySelector('[data-hk-sinif-alt="'+h+'"]');
+      if(b) b.textContent=String(sn.toplam[h]||0);
+      if(a){ a.removeAttribute("data-i18n"); a.textContent=MS[l].g7+(sn.g7[h]||0)+MS[l].son+(sn.bugun[h]||0); }
+    });
+    var mt=kap.querySelector("[data-hk-sinif-metin]"); if(!mt) return;
+    var t=MS[l].m1+gunAd(sn.ilk_gun,l)+" – "+gunAd(sn.son_gun,l)+MS[l].m2+gunAd(sn.son_gun,l)+MS[l].m3;
+    if(v.kaynaklar&&typeof v.kaynaklar==="object"){
+      var ok=Object.keys(v.kaynaklar).sort().filter(function(x){ var d=v.kaynaklar[x]; return d&&d.durum==="okunamadi"; })
+        .map(function(x){ var ad=SKAYNAK[x]; return ad?ad[l==="en"?1:0]:(l==="en"?"one source":"bir kaynak"); });
+      if(ok.length===1) t+=MS[l].ok1+ok[0]+MS[l].ok2; else if(ok.length) t+=MS[l].okn1+ok.join(", ")+MS[l].okn2;
+    } else if(mt.hasAttribute("data-hk-sinif-kaynak")) return;   /* özet cevabı kaynak durumu taşımaz: basılı not kalır */
+    mt.removeAttribute("data-i18n"); mt.textContent=t;
   }
   function yenile(){
     if(document.hidden||!window.fetch) return;
@@ -444,6 +594,8 @@ def js(tam=False):
               .replace("__GECMEYEN__", json.dumps(list(GECMEYEN)))
               .replace("__KANIT_AD__", json.dumps({y: kanit_adi(y) for y in H.KANIT}, ensure_ascii=False))
               .replace("__SINAMA__", json.dumps(H.SINAMA_TUR)).replace("__KONUSMA__", json.dumps(H.KONUSMA_TUR))
+              .replace("__SINIF__", json.dumps([x[0] for x in SINIF_AD]))
+              .replace("__SKAYNAK__", json.dumps(KAYNAK_AD, ensure_ascii=False))
               .replace("__DURDU__", str(DURDU_DK)).replace("__GORUNUR__", str(OZET_GORUNUR))
               .replace("__AY__", json.dumps(list(AY), ensure_ascii=False)).replace("__AY_EN__", json.dumps(list(AY_EN))))
 
@@ -651,7 +803,7 @@ def meta_kapisi(title, desc):
     return True
 
 
-def sayfa(v):
+def sayfa(v, sinif=_SINIF_CANLI):
     import kur_ortak as O
     from kur_ortak import Metin, k, ust, dil_ui, JS_ISARET, ld, meta, kafa, kuyruk
     m = Metin()
@@ -702,7 +854,8 @@ def sayfa(v):
                  "Recla'yı inşa eden robotların ve Recla'da çalışan otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre. Ne yapıldığı ve neyin takıldığı aynı listede: geçmeyen denetim, yarım kalan görev ve hata veren akış ayıklanmadan yazılır.",
                  "Everything done by the robots building Recla and the automation flows running on it, newest first, by day. What was done and what got stuck sit in the same list: failed audits, unfinished tasks and flows that errored are written down without filtering.")
              + " " + k("a0GjG6td", "IcFneFCE") + "</p>" + baslik_html(m, v, k) + konusma_html(m, v, k)
-             + durum_html(m, v, k) + sayac_html(m, v, k, robots=False) + dokum + ajan_bolumu(m, k)
+             + durum_html(m, v, k) + sayac_html(m, v, k, robots=False)
+             + sinif_html(m, k, sinif_oku() if sinif is _SINIF_CANLI else sinif) + dokum + ajan_bolumu(m, k)
              + '<div class="hk-gunler" data-hk-gunler>' + gun_html + "</div>"
              + '<section class="bolum log-not"><h2 class="gozetim">' + S("Bu liste neyi kanıtlar, neyi kanıtlamaz", "What this list proves and what it does not") + "</h2>"
              + '<p class="duz">' + S(
@@ -844,6 +997,58 @@ def sina():
             ajan_durdu += 1
         finally:
             ajan_bolumu = asil
+    # HER ŞEY HAREKET · kırmızı: (1) okuyucu okunamadı → 0 değil ████ + "ölçülemedi" (2) metin sayı ya da küme dışı anahtar → basım
+    # DURUR, yazılan dosya 0 (3) alt döküm (araç adı) sayfaya sızmaz · yeşil: canlı 27 Eyl 23:04 değerleri kutularda birebir.
+    import urllib.request
+    yok = {"sinif": None, "okunamayan": [], "okundu": "2026-09-27T23:04:27+03:00", "neden": "okuyucu okunamadı (URLError)"}
+    d_yok = sayfa(v, sinif=yok)
+    b_yok = re.findall(r'data-hk-sinif-sayac="(H\d+)">([^<]*)<', d_yok)
+    assert [x[0] for x in b_yok] == [x[0] for x in SINIF_AD] and all(x[1] == GIZLI for x in b_yok), b_yok
+    assert "ölçülemedi" in d_yok and not re.search(r'data-hk-sinif-sayac="H\d+">0<', d_yok), "ölçülemeyen sınıf 0 basıldı"
+    SIN = {"sv": 1, "surum": 1, "ilk_gun": "2026-08-31", "son_gun": "2026-09-27", "proxy": {"cagri30": 0},
+           "toplam": {"H1": 49163, "H2": 9117, "H3": 104258, "H4": 5075, "H5": 51047, "H6": 8853, "H15": 5},
+           "g7": {"H1": 41071, "H3": 90284, "H4": 4816, "H5": 45427, "H6": 7475}, "bugun": {"H1": 4990, "H3": 12001, "H4": 426, "H5": 6800, "H6": 1138},
+           "alt": {"H3": {"Bash": 31542, "WebFetch": 12}}, "kaynak": {"oturum": {"H3": 31542}}}
+    asil_ac, asil_url, asil_dis = urllib.request.urlopen, globals()["SINIF_URL"], os.environ.get("RECLA_HAREKET_DIS")
+    class _Cevap:
+        def __init__(s_, g): s_.g = g
+        def __enter__(s_): return s_
+        def __exit__(s_, *a): return False
+        def read(s_): return json.dumps(s_.g).encode("utf-8")
+    sinif_durdu = 0
+    try:
+        os.environ["RECLA_HAREKET_DIS"] = "1"
+        for i, bozuk in enumerate(({"toplam": dict(SIN["toplam"], H1="49163")}, {"toplam": dict(SIN["toplam"], X9=5)},
+                                   {"g7": dict(SIN["g7"], H25=-1)}, {"son_gun": "27 Eyl"})):
+            urllib.request.urlopen = lambda *a, g=dict(SIN, **bozuk), **kw: _Cevap({"sinif": g})
+            globals()["SINIF_URL"] = "https://sina.invalid/%d" % i
+            with tempfile.TemporaryDirectory() as d:
+                os.environ["RECLA_HEDEF"] = d
+                try:
+                    bas(); raise AssertionError("sınıf kapısı kaçırdı: %r" % bozuk)
+                except HareketSayfaDurdu:
+                    sinif_durdu += 1
+                assert not any(pathlib.Path(d).rglob("*.html")), "sınıf kapısı durdu ama sayfa yazıldı"
+        urllib.request.urlopen = lambda *a, **kw: _Cevap({"sinif": SIN, "kaynaklar": {"dagitim": {"durum": "okunamadi"},
+                                                                                         "depo": {"durum": "okunamadi"}, "git": {"durum": "okundu"}}})
+        globals()["SINIF_URL"] = "https://sina.invalid/yesil"
+        oy = sinif_oku()
+    finally:
+        urllib.request.urlopen, globals()["SINIF_URL"] = asil_ac, asil_url
+        os.environ.pop("RECLA_HEDEF", None)
+        if asil_dis is None: os.environ.pop("RECLA_HAREKET_DIS", None)
+        else: os.environ["RECLA_HAREKET_DIS"] = asil_dis
+        _SINIF_ONBELLEK.clear()
+    d_ok = sayfa(v, sinif=oy)
+    basili = dict(re.findall(r'data-hk-sinif-sayac="(H\d+)">(\d+)<', d_ok))
+    assert basili == {h: str(SIN["toplam"][h]) for h, *_ in SINIF_AD}, basili
+    assert "7 günde 41071 · son gün 4990" in d_ok and "Pencere 31 Ağustos – 27 Eylül" in d_ok, "sınıf alt satırı ya da pencere basılmadı"
+    assert "okunamayan kaynaklar: dağıtım, kod deposu" in d_ok, "okunamayan kaynak notu basılmadı"
+    assert "Bash" not in d_ok and "WebFetch" not in d_ok and "31542" not in d_ok, "sınıf alt dökümü (araç adı) sayfaya sızdı"
+    for g in ("okunan", "denenen", "yapılan", "üretilen"):
+        assert g in re.sub(r"<[^>]+>", " ", d_ok.split("data-hk-sinif>", 1)[1].split("data-hk-sinif-metin", 1)[0]), g
+    print("kur_hareket sınıf: ölçülemedi ████ (0 değil) · kırmızı %d/4 durdu, yazılan dosya 0 · alt döküm sızmadı · yeşil 5 kutu = kaynak"
+          % sinif_durdu)
     print("kur_hareket sınama: kırmızı %d/%d durdu · meta kırmızı %d/%d durdu · yeşil %d bayt · açıklama %d karakter · "
           "H1 konuşma kırmızı %d/%d durdu, yeşil özet basıldı (lang tr) ve ayrı sayıldı · ajan bölümü basılı boş (liste 0, şu an koşan "
           "gizli), ayrı betik · ajan kırmızı %d/2 durdu" % (

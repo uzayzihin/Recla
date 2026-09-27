@@ -1079,7 +1079,9 @@ def kaynak_alanlari(kok=KOK):
 # dan hemen sonra ... ikisinin birlesimi 1 adet robot ediyor ikisi de tek basina bir robot degil." · "The Run Keyboard ile Reader Robot
 # ic icedir, iksinin arasina bir sey girmez" · "Reader Robot dan hemen sonra One Key Robotu gelir bunlarin arasina da hic bir sey
 # giremez." Kayıt: Bilinc/orkestra/01-DURUM.md (23:13 satırı). "Her şey GEO Robotu'na hizmet ediyor" AMAÇ cümlesidir, sıra değil;
-# sayfaya yazılmaz (kullanıcı: "yazilmaz"). One Key Robotu'nun işi ölçülmedi: tek_tus sayısıyla bağ KURULMAZ (doğrulanmadı).
+# sayfaya yazılmaz (kullanıcı: "yazilmaz"). One Key Robotu'nun işi (kullanıcı 26 Eyl 23:10 "robotlari senin organize sistemize ve
+# optimize etmen gerekiyor" · "bunu saglayan sistemin adi One Key System." · 26-ONE-KEY-SYSTEM.md:26) ölçülen kısmıyla yazılır: iş fişi
+# kapısı (Robotlar/motor/cip_ac.py · fis_denetle.py:33). tek_tus sayısıyla bağ yine KURULMAZ.
 KATMAN = ["the-reader", "run-keyboard", "reader-robot", "one-key", "reader-asistan",
           "adli-robot", "isci-asistan", "sistem", "arac", "numarali", "kaynak"]
 TEPE = KATMAN[:5]
@@ -1090,15 +1092,15 @@ TEPE_ROBOT = {"run-keyboard": "the-reader", "reader-robot": "reader-claude", "on
 # İnsan olan yalnız The Reader (6. Robot ve 1-5. Robot, kullanıcı 25 Eyl 23:0x: "bunlar insan degil").
 INSAN_METIN = {
   "the-reader": ("The Reader · The Run Keyboard", "The Reader · The Run Keyboard",
-      "İkisi birlikte tek robottur; ikisi de tek başına robot değildir. The Reader, Run Keyboard'un başındaki insan ve sistemin kök anahtarıdır: hesabı o açar, “evet”i o verir; gerisini robotlar yapar. The Run Keyboard, Reader Robot ile iç içedir. The Run Keyboard'un kendi işi: ████ tanım bekleniyor.",
-      "The two together are one robot; neither is a robot on its own. The Reader is the person at the Run Keyboard and the system's root key: they open the accounts and give the “yes”; the robots do the rest. The Run Keyboard is interlocked with Reader Robot. What The Run Keyboard itself does: ████ definition pending."),
+      "İkisi birlikte tek robottur; ikisi de tek başına robot değildir. The Reader, Run Keyboard'un başındaki insan ve sistemin kök anahtarıdır: hesabı o açar, “evet”i o verir; gerisini robotlar yapar. The Run Keyboard, Reader Robot ile iç içedir. The Run Keyboard'un kendi işi: The Reader'ın yazıp Enter'a bastığı her mesajı Reader Robot'a iletir. Tuşun arkasındaki robot hareketi kayda geçer; bugünkü Enter sayısı aşağıda.",
+      "The two together are one robot; neither is a robot on its own. The Reader is the person at the Run Keyboard and the system's root key: they open the accounts and give the “yes”; the robots do the rest. The Run Keyboard is interlocked with Reader Robot. What The Run Keyboard itself does: it carries every message The Reader types and sends with Enter to Reader Robot. The robot activity behind the key goes on the record; today's Enter count is below."),
 }
 TEPE_METIN = {
-  "one-key": ("One Key Robotu", "One Key Robot", "Reader Robot'un hemen ardından gelir. Ne yaptığı: ████ tanım bekleniyor.",
-              "Comes right after Reader Robot. What it does: ████ definition pending."),
+  "one-key": ("One Key Robotu", "One Key Robot", "Reader Robot'un hemen ardından gelir. Ne yaptığı: robotlara verilen iş fişlerini açılmadan önce denetler; hedefi, deneme sınırı ya da para satırı eksik fişi geri çevirir. Bu düzenin adı One Key System.",
+              "Comes right after Reader Robot. What it does: it checks each brief given to a robot before the work opens, and turns back any brief that lacks a target, a retry limit or a money line. This order is called One Key System."),
 }
-# The Reader'ın tepe cümlesi (kullanıcı 25 Eyl 23:28, 01-DURUM; İngilizce, DÜZELTİLMEDEN birebir). One Key Robotu'nun işine
-# dair tek kaynak bu; kendi cümlemizle tanım yazılmaz. Sayfaya yalnız kayıttaki satırı bulunursa basılır (tepe()["kaynak"]).
+# The Reader'ın tepe cümlesi (kullanıcı 25 Eyl 23:28, 01-DURUM; İngilizce, DÜZELTİLMEDEN birebir). One Key Robotu'nun tanımı
+# TEPE_METIN'de (dayanak KATMAN üstündeki yorum); bu cümle tanım değil, The Reader'ın sözüdür. Sayfaya yalnız kayıttaki satırı bulunursa basılır (tepe()["kaynak"]).
 TEPE_SOZ = "I am The Reader who runs The Run Keyboard is read by Reader Robot 's Story of how One Key Robot built an empire."
 # Numaralı robotlar: araçlardan SONRA, kaynak alanlarından ÖNCE. Bilinen üye robot sayısına GİRER; açıklanmamış yer girmez.
 # · 6. Robot: kullanıcı (25 Eyl 19:42, birebir, kullanıcı adı çıkarıldı): "Tamam bu whats'app taki … un ismi de 6. Robot". Dış göz:
@@ -1854,11 +1856,14 @@ def sistem_tam(kok=KOK, liste=None, ev=None, mcp=(), musteri=frozenset(), arac_s
         raise EnvanterDurdu("vercel.json okunamadı")
     # Yol parametresi (":token", ":slug") bir yer tutucudur, sır değil: süzgeç "token" sözcüğüyle bütün yolu ████ yapıyordu
     # (öz-denetim 12 2. koşu HATA 5: 10 satırın 4'ü yalnız ████). Parametre "…" basılır; kalan sabit yol süzgeçten geçmezse eskisi gibi ████.
+    # Kısıtlı parametre (":sayfa(\\d{1,5})", ":kosu([0-9a-f]{12})") kısıtıyla birlikte tek yer tutucudur (27 Eyl: kısıt ayrı kalıyor,
+    # satır yalnız ████ basılıyordu).
+    par = re.compile(r"(?<=/):[A-Za-z_]\w*(?:\([^)]*\))?[*+?]?")
     for r in rw:
         src = r.get("source", "")                        # yalnız kaynak yolu: hedef adres ve anahtar basılmaz
-        duz = re.sub(r"(?<=/):[A-Za-z_]\w*", "x", src)
+        duz = par.sub("x", src)
         if duz != src and suz(duz, musteri, tanitici=True)[0] == duz:
-            sinif["rewrite"].append({"ad": re.sub(r"(?<=/):[A-Za-z_]\w*", "…", src)})
+            sinif["rewrite"].append({"ad": par.sub("…", src)})
         else:
             ekle("rewrite", src)
     for y in sorted((DEPO/".github/workflows").glob("*.yml")):
@@ -2246,6 +2251,11 @@ def _sahte_dunya(kok, dokum, ad_aciklamasi):
 def sina():
     import tempfile
     kirmizi = yesil = 0
+    # Sınama gerçek müşteri kaydını okumaz: sahte dünyanın müşterisi yok. 27 Eyl: diskteki müşteri kaydı (git dışı) kapıda depodaki
+    # /<müşteri>/hareket.json yönlendirmesini gizletiyor, ölçüm gizlemiyordu → sınama gerçek hatadan önce duruyordu.
+    _kapi = globals()["kapi"]
+    def kapi(veri, gizli=(), musteri=None):
+        return _kapi(veri, gizli, frozenset() if musteri is None else musteri)
     ad = "Deneme Kişisi Hanım mail taslağı"                    # kişi adı taşıyan açıklama (uydurma ad; gerçek kayıttan değil)
     an = datetime.datetime(2026, 9, 25, 12, 0, 0)
     with tempfile.TemporaryDirectory(prefix="recla-envanter-sina-") as g:
@@ -2361,7 +2371,9 @@ def sina():
         assert "Deneme" not in html and "Hanım" not in html and "deneme_kisi" not in html, "sayfaya açıklama ya da kullanıcı adı düştü"
         assert "Yazım ajanı" in html and "Reader'ın asistan robotu" in html, "rol adı basılmadı"
         assert "6. Robot" in html and "1–5. Robot · zamanla açıklanacak" in html and "The Reader · The Run Keyboard" in html, "tepe ya da numaralı robotlar basılmadı"
-        assert "One Key Robotu" in html and "████ tanım bekleniyor" in html and "“%s”" % kur_kadro.TEPE_SOZ_GIZLI in html, "One Key Robotu basılmadı"
+        assert "One Key Robotu" in html and "“%s”" % kur_kadro.TEPE_SOZ_GIZLI in html, "One Key Robotu basılmadı"
+        assert ("tanım bekleniyor" not in html and "definition pending" not in html and "One Key System" in html
+                and "yazıp Enter" in html), "One Key Robotu basılmadı ya da tepe tanımı boş"
         kirmizi += 1
         # Y · TAM SAYIM: tekil görev = "<görev> robotu"; paralel koşu = asistan robotu (aynı ad iki robot değil); iç içe = açanın asistanı
         par = gor["Paralel iş"]
