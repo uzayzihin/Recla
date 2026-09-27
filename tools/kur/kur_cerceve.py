@@ -555,12 +555,36 @@ def sitemap_lastmod():
 
 # --- sitemap · çerçeve dışı sayfalar (28 Eyl). Canlı ölçüm (plan-anlik/20260927-CANLI-OLCUM-SONUC.md §1, §3): /app 200 ·
 # canonical ✓ · robots meta yok, ama sitemap'te yoktu. Üreticisi sitemap satırı yazmayan sayfanın satırı buradan basılır.
-# Kural sayfanın KENDİ robots meta'sından okunur: noindex taşıyorsa satır SİLİNİR (varsa), taşımıyorsa (meta yok = index)
-# satır eklenir. canonical adresle aynı değilse DURUR (sitemap yalnız kanonik adres taşır). lastmod sonra sitemap_lastmod'dan.
+# Kural İKİ yerden okunur: sayfanın KENDİ robots meta'sı VE vercel.json headers'ın o adrese koyduğu X-Robots-Tag.
+# Biri noindex diyorsa satır SİLİNİR (varsa); ikisi de demiyorsa satır eklenir. canonical adresle aynı değilse DURUR
+# (sitemap yalnız kanonik adres taşır). lastmod sonra sitemap_lastmod'dan.
+# 28 Eyl (plan-anlik/20260928-DENETCI-98-SONUC.md): 04de497 yalnız meta'ya bakıp "meta yok = index" saydı, /app'i ekledi;
+# oysa vercel.json /app/:path* → X-Robots-Tag: noindex, canlı /app yanıtı da öyle. Şef kararı (ders-kararlari-12 K56):
+# /app üye paneli, noindex KALIR → sitemap'ten çıkar. vercel.json okunamazsa DURUR ("başlık yok = index" sayılmaz).
 SITEMAP_EK = (("/app", "app/index.html", "weekly", "0.8"),)
 def _robots_meta(metin):
     return [c for m in re.findall(r"<meta\b[^>]*>", metin, re.I) if re.search(r"""name=["']robots["']""", m, re.I)
             for c in re.findall(r"""content=["']([^"']*)["']""", m, re.I)]
+def _vercel_kaynak_re(kaynak):
+    """vercel.json `source` (path-to-regexp) → tam eşleşen regex. Depodaki biçimler: /x · :ad · :ad(a|b) · :ad* · (.*)."""
+    out, i = "", 0
+    for m in re.finditer(r"(/?):(\w+)(\((?:[^()\\]|\\.)*\))?([*+?])?|\(((?:[^()\\]|\\.)*)\)", kaynak):
+        out += re.escape(kaynak[i:m.start()]); i = m.end()
+        if m.group(2) is None:
+            out += "(?:%s)" % m.group(5); continue
+        on, desen, mod = m.group(1), (m.group(3) or "([^/]+)")[1:-1], m.group(4) or ""
+        parca = "%s(?:%s)" % (re.escape(on), desen)
+        out += "(?:%s)%s" % (parca, mod) if mod else parca
+    return re.compile(out + re.escape(kaynak[i:]) + r"\Z")
+def _vercel_robots(kok, yol):
+    """vercel.json headers'ın `yol`a koyduğu X-Robots-Tag değerleri (büyük/küçük harf duyarsız anahtar)."""
+    import json
+    v = kok/"vercel.json"
+    if not v.is_file():
+        raise TarihDurdu("sitemap: vercel.json yok, X-Robots-Tag ölçülemedi. BASILMADI")
+    return [h["value"] for k in json.loads(v.read_text(encoding="utf-8")).get("headers", [])
+            if _vercel_kaynak_re(k["source"]).match(yol)
+            for h in k.get("headers", []) if h.get("key", "").lower() == "x-robots-tag"]
 def sitemap_ek():
     p = HEDEF/"sitemap.xml"
     if not p.exists(): return "dosya yok"
@@ -571,9 +595,11 @@ def sitemap_ek():
         if not f.is_file():
             raise TarihDurdu("sitemap: %s dosyası yok. BASILMADI" % rel)
         metin = f.read_text(encoding="utf-8")
-        if any("noindex" in r.lower() for r in _robots_meta(metin)):
+        meta, baslik = _robots_meta(metin), _vercel_robots(HEDEF, url)
+        nerede = [ad for ad, r in (("meta", meta), ("X-Robots-Tag", baslik)) if any("noindex" in x.lower() for x in r)]
+        if nerede:
             s2 = re.sub(r"  <url>\n    <loc>%s</loc>.*?</url>\n" % re.escape(loc), "", s, flags=re.S)
-            d.append("%s noindex%s" % (url, ", satır silindi" if s2 != s else ""))
+            d.append("%s noindex (%s)%s" % (url, "+".join(nerede), ", satır silindi" if s2 != s else ""))
             s = s2
             continue
         kan = re.findall(r"""<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']""", metin, re.I)
@@ -586,35 +612,57 @@ def sitemap_ek():
     return "%d sayfa%s" % (len(SITEMAP_EK), (": " + " · ".join(d)) if d else ", değişiklik yok")
 
 def sitemap_ek_sina():
-    """Kırmızı/yeşil (geçici kopya, depoya dokunmaz): /app yokken eklenir, ikinci koşu farkı 0 · noindex olursa satır silinir ·
-    canonical yanlış ya da dosya yoksa DURUR ve sitemap baytı değişmez."""
+    """Kırmızı/yeşil (geçici kopya, depoya dokunmaz). Kırmızı = 04de497 hali: /app sitemap'te, vercel.json /app'e
+    X-Robots-Tag: noindex koyuyor → satır silinir. Başlık kaldırılınca /app eklenir, ikinci koşu farkı 0 · meta noindex
+    ya da başka biçimde yazılmış noindex başlığı (küçük harf anahtar, ad(a|b) kaynağı) satırı siler · canonical yanlış,
+    sayfa dosyası ya da vercel.json yoksa DURUR ve sitemap baytı değişmez."""
     global HEDEF
-    import shutil, tempfile
+    import json, shutil, tempfile
     gercek, sonuc = HEDEF, []
-    def kur(t):
-        shutil.copy2(gercek/"sitemap.xml", t/"sitemap.xml")
+    APP = "<loc>https://recla.app/app</loc>"
+    def kur(t, app_satiri=False, basliksiz=True):
+        shutil.copy2(gercek/"sitemap.xml", t/"sitemap.xml"); shutil.copy2(gercek/"vercel.json", t/"vercel.json")
         for _, rel, _, _ in SITEMAP_EK:
             (t/rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(gercek/rel, t/rel)
-        x = (t/"sitemap.xml").read_text(encoding="utf-8")
-        (t/"sitemap.xml").write_text(re.sub(r"  <url>\n    <loc>https://recla\.app/app</loc>.*?</url>\n", "", x, flags=re.S), encoding="utf-8")
+        x = re.sub(r"  <url>\n    <loc>https://recla\.app/app</loc>.*?</url>\n", "", (t/"sitemap.xml").read_text(encoding="utf-8"), flags=re.S)
+        if app_satiri:                   # 04de497'nin bastığı satır (canlıda 70. satır)
+            x = x.replace("</urlset>", "  <url>\n    <loc>https://recla.app/app</loc>\n    <lastmod>2026-09-28</lastmod>\n"
+                          "    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n</urlset>")
+        (t/"sitemap.xml").write_text(x, encoding="utf-8")
+        if basliksiz: basliklar(t, lambda h: [k for k in h if k["source"] != "/app/:path*"])
+    def basliklar(t, f):
+        v = json.loads((t/"vercel.json").read_text(encoding="utf-8")); n = len(v["headers"])
+        v["headers"] = f(v["headers"])
+        if len(v["headers"]) == n: raise SystemExit("sitemap_ek_sina: başlık bozucusu tutmadı")
+        (t/"vercel.json").write_text(json.dumps(v, ensure_ascii=False, indent=2), encoding="utf-8")
     def boz(t, eski, yeni):
         f = t/"app/index.html"; x = f.read_text(encoding="utf-8")
         if eski not in x: raise SystemExit("sitemap_ek_sina: bozucu tutmadı: %s" % eski)
         f.write_text(x.replace(eski, yeni, 1), encoding="utf-8")
+    def sm(t): return (t/"sitemap.xml").read_text(encoding="utf-8")
     try:
         with tempfile.TemporaryDirectory() as t_:
+            t = pathlib.Path(t_); kur(t, app_satiri=True, basliksiz=False); HEDEF = t
+            once = sm(t).count(APP); sitemap_ek(); x1 = sm(t); sitemap_ek(); x2 = sm(t)
+            sonuc.append(("geçti" if once == 1 and APP not in x1 and x1 == x2 else "KALDI")
+                         + ": kırmızı (04de497) /app sitemap'te + vercel.json X-Robots-Tag noindex → satır silinir, ikinci koşu farkı 0")
+        with tempfile.TemporaryDirectory() as t_:
             t = pathlib.Path(t_); kur(t); HEDEF = t
-            sitemap_ek(); x1 = (t/"sitemap.xml").read_text(encoding="utf-8")
-            sitemap_ek(); x2 = (t/"sitemap.xml").read_text(encoding="utf-8")
-            sonuc.append(("geçti" if x1.count("<loc>https://recla.app/app</loc>") == 1 and x1 == x2 else "KALDI")
-                         + ": yeşil /app birer kez eklenir, ikinci koşu farkı 0")
+            sitemap_ek(); x1 = sm(t); sitemap_ek(); x2 = sm(t)
+            sonuc.append(("geçti" if x1.count(APP) == 1 and x1 == x2 else "KALDI")
+                         + ": yeşil başlık yok + meta yok → /app birer kez eklenir, ikinci koşu farkı 0")
             boz(t, "<head>", '<head><meta name="robots" content="noindex,follow">')
             sitemap_ek()
-            sonuc.append(("geçti" if "<loc>https://recla.app/app</loc>" not in (t/"sitemap.xml").read_text(encoding="utf-8") else "KALDI")
-                         + ": /app noindex olursa satır silinir")
+            sonuc.append(("geçti" if APP not in sm(t) else "KALDI") + ": /app meta noindex olursa satır silinir")
+        with tempfile.TemporaryDirectory() as t_:
+            t = pathlib.Path(t_); kur(t); HEDEF = t
+            basliklar(t, lambda h: h + [{"source": "/:sayfa(app|panel)", "headers": [{"key": "x-robots-tag", "value": "noindex, nofollow"}]}])
+            sitemap_ek()
+            sonuc.append(("geçti" if APP not in sm(t) else "KALDI") + ": başka biçimde noindex başlığı (x-robots-tag, /:sayfa(app|panel)) → girmez")
         for ad, hazirla, beklenen in (
                 ("canonical başka adres", lambda t: boz(t, 'href="https://recla.app/app"', 'href="https://recla.app/"'), "canonical"),
-                ("sayfa dosyası yok", lambda t: (t/"app/index.html").unlink(), "dosyası yok")):
+                ("sayfa dosyası yok", lambda t: (t/"app/index.html").unlink(), "dosyası yok"),
+                ("vercel.json yok", lambda t: (t/"vercel.json").unlink(), "vercel.json yok")):
             with tempfile.TemporaryDirectory() as t_:
                 t = pathlib.Path(t_); kur(t); hazirla(t); HEDEF = t
                 sm0 = (t/"sitemap.xml").read_bytes()
@@ -745,6 +793,7 @@ def _sahne_dosyalari(kok):
     sm = kok/"sitemap.xml"
     alt = [r for r in (_loc_dosya(kok, l) for l in (_sitemap_loclari(sm.read_text(encoding="utf-8")) if sm.exists() else [])) if r]
     ek = [rel for _, rel, _, _ in SITEMAP_EK if (kok/rel).is_file()]   # sitemap_ek robots meta'sını sahnede okur
+    ek += ["vercel.json"] if (kok/"vercel.json").is_file() else []       # … ve X-Robots-Tag başlığını (yalnız okur)
     return sorted({q.relative_to(kok).as_posix() for q in list(kok.glob("*.html")) + list(kok.glob("assets/*.css"))
                    + list(kok.glob("sitemap.xml"))} | set(alt) | set(ek))
 def adimlar():
