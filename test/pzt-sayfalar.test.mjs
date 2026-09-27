@@ -129,7 +129,8 @@ test('kırmızı: robots meta · em dash · ölü iç bağlantı · askıdaki ad
   assert.ok(boz('supervise/pilot/index.html', (h) => h.replace('noindex,follow', 'index,follow')).some((x) => x.includes('robots index,follow')));
   assert.ok(boz('geo/index.html', (h) => h.replace('index,follow', 'noindex')).some((x) => x.includes('robots noindex')));
   assert.ok(boz('vaka/index.html', (h) => h.replace('</h1>', ' — ek</h1>')).some((x) => x.endsWith('em dash')));
-  assert.ok(boz('geo/index.html', (h) => h.replace('</main>', '<a href="/cevaplar">x</a></main>')).some((x) => x.includes('/cevaplar → 404')));
+  // /cevaplar #75 ile basıldı (28 Eyl): ölü bağlantı örneği gerçekten olmayan bir yola taşındı (kapı aynı).
+  assert.ok(boz('geo/index.html', (h) => h.replace('</main>', '<a href="/olmayan-sayfa">x</a></main>')).some((x) => x.includes('/olmayan-sayfa → 404')));
   assert.ok(boz('geo/index.html', (h) => h.replace('/#teshis-formu', '/#yok-boyle')).some((x) => x.includes('parçası yok')));
   assert.ok(boz('vaka/index.html', (h) => h.replace('</main>', '<a href="/vaka/supervise-geo">x</a></main>')).some((x) => x.includes('askıdaki adlı')));
   assert.ok(boz('vaka/index.html', (h) => h.replace('</h1>', ' Supervise</h1>')).some((x) => x.includes('müşteri adı')));
@@ -139,10 +140,11 @@ test('/geo ücret cümlesi canlı / ile birebir aynı; durum sözü / ve /robots
   const geo = gorunen(oku('geo/index.html'));
   const ana = gorunen(oku('index.html'));
   const rob = gorunen(oku('robots.html'));
-  const ucret = 'Teşhis sıfır. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.';
+  // Landing v6 (28 Eyl): /'un "Ne kadar tutar?" cevabı değişti; /geo onu birebir alıntılar (kur_vaka.geo_html).
+  const ucret = "Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.";
   assert.ok(geo.includes(ucret) && ana.includes(ucret), 'ücret cümlesi');
   assert.equal((geo.match(/fiyat|ücret|\$|₺|\bTL\b|dolar/gi) || []).length, (ucret.match(/fiyat|ücret|\$|₺|\bTL\b|dolar/gi) || []).length, '/geo ücret cümlesi dışında fiyat sözü taşıyor');
-  assert.ok(ana.includes('müşteri kurulumunu yapan robot henüz hazır değil') && geo.includes('müşteri kurulumunu yapan robot henüz hazır değil'));
+  assert.ok(ana.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil') && geo.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil'));
   assert.ok(rob.includes('Yapay zekâya kaynak olmak inşa ediliyor') && geo.includes('Yapay zekâya kaynak olmak inşa ediliyor'));
   assert.ok(rob.includes('Yapay zekâ görünürlüğü teşhisi kurulu') && geo.includes('Yapay zekâ görünürlüğü teşhisi kurulu'));
 });
@@ -167,9 +169,16 @@ test('/supervise/pilot: pilot başlamadı der, prototip bağlantılarının heps
   assert.equal(/(Hoca|Hanım|Bey)\b/.test(g), false, 'hitapla kişi adı');
 });
 
-test('site haritası bu dalda değişmedi (sitemap #75 sonrası ek)', () => {
-  const r = spawnSync('git', ['-C', KOK, 'diff', '--quiet', 'origin/main', '--', 'sitemap.xml', 'tools/kur/kur_musteri.py'], { encoding: 'utf8' });
-  assert.ok(r.status === 0 || r.status === 128, 'sitemap.xml ya da kur_musteri.py değişmiş');
+// Landing v6 (28 Eyl): #75 ve #96 birleşti; kuralın amacı başka dalın site haritasının ADRES kümesine dokunmamaktı. Sayfa
+// tarihi kapısı (test/sayfa-tarihi, kur_cerceve) içeriği değişen sayfanın <lastmod>'unu günceller: yalnız o satırlar serbest.
+test('site haritası bu dalda değişmedi (sitemap #75 sonrası ek; yalnız <lastmod> satırı serbest)', () => {
+  const k = spawnSync('git', ['-C', KOK, 'diff', '--quiet', 'origin/main', '--', 'tools/kur/kur_musteri.py'], { encoding: 'utf8' });
+  assert.ok(k.status === 0 || k.status === 128, 'kur_musteri.py değişmiş');
+  const r = spawnSync('git', ['-C', KOK, 'diff', '-U0', 'origin/main', '--', 'sitemap.xml'], { encoding: 'utf8' });
+  if (r.status === 128) return;
+  const satir = r.stdout.split('\n').filter((l) => /^[+-](?![+-])/.test(l));
+  const disi = satir.filter((l) => !/^[+-]\s*<lastmod>\d{4}-\d\d-\d\d<\/lastmod>\s*$/.test(l));
+  assert.deepEqual(disi, [], 'sitemap.xml <lastmod> dışında değişmiş');
 });
 
 test('üretici: kur_vaka --dizin-sina kırmızı/yeşil geçer', () => {

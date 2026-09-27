@@ -769,21 +769,23 @@ def geo_olcumleri(vaka_doc):
 def geo_html(ana, robots, vaka):
     url = SITE + "/geo"
     O_ = geo_olcumleri(vaka["doc"])
-    durum = _cumle(ana, "/", "Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan "
-                            "robot henüz hazır değil.")
+    # Landing v6 (28 Eyl): / metni değişti; alıntılar /'un yeni cümleleri (kural aynı: canlı / ne diyorsa o).
+    #   durum ← / #itiraz paragraf 2 · ücret ← / SSS "Ne kadar tutar?" cevabı · seçim ← / #teklif adım 2.
+    durum = _cumle(ana, "/", "Müşterinin sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.")
     teshis = _cumle(robots, "/robots", "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını "
                                        "yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Siteye yazmaz; ilk teşhisin adı "
                                        "çıkarılmış vakası yayında.")
     kaynak = _cumle(robots, "/robots", "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın cevabında "
                                        "işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor.")
-    ucret = _cumle(ana, "/", "Teşhis sıfır. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan "
-                             "ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.")
-    secim = _cumle(ana, "/", "Hangisi olduğunu şimdi seçmek zorunda değilsin. Teşhis görüşmesinde birlikte seçilir.")
+    ucret = _cumle(ana, "/", "Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Başlangıç'ın ve aboneliğin fiyatı kapsam "
+                             "yazıldıktan sonra görüşmede verilir.")
+    secim = _cumle(ana, "/", "Teşhisten sonra iki yol var: Başlangıç ya da Aylık Abonelik. Hangisinin sana uyduğu teşhis görüşmesinde "
+                             "birlikte seçilir.")
     for ad, rz in (("Yapay zekâ görünürlüğü teşhisi", "kurulu"), ("Yapay zekâya kaynak olmak", "inşa ediliyor")):
         if (ad + " " + rz) not in _gorunen(robots):
             dizin_dur("/robots: %s satırı '%s' demiyor" % (ad, rz))
-    if not re.search(r"inşa ediliyor", _gorunen(ana).split(durum, 1)[-1][:40]):
-        dizin_dur("/: görünürlük satırının rozeti 'inşa ediliyor' değil")
+    # "/: görünürlük satırının rozeti 'inşa ediliyor'" kapısı kalktı (landing v6: / rozetsiz; durum cümlenin kendisinde,
+    # "henüz hazır değil"). /robots'un "inşa ediliyor" rozeti yukarıda ölçülmeye devam ediyor.
     title = "Yapay zekâ aramalarında görünürlük (GEO) · Recla robotları"
     desc = ("Yapay zekâ aramalarında görünürlük: işletme cevapta adıyla anılıyor mu, önce ölçülür. Teşhis kurulu, müşteri "
             "kurulumunu yapan robot hâlâ inşa ediliyor.")
@@ -922,8 +924,8 @@ def dizin_sina():
         p.write_text(s.replace(eski, yeni), encoding="utf-8")      # hepsi: canlı sayfanın kendisi değişmiş gibi
 
     kirmizi = [
-        ("/ görünürlük cümlesi değişti", "index.html", "müşteri kurulumunu yapan robot henüz hazır değil", "müşteri kurulumunu robot yapar"),
-        ("/ ücret cümlesi değişti", "index.html", "Teşhis sıfır. İlk proje ücretsiz", "Teşhis 100 dolar. İlk proje ücretsiz"),
+        ("/ görünürlük cümlesi değişti", "index.html", "kendisi taşıyan robot henüz hazır değil", "kendisi taşıyan robot hazır"),
+        ("/ ücret cümlesi değişti", "index.html", "Teşhis ücretsiz. İlk vaka", "Teşhis 100 dolar. İlk vaka"),
         ("/robots teşhis rozeti değişti", "robots.html", '<span data-i18n="k678">Yapay zekâ görünürlüğü teşhisi</span></div><span class="durum kurulu"><span data-i18n="k677">kurulu</span>',
          '<span data-i18n="k678">Yapay zekâ görünürlüğü teşhisi</span></div><span class="durum"><span data-i18n="k677">inşa ediliyor</span>'),
         ("vaka tabanı okunamıyor", "vaka/danismanlik-gorunurluk/index.html", "Taban: ", "Başlangıç: "),
