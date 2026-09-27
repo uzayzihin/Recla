@@ -119,7 +119,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 # kur_ortak içe aktarılırken robot KÜME KAPISI koşar (KAYIT_AD · KAYIT_BASLIK · ROL ↔ diskteki KIMLIK.md); kayma varsa
 # /robots da basılmaz (öz-denetim 6. tur Y2: önce yalnız kur_log duruyordu, bu üretici rc=0 ile eksik kadro basıyordu).
 from kur_ortak import (OLCUM as O, mufredat_metni, css_kapisi, hareket_kapisi, JS_ISARET,
-                       kayit_bag, ld_kurum, kunye, kunye_kapisi, terim_kapisi)
+                       kayit_bag, ld_kurum, kunye, kunye_kapisi, terim_kapisi, k51_kapisi)
 
 KART = O["kart"]
 KART_BITEN = O["kart_biten"]
@@ -447,7 +447,8 @@ _HERO_BAS = m.n                                   # hero anahtarları da kesme i
 # hero · kaynak alanı adları ve iz dağılımı burada basılmaz (şef 25 Eyl 23:4x: tepe dörtlüden önce robot ya da kaynak alanı adı 0);
 # dağılım kaynak alanları bölümünde (kur_kadro.kaynaklar, %%IZ_TR%%).
 P.append('<section class="hero">'
-  '<h1 class="giris">' + m.s("Recla’yı Recla’nın robotları kuruyor.", "Recla is being built by Recla’s own robots.") + "</h1>" + k("a0GjG6td", "XJUqWH34") +
+  # K51 (ders kararı 27 Eyl): "kurdu/kuruyor" (nesne Recla) yalnız PCS Yazılım; robotlar Recla'yı "inşa ediyor". EN kalıp birebir.
+  '<h1 class="giris">' + m.s("Recla’yı Recla’nın robotları inşa ediyor.", "Recla’s robots are building Recla.") + "</h1>" + k("a0GjG6td", "XJUqWH34") +
   '<p class="alt giris">' + m.s(
      "%d robot (görev adıyla robotların %d koşusu yanında), %d rolde %d asistan robot koşusu, %d sistem ve %d araç: hepsi %s kadro envanterinde diskten ve kayıttan sayıldı; aynı işin tekrarları tek robot sayıldı, kuralı robot listesinin başında. Dökümleri aşağıda, robotların ve araçların ad ad listesi ayrı sayfada. Hizmet bölümlerindeki @@TOPLAM@@ satırın her birinin yanında ya “kurulu” ya “inşa ediliyor” yazar; ikisi arasında bir şey yok. Her hizmet satırının kaynak izi de yanında."
      % (ENS["robot"], ENS["gorev_kosu"], ENS["asistan_rol"], ENS["asistan_kosu"], ENS["sistem"], ENS["arac_tam"], ENV_TR),
@@ -777,7 +778,8 @@ BASLIK = "Recla’nın kadrosu: robotlar, sistemler ve kayıtları"
 # 25 Eyl: eski açıklama "Recla’yı kuran üç robot" diyordu (grup sayısı). Sayı yazılmaz: arama sonucunda bayatlamasın.
 # 26 Eyl (#73 magician 13): açıklama <160 karakter (12-MAGICIAN §3 M13); 174'ten kısaltıldı, kapı aşağıda.
 # 27 Eyl (#74 birleşmesi): 151 karakter, D4 aralığı 150-160 da tutuyor; iki kapı birlikte.
-DESC = ("Recla’yı kuran robotlar, asistan robotları ve sistemleri diskten ve kayıttan sayıldı. "
+# 27 Eyl (K51): "kuran robotlar" → "inşa eden robotlar" (kurdu yalnız PCS Yazılım); 151 → 155 karakter.
+DESC = ("Recla’yı inşa eden robotlar, asistan robotları ve sistemleri diskten ve kayıttan sayıldı. "
         "Her hizmet satırı kaynak izini taşıyor. Müşteri sonucu henüz yok.")
 if not len(DESC) < 160 or not len(BASLIK + " · Recla") < 60:
     raise SystemExit("kur_r: başlık %d / açıklama %d karakter; magician 13: başlık <60, açıklama <160. BASILMADI"
@@ -888,6 +890,7 @@ css_kapisi(doc, "robots.html")
 hareket_kapisi(doc, "robots.html")
 kunye_kapisi(doc, "robots.html")
 terim_kapisi(doc, "robots.html")
+k51_kapisi(doc, "robots.html")          # K51 (27 Eyl, #87): "Recla'yı kurdu/kuruyor" yalnız PCS Yazılım; robotlar "inşa ediyor"
 # KAPI 5 (D4, 25 Eyl): başlık 50-60 · açıklama 150-160 (TBhS34km); aralık dışıysa BASILMAZ.
 from kur_ortak import uzunluk_kapisi
 uzunluk_kapisi(BASLIK + " · Recla", DESC, "robots.html")
@@ -916,7 +919,8 @@ def _kkd(f, *a):
 # Başlık 50-60 · açıklama 150-160 (uzunluk_kapisi, TBhS34km). Sayı yazılmaz: arama sonucunda bayatlamasın (/robots DESC ile aynı kural).
 KADRO_BASLIK = "Recla’nın kadrosu ad ad: görev robotları ve araçlar · Recla"
 # C5 (öz-denetim 1): söz sayfada olana göre: robot satırında koşu ve tarih, araç satırında çağrı (önce "koşu, çağrı ve tarih her satırın yanında").
-KADRO_DESC = ("Recla’yı kuran robotların ve kullandıkları araçların tam listesi, ad ad, kadro envanterinden. "
+# 27 Eyl (K51): "kuran" → "inşa eden" (+4); ", ad ad" düştü (başlıkta var), 159 → 156 karakter.
+KADRO_DESC = ("Recla’yı inşa eden robotların ve kullandıkları araçların tam listesi, kadro envanterinden. "
               "Robot satırında koşu ve tarih, araç satırında çağrı sayısı yazar.")
 _kiz = ('<nav class="iz" aria-label="Konum"><a href="/">recla.app</a><span aria-hidden="true">›</span>'
         '<a href="/robots">' + km.s("robotlar", "robots") + '</a><span aria-hidden="true">›</span>'
@@ -965,6 +969,7 @@ hareket_kapisi(kdoc, KADRO_REL)
 cip_kapisi(kdoc, KADRO_REL)
 kunye_kapisi(kdoc, KADRO_REL)
 terim_kapisi(kdoc, KADRO_REL)
+k51_kapisi(kdoc, KADRO_REL)
 uzunluk_kapisi(KADRO_BASLIK, KADRO_DESC, KADRO_REL)
 _KD.sayfa_sira_kapisi(kdoc, 'id="robot-listesi"')
 if kdoc.count("<h1") != 1:

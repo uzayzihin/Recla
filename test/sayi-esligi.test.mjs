@@ -218,9 +218,12 @@ test('kırmızı: kalıp tutmazsa kapı sessizce geçmez', () => {
 // diyordu (kur_ortak KADRO sayımı). Kural: bu sayfalarda robot SAYISI olarak geçen her rakam envanterin sayısıyla birebir; yazıyla
 // sayı ("üç robot", "three robots", "üç robotluk") her zaman DUR, çünkü envanterin sayısı rakamla basılır. Hizmet şemasının hatları
 // ("üç hizmet hattı") robot değildir, sayılmaz. Türkçe harf: \b yok, katlanmış metinde harf dışı ön bakış (CLAUDE.md §1-§2).
+// K51 (ders kararı 27 Eyl): / robot sayısı basmaz (sayaç "3 adım", Reader cümlesi "nasıl çalıştıkları kadro sayfasında"); /yatirimci
+// sayıyı yalnız kanıt bölümünde basar. Yerin kapısı test/k51-tek-anlam.test.mjs + tools/kur/k51.py; burada kalan kural aynı:
+// basılan her rakamlı robot sayısı envanterle birebir, yazıyla sayı DUR.
 const ENV = JSON.parse(readFileSync(path.join(KOK, 'tools/kur/envanter-son.json'), 'utf8'));
 // En az bu kadar rakamlı robot sayısı okunmalı (görünür + TR + EN); kalıp tutmazsa kapı sessizce geçmez. Günlükler sayı basmaz.
-const ROBOT_EN_AZ = { 'index.html': 3, 'yatirimci.html': 3 };
+const ROBOT_EN_AZ = { 'yatirimci.html': 3 };   // index.html: K51, robot sayısı 0 (k51-tek-anlam testi)
 const katla = (x) => x.replace(/[İIı]/g, 'i').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 // Etiket düşer (sayaç "<b data-sayac>N</b> <span …>robot" bitişsin), JS/CSS yorumu düşer (sayaç betiğinin "0 robot" ara değeri
 // notu sayı sözü değil), sözlük kaçışı çözülür.
@@ -271,10 +274,11 @@ test('külliyat: robot sayısı kalıbı (eşleşmesi ve eşleşmemesi gerekenle
 
 test('kırmızı: eski hâl (802ccd6: "3 robot", "üç robot", "üç robotluk kadroda sayılmaz") durur', () => {
   const R = ENV.sayilar.robot, d = kopya();
-  d['index.html'] = d['index.html'].replaceAll(`<b data-sayac>${R}</b>`, '<b data-sayac>3</b>')
-    .replaceAll(`kadro envanteri ${R} robot sayıyor`, '3 robotu çalıştırıyorum');
-  d['yatirimci.html'] = d['yatirimci.html'].replaceAll(`Yatırımcı sayfası · ${R} robot`, 'Yatırımcı sayfası · üç robot')
-    .replaceAll('Three service lines work in sequence', 'Three robots work in sequence');
+  // K51 sonrası hâl: sayaç "3 adım" → "3 robot"; Reader cümlesine eski "3 robotu çalıştırıyorum" geri konur.
+  d['index.html'] = d['index.html'].replace(/(<b data-sayac>3<\/b> <span data-i18n="k\d+">)adım/, '$1robot')
+    .replaceAll(/(\d+) sistem kurdum; nasıl çalıştıkları/g, '$1 sistemi kurdum, 3 robotu çalıştırıyorum; nasıl çalıştıkları');
+  d['yatirimci.html'] = d['yatirimci.html'].replaceAll('Yatırımcı sayfası · üç adım', 'Yatırımcı sayfası · üç robot')
+    .replaceAll('Recla works in three steps', 'Three robots work in sequence');
   const org = gunlukYolu('organizasyon');
   d[org] = d[org].replaceAll('Denetçi de kadroda adlı robot olarak sayılır', 'Denetçi üç robotluk kadroda sayılmaz');
   const s = robotSayisi(d, ENV);
@@ -289,12 +293,13 @@ test('kırmızı: envanter yeniden ölçülür (robot +1), sayfalar eski sayıda
   const v = JSON.parse(JSON.stringify(ENV));
   v.sayilar.robot += 1;
   const s = robotSayisi(TEMIZ, v);
-  for (const f of ['index.html', 'yatirimci.html']) assert.ok(s.some((x) => x.startsWith(`${f}: "${ENV.sayilar.robot} robot`)), s.join('\n'));
+  // K51: / robot sayısı basmaz; yatırımcı kanıt bölümü basar.
+  for (const f of ['yatirimci.html']) assert.ok(s.some((x) => x.startsWith(`${f}: "${ENV.sayilar.robot} robot`)), s.join('\n'));
 });
 
 test('kırmızı: robot sayısı sayfadan düşerse (kalıp tutmazsa) kapı sessizce geçmez', () => {
   const R = ENV.sayilar.robot, d = kopya();
-  for (const f of ['index.html', 'yatirimci.html']) d[f] = d[f].replaceAll(`${R} robot`, 'robot').replaceAll(`<b data-sayac>${R}</b>`, '<b data-sayac></b>');
+  for (const f of ['yatirimci.html']) d[f] = d[f].replaceAll(`${R} robot`, 'robot').replaceAll(`<b data-sayac>${R}</b>`, '<b data-sayac></b>');
   const s = robotSayisi(d, ENV);
-  for (const f of ['index.html', 'yatirimci.html']) assert.ok(s.some((x) => x.startsWith(`${f}: rakamlı robot sayısı 0`)), s.join('\n'));
+  for (const f of ['yatirimci.html']) assert.ok(s.some((x) => x.startsWith(`${f}: rakamlı robot sayısı 0`)), s.join('\n'));
 });
