@@ -165,7 +165,10 @@ _BLOK = re.compile(r"(?i)</?(?:p|li|ul|ol|td|th|tr|table|thead|tbody|h[1-6]|summ
 _ETIKET_ = re.compile(r"<[^>]+>")
 _BAS_SINIR, _SON_SINIR = set("\x01\x02\"(:[·|.!?;"), set("\x01\x02\"):]·|.,;!?#")   # başta: önceki cümlenin sonu da sınır
 _BIZ = re.compile(r"(?<![a-z0-9])(?:biz|bizim|bize|bizi|bizde|bizden|bizce)(?![a-z0-9])|[a-z]{2,}(?:imiz|umuz)[a-z]{0,4}(?![a-z0-9])|"
-                  r"[a-z]{2,}(?:yoruz|acagiz|ecegiz)(?![a-z0-9])")
+                  r"[a-z]{2,}(?:yoruz|acagiz|ecegiz)(?![a-z0-9])|"
+                  # şef 27 Eyl (B1): birinci çoğul geniş zaman "veririz · kurarız · yaparız · sunarız" (-ırız/-iriz/-urız/-ürüz/-arız/
+                  # -eriz, katlanmış) ve olumsuzu (-mayız/-meyiz). Gövde en az iki harf: "biriz" (bir-iz) ve "deniz" yakalanmaz.
+                  r"[a-z]{2,}(?:iriz|uruz|ariz|eriz|mayiz|meyiz)(?![a-z0-9])")
 
 def isaretli(doc):
     """Konumlu katlanmış metin: blok etiket \x01, satır içi etiket \x02 (a · span · q · code …), öznitelik metinleri ayrı birim."""
@@ -423,6 +426,12 @@ KIRMIZI = [
      _p("Recla'nın sunduğu: fenomenler için yapay zekâ ajanı."), "ajan", _MUAF_SINA),
     ("vaka: 'Biz AI ajan kurma hizmeti veriyoruz.' (ölçüm parçası cümle içinde)", "vaka/recla-geo/index.html",
      _p("Biz AI ajan kurma hizmeti veriyoruz."), "ajan", _MUAF_SINA),
+    # şef 27 Eyl (B1): birinci çoğul geniş zaman (72ea9a9'da üçü de GEÇİYORDU)
+    ("cevap: 'Hizmet olarak veririz: fenomenler için yapay zekâ ajanı.' (geniş zaman)", "cevap/x.html",
+     _p("Hizmet olarak veririz: fenomenler için yapay zekâ ajanı."), "ajan", _MUAF_SINA),
+    ("cevap: 'Sunarız: fenomenler için yapay zekâ ajanı.'", "cevap/x.html", _p("Sunarız: fenomenler için yapay zekâ ajanı."), "ajan", _MUAF_SINA),
+    ("cevap: 'Kurmayız ama önerisi: fenomenler için yapay zekâ ajanı.' (olumsuz geniş zaman)", "cevap/x.html",
+     _p("Kurmayız ama önerisi: fenomenler için yapay zekâ ajanı."), "ajan", _MUAF_SINA),
     ("cevap: slug adres dışında düz metinde", "cevap/x.html",
      _p("Bizim adresimiz ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum olarak kaldı."), "ajan", _MUAF_SINA),
     # ——— denetçi 27 Eyl E1: nesnesi Recla ürünü olan "robotların kurduğu" ———
@@ -474,6 +483,11 @@ YESIL = [
     ("cevap: atıflı alıntı (IBM; bağlantı etiketi boşluğa iner)", "cevap/x.html",
      _p('IBM yapay zekâ ajanını, görevi kendi başına yapan sistem diye tanımlıyor (<a href="https://www.ibm.com/">IBM, What are AI agents</a>).'), _MUAF_SINA),
     ("cevap: 'Ajanslardan yandım' (ajans, muafiyet gerekmez)", "cevap/x.html", _p("Ajanslardan yandım."), {}),
+    # B1 yanlış pozitif karşı örnekleri: sonu -iz ama birinci çoğul çekim değil
+    ("cevap: 'Deniz kıyısındaki işletme sorar: fenomenler için yapay zekâ ajanı.' (deniz)", "cevap/x.html",
+     _p("Deniz kıyısındaki işletme sorar: fenomenler için yapay zekâ ajanı."), _MUAF_SINA),
+    ("cevap: 'Soru şu, biriz ya da değiliz değil: fenomenler için yapay zekâ ajanı.' (biriz · değiliz)", "cevap/x.html",
+     _p("Soru şu, biriz ya da değiliz değil: fenomenler için yapay zekâ ajanı."), _MUAF_SINA),
     ("cevap: başlık başı '<title>Fenomenler için yapay zekâ ajanı: DM ve iş birliği · Recla</title>'", "cevap/x.html",
      "<html><head><title>Fenomenler için yapay zekâ ajanı: DM ve iş birliği · Recla</title></head><body></body></html>", _MUAF_SINA),
     ("vaka: ölçüm hücresinde sorgu 'fenomenler için yapay zekâ ajanı: DM'leri …'", "vaka/recla-geo/index.html",

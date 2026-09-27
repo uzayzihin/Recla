@@ -74,7 +74,9 @@
       "tur": "p",
       "tr": "Hangisi olduğunu şimdi seçmek zorunda değilsin. Teşhis görüşmesinde birlikte seçilir.",
       "en": "You don't have to pick one now. We choose together in the diagnosis call.",
-      "iz": []
+      "iz": [
+       "y7Od6Ha0"
+      ]
      }
     ]
    },
@@ -107,19 +109,26 @@
         "tur": "p",
         "tr": "Ücret saatle hesaplanmaz; kapsamla ve, sonraki projelerde, hedef tutarsa ödenen primle hesaplanır.",
         "en": "The fee isn't calculated by the hour; it's based on scope and, for later projects, a bonus paid only if the target is hit.",
-        "iz": []
+        "iz": [
+         "Bodmxk4H"
+        ]
        },
        {
         "tur": "p",
         "tr": "Reklam bütçesi Recla'nın ücretine dahil değildir; onu doğrudan sen ödersin. Hariç tutulanlar: reklam bütçesi (onu doğrudan sen ödersin), ikinci bir proje tipi, logo ve marka işi, ürün fotoğrafı, hukuk ve muhasebe.",
         "en": "The ad budget isn't part of Recla's fee; you pay it directly. Excluded: the ad budget (you pay it directly), a second project type, logo and branding, product photography, legal and accounting.",
-        "iz": []
+        "iz": [
+         "aLuvVaV9",
+         "y4NFj4Nv"
+        ]
        },
        {
         "tur": "p",
         "tr": "Fiyat dolarla yazılır, ödemeyi Türk lirasıyla yaparsın; çevrim fatura günündeki kurdan olur. Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır.",
         "en": "Prices are written in dollars; you pay in Turkish lira, converted at the rate on the invoice date. Recla doesn't take online payments today; payment is by e-invoice and bank transfer.",
-        "iz": []
+        "iz": [
+         "y4NFj4Nv"
+        ]
        }
       ]
      }
@@ -162,7 +171,10 @@
         "tur": "p",
         "tr": "Reklam bütçesinin fiyata dahil olup olmadığını sor.",
         "en": "Ask whether the ad budget is included in the price.",
-        "iz": []
+        "iz": [
+         "aLuvVaV9",
+         "y4NFj4Nv"
+        ]
        },
        {
         "tur": "p",
@@ -235,7 +247,9 @@
     ],
     "tr": "Recla'da değil: ücret saatle değil kapsamla hesaplanır. İlk görüşme olan teşhis ücretsiz.",
     "en": "Not at Recla: the fee is based on scope, not hours. The first conversation, the diagnosis, is free.",
-    "iz": []
+    "iz": [
+     "Bodmxk4H"
+    ]
    },
    {
     "q": [
@@ -244,7 +258,9 @@
     ],
     "tr": "Recla n8n kurulumunu ayrı bir hizmet olarak satmıyor; sitede böyle bir satır yok. n8n'in kendi fiyat sayfasına göre kendi sunucunda kurabileceğin ücretsiz bir sürümü ve ücretli bulut planları var: [n8n fiyatları](https://n8n.io/pricing/).",
     "en": "Recla doesn't sell n8n setup as a separate service; there's no such line on its site. According to n8n's own pricing page, there is a free version you can host on your own server and paid cloud plans: [n8n pricing](https://n8n.io/pricing/).",
-    "iz": []
+    "iz": [
+     "XJUqWH34"
+    ]
    },
    {
     "q": [
@@ -286,7 +302,9 @@
     ],
     "tr": "Reklam bütçesi Recla'nın ücretine dahil değildir; onu doğrudan sen ödersin.",
     "en": "The ad budget isn't part of Recla's fee; you pay it directly.",
-    "iz": []
+    "iz": [
+     "aLuvVaV9"
+    ]
    }
   ],
   "ilgili": [

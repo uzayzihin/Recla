@@ -848,7 +848,7 @@ def cevap_sayfasi(s, Y, hedef=None):
                  % (S.s("İlgili cevaplar", "Related answers"), "".join(ilgili), S.s(*CM.ETKI), S.iz(["biCkn4qo"]),
                     S.s("Bütün sorular: [Cevaplar](/cevaplar).", "All questions: [Answers](/cevaplar).")))
     parca += [son_bolum(S, tur=s.get("dugme")), imza(S), "</main>"]
-    govde = "".join(parca)
+    govde = kovala(S, "".join(parca), s["no"], KOVALAR, KULLANILAN)
     title, desc = s["baslik"], s["aciklama"]
     faq = {"@type": "FAQPage", "@id": url + "#sss", "inLanguage": s["dil"], "mainEntity": sss_ld}
     sayfa_d = {"@type": "WebPage", "@id": url + "#sayfa", "url": url, "name": title, "headline": kisa_soru,
@@ -907,7 +907,7 @@ def dizin_sayfasi(Y):
                "primaryImageOfPage": KURUM["gorsel"], "dateModified": "2000-01-01"}
     doc = (bas_kismi(url, "tr", title, desc) + kafa(attr(title), attr(desc), CEVAP_CSS)
            + ld(sayfa=sayfa_d, ekstra=[liste, iz_ld(url, adimlar, "tr")])
-           + "</head><body>" + "".join(parca) + "\n" + kuyruk(S) + "</body></html>")
+           + "</head><body>" + kovala(S, "".join(parca), "cevaplar", KOVALAR, KULLANILAN) + "\n" + kuyruk(S) + "</body></html>")
     return doc, S, {"url": url, "title": title, "desc": desc}
 
 def _gun_tr(tarih):
@@ -1022,7 +1022,7 @@ def vaka_sayfasi(Y, M):
                          ("Cevapta sayılan firmalar", "Companies named in the answer")], sat_c, "claude-100", genis=True)
     # Sayım numaralı liste (tablo 375 px'te satır başına kart olur): "Firma: N cevap", birden çok yazım varsa yazımlarıyla.
     tablo_r = '<ol class="liste">%s</ol>' % "".join(
-        "<li>%s: %s%s</li>" % (esc(x["firma"]), S.s("%d cevap" % x["cevap"], "%d answers" % x["cevap"]),
+        '<li data-kova="olcum" data-iz="#claude-100">%s: %s%s</li>' % (esc(x["firma"]), S.s("%d cevap" % x["cevap"], "%d answers" % x["cevap"]),
                               (" (" + S.s("yazımlar: ", "spellings: ") + esc(" · ".join(x["yazimlar"])) + ")") if len(x["yazimlar"]) > 1 else "")
         for x in c["rakip"])
     # 375 px'te tablo satır başına kart olur: 100 kart sayfayı boğar. Sayım (10 satır) açık, 100 soru varsayılan kapalı <details> içinde
@@ -1106,7 +1106,7 @@ def vaka_sayfasi(Y, M):
                "breadcrumb": {"@id": url + "#iz"}, "primaryImageOfPage": KURUM["gorsel"], "dateModified": "2000-01-01"}
     doc = (bas_kismi(url, "tr", title, desc) + kafa(attr(title), attr(desc), CEVAP_CSS)
            + ld(sayfa=sayfa_d, ekstra=[iz_ld(url, adimlar, "tr")])
-           + "</head><body>" + "".join(parca) + "\n" + kuyruk(S) + "</body></html>")
+           + "</head><body>" + kovala(S, "".join(parca), "vaka", KOVALAR, KULLANILAN) + "\n" + kuyruk(S) + "</body></html>")
     return doc, S, {"url": url, "title": title, "desc": desc}
 
 
@@ -1504,6 +1504,104 @@ def k51_kapisi(ad, doc, muaf):
     except O.K51Durdu as e:
         dur(str(e).replace(". BASILMADI", ""))
 
+# ——— İDDİA KOVALARI (şef 27 Eyl, magician satır 5 · 15) ————————————————————————————————————————————————————————
+# Görünen her paragraf/madde (<p>, <li>; ≥40 karakter ya da rakam taşıyan) üç kovadan birindedir:
+#   ders  · kaynak izi çipi var (çip cevap-dayanak.json'da, ham derste; dayanak ve ölü çip kapıları)
+#   olcum · ölçüm nesnesi izi basılır: adres (dış belge, sitenin kendi sayfası) ve gün, ya da sorgu ve gün
+#   degil · iddia değil; TEK gerekçe (KOVA_NEDEN). Rakam taşıyan "iddia değil" birim yalnız künye olabilir (rakamları kaşede).
+# Çipsiz birimin kovası tools/kur/cevap-kova.json'da (sayfa + TR metnin başı). Kovasız çipsiz birim ya da karşılığı olmayan satır: DUR.
+# Otomatik ve dar: yalnız bağlantıdan (ve etiketinden) oluşan madde = gezinme; sayfa altı künye (p.imza) = künye.
+KOVA_DOSYA = BASE/"cevap-kova.json"
+KOVA_NEDEN = ("tanım", "yönlendirme", "gezinme", "talimat", "künye", "listeye giriş", "örneğe giriş", "tablo açıklaması")
+KOVA_KAYIT = []                                          # (sayfa, kova, iz/adres/gerekçe, metin başı): --kova TSV'si
+KOVALAR, KULLANILAN, KOVA_EKSIK = [], set(), []
+
+def kova_oku():
+    d = json.loads(KOVA_DOSYA.read_text(encoding="utf-8"))
+    for e in d["birimler"]:
+        if e.get("kova") not in ("olcum", "degil"):
+            dur("cevap-kova.json: kova %r (olcum · degil)" % e.get("kova"))
+        if e["kova"] == "degil" and e.get("neden") not in KOVA_NEDEN:
+            dur("cevap-kova.json: iddia değil gerekçesi %r tek ve listeden olmalı (%s)" % (e.get("neden"), " · ".join(KOVA_NEDEN)))
+        if e["kova"] == "olcum":
+            a = e.get("adres", "")
+            if not (a.startswith("https://") or a.startswith("/") or e.get("sorgu")):
+                dur("cevap-kova.json: ölçüm izinde adres (https:// ya da /yol) ya da sorgu yok: %r" % e["bas"][:50])
+            if (a.startswith("https://") or e.get("sorgu")) and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", e.get("gun", "")):
+                dur("cevap-kova.json: dış ya da sorgulu ölçüm izinde gün yok: %r" % e["bas"][:50])
+    return d["birimler"]
+
+def _duz_metin(h):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r'<code class="k">[^<]*</code>', " ", h)))).strip()
+
+def kovala(S, govde, sayfa, kovalar, kullanilan):
+    """Görünen <p>/<li> birimlerini kovaya koyar; olcum için izi, degil için data-kova + data-neden basar. Kovasız çipsiz birim: DUR."""
+    kase_rakam = set(re.findall(r"\d+", " ".join(str(v) for v in KASE.values())))
+    def bir(m):
+        tag, oz, ic = m.group(1), m.group(2), m.group(3)
+        gor = _duz_metin(ic)
+        if 'data-kova="olcum"' in oz and 'data-iz="' in oz:      # üreticinin kendisi ölçüm satırı diye bastı (bölüm başında ölçüm nesnesi)
+            KOVA_KAYIT.append((sayfa, "olcum", re.search(r'data-iz="([^"]+)"', oz).group(1) + " (bölüm başı)", gor[:120]))
+            return m.group(0)
+        if 'data-kova=' in oz or (len(gor) < 40 and not re.search(r"\d", gor)):
+            return m.group(0)
+        if '<code class="k">' in ic:
+            KOVA_KAYIT.append((sayfa, "ders", " ".join(re.findall(r'<code class="k">([^<]+)</code>', ic)), gor[:120]))
+            return m.group(0)
+        def yaz(kova, neden, ek=""):
+            KOVA_KAYIT.append((sayfa, kova, neden, gor[:120]))
+            at = ' data-kova="%s"%s' % (kova, (' data-neden="%s"' % attr(neden)) if kova == "degil" else "")
+            return "<%s%s%s>%s%s</%s>" % (tag, oz, at, ic, ek, tag)
+        if 'class="eksen"' in oz or 'class="vaka-rozet"' in oz:   # konu etiketi / vaka rozeti: başlık, iddia değil                        # sayfa üstü konu etiketi (eksen · aşama): başlık, iddia değil
+            return m.group(0)
+        if 'class="imza"' in oz:
+            return yaz("degil", "künye")
+        if tag == "li" and re.fullmatch(r"\s*<a\b[^>]*>.*?</a>\s*(?:<small>.*?</small>\s*)?", ic, re.S):
+            return yaz("degil", "gezinme")
+        k = re.search(r'data-i18n="([a-z]\d+)"', ic)
+        tr = _duz_metin(S.tr[k.group(1)]) if k and k.group(1) in S.tr else gor
+        def nz(x):                                       # eşleşme: katlanmış, bağlantı işareti ve boşluk düşer
+            return re.sub(r"\s+", "", katla(re.sub(r"\]\([^)]*\)", "", x).replace("[", "").replace("]", "")))
+        adaylar = [i for i, e in enumerate(kovalar) if (e["sayfa"] == sayfa or e["sayfa"] == "*") and nz(tr).startswith(nz(e["bas"]))]
+        if len(adaylar) != 1:
+            KOVA_EKSIK.append("%s: çipsiz iddia (%s): kaynak izi yok, cevap-kova.json'da %s: %r"
+                              % (sayfa, tag, "karşılığı yok" if not adaylar else "%d karşılık" % len(adaylar), tr[:90]))
+            return m.group(0)
+        e = kovalar[adaylar[0]]
+        kullanilan.add(adaylar[0])
+        if e["kova"] == "degil":
+            rak = set(re.findall(r"\d+", gor))
+            if rak and not (e["neden"] == "künye" and rak <= kase_rakam):
+                dur("%s: izsiz sayı: 'iddia değil' birimde rakam %s (künye dışında sayı izsiz basılmaz): %r" % (sayfa, sorted(rak)[:5], gor[:80]))
+            return yaz("degil", e["neden"])
+        a, gun = e.get("adres", ""), e.get("gun")
+        g_tr, g_en = _gun_tr(gun) if gun else ("", "")
+        if e.get("sorgu"):
+            iz_tr, iz_en = "ölçüm: %s" % e["sorgu"], "measured: %s" % e["sorgu"]
+        elif a.startswith("https://"):
+            gor_a = re.sub(r"^https://(www\.)?", "", a).rstrip("/")
+            gor_a = gor_a if len(gor_a) <= 48 else gor_a[:45] + "…"
+            iz_tr, iz_en = "okundu: [%s](%s)" % (gor_a, a), "read: [%s](%s)" % (gor_a, a)
+        else:
+            ad_ = {"/": "ana sayfa", "/robots": "/robots", "/llms.txt": "/llms.txt"}.get(a, a)
+            iz_tr, iz_en = "sitede: [%s](%s)" % (ad_, a), "on the site: [%s](%s)" % ({"/": "home page"}.get(a, ad_), a)
+        if gun:
+            iz_tr, iz_en = iz_tr + " · " + g_tr, iz_en + " · " + g_en
+        return yaz("olcum", (a or e.get("sorgu")) + (" · " + gun if gun else ""), ' <small class="olcum-iz">%s</small>' % S.s(iz_tr, iz_en))
+    navlar = []                                          # sayfa yolu (<nav>): gezinme, kovaya girmez
+    def sakla(m):
+        navlar.append(m.group(0)); return "\x00NAV%d\x00" % (len(navlar) - 1)
+    g = re.sub(r"<nav\b.*?</nav>", sakla, govde, flags=re.S)
+    g = re.sub(r"<(p|li)(\b[^>]*)>(.*?)</\1>", bir, g, flags=re.S)
+    return re.sub(r"\x00NAV(\d+)\x00", lambda m: navlar[int(m.group(1))], g)
+
+def kova_kapisi_bitti(kovalar, kullanilan):
+    if KOVA_EKSIK:
+        dur("çipsiz iddia %d birimde (kaynak izi yok, kovası yok): %s" % (len(KOVA_EKSIK), " | ".join(KOVA_EKSIK[:12])))
+    bos = [kovalar[i]["bas"][:60] for i in range(len(kovalar)) if i not in kullanilan]
+    if bos:
+        dur("cevap-kova.json: basılan sayfalarda karşılığı olmayan satır (%d): %s" % (len(bos), bos[:4]))
+
 def ortak_kapilar(ad, doc):
     css_kapisi(doc, ad); hareket_kapisi(doc, ad); cip_kapisi(doc, ad, sozluk=json.loads(re.search(r"window\.RC_KIMLIK = (\{.*?\});\n", doc, re.S).group(1))); kunye_kapisi(doc, ad); terim_kapisi(doc, ad)
     for yer, t in (("sayfa", doc),):
@@ -1570,6 +1668,7 @@ def uret(hedef=None, sessiz=False):
     c_iz, c_veri = c100_izin(M["c100"])
     yeni = {"cevaplar", "vaka/recla-geo"} | {"cevap/" + s["slug"] for s in tum()}
     muaf = k51_muaf(M, c_veri, Y)
+    KOVALAR[:] = kova_oku(); KULLANILAN.clear(); KOVA_KAYIT.clear(); KOVA_EKSIK.clear()
     plan = []
     for s in tum():
         doc, S, bilgi = cevap_sayfasi(s, Y, hedef)
@@ -1585,6 +1684,7 @@ def uret(hedef=None, sessiz=False):
     plan.append(("cevaplar.html", doc, S, bilgi, ["Organization", "WebSite", "CollectionPage", "ItemList", "BreadcrumbList"], None, "weekly", "0.7"))
     doc, S, bilgi = vaka_sayfasi(Y, M)
     plan.append(("vaka/recla-geo/index.html", doc, S, bilgi, ["Organization", "WebSite", "WebPage", "BreadcrumbList"], None, "weekly", "0.7"))
+    kova_kapisi_bitti(KOVALAR, KULLANILAN)
     gelen_kapisi({ad: [h for _, h in S.hrefler] + re.findall(r'href="(/cevap/[^"#]+)', doc) for ad, doc, S, *_ in plan})
     son, harita, dis_say = [], [], {}
     for ad, doc, S, bilgi, tipler, faq, cf, pr in plan:
@@ -1692,6 +1792,10 @@ def sina():
         ("kaynağı olmayan sayı", lambda: s(2)["kisa"].update(tr=s(2)["kisa"]["tr"] + " Görünürlük %73 artar.")),
         ("ölçümde olan ama elle yazılmış sayı", lambda: s(7)["kisa"].update(en=s(7)["kisa"]["en"] + " Claude saw 537 addresses.")),
         ("başlık 60'tan uzun", lambda: s(1).update(baslik=s(1)["baslik"] + " ve daha fazlası")),
+        # İddia kovaları (şef 27 Eyl, magician 5): çipi düşen ders iddiası ve "iddia değil" birimde izsiz sayı basılmaz
+        ("kova: çipsiz ders iddiası (kısa cevabın çipi düştü)", lambda: s(5)["kisa"].update(iz=[])),
+        ("kova: izsiz sayı ('iddia değil' tanıma rakam)", lambda: next(q for q in s(101)["sss"] if q["tr"].startswith("Reklamın ya da sayfanın"))
+            .update(tr=next(q for q in s(101)["sss"] if q["tr"].startswith("Reklamın ya da sayfanın"))["tr"] + " Her 3 tıklamadan biri kaybolur.")),
         # K51 (şef kararı (i), 27 Eyl): Recla özneli "ajan" muafiyetle bile basılmaz; muaf türü olmayan "ajan" da basılmaz
         ("K51: Recla özneli 'ajan' (kısa cevap)", lambda: s(5)["kisa"].update(tr=s(5)["kisa"]["tr"] + " Recla bir ajan sunar.")),
         ("K51: muaf türü olmayan 'yapay zekâ ajanı'", lambda: s(5)["kisa"].update(tr=s(5)["kisa"]["tr"] + " Yapay zekâ ajanı hazırlar.")),
@@ -1867,6 +1971,21 @@ if __name__ == "__main__":
         sina()
     elif "--dayanak" in sys.argv:
         dayanak_dogrula()
+    elif "--kova" in sys.argv:                      # yan etkisiz: geçici dizine basar, kovaları TSV olarak yazar
+        _d = pathlib.Path(tempfile.mkdtemp(prefix="kur_cevap_kova_"))
+        for _rel in [*SITE_KAYNAK, "sitemap.xml", "vaka/danismanlik-gorunurluk/index.html", "kvkk.html", "iletisim.html", "robots.txt",
+                     "robots/organizasyon/log/index.html", "robots/site/log/index.html", "robots/kurulum/log/index.html", "hakkimizda.html",
+                     "kosullar.html"]:
+            (_d/_rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(HEDEF/_rel, _d/_rel)
+        uret(_d, sessiz=True)
+        print("sayfa\tkova\tçip · iz · gerekçe\tparagraf")
+        for x in KOVA_KAYIT:
+            print("\t".join(str(v).replace("\t", " ") for v in x))
+        _say = {}
+        for x in KOVA_KAYIT:
+            _say[x[1]] = _say.get(x[1], 0) + 1
+        print("# " + " · ".join("%s %d" % kv for kv in sorted(_say.items())), file=sys.stderr)
+        shutil.rmtree(_d, ignore_errors=True)
     else:
         dayanak_dogrula(sessiz=True)
         uret()

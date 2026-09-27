@@ -127,25 +127,33 @@
         "tur": "p",
         "tr": "Dahil: on beş dakikalık görüşme, kaçan müşteri sayısının ölçümü, bir sayfalık teşhis, tek proje önerisi.",
         "en": "Included: a fifteen-minute call, a count of leaked customers, a one-page diagnosis, one project recommendation.",
-        "iz": []
+        "iz": [
+         "y4NFj4Nv"
+        ]
        },
        {
         "tur": "p",
         "tr": "Hariç: kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dahil değil.",
         "en": "Excluded: setup, copywriting, running ads, opening accounts. None of it is part of the diagnosis.",
-        "iz": []
+        "iz": [
+         "y4NFj4Nv"
+        ]
        },
        {
         "tur": "p",
         "tr": "Senden gereken: işletmenin adı ve şehri, bir telefon numarası, varsa sayfanın adresi.",
         "en": "Needed from you: your business name and city, a phone number, your page address if you have one.",
-        "iz": []
+        "iz": [
+         "y4NFj4Nv"
+        ]
        },
        {
         "tur": "p",
         "tr": "Takvim: numaran geldikten sonra bir kez aranırsın; teşhis, görüşmeden sonraki iş günü gelir.",
         "en": "Timeline: once your number arrives you get one call; the diagnosis comes the business day after the call.",
-        "iz": []
+        "iz": [
+         "y4NFj4Nv"
+        ]
        }
       ]
      }
@@ -225,7 +233,9 @@
     ],
     "tr": "Her adımda kaç kişinin kaldığını sayarak: kaç kişi tıkladı, kaç kişi aradı ya da formu doldurdu, kaçına dönüldü. Reklam tarafında bu sayım [dönüşüm ölçümüyle](https://support.google.com/google-ads/answer/1722022?hl=tr) kurulur. Recla'nın teşhisinin kapsamında kaçan müşteri sayısının ölçümü ve bir sayfalık teşhis var.",
     "en": "By counting how many people are left at each step: how many clicked, how many called or filled in the form, how many got a reply. On the ad side this count is set up with [conversion measurement](https://support.google.com/google-ads/answer/1722022?hl=tr). The scope of Recla's diagnosis includes a count of leaked customers and a one-page diagnosis.",
-    "iz": []
+    "iz": [
+     "y4NFj4Nv"
+    ]
    },
    {
     "q": [
@@ -256,7 +266,9 @@
     ],
     "tr": "Recla'nın sitesinde robotun kurabildiği işler arasında şu satır var: Meta reklamı ve bekleyen müşteriyi randevuya çeviren sayfa. Senin işinde doğru proje bu mu, teşhiste seçilir. Hangisi olduğunu şimdi seçmek zorunda değilsin. Teşhis görüşmesinde birlikte seçilir.",
     "en": "Among the jobs the robot can build, Recla's site lists: Meta ads and a page that turns a waiting customer into a booking. Whether it's the right project for your business is decided in the diagnosis. You don't have to pick one now. We choose together in the diagnosis call.",
-    "iz": []
+    "iz": [
+     "y7Od6Ha0"
+    ]
    },
    {
     "q": [
