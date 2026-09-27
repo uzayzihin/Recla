@@ -4823,7 +4823,7 @@ async function dispatchBatchById(admin: any, owner: any, batch: any, n8nBase: st
 //
 // Auth: providers cannot carry Supabase JWT. We use a shared secret
 // (env RECLA_WEBHOOK_SECRET, header x-recla-webhook-secret).
-// 27 Eyl 2026: kapı kapalı başarısız — env yoksa 503, başlık yok/yanlışsa
+// 27 Eyl 2026: kapı kapalı başarısız: env yoksa 503, başlık yok/yanlışsa
 // 401 (inbound-kapi.ts). Eskiden env yokken her istek kabul ediliyordu.
 // Meta (IG) özel başlık taşıyamaz; doğrudan Meta webhook'u için
 // x-hub-signature-256 HMAC doğrulaması ayrı iş.
