@@ -350,7 +350,7 @@ def bas():
     p = hedef / SLUG / "index.html"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(doc, encoding="utf-8")
-    print("basıldı: %s/index.html (%d bayt) · sayılar kayıtlı: %s" % (SLUG, len(doc.encode("utf-8")), " ".join(sorted(N.kayit, key=int))))
+    print("basıldı: %s/index.html (%d bayt) · sayılar kayıtlı: %s" % (SLUG, len(doc.encode("utf-8")), " ".join(sorted(N.kayit, key=lambda x: (int(x), x)))))
 
 
 def sina():
