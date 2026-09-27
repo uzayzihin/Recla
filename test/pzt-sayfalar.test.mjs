@@ -157,7 +157,13 @@ test('/supervise/pilot: pilot başlamadı der, prototip bağlantılarının heps
     assert.ok(h.includes(`href="${adres}"`), `prototip bağlantısı yok: ${adres}`);
   }
   assert.equal(/[\w.+-]+@[\w-]+\.[\w.]+/.test(g), false, 'e-posta');
-  assert.equal(/₺|\bTL\b|fiyat|ücret/i.test(g), false, 'fiyat sözü');
+  // v7'den birebir iki cümle (§4 ücret, §5 şart) <q class="an"> içinde; onların dışında fiyat sözü 0
+  const an = [...h.matchAll(/<q class="an">([\s\S]*?)<\/q>/g)].map((m) => gorunen(m[1]).trim());
+  const v7 = path.join(OLCUM_KOK, 'Bilinc', 'recla', 'kararlar-24eyl', 'supervise-paket', 'PILOT-ANLASMASI-v7.md');
+  assert.equal(an.length, 2, 'v7 alıntısı iki cümle');
+  if (existsSync(v7)) for (const c of an) assert.ok(readFileSync(v7, 'utf8').replace(/\*\*/g, '').includes(c), `v7'de birebir yok: ${c}`);
+  assert.equal(/₺|\bTL\b|fiyat|ücret/i.test(gorunen(h.replace(/<q class="an">[\s\S]*?<\/q>/g, ' '))), false, 'fiyat sözü (v7 alıntısı dışında)');
+  assert.ok(g.includes('düğmesine yalnız teknik kişiniz basar') && !g.includes('yalnız siz basarsınız'), 'Merge sözü v7 §6 ile');
   assert.equal(/(Hoca|Hanım|Bey)\b/.test(g), false, 'hitapla kişi adı');
 });
 

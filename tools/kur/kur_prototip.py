@@ -266,7 +266,7 @@ EK_CSS = """
 .pp-cerceve h2{font-size:clamp(20px,4.6vw,24px)}
 .pp-cerceve h3{font-size:17px;margin-top:18px}
 .pp-cerceve p{margin-top:8px}
-q.sv{quotes:none}
+q.sv,q.an{quotes:none}
 .pp-kay{margin-top:10px;font-size:13px;color:var(--soluk);overflow-wrap:anywhere}
 .pp-bos{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--cip);font-size:15px}
 .pp-kod{margin:12px 0 0;padding:12px;border-radius:10px;background:var(--cip);font:12.5px/1.5 var(--mono);overflow-x:auto;white-space:pre}
@@ -425,7 +425,7 @@ def ozet_sayfasi(M):
     sira = [
         ("Ölçüm (yapıldı)", "%s: %d soru üç motorda soruldu, sitenizin %d sayfası tarandı." % (gun(M["tarih"]), len(M["sorgular"]), n_sayfa), ("biCkn4qo",)),
         ("Pilot (bu prototip)", "Onayınızla bu sayfalar deponuza ayrı bir öneri (pull request) olarak açılır; "
-                                "birleştirme (Merge) düğmesine yalnız siz basarsınız.", ("UXM1QkBn",)),
+                                "birleştirme (Merge) düğmesine yalnız teknik kişiniz basar.", ("UXM1QkBn",)),
         ("Yeniden ölçüm", "14. gün aynı 6 soru, aynı motorlar; önce ve sonra yan yana.", ("biCkn4qo",)),
         ("Yaygınlaştırma", "Yalnız pilotun sonucu görüldükten sonra konuşulur.", ("UXM1QkBn",)),
     ]
@@ -486,6 +486,10 @@ ADIMLAR = [
         (9, "14. gün aynı altı soru 22 Eylül yöntemiyle bir kez yeniden sorulur; öncesi ve sonrası tablosu; cevaplar size olduğu gibi gönderilir."),
         (10, "Sekiz maddelik özet ve 15 dakikalık karar görüşmesi.")]},
 ]
+# v7 birebir cümleler (§4 satır 37 · §5 satır 45). Fiyat kapısı yalnız bu iki TAM cümleyi muaf tutar (<q class="an">), başka ücret sözü durur.
+V7_UCRET = "Pilot ücretsizdir; fatura yok, onayınızla hiçbir ödeme doğmaz. Ölçüm ve yapay zekâ maliyeti Recla'dadır."
+V7_SART = ("Şart: 14. gün ölçümünde ChatGPT'de ve Claude'da, ayrı ayrı, altı sorunun en az üçünde Supervise'ın adı cevabın metninde "
+           "geçer. Yalnız kaynak listesinde görünmesi sayılmaz. Perplexity ölçülür, şarta girmez.")
 KAPSAM_DISI = ("reklam ve reklam bütçesi", "yeniden tasarım", "var olan sekiz yazının yeniden yazılması",
                "rehber siteler ve parayla kayıt", "Google Haritalar profili", "alan adı ve e-posta ayarları", "sonuç garantisi")
 PILOT_EK_CSS = """
@@ -539,10 +543,12 @@ def pilot_sayfasi(M):
                                                      pilot_rozet("pilot yazılı onayınızı bekliyor"), k("UXM1QkBn"))
              + '<p class="pp-alt">Bu sayfa pilotun dizini. Pilot yazılı onayınızla başlar; bugün hiçbir adım başlamadı ve '
                'sitenize hiçbir şey eklenmedi. Her adımın sitenize eklenmeden önceki hâli prototip olarak bu sayfadan açılır; '
-               'sitenize ekleme ayrı bir öneri (pull request) olarak açılır, birleştirme (Merge) düğmesine yalnız siz '
-               'basarsınız.%s</p>' % k("XJUqWH34", "UXM1QkBn")
+               'sitenize ekleme ayrı bir öneri (pull request) olarak açılır, birleştirme (Merge) düğmesine yalnız '
+               'teknik kişiniz basar.%s</p>' % k("XJUqWH34", "UXM1QkBn")
              + '<section class="bolum"><h2>Adımlar</h2><p class="pp-alt">%d iş kalemi %s tablosundan; görüşmede değişen olursa '
                'bu sayfa yeniden basılır.</p>%s</section>' % (kalem_n, esc(ANLASMA), adimlar)
+             + '<section class="bolum"><h2>Maliyet ve devam şartı</h2><p class="pp-alt">Anlaşma taslağından birebir:</p>'
+               '<p><q class="an">%s</q></p><p><q class="an">%s</q>%s</p></section>' % (esc(V7_UCRET), esc(V7_SART), k("XJUqWH34"))
              + '<section class="bolum"><h2>Onay ve kapsam dışı</h2><p class="pp-alt">Onay: 28 Eylül görüşmesinden sonra gelen özet '
                'e-postasına "Onaylıyorum" cevabı; pilot bu cevapla başlar. Her adım için ayrıca bir onay e-postası gelir '
                '(önce ve sonra hâliyle).%s</p><p class="pp-alt">Pilotta olmayanlar: %s. Tabloda sayılmayan iş '
@@ -568,7 +574,8 @@ def gorunen(doc):
 
 def recla_metni(doc):
     """Supervise alıntıları (<q class="sv">) ve kod önizlemeleri (<pre>) çıkınca kalan görünen metin."""
-    return gorunen(re.sub(r'<q class="sv">.*?</q>|<pre\b.*?</pre>', " ", doc, flags=re.S))
+    an = "|".join(re.escape('<q class="an">%s</q>' % esc(c)) for c in (V7_UCRET, V7_SART))
+    return gorunen(re.sub(r'<q class="sv">.*?</q>|<pre\b.*?</pre>|' + an, " ", doc, flags=re.S))
 
 
 def _ozet(s):
