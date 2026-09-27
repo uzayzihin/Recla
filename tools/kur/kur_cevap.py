@@ -711,9 +711,9 @@ def kuyruk(S):
 def dil_dugmesi(dil, ikiz_url=None):
     if ikiz_url:                                   # ikiz sayfa: öbür dil ikizin adresi (hreflang), sözlük değil
         o = "en" if dil == "tr" else "tr"
-        return ('<div class="dil" role="group" aria-label="Dil / Language">'
-                '<button type="button" data-dil="%s" aria-pressed="true">%s</button>'
-                '<a class="dil-ikiz" href="%s" hreflang="%s" lang="%s">%s</a></div>' % (dil, dil.upper(), ikiz_url, o, o, o.upper()))
+        dug = '<button type="button" data-dil="%s" aria-pressed="true">%s</button>' % (dil, dil.upper())
+        bag = '<a class="dil-ikiz" href="%s" hreflang="%s" lang="%s">%s</a>' % (ikiz_url, o, o, o.upper())
+        return '<div class="dil" role="group" aria-label="Dil / Language">%s</div>' % (dug + bag if dil == "tr" else bag + dug)   # sıra her sayfada TR · EN
     return ('<div class="dil" role="group" aria-label="Dil / Language">'
             '<button type="button" data-dil="tr" aria-pressed="%s">TR</button>'
             '<button type="button" data-dil="en" aria-pressed="%s">EN</button></div>'
@@ -881,10 +881,19 @@ def tek_kaynak(s):
                     x = x.replace(e[dil], e["evde_" + dil])
         x = re.sub(r"\s{2,}", " ", x).strip()
         gor, cik = set(), []                       # birim içinde aynı cümle (ör. iki işaret aynı sayfaya) bir kez
-        for c in re.split(r"(?<=[.!?])\s+", x):
+        isaret = {e.get("yerine_" + dil) for e in CM.TEK_KAYNAK} - {"", None}
+        parca = re.split(r"(?<=[.!?])\s+", x)
+        hrf = lambda c: {h.split("#")[0] for h in re.findall(r"\]\(([^)]+)\)", c)}
+        # öz-denetim 2 A2: birimin kendi cümlesi zaten aynı adrese gidiyorsa ya da işaret ikinci kez geliyorsa işaret düşer
+        hedef_gor = set().union(*[hrf(c) for c in parca if c not in isaret]) if parca else set()
+        for c in parca:
             k = katla(BAG.sub(lambda m: m.group(1), c))
             if c and c in gor:
                 continue
+            h_ = hrf(c)
+            if c in isaret and h_ and h_ <= hedef_gor:
+                continue
+            hedef_gor |= h_
             if len(c.split()) >= TEKRAR_ESIK and "{" not in c:
                 if k in gorulen[dil]:
                     continue
