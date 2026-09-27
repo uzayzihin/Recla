@@ -680,3 +680,58 @@ test('K51 · /robots/hareket: "kuran/kuruyor/kurdu" ailesi 0 (öznesi PCS Yazıl
     assert.deepEqual(kuranSay(iyi), [], iyi);
   }
 });
+
+// /robots "Canlı hareket" ve /robots/hareket ortak betiği: istek düşerse hata sessiz yutulmaz (şef kararı, #88; eski boş
+// .catch(function(){})). Konsola iz + veri hiç gelmediyse durum satırında okunur hata; önceki veri korunur; boş liste (D5) hata değil.
+function hareketCanli(dosya, fetchSahte, lang = 'tr') {
+  const s = oku(dosya);
+  const js = [...s.matchAll(/<script>\n([\s\S]*?)\n<\/script>/g)].map((m) => m[1]).find((x) => x.includes('RC_HAREKET'));
+  assert.ok(js, `${dosya}: canlı hareket betiği yok`);
+  const sinif = () => { const k = new Set(); return { add: (...a) => a.forEach((x) => k.add(x)), remove: (...a) => a.forEach((x) => k.delete(x)), has: (x) => k.has(x) }; };
+  const nit = (o) => Object.assign(o, { nit: {}, removeAttribute(a) { delete this.nit[a]; }, setAttribute(a, v) { this.nit[a] = v; } });
+  const kutu = nit({ classList: sinif() }), yazi = nit({ textContent: 'Basılı son durum: …' });
+  yazi.nit['data-i18n'] = '';
+  const K = { getAttribute: (a) => (a === 'data-hk-kip' ? 'ozet' : '/robots/hareket.json'),
+    querySelector: (q) => (q === '[data-hk-durum]' ? kutu : q === '[data-hk-durum-metin]' ? yazi : null), querySelectorAll: () => [] };
+  const hatalar = [], notlar = [], araliklar = [];
+  const console = { error: (...a) => hatalar.push(a.join(' ')), info: (...a) => notlar.push(a.join(' ')) };
+  const window = { fetch: fetchSahte, console };
+  const ctx = { window, fetch: fetchSahte, console, document: { querySelector: (q) => (q === '[data-hk]' ? K : null), documentElement: { lang }, hidden: false, addEventListener() {} },
+    setInterval: (f, ms) => araliklar.push([f, ms]), Intl, Date, Math, JSON, isNaN, String, Array, Object };
+  vm.runInNewContext(js, ctx);
+  return { kutu, yazi, hatalar, notlar, yenile: () => araliklar.find((x) => x[1] === 300000)[0]() };
+}
+
+test('5 · canlı hareket okunamazsa: durum satırında okunur hata + konsola iz (sessiz catch yok) · veri gelirse canlı · boş liste hata değil', async () => {
+  const simdi = new Date().toISOString();
+  const gecerliCevap = { surum: 1, simdi, son_yazim: simdi, sayac: { s24: 1, g7: 1, sonuc: {}, tur: {} },
+    son: [{ zaman: simdi, robot: SOZ.robot[0], sonuc: SOZ.sonuc[0], tur: 'kosu', tr: 'bir görevi koştu', en: 'ran a task', kanit_yolu: null, pr: null }] };
+  const cevap = (v, ok = true) => () => Promise.resolve({ ok, json: () => Promise.resolve(v) });
+  const kirmizi = [['istek düştü', () => Promise.reject(new TypeError('Failed to fetch'))], ['500', cevap(null, false)], ['bozuk gövde', cevap({ code: 'PGRST202' })]];
+  for (const dosya of ['robots.html', 'robots/hareket/index.html']) {
+    for (const [ad, f] of kirmizi) {
+      const c = hareketCanli(dosya, f); await bekle(); await bekle();
+      assert.equal(c.yazi.textContent, 'Canlı akış okunamadı; aşağıdaki liste basılı son durumdur. 5 dakikada bir yeniden denenir.', `${dosya} · ${ad}: okunur hata yok`);
+      assert.ok(c.kutu.classList.has('hk-durdu') && 'data-hk-hata' in c.kutu.nit && !('data-i18n' in c.yazi.nit), `${dosya} · ${ad}: hata biçimi`);
+      assert.equal(c.hatalar.length, 1, `${dosya} · ${ad}: konsola iz düşmedi`);
+      assert.match(c.hatalar[0], /canlı hareket okunamadı/);
+    }
+    const en = hareketCanli(dosya, kirmizi[0][1], 'en'); await bekle(); await bekle();
+    assert.equal(en.yazi.textContent, 'The live feed could not be read; the list below is the printed snapshot. Retried every 5 minutes.');
+    // D5: geçerli ama boş liste → basılı son durum kalır, hata metni yok, konsola yalnız not
+    const bos = hareketCanli(dosya, cevap({ ...gecerliCevap, son: [] })); await bekle(); await bekle();
+    assert.equal(bos.yazi.textContent, 'Basılı son durum: …');
+    assert.equal(bos.hatalar.length, 0); assert.equal(bos.notlar.length, 1);
+    // yeşil: veri gelir → canlı; sonraki yenileme düşerse veri korunur, konsola iz düşer
+    let sira = [cevap(gecerliCevap)];
+    const y = hareketCanli(dosya, () => sira.shift()()); await bekle(); await bekle();
+    assert.match(y.yazi.textContent, /^Canlı · son güncelleme /, dosya);
+    assert.ok(y.kutu.classList.has('hk-canli') && !('data-hk-hata' in y.kutu.nit));
+    assert.equal(y.hatalar.length, 0);
+    const onceki = y.yazi.textContent;
+    sira = [() => Promise.reject(new TypeError('Failed to fetch'))];
+    y.yenile(); await bekle(); await bekle();
+    assert.equal(y.yazi.textContent, onceki, `${dosya}: önceki veri korunmadı`);
+    assert.equal(y.hatalar.length, 1);
+  }
+});

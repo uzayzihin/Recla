@@ -263,12 +263,12 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
 (function(){
   var K=document.querySelector("[data-hk]"); if(!K) return;
   var TAM=K.getAttribute("data-hk-kip")==="tam", URL=K.getAttribute("data-hk-kaynak");
-  var ROBOT={"organizasyon": ["denetçi", "auditor"], "site": ["Reader Claude · site", "Reader Claude · site"], "satis": ["satış robotu", "sales robot"], "kurulum": ["kurulum robotu", "setup robot"], "musteri-bulma": ["müşteri bulma robotu", "customer-finding robot"], "birlestirme": ["birleştirme robotu", "merge robot"], "yayin": ["yayın bekçisi", "release watcher"], "akis": ["otomasyon akışı", "automation flow"], "insan": ["insan onayı", "human approval"]}, SONUC={"gecti": ["geçti", "passed", "s-iyi"], "basarili": ["başarılı", "succeeded", "s-iyi"], "kaldi": ["kaldı", "failed", "s-kotu"], "sapti": ["saptı", "drifted", "s-kotu"], "hata": ["hata", "error", "s-kotu"], "eksik": ["eksik", "incomplete", "s-orta"], "yarim": ["yarım kaldı", "unfinished", "s-orta"], "bekliyor": ["bekliyor", "pending", "s-notr"], "kaydedildi": ["kaydedildi", "recorded", "s-notr"]}, KANIT=["/robots", "/robots/hareket", "/robots/organizasyon/log", "/robots/site/log", "/robots/satis/log", "/robots/kurulum/log", "/robots/musteri-bulma/log"], GECMEYEN=["kaldi", "sapti", "hata", "eksik", "yarim"], DURDU=60, GORUNUR=10;
-  var KANIT_AD={"/robots": ["sayfa", "page"], "/robots/hareket": ["sayfa", "page"], "/robots/organizasyon/log": ["günlük · son satırı 24 Eyl 07:04", "log · last entry Sep 24, 07:04"], "/robots/site/log": ["günlük · son satırı 24 Eyl 06:31", "log · last entry Sep 24, 06:31"], "/robots/satis/log": ["günlük · son satırı 23 Eyl 18:20", "log · last entry Sep 23, 18:20"], "/robots/kurulum/log": ["günlük · son satırı 24 Eyl 07:06", "log · last entry Sep 24, 07:06"], "/robots/musteri-bulma/log": ["günlük · tarihsiz", "log · undated"]}, SINAMA="sinama";
+  var ROBOT={"organizasyon": ["denetçi", "auditor"], "site": ["Reader Claude · site", "Reader Claude · site"], "satis": ["satış robotu", "sales robot"], "kurulum": ["kurulum robotu", "setup robot"], "musteri-bulma": ["müşteri bulma robotu", "customer-finding robot"], "birlestirme": ["birleştirme robotu", "merge robot"], "yayin": ["yayın bekçisi", "release watcher"], "akis": ["otomasyon akışı", "automation flow"], "insan": ["insan onayı", "human approval"], "sef": ["Reader Claude · şef", "Reader Claude · chief"]}, SONUC={"gecti": ["geçti", "passed", "s-iyi"], "basarili": ["başarılı", "succeeded", "s-iyi"], "kaldi": ["kaldı", "failed", "s-kotu"], "sapti": ["saptı", "drifted", "s-kotu"], "hata": ["hata", "error", "s-kotu"], "eksik": ["eksik", "incomplete", "s-orta"], "yarim": ["yarım kaldı", "unfinished", "s-orta"], "bekliyor": ["bekliyor", "pending", "s-notr"], "kaydedildi": ["kaydedildi", "recorded", "s-notr"]}, KANIT=["/robots", "/robots/hareket", "/robots/organizasyon/log", "/robots/site/log", "/robots/satis/log", "/robots/kurulum/log", "/robots/musteri-bulma/log"], GECMEYEN=["kaldi", "sapti", "hata", "eksik", "yarim"], DURDU=60, GORUNUR=10;
+  var KANIT_AD={"/robots": ["sayfa", "page"], "/robots/hareket": ["sayfa", "page"], "/robots/organizasyon/log": ["günlük · son satırı 24 Eyl 07:04", "log · last entry Sep 24, 07:04"], "/robots/site/log": ["günlük · son satırı 24 Eyl 06:31", "log · last entry Sep 24, 06:31"], "/robots/satis/log": ["günlük · son satırı 23 Eyl 18:20", "log · last entry Sep 23, 18:20"], "/robots/kurulum/log": ["günlük · son satırı 24 Eyl 07:06", "log · last entry Sep 24, 07:06"], "/robots/musteri-bulma/log": ["günlük · tarihsiz", "log · undated"]}, SINAMA="sinama", KONUSMA="konusma";
   var AY={tr:["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"],en:["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]};
-  var M={tr:{canli:"Canlı · son güncelleme ",durdu:"Akış durdu · son güncelleme ",durdu2:". Liste o anki hâliyle duruyor; toplayıcı yeniden yazınca kendiliğinden güncellenir.",sayfa:"sayfa",degisiklik:" · değişiklik ",hareket:" hareket",takilan:" geçmedi ya da hata verdi",sinama:" sınama ya da eski sürüm"},
-         en:{canli:"Live · last update ",durdu:"Feed stopped · last update ",durdu2:". The list stays as it was; it refreshes on its own when the collector writes again.",sayfa:"page",degisiklik:" · change ",hareket:" actions",takilan:" did not pass or failed",sinama:" test or old-version runs"}};
-  var VERI=null, T0=0;
+  var M={tr:{canli:"Canlı · son güncelleme ",durdu:"Akış durdu · son güncelleme ",durdu2:". Liste o anki hâliyle duruyor; toplayıcı yeniden yazınca kendiliğinden güncellenir.",sayfa:"sayfa",degisiklik:" · değişiklik ",hareket:" hareket",takilan:" geçmedi ya da hata verdi",sinama:" sınama ya da eski sürüm",konusma:" konuşma kaydı",konusma1:"Konuşma kaydı bu sayılara girmez, ayrı sayılır: son 24 saatte ",konusma2:", 7 günde ",okunamadi:"Canlı akış okunamadı; aşağıdaki liste basılı son durumdur. 5 dakikada bir yeniden denenir."},
+         en:{canli:"Live · last update ",durdu:"Feed stopped · last update ",durdu2:". The list stays as it was; it refreshes on its own when the collector writes again.",sayfa:"page",degisiklik:" · change ",hareket:" actions",takilan:" did not pass or failed",sinama:" test or old-version runs",konusma:" conversation records",konusma1:"Conversation records are not in these numbers; they are counted separately: last 24 hours ",konusma2:", last 7 days ",okunamadi:"The live feed could not be read; the list below is the printed snapshot. Retried every 5 minutes."}};
+  var VERI=null, T0=0, HATA=false;
   function dil(){ return document.documentElement.lang==="en"?"en":"tr"; }
   function once(dk,l){
     if(dk<1) return l==="en"?"just now":"az önce";
@@ -281,7 +281,8 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
     if(isNaN(Date.parse(v.son_yazim))||isNaN(Date.parse(v.simdi))) return false;
     for(var i=0;i<v.son.length;i++){ var r=v.son[i];
       if(!r||!ROBOT[r.robot]||!SONUC[r.sonuc]||typeof r.tr!=="string"||typeof r.en!=="string"||isNaN(Date.parse(r.zaman))) return false;
-      if(r.kanit_yolu!=null&&KANIT.indexOf(r.kanit_yolu)<0) return false; }
+      if(r.kanit_yolu!=null&&KANIT.indexOf(r.kanit_yolu)<0) return false;
+      if(r.ozet!=null&&(typeof r.ozet!=="string"||r.kaynak!==KONUSMA)) return false; }
     return true;
   }
   function durum(v,gecen){
@@ -304,17 +305,24 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
     t.appendChild(document.createTextNode(a.s)); li.appendChild(t);
     var is=el("span","hk-is"); is.appendChild(el("span","hk-r",ROBOT[r.robot][l==="en"?1:0]));
     is.appendChild(document.createTextNode(" "+(l==="en"?r.en:r.tr)+(r.pr?M[l].degisiklik+r.pr:"")));
+    if(r.ozet){ is.appendChild(document.createTextNode(": ")); var oz=el("span",null,r.ozet); oz.setAttribute("lang","tr"); is.appendChild(oz); }
     if(r.kanit_yolu){ var ka=KANIT_AD[r.kanit_yolu], k=el("a","hk-kanit",ka?ka[l==="en"?1:0]:M[l].sayfa); k.href=r.kanit_yolu; is.appendChild(document.createTextNode(" ")); is.appendChild(k); }
     li.appendChild(is);
     var s=SONUC[r.sonuc]; li.appendChild(el("span","hk-sonuc "+s[2],s[l==="en"?1:0]));
     return li;
   }
   function doldur(kap,satirlar,l,gunlu){ if(!kap) return; while(kap.firstChild) kap.removeChild(kap.firstChild); satirlar.forEach(function(r){ kap.appendChild(satir(r,l,gunlu)); }); }
+  function cizHata(){
+    var kutu=K.querySelector("[data-hk-durum]"), yazi=K.querySelector("[data-hk-durum-metin]"); if(!kutu||!yazi) return;
+    kutu.classList.remove("hk-canli"); kutu.classList.add("hk-durdu"); kutu.setAttribute("data-hk-hata","");
+    yazi.removeAttribute("data-i18n"); yazi.textContent=M[dil()].okunamadi;
+  }
   function ciz(){
-    if(!VERI) return;
+    if(!VERI){ if(HATA) cizHata(); return; }
     var l=dil(), v=VERI, d=durum(v,Date.now()-T0);
     var kutu=K.querySelector("[data-hk-durum]"), yazi=K.querySelector("[data-hk-durum-metin]");
     if(kutu&&yazi&&d.kip!=="basili"){
+      kutu.removeAttribute("data-hk-hata");
       kutu.classList.remove("hk-canli","hk-durdu"); kutu.classList.add(d.kip==="canli"?"hk-canli":"hk-durdu");
       yazi.removeAttribute("data-i18n");
       yazi.textContent=(d.kip==="canli"?M[l].canli:M[l].durdu)+once(d.dk,l)+(d.kip==="durdu"?M[l].durdu2:"");
@@ -322,13 +330,15 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
     var sy=v.sayac, gec=0; GECMEYEN.forEach(function(x){ gec+=(sy.sonuc&&sy.sonuc[x])||0; });
     var deger={s24:sy.s24,g7:sy.g7,gecmeyen7:gec,birlesme7:(sy.tur&&sy.tur.birlesme)||0,sinama24:sy.sinama24,sinama7:sy.sinama7};
     [].forEach.call(K.querySelectorAll("[data-hk-sayac]"),function(b){ var x=deger[b.getAttribute("data-hk-sayac")]; if(typeof x==="number") b.textContent=String(x); });
+    var kz=K.querySelector("[data-hk-konusma-metin]");
+    if(kz&&typeof sy.konusma24==="number"&&typeof sy.konusma7==="number"){ kz.removeAttribute("data-i18n"); kz.textContent=M[l].konusma1+sy.konusma24+M[l].konusma2+sy.konusma7+"."; }
     if(TAM){
       var gunler=K.querySelector("[data-hk-gunler]"); if(!gunler) return;
       while(gunler.firstChild) gunler.removeChild(gunler.firstChild);
       var grup={}, sira=[];
       v.son.forEach(function(r){ var a=an(r.zaman), key=a.y+"-"+a.a+"-"+a.g; if(!grup[key]){ grup[key]={a:a,s:[]}; sira.push(key); } grup[key].s.push(r); });
-      sira.forEach(function(key){ var g=grup[key], tk=0, sn=0; g.s.forEach(function(r){ if(r.tur===SINAMA) sn++; else if(GECMEYEN.indexOf(r.sonuc)>=0) tk++; });
-        var sec=el("section","bolum"), h=el("h2","gozetim",gunUzun(g.a,l)+" · "+(g.s.length-sn)+M[l].hareket+(tk?" · "+tk+M[l].takilan:"")+(sn?" · "+sn+M[l].sinama:""));
+      sira.forEach(function(key){ var g=grup[key], tk=0, sn=0, kn=0; g.s.forEach(function(r){ if(r.tur===SINAMA) sn++; else if(r.tur===KONUSMA) kn++; else if(GECMEYEN.indexOf(r.sonuc)>=0) tk++; });
+        var sec=el("section","bolum"), h=el("h2","gozetim",gunUzun(g.a,l)+" · "+(g.s.length-sn-kn)+M[l].hareket+(tk?" · "+tk+M[l].takilan:"")+(kn?" · "+kn+M[l].konusma:"")+(sn?" · "+sn+M[l].sinama:""));
         var ol=el("ol","hk-liste"); sec.appendChild(h); sec.appendChild(ol); doldur(ol,g.s,l,false); gunler.appendChild(sec); });
     } else {
       doldur(K.querySelector("[data-hk-liste]"),v.son.slice(0,GORUNUR),l,true);
@@ -338,8 +348,14 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
   }
   function yenile(){
     if(document.hidden||!window.fetch) return;
+    /* Hata sessiz yutulmaz: konsola iz + veri hiç gelmediyse durum satırında okunur hata. Önceki veri varsa o kalır.
+       Geçerli ama boş liste (D5) hata değildir: basılı son durum kalır, konsola yalnız not düşer. */
+    function hata(neden){ HATA=true; if(window.console) console.error("canlı hareket okunamadı", neden); if(!VERI) cizHata(); }
     fetch(URL,{cache:"no-store",headers:{Accept:"application/json"}}).then(function(r){ return r.ok?r.json():null; })
-      .then(function(v){ if(gecerli(v)){ VERI=v; T0=Date.now(); ciz(); } }).catch(function(){});
+      .then(function(v){ if(gecerli(v)){ VERI=v; HATA=false; T0=Date.now(); ciz(); }
+        else if(v&&v.surum===1&&Array.isArray(v.son)&&!v.son.length){ if(window.console) console.info("canlı hareket: liste boş, basılı son durum kalıyor"); }
+        else hata("cevap yok ya da geçersiz"); })
+      .catch(function(e){ hata((e&&e.message)||"istek düştü"); });
   }
   window.RC_HAREKET={durum:durum,once:once,gecerli:gecerli};
   if(window.MutationObserver) new MutationObserver(ciz).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
