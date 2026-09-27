@@ -10,7 +10,7 @@ import http from 'node:http';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync, appendFileSync } from 'node:fs';
 import path from 'node:path';
-import { defterOku, engelIsle } from './kosu.mjs';
+import { defterOku, defterYaz, engelIsle } from './kosu.mjs';
 
 export const IZINLI_YOL = /^(chatgpt|google-aimode|google-aio|perplexity|gemini-web)\/q(0[1-9]|[1-9][0-9])(-r[1-9])?\.json$/;
 
@@ -26,7 +26,24 @@ export function kaydet(kok, yol, sha, b64) {
   if (existsSync(hedef)) return { kod: 409, not: 'dosya var, üzerine yazılmaz' };
   mkdirSync(path.dirname(hedef), { recursive: true });
   writeFileSync(hedef, veri);
-  return { kod: 200, not: `ESLESTI ${yol} ${veri.length} bayt sha ${gercek.slice(0, 12)}` };
+  // hız sayacı: dökümdeki kullanıcı mesajı kadar gönderim deftere işlenir (denetçi #106: /kaydet sayacı artırmıyordu)
+  let n = 1;
+  try { n = Math.max(1, (JSON.parse(veri.toString('utf8')).turlar || []).filter((x) => x.rol === 'user').length); } catch { /* JSON değil: 1 */ }
+  const d = defterOku(kok);
+  for (let i = 0; i < n; i++) d.gonderildi(motor);
+  defterYaz(kok, d);
+  return { kod: 200, not: `ESLESTI ${yol} ${veri.length} bayt sha ${gercek.slice(0, 12)} · gönderim +${n}` };
+}
+
+/** HTTP isteğinin tamamı (adres → sonuç); sunucu ve test aynı yolu kullanır. */
+export function istekIsle(kok, adres) {
+  const u = new URL(adres, 'http://127.0.0.1');
+  if (u.pathname === '/kaydet') return kaydet(kok, u.searchParams.get('yol'), u.searchParams.get('sha'), u.searchParams.get('b64'));
+  if (u.pathname === '/engel') {
+    const motor = u.searchParams.get('motor') || '', tur = u.searchParams.get('tur') || '';
+    return engelIsle(kok, motor, tur, u.searchParams.get('url') || '') ? { kod: 200, not: `ENGEL ${motor} ${tur} → motor durdu` } : { kod: 400, not: 'bilinmeyen engel türü' };
+  }
+  return { kod: 404, not: 'yok' };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -36,11 +53,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const gunluk = (s) => appendFileSync(path.join(kok, 'kayit-sunucusu.log'), `${new Date().toISOString()} ${s}\n`);
   // maxHeaderSize: döküm adreste taşınır (b64); Node varsayılanı 16 KB'ta istek işleyiciye hiç ulaşmıyordu (28 Eyl 00:50 ölçüldü)
   http.createServer({ maxHeaderSize: 8 * 1024 * 1024 }, (istek, yanit) => {
-    const u = new URL(istek.url, 'http://127.0.0.1');
-    const s = u.pathname === '/kaydet' ? kaydet(kok, u.searchParams.get('yol'), u.searchParams.get('sha'), u.searchParams.get('b64'))
-      : u.pathname === '/engel' ? (engelIsle(kok, u.searchParams.get('motor') || '', u.searchParams.get('tur') || '', u.searchParams.get('url') || '')
-        ? { kod: 200, not: `ENGEL ${u.searchParams.get('motor')} ${u.searchParams.get('tur')} → motor durdu` } : { kod: 400, not: 'bilinmeyen engel türü' })
-      : { kod: 404, not: 'yok' };
+    const s = istekIsle(kok, istek.url);
     gunluk(`${s.kod} ${s.not}`);
     yanit.writeHead(s.kod, { 'Content-Type': 'text/html; charset=utf-8' });
     yanit.end(`<!doctype html><meta charset="utf-8"><title>${s.kod}</title><pre id="sonuc">${s.kod} ${s.not}</pre>`);

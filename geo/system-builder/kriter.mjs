@@ -26,25 +26,49 @@ const HARF = /[\p{L}\p{N}]/u;
  */
 export const trKucuk = (s) => String(s ?? '').replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase().normalize('NFC');
 
-/** Katlanmış metinde gövde, bir sözcüğün BAŞINDA geçiyor mu (ön-ek araması; ekler serbest). RegExp verilirse aynen kullanılır.
- *  {tr:'basın'} verilirse `metinTr` (trKucuk) içinde aranır. */
+/**
+ * Türkçe ek kuralı (genel; 28 Eyl denetçi #106: tek tek ileri bakış yetmedi). Gövdeden sonra gelen sözcük kalanı (ek zinciri):
+ *   - FİİL YAPIM EKİ ile başlıyorsa sözcük artık o ad değildir: -la/-le + r dışı bir harf → -lan- -lad- -lam- -lay- -laş- -lat-
+ *     (konum→"konumlanıyor/konumlandırıyor", yorum→"yorumladım", puan→"puanlama/puanlayıp", kanıt→"kanıtlamazlar").
+ *   - Çoğul -lar/-ler ("yorumları", "puanları") ve çıplak -la/-le (ile: "bütçeyle", "ücretle") ad sayılır.
+ *   - Gövdeye özgü kalıplaşmış ek: HARIC (itibar→"itibarıyla/itibariyle" = "tarihiyle", itibaren · basın→"basınç").
+ *   - Ek her zaman KATLANMIŞ karşılaştırılır (aksanlı {tr} gövdede de).
+ * Fiil türevinin kriterin KENDİSİ olduğu gövdeler FIIL_SERBEST (külliyatta ölçüldü): fiyat→"fiyatlandırma" (fiyatlama) ·
+ * ucret→"ücretleniyor" · odak→"odaklanıyor" (uzmanlaşma) · guncel→"güncellendiği" (güncellik).
+ * Kural tüm düz gövdelere uygulanır; İngilizce gövdelerde -la/-le+harf zinciri pratikte yok ("credible", "discoverable" çıplak -le).
+ */
+export const FIIL_EKI = /^l[ae][^r]/;
+export const FIIL_SERBEST = new Set(['fiyat', 'ucret', 'odak', 'guncel']);
+export const HARIC = { itibar: ['iyla', 'iyle', 'en'], basin: ['c'] };   // basın → "basınç/basıncı" (fizik)
+export function adEkiMi(govde, ekHam) {
+  const ek = katla(ekHam);
+  if (!FIIL_SERBEST.has(govde) && FIIL_EKI.test(ek)) return false;
+  if ((HARIC[govde] || []).some((h) => ek.startsWith(h))) return false;
+  return true;
+}
+function sozcukBasiEk(metin, g, adGovde) {
+  let i = metin.indexOf(g);
+  while (i >= 0) {
+    if (i === 0 || !HARF.test(metin[i - 1])) {
+      let j = i + g.length;
+      while (j < metin.length && HARF.test(metin[j])) j++;
+      if (adEkiMi(adGovde, metin.slice(i + g.length, j))) return true;
+    }
+    i = metin.indexOf(g, i + 1);
+  }
+  return false;
+}
+
+/** Katlanmış metinde gövde, bir sözcüğün BAŞINDA geçiyor mu (ön-ek araması; ekler Türkçe ek kuralına göre). RegExp verilirse
+ *  aynen kullanılır. {tr:'basın'} verilirse `metinTr` (trKucuk) içinde aranır. */
 export function gecer(metinK, govde, metinTr = null) {
   if (govde instanceof RegExp) return govde.test(metinK);
   if (govde && typeof govde === 'object') {
     if (metinTr === null) return false;
-    const g = trKucuk(govde.tr);
-    let i = metinTr.indexOf(g);
-    while (i >= 0) { if (i === 0 || !HARF.test(metinTr[i - 1])) return true; i = metinTr.indexOf(g, i + 1); }
-    return false;
+    return sozcukBasiEk(metinTr, trKucuk(govde.tr), katla(govde.tr));
   }
-  for (const g of govdeBicimleri(govde)) {
-    let i = metinK.indexOf(g);
-    while (i >= 0) {
-      if (i === 0 || !HARF.test(metinK[i - 1])) return true;
-      i = metinK.indexOf(g, i + 1);
-    }
-  }
-  return false;
+  const kok = katla(govde);
+  return govdeBicimleri(govde).some((g) => sozcukBasiEk(metinK, g, kok));
 }
 
 /**
@@ -55,15 +79,15 @@ export function gecer(metinK, govde, metinTr = null) {
 export const KRITERLER = [
   { kod: 'K01', ad: 'Açık fiyat yayımlama', ders: null, govde: ['pricing', 'price', 'fiyat', 'ucret', 'published pricing', 'cost'], recla: 'fiyat satırı sayfada düz metin (/cevap/*-ne-kadar-tutar, /fiyat)' },
   { kod: 'K02', ad: 'Vaka çalışması · ölçülmüş sonuç · kanıt', ders: ['K6', 'K18'], govde: ['case stud', 'vaka', 'portfolio', 'portfoy', 'proof', 'kanit', 'measurable outcome', 'olculebilir sonuc', 'track record', 'basari hikaye', 'testimonial', 'referans'], recla: '/vaka sayfaları + cevap sayfasından bağlantı' },
-  { kod: 'K03', ad: 'Üçüncü taraf yorum ve puan', ders: ['K14', 'K18'], govde: ['review', 'rating', 'clutch', 'g2', 'trustpilot', /(^|[^a-z])yorum(?!la[mdy])/, /(^|[^a-z])puan(?!la[mdy])/, 'musteri degerlendirme', 'kullanici degerlendirme', 'google business', 'third-party', 'ucuncu taraf', 'bagimsiz kaynak', 'bagimsiz yorum', 'bagimsiz platform', 'bagimsiz site'], recla: 'dış profil (Clutch/G2/Trustpilot) — dış aksiyon, kullanıcı' },
+  { kod: 'K03', ad: 'Üçüncü taraf yorum ve puan', ders: ['K14', 'K18'], govde: ['review', 'rating', 'clutch', 'g2', 'trustpilot', 'yorum', 'puan', 'musteri degerlendirme', 'kullanici degerlendirme', 'google business', 'third-party', 'ucuncu taraf', 'bagimsiz kaynak', 'bagimsiz yorum', 'bagimsiz platform', 'bagimsiz site'], recla: 'dış profil (Clutch/G2/Trustpilot) — dış aksiyon, kullanıcı' },
   { kod: 'K04', ad: 'Uzmanlık ve niş/sorgu uyumu', ders: ['K0', 'K3', 'K17'], govde: ['speciali', 'focus', 'niche', 'uzman', 'odak', 'nis pazar', 'relevan', 'alakal', 'best fit', 'matched', 'eslest', 'sorunuzla', 'ihtiyacina uy', 'ihtiyaciniza uy'], recla: 'cevap sayfasının ilk paragrafı sorguyu birebir karşılar' },
   { kod: 'K05', ad: 'Hizmet kapsamının açıkça yazılması', ders: ['K1', 'K22'], govde: ['service', 'capabilit', 'hizmet', 'kapsam', 'offering', 'what they cover', 'scope'], recla: 'hizmet listesi (Service JSON-LD + görünür liste)' },
-  { kod: 'K06', ad: 'Konum ve yerel pazar', ders: null, govde: ['location', /(^|[^a-z])local([^a-z]|$)/, 'country', 'turkey', 'turkiye', 'istanbul', 'yerel', /(^|[^a-z])konum(?!land)/, 'sehir', 'region', 'bolge'], recla: 'adres/bölge (Organization.areaServed, iletişim sayfası)' },
+  { kod: 'K06', ad: 'Konum ve yerel pazar', ders: null, govde: ['location', /(^|[^a-z])local([^a-z]|$)/, 'country', 'turkey', 'turkiye', 'istanbul', 'yerel', 'konum', 'sehir', 'region', 'bolge'], recla: 'adres/bölge (Organization.areaServed, iletişim sayfası)' },
   { kod: 'K07', ad: 'Güncellik', ders: ['K9'], govde: ['recent', /(^|[^a-z])current([^a-z]|$)/, 'updated', 'up-to-date', 'guncel', 'freshness', 'son donem'], recla: 'sayfa tarihi (dateModified + görünür tarih)' },
   { kod: 'K08', ad: 'Bağımsız listelerde/kaynaklarda anılma', ders: ['K10', 'K12', 'K20'], govde: ['directory', 'directories', 'listicle', 'top 10', 'mentioned', 'cited', 'citation', 'listelerde', 'listesinde', 'karsilastirma yazi', 'dizin', 'rehber site', 'bahsed', 'anilma', 'press', { tr: 'basın' }, 'media coverage', 'haberlerde', 'haber sitesi'], recla: 'dış anılma (dizin, basın) — dış aksiyon, kullanıcı' },
   { kod: 'K09', ad: 'Teknik yığın ve entegrasyon', ders: null, govde: ['crm', 'n8n', 'integration', 'entegrasyon', 'tech stack', 'zapier', 'make.com', /(^|[^a-z])api([^a-z]|$)/], recla: 'kullanılan araçlar ve entegrasyonlar sayfada adıyla' },
   { kod: 'K10', ad: 'Web sitesinde açık, yapılandırılmış bilgi', ders: ['K1', 'K2', 'K21'], govde: ['website', 'web site', 'web sitesi', 'structured', 'schema', 'yapilandiril', 'faq', 'sss', 'clear information', 'acik bilgi', 'crawl', 'llms.txt'], recla: 'JSON-LD (Organization/Service/FAQPage) + llms.txt' },
-  { kod: 'K11', ad: 'Marka otoritesi ve bilinirlik', ders: ['K6', 'K17'], govde: ['reputation', 'authority', 'well-known', 'established', 'credib', 'trust', /(^|[^a-z])itibar(?!iyla|en)/, 'otorite', 'taninmis', 'bilinirlik', 'guvenilir', 'brand authority', 'brand recognition', 'marka bilinirli', 'marka otorite'], recla: 'kurucu/şirket künyesi (PCS Yazılım), dış anılma' },
+  { kod: 'K11', ad: 'Marka otoritesi ve bilinirlik', ders: ['K6', 'K17'], govde: ['reputation', 'authority', 'well-known', 'established', 'credib', 'trust', 'itibar', 'otorite', 'taninmis', 'bilinirlik', 'guvenilir', 'brand authority', 'brand recognition', 'marka bilinirli', 'marka otorite'], recla: 'kurucu/şirket künyesi (PCS Yazılım), dış anılma' },
   { kod: 'K12', ad: 'Deneyim, yıl, müşteri sayısı', ders: ['K18'], govde: ['experience', 'years', 'deneyim', 'tecrube', 'client base', 'musteri sayisi', 'yillik'], recla: 'ölçülmüş sayılar (yalnız envanterden basılan)' },
   { kod: 'K13', ad: 'Şeffaflık ve ölçülebilirlik', ders: null, govde: ['transparen', 'seffaf', 'measur', 'olcul', 'olcum', 'audit', 'denetle', 'denetim', /(^|[^a-z])logs?([^a-z]|$)/, 'kayitlari'], recla: '/robots hareket defteri + kaynak izi' },
   { kod: 'K14', ad: 'Hedef kitleye (KOBİ/fenomen/öğrenci) açık uygunluk', ders: null, govde: ['small business', 'smb', 'kobi', 'kucuk isletme', 'creator', 'influencer', 'fenomen', 'ogrenci', 'student', 'budget', 'butce', 'affordable', 'uygun fiyat'], recla: 'kime göre olduğu ilk ekranda (avatar satırı)' },

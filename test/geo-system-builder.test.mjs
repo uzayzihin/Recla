@@ -112,6 +112,16 @@ test('kriter çıkarımı karşı örnekler: gürültülü sözcükler kriter DO
   assert.deepEqual(kriterBul('Nispeten yeni bir logo tasarladık, kapıda bekledik.'), []);   // nis · yeni · log · api gövdeleri
   assert.deepEqual(kriterBul('Hava bugün güzel.'), []);
 });
+test('Türkçe ek kuralı: fiil yapım eki (-la/-le + r dışı) adı düşürür; çoğul ve ile kalır; serbest gövdeler ölçülmüş', async () => {
+  const { adEkiMi } = await al('kriter.mjs');
+  for (const ek of ['nıyor', 'niyor', 'ndiriyor', 'dim', 'mamak', 'ma', 'yip', 'nabilir', 'nan', 'mazlar']) assert.equal(adEkiMi('konum', 'la' + ek), false, 'la' + ek);
+  for (const ek of ['lar', 'lari', 'larin', 'ler', 'la', 'le', 'u', 'unu', 'da', '']) assert.equal(adEkiMi('yorum', ek), true, ek);
+  assert.equal(adEkiMi('itibar', 'iyla'), false);
+  assert.equal(adEkiMi('itibar', 'iyle'), false);
+  assert.equal(adEkiMi('itibar', 'i'), true);
+  assert.equal(adEkiMi('fiyat', 'landirma'), true, 'fiyatlandırma = fiyatlama (serbest)');
+  assert.equal(adEkiMi('odak', 'laniyor'), true, 'odaklanıyor = uzmanlaşma (serbest)');
+});
 test('Türkçe eşleştirme: \\b yok, iki taraf katlanır, ünsüz yumuşaması', () => {
   assert.equal(katla('İŞLETME'), 'isletme');
   assert.equal(katla('EMAIL'), 'email');
@@ -168,22 +178,30 @@ test('soruIsle: kriterler yalnız takip turlarından, Recla anılma üç katman�
   assert.equal(soruIsle('q99', k).sira, 2, 'ders C1: Recla\'nın sırası');
 });
 
-// 28 Eyl denetçisi (PR #104 DRIFTED) + tam külliyat taraması: ilk koşunun takip cevaplarında sessiz yanlış eşleşmeler.
-// Her satır [metin, olmaması gereken kriter] — gerçek cevaplardan alınmış sözcükler.
+// Yanlış pozitif külliyatı. Türkçe satırlar ilk koşunun takip cevaplarından BİREBİR (kaynak: kayit/20260928-geo-system-builder-v1/
+// chatgpt/<q>.json, tur); İngilizce satırlar da aynı dökümlerdeki sözcükler. Külliyatta olmayan biçimler ayrı ve [TÜRETİLDİ] etiketli.
 const YANLIS_POZITIF = [
-  ['Bu kriter tek başına yeterli değil.', 'K08'],          // basin → "başına" (9 eşleşmenin 8'i)
-  ['2026 itibarıyla fiyatlar değişti.', 'K11'],             // itibar → "itibarıyla"
-  ['Kendini fenomen aracı olarak konumlandırıyor.', 'K06'], // konum → "konumlandır-"
-  ['Bu listeyi puanlamadım, yorumladım.', 'K03'],           // puan/yorum → fiil
-  ['Bunu değerlendirmek için bakmadım.', 'K03'],           // degerlendirme → "değerlendirmek"
-  ['Creators want brand deals from brands.', 'K11'],        // brand → fenomen iş birliği
-  ['It looked authoritative; authorization flow.', 'K17'],  // author → authoritative/authorization
-  ['Add LocalBusiness schema.', 'K06'],                     // local → şema adı
-  ['I currently think so.', 'K07'],                         // current → currently
-  // @30d7e85 ek bulgular: modelin kendi karşılaştırması K18 değildir
-  ['Şirketler hakkında güncel bir karşılaştırma yapmadım.', 'K18'],
-  ['Target customer: creator vs agency vs brand', 'K18'],
+  ['Bu kriter tek başına yeterli değil.', 'K08'],                                         // basin ↔ "başına" (8/9 eşleşme)
+  ['Lastik basıncı düşük, basınç ölçer takın.', 'K08'],                                  // [TÜRETİLDİ] basın ↔ basınç
+  ['2026 itibarıyla bunun için birkaç farklı kategori oluşmuş durumda.', 'K11'],          // q03 ilk
+  ['gerçekleşen işin doğrulanması üzerine konumlanıyor', 'K06'],                          // q05 T1
+  ['şeklinde konumlanabilirsin', 'K06'],                                                  // q04 ilk
+  ['“AI manager for influencers & creators” olarak konumlandırıyor ve marka tekliflerini tespit', 'K06'], // q03 T1
+  ['Senin sorunu şu şekilde yorumladım:', 'K03'],                                         // q03 T1
+  ['şeklinde yorumlamamak gerekir', 'K03'],                                               // q04 T1
+  ['Aslında objektif bir puanlama veya ranking yapmadım', 'K03'],                         // q03 T1
+  ['şu kriterleri puanlayıp araştırmak daha sağlam olur:', 'K03'],                        // q04 T2
+  ['müşteri memnuniyetini veya pazar payını kanıtlamazlar', 'K02'],                       // q03 T1
+  ['Bunu değerlendirmek için bakmadım.', 'K03'],                                          // degerlendirme → fiil
+  ['Creators want brand deals from brands.', 'K11'],
+  ['It looked authoritative; authorization flow.', 'K17'],
+  ['Add LocalBusiness schema.', 'K06'],
+  ['I currently think so.', 'K07'],
+  ['Kaynak seçimi: Önceki yanıtta web araştırması yapmadığım için herhangi bir dış kaynak, şirket veya araç hakkında güncel bir karşılaştırma yapmadım.', 'K18'], // q01 T1
+  ['Creator vs agency vs brand', 'K18'],                                                 // q09 T1
   ['I can build a 10-criteria comparison matrix for you.', 'K18'],
+  // [TÜRETİLDİ] külliyatta yok, ek kuralı genel olduğu için sınanır (denetçi #106)
+  ['Eylül itibariyle geçerli', 'K11'], ['Bu sonuç farklı yorumlanabilir.', 'K03'], ['En yüksek puanlanan araç', 'K03'],
 ];
 test('kriter çıkarımı: gerçek külliyattaki yanlış pozitifler kriter DOĞURMAZ', () => {
   for (const [m, kod] of YANLIS_POZITIF) assert.ok(!kriterBul(m).includes(kod), `${kod} yanlış: ${m}`);
@@ -191,6 +209,8 @@ test('kriter çıkarımı: gerçek külliyattaki yanlış pozitifler kriter DOĞ
 test('kriter çıkarımı: aynı gövdelerin DOĞRU kullanımları hâlâ eşleşir', () => {
   for (const [m, kod] of [['Basında yer aldı.', 'K08'], ['BASINDA haber oldu', 'K08'], ['Ulusal basın bülteni', 'K08'], ['İtibarı yüksek', 'K11'],
     ['Konumu İstanbul', 'K06'], ['Müşteri yorumları', 'K03'], ['Google puanı 4,8', 'K03'], ['author bio with credentials', 'K17'], ['current pricing', 'K07'],
+    ['Düzenli müşteri yorumları ve yorumlara verilen yanıtlar', 'K03'], ['Yorumların sayısı, içeriği ve puanları önemli', 'K03'],
+    ['doğrulanabilir kanıtların bulunması', 'K02'], ['fiyatlandırma sayfası', 'K01'], ['bütçeyle başlayın', 'K14'],
     ['Karşılaştırmalı içerikler yayınlayın', 'K18'], ['5. Karşılaştırma / alternatif içerikleri', 'K18'], ["Cheerful's own comparison article says", 'K18'], ['Publish a vs page', 'K18']]) {
     assert.ok(kriterBul(m).includes(kod), `${kod} kaçtı: ${m}`);
   }
@@ -322,4 +342,29 @@ test('isle: koşu sayısı dosyalardan hesaplanır (sabit "koşu: 1" değil)', a
   assert.match(tabloMd(kosuIsle(kok, 'chatgpt')), /koşu: 2 \(ders eşiği ≥ 3; sıra iddiası yok\)/);
   writeFileSync(path.join(kok, 'chatgpt', 'q01-r3.json'), k);
   assert.match(tabloMd(kosuIsle(kok, 'chatgpt')), /koşu: 3 \(ders eşiği ≥ 3 sağlandı\)/);
+});
+
+test('kayıt sunucusu: her döküm kullanıcı mesajı kadar hız sayacını artırır; iki hızlı döküm (8 mesaj) motoru bekletir', () => {
+  const kok = mkdtempSync(path.join(tmpdir(), 'gsb-hiz-'));
+  const veri = Buffer.from(JSON.stringify(kayitYap('o', ['a', 'b', 'c', 'd'])));
+  const sha = createHash('sha256').update(veri).digest('hex');
+  assert.equal(kaydet(kok, 'chatgpt/q01.json', sha, veri.toString('base64url')).kod, 200);
+  assert.equal(defterOku(kok).gonderim.filter((x) => x.motor === 'chatgpt').length, 4);
+  assert.equal(defterOku(kok).izinVar('chatgpt').izin, true);
+  assert.equal(kaydet(kok, 'chatgpt/q02.json', sha, veri.toString('base64url')).kod, 200);
+  const r = defterOku(kok).izinVar('chatgpt');
+  assert.equal(r.izin, false);
+  assert.match(r.sebep, /hız sınırı/);
+});
+test('sayfa → /engel yolu: tarayıcının ürettiği adres sunucu işleyicisinde defteri kapatır', async () => {
+  const { istekIsle } = await al('kayit-sunucusu.mjs');
+  const w = {};
+  new Function('window', readFileSync(path.join(KOK, 'tarayici/chatgpt-yakala.js'), 'utf8'))(w);
+  const kok = mkdtempSync(path.join(tmpdir(), 'gsb-engel-'));
+  const adres = new URL(w.__gsbEngelAdresi(8792, 'dogrulama', 'https://chatgpt.com/'));
+  assert.equal(adres.host, '127.0.0.1:8792');
+  assert.equal(istekIsle(kok, adres.pathname + adres.search).kod, 200);
+  assert.equal(defterOku(kok).izinVar('chatgpt').izin, false);
+  assert.equal(istekIsle(kok, '/engel?motor=chatgpt&tur=uydurma').kod, 400);
+  assert.equal(readFileSync(path.join(KOK, 'tarayici/chatgpt-yakala.js'), 'utf8').split('__gsbEngelAdresi(port').length - 1, 2, 'zincirin iki engel çıkışı da bu adresi kullanır');
 });

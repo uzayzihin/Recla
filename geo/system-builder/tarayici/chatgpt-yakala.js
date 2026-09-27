@@ -17,6 +17,8 @@ window.__gsbEngel = (url, metin) => {
   for (const [tur, alan, re] of window.__gsbENGEL) if (re.test(alan === 'url' ? url : alan === 'metin' ? metin : metin + ' ' + url)) return tur;
   return null;
 };
+// Engel bildirimi adresi (kayıt sunucusu istekIsle('/engel') ile işler; test bu adresi sunucu işleyicisine verir).
+window.__gsbEngelAdresi = (port, tur, url) => `http://127.0.0.1:${port}/engel?motor=chatgpt&tur=${encodeURIComponent(tur)}&url=${encodeURIComponent(String(url).slice(0, 100))}`;
 window.__gsbYakala = async () => {
   const t = document.body.innerText;
   const engel = document.querySelector('iframe[src*="challenges.cloudflare"], iframe[src*="captcha"], #challenge-form') ? 'cloudflare' : window.__gsbEngel(location.href, t);
@@ -116,10 +118,10 @@ window.__gsbKos = (q, dil, soru, port = 8792) => {
         else if (a > 0) metinler.push(T[a === 1 ? 0 : 2]);
         const r = await tur(metinler[a]);
         D.adim = a + 1; D.olay.push({ a, durum: r.durum, engel: r.engel || null, tur: r.tur, son: r.ozet ? r.ozet.at(-1) : null });
-        if (r.durum === 'engel') { D.son = 'engel:' + r.engel; location.href = `http://127.0.0.1:${port}/engel?motor=chatgpt&tur=${r.engel}&url=${encodeURIComponent(location.href.slice(0, 100))}`; return; }
+        if (r.durum === 'engel') { D.son = 'engel:' + r.engel; location.href = window.__gsbEngelAdresi(port, r.engel, location.href); return; }
         if (!r.hazir) {
           const e = await window.__gsbYakala();
-          if (e.durum === 'engel') { D.son = 'engel:' + e.engel; location.href = `http://127.0.0.1:${port}/engel?motor=chatgpt&tur=${e.engel}&url=${encodeURIComponent(location.href.slice(0, 100))}`; return; }
+          if (e.durum === 'engel') { D.son = 'engel:' + e.engel; location.href = window.__gsbEngelAdresi(port, e.engel, location.href); return; }
           D.son = 'yarım:' + (r.hata || r.durum); return;
         }
       }

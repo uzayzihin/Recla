@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { takipPlani, ayniOturum } from './takip.mjs';
 import { soruIsle, kriterTablosu } from './kriter.mjs';
 import { fisUret } from './pr-fisi.mjs';
@@ -38,7 +39,7 @@ export function tabloMd(sonuc) {
   // ders C1: konum ve koşu sayısı her tabloda (Ç3 · Ç4)
   const k = sonuc.kosu || { en_az: 0, en_cok: 0 };
   const kosuMetni = (k.en_az === k.en_cok ? `${k.en_az}` : `${k.en_az}-${k.en_cok}`) + (k.en_az >= 3 ? ' (ders eşiği ≥ 3 sağlandı)' : ' (ders eşiği ≥ 3; sıra iddiası yok)');
-  t.push(`Motor: ${sonuc.motor} · koşu: ${kosuMetni} · konum: ${sonuc.konum || '[ÖLÇÜLMEDİ] motor ayarı yok (girişsiz), IP ülkesi kaydedilmedi'}`, '');
+  t.push(`Motor: ${sonuc.motor} · kod: ${sonuc.kod || '[bilinmiyor]'} · koşu: ${kosuMetni} · konum: ${sonuc.konum || '[ÖLÇÜLMEDİ] motor ayarı yok (girişsiz), IP ülkesi kaydedilmedi'}`, '');
   t.push(`| q | Dil | Sorgu | Aynı oturum | İlk cevaptaki adlar (sıra) | Kaynak (türler) | Recla | Kriter beyanı (T1/T2/T3) | Seçim beyanı (T1-T2) |`, '|---|---|---|---|---|---|---|---|---|');
   for (const s of sonuc.satir) {
     if (!s.olculdu) { t.push(`| ${s.q} | ${s.dil} | ${s.sorgu} | ÖLÇÜLEMEDİ: ${s.sebep} | | | | | |`); continue; }
@@ -62,6 +63,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const engeller = a.includes('--engel-json') ? JSON.parse(readFileSync(a[a.indexOf('--engel-json') + 1], 'utf8'))
     : existsSync(defter) ? JSON.parse(readFileSync(defter, 'utf8')).olay || [] : [];
   const sonuc = kosuIsle(dizin, motor, engeller);
+  // tablo hangi kodla basıldı (denetçi #106: kayıttaki tablo.md ile PR başı eşleşsin) — çalışma ağacı kirliyse "+kirli"
+  const git = (...a) => spawnSync('git', ['-C', BURASI, ...a], { encoding: 'utf8' });
+  const sha = git('rev-parse', '--short', 'HEAD').stdout.trim();
+  sonuc.kod = sha ? sha + (git('status', '--porcelain', '--', '.').stdout.trim() ? '+kirli' : '') : null;
   writeFileSync(path.join(dizin, 'sonuc.json'), JSON.stringify(sonuc, null, 1));
   writeFileSync(path.join(dizin, 'tablo.md'), tabloMd(sonuc));
   writeFileSync(path.join(dizin, 'kriter-fisi.md'), fisUret({ tablo: sonuc.tablo, sorular: sonuc.sorular, olculen: sonuc.satir.filter((x) => x.olculdu && x.ayniOturum.tamam).map((x) => x.q), tarih: new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' }), kayitDizini: dizin.replace(/^.*\/Robotlar\//, 'Robotlar/') }));
