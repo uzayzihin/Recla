@@ -13,6 +13,9 @@ import path from 'node:path';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SAYFA = readFileSync(path.join(KOK, 'robots.html'), 'utf8');
+// Ad ad listeler (27 Eyl, #78 hız): 1256 robot satırı ve 2071 araç satırı /robots'tan /robots/kadro'ya TAŞINDI (silinmedi). /robots
+// sayıları ve öbek özetini taşır + düz bağlantı; satır sayısı = envanter iddiası aynen, bu kez alt sayfada (kur_kadro.KADRO_YOL).
+const KADRO = readFileSync(path.join(KOK, 'robots/kadro/index.html'), 'utf8');
 const ENV = JSON.parse(readFileSync(path.join(KOK, 'tools/kur/envanter-son.json'), 'utf8'));
 const GUNLUK = ['organizasyon', 'site', 'satis', 'kurulum', 'musteri-bulma'];
 const BOLUM = ['kadro', 'robotlar', 'robot-listesi', 'isci-asistan', 'kayitlar', 'sistemler', 'araclar', 'numarali', 'kaynaklar', 'ek'];
@@ -45,7 +48,7 @@ function bolum(s, id) {
   return g.slice(i, j < 0 ? g.length : j);
 }
 
-function denetle(s, v) {
+function denetle(s, v, a = KADRO) {
   const sorun = [];
   const S = v.sayilar;
   const d = duz(s);
@@ -70,8 +73,17 @@ function denetle(s, v) {
   const sl = v.sayilan_robot || [];
   if (new Set(sl).size !== sl.length) sorun.push(`sayım: aynı robot iki kez: ${sl.filter((x, i) => sl.indexOf(x) !== i).join(', ')}`);
   if (S.robot !== sl.length || S.robot !== S.adli_robot + S.tepe_robot + (v.numarali || []).length + (v.ordu || []).length + (v.gorev_robotlari || []).length) sorun.push(`robot ${S.robot} ≠ sayılan ${sl.length} / adlı ${S.adli_robot} + tepe ${S.tepe_robot} + numaralı ${(v.numarali || []).length} + ordu ${(v.ordu || []).length} + görev ${(v.gorev_robotlari || []).length}`);
-  // 3b · TAM SAYIM (26 Eyl, S10): robotlar ad ad · araçlar ad ad · sistemler sınıf sınıf; satır sayısı JSON listesinin boyu (elle sayı 0)
-  const rl = bolum(s, 'robot-listesi') || '';
+  // 3b · TAM SAYIM (26 Eyl, S10): robotlar ad ad · araçlar ad ad · sistemler sınıf sınıf; satır sayısı JSON listesinin boyu (elle sayı 0).
+  // 27 Eyl (#78): ad ad satırlar alt sayfada (a); /robots'ta satır 0, öbek özeti (toplamı = satır sayısı) ve düz bağlantı.
+  const rl = bolum(a, 'robot-listesi') || '';
+  const ozet = bolum(s, 'robot-listesi') || '';
+  const yerinde = (ozet.match(/<tr data-r=/g) || []).length + ((bolum(s, 'araclar') || '').match(/<tr data-a>/g) || []).length;
+  if (yerinde) sorun.push(`robots.html: ad ad satırı ${yerinde} (ad listeleri /robots/kadro'da olmalı)`);
+  if (!ozet.includes('<a href="/robots/kadro">')) sorun.push('robots.html: robot listesinden /robots/kadro bağlantısı yok');
+  if (!(bolum(s, 'araclar') || '').includes('<a href="/robots/kadro#arac-listesi">')) sorun.push('robots.html: araçlardan /robots/kadro#arac-listesi bağlantısı yok');
+  const obekToplam = [...ozet.matchAll(/<tr data-o><td>[\s\S]*?<\/td><td>(\d+)<\/td><\/tr>/g)].reduce((t, x) => t + Number(x[1]), 0);
+  if (obekToplam !== (v.gorev_robotlari || []).length + (v.ordu || []).length) sorun.push(`robots.html: öbek özeti toplamı ${obekToplam}, envanterde görev ${(v.gorev_robotlari || []).length} + ordu ${(v.ordu || []).length}`);
+  if (!duz(a).includes(`${S.gorev_robot} robot görev adıyla:`)) sorun.push('alt sayfa: görev robotu cümlesi yok');
   const gSatir = (rl.match(/<tr data-r="gorev">/g) || []).length, oSatir = (rl.match(/<tr data-r="ordu">/g) || []).length;
   if (gSatir !== (v.gorev_robotlari || []).length || S.gorev_robot !== gSatir) sorun.push(`görev robotu satırı ${gSatir}, envanterde ${(v.gorev_robotlari || []).length} / sayı ${S.gorev_robot}`);
   if (oSatir !== (v.ordu || []).length) sorun.push(`ordu satırı ${oSatir}, envanterde ${(v.ordu || []).length}`);
@@ -83,7 +95,7 @@ function denetle(s, v) {
   // görev adında yol, e-posta, adres süzülmüş olmalı
   const yol = adlar_.find((x) => /(^|\s)(\/users\/|\/private\/|~\/|\$\/)|(^|[\s(])(tools|bilinc|robotlar|masters|kur|kayit)\/|[\w.+-]+@[\w-]+\.[a-z]{2,}|https?:\/\//.test(x));
   if (yol) sorun.push(`görev adında süzülmemiş yol/e-posta/adres: ${yol.slice(0, 60)}`);
-  const aSatir = (bolum(s, 'araclar') || '').match(/<tr data-a>/g) || [];
+  const aSatir = (bolum(a, 'arac-listesi') || '').match(/<tr data-a>/g) || [];
   if (aSatir.length !== (v.arac_tam || []).length || S.arac_tam !== aSatir.length + S.arac_gizli) sorun.push(`araç satırı ${aSatir.length} + gizli ${S.arac_gizli}, sayı ${S.arac_tam}`);
   const sisSatir = (v.sistem_tam || []).reduce((t, x) => t + x.satir.length, 0);
   if (S.sistem !== sisSatir) sorun.push(`sistem ${S.sistem}, sınıf satırları ${sisSatir}`);
@@ -163,7 +175,7 @@ function denetle(s, v) {
     if (eski.test(s)) sorun.push(`eski elle yazılmış hâl duruyor: ${eski}`);
   }
   // 9 · sızıntı: yeni bölümlerde unvanlı ad, e-posta, mutlak yol; "ders", "kampüs", para sözcükleri 0 (katlanmış metin)
-  const yeni = BOLUM.map((b) => bolum(s, b) || '').join(' ');
+  const yeni = BOLUM.map((b) => bolum(s, b) || '').join(' ') + ' ' + ['robot-listesi', 'arac-listesi'].map((b) => bolum(a, b) || '').join(' ');
   const yeniDuz = duz(yeni);
   if (/[A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,}\s+(?:Hanım|Hoca|Bey)\b/.test(yeniDuz)) sorun.push(`kişi adı biçimi: ${yeniDuz.match(/[A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,}\s+(?:Hanım|Hoca|Bey)/)[0]}`);
   if (/[\w.+-]+@[\w-]+\.[a-z]{2,}|\/Users\/|\/private\//.test(yeni)) sorun.push('e-posta ya da mutlak yol');
@@ -284,22 +296,54 @@ test('kırmızı: kadro bölümüne düz kesme işareti dönerse durur', () => {
 
 // ——— TAM SAYIM kırmızı örnekleri (26 Eyl, S10 fişi): elle yazılmış sayı · aynı görev adı iki robot · görev adında yol · tepe arasına satır
 test('kırmızı: robot listesine elle satır eklenirse (sayı JSON’dan saparsa) durur', () => {
-  const s = SAYFA.replace('<tr data-r="gorev">', '<tr data-r="gorev"><td>Elle eklenen robotu</td><td>1</td><td>0</td><td>–</td></tr><tr data-r="gorev">');
-  const sorun = denetle(s, ENV);
+  const a = KADRO.replace('<tr data-r="gorev">', '<tr data-r="gorev"><td>Elle eklenen robotu</td><td>1</td><td>0</td><td>–</td></tr><tr data-r="gorev">');
+  const sorun = denetle(SAYFA, ENV, a);
   assert.ok(sorun.some((x) => x.startsWith('görev robotu satırı')), sorun.join('\n'));
 });
 
 test('kırmızı: aynı görev adı iki ayrı robot satırında durursa durur', () => {
-  const m = SAYFA.match(/<tr data-r="gorev"><td>[^<]+<\/td><td>\d+<\/td><td>\d+<\/td><td>[^<]*<\/td><\/tr>/);
-  const s = SAYFA.replace(m[0], m[0] + m[0]);
+  const m = KADRO.match(/<tr data-r="gorev"><td>[^<]+<\/td><td>\d+<\/td><td>\d+<\/td><td>[^<]*<\/td><\/tr>/);
+  const a = KADRO.replace(m[0], m[0] + m[0]);
   const v = JSON.parse(JSON.stringify(ENV));
   v.gorev_robotlari.push(v.gorev_robotlari[0]); v.sayilar.gorev_robot += 1; v.sayilar.robot += 1; v.sayilan_robot.push('gorev:9999');
-  assert.ok(denetle(s, v).some((x) => x.startsWith('aynı görev adı iki ayrı robot')), 'çift ad yakalanmadı');
+  assert.ok(denetle(SAYFA, v, a).some((x) => x.startsWith('aynı görev adı iki ayrı robot')), 'çift ad yakalanmadı');
 });
 
 test('kırmızı: görev adında yol süzülmeden basılırsa durur', () => {
-  const s = SAYFA.replace(/(<tr data-r="gorev"><td>)[^<]+/, '$1tools/kur/gizli.py düzelt robotu');
-  assert.ok(denetle(s, ENV).some((x) => x.startsWith('görev adında süzülmemiş')), 'yol yakalanmadı');
+  const a = KADRO.replace(/(<tr data-r="gorev"><td>)[^<]+/, '$1tools/kur/gizli.py düzelt robotu');
+  assert.ok(denetle(SAYFA, ENV, a).some((x) => x.startsWith('görev adında süzülmemiş')), 'yol yakalanmadı');
+});
+
+// ——— AD AD LİSTELERİN YERİ (27 Eyl, #78 hız): liste /robots'tan /robots/kadro'ya taşındı; sayı iddiası gevşemedi, yeri değişti ————————
+test('yeşil: ad ad listeler /robots/kadro’da, /robots’ta öbek özeti ve düz bağlantı', () => {
+  assert.equal((KADRO.match(/<tr data-r="gorev">/g) || []).length, ENV.gorev_robotlari.length);
+  assert.equal((KADRO.match(/<tr data-a>/g) || []).length, ENV.arac_tam.length);
+  assert.equal((gorunur(SAYFA).match(/<tr data-r=|<tr data-a>/g) || []).length, 0);
+  assert.equal((KADRO.match(/<h1/g) || []).length, 1);
+  assert.match(KADRO, /<link rel="canonical" href="https:\/\/recla\.app\/robots\/kadro">/);
+  assert.match(KADRO, /<meta name="robots" content="index,follow">/);
+});
+
+test('kırmızı: eski hâl (ad ad listeler /robots’ta, alt sayfa yok) durur', () => {
+  const tam = bolum(KADRO, 'robot-listesi');
+  const s = SAYFA.replace(bolum(SAYFA, 'robot-listesi'), tam).replaceAll('href="/robots/kadro', 'href="/robots');
+  const sorun = denetle(s, ENV, '');
+  assert.ok(sorun.some((x) => x.startsWith('robots.html: ad ad satırı')), sorun.join('\n'));
+  assert.ok(sorun.includes('robots.html: robot listesinden /robots/kadro bağlantısı yok'), sorun.join('\n'));
+  assert.ok(sorun.includes('robots.html: araçlardan /robots/kadro#arac-listesi bağlantısı yok'), sorun.join('\n'));
+  assert.ok(sorun.some((x) => x.startsWith('görev robotu satırı 0')), sorun.join('\n'));
+  assert.ok(sorun.some((x) => x.startsWith('araç satırı 0')), sorun.join('\n'));
+  assert.ok(sorun.includes('alt sayfa: görev robotu cümlesi yok'), sorun.join('\n'));
+});
+
+test('kırmızı: /robots’taki öbek özeti tam listeden saparsa durur', () => {
+  const s = SAYFA.replace(/(<tr data-o><td>[\s\S]*?<\/td><td>)(\d+)(<\/td><\/tr>)/, (_, x, n, y) => `${x}${Number(n) + 1}${y}`);
+  assert.ok(denetle(s, ENV).some((x) => x.startsWith('robots.html: öbek özeti toplamı')), 'öbek özeti kayması yakalanmadı');
+});
+
+test('kırmızı: alt sayfadan araç satırı düşerse durur', () => {
+  const a = KADRO.replace(/<tr data-a><td>[^<]*<\/td><td>\d+<\/td><\/tr>/, '');
+  assert.ok(denetle(SAYFA, ENV, a).some((x) => x.startsWith('araç satırı')), 'araç satırı kaybı yakalanmadı');
 });
 
 test('kırmızı: tepe 1 ile tepe 2 arasına satır girerse durur', () => {

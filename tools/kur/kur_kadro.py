@@ -438,7 +438,8 @@ def sistemler(m, v, k, kim):
 
 
 # ——— 5 · araçlar ve sahipleri ——————————————————————————————————————————————————————————————————————————
-def araclar(m, v, k, kim):
+def araclar(m, v, k, kim, bag=None):
+    """bag: tam ad listesinin adresi (/robots/kadro); verilirse 2071 araç ad ad burada basılmaz, yalnız sayıları ve bağlantı (arac_listesi)."""
     ar = v["araclar"]
     tablo = {a[0]: a for a in E.ARAC}
     sahipler = []
@@ -447,7 +448,7 @@ def araclar(m, v, k, kim):
         if s not in sahipler:
             sahipler.append(s)
     sayi = {d: sum(1 for x in ar if x["durum"] == d) for d in E.ARAC_DURUM}
-    p = ['<section class="bolum" id="araclar"><h2 class="gozetim">' + m.s("Araçlar ve sahipleri", "Tools and their owners") + "</h2>" + arac_listesi(m, v, k, kim) +
+    p = ['<section class="bolum" id="araclar"><h2 class="gozetim">' + m.s("Araçlar ve sahipleri", "Tools and their owners") + "</h2>" + arac_listesi(m, v, k, kim, bag) +
          '<h3 class="alt-bas">' + m.s("Dış servis araçları ve sahipleri", "External service tools and their owners") + "</h3>"
          '<p class="duz">' + m.s(
             "Dış servislerden kullanılan %d araç, %d sahip. %d aracın kullanıldığı kayıtta görülüyor, %d araç denendi ve çalışmadı, %d araç yalnız kodda ya da yapılandırmada. Her aracın kanıtı dosyası ve satırıyla ölçüldü; dosya yolları iç bilgi olduğu için basılmaz."
@@ -555,8 +556,20 @@ def _tablo(m, bas, satirlar, sinif="lt"):
     return ('<div class="lt-kap"><table class="%s"><thead><tr>' % sinif + "".join("<th>%s</th>" % m.s(tr, en) for tr, en in bas) +
             "</tr></thead><tbody>" + "".join(satirlar) + "</tbody></table></div>")
 
-def robot_listesi(m, v, k, kim):
-    """Robotlar ad ad: GEO ordusu + görev adıyla her robot (sahibine göre öbek), geçmişten geleceğe; okunamayan hesap ████."""
+# AD AD LİSTELERİN YERİ (27 Eyl, #78 hız): /robots 589.117 bayt, Lighthouse mobil perf 80-82, LCP 3,6-3,9 sn (magician M9 "<3 sn ·
+# PageSpeed ≥80"). Ağırlığın yarısı iki ad listesiydi: 1256 robot satırı (~130 KB) + 2071 araç satırı (~95 KB). Şef kararı: sayılar ve
+# kategori özetleri /robots'ta KALIR, ad listesi silinmez, /robots/kadro'ya TAŞINIR (üretici aynı, kesit aynı: kur_r iki sayfayı birlikte
+# basar). bag verilirse (özet kipi) tablo yerine öbek özeti + düz <a href> bağlantısı basılır (JS kapalıyken de çalışır); bag=None tam
+# liste (alt sayfa ve envanter.py --sina). Sayım ve veri aynı: yalnız HTML'in nereye basıldığı değişir.
+KADRO_YOL = "/robots/kadro"
+ARAC_LISTE_ID = "arac-listesi"
+
+def _liste_bag(m, bag, tr, en):
+    return '<p class="kayit-bag"><a href="%s">' % bag + m.s(tr, en) + "</a></p>"
+
+def robot_listesi(m, v, k, kim, bag=None):
+    """Robotlar ad ad: GEO ordusu + görev adıyla her robot (sahibine göre öbek), geçmişten geleceğe; okunamayan hesap ████.
+    bag: özet kipi (öbek başına sayı + tam listeye bağlantı); None: tam liste."""
     s, gr, ordu, ok = v["sayilar"], v.get("gorev_robotlari") or [], v.get("ordu") or [], v.get("okunamayan") or {}
     bas = [("Robot", "Robot"), ("Koşu", "Runs"), ("Asistan", "Assistants"), ("İlk–son", "First–last")]
     p = ['<section class="bolum" id="robot-listesi"><h2 class="gozetim">' + m.s("Robotlar ad ad", "Every robot by name") + "</h2>"
@@ -577,6 +590,27 @@ def robot_listesi(m, v, k, kim):
             % " · ".join("%s %d" % (_rol_ad(r)[0], n) for r, n in yok),
             "Robots with headless sessions but no task-named robot here (with their headless session count): %s. Their record folders hold no task file; their runs are counted on their own named-robot row."
             % " · ".join("%s %d" % (_rol_ad(r)[1], n) for r, n in yok)) + "</p>")
+    # görev robotları, sahibine göre öbek (özet kipinde de aynı öbekleme: sayılar tam listeyle birebir)
+    oncelik = {"reader": 0, "isci": 1}
+    obek = collections.OrderedDict()
+    for x in gr:
+        sh = sorted(x["sahip"], key=lambda z: (oncelik.get(z, 2), z))[0] if x["sahip"] else "bilinmiyor"
+        obek.setdefault(sh, []).append(x)
+    def _etiket(sh):
+        if sh in SAHIP_ETIKET:
+            return SAHIP_ETIKET[sh]
+        ad = E.ROBOT_METIN.get(sh, (sh, sh))
+        return ("Başsız koşu görevleri · %s" % ad[0], "Headless run tasks · %s" % ad[1])
+    sira = sorted(obek, key=lambda z: (oncelik.get(z, 2), -len(obek[z]), z))
+    if bag:
+        ozet = ['<tr data-o><td>%s</td><td>%d</td></tr>' % (m.s("GEO ordusu", "The GEO army"), len(ordu))]
+        ozet += ['<tr data-o><td>%s</td><td>%d</td></tr>' % (m.s(*_etiket(sh)), len(obek[sh])) for sh in sira]
+        p.append(_tablo(m, [("Öbek", "Group"), ("Robot", "Robots")], ozet) +
+                 _liste_bag(m, bag, "Tam sayım, ad ad: her robotun adı, koşusu ve tarihi ayrı sayfada",
+                            "Full count, by name: every robot’s name, runs and dates are on a separate page"))
+        _okunamayan(m, ok, p)
+        p.append("</section>")
+        return "".join(p)
     # GEO ordusu (adlı, planlı dahil): geleceğe dönük robotlar da burada
     satir = []
     for x in ordu:
@@ -588,33 +622,26 @@ def robot_listesi(m, v, k, kim):
              '<p class="aciklama">' + m.s("Komutan ölçer, kurar, sokar ve yeniden ölçer. Koşusu olmayan robot “planlı · 0 koşu” yazar; uydurma koşu yok.",
                                         "The commander measures, builds, places and measures again. A robot with no run says “planned · 0 runs”; no invented runs.") + "</p>" +
              _tablo(m, bas, satir) + "</div></details>")
-    # görev robotları, sahibine göre öbek
-    oncelik = {"reader": 0, "isci": 1}
-    obek = collections.OrderedDict()
-    for x in gr:
-        sh = sorted(x["sahip"], key=lambda z: (oncelik.get(z, 2), z))[0] if x["sahip"] else "bilinmiyor"
-        obek.setdefault(sh, []).append(x)
-    for sh in sorted(obek, key=lambda z: (oncelik.get(z, 2), -len(obek[z]), z)):
+    for sh in sira:
         xs = obek[sh]
-        if sh in SAHIP_ETIKET:
-            et = SAHIP_ETIKET[sh]
-        else:
-            ad = E.ROBOT_METIN.get(sh, (sh, sh))
-            et = ("Başsız koşu görevleri · %s" % ad[0], "Headless run tasks · %s" % ad[1])
+        et = _etiket(sh)
         satir = []
         for x in xs:
             alt = "".join("<br><small>↳ %s (%d)</small>" % (_e(a["ad"]), a["kosu"]) for a in x["alt"])
             satir.append('<tr data-r="gorev"><td>%s%s</td><td>%d</td><td>%d</td><td>%s</td></tr>' % (_e(_robot_ad(x["ad"])), alt, x["kosu"], x["asistan"], _aralik(x)))
         p.append('<details class="tik"><summary>' + m.s(*et) + '<span class="rozet">' + m.s("%d robot" % len(xs), _say_en(len(xs), "robots")) +
                  "</span></summary><div class=\"ic\">" + _tablo(m, bas, satir) + "</div></details>")
+    _okunamayan(m, ok, p)
+    p.append("</section>")
+    return "".join(p)
+
+def _okunamayan(m, ok, p):
     if ok.get("okunamadi"):
         p.append('<p class="aciklama">' + m.s(
             "████ okunamadı: bu bilgisayardaki %d öteki hesabın %d'inde de Claude koşuyor; dökümüne erişim izni yok, robotları bu sayıya girmedi."
             % (ok.get("hesap", 0), ok["okunamadi"]),
             "████ could not be read: Claude also runs in %d of the %d other accounts on this computer; there is no permission to read its transcripts, so its robots are not in this count."
             % (ok["okunamadi"], ok.get("hesap", 0))) + "</p>")
-    p.append("</section>")
-    return "".join(p)
 
 DURUM_ISARET = {"acik": "●", "yuklu": "●", "kurulu": "●", "kapali": "○", "zamanlayici_kapali": "○", "onay": "◐"}
 def sistem_siniflari(m, v, k, kim):
@@ -634,7 +661,8 @@ def sistem_siniflari(m, v, k, kim):
 
 ARAC_TUR = {"arac_cagrisi": ("Araç çağrısı adları (döküm)", "Tool call names (transcripts)"),
             "komut": ("Kabuk programları", "Shell programs"), "betik": ("Betikler", "Scripts")}
-def arac_listesi(m, v, k, kim):
+def arac_listesi(m, v, k, kim, bag=None):
+    """Araçlar ad ad (türe göre üç tablo). bag: özet kipi (sayı cümlesi + tam listeye bağlantı); None: tam liste."""
     at, s = v.get("arac_tam") or [], v["sayilar"]
     n = {t: sum(1 for x in at if x["tur"] == t) for t in ARAC_TUR}
     p = ['<p class="duz">' + m.s(
@@ -642,11 +670,20 @@ def arac_listesi(m, v, k, kim):
             % (s["arac_tam"], n["arac_cagrisi"], n["komut"], n["betik"], s["arac_gizli"], s["arac_cagrisi"]),
             "%d tools: %d tool call names in the transcripts · %d shell programs run by Bash · %d scripts · %d with a hidden name. %d tool calls in total. A shell program is the name a Bash command runs: a program on the PATH or a shell builtin (such as cd or set); a script is a file run through an interpreter or by its path (the path is dropped, only the file name stays). Variable assignments and quoted code are not counted as tools. Hidden name: a tool whose name is in the record but not published (it holds a path, a secret, an internal file name or an ID); it stays in the list as ████ and is counted."
             % (s["arac_tam"], n["arac_cagrisi"], n["komut"], n["betik"], s["arac_gizli"], s["arac_cagrisi"])) + " " + _iz(k, kim, ["a0GjG6td", "XJUqWH34"]) + "</p>"]
+    if bag:
+        p.append(_liste_bag(m, bag + "#" + ARAC_LISTE_ID, "Tam sayım, ad ad: her aracın adı ve çağrı sayısı ayrı sayfada",
+                            "Full count, by name: every tool’s name and call count are on a separate page"))
+        return "".join(p)
     for t in ARAC_TUR:
         satir = ['<tr data-a><td>%s</td><td>%d</td></tr>' % (_e(x["ad"]), x["cagri"]) for x in at if x["tur"] == t]
         p.append('<details class="tik"><summary>' + m.s(*ARAC_TUR[t]) + '<span class="rozet">' + m.s("%d araç" % n[t], _say_en(n[t], "tools")) +
                  "</span></summary><div class=\"ic\">" + _tablo(m, [("Ad", "Name"), ("Çağrı", "Calls")], satir) + "</div></details>")
     return "".join(p)
+
+def arac_listesi_bolumu(m, v, k, kim):
+    """Alt sayfa (/robots/kadro) için araçlar ad ad bölümü: arac_listesi'nin tam kipi kendi başlığıyla."""
+    return ('<section class="bolum" id="%s"><h2 class="gozetim">' % ARAC_LISTE_ID + m.s("Araçlar ad ad", "Every tool by name") + "</h2>" +
+            arac_listesi(m, v, k, kim) + "</section>")
 
 def ek_kategoriler(m, v, k, kim):
     ek = v.get("ek") or []
@@ -714,13 +751,15 @@ def _tepe_araliklari(h):
 def _kaynak_adlari():
     return list(E.KAYNAK_ALAN.values())
 
-def sayfa_sira_kapisi(doc):
+def sayfa_sira_kapisi(doc, son_isaret='data-tepe="4"'):
     """SAYFA düzeyi (hero dahil): görünür gövdede hero'nun başından tepe 4'ün başına kadar hiçbir robot adı ve kaynak alanı adı yok;
-    ilk anılan tepe adı The Reader. Site geneli başlık satırı (<header>) kapsam dışı: hero'dan başlanır (şef 25 Eyl 23:4x: ayrı fiş)."""
+    ilk anılan tepe adı The Reader. Site geneli başlık satırı (<header>) kapsam dışı: hero'dan başlanır (şef 25 Eyl 23:4x: ayrı fiş).
+    son_isaret: tepe kartları olmayan alt sayfada (/robots/kadro) aralığın sonu ilk ad listesidir; kural aynı: listeden önce başka robot
+    ya da kaynak alanı adı yok, ilk anılan tepe adı The Reader."""
     g = re.sub(r"<script[\s>][\s\S]*?</script>|<style[\s>][\s\S]*?</style>", "", doc)
-    bas, son = g.find('<section class="hero"'), g.find('data-tepe="4"')
+    bas, son = g.find('<section class="hero"'), g.find(son_isaret)
     if bas < 0 or son < 0 or son < bas:
-        raise KadroDurdu("sıra: hero ya da tepe 4 bulunamadı. BASILMADI")
+        raise KadroDurdu("sıra: hero ya da %s bulunamadı. BASILMADI" % son_isaret)
     on = re.sub(r"<[^>]+>", " ", g[bas:son])
     sizan = [a for a in _robot_adlari() + _kaynak_adlari() if a in on]
     if sizan:
