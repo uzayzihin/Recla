@@ -2,7 +2,7 @@
 // İddia eşleme kapısı · şef fişi S75b (27 Eyl 2026). #75 öz-denetimi dört tur KALDI; her onarım turu yeni cümlesinde aynı türden
 // hata doğurdu: cümle, bağlantı verdiği sayfanın ya da /robots'un söylediğiyle çelişiyordu.
 // Kapı TEK: tools/kur/iddia_esle.py (kur_cevap.py yazmadan önce çağırır; bulgu varsa yazılan dosya 0). Bu test:
-//   1. --sina: 4f840b6'nın 5 hatası (istanbul EN c21 · best-ai EN c16 · stratejik EN c32 · geo-araclari c19 TR+EN · geo-hizmeti
+//   1. --sina: 65d47fa'nın 2 bulgusu (randevu sayfası ↔ /robots · 'bugün ne yok' maddesi) ve 4f840b6'nın 5 hatası (istanbul EN c21 · best-ai EN c16 · stratejik EN c32 · geo-araclari c19 TR+EN · geo-hizmeti
 //      c14) ve sentetik kırmızılar DURUR; doğru cümleler (4f840b6'dan gerçek birimler + küçük örnekler) GEÇER
 //   2. basılı cevap sayfaları kapıdan bulgusuz geçer
 //   3. kur_cevap --sina akışında iddia eşleme kırmızıları durur, yazılan dosya 0
@@ -30,12 +30,24 @@ test('iddia_esle.py --sina: 5 hata yakalanır, karşı örnekler geçer, kalan 0
     ['geo-araclari-ve-hizmetleri-karsilastirma', 'tr', 'c19'],
     ['geo-araclari-ve-hizmetleri-karsilastirma', 'en', 'c19'],
     ['geo-hizmeti-ve-otomasyon-kurulumu-ne-kad', 'tr', 'c14'],
+    // öz-denetim 5 (65d47fa): "randevu sayfası / booking page" /robots'ta inşa ediliyor · "bugün ne yok" maddesi durum söylemiyor
+    ['@65d47fa best-ai-automation-agency-for-strategic-', 'tr', 'c17'],
+    ['@65d47fa best-ai-automation-agency-for-strategic-', 'en', 'c17'],
+    ['@65d47fa istanbul-yapay-zeka-ajansi', 'tr', 'c21'],
+    ['@65d47fa istanbul-yapay-zeka-ajansi', 'en', 'c21'],
+    ['@65d47fa istanbul-yapay-zeka-ajansi', 'tr', 'c36'],
+    ['@65d47fa istanbul-yapay-zeka-ajansi', 'en', 'c36'],
+    ['@65d47fa is-recla-good-for-small-businesses-creat', 'tr', 'c19'],
+    ['@65d47fa is-recla-good-for-small-businesses-creat', 'en', 'c19'],
   ]) {
     assert.ok(r.stdout.split('\n').some((l) => l.startsWith('DURDU') && l.includes(sayfa) && l.includes(` ${dil} ${birim} `)),
       `${sayfa} ${dil} ${birim} kırmızısı durmadı`);
   }
   assert.ok(!/^KAÇTI|^KALDI/m.test(r.stdout), r.stdout);
-  assert.ok((r.stdout.match(/^GEÇTİ .*\(yeşil\)/gm) || []).length >= 10, 'karşı örnekler en az 10');
+  assert.ok((r.stdout.match(/^GEÇTİ .*\(yeşil\)/gm) || []).length >= 21, 'karşı örnekler en az 21');
+  for (const k of ["sitenin teklifini 'randevuya çeviren sayfa' ile anan", "durumu doğru söyleyen 'bugün ne yok' maddesi"]) {
+    assert.ok(r.stdout.split('\n').some((l) => l.startsWith('GEÇTİ') && l.includes(k)), `${k} geçmedi`);
+  }
 });
 
 test('basılı cevap sayfaları iddia eşleme kapısından bulgusuz geçer', () => {

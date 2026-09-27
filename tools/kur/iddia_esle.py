@@ -10,6 +10,8 @@ Basılı cevap sayfalarında (cevap/*.html, cevaplar.html, vaka/recla-geo) TR ve
       built" sözü, andığı işin /robots'taki satırıyla aynı yönde olur. İş, cümlede açıkça (OZNE tablosu) ya da "bu iş · this work"
       göndermesiyle birimin önceki cümlelerinden bulunur.
   (c) BİRİM İÇİ ÇELİŞKİ: aynı birimde aynı iş hem olumlu hem olumsuz durumla anılmaz.
+  (e) "BUGÜN NE YOK" LİSTESİ (öz-denetim 5): başlığın altındaki her madde neyin olmadığını söyler (yok · değil · henüz · no · not …);
+      TR ve EN aynı durumu söyler.
   (d) KURAL TEKRARI: aynı birimde aynı beş sözcüklük kural dizisi iki kez geçmez; aynı sayfada aynı kural parçası (iki nokta /
       noktalı virgül / nokta ile ayrılmış, ≥5 sözcük) üç ya da daha çok birimde geçmez.
 
@@ -46,14 +48,23 @@ OZNE = [
     ("Site kurulumu", ["arayan musteriyi karsilayan sayfa", "receives the calling customer", "site kurulumu", "website setup"]),
     ("Meta reklam kurulumu", ["sayfa ile reklam", "plus the ad", "reklam kurulumu", "ads setup"]),
     ("Randevu, takvim ve ödeme", ["randevu takvimi", "takvim sistemi", "booking calendar", "calendar system", "odeme baglantisi",
-                                  "payment link"]),
+                                  "payment link", "randevu sayfasi", "booking page", "randevu, takvim ve odeme",
+                                  "booking, calendar and payments"]),
     ("Lead makinesi", ["karar verici listesi", "aday listesi", "decision-maker list", "lead list"]),
     ("Gelen arama ajanı", ["gelen aramalari karsilayacak", "answer incoming calls", "inbound call"]),
     ("Kurulum robotu", ["kurulum robotu", "setup robot"]),
 ]
 # önce olumsuz aranır, eşleşen kısım silinir, sonra olumlu (ör. "kurulu olmayan" olumlu sayılmasın)
 OLUMSUZ = ["hazir degil", "insa ediliyor", "insa halinde", "kurulu degil", "kurulu olmayan", "acik degil", "isn't ready",
-           "is not ready", "not ready", "being built", "not installed", "isn't installed", "not open"]
+           "is not ready", "aren't ready", "are not ready", "not ready", "being built", "not installed", "isn't installed", "not open"]
+# (b) /robots'ta "inşa ediliyor" satırının kendi adı: bu terim olumsuz durum sözü olmadan (teklifte, "kurulu işler" listesinde) anılmaz.
+# Öz-denetim 5 (27 Eyl): cevap_metin sitenin "bekleyen müşteriyi randevuya çeviren sayfa" sözünü "randevu sayfası"na kısaltmıştı;
+# /robots k684-685 "Randevu, takvim ve ödeme · inşa ediliyor · Randevu sayfası, hatırlatma akışı ve ödeme bağlantısı" der.
+INSA_TERIM = [("Randevu, takvim ve ödeme", ["randevu sayfasi", "booking page"])]
+# (e) "bugün ne yok" başlığı altındaki her madde neyin olmadığını söyler; TR ve EN aynı durumu söyler
+NE_YOK_BASLIK = ["bugun ne yok", "does not have today", "doesn't have today"]
+YOK_TR = ["yok", "degil", "olmayan", "henuz", "amaz", "emez", "insa ediliyor"]
+YOK_EN = ["no ", "not ", "n't", "none", "never", "being built", "cannot"]
 # olumlu sözler düzenli ifade: Türkçe ek alınca başka sözcük olur ("kurulumu", "hazırladı"), bu yüzden devamı dışlanır (\b yok)
 OLUMLU = [r"kurulu(?!m)", r"calisiyor", r"hazir(?!l)", r"installed", r"running", r"is ready", r"are ready"]
 GONDERME = ["bu isin", "bu is ", "bu isi ", "this work", "this job"]
@@ -222,6 +233,19 @@ def denetle(belgeler, kok=KOK, kommit=None):
     for ad, doc in sorted(belgeler.items()):
         TR, EN = sozluk(doc)
         sablon = sablon_anahtarlari(doc)
+        # (e) "bugün ne yok" listesi: başlığın hemen ardındaki listenin her maddesi
+        for bk, liste in re.findall(r'<h2><span data-i18n="([a-z]\d+)">[^<]*</span></h2>\s*<ul\b[^>]*>(.*?)</ul>', doc, re.S):
+            if not any(any(x in katla(md(dd.get(bk, ""))) for x in NE_YOK_BASLIK) for dd in (TR, EN)):
+                continue
+            for mk in re.findall(r'<li><span data-i18n="([a-z]\d+)"', liste):
+                yon = {}
+                for dil, dd, isaret in (("tr", TR, YOK_TR), ("en", EN, YOK_EN)):
+                    if dd.get(mk):
+                        yon[dil] = any(x in katla(md(dd[mk])) + " " for x in isaret)
+                        if not yon[dil]:
+                            ekle("e", ad, dil, mk, md(dd[mk]), "'bugün ne yok' maddesi neyin olmadığını söylemiyor")
+                if len(yon) == 2 and yon["tr"] != yon["en"]:
+                    ekle("e", ad, "tr+en", mk, md(TR[mk]) + " | " + md(EN[mk]), "'bugün ne yok' maddesinde TR ve EN aynı durumu söylemiyor")
         for dil, d in (("tr", TR), ("en", EN)):
             sayfa_kural = {}
             for k, v in d.items():
@@ -253,8 +277,17 @@ def denetle(belgeler, kok=KOK, kommit=None):
                                 ekle("a", ad, dil, k, c, "cümle '%s' vaat ediyor, hedef %s bunu söylemiyor" % (konu, y))
                     # (b) + (c) durum: iş ile durum sözü aynı yan cümlede eşlenir; "bu iş · this work" göndermesi birimin önceki işlerini katar
                     gonderme = any(g in katla(c) for g in GONDERME)
-                    for yc in yancumleler(c):
-                        dur_ = durumlar(yc)
+                    ycs = yancumleler(c)
+                    # "Kurulu işler: a; b; c" türü etiket: kısa ilk parçanın durumu, kendi durumu olmayan sonraki parçalara geçer
+                    etiket = durumlar(ycs[0]) if len(ycs) > 1 and re.match(r"^[^:]{1,40}:\s", c) and len(ycs[0].split()) <= 4 else set()
+                    for yc in ycs:
+                        dur_ = durumlar(yc) or (etiket if yc is not ycs[0] else set())
+                        kyc = katla(duz(yc))
+                        for satir_ad, terimler in INSA_TERIM:
+                            sat_ = satir.get(satir_ad)
+                            if sat_ and all(x[0] == "olumsuz" for x in sat_) and any(t_ in kyc for t_ in terimler) and "olumsuz" not in dur_:
+                                ekle("b", ad, dil, k, c, "'%s' /robots'ta '%s' satırında (%s); cümle onu olumsuz durum sözü olmadan anıyor"
+                                     % (next(t_ for t_ in terimler if t_ in kyc), satir_ad, sat_[0][1]))
                         oz = ozneler(yc) | (onceki if gonderme else set())
                         if not dur_ or not oz or len(dur_) != 1:
                             continue
@@ -325,6 +358,42 @@ GERCEK_YESIL = [
 ]
 
 
+# öz-denetim 5 (27 Eyl): 65d47fa'nın iki bulgusu. 1) "randevu sayfası / booking page" /robots'ta inşa ediliyor satırında, ama
+# "Kurulu işler" listesinde ve teklif cümlesinde durum sözü olmadan anılıyor. 2) "bugün ne yok" maddesi neyin olmadığını söylemiyor.
+KIRMIZI_KOMMIT_2 = "65d47fa"
+KIRMIZI_2 = [
+    ("cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses.html", "tr", "c17", "b"),
+    ("cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses.html", "en", "c17", "b"),
+    ("cevap/istanbul-yapay-zeka-ajansi.html", "tr", "c21", "b"),
+    ("cevap/istanbul-yapay-zeka-ajansi.html", "en", "c21", "b"),
+    ("cevap/istanbul-yapay-zeka-ajansi.html", "tr", "c36", "b"),
+    ("cevap/istanbul-yapay-zeka-ajansi.html", "en", "c36", "b"),
+    ("cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients.html", "tr", "c19", "e"),
+    ("cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients.html", "en", "c19", "e"),
+]
+GERCEK_YESIL_2 = [
+    ("cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients.html", "en", "c17", "'bugün ne yok': No client results"),
+    ("cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients.html", "en", "c18", "'bugün ne yok': No separate product"),
+    ("cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi.html", "tr", "c22", "'bugün ne yok': Müşteri sonucu yok"),
+    ("cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi.html", "tr", "c23", "'bugün ne yok': canlı akışa bağlı değilken"),
+    ("cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi.html", "tr", "c24", "'bugün ne yok': herkese açık değil"),
+    ("cevap/kucuk-isletmeler-icin-yapay-zeka.html", "tr", "c22", "sitenin teklifi 'randevuya çeviren sayfa' ile"),
+    ("cevap/kucuk-isletmeler-icin-yapay-zeka.html", "en", "c22", "offer with 'a page that turns … into a booking'"),
+]
+
+
+def _ne_yok(maddeler_tr, maddeler_en):
+    """'Bugün ne yok' başlığı + liste: en küçük sayfa."""
+    TR = {"c1": "Recla'da bugün ne yok"}
+    EN = {"c1": "What Recla does not have today"}
+    li = ""
+    for i, (t, e) in enumerate(zip(maddeler_tr, maddeler_en), 2):
+        TR["c%d" % i], EN["c%d" % i] = t, e
+        li += '<li><span data-i18n="c%d">%s</span></li>' % (i, t)
+    return ('<html><head><title>x</title></head><body><h1>x</h1><h2><span data-i18n="c1">%s</span></h2><ul class="liste">%s</ul>'
+            '<script>var TR=%s, EN=%s;</script></body></html>' % (TR["c1"], li, json.dumps(TR, ensure_ascii=False), json.dumps(EN, ensure_ascii=False)))
+
+
 def _git(kok, kommit, yol_):
     r = subprocess.run(["git", "-C", str(kok), "show", "%s:%s" % (kommit, yol_)], capture_output=True, text=True)
     return r.stdout if r.returncode == 0 else None
@@ -342,32 +411,39 @@ def _sahte(birimler_tr, birimler_en=None, baslik_tr="x", baslik_en="x"):
             % (baslik_tr, baslik_tr, json.dumps(TR, ensure_ascii=False), json.dumps(EN, ensure_ascii=False)))
 
 
+def _kommit_bulgu(kommit, gecici):
+    """Kommitin basılı sayfalarını git nesnesinden okur, kapıyı koşar (hedef sayfalar ve robots.html de o kommitten)."""
+    ads = subprocess.run(["git", "-C", str(KOK), "ls-tree", "--name-only", kommit, "cevap/"], capture_output=True, text=True).stdout.split()
+    if not ads:
+        return None
+    belg = {a: _git(KOK, kommit, a) for a in ads + ["cevaplar.html", "vaka/recla-geo/index.html"]}
+    return denetle(belg, gecici / "yok", kommit)
+
+
 def sina():
     kalan = 0
-    # KIRMIZI: 4f840b6'nın basılı sayfaları (git nesnesinden; hedef sayfalar ve robots.html de o kommitten)
-    ads = subprocess.run(["git", "-C", str(KOK), "ls-tree", "--name-only", KIRMIZI_KOMMIT, "cevap/"], capture_output=True, text=True).stdout.split()
-    if not ads:
-        print("KALDI   kırmızı kommit %s okunamadı (git geçmişi yok)" % KIRMIZI_KOMMIT)
-        return 1
-    belg = {a: _git(KOK, KIRMIZI_KOMMIT, a) for a in ads + ["cevaplar.html", "vaka/recla-geo/index.html"]}
     gecici = pathlib.Path(os.environ.get("TMPDIR", "/tmp")) / ("iddia-esle-%d" % os.getpid())
-    (gecici).mkdir(parents=True, exist_ok=True)
-    for f in ("robots.html", "index.html"):
-        (gecici / f).write_text(_git(KOK, KIRMIZI_KOMMIT, f) or "", encoding="utf-8")
-    bul = denetle(belg, gecici, KIRMIZI_KOMMIT)
-    for sayfa, dil, birim, tur in KIRMIZI:
-        hit = [b for b in bul if b["sayfa"] == sayfa and b["dil"] == dil and b["tur"] in tur and birim in b["birim"].split(",")]
-        ok = bool(hit)
-        kalan += not ok
-        print("%s  (kırmızı) %s %s %s [%s]%s" % ("DURDU " if ok else "KAÇTI ", sayfa.replace("cevap/", "")[:40], dil, birim, tur,
-                                                  (" · " + hit[0]["neden"][:120]) if hit else ""))
-    # YEŞİL (4f840b6'nın doğru birimleri): /robots ile aynı durumu söyleyen ve doğru hedefe giden cümleler bulgu vermez
-    for sayfa, dil, birim, etiket in GERCEK_YESIL:
-        hit = [x for x in bul if x["sayfa"] == sayfa and x["dil"] == dil and birim in x["birim"].split(",")]
-        ok = not hit
-        kalan += not ok
-        print("%s  (yeşil)   %s %s %s: %s%s" % ("GEÇTİ " if ok else "KALDI ", sayfa.replace("cevap/", "")[:40], dil, birim, etiket,
-                                                "" if ok else " · " + hit[0]["neden"][:120]))
+    gecici.mkdir(parents=True, exist_ok=True)
+    (gecici / "robots.html").write_text(_git(KOK, KIRMIZI_KOMMIT, "robots.html") or "", encoding="utf-8")
+    for kommit, kirmizi, gercek_yesil in ((KIRMIZI_KOMMIT, KIRMIZI, GERCEK_YESIL), (KIRMIZI_KOMMIT_2, KIRMIZI_2, GERCEK_YESIL_2)):
+        bul = _kommit_bulgu(kommit, gecici)
+        if bul is None:
+            print("KALDI   kırmızı kommit %s okunamadı (git geçmişi yok)" % kommit)
+            return 1
+        # KIRMIZI: kommitin basılı hatası durur
+        for sayfa, dil, birim, tur in kirmizi:
+            hit = [b for b in bul if b["sayfa"] == sayfa and b["dil"] == dil and b["tur"] in tur and birim in b["birim"].split(",")]
+            ok = bool(hit)
+            kalan += not ok
+            print("%s  (kırmızı) @%s %s %s %s [%s]%s" % ("DURDU " if ok else "KAÇTI ", kommit, sayfa.replace("cevap/", "")[:40], dil, birim, tur,
+                                                         (" · " + hit[0]["neden"][:120]) if hit else ""))
+        # YEŞİL: aynı kommitin doğru birimleri bulgu vermez
+        for sayfa, dil, birim, etiket in gercek_yesil:
+            hit = [x for x in bul if x["sayfa"] == sayfa and x["dil"] == dil and birim in x["birim"].split(",")]
+            ok = not hit
+            kalan += not ok
+            print("%s  (yeşil)   @%s %s %s %s: %s%s" % ("GEÇTİ " if ok else "KALDI ", kommit, sayfa.replace("cevap/", "")[:40], dil, birim, etiket,
+                                                       "" if ok else " · " + hit[0]["neden"][:120]))
     # YEŞİL (karşı örnekler): doğru cümleler geçer
     rob = (gecici / "robots.html").read_text(encoding="utf-8")
     fiyat = _sahte(["Teşhis sıfır. İlk vakanın karşılığında işletme vaka iznini verir."],
@@ -385,6 +461,11 @@ def sina():
         ("otomasyon adlı bağlantı otomasyon başlıklı sayfaya", _sahte(["Fiyatlar [GEO ve otomasyon fiyat sayfasında](/cevap/fiyat)."],
                                                                       ["For prices, read [the answer on what GEO and automation cost](/cevap/fiyat)."])),
         ("kuralı bir kez söyleyen birim", _sahte(["Fiyat kapsam yazıldıktan sonra görüşmede verilir: taban ve prim. Prim hedef tutmazsa ödemezsin."])),
+        ("sitenin teklifini 'randevuya çeviren sayfa' ile anan", _sahte(["Tek proje kurulur: arayan müşteriyi karşılayan sayfa ve reklam, ya da bekleyen müşteriyi randevuya çeviren sayfa."],
+                                                                      ["One project is built: a page that receives the searching customer plus the ad, or a page that turns a waiting customer into a booking."])),
+        ("randevu sayfasına 'inşa ediliyor' diyen", _sahte(["Randevu sayfası, hatırlatma ve ödeme bağlantısı henüz inşa ediliyor."], ["The booking page, reminders and payment link are still being built."])),
+        ("durumu doğru söyleyen 'bugün ne yok' maddesi", _ne_yok(["Yapay zekâ aramasında görünürlüğü müşteri sitesine kuran robot henüz yok."],
+                                                                 ["No robot yet that installs AI search visibility on client sites."])),
     ]
     for etiket, doc in yesil:
         b = denetle({"cevap/ornek.html": doc, "cevap/fiyat.html": fiyat}, gecici)
@@ -396,6 +477,9 @@ def sina():
         ("gönderme ile kurulu işe 'hazır değil'", _sahte(["Kurulu olan, yapay zekâ görünürlüğü teşhisi. Bu işin durumu listede: robot henüz hazır değil."]), "c"),
         ("hedefte olmayan otomasyon vaadi", _sahte([], ["For prices, read [the answer on what GEO and automation cost](/cevap/geo-fiyat)."]), "a"),
         ("aynı kural birimde iki kez", _sahte(["Fiyat kapsam yazıldıktan sonra görüşmede verilir. Taban ücretin tutarı kapsam yazıldıktan sonra görüşmede verilir."]), "d"),
+        ("'Kurulu işler' listesinde randevu sayfası", _sahte(["Kurulu işler: Meta reklamı ve randevu sayfası; Google Haritalar."]), "b"),
+        ("'bugün ne yok' maddesi durum söylemiyor", _ne_yok(["Görünürlük kurulumunun durumu robot listesinde yazılı."], ["Where the setup stands is on the list of robots."]), "e"),
+        ("'bugün ne yok' maddesinde TR ile EN ayrışıyor", _ne_yok(["Harita görünürlüğü henüz yok."], ["Map visibility is on the list of robots."]), "e"),
     ]
     geo = _sahte(["x"], ["x"], "GEO hizmeti", "What is the best GEO service and how much does it cost?")
     for etiket, doc, tur in sentetik:
@@ -406,7 +490,8 @@ def sina():
     for p in sorted(gecici.rglob("*"), reverse=True):
         p.unlink() if p.is_file() else p.rmdir()
     gecici.rmdir()
-    print("iddia eşleme sınaması: kırmızı %d · yeşil %d · kalan %d" % (len(KIRMIZI) + len(sentetik), len(yesil) + len(GERCEK_YESIL), kalan))
+    print("iddia eşleme sınaması: kırmızı %d · yeşil %d · kalan %d" % (len(KIRMIZI) + len(KIRMIZI_2) + len(sentetik),
+                                                                    len(yesil) + len(GERCEK_YESIL) + len(GERCEK_YESIL_2), kalan))
     return 1 if kalan else 0
 
 
@@ -416,5 +501,5 @@ if __name__ == "__main__":
     kok = pathlib.Path(sys.argv[sys.argv.index("--kok") + 1]) if "--kok" in sys.argv else KOK
     bul = denetle(depo_belgeleri(kok), kok)
     yaz(bul)
-    print("iddia eşleme: bulgu %d (a %d · b %d · c %d · d %d)" % (len(bul), *[sum(b["tur"] == t for b in bul) for t in "abcd"]))
+    print("iddia eşleme: bulgu %d (a %d · b %d · c %d · d %d · e %d)" % (len(bul), *[sum(b["tur"] == t for b in bul) for t in "abcde"]))
     sys.exit(1 if bul else 0)

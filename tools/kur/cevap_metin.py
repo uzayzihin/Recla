@@ -547,8 +547,10 @@ dict(no=8, dil="en", eksen="otomasyon", asama="degerlendirme",
         P("Tek başına değil, karşılaştırmalı gösterilen iş.", "Work that is shown compared, never in isolation.", "fKqscbp8"))),
     BOL("Recla bugün nerede duruyor", "Where Recla stands today",
       L(P("Müşteri sonucu: sıfır. " + ILK_SEN_TR, "Client results: zero. " + ILK_SEN_EN, "XJUqWH34"),
-        P("Kurulu işler: Google reklamı ve arayan müşteriyi karşılayan sayfa; Meta reklamı ve randevu sayfası; Meta reklamı ve ürün sayfası; Google Haritalar ve arama sıralaması.",
-          "Installed jobs: Google ads with a page that receives the searching customer; Meta ads with a booking page; Meta ads with a product page; Google Maps and search ranking."),
+        # iddia eşleme (öz-denetim 5, 27 Eyl): sitenin sözü "bekleyen müşteriyi randevuya çeviren sayfa" (index k154 · k188); /robots'ta
+        # "Randevu, takvim ve ödeme" inşa ediliyor, bu yüzden kurulu işler listesinde değil, durumuyla ayrı cümlede
+        P("Kurulu işler: Google reklamı ve arayan müşteriyi karşılayan sayfa; Meta reklamı ve ürün sayfası; Google Haritalar ve arama sıralaması. Bekleyen müşteriyi randevuya çeviren sayfanın randevu, takvim ve ödeme kısmı henüz inşa ediliyor.",
+          "Installed jobs: Google ads with a page that receives the searching customer; Meta ads with a product page; Google Maps and search ranking. For a page that turns a waiting customer into a booking, the booking, calendar and payments part is still being built."),
         P(GORUNURLUK_TR, GORUNURLUK_EN, "biCkn4qo"),
         P("Kayıtlar açık: [hareket defteri](/robots/hareket), [denetçinin kaydı](/robots/organizasyon/log), [kadro](/robots).",
           "The records are public: [movement log](/robots/hareket), [auditor's log](/robots/organizasyon/log), [crew page](/robots).",
@@ -1078,11 +1080,11 @@ _duzelt(VAKA_ILK_TR[:30], yerine_tr=_FIYAT_ISARET[0], yerine_en=_FIYAT_ISARET[1]
 _duzelt(ILK_SEN_TR[:25], ev={11}, yerine_tr=_FIYAT_ISARET[0], yerine_en=_FIYAT_ISARET[1])
 _duzelt("Ama zaten işini yapan", ev_tr={104}, ev_en={11},
         yerine_tr="Kime uyduğu [küçük işletme sayfasında](%s) yazılı." % S104, yerine_en="Who it fits: [whether Recla is a fit](%s)." % S11)
-_duzelt(GORUNURLUK_TR[:30], yerine_tr="Görünürlük kurulumunun Recla'daki bugünkü durumu [robot listesinde](/robots) yazılı.",
-        yerine_en="Where Recla's AI-visibility setup stands today is written on [the list of robots](/robots).")
-_duzelt("Recla'nın iş listesinde", yerine_tr={110: "Recla'nın [robot listesine](/robots) göre sayfa, reklam ve harita kurulumu kurulu; yapay zekâ aramasında görünürlüğü müşteri sitesine kuran robot henüz hazır değil.",
+_duzelt(GORUNURLUK_TR[:30], yerine_tr="Yapay zekâ aramasında görünürlüğü müşteri sitesine kuran robot henüz yok; [robot listesinde](/robots) inşa ediliyor diye duruyor.",
+        yerine_en="No robot yet that installs AI search visibility on client sites; [the list of robots](/robots) shows it as being built.")
+_duzelt("Recla'nın iş listesinde", yerine_tr={110: "Recla'nın [robot listesine](/robots) göre site, reklam ve harita işleri kurulu; randevu, takvim ve ödeme kısmı ile yapay zekâ aramasında görünürlüğü müşteri sitesine kuran robot ise henüz hazır değil.",
                                           "*": "Recla'nın [robot listesine](/robots) göre teşhis kurulu; yapay zekâ aramasında görünürlüğü müşteri sitesine kuran robot ise henüz hazır değil."},
-        yerine_en={110: "On [Recla's list of robots](/robots), the page, ad and map search setups are installed; the robot for client sites that installs AI search visibility isn't ready yet.",
+        yerine_en={110: "On [Recla's list of robots](/robots), the site, ad and map search jobs are installed; the booking, calendar and payments part and the robot for client sites that installs AI search visibility aren't ready yet.",
                    "*": "According to [Recla's list of robots](/robots), the diagnosis is installed; the robot for client sites that installs AI search visibility isn't ready yet."})
 _duzelt("Recla'da bugün hazır olan hizmet teşhis", yerine_tr="Recla'da bugün hazır olan hizmet [görünürlük teşhisi](%s)." % S105,
         yerine_en="What Recla has ready today is [the visibility diagnosis](%s)." % S105)
