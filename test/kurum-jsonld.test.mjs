@@ -21,7 +21,7 @@ const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KURUM = 'https://recla.app/#kurum';
 const MARKA = 'https://recla.app/#marka';
 const SAYFALAR = ['index.html', 'yatirimci.html', 'robots.html', 'hakkimizda.html', 'iletisim.html', 'kosullar.html',
-  'gizlilik.html', 'kvkk.html', 'randevu.html', 'vaka/danismanlik-gorunurluk/index.html',
+  'gizlilik.html', 'kvkk.html', 'randevu.html', 'vaka/danismanlik-gorunurluk/index.html', 'robots/kadro/index.html',
   ...['organizasyon', 'site', 'satis', 'kurulum', 'musteri-bulma'].map((a) => `robots/${a}/log/index.html`)];
 const ISTISNA = { 'robots/hareket/index.html': 'PR #71 sahipli dosya; bu dal basmaz' };
 // knowsAbout → [sayfa, sitede görünen cümle]. Değer yalnız cümlesi görünür metinde varsa geçer.

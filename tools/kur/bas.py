@@ -2,7 +2,7 @@
 # Kullanım:  RECLA_HEDEF=/yol/dal python3 bas.py
 import os, pathlib, sys, re
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from kur_ortak import ld, KURUM, KASE, css_kapisi, hareket_kapisi, meta, cip_kapisi, karne_sayfa_kapisi, sayfa_ayikla, kunye_kapisi, terim_kapisi
+from kur_ortak import ld, KURUM, KASE, css_kapisi, hareket_kapisi, meta, cip_kapisi, karne_sayfa_kapisi, sayfa_ayikla, kunye_kapisi, terim_kapisi, kadro_sayimi
 from kur_k import kullanici, FORM_CSS
 from kur_y import yatirimci
 
@@ -21,7 +21,9 @@ SAYFA = {
    ogt="On beş dakikalık müşteri kaçağı teşhisi · Recla"),
  "yatirimci.html": dict(
    url="https://recla.app/yatirimci", robots="noindex,nofollow",
-   title="Yatırımcı sayfası · üç robot, ölçülen sayılar · Recla",
+   # Robot sayısı kadro envanterinden (26 Eyl, kadro-tam-sayim): önce elle "üç robot" yazılıydı (/robots envanterden sayarken).
+   # Başlık ve JSON-LD name aynı dizge (sayfa_dugumu).
+   title="Yatırımcı sayfası · %d robot, ölçülen sayılar · Recla" % kadro_sayimi()["robot"],
    # Kurum adı OLGULAR.md'den (F7b P0: önce "Teknopark İstanbul", yanlış kurum).
    desc=KASE["yatirimci_kurum"]+" ve ASKON için Recla: dert ve pazar sayıları, adlandırılmış mekanizma, dürüst kanıt, itirazlar ve karar yolu; cümlelerin yanında kaynak izi.",
    ogt="Recla · yatırımcı sayfası"),
