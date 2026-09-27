@@ -1548,6 +1548,110 @@ def gorev_robotlari(kosular, musteri=frozenset(), kok=KOK):
     satir.sort(key=lambda z: (z["ilk"] or "9999", katla(z["ad"])))   # geçmişten geleceğe
     return satir, ordu, adsiz
 
+# ——— TEKRAR BİRLEŞTİRME (27 Eyl, K50 · ders kararları 8) ————————————————————————————————————————————————————————
+# Dersler: "Dont downplay your stuff, but also dont inflate" · "Lying is never allowed." · "whether they are true duplicates".
+# Bir denetimin on turunu on robot saymak sayıyı şişiriyordu (öz-denetim 1 @fbc740a, A3). YALNIZ iki GERÇEK tekrar birleşir:
+#  ① "N. TUR": aynı fiş/istem gövdesi, yalnız "N. TUR" eki farklı (en az biri ekli; eki çıkarınca katlanmış ad birebir aynı);
+#  ② sıra numaralı etiket serisi: "<etiket>:<sayı>" biçiminde, yalnız sayısı farklı; aynı kaynak ve sahip; sayılar 0/1'den başlayan
+#     yoğun bir sıra (en büyük − en küçük + 1 ≤ üye sayısı × 1,1) ve ilk koşular 12 saat içinde (tek toplu iş). kart:001 … kart:110.
+# BİRLEŞMEZ (aşırı birleştirme = küçümseme): başka hedefe işaret eden numara (onar:42 · onar:51 → iki ayrı değişikliğin onarımı),
+# "55-3" gibi aralıklı sonek, adı süzgeçte aynı görünen ayrı görevler (" · sıra/toplam" taşıyan ad), benzer ama ayrı işler.
+# Birleşen robotun koşusu üyelerin toplamı (koşu sayısı değişmez). Şef kararı (27 Eyl, K50): aynı işin paralel ya da sıralı koşuları TEK
+# robottur, koşu sütununa yazılır; üyeler arası paralellik ayrı asistan SAYILMAZ (asistan = üyelerin kendi aynı-ad asistanı); iç içe asistanlar
+# adla toplanır. Salt okur: yalnız verilen satırları gruplar. Kırmızı/yeşil örnekler: test/tekrar-birlestirme.test.mjs.
+_TUR_EKI = re.compile(r"(?<![^\W_])(\d+)\.\s*(TUR|Tur|tur)(?![^\W_])")
+_SERI = re.compile(r"^([^\s:]+):(\d+)$")
+_SAYAC_EKI = re.compile(r" · \d+/\d+$")
+SERI_YOGUNLUK, SERI_PENCERE_SAAT = 1.1, 12
+
+def _aralik_metni(sayilar):
+    n = sorted(set(sayilar))
+    if len(n) > 1 and n == list(range(n[0], n[-1] + 1)):
+        return "%d.–%d." % (n[0], n[-1])
+    return ", ".join("%d." % x for x in n)
+
+def _birlesik(xs, ad, kural):
+    xs = sorted(xs, key=lambda z: (z.get("ilk") or "9999", katla(z["ad"])))
+    alt = collections.OrderedDict()
+    for x in xs:
+        for a in x.get("alt") or []:
+            alt[a["ad"]] = alt.get(a["ad"], 0) + a["kosu"]
+    ilk = [x["ilk"] for x in xs if x.get("ilk")]
+    son = [x["son"] for x in xs if x.get("son")]
+    return {"kosu": sum(x["kosu"] for x in xs), "asistan": sum(x["asistan"] for x in xs),
+            "kaynak": sorted({k for x in xs for k in x["kaynak"]}), "sahip": sorted({k for x in xs for k in x["sahip"]}),
+            "ilk": min(ilk) if ilk else None, "son": max(son) if son else None, "ad": ad, "gizli": max(x.get("gizli", 0) for x in xs),
+            "alt": [{"ad": a, "kosu": n} for a, n in alt.items()], "birlesen": len(xs), "kural": kural}
+
+def tekrar_birlestir(satir):
+    """Görev robotu satırları → (birleşmiş satırlar, özet). Kural yukarıda; birleşmeyen satır aynen döner."""
+    tur, seri, kalan = collections.OrderedDict(), collections.OrderedDict(), []
+    for x in satir:
+        ad = x["ad"]
+        if x.get("birlesen") or _SAYAC_EKI.search(ad):
+            kalan.append(x)
+            continue
+        if _TUR_EKI.search(ad):
+            tur.setdefault(katla(_TUR_EKI.sub("\x00", ad)), []).append(x)
+            continue
+        m = _SERI.match(ad)
+        if m:
+            seri.setdefault((m.group(1), tuple(x["kaynak"]), tuple(x["sahip"])), []).append(x)
+            continue
+        kalan.append(x)
+    # ① N. TUR: yalnız eki TAŞIYAN adlar birleşir. Eksiz ikiz ("ÖZ-DENETİM · magician standardı 12. satır.") katılmaz: genel bir ad
+    # başka bir fişin denetimi olabilir; belirsiz kayıt birleşmez (ders kararları 8, [TÜRETİLDİ] 2).
+    out, ozet = [], {"tur_grup": 0, "tur_uye": 0, "seri_grup": 0, "seri_uye": 0}
+    for key, xs in tur.items():
+        if len(xs) < 2:
+            out.extend(xs)
+            continue
+        ilk = sorted(xs, key=lambda z: z.get("ilk") or "9999")[0]
+        eksler = [[int(t.group(1)) for t in _TUR_EKI.finditer(x["ad"])] for x in xs]
+        sira = iter(range(len(eksler[0])))
+        def _ek(t):
+            i = next(sira)                           # eşleşme başına bir kez (üye başına değil)
+            return "%s %s" % (_aralik_metni([e[i] for e in eksler]), t.group(2))
+        ad = _TUR_EKI.sub(_ek, ilk["ad"])
+        out.append(_birlesik(xs, ad, "tur"))
+        ozet["tur_grup"] += 1; ozet["tur_uye"] += len(xs)
+    for (et, _, _), xs in seri.items():
+        n = [int(_SERI.match(x["ad"]).group(2)) for x in xs]
+        ilkler = sorted(datetime.datetime.fromisoformat(x["ilk"]) for x in xs if x.get("ilk"))
+        pencere = (ilkler[-1] - ilkler[0]).total_seconds() / 3600 if len(ilkler) == len(xs) else None
+        if len(xs) < 2 or min(n) > 1 or (max(n) - min(n) + 1) > len(xs) * SERI_YOGUNLUK or pencere is None or pencere > SERI_PENCERE_SAAT:
+            out.extend(xs)
+            continue
+        sx = sorted(xs, key=lambda x: int(_SERI.match(x["ad"]).group(2)))
+        ad = "%s:%s–%s" % (et, _SERI.match(sx[0]["ad"]).group(2), _SERI.match(sx[-1]["ad"]).group(2))
+        out.append(_birlesik(xs, ad, "seri"))
+        ozet["seri_grup"] += 1; ozet["seri_uye"] += len(xs)
+    out.extend(kalan)
+    out.sort(key=lambda z: (z["ilk"] or "9999", katla(z["ad"])))
+    ozet["once"], ozet["sonra"] = len(satir), len(out)
+    return out, ozet
+
+def tekillestir_veri(veri):
+    """Kayıtlı envantere (JSON) birleştirmeyi uygular: yalnız görev robotu satırları, robot sayısı ve sayılan liste değişir; an, öteki
+    sayılar ve koşu toplamı aynen. İkinci kez uygulanırsa değişiklik 0 (birleşmiş satır yeniden gruplanmaz)."""
+    s = veri["sayilar"]
+    gr, oz = tekrar_birlestir(veri["gorev_robotlari"])
+    if sum(x["kosu"] for x in gr) != s["gorev_kosu"]:
+        raise EnvanterDurdu("birleştirme: koşu toplamı değişti (%d ≠ %d). YAZILMADI" % (sum(x["kosu"] for x in gr), s["gorev_kosu"]))
+    veri["gorev_robotlari"] = gr
+    s.setdefault("gorev_ad", oz["once"])
+    s["gorev_robot"] = len(gr)
+    s["gorev_asistan"] = sum(x["asistan"] for x in gr) + sum(x["asistan"] for x in veri.get("ordu") or [])
+    s["gorev_gizli_ad"] = sum(1 for x in gr if x["gizli"])
+    s["birlesen_grup"] = sum(1 for x in gr if x.get("birlesen"))
+    s["birlesen_tur"] = sum(1 for x in gr if x.get("kural") == "tur")
+    s["birlesen_seri"] = sum(1 for x in gr if x.get("kural") == "seri")
+    sl = [x for x in veri["sayilan_robot"] if not x.startswith("gorev:")] + ["gorev:%04d" % i for i in range(1, len(gr) + 1)]
+    veri["sayilan_robot"] = sl
+    s["robot"] = len(sl)
+    s["robot_ham"] = s["robot"] + s["gorev_ad"] - s["gorev_robot"]
+    return veri, oz
+
 def okunamayan_hesaplar(ev=None):
     """Bu makinedeki öteki macOS kullanıcılarının Claude dökümleri: okunabiliyor mu. Kullanıcı adı JSON'a girmez, yalnız sayı."""
     ev = pathlib.Path(ev or pathlib.Path.home())
@@ -1918,6 +2022,8 @@ def olc(kok=KOK, dokum=DOKUM, an=None, gunluk=True, birlesmeler=None):
     mus = musteri_adlari(kok)
     gk = gorev_kosulari(dokum, kok, tur)
     gr, ordu, adsiz = gorev_robotlari(gk, mus, kok)
+    gorev_ad = len(gr)
+    gr, _ = tekrar_birlestir(gr)                     # K50: gerçek tekrarlar tek robot (N. TUR · sıra numaralı etiket serisi)
     at, at_gizli, bugun_arac, cagri, mcp_ham = arac_tam(dokum, mus, an)
     st = sistem_tam(kok, liste, mcp=mcp_ham, musteri=mus,
                     arac_sahipleri=list(dict.fromkeys(_arac_sahip(x["id"]) for x in ar)))
@@ -1933,11 +2039,13 @@ def olc(kok=KOK, dokum=DOKUM, an=None, gunluk=True, birlesmeler=None):
         # robot = sayilan_robot listesinin boyu: adlı robot (kurulu/kısmen/çalışıyor) + tepe robotu (adlılarda olmayan) + bilinen numaralı
         # robot; açıklanmamış yer (1-5) girmez. Aynı kimlik iki kez sayılırsa kapı DURUR (robot_sayimi_kapisi).
         "adli_robot": len(adli), "tepe_robot": len(tepe_ek), "numarali_robot": len(nu), "numarali_acik_yer": len(ACIKLANMAMIS),
-        "ordu_robot": len(ordu), "gorev_robot": len(gr), "gorev_kosu": sum(x["kosu"] for x in gr),
+        "ordu_robot": len(ordu), "gorev_robot": len(gr), "gorev_kosu": sum(x["kosu"] for x in gr), "gorev_ad": gorev_ad,
+        "birlesen_grup": sum(1 for x in gr if x.get("birlesen")), "birlesen_tur": sum(1 for x in gr if x.get("kural") == "tur"),
+        "birlesen_seri": sum(1 for x in gr if x.get("kural") == "seri"),
         "gorev_asistan": sum(x["asistan"] for x in gr) + sum(x["asistan"] for x in ordu),
         "ic_ice_asistan": sum(a["kosu"] for x in gr + ordu for a in x["alt"]), "adsiz_kosu": adsiz,
         "gorev_gizli_ad": sum(1 for x in gr if x["gizli"]),
-        "robot": len(sayilan), "robot_kurulmadi": sum(1 for r in rb if r["durum"] == "kurulmadi"),
+        "robot": len(sayilan), "robot_ham": len(sayilan) + gorev_ad - len(gr), "robot_kurulmadi": sum(1 for r in rb if r["durum"] == "kurulmadi"),
         "robot_calisiyor": sum(1 for r in rb if r["durum"] == "calisiyor"),
         "asistan_rol": len({a["rol"] for a in aj}), "asistan_kosu": len(aj),
         "reader_rol": len({a["rol"] for a in aj if a["sahip"] == "reader"}), "reader_kosu": sum(1 for a in aj if a["sahip"] == "reader"),
@@ -2455,7 +2563,19 @@ if __name__ == "__main__":
         pathlib.Path(a[1]).write_text(json.dumps(v, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(ozet(v))
         print("yazıldı: %s" % a[1])
+    elif a[:1] == ["--tekillestir"] and len(a) == 2:
+        # K50: kayıtlı ölçüme (aynı an) birleştirmeyi uygular; diski yeniden ölçmez. Kapılar: sıra · ad · robot sayımı.
+        yol = pathlib.Path(a[1])
+        v = json.loads(yol.read_text(encoding="utf-8"))
+        v, oz = tekillestir_veri(v)
+        sira_kapisi(v)
+        ad_kapisi(v)
+        yol.write_text(json.dumps(v, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print("tekilleştirme (an %s): görev adı %d → robot %d (N. TUR %d grup/%d ad · seri %d grup/%d ad) · robot %d → %d"
+              % (v["an"], oz["once"], oz["sonra"], oz["tur_grup"], oz["tur_uye"], oz["seri_grup"], oz["seri_uye"], v["sayilar"]["robot_ham"], v["sayilar"]["robot"]))
+        print(ozet(v))
+        print("yazıldı: %s" % yol)
     elif not a:
         print(ozet(olc()))
     else:
-        raise SystemExit("kullanım: python3 tools/kur/envanter.py [--yaz <dosya> | --sina]")
+        raise SystemExit("kullanım: python3 tools/kur/envanter.py [--yaz <dosya> | --tekillestir <dosya> | --sina]")

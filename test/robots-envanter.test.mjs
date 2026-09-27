@@ -58,7 +58,15 @@ function denetle(s, v, a = KADRO) {
     if (!new RegExp(`<b data-sayac>${n}</b><span><span data-i18n="k\\d+">${etiket}</span>`).test(s)) sorun.push(`hero sayacı: ${n} ${etiket} yok`);
   }
   if (!new RegExp(`<b data-sayac>${S.sistem}</b><span><span data-i18n="k\\d+">sistem · `).test(s)) sorun.push(`hero sayacı: ${S.sistem} sistem yok`);
-  var_(`${S.robot} robot, ${S.asistan_rol} rolde ${S.asistan_kosu} asistan robot koşusu, ${S.sistem} sistem ve ${S.arac_tam} araç`, 'hero cümlesi');
+  // K50 (27 Eyl): tekil robot sayısı + yanında görev koşusu (aynı işin tekrarları tek robot); sayaç ikisini de basar.
+  var_(`${S.robot} robot (görev adıyla robotların ${S.gorev_kosu} koşusu yanında), ${S.asistan_rol} rolde ${S.asistan_kosu} asistan robot koşusu, ${S.sistem} sistem ve ${S.arac_tam} araç`, 'hero cümlesi');
+  if (!new RegExp(`<b data-sayac>${S.gorev_kosu}</b><span><span data-i18n="k\\d+">görev koşusu</span>`).test(s)) sorun.push(`hero sayacı: ${S.gorev_kosu} görev koşusu yok`);
+  // K50 sayım kuralı: /robots'ta TEK paragraf; sayılar envanterden, birleşen satırların toplamı görev adı sayısını verir
+  const kural = (gorunur(s).match(/id="sayim-kurali"/g) || []).length;
+  if (kural !== 1) sorun.push(`sayım kuralı paragrafı ${kural} (1 olmalı)`);
+  if ((v.gorev_robotlari || []).reduce((t, x) => t + (x.birlesen || 1), 0) !== (S.gorev_ad ?? S.gorev_robot)) sorun.push('birleşen satırların toplamı görev adı sayısından sapıyor');
+  if (S.robot_ham !== undefined && S.robot_ham !== S.robot + S.gorev_ad - S.gorev_robot) sorun.push(`robot_ham ${S.robot_ham} ≠ robot + görev adı − görev robotu`);
+  if (S.gorev_ad !== undefined) var_(`Bu kuralla ${S.gorev_ad} görev adı ${S.gorev_robot} robota indi, koşu sayısı (${S.gorev_kosu}) değişmedi; kural gelmeden önce aynı envanter ${S.robot_ham} robot sayıyordu.`, 'sayım kuralı sayıları');
   // 2 · ölçüm saati (kadro bölümü + sayfa altı)
   var_(`Ölçüm: ${uzun(v.an)}.`, 'ölçüm saati');
   var_(`${uzun(v.an)} envanterinden`, 'sayfa altı ölçüm saati');

@@ -8,13 +8,13 @@
   "numarali_robot": 1,
   "numarali_acik_yer": 1,
   "ordu_robot": 5,
-  "gorev_robot": 1251,
+  "gorev_robot": 978,
   "gorev_kosu": 1506,
   "gorev_asistan": 23,
   "ic_ice_asistan": 27,
   "adsiz_kosu": 228,
-  "gorev_gizli_ad": 185,
-  "robot": 1281,
+  "gorev_gizli_ad": 174,
+  "robot": 1008,
   "robot_kurulmadi": 0,
   "robot_calisiyor": 16,
   "asistan_rol": 14,
@@ -35,7 +35,12 @@
   "arac_cagrisi": 95497,
   "arac": 31,
   "arac_sahip": 23,
-  "kaynak_kayit": 686
+  "kaynak_kayit": 686,
+  "gorev_ad": 1251,
+  "birlesen_grup": 22,
+  "birlesen_tur": 17,
+  "birlesen_seri": 5,
+  "robot_ham": 1281
  },
  "katman": [
   "the-reader",
@@ -1091,280 +1096,7 @@
   "gorev:0975",
   "gorev:0976",
   "gorev:0977",
-  "gorev:0978",
-  "gorev:0979",
-  "gorev:0980",
-  "gorev:0981",
-  "gorev:0982",
-  "gorev:0983",
-  "gorev:0984",
-  "gorev:0985",
-  "gorev:0986",
-  "gorev:0987",
-  "gorev:0988",
-  "gorev:0989",
-  "gorev:0990",
-  "gorev:0991",
-  "gorev:0992",
-  "gorev:0993",
-  "gorev:0994",
-  "gorev:0995",
-  "gorev:0996",
-  "gorev:0997",
-  "gorev:0998",
-  "gorev:0999",
-  "gorev:1000",
-  "gorev:1001",
-  "gorev:1002",
-  "gorev:1003",
-  "gorev:1004",
-  "gorev:1005",
-  "gorev:1006",
-  "gorev:1007",
-  "gorev:1008",
-  "gorev:1009",
-  "gorev:1010",
-  "gorev:1011",
-  "gorev:1012",
-  "gorev:1013",
-  "gorev:1014",
-  "gorev:1015",
-  "gorev:1016",
-  "gorev:1017",
-  "gorev:1018",
-  "gorev:1019",
-  "gorev:1020",
-  "gorev:1021",
-  "gorev:1022",
-  "gorev:1023",
-  "gorev:1024",
-  "gorev:1025",
-  "gorev:1026",
-  "gorev:1027",
-  "gorev:1028",
-  "gorev:1029",
-  "gorev:1030",
-  "gorev:1031",
-  "gorev:1032",
-  "gorev:1033",
-  "gorev:1034",
-  "gorev:1035",
-  "gorev:1036",
-  "gorev:1037",
-  "gorev:1038",
-  "gorev:1039",
-  "gorev:1040",
-  "gorev:1041",
-  "gorev:1042",
-  "gorev:1043",
-  "gorev:1044",
-  "gorev:1045",
-  "gorev:1046",
-  "gorev:1047",
-  "gorev:1048",
-  "gorev:1049",
-  "gorev:1050",
-  "gorev:1051",
-  "gorev:1052",
-  "gorev:1053",
-  "gorev:1054",
-  "gorev:1055",
-  "gorev:1056",
-  "gorev:1057",
-  "gorev:1058",
-  "gorev:1059",
-  "gorev:1060",
-  "gorev:1061",
-  "gorev:1062",
-  "gorev:1063",
-  "gorev:1064",
-  "gorev:1065",
-  "gorev:1066",
-  "gorev:1067",
-  "gorev:1068",
-  "gorev:1069",
-  "gorev:1070",
-  "gorev:1071",
-  "gorev:1072",
-  "gorev:1073",
-  "gorev:1074",
-  "gorev:1075",
-  "gorev:1076",
-  "gorev:1077",
-  "gorev:1078",
-  "gorev:1079",
-  "gorev:1080",
-  "gorev:1081",
-  "gorev:1082",
-  "gorev:1083",
-  "gorev:1084",
-  "gorev:1085",
-  "gorev:1086",
-  "gorev:1087",
-  "gorev:1088",
-  "gorev:1089",
-  "gorev:1090",
-  "gorev:1091",
-  "gorev:1092",
-  "gorev:1093",
-  "gorev:1094",
-  "gorev:1095",
-  "gorev:1096",
-  "gorev:1097",
-  "gorev:1098",
-  "gorev:1099",
-  "gorev:1100",
-  "gorev:1101",
-  "gorev:1102",
-  "gorev:1103",
-  "gorev:1104",
-  "gorev:1105",
-  "gorev:1106",
-  "gorev:1107",
-  "gorev:1108",
-  "gorev:1109",
-  "gorev:1110",
-  "gorev:1111",
-  "gorev:1112",
-  "gorev:1113",
-  "gorev:1114",
-  "gorev:1115",
-  "gorev:1116",
-  "gorev:1117",
-  "gorev:1118",
-  "gorev:1119",
-  "gorev:1120",
-  "gorev:1121",
-  "gorev:1122",
-  "gorev:1123",
-  "gorev:1124",
-  "gorev:1125",
-  "gorev:1126",
-  "gorev:1127",
-  "gorev:1128",
-  "gorev:1129",
-  "gorev:1130",
-  "gorev:1131",
-  "gorev:1132",
-  "gorev:1133",
-  "gorev:1134",
-  "gorev:1135",
-  "gorev:1136",
-  "gorev:1137",
-  "gorev:1138",
-  "gorev:1139",
-  "gorev:1140",
-  "gorev:1141",
-  "gorev:1142",
-  "gorev:1143",
-  "gorev:1144",
-  "gorev:1145",
-  "gorev:1146",
-  "gorev:1147",
-  "gorev:1148",
-  "gorev:1149",
-  "gorev:1150",
-  "gorev:1151",
-  "gorev:1152",
-  "gorev:1153",
-  "gorev:1154",
-  "gorev:1155",
-  "gorev:1156",
-  "gorev:1157",
-  "gorev:1158",
-  "gorev:1159",
-  "gorev:1160",
-  "gorev:1161",
-  "gorev:1162",
-  "gorev:1163",
-  "gorev:1164",
-  "gorev:1165",
-  "gorev:1166",
-  "gorev:1167",
-  "gorev:1168",
-  "gorev:1169",
-  "gorev:1170",
-  "gorev:1171",
-  "gorev:1172",
-  "gorev:1173",
-  "gorev:1174",
-  "gorev:1175",
-  "gorev:1176",
-  "gorev:1177",
-  "gorev:1178",
-  "gorev:1179",
-  "gorev:1180",
-  "gorev:1181",
-  "gorev:1182",
-  "gorev:1183",
-  "gorev:1184",
-  "gorev:1185",
-  "gorev:1186",
-  "gorev:1187",
-  "gorev:1188",
-  "gorev:1189",
-  "gorev:1190",
-  "gorev:1191",
-  "gorev:1192",
-  "gorev:1193",
-  "gorev:1194",
-  "gorev:1195",
-  "gorev:1196",
-  "gorev:1197",
-  "gorev:1198",
-  "gorev:1199",
-  "gorev:1200",
-  "gorev:1201",
-  "gorev:1202",
-  "gorev:1203",
-  "gorev:1204",
-  "gorev:1205",
-  "gorev:1206",
-  "gorev:1207",
-  "gorev:1208",
-  "gorev:1209",
-  "gorev:1210",
-  "gorev:1211",
-  "gorev:1212",
-  "gorev:1213",
-  "gorev:1214",
-  "gorev:1215",
-  "gorev:1216",
-  "gorev:1217",
-  "gorev:1218",
-  "gorev:1219",
-  "gorev:1220",
-  "gorev:1221",
-  "gorev:1222",
-  "gorev:1223",
-  "gorev:1224",
-  "gorev:1225",
-  "gorev:1226",
-  "gorev:1227",
-  "gorev:1228",
-  "gorev:1229",
-  "gorev:1230",
-  "gorev:1231",
-  "gorev:1232",
-  "gorev:1233",
-  "gorev:1234",
-  "gorev:1235",
-  "gorev:1236",
-  "gorev:1237",
-  "gorev:1238",
-  "gorev:1239",
-  "gorev:1240",
-  "gorev:1241",
-  "gorev:1242",
-  "gorev:1243",
-  "gorev:1244",
-  "gorev:1245",
-  "gorev:1246",
-  "gorev:1247",
-  "gorev:1248",
-  "gorev:1249",
-  "gorev:1250",
-  "gorev:1251"
+  "gorev:0978"
  ],
  "numarali": [
   {
@@ -4611,7 +4343,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
+   "kosu": 110,
    "asistan": 0,
    "kaynak": [
     "is_akisi"
@@ -4620,1648 +4352,15 @@
     "reader"
    ],
    "ilk": "2026-09-20T22:34:41",
-   "son": "2026-09-20T22:38:56",
-   "ad": "kart:001",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:34:43",
-   "son": "2026-09-20T22:42:07",
-   "ad": "kart:002",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:34:43",
-   "son": "2026-09-20T22:38:15",
-   "ad": "kart:003",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:34:43",
-   "son": "2026-09-20T22:41:16",
-   "ad": "kart:004",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:34:43",
-   "son": "2026-09-20T22:41:35",
-   "ad": "kart:005",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:34:43",
-   "son": "2026-09-20T22:41:24",
-   "ad": "kart:006",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:34:43",
-   "son": "2026-09-20T22:43:55",
-   "ad": "kart:007",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:34:43",
-   "son": "2026-09-20T22:40:34",
-   "ad": "kart:008",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:34:43",
-   "son": "2026-09-20T22:39:32",
-   "ad": "kart:009",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:34:43",
-   "son": "2026-09-20T22:41:49",
-   "ad": "kart:010",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:34:43",
-   "son": "2026-09-20T22:39:43",
-   "ad": "kart:011",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:34:43",
-   "son": "2026-09-20T22:41:10",
-   "ad": "kart:012",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:34:43",
-   "son": "2026-09-20T22:46:06",
-   "ad": "kart:013",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:34:43",
-   "son": "2026-09-20T22:40:47",
-   "ad": "kart:014",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:38:15",
-   "son": "2026-09-20T22:45:10",
-   "ad": "kart:015",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:38:56",
-   "son": "2026-09-20T22:44:43",
-   "ad": "kart:016",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:39:32",
-   "son": "2026-09-20T22:45:23",
-   "ad": "kart:017",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:39:43",
-   "son": "2026-09-20T22:46:35",
-   "ad": "kart:018",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:40:34",
-   "son": "2026-09-20T22:46:25",
-   "ad": "kart:019",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:40:47",
-   "son": "2026-09-20T22:43:26",
-   "ad": "kart:020",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:41:10",
-   "son": "2026-09-20T22:48:36",
-   "ad": "kart:021",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:41:16",
-   "son": "2026-09-20T22:50:24",
-   "ad": "kart:022",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:41:24",
-   "son": "2026-09-20T22:46:20",
-   "ad": "kart:023",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:41:35",
-   "son": "2026-09-20T22:47:54",
-   "ad": "kart:024",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:41:49",
-   "son": "2026-09-20T22:48:26",
-   "ad": "kart:025",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:42:07",
-   "son": "2026-09-20T22:49:51",
-   "ad": "kart:026",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:43:26",
-   "son": "2026-09-20T22:48:21",
-   "ad": "kart:027",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:43:55",
-   "son": "2026-09-20T22:49:46",
-   "ad": "kart:028",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:44:43",
-   "son": "2026-09-20T22:50:54",
-   "ad": "kart:029",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:45:10",
-   "son": "2026-09-20T22:51:38",
-   "ad": "kart:030",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:45:23",
-   "son": "2026-09-20T22:51:27",
-   "ad": "kart:031",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:46:07",
-   "son": "2026-09-20T22:49:28",
-   "ad": "kart:032",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:46:20",
-   "son": "2026-09-20T22:52:51",
-   "ad": "kart:033",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:46:25",
-   "son": "2026-09-20T22:51:34",
-   "ad": "kart:034",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:46:35",
-   "son": "2026-09-20T22:52:26",
-   "ad": "kart:035",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:47:54",
-   "son": "2026-09-20T22:55:13",
-   "ad": "kart:036",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:48:21",
-   "son": "2026-09-20T22:54:23",
-   "ad": "kart:037",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:48:26",
-   "son": "2026-09-20T22:55:27",
-   "ad": "kart:038",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:48:36",
-   "son": "2026-09-20T22:53:38",
-   "ad": "kart:039",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:49:28",
-   "son": "2026-09-20T22:55:48",
-   "ad": "kart:040",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:49:46",
-   "son": "2026-09-20T22:56:23",
-   "ad": "kart:041",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:49:51",
-   "son": "2026-09-20T22:53:49",
-   "ad": "kart:042",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:50:24",
-   "son": "2026-09-20T22:56:31",
-   "ad": "kart:043",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:50:54",
-   "son": "2026-09-20T22:58:40",
-   "ad": "kart:044",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:51:27",
-   "son": "2026-09-20T23:01:30",
-   "ad": "kart:045",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:51:34",
-   "son": "2026-09-20T22:53:48",
-   "ad": "kart:046",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:51:38",
-   "son": "2026-09-20T22:57:07",
-   "ad": "kart:047",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:52:26",
-   "son": "2026-09-20T22:59:36",
-   "ad": "kart:048",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:52:51",
-   "son": "2026-09-20T22:59:13",
-   "ad": "kart:049",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:53:38",
-   "son": "2026-09-20T22:58:42",
-   "ad": "kart:050",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:53:48",
-   "son": "2026-09-20T23:01:07",
-   "ad": "kart:051",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:53:49",
-   "son": "2026-09-20T23:02:51",
-   "ad": "kart:052",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:54:23",
-   "son": "2026-09-20T23:00:03",
-   "ad": "kart:053",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:55:13",
-   "son": "2026-09-20T23:02:01",
-   "ad": "kart:054",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:55:27",
-   "son": "2026-09-20T23:03:05",
-   "ad": "kart:055",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:55:48",
-   "son": "2026-09-20T23:00:19",
-   "ad": "kart:056",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:56:23",
-   "son": "2026-09-20T22:59:40",
-   "ad": "kart:057",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:56:31",
-   "son": "2026-09-20T23:05:32",
-   "ad": "kart:058",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:57:07",
-   "son": "2026-09-20T22:59:23",
-   "ad": "kart:059",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:58:40",
-   "son": "2026-09-20T23:01:47",
-   "ad": "kart:060",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:58:42",
-   "son": "2026-09-20T23:02:55",
-   "ad": "kart:061",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:59:13",
-   "son": "2026-09-20T23:10:35",
-   "ad": "kart:062",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:59:23",
-   "son": "2026-09-20T23:04:51",
-   "ad": "kart:063",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:59:36",
-   "son": "2026-09-20T23:04:35",
-   "ad": "kart:064",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T22:59:40",
-   "son": "2026-09-20T23:09:56",
-   "ad": "kart:065",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:00:03",
-   "son": "2026-09-20T23:15:13",
-   "ad": "kart:066",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:00:19",
-   "son": "2026-09-20T23:03:45",
-   "ad": "kart:067",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:01:07",
-   "son": "2026-09-20T23:04:40",
-   "ad": "kart:068",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:01:30",
-   "son": "2026-09-20T23:04:59",
-   "ad": "kart:069",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:01:47",
-   "son": "2026-09-20T23:05:49",
-   "ad": "kart:070",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:02:01",
-   "son": "2026-09-20T23:05:55",
-   "ad": "kart:071",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:02:51",
-   "son": "2026-09-20T23:08:04",
-   "ad": "kart:072",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:02:55",
-   "son": "2026-09-20T23:09:15",
-   "ad": "kart:073",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:03:05",
-   "son": "2026-09-20T23:06:08",
-   "ad": "kart:074",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:03:45",
-   "son": "2026-09-20T23:08:11",
-   "ad": "kart:075",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:04:35",
-   "son": "2026-09-20T23:08:50",
-   "ad": "kart:076",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:04:40",
-   "son": "2026-09-20T23:14:10",
-   "ad": "kart:077",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:04:51",
-   "son": "2026-09-20T23:08:36",
-   "ad": "kart:078",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:04:59",
-   "son": "2026-09-20T23:10:38",
-   "ad": "kart:079",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:05:32",
-   "son": "2026-09-20T23:08:35",
-   "ad": "kart:080",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:05:49",
-   "son": "2026-09-20T23:10:51",
-   "ad": "kart:081",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:05:55",
-   "son": "2026-09-20T23:17:17",
-   "ad": "kart:082",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:06:08",
-   "son": "2026-09-20T23:09:29",
-   "ad": "kart:083",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:08:04",
-   "son": "2026-09-20T23:10:17",
-   "ad": "kart:084",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:08:11",
-   "son": "2026-09-20T23:14:45",
-   "ad": "kart:085",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:08:35",
-   "son": "2026-09-20T23:13:34",
-   "ad": "kart:086",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:08:36",
-   "son": "2026-09-20T23:11:31",
-   "ad": "kart:087",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:08:50",
-   "son": "2026-09-20T23:12:43",
-   "ad": "kart:088",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:09:16",
-   "son": "2026-09-20T23:14:19",
-   "ad": "kart:089",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:09:29",
-   "son": "2026-09-20T23:18:17",
-   "ad": "kart:090",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:09:56",
-   "son": "2026-09-20T23:15:36",
-   "ad": "kart:091",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:10:17",
-   "son": "2026-09-20T23:18:21",
-   "ad": "kart:092",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:10:35",
-   "son": "2026-09-20T23:15:01",
-   "ad": "kart:093",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:10:38",
-   "son": "2026-09-20T23:15:02",
-   "ad": "kart:094",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:10:51",
-   "son": "2026-09-20T23:19:39",
-   "ad": "kart:095",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:11:31",
-   "son": "2026-09-20T23:15:34",
-   "ad": "kart:096",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:12:43",
-   "son": "2026-09-20T23:17:44",
-   "ad": "kart:097",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:13:34",
-   "son": "2026-09-20T23:25:19",
-   "ad": "kart:098",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:14:10",
-   "son": "2026-09-20T23:22:29",
-   "ad": "kart:099",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:14:19",
-   "son": "2026-09-20T23:19:44",
-   "ad": "kart:100",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:14:45",
-   "son": "2026-09-20T23:19:04",
-   "ad": "kart:101",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:15:01",
-   "son": "2026-09-20T23:19:42",
-   "ad": "kart:102",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:15:02",
-   "son": "2026-09-20T23:23:40",
-   "ad": "kart:103",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:15:13",
-   "son": "2026-09-20T23:19:22",
-   "ad": "kart:104",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:15:34",
-   "son": "2026-09-20T23:19:43",
-   "ad": "kart:105",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:15:36",
    "son": "2026-09-20T23:25:34",
-   "ad": "kart:106",
+   "ad": "kart:001–110",
    "gizli": 0,
-   "alt": []
+   "alt": [],
+   "birlesen": 110,
+   "kural": "seri"
   },
   {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:17:17",
-   "son": "2026-09-20T23:19:40",
-   "ad": "kart:107",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:17:44",
-   "son": "2026-09-20T23:25:14",
-   "ad": "kart:108",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:18:17",
-   "son": "2026-09-20T23:22:08",
-   "ad": "kart:109",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:18:21",
-   "son": "2026-09-20T23:22:00",
-   "ad": "kart:110",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
+   "kosu": 107,
    "asistan": 0,
    "kaynak": [
     "is_akisi"
@@ -6270,1600 +4369,12 @@
     "reader"
    ],
    "ilk": "2026-09-20T23:19:04",
-   "son": "2026-09-20T23:26:07",
-   "ad": "denet:003",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:19:22",
-   "son": "2026-09-20T23:25:26",
-   "ad": "denet:001",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:19:39",
-   "son": "2026-09-20T23:25:20",
-   "ad": "denet:009",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:19:40",
-   "son": "2026-09-20T23:25:19",
-   "ad": "denet:011",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:19:42",
-   "son": "2026-09-20T23:26:37",
-   "ad": "denet:008",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:19:43",
-   "son": "2026-09-20T23:25:28",
-   "ad": "denet:014",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:19:44",
    "son": "2026-09-20T23:27:07",
-   "ad": "denet:012",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:22:00",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:004",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:22:08",
-   "son": "2026-09-20T23:25:34",
-   "ad": "denet:006",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:22:29",
-   "son": "2026-09-20T23:25:18",
-   "ad": "denet:005",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:23:40",
-   "son": "2026-09-20T23:25:16",
-   "ad": "denet:010",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:14",
-   "son": "2026-09-20T23:25:15",
-   "ad": "denet:002",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:15",
-   "son": "2026-09-20T23:25:15",
-   "ad": "denet:007",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:15",
-   "son": "2026-09-20T23:25:16",
-   "ad": "denet:016",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:15",
-   "son": "2026-09-20T23:25:15",
-   "ad": "denet:020",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:16",
-   "son": "2026-09-20T23:25:17",
-   "ad": "denet:013",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:16",
-   "son": "2026-09-20T23:25:16",
-   "ad": "denet:015",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:16",
-   "son": "2026-09-20T23:25:16",
-   "ad": "denet:017",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:16",
-   "son": "2026-09-20T23:25:17",
-   "ad": "denet:023",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:17",
-   "son": "2026-09-20T23:25:17",
-   "ad": "denet:018",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:17",
-   "son": "2026-09-20T23:25:17",
-   "ad": "denet:019",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:17",
-   "son": "2026-09-20T23:25:18",
-   "ad": "denet:021",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:17",
-   "son": "2026-09-20T23:25:17",
-   "ad": "denet:024",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:17",
-   "son": "2026-09-20T23:25:18",
-   "ad": "denet:025",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:17",
-   "son": "2026-09-20T23:25:17",
-   "ad": "denet:027",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:18",
-   "son": "2026-09-20T23:25:18",
-   "ad": "denet:022",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:18",
-   "son": "2026-09-20T23:25:18",
-   "ad": "denet:026",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:18",
-   "son": "2026-09-20T23:25:18",
-   "ad": "denet:028",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:18",
-   "son": "2026-09-20T23:25:19",
-   "ad": "denet:029",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:18",
-   "son": "2026-09-20T23:25:19",
-   "ad": "denet:031",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:18",
-   "son": "2026-09-20T23:25:18",
-   "ad": "denet:032",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:18",
-   "son": "2026-09-20T23:25:19",
-   "ad": "denet:034",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:19",
-   "son": "2026-09-20T23:25:19",
-   "ad": "denet:030",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:19",
-   "son": "2026-09-20T23:25:19",
-   "ad": "denet:033",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:19",
-   "son": "2026-09-20T23:25:19",
-   "ad": "denet:035",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:19",
-   "son": "2026-09-20T23:25:20",
-   "ad": "denet:036",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:19",
-   "son": "2026-09-20T23:25:20",
-   "ad": "denet:037",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:19",
-   "son": "2026-09-20T23:25:20",
-   "ad": "denet:038",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:19",
-   "son": "2026-09-20T23:25:19",
-   "ad": "denet:039",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:19",
-   "son": "2026-09-20T23:25:20",
-   "ad": "denet:040",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:19",
-   "son": "2026-09-20T23:25:20",
-   "ad": "denet:041",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:19",
-   "son": "2026-09-20T23:25:19",
-   "ad": "denet:042",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:19",
-   "son": "2026-09-20T23:25:19",
-   "ad": "denet:046",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:20",
-   "son": "2026-09-20T23:25:20",
-   "ad": "denet:043",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:20",
-   "son": "2026-09-20T23:25:20",
-   "ad": "denet:044",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:20",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:045",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:20",
-   "son": "2026-09-20T23:25:20",
-   "ad": "denet:047",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:20",
-   "son": "2026-09-20T23:25:20",
-   "ad": "denet:048",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:20",
-   "son": "2026-09-20T23:25:20",
-   "ad": "denet:049",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:20",
-   "son": "2026-09-20T23:25:20",
-   "ad": "denet:050",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:20",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:051",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:20",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:052",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:20",
-   "son": "2026-09-20T23:25:20",
-   "ad": "denet:053",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:20",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:054",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:20",
-   "son": "2026-09-20T23:25:20",
-   "ad": "denet:056",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:20",
-   "son": "2026-09-20T23:25:20",
-   "ad": "denet:057",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:20",
-   "son": "2026-09-20T23:25:20",
-   "ad": "denet:059",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:20",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:060",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:20",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:061",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:055",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:058",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:063",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:064",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:065",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:067",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:068",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:069",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:070",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:071",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:072",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:073",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:21",
-   "ad": "denet:074",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:075",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:076",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:078",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:080",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:21",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:083",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:062",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:066",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:077",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:079",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:081",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:082",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:084",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:085",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:086",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:087",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:088",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:089",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:090",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:091",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:22",
-   "ad": "denet:093",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:094",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:096",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:22",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:097",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:23",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:092",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:23",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:095",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:23",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:099",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:23",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:100",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:23",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:101",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:23",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:102",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:23",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:103",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:23",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:104",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:23",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:105",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:23",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:107",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:23",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:109",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-20T23:25:23",
-   "son": "2026-09-20T23:25:23",
-   "ad": "denet:110",
-   "gizli": 0,
-   "alt": []
+   "ad": "denet:001–110",
+   "gizli": 0,
+   "alt": [],
+   "birlesen": 107,
+   "kural": "seri"
   },
   {
    "kosu": 1,
@@ -11676,7 +8187,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
+   "kosu": 2,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -11685,10 +8196,12 @@
     "site"
    ],
    "ilk": "2026-09-22T17:55:50",
-   "son": "2026-09-22T18:06:46",
-   "ad": "ÖZ-DENETİM · 2. TUR · magician standardı 12. satır.",
+   "son": "2026-09-22T19:12:47",
+   "ad": "ÖZ-DENETİM · 2.–3. TUR · magician standardı 12. satır.",
    "gizli": 0,
-   "alt": []
+   "alt": [],
+   "birlesen": 2,
+   "kural": "tur"
   },
   {
    "kosu": 1,
@@ -11702,21 +8215,6 @@
    "ilk": "2026-09-22T18:19:12",
    "son": "2026-09-22T18:20:04",
    "ad": "ÖZ-DENETİM BEŞİNCİ TUR. Yeni kural: tablo son head'de yeniden ölçülmeden 'geçti' yazılmaz. Bu koşu o yeniden ölçüm.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-22T18:43:55",
-   "son": "2026-09-22T19:12:47",
-   "ad": "ÖZ-DENETİM · 3. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12051,7 +8549,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
+   "kosu": 7,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -12060,10 +8558,12 @@
     "site"
    ],
    "ilk": "2026-09-22T22:26:37",
-   "son": "2026-09-22T22:39:38",
-   "ad": "ÖZ-DENETİM · F7 · 1. TUR · magician standardı 12. satır.",
+   "son": "2026-09-23T01:01:33",
+   "ad": "ÖZ-DENETİM · F7 · 1.–7. TUR · magician standardı 12. satır.",
    "gizli": 0,
-   "alt": []
+   "alt": [],
+   "birlesen": 7,
+   "kural": "tur"
   },
   {
    "kosu": 1,
@@ -12093,21 +8593,6 @@
    "son": "2026-09-22T22:56:02",
    "ad": "Independently refute ████ GEO delivery",
    "gizli": 1,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-22T22:49:37",
-   "son": "2026-09-22T23:05:25",
-   "ad": "ÖZ-DENETİM · F7 · 2. TUR · magician standardı 12. satır.",
-   "gizli": 0,
    "alt": []
   },
   {
@@ -12204,21 +8689,6 @@
    "kosu": 1,
    "asistan": 0,
    "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-22T23:14:32",
-   "son": "2026-09-22T23:32:19",
-   "ad": "ÖZ-DENETİM · F7 · 3. TUR · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
     "is_akisi"
    ],
    "sahip": [
@@ -12227,21 +8697,6 @@
    "ilk": "2026-09-22T23:18:33",
    "son": "2026-09-22T23:19:23",
    "ad": "doğrula:chatgpt",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-22T23:35:17",
-   "son": "2026-09-22T23:51:30",
-   "ad": "ÖZ-DENETİM · F7 · 4. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -12381,21 +8836,6 @@
    "alt": []
   },
   {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-22T23:54:53",
-   "son": "2026-09-23T00:09:00",
-   "ad": "ÖZ-DENETİM · F7 · 5. TUR · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
    "kosu": 4,
    "asistan": 0,
    "kaynak": [
@@ -12474,21 +8914,6 @@
    "kosu": 1,
    "asistan": 0,
    "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T00:11:58",
-   "son": "2026-09-23T00:30:34",
-   "ad": "ÖZ-DENETİM · F7 · 6. TUR · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
     "is_akisi"
    ],
    "sahip": [
@@ -12546,22 +8971,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T00:36:50",
-   "son": "2026-09-23T01:01:33",
-   "ad": "ÖZ-DENETİM · F7 · 7. TUR · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
+   "kosu": 3,
    "asistan": 0,
    "kaynak": [
     "is_akisi"
@@ -12570,43 +8980,15 @@
     "reader"
    ],
    "ilk": "2026-09-23T00:52:13",
-   "son": "2026-09-23T00:54:21",
-   "ad": "üret:1",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-23T00:52:14",
    "son": "2026-09-23T00:54:43",
-   "ad": "üret:2",
+   "ad": "üret:1–3",
    "gizli": 0,
-   "alt": []
+   "alt": [],
+   "birlesen": 3,
+   "kural": "seri"
   },
   {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-23T00:52:14",
-   "son": "2026-09-23T00:54:08",
-   "ad": "üret:3",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
+   "kosu": 8,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -12615,13 +8997,15 @@
     "site"
    ],
    "ilk": "2026-09-23T00:53:25",
-   "son": "2026-09-23T00:58:44",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 2. TUR · magician standardı 12. satır.",
+   "son": "2026-09-23T04:43:55",
+   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 2.–8. TUR · magician standardı 12. satır.",
    "gizli": 1,
-   "alt": []
+   "alt": [],
+   "birlesen": 7,
+   "kural": "tur"
   },
   {
-   "kosu": 2,
+   "kosu": 6,
    "asistan": 0,
    "kaynak": [
     "is_akisi"
@@ -12630,40 +9014,12 @@
     "reader"
    ],
    "ilk": "2026-09-23T00:54:44",
-   "son": "2026-09-23T01:22:20",
-   "ad": "jüri:1",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 2,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-23T00:54:46",
-   "son": "2026-09-23T01:22:33",
-   "ad": "jüri:2",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 2,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-23T00:54:46",
    "son": "2026-09-23T01:22:52",
-   "ad": "jüri:3",
+   "ad": "jüri:1–3",
    "gizli": 0,
-   "alt": []
+   "alt": [],
+   "birlesen": 3,
+   "kural": "seri"
   },
   {
    "kosu": 10,
@@ -12786,7 +9142,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
+   "kosu": 6,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -12795,10 +9151,12 @@
     "site"
    ],
    "ilk": "2026-09-23T01:12:10",
-   "son": "2026-09-23T01:29:08",
-   "ad": "ÖZ-DENETİM · F7b · 8. TUR · magician standardı 12. satır.",
+   "son": "2026-09-23T03:21:06",
+   "ad": "ÖZ-DENETİM · F7b · 8.–13. TUR · magician standardı 12. satır.",
    "gizli": 0,
-   "alt": []
+   "alt": [],
+   "birlesen": 6,
+   "kural": "tur"
   },
   {
    "kosu": 1,
@@ -12831,21 +9189,6 @@
    "alt": []
   },
   {
-   "kosu": 2,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T01:24:28",
-   "son": "2026-09-23T01:43:02",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 3. TUR · magician standardı 12. satır.",
-   "gizli": 1,
-   "alt": []
-  },
-  {
    "kosu": 4,
    "asistan": 0,
    "kaynak": [
@@ -12861,82 +9204,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T01:35:16",
-   "son": "2026-09-23T01:54:02",
-   "ad": "ÖZ-DENETİM · F7b · 9. TUR · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T01:53:48",
-   "son": "2026-09-23T02:12:50",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 4. TUR · magician standardı 12. satır.",
-   "gizli": 1,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T02:03:12",
-   "son": "2026-09-23T02:17:42",
-   "ad": "ÖZ-DENETİM · F7b · 10. TUR · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T02:22:12",
-   "son": "2026-09-23T02:41:22",
-   "ad": "ÖZ-DENETİM · F7b · 11. TUR · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T02:27:58",
-   "son": "2026-09-23T02:42:05",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 5. TUR · magician standardı 12. satır.",
-   "gizli": 1,
-   "alt": []
-  },
-  {
-   "kosu": 1,
+   "kosu": 10,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -12945,100 +9213,12 @@
     "site"
    ],
    "ilk": "2026-09-23T02:31:07",
-   "son": "2026-09-23T02:45:39",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 1. TUR · magician standardı 12. satır.",
+   "son": "2026-09-23T07:50:51",
+   "ad": "ÖZ-DENETİM · recla.app/insider-test · 1.–10. TUR · magician standardı 12. satır.",
    "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T02:44:35",
-   "son": "2026-09-23T03:01:47",
-   "ad": "ÖZ-DENETİM · F7b · 12. TUR · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T02:48:50",
-   "son": "2026-09-23T03:09:50",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 6. TUR · magician standardı 12. satır.",
-   "gizli": 1,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T02:54:45",
-   "son": "2026-09-23T03:03:57",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 2. TUR · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T03:03:19",
-   "son": "2026-09-23T03:21:06",
-   "ad": "ÖZ-DENETİM · F7b · 13. TUR · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T03:14:18",
-   "son": "2026-09-23T03:29:30",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 3. TUR · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T03:19:02",
-   "son": "2026-09-23T03:36:15",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 7. TUR · magician standardı 12. satır.",
-   "gizli": 1,
-   "alt": []
+   "alt": [],
+   "birlesen": 10,
+   "kural": "tur"
   },
   {
    "kosu": 1,
@@ -13053,21 +9233,6 @@
    "son": "2026-09-23T03:35:03",
    "ad": "ÖZ-DENETİM: Yeni sayfa recla.app/robotla-konus. Kaynak HTML: ████ · üretici…",
    "gizli": 1,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T03:32:20",
-   "son": "2026-09-23T03:48:46",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 4. TUR · magician standardı 12. satır.",
-   "gizli": 0,
    "alt": []
   },
   {
@@ -13109,36 +9274,6 @@
    "sahip": [
     "site"
    ],
-   "ilk": "2026-09-23T04:22:25",
-   "son": "2026-09-23T04:43:55",
-   "ad": "ÖZ-DENETİM · ████ müşteri portalı · 8. TUR · magician standardı 12. satır.",
-   "gizli": 1,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T04:22:49",
-   "son": "2026-09-23T04:42:13",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 5. TUR · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
    "ilk": "2026-09-23T04:22:56",
    "son": "2026-09-23T04:31:56",
    "ad": "ÖZ-DENETİM 4. TUR. 3. tur KALDI dedi ve bu sayfanın dosyalarıyla giderilebilecek üç düzeltme verdi; üçü de uygulandı. Güncel sayfa…",
@@ -13146,7 +9281,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
+   "kosu": 2,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -13155,10 +9290,12 @@
     "site"
    ],
    "ilk": "2026-09-23T04:33:36",
-   "son": "2026-09-23T04:43:31",
-   "ad": "ÖZ-DENETİM 5. TUR. 4. tur KALDI dedi ve üç düzeltme verdi; üçü uygulandı. Güncel sayfa…",
+   "son": "2026-09-23T04:55:15",
+   "ad": "ÖZ-DENETİM 5.–6. TUR. 4.–5. tur KALDI dedi ve üç düzeltme verdi; üçü uygulandı. Güncel sayfa…",
    "gizli": 0,
-   "alt": []
+   "alt": [],
+   "birlesen": 2,
+   "kural": "tur"
   },
   {
    "kosu": 1,
@@ -13224,21 +9361,6 @@
    "kosu": 1,
    "asistan": 0,
    "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T04:42:59",
-   "son": "2026-09-23T05:00:52",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 6. TUR · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
     "is_akisi"
    ],
    "sahip": [
@@ -13247,21 +9369,6 @@
    "ilk": "2026-09-23T04:43:25",
    "son": "2026-09-23T04:51:40",
    "ad": "envanter",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T04:45:13",
-   "son": "2026-09-23T04:55:15",
-   "ad": "ÖZ-DENETİM 6. TUR. 5. tur KALDI dedi ve üç düzeltme verdi; üçü uygulandı. Güncel sayfa…",
    "gizli": 0,
    "alt": []
   },
@@ -13442,21 +9549,6 @@
    "ilk": "2026-09-23T04:57:43",
    "son": "2026-09-23T05:21:01",
    "ad": "yap:resend-gbp",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T05:02:27",
-   "son": "2026-09-23T05:16:36",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 7. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -13656,7 +9748,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
+   "kosu": 2,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -13665,10 +9757,12 @@
     "site"
    ],
    "ilk": "2026-09-23T05:24:22",
-   "son": "2026-09-23T05:37:05",
-   "ad": "ÖZ-DENETİM · terim: ████ → kaynak izi · 1. TUR · magician standardı 12. satır. Salt okuma: hiçbir proje dosyasına YAZMA.",
+   "son": "2026-09-23T05:57:36",
+   "ad": "ÖZ-DENETİM · terim: ████ → kaynak izi · 1.–2. TUR · magician standardı 12. satır. Salt okuma: hiçbir proje dosyasına YAZMA.",
    "gizli": 1,
-   "alt": []
+   "alt": [],
+   "birlesen": 2,
+   "kural": "tur"
   },
   {
    "kosu": 1,
@@ -13869,21 +9963,6 @@
    "kosu": 1,
    "asistan": 0,
    "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T05:50:28",
-   "son": "2026-09-23T05:57:36",
-   "ad": "ÖZ-DENETİM · terim: ████ → kaynak izi · 2. TUR · magician standardı 12. satır. Salt okuma: hiçbir proje dosyasına YAZMA.",
-   "gizli": 1,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
     "is_akisi"
    ],
    "sahip": [
@@ -13967,21 +10046,6 @@
    "ilk": "2026-09-23T06:20:36",
    "son": "2026-09-23T06:47:22",
    "ad": "düzelt:site",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T06:22:00",
-   "son": "2026-09-23T06:38:21",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 8. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -14136,21 +10200,6 @@
    "alt": []
   },
   {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T06:59:20",
-   "son": "2026-09-23T07:19:40",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 9. TUR · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
    "kosu": 2,
    "asistan": 0,
    "kaynak": [
@@ -14282,21 +10331,6 @@
    "ilk": "2026-09-23T07:20:30",
    "son": "2026-09-24T18:43:05",
    "ad": "doğrula",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T07:33:27",
-   "son": "2026-09-23T07:50:51",
-   "ad": "ÖZ-DENETİM · recla.app/insider-test · 10. TUR · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -14601,7 +10635,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
+   "kosu": 2,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -14610,10 +10644,12 @@
     "site"
    ],
    "ilk": "2026-09-23T10:31:48",
-   "son": "2026-09-23T10:41:04",
-   "ad": "ÖZ-DENETİM 2. TUR · Baloncuk ipucu \"bir daha dokun: kaynak izi\" · EN \"tap again: Source Trail\" · magician standardı 12. satır.",
+   "son": "2026-09-23T11:03:11",
+   "ad": "ÖZ-DENETİM 2.–3. TUR · Baloncuk ipucu \"bir daha dokun: kaynak izi\" · EN \"tap again: Source Trail\" · magician standardı 12. satır.",
    "gizli": 0,
-   "alt": []
+   "alt": [],
+   "birlesen": 2,
+   "kural": "tur"
   },
   {
    "kosu": 1,
@@ -14646,22 +10682,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T10:52:51",
-   "son": "2026-09-23T11:03:11",
-   "ad": "ÖZ-DENETİM 3. TUR · Baloncuk ipucu \"bir daha dokun: kaynak izi\" · EN \"tap again: Source Trail\" · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
+   "kosu": 2,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -14670,10 +10691,12 @@
     "satis"
    ],
    "ilk": "2026-09-23T10:54:46",
-   "son": "2026-09-23T11:07:41",
-   "ad": "GÖREV FİŞİ · satış robotu · karar-gorusmesi sistemi · 2. tur",
+   "son": "2026-09-23T11:14:52",
+   "ad": "GÖREV FİŞİ · satış robotu · karar-gorusmesi sistemi · 2.–3. tur",
    "gizli": 0,
-   "alt": []
+   "alt": [],
+   "birlesen": 2,
+   "kural": "tur"
   },
   {
    "kosu": 1,
@@ -14687,21 +10710,6 @@
    "ilk": "2026-09-23T10:58:25",
    "son": "2026-09-23T11:01:58",
    "ad": "Locate How-To Sell A Website transcript",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "satis"
-   ],
-   "ilk": "2026-09-23T11:08:36",
-   "son": "2026-09-23T11:14:52",
-   "ad": "GÖREV FİŞİ · satış robotu · karar-gorusmesi sistemi · 3. tur",
    "gizli": 0,
    "alt": []
   },
@@ -15531,7 +11539,7 @@
    "alt": []
   },
   {
-   "kosu": 2,
+   "kosu": 3,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -15540,10 +11548,12 @@
     "site"
    ],
    "ilk": "2026-09-23T19:48:39",
-   "son": "2026-09-23T20:05:22",
-   "ad": "ÖZ-DENETİM 4. TUR · son · Baloncuk ipucu \"bir daha dokun: kaynak izi\" · EN \"tap again: Source Trail\" · magician standardı 12. satır.",
+   "son": "2026-09-23T21:01:49",
+   "ad": "ÖZ-DENETİM 4.–5. TUR · son · Baloncuk ipucu \"bir daha dokun: kaynak izi\" · EN \"tap again: Source Trail\" · magician standardı 12. satır.",
    "gizli": 0,
-   "alt": []
+   "alt": [],
+   "birlesen": 2,
+   "kural": "tur"
   },
   {
    "kosu": 3,
@@ -15587,21 +11597,6 @@
    "ilk": "2026-09-23T20:44:17",
    "son": "2026-09-23T21:07:39",
    "ad": "öz-denetim+gövde",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-23T20:48:13",
-   "son": "2026-09-23T21:01:49",
-   "ad": "ÖZ-DENETİM 5. TUR · son · Baloncuk ipucu \"bir daha dokun: kaynak izi\" · EN \"tap again: Source Trail\" · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -16236,7 +12231,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
+   "kosu": 2,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -16245,10 +12240,12 @@
     "site"
    ],
    "ilk": "2026-09-24T02:06:33",
-   "son": "2026-09-24T02:13:09",
-   "ad": "ÖZ-DENETİM 1. TUR · /app müşteri paneli: ████ → \"kaynak izi\" + şirket kimliği + F8-F canonical · magician standardı 12. satır.",
+   "son": "2026-09-24T02:36:40",
+   "ad": "ÖZ-DENETİM 1.–2. TUR · /app müşteri paneli: ████ → \"kaynak izi\" + şirket kimliği + F8-F canonical · magician standardı 12. satır.",
    "gizli": 1,
-   "alt": []
+   "alt": [],
+   "birlesen": 2,
+   "kural": "tur"
   },
   {
    "kosu": 1,
@@ -16536,7 +12533,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
+   "kosu": 8,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -16545,10 +12542,12 @@
     "site"
    ],
    "ilk": "2026-09-24T02:12:43",
-   "son": "2026-09-24T02:26:08",
-   "ad": "ÖZ-DENETİM 1. TUR · dal canli-duzeltmeler · magician standardı 12. satır.",
+   "son": "2026-09-24T06:30:51",
+   "ad": "ÖZ-DENETİM 1.–8. TUR · dal canli-duzeltmeler · magician standardı 12. satır.",
    "gizli": 0,
-   "alt": []
+   "alt": [],
+   "birlesen": 8,
+   "kural": "tur"
   },
   {
    "kosu": 1,
@@ -16629,36 +12628,6 @@
    "kosu": 1,
    "asistan": 0,
    "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-24T02:26:17",
-   "son": "2026-09-24T02:36:40",
-   "ad": "ÖZ-DENETİM 2. TUR · /app müşteri paneli: ████ → \"kaynak izi\" + şirket kimliği + F8-F canonical · magician standardı 12. satır.",
-   "gizli": 1,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-24T02:30:49",
-   "son": "2026-09-24T02:43:28",
-   "ad": "ÖZ-DENETİM 2. TUR · dal canli-duzeltmeler · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
     "alt_ajan"
    ],
    "sahip": [
@@ -16704,36 +12673,6 @@
    "kosu": 1,
    "asistan": 0,
    "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-24T02:48:00",
-   "son": "2026-09-24T03:04:33",
-   "ad": "ÖZ-DENETİM 3. TUR · dal canli-duzeltmeler · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-24T03:10:28",
-   "son": "2026-09-24T03:28:43",
-   "ad": "ÖZ-DENETİM 4. TUR · dal canli-duzeltmeler · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
     "is_akisi"
    ],
    "sahip": [
@@ -16772,21 +12711,6 @@
    "ilk": "2026-09-24T03:44:36",
    "son": "2026-09-24T03:48:49",
    "ad": "doğrula-2",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-24T03:52:49",
-   "son": "2026-09-24T04:15:45",
-   "ad": "ÖZ-DENETİM 5. TUR · dal canli-duzeltmeler · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -16926,21 +12850,6 @@
    "alt": []
   },
   {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-24T04:57:24",
-   "son": "2026-09-24T05:13:12",
-   "ad": "ÖZ-DENETİM 6. TUR · dal canli-duzeltmeler · magician standardı 12. satır.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
    "kosu": 3,
    "asistan": 0,
    "kaynak": [
@@ -16997,21 +12906,6 @@
    "ilk": "2026-09-24T05:23:10",
    "son": "2026-09-24T05:42:28",
    "ad": "öz-denetim:B-canli",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-24T05:25:13",
-   "son": "2026-09-24T05:40:11",
-   "ad": "ÖZ-DENETİM 7. TUR · dal canli-duzeltmeler · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -17117,21 +13011,6 @@
    "ilk": "2026-09-24T06:12:15",
    "son": "2026-09-24T06:18:41",
    "ad": "doğrula-gövde",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-24T06:16:01",
-   "son": "2026-09-24T06:30:51",
-   "ad": "ÖZ-DENETİM 8. TUR · dal canli-duzeltmeler · magician standardı 12. satır.",
    "gizli": 0,
    "alt": []
   },
@@ -17481,7 +13360,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
+   "kosu": 3,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -17490,10 +13369,12 @@
     "site"
    ],
    "ilk": "2026-09-24T10:25:33",
-   "son": "2026-09-24T10:45:36",
-   "ad": "ÖZ-DENETİM 1. TUR · dal ████-████ · ████ beyanı: Stripe sözleri kalktı, bugünkü gerçek \" · magician standardı 12. satır.",
+   "son": "2026-09-24T18:44:26",
+   "ad": "ÖZ-DENETİM 1.–3. TUR · dal ████-████ · ████ beyanı: Stripe sözleri kalktı, bugünkü gerçek \" · magician standardı 12. satır.",
    "gizli": 3,
-   "alt": []
+   "alt": [],
+   "birlesen": 3,
+   "kural": "tur"
   },
   {
    "kosu": 1,
@@ -17586,7 +13467,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
+   "kosu": 2,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -17595,10 +13476,12 @@
     "site"
    ],
    "ilk": "2026-09-24T11:08:16",
-   "son": "2026-09-24T11:25:14",
-   "ad": "ÖZ-DENETİM 1. TUR · İş 1b · dal ████-████ · ████ portalı: tek pilot, iki çalışma biçimi kalktı\" · magician standardı 12. satır.",
+   "son": "2026-09-24T12:18:01",
+   "ad": "ÖZ-DENETİM 1.–2. TUR · İş 1b · dal ████-████ · ████ portalı: tek pilot, iki çalışma biçimi kalktı\" · magician standardı 12. satır.",
    "gizli": 3,
-   "alt": []
+   "alt": [],
+   "birlesen": 2,
+   "kural": "tur"
   },
   {
    "kosu": 1,
@@ -17673,36 +13556,6 @@
    "son": "2026-09-24T12:21:53",
    "ad": "öz-denetim:1b",
    "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-24T11:43:11",
-   "son": "2026-09-24T12:02:58",
-   "ad": "ÖZ-DENETİM 2. TUR · dal ████-████ · ████ beyanı: Stripe sözleri kalktı, bugünkü gerçek \" · magician standardı 12. satır.",
-   "gizli": 3,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-24T12:03:11",
-   "son": "2026-09-24T12:18:01",
-   "ad": "ÖZ-DENETİM 2. TUR · İş 1b · dal ████-████ · ████ portalı: tek pilot, iki çalışma biçimi kalktı\" · magician standardı 12. satır.",
-   "gizli": 3,
    "alt": []
   },
   {
@@ -17991,7 +13844,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
+   "kosu": 4,
    "asistan": 0,
    "kaynak": [
     "is_akisi"
@@ -18000,55 +13853,12 @@
     "reader"
    ],
    "ilk": "2026-09-24T17:56:47",
-   "son": "2026-09-24T17:59:50",
-   "ad": "doğrula:0",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-24T17:56:49",
-   "son": "2026-09-24T17:59:58",
-   "ad": "doğrula:1",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-24T17:56:49",
    "son": "2026-09-24T18:00:54",
-   "ad": "doğrula:2",
+   "ad": "doğrula:0–3",
    "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "is_akisi"
-   ],
-   "sahip": [
-    "reader"
-   ],
-   "ilk": "2026-09-24T17:56:49",
-   "son": "2026-09-24T17:59:02",
-   "ad": "doğrula:3",
-   "gizli": 0,
-   "alt": []
+   "alt": [],
+   "birlesen": 4,
+   "kural": "seri"
   },
   {
    "kosu": 2,
@@ -18243,21 +14053,6 @@
    "son": "2026-09-24T18:32:00",
    "ad": "planla",
    "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-24T18:31:30",
-   "son": "2026-09-24T18:44:26",
-   "ad": "ÖZ-DENETİM 3. TUR · dal ████-████ · ████ beyanı: Stripe sözleri kalktı, bugünkü gerçek \" · magician standardı 12. satır.",
-   "gizli": 3,
    "alt": []
   },
   {
@@ -19431,7 +15226,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
+   "kosu": 7,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -19440,10 +15235,12 @@
     "site"
    ],
    "ilk": "2026-09-25T04:39:11",
-   "son": "2026-09-25T04:56:29",
-   "ad": "ÖZ-DENETİM 4. TUR · dal robots-canli · magician standardı 12. satır. tek koşu, paralel koşu yok.",
+   "son": "2026-09-25T11:15:55",
+   "ad": "ÖZ-DENETİM 4.–10. TUR · dal robots-canli · magician standardı 12. satır. tek koşu, paralel koşu yok.",
    "gizli": 0,
-   "alt": []
+   "alt": [],
+   "birlesen": 7,
+   "kural": "tur"
   },
   {
    "kosu": 1,
@@ -19577,21 +15374,6 @@
    "ilk": "2026-09-25T05:07:02",
    "son": "2026-09-25T05:17:13",
    "ad": "denetçi:#66",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-25T05:10:24",
-   "son": "2026-09-25T05:37:29",
-   "ad": "ÖZ-DENETİM 5. TUR · dal robots-canli · magician standardı 12. satır. tek koşu, paralel koşu yok.",
    "gizli": 0,
    "alt": []
   },
@@ -19749,51 +15531,6 @@
    "kosu": 1,
    "asistan": 0,
    "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-25T08:32:55",
-   "son": "2026-09-25T08:51:12",
-   "ad": "ÖZ-DENETİM 6. TUR · dal robots-canli · magician standardı 12. satır. tek koşu, paralel koşu yok.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-25T09:11:41",
-   "son": "2026-09-25T09:30:52",
-   "ad": "ÖZ-DENETİM 7. TUR · dal robots-canli · magician standardı 12. satır. tek koşu, paralel koşu yok.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-25T09:44:03",
-   "son": "2026-09-25T10:04:36",
-   "ad": "ÖZ-DENETİM 8. TUR · dal robots-canli · magician standardı 12. satır. tek koşu, paralel koşu yok.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
     "alt_ajan"
    ],
    "sahip": [
@@ -19802,21 +15539,6 @@
    "ilk": "2026-09-25T10:05:42",
    "son": "2026-09-25T10:25:22",
    "ad": "n8n IF metin-true hatası: PR + kapı testi",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-25T10:14:49",
-   "son": "2026-09-25T10:32:56",
-   "ad": "ÖZ-DENETİM 9. TUR · dal robots-canli · magician standardı 12. satır. tek koşu, paralel koşu yok.",
    "gizli": 0,
    "alt": []
   },
@@ -19851,7 +15573,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
+   "kosu": 2,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -19860,25 +15582,12 @@
     "site"
    ],
    "ilk": "2026-09-25T10:57:26",
-   "son": "2026-09-25T11:05:27",
-   "ad": "ÖZ-DENETİM 1. TUR · dal favicon-ucgen · PR henüz açılmadı · magician standardı 12. satır. Tek koşu, paralel koşu yok. Depoya ve canlıya…",
+   "son": "2026-09-25T11:47:40",
+   "ad": "ÖZ-DENETİM 1.–2. TUR · dal favicon-ucgen · PR henüz açılmadı · magician standardı 12. satır. Tek koşu, paralel koşu yok. Depoya ve canlıya…",
    "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-25T11:08:27",
-   "son": "2026-09-25T11:15:55",
-   "ad": "ÖZ-DENETİM 10. TUR · dal robots-canli · magician standardı 12. satır. tek koşu, paralel koşu yok.",
-   "gizli": 0,
-   "alt": []
+   "alt": [],
+   "birlesen": 2,
+   "kural": "tur"
   },
   {
    "kosu": 1,
@@ -19967,21 +15676,6 @@
    "ilk": "2026-09-25T11:32:51",
    "son": "2026-09-25T12:08:45",
    "ad": "Logo eylem kavramları 2. tur",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-25T11:38:53",
-   "son": "2026-09-25T11:47:40",
-   "ad": "ÖZ-DENETİM 2. TUR · dal favicon-ucgen · PR henüz açılmadı · magician standardı 12. satır. Tek koşu, paralel koşu yok. Depoya ve canlıya…",
    "gizli": 0,
    "alt": []
   },
@@ -21167,7 +16861,7 @@
    "alt": []
   },
   {
-   "kosu": 1,
+   "kosu": 2,
    "asistan": 0,
    "kaynak": [
     "robot_sh"
@@ -21176,10 +16870,12 @@
     "site"
    ],
    "ilk": "2026-09-26T00:44:24",
-   "son": "2026-09-26T00:56:23",
-   "ad": "ÖZ-DENETİM 2. TUR · magician 12. satır.",
+   "son": "2026-09-26T01:06:16",
+   "ad": "ÖZ-DENETİM 2.–3. TUR · magician 12. satır.",
    "gizli": 0,
-   "alt": []
+   "alt": [],
+   "birlesen": 2,
+   "kural": "tur"
   },
   {
    "kosu": 1,
@@ -21193,21 +16889,6 @@
    "ilk": "2026-09-26T00:48:06",
    "son": "2026-09-26T01:01:43",
    "ad": "ÖZ-DENETİM · /robots · 5. koşu.",
-   "gizli": 0,
-   "alt": []
-  },
-  {
-   "kosu": 1,
-   "asistan": 0,
-   "kaynak": [
-    "robot_sh"
-   ],
-   "sahip": [
-    "site"
-   ],
-   "ilk": "2026-09-26T00:57:30",
-   "son": "2026-09-26T01:06:16",
-   "ad": "ÖZ-DENETİM 3. TUR · magician 12. satır.",
    "gizli": 0,
    "alt": []
   },

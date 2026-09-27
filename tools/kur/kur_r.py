@@ -449,12 +449,14 @@ _HERO_BAS = m.n                                   # hero anahtarları da kesme i
 P.append('<section class="hero">'
   '<h1 class="giris">' + m.s("Recla’yı Recla’nın robotları kuruyor.", "Recla is being built by Recla’s own robots.") + "</h1>" + k("a0GjG6td", "XJUqWH34") +
   '<p class="alt giris">' + m.s(
-     "%d robot, %d rolde %d asistan robot koşusu, %d sistem ve %d araç: hepsi %s kadro envanterinde diskten ve kayıttan sayıldı; dökümleri aşağıda, robotların ve araçların ad ad listesi ayrı sayfada. Hizmet bölümlerindeki @@TOPLAM@@ satırın her birinin yanında ya “kurulu” ya “inşa ediliyor” yazar; ikisi arasında bir şey yok. Her hizmet satırının kaynak izi de yanında."
-     % (ENS["robot"], ENS["asistan_rol"], ENS["asistan_kosu"], ENS["sistem"], ENS["arac_tam"], ENV_TR),
-     "%d robots, %d assistant robot runs in %d roles, %d systems and %d tools: all counted from disk and records in the crew inventory of %s; the breakdowns are below, and every robot and tool by name is on a separate page. Each of the @@TOPLAM@@ rows in the service sections says either “installed” or “being built”; there is nothing in between. Each service row carries its Source Trail too."
-     % (ENS["robot"], ENS["asistan_kosu"], ENS["asistan_rol"], ENS["sistem"], ENS["arac_tam"], ENV_EN)) + "</p>" + k("UlyZHxIs", "XJUqWH34") +
+     "%d robot (görev adıyla robotların %d koşusu yanında), %d rolde %d asistan robot koşusu, %d sistem ve %d araç: hepsi %s kadro envanterinde diskten ve kayıttan sayıldı; aynı işin tekrarları tek robot sayıldı, kuralı robot listesinin başında. Dökümleri aşağıda, robotların ve araçların ad ad listesi ayrı sayfada. Hizmet bölümlerindeki @@TOPLAM@@ satırın her birinin yanında ya “kurulu” ya “inşa ediliyor” yazar; ikisi arasında bir şey yok. Her hizmet satırının kaynak izi de yanında."
+     % (ENS["robot"], ENS["gorev_kosu"], ENS["asistan_rol"], ENS["asistan_kosu"], ENS["sistem"], ENS["arac_tam"], ENV_TR),
+     "%d robots (with the %d runs of the task-named robots beside them), %d assistant robot runs in %d roles, %d systems and %d tools: all counted from disk and records in the crew inventory of %s; repeats of the same job were counted as one robot, the rule is at the top of the robot list. The breakdowns are below, and every robot and tool by name is on a separate page. Each of the @@TOPLAM@@ rows in the service sections says either “installed” or “being built”; there is nothing in between. Each service row carries its Source Trail too."
+     % (ENS["robot"], ENS["gorev_kosu"], ENS["asistan_kosu"], ENS["asistan_rol"], ENS["sistem"], ENS["arac_tam"], ENV_EN)) + "</p>" + k("UlyZHxIs", "XJUqWH34") +
   '<div class="sifir giris">'
     '<div><b data-sayac>' + str(ENS["robot"]) + '</b><span>' + m.s("robot", "robots") + "</span></div>"
+    # K50: tekil robot sayısının yanında görev/koşu sayısı (aynı işin tekrarları tek robot; koşular burada)
+    '<div><b data-sayac>' + str(ENS["gorev_kosu"]) + '</b><span>' + m.s("görev koşusu", "task runs") + "</span></div>"
     '<div><b data-sayac>' + str(ENS["asistan_rol"]) + '</b><span>' + m.s("asistan robot rolü", "assistant robot roles") + "</span></div>"
     '<div><b data-sayac>' + str(ENS["asistan_kosu"]) + '</b><span>' + m.s("asistan robot koşusu", "assistant robot runs") + "</span></div>"
     '<div><b data-sayac>' + str(ENS["sistem"]) + '</b><span>' + m.s("sistem · @@KURULU@@’%s kurulu hizmet" % __import__("kur_ortak").sayi_iyelik(len(O["skiller"])), "systems · @@KURULU@@ installed services") + "</span></div>"
