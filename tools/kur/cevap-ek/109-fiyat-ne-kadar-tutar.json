@@ -136,22 +136,6 @@
    },
    {
     "h": [
-     "Ölçülmüş örnek: bir ölçümün iç maliyeti",
-     "A measured example: the internal cost of one measurement"
-    ],
-    "bloklar": [
-     {
-      "tur": "p",
-      "tr": "Recla kendi yapay zekâ görünürlüğünü ölçerken maliyeti de kaydediyor: {o3_soru} soru üç yapay zekâ motoruna (Claude, ChatGPT, Perplexity) soruldu; model ücreti toplam {o3_dolar_tr} dolar tuttu, yani dört dolardan az (24 Eylül 2026). Bu Recla'nın kendi iç maliyeti; sana fiyat değil. Aynı ölçümde Recla'nın adının geçmediği {o3_marka_disi_n} soruda Recla hiçbir motorda anılmadı; ayrıntı [Recla'nın kendi vakasında](/vaka/recla-geo).",
-      "en": "Recla records the cost when it measures its own AI visibility: {o3_soru} questions were asked to three AI engines (Claude, ChatGPT, Perplexity); model fees came to {o3_dolar_en} US dollars in total, less than four dollars (24 September 2026). That is Recla's own internal cost, not a price to you. In the same measurement Recla was not named by any engine in the {o3_marka_disi_n} questions without its name; details in [Recla's own case](/vaka/recla-geo).",
-      "iz": [
-       "XJUqWH34"
-      ]
-     }
-    ]
-   },
-   {
-    "h": [
      "Başka bir teklifi nasıl karşılaştırırsın",
      "How to compare another offer"
     ],

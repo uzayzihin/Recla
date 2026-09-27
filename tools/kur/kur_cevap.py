@@ -854,7 +854,69 @@ def sayfa_rel(s):
 
 
 # --- SAYFALAR --------------------------------------------------------------------------------------------------------
+def tek_kaynak(s):
+    """Öz-denetim A2 (şef 27 Eyl): CM.TEK_KAYNAK'taki cümle yalnız ev sayfasında tam; öbür sayfalarda kısa işaretle değişir ya da
+    düşer. Sayfanın kopyası döner (kaynak veri değişmez). Boş kalan liste maddesi düşer."""
+    no = s["no"]
+    s = copy.deepcopy(s)
+    def cevir(x, dil):
+        for e in CM.TEK_KAYNAK:
+            if no not in e["ev"] and e[dil] in x:
+                x = x.replace(e[dil], e["yerine_" + dil])
+        return re.sub(r"\s{2,}", " ", x).strip()
+    def birim(u):
+        u["tr"], u["en"] = cevir(u["tr"], "tr"), cevir(u["en"], "en")
+    birim(s["kisa"])
+    for b in s["govde"]:
+        for x in b["bloklar"]:
+            if x["tur"] == "p":
+                birim(x)
+            elif x["tur"] == "liste":
+                for m in x["maddeler"]:
+                    birim(m)
+                x["maddeler"] = [m for m in x["maddeler"] if m["tr"].strip() or m["en"].strip()]
+            elif x["tur"] == "adim":
+                for a in x["adimlar"]:
+                    birim(a)
+    for q in s["sss"]:
+        birim(q)
+    return s
+
+def tek_kaynak_kapisi():
+    """Her TEK_KAYNAK satırı ev sayfalarından birinde gerçekten duruyor (yoksa satır bayat: DUR)."""
+    for e in CM.TEK_KAYNAK:
+        evler = [x for x in tum() if x["no"] in e["ev"]]
+        metin = " ".join(json.dumps(x, ensure_ascii=False).replace('\\"', '"') for x in evler)
+        if not evler or (e["tr"] not in metin and e["en"] not in metin):
+            dur("TEK_KAYNAK: %r ev sayfasında (%s) yok; satır bayat" % (e["tr"][:60], sorted(e["ev"])))
+
+# SAYFALAR ARASI TEKRAR (şef 27 Eyl, öz-denetim A1/A2): varsayılan dilde görünen paragraf ve maddelerde ≥12 sözcüklük aynı cümle
+# iki ya da daha çok sayfada = DUR. Gezinme (bağlantı listesi), künye, yazan/lejant/not satırları, ölçüm izi dışarıda. Bilinçli ortak
+# blok tek yerde tanımlı: yalnız K51 adım cümlesi (kur_ortak.adim_cumlesi, TR ve EN).
+TEKRAR_ESIK = 12
+def tekrar_kapisi(belgeler):
+    ortak = {katla(x) for x in O.adim_cumlesi()}
+    say, orj = {}, {}
+    for ad, doc in belgeler:
+        g = re.sub(r"<script\b.*?</script>|<style\b.*?</style>|<nav\b.*?</nav>", " ", doc.split("</head>", 1)[-1], flags=re.S)
+        for tag, oz, ic in re.findall(r"<(p|li)(\b[^>]*)>(.*?)</\1>", g, re.S):
+            if re.search(r'class="(imza|yazan|aciklama|not|eksen|vaka-rozet)"', oz) or 'data-neden="gezinme"' in oz:
+                continue
+            ic = re.sub(r'<code class="k">[^<]*</code>|<small class="olcum-iz">.*?</small>', " ", ic)
+            metin = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", ic))).strip()
+            for c in re.split(r"(?<=[.!?])\s+", metin):
+                k = katla(c.strip())
+                if len(c.split()) >= TEKRAR_ESIK and k not in ortak:
+                    say.setdefault(k, set()).add(ad); orj[k] = c.strip()
+    cok = sorted(((k, v) for k, v in say.items() if len(v) > 1), key=lambda x: -len(x[1]))
+    if cok:
+        dur("sayfalar arası birebir tekrar %d cümlede (≥%d sözcük; ortak metin tek kaynakta dursun, CM.TEK_KAYNAK): %s"
+            % (len(cok), TEKRAR_ESIK, " | ".join("%d sayfa: %s" % (len(v), orj[k][:80]) for k, v in cok[:6])))
+    return len(say)
+
 def cevap_sayfasi(s, Y, hedef=None):
+    ek_s = ek_mi(s)
+    s = tek_kaynak(s)
     S = Sayfa(s["dil"], Y)
     S.hedef = hedef
     url = sayfa_url(s)
@@ -864,7 +926,7 @@ def cevap_sayfasi(s, Y, hedef=None):
     kisa_soru = s["soru"][0] if s["dil"] == "tr" else s["soru"][1]
     # Yol izinin son adımı: ölçülen hedef soruda numarası ("Soru 3"); ek sayfada numara basılmaz (99-URETICI-FISI m.13: "Soru 102"
     # sayısının kaynağı yok), sayfanın kısa adı basılır (başlığın " · Recla" öncesi · EN: sorunun kendisi).
-    son = ("Soru %d" % s["no"], "Question %d" % s["no"]) if not ek_mi(s) else (s["baslik"].replace(" · Recla", ""), s["soru"][1])
+    son = ("Soru %d" % s["no"], "Question %d" % s["no"]) if not ek_s else (s["baslik"].replace(" · Recla", ""), s["soru"][1])
     adimlar = [("/", "recla.app", "recla.app"), ("/cevaplar", "Cevaplar", "Answers"), (None, son[0], son[1])]
     S.ilk_sss = (S.v(*s["soru"]), S.v(s["kisa"]["tr"], s["kisa"]["en"]))
     parca = [JS_ISARET, '<main class="sayfa">', ust(None), dil_dugmesi(s["dil"]), yol_izi(S, adimlar),
@@ -1734,6 +1796,8 @@ def uret(hedef=None, sessiz=False):
     doc, S, bilgi = vaka_sayfasi(Y, M)
     plan.append(("vaka/recla-geo/index.html", doc, S, bilgi, ["Organization", "WebSite", "WebPage", "BreadcrumbList"], None, "weekly", "0.7"))
     kova_kapisi_bitti(KOVALAR, KULLANILAN)
+    tek_kaynak_kapisi()
+    tekrar_kapisi([(ad, doc) for ad, doc, *_ in plan])
     gelen_kapisi({ad: [h for _, h in S.hrefler] + re.findall(r'href="(/cevap/[^"#]+)', doc) for ad, doc, S, *_ in plan})
     son, harita, dis_say = [], [], {}
     for ad, doc, S, bilgi, tipler, faq, cf, pr in plan:
@@ -1843,6 +1907,8 @@ def sina():
         ("başlık 60'tan uzun", lambda: s(1).update(baslik=s(1)["baslik"] + " ve daha fazlası")),
         # İddia kovaları (şef 27 Eyl, magician 5): çipi düşen ders iddiası ve "iddia değil" birimde izsiz sayı basılmaz
         ("kova: çipsiz ders iddiası (kısa cevabın çipi düştü)", lambda: s(5)["kisa"].update(iz=[])),
+        # sayfalar arası birebir tekrar (şef 27 Eyl, öz-denetim A2): aynı ≥12 sözcüklük cümle iki sayfada
+        ("tekrar: aynı uzun cümle iki sayfada", lambda: [s(n)["kisa"].update(tr=s(n)["kisa"]["tr"] + " Bu cümle iki ayrı sayfada kelimesi kelimesine aynı duruyor ve tekrar kapısını sınamak için eklendi.") for n in (1, 2)]),
         ("kova: izsiz sayı ('iddia değil' tanıma rakam)", lambda: next(q for q in s(101)["sss"] if q["tr"].startswith("Reklamın ya da sayfanın"))
             .update(tr=next(q for q in s(101)["sss"] if q["tr"].startswith("Reklamın ya da sayfanın"))["tr"] + " Her 3 tıklamadan biri kaybolur.")),
         # K51 (şef kararı (i), 27 Eyl): Recla özneli "ajan" muafiyetle bile basılmaz; muaf türü olmayan "ajan" da basılmaz

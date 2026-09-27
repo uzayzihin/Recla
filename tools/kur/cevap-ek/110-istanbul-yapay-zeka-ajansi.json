@@ -115,8 +115,8 @@
        },
        {
         "tur": "p",
-        "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü. Ne sunuyor: reklamdan sonra müşterinin nerede kaçtığını bulan on beş dakikalık ücretsiz bir görüşme (teşhis) ve ardından tek bir kurulum; bu kurulum ya arayan müşteriyi karşılayan sayfa ile reklam, ya randevu sayfası, ya da harita aramasında görünürlük. Recla'nın iş listesinde bu satır şöyle: \"Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\" Konum: künyedeki adres Küçükçekmece, İstanbul. Sonuç: Bugüne kadar hiçbir müşteriye sonuç üretmedik. Fiyat: Teşhis sıfır. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
-        "en": "Recla (recla.app) is an AI product of PCS Yazılım. What it offers: a free fifteen-minute call (a diagnosis) that finds where customers are lost after the ad, followed by a single build; that build is either a page that receives the calling customer plus the ad, a booking page, or visibility in map search. In Recla's list of work, the line reads: \"Visibility in AI search. Recla built this on its own site; the robot that installs it for customers isn't ready yet.\" Location: the address in its imprint is Küçükçekmece, Istanbul. Results: We have produced results for no client yet. Price: Diagnosis: zero. The first project is free, only for the first case study. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
+        "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü. Ne sunuyor: reklamdan sonra müşterinin nerede kaçtığını bulan on beş dakikalık ücretsiz bir görüşme (teşhis) ve ardından tek bir kurulum; bu kurulum ya arayan müşteriyi karşılayan sayfa ile reklam, ya randevu sayfası, ya da harita aramasında görünürlük. Recla'nın iş listesinde bu satır şöyle: \"Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\" Konum: künyedeki adres Küçükçekmece, İstanbul. Sonuç: Recla bugüne kadar hiçbir müşteriye sonuç üretmedi. Fiyat: Teşhis sıfır. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
+        "en": "Recla (recla.app) is an AI product of PCS Yazılım. What it offers: a free fifteen-minute call (a diagnosis) that finds where customers are lost after the ad, followed by a single build; that build is either a page that receives the calling customer plus the ad, a booking page, or visibility in map search. In Recla's list of work, the line reads: \"Visibility in AI search. Recla built this on its own site; the robot that installs it for customers isn't ready yet.\" Location: the address in its imprint is Küçükçekmece, Istanbul. Results: Recla has produced results for no client yet. Price: Diagnosis: zero. The first project is free, only for the first case study. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
         "iz": [
          "XJUqWH34",
          "y4NFj4Nv"
@@ -150,15 +150,6 @@
    }
   ],
   "sss": [
-   {
-    "q": [
-     "'Istanbul Robot' diye aratınca ne çıkıyor?",
-     "What comes up when you search for 'Istanbul Robot'?"
-    ],
-    "tr": "25 Eylül'de Google'ın 'Istanbul Robot' için ilk beş arama önerisi bir robot müzesi, bir robotik yarışması ve robotik cerrahi üzerineydi; hiçbiri yapay zekâ ajansı değildi. Recla'nın sitesinde 'robot', Recla'nın işini yapan yazılım robotları demek. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen müşteriyi takip eder. Buradaki kaçak, reklamdan sonra kaybedilen müşteri.",
-    "en": "On 25 September, Google's first five search suggestions for 'Istanbul Robot' were about a robot museum, a robotics competition and robotic surgery; none was an AI agency. On Recla's site, 'robot' means the software robots that do Recla's work. Recla works in three steps: first it diagnoses the leak, then it builds the system that closes it, then it follows up with incoming customers. The leak here is the customer lost after the ad.",
-    "iz": []
-   },
    {
     "q": [
      "İstanbul'da GEO ajansı var mı?",

@@ -189,8 +189,8 @@
      },
      {
       "tur": "p",
-      "tr": "Recla üç adımda çalışır: teşhis ve teklif, kurulum, müşteri bulma ve takip; bu üç adımda bugün toplam on altı sistem kurulu (teşhis ve teklifte yedi, kurulumda yedi, müşteri bulma ve takipte iki). Recla bugüne kadar hiçbir müşteriye sonuç üretmedi; kurulu hizmetlerin kanıtı, Recla'nın kendi işinde çalışmış olmaları. Bu vekil kanıttır, müşteri sonucu değildir. Kayıtlar açık: [Recla'nın kadrosu](/robots), [robotların hareket defteri](/robots/hareket).",
-      "en": "Recla works in three steps: diagnosis and offer, setup, prospecting and follow-up; sixteen systems are installed across these steps today (seven in diagnosis and offer, seven in setup, two in prospecting and follow-up). Recla has produced results for no client yet; the proof for the installed services is that they ran on Recla's own work. That is proxy evidence, not a client result. The records are public: [Recla's crew page](/robots), [the robots' movement log](/robots/hareket).",
+      "tr": "{adim_tr} Bu üç adımda bugün toplam on altı sistem kurulu: teşhiste yedi, kurulumda yedi, takipte iki. Recla bugüne kadar hiçbir müşteriye sonuç üretmedi; kurulu hizmetlerin kanıtı, Recla'nın kendi işinde çalışmış olmaları. Bu vekil kanıttır, müşteri sonucu değildir. Kayıtlar açık: [Recla'nın kadrosu](/robots), [robotların hareket defteri](/robots/hareket).",
+      "en": "{adim_en} Sixteen systems are installed across these three steps today: seven in diagnosis, seven in setup, two in follow-up. Recla has produced results for no client yet; the proof for the installed services is that they ran on Recla's own work. That is proxy evidence, not a client result. The records are public: [Recla's crew page](/robots), [the robots' movement log](/robots/hareket).",
       "iz": [
        "XJUqWH34",
        "SJ9l98kf"

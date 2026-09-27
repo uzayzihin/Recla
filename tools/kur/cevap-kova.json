@@ -9,7 +9,7 @@
   },
   {
    "sayfa": 1,
-   "bas": "Recla'nın dayandığı kaynak kayıtlarında",
+   "bas": "Tam olarak aynı değil.",
    "kova": "degil",
    "neden": "tanım"
   },
@@ -308,13 +308,6 @@
    "kova": "olcum",
    "gun": "2026-09-25",
    "sorgu": "web araması, altı sorgu (metinde)"
-  },
-  {
-   "sayfa": 110,
-   "bas": "25 Eylül'de Google'ın 'Istanbul Robot'",
-   "kova": "olcum",
-   "gun": "2026-09-25",
-   "sorgu": "Google önerisi · Istanbul Robot"
   },
   {
    "sayfa": 110,

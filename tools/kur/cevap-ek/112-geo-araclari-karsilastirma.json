@@ -306,8 +306,8 @@
      "Recla bu listede neden var, zayıf yanı ne?",
      "Why is Recla on this list, and what is its weak point?"
     ],
-    "tr": "Çünkü bu sayfayı Recla yayımlıyor; kendini listeden çıkarsa okur neyle karşılaştıracağını bilemez. Zayıf yanları: müşteri sonucu sıfır, adı geçmeyen sorularda hiçbir asistan Recla'yı anmıyor, müşteri sitesine kurulum yapan robotu hazır değil. Bugüne kadar hiçbir müşteriye sonuç üretmedik.",
-    "en": "Because Recla publishes this page; if it left itself out, you couldn't tell what you are comparing it with. Its weak points: client results are zero, no assistant names Recla in questions without its name, and the robot that installs the work on client sites isn't ready. We have produced results for no client yet.",
+    "tr": "Çünkü bu sayfayı Recla yayımlıyor; kendini listeden çıkarsa okur neyle karşılaştıracağını bilemez. Zayıf yanları: müşteri sonucu sıfır, adı geçmeyen sorularda hiçbir asistan Recla'yı anmıyor, müşteri sitesine kurulum yapan robotu hazır değil. Recla bugüne kadar hiçbir müşteriye sonuç üretmedi.",
+    "en": "Because Recla publishes this page; if it left itself out, you couldn't tell what you are comparing it with. Its weak points: client results are zero, no assistant names Recla in questions without its name, and the robot that installs the work on client sites isn't ready. Recla has produced results for no client yet.",
     "iz": [
      "XJUqWH34"
     ]
