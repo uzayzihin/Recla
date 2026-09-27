@@ -26746,20 +26746,12 @@
    "id": "musteri",
    "parca": [
     {
-     "id": "musteri_tur",
-     "sayi": 0
-    },
-    {
-     "id": "ucretsiz_tur",
-     "sayi": 1
-    },
-    {
-     "id": "aday_tur",
-     "sayi": 1
+     "id": "musteri_kaydi",
+     "sayi": 11
     },
     {
      "id": "portal",
-     "sayi": 1
+     "sayi": 2
     },
     {
      "id": "ornek_portal",
@@ -26775,7 +26767,7 @@
     }
    ],
    "adlar": [],
-   "an": "2026-09-28T01:19:11"
+   "an": "2026-09-28T01:31:58"
   },
   {
    "id": "tuzak",
