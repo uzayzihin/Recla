@@ -1,5 +1,5 @@
 // /app v2: arayüz değişti, veri sözleşmesi aynı kalmalı.
-// Kilit main d1dcafe'deki app/index.html'den basıldı (test/kilit/app-sozlesme.json).
+// Kilit main d1dcafe'deki app/index.html'den basıldı (test/app-sozlesme.kilit.json; test/kilit/ dışında: o klasör Supervise kilit defterine bağlı, bu kilit ayrı bileşen).
 // Kırmızı örnek: kilitte olan bir uç koddan düşerse ya da habersiz yeni uç eklenirse test kırılır.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { sozlesme } from './app-sozlesme-cikar.mjs';
 
 const APP = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
-const KILIT = JSON.parse(readFileSync(new URL('./kilit/app-sozlesme.json', import.meta.url), 'utf8'));
+const KILIT = JSON.parse(readFileSync(new URL('./app-sozlesme.kilit.json', import.meta.url), 'utf8'));
 
 test('sözleşme uçları kilitle birebir aynı', () => {
   const simdi = sozlesme(APP);

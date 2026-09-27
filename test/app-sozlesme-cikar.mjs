@@ -1,6 +1,6 @@
 // /app veri sözleşmesi çıkarıcı: app/index.html'in dış dünyaya dokunduğu her uç.
 // Arayüz baştan yazılabilir; bu listedeki uçlar BOZULMAZ (28 Eyl /app v2 fişi).
-// Kilit: test/kilit/app-sozlesme.json (main d1dcafe'den basıldı). Yenilemek için:
+// Kilit: test/app-sozlesme.kilit.json (main d1dcafe'den basıldı). Yenilemek için:
 //   node test/app-sozlesme-cikar.mjs --kilit
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -28,7 +28,7 @@ export function sozlesme(metin) {
 
 if (process.argv.includes('--kilit')) {
   const metin = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
-  writeFileSync(new URL('./kilit/app-sozlesme.json', import.meta.url),
+  writeFileSync(new URL('./app-sozlesme.kilit.json', import.meta.url),
     JSON.stringify(sozlesme(metin), null, 2) + '\n');
   console.log('kilit yazıldı');
 }
