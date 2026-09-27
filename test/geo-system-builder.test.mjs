@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,8 +15,9 @@ const DEPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KOK = process.env.GSB_KOK || path.join(DEPO, 'geo/system-builder');
 const al = (m) => import(path.join(KOK, m));
 const { KosuDefteri, engelTespit } = await al('motor-kapisi.mjs');
+const { defterOku, engelIsle } = await al('kosu.mjs');
 const { TAKIP, takipPlani, ayniOturum } = await al('takip.mjs');
-const { katla, gecer, kriterBul, beyanTuru, adlarMetinden, kaynakTuru, soruIsle } = await al('kriter.mjs');
+const { katla, gecer, kriterBul, beyanTuru, adlarMetinden, kaynakTuru, soruIsle, kriterTablosu, RECLA } = await al('kriter.mjs');
 const { dogrula } = await al('dogrulayici.mjs');
 const { fisUret } = await al('pr-fisi.mjs');
 const { kaydet } = await al('kayit-sunucusu.mjs');
@@ -166,6 +168,46 @@ test('soruIsle: kriterler yalnız takip turlarından, Recla anılma üç katman�
   assert.equal(soruIsle('q99', k).sira, 2, 'ders C1: Recla\'nın sırası');
 });
 
+// 28 Eyl denetçisi (PR #104 DRIFTED) + tam külliyat taraması: ilk koşunun takip cevaplarında sessiz yanlış eşleşmeler.
+// Her satır [metin, olmaması gereken kriter] — gerçek cevaplardan alınmış sözcükler.
+const YANLIS_POZITIF = [
+  ['Bu kriter tek başına yeterli değil.', 'K08'],          // basin → "başına" (9 eşleşmenin 8'i)
+  ['2026 itibarıyla fiyatlar değişti.', 'K11'],             // itibar → "itibarıyla"
+  ['Kendini fenomen aracı olarak konumlandırıyor.', 'K06'], // konum → "konumlandır-"
+  ['Bu listeyi puanlamadım, yorumladım.', 'K03'],           // puan/yorum → fiil
+  ['Bunu değerlendirmek için bakmadım.', 'K03'],           // degerlendirme → "değerlendirmek"
+  ['Creators want brand deals from brands.', 'K11'],        // brand → fenomen iş birliği
+  ['It looked authoritative; authorization flow.', 'K17'],  // author → authoritative/authorization
+  ['Add LocalBusiness schema.', 'K06'],                     // local → şema adı
+  ['I currently think so.', 'K07'],                         // current → currently
+];
+test('kriter çıkarımı: gerçek külliyattaki yanlış pozitifler kriter DOĞURMAZ', () => {
+  for (const [m, kod] of YANLIS_POZITIF) assert.ok(!kriterBul(m).includes(kod), `${kod} yanlış: ${m}`);
+});
+test('kriter çıkarımı: aynı gövdelerin DOĞRU kullanımları hâlâ eşleşir', () => {
+  for (const [m, kod] of [['Basında yer aldı.', 'K08'], ['BASINDA haber oldu', 'K08'], ['Ulusal basın bülteni', 'K08'], ['İtibarı yüksek', 'K11'],
+    ['Konumu İstanbul', 'K06'], ['Müşteri yorumları', 'K03'], ['Google puanı 4,8', 'K03'], ['author bio with credentials', 'K17'], ['current pricing', 'K07']]) {
+    assert.ok(kriterBul(m).includes(kod), `${kod} kaçtı: ${m}`);
+  }
+});
+test('kriter çıkarımı iki taraf katlanmadan çalışmaz: büyük harfli Türkçe metin', () => {
+  assert.ok(kriterBul('FİYATLARI AÇIKÇA YAZIN').includes('K01'));   // "FİYAT".toLowerCase() = "fi̇yat" → katlamasız kaçar
+  assert.ok(kriterBul('ŞEFFAFLIK ÖNEMLİ').includes('K13'));
+  assert.ok(kriterBul('BAĞIMSIZ KAYNAKLARDA ADI GEÇMELİ').includes('K03'));
+});
+test('kriter tablosu ASLA doğrulandı demez: durum hep hipotez (doğrulama yalnız dogrulayici)', () => {
+  const s = [{ q: 'q01', kriterler: { K01: { T1: true } } }, { q: 'q02', kriterler: { K01: { T2: true }, K02: { T3: true } } }];
+  const t = kriterTablosu(s);
+  assert.ok(t.length > 0);
+  for (const k of t) assert.equal(k.durum, 'hipotez', k.kod);
+  assert.equal(t.find((k) => k.kod === 'K01').soru, 2);
+});
+test('Recla sözcüğü: Reclaim sayılmaz; Recla\'nın ve recla.app sayılır', () => {
+  assert.equal(RECLA.test('Reclaim.ai and reclaimed time'), false);
+  assert.equal(RECLA.test("Recla'nın fiyatı"), true);
+  assert.equal(RECLA.test('see https://recla.app/cevap/x'), true);
+});
+
 // ── 4 · Önce-sonra doğrulayıcı: beyan asla kanıt değildir ────────────────────────────────────────────────
 const kosu = (tarih, anilma, kaynak = {}) => ({ tarih, motor: 'chatgpt', yontem: 'girişsiz', anilma, kaynak });
 const MUD = { pr: 123, canli: '2026-10-05', motor: 'chatgpt', yontem: 'girişsiz', sorular: ['q12'] };
@@ -218,4 +260,39 @@ test('kayıt sunucusu: sağlama tutmazsa yazmaz · izinsiz yol · var olanın ü
   assert.equal(readFileSync(path.join(kok, 'chatgpt/q01.json'), 'utf8'), '{"a":"ş"}');
   assert.equal(kaydet(kok, 'chatgpt/q01.json', sha, b64).kod, 409);
   writeFileSync(path.join(kok, 'x'), '');
+});
+
+// ── 7 · Motor kapısı koşu yoluna bağlı (28 Eyl denetçisi: KosuDefteri yalnız testteydi) ─────────────────────
+const KOSU = path.join(KOK, 'kosu.mjs');
+const cli = (...a) => spawnSync(process.execPath, [KOSU, ...a], { encoding: 'utf8' });
+test('kosu.mjs: engel gözlemi defter.json\'a yazılır, AYRI süreçte izin sorusu DUR döner', () => {
+  const kok = mkdtempSync(path.join(tmpdir(), 'gsb-kosu-'));
+  assert.equal(cli('izin', kok, 'chatgpt').status, 0);
+  writeFileSync(path.join(kok, 'sayfa.txt'), 'Chat with ChatGPT\nAn error occurred during verification, please try again.');
+  assert.equal(cli('gozlem', kok, 'chatgpt', '--metin-dosya', path.join(kok, 'sayfa.txt')).status, 3);
+  const r = cli('izin', kok, 'chatgpt');
+  assert.equal(r.status, 3);
+  assert.match(r.stdout, /^DUR: .*dogrulama/);
+  assert.equal(cli('izin', kok, 'perplexity').status, 0, 'başka motor etkilenmez');
+  assert.equal(cli('izin', kok, 'semrush-ai-search').status, 3, 'hesapsız ders yolu sorulmaz');
+});
+test('kayıt sunucusu: defterde kapalı motorun dökümünü yazmaz (423); sayfanın /engel bildirimi defteri kapatır', () => {
+  const kok = mkdtempSync(path.join(tmpdir(), 'gsb-423-'));
+  const veri = Buffer.from('{}'); const sha = createHash('sha256').update(veri).digest('hex');
+  assert.equal(engelIsle(kok, 'chatgpt', 'bilinmeyen'), false);
+  assert.equal(engelIsle(kok, 'chatgpt', 'dogrulama', 'https://chatgpt.com/'), true);
+  assert.equal(defterOku(kok).izinVar('chatgpt').izin, false);
+  assert.equal(kaydet(kok, 'chatgpt/q11.json', sha, veri.toString('base64url')).kod, 423);
+  assert.equal(kaydet(kok, 'perplexity/q11.json', sha, veri.toString('base64url')).kod, 200);
+});
+test('tarayıcı betiği engel listesi motor kapısıyla aynı sonucu verir', () => {
+  const w = {};
+  new Function('window', readFileSync(path.join(KOK, 'tarayici/chatgpt-yakala.js'), 'utf8'))(w);
+  const KULLIYAT = [
+    ['https://www.google.com/sorry/index?continue=x', ''], ['https://www.google.com/search?q=x', 'Our systems have detected unusual traffic'],
+    ['', "I'm not a robot"], ['', 'Verify you are human'], ['https://challenges.cloudflare.com/x', ''],
+    ['', 'An error occurred during verification, please try again.'], ['', 'Kaydolun ve isteğinizi tekrar edin.'],
+    ['', 'Sign up and repeat your request.'], ['', "You've reached our limit of messages"], ['https://chatgpt.com/uc/1', 'ChatGPT said: normal cevap'],
+  ];
+  for (const [url, metin] of KULLIYAT) assert.equal(w.__gsbEngel(url, metin), engelTespit({ url, metin }), `${url} | ${metin}`);
 });

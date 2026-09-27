@@ -50,7 +50,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const dizin = path.resolve(process.argv[2] || '.');
   const a = process.argv.slice(3);
   const motor = a.includes('--motor') ? a[a.indexOf('--motor') + 1] : 'chatgpt';
-  const engeller = a.includes('--engel-json') ? JSON.parse(readFileSync(a[a.indexOf('--engel-json') + 1], 'utf8')) : [];
+  // engeller: koşu defteri (defter.json, kosu.mjs / kayıt sunucusu yazar); elle yazılmış liste yalnız --engel-json ile (eski koşular)
+  const defter = path.join(dizin, 'defter.json');
+  const engeller = a.includes('--engel-json') ? JSON.parse(readFileSync(a[a.indexOf('--engel-json') + 1], 'utf8'))
+    : existsSync(defter) ? JSON.parse(readFileSync(defter, 'utf8')).olay || [] : [];
   const sonuc = kosuIsle(dizin, motor, engeller);
   writeFileSync(path.join(dizin, 'sonuc.json'), JSON.stringify(sonuc, null, 1));
   writeFileSync(path.join(dizin, 'tablo.md'), tabloMd(sonuc));

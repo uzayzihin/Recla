@@ -16,14 +16,24 @@ export const MOTORLAR = {
   'semrush-ai-search': { yol: 'semrush.com ücretsiz katman · AI search kartı', takip: 'yok', ucret: 0, hesap: true },
 };
 
-/** Sayfa adresi + görünür metinden engel türü; yoksa null. Katlanmamış metin: kalıplar ASCII ve Türkçe arayüz metni. */
+// Engel kalıpları TEK kaynak: tarayici/chatgpt-yakala.js aynı listeyi taşır, test ikisini aynı külliyatta karşılaştırır
+// (28 Eyl denetçisi: tarayıcı betiği ayrı ve eksik liste taşıyordu). alan: 'url' | 'metin' | 'ikisi'.
+export const ENGEL_KALIPLARI = [
+  { tur: 'captcha', alan: 'url', re: /\/sorry\/|google\.com\/sorry/ },
+  { tur: 'captcha', alan: 'metin', re: /unusual traffic|olağan dışı bir trafik|sistemlerimiz.{0,40}trafik/i },
+  { tur: 'captcha', alan: 'metin', re: /recaptcha|I'm not a robot|Ben robot değilim/i },
+  { tur: 'cloudflare', alan: 'ikisi', re: /Verify you are human|Just a moment\.\.\.|challenges\.cloudflare/i },
+  // ChatGPT girişsiz 28 Eyl 01:2x: 11 sohbet (~45 mesaj) sonra gönderim yerine bu uyarı + "Retry" → bot doğrulaması, Retry'a basılmaz
+  { tur: 'dogrulama', alan: 'metin', re: /An error occurred during verification/i },
+  { tur: 'kota', alan: 'metin', re: /Sign up and repeat your request|Kaydolun ve isteğinizi tekrar edin|You've reached our limit|too many requests|limitine ulaştınız/i },
+];
+
+/** Sayfa adresi + görünür metinden engel türü; yoksa null. */
 export function engelTespit({ url = '', metin = '' } = {}) {
-  if (/\/sorry\/|google\.com\/sorry/.test(url) || /unusual traffic|olağan dışı bir trafik|sistemlerimiz.{0,40}trafik/i.test(metin)) return 'captcha';
-  if (/recaptcha|I'm not a robot|Ben robot değilim/i.test(metin)) return 'captcha';
-  if (/Verify you are human|Just a moment\.\.\.|challenges\.cloudflare/i.test(metin + ' ' + url)) return 'cloudflare';
-  // ChatGPT girişsiz 28 Eyl 01:2x: 11 sohbet (~45 mesaj) sonra gönderim yerine bu uyarı + "Retry" düğmesi → bot doğrulaması, Retry'a basılmaz
-  if (/An error occurred during verification/i.test(metin)) return 'dogrulama';
-  if (/Sign up and repeat your request|Kaydolun ve isteğinizi tekrar edin|You've reached our limit|too many requests/i.test(metin)) return 'kota';
+  for (const k of ENGEL_KALIPLARI) {
+    const hedef = k.alan === 'url' ? url : k.alan === 'metin' ? metin : metin + ' ' + url;
+    if (k.re.test(hedef)) return k.tur;
+  }
   return null;
 }
 
@@ -40,6 +50,13 @@ export class KosuDefteri {
     return { izin: true };
   }
   gonderildi(motor, simdi = Date.now()) { this.gonderim.push({ motor, t: simdi }); }
+  /** Kalıcı defter (koşu dizininde defter.json): ajan her zincirden önce kosu.mjs izin ile sorar. */
+  toJSON() { return { hiz: this.hiz, hesaplar: [...this.hesaplar], kapali: [...this.kapali], gonderim: this.gonderim, olay: this.olay }; }
+  static fromJSON(o) {
+    const d = new KosuDefteri(o.hiz, o.hesaplar || []);
+    d.kapali = new Map(o.kapali || []); d.gonderim = o.gonderim || []; d.olay = o.olay || [];
+    return d;
+  }
   /** Yakalama sonrası çağrılır; engel varsa motoru kapatır ve true döner. */
   gozlem(motor, sayfa, simdi = Date.now()) {
     const engel = engelTespit(sayfa);
