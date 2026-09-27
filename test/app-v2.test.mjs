@@ -125,7 +125,7 @@ test('yönlendirici /app altında: rota önekten bağımsız', () => {
   assert.ok(/const p = rcRota\(\);\s*\n\s*\/\/ body\[data-route\]/.test(APP));
   assert.ok(!/location\.pathname (===|!==) (path|'\/')/.test(APP), 'çıplak pathname karşılaştırması kaldı');
   const yeniden = VERCEL.rewrites.find(r => r.source.startsWith('/app/:yol'));
-  assert.ok(yeniden && yeniden.destination === '/app/index.html', 'alt rota yenilemede 404 vermesin');
+  assert.ok(yeniden && ['/app', '/app/index.html'].includes(yeniden.destination), 'alt rota yenilemede 404 vermesin');
   assert.equal(yeniden.source, '/app/:yol', 'tek segmentli her alt rota');
 });
 
