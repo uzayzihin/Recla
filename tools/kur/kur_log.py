@@ -19,7 +19,7 @@ import json, re, pathlib, sys, os, html, copy
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import kur_ortak as O
 from kur_ortak import (Metin, k, rozet, ust, dil_ui, JS_ISARET, ld, meta, kafa, kuyruk,
-                       css_kapisi, hareket_kapisi, cip_kapisi, sayi_iyelik)
+                       css_kapisi, hareket_kapisi, cip_kapisi, sayi_iyelik, kosu_anahtari)
 import kur_kosu, kur_karne
 from kur_karne import katla, slug_kelimeleri, _degerler, _parcalar, maske
 
@@ -53,7 +53,14 @@ IC_BAG = {"/", "/robots", "/kvkk", "/iletisim"} | {"/vaka/" + s for s in VAKA_SL
 # günlük metnindeki "ölçüm" yüzünden herkesin basımı durdu (site: "ol…(5 harf)"). Kelime sır değil, sayfanın kendi dili.
 # 27 Eyl: "robotu" eklendi. 25-26 Eyl kurulum dizinleri (…-olcum-robotu-recla-4motor) bu kelimeyi iğne yaptı; kurulum günlüğünün
 # kendi yol izi "Kurulum robotu" diyor, basım "ro…(6 harf)" ile duruyordu. Kelime sır değil, sayfanın kendi dili.
-GENEL_KELIME = {"kosu", "kisi", "isletme", "denetim", "sayfa", "canli", "teshis", "olcum", "robotu"}
+# 28 Eyl (#99): "denetci" eklendi. Denetçi dizinleri artık "…-sef-denetci-prNN" adıyla yazılıyor; denetçi günlüğünün kendi
+# başlığı "Denetçinin kaydı" (KAYIT_BASLIK), basım "de…(7 harf)" ile duruyordu. Kelime sır değil, rolün kamuya açık adı.
+# Aynı gün "source": 25 Eyl dizini "…-pr67-source-url" bu kelimeyi iğne yaptı; site günlüğünün EN metni sitenin kendi terimi
+# "Source Trail"i taşıyor (kullanıcı kararı 23 Eyl), basım "so…(6 harf)" ile duruyordu.
+# Aynı basımda site günlüğünün kendi dili dört iğneye takıldı (ölçüldü: kapı kapalı prova, çakışan kelime listesi): "site"
+# ("Sitenin yapım kaydı") · "kanit" ("bu kayıt neyi kanıtlar") · "kadro" ("kadroda sayılır") · "metin" ("görev metinleri").
+GENEL_KELIME = {"kosu", "kisi", "isletme", "denetim", "sayfa", "canli", "teshis", "olcum", "robotu", "denetci", "source",
+                "site", "kanit", "kadro", "metin", "system"}   # "system": 28 Eyl "…-geo-system-builder-v1"; EN metin "systems" der
 
 # Robot adları (sayfa başlığı ve yol izi). KISA AD TEK KAYNAKTAN: kur_ortak.KAYIT_AD (/robots rol dökümü de oradan basar).
 # F7 öz-denetim 3. tur Y6/Y7: ad iki sözlükte ayrı yazılıydı; İngilizcede /robots "setup robot" derken indiği sayfa
@@ -167,6 +174,12 @@ def _damga(ad):
         return None
     return "%s-%s-%s" % z.group(1, 2, 3), ("%s:%s" % z.group(4, 5)) if z.group(4) else None, z.group(0)
 
+def _grup(d, dm):
+    """Gruplama anahtarı: kur_ortak.kosu_anahtari ile TEK tanım. Saatli damga dm'nin kendisi; saatsiz dizin kendi adıyla
+    ayrı koşu (gün ve saat alanı aynı kalır, sıralama anahtarı dizin adı)."""
+    k = kosu_anahtari(d.name)
+    return dm if k == dm[2] else (dm[0], dm[1], k)
+
 def _dizinler(ad):
     kok = ROBOTLAR/ad/"kayit"
     if not kok.is_dir():
@@ -232,7 +245,7 @@ def oku_site():
         dm = _damga(d.name)
         if not dm:
             raise LogDurdu("site: zaman damgasız kayıt dizini (sınıflanamıyor); BASILMADI")
-        gruplar.setdefault(dm, []).append(d)
+        gruplar.setdefault(_grup(d, dm), []).append(d)
     for dm, ds in gruplar.items():
         d = next((x for x in ds if (x/"gorev.txt").is_file()), ds[0])
         gorev = d/"gorev.txt"
@@ -271,7 +284,7 @@ def oku_satis():
             raise LogDurdu("satis: zaman damgasız kayıt dizini; BASILMADI")
         sonek = d.name[len(dm[2]):].lstrip("-")
         tur_anahtar = sonek.split("-", 1)[0] if sonek else ""
-        gruplar.setdefault(dm, []).append(tur_anahtar if tur_anahtar in SATIS_TUR else ("?" if sonek else ""))
+        gruplar.setdefault(_grup(d, dm), []).append(tur_anahtar if tur_anahtar in SATIS_TUR else ("?" if sonek else ""))
     satirlar, tanimsiz = [], 0
     kullanilan_karne = 0
     for (gun, saat, sira), turler in gruplar.items():
@@ -328,7 +341,11 @@ def _musteri(sonek):
     if not sonek.startswith("geo-"):
         return None
     m = sonek[4:].split("-")[0]
-    return None if m in kur_karne.MARKA else m
+    return None if m in kur_karne.MARKA or m in GEO_IS else m
+
+# geo-<iş>: müşteri değil, GEO işinin kendisi. 28 Eyl (#99): "20260928-geo-system-builder-v1" GEO sistem kurma koşusu; önce
+# "system" adında müşteri sayılıyor, adı gizli iğne oluyor ve kurulum günlüğü "sy…(6 harf)" ile duruyordu.
+GEO_IS = {"system"}
 
 def vaka_eslemesi(adlar, slug_tablosu=None, depo=None):
     """{müşteri anahtarı: vaka adresi}. Kaynak AÇIK sözlük (kur_vaka.SLUG): maskeli kayıt deseni hangi kayıt dizinine
@@ -362,7 +379,7 @@ def oku_kurulum():
         if not dm:
             raise LogDurdu("kurulum: zaman damgasız kayıt dizini; BASILMADI")
         sonek = d.name[len(dm[2]):].lstrip("-")
-        gruplar.setdefault(dm, []).append(sonek)
+        gruplar.setdefault(_grup(d, dm), []).append(sonek)
     # geo-<slug>: slug "recla" = Recla'nın kendi sitesi; başka slug = müşteri. Vaka bağlantısı yalnız vaka_eslemesi'nden
     # (açık sözlük); vakası olmayan müşteri koşusu satır olur, sayılır, bağlantısı yoktur, adı basılmaz.
     esleme = vaka_eslemesi([d.name for d in dizinler if not d.name.startswith("_")])

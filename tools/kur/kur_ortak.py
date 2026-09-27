@@ -207,20 +207,27 @@ def sayfa_tarihi(rel, metin):
 class OlcumDurdu(SystemExit):
     """Sayım kayıtla tutmuyor. Sayfa BASILMAZ; sayı sessizce değişmesin diye üretici durur."""
 
+def kosu_anahtari(ad):
+    """TEK KOŞU TANIMI (kosu_sayisi · kur_log gruplaması aynı işlevi kullanır): saatli damga (YYYYMMDD-HHMM ya da -HHMMSS)
+    aynı koşunun dizinlerini birleştirir (bir koşu iki kanıt dizini yazabiliyor, PR #47); saatsiz gün damgalı ya da
+    damgasız dizin KENDİ BAŞINA bir koşudur, anahtarı dizinin adı.
+    Neden (#99 denetçisi, 28 Eyl): önce saatsiz gün damgası da damgaydı; "20260928-sef-denetci-pr97" · "…-pr98" · "…-pr99"
+    tek koşuya iniyordu. Denetçide dizin 125 ↔ hüküm 150 ayrıştı (kayit_sayisi KatDurdu), bugünkü diskten basım durdu;
+    site günlüğü 356 dizinden 271 koşu diyordu (saatsiz 89 dizin gün başına bire iniyordu)."""
+    m_ = re.match(r"\d{8}-\d{4,6}(?=-|$)", ad)
+    return m_.group(0) if m_ else ad
 def kosu_sayisi(robot):
-    """Robotun kayıt dizinindeki koşu sayısı: zaman damgalı dizin benzersiz sayılır (bir koşu iki dizin
-    yazabiliyor), damgasız dizin (musteri-bulma) tek tek; `_` ile başlayan arşiv dizini sayılmaz."""
-    damga, damgasiz = set(), 0
+    """Robotun kayıt dizinindeki koşu sayısı: kosu_anahtari() benzersiz sayılır; `_` ile başlayan arşiv dizini ve yarım
+    denetçi koşusu (yarim_kosular) sayılmaz."""
+    anahtar = set()
     kok = ROBOTLAR/robot/"kayit"
     if not kok.is_dir():
         raise OlcumDurdu("kayıt dizini yok: %s" % kok)
     for d in kok.iterdir():
         if not d.is_dir() or d.name.startswith("_"): continue
         if d in yarim_kosular(robot): continue
-        m_ = re.match(r"(\d{8}(?:-\d{4,6})?)(?=-|$)", d.name)      # saatsiz gün damgası da damgadır (kur_log._damga ile aynı)
-        if m_: damga.add(m_.group(1))
-        else: damgasiz += 1
-    return len(damga) + damgasiz
+        anahtar.add(kosu_anahtari(d.name))
+    return len(anahtar)
 # Birimi "hüküm" olan kayıt (denetçi): bir koşu ancak hukum.json yazınca hüküm olur. Yarım kalan ya da süren denetçi koşusu
 # (dizin var, hukum.json yok) sayılmaz ve adıyla basım çıktısına yazılır. Önce dizin sayılıyordu: 23 Eyl 05:2x-06:1x iki yarım
 # koşu (…-052752-pr40 · …-055337-pr36) "kayıt dizini 59 ≠ hüküm 57" ile herkesin basımını durdurdu; ölçüm kökü elle ayıklandı.
@@ -646,6 +653,59 @@ def rozet(m,tr,en,olcum=False):
     return '<span class="rozetli%s" role="note" aria-label="%s">%s</span>'%(" olcum" if olcum else "", ad, m.s(tr,en))
 def dil_ui(): return '<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>'
 def ust(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>'
+# ——— Ortak başlık · menü barı (landing v6, 27 Eyl) ——————————————————————————————————————
+# Kaynak: 02-METIN-v6.md 2.2 (IMG_4031: kullanıcının el yazısı menüsü, 23-VIZYON-VE-TALEPLER.md:948 "(menü)IMG_4031 sağ
+# üstteki menü bara tıklayınca açılan yeri gör diye attım"). Menü kararı: kullanıcının kendi görseli > 25-CANLI-PLAN S12
+# dizisi (K16 ders kararı, [TÜRETİLDİ] sıra). Kapalı hâl: logo + "Reader" altyazı · Menü düğmesi · TR/EN. Açık hâl: 4 bağlantı
+# + 1 silik (yatırım) = 5 `a` (01-DENETIM §6 ölçüt 3: ≤ 5). NEWSLETTER · X hesabı · MEDIA çıktı (hesap yok, O22).
+# JS kapalıyken panel açık durur (gizleme yalnız html.js altında; hareket_kapisi ile aynı ilke). "Kapat (X)" v6 2.2 KORU
+# (#99 denetçisi 28 Eyl: basılmamıştı); JS yokken işi olmadığı için gizli. Ders: VD3XtFoP "one CTA,
+# minimal navigation and a clean conversion flow." · 01M0TQER954B12GZPNR0K228JT (tek dönüşüm; yatırım silik).
+# Bağlantılar kök yollu ("/#geo"): başlık başka sayfaya da taşınabilsin.
+# THE RUN KEYBOARD menü hedefi: tek sabit; test/landing-v6 buradan okur. Kayıt 02-METIN-v6.md:545 K32 → /robots/hareket.
+# Kullanıcı 27 Eyl 23:4x "/app'e mi gidecek?" diye sordu; K57 ders kararı (plan-anlik/20260927-ders-kararlari-12.md, 28 Eyl):
+# hedef /robots/hareket, değişmez; /app menü hedefi olmaz (ayrı sessiz "Giriş" bağlantısı /app yeniden inşa edilince).
+RUN_KEYBOARD_HEDEF = "/robots/hareket"
+MENU = (("/#geo", "GEO robotu", "THE GEO ROBOT", None),
+        (RUN_KEYBOARD_HEDEF, "Koşu klavyesi", "THE RUN KEYBOARD",
+         ("Robotların hareketleri saatiyle açık kayıtta.", "The robots' moves, with their times, in the open log.")),
+        ("/hakkimizda", "Hakkımızda", "ABOUT", None),
+        ("/iletisim", "İletişim", "CONTACT", None))
+MENU_SILIK = ("/yatirimci", "Recla'ya yatırım", "INVEST RECLA")
+MENU_CSS = """
+.ust-menu{flex-wrap:wrap;row-gap:10px;margin-bottom:28px}
+.ust-menu .marka-bag{display:flex;align-items:center;gap:12px;text-decoration:none;min-height:44px}
+.ust-menu .ucu{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ust-menu .dil{position:static}
+.menu-dugme{border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);font:600 14px/1 var(--sans);border-radius:99px;padding:0 16px;min-height:44px;cursor:pointer}
+.menu-dugme:focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
+.menu-panel{flex-basis:100%;display:grid;gap:2px;background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:10px 14px}
+html.js .menu-panel{display:none}
+html.js .menu-panel.acik{display:grid}
+.menu-panel a{display:block;padding:12px 4px;min-height:44px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--cizgi)}
+.menu-panel a small{display:block;font-weight:400;font-size:13.5px;color:var(--soluk);margin-top:2px}
+.menu-panel a.silik{font-weight:400;font-size:14px;color:var(--soluk);border-bottom:0}
+.menu-kapat{justify-self:end;border:0;background:transparent;color:var(--soluk);font:600 14px/1 var(--sans);min-height:44px;min-width:44px;cursor:pointer}
+html:not(.js) .menu-kapat{display:none}
+"""
+MENU_JS = """(function(){var b=document.querySelector("[data-menu]"),p=document.getElementById("menu-panel");if(!b||!p)return;
+function ac(x){p.classList.toggle("acik",x);b.setAttribute("aria-expanded",x?"true":"false");}
+b.addEventListener("click",function(){ac(!p.classList.contains("acik"));});
+p.addEventListener("click",function(e){if(e.target.closest("a"))ac(false);if(e.target.closest("[data-menu-kapat]")){ac(false);b.focus();}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&p.classList.contains("acik")){ac(false);b.focus();}});})();"""
+def ortak_baslik(m):
+    """Menü barlı ortak başlık (dil anahtarı içinde). Çağıran sayfa MENU_CSS'i ve MENU_JS'i de basar."""
+    S = m.s
+    bag = "".join('<a href="%s">%s%s</a>' % (h, S(tr, en), ('<small>' + S(*alt) + '</small>') if alt else "")
+                  for h, tr, en, alt in MENU)
+    bag += '<a class="silik" href="%s">%s</a>' % (MENU_SILIK[0], S(MENU_SILIK[1], MENU_SILIK[2]))
+    return ('<header class="ust ust-menu giris"><a class="marka-bag" href="/" aria-label="Recla">' + ISARET
+            + '<div><div class="marka">Recla</div><div class="alt">Reader</div></div></a>'
+            + '<div class="ucu"><button type="button" class="menu-dugme" data-menu aria-expanded="false" aria-controls="menu-panel">'
+            + S("Menü", "Menu") + '</button>' + dil_ui() + '</div>'
+            + '<nav id="menu-panel" class="menu-panel" data-i18n-aria="%s" aria-label="Ana menü">' % m.ph("Ana menü", "Main menu")
+            + '<button type="button" class="menu-kapat" data-menu-kapat>' + S("Kapat", "Close") + ' <span aria-hidden="true">×</span></button>'
+            + bag + '</nav></header>')
 # Kaynak izi lejantı (MEKANIZMA-ADI §3.2). "Her satırın bir kaynağı var" cümlesi çıktı: "her" yalnız kapısı ölçülmüş yüzeyde
 # yazılır (§3), / ve /yatirimci'de cümle başına çip kapısı yok. Çip "taşır" fiiliyle anılır; "kaynak izine dayanır" pürüzlü (§6.3).
 # Çipin davranışı TEK cümlede (#45 denetimi 23 Eyl 06:19): "bir daha dokun, talimatı oku" her çipte doğru değildi. Tarayıcıda
@@ -808,8 +868,8 @@ def _jsonyaz(veri):
 # pretend that something is implemented when it isn't."). "Pazarlama teşhisi ve dijital pazarlama kurulumu" çıktı: bu ifade
 # sitenin görünür metninde yok, yalnız JSON-LD'nin kendisindeydi (ölçüldü: /, /robots gövdesinde "pazarlama" 0).
 #   Müşteri kaçağı teşhisi ................. / "On beş dakikalık müşteri kaçağı teşhisini al"
-#   Tek proje kurulumu ..................... / "Robotlar işletmende parayı getiren tek projeyi seçip kurar."
-#   Müşteri bulma .......................... / "Teşhis, kurulum ve müşteri bulma her ay sürer."
+#   Tek proje kurulumu ..................... / "Parayı getiren tek proje kurulur" (landing v6 2.9 Başlangıç; 27 Eyl)
+#   Müşteri bulma .......................... / "Abonelikte teşhis, kurulum ve müşteri bulma ay ay sürer." (v6 2.9)
 #   Lead makinesi .......................... /robots "Lead makinesi · kurulu · Nişini ve şehrini söylersin, karşılığında
 #                                            doğrulanmış adresleriyle bir karar verici listesi gelir."
 #   Yapay zekâ görünürlüğü teşhisi ......... /robots "Yapay zekâ görünürlüğü teşhisi · kurulu · İşletmenin yapay zekâ

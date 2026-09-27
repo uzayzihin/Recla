@@ -3,7 +3,7 @@
 import os, pathlib, sys, re
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from kur_ortak import ld, KURUM, KASE, css_kapisi, hareket_kapisi, meta, cip_kapisi, karne_sayfa_kapisi, sayfa_ayikla, kunye_kapisi, terim_kapisi, adim_sayisi, k51_kapisi
-from kur_k import kullanici, FORM_CSS
+from kur_landing import landing
 from kur_y import yatirimci
 
 # PR #30 ile /randevu yayında; onay ekranı bu bağlantıyı gösterir. Boşsa "aramada söyle" metni basılır.
@@ -16,9 +16,9 @@ HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", pathlib.Path(__file__).resolv
 SAYFA = {
  "index.html": dict(
    url="https://recla.app/", robots="index,follow",
-   title="Müşteri kaçağı teşhisi · 15 dakika, ücretsiz · Recla",
-   desc="Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır. On beş dakikalık ücretsiz teşhis; parayı getiren tek proje seçilip kurulur.",
-   ogt="On beş dakikalık müşteri kaçağı teşhisi · Recla"),
+   title="Adın yapay zekâ cevaplarında var mı? Ücretsiz teşhis · Recla",
+   desc="Biri yapay zekâya senin gibi bir işletme sorduğunda adın cevapta geçiyor mu? Reader ölçer, önünde duranı sırasıyla gösterir. İlk adım ücretsiz teşhis.",
+   ogt="Adın yapay zekâ cevaplarında var mı? · Recla"),
  "yatirimci.html": dict(
    url="https://recla.app/yatirimci", robots="noindex,nofollow",
    # K51 (ders kararı 27 Eyl): başlıkta robot sayısı yok; kalıp "Yatırımcı sayfası · üç adım, ölçülen sayılar" (adım sayısı ROL'den).
@@ -41,13 +41,13 @@ def sayfa_dugumu(a):
       "about":{"@id":"https://recla.app/#kurum"},"primaryImageOfPage":KURUM["gorsel"]}
 
 def bas_index():
+    # Landing v6 (27 Eyl): metin 02-METIN-v6.md, üretici kur_landing.py; menü ortak başlıkta (kur_ortak.ortak_baslik).
     import kur_k, kur_ortak
-    html = kullanici(form_ici=True, takvim=TAKVIM)
+    html = landing(takvim=TAKVIM)
     y=SAYFA["index.html"]
-    html=html.replace('<title>Recla Müşteri Kaçağı Teşhisi</title>','<title>'+y["title"]+'</title>',1)
+    html=html.replace('<title>Recla</title>','<title>'+y["title"]+'</title>',1)
     html=re.sub(r'<meta name="description" content="[^"]*">','<meta name="description" content="'+y["desc"]+'">',html,count=1)
     stil,govde=html.split("</style>",1)
-    stil=stil.rstrip()+"\n"+FORM_CSS
     ldb = ld(m=kur_k.SON_METIN, sayfa=sayfa_dugumu("index.html"), ekstra=[kur_ortak.ld_hizmet()])
     return kafa_meta("index.html")+stil+"</style>"+ldb+"</head><body>"+govde+"</body></html>"
 
