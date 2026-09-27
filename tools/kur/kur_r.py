@@ -599,8 +599,9 @@ P.append('<section class="bolum" id="optimized"><div class="robot-bas"><h2 class
          "Your target is the top three of the map listing for a “service + city” search. It works for businesses customers come to, and whoever passes the screening goes in the queue.",
          "kurulum/skills/gmb-seo", ("kETG9fgX",)) +
   sistem("Yapay zekâ görünürlüğü teşhisi", "AI visibility diagnosis",
-         "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Siteye yazmaz; ilk teşhisin adı çıkarılmış vakası yayında.",
-         "It measures whether the business is mentioned in AI search, checks the site's readiness against written thresholds, and produces a diagnosis and a plan. It does not write to the site; the first diagnosis is published as an anonymised case.",
+         # 25 Eyl (Cevap robotu, D7/H4): iki vakaya iç bağlantı; cümleler aynı kaldı (cevap sayfaları ilk cümleyi birebir alıntılıyor).
+         "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Siteye yazmaz; ilk teşhisin adı çıkarılmış <a href=\"/vaka/danismanlik-gorunurluk\">vakası</a> yayında. Recla’nın kendi ölçümü de açık: <a href=\"/vaka/recla-geo\">Recla önce Recla için</a>.",
+         "It measures whether the business is mentioned in AI search, checks the site's readiness against written thresholds, and produces a diagnosis and a plan. It does not write to the site; the first diagnosis is published as an <a href=\"/vaka/danismanlik-gorunurluk\">anonymised case</a>. Recla’s own measurement is public too: <a href=\"/vaka/recla-geo\">Recla first, for Recla</a>.",
          "kurulum/skills/geo", ("biCkn4qo", "tgbi10vb", "nbjnnQSi", "hdeDjMxG")) +
   sistem("Yapay zekâya kaynak olmak", "Becoming a source for AI",
          "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın cevabında işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor.",

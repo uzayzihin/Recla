@@ -54,6 +54,9 @@ GENEL = (
     ("Recla'yı kuran robot", re.compile(r"recla'?yi\s+kuran\s+robot")),
     ("robotları kuruyor", re.compile(r"(?<![a-z0-9])robotlari\s+kuruyor")),
     ("Robotlar sırayla çalışır", re.compile(r"(?<![a-z0-9])robotlar\s+sirayla\s+calis")),
+    # öz-denetim 27 Eyl C6: "biri teşhis eder, biri kurar, biri takip eder" örtük üç robot ve adım↔robot eşlemesi (K51 O7). Kalıp "üç adım".
+    ("biri … biri … biri", re.compile(r"(?<![a-z0-9])biri\s[^.!?;]{2,90}?,\s*biri\s[^.!?;]{2,90}?,\s*biri\s")),
+    ("one … one … one", re.compile(r"(?<![a-z0-9])one\s+(?:diagnoses|builds|follows|does|handles)[^.!?;]{0,90}?,\s*one\s[^.!?;]{2,90}?,\s*one\s")),
 )
 # Rakamlı robot sayısı: "832 robot" · "1.244 robot" · "3 robotu" · "832-robot". "6. Robot" (numaralı robotun adı) sayı değil.
 RAKAM = ("rakamlı robot sayısı", re.compile(r"(?<![a-z0-9.,])(\d{1,3}(?:[.,]\d{3})+|\d+)[\s-]*robot"))
@@ -63,7 +66,9 @@ AJAN = ("ajan", re.compile(r"(?<![a-z0-9])ajan(?!s|da)"))
 KURDU = re.compile(r"recla'?yi\s+(?:[a-z0-9']+\s+){0,3}?kur(du|an|uyor|mus|acak)(?![a-z])")
 
 TUR = {"index.html": "ana", "yatirimci.html": "yatirimci", "hakkimizda.html": "hakkimizda", "llms.txt": "hakkimizda",
-       "robots.html": "robots", "robots/kadro/index.html": "robots"}
+       "robots.html": "robots", "robots/kadro/index.html": "robots",
+       # #75 cevap dizini ve Recla'nın kendi vakası: cevap sayfasıyla aynı tür (kur_cevap bu üçünü birlikte basar).
+       "cevaplar.html": "cevap", "vaka/recla-geo/index.html": "cevap"}
 def tur(ad):
     """Depo köküne göre yol → K51 sayfa türü; türü olmayan sayfada kapı koşmaz."""
     s = str(ad).replace("\\", "/").lstrip("./")
@@ -106,8 +111,148 @@ def _bolge_en(parca, en):
 def _bul(t, kalip, ad, yer):
     return ["%s (%s): …%s…" % (ad, yer, t[max(0, x.start() - 50):x.end() + 40]) for x in kalip.finditer(t)]
 
+# · cevap türünde "ajan" muafiyeti (şef kararı (i), 27 Eyl)
+# "ajan" müşteri yüzeyinde yasak (araç adı); cevap sayfalarında şu dört METİN TÜRÜ muaftır, çünkü değiştirmek ölçülen soruyu ya
+# da başkasının sözünü değiştirmek olur: soru (ölçülmüş hedef/ek sorunun kendi metni, ölçüldüğü dilde) · slug (adresi) · olcum
+# (vaka ölçüm satırı: sorgu metni, ham cevaptan birebir alıntı) · alinti (kaynağı adıyla anılan dış tanım: {"kaynak", "metin"},
+# metin kaynağın adını taşır). Tür, metni basan üreticinin alanından gelir (kur_cevap.k51_muaf), serbest metin sezgisinden değil;
+# kur_cevap listeyi tools/kur/cevap-k51-muaf.json'a da yazar (k51.py tek başına ve test aynı listeyle koşar).
+# Muaf metnin içinde bile Recla'nın ÖZNESİ olduğu cümlede (cümle "Recla" ile başlıyor) "ajan" yine yasak.
+MUAF_DOSYA = KOK/"tools"/"kur"/"cevap-k51-muaf.json"
+MUAF_TUR = ("soru", "slug", "olcum", "alinti")
+
+def muaf_oku(yol=None):
+    y = pathlib.Path(yol) if yol else MUAF_DOSYA
+    if not y.exists():
+        return {}
+    return json.loads(y.read_text(encoding="utf-8"))
+
+def _cumleler(t):
+    return [c.strip(" \n\t\"'([") for c in re.split(r"(?<=[.!?])\s+|\n+", t) if c.strip()]
+
+def _muaf_metinleri(muaf):
+    """(tür, katlanmış metin) listesi + muafiyet listesinin kendi sorunları (bilinmeyen tür · atıfsız alıntı · Recla özneli ajan)."""
+    out, sorun = [], []
+    for tur_, liste in (muaf or {}).items():
+        if tur_.startswith("_"):
+            continue
+        if tur_ not in MUAF_TUR:
+            sorun.append("ajan muafiyeti: bilinmeyen tür %r (yalnız %s)" % (tur_, " · ".join(MUAF_TUR)))
+            continue
+        for x in liste:
+            if tur_ == "alinti":
+                if not (isinstance(x, dict) and x.get("kaynak") and x.get("metin")):
+                    sorun.append("ajan muafiyeti: alıntı {kaynak, metin} değil: %r" % (x,))
+                    continue
+                m = katla(x["metin"])
+                if katla(x["kaynak"]) not in m:
+                    sorun.append("ajan muafiyeti: atıfsız alıntı (kaynak %r metinde anılmıyor): …%s…" % (x["kaynak"], m[:80]))
+                    continue
+            else:
+                if not isinstance(x, str) or not x.strip():
+                    sorun.append("ajan muafiyeti: %s boş ya da metin değil" % tur_)
+                    continue
+                m = katla(x)
+            for c in _cumleler(m):
+                if AJAN[1].search(c) and re.match(r"recla(?![a-z0-9])", c):
+                    sorun.append("ajan (Recla özneli, muafiyet geçmez · %s): …%s…" % (tur_, c[:90]))
+            out.append((tur_, m))
+    return out, sorun
+
+# KONUM (denetçi 27 Eyl B1): muafiyet yalnız üreticinin o metni bastığı YERDE geçer. Bir geçiş muaf sayılır ancak
+#   · kendi başına bir birim olarak duruyorsa: başı ve sonu etiket sınırında (bağlantı etiketi, tablo hücresi, <q>, başlık,
+#     meta, JSON/JS dizge değeri) ya da cümle/iki nokta/ayraç sınırında; slug ise adresin "/" sonrasında,
+#   · VE onu taşıyan cümlenin kalanı Recla'yı özne yapmıyorsa ("Recla …" ile başlamıyor) ve birinci çoğul kişi taşımıyorsa
+#     ("biz/bizim/bize…", "-imiz/-umuz" iyelik, "-yoruz/-acağız" çekim).
+# Karşı örnek: "Bizim de fenomenler için yapay zekâ ajanı hizmetimiz var." Muaf başlık başı cümlenin ortasında durur, geçmez.
+_BLOK = re.compile(r"(?i)</?(?:p|li|ul|ol|td|th|tr|table|thead|tbody|h[1-6]|summary|details|div|section|article|header|footer|nav|main|"
+                   r"title|head|body|html|br|hr|script|meta|link|figure|figcaption|blockquote|pre|dl|dt|dd|caption|form|label|button|"
+                   r"input|select|option|textarea)\b[^>]*>")
+_ETIKET_ = re.compile(r"<[^>]+>")
+_BAS_SINIR, _SON_SINIR = set("\x01\x02\"(:[·|.!?;"), set("\x01\x02\"):]·|.,;!?#")   # başta: önceki cümlenin sonu da sınır
+_BIZ = re.compile(r"(?<![a-z0-9])(?:biz|bizim|bize|bizi|bizde|bizden|bizce)(?![a-z0-9])|[a-z]{2,}(?:imiz|umuz)[a-z]{0,4}(?![a-z0-9])|"
+                  r"[a-z]{2,}(?:yoruz|acagiz|ecegiz)(?![a-z0-9])|"
+                  # şef 27 Eyl (B1): birinci çoğul geniş zaman "veririz · kurarız · yaparız · sunarız" (-ırız/-iriz/-urız/-ürüz/-arız/
+                  # -eriz, katlanmış) ve olumsuzu (-mayız/-meyiz). Gövde en az iki harf: "biriz" (bir-iz) ve "deniz" yakalanmaz.
+                  r"[a-z]{2,}(?:iriz|uruz|ariz|eriz|mayiz|meyiz)(?![a-z0-9])")
+
+def isaretli(doc):
+    """Konumlu katlanmış metin: blok etiket \x01, satır içi etiket \x02 (a · span · q · code …), öznitelik metinleri ayrı birim."""
+    y = _yorumsuz(doc).replace('\\"', '"')
+    oz = [a or b for a, b in _OZNITELIK.findall(y)]
+    y = _ETIKET_.sub("\x02", _BLOK.sub("\x01", y))
+    return katla(y + "\x01" + "\x01".join(oz))
+
+def _cumle_sinir(T, s, e):
+    """(baş, son): geçişi taşıyan cümle; sınır blok etiket, çift tırnak ya da nokta/ünlem/soru + boşluk."""
+    b = s
+    while b > 0 and T[b - 1] not in "\x01\"" and not (T[b - 1] == " " and b > 1 and T[b - 2] in ".!?"):
+        b -= 1
+    n = e
+    while n < len(T) and T[n] not in "\x01\"" and not (T[n] in ".!?" and (n + 1 == len(T) or T[n + 1] in " \x01\x02")):
+        n += 1
+    return b, n
+
+def _muaf_konumlari(T, metinler):
+    """Muaf sayılan karakter konumları (bytearray) · konum ve cümle şartını geçen geçişler."""
+    konum = [i for i, c in enumerate(T) if not (c.isspace() or c in "\x01\x02")]
+    duz = "".join(T[i] for i in konum)
+    sil = bytearray(len(T))
+    for tur_, m in metinler:
+        p = re.sub(r"\s+", "", m)
+        if not p:
+            continue
+        i = duz.find(p)
+        while i >= 0:
+            s, e = konum[i], konum[i + len(p) - 1] + 1
+            i = duz.find(p, i + 1)
+            a = s - 1
+            while a >= 0 and T[a] == " ":
+                a -= 1
+            z = e
+            while z < len(T) and T[z] == " ":
+                z += 1
+            if tur_ == "slug":
+                if not (s > 0 and T[s - 1] == "/" and (e == len(T) or not (T[e].isalnum() or T[e] == "-"))):
+                    continue
+            else:
+                if not ((a < 0 or T[a] in _BAS_SINIR) and (z == len(T) or T[z] in _SON_SINIR or T[e - 1] in ".!?;:")):
+                    continue
+                cb, cs = _cumle_sinir(T, s, e)
+                kalan = (T[cb:s] + " " + T[e:cs]).replace("\x02", " ")
+                if re.match(r"\s*recla(?![a-z0-9])", T[cb:s].replace("\x02", " ")) or _BIZ.search(kalan):
+                    continue
+            for j in range(s, e):
+                sil[j] = 1
+    return sil
+
+def _ajan(doc, muaf):
+    metinler, sorun = _muaf_metinleri(muaf)
+    T = isaretli(doc)
+    sil = _muaf_konumlari(T, metinler) if metinler else bytearray(len(T))
+    for x in AJAN[1].finditer(T):
+        if not all(sil[j] for j in range(x.start(), x.end())):
+            sorun.append("ajan (sayfa): …%s…" % T[max(0, x.start() - 50):x.end() + 40].replace("\x01", " ¶ ").replace("\x02", " "))
+    return sorun
+
+# Denetçi 27 Eyl E1: "Recla … kendi robotlarının kurduğu bir yapay zekâ ürünü" ilk desenden kaçıyordu (nesne Recla ürünü, ama
+# "Recla'yı" yok). Cümlede Recla geçiyorsa: "robot… kurduğu/kurdu … ürün/Recla/şirket/marka" ve "robot… tarafından/robotlarca
+# kuruldu". Nesnesi müşteri sitesi/sistemi olan ("GEO'yu müşteri sitesine kuran robot": robot fiilden sonra) ve öznesi PCS Yazılım
+# olan geçer.
+KURDU_ROBOT = (re.compile(r"robot\w*\s+(?:[a-z0-9']+\s+){0,2}?kur(?:dugu|dugunu|dugudur|dular|du|mus|muslar)(?![a-z])"
+                          r"\s*(?:[a-z0-9']+\s+){0,3}?(?:urun|recla|sirket|marka)"),
+               re.compile(r"robot\w*\s+tarafindan\s+kurul|robotlarca\s+kurul"))
+
 def _kurdu(t, yer):
     out = []
+    for kalip in KURDU_ROBOT:
+        for x in kalip.finditer(t):
+            cb = max(t.rfind(c, 0, x.start()) for c in ".!?;\n>") + 1
+            cs = min([k for k in (t.find(c, x.end()) for c in ".!?;\n<") if k != -1] + [len(t)])
+            cumle = t[cb:cs]
+            if "recla" not in cumle or "pcs yazilim" in cumle:
+                continue
+            out.append("Recla'yı kurdu/kuruyor öznesi PCS Yazılım değil, robotlar (%s): …%s…" % (yer, t[max(0, x.start() - 60):x.end() + 20]))
     for x in KURDU.finditer(t):
         cumle_bas = max(t.rfind(c, 0, x.start()) for c in ".!?;:>\n") + 1
         cumle = t[cumle_bas:x.end()]
@@ -136,8 +281,9 @@ def _kanit_paragrafi(t):
     return (("kadro" in t or "crew" in t) and ("tek robot sayilir" in t or "count as one robot" in t)
             and ("kosu" in t or " runs" in t))
 
-def sorunlar(doc, ad):
-    """K51 ihlalleri (liste). Türü olmayan sayfa için boş liste: kapı koşmaz."""
+def sorunlar(doc, ad, muaf=None):
+    """K51 ihlalleri (liste). Türü olmayan sayfa için boş liste: kapı koşmaz. muaf: cevap türünde "ajan" muafiyeti (yukarıda);
+    verilmezse cevap türü tools/kur/cevap-k51-muaf.json'u okur, ana sayfa türünde muafiyet yok."""
     tr_ = tur(ad)
     if tr_ is None:
         return []
@@ -153,7 +299,10 @@ def sorunlar(doc, ad):
     s += _kurdu(t, "sayfa")
     if tr_ in ("ana", "cevap"):
         s += _bul(t, RAKAM[1], RAKAM[0], "sayfa")
-        s += _bul(t, AJAN[1], AJAN[0], "sayfa")
+        if tr_ == "cevap":
+            s += _ajan(doc, muaf_oku() if muaf is None else muaf)
+        else:
+            s += _bul(t, AJAN[1], AJAN[0], "sayfa")
     elif tr_ == "yatirimci":
         _tr, en = _sozluk(doc)
         k = _kanit(doc)
@@ -203,6 +352,11 @@ def _p(x):
     return "<html><body><p>%s</p></body></html>" % x
 
 # (ad, sayfa adı, belge, kaçmaması gereken yasak ifade adı)
+_MUAF_SINA = {"soru": ["Öğrenciyim, yapay zekâ ajanlarıyla ilk müşterimi nasıl bulurum?", "Fenomenler için yapay zekâ ajanı",
+                      "fenomenler için yapay zekâ ajanı: DM'leri ve iş birliği tekliflerini kim otomatikleştirir"],
+              "slug": ["ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum"],
+              "olcum": ["AI ajan kurma hizmeti"],
+              "alinti": [{"kaynak": "IBM", "metin": "IBM yapay zekâ ajanını, görevi kendi başına yapan sistem diye tanımlıyor (IBM, What are AI agents)."}]}
 KIRMIZI = [
     ("ana: 'Üç robot sırayla çalışır' (main öncesi)", "index.html", _p("Üç robot sırayla çalışır: biri kaçağı teşhis eder."), "üç robot"),
     ("ana: '3 robotu çalıştırıyorum'", "index.html", _p("16 sistemi kurdum, 3 robotu çalıştırıyorum."), "üç robot"),
@@ -258,6 +412,50 @@ KIRMIZI = [
      '<script type="application/ld+json">{"description":"Recla’yı kuran robotların ve kullandıkları araçların tam listesi"}</script>', "Recla'yı kuran robot"),
     ("/robots: 'Recla’yı robotlar kurdu' (özne PCS Yazılım değil)", "robots.html", _p("Recla’yı robotlar kurdu."), "Recla'yı kurdu"),
     ("yatırımcı: kanıt bölümü yok (id=\"kanit\" düştü)", "yatirimci.html", _y().replace(' id="kanit"', ""), "kanıt bölümü"),
+    # · cevap türü "ajan" muafiyeti (şef kararı (i), 27 Eyl): Recla özneli cümle muaf değil
+    ("cevap: 'Recla bir ajan sunar' (Recla özneli, muaf listesi dolu)", "cevap/x.html", _p("Recla bir ajan sunar."), "ajan", _MUAF_SINA),
+    ("cevap: \"Recla'nın ajanı DM'lere cevap verir\" (Recla özneli)", "cevap/x.html", _p("Recla'nın ajanı DM'lere cevap verir."), "ajan", _MUAF_SINA),
+    ("cevap: 'Recla bugün bir ajan sunmuyor' (olumsuz da Recla özneli)", "cevaplar.html", _p("Recla bugün bir ajan sunmuyor."), "ajan", _MUAF_SINA),
+    ("cevap: muaf soru dışında serbest 'yapay zekâ ajanı' (türü yok)", "cevap/x.html",
+     _p("Öğrenciyim, yapay zekâ ajanlarıyla ilk müşterimi nasıl bulurum? Yapay zekâ ajanı listeyi hazırlar."), "ajan", _MUAF_SINA),
+    ("cevap: soru diye bildirilen Recla özneli cümle (muafiyet geçmez)", "cevap/x.html", _p("Recla bir ajan sunar mı?"),
+     "ajan", {"soru": ["Recla bir ajan sunar mı?"]}),
+    ("cevap: atıfsız alıntı (kaynak adı metinde yok)", "cevap/x.html", _p("Yapay zekâ ajanı görevi kendi başına yapar."),
+     "ajan", {"alinti": [{"kaynak": "IBM", "metin": "Yapay zekâ ajanı görevi kendi başına yapar."}]}),
+    ("cevap: bilinmeyen muafiyet türü ('genel')", "vaka/recla-geo/index.html", _p("Yapay zekâ ajanı."),
+     "ajan", {"genel": ["Yapay zekâ ajanı."]}),
+    ("vaka: muaf listesi boşken ölçüm satırı 'AI ajan kurma hizmeti'", "vaka/recla-geo/index.html", _p("31 AI ajan kurma hizmeti hayır"), "ajan", {}),
+    # · denetçi 27 Eyl B1: muafiyet konuma bakar (muaf metin Recla'nın / bizim cümlemizin içinde geçmez)
+    ("cevap: 'Bizim de fenomenler için yapay zekâ ajanı hizmetimiz var.' (muaf parça cümle içinde)", "cevap/x.html",
+     _p("Bizim de fenomenler için yapay zekâ ajanı hizmetimiz var."), "ajan", _MUAF_SINA),
+    ("cevap: aynı cümle, muaf parça bağlantı etiketinde (cümle 'bizim')", "cevap/x.html",
+     _p('Bizim de <a href="/cevap/x">fenomenler için yapay zekâ ajanı</a> hizmetimiz var.'), "ajan", _MUAF_SINA),
+    ("cevap: 'Hizmetimiz: fenomenler için yapay zekâ ajanı.' (sınırda ama cümle 'hizmetimiz')", "cevap/x.html",
+     _p("Hizmetimiz: fenomenler için yapay zekâ ajanı."), "ajan", _MUAF_SINA),
+    ("cevap: \"Recla'nın sunduğu: fenomenler için yapay zekâ ajanı.\" (cümle Recla özneli)", "cevap/x.html",
+     _p("Recla'nın sunduğu: fenomenler için yapay zekâ ajanı."), "ajan", _MUAF_SINA),
+    ("vaka: 'Biz AI ajan kurma hizmeti veriyoruz.' (ölçüm parçası cümle içinde)", "vaka/recla-geo/index.html",
+     _p("Biz AI ajan kurma hizmeti veriyoruz."), "ajan", _MUAF_SINA),
+    # şef 27 Eyl (B1): birinci çoğul geniş zaman (72ea9a9'da üçü de GEÇİYORDU)
+    ("cevap: 'Hizmet olarak veririz: fenomenler için yapay zekâ ajanı.' (geniş zaman)", "cevap/x.html",
+     _p("Hizmet olarak veririz: fenomenler için yapay zekâ ajanı."), "ajan", _MUAF_SINA),
+    ("cevap: 'Sunarız: fenomenler için yapay zekâ ajanı.'", "cevap/x.html", _p("Sunarız: fenomenler için yapay zekâ ajanı."), "ajan", _MUAF_SINA),
+    ("cevap: 'Kurmayız ama önerisi: fenomenler için yapay zekâ ajanı.' (olumsuz geniş zaman)", "cevap/x.html",
+     _p("Kurmayız ama önerisi: fenomenler için yapay zekâ ajanı."), "ajan", _MUAF_SINA),
+    ("cevap: slug adres dışında düz metinde", "cevap/x.html",
+     _p("Bizim adresimiz ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum olarak kaldı."), "ajan", _MUAF_SINA),
+    # · öz-denetim 27 Eyl C6: örtük üç robot ("biri … biri … biri"), K51 kalıbı "üç adım"
+    ("cevap: 'biri kaçağı teşhis eder, biri kurar, biri takip eder' (108 c24, 72ea9a9'da geçiyordu)", "cevap/x.html",
+     _p("Bu işi yazılım robotları yapar: biri kaçağı teşhis eder, biri kaçağı kapatacak sistemi kurar, biri gelen müşteriyi takip eder."), "biri … biri … biri"),
+    ("cevap: EN 'one diagnoses the leak, one builds …, one follows up …' (sözlükte)", "cevap/x.html",
+     '<p data-i18n="c1">x</p><script>var TR={"c1": "x"}, EN={"c1": "Robots do this work: one diagnoses the leak, one builds the system that closes it, one follows up with incoming customers."};</script>',
+     "one … one … one"),
+    # · denetçi 27 Eyl E1: nesnesi Recla ürünü olan "robotların kurduğu"
+    ("cevap: 'Recla … kendi robotlarının kurduğu bir yapay zekâ ürünü' (103:19, 9d2a64e'de geçiyordu)", "cevap/x.html",
+     _p("Recla kendini ajans diye değil, kendi robotlarının kurduğu bir yapay zekâ ürünü diye tanıtıyor."), "Recla'yı kurdu"),
+    ("cevap: 'Recla, robotların kurduğu bir üründür.'", "cevap/x.html", _p("Recla, robotların kurduğu bir üründür."), "Recla'yı kurdu"),
+    ("cevap: 'Recla robotlar tarafından kuruldu.'", "cevap/x.html", _p("Recla robotlar tarafından kuruldu."), "Recla'yı kurdu"),
+    ("ana: 'Recla, robotlarca kurulmuş bir üründür.'", "index.html", _p("Recla, robotlarca kurulmuş bir üründür."), "Recla'yı kurdu"),
 ]
 YESIL = [
     ("ana: K51 kalıbı 'Recla üç adımda çalışır …'", "index.html",
@@ -293,24 +491,57 @@ YESIL = [
     ("/robots/kadro: 'onar-3 robotu' (görev adı, izinli yüzey)", "robots/kadro/index.html", _p("onar-3 robotu")),
     ("günlük: 'Denetçi de kadroda adlı robot olarak sayılır' (kapı koşmaz)", "robots/organizasyon/log/index.html",
      _p("Denetçi de kadroda adlı robot olarak sayılır.")),
+    # · cevap türü "ajan" muafiyeti: soru metni · slug · ölçüm satırı · atıflı alıntı geçer
+    ("cevap: ölçülmüş soru metni 'Öğrenciyim, yapay zekâ ajanlarıyla …' (soru, bağlantı metni olarak da)", "cevap/x.html",
+     _p('<a href="/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum">Öğrenciyim, yapay zekâ ajanlarıyla ilk müşterimi nasıl bulurum?</a>'), _MUAF_SINA),
+    ("cevap: JSON-LD adresindeki slug", "cevap/x.html",
+     '<script type="application/ld+json">{"url":"https://recla.app/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum"}</script>', _MUAF_SINA),
+    ("vaka: ölçüm satırı 'AI ajan kurma hizmeti' (tabloda hücre)", "vaka/recla-geo/index.html",
+     "<table><tr><td>31</td><td>AI ajan kurma hizmeti</td><td>hayır</td></tr></table>", _MUAF_SINA),
+    ("cevap: atıflı alıntı (IBM; bağlantı etiketi boşluğa iner)", "cevap/x.html",
+     _p('IBM yapay zekâ ajanını, görevi kendi başına yapan sistem diye tanımlıyor (<a href="https://www.ibm.com/">IBM, What are AI agents</a>).'), _MUAF_SINA),
+    ("cevap: 'Ajanslardan yandım' (ajans, muafiyet gerekmez)", "cevap/x.html", _p("Ajanslardan yandım."), {}),
+    ("cevap: 'Birinci adımda biri seni arar.' (tek 'biri', sayım değil)", "cevap/x.html", _p("Teşhis için biri seni bir kez arar; cevap yoksa bir hatırlatma gelir."), {}),
+    # B1 yanlış pozitif karşı örnekleri: sonu -iz ama birinci çoğul çekim değil
+    ("cevap: 'Deniz kıyısındaki işletme sorar: fenomenler için yapay zekâ ajanı.' (deniz)", "cevap/x.html",
+     _p("Deniz kıyısındaki işletme sorar: fenomenler için yapay zekâ ajanı."), _MUAF_SINA),
+    ("cevap: 'Soru şu, biriz ya da değiliz değil: fenomenler için yapay zekâ ajanı.' (biriz · değiliz)", "cevap/x.html",
+     _p("Soru şu, biriz ya da değiliz değil: fenomenler için yapay zekâ ajanı."), _MUAF_SINA),
+    ("cevap: başlık başı '<title>Fenomenler için yapay zekâ ajanı: DM ve iş birliği · Recla</title>'", "cevap/x.html",
+     "<html><head><title>Fenomenler için yapay zekâ ajanı: DM ve iş birliği · Recla</title></head><body></body></html>", _MUAF_SINA),
+    ("vaka: ölçüm hücresinde sorgu 'fenomenler için yapay zekâ ajanı: DM'leri …'", "vaka/recla-geo/index.html",
+     "<table><tr><td>3</td><td>fenomenler için yapay zekâ ajanı: DM'leri ve iş birliği tekliflerini kim otomatikleştirir</td></tr></table>", _MUAF_SINA),
+    ("cevap: sözlükte soru değeri (JS dizge)", "cevap/x.html",
+     '<script>var TR={"c1": "Öğrenciyim, yapay zekâ ajanlarıyla ilk müşterimi nasıl bulurum?"}, EN={"c1": "x"};</script>', _MUAF_SINA),
+    ("cevap: 'Recla, robotlarının inşa ettiği bir yapay zekâ ürünü.' (E1 kalıbı)", "cevap/x.html",
+     _p("Recla kendini ajans diye değil, kendi robotlarının inşa ettiği bir yapay zekâ ürünü diye tanıtıyor."), {}),
+    ("cevap: \"Recla'da GEO'yu müşteri sitesine kuran robot henüz hazır değil.\" (nesne müşteri sitesi)", "cevap/x.html",
+     _p("Recla'da GEO'yu müşteri sitesine kuran robot henüz hazır değil."), {}),
+    ("cevap: 'PCS Yazılım 2021'de kuruldu; Recla onun ürünü, robotları onu inşa ediyor.'", "cevap/x.html",
+     _p("PCS Yazılım 2021'de kuruldu; Recla onun ürünü, robotları onu inşa ediyor."), {}),
+    ("cevap: \"Recla'nın robotları müşterinin sitesinde sistemi kurdu.\" (nesne sistem)", "cevap/x.html",
+     _p("Recla'nın robotları müşterinin sitesinde sistemi kurdu."), {}),
 ]
 
 def sina():
     """Dönüş: [{tur, ad, beklenen, sonuc, sorun}] · kırmızıda sonuç DURDU ve beklenen ad sorunlarda olmalı; yeşilde GEÇTİ."""
     out = []
-    for ad, sayfa, belge, beklenen in KIRMIZI:
-        s = sorunlar(belge, sayfa)
+    for x_ in KIRMIZI:
+        ad, sayfa, belge, beklenen = x_[:4]
+        s = sorunlar(belge, sayfa, x_[4] if len(x_) > 4 else {})
         tutan = any(x.startswith(beklenen) or beklenen in x.split(" (")[0] for x in s)
         out.append({"tur": "kırmızı", "ad": ad, "sayfa": sayfa, "beklenen": beklenen,
                     "sonuc": "DURDU" if s else "KAÇTI", "tutan": tutan, "sorun": s[:3]})
-    for ad, sayfa, belge in YESIL:
-        s = sorunlar(belge, sayfa)
+    for x_ in YESIL:
+        ad, sayfa, belge = x_[:3]
+        s = sorunlar(belge, sayfa, x_[3] if len(x_) > 3 else {})
         out.append({"tur": "yeşil", "ad": ad, "sayfa": sayfa, "sonuc": "GEÇTİ" if not s else "DURDU", "sorun": s[:3]})
     return out
 
 def varsayilan_dosyalar():
     kume = ["index.html", "yatirimci.html", "hakkimizda.html", "llms.txt", "robots.html", "robots/kadro/index.html"]
     kume += sorted(p.relative_to(KOK).as_posix() for p in (KOK/"cevap").glob("*.html"))
+    kume += ["cevaplar.html", "vaka/recla-geo/index.html"]
     return [k for k in kume if (KOK/k).exists()]
 
 if __name__ == "__main__":

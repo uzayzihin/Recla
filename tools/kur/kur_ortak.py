@@ -1164,8 +1164,9 @@ def ipucu_kapisi(doc, ad="sayfa"):
 import k51 as _k51
 class K51Durdu(SystemExit):
     """K51 yasak ifadesi müşteri sayfasında. Sayfa BASILMAZ."""
-def k51_kapisi(doc, ad="sayfa"):
-    s = _k51.sorunlar(doc, ad)
+def k51_kapisi(doc, ad="sayfa", muaf=None):
+    """muaf: cevap türünde "ajan" muafiyeti (k51.py; kur_cevap metin türüyle verir). Öteki çağıranlar vermez."""
+    s = _k51.sorunlar(doc, ad, muaf)
     if s:
         raise K51Durdu("%s: K51 yasak ifadesi %d yerde: %s. BASILMADI" % (ad, len(s), " | ".join(s[:4])))
     return 0
