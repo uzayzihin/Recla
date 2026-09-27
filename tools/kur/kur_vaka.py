@@ -794,25 +794,28 @@ def geo_html(ana, robots, vaka):
              + '<p class="vaka-lejant">%s %s</p>' % (esc(LEJANT_TR + " " + IZ_NASIL_TR), k("SJ9l98kf"))
              + "</section>"
              + '<section class="bolum"><h2>Ne yapar</h2>'
+               '<p>Üç ayrı iş var: bulunmak, soruya cevap olmak, cevapta adıyla anılmak. Robotun bugün hangisini yaptığı aşağıda.</p>'
                '<h3>Yapay zekâ görünürlüğü teşhisi</h3><p class="vk-durum">%s</p><p>%s %s</p>'
                '<h3>Yapay zekâya kaynak olmak</h3><p class="vk-durum">%s</p><p>%s %s</p></section>'
                % (rozet("kurulu"), esc(teshis), k("biCkn4qo", "tgbi10vb", "nbjnnQSi", "hdeDjMxG"),
                   rozet("inşa ediliyor"), esc(kaynak), k("biCkn4qo", "tgbi10vb"))
              + '<section class="bolum"><h2>Nasıl ölçer</h2><ol class="liste">'
                '<li>İşletmenin hizmetini soran sorular, birebir metinle, web araması açık yapay zekâ asistanlarına sorulur. '
-               'Cevabın metninde işletmenin adı geçiyor mu, cevabın dayandığı kaynaklarda sitesi var mı, ayrı ayrı sayılır. %s</li>'
-               '<li>Sitenin sayfaları tek tek ölçülür: sekme başlığı, açıklama, makine okur etiket katmanı, adres tekilleştirme '
-               'etiketi. %s</li>'
+               'Cevabın metninde işletmenin adı geçiyor mu, cevabın dayandığı kaynaklarda sitesi var mı, ayrı ayrı sayılır; cevapta anıldığı soru '
+               'sayısı "anılma tabanı"dır (ör. 0/6: altı sorunun hiçbirinde). %s</li>'
+               '<li>Sitenin sayfaları tek tek ölçülür: sekme başlığı, açıklama, yapay zekânın ve arama motorlarının okuduğu yapılandırılmış '
+               'bilgi (makine okur etiket katmanı), sayfanın asıl adresini söyleyen etiket. %s</li>'
                '<li>Ölçülmeyen şey boş durur, tahminle doldurulmaz. %s</li></ol>'
-               '<p>İlk vakada anılma tabanı %d/%d: %s; cevaplar hazırlanırken dönen %d kaynak sayfanın %d tanesi firmanın '
+               '<p>İlk vakada sorular web araması yapabilen bir dil modeline soruldu. Anılma tabanı %d/%d: %s; cevaplar hazırlanırken dönen %d kaynak sayfanın %d tanesi firmanın '
                'sayfasıydı; ölçülen %d sayfanın %s makine okur etiket katmanı yoktu. Ayrıntı: <a href="/vaka/%s">%s</a>. %s</p></section>'
-               % (k("hdeDjMxG"), k("XJUqWH34"), k("XJUqWH34"), O_["anilma"], O_["soru"],
+               % (k("biCkn4qo"), k("XJUqWH34"), k("XJUqWH34"), O_["anilma"], O_["soru"],
                   ("firma %d sorunun hiçbirinde cevapta anılmadı" % O_["soru"]) if O_["anilma"] == 0
                   else ("firma %d sorudan %d tanesinde cevapta anıldı" % (O_["soru"], O_["anilma"])),
                   O_["kaynak"], O_["kaynak_musteri"], O_["sayfa"],
                   "hiçbirinde" if O_["etiketsiz"] == O_["sayfa"] else "%d tanesinde" % O_["etiketsiz"],
-                  vaka["slug"], esc(vaka["h1"]), k("hdeDjMxG", "XJUqWH34"))
-             + '<section class="bolum"><h2>Ne kadar tutar</h2><p>Ana sayfadaki cevapla aynı: %s %s</p>'
+                  vaka["slug"], esc(vaka["h1"]), k("biCkn4qo", "XJUqWH34"))
+             + '<section class="bolum"><h2>Ne kadar tutar</h2><p>Ana sayfadaki "Ne kadar tutar?" sorusunun cevabı, birebir: %s %s</p>'
+               '<p>Başlangıç her işte aynı: on beş dakikalık teşhis görüşmesinde hangi işin kurulacağı birlikte seçilir.</p>'
                '<p class="vk-cta"><a class="pill" href="/#teshis-formu">%s</a></p>'
                '<p class="not">Bütün vakalar: <a href="/vaka">vakalar</a>. Robotların bugünkü durumu: <a href="/robots">robotlar</a>.</p></section>'
                % (esc(ucret), k("01M1W064", "Bodmxk4H", "CS Sales L11", "01M2DHQV"), esc(TESHIS_CTA)))

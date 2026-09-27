@@ -473,7 +473,7 @@ PILOT_URL = "https://recla.app/supervise/pilot"
 ANLASMA = "27 Eylül 2026 tarihli pilot anlaşması taslağı (sürüm 7)"
 ADIMLAR = [
     {"no": 1, "ad": "Site düzeni", "kalem": [
-        (1, "Tek adres: www'lu adres www'suz adrese yönlenir; her sayfa kendi asıl adresini söyler; site haritası ve tarama dosyası düzelir."),
+        (1, "Tek adres: www'lu adres www'suz adrese yönlenir (ayarı teknik kişiniz Recla ile yapar; Recla barındırma paneline girmez); her sayfa kendi asıl adresini söyler; site haritası ve tarama dosyası düzelir."),
         (2, "On kurumsal sayfaya kendi başlığı ve kısa açıklaması."),
         (3, "Ana sayfada \"en önemli başlık\" işareti sekizden bire iner; yazı silinmez."),
         (4, "Paylaşım görseli eklenir; sayfaların dil işareti Türkçe olur.")]},
@@ -486,6 +486,8 @@ ADIMLAR = [
         (9, "14. gün aynı altı soru 22 Eylül yöntemiyle bir kez yeniden sorulur; öncesi ve sonrası tablosu; cevaplar size olduğu gibi gönderilir."),
         (10, "Sekiz maddelik özet ve 15 dakikalık karar görüşmesi.")]},
 ]
+KAPSAM_DISI = ("reklam ve reklam bütçesi", "yeniden tasarım", "var olan sekiz yazının yeniden yazılması",
+               "rehber siteler ve parayla kayıt", "Google Haritalar profili", "alan adı ve e-posta ayarları", "sonuç garantisi")
 PILOT_EK_CSS = """
 .pl-durum{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:12px;font-size:15px}
 .pl-adim{margin-top:18px;padding:16px;border-radius:14px;background:var(--kart);border:1px solid var(--cizgi)}
@@ -507,20 +509,20 @@ def pilot_sayfasi(M):
     kartlar = "".join('<a class="pp-kart" href="/supervise/pilot/prototip/%s"><b>%s</b><span>Soru: %s</span></a>'
                       % (c["slug"], esc(c["soru"]), esc(c["sorgu"])) for c in CEVAPLAR)
     proto = {
-        1: ('<p class="pl-proto">Prototip: <a href="/supervise/pilot/prototip">pilot başlasaydı ilk teslim</a>. Sayfadaki "Önce '
+        1: ('<p class="pl-proto">Prototip: <a href="/supervise/pilot/prototip">prototip özeti (önce ve sonra tablosu)</a>. Sayfadaki "Önce '
             '(bugün) ve sonra (pilot)" ile "Görünmeyen değişiklikler" tabloları bu adımın kalemlerini sitenizin bugünkü '
             'ölçümüyle yan yana gösterir.%s</p>' % k("fibPdlDw", "XJUqWH34")),
         2: ('<p class="pl-proto">Prototip: %d sorudan %d tanesi için cevap sayfası örneği; metin sitenizdeki yazılardan birebir.%s</p>'
             '<div class="pp-kartlar">%s</div>' % (len(M["sorgular"]), len(CEVAPLAR), k("biCkn4qo", "tgbi10vb"), kartlar)
             + "".join('<p class="pp-alt"><q>%s</q> sorusu için prototip yok; sitenizde bu konuda kendi sayfanız zaten '
                       'var.</p>' % esc(s) for s in M["sorgular"] if M["kendi"].get(s) != "**yok**")
-            + "".join('<p class="pp-bos">████ <q>%s</q> sorusu için sitenizde kendi cümleniz yok; bu sayfanın prototipi ancak '
+            + "".join('<p class="pp-bos">Eksik: <q>%s</q> sorusu için sitenizde kendi cümleniz yok; bu sayfanın prototipi ancak '
                       'sizden gelen metinle yazılır.</p>' % esc(s) for s in kapsanmayan)),
-        3: ('<p class="pl-proto">Bu adımın prototipi yok: ölçüm 14. gün yapılır. Karşılaştırılacak "önce" hâli bugünkü ölçümdür: '
+        3: ('<p class="pl-proto">Bu adımın prototipi yok: ölçüm pilotun 14. günü yapılır. Karşılaştırılacak "önce" hâli bugünkü ölçümdür: '
             '<a href="/supervise/musteri-ozet">Bugün ölçülen</a> (%s).%s</p>'
             '<p class="pp-alt">Yapay zekâ cevabında adınızın geçmesi garanti değildir: Recla\'nın <a href="/robots">robot sayfasında</a> '
             'bu iş, "yapay zekâya kaynak olmak", hâlâ inşa ediliyor diye durur. Söz verilen, işi kurmak ve 14. gün ölçmektir.%s</p>'
-            % (gun(M["tarih"]), k("biCkn4qo", "hdeDjMxG"), k("XJUqWH34"))),
+            % (gun(M["tarih"]), k("biCkn4qo"), k("XJUqWH34"))),
     }
     adimlar = "".join(
         '<section class="pl-adim" aria-labelledby="adim-%d"><h3 id="adim-%d">%d. adım · %s</h3>'
@@ -541,6 +543,10 @@ def pilot_sayfasi(M):
                'basarsınız.%s</p>' % k("XJUqWH34", "UXM1QkBn")
              + '<section class="bolum"><h2>Adımlar</h2><p class="pp-alt">%d iş kalemi %s tablosundan; görüşmede değişen olursa '
                'bu sayfa yeniden basılır.</p>%s</section>' % (kalem_n, esc(ANLASMA), adimlar)
+             + '<section class="bolum"><h2>Onay ve kapsam dışı</h2><p class="pp-alt">Onay: 28 Eylül görüşmesinden sonra gelen özet '
+               'e-postasına "Onaylıyorum" cevabı; pilot bu cevapla başlar. Sitenize eklenecek her değişiklik için ayrıca onay '
+               'e-postası gelir (önce ve sonra hâliyle).%s</p><p class="pp-alt">Pilotta olmayanlar: %s. Tabloda sayılmayan iş '
+               'pilotta yoktur.</p></section>' % (k("UXM1QkBn"), esc(" · ".join(KAPSAM_DISI)))
              + '<section class="bolum">' + lejant() + '</section>'
              + '<p class="pp-geri"><a href="/supervise">Supervise durum sayfasına dön</a></p>')
     return sayfa(PILOT_URL, title, desc, govde, ek_css=PILOT_EK_CSS)
