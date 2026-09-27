@@ -294,7 +294,8 @@ def kadro_sayimi():
         if not isinstance(n, int) or n <= 0 or n != len(liste) or len(set(liste)) != n:
             raise kur_kadro.KadroDurdu("kadro: sayilar.robot %r ↔ sayilan_robot %d (benzersiz %d) tutmuyor. BASILMADI"
                                        % (n, len(liste), len(set(liste))))
-        _KADRO = {"robot": n, "sayilan": frozenset(liste), "an": v["an"],
+        # K50 (27 Eyl): tekil robot sayısının yanında görev koşusu basılır (/robots ile aynı biçim; denetçi @016dec2 küçük b).
+        _KADRO = {"robot": n, "sayilan": frozenset(liste), "an": v["an"], "kosu": v["sayilar"]["gorev_kosu"],
                   "gun": kur_kadro.gun(v["an"]), "gun_en": kur_kadro.gun(v["an"], en=True)}
     return _KADRO
 

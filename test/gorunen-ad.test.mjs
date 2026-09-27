@@ -32,6 +32,8 @@ const DUSEN = [
   ['“sıkıcı mı · AI üretimi gibi mi', 'sıkıcı mı · AI üretimi gibi mi'],                               // eşsiz açılış
   ["'aylık iş' terimi 'aylık ████ döndü", "'aylık iş' terimi aylık ████ döndü"],                       // eşsiz tek tırnak
   ['SİTE ROBOTU — recla.app canlı denetim', 'SİTE ROBOTU · recla.app canlı denetim'],                  // em dash
+  ['ÖZ-DENETİM 4.–10. TUR · dal robots-canli · magician standardı 12. satır. tek koşu, paralel koşu yok.', 'ÖZ-DENETİM 4.–10. TUR · dal robots-canli · magician standardı 12. satır.'],   // koşu biçimi talimatı
+  ['PR henüz açılmadı · magician standardı 12. satır. Tek koşu, paralel koşu yok. Depoya ve canlıya', 'PR henüz açılmadı · magician standardı 12. satır.'],                              // yazma yasağı
 ];
 const DOKUNMA = [
   'recla.app canli sitesinde OLCUM yap. Su iki dizgeyi ara ve KAC KEZ gectigini say',   // ASCII-Türkçe: harf düzeltmesi yok
@@ -45,6 +47,7 @@ const DOKUNMA = [
   "Recla'nın sayfası",
   '“sıkıcı mı” sorusu',                      // eşli tırnak kalır
   'Parti3 P3-05: .js Landing Page atölyesi',
+  'Tek koşuluk plan',                        // "tek koşu" talimat değil, ad
 ];
 
 function suz(adlar) {
@@ -76,7 +79,7 @@ test('süzgeç: talimat kuyruğu atılınca kesik işareti "(…)" düşer, sır
 
 // Basılı sayfa: görünen robot adlarında talimat parçası · em dash · eşsiz çift tırnak 0; ad yinelenmez.
 const katla = (x) => x.replace(/[İIı]/g, 'i').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-const TALIMAT = /salt okuma|hicbir dosya|hicbir proje|gorev:|dosyalar:|adimlar:|calisma dizini|yalniz oku|rapor yalniz|cevabin yalniz/;
+const TALIMAT = /salt okuma|hicbir dosya|hicbir proje|gorev:|dosyalar:|adimlar:|calisma dizini|yalniz oku|rapor yalniz|cevabin yalniz|paralel kosu yok|depoya ve canliya/;
 function sayfaSorun(s) {
   const ad = [...s.matchAll(/<tr data-r="gorev"><td>([^<]*)/g), ...s.matchAll(/<small>↳ ([^<]*) \(\d+\)<\/small>/g)].map((x) => x[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
   const sorun = [];
@@ -93,7 +96,7 @@ function sayfaSorun(s) {
 
 test('yeşil: /robots/kadro görünen adlarında talimat · em dash · eşsiz tırnak 0', () => {
   const { sorun, n } = sayfaSorun(KADRO);
-  assert.ok(n > 1000, `okunan ad ${n}`);
+  assert.ok(n >= (KADRO.match(/<tr data-r="gorev">/g) || []).length && n > 100, `okunan ad ${n}`);
   assert.deepEqual(sorun, []);
 });
 

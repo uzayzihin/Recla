@@ -45,6 +45,18 @@ test('kırmızı: kart:NNN birleşir (sıra numaralı etiket serisi, tek toplu i
   assert.equal(birlestir(['001', '002', '003', '005'].map((n) => satir(`kart:${n}`))).g.length, 4);
 });
 
+test('kırmızı: harf önekli seri birleşir (kart:E · kart:M · denet:D); farklı önek AYRI seridir (denetçi @016dec2)', () => {
+  const seri = (et, on, n, saat) => Array.from({ length: n }, (_, i) => satir(`${et}:${on}${String(i + 1).padStart(3, '0')}`, `2026-09-21T${saat}:${String(i % 60).padStart(2, '0')}:00`));
+  const { g, o } = birlestir([...seri('kart', 'E', 5, '02'), ...seri('kart', 'M', 4, '03'), ...seri('denet', 'D', 3, '04'), ...seri('kart', '', 3, '05')]);
+  assert.deepEqual(adlar(g), ['denet:D001–D003', 'kart:001–003', 'kart:E001–E005', 'kart:M001–M004']);
+  assert.equal(o.seri_grup, 4); assert.equal(o.seri_uye, 15);
+  // iki farklı önekin karışımı tek seri olmaz: E001, E002 + M003 → E serisi (2) + M tek satır
+  const k = birlestir([satir('kart:E001'), satir('kart:E002'), satir('kart:M003')]).g;
+  assert.deepEqual(adlar(k), ['kart:E001–E002', 'kart:M003']);
+  // küçük harf önek (denetle:g1 gibi, ayrı hedef olabilir) birleşmez
+  assert.equal(birlestir([satir('denetle:g1'), satir('denetle:g2')]).g.length, 2);
+});
+
 test('kırmızı: ayrı iş birleşmez (başka hedef numarası · aralıklı sonek · maskeli ikiz · başka gövde · eksiz ikiz · TURU)', () => {
   const { g } = birlestir([
     satir('onar:42', '2026-09-24T05:43:00'), satir('onar:51', '2026-09-24T05:43:00'),        // iki ayrı değişikliğin onarımı
@@ -85,5 +97,9 @@ test('yeşil: kayıtlı envanter · koşu korunur, sayılar tutarlı, ayrı işl
   const ad = new Set(gr.map((x) => x.ad));
   for (const ayri of ['onar:42', 'onar:51', 'sına:42', 'sına:51', 'öz-denetim:42', 'öz-denetim:51']) assert.ok(ad.has(ayri), `${ayri} ayrı robot kalmalı`);
   assert.ok(ad.has('kart:001–110') && !ad.has('kart:001'), 'kart serisi tek robot olmalı');
+  for (const [seri, ilk] of [['kart:E001–E059', 'kart:E001'], ['kart:M001–M085', 'kart:M001'], ['denet:D001–D035', 'denet:D001']]) {
+    assert.ok(ad.has(seri) && !ad.has(ilk), `${seri} tek robot olmalı`);
+  }
+  assert.ok(![...ad].some((a) => /^(?:kart|denet):[A-Z]?\d+$/.test(a)), 'kart/denet serisinden birleşmemiş satır kaldı');
   assert.ok(gr.filter((x) => / · \d+\/\d+$/.test(x.ad)).every((x) => !x.birlesen), 'maskeli ikiz birleşmiş');
 });

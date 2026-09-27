@@ -315,13 +315,13 @@ test('kırmızı: kadro bölümüne düz kesme işareti dönerse durur', () => {
 
 // ——— TAM SAYIM kırmızı örnekleri (26 Eyl, S10 fişi): elle yazılmış sayı · aynı görev adı iki robot · görev adında yol · tepe arasına satır
 test('kırmızı: robot listesine elle satır eklenirse (sayı JSON’dan saparsa) durur', () => {
-  const a = KADRO.replace('<tr data-r="gorev">', '<tr data-r="gorev"><td>Elle eklenen robotu</td><td>1</td><td>0</td><td>–</td></tr><tr data-r="gorev">');
+  const a = KADRO.replace('<tr data-r="gorev">', '<tr data-r="gorev"><td>Elle eklenen robotu</td><td>1</td><td>–</td></tr><tr data-r="gorev">');
   const sorun = denetle(SAYFA, ENV, a);
   assert.ok(sorun.some((x) => x.startsWith('görev robotu satırı')), sorun.join('\n'));
 });
 
 test('kırmızı: aynı görev adı iki ayrı robot satırında durursa durur', () => {
-  const m = KADRO.match(/<tr data-r="gorev"><td>[^<]+<\/td><td>\d+<\/td><td>\d+<\/td><td>[^<]*<\/td><\/tr>/);
+  const m = KADRO.match(/<tr data-r="gorev"><td>[^<]+<\/td><td>\d+<\/td><td>[^<]*<\/td><\/tr>/);
   const a = KADRO.replace(m[0], m[0] + m[0]);
   const v = JSON.parse(JSON.stringify(ENV));
   v.gorev_robotlari.push(v.gorev_robotlari[0]); v.sayilar.gorev_robot += 1; v.sayilar.robot += 1; v.sayilan_robot.push('gorev:9999');

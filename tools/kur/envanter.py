@@ -1560,7 +1560,9 @@ def gorev_robotlari(kosular, musteri=frozenset(), kok=KOK):
 # robottur, koşu sütununa yazılır; üyeler arası paralellik ayrı asistan SAYILMAZ (asistan = üyelerin kendi aynı-ad asistanı); iç içe asistanlar
 # adla toplanır. Salt okur: yalnız verilen satırları gruplar. Kırmızı/yeşil örnekler: test/tekrar-birlestirme.test.mjs.
 _TUR_EKI = re.compile(r"(?<![^\W_])(\d+)\.\s*(TUR|Tur|tur)(?![^\W_])")
-_SERI = re.compile(r"^([^\s:]+):(\d+)$")
+# Numara isteğe bağlı tek BÜYÜK harf önek taşıyabilir (kart:E001 · kart:M001 · denet:D001; denetçi 27 Eyl @016dec2: önek görülmediği
+# için 179 satır birleşmiyordu). Seri anahtarı = etiket + önek: aynı etiketin farklı önekleri AYRI seridir (kart:E ≠ kart:M ≠ kart:).
+_SERI = re.compile(r"^([^\s:]+):([A-Z]?)(\d+)$")
 _SAYAC_EKI = re.compile(r" · \d+/\d+$")
 SERI_YOGUNLUK, SERI_PENCERE_SAAT = 1.1, 12
 
@@ -1596,7 +1598,7 @@ def tekrar_birlestir(satir):
             continue
         m = _SERI.match(ad)
         if m:
-            seri.setdefault((m.group(1), tuple(x["kaynak"]), tuple(x["sahip"])), []).append(x)
+            seri.setdefault((m.group(1), m.group(2), tuple(x["kaynak"]), tuple(x["sahip"])), []).append(x)
             continue
         kalan.append(x)
     # ① N. TUR: yalnız eki TAŞIYAN adlar birleşir. Eksiz ikiz ("ÖZ-DENETİM · magician standardı 12. satır.") katılmaz: genel bir ad
@@ -1615,15 +1617,15 @@ def tekrar_birlestir(satir):
         ad = _TUR_EKI.sub(_ek, ilk["ad"])
         out.append(_birlesik(xs, ad, "tur"))
         ozet["tur_grup"] += 1; ozet["tur_uye"] += len(xs)
-    for (et, _, _), xs in seri.items():
-        n = [int(_SERI.match(x["ad"]).group(2)) for x in xs]
+    for (et, on, _, _), xs in seri.items():
+        n = [int(_SERI.match(x["ad"]).group(3)) for x in xs]
         ilkler = sorted(datetime.datetime.fromisoformat(x["ilk"]) for x in xs if x.get("ilk"))
         pencere = (ilkler[-1] - ilkler[0]).total_seconds() / 3600 if len(ilkler) == len(xs) else None
         if len(xs) < 2 or min(n) > 1 or (max(n) - min(n) + 1) > len(xs) * SERI_YOGUNLUK or pencere is None or pencere > SERI_PENCERE_SAAT:
             out.extend(xs)
             continue
-        sx = sorted(xs, key=lambda x: int(_SERI.match(x["ad"]).group(2)))
-        ad = "%s:%s–%s" % (et, _SERI.match(sx[0]["ad"]).group(2), _SERI.match(sx[-1]["ad"]).group(2))
+        sx = sorted(xs, key=lambda x: int(_SERI.match(x["ad"]).group(3)))
+        ad = "%s:%s%s–%s%s" % (et, on, _SERI.match(sx[0]["ad"]).group(3), on, _SERI.match(sx[-1]["ad"]).group(3))
         out.append(_birlesik(xs, ad, "seri"))
         ozet["seri_grup"] += 1; ozet["seri_uye"] += len(xs)
     out.extend(kalan)
@@ -2571,8 +2573,8 @@ if __name__ == "__main__":
         sira_kapisi(v)
         ad_kapisi(v)
         yol.write_text(json.dumps(v, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        print("tekilleştirme (an %s): görev adı %d → robot %d (N. TUR %d grup/%d ad · seri %d grup/%d ad) · robot %d → %d"
-              % (v["an"], oz["once"], oz["sonra"], oz["tur_grup"], oz["tur_uye"], oz["seri_grup"], oz["seri_uye"], v["sayilar"]["robot_ham"], v["sayilar"]["robot"]))
+        print("tekilleştirme (an %s): bu uygulamada satır %d → %d (N. TUR %d grup/%d ad · seri %d grup/%d ad) · görev adı %d → robot %d · robot %d → %d"
+              % (v["an"], oz["once"], oz["sonra"], oz["tur_grup"], oz["tur_uye"], oz["seri_grup"], oz["seri_uye"], v["sayilar"]["gorev_ad"], v["sayilar"]["gorev_robot"], v["sayilar"]["robot_ham"], v["sayilar"]["robot"]))
         print(ozet(v))
         print("yazıldı: %s" % yol)
     elif not a:

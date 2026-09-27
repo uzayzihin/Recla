@@ -514,12 +514,14 @@ def _aralik(x):
 # Görev adları ajana verilmiş görev metninin ilk satırından geliyor; 18 adda iç çalışma talimatı ("SALT OKUMA", "HİÇBİR DOSYAYI
 # DÜZENLEME", "Görev:", "Dosyalar: …", "Adımlar: …"), 9 adda kesikten kalan eşsiz tırnak, 3 adda em dash yayına çıkıyordu. Kurallar:
 #  ① talimat parçası atılır: "Görev:" etiketi (içerik kalır) · "Dosyalar/Adımlar/Çalışma dizini" ve sonrası · "salt okuma" ifadesi ·
-#    "hiçbir …", "yalnız oku …", "rapor yalnız …", "cevabın yalnız …" yan cümlesi (sonraki . ; ya da ada kadar);
+#    "hiçbir …", "yalnız oku …", "rapor yalnız …", "cevabın yalnız …", "tek koşu …", "depoya ve canlıya …" yan cümlesi (sonraki . ; ya da ada kadar);
 #  ② eşsiz tırnak (" · “” · sözcük arası olmayan ') atılır; ③ em dash → " · ".
 # Türkçe harf düzeltmesi YAPILMAZ (ASCII yazılmış ad olduğu gibi kalır); tamamı ████ olan ad dokunulmadan kalır. Eşleştirme katlanmış
 # metinde (CLAUDE.md §2; \b yok), kesim özgün metinde aynı konumdan (katla uzunluğu korur, korumazsa süzgeç devre dışı).
 _TALIMAT_SONA = re.compile(r"(?:^|(?<=[\s.;,:(]))(?:(?:dosyalar|calisma dizini)\s*(?::|$)|adimlar\s*:).*$")
-_TALIMAT_CUMLE = re.compile(r"\s*(?:hicbir|yalniz oku|rapor yalniz|cevabin yalniz)(?![a-z])[^.;]*[.;]?")
+# 27 Eyl (denetçi @016dec2 küçük c): koşu biçimi talimatı ("tek koşu, paralel koşu yok") ve yazma yasağı ("Depoya ve canlıya …") da
+# birleşen satırın adında "×7 koşu" sözüyle çelişiyordu.
+_TALIMAT_CUMLE = re.compile(r"\s*(?:hicbir|yalniz oku|rapor yalniz|cevabin yalniz|tek kosu|depoya ve canliya)(?![a-z])[^.;]*[.;]?")
 _TALIMAT_IFADE = re.compile(r"salt okuma(?![a-z])\s*[:;,]?\s*")
 _TALIMAT_ETIKET = re.compile(r"^gorev\s*:\s*")
 
@@ -633,23 +635,26 @@ def robot_listesi(m, v, k, kim, bag=None):
     """Robotlar ad ad: GEO ordusu + görev adıyla her robot (sahibine göre öbek), geçmişten geleceğe; okunamayan hesap ████.
     bag: özet kipi (öbek başına sayı + tam listeye bağlantı); None: tam liste."""
     s, gr, ordu, ok = v["sayilar"], v.get("gorev_robotlari") or [], v.get("ordu") or [], v.get("okunamayan") or {}
-    bas = [("Robot", "Robot"), ("Koşu", "Runs"), ("Asistan", "Assistants"), ("İlk–son", "First–last")]
+    # Tek tanım (denetçi 27 Eyl @016dec2 küçük a · K50): aynı işin paralel ya da sıralı koşuları o robotun KOŞUSUDUR, ayrı asistan sayılmaz.
+    # Önce satırda "Asistan" sütunu ve paragrafta "Aynı adla paralel koşan … asistan robotudur (23)" vardı; kural notu tersini söylüyordu.
+    # Asistan yalnız bir ajanın açtığı ajandır (↳). Envanterdeki "asistan" alanı ölçüm verisi olarak kalır, sayfada asistan diye basılmaz.
+    bas = [("Robot", "Robot"), ("Koşu", "Runs"), ("İlk–son", "First–last")]
     bas_ = '<section class="bolum" id="robot-listesi"><h2 class="gozetim">' + m.s("Robotlar ad ad", "Every robot by name") + "</h2>"
     if bag:
         # Özet kipi (öz-denetim 1 C3, 27 Eyl): satır biçimini (↳, "sıra/toplam", ████, sıralama) anlatan cümleler listeyle birlikte alt
         # sayfada; burada yalnız sayım tanımı ve sayılar kalır.
         p = [bas_ + '<p class="duz">' + m.s(
-            "%d robot görev adıyla: her ayrı iş bir robottur (“görev adı + robotu”); aynı işin tekrarları tek robot sayılır, %d görev adından (kural aşağıda). Aynı adla paralel koşan, o robotun asistan robotudur (%d); bir ajanın açtığı ajan, açanın asistanıdır (%d koşu). Toplam %d koşu; adı olmayan %d iş akışı adımı robot sayılmaz. Kaynak: alt ajan kayıtları, iş akışı etiketleri ve başsız koşuların görev dosyaları. Öbeklere göre sayılar aşağıda; adlar, satırlar ve adların nasıl süzüldüğü ayrı sayfada."
-            % (s["gorev_robot"], s.get("gorev_ad", s["gorev_robot"]), s["gorev_asistan"], s["ic_ice_asistan"], s["gorev_kosu"], s["adsiz_kosu"]),
-            "%d robots named by their task: every separate job is a robot (“task name + robot”); repeats of the same job count as one robot, from %d task names (rule below). A run under the same name in parallel is that robot's assistant robot (%d); an agent opened by another agent is the opener's assistant (%s). %s in total; %d workflow steps without a name are not counted as robots. Sources: subagent records, workflow labels and the task files of headless runs. The counts by group are below; the names, the rows and how the names are filtered are on a separate page."
-            % (s["gorev_robot"], s.get("gorev_ad", s["gorev_robot"]), s["gorev_asistan"], _say_en(s["ic_ice_asistan"], "runs"), _say_en(s["gorev_kosu"], "runs"), s["adsiz_kosu"])) +
+            "%d robot görev adıyla: her ayrı iş bir robottur (“görev adı + robotu”); aynı işin tekrarları tek robot sayılır, %d görev adından (kural aşağıda). Aynı işin paralel ya da sıralı koşuları o robotun koşusudur, ayrı asistan sayılmaz; asistan yalnız bir ajanın açtığı ajandır, açanın asistanıdır (%d koşu). Toplam %d koşu; adı olmayan %d iş akışı adımı robot sayılmaz. Kaynak: alt ajan kayıtları, iş akışı etiketleri ve başsız koşuların görev dosyaları. Öbeklere göre sayılar aşağıda; adlar, satırlar ve adların nasıl süzüldüğü ayrı sayfada."
+            % (s["gorev_robot"], s.get("gorev_ad", s["gorev_robot"]), s["ic_ice_asistan"], s["gorev_kosu"], s["adsiz_kosu"]),
+            "%d robots named by their task: every separate job is a robot (“task name + robot”); repeats of the same job count as one robot, from %d task names (rule below). parallel or sequential runs of the same job are that robot's runs and are not counted as separate assistants; an assistant is only an agent opened by another agent, the opener's assistant (%s). %s in total; %d workflow steps without a name are not counted as robots. Sources: subagent records, workflow labels and the task files of headless runs. The counts by group are below; the names, the rows and how the names are filtered are on a separate page."
+            % (s["gorev_robot"], s.get("gorev_ad", s["gorev_robot"]), _say_en(s["ic_ice_asistan"], "runs"), _say_en(s["gorev_kosu"], "runs"), s["adsiz_kosu"])) +
             "</p>" + _iz(k, kim, ["a0GjG6td", "XJUqWH34"])]
     else:
         p = [bas_ + '<p class="duz">' + m.s(
-            "%d robot görev adıyla: her ayrı iş bir robottur (“görev adı + robotu”); aynı işin tekrarları tek robot sayılır, %d görev adından (kural aşağıda). Aynı adla paralel koşan, o robotun asistan robotudur (%d); bir ajanın açtığı ajan, açanın asistanıdır (%d koşu, satırında ↳). Toplam %d koşu; adı olmayan %d iş akışı adımı robot sayılmaz. Kaynak: alt ajan kayıtları, iş akışı etiketleri ve başsız koşuların görev dosyaları; sıralama ilk koşuya göre, geçmişten bugüne. Adda yol, iç dosya adı, sır, e-posta, müşteri adı ya da yayına çıkmayan sözcük varsa o parça ████ olur (%d adda); başsız koşu görevlerinde parantez içi ayrıntı, tarih, sha ve PR numarası düşer. Görünen addan ajana verilmiş çalışma talimatı (salt okuma, dosya listesi, adımlar gibi) ve eşsiz tırnak atılır; kayıt aynen kalır. Adın sonundaki “sıra/toplam” (ör. · 2/7), süzgeçten sonra aynı görünen ayrı görevleri ayırır; adın içindeki #63 gibi numara görevi yazanın kendi yazımıdır. Görev silinmez."
-            % (s["gorev_robot"], s.get("gorev_ad", s["gorev_robot"]), s["gorev_asistan"], s["ic_ice_asistan"], s["gorev_kosu"], s["adsiz_kosu"], s["gorev_gizli_ad"]),
-            "%d robots named by their task: every separate job is a robot (“task name + robot”); repeats of the same job count as one robot, from %d task names (rule below). A run under the same name in parallel is that robot's assistant robot (%d); an agent opened by another agent is the opener's assistant (%s, marked ↳ on its row). %s in total; %d workflow steps without a name are not counted as robots. Sources: subagent records, workflow labels and the task files of headless runs; ordered by first run, from the past to today. Where a name holds a path, internal file name, secret, email, client name or a word that is not published, that part becomes ████ (in %d names); in headless run tasks the bracketed detail, dates, commit hashes and pull request numbers are dropped. Working instructions given to the agent (read-only notes, file lists, steps and the like) and unmatched quotation marks are removed from the shown name; the record stays as it is. The “number/total” at the end of a name (e.g. · 2/7) tells apart separate tasks that look the same after filtering; a number such as #63 inside a name was written by whoever wrote the task. The task is not deleted."
-            % (s["gorev_robot"], s.get("gorev_ad", s["gorev_robot"]), s["gorev_asistan"], _say_en(s["ic_ice_asistan"], "runs"), _say_en(s["gorev_kosu"], "runs"), s["adsiz_kosu"], s["gorev_gizli_ad"])) +
+            "%d robot görev adıyla: her ayrı iş bir robottur (“görev adı + robotu”); aynı işin tekrarları tek robot sayılır, %d görev adından (kural aşağıda). Aynı işin paralel ya da sıralı koşuları o robotun koşusudur, ayrı asistan sayılmaz; asistan yalnız bir ajanın açtığı ajandır, açanın asistanıdır (%d koşu, satırında ↳). Toplam %d koşu; adı olmayan %d iş akışı adımı robot sayılmaz. Kaynak: alt ajan kayıtları, iş akışı etiketleri ve başsız koşuların görev dosyaları; sıralama ilk koşuya göre, geçmişten bugüne. Adda yol, iç dosya adı, sır, e-posta, müşteri adı ya da yayına çıkmayan sözcük varsa o parça ████ olur (%d adda); başsız koşu görevlerinde parantez içi ayrıntı, tarih, sha ve PR numarası düşer. Görünen addan ajana verilmiş çalışma talimatı (salt okuma, dosya listesi, adımlar gibi) ve eşsiz tırnak atılır; kayıt aynen kalır. Adın sonundaki “sıra/toplam” (ör. · 2/7), süzgeçten sonra aynı görünen ayrı görevleri ayırır; adın içindeki #63 gibi numara görevi yazanın kendi yazımıdır. Görev silinmez."
+            % (s["gorev_robot"], s.get("gorev_ad", s["gorev_robot"]), s["ic_ice_asistan"], s["gorev_kosu"], s["adsiz_kosu"], s["gorev_gizli_ad"]),
+            "%d robots named by their task: every separate job is a robot (“task name + robot”); repeats of the same job count as one robot, from %d task names (rule below). parallel or sequential runs of the same job are that robot's runs and are not counted as separate assistants; an assistant is only an agent opened by another agent, the opener's assistant (%s, marked ↳ on its row). %s in total; %d workflow steps without a name are not counted as robots. Sources: subagent records, workflow labels and the task files of headless runs; ordered by first run, from the past to today. Where a name holds a path, internal file name, secret, email, client name or a word that is not published, that part becomes ████ (in %d names); in headless run tasks the bracketed detail, dates, commit hashes and pull request numbers are dropped. Working instructions given to the agent (read-only notes, file lists, steps and the like) and unmatched quotation marks are removed from the shown name; the record stays as it is. The “number/total” at the end of a name (e.g. · 2/7) tells apart separate tasks that look the same after filtering; a number such as #63 inside a name was written by whoever wrote the task. The task is not deleted."
+            % (s["gorev_robot"], s.get("gorev_ad", s["gorev_robot"]), _say_en(s["ic_ice_asistan"], "runs"), _say_en(s["gorev_kosu"], "runs"), s["adsiz_kosu"], s["gorev_gizli_ad"])) +
             "</p>" + _iz(k, kim, ["a0GjG6td", "XJUqWH34"])]
     
 
@@ -704,7 +709,7 @@ def robot_listesi(m, v, k, kim, bag=None):
         # B6 (öz-denetim 1): tabloda tek biçim "… robotu" (envanterdeki özel ad "GEO Robotu" kayıtta aynen kalır). C2: durum EN'de İngilizce.
         tr, en = re.sub(r"Robotu$", "robotu", tr), re.sub(r"Robot$", "robot", en)
         durum = ("%d koşu" % x["kosu"], _say_en(x["kosu"], "runs")) if x["kosu"] else ("planlı · 0 koşu", "planned · 0 runs")
-        satir.append('<tr data-r="ordu"><td>%s <small>%s</small></td><td>%d</td><td>%d</td><td>%s</td></tr>' % (m.s(_e(tr), _e(en)), m.s(*durum), x["kosu"], x["asistan"], _aralik(x)))
+        satir.append('<tr data-r="ordu"><td>%s <small>%s</small></td><td>%d</td><td>%s</td></tr>' % (m.s(_e(tr), _e(en)), m.s(*durum), x["kosu"], _aralik(x)))
     p.append('<details class="tik"><summary>' + m.s("GEO ordusu", "The GEO army") + '<span class="rozet">' +
              m.s("%d robot" % len(ordu), _say_en(len(ordu), "robots")) + "</span></summary><div class=\"ic\">" +
              '<p class="aciklama">' + m.s("Komutan ölçer, kurar, sokar ve yeniden ölçer. Koşusu olmayan robot “planlı · 0 koşu” yazar; uydurma koşu yok.",
@@ -732,7 +737,7 @@ def robot_listesi(m, v, k, kim, bag=None):
                                         m.s("×%d koşu · %d numaralı görev tek robot" % (x["kosu"], x["birlesen"]),
                                             "×%s · %d numbered tasks as one robot" % (_say_en(x["kosu"], "runs"), x["birlesen"])))
                        + "</small>" + alt)
-            satir.append('<tr data-r="gorev"><td>%s%s</td><td>%d</td><td>%d</td><td>%s</td></tr>' % (_e(gorunen[id(x)]), alt, x["kosu"], x["asistan"], _aralik(x)))
+            satir.append('<tr data-r="gorev"><td>%s%s</td><td>%d</td><td>%s</td></tr>' % (_e(gorunen[id(x)]), alt, x["kosu"], _aralik(x)))
         p.append('<details class="tik"><summary>' + m.s(*et) + '<span class="rozet">' + m.s("%d robot" % len(xs), _say_en(len(xs), "robots")) +
                  "</span></summary><div class=\"ic\">" + _tablo(m, bas, satir) + "</div></details>")
     _okunamayan(m, ok, p)
