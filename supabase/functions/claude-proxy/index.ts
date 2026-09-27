@@ -29,6 +29,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 // Motor köprüsü — kurallar `skill_chunks` tablosundan okunur, koda gömülmez.
 import { motorBlogu } from "./motor-kopru.ts";
 import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.65.0";
+// K41: ücretli Anthropic düşüş kilidi — tüm Anthropic çağrıları bu kapıdan.
+import { ANTHROPIC_KAPALI_YANIT, AnthropicKapaliHatasi, anthropicKapisiKur } from "./anthropic-kapi.ts";
 // Denetim çekirdeği — lead sitesi denetimi + draft kapısı (implementation_audit_tool.md).
 import {
   AUDIT_MAX_AGE_DAYS,
@@ -105,7 +107,6 @@ async function retVerdiMi(admin: any, email: string | null, ownerId: string): Pr
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const ANTHROPIC_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 // Gemini Free — Recla Core'un ücretsiz beyni (Yusuf 2026-06-05).
 // Google AI Studio'dan ücretsiz key alınır (60 req/dk, 1500 req/gün).
 // Yusuf'un master key'i: tüm Classic/Pro/Business kullanıcılarına ortak.
@@ -166,7 +167,10 @@ const PLACES_API_KEY = Deno.env.get("GOOGLE_PLACES_API_KEY") ?? "";
 // Ders 27 + 38 (Multiple Models 2). Set: supabase secrets set BRAVE_SEARCH_API_KEY=...
 const BRAVE_SEARCH_API_KEY = Deno.env.get("BRAVE_SEARCH_API_KEY") ?? "";
 
-const anthropic = new Anthropic({ apiKey: ANTHROPIC_KEY });
+// K41 (27 Eyl 2026): modül yükünde istemci KURULMAZ. anthropicKapi(yol)
+// yalnız ANTHROPIC_FALLBACK_ENABLED === "true" ve anahtar varken istemci
+// döner; aksi halde null + "[anthropic-kilit]" günlük satırı. Varsayılan kapalı.
+const anthropicKapi = anthropicKapisiKur({ olustur: (apiKey) => new Anthropic({ apiKey }) });
 
 // Gemini Free helper — Recla Core ücretsiz beyin (Yusuf 2026-06-05).
 // Raw REST call; SDK Deno'da güvenilmez. System prompt + user prompt
@@ -926,6 +930,9 @@ async function callClaude(opts: {
   }
   // v369: Test modu — Anthropic'e gitme, kısa mock döndür.
   if (opts.sandbox) return SANDBOX_MOCK_REPLY;
+  // K41: ücretli düşüş kapalıysa çağrı yok; çağıran sabit yanıtı gösterir.
+  const anthropic = anthropicKapi("callClaude");
+  if (!anthropic) throw new AnthropicKapaliHatasi("callClaude");
   const res = await anthropic.messages.create({
     model: opts.model,
     max_tokens: opts.maxTokens ?? 1024,
@@ -2191,14 +2198,20 @@ async function executeReclaTool(
         // 2. yol: Anthropic fallback (üst tier veya Gemini key yok / fail)
         const draftModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-5");
         console.log(`[recla_draft_reply] Anthropic ${draftModel} (plan: ${ctx.owner.plan})`);
-        const reply = await callClaude({
-          model: draftModel,
-          system: replySystem,
-          ownerBlock,
-          user: userPrompt,
-          geminiKey: ownerGeminiKey(ctx.owner),
-          sandbox: isSandbox(ctx.owner),
-        });
+        let reply: string;
+        try {
+          reply = await callClaude({
+            model: draftModel,
+            system: replySystem,
+            ownerBlock,
+            user: userPrompt,
+            geminiKey: ownerGeminiKey(ctx.owner),
+            sandbox: isSandbox(ctx.owner),
+          });
+        } catch (e) {
+          if (e instanceof AnthropicKapaliHatasi) return { content: ANTHROPIC_KAPALI_YANIT, isError: true };
+          throw e;
+        }
         return { content: reply, isError: false };
       }
       case "recla_send_reply": {
@@ -2689,6 +2702,7 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
           const MAKS_TUR = 2;
           const kapiGecmisi: Array<{ tur: number; kapi: string; sebep: string }> = [];
           let kabulEdilenMetin: string | null = null;
+          let anthropicKapaliAtla = false; // K41
 
           for (let tur = 1; tur <= MAKS_TUR; tur++) {
             const sonRed = kapiGecmisi[kapiGecmisi.length - 1];
@@ -2698,6 +2712,7 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
             const userPrompt = temelPrompt + duzeltmeTalimati;
 
             let hamDraft: string;
+            try {
             if (GEMINI_API_KEY || ownerGeminiKey(ctx.owner)) {
               const gem = await geminiGenerate({
                 model: GEMINI_MODEL_FAST,
@@ -2723,6 +2738,11 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
                 sandbox: isSandbox(ctx.owner),
               });
             }
+            } catch (e) {
+              // K41: Gemini hata + ücretli düşüş kapalı → bu lead atlanır.
+              if (e instanceof AnthropicKapaliHatasi) { anthropicKapaliAtla = true; break; }
+              throw e;
+            }
 
             const kapiSonuc = draftKapilarindanGecir(hamDraft, {
               lead,
@@ -2742,6 +2762,10 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
             kapiGecmisi.push({ tur, kapi: kapiSonuc.kapi!, sebep: kapiSonuc.sebep! });
           }
 
+          if (anthropicKapaliAtla) {
+            skipped.push(`${lead.business_name ?? leadId}: ${ANTHROPIC_KAPALI_YANIT} (Gemini yanıt vermedi, ücretli yedek kapalı)`);
+            continue;
+          }
           if (!kabulEdilenMetin) {
             const kapilar = kapiGecmisi.map((x) => `t${x.tur}:${x.kapi}`).join(" → ");
             skipped.push(`${lead.business_name ?? leadId}: ${MAKS_TUR} turda kalite kapısını geçemedi (${kapilar}) — son sebep: ${kapiGecmisi[kapiGecmisi.length - 1]?.sebep ?? "?"}`);
@@ -3421,6 +3445,15 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           // - Sonraki iter'lar: thinking VAR (adaptive) + tool_choice "auto"
           //   → Reader Claud SABİT branding korunur (Adaptive Thinking + Max
           //   Effort), tool sonucunu analiz edip karar verir.
+          // K41: ücretli düşüş kapalı → Anthropic akışı yok, sabit yanıtla bitir
+          // (Gemini fail ya da iter 1 analizi; sandbox dalıyla aynı biçim).
+          const anthropic = anthropicKapi("chat");
+          if (!anthropic) {
+            if (iter === 0) send("text_start", {});
+            send("text", { delta: iter > 0 ? `\n\n${ANTHROPIC_KAPALI_YANIT}` : ANTHROPIC_KAPALI_YANIT });
+            send("done", { stop_reason: "end_turn" });
+            break;
+          }
           const firstIter = iter === 0;
           // Yusuf 2026-06-05: Recla Core ücretsiz akış (Gemini/Sonnet) tüm
           // tier'larda. Opus üst tier için saklı (henüz yok).
@@ -4042,6 +4075,8 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
           }
         }
 
+        // K41: Gemini düştüyse ve sandbox değilse ücretli kapıya bir kez sor.
+        const anthropic = (!geminiOk && !isSandbox(owner)) ? anthropicKapi("onboard") : null;
         if (!geminiOk && isSandbox(owner)) {
           // v369: Sandbox + Gemini fail → Anthropic'e gitme. Mock plan üret
           // ki onboarding ekranı kilitli kalmasın. Kullanıcı modu kapatınca
@@ -4059,6 +4094,11 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
           send("text_start", {});
           send("text", { delta: collected });
           console.log(`[handleOnboard] Sandbox mock plan üretildi (Anthropic skip)`);
+        } else if (!geminiOk && !anthropic) {
+          // K41: plan yok, sabit yanıt → aşağıda "conversational" ile kapanır.
+          finalUsage = { source: "anthropic_kapali", input_tokens: 0, output_tokens: 0 };
+          send("text_start", {});
+          send("text", { delta: ANTHROPIC_KAPALI_YANIT });
         } else if (!geminiOk) {
           const streamOptions: any = {
             model: onboardModel,
@@ -5272,8 +5312,11 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
           replyTxt = SANDBOX_MOCK_REPLY;
           console.log(`[wa-cmd] Sandbox mock (Anthropic skip)`);
         }
+        // K41: ücretli düşüş kapalı → sahibe sabit yanıt, Anthropic çağrısı yok.
+        const anthropic = !replyTxt ? anthropicKapi("wa-cmd") : null;
+        if (!replyTxt && !anthropic) replyTxt = ANTHROPIC_KAPALI_YANIT;
         if (!replyTxt) {
-          const resp = await anthropic.messages.create({
+          const resp = await anthropic!.messages.create({
             model: MODEL_LIGHT,
             max_tokens: 400,
             system: [
@@ -5416,7 +5459,9 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
       draftTxt = SANDBOX_MOCK_REPLY;
       console.log(`[inbound-reply-draft] Sandbox mock (Anthropic skip)`);
     }
-    if (!draftTxt) {
+    // K41: ücretli düşüş kapalı → taslak üretilmez (lead'e sabit metin gitmez).
+    const anthropic = !draftTxt ? anthropicKapi("inbound-reply-draft") : null;
+    if (!draftTxt && anthropic) {
       const draftResp = await anthropic.messages.create({
         model: MODEL_LIGHT,
         max_tokens: 400,
@@ -6053,7 +6098,9 @@ Deno.serve(async (req) => {
           if (!txt && isSandbox(o)) {
             txt = SANDBOX_MOCK_REPLY;
           }
-          if (!txt) {
+          // K41: ücretli düşüş kapalı → takip taslağı üretilmez.
+          const anthropic = !txt ? anthropicKapi("followup") : null;
+          if (!txt && anthropic) {
             const resp = await anthropic.messages.create({
               model: MODEL_LIGHT,
               max_tokens: 400,
@@ -6781,7 +6828,9 @@ Deno.serve(async (req) => {
               if (!txt && isSandbox(o)) {
                 txt = SANDBOX_MOCK_REPLY;
               }
-              if (!txt) {
+              // K41: ücretli düşüş kapalı → takip taslağı üretilmez.
+              const anthropic = !txt ? anthropicKapi("cron-followup") : null;
+              if (!txt && anthropic) {
                 const resp = await anthropic.messages.create({
                   model: MODEL_LIGHT,
                   max_tokens: 400,
@@ -6964,7 +7013,9 @@ Deno.serve(async (req) => {
               if (!draftTxt && isSandbox(ownerRow)) {
                 draftTxt = SANDBOX_MOCK_REPLY;
               }
-              if (!draftTxt) {
+              // K41: ücretli düşüş kapalı → taslak üretilmez.
+              const anthropic = !draftTxt ? anthropicKapi("poll-inbound-draft") : null;
+              if (!draftTxt && anthropic) {
                 const draftResp = await anthropic.messages.create({
                   model: MODEL_LIGHT,
                   max_tokens: 400,
@@ -7054,7 +7105,9 @@ Deno.serve(async (req) => {
         if (!tipText && isSandbox(owner)) {
           tipText = "🧪 Test modu — örnek tip.";
         }
-        if (!tipText) {
+        // K41: ücretli düşüş kapalı → tip üretilmez (tip: null döner).
+        const anthropic = !tipText ? anthropicKapi("lead-tip") : null;
+        if (!tipText && anthropic) {
           const resp = await anthropic.messages.create({
             model: MODEL_LIGHT,
             max_tokens: 80,
@@ -7271,6 +7324,8 @@ Deno.serve(async (req) => {
 
     return err(`unknown path: ${path}`, 404);
   } catch (e) {
+    // K41: /draft · /score · /reply → callClaude kapalı kapıya çarptı.
+    if (e instanceof AnthropicKapaliHatasi) return err(ANTHROPIC_KAPALI_YANIT, 503);
     return err(String((e as Error).message ?? e), 500);
   }
 });
