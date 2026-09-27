@@ -55,7 +55,8 @@ test('yeşil: supervise --kilit → girdi kilidi ve çıktı kilidi yeşil (6 do
 const TERS = 'Pilotun karşılığı incelemede karara bağlanır.';
 const DEPO_SV = path.join(KOK, 'supervise');
 const oku = (ad) => fs.readFileSync(path.join(DEPO_SV, ad), 'utf8');
-const TI = oku('e-posta.html').match(/Tek istek: [^<]*?aynı cevapta\./)[0];
+// Son bölüm yuvasının cümlesi. supervise-celiski (27 Eyl, v7 §8): görüşme aşamasında tek istek yerine onay cümlesi, düğmesiz.
+const TI = oku('e-posta.html').match(/<section class="m-son"><p>([^<]*)<\/p>/)[1];
 // [ad, dosya, bozma, kırmızı mesajında beklenen parça]. Her biri 90f6ca8'de beyaz liste + kapılardan GEÇİYORDU (t5/a.py · b.py).
 const CIKTI_KIRMIZI = [
   ['D1 · index: m-son öncesi yuva dışı <p>', 'index.html', (s) => s.replace('<section class="m-son">', `<p>${TERS}</p><section class="m-son">`), 'supervise/index.html taze basımla bayt farklı'],
