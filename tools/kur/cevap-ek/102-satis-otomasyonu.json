@@ -200,7 +200,7 @@
      },
      {
       "tur": "p",
-      "tr": "Recla üç adımda çalışır: teşhis ve teklif, kurulum, müşteri bulma ve takip; bu üç adımda bugün toplam on altı sistem kurulu. Teklif ve karar görüşmesi teşhis ve teklif adımında; aday listesi ve ulaşma, müşteri bulma ve takip adımının on üç hizmet satırından kurulu olan ikisi. Gelen aramaları karşılayacak hizmet dahil kalanlar inşa ediliyor. Bu kayıtlar vekil kanıttır: sistemlerin bir müşteride değil, Recla'nın kendi işinde çalıştığını gösterir.",
+      "tr": "Recla üç adımda çalışır: teşhis ve teklif, kurulum, müşteri bulma ve takip; bu üç adımda bugün toplam on altı sistem kurulu. Teklif ve karar görüşmesi teşhis ve teklif adımında; aday listesi ve ulaşma, müşteri bulma ve takip adımının on üç hizmet satırından kurulu olan ikisi. Gelen aramaları karşılayacak hizmet dâhil kalanlar inşa ediliyor. Bu kayıtlar vekil kanıttır: sistemlerin bir müşteride değil, Recla'nın kendi işinde çalıştığını gösterir.",
       "en": "Recla works in three steps: diagnosis and offer, setup, prospecting and follow-up; sixteen systems are installed across these steps today. The offer and the decision call belong to the diagnosis-and-offer step; the lead list and outreach are the two installed services out of the prospecting-and-follow-up step's thirteen service rows. The rest, including the service that would answer incoming calls, is being built. These records are proxy evidence: they show the systems working on Recla's own business, not at a client.",
       "iz": [
        "XJUqWH34"
@@ -270,7 +270,7 @@
      "Yapay zekâ satış için telefonla arayabilir mi?",
      "Can an AI sales agent make phone calls?"
     ],
-    "tr": "Arayan bir yapay zekâ, konuştuğu kişiye yapay zekâ olduğunu söylemeden çalıştırılmamalı. Recla'da bu kanal bugün kapalı: sesli asistanın telefonla arama ve sitedeki konuşma düğmesi henüz açık değil.",
+    "tr": "Arayan bir yapay zekâ, konuştuğu kişiye yapay zekâ olduğunu söylemeden çalıştırılmamalı. Recla'da bu kanal bugün kapalı: sesli asistanın telefonla araması ve sitedeki konuşma düğmesi henüz açık değil.",
     "en": "An agent that calls people shouldn't run without telling them it is an AI. At Recla this channel is closed today: the voice assistant's phone calling and the talk button on the site are not open yet.",
     "iz": [
      "01M02GSQ"

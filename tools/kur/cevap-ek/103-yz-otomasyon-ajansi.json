@@ -73,7 +73,7 @@
          "Yazılı kapsam",
          "Written scope"
         ],
-        "tr": "Yazılmayan varsayılır. Neyin dahil, neyin hariç olduğu, senden ne gerektiği ve takvim baştan yazılır.",
+        "tr": "Yazılmayan varsayılır. Neyin dâhil, neyin hariç olduğu, senden ne gerektiği ve takvim baştan yazılır.",
         "en": "What isn't written will be assumed. What's included, what's excluded, what's needed from you and the timeline are written down up front.",
         "iz": [
          "y4NFj4Nv"
@@ -120,7 +120,7 @@
          "A system, not a product"
         ],
         "tr": "Ürün yapmazsın, sistem kurarsın. Tek bir sistem seç ve onu ustalaşana kadar tekrar kur.",
-        "en": "You don't build a product; you install a system. Pick one system and install it until you master it.",
+        "en": "You don't build a product; you install a system. Pick one system and install it again and again until you master it.",
         "iz": [
          "XWobK9US"
         ]
@@ -257,7 +257,7 @@
      "Yaptığı işin kanıtını ve kaydını yayımlayan ajans nasıl anlaşılır?",
      "How can you tell an agency publishes real proof and logs of its work?"
     ],
-    "tr": "Kayıt adresini sor: her işin saati, türü ve sonucu, geçmeyenler dahil görünmeli. Recla'nın kaydı açık: [robotların hareket defteri](/robots/hareket); geçmeyen ve hata veren işler de listede, müşteri adı basılmaz. Bu kayıtlar vekil kanıttır: sistemlerin bir müşteride değil, Recla'nın kendi işinde çalıştığını gösterir.",
+    "tr": "Kayıt adresini sor: her işin saati, türü ve sonucu, geçmeyenler dâhil görünmeli. Recla'nın kaydı açık: [robotların hareket defteri](/robots/hareket); geçmeyen ve hata veren işler de listede, müşteri adı basılmaz. Bu kayıtlar vekil kanıttır: sistemlerin bir müşteride değil, Recla'nın kendi işinde çalıştığını gösterir.",
     "en": "Ask for the log address: every job's time, type and result should be visible, failed ones included. Recla's log is public: [the robots' movement log](/robots/hareket); failed and erroring jobs are listed too, and client names are never printed. These records are proxy evidence: they show the systems working on Recla's own business, not at a client.",
     "iz": [
      "SJ9l98kf",
@@ -292,7 +292,7 @@
      "Recla bir ajans mı?",
      "Is Recla an agency?"
     ],
-    "tr": "Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü. Saatlik ücretle çalışmaz: önce ücretsiz teşhis, sonra yazılı kapsamlı tek proje, isteyene aylık abonelik. Kurulumda müşteriye her hafta üç satır rapor sözü verir. Henüz müşterisi ve müşteri sonucu yok.",
+    "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü. Saatlik ücretle çalışmaz: önce ücretsiz teşhis, sonra yazılı kapsamlı tek proje, isteyene aylık abonelik. Kurulumda müşteriye her hafta üç satır rapor sözü verir. Henüz müşterisi ve müşteri sonucu yok.",
     "en": "Recla (recla.app) is an AI product of PCS Yazılım. It does not charge by the hour: first a free diagnosis, then one project with a written scope, and a monthly subscription for those who want it. During setup it promises the client a three-line report every week. It has no clients and no client results yet.",
     "iz": [
      "XJUqWH34"

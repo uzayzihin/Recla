@@ -12,7 +12,7 @@
 //   (5) hedef sorunun kendi sayfası (geo/kontrol.py kuralı) 12/12 · vaka sayıları ölçüm dosyasıyla (ozet.md) aynı
 //   (6) em dash 0 · görünen metinde kişi adı 0 · eski tabir 0 · sonsuz animasyon 0
 //   (7) ana sayfa FAQPage 10 soru = görünen akordeon 10 · /robots iki vakaya bağlanır
-//   (8) varlık tanımı her sayfada TR + EN ("Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü"; koordinatör 25 Eyl), alıntı dışında
+//   (8) varlık tanımı her sayfada TR + EN ("Recla (recla.app), PCS Yazılımın yapay zekâ ürünü"; koordinatör 25 Eyl), alıntı dışında
 //       "Recla.app" yazımı 0 · JSON-LD sayfa konusu (about) adı "Recla" olan düğüm (PR #74 öncesi #kurum, sonrası #marka)
 //   (9) vaka ad karışıklığı tablosu: her alıntı motorun marka sorusu ham cevabında birebir, her ad cevapta var; "N motorda karıştı"
 //       sayısı tablodan, karıştırmayan tek motor ChatGPT (25 Eyl çürütmesi: özet "dört" diyordu, ham cevaplar beş)
@@ -289,7 +289,7 @@ test('varlık tanımı her sayfada (TR + EN) · alıntı dışında "Recla.app" 
     const [tr, en] = sozlukler(h);
     const alintisiz = h.replace(/<q\b[^>]*>[\s\S]*?<\/q>/g, ' ');
     const metin = govde(alintisiz) + ' ' + parcaMetin(Object.values(tr).join(' ')) + ' ' + parcaMetin(Object.values(en).join(' '));
-    assert.ok(metin.includes("Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü"), `${s.rel}: TR varlık tanımı`);
+    assert.ok(metin.includes("Recla (recla.app), PCS Yazılımın yapay zekâ ürünü"), `${s.rel}: TR varlık tanımı`);
     assert.ok(metin.includes('Recla (recla.app), an AI product of PCS Yazılım'), `${s.rel}: EN varlık tanımı`);
     assert.ok(!metin.includes('Recla.app'), `${s.rel}: alan adı alıntı dışında "Recla.app" yazılmış (tutarlı yazım: recla.app)`);
     const g = ldGraf(h);

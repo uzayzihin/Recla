@@ -19,7 +19,7 @@
    "GEO tools and services: what each one does, and how to choose"
   ],
   "baslik": "GEO araçları ve hizmetleri: dört ad yan yana · Recla",
-  "aciklama": "GEO için araç mı, ajans mı? Claude'a sorulan sorularda en sık anılan dört GEO aracı, kendi sitelerinde yazanla; ölçüm tablosu ve Recla'nın sınırları yanında.",
+  "aciklama": "GEO için araç mı, ajans mı? Claude'a sorulan sorularda en sık anılan dört GEO aracı, kendi sitelerinde yazanla; ölçüm bağlantısı ve Recla'nın sınırları yanında.",
   "kisa": {
    "tur": "p",
    "tr": "GEO (üretken motor optimizasyonu), işletmenin ChatGPT, Gemini, Perplexity ya da Google'ın yapay zekâ cevaplarında anılması için yapılan iş. Ölçülmüş bir 'en iyi' GEO aracı ya da hizmeti yok; önce ne istediğine karar ver. Araç bu cevaplarda adının geçip geçmediğini ölçer; ajans işi senin yerine yapar. Recla'nın [Claude'a sorduğu {c100_soru} soruda](/vaka/recla-geo#claude-100) en sık anılan dört ad dördü de araç: Profound, Otterly.AI, Semrush ve Peec AI. Bu sayfada Recla da var ama aynı işi satmıyor: o {c100_soru} sorunun marka adı geçmeyen {c100_md} sorusunda hiçbir cevapta anılmadı; ölçüp teşhis koyan kısmı kurulu, müşteri sitesine kurulum yapan robotu hazır değil, müşteri sonucu sıfır.",
@@ -79,31 +79,31 @@
       "maddeler": [
        {
         "tur": "p",
-        "tr": "[Profound](https://www.tryprofound.com/pricing) (araç): ücretsiz deneme paketi 7 gün boyunca her gün 50 soru çalıştırıyor; ChatGPT, Gemini ve Google AI Overviews dahil. Sürekli günlük izleme Enterprise paketinde; onun fiyatı sayfada yok, pakete göre veriliyor. Enterprise'da ChatGPT, Perplexity, Google AI Mode, Gemini, Microsoft Copilot, DeepSeek, Claude ve Google AI Overviews'u izleyebildiğini yazıyor. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
-        "en": "[Profound](https://www.tryprofound.com/pricing) (tool): its free trial runs 50 questions every day for 7 days across ChatGPT, Gemini and Google AI Overviews. Ongoing daily tracking is in the Enterprise plan; its price isn't on the page and is set per package. It says Enterprise can track ChatGPT, Perplexity, Google AI Mode, Gemini, Microsoft Copilot, DeepSeek, Claude and Google AI Overviews. This says so on its own site; not verified.",
+        "tr": "[Profound](https://www.tryprofound.com/pricing) (araç): ücretsiz deneme paketi 7 gün boyunca her gün 50 soru çalıştırıyor; ChatGPT, Gemini ve Google AI Overviews dâhil. Sürekli günlük izleme Enterprise paketinde; onun fiyatı sayfada yok, pakete göre veriliyor. Enterprise'da ChatGPT, Perplexity, Google AI Mode, Gemini, Microsoft Copilot, DeepSeek, Claude ve Google AI Overviews'u izleyebildiğini yazıyor. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
+        "en": "[Profound](https://www.tryprofound.com/pricing) (tool): its free trial runs 50 questions every day for 7 days across ChatGPT, Gemini and Google AI Overviews. Ongoing daily tracking is in the Enterprise plan; its price isn't on the page and is set per package. It says Enterprise can track ChatGPT, Perplexity, Google AI Mode, Gemini, Microsoft Copilot, DeepSeek, Claude and Google AI Overviews. Its own site says so; not verified.",
         "iz": []
        },
        {
         "tur": "p",
-        "tr": "[Otterly.AI](https://otterly.ai/pricing) (araç): en küçük paketi ayda 29 dolar ve 15 izlenen soru (istem). ChatGPT, Google AI Overviews, Perplexity ve Microsoft Copilot pakete dahil; Claude, Gemini ve Google AI Mode ek ücretli. Yeni kullanıcıya ücretsiz deneme var. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
-        "en": "[Otterly.AI](https://otterly.ai/pricing) (tool): its smallest plan is 29 US dollars a month for 15 tracked questions (prompts). ChatGPT, Google AI Overviews, Perplexity and Microsoft Copilot are included; Claude, Gemini and Google AI Mode cost extra. New users get a free trial. This says so on its own site; not verified.",
+        "tr": "[Otterly.AI](https://otterly.ai/pricing) (araç): en küçük paketi ayda 29 dolar ve 15 izlenen soru (istem). ChatGPT, Google AI Overviews, Perplexity ve Microsoft Copilot pakete dâhil; Claude, Gemini ve Google AI Mode ek ücretli. Yeni kullanıcıya ücretsiz deneme var. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
+        "en": "[Otterly.AI](https://otterly.ai/pricing) (tool): its smallest plan is 29 US dollars a month for 15 tracked questions (prompts). ChatGPT, Google AI Overviews, Perplexity and Microsoft Copilot are included; Claude, Gemini and Google AI Mode cost extra. New users get a free trial. Its own site says so; not verified.",
         "iz": []
        },
        {
         "tur": "p",
         "tr": "[Semrush AI Visibility](https://www.semrush.com/pricing/ai/) (araç): alan adı başına ayda 99 dolar, yıllık ödemeyle; 25 izlenen soru. ChatGPT, Google'ın yapay zekâ cevapları, Gemini ve Perplexity'de anılmayı izliyor, yapay zekâya hazırlık için site denetimi var. Yedi günlük ücretsiz deneme var. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
-        "en": "[Semrush AI Visibility](https://www.semrush.com/pricing/ai/) (tool): 99 US dollars a month per domain, billed annually; 25 tracked questions. It tracks mentions in ChatGPT, Google's AI answers, Gemini and Perplexity, and includes a site audit for AI readiness. There is a seven-day free trial. This says so on its own site; not verified.",
+        "en": "[Semrush AI Visibility](https://www.semrush.com/pricing/ai/) (tool): 99 US dollars a month per domain, billed annually; 25 tracked questions. It tracks mentions in ChatGPT, Google's AI answers, Gemini and Perplexity, and includes a site audit for AI readiness. There is a seven-day free trial. Its own site says so; not verified.",
         "iz": []
        },
        {
         "tur": "p",
         "tr": "[Peec AI](https://peec.ai/pricing) (araç): en küçük paketi (Starter) aylık ödemeyle ayda 95 dolar; 50 izlenen soru, seçilen 3 asistan, günlük ölçüm. Seçilebilen asistanlar arasında ChatGPT, Google AI Mode ve AI Overviews, Microsoft Copilot, Perplexity ve Gemini var; fazladan asistan ek ücretli. Yıllık ödemede yüzde 15 indirim ve ücretsiz deneme yazıyor. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
-        "en": "[Peec AI](https://peec.ai/pricing) (tool): its smallest plan (Starter) is 95 US dollars a month, billed monthly, for 50 tracked questions, 3 assistants of your choice and daily measurement. The assistants you can pick include ChatGPT, Google AI Mode and AI Overviews, Microsoft Copilot, Perplexity and Gemini; extra assistants cost more. It lists a 15 percent discount for annual billing and a free trial. This says so on its own site; not verified.",
+        "en": "[Peec AI](https://peec.ai/pricing) (tool): its smallest plan (Starter) is 95 US dollars a month, billed monthly, for 50 tracked questions, 3 assistants of your choice and daily measurement. The assistants you can pick include ChatGPT, Google AI Mode and AI Overviews, Microsoft Copilot, Perplexity and Gemini; extra assistants cost more. It lists a 15 percent discount for annual billing and a free trial. Its own site says so; not verified.",
         "iz": []
        },
        {
         "tur": "p",
-        "tr": "Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü; bugün bu dördüyle aynı işi satmıyor. Kurulu olan, yapay zekâ görünürlüğü teşhisi: İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Eşikler sayfa başlığının uzunluğu, soru-cevap bölümü ve arama motorlarının okuduğu yapısal veri gibi ölçülebilir kurallar. Recla'da bu işi yazılım robotları yapıyor. Recla'nın iş listesinde bu satır şöyle: \"Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\" Sitede bu teşhis için ayrı bir fiyat ve sabit fiyatlı bir GEO paketi yazmıyor; genel kural: Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir. Zayıf yanları: müşteri sonucu sıfır; kendi ölçümünde adı geçmeyen sorularda hiçbir asistan Recla'yı anmıyor; adını taşıyan soruda da ad başka ürünlerle karışıyor.",
+        "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü; bugün bu dördüyle aynı işi satmıyor. Kurulu olan, yapay zekâ görünürlüğü teşhisi: İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Eşikler sayfa başlığının uzunluğu, soru-cevap bölümü ve arama motorlarının okuduğu yapısal veri gibi ölçülebilir kurallar. Recla'da bu işi yazılım robotları yapıyor. Recla'nın iş listesinde bu satır şöyle: \"Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\" Sitede bu teşhis için ayrı bir fiyat ve sabit fiyatlı bir GEO paketi yazmıyor; genel kural: Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir. Zayıf yanları: müşteri sonucu sıfır; kendi ölçümünde adı geçmeyen sorularda hiçbir asistan Recla'yı anmıyor; adını taşıyan soruda da ad başka ürünlerle karışıyor.",
         "en": "Recla (recla.app) is an AI product of PCS Yazılım; today it does not sell the same thing as these four. What is built is the AI visibility diagnosis: It measures whether the business is mentioned in AI search, checks the site’s readiness against written thresholds, and produces a diagnosis and a plan. The thresholds are measurable rules such as page title length, a question-and-answer section and the structured data search engines read. At Recla this work is done by software robots. In Recla's list of work, the line reads: \"Visibility in AI search. Recla built this on its own site; the robot that installs it for customers isn't ready yet.\" The site gives no separate price for this diagnosis and no fixed-price GEO package; the general rule: A price means nothing without scope; that's why the price comes after the scope. Its weak points: client results are zero; in its own measurement no assistant names Recla in questions without its name; even in the question that carries its name, the name gets mixed up with other products.",
         "iz": [
          "XJUqWH34",
@@ -114,8 +114,8 @@
      },
      {
       "tur": "p",
-      "tr": "Bu dört ad nasıl seçildi: Recla {c100_tarih_tr} tarihinde Claude'a {c100_soru} soru sordu ve cevaplarda anılan firmaları saydı. Recla dışında en sık anılan dört ad: Profound, Otterly.AI ve Semrush 11'er cevapta, Peec AI 10 cevapta. Bu, tek bir asistanın tek bir ölçümü; asistanların saydığı firmalar ölçümden ölçüme değişiyor. Bilgiler 26 Eylül'de firmaların kendi sayfalarından okundu. Soru listesi, her sorunun sonucu ve sayım: [Claude'a {c100_soru} soru](/vaka/recla-geo#claude-100). Recla bu araçların hiçbirini denemedi.",
-      "en": "How these four were chosen: on {c100_tarih_en} Recla asked Claude {c100_soru} questions and counted the firms named in the answers. Apart from Recla, the four names that came up most often: Profound, Otterly.AI and Semrush in 11 answers each, Peec AI in 10. This is one measurement of one assistant; the firms assistants name change from one measurement to the next. The information was read from the firms' own pages on 26 September. The question list, each question's result and the count: [{c100_soru} questions to Claude](/vaka/recla-geo#claude-100). Recla has not tried any of these tools.",
+      "tr": "Bu dört ad nasıl seçildi: Recla {c100_tarih_tr} tarihinde Claude'a {c100_soru} soru sordu ve cevaplarda anılan firmaları saydı. Recla dışında en sık anılanlar arasından bu sayfa dört aracı karşılaştırıyor: Profound, Otterly.AI ve Semrush 11'er cevapta, Peec AI 10 cevapta; aynı sayıda anılan Vayes Digital bu karşılaştırmada yok. Bu, tek bir asistanın tek bir ölçümü; asistanların saydığı firmalar ölçümden ölçüme değişiyor. Bilgiler 26 Eylül'de firmaların kendi sayfalarından okundu. Soru listesi, her sorunun sonucu ve sayım: [Claude'a {c100_soru} soru](/vaka/recla-geo#claude-100). Recla bu araçların hiçbirini denemedi.",
+      "en": "How these four were chosen: on {c100_tarih_en} Recla asked Claude {c100_soru} questions and counted the firms named in the answers. Of the names that came up most often apart from Recla, this page compares four tools: Profound, Otterly.AI and Semrush in 11 answers each, Peec AI in 10; Vayes Digital, named as often, is not in this comparison. This is one measurement of one assistant; the firms assistants name change from one measurement to the next. The information was read from the firms' own pages on 26 September. The question list, each question's result and the count: [{c100_soru} questions to Claude](/vaka/recla-geo#claude-100). Recla has not tried any of these tools.",
       "iz": [
        "biCkn4qo"
       ]
@@ -136,7 +136,7 @@
          "Hangi asistanlar",
          "Which assistants"
         ],
-        "tr": "Pakete hangi asistanlar dahil, hangileri ek ücretli? Müşterin hangisini kullanıyorsa o ölçülmeli.",
+        "tr": "Pakete hangi asistanlar dâhil, hangileri ek ücretli? Müşterin hangisini kullanıyorsa o ölçülmeli.",
         "en": "Which assistants are included, and which cost extra? The one your customers use is the one that should be measured.",
         "iz": [
          "biCkn4qo"
@@ -226,7 +226,7 @@
      "What is Profound?"
     ],
     "tr": "Markanın yapay zekâ cevaplarında nasıl göründüğünü ölçen bir araç. Sitesine göre ücretsiz denemesi 7 gün boyunca her gün 50 soru çalıştırıyor; sürekli izleme Enterprise paketinde ve fiyatı sayfada yok. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
-    "en": "A tool that measures how a brand shows up in AI answers. According to its site, its free trial runs 50 questions every day for 7 days; ongoing tracking is in the Enterprise plan, whose price isn't on the page. This says so on its own site; not verified.",
+    "en": "A tool that measures how a brand shows up in AI answers. According to its site, its free trial runs 50 questions every day for 7 days; ongoing tracking is in the Enterprise plan, whose price isn't on the page. Its own site says so; not verified.",
     "iz": []
    },
    {
@@ -234,8 +234,8 @@
      "Otterly.AI nedir?",
      "What is Otterly.AI?"
     ],
-    "tr": "Yapay zekâ arama görünürlüğünü ölçen bir araç. Sitesine göre en küçük paketi ayda 29 dolar ve 15 soru; ChatGPT, Google AI Overviews, Perplexity ve Microsoft Copilot dahil, Claude, Gemini ve Google AI Mode ek ücretli. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
-    "en": "A tool that measures visibility in AI search. According to its site, the smallest plan is 29 US dollars a month for 15 questions; ChatGPT, Google AI Overviews, Perplexity and Microsoft Copilot are included, and Claude, Gemini and Google AI Mode cost extra. This says so on its own site; not verified.",
+    "tr": "Yapay zekâ arama görünürlüğünü ölçen bir araç. Sitesine göre en küçük paketi ayda 29 dolar ve 15 soru; ChatGPT, Google AI Overviews, Perplexity ve Microsoft Copilot dâhil, Claude, Gemini ve Google AI Mode ek ücretli. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
+    "en": "A tool that measures visibility in AI search. According to its site, the smallest plan is 29 US dollars a month for 15 questions; ChatGPT, Google AI Overviews, Perplexity and Microsoft Copilot are included, and Claude, Gemini and Google AI Mode cost extra. Its own site says so; not verified.",
     "iz": []
    },
    {
@@ -244,7 +244,7 @@
      "What is Semrush's AI visibility tool?"
     ],
     "tr": "Semrush'ın AI Visibility paketi, alan adı başına ayda 99 dolar ve yıllık ödemeyle 25 soruyu izliyor: ChatGPT, Google'ın yapay zekâ cevapları, Gemini ve Perplexity. Rakip analizi ve yapay zekâya hazırlık için site denetimi de var. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
-    "en": "Semrush's AI Visibility plan tracks 25 questions for 99 US dollars a month per domain, billed annually: ChatGPT, Google's AI answers, Gemini and Perplexity. It also includes competitor analysis and a site audit for AI readiness. This says so on its own site; not verified.",
+    "en": "Semrush's AI Visibility plan tracks 25 questions for 99 US dollars a month per domain, billed annually: ChatGPT, Google's AI answers, Gemini and Perplexity. It also includes competitor analysis and a site audit for AI readiness. Its own site says so; not verified.",
     "iz": []
    },
    {
@@ -253,7 +253,7 @@
      "What is Peec AI?"
     ],
     "tr": "Yapay zekâ arama görünürlüğünü ölçen bir araç. Sitesine göre en küçük paketi aylık ödemeyle ayda 95 dolar; 50 soru, seçilen 3 asistan, günlük ölçüm. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
-    "en": "A tool that measures visibility in AI search. According to its site, the smallest plan is 95 US dollars a month, billed monthly, for 50 questions, 3 assistants of your choice and daily measurement. This says so on its own site; not verified.",
+    "en": "A tool that measures visibility in AI search. According to its site, the smallest plan is 95 US dollars a month, billed monthly, for 50 questions, 3 assistants of your choice and daily measurement. Its own site says so; not verified.",
     "iz": []
    },
    {

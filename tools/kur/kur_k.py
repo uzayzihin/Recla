@@ -85,6 +85,18 @@ FORM_JS = r"""(function(){
   f.iys_eposta.addEventListener("change",function(){ var d=T[dil()]; if(f.iys_eposta.checked&&!f.eposta.value.trim()) mesaj(d.kutu,false); else if(durum.textContent===T.tr.kutu||durum.textContent===T.en.kutu) mesaj("",false); });
 })();"""
 SON_METIN=None
+def _cevap_n():
+    """Öz-denetim 27 Eyl C1: SSS altındaki "N soru daha" /cevaplar'daki soru sayısından (12 hedef + ek sayfalar), yazıyla (TR, EN)."""
+    import cevap_metin as _CM
+    n = len(_CM.SAYFALAR) + len(_CM.SAYFALAR_EK)
+    on_tr = {10: "on", 20: "yirmi", 30: "otuz", 40: "kırk"}
+    on_en = {20: "twenty", 30: "thirty", 40: "forty"}
+    from kur_ortak import sayi_yazi as _y
+    if n <= 16:
+        return _y(n), _y(n, True)
+    o, b = n // 10 * 10, n % 10
+    return (on_tr[o] + (" " + _y(b) if b else "")), (on_en[o] + ("-" + _y(b, True) if b else ""))
+
 def kullanici(FORM_URL="https://recla.app/teshis",form_ici=False,takvim=""):
     m=Metin(); S=m.s
     def R(tr,en,olcum=False): return rozet(m,tr,en,olcum)
@@ -226,7 +238,7 @@ def kullanici(FORM_URL="https://recla.app/teshis",form_ici=False,takvim=""):
            ("/cevaplar","Yapay zekâ ile müşteri bulma üzerine sorular ve cevaplar","Questions and answers on finding clients with AI"))
       +sss("Yaptığınız işin kanıtı nerede?","Where is the proof of your work?",[("Müşteri sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.","Client results are still zero; the robot records on the site are proxy evidence.",("XJUqWH34",)),("Robotların yaptığı işler saatiyle, robotuyla, türüyle ve sonucuyla hareket defterinde duruyor; geçmeyenler de listede.","The jobs the robots do sit in the movement log with the time, the robot, the type of job and the result; failed ones are listed too.",("a0GjG6td",))],
            ("/robots/hareket","Robotların hareket defteri","The robots' movement log"))
-      +'<p class="aciklama">'+S("Yapay zekâ, otomasyon ve görünürlük üzerine on iki soru daha, kanıtıyla: ","Twelve more questions on AI, automation and visibility, answered with proof: ")+'<a href="/cevaplar">'+S("Cevaplar","Answers")+'</a>. '+S("Recla'nın kendi ölçümü: ","Recla's own measurement: ")+'<a href="/vaka/recla-geo">'+S("Recla önce Recla için","Recla first, for Recla")+'</a>.</p>'
+      +'<p class="aciklama">'+S("Yapay zekâ, otomasyon ve görünürlük üzerine %s soru daha, kanıtıyla: " % _cevap_n()[0],"%s more questions on AI, automation and visibility, answered with proof: " % _cevap_n()[1].capitalize())+'<a href="/cevaplar">'+S("Cevaplar","Answers")+'</a>. '+S("Recla'nın kendi ölçümü: ","Recla's own measurement: ")+'<a href="/vaka/recla-geo">'+S("Recla önce Recla için","Recla first, for Recla")+'</a>.</p>'
       +'</section>')
     HEDEF=("#teshis-formu" if form_ici else FORM_URL)
     b.append('<section class="son"><a class="pill" href="'+HEDEF+'">'+S(cta_tr,cta_en)+'</a>'

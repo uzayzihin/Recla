@@ -17,10 +17,10 @@
    "What is Recla, who founded it, and how does it work?"
   ],
   "baslik": "Recla nedir, kurucusu kim, nasıl çalışır? Kısa cevap · Recla",
-  "aciklama": "Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü: müşteri kaçağını ücretsiz teşhis eder, tek projeyi kurar. Kurucusu, adresi, nasıl çalıştığı ve sınırları.",
+  "aciklama": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü: müşteri kaçağını ücretsiz teşhis eder, tek projeyi kurar. Kurucusu, adresi, nasıl çalıştığı ve sınırları.",
   "kisa": {
    "tur": "p",
-   "tr": "Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü: reklamdan sonra müşteri kaçıran işletmeler için on beş dakikalık ücretsiz bir teşhisle başlar, sonra başlanacak tek projeyi seçip kurar. Recla'yı sunan şirket PCS Yazılım Organizasyon Ltd. Şti.; {kurulus}'de kuruldu, İstanbul Küçükçekmece'de Zaim Teknopark'ta. Kurucusu ve ekibi [Hakkımızda](/hakkimizda) sayfasında yazılı. İşi yazılım robotları yapar; görüşmeyi insan yapar, dışarı giden her metni sen onaylarsın. Müşteri sonucu henüz sıfır.",
+   "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü: reklamdan sonra müşteri kaçıran işletmeler için on beş dakikalık ücretsiz bir teşhisle başlar, sonra başlanacak tek projeyi seçip kurar. Recla'yı sunan şirket PCS Yazılım Organizasyon Ltd. Şti.; {kurulus}'de kuruldu, İstanbul Küçükçekmece'de Zaim Teknopark'ta. Kurucusu ve ekibi [Hakkımızda](/hakkimizda) sayfasında yazılı. İşi yazılım robotları yapar; görüşmeyi insan yapar, dışarı giden her metni sen onaylarsın. Müşteri sonucu henüz sıfır.",
    "en": "Recla (recla.app), an AI product of PCS Yazılım: it starts with a free fifteen-minute diagnosis for businesses that lose customers after their ads, then picks and builds the one project to start with. The company behind Recla is PCS Yazılım Organizasyon Ltd. Şti.; founded in {kurulus}, based at Zaim Teknopark in Küçükçekmece, Istanbul. Its founder and team are listed on the [About](/hakkimizda) page. Software robots do the work; a person runs the calls, and you approve every text that goes out. Client results are still zero.",
    "iz": [
     "XJUqWH34"
@@ -50,8 +50,8 @@
        },
        {
         "tur": "p",
-        "tr": "Adres: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL ([Zaim Teknopark](https://www.zaimteknopark.com/))",
-        "en": "Address: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL ([Zaim Teknopark](https://www.zaimteknopark.com/))",
+        "tr": "Adres: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · [teknoparkın sitesi](https://www.zaimteknopark.com/)",
+        "en": "Address: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · [the technology park's site](https://www.zaimteknopark.com/)",
         "iz": []
        },
        {
@@ -122,8 +122,8 @@
      },
      {
       "tur": "p",
-      "tr": "Bu işi yazılım robotları, yani yapay zekâ ile çalışan programlar yapar: biri kaçağı teşhis eder, biri kaçağı kapatacak sistemi kurar, biri gelen müşteriyi takip eder. Robotların yazılımını Recla'da \"Reader Claude\" diye adlandırılan bir yapay zekâ yazar; [kullanım koşullarının](/kosullar) altıncı maddesine göre Reader Claude, Anthropic'in Claude yapay zekâsını kullanır. Çıkan işi, işi yapan robottan ayrı bir denetçi kontrol eder; hükümleri [denetçinin kaydında](/robots/organizasyon/log).",
-      "en": "Software robots, meaning programs that run on AI, do this work: one diagnoses the leak, one builds the system that closes it, one follows up with incoming customers. The robots' software is written by an AI that Recla calls \"Reader Claude\"; according to section six of the [terms of use](/kosullar), Reader Claude uses Anthropic's Claude AI. The output is checked by an auditor separate from the robot that did the work; its verdicts are in [the auditor's log](/robots/organizasyon/log).",
+      "tr": "Bu işi yazılım robotları, yani yapay zekâ ile çalışan programlar yapar. {adim_tr} Robotların yazılımını Recla'da \"Reader Claude\" diye adlandırılan bir yapay zekâ yazar; [kullanım koşullarının](/kosullar) altıncı maddesine göre Reader Claude, Anthropic'in Claude yapay zekâsını kullanır. Çıkan işi, işi yapan robottan ayrı bir denetçi kontrol eder; hükümleri [denetçinin kaydında](/robots/organizasyon/log).",
+      "en": "Software robots, meaning programs that run on AI, do this work. {adim_en} The robots' software is written by an AI that Recla calls \"Reader Claude\"; according to section six of the [terms of use](/kosullar), Reader Claude uses Anthropic's Claude AI. The output is checked by an auditor separate from the robot that did the work; its verdicts are in [the auditor's log](/robots/organizasyon/log).",
       "iz": [
        "ormd8kWA"
       ]
@@ -214,7 +214,7 @@
      "Recla ne demek?",
      "What does Recla mean?"
     ],
-    "tr": "Recla, PCS Yazılım'ın yapay zekâ ürününün adı; ürün recla.app adresinde. Sitenin üst satırında \"Strategic Marketing · Reader Claude\" yazar: Reader Claude, Recla'nın sistemlerini yazan yapay zekâ rolünün adı. Adın ayrıca bir açılımı sitede yazmıyor.",
+    "tr": "Recla, PCS Yazılımın yapay zekâ ürününün adı; ürün recla.app adresinde. Sitenin üst satırında \"Strategic Marketing · Reader Claude\" yazar: Reader Claude, Recla'nın sistemlerini yazan yapay zekâ rolünün adı. Adın ayrıca bir açılımı sitede yazmıyor.",
     "en": "Recla is the name of PCS Yazılım's AI product, which lives at recla.app. The top line of the site reads \"Strategic Marketing · Reader Claude\": Reader Claude is the name of the AI role that writes Recla's systems. The site does not spell out the name as an acronym.",
     "iz": []
    },
@@ -232,7 +232,7 @@
      "Recla ile PCS Yazılım arasındaki bağ ne?",
      "How are Recla and PCS Yazılım related?"
     ],
-    "tr": "Recla ürünün adı, PCS Yazılım Organizasyon Limited Şirketi onu sunan şirket. Sözleşme, fatura ve kişisel veri sorumluluğu PCS Yazılım'da. Şirketin LinkedIn profili [burada](https://www.linkedin.com/company/pcssoft/).",
+    "tr": "Recla ürünün adı, PCS Yazılım Organizasyon Limited Şirketi onu sunan şirket. Sözleşme, fatura ve kişisel veri sorumluluğu PCS Yazılımda. Şirketin LinkedIn profili [burada](https://www.linkedin.com/company/pcssoft/).",
     "en": "Recla is the product; PCS Yazılım Organizasyon Limited Şirketi is the company that offers it. Contracts, invoices and responsibility for personal data sit with PCS Yazılım. The company's LinkedIn profile is [here](https://www.linkedin.com/company/pcssoft/).",
     "iz": []
    },
@@ -241,8 +241,8 @@
      "Recla nasıl çalışır?",
      "How does Recla work?"
     ],
-    "tr": "Üç adımda: teşhis, karar, kurulum. On beş dakika. Müşterin kim, para nerede kaçıyor. Tek proje seçilir, sana gösterilir, sen onaylarsın. Otuz gün. Tek proje, sayıyla rapor. Robotlar hazırlar ve kurar; görüşmeyi insan yapar, dışarı giden metni sen onaylarsın.",
-    "en": "In three steps: diagnosis, decision, setup. Fifteen minutes. Who your customer is, where the money leaks. One project is chosen, shown to you, and you approve it. Thirty days. One project, reported in numbers. Robots prepare and build; a person runs the call, and you approve any text that goes out.",
+    "tr": "{adim_tr} Teşhis on beş dakika: müşterin kim, para nerede kaçıyor; tek proje seçilir, sana gösterilir, sen onaylarsın. Kurulum otuz gün: tek proje, sayıyla rapor. Robotlar hazırlar ve kurar; görüşmeyi insan yapar, dışarı giden metni sen onaylarsın.",
+    "en": "{adim_en} The diagnosis takes fifteen minutes: who your customer is, where the money leaks; one project is chosen, shown to you, and you approve it. Setup takes thirty days: one project, reported in numbers. Robots prepare and build; a person runs the call, and you approve any text that goes out.",
     "iz": [
      "y7Od6Ha0"
     ]
@@ -252,7 +252,7 @@
      "Recla'nın müşteri kaçağı teşhisi nedir?",
      "What is Recla's customer-leak diagnosis?"
     ],
-    "tr": "On beş dakikalık bir görüşme. Recla'nın çıkış varsayımı şu: Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır. Dahil olanlar: on beş dakikalık görüşme, kaçan müşteri sayısının ölçümü, bir sayfalık teşhis, tek proje önerisi. Sayımın yöntemi sitede ayrıntılı yazmıyor. Formu [ana sayfada](/#teshis-formu).",
+    "tr": "On beş dakikalık bir görüşme. Recla'nın çıkış varsayımı şu: Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır. Dâhil olanlar: on beş dakikalık görüşme, kaçan müşteri sayısının ölçümü, bir sayfalık teşhis, tek proje önerisi. Sayımın yöntemi sitede ayrıntılı yazmıyor. Formu [ana sayfada](/#teshis-formu).",
     "en": "A fifteen-minute call. Recla's starting assumption is: If your ad gets clicks but nobody calls, the leak isn't in the ad; it's in what comes after. Included: a fifteen-minute call, a count of leaked customers, a one-page diagnosis, one project recommendation. The counting method isn't described in detail on the site. The form is [on the home page](/#teshis-formu).",
     "iz": [
      "y7Od6Ha0"
@@ -263,7 +263,7 @@
      "Recla'nın teşhisi gerçekten ücretsiz mi?",
      "Is Recla's diagnosis really free?"
     ],
-    "tr": "Evet. Fiyat: 0. Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok. Hariç olanlar: kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dahil değil.",
+    "tr": "Evet. Fiyat: 0. Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok. Hariç olanlar: kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dâhil değil.",
     "en": "Yes. Price: 0. Name, phone, business name. Free, once, no obligation. Excluded: setup, copywriting, running ads, opening accounts. None of it is part of the diagnosis.",
     "iz": [
      "y4NFj4Nv"
@@ -315,8 +315,8 @@
      "Recla küçük işletmeler, içerik üreticileri ve öğrenciler için uygun mu?",
      "Is Recla good for small businesses, creators and students who want AI agents to find clients?"
     ],
-    "tr": "Yerel hizmet işi, klinik ve esnaf için kurulur. Ama zaten işini yapan ve yorumu olan bir işletme gerekir; görünürlük olmayan işi var etmez. Bu işletmelerde henüz ölçülmüş bir sonuç yok. İçerik üreticileri ve öğrenciler için bugün ayrı bir Recla ürünü yok. Ayrıntılı cevap [burada](/cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients).",
-    "en": "It's built for local service businesses, clinics and tradespeople. But it needs a business that already does the work and has reviews; it can't conjure up a business that has no visibility. There is no measured result in these businesses yet. There is no separate Recla product for creators or students today. A detailed answer is [here](/cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients).",
+    "tr": "Yerel hizmet işi, klinik ve esnaf için kurulur. Ama zaten işini yapan ve yorumu olan bir işletme gerekir; görünürlük, olmayan bir işi var etmez. Bu işletmelerde henüz ölçülmüş bir sonuç yok. İçerik üreticileri ve öğrenciler için bugün ayrı bir Recla ürünü yok. Ayrıntılı cevap [burada](/cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients).",
+    "en": "It's built for local service businesses, clinics and tradespeople. But it needs a business that already does the work and has reviews; visibility can't create a business that isn't there. There is no measured result in these businesses yet. There is no separate Recla product for creators or students today. A detailed answer is [here](/cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients).",
     "iz": [
      "kETG9fgX",
      "XJUqWH34"

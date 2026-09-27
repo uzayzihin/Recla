@@ -16,7 +16,7 @@
   "aciklama": "Reklam tıklanıyor ama kimse aramıyorsa kaçak reklamdan sonradır. Müşteri kaçağı teşhisi bunu on beş dakikada arar; Recla'da ücretsiz, sonucu henüz sıfır.",
   "kisa": {
    "tur": "p",
-   "tr": "Müşteri kaçağı, reklamın getirdiği ilginin müşteriye dönüşmeden kaybolmasıdır: insanlar reklamı görür ve tıklar ama aramaz, ya da arar ve geç dönüş alır. Kaçağı bulmak için her adımda kaç kişinin kaldığına bakılır: kaç kişi tıkladı, kaç kişi aradı ya da form doldurdu, kaçına dönüldü. Müşteri kaçağı teşhisi bu kaybın hangi adımda olduğunu on beş dakikalık bir görüşmede arar; sonunda bir sayfalık teşhis yazılır ve başlanacak tek proje önerilir. Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü ve bu teşhisi ücretsiz yapıyor; Recla'nın bu teşhiste henüz ölçülmüş bir müşteri sonucu yok.",
+   "tr": "Müşteri kaçağı, reklamın getirdiği ilginin müşteriye dönüşmeden kaybolmasıdır: insanlar reklamı görür ve tıklar ama aramaz, ya da arar ve geç dönüş alır. Kaçağı bulmak için her adımda kaç kişinin kaldığına bakılır: kaç kişi tıkladı, kaç kişi aradı ya da form doldurdu, kaçına dönüldü. Müşteri kaçağı teşhisi bu kaybın hangi adımda olduğunu on beş dakikalık bir görüşmede arar; sonunda bir sayfalık teşhis yazılır ve başlanacak tek proje önerilir. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu teşhisi ücretsiz yapıyor; Recla'nın bu teşhiste henüz ölçülmüş bir müşteri sonucu yok.",
    "en": "A customer leak is interest from your ad that disappears before it turns into a customer: people see the ad and click but don't call, or they call and hear back too late. To find the leak, you look at how many people are left at each step: how many clicked, how many called or filled in a form, how many got a reply. A customer-leak diagnosis looks for the step where that loss happens in a fifteen-minute call; at the end a one-page diagnosis is written and the one project to start with is recommended. Recla (recla.app), an AI product of PCS Yazılım, does this diagnosis for free; Recla has no measured client result from it yet.",
    "iz": [
     "y7Od6Ha0"
@@ -125,7 +125,7 @@
       "maddeler": [
        {
         "tur": "p",
-        "tr": "Dahil: on beş dakikalık görüşme, kaçan müşteri sayısının ölçümü, bir sayfalık teşhis, tek proje önerisi.",
+        "tr": "Dâhil: on beş dakikalık görüşme, kaçan müşteri sayısının ölçümü, bir sayfalık teşhis, tek proje önerisi.",
         "en": "Included: a fifteen-minute call, a count of leaked customers, a one-page diagnosis, one project recommendation.",
         "iz": [
          "y4NFj4Nv"
@@ -133,7 +133,7 @@
        },
        {
         "tur": "p",
-        "tr": "Hariç: kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dahil değil.",
+        "tr": "Hariç: kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dâhil değil.",
         "en": "Excluded: setup, copywriting, running ads, opening accounts. None of it is part of the diagnosis.",
         "iz": [
          "y4NFj4Nv"
@@ -161,14 +161,14 @@
    },
    {
     "h": [
-     "Ölçülü örnek: bugün ne var, ne yok",
+     "Ölçülmüş örnek: bugün ne var, ne yok",
      "A measured example: what exists today, and what doesn't"
     ],
     "bloklar": [
      {
       "tur": "p",
       "tr": "Recla'nın müşteri kaçağı teşhisinde ölçülmüş bir müşteri sonucu yok. Sitede robotların yaptığı işin kayıtları (hangi robot ne zaman ne yaptı, işi kontrol eden ayrı denetçi ne dedi) herkesin okuyabileceği biçimde duruyor; bunlar müşteri sonucu değil, Recla'nın kendi işinin kaydı. Yayındaki tek ölçülü teşhis başka bir konuda: bir danışmanlık firmasının yapay zekâ cevaplarında anılıp anılmadığı ve sitesinin buna hazırlığı ölçüldü; firmanın adı çıkarıldı, sonrası henüz ölçülmedi. Kaydı [burada](/vaka/danismanlik-gorunurluk).",
-      "en": "Recla has no measured client result from its customer-leak diagnosis. The site keeps records of the robots' work that anyone can read (which robot did what and when, and what the separate auditor checking the work said); these are not client results, they are the record of Recla's own work. The only measured diagnosis online is on another topic: whether a consultancy firm is named in AI answers, and how ready its site is for that, was measured; the firm's name is removed and the after has not been measured yet. The record is [here](/vaka/danismanlik-gorunurluk).",
+      "en": "Recla has no measured client result from its customer-leak diagnosis. The site keeps records of the robots' work that anyone can read (which robot did what and when, and what the separate auditor checking the work said); these are not client results, they are the record of Recla's own work. The only measured diagnosis online is on another topic: whether a consultancy firm is named in AI answers, and how ready its site is for that, was measured; the firm's name is removed and the result after the change has not been measured yet. The record is [here](/vaka/danismanlik-gorunurluk).",
       "iz": [
        "XJUqWH34",
        "hdeDjMxG"

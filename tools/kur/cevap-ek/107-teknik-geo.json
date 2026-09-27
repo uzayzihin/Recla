@@ -22,7 +22,7 @@
   "aciklama": "Teknik GEO dört iş: tarayıcı erişimi, soru-cevap bölümü, JSON-LD schema ve isteğe bağlı llms.txt. Google llms.txt kullanmıyor; öbür motorlar için örnek dosya.",
   "kisa": {
    "tur": "p",
-   "tr": "GEO, ChatGPT, Claude, Gemini ve Perplexity gibi yapay zekâ asistanlarının cevaplarında görünür olmak için yapılan iştir; teknik GEO, bu asistanların siteni okuyup doğru anlaması için yapılan dört iş: siteyi okuyan robotlara (tarayıcılara) izin, soruyu doğrudan cevaplayan soru-cevap bölümü, makinenin okuyacağı etiket (JSON-LD schema) ve isteğe bağlı bir llms.txt dosyası. llms.txt, sitenin kökünde duran düz bir Markdown dosyası: en üstte sitenin adı, altında kısa bir özet ve başlıklı bağlantı listeleri; zorunlu olan yalnız ad satırı. Dosya, Eylül 2024'te yayımlanan bir [öneridir](https://llmstxt.org/); Google araması llms.txt'i [kullanmıyor](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), bu yüzden Google'da ne yarar ne zarar getirir. Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü ve bu sayfadaki yöntemi önce kendi sitesinde ölçüyor. Hiçbir teknik adım tek başına anılma getirmedi: Recla'nın sitesinde robotların girişi açık, llms.txt ve kurum etiketi yayındayken, soruda adı geçmediğinde altı motorun (ChatGPT, Claude, Gemini, Perplexity ve Google aramasının iki yapay zekâ özelliği) hiçbiri Recla'yı anmadı.",
+   "tr": "GEO, ChatGPT, Claude, Gemini ve Perplexity gibi yapay zekâ asistanlarının cevaplarında görünür olmak için yapılan iştir; teknik GEO, bu asistanların siteni okuyup doğru anlaması için yapılan dört iş: siteyi okuyan robotlara (tarayıcılara) izin, soruyu doğrudan cevaplayan soru-cevap bölümü, makinenin okuyacağı etiket (JSON-LD schema) ve isteğe bağlı bir llms.txt dosyası. llms.txt, sitenin kökünde duran düz bir Markdown dosyası: en üstte sitenin adı, altında kısa bir özet ve başlıklı bağlantı listeleri; zorunlu olan yalnız ad satırı. Dosya, Eylül 2024'te yayımlanan bir [öneridir](https://llmstxt.org/); Google araması llms.txt'i [kullanmıyor](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), bu yüzden Google'da ne yarar ne zarar getirir. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu sayfadaki yöntemi önce kendi sitesinde ölçüyor. Hiçbir teknik adım tek başına anılma getirmedi: Recla'nın sitesinde robotların girişi açık, llms.txt ve kurum etiketi yayındayken, soruda adı geçmediğinde altı motorun (ChatGPT, Claude, Gemini, Perplexity ve Google aramasının iki yapay zekâ özelliği) hiçbiri Recla'yı anmadı.",
    "en": "GEO is the work of becoming visible in the answers of AI assistants such as ChatGPT, Claude, Gemini and Perplexity; technical GEO is four jobs that help these assistants read your site and understand it correctly: access for the robots that read sites (crawlers), a question-and-answer section that answers the question directly, machine-readable tags (JSON-LD schema) and an optional llms.txt file. llms.txt is a plain Markdown file at the site root: the site's name at the top, a short summary below it and headed lists of links; only the name line is required. The file is a [proposal](https://llmstxt.org/) published in September 2024; Google Search [does not use](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) llms.txt, so on Google it neither helps nor harms. Recla (recla.app) is an AI product of PCS Yazılım, and it measures the method on this page on its own site first. No technical step brought mentions on its own: with robot access open and llms.txt and the organization tag live on Recla's site, none of six engines (ChatGPT, Claude, Gemini, Perplexity and two AI features of Google Search) mentioned Recla when its name was not in the question.",
    "iz": [
     "biCkn4qo",
@@ -300,8 +300,8 @@
      },
      {
       "tur": "p",
-      "tr": "Örnek dosya: Recla'nınki [/llms.txt](/llms.txt) adresinde; # Recla başlığı, bir özet ve Teşhis, Kanıt, Şirket adlı üç bölümden oluşuyor.",
-      "en": "An example file: Recla's is at [/llms.txt](/llms.txt); it has a # Recla heading, a summary and three sections called Diagnosis, Proof and Company (in Turkish: Teşhis, Kanıt, Şirket).",
+      "tr": "Örnek dosya: Recla'nınki [/llms.txt](/llms.txt) adresinde; # Recla başlığı, bir özet ve {llms_bolumler_tr} adlı {llms_bolum_n_tr} bölümden oluşuyor.",
+      "en": "An example file: Recla's is at [/llms.txt](/llms.txt); it has a # Recla heading, a summary and {llms_bolum_n_en} sections called {llms_bolumler_en} (in Turkish: {llms_bolumler_tr}).",
       "iz": [],
       "_dayanak": [
        "1. CANLI recla.app, 26 Eyl 2026 curl (saniyede ≤1 istek) /llms.txt: ilk satır \"# Recla\", \"> Müşteri kaçağı teşhisi …\" özeti, bölümler \"## Teşhis\" · \"## Kanıt\" · \"## Şirket\" (HTTP 200, 3152 bayt)"
@@ -311,7 +311,7 @@
    },
    {
     "h": [
-     "Ölçülü örnek: Recla'nın teknik tabanı",
+     "Ölçülmüş örnek: Recla'nın teknik tabanı",
      "A measured example: Recla's technical baseline"
     ],
     "bloklar": [
@@ -448,7 +448,7 @@
      "nbjnnQSi"
     ],
     "_dayanak": [
-     "1. iz zQK0um6B (YENİ öneri) 981 \"maintain the same business information\" · cevap_metin.YAZAN \"Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü\" · K9 kararı (ayırt edici ek)",
+     "1. iz zQK0um6B (YENİ öneri) 981 \"maintain the same business information\" · cevap_metin.YAZAN \"Recla (recla.app), PCS Yazılımın yapay zekâ ürünü\" · K9 kararı (ayırt edici ek)",
      "2. iz nbjnnQSi (cevap-dayanak.json) · iz zQK0um6B (YENİ öneri) 981",
      "3. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:45 \"Ad karışıklığı beş motorda: Claude …, Gemini …, Google AI Mode …, Google AI Overview …, Perplexity …\" · ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:50 \"Anılmamanın bu açıklarla açıklandığı **[HİPOTEZ]**: öncesi/sonrası karşılaştırması … bunu sınar\" (sonrası ölçülmedi)"
     ],

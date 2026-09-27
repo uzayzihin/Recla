@@ -53,6 +53,9 @@ GENEL = (
     ("Recla'yı kuran robot", re.compile(r"recla'?yi\s+kuran\s+robot")),
     ("robotları kuruyor", re.compile(r"(?<![a-z0-9])robotlari\s+kuruyor")),
     ("Robotlar sırayla çalışır", re.compile(r"(?<![a-z0-9])robotlar\s+sirayla\s+calis")),
+    # öz-denetim 27 Eyl C6: "biri teşhis eder, biri kurar, biri takip eder" örtük üç robot ve adım↔robot eşlemesi (K51 O7). Kalıp "üç adım".
+    ("biri … biri … biri", re.compile(r"(?<![a-z0-9])biri\s[^.!?;]{2,90}?,\s*biri\s[^.!?;]{2,90}?,\s*biri\s")),
+    ("one … one … one", re.compile(r"(?<![a-z0-9])one\s+(?:diagnoses|builds|follows|does|handles)[^.!?;]{0,90}?,\s*one\s[^.!?;]{2,90}?,\s*one\s")),
 )
 # Rakamlı robot sayısı: "832 robot" · "1.244 robot" · "3 robotu" · "832-robot". "6. Robot" (numaralı robotun adı) sayı değil.
 RAKAM = ("rakamlı robot sayısı", re.compile(r"(?<![a-z0-9.,])(\d{1,3}(?:[.,]\d{3})+|\d+)[\s-]*robot"))
@@ -434,6 +437,12 @@ KIRMIZI = [
      _p("Kurmayız ama önerisi: fenomenler için yapay zekâ ajanı."), "ajan", _MUAF_SINA),
     ("cevap: slug adres dışında düz metinde", "cevap/x.html",
      _p("Bizim adresimiz ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum olarak kaldı."), "ajan", _MUAF_SINA),
+    # ——— öz-denetim 27 Eyl C6: örtük üç robot ("biri … biri … biri"), K51 kalıbı "üç adım" ———
+    ("cevap: 'biri kaçağı teşhis eder, biri kurar, biri takip eder' (108 c24, 72ea9a9'da geçiyordu)", "cevap/x.html",
+     _p("Bu işi yazılım robotları yapar: biri kaçağı teşhis eder, biri kaçağı kapatacak sistemi kurar, biri gelen müşteriyi takip eder."), "biri … biri … biri"),
+    ("cevap: EN 'one diagnoses the leak, one builds …, one follows up …' (sözlükte)", "cevap/x.html",
+     '<p data-i18n="c1">x</p><script>var TR={"c1": "x"}, EN={"c1": "Robots do this work: one diagnoses the leak, one builds the system that closes it, one follows up with incoming customers."};</script>',
+     "one … one … one"),
     # ——— denetçi 27 Eyl E1: nesnesi Recla ürünü olan "robotların kurduğu" ———
     ("cevap: 'Recla … kendi robotlarının kurduğu bir yapay zekâ ürünü' (103:19, 9d2a64e'de geçiyordu)", "cevap/x.html",
      _p("Recla kendini ajans diye değil, kendi robotlarının kurduğu bir yapay zekâ ürünü diye tanıtıyor."), "Recla'yı kurdu"),
@@ -483,6 +492,7 @@ YESIL = [
     ("cevap: atıflı alıntı (IBM; bağlantı etiketi boşluğa iner)", "cevap/x.html",
      _p('IBM yapay zekâ ajanını, görevi kendi başına yapan sistem diye tanımlıyor (<a href="https://www.ibm.com/">IBM, What are AI agents</a>).'), _MUAF_SINA),
     ("cevap: 'Ajanslardan yandım' (ajans, muafiyet gerekmez)", "cevap/x.html", _p("Ajanslardan yandım."), {}),
+    ("cevap: 'Birinci adımda biri seni arar.' (tek 'biri', sayım değil)", "cevap/x.html", _p("Teşhis için biri seni bir kez arar; cevap yoksa bir hatırlatma gelir."), {}),
     # B1 yanlış pozitif karşı örnekleri: sonu -iz ama birinci çoğul çekim değil
     ("cevap: 'Deniz kıyısındaki işletme sorar: fenomenler için yapay zekâ ajanı.' (deniz)", "cevap/x.html",
      _p("Deniz kıyısındaki işletme sorar: fenomenler için yapay zekâ ajanı."), _MUAF_SINA),

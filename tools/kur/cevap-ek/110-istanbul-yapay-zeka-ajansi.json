@@ -54,7 +54,7 @@
        },
        {
         "tur": "p",
-        "tr": "Anılma vaadi: ChatGPT, Gemini ya da Claude gibi bir asistanın cevabında adınla anılmayı kimse tek başına söz veremez. Söz veren varsa, bunu nasıl ölçeceğini sor.",
+        "tr": "Anılma vaadi: ChatGPT, Gemini ya da Claude gibi bir asistanın cevabında adınla anılacağına kimse tek başına söz veremez. Söz veren varsa, bunu nasıl ölçeceğini sor.",
         "en": "The promise of a mention: nobody can promise on their own that an assistant such as ChatGPT, Gemini or Claude will name you in its answer. If someone promises it, ask how they will measure it.",
         "iz": [
          "biCkn4qo"
@@ -98,24 +98,24 @@
        {
         "tur": "p",
         "tr": "[The Rank Collective](https://therankcollective.com/locations/istanbul): İstanbul'daki kurumlara uzaktan GEO hizmeti. Sayfası yerel ofis, yerel çalışan ya da yerel müşteri geçmişi iddia etmediğini ve yapay zekâ cevabında yer garanti edilmediğini açıkça yazıyor. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
-        "en": "[The Rank Collective](https://therankcollective.com/locations/istanbul): remote GEO services for organizations in Istanbul. Its page says plainly that it does not claim a local office, local staff or local client history, and that no AI placement is guaranteed. This says so on its own site; not verified.",
+        "en": "[The Rank Collective](https://therankcollective.com/locations/istanbul): remote GEO services for organizations in Istanbul. Its page says plainly that it does not claim a local office, local staff or local client history, and that no AI placement is guaranteed. Its own site says so; not verified.",
         "iz": []
        },
        {
         "tur": "p",
         "tr": "[Tasaahil](https://www.tasaahil.com/): İstanbul merkezli olduğunu yazan yapay zekâ otomasyon ajansı; WhatsApp, randevu ve müşteri hizmeti ajanları kuruyor, Türkiye ve Körfez ülkelerinde çalışıyor. Ondan fazla işletmeyi otomatikleştirdiğini ve bir İstanbul seyahat firmasında destek iş yükünü yaklaşık yarıya indirdiğini yazıyor. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
-        "en": "[Tasaahil](https://www.tasaahil.com/): an AI automation agency that says it is based in Istanbul; it builds WhatsApp, booking and customer-service agents and works in Türkiye and the Gulf countries. It says it has automated more than ten businesses and cut the support workload of an Istanbul travel firm by about half. This says so on its own site; not verified.",
+        "en": "[Tasaahil](https://www.tasaahil.com/): an AI automation agency that says it is based in Istanbul; it builds WhatsApp, booking and customer-service agents and works in Türkiye and the Gulf countries. It says it has automated more than ten businesses and cut the support workload of an Istanbul travel firm by about half. Its own site says so; not verified.",
         "iz": []
        },
        {
         "tur": "p",
         "tr": "[Remova Tech](https://www.removatech.com/istanbul-ai-agency.html): İstanbul için yapay zekâ otomasyonu, danışmanlık ve ajan geliştirme. Sayfası bunun bir hizmet bölgesi sayfası olduğunu, İstanbul'da ziyaret edilebilir bir ofis iddia etmediğini yazıyor. Sonuç sayısı ve fiyat yazmıyor. Bunlar kendi sitesinde yazıyor, doğrulanmadı.",
-        "en": "[Remova Tech](https://www.removatech.com/istanbul-ai-agency.html): AI automation, consulting and agent development for Istanbul. Its page says it is a service-area page and does not claim a walk-in office in Istanbul. It gives no result figures and no price. This says so on its own site; not verified.",
+        "en": "[Remova Tech](https://www.removatech.com/istanbul-ai-agency.html): AI automation, consulting and agent development for Istanbul. Its page says it is a service-area page and does not claim a walk-in office in Istanbul. It gives no result figures and no price. Its own site says so; not verified.",
         "iz": []
        },
        {
         "tur": "p",
-        "tr": "Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü. Ne sunuyor: reklamdan sonra müşterinin nerede kaçtığını bulan on beş dakikalık ücretsiz bir görüşme (teşhis) ve ardından tek bir kurulum; bu kurulum ya arayan müşteriyi karşılayan sayfa ile reklamı, ya randevu sayfası, ya da harita aramasında görünürlük. Recla'nın iş listesinde bu satır şöyle: \"Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\" Konum: künyedeki adres Küçükçekmece, İstanbul. Sonuç: Bugüne kadar hiçbir müşteriye sonuç üretmedik. Fiyat: Teşhis sıfır. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
+        "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü. Ne sunuyor: reklamdan sonra müşterinin nerede kaçtığını bulan on beş dakikalık ücretsiz bir görüşme (teşhis) ve ardından tek bir kurulum; bu kurulum ya arayan müşteriyi karşılayan sayfa ile reklam, ya randevu sayfası, ya da harita aramasında görünürlük. Recla'nın iş listesinde bu satır şöyle: \"Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\" Konum: künyedeki adres Küçükçekmece, İstanbul. Sonuç: Bugüne kadar hiçbir müşteriye sonuç üretmedik. Fiyat: Teşhis sıfır. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
         "en": "Recla (recla.app) is an AI product of PCS Yazılım. What it offers: a free fifteen-minute call (a diagnosis) that finds where customers are lost after the ad, followed by a single build; that build is either a page that receives the calling customer plus the ad, a booking page, or visibility in map search. In Recla's list of work, the line reads: \"Visibility in AI search. Recla built this on its own site; the robot that installs it for customers isn't ready yet.\" Location: the address in its imprint is Küçükçekmece, Istanbul. Results: We have produced results for no client yet. Price: Diagnosis: zero. The first project is free, only for the first case study. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
         "iz": [
          "XJUqWH34",
@@ -175,7 +175,7 @@
      "Türk yapay zekâ şirketi olarak Recla'nın arkasında kim var?",
      "As a Turkish AI company, who is behind Recla?"
     ],
-    "tr": "Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü. Tüzel ad: PCS YAZILIM ORGANİZASYON LTD. ŞTİ. (kuruluş 2021). MERSİS numarası ve adres sayfanın altındaki künyede.",
+    "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü. Tüzel ad: PCS YAZILIM ORGANİZASYON LTD. ŞTİ. (kuruluş 2021). MERSİS numarası ve adres sayfanın altındaki künyede.",
     "en": "Recla (recla.app) is an AI product of PCS Yazılım. Legal name: PCS YAZILIM ORGANİZASYON LTD. ŞTİ. (founded 2021). The MERSİS number and the address are in the imprint at the bottom of the page.",
     "iz": []
    },

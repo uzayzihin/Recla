@@ -19,7 +19,7 @@
   "aciklama": "GEO, generative engine optimization: işletmenin ChatGPT, Claude, Gemini ve Perplexity cevaplarında anılması için yapılan iş. AEO ve SEO farkı, Recla'nın ölçümü.",
   "kisa": {
    "tur": "p",
-   "tr": "GEO, İngilizce \"generative engine optimization\" kısaltmasıdır: bir işletmenin ya da sayfanın ChatGPT, Claude, Gemini ve Perplexity gibi yapay zekâ asistanlarının cevabında adıyla anılması ve kaynak olarak gösterilmesi için yapılan çalışma. Terim, Kasım 2023'te yayımlanan [\"GEO: Generative Engine Optimization\" makalesinden](https://arxiv.org/abs/2311.09735) geliyor. AEO (answer engine optimization, cevap motoru optimizasyonu) yakın bir terim: sayfanın bir soruya doğrudan, hazır cevap vermesine odaklanır. Google'ın [yapay zekâ araması rehberine](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) göre bu iki ad yapay zekâ aramasında görünürlük çalışması için kullanılıyor ve Google açısından bu iş hâlâ SEO. Recla (recla.app), PCS Yazılım'ın yapay zekâ ürünü ve bu sayfadaki yöntemi önce kendi sitesinde ölçüyor. 24 ve 25 Eylül'de, soruda adı geçmediğinde altı motorun hiçbiri (ChatGPT, Claude, Gemini, Perplexity ve Google aramasının iki yapay zekâ özelliği) Recla'yı anmadı.",
+   "tr": "GEO, İngilizce \"generative engine optimization\" kısaltmasıdır: bir işletmenin ya da sayfanın ChatGPT, Claude, Gemini ve Perplexity gibi yapay zekâ asistanlarının cevabında adıyla anılması ve kaynak olarak gösterilmesi için yapılan çalışma. Terim, Kasım 2023'te yayımlanan [\"GEO: Generative Engine Optimization\" makalesinden](https://arxiv.org/abs/2311.09735) geliyor. AEO (answer engine optimization, cevap motoru optimizasyonu) yakın bir terim: sayfanın bir soruya doğrudan, hazır cevap vermesine odaklanır. Google'ın [yapay zekâ araması rehberine](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) göre bu iki ad yapay zekâ aramasında görünürlük çalışması için kullanılıyor ve Google açısından bu iş hâlâ SEO. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu sayfadaki yöntemi önce kendi sitesinde ölçüyor. 24 ve 25 Eylül'de, soruda adı geçmediğinde altı motorun hiçbiri (ChatGPT, Claude, Gemini, Perplexity ve Google aramasının iki yapay zekâ özelliği) Recla'yı anmadı.",
    "en": "GEO stands for \"generative engine optimization\": the work of getting a business or a page named, and cited as a source, in the answers of AI assistants such as ChatGPT, Claude, Gemini and Perplexity. The term comes from [the paper \"GEO: Generative Engine Optimization\"](https://arxiv.org/abs/2311.09735), published in November 2023. AEO (answer engine optimization) is a close term: it focuses on a page giving a direct, ready answer to a question. According to [Google's guide to generative AI search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), both names are used for work on visibility in AI search, and from Google's point of view that work is still SEO. Recla (recla.app) is an AI product of PCS Yazılım, and it measures the method on this page on its own site first. On 24 and 25 September, when its name was not in the question, none of six engines (ChatGPT, Claude, Gemini, Perplexity and two AI features of Google Search) mentioned Recla.",
    "iz": [
     "biCkn4qo",
@@ -165,8 +165,8 @@
          "Cevap her soruluşta değişebilir",
          "Answers can change each time"
         ],
-        "tr": "Recla aynı 12 soruyu iki gün arayla Claude'a sorduğunda sayılan firmalar büyük ölçüde değişti, ama hangi adın anıldığı değişmedi.",
-        "en": "When Recla asked Claude the same 12 questions two days apart, the firms it listed changed a lot, but which names were mentioned did not.",
+        "tr": "Recla aynı 12 soruyu 24 ve 25 Eylül'de, bir gün arayla Claude'a sordu: cevaplarda sayılan firmalar büyük ölçüde değişti; değişmeyen, soruda adı geçmediğinde Recla'nın iki ölçümde de anılmamasıydı.",
+        "en": "Recla asked Claude the same 12 questions on 24 and 25 September, a day apart: the firms listed in the answers changed a lot; what stayed the same was that Recla was not mentioned in either measurement when its name was not in the question.",
         "iz": [
          "zQK0um6B"
         ],
@@ -180,7 +180,7 @@
    },
    {
     "h": [
-     "Ölçülü örnek: Recla kendi sitesinde",
+     "Ölçülmüş örnek: Recla kendi sitesinde",
      "A measured example: Recla on its own site"
     ],
     "bloklar": [
@@ -331,7 +331,7 @@
      "GEO ile SEO arasındaki fark ne?",
      "What is the difference between GEO and SEO?"
     ],
-    "tr": "SEO seni arama sonuçlarında bulunur yapar; GEO yapay zekâ cevabında anılır yapar. Google, [rehberinde](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) yapay zekâ özelliklerinin kendi arama sıralama ve kalite sistemlerine dayandığını, bu yüzden bu işi hâlâ SEO saydığını yazıyor.",
+    "tr": "SEO sitenin arama sonuçlarında bulunmasını sağlar; GEO işletmenin yapay zekâ cevabında anılmasını hedefler. Google, [rehberinde](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) yapay zekâ özelliklerinin kendi arama sıralama ve kalite sistemlerine dayandığını, bu yüzden bu işi hâlâ SEO saydığını yazıyor.",
     "en": "SEO makes you discoverable in search results; GEO makes you named in an AI answer. Google writes that its AI features are rooted in its core Search ranking and quality systems, so it still counts this work as SEO.",
     "iz": [
      "tgbi10vb"
@@ -434,8 +434,8 @@
      "GEO hizmeti ne iş yapar?",
      "What does a GEO service do?"
     ],
-    "tr": "Bu sayfadaki beş iş, bir GEO hizmetine sorabileceğin işlerdir: soruları bulmak, cevap sayfası ve teknik düzen kurmak, site dışında anılma için çalışmak ve düzenli ölçmek. Google, üçüncü taraf GEO önerilerini [kendi rehberine](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) göre sınamayı ve iç sıralama verisine eriştiğini söyleyen araçlara temkinli yaklaşmayı öneriyor. Recla'da bugün hazır olan teşhis; müşteri sitesine kurulum yapacak robot henüz yapım aşamasında.",
-    "en": "The five jobs on this page are what you can ask a GEO service about: finding the questions, building answer pages and the technical setup, working on mentions off the site, and measuring regularly. Google recommends checking third-party GEO advice against its own guidance and being wary of tools that claim to use internal ranking data. At Recla the diagnosis is installed today; the robot that installs on client sites is being built.",
+    "tr": "Bu sayfadaki beş iş, bir GEO hizmetine sorabileceğin işlerdir: soruları bulmak, cevap sayfası yazmak, teknik düzeni kurmak, site dışında anılma için çalışmak ve düzenli ölçmek. Google, üçüncü taraf GEO önerilerini [kendi rehberine](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) göre sınamayı ve iç sıralama verisine eriştiğini söyleyen araçlara temkinli yaklaşmayı öneriyor. Recla'da bugün hazır olan teşhis; müşteri sitesine kurulum yapacak robot henüz yapım aşamasında.",
+    "en": "The five jobs on this page are what you can ask a GEO service about: finding the questions, writing answer pages, building the technical setup, working on mentions off the site, and measuring regularly. Google recommends checking third-party GEO advice against its own guidance and being wary of tools that claim to use internal ranking data. At Recla the diagnosis is installed today; the robot that installs on client sites is being built.",
     "iz": [
      "biCkn4qo",
      "XJUqWH34"

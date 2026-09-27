@@ -445,15 +445,41 @@ def _c100():
             "kaynakta": bool(r["anildi_kaynakta"]), "firmalar": list(r["firmalar"] or []), "cevap": r["cevap"]} for r in S]
     for r in sat:                                   # markalı cevapta Claude'un Recla'yı tanımadığını söylediği kendi cümlesi (birebir)
         r["alinti"] = next((s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", r["cevap"].replace("**", "")) if TANIMADI.search(s)), None) if r["marka"] else None
-    rakip = g["rakip_tablosu"][:10]
-    for x in rakip:
+    rakip_robot = g["rakip_tablosu"][:10]
+    for x in rakip_robot:
         n = sum(1 for r in sat if set(r["firmalar"]) & set(x["yazimlar"]))
         if n != x["cevap"]:
             dur("%s: rakip %s robot tablosunda %d cevap, satırlardan sayınca %d" % (kok, x["firma"], x["cevap"], n))
+    rakip = rakip_birlestir(sat, rakip_robot, marka)
     return {"bas": o["damga_baslangic"][:16], "son": o["damga_bitis"][:16], "model": o["ayar"]["claude"]["model"],
             "ulke": o["girdi"]["ulke"], "sd": o["girdi"]["saat_dilimi"], "satirlar": sat, "rakip": rakip, "soru": len(sat),
             "marka_n": sum(r["marka"] for r in sat), "md_anilan": sum(r["cevapta"] for r in sat if not r["marka"]),
             "kaynakta": sum(r["kaynakta"] for r in sat)}
+
+# Öz-denetim 27 Eyl C5: sayfa "aynı firmanın farklı yazımları birleştirildi" diyor; robotun tablosu "Vayes"/"Vayes Digital" ve
+# "Zeo"/"Zeo Agency"yi ayrı bırakmıştı. Birleştirme kuralı dar ve yazılı: büyük/küçük harf farkı ya da sonda tek bir genel ek
+# (Digital · Agency · Ajans · AI). İlk sözcüğe göre birleştirme YOK ("Microsoft Clarity" ile "Microsoft Copilot" ayrı ürün).
+_GENEL_EK = re.compile(r"\s+(digital|agency|ajans|ajansi|ai)$")
+def _cekirdek(f):
+    return _GENEL_EK.sub("", katla(f).strip())
+
+def rakip_birlestir(sat, rakip_robot, marka):
+    grup = {}
+    for r in sat:
+        for f in r["firmalar"] or []:
+            if marka.search(f):
+                continue
+            grup.setdefault(_cekirdek(f), set()).add(f)
+    sira = {_cekirdek(x["firma"]): i for i, x in enumerate(rakip_robot)}
+    ad = {_cekirdek(x["firma"]): x["firma"] for x in rakip_robot}
+    say = {k: sum(1 for r in sat if set(r["firmalar"]) & v) for k, v in grup.items()}
+    for x in rakip_robot:                              # birleştirme yalnız artırır; robotun sayısından azı çıkarsa kural yanlış
+        if say.get(_cekirdek(x["firma"]), 0) < x["cevap"]:
+            dur("rakip birleştirme: %s robotta %d, birleşince %d" % (x["firma"], x["cevap"], say.get(_cekirdek(x["firma"]), 0)))
+    def ad_(k):
+        return ad.get(k) or max(grup[k], key=lambda f: sum(1 for r in sat if f in (r["firmalar"] or [])))
+    anahtar = sorted(say, key=lambda k: (-say[k], sira.get(k, 99), ad_(k)))[:10]
+    return [{"sira": i + 1, "firma": ad_(k), "cevap": say[k], "yazimlar": sorted(grup[k])} for i, k in enumerate(anahtar)]
 
 def ek_claude(c):
     """Ek sayfanın sorgusu (' · ' ile ayrılmış parçalar) 100 soruda birebir (katlanmış) geçiyorsa o satır: {no: [satır, …]}.
@@ -479,14 +505,24 @@ def dort_ad_kapisi(c):
     s = next((x for x in CM.SAYFALAR_EK if x["no"] == 112), None)
     if not s:
         return
-    r = c["rakip"][:4]
+    # Karşılaştırılan dört araç (sayfanın kararı); sayıları ve sıraları birleştirilmiş tablodan. Dördün en düşük sayısına eşit ya da
+    # üstünde anılan her başka ad cümlede "karşılaştırmada yok" diye anılmalı (C5: Vayes Digital, Peec AI ile aynı sayıda).
+    ARAC = ("Profound", "Otterly.AI", "Semrush", "Peec AI")
+    tab = {x["firma"]: x for x in c["rakip"]}
+    if any(a not in tab for a in ARAC):
+        dur("112: karşılaştırılan araç birleştirilmiş tabloda yok: %s" % [a for a in ARAC if a not in tab])
+    r = [tab[a] for a in ARAC]
     metin = json.dumps(s, ensure_ascii=False)
-    beklenen = ["%s, %s, %s ve %s" % tuple(x["firma"] for x in r), "%s, %s, %s and %s" % tuple(x["firma"] for x in r)]
+    beklenen = ["%s, %s, %s ve %s" % ARAC, "%s, %s, %s and %s" % ARAC]
     if r[0]["cevap"] == r[1]["cevap"] == r[2]["cevap"] != r[3]["cevap"]:
-        beklenen += ["%s, %s ve %s %d'er cevapta, %s %d cevapta" % (r[0]["firma"], r[1]["firma"], r[2]["firma"], r[0]["cevap"], r[3]["firma"], r[3]["cevap"]),
-                     "%s, %s and %s in %d answers each, %s in %d" % (r[0]["firma"], r[1]["firma"], r[2]["firma"], r[0]["cevap"], r[3]["firma"], r[3]["cevap"])]
+        beklenen += ["%s, %s ve %s %d'er cevapta, %s %d cevapta" % (ARAC[0], ARAC[1], ARAC[2], r[0]["cevap"], ARAC[3], r[3]["cevap"]),
+                     "%s, %s and %s in %d answers each, %s in %d" % (ARAC[0], ARAC[1], ARAC[2], r[0]["cevap"], ARAC[3], r[3]["cevap"])]
     else:
-        beklenen.append("<rakip tablosunun sayı dağılımı değişti: 112'nin cümlesi yeniden yazılmalı>")
+        beklenen.append("<araçların sayı dağılımı değişti: 112'nin cümlesi yeniden yazılmalı>")
+    esik = min(x["cevap"] for x in r)
+    for x in c["rakip"]:
+        if x["firma"] not in ARAC and x["cevap"] >= esik:
+            beklenen += ["aynı sayıda anılan %s bu karşılaştırmada yok" % x["firma"], "%s, named as often, is not in this comparison" % x["firma"]]
     eksik = [b for b in beklenen if b not in metin]
     if eksik:
         dur("112: dört ad cümlesi robotun rakip tablosuyla tutmuyor: %s" % eksik)
@@ -530,6 +566,19 @@ def yer_tutucular(M, hedef=None):
          "olcum_n_tr": O.sayi_yazi(len(OLCUM_DIZIN)), "olcum_n_en": O.sayi_yazi(len(OLCUM_DIZIN), True), "olcum_n_tr_b": O.sayi_yazi(len(OLCUM_DIZIN)).capitalize(),
          "o4_marka_disi_n": str(M["o4"]["marka_disi_n"]),
          "karisan_n_tr": O.sayi_yazi(M["karisan_n"]), "karisan_n_en": O.sayi_yazi(M["karisan_n"], True)}
+    # öz-denetim C2 (27 Eyl): llms.txt'nin bölümleri dosyadan (bu basım "## Cevaplar"ı da yazar); K51 adım cümlesi kur_ortak'tan
+    lt = (hedef or HEDEF)/"llms.txt"
+    bolum = re.findall(r"^## (.+)$", lt.read_text(encoding="utf-8"), re.M) if lt.is_file() else []
+    if "Cevaplar" not in bolum:
+        if "Kanıt" not in bolum:
+            dur("llms.txt: '## Kanıt' bölümü yok")
+        bolum.insert(bolum.index("Kanıt"), "Cevaplar")
+    LLMS_EN = {"Teşhis": "Diagnosis", "Cevaplar": "Answers", "Kanıt": "Proof", "Şirket": "Company"}
+    if any(b not in LLMS_EN for b in bolum):
+        dur("llms.txt: bilinmeyen bölüm %s (LLMS_EN'e İngilizce adı eklenmeli)" % [b for b in bolum if b not in LLMS_EN])
+    d.update({"llms_bolumler_tr": ", ".join(bolum), "llms_bolumler_en": ", ".join(LLMS_EN[b] for b in bolum),
+              "llms_bolum_n_tr": O.sayi_yazi(len(bolum)), "llms_bolum_n_en": O.sayi_yazi(len(bolum), True)})
+    d["adim_tr"], d["adim_en"] = O.adim_cumlesi()
     c = M["c100"]
     esle, n_sorgu, n_md, n_mk = ek_claude(c)
     d.update({"c100_soru": str(c["soru"]), "c100_md": str(c["soru"] - c["marka_n"]), "c100_tarih_tr": _gun_tr(c["bas"])[0],
@@ -1046,8 +1095,8 @@ def vaka_sayfasi(Y, M):
                       % (cen, c["bas"][11:], c["son"][11:], c["model"], c["ulke"], c["sd"], c["soru"], c["marka_n"], c["marka_n"], c["soru"] - c["marka_n"], c["marka_n"])),
                   S.iz(["XJUqWH34"]),
                   S.s("En sık anılan %d firma" % len(c["rakip"]), "The %d most often named companies" % len(c["rakip"])),
-                  S.s("Ölçüm robotunun kendi sayımı: aynı firmanın farklı yazımları birleştirildi, bir cevap bir kez sayıldı. Recla bu sayımın dışında.",
-                      "The measurement robot's own count: different spellings of the same company were merged, and each answer counts once. Recla is left out of this count."),
+                  S.s("Sayım ölçüm robotunun kaydından: aynı firmanın farklı yazımları (büyük/küçük harf ya da sondaki Digital, Agency, AI eki) tek satırda birleştirildi, yazımlar parantezde; bir cevap bir kez sayıldı. Recla bu sayımın dışında.",
+                      "Counted from the measurement robot's record: different spellings of the same company (letter case, or a trailing Digital, Agency or AI) are merged into one row, with the spellings in brackets; each answer counts once. Recla is left out of this count."),
                   tablo_r,
                   S.s("%d sorunun tamamı ve her birinin sonucu" % c["soru"], "All %d questions and the result of each" % c["soru"]), tablo_c))
     bas3 = [("Robot", "Robot"), ("Görevi", "Job"), ("Bugünkü durum", "Status today"), ("Kanıt", "Evidence")]
@@ -1846,6 +1895,10 @@ def sina():
         ("112: dört ad sayısı tablodan farklı", lambda: CM.SAYFALAR_EK.__setitem__(
             next(i for i, x in enumerate(CM.SAYFALAR_EK) if x["no"] == 112),
             json.loads(json.dumps(s(112), ensure_ascii=False).replace("Peec AI 10 cevapta", "Peec AI 12 cevapta"))), "dört ad cümlesi"),
+        # öz-denetim 27 Eyl C5: yazımlar birleşince Vayes Digital Peec AI ile aynı sayıda; cümle bunu söylemezse DURUR
+        ("112: aynı sayıda anılan ad cümleden düştü", lambda: CM.SAYFALAR_EK.__setitem__(
+            next(i for i, x in enumerate(CM.SAYFALAR_EK) if x["no"] == 112),
+            json.loads(json.dumps(s(112), ensure_ascii=False).replace("; aynı sayıda anılan Vayes Digital bu karşılaştırmada yok", ""))), "dört ad cümlesi"),
     ]
     kalan = 0
     print("kur_cevap sınama · geçici dizin: %s" % kok)
