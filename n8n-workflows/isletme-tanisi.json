@@ -166,7 +166,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Ayrıntı YALNIZ sunucu logunda kalır; ziyaretçiye genel mesaj gider (FDoOKmmI).\nconsole.error('isletme-tanisi: teşhis üretilemedi', $json.reason, String($json.ayrinti || $json.error || '').slice(0, 400));\nreturn [{ json: { ok: false, reason: 'upstream' } }];"
+        "jsCode": "// Ayrıntı YALNIZ sunucu logunda kalır; ziyaretçiye yalnız neden KODU gider (FDoOKmmI).\n// K46 ikinci parça (27 Eyl): HTTP 502 aynı kalır, `reason` ayrışır. Geriye uyumlu: eski site\n// her 502'yi \"upstream\" gibi karşılar. Kodlar:\n//   model_yogun · ana ve yedek model 429/503 (Google \"high demand\" · dakikalık istek sınırı)\n//   kota_google · Google kotası: 429 + quota / RESOURCE_EXHAUSTED metni (dakikalık değilse)\n//   dogrulama   · teşhis sunucu doğrulayıcısından geçmedi (K47 tek yeniden denemesi dahil)\n//   upstream    · diğer her şey (zaman aşımı · 4xx · bozuk yanıt)\n// n8n hata çıkışı öğesi = girdi + error{message, name, description} (yürütme 850 ölçüldü;\n// 503 → message \"Service unavailable…\", description \"…high demand…\"). HTTP kodu alanı YOK,\n// bu yüzden metinden okunur.\nfunction tur(h) {\n  if (!h) return 'diger';\n  const s = JSON.stringify(h).toLowerCase();\n  const cok = /too many requests|(?<![0-9])429(?![0-9])|resource_exhausted|quota/.test(s);\n  const r = s.match(/retry in ([0-9]+(?:\\.[0-9]+)?)s/);\n  const dakikalik = /per ?minute/.test(s) || (r && Number(r[1]) < 120); // [TÜRETİLDİ] dakikalık sınır\n  if (cok && /quota|resource_exhausted/.test(s) && !dakikalik) return 'kota';\n  if (cok || /service unavailable|high demand|overloaded|unavailable|(?<![0-9])503(?![0-9])/.test(s)) return 'yogun';\n  return 'diger';\n}\nfunction hataOge(n, dal) {\n  try { const x = $(n).first(dal); return x && x.json ? x.json.error : null; } catch (e) { return null; }\n}\nconst j = $json || {};\nlet neden = 'upstream';\nif (j.yeniden === false) neden = 'dogrulama';                 // Karar (K47): doğrulama reddi, yeniden deneme yok/bitti\nelse if (j.error) {\n  const son = tur(j.error);\n  if (son === 'kota') neden = 'kota_google';\n  else if ($('Gemini yedek: 2. deneme (red gerekçeli)').isExecuted) neden = 'dogrulama'; // lite reddinden sonra 2. deneme düştü\n  else {\n    const ana = tur(hataOge('Gemini: teşhis', 1));            // ana modelin hata çıkışı (dal 1)\n    if (son === 'yogun' && (ana === 'yogun' || ana === 'kota')) neden = 'model_yogun';\n  }\n}\nconsole.error('isletme-tanisi: teşhis üretilemedi', neden, j.reason || '', j.yeniden_yok || '',\n  String(j.ayrinti || (j.error ? JSON.stringify(j.error) : '')).slice(0, 400));\nreturn [{ json: { ok: false, reason: neden } }];\n"
       },
       "id": "log-hata",
       "name": "Hata: yalnız sunucu logu",
@@ -180,7 +180,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: false, reason: 'upstream' }) }}",
+        "responseBody": "={{ JSON.stringify({ ok: false, reason: $json.reason || 'upstream' }) }}",
         "options": {
           "responseCode": 502
         }
@@ -196,7 +196,7 @@
     },
     {
       "parameters": {
-        "content": "## 27 Eyl · Gemini ücretsiz katman sürümü\n\nAnthropic düğümü çıkarıldı; teşhis `gemini-3.8-flash`, düşünme low; hata olursa bir kez `gemini-3.5-flash-lite` (AI Studio ücretsiz anahtar, kimlik bilgisi `Recla Gemini Free (AI Studio)`). Tavan 50/gün toplam · 3/gün IP.\n\n**DİKKAT:** `skills/isletme-tanisi/kur.py` bu sürümü BİLMİYOR; kur.py yeniden koşarsa akışı Anthropic'e geri basar. Kaynak dosyalar ayrı fişle güncellenir.\n\nÜretici: `$/Bilinc/recla/kararlar-27eyl/bulut-kapilari/taslak/uret.py` · geri dönüş: `yedek/mvloHGmYlsUrsqil-202609270354.json` → PUT.\n\n## TEST EDİLMEDİ diye varsaymayın · nasıl doğrulanır\n\n`$/Robotlar/site/skills/isletme-tanisi/test.sh` (12+ senaryo). Canlı:\n`curl -X POST https://recla.app/api/isletme -H 'content-type: application/json' -d '{\"isletme\":\"Pusula Klima\",\"sehir\":\"İzmir\"}'`\n\n**Bu akış elle düzenlenmez.** İstem, şema, kapı ve doğrulayıcı `skills/isletme-tanisi/` altındaki dosyalardan `kur.py` ile basılır; `test.sh` basılanın kaynakla birebir aynı olduğunu sınar.\n\nSayaçlar akışın static data'sında: gün · toplam (200) · IP özeti (3).\nIP'nin kendisi hiç gelmez, yalnız sırla karıştırılmış kısa özeti gelir.",
+        "content": "## 27 Eyl · Gemini ücretsiz katman sürümü\n\nAnthropic düğümü çıkarıldı; teşhis `gemini-3.8-flash`, düşünme low; hata olursa bir kez `gemini-3.5-flash-lite` (AI Studio ücretsiz anahtar, kimlik bilgisi `Recla Gemini Free (AI Studio)`). Tavan 50/gün toplam · 3/gün IP.\n\n**K47 (27 Eyl):** lite çıktısı doğrulamada reddedilirse ve t0 + 24 sn'ye en az 10 sn varsa lite ile TEK yeniden deneme (red gerekçesi isteme eklenir; aynı doğrulayıcı). Süre yoksa ya da ikinci red → aynı Hata yolu. Sayaç istek başına 1. K47 öncesi hâl: `yedek/mvloHGmYlsUrsqil-202609270629.json` (versionId 37fc2c27).\n\n**DİKKAT:** `skills/isletme-tanisi/kur.py` bu sürümü BİLMİYOR; kur.py yeniden koşarsa akışı Anthropic'e geri basar. Kaynak dosyalar ayrı fişle güncellenir.\n\nÜretici: `$/Bilinc/recla/kararlar-27eyl/bulut-kapilari/taslak/uret.py` · geri dönüş: `yedek/mvloHGmYlsUrsqil-202609270354.json` → PUT.\n\n## TEST EDİLMEDİ diye varsaymayın · nasıl doğrulanır\n\n`$/Robotlar/site/skills/isletme-tanisi/test.sh` (12+ senaryo). Canlı:\n`curl -X POST https://recla.app/api/isletme -H 'content-type: application/json' -d '{\"isletme\":\"Pusula Klima\",\"sehir\":\"İzmir\"}'`\n\n**Bu akış elle düzenlenmez.** İstem, şema, kapı ve doğrulayıcı `skills/isletme-tanisi/` altındaki dosyalardan `kur.py` ile basılır; `test.sh` basılanın kaynakla birebir aynı olduğunu sınar.\n\nSayaçlar akışın static data'sında: gün · toplam (200) · IP özeti (3).\nIP'nin kendisi hiç gelmez, yalnız sırla karıştırılmış kısa özeti gelir.",
         "height": 320,
         "width": 460
       },
@@ -259,6 +259,77 @@
         140
       ],
       "id": "b7e1c2d4-5a6f-4e3b-9c8d-27e92026a001"
+    },
+    {
+      "parameters": {
+        "jsCode": "// K47 (ders kararları 7, 27 Eyl): \"Teşhis geçerli mi?\" RET verdiğinde buraya gelinir.\n// Yeniden deneme YALNIZ şu hâlde, TEK sefer: reddedilen çıktıyı lite (3.5-flash-lite) üretti ·\n// 2. deneme henüz koşmadı · Vercel 26 sn sınırına göre süre var. Aksi hâlde red olduğu gibi\n// mevcut hata yoluna gider (Hata → 502 → sayfa yedeği). Doğrulayıcı DEĞİŞMEZ; 2. denemenin\n// çıktısı da aynı \"Doğrula + teşhisi kur\" düğümünden geçer. Günlük sayaç burada ARTMAZ.\nconst SURE_BUTCE_MS = 24000;    // başlangıç (Kapı t0) + 24 sn = son an (26 sn − 2 sn pay)\nconst YENIDEN_ESIK_MS = 10000;  // 2. deneme düğümünün zaman aşımı kadar süre kalmalı\nconst k = $('Kapı: anahtar + alan + günlük sayaç').first().json;\nconst red = $json || {};\nconst kalan = (k.t0 + SURE_BUTCE_MS) - Date.now();\nconst liteKostu = $('Gemini yedek: teşhis (3.5-flash-lite)').isExecuted;\nconst ikinciKostu = $('Gemini yedek: 2. deneme (red gerekçeli)').isExecuted;\nlet yok = null;\nif (!liteKostu) yok = 'ana_model_reddi';          // K47 yalnız lite reddini kapsar\nelse if (ikinciKostu) yok = 'ikinci_red';         // üçüncü deneme YOK\nelse if (red.reason === 'refusal') yok = 'refusal'; // güvenlik reddi tekrarla düzelmez\nelse if (kalan < YENIDEN_ESIK_MS) yok = 'sure_yok';\nif (yok) return [{ json: Object.assign({}, red, { yeniden: false, yeniden_yok: yok, kalan_ms: kalan }) }];\n\n// Red gerekçesi isteme eklenir (sistem istemi, şema, ilk kullanıcı metni aynen kalır).\n// Doğrula reddi {reason:'dogrulama', ayrinti:'teklif.dayanaksiz_kanit.farklilastirici'} biçiminde\n// gelir (yürütme 850 ölçüldü); kural kodu `ayrinti`da.\nconst sebep = String((red.reason === 'dogrulama' ? red.ayrinti : red.reason) || 'bilinmiyor');\nlet ipucu = '';\nconst m = sebep.match(/^teklif\\.dayanaksiz_kanit\\.(\\w+)$/);\nif (m) ipucu = ' \"teklif\" içindeki \"' + m[1] + '\" alanında kanıt, ödül, liderlik, garanti ya da sayıca '\n  + 'üstünlük iddiası yazma (ör. \"kanıtlanmış\", \"lider\", \"en iyi\", \"önde gelen\", \"garantili\", \"binlerce\"); '\n  + 'girdide dayanağı olmayan hiçbir iddia kurma.';\nconst not = 'SUNUCU DOĞRULAMASI: önceki yanıtın reddedildi. Red gerekçesi: ' + sebep\n  + (red.reason !== 'dogrulama' && red.ayrinti ? ' (' + String(red.ayrinti).slice(0, 300) + ')' : '') + '.' + ipucu\n  + ' Yanıtı aynı şemayla baştan yaz; diğer bütün kurallar aynen geçerli.';\nconst g = k.govde;\nconst govde = Object.assign({}, g, {\n  contents: [{ role: 'user', parts: g.contents[0].parts.concat([{ text: not }]) }],\n  generationConfig: Object.assign({}, g.generationConfig, { thinkingConfig: { thinkingLevel: k.yedek_dusunme } }),\n});\nreturn [{ json: { yeniden: true, onceki_red: sebep, kalan_ms: kalan, govde } }];\n"
+      },
+      "name": "Karar: lite yeniden deneme (K47)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        700
+      ],
+      "id": "b7e1c2d4-5a6f-4e3b-9c8d-27e92026a003"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.yeniden }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "name": "Yeniden denensin mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        700
+      ],
+      "id": "b7e1c2d4-5a6f-4e3b-9c8d-27e92026a004"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $('Kapı: anahtar + alan + günlük sayaç').first().json.yedek_model }}:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.govde) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "name": "Gemini yedek: 2. deneme (red gerekçeli)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1740,
+        700
+      ],
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "pPc5a4xX7gXDlL4T",
+          "name": "Recla Gemini Free (AI Studio)"
+        }
+      },
+      "id": "b7e1c2d4-5a6f-4e3b-9c8d-27e92026a005"
     }
   ],
   "connections": {
@@ -324,7 +395,7 @@
         ],
         [
           {
-            "node": "Hata: yalnız sunucu logu",
+            "node": "Karar: lite yeniden deneme (K47)",
             "type": "main",
             "index": 0
           }
@@ -383,6 +454,53 @@
         [
           {
             "node": "Doğrula + teşhisi kur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Karar: lite yeniden deneme (K47)": {
+      "main": [
+        [
+          {
+            "node": "Yeniden denensin mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yeniden denensin mi?": {
+      "main": [
+        [
+          {
+            "node": "Gemini yedek: 2. deneme (red gerekçeli)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hata: yalnız sunucu logu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini yedek: 2. deneme (red gerekçeli)": {
+      "main": [
+        [
+          {
+            "node": "Gemini yanıtı → ortak biçim",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hata: yalnız sunucu logu",
             "type": "main",
             "index": 0
           }
