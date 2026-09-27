@@ -1,0 +1,160 @@
+// Kurum JSON-LD: PCS Yazılım (şirket) ↔ Recla (ürün ve marka) ayrımı, her sayfada aynı düğüm.
+//
+// Neden (25 Eyl 2026, GEO düzeltme listesi D6; GEO Robotu'nun Teknik robotu): #kurum düğümü "name": "Recla",
+// "legalName": "PCS Yazılım Organizasyon Limited Şirketi" diyordu; yapay zekâ Recla'yı şirket sanıyordu. Kullanıcı (25 Eyl):
+// şirket PCS Yazılım Organizasyon Limited Şirketi, Recla onun ürünü. Sitenin kendi cümleleri de böyle ayırır: /hakkimizda
+// "Recla = ürün (yazılım + robot bir bütün)" · "Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır."
+// /iletisim "Recla: Instagram: @recla.app" · "PCS Yazılım kurumsal: LinkedIn".
+// Kural: #kurum = Organization (PCS Yazılım, kaşe alanları), içinde Brand #marka (Recla, logo, marka hesabı); hizmet düğümü
+// provider=#kurum, brand=#marka; WebSite adı Recla, yayıncısı #kurum. Her {"@id": …} başvurusu aynı sayfada tanımlı düğüme gider.
+// knowsAbout değerlerinin her biri sitede GÖRÜNEN bir cümleye dayanır (XJUqWH34 02-ALTYAZI-ASR-SES.txt:15 "I don't recommend
+// any of you pretend that something is implemented when it isn't."). Ders: 01M2JG0GSFXP8C8MCFX5BVW9QR kareler-ocr.jsonl:9564
+// "structured data (JSON-LD) present for the site's core entities (Organization, Product/Service, FAQ where applicable)".
+// Bilinen istisna: robots/hareket/index.html (PR #71'in sahipli dosyası; kur_hareket.py bir sonraki basımda ld_kurum()'dan alır).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const KURUM = 'https://recla.app/#kurum';
+const MARKA = 'https://recla.app/#marka';
+const SAYFALAR = ['index.html', 'yatirimci.html', 'robots.html', 'hakkimizda.html', 'iletisim.html', 'kosullar.html',
+  'gizlilik.html', 'kvkk.html', 'randevu.html', 'vaka/danismanlik-gorunurluk/index.html',
+  ...['organizasyon', 'site', 'satis', 'kurulum', 'musteri-bulma'].map((a) => `robots/${a}/log/index.html`)];
+const ISTISNA = { 'robots/hareket/index.html': 'PR #71 sahipli dosya; bu dal basmaz' };
+// knowsAbout → [sayfa, sitede görünen cümle]. Değer yalnız cümlesi görünür metinde varsa geçer.
+const KAYNAK = {
+  'Müşteri kaçağı teşhisi': ['index.html', 'On beş dakikalık müşteri kaçağı teşhisini al'],
+  'Tek proje kurulumu': ['index.html', 'Robotlar işletmende parayı getiren tek projeyi seçip kurar.'],
+  'Müşteri bulma': ['index.html', 'Teşhis, kurulum ve müşteri bulma her ay sürer.'],
+  'Lead makinesi: doğrulanmış karar verici listesi': ['robots.html', 'Lead makinesi kurulu Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir.'],
+  'Yapay zekâ görünürlüğü teşhisi': ['robots.html', 'Yapay zekâ görünürlüğü teşhisi kurulu İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer'],
+};
+
+const VARLIK = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+const coz = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, v) => (v[0] === '#'
+  ? String.fromCodePoint(/^#x/i.test(v) ? parseInt(v.slice(2), 16) : parseInt(v.slice(1), 10)) : (VARLIK[v.toLowerCase()] ?? m)));
+export const gorunur = (s) => coz(s.replace(/<script[\s>][\s\S]*?<\/script>/g, ' ').replace(/<style[\s>][\s\S]*?<\/style>/g, ' ')
+  .replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+
+// Sayfadaki bütün JSON-LD blokları → düğümler (iç içe olanlar dahil), başvurular ({"@id"} tek anahtarlı nesne).
+export function coz_ld(html) {
+  const bloklar = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  const dugum = [], basvuru = [];
+  const gez = (x) => {
+    if (Array.isArray(x)) return x.forEach(gez);
+    if (!x || typeof x !== 'object') return;
+    const anahtar = Object.keys(x);
+    if (anahtar.length === 1 && anahtar[0] === '@id') { basvuru.push(x['@id']); return; }
+    if (x['@type']) dugum.push(x);
+    for (const [k, v] of Object.entries(x)) if (k !== '@context') gez(v);
+  };
+  bloklar.forEach(gez);
+  return { bloklar, dugum, basvuru };
+}
+
+export function sorunlar(ad, html, gorunen = {}) {
+  const s = [];
+  let ld;
+  try { ld = coz_ld(html); } catch (e) { return [`${ad}: JSON-LD ayrıştırılamadı (${e.message})`]; }
+  const { dugum, basvuru } = ld;
+  const org = dugum.filter((n) => n['@id'] === KURUM);
+  if (org.length !== 1) return [`${ad}: #kurum düğümü ${org.length} (1 olmalı)`];
+  const o = org[0];
+  if (o['@type'] !== 'Organization') s.push(`${ad}: #kurum türü ${o['@type']}`);
+  if (o.name !== 'PCS Yazılım') s.push(`${ad}: #kurum adı "${o.name}" (şirketin adı PCS Yazılım; Recla markadır)`);
+  if (o.legalName !== 'PCS Yazılım Organizasyon Limited Şirketi') s.push(`${ad}: legalName "${o.legalName}"`);
+  for (const k of ['taxID', 'address', 'foundingDate', 'founder']) if (!o[k]) s.push(`${ad}: #kurum ${k} yok`);
+  if (o.logo) s.push(`${ad}: logo şirkete yazılmış (logo Recla'nın işareti; marka düğümünde durur)`);
+  const b = o.brand;
+  if (!b || b['@type'] !== 'Brand' || b['@id'] !== MARKA || b.name !== 'Recla' || b.url !== 'https://recla.app/') {
+    s.push(`${ad}: #kurum içinde Brand #marka (Recla) yok ya da eksik`);
+  }
+  const ig = (x) => (x || []).some((u) => /instagram\.com\/recla\.app/.test(u));
+  const li = (x) => (x || []).some((u) => /linkedin\.com\/company\/pcssoft/.test(u));
+  if (ig(o.sameAs)) s.push(`${ad}: Recla'nın Instagram hesabı şirkete yazılmış`);
+  if (!li(o.sameAs)) s.push(`${ad}: şirketin LinkedIn hesabı #kurum'da yok`);
+  if (b && (li(b.sameAs) || !ig(b.sameAs))) s.push(`${ad}: marka hesabı yanlış (Instagram markanın, LinkedIn şirketin)`);
+  if (dugum.some((n) => n['@type'] === 'Organization' && n.name === 'Recla')) s.push(`${ad}: "Recla" adlı Organization düğümü var`);
+  for (const k of o.knowsAbout || []) {
+    const kaynak = KAYNAK[k];
+    if (!kaynak) { s.push(`${ad}: knowsAbout "${k}" için sitede görünen kaynak cümle tanımlı değil`); continue; }
+    const metin = gorunen[kaynak[0]];
+    if (metin !== undefined && !metin.includes(kaynak[1])) s.push(`${ad}: knowsAbout "${k}" kaynağı ${kaynak[0]} görünür metninde yok`);
+  }
+  for (const n of dugum.filter((x) => x['@type'] === 'Service')) {
+    if (n.provider?.['@id'] !== KURUM) s.push(`${ad}: Service provider #kurum değil`);
+    if (n.brand?.['@id'] !== MARKA) s.push(`${ad}: Service brand #marka değil`);
+  }
+  for (const n of dugum.filter((x) => x['@type'] === 'WebSite')) {
+    if (n.name !== 'Recla') s.push(`${ad}: WebSite adı "${n.name}"`);
+    if (n.publisher && n.publisher['@id'] !== KURUM) s.push(`${ad}: WebSite yayıncısı #kurum değil`);
+  }
+  const tanimli = new Set(dugum.map((n) => n['@id']).filter(Boolean));
+  for (const r of new Set(basvuru)) if (!tanimli.has(r)) s.push(`${ad}: başvuru ${r} bu sayfada tanımlı değil`);
+  return s;
+}
+
+const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const GORUNEN = { 'index.html': gorunur(oku('index.html')), 'robots.html': gorunur(oku('robots.html')) };
+
+test('her sayfada #kurum = PCS Yazılım (Organization), içinde #marka = Recla (Brand); başvurular çözülür', () => {
+  const eksik = SAYFALAR.filter((f) => !existsSync(path.join(KOK, f)));
+  assert.deepEqual(eksik, [], 'sayfa dosyası yok');
+  assert.deepEqual(SAYFALAR.flatMap((f) => sorunlar(f, oku(f), GORUNEN)), []);
+});
+
+test('knowsAbout: her değerin kaynak cümlesi sitede görünür (tanımlı olmayan değer durur)', () => {
+  const o = coz_ld(oku('index.html')).dugum.find((n) => n['@id'] === KURUM);
+  assert.ok(o.knowsAbout.length >= 1);
+  for (const k of o.knowsAbout) {
+    assert.ok(KAYNAK[k], `"${k}" için kaynak tanımı yok`);
+    assert.ok(GORUNEN[KAYNAK[k][0]].includes(KAYNAK[k][1]), `"${k}": "${KAYNAK[k][1]}" ${KAYNAK[k][0]} görünür metninde yok`);
+  }
+});
+
+test('istisna hâlâ gerekli mi (tanı; düşürmez)', (t) => {
+  for (const [f, neden] of Object.entries(ISTISNA)) {
+    if (!existsSync(path.join(KOK, f))) { t.diagnostic(`${f}: dosya yok`); continue; }
+    const s = sorunlar(f, oku(f), GORUNEN);
+    t.diagnostic(s.length ? `${f}: ${s.length} sorun (${s[0]}) · ${neden}` : `${f}: hizalandı, istisna kaldırılabilir`);
+  }
+});
+
+// ——— kırmızı örnekler: her biri tek kusur taşır ve kendi sebebiyle durur ———
+const temiz = () => JSON.parse(JSON.stringify(coz_ld(oku('index.html')).bloklar[0]));
+const sar = (ld) => `<script type="application/ld+json">${JSON.stringify(ld)}</script>`;
+const kurumu = (ld) => ld['@graph'].find((n) => n['@id'] === KURUM);
+
+test('yeşil: bugünkü ana sayfa bloğu geçer', () => {
+  assert.deepEqual(sorunlar('temiz', sar(temiz()), GORUNEN), []);
+});
+
+test('kırmızı: eski birleşik düğüm ("name": "Recla", markasız, logolu, iki hesap şirkette) durur', () => {
+  const ld = temiz(); const o = kurumu(ld);
+  o.name = 'Recla'; delete o.brand; o.logo = 'https://recla.app/icon.svg';
+  o.sameAs = ['https://www.instagram.com/recla.app/', 'https://www.linkedin.com/company/pcssoft/'];
+  for (const n of ld['@graph']) if (n['@type'] === 'Service') delete n.brand;
+  const s = sorunlar('eski', sar(ld), GORUNEN).join(' | ');
+  for (const beklenen of ['adı "Recla"', 'Brand #marka', 'logo şirkete', 'Instagram hesabı şirkete', '"Recla" adlı Organization', 'Service brand']) {
+    assert.ok(s.includes(beklenen), `"${beklenen}" yakalanmadı: ${s}`);
+  }
+});
+
+test('kırmızı: görünür kaynağı olmayan knowsAbout ("Pazarlama teşhisi ve dijital pazarlama kurulumu") durur', () => {
+  const ld = temiz(); kurumu(ld).knowsAbout.push('Pazarlama teşhisi ve dijital pazarlama kurulumu');
+  assert.deepEqual(sorunlar('ka', sar(ld), GORUNEN), ['ka: knowsAbout "Pazarlama teşhisi ve dijital pazarlama kurulumu" için sitede görünen kaynak cümle tanımlı değil']);
+});
+
+test('kırmızı: kaynak cümlesi görünür metinden düşen knowsAbout durur', () => {
+  const g = { ...GORUNEN, 'robots.html': GORUNEN['robots.html'].replace('Lead makinesi kurulu', 'Lead makinesi inşa ediliyor') };
+  assert.deepEqual(sorunlar('kd', sar(temiz()), g), ['kd: knowsAbout "Lead makinesi: doğrulanmış karar verici listesi" kaynağı robots.html görünür metninde yok']);
+});
+
+test('kırmızı: sayfada tanımlı olmayan düğüme başvuru ve bozuk JSON-LD durur', () => {
+  const ld = temiz(); ld['@graph'].push({ '@type': 'WebPage', '@id': 'https://recla.app/x#sayfa', about: { '@id': 'https://recla.app/#yok' } });
+  assert.deepEqual(sorunlar('b', sar(ld), GORUNEN), ['b: başvuru https://recla.app/#yok bu sayfada tanımlı değil']);
+  assert.match(sorunlar('j', '<script type="application/ld+json">{"@graph": [</script>', GORUNEN)[0], /JSON-LD ayrıştırılamadı/);
+});

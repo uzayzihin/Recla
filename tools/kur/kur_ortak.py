@@ -633,6 +633,11 @@ def canli_alan(m,ph_is,ph_sehir,metin_tr,metin_en,buton_tr,buton_en,kaynaklar):
 # --- Sosyal hesaplar: 22 Eyl 2026 ölçüldü (Instagram profili tarayıcıda görüldü, LinkedIn 200 + sahte şirket 404 ile alet sınandı).
 # Ölçülmeyen hesap buraya YAZILMAZ (uydurma yok).
 SOSYAL=["https://www.instagram.com/recla.app/","https://www.linkedin.com/company/pcssoft/"]
+# Hangi hesap kimin (25 Eyl, GEO Teknik robotu · D6): /iletisim'in kendi cümlesi ayırır: "Recla: Instagram: @recla.app" ·
+# "PCS Yazılım kurumsal: LinkedIn" · "Recla’nın ayrı bir LinkedIn sayfası henüz yok". Marka hesabı Brand düğümüne, şirket
+# hesabı Organization düğümüne yazılır; ikisi karışırsa yapay zekâ Recla'yı şirket, PCS Yazılım'ı ürün sanar.
+SOSYAL_MARKA=[SOSYAL[0]]
+SOSYAL_KURUM=[SOSYAL[1]]
 
 # ——— KAŞE KÜNYESİ (F7b) · tek kaynak `Bilinc/recla/OLGULAR.md` (şefin dosyası; kullanıcı 23 Eyl 00:2x kaşeden verdi) ———
 # Şirket olgusu yalnız oradan basılır (12-MAGICIAN §3, 15:56). Önce adres burada elle yazılıydı ve kaşeyle birebir
@@ -759,19 +764,48 @@ def _jsonyaz(veri):
     return '<script type="application/ld+json">'+g+'</script>'
 # D6 (GEO düzeltme listesi, hazir/jsonld-kurum-ek.json): knowsAbout sitenin kendi hizmet adlarından ve /robots'un KURULU
 # satırından; GEO satırı /robots'ta "kurulu" olana dek girmez. Kimlik alanları KASE'den (OLGULAR.md).
-KNOWS_ABOUT = ["Müşteri kaçağı teşhisi", "Pazarlama teşhisi ve dijital pazarlama kurulumu",
-               "Lead makinesi: doğrulanmış karar verici listesi"]
+# 25 Eyl (GEO Teknik robotu · D6): her değer sitede GÖRÜNEN bir cümleye dayanır (XJUqWH34:15 "I don't recommend any of you
+# pretend that something is implemented when it isn't."). "Pazarlama teşhisi ve dijital pazarlama kurulumu" çıktı: bu ifade
+# sitenin görünür metninde yok, yalnız JSON-LD'nin kendisindeydi (ölçüldü: /, /robots gövdesinde "pazarlama" 0).
+#   Müşteri kaçağı teşhisi ................. / "On beş dakikalık müşteri kaçağı teşhisini al"
+#   Tek proje kurulumu ..................... / "Robotlar işletmende parayı getiren tek projeyi seçip kurar."
+#   Müşteri bulma .......................... / "Teşhis, kurulum ve müşteri bulma her ay sürer."
+#   Lead makinesi .......................... /robots "Lead makinesi · kurulu · Nişini ve şehrini söylersin, karşılığında
+#                                            doğrulanmış adresleriyle bir karar verici listesi gelir."
+#   Yapay zekâ görünürlüğü teşhisi ......... /robots "Yapay zekâ görünürlüğü teşhisi · kurulu · İşletmenin yapay zekâ
+#                                            aramalarında anılıp anılmadığını ölçer" (skill: kurulum/skills/geo; satır kurulu
+#                                            olduğu için girdi). "Yapay zekâya kaynak olmak" satırı inşa ediliyor: GİRMEZ.
+KNOWS_ABOUT = ["Müşteri kaçağı teşhisi", "Tek proje kurulumu", "Müşteri bulma",
+               "Lead makinesi: doğrulanmış karar verici listesi", "Yapay zekâ görünürlüğü teşhisi"]
+# D6 · PCS Yazılım ↔ Recla (kullanıcı 25 Eyl: şirket PCS Yazılım Organizasyon Limited Şirketi; Recla onun ürünü ve markası).
+# Kurum düğümü (#kurum) ŞİRKETİ anlatır: tüzel ad, posta adresi, VKN, kuruluş, kurucu, şirket hesabı. Recla bir Brand düğümüdür
+# (#marka): ad, web adresi, logo, marka hesabı. Brand kurum düğümünün İÇİNDE durur, böylece #kurum'u basan her üretici (bas.py ·
+# kur_r · kur_log · kur_vaka · kur_hareket · kur_cerceve) markayı da taşır; hizmet düğümü markaya @id ile bağlanır.
+# Kaynak cümleler (görünür metin): /hakkimizda "Recla = ürün (yazılım + robot bir bütün)" · "Recla.app, PCS Yazılım
+# Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır." · "İsim bilinçli seçildi: bir kelime, bir marka, kolay hatırlanır."
+# · /iletisim "Şirket bilgileri PCS Yazılım Organizasyon Limited Şirketi … Web: recla.app"; meta açıklaması "Recla'yı PCS
+# Yazılım kurdu."
+# Logo ve kapak görseli Recla'nındır (sitedeki üçgen işaret); şirkete ait gösterilmez, marka düğümüne yazılır.
+# Ders: 01M2JG0GSFXP8C8MCFX5BVW9QR kareler-ocr.jsonl:9564 "structured data (JSON-LD) present for the site's core entities
+# (Organization, Product/Service, FAQ where applicable)" · nbjnnQSi 02-ALTYAZI-ASR-SES.txt:11 "Then on every page, we have
+# an organization schema with name, URL, and logo."
+KURUM_AD = "PCS Yazılım"
+MARKA_ID = "https://recla.app/#marka"
+def ld_marka():
+    return {"@type":"Brand","@id":MARKA_ID,"name":KURUM["ad"],"url":KURUM["site"],"logo":KURUM["logo"],
+      "image":KURUM["gorsel"],"sameAs":SOSYAL_MARKA}
 def ld_kurum():
     uni, bolum = [x.strip() for x in KASE["egitim"].split(",", 1)]
     uni = re.sub(r"^İstanbul ", "", uni)                               # kurumun adı "Özyeğin Üniversitesi"; şehir adın parçası değil
-    return {"@type":"Organization","@id":"https://recla.app/#kurum","name":KURUM["ad"],"legalName":KURUM["yasal"],
-      "url":KURUM["site"],"logo":KURUM["logo"],"image":KURUM["gorsel"],"email":KURUM["mail"],"telephone":KURUM["tel"],
-      "sameAs":SOSYAL,
+    return {"@type":"Organization","@id":"https://recla.app/#kurum","name":KURUM_AD,"legalName":KURUM["yasal"],
+      "url":KURUM["site"],"email":KURUM["mail"],"telephone":KURUM["tel"],
+      "sameAs":SOSYAL_KURUM,
       "address":{"@type":"PostalAddress","name":KASE["yer"],"streetAddress":KURUM["sokak"],"addressLocality":KURUM["ilce"],
         "addressRegion":KURUM["il"],"postalCode":KURUM["posta"],"addressCountry":KURUM["ulke"]},
       "taxID":KASE["vkn"],"foundingDate":KASE["kurulus"],
       "founder":{"@type":"Person","name":KASE["kurucu"],"alumniOf":{"@type":"CollegeOrUniversity","name":uni,
         "department":{"@type":"Organization","name":bolum}}},
+      "brand":ld_marka(),
       "knowsAbout":KNOWS_ABOUT,"areaServed":{"@type":"Country","name":"Türkiye"},
       "contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":KURUM["mail"],
         "telephone":KURUM["tel"],"availableLanguage":["tr","en"]}]}
@@ -781,18 +815,23 @@ def ld_sss(m):
     return {"@type":"FAQPage","@id":"https://recla.app/#sss","mainEntity":[
       {"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":" ".join(a)}} for q,a in m.sss]}
 def ld_hizmet():
+    # Hizmeti PCS Yazılım verir (provider), Recla markasıyla (brand). serviceType görünür metne dayanır (bkz. KNOWS_ABOUT notu).
     return {"@type":"Service","@id":"https://recla.app/#hizmet","name":"Müşteri kaçağı teşhisi ve tek proje kurulumu",
-      "serviceType":"Pazarlama teşhisi ve dijital pazarlama kurulumu","provider":{"@id":"https://recla.app/#kurum"},
+      "serviceType":"Müşteri kaçağı teşhisi","provider":{"@id":"https://recla.app/#kurum"},"brand":{"@id":MARKA_ID},
       "areaServed":{"@type":"Country","name":"Türkiye"},"availableLanguage":["tr","en"],
       "description":"On beş dakikalık ücretsiz teşhisle işletmenin müşteri kaçağı bulunur, parayı getiren tek proje seçilip otuz günde kurulur ve sayıyla raporlanır.",
       "offers":[
         {"@type":"Offer","name":"Teşhis","price":"0","priceCurrency":"USD","description":"On beş dakika, ücretsiz, yükümlülük yok."},
         {"@type":"Offer","name":"Başlangıç","description":"Fiyat kapsam yazıldıktan sonra görüşmede verilir; hedef tutarsa sonuç primi. Reklam bütçesi hariç."},
         {"@type":"Offer","name":"Profesyonel","description":"Aylık abonelik, ay-be-ay; fiyat ölçülen ek kârdan hesaplanır. Reklam bütçesi hariç."}]}
+def ld_site():
+    # Site adı Recla (marka), yayıncısı şirket (#kurum). kur_cerceve de statik sayfalara bu düğümü ekler: sayfa düğümleri
+    # "isPartOf": #site diyordu ama o sayfalarda WebSite düğümü yoktu (25 Eyl, test/kurum-jsonld.test.mjs yakaladı).
+    return {"@type":"WebSite","@id":"https://recla.app/#site","url":KURUM["site"],"name":KURUM["ad"],
+      "publisher":{"@id":"https://recla.app/#kurum"},"inLanguage":["tr","en"]}
 def ld(m=None,sayfa=None,ekstra=None):
     """Tek @graph bloğu: Organization + WebSite + (varsa) FAQPage + Service + sayfa düğümü."""
-    g=[ld_kurum(),{"@type":"WebSite","@id":"https://recla.app/#site","url":KURUM["site"],"name":KURUM["ad"],
-      "publisher":{"@id":"https://recla.app/#kurum"},"inLanguage":["tr","en"]}]
+    g=[ld_kurum(),ld_site()]
     if m is not None:
         f=ld_sss(m)
         if f: g.append(f)
@@ -885,6 +924,25 @@ def meta(url, robots, title, desc, ogt):
       '<link rel="icon" type="image/svg+xml" href="/icon.svg">'
       '<link rel="apple-touch-icon" href="/apple-touch-icon.png">'
       '<style>:root{color-scheme:light dark}html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n')
+
+# BAŞLIK / AÇIKLAMA UZUNLUK KAPISI (25 Eyl, GEO Teknik robotu · D4): indekslenebilir sayfada başlık 50-60, açıklama 150-160
+# karakter; aralık dışıysa sayfa BASILMAZ. Ders: TBhS34km kareler-ocr.jsonl:212 "Keep title/description within typical length
+# (title ~50-60 chars, description - 150-160)." Ölçü kaçışı çözülmüş metindir (html.unescape): "&amp;" 5 değil 1 karakter.
+# Kullanan: kur_r (/robots) · kur_log (beş günlük). Sayfanın tamamı için depo sınaması: test/baslik-uzunlugu.test.mjs.
+BASLIK_ARALIK, ACIKLAMA_ARALIK = (50, 60), (150, 160)
+class MetaDurdu(SystemExit):
+    """Başlık ya da açıklama aralık dışında. Sayfa BASILMAZ."""
+def uzunluk_kapisi(title, desc, ad="sayfa"):
+    import html as _h
+    t, d = len(_h.unescape(title)), len(_h.unescape(desc))
+    kotu = []
+    if not BASLIK_ARALIK[0] <= t <= BASLIK_ARALIK[1]:
+        kotu.append("başlık %d karakter (%d-%d)" % ((t,) + BASLIK_ARALIK))
+    if not ACIKLAMA_ARALIK[0] <= d <= ACIKLAMA_ARALIK[1]:
+        kotu.append("açıklama %d karakter (%d-%d)" % ((d,) + ACIKLAMA_ARALIK))
+    if kotu:
+        raise MetaDurdu("%s: %s. BASILMADI" % (ad, " · ".join(kotu)))
+    return t, d
 
 # ÖLÜ ÇİP KAPISI (her sayfa için; önce yalnız kur_r.py'de vardı): sayfada anılan her ders kimliği
 # baloncuk sözlüğünde (kimlikler3.js RC_KIMLIK) olmalı. JS'teki bul() ile aynı kural: tam kimlik,
@@ -1238,8 +1296,14 @@ def kayit_sayisi(robot):
         if h != n:
             raise KatDurdu("denetçi: kayıt dizini %d ≠ hüküm %d; 'hüküm' birimi sayıyı taşımıyor. BASILMADI" % (n, h))
     return n
+# /robots aynı sayfada robotun daha yeni sayısını da basar (kadro envanteri): orada "(tamamı)" çelişki okunur (#73 denetçi
+# 20260926-013348: "115 hüküm" ↔ "(tamamı): 76 hüküm"). Üretici kesit anını verirse etiket o anı söyler: "(24 Eyl 10:02 kesiti)".
+# Verilmezse (/ · /yatirimci · günlükler) biçim değişmez. test/sayi-esligi.test.mjs iki biçimi de okur.
+KAYIT_KESIT = None      # (TR, EN) · ör. ("24 Eyl 10:02", "Sep 24, 10:02")
 def _kayit_metni(robot):
     tr, en = KAYIT_BASLIK[robot]; n = kayit_sayisi(robot); btr, ben = kayit_birimi(robot)
+    if KAYIT_KESIT:
+        return "%s (%s kesiti): %d %s" % (tr, KAYIT_KESIT[0], n, btr), "%s (%s snapshot): %d %s" % (en, KAYIT_KESIT[1], n, ben)
     return "%s (tamamı): %d %s" % (tr, n, btr), "%s (all of it): %d %s" % (en, n, ben)
 def kayit_bag(m, robot):
     """Günlüğe giden TEK bağlantı biçimi (öz-denetim 6. tur Y1 · 8. tur c2): "‹başlık› (tamamı): N ‹birim›"; başlık KAYIT_BASLIK'tan,

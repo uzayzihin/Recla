@@ -175,3 +175,22 @@ satırları "ilk ekleme"dir (bu PR'ın kendi eklemesi).
 +  "durum_25eyl": "ASKIDA (25 Sep 2026 18:32): şirketin sahibi Hanife Hanım'ın onayı yok (sözlü izni veren Özgür Hoca; 25 Eyl'de onay adresi olarak sahibi gösterdi). Kullanıcı kararı: \"Onaya kadar adsız sürüme çek\" → /vaka/supervise-geo, adsız ikiz /vaka/danismanlik-gorunurluk'a yönlenir; sahibin yazılı onayıyla ad geri gelir."
  }
 ```
+
+## 2026-09-25 19:52:08 · --girdi-yaz · supervise-girdi.sha256
+
+| dosya | anahtar | eski | yeni | gerekçe | metin farkı |
+|---|---|---|---|---|---|
+| supervise-girdi.sha256 | sha256 KOK/Bilinc/recla/vakalar/supervise-geo.izin.json | 3ffaafb61d5316a3a4ac3360356d6b1069c45cc10d8de60b199a69945fb9776f | 7e553df3aec055ecc8edc12c337b3f8366601d52f381a60dfb07693cec4be26a | izin kaydina durum_25eyl_canli alani eklendi (sef 25 Eyl 19:35: PR #72 canlida, /vaka/supervise-geo 307 ile adsiz ikize); izin_oku yalniz durum alanini okur, portal metni bu alani basmaz; #71 ajan kaynagi supervise portalini yeniden basabilsin diye kayda gecirildi | fark F2 |
+
+```diff F2
+--- a/supervise-girdi.sha256 · sha256 KOK/Bilinc/recla/vakalar/supervise-geo.izin.json
++++ b/supervise-girdi.sha256 · sha256 KOK/Bilinc/recla/vakalar/supervise-geo.izin.json
+@@ -7,5 +7,6 @@
+   "kapsam": "varsayılan: şirket adı (Supervise) + ölçülen sayılar + site adresi. Logo, kişi adı, kişi fotoğrafı ve müşterinin sözü YOK (ayrıca izin istenmedi)",
+   "durum": "İZİN VAR (sözlü, kayıtlı). Üretici kuralı PR #40'ta güncellendi ('yazılı ya da kayıtlı sözlü'); /vaka/supervise-geo o PR ile basıldı. Sıra: #40 önce birleşir, terim PR'ı üstüne rebase edilir (şef, 23 Eyl 05:3x)",
+   "ek_oneri": "Karar verici yarın e-postasını yazacak ('Yarın yazayım', 23 Eyl 00:45); aynı mesaja tek satır yazılı teyit eklenirse kayıt güçlenir",
+-  "durum_25eyl": "ASKIDA (25 Sep 2026 18:32): şirketin sahibi Hanife Hanım'ın onayı yok (sözlü izni veren Özgür Hoca; 25 Eyl'de onay adresi olarak sahibi gösterdi). Kullanıcı kararı: \"Onaya kadar adsız sürüme çek\" → /vaka/supervise-geo, adsız ikiz /vaka/danismanlik-gorunurluk'a yönlenir; sahibin yazılı onayıyla ad geri gelir."
++  "durum_25eyl": "ASKIDA (25 Sep 2026 18:32): şirketin sahibi Hanife Hanım'ın onayı yok (sözlü izni veren Özgür Hoca; 25 Eyl'de onay adresi olarak sahibi gösterdi). Kullanıcı kararı: \"Onaya kadar adsız sürüme çek\" → /vaka/supervise-geo, adsız ikiz /vaka/danismanlik-gorunurluk'a yönlenir; sahibin yazılı onayıyla ad geri gelir.",
++  "durum_25eyl_canli": "25 Sep 2026 19:35: PR #72 canlıda (merge 87f30682a21f). /vaka/supervise-geo 307 → /vaka/danismanlik-gorunurluk; adlı sayfa noindex, site haritasında yok. Ad, sahibin yazılı onayı gelince geri gelir: izin kaydına en sona \"İZİN VAR\" diyen yeni durum alanı yazılır, kur_vaka.py yeniden basar."
+ }
+```

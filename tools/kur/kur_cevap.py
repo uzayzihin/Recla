@@ -1229,11 +1229,13 @@ def sayi_kapisi(ad, metinler, izinli, sorgular):
         dur("%s: kaynağı olmayan sayı: %s" % (ad, sorted(set(kotu))[:8]))
 
 def baslik_kapisi(ad, title, desc):
-    lt, ld_ = len(html.unescape(title)), len(html.unescape(desc))
-    if not (50 <= lt <= 60):
-        dur("%s: başlık %d karakter (50-60; TBhS34km): %r" % (ad, lt, title))
-    if not (150 <= ld_ <= 160):
-        dur("%s: açıklama %d karakter (150-160; TBhS34km): %r" % (ad, ld_, desc))
+    # Eşik tek yerden: PR #74'ün ortak kapısı kur_ortak.uzunluk_kapisi (BASLIK_ARALIK · ACIKLAMA_ARALIK; ölçü HTML kaçışı
+    # çözülmüş metin). Birleşmede (27 Eyl) bu kapı ona bağlandı; bu üreticinin kuralı aynen kalır: düşerse CevapDurdu,
+    # HİÇBİR dosya yazılmaz.
+    try:
+        O.uzunluk_kapisi(title, desc, ad)
+    except O.MetaDurdu as e:
+        dur("%s (TBhS34km): %r · %r" % (str(e).replace(". BASILMADI", ""), title, desc))
 
 def duzen_kapisi(ad, doc):
     g = doc.split("</head>", 1)[-1]

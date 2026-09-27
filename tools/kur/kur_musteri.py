@@ -7711,7 +7711,12 @@ def sina_basim_ani(slug, n=10, eski=False):
     """Şef kararı (4): n ardışık "kaydı yaz, hemen bas" koşusu, en kötü durumda: telefon özeti aynı baytlarla yeniden yazılır, anı basımın
     başladığı saniyenin içine, basımdan 0,2 sn önceye düşer (sınayıcının 4 koşuda 3 kırmızı gördüğü durum). Geçici depo + KOK aynası; tek
     süreçte --girdi-yaz (an değişti; fark bölümü) → uret + kapi (dokunma hariç) + yaz, ayrı süreçte --kilit. eski=True: eski basım anı kuralı
-    (şimdi, mikro saniyesiyle) basımda ve kilitte. Döner [(kilit yeşil mi, kayıt → basım ms, aynı saniye mi, kırmızının ilk satırı)]."""
+    (şimdi, mikro saniyesiyle) basımda ve kilitte. Döner [(kilit yeşil mi, kayıt → basım ms, aynı saniye mi, kırmızının ilk satırı)].
+    Ön koşul ölçülü kurulur (26 Eyl, kararsız test supervise-girdi.test.mjs:176, main'de 20 koşuda 2 kırmızı): eskiden hedef saniye
+    şimdi + 1-2 sn'di; --girdi-yaz yük altında bunu aşınca basım bir sonraki saniyeye kayıyor, senaryo hiç kurulmadan eski kural YEŞİL
+    çıkıyordu. Şimdi her koşu --girdi-yaz'ı önce aynı yoldan (an değişmiş, yazmadan) bir kez ısınma olarak koşturur, hedef saniye bu
+    sürenin iki katı + 1 sn sonrasıdır. Ön koşul yine tutmazsa (kayıt, basım başlangıcı ve eski kuralda basım anı aynı saniyede değil) örnek
+    "GEÇERSİZ ÖRNEK" diye işaretlenir: aynı saniye False, kilit hükmü olduğu gibi (değiştirilmez); çağıran aynı saniye sayısını denetler."""
     out = []
     with tempfile.TemporaryDirectory() as td:
         td = pathlib.Path(td)
@@ -7722,7 +7727,9 @@ def sina_basim_ani(slug, n=10, eski=False):
         for i_ in range(n):
             kod = ("import sys, time, math, os, pathlib; sys.path.insert(0, %r); import kur_musteri as k\n%s"
                    "p = pathlib.Path(k.MUSTERI[%r]['skill']) / 'musteri-ozet-telefon.md'\n"
-                   "S = math.ceil(time.time()) + 1; T = S + 0.3\n"
+                   "w0 = time.time(); p.write_bytes(p.read_bytes()); os.utime(p, ns=(int(w0 * 1e9), int(w0 * 1e9)))\n"
+                   "k.girdi_kilidi_yaz(%r, 'sınama (şef kararı 4): ısınma, --girdi-yaz süresi ölçülür, yazılmaz'); w = time.time() - w0\n"
+                   "S = math.ceil(time.time() + 2 * w + 1); T = S + 0.3\n"
                    "p.write_bytes(p.read_bytes()); os.utime(p, ns=(int(T * 1e9), int(T * 1e9)))\n"
                    "m_, d_, b_ = k.girdi_kilidi_yaz(%r, 'sınama (şef kararı 4): kaydı yaz, hemen bas; %d. koşu, an değişti, içerik aynı')\n"
                    "pathlib.Path(k.MUSTERI[%r]['girdi_kilit']).write_text(m_, encoding='utf-8')\n"
@@ -7730,10 +7737,11 @@ def sina_basim_ani(slug, n=10, eski=False):
                    "time.sleep(max(0.0, S + 0.5 - time.time()))\n"
                    "t1 = time.time(); s_, N_, v_, a_ = k.uret(%r)\n"
                    "k.kapi_hepsi(s_, N_, v_, a_, dokunma=False); k.yaz(%r, s_, v_['og'])\n"
-                   "print('SONUC', int((t1 - p.stat().st_mtime) * 1000), int(t1) == int(p.stat().st_mtime), v_['simdi'].strftime('%%Y%%m%%d%%H%%M%%S'))\n"
-                   % (str(betik.parent), on, slug, slug, i_ + 1, slug, slug, slug, slug))
+                   "m1 = p.stat().st_mtime; b1 = int(v_['simdi'].timestamp()) == S if %r else True\n"
+                   "print('SONUC', int((t1 - m1) * 1000), int(t1) == int(m1) == S and b1, v_['simdi'].strftime('%%Y%%m%%d%%H%%M%%S'), int(w * 1000), int(S - w0))\n"
+                   % (str(betik.parent), on, slug, slug, slug, i_ + 1, slug, slug, slug, slug, eski))
             rc_, o_ = _kos(kod=kod, kok=kok)
-            m_ = re.search(r"SONUC (-?\d+) (True|False) (\d+)", o_)
+            m_ = re.search(r"SONUC (-?\d+) (True|False) (\d+) (\d+) (\d+)", o_)
             if rc_ != 0 or not m_:
                 out.append((False, None, None, "basım: " + o_.strip()[-200:]))
                 continue
@@ -7742,7 +7750,11 @@ def sina_basim_ani(slug, n=10, eski=False):
             else:
                 rc2, o2 = _kos((slug, "--kilit"), kok=kok, betik=betik)
             ilk = next((l_ for l_ in o2.splitlines() if "KIRMIZI" in l_ or "BAYAT" in l_), "")
-            out.append((rc2 == 0 and "ÇIKTI KİLİDİ YEŞİL" in o2, int(m_.group(1)), m_.group(2) == "True", ilk[:220]))
+            ayni = m_.group(2) == "True"
+            if not ayni:
+                ilk = ("GEÇERSİZ ÖRNEK: ön koşul kurulamadı (kayıt → basım %s ms, basım anı %s, ısınma %s ms, pay %s sn) · %s"
+                       % (m_.group(1), m_.group(3), m_.group(4), m_.group(5), ilk))
+            out.append((rc2 == 0 and "ÇIKTI KİLİDİ YEŞİL" in o2, int(m_.group(1)), ayni, ilk[:220]))
     return out
 
 def _sina_taban_ilk(d_, c):

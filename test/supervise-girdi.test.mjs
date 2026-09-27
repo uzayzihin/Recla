@@ -170,9 +170,12 @@ test('yeşil: bozulmamış ayna → --kilit yeşil (aynı girdi, bayt aynı)', (
 });
 
 test('şef kararı (4): "kaydı yaz, hemen bas" (aynı saniye, 0,2 sn önce) yeni kuralla 3/3 yeşil, eski kuralla 3/3 kırmızı', () => {
-  const r = py(`import json\nfor e in (False, True):\n    x = K.sina_basim_ani('supervise', 3, eski=e)\n    print('SONUC', json.dumps({'eski': e, 'yesil': sum(1 for y in x if y[0]), 'ayni_saniye': sum(1 for y in x if y[2])}))`);
+  const r = py(`import json\nfor e in (False, True):\n    x = K.sina_basim_ani('supervise', 3, eski=e)\n    print('SONUC', json.dumps({'eski': e, 'yesil': sum(1 for y in x if y[0]), 'ayni_saniye': sum(1 for y in x if y[2])}))\n    [print('GECERSIZ', e, y[3]) for y in x if y[2] is not True]`);
   assert.equal(r.status, 0, cikti(r));
   const s = r.stdout.split('\n').filter((l) => l.startsWith('SONUC ')).map((l) => JSON.parse(l.slice(6)));
+  // kurulamayan örnek (aynı saniye tutmadı) hükümden ÖNCE adıyla söylenir: eski kural ön koşulsuz yeşil çıkar, kapı arızası sanılmasın
+  const gecersiz = r.stdout.split('\n').filter((l) => l.startsWith('GECERSIZ '));
+  assert.deepEqual(gecersiz, [], `örnek kurulamadı (sina_basim_ani ön koşulu):\n${gecersiz.join('\n')}`);
   assert.deepEqual(s, [{ eski: false, yesil: 3, ayni_saniye: 3 }, { eski: true, yesil: 0, ayni_saniye: 3 }]);
 });
 

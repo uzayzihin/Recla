@@ -49,10 +49,11 @@ function gunluk(s) {
 // Sayfanın günlüğe verdiği "(tamamı): N" sayıları: görünür bağlantı + TR/EN sözlük değeri. [günlük, sayı, yer]
 function baglar(s) {
   const c = coz(s), out = [];
-  const L1 = /<a href="\/robots\/([a-z-]+)\/log"[^>]*>(?:<span data-i18n="k\d+">)?[^<]*?\((?:tamamı|all of it)\): (\d+) /g;
+  // /robots kesit anını yazar: "(24 Eyl 10:02 kesiti)" / "(Sep 24, 10:02 snapshot)" (#73); / ve /yatirimci "(tamamı)".
+  const L1 = /<a href="\/robots\/([a-z-]+)\/log"[^>]*>(?:<span data-i18n="k\d+">)?[^<]*?\((?:tamamı|all of it|[^()]{4,24} kesiti|[^()]{4,24} snapshot)\): (\d+) /g;
   for (const m of c.matchAll(L1)) out.push([m[1], Number(m[2]), 'bağlantı']);
   for (const m of c.matchAll(/<a href="\/robots\/([a-z-]+)\/log"><span data-i18n="(k\d+)">/g)) {
-    const L2 = new RegExp(`"${m[2]}": "[^"]*?\\((?:tamamı|all of it)\\): (\\d+) `, 'g');
+    const L2 = new RegExp(`"${m[2]}": "[^"]*?\\((?:tamamı|all of it|[^()]{4,24} kesiti|[^()]{4,24} snapshot)\\): (\\d+) `, 'g');
     for (const v of c.matchAll(L2)) out.push([m[1], Number(v[1]), `sözlük ${m[2]}`]);
   }
   return out;

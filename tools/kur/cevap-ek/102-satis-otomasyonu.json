@@ -200,8 +200,8 @@
      },
      {
       "tur": "p",
-      "tr": "Recla'nın üç robotu var: teşhis ve teklif robotu, kurulum robotu, müşteri bulma ve takip robotu. Üçünde toplam on altı sistem kurulu. Teklif ve karar görüşmesi teşhis ve teklif robotunda; aday listesi ve ulaşma, müşteri bulma robotunun on üç sisteminden kurulu olan ikisi. Gelen aramaları karşılayacak ajan dahil kalanlar inşa ediliyor. Bu kayıtlar vekil kanıttır: sistemlerin bir müşteride değil, Recla'nın kendi işinde çalıştığını gösterir.",
-      "en": "Recla has three robots: a diagnosis-and-offer robot, a setup robot, and a customer-finding-and-follow-up robot. Together they have sixteen installed systems. The offer and the decision call belong to the diagnosis-and-offer robot; the lead list and outreach are the two installed systems out of the customer-finding robot's thirteen. The rest, including the agent that would answer incoming calls, is being built. These records are proxy evidence: they show the systems working on Recla's own business, not at a client.",
+      "tr": "Recla'nın üç robotu var: teşhis ve teklif robotu, kurulum robotu, müşteri bulma ve takip robotu. Üçünde toplam on altı hizmet kurulu. Teklif ve karar görüşmesi teşhis ve teklif robotunda; aday listesi ve ulaşma, müşteri bulma robotunun on üç hizmet satırından kurulu olan ikisi. Gelen aramaları karşılayacak ajan dahil kalanlar inşa ediliyor. Bu kayıtlar vekil kanıttır: sistemlerin bir müşteride değil, Recla'nın kendi işinde çalıştığını gösterir.",
+      "en": "Recla has three robots: a diagnosis-and-offer robot, a setup robot, and a customer-finding-and-follow-up robot. Together they have sixteen installed services. The offer and the decision call belong to the diagnosis-and-offer robot; the lead list and outreach are the two installed services out of the customer-finding robot's thirteen service rows. The rest, including the agent that would answer incoming calls, is being built. These records are proxy evidence: they show the systems working on Recla's own business, not at a client.",
       "iz": [
        "XJUqWH34"
       ]
@@ -317,7 +317,7 @@
   "The business’s own numbers turn into a single offer document. What you get and where your price came from sit on the same page.",
   "Beş dakika içinde bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.",
   "Teşhis, kurulum ve müşteri bulma her ay sürer.",
-  "13 sistemden 2’si kurulu",
+  "13 hizmet satırından 2’si kurulu",
   "İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
   "The first project is free, only for the first case study. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
   "Teşhisi robot hazırlar, görüşmeyi insan yapar.",

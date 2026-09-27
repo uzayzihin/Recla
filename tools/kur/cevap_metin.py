@@ -73,7 +73,7 @@ VAKA_DOSYA_EN = B("When a job ends, a before, process and after table comes out 
 SESLI_TR = B("Teşhis görüşmesini sesli bir asistan ayarlar: Türkçe konuşur, ilk cümlede yapay zekâ olduğunu ve görüşmenin kaydedildiğini söyler, takvimdeki boş saatlerden on beş dakikalık görüşmeyi yazar, özetini bırakır.")
 SESLI_EN = B("A voice assistant sets up the diagnosis call: it speaks Turkish, says in its first sentence that it is an AI and that the call is recorded, books the fifteen-minute call from the calendar’s open slots and leaves a summary.")
 TESHIS_GEO_TR = B("İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır.")
-TESHIS_GEO_EN = B("It measures whether the business is mentioned in AI search, checks the site's readiness against written thresholds, and produces a diagnosis and a plan.")
+TESHIS_GEO_EN = B("It measures whether the business is mentioned in AI search, checks the site’s readiness against written thresholds, and produces a diagnosis and a plan.")
 VEKIL_TR = B("Vekil kanıt kabul edilir, yalan hiçbir koşulda edilmez.")
 VEKIL_EN = B("A proxy is acceptable; a lie is not.")
 # llms.txt (yalnız TR; EN'si bu dosyanın çevirisi, B() değil)
