@@ -65,7 +65,7 @@ export function iysKapisi(c) {
   if (c.iys_status !== IYS_ONAYLI) {
     return {
       gecer: false,
-      sebep: `İYS durumu "${c.iys_status ?? "none"}" — onay gelmeden ileti gönderilmez` +
+      sebep: `İYS durumu "${c.iys_status ?? "none"}": onay gelmeden ileti gönderilmez` +
              (c.iys_basvuru_no ? ` (başvuru: ${c.iys_basvuru_no})` : ""),
     };
   }
@@ -110,8 +110,9 @@ export function retLinki(compliance, token) {
 export function imzaBlogu(compliance, token) {
   if (!compliance) return null;
   const s = [];
-  s.push("—");
-  s.push(String(compliance.legal_name ?? "").trim());
+  // İmza unvanla başlar; ayraç satırı yok (görünen metinde em dash yok).
+  const unvan = String(compliance.legal_name ?? "").trim();
+  if (unvan) s.push(unvan);
   const mersis = String(compliance.mersis_no ?? "").trim();
   if (mersis) s.push(`MERSİS: ${mersis}`);
   const adres = String(compliance.address ?? "").trim();
@@ -257,7 +258,7 @@ function socialProofDolu(salesProfile) {
  */
 export function sosyalKanitKapisi(metin, salesProfile) {
   if (socialProofDolu(salesProfile)) {
-    return { gecer: true, sebep: "sales_profile.social_proof dolu — iddia serbest", bulunanlar: [] };
+    return { gecer: true, sebep: "sales_profile.social_proof dolu: iddia serbest", bulunanlar: [] };
   }
   const m = String(metin ?? "");
   const bulunanlar = [];
@@ -274,7 +275,7 @@ export function sosyalKanitKapisi(metin, salesProfile) {
   if (bulunanlar.length) {
     return {
       gecer: false,
-      sebep: "sales_profile.social_proof BOŞ ama mesajda sayısal başarı iddiası var — uydurma",
+      sebep: "sales_profile.social_proof BOŞ ama mesajda sayısal başarı iddiası var: uydurma",
       bulunanlar: [...new Set(bulunanlar)],
     };
   }
@@ -339,7 +340,7 @@ export function olmayanKampanyaKapisi(metin) {
   if (bulunanlar.length) {
     return {
       gecer: false,
-      sebep: "olmayan indirim/kampanyadan bahsedilmiş — olumsuzlayarak anmak da yasak",
+      sebep: "olmayan indirim/kampanyadan bahsedilmiş: olumsuzlayarak anmak da yasak",
       bulunanlar: [...new Set(bulunanlar)],
     };
   }
@@ -403,7 +404,7 @@ export function teklifTaahhuduKapisi(metin, salesProfile, soguk = true) {
     return {
       gecer: false,
       sebep: soguk
-        ? "Soğuk ilk temasta fiyat/rakam/'ücretsiz'/kurulum vaadi YASAK — kayıtlı fiyatımız olsa bile. Değer cümlesi kurabilirsin ama rakam veremezsin; CTA yalnız 15 dakikalık görüşme olsun, teklif görüşmede açılır."
+        ? "Soğuk ilk temasta fiyat/rakam/'ücretsiz'/kurulum vaadi YASAK, kayıtlı fiyatımız olsa bile. Değer cümlesi kurabilirsin ama rakam veremezsin; CTA yalnız 15 dakikalık görüşme olsun, teklif görüşmede açılır."
         : "Kayıtlı teklif (sales_profile.price) yok ama mesajda fiyat/ücretsizlik taahhüdü var",
       bulunanlar: [...new Set(bulunanlar)],
     };
@@ -433,10 +434,17 @@ export function markaTekrariKapisi(metin, markaAdi) {
 
 /** "Subject: …" satırını ve imza bloğunu ayıklar, saf gövdeyi verir. */
 export function safGovde(metin) {
-  return String(metin ?? "")
+  let g = String(metin ?? "")
     .replace(/^Subject:\s*.+?(?:\r?\n){1,2}/i, "")
-    .replace(/\n—\n[\s\S]*$/, "")
-    .trim();
+    .replace(/\n—\n[\s\S]*$/, ""); // eski imza biçimi (DB'de kalmış taslaklar)
+  // Güncel imza (imzaBlogu): kimlik paragrafı + "Bu ileti ticari elektronik
+  // iletidir." paragrafı. Sabit ibareden geriye, kimlik paragrafının başına kes.
+  const i = g.indexOf("\n\nBu ileti ticari elektronik iletidir");
+  if (i >= 0) {
+    const k = g.lastIndexOf("\n\n", i - 1);
+    g = k >= 0 ? g.slice(0, k) : "";
+  }
+  return g.trim();
 }
 
 /**
@@ -507,7 +515,7 @@ export function acilisKapisi(metin, lead, auditRow) {
   const ilk = ilkCumle(metin);
   if (!ilk) return { gecer: false, sebep: "gövde boş", ilk: "", capa: "" };
   if (KIMLIK_KALIBI.test(ilk)) {
-    return { gecer: false, sebep: "ilk cümle gönderenin kimlik cümlesi — lead'e özgü gözlemle başlamalı", ilk, capa: "" };
+    return { gecer: false, sebep: "ilk cümle gönderenin kimlik cümlesi: lead'e özgü gözlemle başlamalı", ilk, capa: "" };
   }
   const ilkKatli = trKatla(ilk);
 
@@ -528,7 +536,7 @@ export function acilisKapisi(metin, lead, auditRow) {
         gecer: false,
         ilk,
         capa: "",
-        sebep: `Bu lead'in ÖLÇÜLEN verisi var (${olcum.join(" · ")}) ama ilk cümlede geçmiyor. Açılışı bu rakamla kur — sahiplik çerçevesiyle ("${olcum[0]} yorumla ${olcum[1] ?? ""} puana ulaşmışsınız"). Siteden slogan alıntısı güçlüdür ama İKİNCİ cümlenin işidir: rakam doğrulanabilir ve kopyalanamaz, slogan onların zaten bildiği kendi sözüdür`,
+        sebep: `Bu lead'in ÖLÇÜLEN verisi var (${olcum.join(" · ")}) ama ilk cümlede geçmiyor. Açılışı bu rakamla kur, sahiplik çerçevesiyle ("${olcum[0]} yorumla ${olcum[1] ?? ""} puana ulaşmışsınız"). Siteden slogan alıntısı güçlüdür ama İKİNCİ cümlenin işidir: rakam doğrulanabilir ve kopyalanamaz, slogan onların zaten bildiği kendi sözüdür`,
       };
     }
   }
@@ -591,10 +599,10 @@ export function paragrafKapisi(metin, enAz = 2, enCok = 4) {
     .filter((x) => x.length > 30)
     .filter((x) => !/^(Merhaba|Selam|Sayın)[^\n]{0,80},?$/i.test(x)); // hitap hariç
   if (p.length < enAz) {
-    return { gecer: false, sebep: `gövde ${p.length} paragraf — en az ${enAz} olmalı (gözlem ve teklif ayrı nefes)`, paragrafSayisi: p.length };
+    return { gecer: false, sebep: `gövde ${p.length} paragraf: en az ${enAz} olmalı (gözlem ve teklif ayrı nefes)`, paragrafSayisi: p.length };
   }
   if (p.length > enCok) {
-    return { gecer: false, sebep: `gövde ${p.length} paragraf — en fazla ${enCok} olmalı (güç+gözlem / teklif / CTA)`, paragrafSayisi: p.length };
+    return { gecer: false, sebep: `gövde ${p.length} paragraf: en fazla ${enCok} olmalı (güç+gözlem / teklif / CTA)`, paragrafSayisi: p.length };
   }
   return { gecer: true, sebep: "paragraf yapısı uygun", paragrafSayisi: p.length };
 }
@@ -659,7 +667,7 @@ export function tekBulguKapisi(metin, findings) {
   if (tekil.length > 1) {
     return {
       gecer: false,
-      sebep: `mesajda ${tekil.length} ayrı denetim bulgusu var (${tekil.join(", ")}) — soğuk ilk temasta TEK bulgu; kalanı görüşme cephanesi`,
+      sebep: `mesajda ${tekil.length} ayrı denetim bulgusu var (${tekil.join(", ")}): soğuk ilk temasta TEK bulgu; kalanı görüşme cephanesi`,
       gecenBulgular: tekil,
     };
   }
@@ -673,7 +681,7 @@ export function tekGozlemKapisi(metin, birincilBulguTipi) {
   const gecen = paragraflar.filter((p) => re.test(p)).length;
   return {
     gecer: gecen <= 1,
-    sebep: gecen <= 1 ? "tek gözlem" : `aynı bulgu ${gecen} ayrı paragrafta anlatılmış — tekrar baskıdır`,
+    sebep: gecen <= 1 ? "tek gözlem" : `aynı bulgu ${gecen} ayrı paragrafta anlatılmış: tekrar baskıdır`,
     gecenParagraf: gecen,
   };
 }
@@ -722,7 +730,7 @@ const ARIZA_DILI = [
  */
 export function arizaDiliKapisi(metin, findings) {
   if ((findings ?? []).length > 0) {
-    return { gecer: true, sebep: "bulgu var — arıza dili meşru", bulunanlar: [] };
+    return { gecer: true, sebep: "bulgu var: arıza dili meşru", bulunanlar: [] };
   }
   const govde = safGovde(metin);
   const bulunanlar = [];
@@ -733,7 +741,7 @@ export function arizaDiliKapisi(metin, findings) {
     return {
       gecer: false,
       bulunanlar,
-      sebep: `Denetim bu sitede SIFIR arıza buldu, ama mesajda arıza/eksiklik dili var: ${bulunanlar.slice(0, 3).join(", ")}. Ölçmediğin bir kusuru iddia etme — bu, ürünün "yalnız doğrulanabilir gözlem" vaadinin tersidir ve ilk cümlede güveni yıkar. Ekseni pozitif tut: gücü teslim et, sonra Recla'nın İLERİYE DÖNÜK ne yapacağını söyle ("bu gücü daha fazla kurumsal alıcının önüne çıkarırız"), onların şu an neyi BECEREMEDİĞİNİ değil.`,
+      sebep: `Denetim bu sitede SIFIR arıza buldu, ama mesajda arıza/eksiklik dili var: ${bulunanlar.slice(0, 3).join(", ")}. Ölçmediğin bir kusuru iddia etme; bu, ürünün "yalnız doğrulanabilir gözlem" vaadinin tersidir ve ilk cümlede güveni yıkar. Ekseni pozitif tut: gücü teslim et, sonra Recla'nın İLERİYE DÖNÜK ne yapacağını söyle ("bu gücü daha fazla kurumsal alıcının önüne çıkarırız"), onların şu an neyi BECEREMEDİĞİNİ değil.`,
     };
   }
   return { gecer: true, sebep: "arıza dili yok", bulunanlar: [] };
@@ -800,7 +808,7 @@ export function verbatimKapisi(metin, findings) {
   return {
     gecer: false,
     alinti,
-    sebep: `Denetim kaydında BİREBİR alıntı var ama mesajın gövdesi onu içermiyor: "${alinti}". Bulgu cümlesinde bu ifadeyi TIRNAK İÇİNDE aynen kullan. Alıntının kendisi kanıttır — "aynı metin tekrarlanıyor" diye genellemek en güçlü delili siler. Alıcı bunu 10 saniyede kendi sitesinde aratıp doğrulayabilmeli.`,
+    sebep: `Denetim kaydında BİREBİR alıntı var ama mesajın gövdesi onu içermiyor: "${alinti}". Bulgu cümlesinde bu ifadeyi TIRNAK İÇİNDE aynen kullan. Alıntının kendisi kanıttır; "aynı metin tekrarlanıyor" diye genellemek en güçlü delili siler. Alıcı bunu 10 saniyede kendi sitesinde aratıp doğrulayabilmeli.`,
   };
 }
 
@@ -828,7 +836,7 @@ export function konumUydurmaKapisi(metin, auditRow) {
     return {
       gecer: false,
       uydurulan,
-      sebep: `Arızanın YERİNİ uydurmuşsun: ${uydurulan.slice(0, 3).map((x) => `"${x}"`).join(", ")}. Denetim kaydı arızanın sayfanın neresinde olduğunu SÖYLEMİYOR — söylemediği bir konumu yazamazsın. Konum ifadesini tamamen çıkar, yalnız birebir alıntıyı ver.`,
+      sebep: `Arızanın YERİNİ uydurmuşsun: ${uydurulan.slice(0, 3).map((x) => `"${x}"`).join(", ")}. Denetim kaydı arızanın sayfanın neresinde olduğunu SÖYLEMİYOR; söylemediği bir konumu yazamazsın. Konum ifadesini tamamen çıkar, yalnız birebir alıntıyı ver.`,
     };
   }
   return { gecer: true, sebep: "konum uydurulmamış", uydurulan: [] };
@@ -888,7 +896,7 @@ export function konuKancaKapisi(metin, findings, lead) {
     return {
       gecer: false,
       konu: konuTam,
-      sebep: `Konu satırında şablon/yer-tutucu metni var: "${sablonlu[0]}". Bu, alıcının kutusunda BİZİM şablonumuz bozukmuş gibi okunur — kanıt gövdede ikna eder, konuda kendimizi vurur. Ayrıca konu arızayla açılınca gövdenin "önce güç, sonra tek arıza" sırası daha mesaj açılmadan bozulur. Konuyu VERİ ÇAPASIYLA kur, örn: "Bağcılar'da 73 yoruma ulaşan sitenizde tek bulgu". Gövdedeki birebir alıntıya DOKUNMA — o kalacak.`,
+      sebep: `Konu satırında şablon/yer-tutucu metni var: "${sablonlu[0]}". Bu, alıcının kutusunda BİZİM şablonumuz bozukmuş gibi okunur; kanıt gövdede ikna eder, konuda kendimizi vurur. Ayrıca konu arızayla açılınca gövdenin "önce güç, sonra tek arıza" sırası daha mesaj açılmadan bozulur. Konuyu VERİ ÇAPASIYLA kur, örn: "Bağcılar'da 73 yoruma ulaşan sitenizde tek bulgu". Gövdedeki birebir alıntıya DOKUNMA; o kalacak.`,
     };
   }
 
@@ -898,14 +906,14 @@ export function konuKancaKapisi(metin, findings, lead) {
   if (!alinti) {
     const olcum = [lead?.raw?.userRatingCount, lead?.raw?.rating]
       .map(Number).filter((n) => Number.isFinite(n) && n >= 3);
-    if (!olcum.length) return { gecer: true, sebep: "ölçülen veri yok — konu serbest", konu: konuTam };
+    if (!olcum.length) return { gecer: true, sebep: "ölçülen veri yok: konu serbest", konu: konuTam };
     const tasiyor = olcum.some((n) =>
       new RegExp(`(?<![\\d.,])${String(n).replace(".", "[.,]")}(?![\\d.,])`).test(konu));
     if (!tasiyor) {
       return {
         gecer: false,
         konu: konuTam,
-        sebep: `Konu satırı kancayı veriden kurmuyor: "${konu}". Denetimde birebir alıntı yok, elindeki en güçlü kanca lead'in ÖLÇÜLEN verisi (${olcum.join(" · ")}) — onu konuya koy. Lead'in kendi sloganını konu satırında geri okumak açma sebebi vermez; kendi sözünü duymak merak uyandırmaz.`,
+        sebep: `Konu satırı kancayı veriden kurmuyor: "${konu}". Denetimde birebir alıntı yok, elindeki en güçlü kanca lead'in ÖLÇÜLEN verisi (${olcum.join(" · ")}); onu konuya koy. Lead'in kendi sloganını konu satırında geri okumak açma sebebi vermez; kendi sözünü duymak merak uyandırmaz.`,
       };
     }
     return { gecer: true, sebep: "konu kancası veriden", konu: konuTam };
@@ -932,7 +940,7 @@ export function konuKancaKapisi(metin, findings, lead) {
     return {
       gecer: false,
       konu: konuTam,
-      sebep: `Konu satırı Google verisi (${carpisan.join(", ")}) ile sitedeki bulgu arasında NEDENSELLİK kuruyor: yorumların arızayı "gizlediğini" ima ediyor. Yorumlar bir site arızasını gizlemez — bu bağ uydurmadır. Rakamı kullanman serbest, hatta istenir; sadece bulguyu ona BAĞLAMA. Doğru desen: "Bağcılar'da ${carpisan[0].split(" ")[0]} yoruma ulaşan sitenizde tek bulgu"`,
+      sebep: `Konu satırı Google verisi (${carpisan.join(", ")}) ile sitedeki bulgu arasında NEDENSELLİK kuruyor: yorumların arızayı "gizlediğini" ima ediyor. Yorumlar bir site arızasını gizlemez; bu bağ uydurmadır. Rakamı kullanman serbest, hatta istenir; sadece bulguyu ona BAĞLAMA. Doğru desen: "Bağcılar'da ${carpisan[0].split(" ")[0]} yoruma ulaşan sitenizde tek bulgu"`,
     };
   }
   return { gecer: true, sebep: "konu kancası temiz", konu: konuTam };
@@ -1031,7 +1039,7 @@ export function segmentBeyazListesi(lead) {
 export function sektorTutarliligiKapisi(metin, lead) {
   const segment = String(lead?.segment ?? "").trim();
   // Segment bilinmiyorsa kapı SUSAR — ölçemediğini arıza sayma.
-  if (!segment) return { gecer: true, sebep: "segment yok — kapı devre dışı", carpisan: [] };
+  if (!segment) return { gecer: true, sebep: "segment yok: kapı devre dışı", carpisan: [] };
   const govde = safGovde(metin);
   const beyaz = segmentBeyazListesi(lead);
   const carpisan = [];
@@ -1043,7 +1051,7 @@ export function sektorTutarliligiKapisi(metin, lead) {
     return {
       gecer: false,
       carpisan,
-      sebep: `Mesajda lead'in sektörüyle uyuşmayan ALICI TİPİ var: ${carpisan.slice(0, 3).join(", ")}. Bu lead "${segment}" hattında — o dikey ondan mal almaz. Alıcı bunu ilk okuyuşta fark eder ve "gerçekten bakmış biri" izlenimi tam kurulduğu yerde yıkılır. Ya lead'in kendi hattına uyan alıcıyı yaz (perakendeci, bayi, butik, ihracatçı gibi), ya da jenerik kal ("kurumsal alıcılar", "zincir mağazalar"). Jenerik ifade serbesttir — uydurma dikey değil.`,
+      sebep: `Mesajda lead'in sektörüyle uyuşmayan ALICI TİPİ var: ${carpisan.slice(0, 3).join(", ")}. Bu lead "${segment}" hattında; o dikey ondan mal almaz. Alıcı bunu ilk okuyuşta fark eder ve "gerçekten bakmış biri" izlenimi tam kurulduğu yerde yıkılır. Ya lead'in kendi hattına uyan alıcıyı yaz (perakendeci, bayi, butik, ihracatçı gibi), ya da jenerik kal ("kurumsal alıcılar", "zincir mağazalar"). Jenerik ifade serbesttir; uydurma dikey değil.`,
     };
   }
   return { gecer: true, sebep: "alıcı tipi tutarlı", carpisan: [] };
@@ -1181,7 +1189,7 @@ export function draftKapilarindanGecir(metin, ctx) {
   const dold = yerTutuculariDoldur(metin, lead);
   if (!dold.temiz) {
     return { gecer: false, metin: dold.metin, kapi: "yer_tutucu",
-      sebep: `Mesajda doldurulmamış yer tutucu kaldı: ${dold.kalanlar.slice(0, 3).join(", ")}. Lead'in adı sana verildi — köşeli/süslü parantez kullanma, adı doğrudan yaz ya da hitabı tamamen at.` };
+      sebep: `Mesajda doldurulmamış yer tutucu kaldı: ${dold.kalanlar.slice(0, 3).join(", ")}. Lead'in adı sana verildi; köşeli/süslü parantez kullanma, adı doğrudan yaz ya da hitabı tamamen at.` };
   }
   const m = dold.metin;
 
@@ -1189,28 +1197,28 @@ export function draftKapilarindanGecir(metin, ctx) {
   const k = sosyalKanitKapisi(m, ctx?.salesProfile);
   if (!k.gecer) {
     return { gecer: false, metin: m, kapi: "sosyal_kanit",
-      sebep: `Mesajda kayıtsız sayısal başarı iddiası var: ${k.bulunanlar.slice(0, 3).join(", ")}. Bizim müşteri/sonuç kaydımız YOK — bu cümleyi tamamen çıkar. Mesajın gücü gözlemden gelir, kanıt iddiasından değil.` };
+      sebep: `Mesajda kayıtsız sayısal başarı iddiası var: ${k.bulunanlar.slice(0, 3).join(", ")}. Bizim müşteri/sonuç kaydımız YOK; bu cümleyi tamamen çıkar. Mesajın gücü gözlemden gelir, kanıt iddiasından değil.` };
   }
 
   // 3 — lead rakamı sızması
   const s = leadRakamiSizdiMi(m, lead);
   if (s.sizdi) {
     return { gecer: false, metin: m, kapi: "lead_rakami_sizmasi",
-      sebep: `Lead'in KENDİ verisini bizim referansımıza çevirmişsin: ${s.sizanlar.slice(0, 2).join(", ")}. O rakam ONUN gücü — "sizin N yorumunuz" diye yaz, "N müşterimiz" diye değil.` };
+      sebep: `Lead'in KENDİ verisini bizim referansımıza çevirmişsin: ${s.sizanlar.slice(0, 2).join(", ")}. O rakam ONUN gücü: "sizin N yorumunuz" diye yaz, "N müşterimiz" diye değil.` };
   }
 
   // 4 — olmayan kampanya
   const kam = olmayanKampanyaKapisi(m);
   if (!kam.gecer) {
     return { gecer: false, metin: m, kapi: "olmayan_kampanya",
-      sebep: `Olmayan bir indirimden bahsetmişsin: ${kam.bulunanlar.slice(0, 2).join(", ")}. Olumsuzlayarak anmak da yasak — cümleyi tamamen çıkar.` };
+      sebep: `Olmayan bir indirimden bahsetmişsin: ${kam.bulunanlar.slice(0, 2).join(", ")}. Olumsuzlayarak anmak da yasak; cümleyi tamamen çıkar.` };
   }
 
   // 5 — teklif taahhüdü
   const t = teklifTaahhuduKapisi(m, ctx?.salesProfile, ctx?.soguk !== false);
   if (!t.gecer) {
     return { gecer: false, metin: m, kapi: "teklif_taahhudu",
-      sebep: `Kayıtsız fiyat/ücretsizlik taahhüdü var: ${t.bulunanlar.slice(0, 3).join(", ")}. Teklif MESAJDA değil GÖRÜŞMEDE verilir — bu cümleyi çıkar.` };
+      sebep: `Kayıtsız fiyat/ücretsizlik taahhüdü var: ${t.bulunanlar.slice(0, 3).join(", ")}. Teklif MESAJDA değil GÖRÜŞMEDE verilir; bu cümleyi çıkar.` };
   }
 
   // 6 — marka tekrarı
@@ -1268,7 +1276,7 @@ export function draftKapilarindanGecir(metin, ctx) {
   const a = acilisKapisi(m, lead, ctx?.auditRow);
   if (!a.gecer) {
     return { gecer: false, metin: m, kapi: "acilis",
-      sebep: `${a.sebep}. İlk cümlen şu anda: "${a.ilk}". İlk cümle bu mesajın SADECE bu firmaya yazılabileceğini kanıtlamalı — işletme adının ayırt edici parçası, ilçesi, ya da kendi ölçülen verisi (yorum sayısı/puanı/siteden alıntı) ilk cümlede geçsin. Kendini tanıtan cümleyle açma.` };
+      sebep: `${a.sebep}. İlk cümlen şu anda: "${a.ilk}". İlk cümle bu mesajın SADECE bu firmaya yazılabileceğini kanıtlamalı: işletme adının ayırt edici parçası, ilçesi, ya da kendi ölçülen verisi (yorum sayısı/puanı/siteden alıntı) ilk cümlede geçsin. Kendini tanıtan cümleyle açma.` };
   }
 
   // 15 — CTA netliği (tek gün/saat + açık kanal)
@@ -1400,22 +1408,22 @@ export function ctaNetligiKapisi(metin, acikKanallar) {
   // 1 — İKİ GÜN / SEÇENEK sunma
   const ikiGun = new RegExp(`(${GUNLER.join("|")})\\s*(?:,|veya|ya da|/)\\s*(${GUNLER.join("|")})`, "i");
   if (ikiGun.test(govde)) {
-    return { gecer: false, sebep: "CTA'da iki gün seçeneği var — tek gün, tek saat öner. Seçenek sunmak kararı erteletir." };
+    return { gecer: false, sebep: "CTA'da iki gün seçeneği var: tek gün, tek saat öner. Seçenek sunmak kararı erteletir." };
   }
   // 2 — SAAT ARALIĞI ("11:00-12:00 arası")
   if (/\d{1,2}[:.]\d{2}\s*[-–—]\s*\d{1,2}[:.]\d{2}/.test(govde)) {
-    return { gecer: false, sebep: "CTA'da saat aralığı var — tek saat öner (örn '11:00'), aralık değil." };
+    return { gecer: false, sebep: "CTA'da saat aralığı var: tek saat öner (örn '11:00'), aralık değil." };
   }
   // 3 — HAFTAYA GÖRELİ İFADE (gönderim gecikince yanlışa döner)
   if (new RegExp(TR_ONCE + "(?:(?:bu|önümüzdeki|gelecek)\\s+hafta|haftaya)", "i").test(govde)) {
-    return { gecer: false, sebep: `CTA'da "bu hafta / haftaya" gibi haftaya göreli ifade var. Draft günler sonra gönderilebilir; Cuma günü gönderilen "bu hafta Pazartesi" aslında GELECEK haftadır — tutulmayan bir randevu olur. Haftayı hiç anma; sade "Perşembe 11:00" yaz, tarihi gönderim anında sistem yazar.` };
+    return { gecer: false, sebep: `CTA'da "bu hafta / haftaya" gibi haftaya göreli ifade var. Draft günler sonra gönderilebilir; Cuma günü gönderilen "bu hafta Pazartesi" aslında GELECEK haftadır; tutulmayan bir randevu olur. Haftayı hiç anma; sade "Perşembe 11:00" yaz, tarihi gönderim anında sistem yazar.` };
   }
 
   // 4 — KAPALI KANAL VAADİ
   const acik = new Set((acikKanallar ?? []).map(trKatla));
   for (const [kanal, re] of Object.entries(KANAL_ADLARI)) {
     if (re.test(govde) && !acik.has(trKatla(kanal))) {
-      return { gecer: false, sebep: `Mesajda "${kanal}" üzerinden temas vaat edilmiş ama o kanal BAĞLI DEĞİL. Açık olmayan kanaldan temas vaat etme — tutulmayan vaat olur. Cümleyi çıkar.` };
+      return { gecer: false, sebep: `Mesajda "${kanal}" üzerinden temas vaat edilmiş ama o kanal BAĞLI DEĞİL. Açık olmayan kanaldan temas vaat etme; tutulmayan vaat olur. Cümleyi çıkar.` };
     }
   }
   return { gecer: true, sebep: "CTA net" };
