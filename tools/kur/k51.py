@@ -62,7 +62,9 @@ AJAN = ("ajan", re.compile(r"(?<![a-z0-9])ajan(?!s|da)"))
 KURDU = re.compile(r"recla'?yi\s+(?:[a-z0-9']+\s+){0,3}?kur(du|an|uyor|mus|acak)(?![a-z])")
 
 TUR = {"index.html": "ana", "yatirimci.html": "yatirimci", "hakkimizda.html": "hakkimizda", "llms.txt": "hakkimizda",
-       "robots.html": "robots", "robots/kadro/index.html": "robots"}
+       "robots.html": "robots", "robots/kadro/index.html": "robots",
+       # #75 cevap dizini ve Recla'nın kendi vakası: cevap sayfasıyla aynı tür (kur_cevap bu üçünü birlikte basar).
+       "cevaplar.html": "cevap", "vaka/recla-geo/index.html": "cevap"}
 def tur(ad):
     """Depo köküne göre yol → K51 sayfa türü; türü olmayan sayfada kapı koşmaz."""
     s = str(ad).replace("\\", "/").lstrip("./")
@@ -103,6 +105,74 @@ def _bolge_en(parca, en):
 def _bul(t, kalip, ad, yer):
     return ["%s (%s): …%s…" % (ad, yer, t[max(0, x.start() - 50):x.end() + 40]) for x in kalip.finditer(t)]
 
+# ——— cevap türünde "ajan" muafiyeti (şef kararı (i), 27 Eyl) ————————————————————————————————————————————————————
+# "ajan" müşteri yüzeyinde yasak (araç adı); cevap sayfalarında şu dört METİN TÜRÜ muaftır, çünkü değiştirmek ölçülen soruyu ya
+# da başkasının sözünü değiştirmek olur: soru (ölçülmüş hedef/ek sorunun kendi metni, ölçüldüğü dilde) · slug (adresi) · olcum
+# (vaka ölçüm satırı: sorgu metni, ham cevaptan birebir alıntı) · alinti (kaynağı adıyla anılan dış tanım: {"kaynak", "metin"},
+# metin kaynağın adını taşır). Tür, metni basan üreticinin alanından gelir (kur_cevap.k51_muaf), serbest metin sezgisinden değil;
+# kur_cevap listeyi tools/kur/cevap-k51-muaf.json'a da yazar (k51.py tek başına ve test aynı listeyle koşar).
+# Muaf metnin içinde bile Recla'nın ÖZNESİ olduğu cümlede (cümle "Recla" ile başlıyor) "ajan" yine yasak.
+MUAF_DOSYA = KOK/"tools"/"kur"/"cevap-k51-muaf.json"
+MUAF_TUR = ("soru", "slug", "olcum", "alinti")
+
+def muaf_oku(yol=None):
+    y = pathlib.Path(yol) if yol else MUAF_DOSYA
+    if not y.exists():
+        return {}
+    return json.loads(y.read_text(encoding="utf-8"))
+
+def _cumleler(t):
+    return [c.strip(" \n\t\"'([") for c in re.split(r"(?<=[.!?])\s+|\n+", t) if c.strip()]
+
+def _muaf_metinleri(muaf):
+    """(tür, katlanmış metin) listesi + muafiyet listesinin kendi sorunları (bilinmeyen tür · atıfsız alıntı · Recla özneli ajan)."""
+    out, sorun = [], []
+    for tur_, liste in (muaf or {}).items():
+        if tur_.startswith("_"):
+            continue
+        if tur_ not in MUAF_TUR:
+            sorun.append("ajan muafiyeti: bilinmeyen tür %r (yalnız %s)" % (tur_, " · ".join(MUAF_TUR)))
+            continue
+        for x in liste:
+            if tur_ == "alinti":
+                if not (isinstance(x, dict) and x.get("kaynak") and x.get("metin")):
+                    sorun.append("ajan muafiyeti: alıntı {kaynak, metin} değil: %r" % (x,))
+                    continue
+                m = katla(x["metin"])
+                if katla(x["kaynak"]) not in m:
+                    sorun.append("ajan muafiyeti: atıfsız alıntı (kaynak %r metinde anılmıyor): …%s…" % (x["kaynak"], m[:80]))
+                    continue
+            else:
+                if not isinstance(x, str) or not x.strip():
+                    sorun.append("ajan muafiyeti: %s boş ya da metin değil" % tur_)
+                    continue
+                m = katla(x)
+            for c in _cumleler(m):
+                if AJAN[1].search(c) and re.match(r"recla(?![a-z0-9])", c):
+                    sorun.append("ajan (Recla özneli, muafiyet geçmez · %s): …%s…" % (tur_, c[:90]))
+            out.append((tur_, m))
+    return out, sorun
+
+def _muaf_sil(t, metinler):
+    """Muaf metinlerin sayfadaki her geçişini boşluğa çevirir. Boşluk farkına dayanıklı (etiket boşluğa iner: "X :" ile "X:" aynı)."""
+    konum = [i for i, c in enumerate(t) if not c.isspace()]
+    duz = "".join(t[i] for i in konum)
+    sil = bytearray(len(t))
+    for _, m in metinler:
+        p = re.sub(r"\s+", "", m)
+        if not p:
+            continue
+        i = duz.find(p)
+        while i >= 0:
+            for j in range(i, i + len(p)):
+                sil[konum[j]] = 1
+            i = duz.find(p, i + 1)
+    return "".join(" " if sil[i] else c for i, c in enumerate(t))
+
+def _ajan(t, muaf):
+    metinler, sorun = _muaf_metinleri(muaf)
+    return sorun + _bul(_muaf_sil(t, metinler) if metinler else t, AJAN[1], AJAN[0], "sayfa")
+
 def _kurdu(t, yer):
     out = []
     for x in KURDU.finditer(t):
@@ -133,8 +203,9 @@ def _kanit_paragrafi(t):
     return (("kadro" in t or "crew" in t) and ("tek robot sayilir" in t or "count as one robot" in t)
             and ("kosu" in t or " runs" in t))
 
-def sorunlar(doc, ad):
-    """K51 ihlalleri (liste). Türü olmayan sayfa için boş liste: kapı koşmaz."""
+def sorunlar(doc, ad, muaf=None):
+    """K51 ihlalleri (liste). Türü olmayan sayfa için boş liste: kapı koşmaz. muaf: cevap türünde "ajan" muafiyeti (yukarıda);
+    verilmezse cevap türü tools/kur/cevap-k51-muaf.json'u okur, ana sayfa türünde muafiyet yok."""
     tr_ = tur(ad)
     if tr_ is None:
         return []
@@ -150,7 +221,10 @@ def sorunlar(doc, ad):
     s += _kurdu(t, "sayfa")
     if tr_ in ("ana", "cevap"):
         s += _bul(t, RAKAM[1], RAKAM[0], "sayfa")
-        s += _bul(t, AJAN[1], AJAN[0], "sayfa")
+        if tr_ == "cevap":
+            s += _ajan(t, muaf_oku() if muaf is None else muaf)
+        else:
+            s += _bul(t, AJAN[1], AJAN[0], "sayfa")
     elif tr_ == "yatirimci":
         _tr, en = _sozluk(doc)
         k = _kanit(doc)
@@ -200,6 +274,10 @@ def _p(x):
     return "<html><body><p>%s</p></body></html>" % x
 
 # (ad, sayfa adı, belge, kaçmaması gereken yasak ifade adı)
+_MUAF_SINA = {"soru": ["Öğrenciyim, yapay zekâ ajanlarıyla ilk müşterimi nasıl bulurum?"],
+              "slug": ["ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum"],
+              "olcum": ["AI ajan kurma hizmeti"],
+              "alinti": [{"kaynak": "IBM", "metin": "IBM yapay zekâ ajanını, görevi kendi başına yapan sistem diye tanımlıyor (IBM, What are AI agents)."}]}
 KIRMIZI = [
     ("ana: 'Üç robot sırayla çalışır' (main öncesi)", "index.html", _p("Üç robot sırayla çalışır: biri kaçağı teşhis eder."), "üç robot"),
     ("ana: '3 robotu çalıştırıyorum'", "index.html", _p("16 sistemi kurdum, 3 robotu çalıştırıyorum."), "üç robot"),
@@ -251,6 +329,19 @@ KIRMIZI = [
      '<script type="application/ld+json">{"description":"Recla’yı kuran robotların ve kullandıkları araçların tam listesi"}</script>', "Recla'yı kuran robot"),
     ("/robots: 'Recla’yı robotlar kurdu' (özne PCS Yazılım değil)", "robots.html", _p("Recla’yı robotlar kurdu."), "Recla'yı kurdu"),
     ("yatırımcı: kanıt bölümü yok (id=\"kanit\" düştü)", "yatirimci.html", _y().replace(' id="kanit"', ""), "kanıt bölümü"),
+    # ——— cevap türü "ajan" muafiyeti (şef kararı (i), 27 Eyl): Recla özneli cümle muaf değil ———
+    ("cevap: 'Recla bir ajan sunar' (Recla özneli, muaf listesi dolu)", "cevap/x.html", _p("Recla bir ajan sunar."), "ajan", _MUAF_SINA),
+    ("cevap: \"Recla'nın ajanı DM'lere cevap verir\" (Recla özneli)", "cevap/x.html", _p("Recla'nın ajanı DM'lere cevap verir."), "ajan", _MUAF_SINA),
+    ("cevap: 'Recla bugün bir ajan sunmuyor' (olumsuz da Recla özneli)", "cevaplar.html", _p("Recla bugün bir ajan sunmuyor."), "ajan", _MUAF_SINA),
+    ("cevap: muaf soru dışında serbest 'yapay zekâ ajanı' (türü yok)", "cevap/x.html",
+     _p("Öğrenciyim, yapay zekâ ajanlarıyla ilk müşterimi nasıl bulurum? Yapay zekâ ajanı listeyi hazırlar."), "ajan", _MUAF_SINA),
+    ("cevap: soru diye bildirilen Recla özneli cümle (muafiyet geçmez)", "cevap/x.html", _p("Recla bir ajan sunar mı?"),
+     "ajan", {"soru": ["Recla bir ajan sunar mı?"]}),
+    ("cevap: atıfsız alıntı (kaynak adı metinde yok)", "cevap/x.html", _p("Yapay zekâ ajanı görevi kendi başına yapar."),
+     "ajan", {"alinti": [{"kaynak": "IBM", "metin": "Yapay zekâ ajanı görevi kendi başına yapar."}]}),
+    ("cevap: bilinmeyen muafiyet türü ('genel')", "vaka/recla-geo/index.html", _p("Yapay zekâ ajanı."),
+     "ajan", {"genel": ["Yapay zekâ ajanı."]}),
+    ("vaka: muaf listesi boşken ölçüm satırı 'AI ajan kurma hizmeti'", "vaka/recla-geo/index.html", _p("31 AI ajan kurma hizmeti hayır"), "ajan", {}),
 ]
 YESIL = [
     ("ana: K51 kalıbı 'Recla üç adımda çalışır …'", "index.html",
@@ -284,24 +375,37 @@ YESIL = [
     ("/robots/kadro: 'onar-3 robotu' (görev adı, izinli yüzey)", "robots/kadro/index.html", _p("onar-3 robotu")),
     ("günlük: 'Denetçi de kadroda adlı robot olarak sayılır' (kapı koşmaz)", "robots/organizasyon/log/index.html",
      _p("Denetçi de kadroda adlı robot olarak sayılır.")),
+    # ——— cevap türü "ajan" muafiyeti: soru metni · slug · ölçüm satırı · atıflı alıntı geçer ———
+    ("cevap: ölçülmüş soru metni 'Öğrenciyim, yapay zekâ ajanlarıyla …' (soru, bağlantı metni olarak da)", "cevap/x.html",
+     _p('<a href="/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum">Öğrenciyim, yapay zekâ ajanlarıyla ilk müşterimi nasıl bulurum?</a>'), _MUAF_SINA),
+    ("cevap: JSON-LD adresindeki slug", "cevap/x.html",
+     '<script type="application/ld+json">{"url":"https://recla.app/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum"}</script>', _MUAF_SINA),
+    ("vaka: ölçüm satırı 'AI ajan kurma hizmeti' (tabloda hücre)", "vaka/recla-geo/index.html",
+     "<table><tr><td>31</td><td>AI ajan kurma hizmeti</td><td>hayır</td></tr></table>", _MUAF_SINA),
+    ("cevap: atıflı alıntı (IBM; bağlantı etiketi boşluğa iner)", "cevap/x.html",
+     _p('IBM yapay zekâ ajanını, görevi kendi başına yapan sistem diye tanımlıyor (<a href="https://www.ibm.com/">IBM, What are AI agents</a>).'), _MUAF_SINA),
+    ("cevap: 'Ajanslardan yandım' (ajans, muafiyet gerekmez)", "cevap/x.html", _p("Ajanslardan yandım."), {}),
 ]
 
 def sina():
     """Dönüş: [{tur, ad, beklenen, sonuc, sorun}] · kırmızıda sonuç DURDU ve beklenen ad sorunlarda olmalı; yeşilde GEÇTİ."""
     out = []
-    for ad, sayfa, belge, beklenen in KIRMIZI:
-        s = sorunlar(belge, sayfa)
+    for x_ in KIRMIZI:
+        ad, sayfa, belge, beklenen = x_[:4]
+        s = sorunlar(belge, sayfa, x_[4] if len(x_) > 4 else {})
         tutan = any(x.startswith(beklenen) or beklenen in x.split(" (")[0] for x in s)
         out.append({"tur": "kırmızı", "ad": ad, "sayfa": sayfa, "beklenen": beklenen,
                     "sonuc": "DURDU" if s else "KAÇTI", "tutan": tutan, "sorun": s[:3]})
-    for ad, sayfa, belge in YESIL:
-        s = sorunlar(belge, sayfa)
+    for x_ in YESIL:
+        ad, sayfa, belge = x_[:3]
+        s = sorunlar(belge, sayfa, x_[3] if len(x_) > 3 else {})
         out.append({"tur": "yeşil", "ad": ad, "sayfa": sayfa, "sonuc": "GEÇTİ" if not s else "DURDU", "sorun": s[:3]})
     return out
 
 def varsayilan_dosyalar():
     kume = ["index.html", "yatirimci.html", "hakkimizda.html", "llms.txt", "robots.html", "robots/kadro/index.html"]
     kume += sorted(p.relative_to(KOK).as_posix() for p in (KOK/"cevap").glob("*.html"))
+    kume += ["cevaplar.html", "vaka/recla-geo/index.html"]
     return [k for k in kume if (KOK/k).exists()]
 
 if __name__ == "__main__":

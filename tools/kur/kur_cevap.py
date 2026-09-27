@@ -1456,6 +1456,42 @@ def gelen_kapisi(hrefler):
     if yetim:
         dur("kardeş cevap sayfasından bağlantı gelmeyen sayfa: %s" % yetim)
 
+K51_MUAF_DOSYA = pathlib.Path("tools")/"kur"/"cevap-k51-muaf.json"
+
+def k51_muaf(M, c_veri, Y):
+    """K51 "ajan" muafiyeti (şef kararı (i), 27 Eyl), METNİN TÜRÜYLE: hangi alanı bastığını üretici bilir.
+      soru   · ölçülmüş hedef/ek sorunun kendi metni ölçüldüğü dilde (s["soru"][dil]) + sorgu parçaları + başlığın soru başı
+               (kendi_sayfasi kuralı: ilk '|'/':' öncesi, sorunun başıyla aynıysa)
+      slug   · sayfa adresi (JSON-LD url, bağlantı)
+      olcum  · vaka ölçüm satırları: 3. ölçümün sorguları + Claude 100 sorunun sorgu, alıntı ve firma adları (kamusal_kapisi ile aynı)
+      alinti · ek dosyasındaki "k51_alinti" (kaynağı adıyla anılan dış tanım); metin sayfa kaynağında birebir olmalı
+    Sorunun öbür dildeki çevirisi ölçülmüş metin değildir, muaf değil. Recla özneli cümle muafiyetle bile geçmez (k51.py)."""
+    soru, slug = [], []
+    for s in tum():
+        olculen = s["soru"][0] if s["dil"] == "tr" else s["soru"][1]
+        soru += [olculen] + [x.strip() for x in s["sorgu"].split("·") if x.strip()]
+        bas = re.split(r"[|:]", s["baslik"].replace(" · Recla", ""), maxsplit=1)[0].strip()
+        if katla(olculen).startswith(katla(bas)):
+            soru.append(bas)
+        slug.append(s["slug"])
+    olcum = [r["sorgu"] for r in M["o3"]["satirlar"]] + list(c_veri)
+    alinti = []
+    for dosya, x in CM.K51_ALINTI:
+        if not (isinstance(x, dict) and x.get("kaynak") and x.get("metin")):
+            dur("%s: k51_alinti ögesi {kaynak, metin} değil" % dosya)
+        s = next((y for y in CM.SAYFALAR_EK if y.get("_dosya") == dosya), None)
+        if s is None or x["metin"] not in json.dumps(s, ensure_ascii=False).replace('\\"', '"'):
+            dur("%s: k51_alinti metni sayfa kaynağında birebir yok: %r" % (dosya, x["metin"][:60]))
+        alinti.append({"kaynak": x["kaynak"], "metin": re.sub(r"\s+", " ", duz(x["metin"], Y)).strip(), "dosya": dosya})
+    return {"_not": "K51 cevap türü 'ajan' muafiyeti; kur_cevap.k51_muaf basar, elle yazılmaz (tools/kur/k51.py).",
+            "soru": sorted(set(soru)), "slug": sorted(set(slug)), "olcum": sorted(set(olcum)), "alinti": alinti}
+
+def k51_kapisi(ad, doc, muaf):
+    try:
+        O.k51_kapisi(doc, ad, muaf)
+    except O.K51Durdu as e:
+        dur(str(e).replace(". BASILMADI", ""))
+
 def ortak_kapilar(ad, doc):
     css_kapisi(doc, ad); hareket_kapisi(doc, ad); cip_kapisi(doc, ad, sozluk=json.loads(re.search(r"window\.RC_KIMLIK = (\{.*?\});\n", doc, re.S).group(1))); kunye_kapisi(doc, ad); terim_kapisi(doc, ad)
     for yer, t in (("sayfa", doc),):
@@ -1521,6 +1557,7 @@ def uret(hedef=None, sessiz=False):
     sorgular = [s["sorgu"] for s in tum()] + [r["sorgu"] for r in M["o3"]["satirlar"]]
     c_iz, c_veri = c100_izin(M["c100"])
     yeni = {"cevaplar", "vaka/recla-geo"} | {"cevap/" + s["slug"] for s in tum()}
+    muaf = k51_muaf(M, c_veri, Y)
     plan = []
     for s in tum():
         doc, S, bilgi = cevap_sayfasi(s, Y, hedef)
@@ -1555,6 +1592,7 @@ def uret(hedef=None, sessiz=False):
                     + [re.sub(r"<[^>]+>", " ", v) for v in list(S.tr.values()) + list(S.en.values())],
                     iz_, sq)
         ortak_kapilar(ad, doc)
+        k51_kapisi(ad, doc, muaf)                       # K51 (tek anlam): robot sayısı · "üç robot" · "ajan" (muafiyetle) · "kurdu"
         if ad in KAMUSAL_SAYFA:
             kamusal_kapisi(ad, doc, sq + [x for s in tum() for x in s["soru"]])
         gun = O.sayfa_tarihi(ad, doc)
@@ -1584,6 +1622,8 @@ def uret(hedef=None, sessiz=False):
         p.write_text(doc, encoding="utf-8")
     sm.write_text(xml, encoding="utf-8")
     lt.write_text(llms, encoding="utf-8")
+    (hedef/K51_MUAF_DOSYA).parent.mkdir(parents=True, exist_ok=True)
+    (hedef/K51_MUAF_DOSYA).write_text(json.dumps(muaf, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     if not sessiz:
         for ad, doc, S in son:
             print("%-118s %6d bayt · çip %3d · i18n %3d · varsayılan %s" % (ad, len(doc.encode("utf-8")), doc.count('<code class="k">'),
@@ -1591,9 +1631,11 @@ def uret(hedef=None, sessiz=False):
         n_ek = len(CM.SAYFALAR_EK)
         print("kapılar: site cümlesi %d birebir · sayı kaynağı · başlık/açıklama · tek h1 · kendi sayfası %d/%d (%d hedef + %d ek) · "
               "FAQPage = görünen · bağlantı (iç + dış %d adres, %d alan) · basılmaz (avukat · 6563) 0 · niyet çakışması 0 · "
-              "kişi/müşteri adı 0 · kaynak izi dayanağı · css · hareket · çip · künye · terim/ipucu · em dash 0"
+              "kişi/müşteri adı 0 · kaynak izi dayanağı · css · hareket · çip · künye · terim/ipucu · em dash 0 · "
+              "K51 %d/%d (ajan muafiyeti: soru %d · adres %d · ölçüm %d · alıntı %d)"
               % (n_site, len(tum()), len(tum()), len(CM.SAYFALAR), n_ek, len({h for v in dis_say.values() for h in v}),
-                 len({dis_alan(h) for v in dis_say.values() for h in v})))
+                 len({dis_alan(h) for v in dis_say.values() for h in v}), len(son), len(son),
+                 *(len(muaf[k]) for k in ("soru", "slug", "olcum", "alinti"))))
         print("site haritası: %d adres · llms.txt: '## Cevaplar' %d satır + vaka satırı" % (len(harita), len(satir)))
     return son
 
@@ -1638,6 +1680,9 @@ def sina():
         ("kaynağı olmayan sayı", lambda: s(2)["kisa"].update(tr=s(2)["kisa"]["tr"] + " Görünürlük %73 artar.")),
         ("ölçümde olan ama elle yazılmış sayı", lambda: s(7)["kisa"].update(en=s(7)["kisa"]["en"] + " Claude saw 537 addresses.")),
         ("başlık 60'tan uzun", lambda: s(1).update(baslik=s(1)["baslik"] + " ve daha fazlası")),
+        # K51 (şef kararı (i), 27 Eyl): Recla özneli "ajan" muafiyetle bile basılmaz; muaf türü olmayan "ajan" da basılmaz
+        ("K51: Recla özneli 'ajan' (kısa cevap)", lambda: s(5)["kisa"].update(tr=s(5)["kisa"]["tr"] + " Recla bir ajan sunar.")),
+        ("K51: muaf türü olmayan 'yapay zekâ ajanı'", lambda: s(5)["kisa"].update(tr=s(5)["kisa"]["tr"] + " Yapay zekâ ajanı hazırlar.")),
         ("açıklama 150'den kısa", lambda: s(1).update(aciklama="Kısa açıklama.")),
         ("hedef soru kendi sayfasıyla eşleşmiyor", lambda: s(7).update(slug="llm-nedir")),
         ("ölü iç bağlantı", lambda: s(1)["sss"][0].update(tr=s(1)["sss"][0]["tr"] + " [bak](/olmayan-sayfa)")),

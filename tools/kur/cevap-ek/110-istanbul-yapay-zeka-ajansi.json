@@ -126,8 +126,8 @@
      },
      {
       "tur": "p",
-      "tr": "Bu dört ad nasıl seçildi: 25 Eylül'de bir yapay zekâ ajanının web arama aracıyla (organik sonuçlar, ilk dokuz bağlantı) altı arama yapıldı ('Istanbul robot', 'Istanbul AI agency', 'İstanbul yapay zekâ ajansı', 'İstanbul yapay zekâ şirketi', 'AI automation agency Istanbul', 'İstanbul'da yapay zekâ ile otomasyon yapan firma'). Çıkan ajanslardan kendi sitesinde İstanbul sayfası olanlar alındı. Arama sonucu kişiye ve yere göre değişebilir.",
-      "en": "How these four were chosen: on 25 September six searches were run with an AI agent's web search tool (organic results, first nine links) ('Istanbul robot', 'Istanbul AI agency', 'İstanbul yapay zekâ ajansı', 'İstanbul yapay zekâ şirketi', 'AI automation agency Istanbul', 'İstanbul'da yapay zekâ ile otomasyon yapan firma'). Of the agencies that came up, those with an Istanbul page on their own site were taken. Search results can vary by person and place.",
+      "tr": "Bu dört ad nasıl seçildi: 25 Eylül'de bir yazılım robotunun web arama aracıyla (organik sonuçlar, ilk dokuz bağlantı) altı arama yapıldı ('Istanbul robot', 'Istanbul AI agency', 'İstanbul yapay zekâ ajansı', 'İstanbul yapay zekâ şirketi', 'AI automation agency Istanbul', 'İstanbul'da yapay zekâ ile otomasyon yapan firma'). Çıkan ajanslardan kendi sitesinde İstanbul sayfası olanlar alındı. Arama sonucu kişiye ve yere göre değişebilir.",
+      "en": "How these four were chosen: on 25 September six searches were run with a software robot's web search tool (organic results, first nine links) ('Istanbul robot', 'Istanbul AI agency', 'İstanbul yapay zekâ ajansı', 'İstanbul yapay zekâ şirketi', 'AI automation agency Istanbul', 'İstanbul'da yapay zekâ ile otomasyon yapan firma'). Of the agencies that came up, those with an Istanbul page on their own site were taken. Search results can vary by person and place.",
       "iz": []
      }
     ]
@@ -298,5 +298,19 @@
   "5,556": "aynı (EN yazımı)",
   "15": "Otterly.AI '15 search prompts'",
   "99": "Semrush '$ 99 /mo per domain billed annually'"
- }
+ },
+ "k51_alinti": [
+  {
+   "kaynak": "Tasaahil",
+   "metin": "[Tasaahil](https://www.tasaahil.com/): İstanbul merkezli olduğunu yazan yapay zekâ otomasyon ajansı; WhatsApp, randevu ve müşteri hizmeti ajanları kuruyor, Türkiye ve Körfez ülkelerinde çalışıyor."
+  },
+  {
+   "kaynak": "Remova Tech",
+   "metin": "[Remova Tech](https://www.removatech.com/istanbul-ai-agency.html): İstanbul için yapay zekâ otomasyonu, danışmanlık ve ajan geliştirme."
+  },
+  {
+   "kaynak": "RevenueBase",
+   "metin": "[RevenueBase](https://revenuebase.ai/companies/agentic-ai-companies/turkiye/istanbul) 14 Eylül'de güncellediği listesinde merkezi İstanbul'da olan 129 ajan tabanlı yapay zekâ şirketi sayıyor;"
+  }
+ ]
 }
