@@ -10,7 +10,7 @@
 // knowsAbout değerlerinin her biri sitede GÖRÜNEN bir cümleye dayanır (XJUqWH34 02-ALTYAZI-ASR-SES.txt:15 "I don't recommend
 // any of you pretend that something is implemented when it isn't."). Ders: 01M2JG0GSFXP8C8MCFX5BVW9QR kareler-ocr.jsonl:9564
 // "structured data (JSON-LD) present for the site's core entities (Organization, Product/Service, FAQ where applicable)".
-// Bilinen istisna: robots/hareket/index.html (PR #71'in sahipli dosyası; kur_hareket.py bir sonraki basımda ld_kurum()'dan alır).
+// Bilinen istisna yok: robots/hareket/index.html #71 birleştikten sonra kur_hareket.py ile yeniden basıldı (ld_kurum()), kurala girdi.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -21,9 +21,9 @@ const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KURUM = 'https://recla.app/#kurum';
 const MARKA = 'https://recla.app/#marka';
 const SAYFALAR = ['index.html', 'yatirimci.html', 'robots.html', 'hakkimizda.html', 'iletisim.html', 'kosullar.html',
-  'gizlilik.html', 'kvkk.html', 'randevu.html', 'vaka/danismanlik-gorunurluk/index.html', 'robots/kadro/index.html',
+  'gizlilik.html', 'kvkk.html', 'randevu.html', 'vaka/danismanlik-gorunurluk/index.html', 'robots/kadro/index.html', 'robots/hareket/index.html',
   ...['organizasyon', 'site', 'satis', 'kurulum', 'musteri-bulma'].map((a) => `robots/${a}/log/index.html`)];
-const ISTISNA = { 'robots/hareket/index.html': 'PR #71 sahipli dosya; bu dal basmaz' };
+const ISTISNA = {};
 // knowsAbout → [sayfa, sitede görünen cümle]. Değer yalnız cümlesi görünür metinde varsa geçer.
 const KAYNAK = {
   'Müşteri kaçağı teşhisi': ['index.html', 'On beş dakikalık müşteri kaçağı teşhisini al'],

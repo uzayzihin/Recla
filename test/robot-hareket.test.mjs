@@ -18,7 +18,7 @@
 //       sayfalı), görünürlük kuralı (portal metni + sahip etiketi), iki yeni okuma yolu, ajan betiğinin mantığı
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, chmodSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
@@ -78,16 +78,21 @@ test('1 · kırmızı: kümeye 0078\'de olmayan değer eklenirse eşlik kapısı
   assert.notDeepEqual(kume, [...SOZ.robot].sort());
 });
 
-const tmpSina = () => readdirSync(os.tmpdir()).filter((x) => x.startsWith('hareket-sina-')).sort();
+// Her test kendi geçici kökünü açar (TMPDIR olarak alt sürece verilir) ve sonunda siler. Önceden makinenin ortak os.tmpdir()'i
+// sayılıyordu: aynı anda koşan başka bir takımın hareket-sina-* klasörü bu testi kırmızıya çeviriyordu (#71 denetçisi, 27 Eyl).
+const yeniTmp = (t) => { const d = mkdtempSync(path.join(os.tmpdir(), 'recla-hareket-')); t.after(() => rmSync(d, { recursive: true, force: true })); return d; };
+const tmpSina = (kok) => readdirSync(kok).filter((x) => x.startsWith('hareket-sina-')).sort();
+const pyTmp = (tmp, ...a) => spawnSync('python3', a, { cwd: KOK, encoding: 'utf8', env: { ...process.env, N8N_API_KEY: '', TMPDIR: tmp } });
 const gitDurum = () => spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: KOK, encoding: 'utf8' }).stdout;
 
-test('2 · toplayıcı --sina: sahte müşteri adı · e-posta · jeton · yol · dal · sha → çıktıda 0; satıra sızan iz kapıda durur', () => {
-  const [once, tmpOnce] = [gitDurum(), tmpSina()];
-  const r = py('tools/kur/hareket.py', '--sina');
+test('2 · toplayıcı --sina: sahte müşteri adı · e-posta · jeton · yol · dal · sha → çıktıda 0; satıra sızan iz kapıda durur', (t) => {
+  const tmp = yeniTmp(t);
+  const once = gitDurum();
+  const r = pyTmp(tmp, 'tools/kur/hareket.py', '--sina');
   assert.equal(r.status, 0, r.stderr + r.stdout);
-  // H1: sınamada yazılan dosya 0 (depoda değişiklik yok, geçici klasör de kalmadı)
+  // H1: sınamada yazılan dosya 0 (depoda değişiklik yok, geçici klasör de kalmadı: bu testin kendi geçici kökü boş)
   assert.equal(gitDurum(), once, 'hareket.py --sina depoya dosya yazdı');
-  assert.deepEqual(tmpSina(), tmpOnce, 'hareket.py --sina geçici klasör bıraktı');
+  assert.deepEqual(readdirSync(tmp), [], 'hareket.py --sina geçici klasör bıraktı');
   assert.match(r.stdout, /çıktıda sır 0\/10/);
   const m = r.stdout.match(/KIRMIZI 2 kapı (\d+)\/(\d+) durdu/);
   assert.ok(m && m[1] === m[2] && Number(m[1]) >= 20, r.stdout);
@@ -112,6 +117,67 @@ test('2 · toplayıcı --sina: sahte müşteri adı · e-posta · jeton · yol �
   assert.ok(a4 && a4[1] === a4[2], 'adım silinmez: gizli adım sayılır');
   const a7 = r.stdout.match(/A7 kırmızı (\d+)\/(\d+) kapıda durdu · yazılan dosya 0/);
   assert.ok(a7 && a7[1] === a7[2] && Number(a7[1]) >= 7, r.stdout);
+});
+
+test('2 · geçici klasör yarışı: başka sürecin hareket-sina-* klasörü bu testin sayımını değiştirmez', (t) => {
+  const tmp = yeniTmp(t);
+  const ortakOnce = readdirSync(os.tmpdir()).filter((x) => x.startsWith('hareket-sina-')).sort();
+  const oncekiKendi = tmpSina(tmp);
+  // başka bir oturumun takımı koşarken ortak dizinde bir hareket-sina-* klasörü belirir (denetçinin gördüğü yarış)
+  const yabanci = mkdtempSync(path.join(os.tmpdir(), 'hareket-sina-'));
+  t.after(() => rmSync(yabanci, { recursive: true, force: true }));
+  // kırmızı: eski sayım (ortak os.tmpdir()) farkı görür, kod kusuru olmadan testi düşürürdü
+  assert.notDeepEqual(readdirSync(os.tmpdir()).filter((x) => x.startsWith('hareket-sina-')).sort(), ortakOnce);
+  // yeşil: kendi geçici kökü etkilenmez
+  assert.deepEqual(tmpSina(tmp), oncekiKendi);
+});
+
+// (c) Müşteri sözlüğü okunamazsa toplayıcı DURUR: çıkış kodu ≠ 0, gönderim yok. Kaynaklar ve gönderim sahte (ağ yok, gerçek dosya
+// okunmaz); yalnız sözlük gerçek kodla, RECLA_MUSTERILER'deki sahte dizinden okunur.
+const SOZLUK_KOSU = `import sys; sys.path.insert(0, "tools/kur"); import hareket as H
+H.oku_kayit = lambda **k: ([], set(), {})
+H.oku_git = lambda **k: ([], set())
+H.oku_konusma = lambda **k: ([], {"durum": "kurulmadi"})
+def oku_ajan(**k):
+    print("SOZLUK " + ",".join(sorted(k["sozluk"]))); return [], {"durum": "kurulmadi", "satir": 0}
+H.oku_ajan = oku_ajan
+H.yazici_surumu = lambda: (3, "sahte")
+def gonder_hepsi(*a, **k):
+    print("GONDERIM 1"); return []
+H.gonder_hepsi = gonder_hepsi
+H.main(["--gonder"])`;
+const sozlukKosu = (tmp, dizin) => spawnSync('python3', ['-c', SOZLUK_KOSU], { cwd: KOK, encoding: 'utf8',
+  env: { ...process.env, N8N_API_KEY: '', TMPDIR: tmp, RECLA_MUSTERILER: dizin } });
+
+test('2 · müşteri sözlüğü okunamazsa toplayıcı durur (yok · boş · bozuk · okunamaz) · sözlük varsa geçer', (t) => {
+  const tmp = yeniTmp(t);
+  const yaz = (d, ad, icerik) => { mkdirSync(d, { recursive: true }); writeFileSync(path.join(d, ad), icerik); };
+  const iyi = '# sahte\n| Şirket | Supervise (supervise.com.tr) |\n| Sahibi | Hanife Hanım |\n';
+  const durumlar = [['yok', path.join(tmp, 'yok'), /dizin yok/]];
+  mkdirSync(path.join(tmp, 'bos')); yaz(path.join(tmp, 'bos'), '_not.md', iyi);          // yalnız "_" ile başlayan dosya: müşteri 0
+  durumlar.push(['boş', path.join(tmp, 'bos'), /müşteri dosyası 0/]);
+  yaz(path.join(tmp, 'bozuk'), 'supervise.md', iyi); yaz(path.join(tmp, 'bozuk'), 'zeta.md', Buffer.from([0xff, 0xfe, 0x00, 0x41]));
+  durumlar.push(['bozuk (UTF-8 değil)', path.join(tmp, 'bozuk'), /2\/2\. dosya okunamadı \(UnicodeDecodeError\)/]);
+  if (process.getuid && process.getuid() !== 0) {
+    yaz(path.join(tmp, 'kilitli'), 'supervise.md', iyi); chmodSync(path.join(tmp, 'kilitli', 'supervise.md'), 0o000);
+    t.after(() => { try { chmodSync(path.join(tmp, 'kilitli', 'supervise.md'), 0o600); } catch {} });
+    durumlar.push(['okunamaz (izin)', path.join(tmp, 'kilitli'), /1\/1\. dosya okunamadı \(PermissionError\)/]);
+  }
+  for (const [ad, dizin, sebep] of durumlar) {
+    const r = sozlukKosu(tmp, dizin);
+    assert.notEqual(r.status, 0, `${ad}: toplayıcı durmadı (süzgeç sessizce açık kalırdı)\n${r.stdout}${r.stderr}`);
+    assert.ok(!r.stdout.includes('GONDERIM'), `${ad}: sözlük okunamadığı hâlde gönderim yapıldı`);
+    assert.ok(!r.stdout.includes('SOZLUK'), `${ad}: sözlük okunamadığı hâlde ajan kaynağı okundu`);
+    assert.match(r.stderr, /müşteri sözlüğü/, `${ad}: sebep görünür değil`);
+    assert.match(r.stderr, sebep, `${ad}: ${r.stderr}`);
+    assert.ok(!/supervise|hanife/i.test(r.stderr), `${ad}: hata metni müşteri adı taşıyor`);
+  }
+  yaz(path.join(tmp, 'iyi'), 'supervise.md', iyi);
+  const r = sozlukKosu(tmp, path.join(tmp, 'iyi'));
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  assert.match(r.stdout, /^SOZLUK supervise$/m);
+  assert.match(r.stdout, /^GONDERIM 1$/m);
+  assert.deepEqual(readdirSync(tmp).sort(), durumlar.length === 4 ? ['bos', 'bozuk', 'iyi', 'kilitli'] : ['bos', 'bozuk', 'iyi'], 'toplayıcı geçici köke dosya yazdı');
 });
 
 test('2 · sayfa üreticisi --sina: anlık dosyaya iz enjekte → basım durur', () => {
@@ -541,4 +607,131 @@ test('9 · /robots/hareket ajan bölümü: basılı hâl dürüst boş · betik 
   assert.equal(A.ustAd('envanter', 'en'), "inventory agent's assistant robot");
   assert.equal(A.sure(4000, 'tr'), '1 sa 7 dk');
   assert.equal(A.sure(null, 'en'), 'duration not measured');
+});
+
+// (b) Ajan listesinin isteği düşerse hata sessiz yutulmaz: konsola iz + veri hiç gelmediyse özet satırında okunur hata (#71 denetçisi,
+// 27 Eyl: boş .catch(function(){})). Önceki veri geldiyse o kalır, yalnız konsola iz düşer.
+function ajanCanli(fetchSahte, lang = 'tr') {
+  const s = oku('robots/hareket/index.html');
+  const js = [...s.matchAll(/<script>\n([\s\S]*?)\n<\/script>/g)].map((m) => m[1]).find((x) => x.includes('RC_AJAN'));
+  const oz = { textContent: 'basılı', nit: { 'data-i18n': '' }, removeAttribute(a) { delete this.nit[a]; }, setAttribute(a, v) { this.nit[a] = v; } };
+  const K = { getAttribute: (a) => (a === 'data-ha-kaynak' ? '/robots/hareket-ajan/' : '/robots/hareket-log/'),
+    querySelector: (q) => (q === '[data-ha-ozet-metin]' ? oz : null), querySelectorAll: () => [] };
+  const hatalar = [], araliklar = [];
+  const console = { error: (...a) => hatalar.push(a.join(' ')) };
+  const window = { fetch: fetchSahte, console };
+  const ctx = { window, fetch: fetchSahte, console, document: { querySelector: (q) => (q === '[data-ha]' ? K : null), documentElement: { lang }, hidden: false, addEventListener() {} },
+    setInterval: (f, ms) => araliklar.push([f, ms]), Intl, Date, Math, JSON, isNaN, String, Array, Object };
+  vm.runInNewContext(js, ctx);
+  return { oz, hatalar, yenile: () => araliklar.find((x) => x[1] === 300000)[0]() };
+}
+const bekle = () => new Promise((r) => setImmediate(r));
+
+test('9 · ajan listesi okunamazsa: özet satırında okunur hata + konsola iz (sessiz catch yok) · veri gelirse sayılar', async () => {
+  const gecerliCevap = { surum: 1, simdi: '2026-09-25T16:10:00+03:00', son_yazim: '2026-09-25T16:05:00+03:00', kosan: 0,
+    sayac: { toplam: 1480, s24: 3, g7: 12, rol: { 'kanit-toplayici': 13 } }, sayfa: 1, n: 50, sayfa_sayisi: 1, musteri_adlari: {}, kosular: [] };
+  const kirmizi = [
+    ['istek düştü', () => Promise.reject(new TypeError('Failed to fetch'))],
+    ['500', () => Promise.resolve({ ok: false, json: () => Promise.resolve(null) })],
+    ['bozuk gövde', () => Promise.resolve({ ok: true, json: () => Promise.resolve({ code: 'PGRST202' }) })],
+  ];
+  for (const [ad, f] of kirmizi) {
+    const c = ajanCanli(f); await bekle(); await bekle();
+    assert.equal(c.oz.textContent, 'Ajan koşuları canlı akıştan okunamadı; 5 dakikada bir yeniden denenir.', `${ad}: okunur hata yok`);
+    assert.ok('data-ha-hata' in c.oz.nit && !('data-i18n' in c.oz.nit), `${ad}: hata işareti`);
+    assert.equal(c.hatalar.length, 1, `${ad}: konsola iz düşmedi`);
+    assert.match(c.hatalar[0], /ajan koşuları okunamadı/);
+  }
+  const en = ajanCanli(kirmizi[0][1], 'en'); await bekle(); await bekle();
+  assert.equal(en.oz.textContent, 'Agent runs could not be read from the live feed; retried every 5 minutes.');
+  // yeşil: geçerli cevap → sayılar, hata işareti yok, konsol temiz
+  let sira = [() => Promise.resolve({ ok: true, json: () => Promise.resolve(gecerliCevap) })];
+  const y = ajanCanli(() => sira.shift()()); await bekle(); await bekle();
+  assert.equal(y.oz.textContent, '1 rol, 1.480 koşu');
+  assert.ok(!('data-ha-hata' in y.oz.nit));
+  assert.equal(y.hatalar.length, 0);
+  // önceki veri varken sonraki yenileme düşerse: sayılar kalır, konsola iz düşer
+  sira = [() => Promise.reject(new TypeError('Failed to fetch'))];
+  y.yenile(); await bekle(); await bekle();
+  assert.equal(y.oz.textContent, '1 rol, 1.480 koşu');
+  assert.equal(y.hatalar.length, 1);
+});
+
+// (f) K51 (27 Eyl, ders kararları 9): "Recla'yı kurdu" yalnız PCS Yazılım'dır; robotlar Recla'yı "inşa ediyor ve çalıştırıyor".
+// Nesnesi sistem olan "kurulum robotu", "kuruluyor", "kurulana dek" kalır (kök "kurul", bu kalıba girmez). Türkçe sözcük sınırı \b ile
+// değil harf bakışıyla (CLAUDE.md §1).
+const KURAN_AILESI = /(?<!\p{L})(kuran|kuruyor|kurdu|kurduğ|kurar)\p{L}*/gu;
+const kuranSay = (metin) => [...metin.matchAll(KURAN_AILESI)].filter((m) => {
+  const cumle = metin.slice(Math.max(0, metin.lastIndexOf('.', m.index) + 1), m.index);
+  return !cumle.includes('PCS Yazılım');
+}).map((m) => metin.slice(Math.max(0, m.index - 40), m.index + m[0].length));
+
+test('K51 · /robots/hareket: "kuran/kuruyor/kurdu" ailesi 0 (öznesi PCS Yazılım hariç) · robotlar Recla\'yı inşa ediyor', () => {
+  const s = oku('robots/hareket/index.html');
+  assert.deepEqual(kuranSay(s), [], 'basılı sayfada (görünür metin + dil sözlüğü)');
+  assert.deepEqual(kuranSay(oku('tools/kur/kur_hareket.py')), [], 'üretici kaynağında');
+  assert.match(gorunur(s), /Recla'yı inşa eden robotların/);
+  assert.match(s, /robots building Recla/);
+  // kırmızı: eski cümle ve öteki çekimler yakalanır; nesnesi sistem olanlar ve PCS Yazılım öznesi geçer
+  for (const kotu of ["Recla'yı kuran robotların işi", "Recla'yı Recla'nın robotları kuruyor.", 'Robotlar Recla\'yı kurdu.']) {
+    assert.equal(kuranSay(kotu).length, 1, kotu);
+  }
+  for (const iyi of ['kurulum robotu', 'yeni sürüm canlıya kuruluyor', 'o ölçüm kurulana dek', "Recla'yı PCS Yazılım kurdu."]) {
+    assert.deepEqual(kuranSay(iyi), [], iyi);
+  }
+});
+
+// /robots "Canlı hareket" ve /robots/hareket ortak betiği: istek düşerse hata sessiz yutulmaz (şef kararı, #88; eski boş
+// .catch(function(){})). Konsola iz + veri hiç gelmediyse durum satırında okunur hata; önceki veri korunur; boş liste (D5) hata değil.
+function hareketCanli(dosya, fetchSahte, lang = 'tr') {
+  const s = oku(dosya);
+  const js = [...s.matchAll(/<script>\n([\s\S]*?)\n<\/script>/g)].map((m) => m[1]).find((x) => x.includes('RC_HAREKET'));
+  assert.ok(js, `${dosya}: canlı hareket betiği yok`);
+  const sinif = () => { const k = new Set(); return { add: (...a) => a.forEach((x) => k.add(x)), remove: (...a) => a.forEach((x) => k.delete(x)), has: (x) => k.has(x) }; };
+  const nit = (o) => Object.assign(o, { nit: {}, removeAttribute(a) { delete this.nit[a]; }, setAttribute(a, v) { this.nit[a] = v; } });
+  const kutu = nit({ classList: sinif() }), yazi = nit({ textContent: 'Basılı son durum: …' });
+  yazi.nit['data-i18n'] = '';
+  const K = { getAttribute: (a) => (a === 'data-hk-kip' ? 'ozet' : '/robots/hareket.json'),
+    querySelector: (q) => (q === '[data-hk-durum]' ? kutu : q === '[data-hk-durum-metin]' ? yazi : null), querySelectorAll: () => [] };
+  const hatalar = [], notlar = [], araliklar = [];
+  const console = { error: (...a) => hatalar.push(a.join(' ')), info: (...a) => notlar.push(a.join(' ')) };
+  const window = { fetch: fetchSahte, console };
+  const ctx = { window, fetch: fetchSahte, console, document: { querySelector: (q) => (q === '[data-hk]' ? K : null), documentElement: { lang }, hidden: false, addEventListener() {} },
+    setInterval: (f, ms) => araliklar.push([f, ms]), Intl, Date, Math, JSON, isNaN, String, Array, Object };
+  vm.runInNewContext(js, ctx);
+  return { kutu, yazi, hatalar, notlar, yenile: () => araliklar.find((x) => x[1] === 300000)[0]() };
+}
+
+test('5 · canlı hareket okunamazsa: durum satırında okunur hata + konsola iz (sessiz catch yok) · veri gelirse canlı · boş liste hata değil', async () => {
+  const simdi = new Date().toISOString();
+  const gecerliCevap = { surum: 1, simdi, son_yazim: simdi, sayac: { s24: 1, g7: 1, sonuc: {}, tur: {} },
+    son: [{ zaman: simdi, robot: SOZ.robot[0], sonuc: SOZ.sonuc[0], tur: 'kosu', tr: 'bir görevi koştu', en: 'ran a task', kanit_yolu: null, pr: null }] };
+  const cevap = (v, ok = true) => () => Promise.resolve({ ok, json: () => Promise.resolve(v) });
+  const kirmizi = [['istek düştü', () => Promise.reject(new TypeError('Failed to fetch'))], ['500', cevap(null, false)], ['bozuk gövde', cevap({ code: 'PGRST202' })]];
+  for (const dosya of ['robots.html', 'robots/hareket/index.html']) {
+    for (const [ad, f] of kirmizi) {
+      const c = hareketCanli(dosya, f); await bekle(); await bekle();
+      assert.equal(c.yazi.textContent, 'Canlı akış okunamadı; aşağıdaki liste basılı son durumdur. 5 dakikada bir yeniden denenir.', `${dosya} · ${ad}: okunur hata yok`);
+      assert.ok(c.kutu.classList.has('hk-durdu') && 'data-hk-hata' in c.kutu.nit && !('data-i18n' in c.yazi.nit), `${dosya} · ${ad}: hata biçimi`);
+      assert.equal(c.hatalar.length, 1, `${dosya} · ${ad}: konsola iz düşmedi`);
+      assert.match(c.hatalar[0], /canlı hareket okunamadı/);
+    }
+    const en = hareketCanli(dosya, kirmizi[0][1], 'en'); await bekle(); await bekle();
+    assert.equal(en.yazi.textContent, 'The live feed could not be read; the list below is the printed snapshot. Retried every 5 minutes.');
+    // D5: geçerli ama boş liste → basılı son durum kalır, hata metni yok, konsola yalnız not
+    const bos = hareketCanli(dosya, cevap({ ...gecerliCevap, son: [] })); await bekle(); await bekle();
+    assert.equal(bos.yazi.textContent, 'Basılı son durum: …');
+    assert.equal(bos.hatalar.length, 0); assert.equal(bos.notlar.length, 1);
+    // yeşil: veri gelir → canlı; sonraki yenileme düşerse veri korunur, konsola iz düşer
+    let sira = [cevap(gecerliCevap)];
+    const y = hareketCanli(dosya, () => sira.shift()()); await bekle(); await bekle();
+    assert.match(y.yazi.textContent, /^Canlı · son güncelleme /, dosya);
+    assert.ok(y.kutu.classList.has('hk-canli') && !('data-hk-hata' in y.kutu.nit));
+    assert.equal(y.hatalar.length, 0);
+    const onceki = y.yazi.textContent;
+    sira = [() => Promise.reject(new TypeError('Failed to fetch'))];
+    y.yenile(); await bekle(); await bekle();
+    assert.equal(y.yazi.textContent, onceki, `${dosya}: önceki veri korunmadı`);
+    assert.equal(y.hatalar.length, 1);
+  }
 });

@@ -199,8 +199,9 @@ bekçisi kaydı alınmaz. Supabase `events` satırları ████: kasada ser
    `"robot-hareket|robot-hareket*|RECLA_HAREKET_SIR"` → `EK_SIR=robot-hareket n8n.sh credential httpHeaderAuth "Recla Robot Hareket" name=X-Recla-Hareket value=--kasa:RECLA_HAREKET_SIR --uygula`
    → `n8n.sh import n8n-workflows/robot-hareket.json --cred httpHeaderAuth:recla-robot-hareket=<id>:"Recla Robot Hareket" --cred postgres:recla-postgres=0RrRQGJ2Gsb7UA1J:"Recla Supabase Postgres" --uygula`
    → `kasa.sh n8n-api,robot-hareket -- python3 tools/kur/hareket.py --gonder` (beklenen: `gönderildi: N satır → 200`).
-3. **launchd:** ayrı bir main çalışma kopyası (ör. `git -C ~/Documents/\$/Recla worktree add ~/Documents/Recla/hareket-toplayici origin/main`),
-   sonra `sed -e "s#__DEPO__#$HOME/Documents/Recla/hareket-toplayici#g" -e "s#__HOME__#$HOME#g" tools/launchd/app.recla.hareket.plist > ~/Library/LaunchAgents/app.recla.hareket.plist`
+3. **launchd:** toplayıcı kendi bağımsız klonundan koşar (worktree değil): `git clone git@github.com:uzayzihin/Recla.git ~/.recla/hareket-toplayici`,
+   sonra `sed -e "s#__DEPO__#$HOME/.recla/hareket-toplayici#g" -e "s#__HOME__#$HOME#g" tools/launchd/app.recla.hareket.plist > ~/Library/LaunchAgents/app.recla.hareket.plist`
+   (yüklü plist bunu çağırır: `/bin/bash $HOME/.recla/hareket-toplayici/tools/launchd/hareket-topla.sh`)
    → `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/app.recla.hareket.plist` → `tail ~/Library/Logs/recla-hareket.log`.
    ████ ölçülmedi: arka plandaki bash'in `~/Documents` erişimi (macOS izin penceresi) ilk koşuda istenebilir; günlükte "Operation not permitted" görülürse izin verilir.
 
@@ -226,8 +227,10 @@ python3 tools/kur/kur_musteri.py recla && python3 tools/kur/kur_musteri.py super
 ```
 
 **Sıra (şef):** (1) `0082` canlıya, BİRLEŞMEDEN ÖNCE (geri uyumlu; yeni okuma yolları birleşince ilk istekte bu fonksiyonları
-arar) · (2) birleştir · (3) toplayıcı döngüsü bu kodun olduğu çalışma kopyasına geçer (bugün `~/Documents/Recla/robots-canli`,
-`Robotlar/motor/hareket-dongu.sh`); okuyucu `"yazici": 2` dediğinde toplayıcı sürüm 2 gönderir, satırlar sahibiyle portala düşer.
+arar) · (2) birleştir · (3) toplayıcının klonu main'e çekilir: launchd `app.recla.hareket` → `~/.recla/hareket-toplayici`
+(bağımsız klon). `hareket-topla.sh` yalnız `git fetch` yapar, checkout yapmaz; kopya kendiliğinden main'e geçmez:
+`git -C ~/.recla/hareket-toplayici pull --ff-only origin main`. Okuyucu `"yazici": 2` dediğinde toplayıcı sürüm 2 gönderir,
+satırlar sahibiyle portala düşer.
 Basılı son durum (`hareket-son.json`) bu değişiklikte tazelenmedi: tazelemek `robots.html`'in kesitle yeniden basımını ister
 (test `4`, sayı eşliği).
 
