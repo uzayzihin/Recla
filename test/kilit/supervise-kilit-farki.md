@@ -286,3 +286,9 @@ satırları "ilk ekleme"dir (bu PR'ın kendi eklemesi).
 | dosya | anahtar | eski | yeni | gerekçe | metin farkı |
 |---|---|---|---|---|---|
 | supervise-girdi-envanter.md | (dosya) | f928dcd7cb64e44863614083f3a941e1a821dd4582215f414c070d1359ac3f29 | 7b19ff7cdef9447061e474b9f189d7afa58addc1fde41c77a3ed9096743b5553 | supervise-celiski 27 Eyl: v7 yeni girdi satırı ölçüldü (süre · Bing · görüşme cümleleri v7'den) | depoda: git diff origin/main -- test/kilit/supervise-girdi-envanter.md |
+
+## 2026-09-28 01:06:42 · envanter_olc.py · supervise-girdi-envanter.md
+
+| dosya | anahtar | eski | yeni | gerekçe | metin farkı |
+|---|---|---|---|---|---|
+| supervise-girdi-envanter.md | (dosya) | 7b19ff7cdef9447061e474b9f189d7afa58addc1fde41c77a3ed9096743b5553 | 85cccfc107ecbd344bbaf7c41548f4aeb02007828d48da2a5869c8e37d9e8399 | supervise-celiski 28 Eyl öz-denetim onarımı: v7 ek süre cümlesi dayanağa eklendi, main birleşmesi (#75 · #96 · #98) sonrası yeniden ölçüm | depoda: git diff origin/main -- test/kilit/supervise-girdi-envanter.md |
