@@ -48,6 +48,7 @@ ACIKLAMA = [   # (belirteç deseni, ne okunuyor): koddan (kur_musteri.py); satı
     (r"KOK/Bilinc/recla/vakalar/.*\.izin\.json$", "tam adres izni: durum 'İZİN VAR', kapsam 'site adresi' (yalnız kapı)"),
     (r"KOK/Bilinc/recla/kararlar-22eyl/1-supervise-teklif\.md$", "teklif: DAHİL · HARİÇ · GEREKENLER tabloları, ödeyen müşteri, başlık saati, ölçüt satırı, teslim çizelgesi, 'Aynı gün' satırı (teklif_oku)"),
     (r"KOK/Bilinc/recla/OLGULAR\.md$", "imza: kurucu · e-posta · telefon (üç alan)"),
+    (r"KOK/Bilinc/recla/kararlar-24eyl/supervise-paket/PILOT-ANLASMASI-v7\.md$", "basılı pilot anlaşması v7: §3 kurulum günü · §2 m.8 Bing kaydı · §6 görüşme günü · §8 iki görüşme satırı ve onay cümlesi (sozlesme_oku)"),
     (r"KOK/Bilinc/kartlar/[^/]+/[^/]+\.md$", "kart: başlık (kampüs adı balona; kaynak başlığı yalnız kapıya) · NE ÖĞRETİYOR (nötr adın dayanağı) · metin (balon sözünün kaynağı)"),
     (r"KOK/Masters/.*/00-DERS\.md$", "ham ders: klasörün kimliği taşıyıp taşımadığı (söz kaynağının doğrulaması)"),
     (r"KOK/Masters/.*/02-ALTYAZI.*$", "ham ders altyazısı: balon sözünün birebir kaynağı (söz kartta yoksa)"),
