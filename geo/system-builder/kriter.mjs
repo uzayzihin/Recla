@@ -71,7 +71,11 @@ export const KRITERLER = [
   // Ders sözlüğünde olup v1'de eksik kalanlar (GEO-DERS-DERIN §1, 28 Eyl 01:1x):
   { kod: 'K16', ad: 'Forum ve topluluk (Reddit, Quora)', ders: ['K13'], govde: ['reddit', 'quora', 'forum', 'topluluk', 'community', 'eksi sozluk', 'discussion'], recla: 'dış anılma (forum cevabı) — dış aksiyon, kullanıcı' },
   { kod: 'K17', ad: 'Yazar kimliği ve yetkinlik', ders: ['K8'], govde: [/(^|[^a-z])authors?([^a-z]|$)/, 'yazar', 'credential', 'biyografi', /(^|[^a-z])bio([^a-z]|$)/, 'kurucu', 'founder'], recla: 'yazar/kurucu kutusu + Person JSON-LD' },
-  { kod: 'K18', ad: 'Rakip karşılaştırma sayfası', ders: ['K11'], govde: ['comparison', 'karsilastirma', /(^|[^a-z])vs\.?([^a-z]|$)/, 'versus', 'alternatif', 'alternative'], recla: '/cevap/geo-araclari-ve-hizmetleri-karsilastirma türü sayfa' },
+  { kod: 'K18', ad: 'Rakip karşılaştırma sayfası', ders: ['K11'], govde: [
+    // yalnız YAYIN TÜRÜ: şirketin yayımladığı karşılaştırma sayfası/içeriği. Modelin kendi yaptığı karşılaştırma ("karşılaştırma
+    // yapmadım", "creator vs agency", tablo) kriter değildir (28 Eyl denetçisi @30d7e85: T1'deki 5 isabetin 5'i bu türdendi).
+    /(karsilastirma(li)?|comparison|alternatif|alternatives?)[^.\n]{0,25}(sayfa|icerik|yazi|makale|page|content|article|post)/,
+    /(^|[^a-z])(vs|versus)\.? (page|pages|sayfa)/], recla: '/cevap/geo-araclari-ve-hizmetleri-karsilastirma türü sayfa' },
 ];
 
 /** Tek metinde geçen kriter kodları (her kriter en çok bir kez). */

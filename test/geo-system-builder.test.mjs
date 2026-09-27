@@ -180,13 +180,18 @@ const YANLIS_POZITIF = [
   ['It looked authoritative; authorization flow.', 'K17'],  // author → authoritative/authorization
   ['Add LocalBusiness schema.', 'K06'],                     // local → şema adı
   ['I currently think so.', 'K07'],                         // current → currently
+  // @30d7e85 ek bulgular: modelin kendi karşılaştırması K18 değildir
+  ['Şirketler hakkında güncel bir karşılaştırma yapmadım.', 'K18'],
+  ['Target customer: creator vs agency vs brand', 'K18'],
+  ['I can build a 10-criteria comparison matrix for you.', 'K18'],
 ];
 test('kriter çıkarımı: gerçek külliyattaki yanlış pozitifler kriter DOĞURMAZ', () => {
   for (const [m, kod] of YANLIS_POZITIF) assert.ok(!kriterBul(m).includes(kod), `${kod} yanlış: ${m}`);
 });
 test('kriter çıkarımı: aynı gövdelerin DOĞRU kullanımları hâlâ eşleşir', () => {
   for (const [m, kod] of [['Basında yer aldı.', 'K08'], ['BASINDA haber oldu', 'K08'], ['Ulusal basın bülteni', 'K08'], ['İtibarı yüksek', 'K11'],
-    ['Konumu İstanbul', 'K06'], ['Müşteri yorumları', 'K03'], ['Google puanı 4,8', 'K03'], ['author bio with credentials', 'K17'], ['current pricing', 'K07']]) {
+    ['Konumu İstanbul', 'K06'], ['Müşteri yorumları', 'K03'], ['Google puanı 4,8', 'K03'], ['author bio with credentials', 'K17'], ['current pricing', 'K07'],
+    ['Karşılaştırmalı içerikler yayınlayın', 'K18'], ['5. Karşılaştırma / alternatif içerikleri', 'K18'], ["Cheerful's own comparison article says", 'K18'], ['Publish a vs page', 'K18']]) {
     assert.ok(kriterBul(m).includes(kod), `${kod} kaçtı: ${m}`);
   }
 });
@@ -206,6 +211,14 @@ test('Recla sözcüğü: Reclaim sayılmaz; Recla\'nın ve recla.app sayılır',
   assert.equal(RECLA.test('Reclaim.ai and reclaimed time'), false);
   assert.equal(RECLA.test("Recla'nın fiyatı"), true);
   assert.equal(RECLA.test('see https://recla.app/cevap/x'), true);
+  // ad listesinde "Reclaim.ai" Recla sırası sayılmaz (@30d7e85: "Reclaim.ai" 1. sıra sayılıyordu)
+  const k = kayitYap('x', ['soru', 'T1', 'T2', 'T3']);
+  k.turlar[1] = { rol: 'assistant', metin: 'Reclaim.ai — calendar', tamam: true, kaynaklar: [{ url: 'https://reclaim.ai/', baslik: 'Reclaim' }], varliklar: ['Reclaim.ai', 'Motion'] };
+  const r = soruIsle('q99', k);
+  assert.equal(r.sira, null);
+  assert.equal(r.reclaAnildi.ilkCevap, false);
+  assert.equal(r.reclaAnildi.ilkKaynak, false);
+  assert.equal(r.reclaAnildi.herhangiTur, false);
 });
 
 // ── 4 · Önce-sonra doğrulayıcı: beyan asla kanıt değildir ────────────────────────────────────────────────
@@ -295,4 +308,18 @@ test('tarayıcı betiği engel listesi motor kapısıyla aynı sonucu verir', ()
     ['', 'Sign up and repeat your request.'], ['', "You've reached our limit of messages"], ['https://chatgpt.com/uc/1', 'ChatGPT said: normal cevap'],
   ];
   for (const [url, metin] of KULLIYAT) assert.equal(w.__gsbEngel(url, metin), engelTespit({ url, metin }), `${url} | ${metin}`);
+});
+
+test('isle: koşu sayısı dosyalardan hesaplanır (sabit "koşu: 1" değil)', async () => {
+  const { kosuIsle, tabloMd } = await al('isle.mjs');
+  const kok = mkdtempSync(path.join(tmpdir(), 'gsb-isle-'));
+  const { mkdirSync } = await import('node:fs');
+  mkdirSync(path.join(kok, 'chatgpt'));
+  const plan = takipPlani('tr', null);
+  const soru = 'stratejik satış nedir, yapay zekâ ile nasıl yapılır';
+  const k = JSON.stringify(kayitYap('o1', [soru, ...plan.map((p) => p.metin)]));
+  for (const f of ['q01.json', 'q01-r2.json']) writeFileSync(path.join(kok, 'chatgpt', f), k);
+  assert.match(tabloMd(kosuIsle(kok, 'chatgpt')), /koşu: 2 \(ders eşiği ≥ 3; sıra iddiası yok\)/);
+  writeFileSync(path.join(kok, 'chatgpt', 'q01-r3.json'), k);
+  assert.match(tabloMd(kosuIsle(kok, 'chatgpt')), /koşu: 3 \(ders eşiği ≥ 3 sağlandı\)/);
 });

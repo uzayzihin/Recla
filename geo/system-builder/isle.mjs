@@ -3,7 +3,7 @@
 //   aynı-oturum sınaması (takip.ayniOturum) · soru tablosu · kriter tablosu (hipotez) · kaynak türü sayımı · kriter fişi (pr-fisi).
 // Kullanım: node geo/system-builder/isle.mjs <kayit-dizini> [--motor chatgpt] [--engel-json <dosya>]
 //   Çıktı: <kayit>/sonuc.json · <kayit>/tablo.md · <kayit>/kriter-fisi.md
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { takipPlani, ayniOturum } from './takip.mjs';
@@ -25,13 +25,20 @@ export function kosuIsle(kayitDizini, motor = 'chatgpt', engeller = []) {
     satir.push({ ...s, olculdu: true, zaman: kayit.zaman, oturum: kayit.oturum, ayniOturum: oturum, ...soruIsle(s.q, kayit) });
   }
   const gecerli = satir.filter((x) => x.olculdu && x.ayniOturum.tamam);
-  return { motor, sorular, satir, tablo: kriterTablosu(gecerli), engeller };
+  // koşu sayısı dosyalardan: qNN.json + qNN-rK.json (kayıt sunucusunun izinli tekrar adları); sabit metin değil (denetçi @30d7e85)
+  const md = path.join(kayitDizini, motor);
+  const dosyalar = existsSync(md) ? readdirSync(md) : [];
+  const kosuSay = sorular.map((s) => dosyalar.filter((f) => new RegExp(`^${s.q}(-r[1-9])?\\.json$`).test(f)).length).filter((n) => n > 0);
+  const kosu = kosuSay.length ? { en_az: Math.min(...kosuSay), en_cok: Math.max(...kosuSay) } : { en_az: 0, en_cok: 0 };
+  return { motor, sorular, satir, tablo: kriterTablosu(gecerli), engeller, kosu };
 }
 
 export function tabloMd(sonuc) {
   const t = [];
   // ders C1: konum ve koşu sayısı her tabloda (Ç3 · Ç4)
-  t.push(`Motor: ${sonuc.motor} · koşu: 1 (ders eşiği ≥ 3; sıra iddiası yok) · konum: ${sonuc.konum || '[ÖLÇÜLMEDİ] motor ayarı yok (girişsiz), IP ülkesi kaydedilmedi'}`, '');
+  const k = sonuc.kosu || { en_az: 0, en_cok: 0 };
+  const kosuMetni = (k.en_az === k.en_cok ? `${k.en_az}` : `${k.en_az}-${k.en_cok}`) + (k.en_az >= 3 ? ' (ders eşiği ≥ 3 sağlandı)' : ' (ders eşiği ≥ 3; sıra iddiası yok)');
+  t.push(`Motor: ${sonuc.motor} · koşu: ${kosuMetni} · konum: ${sonuc.konum || '[ÖLÇÜLMEDİ] motor ayarı yok (girişsiz), IP ülkesi kaydedilmedi'}`, '');
   t.push(`| q | Dil | Sorgu | Aynı oturum | İlk cevaptaki adlar (sıra) | Kaynak (türler) | Recla | Kriter beyanı (T1/T2/T3) | Seçim beyanı (T1-T2) |`, '|---|---|---|---|---|---|---|---|---|');
   for (const s of sonuc.satir) {
     if (!s.olculdu) { t.push(`| ${s.q} | ${s.dil} | ${s.sorgu} | ÖLÇÜLEMEDİ: ${s.sebep} | | | | | |`); continue; }
