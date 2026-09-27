@@ -6,7 +6,7 @@ import os, pathlib, re, sys, json
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 # Künye TEK kaynaktan (F7b): kaşe OLGULAR.md'den kur_ortak.KASE'ye okunur; altbilgi, hukuk metinlerindeki şirket bloğu ve
 # JSON-LD kurum düğümü aynı dizgeyi basar (kETG9fgX NAP birebir).
-from kur_ortak import KASE, kunye, ld_kurum, kunye_kapisi, KunyeDurdu, sayi_ayrilma_eki, terim_kapisi, IzDurdu
+from kur_ortak import KASE, kunye, ld_kurum, kunye_kapisi, KunyeDurdu, sayi_ayrilma_eki, terim_kapisi, IzDurdu, k51_kapisi, K51Durdu
 # Sayfa tarihi TEK kaynaktan (öz-denetim 7. tur engel 1-2): sitemap lastmod · "Son güncelleme" · dateModified.
 from kur_ortak import sayfa_tarihi, tarih_yaz, tarih_beyanlari, tarih_uzun, TarihDurdu
 import kur_ortak as _ko
@@ -162,6 +162,11 @@ def iz_ekle(dosya="hakkimizda.html"):
 
 # --- /randevu (PR #30 ile geldi): kendi deyimini kullanıyor (.ust/.marka/.alt), hukuk çerçevesi basılmaz.
 # Satır 1 ihlali: logo olarak "Rc" ikonu (icon.svg) kullanıyordu; "Rc" yalnız favicon/ikon olmalı.
+# D9 (25 Eyl, GEO Teknik robotu): başlık 58, açıklama 157 karakter (TBhS34km 50-60 · 150-160); ikisi de sayfanın kendi
+# cümleleri (önceki meta açıklaması + giriş paragrafı + h1). randevu.html'in <title>, meta, og ve WebPage düğümü bu ikisiyle aynı.
+RANDEVU_BASLIK = "On beş dakikalık müşteri kaçağı teşhisi · saat seç · Recla"
+RANDEVU_ACIKLAMA = ("On beş dakika. İşletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. "
+                    "Ücretsiz, bir kez, yükümlülük yok. Kendine bir saat seç.")
 def randevu_yama():
     p = HEDEF/"randevu.html"
     if not p.exists(): return "dosya yok"
@@ -179,8 +184,8 @@ def randevu_yama():
     if "og:image" not in s:
         og = ('\n  <meta property="og:type" content="website">'
           '\n  <meta property="og:url" content="https://recla.app/randevu">'
-          '\n  <meta property="og:title" content="On beş dakikalık teşhis · saat seç · Recla">'
-          '\n  <meta property="og:description" content="On beş dakika. İşletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Ücretsiz, bir kez, yükümlülük yok.">'
+          '\n  <meta property="og:title" content="' + RANDEVU_BASLIK + '">'
+          '\n  <meta property="og:description" content="' + RANDEVU_ACIKLAMA + '">'
           '\n  <meta property="og:image" content="https://recla.app/public/og-recla.png">'
           '\n  <meta property="og:image:width" content="1200">'
           '\n  <meta property="og:image:height" content="630">'
@@ -189,6 +194,32 @@ def randevu_yama():
                       '<link rel="canonical" href="https://recla.app/randevu">' + og, 1); d += 1
     p.write_text(s, encoding="utf-8")
     return "%d düzeltme" % d
+
+def randevu_meta():
+    """D9: <title> · meta açıklaması · og:title · og:description · WebPage adı ve açıklaması RANDEVU_* ile aynı olur.
+    Tekrar koşturulabilir (ikinci koşuda değişiklik 0). Uzunluk aralık dışıysa MetaDurdu: sayfa yazılmaz."""
+    from kur_ortak import uzunluk_kapisi
+    uzunluk_kapisi(RANDEVU_BASLIK, RANDEVU_ACIKLAMA, "randevu.html")
+    p = HEDEF/"randevu.html"
+    if not p.exists(): return "dosya yok"
+    s = eski = p.read_text(encoding="utf-8")
+    import html as _h
+    b, a = _h.escape(RANDEVU_BASLIK, quote=True), _h.escape(RANDEVU_ACIKLAMA, quote=True)
+    s = re.sub(r"<title>[^<]*</title>", lambda _: "<title>" + b + "</title>", s, count=1)
+    s = re.sub(r'<meta name="description" content="[^"]*">', lambda _: '<meta name="description" content="' + a + '">', s, count=1)
+    s = re.sub(r'<meta property="og:title" content="[^"]*">', lambda _: '<meta property="og:title" content="' + b + '">', s, count=1)
+    s = re.sub(r'<meta property="og:description" content="[^"]*">', lambda _: '<meta property="og:description" content="' + a + '">', s, count=1)
+    def ld_(m_):
+        d = json.loads(m_.group(1))
+        for n in d.get("@graph") or [d]:
+            if n.get("@id") == "https://recla.app/randevu#sayfa":
+                n["name"], n["description"] = RANDEVU_BASLIK, RANDEVU_ACIKLAMA
+        g = json.dumps(d, ensure_ascii=False, separators=(",", ":"))
+        g = g.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+        return '<script type="application/ld+json">' + g + "</script>"
+    s = re.sub(r'<script type="application/ld\+json">(.*?)</script>', ld_, s, flags=re.S)
+    if s == eski: return "güncel"
+    p.write_text(s, encoding="utf-8"); return "başlık ve açıklama yazıldı"
 
 # --- /ret · ÇİFT MARKA düzeltmesi (denetçi #28 bulgusu, kusur bu betikte).
 # yama() sayfaya <header> ekledi ama kartın İÇİNDEKİ eski marka bloğunu (nokta + Recla)
@@ -225,8 +256,8 @@ def randevu_jsonld():
     from kur_ortak import ld_kurum
     graf = {"@context":"https://schema.org","@graph":[ld_kurum(),
       {"@type":"WebPage","@id":"https://recla.app/randevu#sayfa","url":"https://recla.app/randevu",
-       "name":"On beş dakikalık teşhis · saat seç · Recla",
-       "description":"On beş dakika. İşletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Ücretsiz, bir kez, yükümlülük yok.",
+       "name":RANDEVU_BASLIK,
+       "description":RANDEVU_ACIKLAMA,
        "inLanguage":"tr","isPartOf":{"@id":"https://recla.app/#site"},"about":{"@id":"https://recla.app/#kurum"},
        "primaryImageOfPage":"https://recla.app/public/og-recla.png"}]}
     g = json.dumps(graf, ensure_ascii=False, separators=(",",":"))
@@ -569,6 +600,11 @@ def _ld_tazele(s):
         for i, n in enumerate(dugum):
             if n.get("@id") == "https://recla.app/#kurum":
                 dugum[i] = ld_kurum()
+        # 25 Eyl (D6): sayfa düğümü "isPartOf": #site diyor ama bu sayfalarda WebSite düğümü yoktu; başvuru boşa gidiyordu.
+        # Kurum düğümü olan @graph'a WebSite eklenir (varsa dokunulmaz). Ölçü: test/kurum-jsonld.test.mjs "başvurular çözülür".
+        if "@graph" in d and any(n.get("@id") == "https://recla.app/#kurum" for n in dugum) \
+                and not any(n.get("@id") == "https://recla.app/#site" for n in dugum):
+            dugum.insert(1, _ko.ld_site())
         g = json.dumps(d, ensure_ascii=False, separators=(",", ":"))
         g = g.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
         return '<script type="application/ld+json">' + g + "</script>"
@@ -675,6 +711,7 @@ body{flex-direction:column}
     print("  hakkimizda kanıt izi:", iz_ekle())
     print("  randevu.html:", randevu_yama())
     print("  randevu JSON-LD:", randevu_jsonld())
+    print("  randevu başlık ve açıklama:", randevu_meta())
     print("  ret tek marka:", ret_tek_marka())
     print("  randevu dürüstlük:", randevu_durustluk())
     print("  hakkimizda metin:", hakkimizda_metin())
@@ -715,6 +752,11 @@ def sahneli_bas(gercek=None, sessiz=False):
                     terim_kapisi((sahne/rel).read_text(encoding="utf-8"), rel)
                 except IzDurdu as e:
                     raise IzDurdu("kur_cerceve: %s (yazılan dosya 0)" % e)
+                # K51 (ders kararı 27 Eyl): /hakkimizda müşteri sayfası; türü olmayan sayfada kapı koşmaz (k51.tur()).
+                try:
+                    k51_kapisi((sahne/rel).read_text(encoding="utf-8"), rel)
+                except K51Durdu as e:
+                    raise K51Durdu("kur_cerceve: %s (yazılan dosya 0)" % e)
         for rel in degisen:
             shutil.copy2(sahne/rel, gercek/rel)
         if not sessiz:

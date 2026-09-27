@@ -230,7 +230,12 @@ def main():
     etiket_sayisi = q("select count(*) from robot_hareket_etiket;")
     py = json.loads(subprocess.run([sys.executable, os.path.join(REPO, "tools", "kur", "hareket.py"), "--sozluk-json"], capture_output=True, text=True).stdout)
     tohum = dict((r.split("|")[0], r.split("|")[1:]) for r in q("select kod||'|'||tr||'|'||en from robot_hareket_etiket;").splitlines())
-    kontrol("etiket tohumu = hareket.py ETIKET (%s kod)" % etiket_sayisi, tohum == {k: list(v) for k, v in py["etiket"].items()})
+    # (A) yalnız 0078'i kurar: konuşma etiketleri (konusma_*) 0082'nin, ajan etiketi (ek_0083) 0083'ün tohumudur; onların eşliğini
+    # robot_hareket_sahip_sinama.py ve robot_hareket_ajan_sinama.py ölçer.
+    kontrol("etiket tohumu = hareket.py ETIKET'in 0078 kısmı (%s kod; konusma_* 0082'de, ajan_* 0083'te)" % etiket_sayisi,
+            tohum == {k: list(v) for k, v in py["etiket"].items()
+                      if not k.startswith("konusma_") and k not in py.get("ek_0083", {}).get("etiket", [])
+                      and k not in py.get("ek_0088", {}).get("etiket", [])})
 
     print("▸ (B) yığın: %s (bütün migration'lar) · BEGIN … ROLLBACK" % DB)
     rc, o, e = yaz(paket, DB, on="begin;\n")

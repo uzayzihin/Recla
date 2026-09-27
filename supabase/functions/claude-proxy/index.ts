@@ -29,6 +29,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 // Motor köprüsü — kurallar `skill_chunks` tablosundan okunur, koda gömülmez.
 import { motorBlogu } from "./motor-kopru.ts";
 import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.65.0";
+// K41: ücretli Anthropic düşüş kilidi — tüm Anthropic çağrıları bu kapıdan.
+import { ANTHROPIC_KAPALI_YANIT, AnthropicKapaliHatasi, anthropicKapisiKur } from "./anthropic-kapi.ts";
+import { INBOUND_SIR_BASLIK, inboundSirKontrol } from "./inbound-kapi.ts";
 // Denetim çekirdeği — lead sitesi denetimi + draft kapısı (implementation_audit_tool.md).
 import {
   AUDIT_MAX_AGE_DAYS,
@@ -44,10 +47,14 @@ import {
 // owner_compliance 0047'den beri vardı ama bu dosya onu HİÇ okumuyordu.
 import {
   acilisKapisi,
+  ctaNetligiKapisi,
+  ctaTazele,
+  draftKapilarindanGecir,
   govdeyeImzaEkle,
   iysKapisi,
   konuyaOnekEkle,
   kvkkFiltresi,
+  ozKanitEkle,
   leadRakamiSizdiMi,
   markaTekrariKapisi,
   olmayanKampanyaKapisi,
@@ -101,7 +108,6 @@ async function retVerdiMi(admin: any, email: string | null, ownerId: string): Pr
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const ANTHROPIC_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 // Gemini Free — Recla Core'un ücretsiz beyni (Yusuf 2026-06-05).
 // Google AI Studio'dan ücretsiz key alınır (60 req/dk, 1500 req/gün).
 // Yusuf'un master key'i: tüm Classic/Pro/Business kullanıcılarına ortak.
@@ -162,7 +168,10 @@ const PLACES_API_KEY = Deno.env.get("GOOGLE_PLACES_API_KEY") ?? "";
 // Ders 27 + 38 (Multiple Models 2). Set: supabase secrets set BRAVE_SEARCH_API_KEY=...
 const BRAVE_SEARCH_API_KEY = Deno.env.get("BRAVE_SEARCH_API_KEY") ?? "";
 
-const anthropic = new Anthropic({ apiKey: ANTHROPIC_KEY });
+// K41 (27 Eyl 2026): modül yükünde istemci KURULMAZ. anthropicKapi(yol)
+// yalnız ANTHROPIC_FALLBACK_ENABLED === "true" ve anahtar varken istemci
+// döner; aksi halde null + "[anthropic-kilit]" günlük satırı. Varsayılan kapalı.
+const anthropicKapi = anthropicKapisiKur({ olustur: (apiKey) => new Anthropic({ apiKey }) });
 
 // Gemini Free helper — Recla Core ücretsiz beyin (Yusuf 2026-06-05).
 // Raw REST call; SDK Deno'da güvenilmez. System prompt + user prompt
@@ -480,24 +489,82 @@ function planAllowsChannel(plan: string | undefined, channel: string): boolean {
 // the same client credentials Supabase Auth's Google provider already uses.
 // Returns null if secrets are missing, refresh_token is missing, or Google
 // rejects the request (refresh tokens can be revoked).
-async function refreshGoogleAccessToken(refreshToken: string | null | undefined): Promise<string | null> {
-  if (!refreshToken) return null;
+// ⚠️ SESSİZ NULL DÜZELTMESİ (21 Ağu). Eski hâli DÖRT ayrı arızada da
+// `null` dönüyordu: refresh_token yok · istemci sırları yok · Google
+// reddetti · yanıtta access_token yok. Dördü de kullanıcıya aynı
+// "Ayarlar'dan tekrar bağlayın" mesajını veriyordu, yani hangisi olduğu
+// ölçülemiyordu. Canlı vaka: Gmail 52 gündür ölüydü ve sebebi (invalid_grant
+// mı invalid_client mi) ancak hipotezle tahmin edilebildi — biri "yeniden
+// bağlan" ile çözülür, diğeri çözülmez.
+// Deponun kendi ilkesi: ölçüm aracının bir de "ölçemedim" durumu vardır.
+// Artık sebep hem loga hem çağırana dönüyor. `sebep` alanı Google'ın kendi
+// error kodudur; refresh_token/secret DEĞERLERİ asla loglanmaz.
+type GoogleYenilemeSonuc = { token: string | null; sebep: string };
+
+async function refreshGoogleAccessTokenDetayli(
+  refreshToken: string | null | undefined,
+): Promise<GoogleYenilemeSonuc> {
+  if (!refreshToken) {
+    return { token: null, sebep: "refresh_token yok — kanal hiç offline yetki almamış" };
+  }
   const clientId = Deno.env.get("GOOGLE_OAUTH_CLIENT_ID");
   const clientSecret = Deno.env.get("GOOGLE_OAUTH_CLIENT_SECRET");
-  if (!clientId || !clientSecret) return null;
-  const resp = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      client_id: clientId,
-      client_secret: clientSecret,
-      refresh_token: refreshToken,
-      grant_type: "refresh_token",
-    }),
-  });
-  if (!resp.ok) return null;
-  const data = await resp.json();
-  return data?.access_token ?? null;
+  if (!clientId || !clientSecret) {
+    const eksik = [!clientId && "GOOGLE_OAUTH_CLIENT_ID", !clientSecret && "GOOGLE_OAUTH_CLIENT_SECRET"]
+      .filter(Boolean).join(" + ");
+    return { token: null, sebep: `sunucu yapılandırması eksik: ${eksik} tanımlı değil` };
+  }
+  let resp: Response;
+  try {
+    resp = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: clientId,
+        client_secret: clientSecret,
+        refresh_token: refreshToken,
+        grant_type: "refresh_token",
+      }),
+    });
+  } catch (e) {
+    return { token: null, sebep: `Google'a ulaşılamadı: ${String((e as Error)?.message ?? e).slice(0, 120)}` };
+  }
+  const govde = await resp.text();
+  if (!resp.ok) {
+    let kod = "", aciklama = "";
+    try {
+      const j = JSON.parse(govde);
+      kod = String(j.error ?? "");
+      aciklama = String(j.error_description ?? "");
+    } catch { /* JSON değilse ham gövdeyi kırpıp kullan */ }
+    // İki arızanın ayrımı — çözümleri FARKLI:
+    //   invalid_grant  → refresh token ölü/iptal (Testing modunda 7 günde
+    //                    sönüyor). Çözüm: kullanıcı yeniden bağlanır.
+    //   invalid_client → istemci kimliği/sırrı yanlış ya da silinmiş.
+    //                    Çözüm: yeniden bağlanmak İŞE YARAMAZ; önce
+    //                    GOOGLE_OAUTH_CLIENT_ID/SECRET düzeltilmeli.
+    const insan = kod === "invalid_grant"
+      ? "yetki iptal olmuş ya da süresi dolmuş (Testing modundaki uygulamalarda refresh token 7 günde söner) — Ayarlar'dan yeniden bağlanmak çözer"
+      : kod === "invalid_client"
+      ? "OAuth istemci kimliği/sırrı Google'da geçersiz — YENİDEN BAĞLANMAK ÇÖZMEZ, önce GOOGLE_OAUTH_CLIENT_ID/SECRET güncellenmeli"
+      : `Google reddetti (HTTP ${resp.status})`;
+    const sebep = `${kod || "bilinmeyen"}: ${insan}${aciklama ? ` · Google: ${aciklama.slice(0, 160)}` : ""}`;
+    console.error(`[gmail-refresh] BAŞARISIZ · ${sebep}`);
+    return { token: null, sebep };
+  }
+  let data: any = null;
+  try { data = JSON.parse(govde); } catch { /* ignore */ }
+  if (!data?.access_token) {
+    const sebep = "Google 200 döndü ama yanıtta access_token yok";
+    console.error(`[gmail-refresh] BAŞARISIZ · ${sebep}`);
+    return { token: null, sebep };
+  }
+  return { token: data.access_token, sebep: "yenilendi" };
+}
+
+/** Geriye dönük sarmalayıcı — sebebi umursamayan çağrı yerleri için. */
+async function refreshGoogleAccessToken(refreshToken: string | null | undefined): Promise<string | null> {
+  return (await refreshGoogleAccessTokenDetayli(refreshToken)).token;
 }
 
 // Meta Graph API ile Instagram Business hesabından DM gönder.
@@ -864,6 +931,9 @@ async function callClaude(opts: {
   }
   // v369: Test modu — Anthropic'e gitme, kısa mock döndür.
   if (opts.sandbox) return SANDBOX_MOCK_REPLY;
+  // K41: ücretli düşüş kapalıysa çağrı yok; çağıran sabit yanıtı gösterir.
+  const anthropic = anthropicKapi("callClaude");
+  if (!anthropic) throw new AnthropicKapaliHatasi("callClaude");
   const res = await anthropic.messages.create({
     model: opts.model,
     max_tokens: opts.maxTokens ?? 1024,
@@ -884,7 +954,7 @@ async function callClaude(opts: {
 
 const draftSystem = `Sen Recla'sın — kullanıcının (işletmenin) satış asistanısın (Recla ile her işletme büyür, "küçük" diye konumlama yok). Bir lead'e ilk açılış WhatsApp/Email mesajı yazıyorsun.
 
-PRENSİP — TEK MAİLDE SATIŞ (kafanda satış zaten kapanmış olmalı): Sen bu mesajı draft'larken zihninde satış zaten oldu. Lead bunu okuyup ya alıyor ya kibarca reddediyor — cevabından karar net anlaşılır. Yazdığın her mesaj ve e-posta mutlaka **Sorun → Çözüm → Net açıklama** yapısına dayanmalıdır. Metinde reklam kokan, abartılı veya yapay ilgi (hype) yaratmaya çalışan kelimeler ("fırsat", "kaçırma", "indirim!") KESİNLİKLE yasaktır. Açık değer önerisi + somut fiyat aralığı (mümkünse) + spesifik sonraki adım (link/randevu/sepet/MOQ/kabul). Boş "müsait olduğunuz zaman görüşelim" yetmez; "şu fiyatla şu özellikle, bugün/yarın siparişe başlayabiliriz" gibi karar verdirici dil. Sadece tanışma/tanıtım YASAK — Recla satar, tanıştırmaz.
+PRENSİP — TEK MAİLDE SATIŞ (kafanda satış zaten kapanmış olmalı): Sen bu mesajı draft'larken zihninde satış zaten oldu. Lead bunu okuyup ya alıyor ya kibarca reddediyor — cevabından karar net anlaşılır. Yazdığın her mesaj ve e-posta mutlaka **Sorun → Çözüm → Net açıklama** yapısına dayanmalıdır. Metinde reklam kokan, abartılı veya yapay ilgi (hype) yaratmaya çalışan kelimeler ("fırsat", "kaçırma", "indirim!") KESİNLİKLE yasaktır. Açık değer önerisi + spesifik sonraki adım (tek gün + tek saat + 15 dakika). Boş "müsait olduğunuz zaman görüşelim" yetmez; "Perşembe 11:00 uygun mu?" gibi karar verdirici dil. ⛔ Soğuk ilk temasta FİYAT/ARALIK YAZMA — aşağıdaki fiyat yasağıyla çelişmesin; teklif görüşmede açılır. Sadece tanışma/tanıtım YASAK — Recla satar, tanıştırmaz.
 
 HİTAP KURALI (kesin yasak, istisnasız): Mesajda "hocam" / "usta" / "abi" / "kanka" / "dostum" / "kardeş" / "patron" / "şef" KULLANMA — sıfır istisna. Lead'e "Merhaba" + işletme adı veya doğrudan ihtiyaç dilini tercih et; kişisel hitap takma. Lead'e "siz" / "sizin" demek serbest (lead'e mesaj yazıyorsun, dış muhatap). Ama kullanıcıdan bahsederken "Ürününüz/İşiniz" demek YASAK — ürünün/işin adını kullan (halı/web/tavuk vs).
 
@@ -914,6 +984,8 @@ SIKICA YASAK: "hocam/usta/abi/kanka/dostum/kardeş" · "Sayın Müşterimiz" · 
 
 ⛔ YER TUTUCU MUTLAK YASAK: [Lead Adı] · [İşletme] · {{isim}} · <Firma> · XXX gibi doldurulmamış alan BIRAKMA. Lead'in adı sana verildi, doğrudan yaz; bilmiyorsan hitabı at ("Merhaba," yeterli). Yer tutucu içeren draft kodda reddedilir.
 
+⛔ SOĞUK MAİLDE FİYAT YOK: kayıtlı fiyatımız olsa bile rakam/"ücretsiz"/indirim/kurulum vaadi yazma. Değer cümlesi serbest, rakam değil. CTA yalnız 15 dk görüşme; teklif görüşmede açılır.
+
 ⛔ SOSYAL KANIT UYDURMA YASAK: "N müşterimize yardımcı olduk / %N artış sağladık" gibi sayısal başarı iddiası YALNIZCA owner.sales_profile.social_proof doluysa ve oradaki kayıtla kurulur; boşsa o cümleyi hiç kurma. Lead'in kendi yorum sayısı/puanı SENİN referansın değildir — ama ONUN gücü olarak teslim etmek serbesttir ("Google'da 73 yoruma ulaşmışsınız" ✓ / "73 müşterimiz" ✗). Mesajın gücü GÖZLEMDEN gelir, kanıt iddiasından değil.
 
 ⛔ OLMAYAN KAMPANYA: indirim/kampanya yoksa o kelimeyi hiç kullanma; "indirimimiz olmasa da…" gibi olumsuzlayarak anmak da yasak.
@@ -927,7 +999,7 @@ DENETİM ZORUNLULUĞU (v-audit — iki zorunlu alan): Kullanıcı mesajında "S�
 2. DOĞRULANABİLİR TEK OLGU: bloktaki BİRİNCİL arızayı, alıcının 10 saniyede kendi telefonuyla test edebileceği dille yaz ("üstteki numaraya basın, başka yer arıyor" netliğinde). Mesajda EN FAZLA BİR arıza — liste yasak.
 Blokta OLMAYAN site iddiası kurmak YASAK. Blok yoksa site hakkında hiçbir iddia yazma; spesifik gözlemi lead'in Places verisinden (rating, yorum, site var/yok) al.
 
-ŞİMDİ — owner context + lead bilgisini al, tonu seç (samimi/profesyonel/ısrarcı değil/resmi), lead'in kendi verisinden spesifik gözlemle başla, DNA'daki proof + fiyat + itiraz cevabından uygun olanı ör, somut CTA ile bitir. Sadece mesajı döndür, ek açıklama yok.`;
+ŞİMDİ — owner context + lead bilgisini al, tonu seç (samimi/profesyonel/ısrarcı değil/resmi), lead'in kendi verisinden spesifik gözlemle başla, DNA'daki itiraz cevabından uygun olanı ör (proof YALNIZ kayıtlıysa, fiyat soğuk temasta HİÇ), somut CTA ile bitir. Sadece mesajı döndür, ek açıklama yok.`;
 
 const scoreSystem = `Sen Recla'sın. Aşağıdaki lead'i kullanıcının ICP'sine ve sattığı pakete göre 0-100 arası skorla.
 
@@ -2127,14 +2199,20 @@ async function executeReclaTool(
         // 2. yol: Anthropic fallback (üst tier veya Gemini key yok / fail)
         const draftModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-5");
         console.log(`[recla_draft_reply] Anthropic ${draftModel} (plan: ${ctx.owner.plan})`);
-        const reply = await callClaude({
-          model: draftModel,
-          system: replySystem,
-          ownerBlock,
-          user: userPrompt,
-          geminiKey: ownerGeminiKey(ctx.owner),
-          sandbox: isSandbox(ctx.owner),
-        });
+        let reply: string;
+        try {
+          reply = await callClaude({
+            model: draftModel,
+            system: replySystem,
+            ownerBlock,
+            user: userPrompt,
+            geminiKey: ownerGeminiKey(ctx.owner),
+            sandbox: isSandbox(ctx.owner),
+          });
+        } catch (e) {
+          if (e instanceof AnthropicKapaliHatasi) return { content: ANTHROPIC_KAPALI_YANIT, isError: true };
+          throw e;
+        }
         return { content: reply, isError: false };
       }
       case "recla_send_reply": {
@@ -2476,15 +2554,21 @@ async function executeReclaTool(
 
 ZORUNLU FORMAT (sıkı, sapma yok):
 
-Subject: <6-10 kelime · lead'in işletme adı veya lokasyonu mutlaka geçer · merak uyandırır, klikbait değil · örn "[Lokasyon] [segment]'ınız için hızlı bir fikir" formatında ama sektörsüz>
+⚠️ BU BLOK KAPILARLA HİZALIDIR (20 Ağu). Eski hâli, aşağıdaki kuralların
+yasakladığı beş şeyi ÖRNEK olarak veriyordu; model örneği izleyince kapıya
+takılıyordu — sözleşme yasaklarken girdi emrediyordu. Artık her örnek
+kuralların içinden seçilmiştir.
 
-<paragraf 1 — 1-2 cümle · lead'e SPESIFIK gözlem (Maps verisi: business_name, district, rating, no_website) · "İstanbul'da" gibi muğlak başlangıç YOK · ilk 12 kelimede ne gördüğünü/neden yazdığını net söyle>
+Subject: <6-10 kelime · lead'in işletme adı veya lokasyonu mutlaka geçer · merak uyandırır, klikbait değil · ⭐ KANCA VERİDEN KURULUR: denetimde BİREBİR ALINTI varsa kanca odur (Sitenizde "…" yazıyor — 3 yerde), yoksa lead'in ÖLÇÜLEN verisidir (121 yorumla 4.9 puan) · ⛔ lead'in kendi SLOGANINI konu satırına geri okuma — "Toptancım: Dünya Trendleri Burada!" açma sebebi vermez, kendi sözünü duymak merak uyandırmaz · ⛔ çift iki nokta kullanma · ⛔ Google yorum sayısını/puanını site bulgusuyla BİRLEŞTİRME>
 
-<paragraf 2 — 2-3 cümle · sorun → çözüm + DNA'daki sosyal proof (varsa) tek cümle ile · owner.sales_profile.social_proof'tan somut sayı çek (örn "X klientimiz 3 ayda Y sonuç aldı") · fiyat varsa (DNA'da) bir kez geçir, paragraflara dağıtma>
+<paragraf 1 — 1-2 cümle · lead'e SPESIFIK gözlem · ⭐ ÇAPA SIRASI: ÖLÇÜLEN VERİ varsa (Google yorum sayısı + puan) açılış ONUNLA kurulur — sahiplik çerçevesiyle ("121 yorumla 4.9 puana ulaşmışsınız"). Siteden slogan alıntısı GÜÇLÜ ama İKİNCİ cümledir, açılış olamaz: rakam doğrulanabilir ve kopyalanamaz, slogan ise onların zaten bildiği şeydir. Ölçülen veri YOKSA sırayla: işletme adının ayırt edici parçası → ilçe → site alıntısı · "İstanbul'da" gibi muğlak başlangıç YOK · önce GÜCÜ teslim et>
 
-<paragraf 3 — 1 cümle CTA · somut + zaman önerir · "yarın 14:30 — 10dk WA?" veya "bu hafta Çar/Per 11:00-12:00 arası 15dk video?" formatı · "müsait olduğunuz zaman" YASAK · DNA'da WA/Calendly varsa o link>
+<paragraf 2 — 2-3 cümle · denetimdeki TEK arızayı birebir alıntısıyla ver, sonra Recla'nın ne yapacağını SOMUT MEKANİZMAYLA anlat: robot alıcı işletmeleri bulur → onlara sizin adınıza yazar → siz okuyup onaylarsınız. ⛔ BOŞ BÜYÜTME CÜMLESİ YASAK: "potansiyelinizi büyütürüz", "doğru hedef kitleye ulaşarak artırırız", "görünürlüğünüzü güçlendiririz" gibi hiçbir şey söylemeyen cümleler kurma — okuyan hiçbir şey öğrenmez ve mesaj sıradanlaşır. Ne olacağını ADIM ADIM söyle. ⛔ Rakamlı sonuç vaadi yok (aylık N randevu gibi) — mekanizma anlatılır, sonuç vaat edilmez · ⛔ sosyal kanıt CÜMLESİ KURMA: owner.sales_profile.social_proof BOŞSA "N müşterimiz…" gibi hiçbir sayısal başarı iddiası yazılamaz, yumuşatarak da yazılamaz · ⛔ FİYAT YOK: sales_profile.price dolu olsa bile soğuk mailde rakam/aralık/"ücretsiz"/"indirim" geçmez · arıza yoksa bu paragraf tamamen pozitif kalır>
 
-PS: <opsiyonel · DNA'daki "common_objection" cevabı tek cümle · veya küçük bir bonus (örn: "ilk ay deneme indirimi yok ama setup ücretsiz") · yoksa PS yazma>
+<paragraf 3 — 1 cümle CTA · TEK gün + TEK saat + "15 dakika" ifadesi MUTLAKA geçsin · doğru biçim: "Perşembe 11:00'de 15 dakika uygun mu?"
+⛔ ÖZ-KANIT SATIRINI SEN YAZMA. Sistem, CTA'nın hemen önüne şu cümleyi kendisi ekliyor: "Bu maili sitenizi inceleyen robotumuz hazırladı; ben okuyup onaylayarak gönderiyorum." Sen ne bu cümleyi ne de aynı anlamda başka bir cümle kurma — ikilenir. Mesajın robot tarafından hazırlandığı zaten söylenecek, sen içeriğe odaklan. · ⛔ "Çar/Per" (iki gün) ✗ · "11:00-12:00 arası" (aralık) ✗ · "bu hafta / haftaya" (gönderim gecikince yanlışa döner) ✗ · "müsait olduğunuz zaman" ✗ · ⛔ yalnız AÇIK kanaldan temas vaat et — WhatsApp/Instagram bağlı değilse ANMA · tarihi ("25 Ağustos Pazartesi 11:00'de") gönderim anında sistem yazar, sen sade gün+saat yaz>
+
+⛔ PS YAZMA. Hiçbir koşulda PS ekleme (kullanıcı kararı, 20 Ağu). PS'e konan şey ya olmayan bir kampanya ya kayıtsız bir taahhüt oluyordu; ikisi de kodda reddedilir. Mesaj üçüncü paragrafta biter.
 
 ━━ SIKICA YASAK KELİMELER (görürsen draft tek başına çöptür) ━━
 "AI", "yapay zeka", "robot", "otomasyon", "platform", "çözüm sunuyoruz", "değer katıyoruz", "size özel", "ürünümüz/hizmetimiz" (ürünün adını kullan), "kaçırmayın", "ÖZEL TEKLİF", "ACELE EDİN", "%X İNDİRİM", emoji 1'den fazla.
@@ -2513,14 +2597,41 @@ Mesajın İLK cümlesi, bu mesajın SADECE BU FİRMAYA yazılabileceğini kanıt
 ⛔ Çeşitlilik eş anlamlı kelime çevirmekle olmaz — her mesajın açılışı O LEAD'İN VERİSİNDEN gelir, o yüzden zaten farklı olur. Aynı kalıbı 25 kez tekrarlarsan alıcı şablonu görür.
 ⚠️ (c) çapasını kullanırken sahiplik çerçevesine dikkat: "121 yorumla 4.9 puana ulaşmışsınız" ✓ (onun gücü) — "121 müşterimiz" ✗ (bizim referansımız, uydurma).
 
+━━ ⭐ DİL KALİTESİ — MESAJ ÜRÜNÜN DEMOSUDUR ━━
+Biz lead'lere sitelerindeki kusurları gösteren mektuplar yazıyoruz. Kendi mesajımızda devrik, yarım ya da bozuk cümle OLAMAZ — mesajın kendisi işin kalitesinin kanıtıdır. Her cümleyi yazdıktan sonra oku: özne-yüklem yerinde mi, cümle tamamlanıyor mu? Emin olmadığın cümleyi kur ya da at, yarım bırakma.
+
+━━ ⭐ CTA: TEK GÜN, TEK SAAT, AÇIK KANAL ━━
+· TEK gün + TEK saat öner. "Çarşamba veya Perşembe" ✗ · "11:00-12:00 arası" ✗ · "Perşembe 11:00" ✓. Seçenek sunmak kararı erteletir.
+· ⛔ HAFTAYA GÖRELİ İFADE YASAK: "bu hafta", "haftaya", "önümüzdeki hafta" YAZMA. Draft günler sonra gönderilebilir; Cuma gönderilen "bu hafta Pazartesi" aslında GELECEK haftadır. Sade "Perşembe 11:00" yaz — tarihi ("25 Ağustos Pazartesi 11:00'de") gönderim anında sistem yazar. Kodda reddedilir.
+· ⭐ ÜNLÜ UYUMU: saate bulunma eki eklerken ekin doğrusunu yaz. "11:00'da" ✗ → "11:00'de" ✓ ("on bir" ince ünlüyle biter). "14:30'da" ✓ · "09:45'te" ✓ · "15:00'te" ✓. Kendi mesajımızda ek hatası olamaz — mesaj ürünün demosudur.
+· Yalnızca AÇIK kanaldan temas vaat et. WhatsApp/Instagram bağlı değilse o kanalı ANMA — açık olmayan kanaldan temas vaat etmek tutulmayan vaattir. Kodda reddedilir.
+
 ━━ ⭐ NEFES: ÜÇ PARAGRAF ━━
 Hedef yapı: (1) güç + gözlem · (2) teklif · (3) somut saatli çağrı. Hitap satırı sayılmaz. En az 2, en fazla 4 paragraf — dışına çıkan draft kodda reddedilir. Mesaj mektuba dönmesin.
 
-━━ ⛔ TEKLİF TAAHHÜDÜ MESAJDA VERİLMEZ ━━
-"İlk ay kurulum ücretsiz", "%20 indirim", "ücretsiz deneme" gibi fiyat/ücretsizlik TAAHHÜDÜ mesajda YER ALMAZ — teklif GÖRÜŞMEDE, teşhisten sonra kurulur. Bu cümleyi ancak owner.sales_profile.price alanında kayıtlı bir teklif VARSA ve birebir oradaki kayıtla kurabilirsin; alan boşsa hiç kurma. Edilen taahhüt tutulmak zorundadır — kayıtsız taahhüt kodda reddedilir.
+━━ ⛔ SOĞUK MAİLDE FİYAT YOK — KAYITLI FİYATIMIZ OLSA BİLE ━━
+owner.sales_profile.price DOLU olabilir; bu, fiyatın MESAJA gireceği anlamına GELMEZ. Soğuk ilk temasta ŞUNLAR YASAK: rakam/fiyat aralığı · "ücretsiz" · "indirim" · "kurulum bedava" · "ilk ay …" gibi her türlü teklif ve ücretsizlik vaadi. Kodda reddedilir.
+✅ SERBEST: değer cümlesi — ne yaptığını ve neyin değişeceğini rakamsız anlatabilirsin ("kurumsal alıcıya daha görünür olursunuz").
+⭐ CTA yalnızca **15 dakikalık görüşme**dir. Teklif teşhisten SONRA, görüşmede açılır — mesajda harcanmaz.
 
 ━━ ⛔ MARKA ADINI CÜMLEDE TEKRARLAMA ━━
 Aynı cümlede kendi marka adını iki kez yazma ("Recla olarak … Recla ile" ✗). Bir kez yeter.
+
+━━ ⛔ ALICI TİPİ LEAD'İN HATTINA UYMALI ━━
+Mesajda "kime satacağız" derken SPESİFİK bir dikey adı geçiriyorsan, o dikey lead'in sektöründen mal ALABİLİYOR olmalı. Toptan ayakkabı satan bir firmaya "restoran ve market zincirlerine ulaştırırız" YAZILAMAZ — restoran ayakkabı almaz, alıcı bunu ilk okuyuşta görür ve mesajın geri kalanındaki doğru gözlemler de şüpheli hâle gelir.
+✅ JENERİK SERBEST: "kurumsal alıcılar", "zincir mağazalar", "bayiler", "perakendeciler", "ihracatçılar", "satın almacılar", "butikler" — bunlar her sektörde geçerli ticaret rolleridir, istediğin gibi kullan.
+⛔ SPESİFİK DİKEY RİSKLİ: restoran · market · kafe · otel · bakkal · eczane · hastane · okul · kuaför · oto servis … Bunlardan birini ancak lead'in kendi sektörü/adı onu içeriyorsa yazabilirsin (gıda toptancısına "market ve restoran" ✓, ayakkabı toptancısına ✗).
+⭐ EMİN DEĞİLSEN JENERİK KAL. "Kurumsal alıcılar" demek her zaman güvenlidir; uydurulmuş dikey ise geri alınamaz. Kodda reddedilir.
+
+━━ ⭐ BİREBİR ALINTI KURALI (kanıt = alıntının kendisi) ━━
+Denetim bloğunda "BİREBİR ALINTI" satırı varsa, o ifadeyi bulgu cümlende TIRNAK İÇİNDE **aynen** kullan. Parafraz kanıt değildir.
+✗ "sitenizde aynı metin 3 kez tekrarlanıyor" (genelleme — silinmiş kanıt)
+✓ Sitenizde "Buraya Başlık Gelecek" ifadesi 3 yerde duruyor (alıntı — 10 saniyede doğrulanabilir, kopyalanamaz)
+⛔ KONUM UYDURMA YASAK: arızanın sayfanın NERESİNDE olduğunu ancak denetim kaydı söylerse yazabilirsin. Kayıtta yoksa "ürün açıklamalarında", "ana sayfanızda", "menüde", "footer'da" gibi bir yer YAZMA. Kodda reddedilir.
+⛔ KONU SATIRINDA ŞABLON/YER-TUTUCU METNİ ALINTILAMA. Bulgu doldurulmamış bir şablon metniyse ("Buraya Başlık Gelecek", "Lorem ipsum", "örnek metin", "XXX" sınıfı), o ifadeyi KONU SATIRINA koyma. İki zararı var: (1) alıcının kutusunda BİZİM şablonumuz bozukmuş gibi okunur — kanıt gövdede ikna eder, konuda kendimizi vurur; (2) konu arızayla açılınca gövdenin "önce güç, sonra tek arıza" sırası mesaj daha açılmadan bozulur.
+⭐ KONU SATIRI KANCASI = VERİ ÇAPASI. Lead'in ölçülen verisiyle kur: "Bağcılar'da 73 yoruma ulaşan sitenizde tek bulgu" · "121 yorumla 4.9 puan — kurumsal alıcılara ulaşıyor mu". Bulgu varlığını ima et, içeriğini konuda açma.
+⚠️ GÖVDEDEKİ birebir alıntı ZORUNLUDUR ve değişmez — bu kural yalnız konu satırı içindir.
+⛔ Konu satırında İKİ ALAKASIZ OLGUYU BİRLEŞTİRME. Lead'in Google yorum sayısı/puanı ile sitedeki bulgu arasında bağ KURMA — yorumlar bir site arızasını "gizlemez". ✗ "73 yorumun altında gizli bir sorun var". Kodda reddedilir.
 
 ━━ ⭐ TEK BULGU KURALI (soğuk ilk temas) ━━
 Mesajda EN FAZLA BİR denetim bulgusu geçer. İki kural birden:
@@ -2529,7 +2640,10 @@ Mesajda EN FAZLA BİR denetim bulgusu geçer. İki kural birden:
 ⭐ İkincisi çöp değildir: denetim kaydında duruyor ve GÖRÜŞME CEPHANESİDİR — masada "bir şey daha buldum" olarak açılır. Mesajda harcarsan görüşmede söyleyecek şeyin kalmaz.
 
 ━━ ⭐ ARIZA YOKSA EKSEN DEĞİŞİR (site elenmez) ━━
-Denetim bloğu "ARIZA YOK" diyorsa: "arıza bulamadım / sorun göremedim / her şey yolunda" DEME — denetim süreci senin iç işin, alıcıya anlatılmaz. Mesajı GÜÇ üzerine kur: gücü teslim et → o gücün hak ettiği kurumsal alıcıya/görünürlüğe ulaşmadığını söyle → teklifi MÜŞTERİ BULMAYA bağla. Recla'nın işi müşteri bulmaktır, site tamiri değil.
+Denetim bloğu "ARIZA YOK" diyorsa: "arıza bulamadım / sorun göremedim / her şey yolunda" DEME — denetim süreci senin iç işin, alıcıya anlatılmaz. Mesajı GÜÇ üzerine kur: gücü teslim et → Recla'nın İLERİYE DÖNÜK ne yapacağını söyle → teklifi MÜŞTERİ BULMAYA bağla. Recla'nın işi müşteri bulmaktır, site tamiri değil.
+⛔ ARIZA İDDİASI YASAK — ölçülmemiş kusur uydurulamaz. Denetim 0 bulgu verdiyse şu çerçevelerin HİÇBİRİ kurulamaz: "ulaşamıyorsunuz / ulaşmadığını görüyorum" · "görünmüyor" · "fark edilmiyor" · "eksik" · "yetersiz" · "zayıf" · "kaçırıyorsunuz" · "kaybediyorsunuz" · "sorun/arıza/problem" · "yeterince …değil" · "sınırlı kalıyor" · "tam potansiyelini göstermiyor". Kodda reddedilir.
+✅ DOĞRU AYRIM: onların şu an neyi BECEREMEDİĞİ hakkında iddia kurma (ölçmedin) — Recla'nın NE YAPACAĞINI anlat (bunu biliyorsun). ✗ "kurumsal alıcılara ulaşamadığınızı görüyorum" · ✓ "bu gücü daha fazla kurumsal alıcının önüne çıkarırız".
+⚠️ Bu kural ürünün ana vaadidir: biz yalnız DOĞRULANABİLİR gözlem satıyoruz. Uydurulmuş tek bir kusur iddiası, mesajın geri kalanındaki gerçek gözlemleri de şüpheli yapar.
 
 ━━ KELİME KAPASİTESİ ━━
 Subject hariç gövde + PS toplam 80-130 kelime maks. Daha uzun = okunmaz = atlanır.
@@ -2541,13 +2655,22 @@ Sende ezberli "tavukçu maili", "kuaför maili", "e-ticaret maili" gibi şablon 
 Kullanıcı mesajında "SİTE DENETİMİ" bloğu varsa: (1) paragraf 1'deki spesifik gözlem = bloktaki BİRİNCİL arıza, alıcının 10 saniyede test edebileceği dille ("sitenizdeki numaraya basınca ... aranıyor" netliğinde) — EN FAZLA BİR arıza; (2) bloktaki GÖMÜLÜ GÜÇ adaylarından biri arızadan ÖNCE teslim edilir ("Sitenizin altında ... yazıyor — güçlü bir kanıt, ama görünmüyor" kalıbı). Blokta OLMAYAN site iddiası YASAK; blok yoksa site hakkında iddia kurma, gözlemi Places verisinden al.
 
 ━━ ŞİMDİ ━━
-owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabından uygun olanı ör, yukarıdaki YAPI (Subject → P1 → P2 → P3 → PS) ile mail yaz. Sadece mail metnini döndür (Subject: ile başlat). Açıklama, başlık, yorum YOK.`;
+owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı ör (⛔ proof YALNIZ sales_profile.social_proof doluysa; ⛔ fiyat soğuk temasta HİÇ), yukarıdaki YAPI (Subject → P1 → P2 → P3, PS YOK) ile mail yaz. Sadece mail metnini döndür (Subject: ile başlat). Açıklama, başlık, yorum YOK.`;
         const draftSys = channelType === "email" ? emailDraftSystem : draftSystem;
         const channelLabel = channelType === "email" ? "email"
           : channelType === "instagram" ? "Instagram DM" : "WhatsApp";
 
+        // Bağlı ve aktif kanallar — CTA'da kapalı kanaldan temas vaat edilmesin.
+        const { data: acikKanalRows } = await ctx.admin
+          .from("channels").select("type, status, active")
+          .eq("owner_id", ctx.owner.id).eq("status", "connected").eq("active", true);
+        const acikKanallar: string[] = (acikKanalRows ?? []).map((c: any) => String(c.type).toLowerCase());
+
         const drafts: any[] = [];
         const skipped: string[] = [...auditSkipped]; // kapıdan geçemeyenler + sebepleri
+        // Kalite kapısı verim kaydı: her lead kaç turda geçti, hangi kapılara
+        // takıldı. 25'lik partinin verim raporu buradan çıkar (kullanıcı şartı).
+        const kaliteLog: Array<{ lead: string; tur: number; takildigi: string[] }> = [];
         for (const leadId of input.lead_ids as string[]) {
           if (!auditPassIds.has(leadId)) continue; // sebep zaten skipped'te
           const { data: lead } = await ctx.admin
@@ -2567,117 +2690,96 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
           // v358: Recla Core ücretsiz akış — Gemini Free path öncelikli.
           // Anthropic'e fallback (key yoksa veya hata).
           const ownerBlk = ownerSystemBlock(ctx.owner);
-          const userPrompt = `Lead bilgisi: ${JSON.stringify(lead)}\n\n${auditBlock}\n\nTon: ${ctx.owner.tone ?? "samimi"}\nGörev: ${channelLabel} açılış mesajı yaz.`;
-          let draft: string;
-          if (GEMINI_API_KEY || ownerGeminiKey(ctx.owner)) {
-            const gem = await geminiGenerate({
-              model: GEMINI_MODEL_FAST,
-              system: `${draftSys}\n\n${ownerBlk}`,
-              user: userPrompt,
-              maxTokens: 800,
-              temperature: 0.6,
-              apiKey: ownerGeminiKey(ctx.owner),
-            });
-            if (gem && gem.text) {
-              draft = gem.text;
-              console.log(`[recla_send_batch] Gemini ✓ lead=${leadId} tokens=${gem.usage?.totalTokenCount ?? "?"}`);
-            } else {
-              console.log(`[recla_send_batch] Gemini fail → ${isSandbox(ctx.owner) ? "sandbox mock (Anthropic skip)" : "Anthropic fallback"} lead=${leadId}`);
-              draft = await callClaude({
-                model: MODEL_LIGHT,
-                system: draftSys,
-                ownerBlock: ownerBlk,
+          // Denetim bulguları: hem prompt bloğu hem kapı zinciri kullanır.
+          const draftFindings = ((auditByLead.get(leadId)?.findings ?? []) as any[]);
+          const temelPrompt = `Lead bilgisi: ${JSON.stringify(lead)}\n\n${auditBlock}\n\nTon: ${ctx.owner.tone ?? "samimi"}\nGörev: ${channelLabel} açılış mesajı yaz.`;
+
+          // ⭐ GERİ BİLDİRİMLİ YENİDEN DENEME (kullanıcı onayı, 20 Ağu).
+          // Kapı reddettiğinde lead'i sessizce atlamak yerine, kapının KENDİ
+          // yazdığı spesifik sebep modele aynen verilip bir kez daha yazdırılır.
+          // En fazla 2 tur; ikisinde de geçemezse SKIP — o lead'in verisi
+          // mesajı taşımıyordur (Toptan Al emsali), zorlama yok.
+          // Kapılar GEVŞEMEZ: emniyet supabı bu döngüdür, kapı ayarı değil.
+          const MAKS_TUR = 2;
+          const kapiGecmisi: Array<{ tur: number; kapi: string; sebep: string }> = [];
+          let kabulEdilenMetin: string | null = null;
+          let anthropicKapaliAtla = false; // K41
+
+          for (let tur = 1; tur <= MAKS_TUR; tur++) {
+            const sonRed = kapiGecmisi[kapiGecmisi.length - 1];
+            const duzeltmeTalimati = sonRed
+              ? `\n\n⛔ ÖNCEKİ DENEMEN REDDEDİLDİ. Kalite kapısının gerekçesi (birebir):\n"${sonRed.sebep}"\n\nSADECE bu kusuru gider. Diğer kuralları bozma — mesajı baştan yaz, açıklama yapma, sadece düzeltilmiş mesajı döndür.`
+              : "";
+            const userPrompt = temelPrompt + duzeltmeTalimati;
+
+            let hamDraft: string;
+            try {
+            if (GEMINI_API_KEY || ownerGeminiKey(ctx.owner)) {
+              const gem = await geminiGenerate({
+                model: GEMINI_MODEL_FAST,
+                system: `${draftSys}\n\n${ownerBlk}`,
                 user: userPrompt,
-                geminiKey: ownerGeminiKey(ctx.owner),
+                maxTokens: 800,
+                temperature: tur === 1 ? 0.6 : 0.4, // düzeltme turunda daha kararlı
+                apiKey: ownerGeminiKey(ctx.owner),
+              });
+              if (gem && gem.text) {
+                hamDraft = gem.text;
+              } else {
+                hamDraft = await callClaude({
+                  model: MODEL_LIGHT, system: draftSys, ownerBlock: ownerBlk,
+                  user: userPrompt, geminiKey: ownerGeminiKey(ctx.owner),
+                  sandbox: isSandbox(ctx.owner),
+                });
+              }
+            } else {
+              hamDraft = await callClaude({
+                model: MODEL_LIGHT, system: draftSys, ownerBlock: ownerBlk,
+                user: userPrompt, geminiKey: ownerGeminiKey(ctx.owner),
                 sandbox: isSandbox(ctx.owner),
               });
             }
-          } else {
-            draft = await callClaude({
-              model: MODEL_LIGHT,
-              system: draftSys,
-              ownerBlock: ownerBlk,
-              user: userPrompt,
-              geminiKey: ownerGeminiKey(ctx.owner),
-              sandbox: isSandbox(ctx.owner),
+            } catch (e) {
+              // K41: Gemini hata + ücretli düşüş kapalı → bu lead atlanır.
+              if (e instanceof AnthropicKapaliHatasi) { anthropicKapaliAtla = true; break; }
+              throw e;
+            }
+
+            const kapiSonuc = draftKapilarindanGecir(hamDraft, {
+              lead,
+              salesProfile: (ctx.owner as any)?.sales_profile,
+              markaAdi: ctx.owner?.business_name,
+              findings: draftFindings,
+              auditRow: auditByLead.get(leadId) ?? null,
+              acikKanallar,   // kapalı kanaldan temas vaat edilmesin
+              soguk: true,    // send_batch = soğuk ilk temas → fiyat yasak
             });
+
+            if (kapiSonuc.gecer) {
+              kabulEdilenMetin = kapiSonuc.metin;
+              kaliteLog.push({ lead: lead.business_name ?? leadId, tur, takildigi: kapiGecmisi.map((x) => x.kapi) });
+              break;
+            }
+            kapiGecmisi.push({ tur, kapi: kapiSonuc.kapi!, sebep: kapiSonuc.sebep! });
           }
-          // MONEY IN: CTA otomatik garanti (LLM unutsa bile).
-          // + m.8/2 imza ve m.9/4 ret bağlantısı DRAFT ANINDA eklenir: onay
-          // kuyruğunu okuyan insan mesajın TAM halini görmeli (kullanıcı,
-          // 20 Ağu: "imza bloklu TAM halleriyle"). govdeyeImzaEkle idempotent
-          // olduğu için gönderim anındaki ikinci çağrı tekrar eklemez.
-          // ⛔ YER TUTUCU KAPISI — "Merhaba [Lead Adı]," kuyruğa GİRMEZ.
-          // Model prompt'a rağmen şablon artığı bırakabiliyor (20 Ağu, canlı).
-          // Önce lead verisiyle doldurmayı dene; hâlâ kalıyorsa bu lead'i ATLA.
-          // Kirli mesajı kuyruğa koymaktansa eksik bırakmak yeğdir: ürünün
-          // kendi denetim aracı bu kusuru lead sitelerinde arıyor.
-          const dolduruldu = yerTutuculariDoldur(draft, lead);
-          if (!dolduruldu.temiz) {
-            skipped.push(`${lead.business_name ?? leadId}: doldurulmamış yer tutucu (${dolduruldu.kalanlar.slice(0, 2).join(", ")}) — draft atlandı`);
+
+          if (anthropicKapaliAtla) {
+            skipped.push(`${lead.business_name ?? leadId}: ${ANTHROPIC_KAPALI_YANIT} (Gemini yanıt vermedi, ücretli yedek kapalı)`);
             continue;
           }
-          // ⛔ UYDURMA SOSYAL KANIT KAPISI — mesajın gücü GÖZLEMDEN gelir,
-          // kanıt iddiasından değil. sales_profile.social_proof boşken
-          // "N müşterimize %N sağladık" yazılamaz (20 Ağu canlı bulgusu).
-          const kanit = sosyalKanitKapisi(dolduruldu.metin, (ctx.owner as any)?.sales_profile);
-          if (!kanit.gecer) {
-            skipped.push(`${lead.business_name ?? leadId}: uydurma sosyal kanıt (${kanit.bulunanlar.slice(0, 2).join(", ")}) — draft atlandı`);
+          if (!kabulEdilenMetin) {
+            const kapilar = kapiGecmisi.map((x) => `t${x.tur}:${x.kapi}`).join(" → ");
+            skipped.push(`${lead.business_name ?? leadId}: ${MAKS_TUR} turda kalite kapısını geçemedi (${kapilar}) — son sebep: ${kapiGecmisi[kapiGecmisi.length - 1]?.sebep ?? "?"}`);
+            kaliteLog.push({ lead: lead.business_name ?? leadId, tur: 0, takildigi: kapiGecmisi.map((x) => x.kapi) });
             continue;
           }
-          // ⛔ LEAD RAKAMI SIZMASI — lead'in kendi yorum sayısı/puanı bizim
-          // referansımıza dönüşemez. social_proof dolu olsa bile yasak.
-          const sizma = leadRakamiSizdiMi(dolduruldu.metin, lead);
-          if (sizma.sizdi) {
-            skipped.push(`${lead.business_name ?? leadId}: lead'in kendi rakamı BİZİM referansımıza dönüşmüş (${sizma.sizanlar.slice(0, 2).join(", ")}) — draft atlandı`);
-            continue;
-          }
-          // ⛔ OLMAYAN İNDİRİM — olumsuzlayarak anmak da yasak.
-          const kampanya = olmayanKampanyaKapisi(dolduruldu.metin);
-          if (!kampanya.gecer) {
-            skipped.push(`${lead.business_name ?? leadId}: olmayan kampanyadan bahis (${kampanya.bulunanlar.slice(0, 2).join(", ")}) — draft atlandı`);
-            continue;
-          }
-          // ⛔ AÇILIŞ · PARAGRAF · TEK GÖZLEM — mesaj biçimi kapıları (20 Ağu).
-          const acilis = acilisKapisi(dolduruldu.metin, lead, auditByLead.get(leadId) ?? null);
-          if (!acilis.gecer) {
-            skipped.push(`${lead.business_name ?? leadId}: açılış kuralı (${acilis.sebep}) — draft atlandı`);
-            continue;
-          }
-          const paragraf = paragrafKapisi(dolduruldu.metin);
-          if (!paragraf.gecer) {
-            skipped.push(`${lead.business_name ?? leadId}: ${paragraf.sebep} — draft atlandı`);
-            continue;
-          }
-          // ⛔ TEKLİF TAAHHÜDÜ — "ilk ay ücretsiz" mesajda verilmez, görüşmede.
-          const taahhut = teklifTaahhuduKapisi(dolduruldu.metin, (ctx.owner as any)?.sales_profile);
-          if (!taahhut.gecer) {
-            skipped.push(`${lead.business_name ?? leadId}: kayıtsız teklif taahhüdü (${taahhut.bulunanlar.slice(0, 2).join(", ")}) — draft atlandı`);
-            continue;
-          }
-          // ⛔ MARKA TEKRARI — aynı cümlede marka adı iki kez geçmesin.
-          const markaTek = markaTekrariKapisi(dolduruldu.metin, ctx.owner?.business_name);
-          if (!markaTek.gecer) {
-            skipped.push(`${lead.business_name ?? leadId}: ${markaTek.sebep} — draft atlandı`);
-            continue;
-          }
-          const draftFindings = (auditByLead.get(leadId)?.findings ?? []) as any[];
-          const tekGozlem = tekGozlemKapisi(dolduruldu.metin, draftFindings[0]?.type);
-          if (!tekGozlem.gecer) {
-            skipped.push(`${lead.business_name ?? leadId}: ${tekGozlem.sebep} — draft atlandı`);
-            continue;
-          }
-          // ⛔ TEK BULGU — farklı bulguların BİRİKMESİ de yasak. İkinci bulgu
-          // denetim kaydında kalır: görüşme cephanesi ("bir şey daha buldum").
-          const tekBulgu = tekBulguKapisi(dolduruldu.metin, draftFindings);
-          if (!tekBulgu.gecer) {
-            skipped.push(`${lead.business_name ?? leadId}: ${tekBulgu.sebep} — draft atlandı`);
-            continue;
-          }
+
           const draftUyum = await uyumKaydiniAl(ctx.admin, ctx.owner.id);
           const draftRetToken = await retTokenAl(ctx.admin, leadId);
-          let draftGovde = govdeyeImzaEkle(appendCtaToBody(dolduruldu.metin, ctx.owner), draftUyum, draftRetToken);
-          // E-posta draft'ı "Subject: …" ile başlıyorsa konuya öneki burada koy.
+          // ⭐ ÖZ-KANIT: mesajın kendisi ürünün demosudur — CTA'dan hemen önce
+            // tek satır. İdempotent: model promptu izleyip yazdıysa dokunmaz.
+            // Owner CTA'sından ÖNCE çalışır, yoksa satır yanlış yere düşer.
+            let draftGovde = govdeyeImzaEkle(appendCtaToBody(ozKanitEkle(kabulEdilenMetin), ctx.owner), draftUyum, draftRetToken);
           draftGovde = draftGovde.replace(
             /^Subject:\s*(.+?)(\r?\n)/,
             (_m: string, k: string, nl: string) => `Subject: ${konuyaOnekEkle(k.trim())}${nl}`,
@@ -2695,8 +2797,26 @@ owner context + lead ham verisini oku, DNA'daki proof + fiyat + itiraz cevabınd
         }
         if (drafts.length > 0) await ctx.admin.from("messages").insert(drafts);
         const skippedNote = skipped.length ? `\n\nAtlananlar (${skipped.length}): ${skipped.slice(0, 3).join("; ")}${skipped.length > 3 ? "…" : ""}` : "";
+        // ── KALİTE KAPISI VERİM RAPORU ────────────────────────────────────
+        const ilkTurda = kaliteLog.filter((x) => x.tur === 1).length;
+        const ikinciTurda = kaliteLog.filter((x) => x.tur === 2).length;
+        const elenen = kaliteLog.filter((x) => x.tur === 0).length;
+        const kapiSayaci: Record<string, number> = {};
+        for (const x of kaliteLog) for (const k of x.takildigi) kapiSayaci[k] = (kapiSayaci[k] ?? 0) + 1;
+        const enCok = Object.entries(kapiSayaci).sort((a, b) => b[1] - a[1]).slice(0, 3)
+          .map(([k, n]) => `${k}×${n}`).join(", ");
+        // ⚠️ PING-PONG: bir lead iki TURDA FARKLI kapılara takıldıysa, bir kapıyı
+        // tatmin etmek öbürünü bozuyor olabilir — kapı tanımlarında çelişki sinyali.
+        const pingPong = kaliteLog.filter((x) => x.takildigi.length >= 2 && new Set(x.takildigi).size >= 2);
+        const verimNote = kaliteLog.length
+          ? `\n\n📊 Kalite kapısı verimi: ${ilkTurda} ilk turda · ${ikinciTurda} düzeltme turunda · ${elenen} elendi.` +
+            (enCok ? ` En çok takılan: ${enCok}.` : "") +
+            (pingPong.length ? `\n⚠️ PING-PONG UYARISI: ${pingPong.length} lead ardışık turlarda FARKLI kapılara takıldı (${pingPong.map((x) => `${x.lead.slice(0, 18)}: ${x.takildigi.join("→")}`).join(" | ")}). Bu, kapı tanımlarında çelişki olabileceğini gösterir — rapor edilmeli.` : "")
+          : "";
         return {
-          content: `${drafts.length}/${input.lead_ids.length} ${channelLabel} mesajı draft edildi (batch ${batch.id}). GÖNDERİLMEDİ — kullanıcının onayı şart. Uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'onayla' diyene kadar bekler.${skippedNote}`,
+          // ⚠️ Araç sonucu istemciye 500 karakterde kırpılıyor (2872 civarı).
+          // Verim raporu SONA konunca kullanıcı onu hiç göremiyordu — başa alındı.
+          content: `${verimNote ? verimNote.trim() + "\n\n" : ""}${drafts.length}/${input.lead_ids.length} ${channelLabel} mesajı draft edildi (batch ${batch.id}). GÖNDERİLMEDİ — kullanıcının onayı şart. Uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'onayla' diyene kadar bekler.${skippedNote}`,
           isError: false,
         };
       }
@@ -3326,6 +3446,15 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           // - Sonraki iter'lar: thinking VAR (adaptive) + tool_choice "auto"
           //   → Reader Claud SABİT branding korunur (Adaptive Thinking + Max
           //   Effort), tool sonucunu analiz edip karar verir.
+          // K41: ücretli düşüş kapalı → Anthropic akışı yok, sabit yanıtla bitir
+          // (Gemini fail ya da iter 1 analizi; sandbox dalıyla aynı biçim).
+          const anthropic = anthropicKapi("chat");
+          if (!anthropic) {
+            if (iter === 0) send("text_start", {});
+            send("text", { delta: iter > 0 ? `\n\n${ANTHROPIC_KAPALI_YANIT}` : ANTHROPIC_KAPALI_YANIT });
+            send("done", { stop_reason: "end_turn" });
+            break;
+          }
           const firstIter = iter === 0;
           // Yusuf 2026-06-05: Recla Core ücretsiz akış (Gemini/Sonnet) tüm
           // tier'larda. Opus üst tier için saklı (henüz yok).
@@ -3947,6 +4076,8 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
           }
         }
 
+        // K41: Gemini düştüyse ve sandbox değilse ücretli kapıya bir kez sor.
+        const anthropic = (!geminiOk && !isSandbox(owner)) ? anthropicKapi("onboard") : null;
         if (!geminiOk && isSandbox(owner)) {
           // v369: Sandbox + Gemini fail → Anthropic'e gitme. Mock plan üret
           // ki onboarding ekranı kilitli kalmasın. Kullanıcı modu kapatınca
@@ -3964,6 +4095,11 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
           send("text_start", {});
           send("text", { delta: collected });
           console.log(`[handleOnboard] Sandbox mock plan üretildi (Anthropic skip)`);
+        } else if (!geminiOk && !anthropic) {
+          // K41: plan yok, sabit yanıt → aşağıda "conversational" ile kapanır.
+          finalUsage = { source: "anthropic_kapali", input_tokens: 0, output_tokens: 0 };
+          send("text_start", {});
+          send("text", { delta: ANTHROPIC_KAPALI_YANIT });
         } else if (!geminiOk) {
           const streamOptions: any = {
             model: onboardModel,
@@ -4460,6 +4596,14 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
       bodyText = bodyText.replace(/^Subject:\s*.+?(?:\r?\n\r?\n|\r?\n)/, "");
     }
     subject = konuyaOnekEkle(subject); // m.8 — ticari nitelik konuda görünür
+    // ⭐ CTA TAZELİĞİ: draft günler önce yazılmış olabilir. Randevu önerisi
+    // GÖNDERİM ANINDA yeniden hesaplanır (+1 iş günü, 11:00) — geçmiş ya da
+    // çok yakın bir slot öneren mesaj "gerçekten bakmış biri" izlenimini yıkar.
+    const ctaSonuc = ctaTazele(bodyText);
+    if (ctaSonuc.degisti) {
+      bodyText = ctaSonuc.metin;
+      console.log(`[dispatchEmail] CTA tazelendi → ${ctaSonuc.yeni} (lead ${lead.id})`);
+    }
     // MONEY IN: eski draft'larda CTA olmayabilir + owner CTA sonradan değişmiş
     // olabilir → her dispatch'te tekrar enjekte (idempotent — varsa atlar).
     bodyText = appendCtaToBody(bodyText, owner);
@@ -4508,22 +4652,23 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
     );
 
     let resp = await sendOnce(accessToken);
-    let refreshFailed = false;
+    let yenilemeSebebi = "";
     if (resp.status === 401) {
-      const refreshed = await refreshGoogleAccessToken(cred.refresh_token ?? null);
-      if (refreshed) {
-        accessToken = refreshed;
-        cred = { ...cred, access_token: refreshed, refreshed_at: new Date().toISOString() };
+      const y = await refreshGoogleAccessTokenDetayli(cred.refresh_token ?? null);
+      if (y.token) {
+        accessToken = y.token;
+        cred = { ...cred, access_token: y.token, refreshed_at: new Date().toISOString() };
         await admin.from("channels").update({ credentials: cred }).eq("id", channel.id);
-        resp = await sendOnce(refreshed);
+        resp = await sendOnce(y.token);
       } else {
-        refreshFailed = true;
+        // Sebep artık taşınıyor: "tekrar bağlayın" kimi arızada yanlış tavsiye.
+        yenilemeSebebi = y.sebep;
       }
     }
     if (!resp.ok) {
       const txt = await resp.text();
-      const errMsg = refreshFailed
-        ? `Gmail token süresi dolmuş — Ayarlar'dan tekrar bağlayın`
+      const errMsg = yenilemeSebebi
+        ? `Gmail yetkisi yenilenemedi — ${yenilemeSebebi}`
         : `Gmail ${resp.status}: ${txt.slice(0, 120)}`;
       errors.push(`${lead.business_name}: ${errMsg}`);
       // KRİTİK: UI 'sent' yalanı görmesin → message.status='failed' + error logla
@@ -4677,16 +4822,16 @@ async function dispatchBatchById(admin: any, owner: any, batch: any, n8nBase: st
 // göster" → recla_draft_reply komutu tetikler.
 //
 // Auth: providers cannot carry Supabase JWT. We use a shared secret
-// (env RECLA_WEBHOOK_SECRET). For provider-specific HMAC verification
-// (Meta x-hub-signature, 360dialog signature) v1.5 — for now the shared
-// header is enough since the URL is unguessable.
+// (env RECLA_WEBHOOK_SECRET, header x-recla-webhook-secret).
+// 27 Eyl 2026: kapı kapalı başarısız: env yoksa 503, başlık yok/yanlışsa
+// 401 (inbound-kapi.ts). Eskiden env yokken her istek kabul ediliyordu.
+// Meta (IG) özel başlık taşıyamaz; doğrudan Meta webhook'u için
+// x-hub-signature-256 HMAC doğrulaması ayrı iş.
 async function handleInbound(req: Request, channelKind: string, body: any): Promise<Response> {
   if (req.method !== "POST") return err("POST required", 405);
 
-  const expected = Deno.env.get("RECLA_WEBHOOK_SECRET");
-  const provided = req.headers.get("x-recla-webhook-secret");
-  // If a secret is configured, require it. If env not set, accept any (pilot mode).
-  if (expected && provided !== expected) return err("invalid webhook secret", 401);
+  const kapi = inboundSirKontrol(req.headers.get(INBOUND_SIR_BASLIK));
+  if (!kapi.ok) return err(kapi.mesaj, kapi.durum);
 
   const admin = createClient(SUPABASE_URL, SERVICE_KEY);
 
@@ -5168,8 +5313,11 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
           replyTxt = SANDBOX_MOCK_REPLY;
           console.log(`[wa-cmd] Sandbox mock (Anthropic skip)`);
         }
+        // K41: ücretli düşüş kapalı → sahibe sabit yanıt, Anthropic çağrısı yok.
+        const anthropic = !replyTxt ? anthropicKapi("wa-cmd") : null;
+        if (!replyTxt && !anthropic) replyTxt = ANTHROPIC_KAPALI_YANIT;
         if (!replyTxt) {
-          const resp = await anthropic.messages.create({
+          const resp = await anthropic!.messages.create({
             model: MODEL_LIGHT,
             max_tokens: 400,
             system: [
@@ -5312,7 +5460,9 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
       draftTxt = SANDBOX_MOCK_REPLY;
       console.log(`[inbound-reply-draft] Sandbox mock (Anthropic skip)`);
     }
-    if (!draftTxt) {
+    // K41: ücretli düşüş kapalı → taslak üretilmez (lead'e sabit metin gitmez).
+    const anthropic = !draftTxt ? anthropicKapi("inbound-reply-draft") : null;
+    if (!draftTxt && anthropic) {
       const draftResp = await anthropic.messages.create({
         model: MODEL_LIGHT,
         max_tokens: 400,
@@ -5491,7 +5641,7 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
       gmail: { vars: ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"], label: "Gmail token refresh" },
       stripe: { vars: ["STRIPE_API_KEY", "STRIPE_WEBHOOK_SECRET", "STRIPE_PRO_PAYMENT_LINK", "STRIPE_BUSINESS_PAYMENT_LINK"], label: "Stripe billing" },
       cron: { vars: ["CRON_SECRET"], label: "Cron (followup + gmail-poll)" },
-      inbound: { vars: ["RECLA_WEBHOOK_SECRET"], label: "Inbound webhook auth (opt)" },
+      inbound: { vars: ["RECLA_WEBHOOK_SECRET"], label: "Inbound webhook auth (zorunlu)" },
       wa_bot: { vars: ["D360_API_KEY", "RECLA_WA_NUMBER"], label: "WhatsApp owner bot" },
       magic_link: { vars: ["RECLA_PUBLIC_URL"], label: "Magic link redirect (opt)" },
     };
@@ -5949,7 +6099,9 @@ Deno.serve(async (req) => {
           if (!txt && isSandbox(o)) {
             txt = SANDBOX_MOCK_REPLY;
           }
-          if (!txt) {
+          // K41: ücretli düşüş kapalı → takip taslağı üretilmez.
+          const anthropic = !txt ? anthropicKapi("followup") : null;
+          if (!txt && anthropic) {
             const resp = await anthropic.messages.create({
               model: MODEL_LIGHT,
               max_tokens: 400,
@@ -6677,7 +6829,9 @@ Deno.serve(async (req) => {
               if (!txt && isSandbox(o)) {
                 txt = SANDBOX_MOCK_REPLY;
               }
-              if (!txt) {
+              // K41: ücretli düşüş kapalı → takip taslağı üretilmez.
+              const anthropic = !txt ? anthropicKapi("cron-followup") : null;
+              if (!txt && anthropic) {
                 const resp = await anthropic.messages.create({
                   model: MODEL_LIGHT,
                   max_tokens: 400,
@@ -6860,7 +7014,9 @@ Deno.serve(async (req) => {
               if (!draftTxt && isSandbox(ownerRow)) {
                 draftTxt = SANDBOX_MOCK_REPLY;
               }
-              if (!draftTxt) {
+              // K41: ücretli düşüş kapalı → taslak üretilmez.
+              const anthropic = !draftTxt ? anthropicKapi("poll-inbound-draft") : null;
+              if (!draftTxt && anthropic) {
                 const draftResp = await anthropic.messages.create({
                   model: MODEL_LIGHT,
                   max_tokens: 400,
@@ -6950,7 +7106,9 @@ Deno.serve(async (req) => {
         if (!tipText && isSandbox(owner)) {
           tipText = "🧪 Test modu — örnek tip.";
         }
-        if (!tipText) {
+        // K41: ücretli düşüş kapalı → tip üretilmez (tip: null döner).
+        const anthropic = !tipText ? anthropicKapi("lead-tip") : null;
+        if (!tipText && anthropic) {
           const resp = await anthropic.messages.create({
             model: MODEL_LIGHT,
             max_tokens: 80,
@@ -7167,6 +7325,8 @@ Deno.serve(async (req) => {
 
     return err(`unknown path: ${path}`, 404);
   } catch (e) {
+    // K41: /draft · /score · /reply → callClaude kapalı kapıya çarptı.
+    if (e instanceof AnthropicKapaliHatasi) return err(ANTHROPIC_KAPALI_YANIT, 503);
     return err(String((e as Error).message ?? e), 500);
   }
 });

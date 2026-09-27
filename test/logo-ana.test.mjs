@@ -14,10 +14,17 @@ const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
 const py = (...a) => spawnSync('python3', [path.join(KOK, 'tools/kur/kur_logo.py'), ...a], { cwd: KOK, encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
 const ANA = path.join(process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents', '$'), 'Bilinc/recla/marka/logo-ana/recla-logo-ana.svg');
 
-test('kur_logo --denetle: basılı sayfalarda eski işaret 0 · JSON-LD logo 18 · site dışı yol 0 · kimlik tekil · sha256 kayıtla aynı', () => {
+test('kur_logo --denetle: basılı sayfalarda eski işaret 0 · JSON-LD logosunun hepsi yeni · site dışı yol 0 · kimlik tekil · sha256 kayıtla aynı', () => {
   const r = py('--denetle');
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /jsonld_logo 18 /);
+  // Sabit sayı değil (26 Eyl 18 · main'e /robots/kadro gelince 19): basılı sayfalardaki BÜTÜN JSON-LD "logo" alanı sayılır,
+  // denetimin yeni logo sayımı ona eşit olmalı. Yeni sayfa eklenince test kendiliğinden izler; eski logolu sayfa eşitliği bozar.
+  const ls = spawnSync('git', ['ls-files', '*.html'], { cwd: KOK, encoding: 'utf8' }).stdout.split('\n').filter(Boolean)
+    .filter((a) => !/^(app|docs|outputs|test|public|infra|n8n|supabase|tools|p|design_handoff)[/-]/.test(a) && existsSync(path.join(KOK, a)));
+  // Yalnız Recla'nın kendi logosu (recla.app/…): /supervise/pilot/prototip'teki maskeli "logo": "████" müşteri örneğidir.
+  const hepsi = ls.reduce((t, a) => t + (oku(a).match(/"logo": ?"https:\/\/recla\.app\//g) || []).length, 0);
+  assert.ok(hepsi > 0);
+  assert.match(r.stdout, new RegExp(`jsonld_logo ${hepsi} `), `JSON-LD logo alanı ${hepsi}; denetim: ${r.stdout}`);
 });
 
 test('kur_logo --sina: altı kırmızı örnek DURDURUR, temiz kopya geçer', { skip: !existsSync(ANA) && 'ölçüm kökü yok' }, () => {

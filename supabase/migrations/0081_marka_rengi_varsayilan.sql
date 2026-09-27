@@ -1,0 +1,22 @@
+-- ============================================================================
+-- 0081 · owners.brand_color VARSAYILANI: uzayzihin kırmızısı (#C85A3A → #E93957)
+-- ============================================================================
+-- Karar: 25 Eyl 2026, marka rengi uzayzihin kırmızısı. Tablo ve ölçülmüş kontrast:
+-- Bilinc/recla/marka/PALET-uzayzihin.md (--vurgu #E93957 = marka: işaret, ikon, büyük öğe).
+-- owners.brand_color yeni sahiplerin beyaz etiket varsayılanıdır (0001_init.sql:14 default '#C85A3A').
+-- Depoda bu sütunu okuyan kod yok (25 Eyl: git grep brand_color → yalnız 0001_init.sql).
+--
+-- Değişen: YALNIZ sütun varsayılanı. Mevcut satırlara DOKUNULMAZ (update yok): sahip kendi
+-- rengini seçmiş olabilir; eski varsayılanı taşıyan satırlar da olduğu gibi kalır.
+-- Numara: origin/main'de son göç 0080; açık PR #60 0078'i kullanıyor (25 Eyl ölçüldü).
+--
+-- ## NASIL DOĞRULANIR
+--   select column_default from information_schema.columns
+--    where table_schema = 'public' and table_name = 'owners' and column_name = 'brand_color';
+--   -- beklenen: '#E93957'::text
+--
+-- ## ROLLBACK
+--   alter table owners alter column brand_color set default '#C85A3A';
+-- ============================================================================
+
+alter table owners alter column brand_color set default '#E93957';

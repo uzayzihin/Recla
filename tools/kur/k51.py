@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+"""K51 tek anlam kapısı · ders kararı K51 (Bilinc/orkestra/plan-anlik/20260927-ders-kararlari-9.md, şef 27 Eyl 16:0x).
+
+Hüküm (daraltılmış A): müşteriye giden sayfada robot sayısı ve araç adı yok; akış "üç adım" diye, sonuç adıyla anlatılır.
+"N robot" yalnız /robots ve yatırımcı sayfasının KANIT bölümünde, "kadro" niteleyicisi + sayım kuralı + koşu sayısıyla durur.
+Sitede niteleyicisiz "üç robot" kalmaz. "Recla'yı kurdu" yalnız PCS Yazılım'dır; robotlar Recla'yı "inşa ediyor ve çalıştırıyor".
+Dayanak: BjdAwbAU vtt:101 "It creates confusion and confusion kills sales." · oAsDFGO7 vtt:265 "The first, no tool names."
+
+TEK KAPI. Çağıranlar:
+  · kur_ortak.k51_kapisi() → bas.py (index.html · yatirimci.html) ve kur_cerceve.py (hakkimizda.html), sayfa YAZILMADAN önce
+  · test/k51-tek-anlam.test.mjs → --sina (kırmızı/yeşil) + basılı sayfalar ve llms.txt (elle yazılan kaynak)
+Yan etkisi yok: diskten ölçüm okumaz, içe aktarılınca hiçbir kapı koşmaz.
+
+Sayfa türleri (K51 "Birebir cümle kalıpları" tablosu):
+  ana        index.html                      bütün sayfa: GENEL + rakamlı robot sayısı + "ajan"
+  cevap      cevap/*.html (#75)              ana ile aynı
+  yatirimci  yatirimci.html                  bütün sayfa: GENEL · KANIT bölümü (<section … id="kanit">) dışında rakamlı robot
+                                             sayısı 0 (başlık dahil) · kanıt bölümünde her "N robot" kendi paragrafında "kadro" +
+                                             sayım kuralı + koşu ile · üst bölümde (<head> + hero) "ajan" 0
+  hakkimizda hakkimizda.html · llms.txt     GENEL
+  robots     robots.html · robots/kadro/     YALNIZ "kurdu" ailesi (27 Eyl şef, #87): "Recla'yı kuran robot" · "robotları kuruyor" ·
+             index.html (kur_r)              "Recla'yı … kurdu/kuruyor/kuran" öznesi PCS Yazılım değilse. "N robot" ve görev adındaki
+                                             "onar-3 robotu" burada K51'e uygun, taranmaz.
+  (öteki)    günlükler, /robots/hareket, …  kapı koşmaz (/robots/hareket: üreticisi kur_hareket, #71 dalında basılır)
+GENEL: niteleyicisiz "üç robot" (TR/EN, yazıyla ve "3") · "Recla'nın üç robotu" · "üç robotluk kadro" · "hizmet hattı" (EN
+"service line") · "Recla'yı kuran robot" · "robotları kuruyor" · "Robotlar sırayla çalışır" · "Recla'yı … kurdu/kuran" öznesi
+PCS Yazılım değilse ("Recla'yı kim kurdu" sorusu geçer).
+
+Türkçe eşleştirme (Recla/CLAUDE.md §1-§2): metin ipucu.katla() ile katlanır (rcTrKatla karşılığı: İ·I·ı → i, aksan düşer, küçük
+harf, varlık ve JS kaçışı çözülür); kalıplar katlanmış yazılır, `\\b` YOK, sözcük başı `(?<![a-z0-9])` ön bakışıyla, gövde araması.
+Taranan metin: <style> ve yorumlar (/* */, <!-- -->) dışındaki bütün kaynak, etiketler boşluğa iner; TR/EN sözlüğü dahil
+(dil düğmesi EN'yi basar), JSON-LD ve meta dahil.
+
+python3 tools/kur/k51.py [dosya…]   dosya verilmezse depodaki K51 sayfaları + llms.txt + /robots ve /robots/kadro (türü olmayan dosya geçer)
+python3 tools/kur/k51.py --sina     kırmızı/yeşil sınaması (kırmızı DURMALI, yeşil GEÇMELİ); --json ile makine çıktısı
+"""
+import json, pathlib, re, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from ipucu import katla          # Recla/CLAUDE.md §2 rcTrKatla'nın Python karşılığı (depo yardımcısı)
+from kur_logo import LOGO_JS     # ana logo (S11) canlı hâl betiği: JSON alan adı "ajan" okur, ziyaretçiye metin basmaz
+
+KOK = pathlib.Path(__file__).resolve().parents[2]
+
+# (ad, katlanmış kalıp). Ad raporda ve testte birebir kullanılır.
+GENEL = (
+    ("üç robot", re.compile(r"(?<![a-z0-9])(uc|3)[\s-]*robot")),
+    ("three robots", re.compile(r"(?<![a-z0-9])(three|3)[\s-]+robots?(?![a-z])")),
+    ("Recla'nın üç robotu", re.compile(r"recla'?nin\s+(uc|3)\s+robot")),
+    ("üç robotluk kadro", re.compile(r"(?<![a-z0-9])(uc|3)[\s-]*robotluk\s+kadro")),
+    # "hat" gövdesi: hattı · hatları · hatlar; "hata" (hizmet hatası) ve "hatıra" değil.
+    ("hizmet hattı", re.compile(r"(?<![a-z0-9])hizmet\s+hat(?!a|ir)")),
+    ("service line", re.compile(r"(?<![a-z0-9])service[\s-]+lines?(?![a-z])")),
+    ("Recla'yı kuran robot", re.compile(r"recla'?yi\s+kuran\s+robot")),
+    ("robotları kuruyor", re.compile(r"(?<![a-z0-9])robotlari\s+kuruyor")),
+    ("Robotlar sırayla çalışır", re.compile(r"(?<![a-z0-9])robotlar\s+sirayla\s+calis")),
+)
+# Rakamlı robot sayısı: "832 robot" · "1.244 robot" · "3 robotu" · "832-robot". "6. Robot" (numaralı robotun adı) sayı değil.
+RAKAM = ("rakamlı robot sayısı", re.compile(r"(?<![a-z0-9.,])(\d{1,3}(?:[.,]\d{3})+|\d+)[\s-]*robot"))
+# "ajan" gövdesi: ajanı · ajanlar · ajana. "ajans" (Ajanslardan yandım) ve "ajanda" (gündem) ayrı sözcük.
+AJAN = ("ajan", re.compile(r"(?<![a-z0-9])ajan(?!s|da)"))
+# "Recla'yı … kurdu/kuruyor/kuran": cümlede özne PCS Yazılım olmalı. "kurulu/kurulum" kur- gövdesinde değil (nesne sistem).
+KURDU = re.compile(r"recla'?yi\s+(?:[a-z0-9']+\s+){0,3}?kur(du|an|uyor|mus|acak)(?![a-z])")
+
+TUR = {"index.html": "ana", "yatirimci.html": "yatirimci", "hakkimizda.html": "hakkimizda", "llms.txt": "hakkimizda",
+       "robots.html": "robots", "robots/kadro/index.html": "robots"}
+def tur(ad):
+    """Depo köküne göre yol → K51 sayfa türü; türü olmayan sayfada kapı koşmaz."""
+    s = str(ad).replace("\\", "/").lstrip("./")
+    if s in TUR:
+        return TUR[s]
+    p = s.split("/")
+    if len(p) == 2 and p[0] == "cevap" and p[1].endswith(".html"):
+        return "cevap"
+    return None
+
+
+def _yorumsuz(doc):
+    # Yalnız logonun BİREBİR betiği düşer (d.ajan = /robots/hareket.json alanı, görünen metin değil); başka betikteki "ajan" taranır.
+    doc = doc.replace(LOGO_JS, " ")
+    doc = re.sub(r"(?is)<style\b[^>]*>.*?</style>", " ", doc)
+    doc = re.sub(r"(?s)<!--.*?-->", " ", doc)
+    return re.sub(r"(?s)/\*.*?\*/", " ", doc)
+
+_OZNITELIK = re.compile(r"""\s(?:content|aria-label|title|alt|placeholder)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
+def metin(doc):
+    """Kapının taradığı katlanmış metin: yorumsuz kaynak, etiketler boşluk, sözlük kaçışı (\\") çözülür; ziyaretçiye basılan
+    öznitelikler (meta content, aria-label, title, alt, placeholder) eklenir."""
+    y = _yorumsuz(doc)
+    oz = [a or b for a, b in _OZNITELIK.findall(y)]
+    return katla(re.sub(r"<[^>]+>", " ", y.replace('\\"', '"')) + " \n " + " \n ".join(oz))
+
+def _sozluk(doc):
+    m = re.search(r"var TR=(\{.*?\}), EN=(\{.*?\});", doc, re.S)
+    if not m:
+        return {}, {}
+    try:
+        return json.loads(m.group(1)), json.loads(m.group(2))
+    except ValueError:
+        return {}, {}
+
+def _bolge_en(parca, en):
+    """Bölgedeki data-i18n / data-i18n-aria anahtarlarının EN değerleri (dil düğmesi onları basar)."""
+    return [en[k] for k in re.findall(r'data-i18n(?:-aria)?="(k\d+)"', parca) if k in en]
+
+def _bul(t, kalip, ad, yer):
+    return ["%s (%s): …%s…" % (ad, yer, t[max(0, x.start() - 50):x.end() + 40]) for x in kalip.finditer(t)]
+
+def _kurdu(t, yer):
+    out = []
+    for x in KURDU.finditer(t):
+        cumle_bas = max(t.rfind(c, 0, x.start()) for c in ".!?;:>\n") + 1
+        cumle = t[cumle_bas:x.end()]
+        if "pcs yazilim" in cumle or re.search(r"recla'?yi\s+kim\s+kurdu", x.group(0)):
+            continue
+        out.append("Recla'yı kurdu/kuruyor öznesi PCS Yazılım değil (%s): …%s…" % (yer, t[max(0, x.start() - 50):x.end() + 20]))
+    return out
+
+def _kanit(doc):
+    """Yatırımcı kanıt bölümü: <section … id="kanit"> … </section>. (baş, son) ya da None."""
+    m = re.search(r'<section\b[^>]*\bid="kanit"[^>]*>', doc)
+    if not m:
+        return None
+    son = doc.find("</section>", m.end())
+    return (m.start(), len(doc) if son < 0 else son + len("</section>"))
+
+def _hero_sonu(doc):
+    m = re.search(r'<section\b[^>]*class="[^"]*\bhero\b', doc)
+    if not m:
+        return None
+    son = doc.find("</section>", m.end())
+    return None if son < 0 else son + len("</section>")
+
+def _kanit_paragrafi(t):
+    """Kanıt bölümündeki "N robot" paragrafı: kadro + sayım kuralı + koşu birlikte (TR ya da EN)."""
+    return (("kadro" in t or "crew" in t) and ("tek robot sayilir" in t or "count as one robot" in t)
+            and ("kosu" in t or " runs" in t))
+
+def sorunlar(doc, ad):
+    """K51 ihlalleri (liste). Türü olmayan sayfa için boş liste: kapı koşmaz."""
+    tr_ = tur(ad)
+    if tr_ is None:
+        return []
+    s = []
+    t = metin(doc)
+    if tr_ == "robots":
+        for a, kalip in GENEL:
+            if a in ("Recla'yı kuran robot", "robotları kuruyor"):
+                s += _bul(t, kalip, a, "sayfa")
+        return s + _kurdu(t, "sayfa")
+    for a, kalip in GENEL:
+        s += _bul(t, kalip, a, "sayfa")
+    s += _kurdu(t, "sayfa")
+    if tr_ in ("ana", "cevap"):
+        s += _bul(t, RAKAM[1], RAKAM[0], "sayfa")
+        s += _bul(t, AJAN[1], AJAN[0], "sayfa")
+    elif tr_ == "yatirimci":
+        _tr, en = _sozluk(doc)
+        k = _kanit(doc)
+        if k is None:
+            s.append("yatırımcı: kanıt bölümü (<section id=\"kanit\">) yok; robot sayısının yeri ölçülemedi")
+            k = (len(doc), len(doc))
+        kanit = doc[k[0]:k[1]]
+        kanit_k = set(re.findall(r'data-i18n(?:-aria)?="(k\d+)"', kanit))
+        # Kanıt dışı: sözlük çıkarılır, yerine kanıt bölümüne ait OLMAYAN anahtarların TR/EN değerleri konur.
+        disi = doc[:k[0]] + doc[k[1]:]
+        disi = re.sub(r"var TR=\{.*?\}, EN=\{.*?\};", " ", disi, flags=re.S)
+        disi_soz = [v for d in (_tr, en) for kk, v in d.items() if kk not in kanit_k]
+        td = metin(disi + " \n " + " \n ".join(disi_soz))
+        s += _bul(td, RAKAM[1], RAKAM[0], "kanıt bölümü dışı")
+        # Kanıt bölümü: her "N robot" kendi paragrafında kadro + sayım kuralı + koşu ile.
+        birimler = re.split(r"(?i)</p>|</li>|</summary>", kanit) + [en[x] for x in sorted(kanit_k) if x in en]
+        for p in birimler:
+            tp = metin(p)
+            if RAKAM[1].search(tp) and not _kanit_paragrafi(tp):
+                s += _bul(tp, RAKAM[1], "N robot kadro + sayım kuralı + koşu olmadan", "kanıt bölümü")
+        # Üst bölüm: <head> + hero (başlık, açıklama, JSON-LD adı dahil) ve onların EN değerleri.
+        hs = _hero_sonu(doc)
+        if hs is None:
+            s.append("yatırımcı: hero bölümü yok; üst bölüm ölçülemedi")
+        else:
+            ust = doc[:hs]
+            s += _bul(metin(ust + " \n " + " \n ".join(_bolge_en(ust, en))), AJAN[1], AJAN[0], "üst bölüm")
+    return s
+
+
+# ——— sınama: her yasak ifade için kırmızı (DURMALI) · izinli bağlam için yeşil (GEÇMELİ) ———————————————————————————
+_Y_TABAN = ('<html><head><title>Yatırımcı sayfası · üç adım, ölçülen sayılar · Recla</title></head><body>'
+            '<section class="hero hero-y"><h1><span data-i18n="k1">@UST@</span></h1></section>'
+            '<section class="bolum"><p><span data-i18n="k2">@ORTA@</span></p></section>'
+            '<section class="bolum" id="kanit"><p class="robot"><span data-i18n="k3">@KANIT@</span></p></section>'
+            '<script>var TR={"k1": "x", "k2": "y", "k3": "z"}, EN={"k1": "@UST_EN@", "k2": "@ORTA_EN@", "k3": "@KANIT_EN@"};</script>'
+            '</body></html>')
+_KANIT_TR = ("Bu üç adımı ve Recla'nın kendisini 832 robotluk bir kadro inşa ediyor (27 Eyl envanteri; aynı işin tekrarları tek "
+             "robot sayılır: <a href=\"/robots#sayim-kurali\">sayım kuralı</a>; 1506 görev koşusu ayrı sayılır).")
+_KANIT_EN = ("A crew of 832 robots builds these three steps and Recla itself (inventory of Sep 27; repeats of the same job count as "
+             "one robot: counting rule; 1506 task runs counted separately).")
+def _y(ust="Teknopark firmalarınıza müşteri getirmek için kurulan düzen: üç adım.", orta="Üç adım", kanit=_KANIT_TR,
+       ust_en="A system built to bring customers: three steps.", orta_en="The three steps", kanit_en=_KANIT_EN):
+    return (_Y_TABAN.replace("@UST_EN@", ust_en).replace("@ORTA_EN@", orta_en).replace("@KANIT_EN@", kanit_en)
+            .replace("@UST@", ust).replace("@ORTA@", orta).replace("@KANIT@", kanit))
+def _p(x):
+    return "<html><body><p>%s</p></body></html>" % x
+
+# (ad, sayfa adı, belge, kaçmaması gereken yasak ifade adı)
+KIRMIZI = [
+    ("ana: 'Üç robot sırayla çalışır' (main öncesi)", "index.html", _p("Üç robot sırayla çalışır: biri kaçağı teşhis eder."), "üç robot"),
+    ("ana: '3 robotu çalıştırıyorum'", "index.html", _p("16 sistemi kurdum, 3 robotu çalıştırıyorum."), "üç robot"),
+    ("ana: büyük harf 'ÜÇ ROBOT' (katlama)", "index.html", _p("ÜÇ ROBOT"), "üç robot"),
+    ("ana: EN 'Three robots work in sequence' (sözlükte)", "index.html",
+     '<p data-i18n="k1">x</p><script>var TR={"k1": "x"}, EN={"k1": "Three robots work in sequence."};</script>', "three robots"),
+    ("cevap: \"Recla'nın üç robotu var\" (#75 cevap-ek 102)", "cevap/yapay-zeka-ile-satis-otomasyonu-nasil-kurulur.html",
+     _p("Recla&#39;nın üç robotu var: teşhis ve teklif robotu, kurulum robotu."), "Recla'nın üç robotu"),
+    ("cevap: \"Recla’nın üç robotunda\" (kesme U+2019)", "cevap/x.html", _p("Recla’nın üç robotunda bugün on altı sistem kurulu."),
+     "Recla'nın üç robotu"),
+    ("hakkımızda: 'Denetçi üç robotluk kadroda sayılmaz'", "hakkimizda.html", _p("Denetçi üç robotluk kadroda sayılmaz."), "üç robotluk kadro"),
+    ("ana: 'Üç hizmet hattı sırayla çalışır' (#78)", "index.html", _p("Üç hizmet hattı sırayla çalışır."), "hizmet hattı"),
+    ("ana: 'Hizmet hatları, canlı' (çoğul)", "index.html", _p("Hizmet hatları, canlı"), "hizmet hattı"),
+    ("yatırımcı: EN 'three service lines' (orta bölüm sözlüğü)", "yatirimci.html", _y(orta_en="Three service lines, the same three steps"),
+     "service line"),
+    ("ana: 'yapay zekâ ajanı' (araç adı)", "index.html", _p("Recla'nın yapay zekâ ajanı teşhis eder."), "ajan"),
+    ("ana: 'ajanlarımız' (ek almış gövde)", "index.html", _p("Ajanlarımız işini yapar."), "ajan"),
+    ("ana: logo betiğinin yanında görünen 'ajanı' (muafiyet yalnız betiğe)", "index.html",
+     "<html><body><header>" + LOGO_JS + "</header><p>Recla'nın yapay zekâ ajanı teşhis eder.</p></body></html>", "ajan"),
+    ("ana: logo betiğine benzeyen başka betik 'ajan' basar", "index.html",
+     "<html><body><script>document.title=\"ajan\"</script></body></html>", "ajan"),
+    ("yatırımcı: hero'da 'ajan'", "yatirimci.html", _y(ust="Kurulan düzen: yapay zekâ ajanları."), "ajan"),
+    ("llms.txt: \"Recla'yı kuran robotlar\" (main llms.txt:19)", "llms.txt",
+     "- [Kadro](https://recla.app/robots): Recla'yı kuran robotlar, asistan robotları ve sistemleri.", "Recla'yı kuran robot"),
+    ("hakkımızda: \"Recla'yı Recla'nın robotları kuruyor\"", "hakkimizda.html", _p("Recla’yı Recla’nın robotları kuruyor."), "robotları kuruyor"),
+    ("llms.txt: 'Robotlar sırayla çalışır' (main llms.txt:7)", "llms.txt",
+     "Recla'nın işlerini robotları yapıyor. Robotlar sırayla çalışır: biri kaçağı teşhis eder.", "Robotlar sırayla çalışır"),
+    ("hakkımızda: \"Recla'yı robotlar kurdu\" (özne PCS Yazılım değil)", "hakkimizda.html", _p("Recla'yı robotlar kurdu."), "Recla'yı kurdu"),
+    ("ana: sayaç '<b data-sayac>832</b> <span>robot' (#78)", "index.html",
+     '<span><b data-sayac>832</b> <span data-i18n="k6">robot (27 Eyl · 1506 görev koşusu)</span></span>', "rakamlı robot sayısı"),
+    ("ana: 'kadro envanteri 832 robot sayıyor' (#78 Reader cümlesi)", "index.html",
+     _p("16 sistemi kurdum; kadro envanteri 832 robot sayıyor (1506 görev koşusu)."), "rakamlı robot sayısı"),
+    ("cevap: '1.244 robot' (binlik ayraç)", "cevap/x.html", _p("Kadroda 1.244 robot var."), "rakamlı robot sayısı"),
+    ("yatırımcı: başlıkta '832 robot' (#78)", "yatirimci.html",
+     _y().replace("üç adım, ölçülen", "832 robot, ölçülen"), "rakamlı robot sayısı"),
+    ("yatırımcı: hero'da 'kadroda 832 robot (1506 görev koşusu)' (#78)", "yatirimci.html",
+     _y(ust="Kurulan düzen: kadroda 832 robot (1506 görev koşusu), üç adım."), "rakamlı robot sayısı"),
+    ("yatırımcı: EN hero '832 robots in the crew' (sözlükte)", "yatirimci.html",
+     _y(ust_en="A system built: 832 robots in the crew (1506 task runs)."), "rakamlı robot sayısı"),
+    ("yatırımcı: orta bölüm rozeti '832 robot · 16 kurulu sistem' (#78)", "yatirimci.html",
+     _y(orta="Üç adım 832 robot · 16 kurulu sistem"), "rakamlı robot sayısı"),
+    ("yatırımcı: kanıt bölümünde kuralsız ve koşusuz '832 robot'", "yatirimci.html",
+     _y(kanit="Süreç kanıtım var: 832 robot."), "N robot kadro + sayım kuralı + koşu olmadan"),
+    ("yatırımcı: kanıt bölümü EN'de kuralsız '832 robots'", "yatirimci.html",
+     _y(kanit_en="I have process proof: 832 robots."), "N robot kadro + sayım kuralı + koşu olmadan"),
+    ("/robots: h1 \"Recla’yı Recla’nın robotları kuruyor.\" (main kur_r.py:450)", "robots.html",
+     '<h1 class="giris"><span data-i18n="k1">Recla’yı Recla’nın robotları kuruyor.</span></h1>', "robotları kuruyor"),
+    ("/robots: aynı h1, kurdu ailesi gerekçesi (özne robotlar)", "robots.html",
+     '<h1 class="giris"><span data-i18n="k1">Recla’yı Recla’nın robotları kuruyor.</span></h1>', "Recla'yı kurdu"),
+    ("/robots: meta \"Recla’yı kuran robotlar, asistan robotları …\" (main kur_r.py:780)", "robots.html",
+     '<meta name="description" content="Recla’yı kuran robotlar, asistan robotları ve sistemleri diskten ve kayıttan sayıldı.">', "Recla'yı kuran robot"),
+    ("/robots/kadro: JSON-LD \"Recla’yı kuran robotların …\" (main kur_r.py:919)", "robots/kadro/index.html",
+     '<script type="application/ld+json">{"description":"Recla’yı kuran robotların ve kullandıkları araçların tam listesi"}</script>', "Recla'yı kuran robot"),
+    ("/robots: 'Recla’yı robotlar kurdu' (özne PCS Yazılım değil)", "robots.html", _p("Recla’yı robotlar kurdu."), "Recla'yı kurdu"),
+    ("yatırımcı: kanıt bölümü yok (id=\"kanit\" düştü)", "yatirimci.html", _y().replace(' id="kanit"', ""), "kanıt bölümü"),
+]
+YESIL = [
+    ("ana: K51 kalıbı 'Recla üç adımda çalışır …'", "index.html",
+     _p("Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen müşteriyi takip eder.")),
+    ("ana: Reader kalıbı '16 sistem kurdum; nasıl çalıştıkları kadro sayfasında'", "index.html",
+     _p("511 kaydın hepsini karta döktüm. 16 sistem kurdum; nasıl çalıştıkları <a href=\"/robots\">kadro sayfasında</a>.")),
+    ("ana: sayaç '3 adım'", "index.html", '<span><b data-sayac>3</b> <span data-i18n="k6">adım</span></span>'),
+    ("ana: başlıkta ana logonun canlı hâl betiği (d.ajan alan adı, görünen metin değil)", "index.html",
+     "<html><body><header>" + LOGO_JS + "</header></body></html>"),
+    ("ana: 'Ajanslardan yandım.' (ajans, araç adı değil)", "index.html", _p("Ajanslardan yandım.")),
+    ("ana: 'ajanda' (gündem)", "index.html", _p("Haftalık ajanda paylaşılır.")),
+    ("ana: 'hizmet hatası' (hata, hat değil)", "index.html", _p("Bir hizmet hatası olursa yazılı bildirilir.")),
+    ("ana: '6. Robot' (numaralı robotun adı)", "index.html", _p("6. Robot zamanla açıklanacak.")),
+    ("ana: yorumdaki '0 robot' (sayaç betiği notu)", "index.html", '<script>/* Küçük sayı sayılmaz: "0 robot" */</script>'),
+    ("ana: 'Robotlar işletmende … seçip kurar' (sayı ve adım yok)", "index.html",
+     _p("Robotlar işletmende parayı getiren tek projeyi seçip kurar.")),
+    ("ana: 'Recla bunu kendi sitesinde kurdu' (nesne Recla değil)", "index.html", _p("Recla bunu kendi sitesinde kurdu.")),
+    ("hakkımızda: \"Recla'yı PCS Yazılım kurdu; Recla'yı robotları inşa ediyor ve çalıştırıyor.\"", "hakkimizda.html",
+     _p("Recla'yı PCS Yazılım kurdu; Recla'yı robotları inşa ediyor ve çalıştırıyor.")),
+    ("hakkımızda: başlık \"Recla'yı kim kurdu, nasıl çalışır\" (soru)", "hakkimizda.html",
+     "<title>Hakkımızda · Recla'yı kim kurdu, nasıl çalışır · Recla</title>"),
+    ("llms.txt: \"Recla'yı inşa eden robotlar\"", "llms.txt", "- [Kadro](https://recla.app/robots): Recla'yı inşa eden robotlar, asistan robotları ve sistemleri."),
+    ("yatırımcı: K51 kalıbı (başlık üç adım · kanıt bölümünde 832 robotluk kadro + kural + koşu, TR/EN)", "yatirimci.html", _y()),
+    ("yatırımcı: pazar tablosu 'Küresel yapay zekâ ajanı pazarı' (üst bölüm dışı, dış kaynak adı)", "yatirimci.html",
+     _y(orta="Küresel yapay zekâ ajanı pazarı")),
+    ("/robots: '832 robot (tepede 2 · adlı 22 …)' + h1 kalıbı 'inşa ediyor' (N robot izinli; kapı yalnız kurdu ailesini tarar)", "robots.html",
+     _p("832 robot (tepede 2 · adlı 22 · ordu 5 · görev adıyla 802 · numaralı 1). Recla’yı Recla’nın robotları inşa ediyor.")),
+    ("/robots: \"Recla’yı PCS Yazılım kurdu.\" (özne PCS Yazılım)", "robots.html", _p("Recla’yı PCS Yazılım kurdu.")),
+    ("/robots: açıklama \"Recla’yı inşa eden robotlar, asistan robotları …\"", "robots.html",
+     '<meta name="description" content="Recla’yı inşa eden robotlar, asistan robotları ve sistemleri diskten ve kayıttan sayıldı.">'),
+    ("/robots/kadro: açıklama 'Recla’yı inşa eden robotların …'", "robots/kadro/index.html",
+     '<meta name="description" content="Recla’yı inşa eden robotların ve kullandıkları araçların tam listesi.">'),
+    ("/robots/kadro: 'onar-3 robotu' (görev adı, izinli yüzey)", "robots/kadro/index.html", _p("onar-3 robotu")),
+    ("günlük: 'Denetçi de kadroda adlı robot olarak sayılır' (kapı koşmaz)", "robots/organizasyon/log/index.html",
+     _p("Denetçi de kadroda adlı robot olarak sayılır.")),
+]
+
+def sina():
+    """Dönüş: [{tur, ad, beklenen, sonuc, sorun}] · kırmızıda sonuç DURDU ve beklenen ad sorunlarda olmalı; yeşilde GEÇTİ."""
+    out = []
+    for ad, sayfa, belge, beklenen in KIRMIZI:
+        s = sorunlar(belge, sayfa)
+        tutan = any(x.startswith(beklenen) or beklenen in x.split(" (")[0] for x in s)
+        out.append({"tur": "kırmızı", "ad": ad, "sayfa": sayfa, "beklenen": beklenen,
+                    "sonuc": "DURDU" if s else "KAÇTI", "tutan": tutan, "sorun": s[:3]})
+    for ad, sayfa, belge in YESIL:
+        s = sorunlar(belge, sayfa)
+        out.append({"tur": "yeşil", "ad": ad, "sayfa": sayfa, "sonuc": "GEÇTİ" if not s else "DURDU", "sorun": s[:3]})
+    return out
+
+def varsayilan_dosyalar():
+    kume = ["index.html", "yatirimci.html", "hakkimizda.html", "llms.txt", "robots.html", "robots/kadro/index.html"]
+    kume += sorted(p.relative_to(KOK).as_posix() for p in (KOK/"cevap").glob("*.html"))
+    return [k for k in kume if (KOK/k).exists()]
+
+if __name__ == "__main__":
+    arg = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if "--sina" in sys.argv:
+        r = sina()
+        if "--json" in sys.argv:
+            print(json.dumps(r, ensure_ascii=False))
+        else:
+            for x in r:
+                print("%-6s %-8s %s%s" % (x["sonuc"], x["tur"], x["ad"], "" if x.get("tutan", True) else "  [BEKLENEN GEREKÇE YOK: %s]" % x["beklenen"]))
+        kalan = sum(1 for x in r if (x["tur"] == "kırmızı" and (x["sonuc"] != "DURDU" or not x["tutan"])) or (x["tur"] == "yeşil" and x["sonuc"] != "GEÇTİ"))
+        print("kırmızı %d · yeşil %d · kalan %d" % (len(KIRMIZI), len(YESIL), kalan))
+        sys.exit(1 if kalan else 0)
+    dosyalar = arg or varsayilan_dosyalar()
+    durdu = 0
+    for f in dosyalar:
+        p = pathlib.Path(f)
+        ad = p.resolve().relative_to(KOK).as_posix() if p.resolve().is_relative_to(KOK) else f
+        s = sorunlar((p if p.is_absolute() else KOK/p).read_text(encoding="utf-8"), ad)
+        if s:
+            durdu += 1
+            print("DURDU  %s: %d yerde · %s" % (ad, len(s), " | ".join(s[:4])))
+        else:
+            print("GEÇTİ  %s (%s)" % (ad, tur(ad) or "K51 sayfası değil"))
+    print("sayfa %d · durdu %d" % (len(dosyalar), durdu))
+    sys.exit(1 if durdu else 0)

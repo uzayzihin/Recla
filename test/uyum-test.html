@@ -16,7 +16,10 @@ const {
   yerTutucuBul, yerTutuculariDoldur,
   sosyalKanitKapisi, leadRakamiSizdiMi, olmayanKampanyaKapisi,
   acilisKapisi, paragrafKapisi, tekGozlemKapisi, ilkCumle,
-  teklifTaahhuduKapisi, markaTekrariKapisi, tekBulguKapisi,
+  teklifTaahhuduKapisi, markaTekrariKapisi, tekBulguKapisi, draftKapilarindanGecir,
+  ctaTazele, randevuHesapla, ctaNetligiKapisi, saatEki,
+  arizaDiliKapisi, verbatimKapisi, verbatimAlinti, konumUydurmaKapisi, konuKancaKapisi,
+  sektorTutarliligiKapisi, segmentBeyazListesi, ozKanitEkle, OZ_KANIT,
 } = await import("../supabase/functions/claude-proxy/uyum.js?v=" + Date.now());
 const { buildDraftAuditBlock } = await import("../supabase/functions/claude-proxy/audit.js?v=" + Date.now());
 
@@ -361,9 +364,12 @@ await test("Taahhüt · price BOŞken 'ilk ay kurulum ücretsiz' REDDEDİLİR", 
   assert(r.gecer === false, "kayıtsız taahhüt geçti!");
   assert(r.bulunanlar.some((b) => /ücretsiz/i.test(b)), "bulunanlar: " + JSON.stringify(r.bulunanlar));
 });
-await test("Taahhüt · price DOLUYSA teklif cümlesi serbest", () => {
+await test("Taahhüt · price DOLUYSA teklif SADECE takipte serbest (soğukta değil)", () => {
   const ps = "PS: Kurulum ücretsiz, aylık paket 4.500 TL.";
-  assert(teklifTaahhuduKapisi(ps, { price: "Aylık 4.500 TL, kurulum ücretsiz" }).gecer === true, "kayıtlı teklif engellendi");
+  const kayit = { price: "Aylık 4.500 TL, kurulum ücretsiz" };
+  // 20 Ağu kural değişikliği: soğuk temasta price dolu olsa bile YASAK.
+  assert(teklifTaahhuduKapisi(ps, kayit, true).gecer === false, "soğuk temasta kayıtlı teklif geçti");
+  assert(teklifTaahhuduKapisi(ps, kayit, false).gecer === true, "takipte kayıtlı teklif engellendi");
 });
 await test("Taahhüt · %indirim ve 'ücretsiz deneme' de yakalanır", () => {
   assert(teklifTaahhuduKapisi("Size %20 indirim uygulayabiliriz.", {}).gecer === false, "indirim kaçtı");
@@ -429,6 +435,741 @@ await test("⚠️ \\b mayını · 'müşterimize' FİİLSİZ cümlede de sızma
   const lead = { business_name: "X", raw: { userRatingCount: 73 } };
   const m = "73 müşterimize ulaştırdık.";
   assert(leadRakamiSizdiMi(m, lead).sizdi === true, "müşterimiz kalıbı hâlâ kaçıyor");
+});
+
+// ── KAPI ZİNCİRİ + GERİ BİLDİRİM SEBEPLERİ ──────────────────────────────────
+const ZINCIR_CTX = {
+  lead: { business_name: "Başaran Saraciye MKM", district: "Bağcılar", raw: { userRatingCount: 73, rating: 4.8 } },
+  salesProfile: {},
+  markaAdi: "Recla",
+  findings: [{ type: "metin_tekrari" }, { type: "baslik_uzun" }],
+  auditRow: { strengths: [] },
+};
+await test("Zincir · temiz mesaj GEÇER", () => {
+  const iyi = `Subject: 73 yorumla 4.8 puanınız\n\nBağcılar'da 73 yoruma ulaşmışsınız; sitenizde aynı metin üç kez tekrarlanıyor.\n\nBunu düzeltip kurumsal alıcıya daha görünür olabilirsiniz.\n\nPerşembe 11:00'de 15 dakika konuşalım mı?`;
+  const r = draftKapilarindanGecir(iyi, ZINCIR_CTX);
+  assert(r.gecer === true, "temiz mesaj reddedildi: " + r.kapi + " — " + r.sebep);
+});
+await test("Zincir · ilk reddeden kapıda durur ve SPESİFİK sebep döner", () => {
+  // [Lead Adı] doldurulabilir bir yer tutucudur (zincir onu lead adıyla doldurur),
+  // bu yüzden testte DOLDURULAMAYAN bir yer tutucu kullanılıyor.
+  const kotu = `Subject: 73 yorumla 4.8 puanınız\n\nBağcılar'da 73 yoruma ulaşmışsınız, kodunuz: [KAMPANYA-KODU-2026].\n\nSitenizde metin tekrarı var.\n\nPerşembe 11:00?`;
+  const r = draftKapilarindanGecir(kotu, ZINCIR_CTX);
+  assert(r.gecer === false && r.kapi === "yer_tutucu", "kapı: " + r.kapi);
+  assert(r.sebep && r.sebep.length > 40, "sebep jenerik/kısa: " + r.sebep);
+  assert(!/tekrar dene/i.test(r.sebep), "sebep jenerik 'tekrar dene' içeriyor");
+});
+await test("Zincir · her kapının sebebi NE YAPILACAĞINI söyler (geri bildirim kalitesi)", () => {
+  const vakalar = [
+    [`Subject: 73 yorumla 4.8 puanınız\n\nBağcılar'da 73 yoruma ulaşmışsınız.\n\n73 müşterimize %30 artış sağladık.\n\nPerşembe 11:00?`, "sosyal_kanit"],
+    [`Subject: 73 yorumla 4.8 puanınız\n\nBağcılar'da 73 yoruma ulaşmışsınız.\n\nİlk ay kurulum ücretsiz.\n\nPerşembe 11:00?`, "teklif_taahhudu"],
+    [`Subject: 73 yorumla 4.8 puanınız\n\nToptan sektöründe rekabet artıyor.\n\nSizinle çalışmak isteriz.\n\nPerşembe 11:00?`, "acilis"],
+  ];
+  for (const [metin, beklenenKapi] of vakalar) {
+    const r = draftKapilarindanGecir(metin, ZINCIR_CTX);
+    assert(r.gecer === false, `${beklenenKapi} vakası geçti`);
+    assert(r.kapi === beklenenKapi, `beklenen ${beklenenKapi}, gelen ${r.kapi} — ${r.sebep}`);
+    assert(/çıkar|yaz|kullan|geç|at\b|gider/i.test(r.sebep), `sebep eylem söylemiyor: ${r.sebep}`);
+  }
+});
+
+// ── SOĞUK MAİLDE FİYAT YASAĞI (price DOLU olsa bile) ────────────────────────
+const PRICE_DOLU = { price: "Kurulum + ilk kampanya: 4.500–7.500 TL · Tam paket: 9.000–15.000 TL" };
+await test("⭐ Soğuk mail · price DOLU olsa bile 'ücretsiz' REDDEDİLİR", () => {
+  const r = teklifTaahhuduKapisi("PS: İlk ay kurulum ücretsiz.", PRICE_DOLU, true);
+  assert(r.gecer === false, "soğuk mailde ücretsizlik geçti (price dolu diye)");
+  assert(/soğuk/i.test(r.sebep), "sebep soğuk temas demiyor: " + r.sebep);
+});
+await test("⭐ Soğuk mail · rakamlı fiyat da REDDEDİLİR", () => {
+  assert(teklifTaahhuduKapisi("Tam paket 9.000 TL'den başlıyor, ilk ay indirimli.", PRICE_DOLU, true).gecer === false, "fiyat geçti");
+});
+await test("Takip aşaması (soğuk DEĞİL) · price doluysa teklif serbest", () => {
+  assert(teklifTaahhuduKapisi("Kurulum ücretsiz, tam paket 9.000 TL.", PRICE_DOLU, false).gecer === true, "takipte kayıtlı teklif engellendi");
+});
+await test("Soğuk mail · rakamsız DEĞER cümlesi serbest", () => {
+  const deger = "Kurumsal alıcıya daha görünür olmanız için birlikte çalışabiliriz. Perşembe 11:00'de 15 dakika?";
+  assert(teklifTaahhuduKapisi(deger, PRICE_DOLU, true).gecer === true, "değer cümlesi reddedildi");
+});
+await test("Zincir · soğuk varsayılan (ctx.soguk verilmezse) fiyat yasak", () => {
+  const m = `Subject: 73 yorumla 4.8 puanınız\n\nBağcılar'da 73 yoruma ulaşmışsınız, sitenizde metin üç kez tekrarlanıyor.\n\nKurulum ücretsiz, hemen başlayabiliriz.\n\nPerşembe 11:00?`;
+  const r = draftKapilarindanGecir(m, { ...ZINCIR_CTX, salesProfile: PRICE_DOLU });
+  assert(r.gecer === false && r.kapi === "teklif_taahhudu", "kapı: " + r.kapi);
+});
+
+// ── CTA TAZELİĞİ ────────────────────────────────────────────────────────────
+await test("CTA · randevu +1 İŞ GÜNÜ 11:00 (hafta sonu atlanır)", () => {
+  const cuma = new Date("2026-08-21T15:00:00");       // Cuma
+  const r = randevuHesapla(cuma);
+  assert(r.gun === "Pazartesi", "cuma+1 iş günü Pazartesi olmalı, geldi: " + r.gun);
+  assert(r.saat === "11:00", "saat: " + r.saat);
+  const sali = new Date("2026-08-18T09:00:00");
+  assert(randevuHesapla(sali).gun === "Çarşamba", "salı+1 Çarşamba olmalı");
+});
+await test("CTA · metindeki eski gün+saat gönderim anına göre tazelenir", () => {
+  const eski = "Bu hafta Perşembe 11:00'de 15 dakikalık bir görüşme yapalım mı?";
+  const r = ctaTazele(eski, new Date("2026-08-21T15:00:00")); // Cuma → Pazartesi
+  assert(r.degisti === true, "tazelenmedi");
+  assert(/Pazartesi 11:00/.test(r.metin), "yeni slot yok: " + r.metin);
+  assert(!/Perşembe/.test(r.metin), "eski gün duruyor: " + r.metin);
+});
+await test("CTA · 'Salı günü saat 14:30' biçimi de tazelenir", () => {
+  const r = ctaTazele("Salı günü saat 14:30 uygun mu?", new Date("2026-08-18T09:00:00"));
+  assert(/Çarşamba 11:00/.test(r.metin), "biçim yakalanmadı: " + r.metin);
+});
+
+// ── CTA NETLİĞİ (canlı D1 vakası) ───────────────────────────────────────────
+await test("CTA · iki gün seçeneği REDDEDİLİR (canlı vaka)", () => {
+  const r = ctaNetligiKapisi("Bu hafta Çarşamba veya Perşembe 11:00 görüşelim mi?", ["email"]);
+  assert(r.gecer === false, "iki gün geçti");
+  assert(/tek gün/i.test(r.sebep), "sebep: " + r.sebep);
+});
+await test("CTA · saat ARALIĞI reddedilir", () => {
+  assert(ctaNetligiKapisi("Perşembe 11:00-12:00 arası uygun mu?", ["email"]).gecer === false, "aralık geçti");
+});
+await test("CTA · KAPALI kanaldan temas vaadi reddedilir (WhatsApp bağlı değil)", () => {
+  const r = ctaNetligiKapisi("Perşembe 11:00'de WhatsApp üzerinden hızlı bir kontrol yapalım.", ["email"]);
+  assert(r.gecer === false, "kapalı kanal vaadi geçti");
+  assert(/whatsapp/i.test(r.sebep), "sebep: " + r.sebep);
+});
+await test("CTA · kanal AÇIKSA anmak serbest", () => {
+  assert(ctaNetligiKapisi("Perşembe 11:00'de WhatsApp'tan konuşalım.", ["email", "whatsapp"]).gecer === true, "açık kanal engellendi");
+});
+await test("CTA · tek gün + tek saat + açık kanal GEÇER", () => {
+  assert(ctaNetligiKapisi("Perşembe 11:00'de 15 dakikalık bir görüşme yapalım mı?", ["email"]).gecer === true, "temiz CTA reddedildi");
+});
+
+await test("⭐ Blok · YEDEK arıza modele VERİLMEZ (sözleşme–girdi hizalaması)", () => {
+  const blok = buildDraftAuditBlock({
+    status: "ok",
+    findings: [
+      { type: "metin_tekrari", mesaj: "Metin üç kez tekrarlanıyor", kanit: "3×" },
+      { type: "baslik_uzun", mesaj: "Başlık 88 karakter", kanit: "88" },
+      { type: "bayat_yil", mesaj: "© 2024", kanit: "2024" },
+    ],
+    strengths: [{ etiket: "Ölçek", yer: "govde", alinti: "73 yorum" }],
+    url: "x", fetched_at: "z",
+  });
+  assert(/TEK arıza/.test(blok), "tek arıza vurgusu yok");
+  assert(blok.includes("Metin üç kez tekrarlanıyor"), "birincil arıza yok");
+  assert(!blok.includes("Başlık 88 karakter"), "YEDEK ARIZA HÂLÂ VERİLİYOR: " + blok.slice(0, 400));
+  assert(!/yedek arıza/i.test(blok), "'yedek arıza' ifadesi duruyor");
+  assert(/görüşme cephanesi/.test(blok), "kalan arızaların nereye gittiği söylenmiyor");
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// (a) ARIZA DİLİ — denetim 0 bulgu verdiyse arıza iddiası kurulamaz
+// ═══════════════════════════════════════════════════════════════════════════
+
+await test("⭐ (a) 0 bulgu · CANLI VAKA D2 cümlesi reddedilir", () => {
+  const r = arizaDiliKapisi(
+    'Toptancımburada olarak "Dünya Trendleri Burada!" sloganınızla dikkat çekiyorsunuz.\n\nAncak bu güçlü duruşunuzun, hedeflediğiniz kurumsal alıcılara tam olarak ulaşamadığını görüyorum.',
+    [],
+  );
+  assert(!r.gecer, "canlıda giden uydurma teşhis GEÇTİ");
+  assert(r.bulunanlar.length > 0, "hangi ifade yakalandığı bildirilmiyor");
+});
+
+await test("(a) 0 bulgu · eksiklik çerçevelerinin her biri yakalanır", () => {
+  const ornekler = [
+    "Sitenizde bir sorun var.",
+    "Bu güç yeterince görünmüyor.",
+    "Kurumsal alıcılar sizi fark edilmiyor.",
+    "Sayfanız tam potansiyelini göstermiyor.",
+    "Bu yüzden müşteri kaçırıyorsunuz.",
+    "Görünürlüğünüz yetersiz.",
+    "Sitenizde eksik bir şey var.",
+  ];
+  for (const o of ornekler) {
+    assert(!arizaDiliKapisi(o, []).gecer, "kaçtı: " + o);
+  }
+});
+
+await test("(a) 0 bulgu · İLERİYE DÖNÜK pozitif cümle GEÇER", () => {
+  const r = arizaDiliKapisi(
+    'Gedikpaşa\'da 4.9 puana ulaşmışsınız — sitenizde "Dünya Trendleri Burada!" diyorsunuz.\n\nRecla ile bu gücü daha fazla kurumsal alıcının önüne çıkarırız.',
+    [],
+  );
+  assert(r.gecer, "meşru pozitif mesaj reddedildi: " + r.sebep);
+});
+
+await test("(a) BULGU VARSA arıza dili meşrudur — kapı susar", () => {
+  const r = arizaDiliKapisi("Sitenizde bir sorun var: aynı metin 3 kez tekrarlanıyor.",
+    [{ type: "metin_tekrari" }]);
+  assert(r.gecer, "bulgu varken arıza dili engellendi — kapı fazla geniş");
+});
+
+await test("(a) yanlış pozitif · 'eksiksiz' ve 'sorunuz' tetiklemez", () => {
+  assert(arizaDiliKapisi("Kataloğunuz eksiksiz görünüyor.", []).gecer, "'eksiksiz' yakalandı");
+  assert(arizaDiliKapisi("Bir sorunuz olursa yazın.", []).gecer, "'sorunuz' yakalandı");
+});
+
+await test("⭐ (a) ZİNCİR · 0 bulguda uydurma teşhis kapıya takılır", () => {
+  const r = draftKapilarindanGecir(
+    'Subject: Tanıtım: Gedikpaşa\'daki 4.9 yıldızınız\n\nToptancımburada olarak "Dünya Trendleri Burada!" diyorsunuz.\n\nAncak kurumsal alıcılara ulaşamadığınızı görüyorum.\n\nPerşembe 11:00 uygun mu?',
+    { lead: { business_name: "Toptancımburada", district: "Fatih", raw: {} }, findings: [], acikKanallar: ["email"] },
+  );
+  assert(!r.gecer, "zincir uydurma teşhisi geçirdi");
+  assert(r.kapi === "ariza_dili", "yanlış kapı: " + r.kapi);
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// (b) VERBATIM + KONUM UYDURMA
+// ═══════════════════════════════════════════════════════════════════════════
+
+const BULGU_D1 = {
+  type: "metin_tekrari",
+  mesaj: "Aynı metin 3 kez birebir tekrarlanıyor.",
+  kanit: '3×: "Buraya Başlık Gelecek Buraya Başlık Gelecek Buraya Başlık Gelecek Buraya Başlık Gelecek"',
+};
+
+await test("⭐ (b) alıntı EN KISA TEKRAR BİRİMİNE indirgenir", () => {
+  assert(verbatimAlinti(BULGU_D1) === "Buraya Başlık Gelecek",
+    "beklenen 'Buraya Başlık Gelecek', gelen: " + verbatimAlinti(BULGU_D1));
+});
+
+await test("(b) tekrar değilse alıntı olduğu gibi kalır", () => {
+  assert(verbatimAlinti({ kanit: 'başlık: "MKM TOPTAN | Kemer | Cüzdan" (132 karakter)' })
+    === "MKM TOPTAN | Kemer | Cüzdan", "tek seferlik alıntı bozuldu");
+});
+
+await test("(b) tırnaklı kanıt yoksa kapı susar", () => {
+  assert(verbatimAlinti({ kanit: "88 karakter" }) === null, "tırnaksız kanıttan alıntı üretildi");
+  assert(verbatimKapisi("herhangi bir metin", [{ kanit: "88" }]).gecer, "alıntısız bulguda kapı kapandı");
+});
+
+await test("⭐ (b) CANLI VAKA D1 · genelleme reddedilir", () => {
+  const r = verbatimKapisi(
+    "Subject: x\n\nAma sitenizdeki ürün açıklamalarında aynı metin 3 kez birebir tekrarlanıyor.",
+    [BULGU_D1],
+  );
+  assert(!r.gecer, "kanıtı silen genelleme GEÇTİ");
+  assert(r.sebep.includes("Buraya Başlık Gelecek"), "sebep hangi alıntıyı istediğini söylemiyor");
+});
+
+await test("(b) alıntı aynen geçiyorsa GEÇER", () => {
+  const r = verbatimKapisi(
+    'Subject: x\n\nSitenizde "Buraya Başlık Gelecek" ifadesi 3 yerde duruyor.',
+    [BULGU_D1],
+  );
+  assert(r.gecer, "birebir alıntı taşıyan mesaj reddedildi: " + r.sebep);
+});
+
+await test("⭐ (b) KONUM UYDURMA · denetimde olmayan yer reddedilir", () => {
+  const kayit = { findings: [BULGU_D1], strengths: [] };
+  const r = konumUydurmaKapisi("Subject: x\n\nÜrün açıklamalarında aynı metin tekrarlanıyor.", kayit);
+  assert(!r.gecer, "uydurma konum geçti");
+  assert(r.uydurulan.some((x) => x.includes("ürün açıklama")), "yanlış konum bildirildi");
+});
+
+await test("(b) konum DENETİMDE varsa serbest", () => {
+  const kayit = { findings: [{ kanit: 'ana sayfa başlığı: "x"' }] };
+  assert(konumUydurmaKapisi("Ana sayfanızda şu duruyor.", kayit).gecer, "kayıttaki konum reddedildi");
+});
+
+await test("(b) konum anılmıyorsa GEÇER", () => {
+  const r = konumUydurmaKapisi('Sitenizde "Buraya Başlık Gelecek" ifadesi 3 yerde duruyor.',
+    { findings: [BULGU_D1] });
+  assert(r.gecer, "konumsuz cümle reddedildi: " + r.sebep);
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// (c) KONU KANCASI
+// ═══════════════════════════════════════════════════════════════════════════
+
+const LEAD_D1 = { business_name: "Başaran Saraciye MKM", district: "Bağcılar",
+                  raw: { userRatingCount: 73, rating: 4.8 } };
+
+await test("⭐ (c) CANLI VAKA D1 · yorum sayısı ile arıza arasında NEDENSELLİK reddedilir", () => {
+  const r = konuKancaKapisi(
+    "Subject: Tanıtım: Başaran Saraciye'nin sitesinde 73 yorumun altında gizli bir sorun var\n\ngövde",
+    [BULGU_D1], LEAD_D1,
+  );
+  assert(!r.gecer, "'yorumun altında gizli sorun' iddiası geçti");
+  assert(/NEDENSELLİK|gizle/i.test(r.sebep), "sebep nedenselliği işaret etmiyor: " + r.sebep);
+});
+
+await test("⭐ (c) KURAL DEĞİŞTİ · alıntılı konu artık YASAK, veri çapası GEÇER", () => {
+  // 21 Ağu: eski hedef 'Sitenizde "Buraya Başlık Gelecek" yazıyor' idi.
+  // Kullanıcı tersine çevirdi — şablon metni konuda BİZİM şablonumuz bozuk
+  // sanılır ve "önce güç" sırasını mesaj açılmadan deler.
+  assert(!konuKancaKapisi('Subject: Tanıtım: Sitenizde "Buraya Başlık Gelecek" yazıyor — 3 yerde\n\ngövde',
+    [BULGU_D1], LEAD_D1).gecer, "eski alıntılı konu hâlâ geçiyor");
+  const r = konuKancaKapisi("Subject: Tanıtım: Bağcılar'da 73 yoruma ulaşan sitenizde tek bulgu\n\ngövde",
+    [BULGU_D1], LEAD_D1);
+  assert(r.gecer, "yeni hedef konu reddedildi: " + r.sebep);
+});
+
+await test("(c) GÖVDEDEKİ yorum sayısı serbest — kural yalnız KONU satırı için", () => {
+  const r = konuKancaKapisi(
+    "Subject: Tanıtım: Bağcılar'da 73 yoruma ulaşan sitenizde tek bulgu\n\nBağcılar'da 73 yoruma ulaşmışsınız.",
+    [BULGU_D1], LEAD_D1,
+  );
+  assert(r.gecer, "gövdedeki lead verisi konu kapısını tetikledi");
+});
+
+await test("(c) birebir alıntı yoksa konu serbest", () => {
+  assert(konuKancaKapisi("Subject: 73 yorumunuz\n\ngövde", [{ kanit: "88" }], LEAD_D1).gecer,
+    "alıntısız bulguda konu kısıtlandı");
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// (d) DİL — ünlü uyumu · tarihli randevu · haftaya göreli ifade
+// ═══════════════════════════════════════════════════════════════════════════
+
+await test("⭐ (d) saat eki ünlü uyumu · 11:00'DE (11:00'da değil)", () => {
+  assert(saatEki("11:00") === "de", "11:00 → " + saatEki("11:00"));
+  assert(saatEki("14:30") === "da", "14:30 → " + saatEki("14:30"));
+  assert(saatEki("09:45") === "te", "09:45 → " + saatEki("09:45"));
+  assert(saatEki("15:00") === "te", "15:00 → " + saatEki("15:00"));
+  assert(saatEki("10:00") === "da", "10:00 → " + saatEki("10:00"));
+});
+
+await test("⭐ (d) randevu TARİHLİ yazılır — hafta göreliliği yok", () => {
+  const r = randevuHesapla(new Date(2026, 7, 20, 16, 0));   // Per 20 Ağu
+  assert(r.tam === "21 Ağustos Cuma 11:00'de", "gelen: " + r.tam);
+});
+
+await test("(d) hafta sonu atlanır, tarih doğru kalır", () => {
+  const r = randevuHesapla(new Date(2026, 7, 21, 16, 0));   // Cum 21 Ağu
+  assert(r.tam === "24 Ağustos Pazartesi 11:00'de", "gelen: " + r.tam);
+});
+
+await test("⭐ (d) CANLI VAKA D2 · 'Bu hafta Perşembe 11:00'da' → tarihli, ek düzelmiş", () => {
+  const r = ctaTazele("Bu hafta Perşembe 11:00'da 15 dakikalık bir görüşme yapalım mı?",
+    new Date(2026, 7, 20, 16, 0));
+  assert(r.metin === "21 Ağustos Cuma 11:00'de 15 dakikalık bir görüşme yapalım mı?",
+    "gelen: " + r.metin);
+  assert(!/bu hafta/i.test(r.metin), "'bu hafta' kaldı");
+  assert(!/11:00'de'/.test(r.metin), "çift ek oluştu");
+});
+
+await test("(d) CANLI VAKA D1 · 'Perşembe saat 11:00'de' tazelenir", () => {
+  const r = ctaTazele("Perşembe saat 11:00'de 15 dakika uygun mu?", new Date(2026, 7, 20, 16, 0));
+  assert(r.metin === "21 Ağustos Cuma 11:00'de 15 dakika uygun mu?", "gelen: " + r.metin);
+});
+
+await test("⭐ (d) KAPI · 'bu hafta' draft aşamasında reddedilir", () => {
+  const r = ctaNetligiKapisi("Bu hafta Perşembe 11:00 uygun mu?", ["email"]);
+  assert(!r.gecer, "haftaya göreli ifade geçti");
+  assert(/hafta/i.test(r.sebep), "sebep haftadan bahsetmiyor");
+});
+
+await test("(d) 'haftaya' da reddedilir", () => {
+  assert(!ctaNetligiKapisi("Haftaya Salı 11:00 uygun mu?", ["email"]).gecer, "'haftaya' geçti");
+});
+
+await test("(d) haftasız sade CTA GEÇER", () => {
+  assert(ctaNetligiKapisi("Perşembe 11:00 uygun mu?", ["email"]).gecer, "sade CTA reddedildi");
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GİRDİ KATMANI — blok artık alıntıyı verir, arıza dilini EMRETMEZ
+// ═══════════════════════════════════════════════════════════════════════════
+
+await test("⭐ (b) blok · BİREBİR ALINTI satırı basılır", () => {
+  const blok = buildDraftAuditBlock({
+    status: "ok", findings: [BULGU_D1], strengths: [], url: "x", fetched_at: "z",
+  });
+  assert(blok.includes('"Buraya Başlık Gelecek"'), "alıntı bloğa girmemiş");
+  assert(/KONUM UYDURMA/.test(blok), "konum uyarısı yok");
+  assert(/KONU SATIRI/.test(blok), "konu kancası yönlendirmesi yok");
+});
+
+await test("⭐ (a) blok · 0 bulguda 'ULAŞMADIĞINI söyle' TALEBİ KALKTI", () => {
+  const blok = buildDraftAuditBlock({
+    status: "ok", findings: [], url: "x", fetched_at: "z",
+    strengths: [{ etiket: "Üstünlük iddiası", yer: "govde", alinti: "Dünya Trendleri Burada!" }],
+  });
+  assert(!/ULAŞMADIĞINI/i.test(blok), "girdi HÂLÂ arıza iddiası emrediyor: " + blok.slice(0, 500));
+  assert(!/ulaşmadığını söyle/i.test(blok), "talep başka biçimde duruyor");
+  assert(/ARIZA İDDİASI YASAK/.test(blok), "yasak bloğa yazılmamış");
+  assert(/İLERİYE DÖNÜK/.test(blok), "pozitif eksen tarif edilmemiş");
+});
+
+
+await test("⭐ ÇARPIŞMA · zorunlu alıntıdaki 'Başlık' ikinci bulgu SAYILMAZ", () => {
+  // Canlı vaka (21 Ağu): verbatimKapisi "Buraya Başlık Gelecek" alıntısını
+  // ZORUNLU kılıyor; alıntıdaki "Başlık" kelimesi baslik_uzun bulgusuyla
+  // eşleşince tekBulguKapisi ikinci bulgu sanıp reddediyordu. İki kural
+  // birlikte sağlanamaz hâldeydi — D1 iki koşumda da t:tek_bulgu ile düştü.
+  const findings = [
+    BULGU_D1,
+    { type: "baslik_uzun", mesaj: "Google başlığı 65 karakterde kesiyor.", kanit: '"MKM TOPTAN | Kemer" (132 karakter)' },
+  ];
+  const govde = 'Merhaba,\n\nBağcılar\'da 4.8 puana ulaşmışsınız.\n\nSitenizde "Buraya Başlık Gelecek" ifadesi 3 yerde birebir tekrarlanıyor.\n\nPerşembe 11:00 uygun mu?';
+  const r = tekBulguKapisi(govde, findings);
+  assert(r.gecer, "alıntı ikinci bulgu sayıldı: " + r.sebep + " · " + JSON.stringify(r.gecenBulgular));
+  assert(!r.gecenBulgular.includes("baslik_uzun"), "baslik_uzun hâlâ sayılıyor");
+});
+
+await test("ÇARPIŞMA · GERÇEK ikinci bulgu hâlâ yakalanır (maskeleme fazla geniş değil)", () => {
+  const findings = [
+    BULGU_D1,
+    { type: "baslik_uzun", mesaj: "Google başlığı 65 karakterde kesiyor.", kanit: '"MKM TOPTAN" (132 karakter)' },
+  ];
+  const govde = 'Sitenizde "Buraya Başlık Gelecek" 3 yerde tekrarlanıyor. Ayrıca Google başlığınız 132 karakter, 65 karakterde kesiliyor.';
+  const r = tekBulguKapisi(govde, findings);
+  assert(!r.gecer, "gerçek ikinci bulgu kaçtı — maskeleme fazla geniş");
+});
+
+await test("⭐ ÇARPIŞMA · zincir uçtan uca: alıntılı D1 mesajı GEÇER", () => {
+  const r = draftKapilarindanGecir(
+    "Subject: Tanıtım: Bağcılar'da 73 yoruma ulaşan sitenizde tek bulgu\n\n" +
+    "Bağcılar'da 4.8 puanla 73 yoruma ulaşmışsınız.\n\n" +
+    'Sitenizde "Buraya Başlık Gelecek" ifadesi 3 yerde birebir duruyor — şablon metni doldurulmamış.\n\n' +
+    'Perşembe 11:00 uygun mu?',
+    {
+      lead: LEAD_D1,
+      findings: [BULGU_D1, { type: "baslik_uzun", mesaj: "x", kanit: '"MKM" (132 karakter)' }],
+      auditRow: { findings: [BULGU_D1] },
+      acikKanallar: ["email"],
+      markaAdi: "Recla",
+    },
+  );
+  assert(r.gecer, "hedef D1 mesajı kapıda kaldı: " + r.kapi + " — " + r.sebep);
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SEKTÖR TUTARLILIĞI — alıcı tipi lead'in hattına uymalı
+// ═══════════════════════════════════════════════════════════════════════════
+
+const LEAD_D2 = { business_name: "Toptan Ayakkabı Satış Merkezi Toptancımburada.com",
+                  district: "Fatih", segment: "toptan ayakkabi magazasi",
+                  raw: { userRatingCount: 121, rating: 4.9 } };
+
+await test("⭐ SEKTÖR · CANLI VAKA D2 cümlesi REDDEDİLİR", () => {
+  const r = sektorTutarliligiKapisi(
+    'Recla olarak sizin bu gücü toptan alıcılara, restoran ve market zincirlerine doğru kanal ve reklam stratejisiyle taşıyoruz.',
+    LEAD_D2,
+  );
+  assert(!r.gecer, "ayakkabı toptancısına restoran/market alıcısı GEÇTİ");
+  assert(r.carpisan.includes("restoran"), "restoran yakalanmadı: " + JSON.stringify(r.carpisan));
+  assert(r.carpisan.includes("market"), "market yakalanmadı: " + JSON.stringify(r.carpisan));
+});
+
+await test("⭐ SEKTÖR · YANLIŞ POZİTİF · jenerik ticaret rolleri SERBEST", () => {
+  const jenerik = [
+    "Bu gücü daha fazla kurumsal alıcının önüne çıkarırız.",
+    "Zincir mağazalara ve bayilere görünürlüğünüzü artırırız.",
+    "Perakendeciler ve ihracatçılar sizi daha kolay bulur.",
+    "Butikler ve satın almacılar için daha görünür olursunuz.",
+    "Kurumsal satın almacılar sitenizi daha profesyonel görecek.",
+    "Toptancılar ve işletmeler arasında konumunuz güçlenir.",
+    "Kurumsal kanallar üzerinden yönlendirebiliriz.",
+  ];
+  for (const c of jenerik) {
+    const r = sektorTutarliligiKapisi(c, LEAD_D2);
+    assert(r.gecer, "jenerik ifade reddedildi (" + JSON.stringify(r.carpisan) + "): " + c);
+  }
+});
+
+await test("SEKTÖR · 'marketing' kelimesi market SANILMAZ", () => {
+  assert(sektorTutarliligiKapisi("Marketing tarafında da destek veriyoruz.", LEAD_D2).gecer,
+    "'marketing' market olarak yakalandı");
+});
+
+await test("SEKTÖR · lead GIDA toptancısıysa market/restoran SERBEST", () => {
+  const gida = { business_name: "Anadolu Gıda Toptan", segment: "toptan gida" };
+  const r = sektorTutarliligiKapisi("Market ve restoran zincirlerine ulaştırırız.", gida);
+  assert(r.gecer, "gıda toptancısına market/restoran reddedildi: " + JSON.stringify(r.carpisan));
+});
+
+await test("SEKTÖR · lead'in KENDİ adı dikeyi içeriyorsa serbest", () => {
+  const otelci = { business_name: "Mavi Otel Tekstil", segment: "toptan tekstil" };
+  assert(sektorTutarliligiKapisi("Otellere satışınızı artırırız.", otelci).gecer,
+    "lead adındaki dikey beyaz listeye girmedi");
+  assert(segmentBeyazListesi(otelci).has("otel"), "beyaz liste otel içermiyor");
+});
+
+await test("SEKTÖR · segment YOKSA kapı susar (ölçemediğini arıza sayma)", () => {
+  assert(sektorTutarliligiKapisi("Restoran zincirlerine ulaştırırız.", { business_name: "X" }).gecer,
+    "segmentsiz lead'de kapı çalıştı");
+});
+
+await test("⭐ SEKTÖR · zincir uçtan uca: D2 hatası kapıda yakalanır", () => {
+  const r = draftKapilarindanGecir(
+    'Subject: Tanıtım: Toptancımburada 121 yorumla kurumsal zincirlere\n\n' +
+    'Fatih\'teki toptan ayakkabı operasyonunuzda 121 yorumla 4.9 puana ulaşmışsınız.\n\n' +
+    'Recla olarak bu gücü toptan alıcılara, restoran ve market zincirlerine taşıyoruz.\n\n' +
+    'Perşembe 11:00 uygun mu?',
+    { lead: LEAD_D2, findings: [], auditRow: { findings: [] }, acikKanallar: ["email"], markaAdi: "Recla" },
+  );
+  assert(!r.gecer, "zincir sektör hatasını geçirdi");
+  assert(r.kapi === "sektor_tutarliligi", "yanlış kapı: " + r.kapi);
+});
+
+await test("⭐ SEKTÖR · zincir uçtan uca: jenerik D2 mesajı GEÇER", () => {
+  const r = draftKapilarindanGecir(
+    'Subject: Tanıtım: Toptancımburada 121 yorumla kurumsal zincirlere\n\n' +
+    'Fatih\'teki toptan ayakkabı operasyonunuzda 121 yorumla 4.9 puana ulaşmışsınız.\n\n' +
+    'Recla olarak bu gücü kurumsal alıcılara ve zincir mağazalara taşıyoruz.\n\n' +
+    'Perşembe 11:00 uygun mu?',
+    { lead: LEAD_D2, findings: [], auditRow: { findings: [] }, acikKanallar: ["email"], markaAdi: "Recla" },
+  );
+  assert(r.gecer, "jenerik D2 mesajı kapıda kaldı: " + r.kapi + " — " + r.sebep);
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ÖZ-KANIT — mesaj ürünün demosudur, bunu söyleyen satır
+// ═══════════════════════════════════════════════════════════════════════════
+
+await test("⭐ ÖZ-KANIT · CTA paragrafının başına eklenir", () => {
+  const m = "Subject: Tanıtım: x\n\nBağcılar'da 73 yoruma ulaşmışsınız.\n\nRecla bulur, yazar, siz onaylarsınız.\n\nPerşembe 11:00'de 15 dakika uygun mu?";
+  const r = ozKanitEkle(m);
+  assert(r.includes(OZ_KANIT), "satır eklenmedi");
+  const son = r.split(/\n{2,}/).pop();
+  assert(son.startsWith(OZ_KANIT), "satır CTA paragrafının başında değil: " + son);
+  assert(son.includes("Perşembe 11:00"), "CTA kayboldu");
+});
+
+await test("⭐ ÖZ-KANIT · AYRI paragraf açmaz (paragraf bütçesi korunur)", () => {
+  const m = "Subject: x\n\nBirinci paragraf burada ve otuz karakterden uzun.\n\nİkinci paragraf da otuz karakterden uzun bir metin.\n\nÜçüncü paragraf yine otuz karakterden uzun bir metin.\n\nPerşembe 11:00'de 15 dakika uygun mu, konuşalım mı?";
+  const oncesi = paragrafKapisi(m).paragrafSayisi;
+  const sonrasi = paragrafKapisi(ozKanitEkle(m)).paragrafSayisi;
+  assert(oncesi === sonrasi, `paragraf sayısı değişti ${oncesi}→${sonrasi} — bütçe yeniyor`);
+  assert(paragrafKapisi(ozKanitEkle(m)).gecer, "öz-kanıt eklenince paragraf kapısı kapandı");
+});
+
+await test("ÖZ-KANIT · İDEMPOTENT · doğru yerdeyse metin değişmez", () => {
+  const m = "Subject: x\n\nGövde burada.\n\n" + OZ_KANIT + "\nPerşembe 11:00'de 15 dakika uygun mu?";
+  const r = ozKanitEkle(m);
+  assert(r === m, "metin değişti — idempotent değil");
+  assert(r.split("robotumuz hazırladı").length - 1 === 1, "satır iki kez var");
+});
+
+await test("⭐ ÖZ-KANIT · YANLIŞ YERDEYSE TAŞINIR (canlı vaka: CTA'dan SONRA yazılmıştı)", () => {
+  // Model promptu izleyip satırı yazdı ama CTA'dan SONRA, ayrı paragraf
+  // olarak koydu. "Varsa dokunma" yetmiyordu: satırın varlığı değil YERİ
+  // önemli. Artık nerede olursa olsun sökülüp CTA'nın önüne konuyor.
+  const m = "Subject: x\n\nGövde burada ve otuz karakterden uzun.\n\nPerşembe 11:00'de 15 dakika uygun mu?\n\n" + OZ_KANIT;
+  const r = ozKanitEkle(m);
+  assert(r.split("robotumuz hazırladı").length - 1 === 1, "satır ikilendi");
+  const son = r.split(/\n{2,}/).pop();
+  assert(son.startsWith(OZ_KANIT), "satır CTA'nın önüne taşınmadı: " + JSON.stringify(son));
+  assert(son.includes("Perşembe 11:00"), "CTA kayboldu");
+  assert(!/\n{2,}\s*$/.test(r), "arkada boş paragraf kaldı");
+});
+
+await test("ÖZ-KANIT · farklı ifadeyle yazılmışsa SÖKÜLÜR, kanonik satır konur", () => {
+  const m = "Subject: x\n\nGövde otuz karakterden uzun bir metin.\n\nBunu robotumuz hazırladı, ben onayladım.\nPerşembe 11:00 uygun mu?";
+  const r = ozKanitEkle(m);
+  assert(!r.includes("ben onayladım"), "serbest ifade sökülmedi");
+  assert(r.includes(OZ_KANIT), "kanonik satır konmadı");
+  assert(r.split("robotumuz hazırladı").length - 1 === 1, "satır ikilendi");
+});
+
+await test("ÖZ-KANIT · Subject satırı bozulmaz", () => {
+  const m = "Subject: Tanıtım: Sitenizde \"Buraya Başlık Gelecek\" yazıyor — 3 yerde\n\nGövde.\n\nPerşembe 11:00 uygun mu?";
+  const r = ozKanitEkle(m);
+  assert(r.startsWith('Subject: Tanıtım: Sitenizde "Buraya Başlık Gelecek" yazıyor — 3 yerde\n'), "konu satırı bozuldu");
+  assert(!/^Subject:[\s\S]*Subject:/.test(r), "konu satırı ikilendi");
+});
+
+await test("ÖZ-KANIT · boş metinde çökmez", () => {
+  assert(ozKanitEkle("") === "", "boş metin bozuldu");
+  assert(ozKanitEkle(null) === "", "null bozuldu");
+});
+
+await test("⭐ ÖZ-KANIT · eklendikten sonra zincir hâlâ GEÇER", () => {
+  const m = ozKanitEkle(
+    'Subject: Tanıtım: Toptancımburada 121 yorumla 4.9 puanda\n\n' +
+    'Fatih\'teki işletmenizde 121 yorumla 4.9 puana ulaşmışsınız.\n\n' +
+    'Recla olarak kurumsal alıcıları bulur, sizin adınıza yazar, siz onaylarsınız.\n\n' +
+    'Perşembe 11:00\'de 15 dakika uygun mu?',
+  );
+  const r = draftKapilarindanGecir(m, {
+    lead: LEAD_D2, findings: [], auditRow: { findings: [] },
+    acikKanallar: ["email"], markaAdi: "Recla",
+  });
+  assert(r.gecer, "öz-kanıtlı mesaj kapıda kaldı: " + r.kapi + " — " + r.sebep);
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ÖLÇÜLEN VERİ ÖNCELİĞİ — prompt ikna edilebilirdi, kapı edilemez
+// ═══════════════════════════════════════════════════════════════════════════
+
+await test("⭐ AÇILIŞ · CANLI VAKA D2 · slogan açılışı REDDEDİLİR (ölçüm varken)", () => {
+  const r = acilisKapisi(
+    'Subject: x\n\nToptan Ayakkabı Satış Merkezi Toptancımburada.com olarak, "Dünya Trendleri Burada!" sloganınızla sektörünüzdeki liderliğinizi vurguluyorsunuz.',
+    LEAD_D2,
+    { strengths: [{ alinti: "Dünya Trendleri Burada! Toptan Ayakkabı Satış Merkezi" }] },
+  );
+  assert(!r.gecer, "ölçülen veri varken slogan açılışı GEÇTİ");
+  assert(/121/.test(r.sebep), "sebep ölçülen veriyi söylemiyor: " + r.sebep);
+});
+
+await test("⭐ AÇILIŞ · ölçülen veriyle açılan cümle GEÇER", () => {
+  const r = acilisKapisi(
+    "Subject: x\n\nFatih'teki işletmenizde 121 yorumla 4.9 puana ulaşmışsınız.",
+    LEAD_D2, {},
+  );
+  assert(r.gecer, "ölçülen veri açılışı reddedildi: " + r.sebep);
+});
+
+await test("AÇILIŞ · D1'in mevcut açılışı hâlâ GEÇER (regresyon)", () => {
+  const r = acilisKapisi(
+    "Subject: x\n\nMerhaba,\n\nBağcılar'daki Başaran Saraciye'nin 4.8 puanla 73 yoruma ulaşmış bir işletme olduğunuzu görüyorum.",
+    LEAD_D1, {},
+  );
+  assert(r.gecer, "D1 açılışı kırıldı: " + r.sebep);
+});
+
+await test("AÇILIŞ · ölçüm YOKSA kapı eskisi gibi çalışır", () => {
+  const olcumsuz = { business_name: "Başaran Saraciye MKM", district: "Bağcılar", raw: {} };
+  assert(acilisKapisi("Subject: x\n\nBağcılar'daki Başaran Saraciye'ye yazıyorum.", olcumsuz, {}).gecer,
+    "ölçümsüz lead'de ad/ilçe çapası kırıldı");
+});
+
+await test("⭐ KONU · ÇİFT İKİ NOKTA reddedilir (canlı vaka D2)", () => {
+  const r = konuKancaKapisi(
+    "Subject: Tanıtım: Toptancımburada.com: Dünya Trendleri Burada, Peki Ya Kurumsal Alıcılar?\n\ngövde",
+    [], LEAD_D2,
+  );
+  assert(!r.gecer, "çift iki nokta geçti");
+  assert(/iki nokta/i.test(r.sebep), "sebep yanlış: " + r.sebep);
+});
+
+await test("⭐ KONU · alıntı yokken kanca VERİDEN kurulmalı", () => {
+  const r = konuKancaKapisi(
+    "Subject: Tanıtım: Dünya Trendleri Burada, peki ya kurumsal alıcılar?\n\ngövde",
+    [], LEAD_D2,
+  );
+  assert(!r.gecer, "sloganla kurulan konu geçti");
+  assert(/121/.test(r.sebep), "sebep ölçülen veriyi önermiyor");
+});
+
+await test("KONU · veriyle kurulan konu GEÇER", () => {
+  const r = konuKancaKapisi(
+    "Subject: Tanıtım: 121 yorumla 4.9 puanınız kurumsal alıcıya ulaşıyor mu\n\ngövde",
+    [], LEAD_D2,
+  );
+  assert(r.gecer, "veriyle kurulan konu reddedildi: " + r.sebep);
+});
+
+await test("⭐ KONU · D1'in ESKİ konusu artık reddedilir, YENİSİ geçer (kural değişimi)", () => {
+  // Bu test önce "D1'in konusu hâlâ geçer" diyordu. 21 Ağu'da kullanıcı kuralı
+  // tersine çevirdi: şablon metni konuda alıntılanamaz. Eski beklenti artık
+  // YANLIŞ olanı savunuyordu — testi gevşetmedik, gerçeği güncelledik.
+  const eskiKonu = 'Subject: Tanıtım: Başaran Saraciye\'nin sitesinde "Buraya Başlık Gelecek" 3 kez tekrarlanıyor\n\ngövde';
+  const r1 = konuKancaKapisi(eskiKonu, [BULGU_D1], LEAD_D1);
+  assert(!r1.gecer, "eski D1 konusu hâlâ geçiyor — kesme işareti tırnak eşlemesini bozuyor olabilir");
+  assert(/şablon|yer-tutucu/i.test(r1.sebep), "yanlış sebep: " + r1.sebep);
+
+  const yeniKonu = "Subject: Tanıtım: Bağcılar'da 73 yoruma ulaşan sitenizde tek bulgu\n\ngövde";
+  const r2 = konuKancaKapisi(yeniKonu, [BULGU_D1], LEAD_D1);
+  assert(r2.gecer, "yeni D1 konusu reddedildi: " + r2.sebep);
+});
+
+await test("KONU · ölçüm de alıntı da yoksa konu serbest", () => {
+  assert(konuKancaKapisi("Subject: Tanıtım: bir fikir\n\ngövde", [], { raw: {} }).gecer,
+    "verisiz lead'de konu kısıtlandı");
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// RET BAĞLANTISI BİÇİMİ — QUERY, path DEĞİL (m.9/4)
+// ═══════════════════════════════════════════════════════════════════════════
+// Canlı ölçüm (21 Ağu, sahte token): /ret?t=… → 200 · /ret/<token> → 404.
+// 404 veren ret bağlantısı tek-tık çıkış hakkını fiilen yok eder.
+
+const TOKEN64 = "a".repeat(64);
+
+await test("⭐ RET · biçim QUERY (?t=), PATH DEĞİL", () => {
+  const u = retLinki({ unsub_base_url: "https://recla.app/ret" }, TOKEN64);
+  assert(u === `https://recla.app/ret?t=${TOKEN64}`, "gelen: " + u);
+  assert(u.includes("?t="), "query biçimi değil");
+  assert(!new RegExp(`/ret/${TOKEN64}`).test(u), "PATH biçimi üretildi — canlıda 404");
+});
+
+await test("RET · sondaki eğik çizgi kırpılır (308 sıçraması olmasın)", () => {
+  const u = retLinki({ unsub_base_url: "https://recla.app/ret/" }, TOKEN64);
+  assert(u === `https://recla.app/ret?t=${TOKEN64}`, "gelen: " + u);
+});
+
+await test("RET · tabandaki mevcut query/fragment atılır", () => {
+  assert(retLinki({ unsub_base_url: "https://recla.app/ret?eski=1#x" }, TOKEN64)
+    === `https://recla.app/ret?t=${TOKEN64}`, "eski query taşındı");
+});
+
+await test("RET · taban yoksa varsayılan da QUERY biçimi", () => {
+  const u = retLinki({}, TOKEN64);
+  assert(u.includes("?t="), "varsayılan taban path biçimi verdi: " + u);
+});
+
+await test("RET · token URL-kodlanır, ham lead_id kullanılmaz", () => {
+  assert(retLinki({ unsub_base_url: "https://recla.app/ret" }, "a b&c")
+    === "https://recla.app/ret?t=a%20b%26c", "token kodlanmadı");
+});
+
+await test("⭐ RET · İMZA BLOĞUNDAKİ bağlantı da QUERY biçimi", () => {
+  const blok = imzaBlogu(ONAYLI, TOKEN64);
+  const m = blok.match(/Listeden çıkmak için:\s*(\S+)/);
+  assert(m, "imzada ret bağlantısı yok");
+  assert(m[1].includes("?t="), "imzadaki bağlantı QUERY değil: " + m[1]);
+  assert(!/\/ret\/[0-9a-f]{8}/.test(m[1]), "imzada PATH biçimi var: " + m[1]);
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// KONU · ŞABLON/YER-TUTUCU METNİ ALINTILANAMAZ
+// ═══════════════════════════════════════════════════════════════════════════
+
+await test("⭐ KONU · CANLI VAKA D1 · şablon metni konuda REDDEDİLİR", () => {
+  const r = konuKancaKapisi(
+    'Subject: Tanıtım: Başaran Saraciye\'nin sitesinde "Buraya Başlık Gelecek" 3 kez tekrarlanıyor\n\ngövde',
+    [BULGU_D1], LEAD_D1,
+  );
+  assert(!r.gecer, "şablon metni konu satırında GEÇTİ");
+  assert(/şablon|yer-tutucu/i.test(r.sebep), "sebep yanlış: " + r.sebep);
+  assert(/73/.test(r.sebep), "sebep veri çapası önermiyor");
+});
+
+await test("⭐ KONU · kullanıcının önerdiği veri çapalı konu GEÇER", () => {
+  const r = konuKancaKapisi(
+    "Subject: Tanıtım: Bağcılar'da 73 yoruma ulaşan sitenizde tek bulgu\n\ngövde",
+    [BULGU_D1], LEAD_D1,
+  );
+  assert(r.gecer, "hedef konu reddedildi: " + r.sebep);
+});
+
+await test("KONU · şablon aileleri yakalanır", () => {
+  for (const k of ['"Lorem ipsum dolor"', '"örnek metin buraya"', '"Buraya Başlık Gelecek"', '"XXXX"', '"Your text here"']) {
+    const r = konuKancaKapisi(`Subject: Tanıtım: sitenizde ${k} var\n\ngövde`, [BULGU_D1], LEAD_D1);
+    assert(!r.gecer, "kaçtı: " + k);
+  }
+});
+
+await test("KONU · ŞABLON OLMAYAN alıntı konuda serbest (yanlış pozitif)", () => {
+  const r = konuKancaKapisi(
+    'Subject: Tanıtım: 73 yorumla "Dünya Trendleri Burada" diyen sitenizde tek bulgu\n\ngövde',
+    [BULGU_D1], LEAD_D1,
+  );
+  assert(r.gecer, "gerçek slogan alıntısı şablon sanıldı: " + r.sebep);
+});
+
+await test("⭐ KONU · GÖVDEDEKİ şablon alıntısı ETKİLENMEZ (verbatim korunur)", () => {
+  const m = 'Subject: Tanıtım: Bağcılar\'da 73 yoruma ulaşan sitenizde tek bulgu\n\n' +
+            'Bağcılar\'da 4.8 puanla 73 yoruma ulaşmışsınız.\n\n' +
+            'Sitenizde "Buraya Başlık Gelecek" ifadesi 3 yerde birebir duruyor.\n\n' +
+            'Perşembe 11:00\'de 15 dakika uygun mu?';
+  assert(konuKancaKapisi(m, [BULGU_D1], LEAD_D1).gecer, "konu kapısı gövdeye takıldı");
+  assert(verbatimKapisi(m, [BULGU_D1]).gecer, "gövdedeki zorunlu alıntı bozuldu");
+});
+
+await test("⭐ KONU · zincir uçtan uca: D1'in YENİ konusu 16 kapıdan geçer", () => {
+  const r = draftKapilarindanGecir(
+    'Subject: Tanıtım: Bağcılar\'da 73 yoruma ulaşan sitenizde tek bulgu\n\n' +
+    'Bağcılar\'da 4.8 puanla 73 yoruma ulaşmışsınız.\n\n' +
+    'Sitenizde "Buraya Başlık Gelecek" ifadesi 3 yerde birebir duruyor — şablon metni doldurulmamış.\n\n' +
+    'Perşembe 11:00\'de 15 dakika uygun mu?',
+    { lead: LEAD_D1, findings: [BULGU_D1], auditRow: { findings: [BULGU_D1] },
+      acikKanallar: ["email"], markaAdi: "Recla" },
+  );
+  assert(r.gecer, "yeni D1 konusu kapıda kaldı: " + r.kapi + " — " + r.sebep);
 });
 
 const gecen = sonuc.filter((s) => s.ok).length;
