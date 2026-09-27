@@ -172,8 +172,8 @@
     "bloklar": [
      {
       "tur": "p",
-      "tr": "Recla’yı Recla’nın robotları kuruyor. Biri işletmede müşterinin kaçtığı yeri teşhis eder, biri o kaçağı kapatacak sistemi kurar, biri gelen müşteriyi takip eder. Satış görüşmesini insan yapar; dışarı çıkan işte son onay insanındır.",
-      "en": "Recla is being built by Recla’s own robots. One diagnoses where the business is losing customers, one builds the system that closes that leak, one follows up with the customer who comes in. A person runs the sales call; the final approval on anything that goes out is a person's.",
+      "tr": "Recla’yı Recla’nın robotları inşa ediyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen müşteriyi takip eder. Satış görüşmesini insan yapar; dışarı çıkan işte son onay insanındır.",
+      "en": "Recla’s robots are building Recla. Recla works in three steps: first it diagnoses the leak, then it builds the system that closes it, then it follows up with incoming customers. A person runs the sales call; the final approval on anything that goes out is a person's.",
       "iz": [
        "SJ9l98kf",
        "a0GjG6td"
@@ -189,8 +189,8 @@
      },
      {
       "tur": "p",
-      "tr": "Recla'nın üç robotunda bugün toplam on altı hizmet kurulu: teşhis ve teklif robotunda yedi, kurulum robotunda yedi, müşteri bulma robotunda iki. Recla bugüne kadar hiçbir müşteriye sonuç üretmedi; kurulu hizmetlerin kanıtı, Recla'nın kendi işinde çalışmış olmaları. Bu vekil kanıttır, müşteri sonucu değildir. Kayıtlar açık: [Recla'nın kadrosu](/robots), [robotların hareket defteri](/robots/hareket).",
-      "en": "Recla's three robots have sixteen installed services in total today: seven in the diagnosis-and-offer robot, seven in the setup robot, two in the customer-finding robot. Recla has produced results for no client yet; the proof for the installed services is that they ran on Recla's own work. That is proxy evidence, not a client result. The records are public: [Recla's crew page](/robots), [the robots' movement log](/robots/hareket).",
+      "tr": "Recla üç adımda çalışır: teşhis ve teklif, kurulum, müşteri bulma ve takip; bu üç adımda bugün toplam on altı hizmet kurulu (teşhis ve teklifte yedi, kurulumda yedi, müşteri bulma ve takipte iki). Recla bugüne kadar hiçbir müşteriye sonuç üretmedi; kurulu hizmetlerin kanıtı, Recla'nın kendi işinde çalışmış olmaları. Bu vekil kanıttır, müşteri sonucu değildir. Kayıtlar açık: [Recla'nın kadrosu](/robots), [robotların hareket defteri](/robots/hareket).",
+      "en": "Recla works in three steps: diagnosis and offer, setup, prospecting and follow-up; sixteen services are installed across these steps today (seven in diagnosis and offer, seven in setup, two in prospecting and follow-up). Recla has produced results for no client yet; the proof for the installed services is that they ran on Recla's own work. That is proxy evidence, not a client result. The records are public: [Recla's crew page](/robots), [the robots' movement log](/robots/hareket).",
       "iz": [
        "XJUqWH34",
        "SJ9l98kf"
@@ -318,10 +318,12 @@
   "Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.",
   "A price means nothing without scope; that's why the price comes after the scope.",
   "İşletmeler “yapay zekâ istiyoruz” demez; “daha iyi bir site lazım” der.",
-  "Recla is being built by Recla’s own robots.",
+  "Recla’s robots are building Recla.",
+  "Recla works in three steps: first it diagnoses the leak, then it builds the system that closes it, then it follows up with incoming customers.",
   "İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
   "The first project is free, only for the first case study. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
-  "Recla’yı Recla’nın robotları kuruyor."
+  "Recla’yı Recla’nın robotları inşa ediyor.",
+  "Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen müşteriyi takip eder."
  ],
  "sayi_kaynak": {}
 }

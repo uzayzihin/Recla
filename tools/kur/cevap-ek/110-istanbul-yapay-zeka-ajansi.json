@@ -155,8 +155,8 @@
      "'Istanbul Robot' diye aratınca ne çıkıyor?",
      "What comes up when you search for 'Istanbul Robot'?"
     ],
-    "tr": "25 Eylül'de Google'ın 'Istanbul Robot' için ilk beş arama önerisi bir robot müzesi, bir robotik yarışması ve robotik cerrahi üzerineydi; hiçbiri yapay zekâ ajansı değildi. Recla'nın sitesinde 'robot', Recla'nın işini yapan yazılım robotları demek. Robotlar sırayla çalışır: biri kaçağı teşhis eder, biri kapatan sistemi kurar, biri gelen müşteriyi takip eder. Buradaki kaçak, reklamdan sonra kaybedilen müşteri.",
-    "en": "On 25 September, Google's first five search suggestions for 'Istanbul Robot' were about a robot museum, a robotics competition and robotic surgery; none was an AI agency. On Recla's site, 'robot' means the software robots that do Recla's work. The robots work in order: one diagnoses the leak, one builds the system that closes it, one follows up with the incoming customer. The leak here is the customer lost after the ad.",
+    "tr": "25 Eylül'de Google'ın 'Istanbul Robot' için ilk beş arama önerisi bir robot müzesi, bir robotik yarışması ve robotik cerrahi üzerineydi; hiçbiri yapay zekâ ajansı değildi. Recla'nın sitesinde 'robot', Recla'nın işini yapan yazılım robotları demek. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen müşteriyi takip eder. Buradaki kaçak, reklamdan sonra kaybedilen müşteri.",
+    "en": "On 25 September, Google's first five search suggestions for 'Istanbul Robot' were about a robot museum, a robotics competition and robotic surgery; none was an AI agency. On Recla's site, 'robot' means the software robots that do Recla's work. Recla works in three steps: first it diagnoses the leak, then it builds the system that closes it, then it follows up with incoming customers. The leak here is the customer lost after the ad.",
     "iz": []
    },
    {
@@ -276,7 +276,7 @@
   "Müşteri sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.",
   "Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.",
   "Bugüne kadar hiçbir müşteriye sonuç üretmedik.",
-  "Robotlar sırayla çalışır: biri kaçağı teşhis eder, biri kapatan sistemi kurar, biri gelen müşteriyi takip eder.",
+  "Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen müşteriyi takip eder.",
   "Tüzel ad: PCS YAZILIM ORGANİZASYON LTD. ŞTİ. (kuruluş 2021)",
   "Adres: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL",
   "Beş dakika içinde bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter."
