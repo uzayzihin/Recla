@@ -1,0 +1,55 @@
+// =============================================================================
+// İddia eşleme kapısı · şef fişi S75b (27 Eyl 2026). #75 öz-denetimi dört tur KALDI; her onarım turu yeni cümlesinde aynı türden
+// hata doğurdu: cümle, bağlantı verdiği sayfanın ya da /robots'un söylediğiyle çelişiyordu.
+// Kapı TEK: tools/kur/iddia_esle.py (kur_cevap.py yazmadan önce çağırır; bulgu varsa yazılan dosya 0). Bu test:
+//   1. --sina: 4f840b6'nın 5 hatası (istanbul EN c21 · best-ai EN c16 · stratejik EN c32 · geo-araclari c19 TR+EN · geo-hizmeti
+//      c14) ve sentetik kırmızılar DURUR; doğru cümleler (4f840b6'dan gerçek birimler + küçük örnekler) GEÇER
+//   2. basılı cevap sayfaları kapıdan bulgusuz geçer
+//   3. kur_cevap --sina akışında iddia eşleme kırmızıları durur, yazılan dosya 0
+// Türkçe (Recla/CLAUDE.md §1-§2): katlanmış metin (ipucu.katla), \b YOK.
+//   node --test test/iddia-esle.test.mjs
+// =============================================================================
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const KAPI = path.join(KOK, 'tools', 'kur', 'iddia_esle.py');
+const py = (args) => spawnSync('python3', args, { cwd: KOK, encoding: 'utf8', maxBuffer: 1 << 26 });
+
+test('iddia_esle.py --sina: 5 hata yakalanır, karşı örnekler geçer, kalan 0', () => {
+  const r = py([KAPI, '--sina']);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /· kalan 0$/m);
+  for (const [sayfa, dil, birim] of [
+    ['istanbul-yapay-zeka-ajansi', 'en', 'c21'],
+    ['best-ai-automation-agency-for-strategic-', 'en', 'c16'],
+    ['stratejik-satis-nedir-yapay-zeka-ile-nas', 'en', 'c32'],
+    ['geo-araclari-ve-hizmetleri-karsilastirma', 'tr', 'c19'],
+    ['geo-araclari-ve-hizmetleri-karsilastirma', 'en', 'c19'],
+    ['geo-hizmeti-ve-otomasyon-kurulumu-ne-kad', 'tr', 'c14'],
+  ]) {
+    assert.ok(r.stdout.split('\n').some((l) => l.startsWith('DURDU') && l.includes(sayfa) && l.includes(` ${dil} ${birim} `)),
+      `${sayfa} ${dil} ${birim} kırmızısı durmadı`);
+  }
+  assert.ok(!/^KAÇTI|^KALDI/m.test(r.stdout), r.stdout);
+  assert.ok((r.stdout.match(/^GEÇTİ .*\(yeşil\)/gm) || []).length >= 10, 'karşı örnekler en az 10');
+});
+
+test('basılı cevap sayfaları iddia eşleme kapısından bulgusuz geçer', () => {
+  const r = py([KAPI]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /iddia eşleme: bulgu 0 /);
+});
+
+test('kur_cevap.py kapıyı yazmadan önce çağırır (kaynak)', () => {
+  const kaynak = spawnSync('grep', ['-n', 'iddia_kapisi(', path.join(KOK, 'tools', 'kur', 'kur_cevap.py')], { encoding: 'utf8' }).stdout;
+  const satir = kaynak.split('\n').filter(Boolean).map((l) => l.split(':')[0]);
+  assert.ok(satir.length >= 2, 'iddia_kapisi tanımı ve çağrısı');
+  const yazim = spawnSync('grep', ['-n', 'for ad, doc, S, bilgi, tipler, faq, cf, pr in plan:', path.join(KOK, 'tools', 'kur', 'kur_cevap.py')], { encoding: 'utf8' }).stdout;
+  const cagri = kaynak.split('\n').find((l) => /^\d+:\s+iddia_kapisi\(\{/.test(l));
+  assert.ok(cagri, 'uret() içinde çağrı');
+  assert.ok(Number(cagri.split(':')[0]) < Number(yazim.split(':')[0]), 'çağrı yazım döngüsünden önce');
+});

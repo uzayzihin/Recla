@@ -1,0 +1,420 @@
+# -*- coding: utf-8 -*-
+"""İDDİA EŞLEME KAPISI (şef fişi S75b, 27 Eyl 2026). #75 öz-denetimi dört tur KALDI; her onarım turu yeni cümlesinde aynı türden
+hata doğurdu: cümle, bağlantı verdiği sayfanın ya da /robots'un söylediğiyle çelişiyordu. Bu kapı onu basımdan önce yakalar.
+
+Basılı cevap sayfalarında (cevap/*.html, cevaplar.html, vaka/recla-geo) TR ve EN sözlüğünün her birimi, her cümlesi için:
+  (a) BAĞLANTI: cümledeki iç bağlantının hedefi basılı mı; hedef, bağlantının vaat ettiği konuyu taşıyor mu.
+      · bağlantı adındaki konu anahtarları (KONU_AD) hedefin aynı dildeki başlığında (h1) geçer;
+      · cümlenin verdiği söz (VAAT: "ilk vakanın karşılığı", "abonelik" …) hedefin aynı dildeki metninde karşılık bulur.
+  (b) DURUM ↔ /robots: "kurulu · çalışıyor · hazır · installed · ready" ya da "hazır değil · inşa ediliyor · isn't ready · being
+      built" sözü, andığı işin /robots'taki satırıyla aynı yönde olur. İş, cümlede açıkça (OZNE tablosu) ya da "bu iş · this work"
+      göndermesiyle birimin önceki cümlelerinden bulunur.
+  (c) BİRİM İÇİ ÇELİŞKİ: aynı birimde aynı iş hem olumlu hem olumsuz durumla anılmaz.
+  (d) KURAL TEKRARI: aynı birimde aynı beş sözcüklük kural dizisi iki kez geçmez; aynı sayfada aynı kural parçası (iki nokta /
+      noktalı virgül / nokta ile ayrılmış, ≥5 sözcük) üç ya da daha çok birimde geçmez.
+
+DURUMUN TEK GERÇEĞİ: basılı robots.html satırları (ad + durum rozeti). Gerekçe: cümleler /robots'a bağlanır, okur o sayfayı görür;
+robots.html'i kur_r.py diskten (SKILL.md var mı) ve envanterden üretir, kendi kapılarıyla basar. envanter-son.json kadro SAYILARINI
+tutar, hizmet satırlarının kurulu / inşa ediliyor durumunu tutmaz; o yüzden karşılaştırma robots.html'e karşı yapılır.
+
+Türkçe eşleşmede \\b yok (Recla/CLAUDE.md §1): her şey katla() uzayında düz alt dizi araması. Tablolar veri; yeni bir durum sözü ya da
+iş adı eklenecekse buraya satır eklenir ve --sina kırmızı/yeşil örnekleri yeniden koşar.
+
+Kullanım:  python3 iddia_esle.py [--kok DİZİN]    → bulgu varsa listeler, çıkış 1
+           python3 iddia_esle.py --sina           → 4f840b6'nın 5 kırmızısı yakalanır, karşı örnekler geçer
+"""
+import html
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from ipucu import katla  # noqa: E402
+
+KOK = pathlib.Path(__file__).resolve().parents[2]
+
+# --- (b) iş ↔ /robots satırı: katlanmış alt dizi → robots.html'deki satır adı (TR, birebir) ---------------------------------------
+OZNE = [
+    ("Yapay zekâ görünürlüğü teşhisi", ["gorunurlugu teshis", "gorunurluk teshis", "visibility diagnosis"]),
+    ("Yapay zekâya kaynak olmak", ["musteri sitesine kuran", "musteri sitesine kuracak", "musteri sitesine gorunurluk",
+                                   "musteri kurulumunu yapan", "robot for client sites", "installs visibility on client sites",
+                                   "installs ai search visibility on client", "yapay zekaya kaynak", "becoming a source for ai"]),
+    ("İşletme profili ve harita sıralaması", ["harita aramasinda", "harita siralamasi", "map search", "map ranking"]),
+    ("Site kurulumu", ["arayan musteriyi karsilayan sayfa", "receives the calling customer", "site kurulumu", "website setup"]),
+    ("Meta reklam kurulumu", ["sayfa ile reklam", "plus the ad", "reklam kurulumu", "ads setup"]),
+    ("Randevu, takvim ve ödeme", ["randevu takvimi", "takvim sistemi", "booking calendar", "calendar system", "odeme baglantisi",
+                                  "payment link"]),
+    ("Lead makinesi", ["karar verici listesi", "aday listesi", "decision-maker list", "lead list"]),
+    ("Gelen arama ajanı", ["gelen aramalari karsilayacak", "answer incoming calls", "inbound call"]),
+    ("Kurulum robotu", ["kurulum robotu", "setup robot"]),
+]
+# önce olumsuz aranır, eşleşen kısım silinir, sonra olumlu (ör. "kurulu olmayan" olumlu sayılmasın)
+OLUMSUZ = ["hazir degil", "insa ediliyor", "insa halinde", "kurulu degil", "kurulu olmayan", "acik degil", "isn't ready",
+           "is not ready", "not ready", "being built", "not installed", "isn't installed", "not open"]
+# olumlu sözler düzenli ifade: Türkçe ek alınca başka sözcük olur ("kurulumu", "hazırladı"), bu yüzden devamı dışlanır (\b yok)
+OLUMLU = [r"kurulu(?!m)", r"calisiyor", r"hazir(?!l)", r"installed", r"running", r"is ready", r"are ready"]
+GONDERME = ["bu isin", "bu is ", "bu isi ", "this work", "this job"]
+
+# --- (a) bağlantı adındaki konu anahtarı → hedef başlığında aranan karşılıklar -----------------------------------------------------
+KONU_AD = [
+    (["otomasyon", "automation"], ["otomasyon", "automation"]),
+    (["fiyat", "tutar", "pricing", "price", "cost"], ["fiyat", "tutar", "price", "pricing", "cost", "ucret"]),
+    (["geo"], ["geo", "generative engine", "uretken motor"]),
+    (["stratejik", "strategic"], ["stratejik", "strategic"]),
+    (["kacag", "leak"], ["kacag", "kacir", "leak", "losing customers", "kaybed"]),
+]
+# cümlenin verdiği söz → hedefin aynı dildeki metninde aranan karşılıklar
+VAAT = [
+    ("ilk vakanın karşılığı", ["in return", "karsiliginda", "karsiligi", "first-case terms", "first case study's terms",
+                               "ilk vakanin kosul"],
+     ["in return", "karsiliginda", "karsiligi", "vaka izni", "permission", "testimonial", "teyit cumlesi"]),
+    ("abonelik", ["abonelik", "subscription"], ["abonelik", "subscription"]),
+    ("kurucu", ["kurucu", "founder"], ["kurucu", "founder"]),
+]
+SAYFA_KURAL_ESIK = 3   # (d) sayfa içinde aynı kural parçası bu kadar birimde = bulgu
+DIZI = 5               # (d) birim içi tekrar dizisinin sözcük sayısı
+SAYFA_PARCA = 7        # (d) sayfa içi kural parçasının en az sözcük sayısı
+# (d) "kural" = kural kipinde fiil taşıyan dizi: TR edilgen geniş zaman (verilir · yazılır · ölçülür · belirlenir), EN "is/are + ortaç"
+KURAL_TR = re.compile(r"(?:il|ul|en|in|un)(?:ir|ur)$")
+KURAL_EN = re.compile(r"^(?:given|written|set|paid|fixed|measured|priced|done|made|sent|charged)$")
+# (d) künye parçası: adres ve tüzel ad sayfada birden çok kez durabilir
+KUNYE = ["zaim teknopark", "mersis", "tuzel ad", "halkali merkez"]
+
+
+def kural_mi(sozcukler):
+    if any(KURAL_TR.search(w) for w in sozcukler):
+        return True
+    return any(a in ("is", "are") and KURAL_EN.match(b) for a, b in zip(sozcukler, sozcukler[1:]))
+
+
+def sablon_anahtarlari(doc):
+    """Şablon birimleri (künye, kaynak izi açıklaması, not, konu etiketi, yol izi): kural tekrarına girmez."""
+    ks = set()
+    for oz, ic in re.findall(r'<(?:p|div|span)\b([^>]*)>(.*?)</(?:p|div|span)>', doc, re.S):
+        if re.search(r'class="(?:yazan|imza|aciklama|not|eksen|vaka-rozet)"', oz):
+            ks.update(re.findall(r'data-i18n="([a-z]\d+)"', ic))
+    for nav in re.findall(r"<nav\b.*?</nav>", doc, re.S):
+        ks.update(re.findall(r'data-i18n="([a-z]\d+)"', nav))
+    return ks
+
+
+def sozluk(doc):
+    m = re.search(r"var TR=(\{.*?\}), EN=(\{.*?\});", doc, re.S)
+    return (json.loads(m.group(1)), json.loads(m.group(2))) if m else ({}, {})
+
+
+def md(h):
+    """Birim HTML'i → düz metin; bağlantılar [ad](hedef) kalır."""
+    h = re.sub(r'<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>', lambda m: "[%s](%s)" % (re.sub(r"<[^>]+>", "", m.group(2)), m.group(1)), h, flags=re.S)
+    h = re.sub(r'<code class="k">[^<]*</code>', " ", h)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", h))).strip()
+
+
+BAG = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+
+
+def duz(c):
+    return BAG.sub(lambda m: m.group(1), c)
+
+
+def cumleler(t):
+    return [c for c in re.split(r"(?<=[.!?])\s+", t) if c.strip()]
+
+
+def yol(href):
+    h = href.split("#")[0].split("?")[0]
+    if not h.startswith("/") or h.startswith("//"):
+        return None
+    if h == "/":
+        return "index.html"
+    h = h.strip("/")
+    return h
+
+
+def robots_satirlari(doc):
+    TR, EN = sozluk(doc)
+    sat = {}
+    for ad, cls, st in re.findall(r'<div class="sistem"><div class="ad">(.*?)</div><span class="durum ([a-z ]+)">(.*?)</span></span>', doc, re.S):
+        k = re.search(r'data-i18n="(k\d+)"', ad)
+        s = re.search(r'data-i18n="(k\d+)"', st)
+        ad_tr = md(TR.get(k.group(1), ad)) if k else md(ad)
+        sat.setdefault(ad_tr, []).append(("olumlu" if cls.strip() == "kurulu" else "olumsuz", md(TR.get(s.group(1), "")) if s else ""))
+    return sat
+
+
+def yancumleler(c):
+    """Durum sözü ile işi aynı yan cümlede eşlemek için: iki nokta, noktalı virgül, 'ama · but · yani' ile bölünür."""
+    return [p for p in re.split(r"[:;]\s+|,? (?:ama|fakat|but|yani) ", c) if p.strip()]
+
+
+def durumlar(c):
+    """Cümledeki durum sözleri: {'olumlu','olumsuz'} alt kümesi."""
+    k = katla(c)
+    y = set()
+    for o in OLUMSUZ:
+        if o in k:
+            y.add("olumsuz")
+            k = k.replace(o, " ")
+    for o in OLUMLU:
+        if re.search(o, k):
+            y.add("olumlu")
+    return y
+
+
+def ozneler(c):
+    k = katla(duz(c))
+    return {ad for ad, desen in OZNE if any(d in k for d in desen)}
+
+
+class Kaynak:
+    """Hedef sayfa metnini okur: önce basılmak üzere olan belgeler (kur_cevap planı), yoksa dizindeki dosya."""
+
+    def __init__(self, belgeler, kok, kommit=None):
+        self.b, self.kok, self.kommit = belgeler, pathlib.Path(kok), kommit
+
+    def doc(self, ad):
+        for aday in (ad, ad + ".html", ad + "/index.html"):
+            if aday in self.b:
+                return self.b[aday]
+            p = self.kok / aday
+            if p.is_file():
+                return p.read_text(encoding="utf-8")
+            if self.kommit:                              # --sina: hedef dosya kırmızı kommitin git nesnesinden
+                g = _git(KOK, self.kommit, aday)
+                if g is not None:
+                    return g
+        return None
+
+
+def baslik(doc, dil):
+    TR, EN = sozluk(doc)
+    d = EN if dil == "en" else TR
+    m = re.search(r'<h1\b[^>]*>(.*?)</h1>', doc, re.S)
+    t = ""
+    if m:
+        k = re.search(r'data-i18n="([a-z]\d+)"', m.group(1))
+        t = md(d.get(k.group(1), m.group(1))) if k and d else md(m.group(1))
+    tt = re.search(r"<title>(.*?)</title>", doc, re.S)
+    return katla(t + " " + (html.unescape(tt.group(1)) if tt else ""))
+
+
+def tum_metin(doc, dil):
+    TR, EN = sozluk(doc)
+    d = EN if dil == "en" else TR
+    if d:
+        return katla(" ".join(md(v) for v in d.values()))
+    return katla(md(re.sub(r"<script\b.*?</script>|<style\b.*?</style>", " ", doc, flags=re.S)))
+
+
+def denetle(belgeler, kok=KOK, kommit=None):
+    """belgeler: {ad: html} (cevap/*.html, cevaplar.html, vaka/recla-geo/index.html). Döner: bulgu listesi (dict)."""
+    kay = Kaynak(belgeler, kok, kommit)
+    rob = kay.doc("robots.html")
+    satir = robots_satirlari(rob) if rob else {}
+    bul = []
+
+    def ekle(tur, ad, dil, k, cumle, neden):
+        bul.append({"tur": tur, "sayfa": ad, "dil": dil, "birim": k, "cumle": cumle[:220], "neden": neden})
+
+    for ad, doc in sorted(belgeler.items()):
+        TR, EN = sozluk(doc)
+        sablon = sablon_anahtarlari(doc)
+        for dil, d in (("tr", TR), ("en", EN)):
+            sayfa_kural = {}
+            for k, v in d.items():
+                t = md(v)
+                cs = cumleler(t)
+                onceki = set()                      # birimin önceki cümlelerindeki işler (gönderme için)
+                birim_durum = {}                     # iş → {olumlu, olumsuz}
+                for c in cs:
+                    # (a) bağlantılar
+                    for adi, href in BAG.findall(c):
+                        y = yol(href)
+                        if y is None or y.endswith((".txt", ".xml", ".json", ".png", ".svg")):
+                            continue
+                        hd = kay.doc(y)
+                        if hd is None:
+                            ekle("a", ad, dil, k, c, "bağlantı hedefi basılı değil: %s" % href)
+                            continue
+                        if not (y.startswith("cevap/") or y.startswith("vaka/")):
+                            continue
+                        bas = baslik(hd, dil)
+                        ka = katla(adi)
+                        for anahtar, karsilik in KONU_AD:
+                            if any(a in ka for a in anahtar) and not any(x in bas for x in karsilik):
+                                ekle("a", ad, dil, k, c, "bağlantı adı '%s' hedefin başlığında yok (%s): %s" % (adi, "/".join(anahtar), y))
+                        kc = katla(duz(c))
+                        metin = tum_metin(hd, dil)
+                        for konu, vaat, kanit in VAAT:
+                            if any(x in kc for x in vaat) and not any(x in metin for x in kanit):
+                                ekle("a", ad, dil, k, c, "cümle '%s' vaat ediyor, hedef %s bunu söylemiyor" % (konu, y))
+                    # (b) + (c) durum: iş ile durum sözü aynı yan cümlede eşlenir; "bu iş · this work" göndermesi birimin önceki işlerini katar
+                    gonderme = any(g in katla(c) for g in GONDERME)
+                    for yc in yancumleler(c):
+                        dur_ = durumlar(yc)
+                        oz = ozneler(yc) | (onceki if gonderme else set())
+                        if not dur_ or not oz or len(dur_) != 1:
+                            continue
+                        yon = next(iter(dur_))
+                        for is_ in sorted(oz):
+                            birim_durum.setdefault(is_, set()).add(yon)
+                            sat = satir.get(is_)
+                            if sat and all(s_[0] != yon for s_ in sat):
+                                ekle("b", ad, dil, k, c, "'%s' %s deniyor, /robots: %s" % (is_, yon, " · ".join(s_[1] for s_ in sat)))
+                    onceki |= ozneler(c)
+                for is_, yonler in birim_durum.items():
+                    if len(yonler) == 2:
+                        ekle("c", ad, dil, k, t, "aynı birimde '%s' hem olumlu hem olumsuz anılıyor" % is_)
+                if k in sablon:
+                    continue
+                # (d) birim içi kural dizisi
+                sozc = re.findall(r"[a-z0-9']+", katla(duz(t)))
+                gor = {}
+                for i in range(len(sozc) - DIZI + 1):
+                    dz = sozc[i:i + DIZI]
+                    anahtar = " ".join(dz)
+                    if anahtar in gor and i - gor[anahtar] >= DIZI and kural_mi(dz):
+                        ekle("d", ad, dil, k, t, "aynı birimde aynı kural iki kez: '%s'" % anahtar)
+                        break
+                    gor.setdefault(anahtar, i)
+                for p in re.split(r"(?<=[.!?:;])\s+", duz(t)):
+                    kp = re.sub(r"[.!?:;,\s]+$", "", katla(p))
+                    ws = re.findall(r"[a-z0-9']+", kp)
+                    if len(ws) >= SAYFA_PARCA and kural_mi(ws) and not any(x in kp for x in KUNYE):
+                        sayfa_kural.setdefault(kp, set()).add(k)
+            for p, ks in sayfa_kural.items():
+                if len(ks) >= SAYFA_KURAL_ESIK:
+                    ekle("d", ad, dil, ",".join(sorted(ks, key=lambda x: int(x[1:]))), p, "aynı sayfada aynı kural %d birimde" % len(ks))
+    return bul
+
+
+def depo_belgeleri(kok):
+    kok = pathlib.Path(kok)
+    ads = sorted(str(p.relative_to(kok)) for p in (kok / "cevap").glob("*.html")) + ["cevaplar.html", "vaka/recla-geo/index.html"]
+    return {a: (kok / a).read_text(encoding="utf-8") for a in ads if (kok / a).is_file()}
+
+
+def yaz(bul, dosya=sys.stdout):
+    for b in bul:
+        print("  %s %s %s %s: %s  ←  %s" % (b["tur"], b["sayfa"].replace("cevap/", "")[:34], b["dil"], b["birim"], b["neden"], b["cumle"][:160]), file=dosya)
+
+
+# --- sınama -------------------------------------------------------------------------------------------------------------------------
+KIRMIZI_KOMMIT = "4f840b6"
+# öz-denetim 4'ün dört yeni hatası + geo-hizmeti c14 (şef fişi S75b madde 2): (sayfa, dil, birim, kabul edilen tür(ler))
+KIRMIZI = [
+    ("cevap/istanbul-yapay-zeka-ajansi.html", "en", "c21", "b"),
+    ("cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses.html", "en", "c16", "a"),
+    ("cevap/stratejik-satis-nedir-yapay-zeka-ile-nasil-yapilir.html", "en", "c32", "a"),
+    ("cevap/geo-araclari-ve-hizmetleri-karsilastirma.html", "tr", "c19", "bc"),
+    ("cevap/geo-araclari-ve-hizmetleri-karsilastirma.html", "en", "c19", "bc"),
+    ("cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar.html", "tr", "c14", "d"),
+]
+
+
+GERCEK_YESIL = [
+    ("cevap/kucuk-isletmeler-icin-yapay-zeka.html", "tr", "c23", "takvim sistemi 'hazır değil' (/robots: inşa ediliyor)"),
+    ("cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost.html", "en", "c7",
+     "müşteri sitesine kuran robot 'being built' (/robots: inşa ediliyor)"),
+    ("cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo.html", "en", "c42", "doğru hedefe giden bağlantı"),
+    ("cevap/recla-nedir-kim-kurdu-nasil-calisir.html", "en", "c47", "abonelik sözü, hedef fiyat sayfasında abonelik var"),
+    ("cevap/istanbul-yapay-zeka-ajansi.html", "tr", "c44", "vekil kanıt cümlesi, durum sözü yok"),
+]
+
+
+def _git(kok, kommit, yol_):
+    r = subprocess.run(["git", "-C", str(kok), "show", "%s:%s" % (kommit, yol_)], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def _sahte(birimler_tr, birimler_en=None, baslik_tr="x", baslik_en="x"):
+    """Karşı örnek için en küçük sayfa: h1 + sözlük."""
+    TR = {"c1": baslik_tr}
+    EN = {"c1": baslik_en}
+    for i, b in enumerate(birimler_tr, 2):
+        TR["c%d" % i] = b
+    for i, b in enumerate(birimler_en or [], 2):
+        EN["c%d" % i] = b
+    return ('<html><head><title>%s</title></head><body><h1><span data-i18n="c1">%s</span></h1><script>var TR=%s, EN=%s;</script></body></html>'
+            % (baslik_tr, baslik_tr, json.dumps(TR, ensure_ascii=False), json.dumps(EN, ensure_ascii=False)))
+
+
+def sina():
+    kalan = 0
+    # KIRMIZI: 4f840b6'nın basılı sayfaları (git nesnesinden; hedef sayfalar ve robots.html de o kommitten)
+    ads = subprocess.run(["git", "-C", str(KOK), "ls-tree", "--name-only", KIRMIZI_KOMMIT, "cevap/"], capture_output=True, text=True).stdout.split()
+    if not ads:
+        print("KALDI   kırmızı kommit %s okunamadı (git geçmişi yok)" % KIRMIZI_KOMMIT)
+        return 1
+    belg = {a: _git(KOK, KIRMIZI_KOMMIT, a) for a in ads + ["cevaplar.html", "vaka/recla-geo/index.html"]}
+    gecici = pathlib.Path(os.environ.get("TMPDIR", "/tmp")) / ("iddia-esle-%d" % os.getpid())
+    (gecici).mkdir(parents=True, exist_ok=True)
+    for f in ("robots.html", "index.html"):
+        (gecici / f).write_text(_git(KOK, KIRMIZI_KOMMIT, f) or "", encoding="utf-8")
+    bul = denetle(belg, gecici, KIRMIZI_KOMMIT)
+    for sayfa, dil, birim, tur in KIRMIZI:
+        hit = [b for b in bul if b["sayfa"] == sayfa and b["dil"] == dil and b["tur"] in tur and birim in b["birim"].split(",")]
+        ok = bool(hit)
+        kalan += not ok
+        print("%s  (kırmızı) %s %s %s [%s]%s" % ("DURDU " if ok else "KAÇTI ", sayfa.replace("cevap/", "")[:40], dil, birim, tur,
+                                                  (" · " + hit[0]["neden"][:120]) if hit else ""))
+    # YEŞİL (4f840b6'nın doğru birimleri): /robots ile aynı durumu söyleyen ve doğru hedefe giden cümleler bulgu vermez
+    for sayfa, dil, birim, etiket in GERCEK_YESIL:
+        hit = [x for x in bul if x["sayfa"] == sayfa and x["dil"] == dil and birim in x["birim"].split(",")]
+        ok = not hit
+        kalan += not ok
+        print("%s  (yeşil)   %s %s %s: %s%s" % ("GEÇTİ " if ok else "KALDI ", sayfa.replace("cevap/", "")[:40], dil, birim, etiket,
+                                                "" if ok else " · " + hit[0]["neden"][:120]))
+    # YEŞİL (karşı örnekler): doğru cümleler geçer
+    rob = (gecici / "robots.html").read_text(encoding="utf-8")
+    fiyat = _sahte(["Teşhis sıfır. İlk vakanın karşılığında işletme vaka iznini verir."],
+                   ["Diagnosis: zero. In return for the first case, the business gives permission to publish it."],
+                   "GEO hizmeti ve otomasyon kurulumu ne kadar tutar?", "How much do a GEO service and an automation setup cost?")
+    (gecici / "cevap").mkdir(exist_ok=True)
+    yesil = [
+        ("/robots'ta kurulu olan teşhise 'kurulu' diyen", _sahte(["Kurulu olan, yapay zekâ görünürlüğü teşhisi: işletmenin anılıp anılmadığını ölçer."],
+                                                                  ["What is installed is the AI visibility diagnosis."])),
+        ("/robots'ta inşa edilen işe 'hazır değil' diyen", _sahte(["Görünürlüğü müşteri sitesine kuran robot henüz hazır değil."],
+                                                                   ["The robot that installs visibility on client sites isn't ready yet."])),
+        ("harita görünürlüğüne 'kurulu' diyen", _sahte(["Harita aramasında görünürlük kurulu bir hizmet."], ["Visibility in map search is installed."])),
+        ("doğru hedefe giden fiyat bağlantısı", _sahte(["Fiyatın ve ilk vakanın koşulları [fiyat sayfasında](/cevap/fiyat) yazılı."],
+                                                       ["What the free first case asks in return is in [the pricing answer](/cevap/fiyat)."])),
+        ("otomasyon adlı bağlantı otomasyon başlıklı sayfaya", _sahte(["Fiyatlar [GEO ve otomasyon fiyat sayfasında](/cevap/fiyat)."],
+                                                                      ["For prices, read [the answer on what GEO and automation cost](/cevap/fiyat)."])),
+        ("kuralı bir kez söyleyen birim", _sahte(["Fiyat kapsam yazıldıktan sonra görüşmede verilir: taban ve prim. Prim hedef tutmazsa ödemezsin."])),
+    ]
+    for etiket, doc in yesil:
+        b = denetle({"cevap/ornek.html": doc, "cevap/fiyat.html": fiyat}, gecici)
+        ok = not b
+        kalan += not ok
+        print("%s  (yeşil)   %s%s" % ("GEÇTİ " if ok else "KALDI ", etiket, "" if ok else " · " + b[0]["neden"][:120]))
+    # KIRMIZI (sentetik): aynı yapının küçük örneği de durur
+    sentetik = [
+        ("gönderme ile kurulu işe 'hazır değil'", _sahte(["Kurulu olan, yapay zekâ görünürlüğü teşhisi. Bu işin durumu listede: robot henüz hazır değil."]), "c"),
+        ("hedefte olmayan otomasyon vaadi", _sahte([], ["For prices, read [the answer on what GEO and automation cost](/cevap/geo-fiyat)."]), "a"),
+        ("aynı kural birimde iki kez", _sahte(["Fiyat kapsam yazıldıktan sonra görüşmede verilir. Taban ücretin tutarı kapsam yazıldıktan sonra görüşmede verilir."]), "d"),
+    ]
+    geo = _sahte(["x"], ["x"], "GEO hizmeti", "What is the best GEO service and how much does it cost?")
+    for etiket, doc, tur in sentetik:
+        b = denetle({"cevap/ornek.html": doc, "cevap/geo-fiyat.html": geo}, gecici)
+        ok = any(x["tur"] == tur for x in b)
+        kalan += not ok
+        print("%s  (kırmızı) %s [%s]" % ("DURDU " if ok else "KAÇTI ", etiket, tur))
+    for p in sorted(gecici.rglob("*"), reverse=True):
+        p.unlink() if p.is_file() else p.rmdir()
+    gecici.rmdir()
+    print("iddia eşleme sınaması: kırmızı %d · yeşil %d · kalan %d" % (len(KIRMIZI) + len(sentetik), len(yesil) + len(GERCEK_YESIL), kalan))
+    return 1 if kalan else 0
+
+
+if __name__ == "__main__":
+    if "--sina" in sys.argv:
+        sys.exit(sina())
+    kok = pathlib.Path(sys.argv[sys.argv.index("--kok") + 1]) if "--kok" in sys.argv else KOK
+    bul = denetle(depo_belgeleri(kok), kok)
+    yaz(bul)
+    print("iddia eşleme: bulgu %d (a %d · b %d · c %d · d %d)" % (len(bul), *[sum(b["tur"] == t for b in bul) for t in "abcd"]))
+    sys.exit(1 if bul else 0)

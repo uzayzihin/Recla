@@ -1025,7 +1025,10 @@ TEK_KAYNAK = [
        "The free project is done for one business only: the one that becomes Recla's first case study.",
        "Ücretsiz projenin koşulları [Recla nedir sayfasında](%s)." % S108, "The free project's terms: [what Recla is](%s)." % S108),
     _T((108,), "Karşılığında işletme, işin adıyla yayımlanmasına izin verir, sonuç önce ve sonra ölçülür ve işletme kısa bir görüş cümlesi yazar.",
-       "In return the business allows the work to be published under its name, the result is measured before and after, and the business writes a short testimonial.", "", ""),
+       "In return the business allows the work to be published under its name, the result is measured before and after, and the business writes a short testimonial.",
+       # iddia eşleme (S75b, 27 Eyl): 11 sayfa "Fiyatın ve ilk vakanın koşulları fiyat sayfasında" diyor; fiyat sayfası (109) karşılığı da söyler
+       {109: "İlk vakanın karşılığında işletme adıyla yayımlanmaya izin verir; öncesi ve sonrası ölçülür, kısa bir görüş cümlesi yazar.", "*": ""},
+       {109: "In return for the first case, the business lets the work be published under its name; the before and after are measured, and it writes a short testimonial.", "*": ""}),
     _T((109,), "Ek kârın nasıl ölçüleceği sitede ayrıntılı yazmıyor; sitede yazan, başlangıç sayısının teşhiste ölçüldüğü.",
        "How the added profit is measured isn't described in detail on the site; what the site says is that the starting number is measured in the diagnosis.", "", ""),
     _T((109,), "Recla'nın robotu bugün bir işletmenin yapay zekâ cevaplarında adıyla anılmasını sağlayamıyor; Recla'nın [robot listesi](/robots) de bunu böyle yazıyor.",
@@ -1055,17 +1058,17 @@ TEK_KAYNAK = [
 S1 = _C + "stratejik-satis-nedir-yapay-zeka-ile-nasil-yapilir"
 _FIYAT_ISARET = ("Fiyatın ve ilk vakanın koşulları [fiyat sayfasında](%s) yazılı." % S109, {
     # öz-denetim 3 (27 Eyl): "…: the price answer." kalıbı yerine her sayfada kendi cümlesi
-    1: "For Recla's prices, read [the answer on what GEO and automation cost](%s)." % S12,
+    1: "For Recla's prices, read [the answer on what GEO and automation cost](%s)." % S109,
     2: "For what the diagnosis and later work cost, see [the pricing answer](%s)." % S12,
     6: "Recla's general pricing is explained in [the answer on what GEO costs](%s)." % S12,
-    8: "What Recla charges, and what the free first case asks in return, is in [the pricing answer](%s)." % S12,
-    11: "Recla's prices and first-case terms are spelled out in [the pricing answer](%s)." % S12,
+    8: "What Recla charges is covered in [the pricing answer](%s)." % S12,
+    11: "Recla's prices are spelled out in [the pricing answer](%s)." % S12,
     102: "How later work is priced is explained in [the pricing answer](%s)." % S12,
     103: "The terms for later projects are in [the pricing answer](%s)." % S12,
     104: "What later work costs is covered in [the pricing answer](%s)." % S12,
     110: "Recla's price terms are laid out in [the pricing answer](%s)." % S12,
     112: "Recla's own prices are covered in [the answer on GEO costs](%s)." % S12,
-    "*": "Prices and the first case study's terms are in [the pricing answer](%s)." % S12})
+    "*": "Recla's prices are in [the pricing answer](%s)." % S12})
 def _duzelt(tr_bas, **kw):
     e = next(x for x in TEK_KAYNAK if x.get("tr") and x["tr"].startswith(tr_bas))
     e.update(kw)
@@ -1077,10 +1080,10 @@ _duzelt("Ama zaten işini yapan", ev_tr={104}, ev_en={11},
         yerine_tr="Kime uyduğu [küçük işletme sayfasında](%s) yazılı." % S104, yerine_en="Who it fits: [whether Recla is a fit](%s)." % S11)
 _duzelt(GORUNURLUK_TR[:30], yerine_tr="Görünürlük kurulumunun Recla'daki bugünkü durumu [robot listesinde](/robots) yazılı.",
         yerine_en="Where Recla's AI-visibility setup stands today is written on [the list of robots](/robots).")
-_duzelt("Recla'nın iş listesinde", yerine_tr={110: "Recla'nın [robot listesine](/robots) göre müşteri sitesine görünürlük kuran robot henüz hazır değil.",
-                                          "*": "Bu işin Recla'daki durumu [robot listesinde](/robots) yazılı: müşteri sitesine kuran robot henüz hazır değil."},
-        yerine_en={110: "Recla's own status for this work is on [the list of robots](/robots): the robot for client sites isn't ready yet.",
-                   "*": "[Recla's list of robots](/robots) shows where this work stands: the robot for client sites isn't ready yet."})
+_duzelt("Recla'nın iş listesinde", yerine_tr={110: "Recla'nın [robot listesine](/robots) göre sayfa, reklam ve harita kurulumu kurulu; yapay zekâ aramasında görünürlüğü müşteri sitesine kuran robot henüz hazır değil.",
+                                          "*": "Recla'nın [robot listesine](/robots) göre teşhis kurulu; yapay zekâ aramasında görünürlüğü müşteri sitesine kuran robot ise henüz hazır değil."},
+        yerine_en={110: "On [Recla's list of robots](/robots), the page, ad and map search setups are installed; the robot for client sites that installs AI search visibility isn't ready yet.",
+                   "*": "According to [Recla's list of robots](/robots), the diagnosis is installed; the robot for client sites that installs AI search visibility isn't ready yet."})
 _duzelt("Recla'da bugün hazır olan hizmet teşhis", yerine_tr="Recla'da bugün hazır olan hizmet [görünürlük teşhisi](%s)." % S105,
         yerine_en="What Recla has ready today is [the visibility diagnosis](%s)." % S105)
 _duzelt("Recla'nın [robots.txt'i]", yerine_tr="Recla'nın robots.txt kuralları [teknik GEO sayfasında](%s) yazılı." % S107,
@@ -1088,7 +1091,10 @@ _duzelt("Recla'nın [robots.txt'i]", yerine_tr="Recla'nın robots.txt kuralları
 _duzelt("Yöntem: her soru", yerine_tr="Yöntem ve sorular [Recla'nın ölçüm sayfasında](/vaka/recla-geo) yazılı.", yerine_en="The method and the questions are on [Recla's measurement page](/vaka/recla-geo).")
 _duzelt("Recla kendi adını ölçüyor", yerine_tr="Recla kendi adını da ölçüyor; sonuç [Recla önce Recla için](/vaka/recla-geo) sayfasında.",
         yerine_en="Recla measures its own name too; the result is on [Recla first, for Recla](/vaka/recla-geo).")
-_duzelt("Ücretsiz proje tek bir", yerine_tr="Ücretsiz projenin koşulları [Recla nedir sayfasında](%s) yazılı." % S108, yerine_en="The free project's terms are on [the Recla overview page](%s)." % S108)
+_duzelt("Ücretsiz proje tek bir", yerine_tr={109: "Ücretsiz proje tek bir işletmeye, Recla'nın ilk vaka çalışması olacak işletmeye yapılır.",
+                                           "*": "Ücretsiz projenin koşulları [Recla nedir sayfasında](%s) yazılı." % S108},
+        yerine_en={109: "The free project is for one business only: the one that becomes Recla's first case study.",
+                   "*": "The free project's terms are on [the Recla overview page](%s)." % S108})
 _duzelt("[Recla'nın kadrosu](/robots)", yerine_tr="Kanıt ve kayıtlar [kanıt cevabında](%s) sıralı." % S5, yerine_en="Proof and logs are listed in [the proof answer](%s)." % S10)
 _duzelt("Recla'nın çıkış varsayımı şu", yerine_tr="Müşteri kaçağının tanımı [kendi sayfasında](%s) yazılı." % S101, yerine_en="What a customer leak is, is explained on [its own page](%s)." % S101)
 _duzelt("Recla (recla.app), İstanbul Küçükçekmece", yerine_tr="Recla'yı sunan şirket [Recla nedir sayfasında](%s) anlatılıyor." % S108,

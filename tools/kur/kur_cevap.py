@@ -992,6 +992,15 @@ def tekrar_kapisi(belgeler):
             "CM.TEK_KAYNAK): %s" % (len(cok), TEKRAR_ESIK, " | ".join("%s %d yer (%s): %s" % (k[0], len(v), ",".join(sorted({a.replace("cevap/", "")[:14] for a, _ in v})), orj[k][:130]) for k, v in cok[:40])))
     return len(yer)
 
+def iddia_kapisi(belgeler, hedef):
+    """İddia eşleme (şef fişi S75b, 27 Eyl): cümle bağlandığı sayfayla ve /robots durumuyla çelişmez; birimde aynı iş iki yönlü
+    anılmaz; aynı kural birimde iki kez yazılmaz. Kapı tools/kur/iddia_esle.py; bulgu varsa hiçbir dosya yazılmaz."""
+    import iddia_esle as IE
+    bul = IE.denetle(belgeler, hedef)
+    if bul:
+        dur("iddia eşleme %d bulgu (a bağlantı · b /robots durumu · c birim içi çelişki · d kural tekrarı): %s" % (len(bul), " | ".join(
+            "%s %s %s %s: %s" % (b["tur"], b["sayfa"].replace("cevap/", "")[:24], b["dil"], b["birim"], b["neden"][:110]) for b in bul[:12])))
+
 def cevap_sayfasi(s, Y, hedef=None):
     ek_s = ek_mi(s)
     s = tek_kaynak(s)
@@ -1913,6 +1922,7 @@ def uret(hedef=None, sessiz=False):
     kova_kapisi_bitti(KOVALAR, KULLANILAN)
     tek_kaynak_kapisi()
     tekrar_kapisi([(ad, doc) for ad, doc, *_ in plan])
+    iddia_kapisi({ad: doc for ad, doc, *_ in plan}, hedef)
     gelen_kapisi({ad: [h for _, h in S.hrefler] + re.findall(r'href="(/cevap/[^"#]+)', doc) for ad, doc, S, *_ in plan})
     son, harita, dis_say = [], [], {}
     for ad, doc, S, bilgi, tipler, faq, cf, pr in plan:
@@ -2028,6 +2038,13 @@ def sina():
         # öz-denetim 2 (27 Eyl): TEK_KAYNAK işareti boşsa SSS cevabı bir dilde boş kalıyordu (109 "Reklam bütçesi fiyata dâhil mi?" EN)
         ("TEK_KAYNAK: boş işaret bir dilde cevabı boşaltır", lambda: next(e for e in CM.TEK_KAYNAK if e.get("en") == CM.REKLAM_EN).update(yerine_en=""),
             "tek dilde boş"),
+        # iddia eşleme (S75b, 27 Eyl): 4f840b6'da basılan iki cümle geri gelirse basım durur
+        ("iddia eşleme: hedefte olmayan 'ilk vakanın karşılığı' vaadi", lambda: next(e for e in CM.TEK_KAYNAK if isinstance(e.get("yerine_en"), dict)
+            and 8 in e["yerine_en"])["yerine_en"].update({8: "What Recla charges, and what the free first case asks in return, is in [the pricing answer](%s)." % CM.S12}),
+            "iddia eşleme"),
+        ("iddia eşleme: /robots'ta kurulu işe 'hazır değil'", lambda: next(e for e in CM.TEK_KAYNAK if isinstance(e.get("yerine_en"), dict)
+            and 110 in e["yerine_en"])["yerine_en"].update({110: "Recla's own status for this work is on [the list of robots](/robots): the robot for client sites isn't ready yet."}),
+            "iddia eşleme"),
         ("kova: kısa çipsiz madde (kovasız)", lambda: next(x for b_ in s(101)["govde"] for x in b_["bloklar"] if x["tur"] == "liste")["maddeler"]
             .append({"tr": "Kısa madde.", "en": "Short item.", "iz": []}), "çipsiz iddia"),
         # öz-denetim 2 C5: tarihli ölçüm sayısı taşıyan çipli birim izsiz basılmaz
