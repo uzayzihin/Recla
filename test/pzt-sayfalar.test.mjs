@@ -129,7 +129,8 @@ test('kırmızı: robots meta · em dash · ölü iç bağlantı · askıdaki ad
   assert.ok(boz('supervise/pilot/index.html', (h) => h.replace('noindex,follow', 'index,follow')).some((x) => x.includes('robots index,follow')));
   assert.ok(boz('geo/index.html', (h) => h.replace('index,follow', 'noindex')).some((x) => x.includes('robots noindex')));
   assert.ok(boz('vaka/index.html', (h) => h.replace('</h1>', ' — ek</h1>')).some((x) => x.endsWith('em dash')));
-  assert.ok(boz('geo/index.html', (h) => h.replace('</main>', '<a href="/cevaplar">x</a></main>')).some((x) => x.includes('/cevaplar → 404')));
+  // /cevaplar #96'dan sonra yayına girdi (cevaplar.html): ölü bağlantı örneği yayında olmayan bir adresle
+  assert.ok(boz('geo/index.html', (h) => h.replace('</main>', '<a href="/olmayan-sayfa">x</a></main>')).some((x) => x.includes('/olmayan-sayfa → 404')));
   assert.ok(boz('geo/index.html', (h) => h.replace('/#teshis-formu', '/#yok-boyle')).some((x) => x.includes('parçası yok')));
   assert.ok(boz('vaka/index.html', (h) => h.replace('</main>', '<a href="/vaka/supervise-geo">x</a></main>')).some((x) => x.includes('askıdaki adlı')));
   assert.ok(boz('vaka/index.html', (h) => h.replace('</h1>', ' Supervise</h1>')).some((x) => x.includes('müşteri adı')));
@@ -167,9 +168,10 @@ test('/supervise/pilot: pilot başlamadı der, prototip bağlantılarının heps
   assert.equal(/(Hoca|Hanım|Bey)\b/.test(g), false, 'hitapla kişi adı');
 });
 
-test('site haritası bu dalda değişmedi (sitemap #75 sonrası ek)', () => {
-  const r = spawnSync('git', ['-C', KOK, 'diff', '--quiet', 'origin/main', '--', 'sitemap.xml', 'tools/kur/kur_musteri.py'], { encoding: 'utf8' });
-  assert.ok(r.status === 0 || r.status === 128, 'sitemap.xml ya da kur_musteri.py değişmiş');
+// 28 Eyl: /vaka ve /geo satırlarını artık kur_vaka --dizin yazar (test/kucukler.test.mjs ölçer); sitemap bu kapıdan çıktı.
+test('kur_musteri.py bu dalda değişmedi', () => {
+  const r = spawnSync('git', ['-C', KOK, 'diff', '--quiet', 'origin/main', '--', 'tools/kur/kur_musteri.py'], { encoding: 'utf8' });
+  assert.ok(r.status === 0 || r.status === 128, 'kur_musteri.py değişmiş');
 });
 
 test('üretici: kur_vaka --dizin-sina kırmızı/yeşil geçer', () => {

@@ -194,3 +194,95 @@ satırları "ilk ekleme"dir (bu PR'ın kendi eklemesi).
 +  "durum_25eyl_canli": "25 Sep 2026 19:35: PR #72 canlıda (merge 87f30682a21f). /vaka/supervise-geo 307 → /vaka/danismanlik-gorunurluk; adlı sayfa noindex, site haritasında yok. Ad, sahibin yazılı onayı gelince geri gelir: izin kaydına en sona \"İZİN VAR\" diyen yeni durum alanı yazılır, kur_vaka.py yeniden basar."
  }
 ```
+
+## 2026-09-27 23:57:31 · --girdi-yaz · supervise-girdi.sha256
+
+| dosya | anahtar | eski | yeni | gerekçe | metin farkı |
+|---|---|---|---|---|---|
+| supervise-girdi.sha256 | sha256 KOK/Bilinc/recla/kararlar-24eyl/supervise-paket/PILOT-ANLASMASI-v7.md | yok | 7b41deeb99ff32f25e23c764fe1aebfcc14efac8144a40902500c57918e2133c | supervise-celiski 27 Eyl: basılı pilot anlaşması v7 yeni girdi (süre §3 · Bing §2 m.8 · görüşme §6 · §8); teklifle çelişen üç söz v7'den okunur | fark F3 |
+
+```diff F3
+--- a/supervise-girdi.sha256 · sha256 KOK/Bilinc/recla/kararlar-24eyl/supervise-paket/PILOT-ANLASMASI-v7.md
++++ b/supervise-girdi.sha256 · sha256 KOK/Bilinc/recla/kararlar-24eyl/supervise-paket/PILOT-ANLASMASI-v7.md
+@@ -1 +1,74 @@
++# Supervise · Recla ücretsiz pilot anlaşması
+ 
++**Sürüm 7, 27 Eylül 2026 · onay numarası Kart 0 (Recla'nın bu onaya verdiği numara) · Recla'nın teklifi; 28 Eylül görüşmesinde birlikte okunur.** 22 Eylül'de Supervise'ın sitesindeki konulardan altı soru üç yapay zekâ asistanına (ChatGPT, Claude, Perplexity) soruldu; 18 cevabın hiçbirinin metninde Supervise'ın adı geçmedi. Bu pilot, aboneliğe geçmeden önce bunun değişip değişmediğini ölçer.
++
++## 1 · Taraflar
++
++| Taraf | Bilgi |
++|---|---|
++| Müşteri | Supervise (supervise.com.tr). Son onayı veren: Hanife Hanım, şirketin sahibi. Görüşmeleri yürüten: Özgür Hoca, kurucu. Teknik kişi: sitenizi yöneten kişi. |
++| Hizmet veren | PCS Yazılım Organizasyon Ltd. Şti. (Recla, PCS'nin ürünüdür). Zaim Teknopark, Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İstanbul · Halkalı V.D. 723 082 2097 · MERSİS 0723082209700001 · Yetkili: Yusuf İslam Aydın, kurucu · hello@recla.app · 0535 207 26 06 · "Robotlar": Recla'nın yapay zekâ ile çalışan sistemleri |
++
++## 2 · Kapsam: on iş kalemi
++
++| # | İş | Adım |
++|---|---|---|
++| 1 | Tek adres: www'lu adres www'suz adrese yönlenir (ayarı teknik kişiniz Recla ile yapar; Recla barındırma paneline girmez); her sayfa kendi asıl adresini söyler; site haritası ve tarama dosyası düzelir | 1 · site düzeni |
++| 2 | On kurumsal sayfaya kendi başlığı ve kısa açıklaması | 1 |
++| 3 | Ana sayfada "en önemli başlık" işareti sekizden bire iner; yazı silinmez | 1 |
++| 4 | Paylaşım görseli eklenir; sayfaların dil işareti Türkçe olur | 1 |
++| 5 | Altı sorunun her biri için sitenizde yeni, ayrı bir cevap sayfası; var olan yazılar olduğu gibi kalır | 2 · cevap sayfaları |
++| 6 | Her cevap sayfasında sık sorulan sorular bölümü | 2 |
++| 7 | Arama motorlarının ve yapay zekânın okuduğu tanıtım bilgisi, var olan sayfalara ve altı cevap sayfasına | 2 |
++| 8 | Google Search Console'dan sayfa listesi ve yeni sayfalar gönderilir; site Bing'in ücretsiz paneline, onayınızla eklenen doğrulama dosyasıyla kaydedilir | 2 |
++| 9 | 14. gün aynı altı soru 22 Eylül yöntemiyle bir kez yeniden sorulur; öncesi ve sonrası tablosu; cevaplar size olduğu gibi gönderilir | 3 · ölçüm |
++| 10 | Sekiz maddelik özet ve 15 dakikalık karar görüşmesi | 3 |
++
++**Pilotta olmayanlar:** reklam ve reklam bütçesi; yeniden tasarım; var olan sekiz yazının yeniden yazılması; rehber siteler ve parayla kayıt; Google Haritalar profili; alan adı ve e-posta ayarları; sonuç garantisi. Tabloda sayılmayan iş pilotta yoktur.
++
++## 3 · Süre
++
++- Kurulum 14 takvim günüdür. Pilot "Onaylıyorum" ile başlar. GitHub erişimi hazır olduğu için 14 gün, pilot başında Search Console'da Recla hesabının "Tam" seviyesinin doğrulandığı gün başlar.
++- Onayınızı ya da bir değişikliğin sitenize eklenmesini beklerken geçen günler ve "Durdur" ile duraklatılan günler süreye eklenir. "14. gün", bu eklemelerle sürenin son günüdür.
++- Yapay zekâ cevaplarının 14. güne kadar değişeceği garanti değildir. Recla'nın sözü, işi bu sürede kurmak ve ölçümü 14. gün yapmaktır.
++
++## 4 · Ücret ve karşılığı
++
++- Pilot ücretsizdir; fatura yok, onayınızla hiçbir ödeme doğmaz. Ölçüm ve yapay zekâ maliyeti Recla'dadır.
++- Karşılığı, isteğe bağlı: sonuçları Supervise adıyla örnek çalışma olarak (Recla'nın sitesinde ve satış görüşmelerinde) kullanma izni ve sonucu doğrulayan kısa bir cümleniz (kişi adı yazılmaz). Metin ve cümle yayından önce onayınıza gelir; onaylamazsanız yayınlanmaz, pilot yine ücretsizdir.
++- Durum sayfası (recla.app/supervise): Özgür Hoca'nın izniyle kuruldu, arama motorlarında listelenmez; ölçüm sonucu, sonraki adımlar ve robotların kaydı görünür.
++- Ad için seçiminizi "Onaylıyorum" cevabınıza eklersiniz: "ikisi" (durum sayfası ve örnek çalışma), "yalnız durum sayfası", "yalnız örnek çalışma" ya da "hiçbiri". Seçim yazılmazsa "hiçbiri" sayılır; durum sayfası dışarıda kalırsa cevabınızın geldiği iş günü adsız olur. Onaylamadığınızı yazarsanız da o iş günü adsız olur. Cuma 2 Ekim'e kadar hiç cevap gelmezse 2 Ekim'de adsız olur. Adsız sürümde adreste de ad geçmez; sayfada e-posta adresi ve kişi adı gösterilmez. Seçiminizi istediğiniz an e-postayla değiştirirsiniz. Recla'nın sitesinde ad verilmeden anlatım bu seçimden bağımsızdır; 22 Eylül özetinin adsız sürümü orada yayındadır.
++- Bundan sonra, durum sayfası dışında, onayınız olmadan Supervise adıyla hiçbir şey yayınlanmaz; adlı 22 Eylül özetinin yeniden yayını da ayrı onayınıza bağlıdır.
++
++## 5 · Devam şartı ve paraya yakın iki sayı
++
++- **Şart:** 14. gün ölçümünde ChatGPT'de ve Claude'da, ayrı ayrı, altı sorunun en az üçünde Supervise'ın adı cevabın metninde geçer. Yalnız kaynak listesinde görünmesi sayılmaz. Perplexity ölçülür, şarta girmez.
++- Altı hizmeti verdiğinizi en geç 2. adımın onay e-postasında yazılı teyit edersiniz; birini vermiyorsanız en geç o e-postada yazılı bildiriminizle çıkar; şart kalan soruların en az yarısıdır, yukarı yuvarlanır (beş soruda üç).
++- **Yanında iki sayı** (şarta girmez): Google aramasından sitenize gelen tıklama (Search Console) ile iletişim formu ve telefondan gelen başvuru (yalnız sizin kaydınızdan, isterseniz; yoksa "bilinmiyor"). İkisi de pilottan önceki 14 gün ve pilotun 14 günü için yazılır; değişmeleri garanti değildir.
++- **Tutarsa** karar görüşmesinde aylık abonelik konuşulur; ücret ölçülen sonuca göre önerilir. Bu anlaşma sizi aboneliğe bağlamaz. **Tutmazsa** pilot biter, borç doğmaz. Kurulanlar her durumda sizde kalır.
++
++## 6 · Erişim, onay ve gizlilik
++
++- **GitHub** (`Cosmos-Company/supervise`, `uzayzihin` hesabı): verilen seviye Maintain (depoyu silemez, başkasına erişim veremez); Recla yalnız Write kadarını, yani değişiklik önerisi (pull request) açmak için kullanır, depo ayarlarını değiştirmez. Sitenize eklemek için Merge'e yalnız teknik kişiniz basar. Ana koda doğrudan yazmamak teknik bir kilit değil, bu anlaşmayla bağlı Recla kuralıdır.
++- **Search Console:** Özgür Hoca'nın Supervise'ın e-posta sisteminde Recla için açtığı hesaba "Tam" yeter ("Sahip" değil). Recla bu hesabı yalnız Search Console için kullanır; kutusunu okumaz, bu hesaptan e-posta göndermez. Şifre 28 Eylül görüşmesinden sonra Recla'nın kasasına (şifrelerin tutulduğu kilitli klasör) konur ve orada durur; o güne kadar yalnız Recla'nın kurucusundadır. Şifre hiçbir belgeye yazılmaz; hesap sizindir, istediğiniz an kapatırsınız. Robotlar şifreyi kullanmaz, kurucunun bir kez açtığı oturumla çalışır; bu oturum kutuyu teknik olarak da açar, okunmaması bu anlaşmayla bağlı kuraldır.
++- Siteniz ayrı bir yönetim ekranından da düzenleniyorsa teknik kişiniz orada Recla'ya yayınlama yetkisi olmayan en düşük seviyede bir kullanıcı açar; Recla yalnız taslak kaydeder. Böyle ekran yoksa bu madde yoktur. Adımlar ekli Erişim İsteği sayfasındadır.
++- **Onay:** sitenizde yayına çıkacak her değişiklik ve Supervise adıyla her metin, Hanife Hanım'ın (ya da yazılı yetki verdiği kişinin) Supervise kurumsal adresinden onayıyla olur; her adım için bir onay e-postası (önce ve sonra hâliyle). Haftada bir, cevap gerektirmeyen kısa ilerleme e-postası gelir.
++- **Robotlar yapmaz:** sunucuya, barındırma paneline, veritabanına, alan adı kayıtlarına ve e-posta kutularınıza girmez; sitenizde kendi başına yayına almaz; Supervise adına ileti göndermez, hesap açmaz; para harcamaz, reklam vermez. Yalnız bu bölümdeki yetkileri kullanır, başka hiçbir sisteme girmez, başka yetki istemez. Her iş ve her onay saatiyle kayda geçer; kayıt istediğinizde gönderilir.
++- **Sahiplik ve gizlilik:** site, kod, panel ve veriler Supervise'ındır; Recla ortak kullanıcıdır. Recla'nın ölçüm kayıtları Recla'da durur; Supervise adıyla kullanımları §4'e bağlıdır. Bing kaydı Recla'nın hesabındadır, isterseniz silinir. Supervise'ın adı başka müşterinin sayfasında görünmez.
++- **Kişisel veri (KVKK bilgilendirmesi, onayın kapsamında değil; metni henüz avukat görmedi):** veri sorumlusu PCS Yazılım; kayıtta yalnız onay e-postasının adresi ve saati tutulur, amaç onayın kanıtıdır, hukuki dayanak sözleşmenin kurulması ve ifasıdır. E-posta ve yapay zekâ hizmet sağlayıcısı (bir kısmı yurt dışında) dışında aktarılmaz; reklam ve yapay zekâ eğitimi için kullanılmaz. Hizmet (pilot ve varsa abonelik) süresince ve sonrasında 30 gün saklanır. KVKK madde 11 hakları için hello@recla.app · recla.app/kvkk
++
++## 7 · Çıkış
++
++- Recla'ya (hello@recla.app ya da bu yazışmaya) "Durdur" yazan tek e-posta bütün robotları duraklatır; aynı iş günü uygulanır (iş günü dışında gelirse sonraki iş gününün başında). Hanife Hanım ya da yazılı yetki verdiği kişi "devam" yazmadıkça iş başlamaz.
++- Pilot, sonuç ne olursa olsun, karar görüşmesiyle biter; daha önce bitirmek için taraflardan birinin tek e-postası yeter (Supervise adına Hanife Hanım ya da yazılı yetkilisi, Recla adına Yusuf İslam Aydın). Bittiği gün Recla erişimleri kullanmayı bırakır, açık oturumdan çıkar, şifreyi kasasından siler; erişimleri siz de istediğiniz an kaldırırsınız. Durum sayfası o gün adsız olur. Ücretsiz olduğu için iade yoktur. Bitiş, verilmiş onayları değiştirmez.
++- Abonelik başlarsa iptal: e-postayla yazılı bildirim yeter, abonelik aylık dönemin sonuna kadar aktif kalır (recla.app/kosullar).
++
++## 8 · Takvim ve onay
++
++| Görüşme | Tarih · saat |
++|---|---|
++| Ara görüşme (pilot ortasında, kısa) | ____ |
++| Karar görüşmesi (14. günden sonra, 15 dk) | ____ |
++
++Ölçüm günü (14. gün) kayarsa karar görüşmesi sizinle birlikte kaydırılır. Onay: Hanife Hanım'ın (ya da yazılı yetki verdiği kişinin) Supervise kurumsal adresinden, görüşme sonrası özet e-postasına "Onaylıyorum" cevabı; pilot bu cevapla başlar. İkinci bir imza istenmez.
++
+```
+
+## 2026-09-28 00:37:07 · envanter_olc.py · supervise-girdi-envanter.md
+
+| dosya | anahtar | eski | yeni | gerekçe | metin farkı |
+|---|---|---|---|---|---|
+| supervise-girdi-envanter.md | (dosya) | f928dcd7cb64e44863614083f3a941e1a821dd4582215f414c070d1359ac3f29 | 7b19ff7cdef9447061e474b9f189d7afa58addc1fde41c77a3ed9096743b5553 | supervise-celiski 27 Eyl: v7 yeni girdi satırı ölçüldü (süre · Bing · görüşme cümleleri v7'den) | depoda: git diff origin/main -- test/kilit/supervise-girdi-envanter.md |
