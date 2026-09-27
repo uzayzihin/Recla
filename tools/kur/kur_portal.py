@@ -115,12 +115,21 @@ class Kaynak:
             self.kart_metni = (pathlib.Path(kok) / kart["dosya"]).read_text(encoding="utf-8")
         except OSError:
             dur("%s: kart dosyası okunamadı" % self.ad)
-        self.calisma = {}
+        self.calisma, self.sorular, tsv = {}, [], []
         d = pathlib.Path(calisma_kok or CALISMA_KOK) / self.ad
         if d.is_dir():
             for p in sorted(d.glob("*.md")):
                 self.calisma[p.name] = p.read_text(encoding="utf-8")
-        self.ham = self.kart_metni + "\n" + "\n".join(self.calisma.values())
+            # Ölçülen sorular (ölçüm nesnesi, magician 15. satır): dizinde ya da bir alt dizinde, ilk sütunu q<n> olan *.tsv
+            for p in sorted(d.glob("*.tsv")) + sorted(d.glob("*/*.tsv")):
+                t = p.read_text(encoding="utf-8")
+                satir = [l.split("\t") for l in t.splitlines() if re.match(r"[qQ]\d+\t[^\t]+", l)]
+                if satir and not self.sorular:
+                    self.sorular = [(x[0].lower(), x[1].strip()) for x in satir]
+                    tsv.append(t)
+        self.ham = self.kart_metni + "\n" + "\n".join(self.calisma.values()) + "\n" + "\n".join(tsv)
+        # Çalışma dosyasının başlığındaki gün (ilk üç satır): Kaynak hücresi tarih taşımayan ölçüm satırının günü
+        self.calisma_gunu = [t for m in self.calisma.values() for t in tarihler("\n".join(m.splitlines()[:3]))]
 
     def satirlar(self, calisma=False):
         return tablo_satirlari("\n".join(self.calisma.values()) if calisma else self.kart_metni)
@@ -363,13 +372,17 @@ def veri(kaynak):
     bugun = tuple(int(x) for x in str(kaynak.kart.get("bugun") or BUGUN).split("-"))
     yol = kart_yolu(kaynak)
     v = {"ad": gorunen_ad(kaynak), "kart": kaynak.ad, "yol": yol, "baslik": kart_basligi(kaynak, yol), "bolum": [],
-         "adlar": adlar, "tarih": []}
+         "adlar": adlar, "tarih": [], "olcum_gunu": None, "sorular": []}
     for kimlik, baslik, desen, yerler in BOLUMLER:
         o, t = bolum_olgulari(kaynak, adlar, desen, yerler, bugun)
         o = [x for x in o if katla(x) != katla(v["ad"])]           # yalnız adın kendisi olgu değil
         if o:
             v["bolum"].append((kimlik, baslik, o))
             v["tarih"] += t
+            if kimlik == "olcum":
+                gun = t or [x for x in kaynak.calisma_gunu if x <= bugun]
+                v["olcum_gunu"] = max(gun) if gun else None
+                v["sorular"] = [q for q in kaynak.sorular if not kirli(q[1], adlar)]
     adimlar = plan_adimlari(kaynak, adlar)
     if adimlar:
         v["bolum"].append(("siradaki", "Sıradaki adımlar", adimlar))
@@ -394,7 +407,9 @@ EK_CSS = """
 .pt-liste{margin:12px 0 0;padding-left:20px}
 .pt-liste li{margin-top:8px}
 .pt-liste ul{margin:4px 0 0;padding-left:18px;color:var(--soluk);font-size:15px}
-.pt-kay{margin-top:30px;font-size:13px;color:var(--soluk);overflow-wrap:anywhere}
+.pt-kay{margin-top:14px;font-size:13px;color:var(--soluk);overflow-wrap:anywhere}
+.pt-kat{margin-top:14px;font-size:15px}
+.pt-kat summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 """
 
 
@@ -410,7 +425,7 @@ def sayfa(v):
     if olcum:
         giris = "Başlangıç ölçümü · %s." % olcum[2][0]
     else:
-        giris = "Bu sayfaya basılabilecek ölçüm henüz yok. Ölçüm kaydı geldiğinde sayfa yeniden basılır."
+        giris = "Bu sayfaya basılabilecek ölçüm henüz yok."
     govde = ['<section class="bolum"><h1>%s</h1><p class="pt-giris">%s</p></section>' % (esc(baslik), esc(giris))]
     for kimlik, bb, olg in v["bolum"]:
         li = []
@@ -421,8 +436,14 @@ def sayfa(v):
             else:
                 li.append("<li>%s</li>" % esc(o))
         tag = "ol" if kimlik == "siradaki" else "ul"
-        govde.append('<section class="bolum" id="%s"><h2>%s</h2><%s class="pt-liste">%s</%s></section>'
-                     % (kimlik, esc(bb), tag, "".join(li), tag))
+        ek = ""
+        if kimlik == "olcum" and v["olcum_gunu"]:
+            ek += '<p class="pt-kay">Ölçüm günü: %s.</p>' % tarih_yazi(v["olcum_gunu"])
+        if kimlik == "olcum" and v["sorular"]:
+            ek += ('<details class="pt-kat"><summary>Ölçülen sorular, birebir</summary><ol class="pt-liste">%s</ol></details>'
+                   % "".join("<li>%s</li>" % esc(q[1]) for q in v["sorular"]))
+        govde.append('<section class="bolum" id="%s"><h2>%s</h2><%s class="pt-liste">%s</%s>%s</section>'
+                     % (kimlik, esc(bb), tag, "".join(li), tag, ek))
     govde.append('<p class="pt-kay">Kaynak: Recla müşteri kaydı ve çalışma dosyaları%s. Kişi adı ve iletişim bilgisi basılmaz; '
                  'kayıtta olgusu olmayan bölüm basılmaz.</p>' % ((", son kaynak kaydı " + tarih_yazi(son)) if son else ""))
     url = "https://recla.app/" + v["yol"]
@@ -596,6 +617,7 @@ def _ornek(kok):
     (kok / "kartlar" / "ornek.md").write_text(ORNEK_KART, encoding="utf-8")
     (kok / "calisma" / "ornek").mkdir(parents=True, exist_ok=True)
     (kok / "calisma" / "ornek" / "plan.md").write_text(ORNEK_CALISMA, encoding="utf-8")
+    (kok / "calisma" / "ornek" / "sorular.tsv").write_text("q\tsorgu\nq01\ten iyi 5 şal üreticisi\nq02\tzeynep kaplanoğlu kimdir\n", encoding="utf-8")
     return [{"ad": "ornek", "dosya": "kartlar/ornek.md", "sirket": "Örnekişletme", "takma": ["örnekişletme"]}]
 
 
@@ -627,6 +649,9 @@ def sina():
         for ad, kalip in [("ölçüm segmenti kaldı", "3/12"), ("ikinci alan adı kaldı", "ornek2.com"), ("https olgusu kaldı", "https kapalı"),
                           ("plan adımı kaldı", "Kimlik birliği")]:
             sonuc.append(("geçti" if kalip in duz else "KALDI") + ": " + ad)
+        sonuc.append(("geçti" if [q[1] for q in v["sorular"]] == ["en iyi 5 şal üreticisi"] else "KALDI (%s)" % v["sorular"])
+                     + ": sorular birebir, kişi adlı soru süzüldü")
+        sonuc.append(("geçti" if v["olcum_gunu"] == (2026, 9, 26) else "KALDI (%s)" % (v["olcum_gunu"],)) + ": ölçüm günü Kaynak hücresinden")
         temel = sayfa_ayikla(sayfa(v), "ornek")[0]
         kapilar("yeşil", temel, kay.ham, v["adlar"])
         sonuc.append(("geçti" if not FIYAT.search("alan adı kayıtlı · atlı · Kütlü") else "KALDI") + ": kayıtlı/atlı fiyat sayılmaz (§1)")
