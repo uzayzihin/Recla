@@ -31,6 +31,7 @@ import { motorBlogu } from "./motor-kopru.ts";
 import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.65.0";
 // K41: ücretli Anthropic düşüş kilidi — tüm Anthropic çağrıları bu kapıdan.
 import { ANTHROPIC_KAPALI_YANIT, AnthropicKapaliHatasi, anthropicKapisiKur } from "./anthropic-kapi.ts";
+import { INBOUND_SIR_BASLIK, inboundSirKontrol } from "./inbound-kapi.ts";
 // Denetim çekirdeği — lead sitesi denetimi + draft kapısı (implementation_audit_tool.md).
 import {
   AUDIT_MAX_AGE_DAYS,
@@ -4821,16 +4822,16 @@ async function dispatchBatchById(admin: any, owner: any, batch: any, n8nBase: st
 // göster" → recla_draft_reply komutu tetikler.
 //
 // Auth: providers cannot carry Supabase JWT. We use a shared secret
-// (env RECLA_WEBHOOK_SECRET). For provider-specific HMAC verification
-// (Meta x-hub-signature, 360dialog signature) v1.5 — for now the shared
-// header is enough since the URL is unguessable.
+// (env RECLA_WEBHOOK_SECRET, header x-recla-webhook-secret).
+// 27 Eyl 2026: kapı kapalı başarısız — env yoksa 503, başlık yok/yanlışsa
+// 401 (inbound-kapi.ts). Eskiden env yokken her istek kabul ediliyordu.
+// Meta (IG) özel başlık taşıyamaz; doğrudan Meta webhook'u için
+// x-hub-signature-256 HMAC doğrulaması ayrı iş.
 async function handleInbound(req: Request, channelKind: string, body: any): Promise<Response> {
   if (req.method !== "POST") return err("POST required", 405);
 
-  const expected = Deno.env.get("RECLA_WEBHOOK_SECRET");
-  const provided = req.headers.get("x-recla-webhook-secret");
-  // If a secret is configured, require it. If env not set, accept any (pilot mode).
-  if (expected && provided !== expected) return err("invalid webhook secret", 401);
+  const kapi = inboundSirKontrol(req.headers.get(INBOUND_SIR_BASLIK));
+  if (!kapi.ok) return err(kapi.mesaj, kapi.durum);
 
   const admin = createClient(SUPABASE_URL, SERVICE_KEY);
 
@@ -5640,7 +5641,7 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
       gmail: { vars: ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"], label: "Gmail token refresh" },
       stripe: { vars: ["STRIPE_API_KEY", "STRIPE_WEBHOOK_SECRET", "STRIPE_PRO_PAYMENT_LINK", "STRIPE_BUSINESS_PAYMENT_LINK"], label: "Stripe billing" },
       cron: { vars: ["CRON_SECRET"], label: "Cron (followup + gmail-poll)" },
-      inbound: { vars: ["RECLA_WEBHOOK_SECRET"], label: "Inbound webhook auth (opt)" },
+      inbound: { vars: ["RECLA_WEBHOOK_SECRET"], label: "Inbound webhook auth (zorunlu)" },
       wa_bot: { vars: ["D360_API_KEY", "RECLA_WA_NUMBER"], label: "WhatsApp owner bot" },
       magic_link: { vars: ["RECLA_PUBLIC_URL"], label: "Magic link redirect (opt)" },
     };
