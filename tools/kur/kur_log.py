@@ -133,6 +133,13 @@ IZINLI_TUR = {
 O.kume_kapisi("kur_log", IZINLI_TUR=IZINLI_TUR)
 IZINLI_NOT = {NOT_BICIMSIZ, NOT_HUKUMSUZ, GEO_KENDI, GEO_MUSTERI, GEO_VAKASIZ, GERCEK_KARNE}
 
+# <title> eki (D4, 25 Eyl): başlığı 50-60 karaktere taşıyan kısa ek, sayfanın kendi cümlesinden. Kaynak cümleler:
+# organizasyon "Geçmeyen hükümler de burada" · site ve kurulum "Bu sayfa koşuların tamamı, en yenisi üstte." ·
+# satis "görüşmeyi karneyle puanlar" · musteri-bulma "Bu sayfa koşuların tamamı."
+BASLIK_EK = {"organizasyon": "geçmeyen de listede", "site": "en yenisi üstte", "satis": "karneleriyle",
+             "kurulum": "en yenisi üstte", "musteri-bulma": "tamamı"}
+O.kume_kapisi("kur_log", BASLIK_EK=BASLIK_EK)
+
 # ——— Genel YASAK (kur_kosu.YASAK'ı genişletir) ————————————————————————————————————————————
 YASAK_EK = re.compile(
   r"/Users/|/private/|/tmp/|/Documents|~/|\$/|[A-Za-z]:\\"                           # mutlak yol
@@ -631,7 +638,7 @@ def _sayilar(ad, m, v):
                    ("The verdicts that did not pass are here too; none were filtered out. " + vekil[1]), ("XJUqWH34", "UlyZHxIs", "DruFs8PM")),
                   ("Kayıttaki dal adları, dosya yolları, kanıt metinleri ve kullanılan araç adı bu sayfaya basılmaz; yalnız saat, değişiklik numarası ve hüküm basılır.",
                    "Branch names, file paths, evidence text and the tool used are in the record but are not printed here; only the time, the change number and the verdict are.", ("GsM5Mjkk",))]
-        desc = ("Recla şefinin denetçisinin %d hükmünün tamamı, en yenisi üstte: saat, değişiklik numarası, hüküm. Geçmeyenler de listede; ayıklama yok." % n)
+        desc = ("Recla şefinin ayrı denetçisinin %d hükmünün tamamı, en yenisi üstte: saat, değişiklik numarası, hüküm. İşi yapan robot hüküm yazmaz; geçmeyenler de listede." % n)
     elif ad == "site":
         hk, t = sy["hukum"], sy["tur"]
         _kadroda(ad)
@@ -665,7 +672,7 @@ def _sayilar(ad, m, v):
                    "%d of %d scorecards are tests run on made-up call notes, not the score of a real call. " % (sy["kurgusal"], kr) + vekil[1], ("VD3XtFoP", "XJUqWH34", "UlyZHxIs")),
                   ("İşletme ve kişi adları, görüşme özeti, teklif metni ve kayıt dizinlerinin adı bu sayfaya basılmaz; yalnız saat, iş türü ve karnenin blok puanları basılır.",
                    "Business and person names, call summaries, proposal text and record folder names are not printed here; only the time, the job type and the scorecard's block scores are.", ("GsM5Mjkk", "RPM72U4M"))]
-        desc = ("Recla'nın satış robotunun %d koşusunun tamamı, en yenisi üstte: saat, iş türü ve karnelerin blok puanları. İşletme ve kişi adı basılmaz." % n)
+        desc = ("Recla'nın satış robotunun %d koşusunun tamamı, en yenisi üstte: saat, iş türü ve karnelerin blok puanları. İşletme ve kişi adı basılmaz; ayıklama yapılmaz." % n)
     elif ad == "kurulum":
         ne = S("Kurulum robotu Recla'nın ve müşterinin sistemlerini kurar, sonra ölçer. Bu sayfa koşuların tamamı, en yenisi üstte.",
                "The setup robot sets up Recla's and the client's systems, then measures them. This page lists every run, newest first.") + " " + k("SJ9l98kf")
@@ -678,9 +685,10 @@ def _sayilar(ad, m, v):
                    "Clients' names, sites and contact details are not printed here. Where a case has been written, the anonymised version of the check is on the case page; a client run with no case page is only counted as a row and has no link. A check is a measurement, not a result: measured client results are still zero.", ("XJUqWH34", "UlyZHxIs")),
                   ("Aynı dakikada açılan kayıtlar tek koşu sayılır ve hedefleri satırın altında yazılır.",
                    "Records opened in the same minute count as one run, and their targets are listed under the row.", ("SJ9l98kf",))]
-        desc = ("Recla'nın kurulum robotunun %d koşusunun tamamı, en yenisi üstte: saat ve iş türü. Müşteri adı basılmaz; vakası yazılmış görünürlük teşhisinin anonim vakasına bağlantı var." % n)
+        # #74 × #78 (27 Eyl): #78'in "vakası yazılmış" eki açıklamayı 172 karaktere çıkarıyordu; #74 uzunluk kapısı 150-160.
+        desc = ("Recla'nın kurulum robotunun %d koşusunun tamamı, en yenisi üstte: saat ve iş türü. Müşteri adı basılmaz; vakası yazılan teşhis anonim vakasına bağlanır." % n)
     else:
-        ne = S("Müşteri bulma robotu hedef tarife uyan işletmeleri arar ve iletişim bilgisini doğrular. Bu sayfa koşuların tamamı.",
+        ne = S("Müşteri bulma robotu hedef tanımına uyan işletmeleri arar ve iletişim bilgisini doğrular. Bu sayfa koşuların tamamı.",
                "The customer-finding robot searches for businesses that fit the target description and checks their contact details. This page lists every run.") + " " + k("SJ9l98kf")
         sayi = (rozet(m, "%d koşu" % n, "%d runs" % n, olcum=True)
                 + "<span>" + S("%d koşunun tarihi kayıtta" % sy["zamanli"] if sy["zamanli"] else "koşuların tarihi kayıtta yok",
@@ -689,7 +697,7 @@ def _sayilar(ad, m, v):
                    "This robot's records have no date field; the date is not guessed from file times, \"date not in the record\" is written instead. " + vekil[1], ("XJUqWH34", "UlyZHxIs")),
                   ("Bulunan adayların adı, iletişim bilgisi ve listesi bu sayfaya basılmaz; yalnız koşu sayısı basılır.",
                    "The names, contact details and list of prospects found are not printed here; only the number of runs is.", ("GsM5Mjkk",))]
-        desc = ("Recla'nın müşteri bulma robotunun %d koşusu. Adayların adı ve iletişim bilgisi basılmaz; kayıtta tarih alanı olmadığı için tarih yazılmaz." % n)
+        desc = ("Recla'nın müşteri bulma robotu hedef tanımına uyan işletmeleri arar ve iletişim bilgisini doğrular; %d koşusu burada. Adayların adı basılmaz; tarih alanı yok." % n)
     return h1, ne, sayi, notlar, desc
 
 
@@ -700,7 +708,11 @@ def sayfa(ad, v):
     S = m.s
     h1, ne, sayi, notlar, desc = _sayilar(ad, m, v)
     url = SITE_KOK + O.kayit_yolu(ad)
-    title = "%s · Recla" % h1[0]
+    # D4 eşiği (25 Eyl, GEO Teknik robotu): başlık 50-60, açıklama 150-160 (TBhS34km; kapı kur_ortak.uzunluk_kapisi).
+    # Başlık h1 + sayfanın kendi cümlesinden kısa bir ek; h1 değişmez (sayı eşliği testi h1'i okur). Ekler n = 1 … 1000
+    # aralığında 50-60'ta kalacak biçimde ölçüldü.
+    title = "%s, %s · Recla" % (h1[0], BASLIK_EK[ad])
+    O.uzunluk_kapisi(title, desc, "robots/%s/log/index.html" % ad)
     esc = lambda x: html.escape(x, quote=True)
     iz = ('<nav class="iz" aria-label="' + esc("Konum") + '"><a href="/">recla.app</a><span aria-hidden="true">›</span>'
           '<a href="/robots">' + S("robotlar", "robots") + '</a><span aria-hidden="true">›</span>'
