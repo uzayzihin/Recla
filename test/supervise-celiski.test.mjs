@@ -10,7 +10,8 @@
 //       özet e-postasına "Onaylıyorum" cevabı)
 // Üretici tools/kur/kur_musteri.py bu cümleleri v7'den okur (sozlesme_oku); v7'de dayanak cümlesi yoksa basım DURUR. Bing
 // cümlesinde "ücretsiz" sıfatı sayfaya girmez (fiyat kapısı "ücret" gövdesini durdurur); yöntem v7 ile aynı.
-// Kırmızı: main @0c02098 basımında (2) 3 sayfada · (3) 2 sayfada · (4) e-postada ve düğme 5 sayfada vardı.
+// Kırmızı: main @0c02098 basımında (2) 3 sayfada · (3) 2 sayfada · (4) e-postada ve düğme 5 sayfada vardı (16/17 düştü). Öz-denetim
+// onarımı (28 Eyl, #102 sonrası): main @958c696 basımında 6/20 düşer (onay cümlesi · okunur · v7 ek süre).
 // =============================================================================
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -53,7 +54,7 @@ const GEREKEN = [
   ['(2) /supervise Sıradaki', 'index', 'Sonuç sözü verilmez; ölçüm 14. gün yapılır.'],
   ['(2) e-posta İstenen sonuç', 'e-posta', 'Sonuç sözü verilmez; ölçüm 14. gün yapılır.'],
   ['(2) next-steps Zaman', 'next-steps', 'Sonuç sözü verilmez; ölçüm 14. gün yapılır. Kurulum 14 takvim günüdür. Onayınızı ya da bir değişikliğin sitenize eklenmesini beklerken geçen günler ve "Durdur" ile duraklatılan günler süreye eklenir.'],
-  ['(4) /supervise son bölüm', 'index', 'Pilotun kapsamı ve karşılığı 28 Eylül görüşmesinde birlikte okunur.'],
+  ['(4) /supervise son bölüm fiili (öz-denetim)', 'index', 'Pilotun kapsamı ve karşılığı 28 Eylül görüşmesinde birlikte okunur.'],
   ['(4) next-steps son bölüm', 'next-steps', 'Onay, 28 Eylül görüşmesinden sonra gelen özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.'],
   ['(3) e-posta 7. satır', 'e-posta', "Bing ayrı yetki istemez; site Bing'in paneline, onayınızla eklenen doğrulama dosyasıyla kaydedilir."],
   ['(3) next-steps Sizden gereken', 'next-steps', "Bing ayrı yetki istemez; site Bing'in paneline, onayınızla eklenen doğrulama dosyasıyla kaydedilir"],
