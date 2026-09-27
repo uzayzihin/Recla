@@ -646,6 +646,51 @@ def rozet(m,tr,en,olcum=False):
     return '<span class="rozetli%s" role="note" aria-label="%s">%s</span>'%(" olcum" if olcum else "", ad, m.s(tr,en))
 def dil_ui(): return '<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>'
 def ust(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>'
+# ——— Ortak başlık · menü barı (landing v6, 27 Eyl) ——————————————————————————————————————
+# Kaynak: 02-METIN-v6.md 2.2 (IMG_4031: kullanıcının el yazısı menüsü, 23-VIZYON-VE-TALEPLER.md:948 "(menü)IMG_4031 sağ
+# üstteki menü bara tıklayınca açılan yeri gör diye attım"). Menü kararı: kullanıcının kendi görseli > 25-CANLI-PLAN S12
+# dizisi (K16 ders kararı, [TÜRETİLDİ] sıra). Kapalı hâl: logo + "Reader" altyazı · Menü düğmesi · TR/EN. Açık hâl: 4 bağlantı
+# + 1 silik (yatırım) = 5 `a` (01-DENETIM §6 ölçüt 3: ≤ 5). NEWSLETTER · X hesabı · MEDIA çıktı (hesap yok, O22).
+# JS kapalıyken panel açık durur (gizleme yalnız html.js altında; hareket_kapisi ile aynı ilke). Ders: VD3XtFoP "one CTA,
+# minimal navigation and a clean conversion flow." · 01M0TQER954B12GZPNR0K228JT (tek dönüşüm; yatırım silik).
+# Bağlantılar kök yollu ("/#geo"): başlık başka sayfaya da taşınabilsin.
+MENU = (("/#geo", "GEO robotu", "THE GEO ROBOT", None),
+        ("/robots/hareket", "Koşu klavyesi", "THE RUN KEYBOARD",
+         ("Robotların hareketleri saatiyle açık kayıtta.", "The robots' moves, with their times, in the open log.")),
+        ("/hakkimizda", "Hakkımızda", "ABOUT", None),
+        ("/iletisim", "İletişim", "CONTACT", None))
+MENU_SILIK = ("/yatirimci", "Recla'ya yatırım", "INVEST RECLA")
+MENU_CSS = """
+.ust-menu{flex-wrap:wrap;row-gap:10px;margin-bottom:28px}
+.ust-menu .marka-bag{display:flex;align-items:center;gap:12px;text-decoration:none;min-height:44px}
+.ust-menu .ucu{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ust-menu .dil{position:static}
+.menu-dugme{border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);font:600 14px/1 var(--sans);border-radius:99px;padding:0 16px;min-height:44px;cursor:pointer}
+.menu-dugme:focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
+.menu-panel{flex-basis:100%;display:grid;gap:2px;background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:10px 14px}
+html.js .menu-panel{display:none}
+html.js .menu-panel.acik{display:grid}
+.menu-panel a{display:block;padding:12px 4px;min-height:44px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--cizgi)}
+.menu-panel a small{display:block;font-weight:400;font-size:13.5px;color:var(--soluk);margin-top:2px}
+.menu-panel a.silik{font-weight:400;font-size:14px;color:var(--soluk);border-bottom:0}
+"""
+MENU_JS = """(function(){var b=document.querySelector("[data-menu]"),p=document.getElementById("menu-panel");if(!b||!p)return;
+function ac(x){p.classList.toggle("acik",x);b.setAttribute("aria-expanded",x?"true":"false");}
+b.addEventListener("click",function(){ac(!p.classList.contains("acik"));});
+p.addEventListener("click",function(e){if(e.target.closest("a"))ac(false);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&p.classList.contains("acik")){ac(false);b.focus();}});})();"""
+def ortak_baslik(m):
+    """Menü barlı ortak başlık (dil anahtarı içinde). Çağıran sayfa MENU_CSS'i ve MENU_JS'i de basar."""
+    S = m.s
+    bag = "".join('<a href="%s">%s%s</a>' % (h, S(tr, en), ('<small>' + S(*alt) + '</small>') if alt else "")
+                  for h, tr, en, alt in MENU)
+    bag += '<a class="silik" href="%s">%s</a>' % (MENU_SILIK[0], S(MENU_SILIK[1], MENU_SILIK[2]))
+    return ('<header class="ust ust-menu giris"><a class="marka-bag" href="/" aria-label="Recla">' + ISARET
+            + '<div><div class="marka">Recla</div><div class="alt">Reader</div></div></a>'
+            + '<div class="ucu"><button type="button" class="menu-dugme" data-menu aria-expanded="false" aria-controls="menu-panel">'
+            + S("Menü", "Menu") + '</button>' + dil_ui() + '</div>'
+            + '<nav id="menu-panel" class="menu-panel" data-i18n-aria="%s" aria-label="Ana menü">' % m.ph("Ana menü", "Main menu")
+            + bag + '</nav></header>')
 # Kaynak izi lejantı (MEKANIZMA-ADI §3.2). "Her satırın bir kaynağı var" cümlesi çıktı: "her" yalnız kapısı ölçülmüş yüzeyde
 # yazılır (§3), / ve /yatirimci'de cümle başına çip kapısı yok. Çip "taşır" fiiliyle anılır; "kaynak izine dayanır" pürüzlü (§6.3).
 # Çipin davranışı TEK cümlede (#45 denetimi 23 Eyl 06:19): "bir daha dokun, talimatı oku" her çipte doğru değildi. Tarayıcıda
@@ -808,8 +853,8 @@ def _jsonyaz(veri):
 # pretend that something is implemented when it isn't."). "Pazarlama teşhisi ve dijital pazarlama kurulumu" çıktı: bu ifade
 # sitenin görünür metninde yok, yalnız JSON-LD'nin kendisindeydi (ölçüldü: /, /robots gövdesinde "pazarlama" 0).
 #   Müşteri kaçağı teşhisi ................. / "On beş dakikalık müşteri kaçağı teşhisini al"
-#   Tek proje kurulumu ..................... / "Robotlar işletmende parayı getiren tek projeyi seçip kurar."
-#   Müşteri bulma .......................... / "Teşhis, kurulum ve müşteri bulma her ay sürer."
+#   Tek proje kurulumu ..................... / "Parayı getiren tek proje kurulur" (landing v6 2.9 Başlangıç; 27 Eyl)
+#   Müşteri bulma .......................... / "Abonelikte teşhis, kurulum ve müşteri bulma ay ay sürer." (v6 2.9)
 #   Lead makinesi .......................... /robots "Lead makinesi · kurulu · Nişini ve şehrini söylersin, karşılığında
 #                                            doğrulanmış adresleriyle bir karar verici listesi gelir."
 #   Yapay zekâ görünürlüğü teşhisi ......... /robots "Yapay zekâ görünürlüğü teşhisi · kurulu · İşletmenin yapay zekâ
