@@ -52,6 +52,8 @@ test('hız sınırı: dakikada en çok 6 gönderim; katalog dışı (ücretli) m
   assert.equal(d.izinVar('chatgpt', t0 + 61_000).izin, true);
   assert.equal(d.izinVar('serpapi').izin, false);
   assert.equal(d.izinVar('claude-api').izin, false);
+  assert.equal(d.izinVar('semrush-ai-search').izin, false, 'hesap açılmadan ders yolu da sorulmaz');
+  assert.equal(new KosuDefteri(6, ['semrush-ai-search']).izinVar('semrush-ai-search').izin, true);
 });
 
 // ── 2 · Takip soruları AYNI oturumda ─────────────────────────────────────────────────────────────────────
@@ -143,6 +145,13 @@ test('kaynak türü: dizin · şirketin kendi sitesi · liste yazısı · sosyal
   assert.equal(kaynakTuru('https://www.passo.co/blog/posts/best-ai-agents-influencer-marketing-2026'), 'liste-yazisi');
   assert.equal(kaynakTuru('https://www.reddit.com/r/smallbusiness/'), 'sosyal-forum');
 });
+test('ders eşlemesi: her kriter ders anahtarı ya da açık "ders dışı" taşır; v1 eksikleri (forum, yazar, karşılaştırma) eklendi', async () => {
+  const { KRITERLER } = await al('kriter.mjs');
+  for (const k of KRITERLER) assert.ok(k.ders === null || (Array.isArray(k.ders) && k.ders.every((d) => /^K\d+$/.test(d))), k.kod);
+  assert.ok(kriterBul('Reddit ve Quora tartışmalarında anılıyor').includes('K16'));
+  assert.ok(kriterBul('HubSpot vs Salesforce comparison page').includes('K18'));
+  assert.ok(!kriterBul('Obvious answer').includes('K18'), '"obvious" içindeki vs eşleşmez');
+});
 test('soruIsle: kriterler yalnız takip turlarından, Recla anılma üç katmanı', () => {
   const k = kayitYap('x', ['soru', 'T1', 'T2', 'T3']);
   k.turlar[1] = { rol: 'assistant', metin: 'DMtoLead — fiyat yok ama recla', tamam: true, kaynaklar: [{ url: 'https://recla.app/cevap/x', baslik: '' }], varliklar: [] };
@@ -152,25 +161,32 @@ test('soruIsle: kriterler yalnız takip turlarından, Recla anılma üç katman�
   assert.equal(r.kriterler.K01.T1, true);
   assert.equal(r.reclaAnildi.ilkCevap, true);
   assert.equal(r.reclaAnildi.ilkKaynak, true);
+  assert.equal(r.sira, null);
+  k.turlar[1].varliklar = ['AIVA', 'Recla', 'AKOD'];
+  assert.equal(soruIsle('q99', k).sira, 2, 'ders C1: Recla\'nın sırası');
 });
 
 // ── 4 · Önce-sonra doğrulayıcı: beyan asla kanıt değildir ────────────────────────────────────────────────
-const kosu = (tarih, anilma) => ({ tarih, motor: 'chatgpt', yontem: 'girişsiz', anilma });
+const kosu = (tarih, anilma, kaynak = {}) => ({ tarih, motor: 'chatgpt', yontem: 'girişsiz', anilma, kaynak });
 const MUD = { pr: 123, canli: '2026-10-05', motor: 'chatgpt', yontem: 'girişsiz', sorular: ['q12'] };
-test('doğrulayıcı: müdahale/önce/sonra koşusu eksikse HİPOTEZ kalır', () => {
+const ONCE = ['2026-09-28', '2026-09-30', '2026-10-02'].map((t) => kosu(t, { q12: false, q01: false }));
+test('doğrulayıcı: müdahale/önce/sonra koşusu eksikse HİPOTEZ kalır (ders C1: en az 3 koşu)', () => {
   assert.equal(dogrula({ kriter: 'K01' }).durum, 'hipotez');
-  const r = dogrula({ kriter: 'K01', mudahale: MUD, once: [kosu('2026-09-28', { q12: false, q01: false })], sonra: [], kontrol: ['q01'] });
+  const r = dogrula({ kriter: 'K01', mudahale: MUD, once: ONCE.slice(0, 2), sonra: [], kontrol: ['q01'] });
   assert.equal(r.durum, 'hipotez');
-  assert.ok(r.sebep.some((s) => /önce koşusu 1 < 2/.test(s)));
+  assert.ok(r.sebep.some((s) => /önce koşusu 2 < 3/.test(s)));
 });
-test('doğrulayıcı: hedef artar, kontrol durur → DOĞRULANDI; kontrol de artarsa → ÇÜRÜTÜLDÜ', () => {
-  const once = [kosu('2026-09-28', { q12: false, q01: false }), kosu('2026-09-30', { q12: false, q01: false })];
-  const sonra = [kosu('2026-10-06', { q12: true, q01: false }), kosu('2026-10-08', { q12: true, q01: false })];
-  assert.equal(dogrula({ kriter: 'K01', mudahale: MUD, once, sonra, kontrol: ['q01'] }).durum, 'dogrulandi');
-  const sonra2 = [kosu('2026-10-06', { q12: true, q01: true }), kosu('2026-10-08', { q12: true, q01: true })];
-  assert.equal(dogrula({ kriter: 'K01', mudahale: MUD, once, sonra: sonra2, kontrol: ['q01'] }).durum, 'curutuldu');
+test('doğrulayıcı: hedef artar + kontrol durur + gözlenen kaynakta → DOĞRULANDI; kaynakta yoksa HİPOTEZ; kontrol de artarsa ÇÜRÜTÜLDÜ', () => {
+  const sonra = ['2026-10-06', '2026-10-08', '2026-10-10'].map((t) => kosu(t, { q12: true, q01: false }, { q12: true }));
+  assert.equal(dogrula({ kriter: 'K01', mudahale: MUD, once: ONCE, sonra, kontrol: ['q01'] }).durum, 'dogrulandi');
+  const kaynaksiz = sonra.map((k) => ({ ...k, kaynak: {} }));
+  const r = dogrula({ kriter: 'K01', mudahale: MUD, once: ONCE, sonra: kaynaksiz, kontrol: ['q01'] });
+  assert.equal(r.durum, 'hipotez');
+  assert.match(r.sebep[0], /gözlenen kaynağında yok/);
+  const sonra2 = sonra.map((k) => ({ ...k, anilma: { q12: true, q01: true } }));
+  assert.equal(dogrula({ kriter: 'K01', mudahale: MUD, once: ONCE, sonra: sonra2, kontrol: ['q01'] }).durum, 'curutuldu');
   const farkliMotor = sonra.map((k) => ({ ...k, motor: 'perplexity' }));
-  assert.equal(dogrula({ kriter: 'K01', mudahale: MUD, once, sonra: farkliMotor, kontrol: ['q01'] }).durum, 'hipotez');
+  assert.equal(dogrula({ kriter: 'K01', mudahale: MUD, once: ONCE, sonra: farkliMotor, kontrol: ['q01'] }).durum, 'hipotez');
 });
 
 // ── 5 · PR üretici: doğrulanmış kriter yoksa değişiklik PR'ı YOK ─────────────────────────────────────────
@@ -183,7 +199,7 @@ test('fiş: doğrulanmış 0 → "PR üretilmedi"; doğrulanmış varsa değişi
   const kismi = fisUret({ tablo, sorular, olculen: ['q06', 'q12'], tarih: '2026-09-28', kayitDizini: 'k' });
   assert.match(kismi, /K01 Açık fiyat \| 2\/2/, 'ölçülmeyen q01 paydaya girmez');
   assert.doesNotMatch(kismi, /\| q01 \|/, 'ölçülmeyen soru kontrol olamaz');
-  const olcum = { hedef: { once: 0, sonra: 1 }, kontrol: { once: 0, sonra: 0 }, once: 2, sonra: 2 };
+  const olcum = { hedef: { once: 0, sonra: 1 }, kontrol: { once: 0, sonra: 0 }, once: 3, sonra: 3 };
   const dolu = fisUret({ tablo, sorular, tarih: '2026-09-28', kayitDizini: 'k', dogrulama: [{ kriter: 'K01', durum: 'dogrulandi', olcum }] });
   assert.match(dolu, /### K01 · Açık fiyat/);
   assert.match(dolu, /birleştirme kullanıcıda/);
