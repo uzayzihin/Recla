@@ -1,0 +1,44 @@
+// GEO System Builder · motor kapısı: hangi motor bu koşuda sorulabilir, hız sınırı.
+// Kural (değişmez): bot doğrulaması (CAPTCHA · reCAPTCHA · Google /sorry "unusual traffic" · Cloudflare "Verify you are human")
+// ya da kota duvarı ("Sign up and repeat your request") görülürse O MOTOR bu koşu için DURUR ve kayda geçer. Aşılmaz, dolanılmaz,
+// aynı koşuda yeniden denenmez. Ücretli arama/SERP API yok; motor listesinde yalnız girişsiz ve ücretsiz yollar var.
+
+export const MOTORLAR = {
+  'google-aio': { yol: 'google.com/search?hl=tr&gl=tr · girişsiz · yerleşik tarayıcı', takip: 'AI Modu\'na geç (aynı konu)', ucret: 0 },
+  'google-aimode': { yol: 'google.com/search?udm=50&hl=tr&gl=tr · girişsiz · yerleşik tarayıcı', takip: 'aynı sohbet', ucret: 0 },
+  chatgpt: { yol: 'chatgpt.com · girişsiz · web araması · yerleşik tarayıcı', takip: 'aynı sohbet', ucret: 0 },
+  perplexity: { yol: 'perplexity.ai · girişsiz · yerleşik tarayıcı', takip: 'aynı konu (Ask a follow-up)', ucret: 0 },
+  'gemini-web': { yol: 'gemini.google.com · girişsiz', takip: 'aynı sohbet', ucret: 0 },
+};
+
+/** Sayfa adresi + görünür metinden engel türü; yoksa null. Katlanmamış metin: kalıplar ASCII ve Türkçe arayüz metni. */
+export function engelTespit({ url = '', metin = '' } = {}) {
+  if (/\/sorry\/|google\.com\/sorry/.test(url) || /unusual traffic|olağan dışı bir trafik|sistemlerimiz.{0,40}trafik/i.test(metin)) return 'captcha';
+  if (/recaptcha|I'm not a robot|Ben robot değilim/i.test(metin)) return 'captcha';
+  if (/Verify you are human|Just a moment\.\.\.|challenges\.cloudflare/i.test(metin + ' ' + url)) return 'cloudflare';
+  // ChatGPT girişsiz 28 Eyl 01:2x: 11 sohbet (~45 mesaj) sonra gönderim yerine bu uyarı + "Retry" düğmesi → bot doğrulaması, Retry'a basılmaz
+  if (/An error occurred during verification/i.test(metin)) return 'dogrulama';
+  if (/Sign up and repeat your request|Kaydolun ve isteğinizi tekrar edin|You've reached our limit|too many requests/i.test(metin)) return 'kota';
+  return null;
+}
+
+/** Koşu defteri: motor başına durum; engel görülen motor kapanır ve kapalı kalır. */
+export class KosuDefteri {
+  constructor(hiz = 6) { this.hiz = hiz; this.kapali = new Map(); this.gonderim = []; this.olay = []; }
+  izinVar(motor, simdi = Date.now()) {
+    if (!(motor in MOTORLAR)) return { izin: false, sebep: 'katalogda yok (ücretli ya da sınanmamış motor)' };
+    if (this.kapali.has(motor)) return { izin: false, sebep: `durdu: ${this.kapali.get(motor).engel}` };
+    const son = this.gonderim.filter((x) => x.motor === motor && simdi - x.t < 60000).length;
+    if (son >= this.hiz) return { izin: false, sebep: `hız sınırı: son 60 sn'de ${son} ≥ ${this.hiz}`, bekle: 60000 - (simdi - this.gonderim.filter((x) => x.motor === motor).at(-this.hiz).t) };
+    return { izin: true };
+  }
+  gonderildi(motor, simdi = Date.now()) { this.gonderim.push({ motor, t: simdi }); }
+  /** Yakalama sonrası çağrılır; engel varsa motoru kapatır ve true döner. */
+  gozlem(motor, sayfa, simdi = Date.now()) {
+    const engel = engelTespit(sayfa);
+    if (!engel) return false;
+    this.kapali.set(motor, { engel, t: simdi, url: sayfa.url || '' });
+    this.olay.push({ motor, engel, t: new Date(simdi).toISOString(), url: (sayfa.url || '').slice(0, 120) });
+    return true;
+  }
+}
