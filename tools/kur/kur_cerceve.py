@@ -341,6 +341,13 @@ HAK_DEGIS = [
  # 8) (24 Eyl, mutabakat 20 §1 satır 3) veri yeri: fonksiyonlar fra1'e taşındı (vercel.json regions), KVKK ve gizlilik ile aynı olgu
  ('<li><b>Frontend:</b> Vercel CDN (global, statik HTML/JS)</li>',
   '<li><b>Web sayfaları ve formlar:</b> Vercel (sayfalar global CDN\'de; formların verisini işleyen sunucu fonksiyonları Frankfurt / Almanya)</li>'),
+ # 9) (28 Eyl, #95 denetçisi "engel değil 1") sunucu yeri: Hetzner yok. Ölçüm 27 Eyl 23:2x (20260927-DENETCI-95-SONUC.md §1):
+ #    n8n.recla.app → 18.196.108.101 → ec2-18-196-108-101.eu-central-1.compute.amazonaws.com · Supabase db AAAA 2a05:d014:… →
+ #    AWS eu-central-1. /kvkk:98-99 ve /gizlilik:73-74 ile aynı olgu (test/hukuk-altyapi.test.mjs OLGU tablosu).
+ ('<li><b>Sunucu:</b> Hetzner Cloud Almanya (n8n self-host)</li>',
+  '<li><b>Sunucu:</b> Amazon Web Services (AWS EC2 · Frankfurt / Almanya; n8n self-host)</li>'),
+ ('<li><b>Veritabanı:</b> Supabase Postgres</li>',
+  '<li><b>Veritabanı:</b> Supabase Postgres (AWS eu-central-1 · Frankfurt / Almanya)</li>'),
 ]
 def hakkimizda_metin():
     p = HEDEF/"hakkimizda.html"
