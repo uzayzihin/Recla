@@ -128,7 +128,7 @@ test('yeşil: izin listesindeki her cümle sayfada gerçekten var (bayat izin yo
   for (const k of Object.keys(IZINLI)) assert.ok(var_.has(k), `izinli cümle sayfada yok: "${k}"`);
 });
 
-// Kırmızı: her mutasyon kendi kapısında DURMALI. Önce 0e5029fc (main, 27 Eyl) hâli: <nav> yoktu.
+// Kırmızı: her mutasyon kendi kapısında DURMALI. Önce e5029fc (main, 27 Eyl) hâli: <nav> yoktu.
 const KIRMIZI = [
   ['menü barı yok (main e5029fc hâli: <nav> 0)', (h) => h.replace(/<nav\b[\s\S]*?<\/nav>/, ''), 'başlıkta <nav'],
   ['menüye altıncı bağlantı', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a href="/bulten">Bülten</a><a class="silik" href="/yatirimci">'), 'menü bağlantıları'],
