@@ -388,3 +388,11 @@ test('tablo kod sürümünü basar; kodSurumu temiz ağaçta sha, değişiklikte
   writeFileSync(path.join(d, 'a.txt'), '2');
   assert.equal(kodSurumu(d), sha + '+kirli');
 });
+
+test('PR gövdesi fark tablosu: yalnız T1·T2·T3 değişen satır da girer (denetçi #106: K02 4·4·9 → 3·4·9 eksikti)', async () => {
+  const { tabloFarki } = await al('pr-govde.mjs');
+  const k = (kod, soru, T1, T2, T3) => ({ kod, ad: kod, soru, tur: { T1, T2, T3 } });
+  const f = tabloFarki([k('K02', 9, 4, 4, 9), k('K03', 10, 8, 5, 10), k('K05', 9, 5, 4, 6)], [k('K02', 9, 3, 4, 9), k('K03', 9, 6, 4, 9), k('K05', 9, 5, 4, 6)]);
+  assert.deepEqual(f.map((x) => x.kod), ['K02', 'K03']);
+  assert.equal(f[0].turOnce + ' → ' + f[0].turSonra, '4·4·9 → 3·4·9');
+});

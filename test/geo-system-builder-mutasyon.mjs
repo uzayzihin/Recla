@@ -42,6 +42,7 @@ export const MUTASYONLAR = [
   ['gecersiz-kosu-sayilir', 'isle.mjs', 'x.kosular.filter((k) => k.gecerli).length', 'x.kosular.length'],
   ['tekrar-islenmez', 'isle.mjs', 'const kosular = fs.map((f) => kosuIsleTek(s, f));', 'const kosular = [kosuIsleTek(s, `${s.q}.json`)];'],
   ['kod-satiri-yok', 'isle.mjs', " · kod: ${sonuc.kod || '[bilinmiyor]'}", ''],
+  ['fark-yalniz-soru', 'pr-govde.mjs', ".filter(({ k, o }) => !o || o.soru !== k.soru || tur(o) !== tur(k))", ".filter(({ k, o }) => !o || o.soru !== k.soru)"],
   ['kirli-isaretsiz', 'isle.mjs', "(git('status', '--porcelain', '--', '.').stdout || '').trim() ? '+kirli' : ''", "''"],
 ];
 
