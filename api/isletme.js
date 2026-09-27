@@ -16,8 +16,8 @@
 //   200 {ok:true, teshis, olcum}            · bal küpü: 200 {ok:true, dropped:true}
 //   400 validation (+hatalar)               · 403 origin · 405 method · 413/400 body · 415 content_type
 //   429 rate_sel    bu dosyanın ani sel sınırı (IP başına 2 dk'da 6) → "biraz sonra dene"
-//   429 rate_ip     n8n günlük IP hakkı doldu (3/gün)                → "yarın dene"
-//   429 rate_total  n8n günlük toplam tavan doldu (50/gün)           → "yarın dene"
+//   429 rate_ip     günlük IP hakkı doldu (3/gün; önce bu dosya, sonra n8n) → "yarın dene"
+//   429 rate_total  günlük toplam tavan doldu (50/gün; önce bu dosya, sonra n8n) → "yarın dene"
 //   429 rate        n8n 429 döndü ama sebep tanınmadı (eski genel kod)
 //   500 config      paylaşılan anahtar yok
 //   502 model_yogun · kota_google · dogrulama · talep_yazilamadi   n8n Hata yolunun kendi kodu, aynen geçer
@@ -31,9 +31,16 @@
 //
 // Zincirin ikinci yarısı: n8n akışı `n8n-workflows/isletme-tanisi.json` (16 düğüm, K47
 // sürümü; üretici `$/Bilinc/recla/kararlar-27eyl/bulut-kapilari/taslak/uret.py`). Günlük
-// sert tavan (50/gün toplam · IP başına 3/gün, K44) orada, akışın kalıcı sayacında
-// ("Kapı" düğümü `GUNLUK_TOPLAM`/`GUNLUK_IP`); buradaki sınır yalnız ani sel içindir
-// (Vercel örneği başına bellekte, en iyi çaba).
+// sert tavan (50/gün toplam · IP başına 3/gün, K44) İKİ katmanda:
+//   1. bu dosya (27 Eyl, güvenlik fişi B): `K44_TAVAN` tek sabit; aşan istek n8n'e (dolayısıyla
+//      modele) HİÇ gitmez. Sayaç Vercel örneği başına bellekte: soğuk başlangıçta sıfırlanır,
+//      birden çok örnek açıksa toplam örnek sayısı kadar gevşer. Yani iç katmandır, tek başına
+//      kesin değildir; bunu olduğundan büyük gösteren sayaç ya da metin yok.
+//   2. n8n akışının kalıcı sayacı ("Kapı" düğümü `GUNLUK_TOPLAM`/`GUNLUK_IP`): dış katman.
+// Ani sel sınırı (2 dk'da 6) ayrıca durur: doğrulamadan önce, ucuz bellek koruması.
+// Ziyaretçi her 429'da sayfanın dürüst yedeğini görür (tools/kur/kutu.js `yogun`:
+// "Bugünlük teşhis hakkın doldu, yarın yine dene. Aşağıda örnek duruyor."); kalan hak sayısı
+// gösterilmez (K44: sahte "son 3 hak" sayacı yok).
 //
 // Ortam değişkenleri: YENİ env GEREKMEZ, ama sıfır env ile de çalışmaz.
 //   N8N_ISLETME_WEBHOOK_URL   (opsiyonel) yoksa VARSAYILAN_WEBHOOK kullanılır → adres
@@ -77,6 +84,30 @@ const EN_UZUN_ALAN = 120;
 const SEL_PENCERESI_MS = 2 * 60 * 1000;
 const SEL_ESIGI = 6;
 const selSayaci = new Map();
+
+// K44 günlük tavan: TEK sabit (ders: "daily limit is controlled from one place").
+// n8n Kapı düğümündeki değerle aynı olmak zorunda; test/isletme-api.test.mjs ikisini kilitler.
+const K44_TAVAN = Object.freeze({ GUNLUK_TOPLAM: 50, GUNLUK_IP: 3 });
+const gunluk = { gun: '', toplam: 0, ip: new Map() };
+
+// Gün sınırı n8n Kapı ile aynı saat diliminde (Europe/Istanbul, YYYY-AA-GG).
+function istanbulGunu(ms) {
+  return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });
+}
+
+// Hak ayırır: null = geçti (sayaç bir arttı) · 'rate_ip' · 'rate_total' (sayaç artmaz).
+// Yalnız doğrulamayı geçmiş, n8n'e gidecek istek sayılır; bal küpü ve bozuk form sayılmaz.
+function gunlukHakAl(ip, simdi = Date.now()) {
+  const gun = istanbulGunu(simdi);
+  if (gunluk.gun !== gun) { gunluk.gun = gun; gunluk.toplam = 0; gunluk.ip.clear(); }
+  const ipSay = gunluk.ip.get(ip) || 0;
+  if (ipSay >= K44_TAVAN.GUNLUK_IP) return 'rate_ip';
+  if (gunluk.toplam >= K44_TAVAN.GUNLUK_TOPLAM) return 'rate_total';
+  gunluk.toplam += 1;
+  gunluk.ip.set(ip, ipSay + 1);
+  return null;
+}
+function gunlukSifirla() { gunluk.gun = ''; gunluk.toplam = 0; gunluk.ip.clear(); }
 
 // Lead alanları (K44 · K46 · 01-TASARIM §1, §3b, §4). Sürüm sabitlerini istemci DEĞİL sunucu
 // yazar: kanıt, gösterilen metinle eşleşsin (01-TASARIM §3b "Kayıt kuralları").
@@ -279,6 +310,13 @@ async function handler(req, res) {
     return yanit(res, 500, { ok: false, reason: 'config' });
   }
 
+  // K44 günlük tavan: aşan istek n8n'e (modele) gitmez; sayfa dürüst yedeği gösterir.
+  const tavan = gunlukHakAl(ip);
+  if (tavan) {
+    console.log('isletme: günlük tavan (bu katman)', tavan);
+    return yanit(res, 429, { ok: false, reason: tavan });
+  }
+
   const simdi = new Date().toISOString();
   const yuk = {
     isletme: d.veri.isletme,
@@ -374,3 +412,6 @@ module.exports.epostaNormalle = epostaNormalle;
 module.exports.gizle = gizle;
 module.exports.n8nSebebi = n8nSebebi;
 module.exports.leadAcikMi = leadAcikMi;
+module.exports.K44_TAVAN = K44_TAVAN;
+module.exports.gunlukHakAl = gunlukHakAl;
+module.exports.gunlukSifirla = gunlukSifirla;
