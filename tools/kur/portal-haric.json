@@ -1,0 +1,4 @@
+{
+  "_not": "kur_portal.py bu yollara BASMAZ: sahibi başka üretici/robot. Kod işletme adı taşımaz (kapı); sahiplik burada, gerekçesiyle. Yolun dizini depoda imzasız durursa (birleşmeden sonra) üretici onu zaten atlar; satır o zaman silinebilir.",
+  "timeturk": "PR #107 · tools/kur/kur_timeturk.py (Timeturk portal robotu, 28 Eyl)"
+}

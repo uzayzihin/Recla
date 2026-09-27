@@ -17,9 +17,11 @@ import path from 'node:path';
 
 const KOK = process.env.PORTAL_KOK || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const URETICI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'tools', 'kur', 'kur_portal.py');
-// 25-CANLI-PLAN.md:109-113 (27 Eyl ölçümü): iki kilitli portal (kur_musteri.py) + dokuz yeni.
+// 25-CANLI-PLAN.md:109-113 (27 Eyl ölçümü): iki kilitli portal (kur_musteri.py) + /timeturk (sahibi başka robot: PR #107,
+// tools/kur/portal-haric.json; dizini birleşince gelir) + sekiz yeni (kur_portal.py).
 const KILITLI = ['recla', 'supervise'];
-const YENI = ['timeturk', 'bekirzade', 'cryptohighway', 'pcssoft', 'uzayzihin', 'satoshiskeyboard', 'milyarderoluyoruz', 'susutown', 'gaggiamilano'];
+const BASKA = ['timeturk'];
+const YENI = ['bekirzade', 'cryptohighway', 'pcssoft', 'uzayzihin', 'satoshiskeyboard', 'milyarderoluyoruz', 'susutown', 'gaggiamilano'];
 const IMZA = '<meta name="recla-uretici" content="kur_portal">';
 const OLCUM_KOK = process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents', '$');
 const GIRDI_VAR = existsSync(path.join(OLCUM_KOK, 'Robotlar', 'motor', 'musteri_defteri.py'));
@@ -40,15 +42,16 @@ function onizleme() {
   return new Promise((r) => srv.listen(0, '127.0.0.1', () => r(srv)));
 }
 
-test('11 portal önizlemede 200', async () => {
+test('portallar önizlemede 200 (/timeturk sahibinin PR\'ı birleşince 11)', async () => {
   const srv = await onizleme();
   try {
     const { port } = srv.address();
     const kodlar = {};
-    for (const y of [...KILITLI, ...YENI]) {
+    const hepsi = [...KILITLI, ...BASKA.filter((y) => existsSync(path.join(KOK, y, 'index.html'))), ...YENI];
+    for (const y of hepsi) {
       kodlar[y] = (await fetch(`http://127.0.0.1:${port}/${y}`)).status;
     }
-    assert.deepEqual(kodlar, Object.fromEntries([...KILITLI, ...YENI].map((y) => [y, 200])));
+    assert.deepEqual(kodlar, Object.fromEntries(hepsi.map((y) => [y, 200])));
   } finally { srv.close(); }
 });
 
@@ -99,7 +102,15 @@ test('site haritası, llms.txt ve başka sayfa yeni portalları anmaz', () => {
 
 test('üreticide işletmeye özgü sabit yok (yol adları kodda 0)', () => {
   const kod = readFileSync(URETICI, 'utf8').toLowerCase();
-  for (const y of [...KILITLI.filter((y) => y !== 'recla'), ...YENI]) assert.equal(kod.includes(y), false, y);
+  for (const y of [...KILITLI.filter((y) => y !== 'recla'), ...BASKA, ...YENI]) assert.equal(kod.includes(y), false, y);
+});
+
+test('başka robotun yolu bu dalda yok ve üretici ona basmaz', () => {
+  const haric = JSON.parse(readFileSync(path.join(path.dirname(URETICI), 'portal-haric.json'), 'utf8'));
+  for (const y of BASKA) {
+    assert.ok(haric[y], `portal-haric.json → ${y}`);
+    if (existsSync(path.join(KOK, y, 'index.html'))) assert.equal(oku(y).includes(IMZA), false, `/${y} kur_portal imzası taşıyor`);
+  }
 });
 
 test('üretici kırmızı/yeşil sınaması geçer', { skip: !GIRDI_VAR && 'müşteri defteri yok' }, () => {

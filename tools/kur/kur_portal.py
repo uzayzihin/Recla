@@ -41,6 +41,7 @@ SAYI_KAPISI = _OLCUM_KOK / "Robotlar" / "motor" / "sayi_iddia_kapisi.py"
 CALISMA_KOK = _OLCUM_KOK / "Bilinc" / "recla"
 ROBOTS = "noindex,nofollow"
 IMZA = '<meta name="recla-uretici" content="kur_portal">'
+HARIC = pathlib.Path(__file__).resolve().parent / "portal-haric.json"     # sahibi başka robot olan yollar (gerekçeli)
 
 
 class Durdu(SystemExit):
@@ -552,6 +553,11 @@ def kod_kapisi(kartlar):
 def baskasinin(hedef, yol):
     """<yol>/ var ve içinde bu üreticinin imzasını taşımayan bir dosya varsa yol başka üreticinindir (kur_musteri'nin kilitli
     portalları). Dokunulmaz."""
+    try:
+        if yol in json.loads(HARIC.read_text(encoding="utf-8")):
+            return True
+    except (OSError, ValueError):
+        dur("portal-haric.json okunamadı; sahiplik ölçülemez")
     for kok in {pathlib.Path(hedef), pathlib.Path(DEPO)}:          # sahiplik depodan da okunur (başka hedefe basımda da)
         d = kok / yol
         if not d.exists():
