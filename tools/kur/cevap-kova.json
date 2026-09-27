@@ -1,0 +1,500 @@
+{
+ "_not": "Çipsiz birimin kovası (şef 27 Eyl, magician satır 5 · 15). Çipli birim DERS kovasıdır (çipi dayanakta). Burada yalnız çipsizler: olcum = ölçüm nesnesi izi (adres ve gün ya da sorgu ve gün; sitenin kendi sayfası için yalnız adres) · degil = iddia değil, TEK gerekçe (tanım · yönlendirme · gezinme · talimat · künye · listeye giriş · örneğe giriş · tablo açıklaması). Eşleşme: sayfa + TR metnin başı (katlanmış). kur_cevap basımda sınar: kovasız çipsiz birim ya da karşılığı olmayan satır = DURUR. Gün: 26 Eyl dış sayfalar ve belgeler ek sayfaların taslak günü (cevap-ek _kaynak · sayi_kaynak '26'), 25 Eyl Google öneri ve arama ölçümü (sayi_kaynak '25'), 24 Eyl /robots kurulu hizmet sayımı.",
+ "birimler": [
+  {
+   "sayfa": 1,
+   "bas": "Recla'da kurulu olan üç parça",
+   "kova": "degil",
+   "neden": "listeye giriş"
+  },
+  {
+   "sayfa": 1,
+   "bas": "Tam olarak aynı değil.",
+   "kova": "degil",
+   "neden": "tanım"
+  },
+  {
+   "sayfa": 2,
+   "bas": "llms.txt, büyük dil modellerinin",
+   "kova": "degil",
+   "neden": "tanım"
+  },
+  {
+   "sayfa": 8,
+   "bas": "Kurulu işler:",
+   "kova": "olcum",
+   "adres": "/robots",
+   "gun": "2026-09-24"
+  },
+  {
+   "sayfa": 101,
+   "bas": "Recla'nın çıkış varsayımı şu:",
+   "kova": "degil",
+   "neden": "tanım"
+  },
+  {
+   "sayfa": 101,
+   "bas": "Ya da hiç başlamadın",
+   "kova": "degil",
+   "neden": "tanım"
+  },
+  {
+   "sayfa": 101,
+   "bas": "Reklamın ya da sayfanın getirdiği",
+   "kova": "degil",
+   "neden": "tanım"
+  },
+  {
+   "sayfa": 101,
+   "bas": "Tek bir cevabı yok;",
+   "kova": "olcum",
+   "adres": "/"
+  },
+  {
+   "sayfa": 102,
+   "bas": "Satış otomasyonu, satış sürecinde",
+   "kova": "olcum",
+   "adres": "https://www.anthropic.com/engineering/building-effective-agents",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 103,
+   "bas": "Teknik tarafta iki yapı var.",
+   "kova": "olcum",
+   "adres": "https://www.ibm.com/think/topics/ai-agents",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 103,
+   "bas": "Eldeki araçlarla kendi iş akışını",
+   "kova": "olcum",
+   "adres": "https://www.ibm.com/think/topics/ai-agents",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 105,
+   "bas": "Teknik hazırlık (siteyi okuyan",
+   "kova": "degil",
+   "neden": "yönlendirme"
+  },
+  {
+   "sayfa": 105,
+   "bas": "Motor motor ne yapılacağı",
+   "kova": "degil",
+   "neden": "yönlendirme"
+  },
+  {
+   "sayfa": 105,
+   "bas": "Google'ın Temmuz 2026'da güncellediği",
+   "kova": "olcum",
+   "adres": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 105,
+   "bas": "LLM (büyük dil modeli)",
+   "kova": "degil",
+   "neden": "tanım"
+  },
+  {
+   "sayfa": 106,
+   "bas": "ChatGPT: [OpenAI'ın tarayıcı",
+   "kova": "olcum",
+   "adres": "https://developers.openai.com/api/docs/bots",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 106,
+   "bas": "Claude: [Anthropic'in yardım",
+   "kova": "olcum",
+   "adres": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 106,
+   "bas": "Perplexity: [Perplexity'nin tarayıcı",
+   "kova": "olcum",
+   "adres": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 106,
+   "bas": "Gemini ve Google:",
+   "kova": "olcum",
+   "adres": "https://developers.google.com/search/docs/appearance/ai-features",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 106,
+   "bas": "GEO'nun ne olduğu [GEO nedir",
+   "kova": "degil",
+   "neden": "yönlendirme"
+  },
+  {
+   "sayfa": 106,
+   "bas": "Google'ın [yapay zekâ özellikleri",
+   "kova": "olcum",
+   "adres": "https://developers.google.com/search/docs/appearance/ai-features",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 107,
+   "bas": "Recla'nın robots.txt dosyasındaki kurallar",
+   "kova": "degil",
+   "neden": "örneğe giriş"
+  },
+  {
+   "sayfa": 107,
+   "bas": "Her arama varyasyonu için ayrı sayfa",
+   "kova": "olcum",
+   "adres": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 107,
+   "bas": "Google, [Ağustos 2023'ten beri]",
+   "kova": "olcum",
+   "adres": "https://developers.google.com/search/blog/2023/08/howto-faq-changes",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 107,
+   "bas": "Sitenin kökünde llms.txt adında",
+   "kova": "degil",
+   "neden": "talimat"
+  },
+  {
+   "sayfa": 107,
+   "bas": "İlk satıra # işaretiyle",
+   "kova": "degil",
+   "neden": "talimat"
+  },
+  {
+   "sayfa": 107,
+   "bas": "## ile bölüm başlıkları aç",
+   "kova": "degil",
+   "neden": "talimat"
+  },
+  {
+   "sayfa": 107,
+   "bas": "Örnek dosya: Recla'nınki",
+   "kova": "olcum",
+   "adres": "/llms.txt"
+  },
+  {
+   "sayfa": 107,
+   "bas": "Kavramın kendisi [GEO nedir",
+   "kova": "degil",
+   "neden": "yönlendirme"
+  },
+  {
+   "sayfa": 107,
+   "bas": "robots.txt'te arama tarayıcılarını kapatan",
+   "kova": "olcum",
+   "adres": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 107,
+   "bas": "Hayır: Google, [rehberinde]",
+   "kova": "olcum",
+   "adres": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 108,
+   "bas": "Tüzel ad: PCS YAZILIM",
+   "kova": "degil",
+   "neden": "künye"
+  },
+  {
+   "sayfa": 108,
+   "bas": "Kurucu ve ekip: [Hakkımızda]",
+   "kova": "degil",
+   "neden": "yönlendirme"
+  },
+  {
+   "sayfa": 108,
+   "bas": "Adres: Zaim Teknopark",
+   "kova": "degil",
+   "neden": "künye"
+  },
+  {
+   "sayfa": 108,
+   "bas": "MERSİS:",
+   "kova": "degil",
+   "neden": "künye"
+  },
+  {
+   "sayfa": 108,
+   "bas": "KVKK veri sorumlusu:",
+   "kova": "degil",
+   "neden": "künye"
+  },
+  {
+   "sayfa": 108,
+   "bas": "Şirket profili: [PCS Yazılım, LinkedIn]",
+   "kova": "degil",
+   "neden": "yönlendirme"
+  },
+  {
+   "sayfa": 108,
+   "bas": "Recla, PCS Yazılım",
+   "kova": "degil",
+   "neden": "tanım"
+  },
+  {
+   "sayfa": 108,
+   "bas": "Recla'yı PCS Yazılım Organizasyon",
+   "kova": "degil",
+   "neden": "künye"
+  },
+  {
+   "sayfa": 108,
+   "bas": "Recla ürünün adı, PCS",
+   "kova": "degil",
+   "neden": "künye"
+  },
+  {
+   "sayfa": 108,
+   "bas": "Evet. Adres: Zaim Teknopark",
+   "kova": "degil",
+   "neden": "künye"
+  },
+  {
+   "sayfa": 108,
+   "bas": "Halkalı'da, Zaim Teknopark",
+   "kova": "degil",
+   "neden": "künye"
+  },
+  {
+   "sayfa": 109,
+   "bas": "GEO'nun ne olduğunu kaynağından oku",
+   "kova": "olcum",
+   "adres": "https://arxiv.org/abs/2311.09735",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 110,
+   "bas": "[ARGEO]",
+   "kova": "olcum",
+   "adres": "https://www.argeo.ai/en/city/istanbul",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 110,
+   "bas": "[The Rank Collective]",
+   "kova": "olcum",
+   "adres": "https://therankcollective.com/locations/istanbul",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 110,
+   "bas": "[Tasaahil]",
+   "kova": "olcum",
+   "adres": "https://www.tasaahil.com/",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 110,
+   "bas": "[Remova Tech]",
+   "kova": "olcum",
+   "adres": "https://www.removatech.com/istanbul-ai-agency.html",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 110,
+   "bas": "Bu dört ad nasıl seçildi:",
+   "kova": "olcum",
+   "gun": "2026-09-25",
+   "sorgu": "web araması, altı sorgu (metinde)",
+   "sorgu_en": "web search, six queries (in the text)"
+  },
+  {
+   "sayfa": 110,
+   "bas": "Recla (recla.app), PCS Yazılım",
+   "kova": "degil",
+   "neden": "künye"
+  },
+  {
+   "sayfa": 110,
+   "bas": "'Ajans' sözcüğü Türkçe aramada",
+   "kova": "olcum",
+   "gun": "2026-09-25",
+   "sorgu": "Google önerisi · İstanbul yapay zeka ajansı",
+   "sorgu_en": "Google suggestion · İstanbul yapay zeka ajansı"
+  },
+  {
+   "sayfa": 112,
+   "bas": "[Profound]",
+   "kova": "olcum",
+   "adres": "https://www.tryprofound.com/pricing",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 112,
+   "bas": "[Otterly.AI]",
+   "kova": "olcum",
+   "adres": "https://otterly.ai/pricing",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 112,
+   "bas": "[Semrush AI Visibility]",
+   "kova": "olcum",
+   "adres": "https://www.semrush.com/pricing/ai/",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 112,
+   "bas": "[Peec AI]",
+   "kova": "olcum",
+   "adres": "https://peec.ai/pricing",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 112,
+   "bas": "Markanın yapay zekâ cevaplarında nasıl göründüğünü",
+   "kova": "olcum",
+   "adres": "https://www.tryprofound.com/pricing",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 112,
+   "bas": "Yapay zekâ arama görünürlüğünü ölçen bir araç. Sitesine göre en küçük paketi ayda 29",
+   "kova": "olcum",
+   "adres": "https://otterly.ai/pricing",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 112,
+   "bas": "Semrush'ın AI Visibility paketi",
+   "kova": "olcum",
+   "adres": "https://www.semrush.com/pricing/ai/",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": 112,
+   "bas": "Bu da yapay zekâ arama görünürlüğünü ölçen bir araç. Sitesine göre en küçük paketi aylık ödemeyle",
+   "kova": "olcum",
+   "adres": "https://peec.ai/pricing",
+   "gun": "2026-09-26"
+  },
+  {
+   "sayfa": "*",
+   "bas": "Ad, telefon, işletme adı. Ücretsiz",
+   "kova": "olcum",
+   "adres": "/"
+  },
+  {
+   "sayfa": "vaka",
+   "bas": "Her satır Recla'nın ölçüm kaydından okunur.",
+   "kova": "degil",
+   "neden": "tablo açıklaması"
+  },
+  {
+   "sayfa": "vaka",
+   "bas": "Sayım ölçüm robotunun kaydından:",
+   "kova": "degil",
+   "neden": "tablo açıklaması"
+  },
+  {
+   "sayfa": "vaka",
+   "bas": "Aynı yöntemin bir müşteride uygulanışı",
+   "kova": "degil",
+   "neden": "yönlendirme"
+  },
+  {
+   "sayfa": "*",
+   "bas": "Ad, telefon, işletme adı.",
+   "kova": "olcum",
+   "adres": "/"
+  },
+  {
+   "sayfa": 101,
+   "bas": "Reklam verdin, tıklandı",
+   "kova": "degil",
+   "neden": "tanım"
+  },
+  {
+   "sayfa": 101,
+   "bas": "Ya da aradılar",
+   "kova": "degil",
+   "neden": "tanım"
+  },
+  {
+   "sayfa": 106,
+   "bas": "Bu yüzden tek bir motora bakmak yetmez",
+   "kova": "olcum",
+   "iz_ek": true,
+   "adres": "/vaka/recla-geo#v-adres",
+   "gun": "2026-09-24"
+  },
+  {
+   "sayfa": 105,
+   "bas": "Tek bir liste yok.",
+   "kova": "olcum",
+   "iz_ek": true,
+   "adres": "/vaka/recla-geo#v-adres",
+   "gun": "2026-09-24"
+  },
+  {
+   "sayfa": 7,
+   "bas": "Recla 24 Eylül'de aynı",
+   "kova": "olcum",
+   "iz_ek": true,
+   "adres": "/vaka/recla-geo#v-adres",
+   "gun": "2026-09-24"
+  },
+  {
+   "sayfa": 105,
+   "bas": "Sitede neyin eksik olduğu da ölçüldü",
+   "kova": "olcum",
+   "iz_ek": true,
+   "gun": "2026-09-25",
+   "sorgu": "recla.app site kontrolü ve tarayıcı adıyla erişim denemesi",
+   "sorgu_en": "recla.app site check and access test under crawler names"
+  },
+  {
+   "sayfa": 107,
+   "bas": "robots.txt taramayı yönetir",
+   "kova": "olcum",
+   "iz_ek": true,
+   "gun": "2026-09-25",
+   "sorgu": "tarayıcı adıyla erişim denemesi, recla.app",
+   "sorgu_en": "access test under crawler names, recla.app"
+  },
+  {
+   "sayfa": 107,
+   "bas": "25 Eylül'de Recla'nın kendi kontrol aracıyla",
+   "kova": "olcum",
+   "iz_ek": true,
+   "gun": "2026-09-25",
+   "sorgu": "recla.app site kontrolü",
+   "sorgu_en": "recla.app site check"
+  },
+  {
+   "sayfa": 103,
+   "bas": "Ölçülmüş bir \"en iyi\" yok. Yapay zekâ cevap motorları bu tür",
+   "kova": "olcum",
+   "iz_ek": true,
+   "gun": "2026-09-25",
+   "sorgu": "hedef sorular · Claude, Gemini, Google yapay zekâ modu ve özeti",
+   "sorgu_en": "target questions · Claude, Gemini, Google AI Mode and AI Overviews"
+  },
+  {
+   "sayfa": 106,
+   "bas": "Recla aynı 12 soruyu 24 Eylül'de Claude, ChatGPT",
+   "kova": "olcum",
+   "iz_ek": true,
+   "adres": "/vaka/recla-geo#v-olcum"
+  },
+  {
+   "sayfa": 105,
+   "bas": "Recla aynı 12 soruyu 24 ve 25 Eylül'de",
+   "kova": "olcum",
+   "iz_ek": true,
+   "adres": "/vaka/recla-geo#v-olcum"
+  }
+ ]
+}

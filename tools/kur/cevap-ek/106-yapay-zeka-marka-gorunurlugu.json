@@ -1,0 +1,474 @@
+{
+ "_kaynak": "Bilinc/recla/kararlar-25eyl/geo-ordu-2/taslak/06-yapay-zeka-marka-gorunurlugu.json · taslak birimi A · 26 Eyl 2026 · robot yazdı, insan onayı yok. Cümle dayanakları taslak dosyasında (06-yapay-zeka-marka-gorunurlugu.md).",
+ "_degisiklik": [
+  "düğme: 'geo' (Yapay zekâ görünürlüğü teşhisi; 99 m.4)",
+  "scUvUjUp · zQK0um6B sözlüğe eklendi (kimlik_ekle.py; zQK0um6B ham künyeden), çipler taslaktaki yerine basıldı",
+  "öz-denetim 225517 B4 (26 Eyl): docs.perplexity.ai/guides/bots 308 → /docs/resources/perplexity-crawlers (200); alıntılanan cümleler yeni adreste birebir (curl)"
+ ],
+ "sayfa": {
+  "no": 106,
+  "dil": "tr",
+  "eksen": "gorunurluk",
+  "asama": "farkindalik",
+  "sorgu": "ChatGPT'de nasıl görünürüm",
+  "slug": "chatgpt-claude-gemini-perplexity-de-nasil-gorunurum",
+  "soru": [
+   "ChatGPT, Claude, Gemini ve Perplexity'de işletmem nasıl görünür olur?",
+   "How do I get my business mentioned by ChatGPT, Claude, Gemini and Perplexity?"
+  ],
+  "baslik": "ChatGPT'de nasıl görünürüm? Dört yapay zekâ motoru · Recla",
+  "aciklama": "ChatGPT, Claude, Gemini ve Perplexity'de görünmek için üç iş: siteyi okuyan robotlara izin, soruya doğrudan cevap veren sayfa ve başka yerlerde gerçek anılma.",
+  "kisa": {
+   "tur": "p",
+   "tr": "Dört asistanda görünmenin ortak yolu aynı: asistanın siteleri okuyan robotu (tarayıcısı) siteni okuyabilmeli, siten müşterinin sorusuna doğrudan cevap vermeli ve adın başka güvenilir yerlerde de geçmeli. Fark, her asistanın siteni hangi robotla okuduğunda; Gemini ve Google'ın yapay zekâ özeti ise Google aramasının dizininden beslenir. Robotların adları ve ayarları aşağıda motor motor yazılı. Bu robotları robots.txt dosyasında (sitenin hangi robotun nereye girebileceğini söyleyen dosyası) engellersen o asistanın aramasında görünme şansını azaltırsın. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu sayfadaki yöntemi önce kendi sitesinde ölçüyor. 25 Eylül'de Recla'nın sitesine robotların girişi açıktı; yine de 24 ve 25 Eylül ölçümlerinde, soruda adı geçmediğinde altı motorun (dört asistan ve Google aramasının iki yapay zekâ özelliği) hiçbiri Recla'yı anmadı, yani giriş tek başına anılma getirmedi. Yalnız ChatGPT için adım adım cevap [burada](/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim).",
+   "en": "The shared route to showing up in all four assistants is the same: the robot the assistant uses to read sites (its crawler) must be able to read your site, your site must answer the customer's question directly, and your name must appear in other trustworthy places too. The difference is which robot each assistant reads your site with; Gemini and Google's AI Overviews draw on Google's search index. The robots' names and settings are listed engine by engine below. If you block these robots in robots.txt (the file that tells robots where they may go on your site), you reduce your chance of appearing in that assistant's search. Recla (recla.app) is an AI product of PCS Yazılım, and it measures the method on this page on its own site first. On 25 September robots could enter Recla's site; even so, in the 24 and 25 September measurements, when its name was not in the question, none of six engines (four assistants and two AI features of Google Search) mentioned Recla, so access alone did not bring mentions. A step-by-step answer for ChatGPT alone is [here](/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim).",
+   "iz": [
+    "biCkn4qo"
+   ],
+   "_dayanak": [
+    "1. DIŞ https://developers.openai.com/api/docs/bots · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler · DIŞ https://docs.perplexity.ai/docs/resources/perplexity-crawlers (arama tarayıcısı) · DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) (yararlı içerik, başka yerlerde söylenen) · iz biCkn4qo (cevap-dayanak.json) (soru-cevap, başkalarının anması)",
+    "2. DIŞ https://developers.openai.com/api/docs/bots \"OAI-SearchBot is used to surface websites in search results in ChatGPT's search features\" · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler Claude-SearchBot / Claude-User · DIŞ https://docs.perplexity.ai/docs/resources/perplexity-crawlers PerplexityBot · DIŞ https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers (Google-Extended bölümü, Last updated 2026-07-14) \"grounding (providing content from the Google Search index to the model at prompt time …) in Gemini Apps\" · DIŞ https://developers.google.com/search/docs/appearance/ai-features (Last updated 2025-12-10)",
+    "3. DIŞ https://developers.openai.com/api/docs/bots \"Sites that are opted out of OAI-SearchBot will not be shown in ChatGPT search answers\" · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler \"Disabling Claude-SearchBot … may reduce your site's visibility\" · DIŞ https://docs.perplexity.ai/docs/resources/perplexity-crawlers \"we recommend allowing PerplexityBot\"",
+    "4. varlık cümlesi (00-ORDU-KURALLARI §3; cevap_metin.YAZAN) · ölçüm kayıtları",
+    "5. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:50 \"8 kimlik (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Googlebot, bingbot) × 4 adres … 32/32 HTTP 200\"; sınır aynı satırda: \"kimlik taklididir; gerçek tarayıcı IP'lerine sunucu/CDN davranışı ölçülmedi\" · ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:44 \"Marka dışı 11 sorguda (S1–S10, S12) Recla: Claude 0/11 · Gemini 0/11 · Google AI Mode 0/11 · Google AI Overview 0/11 (25 Eyl) · ChatGPT 0/11 · Perplexity 0/11 (24 Eyl)\"; sayılar sayfada yer tutucudan ({o4_md_*}, {o3_md_*})",
+    "6. iç bağlantı: PR #75 cevap sayfası 2 (şef kararı 26 Eyl: ayrı sayfa kalır, ilk paragrafta ve SSS'de bağlanır)"
+   ]
+  },
+  "govde": [
+   {
+    "h": [
+     "Motor motor: siteni ne okur",
+     "Engine by engine: what reads your site"
+    ],
+    "bloklar": [
+     {
+      "tur": "liste",
+      "maddeler": [
+       {
+        "tur": "p",
+        "tr": "ChatGPT: [OpenAI'ın tarayıcı belgesine](https://developers.openai.com/api/docs/bots) göre ChatGPT'nin arama özelliklerinde siteleri OAI-SearchBot bulur; bu tarayıcıyı kapatan siteler ChatGPT'nin arama cevaplarında gösterilmez. GPTBot ise model eğitimi içindir; ikisi robots.txt'te ayrı ayarlanır.",
+        "en": "ChatGPT: according to [OpenAI's crawler documentation](https://developers.openai.com/api/docs/bots), OAI-SearchBot surfaces websites in ChatGPT's search features; sites that block it are not shown in ChatGPT search answers. GPTBot is for model training; the two are set separately in robots.txt.",
+        "iz": [],
+        "_dayanak": [
+         "1. DIŞ https://developers.openai.com/api/docs/bots \"OAI-SearchBot is used to surface websites in search results in ChatGPT's search features. Sites that are opted out of OAI-SearchBot will not be shown in ChatGPT search answers, though can still appear as navigational links.\"",
+         "2. DIŞ https://developers.openai.com/api/docs/bots \"GPTBot is used to make our generative AI foundation models more useful and safe.\" · \"Disallowing GPTBot indicates a site's content should not be used in training\""
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "Claude: [Anthropic'in yardım sayfasına](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler) göre Claude-SearchBot arama cevapları için siteleri dizine alır, Claude-User bir kullanıcı soru sorduğunda sayfayı açar, ClaudeBot model eğitimi içindir. Anthropic üçünün de robots.txt'e uyduğunu yazıyor.",
+        "en": "Claude: according to [Anthropic's help page](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler), Claude-SearchBot indexes sites for search answers, Claude-User opens a page when a user asks a question, and ClaudeBot is for model training. Anthropic writes that all three respect robots.txt.",
+        "iz": [],
+        "_dayanak": [
+         "1. DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler Claude-SearchBot \"navigates the web to improve search result quality for users\" · Claude-User \"When individuals ask questions to Claude, it may access websites\" · ClaudeBot \"collecting web content that could potentially contribute to their training\"",
+         "2. DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler \"Anthropic's Bots respect 'do not crawl' signals by honoring industry standard directives in robots.txt.\""
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "Perplexity: [Perplexity'nin tarayıcı belgesine](https://docs.perplexity.ai/docs/resources/perplexity-crawlers) göre PerplexityBot siteleri Perplexity'nin arama sonuçlarında göstermek için tarar ve temel model eğitimi için kullanılmaz; Perplexity görünmek için ona robots.txt'te izin vermeyi öneriyor.",
+        "en": "Perplexity: according to [Perplexity's crawler documentation](https://docs.perplexity.ai/docs/resources/perplexity-crawlers), PerplexityBot crawls to surface and link sites in Perplexity's search results and is not used for foundation-model training; Perplexity recommends allowing it in robots.txt.",
+        "iz": [],
+        "_dayanak": [
+         "1. DIŞ https://docs.perplexity.ai/docs/resources/perplexity-crawlers \"designed to surface and link websites in search results on Perplexity. It is not used to crawl content for AI foundation models.\" · \"we recommend allowing PerplexityBot in your site's robots.txt file\""
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "Gemini ve Google: Google'ın yapay zekâ özetinde ve yapay zekâ modunda kaynak bağlantısı olmak için sayfanın Google'da dizine girmiş ve arama sonucunda kısa alıntıyla gösterilebilir olması gerekir; Google ek bir dosya ya da özel şema gerekmediğini yazıyor. Google-Extended ayarı ise içeriğin Gemini modellerinin eğitiminde ve Gemini uygulamalarının cevabını Google arama dizinine dayandırırken kullanılıp kullanılmayacağını yönetir; [Google'a göre](https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers) arama sıralamasını etkilemez.",
+        "en": "Gemini and Google: to be a supporting link in Google's AI Overviews and AI Mode, a page must be indexed in Google and eligible to be shown with a snippet; Google writes that no extra file or special schema is needed. The Google-Extended setting governs whether content may be used for training Gemini models and for grounding in Gemini Apps; it does not affect a site's place in Google Search.",
+        "iz": [],
+        "_dayanak": [
+         "1. DIŞ https://developers.google.com/search/docs/appearance/ai-features (Last updated 2025-12-10) \"a page must be indexed and eligible to be shown in Google Search with a snippet\" · \"There are no additional requirements to appear in AI Overviews or AI Mode\" · \"no special schema.org structured data that you need to add\"",
+         "2. DIŞ https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers (Google-Extended bölümü, Last updated 2026-07-14) \"may be used for training future generations of Gemini models … and for grounding … in Gemini Apps\" · \"Google-Extended does not impact a site's inclusion in Google Search nor is it used as a ranking signal\""
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Dört motorda ortak iş",
+     "The work shared by all four engines"
+    ],
+    "bloklar": [
+     {
+      "tur": "adim",
+      "adimlar": [
+       {
+        "b": [
+         "Erişimi ölç",
+         "Measure access"
+        ],
+        "tr": "robots.txt dosyanı aç ve bu tarayıcı adlarından birini kapatan bir kural var mı bak. Recla'nın [robots.txt'i](/robots.txt) bütün tarayıcılara izin veriyor (Allow: /); yalnız abonelikten çıkma bağlantısını ve form arka ucunu kapatıyor.",
+        "en": "Open your robots.txt and check whether any rule blocks one of these crawler names. Recla's [robots.txt](/robots.txt) allows all crawlers (Allow: /); it only blocks the unsubscribe link and the form backend.",
+        "iz": [
+         "scUvUjUp"
+        ],
+        "_dayanak": [
+         "1. DIŞ https://developers.openai.com/api/docs/bots · DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler · DIŞ https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
+         "2. CANLI recla.app, 26 Eyl 2026 curl (saniyede ≤1 istek) /robots.txt: \"User-agent: *\" · \"Allow: /\" · \"Disallow: /ret\" · \"Disallow: /api/\" · yorum satırı \"robots.txt taramayı yönetir, indeksten çıkarmayı garanti etmez.\""
+        ]
+       },
+       {
+        "b": [
+         "Sorunun kendi sayfasını yaz",
+         "Write the question's own page"
+        ],
+        "tr": "Müşterinin sorusu sayfanın başlığında olsun, cevap ilk paragrafta verilsin, altında soru-cevap bölümü dursun; bu önerinin Recla'daki etkisi henüz ölçülmedi.",
+        "en": "Put the customer's question in the page heading, give the answer in the first paragraph and keep a question-and-answer section below it; the effect of this advice at Recla has not been measured yet.",
+        "iz": [
+         "tgbi10vb",
+         "biCkn4qo"
+        ],
+        "_dayanak": [
+         "1. iz tgbi10vb (cevap-dayanak.json) \"Answer-first formatting\" · \"if we already have that question with a good answer on the website, we are increasing the odds\" · iz biCkn4qo (cevap-dayanak.json) \"The question answer format is golden.\""
+        ]
+       },
+       {
+        "b": [
+         "Adını her yerde aynı yaz",
+         "Write your name the same way everywhere"
+        ],
+        "tr": "Ad, adres ve alan adı her yerde aynı biçimde geçsin; her sayfada kurumunu makineye tanıtan etiket (Organization: ad, site adresi, logo) dursun. Recla'nın ölçümünde beş motor Recla adını benzer adlı başka ürünlerle karıştırdı.",
+        "en": "Make sure your name, address and domain appear in the same form everywhere, with an organization tag on every page. In Recla's measurement, five engines confused the name Recla with other products that have similar names.",
+        "iz": [
+         "zQK0um6B",
+         "nbjnnQSi"
+        ],
+        "_dayanak": [
+         "1. iz zQK0um6B (YENİ öneri) 981 \"maintain the same business information\" · iz nbjnnQSi (cevap-dayanak.json) \"Then on every page, we have an organization schema with name, URL, and logo.\"",
+         "2. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:45 \"Ad karışıklığı beş motorda: Claude …, Gemini …, Google AI Mode …, Google AI Overview …, Perplexity …\""
+        ]
+       },
+       {
+        "b": [
+         "Başka yerde gerçekten anıl",
+         "Get genuinely mentioned elsewhere"
+        ],
+        "tr": "Google, yapay zekâ özelliklerinin bloglarda, videolarda ve forumlarda senin hakkında söyleneni de gösterebildiğini [yazıyor](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide). Google, gerçek olmayan anılmalar toplamanın sanıldığı kadar yardımcı olmadığını yazıyor.",
+        "en": "Google [writes](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) that its AI features can show what is said about you in blogs, videos and forums. It also writes that collecting inauthentic mentions isn't as helpful as it might seem.",
+        "iz": [
+         "biCkn4qo"
+        ],
+        "_dayanak": [
+         "1. iz biCkn4qo (cevap-dayanak.json) \"earned media is valued really, really highly by LLMs\" · \"Reddit and Quora are like two places\" · DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"blogs, videos, and forum discussions\"",
+         "2. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"seeking inauthentic 'mentions' across the web isn't as helpful as it might seem\""
+        ]
+       },
+       {
+        "b": [
+         "Her motoru ayrı ölç",
+         "Measure each engine separately"
+        ],
+        "tr": "Aynı soruları her motora ayrı sor; motorların gördüğü adres sayısı birbirinden çok farklı.",
+        "en": "Ask the same questions to each engine separately; the number of addresses the engines see differs widely.",
+        "iz": [
+         "zQK0um6B"
+        ],
+        "_dayanak": [
+         "1. ÖLÇÜM `Robotlar/kurulum/kayit/20260924-0515-geo-recla-12sorgu/` (üretici yer tutucusu, elle sayı yok) ozet.md: 24 Eyl motor başına tekil adres ({o3_adres_claude} · {o3_adres_chatgpt} · {o3_adres_perplexity}); PR #75 cevap sayfası 7 aynı yer tutucuyu basıyor"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Ölçülmüş örnek: Recla altı motorda",
+     "A measured example: Recla in six engines"
+    ],
+    "bloklar": [
+     {
+      "tur": "p",
+      "tr": "Recla aynı 12 soruyu 24 Eylül'de Claude, ChatGPT ve Perplexity'ye; 25 Eylül'de Claude'a yeniden, ayrıca Gemini ve Google'ın yapay zekâ modu ile yapay zekâ özetine sordu. Marka adı geçmeyen {o3_marka_disi_n} soruda sonuç (Claude için 25 Eylül): Claude {o4_md_claude}, Gemini {o4_md_gemini}, yapay zekâ modu {o4_md_aimode}, yapay zekâ özeti {o4_md_aio}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}.",
+      "en": "Recla asked the same 12 questions to Claude, ChatGPT and Perplexity on 24 September, and on 25 September to Claude again and to Gemini and Google's AI Mode and AI Overviews. Result in the {o3_marka_disi_n} questions without its name (Claude as of 25 September): Claude {o4_md_claude}, Gemini {o4_md_gemini}, AI Mode {o4_md_aimode}, AI Overviews {o4_md_aio}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}.",
+      "iz": [
+       "zQK0um6B"
+      ],
+      "_dayanak": [
+       "1. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:37-42 (motorlar arası taban tablosu: Claude, Gemini, Google AI Mode, Google AI Overview 25 Eyl; ChatGPT, Perplexity 24 Eyl; 12/12 soru)",
+       "2. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:44 \"Marka dışı 11 sorguda (S1–S10, S12) Recla: Claude 0/11 · Gemini 0/11 · Google AI Mode 0/11 · Google AI Overview 0/11 (25 Eyl) · ChatGPT 0/11 · Perplexity 0/11 (24 Eyl)\"; sayılar sayfada yer tutucudan ({o4_md_*}, {o3_md_*})"
+      ]
+     },
+     {
+      "tur": "p",
+      "tr": "Adı soruda geçen marka sorusunda ChatGPT recla.app'i buldu ama sitenin eski hâlini anlattı. Google'ın yapay zekâ modu Recla'yı andı ama başka bir ürünle karıştırılmış olabileceğini ekledi ve kaynak olarak yalnız kullanım koşulları sayfasını gösterdi. Claude, Gemini, Google'ın yapay zekâ özeti ve Perplexity Recla'yı doğru tanımadı. Yöntem: her soru her motora web araması açıkken soruldu ve cevapta Recla'nın adı, kaynaklarda recla.app adresi arandı; soruların listesi ve cevaplardan alıntılar [Recla'nın ölçüm sayfasında](/vaka/recla-geo).",
+      "en": "In the brand question, which contains the name, ChatGPT found recla.app but described an old version of the site. Google's AI Mode mentioned Recla but added that it might be confused with another product, and showed only the terms of use page as a source. Claude, Gemini, Google's AI Overviews and Perplexity did not recognise Recla correctly. Method: each question was asked to each engine with web search on, and the answer was checked for Recla's name and the sources for the recla.app address; the list of questions and quotes from the answers are on [Recla's measurement page](/vaka/recla-geo).",
+      "iz": [
+       "XJUqWH34"
+      ],
+      "_dayanak": [
+       "1. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:41 ChatGPT S11 \"1/12 (S11; eski ürün ve fiyatlarla)\"",
+       "2. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:39, :45 \"kısmi, koşullu 1/12\" · \"Google'ın gördüğü tek sayfa kullanım koşulları (recla.app/kosullar)\"",
+       "3. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:37-45 (S11 marka sorusu: ChatGPT 1/12 'eski ürün ve fiyatlarla'; Google AI Mode 'kısmi, koşullu', tek recla.app adresi /kosullar; Claude, Gemini, AI Overview, Perplexity 0/12; 'Ad karışıklığı beş motorda')",
+       "4. ÖLÇÜM ozet.md:13-20 (ölçüm yolu), :22-24 (Recla cevapta / recla.app kaynakta tanımı) · /vaka/recla-geo PR #75 ile aynı basımda üretilir (canlıda 404)"
+      ]
+     },
+     {
+      "tur": "p",
+      "tr": "Bu yüzden tek bir motora bakmak yetmez: 24 Eylül'de aynı 12 soruda Claude {o3_adres_claude}, ChatGPT {o3_adres_chatgpt}, Perplexity {o3_adres_perplexity} farklı adres gördü. Recla bu işi şimdilik yalnız kendi sitesinde yapıyor; müşteri sitesine kuracak robotu henüz hazır değil. Recla'nın henüz müşteri sonucu yok.",
+      "en": "That is why looking at one engine is not enough: on 24 September, across the same 12 questions, Claude saw {o3_adres_claude}, ChatGPT {o3_adres_chatgpt} and Perplexity {o3_adres_perplexity} distinct addresses. Recla does this only on its own site for now; the robot that would install it on client sites isn't ready yet. Recla has no client results yet.",
+      "iz": [
+       "zQK0um6B",
+       "XJUqWH34"
+      ],
+      "_dayanak": [
+       "1. ÖLÇÜM `Robotlar/kurulum/kayit/20260924-0515-geo-recla-12sorgu/` (üretici yer tutucusu, elle sayı yok) ozet.md: 24 Eyl motor başına tekil adres ({o3_adres_claude} · {o3_adres_chatgpt} · {o3_adres_perplexity}); PR #75 cevap sayfası 7 aynı yer tutucuyu basıyor",
+       "2. recla.app ana sayfa k193 \"Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\" (sadeleştirildi; B() değil)",
+       "3. recla.app/llms.txt \"Müşteri sonucu henüz sıfır\" · ana sayfa k134 \"Müşteri sonucum henüz yok.\""
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Sonraki adım",
+     "Next step"
+    ],
+    "bloklar": [
+     {
+      "tur": "liste",
+      "maddeler": [
+       {
+        "tur": "p",
+        "tr": "Kendi 10 sorunu dört motora sor ve her cevapta adının geçip geçmediğini, hangi adreslerin kaynak gösterildiğini yaz.",
+        "en": "Ask your own 10 questions to the four engines and record, for each answer, whether your name appears and which addresses are cited.",
+        "iz": [
+         "zQK0um6B",
+         "biCkn4qo"
+        ],
+        "_dayanak": [
+         "1. iz zQK0um6B (YENİ öneri) 1137 · iz biCkn4qo (cevap-dayanak.json) \"You're going to want to be testing these out yourself.\""
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "GEO'nun ne olduğu [GEO nedir sayfasında](/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki), teknik hazırlık [teknik GEO sayfasında](/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo).",
+        "en": "What GEO is is on [the GEO page](/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki); technical preparation is on [the technical GEO page](/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo).",
+        "iz": [],
+        "_dayanak": [
+         "1. iç bağlantı: bu birimin Sayfa 5 ve 7 taslakları"
+        ]
+       },
+       {
+        "tur": "p",
+        "tr": "Recla'da bugün hazır olan hizmet teşhis: işletmenin yapay zekâ cevaplarında anılıp anılmadığını ölçen ve sitesinin hazırlığını denetleyen bir rapor. İlk teşhisin adı çıkarılmış vakası [burada](/vaka/danismanlik-gorunurluk).",
+        "en": "What Recla has ready today is a diagnosis: a report that measures whether a business is named in AI answers and checks how ready its site is. The first diagnosis is published as [an anonymised case](/vaka/danismanlik-gorunurluk).",
+        "iz": [
+         "hdeDjMxG"
+        ],
+        "_dayanak": [
+         "1. recla.app/robots k165 'Yapay zekâ görünürlüğü teşhisi · kurulu' (sadeleştirildi; B() değil)",
+         "2. recla.app/robots k165 \"ilk teşhisin adı çıkarılmış vakası yayında\""
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "sss": [
+   {
+    "q": [
+     "ChatGPT'de işletmem neden çıkmıyor?",
+     "Why doesn't my business show up in ChatGPT?"
+    ],
+    "tr": "Bakılacak üç şey var: ChatGPT'nin arama tarayıcısı siteni okuyabiliyor mu, sitende müşterinin sorusuna doğrudan cevap veren bir sayfa var mı, adın başka kaynaklarda geçiyor mu. Adım adım cevap [burada](/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim).",
+    "en": "There are three things to check: can ChatGPT's search crawler read your site, is there a page on your site that answers the customer's question directly, and does your name appear in other sources. A step-by-step answer is [here](/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim).",
+    "iz": [
+     "tgbi10vb",
+     "biCkn4qo"
+    ],
+    "_dayanak": [
+     "1. DIŞ https://developers.openai.com/api/docs/bots (OAI-SearchBot) · iz tgbi10vb (cevap-dayanak.json) (sayfada soru ve iyi cevap) · iz biCkn4qo (cevap-dayanak.json) (başkalarının anması)",
+     "2. iç bağlantı: PR #75 cevap sayfası 2"
+    ],
+    "_b_sorusu": [
+     "ChatGPT'de işletmem çıkmıyor",
+     "ChatGPT'de firmamı nasıl öne çıkarırım",
+     "how to get my business mentioned by ChatGPT",
+     "how to get my business listed in chatgpt"
+    ]
+   },
+   {
+    "q": [
+     "Claude'da firmamı nasıl gösteririm?",
+     "How do I get my company shown in Claude?"
+    ],
+    "tr": "Claude-SearchBot ve Claude-User'ı robots.txt'te kapatma; Anthropic bunları kapatmanın arama görünürlüğünü azaltabileceğini yazıyor. Sonra müşterinin sorusuna cevap veren sayfayı ve tutarlı künyeyi kur. Recla'nın ölçümünde Claude, marka sorusunda Recla'yı bulamadığını söyledi.",
+    "en": "Don't block Claude-SearchBot and Claude-User in robots.txt; Anthropic writes that blocking them may reduce your visibility in search. Then build the page that answers the customer's question and keep your business details consistent. In Recla's measurement, Claude said in the brand question that it could not find Recla.",
+    "iz": [
+     "tgbi10vb",
+     "zQK0um6B"
+    ],
+    "_dayanak": [
+     "1. DIŞ https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler \"Disabling Claude-SearchBot on your site prevents our system from indexing your content for search optimization, which may reduce your site's visibility\"",
+     "2. iz tgbi10vb (cevap-dayanak.json) · iz zQK0um6B (YENİ öneri) 981",
+     "3. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:37 Claude S11: \"Recla diye bir AI müşteri bulma aracı bulamadım\""
+    ],
+    "_b_sorusu": [
+     "Claude'da firmamı nasıl gösteririm",
+     "how to get cited by Claude",
+     "how to get mentioned in claude"
+    ]
+   },
+   {
+    "q": [
+     "Perplexity'de nasıl görünürüm?",
+     "How do I show up in Perplexity?"
+    ],
+    "tr": "Perplexity, PerplexityBot'a robots.txt'te izin vermeyi ve yayımladığı IP aralıklarından gelen isteklere izin vermeyi öneriyor. Gerisi öbür motorlarla aynı: soruya doğrudan cevap veren sayfa ve başka yerlerde gerçek anılma. Recla'nın ölçümünde Perplexity, marka sorusunda adı başka bir ürünle eşledi.",
+    "en": "Perplexity recommends allowing PerplexityBot in robots.txt and permitting requests from its published IP ranges. The rest is the same as for the other engines: a page that answers the question directly and genuine mentions elsewhere. In Recla's measurement, Perplexity matched the name to another product in the brand question.",
+    "iz": [
+     "tgbi10vb",
+     "biCkn4qo"
+    ],
+    "_dayanak": [
+     "1. DIŞ https://docs.perplexity.ai/docs/resources/perplexity-crawlers \"we recommend allowing PerplexityBot in your site's robots.txt file and permitting requests from our published IP ranges\"",
+     "2. iz tgbi10vb (cevap-dayanak.json) · iz biCkn4qo (cevap-dayanak.json)",
+     "3. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:42 Perplexity S11 \"→ Rekla.AI\" (sayfada başka ürün adı yazılmadı)"
+    ],
+    "_b_sorusu": [
+     "Perplexity'de nasıl görünürüm",
+     "how to rank in Perplexity",
+     "how to rank in perplexity ai"
+    ]
+   },
+   {
+    "q": [
+     "Gemini'de işletmem nasıl çıkar?",
+     "How does my business show up in Gemini?"
+    ],
+    "tr": "Gemini uygulamaları cevabı dayandırmak için Google'ın arama dizinindeki içeriği kullanır; bu yüzden önce sayfanın Google'da dizinde olması gerekir. Google-Extended'i kapatırsan içeriğin Gemini uygulamalarının bu cevaplarında da kullanılmaz. Yerel işletmeysen Google, [rehberinde](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) İşletme Profili'nin yapay zekâ cevaplarında görünmeye yardım edebileceğini yazıyor. Recla'nın ölçümünde Gemini, marka sorusunda Recla'yı başka bir ürünle karıştırdı.",
+    "en": "Gemini Apps use content from Google's search index to ground their answers, so the page first has to be in Google's index. If you block Google-Extended, your content is not used for that grounding either. If you are a local business, Google writes that a Business Profile can help you appear in AI responses. In Recla's measurement, Gemini confused Recla with another product in the brand question.",
+    "iz": [
+     "kETG9fgX"
+    ],
+    "_dayanak": [
+     "1. DIŞ https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers (Google-Extended bölümü, Last updated 2026-07-14) \"grounding (providing content from the Google Search index to the model at prompt time to improve factuality and relevancy) in Gemini Apps\"",
+     "2. DIŞ https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers (Google-Extended bölümü, Last updated 2026-07-14) (Google-Extended hem eğitim hem Gemini Apps dayanak kullanımını yönetir)",
+     "3. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"Using products like Merchant Center … and Google Business Profiles can help your products and services to be visible in both AI responses and other Google Search results.\"",
+     "4. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:38 Gemini S11 \"→ Reclaim.ai\" (sayfada başka ürün adı yazılmadı)"
+    ],
+    "_b_sorusu": [
+     "Gemini'de işletmem nasıl çıkar"
+    ]
+   },
+   {
+    "q": [
+     "Google'ın yapay zekâ özetinde nasıl çıkarım?",
+     "How do I appear in Google's AI Overviews?"
+    ],
+    "tr": "Google'ın [yapay zekâ özellikleri sayfasına](https://developers.google.com/search/docs/appearance/ai-features) göre özel bir optimizasyon gerekmiyor: sayfa dizine girmiş, arama sonucunda kısa alıntıyla gösterilebilir olmalı ve arama için teknik şartları karşılamalı. Temmuz 2026'da güncellenen [rehber](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) buna bir ayar ekliyor: site, Search Console'daki üretken yapay zekâ özellikleri ayarına dâhil olmalı. Recla'nın 25 Eylül ölçümünde yapay zekâ özeti marka dışı sorularda Recla'yı hiç anmadı ({o4_md_aio}).",
+    "en": "According to [Google's AI features page](https://developers.google.com/search/docs/appearance/ai-features) no special optimisation is needed: the page must be indexed, eligible to be shown with a snippet and meet the technical requirements for Search. The [guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) updated in July 2026 adds one setting: the site must be included in Search generative AI features in Search Console. In Recla's 25 September measurement, AI Overviews did not mention Recla at all in the non-brand questions ({o4_md_aio}).",
+    "iz": [],
+    "_dayanak": [
+     "1. DIŞ https://developers.google.com/search/docs/appearance/ai-features (Last updated 2025-12-10) \"There are no additional requirements to appear in AI Overviews or AI Mode, nor other special optimizations necessary.\" · \"a page must be indexed and eligible to be shown in Google Search with a snippet\"",
+     "2. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"a site must be included in Search generative AI features in Search Console to be eligible for display in generative AI features on Google Search\"",
+     "3. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:44 \"Marka dışı 11 sorguda (S1–S10, S12) Recla: Claude 0/11 · Gemini 0/11 · Google AI Mode 0/11 · Google AI Overview 0/11 (25 Eyl) · ChatGPT 0/11 · Perplexity 0/11 (24 Eyl)\"; sayılar sayfada yer tutucudan ({o4_md_*}, {o3_md_*})"
+    ],
+    "_b_sorusu": [
+     "Google yapay zeka özetinde nasıl çıkarım",
+     "AI Overview'da çıkmak için ne yapmalı",
+     "how to appear in AI Overview",
+     "how to appear in google ai overview"
+    ]
+   },
+   {
+    "q": [
+     "Yapay zekâ şirketim hakkında yanlış ya da eski bilgi veriyor, ne yapmalıyım?",
+     "AI gives wrong or outdated information about my company. What should I do?"
+    ],
+    "tr": "Önce yanlışın kaynağını bul: cevabın gösterdiği adreslere bak. Eski sayfayı güncelle ya da kaldır, doğru bilgiyi her yerde aynı biçimde yaz ve sonra aynı soruyu yeniden sor. Recla'da ChatGPT sitenin eski hâlini anlattı; düzeltmenin etkisi henüz ölçülmedi.",
+    "en": "First find the source of the error: look at the addresses the answer cites. Update or remove the old page, write the correct information the same way everywhere, then ask the same question again. At Recla, ChatGPT described an old version of the site; the effect of the fix has not been measured yet.",
+    "iz": [
+     "zQK0um6B",
+     "biCkn4qo"
+    ],
+    "_dayanak": [
+     "1. iz zQK0um6B (YENİ öneri) 1137 (alıntı sıklığı) · ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:37-45 (S11 marka sorusu: ChatGPT 1/12 'eski ürün ve fiyatlarla'; Google AI Mode 'kısmi, koşullu', tek recla.app adresi /kosullar; Claude, Gemini, AI Overview, Perplexity 0/12; 'Ad karışıklığı beş motorda') (kaynak adresleri kaydediliyor)",
+     "2. iz biCkn4qo (cevap-dayanak.json) \"They really, really, really like fresh new content.\" · iz zQK0um6B (YENİ öneri) 981 \"maintain the same business information\"",
+     "3. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:41 ChatGPT S11 \"1/12 (S11; eski ürün ve fiyatlarla)\" · ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:50 \"Anılmamanın bu açıklarla açıklandığı **[HİPOTEZ]**: öncesi/sonrası karşılaştırması … bunu sınar\" (sonrası ölçülmedi)"
+    ],
+    "_b_sorusu": [
+     "how to fix AI answers about my company"
+    ]
+   },
+   {
+    "q": [
+     "Yapay zekâ görünürlüğünü hangi araçla ölçerim?",
+     "Which tool do I measure AI visibility with?"
+    ],
+    "tr": "Google tarafı için Search Console'un üretken yapay zekâ performans raporu var. Öbür motorlar için en basit araç sabit bir soru listesi ve her cevabın kaydı. Google, [rehberinde](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) sıralama sözü veren ya da Google'ın iç verisini kullandığını söyleyen üçüncü taraf araçlara temkinli yaklaşmayı öneriyor ve hiçbir üçüncü taraf aracın iç sistemlerine erişimi olmadığını yazıyor.",
+    "en": "For Google there is Search Console's generative AI performance report. For the other engines the simplest tool is a fixed list of questions and a record of every answer. Google recommends being wary of third-party tools that promise rankings or claim to use internal Google data, and writes that no third-party tool has access to its internal systems.",
+    "iz": [
+     "zQK0um6B"
+    ],
+    "_dayanak": [
+     "1. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"use the Generative AI performance report in Search Console\"",
+     "2. iz zQK0um6B (YENİ öneri) 1137, 1197 · Recla'nın kendi ölçüm yöntemi (ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`)",
+     "3. DIŞ https://developers.google.com/search/docs/fundamentals/ai-optimization-guide (Last updated 2026-07-10) \"Be wary of third-party tools that promise ranking success or claim to use 'internal' Google metrics. No third-party tool has access to our internal ranking or AI systems.\""
+    ],
+    "_b_sorusu": [
+     "AI visibility tools",
+     "brand monitoring AI search",
+     "ai visibility tools free",
+     "yapay zeka motorlarında marka görünürlüğü"
+    ]
+   },
+   {
+    "q": [
+     "Yapay zekâ cevabında en üst sıraya çıkmak mümkün mü?",
+     "Is it possible to rank first in an AI answer?"
+    ],
+    "tr": "Cevaplar sayfalarca liste değil; asistan çoğu zaman birkaç ad sayar ve bu adlar her soruluşta değişebilir. Bu yüzden hedef sıra değil, cevapta doğru bilgiyle anılmak.",
+    "en": "Answers are not pages of results; the assistant usually names a few names, and those names change from run to run. So the goal is not a rank, it's being named in the answer with correct information.",
+    "iz": [
+     "biCkn4qo"
+    ],
+    "_dayanak": [
+     "1. iz biCkn4qo (cevap-dayanak.json) \"they're going to give three, three options\" · ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:75 \"Claude 24 Eyl → 25 Eyl: anılma sonucu 12/12 aynı; firma örtüşmesi (Jaccard) 0,06–0,42 … Firma listeleri örnektir; anılma evet/hayır kararlıdır\"",
+     "2. PR #75 cevap sayfası 2 SSS 1 ile aynı hüküm · iz biCkn4qo (cevap-dayanak.json)"
+    ],
+    "_b_sorusu": [
+     "yapay zekada üste çıkmak için ne yapmalı",
+     "yapay zeka arama sonuçlarında üst sıraya çıkmak",
+     "ChatGPT'de nasıl üst sıralara çıkılır görünürlük ve otorite"
+    ]
+   },
+   {
+    "q": [
+     "Ne kadar sürer?",
+     "How long does it take?"
+    ],
+    "tr": "Kimse kesin tarih veremez. OpenAI, robots.txt değişikliğinin arama sistemlerine yansımasının yaklaşık 24 saat sürebileceğini yazıyor; bu yalnız erişim, anılma değil. Güvenilir yol, önce ve sonra aynı soruları aynı yöntemle ölçmek.",
+    "en": "Nobody can give a firm date. OpenAI writes that a robots.txt change can take about 24 hours to reach its search systems; that is only access, not being mentioned. The reliable way is to measure the same questions before and after with the same method.",
+    "iz": [
+     "biCkn4qo"
+    ],
+    "_dayanak": [
+     "1. iz biCkn4qo (cevap-dayanak.json) \"You can't really set firm deadlines\"",
+     "2. DIŞ https://developers.openai.com/api/docs/bots \"it can take ~24 hours from a site's robots.txt update for our systems to adjust\"",
+     "3. iz biCkn4qo (cevap-dayanak.json) \"measure it on the back\" · ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:50 \"Anılmamanın bu açıklarla açıklandığı **[HİPOTEZ]**: öncesi/sonrası karşılaştırması … bunu sınar\" (sonrası ölçülmedi)"
+    ],
+    "_b_sorusu": [
+     "how small businesses build AI search visibility in 2026"
+    ]
+   }
+  ],
+  "ilgili": [
+   2,
+   105,
+   107
+  ],
+  "dugme": "geo"
+ },
+ "birebir": [],
+ "sayi_kaynak": {
+  "24": "ayrıca OpenAI belgesi \"~24 hours\" (https://developers.openai.com/api/docs/bots); SAYI_KAYNAK'taki '24' tarih anlamında",
+  "10": "önerilen soru sayısı (SAYI_KAYNAK '10' başka anlamda: ana sayfa soru-cevap sayısı)"
+ }
+}

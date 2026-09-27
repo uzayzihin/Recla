@@ -266,7 +266,7 @@ EK_CSS = """
 .pp-cerceve h2{font-size:clamp(20px,4.6vw,24px)}
 .pp-cerceve h3{font-size:17px;margin-top:18px}
 .pp-cerceve p{margin-top:8px}
-q.sv{quotes:none}
+q.sv,q.an{quotes:none}
 .pp-kay{margin-top:10px;font-size:13px;color:var(--soluk);overflow-wrap:anywhere}
 .pp-bos{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--cip);font-size:15px}
 .pp-kod{margin:12px 0 0;padding:12px;border-radius:10px;background:var(--cip);font:12.5px/1.5 var(--mono);overflow-x:auto;white-space:pre}
@@ -296,7 +296,7 @@ def kim_kirp(doc):
     return t
 
 
-def sayfa(url, title, desc, govde, ld=None):
+def sayfa(url, title, desc, govde, ld=None, ek_css=""):
     ld_html = ('<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")) if ld else ""
     doc = ('<!doctype html><html lang="tr"><head><meta charset="utf-8">'
            '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
@@ -304,7 +304,7 @@ def sayfa(url, title, desc, govde, ld=None):
            '<meta property="og:title" content="%s"><meta property="og:description" content="%s">%s'
            '<style>:root{color-scheme:light dark}html,body{margin:0}img{max-width:100%%}[hidden]{display:none!important}</style>\n'
            % (ROBOTS, url, attr(title), attr(desc), BAS_EK)
-           + kafa(esc(title), attr(desc), EK_CSS) + ld_html + "</head>\n<body><main class=\"sayfa\">" + ust(None) + govde
+           + kafa(esc(title), attr(desc), EK_CSS + ek_css) + ld_html + "</head>\n<body><main class=\"sayfa\">" + ust(None) + govde
            + "</main>\n")
     doc += "<script>\n" + kim_kirp(doc) + "\n</script>\n</body></html>\n"
     return doc
@@ -387,15 +387,15 @@ def ozet_sayfasi(M):
     satirlar = [
         ("Yapay zekâ cevabında Supervise (6 soru)",
          "Claude %s · ChatGPT %s · Perplexity %s (%s)" % (mt["Claude"], mt["ChatGPT"], mt["Perplexity"], gun(M["tarih"])),
-         "Aynı 6 soru aynı motorlarda yeniden ölçülür; sonuç ve tarih sözü verilmez.", ("biCkn4qo",)),
+         "Aynı 6 soru aynı motorlarda 14. gün yeniden ölçülür; sonuç sözü verilmez.", ("biCkn4qo",)),
         ("Yapay zekânın okuduğu kaynaklarda Supervise (arama havuzu)",
          " · ".join("%s %s" % (a, M["havuz"][a]) for a in ("ChatGPT", "Claude") if re.fullmatch(r"\d+/\d+", M["havuz"][a]))
          + "".join(". %s %s soruda sitenizi kaynaklarına aldı, cevapta anmadı" % (a, M["havuz"][a].split("/")[0])
                    for a in ("ChatGPT", "Claude") if re.fullmatch(r"[1-9]\d*/\d+", M["havuz"][a])) + ".",
          "Bulunan sayfanın cevaba girecek biçimde yazılması pilotun işi.", ("biCkn4qo",)),
         ("Hedef sorunun kendi sayfası", "%d sorudan yalnız %d soru için kendi sayfası var." % (ks[1], ks[0]),
-         "%d cevap sayfası eklenir (aşağıda örnekleri); %s sorusunun sayfası zaten var." % (len(CEVAPLAR), " · ".join(
-             "«%s»" % s for s in M["sorgular"] if M["kendi"][s] != "**yok**")), ("biCkn4qo", "tgbi10vb")),
+         "%d sorunun her biri için yeni, ayrı bir cevap sayfası eklenir; %d tanesinin örneği aşağıda." % (
+             len(M["sorgular"]), len(CEVAPLAR)), ("biCkn4qo", "tgbi10vb")),
         ("Yapılandırılmış veri (JSON-LD)", kac(0, n_sayfa),
          "Her sayfada kurum bloğu (Organization); soru-cevaplı sayfalarda FAQPage.", ("nbjnnQSi",)),
         ("Sık sorulan sorular bloğu", "FAQPage işareti hiçbir sayfada yok; %s sayfada soru biçimli başlık var." % fq.group(1),
@@ -419,12 +419,14 @@ def ozet_sayfasi(M):
                       % (c["slug"], esc(c["soru"]), esc(c["sorgu"])) for c in CEVAPLAR)
     kapsanmayan = [s for s in M["sorgular"] if s not in {c["sorgu"] for c in CEVAPLAR} and M["kendi"].get(s) == "**yok**"]
     bos = ("".join('<p class="pp-bos">████ <q>%s</q> sorusu için sitenizde kendi cümleniz yok; bu sayfa ancak sizden gelen '
-                   'metinle yazılır.</p>' % esc(s) for s in kapsanmayan))
+                   'metinle yazılır.</p>' % esc(s) for s in kapsanmayan)
+           + "".join('<p class="pp-alt"><q>%s</q> sorusunun örneği bu prototipte yok; sitenizde bu konuda kendi sayfanız '
+                     'var.</p>' % esc(s) for s in M["sorgular"] if s not in {c["sorgu"] for c in CEVAPLAR} and M["kendi"].get(s) != "**yok**"))
     sira = [
         ("Ölçüm (yapıldı)", "%s: %d soru üç motorda soruldu, sitenizin %d sayfası tarandı." % (gun(M["tarih"]), len(M["sorgular"]), n_sayfa), ("biCkn4qo",)),
         ("Pilot (bu prototip)", "Onayınızla bu sayfalar deponuza ayrı bir öneri (pull request) olarak açılır; "
-                                "birleştirme (Merge) düğmesine yalnız siz basarsınız.", ("UXM1QkBn",)),
-        ("Yeniden ölçüm", "Aynı 6 soru, aynı motorlar; önce ve sonra yan yana.", ("biCkn4qo",)),
+                                "birleştirme (Merge) düğmesine yalnız teknik kişiniz basar.", ("UXM1QkBn",)),
+        ("Yeniden ölçüm", "14. gün aynı 6 soru, aynı motorlar; önce ve sonra yan yana.", ("biCkn4qo",)),
         ("Yaygınlaştırma", "Yalnız pilotun sonucu görüldükten sonra konuşulur.", ("UXM1QkBn",)),
     ]
     sl = "".join('<li><b>%s.</b> %s%s</li>' % (esc(a), esc(b), k(*i)) for a, b, i in sira)
@@ -459,6 +461,103 @@ def ozet_sayfasi(M):
     return sayfa(URL, title, desc, govde)
 
 
+# ——— Pilot dizini · /supervise/pilot (Pazartesi sayfaları robotu · 27 Eyl 2026) ————————————————————————————————————
+# Sözü verilen adres: kullanıcı müşteriye 25 Eyl 13:59 "her adımda prototip çıkartıp www.recla.app/supervise/pilot linkine
+# koyacak" (müşteri kaydı, "Söz verilen sayfa" satırı). Sayfa pilotun DİZİNİDİR: üç adım, on kalem, her adımın prototip
+# bağlantısı ve durumu. Kalemler pilot anlaşması taslağının §2 tablosundan (sürüm 7, 27 Eyl 2026; müşteri paketi, depo dışı);
+# yalnız kalem 8'in "ücretsiz paneline" sözü fiyat kapısı yüzünden "web yöneticisi paneline" diye yazıldı. Durum sözü /supervise
+# (kur_musteri: "Pilot onayınızı bekliyor") ve /robots ("Yapay zekâya kaynak olmak · inşa ediliyor: robot üçüncüsünü henüz
+# yapamıyor") ile aynı yönde: hiçbir adım başlamadı, adla anılma garanti değil. Kişi adı, e-posta, telefon, fiyat 0 (aynı kapılar).
+PILOT_CIKTI = pathlib.Path("supervise") / "pilot" / "index.html"
+PILOT_URL = "https://recla.app/supervise/pilot"
+ANLASMA = "27 Eylül 2026 tarihli pilot anlaşması taslağı (sürüm 7)"
+ADIMLAR = [
+    {"no": 1, "ad": "Site düzeni", "kalem": [
+        (1, "Tek adres: www'lu adres www'suz adrese yönlenir (ayarı teknik kişiniz Recla ile yapar; Recla barındırma paneline girmez); her sayfa kendi asıl adresini söyler; site haritası ve tarama dosyası düzelir."),
+        (2, "On kurumsal sayfaya kendi başlığı ve kısa açıklaması."),
+        (3, "Ana sayfada \"en önemli başlık\" işareti sekizden bire iner; yazı silinmez."),
+        (4, "Paylaşım görseli eklenir; sayfaların dil işareti Türkçe olur.")]},
+    {"no": 2, "ad": "Cevap sayfaları", "kalem": [
+        (5, "Altı sorunun her biri için sitenizde yeni, ayrı bir cevap sayfası; var olan yazılar olduğu gibi kalır."),
+        (6, "Her cevap sayfasında sık sorulan sorular bölümü."),
+        (7, "Arama motorlarının ve yapay zekânın okuduğu tanıtım bilgisi, var olan sayfalara ve altı cevap sayfasına."),
+        (8, "Google Search Console'dan sayfa listesi ve yeni sayfalar gönderilir; site, onayınızla eklenen doğrulama dosyasıyla Bing'in web yöneticisi paneline kaydedilir.")]},
+    {"no": 3, "ad": "Ölçüm", "kalem": [
+        (9, "14. gün aynı altı soru 22 Eylül yöntemiyle bir kez yeniden sorulur; öncesi ve sonrası tablosu; cevaplar size olduğu gibi gönderilir."),
+        (10, "Sekiz maddelik özet ve 15 dakikalık karar görüşmesi.")]},
+]
+# v7 birebir cümleler (§4 satır 37 · §5 satır 45). Fiyat kapısı yalnız bu iki TAM cümleyi muaf tutar (<q class="an">), başka ücret sözü durur.
+V7_UCRET = "Pilot ücretsizdir; fatura yok, onayınızla hiçbir ödeme doğmaz. Ölçüm ve yapay zekâ maliyeti Recla'dadır."
+V7_SART = ("Şart: 14. gün ölçümünde ChatGPT'de ve Claude'da, ayrı ayrı, altı sorunun en az üçünde Supervise'ın adı cevabın metninde "
+           "geçer. Yalnız kaynak listesinde görünmesi sayılmaz. Perplexity ölçülür, şarta girmez.")
+KAPSAM_DISI = ("reklam ve reklam bütçesi", "yeniden tasarım", "var olan sekiz yazının yeniden yazılması",
+               "rehber siteler ve parayla kayıt", "Google Haritalar profili", "alan adı ve e-posta ayarları", "sonuç garantisi")
+PILOT_EK_CSS = """
+.pl-durum{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:12px;font-size:15px}
+.pl-adim{margin-top:18px;padding:16px;border-radius:14px;background:var(--kart);border:1px solid var(--cizgi)}
+.pl-adim h3{font-size:18px;margin:0}
+.pl-adim .pl-durum{margin-top:6px}
+.pl-proto{margin-top:12px;font-size:15px}
+"""
+
+
+def pilot_rozet(metin):
+    return '<span class="rozetli" role="note" aria-label="durum">%s</span>' % esc(metin)
+
+
+def pilot_sayfasi(M):
+    kalem_n = sum(len(a["kalem"]) for a in ADIMLAR)
+    if [n for a in ADIMLAR for n, _ in a["kalem"]] != list(range(1, kalem_n + 1)):
+        dur("pilot kalemleri 1'den sırayla numaralı değil")
+    kapsanmayan = [s for s in M["sorgular"] if s not in {c["sorgu"] for c in CEVAPLAR} and M["kendi"].get(s) == "**yok**"]
+    kartlar = "".join('<a class="pp-kart" href="/supervise/pilot/prototip/%s"><b>%s</b><span>Soru: %s</span></a>'
+                      % (c["slug"], esc(c["soru"]), esc(c["sorgu"])) for c in CEVAPLAR)
+    proto = {
+        1: ('<p class="pl-proto">Prototip: <a href="/supervise/pilot/prototip">prototip özeti (önce ve sonra tablosu)</a>. Sayfadaki "Önce '
+            '(bugün) ve sonra (pilot)" ile "Görünmeyen değişiklikler" tabloları bu adımın kalemlerini sitenizin bugünkü '
+            'ölçümüyle yan yana gösterir.%s</p>' % k("fibPdlDw", "XJUqWH34")),
+        2: ('<p class="pl-proto">Prototip: %d sorudan %d tanesi için cevap sayfası örneği; metin sitenizdeki yazılardan birebir.%s</p>'
+            '<div class="pp-kartlar">%s</div>' % (len(M["sorgular"]), len(CEVAPLAR), k("biCkn4qo", "tgbi10vb"), kartlar)
+            + "".join('<p class="pp-alt"><q>%s</q> sorusu için prototip yok; sitenizde bu konuda kendi sayfanız zaten '
+                      'var.</p>' % esc(s) for s in M["sorgular"] if M["kendi"].get(s) != "**yok**")
+            + "".join('<p class="pp-bos">Eksik: <q>%s</q> sorusu için sitenizde kendi cümleniz yok; bu sayfanın prototipi ancak '
+                      'sizden gelen metinle yazılır.</p>' % esc(s) for s in kapsanmayan)),
+        3: ('<p class="pl-proto">Bu adımın prototipi yok: ölçüm pilotun 14. günü yapılır. Karşılaştırılacak "önce" hâli bugünkü ölçümdür: '
+            '<a href="/supervise/musteri-ozet">Bugün ölçülen</a> (%s).%s</p>'
+            '<p class="pp-alt">Yapay zekâ cevabında adınızın geçmesi garanti değildir: Recla\'nın <a href="/robots">robot sayfasında</a> '
+            'bu iş, "yapay zekâya kaynak olmak", hâlâ inşa ediliyor diye durur. Söz verilen, işi kurmak ve 14. gün ölçmektir.%s</p>'
+            % (gun(M["tarih"]), k("biCkn4qo"), k("XJUqWH34"))),
+    }
+    adimlar = "".join(
+        '<section class="pl-adim" aria-labelledby="adim-%d"><h3 id="adim-%d">%d. adım · %s</h3>'
+        '<p class="pl-durum">%s %s</p><ol class="pp-liste" start="%d">%s</ol>%s</section>'
+        % (a["no"], a["no"], a["no"], esc(a["ad"]), pilot_rozet("başlamadı"),
+           pilot_rozet("prototip hazır") if a["no"] in (1, 2) else pilot_rozet("prototip yok"),
+           a["kalem"][0][0], "".join("<li>%s</li>" % esc(t) for _, t in a["kalem"]), proto[a["no"]])
+        for a in ADIMLAR)
+    title = "Supervise pilotu · üç adım, durum ve prototipler · Recla"
+    desc = ("Supervise pilotunun dizini: üç adım, %d iş kalemi, her adımın durumu ve prototip bağlantısı. Pilot yazılı onayla "
+            "başlar; bugün adımların hiçbiri başlamadı." % kalem_n)
+    govde = ('<h1>Supervise pilotu: üç adım ve her adımın prototipi</h1>'
+             + '<p class="pl-durum">%s %s %s</p>' % (pilot_rozet("teşhis bitti · " + gun(M["tarih"])),
+                                                     pilot_rozet("pilot yazılı onayınızı bekliyor"), k("UXM1QkBn"))
+             + '<p class="pp-alt">Bu sayfa pilotun dizini. Pilot yazılı onayınızla başlar; bugün hiçbir adım başlamadı ve '
+               'sitenize hiçbir şey eklenmedi. Her adımın sitenize eklenmeden önceki hâli prototip olarak bu sayfadan açılır; '
+               'sitenize ekleme ayrı bir öneri (pull request) olarak açılır, birleştirme (Merge) düğmesine yalnız '
+               'teknik kişiniz basar.%s</p>' % k("XJUqWH34", "UXM1QkBn")
+             + '<section class="bolum"><h2>Adımlar</h2><p class="pp-alt">%d iş kalemi %s tablosundan; görüşmede değişen olursa '
+               'bu sayfa yeniden basılır.</p>%s</section>' % (kalem_n, esc(ANLASMA), adimlar)
+             + '<section class="bolum"><h2>Maliyet ve devam şartı</h2><p class="pp-alt">Anlaşma taslağından birebir:</p>'
+               '<p><q class="an">%s</q></p><p><q class="an">%s</q>%s</p></section>' % (esc(V7_UCRET), esc(V7_SART), k("XJUqWH34"))
+             + '<section class="bolum"><h2>Onay ve kapsam dışı</h2><p class="pp-alt">Onay: 28 Eylül görüşmesinden sonra gelen özet '
+               'e-postasına "Onaylıyorum" cevabı; pilot bu cevapla başlar. Her adım için ayrıca bir onay e-postası gelir '
+               '(önce ve sonra hâliyle).%s</p><p class="pp-alt">Pilotta olmayanlar: %s. Tabloda sayılmayan iş '
+               'pilotta yoktur.</p></section>' % (k("UXM1QkBn"), esc(" · ".join(KAPSAM_DISI)))
+             + '<section class="bolum">' + lejant() + '</section>'
+             + '<p class="pp-geri"><a href="/supervise">Supervise durum sayfasına dön</a></p>')
+    return sayfa(PILOT_URL, title, desc, govde, ek_css=PILOT_EK_CSS)
+
+
 # ——— Kapılar ———————————————————————————————————————————————————————————————————————————————————————
 _KATLA = str.maketrans("ÇĞIİÖŞÜÂÎÛçğıöşüâîû", "cgiiosuaiucgiosuaiu")
 
@@ -475,7 +574,8 @@ def gorunen(doc):
 
 def recla_metni(doc):
     """Supervise alıntıları (<q class="sv">) ve kod önizlemeleri (<pre>) çıkınca kalan görünen metin."""
-    return gorunen(re.sub(r'<q class="sv">.*?</q>|<pre\b.*?</pre>', " ", doc, flags=re.S))
+    an = "|".join(re.escape('<q class="an">%s</q>' % esc(c)) for c in (V7_UCRET, V7_SART))
+    return gorunen(re.sub(r'<q class="sv">.*?</q>|<pre\b.*?</pre>|' + an, " ", doc, flags=re.S))
 
 
 def _ozet(s):
@@ -501,10 +601,10 @@ FIYAT = re.compile(r"₺|\bTL\b|\bUSD\b|\$\s?\d|fiyat|ücret|indirim", re.I)
 CANLI_IDDIA = re.compile(r"(canlı sitenizde|sitenizde yayında|canlıda|yayına (?:aldık|alındı)|yayında)(.{0,40})", re.S)
 
 
-def kapilar(ad, doc, ozetler):
+def kapilar(ad, doc, ozetler, bant_sart=True):
     h = []
     bas = doc.split("<main", 1)[-1]
-    if BAND not in gorunen(bas[:1500]):
+    if bant_sart and BAND not in gorunen(bas[:1500]):
         h.append("prototip bandı ilk ekranda yok")
     rb = re.findall(r'<meta name="robots" content="([^"]+)"', doc)
     if rb != [ROBOTS]:
@@ -568,12 +668,16 @@ def uret(hedef=None, kayit=KAYIT, musteri=MUSTERI_KAYDI, sessiz=False):
     for ad, doc in dosyalar.items():
         doc, _ = sayfa_ayikla(doc, ad)
         temiz[ad] = kapilar(ad, doc, ozetler)
+    pilot = kapilar("pilot", sayfa_ayikla(pilot_sayfasi(M), "pilot")[0], ozetler, bant_sart=False)
+    if BAND in gorunen(pilot):
+        dur("pilot: dizin sayfası prototip bandı taşıyor (dizin prototip değil)")
     klasor = hedef / CIKTI
     klasor.mkdir(parents=True, exist_ok=True)
     for ad, doc in temiz.items():
         (klasor / ad).write_text(doc, encoding="utf-8")
+    (hedef / PILOT_CIKTI).write_text(pilot, encoding="utf-8")
     if not sessiz:
-        print("kur_prototip: %d sayfa → %s (%s)" % (len(temiz), CIKTI, ", ".join(sorted(temiz))))
+        print("kur_prototip: %d sayfa → %s (%s) + %s" % (len(temiz), CIKTI, ", ".join(sorted(temiz)), PILOT_CIKTI))
     return temiz
 
 
@@ -605,6 +709,22 @@ def sina():
             sonuc.append("KALDI (durmadı): " + ad)
         except Durdu as e:
             sonuc.append(("geçti" if beklenen in str(e) else "KALDI (yanlış sebep %s)" % e) + ": " + ad)
+    # Pilot dizini (/supervise/pilot): aynı kapılar, bant şartı yok
+    pilot = sayfa_ayikla(pilot_sayfasi(M), "pilot")[0]
+    kapilar("pilot yeşil", pilot, ozetler, bant_sart=False)
+    for ad, boz, beklenen in [
+        ("pilot kişi adı", lambda d: d.replace("<h1>", "<h1>%s Hoca için " % ornek_ad, 1), "kişi adı"),
+        ("pilot e-posta", lambda d: d.replace("</h1>", " bilgi@ornek.com.tr</h1>", 1), "e-posta"),
+        ("pilot noindex yok", lambda d: d.replace('content="noindex,follow"', 'content="index,follow"'), "noindex yok"),
+        ("pilot fiyat", lambda d: d.replace("</h1>", " · pilot ücretsiz</h1>", 1), "fiyat sözü"),
+        ("pilot em dash", lambda d: d.replace("</h1>", " — ek</h1>", 1), "em dash"),
+        ("pilot canlı iddiası", lambda d: d.replace("</h1>", " · artık canlıda</h1>", 1), "canlı iddiası"),
+    ]:
+        try:
+            kapilar(ad, boz(pilot), ozetler, bant_sart=False)
+            sonuc.append("KALDI (durmadı): " + ad)
+        except Durdu as e:
+            sonuc.append(("geçti" if beklenen in str(e) else "KALDI (yanlış sebep %s)" % e) + ": " + ad)
     # Uçtan uca: kişi adı sızan basımda diske yazılan dosya 0
     with tempfile.TemporaryDirectory() as t:
         eski = CEVAPLAR[0]["soru"]
@@ -626,6 +746,7 @@ def sina():
         uret(t, sessiz=True)
         n = sorted(p.name for p in (pathlib.Path(t) / CIKTI).iterdir())
         sonuc.append(("geçti" if len(n) == len(CEVAPLAR) + 1 else "KALDI") + ": yeşil basım %d dosya" % len(n))
+        sonuc.append(("geçti" if (pathlib.Path(t) / PILOT_CIKTI).is_file() else "KALDI") + ": yeşil basım pilot dizinini yazar")
     klon = pathlib.Path(os.environ.get("SUPERVISE_KLON", "/private/tmp/claude-502/supervise-okuma/supervise"))
     if (klon / "data" / "libraryData.js").exists():
         eski = SV["kosgeb_odak"]

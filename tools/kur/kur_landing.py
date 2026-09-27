@@ -107,6 +107,18 @@ def geo_olcumu():
             "tarayici": tarayici}
 
 
+def _cevap_n():
+    """SSS altındaki "N soru daha": /cevaplar'daki soru sayısından (12 hedef + ek sayfalar), yazıyla (TR, EN).
+    Main #75'te kur_k.kullanici() içindeydi (öz-denetim 27 Eyl C1); landing v6 ile buraya taşındı, davranış aynı."""
+    import cevap_metin as _CM
+    n = len(_CM.SAYFALAR) + len(_CM.SAYFALAR_EK)
+    on_tr = {10: "on", 20: "yirmi", 30: "otuz", 40: "kırk"}
+    on_en = {20: "twenty", 30: "thirty", 40: "forty"}
+    if n <= 16:
+        return sayi_yazi(n), sayi_yazi(n, True)
+    o, b_ = n // 10 * 10, n % 10
+    return (on_tr[o] + (" " + sayi_yazi(b_) if b_ else "")), (on_en[o] + ("-" + sayi_yazi(b_, True) if b_ else ""))
+
 LANDING_CSS = """
 .ust-satir{font-family:var(--serif);font-weight:600;color:var(--vurgu-metin);margin-bottom:10px;font-size:17px}
 .hero-v6 h1{margin-bottom:14px}
@@ -243,7 +255,7 @@ def landing(takvim=""):
           % (g["gun"], g["ay"], _AY_DE[g["ay"]], motor_tr, g["soru"], g["anilma"], sayi_yazi(n_motor), "biri" if g["adiyla_bulan"] == 1 else "%d tanesi" % g["adiyla_bulan"]),
           "On %d %s, %s named Recla %d times in %d questions that didn't include its name. Asked by name, %s of the %s engines found it."
           % (g["gun"], geo_ay_en, motor_en, g["anilma"], g["soru"], sayi_yazi(g["adiyla_bulan"], True), sayi_yazi(n_motor, True)))
-      + ' ' + k("NYO8E9eD") + '</p>'
+      + ' ' + k("NYO8E9eD") + ' <a href="/vaka/recla-geo">' + S("Recla'nın kendi ölçümü →", "Recla's own measurement →") + '</a></p>'
       '<p class="bag-satiri">' + S("Koşu klavyesi:", "The run keyboard:") + ' '
       + ' · '.join('<a href="%s">%s</a>' % (h, S(tr, en)) for h, tr, en in (
           ("/robots/hareket", "hareket akışı", "activity feed"), (kayit_yolu("site"), "site", "site"),
@@ -312,8 +324,8 @@ def landing(takvim=""):
     b.append('<section class="bolum" id="misyon"><h2>' + S("Recla'nın misyonu", "Recla's mission") + '</h2>'
       '<p class="gorunen" style="margin-top:12px">' + S("Recla, bir işletmeye yapay zekânın onun hakkında neyi okuduğunu ve neyi okumadığını göstermek için var.",
                                                       "Recla exists to show a business what AI reads about it, and what it doesn't.") + ' ' + k("oAsDFGO7") + '</p>'
-      '<p class="duz" style="margin-top:12px">' + S("%s adım: biri kaçağı teşhis eder, biri kapatan sistemi kurar, biri kurulunca gelen müşteriyi takip eder." % AD[0].capitalize(),
-                                                  "%s steps: one diagnoses the leak, one builds the system that closes it, and once built, one follows up the customer who comes in." % AD[1].capitalize()) + '</p>'
+      '<p class="duz" style="margin-top:12px">' + S("%s adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen müşteri takip edilir." % AD[0].capitalize(),
+                                                  "%s steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up." % AD[1].capitalize()) + '</p>'
       '<p class="duz">' + S("Bu adımları yapan robotların adları: run organized teşhis eder · run optimized kurar · run systemized kurulunca takip eder.",
                             "The robots doing these steps are named: run organized diagnoses · run optimized builds · run systemized follows up once built.") + '</p>'
       + sema(m)
@@ -368,10 +380,12 @@ def landing(takvim=""):
                                                                                  "anyone expecting it to create a business that has no presence; anyone looking for a guaranteed result.") + ' ' + k("fsOHWDD4") + '</p></div></section>')
 
     # 2.10b · SSS (FAQPage JSON-LD bas.py'de m.sss'ten)
-    def sss(q_tr, q_en, c_tr, c_en, ids=()):
+    def sss(q_tr, q_en, c_tr, c_en, ids=(), bag=None):
         m.sss.append((q_tr, [c_tr]))
+        # bag = (href, tr, en): cevabın altındaki iç bağlantı; JSON-LD'ye girmez (main #75 ile aynı biçim).
+        ek = ('<p><a href="' + bag[0] + '">' + S(bag[1], bag[2]) + '</a></p>') if bag else ''
         return ('<details><summary>' + S(q_tr, q_en) + '</summary><div class="cevap"><p>' + S(c_tr, c_en)
-                + ((' ' + k(*ids)) if ids else '') + '</p></div></details>')
+                + ((' ' + k(*ids)) if ids else '') + '</p>' + ek + '</div></details>')
     b.append('<section class="bolum sss" id="sss"><h2>' + S("Sık sorulanlar", "Frequently asked") + '</h2>'
       + sss("Ne kadar tutar?", "How much does it cost?",
             "Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
@@ -392,6 +406,16 @@ def landing(takvim=""):
             "E-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.", "A written notice by email is enough; the subscription stays active until the end of the period.")
       + sss("Beni arayıp sıkıştırır mısınız?", "Will you chase me with calls?",
             "Bir kez aranırsın. Cevap yoksa bir hatırlatma, sonra biter.", "You're called once. If there's no answer, one reminder, then it stops.", ("JyW8M2wX", "xStRR0oy"))
+      # 10. soru main #75'ten (D5: FAQPage 10 soru = görünen akordeon; test/cevap-sayfalari). "vekil kanıt" soğuk okurda takıldı:
+      # cevap aynı olguyu düz söyler. #75'in "Recla yapay zekâ ile müşteri bulur mu?" sorusu v6 listesinde yok, girmedi (PR gövdesi).
+      + sss("Yaptığınız işin kanıtı nerede?", "Where is the proof of your work?",
+            "Müşteri sonucu henüz sıfır. Robotların yaptığı işler saatiyle, robotuyla, türüyle ve sonucuyla hareket defterinde duruyor; geçmeyenler de listede.",
+            "Client results are still zero. The jobs the robots do sit in the movement log with the time, the robot, the type of job and the result; failed ones are listed too.",
+            ("XJUqWH34", "a0GjG6td"), ("/robots/hareket", "Robotların hareket defteri", "The robots' movement log"))
+      + '<p class="aciklama" style="margin-top:14px">' + S("Yapay zekâ, otomasyon ve görünürlük üzerine %s soru daha, kanıtıyla: " % _cevap_n()[0],
+                                                        "%s more questions on AI, automation and visibility, answered with proof: " % _cevap_n()[1].capitalize())
+      + '<a href="/cevaplar">' + S("Cevaplar", "Answers") + '</a>. ' + S("Recla'nın kendi ölçümü: ", "Recla's own measurement: ")
+      + '<a href="/vaka/recla-geo">' + S("Recla önce Recla için", "Recla first, for Recla") + '</a>.</p>'
       + '</section>')
 
     # 2.11 · HAKKIMIZDA A (kısa). #kurucu-anlatimi basılmadı: OLGULAR'da 2022 satırı yok, kullanıcı "evet"i bekliyor (A5).
