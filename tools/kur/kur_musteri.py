@@ -10581,7 +10581,7 @@ def topla_kendi(c):
     yap_ = [re.sub(r"\s+", " ", y_).strip() for y_ in _yapraklar({k_: v[k_] for k_ in KAYIT_ALAN_KENDI if k_ in v})]
     v["kayit_kendi"] = {"yaprak": frozenset(yap_), "metin": " \n ".join(yap_),
                         "kamu": frozenset("%s/%s" % (c.get("site_url", "https://" + c["alan_adi"]).rstrip("/"), a_) for a_ in KAMU_AD if a_ in yap_)}
-    # ——— 24 Eyl: 12 hedef soru (/vaka/recla-geo'da birebir) ———————————————————————————————————————————————————————————
+    # · 24 Eyl: 12 hedef soru (/vaka/recla-geo'da birebir)
     hq = [l_ for l_ in oku_metin(c["hedef"] / "sorgular.txt").splitlines() if l_.strip()]
     if list(oku_json(c["hedef"] / "girdi.json")["sorgular"]) != hq:
         raise OlcumDurdu("hedef soru kaydının iki dosyası (sorgular.txt · girdi.json) aynı soruları taşımıyor")

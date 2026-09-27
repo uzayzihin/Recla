@@ -46,12 +46,17 @@ test('iddia_esle.py --sina: 5 hata yakalanır, karşı örnekler geçer, kalan 0
     ['@f041805 istanbul-yapay-zeka-ajansi', 'tr+en', 'c20'],
     ['@f041805 musteri-kacagi-teshisi', 'tr+en', 'c32'],
     ['@f041805 recla-nedir-kim-kurdu-nasil-calisir', 'tr+en', 'c43'],
+    // denetçi E3 (56e8744): birleşmiş Teknik değişikliğe (#74) "birleşmemişti / canlıya çıkınca"
+    ['@56e8744 vaka/recla-geo/index.html', 'tr', 'c365'],
+    ['@56e8744 vaka/recla-geo/index.html', 'en', 'c365'],
+    ['@56e8744 vaka/recla-geo/index.html', 'tr', 'c413'],
+    ['@56e8744 vaka/recla-geo/index.html', 'en', 'c413'],
   ]) {
     assert.ok(r.stdout.split('\n').some((l) => l.startsWith('DURDU') && l.includes(sayfa) && l.includes(` ${dil} ${birim} `)),
       `${sayfa} ${dil} ${birim} kırmızısı durmadı`);
   }
   assert.ok(!/^KAÇTI|^KALDI/m.test(r.stdout), r.stdout);
-  assert.ok((r.stdout.match(/^GEÇTİ .*\(yeşil\)/gm) || []).length >= 26, 'karşı örnekler en az 26');
+  assert.ok((r.stdout.match(/^GEÇTİ .*\(yeşil\)/gm) || []).length >= 28, 'karşı örnekler en az 28');
   for (const k of ["sitenin teklifini 'randevuya çeviren sayfa' ile anan", "durumu doğru söyleyen 'bugün ne yok' maddesi", 'iki dilde aynı olguyu farklı sözle söyleyen birim']) {
     assert.ok(r.stdout.split('\n').some((l) => l.startsWith('GEÇTİ') && l.includes(k)), `${k} geçmedi`);
   }

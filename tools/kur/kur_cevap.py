@@ -417,7 +417,7 @@ def kisalt(s, n=170):
         return s[:s.index("\u2014")].rstrip() + "…"
     if s.endswith(":"):
         return s[:-1].rstrip() + "…"
-    return s if len(s) <= n else s[:s.rfind(" ", 0, n)].rstrip(" ,;:—-") + "…"
+    return s if len(s) <= n else s[:s.rfind(" ", 0, n)].rstrip(" ,;:\u2014-") + "…"
 
 def c100_marka_kapisi(c):
     """Vaka paragrafı: markalı sorulardan hiçbirinde Claude Recla'yı (recla.app) tanımadı. Her markalı ve 'cevapta' satırda tanımadığını
@@ -1736,7 +1736,7 @@ def k51_kapisi(ad, doc, muaf):
     except O.K51Durdu as e:
         dur(str(e).replace(". BASILMADI", ""))
 
-# ——— İDDİA KOVALARI (şef 27 Eyl, magician satır 5 · 15) ————————————————————————————————————————————————————————
+# · İDDİA KOVALARI (şef 27 Eyl, magician satır 5 · 15)
 # Görünen her paragraf/madde (<p>, <li>; ≥40 karakter ya da rakam taşıyan) üç kovadan birindedir:
 #   ders  · kaynak izi çipi var (çip cevap-dayanak.json'da, ham derste; dayanak ve ölü çip kapıları)
 #   olcum · ölçüm nesnesi izi basılır: adres (dış belge, sitenin kendi sayfası) ve gün, ya da sorgu ve gün
@@ -2073,6 +2073,11 @@ def sina():
             and 110 in e["yerine_en"])["yerine_en"].update({110: "Recla's own status for this work is on [the list of robots](/robots): the robot for client sites isn't ready yet."}),
             "iddia eşleme"),
         # öz-denetim 6 (27 Eyl): eski kısaltma (her dil kendi başına, özneye bakmadan) EN'de cümle düşürür → iddia eşleme (f) durur
+        # denetçi #75 @56e8744 E3 (27 Eyl): birleşmiş Teknik değişikliğe (#74) "canlıya çıkınca" diyen vaka cümlesi basılmaz
+        ("iddia eşleme: birleşmiş değişikliğe 'canlıya çıkınca'", lambda: CM.VAKA["ne_ogrendik"]["siradaki"][0].update(
+            tr="Cevap ve Teknik değişiklikleri canlıya çıkınca aynı sorular aynı yöntemle yeniden sorulur, sonuç buraya yazılır.",
+            en="Once the Answer and Technical changes are live, the same questions are asked again with the same method and the result is written here."),
+            "iddia eşleme"),
         ("kısaltma: dile ve özneye bakmayan eski kural", lambda: globals().__setitem__("KISALTMA_DIL_OZNE", False), "iddia eşleme"),
         ("kova: kısa çipsiz madde (kovasız)", lambda: next(x for b_ in s(101)["govde"] for x in b_["bloklar"] if x["tur"] == "liste")["maddeler"]
             .append({"tr": "Kısa madde.", "en": "Short item.", "iz": []}), "çipsiz iddia"),

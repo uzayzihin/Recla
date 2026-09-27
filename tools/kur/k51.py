@@ -108,7 +108,7 @@ def _bolge_en(parca, en):
 def _bul(t, kalip, ad, yer):
     return ["%s (%s): …%s…" % (ad, yer, t[max(0, x.start() - 50):x.end() + 40]) for x in kalip.finditer(t)]
 
-# ——— cevap türünde "ajan" muafiyeti (şef kararı (i), 27 Eyl) ————————————————————————————————————————————————————
+# · cevap türünde "ajan" muafiyeti (şef kararı (i), 27 Eyl)
 # "ajan" müşteri yüzeyinde yasak (araç adı); cevap sayfalarında şu dört METİN TÜRÜ muaftır, çünkü değiştirmek ölçülen soruyu ya
 # da başkasının sözünü değiştirmek olur: soru (ölçülmüş hedef/ek sorunun kendi metni, ölçüldüğü dilde) · slug (adresi) · olcum
 # (vaka ölçüm satırı: sorgu metni, ham cevaptan birebir alıntı) · alinti (kaynağı adıyla anılan dış tanım: {"kaynak", "metin"},
@@ -405,7 +405,7 @@ KIRMIZI = [
      '<script type="application/ld+json">{"description":"Recla’yı kuran robotların ve kullandıkları araçların tam listesi"}</script>', "Recla'yı kuran robot"),
     ("/robots: 'Recla’yı robotlar kurdu' (özne PCS Yazılım değil)", "robots.html", _p("Recla’yı robotlar kurdu."), "Recla'yı kurdu"),
     ("yatırımcı: kanıt bölümü yok (id=\"kanit\" düştü)", "yatirimci.html", _y().replace(' id="kanit"', ""), "kanıt bölümü"),
-    # ——— cevap türü "ajan" muafiyeti (şef kararı (i), 27 Eyl): Recla özneli cümle muaf değil ———
+    # · cevap türü "ajan" muafiyeti (şef kararı (i), 27 Eyl): Recla özneli cümle muaf değil
     ("cevap: 'Recla bir ajan sunar' (Recla özneli, muaf listesi dolu)", "cevap/x.html", _p("Recla bir ajan sunar."), "ajan", _MUAF_SINA),
     ("cevap: \"Recla'nın ajanı DM'lere cevap verir\" (Recla özneli)", "cevap/x.html", _p("Recla'nın ajanı DM'lere cevap verir."), "ajan", _MUAF_SINA),
     ("cevap: 'Recla bugün bir ajan sunmuyor' (olumsuz da Recla özneli)", "cevaplar.html", _p("Recla bugün bir ajan sunmuyor."), "ajan", _MUAF_SINA),
@@ -418,7 +418,7 @@ KIRMIZI = [
     ("cevap: bilinmeyen muafiyet türü ('genel')", "vaka/recla-geo/index.html", _p("Yapay zekâ ajanı."),
      "ajan", {"genel": ["Yapay zekâ ajanı."]}),
     ("vaka: muaf listesi boşken ölçüm satırı 'AI ajan kurma hizmeti'", "vaka/recla-geo/index.html", _p("31 AI ajan kurma hizmeti hayır"), "ajan", {}),
-    # ——— denetçi 27 Eyl B1: muafiyet konuma bakar (muaf metin Recla'nın / bizim cümlemizin içinde geçmez) ———
+    # · denetçi 27 Eyl B1: muafiyet konuma bakar (muaf metin Recla'nın / bizim cümlemizin içinde geçmez)
     ("cevap: 'Bizim de fenomenler için yapay zekâ ajanı hizmetimiz var.' (muaf parça cümle içinde)", "cevap/x.html",
      _p("Bizim de fenomenler için yapay zekâ ajanı hizmetimiz var."), "ajan", _MUAF_SINA),
     ("cevap: aynı cümle, muaf parça bağlantı etiketinde (cümle 'bizim')", "cevap/x.html",
@@ -437,13 +437,13 @@ KIRMIZI = [
      _p("Kurmayız ama önerisi: fenomenler için yapay zekâ ajanı."), "ajan", _MUAF_SINA),
     ("cevap: slug adres dışında düz metinde", "cevap/x.html",
      _p("Bizim adresimiz ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum olarak kaldı."), "ajan", _MUAF_SINA),
-    # ——— öz-denetim 27 Eyl C6: örtük üç robot ("biri … biri … biri"), K51 kalıbı "üç adım" ———
+    # · öz-denetim 27 Eyl C6: örtük üç robot ("biri … biri … biri"), K51 kalıbı "üç adım"
     ("cevap: 'biri kaçağı teşhis eder, biri kurar, biri takip eder' (108 c24, 72ea9a9'da geçiyordu)", "cevap/x.html",
      _p("Bu işi yazılım robotları yapar: biri kaçağı teşhis eder, biri kaçağı kapatacak sistemi kurar, biri gelen müşteriyi takip eder."), "biri … biri … biri"),
     ("cevap: EN 'one diagnoses the leak, one builds …, one follows up …' (sözlükte)", "cevap/x.html",
      '<p data-i18n="c1">x</p><script>var TR={"c1": "x"}, EN={"c1": "Robots do this work: one diagnoses the leak, one builds the system that closes it, one follows up with incoming customers."};</script>',
      "one … one … one"),
-    # ——— denetçi 27 Eyl E1: nesnesi Recla ürünü olan "robotların kurduğu" ———
+    # · denetçi 27 Eyl E1: nesnesi Recla ürünü olan "robotların kurduğu"
     ("cevap: 'Recla … kendi robotlarının kurduğu bir yapay zekâ ürünü' (103:19, 9d2a64e'de geçiyordu)", "cevap/x.html",
      _p("Recla kendini ajans diye değil, kendi robotlarının kurduğu bir yapay zekâ ürünü diye tanıtıyor."), "Recla'yı kurdu"),
     ("cevap: 'Recla, robotların kurduğu bir üründür.'", "cevap/x.html", _p("Recla, robotların kurduğu bir üründür."), "Recla'yı kurdu"),
@@ -482,7 +482,7 @@ YESIL = [
     ("/robots/kadro: 'onar-3 robotu' (görev adı, izinli yüzey)", "robots/kadro/index.html", _p("onar-3 robotu")),
     ("günlük: 'Denetçi de kadroda adlı robot olarak sayılır' (kapı koşmaz)", "robots/organizasyon/log/index.html",
      _p("Denetçi de kadroda adlı robot olarak sayılır.")),
-    # ——— cevap türü "ajan" muafiyeti: soru metni · slug · ölçüm satırı · atıflı alıntı geçer ———
+    # · cevap türü "ajan" muafiyeti: soru metni · slug · ölçüm satırı · atıflı alıntı geçer
     ("cevap: ölçülmüş soru metni 'Öğrenciyim, yapay zekâ ajanlarıyla …' (soru, bağlantı metni olarak da)", "cevap/x.html",
      _p('<a href="/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum">Öğrenciyim, yapay zekâ ajanlarıyla ilk müşterimi nasıl bulurum?</a>'), _MUAF_SINA),
     ("cevap: JSON-LD adresindeki slug", "cevap/x.html",

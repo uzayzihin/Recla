@@ -14,6 +14,8 @@ Basılı cevap sayfalarında (cevap/*.html, cevaplar.html, vaka/recla-geo) TR ve
       TR ve EN aynı durumu söyler.
   (f) TR↔EN BİRİM EŞLİĞİ (öz-denetim 6): aynı birimin iki dili aynı sayıları ve (eşdeğer sayfalı) iç bağlantıları taşır, olgu cümlesi
       sayısı 2'den az ayrışır; sayfada iki birim TR'de ortak cümle paylaşıyorsa EN'de de paylaşır. İstisnalar tek yerde (ESDEGER üstü).
+  (g) ADLI DEĞİŞİKLİK DURUMU (denetçi E3): "birleşmemişti · canlıya çıkınca · had not been merged" denen değişiklik (DEGISIKLIK
+      tablosu) incelenen head'in atasıysa ya da izi basılı sitede varsa cümle durur.
   (d) KURAL TEKRARI: aynı birimde aynı beş sözcüklük kural dizisi iki kez geçmez; aynı sayfada aynı kural parçası (iki nokta /
       noktalı virgül / nokta ile ayrılmış, ≥5 sözcük) üç ya da daha çok birimde geçmez.
 
@@ -100,6 +102,17 @@ ESDEGER = {
     "fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir":
         "ai-agents-that-run-marketing-and-sales-for-creators-and-influencers",
 }
+# (g) ADLI DEĞİŞİKLİK DURUMU (denetçi #75 @56e8744 E3, 27 Eyl): sayfa başka bir değişikliğin (PR) durumunu "birleşmemişti · canlıya
+# çıkınca · had not been merged" diye söylüyorsa, o değişikliğin birleşme kommiti incelenen head'in atası mı (git) ya da izi basılı
+# sitede var mı bakılır; birleşmiş/canlıysa cümle durur. Tablo tek yerde: yeni adlı değişiklik buraya satırla eklenir.
+DEGISIKLIK = [
+    {"ad": "Teknik (#74)", "kommit": "1f6213c", "iz": '"@id":"https://recla.app/#marka"',
+     "desen": ["kurum etiketi", "organization tag", "teknik degisiklik", "technical change", "cevap ve teknik", "answer and technical"]},
+    {"ad": "Cevap (#75)", "kommit": None, "iz": None,
+     "desen": ["cevap degisikli", "answer change", "cevap ve teknik", "answer and technical"]},
+]
+BEKLEYEN = [r"birlesmemis", r"birlesmedi", r"henuz birlesme", r"not (?:yet )?(?:been )?merged", r"canliya cik", r"henuz canlida degil",
+            r"\bonce\b.{0,80}\b(?:is|are) live", r"\bnot live\b"]
 OLGU_FARK = 2          # (f) iki dilin olgu cümlesi sayısı bu kadar ya da daha çok ayrışırsa = bulgu
 # kısaltma noktası cümle bitirmez (ör. · e.g. · Şti. · Ltd. · Mah. · Cad. · No. · vb.)
 _KISA = r"(?<!\bör\.)(?<!e\.g\.)(?<!i\.e\.)(?<!Şti\.)(?<!Ltd\.)(?<!Mah\.)(?<!Cad\.)(?<!No\.)(?<!vb\.)"
@@ -242,6 +255,32 @@ def birim_esligi(ad, doc, ekle):
                      % (u, v, "TR" if st else "EN", "EN" if st else "TR", sorted(st or se)[0][:80]))
 
 
+def _ata_mi(kommit, head):
+    r = subprocess.run(["git", "-C", str(KOK), "merge-base", "--is-ancestor", kommit, head], capture_output=True)
+    return r.returncode == 0
+
+
+def degisiklik_durumu(belgeler, head, ekle):
+    """(g) adlı değişikliğin durumu: 'birleşmedi / canlıya çıkınca' denen değişiklik head'in atasıysa ya da izi sitedeyse durur."""
+    site = " ".join(belgeler.values())
+    for ad, doc in sorted(belgeler.items()):
+        TR, EN = sozluk(doc)
+        for dil, d in (("tr", TR), ("en", EN)):
+            for k, v in d.items():
+                for c in cumleler(md(v)):
+                    kc = katla(duz(c))
+                    if not any(re.search(x, kc) for x in BEKLEYEN):
+                        continue
+                    for dg in DEGISIKLIK:
+                        if not any(x in kc for x in dg["desen"]):
+                            continue
+                        ata = bool(dg["kommit"]) and _ata_mi(dg["kommit"], head)
+                        izli = bool(dg["iz"]) and dg["iz"] in site
+                        if ata or izli:
+                            ekle("g", ad, dil, k, c, "'%s' birleşmemiş/canlı değil deniyor; gerçek: %s" % (dg["ad"], " · ".join(
+                                x for x in (("%s %s'in atası" % (dg["kommit"], head)) if ata else "", ("sitede iz %s" % dg["iz"]) if izli else "") if x)))
+
+
 def yancumleler(c):
     """Durum sözü ile işi aynı yan cümlede eşlemek için: iki nokta, noktalı virgül, 'ama · but · yani' ile bölünür."""
     return [p for p in re.split(r"[:;]\s+|,? (?:ama|fakat|but|yani) ", c) if p.strip()]
@@ -306,7 +345,7 @@ def tum_metin(doc, dil):
     return katla(md(re.sub(r"<script\b.*?</script>|<style\b.*?</style>", " ", doc, flags=re.S)))
 
 
-def denetle(belgeler, kok=KOK, kommit=None):
+def denetle(belgeler, kok=KOK, kommit=None, head="HEAD"):
     """belgeler: {ad: html} (cevap/*.html, cevaplar.html, vaka/recla-geo/index.html). Döner: bulgu listesi (dict)."""
     kay = Kaynak(belgeler, kok, kommit)
     rob = kay.doc("robots.html")
@@ -316,6 +355,7 @@ def denetle(belgeler, kok=KOK, kommit=None):
     def ekle(tur, ad, dil, k, cumle, neden):
         bul.append({"tur": tur, "sayfa": ad, "dil": dil, "birim": k, "cumle": cumle[:220], "neden": neden})
 
+    degisiklik_durumu(belgeler, kommit or head, ekle)
     for ad, doc in sorted(belgeler.items()):
         TR, EN = sozluk(doc)
         sablon = sablon_anahtarlari(doc)
@@ -483,6 +523,13 @@ GERCEK_YESIL_3 = [
 ]
 
 
+# denetçi #75 @56e8744 E3 (27 Eyl): vaka Teknik satırı ve "sıradaki" cümlesi #74'ü birleşmemiş/canlı değil diyor
+KIRMIZI_4 = [
+    ("vaka/recla-geo/index.html", "tr", "c365", "g"), ("vaka/recla-geo/index.html", "en", "c365", "g"),
+    ("vaka/recla-geo/index.html", "tr", "c413", "g"), ("vaka/recla-geo/index.html", "en", "c413", "g"),
+]
+
+
 def _ne_yok(maddeler_tr, maddeler_en):
     """'Bugün ne yok' başlığı + liste: en küçük sayfa."""
     TR = {"c1": "Recla'da bugün ne yok"}
@@ -527,7 +574,7 @@ def sina():
     gecici.mkdir(parents=True, exist_ok=True)
     (gecici / "robots.html").write_text(_git(KOK, KIRMIZI_KOMMIT, "robots.html") or "", encoding="utf-8")
     for kommit, kirmizi, gercek_yesil in ((KIRMIZI_KOMMIT, KIRMIZI, GERCEK_YESIL), (KIRMIZI_KOMMIT_2, KIRMIZI_2 + KIRMIZI_3, GERCEK_YESIL_2),
-                                          ("f041805", KIRMIZI_3, GERCEK_YESIL_3)):
+                                          ("f041805", KIRMIZI_3, GERCEK_YESIL_3), ("56e8744", KIRMIZI_4, [])):
         bul = _kommit_bulgu(kommit, gecici)
         if bul is None:
             print("KALDI   kırmızı kommit %s okunamadı (git geçmişi yok)" % kommit)
@@ -568,6 +615,10 @@ def sina():
         ("randevu sayfasına 'inşa ediliyor' diyen", _sahte(["Randevu sayfası, hatırlatma ve ödeme bağlantısı henüz inşa ediliyor."], ["The booking page, reminders and payment link are still being built."])),
         ("iki dilde aynı olguyu farklı sözle söyleyen birim", _sahte(["Teşhis on beş dakika sürer ve ücretsizdir. Sonuç sayıyla raporlanır."],
                                                                    ["The diagnosis is free and takes fifteen minutes; the result is reported in numbers."])),
+        ("birleşmemiş değişikliği (Cevap, #75) 'canlıya çıkınca' diye anan", _sahte(["Cevap değişikliği canlıya çıkınca aynı sorular yeniden sorulur."],
+                                                                                   ["Once the Answer change is live, the same questions are asked again."])),
+        ("birleşmiş değişikliği (Teknik, #74) 'birleşti' diye anan", _sahte(["Kurum etiketi ayrı bir değişiklikte yapıldı ve 27 Eylül'de birleşti."],
+                                                                           ["The organization tag was done in a separate change and merged on 27 September."])),
         ("durumu doğru söyleyen 'bugün ne yok' maddesi", _ne_yok(["Yapay zekâ aramasında görünürlüğü müşteri sitesine kuran robot henüz yok."],
                                                                  ["No robot yet that installs AI search visibility on client sites."])),
     ]
@@ -584,6 +635,8 @@ def sina():
         ("'Kurulu işler' listesinde randevu sayfası", _sahte(["Kurulu işler: Meta reklamı ve randevu sayfası; Google Haritalar."]), "b"),
         ("'bugün ne yok' maddesi durum söylemiyor", _ne_yok(["Görünürlük kurulumunun durumu robot listesinde yazılı."], ["Where the setup stands is on the list of robots."]), "e"),
         ("'bugün ne yok' maddesinde TR ile EN ayrışıyor", _ne_yok(["Harita görünürlüğü henüz yok."], ["Map visibility is on the list of robots."]), "e"),
+        ("birleşmiş değişikliğe (Teknik, #74) 'birleşmemişti'", _sahte(["Kurum etiketi ayrı bir değişiklikte sürüyor; bu sayfa basıldığında birleşmemişti."],
+                                                                       ["The organization tag is in a separate change; it had not been merged."]), "g"),
         ("EN'de iki cümle düşmüş birim", _sahte(["Teşhis ücretsiz. Sonuç sayıyla raporlanır. Takvim henüz hazır değil."], ["The diagnosis is free."]), "f"),
         ("tek dilde kısaltılmış ortak cümle", _sahte(["[A](https://a.example): Hizmet bölgesi sayfası. Sonuç sayısı ve fiyat yazmıyor.",
                                                       "[B](https://b.example): Uzaktan çalışıyor. Sonuç sayısı ve fiyat yazmıyor."],
@@ -599,7 +652,7 @@ def sina():
     for p in sorted(gecici.rglob("*"), reverse=True):
         p.unlink() if p.is_file() else p.rmdir()
     gecici.rmdir()
-    print("iddia eşleme sınaması: kırmızı %d · yeşil %d · kalan %d" % (len(KIRMIZI) + len(KIRMIZI_2) + 2 * len(KIRMIZI_3) + len(sentetik),
+    print("iddia eşleme sınaması: kırmızı %d · yeşil %d · kalan %d" % (len(KIRMIZI) + len(KIRMIZI_2) + 2 * len(KIRMIZI_3) + len(KIRMIZI_4) + len(sentetik),
                                                                     len(yesil) + len(GERCEK_YESIL) + len(GERCEK_YESIL_2) + len(GERCEK_YESIL_3), kalan))
     return 1 if kalan else 0
 
@@ -610,5 +663,5 @@ if __name__ == "__main__":
     kok = pathlib.Path(sys.argv[sys.argv.index("--kok") + 1]) if "--kok" in sys.argv else KOK
     bul = denetle(depo_belgeleri(kok), kok)
     yaz(bul)
-    print("iddia eşleme: bulgu %d (a %d · b %d · c %d · d %d · e %d · f %d)" % (len(bul), *[sum(b["tur"] == t for b in bul) for t in "abcdef"]))
+    print("iddia eşleme: bulgu %d (a %d · b %d · c %d · d %d · e %d · f %d · g %d)" % (len(bul), *[sum(b["tur"] == t for b in bul) for t in "abcdefg"]))
     sys.exit(1 if bul else 0)
