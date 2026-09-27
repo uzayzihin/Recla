@@ -137,18 +137,32 @@ class Kaynak:
 
 # ─── Olgu süzgeci ────────────────────────────────────────────────────────────────────────────────────────────────────
 # İç iş dili: katlanmış metinde SÖZCÜK BAŞINDA aranır (gövde araması, Recla/CLAUDE.md §1); "discipline" içindeki "cip" sayılmaz.
-IC_DIL = re.compile(r"(?<![a-z0-9])(?:robot|cip(?![a-z])|cipi|sef(?![a-z])|sefin|fis(?![a-z])|fisi|portfoy|kullanici|bilinc"
-                    r"|canli-plan|ucusta|vizyon|oturum|defter|gundogumu|eylem|konusma/|recla\.app/|kapi (?:kaldi|gecti)|musteri"
-                    r"|portal|claude|chrome|curl|whois|sonuc|tasindi|oncesinde|olculmedi|olculemedi)|\[turetildi\]|\[cikarim\]"
-                    r"|████|\d:\dx(?![a-z])")
+IC_DIL = re.compile(r"(?<![a-z0-9])(?:robot|cip(?![a-z])|cipi|sef(?:e|i|in|ten|ler[a-z]*)?(?![a-z])"
+                    r"|fis(?:e|i|in|te|ler[a-z]*)?(?![a-z])|portfoy|kullanici|bilinc|canli-plan|ucusta|vizyon|oturum|defter"
+                    r"|gundogumu|eylem|konusma/|recla\.app/|kapi (?:kaldi|gecti)|musteri(?:ler)? (?:kayd|kart|defter|portal)"
+                    r"|(?:ilk|ikinci|ucuncu) musteri|portal|claude|chrome|curl|whois|sonuc|tasindi|oncesinde|olculmedi|olculemedi"
+                    r"|ajan|orkestra|isci|pr #|commit|worktree|merge)|\[turetildi\]|\[cikarim\]|████|\d:\dx(?![a-z])"
+                    r"|(?<![0-9a-z])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{6,}(?![0-9a-z])")
 YASAK_YOL = re.compile(r"Bilinc|Robotlar/|/Users/|kayit/|\.claude|kasa\.sh|RECLA_|sk-ant|ghp_|Masters/|[\w-]+\.(?:md|py|jsonl?|tsv)\b"
-                       r"|[A-Z][A-Za-z-]{2,}:\d+|…/")
+                       r"|[A-Z][A-Za-z-]{2,}:\d+|…/"
+                       r"|(?<![\w.])[A-Z][A-Z0-9]{0,3}:\d+"
+                       r"|(?<![\w./-])(?=[A-Za-z0-9]*\d)(?=[A-Za-z0-9]*[A-Z])(?=[A-Za-z0-9]*[a-z])[A-Za-z0-9]{8}(?![\w.-])")
 EPOSTA = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
-TELEFON = re.compile(r"(?:\+90|(?<!\d)0)\s?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}")
+TELEFON = re.compile(r"(?:\+90|(?<!\d)0)\s?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}"
+                     r"|\(\d{3}\)\s?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}|(?<![\d.])[2-5]\d{2}[\s.-]\d{3}[\s.-]\d{2}[\s.-]\d{2}(?![\d.])")
 # TL/USD büyük harfle ve HARF sınırıyla (Türkçe harf dahil: "kayıtlı" içindeki "tl" fiyat değil; Recla/CLAUDE.md §1).
-FIYAT = re.compile(r"₺|(?<![^\W\d_])(?:TL|USD)(?![^\W\d_])|\$\s?\d|(?i:fiyat|ücret|indirim)")
-KOD = re.compile(r"(?<![\w/])(?:q\d{2}|[BPFKS]\d{1,2})(?![\w])")
+FIYAT = re.compile(r"₺|€|£|(?<![^\W\d_])(?:TL|USD|EUR)(?![^\W\d_])|\$\s?\d|(?<![^\W\d_])[Ll]ira|(?i:fiyat|ücret|indirim|bedel|euro|avro)")
+KOD = re.compile(r"(?<![\w/])(?:q\d{2}|[BPFKSVYD]\d{1,2})(?![\w])")
 KISI_ANAHTAR = ("karar verici", "kurucu", "sahib", "kisi", "iletisim", "gonderen", "onay adresi", "e-posta", "telefon")
+
+
+# Unvandan sonra gelen büyük harfli ad dizisi ("kurucusu Mehmet Yılmaz") ya da hitaplı ad ("Ali Hoca"): segmentte de aranır.
+KISI_KALIP = re.compile(r"(?:kurucu|sahib|sahip|müdür|yönetici|yetkili|CEO|founder|owner)[a-zçğıöşü]*\s+"
+                        r"((?:[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,}\s*){1,3})")
+HITAP = re.compile(r"[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,} (?:Hoca|Hanım|Bey)(?![a-zçğıöşü])")
+KURUM_SOZ = {"teknopark", "istanbul", "ankara", "izmir", "universitesi", "plaza", "merkezi", "sirketi", "limited", "holding",
+             "grubu", "bakanligi", "belediyesi", "mahallesi", "caddesi", "google", "github"}
+ORTAK_ADLAR = set()       # hazirla() bütün kartların kişi satırlarından doldurur: bir kartın kişisi başka portalda da 0
 
 
 def kisi_adlari(kaynak):
@@ -158,8 +172,12 @@ def kisi_adlari(kaynak):
     for anahtar, hucre in kaynak.satirlar() + kaynak.satirlar(calisma=True):
         if any(s in katla(anahtar) for s in KISI_ANAHTAR):
             for m in re.finditer(r"([A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,}(?:\s+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,}){1,2})", hucre[0]):
-                adlar.update(m.group(1).split())
-    adlar.update(re.findall(r"([A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,}) (?:Hoca|Hanım|Bey)(?![a-zçğıöşü])", kaynak.ham))
+                if not any(katla(w) in KURUM_SOZ for w in m.group(1).split()):     # kurum/yer adı dizisi kişi değil
+                    adlar.update(m.group(1).split())
+    adlar.update(re.findall(r"([A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,}) (?:Hoca|Hanım|Bey)(?![a-zçğıöşü])", kaynak.ham))
+    for m in KISI_KALIP.finditer(kaynak.ham):
+        adlar.update(m.group(1).split())
+    adlar |= ORTAK_ADLAR
     # İşletmenin kendi adındaki sözcük kişi adı sayılmaz (ör. marka bir soyadını taşıyorsa bile adı sayfada gerekir).
     kendi = {katla(w) for w in re.findall(r"[A-Za-zÇĞİÖŞÜçğıöşü]{3,}", kaynak.kart.get("sirket", "") + " " + " ".join(kaynak.kart.get("takma", [])))}
     return {a for a in adlar if katla(a) not in kendi}
@@ -201,7 +219,7 @@ def kirli(s, adlar):
         if YASAK_YOL.search(m) or ("/" in m.strip("/") and " " not in m and not re.search(r"\.[a-z]{2,}(?:/|$)", m)):
             return True
     d = s.replace("`", "").replace("**", "")
-    if YASAK_YOL.search(d) or EPOSTA.search(d) or TELEFON.search(d) or FIYAT.search(d):
+    if YASAK_YOL.search(d) or EPOSTA.search(d) or TELEFON.search(d) or FIYAT.search(d) or KISI_KALIP.search(d) or HITAP.search(d):
         return True
     sozcukler = {katla(w) for w in re.findall(r"[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]{3,}", d)}
     return any(katla(a) in sozcukler for a in adlar)
@@ -358,7 +376,7 @@ def plan_adimlari(kaynak, adlar):
                 a = temizle(ad_, adlar)
                 if not a:
                     continue
-                ay = olgular([ayrinti], adlar, ("; ", ". "))[:2]
+                ay = [o for o in olgular([ayrinti], adlar, ("; ", ". ")) if len(o.split()) > 1][:2]
                 out.append((a, ay))
             if out:
                 return out
@@ -372,7 +390,7 @@ def veri(kaynak):
     bugun = tuple(int(x) for x in str(kaynak.kart.get("bugun") or BUGUN).split("-"))
     yol = kart_yolu(kaynak)
     v = {"ad": gorunen_ad(kaynak), "kart": kaynak.ad, "yol": yol, "baslik": kart_basligi(kaynak, yol), "bolum": [],
-         "adlar": adlar, "tarih": [], "olcum_gunu": None, "sorular": []}
+         "adlar": adlar, "tarih": [], "olcum_gunu": None, "sorular": [], "calisma": bool(kaynak.calisma)}
     for kimlik, baslik, desen, yerler in BOLUMLER:
         o, t = bolum_olgulari(kaynak, adlar, desen, yerler, bugun)
         o = [x for x in o if katla(x) != katla(v["ad"])]           # yalnız adın kendisi olgu değil
@@ -417,7 +435,7 @@ def sayfa(v):
     baslik = v["baslik"] or "%s · yapay zekâ görünürlüğü durumu" % v["ad"]
     title = baslik + " · Recla"
     kimler = [b[0] for b in v["bolum"]]
-    desc = "%s için Recla çalışma durumu tek ekranda: %s." % (v["ad"], ", ".join(
+    desc = "%s için Recla çalışma durumu tek ekranda: %s." % (baslik.split(" · ")[0] if v["baslik"] else v["ad"], ", ".join(
         {"kim": "kim ve ne iş", "olcum": "başlangıç ölçümü", "acik": "bulunan açıklar", "durum": "durum",
          "siradaki": "sıradaki adımlar"}[k] for k in kimler) or "kayıt")
     son = max(v["tarih"]) if v["tarih"] else None
@@ -444,8 +462,9 @@ def sayfa(v):
                    % "".join("<li>%s</li>" % esc(q[1]) for q in v["sorular"]))
         govde.append('<section class="bolum" id="%s"><h2>%s</h2><%s class="pt-liste">%s</%s>%s</section>'
                      % (kimlik, esc(bb), tag, "".join(li), tag, ek))
-    govde.append('<p class="pt-kay">Kaynak: Recla müşteri kaydı ve çalışma dosyaları%s. Kişi adı ve iletişim bilgisi basılmaz; '
-                 'kayıtta olgusu olmayan bölüm basılmaz.</p>' % ((", son kaynak kaydı " + tarih_yazi(son)) if son else ""))
+    govde.append('<p class="pt-kay">Kaynak: Recla müşteri kaydı%s%s. Kişi adı ve iletişim bilgisi basılmaz; '
+                 'kayıtta olgusu olmayan bölüm basılmaz.</p>' % (" ve çalışma dosyaları" if v["calisma"] else "",
+                                                               (", son kaynak kaydı " + tarih_yazi(son)) if son else ""))
     url = "https://recla.app/" + v["yol"]
     doc = ('<!doctype html><html lang="tr"><head><meta charset="utf-8">'
            '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
@@ -548,6 +567,12 @@ def hazirla(kartlar, secili=None, hedef=None, kok=_OLCUM_KOK, calisma_kok=None):
     if pathlib.Path(kok) == _OLCUM_KOK:              # gerçek defter (sınamanın örnek kartı kodun içinde durur)
         kod_kapisi(kartlar)
     plan, atlanan = [], []
+    ORTAK_ADLAR.clear()
+    for k in kartlar:
+        try:
+            ORTAK_ADLAR.update(kisi_adlari(Kaynak(k, kok, calisma_kok)))
+        except Durdu:
+            pass
     for k in kartlar:
         if secili and k["ad"] not in secili:
             continue
@@ -655,6 +680,12 @@ def sina():
         temel = sayfa_ayikla(sayfa(v), "ornek")[0]
         kapilar("yeşil", temel, kay.ham, v["adlar"])
         sonuc.append(("geçti" if not FIYAT.search("alan adı kayıtlı · atlı · Kütlü") else "KALDI") + ": kayıtlı/atlı fiyat sayılmaz (§1)")
+        for ornek in ["(212) 809 34 78", "212 809 34 78", "549,99 lira", "€49", "bedeli 500", "ZV:981 dersi", "M1:227", "V25 satırı",
+                      "waxH48FI kartı", "oturum 9a1767", "şefe sorulur", "fişler hazır", "ajan koştu", "orkestra kaydı",
+                      "PR #102 açık", "kurucusu Mehmet Yılmaz", "Ali Hoca ile"]:
+            sonuc.append(("geçti" if temizle(ornek, kisi_adlari(kay)) is None else "KALDI") + ": süzgeç düşürür: " + ornek)
+        for ornek in ["Her müşteriye doğrudan yorum bağlantısı", "H1 başlığı 0", "NewsArticle 45/52", "saat 01:37 ölçümü"]:
+            sonuc.append(("geçti" if temizle(ornek, set()) else "KALDI") + ": süzgeç geçirir: " + ornek)
         sonuc.append("geçti: yeşil örnek kapılardan geçti")
         kirmizi = [
             ("kişi adı", lambda d: d.replace("</h1>", " Zeynep Kaplanoğlu</h1>", 1), "kişi adı"),
