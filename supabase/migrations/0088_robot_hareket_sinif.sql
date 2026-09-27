@@ -33,7 +33,8 @@
 --       "ikincil" = ücretsiz sağlayıcı), jeton toplamı ve nominal maliyet. İçerik, sahip, oturum OKUNMAZ. YALNIZ service_role (maliyet
 --       iş verisidir; yayına açılması şefin kararı). Okuyucuya yalnız çağrı SAYISI çıkar. Hata sayısı ████ (proxy hatayı tabloya yazmıyor).
 --   5 · okuyucular: /robots/hareket.json ve /robots/hareket-tam.json cevabına "sinif" bölümü (yalnız TOPLAM sayaçlar: sınıf başına
---       toplam · 7 gün · bugün · kaynak başına · alt döküm (araç adı dökümü H3 HARİÇ) · proxy çağrı sayısı) ve "yazici": 4. Oturum
+--       toplam · 7 gün · bugün · kaynak başına · alt döküm (araç adı dökümü H3 HARİÇ) · proxy çağrısının YALNIZ 30 günlük toplamı; gün/
+--       sağlayıcı dökümü anon'a çıkmaz, şef kararı B5) ve "yazici": 4. Oturum
 --       kimliği anon'a ÇIKMAZ. /<sahip>/hareket.json yalnız "yazici": 4 alır (müşteri portalında sınıf tablosu yok, K51).
 --
 -- SIRA (şef): 0088 canlıya uygulanınca toplayıcı sürüm 4'e KENDİLİĞİNDEN geçer (okuyucu "yazici": 4 der → yazici_surumu). Uygulanmadan
@@ -319,12 +320,9 @@ as $$
                        '{}'::jsonb),
     'alt',    coalesce((select jsonb_object_agg(sinif, d) from (select sinif, jsonb_object_agg(alt, n) d from alt group by sinif) x),
                        '{}'::jsonb),
-    'proxy',  jsonb_build_object(
-                'cagri30', coalesce((select sum((v->>'cagri')::numeric) from px), 0),
-                'cagri7',  coalesce((select sum((v->>'cagri')::numeric) from px, ayar a where (v->>'gun')::date > a.bugun - 7), 0),
-                'bugun',   coalesce((select sum((v->>'cagri')::numeric) from px, ayar a where (v->>'gun')::date = a.bugun), 0),
-                'saglayici', coalesce((select jsonb_object_agg(k, n) from (select v->>'saglayici' k, sum((v->>'cagri')::numeric) n
-                                                                          from px group by 1) y), '{}'::jsonb))
+    -- şef kararı (denetçi #89 B5): anon'a YALNIZ 30 günlük toplam; gün · 7 gün · bugün · sağlayıcı dökümü yalnız service_role
+    -- (proxy_cagri_gunluk). Müşteri verisi en az yetki; geri alınabilir (alan eklemek yeni göç).
+    'proxy',  jsonb_build_object('cagri30', coalesce((select sum((v->>'cagri')::numeric) from px), 0))
   );
 $$;
 revoke all on function robot_hareket_sinif_ozet() from public, anon, authenticated;

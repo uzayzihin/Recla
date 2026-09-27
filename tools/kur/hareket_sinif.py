@@ -135,10 +135,34 @@ KURU_BAYRAK = ("--kuru", "--dry-run", "--dry", "-n")
 _ISLEC = frozenset(("&&", "||", ";", "|", "&", "|&", ";;", "(", ")", "{", "}", "!", "\n"))
 
 
+_HEREDOC = re.compile(r"(?<!<)<<(?!<)-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
+
+
+def _heredocsuz(komut):
+    """Heredoc GÖVDELERİ atılır, komut satırlarının TAMAMI kalır (denetçi #89 B2: işleç 2. satırda olabilir). Kapanış satırı
+    bulunamayan gövde atılmaz (tırnak içindeki "<<" olabilir): şüphede satırlar komut sayılır (yapılan küçülmez)."""
+    if "<<" not in komut:
+        return komut
+    satirlar, kalan, i = komut.split("\n"), [], 0
+    while i < len(satirlar):
+        kalan.append(satirlar[i])
+        bekle = [m.group(2) for m in _HEREDOC.finditer(satirlar[i])]
+        i += 1
+        for d in bekle:
+            j = i
+            while j < len(satirlar) and satirlar[j].strip() != d:
+                j += 1
+            if j >= len(satirlar):
+                break
+            i = j + 1
+    return "\n".join(kalan)
+
+
 def _parcalar(komut):
     """Komut → kabuk işleçleriyle ayrılmış parça listeleri (her parça sözcük listesi) + yönlendirme hedefleri. shlex çözemezse
-    (kapanmamış tırnak, heredoc gövdesi) kaba bölme: tırnak içi yine sözcük sayılır. Dönüş (parçalar, yazma_yonlendirmesi)."""
-    ilk = komut.split("\n", 1)[0] if "<<" in komut else komut        # heredoc gövdesi komut değildir (ilk satır işleci taşır)
+    (kapanmamış tırnak) kaba bölme: tırnak içi yine sözcük sayılır. Heredoc gövdesi komut değildir, öteki satırların hepsi
+    sınanır. Dönüş (parçalar, yazma_yonlendirmesi)."""
+    ilk = _heredocsuz(komut)
     try:
         lx = shlex.shlex(ilk.replace("\n", " ; "), posix=True, punctuation_chars=";&|()<>")
         lx.whitespace_split = True
@@ -366,7 +390,7 @@ def ret_turu(icerik):
     if "request interrupted by user" in m or "interrupted by user" in m[:200]:
         return "kesilen"
     if re.search(r"permission|denied|not allowed|requires approval|multiple operation|shell expansion|user doesn.t want|rejected"
-                 r"|classifier|blocked|declined|auto mode|not permitted|refus|haven.t granted|izin", m[:1500]):
+                 r"|classifier|blocked|declined|auto mode|not permitted|refus|haven.t granted|(?<![a-z])izin", m[:1500]):
         return "izin"
     if re.search(r"timed out|timeout|time limit|zaman asimi", m[:1500]):
         return "zaman"

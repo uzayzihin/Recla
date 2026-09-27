@@ -1515,8 +1515,10 @@ def _dokum_satirlari(yol):
 def dokum_say(yol, kaynak, oturum, sayac, gorulen, simdi, say):
     """Bir döküm dosyası AKIŞLA okunur (belleğe alınmaz). Araç çağrısı sonucuyla eşlenir ve HS.sinifla'ya verilir; sonuç içeriği
     yalnız ret türünü bulmak için bellekte bakılır. gorulen: {"arac", "mesaj", "olay"} tekilleştirme kümeleri (kopyalanmış oturum
-    iki proje dizininde: aynı tool_use kimliği bir kez sayılır). Dönüş yok; sayac ve say güncellenir."""
-    bekleyen, sonuclar = {}, {}
+    iki proje dizininde: aynı tool_use kimliği bir kez sayılır). H25: döküm akış sırasında aynı mesaja birden çok usage satırı yazar
+    (alt ajan dökümünde çıktı jetonu ARTAN; ana oturumda eşit tekrar); mesaj başına SON satır sayılır (0083 _kosu_oku gibi, denetçi
+    #89 B1). Dönüş yok; sayac ve say güncellenir."""
+    bekleyen, sonuclar, mesajlar = {}, {}, {}
     for d in _dokum_satirlari(yol):
         t, m, ts = d.get("type"), d.get("message"), d.get("timestamp")
         try:
@@ -1526,14 +1528,8 @@ def dokum_say(yol, kaynak, oturum, sayac, gorulen, simdi, say):
         if t == "assistant" and isinstance(m, dict) and an is not None:
             mid = m.get("id") or d.get("requestId") or d.get("uuid")
             u = m.get("usage")
-            if isinstance(u, dict) and mid and mid not in gorulen["mesaj"] and m.get("model") != "<synthetic>":
-                gorulen["mesaj"].add(mid)
-                g, katman = gun_of(an), HS.model_katmani(m.get("model"))
-                for alan, v in HS.jeton_alanlari(u).items():
-                    if v:
-                        say_ekle(sayac, kaynak, oturum, g, "H25", alan, v)
-                        say_ekle(sayac, kaynak, "-", g, "H25", "%s_%s" % (alan, katman), v)
-                say_ekle(sayac, kaynak, oturum, g, "H25", "mesaj")
+            if isinstance(u, dict) and mid and m.get("model") != "<synthetic>":
+                mesajlar[mid] = (an, m.get("model"), u)                  # son satır kazanır (dosya sonunda sayılır)
             for c in m.get("content") or []:
                 if isinstance(c, dict) and c.get("type") == "tool_use" and c.get("id") and c["id"] not in gorulen["arac"]:
                     gi = c.get("input") if isinstance(c.get("input"), dict) else {}
@@ -1569,6 +1565,16 @@ def dokum_say(yol, kaynak, oturum, sayac, gorulen, simdi, say):
             gorulen["olay"].add(d.get("uuid"))
             say_ekle(sayac, kaynak, oturum, gun_of(an), "H12")
             say_ekle(sayac, kaynak, oturum, gun_of(an), "H12", "durma_kancasi")
+    for mid, (an, model, u) in mesajlar.items():
+        if mid in gorulen["mesaj"]:                                       # kopyalanmış oturum: mesaj bir kez
+            continue
+        gorulen["mesaj"].add(mid)
+        g, katman = gun_of(an), HS.model_katmani(model)
+        for alan, v in HS.jeton_alanlari(u).items():
+            if v:
+                say_ekle(sayac, kaynak, oturum, g, "H25", alan, v)
+                say_ekle(sayac, kaynak, "-", g, "H25", "%s_%s" % (alan, katman), v)
+        say_ekle(sayac, kaynak, oturum, g, "H25", "mesaj")
     for cid, (an, arac, girdi) in bekleyen.items():
         sonuc = sonuclar.get(cid)
         if sonuc is None and simdi - an < dt.timedelta(hours=YARIM_SAAT):
@@ -1784,17 +1790,35 @@ def toplayici_log_siniflari(metin):
     """Saf: launchd günlüğü (recla-hareket.log) → sayaç (kaynak "toplayici", oturum "-"). Kapsam eki (e) + tarama B #11: kesinti
     NABZIN üzerine yazılmasın, ekle-yalnız H4 olsun. Zamanlı satır: "gönderildi" → H5 gonderim. Zamansız hata satırı (betik hiç
     koşmadığı için zaman basamaz: exit 127) ÖNCEKİ zamanlı satırın gününe yazılır (yoksa sonrakinin): "No such file" → H4 dosya_yok,
-    öteki hata → H4 cikis. Günlüğün metni (yol, cevap gövdesi) pakete girmez."""
-    sayac, gun, bekleyen = {}, None, []
+    öteki hata → H4 cikis. Bir Python traceback'i (çerçeveleri, istisna satırı, zincirli "During handling…" devamı) TEK kesintidir:
+    tek H4 (denetçi #89 B3). Günlüğün metni (yol, cevap gövdesi) pakete girmez."""
+    sayac, gun, bekleyen, iz = {}, None, [], None                    # iz: None · "govde" · "son" (istisna satırı geçti) · "zincir"
     for l in metin.splitlines():
         m = _LOG_ZAMAN.match(l)
+        k = katla(l)
         if m:
-            gun = m.group(1)
+            gun, iz = m.group(1), None
             for alt in bekleyen:
                 say_ekle(sayac, "toplayici", "-", gun, "H4")
                 say_ekle(sayac, "toplayici", "-", gun, "H4", alt)
             bekleyen = []
-        k = katla(l)
+        elif iz == "govde":
+            if not l.strip() or l[:1] in (" ", "\t"):
+                continue
+            iz = "son"                                                    # istisna satırı: aynı kesintinin parçası
+            continue
+        elif iz:
+            if not l.strip():
+                continue
+            if "during handling of the above exception" in k or "above exception was the direct cause" in k:
+                iz = "zincir"
+                continue
+            if iz == "zincir" and "traceback (most recent call last)" in k:
+                iz = "govde"
+                continue
+            iz = None                                                     # traceback bitti: satır olağan yoldan sayılır
+        if not m and "traceback (most recent call last)" in k:
+            iz = "govde"
         alt = None
         if "no such file" in k or "command not found" in k:
             alt = "dosya_yok"
@@ -3012,7 +3036,10 @@ def sina_sinif(kok):
     (alt / "agent-a1a1a1a1a1a1a1a1a.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in (
         a(300, "m5", "claude-haiku-4-5", [("v1", "Grep", {"pattern": "Kırlangıç"}), ("v2", "Bash", {"command": "cat " + YOL})],
           {"input_tokens": 1, "output_tokens": 2}),
-        r(299, [("v1", "Kırlangıç", False), ("v2", "The user doesn't want to proceed with this tool use.", True)]))), encoding="utf-8")
+        r(299, [("v1", "Kırlangıç", False), ("v2", "The user doesn't want to proceed with this tool use.", True)]),
+        # B1 (denetçi #89): alt ajan dökümü akış sırasında aynı mesaja ARTAN usage yazar; mesaj başına SON satır sayılır
+        a(298, "m6", "claude-haiku-4-5", [], {"input_tokens": 1, "output_tokens": 5}),
+        a(298, "m6", "claude-haiku-4-5", [], {"input_tokens": 1, "output_tokens": 50}))), encoding="utf-8")
     dosyalar_once = sorted(str(p) for p in kok.rglob("*"))
 
     sayac, osay = oku_oturum(C, simdi)
@@ -3033,7 +3060,9 @@ def sina_sinif(kok):
     assert {x: o("H10", x) for x in ("kullanici", "oturumlar_arasi", "bildirim")} == {"kullanici": 2, "oturumlar_arasi": 1, "bildirim": 1}
     assert o("H10") == 4 and o("H12") == 3 and o("H12", "oturum_basi") == 1 and o("H12", "durma_kancasi") == 1
     assert {x: o("H25", x) for x in HS.H25_ALT} == {"girdi": 15, "cikti": 120, "onbellek_okuma": 1000, "onbellek_yazma": 50, "mesaj": 2}
-    assert o("H25", "cikti_buyuk", ot="-") == 100 and o("H25", "cikti_orta", ot="-") == 20 and o("H25", "cikti", k="ajan") == 2
+    assert o("H25", "cikti_buyuk", ot="-") == 100 and o("H25", "cikti_orta", ot="-") == 20
+    aj25 = {x: o("H25", x, k="ajan") for x in ("girdi", "cikti", "mesaj")}
+    assert aj25 == {"girdi": 2, "cikti": 52, "mesaj": 2}, "artan usage: mesaj başına son satır (2 + 50): %s" % aj25
     assert o("H25", "") == 0, "jetonun sınıf toplamı yok (birimler toplanmaz)"
     # S5 · dış kaynakların saf dönüştürücüleri
     d, dsay = dagitim_siniflari([{"createdAt": utc(60), "environment": "Production", "latestStatus": {"state": "SUCCESS"}, "sha": "9f3c2a1"},
@@ -3067,10 +3096,16 @@ def sina_sinif(kok):
             ng("H10", "webhook"), ng("H12", "zamanli"), ng("H6")) == (4, 1, 1, 1, 1, 1, 2, 1, 0), n8
     log = ("2026-09-26 23:00:00 gönderildi: 10 satır → 200 · {\"ok\":true}\n" +
            "/bin/bash: /Users/ali/Documents/Recla/hareket-toplayici/tools/launchd/hareket-topla.sh: No such file or directory\n" * 2 +
-           "2026-09-27 08:37:00 gönderildi: 12 satır → 200 · {}\nTraceback (most recent call last):\n2026-09-27 09:00:00 gönderildi: 1 satır → 200\n")
+           "2026-09-27 08:37:00 gönderildi: 12 satır → 200 · {}\nTraceback (most recent call last):\n2026-09-27 09:00:00 gönderildi: 1 satır → 200\n"
+           # B3 (denetçi #89): tek kesintinin (zincirli) traceback'i TEK H4; ardından gelen ayrı "No such file" ayrı sayılır
+           "Traceback (most recent call last):\n  File \"/x/hareket.py\", line 9, in <module>\n    raise HareketDurdu(\"kapı\")\n"
+           "HareketDurdu: kapı durdu\n\nDuring handling of the above exception, another exception occurred:\n\n"
+           "Traceback (most recent call last):\n  File \"/x/hareket.py\", line 12, in <module>\n    sys.exit(2)\nSystemExit: 2\n"
+           "/bin/bash: /x/hareket-topla.sh: No such file or directory\n")
     tl = toplayici_log_siniflari(log)
     tg = lambda g, s, x="": tl.get(("toplayici", "-", g, s, x), 0)
-    assert (tg("2026-09-26", "H4", "dosya_yok"), tg("2026-09-26", "H5", "gonderim"), tg(G, "H4", "cikis"), tg(G, "H5", "gonderim")) == (2, 1, 1, 2), tl
+    assert (tg("2026-09-26", "H4", "dosya_yok"), tg("2026-09-26", "H5", "gonderim"), tg(G, "H4", "cikis"), tg(G, "H5", "gonderim"),
+            tg(G, "H4", "dosya_yok"), tg(G, "H4")) == (2, 1, 2, 2, 1, 3), tl
     kd = kod_siniflari("\x1e2026-09-27T10:00:00+03:00\n\n 3 files changed, 40 insertions(+), 2 deletions(-)\n\x1e2026-09-27T11:00:00+03:00\n\n"
                        " 1 file changed, 1 deletion(-)\n")
     assert {k[4]: v for k, v in kd.items()} == {"commit": 2, "dosya": 4, "eklenen": 40, "silinen": 3}, kd

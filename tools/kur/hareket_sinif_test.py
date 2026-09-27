@@ -43,6 +43,9 @@ RET = [("Exit code 1\nTraceback", "cikis"), ("Permission to use Bash has been de
        ("InputValidationError: x is required", "arac"), ("[Request interrupted by user for tool use]", "kesilen"),
        ("tuhaf bir şey oldu", "diger"), ([{"type": "text", "text": "Exit code 127"}], "cikis"),
        ("Exit code 1\nls: Permission denied", "cikis")]   # kabuk çıktısındaki "denied" izin reddi DEĞİL, çıkış kodu
+# B4 (denetçi #89): "izin" gövdesi sol kenarlı; "dizin", "sizin" izin reddi değil (\\b YASAK, CLAUDE.md §1)
+RET_TR = [("ls: dizin bulunamadı", "diger"), ("sizin için hazırlandı", "diger"), ("Bu komuta izin verilmedi", "izin"),
+          ("İzin reddedildi", "izin"), ("izinsiz yazma engellendi", "izin"), ("(izin yok)", "izin")]
 
 
 def sin(arac, girdi=None, hata=False, icerik="ok"):
@@ -80,6 +83,16 @@ class Bash(unittest.TestCase):
         self.assertIn("H13", sin("Bash", {"command": "sleep 30; gh pr checks 5"})[0])
         self.assertNotIn("H13", sin("Bash", {"command": "echo 'wait for it'"})[0])
 
+    def test_cok_satirli_heredoc(self):
+        """B2 (denetçi #89): heredoc işleci 2. satırdaysa komutun TAMAMI sınanır; heredoc gövdesi komut sayılmaz."""
+        yapma = ["cd /tmp\ncat > a.txt <<'EOF'\nx\nEOF", "cd /x\npython3 - <<'EOF'\nprint(1)\nEOF",
+                 "git status\ntee out.txt <<EOF\ny\nEOF", "cd /x\ncat <<'EOF' | sh\nls\nEOF",
+                 "cat <<'EOF'\nok\nEOF\nrm -f x", "ls\ncat <<-SON >> log.txt\n\tz\n\tSON"]
+        self.assertEqual([c for c in yapma if HS.bash_okuma(c)], [], "heredoc'lu çok satırlı yapma okuma sayıldı")
+        self.assertIn("H5", sin("Bash", {"command": yapma[0]})[0])
+        okuma = ["cd /x\ncat <<'EOF'\nrm -rf / > f\nEOF", "git log -1\ngrep -c x <<EOF\npython3 y.py\nEOF\nls"]
+        self.assertEqual([c for c in okuma if not HS.bash_okuma(c)], [], "heredoc gövdesi komut sayıldı")
+
 
 class Arac(unittest.TestCase):
     def test_bolusum(self):
@@ -110,7 +123,7 @@ class Arac(unittest.TestCase):
         self.assertEqual(HS.sinifla("Bash", {"command": "ls"}, None), ({"H3"}, None), "sonuç yoksa yalnız denenen")
 
     def test_ret(self):
-        for icerik, beklenen in RET:
+        for icerik, beklenen in RET + RET_TR:
             self.assertEqual(HS.ret_turu(icerik), beklenen, icerik)
         s, r = sin("Bash", {"command": "ls"}, False, "Exit code 2\nls: x: No such file")
         self.assertEqual((s, r), ({"H3", "H4"}, "cikis"), "is_error işaretsiz exit≠0 da başarısızdır")

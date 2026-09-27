@@ -219,6 +219,9 @@ def main():
     si = d.get("sinif") or {}
     kontrol("anon /robots okuyucusu: yazici 4 + sinif (toplam · g7 · bugün · kaynak · alt · proxy)",
             d.get("yazici") == 4 and set(si) >= {"toplam", "g7", "bugun", "kaynak", "alt", "proxy", "sv"}, (o + e)[:200])
+    # B5 (denetçi #89, şef kararı): anon proxy'den YALNIZ toplam çıkar (gün/7 gün/bugün/sağlayıcı dökümü yok; müşteri verisi en az yetki)
+    kontrol("anon proxy bölümü yalnız toplam: {cagri30} (bugün · 7 gün · sağlayıcı dökümü yok)",
+            set((si.get("proxy") or {}).keys()) == {"cagri30"}, json.dumps(si.get("proxy"))[:200])
     oturumlar = {x[1] for p in sinif_paket for x in p["siniflar"] if x[1] != "-"}
     metin = json.dumps(d)
     kontrol("anon cevabında oturum kısa kimliği 0/%d · H3 araç dökümü yok · maliyet yok" % len(oturumlar),
