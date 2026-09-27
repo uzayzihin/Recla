@@ -2576,7 +2576,7 @@ html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
     },
     // Boştayken yazı ölçülmüş son işten gelir (son_hareket · 0070); veri yoksa uydurmaz.
     bosta: function(gunOnce){
-      if (gunOnce == null) bostaYazi = 'Henüz iş yok';
+      if (gunOnce == null) bostaYazi = 'Henüz iş vermedin';
       else if (gunOnce === 0) bostaYazi = 'Son iş bugün';
       else if (gunOnce === 1) bostaYazi = 'Son iş dün';
       else bostaYazi = 'Son iş ' + gunOnce + ' gün önce';
@@ -5265,20 +5265,21 @@ function rcBaslangicKarti(){
     // Giriş yapılmamış: ne yapacağını ANLAT, tek dokunuşluk giriş ver.
     kart.innerHTML = ''
       + '<div class="v2-giris__robot" data-v2-robot data-boyut="88"></div>'
+      + '<p class="v2-giris__etiket">Recla robotu</p>'
       + '<h1 class="v2-giris__baslik">Müşterini bulur, mesajını yazar, sen onaylarsın.</h1>'
       + '<p class="v2-giris__alt">Ne sattığını bir cümleyle yaz. Girişten hemen sonra bu işi alabilecek işletmeleri aramaya başlarım.</p>'
       + '<div class="rc-ilkis">'
       +   '<label class="rc-ilkis__lbl" for="rc-ilkis-input">Ne satıyorsun?</label>'
       +   '<input class="rc-ilkis__kutu" id="rc-ilkis-input" type="text" autocomplete="off"'
-      +     ' placeholder="Örn: Kadıköy&#39;deki kuaförlere temizlik hizmeti satıyorum" />'
+      +     ' placeholder="Örn: Kuaförlere temizlik hizmeti" />'
       + '</div>'
       + '<button class="rc-bas__giris" type="button" data-rc-bas-giris>Google ile devam et</button>'
-      + '<p class="rc-bas__not">Google ile <b>10 saniyede</b> girersin: yalnız kimlik. '
+      + '<p class="rc-bas__not">Google ile girersin: yalnız kimlik. '
       +   'Gmail\'i <b>göndermek istediğinde</b> bağlarsın.</p>'
       + '<ol class="v2-mek" aria-label="Nasıl çalışır">'
-      +   '<li><span class="v2-mek__no">1</span><b>Bulur</b><span>Seçtiğin ilçe ve segmentteki firmaları çıkarır. Her kayda kaynak bağlantısı iliştirir: uydurma satır yazmaz.</span></li>'
+      +   '<li><span class="v2-mek__no">1</span><b>Bulur</b><span>Seçtiğin ilçe ve sektördeki firmaları çıkarır. Her kayda kaynak bağlantısı iliştirir: uydurma satır yazmaz.</span></li>'
       +   '<li><span class="v2-mek__no">2</span><b>Yazar</b><span>Her firmaya, o firmanın sitesinde gerçekten gördüğü bir ayrıntıyla yazar. Göremediyse o firmayı atlar.</span></li>'
-      +   '<li><span class="v2-mek__no">3</span><b>Onayına sunar</b><span>Hiçbir mesaj sen görmeden gitmez. Onayla, düzelt ya da ele. Karar hep sende.</span></li>'
+      +   '<li><span class="v2-mek__no">3</span><b>Onayına sunar</b><span>Hiçbir mesaj sen görmeden gitmez. Onayla, düzelt ya da çıkar. Karar hep sende.</span></li>'
       + '</ol>';
     /* eski blok:`
       <div class="rc-bas__baslik" hidden>Robot ne yapıyor?</div>
@@ -12748,8 +12749,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                   <span class="rc-welcome__core-title">Durum</span>
                   <button class="rc-welcome__core-chip ${mailOk ? 'is-ok' : 'is-warn'}" data-core-act="settings" type="button" title="Mail kanalı">${mailOk ? '✓' : '⚠'} Mail</button>
                   ${geminiOk ? '<button class="rc-welcome__core-chip is-ok" data-core-act="settings" type="button" title="Kendi Gemini anahtarın bağlı">✓ AI</button>' : ''}
-                  <button class="rc-welcome__core-chip ${hunterOk ? 'is-ok' : 'is-warn'}" data-core-act="settings" type="button" title="Hunter anahtarı: lead'lerin mail adresini bulur">${hunterOk ? '✓' : '⚠'} Mail bulma</button>
-                  <button class="rc-welcome__core-chip" data-core-act="settings" type="button" title="Tier: günlük AI cap">${planUi}</button>
                   ${sandboxOn ? '<button class="rc-welcome__core-chip is-sandbox" data-core-act="settings" type="button" title="Test modu açık: gerçek gönderim yok">🧪 Test</button>' : ''}
                 </div>
               `;
@@ -12803,36 +12802,12 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               ${hotLeadsHtml}
               ${followupAlert}
               ${teamHtml}
-              <div class="rc-welcome__group-title">Hızlı aksiyon</div>
+              <div class="rc-welcome__group-title">Şunu dene</div>
               <div class="rc-welcome__chips">
-                <button class="rc-welcome__chip rc-welcome__chip--action" data-action="approvals">📤 Onay kuyruğu</button>
-                <button class="rc-welcome__chip rc-welcome__chip--action" data-action="customers">👥 Müşteriler</button>
-                <button class="rc-welcome__chip rc-welcome__chip--action" data-action="reports">📊 Gelen Cevaplar</button>
-                <button class="rc-welcome__chip rc-welcome__chip--action" data-action="settings">⚙️ Ayarlar</button>
-              </div>
-              <div class="rc-welcome__group-title">Agentic Team (lazer focus)</div>
-              <div class="rc-welcome__chips">
-                <button class="rc-welcome__chip rc-welcome__chip--action" data-prefill="Bu iş için bir Agentic Team kur. 4-6 lazer focus tag belirle (her biri TEK KELIME, max 10 karakter, ürünün/işin doğrudan parçaları). Her tag için 1 cümle: ne araştıracak, hangi tool çağıracak. Sonra hepsini aynı planın parçası olarak koordine et. Otomatik mod, düzeltmek istersem söylerim.">🐜 Otomatik takım kur</button>
-                <button class="rc-welcome__chip rc-welcome__chip--action" data-team-manual>✏️ Kendim seçeyim</button>
-              </div>
-              <div class="rc-team-builder" data-team-builder hidden>
-                <div class="rc-team-builder__hint">Her tag <b>tek kelime</b> ve <b>max 10 karakter</b>. Maksimum 6 tag.</div>
-                <div class="rc-team-builder__tags" data-team-tags></div>
-                <div class="rc-team-builder__row">
-                  <input type="text" class="rc-team-builder__in" data-team-input maxlength="10" placeholder="örn: HALI, FİYAT, KARGO" autocomplete="off" />
-                  <button class="rc-team-builder__add" data-team-add>+ Ekle</button>
-                </div>
-                <div class="rc-team-builder__row">
-                  <button class="rc-team-builder__send" data-team-send disabled>Takımı kur</button>
-                  <button class="rc-team-builder__cancel" data-team-cancel>İptal</button>
-                </div>
-              </div>
-              <div class="rc-welcome__group-title">Reader Claud'a sor</div>
-              <div class="rc-welcome__chips">
-                <button class="rc-welcome__chip" data-prefill="Bekleyen lead'leri göster">📋 Bekleyenleri göster</button>
+                <button class="rc-welcome__chip" data-prefill="Bekleyen lead'leri göster">Bekleyenleri göster</button>
                 <button class="rc-welcome__chip" data-prefill="${icpSnippet ? icpSnippet.replace(/"/g,"'") + ' segmentinde 10 yeni lead ara' : 'Yeni lead ara'}">Yeni müşteri adayı ara</button>
-                <button class="rc-welcome__chip" data-prefill="Bugün ne oldu? Sayıları ve bekleyen işleri özetle.">📊 Bugünün özeti</button>
-                <button class="rc-welcome__chip" data-prefill="En sıcak 3 lead'e email taslağı çıkar, onaya bırak.">✉️ Sıcak lead'lere email</button>
+                <button class="rc-welcome__chip" data-prefill="Bugün ne oldu? Sayıları ve bekleyen işleri özetle.">Bugünün özeti</button>
+                <button class="rc-welcome__chip" data-prefill="En sıcak 3 lead'e email taslağı çıkar, onaya bırak.">En sıcak 3 adaya e-posta taslağı</button>
               </div>
             `;
             stream.appendChild(welcome);
@@ -18104,6 +18079,22 @@ body:not(.v2-girisli) #goCatalog,body:not(.v2-girisli) .rc-bell-icon{visibility:
 /* ── Alt sayfalar (Onay · Cevaplar · Müşteriler) geniş ekranda ────── */
 @media (min-width:1024px){
   body.v2-girisli #rc-drawer-sheet{left:var(--v2-side) !important}
+}
+
+/* ── Öz-denetim 1. tur (soğuk okur) ───────────────────────────────── */
+/* Selam tek yerde: robotun altındaki soru. Akıştaki eski selam satırı çekilir. */
+.rc-welcome__hi{display:none}
+.v2-giris__etiket{margin:-6px 0 0;text-align:center;font:600 12px/1 var(--v2-yazi);letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
+/* Dokunma hedefi en az 44px */
+.dz-nav,.v2-side__yeni,.v2-side__ayar,.v2-side__yardim,.dz-recent{min-height:44px;box-sizing:border-box}
+.rc-plus,#rc-mic,.rc-send{width:44px;height:44px}
+.rc-msg-clear{min-width:36px;min-height:36px}
+.rc-checklist__item{min-height:44px;box-sizing:border-box}
+.rc-welcome__chip,.rc-welcome__core-chip{min-height:40px}
+@media (max-width:420px){
+  .rc-comp-row{gap:4px}
+  .rc-model-pill{padding:0 2px;gap:4px;font-size:12.5px}
+  .rc-model-pill svg{width:14px;height:14px}
 }
 </style>
 </body>

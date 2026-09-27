@@ -79,7 +79,7 @@ test('robot hâlleri yalnız gerçek olayla değişir', () => {
     assert.equal(robot.dataset.hal, hal, mod);
   }
   v2.mod('error'); assert.equal(yazi.textContent, '! Hata oldu', 'hata renkle değil yazıyla');
-  v2.bosta(null); v2.mod('idle'); assert.equal(yazi.textContent, 'Henüz iş yok', 'veri yoksa uydurmaz');
+  v2.bosta(null); v2.mod('idle'); assert.equal(yazi.textContent, 'Henüz iş vermedin', 'veri yoksa uydurmaz');
   v2.bosta(0); assert.equal(yazi.textContent, 'Son iş bugün');
   v2.bosta(4); assert.equal(yazi.textContent, 'Son iş 4 gün önce');
 });
