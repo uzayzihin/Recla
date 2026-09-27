@@ -654,8 +654,12 @@ def ust(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">
 # JS kapalıyken panel açık durur (gizleme yalnız html.js altında; hareket_kapisi ile aynı ilke). Ders: VD3XtFoP "one CTA,
 # minimal navigation and a clean conversion flow." · 01M0TQER954B12GZPNR0K228JT (tek dönüşüm; yatırım silik).
 # Bağlantılar kök yollu ("/#geo"): başlık başka sayfaya da taşınabilsin.
+# THE RUN KEYBOARD menü hedefi: tek sabit; test/landing-v6 buradan okur. Kayıt 02-METIN-v6.md:545 K32 → /robots/hareket.
+# Kullanıcı 27 Eyl 23:4x "/app'e mi gidecek?" diye sordu; K57 ders kararı (plan-anlik/20260927-ders-kararlari-12.md, 28 Eyl):
+# hedef /robots/hareket, değişmez; /app menü hedefi olmaz (ayrı sessiz "Giriş" bağlantısı /app yeniden inşa edilince).
+RUN_KEYBOARD_HEDEF = "/robots/hareket"
 MENU = (("/#geo", "GEO robotu", "THE GEO ROBOT", None),
-        ("/robots/hareket", "Koşu klavyesi", "THE RUN KEYBOARD",
+        (RUN_KEYBOARD_HEDEF, "Koşu klavyesi", "THE RUN KEYBOARD",
          ("Robotların hareketleri saatiyle açık kayıtta.", "The robots' moves, with their times, in the open log.")),
         ("/hakkimizda", "Hakkımızda", "ABOUT", None),
         ("/iletisim", "İletişim", "CONTACT", None))

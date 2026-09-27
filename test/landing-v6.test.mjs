@@ -20,7 +20,9 @@ const ENV = JSON.parse(readFileSync(path.join(KOK, 'tools/kur/envanter-son.json'
 // v6 2.1 · 04-TEL-CERCEVE-OLCUM §1 "Bölüm sırası" (A1: kanıt hero'nun hemen altında).
 const SIRA = ['hero', 'kanit', 'problem', 'geo', 'fayda', 'misyon', 'teklif', 'itiraz', 'sss', 'hakkimizda', 'son'];
 // v6 2.2 · IMG_4031 (kullanıcının el yazısı menüsü): 4 bağlantı + 1 silik = 5 (01-DENETIM §6 ölçüt 3: ≤ 5).
-const MENU = ['/#geo', '/robots/hareket', '/hakkimizda', '/iletisim', '/yatirimci'];
+// THE RUN KEYBOARD hedefi açık karar (K32 ↔ kullanıcının "/app" sorusu): tek sabit kur_ortak.RUN_KEYBOARD_HEDEF'ten okunur.
+const RUN_KEYBOARD_HEDEF = readFileSync(path.join(KOK, 'tools/kur/kur_ortak.py'), 'utf8').match(/^RUN_KEYBOARD_HEDEF = "([^"]+)"$/m)?.[1];
+const MENU = ['/#geo', RUN_KEYBOARD_HEDEF, '/hakkimizda', '/iletisim', '/yatirimci'];
 // v6 2.16 İ1-İ8'in sayfada kalanları + canlı formdan/ortak şemadan gelen dört cümle. Katlanmış, birebir.
 const IZINLI = {
   'the run keyboard': 'v6 İ1 menü öğesi (S2 "hayır": klavye metaforu kullanıcının)',
@@ -122,6 +124,11 @@ test('yeşil: basılı ana sayfa v6 iskeletini ve ölçütlerini taşıyor', () 
   assert.deepEqual(denetle(SAYFA), []);
 });
 
+test('yeşil: RUN KEYBOARD hedefi tek sabitten okunuyor ve menüde o hedef duruyor', () => {
+  assert.ok(RUN_KEYBOARD_HEDEF, 'kur_ortak.RUN_KEYBOARD_HEDEF okunamadı');
+  assert.ok(SAYFA.includes(`<a href="${RUN_KEYBOARD_HEDEF}"><span data-i18n="`), 'menüde RUN KEYBOARD hedefi yok');
+});
+
 test('yeşil: izin listesindeki her cümle sayfada gerçekten var (bayat izin yok)', () => {
   const { tr, en } = metinler(SAYFA);
   const var_ = new Set([...tr.slice(1), ...en].flatMap((t) => trKatla(t).split(/[.!?·\n]/).map((c) => c.replace(/[^a-z0-9]+/g, ' ').trim())));
@@ -131,6 +138,7 @@ test('yeşil: izin listesindeki her cümle sayfada gerçekten var (bayat izin yo
 // Kırmızı: her mutasyon kendi kapısında DURMALI. Önce e5029fc (main, 27 Eyl) hâli: <nav> yoktu.
 const KIRMIZI = [
   ['menü barı yok (main e5029fc hâli: <nav> 0)', (h) => h.replace(/<nav\b[\s\S]*?<\/nav>/, ''), 'başlıkta <nav'],
+  ['RUN KEYBOARD hedefi sabitten sapar', (h) => h.replace(`<a href="${RUN_KEYBOARD_HEDEF}"><span`, '<a href="/app"><span'), 'menü bağlantıları'],
   ['menüye altıncı bağlantı', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a href="/bulten">Bülten</a><a class="silik" href="/yatirimci">'), 'menü bağlantıları'],
   ['yatırım bağlantısı düğme', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a class="pill" href="/yatirimci">'), 'silik değil'],
   ['kanıt hero\'nun altından iner', (h) => h.replace('id="kanit"', 'id="kanit-x"').replace('id="problem"', 'id="kanit"').replace('id="kanit-x"', 'id="problem"'), 'bölüm sırası'],
