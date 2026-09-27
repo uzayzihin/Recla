@@ -369,21 +369,27 @@ def sinif_html(m, k, o):
               "Sayılar canlı okuyucudan." % (itr, str_, str_))
         en = ("The classes are counted apart and not added up: one tool call can be both tried and read. Window %s – %s, last day %s. "
               "The numbers come from the live reader." % (ien, sen, sen))
+        # Okunamayan kaynak eki AYRI span'da: /robots'un özet cevabı kaynak durumu taşımaz; betik pencere cümlesini her cevapta
+        # yazar, eki yalnız kaynak durumu gelince (denetçi #97 @4b98229: ek yüzünden pencere günü de basılı kalıyordu).
         oku = [KAYNAK_AD.get(a, ("bir kaynak", "one source")) for a in o.get("okunamayan") or []]
         if len(oku) == 1:
-            tr += " Şu an okunamayan kaynak: %s; bu kaynağın hareketi sayılara girmedi." % oku[0][0]
-            en += " Source not readable right now: %s; its activity is not in the counts." % oku[0][1]
+            ek = ("Şu an okunamayan kaynak: %s; bu kaynağın hareketi sayılara girmedi." % oku[0][0],
+                  "Source not readable right now: %s; its activity is not in the counts." % oku[0][1])
         elif oku:
-            tr += " Şu an okunamayan kaynaklar: %s; bu kaynakların hareketi sayılara girmedi." % ", ".join(x[0] for x in oku)
-            en += " Sources not readable right now: %s; their activity is not in the counts." % ", ".join(x[1] for x in oku)
+            ek = ("Şu an okunamayan kaynaklar: %s; bu kaynakların hareketi sayılara girmedi." % ", ".join(x[0] for x in oku),
+                  "Sources not readable right now: %s; their activity is not in the counts." % ", ".join(x[1] for x in oku))
+        else:
+            ek = None
     else:
         tr = ("Sınıf sayaçları bu basımda ölçülemedi: canlı okuyucu okunamadı. Sayı uydurulmaz; canlı akış bağlanınca burada yazar.")
         en = ("The class counters could not be measured for this snapshot: the live reader could not be read. No number is made up; "
               "once the live feed is connected, they appear here.")
+        ek = None
     return ('<div class="hk-sinif" data-hk-sinif><p class="hk-baslik">' + m.s("Her şey hareket: okunan · denenen · yapılan · üretilen",
                                                                           "Everything is activity: read · tried · done · produced")
             + '</p><div class="hk-sayac">' + kutu + "</div>"
-            + '<p class="hk-alt"><span data-hk-sinif-metin%s>' % (" data-hk-sinif-kaynak" if sn and o.get("okunamayan") else "") + m.s(tr, en) + "</span> " + k("a0GjG6td", "XJUqWH34") + "</p></div>")
+            + '<p class="hk-alt"><span data-hk-sinif-metin>' + m.s(tr, en) + "</span> <span data-hk-sinif-kaynak>"
+            + (m.s(*ek) if ek else "") + "</span> " + k("a0GjG6td", "XJUqWH34") + "</p></div>")
 
 
 def bolum(m, v, k, sinif=_SINIF_CANLI):
@@ -461,8 +467,8 @@ JS = r"""
   var KANIT_AD=__KANIT_AD__, SINAMA=__SINAMA__, KONUSMA=__KONUSMA__;
   /* Her şey hareket (0088 sinif): yalnız sayı yazılır; anahtar H1-H26, değer negatif olmayan tamsayı, yoksa basılı hâl kalır. */
   var SINIF=__SINIF__, SKAYNAK=__SKAYNAK__;
-  var MS={tr:{g7:"7 günde ",son:" · son gün ",m1:"Sınıflar ayrı sayılır ve toplanmaz: bir araç çağrısı hem denenen hem okunan olabilir. Pencere ",m2:", son gün ",m3:". Sayılar canlı okuyucudan.",ok1:" Şu an okunamayan kaynak: ",ok2:"; bu kaynağın hareketi sayılara girmedi.",okn1:" Şu an okunamayan kaynaklar: ",okn2:"; bu kaynakların hareketi sayılara girmedi."},
-          en:{g7:"7 days ",son:" · last day ",m1:"The classes are counted apart and not added up: one tool call can be both tried and read. Window ",m2:", last day ",m3:". The numbers come from the live reader.",ok1:" Source not readable right now: ",ok2:"; its activity is not in the counts.",okn1:" Sources not readable right now: ",okn2:"; their activity is not in the counts."}};
+  var MS={tr:{g7:"7 günde ",son:" · son gün ",m1:"Sınıflar ayrı sayılır ve toplanmaz: bir araç çağrısı hem denenen hem okunan olabilir. Pencere ",m2:", son gün ",m3:". Sayılar canlı okuyucudan.",ok1:"Şu an okunamayan kaynak: ",ok2:"; bu kaynağın hareketi sayılara girmedi.",okn1:"Şu an okunamayan kaynaklar: ",okn2:"; bu kaynakların hareketi sayılara girmedi."},
+          en:{g7:"7 days ",son:" · last day ",m1:"The classes are counted apart and not added up: one tool call can be both tried and read. Window ",m2:", last day ",m3:". The numbers come from the live reader.",ok1:"Source not readable right now: ",ok2:"; its activity is not in the counts.",okn1:"Sources not readable right now: ",okn2:"; their activity is not in the counts."}};
   var AY={tr:__AY__,en:__AY_EN__};
   var M={tr:{canli:"Canlı · son güncelleme ",durdu:"Akış durdu · son güncelleme ",durdu2:". Liste o anki hâliyle duruyor; toplayıcı yeniden yazınca kendiliğinden güncellenir.",sayfa:"sayfa",degisiklik:" · değişiklik ",hareket:" hareket",takilan:" geçmedi ya da hata verdi",sinama:" sınama ya da eski sürüm",konusma:" konuşma kaydı",konusma1:"Konuşma kaydı bu sayılara girmez, ayrı sayılır: son 24 saatte ",konusma2:", 7 günde ",okunamadi:"Canlı akış okunamadı; aşağıdaki liste basılı son durumdur. 5 dakikada bir yeniden denenir."},
          en:{canli:"Live · last update ",durdu:"Feed stopped · last update ",durdu2:". The list stays as it was; it refreshes on its own when the collector writes again.",sayfa:"page",degisiklik:" · change ",hareket:" actions",takilan:" did not pass or failed",sinama:" test or old-version runs",konusma:" conversation records",konusma1:"Conversation records are not in these numbers; they are counted separately: last 24 hours ",konusma2:", last 7 days ",okunamadi:"The live feed could not be read; the list below is the printed snapshot. Retried every 5 minutes."}};
@@ -558,14 +564,17 @@ JS = r"""
       if(b) b.textContent=String(sn.toplam[h]||0);
       if(a){ a.removeAttribute("data-i18n"); a.textContent=MS[l].g7+(sn.g7[h]||0)+MS[l].son+(sn.bugun[h]||0); }
     });
-    var mt=kap.querySelector("[data-hk-sinif-metin]"); if(!mt) return;
-    var t=MS[l].m1+gunAd(sn.ilk_gun,l)+" – "+gunAd(sn.son_gun,l)+MS[l].m2+gunAd(sn.son_gun,l)+MS[l].m3;
-    if(v.kaynaklar&&typeof v.kaynaklar==="object"){
+    /* Pencere cümlesi her geçerli cevapta yazılır. Okunamayan kaynak eki yalnız cevap kaynak durumunu taşıyınca (/robots/hareket);
+       /robots'un özet cevabı taşımaz: ek basılı hâliyle kalır. */
+    var mt=kap.querySelector("[data-hk-sinif-metin]");
+    if(mt){ mt.removeAttribute("data-i18n"); mt.textContent=MS[l].m1+gunAd(sn.ilk_gun,l)+" – "+gunAd(sn.son_gun,l)+MS[l].m2+gunAd(sn.son_gun,l)+MS[l].m3; }
+    var ke=kap.querySelector("[data-hk-sinif-kaynak]");
+    if(ke&&v.kaynaklar&&typeof v.kaynaklar==="object"){
       var ok=Object.keys(v.kaynaklar).sort().filter(function(x){ var d=v.kaynaklar[x]; return d&&d.durum==="okunamadi"; })
         .map(function(x){ var ad=SKAYNAK[x]; return ad?ad[l==="en"?1:0]:(l==="en"?"one source":"bir kaynak"); });
-      if(ok.length===1) t+=MS[l].ok1+ok[0]+MS[l].ok2; else if(ok.length) t+=MS[l].okn1+ok.join(", ")+MS[l].okn2;
-    } else if(mt.hasAttribute("data-hk-sinif-kaynak")) return;   /* özet cevabı kaynak durumu taşımaz: basılı not kalır */
-    mt.removeAttribute("data-i18n"); mt.textContent=t;
+      ke.removeAttribute("data-i18n");
+      ke.textContent=ok.length===1?MS[l].ok1+ok[0]+MS[l].ok2:(ok.length?MS[l].okn1+ok.join(", ")+MS[l].okn2:"");
+    }
   }
   function yenile(){
     if(document.hidden||!window.fetch) return;
