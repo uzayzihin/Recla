@@ -2704,7 +2704,7 @@ html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
             <div id="rc-mark" hidden></div>
             <div class="dz-greet" id="dz-greet">
               <div class="v2-hero__robot" data-v2-robot data-boyut="84"></div>
-              <div class="dz-greet__text" id="dz-greet-text">Bugün ne yapalım?</div>
+              <h1 class="dz-greet__text" id="dz-greet-text">Bugün ne yapalım?</h1>
             </div>
             <div class="rc-hero-name" id="rc-hero-name">Recla</div>
             <div class="rc-hero-sub" hidden></div>
@@ -17950,7 +17950,7 @@ body:not(.v2-girisli) #goCatalog,body:not(.v2-girisli) .rc-bell-icon{visibility:
 .rc-hero-figure,.rc-hero-name,.rc-hero-sub,#rc-mark{display:none !important}
 .dz-greet{display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 20px 4px}
 .v2-hero__robot{width:84px;height:84px}
-.dz-greet__text{font:650 28px/1.2 var(--v2-baslik);letter-spacing:-.02em;text-align:center;text-wrap:balance;color:var(--ink)}
+.dz-greet__text{margin:0;font:650 28px/1.2 var(--v2-baslik);letter-spacing:-.02em;text-align:center;text-wrap:balance;color:var(--ink)}
 .rc-hero-status{display:inline-flex !important;align-items:center;gap:6px;margin:8px auto 0;padding:5px 11px;border-radius:99px;
   background:var(--surface);box-shadow:0 0 0 1px var(--hairline);font:500 13px/1 var(--v2-yazi);color:var(--muted) !important;border:0 !important}
 .rc-hero-status__dot{display:none}
@@ -18096,6 +18096,9 @@ body:not(.v2-girisli) #goCatalog,body:not(.v2-girisli) .rc-bell-icon{visibility:
   .rc-model-pill{padding:0 2px;gap:4px;font-size:12.5px}
   .rc-model-pill svg{width:14px;height:14px}
 }
+/* Etkin olmayan ekranlar yalnız saydam değil, erişilebilirlik ağacından da çekilir
+   (ölçüm: pasif ekranın h1'i ve düğmeleri opacity 0 ile ekran okuyucuya açıktı). */
+.screen:not(.is-active){visibility:hidden}
 </style>
 </body>
 </html>
