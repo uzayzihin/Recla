@@ -112,6 +112,7 @@ if __name__ == '__main__':
     eski_blok = kb.blok
     kb.blok = lambda app: eski_blok(app).replace(kb.SON, ek + kb.SON)
     kb.KAYNAK['beyin'] = 'Recla Beyni her yerde'
+    kb.HARIC = kb.HARIC + ('tools/',)  # şablonlar (tools/kur/*.src.html) sayfa değil
     kur_pb_govde()
     tum, n = [], 0
     for p in kb.sayfalar():
