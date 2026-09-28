@@ -252,7 +252,7 @@ def calisan_bolumu(env):
                 '<span class="ad">%s <small>%s</small></span>'
                 '<span class="cubuk" aria-hidden="true"><i style="--y:%d%%"></i></span>'
                 '<span class="sayi"><b data-sayi>%d</b> <small>%s</small></span>'
-                '<span class="son" data-son></span></li>'
+                '<span class="serit-son" data-son></span></li>'
                 % (k_, _iki(tr, en), _iki(ftr, fen), round(100 * n / en_cok), n, _iki("7 günde", "in 7 days")))
     return ('<section class="bolum calisan" id="calisan" data-calisan aria-labelledby="calisan-baslik">'
       '<h2 class="bas" id="calisan-baslik">' + _iki("Şu an çalışan düzen", "The system at work") + '</h2>'
@@ -270,6 +270,8 @@ def calisan_bolumu(env):
       '<a href="/robots/hareket">' + _iki("hareket akışının tamamı →", "the full activity feed →") + '</a></p>'
       '</section>')
 
+# Şerit son satırı sınıfı "serit-son": "son" iken sayfa sonu bölümünün genel .son kuralı (padding-block 36px, ortalı) sızıyordu;
+# 1280/375 çekimde her şerit ~100 px boş yer tutuyordu (plan-anlik/20260928-TIP-PROTOTIPI-R4, 28 Eyl).
 CALISAN_CSS = """
 .calisan-alt{margin-top:4px;color:var(--soluk)}
 .akis-uc{margin-top:18px;display:grid;gap:12px}
@@ -290,7 +292,7 @@ CALISAN_CSS = """
 .serit-robot .cubuk{grid-area:c;height:6px;border-radius:99px;background:var(--cip);overflow:hidden}
 .serit-robot .cubuk i{display:block;height:100%;width:var(--y);border-radius:99px;background:var(--murekkep);opacity:.55}
 .serit-robot .sayi{grid-area:s;font:13px var(--mono);color:var(--soluk);white-space:nowrap}.serit-robot .sayi b{color:var(--murekkep)}
-.serit-robot .son{grid-area:o;font-size:12.5px;color:var(--soluk);min-height:0}
+.serit-robot .serit-son{grid-area:o;font-size:12.5px;color:var(--soluk);min-height:0}
 .calisan-durum{margin-top:12px;font-size:13.5px;color:var(--soluk);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .calisan-durum .isik{width:8px;height:8px;border-radius:50%;background:var(--cizgi)}
 .calisan-durum.canli .isik{background:var(--iyi)}
