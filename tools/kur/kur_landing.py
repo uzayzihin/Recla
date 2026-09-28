@@ -197,7 +197,8 @@ setTimeout(function(){b.classList.add("cikti");},@@GECIKME@@);
 (function(){var c=document.querySelector("[data-alt-cubuk]"),h=document.querySelector("#hero .pill"),s=document.getElementById("son");if(!c||!h||!s||!("IntersectionObserver" in window))return;
 var hg=true,sg=false;function g(){c.hidden=hg||sg;}
 new IntersectionObserver(function(es){es.forEach(function(x){hg=x.isIntersecting;});g();}).observe(h);
-new IntersectionObserver(function(es){es.forEach(function(x){sg=x.isIntersecting;});g();},{threshold:0.05}).observe(s);})();
+var ig={};var io=new IntersectionObserver(function(es){es.forEach(function(x){ig[x.target.id||"alt"]=x.isIntersecting;});sg=!!(ig.son||ig.alt);g();},{threshold:0.05});
+io.observe(s);var f=document.querySelector(".alt-bilgi");if(f)io.observe(f);})();
 function ac(x){p.hidden=!x;b.setAttribute("aria-expanded",x?"true":"false");if(x){var f=p.querySelector("a,button");if(f)f.focus();}}
 b.addEventListener("click",function(){ac(p.hidden);});
 p.querySelector("[data-kapat]").addEventListener("click",function(){ac(false);b.focus();});
@@ -504,7 +505,7 @@ def landing(takvim=""):
     # R2: sohbet düğmesinin ölçüleri ve çıkış anı tek yerde (SOHBET); menüdeki giriş bağlantısı yeni anahtarlarla en sonda.
 
     # R3 · yapışkan alt çubuk (eski tip, cedacdb kur_k.py:247): YENİ METİN YOK, hero düğmesinin anahtarı yeniden kullanılır.
-    # Görünür: hero düğmesi ekrandan çıkınca; gizli: form (#son) görünürken. Masaüstünde yok (ilk ekranda düğme hep var).
+    # Görünür: hero düğmesi ekrandan çıkınca; gizli: form (#son) ya da alt bilgi görünürken. Masaüstünde yok (ilk ekranda düğme hep var).
     kc = next(k_ for k_, v_ in m.tr.items() if v_ == CTA_TR)
     b.append('<div class="alt-cubuk" data-alt-cubuk hidden><a class="pill vurgu" href="%s"><span data-i18n="%s">%s</span></a></div>' % (HEDEF, kc, CTA_TR))
     govde = menu_giris(m, "".join(b))

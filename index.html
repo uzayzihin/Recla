@@ -308,7 +308,8 @@ setTimeout(function(){b.classList.add("cikti");},6500);
 (function(){var c=document.querySelector("[data-alt-cubuk]"),h=document.querySelector("#hero .pill"),s=document.getElementById("son");if(!c||!h||!s||!("IntersectionObserver" in window))return;
 var hg=true,sg=false;function g(){c.hidden=hg||sg;}
 new IntersectionObserver(function(es){es.forEach(function(x){hg=x.isIntersecting;});g();}).observe(h);
-new IntersectionObserver(function(es){es.forEach(function(x){sg=x.isIntersecting;});g();},{threshold:0.05}).observe(s);})();
+var ig={};var io=new IntersectionObserver(function(es){es.forEach(function(x){ig[x.target.id||"alt"]=x.isIntersecting;});sg=!!(ig.son||ig.alt);g();},{threshold:0.05});
+io.observe(s);var f=document.querySelector(".alt-bilgi");if(f)io.observe(f);})();
 function ac(x){p.hidden=!x;b.setAttribute("aria-expanded",x?"true":"false");if(x){var f=p.querySelector("a,button");if(f)f.focus();}}
 b.addEventListener("click",function(){ac(p.hidden);});
 p.querySelector("[data-kapat]").addEventListener("click",function(){ac(false);b.focus();});
