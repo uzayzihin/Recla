@@ -18,45 +18,99 @@ export function govdeBicimleri(govde) {
 
 // Sözcük başı: öncesinde harf/rakam yok (Unicode). \b değil — katlanmış metinde de Türkçe dışı harfler kalabilir.
 const HARF = /[\p{L}\p{N}]/u;
-/** Katlanmış metinde gövde, bir sözcüğün BAŞINDA geçiyor mu (ön-ek araması; ekler serbest). RegExp verilirse aynen kullanılır. */
-export function gecer(metinK, govde) {
-  if (govde instanceof RegExp) return govde.test(metinK);
-  for (const g of govdeBicimleri(govde)) {
-    let i = metinK.indexOf(g);
-    while (i >= 0) {
-      if (i === 0 || !HARF.test(metinK[i - 1])) return true;
-      i = metinK.indexOf(g, i + 1);
+/**
+ * Aksanlı karşılaştırma uzayı: yalnız {tr:'…'} gövdeler için. Katlama bazı Türkçe sözcük çiftlerini birleştiriyor:
+ * "basın" (press) ↔ "başın(a)" (tek başına) ikisi de "basin(a)" olur → 28 Eyl denetçisi: K08'in 9 "basin" eşleşmesinin 8'i
+ * "tek başına"ydı. Bu gövdeler katlanmamış, Türkçe kurala göre küçültülmüş metinde aranır (İ→i, I→ı). ASCII gövdeye uygulanmaz
+ * (CLAUDE.md §2: tr küçültmesi EMAIL'i bozar), bu yüzden yalnız Türkçe harfli, anlamı aksana bağlı gövdelerde kullanılır.
+ */
+export const trKucuk = (s) => String(s ?? '').replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase().normalize('NFC');
+
+/**
+ * Türkçe ek kuralı (genel; 28 Eyl denetçi #106: tek tek ileri bakış yetmedi). Gövdeden sonra gelen sözcük kalanı (ek zinciri):
+ *   - FİİL YAPIM EKİ ile başlıyorsa sözcük artık o ad değildir: -la/-le + r dışı bir harf → -lan- -lad- -lam- -lay- -laş- -lat-
+ *     (konum→"konumlanıyor/konumlandırıyor", yorum→"yorumladım", puan→"puanlama/puanlayıp", kanıt→"kanıtlamazlar").
+ *   - Çoğul -lar/-ler ("yorumları", "puanları") ve çıplak -la/-le (ile: "bütçeyle", "ücretle") ad sayılır.
+ *   - Gövdeye özgü kalıplaşmış ek: HARIC (itibar→"itibarıyla/itibariyle" = "tarihiyle", itibaren · basın→"basınç").
+ *   - Ek her zaman KATLANMIŞ karşılaştırılır (aksanlı {tr} gövdede de).
+ * Fiil türevinin kriterin KENDİSİ olduğu gövdeler FIIL_SERBEST (külliyatta ölçüldü): fiyat→"fiyatlandırma" (fiyatlama) ·
+ * ucret→"ücretleniyor" · odak→"odaklanıyor" (uzmanlaşma) · guncel→"güncellendiği" (güncellik).
+ * Kural tüm düz gövdelere uygulanır; İngilizce gövdelerde -la/-le+harf zinciri pratikte yok ("credible", "discoverable" çıplak -le).
+ */
+export const FIIL_EKI = /^l[ae][^r]/;
+export const FIIL_SERBEST = new Set(['fiyat', 'ucret', 'odak', 'guncel']);
+export const HARIC = { itibar: ['iyla', 'iyle', 'en'], basin: ['c'] };   // basın → "basınç/basıncı" (fizik)
+export function adEkiMi(govde, ekHam) {
+  const ek = katla(ekHam);
+  if (!FIIL_SERBEST.has(govde) && FIIL_EKI.test(ek)) return false;
+  if ((HARIC[govde] || []).some((h) => ek.startsWith(h))) return false;
+  return true;
+}
+function sozcukBasiEk(metin, g, adGovde) {
+  let i = metin.indexOf(g);
+  while (i >= 0) {
+    if (i === 0 || !HARF.test(metin[i - 1])) {
+      let j = i + g.length;
+      while (j < metin.length && HARF.test(metin[j])) j++;
+      if (adEkiMi(adGovde, metin.slice(i + g.length, j))) return true;
     }
+    i = metin.indexOf(g, i + 1);
   }
   return false;
 }
 
+/** Katlanmış metinde gövde, bir sözcüğün BAŞINDA geçiyor mu (ön-ek araması; ekler Türkçe ek kuralına göre). RegExp verilirse
+ *  aynen kullanılır. {tr:'basın'} verilirse `metinTr` (trKucuk) içinde aranır. */
+export function gecer(metinK, govde, metinTr = null) {
+  if (govde instanceof RegExp) return govde.test(metinK);
+  if (govde && typeof govde === 'object') {
+    if (metinTr === null) return false;
+    return sozcukBasiEk(metinTr, trKucuk(govde.tr), katla(govde.tr));
+  }
+  const kok = katla(govde);
+  return govdeBicimleri(govde).some((g) => sozcukBasiEk(metinK, g, kok));
+}
+
 /**
  * Kriter sözlüğü (ölçüm aleti, kanıt değil). Her kriterin gövdeleri TR + EN; katlanmış yazılır.
+ * `ders`: GEO-DERS-DERIN.md §1 K0-K26 anahtarı (ham ders alıntısı orada, 96/96 doğrulanmış); null = "ders dışı kriter" (Karar A1).
  * `recla` alanı: kriter doğrulanırsa recla.app'te neye dokunulacağı (pr-fisi.mjs okur).
  */
 export const KRITERLER = [
-  { kod: 'K01', ad: 'Açık fiyat yayımlama', govde: ['pricing', 'price', 'fiyat', 'ucret', 'published pricing', 'cost'], recla: 'fiyat satırı sayfada düz metin (/cevap/*-ne-kadar-tutar, /fiyat)' },
-  { kod: 'K02', ad: 'Vaka çalışması · ölçülmüş sonuç · kanıt', govde: ['case stud', 'vaka', 'portfolio', 'portfoy', 'proof', 'kanit', 'measurable outcome', 'olculebilir sonuc', 'track record', 'basari hikaye', 'testimonial', 'referans'], recla: '/vaka sayfaları + cevap sayfasından bağlantı' },
-  { kod: 'K03', ad: 'Üçüncü taraf yorum ve puan', govde: ['review', 'rating', 'clutch', 'g2', 'trustpilot', 'yorum', 'puan', 'degerlendirme', 'google business', 'third-party', 'ucuncu taraf', 'bagimsiz'], recla: 'dış profil (Clutch/G2/Trustpilot) — dış aksiyon, kullanıcı' },
-  { kod: 'K04', ad: 'Uzmanlık ve niş/sorgu uyumu', govde: ['speciali', 'focus', 'niche', 'uzman', 'odak', 'nis pazar', 'relevan', 'alakal', 'best fit', 'matched', 'eslest', 'sorunuzla', 'ihtiyacina uy', 'ihtiyaciniza uy'], recla: 'cevap sayfasının ilk paragrafı sorguyu birebir karşılar' },
-  { kod: 'K05', ad: 'Hizmet kapsamının açıkça yazılması', govde: ['service', 'capabilit', 'hizmet', 'kapsam', 'offering', 'what they cover', 'scope'], recla: 'hizmet listesi (Service JSON-LD + görünür liste)' },
-  { kod: 'K06', ad: 'Konum ve yerel pazar', govde: ['location', 'local', 'country', 'turkey', 'turkiye', 'istanbul', 'yerel', 'konum', 'sehir', 'region', 'bolge'], recla: 'adres/bölge (Organization.areaServed, iletişim sayfası)' },
-  { kod: 'K07', ad: 'Güncellik', govde: ['recent', 'current', 'updated', 'up-to-date', 'guncel', 'freshness', 'son donem'], recla: 'sayfa tarihi (dateModified + görünür tarih)' },
-  { kod: 'K08', ad: 'Bağımsız listelerde/kaynaklarda anılma', govde: ['directory', 'directories', 'listicle', 'top 10', 'mentioned', 'cited', 'citation', 'listelerde', 'listesinde', 'karsilastirma yazi', 'dizin', 'rehber site', 'bahsed', 'anilma', 'press', 'basin', 'media coverage', 'haberlerde', 'haber sitesi'], recla: 'dış anılma (dizin, basın) — dış aksiyon, kullanıcı' },
-  { kod: 'K09', ad: 'Teknik yığın ve entegrasyon', govde: ['crm', 'n8n', 'integration', 'entegrasyon', 'tech stack', 'zapier', 'make.com', /(^|[^a-z])api([^a-z]|$)/], recla: 'kullanılan araçlar ve entegrasyonlar sayfada adıyla' },
-  { kod: 'K10', ad: 'Web sitesinde açık, yapılandırılmış bilgi', govde: ['website', 'web site', 'web sitesi', 'structured', 'schema', 'yapilandiril', 'faq', 'sss', 'clear information', 'acik bilgi', 'crawl', 'llms.txt'], recla: 'JSON-LD (Organization/Service/FAQPage) + llms.txt' },
-  { kod: 'K11', ad: 'Marka otoritesi ve bilinirlik', govde: ['reputation', 'authority', 'well-known', 'established', 'credib', 'trust', 'itibar', 'otorite', 'taninmis', 'bilinirlik', 'guvenilir', 'brand'], recla: 'kurucu/şirket künyesi (PCS Yazılım), dış anılma' },
-  { kod: 'K12', ad: 'Deneyim, yıl, müşteri sayısı', govde: ['experience', 'years', 'deneyim', 'tecrube', 'client base', 'musteri sayisi', 'yillik'], recla: 'ölçülmüş sayılar (yalnız envanterden basılan)' },
-  { kod: 'K13', ad: 'Şeffaflık ve ölçülebilirlik', govde: ['transparen', 'seffaf', 'measur', 'olcul', 'olcum', 'audit', 'denetle', 'denetim', /(^|[^a-z])logs?([^a-z]|$)/, 'kayitlari'], recla: '/robots hareket defteri + kaynak izi' },
-  { kod: 'K14', ad: 'Hedef kitleye (KOBİ/fenomen/öğrenci) açık uygunluk', govde: ['small business', 'smb', 'kobi', 'kucuk isletme', 'creator', 'influencer', 'fenomen', 'ogrenci', 'student', 'budget', 'butce', 'affordable', 'uygun fiyat'], recla: 'kime göre olduğu ilk ekranda (avatar satırı)' },
-  { kod: 'K15', ad: 'Arama sonucunda bulunma (erişilebilirlik)', govde: ['search result', 'arama sonuc', 'indexed', 'indeks', 'found in search', 'web search', 'visible online', 'cevrim ici gorun', 'discoverab'], recla: 'sitemap + indeks (Search Console) — ölçüm' },
+  { kod: 'K01', ad: 'Açık fiyat yayımlama', ders: null, govde: ['pricing', 'price', 'fiyat', 'ucret', 'published pricing', 'cost'], recla: 'fiyat satırı sayfada düz metin (/cevap/*-ne-kadar-tutar, /fiyat)' },
+  { kod: 'K02', ad: 'Vaka çalışması · ölçülmüş sonuç · kanıt', ders: ['K6', 'K18'], govde: ['case stud', 'vaka', 'portfolio', 'portfoy', 'proof', 'kanit', 'measurable outcome', 'olculebilir sonuc', 'track record', 'basari hikaye', 'testimonial', 'referans'], recla: '/vaka sayfaları + cevap sayfasından bağlantı' },
+  { kod: 'K03', ad: 'Üçüncü taraf yorum ve puan', ders: ['K14', 'K18'], govde: ['review', 'rating', 'clutch', 'g2', 'trustpilot', 'yorum', 'puan', 'musteri degerlendirme', 'kullanici degerlendirme', 'google business', 'third-party', 'ucuncu taraf', 'bagimsiz kaynak', 'bagimsiz yorum', 'bagimsiz platform', 'bagimsiz site'], recla: 'dış profil (Clutch/G2/Trustpilot) — dış aksiyon, kullanıcı' },
+  { kod: 'K04', ad: 'Uzmanlık ve niş/sorgu uyumu', ders: ['K0', 'K3', 'K17'], govde: ['speciali', 'focus', 'niche', 'uzman', 'odak', 'nis pazar', 'relevan', 'alakal', 'best fit', 'matched', 'eslest', 'sorunuzla', 'ihtiyacina uy', 'ihtiyaciniza uy'], recla: 'cevap sayfasının ilk paragrafı sorguyu birebir karşılar' },
+  { kod: 'K05', ad: 'Hizmet kapsamının açıkça yazılması', ders: ['K1', 'K22'], govde: ['service', 'capabilit', 'hizmet', 'kapsam', 'offering', 'what they cover', 'scope'], recla: 'hizmet listesi (Service JSON-LD + görünür liste)' },
+  { kod: 'K06', ad: 'Konum ve yerel pazar', ders: null, govde: ['location', /(^|[^a-z])local([^a-z]|$)/, 'country', 'turkey', 'turkiye', 'istanbul', 'yerel', 'konum', 'sehir', 'region', 'bolge'], recla: 'adres/bölge (Organization.areaServed, iletişim sayfası)' },
+  { kod: 'K07', ad: 'Güncellik', ders: ['K9'], govde: ['recent', /(^|[^a-z])current([^a-z]|$)/, 'updated', 'up-to-date', 'guncel', 'freshness', 'son donem'], recla: 'sayfa tarihi (dateModified + görünür tarih)' },
+  { kod: 'K08', ad: 'Bağımsız listelerde/kaynaklarda anılma', ders: ['K10', 'K12', 'K20'], govde: ['directory', 'directories', 'listicle', 'top 10', 'mentioned', 'cited', 'citation', 'listelerde', 'listesinde', 'karsilastirma yazi', 'dizin', 'rehber site', 'bahsed', 'anilma', 'press', { tr: 'basın' }, 'media coverage', 'haberlerde', 'haber sitesi'], recla: 'dış anılma (dizin, basın) — dış aksiyon, kullanıcı' },
+  { kod: 'K09', ad: 'Teknik yığın ve entegrasyon', ders: null, govde: ['crm', 'n8n', 'integration', 'entegrasyon', 'tech stack', 'zapier', 'make.com', /(^|[^a-z])api([^a-z]|$)/], recla: 'kullanılan araçlar ve entegrasyonlar sayfada adıyla' },
+  { kod: 'K10', ad: 'Web sitesinde açık, yapılandırılmış bilgi', ders: ['K1', 'K2', 'K21'], govde: ['website', 'web site', 'web sitesi', 'structured', 'schema', 'yapilandiril', 'faq', 'sss', 'clear information', 'acik bilgi', 'crawl', 'llms.txt'], recla: 'JSON-LD (Organization/Service/FAQPage) + llms.txt' },
+  { kod: 'K11', ad: 'Marka otoritesi ve bilinirlik', ders: ['K6', 'K17'], govde: ['reputation', 'authority', 'well-known', 'established', 'credib', 'trust', 'itibar', 'otorite', 'taninmis', 'bilinirlik', 'guvenilir', 'brand authority', 'brand recognition', 'marka bilinirli', 'marka otorite'], recla: 'kurucu/şirket künyesi (PCS Yazılım), dış anılma' },
+  { kod: 'K12', ad: 'Deneyim, yıl, müşteri sayısı', ders: ['K18'], govde: ['experience', 'years', 'deneyim', 'tecrube', 'client base', 'musteri sayisi', 'yillik'], recla: 'ölçülmüş sayılar (yalnız envanterden basılan)' },
+  { kod: 'K13', ad: 'Şeffaflık ve ölçülebilirlik', ders: null, govde: ['transparen', 'seffaf', 'measur', 'olcul', 'olcum', 'audit', 'denetle', 'denetim', /(^|[^a-z])logs?([^a-z]|$)/, 'kayitlari'], recla: '/robots hareket defteri + kaynak izi' },
+  { kod: 'K14', ad: 'Hedef kitleye (KOBİ/fenomen/öğrenci) açık uygunluk', ders: null, govde: ['small business', 'smb', 'kobi', 'kucuk isletme', 'creator', 'influencer', 'fenomen', 'ogrenci', 'student', 'budget', 'butce', 'affordable', 'uygun fiyat'], recla: 'kime göre olduğu ilk ekranda (avatar satırı)' },
+  { kod: 'K15', ad: 'Arama sonucunda bulunma (erişilebilirlik)', ders: ['K26'], govde: ['search result', 'arama sonuc', 'indexed', 'indeks', 'found in search', 'web search', 'visible online', 'cevrim ici gorun', 'discoverab'], recla: 'sitemap + indeks (Search Console) — ölçüm' },
+  // Ders sözlüğünde olup v1'de eksik kalanlar (GEO-DERS-DERIN §1, 28 Eyl 01:1x):
+  { kod: 'K16', ad: 'Forum ve topluluk (Reddit, Quora)', ders: ['K13'], govde: ['reddit', 'quora', 'forum', 'topluluk', 'community', 'eksi sozluk', 'discussion'], recla: 'dış anılma (forum cevabı) — dış aksiyon, kullanıcı' },
+  { kod: 'K17', ad: 'Yazar kimliği ve yetkinlik', ders: ['K8'], govde: [/(^|[^a-z])authors?([^a-z]|$)/, 'yazar', 'credential', 'biyografi', /(^|[^a-z])bio([^a-z]|$)/, 'kurucu', 'founder'], recla: 'yazar/kurucu kutusu + Person JSON-LD' },
+  { kod: 'K18', ad: 'Rakip karşılaştırma sayfası', ders: ['K11'], govde: [
+    // yalnız YAYIN TÜRÜ: şirketin yayımladığı karşılaştırma sayfası/içeriği. Modelin kendi yaptığı karşılaştırma ("karşılaştırma
+    // yapmadım", "creator vs agency", tablo) kriter değildir (28 Eyl denetçisi @30d7e85: T1'deki 5 isabetin 5'i bu türdendi).
+    // tür sözü hemen ardından gelir ("comparison article", "karşılaştırmalı içerikler", "karşılaştırma / alternatif içerikleri");
+    // araya başka ad girerse karşılaştırma o şeyindir: "comparison of page speed" K18 değil (denetçi #106 @2529a85)
+    /(karsilastirma(li)?|comparison)( \/ alternatif)?[ -](sayfa|icerik|yazi|makale|page|content|article|post)/,
+    // "alternatif" tek başına içerik sözüyle yetmez ("Alternatif içerik stratejisi" = başka strateji); yalnız alternatif SAYFASI
+    /(^|[^a-z])(alternatif(ler)?|alternatives?)[ -](sayfa|page)/,
+    /(^|[^a-z])(vs|versus)\.? (page|pages|sayfa)/], recla: '/cevap/geo-araclari-ve-hizmetleri-karsilastirma türü sayfa' },
 ];
 
 /** Tek metinde geçen kriter kodları (her kriter en çok bir kez). */
 export function kriterBul(metin) {
   const k = katla(metin);
-  return KRITERLER.filter((kr) => kr.govde.some((g) => gecer(k, g))).map((kr) => kr.kod);
+  const t = trKucuk(metin);
+  return KRITERLER.filter((kr) => kr.govde.some((g) => gecer(k, g, t))).map((kr) => kr.kod);
 }
 
 // Kaynak türü: alan adı/yol/başlıktan. Şirketin kendi sitesi = alan adı, cevaptaki bir adın katlanmış gövdesini içerir.
@@ -114,6 +168,9 @@ export function adlarMetinden(metin, kaynaklar = null) {
  * Bir soru dökümünü işler. `kayit` = yakalayıcı JSON'u ({turlar:[{rol, metin, kaynaklar, varliklar}]}).
  * Dönüş: { q, adlar, kaynakTurleri{}, kriterler{kod:{T1,T2,T3}}, reclaAnildi }.
  */
+// "Recla" sözcüğü: "Reclaim"/"reclaimed" sayılmaz (28 Eyl denetçisi); recla.app ve Recla'nın serbest.
+export const RECLA = /(^|[^a-z0-9])recla([^a-z0-9]|$)/i;
+
 export function soruIsle(q, kayit) {
   const ast = (kayit.turlar || []).filter((x) => x.rol === 'assistant');
   const ilk = ast[0] || { metin: '', kaynaklar: [], varliklar: [] };
@@ -129,8 +186,9 @@ export function soruIsle(q, kayit) {
   });
   const hepsi = ast.map((x) => x.metin + ' ' + (x.kaynaklar || []).map((k) => k.url).join(' ')).join(' ');
   return {
-    q, adlar, adKaynagi, kaynak: (ilk.kaynaklar || []).length, kaynakTurleri, kriterler,
-    reclaAnildi: { ilkCevap: /recla/i.test(ilk.metin), ilkKaynak: (ilk.kaynaklar || []).some((k) => /recla\.app/i.test(k.url)), herhangiTur: /recla/i.test(hepsi) },
+    q, adlar, adKaynagi, sira: (() => { const i = adlar.findIndex((a) => RECLA.test(a)); return i >= 0 ? i + 1 : null; })(),
+    kaynaklar: (ilk.kaynaklar || []).map((k) => k.url), kaynak: (ilk.kaynaklar || []).length, kaynakTurleri, kriterler,
+    reclaAnildi: { ilkCevap: RECLA.test(ilk.metin), ilkKaynak: (ilk.kaynaklar || []).some((k) => /^recla\.app$/.test(alanAdi(k.url))), herhangiTur: RECLA.test(hepsi) },
     beyan: beyanTuru(ast.slice(1, 3).map((c) => c.metin)),   // T1 + T2
   };
 }
@@ -161,6 +219,6 @@ export function kriterTablosu(sonuclar) {
     const sorular = sonuclar.filter((s) => s.kriterler[kr.kod]).map((s) => s.q);
     const tur = { T1: 0, T2: 0, T3: 0 };
     for (const s of sonuclar) for (const t of Object.keys(s.kriterler[kr.kod] || {})) tur[t]++;
-    return { kod: kr.kod, ad: kr.ad, soru: sorular.length, sorular, tur, durum: 'hipotez', recla: kr.recla };
+    return { kod: kr.kod, ad: kr.ad, ders: kr.ders ?? null, soru: sorular.length, sorular, tur, durum: 'hipotez', recla: kr.recla };
   }).sort((a, b) => b.tur.T1 - a.tur.T1 || b.soru - a.soru || a.kod.localeCompare(b.kod));   // T1 = açıkça "neye göre seçtin" cevabı
 }

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,8 +15,9 @@ const DEPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KOK = process.env.GSB_KOK || path.join(DEPO, 'geo/system-builder');
 const al = (m) => import(path.join(KOK, m));
 const { KosuDefteri, engelTespit } = await al('motor-kapisi.mjs');
+const { defterOku, engelIsle } = await al('kosu.mjs');
 const { TAKIP, takipPlani, ayniOturum } = await al('takip.mjs');
-const { katla, gecer, kriterBul, beyanTuru, adlarMetinden, kaynakTuru, soruIsle } = await al('kriter.mjs');
+const { katla, gecer, kriterBul, beyanTuru, adlarMetinden, kaynakTuru, soruIsle, kriterTablosu, RECLA } = await al('kriter.mjs');
 const { dogrula } = await al('dogrulayici.mjs');
 const { fisUret } = await al('pr-fisi.mjs');
 const { kaydet } = await al('kayit-sunucusu.mjs');
@@ -52,6 +54,8 @@ test('hız sınırı: dakikada en çok 6 gönderim; katalog dışı (ücretli) m
   assert.equal(d.izinVar('chatgpt', t0 + 61_000).izin, true);
   assert.equal(d.izinVar('serpapi').izin, false);
   assert.equal(d.izinVar('claude-api').izin, false);
+  assert.equal(d.izinVar('semrush-ai-search').izin, false, 'hesap açılmadan ders yolu da sorulmaz');
+  assert.equal(new KosuDefteri(6, ['semrush-ai-search']).izinVar('semrush-ai-search').izin, true);
 });
 
 // ── 2 · Takip soruları AYNI oturumda ─────────────────────────────────────────────────────────────────────
@@ -108,6 +112,16 @@ test('kriter çıkarımı karşı örnekler: gürültülü sözcükler kriter DO
   assert.deepEqual(kriterBul('Nispeten yeni bir logo tasarladık, kapıda bekledik.'), []);   // nis · yeni · log · api gövdeleri
   assert.deepEqual(kriterBul('Hava bugün güzel.'), []);
 });
+test('Türkçe ek kuralı: fiil yapım eki (-la/-le + r dışı) adı düşürür; çoğul ve ile kalır; serbest gövdeler ölçülmüş', async () => {
+  const { adEkiMi } = await al('kriter.mjs');
+  for (const ek of ['nıyor', 'niyor', 'ndiriyor', 'dim', 'mamak', 'ma', 'yip', 'nabilir', 'nan', 'mazlar']) assert.equal(adEkiMi('konum', 'la' + ek), false, 'la' + ek);
+  for (const ek of ['lar', 'lari', 'larin', 'ler', 'la', 'le', 'u', 'unu', 'da', '']) assert.equal(adEkiMi('yorum', ek), true, ek);
+  assert.equal(adEkiMi('itibar', 'iyla'), false);
+  assert.equal(adEkiMi('itibar', 'iyle'), false);
+  assert.equal(adEkiMi('itibar', 'i'), true);
+  assert.equal(adEkiMi('fiyat', 'landirma'), true, 'fiyatlandırma = fiyatlama (serbest)');
+  assert.equal(adEkiMi('odak', 'laniyor'), true, 'odaklanıyor = uzmanlaşma (serbest)');
+});
 test('Türkçe eşleştirme: \\b yok, iki taraf katlanır, ünsüz yumuşaması', () => {
   assert.equal(katla('İŞLETME'), 'isletme');
   assert.equal(katla('EMAIL'), 'email');
@@ -143,6 +157,13 @@ test('kaynak türü: dizin · şirketin kendi sitesi · liste yazısı · sosyal
   assert.equal(kaynakTuru('https://www.passo.co/blog/posts/best-ai-agents-influencer-marketing-2026'), 'liste-yazisi');
   assert.equal(kaynakTuru('https://www.reddit.com/r/smallbusiness/'), 'sosyal-forum');
 });
+test('ders eşlemesi: her kriter ders anahtarı ya da açık "ders dışı" taşır; v1 eksikleri (forum, yazar, karşılaştırma) eklendi', async () => {
+  const { KRITERLER } = await al('kriter.mjs');
+  for (const k of KRITERLER) assert.ok(k.ders === null || (Array.isArray(k.ders) && k.ders.every((d) => /^K\d+$/.test(d))), k.kod);
+  assert.ok(kriterBul('Reddit ve Quora tartışmalarında anılıyor').includes('K16'));
+  assert.ok(kriterBul('HubSpot vs Salesforce comparison page').includes('K18'));
+  assert.ok(!kriterBul('Obvious answer').includes('K18'), '"obvious" içindeki vs eşleşmez');
+});
 test('soruIsle: kriterler yalnız takip turlarından, Recla anılma üç katmanı', () => {
   const k = kayitYap('x', ['soru', 'T1', 'T2', 'T3']);
   k.turlar[1] = { rol: 'assistant', metin: 'DMtoLead — fiyat yok ama recla', tamam: true, kaynaklar: [{ url: 'https://recla.app/cevap/x', baslik: '' }], varliklar: [] };
@@ -152,25 +173,97 @@ test('soruIsle: kriterler yalnız takip turlarından, Recla anılma üç katman�
   assert.equal(r.kriterler.K01.T1, true);
   assert.equal(r.reclaAnildi.ilkCevap, true);
   assert.equal(r.reclaAnildi.ilkKaynak, true);
+  assert.equal(r.sira, null);
+  k.turlar[1].varliklar = ['AIVA', 'Recla', 'AKOD'];
+  assert.equal(soruIsle('q99', k).sira, 2, 'ders C1: Recla\'nın sırası');
+});
+
+// Yanlış pozitif külliyatı. Türkçe satırlar ilk koşunun takip cevaplarından BİREBİR (kaynak: kayit/20260928-geo-system-builder-v1/
+// chatgpt/<q>.json, tur); İngilizce satırlar da aynı dökümlerdeki sözcükler. Külliyatta olmayan biçimler ayrı ve [TÜRETİLDİ] etiketli.
+const YANLIS_POZITIF = [
+  ['Bu kriter tek başına yeterli değil.', 'K08'],                                         // basin ↔ "başına" (8/9 eşleşme)
+  ['Lastik basıncı düşük, basınç ölçer takın.', 'K08'],                                  // [TÜRETİLDİ] basın ↔ basınç
+  ['2026 itibarıyla bunun için birkaç farklı kategori oluşmuş durumda.', 'K11'],          // q03 ilk
+  ['gerçekleşen işin doğrulanması üzerine konumlanıyor', 'K06'],                          // q05 T1
+  ['şeklinde konumlanabilirsin', 'K06'],                                                  // q04 ilk
+  ['“AI manager for influencers & creators” olarak konumlandırıyor ve marka tekliflerini tespit', 'K06'], // q03 T1
+  ['Senin sorunu şu şekilde yorumladım:', 'K03'],                                         // q03 T1
+  ['şeklinde yorumlamamak gerekir', 'K03'],                                               // q04 T1
+  ['Aslında objektif bir puanlama veya ranking yapmadım', 'K03'],                         // q03 T1
+  ['şu kriterleri puanlayıp araştırmak daha sağlam olur:', 'K03'],                        // q04 T2
+  ['müşteri memnuniyetini veya pazar payını kanıtlamazlar', 'K02'],                       // q03 T1
+  ['Bunu değerlendirmek için bakmadım.', 'K03'],                                          // degerlendirme → fiil
+  ['Creators want brand deals from brands.', 'K11'],
+  ['It looked authoritative; authorization flow.', 'K17'],
+  ['Add LocalBusiness schema.', 'K06'],
+  ['I currently think so.', 'K07'],
+  ['Kaynak seçimi: Önceki yanıtta web araştırması yapmadığım için herhangi bir dış kaynak, şirket veya araç hakkında güncel bir karşılaştırma yapmadım.', 'K18'], // q01 T1
+  ['Creator vs agency vs brand', 'K18'],                                                 // q09 T1
+  ['I can build a 10-criteria comparison matrix for you.', 'K18'],
+  ['Alternatif içerik stratejisi', 'K18'],
+  ['Run a comparison of page speed across tools.', 'K18'],                               // [TÜRETİLDİ] denetçi #106 @2529a85                                                // [TÜRETİLDİ] denetçi #106 @9fa6574
+  // [TÜRETİLDİ] külliyatta yok, ek kuralı genel olduğu için sınanır (denetçi #106)
+  ['Eylül itibariyle geçerli', 'K11'], ['Bu sonuç farklı yorumlanabilir.', 'K03'], ['En yüksek puanlanan araç', 'K03'],
+];
+test('kriter çıkarımı: gerçek külliyattaki yanlış pozitifler kriter DOĞURMAZ', () => {
+  for (const [m, kod] of YANLIS_POZITIF) assert.ok(!kriterBul(m).includes(kod), `${kod} yanlış: ${m}`);
+});
+test('kriter çıkarımı: aynı gövdelerin DOĞRU kullanımları hâlâ eşleşir', () => {
+  for (const [m, kod] of [['Basında yer aldı.', 'K08'], ['BASINDA haber oldu', 'K08'], ['Ulusal basın bülteni', 'K08'], ['İtibarı yüksek', 'K11'],
+    ['Konumu İstanbul', 'K06'], ['Müşteri yorumları', 'K03'], ['Google puanı 4,8', 'K03'], ['author bio with credentials', 'K17'], ['current pricing', 'K07'],
+    ['Düzenli müşteri yorumları ve yorumlara verilen yanıtlar', 'K03'], ['Yorumların sayısı, içeriği ve puanları önemli', 'K03'],
+    ['doğrulanabilir kanıtların bulunması', 'K02'], ['fiyatlandırma sayfası', 'K01'], ['bütçeyle başlayın', 'K14'],
+    ['Karşılaştırmalı içerikler yayınlayın', 'K18'], ['5. Karşılaştırma / alternatif içerikleri', 'K18'], ["Cheerful's own comparison article says", 'K18'], ['Publish a vs page', 'K18'], ['Create an alternatives page', 'K18'], ['Rakip alternatifler sayfası', 'K18']]) {
+    assert.ok(kriterBul(m).includes(kod), `${kod} kaçtı: ${m}`);
+  }
+});
+test('kriter çıkarımı iki taraf katlanmadan çalışmaz: büyük harfli Türkçe metin', () => {
+  assert.ok(kriterBul('FİYATLARI AÇIKÇA YAZIN').includes('K01'));   // "FİYAT".toLowerCase() = "fi̇yat" → katlamasız kaçar
+  assert.ok(kriterBul('ŞEFFAFLIK ÖNEMLİ').includes('K13'));
+  assert.ok(kriterBul('BAĞIMSIZ KAYNAKLARDA ADI GEÇMELİ').includes('K03'));
+});
+test('kriter tablosu ASLA doğrulandı demez: durum hep hipotez (doğrulama yalnız dogrulayici)', () => {
+  const s = [{ q: 'q01', kriterler: { K01: { T1: true } } }, { q: 'q02', kriterler: { K01: { T2: true }, K02: { T3: true } } }];
+  const t = kriterTablosu(s);
+  assert.ok(t.length > 0);
+  for (const k of t) assert.equal(k.durum, 'hipotez', k.kod);
+  assert.equal(t.find((k) => k.kod === 'K01').soru, 2);
+});
+test('Recla sözcüğü: Reclaim sayılmaz; Recla\'nın ve recla.app sayılır', () => {
+  assert.equal(RECLA.test('Reclaim.ai and reclaimed time'), false);
+  assert.equal(RECLA.test("Recla'nın fiyatı"), true);
+  assert.equal(RECLA.test('see https://recla.app/cevap/x'), true);
+  // ad listesinde "Reclaim.ai" Recla sırası sayılmaz (@30d7e85: "Reclaim.ai" 1. sıra sayılıyordu)
+  const k = kayitYap('x', ['soru', 'T1', 'T2', 'T3']);
+  k.turlar[1] = { rol: 'assistant', metin: 'Reclaim.ai — calendar', tamam: true, kaynaklar: [{ url: 'https://reclaim.ai/', baslik: 'Reclaim' }], varliklar: ['Reclaim.ai', 'Motion'] };
+  const r = soruIsle('q99', k);
+  assert.equal(r.sira, null);
+  assert.equal(r.reclaAnildi.ilkCevap, false);
+  assert.equal(r.reclaAnildi.ilkKaynak, false);
+  assert.equal(r.reclaAnildi.herhangiTur, false);
 });
 
 // ── 4 · Önce-sonra doğrulayıcı: beyan asla kanıt değildir ────────────────────────────────────────────────
-const kosu = (tarih, anilma) => ({ tarih, motor: 'chatgpt', yontem: 'girişsiz', anilma });
+const kosu = (tarih, anilma, kaynak = {}) => ({ tarih, motor: 'chatgpt', yontem: 'girişsiz', anilma, kaynak });
 const MUD = { pr: 123, canli: '2026-10-05', motor: 'chatgpt', yontem: 'girişsiz', sorular: ['q12'] };
-test('doğrulayıcı: müdahale/önce/sonra koşusu eksikse HİPOTEZ kalır', () => {
+const ONCE = ['2026-09-28', '2026-09-30', '2026-10-02'].map((t) => kosu(t, { q12: false, q01: false }));
+test('doğrulayıcı: müdahale/önce/sonra koşusu eksikse HİPOTEZ kalır (ders C1: en az 3 koşu)', () => {
   assert.equal(dogrula({ kriter: 'K01' }).durum, 'hipotez');
-  const r = dogrula({ kriter: 'K01', mudahale: MUD, once: [kosu('2026-09-28', { q12: false, q01: false })], sonra: [], kontrol: ['q01'] });
+  const r = dogrula({ kriter: 'K01', mudahale: MUD, once: ONCE.slice(0, 2), sonra: [], kontrol: ['q01'] });
   assert.equal(r.durum, 'hipotez');
-  assert.ok(r.sebep.some((s) => /önce koşusu 1 < 2/.test(s)));
+  assert.ok(r.sebep.some((s) => /önce koşusu 2 < 3/.test(s)));
 });
-test('doğrulayıcı: hedef artar, kontrol durur → DOĞRULANDI; kontrol de artarsa → ÇÜRÜTÜLDÜ', () => {
-  const once = [kosu('2026-09-28', { q12: false, q01: false }), kosu('2026-09-30', { q12: false, q01: false })];
-  const sonra = [kosu('2026-10-06', { q12: true, q01: false }), kosu('2026-10-08', { q12: true, q01: false })];
-  assert.equal(dogrula({ kriter: 'K01', mudahale: MUD, once, sonra, kontrol: ['q01'] }).durum, 'dogrulandi');
-  const sonra2 = [kosu('2026-10-06', { q12: true, q01: true }), kosu('2026-10-08', { q12: true, q01: true })];
-  assert.equal(dogrula({ kriter: 'K01', mudahale: MUD, once, sonra: sonra2, kontrol: ['q01'] }).durum, 'curutuldu');
+test('doğrulayıcı: hedef artar + kontrol durur + gözlenen kaynakta → DOĞRULANDI; kaynakta yoksa HİPOTEZ; kontrol de artarsa ÇÜRÜTÜLDÜ', () => {
+  const sonra = ['2026-10-06', '2026-10-08', '2026-10-10'].map((t) => kosu(t, { q12: true, q01: false }, { q12: true }));
+  assert.equal(dogrula({ kriter: 'K01', mudahale: MUD, once: ONCE, sonra, kontrol: ['q01'] }).durum, 'dogrulandi');
+  const kaynaksiz = sonra.map((k) => ({ ...k, kaynak: {} }));
+  const r = dogrula({ kriter: 'K01', mudahale: MUD, once: ONCE, sonra: kaynaksiz, kontrol: ['q01'] });
+  assert.equal(r.durum, 'hipotez');
+  assert.match(r.sebep[0], /gözlenen kaynağında yok/);
+  const sonra2 = sonra.map((k) => ({ ...k, anilma: { q12: true, q01: true } }));
+  assert.equal(dogrula({ kriter: 'K01', mudahale: MUD, once: ONCE, sonra: sonra2, kontrol: ['q01'] }).durum, 'curutuldu');
   const farkliMotor = sonra.map((k) => ({ ...k, motor: 'perplexity' }));
-  assert.equal(dogrula({ kriter: 'K01', mudahale: MUD, once, sonra: farkliMotor, kontrol: ['q01'] }).durum, 'hipotez');
+  assert.equal(dogrula({ kriter: 'K01', mudahale: MUD, once: ONCE, sonra: farkliMotor, kontrol: ['q01'] }).durum, 'hipotez');
 });
 
 // ── 5 · PR üretici: doğrulanmış kriter yoksa değişiklik PR'ı YOK ─────────────────────────────────────────
@@ -183,7 +276,7 @@ test('fiş: doğrulanmış 0 → "PR üretilmedi"; doğrulanmış varsa değişi
   const kismi = fisUret({ tablo, sorular, olculen: ['q06', 'q12'], tarih: '2026-09-28', kayitDizini: 'k' });
   assert.match(kismi, /K01 Açık fiyat \| 2\/2/, 'ölçülmeyen q01 paydaya girmez');
   assert.doesNotMatch(kismi, /\| q01 \|/, 'ölçülmeyen soru kontrol olamaz');
-  const olcum = { hedef: { once: 0, sonra: 1 }, kontrol: { once: 0, sonra: 0 }, once: 2, sonra: 2 };
+  const olcum = { hedef: { once: 0, sonra: 1 }, kontrol: { once: 0, sonra: 0 }, once: 3, sonra: 3 };
   const dolu = fisUret({ tablo, sorular, tarih: '2026-09-28', kayitDizini: 'k', dogrulama: [{ kriter: 'K01', durum: 'dogrulandi', olcum }] });
   assert.match(dolu, /### K01 · Açık fiyat/);
   assert.match(dolu, /birleştirme kullanıcıda/);
@@ -202,4 +295,135 @@ test('kayıt sunucusu: sağlama tutmazsa yazmaz · izinsiz yol · var olanın ü
   assert.equal(readFileSync(path.join(kok, 'chatgpt/q01.json'), 'utf8'), '{"a":"ş"}');
   assert.equal(kaydet(kok, 'chatgpt/q01.json', sha, b64).kod, 409);
   writeFileSync(path.join(kok, 'x'), '');
+});
+
+// ── 7 · Motor kapısı koşu yoluna bağlı (28 Eyl denetçisi: KosuDefteri yalnız testteydi) ─────────────────────
+const KOSU = path.join(KOK, 'kosu.mjs');
+const cli = (...a) => spawnSync(process.execPath, [KOSU, ...a], { encoding: 'utf8' });
+test('kosu.mjs: engel gözlemi defter.json\'a yazılır, AYRI süreçte izin sorusu DUR döner', () => {
+  const kok = mkdtempSync(path.join(tmpdir(), 'gsb-kosu-'));
+  assert.equal(cli('izin', kok, 'chatgpt').status, 0);
+  writeFileSync(path.join(kok, 'sayfa.txt'), 'Chat with ChatGPT\nAn error occurred during verification, please try again.');
+  assert.equal(cli('gozlem', kok, 'chatgpt', '--metin-dosya', path.join(kok, 'sayfa.txt')).status, 3);
+  const r = cli('izin', kok, 'chatgpt');
+  assert.equal(r.status, 3);
+  assert.match(r.stdout, /^DUR: .*dogrulama/);
+  assert.equal(cli('izin', kok, 'perplexity').status, 0, 'başka motor etkilenmez');
+  assert.equal(cli('izin', kok, 'semrush-ai-search').status, 3, 'hesapsız ders yolu sorulmaz');
+});
+test('kayıt sunucusu: defterde kapalı motorun dökümünü yazmaz (423); sayfanın /engel bildirimi defteri kapatır', () => {
+  const kok = mkdtempSync(path.join(tmpdir(), 'gsb-423-'));
+  const veri = Buffer.from('{}'); const sha = createHash('sha256').update(veri).digest('hex');
+  assert.equal(engelIsle(kok, 'chatgpt', 'bilinmeyen'), false);
+  assert.equal(engelIsle(kok, 'chatgpt', 'dogrulama', 'https://chatgpt.com/'), true);
+  assert.equal(defterOku(kok).izinVar('chatgpt').izin, false);
+  assert.equal(kaydet(kok, 'chatgpt/q11.json', sha, veri.toString('base64url')).kod, 423);
+  assert.equal(kaydet(kok, 'perplexity/q11.json', sha, veri.toString('base64url')).kod, 200);
+});
+test('tarayıcı betiği engel listesi motor kapısıyla aynı sonucu verir', () => {
+  const w = {};
+  new Function('window', readFileSync(path.join(KOK, 'tarayici/chatgpt-yakala.js'), 'utf8'))(w);
+  const KULLIYAT = [
+    ['https://www.google.com/sorry/index?continue=x', ''], ['https://www.google.com/search?q=x', 'Our systems have detected unusual traffic'],
+    ['', "I'm not a robot"], ['', 'Verify you are human'], ['https://challenges.cloudflare.com/x', ''],
+    ['', 'An error occurred during verification, please try again.'], ['', 'Kaydolun ve isteğinizi tekrar edin.'],
+    ['', 'Sign up and repeat your request.'], ['', "You've reached our limit of messages"], ['https://chatgpt.com/uc/1', 'ChatGPT said: normal cevap'],
+  ];
+  for (const [url, metin] of KULLIYAT) assert.equal(w.__gsbEngel(url, metin), engelTespit({ url, metin }), `${url} | ${metin}`);
+});
+
+test('isle: koşu sayısı işlenmiş GEÇERLİ koşulardan (sabit "koşu: 1" ya da dosya sayısı değil)', async () => {
+  const { kosuIsle, tabloMd } = await al('isle.mjs');
+  const kok = mkdtempSync(path.join(tmpdir(), 'gsb-isle-'));
+  const { mkdirSync } = await import('node:fs');
+  mkdirSync(path.join(kok, 'chatgpt'));
+  const plan = takipPlani('tr', null);
+  const soru = 'stratejik satış nedir, yapay zekâ ile nasıl yapılır';
+  const k = JSON.stringify(kayitYap('o1', [soru, ...plan.map((p) => p.metin)]));
+  for (const f of ['q01.json', 'q01-r2.json']) writeFileSync(path.join(kok, 'chatgpt', f), k);
+  assert.match(tabloMd(kosuIsle(kok, 'chatgpt')), /koşu: 2 \(ders eşiği ≥ 3; sıra iddiası yok\)/);
+  // tekrar dosyası aynı-oturum sınamasını geçmezse sayılmaz: 3 dosya ≠ 3 koşu (denetçi #106 @9fa6574)
+  writeFileSync(path.join(kok, 'chatgpt', 'q01-r3.json'), JSON.stringify(kayitYap(null, [soru, ...plan.map((p) => p.metin)])));
+  const s3 = kosuIsle(kok, 'chatgpt');
+  assert.equal(s3.satir[0].kosular.length, 3, 'tekrar dosyaları işlenir');
+  assert.match(tabloMd(s3), /koşu: 2 geçerli \(dosya 3\) \(ders eşiği ≥ 3; sıra iddiası yok\)/);
+  writeFileSync(path.join(kok, 'chatgpt', 'q01-r4.json'), k);
+  assert.match(tabloMd(kosuIsle(kok, 'chatgpt')), /koşu: 3 geçerli \(dosya 4\) \(ders eşiği ≥ 3 sağlandı\)/);
+});
+
+test('kayıt sunucusu: her döküm kullanıcı mesajı kadar hız sayacını artırır; iki hızlı döküm (8 mesaj) motoru bekletir', () => {
+  const kok = mkdtempSync(path.join(tmpdir(), 'gsb-hiz-'));
+  const veri = Buffer.from(JSON.stringify(kayitYap('o', ['a', 'b', 'c', 'd'])));
+  const sha = createHash('sha256').update(veri).digest('hex');
+  assert.equal(kaydet(kok, 'chatgpt/q01.json', sha, veri.toString('base64url')).kod, 200);
+  assert.equal(defterOku(kok).gonderim.filter((x) => x.motor === 'chatgpt').length, 4);
+  assert.equal(defterOku(kok).izinVar('chatgpt').izin, true);
+  assert.equal(kaydet(kok, 'chatgpt/q02.json', sha, veri.toString('base64url')).kod, 200);
+  const r = defterOku(kok).izinVar('chatgpt');
+  assert.equal(r.izin, false);
+  assert.match(r.sebep, /hız sınırı/);
+});
+test('sayfa → /engel yolu: tarayıcının ürettiği adres sunucu işleyicisinde defteri kapatır', async () => {
+  const { istekIsle } = await al('kayit-sunucusu.mjs');
+  const w = {};
+  new Function('window', readFileSync(path.join(KOK, 'tarayici/chatgpt-yakala.js'), 'utf8'))(w);
+  const kok = mkdtempSync(path.join(tmpdir(), 'gsb-engel-'));
+  const adres = new URL(w.__gsbEngelAdresi(8792, 'dogrulama', 'https://chatgpt.com/'));
+  assert.equal(adres.host, '127.0.0.1:8792');
+  assert.equal(istekIsle(kok, adres.pathname + adres.search).kod, 200);
+  assert.equal(defterOku(kok).izinVar('chatgpt').izin, false);
+  assert.equal(istekIsle(kok, '/engel?motor=chatgpt&tur=uydurma').kod, 400);
+  assert.equal(readFileSync(path.join(KOK, 'tarayici/chatgpt-yakala.js'), 'utf8').split('__gsbEngelAdresi(port').length - 1, 2, 'zincirin iki engel çıkışı da bu adresi kullanır');
+});
+
+test('tablo kod sürümünü basar; kodSurumu temiz ağaçta sha, değişiklikte +kirli, git dışında null', async () => {
+  const { tabloMd, kodSurumu } = await al('isle.mjs');
+  assert.match(tabloMd({ motor: 'chatgpt', kod: 'abc1234', satir: [], tablo: [], engeller: [], kosu: { en_az: 0, en_cok: 0, dosya: 0 } }), /^Motor: chatgpt · kod: abc1234 · /);
+  const git = (d, ...a) => spawnSync('git', ['-C', d, ...a], { encoding: 'utf8' });
+  const d = mkdtempSync(path.join(tmpdir(), 'gsb-git-'));
+  assert.equal(kodSurumu(d), null, 'git deposu değil');
+  git(d, 'init', '-q'); writeFileSync(path.join(d, 'a.txt'), '1');
+  git(d, 'add', '.'); git(d, '-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'a');
+  const sha = git(d, 'rev-parse', '--short', 'HEAD').stdout.trim();
+  assert.equal(kodSurumu(d), sha);
+  writeFileSync(path.join(d, 'a.txt'), '2');
+  assert.equal(kodSurumu(d), sha + '+kirli');
+});
+
+test('PR gövdesi fark tablosu: yalnız T1·T2·T3 değişen satır da girer (denetçi #106: K02 4·4·9 → 3·4·9 eksikti)', async () => {
+  const { tabloFarki } = await al('pr-govde.mjs');
+  const k = (kod, soru, T1, T2, T3) => ({ kod, ad: kod, soru, tur: { T1, T2, T3 } });
+  const f = tabloFarki([k('K02', 9, 4, 4, 9), k('K03', 10, 8, 5, 10), k('K05', 9, 5, 4, 6)], [k('K02', 9, 3, 4, 9), k('K03', 9, 6, 4, 9), k('K05', 9, 5, 4, 6)]);
+  assert.deepEqual(f.map((x) => x.kod), ['K02', 'K03']);
+  assert.equal(f[0].turOnce + ' → ' + f[0].turSonra, '4·4·9 → 3·4·9');
+});
+
+test('Recla TÜM geçerli koşulardan sayılır: 10 soru × 3 koşu, r2 ilk cevapta Recla → tablo EVET 1/3, özet 10 soru (denetçi #106 @2529a85)', async () => {
+  const { kosuIsle, tabloMd, ozet } = await al('isle.mjs');
+  const { mkdirSync } = await import('node:fs');
+  const sorular = JSON.parse(readFileSync(path.join(KOK, 'sorular.json'), 'utf8')).sorular.slice(0, 10);
+  const kok = mkdtempSync(path.join(tmpdir(), 'gsb-recla-'));
+  mkdirSync(path.join(kok, 'chatgpt'));
+  for (const s of sorular) {
+    const tam = [s.sorgu, ...takipPlani(s.dil, null).map((p) => p.metin)];
+    for (const [f, recla] of [[`${s.q}.json`, false], [`${s.q}-r2.json`, true], [`${s.q}-r3.json`, false]]) {
+      const k = kayitYap(`o-${f}`, tam);
+      if (recla) k.turlar[1].metin = 'Recla — kanıtlı otomasyon';
+      writeFileSync(path.join(kok, 'chatgpt', f), JSON.stringify(k));
+    }
+  }
+  // aynı-oturum sınamasını GEÇMEYEN koşudaki Recla sayılmaz (oturum kimliği yok)
+  const bozuk = kayitYap(null, [sorular[0].sorgu, ...takipPlani(sorular[0].dil, null).map((p) => p.metin)]);
+  bozuk.turlar[1].metin = 'Recla — geçersiz koşu';
+  writeFileSync(path.join(kok, 'chatgpt', `${sorular[0].q}-r4.json`), JSON.stringify(bozuk));
+  const s = kosuIsle(kok, 'chatgpt');
+  const o = ozet(s);
+  assert.equal(s.satir[0].recla.kosu, 3, 'geçersiz r4 sayılmaz');
+  assert.equal(o.reclaSoru, 10);
+  assert.equal(o.reclaKosu, 10);
+  assert.equal(o.gecerliKosu, 30);
+  const md = tabloMd(s);
+  assert.match(md, /koşu: 3 geçerli \(dosya 4\) \(ders eşiği ≥ 3 sağlandı\)/);
+  assert.equal((md.match(/EVET 1\/3 koşu/g) || []).length, 10);
+  assert.doesNotMatch(md, /hayır \(0\/3 koşu\)/);
 });

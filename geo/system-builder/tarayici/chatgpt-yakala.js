@@ -4,13 +4,24 @@
 //   await window.__gsbKaydet(yol, port)   → son yakalamayı 127.0.0.1 kayıt sunucusuna gezinmeyle gönderir (sayfa ayrılır)
 // DOM (28 Eyl 00:47 ölçüldü): tur = li[data-message-role=user|assistant] · bitti = data-message-complete özniteliği ·
 //   kaynak = button[data-assistant-sources-payload] (JSON: [{title,url,...}]) · varlık = kaynaksız düğme (ChatGPT'nin işaretlediği ad).
+// Engel kalıpları motor-kapisi.mjs ENGEL_KALIPLARI ile birebir (test: aynı külliyatta aynı sonuç).
+window.__gsbENGEL = [
+  ['captcha', 'url', /\/sorry\/|google\.com\/sorry/],
+  ['captcha', 'metin', /unusual traffic|olağan dışı bir trafik|sistemlerimiz.{0,40}trafik/i],
+  ['captcha', 'metin', /recaptcha|I'm not a robot|Ben robot değilim/i],
+  ['cloudflare', 'ikisi', /Verify you are human|Just a moment\.\.\.|challenges\.cloudflare/i],
+  ['dogrulama', 'metin', /An error occurred during verification/i],
+  ['kota', 'metin', /Sign up and repeat your request|Kaydolun ve isteğinizi tekrar edin|You've reached our limit|too many requests|limitine ulaştınız/i],
+];
+window.__gsbEngel = (url, metin) => {
+  for (const [tur, alan, re] of window.__gsbENGEL) if (re.test(alan === 'url' ? url : alan === 'metin' ? metin : metin + ' ' + url)) return tur;
+  return null;
+};
+// Engel bildirimi adresi (kayıt sunucusu istekIsle('/engel') ile işler; test bu adresi sunucu işleyicisine verir).
+window.__gsbEngelAdresi = (port, tur, url) => `http://127.0.0.1:${port}/engel?motor=chatgpt&tur=${encodeURIComponent(tur)}&url=${encodeURIComponent(String(url).slice(0, 100))}`;
 window.__gsbYakala = async () => {
   const t = document.body.innerText;
-  const engel =
-    document.querySelector('iframe[src*="challenges.cloudflare"], iframe[src*="captcha"], #challenge-form') || /Verify you are human|Just a moment\.\.\./i.test(t) ? 'cloudflare'
-    : /An error occurred during verification/i.test(t) ? 'dogrulama'
-    : /too many requests|You've reached our limit|limitine ulaştınız/i.test(t) ? 'kota'
-    : null;
+  const engel = document.querySelector('iframe[src*="challenges.cloudflare"], iframe[src*="captcha"], #challenge-form') ? 'cloudflare' : window.__gsbEngel(location.href, t);
   if (engel) return { hazir: true, durum: 'engel', engel, url: location.href };
   const m = location.pathname.match(/^\/(?:c|uc)\/([0-9a-f-]{8,})/);
   const lis = [...document.querySelectorAll('li[data-message-role]')];
@@ -107,8 +118,12 @@ window.__gsbKos = (q, dil, soru, port = 8792) => {
         else if (a > 0) metinler.push(T[a === 1 ? 0 : 2]);
         const r = await tur(metinler[a]);
         D.adim = a + 1; D.olay.push({ a, durum: r.durum, engel: r.engel || null, tur: r.tur, son: r.ozet ? r.ozet.at(-1) : null });
-        if (r.durum === 'engel') { D.son = 'engel:' + r.engel; return; }
-        if (!r.hazir) { const e = await window.__gsbYakala(); D.son = e.durum === 'engel' ? 'engel:' + e.engel : 'yarım:' + (r.hata || r.durum); return; }
+        if (r.durum === 'engel') { D.son = 'engel:' + r.engel; location.href = window.__gsbEngelAdresi(port, r.engel, location.href); return; }
+        if (!r.hazir) {
+          const e = await window.__gsbYakala();
+          if (e.durum === 'engel') { D.son = 'engel:' + e.engel; location.href = window.__gsbEngelAdresi(port, e.engel, location.href); return; }
+          D.son = 'yarım:' + (r.hata || r.durum); return;
+        }
       }
       await window.__gsbYakala();
       D.son = 'kaydediliyor';
