@@ -1,0 +1,1106 @@
+{
+ "paletler": {
+  "p0": {
+   "ad": "P0 · Mevcut",
+   "not": "recla.app #C85A3A · /app mevcut (#AE1B39 CTA · #E93957 nokta)",
+   "acik": {
+    "z": "#F6F4EF",
+    "kart": "#FCFBF8",
+    "cip": "#EFEDE7",
+    "cip2": "#ECEAE3",
+    "ink": "#1E1D1A",
+    "soluk": "#5B564F",
+    "ik": "#1C1B18",
+    "iky": "#F6F4EF",
+    "ikm": "#1C1B18",
+    "v": "#C85A3A",
+    "cta": "#C85A3A",
+    "ctay": "#FFFFFF",
+    "iyi": "#1F7A3A",
+    "app": {
+     "v": "#E93957",
+     "cta": "#AE1B39",
+     "ctay": "#FFFFFF"
+    }
+   },
+   "koyu": {
+    "z": "#1B1A17",
+    "kart": "#232220",
+    "cip": "#2E2C28",
+    "cip2": "#33312C",
+    "ink": "#F6F4EF",
+    "soluk": "#A9A69C",
+    "ik": "#3A3833",
+    "iky": "#F6F4EF",
+    "ikm": "#F6F4EF",
+    "v": "#E07A57",
+    "cta": "#E07A57",
+    "ctay": "#1B1A17",
+    "iyi": "#6FC48A",
+    "app": {
+     "v": "#E93957",
+     "cta": "#DA3250",
+     "ctay": "#FFFFFF"
+    }
+   }
+  },
+  "p1": {
+   "ad": "P1 · Siber Kurbağa",
+   "not": "neon yeşil (#34C759 ana logo ailesi) + koyu antrasit",
+   "acik": {
+    "z": "#F3F5F4",
+    "kart": "#FFFFFF",
+    "cip": "#E6EAE8",
+    "cip2": "#DFE4E1",
+    "ink": "#16191B",
+    "soluk": "#50585C",
+    "ik": "#25292C",
+    "iky": "#F3F5F4",
+    "ikm": "#25292C",
+    "v": "#1F9D45",
+    "cta": "#34C759",
+    "ctay": "#0A1F10",
+    "iyi": "#1F7A3A"
+   },
+   "koyu": {
+    "z": "#16181A",
+    "kart": "#202326",
+    "cip": "#2A2E31",
+    "cip2": "#30353A",
+    "ink": "#EEF1EF",
+    "soluk": "#A3ABA7",
+    "ik": "#353B40",
+    "iky": "#EEF1EF",
+    "ikm": "#EEF1EF",
+    "v": "#30D158",
+    "cta": "#30D158",
+    "ctay": "#06170B",
+    "iyi": "#6FC48A"
+   }
+  },
+  "p2": {
+   "ad": "P2 · Akıllı Güven",
+   "not": "gece mavisi + canlı turkuaz",
+   "acik": {
+    "z": "#F4F7FB",
+    "kart": "#FFFFFF",
+    "cip": "#E7EDF5",
+    "cip2": "#DFE7F1",
+    "ink": "#0B1B34",
+    "soluk": "#4A5A72",
+    "ik": "#0B1B34",
+    "iky": "#F4F7FB",
+    "ikm": "#0B1B34",
+    "v": "#0B929E",
+    "cta": "#14B8C4",
+    "ctay": "#0B1B34",
+    "iyi": "#1F7A3A"
+   },
+   "koyu": {
+    "z": "#0A1426",
+    "kart": "#11203A",
+    "cip": "#172A48",
+    "cip2": "#1C3150",
+    "ink": "#EAF1FA",
+    "soluk": "#9FB0C8",
+    "ik": "#1F3A63",
+    "iky": "#EAF1FA",
+    "ikm": "#EAF1FA",
+    "v": "#2DE0D0",
+    "cta": "#2DE0D0",
+    "ctay": "#0A1426",
+    "iyi": "#6FC48A"
+   }
+  },
+  "p3": {
+   "ad": "P3 · Robotik Enerji",
+   "not": "metalik gri + elektrik mavisi + altın sarısı (MONEY IN)",
+   "acik": {
+    "z": "#EEF0F2",
+    "kart": "#FFFFFF",
+    "cip": "#E1E5EA",
+    "cip2": "#D8DDE3",
+    "ink": "#15181C",
+    "soluk": "#4F5862",
+    "ik": "#1F5BFF",
+    "iky": "#FFFFFF",
+    "ikm": "#1A4FE0",
+    "v": "#AD7F00",
+    "cta": "#F5B800",
+    "ctay": "#15181C",
+    "iyi": "#1F7A3A"
+   },
+   "koyu": {
+    "z": "#1A1D21",
+    "kart": "#24282D",
+    "cip": "#2E3339",
+    "cip2": "#353B42",
+    "ink": "#EDEFF2",
+    "soluk": "#A5ADB7",
+    "ik": "#2A62F0",
+    "iky": "#FFFFFF",
+    "ikm": "#8FB0FF",
+    "v": "#FFC61A",
+    "cta": "#FFC61A",
+    "ctay": "#15181C",
+    "iyi": "#6FC48A"
+   }
+  },
+  "p4": {
+   "ad": "P4 · #FF0033",
+   "not": "kullanıcı: \"#FF0033 rengimiz de buydu cani ver\" · nokta #FF0033, CTA aynı ton koyulaştırılmış (beyaz yazı AA)",
+   "acik": {
+    "z": "#F7F6F4",
+    "kart": "#FFFFFF",
+    "cip": "#EEECEA",
+    "cip2": "#E7E5E2",
+    "ink": "#161618",
+    "soluk": "#56565C",
+    "ik": "#161618",
+    "iky": "#F7F6F4",
+    "ikm": "#161618",
+    "v": "#FF0033",
+    "cta": "#E0002E",
+    "ctay": "#FFFFFF",
+    "iyi": "#1F7A3A"
+   },
+   "koyu": {
+    "z": "#111113",
+    "kart": "#1C1C1E",
+    "cip": "#2C2C2E",
+    "cip2": "#333336",
+    "ink": "#F5F5F7",
+    "soluk": "#A1A1A8",
+    "ik": "#3A3A3C",
+    "iky": "#F5F5F7",
+    "ikm": "#F5F5F7",
+    "v": "#FF0033",
+    "cta": "#E0002E",
+    "ctay": "#FFFFFF",
+    "iyi": "#6FC48A"
+   }
+  }
+ },
+ "aa": [
+  {
+   "palet": "p0",
+   "tema": "acik",
+   "cift": "metin / zemin (60)",
+   "on": "#1E1D1A",
+   "arka": "#F6F4EF",
+   "oran": 15.33,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "acik",
+   "cift": "soluk metin / zemin",
+   "on": "#5B564F",
+   "arka": "#F6F4EF",
+   "oran": 6.61,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "acik",
+   "cift": "metin / kart (30)",
+   "on": "#1E1D1A",
+   "arka": "#FCFBF8",
+   "oran": 16.29,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "acik",
+   "cift": "soluk metin / kart",
+   "on": "#5B564F",
+   "arka": "#FCFBF8",
+   "oran": 7.02,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "acik",
+   "cift": "metin / çip (30)",
+   "on": "#1E1D1A",
+   "arka": "#EFEDE7",
+   "oran": 14.4,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "acik",
+   "cift": "ikincil hap yazısı / ikincil (30)",
+   "on": "#F6F4EF",
+   "arka": "#1C1B18",
+   "oran": 15.67,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "acik",
+   "cift": "ikincil metin / zemin",
+   "on": "#1C1B18",
+   "arka": "#F6F4EF",
+   "oran": 15.67,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "acik",
+   "cift": "CTA yazısı / CTA (10) · site",
+   "on": "#FFFFFF",
+   "arka": "#C85A3A",
+   "oran": 4.22,
+   "esik": 4.5,
+   "gecti": false
+  },
+  {
+   "palet": "p0",
+   "tema": "acik",
+   "cift": "nokta (10) / zemin · işaret",
+   "on": "#C85A3A",
+   "arka": "#F6F4EF",
+   "oran": 3.84,
+   "esik": 3.0,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "acik",
+   "cift": "CTA yazısı / CTA · /app",
+   "on": "#FFFFFF",
+   "arka": "#AE1B39",
+   "oran": 6.96,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "koyu",
+   "cift": "metin / zemin (60)",
+   "on": "#F6F4EF",
+   "arka": "#1B1A17",
+   "oran": 15.83,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "koyu",
+   "cift": "soluk metin / zemin",
+   "on": "#A9A69C",
+   "arka": "#1B1A17",
+   "oran": 7.14,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "koyu",
+   "cift": "metin / kart (30)",
+   "on": "#F6F4EF",
+   "arka": "#232220",
+   "oran": 14.46,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "koyu",
+   "cift": "soluk metin / kart",
+   "on": "#A9A69C",
+   "arka": "#232220",
+   "oran": 6.53,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "koyu",
+   "cift": "metin / çip (30)",
+   "on": "#F6F4EF",
+   "arka": "#2E2C28",
+   "oran": 12.68,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "koyu",
+   "cift": "ikincil hap yazısı / ikincil (30)",
+   "on": "#F6F4EF",
+   "arka": "#3A3833",
+   "oran": 10.65,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "koyu",
+   "cift": "ikincil metin / zemin",
+   "on": "#F6F4EF",
+   "arka": "#1B1A17",
+   "oran": 15.83,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "koyu",
+   "cift": "CTA yazısı / CTA (10) · site",
+   "on": "#1B1A17",
+   "arka": "#E07A57",
+   "oran": 5.88,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "koyu",
+   "cift": "nokta (10) / zemin · işaret",
+   "on": "#E07A57",
+   "arka": "#1B1A17",
+   "oran": 5.88,
+   "esik": 3.0,
+   "gecti": true
+  },
+  {
+   "palet": "p0",
+   "tema": "koyu",
+   "cift": "CTA yazısı / CTA · /app",
+   "on": "#FFFFFF",
+   "arka": "#DA3250",
+   "oran": 4.61,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "acik",
+   "cift": "metin / zemin (60)",
+   "on": "#16191B",
+   "arka": "#F3F5F4",
+   "oran": 16.13,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "acik",
+   "cift": "soluk metin / zemin",
+   "on": "#50585C",
+   "arka": "#F3F5F4",
+   "oran": 6.63,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "acik",
+   "cift": "metin / kart (30)",
+   "on": "#16191B",
+   "arka": "#FFFFFF",
+   "oran": 17.66,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "acik",
+   "cift": "soluk metin / kart",
+   "on": "#50585C",
+   "arka": "#FFFFFF",
+   "oran": 7.26,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "acik",
+   "cift": "metin / çip (30)",
+   "on": "#16191B",
+   "arka": "#E6EAE8",
+   "oran": 14.55,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "acik",
+   "cift": "ikincil hap yazısı / ikincil (30)",
+   "on": "#F3F5F4",
+   "arka": "#25292C",
+   "oran": 13.39,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "acik",
+   "cift": "ikincil metin / zemin",
+   "on": "#25292C",
+   "arka": "#F3F5F4",
+   "oran": 13.39,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "acik",
+   "cift": "CTA yazısı / CTA (10) · site",
+   "on": "#0A1F10",
+   "arka": "#34C759",
+   "oran": 7.78,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "acik",
+   "cift": "nokta (10) / zemin · işaret",
+   "on": "#1F9D45",
+   "arka": "#F3F5F4",
+   "oran": 3.21,
+   "esik": 3.0,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "koyu",
+   "cift": "metin / zemin (60)",
+   "on": "#EEF1EF",
+   "arka": "#16181A",
+   "oran": 15.65,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "koyu",
+   "cift": "soluk metin / zemin",
+   "on": "#A3ABA7",
+   "arka": "#16181A",
+   "oran": 7.58,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "koyu",
+   "cift": "metin / kart (30)",
+   "on": "#EEF1EF",
+   "arka": "#202326",
+   "oran": 13.88,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "koyu",
+   "cift": "soluk metin / kart",
+   "on": "#A3ABA7",
+   "arka": "#202326",
+   "oran": 6.72,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "koyu",
+   "cift": "metin / çip (30)",
+   "on": "#EEF1EF",
+   "arka": "#2A2E31",
+   "oran": 12.04,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "koyu",
+   "cift": "ikincil hap yazısı / ikincil (30)",
+   "on": "#EEF1EF",
+   "arka": "#353B40",
+   "oran": 9.98,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "koyu",
+   "cift": "ikincil metin / zemin",
+   "on": "#EEF1EF",
+   "arka": "#16181A",
+   "oran": 15.65,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "koyu",
+   "cift": "CTA yazısı / CTA (10) · site",
+   "on": "#06170B",
+   "arka": "#30D158",
+   "oran": 9.15,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p1",
+   "tema": "koyu",
+   "cift": "nokta (10) / zemin · işaret",
+   "on": "#30D158",
+   "arka": "#16181A",
+   "oran": 8.8,
+   "esik": 3.0,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "acik",
+   "cift": "metin / zemin (60)",
+   "on": "#0B1B34",
+   "arka": "#F4F7FB",
+   "oran": 16.01,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "acik",
+   "cift": "soluk metin / zemin",
+   "on": "#4A5A72",
+   "arka": "#F4F7FB",
+   "oran": 6.52,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "acik",
+   "cift": "metin / kart (30)",
+   "on": "#0B1B34",
+   "arka": "#FFFFFF",
+   "oran": 17.2,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "acik",
+   "cift": "soluk metin / kart",
+   "on": "#4A5A72",
+   "arka": "#FFFFFF",
+   "oran": 7.01,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "acik",
+   "cift": "metin / çip (30)",
+   "on": "#0B1B34",
+   "arka": "#E7EDF5",
+   "oran": 14.61,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "acik",
+   "cift": "ikincil hap yazısı / ikincil (30)",
+   "on": "#F4F7FB",
+   "arka": "#0B1B34",
+   "oran": 16.01,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "acik",
+   "cift": "ikincil metin / zemin",
+   "on": "#0B1B34",
+   "arka": "#F4F7FB",
+   "oran": 16.01,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "acik",
+   "cift": "CTA yazısı / CTA (10) · site",
+   "on": "#0B1B34",
+   "arka": "#14B8C4",
+   "oran": 7.11,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "acik",
+   "cift": "nokta (10) / zemin · işaret",
+   "on": "#0B929E",
+   "arka": "#F4F7FB",
+   "oran": 3.48,
+   "esik": 3.0,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "koyu",
+   "cift": "metin / zemin (60)",
+   "on": "#EAF1FA",
+   "arka": "#0A1426",
+   "oran": 16.18,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "koyu",
+   "cift": "soluk metin / zemin",
+   "on": "#9FB0C8",
+   "arka": "#0A1426",
+   "oran": 8.34,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "koyu",
+   "cift": "metin / kart (30)",
+   "on": "#EAF1FA",
+   "arka": "#11203A",
+   "oran": 14.29,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "koyu",
+   "cift": "soluk metin / kart",
+   "on": "#9FB0C8",
+   "arka": "#11203A",
+   "oran": 7.37,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "koyu",
+   "cift": "metin / çip (30)",
+   "on": "#EAF1FA",
+   "arka": "#172A48",
+   "oran": 12.63,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "koyu",
+   "cift": "ikincil hap yazısı / ikincil (30)",
+   "on": "#EAF1FA",
+   "arka": "#1F3A63",
+   "oran": 10.01,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "koyu",
+   "cift": "ikincil metin / zemin",
+   "on": "#EAF1FA",
+   "arka": "#0A1426",
+   "oran": 16.18,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "koyu",
+   "cift": "CTA yazısı / CTA (10) · site",
+   "on": "#0A1426",
+   "arka": "#2DE0D0",
+   "oran": 11.12,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p2",
+   "tema": "koyu",
+   "cift": "nokta (10) / zemin · işaret",
+   "on": "#2DE0D0",
+   "arka": "#0A1426",
+   "oran": 11.12,
+   "esik": 3.0,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "acik",
+   "cift": "metin / zemin (60)",
+   "on": "#15181C",
+   "arka": "#EEF0F2",
+   "oran": 15.59,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "acik",
+   "cift": "soluk metin / zemin",
+   "on": "#4F5862",
+   "arka": "#EEF0F2",
+   "oran": 6.33,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "acik",
+   "cift": "metin / kart (30)",
+   "on": "#15181C",
+   "arka": "#FFFFFF",
+   "oran": 17.81,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "acik",
+   "cift": "soluk metin / kart",
+   "on": "#4F5862",
+   "arka": "#FFFFFF",
+   "oran": 7.23,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "acik",
+   "cift": "metin / çip (30)",
+   "on": "#15181C",
+   "arka": "#E1E5EA",
+   "oran": 14.07,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "acik",
+   "cift": "ikincil hap yazısı / ikincil (30)",
+   "on": "#FFFFFF",
+   "arka": "#1F5BFF",
+   "oran": 5.25,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "acik",
+   "cift": "ikincil metin / zemin",
+   "on": "#1A4FE0",
+   "arka": "#EEF0F2",
+   "oran": 5.68,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "acik",
+   "cift": "CTA yazısı / CTA (10) · site",
+   "on": "#15181C",
+   "arka": "#F5B800",
+   "oran": 9.95,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "acik",
+   "cift": "nokta (10) / zemin · işaret",
+   "on": "#AD7F00",
+   "arka": "#EEF0F2",
+   "oran": 3.16,
+   "esik": 3.0,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "koyu",
+   "cift": "metin / zemin (60)",
+   "on": "#EDEFF2",
+   "arka": "#1A1D21",
+   "oran": 14.68,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "koyu",
+   "cift": "soluk metin / zemin",
+   "on": "#A5ADB7",
+   "arka": "#1A1D21",
+   "oran": 7.46,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "koyu",
+   "cift": "metin / kart (30)",
+   "on": "#EDEFF2",
+   "arka": "#24282D",
+   "oran": 12.87,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "koyu",
+   "cift": "soluk metin / kart",
+   "on": "#A5ADB7",
+   "arka": "#24282D",
+   "oran": 6.54,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "koyu",
+   "cift": "metin / çip (30)",
+   "on": "#EDEFF2",
+   "arka": "#2E3339",
+   "oran": 11.06,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "koyu",
+   "cift": "ikincil hap yazısı / ikincil (30)",
+   "on": "#FFFFFF",
+   "arka": "#2A62F0",
+   "oran": 5.12,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "koyu",
+   "cift": "ikincil metin / zemin",
+   "on": "#8FB0FF",
+   "arka": "#1A1D21",
+   "oran": 7.91,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "koyu",
+   "cift": "CTA yazısı / CTA (10) · site",
+   "on": "#15181C",
+   "arka": "#FFC61A",
+   "oran": 11.32,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p3",
+   "tema": "koyu",
+   "cift": "nokta (10) / zemin · işaret",
+   "on": "#FFC61A",
+   "arka": "#1A1D21",
+   "oran": 10.75,
+   "esik": 3.0,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "acik",
+   "cift": "metin / zemin (60)",
+   "on": "#161618",
+   "arka": "#F7F6F4",
+   "oran": 16.73,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "acik",
+   "cift": "soluk metin / zemin",
+   "on": "#56565C",
+   "arka": "#F7F6F4",
+   "oran": 6.75,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "acik",
+   "cift": "metin / kart (30)",
+   "on": "#161618",
+   "arka": "#FFFFFF",
+   "oran": 18.07,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "acik",
+   "cift": "soluk metin / kart",
+   "on": "#56565C",
+   "arka": "#FFFFFF",
+   "oran": 7.29,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "acik",
+   "cift": "metin / çip (30)",
+   "on": "#161618",
+   "arka": "#EEECEA",
+   "oran": 15.34,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "acik",
+   "cift": "ikincil hap yazısı / ikincil (30)",
+   "on": "#F7F6F4",
+   "arka": "#161618",
+   "oran": 16.73,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "acik",
+   "cift": "ikincil metin / zemin",
+   "on": "#161618",
+   "arka": "#F7F6F4",
+   "oran": 16.73,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "acik",
+   "cift": "CTA yazısı / CTA (10) · site",
+   "on": "#FFFFFF",
+   "arka": "#E0002E",
+   "oran": 4.99,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "acik",
+   "cift": "nokta (10) / zemin · işaret",
+   "on": "#FF0033",
+   "arka": "#F7F6F4",
+   "oran": 3.67,
+   "esik": 3.0,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "koyu",
+   "cift": "metin / zemin (60)",
+   "on": "#F5F5F7",
+   "arka": "#111113",
+   "oran": 17.32,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "koyu",
+   "cift": "soluk metin / zemin",
+   "on": "#A1A1A8",
+   "arka": "#111113",
+   "oran": 7.35,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "koyu",
+   "cift": "metin / kart (30)",
+   "on": "#F5F5F7",
+   "arka": "#1C1C1E",
+   "oran": 15.63,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "koyu",
+   "cift": "soluk metin / kart",
+   "on": "#A1A1A8",
+   "arka": "#1C1C1E",
+   "oran": 6.63,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "koyu",
+   "cift": "metin / çip (30)",
+   "on": "#F5F5F7",
+   "arka": "#2C2C2E",
+   "oran": 12.8,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "koyu",
+   "cift": "ikincil hap yazısı / ikincil (30)",
+   "on": "#F5F5F7",
+   "arka": "#3A3A3C",
+   "oran": 10.42,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "koyu",
+   "cift": "ikincil metin / zemin",
+   "on": "#F5F5F7",
+   "arka": "#111113",
+   "oran": 17.32,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "koyu",
+   "cift": "CTA yazısı / CTA (10) · site",
+   "on": "#FFFFFF",
+   "arka": "#E0002E",
+   "oran": 4.99,
+   "esik": 4.5,
+   "gecti": true
+  },
+  {
+   "palet": "p4",
+   "tema": "koyu",
+   "cift": "nokta (10) / zemin · işaret",
+   "on": "#FF0033",
+   "arka": "#111113",
+   "oran": 4.76,
+   "esik": 3.0,
+   "gecti": true
+  }
+ ]
+}
