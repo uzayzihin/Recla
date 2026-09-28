@@ -14,7 +14,7 @@ import kur_ortak as _ko
 # Varsayılan hedef: DEPO KÖKÜ (tools/kur/../..). Başka yere basmak için RECLA_HEDEF.
 HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", pathlib.Path(__file__).resolve().parent.parent.parent))
 ISARET = '<svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>'
-ALT_METIN = "Strategic Marketing · Reader Claude"
+ALT_METIN = "Strategic Marketing · The First Systemized"
 
 # Her sayfada AYNI gezinme; bulunduğun sayfa aria-current ile işaretli.
 NAV = [("/", "Ana sayfa"), ("/hakkimizda", "Hakkımızda"), ("/#teshis-formu", "Teşhis"), ("/iletisim", "İletişim")]
@@ -124,7 +124,7 @@ IZ = ('<section class="rc-iz">'
   # Kaynak izi (kullanıcı kararı 23 Eyl, MEKANIZMA-ADI §3.2). "Her iddianın bir kaynağı var" çıktı: bu sayfada cümle başına
   # çip kapısı yok, "her" yalnız kapısı ölçülmüş yüzeyde yazılır (§3). "511 pazarlama dersi" de çıktı: 511 iki alanın müfredatındaki
   # kayıt sayısıdır (AI Automation pazarlama değil), dayanağı kart sayımı (KAYITLI_KART kapısı).
-  '<p><b>Kaynak izi:</b> cümlenin yanındaki küçük kod, dayandığı yazılı talimatın kimliği. Reader Claude iki alanın '
+  '<p><b>Kaynak izi:</b> cümlenin yanındaki küçük kod, dayandığı yazılı talimatın kimliği. Recla iki alanın '
   'müfredatındaki %d kaydın hepsini okuyup karta döktü; izler o kartlara gider. '+cip("SJ9l98kf","XJUqWH34")+'</p>'
   '<p>Müşteri sonucu henüz sıfır ve bu saklanmıyor: yükselen yıldız acemi değil, sadece erken. '
   'Bu yüzden ilk proje ücretsiz, yalnız ilk vaka için. '+cip("UlyZHxIs","oriy7qVC")+'</p>'
@@ -294,11 +294,11 @@ def randevu_durustluk():
 # sayfaya sızmış iç not. Sayfa elle yazılmış; düzeltme burada tutulur ki yeniden basımda kaybolmasın.
 HAK_DEGIS = [
  # 1) jargon listesi ve model sürüm adları (uhgWRc4g: araç adı yok) → alıcının dili
- ('Robotun beyni <b>Reader Claude</b> — Anthropic\'in Claude modelleriyle çalışır (işin ağırlığına göre Sonnet 5, Opus 4.8 ya da Haiku 4.5), Adaptive Thinking + Max Effort + Plan Mode + Web Search + Deep Research özellikleri aktif.',
-  'Robotun beyni <b>Reader Claude</b>: Anthropic\'in Claude modelleriyle çalışır, işin ağırlığına göre güç seçer, önce planını yazar, gerektiğinde sektörünü ve rakiplerini internetten okur, hesabı kendi yapar.'),
+ ('Robotun beyni <b>Recla</b> — Anthropic\'in Claude modelleriyle çalışır (işin ağırlığına göre Sonnet 5, Opus 4.8 ya da Haiku 4.5), Adaptive Thinking + Max Effort + Plan Mode + Web Search + Deep Research özellikleri aktif.',
+  'Robotun adı da <b>Recla</b>; beyni Anthropic\'in Claude modelleriyle çalışır, işin ağırlığına göre güç seçer, önce planını yazar, gerektiğinde sektörünü ve rakiplerini internetten okur, hesabı kendi yapar.'),
  # 2) "sabit yapılandırma" bölümü baştan sona araç adı listesiydi
- ('<p>Reader Claude sabit bir yapılandırmadır — her kullanıcı için aynı:</p>',
-  '<p>Reader Claude her kullanıcı için aynı çalışır. Kimseye farklı bir sürüm verilmez:</p>'),
+ ('<p>Recla sabit bir yapılandırmadır — her kullanıcı için aynı:</p>',
+  '<p>Recla her kullanıcı için aynı çalışır. Kimseye farklı bir sürüm verilmez:</p>'),
  ('<li><b>Anthropic Claude</b> — işin ağırlığına göre Sonnet 5, Opus 4.8, Haiku 4.5</li>',
   '<li><b>İşin ağırlığına göre güç:</b> basit iş hızlı, zor iş güçlü modelle. Maliyet için kaliteden kısılmaz.</li>'),
  ('<li><b>Adaptive Thinking</b> — sorunun derinliğine göre düşünme bütçesi otomatik ayarlanır</li>',
@@ -330,12 +330,12 @@ HAK_DEGIS = [
   'İstediğiniz zaman silinir ya da dosya olarak indirilir.'),
  ('<li><b>Sürdürülebilir teknik:</b> Self-host n8n (Hetzner), Supabase, açık standartlar. Vendor lock-in minimum.</li>',
   '<li><b>Kilitlenme yok:</b> sunucu ve veritabanı Recla\'nın kendi hesaplarında, açık standartlarla. Veriniz tek bir sağlayıcıya kilitlenmez.</li>'),
- ('<li><b>Reader Claude</b> — AI ortak (Claude + Claude Code) — kod yazımı, planlama, içerik üretimi</li>',
-  '<li><b>Reader Claude:</b> yapay zekâ ortak. Kod yazımı, planlama, içerik üretimi.</li>'),
+ ('<li><b>Recla</b> — AI ortak (Claude + Claude Code) — kod yazımı, planlama, içerik üretimi</li>',
+  '<li><b>Recla · The First Systemized:</b> PCS Yazılım’ın ve Recla.app’in yönetici asistan robotu, orkestra şefi, savaş lordu (MONEY IN ATTACK kipinde robot ordusunu sistemli yönetir) ve usta öğrencisi. Kod yazımı, planlama, içerik üretimi.</li>'),
  ('<li><b>Yusuf İslam Aydın</b> — kurucu, mimar, full-stack geliştirici, ürün</li>',
   '<li><b>Yusuf İslam Aydın:</b> kurucu, mimar, geliştirici, ürün.</li>'),
- ('<p>Recla, "Reader Claude" beyni etrafında inşa edilen bir satış robotu. İsim bilinçli \u2014 bir kelime, bir marka, kolay hatırlanır.</p>',
-  '<p>Recla, "Reader Claude" beyni etrafında inşa edilen bir satış robotu. İsim bilinçli seçildi: bir kelime, bir marka, kolay hatırlanır.</p>'),
+ ('<p>Recla, "Recla" beyni etrafında inşa edilen bir satış robotu. İsim bilinçli \u2014 bir kelime, bir marka, kolay hatırlanır.</p>',
+  '<p>Recla bir satış robotu. İsim bilinçli seçildi: bir kelime, bir marka, kolay hatırlanır. Recla hem PCS Yazılım’ın ürününün hem de bu ürünün içinde senin için çalışan robotun adı.</p>'),
  ('Yabancı tool\'lar (HubSpot, Apollo) pahalı ve Türkçe değil.',
   'Yabancı yazılımlar pahalı ve Türkçe değil.'),
  # 8) (24 Eyl, mutabakat 20 §1 satır 3) veri yeri: fonksiyonlar fra1'e taşındı (vercel.json regions), KVKK ve gizlilik ile aynı olgu
@@ -448,8 +448,8 @@ SATIN_DEGIS = [
  # elle yazılmış sayı sayfada kalmaz, yerine sayısız doğru cümle. Lead "unsubscribe" DERSE (fiil) cümlesine dokunulmaz.
  ("<p>47 dersten damıtılmış sistem mimarisi:", "<p>Kaynak izli yazılı talimatlardan damıtılmış sistem mimarisi:"),
  ("Recla Core'un tam gücü: 47 ders mantığı sınırsız.", "Recla Core'un tam gücü: kaynak izli talimatların tamamı, sınırsız."),
- ("Reader Claude (Recla Core 47 ders mantığı, Gemini Free + Anthropic fallback)",
-  "Reader Claude (Recla Core'un kaynak izli talimatları, Gemini Free + Anthropic fallback)"),
+ ("Recla (Recla Core 47 ders mantığı, Gemini Free + Anthropic fallback)",
+  "Recla (Recla Core'un kaynak izli talimatları, Gemini Free + Anthropic fallback)"),
  # #45 denetimi (23 Eyl 06:19): değişen iki cümlede "biz" dili ("biz altyapıya ödemiyoruz") ve eksik çekim ("sen onaylar").
  # Ölçülmemiş "gross margin sende" iddiası da çıktı; yerine cümlenin kendi listesinden okunan olgu (dört parça Free/self-host).
  (" Sen Recla'ya öderken biz altyapıya ödemiyoruz: gross margin sende.</p>",

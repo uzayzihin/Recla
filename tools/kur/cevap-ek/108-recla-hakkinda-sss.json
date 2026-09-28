@@ -123,8 +123,8 @@
      },
      {
       "tur": "p",
-      "tr": "Bu işi yazılım robotları, yani yapay zekâ ile çalışan programlar yapar. {adim_tr} Robotların yazılımını Recla'da \"Reader Claude\" diye adlandırılan bir yapay zekâ yazar; [kullanım koşullarının](/kosullar) altıncı maddesine göre Reader Claude, Anthropic'in Claude yapay zekâsını kullanır. Çıkan işi, işi yapan robottan ayrı bir denetçi kontrol eder; hükümleri [denetçinin kaydında](/robots/organizasyon/log).",
-      "en": "Software robots, meaning programs that run on AI, do this work. {adim_en} The robots' software is written by an AI that Recla calls \"Reader Claude\"; according to section six of the [terms of use](/kosullar), Reader Claude uses Anthropic's Claude AI. The output is checked by an auditor separate from the robot that did the work; its verdicts are in [the auditor's log](/robots/organizasyon/log).",
+      "tr": "Bu işi yazılım robotları, yani yapay zekâ ile çalışan programlar yapar. {adim_tr} Robotların yazılımını ürünle aynı adı taşıyan yapay zekâ robotu Recla yazar; [kullanım koşullarının](/kosullar) altıncı maddesine göre Recla, Anthropic'in Claude yapay zekâsını kullanır. Çıkan işi, işi yapan robottan ayrı bir denetçi kontrol eder; hükümleri [denetçinin kaydında](/robots/organizasyon/log).",
+      "en": "Software robots, meaning programs that run on AI, do this work. {adim_en} The robots' software is written by Recla, the AI robot that shares the product’s name; according to section six of the [terms of use](/kosullar), Recla uses Anthropic's Claude AI. The output is checked by an auditor separate from the robot that did the work; its verdicts are in [the auditor's log](/robots/organizasyon/log).",
       "iz": [
        "ormd8kWA"
       ]
@@ -215,8 +215,8 @@
      "Recla ne demek?",
      "What does Recla mean?"
     ],
-    "tr": "Recla, PCS Yazılımın yapay zekâ ürününün adı; ürün recla.app adresinde. Sitenin üst satırında \"Strategic Marketing · Reader Claude\" yazar: Reader Claude, Recla'nın sistemlerini yazan yapay zekâ rolünün adı. Adın ayrıca bir açılımı sitede yazmıyor.",
-    "en": "Recla is the name of PCS Yazılım's AI product, which lives at recla.app. The top line of the site reads \"Strategic Marketing · Reader Claude\": Reader Claude is the name of the AI role that writes Recla's systems. The site does not spell out the name as an acronym.",
+    "tr": "Recla, PCS Yazılımın yapay zekâ ürününün adı; ürün recla.app adresinde. Sitenin üst satırında \"Strategic Marketing · The First Systemized\" yazar: The First Systemized, Recla’nın sistemlerini yazan yapay zekâ robotunun unvanı. Recla hem PCS Yazılım’ın ürününün hem de bu ürünün içinde senin için çalışan robotun adı. Adın ayrıca bir açılımı sitede yazmıyor.",
+    "en": "Recla is the name of PCS Yazılım's AI product, which lives at recla.app. The top line of the site reads \"Strategic Marketing · The First Systemized\": The First Systemized is the title of the AI robot that writes Recla’s systems. Recla is the name of both PCS Yazılım’s product and the robot that works for you inside it. The site does not spell out the name as an acronym.",
     "iz": []
    },
    {

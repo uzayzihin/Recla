@@ -5,13 +5,13 @@
    Sayıları ve kaynak izlerini MODEL DEĞİL SUNUCU basar (F5 kararı); bu dosya yalnız gelen JSON'u gösterir. */
 (function () {
   var L = {
-    tr: { okuyor: "Reader Claude okuyor…", olcuyor: "Üç gösterge ölçülüyor…", yaziyor: "Teklif yazılıyor…",
+    tr: { okuyor: "Recla okuyor…", olcuyor: "Üç gösterge ölçülüyor…", yaziyor: "Teklif yazılıyor…",
       canli: "canlı teşhis", ornek: "örnek · kurgusal işletme", hata: "Teşhis şu an çalışmadı; örnek gösteriliyor.",
       yogun: "Bugünlük teşhis hakkın doldu, yarın yine dene. Aşağıda örnek duruyor.", eksik: "İşletme adı ve şehir gerekli.",
       nerede: "Müşterin nerede", gosterge: "Üç gösterge", proje: "İlk proje", kabul: "Kabul şartı",
       butce: "Günlük bütçe", onbes: "On beş saniye", paket: "İlk paket", uyari: "Uyarı", sure: "saniyede geldi",
       devam: "Örneğin kalanı: kabul şartı, bütçe, on beş saniyelik teklif, paket, uyarılar" },
-    en: { okuyor: "Reader Claude is reading…", olcuyor: "Measuring three gauges…", yaziyor: "Writing the offer…",
+    en: { okuyor: "Recla is reading…", olcuyor: "Measuring three gauges…", yaziyor: "Writing the offer…",
       canli: "live diagnosis", ornek: "example · fictional business", hata: "The diagnosis didn't run; showing an example.",
       yogun: "Today's diagnoses are used up; try again tomorrow. An example is shown below.", eksik: "Business name and city are required.",
       nerede: "Where your customer is", gosterge: "Three gauges", proje: "First project", kabul: "Acceptance condition",

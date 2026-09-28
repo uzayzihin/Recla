@@ -23,7 +23,7 @@ test('/robots: iki tepe kartında "tanım bekleniyor" 0 (TR + EN sözlük dahil)
   assert.ok(s.includes('One Key System'), 'One Key Robotu tanımı basılmadı');
   assert.ok(s.includes('This order is called One Key System.'), 'One Key Robotu İngilizce tanımı sözlükte yok');
   assert.ok(s.includes('yazıp Enter'), 'The Run Keyboard tanımı basılmadı');
-  assert.ok(s.includes('types and sends with Enter to Reader Robot'), 'The Run Keyboard İngilizce tanımı sözlükte yok');
+  assert.ok(s.includes('types and sends with Enter to Recla'), 'The Run Keyboard İngilizce tanımı sözlükte yok');
 });
 
 test('envanter.py --sina: tanım kırmızısı dahil hepsi beklendiği gibi', () => {

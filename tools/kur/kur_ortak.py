@@ -652,11 +652,11 @@ def rozet(m,tr,en,olcum=False):
     ad = "Recla'nın kendi ölçümü" if olcum else "kaynak etiketi"
     return '<span class="rozetli%s" role="note" aria-label="%s">%s</span>'%(" olcum" if olcum else "", ad, m.s(tr,en))
 def dil_ui(): return '<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>'
-def ust(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>'
+def ust(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · The First Systemized</div></div></header>'
 # ——— Ortak başlık · menü barı (landing v6, 27 Eyl) ——————————————————————————————————————
 # Kaynak: 02-METIN-v6.md 2.2 (IMG_4031: kullanıcının el yazısı menüsü, 23-VIZYON-VE-TALEPLER.md:948 "(menü)IMG_4031 sağ
 # üstteki menü bara tıklayınca açılan yeri gör diye attım"). Menü kararı: kullanıcının kendi görseli > 25-CANLI-PLAN S12
-# dizisi (K16 ders kararı, [TÜRETİLDİ] sıra). Kapalı hâl: logo + "Reader" altyazı · Menü düğmesi · TR/EN. Açık hâl: 4 bağlantı
+# dizisi (K16 ders kararı, [TÜRETİLDİ] sıra). Kapalı hâl: logo + "The First Systemized" altyazı · Menü düğmesi · TR/EN. Açık hâl: 4 bağlantı
 # + 1 silik (yatırım) = 5 `a` (01-DENETIM §6 ölçüt 3: ≤ 5). NEWSLETTER · X hesabı · MEDIA çıktı (hesap yok, O22).
 # JS kapalıyken panel açık durur (gizleme yalnız html.js altında; hareket_kapisi ile aynı ilke). "Kapat (X)" v6 2.2 KORU
 # (#99 denetçisi 28 Eyl: basılmamıştı); JS yokken işi olmadığı için gizli. Ders: VD3XtFoP "one CTA,
@@ -700,7 +700,7 @@ def ortak_baslik(m):
                   for h, tr, en, alt in MENU)
     bag += '<a class="silik" href="%s">%s</a>' % (MENU_SILIK[0], S(MENU_SILIK[1], MENU_SILIK[2]))
     return ('<header class="ust ust-menu giris"><a class="marka-bag" href="/" aria-label="Recla">' + ISARET
-            + '<div><div class="marka">Recla</div><div class="alt">Reader</div></div></a>'
+            + '<div><div class="marka">Recla</div><div class="alt">The First Systemized</div></div></a>'
             + '<div class="ucu"><button type="button" class="menu-dugme" data-menu aria-expanded="false" aria-controls="menu-panel">'
             + S("Menü", "Menu") + '</button>' + dil_ui() + '</div>'
             + '<nav id="menu-panel" class="menu-panel" data-i18n-aria="%s" aria-label="Ana menü">' % m.ph("Ana menü", "Main menu")
@@ -1374,7 +1374,7 @@ def sayfa_ayikla(doc, ad="sayfa"):
 # Y2 (öz-denetim 2. tur): şema düğümü rolün BÜTÜN dizinlerinin koşusunu sayar ve /robots#<rol>'e iner; o bölüm
 # aynı toplamı dökümüyle göstermeli, yoksa ziyaretçi "28" diyen düğümden "4" diyen bölüme düşer.
 KAYIT_AD = {"satis": ("satış robotu", "sales robot", False), "organizasyon": ("Şef · denetçi", "Conductor · auditor", True),
-            "kurulum": ("kurulum robotu", "setup robot", False), "site": ("Reader Claude · site", "Reader Claude · site", True),
+            "kurulum": ("kurulum robotu", "setup robot", False), "site": ("Recla · site", "Recla · site", True),
             "musteri-bulma": ("müşteri bulma robotu", "customer-finding robot", False)}
 # Kayıt sayfasının BAŞLIĞI da tek kaynakta (öz-denetim 4. tur Y7/C1): günlük h1'i, /robots ve / bağlantıları buradan.
 KAYIT_BASLIK = {

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # NE ÜRETİR: recla.app/robots — kadro sayfası (hizmet bölümleri: 3 grup × 63 sistem, durumlar diskten ölçülü, TR/EN,
 #   ders kimliği baloncukları, SSS + JSON-LD; 25 Eyl'den beri kadro katmanları kur_kadro.py ile envanter-son.json'dan:
-#   The Reader · Reader Robot ve asistan robotları · adlı robotlar · sistemler · araçlar · kaynak alanları · kayıt bağlantıları).
+#   The Reader · Recla ve asistan robotları · adlı robotlar · sistemler · araçlar · kaynak alanları · kayıt bağlantıları).
 #   Tek dosya çıkarır, dış istek yoktur. "3 robot" yanlıştı: grup sayısıydı.
 # DÖRT KAPI (hiçbiri geçmezse sayfa BASILMAZ): (1) diskte kurulu olup sayfada satırı olmayan skill var mı,
 #   (2) kurulu satır sayısı = diskteki SKILL.md sayısı mı, (3) grup sayaçları toplamı = genel toplam mı,
@@ -441,7 +441,7 @@ P.append(JS_ISARET)
 P.append('<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>')
 P.append('<main class="sayfa">')
 P.append('<header class="ust giris"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'
-         '<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>')
+         '<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · The First Systemized</div></div></header>')
 
 _HERO_BAS = m.n                                   # hero anahtarları da kesme işaretinden geçer (öz-denetim 8)
 # hero · kaynak alanı adları ve iz dağılımı burada basılmaz (şef 25 Eyl 23:4x: tepe dörtlüden önce robot ya da kaynak alanı adı 0);
@@ -503,8 +503,8 @@ import kur_hareket as _HK
 HK_VERI = _HK.anlik_oku()
 P.append(_HK.bolum(m, HK_VERI, k))
 
-# "Üstteki iki rol" bölümü (Reader Claude + Şef, iki ayrı kart) kaldırıldı (25 Eyl): Reader Claude şefin kendisidir ($/CLAUDE.md §0),
-# kartı yukarıdaki kadro bölümünde "Reader Robot" katmanı; iki günlük bağlantısı "Kayıtlar" bölümünde, beşiyle birlikte.
+# "Üstteki iki rol" bölümü (Recla + Şef, iki ayrı kart) kaldırıldı (25 Eyl): Recla şefin kendisidir ($/CLAUDE.md §0),
+# kartı yukarıdaki kadro bölümünde "Recla" katmanı; iki günlük bağlantısı "Kayıtlar" bölümünde, beşiyle birlikte.
 # Sistemler (katman 4): akış · veritabanı · üretici · zamanlı iş · skill. Hizmet bölümlerinden (aşağıda) önce.
 _SIS_HTML = _kd(_KD.sistemler, ENV, k, set(KIM))
 _KADRO_HTML += _SIS_HTML
@@ -717,8 +717,8 @@ P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Söylemediğimiz �
 SSS = [
  # 25 Eyl (robot/robots-envanter): eski cevap "Sistemi üç robot kurar" diyordu; "3" şema bölümlerinin sayısıydı. Sayı artık envanterden.
  ("Bu sistemleri kim kurdu?", "Who built these systems?",
-  "Reader Claude, yani şef, işi tek sonuçlu görevlere böler ve asistan robotlarına dağıtır; kaynak kayıtlarını okuyup karta çeviren de onun asistan robotlarıdır. Sistemleri %d adlı robot kurar ve çalıştırır; her iş ayrı bir denetçiye kontrol ettirilir. İnsanın yaptığı tek şey onay vermek." % ENS["adli_robot"],
-  "Reader Claude, the conductor, splits the work into single-outcome tasks and hands them to its assistant robots; reading the source records and turning them into cards is also done by its assistant robots. %d named robots build and run the systems, and every job is checked by a separate auditor. The only thing a human does is approve." % ENS["adli_robot"],
+  "Recla, yani şef, işi tek sonuçlu görevlere böler ve asistan robotlarına dağıtır; kaynak kayıtlarını okuyup karta çeviren de onun asistan robotlarıdır. Sistemleri %d adlı robot kurar ve çalıştırır; her iş ayrı bir denetçiye kontrol ettirilir. İnsanın yaptığı tek şey onay vermek." % ENS["adli_robot"],
+  "Recla, the conductor, splits the work into single-outcome tasks and hands them to its assistant robots; reading the source records and turning them into cards is also done by its assistant robots. %d named robots build and run the systems, and every job is checked by a separate auditor. The only thing a human does is approve." % ENS["adli_robot"],
   ("01M080C5", "ormd8kWA")),
  ("“Kurulu” tam olarak ne demek?", "What exactly does “installed” mean?",
   "O sistemin çalıştırılabilir bir dosyası var demek. Sayfadaki sayıları robot diskten sayar; kurulu satır sayısı diskteki dosya sayısına eşit değilse sayfa basılmaz, üretici durur.",

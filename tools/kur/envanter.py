@@ -12,7 +12,7 @@ sahipleri yuzlerce belki binlerce robot ve sistem var." · "hangi robotun ajanla
     python3 tools/kur/envanter.py --sina           # kırmızı/yeşil sınama, geçici kopyada (gerçek kayda ve depoya yazmaz)
 
 Katmanlar (sayfada bu sırayla, KATMAN; kullanıcı 25 Eyl 23:0x-23:2x): TEPE = The Reader · The Run Keyboard (ikisi birlikte TEK robot)
-· Reader Robot (Reader Claude, şef) · One Key Robotu · Reader'ın asistan robotları; sonra adlı robotlar · işçi ve öteki asistan robotlar
+· Recla · The First Systemized (şef) · One Key Robotu · Recla'nın asistan robotları; sonra adlı robotlar · işçi ve öteki asistan robotlar
 · sistemler · araçlar ve sahipleri · numaralı robotlar (6. Robot; "1–5. Robot · zamanla açıklanacak") · kaynak alanları.
 Kullanıcı (birebir): "hiyerarsi de The Reader - The Run Keyboard - Reader Robot - One Key - Reader Asistanlari bunlardan once hicbir
 zaman bir baska robot once gelemez" · "The Run Keyboard ... ikisinin birlesimi 1 adet robot ediyor ikisi de tek basina bir robot degil"
@@ -203,7 +203,7 @@ def rol_bul(tip, faz, aciklama, istem_basi=""):
     return "diger"
 
 
-# ——— oturumlar: The Reader · Reader Robot · işçi oturumu · başsız robot koşusu ——————————————————————————————
+# ——— oturumlar: The Reader · Recla · işçi oturumu · başsız robot koşusu ——————————————————————————————
 def robot_oturum_haritasi(kok=KOK):
     """robot.sh başsız koşusunun akis.jsonl'ündeki session_id → robot. Denetçi koşusu geçici dizinde koşar
     (github_araci.py: tempfile.mkdtemp(prefix="recla-denetci-")); onun dökümü proje adından tanınır."""
@@ -279,7 +279,8 @@ def oturumlar(dokum=DOKUM, kok=KOK, robot_harita=None):
         oid = f.stem
         if insan:
             b, i0 = katla(baslik), katla(ilk_insan)
-            tur = "sef" if (b.startswith("reader claude") or "reader claude olarak acil" in i0 or "reader move" in i0) else "isci"
+            tur = "sef" if (b.startswith(("reader claude", "recla - the first systemized", "recla · the first systemized", "recla move"))
+                             or any(x in i0 for x in ("reader claude olarak acil", "recla olarak acil", "reader move", "recla move"))) else "isci"
             robot = None
         else:
             tur = "robot"
@@ -400,9 +401,9 @@ def rol_ozeti(kosular):
 # Metin sözlüğü: (TR ad, EN ad, TR ne yapar, EN ne yapar). Cümle tanım dosyasının kendi tanımından (dosya:satır `tanim` alanında);
 # sözlükte olmayan yeni robot basılır ama "ne yaptığı bu sözlükte henüz yazılı değil" der (uydurma cümle yok).
 ROBOT_METIN = {
-  "reader-claude": ("Reader Claude · şef", "Reader Claude · conductor",
-      "Recla'nın lider robotu: işi tek sonuçlu görevlere böler, asistan robotlarını koşturur, çıkan işi ayrı bir denetçiye kontrol ettirir.",
-      "Recla's lead robot: it splits work into single-outcome tasks, runs its assistant robots and has a separate auditor check the result."),
+  "reader-claude": ("Recla · şef", "Recla · conductor",
+      "Recla’nın lider robotu; PCS Yazılım’ın ve Recla.app’in yönetici asistan robotu, orkestra şefi, savaş lordu (MONEY IN ATTACK kipinde robot ordusunu sistemli yönetir) ve usta öğrencisi: işi tek sonuçlu görevlere böler, asistan robotlarını koşturur, çıkan işi ayrı bir denetçiye kontrol ettirir.",
+      "Recla’s lead robot; PCS Yazılım’s and Recla.app’s executive assistant robot, conductor, warlord (runs the robot army systematically in MONEY IN ATTACK mode) and master apprentice: it splits work into single-outcome tasks, runs its assistant robots and has a separate auditor check the result."),
   "organizasyon": ("Organizasyon robotu · denetçi", "Organisation robot · auditor",
       "Görev fişini, denetimi ve insan onayı kapısını tutar; her değişikliği fişiyle karşılaştırıp hükmünü yazar.",
       "Keeps the task brief, the audit and the human approval gate; it checks every change against its brief and writes a verdict."),
@@ -691,7 +692,7 @@ def robotlar(kok=KOK, oturum_listesi=(), ajan_listesi=(), an=None, gunluk=True, 
                       "kosu": kosu, "birim": list(birim), "son": iso(son), "olctu": list(olctu), "ogrendi": list(ogrendi),
                       "sonraki": list(sonraki), "log": log, "not": list(not_) if not_ else None})
 
-    # Reader Claude (şef): şef oturumları (döküm) · son hareket = şef oturumundaki son satır
+    # Recla (şef): şef oturumları (döküm) · son hareket = şef oturumundaki son satır
     sef = [o for o in oturum_listesi if o["tur"] == "sef"]
     son_sef = max((o["son"] for o in sef if o["son"]), default=None)
     son24 = sum(1 for a in ajan_listesi if a["sahip"] == "reader" and a["zaman"] and (an - a["zaman"]).total_seconds() < 86400)
@@ -887,8 +888,8 @@ SISTEM_METIN = {   # akış ve üretici dışındaki sistemler: kimlik (ya da ö
                                 "Toplayıcıyı on beş dakikada bir çalıştırır.", "Runs the collector every fifteen minutes."),
   "kanca:sessionstart:gundogumu": ("Gündoğumu kancası", "Sunrise hook", "Şef oturumu açılınca durumu ve kuralları oturuma basar.",
                                    "When a conductor session opens, it prints the state and the rules into it."),
-  "kanca:userpromptsubmit:reader-move": ("Reader Move kancası", "Reader Move hook", "“Reader Move” yazılınca, hangi klasörde olursa olsun, gündoğumunu basar.",
-                                         "When “Reader Move” is typed, it prints the sunrise briefing in any folder."),
+  "kanca:userpromptsubmit:reader-move": ("Recla Move kancası", "Recla Move hook", "“Recla Move” yazılınca, hangi klasörde olursa olsun, gündoğumunu basar.",
+                                         "When “Recla Move” is typed, it prints the sunrise briefing in any folder."),
   "actions:followup-cron": ("Takip tetiği", "Follow-up trigger", "Takip ucunu zamanla tetiklerdi; işini akış devraldı.", "Used to trigger follow-ups on a schedule; a flow took over."),
   "actions:gmail-poll": ("Gelen kutusu yoklaması", "Inbox poll", "Gelen kutusunu zamanla yoklardı; işini akış devraldı.", "Used to poll the inbox on a schedule; a flow took over."),
   "actions:queued-retry-cron": ("Bekleyen mesaj tetiği", "Queued message trigger", "Bekleyen mesajları zamanla denerdi; işini akış devraldı.", "Used to retry queued messages on a schedule; a flow took over."),
@@ -1076,7 +1077,7 @@ def kaynak_alanlari(kok=KOK):
 # ——— tepe · numaralı robotlar · katman sırası ————————————————————————————————————————————————————————————————
 # TEPE (değişmez, bitişik; kullanıcı 25 Eyl 23:0x-23:2x, birebir): "hiyerarsi de The Reader - The Run Keyboard - Reader Robot - One Key -
 # Reader Asistanlari bunlardan once hicbir zaman bir baska robot once gelemez" · "The Run Keyboard bundan once gelir direkt The Reader
-# dan hemen sonra ... ikisinin birlesimi 1 adet robot ediyor ikisi de tek basina bir robot degil." · "The Run Keyboard ile Reader Robot
+# dan hemen sonra ... ikisinin birlesimi 1 adet robot ediyor ikisi de tek basina bir robot degil." · "The Run Keyboard ile Recla
 # ic icedir, iksinin arasina bir sey girmez" · "Reader Robot dan hemen sonra One Key Robotu gelir bunlarin arasina da hic bir sey
 # giremez." Kayıt: Bilinc/orkestra/01-DURUM.md (23:13 satırı). "Her şey GEO Robotu'na hizmet ediyor" AMAÇ cümlesidir, sıra değil;
 # sayfaya yazılmaz (kullanıcı: "yazilmaz"). One Key Robotu'nun işi (kullanıcı 26 Eyl 23:10 "robotlari senin organize sistemize ve
@@ -1086,18 +1087,18 @@ KATMAN = ["the-reader", "run-keyboard", "reader-robot", "one-key", "reader-asist
           "adli-robot", "isci-asistan", "sistem", "arac", "numarali", "kaynak"]
 TEPE = KATMAN[:5]
 # Tepede robot olanlar ve sayıldıkları kimlik (şef 25 Eyl 23:4x, kullanıcının sözüyle: tepe kartları sayıya girer). The Reader + The Run
-# Keyboard TEK robot ("ikisinin birlesimi 1 adet robot"; tanımı run-keyboard satırı); Reader Robot adlı robotlarda `reader-claude`
-# olarak zaten sayılır, İKİ KEZ sayılmaz; One Key Robotu tanım satırı kayıttaysa sayılır. Reader'ın asistanları rol/koşu, robot değil.
+# Keyboard TEK robot ("ikisinin birlesimi 1 adet robot"; tanımı run-keyboard satırı); Recla adlı robotlarda `reader-claude`
+# olarak zaten sayılır, İKİ KEZ sayılmaz; One Key Robotu tanım satırı kayıttaysa sayılır. Recla'nın asistanları rol/koşu, robot değil.
 TEPE_ROBOT = {"run-keyboard": "the-reader", "reader-robot": "reader-claude", "one-key": "one-key"}
 # İnsan olan yalnız The Reader (6. Robot ve 1-5. Robot, kullanıcı 25 Eyl 23:0x: "bunlar insan degil").
 INSAN_METIN = {
   "the-reader": ("The Reader · The Run Keyboard", "The Reader · The Run Keyboard",
-      "İkisi birlikte tek robottur; ikisi de tek başına robot değildir. The Reader, Run Keyboard'un başındaki insan ve sistemin kök anahtarıdır: hesabı o açar, “evet”i o verir; gerisini robotlar yapar. The Run Keyboard, Reader Robot ile iç içedir. The Run Keyboard'un kendi işi: The Reader'ın yazıp Enter'a bastığı her mesajı Reader Robot'a iletir. Tuşun arkasındaki robot hareketi kayda geçer; bugünkü Enter sayısı aşağıda.",
-      "The two together are one robot; neither is a robot on its own. The Reader is the person at the Run Keyboard and the system's root key: they open the accounts and give the “yes”; the robots do the rest. The Run Keyboard is interlocked with Reader Robot. What The Run Keyboard itself does: it carries every message The Reader types and sends with Enter to Reader Robot. The robot activity behind the key goes on the record; today's Enter count is below."),
+      "İkisi birlikte tek robottur; ikisi de tek başına robot değildir. The Reader, Run Keyboard'un başındaki insan ve sistemin kök anahtarıdır: hesabı o açar, “evet”i o verir; gerisini robotlar yapar. The Run Keyboard, Recla ile iç içedir. The Run Keyboard'un kendi işi: The Reader'ın yazıp Enter'a bastığı her mesajı Recla'ya iletir. Tuşun arkasındaki robot hareketi kayda geçer; bugünkü Enter sayısı aşağıda.",
+      "The two together are one robot; neither is a robot on its own. The Reader is the person at the Run Keyboard and the system's root key: they open the accounts and give the “yes”; the robots do the rest. The Run Keyboard is interlocked with Recla. What The Run Keyboard itself does: it carries every message The Reader types and sends with Enter to Recla. The robot activity behind the key goes on the record; today's Enter count is below."),
 }
 TEPE_METIN = {
-  "one-key": ("One Key Robotu", "One Key Robot", "Reader Robot'un hemen ardından gelir. Ne yaptığı: robotlara verilen iş fişlerini açılmadan önce denetler; hedefi, deneme sınırı ya da para satırı eksik fişi geri çevirir. Bu düzenin adı One Key System.",
-              "Comes right after Reader Robot. What it does: it checks each brief given to a robot before the work opens, and turns back any brief that lacks a target, a retry limit or a money line. This order is called One Key System."),
+  "one-key": ("One Key Robotu", "One Key Robot", "Recla'nın hemen ardından gelir. Ne yaptığı: robotlara verilen iş fişlerini açılmadan önce denetler; hedefi, deneme sınırı ya da para satırı eksik fişi geri çevirir. Bu düzenin adı One Key System.",
+              "Comes right after Recla. What it does: it checks each brief given to a robot before the work opens, and turns back any brief that lacks a target, a retry limit or a money line. This order is called One Key System."),
 }
 # The Reader'ın tepe cümlesi (kullanıcı 25 Eyl 23:28, 01-DURUM; İngilizce, DÜZELTİLMEDEN birebir). One Key Robotu'nun tanımı
 # TEPE_METIN'de (dayanak KATMAN üstündeki yorum); bu cümle tanım değil, The Reader'ın sözüdür. Sayfaya yalnız kayıttaki satırı bulunursa basılır (tepe()["kaynak"]).
@@ -1154,14 +1155,14 @@ ACIKLANMAMIS_METIN = {"robot-1-5": ("1–5. Robot · zamanla açıklanacak", "Ro
 ACIKLANMAMIS_KAYNAK = {"kullanici-25eyl": 'kullanıcı, 25 Eyl 2026 (birebir, 1-5. Robot için): "olmalı, zamanla açığa çıkabilir."'}
 
 def sira_kapisi(veri):
-    """SIRA KAPISI: katman 0'da yalnız The Reader; tepe dörtlü + Reader'ın asistanları KATMAN'ın başında, bitişik ve bu sırayla;
+    """SIRA KAPISI: katman 0'da yalnız The Reader; tepe dörtlü + Recla'nın asistanları KATMAN'ın başında, bitişik ve bu sırayla;
     numaralı robotlar araçlardan sonra, kaynak alanlarından önce; numaralı robot katman 0'da değil. Bozuksa EnvanterDurdu."""
     ins = [x.get("id") for x in veri.get("insanlar", [])]
     if ins != ["the-reader"]:
         raise EnvanterDurdu("sıra: katman 0'da yalnız The Reader durur, bulunan %r. YAZILMADI" % ins)
     k = veri.get("katman") or []
     if k[:len(TEPE)] != TEPE or [x.get("id") for x in veri.get("tepe", [])] != TEPE:
-        raise EnvanterDurdu("sıra: tepe The Reader · The Run Keyboard · Reader Robot · One Key · Reader'ın asistanları olmalı, bulunan %r. YAZILMADI" % k[:len(TEPE)])
+        raise EnvanterDurdu("sıra: tepe The Reader · The Run Keyboard · Recla · The First Systemized · One Key · Recla'nın asistanları olmalı, bulunan %r. YAZILMADI" % k[:len(TEPE)])
     if sorted(k) != sorted(KATMAN) or not (k.index("arac") < k.index("numarali") < k.index("kaynak")):
         raise EnvanterDurdu("sıra: numaralı robotlar araçlardan sonra, kaynak alanlarından önce olmalı: %r. YAZILMADI" % k)
     cakisan = set(ins) & {x.get("id") for x in veri.get("numarali", [])}
@@ -1171,7 +1172,7 @@ def sira_kapisi(veri):
     return True
 
 def robot_sayimi_kapisi(veri):
-    """Robot sayısı = sayilan_robot'un boyu; listede aynı kimlik iki kez (ör. Reader Robot hem tepede hem adlı robotlarda) DURUR."""
+    """Robot sayısı = sayilan_robot'un boyu; listede aynı kimlik iki kez (ör. Recla hem tepede hem adlı robotlarda) DURUR."""
     sl = veri.get("sayilan_robot") or []
     cift = sorted({x for x in sl if sl.count(x) > 1})
     if cift:
@@ -2081,7 +2082,7 @@ def olc(kok=KOK, dokum=DOKUM, an=None, gunluk=True, birlesmeler=None):
     nu = numarali(kok, isaret)
     tp = tepe(kok)
     adli = [r["id"] for r in rb if r["durum"] != "kurulmadi"]
-    tanimli = {x["id"] for x in tp if x.get("tanim")} | {"reader-robot"}      # Reader Robot'un tanımı adlı satırında (00-SEF.md)
+    tanimli = {x["id"] for x in tp if x.get("tanim")} | {"reader-robot"}      # Recla'nın tanımı adlı satırında (00-SEF.md)
     tepe_ek = [TEPE_ROBOT[t] for t in TEPE if t in TEPE_ROBOT and t in tanimli and TEPE_ROBOT[t] not in adli]
     sayilan = adli + tepe_ek + [x["id"] for x in nu]
     wf = {p.parts[-1] + "@" + p.parts[-4] for p in dokum.glob("*/*/subagents/workflows/wf_*") if p.is_dir()}
@@ -2289,8 +2290,8 @@ def _sahte_dunya(kok, dokum, ad_aciklamasi):
     (o/"subagents"/"workflows"/"wf_1").mkdir(parents=True, exist_ok=True)
     zaman_ = "2026-09-25T07:00:00.000Z"
     (dokum/"-proje"/"oturum-1.jsonl").write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in [
-        {"type": "custom-title", "customTitle": "Reader Claude - sınama"},
-        {"type": "user", "timestamp": zaman_, "origin": {"kind": "human"}, "message": {"role": "user", "content": "Reader Move"}},
+        {"type": "custom-title", "customTitle": "Recla - sınama"},
+        {"type": "user", "timestamp": zaman_, "origin": {"kind": "human"}, "message": {"role": "user", "content": "Recla Move"}},
         {"type": "user", "timestamp": "2026-09-25T08:00:00.000Z", "origin": {"kind": "human"},
          "message": {"role": "user", "content": "bu @deneme_kisi un ismi de 6. Robot"}},
         {"type": "assistant", "timestamp": zaman_, "message": {"stop_reason": "end_turn", "content": [{"type": "text", "text": "tamam"}]}},
@@ -2402,7 +2403,7 @@ def sina():
             raise AssertionError("kapı 6. Robot'u katman 0'da geçirdi")
         except EnvanterDurdu:
             kirmizi += 1
-        # K13 · SAYIM: aynı kimlik iki kez sayılırsa (Reader Robot hem tepede hem adlı robotlarda) DURUR; sayı listeden saparsa DURUR
+        # K13 · SAYIM: aynı kimlik iki kez sayılırsa (Recla hem tepede hem adlı robotlarda) DURUR; sayı listeden saparsa DURUR
         bozuk = json.loads(metin)
         bozuk["sayilan_robot"].append("reader-claude"); bozuk["sayilar"]["robot"] += 1; bozuk["sayilar"]["tepe_robot"] += 1
         try:
@@ -2432,7 +2433,7 @@ def sina():
         import kur_kadro
         html = kur_kadro.sina_html(v)
         assert "Deneme" not in html and "Hanım" not in html and "deneme_kisi" not in html, "sayfaya açıklama ya da kullanıcı adı düştü"
-        assert "Yazım ajanı" in html and "Reader'ın asistan robotu" in html, "rol adı basılmadı"
+        assert "Yazım ajanı" in html and "Recla'nın asistan robotu" in html, "rol adı basılmadı"
         assert "6. Robot" in html and "1–5. Robot · zamanla açıklanacak" in html and "The Reader · The Run Keyboard" in html, "tepe ya da numaralı robotlar basılmadı"
         assert "One Key Robotu" in html and "“%s”" % kur_kadro.TEPE_SOZ_GIZLI in html, "One Key Robotu basılmadı"
         assert ("tanım bekleniyor" not in html and "definition pending" not in html and "One Key System" in html
@@ -2658,7 +2659,7 @@ def sina():
 def ozet(v):
     s = v["sayilar"]
     return ("envanter %s · robot %d (adlı %d · tepe %d · ordu %d · görev adıyla %d · numaralı %d; +%d kurulmadı, %d çalışıyor) · asistan robot "
-            "%d rol · %d koşu (Reader'ın %d rol · %d koşu) · iş akışı %d · oturum %d (şef %d · işçi %d · başsız robot %d) · sistem %d "
+            "%d rol · %d koşu (Recla'nın %d rol · %d koşu) · iş akışı %d · oturum %d (şef %d · işçi %d · başsız robot %d) · sistem %d "
             "(durumlu %d) · araç %d (gizli %d; dış servis %d, %d sahip) · kaynak kaydı %d"
             % (v["an"], s["robot"], s["adli_robot"], s["tepe_robot"], s["ordu_robot"], s["gorev_robot"], s["numarali_robot"],
                s["robot_kurulmadi"], s["robot_calisiyor"], s["asistan_rol"], s["asistan_kosu"], s["reader_rol"], s["reader_kosu"],

@@ -67,7 +67,7 @@ function denetle(h) {
     if (!/data-menu\b[^>]*aria-expanded="false"[^>]*aria-controls="menu-panel"/.test(bas[1])) s.push('Menü düğmesi (aria-expanded + aria-controls) yok');
     if ((bas[1].match(/data-dil="(tr|en)"/g) || []).length !== 2) s.push('başlıkta TR/EN iki düğme değil');
     if (!/<nav\b[^>]*id="menu-panel"[^>]*><button type="button" class="menu-kapat" data-menu-kapat>/.test(bas[1])) s.push('menü panelinde Kapat düğmesi yok (v6 2.2 KORU)');
-    if (!/<div class="alt">Reader<\/div>/.test(bas[1])) s.push('logo altyazısı "Reader" değil');
+    if (!/<div class="alt">The First Systemized<\/div>/.test(bas[1])) s.push('logo altyazısı "The First Systemized" değil');
   }
   // 2 · bölüm sırası + tek h1
   const govde = h.split('</style>').pop().replace(/<script[\s>][\s\S]*?<\/script>/g, ' ');   // betik dizgeleri sayfa öğesi değil
@@ -83,7 +83,7 @@ function denetle(h) {
   for (const x of pill) if (x !== '#teshis-formu') s.push(`düğme başka hedefe gidiyor: ${x}`);
   const son = govde.match(/<section\b[^>]*id="son"[\s\S]*?<\/section>/);
   if (!son || !/<form\b[^>]*id="teshis-formu"/.test(son[0])) s.push('#teshis-formu #son bölümünde değil');
-  // 4 · Reader asistanı: sağ alt turuncu üçgen, pencere kapalı başlar, kurulmamışı kurulmuş gibi söylemez
+  // 4 · Recla asistanı: sağ alt turuncu üçgen, pencere kapalı başlar, kurulmamışı kurulmuş gibi söylemez
   if (!/<button[^>]*class="sohbet-dugmesi"[^>]*id="sohbet-dugmesi"[\s\S]{0,400}?<polygon[^>]*fill="#C85A3A"/.test(govde)) s.push('sohbet düğmesi (turuncu üçgen) yok');
   if (!/<div class="sohbet-pencere" id="sohbet-penceresi" role="dialog"[^>]*hidden>/.test(govde)) s.push('asistan penceresi kapalı başlamıyor');
   const { tr, en } = metinler(h);
@@ -107,7 +107,7 @@ function denetle(h) {
   }
   for (const k of disari) s.push(`L2 sözcüğü izinsiz cümlede: "${k}"`);
   const ust = h.match(/<p class="ust-satir"[^>]*><span data-i18n="k\d+">([^<]+)</);
-  if (!ust || !` ${trKatla(ust[1]).replace(/[^a-z0-9]+/g, ' ')} `.includes(' reader ')) s.push('hero üst satırında "reader" yok (ölçüt 8c)');
+  if (!ust || !` ${trKatla(ust[1]).replace(/[^a-z0-9]+/g, ' ')} `.includes(' recla ')) s.push('hero üst satırında "recla" yok (ölçüt 8c; 28 Eyl ad değişikliği)');
   // 6 · sayaçlar yalnız envanter dosyasından (kaynak_alanlari)
   const al = Object.fromEntries(ENV.kaynak_alanlari.map((x) => [x.id, x.kayit]));
   const biten = al['strategic-marketing'] + al['ai-automation'], suren = al['business-mastery'] + al['profit-systems'];
@@ -168,10 +168,10 @@ const KIRMIZI = [
   ['"bakım"', (h) => h.replace('Ay-be-ay, yıllık kilit yok.', 'Ay-be-ay bakım, yıllık kilit yok.'), 'bakım'],
   ['izinsiz L2 (her)', (h) => h.replace('Müşteri sonucum henüz yok.', 'Her müşteri sonucum henüz yok.'), 'L2 sözcüğü'],
   ['izinsiz L2 (only, EN)', (h) => h.replace('My client result: none yet.', 'My only client result: none yet.'), 'L2 sözcüğü'],
-  ['hero üst satırından ad düşer', (h) => h.replace("Reader'ın sorusu: Paran", 'Soru: Paran'), 'reader'],
+  ['hero üst satırından ad düşer', (h) => h.replace("Recla'nın sorusu: Paran", 'Soru: Paran'), 'recla'],
   ['sayaç envanterden ayrışır', (h) => h.replace(/(<div class="serit"><span><span data-i18n="k\d+">)(\d+)/, (_m, a, n) => a + (Number(n) + 1)), 'sayaç şeridi'],
   ['alt bilgi elle sayı', (h) => h.replace(/Strategic Marketing (\d+) · AI/, (_m, n) => `Strategic Marketing ${Number(n) + 1} · AI`), 'alt bilgi'],
-  ['asistan kurulmuş gibi', (h) => h.replace("Reader'ın asistanı henüz kurulmadı.", 'Yapay zekâyla konuşuyorsun.'), 'yapay zekâyla konuşuyorsun'],
+  ['asistan kurulmuş gibi', (h) => h.replace("Recla'nın asistanı henüz kurulmadı.", 'Yapay zekâyla konuşuyorsun.'), 'yapay zekâyla konuşuyorsun'],
   ['asistan penceresi açık başlar', (h) => h.replace(/(<div class="sohbet-pencere" id="sohbet-penceresi" role="dialog"[^>]*) hidden>/, '$1>'), 'kapalı başlamıyor'],
   ['şeride müşteri sayısı (main fcdba21 hâli)', (h) => h.replace(/(<div class="serit">[\s\S]*?<span><span data-i18n="k\d+">)/, (_m, a) => a.replace(/<span><span data-i18n="(k\d+)">$/, '<span>1 müşteri işletmesi ölçüldü</span><span><span data-i18n="$1">')), 'kaynaksız müşteri sayısı'],
   ['SSS cevabı çıplak sayı', (h) => h.replace(/(<summary><span data-i18n="k\d+">Ölçülmüş bir müşteri örneği var mı\?<\/span><\/summary><div class="cevap"><p><span data-i18n="k\d+">)/, '$11. '), 'çıplak sayıyla'],
