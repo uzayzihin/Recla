@@ -733,10 +733,13 @@ def canli_alan(m,ph_is,ph_sehir,metin_tr,metin_en,buton_tr,buton_en,kaynaklar):
 # --- Sosyal hesaplar: 22 Eyl 2026 ölçüldü (Instagram profili tarayıcıda görüldü, LinkedIn 200 + sahte şirket 404 ile alet sınandı).
 # Ölçülmeyen hesap buraya YAZILMAZ (uydurma yok).
 SOSYAL=["https://www.instagram.com/recla.app/","https://www.linkedin.com/company/pcssoft/"]
+# 29 Eyl 2026 (Bağlantı robotu, fiş 20260929-0124): X @ReclaStrategic tarayıcıda ölçüldü (profil "Recla", bio recla.app/robots;
+# kırmızı örnek: youtube @yok-kanal 404). Hesap haritası "site bağlantısı eksik" bulgusu. Marka hesabıdır (şirketin değil).
+SOSYAL_X="https://x.com/ReclaStrategic"
 # Hangi hesap kimin (25 Eyl, GEO Teknik robotu · D6): /iletisim'in kendi cümlesi ayırır: "Recla: Instagram: @recla.app" ·
 # "PCS Yazılım kurumsal: LinkedIn" · "Recla’nın ayrı bir LinkedIn sayfası henüz yok". Marka hesabı Brand düğümüne, şirket
 # hesabı Organization düğümüne yazılır; ikisi karışırsa yapay zekâ Recla'yı şirket, PCS Yazılım'ı ürün sanar.
-SOSYAL_MARKA=[SOSYAL[0]]
+SOSYAL_MARKA=[SOSYAL[0],SOSYAL_X]
 SOSYAL_KURUM=[SOSYAL[1]]
 
 # ——— KAŞE KÜNYESİ (F7b) · tek kaynak `Bilinc/recla/OLGULAR.md` (şefin dosyası; kullanıcı 23 Eyl 00:2x kaşeden verdi) ———

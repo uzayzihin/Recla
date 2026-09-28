@@ -458,7 +458,7 @@ def landing(takvim=""):
       '<div class="grup"><b>' + S("Yasal", "Legal") + '</b>'
       + ' · '.join('<a href="%s">%s</a>' % (h, S(tr, en)) for h, tr, en in (
           ("/kosullar", "Koşullar ve iade", "Terms and refunds"), ("/gizlilik", "Gizlilik", "Privacy"), ("/kvkk", "KVKK", "KVKK"))) + '</div>'
-      '<div class="grup"><b>' + S("Sosyal", "Social") + '</b><a href="%s" rel="me noopener">Instagram @recla.app</a> · <a href="%s" rel="noopener">LinkedIn: PCS Yazılım</a></div>' % tuple(SOSYAL)
+      '<div class="grup"><b>' + S("Sosyal", "Social") + '</b><a href="%s" rel="me noopener">Instagram @recla.app</a> · <a href="%s" rel="me noopener">X @ReclaStrategic</a> · <a href="%s" rel="noopener">LinkedIn: PCS Yazılım</a></div>' % (SOSYAL[0], SOSYAL_X, SOSYAL[1])
       + '<div class="grup"><a class="silik" href="/yatirimci">' + S("Recla'ya yatırım", "Invest Recla") + '</a></div>'
       '<div class="kunye">' + UCGEN + '<p>Recla · hello@recla.app<br>' + kunye() + '</p></div>'
       '</footer></main>')
