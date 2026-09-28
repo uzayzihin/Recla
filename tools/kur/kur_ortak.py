@@ -676,7 +676,14 @@ MENU_CSS = """
 .ust-menu{flex-wrap:wrap;row-gap:10px;margin-bottom:28px}
 .ust-menu .marka-bag{display:flex;align-items:center;gap:12px;text-decoration:none;min-height:44px}
 .ust-menu .ucu{margin-left:auto;display:flex;align-items:center;gap:8px}
-.ust-menu .dil{position:static}
+.menu-dugme.simge{width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-color:transparent;background:transparent}
+.menu-dugme.simge svg{width:22px;height:22px;display:block}
+.menu-panel a.giris small{font-family:var(--mono);font-size:12.5px}
+.menu-panel .dil-min{position:static;justify-self:start;display:flex;align-items:center;gap:0;background:none;border:0;border-radius:0;padding:0;margin:6px 0 2px;box-shadow:none}
+.menu-panel .dil-min:hover,.menu-panel .dil-min:focus-within{box-shadow:none}
+.dil-min button{background:none;border:0;border-radius:0;min-width:36px;min-height:44px;padding:0 4px;color:var(--soluk);font:500 13px/1 var(--sans);letter-spacing:.04em;cursor:pointer}
+.dil-min button[aria-pressed="true"]{background:none;color:var(--murekkep);font-weight:700}
+.dil-min .ayir{color:var(--soluk);font-size:13px;opacity:.6}
 .menu-dugme{border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);font:600 14px/1 var(--sans);border-radius:99px;padding:0 16px;min-height:44px;cursor:pointer}
 .menu-dugme:focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
 .menu-panel{flex-basis:100%;display:grid;gap:2px;background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:10px 14px}
@@ -693,6 +700,20 @@ function ac(x){p.classList.toggle("acik",x);b.setAttribute("aria-expanded",x?"tr
 b.addEventListener("click",function(){ac(!p.classList.contains("acik"));});
 p.addEventListener("click",function(e){if(e.target.closest("a"))ac(false);if(e.target.closest("[data-menu-kapat]")){ac(false);b.focus();}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&p.classList.contains("acik")){ac(false);b.focus();}});})();"""
+# R2 (kullanıcı 28 Eyl 05:4x): "menu tusunun acilmamis halinde menu yazmasin" · "acilan menunun en ustunde recla.app/app
+# girisi olsun, altinda GEO Robot olsun" · TR/EN "inanilmaz bir sekilde minmalistlestir". K57 (28 Eyl ders kararı: /app menü
+# hedefi olmaz) ile çelişir; kullanıcının 05:4x birebir sözü sonradır. Giriş bağlantısının metni YENİ anahtardır ve sayfanın
+# sonunda doldurulur (menu_giris): mevcut anahtarların numarası kaymaz, metin karşılaştırması anahtar anahtar yapılır.
+MENU_SIMGE = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7.5h16M3 14.5h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>'
+MENU_GIRIS_YER = "@@MENU_GIRIS@@"
+def menu_giris(m, govde):
+    S = m.s
+    bag = '<a class="giris" href="/app">' + S("Giriş", "Sign in") + '<small>' + S("recla.app/app", "recla.app/app") + '</small></a>'
+    assert govde.count(MENU_GIRIS_YER) == 1, "menü giriş yeri yok"
+    return govde.replace(MENU_GIRIS_YER, bag)
+def dil_ui_min():
+    return ('<div class="dil dil-min" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button>'
+            '<span class="ayir" aria-hidden="true">·</span><button type="button" data-dil="en" aria-pressed="false">EN</button></div>')
 def ortak_baslik(m):
     """Menü barlı ortak başlık (dil anahtarı içinde). Çağıran sayfa MENU_CSS'i ve MENU_JS'i de basar."""
     S = m.s
@@ -701,11 +722,11 @@ def ortak_baslik(m):
     bag += '<a class="silik" href="%s">%s</a>' % (MENU_SILIK[0], S(MENU_SILIK[1], MENU_SILIK[2]))
     return ('<header class="ust ust-menu giris"><a class="marka-bag" href="/" aria-label="Recla">' + ISARET
             + '<div><div class="marka">Recla</div><div class="alt">Reader</div></div></a>'
-            + '<div class="ucu"><button type="button" class="menu-dugme" data-menu aria-expanded="false" aria-controls="menu-panel">'
-            + S("Menü", "Menu") + '</button>' + dil_ui() + '</div>'
+            + '<div class="ucu"><button type="button" class="menu-dugme simge" data-menu aria-expanded="false" aria-controls="menu-panel" data-i18n-aria="%s" aria-label="Menü">' % m.ph("Menü", "Menu")
+            + MENU_SIMGE + '</button></div>'
             + '<nav id="menu-panel" class="menu-panel" data-i18n-aria="%s" aria-label="Ana menü">' % m.ph("Ana menü", "Main menu")
             + '<button type="button" class="menu-kapat" data-menu-kapat>' + S("Kapat", "Close") + ' <span aria-hidden="true">×</span></button>'
-            + bag + '</nav></header>')
+            + MENU_GIRIS_YER + bag + dil_ui_min() + '</nav></header>')
 # Kaynak izi lejantı (MEKANIZMA-ADI §3.2). "Her satırın bir kaynağı var" cümlesi çıktı: "her" yalnız kapısı ölçülmüş yüzeyde
 # yazılır (§3), / ve /yatirimci'de cümle başına çip kapısı yok. Çip "taşır" fiiliyle anılır; "kaynak izine dayanır" pürüzlü (§6.3).
 # Çipin davranışı TEK cümlede (#45 denetimi 23 Eyl 06:19): "bir daha dokun, talimatı oku" her çipte doğru değildi. Tarayıcıda
