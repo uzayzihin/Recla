@@ -105,7 +105,8 @@ if __name__ == '__main__':
     if '--surum' in a: i = a.index('--surum'); sha, saat = a[i + 1], a[i + 2]
     kf = a[a.index('--kart') + 1] if '--kart' in a else None
     k = kartlar(kf)
-    veri = {'basim': k['bugun'], 'musteri': kb.MUSTERI, 'vaka': {'recla-geo': 'recla'},  # danismanlik-gorunurluk bilerek adsız vaka: genel bant (ad tuvale yazılmaz) 'kart': k['kart'], 'sahip': SAHIP, 'kaynak': kaynak(), 'envanter': envanter()}
+    # vaka: danismanlik-gorunurluk bilerek adsız vaka, eşlenmez → genel bant (müşteri adı tuvale yazılmaz)
+    veri = {'basim': k['bugun'], 'musteri': kb.MUSTERI, 'vaka': {'recla-geo': 'recla'}, 'kart': k['kart'], 'sahip': SAHIP, 'kaynak': kaynak(), 'envanter': envanter()}
     kur_katman(veri)
     ek = bas_blok()
     eski_blok = kb.blok
