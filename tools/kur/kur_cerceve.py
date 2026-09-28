@@ -39,7 +39,9 @@ _LEGAL_MENU_CSS = (".rc-legal__top{--kart:var(--surface);--cizgi:var(--hairline)
     "--vurgu:var(--gold);--vurgu-metin:var(--gold-metin);--golge:0 2px 14px rgba(0,0,0,.07);--golge-buyuk:0 6px 20px rgba(0,0,0,.14);"
     "--sans:inherit;--mono:ui-monospace,Menlo,monospace}\n"
     ".rc-legal__top.ust-menu{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center}\n"
-    ".rc-legal__top.ust-menu .rc-legal__brand{flex:0 1 auto}\n" + _MCSS.strip() + "\n")
+    ".rc-legal__top.ust-menu .rc-legal__brand{flex:0 1 auto}\n" + _MCSS.strip() + "\n"
+    ".rc-legal__top .menu-panel a{color:var(--ink)}\n.rc-legal__top .menu-panel a.silik{color:var(--muted)}\n"
+    ".rc-legal__top .menu-panel a[aria-current]{color:var(--gold-metin)}\n")
 def ust(kendi, nav=True):
     marka = ('<a class="rc-legal__brand" href="/" aria-label="Recla · ana sayfa">'+ISARET+
       '<span class="rc-legal__brand-text"><b>Recla</b><small>'+ALT_METIN+'</small></span></a>')

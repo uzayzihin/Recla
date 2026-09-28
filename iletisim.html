@@ -56,6 +56,9 @@ html.js .menu-panel.acik{display:grid}
 .menu-panel a.silik{font-weight:400;font-size:14px;color:var(--soluk);border-bottom:0}
 .menu-kapat{justify-self:end;border:0;background:transparent;color:var(--soluk);font:600 14px/1 var(--sans);min-height:44px;min-width:44px;cursor:pointer}
 html:not(.js) .menu-kapat{display:none}
+.rc-legal__top .menu-panel a{color:var(--ink)}
+.rc-legal__top .menu-panel a.silik{color:var(--muted)}
+.rc-legal__top .menu-panel a[aria-current]{color:var(--gold-metin)}
 </style><script>document.documentElement.classList.add("js")</script><a class="rc-legal__brand" href="/" aria-label="Recla · ana sayfa"><svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg><span class="rc-legal__brand-text"><b>Recla</b><small>Strategic Marketing · Reader Claude</small></span></a><div class="ucu"><button type="button" class="menu-dugme simge" data-menu aria-expanded="false" aria-controls="menu-panel" aria-label="Menü"><svg viewBox="0 0 22 22" aria-hidden="true"><path class="c1" d="M4 8h14"/><path class="c2" d="M4 14h14"/></svg></button></div><nav id="menu-panel" class="menu-panel" aria-label="Ana menü"><button type="button" class="menu-kapat" data-menu-kapat>Kapat <span aria-hidden="true">×</span></button><a href="/app">Giriş</a><a href="/geo">GEO robotu</a><a href="/robots/hareket">Koşu klavyesi</a><a href="/hakkimizda">Hakkımızda</a><a href="/iletisim" aria-current="page">İletişim</a><a class="silik" href="/yatirimci">Recla'ya yatırım</a></nav><script>(function(){var b=document.querySelector("[data-menu]"),p=document.getElementById("menu-panel");if(!b||!p)return;
 function ac(x){p.classList.toggle("acik",x);b.setAttribute("aria-expanded",x?"true":"false");}
 b.addEventListener("click",function(){ac(!p.classList.contains("acik"));});
