@@ -52,7 +52,7 @@ else if(m=y.match(/^\/(?:vaka|p)\/([a-z0-9-]+)/))t=["musteri",m[1]];else if((m=y
 if(y==="/"||y==="/beyin")t=null;
 function yap(k){var s=d.createElement("section");s.className="bb"+(k?" "+k:"");s.setAttribute("data-bb",t[0]);if(t[1])s.setAttribute("data-bb-id",t[1]);s.setAttribute("aria-label","Recla Beyni");
 s.innerHTML='<canvas class="bb-tuval" role="img" aria-label="Recla Beyni"></canvas><div class="bb-alt"><span class="bb-durum" role="status"><i aria-hidden="true"></i><span>veri okunuyor…</span></span><button type="button" disabled>▶ tekrar</button><a href="/beyin">Recla Beyni →</a></div>';return s}
-var ok=0,o;function dene(son){if(!yer&&d.body){yer=d.createElement("div");yer.id="rc-serit-yer";yer.setAttribute("aria-hidden","true");d.body.insertBefore(yer,d.body.firstChild)}if(!t&&yer)ok=1;if(ok){if(o)o.disconnect();return}var h;
+var ok=0,o;function dene(son){if(!yer&&d.body){yer=d.createElement("div");yer.id="rc-serit-yer";yer.setAttribute("aria-hidden","true");d.body.insertBefore(yer,d.body.firstChild);var r=yer.getBoundingClientRect().top+scrollY;if(r>.5)yer.style.marginTop=-r+"px";d.documentElement.style.setProperty("--rc-h",yer.offsetHeight+"px")}if(!t&&yer)ok=1;if(ok){if(o)o.disconnect();return}var h;
 if(t[0]==="app"){h=d.getElementById("kok");if(h){h.parentNode.insertBefore(yap("bb-app"),h);d.body.appendChild(yap("bb-yan"));ok=1}}
 else{h=d.querySelector("header.ust,header.rc-legal__top");if(h){h.parentNode.insertBefore(yap(),h.nextSibling);ok=1}
 else if(h=d.querySelector("main")){h.insertBefore(yap(),h.firstChild);ok=1}else if(son&&d.body){d.body.insertBefore(yap(),d.body.firstChild);ok=1}}
