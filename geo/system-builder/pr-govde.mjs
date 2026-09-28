@@ -57,7 +57,7 @@ export function govde(kayit, taban = 'origin/main', not = '', oncePath = null) {
     `Kayıt: \`${kayit.replace(/^.*\/Robotlar\//, 'Robotlar/')}\` · tablo başı: \`${bas}\``, '',
     `- ${ozetSatiri(ozet(S))} (Recla tüm geçerli koşulardan: \`isle.reclaBirlesik\`)`, '',
     `Karşılaştırma tabanına (\`${path.basename(oncePath)}\`${(() => { try { const k = JSON.parse(readFileSync(oncePath, 'utf8')).kod; return k ? `, kod ${k}` : ''; } catch { return ''; } })()}) göre değişen **bütün** kriter satırları (soru sayısı ya da T1·T2·T3):`, '',
-    '| Kriter | Önce | Sonra | T1·T2·T3 önce → sonra |', '|---|---|---|---|',
+    ...(fark.length ? ['| Kriter | Önce | Sonra | T1·T2·T3 önce → sonra |', '|---|---|---|---|'] : ['Değişen kriter satırı: **0** (ilk koşunun kriter tablosu tabanla birebir aynı).']),
     ...fark.map((f) => `| ${f.kod} ${f.ad} | ${f.once ?? '—'}/${g.length} | ${f.sonra}/${g.length} | ${f.turOnce} → ${f.turSonra} |`), '');
   L.push('## Değişen dosyalar', '', '```', ...dosyalar, '```', '', 'recla.app\'e dokunan değişiklik yok (doğrulanmış kriter 0); `geo/system-builder/` yayın dışı (`.vercelignore`). Birleştirme kullanıcıda.', '', '🤖 Generated with [Claude Code](https://claude.com/claude-code)');
   return L.join('\n') + '\n';
