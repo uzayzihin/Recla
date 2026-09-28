@@ -71,7 +71,7 @@
   }
 
   function harita() {
-    var H = V.harita, n = H.site.length + 1, ic = [];
+    var H = V.harita, n = H.site.length, ic = [];
     var bas = el("div", {"class": "rc-bas"}, [el("h2", {id: "rc-harita-bas", text: "Her yer · tek adres"}),
       el("input", {type: "search", placeholder: "Sayfa ara", "aria-label": "Sayfa ara", id: "rc-ara"}),
       el("button", {type: "button", "class": "rc-kapat", "data-rc-kapat": "", text: "Kapat"})]);
