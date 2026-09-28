@@ -19,7 +19,7 @@ def yatirimci():
     KS=kadro_sayimi(); AD=adim_sayisi()
     # açıklama bas.py SAYFA[..]['desc']'ten basılır (tek kaynak); burada yazılan sayfaya çıkmıyordu (öz-denetim 2. tur Y5)
     h=kafa("Recla Yatırımcı Sayfası","",kutu=True)
-    b=[JS_ISARET,dil_ui(),'<main class="sayfa">',ust(m)]
+    b=[JS_ISARET,dil_ui_eski(),'<main class="sayfa">',ust_eski(m)]
     b.append('<section class="hero hero-y"><div class="hero-sol"><h1 data-giris="1">'+S("Teknopark firmalarınıza ve üye işletmelerinize müşteri getirmek için kurulan düzen: %s adım. Adımları kaynak izi taşır."%AD[0],"A system built to bring customers to your technopark companies and member businesses: %s steps. Its steps carry a Source Trail."%AD[1])+' '+k("e5bkcnDJ","SJ9l98kf","rRE438X3","UIW8S9SA")+'</h1>'
       '<div class="onbes" data-giris="2">'
       '<div class="p"><span>'+S("Sonuç","Outcome")+'</span><p>'+S("Firmalarınıza, reklam bütçesini büyütmeden, ölçülebilir müşteri kazandırıyoruz.","We bring your companies measurable customers, without growing their ad budgets.")+' '+k("X6bW5BcZ","jmTJB6AG")+'</p></div>'
@@ -156,4 +156,4 @@ def yatirimci():
         for d_ in (m.tr,m.en):
             for kk in d_: d_[kk]=d_[kk].replace(a_,b_)
     assert "@@" not in govde, "doldurulmamış yer tutucu"
-    return h+govde+"\n"+kuyruk(m,ek,canli=False,kutu=True)
+    return h+govde+"\n"+kuyruk(m,ek,canli=False,kutu=True,alt=False,menu_js=False)

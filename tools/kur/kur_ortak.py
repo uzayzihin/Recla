@@ -652,6 +652,10 @@ def rozet(m,tr,en,olcum=False):
     ad = "Recla'nın kendi ölçümü" if olcum else "kaynak etiketi"
     return '<span class="rozetli%s" role="note" aria-label="%s">%s</span>'%(" olcum" if olcum else "", ad, m.s(tr,en))
 def dil_ui(): return ''   # R4: TR/EN her sayfada menünün içinde (dil_ui_min, ust()); sağ üstte sabit anahtar yok
+# /yatirimci DOKUNULMAZ (kullanıcı 28 Eyl 05:4x "simdiki yatirimci sayfasi siyah oyle kalsin"; fiş 20260928-0740): main'deki
+# başlık ve dil anahtarı birebir. kur_y bunları çağırır; sayfa main ile aynı kalır (kuyruk alt=False, menu_js=False).
+def dil_ui_eski(): return '<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>'
+def ust_eski(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>'
 # ——— R4 · SİTENİN ORTAK GEZİNME ANATOMİSİ (prototip; kullanıcı 28 Eyl 07:1x: "bu sitenin icinde navigasyon sorunu var bir yere
 # gidince her yere ulasamiyorsun"). TEK KAYNAK: SITE_HARITA. Buradan: her sayfanın üst menüsü (ust), alt bilgisi (ortak_alt),
 # yasal sayfaların listeleri (kur_cerceve NAV · ALT_BAG) ve ana sayfanın menüsü (MENU). Ölçüm: plan-anlik/20260928-NAVIGASYON.
@@ -1077,9 +1081,9 @@ def kafa(title,desc,ek_css="",kutu=False):
     # (KARAR-gorsel-katman §1/4 "büyü ölü bölgede"); ölü CSS = ölü bölge işareti.
     return ('<title>'+title+'</title>\n<meta name="description" content="'+desc+'">\n'
       '<style>\n'+CSS+EK_CSS+MENU_CSS+ALT_CSS+(KUTU_CSS if kutu else "")+ek_css+'</style>\n')
-def kuyruk(m,ek_js="",canli=True,kutu=False,alt=True,kendi=None):
+def kuyruk(m,ek_js="",canli=True,kutu=False,alt=True,kendi=None,menu_js=True):
     # hareket.js en sonda: DOM hazır, ve JS düşerse sayfa yine tam görünür (fail-safe CSS'te değil, gizleme `html.js` altında)
-    return ((ortak_alt(kendi=kendi) if alt else '')+'<script>\n'+MENU_JS+'\n</script>\n<script>\n'+KIM+'\n</script>\n'+(('<script>\n'+CANLI.replace('@@KART@@', str(OLCUM['kart']))+'\n</script>\n') if canli else '')+'<script>\n'+TOGGLE.replace("__TR__",json.dumps(m.tr,ensure_ascii=False)).replace("__EN__",json.dumps(m.en,ensure_ascii=False))+'\n</script>\n'+('<script>\n'+ek_js+'\n</script>\n' if ek_js else '')+(('<script>\n'+KUTU_JS+'\n</script>\n') if kutu else '')+'<script>\n'+HAREKET+'\n</script>\n')
+    return ((ortak_alt(kendi=kendi) if alt else '')+(('<script>\n'+MENU_JS+'\n</script>\n') if menu_js else '')+'<script>\n'+KIM+'\n</script>\n'+(('<script>\n'+CANLI.replace('@@KART@@', str(OLCUM['kart']))+'\n</script>\n') if canli else '')+'<script>\n'+TOGGLE.replace("__TR__",json.dumps(m.tr,ensure_ascii=False)).replace("__EN__",json.dumps(m.en,ensure_ascii=False))+'\n</script>\n'+('<script>\n'+ek_js+'\n</script>\n' if ek_js else '')+(('<script>\n'+KUTU_JS+'\n</script>\n') if kutu else '')+'<script>\n'+HAREKET+'\n</script>\n')
 def yaz(html,ad):
     out=pathlib.Path(_os.environ.get("RECLA_ARTIFACT", _OLCUM_KOK/"Bilinc"/"recla"))/ad
     eski=out.parent/"_eski"; eski.mkdir(parents=True, exist_ok=True)

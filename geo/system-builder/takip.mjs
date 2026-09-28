@@ -20,6 +20,37 @@ export const TAKIP = {
   },
 };
 
+// Ders yolu (GEO EL KİTABI §3b; ham ders ölçüldü 28 Eyl): AI Modu'nda (udm=50) ilk cevaptan sonra AYNI EKRANDA yapılandırılmış
+// liste istemi, sonra "listedekiler hariç 20 daha". Birebir kaynak: `fG3bMlY9` (Find Businesses With LLMs) ASR:5 "we can also use
+// Google's AI mode" · ASR:6-7 "give us 20 gyms in London in a table that includes the name, website, rating, address, phone number
+// and email address if available" · `bnMfjCpP` (Finding Business With Gemini) ASR:6-8 "give me another set of 20 gyms in central
+// London with the same output format and do not include any businesses from this list" · ASR:29 "the sweet spot … is 20".
+// (El kitabı §3b bu yolu `XZP9xr9t`'ye bağlıyor; diskte XZP9xr9t "Removing Duplicates", alıntılar fG3bMlY9'da.)
+// "Neden seçtin" (T1-T3) derste YOK (el kitabı §3d.4) → isteğe bağlı, öz beyan = hipotez.
+export const DERS_TAKIP = {
+  tr: {
+    L: 'Bu soru için önerdiğin şirketlerden 20 tanesini tablo halinde ver: ad, web sitesi, ne yaptığı, puan ve adres (varsa).',
+    S: 'Aynı çıktı biçiminde 20 şirket daha ver ve bu listedeki şirketlerin hiçbirini dahil etme.',
+  },
+  en: {
+    L: 'Give me 20 companies for this question in a table that includes the name, website, what they do, rating and address if available.',
+    S: 'Give me another set of 20 companies with the same output format and do not include any businesses from this list.',
+  },
+};
+
+/** Ders planı: L (liste) + S (sürdür); `neden` true ise ardından T1-T3 (hipotez). */
+export function dersPlani(dil, { neden = false, ilk = null } = {}) {
+  const t = DERS_TAKIP[dil] || DERS_TAKIP.en;
+  return [{ tur: 'L', metin: t.L }, { tur: 'S', metin: t.S }, ...(neden ? takipPlani(dil, ilk) : [])];
+}
+
+/** Kaydın hangi planla koşulduğu: 'ders' | 'ders+neden' | yoksa v1 (T1-T3). */
+export function kayitPlani(kayit, dil, ilk = null) {
+  if (kayit && kayit.plan === 'ders') return dersPlani(dil);
+  if (kayit && kayit.plan === 'ders+neden') return dersPlani(dil, { neden: true, ilk });
+  return takipPlani(dil, ilk);
+}
+
 /** Bir soru için sıralı mesaj planı. `ilk` T1'den önce bilinmez; T2 sorulurken verilir. */
 export function takipPlani(dil, ilk = null) {
   const t = TAKIP[dil] || TAKIP.en;

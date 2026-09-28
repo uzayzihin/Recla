@@ -255,10 +255,13 @@ def _parantez_ayikla(seg, adlar):
     return out
 
 
+TEKNIK_KUCUK = {"http", "https", "dns", "www", "ssl", "iframe"}     # protokol/teknik terim küçük kalır ("Http 200" değil)
+
+
 def _buyut(s):
     """İlk harf büyük (Türkçe: i→İ, ı→I); ilk sözcük alan adı ya da tireli ad ise dokunulmaz."""
     ilk = s.split(" ", 1)[0]
-    if not s or not s[0].islower() or re.search(r"[./-]", ilk):
+    if not s or not s[0].islower() or re.search(r"[./-]", ilk) or ilk in TEKNIK_KUCUK:
         return s
     return {"i": "İ", "ı": "I"}.get(s[0], s[0].upper()) + s[1:]
 
@@ -717,6 +720,8 @@ def sina():
                       "waxH48FI kartı", "oturum 9a1767", "şefe sorulur", "fişler hazır", "ajan koştu", "orkestra kaydı",
                       "PR #102 açık", "kurucusu Mehmet Yılmaz", "Ali Hoca ile"]:
             sonuc.append(("geçti" if temizle(ornek, kisi_adlari(kay)) is None else "KALDI") + ": süzgeç düşürür: " + ornek)
+        sonuc.append(("geçti" if temizle("http 200 (park)", set()) == "http 200 (park)" and temizle("yerel 3 soruda", set()) == "Yerel 3 soruda"
+                      else "KALDI") + ": teknik terim küçük kalır, Türkçe sözcük büyür")
         for ornek in ["Her müşteriye doğrudan yorum bağlantısı", "H1 başlığı 0", "NewsArticle 45/52", "saat 01:37 ölçümü"]:
             sonuc.append(("geçti" if temizle(ornek, set()) else "KALDI") + ": süzgeç geçirir: " + ornek)
         sonuc.append("geçti: yeşil örnek kapılardan geçti")
