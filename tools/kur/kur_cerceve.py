@@ -31,14 +31,27 @@ SAYFALAR = {   # dosya: (kendi yolu, gezinme var mı)
  "ret.html":("/ret",False),        # işlemsel sayfa: marka var, gezinme YOK (kişiye özel jeton taşır)
 }
 
+# R4 (şef 28 Eyl 15:2x: "50 sayfanın hepsinde ortak menü"): yasal sayfalar da ana sayfanın açılır menüsünü taşır (aynı simge,
+# aynı panel, aynı sıra: kur_ortak.MENU_CSS · MENU_JS · MENU_SIMGE · SITE_HARITA). Stil ve betik başlığın İÇİNDE: yama()
+# başlığı regex'le değiştirdiği için her basımda bütünüyle yenilenir (artık blok kalmaz). legal.css değişken adları → menü adları.
+from kur_ortak import MENU_CSS as _MCSS, MENU_JS as _MJS, MENU_SIMGE as _MSIMGE
+_LEGAL_MENU_CSS = (".rc-legal__top{--kart:var(--surface);--cizgi:var(--hairline);--murekkep:var(--ink);--soluk:var(--muted);"
+    "--vurgu:var(--gold);--vurgu-metin:var(--gold-metin);--golge:0 2px 14px rgba(0,0,0,.07);--golge-buyuk:0 6px 20px rgba(0,0,0,.14);"
+    "--sans:inherit;--mono:ui-monospace,Menlo,monospace}\n"
+    ".rc-legal__top.ust-menu{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center}\n"
+    ".rc-legal__top.ust-menu .rc-legal__brand{flex:0 1 auto}\n" + _MCSS.strip() + "\n")
 def ust(kendi, nav=True):
-    g=""
-    if nav:
-        g='<nav class="rc-legal__nav">'+"".join(
-          '<a href="%s"%s>%s</a>'%(y," aria-current=\"page\"" if y==kendi else "",a) for y,a in NAV)+'</nav>'
-    return ('<header class="rc-legal__top">'
-      '<a class="rc-legal__brand" href="/">'+ISARET+
-      '<span class="rc-legal__brand-text"><b>Recla</b><small>'+ALT_METIN+'</small></span></a>'+g+'</header>')
+    marka = ('<a class="rc-legal__brand" href="/" aria-label="Recla · ana sayfa">'+ISARET+
+      '<span class="rc-legal__brand-text"><b>Recla</b><small>'+ALT_METIN+'</small></span></a>')
+    if not nav:
+        return '<header class="rc-legal__top">'+marka+'</header>'
+    bag = "".join('<a href="%s"%s>%s</a>'%(y," aria-current=\"page\"" if y==kendi else "",a) for y,a in NAV if y != "/")
+    bag += '<a class="silik" href="/yatirimci"%s>Recla\'ya yatırım</a>' % (' aria-current="page"' if kendi == "/yatirimci" else "")
+    return ('<header class="rc-legal__top ust-menu"><style>'+_LEGAL_MENU_CSS+'</style>'
+      '<script>document.documentElement.classList.add("js")</script>'+marka+
+      '<div class="ucu"><button type="button" class="menu-dugme simge" data-menu aria-expanded="false" aria-controls="menu-panel" aria-label="Menü">'+_MSIMGE+'</button></div>'
+      '<nav id="menu-panel" class="menu-panel" aria-label="Ana menü"><button type="button" class="menu-kapat" data-menu-kapat>Kapat <span aria-hidden="true">×</span></button>'
+      +bag+'</nav><script>'+_MJS+'</script></header>')
 
 def alt(kendi):
     return ('<footer class="rc-legal__foot">'

@@ -2691,7 +2691,7 @@ html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
             <button class="iconbtn" id="goCatalog" aria-label="Menü">
               <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg>
             </button>
-            <div class="v2-ust__marka"><svg class="v2-ucgen" viewBox="0 0 100 100" aria-hidden="true"><polygon points="18.9,18.9 18.9,81.1 81.1,81.1"/></svg><b>Recla</b></div>
+            <a class="v2-ust__marka" href="/" aria-label="Recla · ana sayfa"><svg class="v2-ucgen" viewBox="0 0 100 100" aria-hidden="true"><polygon points="18.9,18.9 18.9,81.1 81.1,81.1"/></svg><b>Recla</b></a>
             <button class="iconbtn rc-bell-icon" id="rcBellIcon" aria-label="Cevap bekleyen lead'ler" hidden>
               <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
               <span class="rc-bell-icon__badge" id="rcBellIconBadge">0</span>
@@ -14488,7 +14488,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 <div id="rc-drawer" hidden role="dialog" aria-label="Menü">
   <div class="rc-d-bd" data-rc-d-close></div>
   <aside class="rc-d-panel">
-    <header class="rc-d-head">Recla</header>
+    <header class="rc-d-head"><a href="/" aria-label="Recla · ana sayfa">Recla</a></header>
     <div class="rc-d-global">
       <input class="rc-d-global-in" id="rc-d-global-in" type="search" placeholder="🔎 Lead, sohbet, mesaj ara…" autocomplete="off" />
       <div class="rc-d-global-out" id="rc-d-global-out" hidden></div>
@@ -17970,6 +17970,9 @@ body:not(.v2-girisli) #goCatalog,body:not(.v2-girisli) .rc-bell-icon{visibility:
 .v2-ust__marka{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
 .v2-ust__marka .v2-ucgen{width:20px;height:20px}
 .v2-ust__marka b{font:650 17px/1 var(--v2-baslik);letter-spacing:-.02em;color:var(--ink) !important}
+/* Tip prototipi R4 (şef 28 Eyl 15:2x "recla.app/app te coklu gezinme"): marka = ana sayfaya dönüş (sitenin ortak anatomisi) */
+a.v2-ust__marka{text-decoration:none;color:inherit;min-height:44px}
+.rc-d-head a{text-decoration:none;color:inherit}
 @media (min-width:1024px){ body.v2-girisli .v2-ust__marka{visibility:hidden} }
 
 /* ── Karşılama: robot + selam + hâl ───────────────────────────────── */
