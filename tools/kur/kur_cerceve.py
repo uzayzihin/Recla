@@ -43,7 +43,7 @@ def alt(kendi):
       '<div class="rc-legal__foot-brand">'+ISARET+'<span>Recla<small>'+KASE["unvan"]+'</small></span></div>'
       '<div class="rc-legal__foot-links">'+"".join(
         '<a href="%s"%s>%s</a>'%(y," aria-current=\"page\"" if y==kendi else "",a) for y,a in ALT_BAG)+'</div>'
-      '<div class="rc-legal__foot-copy">© 2026 '+kunye()+' · '
+      '<div class="rc-legal__foot-copy">'+_ko.pcs_bag(lambda tr, en: tr)+' · © 2026 '+kunye()+' · '
       '<a href="mailto:hello@recla.app">hello@recla.app</a></div></footer>')
 
 # --- Palet: landing ile birebir, karanlık mod dahil (legal.css'in değişken ADLARI korunur) ---
