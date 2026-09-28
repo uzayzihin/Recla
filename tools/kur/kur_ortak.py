@@ -711,6 +711,8 @@ def menu_giris(m, govde):
     bag = '<a class="giris" href="/app">' + S("Giriş", "Sign in") + '<small>' + S("recla.app/app", "recla.app/app") + '</small></a>'
     assert govde.count(MENU_GIRIS_YER) == 1, "menü giriş yeri yok"
     return govde.replace(MENU_GIRIS_YER, bag)
+# TR/EN varyant A (kullanıcı seçimi 28 Eyl, R2 karşılaştırmasından): "TR · EN", seçili kalın koyu, öteki soluk, çerçeve/dolgu yok.
+# B (ayraçsız, alt çizgi) ve C (küçük harf mono "tr / en") yalnız karşılaştırmada gösterildi, üreticiye girmedi.
 def dil_ui_min():
     return ('<div class="dil dil-min" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button>'
             '<span class="ayir" aria-hidden="true">·</span><button type="button" data-dil="en" aria-pressed="false">EN</button></div>')
