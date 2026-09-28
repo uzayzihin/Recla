@@ -27,11 +27,9 @@
 :root[data-zemin="duz"] .beyin-simdi,:root[data-zemin="duz"] .sahne-alt .simdi{color:var(--murekkep)!important}
 :root[data-zemin="duz"] .beyin-dugme,:root[data-zemin="duz"] .sahne-alt .dugme{border-color:var(--cizgi)!important;color:var(--murekkep)!important}
 
-/* ── uzun satırları kaydır (kayıt/kod blokları): açık = satır kırılır · kapalı = yatay kaydırma; sayfa taşması 0 ── */
-:root[data-wrap] :is(.beyin-simdi,.sahne-alt .simdi,.bb:not(.bb-app):not(.bb-yan) .bb-durum>span,.hk-is,.serit-son,pre){max-width:100%;min-width:0}
-:root[data-wrap="acik"] :is(.beyin-simdi,.sahne-alt .simdi,.bb:not(.bb-app):not(.bb-yan) .bb-durum>span,.hk-is,.serit-son,pre){white-space:pre-wrap!important;overflow-wrap:anywhere!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;line-clamp:none!important;overflow:visible!important}
-:root[data-wrap="acik"] .bb:not(.bb-app) .bb-durum{height:auto!important}
-:root[data-wrap="kapali"] :is(.beyin-simdi,.sahne-alt .simdi,.bb:not(.bb-app):not(.bb-yan) .bb-durum>span,.hk-is,.serit-son,pre){display:block!important;white-space:pre!important;overflow-wrap:normal!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;line-clamp:none!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-:root[data-wrap="kapali"] .bb:not(.bb-app) .bb-durum{height:auto!important;align-items:center!important}
+/* ── uzun satırları kaydır (kayıt/kod blokları; bant durum satırı değil: yüksekliği sabit, kayma 0): açık = satır kırılır · kapalı = yatay kaydırma; sayfa taşması 0 ── */
+:root[data-wrap] :is(.beyin-simdi,.sahne-alt .simdi,.hk-is,.serit-son,pre){max-width:100%;min-width:0}
+:root[data-wrap="acik"] :is(.beyin-simdi,.sahne-alt .simdi,.hk-is,.serit-son,pre){white-space:pre-wrap!important;overflow-wrap:anywhere!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;line-clamp:none!important;overflow:visible!important}
+:root[data-wrap="kapali"] :is(.beyin-simdi,.sahne-alt .simdi,.hk-is,.serit-son,pre){display:block!important;white-space:pre!important;overflow-wrap:normal!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;line-clamp:none!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 
 @media (prefers-reduced-motion:reduce){:root[data-zemin] .bb *,:root[data-zemin] .beyin-bolum *{animation:none!important;transition:none!important}}
