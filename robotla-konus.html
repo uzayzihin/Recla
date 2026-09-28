@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Recla&#x27;nın robotuyla konuş · Recla</title><meta name="description" content="Recla&#x27;nın Türkçe teşhis robotuyla tarayıcıdan konuş: üç dakikalık ön teşhis, istersen on beş dakikalık teşhis görüşmesi takvime yazılır. Telefon gerekmez."><meta property="og:type" content="website"><meta property="og:title" content="Recla&#x27;nın robotuyla konuş · Recla"><meta property="og:description" content="Recla&#x27;nın Türkçe teşhis robotuyla tarayıcıdan konuş: üç dakikalık ön teşhis, istersen on beş dakikalık teşhis görüşmesi takvime yazılır. Telefon gerekmez."><meta property="og:image" content="https://recla.app/public/og-cover.png"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)"><link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<!-- ÜRETİLDİ: python3 tools/kur/kur_robotla.py · elle düzenleme bir sonraki basımda kaybolur · robot: $/Robotlar/satis/skills/sesli-ajan -->
+<style>
+:root{color-scheme:light dark}html,body{margin:0}[hidden]{display:none!important}
+:root{
+  --zemin:#F6F4EF; --kart:#FCFBF8; --cip:#EFEDE7; --cip2:#ECEAE3; --murekkep:#1E1D1A; --soluk:#5B564F; --cizgi:rgba(30,29,26,.10);
+  --vurgu:#C85A3A; --vurgu-metin:#A03F24; --vurgu-acik:#F3DCD3; --iyi:#1F7A3A; --pill:#1C1B18; --pill-yazi:#F6F4EF;
+  --golge:0 2px 14px rgba(0,0,0,.07); --golge-buyuk:0 6px 20px rgba(0,0,0,.14);
+  --serif:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --zemin:#1B1A17; --kart:#232220; --cip:#2E2C28; --cip2:#33312C; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.12);
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --iyi:#6FC48A; --pill:#F6F4EF; --pill-yazi:#1B1A17;
+  --golge:0 2px 14px rgba(0,0,0,.35); --golge-buyuk:0 6px 20px rgba(0,0,0,.5);
+}}
+:root[data-theme="dark"]{
+  --zemin:#1B1A17; --kart:#232220; --cip:#2E2C28; --cip2:#33312C; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.12);
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --iyi:#6FC48A; --pill:#F6F4EF; --pill-yazi:#1B1A17;
+  --golge:0 2px 14px rgba(0,0,0,.35); --golge-buyuk:0 6px 20px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--zemin);color:var(--murekkep);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.sayfa{max-width:680px;margin:0 auto;padding-inline:20px;padding-block:28px 140px}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,6.6vw,40px);line-height:1.12}
+h2{font-size:clamp(22px,5vw,27px);line-height:1.25}
+p{margin:0}
+.ust{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+.ust svg{width:22px;height:32px;flex:none}
+.ust .marka{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:-.02em}
+.ust .alt{font-size:14px;color:var(--soluk)}
+.gozetim{display:block;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin-bottom:12px}
+.gorunen{font-family:var(--serif);font-size:clamp(18px,4.4vw,21px);line-height:1.45;font-weight:500;letter-spacing:-.01em}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--soluk);background:var(--cip);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
+.k:hover,.k:focus,.k.acik{color:var(--murekkep);background:var(--cip2);outline:none}
+.k .k-balon{display:none;position:absolute;left:0;bottom:calc(100% + 8px);background:var(--pill);color:var(--pill-yazi);font-family:var(--sans);font-size:13px;line-height:1.4;padding:10px 12px;border-radius:12px;white-space:normal;width:max-content;max-width:300px;box-shadow:var(--golge-buyuk);z-index:30;letter-spacing:0;text-align:left;font-weight:400;cursor:default}
+.k.acik .k-balon{display:block;animation:k-gir .18s ease-out}
+.k .k-balon.alt{bottom:auto;top:calc(100% + 8px)}
+.k .k-balon b{display:block;font-weight:600}
+.k .k-balon i{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18);font-style:italic;font-size:14.5px;line-height:1.45}
+.k .k-balon i::before{content:"";display:inline-block;width:8px;height:10px;margin-right:6px;background:var(--vurgu);clip-path:polygon(0 0,0 100%,100% 100%);vertical-align:-1px}
+@keyframes k-gir{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.k.acik .k-balon{animation:none}}
+.rozetli{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--vurgu-metin);background:var(--vurgu-acik);border-radius:6px;padding:2px 6px;vertical-align:middle}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--pill);color:var(--pill-yazi);border:0;border-radius:99px;padding:15px 24px;font:600 16px/1 var(--sans);cursor:pointer;box-shadow:var(--golge-buyuk);text-decoration:none;min-height:48px}
+.pill.cerceve{background:transparent;color:var(--murekkep);box-shadow:none;border:1px solid var(--cizgi)}
+.pill.vurgu{background:var(--vurgu);color:#fff}
+.pill:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+/* robotla-konus · sayfaya özel. Renk ve yazı ortak.css değişkenlerinden; yeni renk 0. */
+.sayfa.konus{padding-block:28px 64px}
+.giris h1{margin:0 0 12px}
+.giris .gorunen{margin-bottom:14px}
+.yz{display:flex;gap:10px;align-items:baseline;font-size:15.5px;line-height:1.5;margin:0 0 12px}
+.sahne{background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:22px;display:grid;gap:14px;justify-items:start}
+.pill.buyuk{font-size:17px;padding:18px 26px;min-height:56px;width:100%;max-width:420px}
+/* Durum rengi iki şemada da görünür: seçici koyu şema kuralından (0,5,0) güçlü (0,5,2). Öz-denetim 5. tur ölçtü. */
+html .sahne[data-durum="konusuyor"] button.pill.vurgu.buyuk,html .sahne[data-durum="baglaniyor"] button.pill.vurgu.buyuk,html .sahne[data-durum="izin"] button.pill.vurgu.buyuk{background:var(--pill);color:var(--pill-yazi)}
+.pill:disabled{cursor:default}
+/* Tek CTA karşıtlığı ≥ 4,5:1 (öz-denetim 4. tur ölçtü: ortak .pill.vurgu açıkta 4,22 · koyuda 2,96). Yeni renk yok:
+   açıkta --vurgu-metin zemin + beyaz, koyuda --vurgu zemin + --zemin yazı. ortak.css DEĞİŞMEDİ. */
+.pill.vurgu.buyuk{background:var(--vurgu-metin);color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pill.vurgu.buyuk{background:var(--vurgu);color:var(--zemin)}}
+:root[data-theme="dark"] .pill.vurgu.buyuk{background:var(--vurgu);color:var(--zemin)}
+/* Metin içi bağlar da dokunma hedefi: kutu dikeyde ≥ 44 px, satır aralığı değişmez (YctmS3iZ). */
+.durum a,.mikrofon a,.kayit a{display:inline-block;padding-block:14px;margin-block:-14px}
+.durum{font-size:15.5px;line-height:1.5;color:var(--murekkep)}
+.durum a{font-weight:600}
+.sahne[data-durum="hata"] .durum{color:var(--vurgu-metin)}
+.canli{width:100%}
+.canli-ust{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.nabiz{width:12px;height:12px;border-radius:50%;background:var(--vurgu);flex:none}
+.sahne[data-kim="dinliyor"] .nabiz{background:var(--iyi)}
+@media (prefers-reduced-motion:no-preference){.sahne[data-kim="robot"] .nabiz{animation:nabiz 1s ease-in-out infinite}
+  @keyframes nabiz{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.6}}}
+.sure{margin-left:auto;font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:500;color:var(--soluk)}
+.mikrofon{font-size:14.5px;line-height:1.5;color:var(--soluk);margin:0 0 16px}
+.mikrofon a{color:var(--murekkep);font-weight:600}
+.iz{margin-top:34px;padding-top:26px;border-top:1px solid var(--cizgi)}
+.iz ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.iz li{font-size:15.5px;line-height:1.55}
+/* Balon satıra göre konumlanır (çipe göre değil): 375 px'te sağdan taşmaz (öz-denetim 6. tur ölçtü: 3 çipte 18-113 px taşma). */
+.iz li{position:relative}
+.iz li .k{margin-left:4px;display:inline-flex;align-items:center;min-height:44px;padding-block:0;margin-block:2px;position:static}
+.iz li .k .k-balon{max-width:min(300px,100%)}
+.iz .ipucu{font-size:14px;color:var(--soluk);margin:-4px 0 14px}
+.kayit{font-size:14px;line-height:1.5;color:var(--soluk);margin-top:22px}
+.kayit a{color:var(--murekkep);font-weight:600}
+.gizli-metin{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Recla'nın robotuyla konuş · Recla", "description": "Recla'nın Türkçe teşhis robotuyla tarayıcıdan konuş: üç dakikalık ön teşhis, istersen on beş dakikalık teşhis görüşmesi takvime yazılır. Telefon gerekmez.", "inLanguage": "tr", "url": "https://recla.app/robotla-konus", "isPartOf": {"@type": "WebSite", "name": "Recla", "url": "https://recla.app/"}, "publisher": {"@type": "Organization", "name": "Recla", "url": "https://recla.app/"}}</script>
+</head><body>
+<main class="sayfa konus">
+<header class="ust"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg><div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>
+<section class="giris" aria-labelledby="baslik">
+<p class="gozetim">Tarayıcıdan konuş, telefon gerekmez</p>
+<h1 id="baslik">Müşterin nereden kaçıyor, robot sorar.</h1>
+<p class="gorunen">Üç dakikalık bir ön teşhis: işletmeni ve müşterinin nerede koptuğunu dinler; istersen on beş dakikalık teşhis görüşmeni takvime yazar.</p>
+<p class="yz"><span class="rozetli">yapay zekâ</span><span>Karşındaki bir yapay zekâ. İlk cümlesinde bunu kendisi de söyler.</span></p>
+<p class="mikrofon">Düğmeye basınca tarayıcın mikrofon izni ister. Görüşmenin sesi kaydedilir, yazıya dökülür ve özetlenir; kaydı Recla dinler, ses ve yazıya dökme hizmet sağlayıcılardan geçer. Görüşme bitince mikrofon kapanır. Recla&#x27;nın genel gizlilik metni: <a href="/gizlilik">Gizlilik</a></p>
+<div class="sahne" data-durum="hazir" data-kim="">
+<button type="button" class="pill vurgu buyuk" data-dugme>Recla&#x27;nın robotuyla konuş</button>
+<p class="durum" role="status" aria-live="polite" data-durum-metni>Görüşme en çok üç dakika sürer. Konuşamayacak bir yerdeysen saatini kendin seç: <a href="/randevu">recla.app/randevu</a></p>
+<div class="canli" data-canli hidden><div class="canli-ust"><span class="nabiz" aria-hidden="true"></span><span data-kim-metni></span><span class="sure"><span class="gizli-metin">kalan süre </span><span data-sure>3:00</span></span></div></div>
+</div>
+<noscript><p class="durum">Bu sayfa JavaScript ile çalışır.</p></noscript>
+</section>
+<section class="iz" aria-labelledby="iz-baslik">
+<p class="gozetim" id="iz-baslik">Robot hangi kurallarla kuruldu</p>
+<p class="ipucu">Kimliğe dokununca kaynak izi açılır: kuralın kendi cümlesi.</p>
+<ul><li>Robot ilk cümlesinde yapay zekâ olduğunu söyler; bunu hiç gizlemez. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · qfuuvKcC<span class="k-balon" role="note"><b>kaynak izi · qfuuvKcC</b><i>it&#x27;s good to have the agent identifying itself as an AI agent. So there is no friction.</i></span></button></li><li>Her görüşmede tarih ve saat İstanbul saatiyle robota verilir; geçmiş bir güne randevu yazılmaz. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · qfuuvKcC<span class="k-balon" role="note"><b>kaynak izi · qfuuvKcC</b><i>So it&#x27;s important for you to give the agent reference of what they it is right now and time.</i></span></button></li><li>Saat, takvime bakılmadan söylenmez. Takvim onaylamadan &quot;yazıldı&quot; denmez. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · Zq08YOqu<span class="k-balon" role="note"><b>kaynak izi · Zq08YOqu</b><i>If an action failed, do not imply that it was completed.</i></span></button></li><li>İstenen saat doluysa görüşme bitmez; iki somut boş saat önerilir. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · rIteXPSs<span class="k-balon" role="note"><b>kaynak izi · rIteXPSs</b><i>If they call in and then you don&#x27;t provide an alternative, of course, they&#x27;re not going to book.</i></span></button> <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · UXM1QkBn<span class="k-balon" role="note"><b>kaynak izi · UXM1QkBn</b><i>People don&#x27;t commit to big, they commit to clear.</i></span></button></li><li>Anahtarlar sunucuda kalır, tarayıcına inmez. Görüşme en çok üç dakika sürer, günde sınırlı sayıda açılır; Recla hattı tek komutla kapatır, açık kalan görüşme de en geç üç dakikada biter. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · FDoOKmmI<span class="k-balon" role="note"><b>kaynak izi · FDoOKmmI</b><i>Keeps &quot;N8N_WEBHOOK_URL&quot; (and any future secrets) out of the client.</i></span></button> <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · a0GjG6td<span class="k-balon" role="note"><b>kaynak izi · a0GjG6td</b><i>you must have a kill switch like a red button in your desk</i></span></button></li><li>Her görüşmenin özeti, ses kaydının bağlantısı ve yazıya dökümü Recla&#x27;nın e-postasına düşer. <button type="button" class="k" aria-expanded="false" data-k>kaynak izi · rIteXPSs<span class="k-balon" role="note"><b>kaynak izi · rIteXPSs</b><i>Call logs. This is an extremely useful section. Let me explain to you why. This is your feedback loops.</i></span></button></li></ul>
+</section>
+<p class="kayit">Bu sayfayı ve robotu Recla&#x27;nın satış robotu kurdu: <a href="/robots">Robotlar</a></p>
+</main>
+<script type="application/json" id="konus-metin">{"dugme": "Recla'nın robotuyla konuş", "dugme_bitir": "Görüşmeyi bitir", "hazir": "Görüşme en çok üç dakika sürer. Konuşamayacak bir yerdeysen saatini kendin seç:", "izin": "Tarayıcı mikrofon izni istiyor. İzin verince görüşme başlar.", "baglaniyor": "Robota bağlanılıyor…", "konusuyor": "Görüşme sürüyor. Konuşmaya başlayabilirsin.", "robot_konusuyor": "Robot konuşuyor", "dinliyor": "Seni dinliyor", "kalan": "kalan süre", "bitti": "Görüşme bitti. Randevu yazıldıysa onay e-postası adresine gelir; yazılmadıysa saatini kendin seçebilirsin:", "h_rate_ip": "Bugün bu bağlantıdan iki görüşme yapıldı. Yarın yeniden dene ya da saatini kendin seç:", "h_rate_total": "Bugünkü görüşme sınırı doldu. Yarın yeniden dene ya da saatini kendin seç:", "h_mesgul": "Robot şu an başka görüşmelerde. Birazdan yeniden dene ya da saatini kendin seç:", "h_rate": "Kısa sürede çok deneme oldu. Bir dakika sonra yeniden dene ya da saatini kendin seç:", "h_mikrofon": "Mikrofon izni verilmedi. Uygulama içi bir tarayıcıdaysan bağlantıyı Safari ya da Chrome'da aç; değilsen adres çubuğundaki mikrofon simgesinden izin ver. Ya da saatini kendin seç:", "h_desteksiz": "Bu tarayıcı mikrofona erişemiyor. Bağlantıyı Safari ya da Chrome'da aç, ya da saatini kendin seç:", "h_varsayilan": "Robot şu an açılamadı. Saatini kendin seçebilirsin:", "h_koptu": "Bağlantı koptu, görüşme bitti. Randevu yazıldıysa onay e-postası gelir; yazılmadıysa saatini kendin seç:"}</script>
+<script type="module">
+// robotla-konus · tek düğme. Vapi Web SDK'sı AYNI ORIGIN'deki uca yönlenir; SDK'ya verilen
+// "anahtar" bir yer tutucudur, sunucu onu okumaz. Asistan kimliği ve süre tavanı sunucuda sabittir.
+const SDK = 'https://cdn.jsdelivr.net/npm/@vapi-ai/web@2.7.1/+esm';
+const UC = location.origin + '/api/robotla-konus';
+const EN_UZUN = 180;
+const M = JSON.parse(document.getElementById('konus-metin').textContent);
+const q = (s) => document.querySelector(s);
+const sahne = q('[data-durum]'), dugme = q('[data-dugme]'), metin = q('[data-durum-metni]');
+const canli = q('[data-canli]'), kimMetni = q('[data-kim-metni]'), sure = q('[data-sure]');
+let vapi = null, durum = 'hazir', basla = 0, tik = null, bitti = false;
+// SDK sayfa açılınca arka planda yüklenir: düğmeye basınca CDN beklenmesin. Ölçüldü 23 Eyl 03:43: tık anında
+// yüklenen SDK bir koşuda görüşmeyi ~55 sn geciktirdi (önceki üç koşuda 6,9 sn).
+let sdkSozu = null;
+const sdkYukle = () => (sdkSozu = sdkSozu || import(SDK).catch((e) => { sdkSozu = null; throw e; }));
+const onYukle = () => sdkYukle().catch(() => {});   // ön yükleme sessiz; asıl çağrı hatayı yine görür
+if (document.readyState === 'complete') onYukle(); else addEventListener('load', onYukle, { once: true });
+
+function durumYap(d, m, randevuBagi) {
+  durum = d; sahne.dataset.durum = d;
+  metin.textContent = m || '';
+  if (randevuBagi) { const a = document.createElement('a'); a.href = '/randevu'; a.textContent = 'recla.app/randevu'; metin.append(' ', a); }
+  const suruyor = d === 'konusuyor' || d === 'baglaniyor';
+  dugme.textContent = suruyor ? M.dugme_bitir : M.dugme;
+  dugme.disabled = d === 'izin';
+  canli.hidden = d !== 'konusuyor';
+}
+function kimYap(k) { sahne.dataset.kim = k; kimMetni.textContent = k === 'robot' ? M.robot_konusuyor : M.dinliyor; }
+function sureYaz() {
+  const gecen = Math.floor((Date.now() - basla) / 1000);
+  // Bekçi: süre tavanı + 20 sn geçtiyse ve bitiş haberi gelmediyse görüşme bitmiş sayılır.
+  if (gecen > EN_UZUN + 20 && durum === 'konusuyor') { if (vapi) vapi.stop(); return bitir(); }
+  const kalan = Math.max(0, EN_UZUN - gecen);
+  sure.textContent = Math.floor(kalan / 60) + ':' + String(kalan % 60).padStart(2, '0');
+}
+function hataGoster(neden) {
+  clearInterval(tik);
+  // Her hata dalı bir çıkış verir: konuşamayan ziyaretçi saatini kendisi seçebilir (rIteXPSs: alternatif ver).
+  const m = { rate_ip: [M.h_rate_ip, 1], rate_total: [M.h_rate_total, 1], mesgul: [M.h_mesgul, 1], rate: [M.h_rate, 1],
+              mikrofon: [M.h_mikrofon, 1], desteksiz: [M.h_desteksiz, 1], koptu: [M.h_koptu, 1] }[neden] || [M.h_varsayilan, 1];
+  durumYap('hata', m[0], !!m[1]);
+}
+function nedenOku(ev) {
+  const e = (ev && ev.error) || {};
+  const g = (e.error && typeof e.error === 'object') ? e.error : ((e.message && typeof e.message === 'object') ? e.message : {});
+  return g.reason || null;
+}
+function bitir() {
+  if (bitti) return; bitti = true;
+  clearInterval(tik);
+  if (durum !== 'hata') durumYap('bitti', M.bitti, true);
+}
+
+async function baslat() {
+  bitti = false;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return hataGoster('desteksiz');
+  // Önce izin: görüşme, ziyaretçi izin penceresini okurken açılıp süresini ve günlük hakkını yemesin.
+  durumYap('izin', M.izin);
+  try {
+    const akis = await navigator.mediaDevices.getUserMedia({ audio: true });
+    akis.getTracks().forEach((t) => t.stop());
+  } catch (e) { return hataGoster('mikrofon'); }
+  durumYap('baglaniyor', M.baglaniyor);
+  // jsDelivr'in +esm paketi CommonJS modülünü sarar: sınıf `default.default`'ta (ölçüldü 23 Eyl 02:5x,
+  // "Vapi is not a constructor"). İki biçim de kabul edilir.
+  try {
+    const m = await sdkYukle();
+    const Vapi = (m.default && m.default.default) || m.default;
+    vapi = new Vapi('recla', UC);
+  } catch (e) { return hataGoster('yuklenemedi'); }
+  vapi.on('call-start', () => { basla = Date.now(); durumYap('konusuyor', M.konusuyor); kimYap('robot'); sureYaz(); tik = setInterval(sureYaz, 1000); });
+  vapi.on('speech-start', () => kimYap('robot'));
+  vapi.on('speech-end', () => kimYap('dinliyor'));
+  vapi.on('call-end', bitir);
+  vapi.on('camera-error', () => hataGoster('mikrofon'));
+  vapi.on('error', (ev) => {
+    if (durum === 'baglaniyor' || durum === 'izin') return hataGoster(nedenOku(ev));
+    // Görüşme sırasında yalnız bağlantıyı düşüren hata sayılır (Daily 'error' ölümcüldür; ses işleme uyarıları değil).
+    // Sessiz kopma yok: ekran "sürüyor" demeye devam etmez (Zq08YOqu).
+    if (durum === 'konusuyor' && ev && (ev.type === 'daily-error' || ev.type === 'daily-call-join-error')) {
+      bitti = true; if (vapi) vapi.stop(); hataGoster('koptu');
+    }
+  });
+  let c = null;
+  try { c = await vapi.start('recla-teshis'); } catch (e) { c = null; }
+  if (!c && durum === 'baglaniyor') hataGoster(null);
+}
+
+dugme.addEventListener('click', () => {
+  if (durum === 'konusuyor' || durum === 'baglaniyor') { if (vapi) vapi.stop(); bitir(); return; }
+  if (durum === 'izin') return;
+  baslat();
+});
+addEventListener('pagehide', () => { if (vapi) vapi.stop(); });
+
+// Kaynak izi çipleri: dokununca kuralın kendi cümlesi açılır.
+document.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', () => {
+  const acik = !b.classList.contains('acik');
+  document.querySelectorAll('[data-k].acik').forEach((x) => { x.classList.remove('acik'); x.setAttribute('aria-expanded', 'false'); });
+  if (acik) { b.classList.add('acik'); b.setAttribute('aria-expanded', 'true'); }
+}));
+</script>
+</body></html>
