@@ -57,6 +57,8 @@ export const MUTASYONLAR = [
   ['tablo-baslik-atlanmaz', 'kriter.mjs', '    if (!ad || /^(#|no|sıra|sira|ad|adı|name|şirket|sirket|company|firma|business)$/i.test(ad)) continue;', '    if (!ad) continue;'],
   ['sira-listeden-degil', 'kriter.mjs', 'const l = liste || adlar;', 'const l = adlar;'],
   ['ders-istemi-bozuk', 'takip.mjs', 'do not include any businesses from this list.', 'do not repeat.'],
+  ['sira-etiketi-belirsiz', 'isle.mjs', "const siraAdi = s.liste ? 'L+S sıra ortancası' : 'ilk cevap sıra ortancası';", "const siraAdi = 'sıra ortanca';"],
+  ['liste-sinirsiz', 'kriter.mjs', '.slice(0, LISTE_EN_COK) : null;', ' : null;'],
   ['tablo-liste-yok', 'isle.mjs', '    const r = ilk + liste;', '    const r = ilk;'],
   ['tablo-konum-yok', 'isle.mjs', "konumlar.length ? konumlar.join(' / ') :", "false ? '' :"],
 ];
