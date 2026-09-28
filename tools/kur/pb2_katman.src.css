@@ -17,6 +17,8 @@
 :root[data-zemin="duz"] body::before{display:none!important}
 :root[data-zemin="duz"] .bb{background:transparent!important;color:var(--murekkep,var(--etiket))}
 :root[data-zemin="duz"] .bb-alt{border-top-color:var(--cizgi,var(--ayrac))!important;color:var(--soluk,var(--etiket2))!important}
+/* /app ve /pb şeridi uygulamanın sahne zemininde: durum yazısı birincil mürekkep (ikincil 4,05 ölçüldü, AA altı) */
+:root[data-zemin="duz"] :is(.bb-app,.bb-yan) .bb-alt{color:var(--etiket,var(--murekkep))!important}
 :root[data-zemin="duz"] .bb-alt a,:root[data-zemin="duz"] .bb-alt button{color:var(--murekkep,var(--etiket))!important}
 :root[data-zemin="duz"] .bb-alt button{border-color:var(--cizgi,var(--ayrac))!important}
 :root[data-zemin="duz"] .bb[data-durdu] .bb-durum i{border-color:var(--soluk,var(--etiket2))!important}
