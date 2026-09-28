@@ -13,7 +13,7 @@ python3 tools/kur/kur_log.py                  # robots/<ad>/log/index.html × 5 
 python3 tools/kur/kur_vaka.py                 # vaka/<slug>/index.html (anonim; adlı sürüm yalnız izin dosyasıyla)
 python3 tools/kur/kur_cevap.py                # cevap/<slug>.html × 12 + cevaplar.html + vaka/recla-geo (GEO cevap sayfaları; --sina · --dayanak)
 python3 tools/kur/kimlik_ekle.py <kimlik>...  # baloncuk sözlüğüne eksik kaynak izini KARTTAN ekler (--yenile: adı karttan tazeler; "Lesson" düşer)
-python3 tools/kur/kur_portal.py               # recla.app/<işletme> × 9: işletme-bağımsız, müşteri kartından (--liste · --sina); kur_musteri'nin kilitli portallarına dokunmaz
+python3 tools/kur/kur_portal.py               # recla.app/<işletme>: kartı olan her işletme, müşteri kartından (kaç portal: --liste; sınama: --sina); kur_musteri'nin kilitli portallarına ve portal-haric.json'daki yollara dokunmaz
 ```
 
 **Kesitle basım** (yalnız /robots ve günlükler basılacak, / ile /yatirimci basılamıyorsa): üç sayfa aynı sayımı söylemeli,

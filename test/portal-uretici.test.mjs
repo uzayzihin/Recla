@@ -71,11 +71,36 @@ for (const y of YENI) {
     assert.equal(/[\w.+-]+@[\w-]+\.[\w.]+/.test(g), false, 'e-posta');
     assert.equal(/(?:\+90|(?<!\d)0)\s?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}/.test(g), false, 'telefon');
     // TL harf sınırıyla, Türkçe harf dahil (\b ASCII'dir: "kayıtlı" içindeki "tl"yi fiyat sanar; Recla/CLAUDE.md §1).
-    assert.equal(/₺|(?<![\p{L}])(?:TL|USD)(?![\p{L}])/u.test(g) || /fiyat|ücret|indirim/i.test(g), false, 'fiyat sözü');
+    // Ölçülen sorgular (birebir alıntı, ölçüm nesnesi) fiyat sözünden muaf: "fiyat performans …" bir aramadır, fiyat değil.
+    const gr = gorunen(d.replace(/<details class="pt-kat"[\s\S]*?<\/details>/g, ' '));
+    assert.equal(/₺|(?<![\p{L}])(?:TL|USD)(?![\p{L}])/u.test(gr) || /fiyat|ücret|indirim/i.test(gr), false, 'fiyat sözü');
     assert.equal(/Bilinc|Robotlar\/|\/Users\/|kayit\/|[\w-]+\.(?:md|py|jsonl?|tsv)\b/.test(d), false, 'iç yol / dosya atfı');
     assert.equal(/—|&mdash;|&#8212;/.test(d), false, 'em dash');
   });
 }
+
+// #108 denetçi (03:05): /gaggiamilano "birebir" diyordu, 30 sorudan 29'u basılıydı (q15 "fiyat performans …" fiyat süzgecine
+// takılmıştı). Kural: basılan soru = kaynak soru − gizli; gizli > 0 ise sayısı sayfada görünür; kaynak varsa tsv satırıyla eşit.
+test('ölçülen sorular: basılan = kaynak − gizli; gizli sayfada sayıyla görünür', () => {
+  for (const y of YENI) {
+    const d = oku(y);
+    const m = d.match(/data-soru="(\d+)\/(\d+)"/);
+    if (!m) { assert.equal(/<li>q\d+ · /.test(d), false, `/${y} soru listesi sayısız`); continue; }
+    const basilan = (d.match(/<li>q\d+ · /g) || []).length;
+    assert.equal(basilan, Number(m[1]), `/${y} basılan soru ${basilan} ≠ ${m[1]}`);
+    if (m[1] !== m[2]) assert.match(gorunen(d), new RegExp(`${m[1]}/${m[2]} \\(${m[2] - m[1]} soru`), `/${y} gizli soru sayısı görünmüyor`);
+    else assert.equal(/ soru kişi verisi ya da iç not taşıdığı için gizli/.test(d), false);
+  }
+});
+
+test('gaggiamilano: 30 sorunun 30\'u basılı, q15 fiyat sözcüklü sorgu dahil', { skip: !existsSync(path.join(OLCUM_KOK, 'Bilinc', 'recla', 'gaccia-milano', 'sorular.tsv')) && 'kaynak yok' }, () => {
+  const tsv = readFileSync(path.join(OLCUM_KOK, 'Bilinc', 'recla', 'gaccia-milano', 'sorular.tsv'), 'utf8').split('\n').filter((l) => /^[qQ]\d+\t/.test(l));
+  const d = oku('gaggiamilano');
+  for (const l of tsv) {
+    const [q, sorgu] = l.split('\t');
+    assert.ok(d.includes(`<li>${q.toLowerCase()} · ${sorgu.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;')}</li>`), `${q} basılı değil: ${sorgu}`);
+  }
+});
 
 test('site haritası, llms.txt ve başka sayfa yeni portalları anmaz', () => {
   for (const f of ['sitemap.xml', 'llms.txt']) {

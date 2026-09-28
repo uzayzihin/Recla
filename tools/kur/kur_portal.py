@@ -226,6 +226,15 @@ def kirli(s, adlar):
     return any(katla(a) in sozcukler for a in adlar)
 
 
+def soru_kirli(q, adlar):
+    """Ölçülen sorgu birebir alıntıdır (ölçüm nesnesi), fiyat iddiası değil: fiyat kapısı UYGULANMAZ ("fiyat performans …" kalır,
+    #108 denetçi 03:05). Kişi adı · e-posta · telefon · iç yol · iç dil süzülür; süzülen sayfada sayıyla görünür."""
+    d = q.replace("`", "")
+    if IC_DIL.search(katla(d)) or YASAK_YOL.search(d) or EPOSTA.search(d) or TELEFON.search(d) or KISI_KALIP.search(d) or HITAP.search(d):
+        return True
+    return any(katla(a) in {katla(w) for w in re.findall(r"[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]{3,}", d)} for a in adlar)
+
+
 def _parantez_ayikla(seg, adlar):
     """Üst düzey parantezin iç parçalarından ("; " ile) basılamayanı düşer; hepsi düşerse parantez gider."""
     out, i = "", 0
@@ -391,7 +400,8 @@ def veri(kaynak):
     bugun = tuple(int(x) for x in str(kaynak.kart.get("bugun") or BUGUN).split("-"))
     yol = kart_yolu(kaynak)
     v = {"ad": gorunen_ad(kaynak), "kart": kaynak.ad, "yol": yol, "baslik": kart_basligi(kaynak, yol), "bolum": [],
-         "adlar": adlar, "tarih": [], "olcum_gunu": None, "sorular": [], "calisma": bool(kaynak.calisma)}
+         "adlar": adlar, "tarih": [], "olcum_gunu": None, "sorular": [], "sorular_kaynak": 0, "sorular_gizli": 0,
+         "calisma": bool(kaynak.calisma)}
     for kimlik, baslik, desen, yerler in BOLUMLER:
         o, t = bolum_olgulari(kaynak, adlar, desen, yerler, bugun)
         o = [x for x in o if katla(x) != katla(v["ad"])]           # yalnız adın kendisi olgu değil
@@ -401,7 +411,9 @@ def veri(kaynak):
             if kimlik == "olcum":
                 gun = t or [x for x in kaynak.calisma_gunu if x <= bugun]
                 v["olcum_gunu"] = max(gun) if gun else None
-                v["sorular"] = [q for q in kaynak.sorular if not kirli(q[1], adlar)]
+                v["sorular"] = [q for q in kaynak.sorular if not soru_kirli(q[1], adlar)]
+                v["sorular_kaynak"] = len(kaynak.sorular)
+                v["sorular_gizli"] = len(kaynak.sorular) - len(v["sorular"])
     adimlar = plan_adimlari(kaynak, adlar)
     if adimlar:
         v["bolum"].append(("siradaki", "Sıradaki adımlar", adimlar))
@@ -459,8 +471,12 @@ def sayfa(v):
         if kimlik == "olcum" and v["olcum_gunu"]:
             ek += '<p class="pt-kay">Ölçüm günü: %s.</p>' % tarih_yazi(v["olcum_gunu"])
         if kimlik == "olcum" and v["sorular"]:
-            ek += ('<details class="pt-kat"><summary>Ölçülen sorular, birebir</summary><ol class="pt-liste">%s</ol></details>'
-                   % "".join("<li>%s</li>" % esc(q[1]) for q in v["sorular"]))
+            ozet = ("Ölçülen sorular, birebir" if not v["sorular_gizli"] else
+                    "Ölçülen sorular, birebir: %d/%d (%d soru kişi verisi ya da iç not taşıdığı için gizli)"
+                    % (len(v["sorular"]), v["sorular_kaynak"], v["sorular_gizli"]))
+            ek += ('<details class="pt-kat" data-soru="%d/%d"><summary>%s</summary><ol class="pt-liste">%s</ol></details>'
+                   % (len(v["sorular"]), v["sorular_kaynak"], esc(ozet),
+                      "".join("<li>%s · %s</li>" % (esc(q[0]), esc(q[1])) for q in v["sorular"])))
         govde.append('<section class="bolum" id="%s"><h2>%s</h2><%s class="pt-liste">%s</%s>%s</section>'
                      % (kimlik, esc(bb), tag, "".join(li), tag, ek))
     govde.append('<p class="pt-kay">Kaynak: Recla müşteri kaydı%s%s. Kişi adı ve iletişim bilgisi basılmaz; '
@@ -494,8 +510,14 @@ def _sayi_modulu():
         dur("sayi_iddia_kapisi okunamadı; sayı iddiası ölçülemez")
 
 
-def kapilar(ad, doc, kaynak_ham, adlar):
+def kapilar(ad, doc, kaynak_ham, adlar, v=None):
     h = []
+    if v is not None and v["sorular_kaynak"]:
+        m = re.search(r'data-soru="(\d+)/(\d+)"', doc)
+        basilan = len(re.findall(r"<li>q\d+ · ", doc))
+        if not m or int(m.group(2)) != v["sorular_kaynak"] or basilan != v["sorular_kaynak"] - v["sorular_gizli"] \
+                or int(m.group(1)) != basilan:
+            h.append("soru eşitliği: basılan %d ≠ kaynak %d − gizli %d" % (basilan, v["sorular_kaynak"], v["sorular_gizli"]))
     rb = re.findall(r'<meta name="robots" content="([^"]+)"', doc)
     if rb != [ROBOTS]:
         h.append("noindex yok (robots meta: %s)" % rb)
@@ -506,6 +528,8 @@ def kapilar(ad, doc, kaynak_ham, adlar):
     g = gorunen(doc)
     tum = g + " " + " ".join(html.unescape(x) for x in re.findall(r'content="([^"]+)"', doc))
     kaynak_sayi = set(re.findall(r"\d+", kaynak_ham))
+    if v is not None:                                   # üreticinin kaynaktan SAYDIĞI değerler (soru listesi uzunluğu)
+        kaynak_sayi |= {str(len(v["sorular"])), str(v["sorular_kaynak"]), str(v["sorular_gizli"])}
     yabanci = sorted({n for n in re.findall(r"\d+", g) if n not in kaynak_sayi})
     if yabanci:
         h.append("kaynaksız sayı: %s" % ", ".join(yabanci[:5]))
@@ -521,8 +545,9 @@ def kapilar(ad, doc, kaynak_ham, adlar):
         h.append("e-posta sayfada")
     if TELEFON.search(tum):
         h.append("telefon sayfada")
-    if FIYAT.search(g):
-        h.append("fiyat sözü: %r" % FIYAT.search(g).group(0))
+    g_recla = gorunen(re.sub(r'<details class="pt-kat".*?</details>', " ", doc, flags=re.S))   # birebir sorgular muaf
+    if FIYAT.search(g_recla):
+        h.append("fiyat sözü: %r" % FIYAT.search(g_recla).group(0))
     if YASAK_YOL.search(re.sub(r"<(script|style)\b.*?</\1>", " ", doc, flags=re.S)):
         h.append("iç yol/sır: %r" % YASAK_YOL.search(doc).group(0))
     if "—" in doc or "&mdash;" in doc or "&#8212;" in doc:
@@ -588,7 +613,7 @@ def hazirla(kartlar, secili=None, hedef=None, kok=_OLCUM_KOK, calisma_kok=None):
             atlanan.append(v["yol"])
             continue
         doc, _ = sayfa_ayikla(sayfa(v), v["yol"])
-        plan.append((v, kapilar(v["yol"], doc, kay.ham, v["adlar"])))
+        plan.append((v, kapilar(v["yol"], doc, kay.ham, v["adlar"], v)))
     yollar = [v["yol"] for v, _ in plan]
     if len(set(yollar)) != len(yollar):
         dur("iki kart aynı yola basıyor: %s" % yollar)
@@ -648,7 +673,7 @@ def _ornek(kok):
     (kok / "kartlar" / "ornek.md").write_text(ORNEK_KART, encoding="utf-8")
     (kok / "calisma" / "ornek").mkdir(parents=True, exist_ok=True)
     (kok / "calisma" / "ornek" / "plan.md").write_text(ORNEK_CALISMA, encoding="utf-8")
-    (kok / "calisma" / "ornek" / "sorular.tsv").write_text("q\tsorgu\nq01\ten iyi 5 şal üreticisi\nq02\tzeynep kaplanoğlu kimdir\n", encoding="utf-8")
+    (kok / "calisma" / "ornek" / "sorular.tsv").write_text("q\tsorgu\nq01\ten iyi 5 şal üreticisi\nq02\tzeynep kaplanoğlu kimdir\nq03\tfiyat performans şal hangisi\n", encoding="utf-8")
     return [{"ad": "ornek", "dosya": "kartlar/ornek.md", "sirket": "Örnekişletme", "takma": ["örnekişletme"]}]
 
 
@@ -680,11 +705,13 @@ def sina():
         for ad, kalip in [("ölçüm segmenti kaldı", "3/12"), ("ikinci alan adı kaldı", "ornek2.com"), ("https olgusu kaldı", "https kapalı"),
                           ("plan adımı kaldı", "Kimlik birliği")]:
             sonuc.append(("geçti" if kalip in duz else "KALDI") + ": " + ad)
-        sonuc.append(("geçti" if [q[1] for q in v["sorular"]] == ["en iyi 5 şal üreticisi"] else "KALDI (%s)" % v["sorular"])
-                     + ": sorular birebir, kişi adlı soru süzüldü")
+        sonuc.append(("geçti" if [q[1] for q in v["sorular"]] == ["en iyi 5 şal üreticisi", "fiyat performans şal hangisi"]
+                      else "KALDI (%s)" % v["sorular"]) + ": sorular birebir; fiyat sözcüklü sorgu KALIR, kişi adlı soru süzülür")
+        sonuc.append(("geçti" if v.get("sorular_gizli") == 1 and v.get("sorular_kaynak") == 3 else "KALDI (%s/%s)" % (v.get("sorular_gizli"), v.get("sorular_kaynak")))
+                     + ": süzülen soru sayılır (basılan = kaynak − gizli)")
         sonuc.append(("geçti" if v["olcum_gunu"] == (2026, 9, 26) else "KALDI (%s)" % (v["olcum_gunu"],)) + ": ölçüm günü Kaynak hücresinden")
         temel = sayfa_ayikla(sayfa(v), "ornek")[0]
-        kapilar("yeşil", temel, kay.ham, v["adlar"])
+        kapilar("yeşil", temel, kay.ham, v["adlar"], v)
         sonuc.append(("geçti" if not FIYAT.search("alan adı kayıtlı · atlı · Kütlü") else "KALDI") + ": kayıtlı/atlı fiyat sayılmaz (§1)")
         for ornek in ["(212) 809 34 78", "212 809 34 78", "549,99 lira", "€49", "bedeli 500", "ZV:981 dersi", "M1:227", "V25 satırı",
                       "waxH48FI kartı", "oturum 9a1767", "şefe sorulur", "fişler hazır", "ajan koştu", "orkestra kaydı",
@@ -709,9 +736,10 @@ def sina():
             ("em dash", lambda d: d.replace("</h1>", " — ek</h1>", 1), "em dash"),
             ("em dash varlık", lambda d: d.replace("</h1>", " &mdash; ek</h1>", 1), "em dash"),
             ("iki h1", lambda d: d.replace("</h1>", "</h1><h1>x</h1>", 1), "h1 sayısı"),
+            ("soru sessizce düştü", lambda d: re.sub(r"<li>q\d+ · [^<]*</li>", "", d, count=1), "soru eşitliği"),
         ]
         for ad, boz, beklenen in kirmizi:
-            bekle(ad, lambda b=boz: kapilar(ad, b(temel), kay.ham, v["adlar"]), beklenen)
+            bekle(ad, lambda b=boz: kapilar(ad, b(temel), kay.ham, v["adlar"], v), beklenen)
         # Kod kapısı: kodda işletme adı geçerse durur (defterdeki bir kartın takma adı "kur_portal" olsaydı)
         bekle("kodda işletme adı", lambda: kod_kapisi([{"ad": "x", "takma": ["kur_portal"]}]), "kodda işletme adı")
         # Uçtan uca: kaynağa kaynaksız sayı sızsa bile sayfa kaynak havuzundan ölçülür; sızan basımda yazılan dosya 0
