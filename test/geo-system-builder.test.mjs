@@ -213,7 +213,8 @@ test('kriter çıkarımı: aynı gövdelerin DOĞRU kullanımları hâlâ eşle�
     ['Konumu İstanbul', 'K06'], ['Müşteri yorumları', 'K03'], ['Google puanı 4,8', 'K03'], ['author bio with credentials', 'K17'], ['current pricing', 'K07'],
     ['Düzenli müşteri yorumları ve yorumlara verilen yanıtlar', 'K03'], ['Yorumların sayısı, içeriği ve puanları önemli', 'K03'],
     ['doğrulanabilir kanıtların bulunması', 'K02'], ['fiyatlandırma sayfası', 'K01'], ['bütçeyle başlayın', 'K14'],
-    ['Karşılaştırmalı içerikler yayınlayın', 'K18'], ['5. Karşılaştırma / alternatif içerikleri', 'K18'], ["Cheerful's own comparison article says", 'K18'], ['Publish a vs page', 'K18'], ['Create an alternatives page', 'K18'], ['Rakip alternatifler sayfası', 'K18']]) {
+    ['Karşılaştırmalı içerikler yayınlayın', 'K18'], ['5. Karşılaştırma / alternatif içerikleri', 'K18'], ["Cheerful's own comparison article says", 'K18'], ['Publish a vs page', 'K18'], ['Create an alternatives page', 'K18'], ['Rakip alternatifler sayfası', 'K18'],
+    ['Build a comparison landing page', 'K18'], ['Publish a comparison site for your niche', 'K18'], ['Karşılaştırma blog yazısı', 'K18']]) {   // denetçi #106 kısmi
     assert.ok(kriterBul(m).includes(kod), `${kod} kaçtı: ${m}`);
   }
 });

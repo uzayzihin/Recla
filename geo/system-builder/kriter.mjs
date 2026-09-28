@@ -100,7 +100,8 @@ export const KRITERLER = [
     // yapmadım", "creator vs agency", tablo) kriter değildir (28 Eyl denetçisi @30d7e85: T1'deki 5 isabetin 5'i bu türdendi).
     // tür sözü hemen ardından gelir ("comparison article", "karşılaştırmalı içerikler", "karşılaştırma / alternatif içerikleri");
     // araya başka ad girerse karşılaştırma o şeyindir: "comparison of page speed" K18 değil (denetçi #106 @2529a85)
-    /(karsilastirma(li)?|comparison)( \/ alternatif)?[ -](sayfa|icerik|yazi|makale|page|content|article|post)/,
+    // araya en çok bir sayfa-türü niteleyicisi girebilir ("comparison landing page", "karşılaştırma blog yazısı"); "site/sitesi" de tür sözü
+    /(karsilastirma(li)?|comparison)( \/ alternatif)?[ -]((landing|web|blog|detayli|detailed|dedicated) )?(sayfa|sites?|icerik|yazi|makale|page|content|article|post)/,
     // "alternatif" tek başına içerik sözüyle yetmez ("Alternatif içerik stratejisi" = başka strateji); yalnız alternatif SAYFASI
     /(^|[^a-z])(alternatif(ler)?|alternatives?)[ -](sayfa|page)/,
     /(^|[^a-z])(vs|versus)\.? (page|pages|sayfa)/], recla: '/cevap/geo-araclari-ve-hizmetleri-karsilastirma türü sayfa' },

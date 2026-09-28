@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // GEO System Builder · PR gövdesi üretici: gövdedeki HER sayı ve tablo ölçümden gelir, elle yazılmaz
 // (denetçi #106: gövde "9+9 satır" diyordu, gerçek 12+13; "defter 2" gerçekte 4; §1'de kodda artık olmayan kalıplar duruyordu).
-//   node geo/system-builder/pr-govde.mjs <kayit-dizini> [--taban origin/main] [--not sapma.md] > govde.md
+//   node geo/system-builder/pr-govde.mjs <kayit-dizini> [--taban origin/main] [--not not.md] [--once <sonuc.json>] > govde.md
 // Kaynaklar: git (commit listesi, değişen dosyalar) · node --test (test sayıları) · test/geo-system-builder-mutasyon.mjs (kırmızı
 // sınama) · kriter.mjs (ek kuralı sabitleri) · kayıt dizinindeki sonuc-onarim-oncesi.json ↔ sonuc.json (ilk koşu farkı) · tablo.md başı.
 import { readFileSync, existsSync, realpathSync } from 'node:fs';
@@ -24,7 +24,7 @@ export function tabloFarki(once, sonra) {
     .map(({ k, o }) => ({ kod: k.kod, ad: k.ad, once: o ? o.soru : null, sonra: k.soru, turOnce: tur(o), turSonra: tur(k) }));
 }
 
-export function govde(kayit, taban = 'origin/main', not = '') {
+export function govde(kayit, taban = 'origin/main', not = '', oncePath = null) {
   const sha = kos('git', ['rev-parse', '--short', 'HEAD']).stdout.trim();
   const commitler = kos('git', ['log', '--reverse', '--format=%h %s', `${taban}..HEAD`]).stdout.trim().split('\n').filter(Boolean);
   const dosyalar = kos('git', ['diff', '--stat', `${taban}...HEAD`]).stdout.trim().split('\n');
@@ -34,14 +34,15 @@ export function govde(kayit, taban = 'origin/main', not = '') {
   const [temel, ...m] = mut;
   const kirmizi = m.filter((x) => x.uygulandi && x.dusen > 0).length;
   const S = JSON.parse(readFileSync(path.join(kayit, 'sonuc.json'), 'utf8'));
-  const oncePath = path.join(kayit, 'sonuc-onarim-oncesi.json');
+  oncePath = oncePath || path.join(kayit, 'sonuc-onarim-oncesi.json');
   const fark = existsSync(oncePath) ? tabloFarki(JSON.parse(readFileSync(oncePath, 'utf8')).tablo, S.tablo) : [];
   const bas = readFileSync(path.join(kayit, 'tablo.md'), 'utf8').split('\n')[0];
   const g = S.satir.filter((x) => x.olculdu);
   const L = [];
-  L.push(`## Ne`, `GEO System Builder onarımı (#104 denetimden önce birleşti; bağımsız denetçi bulguları). Bu gövde \`geo/system-builder/pr-govde.mjs\` ile **${sha}**'da üretildi; içindeki sayıların hiçbiri elle yazılmadı.`, '');
+  L.push(`## Ne`, `GEO System Builder değişikliği (ayrıntı aşağıdaki notta). Bu gövde \`geo/system-builder/pr-govde.mjs\` ile **${sha}**'da üretildi; içindeki sayıların hiçbiri elle yazılmadı.`, '');
   // not: denetçi sapmasının ADI ve ne olduğu (düz metin; sayı buraya yazılmaz, sayılar aşağıdaki ölçüm bölümlerinden gelir)
-  if (not.trim()) L.push('## Bu turda kapanan denetçi sapması', '', not.trim(), '');
+  // notun kendi "## …" başlığı vardır (sapma, v2 açıklaması …)
+  if (not.trim()) L.push(not.trim(), '');
   L.push('## Commit\'ler', '', '| Commit | Konu |', '|---|---|', ...commitler.map((c) => `| ${c.slice(0, c.indexOf(' '))} | ${c.slice(c.indexOf(' ') + 1).replace(/\|/g, '\\|')} |`), '');
   L.push('## Türkçe ek kuralı (kodda şu an)',
     `- Fiil yapım eki: \`${FIIL_EKI.source}\` → gövdeden sonra gelirse sözcük o ad sayılmaz (çoğul -lar/-ler ve çıplak -la/-le ad kalır).`,
@@ -55,7 +56,7 @@ export function govde(kayit, taban = 'origin/main', not = '') {
   L.push('## İlk koşu (düzeltilmiş kriterle yeniden sayıldı)', '',
     `Kayıt: \`${kayit.replace(/^.*\/Robotlar\//, 'Robotlar/')}\` · tablo başı: \`${bas}\``, '',
     `- ${ozetSatiri(ozet(S))} (Recla tüm geçerli koşulardan: \`isle.reclaBirlesik\`)`, '',
-    'Onarım öncesine (`sonuc-onarim-oncesi.json`: ders kolu commit\'i 30d7e85 = 45aaed1 kodunun çıktısı) göre değişen **bütün** kriter satırları (soru sayısı ya da T1·T2·T3):', '',
+    `Karşılaştırma tabanına (\`${path.basename(oncePath)}\`${(() => { try { const k = JSON.parse(readFileSync(oncePath, 'utf8')).kod; return k ? `, kod ${k}` : ''; } catch { return ''; } })()}) göre değişen **bütün** kriter satırları (soru sayısı ya da T1·T2·T3):`, '',
     '| Kriter | Önce | Sonra | T1·T2·T3 önce → sonra |', '|---|---|---|---|',
     ...fark.map((f) => `| ${f.kod} ${f.ad} | ${f.once ?? '—'}/${g.length} | ${f.sonra}/${g.length} | ${f.turOnce} → ${f.turSonra} |`), '');
   L.push('## Değişen dosyalar', '', '```', ...dosyalar, '```', '', 'recla.app\'e dokunan değişiklik yok (doğrulanmış kriter 0); `geo/system-builder/` yayın dışı (`.vercelignore`). Birleştirme kullanıcıda.', '', '🤖 Generated with [Claude Code](https://claude.com/claude-code)');
@@ -66,5 +67,5 @@ export function govde(kayit, taban = 'origin/main', not = '') {
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const a = process.argv.slice(2);
   process.stdout.write(govde(path.resolve(a[0]), a.includes('--taban') ? a[a.indexOf('--taban') + 1] : 'origin/main',
-    a.includes('--not') ? readFileSync(a[a.indexOf('--not') + 1], 'utf8') : ''));
+    a.includes('--not') ? readFileSync(a[a.indexOf('--not') + 1], 'utf8') : '', a.includes('--once') ? path.resolve(a[a.indexOf('--once') + 1]) : null));
 }
