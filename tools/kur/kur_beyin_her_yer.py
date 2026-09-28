@@ -43,12 +43,12 @@ def envanter():
 
 
 BAS_JS = r'''(function(){try{var d=document,y=location.pathname.replace(/\.html$/,"").replace(/\/index$/,"");if(y.length>1)y=y.replace(/\/$/,"");y=y||"/";
-var M=__M__,t,m,yer=0;
+var t,m,yer=0;
 if(y==="/app"||y.indexOf("/app/")===0||y==="/pb")t=["app"];else if(y==="/robots/hareket")t=["hareket"];
 else if(m=y.match(/^\/robots\/([a-z-]+)\/log$/))t=["robot",m[1]];else if(y==="/robots"||y==="/robots/kadro"||y==="/yatirimci")t=["robots"];
 else if(/^\/cevap\//.test(y)||y==="/cevaplar"||y==="/geo"||y==="/vaka")t=["cevap"];
-else if(y==="/vaka/recla-geo")t=["musteri","recla"];else if(y==="/vaka/danismanlik-gorunurluk")t=["musteri","supervise"];
-else if(m=y.match(/^\/(?:vaka|p)\/([a-z0-9-]+)/))t=["musteri",m[1]];else if((m=y.match(/^\/([a-z0-9-]+)/))&&M.indexOf(m[1])>=0)t=["musteri",m[1]];else t=["genel"];
+else if(m=y.match(/^\/vaka\/([a-z0-9-]+)/))t=["?",m[1]];
+else if(m=y.match(/^\/p\/([a-z0-9-]+)/))t=["musteri",m[1]];else if(m=y.match(/^\/([a-z0-9-]+)/))t=["?",m[1]];else t=["genel"];
 if(y==="/"||y==="/beyin")t=null;
 function yap(k){var s=d.createElement("section");s.className="bb"+(k?" "+k:"");s.setAttribute("data-bb",t[0]);if(t[1])s.setAttribute("data-bb-id",t[1]);s.setAttribute("aria-label","Recla Beyni");
 s.innerHTML='<canvas class="bb-tuval" role="img" aria-label="Recla Beyni"></canvas><div class="bb-alt"><span class="bb-durum" role="status"><i aria-hidden="true"></i><span>veri okunuyor…</span></span><button type="button" disabled>▶ tekrar</button><a href="/beyin">Recla Beyni →</a></div>';return s}
@@ -65,7 +65,7 @@ def bas_blok():
     css = (K / 'tools/kur/beyin_katman.src.css').read_text()
     css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
     css = re.sub(r'\s*\n\s*', '', css).strip()
-    js = BAS_JS.replace('__M__', json.dumps(kb.MUSTERI)).replace('\n', '')
+    js = BAS_JS.replace('\n', '')  # müşteri adı satır içinde yok (ad sızıntısı kapısı): tür dış betikte çözülür
     return '<style id="bb-css">' + css + '</style><script>' + js + '</script><script src="/prototip/beyin-katman.js" defer></script>'
 
 
@@ -105,7 +105,7 @@ if __name__ == '__main__':
     if '--surum' in a: i = a.index('--surum'); sha, saat = a[i + 1], a[i + 2]
     kf = a[a.index('--kart') + 1] if '--kart' in a else None
     k = kartlar(kf)
-    veri = {'basim': k['bugun'], 'kart': k['kart'], 'sahip': SAHIP, 'kaynak': kaynak(), 'envanter': envanter()}
+    veri = {'basim': k['bugun'], 'musteri': kb.MUSTERI, 'vaka': {'recla-geo': 'recla'},  # danismanlik-gorunurluk bilerek adsız vaka: genel bant (ad tuvale yazılmaz) 'kart': k['kart'], 'sahip': SAHIP, 'kaynak': kaynak(), 'envanter': envanter()}
     kur_katman(veri)
     ek = bas_blok()
     eski_blok = kb.blok

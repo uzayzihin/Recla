@@ -55,6 +55,8 @@
   // ── bant ──
   function Bant(el) {
     this.el = el; this.tur = el.getAttribute("data-bb"); this.id = el.getAttribute("data-bb-id") || "";
+    // baş gözlemcisi ilk kesimi "?" bırakır (müşteri adı listesi sayfa kaynağına girmesin): müşteri mi genel mi burada çözülür
+    if (this.tur === "?") { if (/^\/vaka\//.test(location.pathname)) this.id = V.vaka[this.id] || this.id; this.tur = V.musteri.indexOf(this.id) >= 0 ? "musteri" : "genel"; if (this.tur === "genel") this.id = ""; el.setAttribute("data-bb", this.tur); if (this.id) el.setAttribute("data-bb-id", this.id); else el.removeAttribute("data-bb-id"); }
     this.tv = el.querySelector("canvas"); this.c = this.tv.getContext("2d");
     this.durumEl = el.querySelector(".bb-durum span"); this.dugme = el.querySelector("button");
     this.parlak = {}; this.kapiIsik = 0; this.ciktiIsik = 0; this.odulIsik = 0; this.parca = []; this.kuyruk = []; this.hal = "bosta"; this.halIsik = 0;
