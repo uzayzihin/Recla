@@ -4,7 +4,7 @@
 
 Recla'nın robotlarının gerçek hareket kaydını canlı bir robot kafasında gösteren sayfa. Her nokta bir kayıt, her ışık yeni bir satır. **Robotların para kazandırdığı gösterilmedi: ödül ışığı bugüne kadar 0 kez yandı.**
 
-**Nasıl çalışır.** Sayfa `/robots/hareket.json`'u okur (15 dakikada bir yazılan hareket kaydı). Son 7 günün kaydı robot başına kümelere dağılır: nokta sayısı kayıt sayısıdır. Yeni satır geldiğinde bir ışık girdiden o robotun kümesine gider; birleşme satırı onay kapısına, yayın satırı çıktıya uzanır. Başarısız sonuç (hata, kaldı, saptı, eksik, yarım) kırmızı yanar. Ödül yolu çıktıdan robotun ağzına döner. Ağızdaki `KPnYjr42` bir dersin kimliği ve o dersin adı MONEY IN. Bu ışık yalnız gelir defterinde kanıtlı bir satır olduğunda yanar. Kayıt 60 dakikadan eskiyse sayfa "akış durdu" der, pil gözler boşalır ve hiçbir şey kıpırdamaz.
+**Nasıl çalışır.** Sayfa `/robots/hareket.json`'u okur (15 dakikada bir yazılan hareket kaydı). Son 7 günün kaydı robot başına kümelere dağılır: nokta sayısı kayıt sayısıdır. Yeni satır geldiğinde bir ışık girdiden o robotun kümesine gider; birleşme satırı onay kapısına, yayın satırı çıktıya uzanır. Başarısız sonuç (hata, kaldı, saptı, eksik, yarım) kırmızı yanar. Ödül yolu çıktıdan robotun ağzına döner. Ağızdaki `KPnYjr42` bir kaynak izi; o kaynağın adı MONEY IN. Bu ışık yalnız gelir defterinde kanıtlı bir satır olduğunda yanar. Kayıt 60 dakikadan eskiyse sayfa "akış durdu" der, pil gözler boşalır ve hiçbir şey kıpırdamaz.
 
 Bu bir sinir ağı değil. "Beyin" bir benzetme: noktalar kayıt, kümeler robot. Karar veren tek bir ağ yok.
 
@@ -43,7 +43,7 @@ Dışarıya giden her şey kapıdan geçer: yayın, e-posta, ödeme, hesap açma
 - **Müşteri robotları.** Burada yalnız Recla'nın kendi robotları var. Müşteri kaydı yalnız o müşterinin portalında.
 - **İnsan onayının satırdaki izi.** Robot birleşmesi satırında insan sözü alanı yok. Kapıdaki sarı ışık "insan onayladı" demek değildir.
 - **Müşteri bulma robotu.** 7 günde 0 kayıt, kümesi boş.
-- **Okuma hâli.** Şef turları ve okunan ders toplayıcıda yok; beyinde görünmez.
+- **Okuma hâli.** Şef turları ve okunan kaynak izleri toplayıcıda yok; beyinde görünmez.
 - **Gerçek zaman.** Tekrar oynatma hızlandırılmıştır; yalnız canlı gelen satır kendi zamanında yanar.
 
 ## Veri

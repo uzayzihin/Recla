@@ -174,7 +174,23 @@ details.pencere .ic{background:var(--kart);border-radius:22px;box-shadow:var(--g
 .sohbet-dugmesi:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
 .sohbet-pencere{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:30;width:min(360px,calc(100vw - 28px));background:var(--kart);border-radius:22px;box-shadow:var(--golge-buyuk);padding:16px 18px;display:grid;gap:10px;font-size:15.5px}
 .sohbet-pencere .kapat{justify-self:end;border:0;background:transparent;color:var(--soluk);font:600 14px/1 var(--sans);min-height:44px;min-width:44px;cursor:pointer}
-@media (min-width:1100px){.sayfa{max-width:760px}}
+@media (min-width:1100px){.sayfa{max-width:760px}}/* Recla Beyni (28 Eyl, kullanıcı: "landing page de kullanalım direkt en üstte"): /beyin ile aynı betik (beyin/beyin.js).
+   Sahne sayfa sütunundan geniş (en çok 1040 px); kenar payı 24 px, kaydırma çubuğu olan masaüstünde de taşmaz. */
+.beyin-bolum{width:min(1040px,max(100%,calc(100vw - 48px)));margin-left:calc((100% - min(1040px,max(100%,calc(100vw - 48px))))/2);margin-bottom:28px}
+.beyin-ust{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin-bottom:10px;font-family:var(--mono);font-size:13.5px}
+.beyin-durum{display:inline-flex;align-items:center;gap:8px}
+.beyin-nokta{width:10px;height:10px;border-radius:50%;background:var(--iyi);flex:none}
+.beyin-durum[data-durdu] .beyin-nokta{background:transparent;border:2px solid var(--soluk)}
+.beyin-ust a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+.beyin-sahne{background:#1B1A17;color:#F6F4EF;border-radius:18px;overflow:hidden}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .beyin-sahne{background:#121110}}
+:root[data-theme="dark"] .beyin-sahne{background:#121110}
+.beyin-sahne canvas{display:block;width:100%}
+.beyin-alt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px 14px;border-top:1px solid rgba(246,244,239,.10);font-family:var(--mono);font-size:13px;color:#A9A69C}
+.beyin-simdi{flex:1 1 260px;color:#F6F4EF;min-height:1.5em}
+.beyin-dugme{font:inherit;font-family:var(--mono);font-size:13px;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(246,244,239,.22);background:transparent;color:#F6F4EF;cursor:pointer}
+.beyin-dugme:focus-visible{outline:2px solid #34C759;outline-offset:2px}
+.beyin-dugme[disabled]{opacity:.45;cursor:default}
 """
 
 SOHBET_JS = """(function(){var b=document.querySelector("[data-sohbet]"),p=document.getElementById("sohbet-penceresi");if(!b||!p)return;
@@ -217,6 +233,17 @@ def landing(takvim=""):
                 + '</table><p class="sonra">' + S("Sonrası henüz ölçülmedi.", "After: not measured yet.") + '</p></div>')
 
     b = [JS_ISARET, '<main class="sayfa">', ortak_baslik(m)]
+
+    # 2.2b · RECLA BEYNİ (en üstte; veri /robots/hareket.json, betik /beyin/beyin.js). Durum ve satır yazıları betikten,
+    # iki dilde (<html lang>); statik metin burada. Sahte canlılık yok: veri yoksa "akış durdu".
+    b.append('<section class="beyin-bolum" id="beyin" aria-label="Recla Beyni">'
+      '<p class="beyin-ust"><span class="beyin-durum" data-b="durum" role="status" aria-live="polite"><span class="beyin-nokta" aria-hidden="true"></span>'
+      '<span data-b="durum-yazi">' + S("veri okunuyor…", "reading data…") + '</span></span>'
+      '<a href="/beyin">' + S("Robotların beyni: ışıklar gerçek kayıttan →", "The robots' brain: lights come from real records →") + '</a></p>'
+      '<div class="beyin-sahne"><canvas data-b="tuval" role="img" aria-label="Recla Beyni: robot kümeleri, onay kapısı ve ödül yolu"></canvas>'
+      '<div class="beyin-alt"><span class="beyin-simdi" data-b="simdi" aria-live="polite"></span>'
+      '<button class="beyin-dugme" data-b="oynat" type="button">▶</button></div></div>'
+      '<script src="/beyin/beyin.js" defer></script></section>')
 
     # 2.3 · HERO
     b.append('<section class="hero hero-v6" id="hero">'
