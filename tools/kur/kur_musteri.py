@@ -1706,7 +1706,7 @@ def isaret():
         raise OlcumDurdu("wordmark kur_ortak.py içinde bulunamadı; tek marka kapısı kurulamaz")
     return m2.group(1) + m1.group(1) + m2.group(2)
 
-# 2. düzeltme turu (denetçi P3): landing'in alt satırı "Strategic Marketing · Reader Claude". Bu sayfalarda Claude ölçülen
+# 2. düzeltme turu (denetçi P3): landing'in alt satırı "Strategic Marketing · The First Systemized". Bu sayfalarda Claude ölçülen
 # motordur ("Claude 0/6") ve LjQsq9C8 yapım aracının adını müşteri sayfasından siler. İşaret (üçgen) ve ad ("Recla") landing'le
 # birebir kalır (tek marka); yalnız alt satır, kaynağın serbest bıraktığı iki alan adıyla basılır. Ortak dosya değişmez (F7'ye not).
 ALT_MUSTERI = "Strategic Marketing · AI Automation"
@@ -3848,7 +3848,7 @@ JS_CANLI = r"""
   function sayi(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"."); }
   function buyuk(s){ return s.charAt(0)==="i"?"İ"+s.slice(1):s.charAt(0).toUpperCase()+s.slice(1); }
   function sure(sn){ if(typeof sn!=="number") return "süre ölçülemedi"; if(sn<60) return sn+" sn"; var dk=Math.round(sn/60); if(dk<60) return dk+" dk"; var s=Math.floor(dk/60), k=dk%60; return s+" sa"+(k?" "+k+" dk":""); }
-  function ustAd(u){ if(u==="reader") return "Reader'ın asistan robotu"; if(u==="belirsiz") return "üstü belirsiz asistan robot"; return ROL[u][1]+" asistan robotu"; }
+  function ustAd(u){ if(u==="reader") return "Recla'nın asistan robotu"; if(u==="belirsiz") return "üstü belirsiz asistan robot"; return ROL[u][1]+" asistan robotu"; }
   function ajanGecerli(a){
     if(!a||!a.sayac||typeof a.sayac.toplam!=="number"||!Array.isArray(a.son)) return false;
     for(var i=0;i<a.son.length;i++){ var k=a.son[i];
@@ -8706,8 +8706,8 @@ def sina(slug):
         ("e-posta", temel.replace("</h1>", " hello@ornek.com</h1>", 1), "e-posta"),
         ("telefon", temel.replace("</h1>", " +90 212 000 00 00</h1>", 1), "telefon"),
         ("marka", temel.replace(isaret_musteri(), "<header>Recla</header>", 1), "tek marka"),
-        # 2. tur P3: landing'in alt satırı ("Reader Claude") müşteri sayfasına geri dönerse DURMALI
-        ("işarette araç adı", temel.replace(isaret_musteri(), isaret_musteri().replace(ALT_MUSTERI, "Strategic Marketing · Reader Claude"), 1), "işarette araç adı"),
+        # 2. tur P3: landing'in alt satırı ("Recla") müşteri sayfasına geri dönerse DURMALI
+        ("işarette araç adı", temel.replace(isaret_musteri(), isaret_musteri().replace(ALT_MUSTERI, "Strategic Marketing · Claude"), 1), "işarette araç adı"),
         # 23 Eyl: ayraçsız cep biçimi eski desenden kaçıyordu
         ("cep telefonu", temel.replace("</h1>", " 0535 000 00 00</h1>", 1), "telefon"),
         # PR #47 3. tur (GitHub robotu 2. tur 12. satır): künye 22b1fed'deki sen hâline dönerse ya da sayfada sen emri kalırsa DURMALI

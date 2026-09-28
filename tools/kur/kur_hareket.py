@@ -22,7 +22,7 @@ ONARIM (24 Eyl 20:5x, PR #60): D1 başlık "Recla 7/24 çalışıyor · son 24 s
   sistem açıklığı ayrı ölçülür, ölçüm kurulana dek yüzde yok). E2 /robots/hareket meta açıklaması ≤160, güven cümlesi başta
   (DESC_UST · TITLE_UST kapısı; --sina kırmızı örneği).
 H1 (25 Eyl, fiş HAREKET-KAYNAKLARI.md:137): /robots/hareket konuşma satırını da gösterir (okuma yolu robot_hareket_konusmali_oku,
-  0082): "Reader Claude · şef · konuşmada karar: <özet>". Özet toplayıcının gizlilik süzgecinden geçmiş tek cümledir; Türkçedir,
+  0082): "Recla · şef · konuşmada karar: <özet>". Özet toplayıcının gizlilik süzgecinden geçmiş tek cümledir; Türkçedir,
   İngilizce görünümde de Türkçe kalır (lang="tr"), uydurma çeviri yok. Konuşma kaydı "hareket" sayısına girmez, ayrı sayılır.
   /robots bölümü (robot_hareket_oku) konuşma satırı göstermez; basılı durumda da ayıklanır.
 
@@ -49,11 +49,11 @@ OZET_GORUNUR = 10
 DESC_UST, TITLE_UST = 160, 60   # E2: arama sonucu ve bağlantı önizlemesi 160'ta keser (12-MAGICIAN §3 M13)
 
 ROBOT_AD = {
-    "organizasyon": ("denetçi", "auditor"), "site": ("Reader Claude · site", "Reader Claude · site"),
+    "organizasyon": ("denetçi", "auditor"), "site": ("Recla · site", "Recla · site"),
     "satis": ("satış robotu", "sales robot"), "kurulum": ("kurulum robotu", "setup robot"),
     "musteri-bulma": ("müşteri bulma robotu", "customer-finding robot"), "birlestirme": ("birleştirme robotu", "merge robot"),
     "yayin": ("yayın bekçisi", "release watcher"), "akis": ("otomasyon akışı", "automation flow"),
-    "insan": ("insan onayı", "human approval"), "sef": ("Reader Claude · şef", "Reader Claude · chief"),
+    "insan": ("insan onayı", "human approval"), "sef": ("Recla · şef", "Recla · chief"),
 }
 SONUC_AD = {   # anahtar → (TR, EN, sınıf)
     "gecti": ("geçti", "passed", "s-iyi"), "basarili": ("başarılı", "succeeded", "s-iyi"),
@@ -631,8 +631,8 @@ def ajan_bolumu(m, k):
     return ('<section class="bolum ha" id="ajanlar" data-ha data-ha-kaynak="%s" data-ha-log="%s">' % (KAYNAK_AJAN, KAYNAK_LOG)
             + '<h2 class="gozetim">' + S("Ajan koşuları · asistan robotlar", "Agent runs · assistant robots") + "</h2>"
             + '<p class="duz">' + S(
-                "Robotların açtığı ajanlar da iş yapar: kaynak okur, denetler, çürütür, sınar, ölçer, yazar, kod değiştirir. Her koşu bir satırdır ve açan robotun asistan robotu diye adlandırılır: şefin açtığı ajan \"Reader'ın asistan robotu\", bir ajanın kendi açtığı yardımcı o ajanın asistan robotudur. Satırda tuş (şefin fişi mi, iş akışı mı), saat, süre, araç adımı sayısı, işlenen jeton ve son durum yazar; her koşunun logu adım adım açılır.",
-                "The agents the robots open do work too: they read sources, audit, refute, test, measure, write and change code. Every run is one row, named as the assistant robot of the robot that opened it: an agent opened by the chief is \"Reader's assistant robot\", and a helper an agent opens is that agent's assistant robot. Each row shows the trigger (the chief's brief or a workflow), the time, the duration, the number of tool steps, the units the model processed and the final status; each run's log opens step by step.")
+                "Robotların açtığı ajanlar da iş yapar: kaynak okur, denetler, çürütür, sınar, ölçer, yazar, kod değiştirir. Her koşu bir satırdır ve açan robotun asistan robotu diye adlandırılır: şefin açtığı ajan \"Recla'nın asistan robotu\", bir ajanın kendi açtığı yardımcı o ajanın asistan robotudur. Satırda tuş (şefin fişi mi, iş akışı mı), saat, süre, araç adımı sayısı, işlenen jeton ve son durum yazar; her koşunun logu adım adım açılır.",
+                "The agents the robots open do work too: they read sources, audit, refute, test, measure, write and change code. Every run is one row, named as the assistant robot of the robot that opened it: an agent opened by the chief is \"Recla's assistant robot\", and a helper an agent opens is that agent's assistant robot. Each row shows the trigger (the chief's brief or a workflow), the time, the duration, the number of tool steps, the units the model processed and the final status; each run's log opens step by step.")
             + " " + k("a0GjG6td") + "</p>"
             + '<p class="hk-baslik"><span data-ha-ozet-metin>' + S(
                 "Ajan koşuları canlı akıştan gelir; akış bağlanınca burada rol ve koşu sayısı yazar.",
@@ -678,8 +678,8 @@ JS_AJAN = r"""
   var K=document.querySelector("[data-ha]"); if(!K) return;
   var KAYNAK=K.getAttribute("data-ha-kaynak"), LOG=K.getAttribute("data-ha-log");
   var ROL=__ROL__, TUS=__TUS__, SONUC=__SONUC__, ADIM=__ADIM__, TAZE=__TAZE__, AY={tr:__AY__,en:__AY_EN__};
-  var M={tr:{rol:" rol",kosu:" koşu",s24:"son 24 saatte ",g7:"7 günde ",roller:"Rol başına: ",sayfa:"Sayfa ",sayfaBasi:"sayfa başı ",tus:"tuş: ",adim:" araç adımı",jeton:"işlenen jeton ",olculemedi:"ölçülemedi",gizliAdim:" adımın ayrıntısı gizli",log:"log",daha:"daha fazla adım",logYok:"log okunamadı",gizli:"adım · ayrıntı gizli (gizlilik)",sonDurum:"son durum: ",sure:"süre ",sureYok:"süre ölçülemedi",reader:"Reader'ın asistan robotu",belirsiz:"üstü belirsiz asistan robot",musteri:"müşteri için",icin:" için",kosan:"Şu an koşan ajan: ",kosanYok:"Şu an koşan ajan yok",tur:" · toplayıcının son turu ",durum:"canlı · son güncelleme ",okunamadi:"Ajan koşuları canlı akıştan okunamadı; 5 dakikada bir yeniden denenir."},
-         en:{rol:" roles",kosu:" runs",s24:"last 24 hours ",g7:"last 7 days ",roller:"By role: ",sayfa:"Page ",sayfaBasi:"per page ",tus:"trigger: ",adim:" tool steps",jeton:"units processed ",olculemedi:"not measured",gizliAdim:" steps with hidden detail",log:"log",daha:"more steps",logYok:"the log could not be read",gizli:"step · detail hidden (privacy)",sonDurum:"final status: ",sure:"duration ",sureYok:"duration not measured",reader:"Reader's assistant robot",belirsiz:"assistant robot, parent unknown",musteri:"for a client",icin:"",kosan:"Agents running now: ",kosanYok:"No agent running now",tur:" · collector's last round ",durum:"live · last update ",okunamadi:"Agent runs could not be read from the live feed; retried every 5 minutes."}};
+  var M={tr:{rol:" rol",kosu:" koşu",s24:"son 24 saatte ",g7:"7 günde ",roller:"Rol başına: ",sayfa:"Sayfa ",sayfaBasi:"sayfa başı ",tus:"tuş: ",adim:" araç adımı",jeton:"işlenen jeton ",olculemedi:"ölçülemedi",gizliAdim:" adımın ayrıntısı gizli",log:"log",daha:"daha fazla adım",logYok:"log okunamadı",gizli:"adım · ayrıntı gizli (gizlilik)",sonDurum:"son durum: ",sure:"süre ",sureYok:"süre ölçülemedi",reader:"Recla'nın asistan robotu",belirsiz:"üstü belirsiz asistan robot",musteri:"müşteri için",icin:" için",kosan:"Şu an koşan ajan: ",kosanYok:"Şu an koşan ajan yok",tur:" · toplayıcının son turu ",durum:"canlı · son güncelleme ",okunamadi:"Ajan koşuları canlı akıştan okunamadı; 5 dakikada bir yeniden denenir."},
+         en:{rol:" roles",kosu:" runs",s24:"last 24 hours ",g7:"last 7 days ",roller:"By role: ",sayfa:"Page ",sayfaBasi:"per page ",tus:"trigger: ",adim:" tool steps",jeton:"units processed ",olculemedi:"not measured",gizliAdim:" steps with hidden detail",log:"log",daha:"more steps",logYok:"the log could not be read",gizli:"step · detail hidden (privacy)",sonDurum:"final status: ",sure:"duration ",sureYok:"duration not measured",reader:"Recla's assistant robot",belirsiz:"assistant robot, parent unknown",musteri:"for a client",icin:"",kosan:"Agents running now: ",kosanYok:"No agent running now",tur:" · collector's last round ",durum:"live · last update ",okunamadi:"Agent runs could not be read from the live feed; retried every 5 minutes."}};
   var VERI=null, T0=0, MUSTERI={}, HATA=false;
   function dil(){ return document.documentElement.lang==="en"?"en":"tr"; }
   function el(ad,sinif,metin){ var e=document.createElement(ad); if(sinif) e.className=sinif; if(metin!=null) e.textContent=metin; return e; }
@@ -872,8 +872,8 @@ def sayfa(v, sinif=_SINIF_CANLI):
                  "It proves the robots are working on Recla's own work: every row comes from a record file, a merge or a flow run. It is not a client result; measured client results are still zero. Runs of a flow whose name marks it as a test, and runs on a flow version that was replaced later, are faded and not counted: the flow's name does not tell whether such a run was real work or a test, so it is not counted as real work.")
              + " " + k("XJUqWH34", "SJ9l98kf") + "</p>"
              + '<p class="duz">' + S(
-                 "Konuşma satırı, Reader Claude şefin konuşmasından yazılmış tek cümlelik bir kayıttır; yalnız kanıt eşi olan satır yayına çıkar. Kişi adı, e-posta, adres, telefon, fiyat ya da araç adı geçen satır, kaynağın adını taşıyan satır ve sayfanın tabir kuralına uymayan satır yayına çıkmaz; süzgeçte kalan satır sayılır. Konuşma satırı hareket sayısına girmez, ayrı sayılır.",
-                 "A conversation row is a one-sentence record written from the Reader Claude chief's conversation; only rows with a matching evidence record are published. Rows naming a person, an email, an address, a phone number, a price or a tool, rows naming the source, and rows that break the page's wording rule are not published; the rows held back by the filter are counted. Conversation rows are not in the action counts; they are counted separately.")
+                 "Konuşma satırı, Recla şefin konuşmasından yazılmış tek cümlelik bir kayıttır; yalnız kanıt eşi olan satır yayına çıkar. Kişi adı, e-posta, adres, telefon, fiyat ya da araç adı geçen satır, kaynağın adını taşıyan satır ve sayfanın tabir kuralına uymayan satır yayına çıkmaz; süzgeçte kalan satır sayılır. Konuşma satırı hareket sayısına girmez, ayrı sayılır.",
+                 "A conversation row is a one-sentence record written from the Recla chief's conversation; only rows with a matching evidence record are published. Rows naming a person, an email, an address, a phone number, a price or a tool, rows naming the source, and rows that break the page's wording rule are not published; the rows held back by the filter are counted. Conversation rows are not in the action counts; they are counted separately.")
              + " " + k("a0GjG6td", "XJUqWH34") + "</p>"
              + '<p class="duz">' + S(
                  "Liste son 30 günün son 500 hareketini gösterir%s. Saati kayıtta olmayan iş kaydı listeye alınmaz; saat tahmin edilmez. Dal adı, dosya yolu, görev metni, müşteri adı ve kullanılan aracın adı basılmaz." % ((", ilk satır " + ilk) if ilk else ""),
@@ -913,8 +913,8 @@ def metin_kapisi(doc):
     govde = re.sub(r'<p class="imza">.*?</p>', " ", govde, flags=re.S)
     govde = re.sub(r'<header class="ust[^"]*">.*?</header>', " ", govde, flags=re.S)
     govde = re.sub(r'<nav class="iz".*?</nav>', " ", govde, flags=re.S)          # konum izi: "recla.app" marka bağlantısı
-    duz = html.unescape(re.sub(r"<[^>]+>", " ", govde)).replace("Reader Claude", "Reader")   # rol adı (KAYIT_AD), araç değil
-    sozluk = " ".join(re.findall(r'"k\d+": "((?:[^"\\]|\\.)*)"', doc)).replace("Reader Claude", "Reader")
+    duz = html.unescape(re.sub(r"<[^>]+>", " ", govde))   # rol adı (KAYIT_AD), araç değil
+    sozluk = " ".join(re.findall(r'"k\d+": "((?:[^"\\]|\\.)*)"', doc))
     for parca in (duz, re.sub(r"<[^>]+>", " ", sozluk)):
         m_ = H.YASAK.search(parca)
         if m_ and not m_.group(0).lower().startswith("hello@recla.app"):
@@ -977,7 +977,7 @@ def sina():
     with tempfile.TemporaryDirectory() as d:
         p = pathlib.Path(d) / "a.json"; p.write_text(json.dumps(v2(temiz), ensure_ascii=False), encoding="utf-8")
         yesil = sayfa(anlik_oku(p))
-    assert ('<span lang="tr">%s</span>' % temiz) in yesil and "Reader Claude · şef" in yesil, "H1 yeşil: özet basılmadı"
+    assert ('<span lang="tr">%s</span>' % temiz) in yesil and "Recla · şef" in yesil, "H1 yeşil: özet basılmadı"
     assert "Konuşma kaydı bu sayılara girmez, ayrı sayılır: son 24 saatte 1, 7 günde 1." in yesil
     # E2: 217 karakterlik eski açıklama · güven cümlesi sonda · 61 karakterlik title → üçü de durmalı
     eski = ("Recla robotlarının ve otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre: saat, robot, işin türü, "

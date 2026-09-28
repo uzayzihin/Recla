@@ -1000,7 +1000,7 @@ function OnayEkrani() {
         ${isLoading ? [0, 1].map(i => h`<div className="iskelet" key=${i}><i style=${{width: "45%"}}></i><i></i><i></i><i style=${{width: "60%"}}></i></div>`)
           : data.length ? h`<div style=${{display: "flex", flexDirection: "column", gap: 10}}>${data.map(o => h`<${TaslakKart} key=${o.id} o=${o}/>`)}</div>
                           <div className="ipucu">Sağa kaydır: onayla · sola kaydır: atla · aşağı çek: yenile</div>`
-          : ui.is.yol ? h`<div className="bos"><img src=${ui.robot} alt=""/><b>Hepsi temiz</b><span>Yeni taslak gelince burada göreceksin. Şimdi Reader Claude'a yeni bir iş ver.</span><button className="hap dolu-hap" onClick=${() => ui.git("sohbet")}>Sohbete git</button></div>`
+          : ui.is.yol ? h`<div className="bos"><img src=${ui.robot} alt=""/><b>Hepsi temiz</b><span>Yeni taslak gelince burada göreceksin. Şimdi Recla'ya yeni bir iş ver.</span><button className="hap dolu-hap" onClick=${() => ui.git("sohbet")}>Sohbete git</button></div>`
           : h`<div className="bos"><img src=${ui.robot} alt=""/><b>Önce MONEY IN yolu</b><span>${ui.is.ad} için ilk paranın nereden geleceğini seç; taslakları ben yazarım.</span><button className="hap dolu-hap" onClick=${() => ui.paraAc()}>Yolları gör</button></div>`}
       </div>
       <div className="ornek">Prototip · örnek veri, gerçek müşteri değil</div>
@@ -1019,7 +1019,7 @@ function CevapEkrani() {
   return h`<${Sayfa} baslik="Cevaplar" sol=${h`<${MenuDugme}/>`} yenile=${() => q.invalidateQueries({queryKey: ["cevap"]})}>
     <div className="icerik">
       <div className="grup">
-        <div className="grup-alt">Her cevaba Reader Claude bir adım önerdi. Dokun, gör, tek hareketle yap.</div>
+        <div className="grup-alt">Her cevaba Recla bir adım önerdi. Dokun, gör, tek hareketle yap.</div>
         ${isLoading ? h`<div className="iskelet"><i></i><i style=${{width: "70%"}}></i></div>` : h`<div className="liste" style=${{"--girinti": "36px"}}>
           ${data.map(c => h`<button className="satir" key=${c.id} onClick=${() => ac(c)} style=${{alignItems: "flex-start"}}>
             <span style=${{width: 10, paddingTop: 17}}>${!c.okundu && h`<span className="okunmadi" aria-label="okunmamış" style=${{display: "block"}}></span>`}</span>
@@ -1052,7 +1052,7 @@ function CevapDetay({id}) {
       <div style=${{display: "flex", alignItems: "center", gap: 12}}><div className="avatar">${c.kim[0]}</div><div style=${{flex: 1}}><b>${c.kim}</b><div className="zaman">${c.zaman} önce · WhatsApp</div></div><span className=${"etiket-c " + c.tur}>${TUR[c.tur]}</span></div>
       <div className="m r" style=${{animation: "none"}}><div className="balon" style=${{maxWidth: "90%"}}>${c.metin}</div></div>
       <div className="eylem-kart" style=${{maxWidth: "100%"}}>
-        <div style=${{display: "flex", gap: 8, alignItems: "center"}}><img src=${ui.robot} alt="" style=${{width: 24, height: 24}}/><b>Reader Claude öneriyor</b></div>
+        <div style=${{display: "flex", gap: 8, alignItems: "center"}}><img src=${ui.robot} alt="" style=${{width: 24, height: 24}}/><b>Recla öneriyor</b></div>
         <span>${c.oneri}</span>
       </div>
       <button className="dg birincil tam" onClick=${yap} disabled=${yapildi} style=${yapildi ? {opacity: .5} : null}><${Ik} ad=${yapildi ? "tik" : c.eylem === "takvim" ? "takvim" : c.eylem === "onaya" ? "onay" : "zil"}/>${yapildi ? "Yapıldı" : {onaya: "Cevap taslağını Onay'a koy", takvim: "Takvime ekle", hatirlat: "30 gün sonra hatırlat"}[c.eylem]}</button>
@@ -1076,7 +1076,7 @@ function MusteriEkrani() {
   const gruplar = [4, 3, 2, 1, 0].map(a => [a, liste.filter(m => m.asama === a)]).filter(([, l]) => l.length);
   const say = d => ({hepsi: d.length, sicak: d.filter(m => m.sicak).length, takip: d.filter(m => m.asama > 0 && m.asama < 4).length});
   const s = say(data || []);
-  return h`<${Sayfa} baslik="Müşteriler" sol=${h`<${MenuDugme}/>`} yenile=${() => q.invalidateQueries({queryKey: ["musteri"]})} sag=${h`<button className="nav-dugme" aria-label="Reader Claude'dan aday iste" onClick=${() => ui.git("sohbet")}><${Ik} ad="yaz"/></button>`}>
+  return h`<${Sayfa} baslik="Müşteriler" sol=${h`<${MenuDugme}/>`} yenile=${() => q.invalidateQueries({queryKey: ["musteri"]})} sag=${h`<button className="nav-dugme" aria-label="Recla'dan aday iste" onClick=${() => ui.git("sohbet")}><${Ik} ad="yaz"/></button>`}>
     <div className="icerik" style=${{gap: 16}}>
       <div className="arama"><label><${Ik} ad="ara"/><input type="search" placeholder="Ara" value=${ara} onInput=${e => setAra(e.target.value)} onFocus=${() => setO(true)} aria-label="Müşteri ara"/></label>${(odak || ara) && h`<button className="vazgec" onClick=${e => { setAra(""); setO(false); e.currentTarget.blur(); }}>Vazgeç</button>`}</div>
       <${Bolumlu} secenekler=${[["hepsi", "Hepsi", s.hepsi], ["sicak", "Sıcak", s.sicak], ["takip", "Takipte", s.takip]]} deger=${f} degis=${setF}/>
@@ -1089,7 +1089,7 @@ function MusteriEkrani() {
           <${Ik} ad="ok" s="ok"/>
         </button>`)}</div></div>`)
         : data && !data.length ? h`<div className="bos"><img src=${ui.robot} alt=""/><b>Henüz aday yok</b><span>${ui.is.ad} kaydında müşteri yok. MONEY IN yolunu seç; adayları robot çıkarsın.</span><button className="hap dolu-hap" onClick=${() => ui.paraAc()}>Yolları gör</button></div>`
-        : h`<div className="bos"><img src=${ui.robot} alt=""/><b>Sonuç yok</b><span>Aramayı değiştir ya da Reader Claude'dan yeni aday iste.</span></div>`}
+        : h`<div className="bos"><img src=${ui.robot} alt=""/><b>Sonuç yok</b><span>Aramayı değiştir ya da Recla'dan yeni aday iste.</span></div>`}
       <div className="ornek">Prototip · adaylar örnek, gerçek kişi ya da kurum değil</div>
     </div>
   <//>`;
@@ -1110,7 +1110,7 @@ function MusteriDetay({id}) {
         <div className="liste"><div className="cizgi">${ASAMA.map((a, i) => h`<div key=${a} className=${"cz" + (i < m.asama ? " gecti" : i === m.asama ? " simdi" : "")}><span className="n">${i <= m.asama && h`<${Ik} ad="tik"/>`}</span><div>${a}<small>${i < m.asama ? "Tamamlandı" : i === m.asama ? "Şu an burada" : "Sırada"}</small></div></div>`)}</div></div></div>
       <div className="grup"><div className="grup-bas"><span>Sıradaki adım</span></div>
         <div className="liste"><div className="satir"><span className="orta"><span>${m.sonraki}</span></span></div></div></div>
-      <button className="dg birincil tam" onClick=${() => ui.push({tur: "konusma", id: m.sohbet})}><${Ik} ad="sohbet"/>Reader Claude ile ilerle</button>
+      <button className="dg birincil tam" onClick=${() => ui.push({tur: "konusma", id: m.sohbet})}><${Ik} ad="sohbet"/>Recla ile ilerle</button>
     </div>
   <//>`;
 }
@@ -1200,12 +1200,12 @@ function Konusma({id, ilk}) {
   };
   const liste = [...(data || []), ...ek.filter(m => !(data || []).includes(m))];
   const oneriler = ["MONEY IN yolunu göster", "Onay'da ne var?", "Dünkü cevapları özetle", "Bugün kimi takip edelim?"];
-  const bas = h`<div className=${"robot-bas hal-" + hal}><img src=${ui.robot} alt=""/><small className=${hal !== "bosta" ? "canli" : ""}>${k ? k.ad : "Reader Claude"} · ${HAL_YAZI[hal]}</small></div>`;
+  const bas = h`<div className=${"robot-bas hal-" + hal}><img src=${ui.robot} alt=""/><small className=${hal !== "bosta" ? "canli" : ""}>${k ? k.ad : "Recla"} · ${HAL_YAZI[hal]}</small></div>`;
   return h`<div ref=${kref} style=${{position: "absolute", inset: 0}}>
     <${Sayfa} baslik=${bas} kucuk=${true} sinif="konusma" sol=${h`<${GeriDugme} etiket="Sohbet"/>`} altKisim=${h`<div>
       <div className="oneriler">${oneriler.map(o => h`<button className="hap" key=${o} onClick=${() => gonder(o)}>${o}</button>`)}</div>
       <div className="yazim"><form onSubmit=${e => { e.preventDefault(); gonder(yazi); }}>
-        <div className="alan"><textarea ref=${taRef} rows="1" value=${yazi} placeholder=${ui.aktifRobot ? ROBOTLAR[ui.aktifRobot].ad + " çalışıyor. Ne sormak istersin?" : "Reader Claude'a yaz"} aria-label="Mesaj"
+        <div className="alan"><textarea ref=${taRef} rows="1" value=${yazi} placeholder=${ui.aktifRobot ? ROBOTLAR[ui.aktifRobot].ad + " çalışıyor. Ne sormak istersin?" : "Recla'ya yaz"} aria-label="Mesaj"
           onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(110, e.target.scrollHeight) + "px"; }}
           onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gonder(yazi); } }}></textarea>
         <button type="submit" className=${"gonder" + (yazi.trim() ? " hazir" : "")} aria-label="Gönder"><${Ik} ad="yukari"/></button></div>
@@ -1216,7 +1216,7 @@ function Konusma({id, ilk}) {
               <div className="dugmeler">${m.kart.dugmeler.map(([ad, ey, ana]) => h`<button key=${ad} className=${"hap" + (ana ? " dolu-hap" : "")} onClick=${e => eylem(ey, ey.startsWith("git:") ? null : e.currentTarget)}>${ad}</button>`)}</div></div></div>`
           : h`<${React.Fragment} key=${i}><div className=${"m " + m.kim}>${m.kim === "r" && h`<span className="yer-av">${(liste[i + 1] || {}).kim !== "r" || (liste[i + 1] || {}).kart ? h`<img src=${ui.robot} alt=""/>` : ""}</span>`}<div className="balon">${m.metin}</div></div>
               ${m.kim === "r" && ((liste[i + 1] || {}).kim !== "r" || (liste[i + 1] || {}).kart) && !yaziyor && h`<${GeriBildirim} metin=${m.metin} onYeni=${mod => yenidenYaz(m.metin, mod)}/>`}<//>`)}
-        ${yaziyor && h`<div className="m r"><span className="yer-av"><img src=${ui.robot} alt=""/></span><div className="balon yaziyor-b" aria-label="Reader Claude yazıyor"><i></i><i></i><i></i></div></div>`}
+        ${yaziyor && h`<div className="m r"><span className="yer-av"><img src=${ui.robot} alt=""/></span><div className="balon yaziyor-b" aria-label="Recla yazıyor"><i></i><i></i><i></i></div></div>`}
       </div>
     <//>
   </div>`;
@@ -1254,7 +1254,7 @@ function RobotTabaka({anahtar}) {
     <button className=${"dg tam " + (aktif ? "sade" : "birincil")} onClick=${() => { haptik(12); ui.robotSec(anahtar); ui.tabakaKapat(); }}>${aktif ? h`<${Ik} ad="tik"/>Şu an bu robot çalışıyor` : "Bu robotla çalış"}</button>
   </div>`;
 }
-const OPERASYON = [["Reader Move", "Şef · seni bekliyor", "bekliyor"], ["Üç İlke robotu", "Log · recla.app · MONEY IN", "calisiyor"], ["Tip prototipi robotu", "Ana sayfa · /app", "calisiyor"], ["Portföy portal robotu", "Seni bekliyor · portal kartı", "bekliyor"], ["Bağımsız denetçi", "PR denetimi", "bosta"]];
+const OPERASYON = [["Recla Move", "Şef · seni bekliyor", "bekliyor"], ["Üç İlke robotu", "Log · recla.app · MONEY IN", "calisiyor"], ["Tip prototipi robotu", "Ana sayfa · /app", "calisiyor"], ["Portföy portal robotu", "Seni bekliyor · portal kartı", "bekliyor"], ["Bağımsız denetçi", "PR denetimi", "bosta"]];
 function RobotlarSayfa() {
   const ui = useUI(); const r = ROBOTLAR[ui.aktifRobot];
   return h`<${Sayfa} baslik="Robot" sol=${h`<${GeriDugme} etiket="Geri"/>`}>
@@ -1348,7 +1348,7 @@ function AnaEkran() {
   const gonder = () => { const t = yazi.trim(); if (!t) return; haptik(8); setYazi(""); ui.yeniSohbet(t); };
   return h`<${Sayfa} baslik="Recla" sinif="ana-ekran" sol=${h`<${MenuDugme}/>`} sag=${h`<button className="nav-dugme" aria-label="Yeni sohbet" onClick=${() => ui.yeniSohbet("")}><${Ik} ad="yaz"/></button>`} kucuk=${true}
     altKisim=${h`<div className="ana-yazim" style=${{paddingBottom: "calc(58px + var(--ga))"}}><div className="kutu">
-      <textarea ref=${ta} rows="1" value=${yazi} aria-label="Mesaj" placeholder=${r ? `${r.ad} çalışıyor. Ne sormak istersin?` : "Reader Claude'a yaz…"}
+      <textarea ref=${ta} rows="1" value=${yazi} aria-label="Mesaj" placeholder=${r ? `${r.ad} çalışıyor. Ne sormak istersin?` : "Recla'ya yaz…"}
         onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; }}
         onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gonder(); } }}></textarea>
       <div className="alt-sat"><button className="yuvarlak" aria-label="Ekle" onClick=${() => ui.tabakaAc(h`<${EkleTabaka}/>`, "Ekle")}><${Ik} ad="arti"/></button>
@@ -1357,7 +1357,7 @@ function AnaEkran() {
         <button className="gonder2" aria-label="Gönder" disabled=${!yazi.trim()} onClick=${gonder}><${Ik} ad="yukari"/></button></div>
     </div></div>`}>
     <div className="karsila">
-      <img src=${ui.robot} alt="Reader Claude"/>
+      <img src=${ui.robot} alt="Recla"/>
       <h1>${ui.kisi ? ui.kisi + ", " : ""}${bos ? "hangi işle başlayalım?" : h`<em>${is.ad}</em> için bugün ne yapalım?`}</h1>
       ${!bos && h`<span className="durum-hap"><span className="canli-nokta" style=${{width: 7, height: 7, borderRadius: "50%", background: "var(--yesil)"}}></span>${is.durum || "yeni kuruldu"} · ${onay ? onay.length : "…"} taslak bekliyor</span>`}
     </div>
@@ -1461,7 +1461,7 @@ function Kurulum() {
     <div className="icerik" style=${{paddingTop: 12}}>
       <div className="bugun"><div className="bugun-ust">
         <div className="halka"><svg viewBox="0 0 78 78"><circle className="iz" cx="39" cy="39" r="34"/><circle className="dolu" cx="39" cy="39" r="34" strokeDasharray=${cevre} strokeDashoffset=${cevre * (1 - t / n)}/></svg><div className="ortada"><div><b>${t}/${n}</b><small>adım</small></div></div></div>
-        <div className="bugun-metin"><b>${t === n ? "Hazırsın" : "Neredeyse bitti"}</b><span>Hepsi bitince Reader Claude her sabah işe kendisi başlar.</span></div>
+        <div className="bugun-metin"><b>${t === n ? "Hazırsın" : "Neredeyse bitti"}</b><span>Hepsi bitince Recla her sabah işe kendisi başlar.</span></div>
       </div>
       <div className="gorevler">${(data || []).map(x => h`<button key=${x.id} className=${"gorev" + (x.tamam ? " tamam" : "")} onClick=${() => degis(x)} style=${{textAlign: "left"}} aria-pressed=${x.tamam} disabled=${!!x.oto}>
         <span className="cember"><${Ik} ad="tik"/></span><span>${x.ad}</span>${x.oto && h`<span className="say">otomatik</span>`}</button>`)}</div></div>
@@ -1488,7 +1488,7 @@ const KARARLAR = [
   ["\"Aktif İşler\" yerine \"Sohbetler\"", "Menüde \"İşler\" (robot çıktıları) varken ikinci bir \"İş\" kelimesi karışıklık yapar.", "[TÜRETİLDİ] · D-C1 vGwANL5J \"A confused customer does nothing.\""],
   ["Yeni üyeye 3 adım", "Beklenti önce, sonra beceri → 3 fikir → ilk robot. Her fikirde ilk 7 gün ve MONEY IN.", "N6 gw3Zs3Zn \"three things\" · D-B4 \"It's all about setting the expectation.\" · D-B7 · D-C7"],
   ["Oyun ve Web3 için MONEY IN", "Ders yok (\"tokenomics\" 0, \"presale\" 0). En az riskli yol: ilk müşteri ve hizmet satışı. Token satışı önerilmez.", "[TÜRETİLDİ] · N6 · N7 q9vfbmEK · CLAUDE.md kural 4"],
-  ["Müşteri detayında robot notu", "Reader Claude notu + beğen/beğenme + Yeniden · Kısalt · Daha satışçı · Somutlaştır (mevcut /app reader_claud_tip).", "kullanıcı sözü 5 · app/index.html"],
+  ["Müşteri detayında robot notu", "Recla notu + beğen/beğenme + Yeniden · Kısalt · Daha satışçı · Somutlaştır (mevcut /app reader_claud_tip).", "kullanıcı sözü 5 · app/index.html"],
   ["Renk: iki palet yan yana", "#FF0033 ve mevcut /app paleti aynı ekranlarda. Seçim kullanıcının.", "kullanıcı · çelişki açık"],
   ["iPhone görünümü, seri ve seviye", "Kullanıcı isteği ve TRW uygulamasının ölçümü. Ders kapsamıyor (APP-DERS: mobil ayrıntılar ders dışı).", "[TÜRETİLDİ]"]
 ];
@@ -1558,12 +1558,12 @@ function ParaTabaka() {
   </div>`;
 }
 
-// ── müşteri detayı: Reader Claude notu + geri bildirim (kullanıcı sözü 5 · mevcut /app reader_claud_tip) ──
+// ── müşteri detayı: Recla notu + geri bildirim (kullanıcı sözü 5 · mevcut /app reader_claud_tip) ──
 function MusteriNot({m}) {
   const ui = useUI(); const [not, setNot] = useState(m.not || "Bu müşteri için henüz not yok. Sohbette sorarsan yazarım."); const [yz, setYz] = useState(false);
   const yeni = async mod => { haptik(6); setYz(true); await bekle(750); setNot(t => DONUSUM[mod](t)); setYz(false); };
   return h`<section className="rc-not" aria-live="polite">
-    <div className="rc-not-bas"><img src=${ui.robot} alt=""/><b>Reader Claude notu</b>${yz && h`<span className="zaman">Yazıyor…</span>`}</div>
+    <div className="rc-not-bas"><img src=${ui.robot} alt=""/><b>Recla notu</b>${yz && h`<span className="zaman">Yazıyor…</span>`}</div>
     <p className=${yz ? "yaziyor" : ""}>${not}</p>
     <${GeriBildirim} metin=${not} onYeni=${yeni}/>
   </section>`;
@@ -1614,7 +1614,7 @@ function KarsilamaB({bitir, kapat}) {
   ];
   return h`<${KzKabuk} adim=${adim} toplam=${4} geri=${adim > 0 && adim < 3 ? () => setAdim(a => a - 1) : null} kapat=${kapat} alt=${ALT[adim]} cikiyor=${cik}>
     ${adim === 0 && h`<div className="kz-adim" key="0">
-      <img className="kz-robot" src=${ui.robot} alt="Reader Claude"/>
+      <img className="kz-robot" src=${ui.robot} alt="Recla"/>
       <h1>Recla sana <em>müşteri getirir</em>. Sen yalnız onaylarsın.</h1>
       <p className="alt">Hiçbir işin yoksa sorun değil. Üç adımda bir iş seçip ilk mesajını hazırlıyoruz.</p>
       <div className="adim3">
@@ -1737,7 +1737,7 @@ function AramaSayfa() {
       <div className="arama"><label><${Ik} ad="ara"/><input id="ara-girdi" type="search" placeholder="Sohbet, müşteri, sistem, ekran" value=${q} onInput=${e => setQ(e.target.value)} aria-label="Ara" autoFocus/></label></div>
       ${!k ? h`<div className="grup"><div className="grup-bas"><span>Kısayollar</span></div><div className="liste" style=${{"--girinti": "58px"}}>${EKRAN_KISAYOL.map(([ad, ik, hedef]) => h`<button className="satir" key=${ad} onClick=${() => git(hedef)}><span className="ikon-kutu" style=${{background: "var(--gri)"}}><${Ik} ad=${ik}/></span><span className="orta"><span>${ad}</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div></div>`
         : gruplar.length ? gruplar.map(([bas, l]) => h`<div className="grup" key=${bas}><div className="grup-bas"><span>${bas}</span><span>${l.length}</span></div><div className="liste" style=${{"--girinti": "58px"}}>${l.map(([ad, alt, ik, f], i) => h`<button className="satir" key=${i} onClick=${f}><span className="ikon-kutu" style=${{background: "var(--gri)"}}><${Ik} ad=${ik}/></span><span className="orta"><span>${ad}</span><span className="alt">${alt}</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div></div>`)
-        : h`<div className="bos"><img src=${ui.robot} alt=""/><b>Sonuç yok</b><span>"${q}" için ${ui.is.ad} içinde bir şey bulamadım. Reader Claude'a sorabilirsin.</span><button className="hap dolu-hap" onClick=${() => ui.yeniSohbet(q)}>Reader Claude'a sor</button></div>`}
+        : h`<div className="bos"><img src=${ui.robot} alt=""/><b>Sonuç yok</b><span>"${q}" için ${ui.is.ad} içinde bir şey bulamadım. Recla'ya sorabilirsin.</span><button className="hap dolu-hap" onClick=${() => ui.yeniSohbet(q)}>Recla'ya sor</button></div>`}
     </div>
   <//>`;
 }
@@ -1841,7 +1841,7 @@ function YardimSayfa() {
         <span style=${{display: "flex", alignItems: "center", minHeight: 44}}><span style=${{flex: 1, fontWeight: 500}}>${s}</span><${Ik} ad="ok" s="ok" st=${{transform: acik === i ? "rotate(90deg)" : "none", transition: "transform .25s"}}/></span>
         ${acik === i && h`<span style=${{color: "var(--etiket2)", fontSize: 15, lineHeight: 1.4, paddingBottom: 12}}>${c}</span>`}</button>`)}</div></div>
       <div className="liste" style=${{"--girinti": "58px"}}>
-        <button className="satir" onClick=${() => ui.yeniSohbet("Yardım lazım: ")}><span className="ikon-kutu" style=${{background: "var(--kirmizi)"}}><${Ik} ad="sohbet"/></span><span className="orta"><span>Reader Claude'a sor</span></span><${Ik} ad="ok" s="ok"/></button>
+        <button className="satir" onClick=${() => ui.yeniSohbet("Yardım lazım: ")}><span className="ikon-kutu" style=${{background: "var(--kirmizi)"}}><${Ik} ad="sohbet"/></span><span className="orta"><span>Recla'ya sor</span></span><${Ik} ad="ok" s="ok"/></button>
         <button className="satir" onClick=${kopyala}><span className="ikon-kutu" style=${{background: "var(--gri)"}}><${Ik} ad="posta"/></span><span className="orta"><span>Canlı destek</span><span className="alt">destek@recla.app · dokun: kopyala</span></span></button>
         <button className="satir" onClick=${() => ui.push({tur: "kararlar"})}><span className="ikon-kutu" style=${{background: "#0A84FF"}}><${Ik} ad="kitap"/></span><span className="orta"><span>Tasarım kararları</span></span><${Ik} ad="ok" s="ok"/></button>
       </div>
@@ -1853,7 +1853,7 @@ function GirisEkrani({gir}) {
   const bitir = () => { setCik(true); setTimeout(gir, azHareket ? 0 : 420); };
   return h`<div className=${"kz" + (cik ? " cikiyor" : "")} role="dialog" aria-modal="true" aria-label="Giriş" style=${{zIndex: 45}}>
     <div className="kz-sahne" style=${{justifyContent: "center"}}><div className="kz-adim" style=${{alignItems: "center", textAlign: "center"}}>
-      <img className="kz-robot" src=${ui.robot} alt="Reader Claude"/>
+      <img className="kz-robot" src=${ui.robot} alt="Recla"/>
       <h1>Müşterini bulur, mesajını yazar, <em>sen onaylarsın.</em></h1>
       <p className="alt">Recla'ya giriş. Google ile girersin: yalnız kimlik. Göndermek için Gmail'i sonra bağlarsın.</p>
       ${eposta && !gitti && h`<div className="kz-girdi" style=${{width: "100%", boxSizing: "border-box"}}><${Ik} ad="posta"/><label><small>E-posta</small><input id="giris-eposta" type="email" value=${adres} onInput=${e => setAdres(e.target.value)} placeholder="ornek@ornek.test"/></label></div>`}

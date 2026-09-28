@@ -655,7 +655,7 @@ def dil_ui(): return ''   # R4: TR/EN her sayfada menünün içinde (dil_ui_min,
 # /yatirimci DOKUNULMAZ (kullanıcı 28 Eyl 05:4x "simdiki yatirimci sayfasi siyah oyle kalsin"; fiş 20260928-0740): main'deki
 # başlık ve dil anahtarı birebir. kur_y bunları çağırır; sayfa main ile aynı kalır (kuyruk alt=False, menu_js=False).
 def dil_ui_eski(): return '<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>'
-def ust_eski(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>'
+def ust_eski(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · The First Systemized</div></div></header>'
 # ——— R4 · SİTENİN ORTAK GEZİNME ANATOMİSİ (prototip; kullanıcı 28 Eyl 07:1x: "bu sitenin icinde navigasyon sorunu var bir yere
 # gidince her yere ulasamiyorsun"). TEK KAYNAK: SITE_HARITA. Buradan: her sayfanın üst menüsü (ust), alt bilgisi (ortak_alt),
 # yasal sayfaların listeleri (kur_cerceve NAV · ALT_BAG) ve ana sayfanın menüsü (MENU). Ölçüm: plan-anlik/20260928-NAVIGASYON.
@@ -683,7 +683,7 @@ def ust(m, menu=True, dil=None, kendi=None, tr_en=True):
     """Ortak başlık: logo = ana sayfaya dönüş; menü (Giriş · GEO robotu · Koşu klavyesi · Hakkımızda · İletişim · yatırım · TR·EN).
     m None ise sayfanın sözlüğü yok (cevap · portal): TR/EN anahtarı basılmaz, dil= sayfanın dili."""
     logo = ('<a class="marka-bag" href="/" aria-label="Recla · ana sayfa">' + ISARET
-            + '<div><div class="marka">Recla</div><div class="alt">Reader</div></div></a>')
+            + '<div><div class="marka">Recla</div><div class="alt">The First Systemized</div></div></a>')
     if not menu:
         return '<header class="ust ust-menu giris">' + logo + '</header>'
     cur = lambda y: ' aria-current="page"' if y == kendi else ''
@@ -718,7 +718,7 @@ ALT_CSS = """
 # ——— Ortak başlık · menü barı (landing v6, 27 Eyl) ——————————————————————————————————————
 # Kaynak: 02-METIN-v6.md 2.2 (IMG_4031: kullanıcının el yazısı menüsü, 23-VIZYON-VE-TALEPLER.md:948 "(menü)IMG_4031 sağ
 # üstteki menü bara tıklayınca açılan yeri gör diye attım"). Menü kararı: kullanıcının kendi görseli > 25-CANLI-PLAN S12
-# dizisi (K16 ders kararı, [TÜRETİLDİ] sıra). Kapalı hâl: logo + "Reader" altyazı · Menü düğmesi · TR/EN. Açık hâl: 4 bağlantı
+# dizisi (K16 ders kararı, [TÜRETİLDİ] sıra). Kapalı hâl: logo + "The First Systemized" altyazı · Menü düğmesi · TR/EN. Açık hâl: 4 bağlantı
 # + 1 silik (yatırım) = 5 `a` (01-DENETIM §6 ölçüt 3: ≤ 5). NEWSLETTER · X hesabı · MEDIA çıktı (hesap yok, O22).
 # JS kapalıyken panel açık durur (gizleme yalnız html.js altında; hareket_kapisi ile aynı ilke). "Kapat (X)" v6 2.2 KORU
 # (#99 denetçisi 28 Eyl: basılmamıştı); JS yokken işi olmadığı için gizli. Ders: VD3XtFoP "one CTA,
@@ -792,7 +792,7 @@ def ortak_baslik(m):
                   for h, tr, en, alt in MENU)
     bag += '<a class="silik" href="%s">%s</a>' % (MENU_SILIK[0], S(MENU_SILIK[1], MENU_SILIK[2]))
     return ('<header class="ust ust-menu giris"><a class="marka-bag" href="/" aria-label="Recla">' + ISARET
-            + '<div><div class="marka">Recla</div><div class="alt">Reader</div></div></a>'
+            + '<div><div class="marka">Recla</div><div class="alt">The First Systemized</div></div></a>'
             + '<div class="ucu"><button type="button" class="menu-dugme simge" data-menu aria-expanded="false" aria-controls="menu-panel" data-i18n-aria="%s" aria-label="Menü">' % m.ph("Menü", "Menu")
             + MENU_SIMGE + '</button></div>'
             + '<nav id="menu-panel" class="menu-panel" data-i18n-aria="%s" aria-label="Ana menü">' % m.ph("Ana menü", "Main menu")
@@ -1467,7 +1467,7 @@ def sayfa_ayikla(doc, ad="sayfa"):
 # Y2 (öz-denetim 2. tur): şema düğümü rolün BÜTÜN dizinlerinin koşusunu sayar ve /robots#<rol>'e iner; o bölüm
 # aynı toplamı dökümüyle göstermeli, yoksa ziyaretçi "28" diyen düğümden "4" diyen bölüme düşer.
 KAYIT_AD = {"satis": ("satış robotu", "sales robot", False), "organizasyon": ("Şef · denetçi", "Conductor · auditor", True),
-            "kurulum": ("kurulum robotu", "setup robot", False), "site": ("Reader Claude · site", "Reader Claude · site", True),
+            "kurulum": ("kurulum robotu", "setup robot", False), "site": ("Recla · site", "Recla · site", True),
             "musteri-bulma": ("müşteri bulma robotu", "customer-finding robot", False)}
 # Kayıt sayfasının BAŞLIĞI da tek kaynakta (öz-denetim 4. tur Y7/C1): günlük h1'i, /robots ve / bağlantıları buradan.
 KAYIT_BASLIK = {

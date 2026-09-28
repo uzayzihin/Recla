@@ -1,6 +1,6 @@
 # Recla
 
-Recla, küçük işletme kullanıcının elindeki — ona özel bir iPhone'da yaşayan — satış robotunun adı. İçinde **Reader Claud** koşar (Claude tabanlı AI). Kullanıcı ne sattığını bilir; satmayı, müşteri bulmayı, mesaj yazmayı, web sitesi açmayı, takip etmeyi BİLMEK ZORUNDA KALMAZ — Recla yapar. Kullanıcı tek ekranda konuşur, robot sahada koşar.
+Recla, küçük işletme kullanıcının elindeki — ona özel bir iPhone'da yaşayan — satış robotunun adı. Robotun kendisi de **Recla** adını taşır (Claude tabanlı AI). Kullanıcı ne sattığını bilir; satmayı, müşteri bulmayı, mesaj yazmayı, web sitesi açmayı, takip etmeyi BİLMEK ZORUNDA KALMAZ — Recla yapar. Kullanıcı tek ekranda konuşur, robot sahada koşar.
 
 ## Beş aşama
 
