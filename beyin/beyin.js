@@ -54,6 +54,10 @@
   var duzen = null, kuyruk = [], tekrarda = false, sayac = 0, toplamTekrar = 0, altYazi = "";
 
   function renk(a){ return getComputedStyle(document.documentElement).getPropertyValue(a).trim() || "ui-monospace,Menlo,monospace"; }
+  // PB v2 (fiş 20260928-2234): düz zeminde ızgara 0, sahne saydam, mürekkep zemine göre
+  function duzZemin(){ return document.documentElement.getAttribute("data-zemin") === "duz"; }
+  function acikZemin(){ if (!duzZemin()) return false; var t = document.documentElement.getAttribute("data-theme"); if (t === "dark") return false; if (t === "light") return true; return !(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
+  function ink(a){ return "rgba(" + (acikZemin() ? "11,11,11" : "246,244,239") + "," + a + ")"; }
   function zamanYaz(iso){
     return new Intl.DateTimeFormat(dil()==="en"?"en-GB":"tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(iso));
   }
@@ -135,14 +139,17 @@
   function ciz(){
     if (!duzen) return;
     var L = duzen, t = T(), mono = renk("--mono"), sahne = getComputedStyle(tuval.parentNode).backgroundColor || "#1B1A17";
+    if (!sahne || sahne === "transparent" || /rgba\(0, 0, 0, 0\)/.test(sahne)) sahne = acikZemin() ? "rgba(11,11,11,.82)" : (getComputedStyle(document.body).backgroundColor || "#151515");  // açık zeminde oyuk yazı beyaz kafada görünmez → mürekkep
     var canli = veri && !durdu(), odulVar = odul && odul.satir > 0;
     c.clearRect(0,0,L.W,L.H);
-    c.strokeStyle = "rgba(246,244,239,.045)"; c.lineWidth = 1;
-    for (var gx = 24; gx < L.W; gx += 24){ c.beginPath(); c.moveTo(gx+.5,0); c.lineTo(gx+.5,L.H); c.stroke(); }
-    for (var gy = 24; gy < L.H; gy += 24){ c.beginPath(); c.moveTo(0,gy+.5); c.lineTo(L.W,gy+.5); c.stroke(); }
+    if (!duzZemin()){
+      c.strokeStyle = ink(.045); c.lineWidth = 1;
+      for (var gx = 24; gx < L.W; gx += 24){ c.beginPath(); c.moveTo(gx+.5,0); c.lineTo(gx+.5,L.H); c.stroke(); }
+      for (var gy = 24; gy < L.H; gy += 24){ c.beginPath(); c.moveTo(0,gy+.5); c.lineTo(L.W,gy+.5); c.stroke(); }
+    }
 
     var sol = k2e(9.77,50), sag = k2e(90.23,50), alt = k2e(50,90.23), ust = k2e(50,9.77), agiz = k2e(50,64);
-    c.strokeStyle = "rgba(246,244,239,.28)"; c.lineWidth = 1.5;
+    c.strokeStyle = ink(.28); c.lineWidth = 1.5;
     c.beginPath();
     if (L.yatay){ c.moveTo(L.girdi.x+14,L.girdi.y); c.lineTo(sol.x,sol.y); c.moveTo(sag.x,sag.y); c.lineTo(L.cikti.x-14,L.cikti.y); }
     else { c.moveTo(L.girdi.x,L.girdi.y+22); c.lineTo(ust.x,ust.y); c.moveTo(alt.x,alt.y); c.lineTo(L.cikti.x,L.cikti.y-14); }
@@ -154,7 +161,7 @@
     else { c.moveTo(L.cikti.x+16, L.cikti.y); c.bezierCurveTo(L.W*0.97, L.cikti.y, L.W*0.97, agiz.y, sag.x+2, agiz.y); }
     c.stroke(); c.setLineDash([]);
 
-    kafaYolu(); c.fillStyle = "#FFFFFF"; c.fill();
+    kafaYolu(); c.fillStyle = "#FFFFFF"; c.fill(); if (acikZemin()){ c.strokeStyle = ink(.4); c.lineWidth = 1.5; c.stroke(); }
     pil(21.08, canli); pil(56.28, canli);
     c.font = "600 " + (9.85*L.u) + "px " + mono; c.textAlign = "center"; c.textBaseline = "alphabetic";
     c.fillStyle = odulVar ? "#34C759" : sahne; c.fillText("KPnYjr42", agiz.x, k2e(50,66.57).y);
@@ -184,16 +191,16 @@
     c.beginPath();
     if (L.yatay){ c.moveTo(L.kapi.x, L.kapi.y1); c.lineTo(L.kapi.x, L.kapi.y2); } else { c.moveTo(L.kapi.x1, L.kapi.y); c.lineTo(L.kapi.x2, L.kapi.y); }
     c.stroke(); c.lineWidth = 1;
-    function dugum(x,y,isik){ c.fillStyle = isik > 0.02 ? "rgba(52,199,89," + (0.35+0.65*isik) + ")" : "rgba(246,244,239,.55)"; c.fillRect(x-5,y-5,10,10); }
+    function dugum(x,y,isik){ c.fillStyle = isik > 0.02 ? "rgba(52,199,89," + (0.35+0.65*isik) + ")" : ink(.55); c.fillRect(x-5,y-5,10,10); }
     dugum(L.girdi.x, L.girdi.y, 0); dugum(L.cikti.x, L.cikti.y, ciktiIsik);
 
     var odulYazi = t.odul + (odul ? sayi(odul.satir) : "████");
-    c.font = "600 12px " + mono; c.fillStyle = "rgba(246,244,239,.78)"; c.textBaseline = "middle";
+    c.font = "600 12px " + mono; c.fillStyle = ink(.78); c.textBaseline = "middle";
     if (L.yatay){
       c.textAlign = "left"; c.fillText(t.girdi, L.girdi.x - 5, L.girdi.y - 18);
       c.textAlign = "center"; c.fillText(t.kapi, L.kapi.x, L.kapi.y1 - 16);
-      c.fillStyle = "rgba(246,244,239,.55)"; c.fillText(t.kapiAlt, L.kapi.x, L.kapi.y2 + 16);
-      c.fillStyle = "rgba(246,244,239,.78)"; c.textAlign = "right"; c.fillText(t.cikti, L.cikti.x + 5, L.cikti.y - 18);
+      c.fillStyle = ink(.55); c.fillText(t.kapiAlt, L.kapi.x, L.kapi.y2 + 16);
+      c.fillStyle = ink(.78); c.textAlign = "right"; c.fillText(t.cikti, L.cikti.x + 5, L.cikti.y - 18);
       c.textAlign = "center"; c.fillStyle = odulVar ? "#34C759" : "rgba(52,199,89,.7)";
       c.fillText(odulYazi, (agiz.x + L.cikti.x)/2 + 20, L.H - 12);
     } else {
@@ -206,13 +213,13 @@
     if (L.yatay && veri && veri.sayac){
       var cizilen = 0; Object.keys(noktalar).forEach(function(k){ cizilen += noktalar[k].liste.length; });
       var kapiOlay = (veri.sayac.robot && veri.sayac.robot.insan) || 0;
-      c.textAlign = "left"; c.textBaseline = "top"; c.font = "700 13px " + mono; c.fillStyle = "rgba(246,244,239,.9)";
+      c.textAlign = "left"; c.textBaseline = "top"; c.font = "700 13px " + mono; c.fillStyle = ink(.9);
       c.fillText(t.baslik, 16, 16);
-      c.font = "500 12px " + mono; c.fillStyle = "rgba(246,244,239,.6)";
+      c.font = "500 12px " + mono; c.fillStyle = ink(.6);
       c.fillText(t.noktaSatir(sayi(cizilen), sayi(kapiOlay), sayi(cizilen + kapiOlay), sayi(veri.sayac.g7)), 16, 34);
     }
     if (!veri || durdu()){
-      c.textAlign = "center"; c.textBaseline = "top"; c.font = "600 14px " + mono; c.fillStyle = "rgba(246,244,239,.9)";
+      c.textAlign = "center"; c.textBaseline = "top"; c.font = "600 14px " + mono; c.fillStyle = ink(.9);
       c.fillText(veri ? t.durdu : t.veriYok, L.W/2, L.yatay ? (L.W < 900 ? 56 : 16) : L.girdi.y + 34);
     }
     parcaciklar.forEach(function(p){ c.fillStyle = p.renk; c.fillRect(p.x-3, p.y-3, 6, 6); });
@@ -366,6 +373,7 @@
   var dg = $("oynat"); if (dg) dg.addEventListener("click", tekrarOynat);
   var rz; window.addEventListener("resize", function(){ clearTimeout(rz); rz = setTimeout(function(){ duzenKur(); ciz(); }, 120); });
   if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ciz);
+  window.addEventListener("rc-pb2", ciz);
   // Dil anahtarı <html lang>'ı değiştirir: yazılar ve tuval yeniden basılır.
   new MutationObserver(function(){ yazilariDoldur(); odulYaz(); simdiYaz(); ciz(); }).observe(document.documentElement, {attributes:true, attributeFilter:["lang"]});
   duzenKur();

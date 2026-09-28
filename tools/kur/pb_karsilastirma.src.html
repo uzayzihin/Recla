@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Beş kuşak, aynı altı ekran · Recla</title>
+<title>Altı kuşak, aynı altı ekran · Recla</title>
 <style>
-/* PB karşılaştırması (şef Recla Move 28 Eyl 19:4x) · YALNIZ PROTOTİP · taban: P4 karşılaştırması (artifact J3ZfDK6FAx3bgCkWZjHhvA, plan-anlik/20260928-APP-PROTOTIP-4/index.html) + PB sütunu */
+/* PB v2 sütunu (fiş 20260928-2234) · PB karşılaştırması (şef Recla Move 28 Eyl 19:4x) · YALNIZ PROTOTİP · taban: P4 karşılaştırması (artifact J3ZfDK6FAx3bgCkWZjHhvA, plan-anlik/20260928-APP-PROTOTIP-4/index.html) + PB sütunu */
 :root{--zemin:#F6F4EF;--yuzey:#FFFFFF;--murekkep:#1B1A17;--murekkep2:#56544E;--cizgi:rgba(27,26,23,.14);--mono:ui-monospace,SFMono-Regular,Menlo,monospace;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--zemin:#121110;--yuzey:#1B1A17;--murekkep:#F6F4EF;--murekkep2:#B9B6AC;--cizgi:rgba(246,244,239,.14);color-scheme:dark}}
 :root[data-theme="dark"]{--zemin:#121110;--yuzey:#1B1A17;--murekkep:#F6F4EF;--murekkep2:#B9B6AC;--cizgi:rgba(246,244,239,.14);color-scheme:dark}
@@ -20,12 +20,12 @@ h1{font-size:28px;line-height:1.15;margin:8px 0 6px;letter-spacing:-.01em}
 .kip button[aria-pressed="true"],.secenek button[aria-pressed="true"]{background:var(--murekkep);color:var(--zemin);border-color:var(--murekkep)}
 :focus-visible{outline:2px solid #34C759;outline-offset:2px}
 .kaydirma{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.sutun-bas,.ekran-sat{display:grid;grid-template-columns:110px repeat(5,minmax(150px,1fr));gap:12px;min-width:900px}
+.sutun-bas,.ekran-sat{display:grid;grid-template-columns:110px repeat(6,minmax(150px,1fr));gap:12px;min-width:1060px}
 .sutun-bas{position:sticky;top:0;background:var(--zemin);padding:8px 0;border-bottom:1px solid var(--cizgi);font-weight:600;z-index:1}
 .sutun-bas small,.ekran-ad small{display:block;font-weight:400;color:var(--murekkep2);font-size:13px;font-family:var(--mono)}
-.sutun-bas .pb{color:#1F9D45}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sutun-bas .pb{color:#34C759}}
-:root[data-theme="dark"] .sutun-bas .pb{color:#34C759}
+.sutun-bas .pb,.sutun-bas .pb2{color:#1F7A3A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sutun-bas :is(.pb,.pb2){color:#34C759}}
+:root[data-theme="dark"] .sutun-bas :is(.pb,.pb2){color:#34C759}
 .ekran-sat{padding-block:14px;border-bottom:1px solid var(--cizgi);align-items:start}
 .ekran-ad{font-weight:600;font-size:15px}
 figure{margin:0}
@@ -47,9 +47,9 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 <body>
 <main>
   <div class="ust">
-    <h1>Beş kuşak, aynı altı ekran</h1>
-    <p>En eski /app · mevcut /app · Prototip 3 · Prototip 4 · <b>PB</b> (Prototip 4'ün akışları, Recla Beyni tasarım diliyle). 375 pt, aynı altı ekran; yan yana ya da tek tek.</p>
-    <p>PB'yi gez: <a href="/pb#a">/pb#a</a> (işi olan) · <a href="/pb#b">/pb#b</a> (yeni üye) · <a href="/pb#c">/pb#c</a> (işini bağlayan) · her ekran derin bağlantıyla: <code>/pb#a-&lt;ekran&gt;</code>. Hiçbir prototip onaylı değil.</p>
+    <h1>Altı kuşak, aynı altı ekran</h1>
+    <p>En eski /app · mevcut /app · Prototip 3 · Prototip 4 · <b>PB</b> (Prototip 4'ün akışları, Recla Beyni tasarım diliyle) · <b>PB v2</b> (aynı akışlar; Claude iPhone zemini ve yazısı, robotlar zeminde, sistem seçici). 375 pt, aynı altı ekran; yan yana ya da tek tek.</p>
+    <p>PB'yi gez: <a href="/pb#a">/pb#a</a> (işi olan) · <a href="/pb#b">/pb#b</a> (yeni üye) · <a href="/pb#c">/pb#c</a> (işini bağlayan) · her ekran derin bağlantıyla: <code>/pb#a-&lt;ekran&gt;</code>. PB v2 yeni ekranlar: <a href="/pb#a-sistemsec">/pb#a-sistemsec</a> (sistem seç) · <a href="/pb#a-baglam">/pb#a-baglam</a> (bağlam ekle). Zemin anahtarı şeritte: düz ↔ kareli. Hiçbir prototip onaylı değil.</p>
     <p class="et">__KAYNAK__</p>
   </div>
   <div class="kip" role="group" aria-label="Görünüm"><button type="button" id="kip-yan" aria-pressed="true">Yan yana</button><button type="button" id="kip-tek" aria-pressed="false">Tek tek</button></div>
@@ -59,25 +59,25 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 </main>
 <script>
 (() => {
-  const KUSAK = [["eski", "En eski", "16 May · 0adbd21"], ["mevcut", "Mevcut /app", "origin/main 1efd2b6"], ["p3", "Prototip 3", "#FF0033"], ["p4", "Prototip 4", "#FF0033"], ["pb", "PB", "Recla Beyni"]];
+  const KUSAK = [["eski", "En eski", "16 May · 0adbd21"], ["mevcut", "Mevcut /app", "origin/main 1efd2b6"], ["p3", "Prototip 3", "#FF0033"], ["p4", "Prototip 4", "#FF0033"], ["pb", "PB", "Recla Beyni"], ["pb2", "PB v2", "Claude iPhone zemini"]];
   const EKSIK_ESKI = "En eski sürümde 4 ekran var: kurulum, sohbet, katalog, ayarlar (index.html:702).";
   const EKRAN = [
-    ["Girişsiz", "ilk açılış", {eski: ["eski-onboarding", "Kurulum 1/4"], mevcut: ["mevcut-girissiz", "Giriş kapısı"], p3: [null, "Prototip 3'te girişsiz ekran yok"], p4: ["giris", "Giriş"], pb: ["pb-giris", "Giriş"]}],
-    ["Girişli ana", "bugün ne yapalım", {eski: ["eski-home", "Sohbet"], mevcut: ["mevcut-girisli", "Ana"], p3: ["p3-girisli", "Ana"], p4: ["p4ff-girisli", "A · CryptoHighway"], pb: ["pb-girisli", "A · CryptoHighway"]}],
-    ["Sol menü", "≡", {eski: ["eski-catalog", "≡ Katalog'u açar"], mevcut: ["mevcut-menu", "Yan menü"], p3: ["p3-menu", "Çekmece"], p4: ["p4ff-menu", "En üstte iş seçici"], pb: ["pb-menu", "En üstte iş seçici"]}],
-    ["Robot kartı", "Adımlar · Kurallar", {eski: [null, EKSIK_ESKI], mevcut: ["mevcut-robot-kart", "Strategic Marketing"], p3: ["p3-robot-kart", "Strategic Marketing"], p4: ["p4ff-robot-kart", "Strategic Marketing"], pb: ["pb-robot-kart", "Strategic Marketing"]}],
-    ["Müşteri detayı", "not + geri bildirim", {eski: [null, EKSIK_ESKI], mevcut: ["mevcut-musteri-detay", "Örnek satır"], p3: ["p3-musteri-detay", "Not yok"], p4: ["p4ff-musteri-detay", "Reader Claude notu"], pb: ["pb-musteri-detay", "Reader Claude notu"]}],
-    ["Onay", "taslaklar", {eski: [null, EKSIK_ESKI], mevcut: ["mevcut-onay", "Boş · düğme yazısı kesik"], p3: ["p3-onay", "3 taslak"], p4: ["p4ff-onay", "Yol seçildi · 2 taslak"], pb: ["pb-onay", "Yol seçildi · 2 taslak"]}]
+    ["Girişsiz", "ilk açılış", {eski: ["eski-onboarding", "Kurulum 1/4"], mevcut: ["mevcut-girissiz", "Giriş kapısı"], p3: [null, "Prototip 3'te girişsiz ekran yok"], p4: ["giris", "Giriş"], pb: ["pb-giris", "Giriş"], pb2: ["pb2-giris", "Giriş"]}],
+    ["Girişli ana", "bugün ne yapalım", {eski: ["eski-home", "Sohbet"], mevcut: ["mevcut-girisli", "Ana"], p3: ["p3-girisli", "Ana"], p4: ["p4ff-girisli", "A · CryptoHighway"], pb: ["pb-girisli", "A · CryptoHighway"], pb2: ["pb2-girisli", "A · sistem hapı"]}],
+    ["Sol menü", "≡", {eski: ["eski-catalog", "≡ Katalog'u açar"], mevcut: ["mevcut-menu", "Yan menü"], p3: ["p3-menu", "Çekmece"], p4: ["p4ff-menu", "En üstte iş seçici"], pb: ["pb-menu", "En üstte iş seçici"], pb2: ["pb2-menu", "En üstte iş seçici"]}],
+    ["Robot kartı", "Adımlar · Kurallar", {eski: [null, EKSIK_ESKI], mevcut: ["mevcut-robot-kart", "Strategic Marketing"], p3: ["p3-robot-kart", "Strategic Marketing"], p4: ["p4ff-robot-kart", "Strategic Marketing"], pb: ["pb-robot-kart", "Strategic Marketing"], pb2: ["pb2-robot-kart", "Strategic Marketing"]}],
+    ["Müşteri detayı", "not + geri bildirim", {eski: [null, EKSIK_ESKI], mevcut: ["mevcut-musteri-detay", "Örnek satır"], p3: ["p3-musteri-detay", "Not yok"], p4: ["p4ff-musteri-detay", "Reader Claude notu"], pb: ["pb-musteri-detay", "Reader Claude notu"], pb2: ["pb2-musteri-detay", "Reader Claude notu"]}],
+    ["Onay", "taslaklar", {eski: [null, EKSIK_ESKI], mevcut: ["mevcut-onay", "Boş · düğme yazısı kesik"], p3: ["p3-onay", "3 taslak"], p4: ["p4ff-onay", "Yol seçildi · 2 taslak"], pb: ["pb-onay", "Yol seçildi · 2 taslak"], pb2: ["pb2-onay", "Yol seçildi · 2 taslak"]}]
   ];
   const src = ad => "/pb/karsilastirma/gorsel/" + ad + ".jpg";
   const el = (t, a = {}, ...c) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); } c.forEach(x => x && e.append(x)); return e; };
   const tel = (ad, alt) => ad ? el("figure", {class: "tel"}, el("img", {src: src(ad), alt: alt, loading: "lazy", width: "375", height: "812", "data-buyut": src(ad)}), el("figcaption", {text: alt})) : el("div", {class: "yok"}, el("b", {text: "████"}), el("span", {text: alt}));
   const yan = document.getElementById("yan"), kay = el("div", {class: "kaydirma"}), bas = el("div", {class: "sutun-bas"}, el("div"));
-  KUSAK.forEach(([k, ad, alt]) => bas.append(el("div", {class: k === "pb" ? "pb" : ""}, el("span", {text: ad}), el("small", {text: alt}))));
+  KUSAK.forEach(([k, ad, alt]) => bas.append(el("div", {class: k === "pb" || k === "pb2" ? k : ""}, el("span", {text: ad}), el("small", {text: alt}))));
   kay.append(bas);
   EKRAN.forEach(([ad, alt, h]) => { const s = el("div", {class: "ekran-sat"}, el("div", {class: "ekran-ad"}, el("span", {text: ad}), el("small", {text: alt}))); KUSAK.forEach(([k]) => s.append(tel(h[k][0], h[k][1]))); kay.append(s); });
   yan.append(kay);
-  const tek = document.getElementById("tek"); let e = 1, k = 4;
+  const tek = document.getElementById("tek"); let e = 1, k = 5;
   const ciz = () => {
     tek.replaceChildren();
     const [ead, , h] = EKRAN[e], [kk, kad, kalt] = KUSAK[k], [g, gad] = h[kk];

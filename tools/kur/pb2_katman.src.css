@@ -1,0 +1,35 @@
+/* PB v2 (fiş 20260928-2234) · recla.app + /pb Claude iPhone zemini ve yazısı · robotlar sayfa zemininde · YALNIZ PROTOTİP
+   Tokenlar referans ekranlardan renk damlasıyla ölçüldü (plan-anlik/20260928-PB-CLAUDE-IPHONE/referans, damla.py):
+     açık: zemin #F9F9F7 · kart #FFFFFF · ayırıcı #E6E6E6 · birincil #0B0B0B · ikincil #7A7974 → AA için #6E6D68 (4,14 → 4,92) · hap #F0EFEC · kod #EDEDEC
+     koyu: zemin #151515 · kart #20201F · ayırıcı #363635 · birincil #F0EFEC · ikincil #97958D · kutu #323232 · kod #262626
+   Vurgu (site turuncusu, PB yeşili) DEĞİŞMEZ: yalnız zemin/yazı/ölçek davranışı alınır, marka öğesi alınmaz.
+   Anahtarlar <html> üstünde: data-zemin="duz|kareli" (varsayılan duz) · data-wrap="acik|kapali" · --rc-olcek (1 · 1.125 · 1.25). */
+
+/* ── yazı: metin = sistem yazısı (SF Pro) · kod/kayıt = ui-monospace (SF Mono) · her iki zeminde ── */
+:root{--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif!important;--serif:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif!important;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace!important;--yazi:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",Arial,sans-serif!important}
+
+/* ── düz zemin: tek token seti (site adları) ── */
+:root[data-zemin="duz"]{--zemin:#F9F9F7!important;--kart:#FFFFFF!important;--cip:#EDEDEC!important;--cip2:#F0EFEC!important;--murekkep:#0B0B0B!important;--soluk:#6E6D68!important;--cizgi:#E6E6E6!important;--pb2-kutu:#FFFFFF;--pb2-anahtar:#C5C5C7;color-scheme:light}
+@media (prefers-color-scheme:dark){:root[data-zemin="duz"]:not([data-theme="light"]){--zemin:#151515!important;--kart:#20201F!important;--cip:#262626!important;--cip2:#323232!important;--murekkep:#F0EFEC!important;--soluk:#97958D!important;--cizgi:#363635!important;--pb2-kutu:#323232;--pb2-anahtar:#5C5C5F;color-scheme:dark}}
+:root[data-zemin="duz"][data-theme="dark"]{--zemin:#151515!important;--kart:#20201F!important;--cip:#262626!important;--cip2:#323232!important;--murekkep:#F0EFEC!important;--soluk:#97958D!important;--cizgi:#363635!important;--pb2-kutu:#323232;--pb2-anahtar:#5C5C5F;color-scheme:dark}
+
+/* ── robotlar zeminde: ızgara 0, koyu sahne kutusu yok, tuval saydam ── */
+:root[data-zemin="duz"] body::before{display:none!important}
+:root[data-zemin="duz"] .bb{background:transparent!important;color:var(--murekkep,var(--etiket))}
+:root[data-zemin="duz"] .bb-alt{border-top-color:var(--cizgi,var(--ayrac))!important;color:var(--soluk,var(--etiket2))!important}
+:root[data-zemin="duz"] .bb-alt a,:root[data-zemin="duz"] .bb-alt button{color:var(--murekkep,var(--etiket))!important}
+:root[data-zemin="duz"] .bb-alt button{border-color:var(--cizgi,var(--ayrac))!important}
+:root[data-zemin="duz"] .bb[data-durdu] .bb-durum i{border-color:var(--soluk,var(--etiket2))!important}
+:root[data-zemin="duz"] .beyin-sahne,:root[data-zemin="duz"] .sahne{background:transparent!important;color:var(--murekkep)!important}
+:root[data-zemin="duz"] .beyin-alt,:root[data-zemin="duz"] .sahne-alt{border-top-color:var(--cizgi)!important;color:var(--soluk)!important}
+:root[data-zemin="duz"] .beyin-simdi,:root[data-zemin="duz"] .sahne-alt .simdi{color:var(--murekkep)!important}
+:root[data-zemin="duz"] .beyin-dugme,:root[data-zemin="duz"] .sahne-alt .dugme{border-color:var(--cizgi)!important;color:var(--murekkep)!important}
+
+/* ── uzun satırları kaydır (kayıt/kod blokları): açık = satır kırılır · kapalı = yatay kaydırma; sayfa taşması 0 ── */
+:root[data-wrap] :is(.beyin-simdi,.sahne-alt .simdi,.bb:not(.bb-app):not(.bb-yan) .bb-durum>span,.hk-is,.serit-son,pre){max-width:100%;min-width:0}
+:root[data-wrap="acik"] :is(.beyin-simdi,.sahne-alt .simdi,.bb:not(.bb-app):not(.bb-yan) .bb-durum>span,.hk-is,.serit-son,pre){white-space:pre-wrap!important;overflow-wrap:anywhere!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;line-clamp:none!important;overflow:visible!important}
+:root[data-wrap="acik"] .bb:not(.bb-app) .bb-durum{height:auto!important}
+:root[data-wrap="kapali"] :is(.beyin-simdi,.sahne-alt .simdi,.bb:not(.bb-app):not(.bb-yan) .bb-durum>span,.hk-is,.serit-son,pre){display:block!important;white-space:pre!important;overflow-wrap:normal!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;line-clamp:none!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+:root[data-wrap="kapali"] .bb:not(.bb-app) .bb-durum{height:auto!important;align-items:center!important}
+
+@media (prefers-reduced-motion:reduce){:root[data-zemin] .bb *,:root[data-zemin] .beyin-bolum *{animation:none!important;transition:none!important}}

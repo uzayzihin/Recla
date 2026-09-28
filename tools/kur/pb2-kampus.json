@@ -1,0 +1,120 @@
+{
+ "olcum": "2026-09-28 23:03",
+ "kaynak": "Masters/<klasör>/Live-Captions&Screens/<Ad> · ders = 02-ALTYAZI.md taşıyan klasör",
+ "ana": [
+  "strategic-marketing",
+  "ai-automation",
+  "business-mastery",
+  "profit-systems"
+ ],
+ "kampus": [
+  {
+   "klasor": "strategic-marketing",
+   "ad": "Strategic Marketing",
+   "ders": 1203,
+   "ust": [
+    "Advanced Persuasion",
+    "Knowledge Vault"
+   ]
+  },
+  {
+   "klasor": "ai-automation",
+   "ad": "AI Automation",
+   "ders": 308,
+   "ust": [
+    "Selling The Future",
+    "Previous AI Awareness Cycles"
+   ]
+  },
+  {
+   "klasor": "business-mastery",
+   "ad": "Business Mastery",
+   "ders": 1210,
+   "ust": [
+    "Business Masterclass",
+    "30 days to 10k-Month In 2026"
+   ]
+  },
+  {
+   "klasor": "profit-systems",
+   "ad": "Profit Systems",
+   "ders": 1027,
+   "ust": [
+    "Claude Mastery",
+    "New Content"
+   ]
+  },
+  {
+   "klasor": "crypto-altcoins",
+   "ad": "Crypto Altcoins",
+   "ders": 1149,
+   "ust": [
+    "Lessons",
+    "Chain Farming Airdrop Steps"
+   ]
+  },
+  {
+   "klasor": "trading-campus",
+   "ad": "Trading Campus",
+   "ders": 674,
+   "ust": [
+    "Trading Lessons",
+    "Trader Bootcamp"
+   ]
+  },
+  {
+   "klasor": "self-improvement",
+   "ad": "Self Improvement (HQ)",
+   "ders": 308,
+   "ust": [
+    "Champions Hall",
+    "Self-Improvement Core"
+   ]
+  },
+  {
+   "klasor": "health-power",
+   "ad": "Health & Fitness",
+   "ders": 304,
+   "ust": [
+    "Fitness Programs",
+    "Fireblood Marketing Program"
+   ]
+  },
+  {
+   "klasor": "e-commerce",
+   "ad": "Ecommerce",
+   "ders": 257,
+   "ust": [
+    "Product Analysis",
+    "Store Setup"
+   ]
+  },
+  {
+   "klasor": "social-media",
+   "ad": "Social Media",
+   "ders": 245,
+   "ust": [
+    "Social Media Lab",
+    "Client Acquisition"
+   ]
+  },
+  {
+   "klasor": "crypto-investing",
+   "ad": "Crypto Investing",
+   "ders": 195,
+   "ust": [
+    "THE CRYPTO INVESTING MASTERCLASS",
+    "The Armory"
+   ]
+  },
+  {
+   "klasor": "ai-creative",
+   "ad": "AI Creative",
+   "ders": 42,
+   "ust": [
+    "Start Getting Paid ASAP",
+    "Social Media Marketing"
+   ]
+  }
+ ]
+}
