@@ -656,8 +656,9 @@ def ust(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">
 # ——— Ortak başlık · menü barı (landing v6, 27 Eyl) ——————————————————————————————————————
 # Kaynak: 02-METIN-v6.md 2.2 (IMG_4031: kullanıcının el yazısı menüsü, 23-VIZYON-VE-TALEPLER.md:948 "(menü)IMG_4031 sağ
 # üstteki menü bara tıklayınca açılan yeri gör diye attım"). Menü kararı: kullanıcının kendi görseli > 25-CANLI-PLAN S12
-# dizisi (K16 ders kararı, [TÜRETİLDİ] sıra). Kapalı hâl: logo + "Reader" altyazı · Menü düğmesi · TR/EN. Açık hâl: 4 bağlantı
-# + 1 silik (yatırım) = 5 `a` (01-DENETIM §6 ölçüt 3: ≤ 5). NEWSLETTER · X hesabı · MEDIA çıktı (hesap yok, O22).
+# dizisi (K16 ders kararı, [TÜRETİLDİ] sıra). Kapalı hâl: logo + "Reader" altyazı · Menü düğmesi. Açık hâl: 4 bağlantı
+# + 1 silik (yatırım) = 5 `a` (01-DENETIM §6 ölçüt 3: ≤ 5) + TR/EN. Tip prototipi (kullanıcı 28 Eyl 04:2x): "sag ustteki TR EN
+# anahtarini oradan sokup yok et menu tusunun icine koy yaritimcidan sonra" → TR/EN sağ üstten kalktı, panelde yatırımdan sonra. NEWSLETTER · X hesabı · MEDIA çıktı (hesap yok, O22).
 # JS kapalıyken panel açık durur (gizleme yalnız html.js altında; hareket_kapisi ile aynı ilke). "Kapat (X)" v6 2.2 KORU
 # (#99 denetçisi 28 Eyl: basılmamıştı); JS yokken işi olmadığı için gizli. Ders: VD3XtFoP "one CTA,
 # minimal navigation and a clean conversion flow." · 01M0TQER954B12GZPNR0K228JT (tek dönüşüm; yatırım silik).
@@ -676,7 +677,7 @@ MENU_CSS = """
 .ust-menu{flex-wrap:wrap;row-gap:10px;margin-bottom:28px}
 .ust-menu .marka-bag{display:flex;align-items:center;gap:12px;text-decoration:none;min-height:44px}
 .ust-menu .ucu{margin-left:auto;display:flex;align-items:center;gap:8px}
-.ust-menu .dil{position:static}
+.menu-panel .dil{position:static;justify-self:start;margin:8px 0 4px}
 .menu-dugme{border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);font:600 14px/1 var(--sans);border-radius:99px;padding:0 16px;min-height:44px;cursor:pointer}
 .menu-dugme:focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
 .menu-panel{flex-basis:100%;display:grid;gap:2px;background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:10px 14px}
@@ -702,10 +703,10 @@ def ortak_baslik(m):
     return ('<header class="ust ust-menu giris"><a class="marka-bag" href="/" aria-label="Recla">' + ISARET
             + '<div><div class="marka">Recla</div><div class="alt">Reader</div></div></a>'
             + '<div class="ucu"><button type="button" class="menu-dugme" data-menu aria-expanded="false" aria-controls="menu-panel">'
-            + S("Menü", "Menu") + '</button>' + dil_ui() + '</div>'
+            + S("Menü", "Menu") + '</button></div>'
             + '<nav id="menu-panel" class="menu-panel" data-i18n-aria="%s" aria-label="Ana menü">' % m.ph("Ana menü", "Main menu")
             + '<button type="button" class="menu-kapat" data-menu-kapat>' + S("Kapat", "Close") + ' <span aria-hidden="true">×</span></button>'
-            + bag + '</nav></header>')
+            + bag + dil_ui() + '</nav></header>')
 # Kaynak izi lejantı (MEKANIZMA-ADI §3.2). "Her satırın bir kaynağı var" cümlesi çıktı: "her" yalnız kapısı ölçülmüş yüzeyde
 # yazılır (§3), / ve /yatirimci'de cümle başına çip kapısı yok. Çip "taşır" fiiliyle anılır; "kaynak izine dayanır" pürüzlü (§6.3).
 # Çipin davranışı TEK cümlede (#45 denetimi 23 Eyl 06:19): "bir daha dokun, talimatı oku" her çipte doğru değildi. Tarayıcıda

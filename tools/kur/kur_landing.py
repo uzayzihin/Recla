@@ -25,6 +25,10 @@
 #   · #99 denetçisinin soğuk okuru (28 Eyl, formu doldurmadı): hero'da kaynak izi kodu yok (lejant misyonda); "maskeli vaka"
 #     → "Adı gizli bir müşteri"; GEO bölümünde "GEO: yapay zekâ cevaplarında görünür olmak"; satır 1 Magician 10 cümlesi birebir;
 #     denetçi satırı önce denetçinin ne yaptığını söyler. Fiyat rakamı 0 kararı v6'nın (FIYAT-YENIDEN K1), değişmedi.
+# Tip prototipi (28 Eyl, dal prototip/tip-ana-sayfa · YALNIZ PROTOTİP): içerik aynı, tip eski ana sayfa (cedacdb) +
+#   /yatirimci + /robots gibi. Kullanıcı: "icerikleri koru sadece tipini eskisi gibi yap" · "ben renkten cok renklerin
+#   aktiflestigi yerleri begenmedim". Vurgu rengi aynı (#C85A3A); yandığı yer azaldı: düğme siyah pill · üst satır ve taban
+#   etiketi soluk · rozet .rozetli dili · kayıt maddesi nokta · alt bilgi ortalanmış soluk · damga p.imza (üçgensiz).
 import json, pathlib, re
 from kur_ortak import *
 from kur_ortak import _OLCUM_KOK, _AY, OlcumDurdu
@@ -123,13 +127,13 @@ def _cevap_n():
     return (on_tr[o] + (" " + sayi_yazi(b_) if b_ else "")), (on_en[o] + ("-" + sayi_yazi(b_, True) if b_ else ""))
 
 LANDING_CSS = """
-.ust-satir{font-family:var(--serif);font-weight:600;color:var(--vurgu-metin);margin-bottom:10px;font-size:17px}
+.ust-satir{font-family:var(--serif);font-weight:500;color:var(--soluk);margin-bottom:10px;font-size:17px}
 .hero-v6 h1{margin-bottom:14px}
 .hero-v6 .alt{font-size:17px;color:var(--soluk);max-width:36em}
 .hero-v6 .eylem{margin-top:22px;display:grid;gap:12px;justify-items:start}
 .pill .tus{font-size:14px;opacity:.8}
 .taban{margin-top:20px;background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:14px 18px}
-.taban .etiket{font:600 12px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--vurgu-metin);margin-bottom:8px}
+.taban .etiket{font:600 12px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin-bottom:8px}
 .taban table{width:100%;border-collapse:collapse;font-size:15px}
 .taban td{padding:7px 0;border-top:1px solid var(--cizgi);vertical-align:top}
 .taban td + td{text-align:right;font-family:var(--mono);font-weight:600;padding-left:12px;white-space:nowrap}
@@ -141,7 +145,7 @@ details.pencere summary::-webkit-details-marker{display:none}
 details.pencere .ic{background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:14px 18px;font-size:15.5px;display:grid;gap:8px}
 .kayit{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
 .kayit li{padding-left:18px;position:relative;font-size:16.5px;line-height:1.55}
-.kayit li::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:10px;background:var(--vurgu);clip-path:polygon(0 0,0 100%,100% 100%)}
+.kayit li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--vurgu)}
 .olcum-sifir{margin-top:14px;background:var(--vurgu-acik);border-radius:22px;padding:14px 18px;font-size:16px}
 .tarih-satiri{font-size:13.5px;color:var(--soluk);margin-top:4px}
 .bag-satiri{margin-top:12px;font-size:14.5px;color:var(--soluk);line-height:1.9}
@@ -157,19 +161,17 @@ details.pencere .ic{background:var(--kart);border-radius:22px;box-shadow:var(--g
 .bolum p + p{margin-top:10px}
 .madde{margin:12px 0 0;padding-left:20px;display:grid;gap:8px}
 .yol{margin-top:14px}
-.yol .rozet-one{display:inline-block;font:600 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;background:var(--vurgu);color:#fff;border-radius:99px;padding:6px 10px;margin-bottom:8px}
+.yol .rozet-one{display:inline-block;font:600 11px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;background:var(--vurgu-acik);color:var(--vurgu-metin);border-radius:6px;padding:2px 6px;margin-bottom:8px}
 .yol p + p{margin-top:8px}
 .kim{margin-top:14px;display:grid;gap:8px}
 .sss details{border-top:1px solid var(--cizgi)}
 .sss summary{cursor:pointer;padding:14px 0;font-weight:600;min-height:44px}
 .sss .cevap{padding-bottom:14px}
 .son-v6 h2{margin-bottom:6px}
-.alt-bilgi{margin-top:40px;padding-top:24px;border-top:1px solid var(--cizgi);display:grid;gap:14px;font-size:14.5px;color:var(--soluk)}
-.alt-bilgi a{color:var(--murekkep);text-underline-offset:3px;display:inline-block;padding:6px 0}
-.alt-bilgi .grup b{display:block;color:var(--murekkep);font-weight:600;margin-bottom:2px}
-.alt-bilgi .silik{color:var(--soluk)}
-.alt-bilgi .kunye{display:flex;gap:10px;align-items:flex-start}
-.alt-bilgi .kunye svg{width:16px;height:22px;flex:none;margin-top:2px}
+.alt-bilgi{margin-top:36px;padding-top:24px;border-top:1px solid var(--cizgi);display:grid;gap:14px;font-size:13px;line-height:1.6;color:var(--soluk);text-align:center}
+.alt-bilgi a{color:var(--soluk);text-underline-offset:3px;display:inline-block;min-height:24px;line-height:24px}
+.alt-bilgi .grup b{display:block;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin-bottom:2px}
+.alt-bilgi .imza{margin-top:14px}
 .sohbet-dugmesi{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;width:56px;height:56px;border-radius:50%;border:0;background:var(--pill);box-shadow:var(--golge-buyuk);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .sohbet-dugmesi svg{width:22px;height:28px}
 .sohbet-dugmesi:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
@@ -205,7 +207,7 @@ def landing(takvim=""):
     yil_de = sayi_ayrilma_eki(v["yil"])[:-1]            # 2026'da (bulunma eki = ayrılma ekinin n'siz hâli)
 
     def dugme():
-        return ('<a class="pill vurgu" href="%s">' % HEDEF + S(CTA_TR, CTA_EN) + ' <span class="tus" aria-hidden="true">⏎</span></a>')
+        return ('<a class="pill" href="%s">' % HEDEF + S(CTA_TR, CTA_EN) + ' <span class="tus" aria-hidden="true">⏎</span></a>')
 
     def taban_tablo(ek_sinif=""):
         satir = (("Firma adı geçmeyen soru", "Questions without the firm's name", str(v["soru"])),
@@ -454,7 +456,7 @@ def landing(takvim=""):
           ("/kosullar", "Koşullar ve iade", "Terms and refunds"), ("/gizlilik", "Gizlilik", "Privacy"), ("/kvkk", "KVKK", "KVKK"))) + '</div>'
       '<div class="grup"><b>' + S("Sosyal", "Social") + '</b><a href="%s" rel="me noopener">Instagram @recla.app</a> · <a href="%s" rel="noopener">LinkedIn: PCS Yazılım</a></div>' % tuple(SOSYAL)
       + '<div class="grup"><a class="silik" href="/yatirimci">' + S("Recla'ya yatırım", "Invest Recla") + '</a></div>'
-      '<div class="kunye">' + UCGEN + '<p>Recla · hello@recla.app<br>' + kunye() + '</p></div>'
+      '<p class="imza">Recla · hello@recla.app<br>' + kunye() + '</p>'
       '</footer></main>')
 
     # 2.14 · READER ASİSTANI (sağ alt turuncu üçgen). Yazışma kurulu değil: pencere bunu söyler, tek eylemi verir.
