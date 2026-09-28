@@ -127,6 +127,50 @@ def app_yama(s):
     return s
 
 
+BEYIN_CSS = '''/* Recla Beyni (28 Eyl, kullanıcı: "landing page de kullanalım direkt en üstte"): /beyin ile aynı betik (beyin/beyin.js).
+   Sahne sayfa sütunundan geniş (en çok 1040 px); kenar payı 24 px, kaydırma çubuğu olan masaüstünde de taşmaz. */
+.beyin-bolum{width:min(1040px,max(100%,calc(100vw - 48px)));margin-left:calc((100% - min(1040px,max(100%,calc(100vw - 48px))))/2);margin-bottom:28px}
+.beyin-ust{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin-bottom:10px;font-family:var(--mono);font-size:13.5px}
+.beyin-durum{display:inline-flex;align-items:center;gap:8px}
+.beyin-nokta{width:10px;height:10px;border-radius:50%;background:var(--iyi);flex:none}
+.beyin-durum[data-durdu] .beyin-nokta{background:transparent;border:2px solid var(--soluk)}
+.beyin-ust a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+.beyin-sahne{background:#1B1A17;color:#F6F4EF;border-radius:18px;overflow:hidden}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .beyin-sahne{background:#121110}}
+:root[data-theme="dark"] .beyin-sahne{background:#121110}
+.beyin-sahne canvas{display:block;width:100%}
+.beyin-alt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px 14px;border-top:1px solid rgba(246,244,239,.10);font-family:var(--mono);font-size:13px;color:#A9A69C}
+.beyin-simdi{flex:1 1 260px;color:#F6F4EF;min-height:1.5em}
+.beyin-dugme{font:inherit;font-family:var(--mono);font-size:13px;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(246,244,239,.22);background:transparent;color:#F6F4EF;cursor:pointer}
+.beyin-dugme:focus-visible{outline:2px solid #34C759;outline-offset:2px}
+.beyin-dugme[disabled]{opacity:.45;cursor:default}
+'''
+BEYIN_HTML = ('<section class="beyin-bolum" id="beyin" aria-label="Recla Beyni">'
+  '<p class="beyin-ust"><span class="beyin-durum" data-b="durum" role="status" aria-live="polite"><span class="beyin-nokta" aria-hidden="true"></span>'
+  '<span data-b="durum-yazi"><span data-i18n="kb1">veri okunuyor…</span></span></span>'
+  '<a href="/beyin"><span data-i18n="kb2">Robotların beyni: ışıklar gerçek kayıttan →</span></a></p>'
+  '<div class="beyin-sahne"><canvas data-b="tuval" role="img" aria-label="Recla Beyni: robot kümeleri, onay kapısı ve ödül yolu"></canvas>'
+  '<div class="beyin-alt"><span class="beyin-simdi" data-b="simdi" aria-live="polite"></span>'
+  '<button class="beyin-dugme" data-b="oynat" type="button">▶</button></div></div>'
+  '<script src="/beyin/beyin.js" defer></script></section>')
+
+
+# ── Recla Beyni (şef 18:0x: prototip/recla-beyni 38ab8ac landing'in en üstünde; R4 gezinmesi ve menü düzeltmesi korunur) ──
+# Üreticiden yeniden basım canlı sayıları tazeler (metin değişir) → R4 index.html'e cerrahi ek; kur_landing.py'de aynı bölüm var.
+def beyin_landing():
+    p = K / 'index.html'; s = p.read_text()
+    if 'id="beyin"' in s: return
+    a = '.ust-menu:has(+ .hero-v6){margin-inline:calc(50% - min(580px, 50vw - 32px))}'
+    assert s.count(a) == 1; s = s.replace(a, '.ust-menu:has(+ .hero-v6),.ust-menu:has(+ .beyin-bolum){margin-inline:calc(50% - min(580px, 50vw - 32px))}')
+    i = s.index('</style>'); s = s[:i] + BEYIN_CSS + s[i:]
+    a = '</header><section class="hero hero-v6" id="hero">'
+    assert s.count(a) == 1; s = s.replace(a, '</header>' + BEYIN_HTML + '<section class="hero hero-v6" id="hero">')
+    for dil, v in (('TR', ('veri okunuyor…', 'Robotların beyni: ışıklar gerçek kayıttan →')), ('EN', ('reading data…', "The robots' brain: lights come from real records →"))):
+        a = dil + '={"k1": '
+        assert s.count(a) == 1; s = s.replace(a, dil + '={"kb1": ' + json.dumps(v[0], ensure_ascii=False) + ', "kb2": ' + json.dumps(v[1], ensure_ascii=False) + ', "k1": ')
+    p.write_text(s)
+
+
 def kur_app(kaynak):
     s = app_yama(pathlib.Path(kaynak).read_text())
     i = s.index('</style>'); s = s[:i] + kur_palet.css(True) + s[i:]
@@ -185,6 +229,7 @@ if __name__ == '__main__':
     kaynak = sys.argv[1]
     sha, saat = (sys.argv[3], sys.argv[4]) if len(sys.argv) > 4 and sys.argv[2] == '--surum' else ('yerel', '████')
     kur_app(kaynak)
+    beyin_landing()
     (K / 'prototip').mkdir(exist_ok=True)
     (K / 'prototip/palet-site.css').write_text(kur_palet.css(False).strip() + '\n')
     (K / 'prototip/cerceve.css').write_text(CERCEVE)

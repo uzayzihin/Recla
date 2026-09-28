@@ -22,6 +22,7 @@
     { "source": "/supervise/hareket.json", "destination": "https://ksbxeauuxzcwsccfjgpc.supabase.co/rest/v1/rpc/robot_hareket_sahip_oku?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtzYnhlYXV1eHpjd3NjY2ZqZ3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NTc4NjgsImV4cCI6MjA5NDUzMzg2OH0.ir2v4COBL-s8VacbRAVcru-k80s6QMQk2RdAJ5ov1AE&p_sahip=supervise&n=30" },
     { "source": "/robots/hareket-ajan/:sayfa(\\d{1,5})", "destination": "https://ksbxeauuxzcwsccfjgpc.supabase.co/rest/v1/rpc/robot_hareket_ajan_oku?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtzYnhlYXV1eHpjd3NjY2ZqZ3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NTc4NjgsImV4cCI6MjA5NDUzMzg2OH0.ir2v4COBL-s8VacbRAVcru-k80s6QMQk2RdAJ5ov1AE&n=50&sayfa=:sayfa" },
     { "source": "/robots/hareket-log/:kosu([0-9a-f]{12})/:sayfa(\\d{1,4})", "destination": "https://ksbxeauuxzcwsccfjgpc.supabase.co/rest/v1/rpc/robot_hareket_log_oku?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtzYnhlYXV1eHpjd3NjY2ZqZ3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NTc4NjgsImV4cCI6MjA5NDUzMzg2OH0.ir2v4COBL-s8VacbRAVcru-k80s6QMQk2RdAJ5ov1AE&kosu=:kosu&sayfa=:sayfa" },
+    { "source": "/beyin", "destination": "/beyin/index.html" },
     { "source": "/robots/hareket", "destination": "/robots/hareket/index.html" },
     { "source": "/robots/kadro", "destination": "/robots/kadro/index.html" },
     { "source": "/robots/:ad/log", "destination": "/robots/:ad/log/index.html" },
