@@ -2538,16 +2538,20 @@ html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
       + '<path class="v2r-kafa" d="' + KAFA + '" mask="url(#' + id + 'k)"/>'
       + '<g class="v2r-gozler">' + goz('g0', 21.08, 18.67) + goz('g1', 56.28, 53.86) + '</g>';
     if (!mini) {
-      s += '<g clip-path="url(#' + id + 'c)"><line class="v2r-tarama" x1="0" y1="14" x2="100" y2="14"/></g>'
-        + '<g class="v2r-dongu"><path d="M69.11,16.90 A38.22,38.22 0 1 1 33.85,15.36"/><polygon points="39.43,12.76 32.26,11.95 35.44,18.77"/></g>'
+      // R2 (28 Eyl): "çalışıyor" hâlinde döngü oku yerine onaylı Koşuyor ışığı
+      // (ROBOT-HALLERI.md:17 · canli-ucgen-deneme.html kos 1.6s); KARAR-logo-pil.md:104-106
+      // "döngü ve ok çizilmez". Yazarken iki pil göz dolar (ROBOT-HALLERI.md:21 Yazar, kafaya uyarlandı).
+      s += '<g clip-path="url(#' + id + 'c)"><line class="v2r-tarama" x1="0" y1="14" x2="100" y2="14"/>'
+        + '<rect class="v2r-isik" x="-18" y="0" width="16" height="100"/></g>'
+        + '<g class="v2r-dolum"><rect x="21.08" y="31.81" width="25.16" height="12.71" rx="3.68"/><rect x="56.28" y="31.81" width="25.16" height="12.71" rx="3.68"/></g>'
         + '<path class="v2r-nabiz" d="' + KAFA + '"/>';
     }
     return s + '</svg>';
   }
 
   // Sohbet olayı → robot hâli. Anahtarlar setReclaGlyphMode'un modlarıdır.
-  var HAL = { idle: 'bosta', sleep: 'bosta', thinking: 'dusunuyor', search: 'ariyor', tool: 'calisiyor', stress: 'calisiyor', error: 'hata' };
-  var YAZI = { bosta: 'Hazır', dusunuyor: 'Düşünüyor', ariyor: 'Firma arıyor', calisiyor: 'Çalışıyor', hata: '! Hata oldu' };
+  var HAL = { idle: 'bosta', sleep: 'bosta', thinking: 'dusunuyor', search: 'ariyor', tool: 'calisiyor', stress: 'calisiyor', error: 'hata', writing: 'yaziyor' };
+  var YAZI = { bosta: 'Hazır', dusunuyor: 'Düşünüyor', ariyor: 'Firma arıyor', calisiyor: 'Çalışıyor', hata: '! Hata oldu', yaziyor: 'Yazıyor' };
   var simdi = 'bosta', bostaYazi = 'Hazır';
 
   function uygula(){
@@ -5833,6 +5837,8 @@ async function rcUyumSeridiGoster(kap){
 
 
 async function showReportsSheet(rangeDays){
+  // R2 düzeltme: bu kapsamda esc tanımsızdı (ReferenceError: esc is not defined, /app/musteriler boş liste + owner.icp).
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
   if(!sb || !owner){ return rcGirisKapisi("rapor"); }
@@ -6417,6 +6423,8 @@ async function showReportsSheet(rangeDays){
 }
 
 async function showCustomersSheet(opts){
+  // R2 düzeltme: bu kapsamda esc tanımsızdı (ReferenceError: esc is not defined, /app/musteriler boş liste + owner.icp).
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
   if(!sb || !owner){ return rcGirisKapisi("musteri"); }
@@ -10513,6 +10521,8 @@ function _reclaSetupPwaInstall(){
   if (standalone) return;
   const dismissed = localStorage.getItem('recla.pwa_install_dismissed');
   if (dismissed) return;
+  // R2 düzeltme: mobilde ikinci balon (#rc-install, adım adım) zaten çıkıyor; iki balon üst üste binmesin.
+  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
 
   const ua = (navigator.userAgent || '').toLowerCase();
   const isIOS = /iphone|ipad|ipod/.test(ua) && !/crios|fxios/.test(ua); // Safari only
@@ -16658,6 +16668,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
                 currentAssistantBub.textContent = next;
               }
               if (activeProgressPanel && activeProgressPanel._addTokens) activeProgressPanel._addTokens(Math.ceil((data.delta || '').length / 4));
+              // R2: metin akarken robot "yazıyor" (gerçek durum: text olayı; done/tool/hata hâli değiştirir)
+              if (window.v2Robot && window.v2Robot.hal() !== 'yaziyor') window.v2Robot.mod('writing');
               // Streaming delta: kullanıcı yukarı scroll ettiyse yapışkan yapma —
               // pill göster, dibe gel butonu sun.
               if (typeof rcSoftScrollDown === 'function') rcSoftScrollDown();
@@ -18135,28 +18147,19 @@ body:not(.v2-girisli) #goCatalog,body:not(.v2-girisli) .rc-bell-icon{visibility:
 .v2-rozet{line-height:22px}
 </style>
 <style id="tip-app-css">
-/* ══ /app · recla.app TİPİ (PROTOTİP · 28 Eyl 2026 · dal prototip/app-tip) ══════
-   Fiş: Bilinc/orkestra/fisler/uretilen/20260928-0502-app-tip-prototipi.md
-   Kullanıcı (28 Eyl 04:59): "her yer sıkışık ekranda ekran kaymıyor bile altı üstü fixed".
-   Tip kaynağı: yatirimci.html (tools/kur/bas.py) · robots.html: belge kayar,
-   .sayfa 680px + 20px kenar, gövde 17px/1.55, kart 22px köşe + gölge,
-   eylem düğmesi siyah hap (.pill #1C1B18, min 48px), vurgu yalnız küçük
-   işaretlerde (.kart .no · .k.soz · rozetli · odak çizgisi).
-   Bu blok EN SON stil bloğudur; işlev ve metin değişmez, yalnız yerleşim ve
-   vurgunun yandığı yer değişir. Kabuk: belge kayar, üst çubuk ince yapışkan,
-   yazma kutusu yapışkan alt, alt gezinme yalnız ana ekrana eklenince. */
-:root{
-  --tip-pill:#1C1B18; --tip-pill-yazi:#F6F4EF; --tip-kart:#FCFBF8;
-  --tip-golge:0 2px 14px rgba(0,0,0,.07); --tip-golge-buyuk:0 6px 20px rgba(0,0,0,.14);
-  --v2-icerik:680px; --tip-kenar:20px;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --tip-pill:#F6F4EF; --tip-pill-yazi:#1B1A17; --tip-kart:#232220;
-  --tip-golge:0 2px 14px rgba(0,0,0,.35); --tip-golge-buyuk:0 6px 20px rgba(0,0,0,.5);
-}}
-:root[data-theme="dark"]{--tip-pill:#F6F4EF; --tip-pill-yazi:#1B1A17; --tip-kart:#232220}
+/* ══ /app · R2 PROTOTİP (28 Eyl 2026 · dal prototip/app-tip-r2) ═══════════════════
+   Fiş: Bilinc/orkestra/fisler/uretilen/20260928-0550-app-tip-prototipi-r2.md
+   Kullanıcı (05:4x): "recla.app/app renklerine dokunma ama anatomisine kullanıcı
+   deneyimine animasyonlarına geliştirmeler ve düzeltmeler koy".
+   Kural: bu blok YENİ RENK DEĞERİ YAZMAZ (yalnız var(--…) ve transparent);
+   renkler origin/main ile birebir. Değişen: kaydırma, yerleşim, geçiş, hâl.
+   Anatomi: Recla/design_handoff_recla_claude_anatomisi/ (C3 = ReclaClaude3.dc.html):
+   itme .38s dz-spring (C3:741) · sheet .34s (C3:376) · balonsuz robot metni 1.65
+   (C3:266-267) · kullanıcı balonu 22px / %86 (C3:268) · akış aralığı 16px (C3:265)
+   · composer 28px köşe (C3:309) · dokunma ≥44px (README:98). */
+:root{--v2-icerik:680px; --tip-kenar:20px}
 
-/* ── 1 · Kabuk: belge kayar ───────────────────────────────────────── */
+/* ── 1 · Kabuk: belge kayar (R1) ──────────────────────────────────── */
 html,body{height:auto;min-height:100%;overscroll-behavior:auto}
 body{overflow-x:clip}
 .bezel-wrap{display:block;min-height:100dvh}
@@ -18167,129 +18170,238 @@ body{overflow-x:clip}
 .screen:not(.is-active){display:none}
 .screen[data-screen="catalog"]{transform:none}
 .rc-home,html.rc-standalone .screen .rc-home{height:auto;min-height:100dvh}
-.onb{height:auto;min-height:calc(100dvh - var(--safe-top,0px) - 24px - var(--safe-bottom,0px))}
+.onb{height:auto;min-height:calc(100dvh - var(--safe-top,0px) - 24px - var(--safe-bottom,0px));max-width:var(--v2-icerik);margin:0 auto;padding:28px var(--tip-kenar) 20px}
 
-/* Üst çubuk: ince, yapışkan, zemin renginde */
-.rc-home__top,.ch__top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);
-  -webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px)}
+/* Üst çubuk: ince yapışkan, zemin renginde (C3:78-79 yüzen 44px düğmeler) */
+.rc-home__top,.ch__top{position:sticky;top:0;z-index:20;background:var(--bg)}
+.rc-home__top .iconbtn,.ch__top .iconbtn{width:44px;height:44px;border-radius:50%}
 
-/* Akış: kendi kaydırması yok, belgeyle akar */
-.rc-stream{flex:1 0 auto;min-height:0;overflow:visible;padding:20px var(--tip-kenar) 28px;gap:14px}
+/* Akış: belgeyle akar; mesaj aralığı 16px */
+.rc-stream{flex:1 0 auto;min-height:0;overflow:visible;padding:20px var(--tip-kenar) 28px;gap:16px}
 html.rc-standalone #rc-stream{overscroll-behavior:auto}
+.rc-stream .rc-bub.rc-a{line-height:1.65}
+.rc-stream .rc-bub.rc-u{border-radius:22px;border-bottom-right-radius:22px;max-width:min(86%,560px);padding:14px 20px;line-height:1.4}
+/* Karşılama balonu pre-wrap boş satırları (~330px, R1 bulgu 2) */
+.rc-stream .rc-welcome{white-space:normal}
 
-/* Yazma kutusu: yapışkan alt (ana sohbet ekranında), altında zemin geçişi (/yatirimci .alt-cubuk) */
+/* Composer: yapışkan alt, 28px köşe, iç boşluk C3:309 */
 .rc-comp{position:sticky;bottom:0;z-index:15;padding:14px var(--tip-kenar) calc(env(safe-area-inset-bottom,0px) + 16px);
   background:linear-gradient(to top,var(--bg) 72%,transparent)}
-.rc-comp-inner{border-radius:22px;box-shadow:var(--tip-golge);padding:14px 10px 10px 18px}
+.rc-comp-inner{border-radius:28px;padding:16px 12px 12px 18px}
 .rc-msg{padding-right:48px}
 .rc-msg-wrap .rc-msg-clear{position:absolute;top:-6px;right:-4px;transform:none;min-width:44px;min-height:44px;width:44px;height:44px;border-radius:50%;background:transparent}
 .rc-plus,#rc-mic,.rc-send{flex:0 0 44px}
 @media (max-width:420px){ .rc-comp{padding-left:12px;padding-right:12px} .rc-comp-inner{padding-left:14px;padding-right:8px} }
 
-/* Yan menü: sayfa kaydıkça yerinde kalır */
+/* Yan menü: sayfa kaydıkça yerinde; ana içerik itilir, köşesi yuvarlanır (C3:741) */
 #rc-side{position:fixed;top:0;bottom:0;left:0;height:100dvh}
+#rc-main{transition:transform .38s var(--dz-spring),box-shadow .38s var(--dz-spring),border-radius .38s var(--dz-spring)}
+body.dz-side-open #rc-main{border-radius:40px;overflow:clip}
+body.dz-side-open{overflow:hidden}
+.dz-nav{border-radius:99px;padding:13px 14px}
 @media (min-width:1024px){
-  body.v2-girisli #rc-main{left:auto;margin-left:var(--v2-side)}
-  body.v2-girisli .rc-comp{left:auto}
+  body.v2-girisli #rc-main{left:auto;margin-left:var(--v2-side);border-radius:0}
 }
 
-/* İç sayfalar (Onay · Cevaplar · Müşteriler · Ayarlar): ayrı kap yerine belge */
+/* İç sayfalar: belgeyle kayar; başlık yapışkan, geri 44px (C3:377-380) */
 body.rc-page-active .bezel-wrap,body.rc-page-active .bezel,body.rc-page-active #app,body.rc-page-active #rc-main{min-height:0}
-#rc-drawer-sheet{position:relative;inset:auto;min-height:100dvh;display:block}
+#rc-drawer-sheet{position:relative;inset:auto;min-height:100dvh;display:block;animation:rcPageIn .2s ease-out}
 #rc-drawer-sheet .rc-ds__sheet{height:auto;min-height:100dvh;overflow:visible}
-#rc-drawer-sheet .rc-ds__head{top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);
-  -webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);padding:10px var(--tip-kenar) 10px 10px}
-#rc-drawer-sheet .rc-ds__close{width:44px;height:44px;min-width:44px;flex:0 0 44px}
+#rc-drawer-sheet .rc-ds__head{top:0;padding:10px var(--tip-kenar) 10px 10px}
+#rc-drawer-sheet .rc-ds__close{width:44px;height:44px;min-width:44px;flex:0 0 44px;border-radius:50%}
 #rc-drawer-sheet .rc-ds__body{width:100%;max-width:var(--v2-icerik);margin:0 auto;box-sizing:border-box;padding:24px var(--tip-kenar) 48px;font-size:16px;line-height:1.6}
 @media (min-width:1024px){ body.v2-girisli #rc-drawer-sheet{margin-left:var(--v2-side);left:auto !important} }
 
-/* ── 2 · Rahat boşluk ve okuma ────────────────────────────────────── */
+/* Ayarlar sheet'i: .34s dz-spring, 34px üst köşe (C3:376) */
+.dz-set__sheet{animation:dzUp .34s var(--dz-spring) both;border-radius:34px 34px 0 0}
+@media (min-width:1024px){ .dz-set__sheet{border-radius:24px} }
+
+/* ── 2 · Rahat boşluk ve okuma (R1; renk yok) ─────────────────────── */
 body{font-size:16px;line-height:1.55}
 .rc-bas.v2-giris{max-width:var(--v2-icerik);padding:12px 0 36px;gap:18px}
-.v2-giris__baslik{font-size:clamp(28px,6.6vw,40px);line-height:1.12;letter-spacing:-.02em}
+.v2-giris__baslik,.dz-greet__text,.onb__title{font-size:clamp(28px,6.6vw,40px);line-height:1.12;letter-spacing:-.02em}
+.dz-greet__text,.onb__title{font-weight:700}
 .v2-giris__alt{font-size:17px;line-height:1.55}
 .dz-greet{gap:14px;padding:12px var(--tip-kenar) 8px}
-.dz-greet__text{font-size:clamp(28px,6.6vw,40px);line-height:1.12;font-weight:700}
 .v2-mek{gap:22px;margin-top:22px;padding-top:26px}
 .v2-mek span{font-size:15.5px;line-height:1.6}
-.rc-stream .rc-bub.rc-a{font-size:17px;line-height:1.62}
-.onb{padding:28px var(--tip-kenar) 20px;max-width:var(--v2-icerik);margin:0 auto}
-.onb__title{font-weight:700;font-size:clamp(28px,6.6vw,40px);line-height:1.12;letter-spacing:-.02em}
 .onb__subtitle{font-size:16px;line-height:1.6}
 .ch__list{padding:16px var(--tip-kenar) 170px;gap:12px}
-
-/* Karşılama balonu: şablon boşlukları pre-wrap ile boş satır oluyordu
-   (canlıda iç kaydırmanın altında gizliydi; 375'te ~330px boşluk) */
-.rc-stream .rc-welcome{white-space:normal}
-.rc-welcome__core{background:var(--tip-kart);border:1px solid var(--hairline);border-radius:16px;padding:10px 12px}
-/* Kartlar: /yatirimci .kart dili */
-.rc-plan,.rc-checklist,.ch__row{border-radius:22px;box-shadow:var(--tip-golge);border-color:transparent}
-
-/* Dokunma hedefi en az 44px */
-.rc-home__top .iconbtn,.ch__top .iconbtn{width:44px;height:44px}
-.rc-welcome__chip,.rc-welcome__core-chip{min-height:44px}
+.rc-plan,.rc-checklist,.ch__row{border-radius:22px}
+.rc-plan__cta,.v2-giris .rc-bas__giris,.onb__cta,.rc-gk__btn,.rc-empty__cta{border-radius:99px;min-height:48px}
+.rc-welcome__chip,.rc-welcome__core-chip{min-height:44px;border-radius:99px;padding-left:16px;padding-right:16px}
 .rc-pwa__close,#rc-install .rc-i-x{min-width:44px;min-height:44px}
+/* Düğme içindeki marka harfleri düğme rengini alır (R1 bulgu 1: bordo üstünde bordo, "ader ud'a sor") */
+button .rc-gold{color:inherit}
 
-/* ── 3 · Vurgu yalnız küçük işaretlerde ───────────────────────────── */
-/* Eylem düğmeleri siyah hap (/yatirimci .pill); vurgu dolgusu yok */
-.v2-giris .rc-bas__giris,.rc-plan__cta,.onb__cta,.rc-gk__btn,.rc-empty__cta,.ch__new,#rc-install:not(.rc-install--ios) .rc-i-go{
-  background:var(--tip-pill) !important;color:var(--tip-pill-yazi) !important;border-radius:99px !important;min-height:48px;box-shadow:var(--tip-golge-buyuk)}
-.v2-giris .rc-bas__giris:hover,.rc-plan__cta:hover:not(:disabled),.rc-gk__btn:hover,.rc-empty__cta:hover{filter:none;opacity:.9}
-.onb__cta:disabled{opacity:.35}
-.rc-comp.dz-has .rc-send{background:var(--tip-pill)}
-.rc-comp.dz-has .rc-send svg{stroke:var(--tip-pill-yazi)}
-/* Adım numaraları: dolgusuz, mono, küçük vurgu yazısı (/yatirimci .kart .no) */
-.v2-mek__no,.rc-i-step-num{background:none !important;color:var(--vurgu-metin) !important;font:600 13px/28px var(--v2-mono)}
-.v2-mek__no{text-align:left;width:auto}
-/* Marka adı ve "Reader Claud" harfleri mürekkep; işaret üçgeni vurguda kalır */
-.v2-ust__marka b,.v2-side__ad{color:var(--ink) !important}
-.rc-gold{color:inherit !important}
-.rc-bnav__btn--center span:not(.rc-bnav__fab){color:inherit;font-weight:500}
-:focus-visible{outline-color:var(--vurgu)}
+/* İç sayfa denetimleri de ≥44px (yardım SSS, rapor aralığı, müşteri araçları, ayarlar kapat) */
+#rc-drawer-sheet summary{min-height:44px;display:flex;align-items:center}
+#rc-drawer-sheet .rc-rep__range-btn{min-height:44px;min-width:44px;padding:0 12px}
+#rc-drawer-sheet .rc-rep__range{padding:0}
+.rc-cust__chip,.rc-cust__csv,.rc-cust__add,.rc-cust__save,.rc-cust__search,.rc-cust__sort{min-height:44px;min-width:44px}
+.dz-round{width:44px;height:44px}
+html{overflow-x:clip}
 
-/* ── 4 · Alt gezinme: yalnız ana ekrana eklenince (standalone) ────── */
+/* ── 3 · Alt gezinme: ana ekrana eklenince (standalone) görünür ──── */
 html.rc-standalone #rc-bottomnav,html.tip-altnav #rc-bottomnav{display:flex !important}
-html.rc-standalone body.rc-page-active #rc-bottomnav,html.tip-altnav body.rc-page-active #rc-bottomnav{display:flex !important}
 @media (min-width:1024px){ html.rc-standalone body.v2-girisli #rc-bottomnav,html.tip-altnav body.v2-girisli #rc-bottomnav{display:none !important} }
-#rc-bottomnav{position:fixed;background:color-mix(in srgb,var(--bg) 92%,transparent);border-top:1px solid var(--hairline);padding:6px 0 calc(env(safe-area-inset-bottom,0px) + 6px)}
-.rc-bnav__btn{min-height:48px;justify-content:center;gap:4px;font:500 12px/1 var(--v2-yazi) !important;color:var(--muted)}
-.rc-bnav__btn.is-active,
-body[data-route="/"] .rc-bnav__btn[data-bnav="home"],
-body[data-route="/musteriler"] .rc-bnav__btn[data-bnav="customers"],
-body[data-route="/onay"] .rc-bnav__btn[data-bnav="approvals"],
-body[data-route="/raporlar"] .rc-bnav__btn[data-bnav="reports"]{color:var(--ink) !important}
-/* Etkin sekme: çizgi değil küçük nokta */
-.rc-bnav__btn::before{width:4px !important;height:4px !important;border-radius:50% !important;top:-2px !important}
-.rc-bnav__fab{background:var(--tip-pill) !important;box-shadow:var(--tip-golge-buyuk) !important}
-.rc-bnav__fab svg{stroke:var(--tip-pill-yazi) !important}
-.rc-bnav__btn--center.is-active .rc-bnav__fab{background:var(--tip-pill) !important}
+#rc-bottomnav{position:fixed}
+.rc-bnav__btn{min-height:48px;justify-content:center}
 html.rc-standalone .rc-comp,html.tip-altnav .rc-comp{bottom:var(--rc-nav-h,0px);padding-bottom:14px}
 html.rc-standalone #rc-drawer-sheet .rc-ds__body,html.tip-altnav #rc-drawer-sheet .rc-ds__body{padding-bottom:calc(var(--rc-nav-h,0px) + 32px)}
-@media (max-width:1023px){ html.rc-standalone .rc-stream,html.tip-altnav .rc-stream{padding-bottom:28px} }
+
+/* ── 4 · Robot hâlleri (ROBOT-HALLERI.md) ─────────────────────────── */
+.v2r-dongu{display:none}
+/* Robot ağzındaki kod SVG birimiyle kalır (iç sayfa kuralı .rc-ds__body *{font-size:max(12.5px,1em)} onu büyütüyordu) */
+.v2r text{font-size:9.85px !important}
+.v2r-isik{fill:var(--v2-zemin);opacity:0}
+.v2r-dolum rect{fill:var(--v2-zemin);opacity:0;transform-box:fill-box;transform-origin:right center}
+[data-hal="calisiyor"] .v2r-isik{opacity:.55;animation:v2rKos 1.6s linear infinite}
+[data-hal="yaziyor"] .v2r-dolum rect{opacity:.6;animation:v2rDol 1.2s ease-in-out infinite alternate}
+@keyframes v2rKos{from{transform:translateX(0)}to{transform:translateX(120px)}}
+@keyframes v2rDol{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){ .v2r-isik,.v2r-dolum rect{animation:none !important;opacity:0 !important} }
+/* Az hareket: bütün animasyon ve geçişler durur (ilerleme paneli parıltıları dahil) · HAREKET-KAYNAKLARI.md:128 */
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none !important;transition:none !important} }
+/* Yükleniyor: yükleme sürerken Okuyor (tarama) robotu; yükleme bitince öğe kalkar */
+.tip-yukleniyor{display:flex;flex-direction:column;align-items:center;gap:10px}
+.tip-yukleniyor .v2r{width:44px;height:44px}
+.tip-prog-robot{display:inline-block;width:24px;height:24px;vertical-align:middle;flex:0 0 24px}
+.tip-prog-robot .v2r{width:24px;height:24px}
+
+/* ── 5 · Emoji yerine Recla işaretleri ────────────────────────────── */
+.rc-ik{display:inline-block;vertical-align:-.18em;line-height:1}
+.rc-ik svg{display:block;width:1.15em;height:1.15em}
+.rc-ik--robot .v2r-kafa{fill:var(--v2-kafa)}
+.rc-ik--ucgen svg{fill:var(--vurgu)}
+.rc-ik--goz svg rect{fill:var(--v2-goz)}
+.rc-ik--bos svg rect{fill:none;stroke:var(--muted);stroke-width:1.4}
+.rc-empty__icon .rc-ik svg{width:44px;height:44px;margin:0 auto}
+.rc-empty__icon{opacity:1}
+.tip-ik-bos{display:none !important}
 </style>
 <script id="tip-app-js">
-/* PROTOTİP · akış kaydırması belgeye taşındı. Eski kod #rc-stream'in
-   scrollTop/scrollHeight'ına yazıp okuyor (16 yer: en alta in, "↓ Yeni mesaj"
-   düğmesi, yeni sohbet). İşlev değişmesin diye bu öğe için bu üç değer ve
-   scroll olayı belgeye yönlenir; akış kendi kabı olursa (eski CSS) dokunulmaz. */
+/* ══ R2 PROTOTİP · davranış katmanı ══════════════════════════════════
+   1) Akış kaydırma köprüsü (R1): eski kod #rc-stream'in scrollTop/scrollHeight'ına
+      yazıp okuyor (16 yer). Akış artık belgeyle kaydığı için bu değerler belgeye yönlenir.
+   2) Emoji → Recla işareti: ekrandaki arayüz metninde emoji yerine robot, üçgen ya da
+      pil göz (Bilinc/recla/marka); karşılığı olmayan emoji gösterilmez. Sohbet balonlarının
+      içeriği (kullanıcının ve robotun sözleri) ve yazı alanları değiştirilmez.
+   3) Yükleniyor: sayfa "Yükleniyor…" gösterirken Okuyor hâlinde robot.
+   4) ?altnav=1: alt gezinmeyi tarayıcıda da açar (yalnız karşılaştırma için). */
 (function(){
   var s = document.getElementById('rc-stream');
-  if (!s) return;
-  var P = Element.prototype, belge = function(){ return document.scrollingElement || document.documentElement; };
-  var kendiKabi = function(){ var o = getComputedStyle(s).overflowY; return o === 'auto' || o === 'scroll'; };
-  var yonlen = function(ad, belgedeki){
-    var asil = Object.getOwnPropertyDescriptor(P, ad);
-    Object.defineProperty(s, ad, { configurable: true,
-      get: function(){ return kendiKabi() ? asil.get.call(s) : belgedeki(); },
-      set: asil.set ? function(v){ if (kendiKabi()) asil.set.call(s, v); else window.scrollTo(0, v); } : undefined });
-  };
-  yonlen('scrollTop', function(){ return belge().scrollTop; });
-  yonlen('scrollHeight', function(){ return belge().scrollHeight; });
-  yonlen('clientHeight', function(){ return window.innerHeight; });
-  window.addEventListener('scroll', function(){ if (!kendiKabi()) s.dispatchEvent(new Event('scroll')); }, { passive: true });
-  /* Yalnız karşılaştırma için: ?altnav=1 alt gezinmeyi tarayıcıda da açar
-     (şef/kullanıcı kararı "tarayıcıda da görünsün mü" iki hâliyle gösterilsin diye). */
+  if (s) {
+    var P = Element.prototype, belge = function(){ return document.scrollingElement || document.documentElement; };
+    var kendiKabi = function(){ var o = getComputedStyle(s).overflowY; return o === 'auto' || o === 'scroll'; };
+    var yonlen = function(ad, belgedeki){
+      var asil = Object.getOwnPropertyDescriptor(P, ad);
+      Object.defineProperty(s, ad, { configurable: true,
+        get: function(){ return kendiKabi() ? asil.get.call(s) : belgedeki(); },
+        set: asil.set ? function(v){ if (kendiKabi()) asil.set.call(s, v); else window.scrollTo(0, v); } : undefined });
+    };
+    yonlen('scrollTop', function(){ return belge().scrollTop; });
+    yonlen('scrollHeight', function(){ return belge().scrollHeight; });
+    yonlen('clientHeight', function(){ return window.innerHeight; });
+    window.addEventListener('scroll', function(){ if (!kendiKabi()) s.dispatchEvent(new Event('scroll')); }, { passive: true });
+  }
   try { if (new URLSearchParams(location.search).get('altnav') === '1') document.documentElement.classList.add('tip-altnav'); } catch (_) {}
+
+  /* ── Emoji → Recla işareti ─────────────────────────────────────────
+     Karşılık tablosu (kaynak: Bilinc/recla/marka; karşılaştırma sayfasında görselli):
+     robot  = pil gözlü robot, mini (KARAR-logo-pil.md:158-161; mini durağan, ROBOT-HALLERI.md:114-115)
+     ucgen  = Recla işareti (recla-ucgen-1024.svg · 18.9,18.9 18.9,81.1 81.1,81.1)
+     goz    = tek pil göz, yeşil = canlı (KARAR-logo-pil.md:166)
+     bos    = dolgusuz pil çerçeve = akış durdu (ROBOT-HALLERI.md:20 "renkle, opaklıkla değil")
+     metin  = /app'te zaten kullanılan tipografik işaret (✓ × ↺ ?), düğme boş kalmasın diye
+     yok    = ████ karşılık yok → gösterilmez */
+  var ROBOT = '🤖🧠🔎🔍⏳⚡', UCGEN = '📱📲🏠', GOZ = '🟢', BOS = '⚪';
+  var METIN = { '✅': '✓', '👍': '✓', '👎': '×', '🗑': '×', '⛔': '×', '🚫': '×', '🔄': '↺', '🔁': '↺', '❓': '?' };
+  var EMOJI = /(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}️)(?:[‍️♀♂]|\p{Emoji_Presentation}|\p{Extended_Pictographic})*/gu;
+  var ATLA = 'script,style,textarea,input,select,[contenteditable],.rc-bub,.rc-ik,noscript,code,pre';
+  var UCGEN_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="18.9,18.9 18.9,81.1 81.1,81.1"/></svg>';
+  var GOZ_SVG = '<svg viewBox="0 0 30 16" aria-hidden="true"><rect x="3.4" y="1.6" width="25.16" height="12.71" rx="3.68"/><rect x="0.9" y="6.3" width="1.52" height="3.30" rx="0.76"/></svg>';
+  function ik(tur, ic){ var e = document.createElement('span'); e.className = 'rc-ik rc-ik--' + tur; e.setAttribute('aria-hidden', 'true'); e.dataset.ik = tur; e.innerHTML = ic; return e; }
+  function karsilik(em, kap){
+    var c = em.replace(/[️‍♀♂]/g, '');
+    var bos = kap && kap.closest && kap.closest('.rc-empty__icon');
+    if (bos || ROBOT.indexOf(c) >= 0) return window.v2Robot ? ik('robot', window.v2Robot.mini(bos ? 44 : 18)) : null;
+    if (UCGEN.indexOf(c) >= 0) return ik('ucgen', UCGEN_SVG);
+    if (GOZ.indexOf(c) >= 0) return ik('goz', GOZ_SVG);
+    if (BOS.indexOf(c) >= 0) return ik('bos', GOZ_SVG);
+    if (METIN[c]) { var t = ik('metin', ''); t.textContent = METIN[c]; t.removeAttribute('aria-hidden'); return t; }
+    return null;
+  }
+  function isle(dugum){
+    var ebeveyn = dugum.parentElement;
+    if (!ebeveyn || ebeveyn.closest(ATLA)) return;
+    var metin = dugum.nodeValue; EMOJI.lastIndex = 0;
+    if (!EMOJI.test(metin)) return;
+    EMOJI.lastIndex = 0;
+    var parca = document.createDocumentFragment(), son = 0, m;
+    while ((m = EMOJI.exec(metin))) {
+      var once = metin.slice(son, m.index);
+      var k = karsilik(m[0], ebeveyn);
+      if (!k) { once = once.replace(/\s$/, ''); son = m.index + m[0].length; if (!once) { if (/^\s/.test(metin.slice(son))) son++; } parca.appendChild(document.createTextNode(once)); continue; }
+      parca.appendChild(document.createTextNode(once)); parca.appendChild(k); son = m.index + m[0].length;
+    }
+    parca.appendChild(document.createTextNode(metin.slice(son)));
+    ebeveyn.replaceChild(parca, dugum);
+    if (!ebeveyn.textContent.trim() && !ebeveyn.querySelector('svg,img,.rc-ik') && !/^(BUTTON|A)$/.test(ebeveyn.tagName)) ebeveyn.classList.add('tip-ik-bos');
+  }
+  function tara(kok){
+    if (kok.nodeType === 3) return isle(kok);
+    if (kok.nodeType !== 1 || kok.closest(ATLA)) return;
+    var w = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT), liste = [], n;
+    while ((n = w.nextNode())) liste.push(n);
+    liste.forEach(isle);
+  }
+  function yukleniyor(kok){
+    var el = kok.nodeType === 1 && (kok.matches('.rc-ds__loading') ? [kok] : kok.querySelectorAll('.rc-ds__loading'));
+    if (!el || !window.v2Robot) return;
+    [].forEach.call(el, function(e){
+      if (e.querySelector('.v2r')) return;
+      var r = document.createElement('div'); r.setAttribute('data-hal', 'dusunuyor'); r.setAttribute('aria-hidden', 'true');
+      r.innerHTML = window.v2Robot.svg('dusunuyor', 44, false);
+      e.classList.add('tip-yukleniyor'); e.insertBefore(r, e.firstChild);
+    });
+  }
+  /* İlerleme paneli: Claude'un ✻ yıldızı yerine canlı hâlli robot (24px başlık işareti,
+     aynı anda tek hâl · ROBOT-HALLERI.md:110). Hâl setReclaGlyphMode → v2Robot.mod ile gelir. */
+  function panel(kok){
+    var el = kok.nodeType === 1 && (kok.matches('.rc-progress__star') ? [kok] : kok.querySelectorAll('.rc-progress__star'));
+    if (!el || !window.v2Robot) return;
+    [].forEach.call(el, function(y){
+      if (y.previousElementSibling && y.previousElementSibling.classList.contains('tip-prog-robot')) return;
+      var r = document.createElement('span'); r.className = 'tip-prog-robot'; r.setAttribute('data-v2-robot', ''); r.setAttribute('data-boyut', '24'); r.setAttribute('aria-hidden', 'true');
+      y.parentNode.insertBefore(r, y); y.classList.add('tip-ik-bos'); window.v2Robot.bagla(y.parentNode);
+    });
+  }
+  /* Yazarken: metni akan son robot balonunun avatarı canlı (Yazar hâli); bitince durağan. */
+  function yazarBagla(){
+    if (!window.v2Robot || window.v2Robot._tipSarili) return;
+    var asil = window.v2Robot.mod; window.v2Robot._tipSarili = true;
+    window.v2Robot.mod = function(mod){
+      asil.apply(this, arguments);
+      var hal = window.v2Robot.hal();
+      document.querySelectorAll('.rc-bub__avatar[data-tip-canli]').forEach(function(a){ if (hal !== 'yaziyor') a.setAttribute('data-hal', 'bosta'); });
+      if (hal === 'yaziyor') {
+        var av = [].slice.call(document.querySelectorAll('.rc-stream .rc-bub.rc-a .rc-bub__avatar')).pop();
+        if (av && !av.hasAttribute('data-tip-canli')) { av.setAttribute('data-tip-canli', ''); av.innerHTML = window.v2Robot.svg('yaziyor', 26, false); }
+        if (av) av.setAttribute('data-hal', 'yaziyor');
+      }
+    };
+  }
+  function basla(){
+    yazarBagla(); tara(document.body); yukleniyor(document.body); panel(document.body);
+    new MutationObserver(function(ks){
+      ks.forEach(function(k){
+        if (k.type === 'characterData') return isle(k.target);
+        k.addedNodes.forEach(function(n){ tara(n); yukleniyor(n); panel(n); });
+      });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla); else basla();
 })();
 </script>
 </body>
