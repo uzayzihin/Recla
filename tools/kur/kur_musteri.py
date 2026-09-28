@@ -1701,7 +1701,7 @@ def isaret():
     """Landing'deki wordmark bloğu, kur_ortak.py kaynağından metin olarak (içe aktarılmadan)."""
     s = (BASE / "kur_ortak.py").read_text(encoding="utf-8")
     m1 = re.search(r"^ISARET='([^']+)'", s, re.M)
-    m2 = re.search(r"^def ust\(m\): return '([^']+)'\+ISARET\+'([^']+)'", s, re.M)
+    m2 = re.search(r"^def ust(?:_eski)?\(m\): return '([^']+)'\+ISARET\+'([^']+)'", s, re.M)   # tip prototipi R4: ortak menülü ust() ayrı; portal wordmark'ı ust_eski
     if not (m1 and m2):
         raise OlcumDurdu("wordmark kur_ortak.py içinde bulunamadı; tek marka kapısı kurulamaz")
     return m2.group(1) + m1.group(1) + m2.group(2)

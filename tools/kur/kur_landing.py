@@ -256,12 +256,12 @@ def calisan_bolumu(env):
                 % (k_, _iki(tr, en), _iki(ftr, fen), round(100 * n / en_cok), n, _iki("7 günde", "in 7 days")))
     return ('<section class="bolum calisan" id="calisan" data-calisan aria-labelledby="calisan-baslik">'
       '<h2 class="bas" id="calisan-baslik">' + _iki("Şu an çalışan düzen", "The system at work") + '</h2>'
-      '<p class="duz calisan-alt">' + _iki("Talimat → kaynak izi → paralel robotlar. Sayılar robotların açık kaydından; oynayan her şey gerçek bir satır.",
-                                          "Instruction → source trail → robots in parallel. The numbers come from the robots' open log; everything that moves is a real row.") + '</p>'
+      '<p class="duz calisan-alt">' + _iki("Talimat → kaynak izi → paralel robotlar. Sayılar robotların açık kaydından; oynayan şeylerin hepsi gerçek bir satır.",
+                                          "Instruction → source trail → robots in parallel. The numbers come from the robots' open log; all that moves is a real row.") + '</p>'
       '<div class="akis-uc">'
       '<div class="uc talimat"><p class="etiket">' + _iki("Talimat", "Instruction") + '</p>'
       '<p class="buyuk"><b>%d</b> %s</p><p class="kucuk">%s</p></div>' % (env["biten"], _iki("kaynak kaydı", "source records"),
-          _iki("Her iş yazılı bir talimattan başlar.", "Every job starts from a written instruction."))
+          _iki("İş, yazılı bir talimattan başlar.", "A job starts from a written instruction."))
       + '<div class="uc iz" aria-hidden="true"><span class="hat"><i></i></span><p class="etiket">' + _iki("kaynak izi", "source trail") + '</p><code>XJUqWH34</code></div>'
       '<div class="uc robotlar"><p class="etiket">' + _iki("Paralel robotlar", "Robots in parallel") + '</p>'
       '<ul class="serit-liste">' + "".join(serit(k_) for k_ in sirali) + '</ul></div></div>'

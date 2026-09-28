@@ -1076,11 +1076,11 @@ def css_kapisi(doc, ad="sayfa"):
                           % (ad, len(kotu), "\n  ".join(kotu[:3])))
     return len(kotu)
 
-def kafa(title,desc,ek_css="",kutu=False):
+def kafa(title,desc,ek_css="",kutu=False,menu=True):   # menu=False: ortak menü/alt bilgi CSS'i basılmaz (müşteri portalı · /yatirimci)
     # kutu=False iken "İşletmeni yaz" CSS'i BASILMAZ. 22 Eyl ölçümü: kutusuz sayfaya kutunun CSS'i basılıyordu
     # (KARAR-gorsel-katman §1/4 "büyü ölü bölgede"); ölü CSS = ölü bölge işareti.
     return ('<title>'+title+'</title>\n<meta name="description" content="'+desc+'">\n'
-      '<style>\n'+CSS+EK_CSS+MENU_CSS+ALT_CSS+(KUTU_CSS if kutu else "")+ek_css+'</style>\n')
+      '<style>\n'+CSS+EK_CSS+((MENU_CSS+ALT_CSS) if menu else "")+(KUTU_CSS if kutu else "")+ek_css+'</style>\n')
 def kuyruk(m,ek_js="",canli=True,kutu=False,alt=True,kendi=None,menu_js=True):
     # hareket.js en sonda: DOM hazır, ve JS düşerse sayfa yine tam görünür (fail-safe CSS'te değil, gizleme `html.js` altında)
     return ((ortak_alt(kendi=kendi) if alt else '')+(('<script>\n'+MENU_JS+'\n</script>\n') if menu_js else '')+'<script>\n'+KIM+'\n</script>\n'+(('<script>\n'+CANLI.replace('@@KART@@', str(OLCUM['kart']))+'\n</script>\n') if canli else '')+'<script>\n'+TOGGLE.replace("__TR__",json.dumps(m.tr,ensure_ascii=False)).replace("__EN__",json.dumps(m.en,ensure_ascii=False))+'\n</script>\n'+('<script>\n'+ek_js+'\n</script>\n' if ek_js else '')+(('<script>\n'+KUTU_JS+'\n</script>\n') if kutu else '')+'<script>\n'+HAREKET+'\n</script>\n')

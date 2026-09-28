@@ -943,6 +943,15 @@ def dizin_sina():
         (t / "vaka" / "index.html").unlink(missing_ok=True)
         (t / "geo").mkdir(exist_ok=True)
         (t / "geo" / "index.html").write_text("", encoding="utf-8")
+        # R4: ortak başlık/alt bilgi SITE_HARITA'nın her yoluna bağlanır; ic_baglanti_kapisi hepsinin dosyasını ister
+        from kur_ortak import SITE_HARITA
+        for y, *_ in SITE_HARITA:
+            if y in ("/vaka", "/geo"):                              # sınanan iki sayfa: basımın kendisi yazar
+                continue
+            for a in ([y.strip("/") + ".html", y.strip("/") + "/index.html"] if y.strip("/") else []):
+                if (kok / a).is_file() and not (t / a).exists():
+                    (t / a).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy(kok / a, t / a)
 
     def degistir(t, yol, eski, yeni):
         p = t / yol

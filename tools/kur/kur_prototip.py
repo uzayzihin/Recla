@@ -36,7 +36,7 @@ python3 tools/kur/kur_prototip.py --sina                   # kırmızı/yeşil (
 import os, sys, re, json, html, hashlib, pathlib, tempfile, subprocess
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import kur_ortak as O
-from kur_ortak import KIM, _OLCUM_KOK, DEPO, ust, kafa, css_kapisi, cip_kapisi, sayfa_ayikla
+from kur_ortak import KIM, _OLCUM_KOK, DEPO, ust, ust_eski, kafa, css_kapisi, cip_kapisi, sayfa_ayikla
 
 HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", DEPO))
 CIKTI = pathlib.Path("supervise") / "pilot" / "prototip"
@@ -304,7 +304,7 @@ def sayfa(url, title, desc, govde, ld=None, ek_css=""):
            '<meta property="og:title" content="%s"><meta property="og:description" content="%s">%s'
            '<style>:root{color-scheme:light dark}html,body{margin:0}img{max-width:100%%}[hidden]{display:none!important}</style>\n'
            % (ROBOTS, url, attr(title), attr(desc), BAS_EK)
-           + kafa(esc(title), attr(desc), EK_CSS + ek_css) + ld_html + "</head>\n<body><main class=\"sayfa\">" + ust(None) + govde
+           + kafa(esc(title), attr(desc), EK_CSS + ek_css, menu=False) + ld_html + "</head>\n<body><main class=\"sayfa\">" + ust_eski(None) + govde   # müşteri prototipi: main başlığı (kilit)
            + "</main>\n")
     doc += "<script>\n" + kim_kirp(doc) + "\n</script>\n</body></html>\n"
     return doc
