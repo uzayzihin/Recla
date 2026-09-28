@@ -1,0 +1,184 @@
+/* PB v2 site tipi (fiş 20260929-0057) · Claude iPhone dili · YALNIZ PROTOTİP
+   Z = :root[data-zemin="duz"] (varsayılan). Kareli zeminde eski tip birebir kalır (karşılaştırma).
+   A = Z + ana sayfa (data-pb2s="ana"). Renkler referans/1-13'ten damla.py ile ölçüldü. */
+
+/* ── tokenlar ── */
+Z{--pb2-bar:rgba(249,249,247,.86);--pb2-yuvarlak:#FFFFFF;--pb2-yuvarlak-kenar:#E6E6E6;--pb2-golge:0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);--pb2-cekmece:#F3F3F0;--pb2-hap:#242423;--pb2-hap-yazi:#FFFFFF;--pb2-kutu-yaz:#FAFAF9;--pb2-hap2:#F0EFEC;--pb2-kod:#284E90;--pb2-kod-zemin:#EDEDEC;--pb2-perde:rgba(0,0,0,.18);--pb2-anahtar-acik:#34C759}
+@media (prefers-color-scheme:dark){Z:not([data-theme="light"]){--pb2-bar:rgba(21,21,21,.86);--pb2-yuvarlak:#303030;--pb2-yuvarlak-kenar:#3A3A39;--pb2-golge:0 1px 3px rgba(0,0,0,.4);--pb2-cekmece:#111111;--pb2-hap:#F9F9F8;--pb2-hap-yazi:#111111;--pb2-kutu-yaz:#323232;--pb2-hap2:#434343;--pb2-kod:#7AA5E6;--pb2-kod-zemin:#262626;--pb2-perde:rgba(0,0,0,.5)}}
+Z[data-theme="dark"]{--pb2-bar:rgba(21,21,21,.86);--pb2-yuvarlak:#303030;--pb2-yuvarlak-kenar:#3A3A39;--pb2-golge:0 1px 3px rgba(0,0,0,.4);--pb2-cekmece:#111111;--pb2-hap:#F9F9F8;--pb2-hap-yazi:#111111;--pb2-kutu-yaz:#323232;--pb2-hap2:#434343;--pb2-kod:#7AA5E6;--pb2-kod-zemin:#262626;--pb2-perde:rgba(0,0,0,.5)}
+
+/* ── ortak baş: Claude iPhone üst çubuğu (yuvarlak menü · ortada ad + alt satır · yuvarlak giriş) ── */
+Z header.ust-menu{position:sticky;top:var(--rc-h,0px);z-index:40;display:grid!important;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;column-gap:12px;min-height:72px;padding:12px 0;margin:0 0 28px!important;isolation:isolate;flex-wrap:nowrap}
+Z header.ust-menu::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background:var(--pb2-bar);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-bottom:1px solid var(--cizgi)}
+Z header.ust-menu > .ucu{grid-column:1;grid-row:1;margin:0!important;justify-self:start}
+Z header.ust-menu > .marka-bag,Z header.ust-menu > .rc-legal__brand{grid-column:2;grid-row:1;justify-self:center;display:flex;align-items:center;gap:0;min-width:0;min-height:48px;text-align:center;color:var(--murekkep);text-decoration:none}
+Z header.ust-menu > .marka-bag > svg,Z header.ust-menu > .rc-legal__brand > svg{display:none}
+Z header.ust-menu > .marka-bag > div,Z header.ust-menu > .rc-legal__brand > span{display:flex;flex-direction:column;align-items:center;min-width:0}
+Z header.ust-menu .marka,Z header.ust-menu .rc-legal__brand b{display:flex;align-items:center;gap:6px;font:600 17px/1.25 var(--yazi)!important;letter-spacing:-.01em!important;color:var(--murekkep)}
+Z header.ust-menu .marka::before,Z header.ust-menu .rc-legal__brand b::before,Z .pb2-cekmece-bas b::before,Z .pb2-isaret{content:"";display:inline-block;width:15px;height:12px;flex:none;background:#C85A3A;clip-path:polygon(40% 25%,40% 100%,100% 100%)}
+Z header.ust-menu .alt,Z header.ust-menu .rc-legal__brand small{font:400 15px/1.3 var(--yazi)!important;color:var(--soluk)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+Z .menu-dugme.simge,Z .pb2-sag,Z .menu-panel .menu-kapat{width:48px!important;height:48px;min-height:48px;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;background:var(--pb2-yuvarlak)!important;border:1px solid var(--pb2-yuvarlak-kenar)!important;box-shadow:var(--pb2-golge);color:var(--murekkep)!important;cursor:pointer;text-decoration:none}
+Z .menu-dugme.simge svg{width:22px;height:22px}
+Z .pb2-sag{grid-column:3;grid-row:1;justify-self:end}
+Z .pb2-sag svg,Z .menu-panel .menu-kapat svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+Z :is(.menu-dugme.simge,.pb2-sag,.menu-kapat):focus-visible{outline:2px solid var(--murekkep);outline-offset:2px}
+
+/* ── ortak menü: Claude iPhone çekmecesi (soldan · ikonlu satırlar · altta koyu hap) ── */
+Z .menu-panel{flex-basis:auto}
+Z .menu-panel.acik{position:fixed!important;z-index:1001;top:var(--rc-h,0px)!important;bottom:0;left:0!important;right:auto!important;width:min(86vw,380px)!important;display:flex!important;flex-direction:column;gap:0;margin:0;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px)) 20px!important;background:var(--pb2-cekmece)!important;border-radius:0 28px 28px 0!important;box-shadow:0 0 0 1px var(--cizgi),12px 0 40px rgba(0,0,0,.12)!important;overflow-y:auto;overscroll-behavior:contain;animation:pb2-cek .26s cubic-bezier(.32,.72,.33,1)}
+@keyframes pb2-cek{from{transform:translateX(-100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){Z .menu-panel.acik{animation:none}}
+Z .pb2-cekmece-bas{order:-2;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 18px}
+Z .pb2-cekmece-bas b{display:flex;align-items:center;gap:10px;font:700 30px/1.1 var(--yazi);letter-spacing:-.02em;color:var(--murekkep)}
+Z .pb2-cekmece-bas b::before{width:26px;height:21px}
+Z .menu-panel .menu-kapat{order:-1;position:absolute;top:calc(22px + env(safe-area-inset-top,0px));right:16px;font-size:0!important;margin:0!important}
+Z .menu-panel .menu-kapat > :not(svg){display:none}
+Z .menu-panel a{display:grid!important;grid-template-columns:26px minmax(0,1fr);align-items:center;column-gap:18px;row-gap:0;min-height:56px;padding:6px 8px!important;border:0!important;border-radius:14px;font:400 17px/1.3 var(--yazi)!important;color:var(--murekkep)!important;text-decoration:none}
+Z .menu-panel a:hover{background:var(--cip)}
+Z .menu-panel a .pb2-ik{grid-row:1 / span 2;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+Z .menu-panel a small{grid-column:2;display:block;font:400 14px/1.3 var(--yazi)!important;color:var(--soluk)!important;margin-top:2px}
+Z .menu-panel a.silik{margin-top:22px;color:var(--soluk)!important;font-size:15px!important}
+Z .menu-panel a.silik{grid-template-columns:22px minmax(0,1fr)}
+Z .menu-panel a.silik .pb2-ik{width:22px;height:22px}
+Z .menu-panel a.giris{order:10;margin-top:auto;align-self:stretch;display:flex!important;justify-content:center;gap:10px;min-height:56px;border-radius:999px;background:var(--pb2-hap)!important;color:var(--pb2-hap-yazi)!important;font-weight:600!important;padding:0 24px!important;position:sticky;bottom:0}
+Z .menu-panel a.giris small{display:none}
+Z .menu-panel a.giris .pb2-ik{width:22px;height:22px}
+Z .menu-panel .dil{order:9;margin:18px 0 12px 8px!important}
+Z .menu-panel a[aria-current]{font-weight:600!important}
+Z .pb2-perde{position:fixed;inset:0;z-index:1000;background:var(--pb2-perde);border:0;padding:0;margin:0;cursor:pointer;animation:pb2-perde .26s ease}
+@keyframes pb2-perde{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){Z .pb2-perde{animation:none}}
+Z.pb2-cekmece-acik header.ust-menu{z-index:1002}
+Z.pb2-cekmece-acik body{overflow:hidden}
+
+/* ── ana sayfa: tek sütun, sohbet dökümü gibi okunur ── */
+A .sayfa{max-width:720px!important;padding-top:0!important}
+A body{font-size:17px;line-height:1.6}
+A :is(h1,h2,h3,.ust-satir,.soru){font-family:var(--yazi)!important}
+A .ust-menu:has(+ .hero-v6),A .ust-menu:has(+ .beyin-bolum){margin-inline:0}
+A .bolum{padding-block:36px;border-top:0}
+A .bolum p + p{margin-top:14px}
+A h2.bas,A .kimlik-kutu{font:700 24px/1.25 var(--yazi)!important;letter-spacing:-.015em!important;margin-bottom:6px}
+A .kimlik-kutu{display:flex;align-items:center;gap:10px}
+A .kimlik-kutu svg{width:20px;height:16px}
+A .ust-satir{font:400 15px/1.4 var(--yazi)!important;color:var(--soluk)!important;margin-bottom:8px}
+A :is(.duz,.gorunen,.soru,.aciklama,.alt-etiket,.tarih-satiri,.sema-alt){font-size:17px;line-height:1.6}
+A .gorunen{font-weight:600}
+A .soru{font-size:19px!important;font-weight:600!important}
+A :is(.aciklama,.alt-etiket,.tarih-satiri,.sema-alt){color:var(--soluk);font-size:15px}
+/* kaynak izi = Claude satır içi kod çipi */
+A code,A code.k{font:500 .82em/1.5 var(--mono)!important;color:var(--pb2-kod)!important;background:var(--pb2-kod-zemin)!important;border:1px solid var(--cizgi);border-radius:7px;padding:1px 6px;white-space:nowrap}
+/* bağlantı: Claude mavisi değil, mürekkep + ince alt çizgi (vurgu değişmez) */
+A main :is(section,footer) a:not(.pill){color:var(--murekkep);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+
+/* robotlar zeminde: kutulu sahne kalkar, sinaps şeridi sayfa zemininde */
+A .beyin-bolum{width:auto!important;margin:0 0 8px!important;padding:0}
+A .beyin-sahne{display:none!important}
+A .beyin-ust{font:500 13.5px/1.4 var(--mono);margin-bottom:0;justify-content:flex-end}
+A .beyin-ust .beyin-durum{display:none}
+A .bb.bb-ana{margin:4px 0 0!important;border-radius:0;border-top:1px solid var(--cizgi);border-bottom:1px solid var(--cizgi)}
+A .bb-ana .bb-tuval{height:76px}
+A .bb-ana .bb-alt{border-top:0!important;min-height:44px;padding:0 0 6px;flex-wrap:nowrap}
+A .bb-ana .bb-alt button{flex:none;min-height:36px!important;padding:0 14px;border:0!important;border-radius:999px;background:var(--cip)!important;font:500 13px var(--mono)}
+A .bb-ana .bb-alt a{display:none}
+A .bb-ana .bb-durum{height:auto;flex:1 1 auto;min-width:0}
+A .bb-ana .bb-durum span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+@media (max-width:559px){A .bb-ana .bb-tuval{height:64px}A .bb.bb-ana{margin-inline:-20px!important}A .bb-ana .bb-alt{padding:0 20px 6px}}
+
+/* karşılama: Claude boş sohbet ekranı gibi ortada işaret + büyük soru */
+A .hero-v6{display:block!important;margin-inline:0!important;text-align:center;padding:40px 0 20px}
+A .hero-v6 > .pb2-isaret{display:block;width:44px;height:35px;margin:0 auto 22px}
+A .hero-v6 .ust-satir{margin-bottom:12px}
+A .hero-v6 h1{font-weight:700!important;font-size:clamp(30px,7.6vw,40px)!important;line-height:1.14!important;letter-spacing:-.025em!important;max-width:18em;margin:0 auto 14px!important;font-family:var(--yazi)!important}
+A .hero-v6 .alt{color:var(--soluk);margin:0 auto;max-width:34em}
+A .hero-v6 .eylem{justify-items:stretch!important;margin-top:28px!important;text-align:left}
+/* ana eylem = Claude yazma kutusu: metin + köşede turuncu gönder düğmesi */
+A .eylem .pill.vurgu,A .alt-cubuk .pill.vurgu{display:flex!important;align-items:flex-end;justify-content:space-between;gap:14px;width:100%;min-height:112px;padding:18px 14px 14px 20px!important;border-radius:28px!important;background:var(--pb2-kutu-yaz)!important;color:var(--murekkep)!important;border:1px solid var(--cizgi)!important;box-shadow:var(--pb2-golge)!important;font:400 17px/1.45 var(--yazi)!important;text-align:left;text-decoration:none!important}
+A .pill.vurgu > span:first-child{align-self:flex-start}
+A .pill.vurgu .tus{flex:none;width:44px;height:44px;border-radius:50%;background:#C85A3A;opacity:1!important;font-size:0!important;display:inline-block;-webkit-mask:none}
+A .pill.vurgu .tus::before{content:"";display:block;width:100%;height:100%;background:#fff;clip-path:polygon(50% 26%,72% 48%,66% 54%,54% 42%,54% 74%,46% 74%,46% 42%,34% 54%,28% 48%)}
+A .eylem .pill.vurgu:hover{border-color:var(--soluk)!important}
+A .bolum .eylem{margin-top:22px!important}
+A .bolum .eylem .pill.vurgu{min-height:0;align-items:center;padding:10px 10px 10px 20px!important}
+A .bolum .eylem .pill.vurgu > span:first-child{align-self:center}
+/* alt çubuk: sayfanın altına sabit yazma kutusu */
+A .alt-cubuk{background:linear-gradient(to top,var(--zemin) 62%,transparent)!important}
+A .alt-cubuk .pill.vurgu{max-width:720px;min-height:0;align-items:center;padding:10px 10px 10px 20px!important}
+A .alt-cubuk .pill.vurgu > span:first-child{align-self:center}
+A .alt-cubuk .pill.vurgu .tus,A .bolum .eylem .pill.vurgu .tus{width:40px;height:40px}
+/* "Ölçümü gör" = Claude "Running ›" satırı */
+A details.pencere summary{justify-content:flex-start;gap:8px;color:var(--soluk);text-decoration:none!important;font-size:17px}
+A details.pencere .ic,A .taban,A .kart,A .akis-uc .uc:not(.iz),A .iceride .kart{background:var(--kart)!important;border:1px solid var(--cizgi);border-radius:22px!important;box-shadow:none!important}
+A details.pencere .ic{font-size:17px;padding:16px 20px}
+
+/* ölçüm tablosu = Claude ayar kartı: üstte soluk bölüm adı, satırlar ince ayırıcıyla */
+A .taban{margin-top:30px!important;padding:6px 20px 12px!important;text-align:left}
+A .taban .etiket{font:400 15px/1.3 var(--yazi)!important;letter-spacing:0!important;text-transform:none!important;color:var(--soluk)!important;margin:10px 0 6px!important}
+A .taban table{font-size:17px}
+A .taban td{padding:13px 0;border-top:1px solid var(--cizgi)}
+A .taban tr:first-child td{border-top:0}
+A .taban td + td{font:600 17px var(--mono);width:1%}
+A .taban .sonra{font-size:15px}
+
+/* çalışan düzen: robotlar zeminde satır satır (kutu yok) */
+A .akis-uc{grid-template-columns:1fr!important;gap:12px!important}
+A .akis-uc .uc:not(.iz){padding:16px 20px}
+A .akis-uc .iz{flex-direction:row!important;padding:0 20px!important}
+A .akis-uc .hat{width:2px!important;height:28px!important}
+A .akis-uc .etiket{font:400 15px/1.3 var(--yazi)!important;letter-spacing:0!important;text-transform:none!important}
+A .akis-uc .buyuk{font-family:var(--yazi)!important;font-size:19px}
+A .akis-uc .robotlar{background:transparent!important;border:0!important;padding:4px 0!important}
+A .serit-robot{padding:12px 0;border-top:1px solid var(--cizgi)}
+A .serit-robot .ad{font-size:17px}
+A .serit-robot .nokta{width:10px;height:10px}
+A .calisan-durum{font-size:15px;color:var(--soluk)}
+
+/* kayıt listesi = Claude madde işaretli döküm */
+A ul.kayit{list-style:none;padding:0;margin-top:14px;display:grid;gap:14px}
+A ul.kayit > li{position:relative;padding-left:26px;font-size:17px;line-height:1.6;border:0!important;background:none!important}
+A ul.kayit > li::before{content:"";position:absolute;left:8px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--murekkep)}
+A ol.madde{padding-left:26px}
+A ol.madde li{font-size:17px;line-height:1.6;margin-top:10px}
+A .serit{border-radius:18px;background:var(--cip)!important;color:var(--murekkep);padding:14px 18px!important;display:grid!important;gap:6px;font-size:15px}
+A .serit > span{padding:0!important;margin:0!important}
+A .olcum-sifir{background:var(--kart)!important;border:1px solid var(--cizgi)!important;border-radius:22px!important;color:var(--murekkep)!important;padding:16px 20px!important;font-size:17px;line-height:1.6}
+
+/* teklif kartları = ayar kartları */
+A .kartlar{gap:14px}
+A .kart{padding:18px 20px!important}
+A .kart .no{font:400 15px/1.3 var(--yazi)!important;color:var(--soluk)!important}
+A .kart h3{font:700 19px/1.3 var(--yazi)!important}
+A .kart p{font-size:17px!important;line-height:1.6}
+A .kart.onerilen{outline:0!important;border-color:var(--murekkep)!important}
+A .rozet-one{display:inline-block;font:600 13px/1 var(--yazi);padding:6px 10px;border-radius:999px;background:var(--pb2-hap2);color:var(--murekkep)}
+
+/* SSS = gruplanmış ayar satırları, sağda ok */
+A .sss details{background:var(--kart);border:1px solid var(--cizgi)!important;border-radius:0;padding:0 20px!important;margin-top:-1px}
+A .sss details:first-of-type{border-radius:22px 22px 0 0;margin-top:14px}
+A .sss details:last-of-type{border-radius:0 0 22px 22px}
+A .sss summary{font:400 17px/1.35 var(--yazi)!important;min-height:56px;padding:14px 0!important;justify-content:space-between}
+A .sss summary::before{display:none!important}
+A .sss summary::after{content:"";flex:none;width:8px;height:8px;border-right:1.6px solid var(--soluk);border-bottom:1.6px solid var(--soluk);transform:rotate(-45deg);transition:transform .2s}
+A .sss details[open] summary::after{transform:rotate(45deg)}
+A .sss .cevap{padding:0 0 16px!important;font-size:17px!important}
+
+/* teşhis formu = Claude ayar kartı + iOS anahtarı + koyu hap */
+A .form{gap:0!important;background:var(--kart);border:1px solid var(--cizgi);border-radius:22px;padding:8px 20px 20px;margin-top:18px}
+A .form label:not(.kutu){font:400 15px/1.3 var(--yazi)!important;color:var(--soluk);padding-top:14px}
+A .form input:not([type=checkbox]){border:0!important;border-bottom:1px solid var(--cizgi)!important;border-radius:0!important;background:transparent!important;padding:8px 0 12px!important;font:400 17px var(--yazi)!important}
+A .form input:not([type=checkbox]):focus{outline:0;border-bottom-color:var(--murekkep)!important}
+A .form .kvkk{margin-top:14px}
+A .teshis .kutu{align-items:center!important;justify-content:space-between;gap:14px!important;font-size:15px!important;padding:14px 0;flex-direction:row-reverse}
+A .teshis .kutu input{-webkit-appearance:none;appearance:none;width:51px!important;height:31px!important;margin:0!important;border-radius:999px;background:var(--pb2-anahtar,#C5C5C7);position:relative;cursor:pointer;transition:background .2s}
+A .teshis .kutu input::before{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.18);transition:transform .2s}
+A .teshis .kutu input:checked{background:var(--pb2-anahtar-acik)}
+A .teshis .kutu input:checked::before{transform:translateX(20px)}
+A .teshis .kutu input:focus-visible{outline:2px solid var(--murekkep);outline-offset:2px}
+A .teshis button.pill,A .onay .pill,A .sohbet-pencere .pill{background:var(--pb2-hap)!important;color:var(--pb2-hap-yazi)!important;box-shadow:none!important;min-height:56px;font:600 17px/1 var(--yazi)!important;border-radius:999px!important}
+A .teshis small{display:block;margin-top:12px;font-size:14px;color:var(--soluk)}
+
+/* alt bilgi: çekmecedeki "Recents" gibi soluk grup adları */
+A .alt-bilgi{text-align:left!important;border-top:1px solid var(--cizgi);font-size:15px!important}
+A .alt-bilgi .grup b{font:400 14px/1.3 var(--yazi)!important;letter-spacing:0!important;text-transform:none!important;margin-bottom:4px}
+A .alt-bilgi a{color:var(--murekkep)!important}
+A .alt-bilgi .imza{text-align:left!important;font-size:13px}
