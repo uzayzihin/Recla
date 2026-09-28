@@ -102,6 +102,23 @@ test('gaggiamilano: 30 sorunun 30\'u basılı, q15 fiyat sözcüklü sorgu dahil
   }
 });
 
+// Şef ae7a05 (28 Eyl, #108 canlı ölçümü): /gaggiamilano canlıda "Gaccia" 1 · "Gaggia" 21. Marka Gaggia (çift g; alan adı
+// gaggiamilano.com.tr); "gaccia" yalnız kullanıcının yazımı, sayfada 0. Kaynağında (kart) düzeltilir, üreticiden basılır.
+test('gaggiamilano: marka yazımı tek ("Gaccia" 0), ölçülmemiş "2022\'den SGT" 0', () => {
+  const g = gorunen(oku('gaggiamilano')) + ' ' + [...oku('gaggiamilano').matchAll(/content="([^"]*)"/g)].map((m) => m[1]).join(' ');
+  assert.equal((g.match(/gaccia/gi) || []).length, 0, 'sayfada "Gaccia"');
+  // Distribütör geçmişinde ölçülen yalnız 2018-2021 Globally (gaggiaturkiye.com "31.12.2021 tarihinde son bulmuştur").
+  assert.equal(/2022'den SGT/.test(g), false, 'ölçülmemiş yıl');
+});
+
+// Denetçi (#108): satoshiskeyboard kartı "http/https 01:37'de 000" diyordu; aynı dakikada ALAN-ADI-KURULUM ölçümü http 200 (park),
+// yalnız https 000. Bayat ölçüm sayfada 0; http ve https ayrı söylenir.
+test('satoshiskeyboard: http/https tek "000" cümlesi yok, http 200 ayrı', () => {
+  const g = gorunen(oku('satoshiskeyboard'));
+  assert.equal(/http\/https 01:37'de 000/.test(g), false, 'bayat 000 cümlesi');
+  assert.match(g, /(?<![\p{L}])http 200/u, 'http 200 (park) ölçümü yok (küçük harfle: "Http" değil)');
+});
+
 test('site haritası, llms.txt ve başka sayfa yeni portalları anmaz', () => {
   for (const f of ['sitemap.xml', 'llms.txt']) {
     const t = readFileSync(path.join(KOK, f), 'utf8');
