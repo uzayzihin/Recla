@@ -77,6 +77,7 @@ A .beyin-bolum{width:auto!important;margin:0 0 8px!important;padding:0}
 A .beyin-sahne{display:none!important}
 A .beyin-ust{font:500 13.5px/1.4 var(--mono);margin-bottom:0;justify-content:flex-end}
 A .beyin-ust .beyin-durum{display:none}
+@media (max-width:420px){A .beyin-ust a{font-size:12px;white-space:nowrap}}
 A .bb.bb-ana{margin:4px 0 0!important;border-radius:0;border-top:1px solid var(--cizgi);border-bottom:1px solid var(--cizgi)}
 A .bb-ana .bb-tuval{height:76px}
 A .bb-ana .bb-alt{border-top:0!important;min-height:44px;padding:0 0 6px;flex-wrap:nowrap}
