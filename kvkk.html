@@ -26,7 +26,41 @@
 </head>
 <body>
 
-<header class="rc-legal__top"><a class="rc-legal__brand" href="/"><svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg><span class="rc-legal__brand-text"><b>Recla</b><small>Strategic Marketing · Reader Claude</small></span></a><nav class="rc-legal__nav"><a href="/">Ana sayfa</a><a href="/app">Giriş</a><a href="/geo">GEO robotu</a><a href="/robots/hareket">Koşu klavyesi</a><a href="/hakkimizda">Hakkımızda</a><a href="/iletisim">İletişim</a></nav></header>
+<header class="rc-legal__top ust-menu"><style>.rc-legal__top{--kart:var(--surface);--cizgi:var(--hairline);--murekkep:var(--ink);--soluk:var(--muted);--vurgu:var(--gold);--vurgu-metin:var(--gold-metin);--golge:0 2px 14px rgba(0,0,0,.07);--golge-buyuk:0 6px 20px rgba(0,0,0,.14);--sans:inherit;--mono:ui-monospace,Menlo,monospace}
+.rc-legal__top.ust-menu{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center}
+.rc-legal__top.ust-menu .rc-legal__brand{flex:0 1 auto}
+.ust-menu{flex-wrap:wrap;row-gap:10px;margin-bottom:28px}
+.ust-menu .marka-bag{display:flex;align-items:center;gap:12px;text-decoration:none;min-height:44px}
+.ust-menu .ucu{margin-left:auto;display:flex;align-items:center;gap:8px}
+.menu-dugme.simge{width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-color:transparent;background:transparent}
+.menu-dugme.simge svg{width:22px;height:22px;display:block;overflow:visible}
+.menu-dugme.simge path{stroke:currentColor;stroke-width:1.5;stroke-linecap:round;fill:none;transform-box:view-box;transform-origin:11px 11px;transition:transform .2s cubic-bezier(.32,.72,.33,1)}
+.menu-dugme.simge[aria-expanded="true"] .c1{transform:translateY(3px) rotate(45deg)}
+.menu-dugme.simge[aria-expanded="true"] .c2{transform:translateY(-3px) rotate(-45deg)}
+@media (prefers-reduced-motion:reduce){.menu-dugme.simge path{transition:none}}
+.ust-menu{position:relative}
+@media (min-width:1100px){.ust-menu .menu-panel{position:absolute;right:0;top:calc(100% - 18px);width:340px;z-index:25;box-shadow:var(--golge-buyuk)}}
+.menu-panel a.giris small{font-family:var(--mono);font-size:12.5px}
+.menu-panel .dil-min{position:static;justify-self:start;display:flex;align-items:center;gap:0;background:none;border:0;border-radius:0;padding:0;margin:6px 0 2px;box-shadow:none}
+.menu-panel .dil-min:hover,.menu-panel .dil-min:focus-within{box-shadow:none}
+.dil-min button{background:none;border:0;border-radius:0;min-width:36px;min-height:44px;padding:0 4px;color:var(--soluk);font:500 13px/1 var(--sans);letter-spacing:.04em;cursor:pointer}
+.dil-min button[aria-pressed="true"]{background:none;color:var(--murekkep);font-weight:700}
+.dil-min .ayir{color:var(--soluk);font-size:13px;opacity:.6}
+.menu-dugme{border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);font:600 14px/1 var(--sans);border-radius:99px;padding:0 16px;min-height:44px;cursor:pointer}
+.menu-dugme:focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
+.menu-panel{flex-basis:100%;display:grid;gap:2px;background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:10px 14px}
+html.js .menu-panel{display:none}
+html.js .menu-panel.acik{display:grid}
+.menu-panel a{display:block;padding:12px 4px;min-height:44px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--cizgi)}
+.menu-panel a small{display:block;font-weight:400;font-size:13.5px;color:var(--soluk);margin-top:2px}
+.menu-panel a.silik{font-weight:400;font-size:14px;color:var(--soluk);border-bottom:0}
+.menu-kapat{justify-self:end;border:0;background:transparent;color:var(--soluk);font:600 14px/1 var(--sans);min-height:44px;min-width:44px;cursor:pointer}
+html:not(.js) .menu-kapat{display:none}
+</style><script>document.documentElement.classList.add("js")</script><a class="rc-legal__brand" href="/" aria-label="Recla · ana sayfa"><svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg><span class="rc-legal__brand-text"><b>Recla</b><small>Strategic Marketing · Reader Claude</small></span></a><div class="ucu"><button type="button" class="menu-dugme simge" data-menu aria-expanded="false" aria-controls="menu-panel" aria-label="Menü"><svg viewBox="0 0 22 22" aria-hidden="true"><path class="c1" d="M4 8h14"/><path class="c2" d="M4 14h14"/></svg></button></div><nav id="menu-panel" class="menu-panel" aria-label="Ana menü"><button type="button" class="menu-kapat" data-menu-kapat>Kapat <span aria-hidden="true">×</span></button><a href="/app">Giriş</a><a href="/geo">GEO robotu</a><a href="/robots/hareket">Koşu klavyesi</a><a href="/hakkimizda">Hakkımızda</a><a href="/iletisim">İletişim</a><a class="silik" href="/yatirimci">Recla'ya yatırım</a></nav><script>(function(){var b=document.querySelector("[data-menu]"),p=document.getElementById("menu-panel");if(!b||!p)return;
+function ac(x){p.classList.toggle("acik",x);b.setAttribute("aria-expanded",x?"true":"false");}
+b.addEventListener("click",function(){ac(!p.classList.contains("acik"));});
+p.addEventListener("click",function(e){if(e.target.closest("a"))ac(false);if(e.target.closest("[data-menu-kapat]")){ac(false);b.focus();}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&p.classList.contains("acik")){ac(false);b.focus();}});})();</script></header>
 
 <main>
   <h1>KVKK Aydınlatma Metni</h1>
