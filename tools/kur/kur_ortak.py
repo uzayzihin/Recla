@@ -677,7 +677,13 @@ MENU_CSS = """
 .ust-menu .marka-bag{display:flex;align-items:center;gap:12px;text-decoration:none;min-height:44px}
 .ust-menu .ucu{margin-left:auto;display:flex;align-items:center;gap:8px}
 .menu-dugme.simge{width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-color:transparent;background:transparent}
-.menu-dugme.simge svg{width:22px;height:22px;display:block}
+.menu-dugme.simge svg{width:22px;height:22px;display:block;overflow:visible}
+.menu-dugme.simge path{stroke:currentColor;stroke-width:1.5;stroke-linecap:round;fill:none;transform-box:view-box;transform-origin:11px 11px;transition:transform .2s cubic-bezier(.32,.72,.33,1)}
+.menu-dugme.simge[aria-expanded="true"] .c1{transform:translateY(3px) rotate(45deg)}
+.menu-dugme.simge[aria-expanded="true"] .c2{transform:translateY(-3px) rotate(-45deg)}
+@media (prefers-reduced-motion:reduce){.menu-dugme.simge path{transition:none}}
+.ust-menu{position:relative}
+@media (min-width:1100px){.ust-menu .menu-panel{position:absolute;right:0;top:calc(100% - 18px);width:340px;z-index:25;box-shadow:var(--golge-buyuk)}}
 .menu-panel a.giris small{font-family:var(--mono);font-size:12.5px}
 .menu-panel .dil-min{position:static;justify-self:start;display:flex;align-items:center;gap:0;background:none;border:0;border-radius:0;padding:0;margin:6px 0 2px;box-shadow:none}
 .menu-panel .dil-min:hover,.menu-panel .dil-min:focus-within{box-shadow:none}
@@ -704,7 +710,8 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&p.classList
 # girisi olsun, altinda GEO Robot olsun" · TR/EN "inanilmaz bir sekilde minmalistlestir". K57 (28 Eyl ders kararı: /app menü
 # hedefi olmaz) ile çelişir; kullanıcının 05:4x birebir sözü sonradır. Giriş bağlantısının metni YENİ anahtardır ve sayfanın
 # sonunda doldurulur (menu_giris): mevcut anahtarların numarası kaymaz, metin karşılaştırması anahtar anahtar yapılır.
-MENU_SIMGE = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7.5h16M3 14.5h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>'
+# R3: simge TR · EN ile aynı dilde: 1.5 çizgi (13 px yazının gövde kalınlığı), iki çizgi açılınca ×'e döner (aria-expanded).
+MENU_SIMGE = ('<svg viewBox="0 0 22 22" aria-hidden="true"><path class="c1" d="M4 8h14"/><path class="c2" d="M4 14h14"/></svg>')
 MENU_GIRIS_YER = "@@MENU_GIRIS@@"
 def menu_giris(m, govde):
     S = m.s

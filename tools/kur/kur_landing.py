@@ -128,6 +128,8 @@ LANDING_CSS = """
 .hero-v6 .alt{font-size:17px;color:var(--soluk);max-width:36em}
 .hero-v6 .eylem{margin-top:22px;display:grid;gap:12px;justify-items:start}
 .pill .tus{font-size:14px;opacity:.8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pill.vurgu{color:#1B1A17}}
+:root[data-theme="dark"] .pill.vurgu{color:#1B1A17}
 .taban{margin-top:20px;background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:14px 18px}
 .taban .etiket{font:600 12px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--vurgu-metin);margin-bottom:8px}
 .taban table{width:100%;border-collapse:collapse;font-size:15px}
@@ -164,23 +166,38 @@ details.pencere .ic{background:var(--kart);border-radius:22px;box-shadow:var(--g
 .sss summary{cursor:pointer;padding:14px 0;font-weight:600;min-height:44px}
 .sss .cevap{padding-bottom:14px}
 .son-v6 h2{margin-bottom:6px}
+.bolum h2.bas{margin-bottom:4px}
 .alt-bilgi{margin-top:36px;padding-top:24px;border-top:1px solid var(--cizgi);display:grid;gap:14px;font-size:13px;line-height:1.6;color:var(--soluk);text-align:center}
 .alt-bilgi a{color:var(--soluk);text-underline-offset:3px;display:inline-block;min-height:24px;line-height:24px}
 .alt-bilgi .grup b{display:block;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin-bottom:2px}
 .alt-bilgi .imza{margin-top:14px}
 .sohbet-dugmesi{position:fixed;right:calc(@@SAG@@px + env(safe-area-inset-right,0px));bottom:calc(@@ALT@@px + env(safe-area-inset-bottom,0px));z-index:30;width:@@CAP@@px;height:@@CAP@@px;border-radius:50%;border:0;background:var(--pill);box-shadow:var(--golge-buyuk);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform @@HOVER@@ms cubic-bezier(.33,0,0,1)}
 .sohbet-dugmesi:hover{transform:scale(1.1)}
+.alt-cubuk{padding-right:calc(@@SAG@@px + @@CAP@@px + 12px + env(safe-area-inset-right,0px))}
+@media (min-width:1100px){.alt-cubuk{display:none}}
 .sohbet-dugmesi svg{width:@@SIMGE@@px;height:@@SIMGE@@px}
 html.js .sohbet-dugmesi:not(.cikti){opacity:0;visibility:hidden}
 @media (prefers-reduced-motion:reduce){.sohbet-dugmesi{transition:none}}
 .sohbet-dugmesi:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
 .sohbet-pencere{position:fixed;right:calc(@@SAG@@px + env(safe-area-inset-right,0px));bottom:calc(@@PENCERE@@px + env(safe-area-inset-bottom,0px));z-index:30;width:min(360px,calc(100vw - 28px));background:var(--kart);border-radius:22px;box-shadow:var(--golge-buyuk);padding:16px 18px;display:grid;gap:10px;font-size:15.5px}
 .sohbet-pencere .kapat{justify-self:end;border:0;background:transparent;color:var(--soluk);font:600 14px/1 var(--sans);min-height:44px;min-width:44px;cursor:pointer}
-@media (min-width:1100px){.sayfa{max-width:760px}}
+@media (min-width:1100px){.sayfa{max-width:760px}
+  /* R3 · 1280 ilk ekran: cobratate 1280'de iki sütun, okuma bloğu 535–742 px (Bilinc/recla/prototip-genislik/cobratate/olcum-bolum.json).
+     Hero 1160 px kapsayıcıda iki sütun (metin ~620 · taban tablosu 420); başlık aynı hizaya; alttaki bölümler 720 px okuma sütununda kalır. */
+  .hero-v6{display:grid;grid-template-columns:minmax(0,1fr) 420px;column-gap:64px;align-items:start;margin-inline:calc(50% - min(580px, 50vw - 32px))}
+  .hero-v6 > *{grid-column:1}
+  .hero-v6 > .taban{grid-column:2;grid-row:1 / span 4;margin-top:6px}
+  .hero-v6 h1{font-size:46px;line-height:1.08}
+  .ust-menu:has(+ .hero-v6){margin-inline:calc(50% - min(580px, 50vw - 32px))}
+}
 """
 
 SOHBET_JS = """(function(){var b=document.querySelector("[data-sohbet]"),p=document.getElementById("sohbet-penceresi");if(!b||!p)return;
 setTimeout(function(){b.classList.add("cikti");},@@GECIKME@@);
+(function(){var c=document.querySelector("[data-alt-cubuk]"),h=document.querySelector("#hero .pill"),s=document.getElementById("son");if(!c||!h||!s||!("IntersectionObserver" in window))return;
+var hg=true,sg=false;function g(){c.hidden=hg||sg;}
+new IntersectionObserver(function(es){es.forEach(function(x){hg=x.isIntersecting;});g();}).observe(h);
+new IntersectionObserver(function(es){es.forEach(function(x){sg=x.isIntersecting;});g();},{threshold:0.05}).observe(s);})();
 function ac(x){p.hidden=!x;b.setAttribute("aria-expanded",x?"true":"false");if(x){var f=p.querySelector("a,button");if(f)f.focus();}}
 b.addEventListener("click",function(){ac(p.hidden);});
 p.querySelector("[data-kapat]").addEventListener("click",function(){ac(false);b.focus();});
@@ -192,8 +209,8 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!p.hidden){
 # (plan-anlik/20260928-TIP-PROTOTIPI-R2/cobratate.md). JS kapalıyken düğme hep görünür (gizleme yalnız html.js altında).
 # Ölçüm (cobratate.com, 28 Eyl, başsız Chromium 3 tur): Intercom düğmesi zamanla çıkar (setTimeout 5000 + yükleme): 1280'de
 # 6496 ms, 375'te 6758-7306 ms · kaydırma tetik değil · geçişsiz anında belirir · 48×48 · sağ/alt 20 px · hover 250 ms %110.
-# Şimdiki düğme 56 px → 48 px. Ders S279IbBN bu konuyu kapsamıyor (altyazı + OCR'da chat/pop up/appear/delay 0).
-SOHBET = dict(CAP=48, SIMGE=30, SAG=20, ALT=20, HOVER=250, GECIKME=6500)
+# Şimdiki düğme 56 px → 48 px. R3: simge 30 → 40 px (ana logonun kafası kutunun ~%60'ı; 30 px'te kafa ~18 px kalıyordu). Ders S279IbBN bu konuyu kapsamıyor (altyazı + OCR'da chat/pop up/appear/delay 0).
+SOHBET = dict(CAP=48, SIMGE=40, SAG=20, ALT=20, HOVER=250, GECIKME=6500)
 SOHBET["PENCERE"] = SOHBET["ALT"] + SOHBET["CAP"] + 10
 def sohbet_doldur(s):
     for k_, v_ in SOHBET.items():
@@ -258,7 +275,7 @@ def landing(takvim=""):
     # 2.4 · KANIT (2.4a kayıt · 2.4b içeriden görünen · 2.4c sayaç şeridi)
     b.append('<section class="bolum" id="kanit">'
       '<p class="ust-satir">' + S("Sırada ne olacak, merak ediyor musun?", "Want to know what happens next?") + '</p>'
-      '<h2>' + S("Robotların kaydını oku", "Read the robots' log") + '</h2>'
+      '<h2 class="bas">' + S("Robotların kaydını oku", "Read the robots' log") + '</h2>'
       '<p class="tarih-satiri">' + S("Sayıların ölçüm günü: %s" % OLCUM["tarih_tr_uzun"], "Numbers measured on: %s" % OLCUM["tarih_en_uzun"]) + '</p>'
       '<ul class="kayit">'
       '<li>' + S("Recla'yı Recla'nın robotları inşa ediyor ve çalıştırıyor: site robotunun %d koşusu açık kayıtta." % site_kosu,
@@ -300,7 +317,7 @@ def landing(takvim=""):
       '</section>')
 
     # 2.5 · PROBLEM
-    b.append('<section class="bolum" id="problem"><h2>' + S("Müşterilerin seni nerede arıyor?", "Where are your customers looking for you?") + '</h2>'
+    b.append('<section class="bolum" id="problem"><h2 class="bas">' + S("Müşterilerin seni nerede arıyor?", "Where are your customers looking for you?") + '</h2>'
       '<p class="gorunen" style="margin-top:12px">' + S("Bir müşteri yapay zekâya hangi işletmeyi seçeceğini sorarsa, cevapta senin adın var mı?",
                                                       "If a customer asks an AI which business to choose, is your name in the answer?") + ' ' + k("zwJyUuIr", "Fmh06z0L") + '</p>'
       '<p class="gorunen">' + S("Reklam çalışabilir, site güzel olabilir. Ama soruyu soran kişi cevapta seni görmüyorsa, seni aramaz.",
@@ -334,7 +351,7 @@ def landing(takvim=""):
              ("Robotların ne yaptığı, ne öğrendiği ve sırada ne olduğu üç satırlık raporla gelir.", "What the robots did, what they learned and what comes next arrives as a three-line report."))
     b.append('<section class="bolum" id="fayda">'
       '<p class="ust-satir">' + S("Bulunmayı hak ediyorsun:", "You deserve to be found:") + '</p>'
-      '<h2>' + S("Para getiren işini güçlendir.", "Upgrade the work that brings your money in.") + '</h2>'
+      '<h2 class="bas">' + S("Para getiren işini güçlendir.", "Upgrade the work that brings your money in.") + '</h2>'
       '<p class="duz" style="margin-top:12px">' + S("Para getiren iş = trafik + o trafiğin müşteriye dönmesi. İşe kaçağı ölçerek başlarım.",
                                                   "Money in = traffic + a way for that traffic to convert. I start by measuring where it leaks.") + ' ' + k("e5bkcnDJ") + '</p>'
       '<p class="duz" style="margin-top:12px"><b>' + S("GEO işini seçersen aboneliğinde kuracağım şey bu:", "If you pick the GEO work, this is what I'd set up in your subscription:") + '</b></p>'
@@ -343,7 +360,7 @@ def landing(takvim=""):
       '<div class="eylem" style="margin-top:16px">' + dugme() + '</div></section>')
 
     # 2.8 · MİSYON · nasıl çalışır (K51: "üç adım", robot sayısı yok)
-    b.append('<section class="bolum" id="misyon"><h2>' + S("Recla'nın misyonu", "Recla's mission") + '</h2>'
+    b.append('<section class="bolum" id="misyon"><h2 class="bas">' + S("Recla'nın misyonu", "Recla's mission") + '</h2>'
       '<p class="gorunen" style="margin-top:12px">' + S("Recla, bir işletmeye yapay zekânın onun hakkında neyi okuduğunu ve neyi okumadığını göstermek için var.",
                                                       "Recla exists to show a business what AI reads about it, and what it doesn't.") + ' ' + k("oAsDFGO7") + '</p>'
       '<p class="duz" style="margin-top:12px">' + S("%s adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen müşteri takip edilir." % AD[0].capitalize(),
@@ -360,7 +377,7 @@ def landing(takvim=""):
       '<p class="gorunen" style="margin-top:12px">' + S("Hedef: cevapta senin adın.", "The goal: your name in the answer.") + '</p></section>')
 
     # 2.9 · TEKLİF
-    b.append('<section class="bolum" id="teklif"><h2>' + S("Nasıl başlanır", "How it starts") + '</h2>'
+    b.append('<section class="bolum" id="teklif"><h2 class="bas">' + S("Nasıl başlanır", "How it starts") + '</h2>'
       '<div class="kartlar">'
       '<div class="kart"><div class="no">' + S("adım 1 · ücretsiz", "step 1 · free") + '</div><h3>' + S("Müşteri Kaçağı Teşhisi", "Customer-Leak Diagnosis") + '</h3><p>'
       + S("Müşteri kaçağı teşhisi: on beş dakikalık görüşme. Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır. Ücretsiz; bir firma için bir kez; yükümlülük yok.",
@@ -391,7 +408,7 @@ def landing(takvim=""):
       '<div class="eylem" style="margin-top:16px">' + dugme() + '</div></section>')
 
     # 2.10a · İTİRAZ
-    b.append('<section class="bolum" id="itiraz"><h2>' + S("Söylenmemiş şey yok", "Nothing left unsaid") + '</h2>'
+    b.append('<section class="bolum" id="itiraz"><h2 class="bas">' + S("Söylenmemiş şey yok", "Nothing left unsaid") + '</h2>'
       '<p class="duz" style="margin-top:12px">' + S("Henüz hiçbir müşteriye sonuç üretilmedi. Kurulu %d sistemin kanıtı, Recla'nın kendi işinde çalışmış olmaları: kanıt müşteride değil, Recla'da ölçüldü." % OLCUM["skill"],
                                                   "No client result has been produced yet. The proof for the %d installed systems is that they've worked in Recla's own business: it was measured at Recla, not at a client." % OLCUM["skill"]) + ' ' + k("UlyZHxIs", "XJUqWH34") + '</p>'
       '<p class="duz">' + S("Müşterinin sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.",
@@ -408,7 +425,7 @@ def landing(takvim=""):
         ek = ('<p><a href="' + bag[0] + '">' + S(bag[1], bag[2]) + '</a></p>') if bag else ''
         return ('<details><summary>' + S(q_tr, q_en) + '</summary><div class="cevap"><p>' + S(c_tr, c_en)
                 + ((' ' + k(*ids)) if ids else '') + '</p>' + ek + '</div></details>')
-    b.append('<section class="bolum sss" id="sss"><h2>' + S("Sık sorulanlar", "Frequently asked") + '</h2>'
+    b.append('<section class="bolum sss" id="sss"><h2 class="bas">' + S("Sık sorulanlar", "Frequently asked") + '</h2>'
       + sss("Ne kadar tutar?", "How much does it cost?",
             "Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
             "The diagnosis is free. The first case is free, once for one firm. The price of the Starter and of the subscription is given in the call, after the scope is written.", ("01M1A5A5",))
@@ -441,13 +458,13 @@ def landing(takvim=""):
       + '</section>')
 
     # 2.11 · HAKKIMIZDA A (kısa). #kurucu-anlatimi basılmadı: OLGULAR'da 2022 satırı yok, kullanıcı "evet"i bekliyor (A5).
-    b.append('<section class="bolum" id="hakkimizda"><h2>' + S("Baştan sona Reader", "A Reader in full") + '</h2>'
+    b.append('<section class="bolum" id="hakkimizda"><h2 class="bas">' + S("Baştan sona Reader", "A Reader in full") + '</h2>'
       '<p class="duz" style="margin-top:12px">' + S("Recla, %s'nin ürünü. Şirket %s'ta. Kurucu: %s." % (KASE["yasal"], KASE["yer"], KASE["kurucu"]),
                                                   "Recla is a product of %s. The company is based at %s. Founder: %s." % (KASE["yasal"], KASE["yer"], KASE["kurucu"])) + '</p>'
       '<p class="kayit-bag"><a href="/hakkimizda">' + S("Hakkımızda →", "About →") + '</a></p></section>')
 
     # 2.12 · SON (form burada; bütün düğmeler buraya iner)
-    b.append('<section class="bolum son-v6" id="son"><h2>' + S("Adın cevapta var mı? Öğrenmenin yolu on beş dakika.", "Is your name in the answer? Finding out takes fifteen minutes.") + '</h2>'
+    b.append('<section class="bolum son-v6" id="son"><h2 class="bas">' + S("Adın cevapta var mı? Öğrenmenin yolu on beş dakika.", "Is your name in the answer? Finding out takes fifteen minutes.") + '</h2>'
       + teshis_formu(m, S, CTA_TR, CTA_EN, takvim)
       + '<p class="aciklama" style="margin-top:12px">' + S("Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok.", "Name, phone, business name. Free, once, no obligation.") + '</p></section>')
 
@@ -486,6 +503,10 @@ def landing(takvim=""):
       '<a class="pill" href="%s">' % HEDEF + S("Müşteri kaçağı teşhisi formunu aç", "Open the customer-leak diagnosis form") + '</a></div>')
     # R2: sohbet düğmesinin ölçüleri ve çıkış anı tek yerde (SOHBET); menüdeki giriş bağlantısı yeni anahtarlarla en sonda.
 
+    # R3 · yapışkan alt çubuk (eski tip, cedacdb kur_k.py:247): YENİ METİN YOK, hero düğmesinin anahtarı yeniden kullanılır.
+    # Görünür: hero düğmesi ekrandan çıkınca; gizli: form (#son) görünürken. Masaüstünde yok (ilk ekranda düğme hep var).
+    kc = next(k_ for k_, v_ in m.tr.items() if v_ == CTA_TR)
+    b.append('<div class="alt-cubuk" data-alt-cubuk hidden><a class="pill vurgu" href="%s"><span data-i18n="%s">%s</span></a></div>' % (HEDEF, kc, CTA_TR))
     govde = menu_giris(m, "".join(b))
     # v6 2.4a satır 4 ("izler N ayrı talimata gider") basılmadı: soğuk okur (28 Eyl) "benim için ne anlama geldiğini hiç
     # anlamadım" dedi; sayı /robots'ta duruyor. dkgzCY1z "Is it going to be misunderstood?"
