@@ -704,7 +704,8 @@ def kuyruk(S):
     tr_, en_ = S.tr, S.en
     if getattr(S, "ikiz_url", None):
         tr_, en_ = (S.tr, {}) if S.dil == "tr" else ({}, S.en)
-    return ("<script>\n" + kim_kirp(S.idler) + "\n</script>\n<script>\n"
+    from kur_ortak import ortak_alt, MENU_JS   # R4: ortak alt bilgi + menü (dil sayfanın dili)
+    return (ortak_alt(dil=S.dil) + "<script>\n" + MENU_JS + "\n</script>\n<script>\n" + kim_kirp(S.idler) + "\n</script>\n<script>\n"
             + TOGGLE_CEVAP.replace("__TR__", sozluk_js(tr_)).replace("__EN__", sozluk_js(en_)).replace("__V__", S.dil)
             + "\n</script>\n<script>\n" + HAREKET + "\n</script>\n")
 
@@ -1043,7 +1044,7 @@ def cevap_sayfasi(s, Y, hedef=None):
     adimlar = [("/", "recla.app", "recla.app"), ("/cevaplar", "Cevaplar", "Answers"), (None, son[0], son[1])]
     S.ilk_sss = (S.v(*s["soru"]), S.v(s["kisa"]["tr"], s["kisa"]["en"]))
     S.ikiz_url = ("/cevap/" + ikiz["slug"]) if ikiz else None
-    parca = [JS_ISARET, '<main class="sayfa">', ust(None), dil_dugmesi(s["dil"], S.ikiz_url), yol_izi(S, adimlar),
+    parca = [JS_ISARET, '<main class="sayfa">', ust(None, dil=s["dil"]), dil_dugmesi(s["dil"], S.ikiz_url), yol_izi(S, adimlar),
              '<section class="hero">',
              '<p class="eksen"%s>%s · %s</p>' % (giris(1), S.s(eks[0], eks[1]), S.s(asm[0], asm[1])),
              "<h1%s>%s</h1>" % (giris(2), S.s(*s["soru"])),
@@ -1091,7 +1092,7 @@ def dizin_sayfasi(Y):
     S = Sayfa("tr", Y)
     url = SITE + "/cevaplar"
     adimlar = [("/", "recla.app", "recla.app"), (None, "Cevaplar", "Answers")]
-    parca = [JS_ISARET, '<main class="sayfa">', ust(None), dil_dugmesi("tr"), yol_izi(S, adimlar), '<section class="hero">',
+    parca = [JS_ISARET, '<main class="sayfa">', ust(None, dil="tr", kendi="/cevaplar"), dil_dugmesi("tr"), yol_izi(S, adimlar), '<section class="hero">',
              "<h1%s>%s</h1>" % (giris(1), S.s(*D["h1"])),
              '<p class="kisa"%s>%s%s</p>' % (giris(2), S.s(D["giris"]["tr"], D["giris"]["en"]), S.iz(D["giris"]["iz"])),
              '<p class="yazan">%s%s</p>' % (S.s(D["olcum"]["tr"], D["olcum"]["en"]), S.iz(D["olcum"]["iz"])),
@@ -1290,7 +1291,7 @@ def vaka_sayfasi(Y, M):
     def liste(ps):
         return '<ul class="liste">%s</ul>' % "".join("<li>%s%s</li>" % (S.s(p["tr"], p["en"]), S.iz(p["iz"])) for p in ps)
     no = V["ne_ogrendik"]
-    parca = [JS_ISARET, '<main class="sayfa">', ust(None), dil_dugmesi("tr"), yol_izi(S, adimlar), '<section class="hero">',
+    parca = [JS_ISARET, '<main class="sayfa">', ust(None, dil="tr", kendi="/cevaplar"), dil_dugmesi("tr"), yol_izi(S, adimlar), '<section class="hero">',
              "<h1%s>%s</h1>" % (giris(1), S.s(*V["h1"])),
              '<p class="vaka-rozet"%s><span class="rozetli" role="note">%s</span></p>' % (giris(2), S.s(*V["rozet"])),
              '<p class="kisa"%s>%s%s</p>' % (giris(3), S.s(V["giris"]["tr"], V["giris"]["en"]), S.iz(V["giris"]["iz"])),

@@ -27,7 +27,7 @@
 #     denetçi satırı önce denetçinin ne yaptığını söyler. Fiyat rakamı 0 kararı v6'nın (FIYAT-YENIDEN K1), değişmedi.
 import json, pathlib, re
 from kur_ortak import *
-from kur_ortak import _OLCUM_KOK, _AY, OlcumDurdu
+from kur_ortak import _OLCUM_KOK, _AY, OlcumDurdu, _iki
 import kur_k
 from kur_k import FORM_CSS, FORM_JS, teshis_formu
 
@@ -167,10 +167,6 @@ details.pencere .ic{background:var(--kart);border-radius:22px;box-shadow:var(--g
 .sss .cevap{padding-bottom:14px}
 .son-v6 h2{margin-bottom:6px}
 .bolum h2.bas{margin-bottom:4px}
-.alt-bilgi{margin-top:36px;padding-top:24px;border-top:1px solid var(--cizgi);display:grid;gap:14px;font-size:13px;line-height:1.6;color:var(--soluk);text-align:center}
-.alt-bilgi a{color:var(--soluk);text-underline-offset:3px;display:inline-block;min-height:24px;line-height:24px}
-.alt-bilgi .grup b{display:block;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin-bottom:2px}
-.alt-bilgi .imza{margin-top:14px}
 .sohbet-dugmesi{position:fixed;right:calc(@@SAG@@px + env(safe-area-inset-right,0px));bottom:calc(@@ALT@@px + env(safe-area-inset-bottom,0px));z-index:30;width:@@CAP@@px;height:@@CAP@@px;border-radius:50%;border:0;background:var(--pill);box-shadow:var(--golge-buyuk);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform @@HOVER@@ms cubic-bezier(.33,0,0,1)}
 .sohbet-dugmesi:hover{transform:scale(1.1)}
 .alt-cubuk{padding-right:calc(@@SAG@@px + @@CAP@@px + 12px + env(safe-area-inset-right,0px))}
@@ -221,6 +217,132 @@ def sohbet_doldur(s):
 # dolguya çevrildi (sayfaya sızmaz), mask kimliklerine "sb" öneki. Kafa = --pill-yazi (düğme zemininin karşıtı), gözler #34C759
 # (marka/KARAR-logo-pil.md:142: koyu zeminde beyaz kafa + yeşil pil gözler).
 ROBOT_SIMGE = '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><mask id="sbmgkare0" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><polygon points="34.69,31.81 29.90,39.25 33.23,39.25 32.46,44.52 37.42,37.09 34.09,37.09" fill="#000" stroke="#000" stroke-width="1.65" stroke-linejoin="round"/></mask><mask id="sbmgkare1" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><polygon points="69.88,31.81 65.09,39.25 68.43,39.25 67.66,44.52 72.62,37.09 69.28,37.09" fill="#000" stroke="#000" stroke-width="1.65" stroke-linejoin="round"/></mask><mask id="sbmgkarekafa" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><text x="50.05" y="66.57" text-anchor="middle" font-family="ui-monospace, SF Mono, SFMono-Regular, Menlo, monospace" font-weight="600" font-size="9.85" letter-spacing="0.2" fill="#000">KPnYjr42</text><polygon points="34.69,31.81 29.90,39.25 33.23,39.25 32.46,44.52 37.42,37.09 34.09,37.09" fill="#000"/><polygon points="69.88,31.81 65.09,39.25 68.43,39.25 67.66,44.52 72.62,37.09 69.28,37.09" fill="#000"/></mask></defs><g style="fill:var(--pill-yazi)" mask="url(#sbmgkarekafa)"><path d="M90.23,50.00 L90.23,59.37 L90.21,62.36 L90.19,64.54 L90.15,66.30 L90.10,67.82 L90.04,69.16 L89.96,70.36 L89.88,71.47 L89.79,72.48 L89.68,73.43 L89.56,74.32 L89.44,75.15 L89.30,75.94 L89.14,76.69 L88.98,77.40 L88.81,78.08 L88.62,78.72 L88.42,79.34 L88.21,79.93 L87.99,80.49 L87.75,81.03 L87.50,81.55 L87.24,82.05 L86.96,82.53 L86.68,82.99 L86.38,83.43 L86.06,83.85 L85.73,84.26 L85.39,84.65 L85.03,85.03 L84.65,85.39 L84.26,85.73 L83.85,86.06 L83.43,86.38 L82.99,86.68 L82.53,86.96 L82.05,87.24 L81.55,87.50 L81.03,87.75 L80.49,87.99 L79.93,88.21 L79.34,88.42 L78.72,88.62 L78.08,88.81 L77.40,88.98 L76.69,89.14 L75.94,89.30 L75.15,89.44 L74.32,89.56 L73.43,89.68 L72.48,89.79 L71.47,89.88 L70.36,89.96 L69.16,90.04 L67.82,90.10 L66.30,90.15 L64.54,90.19 L62.36,90.21 L59.37,90.23 L50.00,90.23 L40.63,90.23 L37.64,90.21 L35.46,90.19 L33.70,90.15 L32.18,90.10 L30.84,90.04 L29.64,89.96 L28.53,89.88 L27.52,89.79 L26.57,89.68 L25.68,89.56 L24.85,89.44 L24.06,89.30 L23.31,89.14 L22.60,88.98 L21.92,88.81 L21.28,88.62 L20.66,88.42 L20.07,88.21 L19.51,87.99 L18.97,87.75 L18.45,87.50 L17.95,87.24 L17.47,86.96 L17.01,86.68 L16.57,86.38 L16.15,86.06 L15.74,85.73 L15.35,85.39 L14.97,85.03 L14.61,84.65 L14.27,84.26 L13.94,83.85 L13.62,83.43 L13.32,82.99 L13.04,82.53 L12.76,82.05 L12.50,81.55 L12.25,81.03 L12.01,80.49 L11.79,79.93 L11.58,79.34 L11.38,78.72 L11.19,78.08 L11.02,77.40 L10.86,76.69 L10.70,75.94 L10.56,75.15 L10.44,74.32 L10.32,73.43 L10.21,72.48 L10.12,71.47 L10.04,70.36 L9.96,69.16 L9.90,67.82 L9.85,66.30 L9.81,64.54 L9.79,62.36 L9.77,59.37 L9.77,50.00 L9.77,40.63 L9.79,37.64 L9.81,35.46 L9.85,33.70 L9.90,32.18 L9.96,30.84 L10.04,29.64 L10.12,28.53 L10.21,27.52 L10.32,26.57 L10.44,25.68 L10.56,24.85 L10.70,24.06 L10.86,23.31 L11.02,22.60 L11.19,21.92 L11.38,21.28 L11.58,20.66 L11.79,20.07 L12.01,19.51 L12.25,18.97 L12.50,18.45 L12.76,17.95 L13.04,17.47 L13.32,17.01 L13.62,16.57 L13.94,16.15 L14.27,15.74 L14.61,15.35 L14.97,14.97 L15.35,14.61 L15.74,14.27 L16.15,13.94 L16.57,13.62 L17.01,13.32 L17.47,13.04 L17.95,12.76 L18.45,12.50 L18.97,12.25 L19.51,12.01 L20.07,11.79 L20.66,11.58 L21.28,11.38 L21.92,11.19 L22.60,11.02 L23.31,10.86 L24.06,10.70 L24.85,10.56 L25.68,10.44 L26.57,10.32 L27.52,10.21 L28.53,10.12 L29.64,10.04 L30.84,9.96 L32.18,9.90 L33.70,9.85 L35.46,9.81 L37.64,9.79 L40.63,9.77 L50.00,9.77 L59.37,9.77 L62.36,9.79 L64.54,9.81 L66.30,9.85 L67.82,9.90 L69.16,9.96 L70.36,10.04 L71.47,10.12 L72.48,10.21 L73.43,10.32 L74.32,10.44 L75.15,10.56 L75.94,10.70 L76.69,10.86 L77.40,11.02 L78.08,11.19 L78.72,11.38 L79.34,11.58 L79.93,11.79 L80.49,12.01 L81.03,12.25 L81.55,12.50 L82.05,12.76 L82.53,13.04 L82.99,13.32 L83.43,13.62 L83.85,13.94 L84.26,14.27 L84.65,14.61 L85.03,14.97 L85.39,15.35 L85.73,15.74 L86.06,16.15 L86.38,16.57 L86.68,17.01 L86.96,17.47 L87.24,17.95 L87.50,18.45 L87.75,18.97 L87.99,19.51 L88.21,20.07 L88.42,20.66 L88.62,21.28 L88.81,21.92 L88.98,22.60 L89.14,23.31 L89.30,24.06 L89.44,24.85 L89.56,25.68 L89.68,26.57 L89.79,27.52 L89.88,28.53 L89.96,29.64 L90.04,30.84 L90.10,32.18 L90.15,33.70 L90.19,35.46 L90.21,37.64 L90.23,40.63 Z"/></g><g mask="url(#sbmgkare0)" fill="#34C759"><rect x="21.08" y="31.81" width="25.16" height="12.71" rx="3.68"/><rect x="18.67" y="36.51" width="1.52" height="3.30" rx="0.76"/></g><g mask="url(#sbmgkare1)" fill="#34C759"><rect x="56.28" y="31.81" width="25.16" height="12.71" rx="3.68"/><rect x="53.86" y="36.51" width="1.52" height="3.30" rx="0.76"/></g></svg>'
+
+# ——— R4 · ÇALIŞAN DÜZEN (kullanıcı 28 Eyl 07:1x: "landing pagede muhtesem bir robotlar sistemler toolar calisiyor vibe i vermeliyiz
+# animasyon efektli" · "bir insturction ile reference li ve pararlel halde vibe vermeliyiz"). Akış: talimat → kaynak izi → paralel
+# robotlar. SAHTE CANLILIK YOK (XJUqWH34 :15 kurulmamışı kurulu gösterme · Bilinc/recla/marka/ROBOT-HALLERI.md §2 kural 7): şerit
+# yalnız gerçek satırla oynar; basımda tools/kur/hareket-son.json (tarihiyle yazılır), tarayıcıda /robots/hareket.json (aynı köken).
+# Son yazım 60 dk'dan eskiyse "akış durdu" (ROBOT-HALLERI #5, kur_hareket DURDU_DK). Robot adı + fiil: ROBOT-HALLERI §1 Robotlar.
+# Metin sözlüğe anahtar olarak girmez (data-tr/data-en): mevcut 198 anahtar kaymaz. Hareket azaltmada hiçbir şey oynamaz.
+CALISAN_ROBOT = {   # anahtar: (TR ad, EN ad, TR fiil, EN fiil)
+    "site": ("Site robotu", "Site robot", "ölçer", "measures"),
+    "satis": ("Satış robotu", "Sales robot", "hazırlar", "prepares"),
+    "kurulum": ("Kurulum robotu", "Build robot", "kurar", "builds"),
+    "organizasyon": ("Organizasyon robotu", "Organization robot", "yönetir", "manages"),
+    "birlestirme": ("Birleştirme robotu", "Merge robot", "birleştirir", "merges"),
+    "yayin": ("Yayın robotu", "Release robot", "yayınlar", "releases"),
+    "akis": ("Akış robotu", "Flow robot", "işler", "runs flows"),
+    "insan": ("İnsan", "Human", "onaylar", "approves"),
+    "musteri-bulma": ("Müşteri bulma robotu", "Lead-finding robot", "bulur", "finds"),
+}
+CALISAN_SERIT = 6
+def calisan_bolumu(env):
+    import datetime as _dt
+    try:
+        h = json.loads((KUR / "hareket-son.json").read_text(encoding="utf-8"))
+        say = h["sayac"]["robot"]; g7 = int(h["sayac"]["g7"]); son = h["son"]; yaz = h["son_yazim"]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise OlcumDurdu("landing: hareket-son.json okunamadı (%s). Sayfa BASILMADI" % e)
+    an = _dt.datetime.fromisoformat(yaz)
+    an_tr = "%d %s %02d:%02d" % (an.day, {9: "Eyl", 10: "Eki"}.get(an.month, str(an.month)), an.hour, an.minute)
+    sirali = sorted(CALISAN_ROBOT, key=lambda k_: -int(say.get(k_, 0)))[:CALISAN_SERIT]
+    en_cok = max(1, max(int(say.get(k_, 0)) for k_ in sirali))
+    def serit(k_):
+        tr, en, ftr, fen = CALISAN_ROBOT[k_]; n = int(say.get(k_, 0))
+        return ('<li class="serit-robot" data-robot="%s"><span class="nokta" aria-hidden="true"></span>'
+                '<span class="ad">%s <small>%s</small></span>'
+                '<span class="cubuk" aria-hidden="true"><i style="--y:%d%%"></i></span>'
+                '<span class="sayi"><b data-sayi>%d</b> <small>%s</small></span>'
+                '<span class="son" data-son></span></li>'
+                % (k_, _iki(tr, en), _iki(ftr, fen), round(100 * n / en_cok), n, _iki("7 günde", "in 7 days")))
+    return ('<section class="bolum calisan" id="calisan" data-calisan aria-labelledby="calisan-baslik">'
+      '<h2 class="bas" id="calisan-baslik">' + _iki("Şu an çalışan düzen", "The system at work") + '</h2>'
+      '<p class="duz calisan-alt">' + _iki("Talimat → kaynak izi → paralel robotlar. Sayılar robotların açık kaydından; oynayan her şey gerçek bir satır.",
+                                          "Instruction → source trail → robots in parallel. The numbers come from the robots' open log; everything that moves is a real row.") + '</p>'
+      '<div class="akis-uc">'
+      '<div class="uc talimat"><p class="etiket">' + _iki("Talimat", "Instruction") + '</p>'
+      '<p class="buyuk"><b>%d</b> %s</p><p class="kucuk">%s</p></div>' % (env["biten"], _iki("kaynak kaydı", "source records"),
+          _iki("Her iş yazılı bir talimattan başlar.", "Every job starts from a written instruction."))
+      + '<div class="uc iz" aria-hidden="true"><span class="hat"><i></i></span><p class="etiket">' + _iki("kaynak izi", "source trail") + '</p><code>XJUqWH34</code></div>'
+      '<div class="uc robotlar"><p class="etiket">' + _iki("Paralel robotlar", "Robots in parallel") + '</p>'
+      '<ul class="serit-liste">' + "".join(serit(k_) for k_ in sirali) + '</ul></div></div>'
+      '<p class="calisan-durum" data-durum><span class="isik" aria-hidden="true"></span>'
+      '<span data-durum-yazi>' + _iki("Basım anı: %s · 7 günde %d satır" % (an_tr, g7), "Printed at: %s · %d rows in 7 days" % (an_tr, g7)) + '</span> · '
+      '<a href="/robots/hareket">' + _iki("hareket akışının tamamı →", "the full activity feed →") + '</a></p>'
+      '</section>')
+
+CALISAN_CSS = """
+.calisan-alt{margin-top:4px;color:var(--soluk)}
+.akis-uc{margin-top:18px;display:grid;gap:12px}
+.akis-uc .uc{background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:14px 18px}
+.akis-uc .etiket{font:600 12px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin-bottom:6px}
+.akis-uc .buyuk{font-family:var(--serif);font-size:20px}.akis-uc .buyuk b{font-size:28px;letter-spacing:-.02em}
+.akis-uc .kucuk{font-size:14px;color:var(--soluk);margin-top:2px}
+.akis-uc .iz{background:none;box-shadow:none;padding:0 18px;display:flex;align-items:center;gap:10px}
+.akis-uc .iz code{font:12px var(--mono);background:var(--cip);border-radius:6px;padding:2px 6px}
+.akis-uc .hat{position:relative;display:block;width:2px;height:34px;background:var(--cizgi);border-radius:2px;overflow:hidden;flex:none}
+.akis-uc .hat i{position:absolute;left:-2px;top:0;width:6px;height:6px;border-radius:50%;background:var(--vurgu);opacity:0}
+.serit-liste{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.serit-robot{display:grid;grid-template-columns:10px minmax(0,1fr) 64px auto;grid-template-areas:"n a c s" ". o o o";column-gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--cizgi)}
+.serit-robot:first-child{border-top:0}
+.serit-robot .nokta{grid-area:n;width:8px;height:8px;border-radius:50%;background:var(--cizgi)}
+.serit-robot.son24 .nokta{background:var(--vurgu)}
+.serit-robot .ad{grid-area:a;font-size:15px;font-weight:600}.serit-robot .ad small{font-weight:400;color:var(--soluk)}
+.serit-robot .cubuk{grid-area:c;height:6px;border-radius:99px;background:var(--cip);overflow:hidden}
+.serit-robot .cubuk i{display:block;height:100%;width:var(--y);border-radius:99px;background:var(--murekkep);opacity:.55}
+.serit-robot .sayi{grid-area:s;font:13px var(--mono);color:var(--soluk);white-space:nowrap}.serit-robot .sayi b{color:var(--murekkep)}
+.serit-robot .son{grid-area:o;font-size:12.5px;color:var(--soluk);min-height:0}
+.calisan-durum{margin-top:12px;font-size:13.5px;color:var(--soluk);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.calisan-durum .isik{width:8px;height:8px;border-radius:50%;background:var(--cizgi)}
+.calisan-durum.canli .isik{background:var(--iyi)}
+.calisan-durum.durdu .isik{background:transparent;border:1.5px solid var(--soluk)}
+.calisan-durum a{color:var(--soluk);text-underline-offset:3px;min-height:24px;line-height:24px;display:inline-block}
+@media (min-width:760px){
+  .akis-uc{grid-template-columns:minmax(0,.9fr) 96px minmax(0,1.6fr);align-items:center;gap:0}
+  .akis-uc .iz{flex-direction:column;padding:0}
+  .akis-uc .hat{width:100%;height:2px}
+  .akis-uc .hat i{top:-2px;left:0}
+}
+@media (prefers-reduced-motion:no-preference){
+  html.js .calisan:not(.akti) .serit-robot{opacity:0;transform:translateX(-6px)}
+  html.js .calisan:not(.akti) .serit-robot .cubuk i{width:0}
+  .calisan .serit-robot{transition:opacity .45s ease,transform .45s cubic-bezier(.32,.72,.33,1);transition-delay:calc(var(--s,0)*110ms + 380ms)}
+  .calisan .serit-robot .cubuk i{transition:width .8s cubic-bezier(.32,.72,.33,1);transition-delay:calc(var(--s,0)*110ms + 480ms)}
+  .calisan.akti .hat i{animation:iz-ak .9s cubic-bezier(.45,0,.2,1) 1 both}
+  @keyframes iz-ak{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(30px)}}
+  .serit-robot.nabiz .nokta{animation:serit-nabiz 1.2s ease-out 1}
+  @keyframes serit-nabiz{0%{box-shadow:0 0 0 0 var(--vurgu)}100%{box-shadow:0 0 0 9px transparent}}
+}
+@media (prefers-reduced-motion:no-preference) and (min-width:760px){
+  @keyframes iz-ak{0%{opacity:0;transform:translateX(0)}15%{opacity:1}100%{opacity:0;transform:translateX(90px)}}
+}
+"""
+
+CALISAN_JS = """(function(){var s=document.querySelector("[data-calisan]");if(!s)return;
+s.querySelectorAll(".serit-robot").forEach(function(li,i){li.style.setProperty("--s",i);});
+var ADLAR=@@ADLAR@@,gor=false,sonAn={};
+function en(){return document.documentElement.lang==="en";}
+function once(z){var dk=Math.max(0,Math.round((Date.now()-new Date(z).getTime())/60000));
+ if(dk<60)return en()?dk+" min ago":dk+" dk önce";var sa=Math.round(dk/60);if(sa<48)return en()?sa+" h ago":sa+" sa önce";var g=Math.round(sa/24);return en()?g+" days ago":g+" gün önce";}
+function uygula(d){if(!d||!d.sayac||!d.son)return;var r=d.sayac.robot||{},enc=1;
+ s.querySelectorAll(".serit-robot").forEach(function(li){var k=li.getAttribute("data-robot");enc=Math.max(enc,+(r[k]||0));});
+ s.querySelectorAll(".serit-robot").forEach(function(li){var k=li.getAttribute("data-robot"),n=+(r[k]||0);
+  li.querySelector("[data-sayi]").textContent=n;li.querySelector(".cubuk i").style.setProperty("--y",Math.round(100*n/enc)+"%");
+  var sat=null;for(var i=0;i<d.son.length;i++){if(d.son[i].robot===k){sat=d.son[i];break;}}
+  var el=li.querySelector("[data-son]");
+  if(sat){el.textContent=once(sat.zaman)+" · "+(en()?sat.en:sat.tr);var yeni=Date.now()-new Date(sat.zaman).getTime()<864e5;li.classList.toggle("son24",yeni);
+   if(sonAn[k]&&sonAn[k]!==sat.zaman){li.classList.remove("nabiz");void li.offsetWidth;li.classList.add("nabiz");}sonAn[k]=sat.zaman;}
+  else{el.textContent="";li.classList.remove("son24");}});
+ var dur=s.querySelector("[data-durum]"),y=s.querySelector("[data-durum-yazi]"),dk=(Date.now()-new Date(d.son_yazim).getTime())/60000;
+ dur.classList.toggle("canli",dk<=60);dur.classList.toggle("durdu",dk>60);
+ y.textContent=(dk<=60?(en()?"live · last write ":"canlı · son yazım "):(en()?"feed stopped · last write ":"akış durdu · son yazım "))+once(d.son_yazim)+" · "+(en()?d.sayac.g7+" rows in 7 days":"7 günde "+d.sayac.g7+" satır");
+ if(!gor){gor=true;requestAnimationFrame(function(){s.classList.add("akti");});}}
+function cek(){fetch("/robots/hareket.json",{headers:{Accept:"application/json"}}).then(function(x){return x.ok?x.json():null;}).then(uygula).catch(function(){s.classList.add("akti");});}
+function basla(){cek();setInterval(function(){if(!document.hidden)cek();},300000);}
+if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){io.disconnect();basla();}},{rootMargin:"0px 0px -10% 0px"});io.observe(s);}else basla();
+setTimeout(function(){s.classList.add("akti");},4000);
+var eski=window.RC_CANLI_YENILE;window.RC_CANLI_YENILE=function(){if(eski)eski();cek();};})();"""
+
 UCGEN = '<svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'
 
 
@@ -273,6 +395,7 @@ def landing(takvim=""):
       + '</p></div></details></div>'
       + taban_tablo() + '</section>')
 
+    b.append(calisan_bolumu(env))   # R4 · çalışan düzen (anahtarsız, basım + canlı)
     # 2.4 · KANIT (2.4a kayıt · 2.4b içeriden görünen · 2.4c sayaç şeridi)
     b.append('<section class="bolum" id="kanit">'
       '<p class="ust-satir">' + S("Sırada ne olacak, merak ediyor musun?", "Want to know what happens next?") + '</p>'
@@ -484,7 +607,10 @@ def landing(takvim=""):
       '<div class="grup"><b>' + S("Site haritası", "Sitemap") + '</b>'
       + ' · '.join('<a href="%s">%s</a>' % (h, S(tr, en)) for h, tr, en in (
           ("/", "Ana sayfa", "Home"), ("/#misyon", "Misyon", "Mission"), ("/robots", "Robotlar", "Robots"),
-          ("/vaka/danismanlik-gorunurluk", "Vaka", "Case"), ("/hakkimizda", "Hakkımızda", "About"), ("/iletisim", "İletişim", "Contact"))) + '</div>'
+          ("/vaka/danismanlik-gorunurluk", "Vaka", "Case"), ("/hakkimizda", "Hakkımızda", "About"), ("/iletisim", "İletişim", "Contact")))
+      # R4: ortak site haritasında olup burada olmayan yollar (SITE_HARITA), statik iki dilli: mevcut anahtar numarası kaymaz
+      + "".join(' · <a href="%s">%s</a>' % (y, _iki(tr, en)) for y, tr, en, g in SITE_HARITA
+                if y not in ("/", "/robots", "/hakkimizda", "/iletisim", "/yatirimci", "/kosullar", "/gizlilik", "/kvkk", "/robots/hareket")) + '</div>'
       '<div class="grup"><b>' + S("Yasal", "Legal") + '</b>'
       + ' · '.join('<a href="%s">%s</a>' % (h, S(tr, en)) for h, tr, en in (
           ("/kosullar", "Koşullar ve iade", "Terms and refunds"), ("/gizlilik", "Gizlilik", "Privacy"), ("/kvkk", "KVKK", "KVKK"))) + '</div>'
@@ -513,6 +639,7 @@ def landing(takvim=""):
     # anlamadım" dedi; sayı /robots'ta duruyor. dkgzCY1z "Is it going to be misunderstood?"
     assert "@@" not in govde, "doldurulmamış yer tutucu"
     kur_k.SON_METIN = m
-    h = kafa("Recla", "", MENU_CSS + LANDING_CSS + FORM_CSS)
+    h = kafa("Recla", "", LANDING_CSS + CALISAN_CSS + FORM_CSS)   # R4: MENU_CSS + ALT_CSS kafa()'da, her sayfada
     h = sohbet_doldur(h); js = sohbet_doldur(SOHBET_JS)
-    return h + govde + "\n" + kuyruk(m, MENU_JS + "\n" + js + "\n" + FORM_JS, canli=False)
+    cjs = CALISAN_JS.replace("@@ADLAR@@", json.dumps({k_: v_[:2] for k_, v_ in CALISAN_ROBOT.items()}, ensure_ascii=False))
+    return h + govde + "\n" + kuyruk(m, js + "\n" + FORM_JS + "\n" + cjs, canli=False, alt=False)   # R4: MENU_JS kuyruk()'ta; alt bilgi kendi

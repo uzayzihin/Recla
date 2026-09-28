@@ -651,8 +651,66 @@ def rozet(m,tr,en,olcum=False):
     # Rozet kısaltma taşır ("ölçüldü", "kaynak izli çıpa"). Ekran okuyucuya ne olduğu söylenir.
     ad = "Recla'nın kendi ölçümü" if olcum else "kaynak etiketi"
     return '<span class="rozetli%s" role="note" aria-label="%s">%s</span>'%(" olcum" if olcum else "", ad, m.s(tr,en))
-def dil_ui(): return '<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>'
-def ust(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>'
+def dil_ui(): return ''   # R4: TR/EN her sayfada menünün içinde (dil_ui_min, ust()); sağ üstte sabit anahtar yok
+# ——— R4 · SİTENİN ORTAK GEZİNME ANATOMİSİ (prototip; kullanıcı 28 Eyl 07:1x: "bu sitenin icinde navigasyon sorunu var bir yere
+# gidince her yere ulasamiyorsun"). TEK KAYNAK: SITE_HARITA. Buradan: her sayfanın üst menüsü (ust), alt bilgisi (ortak_alt),
+# yasal sayfaların listeleri (kur_cerceve NAV · ALT_BAG) ve ana sayfanın menüsü (MENU). Ölçüm: plan-anlik/20260928-NAVIGASYON.
+# Menü ve alt bilgi metni sayfanın i18n sözlüğüne ANAHTAR olarak girmez (data-tr/data-en; TOGGLE çevirir): hiçbir sayfanın
+# anahtar numarası kaymaz. Müşteri portalları (/supervise · /timeturk · /<işletme>) haritada yok: noindex, bilerek bağlantısız.
+SITE_HARITA = (   # (yol, TR, EN, grup) · grup: menu · site · sirket · yasal
+    ("/app", "Giriş", "Sign in", "menu"),
+    ("/geo", "GEO robotu", "The GEO robot", "menu"),
+    ("/robots/hareket", "Koşu klavyesi", "The run keyboard", "menu"),
+    ("/hakkimizda", "Hakkımızda", "About", "menu"),
+    ("/iletisim", "İletişim", "Contact", "menu"),
+    ("/", "Ana sayfa", "Home", "site"),
+    ("/robots", "Robotlar", "Robots", "site"),
+    ("/vaka", "Vakalar", "Cases", "site"),
+    ("/cevaplar", "Cevaplar", "Answers", "site"),
+    ("/yatirimci", "Recla'ya yatırım", "Invest Recla", "sirket"),
+    ("/kosullar", "Koşullar ve iade", "Terms and refunds", "yasal"),
+    ("/gizlilik", "Gizlilik", "Privacy", "yasal"),
+    ("/kvkk", "KVKK", "KVKK", "yasal"),
+)
+def _iki(tr, en, dil=None):
+    if dil == "en": return '<span data-tr="%s" data-en="%s">%s</span>' % (tr, en, en)
+    return '<span data-tr="%s" data-en="%s">%s</span>' % (tr, en, tr)
+def ust(m, menu=True, dil=None, kendi=None, tr_en=True):
+    """Ortak başlık: logo = ana sayfaya dönüş; menü (Giriş · GEO robotu · Koşu klavyesi · Hakkımızda · İletişim · yatırım · TR·EN).
+    m None ise sayfanın sözlüğü yok (cevap · portal): TR/EN anahtarı basılmaz, dil= sayfanın dili."""
+    logo = ('<a class="marka-bag" href="/" aria-label="Recla · ana sayfa">' + ISARET
+            + '<div><div class="marka">Recla</div><div class="alt">Reader</div></div></a>')
+    if not menu:
+        return '<header class="ust ust-menu giris">' + logo + '</header>'
+    cur = lambda y: ' aria-current="page"' if y == kendi else ''
+    bag = "".join('<a href="%s"%s%s>%s</a>' % (y, ' class="giris"' if y == "/app" else '', cur(y), _iki(tr, en, dil)
+                  + ('<small>recla.app/app</small>' if y == "/app" else '')) for y, tr, en, g in SITE_HARITA if g == "menu")
+    bag += '<a class="silik" href="/yatirimci"%s>%s</a>' % (cur("/yatirimci"), _iki("Recla'ya yatırım", "Invest Recla", dil))
+    return ('<header class="ust ust-menu giris">' + logo
+            + '<div class="ucu"><button type="button" class="menu-dugme simge" data-menu aria-expanded="false" aria-controls="menu-panel" aria-label="Menü">'
+            + MENU_SIMGE + '</button></div>'
+            + '<nav id="menu-panel" class="menu-panel" aria-label="Ana menü"><button type="button" class="menu-kapat" data-menu-kapat>'
+            + _iki("Kapat", "Close", dil) + ' <span aria-hidden="true">×</span></button>' + bag
+            + (dil_ui_min() if (m is not None and tr_en) else '') + '</nav></header>')
+def ortak_alt(dil=None, kendi=None):
+    """Ortak alt bilgi: site haritasının tamamı, her sayfada aynı sıra. Künye sayfanın kendi imzasında kalır."""
+    ad = {"menu": ("Recla", "Recla"), "site": ("Site", "Site"), "sirket": ("Şirket", "Company"), "yasal": ("Yasal", "Legal")}
+    grup = []
+    for g in ("site", "menu", "sirket", "yasal"):
+        bag = " · ".join('<a href="%s"%s>%s</a>' % (y, ' aria-current="page"' if y == kendi else '', _iki(tr, en, dil))
+                         for y, tr, en, gg in SITE_HARITA if gg == g)
+        grup.append('<div class="grup"><b>%s</b>%s</div>' % (_iki(ad[g][0], ad[g][1], dil), bag))
+    return '<footer class="alt-bilgi site-alt">' + "".join(grup) + '</footer>'
+ALT_CSS = """
+.alt-bilgi{margin-top:36px;padding-top:24px;border-top:1px solid var(--cizgi);display:grid;gap:14px;font-size:13px;line-height:1.6;color:var(--soluk);text-align:center}
+.alt-bilgi a{color:var(--soluk);text-underline-offset:3px;display:inline-block;min-height:24px;line-height:24px}
+.alt-bilgi a[aria-current]{color:var(--murekkep);font-weight:600}
+.alt-bilgi .grup b{display:block;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin-bottom:2px}
+.alt-bilgi .imza{margin-top:14px}
+.site-alt{max-width:680px;margin:0 auto;padding:24px 20px calc(120px + env(safe-area-inset-bottom,0px))}
+.sayfa:has(+ .site-alt){padding-bottom:0}
+.menu-panel a[aria-current]{color:var(--vurgu-metin)}
+"""
 # ——— Ortak başlık · menü barı (landing v6, 27 Eyl) ——————————————————————————————————————
 # Kaynak: 02-METIN-v6.md 2.2 (IMG_4031: kullanıcının el yazısı menüsü, 23-VIZYON-VE-TALEPLER.md:948 "(menü)IMG_4031 sağ
 # üstteki menü bara tıklayınca açılan yeri gör diye attım"). Menü kararı: kullanıcının kendi görseli > 25-CANLI-PLAN S12
@@ -666,7 +724,7 @@ def ust(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">
 # Kullanıcı 27 Eyl 23:4x "/app'e mi gidecek?" diye sordu; K57 ders kararı (plan-anlik/20260927-ders-kararlari-12.md, 28 Eyl):
 # hedef /robots/hareket, değişmez; /app menü hedefi olmaz (ayrı sessiz "Giriş" bağlantısı /app yeniden inşa edilince).
 RUN_KEYBOARD_HEDEF = "/robots/hareket"
-MENU = (("/#geo", "GEO robotu", "THE GEO ROBOT", None),
+MENU = (("/geo", "GEO robotu", "THE GEO ROBOT", None),
         (RUN_KEYBOARD_HEDEF, "Koşu klavyesi", "THE RUN KEYBOARD",
          ("Robotların hareketleri saatiyle açık kayıtta.", "The robots' moves, with their times, in the open log.")),
         ("/hakkimizda", "Hakkımızda", "ABOUT", None),
@@ -975,6 +1033,7 @@ TOGGLE="""
     document.querySelectorAll("[data-i18n]").forEach(function(e){ var kk=e.getAttribute("data-i18n"); if(d[kk]!=null) e.innerHTML=d[kk]; });
     document.querySelectorAll("[data-i18n-ph]").forEach(function(e){ var kk=e.getAttribute("data-i18n-ph"); if(d[kk]!=null) e.setAttribute("placeholder",d[kk]); });
     document.querySelectorAll("[data-i18n-aria]").forEach(function(e){ var kk=e.getAttribute("data-i18n-aria"); if(d[kk]!=null) e.setAttribute("aria-label",d[kk]); });
+    document.querySelectorAll("[data-tr]").forEach(function(e){ e.textContent=e.getAttribute(l==="en"?"data-en":"data-tr"); });
     document.documentElement.lang=l;
     document.querySelectorAll("[data-dil]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-dil")===l?"true":"false"); });
     try{ localStorage.setItem("rc-dil",l); }catch(e){}
@@ -1017,10 +1076,10 @@ def kafa(title,desc,ek_css="",kutu=False):
     # kutu=False iken "İşletmeni yaz" CSS'i BASILMAZ. 22 Eyl ölçümü: kutusuz sayfaya kutunun CSS'i basılıyordu
     # (KARAR-gorsel-katman §1/4 "büyü ölü bölgede"); ölü CSS = ölü bölge işareti.
     return ('<title>'+title+'</title>\n<meta name="description" content="'+desc+'">\n'
-      '<style>\n'+CSS+EK_CSS+(KUTU_CSS if kutu else "")+ek_css+'</style>\n')
-def kuyruk(m,ek_js="",canli=True,kutu=False):
+      '<style>\n'+CSS+EK_CSS+MENU_CSS+ALT_CSS+(KUTU_CSS if kutu else "")+ek_css+'</style>\n')
+def kuyruk(m,ek_js="",canli=True,kutu=False,alt=True,kendi=None):
     # hareket.js en sonda: DOM hazır, ve JS düşerse sayfa yine tam görünür (fail-safe CSS'te değil, gizleme `html.js` altında)
-    return ('<script>\n'+KIM+'\n</script>\n'+(('<script>\n'+CANLI.replace('@@KART@@', str(OLCUM['kart']))+'\n</script>\n') if canli else '')+'<script>\n'+TOGGLE.replace("__TR__",json.dumps(m.tr,ensure_ascii=False)).replace("__EN__",json.dumps(m.en,ensure_ascii=False))+'\n</script>\n'+('<script>\n'+ek_js+'\n</script>\n' if ek_js else '')+(('<script>\n'+KUTU_JS+'\n</script>\n') if kutu else '')+'<script>\n'+HAREKET+'\n</script>\n')
+    return ((ortak_alt(kendi=kendi) if alt else '')+'<script>\n'+MENU_JS+'\n</script>\n<script>\n'+KIM+'\n</script>\n'+(('<script>\n'+CANLI.replace('@@KART@@', str(OLCUM['kart']))+'\n</script>\n') if canli else '')+'<script>\n'+TOGGLE.replace("__TR__",json.dumps(m.tr,ensure_ascii=False)).replace("__EN__",json.dumps(m.en,ensure_ascii=False))+'\n</script>\n'+('<script>\n'+ek_js+'\n</script>\n' if ek_js else '')+(('<script>\n'+KUTU_JS+'\n</script>\n') if kutu else '')+'<script>\n'+HAREKET+'\n</script>\n')
 def yaz(html,ad):
     out=pathlib.Path(_os.environ.get("RECLA_ARTIFACT", _OLCUM_KOK/"Bilinc"/"recla"))/ad
     eski=out.parent/"_eski"; eski.mkdir(parents=True, exist_ok=True)

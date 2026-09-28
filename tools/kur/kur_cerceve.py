@@ -17,8 +17,10 @@ ISARET = '<svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon poi
 ALT_METIN = "Strategic Marketing · Reader Claude"
 
 # Her sayfada AYNI gezinme; bulunduğun sayfa aria-current ile işaretli.
-NAV = [("/", "Ana sayfa"), ("/hakkimizda", "Hakkımızda"), ("/#teshis-formu", "Teşhis"), ("/iletisim", "İletişim")]
-ALT_BAG = [("/kvkk","KVKK"),("/gizlilik","Gizlilik"),("/kosullar","Koşullar"),("/iletisim","İletişim")]
+# R4: listeler kur_ortak.SITE_HARITA'dan (tek kaynak). Üstte ana sayfa + menü grubu, altta haritanın tamamı.
+from kur_ortak import SITE_HARITA as _SH
+NAV = [("/", "Ana sayfa")] + [(y, tr) for y, tr, en, g in _SH if g == "menu"]
+ALT_BAG = [(y, tr) for y, tr, en, g in _SH if g != "menu"] + [(y, tr) for y, tr, en, g in _SH if g == "menu"]
 
 SAYFALAR = {   # dosya: (kendi yolu, gezinme var mı)
  "hakkimizda.html":("/hakkimizda",True), "iletisim.html":("/iletisim",True),

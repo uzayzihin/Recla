@@ -38,6 +38,9 @@ import kur_vaka
 VAKA_SLUG = dict(kur_vaka.SLUG)
 VAKA_DEPO = O.DEPO                                     # vaka sayfasının basılı olup olmadığı burada ölçülür (--sina geçici dizin koyar)
 IC_BAG = {"/", "/robots", "/kvkk", "/iletisim"} | {"/vaka/" + s for s in VAKA_SLUG.values()}
+# R4: ortak başlık ve alt bilginin yolları (kur_ortak.SITE_HARITA) iç bağlantıdır
+from kur_ortak import SITE_HARITA as _SH
+IC_BAG |= {y for y, *_ in _SH}
 # Parça iğnesinden çıkarılan GENEL kelimeler: sayfanın kendi sözlüğünde geçerler, ad değildirler.
 # "kosu": bir dizin adında ("…-kosu") · "kisi": gerçek lead kaydının kişi alanında açıklama kelimesi olarak ·
 # "isletme": bir örnek girdinin unvanında. TAM ad iğnesi ve adın öteki kelimeleri yine taranır.

@@ -489,7 +489,7 @@ def sayfa(v):
            '<meta property="og:title" content="%s"><meta property="og:description" content="%s">%s'
            '<style>:root{color-scheme:light dark}html,body{margin:0}img{max-width:100%%}[hidden]{display:none!important}</style>\n'
            % (ROBOTS, IMZA, url, attr(title), attr(desc), BAS_EK)
-           + kafa(esc(title), attr(desc), EK_CSS) + "</head>\n<body><main class=\"sayfa\">" + ust(None) + "".join(govde)
+           + kafa(esc(title), attr(desc), EK_CSS) + "</head>\n<body><main class=\"sayfa\">" + ust(None, menu=False) + "".join(govde)
            + "</main>\n</body></html>\n")
     return doc
 

@@ -24,6 +24,7 @@ KAPILAR (biri düşerse HİÇBİR sayfa yazılmaz, çıkış kodu 0 değil):
 
 Sınama: `python3 tools/kur/kur_vaka.py --sina` kırmızı ve yeşil örnekler, geçici dizinde ($/Bilinc'e yazmaz).
 """
+from kur_ortak import ortak_alt as _ortak_alt, MENU_JS as _MENU_JS   # R4 ortak gezinme
 import os, sys, re, json, html, shutil, pathlib, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from kur_ortak import (KAYIT_BASLIK, kayit_yolu, meta, kafa, KIM, HAREKET, k, ust, giris, JS_ISARET, ld, KURUM, Metin, DEPO, _AY,
@@ -452,7 +453,7 @@ def sayfa_html(v, slug, adli, c):
     bas = meta(url, "index,follow", attr(title), attr(desc), attr(ogt)).replace(
         '<meta property="og:locale:alternate" content="en_US">', "")
     doc = (bas + kafa(attr(title), attr(desc), VAKA_CSS) + ld(sayfa=sayfa_d, ekstra=[iz_d])
-      + "</head><body>" + JS_ISARET + '<main class="sayfa">' + ust(m)
+      + "</head><body>" + JS_ISARET + '<main class="sayfa">' + ust(m, tr_en=False)   # R4: vaka TR sayfası, dil betiği yok
       + '<nav class="iz" aria-label="Sayfa yolu"><ol><li><a href="/">recla.app</a></li>'
         '<li><a href="/robots">robotlar</a></li>'
         '<li><a href="' + kayit_yolu("kurulum") + '">' + esc(KAYIT_BASLIK["kurulum"][0]) + '</a></li>'
@@ -466,7 +467,7 @@ def sayfa_html(v, slug, adli, c):
       + "</section>" + bolumler
       + '<p class="imza">Recla · %s · <a href="/kvkk">KVKK</a> · '
         '<a href="/iletisim">İletişim</a><br>%s</p>' % (KURUM["mail"], kunye())
-      + "</main>"
+      + "</main>" + _ortak_alt(kendi="/vaka") + "<script>\n" + _MENU_JS + "\n</script>\n"
       + "<script>\n" + KIM + "\n</script>\n<script>\n" + HAREKET + "\n</script>\n</body></html>")
     import kur_ortak as _O
     doc, _ = _O.sayfa_ayikla(doc, "vaka")      # ölü CSS 0 (F7 öz-denetim 1. tur K2)
@@ -692,10 +693,10 @@ def _bas(url, title, desc, sayfa_d, iz_d, govde, ek=None):
         '<meta property="og:locale:alternate" content="en_US">', "")
     m = Metin()
     doc = (bas + kafa(attr(title), attr(desc), VAKA_CSS + DIZIN_CSS) + ld(sayfa=sayfa_d, ekstra=[iz_d] + (ek or []))
-           + "</head><body>" + JS_ISARET + '<main class="sayfa">' + ust(m) + govde
+           + "</head><body>" + JS_ISARET + '<main class="sayfa">' + ust(m, tr_en=False, kendi=url if url.startswith("/") else None) + govde
            + '<p class="imza">Recla · %s · <a href="/kvkk">KVKK</a> · <a href="/iletisim">İletişim</a><br>%s</p>'
              % (KURUM["mail"], kunye())
-           + "</main><script>\n" + KIM + "\n</script>\n<script>\n" + HAREKET + "\n</script>\n</body></html>")
+           + "</main>" + _ortak_alt(kendi=url if url.startswith("/") else None) + "<script>\n" + _MENU_JS + "\n</script>\n<script>\n" + KIM + "\n</script>\n<script>\n" + HAREKET + "\n</script>\n</body></html>")
     import kur_ortak as _O
     return _O.sayfa_ayikla(doc, url)[0]
 

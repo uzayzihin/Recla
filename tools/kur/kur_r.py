@@ -438,10 +438,8 @@ KURULU_ISLETME = ["“İşletmeni yaz” canlı teşhisi", "“Type your busines
 # ————— içerik —————
 P = []
 P.append(JS_ISARET)
-P.append('<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>')
 P.append('<main class="sayfa">')
-P.append('<header class="ust giris"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'
-         '<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>')
+P.append(__import__("kur_ortak").ust(m, kendi="/robots"))   # R4: ortak gezinme anatomisi (menü + dönüş + TR·EN menüde)
 
 _HERO_BAS = m.n                                   # hero anahtarları da kesme işaretinden geçer (öz-denetim 8)
 # hero · kaynak alanı adları ve iz dağılımı burada basılmaz (şef 25 Eyl 23:4x: tepe dörtlüden önce robot ya da kaynak alanı adı 0);
@@ -760,6 +758,7 @@ TOGGLE = """
   var TR=__TR__, EN=__EN__;
   function uygula(l){ var d=l==="en"?EN:TR;
     document.querySelectorAll("[data-i18n]").forEach(function(e){ var kk=e.getAttribute("data-i18n"); if(d[kk]!=null) e.innerHTML=d[kk]; });
+    document.querySelectorAll("[data-tr]").forEach(function(e){ e.textContent=e.getAttribute(l==="en"?"data-en":"data-tr"); });
     document.documentElement.lang=l;
     document.querySelectorAll("[data-dil]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-dil")===l?"true":"false"); });
     try{ localStorage.setItem("rc-dil",l); }catch(e){}
@@ -797,7 +796,7 @@ head = ('<!doctype html><html lang="tr"><head><meta charset="utf-8">'
   '<style>:root{color-scheme:light dark}html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n'
   "<title>" + BASLIK + " · Recla</title>\n"
   '<meta name="description" content="' + DESC + '">\n'
-  "<style>\n" + CSS + EK_CSS + _HK.CSS + "</style></head><body>\n")
+  "<style>\n" + CSS + EK_CSS + _HK.CSS + __import__("kur_ortak").MENU_CSS + __import__("kur_ortak").ALT_CSS + "</style></head><body>\n")
 
 def jsonld():
     # Kurum düğümü öteki sekiz sayfayla AYNI kaynaktan (F7b · kETG9fgX NAP birebir · nbjnnQSi): önce burada ayrı, adressiz ve
@@ -833,7 +832,7 @@ for _kk in list(m.en):
         _on, _a, _son = _dil[_kk].partition(_ip)
         _dil[_kk] = _KD.kesme(_on) + _a + _KD.kesme(_son)
 
-kuyruk = (jsonld() + "<script>\nwindow.RC_KIMLIK = " + json.dumps(KIM, ensure_ascii=False) + ";\n"
+kuyruk = (__import__("kur_ortak").ortak_alt(kendi="/robots") + jsonld() + "<script>\n" + __import__("kur_ortak").MENU_JS + "\n</script>\n<script>\nwindow.RC_KIMLIK = " + json.dumps(KIM, ensure_ascii=False) + ";\n"
           "window.RC_SOZ = " + json.dumps(SOZ, ensure_ascii=False).replace("\u2014", "\\u2014") + ";\n" + DAVRANIS + "\n</script>\n"
           "<script>\n" + TOGGLE.replace("__TR__", json.dumps(m.tr, ensure_ascii=False)).replace("__EN__", json.dumps(m.en, ensure_ascii=False)) + "\n</script>\n" +
           "<script>\n" + _HK.js() + "\n</script>\n" +
