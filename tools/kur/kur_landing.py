@@ -85,8 +85,7 @@ def vaka_tabani():
     if gn.group(2) not in _AY_NO:
         raise OlcumDurdu("landing: ay adı tanınmadı: %r. Sayfa BASILMADI" % gn.group(2))
     return {"anilma": int(tb.group(1)), "soru": int(tb.group(2)), "kaynak": int(ks.group(1)), "musteri": int(ks.group(2)),
-            "sira": int(sr.group(1)), "gun": int(gn.group(1)), "ay": gn.group(2), "yil": int(gn.group(3)),
-            "vaka_sayisi": len(dosyalar)}
+            "sira": int(sr.group(1)), "gun": int(gn.group(1)), "ay": gn.group(2), "yil": int(gn.group(3))}
 
 
 def geo_olcumu():
@@ -276,8 +275,10 @@ def landing(takvim=""):
                                                  "The insiders' section isn't built yet. Once it is, invited readers will be able to comment on sections, and the robots will weigh the comments against the source trail.")
       + ' ' + k("XJUqWH34") + '</p></div>'
       '<div class="serit"><span>' + S("%d kaynak kaydı" % env["biten"], "%d source records" % env["biten"]) + '</span>'
-      '<span>' + S("%d müşteri işletmesi ölçüldü (taban %d/%d, sonrası henüz yok)" % (v["vaka_sayisi"], v["anilma"], v["soru"]),
-                   "%d client business measured (baseline %d/%d, after: not yet)" % (v["vaka_sayisi"], v["anilma"], v["soru"])) + '</span>'
+      # Sayı İddiası Kapısı (28 Eyl): önce "N müşteri işletmesi ölçüldü" (N = adsız vaka dosyası sayısı). Ölçülen dış müşteri
+      # işletmesi 2'ydi (Supervise 22 Eyl · Timeturk 27 Eyl); ölçülmüş müşteri sayısının kaynağı yok → yalnız ölçülen söylenir.
+      '<span>' + S("adı gizli bir müşterinin tabanı ölçüldü: %d/%d, sonrası henüz yok" % (v["anilma"], v["soru"]),
+                   "a client's baseline, name withheld: %d/%d; after: not yet" % (v["anilma"], v["soru"])) + '</span>'
       '<span>' + S("müşteri sonucu henüz yok", "client result: none yet") + '</span></div>'
       '</section>')
 
@@ -397,8 +398,13 @@ def landing(takvim=""):
       + sss("Ne kadar sürer?", "How long does it take?",
             "Teşhis on beş dakika. Üç motorlu ilk ölçümün bir müşteri için süresi henüz ölçülmedi; ölçmenin kapsamı teşhiste yazılır.",
             "The diagnosis takes fifteen minutes. How long a three-engine first measurement takes for a client hasn't been measured yet; its scope is written in the diagnosis.")
-      + sss("Kaç müşteri ölçüldü?", "How many clients have been measured?",
-            "%d. Müşteri sonucu henüz yok." % v["vaka_sayisi"], "%d. No client result yet." % v["vaka_sayisi"], ("UlyZHxIs",))
+      # v6 "Kaç müşteri ölçüldü? ‹1›" → ölçülene indi (sayının kaynağı yok; Sayı İddiası Kapısı 28 Eyl).
+      + sss("Ölçülmüş bir müşteri örneği var mı?", "Is there a measured client example?",
+            "Evet: adı gizli bir danışmanlık firması, taban %d/%d (%d %s %d); sonrası henüz ölçülmedi. Müşteri sonucu henüz yok."
+            % (v["anilma"], v["soru"], v["gun"], v["ay"], v["yil"]),
+            "Yes: a consulting firm, name withheld, baseline %d/%d (%d %s %d); the after isn't measured yet. No client result yet."
+            % (v["anilma"], v["soru"], v["gun"], ay_en, v["yil"]), ("UlyZHxIs",),
+            ("/vaka/danismanlik-gorunurluk", "Vakayı gör →", "See the case →"))
       + sss("Garanti veriyor musunuz?", "Do you guarantee results?", "Hayır, sonuç garantisi verilmez.", "No. Results aren't guaranteed.", ("NYO8E9eD",))
       + sss("Hangi yapay zekâyı kullanıyorsunuz?", "Which AI do you use?",
             "Ölçüm, soruyu soran kişinin kullandığı yapay zekâ motorlarında yapılır; motorların adı ölçüm tablosunda yazar.",

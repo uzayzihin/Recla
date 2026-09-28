@@ -118,6 +118,17 @@ function denetle(h) {
   const bek = [biten, al['strategic-marketing'], al['ai-automation'], suren, al['business-mastery'], al['profit-systems']];
   if (!alt) s.push('alt bilgi kaynak satırı okunamadı');
   else if (alt.slice(1).map(Number).join() !== bek.join()) s.push(`alt bilgi ${alt.slice(1).join('/')} ≠ envanter ${bek.join('/')}`);
+  // 6b · müşteri sayısı iddiası (Sayı İddiası Kapısı, Robotlar/motor/sayi_iddia_kapisi.py · 28-OLAY-DEFTERI O-f O-g):
+  // "<sayı> müşteri/işletme/client/customer/business" kaynaksız basılmaz. 28 Eyl: "1 müşteri işletmesi ölçüldü" adsız vaka dosyası
+  // sayısından geliyordu; ölçülen dış müşteri işletmesi 2'ydi (Supervise 22 Eyl · Timeturk 27 Eyl), sayının ölçüm kaynağı yok.
+  // SSS "Kaç müşteri ölçüldü? 1." aynı sayı (kapının kalıbı "1." biçimini görmüyordu): çıplak sayıyla başlayan SSS cevabı da durur.
+  const SAYI_IDDIA = /(?<![0-9a-z.,/:#§-])([0-9]{1,5})[ \t\xa0]+(?:(?:dis|aktif|odeyen|gercek|yeni|farkli)[ \t\xa0]+)?(musteri|isletme|client|customer|business)/g;
+  for (const t of [...tr, ...en]) for (const m of trKatla(t).matchAll(SAYI_IDDIA)) {
+    const n = Number(m[1]);
+    if (n >= 1900 && n <= 2100) continue;
+    s.push(`kaynaksız müşteri sayısı iddiası: "${trKatla(t).slice(Math.max(0, m.index - 20), m.index + 40)}"`);
+  }
+  for (const c of h.matchAll(/<div class="cevap"><p><span data-i18n="(k\d+)">([0-9]+)\./g)) s.push(`SSS cevabı çıplak sayıyla başlıyor: ${c[2]}.`);
   // 7 · v6 10b: üç kartın adları iki dilde
   for (const ad of ['Müşteri Kaçağı Teşhisi', 'Otuz Günlük İlk Proje', 'Aylık Abonelik', 'başlangıç', 'profesyonel']) if (!TR.includes(ad)) s.push(`kart adı yok (TR): ${ad}`);
   for (const ad of ['Customer-Leak Diagnosis', 'Thirty-Day First Project', 'Monthly Subscription', 'starter', 'professional']) if (!EN.includes(ad)) s.push(`kart adı yok (EN): ${ad}`);
@@ -162,6 +173,8 @@ const KIRMIZI = [
   ['alt bilgi elle sayı', (h) => h.replace(/Strategic Marketing (\d+) · AI/, (_m, n) => `Strategic Marketing ${Number(n) + 1} · AI`), 'alt bilgi'],
   ['asistan kurulmuş gibi', (h) => h.replace("Reader'ın asistanı henüz kurulmadı.", 'Yapay zekâyla konuşuyorsun.'), 'yapay zekâyla konuşuyorsun'],
   ['asistan penceresi açık başlar', (h) => h.replace(/(<div class="sohbet-pencere" id="sohbet-penceresi" role="dialog"[^>]*) hidden>/, '$1>'), 'kapalı başlamıyor'],
+  ['şeride müşteri sayısı (main fcdba21 hâli)', (h) => h.replace(/(<div class="serit">[\s\S]*?<span><span data-i18n="k\d+">)/, (_m, a) => a.replace(/<span><span data-i18n="(k\d+)">$/, '<span>1 müşteri işletmesi ölçüldü</span><span><span data-i18n="$1">')), 'kaynaksız müşteri sayısı'],
+  ['SSS cevabı çıplak sayı', (h) => h.replace(/(<summary><span data-i18n="k\d+">Ölçülmüş bir müşteri örneği var mı\?<\/span><\/summary><div class="cevap"><p><span data-i18n="k\d+">)/, '$11. '), 'çıplak sayıyla'],
   ['kart adı düşer', (h) => h.replaceAll('Otuz Günlük İlk Proje', 'İlk Proje'), 'kart adı yok (TR)'],
 ];
 for (const [ad, mut, bek] of KIRMIZI) {
