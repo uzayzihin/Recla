@@ -18134,5 +18134,162 @@ body:not(.v2-girisli) #goCatalog,body:not(.v2-girisli) .rc-bell-icon{visibility:
 .rc-welcome__chip,.onb__eyebrow,.onb__hint{font-size:13px !important}
 .v2-rozet{line-height:22px}
 </style>
+<style id="tip-app-css">
+/* ══ /app · recla.app TİPİ (PROTOTİP · 28 Eyl 2026 · dal prototip/app-tip) ══════
+   Fiş: Bilinc/orkestra/fisler/uretilen/20260928-0502-app-tip-prototipi.md
+   Kullanıcı (28 Eyl 04:59): "her yer sıkışık ekranda ekran kaymıyor bile altı üstü fixed".
+   Tip kaynağı: yatirimci.html (tools/kur/bas.py) · robots.html: belge kayar,
+   .sayfa 680px + 20px kenar, gövde 17px/1.55, kart 22px köşe + gölge,
+   eylem düğmesi siyah hap (.pill #1C1B18, min 48px), vurgu yalnız küçük
+   işaretlerde (.kart .no · .k.soz · rozetli · odak çizgisi).
+   Bu blok EN SON stil bloğudur; işlev ve metin değişmez, yalnız yerleşim ve
+   vurgunun yandığı yer değişir. Kabuk: belge kayar, üst çubuk ince yapışkan,
+   yazma kutusu yapışkan alt, alt gezinme yalnız ana ekrana eklenince. */
+:root{
+  --tip-pill:#1C1B18; --tip-pill-yazi:#F6F4EF; --tip-kart:#FCFBF8;
+  --tip-golge:0 2px 14px rgba(0,0,0,.07); --tip-golge-buyuk:0 6px 20px rgba(0,0,0,.14);
+  --v2-icerik:680px; --tip-kenar:20px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --tip-pill:#F6F4EF; --tip-pill-yazi:#1B1A17; --tip-kart:#232220;
+  --tip-golge:0 2px 14px rgba(0,0,0,.35); --tip-golge-buyuk:0 6px 20px rgba(0,0,0,.5);
+}}
+:root[data-theme="dark"]{--tip-pill:#F6F4EF; --tip-pill-yazi:#1B1A17; --tip-kart:#232220}
+
+/* ── 1 · Kabuk: belge kayar ───────────────────────────────────────── */
+html,body{height:auto;min-height:100%;overscroll-behavior:auto}
+body{overflow-x:clip}
+.bezel-wrap{display:block;min-height:100dvh}
+.bezel{height:auto;min-height:100dvh;overflow:visible}
+#app{height:auto;min-height:100dvh;overflow:visible;display:block}
+#rc-main{position:relative;inset:auto;min-height:100dvh;overflow:visible}
+.screen{position:relative;inset:auto;overflow:visible;transform:none;transition:opacity var(--t-med) var(--ease);min-height:100dvh}
+.screen:not(.is-active){display:none}
+.screen[data-screen="catalog"]{transform:none}
+.rc-home,html.rc-standalone .screen .rc-home{height:auto;min-height:100dvh}
+.onb{height:auto;min-height:calc(100dvh - var(--safe-top,0px) - 24px - var(--safe-bottom,0px))}
+
+/* Üst çubuk: ince, yapışkan, zemin renginde */
+.rc-home__top,.ch__top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px)}
+
+/* Akış: kendi kaydırması yok, belgeyle akar */
+.rc-stream{flex:1 0 auto;min-height:0;overflow:visible;padding:20px var(--tip-kenar) 28px;gap:14px}
+html.rc-standalone #rc-stream{overscroll-behavior:auto}
+
+/* Yazma kutusu: yapışkan alt (ana sohbet ekranında), altında zemin geçişi (/yatirimci .alt-cubuk) */
+.rc-comp{position:sticky;bottom:0;z-index:15;padding:14px var(--tip-kenar) calc(env(safe-area-inset-bottom,0px) + 16px);
+  background:linear-gradient(to top,var(--bg) 72%,transparent)}
+.rc-comp-inner{border-radius:22px;box-shadow:var(--tip-golge);padding:14px 10px 10px 18px}
+.rc-msg{padding-right:48px}
+.rc-msg-wrap .rc-msg-clear{position:absolute;top:-6px;right:-4px;transform:none;min-width:44px;min-height:44px;width:44px;height:44px;border-radius:50%;background:transparent}
+.rc-plus,#rc-mic,.rc-send{flex:0 0 44px}
+@media (max-width:420px){ .rc-comp{padding-left:12px;padding-right:12px} .rc-comp-inner{padding-left:14px;padding-right:8px} }
+
+/* Yan menü: sayfa kaydıkça yerinde kalır */
+#rc-side{position:fixed;top:0;bottom:0;left:0;height:100dvh}
+@media (min-width:1024px){
+  body.v2-girisli #rc-main{left:auto;margin-left:var(--v2-side)}
+  body.v2-girisli .rc-comp{left:auto}
+}
+
+/* İç sayfalar (Onay · Cevaplar · Müşteriler · Ayarlar): ayrı kap yerine belge */
+body.rc-page-active .bezel-wrap,body.rc-page-active .bezel,body.rc-page-active #app,body.rc-page-active #rc-main{min-height:0}
+#rc-drawer-sheet{position:relative;inset:auto;min-height:100dvh;display:block}
+#rc-drawer-sheet .rc-ds__sheet{height:auto;min-height:100dvh;overflow:visible}
+#rc-drawer-sheet .rc-ds__head{top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);padding:10px var(--tip-kenar) 10px 10px}
+#rc-drawer-sheet .rc-ds__close{width:44px;height:44px;min-width:44px;flex:0 0 44px}
+#rc-drawer-sheet .rc-ds__body{width:100%;max-width:var(--v2-icerik);margin:0 auto;box-sizing:border-box;padding:24px var(--tip-kenar) 48px;font-size:16px;line-height:1.6}
+@media (min-width:1024px){ body.v2-girisli #rc-drawer-sheet{margin-left:var(--v2-side);left:auto !important} }
+
+/* ── 2 · Rahat boşluk ve okuma ────────────────────────────────────── */
+body{font-size:16px;line-height:1.55}
+.rc-bas.v2-giris{max-width:var(--v2-icerik);padding:12px 0 36px;gap:18px}
+.v2-giris__baslik{font-size:clamp(28px,6.6vw,40px);line-height:1.12;letter-spacing:-.02em}
+.v2-giris__alt{font-size:17px;line-height:1.55}
+.dz-greet{gap:14px;padding:12px var(--tip-kenar) 8px}
+.dz-greet__text{font-size:clamp(28px,6.6vw,40px);line-height:1.12;font-weight:700}
+.v2-mek{gap:22px;margin-top:22px;padding-top:26px}
+.v2-mek span{font-size:15.5px;line-height:1.6}
+.rc-stream .rc-bub.rc-a{font-size:17px;line-height:1.62}
+.onb{padding:28px var(--tip-kenar) 20px;max-width:var(--v2-icerik);margin:0 auto}
+.onb__title{font-weight:700;font-size:clamp(28px,6.6vw,40px);line-height:1.12;letter-spacing:-.02em}
+.onb__subtitle{font-size:16px;line-height:1.6}
+.ch__list{padding:16px var(--tip-kenar) 170px;gap:12px}
+
+/* Karşılama balonu: şablon boşlukları pre-wrap ile boş satır oluyordu
+   (canlıda iç kaydırmanın altında gizliydi; 375'te ~330px boşluk) */
+.rc-stream .rc-welcome{white-space:normal}
+.rc-welcome__core{background:var(--tip-kart);border:1px solid var(--hairline);border-radius:16px;padding:10px 12px}
+/* Kartlar: /yatirimci .kart dili */
+.rc-plan,.rc-checklist,.ch__row{border-radius:22px;box-shadow:var(--tip-golge);border-color:transparent}
+
+/* Dokunma hedefi en az 44px */
+.rc-home__top .iconbtn,.ch__top .iconbtn{width:44px;height:44px}
+.rc-welcome__chip,.rc-welcome__core-chip{min-height:44px}
+.rc-pwa__close,#rc-install .rc-i-x{min-width:44px;min-height:44px}
+
+/* ── 3 · Vurgu yalnız küçük işaretlerde ───────────────────────────── */
+/* Eylem düğmeleri siyah hap (/yatirimci .pill); vurgu dolgusu yok */
+.v2-giris .rc-bas__giris,.rc-plan__cta,.onb__cta,.rc-gk__btn,.rc-empty__cta,.ch__new,#rc-install:not(.rc-install--ios) .rc-i-go{
+  background:var(--tip-pill) !important;color:var(--tip-pill-yazi) !important;border-radius:99px !important;min-height:48px;box-shadow:var(--tip-golge-buyuk)}
+.v2-giris .rc-bas__giris:hover,.rc-plan__cta:hover:not(:disabled),.rc-gk__btn:hover,.rc-empty__cta:hover{filter:none;opacity:.9}
+.onb__cta:disabled{opacity:.35}
+.rc-comp.dz-has .rc-send{background:var(--tip-pill)}
+.rc-comp.dz-has .rc-send svg{stroke:var(--tip-pill-yazi)}
+/* Adım numaraları: dolgusuz, mono, küçük vurgu yazısı (/yatirimci .kart .no) */
+.v2-mek__no,.rc-i-step-num{background:none !important;color:var(--vurgu-metin) !important;font:600 13px/28px var(--v2-mono)}
+/* Marka adı ve "Reader Claud" harfleri mürekkep; işaret üçgeni vurguda kalır */
+.v2-ust__marka b,.v2-side__ad{color:var(--ink) !important}
+.rc-gold{color:inherit !important}
+.rc-bnav__btn--center span:not(.rc-bnav__fab){color:inherit;font-weight:500}
+:focus-visible{outline-color:var(--vurgu)}
+
+/* ── 4 · Alt gezinme: yalnız ana ekrana eklenince (standalone) ────── */
+html.rc-standalone #rc-bottomnav,html.tip-altnav #rc-bottomnav{display:flex !important}
+html.rc-standalone body.rc-page-active #rc-bottomnav,html.tip-altnav body.rc-page-active #rc-bottomnav{display:flex !important}
+@media (min-width:1024px){ html.rc-standalone body.v2-girisli #rc-bottomnav,html.tip-altnav body.v2-girisli #rc-bottomnav{display:none !important} }
+#rc-bottomnav{position:fixed;background:color-mix(in srgb,var(--bg) 92%,transparent);border-top:1px solid var(--hairline);padding:6px 0 calc(env(safe-area-inset-bottom,0px) + 6px)}
+.rc-bnav__btn{min-height:48px;justify-content:center;gap:4px;font:500 12px/1 var(--v2-yazi) !important;color:var(--muted)}
+.rc-bnav__btn.is-active,
+body[data-route="/"] .rc-bnav__btn[data-bnav="home"],
+body[data-route="/musteriler"] .rc-bnav__btn[data-bnav="customers"],
+body[data-route="/onay"] .rc-bnav__btn[data-bnav="approvals"],
+body[data-route="/raporlar"] .rc-bnav__btn[data-bnav="reports"]{color:var(--ink) !important}
+/* Etkin sekme: çizgi değil küçük nokta */
+.rc-bnav__btn::before{width:4px !important;height:4px !important;border-radius:50% !important;top:-2px !important}
+.rc-bnav__fab{background:var(--tip-pill) !important;box-shadow:var(--tip-golge-buyuk) !important}
+.rc-bnav__fab svg{stroke:var(--tip-pill-yazi) !important}
+.rc-bnav__btn--center.is-active .rc-bnav__fab{background:var(--tip-pill) !important}
+html.rc-standalone .rc-comp,html.tip-altnav .rc-comp{bottom:var(--rc-nav-h,0px);padding-bottom:14px}
+html.rc-standalone #rc-drawer-sheet .rc-ds__body,html.tip-altnav #rc-drawer-sheet .rc-ds__body{padding-bottom:calc(var(--rc-nav-h,0px) + 32px)}
+@media (max-width:1023px){ html.rc-standalone .rc-stream,html.tip-altnav .rc-stream{padding-bottom:28px} }
+</style>
+<script id="tip-app-js">
+/* PROTOTİP · akış kaydırması belgeye taşındı. Eski kod #rc-stream'in
+   scrollTop/scrollHeight'ına yazıp okuyor (16 yer: en alta in, "↓ Yeni mesaj"
+   düğmesi, yeni sohbet). İşlev değişmesin diye bu öğe için bu üç değer ve
+   scroll olayı belgeye yönlenir; akış kendi kabı olursa (eski CSS) dokunulmaz. */
+(function(){
+  var s = document.getElementById('rc-stream');
+  if (!s) return;
+  var P = Element.prototype, belge = function(){ return document.scrollingElement || document.documentElement; };
+  var kendiKabi = function(){ var o = getComputedStyle(s).overflowY; return o === 'auto' || o === 'scroll'; };
+  var yonlen = function(ad, belgedeki){
+    var asil = Object.getOwnPropertyDescriptor(P, ad);
+    Object.defineProperty(s, ad, { configurable: true,
+      get: function(){ return kendiKabi() ? asil.get.call(s) : belgedeki(); },
+      set: asil.set ? function(v){ if (kendiKabi()) asil.set.call(s, v); else window.scrollTo(0, v); } : undefined });
+  };
+  yonlen('scrollTop', function(){ return belge().scrollTop; });
+  yonlen('scrollHeight', function(){ return belge().scrollHeight; });
+  yonlen('clientHeight', function(){ return window.innerHeight; });
+  window.addEventListener('scroll', function(){ if (!kendiKabi()) s.dispatchEvent(new Event('scroll')); }, { passive: true });
+  /* Yalnız karşılaştırma için: ?altnav=1 alt gezinmeyi tarayıcıda da açar
+     (şef/kullanıcı kararı "tarayıcıda da görünsün mü" iki hâliyle gösterilsin diye). */
+  try { if (new URLSearchParams(location.search).get('altnav') === '1') document.documentElement.classList.add('tip-altnav'); } catch (_) {}
+})();
+</script>
 </body>
 </html>

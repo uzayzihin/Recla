@@ -1,0 +1,47 @@
+{
+  "_not": "Yalnız yerel ölçüm için sahte veri (test/app-tip-olcum.mjs). Gerçek hesap, gerçek anahtar yok. Supabase istekleri tarayıcıda yakalanır, ağa çıkmaz. owner: üç arama alanı dolu (ana ekran) · owner_ilk: package_summary yok (ilk kurulum ekranı).",
+  "user": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "deneme@ornek.test",
+    "app_metadata": {
+      "provider": "email"
+    },
+    "user_metadata": {},
+    "created_at": "2026-09-01T00:00:00Z"
+  },
+  "owner": {
+    "id": "00000000-0000-4000-8000-0000000000aa",
+    "auth_user_id": "00000000-0000-4000-8000-000000000001",
+    "business_name": "Deneme Kuaför",
+    "city": "İstanbul",
+    "sector": "kuaför",
+    "icp": "Kadıköy'deki kuaförler",
+    "plan": "trial",
+    "channels": [
+      {
+        "type": "email",
+        "status": "connected",
+        "active": true
+      }
+    ],
+    "package_summary": "Kuaförlere temizlik hizmeti"
+  },
+  "owner_ilk": {
+    "id": "00000000-0000-4000-8000-0000000000aa",
+    "auth_user_id": "00000000-0000-4000-8000-000000000001",
+    "business_name": "Deneme Kuaför",
+    "city": "İstanbul",
+    "sector": "kuaför",
+    "icp": "Kadıköy'deki kuaförler",
+    "plan": "trial",
+    "channels": [
+      {
+        "type": "email",
+        "status": "connected",
+        "active": true
+      }
+    ]
+  }
+}
