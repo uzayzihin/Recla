@@ -28,6 +28,8 @@
     "#rc-serit :focus-visible,#rc-harita :focus-visible{outline:2px solid #FF0033;outline-offset:2px}",
     "#rc-serit .rc-gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
     "@media (max-width:520px){#rc-serit .rc-uzun{display:none}#rc-serit{padding:4px 10px;gap:6px}#rc-serit select{max-width:74px}}",
+    // Recla Beyni (fiş 20260928-1825): yükseklik genişlikten bağımsız iki değer (geniş 1 satır · dar 2 satır) → baş gözlemcisinin yer tutucusu (41/64 px) birebir tutar
+    "@media (min-width:521px){#rc-serit{flex-wrap:nowrap}}", "@media (max-width:520px){#rc-serit .rc-e{flex:1 1 100%}}",
     "#rc-harita{position:fixed;inset:0;z-index:2147483600;overflow:auto;-webkit-overflow-scrolling:touch;background:#FFFFFF;color:#161618;font:15px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;text-align:left}",
     "#rc-harita[hidden]{display:none}",
     "#rc-harita *{box-sizing:border-box;letter-spacing:0}",
@@ -101,7 +103,8 @@
       el("span", {"class": "rc-d"}, [dg,
         secici("palet", "Palet", [["", "Palet: taban"], ["p0", "P0 mevcut"], ["p1", "P1 kurbağa"], ["p2", "P2 güven"], ["p3", "P3 enerji"], ["p4", "P4 #FF0033"]], pal),
         secici("tema", "Tema", [["", "Tema: cihaz"], ["acik", "Açık"], ["koyu", "Koyu"]], tem)])]);
-    d.body.insertBefore(serit, d.body.firstChild);
+    var yer = d.getElementById("rc-serit-yer"); // Recla Beyni baş gözlemcisinin yer tutucusu (ilk boyamadan önce): şerit onun yerine geçer, kayma 0
+    if (yer) yer.parentNode.replaceChild(serit, yer); else d.body.insertBefore(serit, d.body.firstChild);
     var p = harita(); d.body.appendChild(p);
     var ara = p.querySelector("#rc-ara");
     function ac(x) {
