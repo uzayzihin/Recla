@@ -181,6 +181,12 @@ html.js .sohbet-dugmesi:not(.cikti){opacity:0;visibility:hidden}
 .sohbet-dugmesi:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
 .sohbet-pencere{position:fixed;right:calc(@@SAG@@px + env(safe-area-inset-right,0px));bottom:calc(@@PENCERE@@px + env(safe-area-inset-bottom,0px));z-index:30;width:min(360px,calc(100vw - 28px));background:var(--kart);border-radius:22px;box-shadow:var(--golge-buyuk);padding:16px 18px;display:grid;gap:10px;font-size:15.5px}
 .sohbet-pencere .kapat{justify-self:end;border:0;background:transparent;color:var(--soluk);font:600 14px/1 var(--sans);min-height:44px;min-width:44px;cursor:pointer}
+/* R3-b (YALNIZ TON ÖNİZLEMESİ, kullanıcı 06:5x: "uc ilke robotuna verdigim rengi de gormek istiyorum", #FF0033). Vurgunun
+   yandığı yer aynı; yalnız tonlar. Türev tonlar AA'ya göre türetildi (plan-anlik/20260928-TIP-PROTOTIPI-R3/ton.json). */
+:root{--vurgu:#FF0033;--vurgu-metin:#BE0026;--vurgu-acik:#F7CDD1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--vurgu:#FF2954;--vurgu-metin:#FF4A6E;--vurgu-acik:#4D141D}}
+:root[data-theme="dark"]{--vurgu:#FF2954;--vurgu-metin:#FF4A6E;--vurgu-acik:#4D141D}
+svg polygon[fill="#C85A3A"]{fill:#FF0033}
 @media (min-width:1100px){.sayfa{max-width:760px}
   /* R3 · 1280 ilk ekran: cobratate 1280'de iki sütun, okuma bloğu 535–742 px (Bilinc/recla/prototip-genislik/cobratate/olcum-bolum.json).
      Hero 1160 px kapsayıcıda iki sütun (metin ~620 · taban tablosu 420); başlık aynı hizaya; alttaki bölümler 720 px okuma sütununda kalır. */
