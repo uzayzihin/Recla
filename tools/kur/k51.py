@@ -380,7 +380,7 @@ KIRMIZI = [
     ("hakkımızda: \"Recla'yı robotlar kurdu\" (özne PCS Yazılım değil)", "hakkimizda.html", _p("Recla'yı robotlar kurdu."), "Recla'yı kurdu"),
     ("ana: sayaç '<b data-sayac>832</b> <span>robot' (#78)", "index.html",
      '<span><b data-sayac>832</b> <span data-i18n="k6">robot (27 Eyl · 1506 görev koşusu)</span></span>', "rakamlı robot sayısı"),
-    ("ana: 'kadro envanteri 832 robot sayıyor' (#78 Reader cümlesi)", "index.html",
+    ("ana: 'kadro envanteri 832 robot sayıyor' (#78 Recla cümlesi)", "index.html",
      _p("16 sistemi kurdum; kadro envanteri 832 robot sayıyor (1506 görev koşusu)."), "rakamlı robot sayısı"),
     ("cevap: '1.244 robot' (binlik ayraç)", "cevap/x.html", _p("Kadroda 1.244 robot var."), "rakamlı robot sayısı"),
     ("yatırımcı: başlıkta '832 robot' (#78)", "yatirimci.html",
@@ -453,7 +453,7 @@ KIRMIZI = [
 YESIL = [
     ("ana: K51 kalıbı 'Recla üç adımda çalışır …'", "index.html",
      _p("Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen müşteriyi takip eder.")),
-    ("ana: Reader kalıbı '16 sistem kurdum; nasıl çalıştıkları kadro sayfasında'", "index.html",
+    ("ana: Recla kalıbı '16 sistem kurdum; nasıl çalıştıkları kadro sayfasında'", "index.html",
      _p("511 kaydın hepsini karta döktüm. 16 sistem kurdum; nasıl çalıştıkları <a href=\"/robots\">kadro sayfasında</a>.")),
     ("ana: sayaç '3 adım'", "index.html", '<span><b data-sayac>3</b> <span data-i18n="k6">adım</span></span>'),
     ("ana: 'Ajanslardan yandım.' (ajans, araç adı değil)", "index.html", _p("Ajanslardan yandım.")),

@@ -65,7 +65,7 @@ def ajan_satiri(id_, sahip="recla", adimlar=None, **ek):
     adimlar = [[0, "komut", "Count lines in the report", 0], [5, "okuma", None, 0], [9, "komut", None, 1]] if adimlar is None else adimlar
     s = {"id": id_, "zaman": Z, "robot": "kod", "tur": "ajan", "sonuc": "bitti", "pr": None, "sure_sn": 60, "kanit_yolu": "/robots/hareket",
          "kaynak": "ajan", "etiket": "ajan_kosusu", "sahip": sahip,
-         "ozet": "Reader'ın asistan robotu, kod ajanı olarak %d araç adımıyla işini bitirdi." % len(adimlar),
+         "ozet": "Recla'nın asistan robotu, kod ajanı olarak %d araç adımıyla işini bitirdi." % len(adimlar),
          "tus": "sef_fisi", "arac": len(adimlar), "jeton": 5402, "ust": "reader", "adimlar": adimlar}
     s.update(ek)
     return s

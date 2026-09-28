@@ -16,7 +16,7 @@
 #     basılınca bayatlar, canlı sayaç yok) · #kurucu-anlatimi 2022-2026 (A5, OLGULAR'da satır yok) · kutu 2 /recla (A6) ·
 #     "Vakanın tamamı" adlı bağlantı (A9) · GEO paragraf 2'nin "‹9› yerin ‹7›'si" (K13 sayma kuralı yazılı değil) ·
 #     misyonun "‹63› sistem" (kaynağı tek dosyada değil; yalnız kurulu 16 basılır).
-#   · Reader asistanı: canlı yazışma kurulu değil. Pencere "Yapay zekâyla konuşuyorsun" DEMEZ; kurulmadığını söyler ve tek
+#   · Recla asistanı: canlı yazışma kurulu değil. Pencere "Yapay zekâyla konuşuyorsun" DEMEZ; kurulmadığını söyler ve tek
 #     eylemi (teşhis formu) verir (XJUqWH34 "I don't recommend any of you pretend that something is implemented when it isn't.").
 #   · "Son basım: {tarih}" → "Sayıların ölçüm günü": basım günü her basımda değişir, sayılar kesitin anına aittir.
 #   · Soğuk okur (28 Eyl, markayı bilmeyen işletme sahibi gözüyle): satır 4 (iz sayısı) çıktı; robot adları "Bu adımları yapan
@@ -408,7 +408,7 @@ def landing(takvim=""):
 
     # 2.3 · HERO
     b.append('<section class="hero hero-v6" id="hero">'
-      '<p class="ust-satir" data-giris="1">' + S("Reader'ın sorusu: Paran neden girmiyor?", "Reader's question: Why isn't your money coming in?") + '</p>'
+      '<p class="ust-satir" data-giris="1">' + S("Recla'nın sorusu: Paran neden girmiyor?", "Recla's question: Why isn't your money coming in?") + '</p>'
       '<h1 data-giris="2">' + S("Adını yapay zekâ cevaplarına taşımak için eksik olanı ölçer, onayınla sırasıyla kurarım.",
                                "To get your name into AI answers, I measure what's missing and, with your approval, set it up in order.")
       + '</h1>'
@@ -618,7 +618,7 @@ def landing(takvim=""):
       + '</section>')
 
     # 2.11 · HAKKIMIZDA A (kısa). #kurucu-anlatimi basılmadı: OLGULAR'da 2022 satırı yok, kullanıcı "evet"i bekliyor (A5).
-    b.append('<section class="bolum" id="hakkimizda"><h2 class="bas">' + S("Baştan sona Reader", "A Reader in full") + '</h2>'
+    b.append('<section class="bolum" id="hakkimizda"><h2 class="bas">' + S("Baştan sona Recla", "Recla in full") + '</h2>'
       '<p class="duz" style="margin-top:12px">' + S("Recla, %s'nin ürünü. Şirket %s'ta. Kurucu: %s." % (KASE["yasal"], KASE["yer"], KASE["kurucu"]),
                                                   "Recla is a product of %s. The company is based at %s. Founder: %s." % (KASE["yasal"], KASE["yer"], KASE["kurucu"])) + '</p>'
       '<p class="kayit-bag"><a href="/hakkimizda">' + S("Hakkımızda →", "About →") + '</a></p></section>')
@@ -656,12 +656,12 @@ def landing(takvim=""):
       '</footer></main>')
 
     # 2.14 · READER ASİSTANI (sağ alt turuncu üçgen). Yazışma kurulu değil: pencere bunu söyler, tek eylemi verir.
-    b.append('<button type="button" class="sohbet-dugmesi" id="sohbet-dugmesi" data-sohbet aria-expanded="false" aria-controls="sohbet-penceresi" data-i18n-aria="%s" aria-label="Reader\'ın asistanıyla konuş">'
-             % m.ph("Reader'ın asistanıyla konuş", "Talk to Reader's assistant") + ROBOT_SIMGE + '</button>'
-      '<div class="sohbet-pencere" id="sohbet-penceresi" role="dialog" data-i18n-aria="%s" aria-label="Reader\'ın asistanı" hidden>' % m.ph("Reader'ın asistanı", "Reader's assistant")
+    b.append('<button type="button" class="sohbet-dugmesi" id="sohbet-dugmesi" data-sohbet aria-expanded="false" aria-controls="sohbet-penceresi" data-i18n-aria="%s" aria-label="Recla\'nın asistanıyla konuş">'
+             % m.ph("Recla'nın asistanıyla konuş", "Talk to Recla's assistant") + ROBOT_SIMGE + '</button>'
+      '<div class="sohbet-pencere" id="sohbet-penceresi" role="dialog" data-i18n-aria="%s" aria-label="Recla\'nın asistanı" hidden>' % m.ph("Recla'nın asistanı", "Recla's assistant")
       + '<button type="button" class="kapat" data-kapat>' + S("Kapat", "Close") + '</button>'
-      '<p>' + S("Reader'ın asistanı henüz kurulmadı. Kurulunca Recla hakkındaki sorularını onaylı sayfa metninden ve ölçülmüş olgulardan cevaplayacak; bilmediğini uydurmayacak.",
-                "Reader's assistant isn't built yet. Once it is, it will answer your questions about Recla from the approved page text and measured facts, and it won't make up what it doesn't know.") + '</p>'
+      '<p>' + S("Recla'nın asistanı henüz kurulmadı. Kurulunca Recla hakkındaki sorularını onaylı sayfa metninden ve ölçülmüş olgulardan cevaplayacak; bilmediğini uydurmayacak.",
+                "Recla's assistant isn't built yet. Once it is, it will answer your questions about Recla from the approved page text and measured facts, and it won't make up what it doesn't know.") + '</p>'
       '<p>' + S("Şimdilik sorunu teşhis görüşmesinde sorabilirsin.", "For now, you can ask your question in the diagnosis call.") + '</p>'
       '<a class="pill" href="%s">' % HEDEF + S("Müşteri kaçağı teşhisi formunu aç", "Open the customer-leak diagnosis form") + '</a></div>')
     # R2: sohbet düğmesinin ölçüleri ve çıkış anı tek yerde (SOHBET); menüdeki giriş bağlantısı yeni anahtarlarla en sonda.

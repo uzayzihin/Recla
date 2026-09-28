@@ -14,7 +14,7 @@ Hetzner VPS üzerinde n8n self-host'a import edilecek workflow taslakları.
      "resend": "...",     // Resend Recla'nın paylaşımlı, kullanıcı bağlamasın
    }
    ```
-4. **Reader Claud kararı verir** — hangi country, hangi segment, hangi provider parametreleri tool çağrısı ile
+4. **Recla kararı verir** — hangi country, hangi segment, hangi provider parametreleri tool çağrısı ile
 5. **Yusuf identity 0 temas** — Recla'nın Google/Meta/vs hesabı yok, hepsi kullanıcının
 
 ## Workflow listesi
@@ -131,7 +131,7 @@ değil credential'da" için: `ormd8kWA` (AI Agents atölyesi) `01-EKRAN.md:11889
 | Credential adı | Ne için | Yer |
 |---|---|---|
 | `recla-postgres` | Supabase Postgres (owners, leads, messages, batches) | Supabase Dashboard → Database → Connection string |
-| `recla-anthropic` | Claude API (Reader Claud tool calls) | PCS Anthropic Console |
+| `recla-anthropic` | Claude API (Recla tool calls) | PCS Anthropic Console |
 | `recla-resend` | Resend mail (outbound + inbound webhook) | PCS Resend Dashboard |
 | `recla-baileys-internal` | Baileys worker auth (Hetzner içinde) | n8n auto-generate |
 

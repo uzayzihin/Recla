@@ -763,7 +763,7 @@ window.RC_SOZ={"BitpU5y9": "So we have a summary of the number of mentions in so
   function sayi(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"."); }
   function buyuk(s){ return s.charAt(0)==="i"?"İ"+s.slice(1):s.charAt(0).toUpperCase()+s.slice(1); }
   function sure(sn){ if(typeof sn!=="number") return "süre ölçülemedi"; if(sn<60) return sn+" sn"; var dk=Math.round(sn/60); if(dk<60) return dk+" dk"; var s=Math.floor(dk/60), k=dk%60; return s+" sa"+(k?" "+k+" dk":""); }
-  function ustAd(u){ if(u==="reader") return "Reader'ın asistan robotu"; if(u==="belirsiz") return "üstü belirsiz asistan robot"; return ROL[u][1]+" asistan robotu"; }
+  function ustAd(u){ if(u==="reader") return "Recla'nın asistan robotu"; if(u==="belirsiz") return "üstü belirsiz asistan robot"; return ROL[u][1]+" asistan robotu"; }
   function ajanGecerli(a){
     if(!a||!a.sayac||typeof a.sayac.toplam!=="number"||!Array.isArray(a.son)) return false;
     for(var i=0;i<a.son.length;i++){ var k=a.son[i];

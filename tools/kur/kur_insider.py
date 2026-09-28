@@ -905,7 +905,7 @@ def sayfa_bas(testler):
         '<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button>'
         '<button type="button" data-dil="en" aria-pressed="false">EN</button></div>\n'
         '<header class="ust">' + ISARET +
-        '<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>\n'
+        '<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · The First Systemized</div></div></header>\n'
         '<section class="giris">'
         '<p class="rozetli" data-sinama hidden>' + s("sinama") + '</p>'
         + s("h1", "h1") +

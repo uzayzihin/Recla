@@ -218,7 +218,7 @@ test('kırmızı: kalıp tutmazsa kapı sessizce geçmez', () => {
 // diyordu (kur_ortak KADRO sayımı). Kural: bu sayfalarda robot SAYISI olarak geçen her rakam envanterin sayısıyla birebir; yazıyla
 // sayı ("üç robot", "three robots", "üç robotluk") her zaman DUR, çünkü envanterin sayısı rakamla basılır. Hizmet şemasının hatları
 // ("üç hizmet hattı") robot değildir, sayılmaz. Türkçe harf: \b yok, katlanmış metinde harf dışı ön bakış (CLAUDE.md §1-§2).
-// K51 (ders kararı 27 Eyl): / robot sayısı basmaz (sayaç "3 adım", Reader cümlesi "nasıl çalıştıkları kadro sayfasında"); /yatirimci
+// K51 (ders kararı 27 Eyl): / robot sayısı basmaz (sayaç "3 adım", Recla cümlesi "nasıl çalıştıkları kadro sayfasında"); /yatirimci
 // sayıyı yalnız kanıt bölümünde basar. Yerin kapısı test/k51-tek-anlam.test.mjs + tools/kur/k51.py; burada kalan kural aynı:
 // basılan her rakamlı robot sayısı envanterle birebir, yazıyla sayı DUR.
 const ENV = JSON.parse(readFileSync(path.join(KOK, 'tools/kur/envanter-son.json'), 'utf8'));
