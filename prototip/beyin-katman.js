@@ -346,7 +346,7 @@
     });
     Object.keys(this.parlak).forEach(function (k) { if (b.parlak[k].g > 0) { b.parlak[k].g = Math.max(0, b.parlak[k].g - dt / 1400); devam = true; } });
     ["kapiIsik", "ciktiIsik", "halIsik"].forEach(function (k) { if (b[k] > 0) { b[k] = Math.max(0, b[k] - dt / 1400); devam = true; } });
-    if (this.nehirIsik != null) { this.nehirIsik += dt * .32; if (this.nehirIsik > this.L.kapi.x) this.nehirIsik = null; else devam = true; }
+    if (this.nehirIsik != null) { this.nehirIsik += dt * Math.max(.08, (this.L.kapi.x - this.L.girdi.x) / 2400); if (this.nehirIsik > this.L.kapi.x) this.nehirIsik = null; else devam = true; }
     if (this.izSayac != null) { this.izSayac += dt; var i = Math.floor(this.izSayac / 360); if (i >= this.kaynakIzi().kim.length) { this.izIsik = this.izSayac = null; } else { this.izIsik = i; devam = true; } }
     return devam;
   };
