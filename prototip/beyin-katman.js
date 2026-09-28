@@ -285,7 +285,7 @@
     if (this.tur === "musteri") {
       var k = V.kart[this.id];
       parca.push(k ? t.kart + [k.tur, k.alt, k.odeme].filter(Boolean).join(" · ") + " · " + t.sonHareket + gunYaz(k.son_hareket) : t.kartYok);
-      if (!V.sahip[this.id]) { parca.push(t.akisYok + " → " + t.durdu); el.setAttribute("data-durdu", ""); this.durumYazi = parca.join(" · "); this.durumEl.textContent = this.durumYazi; this.dugme.disabled = true; return; }
+      if (!V.sahip[this.id]) { parca.unshift(t.akisYok + " → " + t.durdu); el.setAttribute("data-durdu", ""); this.durumBas(parca); this.dugme.disabled = true; return; }
       if (v && v.son) parca.push(v.son.filter(function (s) { return s.sahip === this.id; }, this).length + t.sahipSatir);
     }
     if (!yuklendi) { this.durumEl.textContent = this.durumYazi = t.okunuyor; return; }
@@ -301,17 +301,24 @@
       } else if (this.tur === "hareket") parca.push(sayi(sy.g7) + t.g7, sayi(sy.robot && sy.robot.insan) + t.insanKapi);
       else if (this.tur === "app") parca.push(sayi(sy.sonuc && sy.sonuc.bekliyor) + t.bekliyor);
       else if (this.tur !== "musteri") {
-        parca.push(sayi(sy.g7) + t.g7 + " (" + t.nokta + ")", sayi(sy.robot && sy.robot.insan) + t.insanKapi);
+        parca.push(sayi(sy.g7) + t.g7, sayi(sy.robot && sy.robot.insan) + t.insanKapi, t.nokta);
         if (this.tur === "robots" && V.envanter) parca.push(t.envanter + V.envanter.an + ": " + sayi(V.envanter.adli_robot) + t.adli + ", " + sayi(V.envanter.robot_calisiyor) + t.calisan);
       }
-      parca.push(t.odul + (odul ? sayi(odul.satir) : "████"));
+      parca.splice(1, 0, t.odul + (odul ? sayi(odul.satir) : "████"));
     }
     if (this.tur === "app") parca.push(t.sinaps);
-    this.durumYazi = parca.join(" · "); this.durumEl.textContent = this.durumYazi;
-    this.tv.setAttribute("aria-label", t.baslik + ": " + this.durumYazi);
+    this.durumBas(parca);
     if (this.dugme) { this.dugme.textContent = t.tekrar; this.dugme.disabled = !(v && v.son && v.son.length) && this.tur !== "cevap"; }
   };
 
+  // durum satırı yüksekliği sabit (CSS: geniş 2 · dar 3 satır): önce gelen parça önemli; sığmayan parça ekranda yazılmaz,
+  // tam metin tuvalin erişilebilir adında ve title'da kalır (veri gelince satır uzayıp alttaki içeriği kaydırmasın)
+  Bant.prototype.durumBas = function (parca) {
+    var tam = parca.join(" · "), sinir = this.tv.clientWidth < 560 ? 108 : 250, g = [];
+    parca.forEach(function (x) { if (!g.length || (g.join(" · ") + " · " + x).length <= sinir) g.push(x); });
+    this.durumYazi = g.join(" · "); this.durumEl.textContent = this.durumYazi; this.durumEl.title = tam;
+    this.tv.setAttribute("aria-label", T().baslik + ": " + tam);
+  };
   // ── hareket (sınırlı) ──
   Bant.prototype.satirOynat = function (s) {
     var L = this.L, kotu = !!KOTU[s.sonuc];
