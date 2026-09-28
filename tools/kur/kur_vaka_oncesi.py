@@ -160,7 +160,8 @@ def tablo(vk, no):
     th = "".join('<th scope="col">%s</th>' % h for h in ("Ölçüt", "Önce", "Sonra", "Sonuç", "Kaynak izi"))
     tr = []
     for s in vk["satirlar"]:
-        iz = k(*s["iz"]) if s.get("iz") else '<span class="bos">vaka düzeni</span>'
+        # Satıra özgü iz yoksa önce-sonra ölçütünün kendi dersi (vtt:376 "I want to see the before and after.").
+        iz = k(*s["iz"]) if s.get("iz") else k("01KYKP0G1GB762WSW12NW9SX24")
         tr.append('<tr><td class="uzun" data-etiket="Ölçüt"><span>%s</span></td><td data-etiket="Önce"><span>%s</span></td>'
                   '<td data-etiket="Sonra"><span>%s</span></td><td data-etiket="Sonuç"><span class="vo-yon">%s</span></td>'
                   '<td class="ders" data-etiket="Kaynak izi"><span>%s</span></td></tr>'
