@@ -403,5 +403,6 @@ test('sorgu + gönderim kaydı: sayım her kanal, İstanbul günü, tavan gate_p
 test('cron-retry.json: lead başına tek mesaj (aynı koşuda ikinci temas yarışı yok)', () => {
   const q = oku('cron-retry.json').nodes.find((n) => n.name === 'Queued mesajlar (TR uyum + batch filtreli)').parameters.query;
   assert.match(q, /select distinct on \(m\.lead_id\)/);
-  assert.match(q, /order by m\.lead_id, m\.created_at asc\s+\) lead_basina_ilk\s+order by created_at asc\s+limit 500;/);
+  // Kutu başına 30/gün süzgeci (B8AaLbl6) dış katmanda; lead başına tek mesaj katmanı aynen içeride
+  assert.match(q, /order by m\.lead_id, m\.created_at asc\s+\) lead_basina_ilk\s+\) kutu\s+where kutu_bugun \+ kutu_sira <= 30\s+order by created_at asc\s+limit 500;/);
 });
