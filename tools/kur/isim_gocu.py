@@ -6,6 +6,7 @@
 # python3 tools/kur/isim_gocu.py --say <dosya>...   · kalan eski ad (0 olmalı)
 # python3 tools/kur/isim_gocu.py --yaz <dosya>...   · yerinde dönüştür (üretici kaynağı ve üreticinin yamaladığı sayfa)
 # python3 tools/kur/isim_gocu.py --sina             · kırmızı/yeşil
+# python3 tools/kur/isim_gocu.py --say --etiketsiz <dosya>...  · HTML etiketleri sökülerek sayar ("Re</span>ader" gibi bölünmüş ad; 29 Eyl /app SSS)
 import re, sys
 
 # K51 (k51.py): Recla'yı PCS Yazılım kurar, robot kurmaz; cümle bu yüzden "kuran robot" demez. Kesme ’ (py/js/json dizgesini bozmaz).
@@ -205,7 +206,9 @@ if __name__ == "__main__":
     toplam = 0
     for f in [x for x in a if not x.startswith("--")]:
         s = open(f, encoding="utf-8").read()
-        if yaz:
+        if "--etiketsiz" in a:
+            s = re.sub(r"<[^>]+>", "", s)   # yalnız sayım: etikete bölünmüş ad birleşir
+        elif yaz:
             y = donustur(s, koru_alinti)
             if y != s:
                 open(f, "w", encoding="utf-8").write(y)

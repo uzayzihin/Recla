@@ -9086,7 +9086,7 @@ function showHelpSheet(){
     </details>
 
     <details class="rc-help__q">
-      <summary><span><span class="rc-gold">Re</span>ader <span class="rc-gold">Cla</span>ud kim?</span></summary>
+      <summary><span><span class="rc-gold">Recla</span>'nın beyni ne?</span></summary>
       <div class="rc-help__a">Recla'nın beyni: işe göre model seçen yapay zekâ. Komutu sana verir, ama Recla'nın aklı odur. Yanlış komutta filtre olarak durur, Recla'nın itibarını korur.</div>
     </details>
 
@@ -10400,30 +10400,27 @@ async function showSettingsSheet(){
 }
 
 // ─── Marka rengi (gold) helper ─────────────────────────────────────────
-// "Recla" → tam gold; "Recla" → Re ve Cla gold (geri kalan ink).
+// "Recla" → tam gold (geri kalan ink).
 // HTML'e gömülecek metinlerde kullan. Input zaten escape edilmiş olmalı
 // (rcRenderMarkdown çıktısı vs); biz sadece marka kelimelerini sarıyoruz.
 // Kelime sınırı: harf/rakam dışı karakter veya string sınırı.
 function rcBrandHtml(input) {
   if (!input) return '';
   let s = String(input);
-  // Önce "Recla" (daha spesifik) — "Re|ader Cla|ud"
-  s = s.replace(/(^|[^A-Za-zÇçĞğİıÖöŞşÜü])Recla(\s+)Claud(?![A-Za-zÇçĞğİıÖöŞşÜü])/g,
-    (_m, pre, ws) => `${pre}<span class="rc-gold">Re</span>ader${ws}<span class="rc-gold">Cla</span>ud`);
-  // Sonra geriye kalan "Recla" geçişleri — "Recla"da geçmesin diye sıra önemli.
+  // "Recla" geçişleri (28 Eyl ad değişikliği: robotun eski adının "Re|Cla" boyaması kalktı, ad artık Recla)
   s = s.replace(/(^|[^A-Za-zÇçĞğİıÖöŞşÜü])Recla(?![A-Za-zÇçĞğİıÖöŞşÜü])/g,
     (_m, pre) => `${pre}<span class="rc-gold">Recla</span>`);
   return s;
 }
 window.rcBrandHtml = rcBrandHtml;
 
-// DOM walker — sayfadaki tüm görünür text node'larda Recla / Recla
+// DOM walker — sayfadaki tüm görünür text node'larda Recla
 // geçişlerini bul ve gold-spanle değiştir. Boot'ta + MutationObserver ile
 // dinamik eklenen content (drawer içeriği, sheet açılışı vs) için tekrar.
 function rcApplyBrandToTextNodes(root) {
   const r = root || document.body;
   if (!r) return;
-  const BRAND_RE = /(Recla\s+Claud|Recla)(?![A-Za-zÇçĞğİıÖöŞşÜü])/;
+  const BRAND_RE = /(Recla)(?![A-Za-zÇçĞğİıÖöŞşÜü])/;
   const walker = document.createTreeWalker(r, NodeFilter.SHOW_TEXT, {
     acceptNode(n) {
       if (!n.nodeValue || !BRAND_RE.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
