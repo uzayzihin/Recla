@@ -44,7 +44,7 @@ def envanter():
 
 BAS_JS = r'''(function(){try{var d=document,y=location.pathname.replace(/\.html$/,"").replace(/\/index$/,"");if(y.length>1)y=y.replace(/\/$/,"");y=y||"/";
 var M=__M__,t,m,yer=0;
-if(y==="/app"||y.indexOf("/app/")===0)t=["app"];else if(y==="/robots/hareket")t=["hareket"];
+if(y==="/app"||y.indexOf("/app/")===0||y==="/pb")t=["app"];else if(y==="/robots/hareket")t=["hareket"];
 else if(m=y.match(/^\/robots\/([a-z-]+)\/log$/))t=["robot",m[1]];else if(y==="/robots"||y==="/robots/kadro"||y==="/yatirimci")t=["robots"];
 else if(/^\/cevap\//.test(y)||y==="/cevaplar"||y==="/geo"||y==="/vaka")t=["cevap"];
 else if(y==="/vaka/recla-geo")t=["musteri","recla"];else if(y==="/vaka/danismanlik-gorunurluk")t=["musteri","supervise"];
@@ -74,6 +74,31 @@ def kur_katman(veri):
     (K / 'prototip/beyin-katman.js').write_text(js.replace('__VERI__', json.dumps(veri, ensure_ascii=False, separators=(',', ':'))))
 
 
+# ── PB (şef Recla Move 28 Eyl 19:4x · kullanıcı: "P1 P2 gibi PB (Recla Beyni tasarim diliyle prototip) gormek istiyorum") ──
+# /pb = /app (P4 v2 + derin bağlantı) gövdesi aynen + PB teması (baş bloğunda) · /pb/karsilastirma = en eski · mevcut · P3 · P4 · PB × 6 ekran
+P4_GORSEL = DOLAR / 'Bilinc/orkestra/plan-anlik/20260928-APP-PROTOTIP-4/gorsel'
+KARS_GORSEL = ['eski-onboarding', 'eski-home', 'eski-catalog', 'mevcut-girissiz', 'mevcut-girisli', 'mevcut-menu', 'mevcut-robot-kart', 'mevcut-musteri-detay', 'mevcut-onay',
+               'p3-girisli', 'p3-menu', 'p3-robot-kart', 'p3-musteri-detay', 'p3-onay', 'giris', 'p4ff-girisli', 'p4ff-menu', 'p4ff-robot-kart', 'p4ff-musteri-detay', 'p4ff-onay']
+
+
+def kur_pb_govde():
+    s = (K / 'app/index.html').read_text()
+    s = re.sub(re.escape(kb.BAS) + '.*?' + re.escape(kb.SON), '', s, flags=re.S)
+    (K / 'pb').mkdir(exist_ok=True); (K / 'pb/index.html').write_text(s)
+    d = K / 'pb/karsilastirma'; (d / 'gorsel').mkdir(parents=True, exist_ok=True)
+    for g in KARS_GORSEL:
+        h = d / 'gorsel' / (g + '.jpg')
+        if not h.exists(): h.write_bytes((P4_GORSEL / (g + '.jpg')).read_bytes())
+    kaynak = 'Görseller: en eski · mevcut · P3 · P4 = P4 karşılaştırmasının çekimleri (plan-anlik/20260928-APP-PROTOTIP-4/gorsel, 28 Eyl) · PB = bu dalın /pb çekimi (pb-cek.mjs, 375×812).'
+    (d / 'index.html').write_text((K / 'tools/kur/pb_karsilastirma.src.html').read_text().replace('__KAYNAK__', kaynak))
+
+
+def pb_tema():
+    css = re.sub(r'/\*.*?\*/', '', (K / 'tools/kur/pb_tema.src.css').read_text(), flags=re.S)
+    css = re.sub(r'\s*\n\s*', '', css).strip()
+    return '<script>document.documentElement.setAttribute("data-pb","")</script><style id="pb-tema">' + css + '</style>'
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     sha, saat = ('yerel', '████')
@@ -86,9 +111,17 @@ if __name__ == '__main__':
     eski_blok = kb.blok
     kb.blok = lambda app: eski_blok(app).replace(kb.SON, ek + kb.SON)
     kb.KAYNAK['beyin'] = 'Recla Beyni her yerde'
+    kur_pb_govde()
     tum, n = [], 0
     for p in kb.sayfalar():
-        kb.bas_sayfa(p, app=p.relative_to(K).as_posix() == 'app/index.html'); n += 1
+        r = p.relative_to(K).as_posix()
+        kb.bas_sayfa(p, app=r in ('app/index.html', 'pb/index.html')); n += 1
+        if r == 'pb/index.html': p.write_text(p.read_text().replace(kb.SON, pb_tema() + kb.SON, 1))
         tum.append((kb.yol_of(p), kb.baslik(p.read_text())))
-    v = kb.kur_serit(tum, sha, saat)
+    js = (K / 'tools/kur/serit.src.js').read_text()
+    h = kb.harita(tum)
+    h['site'] = [x for x in h['site'] if x[1] not in ('/pb', '/pb/karsilastirma')]
+    h['pb'] = {'kars': '/pb/karsilastirma', 'gruplar': kb.APP}
+    v = {'surum': {'sha': sha, 'saat': saat, 'kaynak': kb.KAYNAK}, 'harita': h}
+    (K / 'prototip/serit.js').write_text(js.replace('__VERI__', json.dumps(v, ensure_ascii=False, separators=(',', ':'))))
     print('tamam · basılan', n, '· kart', len(k['kart']), '· kaynak izi kimliği', len(veri['kaynak']), '· sürüm', sha, saat)

@@ -4,7 +4,7 @@
 (function () {
   var V = __VERI__;
   if (window.__rcSerit) return; window.__rcSerit = 1;
-  var d = document, kok = d.documentElement, burada = norm(location.pathname), app = burada === "/app";
+  var d = document, kok = d.documentElement, burada = norm(location.pathname), app = burada === "/app" || burada === "/pb", pb = burada === "/pb" || burada.indexOf("/pb/") === 0;
 
   function norm(y) { y = (y || "/").replace(/\.html$/, "").replace(/\/index$/, ""); if (y.length > 1) y = y.replace(/\/$/, ""); return y || "/"; }
   function el(t, a, c) { var e = d.createElement(t); for (var k in a || {}) { if (k === "text") e.textContent = a[k]; else e.setAttribute(k, a[k]); } (c || []).forEach(function (x) { if (x) e.appendChild(x); }); return e; }
@@ -69,7 +69,7 @@
     var a = el("a", {href: href}); a.appendChild(d.createTextNode(ad)); if (not) a.appendChild(el("small", {text: not}));
     var y = href.split("#")[0].split("?")[0];
     if (norm(y) === burada && (!app || ("#" + (location.hash.slice(1).split("-").filter(function (x) { return x !== "ff" && x !== "mevcut"; }).join("-") || "a")) === "#" + (href.split("#")[1] || ""))) a.setAttribute("aria-current", "page");
-    if (app && norm(y) === "/app") a.addEventListener("click", function (e) { e.preventDefault(); history.replaceState(null, "", href); location.reload(); });
+    if (app && norm(y) === burada) a.addEventListener("click", function (e) { e.preventDefault(); history.replaceState(null, "", href); location.reload(); });
     return el("li", {}, [a]);
   }
 
@@ -87,7 +87,13 @@
     H.musteri.forEach(function (m) { n += m[1].length; s3.appendChild(el("h4", {text: m[0]})); s3.appendChild(el("ul", {}, m[1].map(function (x) { return bag(x[0], x[1], x[1]); }))); });
     var s4 = el("section", {}, [el("h3", {text: "Yolda · portal standardı (" + H.yolda.length + " sayfa, henüz yok; bağlantı değil)"}),
       el("div", {"class": "rc-yolda"}, H.yolda.map(function (t) { return el("span", {text: t}); }))]);
-    ic.push(s1, s2, s3, s4);
+    var s5 = null;
+    if (H.pb) {
+      s5 = el("section", {}, [el("h3", {text: "PB · /app Recla Beyni tasarım diliyle (P4 akışları)"}), el("ul", {}, [bag("Karşılaştırma · en eski · mevcut · P3 · P4 · PB", H.pb.kars, H.pb.kars)])]);
+      H.pb.gruplar.forEach(function (g) { n += g[1].length; s5.appendChild(el("h4", {text: "PB · " + g[0]})); s5.appendChild(el("ul", {}, g[1].map(function (x) { return bag(x[0], "/pb#" + x[1]); }))); });
+      n += 1;
+    }
+    ic.push(s1, s2, s5, s3, s4);
     var p = el("div", {id: "rc-harita", role: "dialog", "aria-modal": "true", "aria-labelledby": "rc-harita-bas", hidden: ""}, ic);
     p.querySelector("#rc-harita-bas").textContent = "Her yer · " + n + " ekran";
     return p;
@@ -99,7 +105,7 @@
     kok.classList.add("rc-var"); if (app) kok.classList.add("rc-app");
     var dg = el("button", {type: "button", "aria-expanded": "false", "aria-controls": "rc-harita", "data-rc-gezin": "", text: "Gezin"});
     var serit = el("div", {id: "rc-serit", role: "region", "aria-label": "Prototip şeridi"}, [
-      el("span", {"class": "rc-e"}, [el("b", {text: "PROTOTİP"}), el("a", {"class": "rc-beyin", href: "/beyin", title: "Recla Beyni: tasarım dili her sayfada", text: "RECLA BEYNİ"}), el("span", {"class": "rc-uzun rc-s", text: "sürüm"}), el("code", {text: V.surum.sha}), el("span", {"class": "rc-s", text: "· " + V.surum.saat})]),
+      el("span", {"class": "rc-e"}, [el("b", {text: "PROTOTİP"}), el("a", {"class": "rc-beyin", href: "/beyin", title: "Recla Beyni: tasarım dili her sayfada", text: "RECLA BEYNİ"}), pb ? el("a", {"class": "rc-beyin rc-pb", href: "/pb/karsilastirma", title: "PB: /app Recla Beyni tasarım diliyle · karşılaştırma", text: "PB"}) : null, el("span", {"class": "rc-uzun rc-s", text: "sürüm"}), el("code", {text: V.surum.sha}), el("span", {"class": "rc-s", text: "· " + V.surum.saat})]),
       el("span", {"class": "rc-d"}, [dg,
         secici("palet", "Palet", [["", "Palet: taban"], ["p0", "P0 mevcut"], ["p1", "P1 kurbağa"], ["p2", "P2 güven"], ["p3", "P3 enerji"], ["p4", "P4 #FF0033"]], pal),
         secici("tema", "Tema", [["", "Tema: cihaz"], ["acik", "Açık"], ["koyu", "Koyu"]], tem)])]);

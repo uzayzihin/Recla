@@ -1,0 +1,18 @@
+/* PB · /app Recla Beyni tasarım diliyle (şef Recla Move 28 Eyl 19:4x; kullanıcı: "P1 P2 gibi PB (Recla Beyni tasarim diliyle prototip) gormek istiyorum") · YALNIZ PROTOTİP
+   Taban: P4 v2 (/app) · içerik, metin, akış ve derin bağlantı aynı; yalnız görsel dil değişir:
+   koyu sahne + 24 px ızgara · ana eylem = yeşil ışık · onay kapısı (taslak) = turuncu sinaps çizgisi · MONEY IN = kesik ödül yolu
+   (ödül ışığı yanmaz: gerçek para olayı 0) · etiket ve sayılar mono. Palet anahtarı PB'yi ezmesin diye değişkenler !important. */
+:root[data-pb]{--bg:#1B1A17!important;--kart:#24231F!important;--kart2:#2E2D28!important;--balon:#34322C!important;--etiket:#F6F4EF!important;--etiket2:rgba(246,244,239,.68)!important;--etiket3:rgba(246,244,239,.42)!important;--ayrac:rgba(246,244,239,.12)!important;--dolgu:rgba(246,244,239,.08)!important;--dolgu2:rgba(246,244,239,.14)!important;--bar:rgba(27,26,23,.88)!important;--basili:rgba(246,244,239,.08)!important;--sahne:#121110!important;--cerceve:#2E2D28!important;--kirmizi:#34C759!important;--cta-yazi:#0B0B0A!important;--vurgu:#34C759!important;--avatar-ust:#3A3833!important;--kirmizi-metin:#F6F4EF!important;--kirmizi-ton:rgba(52,199,89,.12)!important;--kirmizi-golge:rgba(52,199,89,.28)!important;--ikincil:#3A3833!important;--ikincil-yazi:#F6F4EF!important;--ikincil-metin:#F6F4EF!important;--yesil:#34C759!important;--pb-kapi:#E07A57;--pb-izgara:linear-gradient(rgba(246,244,239,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(246,244,239,.045) 1px,transparent 1px);--pb-mono:ui-monospace,SFMono-Regular,Menlo,monospace;color-scheme:dark}
+:root[data-pb] body{background:#121110}
+:root[data-pb] .ekranlar,:root[data-pb] .sayfa,:root[data-pb] .kok-sayfa,:root[data-pb] .kz{background-image:var(--pb-izgara);background-size:24px 24px}
+/* etiket, sayı, zaman: mono (beyin sahnesinin yazısı) */
+:root[data-pb] .grup-bas,:root[data-pb] .et,:root[data-pb] .zaman,:root[data-pb] .kpi,:root[data-pb] .para-sayi,:root[data-pb] .sayac,:root[data-pb] .kz-etiket,:root[data-pb] .taslak-ust,:root[data-pb] .kaynak,:root[data-pb] .durum-hap,:root[data-pb] .hap,:root[data-pb] .gun-ayrac,:root[data-pb] .etiket-t,:root[data-pb] .rb-ozet{font-family:var(--pb-mono);letter-spacing:0}
+/* onay kapısı = sinaps: taslak kartı solda turuncu kapı çizgisi */
+:root[data-pb] .taslak,:root[data-pb] .eylem-kart{box-shadow:inset 3px 0 0 var(--pb-kapi)}
+/* MONEY IN = ödül yolu: kesik yeşil çerçeve, ışık sönük (gerçek para olayı yok) */
+:root[data-pb] .para{outline:1.5px dashed rgba(52,199,89,.45);outline-offset:-1.5px}
+/* robot = nöron kümesi: robot kartı başlığında nokta ızgarası (durağan) */
+:root[data-pb] .robot-kart,:root[data-pb] .robot-bas{background-image:radial-gradient(rgba(246,244,239,.16) 1px,transparent 1.2px);background-size:8px 8px}
+:root[data-pb] .sekme-cubugu{border-top:1px solid rgba(246,244,239,.10)}
+:root[data-pb] .yan-not{color:#B9B6AC}
+@media (prefers-reduced-motion:reduce){:root[data-pb] *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}

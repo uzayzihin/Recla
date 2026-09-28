@@ -191,7 +191,7 @@
   Bant.prototype.ciz_robots = function () { this.ciz_genel(dil() === "en" ? "robot clusters" : "robot kümeleri"); };
   Bant.prototype.ciz_robot = function () { this.ciz_genel(ad(this.id), this.id); };
   Bant.prototype.ciz_app = function () {
-    if (!this.L.ince) return this.ciz_genel(dil() === "en" ? "app" : "/app");
+    if (!this.L.ince) return this.ciz_genel(location.pathname.indexOf("/pb") === 0 ? "PB" : "/app");
     // sinaps şeridi: 8 nöron (son satırın tazeliğiyle yanar) → sinaps (onay kapısı) → çıktı
     var c = this.c, L = this.L, b = this, v = veri, son = (v && v.son) || [], n = KUME.length, x0 = L.W < 560 ? 12 : 150, x1 = L.W - (L.W < 560 ? 70 : 170), cy = L.H / 2;
     if (L.W >= 560) this.yazi(T().baslik, 12, cy, {p: 11});
