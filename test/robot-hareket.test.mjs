@@ -191,6 +191,61 @@ test('2 · müşteri sözlüğü okunamazsa toplayıcı durur (yok · boş · bo
   assert.deepEqual(readdirSync(tmp).sort(), durumlar.length === 4 ? ['bos', 'bozuk', 'iyi', 'kilitli'] : ['bos', 'bozuk', 'iyi'], 'toplayıcı geçici köke dosya yazdı');
 });
 
+// (c2) Fiş 20260928-2120 · sözlük müşteri defterinin BÜTÜN kartlarını okur (üst dizin + kendi-isi/): önceden yalnız üst dizin (11
+// kartın 2'si), kendi-isi/ kartının adı ajan adımı süzgecinden geçiyordu. Kartlar sahte (gerçek müşteri adı yok); defter modülü gerçek
+// (Robotlar/motor/musteri_defteri.py, tek kaynak). Eski kodla KIRMIZI: kendi-isi/ kartı sözlükte yok, adım geçer.
+const SOZLUK_ALT = `import sys, json; sys.path.insert(0, "tools/kur"); import hareket as H
+s = H.musteri_sozlugu()
+adim = ["Deploy the Mavi Kavak landing", "Check mavikavak.com.tr headers", "Kavakcim portal copy", "Open mavi-kavak branch",
+        "Build the blue page", "Mavi button color", "Kavak tree photo", "Check supervise.com.tr", "Measure the live page"]
+print(json.dumps({"kod": sorted(s), "hukum": [H.adim_suz(a, s) for a in adim]}))`;
+
+test('2 · müşteri sözlüğü kendi-isi/ kartlarını da okur (defterin bütün kartları) · çok sözcüklü ad ifade olarak, sözcüğü tek başına gizlemez', (t) => {
+  const tmp = yeniTmp(t);
+  const M = path.join(tmp, 'musteriler');
+  mkdirSync(path.join(M, 'kendi-isi'), { recursive: true });
+  writeFileSync(path.join(M, 'supervise.md'), '# sahte\n| Şirket | Supervise (supervise.com.tr) |\n| Sahibi | Hanife Hanım |\n');
+  writeFileSync(path.join(M, 'kendi-isi', 'mavi-kavak.md'), '# sahte\n| Alan | Değer | Kaynak |\n|---|---|---|\n'
+    + '| Şirket | Mavi Kavak (mavikavak.com.tr; site başlığı "x") | sahte |\n| Defter türü | müşteri | sahte |\n'
+    + '| Alt tür | kendi-işi | sahte |\n| Takma adlar | mavi-kavak, mavikavak.com.tr, mavi kavak, kavakcim | sahte |\n');
+  const r = spawnSync('python3', ['-c', SOZLUK_ALT], { cwd: KOK, encoding: 'utf8',
+    env: { ...process.env, N8N_API_KEY: '', TMPDIR: tmp, RECLA_MUSTERILER: M } });
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  const o = JSON.parse(r.stdout);
+  assert.deepEqual(o.kod, ['mavi-kavak', 'supervise'], 'kendi-isi/ kartı sözlükte yok (eski kod yalnız üst dizini okuyordu)');
+  assert.deepEqual(o.hukum.slice(0, 4), ['musteri', 'musteri', 'musteri', 'musteri'], 'kendi-isi/ kartının adı adım süzgecinden geçti');
+  assert.deepEqual(o.hukum.slice(4, 7), [null, null, null], 'çok sözcüklü adın tek sözcüğü ("Mavi", "Kavak") adımı gizlememeli');
+  assert.deepEqual(o.hukum.slice(7), ['musteri', null], 'üst dizin kartı ve temiz adım eskisi gibi');
+  // defter yüklenemezse durur (süzgeç sessizce açık kalmaz)
+  const r2 = spawnSync('python3', ['-c', SOZLUK_ALT], { cwd: KOK, encoding: 'utf8',
+    env: { ...process.env, N8N_API_KEY: '', TMPDIR: tmp, RECLA_MUSTERILER: M, RECLA_MUSTERI_DEFTERI: path.join(tmp, 'yok.py') } });
+  assert.notEqual(r2.status, 0, 'defter yokken sözlük kuruldu');
+  assert.match(r2.stderr, /müşteri defteri yüklenemedi/);
+  assert.ok(!/mavi|kavak|supervise/i.test(r2.stderr), 'hata metni müşteri adı taşıyor');
+});
+
+// (c3) Saatsiz kayıt dizinindeki denetçi hükmü: zaman hukum.json'un açık "zaman" alanından. Eski kod "20260928-sef-denetci-prN"
+// dizinlerini (bugünkü 16 hüküm) "saatsiz" diye atıyordu. Saat uydurulmaz: zamansız hüküm ve hükümsüz saatsiz dizin yine "saatsiz".
+const HUKUM_KOSU = `import sys, json, datetime as dt, pathlib; sys.path.insert(0, "tools/kur"); import hareket as H
+k, g, say = H.oku_kayit(robotlar=pathlib.Path(sys.argv[1]), simdi=dt.datetime(2026, 9, 28, 21, 0, tzinfo=H.TR_SAAT))
+print(json.dumps({"satir": [[r["zaman"], r["sonuc"], r["pr"]] for r in k], "saatsiz": say["saatsiz"]}))`;
+
+test('2 · saatsiz dizindeki denetçi hükmü kendi zamanıyla girer; zamansız hüküm saat uydurmaz', (t) => {
+  const tmp = yeniTmp(t);
+  const K = path.join(tmp, 'Robotlar', 'organizasyon', 'kayit');
+  const hk = (ad, h) => { mkdirSync(path.join(K, ad), { recursive: true }); if (h) writeFileSync(path.join(K, ad, 'hukum.json'), JSON.stringify(h)); };
+  hk('20260928-sef-denetci-pr7', { pr: 7, hukum: 'aligned', zaman: '2026-09-27T22:38:31Z' });
+  hk('20260928-sef-denetci-pr8', { pr: 8, hukum: 'drifted', zaman: '2026-09-28T01:58:00+03:00' });
+  hk('20260928-sef-denetci-pr9', { pr: 9, hukum: 'aligned' });                  // zaman yok → saatsiz
+  hk('20260928-sef-notu', null);                                               // hüküm yok → saatsiz
+  const r = spawnSync('python3', ['-c', HUKUM_KOSU, path.join(tmp, 'Robotlar')], { cwd: KOK, encoding: 'utf8', env: { ...process.env, N8N_API_KEY: '' } });
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  const o = JSON.parse(r.stdout);
+  assert.deepEqual(o.satir.sort(), [['2026-09-28T01:38:31+03:00', 'gecti', 7], ['2026-09-28T01:58:00+03:00', 'sapti', 8]],
+    'saatsiz dizindeki hüküm pakete girmedi');
+  assert.equal(o.saatsiz, 2);
+});
+
 test('2 · sayfa üreticisi --sina: anlık dosyaya iz enjekte → basım durur', () => {
   const r = py('tools/kur/kur_hareket.py', '--sina');
   assert.equal(r.status, 0, r.stderr + r.stdout);
