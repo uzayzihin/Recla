@@ -1079,7 +1079,9 @@ def kaynak_alanlari(kok=KOK):
 # dan hemen sonra ... ikisinin birlesimi 1 adet robot ediyor ikisi de tek basina bir robot degil." · "The Run Keyboard ile Reader Robot
 # ic icedir, iksinin arasina bir sey girmez" · "Reader Robot dan hemen sonra One Key Robotu gelir bunlarin arasina da hic bir sey
 # giremez." Kayıt: Bilinc/orkestra/01-DURUM.md (23:13 satırı). "Her şey GEO Robotu'na hizmet ediyor" AMAÇ cümlesidir, sıra değil;
-# sayfaya yazılmaz (kullanıcı: "yazilmaz"). One Key Robotu'nun işi ölçülmedi: tek_tus sayısıyla bağ KURULMAZ (doğrulanmadı).
+# sayfaya yazılmaz (kullanıcı: "yazilmaz"). One Key Robotu'nun işi (kullanıcı 26 Eyl 23:10 "robotlari senin organize sistemize ve
+# optimize etmen gerekiyor" · "bunu saglayan sistemin adi One Key System." · 26-ONE-KEY-SYSTEM.md:26) ölçülen kısmıyla yazılır: iş fişi
+# kapısı (Robotlar/motor/cip_ac.py · fis_denetle.py:33). tek_tus sayısıyla bağ yine KURULMAZ.
 KATMAN = ["the-reader", "run-keyboard", "reader-robot", "one-key", "reader-asistan",
           "adli-robot", "isci-asistan", "sistem", "arac", "numarali", "kaynak"]
 TEPE = KATMAN[:5]
@@ -1090,15 +1092,15 @@ TEPE_ROBOT = {"run-keyboard": "the-reader", "reader-robot": "reader-claude", "on
 # İnsan olan yalnız The Reader (6. Robot ve 1-5. Robot, kullanıcı 25 Eyl 23:0x: "bunlar insan degil").
 INSAN_METIN = {
   "the-reader": ("The Reader · The Run Keyboard", "The Reader · The Run Keyboard",
-      "İkisi birlikte tek robottur; ikisi de tek başına robot değildir. The Reader, Run Keyboard'un başındaki insan ve sistemin kök anahtarıdır: hesabı o açar, “evet”i o verir; gerisini robotlar yapar. The Run Keyboard, Reader Robot ile iç içedir. The Run Keyboard'un kendi işi: ████ tanım bekleniyor.",
-      "The two together are one robot; neither is a robot on its own. The Reader is the person at the Run Keyboard and the system's root key: they open the accounts and give the “yes”; the robots do the rest. The Run Keyboard is interlocked with Reader Robot. What The Run Keyboard itself does: ████ definition pending."),
+      "İkisi birlikte tek robottur; ikisi de tek başına robot değildir. The Reader, Run Keyboard'un başındaki insan ve sistemin kök anahtarıdır: hesabı o açar, “evet”i o verir; gerisini robotlar yapar. The Run Keyboard, Reader Robot ile iç içedir. The Run Keyboard'un kendi işi: The Reader'ın yazıp Enter'a bastığı her mesajı Reader Robot'a iletir. Tuşun arkasındaki robot hareketi kayda geçer; bugünkü Enter sayısı aşağıda.",
+      "The two together are one robot; neither is a robot on its own. The Reader is the person at the Run Keyboard and the system's root key: they open the accounts and give the “yes”; the robots do the rest. The Run Keyboard is interlocked with Reader Robot. What The Run Keyboard itself does: it carries every message The Reader types and sends with Enter to Reader Robot. The robot activity behind the key goes on the record; today's Enter count is below."),
 }
 TEPE_METIN = {
-  "one-key": ("One Key Robotu", "One Key Robot", "Reader Robot'un hemen ardından gelir. Ne yaptığı: ████ tanım bekleniyor.",
-              "Comes right after Reader Robot. What it does: ████ definition pending."),
+  "one-key": ("One Key Robotu", "One Key Robot", "Reader Robot'un hemen ardından gelir. Ne yaptığı: robotlara verilen iş fişlerini açılmadan önce denetler; hedefi, deneme sınırı ya da para satırı eksik fişi geri çevirir. Bu düzenin adı One Key System.",
+              "Comes right after Reader Robot. What it does: it checks each brief given to a robot before the work opens, and turns back any brief that lacks a target, a retry limit or a money line. This order is called One Key System."),
 }
-# The Reader'ın tepe cümlesi (kullanıcı 25 Eyl 23:28, 01-DURUM; İngilizce, DÜZELTİLMEDEN birebir). One Key Robotu'nun işine
-# dair tek kaynak bu; kendi cümlemizle tanım yazılmaz. Sayfaya yalnız kayıttaki satırı bulunursa basılır (tepe()["kaynak"]).
+# The Reader'ın tepe cümlesi (kullanıcı 25 Eyl 23:28, 01-DURUM; İngilizce, DÜZELTİLMEDEN birebir). One Key Robotu'nun tanımı
+# TEPE_METIN'de (dayanak KATMAN üstündeki yorum); bu cümle tanım değil, The Reader'ın sözüdür. Sayfaya yalnız kayıttaki satırı bulunursa basılır (tepe()["kaynak"]).
 TEPE_SOZ = "I am The Reader who runs The Run Keyboard is read by Reader Robot 's Story of how One Key Robot built an empire."
 # Numaralı robotlar: araçlardan SONRA, kaynak alanlarından ÖNCE. Bilinen üye robot sayısına GİRER; açıklanmamış yer girmez.
 # · 6. Robot: kullanıcı (25 Eyl 19:42, birebir, kullanıcı adı çıkarıldı): "Tamam bu whats'app taki … un ismi de 6. Robot". Dış göz:
@@ -1858,11 +1860,14 @@ def sistem_tam(kok=KOK, liste=None, ev=None, mcp=(), musteri=frozenset(), arac_s
         raise EnvanterDurdu("vercel.json okunamadı")
     # Yol parametresi (":token", ":slug") bir yer tutucudur, sır değil: süzgeç "token" sözcüğüyle bütün yolu ████ yapıyordu
     # (öz-denetim 12 2. koşu HATA 5: 10 satırın 4'ü yalnız ████). Parametre "…" basılır; kalan sabit yol süzgeçten geçmezse eskisi gibi ████.
+    # Kısıtlı parametre (":sayfa(\\d{1,5})", ":kosu([0-9a-f]{12})") kısıtıyla birlikte tek yer tutucudur (27 Eyl: kısıt ayrı kalıyor,
+    # satır yalnız ████ basılıyordu).
+    par = re.compile(r"(?<=/):[A-Za-z_]\w*(?:\([^)]*\))?[*+?]?")
     for r in rw:
         src = r.get("source", "")                        # yalnız kaynak yolu: hedef adres ve anahtar basılmaz
-        duz = re.sub(r"(?<=/):[A-Za-z_]\w*", "x", src)
+        duz = par.sub("x", src)
         if duz != src and suz(duz, musteri, tanitici=True)[0] == duz:
-            sinif["rewrite"].append({"ad": re.sub(r"(?<=/):[A-Za-z_]\w*", "…", src)})
+            sinif["rewrite"].append({"ad": par.sub("…", src)})
         else:
             ekle("rewrite", src)
     for y in sorted((DEPO/".github/workflows").glob("*.yml")):
@@ -1891,6 +1896,60 @@ def sistem_tam(kok=KOK, liste=None, ev=None, mcp=(), musteri=frozenset(), arac_s
 
 # ——— ek kategoriler: talimat · referans · karar · kanıt · tablo · sayfa · uç · hesap (yalnız ad) · sır (yalnız sayı) · oturum ·
 # müşteri/portal (yalnız sayı) · tuzak. Tanım 25-CANLI-PLAN.md:266 ve 26 Eyl yardımcı ölçümü; sayı her ölçümde diskten.
+# Müşteri sayıları (müşteri sayısı robotu 28 Eyl 00:5x, 20260928-MUSTERI-SAYISI-SONUC §5 D1): /robots "4 müşteri portalı" diyordu;
+# p/ altındaki 4 dizinin 3'ü örnek işletme (sayfanın kendi data-demo="1" işareti), 1'i Recla'nın kendi portalı (data-demo="0"); tek
+# gerçek müşteri portalı kökteki /supervise'dı ve sayılmıyordu. Müşteri portalı = adı müşteri kaydıyla (Bilinc/recla/musteriler/<ad>.md)
+# eşleşen, örnek olmayan portal (kökte /<ad> ya da p/<ad>). Ödeyen müşteri: /supervise'ın okuduğu teklif satırı (kur_musteri.py
+# "Recla'nın kanıtı | ödeyen müşteri N"); okunamazsa sayı yok (████), 0 uydurulmaz.
+# Şef 28 Eyl 01:1x-01:2x: tek kaynak Müşteri defteri (Robotlar/motor/musteri_defteri.py --json; kart dosyası sayılmaz). Kullanıcı 28 Eyl
+# 01:2x (birebir): "hepsi musteri bu arada · sonsuza kadar herkesi musteri olarak yap." → defterdeki her "müşteri" türlü kart müşteridir
+# (kendi-isi/ dahil); "örnek-demo" müşteri değildir. Ödeyen müşteri ayrı sayaç, defterin "odeme" alanından. Müşteri portalı = müşteri
+# kartının adı ya da takma adıyla eşleşen, örnek olmayan portal. Defter koşmazsa, çıktısı okunmazsa ya da bir kartın türü/ödemesi
+# küme dışıysa envanter DURUR (sayı uydurulmaz).
+MUSTERI_DEFTER = "Robotlar/motor/musteri_defteri.py"
+DEFTER_TUR = ("müşteri", "örnek-demo")
+DEFTER_ODEME = ("ödeyen", "ödemeyen")
+
+def musteri_defteri(kok=KOK):
+    """Defterin --json çıktısındaki kartlar. Çıkış 0 (kayıp yok) ya da 3 (⚠ uyarı) okunur; öteki DURUR."""
+    arac = kok/MUSTERI_DEFTER
+    if not arac.is_file():
+        raise EnvanterDurdu("müşteri defteri yok: %s. YAZILMADI" % MUSTERI_DEFTER)
+    try:
+        r = subprocess.run([sys.executable, str(arac), "--json"], capture_output=True, text=True, timeout=300,
+                           env=dict(os.environ, MUSTERI_KOK=str(kok)), cwd=str(kok))
+        v = json.loads(r.stdout) if r.returncode in (0, 3) else None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        v = None
+    if not isinstance(v, dict) or not isinstance(v.get("kart"), list):
+        raise EnvanterDurdu("müşteri defteri okunamadı (çıkış %s). YAZILMADI" % getattr(locals().get("r"), "returncode", "?"))
+    for k in v["kart"]:
+        if k.get("tur") not in DEFTER_TUR or k.get("odeme") not in DEFTER_ODEME or not isinstance(k.get("ad"), str):
+            raise EnvanterDurdu("müşteri kartının türü ya da ödemesi okunamadı ya da küme dışı (%s · %s): %s. YAZILMADI"
+                                % (str(k.get("tur"))[:16], str(k.get("odeme"))[:16], str(k.get("ad"))[:24]))
+    return v["kart"]
+
+def _demo(sayfa):
+    try:
+        m = re.search(r'data-demo="([01])"', sayfa.read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        return None
+    return m.group(1) if m else None
+
+def musteri_parcalari(kok=KOK, depo=DEPO, kartlar=None):
+    kartlar = musteri_defteri(kok) if kartlar is None else kartlar
+    mus = [k for k in kartlar if k["tur"] == "müşteri"]
+    ornek = sum(1 for d in (depo/"p").glob("*/") if _demo(d/"index.html") == "1")
+    def portali(k):
+        adlar = {katla(k["ad"])} | {katla(t) for t in (k.get("takma") or []) if isinstance(t, str) and re.fullmatch(r"[a-z0-9-]+", katla(t))}
+        return any((depo/a/"index.html").is_file() or ((depo/"p"/a/"index.html").is_file() and _demo(depo/"p"/a/"index.html") != "1")
+                   for a in adlar)
+    # Vaka = yayındaki vaka sayfası: askıdaki (noindex, yönlendirilen /vaka/supervise-geo) sayılmaz.
+    vaka = sum(1 for d in (depo/"vaka").glob("*/") if (d/"index.html").is_file()
+               and "noindex" not in (d/"index.html").read_text(encoding="utf-8", errors="replace")[:3000])
+    return [("musteri_kaydi", len(mus)), ("portal", sum(1 for k in mus if portali(k))), ("ornek_portal", ornek), ("vaka", vaka),
+            ("odeyen", sum(1 for k in mus if k["odeme"] == "ödeyen"))]
+
 EK_METIN = {
   "talimat": ("Talimatlar", "Instructions"), "referans": ("Referanslar", "References"), "karar": ("Kararlar", "Decisions"),
   "kanit": ("Kanıtlar", "Evidence"), "tablo": ("Veritabanı tabloları", "Database tables"), "sayfa": ("Yayındaki sayfalar", "Published pages"),
@@ -1898,7 +1957,10 @@ EK_METIN = {
   "oturum": ("Oturumlar", "Sessions"), "musteri": ("Müşteriler ve portallar (yalnız sayı)", "Clients and portals (count only)"),
   "tuzak": ("Tuzaklar", "Pitfalls"),
 }
-EK_PARCA = {  # parça kimliği → (TR, EN)
+# Kartın büyük sayısı parçaların toplamıdır; birimleri ayrı olan kartta o kartın ana parçası (müşteri kartında "8" müşteri sanılıyordu:
+# 2 kayıt + 1 portal + 3 örnek + 2 vaka). EK_PARCA'nın 3. öğesi İngilizce tekil (sayı 1 ise).
+EK_BUYUK = {"musteri": ("musteri_kaydi",)}
+EK_PARCA = {  # parça kimliği → (TR, EN[, EN tekil])
   "fis": ("fiş", "briefs"), "etiket": ("iş akışı etiketi", "workflow labels"), "gorev_txt": ("başsız koşu görev dosyası", "headless run task files"),
   "kart": ("kaynak kaydı (kart)", "source records (cards)"), "kaynak_klasoru": ("kaynak içeriği klasörü", "source content folders"),
   "hafiza": ("hafıza kaydı", "memory records"), "karar_dosyasi": ("karar dosyası", "decision files"),
@@ -1906,8 +1968,10 @@ EK_PARCA = {  # parça kimliği → (TR, EN)
   "tablo": ("tablo", "tables"), "sitemap": ("site haritasındaki adres", "addresses in the sitemap"), "rewrite": ("yönlendirme", "rewrites"),
   "webhook": ("akış giriş ucu", "flow webhooks"), "api": ("sunucu işlevi", "server functions"), "cli": ("komut satırı hesabı", "command-line accounts"),
   "kasa": ("kasadaki sır adı", "secret names in the vault"), "sef": ("şef oturumu", "conductor sessions"), "isci": ("işçi oturumu", "worker sessions"),
-  "robot": ("başsız robot oturumu", "headless robot sessions"), "musteri_kaydi": ("müşteri kaydı", "client records"),
-  "portal": ("müşteri portalı", "client portals"), "vaka": ("vaka sayfası", "case pages"), "konusma": ("konuşma dökümünden çıkan tuzak", "pitfalls from conversation transcripts"),
+  "robot": ("başsız robot oturumu", "headless robot sessions"), "musteri_kaydi": ("müşteri kaydı", "client records", "client record"),
+
+  "portal": ("müşteri portalı", "client portals", "client portal"), "ornek_portal": ("örnek portal", "sample portals", "sample portal"),
+  "odeyen": ("ödeyen müşteri", "paying clients", "paying client"), "vaka": ("vaka sayfası", "case pages", "case page"), "konusma": ("konuşma dökümünden çıkan tuzak", "pitfalls from conversation transcripts"),
   "hafiza_tuzak": ("hafızadaki tuzak maddesi", "pitfall items in memory"),
 }
 
@@ -1974,8 +2038,7 @@ def ek_kategoriler(kok=KOK, dokum=DOKUM, oturum_listesi=(), etiket_sayisi=0, mus
       ("hesap", [("cli", len(cli))]),
       ("sir", [("kasa", n_sir)]),
       ("oturum", [("sef", ot.get("sef", 0)), ("isci", ot.get("isci", 0)), ("robot", ot.get("robot", 0))]),
-      ("musteri", [("musteri_kaydi", say((kok/"Bilinc/recla/musteriler").glob("*.md"))),
-                   ("portal", sum(1 for d in (DEPO/"p").glob("*/") if d.is_dir())), ("vaka", sum(1 for d in (DEPO/"vaka").glob("*/") if d.is_dir()))]),
+      ("musteri", musteri_parcalari(kok)),
       ("tuzak", [("konusma", tz), ("hafiza_tuzak", hz)]),
     ]
     return [{"id": k, "parca": [{"id": p, "sayi": n} for p, n in ps], "adlar": (cli if k == "hesap" else [])} for k, ps in ek]
@@ -2208,6 +2271,7 @@ def _sahte_dunya(kok, dokum, ad_aciklamasi):
     alanı; döküm kökü: bir şef oturumu (bir insan mesajı), üç asistan koşusu (biri kişi adı taşıyan açıklamayla, biri onun açtığı
     derinlik 2 ajan, biri iş akışında denetim adımı)."""
     for yol, icerik in [("Robotlar/alfa/KIMLIK.md", "# Alfa\n`01M080C5`\n"), ("Robotlar/beta/notlar.md", "kimliksiz\n"),
+                        (MUSTERI_DEFTER, 'print(\'{"kart": []}\')\n'),       # müşteri defteri: kartsız sahte dünya
                         ("Bilinc/orkestra/00-SEF.md", "# Orkestra Şefi\n`01M0YYWE`\n"),
                         ("Bilinc/orkestra/01-DURUM.md", "# durum\n- kullanıcı: \"ikisinin birlesimi 1 adet robot ediyor\" · "
                          "\"Reader Robot dan hemen sonra One Key Robotu gelir\"\n- kullanıcı: \"" + TEPE_SOZ + "\"\n"),
@@ -2250,6 +2314,11 @@ def _sahte_dunya(kok, dokum, ad_aciklamasi):
 def sina():
     import tempfile
     kirmizi = yesil = 0
+    # Sınama gerçek müşteri kaydını okumaz: sahte dünyanın müşterisi yok. 27 Eyl: diskteki müşteri kaydı (git dışı) kapıda depodaki
+    # /<müşteri>/hareket.json yönlendirmesini gizletiyor, ölçüm gizlemiyordu → sınama gerçek hatadan önce duruyordu.
+    _kapi = globals()["kapi"]
+    def kapi(veri, gizli=(), musteri=None):
+        return _kapi(veri, gizli, frozenset() if musteri is None else musteri)
     ad = "Deneme Kişisi Hanım mail taslağı"                    # kişi adı taşıyan açıklama (uydurma ad; gerçek kayıttan değil)
     an = datetime.datetime(2026, 9, 25, 12, 0, 0)
     with tempfile.TemporaryDirectory(prefix="recla-envanter-sina-") as g:
@@ -2365,7 +2434,9 @@ def sina():
         assert "Deneme" not in html and "Hanım" not in html and "deneme_kisi" not in html, "sayfaya açıklama ya da kullanıcı adı düştü"
         assert "Yazım ajanı" in html and "Reader'ın asistan robotu" in html, "rol adı basılmadı"
         assert "6. Robot" in html and "1–5. Robot · zamanla açıklanacak" in html and "The Reader · The Run Keyboard" in html, "tepe ya da numaralı robotlar basılmadı"
-        assert "One Key Robotu" in html and "████ tanım bekleniyor" in html and "“%s”" % kur_kadro.TEPE_SOZ_GIZLI in html, "One Key Robotu basılmadı"
+        assert "One Key Robotu" in html and "“%s”" % kur_kadro.TEPE_SOZ_GIZLI in html, "One Key Robotu basılmadı"
+        assert ("tanım bekleniyor" not in html and "definition pending" not in html and "One Key System" in html
+                and "yazıp Enter" in html), "One Key Robotu basılmadı ya da tepe tanımı boş"
         kirmizi += 1
         # Y · TAM SAYIM: tekil görev = "<görev> robotu"; paralel koşu = asistan robotu (aynı ad iki robot değil); iç içe = açanın asistanı
         par = gor["Paralel iş"]
@@ -2545,6 +2616,41 @@ def sina():
             kirmizi += 1
         else:
             yesil += 1
+    # M · MÜŞTERİ SAYISI (defterden): her "müşteri" kart sayılır (kendi-işi dahil), "örnek-demo" sayılmaz; örnek portal (data-demo="1")
+    # müşteri portalı değildir, müşteri kartının portalı (takma adla da) sayılır; ödeyen ayrı; defter yok/bozuk ya da türü, ödemesi
+    # küme dışı kart → DURUR.
+    with tempfile.TemporaryDirectory(prefix="recla-envanter-musteri-") as g:
+        k_, d_ = pathlib.Path(g)/"kok", pathlib.Path(g)/"depo"
+        kart_ = lambda ad, tur="müşteri", odeme="ödemeyen", takma=(): {"ad": ad, "tur": tur, "odeme": odeme, "takma": list(takma)}
+        kartlar_ = [kart_("alfaco", takma=["alfa-co", "alfaco.com.tr"]), kart_("betaco", odeme="ödeyen"), kart_("recla"),
+                    kart_("gamma", tur="örnek-demo")]
+        (d_/"recla").mkdir(parents=True); (d_/"recla"/"index.html").write_text("<h1>recla</h1>", encoding="utf-8")
+        for ad_, dm in (("ornek-1", "1"), ("ornek-2", "1"), ("gamma", "1")):
+            (d_/"p"/ad_).mkdir(parents=True); (d_/"p"/ad_/"index.html").write_text('<form data-demo="%s">' % dm, encoding="utf-8")
+        (d_/"alfa-co").mkdir(parents=True); (d_/"alfa-co"/"index.html").write_text("<h1>alfa</h1>", encoding="utf-8")
+        for ad_, rb in (("v1", "index,follow"), ("v2-askida", "noindex,nofollow")):
+            (d_/"vaka"/ad_).mkdir(parents=True); (d_/"vaka"/ad_/"index.html").write_text('<meta name="robots" content="%s">' % rb, encoding="utf-8")
+        mp = dict(musteri_parcalari(k_, d_, kartlar_))
+        assert mp == {"musteri_kaydi": 3, "portal": 2, "ornek_portal": 3, "vaka": 1, "odeyen": 1}, mp
+        # defterin kendisi: sahte araç JSON basar (çıkış 3 = uyarı okunur) · araç yok · bozuk çıktı · küme dışı tür · küme dışı ödeme
+        (k_/MUSTERI_DEFTER).parent.mkdir(parents=True)
+        yaz_ = lambda cikis, govde: (k_/MUSTERI_DEFTER).write_text("import sys\nprint(%r)\nsys.exit(%d)\n" % (govde, cikis), encoding="utf-8")
+        yaz_(3, json.dumps({"kart": kartlar_}, ensure_ascii=False))
+        assert dict(musteri_parcalari(k_, d_))["musteri_kaydi"] == 3
+        for cikis_, govde_, ne_ in ((2, "{}", "okunamadı"), (0, "bozuk", "okunamadı"),
+                                    (0, json.dumps({"kart": [kart_("x", tur="tedarikçi")]}, ensure_ascii=False), "küme dışı"),
+                                    (0, json.dumps({"kart": [kart_("x", odeme="?")]}, ensure_ascii=False), "küme dışı")):
+            yaz_(cikis_, govde_)
+            try:
+                musteri_parcalari(k_, d_); raise AssertionError("defter kapısı kaçırdı: %s" % govde_[:40])
+            except EnvanterDurdu as e:
+                assert ne_ in str(e), e
+        (k_/MUSTERI_DEFTER).unlink()
+        try:
+            musteri_parcalari(k_, d_); raise AssertionError("defter yokken geçti")
+        except EnvanterDurdu as e:
+            assert "defteri yok" in str(e), e
+        kirmizi += 1
     print("envanter --sina: kırmızı %d · yeşil %d · hepsi beklendiği gibi" % (kirmizi, yesil))
     return kirmizi, yesil
 
@@ -2581,7 +2687,20 @@ if __name__ == "__main__":
               % (v["an"], oz["once"], oz["sonra"], oz["tur_grup"], oz["tur_uye"], oz["seri_grup"], oz["seri_uye"], v["sayilar"]["gorev_ad"], v["sayilar"]["gorev_robot"], v["sayilar"]["robot_ham"], v["sayilar"]["robot"]))
         print(ozet(v))
         print("yazıldı: %s" % yol)
+    elif a[:1] == ["--musteri"] and len(a) == 2:
+        # Yalnız müşteri bloğu bugünkü diskten yeniden ölçülür (--tekillestir gibi kayıtlı ölçüme uygulanır; robot sayımı değişmez,
+        # / ve /yatirimci ile eşlik korunur). Bloğun ölçüm anı blokta yazar (kaydın "an"ı değil). Kapılar: yapı · ad.
+        yol = pathlib.Path(a[1])
+        v = json.loads(yol.read_text(encoding="utf-8"))
+        blok = next(e for e in v["ek"] if e["id"] == "musteri")
+        once = [(q["id"], q["sayi"]) for q in blok["parca"]]
+        blok["parca"] = [{"id": i, "sayi": n} for i, n in musteri_parcalari()]
+        blok["an"] = datetime.datetime.now().replace(microsecond=0).isoformat()
+        kapi(v)
+        yol.write_text(json.dumps(v, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print("müşteri bloğu (an %s, kayıt an %s): %s → %s" % (blok["an"], v["an"], once, [(q["id"], q["sayi"]) for q in blok["parca"]]))
+        print("yazıldı: %s" % yol)
     elif not a:
         print(ozet(olc()))
     else:
-        raise SystemExit("kullanım: python3 tools/kur/envanter.py [--yaz <dosya> | --tekillestir <dosya> | --sina]")
+        raise SystemExit("kullanım: python3 tools/kur/envanter.py [--yaz <dosya> | --tekillestir <dosya> | --musteri <dosya> | --sina]")

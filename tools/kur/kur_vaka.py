@@ -946,6 +946,12 @@ def dizin_sina():
     def degistir(t, yol, eski, yeni):
         p = t / yol
         s = p.read_text(encoding="utf-8")
+        if isinstance(eski, re.Pattern):                           # basılı sözlük anahtarı (k678) her basımda kayar: kalıpla
+            s, n = eski.subn(yeni, s)
+            if not n:
+                raise SystemExit("dizin_sina: bozucu tutmadı: %s" % eski.pattern[:40])
+            p.write_text(s, encoding="utf-8")
+            return
         if eski not in s:
             raise SystemExit("dizin_sina: bozucu tutmadı: %s" % eski[:40])
         p.write_text(s.replace(eski, yeni), encoding="utf-8")      # hepsi: canlı sayfanın kendisi değişmiş gibi
@@ -953,8 +959,9 @@ def dizin_sina():
     kirmizi = [
         ("/ görünürlük cümlesi değişti", "index.html", "kendisi taşıyan robot henüz hazır değil", "kendisi taşıyan robot hazır"),
         ("/ ücret cümlesi değişti", "index.html", "Teşhis ücretsiz. İlk vaka", "Teşhis 100 dolar. İlk vaka"),
-        ("/robots teşhis rozeti değişti", "robots.html", '<span data-i18n="k678">Yapay zekâ görünürlüğü teşhisi</span></div><span class="durum kurulu"><span data-i18n="k677">kurulu</span>',
-         '<span data-i18n="k678">Yapay zekâ görünürlüğü teşhisi</span></div><span class="durum"><span data-i18n="k677">inşa ediliyor</span>'),
+        ("/robots teşhis rozeti değişti", "robots.html",
+         re.compile(r'(<span data-i18n="k\d+">Yapay zekâ görünürlüğü teşhisi</span></div><span class=)"durum kurulu"(><span data-i18n="k\d+">)kurulu</span>'),
+         r'\1"durum"\2inşa ediliyor</span>'),
         ("vaka tabanı okunamıyor", "vaka/danismanlik-gorunurluk/index.html", "Taban: ", "Başlangıç: "),
         ("vaka adı sızdı", "vaka/danismanlik-gorunurluk/index.html", "Teknopark'ta bir danışmanlık firması · yapay", "Supervise · yapay"),
         ("vaka açıklamasında em dash", "vaka/danismanlik-gorunurluk/index.html", '<meta name="description" content="', '<meta name="description" content="Ek — '),
