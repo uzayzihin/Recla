@@ -1148,7 +1148,9 @@ def teklif_oku(c, _kilit=True):
 # Sözler v7'den OKUNUR (sayı ve cümle); dayanak cümlesi v7'de yoksa DUR (sessiz geri dönüş yok). Kişi adı taşıyan v7 cümlesi sayfaya
 # alınmaz, yalnız varlığı sınanır. Teklif dosyasına dokunulmaz (25 Eyl 03:15 geri alma: kilitli bölüm bütün dalları kırmızıya çevirdi).
 V7_BING_ESKI = "Bing ayrı yetki istemez, site Search Console'dan içe aktarılır"
-V7_DAYANAK = ['görüşme sonrası özet e-postasına "Onaylıyorum" cevabı; pilot bu cevapla başlar', "ölçümü 14. gün yapmaktır"]
+V7_EK_SURE = ('Onayınızı ya da bir değişikliğin sitenize eklenmesini beklerken geçen günler ve "Durdur" ile duraklatılan günler süreye '
+              'eklenir.')                                                          # v7 §3, birebir (next-steps Zaman; öz-denetim 28 Eyl bulgu 3)
+V7_DAYANAK = ['görüşme sonrası özet e-postasına "Onaylıyorum" cevabı; pilot bu cevapla başlar', "ölçümü 14. gün yapmaktır", V7_EK_SURE]
 
 def sozlesme_oku(c):
     """v7'den: kurulum günü (§3) · Bing kaydının yolu (§2 m.8) · görüşme günü (§6) · iki görüşme satırı boş mu (§8) · onay cümlesi (§8)."""
@@ -1184,11 +1186,17 @@ def zaman_cumle(N, sz):
     """(2) Süre sözü, v7 §3: sonuç sözü yok, ölçüm günü var."""
     return "Sonuç sözü verilmez; ölçüm %s. gün yapılır." % N(sz["gun"])
 
-ONAY_CUMLE = 'Onay, görüşme sonrası özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.'   # v7 §8 (V7_DAYANAK)
+# v7 §8 (V7_DAYANAK). Öz-denetim 28 Eyl bulgu 1: "görüşme sonrası özet e-postası" e-posta sayfasında mektubun kendisi sanılıyordu (sayfa
+# 22 Eylül görüşmesinin özeti); görüşme günü cümlede yazılır.
+ONAY_CUMLE = 'Onay, %s Eylül görüşmesinden sonra gelen özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.'
+
+def onay_cumle(N, t):
+    return ONAY_CUMLE % N(t["sozlesme"]["gorusme"])
 
 def gorusme_cumle(N, t):
-    """/supervise ve sonraki adımlar son bölümü, v7 §6 · §8: kapsam ve karşılık görüşmede yürünür, onay özet e-postasına cevapla."""
-    return "Pilotun kapsamı ve karşılığı %s Eylül görüşmesinde birlikte yürünür. %s" % (N(t["sozlesme"]["gorusme"]), ONAY_CUMLE)
+    """/supervise ve sonraki adımlar son bölümü, v7 başlığı ve §8: kapsam ve karşılık görüşmede birlikte okunur (v7'nin kendi fiili;
+    öz-denetim 28 Eyl bulgu 2: "yürünür" geçişsiz fiille kırık cümleydi), onay özet e-postasına cevapla."""
+    return "Pilotun kapsamı ve karşılığı %s Eylül görüşmesinde birlikte okunur. %s" % (N(t["sozlesme"]["gorusme"]), onay_cumle(N, t))
 
 def son_bolum(c, eski, yeni, dk):
     """Son bölüm (m-son). cta_yok (v7 görüşme aşaması): düğmesiz, v7 cümlesi. Değilse eski cümle + randevu düğmesi (bayt aynı)."""
@@ -3228,7 +3236,7 @@ def sayfa_eposta(S, v):
     # Fiyat kararı 24 Eyl (1.20): tek istek mailin A5 · A13'üyle aynı (yazılı onay ve inceleme saati, aynı cevapta). Düğme aynı kalır.
     # v7 §8 (supervise-celiski): tek istek (onay + inceleme saati, aynı cevapta) ve randevu düğmesi kalktı; onay görüşme sonrası özet
     # e-postasına "Onaylıyorum" cevabıdır (ONAY_CUMLE). cta_yok olmayan müşteride eski yuva aynen basılır.
-    g.append(son_bolum(c, TEK_ISTEK_CUMLE % dk, ONAY_CUMLE, dk))
+    g.append(son_bolum(c, TEK_ISTEK_CUMLE % dk, onay_cumle(N, t), dk))
     # İz: bu mektubu hangi robot hangi kayıttan yazdı (SJ9l98kf · paper trail). Her satır bir kayıt dosyasının anı.
     iz = [
         (e["bas"], "kurulum", "İlk teşhis: sitenizin %s sayfası ölçüldü, %s soru Claude'a soruldu; aramalarda %s tekil kaynak sayfa döndü, %s'%s sizin."
@@ -3632,11 +3640,12 @@ def sayfa_adimlar(S, v):
     # v7 §3 (supervise-celiski, 27 Eyl): "Tarih verilmez. … burada da gün yazılmıyor" basılı anlaşmayla çelişiyordu (kurulum 14 takvim
     # günü, ölçüm 14. gün). Sonuç için tarih yok, ölçüm için var; sayılar v7'den (sozlesme_oku).
     sz = t["sozlesme"]
-    g.append('<section class="bolum"><h2 class="gozetim">Zaman</h2><p class="gorunen acil">%s Kurulum %s takvim günüdür; yapay zekâ cevaplarının '
+    # Öz-denetim 28 Eyl bulgu 3: v7 §3'ün ek süre cümlesi (V7_EK_SURE) de yazılır; yoksa okur 14. günü düz takvim günü sanıyordu.
+    g.append('<section class="bolum"><h2 class="gozetim">Zaman</h2><p class="gorunen acil">%s Kurulum %s takvim günüdür. %s Yapay zekâ cevaplarının '
              'bu sürede değişeceği garanti değildir, kaynak da bunun için süre vermiyor: verilen şey yeniden ölçümdür. %s Arama motoru panelinin '
              'verdiği süre ise başka bir şey için: Bing, site eklendikten sonra raporların panelde görünmesinin %s saate kadar sürebileceğini '
              'yazıyor. %s</p></section>'
-             % (zaman_cumle(N, sz), N(sz["gun"]), k("BitpU5y9"), N(saat48), k("mKtyYa7N")))
+             % (zaman_cumle(N, sz), N(sz["gun"]), html.escape(V7_EK_SURE, quote=False), k("BitpU5y9"), N(saat48), k("mKtyYa7N")))
     bicim = bicim_metin(N, t)
     g.append(son_bolum(c, "Pilotun kapsamını ve %s %s dakikada birlikte yürümek için." % (bicim, N(onbes(t))), gorusme_cumle(N, t), N(onbes(t))))
     return "".join(g)
@@ -4651,7 +4660,7 @@ IZINLI_METIN = {
          "ilk cümle: basılı pilot anlaşması v7 §8 (supervise-celiski 27 Eyl: görüşme günü 'randevu yok' ve randevu düğmesi v7 ile çelişiyordu); iki satır boş, tarih görüşmede yazılır · son iki cümle: FIYAT-YENIDEN §4 1.19 (mail A2 · A10) · 1.20 (3) (mail A5)"),
     ]),
     "e-posta · son bölüm (Tek istek + düğme)": ("e-posta", r'<section class="m-son">(.*?)</section>', [
-        ('Onay, görüşme sonrası özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.',
+        ('Onay, 28 Eylül görüşmesinden sonra gelen özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.',
          "basılı pilot anlaşması v7 §8 (supervise-celiski 27 Eyl: görüşme günü 'randevu yok' ve randevu düğmesi v7 ile çelişiyordu); 1.20 (1) tek istek ve düğme kalktı"),
     ]),
     "e-posta · kapanış (m-kapanis)": ("e-posta", r'<p class="m-kapanis">(.*?)</p>', [
@@ -4668,12 +4677,12 @@ IZINLI_METIN = {
          "cümle: FIYAT-YENIDEN §4 1.19 beklenen next-steps metni birebir (mail A2 · A10) · 1.20 (3) (mail A5)"),
     ]),
     "next-steps · son bölüm (kapanış + düğme)": ("next-steps", r'<section class="m-son">(.*?)</section>', [
-        ('Pilotun kapsamı ve karşılığı 28 Eylül görüşmesinde birlikte yürünür. Onay, görüşme sonrası özet e-postasına "Onaylıyorum" '
-         'cevabıyla verilir; pilot bu cevapla başlar.', "basılı pilot anlaşması v7 §8 (supervise-celiski 27 Eyl: görüşme günü 'randevu yok' ve randevu düğmesi v7 ile çelişiyordu); görüşme günü v7 §6"),
+        ('Pilotun kapsamı ve karşılığı 28 Eylül görüşmesinde birlikte okunur. Onay, 28 Eylül görüşmesinden sonra gelen özet e-postasına '
+         '"Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.', "basılı pilot anlaşması v7 §8 (supervise-celiski 27 Eyl: görüşme günü 'randevu yok' ve randevu düğmesi v7 ile çelişiyordu); görüşme günü v7 §6"),
     ]),
     "index · son bölüm (kapanış + düğme)": ("index", r'<section class="m-son">(.*?)</section>', [
-        ('Pilotun kapsamı ve karşılığı 28 Eylül görüşmesinde birlikte yürünür. Onay, görüşme sonrası özet e-postasına "Onaylıyorum" '
-         'cevabıyla verilir; pilot bu cevapla başlar.', "basılı pilot anlaşması v7 §8 (supervise-celiski 27 Eyl: görüşme günü 'randevu yok' ve randevu düğmesi v7 ile çelişiyordu); görüşme günü v7 §6"),
+        ('Pilotun kapsamı ve karşılığı 28 Eylül görüşmesinde birlikte okunur. Onay, 28 Eylül görüşmesinden sonra gelen özet e-postasına '
+         '"Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.', "basılı pilot anlaşması v7 §8 (supervise-celiski 27 Eyl: görüşme günü 'randevu yok' ve randevu düğmesi v7 ile çelişiyordu); görüşme günü v7 §6"),
     ]),
 }
 
@@ -9873,7 +9882,7 @@ def sina(slug):
     # supervise-celiski (27 Eyl, v7 §8): görüşme aşamasında (cta_yok) son bölümde tek istek ve düğme yok; kırmızılar bugünkü yuva
     # metnine (ONAY_CUMLE · gorusme_cumle) konur, kapı aynı sebeple durmalı.
     cta_yok_ = MUSTERI[slug].get("cta_yok")
-    tek_capa_ = ONAY_CUMLE if cta_yok_ else tek_istek_
+    tek_capa_ = onay_cumle(Sayilar(), t_f) if cta_yok_ else tek_istek_
     kap_capa_ = "Pilotun kapsamı ve karşılığı" if cta_yok_ else "Pilotun kapsamını ve karşılığını"
     fiyat_kirmizi = [
         ("iki çalışma biçimi · e-posta kapanışı (1.17)", "e-posta", ("pilotun kapsamını ve karşılığını", "kapsamı ve iki çalışma biçimini"), "çalışma biçimi"),
@@ -10131,7 +10140,7 @@ def sina(slug):
     u_kirmizi = [
         ("son gün sabiti çekimle ('incelemelerimizde konuşulur')", "k.SON_GUN_CUMLE = 'Girdiler için son gün incelemelerimizde konuşulur.'", None, "beyaz liste"),
         # supervise-celiski (27 Eyl): görüşme aşamasında (cta_yok) son bölümün sabiti ONAY_CUMLE; kırmızı onu bozar.
-        ("tek istek sabiti ('Tek istediğimiz')", ("k.ONAY_CUMLE = 'Tek istediğimiz: 15 dakikalık inceleme.'" if cta_yok_ else
+        ("tek istek sabiti ('Tek istediğimiz')", ("k.ONAY_CUMLE = 'Tek istediğimiz: %s dakikalık inceleme.'" if cta_yok_ else
                                                  "k.TEK_ISTEK_CUMLE = 'Tek istediğimiz: %s dakikalık inceleme.'"), None, "beyaz liste"),
         ("kapanış sözü ('iki çalışma seçeneğini')", "k.bicim_metin = lambda N, t: 'iki çalışma seçeneğini'", None, "beyaz liste"),
         ("teklif tablosunda 'Seçenek II'", "", "| **Seçenek II** | 600 $ | `FgQyJrmB` | [DERS] |", "beyaz liste"),
@@ -10176,6 +10185,7 @@ def sina(slug):
             ("karar günü kurulum günüyle çelişiyor", v7m.replace("(14. günden sonra, 15 dk)", "(21. günden sonra, 15 dk)", 1)),
             ("onay cümlesi yok", v7m.replace('"Onaylıyorum" cevabı; pilot bu cevapla başlar', "imzalı sözleşme; pilot imzayla başlar", 1)),
             ("14. gün ölçüm sözü yok", v7m.replace("ölçümü 14. gün yapmaktır", "ölçümü sonra yapmaktır", 1)),
+            ("ek süre cümlesi değişti", v7m.replace('"Durdur" ile duraklatılan günler süreye eklenir', '"Durdur" ile duraklatılan günler sayılmaz', 1)),
         ]
         with tempfile.TemporaryDirectory() as tdv:
             for ad_k, metin_ in v7_boz:

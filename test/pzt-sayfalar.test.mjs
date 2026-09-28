@@ -170,10 +170,9 @@ test('/supervise/pilot: pilot başlamadı der, prototip bağlantılarının heps
 });
 
 // 28 Eyl: /vaka ve /geo satırlarını artık kur_vaka --dizin yazar (test/kucukler.test.mjs ölçer); sitemap bu kapıdan çıktı.
-test('kur_musteri.py bu dalda değişmedi', () => {
-  const r = spawnSync('git', ['-C', KOK, 'diff', '--quiet', 'origin/main', '--', 'tools/kur/kur_musteri.py'], { encoding: 'utf8' });
-  assert.ok(r.status === 0 || r.status === 128, 'kur_musteri.py değişmiş');
-});
+// "kur_musteri.py bu dalda değişmedi" kapısı kalktı (supervise-celiski, 28 Eyl): Pazartesi sayfaları fişinin kapsam yasağıydı (#96),
+// depo değişmezi değil; main'e girince kur_musteri.py'yi meşru değiştiren her dalı kırmızıya düşürüyordu. /supervise ile v7 çelişkileri
+// o dosyada düzeltildi (test/supervise-celiski.test.mjs).
 
 test('üretici: kur_vaka --dizin-sina kırmızı/yeşil geçer', () => {
   const r = spawnSync('python3', [path.join(KOK, 'tools', 'kur', 'kur_vaka.py'), '--dizin-sina'], { encoding: 'utf8' });

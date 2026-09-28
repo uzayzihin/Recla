@@ -35,9 +35,9 @@ const karsilikGovde = /(^|[^a-z0-9])karsili[kg]/;
 const BEKLENEN = [
   [null, 'çalışma biçim', 0],                                                         // 1.17: 3 → 0
   // supervise-celiski (27 Eyl, v7 §6 · §8): kapanışlar görüşme gününe bağlı, "15 dakikada" ve randevu düğmesi yok.
-  ['index', 'Pilotun kapsamı ve karşılığı 28 Eylül görüşmesinde birlikte yürünür.', 1],  // 1.17
+  ['index', 'Pilotun kapsamı ve karşılığı 28 Eylül görüşmesinde birlikte okunur.', 1],  // 1.17
   ['e-posta', 'pilotun kapsamını ve karşılığını 28 Eylül görüşmesinde birlikte yürümek içindir.', 1],
-  ['next-steps', 'Pilotun kapsamı ve karşılığı 28 Eylül görüşmesinde birlikte yürünür.', 1],
+  ['next-steps', 'Pilotun kapsamı ve karşılığı 28 Eylül görüşmesinde birlikte okunur.', 1],
   [null, 'kapsamını ve karşılığını', 1],                                              // 1.17: 0 → 3 · v7: 3 → 1 (+ 2 aşağıda)
   [null, 'kapsamı ve karşılığı', 2],
   [null, '15 dakikada birlikte', 0],
@@ -49,7 +49,7 @@ const BEKLENEN = [
   ['e-posta', '28 Eylül görüşmesinde iki tarih yazılır: pilot ortasında kısa ara görüşme ve 14. günden sonra 15 dakikalık karar görüşmesi.', 1],
   [null, 'Tek istek: 15 dakikalık inceleme.', 0],                                     // 1.20 (1): 1 → 0
   [null, 'Tek istek', 0],                                                             // v7 §8: 1 → 0 (onay özet e-postasına cevap)
-  [null, 'Onay, görüşme sonrası özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.', 3],
+  [null, 'Onay, 28 Eylül görüşmesinden sonra gelen özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.', 3],
   [null, 'madde daha', 0],                                                            // 1.20 (2): 2 → 0
   ['e-posta', 'Kapsam yazıldı: pilotta 10 kalem; sizden 3 girdi.', 1],
   ['working-robots', 'Kapsam yazıldı: pilotta 10 kalem dahil, 4 başlık hariç; sizden 3 girdi.', 1],
@@ -77,15 +77,15 @@ const YUVA = [
   ['e-posta', '8. satır', /<b>Sonraki görüşme<\/b>((?:(?!<\/li>)[\s\S])*?)<\/div><\/li>/g,
     '28 Eylül görüşmesinde iki tarih yazılır: pilot ortasında kısa ara görüşme ve 14. günden sonra 15 dakikalık karar görüşmesi. Pilotun karşılığı "onaylıyorum" cevabınızla bağlanır. Girdiler için son gün, onayınızı isteyen e-postada her girdinin yanında yazılıdır.'],
   ['e-posta', 'son bölüm', /<section class="m-son">([\s\S]*?)<\/section>/g,
-    'Onay, görüşme sonrası özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.'],
+    'Onay, 28 Eylül görüşmesinden sonra gelen özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.'],
   ['e-posta', 'kapanış', /<p class="m-kapanis">([\s\S]*?)<\/p>/g,
     'Bu özet tek başına okunmak için değil, pilotun kapsamını ve karşılığını 28 Eylül görüşmesinde birlikte yürümek içindir.'],
   ['next-steps', 'Sizden gereken notu', /<h2 class="gozetim">Sizden gereken [^<]*<\/h2><ul class="m-liste acil">(?:(?!<\/section>)[\s\S])*?<\/ul>((?:(?!<\/section>)[\s\S])*?)<\/section>/g,
     'Erişim sizin kontrolünüzde kalan ortak bir hesapla verilir. Sayaç ilk 2\'si gelince başlar; metin onayı, sayfalar yazıldıktan sonra istenir. Pilotun karşılığı "onaylıyorum" cevabınızla bağlanır. Girdiler için son gün, onayınızı isteyen e-postada her girdinin yanında yazılıdır.'],
   ['next-steps', 'son bölüm', /<section class="m-son">([\s\S]*?)<\/section>/g,
-    'Pilotun kapsamı ve karşılığı 28 Eylül görüşmesinde birlikte yürünür. Onay, görüşme sonrası özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.'],
+    'Pilotun kapsamı ve karşılığı 28 Eylül görüşmesinde birlikte okunur. Onay, 28 Eylül görüşmesinden sonra gelen özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.'],
   ['index', 'son bölüm', /<section class="m-son">([\s\S]*?)<\/section>/g,
-    'Pilotun kapsamı ve karşılığı 28 Eylül görüşmesinde birlikte yürünür. Onay, görüşme sonrası özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.'],
+    'Pilotun kapsamı ve karşılığı 28 Eylül görüşmesinde birlikte okunur. Onay, 28 Eylül görüşmesinden sonra gelen özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.'],
 ];
 function beyazListeSorunu(ham) {
   const s = [];
@@ -208,7 +208,7 @@ test('kırmızı: büyük harfle yazılmış eski söz de düşer (İ ve I katla
 });
 
 test('kırmızı: eski "Tek istek" ve "2 madde daha" düşer', () => {
-  let ham = degis(yukle(), 'e-posta', 'Onay, görüşme sonrası özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.', 'Tek istek: 15 dakikalık inceleme.');
+  let ham = degis(yukle(), 'e-posta', 'Onay, 28 Eylül görüşmesinden sonra gelen özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.', 'Tek istek: 15 dakikalık inceleme.');
   ham = degis(ham, 'working-robots', 'sizden 3 girdi.', 'sizden 3 girdi, incelemede konuşulacak 2 madde daha.');
   const s = denetle(ham);
   assert.ok(s.some((x) => x.includes('"Tek istek: 15 dakikalık inceleme." 1 (beklenen 0)')), s.join('\n'));
@@ -278,8 +278,8 @@ test('kırmızı B4: "Sizden gereken" 2. kalemi eski söze (iki panel, site sahi
 
 test('kırmızı (beyaz liste): sınayıcının kaçakları ve ters anlamlı cümleler yuvada düşer', () => {
   const son = 'Girdiler için son gün, onayınızı isteyen e-postada her girdinin yanında yazılıdır.';
-  const tek = 'Onay, görüşme sonrası özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.';
-  const kap = 'Pilotun kapsamı ve karşılığı 28 Eylül görüşmesinde birlikte yürünür.';
+  const tek = 'Onay, 28 Eylül görüşmesinden sonra gelen özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.';
+  const kap = 'Pilotun kapsamı ve karşılığı 28 Eylül görüşmesinde birlikte okunur.';
   for (const [a, eski, yeni, yuva] of [
     ['e-posta', son, 'Son gün incelemelerimizde konuşulur.', 'e-posta 8. satır'],
     ['next-steps', son, 'Son günü incelemede konuşmayacağız, e-postada yazacağız.', 'next-steps Sizden gereken notu'],
@@ -301,7 +301,7 @@ test('kırmızı (beyaz liste): yuvaya eklenen ikinci paragraf da yuvanın metni
 });
 
 test('yeşil (beyaz liste): bugünkü son bölüm cümlesi büyük harfle yazılsa da katlanmış hâliyle aynıdır', () => {
-  const tek = 'Onay, görüşme sonrası özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.';
+  const tek = 'Onay, 28 Eylül görüşmesinden sonra gelen özet e-postasına "Onaylıyorum" cevabıyla verilir; pilot bu cevapla başlar.';
   const ham = degis(yukle(), 'e-posta', tek, tek.toLocaleUpperCase('tr'));
   assert.deepEqual(beyazListeSorunu(ham), []);
 });
