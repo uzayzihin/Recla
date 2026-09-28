@@ -1,0 +1,93 @@
+# Recla Beyni her yerde (fiş 20260928-1825) · YALNIZ PROTOTİP
+# Birleşik prototipin (6d7c8d9) her sayfasına Recla Beyni tasarım dilini ekler; sayfa metnine dokunmaz.
+# Her sayfanın <head> işaretli bloğuna (<!--rc-proto-->…) üç parça eklenir:
+#   (1) beyin_katman.src.css (satır içi, küçük) · (2) baş gözlemcisi: bant başlığın hemen altına ilk boyamadan önce girer (kayma 0)
+#   (3) /prototip/beyin-katman.js (defer): veri boşta okunur, çizim sınırlı, hareket azaltmada 0.
+# Gömülü veri (basım anı): müşteri kartlarının makine satırları · kaynak izi kimlikleri (alıntı sayısı) · envanter sayıları.
+# python3 tools/kur/kur_beyin_her_yer.py [--surum SHA "28 Eyl 19:30"] [--kart kart.json]
+import json, pathlib, re, subprocess, sys
+
+K = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(K / 'tools/kur'))
+import kur_birlesik as kb  # noqa: E402
+
+DOLAR = pathlib.Path('/Users/thereader/Documents/$')
+KART_ALAN = ('tur', 'alt', 'odeme', 'iz', 'son_hareket')  # kişisel veri yok: durum/sıradaki/sahip/takma basılmaz
+KART_YOL = {'gaccia-milano': 'gaggiamilano'}
+SAHIP = {'recla': '/recla/hareket.json', 'supervise': '/supervise/hareket.json'}  # vercel.json'daki sahip akışları
+
+
+def kartlar(dosya=None):
+    if dosya: d = json.loads(pathlib.Path(dosya).read_text())
+    else:
+        out = subprocess.run([sys.executable, str(DOLAR / 'Robotlar/motor/musteri_defteri.py'), 'tara', '--json'], capture_output=True, text=True, timeout=300).stdout
+        d = json.loads(out)
+    k = {}
+    for x in d['kart']:
+        y = KART_YOL.get(x['ad'], x['ad'])
+        k[y] = {'ad': y, **{a: x.get(a) for a in KART_ALAN}}
+    return {'bugun': d.get('bugun'), 'kart': k}
+
+
+def kaynak():
+    d = json.loads((K / 'tools/kur/cevap-dayanak.json').read_text())['kimlikler']
+    return {i: len(v.get('alinti') or []) for i, v in d.items()}
+
+
+def envanter():
+    d = json.loads((K / 'tools/kur/envanter-son.json').read_text())
+    an = d['an']  # 2026-09-27T01:28:26
+    ay = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara']
+    g = re.match(r'(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)', an)
+    return {'an': f'{int(g[3])} {ay[int(g[2]) - 1]} {g[4]}:{g[5]}', 'adli_robot': d['sayilar']['adli_robot'], 'robot_calisiyor': d['sayilar']['robot_calisiyor']}
+
+
+BAS_JS = r'''(function(){try{var d=document,y=location.pathname.replace(/\.html$/,"").replace(/\/index$/,"");if(y.length>1)y=y.replace(/\/$/,"");y=y||"/";
+var M=__M__,t,m;if(y==="/"||y==="/beyin")return;
+if(y==="/app"||y.indexOf("/app/")===0)t=["app"];else if(y==="/robots/hareket")t=["hareket"];
+else if(m=y.match(/^\/robots\/([a-z-]+)\/log$/))t=["robot",m[1]];else if(y==="/robots"||y==="/robots/kadro"||y==="/yatirimci")t=["robots"];
+else if(/^\/cevap\//.test(y)||y==="/cevaplar"||y==="/geo"||y==="/vaka")t=["cevap"];
+else if(y==="/vaka/recla-geo")t=["musteri","recla"];else if(y==="/vaka/danismanlik-gorunurluk")t=["musteri","supervise"];
+else if(m=y.match(/^\/(?:vaka|p)\/([a-z0-9-]+)/))t=["musteri",m[1]];else if((m=y.match(/^\/([a-z0-9-]+)/))&&M.indexOf(m[1])>=0)t=["musteri",m[1]];else t=["genel"];
+function yap(k){var s=d.createElement("section");s.className="bb"+(k?" "+k:"");s.setAttribute("data-bb",t[0]);if(t[1])s.setAttribute("data-bb-id",t[1]);s.setAttribute("aria-label","Recla Beyni");
+s.innerHTML='<canvas class="bb-tuval" role="img" aria-label="Recla Beyni"></canvas><div class="bb-alt"><span class="bb-durum" role="status"><i aria-hidden="true"></i><span>veri okunuyor…</span></span><button type="button" disabled>▶ tekrar</button><a href="/beyin">Recla Beyni →</a></div>';return s}
+var ok=0,o;function dene(son){if(ok)return;var h;
+if(t[0]==="app"){h=d.getElementById("kok");if(h){h.parentNode.insertBefore(yap("bb-app"),h);d.body.appendChild(yap("bb-yan"));ok=1}}
+else{h=d.querySelector("header.ust,header.rc-legal__top");if(h){h.parentNode.insertBefore(yap(),h.nextSibling);ok=1}
+else if(h=d.querySelector("main")){h.insertBefore(yap(),h.firstChild);ok=1}else if(son&&d.body){d.body.insertBefore(yap(),d.body.firstChild);ok=1}}
+if(ok&&o)o.disconnect()}
+o=new MutationObserver(function(){dene(0)});o.observe(d.documentElement,{childList:true,subtree:true});
+d.addEventListener("DOMContentLoaded",function(){dene(1);o.disconnect()})}catch(e){}})();'''
+
+
+def bas_blok():
+    css = (K / 'tools/kur/beyin_katman.src.css').read_text()
+    css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+    css = re.sub(r'\s*\n\s*', '', css).strip()
+    js = BAS_JS.replace('__M__', json.dumps(kb.MUSTERI)).replace('\n', '')
+    return '<style id="bb-css">' + css + '</style><script>' + js + '</script><script src="/prototip/beyin-katman.js" defer></script>'
+
+
+def kur_katman(veri):
+    js = (K / 'tools/kur/beyin_katman.src.js').read_text()
+    (K / 'prototip/beyin-katman.js').write_text(js.replace('__VERI__', json.dumps(veri, ensure_ascii=False, separators=(',', ':'))))
+
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    sha, saat = ('yerel', '████')
+    if '--surum' in a: i = a.index('--surum'); sha, saat = a[i + 1], a[i + 2]
+    kf = a[a.index('--kart') + 1] if '--kart' in a else None
+    k = kartlar(kf)
+    veri = {'basim': k['bugun'], 'kart': k['kart'], 'sahip': SAHIP, 'kaynak': kaynak(), 'envanter': envanter()}
+    kur_katman(veri)
+    ek = bas_blok()
+    eski_blok = kb.blok
+    kb.blok = lambda app: eski_blok(app).replace(kb.SON, ek + kb.SON)
+    kb.KAYNAK['beyin'] = 'Recla Beyni her yerde'
+    tum, n = [], 0
+    for p in kb.sayfalar():
+        kb.bas_sayfa(p, app=p.relative_to(K).as_posix() == 'app/index.html'); n += 1
+        tum.append((kb.yol_of(p), kb.baslik(p.read_text())))
+    v = kb.kur_serit(tum, sha, saat)
+    print('tamam · basılan', n, '· kart', len(k['kart']), '· kaynak izi kimliği', len(veri['kaynak']), '· sürüm', sha, saat)

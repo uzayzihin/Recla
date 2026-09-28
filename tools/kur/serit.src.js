@@ -1,4 +1,4 @@
-/* Prototip şeridi · birleşik prototip (fiş 20260928-1655) · YALNIZ PROTOTİP
+/* Prototip şeridi · birleşik prototip (fiş 20260928-1655) + Recla Beyni etiketi (fiş 20260928-1825) · YALNIZ PROTOTİP
    Her sayfanın tepesinde: PROTOTİP · sürüm <sha> · <saat> · Gezin (her yere 2 tık) · palet · tema.
    Kaynak: tools/kur/serit.src.js → kur_birlesik.py veriyi gömer → /prototip/serit.js */
 (function () {
@@ -18,6 +18,7 @@
     "#rc-serit *{box-sizing:border-box;font:inherit;letter-spacing:0}",
     "#rc-serit .rc-e{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     "#rc-serit .rc-e b{font-weight:700;background:#FF0033;color:#fff;border-radius:4px;padding:2px 6px;font-size:11px;letter-spacing:.04em}",
+    "#rc-serit .rc-beyin{flex:none;font-weight:700;font-size:11px;letter-spacing:.04em;color:#0B0B0A;background:#34C759;border-radius:4px;padding:2px 6px;text-decoration:none}",
     "#rc-serit code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#fff}",
     "#rc-serit .rc-s{color:#A1A1A8}",
     "#rc-serit .rc-d{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:auto}",
@@ -76,7 +77,7 @@
       el("input", {type: "search", placeholder: "Sayfa ara", "aria-label": "Sayfa ara", id: "rc-ara"}),
       el("button", {type: "button", "class": "rc-kapat", "data-rc-kapat": "", text: "Kapat"})]);
     var k = V.surum;
-    ic.push(bas, el("div", {"class": "rc-kaynak", text: "Sürüm " + k.sha + " · " + k.saat + " · site " + k.kaynak.site + " · /app " + k.kaynak.app + " · " + k.kaynak.palet + " · bu sayfa " + burada}));
+    ic.push(bas, el("div", {"class": "rc-kaynak", text: "Sürüm " + k.sha + " · " + k.saat + " · site " + k.kaynak.site + " · /app " + k.kaynak.app + " · " + k.kaynak.palet + (k.kaynak.beyin ? " · " + k.kaynak.beyin : "") + " · bu sayfa " + burada}));
     var s1 = el("section", {}, [el("h3", {text: "recla.app · " + H.site.length + " sayfa"}), el("ul", {}, H.site.map(function (x) { return bag(x[0], x[1], x[1] === "/" ? "/" : null); }))]);
     var s2 = el("section", {}, [el("h3", {text: "/app · Prototip 4"})]);
     H.app.forEach(function (g) { n += g[1].length; s2.appendChild(el("h4", {text: g[0]})); s2.appendChild(el("ul", {}, g[1].map(function (x) { return bag(x[0], "/app#" + x[1]); }))); });
@@ -96,7 +97,7 @@
     kok.classList.add("rc-var"); if (app) kok.classList.add("rc-app");
     var dg = el("button", {type: "button", "aria-expanded": "false", "aria-controls": "rc-harita", "data-rc-gezin": "", text: "Gezin"});
     var serit = el("div", {id: "rc-serit", role: "region", "aria-label": "Prototip şeridi"}, [
-      el("span", {"class": "rc-e"}, [el("b", {text: "PROTOTİP"}), el("span", {"class": "rc-uzun rc-s", text: "sürüm"}), el("code", {text: V.surum.sha}), el("span", {"class": "rc-s", text: "· " + V.surum.saat})]),
+      el("span", {"class": "rc-e"}, [el("b", {text: "PROTOTİP"}), el("a", {"class": "rc-beyin", href: "/beyin", title: "Recla Beyni: tasarım dili her sayfada", text: "RECLA BEYNİ"}), el("span", {"class": "rc-uzun rc-s", text: "sürüm"}), el("code", {text: V.surum.sha}), el("span", {"class": "rc-s", text: "· " + V.surum.saat})]),
       el("span", {"class": "rc-d"}, [dg,
         secici("palet", "Palet", [["", "Palet: taban"], ["p0", "P0 mevcut"], ["p1", "P1 kurbağa"], ["p2", "P2 güven"], ["p3", "P3 enerji"], ["p4", "P4 #FF0033"]], pal),
         secici("tema", "Tema", [["", "Tema: cihaz"], ["acik", "Açık"], ["koyu", "Koyu"]], tem)])]);
