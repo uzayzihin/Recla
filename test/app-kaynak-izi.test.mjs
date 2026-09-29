@@ -31,16 +31,48 @@ const CSS_BAS = APP.indexOf('/* ── AKTİF İŞLER + KAYNAK İZİ (29 Eyl)');
 const CSS = APP.slice(CSS_BAS, APP.indexOf('</style>', CSS_BAS));
 
 // Modülü DOM'suz yükler: zamanlayıcı yok (window.setInterval verilmez), yalnız saf parçalar (window.rcKI).
-function yukle(kod = MODUL) {
-  const window = {};
+function yukle(kod = MODUL, ek = {}) {
+  const window = { ...ek };
   const document = { getElementById: () => null, querySelectorAll: () => [], addEventListener() {}, visibilityState: 'visible' };
   new Function('window', 'document', kod)(window, document);
   return window.rcKI;
 }
+// Modülü sahte pencereyle yükler (zamanlayıcı, Supabase, DOM düğümleri kaydedilir): davranış sınaması için.
+function sahneKur(kod = MODUL, { sb = null, girisli = true, dugum = {}, ek = {} } = {}) {
+  const kayit = { araliklar: [], zamanlayici: [], yuklenen: [], secilen: [], adres: [] };
+  const window = {
+    setInterval: (f, ms) => kayit.araliklar.push(ms),
+    setTimeout: (f, ms) => { kayit.zamanlayici.push(ms); return kayit.zamanlayici.length; },
+    RECLA: girisli ? { live: true, owner: { id: 'o-a' }, supabase: sb } : { live: false, supabase: sb },
+    localStorage: { getItem: () => '[]' },
+    ...ek,
+  };
+  const document = { getElementById: (id) => dugum[id] || null, querySelectorAll: () => [], addEventListener() {}, visibilityState: 'visible' };
+  new Function('window', 'document', kod)(window, document);
+  return { window, KI: window.rcKI, kayit };
+}
+// Sahte Supabase: her istek (tablo + seçilen sütunlar) kaydedilir; cevap(tablo|rpc:ad) ne dönerse o.
+function sahteSb(cevap) {
+  const istek = [];
+  const sorgu = (tablo) => {
+    const d = { tablo, secim: null };
+    const z = new Proxy(d, { get(o, k) {
+      if (k === 'then') { const r = cevap(o.tablo, o.secim); return (ok, ret) => Promise.resolve(r).then(ok, ret); }
+      return (...a) => { if (k === 'select') o.secim = a[0]; istek.push(o.tablo + '.' + String(k) + '(' + JSON.stringify(a[0] ?? '') + ')'); return z; };
+    } });
+    return z;
+  };
+  return { istek, from: sorgu, rpc: (ad) => { istek.push('rpc.' + ad); return Promise.resolve(cevap('rpc:' + ad)); },
+           channel: () => ({ on() { return this; }, subscribe() { return this; } }),
+           auth: { getSession: async () => ({ data: { session: { user: {} } } }) } };
+}
+const bekle = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 const KI = yukle();
 const SIMDI = Date.parse('2026-09-29T15:00:00Z');
 const once = (dk) => new Date(SIMDI - dk * 60000).toISOString();
 const duz = (h) => h.replace(/<[^>]+>/g, '');
+const U = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const YOK_METNI = `${KI.YOKLAMA_MS / 1000} sn'de bir yoklanır`;
 
 // ── yerleşim ──────────────────────────────────────────────────────────────
 test('yerleşim: menüde Kaynak İzi (Müşteriler altı) · "Son sohbetler" üç yerde "Aktif İşler" · rota /app/kaynak-izi', () => {
@@ -62,30 +94,38 @@ test('yerleşim: menüde Kaynak İzi (Müşteriler altı) · "Son sohbetler" ü�
 });
 
 // ── K1 · sahte canlılık ───────────────────────────────────────────────────
+// Yoklama aralığı sayfada YAZILAN aralıktır: metin sabitten basılır, zamanlayıcı aynı sabitle kurulur (denetçi F3:
+// zamanlayıcı 1 sn'ye çekilince metin hâlâ "60 sn" diyordu ve test yeşildi).
 function k1(modul, css) {
   const ihlal = [];
   if (/LIVE_COUNTERS|WEEK_SUMMARY/.test(modul)) ihlal.push('LIVE_COUNTERS/WEEK_SUMMARY');
   if (/@keyframes|animation\s*:|infinite/.test(css)) ihlal.push('animasyon');
   if (/anlık|her salise|real[- ]?time veri|canlı veri/i.test(modul)) ihlal.push('anlık/her salise metni');
-  if (!/YOKLAMA_MS = 60000/.test(modul)) ihlal.push('yoklama 60 sn değil');
-  // Boş veriyle çizim: hiçbir sayı uydurulmaz (yalnız ölçülmüş çözünürlük "60 sn").
-  const bos = yukle(modul);
-  const h = duz(bos.aktifHtml(bos.aktifModel({}, SIMDI), SIMDI));
+  const { KI: ki, kayit } = sahneKur(modul, { girisli: false });
+  if (!(ki.YOKLAMA_MS >= 5000 && ki.YOKLAMA_MS <= 60000)) ihlal.push('yoklama 5-60 sn dışında: ' + ki.YOKLAMA_MS);
+  if (!kayit.araliklar.includes(ki.YOKLAMA_MS)) ihlal.push('veri zamanlayıcısı YOKLAMA_MS ile kurulmamış: ' + kayit.araliklar.join(','));
+  if (kayit.araliklar.filter((ms) => ms < 5000).some((ms) => ms !== 1000) || kayit.araliklar.filter((ms) => ms === 1000).length !== 1)
+    ihlal.push('beklenmeyen zamanlayıcı: ' + kayit.araliklar.join(','));
+  // Boş veriyle çizim: hiçbir sayı uydurulmaz (yalnız yoklama aralığı yazar ve o sabitle aynıdır).
+  const h = duz(ki.aktifHtml(ki.aktifModel({}, SIMDI), SIMDI));
   if (!h.includes('Henüz hareket yok')) ihlal.push('boş veride "Henüz hareket yok" yok');
-  const rakam = h.replace(/60 sn/g, '').match(/\d+/g);
+  if (!h.includes(`${ki.YOKLAMA_MS / 1000} sn'de bir yoklanır`)) ihlal.push('sayfadaki aralık zamanlayıcıyla aynı değil: ' + h);
+  const rakam = h.replace(`${ki.YOKLAMA_MS / 1000} sn`, '').match(/\d+/g);
   if (rakam) ihlal.push('boş veride sayı: ' + rakam.join(','));
   return ihlal;
 }
-test('K1 · sahte canlılık yok: sabit sayı, sonsuz animasyon, "anlık/her salise" metni 0; yaş saniyede, veri 60 sn', () => {
+test('K1 · sahte canlılık yok: sabit sayı, sonsuz animasyon, "anlık/her salise" metni 0; yaş saniyede, veri yazılan aralıkta', () => {
   assert.deepEqual(k1(MODUL, CSS), []);
-  assert.ok(/W\.setInterval\(function\(\)\{ if \(D\.visibilityState !== 'hidden'\) tik\(\); \}, 1000\)/.test(MODUL), 'yaş saniyede bir');
-  assert.ok(MODUL.includes("'Realtime kanalı bağlı · yedek yoklama 60 sn' : '60 sn\\'de bir yoklanır'"), 'çözünürlük sayfada yazar');
   assert.ok(MODUL.includes("toplayıcı ~15-30 dk\\'da bir yazar"), 'robot çözünürlüğü (ölçülmüş: plist 900 sn, gerçek 17-32 dk)');
   // Kırmızı: her mutasyon K1'i KALDI yapar.
   assert.ok(k1(MODUL + '\nvar x = (window.CONFIG || {}).LIVE_COUNTERS;', CSS).length, 'LIVE_COUNTERS yakalanmadı');
   assert.ok(k1(MODUL, CSS + '\n.x{animation:v 1s infinite}').length, 'sonsuz animasyon yakalanmadı');
   assert.ok(k1(MODUL.replace("'Henüz hareket yok'", "'Anlık: her salise güncel'"), CSS).length, '"anlık" metni yakalanmadı');
   assert.ok(k1(MODUL.replace("'Henüz hareket yok'", "'12 iş sürüyor'"), CSS).length, 'uydurma sayı yakalanmadı');
+  const f3 = MODUL.replace('if (D.visibilityState !== \'hidden\' && girisli()) yenile(); }, YOKLAMA_MS);', 'if (D.visibilityState !== \'hidden\' && girisli()) yenile(); }, 1000);');
+  assert.notEqual(f3, MODUL); assert.ok(k1(f3, CSS).length, 'F3: zamanlayıcı 1 sn, metin başka → yakalanmadı');
+  const f3b = MODUL.replace("var YOKLAMA_METNI = sn(YOKLAMA_MS) + '\\'de bir yoklanır';", "var YOKLAMA_METNI = '60 sn\\'de bir yoklanır';");
+  assert.notEqual(f3b, MODUL); assert.ok(k1(f3b, CSS).length, 'F3b: metin sabitten basılmıyor → yakalanmadı');
 });
 
 test('K1 · yaş hesabı: sn · dk · sa · gün; geçersiz zaman ████ (uydurulmaz)', () => {
@@ -96,38 +136,79 @@ test('K1 · yaş hesabı: sn · dk · sa · gün; geçersiz zaman ████ (
   assert.equal(KI.yas('bozuk', SIMDI), null);
 });
 
+// ── canlılık · Realtime "bağlı" yalnız sunucu onayıyla ─────────────────────
+// Denetçi F2 (29 Eyl ölçümü): canlıda bu tablolar yayında değil; sunucu "system error" dönüyor ama realtime-js kanalı
+// 'joined' bırakıyor. "Bağlı" yalnız system ok cevabıyla yazılır; sayfanın eski approvals kanalı kanıt sayılmaz.
+function kanalDenetim(modul) {
+  const ihlal = [];
+  const ki = yukle(modul, { _reclaApprSub: { state: 'joined' } });
+  const S = { kanal: {}, kanalDurum: 'SUBSCRIBED' };
+  if (ki.kanalBagli({ ...S, rtOnay: true }) !== true) ihlal.push('onaylı abonelik "bağlı" değil');
+  if (ki.kanalBagli({ ...S, rtOnay: false }) !== false) ihlal.push('system ok olmadan "bağlı"');
+  if (ki.kanalBagli({ ...S, rtOnay: true, rtHata: 'hata' }) !== false) ihlal.push('system error sonrası "bağlı"');
+  if (ki.kanalBagli({ kanal: null, kanalDurum: 'SUBSCRIBED', rtOnay: true }) !== false) ihlal.push('kanalsız "bağlı"');
+  if (ki.kanalBagli({}) !== false) ihlal.push('eski approvals kanalı (joined) "bağlı" sayıldı');
+  const yok = ki.tazelikMetni({ ...S, rtOnay: false });
+  if (/bağlı/.test(yok) || !yok.includes(`${ki.YOKLAMA_MS / 1000} sn'de bir yoklanır`)) ihlal.push('onaysız metin: ' + yok);
+  if (!/Realtime sunucuda reddedildi/.test(ki.tazelikMetni({ ...S, rtOnay: false, rtHata: 'hata' }))) ihlal.push('ret metni yok');
+  if (!/\.on\('system', \{\}, function\(p\)\{[\s\S]{0,200}p\.status === 'ok'[\s\S]{0,120}p\.status === 'error'/.test(modul)) ihlal.push('kanal system cevabını dinlemiyor');
+  return ihlal;
+}
+test('canlılık: Realtime "bağlı" yalnız sunucu aboneliği onaylayınca (system ok) · eski approvals kanalı sayılmaz', () => {
+  assert.deepEqual(kanalDenetim(MODUL), []);
+  const f2 = MODUL.replace("return !!(d && d.kanal && d.kanalDurum === 'SUBSCRIBED' && d.rtOnay === true && !d.rtHata);", 'return true;');
+  assert.notEqual(f2, MODUL); assert.ok(kanalDenetim(f2).length, 'F2: kanal her zaman "bağlı" → yakalanmadı');
+  const f2b = MODUL.replace("return !!(d && d.kanal && d.kanalDurum === 'SUBSCRIBED' && d.rtOnay === true && !d.rtHata);",
+    "var a = window._reclaApprSub; return !!(a && a.state === 'joined') || !!(d && d.kanal && d.kanalDurum === 'SUBSCRIBED');");
+  assert.ok(kanalDenetim(f2b).length, 'F2b: eski kanal/joined kanıt sayıldı → yakalanmadı');
+});
+
 // ── Aktif İşler modeli ────────────────────────────────────────────────────
-test('Aktif İşler: durum yalnız ölçülmüş kaynaktan (plan_pending <10 dk · batches · approvals · bu tarayıcının kuyruğu)', () => {
+function aktifDenetim(ki) {
+  const ihlal = [];
   const v = {
-    oturumlar: [{ id: 's1', title: 'Kuaför listesi', updated_at: once(2) }, { id: 's2', title: 'Eski iş', updated_at: once(300) },
-                { id: 's3', title: 'Donmuş plan', updated_at: once(30) }],
-    akan: [{ session_id: 's1', created_at: once(4), pp: { started_at: once(4) } },
-           { session_id: 's3', created_at: once(11), pp: { started_at: once(11) } },             // 10 dk'dan eski: çalışmıyor
-           { session_id: 's2', created_at: once(1), pp: { started_at: once(1) }, pr: { at: 1 } }], // plan hazır: çalışmıyor
+    oturumlar: [{ id: U(1), title: 'Kuaför listesi', updated_at: once(2) }, { id: U(2), title: 'Eski iş', updated_at: once(300) },
+                { id: U(3), title: 'Donmuş plan', updated_at: once(30) },
+                { id: U(4), title: 'Ayşe Yılmaz Kuaför teklifi · ali@x.com', updated_at: once(40) },
+                { id: U(5), title: '<img src=x onerror=alert(1)>', updated_at: once(50) }],
+    akan: [{ session_id: U(1), created_at: once(4), pp: { started_at: once(4) } },
+           { session_id: U(3), created_at: once(11), pp: { started_at: once(11) } },             // 10 dk'dan eski: çalışmıyor
+           { session_id: U(2), created_at: once(1), pp: { started_at: once(1) }, pr: { at: 1 } }], // plan hazır: çalışmıyor
     partiler: [{ status: 'sending', created_at: once(9), approved_at: once(1) }, { status: 'awaiting_approval', created_at: once(5) }],
     onaylar: [{ created_at: once(6) }],
-    kuyruk: [{ text: 'ali@ornek.com adresine yaz' }],
+    kuyruk: [{ text: 'ali@ornek.com adresine yaz <b>x</b>' }],
   };
-  const m = KI.aktifModel(v, SIMDI);
-  const h = duz(KI.aktifHtml(m, SIMDI));
-  assert.equal(m.satir.filter((s) => s.durum === 'Recla çalışıyor').length, 2, 's1 + gönderim');
-  assert.ok(h.includes('Kuaför listesiRecla çalışıyor · başladı 4 dk önce'));
-  assert.ok(h.includes('1 parti gönderiliyorRecla çalışıyor · son hareket 1 dk önce'), 'gönderim zamanı approved_at');
-  assert.ok(h.includes('1 parti onay bekliyorSeni bekliyor · son hareket 5 dk önce'), 'bekleyen zamanı created_at');
-  // Canlı batches'te updated_at yok (42703): istek o sütunu istemez.
-  assert.ok(!/from\('batches'\)\.select\('[^']*updated_at/.test(MODUL), 'batches updated_at isteniyor (canlıda yok)');
-  assert.ok(h.includes('1 parti onay bekliyorSeni bekliyor') && h.includes('1 onay kaydı bekliyorSeni bekliyor'), 'iki kaynak ayrı satır');
-  assert.ok(h.includes('Kuyrukta · yalnız bu tarayıcıda, henüz kayda düşmedi'));
-  assert.ok(!h.includes('ali@ornek.com') && h.includes('████ adresine yaz'), 'kuyruk metni süzgeçten geçer');
-  assert.ok(h.includes('Donmuş planson hareket 30 dk önce'), '10 dk\'dan eski plan_pending "çalışıyor" demez');
-  assert.ok(h.includes('Eski işson hareket 5 sa önce'));
-  assert.ok(!h.includes('Açık işin yok'));
-  assert.ok(h.includes("60 sn'de bir yoklanır"));
-  assert.ok(duz(KI.aktifHtml(KI.aktifModel({ ...v, kanal: true }, SIMDI), SIMDI)).includes('Realtime kanalı bağlı · yedek yoklama 60 sn'));
+  const m = ki.aktifModel(v, SIMDI);
+  const ham = ki.aktifHtml(m, SIMDI), h = duz(ham);
+  const bekle = (kosul, ad) => { if (!kosul) ihlal.push(ad); };
+  bekle(m.satir.filter((s) => s.durum === 'Recla çalışıyor').length === 2, 'çalışan 2 değil (s1 + gönderim)');
+  bekle(h.includes('Kuaför listesiRecla çalışıyor · başladı 4 dk önce'), 'çalışan oturum satırı');
+  bekle(h.includes('1 parti gönderiliyorRecla çalışıyor · son hareket 1 dk önce'), 'gönderim zamanı approved_at');
+  bekle(h.includes('1 parti onay bekliyorSeni bekliyor · son hareket 5 dk önce'), 'bekleyen zamanı created_at');
+  bekle(h.includes('1 onay kaydı bekliyorSeni bekliyor'), 'iki kaynak ayrı satır');
+  bekle(h.includes('Kuyrukta · yalnız bu tarayıcıda, henüz kayda düşmedi'), 'kuyruk satırı');
+  bekle(!h.includes('ali@ornek.com') && h.includes('████ adresine yaz'), 'kuyruk metni süzgeçten geçmiyor');
+  bekle(h.includes('Donmuş planson hareket 30 dk önce'), '10 dk\'dan eski plan_pending "çalışıyor" dedi');
+  bekle(h.includes('Eski işson hareket 5 sa önce'), 'eski iş satırı');
+  bekle(!h.includes('Açık işin yok'), 'açık iş varken "yok" dedi');
+  bekle(h.includes(YOK_METNI), 'yoklama metni');
+  // F1/F1b: sohbet başlığı da süzgeçten geçer (müşteri adı, e-posta).
+  bekle(!/Ayşe|Yılmaz|ali@x/.test(h) && h.includes('████ ████ Kuaför teklifi'), 'sohbet başlığı maskesiz: ' + h);
+  // F9/F10: başlık ve kuyruk metni HTML olarak basılmaz.
+  bekle(!/<img|<b>x/.test(ham), 'başlık/kuyruk HTML olarak basıldı (esc yok)');
+  return ihlal;
+}
+test('Aktif İşler: durum yalnız ölçülmüş kaynaktan · başlık süzgeçli · HTML kaçışlı', () => {
+  assert.deepEqual(aktifDenetim(KI), []);
+  const f1 = MODUL.replace("satir.push({ tur: 'diger', baslik: kisa(o.title || 'Sohbet', 60)", "satir.push({ tur: 'diger', baslik: String(o.title || 'Sohbet').slice(0, 60)");
+  assert.notEqual(f1, MODUL); assert.ok(aktifDenetim(yukle(f1)).length, 'F1: başlık maskesiz → yakalanmadı');
+  const f9 = MODUL.replace("return String(s == null ? '' : s).replace(/[&<>\"']/g, function(c){", "return String(s == null ? '' : s); String('').replace(/[&<>\"']/g, function(c){");
+  assert.notEqual(f9, MODUL); assert.ok(aktifDenetim(yukle(f9)).length, 'F9: esc kaldırıldı → yakalanmadı');
+  assert.ok(duz(KI.aktifHtml(KI.aktifModel({ kanal: true }, SIMDI), SIMDI)).includes(`Realtime bağlı (sunucu onayladı) · yedek yoklama ${KI.YOKLAMA_MS / 1000} sn`));
 });
 
 test('Aktif İşler boşken: "Açık işin yok. Son hareket: X önce" · saatlik dilimden gelirse "en çok" · kayıt yoksa "Henüz hareket yok"', () => {
-  const a = duz(KI.aktifHtml(KI.aktifModel({ oturumlar: [{ id: 's', title: 'x', updated_at: once(3) }] }, SIMDI), SIMDI));
+  const a = duz(KI.aktifHtml(KI.aktifModel({ oturumlar: [{ id: U(9), title: 'x', updated_at: once(3) }] }, SIMDI), SIMDI));
   assert.ok(a.startsWith('Açık işin yok. Son hareket: 3 dk önce'), a);
   const b = duz(KI.aktifHtml(KI.aktifModel({ son: { an: once(40) } }, SIMDI), SIMDI));
   assert.ok(b.startsWith('Açık işin yok. Son hareket: en çok 40 dk önce'), b);
@@ -135,32 +216,117 @@ test('Aktif İşler boşken: "Açık işin yok. Son hareket: X önce" · saatlik
   assert.ok(c.startsWith('Henüz hareket yok'), c);
 });
 
-// ── K3 · maskesiz alan ────────────────────────────────────────────────────
-const KIRMIZI_METIN = [
-  ['e-posta', 'ali.veli@ornek.com.tr adresine yaz'], ['e-posta (Türkçe harf)', 'müşteri@örnek.com'],
-  ['telefon', 'ara +90 532 123 45 67 hemen'], ['telefon', '0532 123 4567'],
-  ['URL', 'bak https://ornek.com/gizli?x=1'], ['URL', 'www.ornek.com'],
-  ['yol', 'dosya /Users/thereader/Documents/x'], ['yol', 'bak ~/Desktop/a'], ['yol', 'C:\\Users\\x\\y'], ['yol', 'bak ./src/app'],
-  ['dosya adı', 'rapor.pdf dosyasını gönder'], ['dosya adı', '.env içeriği'],
-  ['anahtar', 'sk-ant-api03-abcdefghijk'], ['jeton', 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig'],
-  ['onaltılık', '0123456789abcdef0123456789abcdef'], ['kabuk', 'git push origin main'], ['kabuk', 'rm -rf build'],
-  ['kabuk', 'x=$(whoami)'], ['kabuk', 'cat a | grep b'],
-];
-const SIZMAMALI = /@|https?:|www\.|Users|Desktop|\\|src\/|\.pdf|\.env|sk-ant|eyJ|0123456789abcdef|git push|rm -rf|whoami|grep|532|4567/;
-function k3(ki) {
-  return KIRMIZI_METIN.filter(([, x]) => SIZMAMALI.test(ki.maske(x))).map(([ad, x]) => `${ad}: ${ki.maske(x)}`);
+// F12 · okuma hatası: kaynak düşerse satırı SESSİZCE kaybolmaz; "okunamadı" yazılır, "Açık işin yok" denmez.
+async function okumaHatasi(modul) {
+  const ihlal = [];
+  const dz = { innerHTML: '', querySelectorAll: () => [] };
+  const sb = sahteSb((tablo) => {
+    if (tablo === 'batches') return { error: { code: '42703', message: 'column does not exist' } };
+    if (tablo === 'approvals') return { error: { code: '42501', message: 'permission denied' } };
+    if (tablo === 'chat_sessions') return { data: [{ id: U(7), title: 'Eski iş', updated_at: new Date(Date.now() - 120000).toISOString() }] };
+    if (tablo === 'rpc:app_robot_hareket_oku') return { error: { code: 'PGRST202', message: 'Could not find the function' } };
+    return { data: [] };
+  });
+  const { window } = sahneKur(modul, { sb, dugum: { 'dz-side-sessions': dz }, ek: { console: { warn() {} } } });
+  window.rcAktifIsler.yenile(); await bekle();
+  const h = duz(dz.innerHTML);
+  if (!h.includes('████ okunamadı: mesaj partileri, onay kayıtları')) ihlal.push('okuma hatası yazılmadı: ' + h);
+  if (h.includes('Açık işin yok')) ihlal.push('eksik liste "Açık işin yok" dedi');
+  if (!h.includes('Açık iş listesi eksik')) ihlal.push('eksik liste işareti yok');
+  if (!h.includes('Eski iş')) ihlal.push('okunan kaynağın satırı düştü');
+  if (sb.istek.some((x) => /payload/.test(x))) ihlal.push('payload istendi');
+  return ihlal;
 }
-test('K3 · süzgeç: e-posta · telefon · URL · yol · dosya adı · anahtar/jeton · kabuk komutu → ████; komut metni düz kalır', () => {
+test('F12 · Aktif İşler okuma hatası: "████ okunamadı: <kaynak>" yazar, "Açık işin yok" demez, okunan satır kalır', async () => {
+  assert.deepEqual(await okumaHatasi(MODUL), []);
+  const f12 = MODUL.replace("    if (m.hatalar && m.hatalar.length) h += '<p data-ai-hata>'", "    if (false) h += '<p data-ai-hata>'")
+    .replace("      if (m.hatalar && m.hatalar.length) h += '<p>' + 'Açık iş listesi eksik'", "      if (false) h += '<p>' + 'Açık iş listesi eksik'");
+  assert.notEqual(f12, MODUL); assert.ok((await okumaHatasi(f12)).length, 'F12: hata sessizce düştü → yakalanmadı');
+  const f12b = MODUL.replace("var hatalar = AD.filter(function(a, i){ return x[i] && x[i].error; });", 'var hatalar = [];');
+  assert.notEqual(f12b, MODUL); assert.ok((await okumaHatasi(f12b)).length, 'F12b: hata toplanmıyor → yakalanmadı');
+});
+
+// ── girişsiz /app/kaynak-izi: oturum yoksa hemen söylenir (denetçi: ~10 sn "iz okunuyor…") ──
+async function girissizDenetim(modul) {
+  const liste = { innerHTML: '' }, coz = { innerHTML: '' };
+  const kok = { addEventListener() {}, querySelector: (q) => (q === '[data-ki-liste]' ? liste : coz) };
+  const sb = { auth: { getSession: async () => ({ data: { session: null } }) } };
+  const { window, kayit } = sahneKur(modul, { sb, girisli: false, dugum: { 'rc-ki': kok },
+    ek: { _reclaOpenSheet: () => ({ querySelector: () => kok }) } });
+  window.showKaynakIziSheet(); await bekle();
+  const ihlal = [];
+  if (!liste.innerHTML.includes('giriş yapman gerekiyor')) ihlal.push('girişsiz ekranda "giriş" hemen yazılmadı: ' + liste.innerHTML + ' · bekleme ' + kayit.zamanlayici.join(','));
+  if (kayit.zamanlayici.includes(800)) ihlal.push('oturum yokken yeniden deneme kuruldu');
+  return ihlal;
+}
+test('girişsiz /app/kaynak-izi: Supabase oturumu yoksa "giriş yapman gerekiyor" hemen (10 sn bekleme yok)', async () => {
+  assert.deepEqual(await girissizDenetim(MODUL), []);
+  const m = MODUL.replace("if (!R) return { hata: 'giris', kesin: await girisYok() };", "if (!R) return { hata: 'giris', kesin: false };");
+  assert.notEqual(m, MODUL); assert.ok((await girissizDenetim(m)).length, 'bekleme mutasyonu yakalanmadı');
+  assert.ok(MODUL.includes('giriş denetleniyor…') && !MODUL.includes('iz okunuyor…'), 'ilk metin okuma sözü vermemeli');
+});
+
+// ── K3 · maskesiz alan: kurallar ADLI, her biri kendi örneğini TEK BAŞINA maskeler ─────────────────
+// Denetçi: 'yol:/Users…' (iki nokta önek), AWS/Google anahtarı, 'şifre: …', müşteri adı, Türkçe harfli dosya adı, kabuk komutları
+// (launchctl · rsync · cp -r · mv · osascript · pnpm), göreli yol ve şemasız adres sızıyordu; F16/F18/F19 kural düşse de test yeşildi
+// (örnek başka kurala takılıyordu). Artık her kural adıyla aranır ve örnekleri yalnız o kuralla sınanır.
+const KURAL_ORNEK = {
+  'kabuk': ['git push origin main', 'rm -rf build', 'x=$(whoami)', 'cat a | grep b', 'launchctl load gizli', 'rsync -a kaynak hedef',
+            'cp -r kaynak hedef', 'mv eski yeni', 'osascript -e gizli', 'pnpm run build', 'şunu çalıştır: sudo gizli'],
+  'anahtar-deger': ['RECLA_WEBHOOK_SECRET=s3cr3tDeger9', 'api_key: gizlideger', 'DB_PASSWORD="gizli deger"'],
+  'sifre': ['şifre: Hunter2!', 'şifrem Parola123!', 'ŞİFRE gizlideger', 'parolası kedi2020'],
+  'url': ['bak https://ornek.com/gizli?x=1', 'www.ornek.com'],
+  'e-posta': ['ali.veli@ornek.com.tr adresine yaz', 'müşteri@örnek.com'],
+  'jwt': ['eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig'],
+  'anahtar-onek': ['sk-ant-api03-abcdefghijk', 'AKIAIOSFODNN7EXAMPLE', 'AIzaSyA1234567890abcdefghijklmnopqrstu', 'ghp_abcdefghijklmnopqrstuv'],
+  'onaltilik': ['0123456789abcdef0123456789abcdef'],
+  'uzun-jeton': ['abcdefghijklmnopqrstuvwxyzabcdefghijklmnop'],
+  'alan-adi': ['recla.app/app/kaynak-izi', 'gizli-firma.com.tr'],
+  'ip': ['192.168.1.10:8080'],
+  'yol': ['dosya /Users/thereader/Documents/x', 'yol:/Users/thereader/Documents/gizli-plan', 'bak ./src/app'],
+  'goreli-yol': ['Bilinc/orkestra/fisler', 'Recla-wt/app-kaynak-izi'],
+  'ev-dizini': ['bak ~/.ssh', '~gizli'],
+  'ters-bolu': ['C:\\Users\\x\\y'],
+  'gizli-dosya': ['.env içeriği', 'bak .npmrc'],
+  'dosya-adi': ['rapor.pdf dosyasını gönder', 'Teklifçi.pdf', 'Özet_Şubat.xlsx'],
+  'iban': ['TR33 0006 1005 1978 6457 8413 26'],
+  'karisik-jeton': ['s3cr3tDeger9', 'x9Kq2mZ7pL4w'],
+  'telefon': ['ara +90 532 123 45 67 hemen', '0532 123 4567'],
+  'ad': ["Hanife Hanım'a teklif yaz", 'Ayşe Kuaför ile görüşme ayarla', 'Gaggia Milano için rapor', 'Ayşe Yılmaz Kuaför teklifi',
+         "Ahmet'e teklif yaz", 'Selam Ahmet bey'],
+};
+const SIZMAMALI = /Users|Desktop|thereader|ssh|gizli|Hunter2|Parola123|s3cr3t|kedi2020|AKIA|AIza|ghp_|sk-ant|eyJ|0123456789abcdef|abcdefghijklmnop|whoami|grep|launchctl|rsync|osascript|pnpm|git push|rm -rf|cp -r|mv eski|sudo|https?:|www\.|@|recla\.app|\.com|192\.168|Bilinc|orkestra|Recla-wt|\\|\.env|npmrc|\.pdf|src\/|Teklif(ç|c)i|Özet|Şubat|TR33|0006|532|4567|Hanife|Hanım|Ayşe|Yılmaz|Gaggia|Milano|Ahmet|x9Kq/;
+const TEMIZ = ['/lead kuaför istanbul 20', 'git ve teklif yaz', 'Bugün 3 randevu', '29.09.2026 toplantı', 'Donmuş plan', '7/24 çalışsın',
+               'Şifreni değiştir', 'anahtar kelime listesi', 'E-posta gönder', "Recla'nın cevabı", "İstanbul'da 20 kuaför bul", 'Yarın 10:30 toplantı'];
+function k3(ki) {
+  const ihlal = [];
+  for (const [ad, ornekler] of Object.entries(KURAL_ORNEK)) {
+    const kural = (ki.KURALLAR || []).find((k) => k.ad === ad);
+    if (!kural) { ihlal.push(`kural yok: ${ad}`); continue; }
+    for (const x of ornekler) {
+      if (!SIZMAMALI.test(x)) ihlal.push(`örnek sınanamaz (sızma kalıbı tutmuyor): ${x}`);
+      const tek = kural.uygula(x);
+      if (SIZMAMALI.test(tek)) ihlal.push(`${ad} tek başına sızdırdı: ${x} → ${tek}`);
+      const hep = ki.maske(x);
+      if (SIZMAMALI.test(hep)) ihlal.push(`maske sızdırdı: ${x} → ${hep}`);
+    }
+  }
+  for (const x of TEMIZ) if (ki.maske(x) !== x) ihlal.push(`temiz metin bozuldu: ${x} → ${ki.maske(x)}`);
+  return ihlal;
+}
+test('K3 · süzgeç: her kural adıyla var ve kendi örneğini TEK BAŞINA maskeler · bütün süzgeç sızdırmaz · temiz metin bozulmaz', () => {
   assert.deepEqual(k3(KI), []);
-  for (const temiz of ['/lead kuaför istanbul 20', "Kadıköy'de 20 kuaför bul", 'git ve teklif yaz', 'Bugün 3 randevu', '29.09.2026 toplantı'])
-    assert.equal(KI.maske(temiz), temiz, `temiz metin bozuldu: ${temiz}`);
-  // Kırmızı: süzgeç satırlarından biri düşerse örnek düz kalır.
-  const epostasiz = yukle(MODUL.replace(/\n\s*t = t\.replace\([^\n]*\/\/ e-posta/, '\n'));
-  assert.ok(k3(epostasiz).some((x) => x.startsWith('e-posta')), 'e-posta süzgeci düşünce yakalanmadı');
-  const kabuksuz = yukle(MODUL.replace('(KABUK_SATIR.test(satir) || KABUK_META.test(satir))', 'false'));
-  assert.ok(k3(kabuksuz).some((x) => x.startsWith('kabuk')), 'kabuk süzgeci düşünce yakalanmadı');
-  const telefonsuz = yukle(MODUL.replace(/\n\s*t = t\.replace\([^\n]*\/\/ telefon/, '\n'));
-  assert.ok(k3(telefonsuz).some((x) => x.startsWith('telefon')), 'telefon süzgeci düşünce yakalanmadı');
+  // Kırmızı: bir kural düşerse ya da zayıflarsa (denetçinin sızıntıları dahil) yakalanır.
+  const dus = (ad) => MODUL.replace(new RegExp(`\\n\\s*\\{ ad: '${ad}',[^\\n]*`), '\n');
+  for (const ad of Object.keys(KURAL_ORNEK)) {
+    const m = dus(ad);
+    assert.notEqual(m, MODUL, `${ad} satırı bulunamadı`);
+    assert.ok(k3(yukle(m)).some((x) => x.includes(ad)), `${ad} kuralı düşünce yakalanmadı`);
+  }
+  const iki_nokta = MODUL.replace("{ ad: 'yol',           uygula: yer(/(^|[\\s(\"'=:>])", "{ ad: 'yol',           uygula: yer(/(^|[\\s(\"'=>])");
+  assert.notEqual(iki_nokta, MODUL); assert.ok(k3(yukle(iki_nokta)).length, 'yol önekinde iki nokta düşünce yakalanmadı (sızıntı 1)');
+  const ascii = MODUL.replace("return t.replace(/[\\p{L}\\p{M}\\p{N}_-]+(?:\\.[\\p{L}\\p{M}\\p{N}_-]+)*\\.(?:pdf", "return t.replace(/[\\w-]+(?:\\.[\\w-]+)*\\.(?:pdf");
+  assert.notEqual(ascii, MODUL); assert.ok(k3(yukle(ascii)).length, 'dosya adı ASCII sınıfa dönünce yakalanmadı (sızıntı 4)');
 });
 
 function k3Ag(modul) {
@@ -201,59 +367,130 @@ function k4(ki) {
 test('K4 · kaynaksız satır basılmaz · çalışan sayısı yalnız son yazımla · eşlemesiz hesapta robot satırı 0', () => {
   assert.deepEqual(k4(KI), []);
   assert.equal(duz(KI.robotSatiri({ eslesme: true, kosan: 3, son_yazim: once(12) }, SIMDI)), 'Recla robotları: 3 çalışıyor · son yazım 12 dk önce');
-  assert.ok(k4(yukle(MODUL.replace("if (!k) return '';                                         // kaynaksız satır basılmaz", ''))).length,
-    'kaynaksız satır mutasyonu yakalanmadı');
+  const m1 = MODUL.replace("if (!k) return '';                                         // kaynaksız satır basılmaz", '');
+  assert.notEqual(m1, MODUL); assert.ok(k4(yukle(m1)).length, 'kaynaksız satır mutasyonu yakalanmadı');
   assert.ok(k4(yukle(MODUL.replace("if (!r.son_yazim || !isFinite(Date.parse(r.son_yazim))) return 'Recla robotları: son yazım ' + G + ' okunamadı';", ''))).length,
     'son yazımsız sayı mutasyonu yakalanmadı');
   assert.ok(k4(yukle(MODUL.replace("if (!r || r.eslesme !== true) return '';", "if (!r) return '';"))).length, 'eşleme mutasyonu yakalanmadı');
 });
 
-test('Kaynak İzi satırı: SS:DD:ss · KİM · NE · SONUÇ · KAYNAK↗ · göç yokken events satırı · saatlik çizelge dürüst', () => {
+test('Kaynak İzi satırı: SS:DD:ss · KİM · NE · SONUÇ · KAYNAK↗ (tıklanır, kalıcı adres) · çizelgede KİM uydurulmaz', () => {
   const v = {
-    komutlar: [{ id: 'm1', session_id: 's1', content: '/lead kuaför 20 · ali@x.com', created_at: once(5) }],
-    cevaplar: [{ id: 'm2', session_id: 's1', role: 'assistant', created_at: once(4), tool_use: [{ name: 'recla_lead_search', input: { q: 'gizli' } }] }],
-    cizelge: [{ an: '2026-09-29T14:00:00Z', tur: 'gonderim', adet: 9, ayrinti: 'Ayşe Kuaför' }],
+    komutlar: [{ id: 'm1', session_id: U(1), content: '/lead kuaför 20 · ali@x.com', created_at: once(5) },
+               { id: 'm3', session_id: U(1), content: 'Hanife Hanım\'a teklif yaz', created_at: once(3.5) }],
+    cevaplar: [{ id: 'm2', session_id: U(1), role: 'assistant', created_at: once(4), tool_use: [{ name: 'recla_lead_search', input: { q: 'gizli' } }] },
+               { id: 'm4', session_id: U(1), role: 'assistant', created_at: once(3), pp: { started_at: once(3) } }],
+    cizelge: [{ an: '2026-09-29T14:00:00Z', tur: 'gonderim', adet: 9, ayrinti: 'Ayşe Kuaför' },
+              { an: '2026-09-29T13:00:00Z', tur: 'lead', adet: 4, ayrinti: 'Kadıköy' },
+              { an: '2026-09-29T12:00:00Z', tur: 'taslak', adet: 1, ayrinti: 'Reply' }],
     olaylar: [{ id: 41, type: 'send.blocked', actor: 'engine', severity: 'warn', created_at: once(3) },
               { id: 42, type: 'gizli.olay', actor: 'owner', severity: 'info', created_at: once(2) }],
   };
   const satir = KI.izSatirlari(v, SIMDI);
-  const h = duz(KI.izListeHtml(satir, SIMDI));
+  const ham = KI.izListeHtml(satir, SIMDI), h = duz(ham);
   assert.ok(h.includes('/lead kuaför 20 · ████sen · cevap geldi · sohbet↗'), h);
+  assert.ok(h.includes('████ ████ teklif yazsen · sürüyor · sohbet↗'), 'komuttaki müşteri adı ████');
   assert.ok(h.includes('araç: recla_lead_searchRecla · cevap geldi · sohbet↗'));
-  assert.ok(h.includes('gönderim kapıda durduRecla · uyarı · events kaydı #41'));
-  assert.ok(h.includes('████ sözlük dışı olaysen · kaydedildi · events kaydı #42'), 'sözlük dışı olay türü basılmaz');
+  assert.ok(h.includes('çalışmaya başladı (cevap henüz yok)Recla · sürüyor · sohbet↗'), 'plan_pending "cevap yazdı" demez');
+  assert.ok(!/cevap yazdıRecla · sürüyor/.test(h));
+  assert.ok(h.includes('gönderim kapıda durduRecla · uyarı · events kaydı #41↗'));
+  assert.ok(h.includes('████ sözlük dışı olaysen · kaydedildi · events kaydı #42↗'), 'sözlük dışı olay türü basılmaz');
   assert.ok(h.includes('mesaj gönderimiRecla · 9 gönderildi · saatlik toplam · çizelge kaydı↗'));
-  assert.ok(!/Ayşe|gizli\b|ali@/.test(h), 'ayrıntı, araç girdisi ya da e-posta sızdı');
+  assert.ok(h.includes('müşteri adayı kaydısen ya da Recla · 4 aday eklendi · saatlik toplam'), 'çizelge aday satırı KİM');
+  assert.ok(h.includes('mesaj partisisen ya da Recla · 1 parti oluştu · saatlik toplam'), 'çizelge parti satırı KİM');
+  assert.ok(satir.filter((s) => s.cz === 'lead' || s.cz === 'taslak').every((s) => s.kim === 'sen ya da Recla'), 'çizelge satırı "Recla" diye uyduruldu');
+  assert.ok(!/Ayşe|Hanife|Kadıköy|Reply|gizli\b|ali@/.test(h), 'ayrıntı, araç girdisi, ad ya da e-posta sızdı');
+  // Kaynak bağlantısı: sohbet → o mesaj (yeni sekmede de açılır); events kaydı → satırın kalıcı adresi.
+  assert.ok(ham.includes(`href="/app?oturum=${U(1)}&amp;an=${encodeURIComponent(once(5))}"`), 'sohbet bağlantısı mesaja gitmiyor');
+  assert.ok(ham.includes('href="/app/kaynak-izi#olay-41" data-ki-olay="41"') && ham.includes('<li class="rc-cz__li" id="olay-41">'), 'events kaydı tıklanmıyor');
+  assert.ok(!/href="\/app"/.test(ham), 'çıplak /app bağlantısı kaldı');
   assert.match(KI.izSatirHtml(satir.find((s) => s.kim === 'sen')), /rc-cz__saat">\d\d:\d\d:\d\d</);
   assert.match(KI.izSatirHtml(satir.find((s) => s.saatlik)), /rc-cz__saat">\d\d:00</);
-  // Göç sonrası: aynı komutun events satırı (ref) tekrar basılmaz; silinmiş sohbetin komutu metinsiz görünür.
+  // Göç sonrası: aynı komutun events satırı (ref) tekrar basılmaz; silinmiş sohbetin komutu metinsiz görünür;
+  // /app tablo yazımı, parti durumu ve elle eklenen sohbet satırı KAPALI sözlükle yazılır.
   const g = KI.izSatirlari({ ...v, olaylar: [{ id: 50, tur: 'app.komut', aktor: 'owner', ciddiyet: 'info', ref: 'm1', zaman: once(5) },
     { id: 51, tur: 'app.komut', aktor: 'owner', ciddiyet: 'info', ref: 'silinmis', zaman: once(9) },
-    { id: 52, tur: 'app.oturum_silindi', aktor: 'owner', ciddiyet: 'warn', ref: 'x', zaman: once(8) }] }, SIMDI);
+    { id: 52, tur: 'app.oturum_silindi', aktor: 'owner', ciddiyet: 'warn', ref: 'x', zaman: once(8) },
+    { id: 53, tur: 'app.yazim', aktor: 'owner', ciddiyet: 'info', tablo: 'leads', islem: 'degistir', alan: ['status', 'notes', 'x;<b>'], zaman: once(7) },
+    { id: 54, tur: 'app.yazim', aktor: 'owner', ciddiyet: 'warn', tablo: 'gizli_tablo', islem: 'sil', zaman: once(7) },
+    { id: 55, tur: 'is.durum', aktor: 'owner', ciddiyet: 'info', eski: 'awaiting_approval', yeni: 'approved', zaman: once(6) },
+    { id: 56, tur: 'app.elle_mesaj', aktor: 'owner', ciddiyet: 'warn', rol: 'assistant', zaman: once(6) }] }, SIMDI);
   const gh = duz(KI.izListeHtml(g, SIMDI));
   assert.ok(!gh.includes('#50'), 'aynı hareket iki kez');
-  assert.ok(gh.includes('komut yazdın (metin bu listede yok)sen · kaydedildi · events kaydı #51'));
-  assert.ok(gh.includes('sohbet silindisen · uyarı · events kaydı #52'));
+  assert.ok(gh.includes('komut yazdın (metin bu listede yok)sen · kaydedildi · events kaydı #51↗'));
+  assert.ok(gh.includes('sohbet silindisen · uyarı · events kaydı #52↗'));
+  assert.ok(gh.includes('müşteri adayı kaydı değiştirildi · alan: durum, notsen · kaydedildi · events kaydı #53↗'), gh);
+  assert.ok(gh.includes('████ silindisen · uyarı · events kaydı #54↗'), 'sözlük dışı tablo adı basıldı');
+  assert.ok(gh.includes('iş durumu: onay bekliyor → onaylandısen · kaydedildi · events kaydı #55↗'));
+  assert.ok(gh.includes('sohbete elle satır eklendi (Recla adına)sen · uyarı · events kaydı #56↗'), 'elle eklenen asistan satırı "Recla" görünmemeli');
+  assert.ok(!/gizli_tablo|x;/.test(gh));
 });
 
-test('kapsam satırı: "her hareket" iddiası yok; izlenmeyen yazım sayısı koddan yeniden sayılır', () => {
-  let toplam = 0, izlenen = 0;
-  for (const m of APP.matchAll(/\.from\(\s*['"]([a-z_]+)['"]\s*\)((?:(?!\.from\().){0,400}?)\.(update|delete|insert|upsert)\(/gs)) {
-    toplam++;
-    if ((m[1] === 'chat_sessions' && m[3] === 'delete') || (m[1] === 'batches' && (m[3] === 'insert' || m[3] === 'update'))) izlenen++;
-  }
-  assert.deepEqual(KI.KAPSAM, { toplam, izlenen }, 'sayfadaki kapsam sayısı kodla tutmuyor: KAPSAM\'ı güncelle');
-  const h = duz(KI.cozunurlukHtml({ kanal: false, goc: false, robot: null }, SIMDI));
-  assert.ok(h.includes(`İzlenmeyenler: /app'in doğrudan tablo yazdığı ${toplam} yerin hepsi (göç 0090 uygulanınca ${toplam - izlenen}'ü`), h);
+test('kaynak adresi: /app?oturum=<id>&an=<zaman> sayfa açılışında o sohbeti yükler, adresi temizler', async () => {
+  const yuklenen = [], secilen = [], adres = [];
+  const an = once(5);
+  const { window } = sahneKur(MODUL, { sb: sahteSb(() => ({ data: [] })), ek: {
+    location: { search: `?oturum=${U(1)}&an=${encodeURIComponent(an)}`, pathname: '/app', hash: '' },
+    history: { state: null, replaceState: (s, t, u) => adres.push(u) },
+    setTimeout: (f) => { f(); return 1; },
+    setReclaSessionId: (id) => secilen.push(id), loadSessionIntoHome: async (id) => { yuklenen.push(id); }, showScreen() {} } });
+  await bekle();
+  assert.deepEqual(secilen, [U(1)]); assert.deepEqual(yuklenen, [U(1)]); assert.deepEqual(adres, ['/app']);
+  assert.equal(window.rcKI.oturumAdresi(U(1), an), `/app?oturum=${U(1)}&an=${encodeURIComponent(an)}`);
+  // UUID olmayan değer açılmaz.
+  const y2 = [];
+  sahneKur(MODUL, { ek: { location: { search: '?oturum=../../x', pathname: '/app', hash: '' }, setTimeout: (f) => { f(); return 1; },
+    loadSessionIntoHome: async (id) => { y2.push(id); } } });
+  await bekle(); assert.deepEqual(y2, []);
+});
+
+test('kapsam: /app\'in her doğrudan yazımı 0090 tetiğiyle eşli (koddan ve göçten sayılır) · başlık "her hareket" demez', () => {
+  const yazim = [];
+  for (const m of APP.matchAll(/\.from\(\s*['"]([a-z_]+)['"]\s*\)((?:(?!\.from\().){0,400}?)\.(update|delete|insert|upsert)\(/gs))
+    yazim.push([m[1], m[3] === 'upsert' ? 'insert' : m[3]]);
+  const tablolar = [...new Set(yazim.map((x) => x[0]))].sort();
+  assert.deepEqual({ toplam: KI.KAPSAM.toplam, tablolar: [...KI.KAPSAM.tablolar].sort() }, { toplam: yazim.length, tablolar },
+    'sayfadaki kapsam kodla tutmuyor: KAPSAM\'ı güncelle');
+  const kapsiyor = kapsamHaritasi(GOC);
+  const eksik = yazim.filter(([t, op]) => !kapsiyor.has(`${t}.${op}`)).map((x) => x.join('.'));
+  assert.deepEqual([...new Set(eksik)], [], '0090 tetiği olmayan /app yazımı');
+  // rpc: /app'in yazan rpc'si (uyum_kaydet → owner_compliance) kapsam satırında ve tetik listesinde.
+  const rpcler = [...new Set([...APP.matchAll(/\.rpc\(\s*['"]([a-z_]+)['"]/g)].map((m) => m[1]))];
+  assert.ok(rpcler.includes('uyum_kaydet') && KI.KAPSAM.rpc.includes('uyum_kaydet') && kapsiyor.has('owner_compliance.update'), 'uyum_kaydet kapsamda değil');
+  // Kırmızı: tablo tetik listesinden düşerse yakalanır.
+  const eksikGoc = kapsamHaritasi(GOC.replace("      ('leads',            'insert or update or delete'),\n", ''));
+  assert.ok(yazim.some(([t, op]) => !eksikGoc.has(`${t}.${op}`)), 'leads tetikten düşünce yakalanmadı');
+
+  const h = duz(KI.cozunurlukHtml({ goc: false, robot: null }, SIMDI));
+  assert.ok(h.includes(`İzlenmeyen: /app'in doğrudan tablo yazdığı ${yazim.length} yer ve uyum_kaydet rpc'si (göç 0090 uygulanınca izlenir)`), h);
   assert.ok(h.includes('"Her hareket" iddiası bu liste 0 olana dek yok.'));
   assert.ok(h.includes('Silinen sohbetin izi kalmaz (göç 0090 uygulanana dek).'));
   assert.ok(h.includes('Recla robot defteri bu hesaba bağlı değil · ████ göç 0090 uygulanmadı'));
-  assert.ok(MODUL.includes("senin ve Recla\\'nın her hareketi · kim · ne · sonuç · nereden."), 'soğuk okur tanımı');
-  const g = duz(KI.cozunurlukHtml({ kanal: true, goc: true, robot: { eslesme: true, kosan: 2, son_yazim: once(20) } }, SIMDI));
+  assert.ok(h.includes(YOK_METNI));
+  const g = duz(KI.cozunurlukHtml({ goc: true, robot: { eslesme: true, kosan: 2, son_yazim: once(20) }, hatalar: ['zaman çizelgesi'] }, SIMDI));
   assert.ok(g.includes('Recla robotları: toplayıcı ~15-30 dk\'da bir yazar · 2 çalışıyor · son yazım 20 dk önce'), g);
   assert.ok(!g.includes('Silinen sohbetin izi kalmaz'));
-  assert.ok(g.includes(`İzlenmeyenler: /app'in doğrudan tablo yazdığı ${toplam} yerden ${toplam - izlenen}'ü (`), g);
+  assert.ok(g.includes(`İzlenen: /app'in doğrudan tablo yazdığı ${yazim.length} yer ve uyum_kaydet rpc'si (tablo · işlem · değişen alan; değer kopyalanmaz). İzlenmeyen: Recla'nın sunucudaki`), g);
+  assert.ok(g.includes('████ okunamadı: zaman çizelgesi · o kaynağın satırı listede yok'), 'Kaynak İzi okuma hatası yazılmadı');
+  // Başlık (soğuk okur): "kayda düşen hareketler", "her hareket" iddiası YOK; iddia yalnız olumsuz kapsam cümlesinde geçer.
+  assert.ok(MODUL.includes("senin ve Recla\\'nın kayda düşen hareketleri · kim · ne · sonuç · nereden."), 'soğuk okur tanımı');
+  const kodMetni = MODUL.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+  const iddialar = [...kodMetni.matchAll(/her hareket/gi)].map((m) => kodMetni.slice(m.index, m.index + 48));
+  assert.ok(iddialar.length >= 1, 'kapsam cümlesi yok');
+  assert.deepEqual(iddialar.filter((x) => !/^her hareket" iddiası bu liste 0 olana dek yok/i.test(x)), [], '"her hareket" iddiası');
+  const iddiaMut = MODUL.replace("senin ve Recla\\'nın kayda düşen hareketleri", "senin ve Recla\\'nın her hareketi");
+  assert.notEqual(iddiaMut, MODUL);
+  const km = iddiaMut.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+  assert.ok([...km.matchAll(/her hareket/gi)].some((m) => !/^her hareket" iddiası/i.test(km.slice(m.index, m.index + 48))), 'başlık iddiası mutasyonu yakalanmadı');
 });
+// 0090'ın tetik kapsamı: genel tetik listesi (tablo × işlem) + §1 sohbet ekleme + §2 oturum silme + §3 parti ekleme/durum.
+function kapsamHaritasi(goc) {
+  const k = new Set(['chat_messages.insert', 'chat_sessions.delete', 'batches.insert']);
+  const liste = goc.slice(goc.indexOf("for t in select * from (values"), goc.indexOf(') x(tablo, islem)') + 1);
+  for (const m of liste.matchAll(/\('([a-z_]+)',\s*'([a-z ]+)'\)/g))
+    for (const op of m[2].split(' or ')) k.add(`${m[1]}.${op.trim()}`);
+  return k;
+}
 
 // ── K2 · K5 · göç 0090, yerel PostgreSQL ile ───────────────────────────────
 const SINA = `

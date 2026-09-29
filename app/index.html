@@ -17721,7 +17721,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     }
     if (R?.live && R.owner && window.rcAktifIsler) {
       window.rcAktifIsler.basla({ kapat });
-      return; // canlı — yoklamayı modül sürdürür (60 sn)
+      return; // canlı — yoklamayı modül sürdürür (YOKLAMA_MS, sekme görünürken)
     }
     if (deneme < 8) setTimeout(doldur, 1500);
   }
@@ -17817,47 +17817,129 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
                        (hydrate'teki inFlight deseni) · ya da batches.status = 'sending'.
      Seni bekliyor   = batches.status = 'awaiting_approval' · approvals.status = 'pending'.
      Kuyrukta        = bu tarayıcının localStorage kuyruğu (recla.msg_queue.<owner>): sunucuya GİTMEDİ, öyle yazılır.
-     Öteki satırlar  = "son hareket X önce". Kurgu satır yok.
+     Öteki satırlar  = "son hareket X önce". Kurgu satır yok. Bir kaynak okunamazsa "████ okunamadı: <kaynak>" yazılır ve
+                       "Açık işin yok" DENMEZ (eksik liste boş liste gibi gösterilmez).
    KAYNAK İZİ (/app/kaynak-izi): SS:DD:ss · KİM · NE · SONUÇ · KAYNAK↗. Kaynağı olmayan satır BASILMAZ.
      Kaynaklar (hepsi RLS'li, sahibine ait): chat_messages · zaman_cizelgesi (0070) · events (yalnız
      id,type,actor,severity,created_at; payload İSTENMEZ) · göç 0090 varsa kaynak_izi_oku + app_robot_hareket_oku.
      /robots/*.json ÇEKİLMEZ: sw.js cache-first, ilk cevap donar.
-   CANLILIK: veri 60 sn'de bir yoklanır (+ Realtime olayı yalnız "yeniden oku" tetiği). "X önce" saniyede bir yeniden
-     hesaplanır: bu yaş hesabıdır, veri değildir. Sonsuz animasyon ve nabız süsü yok.
-   GİZLİLİK: ekrana giden her metin maske()'den geçer (e-posta · telefon · URL · yol · dosya adı · anahtar/jeton ·
-     kabuk komutu → ████). Robot satırında serbest alan yok (ozet basılmaz). */
+     Kaynak bağlantısı: sohbet → /app?oturum=<id>&an=<zaman> (yeni sekmede de açılır, o mesaja kayar) · events kaydı →
+     /app/kaynak-izi#olay-<id> (satırın kalıcı adresi; events ekle-yalnız) · sayfa → /app/onay … · robot → /robots defteri.
+   CANLILIK: senin kayıtların sekme görünürken YOKLAMA_MS'de bir yeniden okunur (sayfadaki metin bu sabitten basılır);
+     sohbete yeni satır düşünce ve menü açılınca ayrıca okunur. Realtime YALNIZ sunucu aboneliği onaylarsa (system ok)
+     "bağlı" yazar: 29 Eyl ölçümü, canlıda bu tablolar yayında değil (system error), kanal "joined" kalsa bile olay gelmez.
+     "X önce" saniyede bir yeniden hesaplanır: bu yaş hesabıdır, veri değildir. Sonsuz animasyon ve nabız süsü yok.
+   GİZLİLİK: ekrana giden her serbest metin maske()'den geçer; kurallar ADLI ve tek tek sınanır (KURALLAR): kabuk komutu ·
+     anahtar=değer · şifre/parola · URL · alan adı · e-posta · jeton/anahtar · yol (mutlak, göreli, ~, \) · dosya adı
+     (Türkçe harfli dahil) · IP · IBAN · telefon · büyük harfle başlayan ad (müşteri/kişi/firma; genel sözcük ve il adı
+     hariç) → ████. Robot satırında serbest alan yok (ozet basılmaz). */
 (function(){
   var W = window, D = document;
-  var DK = 60000, YOKLAMA_MS = 60000, CALISIR_MS = 10 * DK, DURDU_MS = 60 * DK;
+  var DK = 60000;
+  var YOKLAMA_MS = 15000;            // senin kayıtların: sekme görünürken bu aralıkla okunur
+  var ROBOT_MS = 60000;              // robot defteri: toplayıcı ~15-30 dk'da bir yazar, daha sık okumak yeni veri getirmez
+  var EN_AZ_ARALIK_MS = 5000;        // tetikle okuma (sohbete yeni satır, Realtime olayı) en fazla 5 sn'de bir
+  var CALISIR_MS = 10 * DK, DURDU_MS = 60 * DK;
   var G = '████';
+  function sn(ms){ return Math.round(ms / 1000) + ' sn'; }
+  var YOKLAMA_METNI = sn(YOKLAMA_MS) + '\'de bir yoklanır';
 
   function esc(s){
     return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  // Karşılaştırma katlaması (CLAUDE.md §2): sayfada rcTrKatla varsa o; yoksa aynı algoritma (test ortamı).
+  function katla(s){
+    if (typeof W.rcTrKatla === 'function') return W.rcTrKatla(s);
+    return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').toLowerCase();
+  }
+  function kume(metin){ var k = {}; metin.split(/\s+/).forEach(function(x){ if (x) k[katla(x)] = 1; }); return k; }
 
   // ── süzgeç ───────────────────────────────────────────────────────────────
-  var KABUK_SATIR = /^\s*(?:\$\s*)?(?:sudo\s+)?(?:rm|curl|wget|bash|zsh|sh|npm|npx|node|python3?|pip3?|ssh|scp|chmod|chown|cd|ls|cat|echo|export|psql|brew|docker|kubectl|gh|vercel|supabase|git\s+(?:push|pull|commit|clone|checkout|merge|rebase|reset|log|status|diff|add|fetch|branch|worktree|stash|tag|remote))\s+\S/;
-  var KABUK_META = /\$\(|`[^`\n]+`|\s(?:\||&&|\|\||>>?)\s/;
+  // Türkçe harf: \w ve \b ASCII'dir (CLAUDE.md §1) → harf sınıfı \p{L}, sınır "(^|[^\p{L}\p{N}])" öneki
+  // (lookbehind yok: eski Safari'de sözdizimi hatası bütün betiği düşürür).
+  var KABUK_KESIN = 'sudo|launchctl|launchd|rsync|osascript|pnpm|npm|npx|yarn|pip3?|brew|chmod|chown|psql|pg_dump|curl|wget|ssh|scp|'
+    + 'docker|kubectl|vercel|supabase|killall|pkill|crontab|systemctl|python3?|deno|bash|zsh|mkdir|rmdir|grep|sed|awk|tar|unzip|'
+    + 'plutil|xattr|codesign|rm|cp|mv|ls|cd|sh|gh|git\\s+(?:push|pull|commit|clone|checkout|merge|rebase|reset|log|status|diff|add|'
+    + 'fetch|branch|worktree|stash|tag|remote|restore|switch|cherry-pick|revert|show|config|init)';
+  var KABUK_TEKNIK = 'open|find|source|touch|kill|echo|export|cat|defaults|node';     // İngilizce sözcük: yalnız teknik argümanla
+  var KABUK_RE = new RegExp('(^|[\\s:;|&(`$"\'=>])(?:(?:' + KABUK_KESIN + ')(?=\\s+\\S)|(?:' + KABUK_TEKNIK + ')(?=\\s+[-~./\\\\$"\']))[^\\n]*', 'gu');
+  var KABUK_ISARET = /\$\(|`[^`\n]+`|\s(?:\||&&|\|\||>>?)\s/;
+  var SIFRE_SERBEST = kume('değiştir değiştirmek değiştirdim sıfırla sıfırlama unuttum unuttuk yenile oluştur gönder gerekli lazım kelime '
+    + 'kelimeler kelimesi kelimeleri yok var için ile ve ne nedir nasıl hangi bu şu o bir alanı kutusu ekranı sayfası bağlantısı '
+    + 'sayısı limiti hakkı süresi kodu gelmedi geldi mi');
+  // Ad süzgecinin geçirdiği büyük harfli sözcükler: cümle başı genel sözcükler, ürün/araç adları, kısaltmalar, ay/gün, 81 il.
+  var ADSIZ = kume('Recla Claude The Run Keyboard One Key Google Gmail WhatsApp Instagram LinkedIn Facebook Meta TikTok YouTube '
+    + 'Excel Word Sheets Drive Outlook Apple iPhone Android Mac Windows Chrome Safari Stripe Supabase Vercel Vapi n8n '
+    + 'KVKK İYS CRM SEO GEO CSV PDF API SMS URL AI YZ PR TL USD EUR KDV B2B B2C SaaS OK '
+    + 'Merhaba Selam Günaydın İyi Teşekkürler Teşekkür Sağol Sağ Lütfen Evet Hayır Tamam Olur Peki Tabii '
+    + 'Ben Sen O Biz Siz Onlar Bu Şu Bunu Şunu Bunlar Şunlar Bir İki Üç Dört Beş Altı Yedi Sekiz Dokuz On Yüz Bin Hepsi Hepsini '
+    + 'Ne Neden Niye Nasıl Kim Kime Kimi Kaç Hangi Hangisi Nerede Nereye Nereden Ne Zaman Mı Mi '
+    + 'Yeni Eski Son İlk Tüm Bütün Her Hiç Daha En Çok Az Biraz Şimdi Sonra Önce Hemen Bugün Yarın Dün Bu Hafta Ay Yıl Gün Saat '
+    + 'Sabah Öğle Akşam Gece Haftaya Geçen '
+    + 'Teklif Rapor Mesaj Mail E-posta Eposta Liste Listele Listesi Yaz Yazsana Gönder Hazırla Bul Ara Göster Aç Kapat Sil Ekle '
+    + 'Güncelle Değiştir Düzenle Onayla İptal Durdur Başlat Devam Kontrol Kaydet Planla Plan Planı Hatırlat Özetle Özet Anlat '
+    + 'Çıkar Çek Yükle İndir Paylaş Bak Oku Sor Cevap Cevapla Yanıt Yanıtla Takip Randevu Toplantı Görüşme Arama Not '
+    + 'Müşteri Müşteriler Müşterileri Aday Adaylar Adayları Lead Leadler Leadleri Firma Firmalar İşletme İşletmeler Sektör '
+    + 'Kuaför Kuaförler Berber Diş Klinik Restoran Kafe Otel Emlak Oto Spor Salon Mağaza Dükkan '
+    + 'Sohbet Kaynak İzi Aktif İşler İş Görev Kampanya Satış Pazarlama Reklam Site Sayfa Web Fiyat Ücret Paket Abonelik '
+    + 'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık Oca Şub Nis Haz Tem Ağu Eyl Eki Kas Ara '
+    + 'Pazartesi Salı Çarşamba Perşembe Cuma Cumartesi Pazar Türkiye Türkçe İngilizce '
+    + 'Adana Adıyaman Afyon Afyonkarahisar Ağrı Amasya Ankara Antalya Artvin Aydın Balıkesir Bilecik Bingöl Bitlis Bolu Burdur '
+    + 'Bursa Çanakkale Çankırı Çorum Denizli Diyarbakır Edirne Elazığ Erzincan Erzurum Eskişehir Gaziantep Giresun Gümüşhane '
+    + 'Hakkari Hatay Isparta Mersin İstanbul İzmir Kars Kastamonu Kayseri Kırklareli Kırşehir Kocaeli Konya Kütahya Malatya '
+    + 'Manisa Kahramanmaraş Mardin Muğla Muş Nevşehir Niğde Ordu Rize Sakarya Samsun Siirt Sinop Sivas Tekirdağ Tokat Trabzon '
+    + 'Tunceli Şanlıurfa Uşak Van Yozgat Zonguldak Aksaray Bayburt Karaman Kırıkkale Batman Şırnak Bartın Ardahan Iğdır Yalova '
+    + 'Karabük Kilis Osmaniye Düzce');
+  // Ad (müşteri · kişi · firma): büyük harfle başlayan sözcük, genel sözcük/ürün/ay/gün/il listesinde (ADSIZ) değilse ████ olur,
+  // şu üç durumdan birinde: (1) kesme işaretli ek alıyor (Türkçe yazımda yalnız özel ad kesmeyle ek alır: "Ahmet'e"),
+  // (2) cümle ortasında (cümle ortasında büyük harf özel addır), (3) cümle başında ama ardından yine büyük harfli sözcük
+  // geliyor ("Ayşe Yılmaz", "Gaggia Milano"). Cümle başında TEK büyük harfli sözcük ("Donmuş plan") geçer.
+  // KAPSAM DIŞI (████ ölçülmedi): küçük harfle yazılmış ad ("ayşe hanıma yaz") ve cümle başında tek başına duran ad.
+  function adSuz(t){
+    return t.replace(/(^|[^\p{L}\p{M}\p{N}_'’-])(\p{Lu}[\p{L}\p{M}\p{N}-]*)((?:['’][\p{L}\p{M}]+)?)/gu, function(m, on, kelime, ek, konum, tum){
+      if (ADSIZ[katla(kelime)]) return m;
+      if (ek) return on + G;
+      var once = tum.slice(0, konum + on.length);
+      if (!/(?:^|[.!?:\n])\s*["'(“]?$/.test(once)) return on + G;
+      if (/^\s+["'(“]?\p{Lu}/u.test(tum.slice(konum + m.length))) return on + G;
+      return m;
+    });
+  }
+  function sifreSuz(t){
+    return t.replace(/(^|[^\p{L}\p{N}_])((?:[şŞsS][iİıI]fre|parola|password|passwd|pin|token|secret|apikey|api key|anahtar)[\p{L}]{0,5})(\s*[:=]\s*|\s+)("[^"\n]*"|'[^'\n]*'|[^\s]+)/giu,
+      function(m, on, soz, ara, deger){ return SIFRE_SERBEST[katla(deger.replace(/[.,;!?]+$/, ''))] ? m : on + soz + ara + G; });
+  }
+  function yer(re){ return function(t){ return t.replace(re, function(m, on){ return (typeof on === 'string' ? on : '') + G; }); }; }
+  // Kural sırası önemli: önce satır/değer bütünü (kabuk, anahtar=değer, şifre), sonra adres ve jeton, en son ad.
+  var KURALLAR = [
+    { ad: 'kabuk',         uygula: function(t){ return t.split('\n').map(function(s){ return KABUK_ISARET.test(s) ? G : s.replace(KABUK_RE, '$1' + G); }).join('\n'); } },
+    { ad: 'anahtar-deger', uygula: yer(/(^|[^\p{L}\p{N}_])[\p{L}\p{N}_]*(?:SECRET|TOKEN|KEY|PASS(?:WORD|WD)?|PWD|AUTH|CREDENTIAL|PRIVATE)[\p{L}\p{N}_]*\s*[=:]\s*(?:"[^"\n]*"|'[^'\n]*'|\S+)/giu) },
+    { ad: 'sifre',         uygula: sifreSuz },
+    { ad: 'url',           uygula: yer(/(^|[^\p{L}\p{N}])(?:https?:\/\/|www\.)\S+/giu) },
+    { ad: 'e-posta',       uygula: function(t){ return t.replace(/[^\s@<>(),;:"']+@[^\s@<>(),;:"']+\.[^\s@<>(),;:"']+/g, G); } },
+    { ad: 'jwt',           uygula: function(t){ return t.replace(/eyJ[A-Za-z0-9_-]{8,}(?:\.[A-Za-z0-9_-]+)*/g, G); } },
+    { ad: 'anahtar-onek',  uygula: yer(/(^|[^\p{L}\p{N}])(?:(?:sk|pk|rk)[-_][A-Za-z0-9_-]{8,}|whsec_[A-Za-z0-9]{8,}|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{16,}|xox[abprs]-[A-Za-z0-9-]{10,}|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|ya29\.[A-Za-z0-9_-]{10,}|glpat-[A-Za-z0-9_-]{16,})/gu) },
+    { ad: 'onaltilik',     uygula: yer(/(^|[^\p{L}\p{N}])[a-fA-F0-9]{32,}(?![\p{L}\p{N}])/gu) },
+    { ad: 'uzun-jeton',    uygula: yer(/(^|[^\p{L}\p{N}])[A-Za-z0-9_-]{40,}(?![\p{L}\p{N}])/gu) },
+    { ad: 'alan-adi',      uygula: yer(/(^|[^\p{L}\p{N}_@.\/-])(?:[\p{L}\p{N}-]+\.)+(?:com|net|org|app|io|dev|ai|co|tr|me|info|biz|xyz|site|online|store|shop|tech|cloud|so|gg|ly|to|us|uk|de|eu|edu|gov|gen|bel|pro|agency|studio|digital|live|page|email|link|click|space|website|academy)(?![\p{L}\p{N}-])(?:[\/:?#]\S*)?/giu) },
+    { ad: 'ip',            uygula: yer(/(^|[^\d.])(?:\d{1,3}\.){3}\d{1,3}(?::\d{2,5})?(?![\d.])/g) },
+    { ad: 'yol',           uygula: yer(/(^|[\s("'=:>])(?:~|\.{1,2})?\/[^\s\/]+\/\S*/gu) },
+    { ad: 'goreli-yol',    uygula: function(t){ return t.replace(/(^|[^\p{L}\p{N}_.\/\\-])([\p{L}\p{N}_.-]+(?:\/[\p{L}\p{N}_.-]+)+\/?)/gu, function(m, on, yol){ return /\p{L}/u.test(yol) ? on + G : m; }); } },
+    { ad: 'ev-dizini',     uygula: yer(/(^|[\s("'=:>])~\S*/gu) },
+    { ad: 'ters-bolu',     uygula: function(t){ return t.replace(/\S*\\\S*/g, G); } },
+    { ad: 'gizli-dosya',   uygula: yer(/(^|[\s("'=:>])\.[A-Za-z][\w.-]*/gu) },
+    { ad: 'dosya-adi',     uygula: function(t){ return t.replace(/[\p{L}\p{M}\p{N}_-]+(?:\.[\p{L}\p{M}\p{N}_-]+)*\.(?:pdf|docx?|xlsx?|pptx?|csv|json|md|txt|rtf|html?|js|mjs|cjs|ts|tsx|py|rb|sh|sql|png|jpe?g|gif|webp|heic|svg|zip|rar|7z|env|pem|key|p12|crt|log|ya?ml|toml|ini|conf|plist|numbers|pages|mp4|mov|mp3|wav|m4a|db|sqlite)(?![\p{L}\p{N}])/giu, G); } },
+    { ad: 'iban',          uygula: yer(/(^|[^\p{L}\p{N}])TR\s?\d{2}(?:\s?\d{4}){5}\s?\d{2}(?!\p{N})/giu) },
+    { ad: 'karisik-jeton', uygula: yer(/(^|[^\p{L}\p{N}_-])(?=[A-Za-z0-9_+\/=-]*\d)(?=[A-Za-z0-9_+\/=-]*[A-Za-z])[A-Za-z0-9_+\/=-]{12,}(?![\p{L}\p{N}])/gu) },
+    { ad: 'telefon',       uygula: function(t){ return t.replace(/\+?\d[\d\s().-]{7,}\d/g, function(m){ return m.replace(/\D/g, '').length >= 10 ? G : m; }); } },
+    { ad: 'ad',            uygula: adSuz }
+  ];
   function maske(s){
     var t = String(s == null ? '' : s);
-    t = t.split('\n').map(function(satir){
-      return (KABUK_SATIR.test(satir) || KABUK_META.test(satir)) ? G : satir;
-    }).join('\n');
-    t = t.replace(/[^\s@<>(),;:"']+@[^\s@<>(),;:"']+\.[^\s@<>(),;:"']+/g, G);             // e-posta
-    t = t.replace(/\b(?:https?:\/\/|www\.)\S+/gi, G);                                       // URL
-    t = t.replace(/\beyJ[\w-]{8,}(?:\.[\w-]+)*/g, G);                                        // JWT
-    t = t.replace(/\b(?:sk|pk|rk)[-_][\w-]{8,}/g, G);                                        // anahtar
-    t = t.replace(/\b[a-f0-9]{32,}\b/gi, G);                                                  // 32+ onaltılık
-    t = t.replace(/\b[A-Za-z0-9_-]{40,}\b/g, G);                                             // uzun jeton
-    t = t.replace(/(^|[\s("'=])(?:~|\.{1,2})?\/[^\s\/]+\/\S*/g, '$1' + G);                  // yol (en az iki parça)
-    t = t.replace(/(^|[\s("'=])~\S*/g, '$1' + G);                                            // ev dizini
-    t = t.replace(/\S*\\\S*/g, G);                                                            // ters bölü içeren yol
-    t = t.replace(/(^|[\s("'=])\.[A-Za-z][\w.-]*/g, '$1' + G);                                   // gizli dosya (.env · .npmrc)
-    t = t.replace(/[\w-]+\.(?:pdf|docx?|xlsx?|pptx?|csv|json|md|txt|html?|js|mjs|ts|py|sh|sql|png|jpe?g|gif|zip|env|pem|key)\b/gi, G); // dosya adı
-    t = t.replace(/\+?\d[\d\s().-]{7,}\d/g, function(m){ return m.replace(/\D/g, '').length >= 10 ? G : m; }); // telefon
-    return t;
+    for (var i = 0; i < KURALLAR.length; i++) t = KURALLAR[i].uygula(t);
+    return t.replace(/(?:████){2,}/g, G);
   }
   function kisa(s, n){ var t = maske(s).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
 
@@ -17897,6 +17979,17 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     var m = null;
     (dizi || []).forEach(function(x){ var t = x && x[alan]; if (t && (!m || Date.parse(t) > Date.parse(m))) m = t; });
     return m;
+  }
+
+  // ── Realtime: yalnız sunucu aboneliği onaylarsa (system ok) "bağlı" ───────
+  // realtime-js 2.117.1 sunucunun "Unable to subscribe" system hatasında kanalı 'joined' bırakıyor (denetçi 29 Eyl ölçümü):
+  // kanal durumu tek başına kanıt değil. Sayfanın eski approvals kanalı (W._reclaApprSub) buraya SAYILMAZ.
+  function kanalBagli(d){
+    return !!(d && d.kanal && d.kanalDurum === 'SUBSCRIBED' && d.rtOnay === true && !d.rtHata);
+  }
+  function tazelikMetni(d){
+    if (kanalBagli(d)) return 'Realtime bağlı (sunucu onayladı) · yedek yoklama ' + sn(YOKLAMA_MS);
+    return (d && d.rtHata ? 'Realtime sunucuda reddedildi · ' : '') + YOKLAMA_METNI;
   }
 
   // ── robot satırı (yalnız EŞLENMİŞ hesapta; 0090 app_robot_hareket_oku) ────
@@ -17954,14 +18047,21 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     var son = null, oz = enYeni(ot, 'updated_at'), sh = v.son && v.son.an;
     if (oz && (!sh || Date.parse(oz) >= Date.parse(sh))) son = { zaman: oz, on: '' };
     else if (sh) son = { zaman: sh, on: 'en çok ' };
-    return { satir: satir, acik: acik, son: son, robot: v.robot || null, kanal: !!v.kanal };
+    var hatalar = (v.hatalar || []).filter(function(x){ return typeof x === 'string' && x; });
+    return { satir: satir, acik: acik, son: son, robot: v.robot || null, kanal: !!v.kanal, rtHata: !!v.rtHata, hatalar: hatalar };
   }
 
   function aktifHtml(m, simdi){
     var h = '';
     var r = robotSatiri(m.robot, simdi);
     if (r) h += '<p data-ai-robot>' + r + '</p>';
-    if (!m.acik) h += '<p>' + (m.son ? 'Açık işin yok. Son hareket: ' + yasSpan(m.son.zaman, m.son.on, simdi) : 'Henüz hareket yok') + '</p>';
+    // Okunamayan kaynak varsa liste EKSİKTİR: "Açık işin yok" denmez, eksik kaynak adıyla yazılır (sessizce düşmez).
+    if (m.hatalar && m.hatalar.length) h += '<p data-ai-hata>' + esc(G + ' okunamadı: ' + m.hatalar.join(', ') + ' · bu kaynakların işi listede yok') + '</p>';
+    if (!m.acik) {
+      var sonMetin = m.son ? yasSpan(m.son.zaman, m.son.on, simdi) : null;
+      if (m.hatalar && m.hatalar.length) h += '<p>' + 'Açık iş listesi eksik' + (sonMetin ? '. Son hareket: ' + sonMetin : '') + '</p>';
+      else h += '<p>' + (sonMetin ? 'Açık işin yok. Son hareket: ' + sonMetin : 'Henüz hareket yok') + '</p>';
+    }
     var diger = 0;
     m.satir.forEach(function(s){
       if (s.tur === 'diger' && ++diger > 6) return;
@@ -17969,7 +18069,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       var alt = (s.durum ? esc(s.durum) : '') + (s.zaman ? (s.durum ? ' · ' : '') + yasSpan(s.zaman, s.on, simdi) : '');
       h += '<button type="button" class="dz-recent"' + ek + '>' + esc(s.baslik) + '<small>' + alt + '</small></button>';
     });
-    h += '<p data-ai-cozunurluk>' + (m.kanal ? 'Realtime kanalı bağlı · yedek yoklama 60 sn' : '60 sn\'de bir yoklanır') + '</p>';
+    h += '<p data-ai-cozunurluk>' + tazelikMetni({ kanal: m.kanal, kanalDurum: m.kanal ? 'SUBSCRIBED' : null, rtOnay: m.kanal, rtHata: m.rtHata }) + '</p>';
     return h;
   }
 
@@ -17985,11 +18085,33 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     'suppression.revoked': 'gönderim engeli kaldırıldı', 'platform.kill_switch': 'acil durdurma',
     'teshis.form_received': 'teşhis formu geldi', 'teshis.notified': 'teşhis bildirimi gitti', 'message.sent': 'mesaj gönderildi'
   };
+  // 0090 app.yazim / is.durum / app.elle_mesaj kapalı alanları: sözlük dışı değer ████ (serbest metin basılmaz).
+  var TABLO = { owners: 'işletme bilgisi', owner_compliance: 'yasal kimlik (uyum) kaydı', channels: 'kanal kaydı',
+                leads: 'müşteri adayı kaydı', messages: 'mesaj kaydı', batch_leads: 'parti-aday bağı', offers: 'teklif kaydı',
+                batches: 'mesaj partisi', upgrade_requests: 'plan yükseltme isteği', chat_sessions: 'sohbet', chat_messages: 'sohbet mesajı' };
+  var ISLEM = { ekle: 'eklendi', degistir: 'değiştirildi', sil: 'silindi' };
+  var ALAN = { content: 'metin', status: 'durum', meta: 'ayar', title: 'başlık', business_name: 'işletme adı', notes: 'not',
+               score: 'puan', active: 'açık/kapalı' };
+  var PARTI = { draft: 'taslak', awaiting_approval: 'onay bekliyor', approved: 'onaylandı', sending: 'gönderiliyor', sent: 'gönderildi',
+                cancelled: 'iptal' };
+  var ROL = { user: 'senin adına', assistant: 'Recla adına', tool: 'araç sonucu olarak' };
+  function olayNe(e, tur){
+    if (tur === 'app.yazim') {
+      var alanlar = (Array.isArray(e.alan) ? e.alan : []).filter(function(a){ return typeof a === 'string' && /^[a-z_][a-z0-9_]{0,40}$/.test(a); })
+        .map(function(a){ return ALAN[a] || a; });
+      return (TABLO[e.tablo] || G) + ' ' + (ISLEM[e.islem] || G) + (alanlar.length ? ' · alan: ' + alanlar.join(', ') : '');
+    }
+    if (tur === 'is.durum' && (e.yeni || e.eski)) return 'iş durumu: ' + (e.eski ? (PARTI[e.eski] || G) + ' → ' : '') + (PARTI[e.yeni] || G);
+    if (tur === 'app.elle_mesaj') return 'sohbete elle satır eklendi (' + (ROL[e.rol] || G) + ')';
+    return OLAY[tur] ? OLAY[tur] + (/^app\.(komut|cevap)$/.test(tur) ? ' (metin bu listede yok)' : '') : G + ' sözlük dışı olay';
+  }
   var AKTOR = { owner: 'sen', model: 'Recla', engine: 'Recla', cron: 'sistem', system: 'sistem', lead: 'müşteri adayı' };
   var CIDDIYET = { debug: 'kaydedildi', info: 'kaydedildi', warn: 'uyarı', error: 'hata', critical: 'kritik' };
+  // Çizelge (0070) saatlik TOPLAMDIR ve kimin yaptığını taşımaz: müşteri adayı satırına /app'te elle ve CSV ile eklenenler de,
+  // parti sayısına senin açtığın partiler de girer. KİM bu yüzden "sen ya da Recla" (uydurma "Recla" yok).
   var CZ = {
-    lead:     { kim: 'Recla', ne: 'müşteri adayı listesi', sonuc: ' aday listelendi', sayfa: 'customers' },
-    taslak:   { kim: 'Recla', ne: 'mesaj taslağı', sonuc: ' taslak onaya düştü', sayfa: 'approvals' },
+    lead:     { kim: 'sen ya da Recla', ne: 'müşteri adayı kaydı', sonuc: ' aday eklendi', sayfa: 'customers' },
+    taslak:   { kim: 'sen ya da Recla', ne: 'mesaj partisi', sonuc: ' parti oluştu', sayfa: 'approvals' },
     gonderim: { kim: 'Recla', ne: 'mesaj gönderimi', sonuc: ' gönderildi', sayfa: 'reports' },
     cevap:    { kim: 'müşteri adayı', ne: 'gelen cevap', sonuc: ' cevap geldi', sayfa: 'reports' },
     ret:      { kim: 'müşteri adayı', ne: 'ret', sonuc: ' ret · gönderim durdu', sayfa: 'reports' }
@@ -18005,14 +18127,15 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     if (r === 'insan') return 'insan (elle)';
     return ROBOT[r] ? 'Recla\'nın ' + ROBOT[r] + ' robotu' : 'Recla\'nın ' + G + ' robotu';
   }
+  function suruyorMu(m, simdi){
+    var bas = Date.parse((m.pp && m.pp.started_at) || m.created_at);
+    return isFinite(bas) && (simdi || Date.now()) - bas <= CALISIR_MS;
+  }
   function planDurum(m, simdi){
     if (!m) return 'cevap yok';
     if (m.pt) return 'zaman aşımı';
     if (m.pr) return 'onay bekliyor';
-    if (m.pp) {
-      var bas = Date.parse((m.pp && m.pp.started_at) || m.created_at);
-      return (isFinite(bas) && (simdi || Date.now()) - bas <= CALISIR_MS) ? 'sürüyor' : 'yarıda kaldı';
-    }
+    if (m.pp) return suruyorMu(m, simdi) ? 'sürüyor' : 'yarıda kaldı';
     return 'cevap geldi';
   }
   function izSatirlari(v, simdi){
@@ -18030,15 +18153,18 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
         if (c.session_id === k.session_id && c.role === 'assistant' && Date.parse(c.created_at) >= Date.parse(k.created_at)) { sonraki = c; break; }
       }
       out.push({ t: k.created_at, kim: 'sen', ne: kisa(k.content, 140) || '(boş komut)', sonuc: planDurum(sonraki, simdi),
-        kaynak: k.session_id ? { tur: 'oturum', oturum: k.session_id } : null });
+        kaynak: k.session_id ? { tur: 'oturum', oturum: k.session_id, an: k.created_at } : null });
     });
     cevaplar.forEach(function(c){
       mesajId[c.id] = 1;
       var araclar = (Array.isArray(c.tool_use) ? c.tool_use : []).map(function(x){ return x && x.name; })
         .filter(function(n){ return typeof n === 'string' && /^[a-z][a-z0-9_]{0,40}$/.test(n); });
-      var ne = c.role === 'tool' ? 'araç sonucu' : araclar.length ? 'araç: ' + araclar.join(', ') : 'cevap yazdı';
+      // plan_pending tutucusu henüz cevap DEĞİL: "cevap yazdı" denmez, "çalışmaya başladı" denir.
+      var bekliyor = c.role !== 'tool' && c.pp && !c.pr && !c.pt;
+      var ne = c.role === 'tool' ? 'araç sonucu' : araclar.length ? 'araç: ' + araclar.join(', ')
+             : bekliyor ? 'çalışmaya başladı (cevap henüz yok)' : 'cevap yazdı';
       out.push({ t: c.created_at, kim: 'Recla', ne: ne, sonuc: c.role === 'tool' ? 'kaydedildi' : planDurum(c, simdi),
-        kaynak: c.session_id ? { tur: 'oturum', oturum: c.session_id } : null });
+        kaynak: c.session_id ? { tur: 'oturum', oturum: c.session_id, an: c.created_at } : null });
     });
     (v.cizelge || []).forEach(function(r){
       var z = r && CZ[r.tur]; if (!z || !r.an) return;
@@ -18049,12 +18175,12 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       if (!e) return;
       var tur = e.tur || e.type, zaman = e.zaman || e.created_at;
       if (!zaman || e.id == null) return;
-      if (/^app\./.test(tur) && e.ref && mesajId[e.ref]) return;   // aynı hareket chat_messages satırında (metinli) var
-      var ciddiyet = e.ciddiyet || e.severity, atlanan = +e.atlanan || 0;
-      out.push({ t: zaman, kim: AKTOR[e.aktor || e.actor] || 'sistem',
-        ne: OLAY[tur] ? OLAY[tur] + (/^app\.(komut|cevap)$/.test(tur) ? ' (metin bu listede yok)' : '') : G + ' sözlük dışı olay',
+      if (/^app\.(komut|cevap|arac_sonucu)$/.test(tur) && e.ref && mesajId[e.ref]) return;   // aynı hareket chat_messages satırında (metinli) var
+      var ciddiyet = e.ciddiyet || e.severity, atlanan = +e.atlanan || 0, id = String(e.id).replace(/\D/g, '');
+      if (!id) return;
+      out.push({ t: zaman, kim: AKTOR[e.aktor || e.actor] || 'sistem', ne: olayNe(e, tur),
         sonuc: (CIDDIYET[ciddiyet] || G) + (atlanan > 0 ? ' · ' + atlanan + ' kontrol atlandı' : ''),
-        kaynak: { tur: 'olay', etiket: 'events kaydı #' + String(e.id).replace(/\D/g, '') } });
+        kaynak: { tur: 'olay', id: id, etiket: 'events kaydı #' + id } });
     });
     (v.robot || []).forEach(function(r){
       if (!r || !r.zaman) return;
@@ -18067,12 +18193,17 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   }
   var SAYFA_YOL = { approvals: '/onay', customers: '/musteriler', reports: '/raporlar' };
   function yol(r){ return typeof W.rcYol === 'function' ? W.rcYol(r) : '/app' + (r === '/' ? '' : r); }
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  function oturumAdresi(sid, an){
+    return yol('/') + '?oturum=' + encodeURIComponent(sid) + (an && isFinite(Date.parse(an)) ? '&an=' + encodeURIComponent(an) : '');
+  }
   function kaynakHtml(k){
     if (!k) return '';
-    if (k.tur === 'oturum') return '<a href="' + esc(yol('/')) + '" data-ki-oturum="' + esc(k.oturum) + '">sohbet↗</a>';
+    if (k.tur === 'oturum' && UUID.test(String(k.oturum)))
+      return '<a href="' + esc(oturumAdresi(k.oturum, k.an)) + '" data-ki-oturum="' + esc(k.oturum) + '"' + (k.an ? ' data-ki-an="' + esc(k.an) + '"' : '') + '>sohbet↗</a>';
     if (k.tur === 'sayfa' && SAYFA_YOL[k.sayfa]) return '<a href="' + esc(yol(SAYFA_YOL[k.sayfa])) + '" data-ki-sayfa="' + esc(SAYFA_YOL[k.sayfa]) + '">' + esc(k.etiket) + '↗</a>';
     if (k.tur === 'defter') return '<a href="' + esc(k.href) + '" target="_blank" rel="noopener">' + esc(k.etiket) + '↗</a>';
-    if (k.tur === 'olay' && k.etiket) return esc(k.etiket);
+    if (k.tur === 'olay' && k.id) return '<a href="' + esc(yol('/kaynak-izi') + '#olay-' + k.id) + '" data-ki-olay="' + esc(k.id) + '">' + esc(k.etiket) + '↗</a>';
     return '';
   }
   var IM = { sen: '›', Recla: '◈', sistem: '·' };
@@ -18080,7 +18211,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     var k = s && kaynakHtml(s.kaynak);
     if (!k) return '';                                         // kaynaksız satır basılmaz
     var saat = s.saatlik ? saatSn(s.t).slice(0, 3) + '00' : saatSn(s.t);
-    return '<li class="rc-cz__li' + (s.cz ? ' rc-cz__li--' + s.cz : '') + '">'
+    var kimlik = s.kaynak && s.kaynak.tur === 'olay' ? ' id="olay-' + esc(s.kaynak.id) + '"' : '';
+    return '<li class="rc-cz__li' + (s.cz ? ' rc-cz__li--' + s.cz : '') + '"' + kimlik + '>'
       + '<span class="rc-cz__saat">' + esc(saat) + '</span>'
       + '<span class="rc-cz__im" aria-hidden="true">' + (IM[s.kim] || (s.kaynak && s.kaynak.tur === 'defter' ? '◇' : '←')) + '</span>'
       + '<span class="rc-cz__mt"><b>' + esc(s.ne) + '</b>'
@@ -18099,11 +18231,13 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       return '<div class="rc-cz__gun">' + esc(g.gun) + '</div><ul class="rc-cz__list">' + g.s.map(izSatirHtml).join('') + '</ul>';
     }).join('');
   }
-  // Kapsam: /app kodundaki doğrudan tablo yazımlarından 0090'ın izlediği 4 yer (chat_sessions silme ×2 · batches ekleme ·
-  // batches durum). Sayı test/app-kaynak-izi.test.mjs'te koddan yeniden sayılır; tutmazsa test kırılır.
-  var KAPSAM = { toplam: 67, izlenen: 4 };
+  // Kapsam: /app kodundaki doğrudan tablo yazımları (toplam) ve 0090'ın tetik koyduğu tablolar. İkisi de
+  // test/app-kaynak-izi.test.mjs'te koddan ve göç dosyasından yeniden sayılır; tutmazsa test kırılır.
+  var KAPSAM = { toplam: 67, rpc: ['uyum_kaydet'],
+                 tablolar: ['batch_leads', 'batches', 'channels', 'chat_messages', 'chat_sessions', 'leads', 'messages', 'offers',
+                            'owners', 'upgrade_requests'] };
   function cozunurlukHtml(d, simdi){
-    var h = '<div class="rc-cz__durum">Senin işlerin: ' + (d.kanal ? 'Realtime kanalı bağlı · yedek yoklama 60 sn' : '60 sn\'de bir yoklanır')
+    var h = '<div class="rc-cz__durum">Senin işlerin: ' + tazelikMetni(d)
       + (d.okundu ? ' · son okuma ' + yasSpan(d.okundu, '', simdi) : '') + '</div>';
     if (d.robot && d.robot.eslesme === true) {
       h += '<div class="rc-cz__durum">Recla robotları: toplayıcı ~15-30 dk\'da bir yazar · ' + robotSatiri(d.robot, simdi).replace(/^Recla robotları: /, '') + '</div>';
@@ -18111,22 +18245,21 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       h += '<div class="rc-cz__durum">Recla robot defteri bu hesaba bağlı değil' + (d.goc === false ? ' · ' + G + ' göç 0090 uygulanmadı' : '') + '</div>';
     }
     if (d.goc !== true) h += '<div class="rc-cz__durum rc-cz__durum--bekliyor">Silinen sohbetin izi kalmaz (göç 0090 uygulanana dek).</div>';
-    var kalan = (KAPSAM.toplam - KAPSAM.izlenen) + '\'ü (işletme bilgisi, müşteri adayı, mesaj ve kanal kayıtlarında ekleme, düzenleme, silme)';
-    h += '<div class="rc-cz__durum">İzlenmeyenler: /app\'in doğrudan tablo yazdığı '
-      + (d.goc === true ? KAPSAM.toplam + ' yerden ' + kalan
-                        : KAPSAM.toplam + ' yerin hepsi (göç 0090 uygulanınca ' + kalan + ' kalır)')
-      + ' · Recla\'nın sunucudaki doğrudan tablo yazımları (' + G + ' sayılmadı). "Her hareket" iddiası bu liste 0 olana dek yok.</div>';
+    var yer = '/app\'in doğrudan tablo yazdığı ' + KAPSAM.toplam + ' yer ve ' + KAPSAM.rpc.join(', ') + ' rpc\'si';
+    h += '<div class="rc-cz__durum">'
+      + (d.goc === true
+          ? 'İzlenen: ' + yer + ' (tablo · işlem · değişen alan; değer kopyalanmaz). İzlenmeyen: '
+          : 'İzlenmeyen: ' + yer + ' (göç 0090 uygulanınca izlenir) · ')
+      + 'Recla\'nın sunucudaki doğrudan tablo yazımları (' + G + ' sayılmadı). "Her hareket" iddiası bu liste 0 olana dek yok.</div>';
+    if (d.hatalar && d.hatalar.length) h += '<div class="rc-cz__durum rc-cz__durum--bekliyor">' + esc(G + ' okunamadı: ' + d.hatalar.join(', ') + ' · o kaynağın satırı listede yok') + '</div>';
     return h;
   }
 
   // ── veri (RLS'li; yalnız giriş yapmış sahibin kendi satırları) ────────────
-  var durum = { goc: null, kanal: null, kanalDurum: null, okundu: null, robot: null, sayac: 0, mesgul: false };
+  var durum = { goc: null, kanal: null, kanalDurum: null, rtOnay: false, rtHata: null, okundu: null, robot: null, robotAn: 0,
+                sayac: 0, mesgul: false, sonOkuma: 0, olayaKaydi: false };
   function girisli(){ var R = W.RECLA; return (R && R.live && R.supabase && R.owner && R.owner.id) ? R : null; }
   function yakala(p){ return Promise.resolve(p).then(function(x){ return x || {}; }, function(e){ return { error: e }; }); }
-  function kanalBagli(){
-    if (durum.kanal && durum.kanalDurum === 'SUBSCRIBED') return true;
-    var a = W._reclaApprSub; return !!(a && a.state === 'joined');
-  }
   function kuyrukOku(oid){
     try { var x = JSON.parse(W.localStorage.getItem('recla.msg_queue.' + oid) || '[]'); return Array.isArray(x) ? x : []; }
     catch (e) { return []; }
@@ -18134,9 +18267,10 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   function gocYok(err){ return !!err && (err.code === 'PGRST202' || /could not find|not find the function|404/i.test(String(err.message || err))); }
   function robotOku(R){
     if (durum.goc === false) return Promise.resolve(null);
+    if (durum.robotAn && Date.now() - durum.robotAn < ROBOT_MS) return Promise.resolve(durum.robot);
     return yakala(R.supabase.rpc('app_robot_hareket_oku', { n: 30 })).then(function(x){
       if (x.error) { if (gocYok(x.error)) durum.goc = false; return null; }
-      durum.goc = true; kanalKur(R);
+      durum.goc = true; durum.robotAn = Date.now(); kanalKur(R);
       return x.data || null;
     });
   }
@@ -18146,7 +18280,12 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       durum.kanal = R.supabase.channel('recla-kaynak-izi')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'events', filter: 'owner_id=eq.' + R.owner.id },
             function(){ tetik(); })                                // olay yalnız yeniden okumayı tetikler, satır basılmaz
-        .subscribe(function(st){ durum.kanalDurum = st; });
+        .on('system', {}, function(p){                              // sunucunun abonelik cevabı: tek kanıt bu
+          if (!p) return;
+          if (p.status === 'ok') { durum.rtOnay = true; durum.rtHata = null; }
+          else if (p.status === 'error') { durum.rtOnay = false; durum.rtHata = 'hata'; }
+        })
+        .subscribe(function(st){ durum.kanalDurum = st; if (st !== 'SUBSCRIBED') durum.rtOnay = false; });
     } catch (e) { durum.kanal = null; }
   }
   async function aktifYenile(){
@@ -18163,24 +18302,42 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       yakala(sb.rpc('son_hareket', { p_owner: oid })),
       robotOku(R)
     ]);
-    if (x[0].error) return;                                     // okunamadıysa eski çizim kalır, uydurulmaz
+    var AD = ['sohbetler', 'çalışan işler', 'mesaj partileri', 'onay kayıtları', 'son hareket'];
+    var hatalar = AD.filter(function(a, i){ return x[i] && x[i].error; });
+    if (hatalar.length) { try { console.warn('[aktif-isler] okunamadı:', hatalar.join(', ')); } catch (e) {} }
     durum.robot = x[5];
     var m = aktifModel({ oturumlar: x[0].data, akan: x[1].data, partiler: x[2].data, onaylar: x[3].data,
-      son: (x[4].data && x[4].data[0]) || null, kuyruk: kuyrukOku(oid), robot: durum.robot, kanal: kanalBagli() });
+      son: (x[4].data && x[4].data[0]) || null, kuyruk: kuyrukOku(oid), robot: durum.robot, kanal: kanalBagli(durum),
+      rtHata: !!durum.rtHata, hatalar: hatalar });
     kok.innerHTML = aktifHtml(m);
     var lbl = D.getElementById('dz-side-ses-lbl'); if (lbl) lbl.hidden = false;
     baglaAktif(kok);
   }
   var kapatici = null;
+  function mesajaGit(an){
+    var t = Date.parse(an || ''); if (!isFinite(t)) return false;
+    var el = D.querySelectorAll('#rc-stream [data-ts]');
+    for (var i = 0; i < el.length; i++) if (Date.parse(el[i].getAttribute('data-ts')) === t) {
+      try { el[i].scrollIntoView({ block: 'center' }); } catch (e) {}
+      return true;
+    }
+    return false;
+  }
+  async function oturumAc(sid, an){
+    if (!UUID.test(String(sid))) return;
+    try {
+      if (W.RECLA && W.RECLA.router && W.rcRota && W.rcRota() !== '/') W.RECLA.router.navigate('/');
+      W.setReclaSessionId && W.setReclaSessionId(sid);
+      if (W.loadSessionIntoHome) await W.loadSessionIntoHome(sid);
+      W.showScreen && W.showScreen('home');
+      if (an && !mesajaGit(an)) W.setTimeout(function(){ mesajaGit(an); }, 600);
+    } catch (e) { try { console.warn('[kaynak-izi] sohbet açılamadı', e); } catch (_) {} }
+  }
   function baglaAktif(kok){
     kok.querySelectorAll('[data-ai-oturum]').forEach(function(b){
-      b.addEventListener('click', async function(){
+      b.addEventListener('click', function(){
         try { kapatici && kapatici(); } catch (e) {}
-        try {
-          W.setReclaSessionId && W.setReclaSessionId(b.getAttribute('data-ai-oturum'));
-          if (W.loadSessionIntoHome) await W.loadSessionIntoHome(b.getAttribute('data-ai-oturum'));
-          W.showScreen && W.showScreen('home');
-        } catch (e) {}
+        oturumAc(b.getAttribute('data-ai-oturum'));
       });
     });
     kok.querySelectorAll('[data-ai-sayfa]').forEach(function(b){
@@ -18197,8 +18354,16 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     });
   }
 
+  // Giriş durumu: istemci varsa oturum hemen sorulur (girişsiz ekranda 10 sn "okunuyor" beklenmez).
+  async function girisYok(){
+    var R0 = W.RECLA;
+    if (!R0 || !R0.supabase || !R0.supabase.auth || typeof R0.supabase.auth.getSession !== 'function') return false;
+    var s = await yakala(R0.supabase.auth.getSession());
+    return !s.error && !!s.data && !s.data.session;
+  }
   async function izGetir(){
-    var R = girisli(); if (!R) return { hata: 'giris' };
+    var R = girisli();
+    if (!R) return { hata: 'giris', kesin: await girisYok() };
     var sb = R.supabase, oid = R.owner.id;
     var robot = await robotOku(R);
     var ki = durum.goc === true ? await yakala(sb.rpc('kaynak_izi_oku', { p_once: null, p_n: 100 })) : { error: 'goc' };
@@ -18212,69 +18377,103 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
         : yakala(sb.from('events').select('id,type,actor,severity,created_at').eq('owner_id', oid).order('id', { ascending: false }).limit(60))
     ]);
     durum.robot = robot;
+    var AD = ['komutların', 'Recla\'nın cevapları', 'zaman çizelgesi', 'olay kayıtları'];
     return { komutlar: x[0].data || [], cevaplar: x[1].data || [], cizelge: x[2].data || [], olaylar: x[3].data || [],
              robot: (robot && robot.eslesme === true && robot.satirlar) || [], robotDurum: robot,
-             hatalar: x.filter(function(y){ return y.error; }).length };
+             hatalar: AD.filter(function(a, i){ return x[i] && x[i].error; }) };
   }
+  var olayaGidildi = false;
   async function izYenile(){
     var kok = D.getElementById('rc-ki'); if (!kok) return;
     var liste = kok.querySelector('[data-ki-liste]'), coz = kok.querySelector('[data-ki-cozunurluk]');
     var v = await izGetir();
     if (v.hata === 'giris') {
-      if (++durum.sayac < 12) { W.setTimeout(izYenile, 800); return; }
+      if (!v.kesin && ++durum.sayac < 12) { W.setTimeout(izYenile, 800); return; }
       liste.innerHTML = '<div class="rc-cz__bos">Kaynak İzi\'ni görmek için giriş yapman gerekiyor.</div>';
       return;
     }
     durum.sayac = 0; durum.okundu = new Date().toISOString();
-    coz.innerHTML = cozunurlukHtml({ kanal: kanalBagli(), okundu: durum.okundu, robot: v.robotDurum, goc: durum.goc });
-    liste.innerHTML = izListeHtml(izSatirlari(v)) + (v.hatalar ? '<div class="rc-cz__bos">' + v.hatalar + ' kaynak okunamadı; o kaynağın satırı yok.</div>' : '');
+    if (v.hatalar.length) { try { console.warn('[kaynak-izi] okunamadı:', v.hatalar.join(', ')); } catch (e) {} }
+    coz.innerHTML = cozunurlukHtml({ kanal: durum.kanal, kanalDurum: durum.kanalDurum, rtOnay: durum.rtOnay, rtHata: durum.rtHata,
+      okundu: durum.okundu, robot: v.robotDurum, goc: durum.goc, hatalar: v.hatalar });
+    liste.innerHTML = izListeHtml(izSatirlari(v));
+    // Kalıcı adres: /app/kaynak-izi#olay-<id> açıldıysa o satıra bir kez kayılır.
+    var h = /^#olay-(\d+)$/.exec(W.location && W.location.hash || '');
+    if (h && !olayaGidildi) { var li = D.getElementById('olay-' + h[1]); if (li) { olayaGidildi = true; try { li.scrollIntoView({ block: 'center' }); } catch (e) {} } }
   }
   function baglaIz(kok){
-    kok.addEventListener('click', async function(e){
-      var a = e.target.closest && e.target.closest('[data-ki-oturum],[data-ki-sayfa]');
+    kok.addEventListener('click', function(e){
+      var a = e.target.closest && e.target.closest('[data-ki-oturum],[data-ki-sayfa],[data-ki-olay]');
       if (!a) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;     // yeni sekme: adres kendi başına açılır
       e.preventDefault();
       if (a.hasAttribute('data-ki-sayfa')) { W.RECLA && W.RECLA.router && W.RECLA.router.navigate(a.getAttribute('data-ki-sayfa')); return; }
-      var sid = a.getAttribute('data-ki-oturum');
-      try {
-        W.RECLA && W.RECLA.router && W.RECLA.router.navigate('/');
-        W.setReclaSessionId && W.setReclaSessionId(sid);
-        if (W.loadSessionIntoHome) await W.loadSessionIntoHome(sid);
-        W.showScreen && W.showScreen('home');
-      } catch (err) {}
+      if (a.hasAttribute('data-ki-olay')) {
+        var li = D.getElementById('olay-' + a.getAttribute('data-ki-olay'));
+        try { li && li.scrollIntoView({ block: 'center' }); W.history.replaceState(W.history.state, '', a.getAttribute('href')); } catch (err) {}
+        return;
+      }
+      oturumAc(a.getAttribute('data-ki-oturum'), a.getAttribute('data-ki-an'));
     });
   }
   W.showKaynakIziSheet = function(){
     if (typeof W._reclaOpenSheet !== 'function' && typeof _reclaOpenSheet !== 'function') return;
     var ac = typeof W._reclaOpenSheet === 'function' ? W._reclaOpenSheet : _reclaOpenSheet;
     var sheet = ac('Kaynak İzi', '<div class="rc-cz" id="rc-ki">'
-      + '<div class="rc-cz__durum"><b>Kaynak İzi:</b> senin ve Recla\'nın her hareketi · kim · ne · sonuç · nereden.</div>'
+      + '<div class="rc-cz__durum"><b>Kaynak İzi:</b> senin ve Recla\'nın kayda düşen hareketleri · kim · ne · sonuç · nereden. Neyin izlendiği aşağıda yazar.</div>'
       + '<div data-ki-cozunurluk></div>'
-      + '<div data-ki-liste><div class="rc-cz__yukle">iz okunuyor…</div></div></div>', { kind: 'kaynak-izi' });
+      + '<div data-ki-liste><div class="rc-cz__yukle">giriş denetleniyor…</div></div></div>', { kind: 'kaynak-izi' });
     var kok = sheet && sheet.querySelector && sheet.querySelector('#rc-ki');
-    if (kok) { baglaIz(kok); durum.sayac = 0; izYenile(); }
+    if (kok) { baglaIz(kok); durum.sayac = 0; olayaGidildi = false; izYenile(); }
     return sheet;
   };
 
   var bekleyen = null;
   function yenile(){
-    if (durum.mesgul) return; durum.mesgul = true;
+    if (durum.mesgul) return; durum.mesgul = true; durum.sonOkuma = Date.now();
     Promise.all([aktifYenile(), izYenile()]).then(function(){ durum.mesgul = false; }, function(){ durum.mesgul = false; });
   }
-  function tetik(){ if (bekleyen) return; bekleyen = W.setTimeout(function(){ bekleyen = null; yenile(); }, 1500); }
+  // Tetik (Realtime olayı, sohbete yeni satır): en fazla EN_AZ_ARALIK_MS'de bir okur.
+  function tetik(){
+    if (bekleyen) return;
+    var bekle = Math.max(1500, EN_AZ_ARALIK_MS - (Date.now() - durum.sonOkuma));
+    bekleyen = W.setTimeout(function(){ bekleyen = null; if (girisli()) yenile(); }, bekle);
+  }
   W.rcKaynakIziTetik = tetik;
   var basladi = false;
+  function akisIzle(){
+    // Sohbete yeni satır (senin komutun, Recla'nın cevabı) düşünce Aktif İşler beklemeden yeniden okunur.
+    // Yalnız doğrudan çocuklar izlenir: akış sırasında metnin büyümesi okuma tetiklemez.
+    var s = D.getElementById && D.getElementById('rc-stream');
+    if (!s || typeof W.MutationObserver !== 'function') return;
+    try { new W.MutationObserver(function(){ tetik(); }).observe(s, { childList: true }); } catch (e) {}
+  }
   W.rcAktifIsler = {
-    basla: function(o){ if (o && o.kapat) kapatici = o.kapat; if (!basladi) { basladi = true; yenile(); } },
+    basla: function(o){ if (o && o.kapat) kapatici = o.kapat; if (!basladi) { basladi = true; akisIzle(); yenile(); } },
     yenile: yenile
   };
+  // Adres: /app?oturum=<id>&an=<zaman> (Kaynak İzi bağlantısı, yeni sekmede de) → o sohbet açılır, o mesaja kayılır.
+  (function adresOturumu(){
+    var q; try { q = new URLSearchParams(W.location.search || ''); } catch (e) { return; }
+    var sid = q.get('oturum'); if (!sid || !UUID.test(sid)) return;
+    var an = q.get('an'), bitti = false;
+    function ac(){
+      if (bitti || !girisli()) return; bitti = true;
+      try { W.history.replaceState(W.history.state, '', W.location.pathname + (W.location.hash || '')); } catch (e) {}
+      oturumAc(sid, an);
+    }
+    if (girisli()) W.setTimeout(ac, 0);
+    else if (D.addEventListener) D.addEventListener('recla:hydrated', function(){ W.setTimeout(ac, 300); });
+  })();
   // Test ve denetim için saf parçalar (DOM'a dokunmaz).
-  W.rcKI = { maske: maske, yas: yas, aktifModel: aktifModel, aktifHtml: aktifHtml, robotSatiri: robotSatiri,
-             izSatirlari: izSatirlari, izSatirHtml: izSatirHtml, izListeHtml: izListeHtml, cozunurlukHtml: cozunurlukHtml, KAPSAM: KAPSAM };
+  W.rcKI = { maske: maske, KURALLAR: KURALLAR, yas: yas, aktifModel: aktifModel, aktifHtml: aktifHtml, robotSatiri: robotSatiri,
+             izSatirlari: izSatirlari, izSatirHtml: izSatirHtml, izListeHtml: izListeHtml, cozunurlukHtml: cozunurlukHtml,
+             kanalBagli: kanalBagli, tazelikMetni: tazelikMetni, oturumAdresi: oturumAdresi, KAPSAM: KAPSAM,
+             YOKLAMA_MS: YOKLAMA_MS, ROBOT_MS: ROBOT_MS };
 
   if (W.setInterval) {
-    W.setInterval(function(){ if (D.visibilityState !== 'hidden') tik(); }, 1000);          // yaş: saniyede bir
-    W.setInterval(function(){ if (D.visibilityState !== 'hidden' && girisli()) yenile(); }, YOKLAMA_MS); // veri: 60 sn
+    W.setInterval(function(){ if (D.visibilityState !== 'hidden') tik(); }, 1000);                 // yaş: saniyede bir
+    W.setInterval(function(){ if (D.visibilityState !== 'hidden' && girisli()) yenile(); }, YOKLAMA_MS);  // veri: YOKLAMA_MS
   }
   if (D.addEventListener) D.addEventListener('visibilitychange', function(){ if (D.visibilityState === 'visible' && girisli()) yenile(); });
 })();
@@ -18598,7 +18797,7 @@ body:not(.v2-girisli) #goCatalog,body:not(.v2-girisli) .rc-bell-icon{visibility:
 #dz-side-sessions .dz-recent small{display:block;font-size:13px;line-height:1.3;color:var(--faint);overflow:hidden;text-overflow:ellipsis}
 #rc-ki .rc-cz__saat{flex-basis:66px}
 #rc-ki .rc-cz__list::before{left:75px}
-#rc-ki .rc-cz__saat,#rc-ki .rc-cz__ek,#rc-ki .rc-cz__gun,#rc-ki .rc-cz__durum,#rc-ki .rc-cz__bos,#rc-ki .rc-cz__yukle,#rc-ki .rc-cz__im{font-size:13px}
+#rc-ki .rc-cz__saat,#rc-ki .rc-cz__ek,#rc-ki .rc-cz__gun,#rc-ki .rc-cz__durum,#rc-ki .rc-cz__bos,#rc-ki .rc-cz__bos span,#rc-ki .rc-cz__yukle,#rc-ki .rc-cz__im{font-size:13px}
 #rc-ki .rc-cz__durum{display:block}
 #rc-ki .rc-cz__ek{overflow-wrap:anywhere}
 #rc-ki .rc-cz__ek a{color:inherit;text-decoration:underline}
