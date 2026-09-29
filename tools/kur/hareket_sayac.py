@@ -50,8 +50,17 @@ YAYIN: paket yalnız sayı · zaman · kapalı küme kodu taşır (paket_kapisi 
   python3 tools/kur/hareket_sayac.py --yaz <sayac.json> [<anlik.json>]
                                                          basılı son durum (tools/kur/sayac-son.json): önce kapı, sonra yazım
   python3 tools/kur/hareket_sayac.py --gonder            sürüm 5 paketi webhook'a (kasa.sh n8n-api,robot-hareket -- ile; 0089 şart)
+  python3 tools/kur/hareket_sayac.py --izle [--aralik N] K24 olay tetikli: en çok 60 sn'de bir döküm/defter imzası (yalnız stat) ve
+                                                         ps'li koşan sayısı yoklanır; değiştiyse hafif tur (git · akış · arşiv YOK) +
+                                                         sürüm 5 paketi (kasa.sh robot-hareket -- ile; launchd app.recla.hareket-anlik,
+                                                         depoda hazır, YÜKLENMEDİ). Değişim yoksa tur da gönderim de yok. 900 sn kipi aynen.
+  python3 tools/kur/hareket_sayac.py --izle --kuru [--tur N]  aynı döngü, ağ yok: gidecek paketin özeti satır satır (yerel defter yazılır)
   python3 tools/kur/hareket_sayac.py --sina              kırmızı/yeşil (sahte kökler; gerçek dosya okunmaz, yazılmaz)
   python3 tools/kur/hareket_sayac.py --sozluk-json       kümeler (0089 CHECK eşliği test/hareket-sayac.test.mjs'te)
+
+KOŞAN (K25): döküm mtime'ı "son 5 dk'da yazıldı" der; yazabilecek süreç ps'te yoksa o döküm koşan SAYILMAZ (koşan düşer). ps bu Mac'teki
+  bütün hesapların süreçlerini listeler; hesap başına ayrı sayılır, yalnız yerel özette (yayına hesap adı ve süreç sayısı gitmez; 0089'un
+  anlık kümesi değişmedi). ps okunamazsa döküm sayısı kalır ve özet "ps doğrulanmadı" der.
 
 Kaynak izi (ham Masters, grep -F): a0GjG6td · kareler-ocr.jsonl:7568 · "Log everything - every action auditable" ·
 XJUqWH34:15 "I don't recommend any of you pretend that something is implemented when it isn't." (ölçülemeyen kaynak "kurulmadi"/
@@ -99,6 +108,8 @@ SAYI_UST = 10 ** 15            # bir birimin üst sınırı (jeton 29 Eyl 3,4·1
 PARCA = 8 * 1024 * 1024        # okuma parçası (bayt)
 BAS_UZ = 4096                  # dosyanın baştan yazıldığını yakalayan özetin uzunluğu
 KOPYA_ESIK = 256               # kopya döküm kararı için en kısa ortak baş (bayt; kısa ve genel ilk satır kopya sanılmasın)
+IZLE_SN = 60                   # --izle: en uzun yoklama aralığı (K24 "anlik.json 60 sn"); daha kısası verilebilir, uzunu 60'a iner
+IZLE_KAYNAK = ("oturum", "masaustu", "robot", "eylem")   # --izle imzası ve hafif turu (git · akış · arşiv 900 sn turunda kalır)
 
 # ——— kapalı kümeler (0089 CHECK'leri bunlarla birebir; test/hareket-sayac.test.mjs eşliği ölçer) ——————————————————————
 # Adlar hareket.YASAK'a takılmaz: "claude", "n8n", "session", "token" paket metninde geçemez, bu yüzden kaynak "oturum", "akis".
@@ -311,6 +322,121 @@ def kosan_turu(kaynak, tur):
     return None
 
 
+# ——— K25 · ps: "koşan" döküm, onu yazabilecek canlı süreçle karşılaştırılır ————————————————————————————————————————————
+# Döküm mtime'ı yalnız "son KOSAN_SN içinde yazıldı" der: oturum kapandıysa, robot çıktıysa döküm 5 dk daha koşan görünür. ps bu
+# Mac'teki BÜTÜN hesapların süreçlerini listeler (macOS -ax; 29 Eyl ölçüldü: öteki hesabın süreçleri ve argümanları görünüyor).
+# Sınır (yalnız bu hesabın dökümleri okunur, bu yüzden yalnız bu hesabın süreçleri sınar):
+#   ust_oturum            ≤ model CLI süreci (etkileşimli + başsız): her üst oturum bir CLI sürecidir
+#   alt_ajan · is_akisi   CLI süreci 0 ise 0 (aynı süreç içinde koşarlar; sayıları süreçten çıkmaz, üst sınır yok)
+#   robot (akis.jsonl)    ≤ başsız CLI süreci (-p / --print: robot.sh "claude -p")
+#   masaustu              masaüstü uygulaması kapalıysa 0
+# Tarayıcı köprüsü (--chrome-native-host) CLI ikilisiyle koşar ama oturum değildir: sayılmaz. Uygulamanın sarmalayıcısı (disclaimer)
+# CLI'yi argüman olarak taşır; çalıştırılabilir yola bakıldığı için ikinci kez sayılmaz. [TÜRETİLDİ: ders kapsamıyor]
+PS_KOPRU = ("--chrome-native-host",)
+PS_TUR = ("etkilesimli", "basiz", "uygulama")
+_PS_BASIZ = re.compile(r"(?:^|\s)(?:-p|--print)(?:\s|$)")
+GIZLI = "████"
+
+
+def surec_turu(yol, arg):
+    """Çalıştırılabilir yol + argümanlar → 'etkilesimli' · 'basiz' · 'uygulama' · None."""
+    ad = yol.rsplit("/", 1)[-1]
+    if any(k in arg for k in PS_KOPRU):
+        return None
+    if ad in ("claude", "claude.exe") or (ad == "node" and "@anthropic-ai/claude-code" in arg):
+        return "basiz" if _PS_BASIZ.search(arg) else "etkilesimli"
+    if yol.endswith("/Claude.app/Contents/MacOS/Claude"):
+        return "uygulama"
+    return None
+
+
+def _ps_ham():
+    """(bu hesabın adı, [hesap adı (uid sırasıyla)], [(hesap, pid, yol, argüman)] ya da None). RECLA_SAYAC_PS: sınamanın sahte ps'i
+    (JSON {"ben", "hesap", "surec"} ya da {"ben", "hesap", "okunamadi": true}); gerçek ps'e ve hesap listesine dokunulmaz."""
+    sahte = os.environ.get("RECLA_SAYAC_PS")
+    if sahte:
+        try:
+            v = json.loads(pathlib.Path(sahte).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None, [], None
+        return v.get("ben"), list(v.get("hesap") or []), (None if v.get("okunamadi") else [tuple(x) for x in v.get("surec") or []])
+    import pwd
+    try:
+        ben = pwd.getpwuid(os.getuid()).pw_name
+        hesap = [a for _, a in sorted({(p.pw_uid, p.pw_name) for p in pwd.getpwall() if p.pw_uid >= 501 and p.pw_dir.startswith("/Users/")})]
+    except (KeyError, OSError):
+        ben, hesap = None, []
+    try:
+        kw = dict(capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+        r1 = subprocess.run(["/bin/ps", "-axo", "pid=,user=,comm="], **kw)
+        r2 = subprocess.run(["/bin/ps", "-axo", "pid=,args="], **kw)
+    except (OSError, subprocess.SubprocessError):
+        return ben, hesap, None
+    if r1.returncode or r2.returncode:
+        return ben, hesap, None
+    arg = {}
+    for l in r2.stdout.splitlines():
+        p = l.strip().split(None, 1)
+        if p and p[0].isdigit():
+            arg[int(p[0])] = p[1] if len(p) > 1 else ""
+    out = []
+    for l in r1.stdout.splitlines():
+        p = l.strip().split(None, 2)
+        if len(p) == 3 and p[0].isdigit():
+            out.append((p[1], int(p[0]), p[2], arg.get(int(p[0]), "")))
+    return ben, hesap, out
+
+
+def ps_olc():
+    """{"durum": okundu | okunamadi, "ben": {tür: sayı} | None, "hesap": [{"ad": "bu hesap" | "öteki hesap N", tür: sayı | ████}]}.
+    Hesap adı yazılmaz (yerel özet de "bu hesap" / "öteki hesap N" der). ps okunamazsa her hücre ████ (0 yazılmaz)."""
+    ben, hesap, satir = _ps_ham()
+    if ben and ben not in hesap:
+        hesap = [ben] + hesap
+    etiket, n = {}, 0
+    for h in hesap:
+        if h == ben:
+            etiket[h] = "bu hesap"
+        else:
+            n += 1
+            etiket[h] = "öteki hesap %d" % n
+    if satir is None or ben is None:
+        return {"durum": "okunamadi", "ben": None, "hesap": [dict({"ad": etiket[h]}, **{t: GIZLI for t in PS_TUR}) for h in hesap]}
+    say = {h: {t: 0 for t in PS_TUR} for h in hesap}
+    for kullanici, _pid, yol, arg in satir:
+        t = surec_turu(yol, arg)
+        if t and kullanici in say:
+            say[kullanici][t] += 1
+    return {"durum": "okundu", "ben": dict(say[ben]), "hesap": [dict({"ad": etiket[h]}, **say[h]) for h in hesap]}
+
+
+def ps_sinir(kosan, ps):
+    """K25: döküm mtime'ının "koşan" dediği sayıyı bu hesabın canlı süreçleriyle sınar. ps okunamadıysa sayı aynen kalır."""
+    out = dict(kosan)
+    if not ps or ps.get("durum") != "okundu" or not ps.get("ben"):
+        return out
+    b = ps["ben"]
+    cli = b["etkilesimli"] + b["basiz"]
+    out["ust_oturum"] = min(out.get("ust_oturum", 0), cli)
+    if cli == 0:
+        out["alt_ajan"] = out["is_akisi"] = 0
+    out["robot"] = min(out.get("robot", 0), b["basiz"])
+    if b["uygulama"] == 0:
+        out["masaustu"] = 0
+    return out
+
+
+def kosan_dokum(db, simdi):
+    """Son KOSAN_SN içinde yazan döküm, tür türü (ps sınırından ÖNCE)."""
+    esik = simdi.timestamp() - KOSAN_SN
+    kosan = {x: 0 for x in KOSAN_TUR}
+    for kaynak, t, _mt in db.execute("select kaynak, tur, mtime from imlec where mtime >= ?", (esik,)):
+        kt = kosan_turu(kaynak, t)
+        if kt:
+            kosan[kt] += 1
+    return kosan
+
+
 def dosyalar(kaynak, kok):
     """Kaynağın jsonl dosyaları (os.walk GİZLİ dizinlere de iner: masaüstünün iç dökümü .claude altında). (yol, göreli yol)."""
     if kaynak == "eylem":
@@ -356,6 +482,8 @@ class Tur:
         self.durum = {}
         self.not_ = {"dosya": 0, "okunan_dosya": 0, "bayt": 0, "satir": 0, "bozuk": 0, "bastan": 0, "kaybolan": 0, "kopya": 0}
         self.masters = None
+        self.ps = None                 # K25: ps_olc() (kos() ölçer ya da çağıran verir)
+        self.tasinan = ()              # --izle: bu turda okunmayan, durumu son tam turdan taşınan kaynaklar
 
     # — satır —
     def _satir(self, b, a, eylem_dosya, bas):
@@ -688,7 +816,7 @@ class Tur:
         self.not_["arsiv_listelenen_dizin"] = liste_n
         self.durum["arsiv"] = "okundu"
 
-    def kos(self, kaynaklar=None, git=True, akis=True, arsiv=True):
+    def kos(self, kaynaklar=None, git=True, akis=True, arsiv=True, ps=None):
         t0 = time.time()
         k = kokler()
         for ad in ("oturum", "masaustu", "robot", "eylem"):
@@ -701,11 +829,25 @@ class Tur:
             self.akis()
         if arsiv:
             self.arsiv(k["arsiv"])
+        self.ps = ps if ps is not None else ps_olc()
         self.not_["sure_sn"] = round(time.time() - t0, 1)
         with self.db:
             self.db.execute("insert or ignore into tur (zaman, sure_ms, bayt, satir, dosya, durum) values (?,?,?,?,?,?)",
                             (utc_metin(self.simdi) + ".%06d" % self.simdi.microsecond, int((time.time() - t0) * 1000),
                              self.not_["bayt"], self.not_["satir"], self.not_["okunan_dosya"], json.dumps(self.durum)))
+        # Bu turda OKUNMAYAN kaynağın (--izle: git · akış · arşiv) durumu, onu okuyan son turun kaydından taşınır; tur satırına
+        # yalnız bu turda ölçülen yazıldı (taşınan kendini beslemez). Hiç okunmadıysa "kurulmadi" kalır. Sayısı defterde/yüksek suda.
+        tasinan = []
+        for ad in [a for a, acik in (("git", git), ("akis", akis), ("arsiv", arsiv)) if not acik and a not in self.durum]:
+            for (v,) in self.db.execute("select durum from tur where durum like ? order by zaman desc limit 1", ('%%"%s"%%' % ad,)):
+                try:
+                    d = json.loads(v).get(ad)
+                except (ValueError, AttributeError):
+                    d = None
+                if d in DURUM:
+                    self.durum[ad] = d
+                    tasinan.append(ad)
+        self.tasinan = tuple(tasinan)
         return self
 
 
@@ -1043,23 +1185,25 @@ def sayac_nesnesi(tur, dis=()):
 
 
 def anlik_nesnesi(tur):
-    """/robots/anlik.json biçimi: şu an koşan (son KOSAN_SN'de yazan döküm, tür türü) · son 60 sn hareket · son 60 dk dakika özeti."""
+    """/robots/anlik.json biçimi: şu an koşan (son KOSAN_SN'de yazan döküm, tür türü, K25 ps sınırıyla) · son 60 sn hareket · son 60 dk
+    dakika özeti. ps sınırından önceki döküm sayısı yalnız yerel özete gider (tur.not_["kosan_dokum"])."""
     db = tur.db
     simdi = tur.simdi
-    esik = simdi.timestamp() - KOSAN_SN
-    kosan = {x: 0 for x in KOSAN_TUR}
-    for kaynak, t, mt in db.execute("select kaynak, tur, mtime from imlec where mtime >= ?", (esik,)):
-        kt = kosan_turu(kaynak, t)
-        if kt:
-            kosan[kt] += 1
+    dokum = kosan_dokum(db, simdi)
+    tur.not_["kosan_dokum"] = dokum
+    kosan = ps_sinir(dokum, tur.ps)
+    return {"surum": SURUM, "olcum_zamani": tr_iso(simdi), "kosan_sn": KOSAN_SN, "pencere_sn": ANLIK_SN,
+            "kosan": kosan, "kosan_toplam": sum(kosan.values()), "son60": son60_olc(db, simdi),
+            "dakika": dakika_ozeti(db, simdi, DAKIKA_DK)}
+
+
+def son60_olc(db, simdi):
+    """Son ANLIK_SN içinde: araç çağrısı · model yanıtı · jeton (satırın kendi zamanıyla)."""
     s60 = utc_metin(simdi - dt.timedelta(seconds=ANLIK_SN))
     son = utc_metin(simdi + dt.timedelta(seconds=5))
     y = db.execute("select count(*), coalesce(sum(girdi + cikti + onbellek_okuma + onbellek_yazma), 0) from yanit where zaman >= ? and zaman <= ?",
                    (s60, son)).fetchone()
-    son60 = {"cagri": _bir(db, "select count(*) from cagri where zaman >= ? and zaman <= ?", (s60, son)), "yanit": y[0], "jeton": y[1]}
-    return {"surum": SURUM, "olcum_zamani": tr_iso(simdi), "kosan_sn": KOSAN_SN, "pencere_sn": ANLIK_SN,
-            "kosan": kosan, "kosan_toplam": sum(kosan.values()), "son60": son60,
-            "dakika": dakika_ozeti(db, simdi, DAKIKA_DK)}
+    return {"cagri": _bir(db, "select count(*) from cagri where zaman >= ? and zaman <= ?", (s60, son)), "yanit": y[0], "jeton": y[1]}
 
 
 def dakika_ozeti(db, simdi, dakika):
@@ -1246,6 +1390,150 @@ def tur_kos(simdi=None, dis=(), **kw):
         return t, s, a
 
 
+# ——— K24 · olay tetikli anlık gönderim (--izle) ——————————————————————————————————————————————————————————————————————————
+# 900 sn launchd turu (hareket-topla.sh) AYNEN kalır: git · akış · arşiv · hareket.py gönderimi orada. --izle ayrı, sürekli bir süreçtir:
+# en çok IZLE_SN'de bir (1) döküm köklerinin ve defterin İMZASINA bakar (yalnız stat; içerik okunmaz), (2) ps'li koşan sayısını
+# ölçer. İkisi de değişmediyse tur da gönderim de YOK (otomasyon sunucusunda boşuna yürütme doğmaz). Değiştiyse hafif tur (yalnız
+# IZLE_KAYNAK, artımlı) + sürüm 5 paketi: anlık + sayaç (artımlı okunan, asla azalmayan toplam). Paket 900 sn turununkiyle aynı yazıcıya,
+# aynı kapılardan gider; 0089 yoksa (okuyucu 404) GÖNDERİLMEZ, yerel defter yine tazelenir. [TÜRETİLDİ: ders kapsamıyor]
+def izle_araligi(n):
+    """Yoklama aralığı: 1..IZLE_SN (60'tan uzunu 60'a iner: K24 'anlik.json 60 sn')."""
+    try:
+        n = int(n)
+    except (TypeError, ValueError):
+        n = IZLE_SN
+    return max(1, min(IZLE_SN, n))
+
+
+def dokum_imzasi():
+    """Döküm kökleri (IZLE_KAYNAK): kaynak başına (dosya sayısı, toplam boyut, en yeni mtime_ns). Yalnız stat."""
+    k = kokler()
+    out = []
+    for ad in IZLE_KAYNAK:
+        n = b = m = 0
+        if k[ad].is_dir():
+            try:
+                for p, _rel in dosyalar(ad, k[ad]):
+                    try:
+                        st = os.stat(str(p))
+                    except OSError:
+                        continue
+                    n, b, m = n + 1, b + st.st_size, max(m, st.st_mtime_ns)
+            except OSError:
+                pass
+        out.append((ad, n, b, m))
+    return tuple(out)
+
+
+def defter_imzasi():
+    """Defter + WAL (boyut, mtime_ns): 900 sn turu (ya da elle bir tur) defteri değiştirince --izle de yeni sayıyı gönderir."""
+    y = str(defter_yolu())
+    out = []
+    for yol in (y, y + "-wal"):
+        try:
+            st = os.stat(yol)
+            out.append((st.st_size, st.st_mtime_ns))
+        except OSError:
+            out.append(None)
+    return tuple(out)
+
+
+def anlik_ozu(db, simdi, ps):
+    """Anlık paketin zamanla değişen özü: koşan (ps sınırıyla) + son 60 sn. Döküm değişmese de bu değişir (oturum kapanır, son 60 sn
+    boşalır): değiştiyse --izle bir paket daha gönderir, anlik.json eski dakikanın hareketini "şimdi" diye taşımaz."""
+    return {"kosan": ps_sinir(kosan_dokum(db, simdi), ps), "son60": son60_olc(db, simdi)}
+
+
+def anlik_simdi(simdi, ps):
+    """Tur koşmadan anlik_ozu (defter salt okunur; imleçler son turdaki kadar taze). Defter yoksa ya da okunamazsa None."""
+    y = defter_yolu()
+    if not y.exists():
+        return None
+    try:
+        db = sqlite3.connect("file:%s?mode=ro" % urllib.request.pathname2url(str(y)), uri=True, timeout=30)
+    except sqlite3.Error:
+        return None
+    try:
+        return anlik_ozu(db, simdi, ps)
+    except sqlite3.Error:
+        return None
+    finally:
+        db.close()
+
+
+def izle_adim(hal, simdi=None, gonder_fn=None, uzak_fn=None):
+    """Bir yoklama. Değişim yoksa None. Varsa hafif tur + paket → (neden, paket ya da None, gönderim sonucu metni).
+    gonder_fn/uzak_fn: sınama ve --kuru için (varsayılan: gerçek okuyucu yoklaması + webhook)."""
+    simdi = simdi or dt.datetime.now(UTC)
+    imza = dokum_imzasi()
+    ps = ps_olc()
+    if "imza" not in hal:
+        neden = "ilk yoklama"
+    elif hal["imza"] != imza:
+        neden = "döküm değişti"
+    elif hal.get("defter") != defter_imzasi():
+        neden = "defter değişti"
+    else:
+        k = anlik_simdi(simdi, ps)
+        if k is not None and k == hal.get("oz"):
+            return None
+        neden = "anlık değişti (koşan ya da son 60 sn)"
+    uzak, uneden = (uzak_fn or uzak_sayac)()
+    dis = []
+    if uzak is not None:
+        u = sayac_kaynagi({x: uzak[x] for x in uzak if x not in ("yazici", "guncellendi")}, "uzak")
+        dis = [u] if u else []
+    t, s, a = tur_kos(simdi=simdi, dis=dis, git=False, akis=False, arsiv=False, ps=ps)
+    try:
+        p = paket(s, a, t.db, t.simdi, uzak) if (uzak is not None or gonder_fn is not None) else None
+    finally:
+        t.db.close()
+    # İmza TURDAN ÖNCE alındı: tur sırasında yazılan satır bir sonraki yoklamada "döküm değişti" olur (kaçmaz). Defter imzası
+    # bağlantı kapandıktan sonra (WAL devri bitti): kendi yazımımız bir sonraki yoklamayı tetiklemez.
+    hal.update(imza=imza, defter=defter_imzasi(), oz={"kosan": a["kosan"], "son60": a["son60"]})
+    tur_notu = "tur %.1f sn · okunan %s bayt · %s" % (t.not_.get("sure_sn", 0), _bin(t.not_["bayt"]), ps_metni(t, a))
+    if p is None:
+        return neden, None, "sayaç GÖNDERİLMEDİ: %s · yerel defter tazelendi (%s) · %s" % (uneden, s["olcum_zamani"], tur_notu)
+    durum, govde = (gonder_fn or gonder)(p)
+    return neden, p, "gönderildi → %s · %s · %s" % (durum, str(govde)[:120], tur_notu)
+
+
+def izle(aralik=IZLE_SN, en_cok=None, kuru=False, cikti=print, gonder_fn=None, uzak_fn=None, dur=None):
+    """Döngü: en çok izle_araligi(aralik) sn'de bir izle_adim. Geçici hata (ağ · gönderim · kapı) döngüyü durdurmaz: satır yazılır,
+    hal sıfırlanır (bir sonraki yoklama yeniden dener). --kuru: ağ yok, gidecek paketin özeti basılır. dur(): sınamanın durdurma kancası."""
+    aralik = izle_araligi(aralik)
+    if kuru:
+        gonder_fn = gonder_fn or (lambda p: (0, "kuru: gönderilmedi"))
+        uzak_fn = uzak_fn or (lambda: (None, "kuru: yayın yoklanmadı"))
+    elif not os.environ.get("RECLA_HAREKET_SIR", "").strip():
+        raise SayacDurdu("RECLA_HAREKET_SIR yok: kasa.sh robot-hareket -- ile koş (şef kurar)")
+    hal, n = {}, 0
+    cikti("%s izle başladı · aralık %d sn · %s" % (tr_iso(dt.datetime.now(UTC)), aralik, "kuru (ağ yok)" if kuru else "gönderim açık"))
+    while en_cok is None or n < en_cok:
+        bas = time.time()
+        try:
+            r = izle_adim(hal, gonder_fn=gonder_fn, uzak_fn=uzak_fn)
+        except (SayacDurdu, urllib.error.URLError, OSError, sqlite3.Error) as e:
+            hal.clear()
+            r = ("hata", None, "DURDU (bir sonraki yoklama yeniden dener): %s" % (e.args[0] if e.args else type(e).__name__))
+        if r is not None:
+            neden, p, sonuc = r
+            ek = ""
+            if p is not None:
+                ek = " · koşan %d %s · son 60 sn %s · çağrı %s · jeton %s" % (
+                    sum(p["anlik"]["kosan"].values()), json.dumps(p["anlik"]["kosan"]), json.dumps(p["anlik"]["son60"]),
+                    p["sayac"].get("cagri"), p["sayac"].get("jeton"))
+            cikti("%s %s%s · %s" % (tr_iso(dt.datetime.now(UTC)), neden, ek, sonuc))
+        n += 1
+        if (en_cok is not None and n >= en_cok) or (dur is not None and dur()):
+            break
+        bekle = aralik - (time.time() - bas)
+        while bekle > 0 and not (dur is not None and dur()):
+            time.sleep(min(bekle, 0.2))
+            bekle = aralik - (time.time() - bas)
+    return 0
+
+
 def _bin(n):
     return "{:,}".format(n).replace(",", ".")
 
@@ -1265,7 +1553,22 @@ def ozet_metni(t, s, a):
             satir.append("  %-9s %s" % (k, " · ".join("%s %s" % (x, _bin(v)) for x, v in s["kaynak"][k].items())))
     satir.append("  ilk gün %s · şu an koşan %d (%s) · son 60 sn: %s · dakika satırı %d" % (
         s["ilk_gun"], a["kosan_toplam"], json.dumps(a["kosan"]), json.dumps(a["son60"]), len(a["dakika"])))
+    satir.append("  " + ps_metni(t, a))
+    if t.tasinan:
+        satir.append("  bu turda okunmadı, durumu son tam turdan: %s" % " · ".join(t.tasinan))
     return "\n".join(satir)
+
+
+def ps_metni(t, a):
+    """K25 satırı: döküm mtime'ının dediği koşan → ps sınırıyla yayına giden · hesap başına CLI süreçleri (ad yok)."""
+    ps = t.ps or {}
+    dokum = t.not_.get("kosan_dokum") or {}
+    hesap = " | ".join("%s: etkileşimli %s · başsız %s · uygulama %s" % (h["ad"], h["etkilesimli"], h["basiz"], h["uygulama"])
+                       for h in ps.get("hesap") or [])
+    if ps.get("durum") != "okundu":
+        return "ps doğrulanmadı (okunamadı): koşan döküm sayısıyla kaldı %d · %s" % (a["kosan_toplam"], hesap or GIZLI)
+    return "ps (K25): döküm mtime'ı %d koşan diyor → ps sınırıyla %d (düşen %d) · %s" % (
+        sum(dokum.values()), a["kosan_toplam"], sum(dokum.values()) - a["kosan_toplam"], hesap)
 
 
 # ——— sınama ——————————————————————————————————————————————————————————————————————————————————————————————————————
@@ -1297,9 +1600,25 @@ def sina():
 
     asil = {k: os.environ.get(k) for k in ("RECLA_SAYAC_CC", "RECLA_SAYAC_COWORK", "RECLA_SAYAC_ROBOT", "RECLA_SAYAC_EYLEM",
                                            "RECLA_SAYAC_MASTERS", "RECLA_SAYAC_DEFTER", "RECLA_SAYAC_GIT", "N8N_API_KEY",
-                                           "RECLA_SAYAC_BASILI", "RECLA_SAYAC_AYNA2")}
+                                           "RECLA_SAYAC_BASILI", "RECLA_SAYAC_AYNA2", "RECLA_SAYAC_PS")}
     d = pathlib.Path(tempfile.mkdtemp(prefix="hareket-sayac-sina-"))
+
+    # K25 sahte ps (gerçek ps ve gerçek hesap listesi okunmaz): hesap adları yalnız bu dosyada, yayına ve özete gitmez
+    CLI = "/Users/ali/Library/Application Support/Claude/claude-code/2.1.281/claude.app/Contents/MacOS/claude"
+    ROBOT_CLI = "/Users/ali/.robot/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe"
+    UYG = "/Applications/Claude.app/Contents/MacOS/Claude"
+    SARMA = "/Applications/Claude.app/Contents/Helpers/disclaimer"
+
+    def ps_dosyasi(ad, surec, okunamadi=False):
+        y = d / "sahte-ps" / (ad + ".json")
+        y.parent.mkdir(parents=True, exist_ok=True)
+        y.write_text(json.dumps({"ben": "ali", "hesap": ["ali", "veli", "can"], "surec": surec, "okunamadi": okunamadi}), encoding="utf-8")
+        return str(y)
+
+    PS_TAM = [["ali", 11, CLI, CLI + " --output-format stream-json --input-format stream-json"],
+              ["ali", 12, ROBOT_CLI, ROBOT_CLI + " -p --output-format stream-json"], ["ali", 13, UYG, UYG]]
     try:
+        os.environ["RECLA_SAYAC_PS"] = ps_dosyasi("tam", PS_TAM)
         cc, cw, rb, ey, ms = d / "cc", d / "cowork", d / "Robotlar", d / "eylem", d / "Masters"
         os.environ.update(RECLA_SAYAC_CC=str(cc), RECLA_SAYAC_COWORK=str(cw), RECLA_SAYAC_ROBOT=str(rb), RECLA_SAYAC_EYLEM=str(ey),
                           RECLA_SAYAC_MASTERS=str(ms), RECLA_SAYAC_DEFTER=str(d / "defter.sqlite"), RECLA_SAYAC_GIT="", N8N_API_KEY="",
@@ -1625,6 +1944,132 @@ def sina():
         _, k3, _ = kos(360)
         kontrol("kopya döküm: gerçekten yeni döküm yine sayıldı (döküm +1 · koşu +1 · çağrı +1 · oturum +1)",
                 fark(k3, k2, ("dokum", "kosu", "cagri", "oturum")) == (1, 1, 1, 1), fark(k3, k2, ("dokum", "kosu", "cagri", "oturum")))
+
+        # 12 · K24 · --izle (olay tetikli): değişim yoksa tur da gönderim de 0 · yeni döküm satırı → bir sonraki yoklamada (≤ 60 sn)
+        #      anlık + sayaç paketi · anlık boşalınca bir paket daha · 900 sn turu defteri değiştirince paket · git durumu taşınır
+        d12 = d / "izle"
+        cc12 = d12 / "cc"
+        os.environ.update(RECLA_SAYAC_CC=str(cc12), RECLA_SAYAC_COWORK=str(d12 / "yok"), RECLA_SAYAC_ROBOT=str(d12 / "yok"),
+                          RECLA_SAYAC_EYLEM=str(d12 / "yok"), RECLA_SAYAC_MASTERS=str(d12 / "yok"),
+                          RECLA_SAYAC_DEFTER=str(d12 / "defter.sqlite"), RECLA_SAYAC_GIT="", RECLA_SAYAC_BASILI="", RECLA_SAYAC_AYNA2="")
+        SID3 = "33333333-4444-5555-6666-777777777777"
+        izle_dokum = cc12 / "-Users-ali-proje" / (SID3 + ".jsonl")
+        an0 = dt.datetime.now(UTC).replace(microsecond=0)
+        zs = lambda sn: (an0 + dt.timedelta(seconds=sn)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        ek(izle_dokum, {"type": "user", "sessionId": SID3, "timestamp": zs(-30), "message": {"content": "izle " + "w" * 300}},
+           yanit("msg_i1", SID3, zs(-20), 80, araclar=[("toolu_i1", "Read", {})]))
+        giden = []
+        gf = lambda p: (giden.append(p), (200, "sahte"))[1]
+        uf = lambda: (None, "sahte")
+        hal = {}
+        adim = lambda sn: izle_adim(hal, an0 + dt.timedelta(seconds=sn), gf, uf)
+        r0, r1, r1b = adim(0), adim(60), adim(120)
+        kontrol("K24 · izle: ilk yoklama paket gönderir (son 60 sn çağrı 1) · son 60 sn boşalınca bir paket daha (0) · sonra değişim yok → gönderim 0",
+                r0 is not None and r0[0] == "ilk yoklama" and r0[1]["anlik"]["son60"]["cagri"] == 1 and r1 is not None
+                and r1[1]["anlik"]["son60"] == {"cagri": 0, "yanit": 0, "jeton": 0} and r1b is None and len(giden) == 2,
+                (r0 and (r0[0], r0[1]["anlik"]["son60"]), r1 and r1[0], r1b, len(giden)))
+
+        def tur_sayisi():
+            c = sqlite3.connect("file:%s?mode=ro" % urllib.request.pathname2url(os.environ["RECLA_SAYAC_DEFTER"]), uri=True)
+            try:
+                return c.execute("select count(*) from tur").fetchone()[0]
+            finally:
+                c.close()
+        n_tur = tur_sayisi()
+        r1c = adim(125)
+        kontrol("K24 · değişim yokken yoklama defter turu da koşmaz (tur satırı aynı: %d)" % n_tur, r1c is None and tur_sayisi() == n_tur,
+                (r1c, tur_sayisi(), n_tur))
+        ek(izle_dokum, yanit("msg_i2", SID3, zs(125), 90, araclar=[("toolu_i2", "Grep", {})]))
+        r2 = adim(150)
+        kontrol("K24 · yeni döküm satırı (125. sn) → bir sonraki yoklamada (150. sn, ≤ 60) paket: son 60 sn çağrı 1 · sayaç çağrı 1 → 2",
+                r2 is not None and r2[0] == "döküm değişti" and r2[1]["anlik"]["son60"]["cagri"] == 1 and r2[1]["sayac"]["cagri"] == 2
+                and r0[1]["sayac"]["cagri"] == 1 and r2[1]["anlik"]["kosan"]["ust_oturum"] == 1, r2 and (r2[0], r2[1]["anlik"], r2[1]["sayac"]))
+        r3, r4 = adim(210), adim(240)
+        kontrol("K24 · hareket durunca anlık boşaltılır (son 60 sn 0, bir paket) · sonra sessiz",
+                r3 is not None and r3[1]["anlik"]["son60"]["cagri"] == 0 and r4 is None, (r3 and r3[1]["anlik"], r4))
+        os.environ["RECLA_SAYAC_GIT"] = str(g)                      # 900 sn turu: git dahil tam tur, defteri değiştirir
+        tur_kos(an0 + dt.timedelta(seconds=245))[0].db.close()
+        os.environ["RECLA_SAYAC_GIT"] = ""
+        r5, r6 = adim(250), adim(255)
+        kontrol("K24 · 900 sn turu defteri değiştirdi → paket; izle turu git'i OKUMADI, durumu son tam turdan (okundu), satırı defterden (4)",
+                r5 is not None and r5[0] == "defter değişti" and r5[1]["durum"]["git"] == "okundu" and r5[1]["sayac"].get("git_satir") == 4
+                and r6 is None, r5 and (r5[0], r5[1]["durum"], r5[1]["sayac"].get("git_satir"), r6))
+        kontrol("K24 · aralık en çok 60 sn (900 → 60 · 0 → 1 · 30 → 30)", (izle_araligi(900), izle_araligi(0), izle_araligi(30)) == (60, 1, 30),
+                (izle_araligi(900), izle_araligi(0), izle_araligi(30)))
+        # gerçek saat: döngü (aralık 1 sn) iş parçacığında; ilk paketten sonra satır eklenir, paket saniyesi ölçülür
+        import threading
+        giden2, bitti = [], []
+        th = threading.Thread(target=izle, kwargs=dict(aralik=1, en_cok=120, kuru=True, cikti=lambda m: None, uzak_fn=uf,
+                                                       gonder_fn=lambda p: (giden2.append((time.time(), p)), (200, "sahte"))[1],
+                                                       dur=lambda: bool(bitti)))
+        th.start()
+        son = time.time() + 30
+        while not giden2 and time.time() < son:
+            time.sleep(0.05)
+        t_ek = time.time()
+        ek(izle_dokum, yanit("msg_i3", SID3, dt.datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.000Z"), 95, araclar=[("toolu_i3", "Read", {})]))
+        yakalanan = []
+        son = time.time() + 60
+        while not yakalanan and time.time() < son:
+            yakalanan = [(tt, p) for tt, p in list(giden2) if tt >= t_ek and p["sayac"]["cagri"] == 3 and p["anlik"]["son60"]["cagri"] >= 1]
+            time.sleep(0.05)
+        bitti.append(1)
+        th.join(10)
+        gecen = (yakalanan[0][0] - t_ek) if yakalanan else None
+        # Eşik aralık + 4 sn (tur payı): son 60 sn penceresinin kendiliğinden kayması da tur tetikler; 60 sn eşiği imza algısı
+        # bozukken bile (mutasyon: ~41 sn) geçerdi, kırmızı örnek görmezdi.
+        kontrol("K24 · gerçek saat (aralık 1 sn): yeni döküm satırı %s sn'de anlık pakete girdi (≤ aralık + 4 sn; son 60 sn çağrı ≥ 1, sayaç 3)"
+                % ("%.1f" % gecen if gecen is not None else GIZLI), gecen is not None and gecen <= 5 and not th.is_alive(),
+                (gecen, len(giden2), th.is_alive()))
+
+        # 13 · K25 · koşan = döküm mtime'ı VE onu yazabilecek canlı süreç (ps). Kırmızı örnek: mtime "koşan" der, ps'te süreç yok → düşer.
+        d13 = d / "k25"
+        cc13, cw13, rb13 = d13 / "cc", d13 / "cowork", d13 / "Robotlar"
+        os.environ.update(RECLA_SAYAC_CC=str(cc13), RECLA_SAYAC_COWORK=str(cw13), RECLA_SAYAC_ROBOT=str(rb13),
+                          RECLA_SAYAC_EYLEM=str(d13 / "yok"), RECLA_SAYAC_MASTERS=str(d13 / "yok"),
+                          RECLA_SAYAC_DEFTER=str(d13 / "defter.sqlite"), RECLA_SAYAC_GIT="", RECLA_SAYAC_BASILI="", RECLA_SAYAC_AYNA2="")
+        an1 = dt.datetime.now(UTC)
+        z1 = an1.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        for i, yol in enumerate((cc13 / "-Users-ali-p" / "s1.jsonl", cc13 / "-Users-ali-q" / "s2.jsonl",
+                                 cc13 / "-Users-ali-p" / "s1" / "subagents" / "agent-k1.jsonl",
+                                 cw13 / "o" / "p" / ".claude" / "projects" / "r" / "s3.jsonl",
+                                 rb13 / "site" / "kayit" / "20260929-090000" / "akis.jsonl")):
+            ek(yol, yanit("msg_p%d" % i, "sid-k25-%d" % i, z1, 10, araclar=[("toolu_p%d" % i, "Read", {})]))
+
+        yayin13 = []
+
+        def k25(ad, surec, okunamadi=False):
+            os.environ["RECLA_SAYAC_PS"] = ps_dosyasi(ad, surec, okunamadi)
+            t_, s_, a_ = tur_kos(an1)
+            metin = ps_metni(t_, a_)
+            yayin13.append(json.dumps({"s": s_, "a": a_, "p": paket(s_, a_, t_.db, an1)}, ensure_ascii=False))
+            t_.db.close()
+            return t_, a_, metin
+
+        tb, ab, mb = k25("bos", [["veli", 21, CLI, CLI + " --output-format stream-json"]])
+        dokum_n = sum(tb.not_["kosan_dokum"].values())
+        kontrol("K25 · kırmızı örnek: döküm mtime %d koşan diyor (üst 2 · alt ajan 1 · masaüstü 1 · robot 1), bu hesapta ps süreci yok → koşan 0"
+                % dokum_n, dokum_n == 5 and tb.not_["kosan_dokum"]["ust_oturum"] == 2 and ab["kosan_toplam"] == 0, (tb.not_["kosan_dokum"], ab["kosan"]))
+        tt, at_, mt = k25("tek", [["ali", 31, CLI, CLI + " --output-format stream-json"], ["ali", 32, UYG, UYG]])
+        kontrol("K25 · 1 etkileşimli CLI + uygulama açık: üst 2 → 1 · alt ajan 1 · masaüstü 1 · robot 0 (başsız süreç yok)",
+                at_["kosan"] == {"ust_oturum": 1, "alt_ajan": 1, "is_akisi": 0, "masaustu": 1, "robot": 0}, at_["kosan"])
+        tk, ak, mk = k25("kopru", [["ali", 41, ROBOT_CLI, ROBOT_CLI + " --chrome-native-host"], ["ali", 42, SARMA, SARMA + " " + CLI + " --output-format x"]])
+        kontrol("K25 · tarayıcı köprüsü (--chrome-native-host) ve uygulama sarmalayıcısı oturum sayılmaz → koşan 0",
+                ak["kosan_toplam"] == 0 and tk.ps["ben"]["etkilesimli"] == 0, (ak["kosan"], tk.ps["ben"]))
+        tr_, ar, mr = k25("robot", [["ali", 51, ROBOT_CLI, ROBOT_CLI + " -p --output-format stream-json"]])
+        kontrol("K25 · 1 başsız CLI (claude -p): üst 1 · robot 1 · alt ajan 1 · masaüstü 0 (uygulama kapalı)",
+                ar["kosan"] == {"ust_oturum": 1, "alt_ajan": 1, "is_akisi": 0, "masaustu": 0, "robot": 1}, ar["kosan"])
+        tu, au, mu = k25("okunamadi", [], okunamadi=True)
+        kontrol("K25 · ps okunamadı: koşan döküm sayısıyla kalır (5), özet 'ps doğrulanmadı' der, hesap hücreleri ████ (0 yazılmaz)",
+                au["kosan_toplam"] == 5 and "ps doğrulanmadı" in mu and all(h["etkilesimli"] == GIZLI for h in tu.ps["hesap"]), (au["kosan"], mu))
+        th_, ah, mh = k25("hesap", [["ali", 61, CLI, CLI], ["veli", 62, CLI, CLI], ["veli", 63, CLI, CLI], ["can", 64, UYG, UYG]])
+        kontrol("K25 · 3 hesap ayrı sayılır (bu 1 · öteki 1: 2 · öteki 2: uygulama 1); özet ve yayında hesap adı 0",
+                [(h["ad"], h["etkilesimli"], h["uygulama"]) for h in th_.ps["hesap"]] == [("bu hesap", 1, 0), ("öteki hesap 1", 2, 0), ("öteki hesap 2", 0, 1)]
+                and not any(x in mh for x in ("ali", "veli", "can")) and ah["kosan"]["ust_oturum"] == 1, (th_.ps["hesap"], mh))
+        sizan = [x for x in ('"ps"', "ali", "veli", '"can"', "hesap", "etkilesimli", "basiz", "uygulama", GIZLI) if any(x in y for y in yayin13)]
+        kontrol("K25 · yayına (sayaç · anlık · paket, 6 tur) ps alanı, hesap adı, süreç sayısı gitmez; anlık kümesi 0089 ile aynı",
+                not sizan and set(ah) <= {"surum", "olcum_zamani", "kosan_sn", "pencere_sn", "kosan", "kosan_toplam", "son60", "dakika"}
+                and len(yayin13) == 6, (sizan, sorted(ah)))
     finally:
         for k, v in asil.items():
             if v is None:
@@ -1649,6 +2094,11 @@ def main(argv):
     if "--sozluk-json" in argv:
         print(json.dumps(sozluk(), ensure_ascii=False, indent=1))
         return 0
+    if "--izle" in argv:
+        deger = lambda ad: argv[argv.index(ad) + 1] if ad in argv and argv.index(ad) + 1 < len(argv) else None
+        en_cok = deger("--tur")
+        return izle(deger("--aralik") or IZLE_SN, int(en_cok) if en_cok and en_cok.isdigit() else None, kuru="--kuru" in argv,
+                    cikti=lambda m: print(m, flush=True))
     if not any(x in argv for x in ("--kuru", "--yaz", "--gonder")):
         print(__doc__)
         return 0
@@ -1682,7 +2132,9 @@ def main(argv):
                 YAZICI, neden, len(p["sayac"]), len(p["dakika"]), durum, govde[:160]))
     if "--kuru" in argv:
         if "--json" in argv:
-            print(json.dumps({"sayac": s, "anlik": a, "paket": paket(s, a, t.db, t.simdi)}, ensure_ascii=False, indent=1))
+            # "ps" yalnız bu çıktıda (yerel): hesap adı yok; yayına giden paket ve anlik.json'da ps alanı yok (0089 kümesi değişmedi)
+            print(json.dumps({"sayac": s, "anlik": a, "paket": paket(s, a, t.db, t.simdi),
+                              "ps": dict(t.ps or {}, kosan_dokum=t.not_.get("kosan_dokum"))}, ensure_ascii=False, indent=1))
         else:
             print(ozet_metni(t, s, a))
     return 0

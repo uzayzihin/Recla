@@ -8,7 +8,9 @@
 //       komut · müşteri adı · oturum kimliği yayında 0) · küçülen/yollu/metinli paket DURUR · git artımlı · defter kaybı (29 Eyl
 //       doğrulayıcısı T5 kırılım kalır · T6 donma yok, çift sayım yok · T7 basılının altına inmez, --yaz küçüğü yazmaz) · izin 600 ·
 //       onarım 2: T8 ~/.recla bütünüyle gitse de BAŞKA dizindeki ikinci ayna tutar (kırmızı örnek: o da yoksa düşer) · kök içinde
-//       kopyalanan/taşınan döküm yeni döküm/koşu sayılmaz, gerçekten yeni döküm sayılır
+//       kopyalanan/taşınan döküm yeni döküm/koşu sayılmaz, gerçekten yeni döküm sayılır · K24 --izle: değişim yoksa tur ve gönderim
+//       0, yeni döküm satırı bir sonraki yoklamada pakete (gerçek saatte ≤ aralık + 4 sn) · K25 koşan ps ile sınanır (kırmızı örnek:
+//       mtime "koşan" der, ps'te süreç yok → düşer), 3 hesap ayrı, yayına hesap adı ve süreç sayısı gitmez
 //   2 · arşiv betiği: taşınan döküm sayaçtan düşmez, arşiv kopyası bayt bayt aynı, okunmamış/yeni dosyaya dokunulmaz
 //   3 · 0089 kümeleri = toplayıcı kümeleri; yazıcı sürüm 5 küçülen toplamı REDDEDER, sürüm 1-4 0088'e aynen gider; tetikler; okuyucular
 //   4 · okuma yolu aynı köken (rewrite anon anahtarla, 0078'le aynı JWT) · önbellek başlığı
@@ -16,6 +18,7 @@
 //       "milyar" sayının <b>'sinde değil etikette (148 px hücrede tek satır) · yöntem notu (26 Eyl 59,47 milyar = satır toplamı) ·
 //       kıvrık kesme işareti (TR↔EN değişince görünen karakter aynı)
 //   6 · toplayıcı betiği sayacı gönderir; toplayıcı kaynağında satır silen SQL yok
+//   7 · K24 anlık gönderici: ayrı plist + betik (depoda, yüklenmedi), --izle aralığı ≤ 60 sn, 900 sn toplayıcısı aynen
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -41,13 +44,17 @@ test('1 · toplayıcı sınaması: tamlık · tekil jeton · monotonluk · yarı
   const r = py('tools/kur/hareket_sayac.py', '--sina');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const m = r.stdout.match(/hareket_sayac sınama: (\d+)\/(\d+) yeşil/);
-  assert.ok(m && m[1] === m[2] && +m[2] >= 54, r.stdout.slice(-400));
+  assert.ok(m && m[1] === m[2] && +m[2] >= 68, r.stdout.slice(-400));
   for (const ad of ['tamlık', 'iterations kopyası sayılmaz', 'yarım son satır', 'inode değişti', 'baş özeti değişti',
     'alt ajan dökümü silindi', 'gizlilik', 'küçülen toplam', 'birimde yol', 'defter: yanit satırı silme',
     'T5 · defter silindi + masaüstü kökü yok', 'T6 · defter kaybıyla aynı turda gelen yeni hareket', 'T6 · kaybolan kök geri geldi',
     'T7 · defter VE ayna kayboldu', 'T7 · --yaz basılıdan küçüğü REDDEDER', 'yalnız sahibince okunur (600)',
     'T8 · ikinci ayna başka dizinde yazıldı', 'T8 · kırmızı örnek', 'T8 · ~/.recla bütünüyle gitti, yalnız ikinci ayna kaldı',
-    'kopya döküm: kök içinde kopyalanan', 'kopya döküm: kök içinde taşınan', 'kopya döküm: gerçekten yeni döküm yine sayıldı']) {
+    'kopya döküm: kök içinde kopyalanan', 'kopya döküm: kök içinde taşınan', 'kopya döküm: gerçekten yeni döküm yine sayıldı',
+    'K24 · izle: ilk yoklama paket gönderir', 'K24 · değişim yokken yoklama defter turu da koşmaz', 'K24 · yeni döküm satırı',
+    'K24 · hareket durunca anlık boşaltılır', 'K24 · 900 sn turu defteri değiştirdi', 'K24 · aralık en çok 60 sn', 'K24 · gerçek saat',
+    'K25 · kırmızı örnek: döküm mtime', 'K25 · 1 etkileşimli CLI', 'K25 · tarayıcı köprüsü', 'K25 · 1 başsız CLI', 'K25 · ps okunamadı',
+    'K25 · 3 hesap ayrı sayılır', 'K25 · yayına']) {
     assert.ok(r.stdout.includes(ad), `sınamada "${ad}" yok`);
   }
 });
@@ -213,4 +220,27 @@ test('6 · toplayıcı betiği sayacı gönderir (hareket gönderimi düşse de)
   const kaynak = oku('tools/kur/hareket_sayac.py').split('def sina(')[0];
   assert.ok(!/delete\s+from|truncate/i.test(kaynak.replace(/raise\(abort, 'defter: satır silinmez'\)/g, '')), 'toplayıcıda silme');
   assert.match(kaynak, /before delete on %s begin/, 'defter silme tetiği yok');
+});
+
+test('7 · K24 anlık gönderici: ayrı plist + betik (depoda, yüklenmedi) · --izle en çok 60 sn · 900 sn toplayıcısı aynen', () => {
+  const eski = oku('tools/launchd/app.recla.hareket.plist');
+  assert.match(eski, /<key>StartInterval<\/key>\s*<integer>900<\/integer>/, '900 sn toplayıcısı değişmemeli');
+  assert.match(eski, /__DEPO__\/tools\/launchd\/hareket-topla\.sh/);
+  const pl = oku('tools/launchd/app.recla.hareket-anlik.plist');
+  assert.match(pl, /<key>Label<\/key>\s*<string>app\.recla\.hareket-anlik<\/string>/);
+  assert.match(pl, /__DEPO__\/tools\/launchd\/hareket-anlik\.sh/, 'plist anlık betiği çağırmalı');
+  assert.match(pl, /<key>KeepAlive<\/key>\s*<true\/>/, 'sürekli süreç');
+  assert.ok(!/StartInterval/.test(pl), 'anlık gönderici aralıkla değil sürekli koşar');
+  assert.match(pl, /__HOME__\/Library\/Logs\/recla-hareket-anlik\.log/);
+  assert.match(pl, /YÜKLENMEDİ/, 'plist yüklenmediğini söylemeli');
+  const sh = oku('tools/launchd/hareket-anlik.sh');
+  const m = sh.match(/hareket_sayac\.py" --izle --aralik (\d+)/);
+  assert.ok(m && +m[1] >= 1 && +m[1] <= 60, 'anlık betik --izle --aralik ≤ 60 koşmalı');
+  assert.match(sh, /"\$KASA_SH" robot-hareket --/, 'sır kasadan, yalnız robot-hareket');
+  const r = py('tools/kur/hareket_sayac.py', '--sozluk-json');
+  assert.equal(r.status, 0);
+  const kaynak = oku('tools/kur/hareket_sayac.py');
+  assert.match(kaynak, /^IZLE_SN = 60\b/m, 'aralık tavanı 60 sn');
+  assert.match(kaynak, /return max\(1, min\(IZLE_SN, n\)\)/, 'uzun aralık 60a inmeli');
+  assert.match(kaynak, /git=False, akis=False, arsiv=False/, 'izle turu hafif olmalı (git · akış · arşiv 900 sn turunda)');
 });

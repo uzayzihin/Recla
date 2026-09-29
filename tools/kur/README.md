@@ -289,12 +289,16 @@ degismiyor robots sayfasinda"* · *"25- CANLI PLANINDA MILYARLARCA CIKIYORDU O 4
 | Basılı son durum | `sayac-son.json` (`hareket_sayac.py --yaz`) | sayfa bundan basılır; kapıdan geçmezse basım DURUR. `--yaz` hedefteki basılı sayıdan küçük ya da eksik anahtarlı sayacı YAZMAZ (küçülme kapısı, çıkış ≠ 0) |
 | Sayfa | `kur_hareket.py` `toplam_html` + betik | /robots ve /robots/hareket'te "Asla azalmayan sayaç": jeton · araç çağrısı · model yanıtı · kod satırı · robot koşusu · arşiv dosyası. Yalnız mevcut sınıflar (yeni CSS 0); sayının `<b>`'si içinde eleman yok (`.hk-sayac span` kuralı onu 13,5 px soluk basardı), çeviri anahtarı `<b>`'nin kendisinde. Canlı değer basılıdan küçükse YAZILMAZ |
 | 7/24 | `tools/launchd/hareket-topla.sh` | hareket gönderiminin ardından `hareket_sayac.py --gonder`; 0089 uygulanmadıysa "sayaç GÖNDERİLMEDİ" yazar, 0 döner |
+| Anlık gönderim (K24) | `hareket_sayac.py --izle` · `tools/launchd/hareket-anlik.sh` · `app.recla.hareket-anlik.plist` (depoda, YÜKLENMEDİ) | olay tetikli: en çok 55 sn'de bir döküm köklerinin ve defterin imzası (yalnız stat, ~0,9 sn) + ps'li koşan ve son 60 sn; değiştiyse hafif tur (git · akış · arşiv YOK; durumları son tam turdan taşınır) + sürüm 5 paketi. Değişim yoksa tur da gönderim de yok. 29 Eyl ölçümü (gerçek dökümler, defterin kopyası): tur 0,2-1,6 sn → yazımdan yayına < 60 sn. 900 sn toplayıcısı AYNEN |
+| Koşan (K25) | `ps_olc` · `ps_sinir` | döküm mtime'ı "koşan" der ama yazabilecek süreç ps'te yoksa koşan DÜŞER: üst oturum ≤ bu hesabın CLI süreci · alt ajan ve iş akışı CLI 0 ise 0 · robot ≤ başsız CLI (`-p`) · masaüstü uygulaması kapalıysa 0. Tarayıcı köprüsü (`--chrome-native-host`) ve uygulama sarmalayıcısı sayılmaz. 3 macOS hesabı ayrı sayılır, yalnız yerel özette ("bu hesap" / "öteki hesap N"; ad yok); ps okunamazsa ████. Yayına hesap adı ve süreç sayısı gitmez (0089 anlık kümesi değişmedi) |
 
 ```bash
 python3 tools/kur/hareket_sayac.py --kuru                       # bir tur + özet (yalnız yerel defter yazılır; ilk tur ~2 dk, sonra ~1-3 sn)
 python3 tools/kur/hareket_sayac.py --kuru --json                # sayac.json + anlik.json biçimi + sürüm 5 paketi
 kasa.sh n8n-api -- python3 tools/kur/hareket_sayac.py --yaz tools/kur/sayac-son.json   # basılı son durum (yürütmeler dahil)
-python3 tools/kur/hareket_sayac.py --sina                       # kırmızı/yeşil 54 (sahte kökler; defter kaybı T5 · T6 · T7 · T8, kopya döküm dahil)
+python3 tools/kur/hareket_sayac.py --sina                       # kırmızı/yeşil 68 (sahte kökler + sahte ps; defter kaybı T5-T8, kopya döküm, K24 izle, K25 ps)
+python3 tools/kur/hareket_sayac.py --izle --kuru --tur 3 --aralik 20   # anlık gönderici, ağ yok: her değişimde gidecek paketin özeti
+kasa.sh robot-hareket -- python3 tools/kur/hareket_sayac.py --izle --aralik 55   # anlık gönderici (launchd bunu koşar; 0089 şart)
 python3 tools/kur/hareket_arsiv.py [--gun 30] [--kopyala|--uygula]   # varsayılan kuru; --sina 9
 PGHOST_ARG="-h 127.0.0.1 -p <port> -U postgres" python3 supabase/tests/robot_hareket_sayac_sinama.py <db>   # 0089: 58
 ```
@@ -314,3 +318,9 @@ kalsın mı · sayaç kartının kendisi (mevcut sınıflarla yeni kart; "sayıl
 öteki iki macOS hesabının dökümleri (okunur durumda; içerik okunmadı) ·
 `cleanupPeriodDays` (ayar değişikliği bu işin dışında) · 60 sn anlık kadansı (bugün 15 dk; 60 sn'yi otomasyon sunucusu üzerinden göndermek
 günde 1.440 yürütme ekler, doğrudan yazma yolu ayrı karar).
+**Anlık gönderim · kurulum (kullanıcı adımı, 0089 canlıya çıktıktan SONRA):** `--izle` yalnız değişim olan dakikada gönderir; sürekli
+hareketli bir günde en çok 1.440 yürütme (dakikada 1), sessiz saatlerde 0. Günlük satırı değişim başına bir (29 Eyl ölçümü ≈ 0,6 KB;
+en çok ≈ 0,9 MB/gün).
+`sed -e "s#__DEPO__#$HOME/.recla/hareket-toplayici#g" -e "s#__HOME__#$HOME#g" tools/launchd/app.recla.hareket-anlik.plist > ~/Library/LaunchAgents/app.recla.hareket-anlik.plist`
+→ `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/app.recla.hareket-anlik.plist` → `tail -f ~/Library/Logs/recla-hareket-anlik.log`
+(beklenen: "ilk yoklama … gönderildi → 200"). Geri alma: `launchctl bootout gui/$(id -u)/app.recla.hareket-anlik`.
