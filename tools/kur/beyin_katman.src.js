@@ -325,8 +325,8 @@
   // tam metin tuvalin erişilebilir adında ve title'da kalır (veri gelince satır uzayıp alttaki içeriği kaydırmasın)
   Bant.prototype.durumBas = function (parca) {
     var tam = parca.join(" · "), sinir = this.tv.clientWidth < 560 ? 108 : 250, g = [];
-    // ana sayfa şeridi (bb-ana): iki satırlık kutu; sınır kutunun genişliğinden (mono ~0,62 em), sığmayan parça yazılmaz (kesik "…" 0)
-    if (this.el.classList.contains("bb-ana") && this.durumEl.clientWidth) { var fs = parseFloat(getComputedStyle(this.durumEl).fontSize) || 13; sinir = Math.floor(this.durumEl.clientWidth / (fs * .62)) * 2 - 8; }
+    // ana sayfa şeridi (bb-ana) + /app şeridi (bb-app): iki satırlık kutu; sınır kutunun genişliğinden (mono ~0,62 em), sığmayan parça yazılmaz (kesik "…" 0)
+    if ((this.el.classList.contains("bb-ana") || this.el.classList.contains("bb-app")) && this.durumEl.clientWidth) { var fs = parseFloat(getComputedStyle(this.durumEl).fontSize) || 13; sinir = Math.floor(this.durumEl.clientWidth / (fs * .62)) * 2 - 8; }
     parca.forEach(function (x) { if (!g.length || (g.join(" · ") + " · " + x).length <= sinir) g.push(x); });
     this.durumYazi = g.join(" · "); this.durumEl.textContent = this.durumYazi; this.durumEl.title = tam;
     this.tv.setAttribute("aria-label", T().baslik + ": " + tam);

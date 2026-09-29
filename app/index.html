@@ -781,6 +781,10 @@ html:root[data-pp="p4"][data-theme="dark"]{--bg:#111113!important;--kart:#1C1C1E
 .c-kalem .i{width:20px;height:20px}
 .c-duzen{font:inherit;font-size:16px;line-height:1.35;color:var(--etiket);background:var(--kart2);border:0;border-radius:10px;padding:8px 10px;min-height:88px;resize:vertical;outline:1.5px solid var(--kirmizi);box-sizing:border-box;width:100%}
 @media (prefers-reduced-motion:reduce){.rh-ic i{opacity:0!important;animation:none!important}.rh.kz-robot{animation:none}}
+/* ADIM 4: /app Recla Beyni şeridinde durum satırı kesilmez ("MON…" 0, 375 ölçümü): iki satır, yükseklik sabit; beyin-katman.js sığan parçayı basar */
+html .bb-app .bb-durum{align-items:flex-start}
+html .bb-app .bb-durum i{margin-top:4px}
+html .bb-app .bb-durum span{white-space:normal;text-overflow:clip;overflow:hidden;display:block;height:2.8em;line-height:1.4;overflow-wrap:normal;-webkit-line-clamp:unset;line-clamp:none}
 </style>
 <div id="kok"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>

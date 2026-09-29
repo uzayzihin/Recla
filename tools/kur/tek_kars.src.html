@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Karşılaştırma · en eski, mevcut, güncel · Recla</title>
+<style>
+/* Tek prototip ADIM 4 · S10 karşılaştırma (şef 1495f1d1 · 29 Eyl) · YALNIZ PROTOTİP · kaynak tools/kur/tek_kars.src.html → kur_tek_kars.py
+   Claude iPhone renk seti (PB v2 site ölçümü): zemin #F9F9F7/#151515 · kart #FFFFFF/#20201F · ayırıcı #E6E6E6/#363635 · metin #0B0B0B/#F0EFEC */
+:root{--zemin:#F9F9F7;--kart:#FFFFFF;--cizgi:#E6E6E6;--metin:#0B0B0B;--soluk:#6E6D68;--cip:#EFEEEA;--vurgu:#C85A3A;--iyi:#1F7A3A;--kotu:#B3261E;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--zemin:#151515;--kart:#20201F;--cizgi:#363635;--metin:#F0EFEC;--soluk:#9C9A93;--cip:#2A2A29;--vurgu:#E07A57;--iyi:#6FC48A;--kotu:#F28B82;color-scheme:dark}}
+:root[data-theme="dark"]{--zemin:#151515;--kart:#20201F;--cizgi:#363635;--metin:#F0EFEC;--soluk:#9C9A93;--cip:#2A2A29;--vurgu:#E07A57;--iyi:#6FC48A;--kotu:#F28B82;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--zemin);color:var(--metin)}
+body{font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+main{max-width:1440px;margin:0 auto;padding:12px 16px 64px}
+h1{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:14px 0 8px}
+h2{font-size:20px;margin:28px 0 10px;letter-spacing:-.01em}
+h3{font-size:15px;font-weight:600;color:var(--soluk);margin:18px 0 8px}
+p{margin:0 0 8px}
+a{color:inherit;text-underline-offset:3px}
+code,.mono{font-family:var(--mono);font-size:.86em}
+.soz{border-left:3px solid var(--cizgi);padding:2px 0 2px 12px;margin:10px 0}
+.yorum{color:var(--soluk);font-size:15px}
+.kunye{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin:14px 0}
+.kunye > div{background:var(--kart);border:1px solid var(--cizgi);border-radius:18px;padding:12px 14px;font-size:15px;min-width:0}
+.kunye b{display:block;font-size:17px;margin-bottom:4px}
+.kunye small{display:block;color:var(--soluk);font-size:13px;overflow-wrap:anywhere}
+.kunye .ac{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px}
+.arac{position:sticky;top:var(--rc-h,0px);z-index:5;background:var(--zemin);border-bottom:1px solid var(--cizgi);padding:8px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.grup{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.grup > span{font-size:13px;color:var(--soluk);margin-right:2px}
+.arac button,.ilerle button{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);color:var(--metin);font:inherit;font-size:15px;cursor:pointer}
+.arac button[aria-pressed="true"]{background:var(--metin);color:var(--zemin);border-color:var(--metin)}
+.arac button:active,.ilerle button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #34C759;outline-offset:2px}
+[hidden]{display:none!important}
+/* yan yana: her satır bir ekran, her sütun bir sürüm; dar ekranda sütunlar yatay kayar, sürüm başlıkları yapışkan (kaydırmayla eşli) */
+.yuzeyler{display:grid;gap:8px 24px}
+@media (min-width:1100px){.yuzeyler.iki{grid-template-columns:1fr 1fr}}
+.yuzey{min-width:0}
+.bas{position:sticky;top:calc(var(--rc-h,0px) + var(--arac-h,0px));z-index:4;background:var(--zemin);overflow:hidden;border-bottom:1px solid var(--cizgi)}
+.bas-ic,.sat-ic{display:grid;grid-template-columns:repeat(3,minmax(var(--sut,150px),1fr));gap:10px}
+.bas-ic > div{padding:8px 0;font-weight:600;font-size:15px;min-width:0}
+.bas-ic small{display:block;font:400 12px/1.3 var(--mono);color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kay{overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+.kay::-webkit-scrollbar{height:0}
+.sat{padding:10px 0 14px;border-bottom:1px solid var(--cizgi)}
+.sat-ad{font-weight:600;font-size:15px;margin:0 0 8px;position:sticky;left:0;display:inline-block;max-width:calc(100vw - 32px)}
+.sat-ic > *{scroll-snap-align:start;min-width:0}
+figure{margin:0}
+.gor{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--cizgi);background:var(--kart);cursor:zoom-in}
+figcaption{font-size:12px;color:var(--soluk);margin-top:5px;font-family:var(--mono);overflow-wrap:anywhere}
+.yok{border:1px dashed var(--cizgi);border-radius:14px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:12px;font-size:13px;color:var(--soluk);background:transparent}
+.yok b{font-family:var(--mono);color:var(--metin);font-size:15px}
+@media (max-width:700px){.bas-ic,.sat-ic{grid-template-columns:repeat(3,78vw)}.bas-ic{padding-right:12px}.arac{position:static}.rsat{grid-template-columns:1fr}.rsat > span{padding-top:0}}
+/* tek tek: tam genişlik, yana kaydırılarak sırayla */
+.tek-serit{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:16px;overscroll-behavior-x:contain}
+.tek-serit::-webkit-scrollbar{height:0}
+.slayt{flex:0 0 100%;scroll-snap-align:center;min-width:0}
+.slayt .ku{font-size:15px;margin:6px 0 10px;min-height:44px}
+.slayt .ku b{font-size:17px}
+.slayt .ku small{display:block;color:var(--soluk);font:12px/1.4 var(--mono)}
+.slayt .gor,.slayt .yok{margin:0 auto}
+.slayt.t375 .gor,.slayt.t375 .yok{max-width:430px}
+.slayt .yok{aspect-ratio:375/812;max-width:430px}
+.ilerle{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.ilerle .say{font-family:var(--mono);font-size:13px;color:var(--soluk)}
+/* renkler */
+.renk-tablo{display:grid;gap:14px}
+@media (min-width:900px){.renk-tablo.iki{grid-template-columns:1fr 1fr}}
+.rkart{background:var(--kart);border:1px solid var(--cizgi);border-radius:18px;padding:12px 14px;min-width:0}
+.rkart h3{margin:0 0 8px;color:var(--metin);font-size:17px}
+.rsat{display:grid;grid-template-columns:92px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--cizgi);align-items:start}
+.rsat:first-of-type{border-top:0}
+.rsat > span{font-size:13px;color:var(--soluk);padding-top:4px}
+.kareler{display:flex;flex-wrap:wrap;gap:8px}
+.kare{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 8px 4px 4px;border:1px solid var(--cizgi);border-radius:12px;background:transparent;color:var(--metin);font:12px/1.2 var(--mono);cursor:pointer}
+.kare i{width:34px;height:34px;border-radius:9px;border:1px solid rgba(128,128,128,.35);flex:none}
+.kare small{display:block;color:var(--soluk);font-family:-apple-system,system-ui,sans-serif}
+.olcu{font-size:14px}
+.olcu .iyi{color:var(--iyi)}.olcu .kotu{color:var(--kotu)}
+.palet{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+dialog{border:0;padding:0;background:transparent;max-width:min(94vw,1280px);max-height:94vh}
+dialog img{width:100%;height:auto;border-radius:14px;display:block}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+.dkare{width:min(80vw,420px);aspect-ratio:1;border-radius:28px;display:flex;align-items:flex-end;padding:18px;font:600 22px/1.2 var(--mono)}
+.not{font-size:13px;color:var(--soluk)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Karşılaştırma</h1>
+  <p>En eski · mevcut canlı · güncel prototip. recla.app ve /app, aynı ekranlar; yan yana, tek tek, renkler yan yana. Telefonda sütunlar yana kayar.</p>
+  <p class="soz">"en eskisini de mevcutu da protopi de birlikte gorerek hem de tek tek gorerek degerlendirmek istiyorum / renkleri de tek tek yan yana gormek istriyorum" <span class="not">(28 Eyl 06:35)</span></p>
+  <div class="kunye" id="kunye"></div>
+  <p class="yorum" id="yorum-eski"></p>
+  <div class="arac" id="arac">
+    <div class="grup" role="group" aria-label="Kip"><span>Kip</span><button type="button" data-kip="yan">Yan yana</button><button type="button" data-kip="tek">Tek tek</button><button type="button" data-kip="renk">Renkler</button></div>
+    <div class="grup" role="group" aria-label="Yüzey"><span>Yüzey</span><button type="button" data-yuzey="site">recla.app</button><button type="button" data-yuzey="app">/app</button><button type="button" data-yuzey="ikisi">İkisi</button></div>
+    <div class="grup" role="group" aria-label="Genişlik"><span>Genişlik</span><button type="button" data-w="375">375</button><button type="button" data-w="1280">1280</button></div>
+    <div class="grup" role="group" aria-label="Tema"><span>Tema</span><button type="button" data-tema="acik">Açık</button><button type="button" data-tema="koyu">Koyu</button></div>
+  </div>
+  <section id="yan" aria-label="Yan yana"></section>
+  <section id="tek" aria-label="Tek tek" hidden></section>
+  <section id="renk" aria-label="Renkler" hidden></section>
+  <dialog id="buyut"><div id="buyut-ic"></div></dialog>
+</main>
+<script>
+(() => {
+  const V = __VERI__;
+  const SURUM = [["eski", "En eski"], ["mevcut", "Mevcut canlı"], ["guncel", "Güncel prototip"]];
+  const YUZ = {site: "recla.app", app: "/app"};
+  const K = V.kunye, d = document;
+  const el = (t, a = {}, ...c) => { const e = d.createElement(t); for (const [k, v] of Object.entries(a)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); } c.forEach(x => x != null && e.append(x)); return e; };
+  const kisa = {eski: {site: K.eski.site.sha + " · " + K.eski.site.tarih, app: K.eski.app.sha + " · " + K.eski.app.tarih},
+    mevcut: {site: "canlı · sha256 " + K.mevcut.canli_bas["/"], app: "canlı · sha256 " + K.mevcut.canli_bas["/app"]},
+    guncel: {site: "prototip/tek " + K.guncel.sha, app: "prototip/tek " + K.guncel.sha}};
+
+  // ── künye ──
+  const P = K.guncel.adres;
+  d.getElementById("kunye").append(
+    el("div", {}, el("b", {text: "En eski"}), el("span", {text: "recla.app " + K.eski.site.sha + " · " + K.eski.site.tarih}), el("small", {text: K.eski.site.not}), el("span", {text: "/app " + K.eski.app.sha + " · " + K.eski.app.tarih}), el("small", {text: K.eski.app.not}), el("small", {text: "Canlı aç: yok (statik kopya kurulmadı); yalnız görüntü."})),
+    el("div", {}, el("b", {text: "Mevcut canlı"}), el("span", {text: "recla.app · çekim " + K.mevcut.saat_bas + " → " + K.mevcut.saat_son}),
+      el("small", {text: "sha256 / " + K.mevcut.canli_bas["/"] + " · /app " + K.mevcut.canli_bas["/app"] + " · /yatirimci " + K.mevcut.canli_bas["/yatirimci"] + " · /robots " + K.mevcut.canli_bas["/robots"] + (K.mevcut.degismedi ? " · çekim boyunca değişmedi" : " · çekim sırasında DEĞİŞTİ")}),
+      el("small", {text: "/app girişli ekranlar: main kopyası, sahte oturum (sha256 " + K.mevcut.main_app + (K.mevcut.main_app_esit ? " = canlı" : " ≠ canlı") + "); müşteri satırları örnek"}),
+      el("div", {class: "ac"}, el("a", {href: "https://recla.app/", text: "recla.app"}), el("a", {href: "https://recla.app/app", text: "recla.app/app"}))),
+    el("div", {}, el("b", {text: "Güncel prototip"}), el("span", {text: "prototip/tek · " + K.guncel.sha + " · " + K.guncel.saat}), el("small", {text: P}),
+      el("div", {class: "ac"}, el("a", {href: "/", text: "recla.app"}), el("a", {href: "/app", text: "/app"}), el("a", {href: "/?palet=p4", text: "?palet=p4"}), el("a", {href: "/palet", text: "/palet"}))));
+  d.getElementById("yorum-eski").textContent = "yorum: \"en eski recla.app\" iki türlü okunur. 0adbd21 (16 May) döneminde recla.app/ adresinde PWA'nın kendisi duruyordu; ana sayfanın ilk hâli 899a7e2 (22 Eyl). Bu sayfada recla.app sütunu 899a7e2'yi, /app sütunu 0adbd21'i gösterir.";
+
+  // ── durum (derin bağlantı: #yan/ikisi/375/acik · #tek/app/cekmece/guncel/375/acik · #renk/acik) ──
+  const D = {kip: "yan", yuzey: "ikisi", w: 375, tema: "acik", ekran: null, surum: null};
+  function oku() {
+    const h = decodeURIComponent(location.hash.slice(1)).split("/");
+    if (["yan", "tek", "renk"].includes(h[0])) D.kip = h[0];
+    if (D.kip === "renk") { if (h[1] === "koyu" || h[1] === "acik") D.tema = h[1]; return; }
+    if (["site", "app", "ikisi"].includes(h[1])) D.yuzey = h[1];
+    let i = 2;
+    if (D.kip === "tek") { if (h[2]) D.ekran = h[2]; if (h[3]) D.surum = h[3]; i = 4; }
+    if (h[i] === "375" || h[i] === "1280") D.w = +h[i];
+    if (h[i + 1] === "acik" || h[i + 1] === "koyu") D.tema = h[i + 1];
+  }
+  const hashYaz = () => { const h = D.kip === "renk" ? "#renk/" + D.tema : D.kip === "tek" ? `#tek/${D.yuzey}/${D.ekran || ""}/${D.surum || ""}/${D.w}/${D.tema}` : `#yan/${D.yuzey}/${D.w}/${D.tema}`; history.replaceState(null, "", h); };
+  const hucre = (y, e, s) => V.gorsel.find(g => g.yuzey === y && g.ekran === e && g.surum === s && g.w === D.w && g.tema === D.tema);
+  const ekranlar = y => V[y];
+  const yuzeyler = () => D.yuzey === "ikisi" ? ["site", "app"] : [D.yuzey];
+  function gorsel(g, buyuk) {
+    const alt = `${SURUM.find(x => x[0] === g.surum)[1]} · ${YUZ[g.yuzey]} · ${g.ad} · ${g.w} · ${g.tema === "acik" ? "açık" : "koyu"}`;
+    if (!g.dosya) return el("div", {class: "yok", style: `aspect-ratio:${g.w === 375 ? "375/812" : "1280/800"}`}, el("b", {text: "████"}), el("span", {text: g.sebep}));
+    return el("img", {class: "gor", src: g.dosya, alt, loading: buyuk ? "eager" : "lazy", width: g.w === 375 ? "563" : "1280", height: g.w === 375 ? "1219" : "800", "data-buyut": g.dosya});
+  }
+
+  // ── yan yana ──
+  function yan() {
+    const kok = d.getElementById("yan"); kok.replaceChildren();
+    const ys = yuzeyler(), sar = el("div", {class: "yuzeyler" + (ys.length === 2 ? " iki" : "")});
+    const sut = D.w === 375 ? (ys.length === 2 ? 120 : 200) : (ys.length === 2 ? 170 : 300);
+    for (const y of ys) {
+      const bolum = el("div", {class: "yuzey", style: `--sut:${sut}px`});
+      const basIc = el("div", {class: "bas-ic"}); SURUM.forEach(([s, ad]) => basIc.append(el("div", {}, el("span", {text: ad}), el("small", {text: kisa[s][y]}))));
+      const bas = el("div", {class: "bas"}, basIc), kay = el("div", {class: "kay"});
+      const tablo = el("div", {});
+      for (const [e, ad] of ekranlar(y)) {
+        const ic = el("div", {class: "sat-ic"});
+        SURUM.forEach(([s, sad]) => { const g = hucre(y, e, s); ic.append(el("figure", {}, gorsel(g), el("figcaption", {text: sad + " · " + (g.dosya ? kisa[s][y].split(" · ")[0] : "yok")}))); });
+        tablo.append(el("div", {class: "sat", id: `yan-${y}-${e}`}, el("p", {class: "sat-ad"}, el("a", {href: `#tek/${y}/${e}/guncel/${D.w}/${D.tema}`, text: ad}), el("span", {class: "not", text: "  · tek tek aç"})), ic));
+      }
+      kay.append(tablo);
+      kay.addEventListener("scroll", () => { basIc.style.transform = `translateX(${-kay.scrollLeft}px)`; }, {passive: true});
+      bolum.append(el("h2", {text: YUZ[y] + " · " + ekranlar(y).length + " ekran"}), bas, kay);
+      sar.append(bolum);
+    }
+    kok.append(sar, fark());
+  }
+  // Claude iPhone referansı ↔ güncel (pb-v2-site'ın 5 açık farkı, ADIM 4'te kapandı)
+  function fark() {
+    const s = el("div", {}, el("h2", {text: "Claude iPhone referansı ↔ güncel çekmece (5 fark)"}),
+      el("p", {class: "not", text: "Referans: kullanıcının ekran görüntüleri (28 Eyl 06:47 ve 22:33), oturum listesi kırpıldı. Kapanan farklar: menü simgesi (üç çizgi, boyları kısalır) · çekmece başı serif · X yerine arama yuvarlağı · altta hesap yuvarlağı ve dar koyu hap · sayfa sağa itilen yuvarlak kart, karartma yok."}));
+    const g = el("div", {class: "sat-ic", style: "--sut:150px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"});
+    const ref = [["ref-cekmece-ust", "Referans · çekmece üstü (açık)"], ["ref-cekmece-alt", "Referans · çekmece altı (açık)"], ["ref-cekmece-koyu", "Referans · çekmece (koyu)"], ["ref-ust", "Referans · üst çubuk"]];
+    ref.forEach(([f, a]) => g.append(el("figure", {}, el("img", {class: "gor", src: "/karsilastirma/gorsel/" + f + ".webp", alt: a, loading: "lazy", "data-buyut": "/karsilastirma/gorsel/" + f + ".webp"}), el("figcaption", {text: a}))));
+    for (const t of ["acik", "koyu"]) { const x = V.gorsel.find(v => v.yuzey === "site" && v.ekran === "menu" && v.surum === "guncel" && v.w === 375 && v.tema === t); if (x && x.dosya) g.append(el("figure", {}, el("img", {class: "gor", src: x.dosya, alt: "Güncel · menü açık · 375 · " + t, loading: "lazy", "data-buyut": x.dosya}), el("figcaption", {text: "Güncel · menü açık · 375 · " + (t === "acik" ? "açık" : "koyu")}))); }
+    s.append(g); return s;
+  }
+
+  // ── tek tek ──
+  function sira() { const o = []; for (const y of yuzeyler()) for (const [e] of ekranlar(y)) for (const [s] of SURUM) o.push(hucre(y, e, s)); return o.filter(Boolean); }
+  let tekGozlem = null;
+  function tek() {
+    const kok = d.getElementById("tek"); kok.replaceChildren();
+    const o = sira(); let i = Math.max(0, o.findIndex(g => g.ekran === D.ekran && g.surum === D.surum));
+    const serit = el("div", {class: "tek-serit", tabindex: "0", "aria-label": "Görüntüler, yana kaydır"});
+    o.forEach((g, j) => {
+      const sad = SURUM.find(x => x[0] === g.surum)[1];
+      serit.append(el("div", {class: "slayt t" + g.w, "data-i": String(j), id: `tek-${g.yuzey}-${g.ekran}-${g.surum}`},
+        el("div", {class: "ku"}, el("b", {text: sad}), el("span", {text: " · " + YUZ[g.yuzey] + " · " + g.ad}), el("small", {text: `${kisa[g.surum][g.yuzey]} · ${g.w} · ${g.tema === "acik" ? "açık" : "koyu"} · ${j + 1}/${o.length}`})),
+        gorsel(g, Math.abs(j - i) < 2)));
+    });
+    const say = el("span", {class: "say"}), geri = el("button", {type: "button", text: "← Önceki"}), ileri = el("button", {type: "button", text: "Sonraki →"});
+    const git = (j, anim) => { j = (j + o.length) % o.length; serit.children[j].scrollIntoView({behavior: anim ? "smooth" : "instant", inline: "center", block: "nearest"}); };
+    geri.onclick = () => git(i - 1, true); ileri.onclick = () => git(i + 1, true);
+    kok.append(el("div", {class: "ilerle"}, geri, ileri, say), serit);
+    if (tekGozlem) tekGozlem.disconnect();
+    tekGozlem = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting && x.intersectionRatio > .6) { i = +x.target.dataset.i; const g = o[i]; D.ekran = g.ekran; D.surum = g.surum; say.textContent = `${i + 1} / ${o.length}`; hashYaz(); const im = x.target.nextElementSibling && x.target.nextElementSibling.querySelector("img"); if (im) im.loading = "eager"; } }), {root: serit, threshold: [.6]});
+    [...serit.children].forEach(c => tekGozlem.observe(c));
+    requestAnimationFrame(() => git(i, false));
+    kok.onkeydown = ev => { if (ev.key === "ArrowRight") { git(i + 1, true); ev.preventDefault(); } else if (ev.key === "ArrowLeft") { git(i - 1, true); ev.preventDefault(); } };
+  }
+
+  // ── renkler ──
+  const kare = (hex, ad, alt) => { const b = el("button", {type: "button", class: "kare", "data-kare": hex || "", "data-ad": ad}); const i = el("i"); if (hex) i.style.background = hex.split(" ")[0]; b.append(i, el("span", {}, el("span", {text: hex || "████"}), el("small", {text: ad + (alt ? " · " + alt : "")}))); return b; };
+  function surumKart(y, s, t) {
+    const r375 = V.renk.find(x => x.yuzey === y && x.surum === s && x.w === 375 && x.tema === t), r = V.renk.find(x => x.yuzey === y && x.surum === s && x.w === 1280 && x.tema === t);
+    const k = el("div", {class: "rkart"}, el("h3", {text: SURUM.find(x => x[0] === s)[1] + " · " + YUZ[y] + " · " + (t === "acik" ? "açık" : "koyu")}), el("div", {class: "not", text: kisa[s][y]}));
+    if (!r) { k.append(el("p", {class: "yok", text: "████ bu sürümde bu yüzeyin ekranı çekilmedi"})); return k; }
+    const ks = el("div", {class: "kareler"}, kare(r.zemin, "zemin"), kare(r.kart, "kart"), kare(r.metin, "metin"), kare(r.vurgu, "vurgu"), kare(r.isaret, "işaret"));
+    if (r.cta) ks.append(kare(r.cta.bg, "CTA", r.cta.metin), kare(r.cta.yazi, "CTA yazısı"));
+    if (r.gonder) ks.append(kare(r.gonder, "gönder yuvarlağı"));
+    const aa = x => x ? el("span", {class: x.oran >= 4.5 ? "iyi" : "kotu", text: x.oran + (x.oran >= 4.5 ? " (AA geçer)" : " (AA altında)")}) : el("span", {text: "████ CTA bulunamadı"});
+    const yer = el("div", {class: "olcu"}, el("p", {}, el("b", {text: "Renklerin yandığı yer (1280): "}), el("span", {text: r.alan.toLocaleString("tr-TR") + " px² · " + r.n + " öğe · büyük dolgu (40×20 ve üstü) " + r.buyuk})),
+      el("div", {class: "kareler"}, ...r.renkler.map(([h, a]) => kare(h, a.toLocaleString("tr-TR") + " px²"))),
+      el("p", {class: "not", text: r.ornek.join(" · ") || "doygun dolgu 0"}),
+      el("p", {}, el("b", {text: "CTA yazı kontrastı: "}), aa(r.cta), el("span", {text: " (1280)"}), r375 ? el("span", {}, el("span", {text: " · 375: "}), aa(r375.cta)) : null));
+    k.append(el("div", {class: "rsat"}, el("span", {text: "Kareler"}), ks), el("div", {class: "rsat"}, el("span", {text: "Ölçüm"}), yer));
+    return k;
+  }
+  function renk() {
+    const kok = d.getElementById("renk"); kok.replaceChildren();
+    kok.append(el("p", {class: "not", text: "Kareler yan yana; bir kareye dokununca tek başına büyür. Ölçüm tarayıcıdan (hesaplanan stil): zemin = gövde arka planı · vurgu = sayfanın vurgu jetonu · CTA = ilk ekranda zeminden ayrılan en büyük düğme · renklerin yandığı yer = doygun arka planlı görünür öğelerin toplam alanı (prototip şeridi hariç)."}));
+    for (const y of ["site", "app"]) {
+      kok.append(el("h2", {text: YUZ[y]}));
+      for (const s of SURUM.map(x => x[0])) kok.append(el("div", {class: "renk-tablo iki", style: "margin-bottom:14px"}, surumKart(y, s, "acik"), surumKart(y, s, "koyu")));
+    }
+    // kullanıcının rengi + paletler (P0-P4 · PPB)
+    kok.append(el("h2", {text: "Paletler · #FF0033 · P0-P4 · PPB"}),
+      el("p", {class: "soz", text: "\"rengimiz de buydu cani ver bizim renge cani goruyon mu renk nasil canli yasiyor resmen\" (28 Eyl 06:29) · \"uc ilke robotuna verdigim rengi de gormek istiyorum.\" (28 Eyl 06:52)"}),
+      el("div", {class: "kareler", style: "margin-bottom:12px"}, kare("#FF0033", "kullanıcının karesi (06:29)", "beyaz yazı 3,96"), kare("#E0002E", "aynı ton, beyaz yazı AA", "4,97 · ikinci hâl")));
+    const pg = el("div", {class: "palet"});
+    for (const p of V.palet) {
+      const k = el("div", {class: "rkart"}, el("h3", {text: p.ad + (p.id === "ppb" ? " · varsayılan" : "")}), el("p", {class: "not", text: p.not}));
+      for (const t of ["acik", "koyu"]) {
+        const x = p.tema[t], ks = el("div", {class: "kareler"}, kare(x.zemin, "zemin"), kare(x.kart, "kart"), kare(x.metin, "metin"), kare(x.vurgu, "vurgu"), kare(x.cta, "CTA"), kare(x.ctay, "CTA yazısı"));
+        if (x.app) ks.append(kare(x.app.v, "/app vurgu"), kare(x.app.cta, "/app CTA"));
+        const aa = p.aa.filter(a => a.tema === t).map(a => `${a.yuzey} ${a.on}/${a.arka} ${String(a.oran).replace(".", ",")}${a.gecti ? "" : " (AA altında)"}`).join(" · ");
+        k.append(el("div", {class: "rsat"}, el("span", {text: t === "acik" ? "açık" : "koyu"}), el("div", {}, ks, el("p", {class: "not", text: "CTA kontrastı: " + (aa || "████")}))));
+      }
+      k.append(el("a", {href: "/?palet=" + p.id, text: "sitede aç"}), el("span", {text: " · "}), el("a", {href: "/app?palet=" + p.id, text: "/app'te aç"}));
+      pg.append(k);
+    }
+    kok.append(pg);
+  }
+
+  // ── çizim + anahtarlar ──
+  function ciz() {
+    for (const b of d.querySelectorAll("[data-kip]")) b.setAttribute("aria-pressed", String(b.dataset.kip === D.kip));
+    for (const b of d.querySelectorAll("[data-yuzey]")) { b.setAttribute("aria-pressed", String(b.dataset.yuzey === D.yuzey)); b.disabled = D.kip === "renk"; }
+    for (const b of d.querySelectorAll("[data-w]")) { b.setAttribute("aria-pressed", String(+b.dataset.w === D.w)); b.disabled = D.kip === "renk"; }
+    for (const b of d.querySelectorAll("[data-tema]")) b.setAttribute("aria-pressed", String(b.dataset.tema === D.tema));
+    ["yan", "tek", "renk"].forEach(k => { d.getElementById(k).hidden = D.kip !== k; });
+    if (D.kip === "yan") yan(); else if (D.kip === "tek") tek(); else renk();
+    hashYaz();
+  }
+  d.getElementById("arac").addEventListener("click", ev => {
+    const b = ev.target.closest("button"); if (!b) return;
+    if (b.dataset.kip) D.kip = b.dataset.kip; if (b.dataset.yuzey) D.yuzey = b.dataset.yuzey; if (b.dataset.w) D.w = +b.dataset.w; if (b.dataset.tema) D.tema = b.dataset.tema;
+    ciz();
+  });
+  const arac = d.getElementById("arac"); const ah = () => d.documentElement.style.setProperty("--arac-h", (getComputedStyle(arac).position === "sticky" ? arac.offsetHeight : 0) + "px"); ah(); addEventListener("resize", ah);
+  const dlg = d.getElementById("buyut"), dic = d.getElementById("buyut-ic");
+  d.addEventListener("click", ev => {
+    const i = ev.target.closest("img[data-buyut]"), k = ev.target.closest("[data-kare]");
+    if (i) { dic.replaceChildren(el("img", {src: i.dataset.buyut, alt: i.alt})); dlg.showModal(); }
+    else if (k && k.dataset.kare) { const h = k.dataset.kare.split(" ")[0]; const x = el("div", {class: "dkare", style: `background:${h}`}); const Lm = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; const n = parseInt(c.slice(1, 7), 16); return .2126 * f(n >> 16 & 255) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); }; x.style.color = Lm(h) > .18 ? "#0B0B0B" : "#FFFFFF"; x.textContent = h + " · " + k.dataset.ad; dic.replaceChildren(x); dlg.showModal(); }
+    else if (ev.target === dlg || ev.target.closest("#buyut-ic")) dlg.close();
+  });
+  addEventListener("hashchange", () => { oku(); ciz(); });
+  oku(); ciz();
+})();
+</script>
+<script src="/prototip/serit.js" defer></script>
+</body>
+</html>
