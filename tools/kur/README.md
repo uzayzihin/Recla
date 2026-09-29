@@ -270,9 +270,10 @@ yeni ya da değişen). Basılı son durum (`hareket-son.json`) tazelenmedi (robo
 
 ## Asla azalmayan sayaç · `/robots/sayac.json` + `/robots/anlik.json` (29 Eyl, S22 · 0089)
 
-Kullanıcı (birebir): *"LOG EVERYTHING - EVERY ACTION AUDITABLE"* · *"dalga mi geciyorsun son gunlerde milyonlarca hareket oldu bir sey
-degismiyor robots sayfasinda"* · *"25- CANLI PLANINDA MILYARLARCA CIKIYORDU O 4 GUN ONCEKI PLAN SU AN 10 MILYARLARCA CIKMASI LAZIM"* ·
-26 Eyl: *"sayac asla eksilmeden surekli artacak ama altindaki log u arsivlicez zamanla"*. Ölçüm (29 Eyl 05:3x): canlı `/robots/hareket.json`
+Kullanıcı (birebir; döküm 1495f1d1, 29 Eyl 05:26-05:27, `soz_topla.py bul`): *"LOG EVERYTHING - EVERY ACTION AUDITABLE"* ·
+*"dalga mi geciyorsun son gunlerde milyonlarca hareket oldu bir sey degismiyor robots sayfasinda"* · *"25- CANLI PLANINDA MILYARLARCA
+CIKIYORDU O 4 GUN ONCEKI PLAN SU AN 10 MILYARLARCA CIKMASI LAZIM"*. Plan (söz alıntısı değil): K22 · K23, sayaç asla eksilmez, altındaki
+log zamanla arşivlenir (`25-CANLI-PLAN.md` Context :427; oradaki 26 Eyl "birebir" sözünün döküm karşılığı yok, 538 döküm: 0). Ölçüm (29 Eyl 05:3x): canlı `/robots/hareket.json`
 7 günde 734 satır; aynı 7 günde dökümlerde 88.759 tekil araç çağrısı ve 18,45 milyar tekil jeton. `sayac.json` / `anlik.json` 404'tü.
 
 | Parça | Dosya | İş |

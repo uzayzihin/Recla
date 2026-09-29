@@ -1,8 +1,9 @@
 // Asla azalmayan hareket sayacı (S22 · D1 · 0089): toplayıcı (tools/kur/hareket_sayac.py) ↔ göç ↔ okuma yolu ↔ basılı sayfalar.
 //
-// Neden (kullanıcı, birebir): "LOG EVERYTHING - EVERY ACTION AUDITABLE" (29 Eyl) · "dalga mi geciyorsun son gunlerde milyonlarca hareket
-// oldu bir sey degismiyor robots sayfasinda" · "25- CANLI PLANINDA MILYARLARCA CIKIYORDU O 4 GUN ONCEKI PLAN SU AN 10 MILYARLARCA
-// CIKMASI LAZIM" · 26 Eyl: "sayac asla eksilmeden surekli artacak ama altindaki log u arsivlicez zamanla". Bu dosya şunları ölçer:
+// Neden (kullanıcı, birebir; döküm 1495f1d1, 29 Eyl 05:26-05:27): "LOG EVERYTHING - EVERY ACTION AUDITABLE" · "dalga mi geciyorsun son
+// gunlerde milyonlarca hareket oldu bir sey degismiyor robots sayfasinda" · "25- CANLI PLANINDA MILYARLARCA CIKIYORDU O 4 GUN ONCEKI PLAN
+// SU AN 10 MILYARLARCA CIKMASI LAZIM". Plan (söz alıntısı değil): K22 · K23, sayaç asla eksilmez, altındaki log zamanla arşivlenir
+// (25-CANLI-PLAN Context :427; oradaki 26 Eyl sözünün döküm karşılığı yok, soz_topla bul 538 döküm: 0). Bu dosya şunları ölçer:
 //   1 · toplayıcının kendi kırmızı/yeşil sınaması: tamlık (N çağrı → N) · tekil jeton (iterations kopyası 0) · aynı dosya iki kez = aynı ·
 //       yarım satır bir kez · inode/baş özeti değişince çift sayım 0 · dosya silinince toplam düşmez · gizlilik (sır · e-posta · yol ·
 //       komut · müşteri adı · oturum kimliği yayında 0) · küçülen/yollu/metinli paket DURUR · git artımlı · defter kaybı (29 Eyl

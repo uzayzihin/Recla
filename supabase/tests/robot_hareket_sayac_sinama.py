@@ -2,8 +2,8 @@
 """
 Recla — ROBOT HAREKETİ · SAYAÇ SINAMASI  (0078 + 0082 + 0083 + 0088 + 0089, gerçek paketle)
 ==========================================================================================
-Kullanıcı (birebir): "LOG EVERYTHING - EVERY ACTION AUDITABLE" · "sayac asla eksilmeden surekli artacak ama altindaki log u
-arsivlicez zamanla". İki veritabanında koşar (robot_hareket_sinif_sinama.py düzeni):
+Kullanıcı (birebir; döküm 1495f1d1, 29 Eyl 05:26): "LOG EVERYTHING - EVERY ACTION AUDITABLE". Plan (söz alıntısı değil): K22, sayaç
+asla eksilmez (25-CANLI-PLAN Context :427; oradaki 26 Eyl sözünün döküm karşılığı yok). İki veritabanında koşar (robot_hareket_sinif_sinama.py düzeni):
 
   (A) YALITILMIŞ: <db>_sayac sıfırdan: shim → SUPABASE VARSAYILAN YETKİLERİ (anon'a her yeni tablo ve fonksiyon "grant all") →
       0078 → 0082 → 0083 → 0088 → 0089 (iki kez: yeniden koşulabilir). "anon sayaç tablolarına ve yazıcıya dokunamaz" iddiası yetki

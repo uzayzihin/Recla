@@ -1,10 +1,10 @@
 -- ============================================================================
 -- 0089 — ROBOT HAREKETİ · SAYAÇ (S22 · D1): asla azalmayan toplamlar · anlık · dakika özeti · yazıcı sürüm 5
 -- ============================================================================
--- Neden (kullanıcı, birebir): "LOG EVERYTHING - EVERY ACTION AUDITABLE" (29 Eyl 05:2x) · "dalga mi geciyorsun son gunlerde
---   milyonlarca hareket oldu bir sey degismiyor robots sayfasinda" · "25- CANLI PLANINDA MILYARLARCA CIKIYORDU O 4 GUN ONCEKI PLAN
---   SU AN 10 MILYARLARCA CIKMASI LAZIM" · 26 Eyl: "sayac asla eksilmeden surekli artacak ama altindaki log u arsivlicez zamanla"
---   (25-CANLI-PLAN:431 · K21 · K22 · K24 · S22).
+-- Neden (kullanıcı, birebir; döküm 1495f1d1, 29 Eyl 05:26-05:27): "LOG EVERYTHING - EVERY ACTION AUDITABLE" · "dalga mi geciyorsun
+--   son gunlerde milyonlarca hareket oldu bir sey degismiyor robots sayfasinda" · "25- CANLI PLANINDA MILYARLARCA CIKIYORDU O 4 GUN
+--   ONCEKI PLAN SU AN 10 MILYARLARCA CIKMASI LAZIM". Plan (söz alıntısı DEĞİL): 25-CANLI-PLAN K21 · K22 · K24 · S22, sayaç asla eksilmez,
+--   altındaki log zamanla arşivlenir (Context :427; oradaki 26 Eyl "birebir" sözünün döküm karşılığı yok, soz_topla bul 538 döküm: 0).
 --   Ölçüm (29 Eyl 05:3x): /robots/hareket.json 7 günde 734 satır; aynı 7 günde dökümlerde 88.759 tekil araç çağrısı, 18,45 milyar
 --   tekil jeton. /robots/sayac.json ve /robots/anlik.json 404: S22 hiç başlatılmamıştı (0084-0086 hiçbir dalda yok).
 --

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Hareket arşivi: eski dökümleri SIKIŞTIRIP $/_arsiv/log/ altına TAŞIR. Silme yok, sayaç etkilenmez.
 
-NEDEN (kullanıcı 26 Eyl, birebir): "sayac asla eksilmeden surekli artacak ama altindaki log u arsivlicez zamanla" (25-CANLI-PLAN:631,
-K22 · K23). Sayaç (tools/kur/hareket_sayac.py) her yanıtı, çağrıyı, dökümü defterine bir kez yazar ve yayına MAX(yüksek su, SUM) verir;
+NEDEN (plan, söz alıntısı DEĞİL): 25-CANLI-PLAN K22 · K23 (Context :427 ve karar tablosu): sayaç asla eksilmez, altındaki log zamanla
+arşivlenir. Planın orada "birebir" diye yazdığı 26 Eyl sözünün döküm karşılığı yok (soz_topla bul, 538 döküm: 0). Sayaç (tools/kur/hareket_sayac.py) her yanıtı, çağrıyı, dökümü defterine bir kez yazar ve yayına MAX(yüksek su, SUM) verir;
 döküm yerinden kalktığında defterdeki satırı ve imleci kalır, sayı düşmez. Bu betik yalnız dökümün YERİNİ değiştirir.
 
 KURAL (her dosya için, hepsi sağlanmazsa dosyaya DOKUNULMAZ):

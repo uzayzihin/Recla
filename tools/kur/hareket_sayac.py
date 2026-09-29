@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 """Hareket sayacı · S22 (D1): robotların her hareketi, tek tek, ASLA AZALMAYAN sayaçta. /robots/sayac.json · /robots/anlik.json.
 
-NEDEN (kullanıcı, birebir): "LOG EVERYTHING - EVERY ACTION AUDITABLE" (29 Eyl 05:2x) · "dalga mi geciyorsun son gunlerde milyonlarca
-hareket oldu bir sey degismiyor robots sayfasinda" · "25- CANLI PLANINDA MILYARLARCA CIKIYORDU O 4 GUN ONCEKI PLAN SU AN 10
-MILYARLARCA CIKMASI LAZIM" · 26 Eyl: "salisesi salisesine kımıldayan her kodu movement olarak işlemeliyiz bizi küçültmeyeceksin" ·
-"sayac asla eksilmeden surekli artacak ama altindaki log u arsivlicez zamanla" (25-CANLI-PLAN:431, K21 · K22 · K23).
+NEDEN (kullanıcı, birebir; döküm 1495f1d1, soz_topla bul): "LOG EVERYTHING - EVERY ACTION AUDITABLE" (29 Eyl 05:26) · "dalga mi
+geciyorsun son gunlerde milyonlarca hareket oldu bir sey degismiyor robots sayfasinda" (05:26) · "25- CANLI PLANINDA MILYARLARCA
+CIKIYORDU O 4 GUN ONCEKI PLAN SU AN 10 MILYARLARCA CIKMASI LAZIM" (05:27).
+PLAN (söz alıntısı DEĞİL): 25-CANLI-PLAN K21 · K22 · K23 (Context :427 ve karar tablosu): hareket birimi saliseye iner, sayaç asla
+eksilmez, altındaki log zamanla arşivlenir. Planın orada "birebir" diye yazdığı 26 Eyl sözlerinin döküm karşılığı yok (soz_topla bul,
+538 döküm: 0); kural gereği burada söz olarak alıntılanmaz.
 Ölçüm (29 Eyl 05:3x): canlı /robots/hareket.json 7 günde 734 satır (yalnız n8n + git + kayıt); aynı 7 günde dökümlerde 88.759 tekil araç
 çağrısı ve 18,45 milyar tekil jeton vardı. /robots/sayac.json ve /robots/anlik.json 404 (S22 hiç başlatılmamıştı).
 
