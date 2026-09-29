@@ -293,7 +293,9 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     if (b.dataset.kip) D.kip = b.dataset.kip; if (b.dataset.yuzey) D.yuzey = b.dataset.yuzey; if (b.dataset.w) D.w = +b.dataset.w; if (b.dataset.tema) D.tema = b.dataset.tema;
     ciz();
   });
-  const arac = d.getElementById("arac"); const ah = () => { const hb = d.querySelector("header.ust-menu"); d.documentElement.style.setProperty("--bar-h", (hb && getComputedStyle(hb).position === "sticky" ? hb.offsetHeight : 0) + "px"); d.documentElement.style.setProperty("--arac-h", (getComputedStyle(arac).position === "sticky" ? arac.offsetHeight : 0) + "px"); }; ah(); addEventListener("resize", ah); addEventListener("load", ah); d.addEventListener("DOMContentLoaded", ah);
+  const arac = d.getElementById("arac"); const ah = () => { const hb = d.querySelector("header.ust-menu"); d.documentElement.style.setProperty("--bar-h", (hb && getComputedStyle(hb).position === "sticky" ? hb.offsetHeight : 0) + "px"); d.documentElement.style.setProperty("--arac-h", (getComputedStyle(arac).position === "sticky" ? arac.offsetHeight : 0) + "px"); }; ah(); addEventListener("resize", ah); d.addEventListener("DOMContentLoaded", ah);
+  // derin bağlantı (tek tek): ortak çubuk yüklenince (yükseklik belli) bölüm başı çubuğun altına gelir; Önceki/Sonraki ve künye görünür
+  addEventListener("load", () => { ah(); if (D.kip === "tek" && D.ekran) setTimeout(() => d.getElementById("tek").scrollIntoView({block: "start"}), 60); });
   const dlg = d.getElementById("buyut"), dic = d.getElementById("buyut-ic");
   d.addEventListener("click", ev => {
     const i = ev.target.closest("img[data-buyut]"), k = ev.target.closest("[data-kare]");

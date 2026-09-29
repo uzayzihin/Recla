@@ -236,7 +236,7 @@ var p = d.getElementById("menu-panel");
 if (p && h.contains(p) && h.querySelector("[data-menu]")) { h.classList.add("ust"); menuDuzelt(p); return true; }
 var alt = h.querySelector(".alt, small"), altHtml = alt ? alt.innerHTML : "";
 if (!altHtml) { var mk = h.querySelector(".marka, b"); var sp = h.querySelector("span:not(.cip)"); var t = mk && mk.textContent.trim(); altHtml = t && t !== "Recla" ? esc(t) : sp && sp !== mk ? esc(sp.textContent.trim()) : ""; }
-if (!altHtml && yeni) { var tt = (d.title || "").replace(/\s*[·:|\u2014-]\s*Recla\s*$/, "").replace(/^Recla\s*[·:|\u2014-]\s*/, "").trim(); altHtml = esc(tt); }
+if (!altHtml && yeni) { var tt = (d.title || "").replace(/\s*[·:|\u2014-]\s*Recla\s*$/, "").replace(/^Recla\s*[·:|\u2014-]\s*/, "").split(" · ")[0].trim(); altHtml = esc(tt); }
 var mb = h.querySelector("a.marka-bag");
 if (!mb || h.classList.contains("rc-legal__top")) {
 h.innerHTML = '<a class="marka-bag" href="/" aria-label="Recla · ana sayfa">' + UCGEN + '<div><div class="marka">Recla</div>' + (altHtml ? '<div class="alt">' + altHtml + '</div>' : '') + '</div></a>';
