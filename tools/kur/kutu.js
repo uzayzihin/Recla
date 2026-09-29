@@ -9,14 +9,14 @@
       canli: "canlı teşhis", ornek: "örnek · kurgusal işletme", hata: "Teşhis şu an çalışmadı; örnek gösteriliyor.",
       yogun: "Bugünlük teşhis hakkın doldu, yarın yine dene. Aşağıda örnek duruyor.", eksik: "İşletme adı ve şehir gerekli.",
       nerede: "Müşterin nerede", gosterge: "Üç gösterge", proje: "İlk proje", kabul: "Kabul şartı",
-      butce: "Günlük bütçe", onbes: "On beş saniye", paket: "İlk paket", uyari: "Uyarı", sure: "saniyede geldi",
-      devam: "Örneğin kalanı: kabul şartı, bütçe, on beş saniyelik teklif, paket, uyarılar" },
+      butce: "Günlük bütçe", onbes: "On beş saniye", paket: "İlk adım", uyari: "Uyarı", sure: "saniyede geldi",
+      devam: "Örneğin kalanı: kabul şartı, bütçe, on beş saniyelik teklif, ilk adım, uyarılar" },
     en: { okuyor: "Recla is reading…", olcuyor: "Measuring three gauges…", yaziyor: "Writing the offer…",
       canli: "live diagnosis", ornek: "example · fictional business", hata: "The diagnosis didn't run; showing an example.",
       yogun: "Today's diagnoses are used up; try again tomorrow. An example is shown below.", eksik: "Business name and city are required.",
       nerede: "Where your customer is", gosterge: "Three gauges", proje: "First project", kabul: "Acceptance condition",
-      butce: "Daily budget", onbes: "Fifteen seconds", paket: "First package", uyari: "Warning", sure: "seconds",
-      devam: "Rest of the example: acceptance condition, budget, fifteen-second offer, package, warnings" }
+      butce: "Daily budget", onbes: "Fifteen seconds", paket: "First step", uyari: "Warning", sure: "seconds",
+      devam: "Rest of the example: acceptance condition, budget, fifteen-second offer, first step, warnings" }
   };
   function dil() { return (document.documentElement.lang || "tr").slice(0, 2) === "en" ? "en" : "tr"; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }

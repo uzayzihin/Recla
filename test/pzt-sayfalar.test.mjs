@@ -141,8 +141,10 @@ test('/geo ücret cümlesi canlı / ile birebir aynı; durum sözü / ve /robots
   const ana = gorunen(oku('index.html'));
   const rob = gorunen(oku('robots.html'));
   // Landing v6 (28 Eyl): /'un "Ne kadar tutar?" cevabı değişti; /geo onu birebir alıntılar (kur_vaka.geo_html).
-  // Zincir vaka (29 Eyl 19:11, "ucretsiz yok artik"): teşhis için ücret iddiası yok, ücretsiz ilk vaka yok.
-  const ucret = "Teşhis on beş dakikalık bir görüşme; sonunda bir şey almak zorunda değilsin. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.";
+  // Zincir vaka (29 Eyl 19:11, "ucretsiz yok artik"): ücretsiz ilk vaka yok. Teşhis metni (29 Eyl 21:40 Kaynak İzi hükmü):
+  // cevap teşhis görüşmesinin ücret cümlesiyle başlar (TEK KAYNAK tools/kur/teshis_metin.py).
+  const teshis = oku('tools/kur/teshis_metin.py').match(/^TESHIS_TR = "(.*)"$/m)[1];
+  const ucret = teshis + " Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.";
   assert.ok(geo.includes(ucret) && ana.includes(ucret), 'ücret cümlesi');
   assert.equal((geo.match(/fiyat|ücret|\$|₺|\bTL\b|dolar/gi) || []).length, (ucret.match(/fiyat|ücret|\$|₺|\bTL\b|dolar/gi) || []).length, '/geo ücret cümlesi dışında fiyat sözü taşıyor');
   assert.ok(ana.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil') && geo.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil'));

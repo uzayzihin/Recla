@@ -5,6 +5,9 @@ from kur_ortak import *
 # Zincir vaka (29 Eyl 19:11, kullanıcı: "ucretsiz yok artik … artık killer case bu zincir olacak"): ücretsiz ilk vaka kalktı; ilk vaka
 # = PCS Yazılım'ın ve kurucusunun dört sitesi (/vaka/zincir). Ders vnigEOnG 00-ALTYAZI-en.vtt:33 "once you're the killer case study, you'll start to charge".
 from kur_landing import kanit_ani
+# Teşhis görüşmesinin ücret cümlesi TEK KAYNAK (teshis_metin.py; 29 Eyl 21:40 Kaynak İzi hükmü, kullanıcı 21:24). "Satış görüşmesidir"
+# kalktı: y7Od6Ha0 00-ALTYAZI-en.vtt:389 "Never pitch inside discovery or diagnosis."
+from teshis_metin import TESHIS_TR, TESHIS_EN, DERS as TESHIS_DERS
 MAIL="hello@recla.app"; TEL_GORUNEN="0535 207 26 06"; TEL_HREF="tel:+905352072606"
 def secim(kon): return 'mailto:'+MAIL+'?subject='+kon.replace(" ","%20")
 # Envanterdeki iki koşu kaydının satır sayısı DOSYADAN (önce elle "808 · 132" yazılıydı; ölçüldü 22 Eyl 22:2x: ikisi de tuttu).
@@ -83,7 +86,7 @@ def yatirimci():
       '<details class="tik"><summary>'+S("Kaynağın örneği","The source's example")+' <span class="rozet">'+S("sahadan vaka","field case")+'</span></summary><div class="ic"><p>'+S("İki haftada ayda 3 aramadan 15 aramaya; 6.000 dolardan 30.000 dolara.","In two weeks, from 3 calls a month to 15; from $6,000 to $30,000.")+' '+k("CS Sales L10")+'</p><p>'+S("Bu kaynağın kendi kaydı; Recla ölçmedi, Recla'nın müşterisi de değil.","This is the source's own record; Recla did not measure it, and it is not a Recla client.")+' '+k("XJUqWH34")+'</p></div></details>'
       '<details class="tik"><summary>'+S("Gelir modeli","Revenue model")+' <span class="rozet">'+S("fiyatlar · @@GELIR@@ satır","prices · @@GELIR@@ rows")+'</span></summary><div class="ic"><div class="tablo-kutu"><table><tr><th>'+S("Satır","Row")+'</th><th>'+S("Kural","Rule")+'</th><th>'+S("Rozet","Tag")+'</th><th>'+S("Kaynak","Source")+'</th></tr>'
       +''.join('<tr><td>'+S(a,b_)+'</td><td>'+S(c,d)+'</td><td>'+R(e,f)+'</td><td>'+k(*ids)+'</td></tr>' for a,b_,c,d,e,f,ids in [
-        ("Teşhis","Diagnosis","On beş dakika. Tek görüşme, bir kez, yükümlülük yok. Satış görüşmesidir, teslim edilen proje değildir.","Fifteen minutes. One call, once, no obligation. It's a sales conversation, not a delivered project.","kaynak izi","Source Trail",("Bodmxk4H","hdeDjMxG")),
+        ("Teşhis","Diagnosis","On beş dakika. Tek görüşme, bir kez, yükümlülük yok. "+TESHIS_TR+" Teslim edilen proje değildir.","Fifteen minutes. One call, once, no obligation. "+TESHIS_EN+" It is not a delivered project.","kaynak izi","Source Trail",("Bodmxk4H","hdeDjMxG")+TESHIS_DERS),
         ("Başlangıç, otuz günlük ilk proje","Starter, thirty-day first project","Başlangıç: taban ve hedef tutarsa sonuç primi; rakam kapsamdan sonra.","Starter: a base, plus a results bonus if the target is hit; the figure comes after the scope.","kaynak izi","Source Trail",("01M1W064","CS Sales L11")),
         ("Profesyonel, aylık","Professional, monthly","Aylık abonelik, ay-be-ay, yıllık kilit yok; fiyat ölçülen ek kârdan.","Monthly subscription, month to month, no annual lock-in; the price comes from measured added profit.","kaynak izi","Source Trail",("CS Sales L11","01M2DHQV")),
         ("Fiyat kuralı","Pricing rule","Fiyat, ölçülen ek aylık kârın yüzde 10 ile 20'si. Saatlik asla.","The price is 10 to 20 percent of measured added monthly profit. Never hourly.","kaynak izi","Source Trail",("Bodmxk4H",)),

@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const TESHIS = ['TR', 'EN'].map((d) => oku('tools/kur/teshis_metin.py').match(new RegExp(`^TESHIS_${d} = "(.*)"$`, 'm'))[1]);
 const coz = (s) => s.replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&').replace(/\\"/g, '"')
   .replace(/\\u0026/g, '&').replace(/\s+/g, ' ');
 const gorunur = (s) => coz(s.replace(/<script[\s>][\s\S]*?<\/script>/g, ' ').replace(/<style[\s>][\s\S]*?<\/style>/g, ' ')
@@ -37,9 +38,11 @@ export const IZIN = [
   [/ücretsiz muayene/i, 'kurgusal örnek işletmenin kendi teklifi (teşhis örneği)', ['yatirimci.html']],
   [/recla ücretsiz teşhis|"ücretsiz teşhis" hizmeti|yapay zeka ücretsiz hangisi|programları ücretsiz/i,
     'ölçülmüş sorgu ve cevap kaydı (24-25 Eyl, Recla\'nın kendi GEO vakası)', ['vaka/recla-geo/index.html']],
-  // BİLİNEN İSTİSNA: teşhis aracının kayıtlı çıktısı (data-ornek). Araç (n8n isletme-tanisi PAKET · Robotlar/site/skills/isletme-tanisi/
-  // dogrula.js) bu şeridin dosya kilidi dışında ve canlı n8n'e dağıtım ister; SONUC K1. Araç değişince bu satır kalkar.
-  [/"ucret": "ücretsiz, yalnız ilk vaka için/i, 'BİLİNEN İSTİSNA: teşhis aracının kayıtlı çıktısı (SONUC K1)', ['yatirimci.html']],
+  // Teşhis metni (29 Eyl 21:40 Kaynak İzi hükmü, kullanıcı 21:24 "derslerın talimatlari karar versin"): teşhis GÖRÜŞMESİ ücretsiz,
+  // ücretsiz İŞ yok. İzinli olan yalnız tek kaynaktaki cümle (tools/kur/teshis_metin.py); pencere sözcükten sonra 70 harf gördüğü
+  // için cümlenin ilk 60 harfi birebir aranır. Eski "BİLİNEN İSTİSNA" (teşhis aracının "Pilot · ücretsiz, yalnız ilk vaka için"
+  // paketi, #120 SONUC K1) kalktı: araç ve örnekleri yeni paketi taşıyor.
+  [new RegExp(TESHIS.map((c) => c.slice(0, 60).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')), 'teşhis görüşmesinin ücret cümlesi (teshis_metin.py, 21:40 hükmü)', []],
 ];
 
 export function ucretsizSorunlari(ad, ham) {
