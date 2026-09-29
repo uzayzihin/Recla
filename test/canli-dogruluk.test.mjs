@@ -4,6 +4,8 @@
 // "Proof is best." / "Proxies are acceptable." / "Lying is never allowed."
 //   İ02 · formdan ilk aramaya geçen süreyi tutan kayıt yok → "beş dakika" sözü basılı sayfalarda 0 (/robots ailesi ayrı şerit).
 //   İ03 · "ilk proje ücretsiz" 0: "İlk Proje" ana sayfada ücretli Başlangıç'ın adı; ücretsiz olan "ilk vaka" (kur_landing :396).
+//   Zincir vaka (29 Eyl 19:11, kullanıcı "ucretsiz yok artik … artık killer case bu zincir olacak"): İ03'ün "ilk vaka bir firma için
+//   bir kez ücretsiz" sözü de kalktı; ücretsiz ilk vaka sözü geri gelirse kırmızı (ZINCIR). Ayrıntılı kapı: test/zincir-vaka.test.mjs.
 //   İ04 · /hakkimizda ve /kosullar başka ürünü anlatmaz: SaaS · Onay Kuyruğu · WhatsApp · CryptoHighway 0; /hakkimizda üç soru.
 //   İ05 · ana sayfanın #kanit bloğunda tek damga (sayılan kayıtların anı), "saptı/eksik" tanımlı, şema sayıları vekil diye yazılı.
 //   node --test test/canli-dogruluk.test.mjs
@@ -24,9 +26,11 @@ const say = (s, alt) => s.split(alt).length - 1;
 // Sayfa başına yasak sözler (ham metin: betik, sözlük ve JSON-LD dahil). Bulunan her geçiş "dosya: söz ×N" olarak döner.
 const BES_DAKIKA = ['Beş dakika içinde', 'beş dakika içinde bir insan', 'within five minutes'];
 const ILK_PROJE = ['ilk proje ücretsiz', 'İlk proje ücretsiz', 'first project is free'];
+const ZINCIR = ['bir kez ücretsiz', 'ücretsiz ilk', 'ilk vaka projesi ücretsiz', 'İlk vaka çalışması ücretsiz', 'first case is free',
+  'first case study is free', 'free first case'];
 const BASKA_URUN = ['SaaS', 'Onay Kuyruğu', 'WhatsApp', 'CryptoHighway'];
 export function yasaklar(ad, html) {
-  const liste = [...ILK_PROJE, ...(ad === 'index.html' || ad.startsWith('cevap/') ? BES_DAKIKA : []),
+  const liste = [...ILK_PROJE, ...ZINCIR, ...(ad === 'index.html' || ad.startsWith('cevap/') ? BES_DAKIKA : []),
     ...(ad === 'hakkimizda.html' || ad === 'kosullar.html' ? BASKA_URUN : [])];
   return liste.filter((y) => html.includes(y)).map((y) => `${ad}: ${y} ×${say(html, y)}`);
 }
@@ -61,7 +65,9 @@ test('İ05 · İ02: ana sayfa #kanit tek damga, tanımlar, vekil; form sayısız
 test('İ04: /hakkimizda üç soruya cevap verir, /kosullar §1 Recla\'yı PCS ürünü olarak anlatır', () => {
   const h = gorunur(oku('hakkimizda.html'));
   for (const b of ['Kim kurdu', 'Ne satıyor', 'Neden var']) assert.ok(h.includes(b), `/hakkimizda "${b}" yok`);
-  assert.ok(h.includes('İlk vaka bir firma için bir kez ücretsiz.'), '/hakkimizda ücretsiz olanı ana sayfanın sözüyle söylemiyor');
+  // Zincir vaka (29 Eyl 19:11): ücretsiz ilk vaka yok; vaka Recla'nın kendi zinciri, bağlantısıyla.
+  assert.ok(h.includes("Recla'nın vakası kendi zinciri") && oku('hakkimizda.html').includes('href="/vaka/zincir"'), '/hakkimizda vakayı kendi zinciri diye söylemiyor');
+  assert.ok(!/ücretsiz/i.test(h), '/hakkimizda görünür metinde ücretsiz sözü var');
   const k = gorunur(oku('kosullar.html'));
   assert.ok(k.includes("Recla , PCS Yazılım Organizasyon Limited Şirketi'nin ürünüdür.") || k.includes("Recla, PCS Yazılım Organizasyon Limited Şirketi'nin ürünüdür."),
     '/kosullar §1 ürün tanımı yok');
@@ -71,7 +77,10 @@ test('kırmızı örnek: kapı eski sözleri yakalar, yeşil örneğe dokunmaz',
   assert.equal(yasaklar('cevap/x.html', '<p>Bu yüzden ilk proje ücretsiz, yalnız ilk vaka için.</p>').length, 1);
   assert.equal(yasaklar('index.html', '<small>Beş dakika içinde bir kez aranırsın</small>').length, 1);
   assert.equal(yasaklar('hakkimizda.html', '<p>bir SaaS ürünüdür. Onay Kuyruğu</p>').length, 2);
-  assert.equal(yasaklar('cevap/x.html', '<p>İlk vaka bir firma için bir kez ücretsiz. Başlangıç: Otuz Günlük İlk Proje.</p>').length, 0);
+  // 29 Eyl 19:11'den sonra #117'nin yeşil örneği kırmızıdır: ücretsiz ilk vaka sözü geri gelirse kapı durur.
+  assert.equal(yasaklar('cevap/x.html', '<p>İlk vaka bir firma için bir kez ücretsiz. Başlangıç: Otuz Günlük İlk Proje.</p>').length, 1);
+  assert.equal(yasaklar('index.html', '<p>The first case is free, once for one firm.</p>').length, 1);
+  assert.equal(yasaklar('cevap/x.html', "<p>Recla'nın ilk vakası kendi zinciri. Başlangıç: Otuz Günlük İlk Proje.</p>").length, 0);
   const eski = '<section class="bolum" id="kanit"><p>Sayıların ölçüm günü: 27 Eylül 2026</p><li>167 hükümden 95\'i geçti (29 Eyl 02:42), 11 saptı</li></section>'
     + '<small>Beş dakika içinde bir kez aranırsın <code class="k">CS Triage §3</code></small>';
   const s = kanitSorunlari(eski);
