@@ -1,0 +1,75 @@
+{
+"surum": 1,
+"olcum_zamani": "2026-09-29T07:59:55+03:00",
+"ilk_gun": "2026-07-29",
+"birim": {
+"jeton": 34594841362,
+"jeton_okunan": 34448572694,
+"jeton_yazilan": 146268668,
+"yanit": 140322,
+"cagri": 154520,
+"arac_adi": 152,
+"dokum": 3412,
+"kosu": 3163,
+"oturum": 774,
+"git_satir": 543258,
+"git_commit": 1317,
+"eylem": 758,
+"akis_calismasi": 1049,
+"arsiv_dosya": 13336581
+},
+"kaynak": {
+"oturum": {
+"jeton": 24514628023,
+"jeton_okunan": 24398758823,
+"jeton_yazilan": 115869200,
+"yanit": 113051,
+"cagri": 124376,
+"dokum": 2775,
+"kosu": 2775,
+"oturum": 656
+},
+"masaustu": {
+"jeton": 10080130586,
+"jeton_okunan": 10049731123,
+"jeton_yazilan": 30399463,
+"yanit": 27270,
+"cagri": 30144,
+"dokum": 446,
+"kosu": 388,
+"oturum": 118
+},
+"robot": {
+"jeton": 82753,
+"jeton_okunan": 82748,
+"jeton_yazilan": 5,
+"yanit": 1,
+"cagri": 0,
+"dokum": 191,
+"kosu": 0,
+"oturum": 0
+},
+"eylem": {
+"eylem": 758
+},
+"git": {
+"git_satir": 543258,
+"git_commit": 1317
+},
+"akis": {
+"akis_calismasi": 1049
+},
+"arsiv": {
+"arsiv_dosya": 13336581
+}
+},
+"durum": {
+"oturum": "okundu",
+"masaustu": "okundu",
+"robot": "okundu",
+"eylem": "okundu",
+"git": "okundu",
+"akis": "okundu",
+"arsiv": "okundu"
+}
+}
