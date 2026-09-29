@@ -161,3 +161,10 @@ a.cm-marka:active{opacity:.6}
 .yaziyor-b i{animation-iteration-count:2}  /* Recla yazıyor (dusun en çok 1,4 sn) · 2 × 1,1 sn */
 .hal-dusunuyor img,.hal-calisiyor img,.hal-ariyor img{animation-iteration-count:2}  /* Konuşma başındaki robot, aynı süre */
 .dusunme .sat .bekle{animation-iteration-count:6}  /* satır bekleme halkası: C taramasının son satırı 3,6 sn (0,5 + 5 × 0,62) · 6 × 0,8 = 4,8 sn */
+/* ── S3-3 (29 Eyl) · durum satırı sol panele binmez (SONUC S3 · 1280×812 ve 1024×768'de 300×36 px, açık+koyu) ──
+   Kök neden: .sahne align-items:center; sol panel (.yan-not) sahnenin iç yüksekliğinden uzunsa ortalama onu YUKARI da taşırıyordu
+   (1280×812: panel ~672 px, sahne içi 543 px → başlık y≈189, Recla Beyni bandının durum satırı 189-225). Gövde overflow:hidden olduğu için
+   alttan taşan kısım da erişilemiyordu (1024×768: 70 px). Panel artık sahnenin içinde kalır, sığmazsa kendi içinde kayar; sığıyorsa
+   yine ortada durur. 1280×900 · 1440×900'de de panel 4 px taşıyordu: şimdi 16 px aşağıda başlar, içinde ~33 px kayar. 4 px iç boşluk + eksi dış boşluk: odak halkası kesilmez, genişlik 300 px kalır. */
+.yan-not{box-sizing:border-box;max-width:308px;max-height:calc(100% + 8px);padding:4px;margin:-4px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.yan-not>*{flex-shrink:0}

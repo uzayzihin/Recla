@@ -383,6 +383,8 @@ def sina():
     # S5-1 (kural 12): yalnız ilk ekran değil, /app'teki HER sonsuz animasyon kuralı, sonra gelen aynı seçicili kuralla sonlu tur alır
     acik = sonsuz_acik(s)
     say(f'sonsuz animasyon kuralı sonlu turla ezilir (açık {len(acik)}{": " + " · ".join(acik) if acik else ""})', not acik)
+    # S3-3: sol panel (.yan-not) sahneden taşmaz → ortalama onu Recla Beyni bandının durum satırına bindirmez (ölçüm: tek_app_durum.mjs)
+    say('sol panel sahnenin içinde, sığmazsa kendi içinde kayar (S3-3)', re.search(r'\.yan-not\{[^}]*max-height:calc\(100% \+ 8px\)[^}]*overflow-y:auto', s) is not None)
     say('tek-app CSS bir kez', s.count('<style id="' + CSS_ID + '">') == 1)
     kar = g[g.index('const KARARLAR = ['):g.index('];', g.index('const KARARLAR = ['))]
     say('kararlar: yasak adlar 0 (Claude · Projects · Artifacts · Scheduled · Recents · Son Sohbet · model)', not any(w in kar for w in ('Claude', 'Projects', 'Artifacts', 'Scheduled', 'Recents', 'Son Sohbet', 'model', 'Model')))
