@@ -131,13 +131,15 @@ def sina():
         print("  %s %s%s" % ("✅" if kosul else "❌", ad, ("  · " + str(ayrinti)[:200]) if ayrinti and not kosul else ""))
 
     asil = {k: os.environ.get(k) for k in ("RECLA_SAYAC_CC", "RECLA_SAYAC_COWORK", "RECLA_SAYAC_ROBOT", "RECLA_SAYAC_EYLEM",
-                                           "RECLA_SAYAC_MASTERS", "RECLA_SAYAC_DEFTER", "RECLA_SAYAC_GIT", "N8N_API_KEY", "RECLA_ARSIV_KOK")}
+                                           "RECLA_SAYAC_MASTERS", "RECLA_SAYAC_DEFTER", "RECLA_SAYAC_GIT", "N8N_API_KEY", "RECLA_ARSIV_KOK",
+                                           "RECLA_SAYAC_BASILI")}
     d = pathlib.Path(tempfile.mkdtemp(prefix="hareket-arsiv-sina-"))
     try:
         cc = d / "cc"
         os.environ.update(RECLA_SAYAC_CC=str(cc), RECLA_SAYAC_COWORK=str(d / "yok"), RECLA_SAYAC_ROBOT=str(d / "yok"),
                           RECLA_SAYAC_EYLEM=str(d / "yok"), RECLA_SAYAC_MASTERS=str(d / "yok"), RECLA_SAYAC_DEFTER=str(d / "defter.sqlite"),
-                          RECLA_SAYAC_GIT="", N8N_API_KEY="", RECLA_ARSIV_KOK=str(d / "_arsiv" / "log"))
+                          RECLA_SAYAC_GIT="", N8N_API_KEY="", RECLA_ARSIV_KOK=str(d / "_arsiv" / "log"),
+                          RECLA_SAYAC_BASILI="")
 
         def dokum(ad, n, yas_gun):
             p = cc / "proje" / ad

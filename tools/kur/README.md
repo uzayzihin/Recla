@@ -278,20 +278,21 @@ degismiyor robots sayfasinda"* · *"25- CANLI PLANINDA MILYARLARCA CIKIYORDU O 4
 | Parça | Dosya | İş |
 |---|---|---|
 | Toplayıcı | `hareket_sayac.py` | bütün kaynaklar ARTIMLI (dosya başına ofset): `~/.claude/projects` (üst döküm · alt ajan · iş akışı) · masaüstü ajan oturumları (gizli `.claude` iç dökümü dahil) · `Robotlar/**/akis.jsonl` · eylem defteri · bütün ortak git dizinleri · otomasyon sunucusu yürütmeleri (anahtar kasadan) · Masters (dizin mtime'ı) |
-| Defter | `~/.recla/hareket-defter.sqlite` (`RECLA_SAYAC_DEFTER`) | imleç · yanıt (message.id, alan başına MAX) · çağrı (tool_use_id) · oturum · commit (hash) · eylem · yürütme · arşiv. Satır SİLİNMEZ (tetik), yüksek su DÜŞMEZ (tetik + `.yuksek-su.json` aynası) |
-| Yayın değeri | `sayac_nesnesi()` | MAX(yüksek su, SUM): döküm arşivlense ya da silinse de sayı düşmez. Hiç okunmamış kaynağın birimi yazılmaz (0 değil) |
+| Defter | `~/.recla/hareket-defter.sqlite` (`RECLA_SAYAC_DEFTER`, izin 600) | imleç · yanıt (message.id, alan başına MAX) · çağrı (tool_use_id) · oturum · commit (hash) · eylem · yürütme · arşiv · çapa. Satır SİLİNMEZ (tetik), yüksek su DÜŞMEZ (tetik + `.yuksek-su.json` aynası, sürüm 2: değer + zaman) |
+| Yayın değeri | `sayac_nesnesi()` · `yuksek_su()` | MAX(SUM, yüksek su, çapa terimi): döküm arşivlense ya da silinse de sayı düşmez. Hiç okunmamış kaynağın birimi yazılmaz (0 değil); bir kez yayınlanan anahtar (kaynak kırılımı dahil) bu turda ölçülmese de kalır |
+| Defter kaybı | `yuksek_su()` · `capa` tablosu | dış yüksek su: ayna · basılı `sayac-son.json` · `--yaz` hedefi · yayındaki okuyucu. Defterin kendi yüksek suyunu aşan ve defterin W zamanına kadar açıklayamadığı dış değer P ÇAPA olur: yayın = P + W'den sonra doğan hareket. Kayıptan sonra yeni hareket aynı turda eklenir (donma yok), yeniden okunan eski döküm çift sayılmaz (29 Eyl doğrulayıcısı T5 · T6 · T7) |
 | Arşiv | `hareket_arsiv.py` | 30 günden eski, defterin SONUNA KADAR okuduğu dökümü `$/_arsiv/log/<kaynak>/…gz`'ye sıkıştırır, açıp SHA-256 ile doğrular; yalnız `--uygula` ile kaynağı kaldırır (taşır). Varsayılan kuru |
 | Yazma | `robot_hareket_yaz()` sürüm 5 (0089) | sayaç + kaynak kırılımı + durum + anlık + dakika özeti (H1-H4 × rol). **Toplamı küçülten paket REDDEDİLİR** (hepsi ya da hiç); sürüm 1-4 aynen 0088'e (`robot_hareket_yaz4`) |
 | Okuma | `vercel.json` · 0089 | `/robots/sayac.json` → `robot_hareket_sayac_oku` · `/robots/anlik.json` → `robot_hareket_anlik_oku` (anon, STABLE, "yazici": 5). 0088 okuyucuları DEĞİŞMEDİ ("yazici": 4) |
-| Basılı son durum | `sayac-son.json` (`hareket_sayac.py --yaz`) | sayfa bundan basılır; kapıdan geçmezse basım DURUR |
-| Sayfa | `kur_hareket.py` `toplam_html` + betik | /robots ve /robots/hareket'te "Asla azalmayan sayaç": jeton · araç çağrısı · model yanıtı · kod satırı · robot koşusu · arşiv dosyası. Yalnız mevcut sınıflar (yeni CSS 0). Canlı değer basılıdan küçükse YAZILMAZ |
+| Basılı son durum | `sayac-son.json` (`hareket_sayac.py --yaz`) | sayfa bundan basılır; kapıdan geçmezse basım DURUR. `--yaz` hedefteki basılı sayıdan küçük ya da eksik anahtarlı sayacı YAZMAZ (küçülme kapısı, çıkış ≠ 0) |
+| Sayfa | `kur_hareket.py` `toplam_html` + betik | /robots ve /robots/hareket'te "Asla azalmayan sayaç": jeton · araç çağrısı · model yanıtı · kod satırı · robot koşusu · arşiv dosyası. Yalnız mevcut sınıflar (yeni CSS 0); sayının `<b>`'si içinde eleman yok (`.hk-sayac span` kuralı onu 13,5 px soluk basardı), çeviri anahtarı `<b>`'nin kendisinde. Canlı değer basılıdan küçükse YAZILMAZ |
 | 7/24 | `tools/launchd/hareket-topla.sh` | hareket gönderiminin ardından `hareket_sayac.py --gonder`; 0089 uygulanmadıysa "sayaç GÖNDERİLMEDİ" yazar, 0 döner |
 
 ```bash
 python3 tools/kur/hareket_sayac.py --kuru                       # bir tur + özet (yalnız yerel defter yazılır; ilk tur ~2 dk, sonra ~1-3 sn)
 python3 tools/kur/hareket_sayac.py --kuru --json                # sayac.json + anlik.json biçimi + sürüm 5 paketi
 kasa.sh n8n-api -- python3 tools/kur/hareket_sayac.py --yaz tools/kur/sayac-son.json   # basılı son durum (yürütmeler dahil)
-python3 tools/kur/hareket_sayac.py --sina                       # kırmızı/yeşil 37 (sahte kökler)
+python3 tools/kur/hareket_sayac.py --sina                       # kırmızı/yeşil 47 (sahte kökler; defter kaybı T5 · T6 · T7 dahil)
 python3 tools/kur/hareket_arsiv.py [--gun 30] [--kopyala|--uygula]   # varsayılan kuru; --sina 8
 PGHOST_ARG="-h 127.0.0.1 -p <port> -U postgres" python3 supabase/tests/robot_hareket_sayac_sinama.py <db>   # 0089: 58
 ```

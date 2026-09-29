@@ -435,18 +435,26 @@ def sayi_kisa(n):
     return (sayi_tr(n), "{:,}".format(n))
 
 
+def _b_ceviri(m, tr, en):
+    """Sayının çeviri anahtarı <b>'nin KENDİSİNDE, içinde <span> yok: '.hk-sayac span' kuralı (display:block · 13,5 px · soluk renk)
+    içteki span'a da uyar, sayı mevcut sınıf kutusunun 26 px mürekkep rakamı yerine küçük ve soluk basılırdı (29 Eyl doğrulayıcısı,
+    /robots ve /robots/hareket · 1280 ve 375 · TR ve EN). Aynı (TR, EN) aynı anahtarı alır (_s ile ortak önbellek)."""
+    anahtar = re.match(r'<span data-i18n="(k\d+)">', _s(m, tr, en)).group(1)
+    return ' data-i18n="%s">%s' % (anahtar, tr)
+
+
 def toplam_html(m, k, o):
     """Asla azalmayan sayaç: altı kutu (jeton · çağrı · yanıt · kod satırı · koşu · arşiv). o: sayac_son_oku() dönüşü ya da None."""
     kutu = ""
     for x, tr, en, atr, aen in TOPLAM_AD:
         n = (o or {}).get("birim", {}).get(x)
         if type(n) is int:
-            kisa, aciklama, deger = _s(m, *sayi_kisa(n)), _s(m, atr, aen), ' data-hk-toplam-deger="%d"' % n
+            kisa, aciklama, deger = _b_ceviri(m, *sayi_kisa(n)), _s(m, atr, aen), ' data-hk-toplam-deger="%d"' % n
             # milyarı geçen sayının tamamı ayrı satırda (kısaltma yuvarlar, tamamı yuvarlamaz)
             tam = ('<small data-hk-toplam-tam="%s">%s</small>' % (x, _s(m, sayi_tr(n), "{:,}".format(n)))) if n >= 10 ** 9 else ""
         else:
-            kisa, aciklama, deger, tam = GIZLI, _s(m, "ölçülemedi", "not measured"), "", ""
-        kutu += ('<div><b data-hk-toplam-sayi="%s"%s>%s</b><span>%s</span><small>%s</small>%s</div>'
+            kisa, aciklama, deger, tam = ">" + GIZLI, _s(m, "ölçülemedi", "not measured"), "", ""
+        kutu += ('<div><b data-hk-toplam-sayi="%s"%s%s</b><span>%s</span><small>%s</small>%s</div>'
                  % (x, deger, kisa, _s(m, tr, en), aciklama, tam))
     if o:
         ilk = _gun_uzun(o["ilk_gun"]) if o.get("ilk_gun") else ("-", "-")
@@ -692,7 +700,7 @@ JS = r"""
       var x=b.getAttribute("data-hk-toplam-sayi"), n=v.birim[x], eski=b.getAttribute("data-hk-toplam-deger");
       if(!tamsayi(n)) return;
       if(eski!==null&&n<+eski) n=+eski;                                   /* asla azalmaz: basılıdan küçük canlı değer yazılmaz */
-      b.setAttribute("data-hk-toplam-deger",String(n)); b.textContent=kisa(n,l);
+      b.setAttribute("data-hk-toplam-deger",String(n)); b.removeAttribute("data-i18n"); b.textContent=kisa(n,l);
       var t=K.querySelector('[data-hk-toplam-tam="'+x+'"]'); if(t){ t.removeAttribute("data-i18n"); t.textContent=n>=1e9?ayrac(n,l):""; }
     });
     var z=K.querySelector("[data-hk-toplam-zaman]"), yeni=v.olcum_zamani;
