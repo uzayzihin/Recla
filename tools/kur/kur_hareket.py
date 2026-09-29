@@ -209,8 +209,9 @@ def sayaclar(v):
             "birlesme7": sy["tur"].get("birlesme", 0), "sinama24": sy.get("sinama24", 0), "sinama7": sy.get("sinama7", 0)}
 
 
-SAYAC_AD = (("s24", "son 24 saatte hareket", "actions in the last 24 hours"),
-            ("g7", "son 7 günde hareket", "actions in the last 7 days"),
+# Kullanıcı 29 Eyl 20:4x: tamamlanan iş kaydı tek hareket çeşidi değil → etiket ne saydığını söyler (jeton · çağrı · yanıt başlıkta ve sayaçta).
+SAYAC_AD = (("s24", "son 24 saatte tamamlanan iş kaydı", "completed work records in the last 24 hours"),
+            ("g7", "son 7 günde tamamlanan iş kaydı", "completed work records in the last 7 days"),
             ("gecmeyen7", "7 günde geçmeyen ya da hata veren", "did not pass or failed in 7 days"),
             # İ10 (fiş 20260929-1836): bu sayı "birlesme" TÜRÜNÜN sayısıdır; dalın main'le eşitlenmesi (etiket dal_esitleme, 0088) de bu
             # türde. Okuyucu (0082) etiket kırılımı vermediği için PR birleşmesi ayrı sayılamıyor: etiket ne saydığını söyler (şef 29 Eyl
