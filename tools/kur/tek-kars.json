@@ -26,17 +26,17 @@
     "/robots": "6732d7ad"
    },
    "saat_bas": "29 Eyl 07:25",
-   "saat_son": "29 Eyl 07:36",
+   "saat_son": "29 Eyl 07:54",
    "degismedi": true,
    "main_app": "fc6175b4",
    "main_app_esit": true
   },
   "guncel": {
-   "sha": "0d2f8a1",
-   "saat": "29 Eyl 07:22",
+   "sha": "e3cb052",
+   "saat": "29 Eyl 07:41",
    "adres": "https://recla-git-prototip-tek-uzayzihin.vercel.app"
   },
-  "cekim": "29 Eyl 07:36"
+  "cekim": "29 Eyl 07:54"
  },
  "site": [
   [
@@ -321,96 +321,6 @@
    "sebep": "/beyin bu sürümde 404 (ölçüldü 29 Eyl 07:26)"
   },
   {
-   "anahtar": "site-ana-ilk-guncel-375-acik",
-   "yuzey": "site",
-   "ekran": "ana-ilk",
-   "ad": "Ana sayfa · ilk ekran",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-ana-ilk-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "site-ana-7sn-guncel-375-acik",
-   "yuzey": "site",
-   "ekran": "ana-7sn",
-   "ad": "Ana sayfa · 7,5. saniye (sohbet düğmesi)",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-ana-7sn-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "site-ana-orta-guncel-375-acik",
-   "yuzey": "site",
-   "ekran": "ana-orta",
-   "ad": "Ana sayfa · orta",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-ana-orta-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "site-ana-alt-guncel-375-acik",
-   "yuzey": "site",
-   "ekran": "ana-alt",
-   "ad": "Ana sayfa · en alt (şirket damgası)",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-ana-alt-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "site-menu-guncel-375-acik",
-   "yuzey": "site",
-   "ekran": "menu",
-   "ad": "Menü açık",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-menu-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "site-robots-guncel-375-acik",
-   "yuzey": "site",
-   "ekran": "robots",
-   "ad": "/robots",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-robots-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "site-hareket-guncel-375-acik",
-   "yuzey": "site",
-   "ekran": "hareket",
-   "ad": "/robots/hareket",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-hareket-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "site-yatirimci-guncel-375-acik",
-   "yuzey": "site",
-   "ekran": "yatirimci",
-   "ad": "/yatirimci",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-yatirimci-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "site-beyin-guncel-375-acik",
-   "yuzey": "site",
-   "ekran": "beyin",
-   "ad": "/beyin",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-beyin-guncel-375-acik.webp"
-  },
-  {
    "anahtar": "site-ana-ilk-eski-375-koyu",
    "yuzey": "site",
    "ekran": "ana-ilk",
@@ -594,96 +504,6 @@
    "tema": "koyu",
    "dosya": null,
    "sebep": "/beyin bu sürümde 404 (ölçüldü 29 Eyl 07:27)"
-  },
-  {
-   "anahtar": "site-ana-ilk-guncel-375-koyu",
-   "yuzey": "site",
-   "ekran": "ana-ilk",
-   "ad": "Ana sayfa · ilk ekran",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-ana-ilk-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "site-ana-7sn-guncel-375-koyu",
-   "yuzey": "site",
-   "ekran": "ana-7sn",
-   "ad": "Ana sayfa · 7,5. saniye (sohbet düğmesi)",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-ana-7sn-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "site-ana-orta-guncel-375-koyu",
-   "yuzey": "site",
-   "ekran": "ana-orta",
-   "ad": "Ana sayfa · orta",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-ana-orta-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "site-ana-alt-guncel-375-koyu",
-   "yuzey": "site",
-   "ekran": "ana-alt",
-   "ad": "Ana sayfa · en alt (şirket damgası)",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-ana-alt-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "site-menu-guncel-375-koyu",
-   "yuzey": "site",
-   "ekran": "menu",
-   "ad": "Menü açık",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-menu-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "site-robots-guncel-375-koyu",
-   "yuzey": "site",
-   "ekran": "robots",
-   "ad": "/robots",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-robots-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "site-hareket-guncel-375-koyu",
-   "yuzey": "site",
-   "ekran": "hareket",
-   "ad": "/robots/hareket",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-hareket-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "site-yatirimci-guncel-375-koyu",
-   "yuzey": "site",
-   "ekran": "yatirimci",
-   "ad": "/yatirimci",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-yatirimci-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "site-beyin-guncel-375-koyu",
-   "yuzey": "site",
-   "ekran": "beyin",
-   "ad": "/beyin",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-beyin-guncel-375-koyu.webp"
   },
   {
    "anahtar": "site-ana-ilk-eski-1280-acik",
@@ -871,96 +691,6 @@
    "sebep": "/beyin bu sürümde 404 (ölçüldü 29 Eyl 07:29)"
   },
   {
-   "anahtar": "site-ana-ilk-guncel-1280-acik",
-   "yuzey": "site",
-   "ekran": "ana-ilk",
-   "ad": "Ana sayfa · ilk ekran",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-ana-ilk-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "site-ana-7sn-guncel-1280-acik",
-   "yuzey": "site",
-   "ekran": "ana-7sn",
-   "ad": "Ana sayfa · 7,5. saniye (sohbet düğmesi)",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-ana-7sn-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "site-ana-orta-guncel-1280-acik",
-   "yuzey": "site",
-   "ekran": "ana-orta",
-   "ad": "Ana sayfa · orta",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-ana-orta-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "site-ana-alt-guncel-1280-acik",
-   "yuzey": "site",
-   "ekran": "ana-alt",
-   "ad": "Ana sayfa · en alt (şirket damgası)",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-ana-alt-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "site-menu-guncel-1280-acik",
-   "yuzey": "site",
-   "ekran": "menu",
-   "ad": "Menü açık",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-menu-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "site-robots-guncel-1280-acik",
-   "yuzey": "site",
-   "ekran": "robots",
-   "ad": "/robots",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-robots-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "site-hareket-guncel-1280-acik",
-   "yuzey": "site",
-   "ekran": "hareket",
-   "ad": "/robots/hareket",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-hareket-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "site-yatirimci-guncel-1280-acik",
-   "yuzey": "site",
-   "ekran": "yatirimci",
-   "ad": "/yatirimci",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-yatirimci-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "site-beyin-guncel-1280-acik",
-   "yuzey": "site",
-   "ekran": "beyin",
-   "ad": "/beyin",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/site-beyin-guncel-1280-acik.webp"
-  },
-  {
    "anahtar": "site-ana-ilk-eski-1280-koyu",
    "yuzey": "site",
    "ekran": "ana-ilk",
@@ -1144,96 +874,6 @@
    "tema": "koyu",
    "dosya": null,
    "sebep": "/beyin bu sürümde 404 (ölçüldü 29 Eyl 07:30)"
-  },
-  {
-   "anahtar": "site-ana-ilk-guncel-1280-koyu",
-   "yuzey": "site",
-   "ekran": "ana-ilk",
-   "ad": "Ana sayfa · ilk ekran",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-ana-ilk-guncel-1280-koyu.webp"
-  },
-  {
-   "anahtar": "site-ana-7sn-guncel-1280-koyu",
-   "yuzey": "site",
-   "ekran": "ana-7sn",
-   "ad": "Ana sayfa · 7,5. saniye (sohbet düğmesi)",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-ana-7sn-guncel-1280-koyu.webp"
-  },
-  {
-   "anahtar": "site-ana-orta-guncel-1280-koyu",
-   "yuzey": "site",
-   "ekran": "ana-orta",
-   "ad": "Ana sayfa · orta",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-ana-orta-guncel-1280-koyu.webp"
-  },
-  {
-   "anahtar": "site-ana-alt-guncel-1280-koyu",
-   "yuzey": "site",
-   "ekran": "ana-alt",
-   "ad": "Ana sayfa · en alt (şirket damgası)",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-ana-alt-guncel-1280-koyu.webp"
-  },
-  {
-   "anahtar": "site-menu-guncel-1280-koyu",
-   "yuzey": "site",
-   "ekran": "menu",
-   "ad": "Menü açık",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-menu-guncel-1280-koyu.webp"
-  },
-  {
-   "anahtar": "site-robots-guncel-1280-koyu",
-   "yuzey": "site",
-   "ekran": "robots",
-   "ad": "/robots",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-robots-guncel-1280-koyu.webp"
-  },
-  {
-   "anahtar": "site-hareket-guncel-1280-koyu",
-   "yuzey": "site",
-   "ekran": "hareket",
-   "ad": "/robots/hareket",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-hareket-guncel-1280-koyu.webp"
-  },
-  {
-   "anahtar": "site-yatirimci-guncel-1280-koyu",
-   "yuzey": "site",
-   "ekran": "yatirimci",
-   "ad": "/yatirimci",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-yatirimci-guncel-1280-koyu.webp"
-  },
-  {
-   "anahtar": "site-beyin-guncel-1280-koyu",
-   "yuzey": "site",
-   "ekran": "beyin",
-   "ad": "/beyin",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/site-beyin-guncel-1280-koyu.webp"
   },
   {
    "anahtar": "app-giris-eski-375-acik",
@@ -1535,146 +1175,6 @@
    "sebep": "canlı /app (main, sha256 canlıyla eşit) bu ekranı taşımıyor: iş seçici, sistem seç, B ve C akışları Prototip 4 ile geldi"
   },
   {
-   "anahtar": "app-giris-guncel-375-acik",
-   "yuzey": "app",
-   "ekran": "giris",
-   "ad": "Giriş · ilk açılış",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-giris-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "app-karsilama-guncel-375-acik",
-   "yuzey": "app",
-   "ekran": "karsilama",
-   "ad": "Karşılama · \"bugün ne yapalım\"",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-karsilama-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "app-cekmece-guncel-375-acik",
-   "yuzey": "app",
-   "ekran": "cekmece",
-   "ad": "Çekmece (sol menü)",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-cekmece-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "app-is-secici-guncel-375-acik",
-   "yuzey": "app",
-   "ekran": "is-secici",
-   "ad": "İş seçici · CryptoHighway",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-is-secici-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "app-sistem-sec-guncel-375-acik",
-   "yuzey": "app",
-   "ekran": "sistem-sec",
-   "ad": "Sistem seç",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-sistem-sec-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "app-robot-guncel-375-acik",
-   "yuzey": "app",
-   "ekran": "robot",
-   "ad": "Robot kuralları · Strategic Marketing",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-robot-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "app-musteri-guncel-375-acik",
-   "yuzey": "app",
-   "ekran": "musteri",
-   "ad": "Müşteri detayı · geri bildirim",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-musteri-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "app-onay-guncel-375-acik",
-   "yuzey": "app",
-   "ekran": "onay",
-   "ad": "Onay",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-onay-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "app-b-ilk-guncel-375-acik",
-   "yuzey": "app",
-   "ekran": "b-ilk",
-   "ad": "B · ilk ekran (hiçbir şeyi olmayan üye)",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-b-ilk-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "app-b-fikir-guncel-375-acik",
-   "yuzey": "app",
-   "ekran": "b-fikir",
-   "ad": "B · 3 iş fikri",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-b-fikir-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "app-b-son-guncel-375-acik",
-   "yuzey": "app",
-   "ekran": "b-son",
-   "ad": "B · son: iş kuruluyor",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-b-son-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "app-c-ilk-guncel-375-acik",
-   "yuzey": "app",
-   "ekran": "c-ilk",
-   "ad": "C · ilk ekran (işini bağlayan üye)",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-c-ilk-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "app-c-anladim-guncel-375-acik",
-   "yuzey": "app",
-   "ekran": "c-anladim",
-   "ad": "C · İşini böyle anladım",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-c-anladim-guncel-375-acik.webp"
-  },
-  {
-   "anahtar": "app-c-son-guncel-375-acik",
-   "yuzey": "app",
-   "ekran": "c-son",
-   "ad": "C · son: ilk 3 taslak",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-c-son-guncel-375-acik.webp"
-  },
-  {
    "anahtar": "app-giris-eski-375-koyu",
    "yuzey": "app",
    "ekran": "giris",
@@ -1972,146 +1472,6 @@
    "tema": "koyu",
    "dosya": null,
    "sebep": "canlı /app (main, sha256 canlıyla eşit) bu ekranı taşımıyor: iş seçici, sistem seç, B ve C akışları Prototip 4 ile geldi"
-  },
-  {
-   "anahtar": "app-giris-guncel-375-koyu",
-   "yuzey": "app",
-   "ekran": "giris",
-   "ad": "Giriş · ilk açılış",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/app-giris-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "app-karsilama-guncel-375-koyu",
-   "yuzey": "app",
-   "ekran": "karsilama",
-   "ad": "Karşılama · \"bugün ne yapalım\"",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/app-karsilama-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "app-cekmece-guncel-375-koyu",
-   "yuzey": "app",
-   "ekran": "cekmece",
-   "ad": "Çekmece (sol menü)",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/app-cekmece-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "app-is-secici-guncel-375-koyu",
-   "yuzey": "app",
-   "ekran": "is-secici",
-   "ad": "İş seçici · CryptoHighway",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/app-is-secici-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "app-sistem-sec-guncel-375-koyu",
-   "yuzey": "app",
-   "ekran": "sistem-sec",
-   "ad": "Sistem seç",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/app-sistem-sec-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "app-robot-guncel-375-koyu",
-   "yuzey": "app",
-   "ekran": "robot",
-   "ad": "Robot kuralları · Strategic Marketing",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/app-robot-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "app-musteri-guncel-375-koyu",
-   "yuzey": "app",
-   "ekran": "musteri",
-   "ad": "Müşteri detayı · geri bildirim",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/app-musteri-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "app-onay-guncel-375-koyu",
-   "yuzey": "app",
-   "ekran": "onay",
-   "ad": "Onay",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/app-onay-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "app-b-ilk-guncel-375-koyu",
-   "yuzey": "app",
-   "ekran": "b-ilk",
-   "ad": "B · ilk ekran (hiçbir şeyi olmayan üye)",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/app-b-ilk-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "app-b-fikir-guncel-375-koyu",
-   "yuzey": "app",
-   "ekran": "b-fikir",
-   "ad": "B · 3 iş fikri",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/app-b-fikir-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "app-b-son-guncel-375-koyu",
-   "yuzey": "app",
-   "ekran": "b-son",
-   "ad": "B · son: iş kuruluyor",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/app-b-son-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "app-c-ilk-guncel-375-koyu",
-   "yuzey": "app",
-   "ekran": "c-ilk",
-   "ad": "C · ilk ekran (işini bağlayan üye)",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/app-c-ilk-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "app-c-anladim-guncel-375-koyu",
-   "yuzey": "app",
-   "ekran": "c-anladim",
-   "ad": "C · İşini böyle anladım",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/app-c-anladim-guncel-375-koyu.webp"
-  },
-  {
-   "anahtar": "app-c-son-guncel-375-koyu",
-   "yuzey": "app",
-   "ekran": "c-son",
-   "ad": "C · son: ilk 3 taslak",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "dosya": "/karsilastirma/gorsel/app-c-son-guncel-375-koyu.webp"
   },
   {
    "anahtar": "app-giris-eski-1280-acik",
@@ -2413,146 +1773,6 @@
    "sebep": "canlı /app (main, sha256 canlıyla eşit) bu ekranı taşımıyor: iş seçici, sistem seç, B ve C akışları Prototip 4 ile geldi"
   },
   {
-   "anahtar": "app-giris-guncel-1280-acik",
-   "yuzey": "app",
-   "ekran": "giris",
-   "ad": "Giriş · ilk açılış",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-giris-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "app-karsilama-guncel-1280-acik",
-   "yuzey": "app",
-   "ekran": "karsilama",
-   "ad": "Karşılama · \"bugün ne yapalım\"",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-karsilama-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "app-cekmece-guncel-1280-acik",
-   "yuzey": "app",
-   "ekran": "cekmece",
-   "ad": "Çekmece (sol menü)",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-cekmece-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "app-is-secici-guncel-1280-acik",
-   "yuzey": "app",
-   "ekran": "is-secici",
-   "ad": "İş seçici · CryptoHighway",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-is-secici-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "app-sistem-sec-guncel-1280-acik",
-   "yuzey": "app",
-   "ekran": "sistem-sec",
-   "ad": "Sistem seç",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-sistem-sec-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "app-robot-guncel-1280-acik",
-   "yuzey": "app",
-   "ekran": "robot",
-   "ad": "Robot kuralları · Strategic Marketing",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-robot-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "app-musteri-guncel-1280-acik",
-   "yuzey": "app",
-   "ekran": "musteri",
-   "ad": "Müşteri detayı · geri bildirim",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-musteri-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "app-onay-guncel-1280-acik",
-   "yuzey": "app",
-   "ekran": "onay",
-   "ad": "Onay",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-onay-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "app-b-ilk-guncel-1280-acik",
-   "yuzey": "app",
-   "ekran": "b-ilk",
-   "ad": "B · ilk ekran (hiçbir şeyi olmayan üye)",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-b-ilk-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "app-b-fikir-guncel-1280-acik",
-   "yuzey": "app",
-   "ekran": "b-fikir",
-   "ad": "B · 3 iş fikri",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-b-fikir-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "app-b-son-guncel-1280-acik",
-   "yuzey": "app",
-   "ekran": "b-son",
-   "ad": "B · son: iş kuruluyor",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-b-son-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "app-c-ilk-guncel-1280-acik",
-   "yuzey": "app",
-   "ekran": "c-ilk",
-   "ad": "C · ilk ekran (işini bağlayan üye)",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-c-ilk-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "app-c-anladim-guncel-1280-acik",
-   "yuzey": "app",
-   "ekran": "c-anladim",
-   "ad": "C · İşini böyle anladım",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-c-anladim-guncel-1280-acik.webp"
-  },
-  {
-   "anahtar": "app-c-son-guncel-1280-acik",
-   "yuzey": "app",
-   "ekran": "c-son",
-   "ad": "C · son: ilk 3 taslak",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "dosya": "/karsilastirma/gorsel/app-c-son-guncel-1280-acik.webp"
-  },
-  {
    "anahtar": "app-giris-eski-1280-koyu",
    "yuzey": "app",
    "ekran": "giris",
@@ -2852,6 +2072,786 @@
    "sebep": "canlı /app (main, sha256 canlıyla eşit) bu ekranı taşımıyor: iş seçici, sistem seç, B ve C akışları Prototip 4 ile geldi"
   },
   {
+   "anahtar": "site-ana-ilk-guncel-375-acik",
+   "yuzey": "site",
+   "ekran": "ana-ilk",
+   "ad": "Ana sayfa · ilk ekran",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-ana-ilk-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "site-ana-7sn-guncel-375-acik",
+   "yuzey": "site",
+   "ekran": "ana-7sn",
+   "ad": "Ana sayfa · 7,5. saniye (sohbet düğmesi)",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-ana-7sn-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "site-ana-orta-guncel-375-acik",
+   "yuzey": "site",
+   "ekran": "ana-orta",
+   "ad": "Ana sayfa · orta",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-ana-orta-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "site-ana-alt-guncel-375-acik",
+   "yuzey": "site",
+   "ekran": "ana-alt",
+   "ad": "Ana sayfa · en alt (şirket damgası)",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-ana-alt-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "site-menu-guncel-375-acik",
+   "yuzey": "site",
+   "ekran": "menu",
+   "ad": "Menü açık",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-menu-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "site-robots-guncel-375-acik",
+   "yuzey": "site",
+   "ekran": "robots",
+   "ad": "/robots",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-robots-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "site-hareket-guncel-375-acik",
+   "yuzey": "site",
+   "ekran": "hareket",
+   "ad": "/robots/hareket",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-hareket-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "site-yatirimci-guncel-375-acik",
+   "yuzey": "site",
+   "ekran": "yatirimci",
+   "ad": "/yatirimci",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-yatirimci-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "site-beyin-guncel-375-acik",
+   "yuzey": "site",
+   "ekran": "beyin",
+   "ad": "/beyin",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-beyin-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "site-ana-ilk-guncel-375-koyu",
+   "yuzey": "site",
+   "ekran": "ana-ilk",
+   "ad": "Ana sayfa · ilk ekran",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-ana-ilk-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "site-ana-7sn-guncel-375-koyu",
+   "yuzey": "site",
+   "ekran": "ana-7sn",
+   "ad": "Ana sayfa · 7,5. saniye (sohbet düğmesi)",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-ana-7sn-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "site-ana-orta-guncel-375-koyu",
+   "yuzey": "site",
+   "ekran": "ana-orta",
+   "ad": "Ana sayfa · orta",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-ana-orta-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "site-ana-alt-guncel-375-koyu",
+   "yuzey": "site",
+   "ekran": "ana-alt",
+   "ad": "Ana sayfa · en alt (şirket damgası)",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-ana-alt-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "site-menu-guncel-375-koyu",
+   "yuzey": "site",
+   "ekran": "menu",
+   "ad": "Menü açık",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-menu-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "site-robots-guncel-375-koyu",
+   "yuzey": "site",
+   "ekran": "robots",
+   "ad": "/robots",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-robots-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "site-hareket-guncel-375-koyu",
+   "yuzey": "site",
+   "ekran": "hareket",
+   "ad": "/robots/hareket",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-hareket-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "site-yatirimci-guncel-375-koyu",
+   "yuzey": "site",
+   "ekran": "yatirimci",
+   "ad": "/yatirimci",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-yatirimci-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "site-beyin-guncel-375-koyu",
+   "yuzey": "site",
+   "ekran": "beyin",
+   "ad": "/beyin",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-beyin-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "site-ana-ilk-guncel-1280-acik",
+   "yuzey": "site",
+   "ekran": "ana-ilk",
+   "ad": "Ana sayfa · ilk ekran",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-ana-ilk-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "site-ana-7sn-guncel-1280-acik",
+   "yuzey": "site",
+   "ekran": "ana-7sn",
+   "ad": "Ana sayfa · 7,5. saniye (sohbet düğmesi)",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-ana-7sn-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "site-ana-orta-guncel-1280-acik",
+   "yuzey": "site",
+   "ekran": "ana-orta",
+   "ad": "Ana sayfa · orta",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-ana-orta-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "site-ana-alt-guncel-1280-acik",
+   "yuzey": "site",
+   "ekran": "ana-alt",
+   "ad": "Ana sayfa · en alt (şirket damgası)",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-ana-alt-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "site-menu-guncel-1280-acik",
+   "yuzey": "site",
+   "ekran": "menu",
+   "ad": "Menü açık",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-menu-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "site-robots-guncel-1280-acik",
+   "yuzey": "site",
+   "ekran": "robots",
+   "ad": "/robots",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-robots-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "site-hareket-guncel-1280-acik",
+   "yuzey": "site",
+   "ekran": "hareket",
+   "ad": "/robots/hareket",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-hareket-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "site-yatirimci-guncel-1280-acik",
+   "yuzey": "site",
+   "ekran": "yatirimci",
+   "ad": "/yatirimci",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-yatirimci-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "site-beyin-guncel-1280-acik",
+   "yuzey": "site",
+   "ekran": "beyin",
+   "ad": "/beyin",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/site-beyin-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "site-ana-ilk-guncel-1280-koyu",
+   "yuzey": "site",
+   "ekran": "ana-ilk",
+   "ad": "Ana sayfa · ilk ekran",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-ana-ilk-guncel-1280-koyu.webp"
+  },
+  {
+   "anahtar": "site-ana-7sn-guncel-1280-koyu",
+   "yuzey": "site",
+   "ekran": "ana-7sn",
+   "ad": "Ana sayfa · 7,5. saniye (sohbet düğmesi)",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-ana-7sn-guncel-1280-koyu.webp"
+  },
+  {
+   "anahtar": "site-ana-orta-guncel-1280-koyu",
+   "yuzey": "site",
+   "ekran": "ana-orta",
+   "ad": "Ana sayfa · orta",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-ana-orta-guncel-1280-koyu.webp"
+  },
+  {
+   "anahtar": "site-ana-alt-guncel-1280-koyu",
+   "yuzey": "site",
+   "ekran": "ana-alt",
+   "ad": "Ana sayfa · en alt (şirket damgası)",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-ana-alt-guncel-1280-koyu.webp"
+  },
+  {
+   "anahtar": "site-menu-guncel-1280-koyu",
+   "yuzey": "site",
+   "ekran": "menu",
+   "ad": "Menü açık",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-menu-guncel-1280-koyu.webp"
+  },
+  {
+   "anahtar": "site-robots-guncel-1280-koyu",
+   "yuzey": "site",
+   "ekran": "robots",
+   "ad": "/robots",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-robots-guncel-1280-koyu.webp"
+  },
+  {
+   "anahtar": "site-hareket-guncel-1280-koyu",
+   "yuzey": "site",
+   "ekran": "hareket",
+   "ad": "/robots/hareket",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-hareket-guncel-1280-koyu.webp"
+  },
+  {
+   "anahtar": "site-yatirimci-guncel-1280-koyu",
+   "yuzey": "site",
+   "ekran": "yatirimci",
+   "ad": "/yatirimci",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-yatirimci-guncel-1280-koyu.webp"
+  },
+  {
+   "anahtar": "site-beyin-guncel-1280-koyu",
+   "yuzey": "site",
+   "ekran": "beyin",
+   "ad": "/beyin",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/site-beyin-guncel-1280-koyu.webp"
+  },
+  {
+   "anahtar": "app-giris-guncel-375-acik",
+   "yuzey": "app",
+   "ekran": "giris",
+   "ad": "Giriş · ilk açılış",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-giris-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "app-karsilama-guncel-375-acik",
+   "yuzey": "app",
+   "ekran": "karsilama",
+   "ad": "Karşılama · \"bugün ne yapalım\"",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-karsilama-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "app-cekmece-guncel-375-acik",
+   "yuzey": "app",
+   "ekran": "cekmece",
+   "ad": "Çekmece (sol menü)",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-cekmece-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "app-is-secici-guncel-375-acik",
+   "yuzey": "app",
+   "ekran": "is-secici",
+   "ad": "İş seçici · CryptoHighway",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-is-secici-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "app-sistem-sec-guncel-375-acik",
+   "yuzey": "app",
+   "ekran": "sistem-sec",
+   "ad": "Sistem seç",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-sistem-sec-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "app-robot-guncel-375-acik",
+   "yuzey": "app",
+   "ekran": "robot",
+   "ad": "Robot kuralları · Strategic Marketing",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-robot-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "app-musteri-guncel-375-acik",
+   "yuzey": "app",
+   "ekran": "musteri",
+   "ad": "Müşteri detayı · geri bildirim",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-musteri-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "app-onay-guncel-375-acik",
+   "yuzey": "app",
+   "ekran": "onay",
+   "ad": "Onay",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-onay-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "app-b-ilk-guncel-375-acik",
+   "yuzey": "app",
+   "ekran": "b-ilk",
+   "ad": "B · ilk ekran (hiçbir şeyi olmayan üye)",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-b-ilk-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "app-b-fikir-guncel-375-acik",
+   "yuzey": "app",
+   "ekran": "b-fikir",
+   "ad": "B · 3 iş fikri",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-b-fikir-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "app-b-son-guncel-375-acik",
+   "yuzey": "app",
+   "ekran": "b-son",
+   "ad": "B · son: iş kuruluyor",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-b-son-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "app-c-ilk-guncel-375-acik",
+   "yuzey": "app",
+   "ekran": "c-ilk",
+   "ad": "C · ilk ekran (işini bağlayan üye)",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-c-ilk-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "app-c-anladim-guncel-375-acik",
+   "yuzey": "app",
+   "ekran": "c-anladim",
+   "ad": "C · İşini böyle anladım",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-c-anladim-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "app-c-son-guncel-375-acik",
+   "yuzey": "app",
+   "ekran": "c-son",
+   "ad": "C · son: ilk 3 taslak",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-c-son-guncel-375-acik.webp"
+  },
+  {
+   "anahtar": "app-giris-guncel-375-koyu",
+   "yuzey": "app",
+   "ekran": "giris",
+   "ad": "Giriş · ilk açılış",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/app-giris-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "app-karsilama-guncel-375-koyu",
+   "yuzey": "app",
+   "ekran": "karsilama",
+   "ad": "Karşılama · \"bugün ne yapalım\"",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/app-karsilama-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "app-cekmece-guncel-375-koyu",
+   "yuzey": "app",
+   "ekran": "cekmece",
+   "ad": "Çekmece (sol menü)",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/app-cekmece-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "app-is-secici-guncel-375-koyu",
+   "yuzey": "app",
+   "ekran": "is-secici",
+   "ad": "İş seçici · CryptoHighway",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/app-is-secici-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "app-sistem-sec-guncel-375-koyu",
+   "yuzey": "app",
+   "ekran": "sistem-sec",
+   "ad": "Sistem seç",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/app-sistem-sec-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "app-robot-guncel-375-koyu",
+   "yuzey": "app",
+   "ekran": "robot",
+   "ad": "Robot kuralları · Strategic Marketing",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/app-robot-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "app-musteri-guncel-375-koyu",
+   "yuzey": "app",
+   "ekran": "musteri",
+   "ad": "Müşteri detayı · geri bildirim",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/app-musteri-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "app-onay-guncel-375-koyu",
+   "yuzey": "app",
+   "ekran": "onay",
+   "ad": "Onay",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/app-onay-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "app-b-ilk-guncel-375-koyu",
+   "yuzey": "app",
+   "ekran": "b-ilk",
+   "ad": "B · ilk ekran (hiçbir şeyi olmayan üye)",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/app-b-ilk-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "app-b-fikir-guncel-375-koyu",
+   "yuzey": "app",
+   "ekran": "b-fikir",
+   "ad": "B · 3 iş fikri",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/app-b-fikir-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "app-b-son-guncel-375-koyu",
+   "yuzey": "app",
+   "ekran": "b-son",
+   "ad": "B · son: iş kuruluyor",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/app-b-son-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "app-c-ilk-guncel-375-koyu",
+   "yuzey": "app",
+   "ekran": "c-ilk",
+   "ad": "C · ilk ekran (işini bağlayan üye)",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/app-c-ilk-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "app-c-anladim-guncel-375-koyu",
+   "yuzey": "app",
+   "ekran": "c-anladim",
+   "ad": "C · İşini böyle anladım",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/app-c-anladim-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "app-c-son-guncel-375-koyu",
+   "yuzey": "app",
+   "ekran": "c-son",
+   "ad": "C · son: ilk 3 taslak",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "dosya": "/karsilastirma/gorsel/app-c-son-guncel-375-koyu.webp"
+  },
+  {
+   "anahtar": "app-giris-guncel-1280-acik",
+   "yuzey": "app",
+   "ekran": "giris",
+   "ad": "Giriş · ilk açılış",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-giris-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "app-karsilama-guncel-1280-acik",
+   "yuzey": "app",
+   "ekran": "karsilama",
+   "ad": "Karşılama · \"bugün ne yapalım\"",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-karsilama-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "app-cekmece-guncel-1280-acik",
+   "yuzey": "app",
+   "ekran": "cekmece",
+   "ad": "Çekmece (sol menü)",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-cekmece-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "app-is-secici-guncel-1280-acik",
+   "yuzey": "app",
+   "ekran": "is-secici",
+   "ad": "İş seçici · CryptoHighway",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-is-secici-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "app-sistem-sec-guncel-1280-acik",
+   "yuzey": "app",
+   "ekran": "sistem-sec",
+   "ad": "Sistem seç",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-sistem-sec-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "app-robot-guncel-1280-acik",
+   "yuzey": "app",
+   "ekran": "robot",
+   "ad": "Robot kuralları · Strategic Marketing",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-robot-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "app-musteri-guncel-1280-acik",
+   "yuzey": "app",
+   "ekran": "musteri",
+   "ad": "Müşteri detayı · geri bildirim",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-musteri-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "app-onay-guncel-1280-acik",
+   "yuzey": "app",
+   "ekran": "onay",
+   "ad": "Onay",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-onay-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "app-b-ilk-guncel-1280-acik",
+   "yuzey": "app",
+   "ekran": "b-ilk",
+   "ad": "B · ilk ekran (hiçbir şeyi olmayan üye)",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-b-ilk-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "app-b-fikir-guncel-1280-acik",
+   "yuzey": "app",
+   "ekran": "b-fikir",
+   "ad": "B · 3 iş fikri",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-b-fikir-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "app-b-son-guncel-1280-acik",
+   "yuzey": "app",
+   "ekran": "b-son",
+   "ad": "B · son: iş kuruluyor",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-b-son-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "app-c-ilk-guncel-1280-acik",
+   "yuzey": "app",
+   "ekran": "c-ilk",
+   "ad": "C · ilk ekran (işini bağlayan üye)",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-c-ilk-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "app-c-anladim-guncel-1280-acik",
+   "yuzey": "app",
+   "ekran": "c-anladim",
+   "ad": "C · İşini böyle anladım",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-c-anladim-guncel-1280-acik.webp"
+  },
+  {
+   "anahtar": "app-c-son-guncel-1280-acik",
+   "yuzey": "app",
+   "ekran": "c-son",
+   "ad": "C · son: ilk 3 taslak",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "dosya": "/karsilastirma/gorsel/app-c-son-guncel-1280-acik.webp"
+  },
+  {
    "anahtar": "app-giris-guncel-1280-koyu",
    "yuzey": "app",
    "ekran": "giris",
@@ -3008,7 +3008,15 @@
     "bg": "#1C1B18",
     "yazi": "#F6F4EF",
     "oran": 15.67,
-    "metin": "TR"
+    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
+    "oge": "a.pill",
+    "kutu": [
+     20,
+     5959,
+     335,
+     62
+    ],
+    "bgHam": "rgb(28, 27, 24)"
    },
    "alan": 0,
    "n": 0,
@@ -3032,12 +3040,20 @@
    "kart": "#FCFBF8",
    "vurgu": "#C85A3A",
    "isaret": "#C85A3A",
-   "gonder": "#000000",
+   "gonder": null,
    "cta": {
     "bg": "#C85A3A",
     "yazi": "#FFFFFF",
     "oran": 4.22,
-    "metin": "On beş dakikalık müşteri kaçağı teşhisin"
+    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
+    "oge": "a.pill.vurgu",
+    "kutu": [
+     20,
+     422,
+     335,
+     62
+    ],
+    "bgHam": "rgb(200, 90, 58)"
    },
    "alan": 85927,
    "n": 5,
@@ -3073,7 +3089,20 @@
    "vurgu": "#C85A3A",
    "isaret": "#C85A3A",
    "gonder": "#C85A3A",
-   "cta": null,
+   "cta": {
+    "bg": "#FAFAF9",
+    "yazi": "#0B0B0B",
+    "oran": 18.85,
+    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
+    "oge": "a.pill.vurgu",
+    "kutu": [
+     20,
+     720,
+     335,
+     112
+    ],
+    "bgHam": "rgb(250, 250, 249)"
+   },
    "alan": 8376,
    "n": 6,
    "buyuk": 5,
@@ -3118,7 +3147,15 @@
     "bg": "#F6F4EF",
     "yazi": "#1B1A17",
     "oran": 15.83,
-    "metin": "TR"
+    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
+    "oge": "a.pill",
+    "kutu": [
+     20,
+     5959,
+     335,
+     62
+    ],
+    "bgHam": "rgb(246, 244, 239)"
    },
    "alan": 0,
    "n": 0,
@@ -3142,12 +3179,20 @@
    "kart": "#232220",
    "vurgu": "#E07A57",
    "isaret": "#C85A3A",
-   "gonder": "#000000",
+   "gonder": null,
    "cta": {
     "bg": "#E07A57",
     "yazi": "#FFFFFF",
     "oran": 2.96,
-    "metin": "On beş dakikalık müşteri kaçağı teşhisin"
+    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
+    "oge": "a.pill.vurgu",
+    "kutu": [
+     20,
+     422,
+     335,
+     62
+    ],
+    "bgHam": "rgb(224, 122, 87)"
    },
    "alan": 85927,
    "n": 5,
@@ -3183,7 +3228,20 @@
    "vurgu": "#E07A57",
    "isaret": "#E07A57",
    "gonder": "#E07A57",
-   "cta": null,
+   "cta": {
+    "bg": "#323232",
+    "yazi": "#F0EFEC",
+    "oran": 11.15,
+    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
+    "oge": "a.pill.vurgu",
+    "kutu": [
+     20,
+     720,
+     335,
+     112
+    ],
+    "bgHam": "rgb(50, 50, 50)"
+   },
    "alan": 8376,
    "n": 6,
    "buyuk": 5,
@@ -3228,7 +3286,15 @@
     "bg": "#1C1B18",
     "yazi": "#F6F4EF",
     "oran": 15.67,
-    "metin": "TR"
+    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
+    "oge": "button.pill",
+    "kutu": [
+     340,
+     897,
+     600,
+     48
+    ],
+    "bgHam": "rgb(28, 27, 24)"
    },
    "alan": 0,
    "n": 0,
@@ -3252,12 +3318,20 @@
    "kart": "#FCFBF8",
    "vurgu": "#C85A3A",
    "isaret": "#C85A3A",
-   "gonder": "#000000",
+   "gonder": null,
    "cta": {
     "bg": "#C85A3A",
     "yazi": "#FFFFFF",
     "oran": 4.22,
-    "metin": "On beş dakikalık müşteri kaçağı teşhisin"
+    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
+    "oge": "a.pill.vurgu",
+    "kutu": [
+     280,
+     404,
+     394,
+     48
+    ],
+    "bgHam": "rgb(200, 90, 58)"
    },
    "alan": 78479,
    "n": 5,
@@ -3293,7 +3367,20 @@
    "vurgu": "#C85A3A",
    "isaret": "#C85A3A",
    "gonder": "#C85A3A",
-   "cta": null,
+   "cta": {
+    "bg": "#FAFAF9",
+    "yazi": "#0B0B0B",
+    "oran": 18.85,
+    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
+    "oge": "a.pill.vurgu",
+    "kutu": [
+     300,
+     680,
+     680,
+     112
+    ],
+    "bgHam": "rgb(250, 250, 249)"
+   },
    "alan": 8376,
    "n": 6,
    "buyuk": 5,
@@ -3338,7 +3425,15 @@
     "bg": "#F6F4EF",
     "yazi": "#1B1A17",
     "oran": 15.83,
-    "metin": "TR"
+    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
+    "oge": "button.pill",
+    "kutu": [
+     340,
+     897,
+     600,
+     48
+    ],
+    "bgHam": "rgb(246, 244, 239)"
    },
    "alan": 0,
    "n": 0,
@@ -3362,12 +3457,20 @@
    "kart": "#232220",
    "vurgu": "#E07A57",
    "isaret": "#C85A3A",
-   "gonder": "#000000",
+   "gonder": null,
    "cta": {
     "bg": "#E07A57",
     "yazi": "#FFFFFF",
     "oran": 2.96,
-    "metin": "On beş dakikalık müşteri kaçağı teşhisin"
+    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
+    "oge": "a.pill.vurgu",
+    "kutu": [
+     280,
+     404,
+     394,
+     48
+    ],
+    "bgHam": "rgb(224, 122, 87)"
    },
    "alan": 78479,
    "n": 5,
@@ -3403,7 +3506,20 @@
    "vurgu": "#E07A57",
    "isaret": "#E07A57",
    "gonder": "#E07A57",
-   "cta": null,
+   "cta": {
+    "bg": "#323232",
+    "yazi": "#F0EFEC",
+    "oran": 11.15,
+    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
+    "oge": "a.pill.vurgu",
+    "kutu": [
+     300,
+     680,
+     680,
+     112
+    ],
+    "bgHam": "rgb(50, 50, 50)"
+   },
    "alan": 8376,
    "n": 6,
    "buyuk": 5,
@@ -3444,14 +3560,27 @@
    "vurgu": "#C85A3A",
    "isaret": null,
    "gonder": null,
-   "cta": null,
-   "alan": 14241,
+   "cta": {
+    "bg": "#C85A3A",
+    "yazi": "#FFFFFF",
+    "oran": 4.22,
+    "metin": "Robot'a tanıt",
+    "oge": "button.sheet__btn.sheet__btn--primary#sheetPromote",
+    "kutu": [
+     193,
+     737,
+     161,
+     49
+    ],
+    "bgHam": "rgb(200, 90, 58)"
+   },
+   "alan": 14242,
    "n": 4,
    "buyuk": 2,
    "renkler": [
     [
      "#C85A3A",
-     14241
+     14242
     ]
    ],
    "ornek": [
@@ -3478,12 +3607,7 @@
    "vurgu": "#E93957",
    "isaret": "#",
    "gonder": null,
-   "cta": {
-    "bg": "#010101",
-    "yazi": "#B1502A",
-    "oran": 4.03,
-    "metin": "⚠ Mail"
-   },
+   "cta": null,
    "alan": 3110,
    "n": 3,
    "buyuk": 1,
@@ -3521,7 +3645,15 @@
     "bg": "#E0002E",
     "yazi": "#FFFFFF",
     "oran": 4.99,
-    "metin": "MONEY IN yolunu seç"
+    "metin": "MONEY IN yolunu seç",
+    "oge": "button.dg.birincil.tam",
+    "kutu": [
+     40,
+     361,
+     295,
+     44
+    ],
+    "bgHam": "rgb(224, 0, 46)"
    },
    "alan": 23149,
    "n": 11,
@@ -3575,14 +3707,27 @@
    "vurgu": "#C85A3A",
    "isaret": null,
    "gonder": null,
-   "cta": null,
-   "alan": 14243,
+   "cta": {
+    "bg": "#C85A3A",
+    "yazi": "#FFFFFF",
+    "oran": 4.22,
+    "metin": "Robot'a tanıt",
+    "oge": "button.sheet__btn.sheet__btn--primary#sheetPromote",
+    "kutu": [
+     193,
+     737,
+     161,
+     49
+    ],
+    "bgHam": "rgb(200, 90, 58)"
+   },
+   "alan": 14242,
    "n": 4,
    "buyuk": 2,
    "renkler": [
     [
      "#C85A3A",
-     14243
+     14242
     ]
    ],
    "ornek": [
@@ -3609,12 +3754,7 @@
    "vurgu": "#E93957",
    "isaret": "#",
    "gonder": null,
-   "cta": {
-    "bg": "#010101",
-    "yazi": "#B1502A",
-    "oran": 4.03,
-    "metin": "⚠ Mail"
-   },
+   "cta": null,
    "alan": 3110,
    "n": 3,
    "buyuk": 1,
@@ -3652,7 +3792,15 @@
     "bg": "#E0002E",
     "yazi": "#FFFFFF",
     "oran": 4.99,
-    "metin": "MONEY IN yolunu seç"
+    "metin": "MONEY IN yolunu seç",
+    "oge": "button.dg.birincil.tam",
+    "kutu": [
+     40,
+     361,
+     295,
+     44
+    ],
+    "bgHam": "rgb(224, 0, 46)"
    },
    "alan": 23149,
    "n": 11,
@@ -3702,14 +3850,27 @@
    "vurgu": "#C85A3A",
    "isaret": null,
    "gonder": null,
-   "cta": null,
-   "alan": 13923,
+   "cta": {
+    "bg": "#C85A3A",
+    "yazi": "#FFFFFF",
+    "oran": 4.22,
+    "metin": "Robot'a tanıt",
+    "oge": "button.sheet__btn.sheet__btn--primary#sheetPromote",
+    "kutu": [
+     659,
+     777,
+     154,
+     49
+    ],
+    "bgHam": "rgb(200, 90, 58)"
+   },
+   "alan": 13922,
    "n": 4,
    "buyuk": 2,
    "renkler": [
     [
      "#C85A3A",
-     13923
+     13922
     ]
    ],
    "ornek": [
@@ -3736,12 +3897,7 @@
    "vurgu": "#E93957",
    "isaret": "#",
    "gonder": null,
-   "cta": {
-    "bg": "#010101",
-    "yazi": "#B1502A",
-    "oran": 4.03,
-    "metin": "⚠ Mail"
-   },
+   "cta": null,
    "alan": 3110,
    "n": 3,
    "buyuk": 1,
@@ -3779,7 +3935,15 @@
     "bg": "#E0002E",
     "yazi": "#FFFFFF",
     "oran": 4.99,
-    "metin": "MONEY IN yolunu seç"
+    "metin": "MONEY IN yolunu seç",
+    "oge": "button.dg.birincil.tam",
+    "kutu": [
+     646,
+     330,
+     329,
+     44
+    ],
+    "bgHam": "rgb(224, 0, 46)"
    },
    "alan": 25039,
    "n": 13,
@@ -3833,14 +3997,27 @@
    "vurgu": "#C85A3A",
    "isaret": null,
    "gonder": null,
-   "cta": null,
-   "alan": 13922,
+   "cta": {
+    "bg": "#C85A3A",
+    "yazi": "#FFFFFF",
+    "oran": 4.22,
+    "metin": "Robot'a tanıt",
+    "oge": "button.sheet__btn.sheet__btn--primary#sheetPromote",
+    "kutu": [
+     659,
+     777,
+     154,
+     49
+    ],
+    "bgHam": "rgb(200, 90, 58)"
+   },
+   "alan": 13924,
    "n": 4,
    "buyuk": 2,
    "renkler": [
     [
      "#C85A3A",
-     13922
+     13924
     ]
    ],
    "ornek": [
@@ -3867,12 +4044,7 @@
    "vurgu": "#E93957",
    "isaret": "#",
    "gonder": null,
-   "cta": {
-    "bg": "#010101",
-    "yazi": "#B1502A",
-    "oran": 4.03,
-    "metin": "⚠ Mail"
-   },
+   "cta": null,
    "alan": 3110,
    "n": 3,
    "buyuk": 1,
@@ -3910,7 +4082,15 @@
     "bg": "#E0002E",
     "yazi": "#FFFFFF",
     "oran": 4.99,
-    "metin": "MONEY IN yolunu seç"
+    "metin": "MONEY IN yolunu seç",
+    "oge": "button.dg.birincil.tam",
+    "kutu": [
+     646,
+     330,
+     329,
+     44
+    ],
+    "bgHam": "rgb(224, 0, 46)"
    },
    "alan": 25039,
    "n": 13,

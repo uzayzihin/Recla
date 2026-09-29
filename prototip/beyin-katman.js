@@ -326,7 +326,8 @@
   Bant.prototype.durumBas = function (parca) {
     var tam = parca.join(" · "), sinir = this.tv.clientWidth < 560 ? 108 : 250, g = [];
     // ana sayfa şeridi (bb-ana) + /app şeridi (bb-app): iki satırlık kutu; sınır kutunun genişliğinden (mono ~0,62 em), sığmayan parça yazılmaz (kesik "…" 0)
-    if ((this.el.classList.contains("bb-ana") || this.el.classList.contains("bb-app")) && this.durumEl.clientWidth) { var fs = parseFloat(getComputedStyle(this.durumEl).fontSize) || 13; sinir = Math.floor(this.durumEl.clientWidth / (fs * .62)) * 2 - 8; }
+    // öteki bantlar: satır sınırı CSS'teki gibi (dar 3 · geniş 2); sınır aşılınca "…" ile kesmek yerine parça yazılmaz (ADIM 4, /robots 375 ölçümü)
+    if (this.durumEl.clientWidth) { var fs = parseFloat(getComputedStyle(this.durumEl).fontSize) || 13, sat = this.el.classList.contains("bb-ana") || this.el.classList.contains("bb-app") ? 2 : (innerWidth < 640 ? 3 : 2); sinir = Math.min(sinir, Math.floor(this.durumEl.clientWidth / (fs * .62)) * sat - 8); }
     parca.forEach(function (x) { if (!g.length || (g.join(" · ") + " · " + x).length <= sinir) g.push(x); });
     this.durumYazi = g.join(" · "); this.durumEl.textContent = this.durumYazi; this.durumEl.title = tam;
     this.tv.setAttribute("aria-label", T().baslik + ": " + tam);

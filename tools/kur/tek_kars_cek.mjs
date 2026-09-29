@@ -68,7 +68,8 @@ const APP = [
 
 // ── renk ölçümü (sayfanın içinde) · "renklerin yandığı yer" alanla ölçülür (site HAFIZA kural) ──
 function renkOlc() {
-  const rgb = s => (String(s).match(/[\d.]+/g) || []).map(Number);
+  // rgb(): rgb()/rgba() ve color(srgb r g b / a) (color-mix çıktısı 0-1 aralığında) → 0-255
+  const rgb = s => { s = String(s); const n = (s.match(/[\d.]+/g) || []).map(Number); if (/^color\(srgb/.test(s)) { const [r, g, b, a] = n; return a == null ? [r * 255, g * 255, b * 255] : [r * 255, g * 255, b * 255, a]; } return n; };
   const hex = a => '#' + a.slice(0, 3).map(x => Math.round(x).toString(16).padStart(2, '0')).join('').toUpperCase();
   const Lm = a => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(a[0]) + .7152 * f(a[1]) + .0722 * f(a[2]); };
   const oran = (a, b) => { const x = Lm(a), y = Lm(b); return Math.round((Math.max(x, y) + .05) / (Math.min(x, y) + .05) * 100) / 100; };
@@ -93,19 +94,23 @@ function renkOlc() {
   // ayrılan düğme/bağlantı; önce ilk ekrandakiler, önce doygun renkliler, sonra büyük alan (prototip şeridi hariç)
   let cta = document.querySelector('.eylem .pill.vurgu');
   if (!cta || !cta.getBoundingClientRect().width) {
-    cta = null; let en = null;
+    cta = null; const aday = [];
     for (const e of document.querySelectorAll('a, button')) {
       if (e.matches(PROTO) || e.closest('header, nav, [role=group]')) continue;
       const t = (e.textContent || '').replace(/[^\p{L}]/gu, ''); if (t.length < 3) continue;
       const r = e.getBoundingClientRect(); if (!r.width || r.width < 40 || r.height < 28) continue;
       const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity < .5) continue;
       const c = rgb(cs.backgroundColor); if (!dolu(c) || oran(c, zemin) < 1.6) continue;
-      const k = [r.top < innerHeight && r.bottom > 0 ? 1 : 0, hsl(c).s >= .45 ? 1 : 0, r.width * r.height];
-      if (!en || k[0] > en[0] || (k[0] === en[0] && (k[1] > en[1] || (k[1] === en[1] && k[2] > en[2])))) { en = k; cta = e; }
+      aday.push([e, r.top < innerHeight && r.bottom > 0 ? 1 : 0, hsl(c).s >= .45 ? 1 : 0, r.width * r.height]);
     }
+    aday.sort((x, y) => y[1] - x[1] || y[2] - x[2] || y[3] - x[3]);
+    // görünürlük: öğe ekrana getirilince kendi merkezinde en üstte mi (kapalı alt sayfa, perde altı öğe elenir); kaydırma geri alınır
+    const y0 = scrollY;
+    for (const [e] of aday) { e.scrollIntoView({block: 'center'}); const q = e.getBoundingClientRect(), hit = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2); if (hit && (hit === e || e.contains(hit))) { cta = e; break; } }
+    scrollTo(0, y0);
   }
   let ctaO = null;
-  if (cta) { const bg = rgb(getComputedStyle(cta).backgroundColor), fg = rgb(getComputedStyle(cta).color); ctaO = { bg: hex(bg), yazi: hex(fg), oran: oran(fg, bg), metin: (cta.textContent || cta.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40) }; }
+  if (cta) { const bg = rgb(getComputedStyle(cta).backgroundColor), fg = rgb(getComputedStyle(cta).color); const rr = cta.getBoundingClientRect(); ctaO = { bg: hex(bg), yazi: hex(fg), oran: oran(fg, bg), metin: (cta.textContent || cta.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40), oge: cta.tagName.toLowerCase() + (typeof cta.className === 'string' && cta.className ? '.' + cta.className.trim().split(/\s+/).join('.') : '') + (cta.id ? '#' + cta.id : ''), kutu: [Math.round(rr.x), Math.round(rr.y), Math.round(rr.width), Math.round(rr.height)], bgHam: getComputedStyle(cta).backgroundColor }; }
   // gönder yuvarlağı (PB v2 yazma kutusu): ana eylemin rengi burada yanar
   const tus = document.querySelector('.eylem .pill.vurgu .tus');
   const tusC = tus ? rgb(getComputedStyle(tus).backgroundColor) : [], tusO = dolu(tusC) ? hex(tusC) : null;
@@ -271,6 +276,8 @@ const kunye = {
   cekim: SAAT()
 };
 let gorselSon = gorsel, renkSon = renk;
+// seçici kipte mevcut sütunun görüntüleri önceki tam çekimden: çekim aralığı onun başından bu ölçümün sonuna yazılır
+if (YALNIZ && ESKI_JSON.kunye.mevcut.degismedi && JSON.stringify(ESKI_JSON.kunye.mevcut.canli_bas) === JSON.stringify(kunye.mevcut.canli_son)) kunye.mevcut.saat_bas = ESKI_JSON.kunye.mevcut.saat_bas;
 if (YALNIZ === 'guncel') { gorselSon = ESKI_JSON.gorsel.filter(g => g.surum !== 'guncel').concat(gorsel); renkSon = ESKI_JSON.renk.filter(r => r.surum !== 'guncel').concat(renk); kunye.eski = ESKI_JSON.kunye.eski; }
 if (YALNIZ === 'renk') { gorselSon = ESKI_JSON.gorsel; kunye.guncel = ESKI_JSON.kunye.guncel; }
 writeFileSync(join(K, 'tools/kur/tek-kars.json'), JSON.stringify({ kunye, site: SITE.map(([e, a]) => [e, a]), app: APP.map(([e, a]) => [e, a]), gorsel: gorselSon, renk: renkSon, hata: [...new Set(hata)].slice(0, 30) }, null, 1) + '\n');

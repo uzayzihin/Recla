@@ -219,7 +219,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     const ks = el("div", {class: "kareler"}, kare(r.zemin, "zemin"), kare(r.kart, "kart"), kare(r.metin, "metin"), kare(r.vurgu, "vurgu"), kare(r.isaret, "işaret"));
     if (r.cta) ks.append(kare(r.cta.bg, "CTA", r.cta.metin), kare(r.cta.yazi, "CTA yazısı"));
     if (r.gonder) ks.append(kare(r.gonder, "gönder yuvarlağı"));
-    const aa = x => x ? el("span", {class: x.oran >= 4.5 ? "iyi" : "kotu", text: x.oran + (x.oran >= 4.5 ? " (AA geçer)" : " (AA altında)")}) : el("span", {text: "████ CTA bulunamadı"});
+    const aa = x => x ? el("span", {class: x.oran >= 4.5 ? "iyi" : "kotu", text: x.oran + (x.oran >= 4.5 ? " (AA geçer)" : " (AA altında)")}) : el("span", {text: "████ ilk ekranda yazılı, zeminden ayrılan ve görünür düğme yok (ölçüldü)"});
     const yer = el("div", {class: "olcu"}, el("p", {}, el("b", {text: "Renklerin yandığı yer (1280): "}), el("span", {text: r.alan.toLocaleString("tr-TR") + " px² · " + r.n + " öğe · büyük dolgu (40×20 ve üstü) " + r.buyuk})),
       el("div", {class: "kareler"}, ...r.renkler.map(([h, a]) => kare(h, a.toLocaleString("tr-TR") + " px²"))),
       el("p", {class: "not", text: r.ornek.join(" · ") || "doygun dolgu 0"}),
