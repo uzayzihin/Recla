@@ -18003,6 +18003,43 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     return 'Recla robotları: ' + n + ' · son yazım ' + yasSpan(r.son_yazim, '', simdi);
   }
 
+  // ── Recla'nın bütün sayacı ve şu an koşanı (0089 · yalnız ayar satırı 'recla' olan hesapta; 0090 app_robot_hareket_oku) ──
+  // Sayaç asla azalmaz: sayı ölçüm zamanıyla birlikte basılır. Şu an koşan: 60 dk'dan eski ölçümde "ölçüm durdu", sayı basılmaz.
+  // Sözlük dışı birim ve sınıf kodu basılmaz (serbest metin yok).
+  var BIRIM = { eylem: 'eylem', cagri: 'araç çağrısı', yanit: 'yanıt', kosu: 'koşu', oturum: 'oturum', akis_calismasi: 'akış çalışması',
+                git_commit: 'kod kaydı', jeton: 'jeton' };
+  var BIRIM_SIRA = ['eylem', 'cagri', 'yanit', 'kosu', 'oturum', 'akis_calismasi', 'git_commit', 'jeton'];
+  var SINIF = { surec: 'süreç', ust_oturum: 'ana oturum', alt_ajan: 'alt ajan', is_akisi: 'iş akışı', masaustu: 'masaüstü oturumu',
+                robot: 'robot', denetci: 'denetçi', akis_aktif: 'açık akış', zamanli: 'zamanlı iş', saglik: 'sağlık denetimi',
+                sekme: 'tarayıcı sekmesi' };
+  function sayi(n){ try { return Number(n).toLocaleString('tr-TR'); } catch (e) { return String(n); } }
+  function tamSayi(n){ return typeof n === 'number' && isFinite(n) && n >= 0 && Math.floor(n) === n; }
+  function sayacSatirlari(r, simdi){
+    if (!r || r.eslesme !== true) return [];
+    simdi = simdi || Date.now();
+    var out = [], s = r.sayac, a = r.anlik;
+    if (s && typeof s === 'object') {
+      if (!s.olcum_zamani || !isFinite(Date.parse(s.olcum_zamani))) out.push('Recla toplamı: ölçüm zamanı ' + G + ' okunamadı');
+      else {
+        var b = (s.birim && typeof s.birim === 'object') ? s.birim : {};
+        var p = BIRIM_SIRA.filter(function(k){ return tamSayi(b[k]); }).map(function(k){ return esc(sayi(b[k]) + ' ' + BIRIM[k]); });
+        out.push('Recla toplamı (asla azalmaz): ' + (p.length ? p.join(' · ') : esc(G + ' birim yok')) + ' · ölçüm ' + yasSpan(s.olcum_zamani, '', simdi));
+      }
+    }
+    if (a && typeof a === 'object') {
+      if (!a.olcum_zamani || !isFinite(Date.parse(a.olcum_zamani))) out.push('Şu an koşan: ölçüm zamanı ' + G + ' okunamadı');
+      else if (simdi - Date.parse(a.olcum_zamani) > DURDU_MS) out.push('Şu an koşan: ölçüm durdu · son ölçüm ' + yasSpan(a.olcum_zamani, '', simdi));
+      else {
+        var ks = (a.kosan && typeof a.kosan === 'object') ? a.kosan : {};
+        var k = Object.keys(SINIF).filter(function(x){ return tamSayi(ks[x]) && ks[x] > 0; }).map(function(x){ return ks[x] + ' ' + SINIF[x]; });
+        var ol = (Array.isArray(a.olculemedi) ? a.olculemedi : []).filter(function(x){ return SINIF[x]; }).map(function(x){ return SINIF[x]; });
+        out.push('Şu an koşan: ' + esc(tamSayi(a.kosan_toplam) ? String(a.kosan_toplam) : G) + (k.length ? esc(' (' + k.join(', ') + ')') : '')
+          + (ol.length ? esc(' · ölçülemeyen: ' + ol.join(', ')) : '') + ' · ölçüm ' + yasSpan(a.olcum_zamani, '', simdi));
+      }
+    }
+    return out;
+  }
+
   // ── AKTİF İŞLER: model (saf) ─────────────────────────────────────────────
   function partiZamani(b){ return { t: b.approved_at || b.created_at }; }
   function aktifModel(v, simdi){
@@ -18095,6 +18132,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   var PARTI = { draft: 'taslak', awaiting_approval: 'onay bekliyor', approved: 'onaylandı', sending: 'gönderiliyor', sent: 'gönderildi',
                 cancelled: 'iptal' };
   var ROL = { user: 'senin adına', assistant: 'Recla adına', tool: 'araç sonucu olarak' };
+  var DEFTER_SAHIP = { recla: 'Recla', supervise: 'Supervise' };
+  var DEFTER_ISLEM = { ekle: 'bağlandı', degistir: 'yeniden bağlandı', sil: 'artık bağlı değil' };
   function olayNe(e, tur){
     if (tur === 'app.yazim') {
       var alanlar = (Array.isArray(e.alan) ? e.alan : []).filter(function(a){ return typeof a === 'string' && /^[a-z_][a-z0-9_]{0,40}$/.test(a); })
@@ -18103,6 +18142,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     }
     if (tur === 'is.durum' && (e.yeni || e.eski)) return 'iş durumu: ' + (e.eski ? (PARTI[e.eski] || G) + ' → ' : '') + (PARTI[e.yeni] || G);
     if (tur === 'app.elle_mesaj') return 'sohbete elle satır eklendi (' + (ROL[e.rol] || G) + ')';
+    if (tur === 'ayar.robot_defteri') return (DEFTER_SAHIP[e.sahip] || G) + ' robot defteri bu hesaba ' + (DEFTER_ISLEM[e.islem] || G);
     return OLAY[tur] ? OLAY[tur] + (/^app\.(komut|cevap)$/.test(tur) ? ' (metin bu listede yok)' : '') : G + ' sözlük dışı olay';
   }
   var AKTOR = { owner: 'sen', model: 'Recla', engine: 'Recla', cron: 'sistem', system: 'sistem', lead: 'müşteri adayı' };
@@ -18241,6 +18281,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       + (d.okundu ? ' · son okuma ' + yasSpan(d.okundu, '', simdi) : '') + '</div>';
     if (d.robot && d.robot.eslesme === true) {
       h += '<div class="rc-cz__durum">Recla robotları: toplayıcı ~15-30 dk\'da bir yazar · ' + robotSatiri(d.robot, simdi).replace(/^Recla robotları: /, '') + '</div>';
+      sayacSatirlari(d.robot, simdi).forEach(function(x){ h += '<div class="rc-cz__durum">' + x + '</div>'; });
     } else {
       h += '<div class="rc-cz__durum">Recla robot defteri bu hesaba bağlı değil' + (d.goc === false ? ' · ' + G + ' göç 0090 uygulanmadı' : '') + '</div>';
     }
@@ -18468,7 +18509,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   // Test ve denetim için saf parçalar (DOM'a dokunmaz).
   W.rcKI = { maske: maske, KURALLAR: KURALLAR, yas: yas, aktifModel: aktifModel, aktifHtml: aktifHtml, robotSatiri: robotSatiri,
              izSatirlari: izSatirlari, izSatirHtml: izSatirHtml, izListeHtml: izListeHtml, cozunurlukHtml: cozunurlukHtml,
-             kanalBagli: kanalBagli, tazelikMetni: tazelikMetni, oturumAdresi: oturumAdresi, KAPSAM: KAPSAM,
+             kanalBagli: kanalBagli, tazelikMetni: tazelikMetni, oturumAdresi: oturumAdresi, KAPSAM: KAPSAM, sayacSatirlari: sayacSatirlari,
              YOKLAMA_MS: YOKLAMA_MS, ROBOT_MS: ROBOT_MS };
 
   if (W.setInterval) {

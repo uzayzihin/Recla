@@ -374,6 +374,39 @@ test('K4 · kaynaksız satır basılmaz · çalışan sayısı yalnız son yazı
   assert.ok(k4(yukle(MODUL.replace("if (!r || r.eslesme !== true) return '';", "if (!r) return '';"))).length, 'eşleme mutasyonu yakalanmadı');
 });
 
+// ── E2 · Recla'nın kendi hesabı: robot defteri + sayaç + şu an koşan (ayar satırı 'recla') ─────────────────
+function e2(ki) {
+  const ihlal = [];
+  const r = { eslesme: true, kosan: 3, son_yazim: once(12),
+    sayac: { olcum_zamani: once(2), birim: { eylem: 1234567, cagri: 88759, jeton: 18450000000, gizli_birim: 5, yanit: '<b>9</b>' } },
+    anlik: { olcum_zamani: once(1), kosan_toplam: 7, kosan: { surec: 5, alt_ajan: 2, '<img>': 9 }, olculemedi: ['sekme', 'x<y'], son60: { cagri: 7 } } };
+  const h = ki.sayacSatirlari(r, SIMDI).map(duz);
+  if (h[0] !== 'Recla toplamı (asla azalmaz): 1.234.567 eylem · 88.759 araç çağrısı · 18.450.000.000 jeton · ölçüm 2 dk önce') ihlal.push('sayaç satırı: ' + h[0]);
+  if (h[1] !== 'Şu an koşan: 7 (süreç 5, alt ajan 2) · ölçülemeyen: tarayıcı sekmesi · ölçüm 1 dk önce'.replace('süreç 5, alt ajan 2', '5 süreç, 2 alt ajan')) ihlal.push('koşan satırı: ' + h[1]);
+  const ham = ki.sayacSatirlari(r, SIMDI).join('');
+  if (/gizli_birim|<b>|<img>|&lt;|x<y|yanıt/.test(ham)) ihlal.push('sözlük dışı birim/sınıf, sayı olmayan değer ya da HTML basıldı: ' + ham);
+  const eski = ki.sayacSatirlari({ ...r, anlik: { ...r.anlik, olcum_zamani: once(90) } }, SIMDI).map(duz);
+  if (!/^Şu an koşan: ölçüm durdu · son ölçüm 1 sa önce$/.test(eski[1] || '')) ihlal.push('60 dk\'dan eski ölçümde sayı: ' + eski[1]);
+  const zamansiz = ki.sayacSatirlari({ ...r, sayac: { birim: { eylem: 5 } }, anlik: { kosan_toplam: 7 } }, SIMDI).map(duz);
+  if (zamansiz.some((x) => /\d/.test(x.replace('████', '')))) ihlal.push('ölçüm zamanı olmadan sayı: ' + zamansiz.join(' | '));
+  if (ki.sayacSatirlari({ ...r, eslesme: false }, SIMDI).length) ihlal.push('bağsız hesapta Recla sayacı');
+  return ihlal;
+}
+test('E2 · Recla hesabı: sayaç (asla azalmaz) + şu an koşan yalnız ayar satırı bağlıysa · ölçüm zamanıyla · eski ölçümde sayı yok', () => {
+  assert.deepEqual(e2(KI), []);
+  const g = duz(KI.cozunurlukHtml({ goc: true, robot: { eslesme: true, kosan: 2, son_yazim: once(20), sayac: { olcum_zamani: once(3), birim: { eylem: 10 } } } }, SIMDI));
+  assert.ok(g.includes('Recla toplamı (asla azalmaz): 10 eylem · ölçüm 3 dk önce'), g);
+  // Kırmızı
+  assert.ok(e2(yukle(MODUL.replace("if (!r || r.eslesme !== true) return [];", "if (!r) return [];"))).length, 'bağ süzgeci mutasyonu yakalanmadı');
+  assert.ok(e2(yukle(MODUL.replace("else if (simdi - Date.parse(a.olcum_zamani) > DURDU_MS) out.push(", "else if (false) out.push("))).length, 'eski ölçüm mutasyonu yakalanmadı');
+  assert.ok(e2(yukle(MODUL.replace("var k = Object.keys(SINIF).filter(", "var k = Object.keys(ks).filter("))).length, 'sözlük dışı sınıf mutasyonu yakalanmadı');
+  // Bağlama olayı kapalı sözlükle yazılır.
+  const b = duz(KI.izListeHtml(KI.izSatirlari({ olaylar: [{ id: 70, tur: 'ayar.robot_defteri', aktor: 'system', ciddiyet: 'warn', islem: 'ekle', sahip: 'recla', zaman: once(1) },
+    { id: 71, tur: 'ayar.robot_defteri', aktor: 'system', ciddiyet: 'warn', islem: 'sil', sahip: 'baska<b>', zaman: once(1) }] }, SIMDI), SIMDI));
+  assert.ok(b.includes('Recla robot defteri bu hesaba bağlandı'), b);
+  assert.ok(b.includes('████ robot defteri bu hesaba artık bağlı değil') && !/baska/.test(b), b);
+});
+
 test('Kaynak İzi satırı: SS:DD:ss · KİM · NE · SONUÇ · KAYNAK↗ (tıklanır, kalıcı adres) · çizelgede KİM uydurulmaz', () => {
   const v = {
     komutlar: [{ id: 'm1', session_id: U(1), content: '/lead kuaför 20 · ali@x.com', created_at: once(5) },
@@ -499,8 +532,8 @@ const SINA = `
 \\set ON_ERROR_STOP 0
 create table _sonuc (ad text, gecti boolean, not_ text);
 grant insert on _sonuc to anon, authenticated;
-insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a','a@x'),('00000000-0000-0000-0000-00000000000b','b@x');
-insert into owners (id, auth_user_id, business_name) values ('10000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-00000000000a','A'),('10000000-0000-0000-0000-00000000000b','00000000-0000-0000-0000-00000000000b','B');
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a','a@x'),('00000000-0000-0000-0000-00000000000b','b@x'),('00000000-0000-0000-0000-00000000000c','c@x');
+insert into owners (id, auth_user_id, business_name) values ('10000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-00000000000a','A'),('10000000-0000-0000-0000-00000000000b','00000000-0000-0000-0000-00000000000b','Recla'),('10000000-0000-0000-0000-00000000000c','00000000-0000-0000-0000-00000000000c','C');
 insert into chat_sessions (id, owner_id) values ('20000000-0000-0000-0000-00000000000a','10000000-0000-0000-0000-00000000000a'),('20000000-0000-0000-0000-00000000000b','10000000-0000-0000-0000-00000000000b'),('20000000-0000-0000-0000-0000000000a2','10000000-0000-0000-0000-00000000000a');
 insert into chat_messages (owner_id, session_id, role, content) values ('10000000-0000-0000-0000-00000000000a','20000000-0000-0000-0000-00000000000a','user','GIZLIKOMUT musteri@ornek.com');
 insert into chat_messages (owner_id, session_id, role, content, tool_use) values ('10000000-0000-0000-0000-00000000000a','20000000-0000-0000-0000-00000000000a','assistant','cevap', '[{"id":"t1","name":"recla_x","input":{}}]');
@@ -575,12 +608,33 @@ insert into _sonuc select 'T29', exists (select 1 from jsonb_array_elements(j->'
 insert into robot_hareket (id, zaman, robot, tur, sonuc, kaynak, etiket, sahip, pr, kanit_yolu) values (repeat('a',40), now() - interval '5 minutes', 'organizasyon', 'denetim', 'gecti', 'kayit', 'denetim_fis', 'recla', 116, '/robots/organizasyon/log');
 insert into robot_hareket (id, zaman, robot, tur, sonuc, kaynak, etiket, sahip, ozet) values (repeat('b',40), now() - interval '4 minutes', 'sef', 'konusma', 'kaydedildi', 'konusma', 'konusma_karar', 'recla', 'GIZLIOZET serbest metin burada');
 insert into robot_hareket_nabiz (tek, son_yazim, gelen, yeni, guncellenen, kaynaklar) values (true, now() - interval '3 minutes', 1, 1, 0, '{"ajan":{"durum":"okundu","kosan":3}}') on conflict (tek) do update set son_yazim = excluded.son_yazim, kaynaklar = excluded.kaynaklar;
-insert into app_robot_eslesme (owner_id, sahip) values ('10000000-0000-0000-0000-00000000000a', 'recla');
+insert into robot_hareket_sayac (birim, deger) values ('eylem', 1234), ('jeton', 987654321);
+insert into robot_hareket_sayac_nabiz (tek, olcum_zamani, ilk_gun, durum) values (true, now() - interval '2 minutes', '2026-09-01', '{"oturum":"okundu"}');
+insert into robot_hareket_anlik (tek, olcum_zamani, kosan, olculemedi, son60, kosan_sn, pencere_sn) values (true, now() - interval '1 minute', '{"alt_ajan":2,"surec":5}', '["sekme"]', '{"cagri":7}', 60, 60);
+-- Ayar satırı: A = Recla'nın kendi hesabı (sahip 'recla'); C = müşteri portalı ('supervise'). B'nin adı "Recla" ama bağı YOK.
+insert into app_robot_eslesme (owner_id, sahip) values ('10000000-0000-0000-0000-00000000000a', 'recla'), ('10000000-0000-0000-0000-00000000000c', 'supervise');
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
 create temp table _rb as select app_robot_hareket_oku() as j;
+create temp table _hb as select recla_hesabi_mi() as r;
+do $$ begin perform 1 from app_robot_eslesme; insert into _sonuc values ('T33', false, 'kiracı ayar tablosunu okudu'); exception when insufficient_privilege then insert into _sonuc values ('T33', true, 'okuma izni yok'); end $$;
+do $$ begin insert into app_robot_eslesme (owner_id, sahip) values ('10000000-0000-0000-0000-00000000000b', 'recla'); insert into _sonuc values ('T36', false, 'kiracı kendini Recla defterine bağladı'); exception when insufficient_privilege then insert into _sonuc values ('T36', true, 'yazma izni yok'); end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000c', false);
+create temp table _rc as select app_robot_hareket_oku() as j;
+create temp table _hc as select recla_hesabi_mi() as r;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
 create temp table _ra as select app_robot_hareket_oku() as j;
+create temp table _ha as select recla_hesabi_mi() as r;
+create temp table _ka as select kaynak_izi_oku(null, 200) as j;
 reset role; select set_config('request.jwt.claim.sub','', false);
+insert into _sonuc select 'T31', (j->'sayac'->'birim'->>'eylem')::bigint = 1234 and (j->'sayac'->'birim'->>'jeton')::bigint = 987654321 and j->'sayac'->>'olcum_zamani' is not null
+  and (j->'anlik'->>'kosan_toplam')::int = 7 and j->'anlik'->'kosan' = '{"alt_ajan":2,"surec":5}'::jsonb and j->'anlik'->'olculemedi' = '["sekme"]'::jsonb and (j->'anlik'->'son60'->>'cagri')::int = 7
+  and (select array_agg(k order by k) from jsonb_object_keys(j->'sayac') k) = array['birim','olcum_zamani'] and (select array_agg(k order by k) from jsonb_object_keys(j->'anlik') k) = array['kosan','kosan_toplam','olculemedi','olcum_zamani','son60'], left(coalesce(j->'sayac', 'null')::text || ' ' || coalesce(j->'anlik', 'null')::text, 160) from _ra;
+insert into _sonuc select 'T32', (j->>'eslesme')::boolean and not (j ? 'sayac') and not (j ? 'anlik'), left(j::text, 160) from _rc;
+insert into _sonuc select 'T34', (select count(*) from events where type = 'ayar.robot_defteri' and owner_id = '10000000-0000-0000-0000-00000000000a' and actor = 'system' and payload = '{"islem":"ekle","sahip":"recla"}'::jsonb) = 1
+  and (select count(*) from events where type = 'ayar.robot_defteri' and owner_id = '10000000-0000-0000-0000-00000000000b') = 0
+  and exists (select 1 from _ka, jsonb_array_elements(j->'satirlar') x where x->>'tur' = 'ayar.robot_defteri' and x->>'islem' = 'ekle' and x->>'sahip' = 'recla'),
+  (select coalesce(string_agg(owner_id::text || ' ' || payload::text, ';'), 'yok') from events where type = 'ayar.robot_defteri');
+insert into _sonuc select 'T35', (select r from _ha) and not (select r from _hb) and not (select r from _hc), (select r from _ha)::text || ' ' || (select r from _hb)::text || ' ' || (select r from _hc)::text;
 insert into _sonuc select 'T18', j = '{"surum":1,"eslesme":false}'::jsonb, j::text from _rb;
 insert into _sonuc select 'T19', (j->>'eslesme')::boolean and jsonb_array_length(j->'satirlar') = 2 and (j->>'kosan')::int = 3 and j->>'son_yazim' is not null and j::text !~ '(GIZLIOZET|"pr"|"ozet"|"sahip"|musteri_adlari)', left(j::text, 160) from _ra;
 set role anon;
@@ -604,6 +658,9 @@ const T_AD = {
   T25: 'mesaj düzenleme iz bırakır, metin kopyalanmaz (R9)', T26: 'oturum silme kaskadı mesaj başına iz yazmaz',
   T27: 'sunucu yazımı (auth.uid() boş) app.yazim üretmez', T28: 'başka tetiğin yazımı ayrıca izlenmez', T29: 'okuyucu kapalı alanları döner (tablo · alan · yeni), değer yok',
   T30: 'parti durumu (JWT) is.durum ile, çift iz yok',
+  T31: 'Recla hesabı (ayar satırı recla): sayaç + anlık, yalnız kapalı alanlar', T32: 'müşteri portalı eşlemesi (supervise) sayaç/anlık görmez',
+  T33: 'kiracı ayar tablosunu okuyamaz', T36: 'kiracı kendini Recla defterine bağlayamaz', T34: 'bağlama izde (ayar.robot_defteri), okuyucuda kapalı alanla',
+  T35: 'recla_hesabi_mi: yalnız ayar satırı recla olan hesap (adı "Recla" olan B değil)',
 };
 
 const GOCLER = readdirSync(path.join(KOK, 'supabase/migrations')).filter((f) => f.endsWith('.sql')).sort();
@@ -694,6 +751,12 @@ test('E1 · sıra: 0090 origin/main\'in 0089 dahil bütün göçlerinden SONRA t
   psql('aki_e1', GOC, true, '0090 ×1'); psql('aki_e1', GOC, true, '0090 ×2');
   assert.equal(sorgu('aki_e1', "select (to_regclass('public.app_robot_eslesme') is not null)::text || ' ' || (to_regprocedure('public.kaynak_izi_oku(bigint,integer)') is not null)::text"), 'true true');
   psql('postgres', 'drop database aki_e1;');
+  // Kırmızı: 0089 yoksa (sayaç okuyucusu yok) 0090 yarım kalmaz, DURUR: bağımlılık açık.
+  assert.equal(psql('postgres', 'create database aki_e1k template aki_taban;').status, 0);
+  psql('aki_e1k', 'drop function robot_hareket_sayac_oku();', true);
+  const k = psql('aki_e1k', GOC, false);
+  assert.match(k.stderr, /robot_hareket_sayac_oku/, '0089 yokken 0090 hatasız koştu');
+  psql('postgres', 'drop database aki_e1k;');
 });
 
 const MUTASYON = [
@@ -701,7 +764,7 @@ const MUTASYON = [
     .replace(/(create or replace function kaynak_izi_oku[\s\S]*?)security invoker/, '$1security definer')
     .replace('where e.owner_id = a.sahip\n       and (p_once', 'where (p_once')],
   ['K2 · süzgeçsiz robot okuyucusu: eşlemesiz hesap Recla defterini görür', ['T18'], (g) => g
-    .replace('from app_robot_eslesme e where e.owner_id = current_owner_id()', 'from app_robot_eslesme e')],
+    .replace('from app_robot_eslesme e where e.owner_id = current_owner_id()', "from app_robot_eslesme e where e.sahip = 'recla'")],
   ['K3 · robot okuyucusu tüm cevabı taşır: ozet · pr · sahip sızar', ['T19'], (g) => g
     .replace("else jsonb_build_object(\n      'surum', 1,\n      'eslesme', true,", "else (select j from h) || jsonb_build_object(\n      'surum', 1,\n      'eslesme', true,")],
   ['K5 · T2 içerik kopyası: komut metni events\'e yazılır', ['T02'], (g) => g
@@ -726,6 +789,16 @@ const MUTASYON = [
     .replace("jsonb_build_object('tablo', tg_table_name,", "jsonb_build_object('deger', v_satir, 'tablo', tg_table_name,")],
   ['sunucu yazımı da app.yazim olur (kapsam yalan)', ['T27'], (g) => g
     .replace('  if auth.uid() is null then return null; end if;          -- sunucu yazımı', '  -- sunucu yazımı')],
+  ['E2 · sayaç/anlık sahip süzgeçsiz: müşteri portalı Recla\'nın bütün sayacını görür', ['T32'], (g) => g
+    .replace("sy as (select robot_hareket_sayac_oku() as j where (select sahip from es) = 'recla'),", 'sy as (select robot_hareket_sayac_oku() as j),')
+    .replace("an as (select robot_hareket_anlik_oku() as j where (select sahip from es) = 'recla')", 'an as (select robot_hareket_anlik_oku() as j)')],
+  ['E2 · recla_hesabi_mi hesap süzgeçsiz: her bağlı hesap Recla sayılır', ['T35'], (g) => g
+    .replace("where x.owner_id = current_owner_id() and x.sahip = 'recla'", "where x.sahip = 'recla'")],
+  ['E2 · ayar tablosu kiracıya açık: kiracı kendini bağlar', ['T33', 'T36'], (g) => g
+    .replace('alter table app_robot_eslesme enable row level security;', '')
+    .replace('revoke all on table app_robot_eslesme from public, anon, authenticated;', 'grant select, insert on table app_robot_eslesme to authenticated;')],
+  ['E2 · bağlama izsiz', ['T34'], (g) => g
+    .replace("      perform log_event(new.owner_id, 'ayar.robot_defteri', null,", "      perform 1; perform format('%s', new.owner_id, 'ayar.robot_defteri', null,")],
   ['parti durumu iki kez izlenir', ['T30'], (g) => g
     .replace("       and not (tg_table_name = 'batches' and y.k = 'status');", ';')],
 ];

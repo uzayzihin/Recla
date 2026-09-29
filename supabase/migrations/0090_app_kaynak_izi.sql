@@ -52,11 +52,18 @@
 --       e-posta/telefon olabilir); yalnız id · zaman · tür · aktör · ciddiyet · atlanan kontrol sayısı · ref + son_hareket + simdi.
 --       Kapalı kümeli üç türün kapalı alanları ayrıca döner: app.yazim → tablo · islem · alan (sütun adları) · is.durum → eski ·
 --       yeni (batch_status) · app.elle_mesaj → rol (chat_role). Serbest metin yok.
---   7 · app_robot_eslesme + app_robot_hareket_oku(n): Recla robot defteri yalnız EŞLENMİŞ hesapta görünür (sözleşme §4 KARAR-f).
+--   5b · AYAR SATIRI: app_robot_eslesme (owner_id → sahip kodu) = Recla'nın kendi hesabını robot defterine bağlayan tek satır.
+--       Sahip kimliği göçe GÖMÜLMEZ; göçten sonra service_role ile yazılır (canlıda 4 owners, 4'ü "Recla" adlı; hangisi ████).
+--       Kiracı tabloyu okuyamaz/yazamaz; owners.business_name kiracının yazdığı alan olduğu için ada göre bağ YOK. Bağlama,
+--       değiştirme, kaldırma izde: 'ayar.robot_defteri' {islem, sahip} (aktör system, warn). recla_hesabi_mi(): oturumdaki hesap
+--       sahip = 'recla' ile bağlı mı (RLS ve okuyucular buna dayanır).
+--   7 · app_robot_hareket_oku(n): Recla robot defteri yalnız EŞLENMİŞ hesapta görünür (sözleşme §4 KARAR-f).
 --       Sözleşme "robot_hareket_musteri.owner_id" diyordu; o tablonun kod CHECK'i 'recla'yı dışlıyor (0083:159), bu yüzden
---       eşleme ayrı tabloda. Satır YAZILMAZ: hangi hesabın eşleneceği şef kararı (owners kimliği ████). Eşleme yoksa okuyucu
---       {"eslesme": false} döner, satır 0. Okuyucu robot_hareket_sahip_oku'nun cevabından yalnız kapalı kümeli alanları taşır
---       (zaman · robot · tur · sonuc · etiket · tr · kanit_yolu + son_yazim · kosan); ozet, pr, sahip, musteri_adlari ÇIKMAZ.
+--       eşleme ayrı tabloda (§5b). Eşleme yoksa okuyucu {"eslesme": false} döner, satır 0. Okuyucu robot_hareket_sahip_oku'nun
+--       cevabından yalnız kapalı kümeli alanları taşır (zaman · robot · tur · sonuc · etiket · tr · kanit_yolu + son_yazim ·
+--       kosan); ozet, pr, sahip, musteri_adlari ÇIKMAZ. sahip = 'recla' eşlemesinde ek olarak 0089'un sayacı (birim → asla
+--       azalmayan toplam + ölçüm zamanı) ve anlığı (şu an koşan sınıf sınıf · ölçülemeyen sınıf kodları · son 60 sn) döner;
+--       ikisi Recla'nın bütünü olduğu için müşteri portalı eşlemesinde (ör. 'supervise') DÖNMEZ. 0090 bu yüzden 0089'a dayanır.
 --
 -- NASIL DOĞRULANIR
 --   yerel: node --test test/app-kaynak-izi.test.mjs (PG16: shim + 0001…0089 hepsi sırayla + bu dosya ×2; T01-T30 + E1 + kırmızı mutasyonlar)
@@ -68,8 +75,8 @@
 --     select type, payload->>'tablo', count(*) from events where type = 'app.yazim' group by 1, 2;  → /app'te bir kayıt değişince artar
 --
 -- ROLLBACK (sıra önemli; yazılmış events satırları KALIR, ekle-yalnız)
---   drop function if exists app_robot_hareket_oku(integer); drop table if exists app_robot_eslesme;
---   drop function if exists kaynak_izi_oku(bigint, integer);
+--   drop function if exists app_robot_hareket_oku(integer); drop function if exists kaynak_izi_oku(bigint, integer);
+--   drop function if exists recla_hesabi_mi(); drop table if exists app_robot_eslesme; drop function if exists app_robot_eslesme_izi();
 --   drop trigger if exists is_durum_izi_trg on batches;              drop function if exists is_durum_izi();
 --   drop trigger if exists app_oturum_silme_izi_trg on chat_sessions; drop function if exists app_oturum_silme_izi();
 --   drop trigger if exists app_komut_izi_trg on chat_messages;        drop function if exists app_komut_izi();
@@ -305,6 +312,65 @@ revoke insert, update, delete, truncate, references, trigger on table events fro
 grant select on table events to authenticated;
 
 
+-- ── 5b · ayar satırı: Recla'nın kendi hesabı (robot defteri · sahipsiz sunucu izi) ──
+-- Hangi owners satırının Recla'nın kendi işletme hesabı olduğu GÖÇE GÖMÜLMEZ. Canlı sayım (29 Eyl 21:1x, salt okuma, yalnız sayı):
+-- owners 4 satır, 4'ü giriş hesabına bağlı, 4'ünün adı "Recla"; hangisinin bağlanacağı ████ (kimlik okuması yapılmadı).
+-- Bağ, göçten SONRA service_role ile tek satırla kurulur (PR #118 kullanıcı adımı):
+--   insert into app_robot_eslesme (owner_id, sahip) values ('<Recla hesabının owners.id>', 'recla');
+-- Kiracı bu tabloyu okuyamaz, yazamaz. owners.business_name kiracının kendi yazdığı alan: "adı Recla olan hesap" kuralı KULLANILMAZ
+-- (başka kiracı adını "Recla" yapıp Recla'nın defterini göremez). Bağlama · değiştirme · kaldırma da harekettir: izde (ayar.robot_defteri).
+create table if not exists app_robot_eslesme (
+  owner_id   uuid primary key references owners(id) on delete cascade,
+  sahip      text not null check (sahip ~ '^[a-z][a-z0-9-]{1,39}$'),
+  created_at timestamptz not null default now()
+);
+alter table app_robot_eslesme enable row level security;
+revoke all on table app_robot_eslesme from public, anon, authenticated;
+grant select, insert, update, delete on table app_robot_eslesme to service_role;
+
+create or replace function app_robot_eslesme_izi()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+begin
+  -- Yeni bağın sahibi izini görür; bağ başka hesaba taşınırsa ya da kaldırılırsa eski sahip de görür.
+  -- Sahip silinirken (owners → app_robot_eslesme kaskadı) iz yazılmaz: sahip satırı yok, KVKK imhası durmaz.
+  if tg_op <> 'DELETE' then
+    if exists (select 1 from owners o where o.id = new.owner_id) then
+      perform log_event(new.owner_id, 'ayar.robot_defteri', null,
+        jsonb_build_object('islem', case tg_op when 'INSERT' then 'ekle' else 'degistir' end, 'sahip', new.sahip), 'system', 'warn');
+    end if;
+    if tg_op = 'INSERT' then return null; end if;
+    if old.owner_id is not distinct from new.owner_id then return null; end if;
+  end if;
+  if exists (select 1 from owners o where o.id = old.owner_id) then
+    perform log_event(old.owner_id, 'ayar.robot_defteri', null, jsonb_build_object('islem', 'sil', 'sahip', old.sahip), 'system', 'warn');
+  end if;
+  return null;
+end $$;
+revoke all on function app_robot_eslesme_izi() from public, anon, authenticated;
+
+drop trigger if exists app_robot_eslesme_izi_trg on app_robot_eslesme;
+create trigger app_robot_eslesme_izi_trg
+  after insert or update or delete on app_robot_eslesme
+  for each row execute function app_robot_eslesme_izi();
+
+-- Oturumdaki hesap Recla'nın kendi hesabı mı (ayar satırı sahip = 'recla'). RLS politikası ve okuyucular buna dayanır.
+create or replace function recla_hesabi_mi()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_catalog
+as $$
+  select exists (select 1 from app_robot_eslesme x where x.owner_id = current_owner_id() and x.sahip = 'recla');
+$$;
+revoke all on function recla_hesabi_mi() from public, anon;
+grant execute on function recla_hesabi_mi() to authenticated, service_role;
+
+
 -- ── 6 · okuyucu: senin izin ─────────────────────────────────────────────────
 -- p_once: bu id'den ESKİ satırlar (sayfalama; null = en yeni). p_n: 1-200.
 create or replace function kaynak_izi_oku(p_once bigint default null, p_n integer default 50)
@@ -325,6 +391,8 @@ as $$
                 when e.type = 'is.durum' then jsonb_strip_nulls(jsonb_build_object(
                   'eski', e.payload->>'eski', 'yeni', e.payload->>'yeni'))
                 when e.type = 'app.elle_mesaj' then jsonb_strip_nulls(jsonb_build_object('rol', e.payload->>'rol'))
+                when e.type = 'ayar.robot_defteri' then jsonb_strip_nulls(jsonb_build_object(
+                  'islem', e.payload->>'islem', 'sahip', e.payload->>'sahip'))
                 else '{}'::jsonb end as kapali
       from events e, ayar a
      where e.owner_id = a.sahip
@@ -345,16 +413,10 @@ grant execute on function kaynak_izi_oku(bigint, integer) to authenticated, serv
 
 
 -- ── 7 · okuyucu: Recla robot defteri, yalnız eşlenmiş hesapta ───────────────
-create table if not exists app_robot_eslesme (
-  owner_id   uuid primary key references owners(id) on delete cascade,
-  sahip      text not null check (sahip ~ '^[a-z][a-z0-9-]{1,39}$'),
-  created_at timestamptz not null default now()
-);
-alter table app_robot_eslesme enable row level security;
-revoke all on table app_robot_eslesme from public, anon, authenticated;
-grant select, insert, update, delete on table app_robot_eslesme to service_role;
--- Eşleme satırı BU GÖÇTE YAZILMAZ (KARAR-f). Şef kararıyla, service_role:
---   insert into app_robot_eslesme (owner_id, sahip) values ('<owners.id>', 'recla');
+-- Eşleme tablosu §5b'de (ayar satırı). Eşleme satırı BU GÖÇTE YAZILMAZ.
+-- Sayaç (0089 robot_hareket_sayac: asla azalmayan toplamlar) ve anlık (0089 robot_hareket_anlik: şu an koşan, sınıf sınıf)
+-- Recla'nın BÜTÜNÜDÜR, sahip kırılımı yok: yalnız sahip = 'recla' eşlemesinde döner; müşteri portalı eşlemesinde (ör. 'supervise')
+-- dönmez. İkisi de yalnız kapalı küme kodu + sayı + zaman taşır (0089 yazıcısı böyle kabul eder).
 
 create or replace function app_robot_hareket_oku(n integer default 30)
 returns jsonb
@@ -364,7 +426,9 @@ security definer
 set search_path = public, pg_catalog
 as $$
   with es as (select e.sahip from app_robot_eslesme e where e.owner_id = current_owner_id()),
-  h as (select robot_hareket_sahip_oku((select sahip from es), least(greatest(coalesce(n, 30), 1), 100)) as j)
+  h as (select robot_hareket_sahip_oku((select sahip from es), least(greatest(coalesce(n, 30), 1), 100)) as j),
+  sy as (select robot_hareket_sayac_oku() as j where (select sahip from es) = 'recla'),
+  an as (select robot_hareket_anlik_oku() as j where (select sahip from es) = 'recla')
   select case
     when not exists (select 1 from es) or (select j from h) is null
       then jsonb_build_object('surum', 1, 'eslesme', false)
@@ -378,6 +442,11 @@ as $$
                     'zaman', x->'zaman', 'robot', x->'robot', 'tur', x->'tur', 'sonuc', x->'sonuc',
                     'etiket', x->'etiket', 'tr', x->'tr', 'kanit_yolu', x->'kanit_yolu'))
                     from h, jsonb_array_elements(h.j->'son') x), '[]'::jsonb))
+      || coalesce((select jsonb_build_object('sayac', jsonb_build_object(
+                    'olcum_zamani', sy.j->'olcum_zamani', 'birim', sy.j->'birim')) from sy), '{}'::jsonb)
+      || coalesce((select jsonb_build_object('anlik', jsonb_build_object(
+                    'olcum_zamani', an.j->'olcum_zamani', 'kosan_toplam', an.j->'kosan_toplam', 'kosan', an.j->'kosan',
+                    'olculemedi', an.j->'olculemedi', 'son60', an.j->'son60')) from an), '{}'::jsonb)
   end;
 $$;
 
