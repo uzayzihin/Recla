@@ -710,7 +710,7 @@ window.RC_KIMLIK=IZ.kim; window.RC_SOZ=IZ.soz; window.RC_AKTARIM=IZ.akt;
 
 # ——— 2. PR: önizleme · ders sınırı · yorum yolu · işlem geçmişi · ölçülemeyenler ————————————————————————
 PR_AD = {55: "tek pilot sayfası", 71: "canlı hareket şeridi (/supervise/working-robots)", 72: "adlı vaka onayınıza kadar adsız",
-         80: "girdi kilidi testi", 81: "pilot prototipi (/supervise/pilot/prototip)", 102: "/supervise çelişkileri (süre · Bing · sonraki görüşme)",
+         76: "girdi kilidi: izin kaydının son hâli", 80: "girdi kilidi testi", 96: "pilot dizini sayfası (/supervise/pilot)", 81: "pilot prototipi (/supervise/pilot/prototip)", 102: "/supervise çelişkileri (süre · Bing · sonraki görüşme)",
          105: "/supervise öz-denetim onarımı"}
 
 
@@ -738,7 +738,9 @@ def gecmis_yeni(v, N):
         if x.get("birlesti") and n not in yazili:
             z = (datetime.datetime.strptime(x["birlesti"], "%Y-%m-%dT%H:%M:%SZ") + datetime.timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%S+03:00")
             if z > es:
-                sat.append((z, ani(z), "Kod deposu (birleştireni %s)" % O, "PR #%s birleşti: %s" % (n, e(x.get("baslik", ""))), "PR #%s" % n))
+                if n not in PR_AD:   # ham GitHub başlığı müşteriye basılmaz (denetçi 19da07d)
+                    raise OlcumDurdu("PR #%s için müşteri dilinde ad yok (PR_AD); basılmadı" % n)
+                sat.append((z, ani(z), "Kod deposu (birleştireni %s)" % O, "PR #%s birleşti: %s" % (n, PR_AD[n]), "PR #%s" % n))
     for z, saat, kim, ne, kanit in sat:
         N.kaydet(" ".join((saat, ne, kanit)))
     sat.sort()
@@ -842,8 +844,9 @@ def ek_bolumler(v, N, O_, toplam):
         ("Portalı kuran lider robot işinin süresi, araç sayısı", "robot kayıt sistemi dışında koştu"),
         ("İki elle GEO koşusunun araç sayısı", "akış kaydı yok; süre kayıtta var (12 dk, ~30 dk)"),
         ("Çürütme denetçisi ve fiş denetçisinin kendi kaydı", "hüküm dosyası yok, yalnız aktarım var"),
-        ("Denetçi hükümlerinin süresi", "24 Eyl'deki ilk 9 hükmün dosya saatlerinden türetildi (185-386 sn), ölçüm değil; sonraki hükümler için hesaplanmadı"),
+        ("Denetçi hükümlerinin süresi", "24 Eyl ölçümündeki ilk 9 hükmün (22-23 Eyl) dosya saatlerinden türetildi (185-386 sn), ölçüm değil; sonraki hükümler için hesaplanmadı"),
         ("#40'ı kimin birleştirdiği", "birleştirme kaydı yok"),
+        ("24 Eyl sonrası birleşen PR'ları (#71 · #72 · #76 · #96) kimin birleştirdiği", "birleştirme kaydı yok; işlem geçmişinde \"birleştireni ████\""),
         ("Teklif belgesini 22 Eyl'de yazan ve 24 Eyl 13:06 sürümünü yazan koşu", "satış kayıtlarında iki yazımın da koşusu yok; haritada kesik kutu"),
         ("Fiş denetçisinin kimliği", "hükmü yalnız satış fişinde aktarılmış (182002/gorev.txt §4); haritada kesik kutu"),
         ("22 Eyl GEO koşusunun ve vaka koşusunun dayandığı beceri dosyası sürümü", "dosyalar koşudan sonra değişti, eski sürüm saklanmadı"),
