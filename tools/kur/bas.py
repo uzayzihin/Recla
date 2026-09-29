@@ -17,7 +17,7 @@ SAYFA = {
  "index.html": dict(
    url="https://recla.app/", robots="index,follow",
    title="Adın yapay zekâ cevaplarında var mı? Ücretsiz teşhis · Recla",
-   desc="Biri yapay zekâya senin gibi bir işletme sorduğunda adın cevapta geçiyor mu? Reader ölçer, önünde duranı sırasıyla gösterir. İlk adım ücretsiz teşhis.",
+   desc="Biri yapay zekâya senin gibi bir işletme sorduğunda adın cevapta geçiyor mu? Recla ölçer ve önünde duranı sırasıyla gösterir. İlk adım ücretsiz teşhis.",
    ogt="Adın yapay zekâ cevaplarında var mı? · Recla"),
  "yatirimci.html": dict(
    url="https://recla.app/yatirimci", robots="noindex,nofollow",

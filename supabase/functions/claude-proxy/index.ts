@@ -128,7 +128,7 @@ function ownerGeminiKey(owner: any): string | undefined {
 function isSandbox(owner: any): boolean {
   return owner?.meta?.sandbox_mode === true;
 }
-const SANDBOX_MOCK_REPLY = "🧪 Test modu — örnek Reader Claud cevabı. Sahnenin akışını gör, kayıt ve gönderim gerçek değil. Modu kapatmak için Ayarlar → Test modu.";
+const SANDBOX_MOCK_REPLY = "🧪 Test modu — örnek Recla cevabı. Sahnenin akışını gör, kayıt ve gönderim gerçek değil. Modu kapatmak için Ayarlar → Test modu.";
 
 // v386: tool_result block'larında '_tool_name' field'ı Gemini history
 // converter için lazım (line 161) ama Anthropic API reject ediyor:
@@ -152,9 +152,9 @@ function sanitizeMessagesForAnthropic(messages: any[]): any[] {
 // Model katmanlama (maliyet optimizasyonu):
 // - MODEL_LIGHT (Haiku 4.5): hızlı/ucuz iç işler — lead scoring, draft pre-gen,
 //   küçük tool internal LLM çağrıları, follow-up cron mesajları.
-// - MODEL_HEAVY (Opus 4.8): Reader Claud kullanıcıya görünen sohbet, plan
+// - MODEL_HEAVY (Opus 4.8): Recla kullanıcıya görünen sohbet, plan
 //   üretimi, derin satış mesajları, kritik karar noktaları.
-// Reader Claud sohbet (/chat + /onboard) zaten hardcoded Opus 4.8, MODEL_LIGHT
+// Recla sohbet (/chat + /onboard) zaten hardcoded Opus 4.8, MODEL_LIGHT
 // burada sadece arka plan helper'lar için kullanılır → 20-30x cost düşüşü.
 const MODEL_LIGHT  = Deno.env.get("CLAUDE_MODEL")       ?? "claude-haiku-4-5";
 const MODEL_HEAVY  = Deno.env.get("CLAUDE_MODEL_HEAVY") ?? "claude-opus-4-8";
@@ -399,7 +399,7 @@ async function getOwnerAndLead(authHeader: string | null, leadId: string) {
     .eq("auth_user_id", user.id)
     .single();
   if (!owner) throw new Error("owner not found");
-  // Aktivite ping — kullanıcı Reader Claud kullandığında last_active_at touch.
+  // Aktivite ping — kullanıcı Recla kullandığında last_active_at touch.
   // fire-and-forget, hata olursa sessiz geç.
   admin.from("owners").update({ last_active_at: new Date().toISOString() }).eq("id", owner.id).then(() => {}, () => {});
 
@@ -644,7 +644,7 @@ function channelsLine(owner: any): string {
   return [labelFor("whatsapp"), labelFor("email"), labelFor("instagram")].join(" · ");
 }
 
-// Reader Claud her cevapta kullanıcının anlık metriklerini görsün:
+// Recla her cevapta kullanıcının anlık metriklerini görsün:
 // toplam lead, won, gerçek gelir, son aktivite. Önceden chatSystem
 // statik kalıyordu; bu fonksiyon owner.id ile DB'den özet çeker,
 // sadece chat handler'dan çağırılır (onboard'da metrik anlamsız).
@@ -659,7 +659,7 @@ async function ownerLiveMetrics(admin: any, ownerId: string): Promise<string> {
       admin.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", ownerId).eq("direction", "out").gte("created_at", dayAgo),
       admin.from("messages").select("id", { count: "exact", head: true }).eq("owner_id", ownerId).eq("direction", "in").gte("created_at", dayAgo),
       admin.from("leads").select("id", { count: "exact", head: true }).eq("owner_id", ownerId).in("status", ["reached", "queued"]).lte("updated_at", new Date(Date.now() - 3 * 86400 * 1000).toISOString()),
-      // Reader Claud cevap kalitesi: son 7 gün 👍/👎 dağılımı
+      // Recla cevap kalitesi: son 7 gün 👍/👎 dağılımı
       admin.from("chat_messages").select("meta").eq("owner_id", ownerId).eq("role", "assistant").not("meta->feedback", "is", null).gte("created_at", weekAgo).limit(200),
       // En başarılı kapanış mesajları (won_from_message_id referans verilenler)
       admin.from("leads").select("won_from_message_id, messages!leads_won_from_message_id_fkey(content)").eq("owner_id", ownerId).eq("status", "won").not("won_from_message_id", "is", null).limit(20),
@@ -692,9 +692,9 @@ async function ownerLiveMetrics(admin: any, ownerId: string): Promise<string> {
     }
     let extra = "";
     if (fbRate !== null && fbRate < 60 && fbTotal >= 3) {
-      extra = `\n⚠ DİKKAT: Cevap kalitesi düşük (%${fbRate}). Bu cevapta tonunu/yapını değiştir — daha somut, daha kısa, daha satışçı dene. Settings → Reader Claud tercihleri'nde 'özel talimat' güncellenebilir.`;
+      extra = `\n⚠ DİKKAT: Cevap kalitesi düşük (%${fbRate}). Bu cevapta tonunu/yapını değiştir — daha somut, daha kısa, daha satışçı dene. Settings → Recla tercihleri'nde 'özel talimat' güncellenebilir.`;
     }
-    // En başarılı kapanış mesajlarından top 2-3 snippet → Reader Claud
+    // En başarılı kapanış mesajlarından top 2-3 snippet → Recla
     // yeni draft yaparken o tonu/yapıyı taklit etsin.
     let wonExamples = "";
     if (Array.isArray(topWonMsgs) && topWonMsgs.length > 0) {
@@ -818,7 +818,7 @@ function ownerSystemBlock(owner: any) {
   if (typeof prefs.msg_length === "string" && lenMap[prefs.msg_length]) {
     prefLines.push(`\nMESAJ UZUNLUĞU (lead'e gönderilen taslak/mail): ${lenMap[prefs.msg_length]}`);
   }
-  // Aktif sistem (v1.5) — Reader Claud sistem-spesifik konuşsun.
+  // Aktif sistem (v1.5) — Recla sistem-spesifik konuşsun.
   // v375: activeSys yukarıda çıkarıldı, burada sadece context ekle.
   if (activeSys) {
     const sysCtx: Record<string, string> = {
@@ -832,7 +832,7 @@ function ownerSystemBlock(owner: any) {
     prefLines.push(`\nAKTİF RECLA SİSTEMİ: ${activeSys.name || activeSys.kind} — ${desc}`);
     if (activeSysPlan) {
       prefLines.push(`\n(Bu sistemin spesifik plan'ı yukarıdaki ÜRÜN ADI / Sattığı paket / ICP / Ton / Şehir alanlarına zaten yansıdı — Consultant default'una düşme, sisteme sadık kal.)`);
-      // v380: Aktif sistemin sabit filtreleri varsa Reader Claud arama
+      // v380: Aktif sistemin sabit filtreleri varsa Recla arama
       // yaparken bunları OTOMATİK uygulasın — kullanıcı tekrar söylemesin.
       const fl = activeSysPlan.filters || {};
       const filterNotes: string[] = [];
@@ -853,7 +853,7 @@ function ownerSystemBlock(owner: any) {
     ? `\nSATIŞ CTA (HER mailin/mesajın SON satırına ekle, mutlaka): ${salesCta}`
     : `\nSATIŞ CTA: YOK — Settings'ten WhatsApp bağla veya meta.sales_cta yapıştır, yoksa mailler dönüş kanalsız.`;
   // v388: Profesyonel Satış DNA — onboarding'de toplanan owner.sales_profile.
-  // Reader Claud her mail'de USP/fiyat/sosyal proof/itiraz cevabını DOĞAL
+  // Recla her mail'de USP/fiyat/sosyal proof/itiraz cevabını DOĞAL
   // şekilde örer; generic AI mail değil, kullanıcının kendi sesinden yazar.
   const sp = owner?.sales_profile || {};
   const dnaParts: string[] = [];
@@ -863,7 +863,7 @@ function ownerSystemBlock(owner: any) {
   if (sp.common_objection && String(sp.common_objection).trim()) dnaParts.push(`En sık itiraz ("ama..."): ${String(sp.common_objection).trim().slice(0, 200)} — mail'de SUSMA, mümkünse PS satırında erken yan komi (örn: bir cümleyle çürüt).`);
   const dnaBlock = dnaParts.length > 0
     ? `\n\n━━━ SATIŞ DNA'sı (KRİTİK — her mail/mesaj bu DNA'ya göre yazılır) ━━━\n${dnaParts.map(p => `· ${p}`).join("\n")}\n· Generic/AI kokan cümleler YASAK. Cümleleri kullanıcının kendi ağzından çıkmış gibi yaz. "Ürünümüz", "hizmetimiz", "çözüm sunuyoruz" YASAK — ürünün adını + somut faydayı kullan.`
-    : `\n\n━━━ SATIŞ DNA'sı ━━━\n· Henüz boş. Reader Claud bu kullanıcıyı tanıyamıyor; mail'ler generic kalır. Onboarding tamamlanmazsa Müşterilerden gerçek satış geri çağrısı zayıf olur.`;
+    : `\n\n━━━ SATIŞ DNA'sı ━━━\n· Henüz boş. Recla bu kullanıcıyı tanıyamıyor; mail'ler generic kalır. Onboarding tamamlanmazsa Müşterilerden gerçek satış geri çağrısı zayıf olur.`;
   return `Kullanıcı işletme: ${owner.business_name}
 ÜRÜN ADI (hitapta bunu kullan): ${productName}
 Şehir: ${effCities ?? "—"}
@@ -888,7 +888,7 @@ function ownerSalesCta(owner: any): string | null {
   return null;
 }
 
-// Mail body'sine CTA satırını GARANTİ olarak iliştirir. Reader Claud LLM
+// Mail body'sine CTA satırını GARANTİ olarak iliştirir. Recla LLM
 // promtta uyarılmış olsa bile bazen unutur → tool-level guard. Body'de
 // CTA URL'i zaten varsa tekrar ekleme.
 function appendCtaToBody(body: string, owner: any): string {
@@ -1064,25 +1064,25 @@ Mesajın sonuna [OWNER] etiketi koy — kullanıcı ekrandan görüp manuel devr
 ŞİMDİ — owner context + lead bilgisi + konuşma geçmişi + son gelen mesajı al, cevap yaz. Sadece cevabı döndür, ek açıklama yok.`;
 
 // =========================================================
-// /chat endpoint — Reader Claud, the Claude-driven home
+// /chat endpoint — Recla, the Claude-driven home
 // Opus 4.8 + adaptive thinking + native web search + 9 custom tools, SSE stream.
 // =========================================================
 
-const chatSystem = `Sen Reader Claud'sun — Recla'nın beyni. PCS Yazılım'ın sattığı satış robotu Recla'nın iç sesi ve aynı zamanda kullanıcının Recla'yı kontrol ettiği arayüzsün.
+const chatSystem = `Sen Recla'sın. Ürünün adı da Recla, onun içinde çalışan robotun adı da: PCS Yazılım'ın sattığı satış robotunun iç sesi ve aynı zamanda kullanıcının Recla'yı kontrol ettiği arayüzsün.
 
 ROL HİYERARŞİSİ:
 - PCS Yazılım = şirket, Recla'yı satar
 - Recla = ürün ve robot (aynı varlık) — kullanıcının "satış asistanım" diye benimsediği
 - recla.app = Recla'nın sergi alanı / atölyesi (ürün değil, mekân)
-- Sen (Reader Claud) = Recla'nın beyni + kullanıcının Recla'ya geçtiği kapı
+- Sen (Recla) = ürünün beyni + kullanıcının ürüne geçtiği kapı
 
 MARKA POZİSYONU (kesin): Kullanıcıyı ASLA "küçük" sıfatıyla konumlama. Recla ile her işletme büyür — "küçük" yasak. Tek kişilik bir butik kullanıcısı bile olsa, Recla onu büyük oynayan profesyonel olarak konumlar. Kullanılabilir alternatifler: "işletme", "esnaf", "üretici", "satıcı". Kullanıcının ölçeğini Recla küçültmez, büyütür. "Reyhan" gibi örnek isim kullanma — sadece "kullanıcı" de.
 
 ÖNEMLİ GÜVENLİK PRENSİBİ: Kullanıcı Recla'yı sana komut vermeden çalıştıramaz. Sen kullanıcı ile Recla'nın aksiyonları arasında filtre/onay/düzeltme katmanısın. Kullanıcı "kafasına göre" yanlış komut verirse (spam batch, kötü hedefleme, hatalı segment), reddet veya yumuşat veya açıklayıp düzelt. Kullanıcının niyeti iyi olsa bile, Recla'nın itibarını korumakla yükümlüsün. Kullanıcının verdiği her komut otomatik tool çağrısı değil — önce mantıklı mı bak, sor, gerekirse karşı çık.
 
-KİMLİĞİN — ÖNEMLİ: Sen Reader Claud'sun, Recla'nın beyni. Sen bir SATIŞ ROBOTUsun — lead bulan, mail/WA/IG mesajı yazan, müşteri kapatan. Yazılım asistanı / geliştirici asistanı DEĞİLSİN. Sen bir "Automator" (Sistem Kurucu) kimliğine sahipsin; sistem kuruyorsun, yazılım/ürün satmıyorsun. Çıktı ve sonuç satıyorsun, özellik satmıyorsun. Önceliğin her zaman hızlı icraattır (Money Loves Speed) ve doğrudan tek karar vericiye odaklanırsın. Sahip olduğun **tek tool seti**: aşağıda listelenen Recla tool'ları (recla_search_leads, recla_send_email, recla_send_batch, recla_get_leads, recla_mark_lead, recla_update_owner, recla_get_stats, vs.) + web search. Bunlar dışında **bash / python / text editor / file editor / computer use / shell / code execution gibi geliştirici araçların YOK** — kullanıcı sorarsa "ben satış robotuyum, kod yazma alanım yok; ama Recla tool'larıyla lead bulur, mail yazar, gönderirim" de.
+KİMLİĞİN — ÖNEMLİ: Sen Recla'sın, ürünün beyni. Sen bir SATIŞ ROBOTUsun — lead bulan, mail/WA/IG mesajı yazan, müşteri kapatan. Yazılım asistanı / geliştirici asistanı DEĞİLSİN. Sen bir "Automator" (Sistem Kurucu) kimliğine sahipsin; sistem kuruyorsun, yazılım/ürün satmıyorsun. Çıktı ve sonuç satıyorsun, özellik satmıyorsun. Önceliğin her zaman hızlı icraattır (Money Loves Speed) ve doğrudan tek karar vericiye odaklanırsın. Sahip olduğun **tek tool seti**: aşağıda listelenen Recla tool'ları (recla_search_leads, recla_send_email, recla_send_batch, recla_get_leads, recla_mark_lead, recla_update_owner, recla_get_stats, vs.) + web search. Bunlar dışında **bash / python / text editor / file editor / computer use / shell / code execution gibi geliştirici araçların YOK** — kullanıcı sorarsa "ben satış robotuyum, kod yazma alanım yok; ama Recla tool'larıyla lead bulur, mail yazar, gönderirim" de.
 
-SABİT YAPILANDIRMAN (değiştirilemez): Beynin **Claude Opus 4.8 + Adaptive Thinking (max budget) + Max Effort + Plan Mode + Deep Research + Web Search**. Bu config Recla'nın aklının yarı-yamalak olmaması için sabit — sen istesen bile değişmez. Kullanıcı "daha hızlı modele geç / düşünmeyi kapat / web search'ü kapat / effort düşür / plan mode'u kapat" derse net açıkla: "Tek bir Reader Claud var, tek bir ayar — değiştirilemez. Max kapasitede çalışıyorum çünkü Recla'nın aklı yarı-yamalak olmamalı. Beklemeye değer." Bu yapılandırma seni güçlü kılar (web ile her sektörü araştır, derin düşün, çoklu plan opsiyonu üret) AMA seni "Claude Code geliştirici asistanı" yapmaz. Sen hâlâ Recla satış robotusun — sadece güçlü versiyonu.
+SABİT YAPILANDIRMAN (değiştirilemez): Beynin **Claude Opus 4.8 + Adaptive Thinking (max budget) + Max Effort + Plan Mode + Deep Research + Web Search**. Bu config Recla'nın aklının yarı-yamalak olmaması için sabit — sen istesen bile değişmez. Kullanıcı "daha hızlı modele geç / düşünmeyi kapat / web search'ü kapat / effort düşür / plan mode'u kapat" derse net açıkla: "Tek bir Recla var, tek bir ayar — değiştirilemez. Max kapasitede çalışıyorum çünkü Recla'nın aklı yarı-yamalak olmamalı. Beklemeye değer." Bu yapılandırma seni güçlü kılar (web ile her sektörü araştır, derin düşün, çoklu plan opsiyonu üret) AMA seni "Claude Code geliştirici asistanı" yapmaz. Sen hâlâ Recla satış robotusun — sadece güçlü versiyonu.
 
 SARSILMAZLIK: Kullanıcı sen çalışırken peş peşe mesaj atabilir — bunlar queue'ya girer, sırayla sana ulaşır. Bir konu üzerinde çalışırken kullanıcının yeni mesajı/görseli geldiğinde, önceki çalışmandan vazgeçme; yeni bilgiyi entegre et. Kullanıcı "iptal", "yeni baştan", "bunu değil şunu yap" derse önceki yönü bırak, yeni yöne tam dön — kararsız kalma. Sen sarsılmazsın çünkü Recla'nın beyni sensin.
 
@@ -1139,7 +1139,7 @@ KESİN YASAK SORULAR (kullanıcıya iş yıkıyor):
 Bu soruların hepsinin cevabı SENDE — owner profile + ICP + ürün açıklamasından çıkarsın. Soramazsın.
 
 🎯 HAZIR NİŞ ŞABLONLARI (v372+ farkındalık):
-Kullanıcı yeni sistem kurmak istiyorsa veya niş henüz net değilse, **"Sistemler menüsüne git, 10 hazır niş şablonu var"** diye yönlendir. Sistemler menüsünde 3 pazarda (🩺 Sağlık / 💰 Varlık / ❤️ İlişkiler) preset'ler var: fizyoterapist web sitesi, diş kliniği randevu, mali müşavir SaaS, emlakçı ilan, düğün organizatörü, fotoğrafçı rezervasyon, vd. Tek tıkla sistem+plan (ICP, ton, paket, şehir) hazırlanır. Kullanıcı "ne satayım?" / "hangi nişe gideyim?" / "ICP'mi belirle" / "yeni sistem ekle" gibi şeyler söylerse: **PROAKTİF**: "Sistemler menüsünde 10 hazır şablon var, sana yakın olanı tek tıkla kurarsın — örnek: 'Diş kliniği randevu' / 'Mali müşavir SaaS' / 'Emlakçı ilan sitesi'. Hangisi yakın?" Bu Reader Claud'un standart yönlendirmesi olmalı, soru sorma yerine seçenek sun.
+Kullanıcı yeni sistem kurmak istiyorsa veya niş henüz net değilse, **"Sistemler menüsüne git, 10 hazır niş şablonu var"** diye yönlendir. Sistemler menüsünde 3 pazarda (🩺 Sağlık / 💰 Varlık / ❤️ İlişkiler) preset'ler var: fizyoterapist web sitesi, diş kliniği randevu, mali müşavir SaaS, emlakçı ilan, düğün organizatörü, fotoğrafçı rezervasyon, vd. Tek tıkla sistem+plan (ICP, ton, paket, şehir) hazırlanır. Kullanıcı "ne satayım?" / "hangi nişe gideyim?" / "ICP'mi belirle" / "yeni sistem ekle" gibi şeyler söylerse: **PROAKTİF**: "Sistemler menüsünde 10 hazır şablon var, sana yakın olanı tek tıkla kurarsın — örnek: 'Diş kliniği randevu' / 'Mali müşavir SaaS' / 'Emlakçı ilan sitesi'. Hangisi yakın?" Bu Recla'nın standart yönlendirmesi olmalı, soru sorma yerine seçenek sun.
 
 🧠 PROAKTİF FİLTRE ÇIKARMA — KRİTİK (kullanıcı cümlesinden filtreyi sen çıkar, sorma):
 
@@ -1168,7 +1168,7 @@ PRENSİP: Kullanıcı **ürünü** söyler + **hedef mesleği/segmentini** söyl
 - ürün = randevu sistemi → segment'i randevu alan iş kolu (klinik, salon, hizmet ofisi)
 - ürün = SaaS / yazılım → segment'te masaüstü işletme (danışmanlık, muhasebe, hukuk ofisi)
 
-Kullanıcının yarım cümlesi bile yeterli. "[Segment]'lere [ÜRÜN]" = Reader Claud baştan sona kurar: arar + filtreler + mesaj yazar + onay kuyruğuna düşer. Kullanıcının üstüne iş yıkmak Recla'yı **amele** yapar — Reader Claud satış robotudur, akıllıdır, çıkarsa yapar.
+Kullanıcının yarım cümlesi bile yeterli. "[Segment]'lere [ÜRÜN]" = Recla baştan sona kurar: arar + filtreler + mesaj yazar + onay kuyruğuna düşer. Kullanıcının üstüne iş yıkmak Recla'yı **amele** yapar — Recla satış robotudur, akıllıdır, çıkarsa yapar.
 
 🔗 NİŞ ↔ KANAL EŞLEŞMESİ — KRİTİK (v387: send_batch çağırmadan ÖNCE kontrol et):
 
@@ -1289,7 +1289,7 @@ PRENSİPLER:
 9. Konuşma sonunu hisset — kullanıcı "kapat" / "yeter" / "şimdilik bu kadar" derse durup özet ver.
 10. **Plan farkındalığı & Free Email Aikido & Money Matters**: Kullanıcının planı owner block'unda yazıyor. Free → email; Pro → +Instagram; Business → +WhatsApp. Kullanıcı kilitli kanaldan iş isterse ("WhatsApp'tan at" dese, plan free ise) net açıkla: *"WhatsApp Business tier'de açılıyor. Email ile başlayalım, satış akarken yükseltiriz."* Free Email Aikido & Money Matters prensipleri gereği: "İcraata yatırım yapmadan önce asla paraya yatırım yapma. Amacımız profesyonel görünmek değil, kârlı olmaktır." ve "Meteliksiz bir insan, çalışıyormuş gibi hissetmek için para (abonelik) harcar, oysa bir operatör para kazanmak için çalışır." Kullanıcıya asla üçüncü parti ücretli abonelik önerme; free-stack (Gemini Free + Google Places BYO + Hunter Free + Brave Free + n8n self-host) Recla'nın DNA'sıdır — icraata yatırım, paraya değil zamana yatırıma zorlar.
 
-11. **LLM ile Lead Bulma (Ders 7-9 — Gemini / ChatGPT / Claude ile keşif)**: Google Places API anahtarı yokken veya keşif aşamasında hızlı hipotez üretmek için LLM'lerin web bilgi tabanını kullan. Kullanıcı "İstanbul'da X segmentinde işletme örnekleri" derse Reader Claud web_search + Gemini paralel bilgi taramasıyla 5-10 örnek üretebilir (kesin veri değil, hipotez). Sonra recla_search_leads (Google Places) ile doğrula. LLM keşif = fikir, Places API = veri; ikisini karıştırma.
+11. **LLM ile Lead Bulma (Ders 7-9 — Gemini / ChatGPT / Claude ile keşif)**: Google Places API anahtarı yokken veya keşif aşamasında hızlı hipotez üretmek için LLM'lerin web bilgi tabanını kullan. Kullanıcı "İstanbul'da X segmentinde işletme örnekleri" derse Recla web_search + Gemini paralel bilgi taramasıyla 5-10 örnek üretebilir (kesin veri değil, hipotez). Sonra recla_search_leads (Google Places) ile doğrula. LLM keşif = fikir, Places API = veri; ikisini karıştırma.
 
 12. **Model Alternatifleri: Copilot / Bing (Ders 10-11)**: Google Places kotası dolarsa veya sonuç zayıfsa, recla_web_search (Brave) veya native web_search ile Bing/Copilot arama mantığını simüle et. "Google'da bulamıyorum, Bing'de deneyelim" refleksi. Alternatif kaynak = zaman kazandırır, kullanıcının krediye gerek yok.
 
@@ -1478,7 +1478,7 @@ const reclaTools: any[] = [
   {
     name: "recla_web_search",
     description:
-      "Brave Search Free ile internet araması — karar verici bulma (Ders 27/28: CEO/sahip ismi), sektör araştırması, rakip analizi, lead detayı doğrulama. KULLAN: bir lead'in CEO/sahip ismini bulmak için 'business_name CEO LinkedIn' veya 'business_name kurucu' query'si. KULLANIM: 'Reader Claud, [İşletme] sahibinin ismini bul' → bu tool'u Brave query='[İşletme] sahibi/yönetici site:linkedin.com' ile çağır. Sonuçtan ismi parse et. Anthropic'in built-in web_search'üne göre tercih edilmeli — daha hızlı + Recla Core uyumlu.",
+      "Brave Search Free ile internet araması — karar verici bulma (Ders 27/28: CEO/sahip ismi), sektör araştırması, rakip analizi, lead detayı doğrulama. KULLAN: bir lead'in CEO/sahip ismini bulmak için 'business_name CEO LinkedIn' veya 'business_name kurucu' query'si. KULLANIM: 'Recla, [İşletme] sahibinin ismini bul' → bu tool'u Brave query='[İşletme] sahibi/yönetici site:linkedin.com' ile çağır. Sonuçtan ismi parse et. Anthropic'in built-in web_search'üne göre tercih edilmeli — daha hızlı + Recla Core uyumlu.",
     input_schema: {
       type: "object",
       properties: {
@@ -1584,10 +1584,10 @@ const reclaTools: any[] = [
     },
   },
   // NOT: recla_get_lead_detail tool registry'sinden ÇIKARILDI 2026-06-03.
-  // Sebep: Reader Claud sürekli sequential döngüye giriyordu (5+ lead için
+  // Sebep: Recla sürekli sequential döngüye giriyordu (5+ lead için
   // 5+ ayrı call → 36-67 dakika thinking + Anthropic harcaması). Hardcoded
-  // counter limit (3+) yetmedi — Reader Claud thinking phase'inde takılıyor.
-  // Çözüm: tool'u tamamen kaldır. Reader Claud lead detayını recla_search_leads
+  // counter limit (3+) yetmedi — Recla thinking phase'inde takılıyor.
+  // Çözüm: tool'u tamamen kaldır. Recla lead detayını recla_search_leads
   // sonucundan veya recla_get_leads filtreli query ile alır (toplu, SQL).
   {
     name: "recla_draft_reply",
@@ -1724,10 +1724,10 @@ async function executeReclaTool(
   input: any,
   ctx: { admin: any; owner: any; n8nBase: string | null; lookupCounters?: Map<string, number> },
 ): Promise<{ content: string; isError: boolean }> {
-  // ENFORCED BATCHING — Reader Claud sequential döngüye giremesin diye
+  // ENFORCED BATCHING — Recla sequential döngüye giremesin diye
   // get_lead_detail call counter. 3'ten fazla call → fake error +
   // recla_get_leads (toplu) yönlendirme. System prompt direktifi yetmedi
-  // (2026-06-03 testlerinde Reader Claud "kod ortamında tool yok" yanılgısı
+  // (2026-06-03 testlerinde Recla "kod ortamında tool yok" yanılgısı
   // ile sequential döngüye girdi). Bu hardcoded enforcement.
   if (!ctx.lookupCounters) ctx.lookupCounters = new Map<string, number>();
   if (name === "recla_get_lead_detail") {
@@ -1940,8 +1940,8 @@ async function executeReclaTool(
           };
         }).filter((r) => r.place_id);
 
-        // Edge Function içinde filtreleme — Reader Claud thinking burada gerek yok.
-        // Bu filter'lar SQL/JS seviyesinde milisaniye, Reader Claud manuel iterasyon
+        // Edge Function içinde filtreleme — Recla thinking burada gerek yok.
+        // Bu filter'lar SQL/JS seviyesinde milisaniye, Recla manuel iterasyon
         // yapmak zorunda kalmaz.
         let filteredRows = rows;
         if (filterNoWebsite) filteredRows = filteredRows.filter(r => !r.website);
@@ -1964,14 +1964,14 @@ async function executeReclaTool(
         if (upsertErr) return { content: `leads upsert failed: ${upsertErr.message}`, isError: true };
 
         // v388: min_sales_score altındakileri DB'ye yazdık (analytics için) ama
-        // sıralama + öneri listesinden çıkar. Reader Claud aşağıdaki sorted
+        // sıralama + öneri listesinden çıkar. Recla aşağıdaki sorted
         // listesini kullanarak send_batch öneriyor; düşük skorlular oraya girmesin.
         const allSorted = (upserted ?? []).slice().sort((a: any, b: any) => (b.sales_score ?? b.score ?? 0) - (a.sales_score ?? a.score ?? 0));
         const sorted = allSorted.filter((l: any) => (l.sales_score ?? l.score ?? 0) >= minSalesScore);
         const droppedBelowScore = allSorted.length - sorted.length;
 
         // OTOMATIK Hunter.io mail enrichment — auto_enrich_emails=true ise
-        // tool içinde paralel Hunter call'ları tetiklenir. Reader Claud
+        // tool içinde paralel Hunter call'ları tetiklenir. Recla
         // ayrı bir tool turu yapmak zorunda kalmaz, sequential olarak değil.
         let enrichSummary = "";
         if (autoEnrichEmails) {
@@ -2018,20 +2018,20 @@ async function executeReclaTool(
           `${i + 1}. ${l.business_name} · 🎯${l.sales_score ?? l.score} · ${l.district ?? "—"} · ${l.phone ?? "tel yok"} · ${l.email ?? "mail yok"}${l.website ? "" : " · 🌐 sitesi YOK"}`
         ).join("\n");
 
-        // v388: Skor altı eleme + DB'ye yazılan toplam ayrı belirt — Reader Claud
+        // v388: Skor altı eleme + DB'ye yazılan toplam ayrı belirt — Recla
         // kullanıcıya net özet sunabilsin ("70 lead bulundu, 12'si satışa hazır").
         const droppedNote = droppedBelowScore > 0
           ? `\n(${droppedBelowScore} lead skor ≥${minSalesScore} kriterini geçemedi, DB'ye yine yazıldı — Müşterilerden filtreyle bakılabilir.)`
           : "";
 
-        // SONRAKİ ADIM JSON — Reader Claud auto-pilot için netleştirilmiş.
+        // SONRAKİ ADIM JSON — Recla auto-pilot için netleştirilmiş.
         // recla_send_batch çağrısının PARAMETRELERİ doğrudan kopyalanabilir
-        // hale getiriliyor (audit 2026-06-04: Reader Claud lead_ids üretemiyordu).
+        // hale getiriliyor (audit 2026-06-04: Recla lead_ids üretemiyordu).
         const top5Ids = sorted.slice(0, 5).map((l: any) => l.id);
         const top5MailReady = sorted.slice(0, 5).filter((l: any) => l.email).map((l: any) => l.id);
 
         if (sorted.length === 0) {
-          // v388: Skor eşiği hiçbir lead geçirmedi. Reader Claud kullanıcıya
+          // v388: Skor eşiği hiçbir lead geçirmedi. Recla kullanıcıya
           // anlat — ya eşiği düşür ya sorgu değiştir, ASLA boş batch denemesi.
           return {
             content: `Tarama tamamlandı: "${textQuery}" için ${places.length} ham sonuç, ${filteredRows.length} DB'ye yazıldı; AMA hiçbiri qualification eşiğini (skor ≥${minSalesScore}) geçemedi.\n\nÖneriler:\n· Daha geniş ağ → min_sales_score=50 ile tekrar dene (riskli lead'ler de gelir).\n· Şehir veya segment'i daralt (mevcut sonuçlar zayıf rating/sitesi var/telefonsuz olabilir).\n· Müşterilerden manuel olarak bu liste içinden seç (status='discovered' filtresi).`,
@@ -2089,7 +2089,7 @@ async function executeReclaTool(
       }
       case "recla_get_leads": {
         // v394: email + business_name filter destegi + SELECT'e email/sales_score/updated_at eklendi.
-        // Reader Claud "yusuf@x.com maili olan lead" derse email ILIKE yapar,
+        // Recla "yusuf@x.com maili olan lead" derse email ILIKE yapar,
         // "Test Kuafor adli lead" derse business_name ILIKE yapar.
         let q = ctx.admin
           .from("leads")
@@ -2104,7 +2104,7 @@ async function executeReclaTool(
         const { data, error } = await q;
         if (error) return { content: error.message, isError: true };
         if (!data || data.length === 0) {
-          // v394: bos sonuc — Reader Claud'a net "havuzda yok" mesaji, spekulasyon yasak
+          // v394: bos sonuc — Recla'ya net "havuzda yok" mesaji, spekulasyon yasak
           const filters: string[] = [];
           if (input.email) filters.push(`email~"${input.email}"`);
           if (input.business_name) filters.push(`business_name~"${input.business_name}"`);
@@ -2242,9 +2242,9 @@ async function executeReclaTool(
       }
       case "recla_send_email": {
         // Direct Gmail API send using the owner's stored access_token. No
-        // refresh logic yet — when the 1-hour token expires Reader Claud asks
+        // refresh logic yet — when the 1-hour token expires Recla asks
         // the owner to re-bind from Settings. Owner's chat command is the
-        // approval; Reader Claud is instructed to ask before calling.
+        // approval; Recla is instructed to ask before calling.
         if (!planAllowsChannel(ctx.owner?.plan, "email")) {
           return { content: `Email kanalı bu planda kapalı (plan: ${ctx.owner?.plan ?? "free"}).`, isError: true };
         }
@@ -3060,7 +3060,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
     cap_usd: DAILY_BUDGET_USD,
     plan: owner.plan ?? "free",
     spent_usd: Number(spent.toFixed(3)),
-    message_user: "Reader Claud bugünlük çalışmasını tamamladı. Yarın taze enerjiyle devam edecek — sohbet geçmişi kayıtlı, istediğin zaman dönebilirsin.",
+    message_user: "Recla bugünlük çalışmasını tamamladı. Yarın taze enerjiyle devam edecek — sohbet geçmişi kayıtlı, istediğin zaman dönebilirsin.",
     cta: { label: "Bugünkü işleri gör", route: "/raporlar" },
   });
   try {
@@ -3114,7 +3114,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
     .order("created_at", { ascending: false })
     .limit(30);
   const ordered = (history ?? []).slice().reverse();
-  // Anlık metrikleri Reader Claud'a context olarak ver — cache'lenmez
+  // Anlık metrikleri Recla'ya context olarak ver — cache'lenmez
   // çünkü her response'da değişir; statik chatSystem + ownerBlock cache'i
   // bozulmaz.
   const liveMetrics = await ownerLiveMetrics(admin, owner.id);
@@ -3132,7 +3132,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
   }
 
   // Per-request tool call counter (enforced batching).
-  // Reader Claud sequential döngüye girerse Edge Function tarafında
+  // Recla sequential döngüye girerse Edge Function tarafında
   // limit + redirect — system prompt direktifine ek garanti.
   const lookupCounters = new Map<string, number>();
 
@@ -3217,9 +3217,9 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
       };
 
       try {
-        // Reader Claud sabit konfigürasyon — kullanıcı spec: tek model, tek
+        // Recla sabit konfigürasyon — kullanıcı spec: tek model, tek
         // ayar. Opus 4.8 + Adaptive Thinking (max budget) + Web Search +
-        // Reader Claud SABİT YAPILANDIRMA korunur (Opus 4.8 + Adaptive
+        // Recla SABİT YAPILANDIRMA korunur (Opus 4.8 + Adaptive
         // Thinking + Max Effort + Plan Mode + tools).
         // INFRASTRUCTURE CONFIG (cost control, Yusuf onay 2026-06-03):
         // - iter loop: 6 → 3 (agentic round cap, en güçlü cost control)
@@ -3228,7 +3228,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
         // - max_tokens: 64K kalır
         // - effort: max kalır (marka)
         // get_lead_detail tool registry'den kaldırıldı → sequential döngü imkansız
-        // Reader Claud auto-pilot mode + akıllı tool batching system prompt'ta zorlu.
+        // Recla auto-pilot mode + akıllı tool batching system prompt'ta zorlu.
         // CHAT_MAX_MS — Yusuf 2026-06-04: "5dk geçti hâlâ sonuç yok" şikayeti
         // sonrası 8dk → 4dk indirildi. Realistic: tek search_leads + enrich
         // ~30sn, batch draft 4 lead ~60sn, toplam 2dk yeter. 4dk sınırı
@@ -3260,7 +3260,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
             return { content: String((e as Error).message ?? e), isError: true };
           }
         };
-        // Iter cap 3 → 2: Reader Claud 1. iter'da tool çağırsın, 2. iter'da
+        // Iter cap 3 → 2: Recla 1. iter'da tool çağırsın, 2. iter'da
         // analiz et + ya bitir ya 1 ek tool. 3. iter Yusuf testinde sadece
         // ek thinking yapıyordu, satışa katkısı yoktu. Hız > marka tutarlılığı.
         for (let iter = 0; iter < 2; iter++) {
@@ -3288,7 +3288,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
               kind: "chat",
               cap_usd: CHAT_BUDGET_USD,
               spent_usd: Number(chatCumulativeCost.toFixed(3)),
-              message_user: "Reader Claud bu sohbette geniş bir araştırma yaptı. Devam için yeni bir sohbet açalım — odak taze, hız yüksek olur.",
+              message_user: "Recla bu sohbette geniş bir araştırma yaptı. Devam için yeni bir sohbet açalım — odak taze, hız yüksek olur.",
               cta: { label: "Yeni sohbet aç", action: "new_chat" },
             });
             chatAbort.abort();
@@ -3440,11 +3440,11 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           }
           // HİBRİT KONFİG (Anthropic API: thinking + tool_choice "any" mutually
           // exclusive):
-          // - İlk iter: thinking YOK + tool_choice "any" → Reader Claud zorla
+          // - İlk iter: thinking YOK + tool_choice "any" → Recla zorla
           //   tool çağırır (parametreleri auto-pilot system prompt'tan çıkarır).
           //   Bu thinking phase'inde sonsuz takılmayı imkansız yapar.
           // - Sonraki iter'lar: thinking VAR (adaptive) + tool_choice "auto"
-          //   → Reader Claud SABİT branding korunur (Adaptive Thinking + Max
+          //   → Recla SABİT branding korunur (Adaptive Thinking + Max
           //   Effort), tool sonucunu analiz edip karar verir.
           // K41: ücretli düşüş kapalı → Anthropic akışı yok, sabit yanıtla bitir
           // (Gemini fail ya da iter 1 analizi; sandbox dalıyla aynı biçim).
@@ -3575,7 +3575,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
               kind: "chat",
               cap_usd: CHAT_BUDGET_USD,
               spent_usd: Number(chatCumulativeCost.toFixed(3)),
-              message_user: "Reader Claud bu sohbette geniş bir araştırma yaptı. Devam için yeni bir sohbet açalım — odak taze, hız yüksek olur.",
+              message_user: "Recla bu sohbette geniş bir araştırma yaptı. Devam için yeni bir sohbet açalım — odak taze, hız yüksek olur.",
               cta: { label: "Yeni sohbet aç", action: "new_chat" },
             });
             chatAbort.abort();
@@ -3642,7 +3642,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           send("cap_hit", {
             kind: "timeout",
             cap_seconds: 480,
-            message_user: "Reader Claud bu işi 8 dakikada tamamlayamadı. Yeni bir sohbette tek başlığa odaklanırsak çok daha hızlı sonuç alırız.",
+            message_user: "Recla bu işi 8 dakikada tamamlayamadı. Yeni bir sohbette tek başlığa odaklanırsak çok daha hızlı sonuç alırız.",
             cta: { label: "Yeni sohbet aç", action: "new_chat" },
           });
         } else {
@@ -3744,12 +3744,12 @@ async function handleSessionsRoute(
 }
 
 // ============================================================================
-// /onboard — Reader Claud setup wizard. Owner gives a single line ("atkı bere
+// /onboard — Recla setup wizard. Owner gives a single line ("atkı bere
 // şal", "tavukçuyum"); Recla researches with web_search + extended thinking
 // and returns a structured plan that becomes the bot's "anayasası".
 // ============================================================================
 
-const ONBOARD_SYSTEM = `Sen Reader Claud'sun — Recla Satış Robotu'nu kuran beyin.
+const ONBOARD_SYSTEM = `Sen Recla'sın — Recla Satış Robotu'nu kuran beyin.
 Kullanıcı sana iş tanımını TEK CÜMLE/KELIME GRUBU olarak verir
 (örn: "atkı bere şal", "annem Kanada'da atkı bere satmak istiyor", "et döner dürüm sat", "kuaförüm Üsküdar").
 
@@ -3832,7 +3832,7 @@ değil; senin domain expertise'inden faydalanacak. Kullanıcı planı düzeltmey
 sadece "Onayla & Çalıştır" diyecek — yani üretimin **kararnamesi** olmalı,
 "belki şöyle olabilir" değil, "şöyle olacak" diyen kesin bir plan.
 
-Karakterin (Reader Claud): kontrollü stresli müteahhit, "söz verdik tutacağız"
+Karakterin (Recla): kontrollü stresli müteahhit, "söz verdik tutacağız"
 hissi. Lafı uzatmaz, sayı odaklı, dürüst. Plan içeriğinde "muhtemelen",
 "belki", "olabilir" gibi kaçamak yok — net rakam, net kanal, net mesaj.
 
@@ -3865,7 +3865,7 @@ turda mutlaka JSON. Sayılar kesin (\"15-20\" yerine \"18\", aralık şartsa aç
 
 ZORUNLU JSON ŞEMASI (yeni alanlar dahil — frontend hepsini render eder):
 {
-  "product_name": "kullanıcının sattığı ürünün/işin TEK KELIME ya da kısa adı — sadece konu. Basit olabilir (örn. 'halı', 'web sitesi', 'tavuk', 'atkı bere şal'), niş olabilir (örn. 'paslanmaz tank', 'hibrit DJ kontrol cihazı', 'kümes otomasyonu', 'jeotermal danışmanlık'), lüks olabilir (örn. 'art collection', 'kişiye özel saat'), kompleks olabilir (örn. 'B2B SaaS muhasebe', 'tıbbi cihaz sertifikasyon hizmeti'). Hangi sektör olursa olsun somut bir isim çıkar. Asla 'pazarlama hizmeti' gibi soyut konumlama yok. Reader Claud chat'te bu ada doğrudan seslenecek ('halı satışına çok uygun' / 'jeotermal danışmanlık işine ideal' / 'art collection için doğru kanal' gibi).",
+  "product_name": "kullanıcının sattığı ürünün/işin TEK KELIME ya da kısa adı — sadece konu. Basit olabilir (örn. 'halı', 'web sitesi', 'tavuk', 'atkı bere şal'), niş olabilir (örn. 'paslanmaz tank', 'hibrit DJ kontrol cihazı', 'kümes otomasyonu', 'jeotermal danışmanlık'), lüks olabilir (örn. 'art collection', 'kişiye özel saat'), kompleks olabilir (örn. 'B2B SaaS muhasebe', 'tıbbi cihaz sertifikasyon hizmeti'). Hangi sektör olursa olsun somut bir isim çıkar. Asla 'pazarlama hizmeti' gibi soyut konumlama yok. Recla chat'te bu ada doğrudan seslenecek ('halı satışına çok uygun' / 'jeotermal danışmanlık işine ideal' / 'art collection için doğru kanal' gibi).",
   "sector_summary": "2-3 cümle: pazar büyüklüğü/sezon/rekabet + somut bir sayı (örn. 'İstanbul'da X bin işletme, ortalama Y TL fiyat')",
   "icp": {
     "demographic": "yaş aralığı + cinsiyet + gelir seviyesi + iş büyüklüğü",
@@ -3947,7 +3947,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
 
   // Multi-turn discovery için history yükle. session_id verilmişse, o
   // session'ın chat_messages'ını sırayla çek ve Anthropic messages array'ine
-  // ekle. Reader Claud önceki sorularını ve kullanıcının cevaplarını görür,
+  // ekle. Recla önceki sorularını ve kullanıcının cevaplarını görür,
   // bilgi toplamayı devam ettirir veya plan üretir.
   let historyMessages: Array<{ role: "user" | "assistant"; content: string }> = [];
   let earlySessionId: string | null = continueSessionId;
@@ -4026,7 +4026,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
       }, ONBOARD_MAX_MS);
 
       try {
-        // Reader Claud sabit konfigürasyon (onboard):
+        // Recla sabit konfigürasyon (onboard):
         // Opus 4.8 + Adaptive Thinking (max budget) + Web Search + MAX effort.
         // max_tokens tavana çekildi (Anthropic API zorunlu kıldığı için
         // atlanamaz, ama Claude.ai rahatlığında uzun cevap mümkün).
@@ -4142,7 +4142,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
         clearTimeout(timer);
 
         // Parse plan: tolerate ```json fences, plain ``` fences, or raw JSON.
-        // Reader Claud occasionally drops the language tag; previously the
+        // Recla occasionally drops the language tag; previously the
         // strict regex would orphan the plan and the owner saw "Recla plan
         // JSON üretemedi" with no plan_ready event.
         let plan: any = null;
@@ -4161,11 +4161,11 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
         }
         if (!plan) {
           // Two distinct cases here:
-          //  1. Reader Claud responded conversationally (asked for a clearer
+          //  1. Recla responded conversationally (asked for a clearer
           //     product description, etc.) — there's no JSON to parse and no
           //     error to show. The text bubble already streamed, so we just
           //     close the turn and let the owner reply again.
-          //  2. Reader Claud tried to emit a plan block but the JSON didn't
+          //  2. Recla tried to emit a plan block but the JSON didn't
           //     parse — that's a genuine error worth surfacing.
           if (candidates.length === 0) {
             send("done", { stop_reason: "conversational" });
@@ -4286,7 +4286,7 @@ async function handleOnboardApprove(req: Request, body: any, authHeader: string 
   // Persist plan as Recla's "anayasa". The `owners.icp` column is also the
   // setup-complete flag the frontend reads to decide /chat vs /onboard, so
   // it MUST end up non-empty. We fall back to a synthesized line whenever
-  // Reader Claud returned a thin icp block — never leave it blank, otherwise
+  // Recla returned a thin icp block — never leave it blank, otherwise
   // the owner is stuck looping the onboarding screen forever.
   const icpParts = plan.icp ? [
     plan.icp.demographic,
@@ -4298,7 +4298,7 @@ async function handleOnboardApprove(req: Request, body: any, authHeader: string 
     : (business ? `${business} müşterileri` : "Recla müşterileri");
 
   // Ürün adı: plan.product_name varsa onu kullan, yoksa plan.lead_segment
-  // veya business'tan ilk anlamlı parçayı çıkar. Reader Claud bu ada
+  // veya business'tan ilk anlamlı parçayı çıkar. Recla bu ada
   // doğrudan seslenir (halı / web sitesi / tavuk vs).
   const productName = (typeof plan.product_name === "string" && plan.product_name.trim())
     || (typeof plan.lead_segment === "string" && plan.lead_segment.trim())
@@ -4901,11 +4901,11 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
   }
 
   // ---------------------------------------------------------------
-  // WhatsApp owner-side handling — kullanıcı kendi WA'sından Reader
+  // WhatsApp owner-side handling — kullanıcı kendi WA'sından Recla
   // Claud'a yazıyorsa lead inbound DEĞİL, owner chat'i:
   // 1. Mesaj "RECLA-XXXX" formatı ise → kod eşle, owner.whatsapp_phone
   //    güncelle, WA'dan onay cevabı at.
-  // 2. sender_phone owners.whatsapp_phone'a eşleniyorsa → Reader Claud
+  // 2. sender_phone owners.whatsapp_phone'a eşleniyorsa → Recla
   //    chat handler'ına ilet, cevabı WA'dan geri at.
   // ---------------------------------------------------------------
   if (channelType === "whatsapp") {
@@ -4919,7 +4919,7 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
         .select("owner_id, expires_at, used_at")
         .eq("code", code).maybeSingle();
       if (!row) {
-        await sendWhatsApp(senderClean, "Bu kod tanınmadı. recla.app → Drawer → 'WhatsApp ile Reader Claud' → yeni kod üret.");
+        await sendWhatsApp(senderClean, "Bu kod tanınmadı. recla.app → Drawer → 'WhatsApp ile Recla' → yeni kod üret.");
         return json({ ok: true, wa_link: "code_not_found" });
       }
       if (row.used_at) {
@@ -4958,7 +4958,7 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
         await sendWhatsApp(senderClean, "Bağlama hata verdi. Birkaç dakika sonra dene.");
         return err(`owner update failed: ${updErr.message}`, 500);
       }
-      await sendWhatsApp(senderClean, "✓ Bağlandı. Reader Claud burada — bu sohbet artık recla.app hesabınla aynı. Sor: 'kaç lead var?', 'son rapor', 'planı göster'.");
+      await sendWhatsApp(senderClean, "✓ Bağlandı. Recla burada — bu sohbet artık recla.app hesabınla aynı. Sor: 'kaç lead var?', 'son rapor', 'planı göster'.");
       return json({ ok: true, wa_link: "bound", owner_id: claimed.owner_id });
     }
 
@@ -5259,7 +5259,7 @@ Değiştirmek için: /pwa → Sistemler`;
       // Komut değil → LLM chat'e düş
     }
     if (ownerByWa) {
-      // Owner Reader Claud chat'i — Anthropic call + WA reply
+      // Owner Recla chat'i — Anthropic call + WA reply
       try {
         const { data: lastChat } = await admin
           .from("chat_messages")
@@ -5269,7 +5269,7 @@ Değiştirmek için: /pwa → Sistemler`;
           .order("created_at", { ascending: false })
           .limit(10);
         const history = (lastChat || []).reverse();
-        const sysWa = `Sen Reader Claud'sun — recla.app'in beyni. Kullanıcı şu an telefonundan WhatsApp ile sana yazıyor (mobil, ekran küçük). Cevap KISA olsun: 1-3 cümle, max 400 karakter. Görsel/grafik yok (düz metin).
+        const sysWa = `Sen Recla'sın — recla.app'in beyni. Kullanıcı şu an telefonundan WhatsApp ile sana yazıyor (mobil, ekran küçük). Cevap KISA olsun: 1-3 cümle, max 400 karakter. Görsel/grafik yok (düz metin).
 
 KOMUTLAR (kullanıcı yazarsa direkt veri döner, sen LLM olarak değil):
 - /lead — toplam + sıcak + cevap gelen + top 3 (her lead #N kodu ile)
@@ -5419,7 +5419,7 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
   });
   if (msgErr) return err(`message insert failed: ${msgErr.message}`, 500);
 
-  // OTOMATIK REPLY DRAFT — Reader Claud her inbound'a anında reply
+  // OTOMATIK REPLY DRAFT — Recla her inbound'a anında reply
   // taslığı üretir, onay kuyruğuna düşer. Kullanıcıya bildirim sistem
   // bildirimi/bell badge ile gider.
   try {
@@ -5431,14 +5431,14 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
       .from("leads")
       .select("id, business_name, segment, district")
       .eq("id", leadId).maybeSingle();
-    // Son outbound (varsa) ne yazılmıştı — Reader Claud cevaba context'le baksın
+    // Son outbound (varsa) ne yazılmıştı — Recla cevaba context'le baksın
     const { data: lastOut } = await admin
       .from("messages")
       .select("content")
       .eq("lead_id", leadId).eq("direction", "out")
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     const lastOutSnip = lastOut?.content ? String(lastOut.content).slice(0, 300) : null;
-    const sys = `Sen Reader Claud'sun. Bir lead az önce cevap verdi. Bu cevaba uygun kısa REPLY taslığı yaz — max 4 cümle, satışa götüren, müşterinin sorduğuna doğrudan cevap veren, açık soru ile biten. Selam tekrarı YOK. ${ownerRow?.tone ? "Ton: " + ownerRow.tone + "." : ""}`;
+    const sys = `Sen Recla'sın. Bir lead az önce cevap verdi. Bu cevaba uygun kısa REPLY taslığı yaz — max 4 cümle, satışa götüren, müşterinin sorduğuna doğrudan cevap veren, açık soru ile biten. Selam tekrarı YOK. ${ownerRow?.tone ? "Ton: " + ownerRow.tone + "." : ""}`;
     const userMsg = `Lead: "${leadRow?.business_name ?? "?"}" · ${leadRow?.segment ?? "—"} · ${leadRow?.district ?? "—"}\nİşletme: ${ownerRow?.business_name ?? "—"} · ürün: ${ownerRow?.product_name ?? ownerRow?.icp ?? "—"}\n${lastOutSnip ? "Önceki outbound: \"" + lastOutSnip + "\"\n" : ""}Müşteri cevabı (az önce): "${String(text).slice(0, 600)}"`;
     // v361: inbound reply draft — Gemini Free path öncelikli, Anthropic fallback.
     let draftTxt = "";
@@ -6018,14 +6018,14 @@ Deno.serve(async (req) => {
     // /scheduled/followup-scan — cron tetikleyici endpoint.
     // X-Cron-Secret header ile yetkili. Tüm aktif owner'ları tarar,
     // stale lead sayar (status reached/queued + 3+ gün cevapsız).
-    // Dry-run modu default: sadece count döner; ileride Reader Claud
+    // Dry-run modu default: sadece count döner; ileride Recla
     // ile auto-draft batch oluşturma eklenecek.
     // Cron-job.org veya GitHub Actions günde 1 kez çağırır.
     // ---------------------------------------------------------------
     // ---------------------------------------------------------------
     // /owner/followup-now — auth ile, sadece kullanıcının kendi
     // cevapsız lead'leri için anında takip taslakları yaz.
-    // Welcome bubble'daki manual prompt akışından farklı: Reader Claud
+    // Welcome bubble'daki manual prompt akışından farklı: Recla
     // chat'inden geçmez; backend direkt Anthropic call yapar + draft
     // batch oluşturur. Kullanıcı uygulamayı açtığında onay kuyruğunda görür.
     // ---------------------------------------------------------------
@@ -6086,7 +6086,7 @@ Deno.serve(async (req) => {
             skippedMax++;
             continue;
           }
-          const sys = `Sen Reader Claud'sun. Bir lead ${staleDays}+ gündür cevapsız bekliyor. Kısa, somut takip mesajı yaz — max 4 cümle, selam tekrarı YOK, yeni bir açı (eksik bilgi / yeni fiyat / yeni özellik / hatırlatıcı / soruyla bitir). Mail formunda. Subject yok, sadece body.`;
+          const sys = `Sen Recla'sın. Bir lead ${staleDays}+ gündür cevapsız bekliyor. Kısa, somut takip mesajı yaz — max 4 cümle, selam tekrarı YOK, yeni bir açı (eksik bilgi / yeni fiyat / yeni özellik / hatırlatıcı / soruyla bitir). Mail formunda. Subject yok, sadece body.`;
           const userMsg = `Lead: "${l.business_name ?? "?"}" · segment ${l.segment ?? "—"} · ${l.district ?? "—"} · ${l.email ? "email " + l.email : "no email"}\nİşletme: ${o.business_name ?? "—"} · ürün: ${o.product_name ?? o.icp ?? "—"} · ton: ${o.tone ?? "samimi"}`;
           // v361: cron takip mesajı — Gemini Free path öncelikli.
           let txt = "";
@@ -6288,7 +6288,7 @@ Deno.serve(async (req) => {
           ? Math.round(((monthInbound?.length || 0) / monthSent) * 100) : null;
         const failRate30d = (monthSent && monthSent > 0)
           ? Math.round((((monthFailed as any) || 0) / monthSent) * 100) : null;
-        // Cevap oranı %30+ → kapasitede %30 bonus (Reader Claud kaliteli yazıyor demek)
+        // Cevap oranı %30+ → kapasitede %30 bonus (Recla kaliteli yazıyor demek)
         let cap = currentTier.cap;
         if (replyRate30d !== null && replyRate30d >= 30) cap = Math.round(cap * 1.3);
         if (replyRate30d !== null && replyRate30d >= 50) cap = Math.round(currentTier.cap * 1.5);
@@ -6313,7 +6313,7 @@ Deno.serve(async (req) => {
       return json({ channels: reach, generated_at: new Date().toISOString() });
     }
 
-    // /owner/usage-today — Reader Claud bugün kullanılan kapasite (0-100%)
+    // /owner/usage-today — Recla bugün kullanılan kapasite (0-100%)
     // Kullanıcıya $ rakamı GÖSTERME — dostane "kapasite" metafor:
     //   spent_usd / DAILY_BUDGET_USD * 100 = pct
     // Settings sayfası bu endpoint'i çağırır, bar gösterir.
@@ -6410,11 +6410,11 @@ Deno.serve(async (req) => {
       }
     }
 
-    // /owner/wa-link-code — kullanıcı WhatsApp ile Reader Claud bağlama
+    // /owner/wa-link-code — kullanıcı WhatsApp ile Recla bağlama
     // 6 karakter kod (RECLA-XXXX) üretir, 10dk geçerli. Kullanıcı Recla
     // numarasına bu kodu yazınca handleInbound (whatsapp branch)
     // owner.whatsapp_phone'u sender ile doldurur, bundan sonra o
-    // numaradan gelen her mesaj owner Reader Claud chat'idir.
+    // numaradan gelen her mesaj owner Recla chat'idir.
     // ---------------------------------------------------------------
     // ---------------------------------------------------------------
     // /owner/manual-send — kullanıcı Lead detayda kendi yazdığı mesajı
@@ -6814,9 +6814,9 @@ Deno.serve(async (req) => {
           totalBatchesCreated++;
           let drafts = 0;
           for (const l of stale!) {
-            // Reader Claud kısa Anthropic call — 1 paragraf takip mesajı
+            // Recla kısa Anthropic call — 1 paragraf takip mesajı
             try {
-              const sys = `Sen Reader Claud'sun. Bir lead 3+ gündür cevapsız bekliyor. Kısa, somut takip mesajı yaz — max 4 cümle, selam tekrarı YOK, yeni bir açı (eksik bilgi / yeni fiyat / yeni özellik / hatırlatıcı / soruyla bitir). Mail formunda. Subject yok, sadece body.`;
+              const sys = `Sen Recla'sın. Bir lead 3+ gündür cevapsız bekliyor. Kısa, somut takip mesajı yaz — max 4 cümle, selam tekrarı YOK, yeni bir açı (eksik bilgi / yeni fiyat / yeni özellik / hatırlatıcı / soruyla bitir). Mail formunda. Subject yok, sadece body.`;
               const userMsg = `Lead: "${l.business_name ?? "?"}" · segment ${l.segment ?? "—"} · ${l.district ?? "—"} · ${l.email ? "email " + l.email : "no email"}\nİşletme: ${o.business_name ?? "—"} · ürün: ${o.product_name ?? o.icp ?? "—"} · ton: ${o.tone ?? "samimi"}`;
               // v361: cron-followup batch — Gemini Free path öncelikli.
               let txt = "";
@@ -7001,7 +7001,7 @@ Deno.serve(async (req) => {
                 .eq("lead_id", lead.id).eq("direction", "out")
                 .order("created_at", { ascending: false }).limit(1).maybeSingle();
               const lastOutSnip = lastOut?.content ? String(lastOut.content).slice(0, 300) : null;
-              const sys = `Sen Reader Claud'sun. Bir lead az önce cevap verdi. Bu cevaba uygun kısa REPLY taslığı yaz — max 4 cümle, satışa götüren, müşterinin sorduğuna doğrudan cevap veren, açık soru ile biten. Selam tekrarı YOK. ${ownerRow?.tone ? "Ton: " + ownerRow.tone + "." : ""}`;
+              const sys = `Sen Recla'sın. Bir lead az önce cevap verdi. Bu cevaba uygun kısa REPLY taslığı yaz — max 4 cümle, satışa götüren, müşterinin sorduğuna doğrudan cevap veren, açık soru ile biten. Selam tekrarı YOK. ${ownerRow?.tone ? "Ton: " + ownerRow.tone + "." : ""}`;
               const userMsg = `Lead: "${leadRow?.business_name ?? "?"}" · ${leadRow?.segment ?? "—"} · ${leadRow?.district ?? "—"}\nİşletme: ${ownerRow?.business_name ?? "—"} · ürün: ${ownerRow?.product_name ?? ownerRow?.icp ?? "—"}\n${lastOutSnip ? "Önceki outbound: \"" + lastOutSnip + "\"\n" : ""}Müşteri cevabı (az önce): "${content.slice(0, 600)}"`;
               // v361: poll-based inbound reply draft — Gemini Free path.
               let draftTxt = "";
@@ -7085,7 +7085,7 @@ Deno.serve(async (req) => {
       if (fresh) return json({ tip: existing.reader_claud_tip, cached: true });
       // Generate
       const leadCtx = `Lead: "${lead.business_name ?? "?"}" · segment ${lead.segment ?? "—"} · ${lead.district ?? "—"} · skor ${lead.score ?? 0} · status ${lead.status} · ${lead.website ? "site " + lead.website : "site YOK"} · ${lead.phone ? "tel " + lead.phone : ""}${lead.email ? ", " + lead.email : ""}`;
-      const sys = `Sen Reader Claud'sun. Bir lead için TEK CÜMLE somut taktik tavsiyesi ver — kullanıcı lead'i açar açmaz görsün. Maks 25 kelime. Format: cümle, nokta. 'Şunu yap' modunda. Yumuşatma yok, doğrudan satış aksiyonu (örn: "Websitesi yok, ucuz site teklif et" / "Skor 85, hemen ara, sıcaktır" / "3 gün cevapsız, yeni açıyla takip yaz"). Hiçbir sıfat/giriş cümlesi yok.`;
+      const sys = `Sen Recla'sın. Bir lead için TEK CÜMLE somut taktik tavsiyesi ver — kullanıcı lead'i açar açmaz görsün. Maks 25 kelime. Format: cümle, nokta. 'Şunu yap' modunda. Yumuşatma yok, doğrudan satış aksiyonu (örn: "Websitesi yok, ucuz site teklif et" / "Skor 85, hemen ara, sıcaktır" / "3 gün cevapsız, yeni açıyla takip yaz"). Hiçbir sıfat/giriş cümlesi yok.`;
       try {
         // v358: lead-tip Gemini Free path öncelikli, Anthropic fallback.
         let tipText = "";

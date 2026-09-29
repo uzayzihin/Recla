@@ -80,7 +80,7 @@ ama bir baska musteri bir baska musteride olmaz" · "I said Authenticity is True
 125 iş akışı, hareket defterinde 0):
   ajan     ~/.claude/projects/*/<oturum>/subagents/agent-*.meta.json (+ workflows/wf_*/ ve journal.jsonl) ve eşi agent-*.jsonl.
            Her koşu bir satır: robot = ROL (açıklamadan/iş akışı etiketinden, ROL_FIIL + ROL_KALIP tablosu) · ust = açan robotun
-           rolü ("reader" = Reader'ın asistan robotu; zincir meta'daki spawnDepth + toolUseId'den, kurulamazsa "belirsiz") · tus
+           rolü ("reader" = Recla'nın asistan robotu; zincir meta'daki spawnDepth + toolUseId'den, kurulamazsa "belirsiz") · tus
            (şef fişi | iş akışı) · süre · araç sayısı · jeton (son model çağrısının dört kullanım alanının toplamı: görev
            panelindeki sayıyla aynı tanım; kullanım yoksa null = "ölçülemedi") · durum (bitti | durduruldu | hata | yarım) ·
            sahip · ozet (şablon cümle, ad yok) · adimlar (her araç çağrısı sırasıyla: saat ofseti · tür · kısa açıklama ya da
@@ -208,7 +208,7 @@ ETIKET = {
 
 # ——— 0083 · ajan koşusu: rol tablosu (robot = rol) ——————————————————————————————————————————————————————————————————————
 # kod → (TR ad, TR tamlayan eki almış hâl, EN ad). Sayfa "<Rol> · <üstün tamlayanı> asistan robotu" basar: "Kaynak okuyucu ·
-# Reader'ın asistan robotu", "Kanıt toplayıcı · envanter ajanının asistan robotu". Kullanıcı kuralı (25 Eyl): bir robotun açtığı
+# Recla'nın asistan robotu", "Kanıt toplayıcı · envanter ajanının asistan robotu". Kullanıcı kuralı (25 Eyl): bir robotun açtığı
 # her ajan o robotun asistan robotudur; rol adında "ders okuyucu" geçiyorsa yayındaki karşılığı "kaynak okuyucu".
 ROL_AD = {
     "kaynak-okuyucu":  ("kaynak okuyucu", "kaynak okuyucunun", "source reader"),
@@ -231,7 +231,7 @@ ROL_AD = {
     "genel":           ("genel ajan", "genel ajanın", "general agent"),
 }
 ROL = tuple(ROL_AD)
-UST_AD = {"reader": ("Reader", "Reader'ın", "Reader"), "belirsiz": ("üstü belirsiz", "üstü belirsiz", "parent unknown")}
+UST_AD = {"reader": ("Recla", "Recla'nın", "Recla"), "belirsiz": ("üstü belirsiz", "üstü belirsiz", "parent unknown")}
 UST = tuple(UST_AD) + ROL                           # ust alanı: açan robotun rolü; "reader" = şefin kendisi
 TUS = ("sef_fisi", "is_akisi")                      # K3 "tuş" = tetik türü: şefin fişiyle açılan ajan · iş akışının ajanı
 TUS_AD = {"sef_fisi": ("şef fişi", "chief's brief"), "is_akisi": ("iş akışı", "workflow")}
@@ -827,7 +827,7 @@ AJAN_FIIL = {"bitti": "%d araç adımıyla işini bitirdi", "durduruldu": "%d ar
 def ajan_ozeti(rol, ust, sonuc, arac):
     """Şablon özet (tarafsız tek cümle, kişi ve müşteri adı yok): yalnız ölçülen alanlardan kurulur, ozet_suz'dan geçer."""
     if ust == "reader":
-        bas = "Reader'ın asistan robotu"
+        bas = "Recla'nın asistan robotu"
     elif ust == "belirsiz":
         bas = "Üstü belirsiz bir asistan robot"
     else:
@@ -2689,7 +2689,7 @@ KONUSMA_KIRMIZI = [   # (beklenen sebep, özet): her biri süzgeçte KALMALI; se
     ("fiyat", "Paket aylık 1.500 ₺ olarak yazıldı."),
     ("fiyat", "Fiyat sayfasındaki tutarsızlık düzeltildi."),
     ("arac", "Akış n8n üzerinde yeniden kuruldu."),
-    ("arac", "Rapor Reader Claude tarafından yazıldı."),
+    ("arac", "Rapor Claude tarafından yazıldı."),
     ("musteri", "Supervise için yeni ölçüm tamamlandı."),
     ("kaynak", "Kampüsteki yeni modül okunup karta döküldü."),
     ("terim", "Yeni ders kartları motora eklendi."),

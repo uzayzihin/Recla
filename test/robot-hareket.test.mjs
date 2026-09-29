@@ -615,14 +615,14 @@ test('8 · 0083 portal mantığı: sahip etiketi görünürlük kuralıyla · aj
   assert.equal(C.etiket({ sahip: 'recla' }, { sahip: 'supervise' }), " · Recla'nın işi");
   assert.equal(C.etiket({ sahip: 'supervise' }, { sahip: 'supervise' }), '');
   const k = { zaman: '2026-09-25T16:00:00+03:00', rol: 'kod', ust: 'reader', tus: 'sef_fisi', sonuc: 'bitti', sure_sn: 360, arac: 42,
-    jeton: 146202, ozet: "Reader'ın asistan robotu, kod ajanı olarak 42 araç adımıyla işini bitirdi.", sahip: 'recla', kosu: 'a1b2c3d4e5f6', adim: 42, gizli: 3 };
+    jeton: 146202, ozet: "Recla'nın asistan robotu, kod ajanı olarak 42 araç adımıyla işini bitirdi.", sahip: 'recla', kosu: 'a1b2c3d4e5f6', adim: 42, gizli: 3 };
   const a = (son) => ({ sayac: { toplam: son.length, rol: { kod: son.length } }, son });
   assert.equal(C.ajanGecerli(a([k])), true);
   assert.equal(C.ajanGecerli(a([{ ...k, jeton: null }])), true, 'ölçülemeyen jeton null olur, satır geçer');
   for (const bozuk of [{ rol: 'github' }, { sonuc: 'gecti' }, { tus: 'kullanici' }, { ust: 'a1b2c3d4e5f6a7b8c' }, { jeton: '146202' }, { zaman: 'dün' }]) {
     assert.equal(C.ajanGecerli(a([{ ...k, ...bozuk }])), false, JSON.stringify(bozuk));
   }
-  assert.equal(C.ustAd('reader'), "Reader'ın asistan robotu");
+  assert.equal(C.ustAd('reader'), "Recla'nın asistan robotu");
   assert.equal(C.ustAd('envanter'), 'envanter ajanının asistan robotu');
   assert.equal(C.ustAd('belirsiz'), 'üstü belirsiz asistan robot');
   assert.equal(C.sure(360), '6 dk');
@@ -669,7 +669,7 @@ test('9 · /robots/hareket ajan bölümü: basılı hâl dürüst boş · betik 
   assert.equal(A.logGecerli(log([[9, 'komut', 'Mail to Nermin Hanım', 1]])), false, 'gizli adım metin taşıyamaz');
   assert.equal(A.logGecerli(log([[9, 'github', null, 0]])), false, 'adım türü kümede olmalı');
   assert.equal(A.logGecerli(log([[9, 'komut', null]])), false, 'adım dört parçalı');
-  assert.equal(A.ustAd('reader', 'tr'), "Reader'ın asistan robotu");
+  assert.equal(A.ustAd('reader', 'tr'), "Recla'nın asistan robotu");
   assert.equal(A.ustAd('envanter', 'tr'), 'envanter ajanının asistan robotu');
   assert.equal(A.ustAd('envanter', 'en'), "inventory agent's assistant robot");
   assert.equal(A.sure(4000, 'tr'), '1 sa 7 dk');
