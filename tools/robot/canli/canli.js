@@ -123,7 +123,9 @@
       g.bosta = nb.kosan.bosta; g.oteki_hesap = nb.kosan.oteki_hesap ? nb.kosan.oteki_hesap.surec : null;
       g.kosan_olcum = nb.kosan.olcum;
     }
-    if (g.durum !== 'canli') g.kosan = g.kosan.filter(function (x) { return x.kod === 'onay'; });
+    // Canlı değilken yalnız onay bekleyen kalır ve o da yalnız görüntü tazeyse (< 300 sn): eski görüntü "şu an" diye gösterilmez.
+    var tazeGoruntu = nb.kosan && (simdi - nb.kosan.olcum) / 1000 < KOSAN_SN;
+    if (g.durum !== 'canli') g.kosan = g.kosan.filter(function (x) { return x.kod === 'onay' && tazeGoruntu; });
     g.bugun = nb.bugun ? nb.bugun.sayim : null; g.bugun_olcum = nb.bugun ? nb.bugun.olcum : null;
     g.arac_bugun = nb.arac_bugun; g.gonderim = nb.gonderim; g.butce_kip = nb.butce ? nb.butce.kip : null;
     return g;
@@ -134,7 +136,14 @@
     durgun: ['akış durdu', 'stream stopped'], baglanti_yok: ['bağlantı yok', 'no connection'], bekleniyor: ['bağlanıyor', 'connecting']
   };
 
-  function saat(ms) { if (ms === null || ms === undefined) return GIZLI; var d = new Date(ms); return d.toLocaleTimeString('tr-TR'); }
+  /* Ölçüm anı basılı biçimle aynı: "29 Eyl 19:23:49" · "Sep 29, 19:23:49" (tarihsiz saat bayat ölçümü bugünkü gibi gösterir). */
+  function saat(ms, dil) {
+    if (ms === null || ms === undefined) return GIZLI;
+    var d = new Date(ms), s = d.toLocaleTimeString(dil ? 'en-GB' : 'tr-TR');
+    return dil ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + s
+      : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) + ' ' + s;
+  }
+  function bic(n, dil) { return typeof n === 'number' ? n.toLocaleString(dil ? 'en-US' : 'tr-TR') : GIZLI; }
   function sure(sn, dil) {
     if (sn === null) return GIZLI;
     if (sn < 60) return sn + (dil ? ' s ago' : ' sn önce');
@@ -153,17 +162,17 @@
       (dil ? ' samples' : ' örnek')) : (dil ? 'not measured yet' : 'henüz ölçülmedi'));
     yaz('cozunurluk', g.cozunurluk_ms ? (dil ? 'updates every ' + g.cozunurluk_ms / 1000 + ' s' :
       g.cozunurluk_ms / 1000 + " sn'de bir güncellenir") : GIZLI);
-    yaz('arac-bugun', g.arac_bugun === undefined ? GIZLI : String(g.arac_bugun));
-    yaz('olcum', saat(g.gonderim));
+    yaz('arac-bugun', g.arac_bugun === undefined ? GIZLI : bic(g.arac_bugun, dil));
+    yaz('olcum', saat(g.gonderim, dil));
     TUR.forEach(function (t) { yaz('sayim-' + t, g.sayim[t] === undefined ? GIZLI : String(g.sayim[t])); });
     var top = null;
     TUR.forEach(function (t) { if (t !== 'onay' && g.sayim[t] !== undefined) top = (top || 0) + g.sayim[t]; });
     yaz('kosan-toplam', top === null ? GIZLI : String(top));
     yaz('bosta', g.bosta === undefined || g.bosta === null ? GIZLI : String(g.bosta));
     yaz('oteki-hesap', g.oteki_hesap === undefined || g.oteki_hesap === null ? GIZLI : String(g.oteki_hesap));
-    yaz('kosan-olcum', saat(g.kosan_olcum));
+    yaz('kosan-olcum', saat(g.kosan_olcum, dil));
     BUGUN.forEach(function (b) { yaz('bugun-' + b, g.bugun && g.bugun[b] !== undefined ? String(g.bugun[b]) : GIZLI); });
-    yaz('bugun-olcum', saat(g.bugun_olcum));
+    yaz('bugun-olcum', saat(g.bugun_olcum, dil));
     /* Robot kartları: data-canli-rol="<anahtar>" yuvası yalnız o rolün şu an koşan satırıyla dolar; öteki yuvalar boşalır. */
     var yuva = kokEl.querySelectorAll ? kokEl.querySelectorAll('[data-canli-rol]') : [];
     for (var y = 0; y < yuva.length; y++) {
@@ -246,7 +255,7 @@
     return { durum: durum, dur: function () { clearInterval(zaman); if (kapat) kapat(); } };
   }
 
-  var Canli = { ROL_AD: ROL_AD, ROL_YOL: ROL_YOL, kapi: kapi, yeni: yeni, al: al, gorunum: gorunum, bagla: bagla, saatFarki: saatFarki, aralik: aralik, bas: bas,
+  var Canli = { ROL_AD: ROL_AD, ROL_YOL: ROL_YOL, saat: saat, kapi: kapi, yeni: yeni, al: al, gorunum: gorunum, bagla: bagla, saatFarki: saatFarki, aralik: aralik, bas: bas,
     DURUM_METIN: DURUM_METIN, KOSAN_SN: KOSAN_SN, DURGUN_SN: DURGUN_SN,
     TUR: TUR, BUGUN: BUGUN, GIZLI: GIZLI };
   if (typeof module !== 'undefined' && module.exports) module.exports = Canli;

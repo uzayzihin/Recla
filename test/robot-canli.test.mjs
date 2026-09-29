@@ -82,6 +82,19 @@ test('canlı: yoklama aralığı taze akışta 1 sn, durgunda 5 sn, bağlantıs�
   assert.equal(C.aralik(d, T0 + 1000), 10000);
 });
 
+test('canlı: bağlantı yokken eski görüntünün "onay bekliyor" satırı da "şu an" listesinde durmaz (KIRMIZI örnek)', () => {
+  const d = C.yeni();
+  C.al(d, nabiz({ gonderim: T0 + 1 }), T0 + 1, true);                 // basılı görüntü, bağlantı yok
+  assert.deepEqual(C.gorunum(d, T0 + 60000).kosan.map((x) => x.kod), ['onay'], 'taze görüntüde onay kalır');
+  assert.deepEqual(C.gorunum(d, T0 + 48 * 60000).kosan, [], 'KIRMIZI: 48 dk eski görüntü "şu an onay bekliyor" dedi');
+});
+
+test('canlı: ölçüm saati tarihli yazılır (basılı biçim), binlik ayırıcı dilde', () => {
+  const ms = Date.UTC(2026, 8, 29, 16, 23, 49);                      // 19:23:49 +03:00
+  assert.match(C.saat(ms, 0), /^29 Eyl \d\d:23:49$/);
+  assert.match(C.saat(ms, 1), /^Sep 29, \d\d:23:49$/);
+});
+
 test('canlı: eski olay "koşuyor" gösterilmez (KIRMIZI örnek)', () => {
   const d = bagli();
   C.al(d, nabiz(), T0 + 100);
