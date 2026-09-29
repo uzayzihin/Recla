@@ -18,7 +18,10 @@ cevap-ek/108). Bu dönüştürücü yalnız üreticisi #114 tabanında basamayan
 """
 import json, pathlib, re, sys
 
-ICI_UNVAN = re.compile(r"The\s+First\s+Systemized|orkestra\s+şefi|savaş\s+lordu|MONEY\s+IN\s+ATTACK|warlord", re.I)
+# 29 Eyl şef eki: "conductor" = "orkestra şefi"nin EN karşılığı, aynı karar (K59b · MR9:1075-1078 · HL:181-184). EN'de şef = "lead robot".
+ICI_UNVAN = re.compile(r"The\s+First\s+Systemized|orkestra\s+şefi|savaş\s+lordu|MONEY\s+IN\s+ATTACK|war\s*lord|conductor", re.I)
+# Unvan olmayan üçüncü taraf adları (sayılmaz, değişmez): GEO aracı firması "Conductor" (rakip listesi) · OpenAI sayfa adresi.
+DIS_AD = ("Ahrefs, Conductor, Zeo", "/business/plugins/conductor/")
 
 LOGO_ALT = "satış robotu"   # kur_ortak.LOGO_ALT ile aynı (sina denetler)
 ESKI_ALT = "Strategic Marketing · The First Systemized"
@@ -55,6 +58,9 @@ def degisimler():
          ('<div class="alt">The First Systemized</div>', '<div class="alt">%s</div>' % LOGO_ALT),
          ('<span class="alt">%s</span>' % ESKI_ALT, '<span class="alt">%s</span>' % LOGO_ALT),
          ('<small>%s</small>' % ESKI_ALT, '<small>%s</small>' % LOGO_ALT)]
+    # vaka/recla-geo (cevap_metin.py:836 ile aynı dizge; kur_cevap tabanda basamıyor)
+    d += [("assigned by the conductor Recla, the lead robot that hands out the work.",
+           "assigned by Recla, the lead robot that hands out the work.")]
     for eski, yeni in ((_SSS_ESKI_TR, tr), (_SSS_ESKI_TR2, tr), (_SSS_ESKI_EN, en)):
         d += [(J(eski), J(yeni)), (eski, yeni)]
     return d
@@ -65,6 +71,8 @@ def donustur(s):
     return s
 
 def say(s, etiketsiz=False):
+    for d in DIS_AD:
+        s = s.replace(d, "")
     if etiketsiz:
         s = re.sub(r"<[^>]+>", "", s)
     return len(ICI_UNVAN.findall(s))
@@ -75,10 +83,15 @@ def sina():
         nonlocal kirmizi
         print(("  ✓ " if kosul else "  ✗ KIRMIZI ") + ad)
         kirmizi += 0 if kosul else 1
-    for u in ("The First Systemized", "orkestra şefi", "savaş lordu", "MONEY IN ATTACK", "warlord", "the first  systemized"):
+    for u in ("The First Systemized", "orkestra şefi", "savaş lordu", "MONEY IN ATTACK", "warlord", "war lord", "the first  systemized",
+              "conductor sessions", "Recla · conductor", "Conductor · auditor"):
         bekle("sayılır: %r" % u, say("x %s y" % u) == 1)
     bekle("etiketle bölünen sayılır", say("<b>savaş</b> lordu", etiketsiz=True) == 1 and say("<b>savaş</b> lordu") == 0)
     bekle("korunan: The Reader sayılmaz", say("The Reader · The Run Keyboard · şef") == 0)
+    bekle("üçüncü taraf: firma Conductor ve OpenAI adresi sayılmaz",
+          say("Semrush, Ahrefs, Conductor, Zeo Agency · https://openai.com/tr-TR/business/plugins/conductor/") == 0)
+    bekle("üçüncü taraf istisnası dar: başka bağlamda Conductor sayılır", say("Semrush, Conductor · auditor") == 1)
+    bekle("vaka/recla-geo cümlesi", say(donustur("assigned by the conductor Recla, the lead robot that hands out the work.")) == 0)
     bekle("logo altyazısı", donustur('<div class="alt">%s</div>' % ESKI_ALT) == '<div class="alt">satış robotu</div>')
     bekle("landing altyazısı", donustur('<div class="alt">The First Systemized</div>') == '<div class="alt">satış robotu</div>')
     tr, en = _sss_yeni()

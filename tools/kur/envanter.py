@@ -121,7 +121,7 @@ ROL = {
       "Merges the findings of separate agents into one file and places systems onto robots.", ()),
   "konusma_okuyucu": ("Konuşma okuyucu", "Conversation reader",
       "Şefin konuşma kayıtlarını okur; kararları, istekleri ve açık kalanları çıkarır.",
-      "Reads the conductor's conversation records and extracts decisions, requests and what is still open.", ()),
+      "Reads the lead robot's conversation records and extracts decisions, requests and what is still open.", ()),
   "yazar": ("Yazım ajanı", "Writing agent",
       "Taslak, değişiklik gövdesi, tablo ya da belge yazar; gönderim yapmaz.",
       "Writes drafts, change descriptions, tables or documents; it sends nothing.", ()),
@@ -401,7 +401,7 @@ def rol_ozeti(kosular):
 # Metin sözlüğü: (TR ad, EN ad, TR ne yapar, EN ne yapar). Cümle tanım dosyasının kendi tanımından (dosya:satır `tanim` alanında);
 # sözlükte olmayan yeni robot basılır ama "ne yaptığı bu sözlükte henüz yazılı değil" der (uydurma cümle yok).
 ROBOT_METIN = {
-  "reader-claude": ("Recla · şef", "Recla · conductor",
+  "reader-claude": ("Recla · şef", "Recla · lead robot",
       "Recla’nın lider robotu; PCS Yazılım’ın ve Recla.app’in yönetici asistan robotu: işi tek sonuçlu görevlere böler, asistan robotlarını koşturur, çıkan işi ayrı bir denetçiye kontrol ettirir.",
       "Recla’s lead robot; PCS Yazılım’s and Recla.app’s executive assistant robot: it splits work into single-outcome tasks, runs its assistant robots and has a separate auditor check the result."),
   "organizasyon": ("Organizasyon robotu · denetçi", "Organisation robot · auditor",
@@ -697,7 +697,7 @@ def robotlar(kok=KOK, oturum_listesi=(), ajan_listesi=(), an=None, gunluk=True, 
     son_sef = max((o["son"] for o in sef if o["son"]), default=None)
     son24 = sum(1 for a in ajan_listesi if a["sahip"] == "reader" and a["zaman"] and (an - a["zaman"]).total_seconds() < 86400)
     ekle("reader-claude", kok/"Bilinc/orkestra/00-SEF.md", r"Orkestra Şefi", "calisiyor" if yakin(son_sef) else "kurulu",
-         kosu=len(sef), birim=("şef oturumu", "conductor sessions"), son=son_sef,
+         kosu=len(sef), birim=("şef oturumu", "lead robot sessions"), son=son_sef,
          olctu=("son 24 saatte %d asistan robot koşusu başlattı" % son24, "started %d assistant robot runs in the last 24 hours" % son24),
          ogrendi=SERBEST, sonraki=SERBEST)
 
@@ -887,7 +887,7 @@ SISTEM_METIN = {   # akış ve üretici dışındaki sistemler: kimlik (ya da ö
   "launchd:app.recla.hareket": ("Hareket toplayıcısının zamanlayıcısı", "The activity collector's schedule",
                                 "Toplayıcıyı on beş dakikada bir çalıştırır.", "Runs the collector every fifteen minutes."),
   "kanca:sessionstart:gundogumu": ("Gündoğumu kancası", "Sunrise hook", "Şef oturumu açılınca durumu ve kuralları oturuma basar.",
-                                   "When a conductor session opens, it prints the state and the rules into it."),
+                                   "When a lead robot session opens, it prints the state and the rules into it."),
   "kanca:userpromptsubmit:reader-move": ("Recla Move kancası", "Recla Move hook", "“Recla Move” yazılınca, hangi klasörde olursa olsun, gündoğumunu basar.",
                                          "When “Recla Move” is typed, it prints the sunrise briefing in any folder."),
   "actions:followup-cron": ("Takip tetiği", "Follow-up trigger", "Takip ucunu zamanla tetiklerdi; işini akış devraldı.", "Used to trigger follow-ups on a schedule; a flow took over."),
@@ -901,7 +901,7 @@ SISTEM_GRUP = {"n8n": ("Otomasyon akışları", "Automation flows"), "veritabani
                "uretici": ("Site üreticileri", "Site generators"), "zamanli": ("Zamanlı işler ve kancalar", "Scheduled jobs and hooks"),
                "skill": ("Hizmet dosyaları", "Service files")}
 SISTEM_DURUM = {"acik": ("açık", "on"), "kapali": ("kapalı", "off"), "depoda": ("yalnız depoda, canlı listede yok", "in the repository only, not in the live list"),
-                "kurulu": ("kurulu", "installed"), "onay": ("kurulu, sayıya girmesi şef onayı bekliyor", "installed; counting it awaits the conductor's approval"),
+                "kurulu": ("kurulu", "installed"), "onay": ("kurulu, sayıya girmesi şef onayı bekliyor", "installed; counting it awaits the lead robot's approval"),
                 "yuklu": ("zamanlanmış, yüklü", "scheduled and loaded"), "yuklenmedi": ("depoda, yüklenmedi", "in the repository, not loaded"),
                 "zamanlayici_kapali": ("kurulu, zamanlayıcısı kapalı", "installed, its schedule is off"),
                 "emekli": ("emekli", "retired"), "eski": ("eski sürüm, canlıda yok", "old version, not live")}
@@ -1968,7 +1968,7 @@ EK_PARCA = {  # parça kimliği → (TR, EN[, EN tekil])
   "kayit": ("robot kayıt klasörü", "robot record folders"), "rapor": ("rapor", "reports"), "hukum": ("denetçi hükmü", "auditor verdicts"),
   "tablo": ("tablo", "tables"), "sitemap": ("site haritasındaki adres", "addresses in the sitemap"), "rewrite": ("yönlendirme", "rewrites"),
   "webhook": ("akış giriş ucu", "flow webhooks"), "api": ("sunucu işlevi", "server functions"), "cli": ("komut satırı hesabı", "command-line accounts"),
-  "kasa": ("kasadaki sır adı", "secret names in the vault"), "sef": ("şef oturumu", "conductor sessions"), "isci": ("işçi oturumu", "worker sessions"),
+  "kasa": ("kasadaki sır adı", "secret names in the vault"), "sef": ("şef oturumu", "lead robot sessions"), "isci": ("işçi oturumu", "worker sessions"),
   "robot": ("başsız robot oturumu", "headless robot sessions"), "musteri_kaydi": ("müşteri kaydı", "client records", "client record"),
 
   "portal": ("müşteri portalı", "client portals", "client portal"), "ornek_portal": ("örnek portal", "sample portals", "sample portal"),
