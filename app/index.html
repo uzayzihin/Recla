@@ -792,15 +792,12 @@ html .bb-app .bb-durum span{white-space:normal;text-overflow:clip;overflow:hidde
 .kaynak{font-size:12px;color:var(--etiket2)}
 .ornek{color:var(--etiket2)}
 .etiket-t,.kaynak-e,.sekme{font-size:12px}
-/* S14: her ekranda iş adı + MONEY IN hedefi (sayfada gezinme çubuğunun altında sabit; alt sayfa ve karşılamada akışta) */
+/* S14: her ekranda iş adı + MONEY IN hedefi (sayfanın başında akışta: sığmazsa satır kırılır, kesik "…" 0) */
 .is-bant{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:4px 16px 8px;font-size:13px;line-height:1.3;color:var(--etiket2)}
 .is-bant-ad{color:var(--etiket);font-weight:600}
 .is-bant-para{display:inline-flex;align-items:center;gap:4px;min-width:0}
 .is-bant-para .i{width:14px;height:14px;flex:none;color:var(--kirmizi-metin)}
-.sayfa>.is-bant{position:absolute;top:calc(var(--gu) + 44px);left:0;right:0;z-index:9;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;min-height:28px;padding:0 16px;background:var(--bar,var(--bg));-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px)}
-.sayfa>.is-bant .is-bant-para{overflow:hidden;text-overflow:ellipsis;display:block}
-.sayfa>.is-bant .is-bant-para .i{display:inline-block;vertical-align:-2px;margin-right:4px}
-.sayfa>.kaydir{padding-top:calc(var(--gu) + 44px + 28px)}
+.kaydir>.is-bant{padding:6px 16px 4px}
 .kz>.is-bant{padding:0 20px 6px}
 /* S6: çekmece başındaki Recla = recla.app'e dönüş (1 tık) */
 a.cm-marka{text-decoration:none;min-height:44px}
@@ -1044,12 +1041,12 @@ function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim}) {
     <header className=${"nav" + (dolu ? " dolu" : "") + (kucuk ? " hep" : "")}>
       <div className="nav-sol">${sol}</div><div className="nav-baslik">${baslik}</div><div className="nav-sag">${sag}</div>
     </header>
-    ${ui && ui.is && h`<${IsBant} ad=${ui.is.ad} hedef=${paraHedef(ui.is)}/>`}
     <div className="kaydir" ref=${kref} onScroll=${e => setDolu(e.currentTarget.scrollTop > (kucuk ? 2 : 38))}
       onTouchStart=${e => basla(e.touches[0].clientY)} onTouchMove=${e => hareket(e.touches[0].clientY)} onTouchEnd=${bit}
       onPointerDown=${e => e.pointerType === "mouse" && basla(e.clientY)} onPointerMove=${e => e.pointerType === "mouse" && e.buttons && hareket(e.clientY)} onPointerUp=${e => e.pointerType === "mouse" && bit()}>
       ${yenile && h`<div className=${"cekme" + (surukle ? " surukle" : "")} style=${{height: cek}} aria-hidden="true">
         <svg className=${"i donen" + (yeniliyor ? " aktif" : "")} viewBox="0 0 24 24" style=${{transform: yeniliyor ? undefined : `rotate(${cek * 4}deg)`, opacity: Math.min(1, cek / 56)}} dangerouslySetInnerHTML=${{__html: YOL.yenile}}></svg></div>`}
+      ${ui && ui.is && h`<${IsBant} ad=${ui.is.ad} hedef=${paraHedef(ui.is)}/>`}
       ${!kucuk && h`<h1 className="buyuk">${baslik}</h1>`}
       ${children}
       ${altKisim !== false && h`<div className="alt-bosluk"></div>`}
@@ -1473,7 +1470,7 @@ function RobotlarSayfa() {
 }
 // ── TEK · ONARIM 1 (şef 1495f1d1 · 29 Eyl) · anayasa S4 · S6 · S14 ──
 // S14 (kullanıcı 28 Eyl 07:03 "projemle MONEY IN yapmak istiyorum"): her ekranda iş adı + MONEY IN hedefi (tek satır, iş değişince değişir)
-const paraHedef = is => { if (!is || !is.yollar) return "ilk ödeyen müşteri"; const y = is.yol && is.yollar.find(x => x.id === is.yol); return (y ? y.ad : "ilk ödeyen müşteri") + " · ödeyen " + (is.odeyen == null ? YOK : is.odeyen); };
+const paraHedef = is => { if (!is || !is.yollar) return "ilk ödeyen müşteri"; const y = is.yol && is.yollar.find(x => x.id === is.yol); return (y ? y.ad : "ilk ödeyen müşteri") + " · şimdi " + (is.odeyen == null ? YOK : is.odeyen) + " ödeyen"; };
 const IsBant = ({ad, hedef}) => h`<div className="is-bant" role="note"><b className="is-bant-ad">${ad}</b><span className="is-bant-para"><${Ik} ad="para"/>MONEY IN hedefi: ${hedef}</span></div>`;
 // S4 (28 Eyl 06:47, Üç İlke robotu ya da Recla Move robotuna girmek): sistem robotları da seçilir; seçilenin adı çekmecede "Robot" yerine yazar
 const SISTEM_ROBOT = {
@@ -1495,7 +1492,7 @@ function SistemlerSayfa() {
       <${Bolumlu} secenekler=${[["sistem", "Sistemler"], ["robot", "Robotlar"], ["arac", "Araçlar"]]} deger=${sek} degis=${setSek}/>
       ${sek === "sistem" && h`<div className="grup"><div className="grup-bas"><span>Recla sistemleri</span><span>${ANA.length}</span></div>
         <div className="liste" style=${{"--girinti": "58px"}}>${ANA.map(k => h`<button className="satir" key=${k.klasor} onClick=${() => { haptik(); robotAnahtar[k.klasor] ? ui.robotAc(robotAnahtar[k.klasor]) : ui.tabakaAc(h`<${SistemTabaka}/>`, "Sistem seç"); }}>
-          <span className="ikon-kutu" style=${{background: "var(--ikincil, var(--etiket))", color: "var(--ikincil-yazi, var(--bg))"}}><${Ik} ad="sistem"/></span><span className="orta"><span>${k.ad}</span><span className="alt">${k.ders} ders · Masters/${k.klasor}</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div>
+          <span className="ikon-kutu" style=${{background: "var(--ikincil, var(--etiket))", color: "var(--ikincil-yazi, var(--bg))"}}><${Ik} ad="sistem"/></span><span className="orta"><span>${k.ad}</span><span className="alt">${k.ders} ders</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div>
         <div className="grup-alt">Kullanıcı 28 Eyl 22:34: select system. Liste Masters/ klasöründen ölçüldü (${KAMPUS.olcum}).</div></div>
       <div className="grup"><div className="grup-bas"><span>${ui.is.ad} sistemleri</span><span>${ui.is.sistemler.length}</span></div>
         <div className="liste">${ui.is.sistemler.map(s => h`<button className="satir" key=${s.id} aria-current=${ui.sistem === s.id ? "true" : undefined} onClick=${() => { haptik(); ui.sistemSec(s.id); }}>

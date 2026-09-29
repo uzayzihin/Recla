@@ -247,7 +247,7 @@ function AkisTabaka({akis, palet, sec}) {
 //@@ ONARIM
 // ── TEK · ONARIM 1 (şef 1495f1d1 · 29 Eyl) · anayasa S4 · S6 · S14 ──
 // S14 (kullanıcı 28 Eyl 07:03 "projemle MONEY IN yapmak istiyorum"): her ekranda iş adı + MONEY IN hedefi (tek satır, iş değişince değişir)
-const paraHedef = is => { if (!is || !is.yollar) return "ilk ödeyen müşteri"; const y = is.yol && is.yollar.find(x => x.id === is.yol); return (y ? y.ad : "ilk ödeyen müşteri") + " · ödeyen " + (is.odeyen == null ? YOK : is.odeyen); };
+const paraHedef = is => { if (!is || !is.yollar) return "ilk ödeyen müşteri"; const y = is.yol && is.yollar.find(x => x.id === is.yol); return (y ? y.ad : "ilk ödeyen müşteri") + " · şimdi " + (is.odeyen == null ? YOK : is.odeyen) + " ödeyen"; };
 const IsBant = ({ad, hedef}) => h`<div className="is-bant" role="note"><b className="is-bant-ad">${ad}</b><span className="is-bant-para"><${Ik} ad="para"/>MONEY IN hedefi: ${hedef}</span></div>`;
 // S4 (28 Eyl 06:47, Üç İlke robotu ya da Recla Move robotuna girmek): sistem robotları da seçilir; seçilenin adı çekmecede "Robot" yerine yazar
 const SISTEM_ROBOT = {
@@ -269,7 +269,7 @@ function SistemlerSayfa() {
       <${Bolumlu} secenekler=${[["sistem", "Sistemler"], ["robot", "Robotlar"], ["arac", "Araçlar"]]} deger=${sek} degis=${setSek}/>
       ${sek === "sistem" && h`<div className="grup"><div className="grup-bas"><span>Recla sistemleri</span><span>${ANA.length}</span></div>
         <div className="liste" style=${{"--girinti": "58px"}}>${ANA.map(k => h`<button className="satir" key=${k.klasor} onClick=${() => { haptik(); robotAnahtar[k.klasor] ? ui.robotAc(robotAnahtar[k.klasor]) : ui.tabakaAc(h`<${SistemTabaka}/>`, "Sistem seç"); }}>
-          <span className="ikon-kutu" style=${{background: "var(--ikincil, var(--etiket))", color: "var(--ikincil-yazi, var(--bg))"}}><${Ik} ad="sistem"/></span><span className="orta"><span>${k.ad}</span><span className="alt">${k.ders} ders · Masters/${k.klasor}</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div>
+          <span className="ikon-kutu" style=${{background: "var(--ikincil, var(--etiket))", color: "var(--ikincil-yazi, var(--bg))"}}><${Ik} ad="sistem"/></span><span className="orta"><span>${k.ad}</span><span className="alt">${k.ders} ders</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div>
         <div className="grup-alt">Kullanıcı 28 Eyl 22:34: select system. Liste Masters/ klasöründen ölçüldü (${KAMPUS.olcum}).</div></div>
       <div className="grup"><div className="grup-bas"><span>${ui.is.ad} sistemleri</span><span>${ui.is.sistemler.length}</span></div>
         <div className="liste">${ui.is.sistemler.map(s => h`<button className="satir" key=${s.id} aria-current=${ui.sistem === s.id ? "true" : undefined} onClick=${() => { haptik(); ui.sistemSec(s.id); }}>

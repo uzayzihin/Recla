@@ -121,8 +121,8 @@ def onarim_yamala(y, P):
     # (f) S14 her ekranda iş adı + MONEY IN hedefi: sayfa · alt sayfa (tabaka) · karşılama kabuğu · giriş
     y.r('function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim}) {\n  const [dolu, setDolu] = useState(false);',
         'function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim}) {\n  const ui = useUI(); const [dolu, setDolu] = useState(false);')
-    y.r('<div className="nav-sol">${sol}</div><div className="nav-baslik">${baslik}</div><div className="nav-sag">${sag}</div>\n    </header>',
-        '<div className="nav-sol">${sol}</div><div className="nav-baslik">${baslik}</div><div className="nav-sag">${sag}</div>\n    </header>\n    ${ui && ui.is && h`<${IsBant} ad=${ui.is.ad} hedef=${paraHedef(ui.is)}/>`}')
+    y.r('      ${!kucuk && h`<h1 className="buyuk">${baslik}</h1>`}\n',
+        '      ${ui && ui.is && h`<${IsBant} ad=${ui.is.ad} hedef=${paraHedef(ui.is)}/>`}\n      ${!kucuk && h`<h1 className="buyuk">${baslik}</h1>`}\n')  # akışta: sığmazsa satır kırılır, kesik "…" 0
     y.r('<div className="tabaka-bas"><span></span><b>${tabaka.baslik}</b><span style=${{justifySelf: "end"}}><button className="nav-dugme" onClick=${tabakaKapat}>Bitti</button></span></div>',
         '<div className="tabaka-bas"><span></span><b>${tabaka.baslik}</b><span style=${{justifySelf: "end"}}><button className="nav-dugme" onClick=${tabakaKapat}>Bitti</button></span></div>\n          <${IsBant} ad=${VERI[aktifIs].ad} hedef=${paraHedef(VERI[aktifIs])}/>')
     y.r('function KzKabuk({adim, toplam, geri, kapat, children, alt, cikiyor}) {', 'function KzKabuk({adim, toplam, geri, kapat, children, alt, cikiyor, bant}) {')
