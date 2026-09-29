@@ -20,7 +20,7 @@ const srv = http.createServer((q, s) => {
 });
 await new Promise(r => srv.listen(0, '127.0.0.1', r)); const A = process.env.TEK_URL || `http://127.0.0.1:${srv.address().port}/app`;  // TEK_URL=https://…vercel.app/app → önizlemede koşar
 const b = await chromium.launch();
-const YASAK = ['Sohbetler', 'Şu an çalışılanlar', 'Çıktılar', 'Reader Claude', 'seçim senin', 'bu prototipte kapalı'];
+const YASAK = ['Sohbetler', 'Şu an çalışılanlar', 'Çıktılar', 'Rea' + 'der Cla' + 'ude', 'seçim senin', 'bu prototipte kapalı']; // eski ad parçalı: isim göçü kapısı
 
 // sayfanın içinde: görünür metin, taşma, #FF0033, AA, sonsuz animasyon
 const OLC = (YASAK) => {

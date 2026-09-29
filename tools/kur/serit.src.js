@@ -2,6 +2,7 @@
    Her sayfanın tepesinde: PROTOTİP · sürüm <sha> · <saat> · Gezin (her yere 2 tık) · palet · tema.
    PB v2 (fiş 20260928-2234): zemin anahtarı (düz ↔ kareli) + Görünüm paneli (yazı boyutu 3 durak · yazı · uzun satırları kaydır · zemin).
    Tek prototip ADIM 2 (29 Eyl): palet seçicide PPB (varsayılan, kullanıcı 29 Eyl 04:17) · P0-P4 · Taban; yanında seçili paletin vurgu noktası (telefonda da görünür).
+   Tek prototip ADIM 4 (29 Eyl): Gezin haritasının en üstünde /karsilastirma (S10).
    Tek prototip ADIM 3 (29 Eyl): /app'te zemin seçicinin yerinde senaryo anahtarı A · B · C (kullanıcı 28 Eyl 07:03 "2-3 çeşit prototip"); zemin Aa panelinde durur.
    Kaynak: tools/kur/serit.src.js → kur_pb_v2.py / kur_ppb.py / kur_tek_app.py veriyi gömer → /prototip/serit.js */
 (function () {
@@ -136,6 +137,9 @@
       el("button", {type: "button", "class": "rc-kapat", "data-rc-kapat": "", text: "Kapat"})]);
     var k = V.surum;
     ic.push(bas, el("div", {"class": "rc-kaynak", text: "Sürüm " + k.sha + " · " + k.saat + " · site " + k.kaynak.site + " · /app " + k.kaynak.app + " · " + k.kaynak.palet + (k.kaynak.beyin ? " · " + k.kaynak.beyin : "") + " · bu sayfa " + burada}));
+    // Tek prototip ADIM 4 (S10): karşılaştırma sayfası haritanın en üstünde (en eski · mevcut canlı · güncel prototip)
+    var s0 = H.kars ? el("section", {}, [el("h3", {text: H.kars[0]}), el("ul", {}, [bag(H.kars[1], H.kars[2], H.kars[2])])]) : null;
+    if (s0) n += 1;
     var s1 = el("section", {}, [el("h3", {text: "recla.app · " + H.site.length + " sayfa"}), el("ul", {}, H.site.map(function (x) { return bag(x[0], x[1], x[1] === "/" ? "/" : null); }))]);
     var s2 = el("section", {}, [el("h3", {text: "/app · tek prototip (A · B · C)"})]);
     H.app.forEach(function (g) { n += g[1].length; s2.appendChild(el("h4", {text: g[0]})); s2.appendChild(el("ul", {}, g[1].map(function (x) { return bag(x[0], "/app#" + x[1]); }))); });
@@ -149,7 +153,7 @@
       H.pb.gruplar.forEach(function (g) { n += g[1].length; s5.appendChild(el("h4", {text: "PB v2 · " + g[0]})); s5.appendChild(el("ul", {}, g[1].map(function (x) { return bag(x[0], "/pb#" + x[1]); }))); });
       n += 1;
     }
-    ic.push(s1, s2, s5, s3, s4);
+    ic.push(s0, s1, s2, s5, s3, s4);
     var p = el("div", {id: "rc-harita", role: "dialog", "aria-modal": "true", "aria-labelledby": "rc-harita-bas", hidden: ""}, ic);
     p.querySelector("#rc-harita-bas").textContent = "Her yer · " + n + " ekran";
     return p;

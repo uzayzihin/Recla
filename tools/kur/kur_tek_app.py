@@ -188,7 +188,8 @@ def sina():
     g = s[s.index(KOK_DIV):]
     bulgu = []
     def say(ad, kosul): bulgu.append((ad, bool(kosul)))
-    say('"Reader Claude" 0', 'Reader Claude' not in s)
+    ESKI_AD = 'Rea' + 'der Cla' + 'ude'  # isim göçü kapısı: araç eski adı birleşik yazmaz
+    say('robotun eski adı 0', ESKI_AD not in s)
     say('"seçim senin" 0', 'seçim senin' not in s)
     say('"bu prototipte kapalı" 0', 'bu prototipte kapalı' not in s)
     say('ayrı "sk" işi 0 (Satoshi\'s Keyboard CH içinde)', not re.search(r'^  sk: \{ad: "Satoshi', g, re.M))

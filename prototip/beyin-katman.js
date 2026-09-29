@@ -202,7 +202,9 @@
     if (!this.L.ince) return this.ciz_genel(location.pathname.indexOf("/pb") === 0 ? "PB" : "/app");
     // sinaps şeridi: 8 nöron (son satırın tazeliğiyle yanar) → sinaps (onay kapısı) → çıktı
     var c = this.c, L = this.L, b = this, v = veri, son = (v && v.son) || [], n = KUME.length, x0 = L.W < 560 ? 12 : 150, x1 = L.W - (L.W < 560 ? 70 : 170), cy = L.H / 2;
+    // dar ekranda da iki etiket (ADIM 4: pb-v2-site farkı "RECLA BEYNİ / MONEY IN · 0 dar ekranda çizilmiyor"): üstte küçük, sıra aşağı iner
     if (L.W >= 560) this.yazi(T().baslik, 12, cy, {p: 11});
+    else { cy += 6; this.yazi(T().baslik, 12, 8, {p: 9}); this.yazi(T().odul + (odul ? sayi(odul.satir) : "████"), L.W - 12, 8, {h: "right", p: 9, r: odul && odul.satir > 0 ? YESIL : SOLUK, k: "500"}); }
     KUME.forEach(function (k, i) {
       var x = x0 + (x1 - x0) * (i + .5) / n, sat = son.find(function (s) { return s.robot === k[0]; }), dk = sat ? (Date.now() - new Date(sat.zaman).getTime()) / 60000 : 1e9;
       var tazelik = v && !durdu(v) ? (dk <= 60 ? 1 : dk <= 1440 ? .45 : 0) : 0, p = b.parlak[k[0]] || {g: 0}, g = Math.max(tazelik, p.g);
@@ -323,6 +325,8 @@
   // tam metin tuvalin erişilebilir adında ve title'da kalır (veri gelince satır uzayıp alttaki içeriği kaydırmasın)
   Bant.prototype.durumBas = function (parca) {
     var tam = parca.join(" · "), sinir = this.tv.clientWidth < 560 ? 108 : 250, g = [];
+    // ana sayfa şeridi (bb-ana): iki satırlık kutu; sınır kutunun genişliğinden (mono ~0,62 em), sığmayan parça yazılmaz (kesik "…" 0)
+    if (this.el.classList.contains("bb-ana") && this.durumEl.clientWidth) { var fs = parseFloat(getComputedStyle(this.durumEl).fontSize) || 13; sinir = Math.floor(this.durumEl.clientWidth / (fs * .62)) * 2 - 8; }
     parca.forEach(function (x) { if (!g.length || (g.join(" · ") + " · " + x).length <= sinir) g.push(x); });
     this.durumYazi = g.join(" · "); this.durumEl.textContent = this.durumYazi; this.durumEl.title = tam;
     this.tv.setAttribute("aria-label", T().baslik + ": " + tam);
