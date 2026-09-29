@@ -45,7 +45,9 @@ test('375 bant: ana sayfa ve /app şeridinde durum satırı kesilmez (iki satır
   assert.match(k, /else \{ cy \+= 6; this\.yazi\(T\(\)\.baslik, 12, 8/);
   const b = blok(oku('index.html'));
   assert.doesNotMatch(b.css, /\.bb-ana \.bb-durum span\{white-space:nowrap/);
-  assert.match(b.css, /\.bb-ana \.bb-durum span\{white-space:normal;overflow:hidden;display:block;height:2\.8em/);
+  // ONARIM 1 (S5): ana sayfa bandı öteki sayfaların küme bandı (robots türü, 1160 × 200) · robotlar · sistemler · araçlar bağlantıları
+  assert.match(b.js, /setAttribute\("data-bb", "robots"\)/);
+  assert.match(b.js, /bb-uclu[\s\S]*\/robots#sistemler[\s\S]*\/robots#araclar/);
 });
 
 test('Gezin haritasının en üstünde /karsilastirma', () => {

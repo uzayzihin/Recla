@@ -29,7 +29,7 @@ code,.mono{font-family:var(--mono);font-size:.86em}
 .kunye b{display:block;font-size:17px;margin-bottom:4px}
 .kunye small{display:block;color:var(--soluk);font-size:13px;overflow-wrap:anywhere}
 .kunye .ac{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px}
-.arac{position:sticky;top:var(--rc-h,0px);z-index:5;background:var(--zemin);border-bottom:1px solid var(--cizgi);padding:8px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.arac{position:sticky;top:calc(var(--rc-h,0px) + var(--bar-h,0px));z-index:5;background:var(--zemin);border-bottom:1px solid var(--cizgi);padding:8px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .grup{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .grup > span{font-size:13px;color:var(--soluk);margin-right:2px}
 .arac button,.ilerle button{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);color:var(--metin);font:inherit;font-size:15px;cursor:pointer}
@@ -41,7 +41,7 @@ code,.mono{font-family:var(--mono);font-size:.86em}
 .yuzeyler{display:grid;gap:8px 24px}
 @media (min-width:1100px){.yuzeyler.iki{grid-template-columns:1fr 1fr}}
 .yuzey{min-width:0}
-.bas{position:sticky;top:calc(var(--rc-h,0px) + var(--arac-h,0px));z-index:4;background:var(--zemin);overflow:hidden;border-bottom:1px solid var(--cizgi)}
+.bas{position:sticky;top:calc(var(--rc-h,0px) + var(--bar-h,0px) + var(--arac-h,0px));z-index:4;background:var(--zemin);overflow:hidden;border-bottom:1px solid var(--cizgi)}
 .bas-ic,.sat-ic{display:grid;grid-template-columns:repeat(3,minmax(var(--sut,150px),1fr));gap:10px}
 .bas-ic > div{padding:8px 0;font-weight:600;font-size:15px;min-width:0}
 .bas-ic small{display:block;font:400 12px/1.3 var(--mono);color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -66,7 +66,13 @@ figcaption{font-size:12px;color:var(--soluk);margin-top:5px;font-family:var(--mo
 .slayt .gor,.slayt .yok{margin:0 auto}
 .slayt.t375 .gor,.slayt.t375 .yok{max-width:430px}
 .slayt .yok{aspect-ratio:375/812;max-width:430px}
-.ilerle{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+/* ONARIM 1 (S10): tek tek derin bağlantısında Önceki/Sonraki görünür kalır (yapışkan, çubuğun altında) */
+.ilerle{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;position:sticky;top:calc(var(--rc-h,0px) + var(--bar-h,0px));z-index:4;background:var(--zemin);padding:6px 0}
+#tek,#yan,#renk{scroll-margin-top:calc(var(--rc-h,0px) + var(--bar-h,0px) + 8px)}
+.iki-hal{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.iki-hal iframe{width:100%;height:560px;border:1px solid var(--cizgi);border-radius:18px;background:var(--kart)}
+.karar-satir{background:var(--kart);border:1px solid var(--cizgi);border-radius:18px;padding:12px 14px;margin:10px 0;font-size:15px}
+.karar-satir .soz{margin:6px 0}
 .ilerle .say{font-family:var(--mono);font-size:13px;color:var(--soluk)}
 /* renkler */
 .renk-tablo{display:grid;gap:14px}
@@ -97,6 +103,8 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   <p class="soz">"en eskisini de mevcutu da protopi de birlikte gorerek hem de tek tek gorerek degerlendirmek istiyorum / renkleri de tek tek yan yana gormek istriyorum" <span class="not">(28 Eyl 06:35)</span></p>
   <div class="kunye" id="kunye"></div>
   <p class="yorum" id="yorum-eski"></p>
+  <section id="kararlar" aria-label="Kararlar"></section>
+  <section id="baslik" aria-label="Başlık anahtarı"></section>
   <div class="arac" id="arac">
     <div class="grup" role="group" aria-label="Kip"><span>Kip</span><button type="button" data-kip="yan">Yan yana</button><button type="button" data-kip="tek">Tek tek</button><button type="button" data-kip="renk">Renkler</button></div>
     <div class="grup" role="group" aria-label="Yüzey"><span>Yüzey</span><button type="button" data-yuzey="site">recla.app</button><button type="button" data-yuzey="app">/app</button><button type="button" data-yuzey="ikisi">İkisi</button></div>
@@ -131,6 +139,22 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
       el("div", {class: "ac"}, el("a", {href: "/", text: "recla.app"}), el("a", {href: "/app", text: "/app"}), el("a", {href: "/?palet=p4", text: "?palet=p4"}), el("a", {href: "/palet", text: "/palet"}))));
   d.getElementById("yorum-eski").textContent = "yorum: \"en eski recla.app\" iki türlü okunur. 0adbd21 (16 May) döneminde recla.app/ adresinde PWA'nın kendisi duruyordu; ana sayfanın ilk hâli 899a7e2 (22 Eyl). Bu sayfada recla.app sütunu 899a7e2'yi, /app sütunu 0adbd21'i gösterir.";
 
+  // ── ONARIM 1 · Kararlar: kullanıcının sözü birebir (kural 8) · ders türevi adlar ikinci seçenek olarak yalnız burada (kural 7) ──
+  (() => {
+    const k = d.getElementById("kararlar"), Kr = V.kararlar;
+    k.append(el("h2", {text: "Kararlar · sözün birebir hâli"}), el("p", {class: "not", text: "Kaynak: " + Kr.kaynak + ". /app ekranlarında yalnız sonuç adları yazar; söz burada tam."}));
+    Kr.soz.forEach(x => k.append(el("div", {class: "karar-satir"}, el("b", {text: x.saat}), el("p", {class: "soz", text: "\"" + x.soz + "\""}), el("p", {class: "not", text: "uygulama: " + x.uyg}))));
+    const dt = Kr.ders;
+    k.append(el("div", {class: "karar-satir"}, el("b", {text: "İkinci seçenek · " + dt.ad}), el("p", {text: "Aktif İşler → " + dt.aktif + " · İşler → " + dt.ciktilar + " · Yeni iş → " + dt.yeni}),
+      el("p", {class: "not", text: "yorum: senin adların varsayılan ve /app'te tek hâl; türetme senin kararını ezmez (kural 7, yasak 4)."})));
+    // S3 ↔ S12 (kural 6): çelişki anahtarla yan yana; soru yok
+    const b = d.getElementById("baslik");
+    b.append(el("h2", {text: "Başlık · S3 Claude iPhone ↔ S12 /robots tipi"}),
+      el("p", {class: "not", text: "Varsayılan S3 (22:32 \"claude iphone gibi\"): ad ortada, menü solda. İkinci hâl S12 (04:55 \"recla.app/robots ve eski tum sayfalarimizi kim yaptiysa o yapsin\"): ad solda, menü sağda, 1160 px. Anahtar: şeritte Aa › Başlık ya da ?baslik=tip."}));
+    const ih = el("div", {class: "iki-hal"});
+    [["claude", "S3 · Claude iPhone (varsayılan)"], ["tip", "S12 · /robots tipi"]].forEach(([v, a]) => ih.append(el("figure", {}, el("iframe", {src: "/?baslik=" + v + "&onizle=1", title: a, loading: "lazy"}), el("figcaption", {text: a + " · /?baslik=" + v}))));
+    b.append(ih);
+  })();
   // ── durum (derin bağlantı: #yan/ikisi/375/acik · #tek/app/cekmece/guncel/375/acik · #renk/acik) ──
   const D = {kip: "yan", yuzey: "ikisi", w: 375, tema: "acik", ekran: null, surum: null};
   function oku() {
@@ -165,7 +189,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
       const tablo = el("div", {});
       for (const [e, ad] of ekranlar(y)) {
         const ic = el("div", {class: "sat-ic"});
-        SURUM.forEach(([s, sad]) => { const g = hucre(y, e, s); ic.append(el("figure", {}, gorsel(g), el("figcaption", {text: sad + " · " + (g.dosya ? kisa[s][y].split(" · ")[0] : "yok")}))); });
+        SURUM.forEach(([s, sad]) => { const g = hucre(y, e, s); ic.append(el("figure", {}, gorsel(g), el("figcaption", {text: sad + " · " + (g.dosya ? kisa[s][y] + (s === "mevcut" ? " · " + K.mevcut.saat_bas : "") : "yok")}))); });
         tablo.append(el("div", {class: "sat", id: `yan-${y}-${e}`}, el("p", {class: "sat-ad"}, el("a", {href: `#tek/${y}/${e}/guncel/${D.w}/${D.tema}`, text: ad}), el("span", {class: "not", text: "  · tek tek aç"})), ic));
       }
       kay.append(tablo);
@@ -200,23 +224,24 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
         gorsel(g, Math.abs(j - i) < 2)));
     });
     const say = el("span", {class: "say"}), geri = el("button", {type: "button", text: "← Önceki"}), ileri = el("button", {type: "button", text: "Sonraki →"});
-    const git = (j, anim) => { j = (j + o.length) % o.length; serit.children[j].scrollIntoView({behavior: anim ? "smooth" : "instant", inline: "center", block: "nearest"}); };
+    const git = (j, anim) => { j = (j + o.length) % o.length; const c = serit.children[j]; serit.scrollTo({left: serit.scrollLeft + c.getBoundingClientRect().left - serit.getBoundingClientRect().left, behavior: anim ? "smooth" : "instant"}); };
     geri.onclick = () => git(i - 1, true); ileri.onclick = () => git(i + 1, true);
     kok.append(el("div", {class: "ilerle"}, geri, ileri, say), serit);
     if (tekGozlem) tekGozlem.disconnect();
     tekGozlem = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting && x.intersectionRatio > .6) { i = +x.target.dataset.i; const g = o[i]; D.ekran = g.ekran; D.surum = g.surum; say.textContent = `${i + 1} / ${o.length}`; hashYaz(); const im = x.target.nextElementSibling && x.target.nextElementSibling.querySelector("img"); if (im) im.loading = "eager"; } }), {root: serit, threshold: [.6]});
     [...serit.children].forEach(c => tekGozlem.observe(c));
-    requestAnimationFrame(() => git(i, false));
+    requestAnimationFrame(() => { git(i, false); if (D.ekran) kok.scrollIntoView({block: "start"}); });
     kok.onkeydown = ev => { if (ev.key === "ArrowRight") { git(i + 1, true); ev.preventDefault(); } else if (ev.key === "ArrowLeft") { git(i - 1, true); ev.preventDefault(); } };
   }
 
   // ── renkler ──
-  const kare = (hex, ad, alt) => { const b = el("button", {type: "button", class: "kare", "data-kare": hex || "", "data-ad": ad}); const i = el("i"); if (hex) i.style.background = hex.split(" ")[0]; b.append(i, el("span", {}, el("span", {text: hex || "████"}), el("small", {text: ad + (alt ? " · " + alt : "")}))); return b; };
+  const gecerli = h => typeof h === "string" && /^#[0-9a-f]{6}\b/i.test(h);
+  const kare = (hex, ad, alt, sebep) => { const ok = gecerli(hex); const b = el("button", {type: "button", class: "kare", "data-kare": ok ? hex : "", "data-ad": ad}); const i = el("i"); if (ok) i.style.background = hex.split(" ")[0]; b.append(i, el("span", {}, el("span", {text: ok ? hex : "████"}), el("small", {text: ad + (alt ? " · " + alt : "") + (ok ? "" : " · " + (sebep || "ölçülemedi: öğe yok"))}))); return b; };
   function surumKart(y, s, t) {
     const r375 = V.renk.find(x => x.yuzey === y && x.surum === s && x.w === 375 && x.tema === t), r = V.renk.find(x => x.yuzey === y && x.surum === s && x.w === 1280 && x.tema === t);
     const k = el("div", {class: "rkart"}, el("h3", {text: SURUM.find(x => x[0] === s)[1] + " · " + YUZ[y] + " · " + (t === "acik" ? "açık" : "koyu")}), el("div", {class: "not", text: kisa[s][y]}));
     if (!r) { k.append(el("p", {class: "yok", text: "████ bu sürümde bu yüzeyin ekranı çekilmedi"})); return k; }
-    const ks = el("div", {class: "kareler"}, kare(r.zemin, "zemin"), kare(r.kart, "kart"), kare(r.metin, "metin"), kare(r.vurgu, "vurgu"), kare(r.isaret, "işaret"));
+    const ks = el("div", {class: "kareler"}, kare(r.zemin, "zemin"), kare(r.kart, "kart"), kare(r.metin, "metin"), kare(r.vurgu, "vurgu"), kare(r.isaret, "işaret", null, y === "app" ? "ilk ekranda işaret öğesi yok (üçgen çekmecenin içinde, çekmece kapalı) · ölçüldü" : "ilk ekranda başlık üçgeni yok · ölçüldü"));
     if (r.cta) ks.append(kare(r.cta.bg, "CTA", r.cta.metin), kare(r.cta.yazi, "CTA yazısı"));
     if (r.gonder) ks.append(kare(r.gonder, "gönder yuvarlağı"));
     const aa = x => x ? el("span", {class: x.oran >= 4.5 ? "iyi" : "kotu", text: x.oran + (x.oran >= 4.5 ? " (AA geçer)" : " (AA altında)")}) : el("span", {text: "████ ilk ekranda yazılı, zeminden ayrılan ve görünür düğme yok (ölçüldü)"});
@@ -237,14 +262,14 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     // kullanıcının rengi + paletler (P0-P4 · PPB)
     kok.append(el("h2", {text: "Paletler · #FF0033 · P0-P4 · PPB"}),
       el("p", {class: "soz", text: "\"rengimiz de buydu cani ver bizim renge cani goruyon mu renk nasil canli yasiyor resmen\" (28 Eyl 06:29) · \"uc ilke robotuna verdigim rengi de gormek istiyorum.\" (28 Eyl 06:52)"}),
-      el("div", {class: "kareler", style: "margin-bottom:12px"}, kare("#FF0033", "kullanıcının karesi (06:29)", "beyaz yazı 3,96"), kare("#E0002E", "aynı ton, beyaz yazı AA", "4,97 · ikinci hâl")));
+      el("div", {class: "kareler", style: "margin-bottom:12px"}, kare("#FF0033", "kullanıcının karesi (06:29)", "beyaz yazı " + String(V.ff.ff).replace(".", ",")), kare("#E0002E", "aynı ton, beyaz yazı AA", String(V.ff.e0).replace(".", ",") + " · ikinci hâl")));
     const pg = el("div", {class: "palet"});
     for (const p of V.palet) {
       const k = el("div", {class: "rkart"}, el("h3", {text: p.ad + (p.id === "ppb" ? " · varsayılan" : "")}), el("p", {class: "not", text: p.not}));
       for (const t of ["acik", "koyu"]) {
-        const x = p.tema[t], ks = el("div", {class: "kareler"}, kare(x.zemin, "zemin"), kare(x.kart, "kart"), kare(x.metin, "metin"), kare(x.vurgu, "vurgu"), kare(x.cta, "CTA"), kare(x.ctay, "CTA yazısı"));
+        const x = p.tema[t], ks = el("div", {class: "kareler"}, kare(x.zemin, "zemin"), kare(x.kart, "kart"), kare(x.metin, "metin"), kare(x.vurgu, "vurgu · küçük işaret"), kare(x.cta, "site ana düğme (mürekkep hap)"), kare(x.ctay, "ana düğme yazısı"));
         if (x.app) ks.append(kare(x.app.v, "/app vurgu"), kare(x.app.cta, "/app CTA"));
-        const aa = p.aa.filter(a => a.tema === t).map(a => `${a.yuzey} ${a.on}/${a.arka} ${String(a.oran).replace(".", ",")}${a.gecti ? "" : " (AA altında)"}`).join(" · ");
+        const aa = p.aa.filter(a => a.tema === t).map(a => `${a.yuzey === "site" ? "site" : "/app"} ${a.cift.replace(/ ·.*$/, "")}: ${a.on}/${a.arka} ${String(a.oran).replace(".", ",")} (eşik ${a.esik === 3 ? "3:1 kenar/ikon" : "4,5:1 yazı"}${a.gecti ? ", geçer" : ", altında"})`).join(" · ");
         k.append(el("div", {class: "rsat"}, el("span", {text: t === "acik" ? "açık" : "koyu"}), el("div", {}, ks, el("p", {class: "not", text: "CTA kontrastı: " + (aa || "████")}))));
       }
       k.append(el("a", {href: "/?palet=" + p.id, text: "sitede aç"}), el("span", {text: " · "}), el("a", {href: "/app?palet=" + p.id, text: "/app'te aç"}));
@@ -261,14 +286,14 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     for (const b of d.querySelectorAll("[data-tema]")) b.setAttribute("aria-pressed", String(b.dataset.tema === D.tema));
     ["yan", "tek", "renk"].forEach(k => { d.getElementById(k).hidden = D.kip !== k; });
     if (D.kip === "yan") yan(); else if (D.kip === "tek") tek(); else renk();
-    hashYaz();
+    hashYaz(); if (window.__pb2Hedef) setTimeout(window.__pb2Hedef, 0);
   }
   d.getElementById("arac").addEventListener("click", ev => {
     const b = ev.target.closest("button"); if (!b) return;
     if (b.dataset.kip) D.kip = b.dataset.kip; if (b.dataset.yuzey) D.yuzey = b.dataset.yuzey; if (b.dataset.w) D.w = +b.dataset.w; if (b.dataset.tema) D.tema = b.dataset.tema;
     ciz();
   });
-  const arac = d.getElementById("arac"); const ah = () => d.documentElement.style.setProperty("--arac-h", (getComputedStyle(arac).position === "sticky" ? arac.offsetHeight : 0) + "px"); ah(); addEventListener("resize", ah);
+  const arac = d.getElementById("arac"); const ah = () => { const hb = d.querySelector("header.ust-menu"); d.documentElement.style.setProperty("--bar-h", (hb && getComputedStyle(hb).position === "sticky" ? hb.offsetHeight : 0) + "px"); d.documentElement.style.setProperty("--arac-h", (getComputedStyle(arac).position === "sticky" ? arac.offsetHeight : 0) + "px"); }; ah(); addEventListener("resize", ah); addEventListener("load", ah); d.addEventListener("DOMContentLoaded", ah);
   const dlg = d.getElementById("buyut"), dic = d.getElementById("buyut-ic");
   d.addEventListener("click", ev => {
     const i = ev.target.closest("img[data-buyut]"), k = ev.target.closest("[data-kare]");

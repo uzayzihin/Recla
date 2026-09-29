@@ -1,7 +1,7 @@
 /* Recla Beyni her yerde (fiş 20260928-1825) · tasarım dili katmanı · YALNIZ PROTOTİP
    Bant (.bb) başlığın hemen altına, ilk boyamadan önce eklenir (baştaki gözlemci); yüksekliği burada sabit: kayma 0. */
 #rc-serit-yer{display:block;height:49px;flex:none}
-@media (max-width:520px){#rc-serit-yer{height:80px}}
+@media (max-width:520px){#rc-serit-yer{height:72px}}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(27,26,23,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(27,26,23,.035) 1px,transparent 1px);background-size:24px 24px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body::before{background-image:linear-gradient(rgba(246,244,239,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(246,244,239,.04) 1px,transparent 1px)}}
 :root[data-theme="dark"] body::before{background-image:linear-gradient(rgba(246,244,239,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(246,244,239,.04) 1px,transparent 1px)}

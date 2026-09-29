@@ -9,7 +9,8 @@
     var ana = y === "" || y === "/";
     if (ana) k.setAttribute("data-pb2s", "ana");
     // ONARIM 1 (29 Eyl) · S1/S16: eski tipte kalan sayfalar (yasal 5 + /ret + /palet) PPB zeminine ve 17 px gövdeye bağlanır (pb2_site.src.css)
-    if (/^\/(gizlilik|hakkimizda|iletisim|kosullar|kvkk|ret|palet)$/.test(y)) k.classList.add("pb2-yasal");
+    if (/^\/(gizlilik|hakkimizda|iletisim|kosullar|kvkk|ret|palet|isletme-test)$/.test(y)) k.classList.add("pb2-yasal");
+    if (y === "/yatirimci") k.setAttribute("data-sayfa", "yatirimci");
     var IK = {
       "/app": '<path d="M5 12h14M13 6l6 6-6 6"/>',
       "/geo": '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
@@ -35,7 +36,12 @@
     // başlığı olmayan ya da menüsü olmayan sayfa: aynı Claude iPhone çubuğu + aynı çekmece (sayfanın kendi alt satırı korunur)
     function cubukKur() {
       var h = d.querySelector("header.ust-menu, header.ust, header.rc-legal__top"), yeni = 0;
-      if (h && !h.nextSibling && d.readyState === "loading") return false; // başlık daha ayrıştırılıyor
+      if (h && d.readyState === "loading") {
+        // başlık daha ayrıştırılıyor mu: Recla Beyni bandı başlığın hemen arkasına erken girer; ondan sonraki ilk öğe yoksa bekle
+        var pn0 = d.getElementById("menu-panel"), hz = pn0 && h.contains(pn0) && h.querySelector("[data-menu]");
+        var n = h.nextElementSibling; while (n && (n.classList.contains("bb") || n.id === "rc-serit-yer" || n.id === "rc-serit")) n = n.nextElementSibling;
+        if (!hz && !n) return false;
+      }
       if (!h) {
         if (d.readyState === "loading" || !d.body) return false;
         h = d.createElement("header"); yeni = 1;
@@ -46,14 +52,14 @@
       // alt satır: sayfanın kendi sözü (Recla Beyni · Timeturk için hazırlandı · pazarlama kurulumu …) aynen
       var alt = h.querySelector(".alt, small"), altHtml = alt ? alt.innerHTML : "";
       if (!altHtml) { var mk = h.querySelector(".marka, b"); var sp = h.querySelector("span:not(.cip)"); var t = mk && mk.textContent.trim(); altHtml = t && t !== "Recla" ? esc(t) : sp && sp !== mk ? esc(sp.textContent.trim()) : ""; }
-      if (!altHtml && yeni) { var tt = (d.title || "").replace(/\s*[·:|—-]\s*Recla\s*$/, "").replace(/^Recla\s*[·:|—-]\s*/, "").trim(); altHtml = esc(tt); }
+      if (!altHtml && yeni) { var tt = (d.title || "").replace(/\s*[·:|\u2014-]\s*Recla\s*$/, "").replace(/^Recla\s*[·:|\u2014-]\s*/, "").trim(); altHtml = esc(tt); }
       var mb = h.querySelector("a.marka-bag");
       if (!mb || h.classList.contains("rc-legal__top")) {
         h.innerHTML = '<a class="marka-bag" href="/" aria-label="Recla · ana sayfa">' + UCGEN + '<div><div class="marka">Recla</div>' + (altHtml ? '<div class="alt">' + altHtml + '</div>' : '') + '</div></a>';
         h.className = "ust ust-menu pb2-ek";
       } else h.classList.add("ust", "ust-menu", "pb2-ek");
       h.insertAdjacentHTML("beforeend", '<div class="ucu"><button type="button" class="menu-dugme simge" data-menu aria-expanded="false" aria-controls="menu-panel" aria-label="Menü"><svg viewBox="0 0 22 22" aria-hidden="true"><path class="c1" d="M4 8h14"/><path class="c2" d="M4 14h14"/></svg></button></div>'
-        + '<nav id="menu-panel" class="menu-panel" aria-label="Ana menü"><button type="button" class="menu-kapat" data-menu-kapat><span>Kapat</span> <span aria-hidden="true">×</span></button>' + MENU.map(satir).join("") + dilSatiri() + '</nav>');
+        + '<nav ' + 'id="menu-panel" class="menu-panel" aria-label="Ana menü"><button type="button" class="menu-kapat" data-menu-kapat><span>Kapat</span> <span aria-hidden="true">×</span></button>' + MENU.map(satir).join("") + dilSatiri() + '</nav>');
       if (yeni) { var once = d.getElementById("rc-serit") || d.getElementById("rc-serit-yer"); if (once && once.parentNode === d.body) d.body.insertBefore(h, once.nextSibling); else d.body.insertBefore(h, d.body.firstChild); }
       var pn = d.getElementById("menu-panel"), bt = h.querySelector("[data-menu]");
       function ac(x) { pn.classList.toggle("acik", x); bt.setAttribute("aria-expanded", String(x)); }
@@ -180,8 +186,32 @@
         li.appendChild(a);
       });
     }
+    // ONARIM 1 · S3 dokunma hedefi ≥44 px (Claude iPhone): CSS'in yakalamadığı bağlantılar ölçülerek büyütülür.
+    //   Satır içi bağlantı: dolgu + eşit eksi kenar boşluğu → dokunma alanı 44 px, dizilim aynı (kayma 0). Esnek/ızgara öğesi: en az 44 px.
+    function hedefler() {
+      d.querySelectorAll("a[href],[role=button]").forEach(function (a) {
+        if (a.__pb2h || a.closest("#rc-serit,#rc-harita,#rc-gorunum,.menu-panel,.pb2-kart,svg")) return;
+        var r = a.getBoundingClientRect(); if (!r.width || !r.height) return;
+        var cs = getComputedStyle(a), h = r.height, w = r.width; a.__pb2h = 1;
+        if (cs.display === "inline") {
+          var rs = a.getClientRects(), h1 = rs.length ? rs[0].height : h;
+          if (h1 < 44) { var ek = Math.ceil((44 - h1) / 2) + (parseFloat(cs.paddingTop) || 0); a.style.paddingTop = a.style.paddingBottom = ek + "px"; }
+          if (rs.length !== 1) return;
+          if (w < 44) { var e2 = Math.ceil((44 - w) / 2); a.style.paddingLeft = a.style.paddingRight = (parseFloat(cs.paddingLeft) || 0) + e2 + "px"; a.style.marginLeft = a.style.marginRight = (parseFloat(cs.marginLeft) || 0) - e2 + "px"; }
+          return;
+        }
+        var ust = a.parentElement ? getComputedStyle(a.parentElement).display : "";
+        if (h < 44) {
+          if (/flex|grid/.test(ust)) { a.style.minHeight = "44px"; if (!/flex|grid/.test(cs.display)) a.style.display = "flex"; a.style.alignItems = "center"; }
+          else { var e3 = Math.ceil((44 - h) / 2); a.style.paddingTop = a.style.paddingBottom = (parseFloat(cs.paddingTop) || 0) + e3 + "px"; }
+        }
+        if (w < 44) a.style.minWidth = "44px";
+      });
+    }
     var b1 = 0, b2 = 0, o = new MutationObserver(function () { if (!b1) b1 = bas(); if (!b2) b2 = anaSayfa(); if (b1 && b2) o.disconnect(); });
     o.observe(k, {childList: true, subtree: true});
-    d.addEventListener("DOMContentLoaded", function () { if (!b1) bas(); if (!b2) anaSayfa(); robotSatirlari(); o.disconnect(); });
+    d.addEventListener("DOMContentLoaded", function () { if (!b1) bas(); if (!b2) anaSayfa(); robotSatirlari(); o.disconnect(); hedefler(); });
+    addEventListener("load", function () { hedefler(); setTimeout(hedefler, 800); });
+    window.__pb2Hedef = hedefler;
   } catch (e) { if (window.console) console.error("pb2-site", e); }
 })();

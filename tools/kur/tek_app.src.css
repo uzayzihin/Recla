@@ -115,3 +115,6 @@ a.cm-marka:active{opacity:.6}
 .durum-cip.secik{background:var(--ikincil,var(--etiket));border-color:var(--ikincil,var(--etiket));color:var(--ikincil-yazi,var(--bg));font-weight:600}
 .sor-cip.one{border-color:var(--etiket);font-weight:600}
 .durum-cip:active,.sor-cip:active{transform:scale(.97);opacity:.8}
+/* S3/S16 AA (ONARIM 1 ölçümü, 24 ekran × 4 kip): durum etiketi yazısı birincil mürekkep (yeşil ton zeminde kalır) · gri avatar koyulaştı (beyaz 5,3) */
+.etiket-c{color:var(--etiket)!important}
+.avatar:not(.robot):not(.sicak){background:#6C6B66;color:#FFFFFF}

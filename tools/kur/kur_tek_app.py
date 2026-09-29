@@ -132,6 +132,7 @@ def onarim_yamala(y, P):
     # (g) S3/S16 AA: CryptoHighway karosu beyaz harfle #0A84FF 3,65 → #0066CC 5,57
     y.r('ch: {ad: "CryptoHighway", harf: "C", renk: "#0A84FF"', 'ch: {ad: "CryptoHighway", harf: "C", renk: "#0066CC"')
     y.r('{ad: V.ad, harf: V.ad[0], renk: "#0A84FF",', '{ad: V.ad, harf: V.ad[0], renk: "#0066CC",')
+    y.r('business: {ad: "Business Mastery", kisa: "BM", renk: "#8E8E93"', 'business: {ad: "Business Mastery", kisa: "BM", renk: "#636366"')  # beyaz harf 3,26 → 6,0
     # (h) S8 sayfa testi: yazma kutusu oku "Gönder" yerine "Mesajı ilet" (ürünün gönder oku; onay istemez, test harfiyle 0)
     k = y.s.count('aria-label="Gönder"'); assert k >= 1, k
     y.s = y.s.replace('aria-label="Gönder"', 'aria-label="Mesajı ilet"')

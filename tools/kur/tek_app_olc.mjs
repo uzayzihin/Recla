@@ -20,7 +20,8 @@ const srv = http.createServer((q, s) => {
 });
 await new Promise(r => srv.listen(0, '127.0.0.1', r)); const A = process.env.TEK_URL || `http://127.0.0.1:${srv.address().port}/app`;  // TEK_URL=https://…vercel.app/app → önizlemede koşar
 const b = await chromium.launch();
-const YASAK = ['Sohbetler', 'Şu an çalışılanlar', 'Çıktılar', 'Rea' + 'der Cla' + 'ude', 'seçim senin', 'bu prototipte kapalı']; // eski ad parçalı: isim göçü kapısı
+// ONARIM 1: yasak 4 · kural 7 · S8 (araç/ürün adları, ders türevi adlar, seçim sözü) · eski ad parçalı (isim göçü kapısı)
+const YASAK = ['Sohbetler', 'Şu an çalışılanlar', 'Çıktılar', 'Rea' + 'der Cla' + 'ude', 'seçim senin', 'bu prototipte kapalı', 'Claude', 'Projects', 'Artifacts', 'Scheduled', 'Recents', 'Son Sohbet'];
 
 // sayfanın içinde: görünür metin, taşma, #FF0033, AA, sonsuz animasyon
 const OLC = (YASAK) => {
@@ -46,14 +47,16 @@ const OLC = (YASAK) => {
     if (k < (buyuk ? 3 : 4.5)) dusuk.push(`${k.toFixed(2)} ${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} "${el.textContent.trim().slice(0, 28)}"`);
   }
   const sonsuz = document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.getTiming().iterations === Infinity).map(a => (a.animationName || a.constructor.name) + '@' + ((a.effect.target && (a.effect.target.className && String(a.effect.target.className.baseVal ?? a.effect.target.className))) || '').slice(0, 30));
-  return { yasak, tasma, ff, dusuk: [...new Set(dusuk)], sonsuz };
+  const kok = document.getElementById('kok') || cihaz, km = kok.innerText;
+  return { yasak, tasma, ff, dusuk: [...new Set(dusuk)], sonsuz, moneyin: km.includes('MONEY IN'), is_adi: /CryptoHighway|Yeni iş|İşini bağla|İşin|Yorum Cevaplama|İçerik Paketi|Öğle Menüsü|Tek Sayfa Site|İngilizce Prova|Haftalık Temizlik|Randevu Hatırlatma/.test(km) };
 };
 
-const sonuc = { gorunum: [], akis: [], hata: [] };
+const sonuc = { gorunum: [], akis: [], hata: [], konsol: [] };
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 async function sayfa(w, h, tema, ek = {}) {
   const c = await b.newContext({ viewport: { width: w, height: h }, colorScheme: tema, ...ek });
-  const p = await c.newPage(); p.on('pageerror', e => sonuc.hata.push(`${w} ${tema}: ${String(e).slice(0, 160)}`)); return [c, p];
+  const p = await c.newPage(); p.on('pageerror', e => sonuc.hata.push(`${w} ${tema}: ${String(e).slice(0, 160)}`));
+  p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) sonuc.konsol.push(`${w} ${tema} ${p.url().split('#')[1] || ''}: ${m.text().slice(0, 140)}`); }); return [c, p];
 }
 const tik = async (p, sec, ms = 700) => { await p.locator(sec).first().click({ timeout: 6000 }); await p.waitForTimeout(ms); };
 const yazi = async (p, t, ms = 700) => { await p.getByText(t, { exact: true }).first().click({ timeout: 6000 }); await p.waitForTimeout(ms); };
@@ -61,7 +64,7 @@ const yazi = async (p, t, ms = 700) => { await p.getByText(t, { exact: true }).f
 // 1 · görünüm matrisi: 375/1280 × açık/koyu × A/B/C (+ derin ekranlar)
 for (const [w, h] of [[375, 812], [1280, 820]]) for (const tema of ['light', 'dark']) {
   const [c, p] = await sayfa(w, h, tema);
-  for (const y of ['#a', '#a-menu', '#a-isletmeler', '#a-sistemsec', '#a-kararlar', '#b', '#b-karsilama', '#b-fikir', '#b-kuruluyor', '#c-karsilama', '#c-tarama', '#c-anladim', '#c-taslaklar']) {
+  for (const y of ['#a', '#a-menu', '#a-isletmeler', '#a-sistemsec', '#a-kararlar', '#a-ayarlar', '#a-cevap', '#a-daha', '#a-musteridetay', '#a-randevu', '#a-aramusteri', '#a-cikti', '#a-taslak', '#a-sistemler', '#a-robotlar', '#b', '#b-karsilama', '#b-fikir', '#b-kuruluyor', '#c', '#c-karsilama', '#c-tarama', '#c-anladim', '#c-taslaklar']) {
     await p.goto('about:blank'); await p.goto(A + y, { waitUntil: 'load' }); await p.waitForTimeout(y.includes('kuruluyor') || y.includes('taslaklar') ? 3600 : 1800);
     const o = await p.evaluate(OLC, YASAK); sonuc.gorunum.push({ w, tema, y, ...o });
   }
@@ -77,7 +80,7 @@ async function akis(ad, f) {
 await akis('A · menü adları sırası', async p => {
   await p.goto(A + '#a'); await p.waitForTimeout(1500); await tik(p, '[aria-label="Menüyü aç"]', 900);
   const m = await p.locator('.cekmece').innerText();
-  const sira = ['Recla', 'CryptoHighway', 'Sistemler', 'Robot', 'İşler', 'Onay', 'Aktif İşler', 'Yeni iş'].map(x => m.indexOf(x));
+  const sira = ['Recla', 'CryptoHighway', 'Sistemler', 'Strategic Marketing', 'İşler', 'Onay', 'Aktif İşler', 'Yeni iş'].map(x => m.indexOf(x));  // ONARIM 1: Robot satırında seçili robotun adı (06:47)
   return { sira, dogru: sira.every((x, i) => x >= 0 && (i === 0 || x > sira[i - 1])) };
 });
 await akis('A · iş seçici: CryptoHighway tek iş (SK ayrı iş değil)', async p => {
@@ -118,10 +121,26 @@ await akis('C · bağla → gerçek/örnek → düzelt → 3 taslak → Onay', a
   const taslak = await p.locator('.sekme-kok:not([hidden]) .taslak').count();
   return { gercek, ornek, duzeltilen: senin, onay_taslak: taslak };
 });
-await akis('İkinci seçenek ?etiket=ders', async p => {
+await akis('ONARIM 1 · ?etiket=ders /app adlarını değiştirmez (ikinci seçenek yalnız /karsilastirma)', async p => {
   await p.goto(A + '?etiket=ders#a'); await p.waitForTimeout(1500); await tik(p, '[aria-label="Menüyü aç"]', 900);
   const m = await p.locator('.cekmece').innerText();
-  return { ders: m.includes('Şu an çalışılanlar') && m.includes('Çıktılar'), sen_yok: !m.includes('Aktif İşler') };
+  return { ders: m.includes('Şu an çalışılanlar') || m.includes('Çıktılar'), sen: m.includes('Aktif İşler') && m.includes('İşler') };
+});
+await akis('ONARIM 1 · Üç İlke robotu seçilir, çekmecede adı yazar · Recla → recla.app', async p => {
+  await p.goto(A + '#a-robotlar'); await p.waitForTimeout(1800); await yazi(p, 'Üç İlke robotu', 900);
+  await tik(p, '.nav-dugme.geri', 900); await tik(p, '[aria-label="Menüyü aç"]', 900);
+  const m = await p.locator('.cekmece').innerText();
+  return { secili_ad: m.includes('Üç İlke robotu'), recla_bag: await p.locator('.cekmece a.cm-marka[href="/"]').count() };
+});
+await akis('ONARIM 1 · Sistemler: Sistemler · Robotlar · Araçlar + SM · AIA · BM', async p => {
+  await p.goto(A + '#a-sistemler'); await p.waitForTimeout(1800);
+  const t = await p.locator('.cihaz').innerText();
+  return { uclu: ['Sistemler', 'Robotlar', 'Araçlar'].every(x => t.includes(x)), ana: ['Strategic Marketing', 'AI Automation', 'Business Mastery'].every(x => t.includes(x)) };
+});
+await akis('ONARIM 1 · müşteri detayı: 8 durum · Recla\'ya sor · Mesajlaşma', async p => {
+  await p.goto(A + '#a-musteridetay'); await p.waitForTimeout(1800);
+  const t = await p.locator('.cihaz').innerText();
+  return { durum: await p.locator('.durum-cip').count(), sor: ['Cevap önersin', 'Araştır', 'Satış açısı', 'Risk'].filter(x => t.includes(x)).length >= 3, mesaj: t.includes('Mesajlaşma') };
 });
 await akis('Şerit senaryo anahtarı A → C', async p => {
   await p.goto(A + '#a'); await p.waitForTimeout(1500);
@@ -138,6 +157,8 @@ const g = sonuc.gorunum;
 const ozet = {
   gorunum: g.length, sayfa_hatasi: sonuc.hata.length,
   yasak_toplam: g.reduce((t, x) => t + Object.values(x.yasak).reduce((a, b) => a + b, 0), 0),
+  yasak_yer: g.filter(x => Object.values(x.yasak).some(v => v)).map(x => x.w + ' ' + x.tema + ' ' + x.y + ' ' + JSON.stringify(Object.fromEntries(Object.entries(x.yasak).filter(([, v]) => v)))),
+  moneyin_yok: [...new Set(g.filter(x => !x.moneyin).map(x => x.y))], is_adi_yok: [...new Set(g.filter(x => !x.is_adi).map(x => x.y))], konsol: sonuc.konsol,
   tasma_375: g.filter(x => x.w === 375 && x.tasma > 0).map(x => x.y + ' ' + x.tema + ' +' + x.tasma),
   ff_en_az: Math.min(...g.map(x => x.ff)), ff_0_olan: g.filter(x => x.ff === 0).map(x => x.w + ' ' + x.tema + ' ' + x.y),
   aa_dusuk: [...new Set(g.flatMap(x => x.dusuk.map(d => x.tema + ' · ' + d)))],

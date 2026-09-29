@@ -53,7 +53,7 @@ test('anahtar · ?palet=taban ve eski ?palet= (boş) → palet yok (PB v2 site a
   for (const arama of ['?palet=taban', '?palet=']) {
     const r = kos(anahtar('index.html'), { arama });
     assert.equal(r.oz['data-pp'], undefined, arama);
-    assert.deepEqual(JSON.parse(r.depo), { v: 2, palet: 'taban', tema: '' }, arama);
+    assert.deepEqual(JSON.parse(r.depo), { v: 2, palet: 'taban', tema: '', baslik: 'claude' }, arama);  // ONARIM 1: S3 ↔ S12 başlık anahtarı da saklanır
   }
 });
 

@@ -3,7 +3,7 @@
 // Anayasa: Bilinc/orkestra/plan-anlik/20260929-PROTOTIP-TALIMAT-ANALIZI/03-ANAYASA.md (S1-S16). Üretici: tools/kur/kur_tek_app.py
 // Menü adları kullanıcınınki birebir (28 Eyl 06:47 · 06:50): Recla · Sistemler · Robot (+ seçili robot) · İşler · Onay · Aktif İşler.
 // Ders türevi adlar ikinci seçenek olarak YALNIZ karşılaştırma sayfasında durur (/karsilastirma › Kararlar; kural 7). ONARIM 1: /app hiçbir
-// ekranda senin adlarını değiştirmez (yasak 4: "Aktif İşler" → "Şu an çalışılanlar", "İşler" → "Çıktılar" gibi).
+// ekranda senin adlarını değiştirmez (yasak 4: senin verdiğin adlar başka adla değişmez).
 const ETIKET_SEN = {ad: "Senin adların", aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};
 const ETIKET_DERS = {ad: "Ders türevi", aktif: "Şu an çalışılanlar", ciktilar: "Çıktılar", yeni: "Yeni sohbet"};
 const ETIKET_KIP = "sen";

@@ -7,8 +7,8 @@ Yani: sitenin bütün simgeleri üçgen; pil gözlü robot başı YALNIZ /app'te
 (o sayfa ayrı dalda yeniden inşa ediliyor, bu üretici /app'e dokunmaz).
 
 Tek kaynak `icon.svg`: tek <polygon>, üç köşe, dik açı sol altta (index.html başlığındaki
-`2,1 2,4 5,4` biçimi), renk #C85A3A = site vurgusu ve başlık üçgeni (kullanıcı 25 Eyl 19:39
-"site vurgusuna dokunma"; kaynak marka/recla-ucgen-1024.svg). #E93957 (PALET-uzayzihin, 25 Eyl
+`2,1 2,4 5,4` biçimi), renk #C85A3A = başlık üçgeninin bugünkü rengi (kaynak marka/recla-ucgen-1024.svg;
+25 Eyl logo işine özgü karar, genel renk kuralı değil: anayasa yasak 5, 29 Eyl). #E93957 (PALET-uzayzihin, 25 Eyl
 11:08) yalnız /app ve e-postada; site simgelerinde 0 olmalı (denetçi #100 @3c0a3c4, şef 9a1767).
 Bütün raster simgeler icon.svg'den basılır:
 

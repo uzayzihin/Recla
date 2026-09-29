@@ -10,7 +10,7 @@ Z{--pb2-bar:rgba(249,249,247,.86);--pb2-yuvarlak:#FFFFFF;--pb2-yuvarlak-kenar:#E
 Z[data-theme="dark"]{--pb2-bar:rgba(21,21,21,.86);--pb2-yuvarlak:#303030;--pb2-yuvarlak-kenar:#3A3A39;--pb2-golge:0 1px 3px rgba(0,0,0,.4);--pb2-cekmece:#111111;--pb2-hap:#F9F9F8;--pb2-hap-yazi:#111111;--pb2-kutu-yaz:#323232;--pb2-hap2:#434343;--pb2-kod:#7AA5E6;--pb2-kod-zemin:#262626;--pb2-perde:rgba(0,0,0,.5);--pb2-secili:#262625}
 
 /* ── ortak baş: Claude iPhone üst çubuğu (yuvarlak menü · ortada ad + alt satır · yuvarlak giriş) ── */
-Z header.ust-menu{position:sticky;top:var(--rc-h,0px);z-index:40;display:grid!important;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;column-gap:12px;min-height:72px;padding:12px 0!important;margin:0 calc(50% - min(580px, 50vw - 16px)) 28px!important;width:auto!important;max-width:none!important;box-sizing:border-box;isolation:isolate;flex-wrap:nowrap;border:0!important}
+Z header.ust-menu{position:sticky;top:var(--rc-h,0px);z-index:40;display:grid!important;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;column-gap:12px;min-height:72px;padding:12px 0!important;margin:0 calc(50% - min(580px, 50vw - 16px)) 28px!important;width:min(1160px, calc(100vw - 32px))!important;max-width:none!important;align-self:auto!important;box-sizing:border-box;isolation:isolate;flex-wrap:nowrap;border:0!important}
 Z header.ust-menu::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background:var(--pb2-bar);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-bottom:1px solid var(--cizgi)}
 Z header.ust-menu > .ucu{grid-column:1;grid-row:1;margin:0!important;justify-self:start}
 Z header.ust-menu > .marka-bag,Z header.ust-menu > .rc-legal__brand{grid-column:2;grid-row:1;justify-self:center;display:flex;align-items:center;gap:0;min-width:0;min-height:48px;text-align:center;color:var(--murekkep);text-decoration:none}
@@ -221,7 +221,7 @@ Z .menu-panel .dil-min button[aria-disabled="true"]{opacity:.45;cursor:default}
 Z .menu-panel .dil-min .ayir{color:var(--soluk);opacity:.6}
 /* S1 + S16: eski tipte kalan sayfalar (yasal 5 · /ret · /palet) aynı zemin, aynı mürekkep, aynı 17 px gövde; değerler PPB/Claude jetonundan */
 Z{--bg:var(--zemin)!important;--surface:var(--kart)!important;--ink:var(--murekkep)!important;--muted:var(--soluk)!important;--hairline:var(--cizgi)!important;--hairline-2:var(--cizgi)!important}
-Z.pb2-yasal{--z:var(--zemin)!important;--k:var(--kart)!important;--m:var(--murekkep)!important;--s:var(--soluk)!important;--c:var(--cizgi)!important}
+Z.pb2-yasal{--z:var(--zemin)!important;--k:var(--kart)!important;--m:var(--murekkep)!important;--s:var(--soluk)!important;--c:var(--cizgi)!important;--kagit:var(--zemin)!important}
 Z.pb2-yasal,Z.pb2-yasal body{background:var(--zemin)!important;color:var(--murekkep)!important}
 Z.pb2-yasal body{font-size:17px!important;line-height:1.6!important}
 Z.pb2-yasal code.k{color:var(--murekkep)!important}
@@ -230,8 +230,15 @@ Z :is(a,button,summary,select,[role=button],label.kutu,.pill):active{opacity:.62
 Z :is(.menu-dugme,.pb2-sag,.pb2-ara,.pill,button):active{transform:scale(.97)}
 /* S3 dokunma hedefi ≥44 px: blok denetimler en az 44 · satır içi bağlantı ve kaynak izi çipinde yalnız dokunma alanı büyür (dizilim aynı) */
 Z :is(button,select,summary,input:not([type=checkbox]):not([type=radio]):not([type=hidden])):not(#rc-serit *,#rc-harita *,#rc-gorunum *,.pb2-kart){min-height:44px;min-width:44px}
+Z summary:not(#rc-serit *){min-height:45px}
 :where(Z ) :where(p,li,td,dd,small,span,h1,h2,h3,h4,figcaption,label,.alt-bilgi .grup) > :where(a){padding-block:calc(22px - .55em)}
+:where(Z ) :where(footer,.rc-legal__foot,.rc-legal__foot-links,.alt-bilgi,.dip) :where(a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-block:0}
 Z code.k[role=button]{position:relative;isolation:isolate;display:inline-block;padding-block:calc(22px - .55em)!important;margin-block:calc(.55em - 22px)!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 Z code.k[role=button]::before{content:"";position:absolute;z-index:-1;inset:calc(22px - .55em) 0;background:var(--pb2-kod-zemin);border:1px solid var(--cizgi);border-radius:7px;pointer-events:none}
 A .teshis .kutu input{box-sizing:border-box;height:44px!important;padding-block:6.5px!important;background-clip:content-box!important}
 A .teshis .kutu input::before{top:8.5px!important}
+/* S15 (05:49 "suan simdiki yatirimci sayfasi siyah oyle kalsin"): /yatirimci koyu zemini canlıdaki değerlerle (#1B1A17), varsayılan PPB'de de */
+@media (prefers-color-scheme:dark){Z[data-pp="ppb"][data-sayfa="yatirimci"]:not([data-theme="light"]){--zemin:#1B1A17!important;--kart:#232220!important;--cip:#2E2C28!important;--cip2:#33312C!important;--murekkep:#F6F4EF!important;--soluk:#A9A69C!important;--pb2-bar:rgba(27,26,23,.86)!important;--pb2-cekmece:#161513!important}}
+Z[data-pp="ppb"][data-sayfa="yatirimci"][data-theme="dark"]{--zemin:#1B1A17!important;--kart:#232220!important;--cip:#2E2C28!important;--cip2:#33312C!important;--murekkep:#F6F4EF!important;--soluk:#A9A69C!important;--pb2-bar:rgba(27,26,23,.86)!important;--pb2-cekmece:#161513!important}
+/* S12: /timeturk'ün ayrı düğme sınıfı (a.cta) ortak tipte: mürekkep hap */
+Z a.cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--pb2-hap)!important;color:var(--pb2-hap-yazi)!important;border:0!important;font:600 17px/1.2 var(--yazi);text-decoration:none!important;box-shadow:none!important}

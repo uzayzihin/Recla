@@ -12,7 +12,7 @@ K = pathlib.Path(__file__).resolve().parents[2]
 
 # 60 = zemin · 30 = yüzey + ikincil (menü hapı, kullanıcı balonu, seçili, ilerleme) · 10 = nokta + tek CTA
 P = {
- 'p0': {'ad': 'P0 · Mevcut', 'not': 'recla.app #C85A3A · /app mevcut (#AE1B39 CTA · #E93957 nokta)',
+ 'p0': {'ad': 'P0 · Mevcut', 'not': 'recla.app #C85A3A · /app mevcut (#AE1B39 CTA · #E93957 nokta) · renk jetonları canlıyla birebir; vurgunun yandığı yer en eski tip (S11): ana düğme mürekkep hap. Canlının koyu CTA çifti #FFFFFF/#E07A57 2,96 (AA altında) prototipte kullanılmaz.',
   'acik': dict(z='#F6F4EF', kart='#FCFBF8', cip='#EFEDE7', cip2='#ECEAE3', ink='#1E1D1A', soluk='#5B564F', ik='#1C1B18', iky='#F6F4EF', ikm='#1C1B18', v='#C85A3A', cta='#C85A3A', ctay='#FFFFFF', iyi='#1F7A3A',
              app=dict(v='#E93957', cta='#AE1B39', ctay='#FFFFFF')),
   'koyu': dict(z='#1B1A17', kart='#232220', cip='#2E2C28', cip2='#33312C', ink='#F6F4EF', soluk='#A9A69C', ik='#3A3833', iky='#F6F4EF', ikm='#F6F4EF', v='#E07A57', cta='#E07A57', ctay='#1B1A17', iyi='#6FC48A',

@@ -45,7 +45,7 @@ def anahtar(app):
           'var p=(q.has("palet")?q.get("palet"):L.palet||"").toLowerCase(),t=(q.has("tema")?q.get("tema"):L.tema||"").toLowerCase();'
           'if(!p)p=q.has("palet")?"taban":"ppb";if(!/^(ppb|p[0-4]|taban)$/.test(p))p="ppb";t=t==="dark"?"koyu":t==="light"?"acik":t;if(t!=="acik"&&t!=="koyu")t="";'
           'var bs=(q.has("baslik")?q.get("baslik"):L.baslik||"").toLowerCase();if(bs!=="tip")bs="claude";d.setAttribute("data-baslik",bs);'
-          'if(q.has("palet")||q.has("tema")||q.has("baslik")){try{localStorage.setItem("rc-proto",JSON.stringify({v:2,palet:p,tema:t,baslik:bs}))}catch(e){}}'
+          'if((q.has("palet")||q.has("tema")||q.has("baslik"))&&!q.has("onizle")){try{localStorage.setItem("rc-proto",JSON.stringify({v:2,palet:p,tema:t,baslik:bs}))}catch(e){}}'
           'var th=t==="koyu"?"dark":t==="acik"?"light":"",kopya=/^\\/pb(\\/|$)/.test(location.pathname);'
           'if(p==="ppb"&&!kopya){d.setAttribute("data-pp","ppb");if(th)d.setAttribute("data-theme",th);}'
           'else if(/^p[0-4]$/.test(p)){d.setAttribute("data-pp",p);d.setAttribute("data-theme",th||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));}'

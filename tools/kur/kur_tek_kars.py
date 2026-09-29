@@ -34,11 +34,14 @@ def palet():
         tema = {}
         for t in ('acik', 'koyu'):
             y = x[t]
-            tema[t] = {'zemin': y['z'], 'kart': y['kart'], 'metin': y['ink'], 'vurgu': y['v'], 'cta': y['cta'], 'ctay': y['ctay'],
-                       'app': y.get('app')}
+            # ONARIM 1 (S10/S11): site CTA = sayfada gerçekte basılan ana düğme (mürekkep hap) · /app CTA anahtarı her palette aynı adla
+            #   (PPB /app sözlüğünde CTA 'kirmizi' adıyla duruyordu → kart "/app CTA ████" basıyordu)
+            ap = y.get('app') or {}
+            app = {'v': ap.get('v', y['v']), 'cta': ap.get('cta') or ap.get('kirmizi') or y['cta'], 'ctay': ap.get('ctay', y['ctay'])} if ap or pid != 'ppb' else None
+            tema[t] = {'zemin': y['z'], 'kart': y['kart'], 'metin': y['ink'], 'vurgu': y['v'], 'cta': y['ik'], 'ctay': y['iky'], 'app': app}
         aa = [a for a in p['aa'] if a['palet'] == pid and 'CTA' in a['cift']]
         out.append({'id': pid, 'ad': x['ad'], 'not': x.get('not', ''), 'tema': tema,
-                    'aa': [{'tema': a['tema'], 'yuzey': a['yuzey'], 'oran': a['oran'], 'gecti': a['gecti'], 'on': a['on'], 'arka': a['arka']} for a in aa]})
+                    'aa': [{'tema': a['tema'], 'yuzey': a['yuzey'], 'cift': a['cift'], 'oran': a['oran'], 'esik': a['esik'], 'gecti': a['gecti'], 'on': a['on'], 'arka': a['arka']} for a in aa]})
     return out
 
 
@@ -50,9 +53,44 @@ def sayfa():
         if not g.get('dosya') and not g.get('sebep'): eksik.append('sebepsiz boş hücre: ' + g['anahtar'])
     assert not eksik, eksik[:5]
     v['palet'] = palet()
+    import kur_palet as kp
+    v['ff'] = {'ff': kp.kontrast('#FFFFFF', '#FF0033'), 'e0': kp.kontrast('#FFFFFF', '#E0002E')}  # ONARIM 1: karedeki oran hesaptan (elle 4,97 yazılmıştı; ölçüm 4,99)
+    v['kararlar'] = kararlar()
     t = (K / 'tools/kur/tek_kars.src.html').read_text(); assert t.count('__VERI__') == 1
     html = t.replace('__VERI__', json.dumps(v, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
+    # ONARIM 1 (S1/S16): prototip katmanı (palet anahtarı · ortak çubuk + menü · şerit · Recla Beyni bandı) bu sayfada da; kaynak = tam katmanlı bir sayfa
+    ref = (K / 'vaka/recla-geo/index.html').read_text(); b = ref[ref.index('<!--rc-proto-->'):ref.index('<!--/rc-proto-->') + len('<!--/rc-proto-->')]
+    html = html.replace('<script src="/prototip/serit.js" defer></script>\n</body>', '</body>')
+    i = html.index('</head>'); html = html[:i] + b + html[i:]
     return html
+
+
+# ── Kararlar (kural 8: kullanıcının sözü birebir; kural 7: ders türevi ikinci seçenek burada) · kaynak 01-SOZ-TABLOSU.md ──
+SOZ = pathlib.Path('/Users/thereader/Documents/$/Bilinc/orkestra/plan-anlik/20260929-PROTOTIP-TALIMAT-ANALIZI/01-SOZ-TABLOSU.md')
+KARAR_SOZ = [  # (saat, tablo satırından birebir parça, uygulama)
+    ('28 Eyl 06:47', 'Sol en üstte bizde (Claude) yerine Recla yazacak, / (Projects) yerine Sistemler yazacak / (Code) yerine Robot yazacak oraya girip Robot seçtiler se seçili robot yazacak',
+     '/app çekmecesi: Recla (recla.app bağlantısı) · Sistemler · seçili robotun adı · İşler · Onay'),
+    ('28 Eyl 06:47', '(Artifacts) yerine İşler gelecek / Sheduled yerine Onay konulur mu?', '/app çekmecesi: İşler · Onay'),
+    ('28 Eyl 06:50', 'Son Sohbet tabirini istemiyorum, onun yerine  Aktif İşler olabilir. dersler karar versin.',
+     '/app: Aktif İşler (varsayılan, her ekranda). Ders türevi ikinci seçenek yalnız bu sayfada: aşağıda.'),
+    ('28 Eyl 06:35', 'Systems / Sol tarafi acinca / Systems / Robots / Tools / Claude Iphone versiyonunda ki gibi / Strategic Marketing / AI Automation / Business Mastery',
+     '/app › Sistemler: Sistemler · Robotlar · Araçlar'),
+    ('28 Eyl 22:34', 'select model dediğimiz yerde select system olabilir Strategic Marketing AI Automation Business Mastery Profit Systems gibi',
+     '/app yazma kutusu: sistem hapı (Masters/ ölçümü)'),
+    ('28 Eyl 07:03', 'sol alttan ve sag alltan acilan yere en uste iş, manage ya da işletmenin adı falan olabilir bilmiyorum',
+     '/app: iş seçici çekmecede Recla\'nın altında ve sol alttaki profilde'),
+]
+DERS_TUREVI = {'ad': 'Ders türevi (ABC ders kararı §3) · ikinci seçenek, /app\'te kullanılmaz', 'aktif': 'Şu an çalışılanlar', 'ciktilar': 'Çıktılar', 'yeni': 'Yeni sohbet'}
+
+
+def kararlar():
+    tablo = SOZ.read_text() if SOZ.exists() else ''
+    out = []
+    for saat, soz, uyg in KARAR_SOZ:
+        birebir = soz in tablo
+        if tablo and not birebir: sys.exit(f'DURDU · söz tabloda birebir yok (kural 8): {soz[:60]}')
+        out.append({'saat': saat, 'soz': soz, 'uyg': uyg, 'birebir': birebir})
+    return {'soz': out, 'ders': DERS_TUREVI, 'kaynak': '01-SOZ-TABLOSU.md (63 söz)'}
 
 
 def sina(html):

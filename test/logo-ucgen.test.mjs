@@ -6,7 +6,7 @@
 // PNG/ICO çözümü, sha256 ve HTML okuması burada ayrıca yazıldı (Python denetçisine güvenmez).
 //   node --test test/logo-ucgen.test.mjs
 // /app hariç: orada R·M robotunun pil gözlü başı olacak (ayrı dal).
-// Renk #C85A3A = site vurgusu + başlık üçgeni (kullanıcı 25 Eyl 19:39 "site vurgusuna dokunma");
+// Renk #C85A3A = başlık üçgeninin bugünkü rengi (25 Eyl logo işine özgü; genel renk kuralı değil, anayasa yasak 5);
 // #E93957 yalnız /app ve e-postada, site simgelerinde piksel 0 (denetçi #100 @3c0a3c4).
 // =============================================================================
 import { test } from 'node:test';
