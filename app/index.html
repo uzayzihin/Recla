@@ -691,6 +691,7 @@ html:root[data-pp="p4"][data-theme="dark"]{--bg:#111113!important;--kart:#1C1C1E
 :root[data-pp="ppb"] .gonder,:root[data-pp="ppb"] .gonder2{background:var(--kirmizi);border-color:var(--kirmizi);color:var(--cta-yazi)}
 :root[data-pp="ppb"] .taslak,:root[data-pp="ppb"] .eylem-kart{box-shadow:inset 3px 0 0 var(--pb-kapi)}
 :root[data-pp="ppb"] .para{outline:1.5px dashed var(--yesil);outline-offset:-1.5px}
+html body{display:flex;flex-direction:column}
 </style>
 
 <style id="tek-app">
@@ -820,7 +821,7 @@ a.cm-marka:active{opacity:.6}
 .nav .nav-sol>.nav-dugme[aria-label="Menüyü aç"],.nav .nav-sag>.nav-dugme:not(.geri):has(>.i:only-child){width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;background:var(--kart);border:1px solid var(--ayrac);box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);color:var(--etiket)!important}
 .nav .nav-sol>.nav-dugme[aria-label="Menüyü aç"] .i,.nav .nav-sag>.nav-dugme:not(.geri):has(>.i:only-child) .i{width:22px;height:22px}
 .ana-ekran .nav{height:60px}
-.nav:has(.nav-dugme[aria-label="Menüyü aç"]){padding-inline:16px}  /* 375: menü tuşu sitedeki gibi x=16-60 */
+.nav:has(.nav-dugme[aria-label="Menüyü aç"]){padding-inline:8px}  /* 375: menü tuşu sitedeki gibi x=16-60 (gövde 8 + nav 8) */
 .ana-ekran .kaydir{padding-top:calc(var(--gu) + 60px)}
 .ana-ekran .nav-baslik{display:flex;flex-direction:column;align-items:center;line-height:1.25;max-width:240px}
 .nb-ad{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:600}

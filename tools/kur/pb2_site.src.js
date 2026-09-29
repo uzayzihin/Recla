@@ -15,6 +15,7 @@
     if (y === "/yatirimci") { try { var q0 = new URLSearchParams(location.search), yz = q0.get("yatirimci"); if (yz === "claude" || yz === "siyah") localStorage.setItem("rc-yz", yz); else yz = localStorage.getItem("rc-yz"); if (yz === "claude") k.setAttribute("data-yz", "claude"); } catch (e) {} }
     // ONARIM 2 · K59a: /randevu'nun eski logo bağlantısı ortak çubukla ikinci logo olmasın (ilk boyamadan önce, kayma 0)
     if (y === "/randevu") k.setAttribute("data-sayfa", "randevu");
+    if (y === "/timeturk") k.setAttribute("data-sayfa", "timeturk");
     var IK = {
       "/app": '<path d="M5 12h14M13 6l6 6-6 6"/>',
       "/geo": '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',

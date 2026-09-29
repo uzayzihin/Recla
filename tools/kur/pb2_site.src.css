@@ -244,6 +244,8 @@ A .teshis .kutu input::before{top:8.5px!important}
 @media (prefers-color-scheme:dark){Z[data-pp="ppb"][data-sayfa="yatirimci"]:not([data-yz="claude"]):not([data-theme="light"]){--zemin:#1B1A17!important;--kart:#20201F!important;--cip:#262626!important;--cip2:#323232!important;--murekkep:#F0EFEC!important;--soluk:#9C9A93!important;--pb2-bar:rgba(27,26,23,.86)!important;--pb2-cekmece:#161513!important}}
 Z[data-pp="ppb"][data-sayfa="yatirimci"]:not([data-yz="claude"])[data-theme="dark"]{--zemin:#1B1A17!important;--kart:#20201F!important;--cip:#262626!important;--cip2:#323232!important;--murekkep:#F0EFEC!important;--soluk:#9C9A93!important;--pb2-bar:rgba(27,26,23,.86)!important;--pb2-cekmece:#161513!important}
 /* S12: /timeturk'ün ayrı düğme sınıfı (a.cta) ortak tipte: mürekkep hap */
+/* ONARIM 2 · S12: /timeturk bölüm başlıkları /yatirimci tipindeki h2 ölçüsünde (25 px idi; /robots-/yatirimci-/cevap: 27 px/700) */
+Z[data-sayfa="timeturk"] main h2{font-size:clamp(22px,5vw,27px);line-height:1.25}
 Z :is(a.cta,a.pb2-cta){display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--pb2-hap)!important;color:var(--pb2-hap-yazi)!important;border:0!important;font:600 17px/1.2 var(--yazi);text-decoration:none!important;box-shadow:none!important}
 /* S12: ortak sade alt satır (alt bilgisi olmayan sayfalar; öteki sayfaların alt bilgi dili: soluk, sola hizalı, ince çizgi) */
 Z .pb2-dip{margin:48px calc(50% - min(580px, 50vw - 16px)) 0;padding:18px 0 calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--cizgi);font:400 15px/1.4 var(--yazi);color:var(--soluk);text-align:left}
