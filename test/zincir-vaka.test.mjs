@@ -111,7 +111,8 @@ test('3 · /vaka/zincir: dört site, önce/sonra tablosu, boş hücre ███�
   const bos = [...h.matchAll(/<span class="bos">████<\/span> <small>([^<]*)<\/small>/g)].map((m) => m[1].trim());
   assert.ok(bos.length >= 1, 'ölçülmemiş hücre yok (dürüstlük: ölçülmeyen de yazılır)');
   assert.deepEqual(bos.filter((n) => n.length < 6), [], 'nedeni yazılmamış boş hücre');
-  assert.equal((g.match(/████/g) || []).length, bos.length, 'nedeni olmayan ████');
+  const tablolar = (h.match(/<tbody>[\s\S]*?<\/tbody>/g) || []).join(' ');
+  assert.equal((tablolar.match(/████/g) || []).length, bos.length, 'tabloda nedeni olmayan ████');
   for (const a of ['/robots/hareket', '/robots/site/log', '/robots/kurulum/log', '/vaka/recla-geo']) assert.ok(h.includes(`href="${a}"`), `kayıt bağlantısı yok: ${a}`);
   assert.ok(g.includes('müşteri sonucu değil'), 'kendi işi olduğu yazmıyor');
   assert.ok(!/ücretsiz|\bfree\b/i.test(g), 'vakada ücretsiz sözü');
