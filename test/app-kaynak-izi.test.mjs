@@ -104,7 +104,7 @@ test('Aktif İşler: durum yalnız ölçülmüş kaynaktan (plan_pending <10 dk 
     akan: [{ session_id: 's1', created_at: once(4), pp: { started_at: once(4) } },
            { session_id: 's3', created_at: once(11), pp: { started_at: once(11) } },             // 10 dk'dan eski: çalışmıyor
            { session_id: 's2', created_at: once(1), pp: { started_at: once(1) }, pr: { at: 1 } }], // plan hazır: çalışmıyor
-    partiler: [{ status: 'sending', updated_at: once(1) }, { status: 'awaiting_approval', updated_at: once(5) }],
+    partiler: [{ status: 'sending', created_at: once(9), approved_at: once(1) }, { status: 'awaiting_approval', created_at: once(5) }],
     onaylar: [{ created_at: once(6) }],
     kuyruk: [{ text: 'ali@ornek.com adresine yaz' }],
   };
@@ -112,7 +112,10 @@ test('Aktif İşler: durum yalnız ölçülmüş kaynaktan (plan_pending <10 dk 
   const h = duz(KI.aktifHtml(m, SIMDI));
   assert.equal(m.satir.filter((s) => s.durum === 'Recla çalışıyor').length, 2, 's1 + gönderim');
   assert.ok(h.includes('Kuaför listesiRecla çalışıyor · başladı 4 dk önce'));
-  assert.ok(h.includes('1 parti gönderiliyor'));
+  assert.ok(h.includes('1 parti gönderiliyorRecla çalışıyor · son hareket 1 dk önce'), 'gönderim zamanı approved_at');
+  assert.ok(h.includes('1 parti onay bekliyorSeni bekliyor · son hareket 5 dk önce'), 'bekleyen zamanı created_at');
+  // Canlı batches'te updated_at yok (42703): istek o sütunu istemez.
+  assert.ok(!/from\('batches'\)\.select\('[^']*updated_at/.test(MODUL), 'batches updated_at isteniyor (canlıda yok)');
   assert.ok(h.includes('1 parti onay bekliyorSeni bekliyor') && h.includes('1 onay kaydı bekliyorSeni bekliyor'), 'iki kaynak ayrı satır');
   assert.ok(h.includes('Kuyrukta · yalnız bu tarayıcıda, henüz kayda düşmedi'));
   assert.ok(!h.includes('ali@ornek.com') && h.includes('████ adresine yaz'), 'kuyruk metni süzgeçten geçer');

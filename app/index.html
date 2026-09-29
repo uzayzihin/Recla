@@ -17911,6 +17911,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   }
 
   // ── AKTİF İŞLER: model (saf) ─────────────────────────────────────────────
+  function partiZamani(b){ return { t: b.approved_at || b.created_at }; }
   function aktifModel(v, simdi){
     simdi = simdi || Date.now(); v = v || {};
     var calisan = {};
@@ -17933,12 +17934,12 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     var partiler = v.partiler || [];
     var gonderim = partiler.filter(function(b){ return b && b.status === 'sending'; });
     if (gonderim.length) satir.push({ tur: 'calisiyor', baslik: gonderim.length + ' parti gönderiliyor', sayfa: 'approvals',
-      durum: 'Recla çalışıyor', zaman: enYeni(gonderim, 'updated_at'), on: 'son hareket ' });
+      durum: 'Recla çalışıyor', zaman: enYeni(gonderim.map(partiZamani), 't'), on: 'son hareket ' });
     var bekleyen = partiler.filter(function(b){ return b && b.status === 'awaiting_approval'; });
     var onay = (v.onaylar || []).filter(Boolean);
     // İki kaynak ayrı satır: bir onay kaydı bir partiyi gösterebilir, toplanırsa aynı iş iki kez sayılır.
     if (bekleyen.length) satir.push({ tur: 'bekliyor', baslik: bekleyen.length + ' parti onay bekliyor', sayfa: 'approvals',
-      durum: 'Seni bekliyor', zaman: enYeni(bekleyen, 'updated_at'), on: 'son hareket ' });
+      durum: 'Seni bekliyor', zaman: enYeni(bekleyen.map(partiZamani), 't'), on: 'son hareket ' });
     if (onay.length) satir.push({ tur: 'bekliyor', baslik: onay.length + ' onay kaydı bekliyor', sayfa: 'approvals',
       durum: 'Seni bekliyor', zaman: enYeni(onay, 'created_at'), on: 'son hareket ' });
     var kuyruk = (v.kuyruk || []).filter(function(m){ return m && typeof m.text === 'string' && m.text.trim(); });
@@ -18156,7 +18157,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       yakala(sb.from('chat_sessions').select('id,title,updated_at').eq('owner_id', oid).order('updated_at', { ascending: false }).limit(8)),
       yakala(sb.from('chat_messages').select('id,session_id,created_at,pp:tool_results->plan_pending,pr:tool_results->plan_ready,pt:tool_results->plan_timeout')
         .eq('owner_id', oid).eq('role', 'assistant').gte('created_at', on10).order('created_at', { ascending: false }).limit(20)),
-      yakala(sb.from('batches').select('id,status,updated_at').eq('owner_id', oid).in('status', ['awaiting_approval', 'sending']).limit(50)),
+      // Canlı batches'te updated_at YOK (29 Eyl anon sütun yoklaması: 42703; 0001'deki tanımla şema kayması): created_at · approved_at.
+      yakala(sb.from('batches').select('id,status,created_at,approved_at').eq('owner_id', oid).in('status', ['awaiting_approval', 'sending']).limit(50)),
       yakala(sb.from('approvals').select('id,created_at').eq('owner_id', oid).eq('status', 'pending').limit(50)),
       yakala(sb.rpc('son_hareket', { p_owner: oid })),
       robotOku(R)
