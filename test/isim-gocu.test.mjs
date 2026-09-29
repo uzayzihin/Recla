@@ -34,3 +34,14 @@ test('depodaki bütün metin dosyaları (tarihsel kayıt hariç): robotun eski a
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /^kalan eski ad: 0$/m);
 });
+
+// 29 Eyl (main göçü): /app SSS başlığı "<span>Re</span>ader <span>Cla</span>ud kim?" satır desenine girmedi, ekranda eski ad
+// kaldı. HTML etiketleri sökülerek de sayılır.
+test('HTML dosyaları etiketleri sökülünce de: robotun eski adı 0 (bölünmüş ad)', () => {
+  const ls = spawnSync('git', ['ls-files', '*.html'], { cwd: KOK, encoding: 'utf8', maxBuffer: 1 << 26 }).stdout.split('\n');
+  const dosyalar = ls.filter((f) => f && !TARIHSEL.test(f));
+  assert.ok(dosyalar.length > 50, `taranan dosya ${dosyalar.length}`);
+  const r = kos('--say', '--etiketsiz', ...dosyalar);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /^kalan eski ad: 0$/m);
+});

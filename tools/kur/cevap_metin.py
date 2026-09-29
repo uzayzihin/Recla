@@ -833,7 +833,7 @@ VAKA = dict(
      "Hedef soruları seçer, işi asistan robotlarına dağıtır, sonucu ölçümle kapatır.",
      "Picks the target questions, hands the work to its assistant robots and closes each job with a measurement.",
      "Kurulu: kurulum robotunun yapay zekâ görünürlüğü yeteneği. Ordu düzeni 25 Eylül'de kuruldu; asistanlarını bugün şef, yani işleri dağıtan lider robot Recla görevlendiriyor.",
-     "Installed: the setup robot's AI visibility skill. The army structure was set up on 25 September; today its assistants are assigned by the conductor Recla, the lead robot that hands out the work.",
+     "Installed: the setup robot's AI visibility skill. The army structure was set up on 25 September; today its assistants are assigned by Recla, the lead robot that hands out the work.",
      "[Recla'nın kadrosu](/robots) · [kurulum robotunun kaydı](/robots/kurulum/log)",
      "[Recla's crew page](/robots) · [the setup robot's log](/robots/kurulum/log)",
      ("biCkn4qo", "ormd8kWA")),

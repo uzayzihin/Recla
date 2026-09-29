@@ -649,7 +649,7 @@ def _sayilar(ad, m, v):
         d = sy["dagilim"]
         _kadroda(ad)
         ne = S("Recla'da bir robotun yaptığı her değişikliği, işi yapan robot değil şefin ayrı denetçisi fişiyle karşılaştırır ve hükmünü yazar. Denetçi de kadroda adlı robot olarak sayılır; üst rol olarak şefe bağlıdır. Bu sayfa o hükümlerin tamamı, en yenisi üstte.",
-               "At Recla, every change a robot makes is checked against its brief by the conductor's separate auditor, not by the robot that did the work, and the verdict is written down. The auditor is counted in the crew as a named robot too; it is a role above and reports to the conductor. This page lists all of those verdicts, newest first.") + " " + k("ormd8kWA", "SJ9l98kf")
+               "At Recla, every change a robot makes is checked against its brief by the lead robot's separate auditor, not by the robot that did the work, and the verdict is written down. The auditor is counted in the crew as a named robot too; it is a role above and reports to the lead robot. This page lists all of those verdicts, newest first.") + " " + k("ormd8kWA", "SJ9l98kf")
         sayi = (rozet(m, "%d hükümden %d'%s geçti%s" % (n, d["aligned"], ek(d["aligned"]), an_tr),
                       "%d of %d verdicts passed%s" % (d["aligned"], n, an_en), olcum=True)
                 + "<span>" + S("%d saptı · %d eksik" % (d["drifted"], d["incomplete"]),
