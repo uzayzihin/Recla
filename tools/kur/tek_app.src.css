@@ -44,9 +44,9 @@
 .rh-dol{left:21.08%;top:31.81%;width:25.16%;height:12.71%;border-radius:15%;transform-origin:right center}
 .rh-dol2{left:56.28%}
 .rh-kos{top:0;bottom:0;left:-18%;width:16%}
-.rh[data-hal="okuyor"] .rh-tara{opacity:.95;animation:rhTara 2.2s ease-in-out infinite}
-.rh[data-hal="yazar"] .rh-dol{opacity:.6;animation:rhDol 1.2s ease-in-out infinite alternate}
-.rh[data-hal="kosuyor"] .rh-kos{opacity:.55;animation:rhKos 1.6s linear infinite}
+.rh[data-hal="okuyor"] .rh-tara{opacity:.95;animation:rhTara 2.2s ease-in-out 2}
+.rh[data-hal="yazar"] .rh-dol{opacity:.6;animation:rhDol 1.2s ease-in-out 2 alternate}
+.rh[data-hal="kosuyor"] .rh-kos{opacity:.55;animation:rhKos 1.6s linear 2}
 @keyframes rhTara{0%,100%{top:14%}50%{top:86%}}
 @keyframes rhDol{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @keyframes rhKos{from{left:-18%}to{left:102%}}
@@ -152,3 +152,12 @@ a.cm-marka:active{opacity:.6}
 /* S3 44 px: başlıktaki iş seçici ("CryptoHighway · iş değiştir") ve yazma alanı dokunma yüksekliği 44 (dizilim eşit eksi kenar boşluğuyla aynı) */
 .karsila .baslik-is{min-height:44px;padding-block:5px;margin-block:-5px}
 .ana-yazim textarea{min-height:44px;box-sizing:border-box;padding-block:9px}
+/* ── S5-1 (29 Eyl) · kural 12 "sonsuz animasyon yok": /app alt ekranları ve iş sürerken hâlleri de sonlu (ilk ekran kuralı yukarıda) ──
+   Taban P4 kuralları sonsuzdu; aynı seçiciyle sonra gelen kural tur sayısını verir. Tur sayısı ekranda kaldığı gerçek süreyi kapsar, sonra durağan. */
+.bos img,.kz-robot{animation-iteration-count:2}  /* süzülme: boş durum robotu (#a-onay) + karşılama robotu (#b) · ilk ekrandaki gibi iki tur */
+.cz.simdi .n{animation-iteration-count:2}  /* müşteri aşama çizgisi, şimdiki basamak (#a-musteridetay): iki nabız, halka durağan kalır */
+.donen.aktif{animation-iteration-count:2}  /* çalışıyor simgesi (#a-robotlar) + çekip yenile (yenile 0,7 sn) · 2 × 0,8 sn */
+.iskelet i{animation-iteration-count:2}  /* yükleme iskeleti (en çok 0,52 sn) · 2 × 1,2 sn */
+.yaziyor-b i{animation-iteration-count:2}  /* Recla yazıyor (dusun en çok 1,4 sn) · 2 × 1,1 sn */
+.hal-dusunuyor img,.hal-calisiyor img,.hal-ariyor img{animation-iteration-count:2}  /* Konuşma başındaki robot, aynı süre */
+.dusunme .sat .bekle{animation-iteration-count:6}  /* satır bekleme halkası: C taramasının son satırı 3,6 sn (0,5 + 5 × 0,62) · 6 × 0,8 = 4,8 sn */

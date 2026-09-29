@@ -343,6 +343,22 @@ def katla(t):  # rcTrKatla karşılığı (CLAUDE.md §2): İ · I · ı · i �
     return ''.join(c for c in t if not unicodedata.combining(c)).lower()
 
 
+def sonsuz_acik(s):
+    """S5-1: 'animation: … infinite' kuralı olan her seçici için, ondan SONRA aynı seçiciyi taşıyan ve tur sayısını sonlu yapan
+    (animation-iteration-count: N · animation: none · sonsuz olmayan kısaltma) bir kural var mı? Olmayan seçicileri döndürür.
+    prefers-reduced-motion bloğundaki kurallar ezme sayılmaz (hareket azaltma kapalıyken geçersiz)."""
+    css = re.sub(r'/\*.*?\*/', '', s, flags=re.S)
+    css = re.sub(r'@media \(prefers-reduced-motion:reduce\)\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}', '', css)
+    kurallar = [(m.start(), [x.strip() for x in m.group(1).split(',')], m.group(2)) for m in re.finditer(r'([^{}]+)\{([^{}]*)\}', css)]
+    acik = []
+    for i, (_, secler, govde) in enumerate(kurallar):
+        if not re.search(r'(?:^|;)\s*animation\s*:[^;]*\binfinite\b', govde): continue
+        for sec in secler:
+            ezen = [g for _, ss, g in kurallar[i + 1:] if sec in ss and re.search(r'animation-iteration-count\s*:\s*\d|animation\s*:\s*none|animation\s*:(?![^;]*\binfinite\b)[^;]*\d', g)]
+            if not ezen: acik.append(sec)
+    return acik
+
+
 def sina():
     s = (K / 'app/index.html').read_text()
     g = s[s.index(KOK_DIV):]
@@ -364,6 +380,9 @@ def sina():
     say('C: gerçek/örnek etiketi', '"gerçek": "olcu"' in g and '"örnek": "ornek-e"' in g)
     say('#FF0033 vurgu var', '#FF0033' in s)
     say('ilk ekran süzülme sonlu', '.karsila img{animation-iteration-count:2}' in s)
+    # S5-1 (kural 12): yalnız ilk ekran değil, /app'teki HER sonsuz animasyon kuralı, sonra gelen aynı seçicili kuralla sonlu tur alır
+    acik = sonsuz_acik(s)
+    say(f'sonsuz animasyon kuralı sonlu turla ezilir (açık {len(acik)}{": " + " · ".join(acik) if acik else ""})', not acik)
     say('tek-app CSS bir kez', s.count('<style id="' + CSS_ID + '">') == 1)
     kar = g[g.index('const KARARLAR = ['):g.index('];', g.index('const KARARLAR = ['))]
     say('kararlar: yasak adlar 0 (Claude · Projects · Artifacts · Scheduled · Recents · Son Sohbet · model)', not any(w in kar for w in ('Claude', 'Projects', 'Artifacts', 'Scheduled', 'Recents', 'Son Sohbet', 'model', 'Model')))
