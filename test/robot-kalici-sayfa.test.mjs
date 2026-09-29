@@ -125,11 +125,12 @@ test('gizlilik: yeni bölüm + 16 yeni günlük + site/satış günlüğü: yol 
   }
 });
 
-test('İ07: /robots · /robots/kadro · llms.txt · kalıcı günlükler: çıplak "şef" 0 (şeffaf/şefkat sayılmaz)', () => {
+test('İ07: /robots · /robots/kadro · /robots/hareket · llms.txt · bütün günlükler: çıplak "şef" 0 (şeffaf/şefkat sayılmaz)', () => {
   assert.ok(!SEF.test('şeffaf ölçüm, şefkat, şeftali'));
   assert.ok(SEF.test('şefin denetçisi') && SEF.test('Şef · denetçi'));
   const dosya = ['robots.html', 'robots/kadro/index.html', 'robots/hareket/index.html', 'llms.txt',
-    ...KALICI.robotlar.map((r) => `robots/${r.yol}/log/index.html`)];
+    ...KALICI.robotlar.map((r) => `robots/${r.yol}/log/index.html`),
+    ...['organizasyon', 'kurulum', 'musteri-bulma'].map((g) => `robots/${g}/log/index.html`)];
   for (const f of dosya) {
     const s = oku(f);
     const tr = [...s.matchAll(/var TR=(\{.*?\}), EN=/gs)].map((x) => Object.values(JSON.parse(x[1])).join(' ')).join(' ');
