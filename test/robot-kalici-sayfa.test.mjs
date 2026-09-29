@@ -188,3 +188,44 @@ test('ücretsiz ilk iş yok (kullanıcı 29 Eyl 19:1x): /robots ücretsiz keşif
   assert.ok(!IDDIA.test('Ücretsiz ilk iş yok: ilk vaka Recla’nın kendi sitelerinin zinciridir') && !IDDIA.test('There is no free first job'), 'olumsuz cümle yakalanmamalı');
   assert.ok(IDDIA.test('a free discovery (only for the first case study'), 'EN eski metin yakalanmalı');
 });
+
+// Kullanıcı 29 Eyl 20:4x: "Bak 0 ajan diyor, ajanı gectim robotlar var sistemler var araclar var oturumlar var backgroud tasklar var
+// molyarlarca hareket geceklestiriyor recla, ama 0 yaziyor orda." Dakikalık canlı satır (/robots/anlik.json) sahte DOM'da koşar.
+import vm from 'node:vm';
+async function anlikSatiri(sayfa, cevap, simdiFark = 0) {
+  const s = oku(sayfa);
+  const js = s.slice(s.indexOf('/* Şu an koşan · son 60 sn'), s.indexOf('})();', s.indexOf('/* Şu an koşan · son 60 sn')) + 5);
+  const el = () => ({ hidden: true, textContent: '', classList: { remove() {}, toggle() {} } });
+  const metin = el(), km = el(), kp = el();
+  const K = Object.assign(el(), { getAttribute: () => '/robots/anlik.json', querySelector: () => metin });
+  const hareket = sayfa.includes('hareket');
+  const document = { hidden: false, documentElement: { lang: 'tr' }, addEventListener() {},
+    querySelector: (q) => ({ '[data-hk-anlik]': K, '[data-ha-kosan]': hareket ? kp : null, '[data-ha-kosan-metin]': hareket ? km : null })[q] || null };
+  const fetch = () => cevap === null ? Promise.reject(new Error('ağ')) : Promise.resolve({ ok: true, json: () => Promise.resolve(cevap) });
+  const pencere = {};
+  vm.runInNewContext(js, { document, fetch, window: Object.assign(pencere, { fetch }), setInterval() {}, Date, Math, JSON, isFinite, Promise });
+  await new Promise((r) => setTimeout(r, 20));
+  return hareket ? km.textContent : metin.textContent;
+}
+const anlik = (yasSn, kosan) => {
+  const simdi = new Date(), olcum = new Date(simdi - yasSn * 1000);
+  return { surum: 1, simdi: simdi.toISOString(), olcum_zamani: olcum.toISOString(), olculemedi: ['sekme'], son60: { cagri: 14, yanit: 11, jeton: 1442560 },
+    kosan: Object.assign({ surec: 54, ust_oturum: 1, alt_ajan: 0, is_akisi: 2, masaustu: 0, robot: 0, denetci: 0, akis_aktif: 15, zamanli: 2, saglik: 5 }, kosan) };
+};
+
+test('canlı satır: iş akışı koşarken "yok" demez; taze ölçüm "şu an", bayat ölçüm yaşını söyler; okunamazsa "ölçülemedi" (KIRMIZI örnekler)', async () => {
+  for (const f of ['robots/hareket/index.html', 'robots.html']) {
+    const taze = await anlikSatiri(f, anlik(40));
+    assert.match(taze, /^Şu an koşan \(ölçüm 40 sn önce\): 1 oturum · 2 iş akışı ajanı · 15 açık otomasyon akışı · 2 zamanlı iş · 5 sağlıklı servis ucu · 54 süreç/, f);
+    assert.ok(!/yok/.test(taze.split(' · ölçülen 0')[0]), `${f}: KIRMIZI: koşan varken "yok" dendi`);
+    assert.match(taze, /ölçülen 0: asistan robotu, masaüstü oturumu, başsız robot, denetçi · ölçülemedi \(████\): açık sekme/);
+    assert.match(taze, /ondan önceki 60 sn: 14 araç çağrısı, 11 model yanıtı, 1,44 milyon jeton\./);
+    const bayat = await anlikSatiri(f, anlik(1800));
+    assert.match(bayat, /^Koşanların son ölçümü \(30 dk önce\)/, `${f}: KIRMIZI: 30 dk eski ölçüm "şu an" dendi`);
+    assert.match(await anlikSatiri(f, anlik(300)), /^Son ölçümde koşan \(5 dk önce\)/);
+    assert.equal(await anlikSatiri(f, null), 'Şu an koşan ölçülemedi: canlı ölçüm okunamadı.', `${f}: okunamayan ölçüm 0/yok olmamalı`);
+    const bos = await anlikSatiri(f, anlik(20, { surec: 0, ust_oturum: 0, is_akisi: 0, akis_aktif: 0, zamanli: 0, saglik: 0 }));
+    assert.match(bos, /^Şu an koşan \(ölçüm 20 sn önce\): hiçbiri · ölçülen 0: /, 'hepsi 0 ise ölçülen 0 açıkça yazılır');
+  }
+  assert.ok(!oku('robots/hareket/index.html').includes('kosanYok'), 'eski "Şu an koşan ajan yok" metni sayfada');
+});
