@@ -294,12 +294,65 @@ def sinif_oku(url=None):
     return o
 
 
+# Kullanıcı 29 Eyl 20:4x (birebir): "son 24 saatte 81 hareket yaziyor yanlis, belkide milyari gecmesi gerekirdi. Tamamlanmis canli isler
+# birer hareket çeşidi evet ama tek hareket çeşidi değil. Recla baya baya milyarlarca hareket ediyor." → başlık 24 saatin hareketini BİRİM
+# BİRİM yazar (hareket defteri, #115; dökümler tekil): işlenen jeton · araç çağrısı · model yanıtı · tamamlanan iş kaydı. Birimler
+# toplanmaz (farklı birim tek sayıya eklenmez). Kaynak robots/pano.json son24 (tools/robot/pano.py, salt okur); yoksa ████ ölçülemedi.
+PANO = pathlib.Path(os.environ.get("RECLA_PANO") or (pathlib.Path(__file__).resolve().parent.parent.parent / "robots" / "pano.json"))
+KAYNAK_ANLIK = "/robots/anlik.json"
+KOSAN_AD = {"ust_oturum": ("oturum", "sessions"), "is_akisi": ("iş akışı ajanı", "workflow agents"),
+            "alt_ajan": ("asistan robotu", "assistant robots"), "masaustu": ("masaüstü oturumu", "desktop sessions"),
+            "robot": ("başsız robot", "headless robots"), "denetci": ("denetçi", "auditors"),
+            "akis_aktif": ("açık otomasyon akışı", "active automation flows"), "zamanli": ("zamanlı iş", "scheduled jobs"),
+            "saglik": ("sağlıklı servis ucu", "healthy service endpoints"), "surec": ("süreç", "processes"), "sekme": ("açık sekme", "open tabs")}
+import hareket_sayac as _HSY
+assert set(KOSAN_AD) == set(_HSY.KOSAN_SINIF), "KOSAN_AD ↔ hareket_sayac.KOSAN_SINIF"
+
+
+def son24_oku(yol=None):
+    try:
+        d = json.loads(pathlib.Path(yol or PANO).read_text(encoding="utf-8")).get("son24") or {}
+    except (OSError, ValueError, AttributeError):
+        return None
+    ok = all(d.get(x) is None or (type(d.get(x)) is int and d[x] >= 0) for x in ("jeton", "yanit", "cagri", "olcum"))
+    return d if ok and d.get("olcum") else None
+
+
+def _milyar(n):
+    """3.652.364.056 → ("3,65 milyar", "3.65 billion"); aşağı yuvarlar (sayaç gibi)."""
+    if n >= 10 ** 9:
+        x = "%.2f" % (int(n / 10 ** 7) / 100)
+        return x.replace(".", ",") + " milyar", x + " billion"
+    if n >= 10 ** 6:
+        x = "%.2f" % (int(n / 10 ** 4) / 100)
+        return x.replace(".", ",") + " milyon", x + " million"
+    return "{:,}".format(n).replace(",", "."), "{:,}".format(n)
+
+
 def baslik_html(m, v, k):
-    """Kullanıcı kararı (24 Eyl 20:3x, 01-DURUM): "Recla 7/24 çalışıyor". Sayı yalnız GERÇEK iş (D1); sınama yanında ayrı."""
+    """Kullanıcı kararı (24 Eyl 20:3x, 01-DURUM): "Recla 7/24 çalışıyor". 29 Eyl 20:4x: 24 saatin hareketi birim birim (yukarıda)."""
     s = sayaclar(v)
+    d = son24_oku()
+    g = lambda x: (d or {}).get(x)
+    sayi_ = lambda n: ("{:,}".format(n).replace(",", "."), "{:,}".format(n)) if type(n) is int else ("████", "████")
+    jt = _milyar(g("jeton")) if type(g("jeton")) is int else ("████", "████")
+    ct, yt = sayi_(g("cagri")), sayi_(g("yanit"))
+    t = dt.datetime.fromtimestamp(d["olcum"] / 1000, H.TR_SAAT) if d else None
+    an = ("%d %s %s" % (t.day, AY[t.month], t.strftime("%H:%M"))) if t else None
+    an_en = ("%s %d, %s" % (AY_EN[t.month], t.day, t.strftime("%H:%M"))) if t else None
     return ('<p class="hk-baslik">' + m.s("Recla 7/24 çalışıyor", "Recla runs 24/7") + ' · '
-            + m.s("son 24 saatte", "in the last 24 hours:") + ' <b data-hk-sayac="s24">%d</b> ' % s["s24"]
-            + m.s("hareket", "actions") + "</p>"
+            + m.s("son 24 saatte", "in the last 24 hours:") + " <b>" + m.s(*jt) + "</b> " + m.s("jeton işlendi", "units of model text processed")
+            + " · <b>" + m.s(*ct) + "</b> " + m.s("araç çağrısı", "tool calls") + " · <b>" + m.s(*yt) + "</b> " + m.s("model yanıtı", "model responses")
+            + ' · <b data-hk-sayac="s24">%d</b> ' % s["s24"] + m.s("tamamlanan iş kaydı", "completed work records") + "</p>"
+            + '<p class="hk-alt">' + (m.s(
+                "Jeton, araç çağrısı ve model yanıtı hareket defterinden, her döküm ve çağrı bir kez sayılır (ölçüm %s); tamamlanan iş kaydı "
+                "canlı listeden. Birimler ayrı durur, birbirine eklenmez." % an,
+                "Units of model text, tool calls and model responses come from the activity ledger, every transcript and call counted once (measured %s); "
+                "completed work records come from the live list. The units stay separate and are not added together." % an_en) if d else m.s(
+                "Jeton, araç çağrısı ve model yanıtı bu basımda ölçülemedi (hareket defteri okunamadı); 0 yazılmaz.",
+                "Units of model text, tool calls and model responses could not be measured for this print (the activity ledger could not be read); 0 is not written."))
+            + " " + k("a0GjG6td", "XJUqWH34") + "</p>"
+            + '<p class="hk-alt" data-hk-anlik data-hk-anlik-kaynak="%s" hidden><span data-hk-anlik-metin></span></p>' % KAYNAK_ANLIK
             + '<p class="hk-alt">' + m.s("Sınama ve sonradan değiştirilen akış sürümlerindeki çalışmalar bu sayıya girmez, ayrı sayılır: son 24 saatte",
                                          "Test runs and runs on flow versions replaced later are not in this number; they are counted separately: last 24 hours")
             + ' <b data-hk-sayac="sinama24">%d</b>' % s["sinama24"] + m.s(", 7 günde", ", last 7 days")
@@ -752,6 +805,56 @@ JS = r"""
 """
 
 
+JS_ANLIK = r"""
+/* Şu an koşan · son 60 sn (dakikada bir ölçülen canlı özet, aynı köken). Sınıf sınıf; ölçülemeyen sınıf ████, 0 yazılmaz; ölçüm
+   eskiyse "şu an" demez, son ölçümün yaşını yazar. Yalnız sayı ve sabit sözlük (textContent). */
+(function(){
+  var K=document.querySelector("[data-hk-anlik]"); if(!K) return;
+  var URL=K.getAttribute("data-hk-anlik-kaynak"), AD=__KAD__, SIRA=__KSIRA__, TAZE_SN=600, VERI=null, ALINDI=0, HATA=false;
+  function dil(){ return document.documentElement.lang==="en"?1:0; }
+  function bic(n,l){ return typeof n==="number"&&isFinite(n)?n.toLocaleString(l?"en-US":"tr-TR"):"\u2588\u2588\u2588\u2588"; }
+  function kisa(n,l){
+    if(typeof n!=="number"||!isFinite(n)) return bic(n,l);
+    var b=n>=1e9?[1e9," milyar"," billion"]:n>=1e6?[1e6," milyon"," million"]:null;
+    if(!b) return bic(n,l);
+    return (Math.floor(n/b[0]*100)/100).toLocaleString(l?"en-US":"tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+b[l?2:1];
+  }
+  function once(sn,l){ return sn<60?(sn+(l?" s ago":" sn önce")):sn<3600?(Math.round(sn/60)+(l?" min ago":" dk önce")):(Math.round(sn/3600)+(l?" h ago":" sa önce")); }
+  function gecerli(v){ return !!(v&&typeof v==="object"&&v.kosan&&typeof v.kosan==="object"&&Array.isArray(v.olculemedi)&&typeof v.olcum_zamani==="string"&&typeof v.simdi==="string"); }
+  function yaz(metin){
+    var h=document.querySelectorAll("[data-hk-anlik-metin],[data-ha-kosan-metin]");
+    for(var i=0;i<h.length;i++) h[i].textContent=metin;
+    K.hidden=false; var kp=document.querySelector("[data-ha-kosan]"); if(kp){ kp.hidden=false; kp.classList.remove("ha-yok"); }
+  }
+  function ciz(){
+    var l=dil();
+    if(!VERI){ if(HATA){ window.RC_ANLIK_VAR=true; yaz(l?"What is running now could not be measured: the live measurement could not be read.":"Şu an koşan ölçülemedi: canlı ölçüm okunamadı."); } return; }
+    var v=VERI, yas=Math.max(0,Math.round((Date.parse(v.simdi)-Date.parse(v.olcum_zamani))/1000+(Date.now()-ALINDI)/1000));
+    var p=[];
+    SIRA.forEach(function(s){
+      if(v.olculemedi.indexOf(s)>=0) p.push(AD[s][l]+" \u2588\u2588\u2588\u2588");
+      else if(typeof v.kosan[s]==="number") p.push(bic(v.kosan[s],l)+" "+AD[s][l]);
+    });
+    var bas=yas>TAZE_SN?(l?"Last measurement of what is running ("+once(yas,l)+"): ":"Koşanların son ölçümü ("+once(yas,l)+"): ")
+                       :(l?"Running now (measured every minute, "+once(yas,l)+"): ":"Şu an koşan (dakikada bir ölçülür, "+once(yas,l)+"): ");
+    var m=bas+p.join(" · ");
+    if(v.son60&&typeof v.son60==="object") m+=(l?" · in the 60 s before it: ":" · ondan önceki 60 sn: ")+bic(v.son60.cagri,l)+(l?" tool calls, ":" araç çağrısı, ")
+      +bic(v.son60.yanit,l)+(l?" model responses, ":" model yanıtı, ")+kisa(v.son60.jeton,l)+(l?" units of model text.":" jeton.");
+    window.RC_ANLIK_VAR=true; yaz(m);
+  }
+  function yenile(){
+    if(document.hidden||!window.fetch) return;
+    fetch(URL,{cache:"no-store",headers:{Accept:"application/json"}}).then(function(r){ return r.ok?r.json():null; })
+      .then(function(v){ if(gecerli(v)){ VERI=v; ALINDI=Date.now(); HATA=false; } else HATA=true; ciz(); })
+      .catch(function(){ HATA=true; ciz(); });
+  }
+  if(window.MutationObserver) new MutationObserver(ciz).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  yenile(); setInterval(yenile,60000); setInterval(ciz,15000);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) yenile(); });
+})();
+"""
+
+
 def js(tam=False):
     return (JS.replace("__KAYNAK__", KAYNAK_TAM if tam else KAYNAK_OZET)
               .replace("__ROBOT__", json.dumps(ROBOT_AD, ensure_ascii=False))
@@ -763,7 +866,9 @@ def js(tam=False):
               .replace("__SINIF__", json.dumps([x[0] for x in SINIF_AD]))
               .replace("__SKAYNAK__", json.dumps(KAYNAK_AD, ensure_ascii=False))
               .replace("__DURDU__", str(DURDU_DK)).replace("__GORUNUR__", str(OZET_GORUNUR))
-              .replace("__AY__", json.dumps(list(AY), ensure_ascii=False)).replace("__AY_EN__", json.dumps(list(AY_EN))))
+              .replace("__AY__", json.dumps(list(AY), ensure_ascii=False)).replace("__AY_EN__", json.dumps(list(AY_EN)))
+            + JS_ANLIK.replace("__KAD__", json.dumps({x: list(y) for x, y in KOSAN_AD.items()}, ensure_ascii=False))
+                      .replace("__KSIRA__", json.dumps(list(KOSAN_AD))))
 
 
 # ——— 0083 · ajan koşuları (YALNIZ /robots/hareket; /robots bölümünün ortak CSS · JS · sözlüğü bayt aynı kalır) ——————————————————
@@ -891,9 +996,10 @@ JS_AJAN = r"""
     var l=dil(), v=VERI, kp=document.querySelector("[data-ha-kosan]"), km=document.querySelector("[data-ha-kosan-metin]");
     if(!kp||!km) return;
     var dk=(v.son_yazim&&v.simdi)?Math.max(0,Math.round((Date.parse(v.simdi)-Date.parse(v.son_yazim)+(Date.now()-T0))/60000)):NaN;
-    if(typeof v.kosan==="number"&&!isNaN(dk)&&dk<=TAZE){
-      km.textContent=(v.kosan>0?M[l].kosan+sayi(v.kosan,l):M[l].kosanYok)+M[l].tur+once(dk,l)+".";
-      kp.classList.toggle("ha-yok",v.kosan===0); kp.hidden=false;
+    if(window.RC_ANLIK_VAR) return;                                  /* dakikalık sınıf sınıf ölçüm bu satırı yazıyor */
+    if(typeof v.kosan==="number"&&v.kosan>0&&!isNaN(dk)&&dk<=TAZE){  /* 0 "yok" demek değil: 15 dk'lık tur iş akışlarını kaçırabilir */
+      km.textContent=M[l].kosan+sayi(v.kosan,l)+M[l].tur+once(dk,l)+".";
+      kp.classList.remove("ha-yok"); kp.hidden=false;
     } else kp.hidden=true;
   }
   function cizHata(){

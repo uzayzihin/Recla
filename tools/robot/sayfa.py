@@ -215,7 +215,7 @@ def pano(m, v):
     gorev = {d: sum(x["kosu"][d] for x in r) for d in DURUM_AD}
     oh = (ko.get("oteki_hesap") or {}).get("surec")
     kutular = [
-        _kutu(m, _canli_b("kosan-toplam", str(kosan_top)), ("şu an koşan iş: oturum ve asistan robotu", "running right now: sessions and assistant robots"),
+        _kutu(m, _canli_b("kosan-toplam", str(kosan_top)), ("koşan iş: oturum ve asistan robotu", "running jobs: sessions and assistant robots"),
               ko["olcum"], "dokum", "kosan-olcum"),
         _kutu(m, _canli_b("sayim-onay", str(ks["onay"])), ("onayını bekleyen", "awaiting your approval"), ko["olcum"], "dokum"),
         _kutu(m, _canli_b("bosta", str(ko["bosta"]) if ko["bosta"] is not None else GIZLI), ("açık ama boşta oturum", "open but idle sessions"),
@@ -245,16 +245,18 @@ def pano(m, v):
               ek='<span class="pt-ek">' + " · ".join('<span data-canli="bugun-%s">%d</span>' % (x, bs[x])
                                                     for x in ("fis_ret", "kisit_kapisi", "kisit_ret", "defter_cip", "defter_kullanici_onayi")) + "</span>"),
     ]
-    liste = "".join("<li>%s%s · %s</li>" % (
-        m.s(*_TUR_AD[x["tur"]]), (" · " + m.s(*_rol_ad(v, x["rol"]))) if x["rol"] else "",
-        m.s("%d sn önce" % x["son_sn"], "%d s ago" % x["son_sn"])) for x in ko["liste"])
+    # Denetçi #119 E2: basılı liste "şu an" demez; ölçüm anını ve satırın o andan ne kadar önce yazdığını söyler (JS yeniden yazar).
+    liste = ("<li>" + m.s("basılı görüntü, ölçüm %s:" % saat(ko["olcum"], sn=True), "printed snapshot, measured %s:" % saat(ko["olcum"], True, sn=True))
+             + "</li>" + "".join("<li>%s%s · %s</li>" % (
+                 m.s(*_TUR_AD[x["tur"]]), (" · " + m.s(*_rol_ad(v, x["rol"]))) if x["rol"] else "",
+                 m.s("ölçümden %d sn önce yazdı" % x["son_sn"], "wrote %d s before the measurement" % x["son_sn"])) for x in ko["liste"]))
     durum = ('<p class="nabiz">'
              '<span data-canli="durum">' + _e("akış bağlı değil · basılı görüntü %s" % saat(nb["gonderim"], sn=True)) + "</span> · "
              '<span data-canli="cozunurluk">' + _e("1 sn'de bir güncellenir") + "</span> · "
              + m.s("gecikme (olay → bu ekran): ", "latency (event → this screen): ") + '<span data-canli="gecikme">'
              + _e("henüz ölçülmedi") + "</span></p>")
     return (durum + '<div class="kp">' + "".join(kutular) + "</div>"
-            + '<h3 class="kp-bas">' + m.s("Şu an koşanlar", "Running right now") + "</h3>"
+            + '<h3 class="kp-bas">' + m.s("Koşan işler", "Running jobs") + "</h3>"
             + '<ul class="kosan-liste" data-canli="kosan">' + liste + "</ul>")
 
 
@@ -458,11 +460,17 @@ def _et(m, tr, en):
     return ob[(tr, en)]
 
 
-def _log_satir(m, l):
+def _zaman(an, metin, gomulu):
+    """Gömülü bölümde (kur_log günlüğü) <time> yok: o sayfanın "son satırı" ölçüsü yalnız kendi günlüğünün <time> öğelerinden
+    okunur (robot-hareket D4 · sayi-esligi damgası); kalıcı koşu saatleri ona karışmaz (29 Eyl ölçüldü)."""
+    return ('<span class="zaman" data-zaman="%s">%s</span>' if gomulu else '<time datetime="%s">%s</time>') % (an, metin)
+
+
+def _log_satir(m, l, gomulu=False):
     s = " ".join(_et(m, *HS.SINIF_AD[x]) for x in (l.get("s") or []) if x in HS.SINIF_AD)
     r = (' <i class="ret">' + _et(m, *RET_AD[l["r"]]) + "</i>") if l.get("r") in RET_AD else ""
-    return ('<li><time datetime="%s">%s</time><span class="tur">%s</span><span class="ek">%s%s</span></li>'
-            % (iso(l["z"]), _an(l["z"]).strftime("%H:%M:%S"), _et(m, *ADIM_AD.get(l["t"], ADIM_AD["diger"])), s, r))
+    return ('<li>%s<span class="tur">%s</span><span class="ek">%s%s</span></li>'
+            % (_zaman(iso(l["z"]), _an(l["z"]).strftime("%H:%M:%S"), gomulu), _et(m, *ADIM_AD.get(l["t"], ADIM_AD["diger"])), s, r))
 
 
 # Günlükte robot SAYISI yalnız kadro envanterinden basılır (test/sayi-esligi 7. kapı: "N robot" = envanter): iş fişi başlığındaki
@@ -480,7 +488,7 @@ def robot_sayisi_maske(metin):
     return metin, len(aralik)
 
 
-def kosu_html(m, x, sebep_say, igneler=()):
+def kosu_html(m, x, sebep_say, igneler=(), gomulu=False):
     baslik, n = yayin(x["baslik"]) if x.get("baslik") else (None, 0)
     baslik, n2 = igne_maske(baslik, igneler)
     baslik, n3 = robot_sayisi_maske(baslik)
@@ -489,7 +497,7 @@ def kosu_html(m, x, sebep_say, igneler=()):
     sebep_say["igne"] = sebep_say.get("igne", 0) + n2
     kan = x["kanit"]
     pr = x.get("pr") or []
-    ek = [m.s("durum: %s" % DURUM_AD[x["durum"]][0], "status: %s" % DURUM_AD[x["durum"]][1]),
+    ek = [m.s("durum (ölçümde): %s" % DURUM_AD[x["durum"]][0], "status (when measured): %s" % DURUM_AD[x["durum"]][1]),
           m.s("sonuç raporu %s" % ("var" if kan["sonuc"] else "yok"), "result report %s" % ("yes" if kan["sonuc"] else "no")),
           m.s("döküm %s" % ("var" if kan["dokum"] else "yok"), "transcript %s" % ("yes" if kan["dokum"] else "no")),
           m.s("defterde %d satır" % (x["kaynak"]["defter"] or 0), "%d ledger lines" % (x["kaynak"]["defter"] or 0)),
@@ -498,9 +506,10 @@ def kosu_html(m, x, sebep_say, igneler=()):
     asis = "".join("<li>" + m.s("asistan %d · %s · %s" % (a["no"], _TUR_AD.get(a["tur"], ("", ""))[0], DURUM_AD[a["durum"]][0]),
                                 "assistant %d · %s · %s" % (a["no"], _TUR_AD.get(a["tur"], ("", ""))[1], DURUM_AD[a["durum"]][1]))
                    + " · " + _adim_ozet(m, a["adim"]) + "</li>" for a in x.get("asistan") or [])
-    satirlar = "".join(_log_satir(m, l) for l in x.get("log") or [])
-    return ('<details class="kkosu" id="kosu-%d"><summary><b>#%d</b> <span lang="tr">%s</span> · <time datetime="%s">%s</time></summary>'
-            % (x["no"], x["no"], _e(baslik) if baslik else GIZLI, iso(x.get("baslangic") or x.get("tarih")), saat(x.get("baslangic") or x.get("tarih")))
+    satirlar = "".join(_log_satir(m, l, gomulu) for l in x.get("log") or [])
+    return ('<details class="kkosu" id="kosu-%d"><summary><b>#%d</b> <span lang="tr">%s</span> · %s</summary>'
+            % (x["no"], x["no"], _e(baslik) if baslik else GIZLI,
+               _zaman(iso(x.get("baslangic") or x.get("tarih")), saat(x.get("baslangic") or x.get("tarih")), gomulu))
             + '<p class="kosu-ek">' + " · ".join(ek) + "</p>"
             + ('<p class="kosu-ek">' + _adim_ozet(m, x["adim"]) + "</p>" if x.get("adim") else "")
             + ('<ul class="asistan-liste">' + asis + "</ul>" if asis else "")
@@ -508,11 +517,11 @@ def kosu_html(m, x, sebep_say, igneler=()):
             + "</details>")
 
 
-def log_bolumu(m, kd, rob, igneler=()):
+def log_bolumu(m, kd, rob, igneler=(), gomulu=False):
     """Bir kalıcı robotun bütün koşuları (en yeni üstte): başlık (maskeli) · durum · kanıt · adım sayımı · asistanlar · adım adım log."""
     sebep = {}
     ks = sorted(kd["kosular"], key=lambda x: x["no"], reverse=True)
-    govde = "".join(kosu_html(m, x, sebep, igneler) for x in ks) or ('<p class="duz">' + m.s("Henüz koşusu yok.", "No runs yet.") + "</p>")
+    govde = "".join(kosu_html(m, x, sebep, igneler, gomulu) for x in ks) or ('<p class="duz">' + m.s("Henüz koşusu yok.", "No runs yet.") + "</p>")
     return ('<section class="bolum" id="kalici-kosular"><h2 class="gozetim">'
             + m.s("%s · %d koşu (kalıcı robot kaydı)" % (rob["ad"], len(ks)), "%s · %d runs (permanent robot record)" % (rob.get("ad_en") or rob["ad"], len(ks)))
             + "</h2>"
@@ -528,7 +537,8 @@ def log_bolumu(m, kd, rob, igneler=()):
 LOG_EK_CSS = """
 .kkosu{background:var(--kart);border-radius:18px;box-shadow:var(--golge);padding:10px 14px;margin-top:10px}
 .kkosu summary{cursor:pointer;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
-.kkosu summary time{font-family:var(--mono);font-size:12.5px;color:var(--soluk)}
+.kkosu summary time,.kkosu summary .zaman{font-family:var(--mono);font-size:12.5px;color:var(--soluk)}
+.kkosu .log-liste .zaman{font-family:var(--mono);font-size:12.5px;color:var(--soluk);font-variant-numeric:tabular-nums;white-space:nowrap}
 .kosu-ek{font-size:13px;color:var(--soluk);margin-top:6px;overflow-wrap:anywhere}
 .asistan-liste{font-size:13px;color:var(--soluk);margin:6px 0 0;padding-left:18px}
 .kkosu .log-liste{margin-top:8px;padding:2px 12px;box-shadow:none;border:1px solid var(--cizgi)}

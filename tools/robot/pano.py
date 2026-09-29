@@ -13,7 +13,9 @@ Biçim gözcünün nabzıyla BİREBİR (gozcu.nabiz_kapisi'nden geçer): sayfa b
   gecikme  basılı görüntüde ölçülmez (0 örnek): "canlı" iddiası yalnız tarayıcıda, ölçülmüş gecikmeyle (canli.js)
   sistem   durumu ölçülen sistem sayısı, TAZE (envanter.sistemler: n8n akışı · veritabanı · üretici · zamanlı iş ve kanca · skill;
            emekli ve eski sayılmaz). Kadro envanterinin basılı son ölçümünden (envanter-son.json) ayrı, kendi ölçüm anıyla.
-Dosya: {surum, nabiz (gözcü nabzı biçimi), sistem{sayi, liste, olcum}}.
+  son24    son 24 saatin hareketi birim birim (jeton · model yanıtı · araç çağrısı · commit · kod satırı · eylem · akış çalışması),
+           hareket defterinden salt okur; birimler toplanmaz.
+Dosya: {surum, nabiz (gözcü nabzı biçimi), sistem{sayi, liste, olcum}, son24{…}}.
 Çıkış kodu: 0 yazıldı · 5 kapı durdu (hiçbir dosya yazılmadı).
 """
 import json
@@ -57,13 +59,49 @@ def sistem_olc():
     return {"sayi": sum(1 for x in s if x["sayilir"]), "liste": len(s), "olcum": int(time.time() * 1000)}
 
 
+DEFTER = pathlib.Path(os.environ.get("RECLA_SAYAC_DEFTER") or (pathlib.Path.home() / ".recla" / "hareket-defter.sqlite"))
+
+
+def son24_olc(yol=None, simdi=None):
+    """Son 24 saatin hareketi, BİRİM BİRİM (toplanmaz): hareket defterinden (#115 hareket_sayac.py; dökümler tekil, mesaj ve çağrı
+    kimliğiyle), salt okur. Kullanıcı 29 Eyl 20:4x: "son 24 saatte 81 hareket yaziyor yanlis ... Recla baya baya milyarlarca hareket
+    ediyor" · "Tamamlanmis canli isler birer hareket çeşidi evet ama tek hareket çeşidi değil." Defter okunamazsa sayılar None
+    (sayfa ████ + "ölçülemedi" basar; 0 basılmaz). Zaman sütunları UTC (defter yazımı)."""
+    import datetime as dt
+    import sqlite3
+    yol = pathlib.Path(yol or DEFTER)
+    simdi = simdi or dt.datetime.now(dt.timezone.utc)
+    esik = (simdi - dt.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%S")
+    out = {"olcum": int(simdi.timestamp() * 1000), "pencere_sn": 86400, "son_kayit": None, "jeton": None, "yanit": None,
+           "cagri": None, "git_commit": None, "git_satir": None, "eylem": None, "akis_calismasi": None, "kaynak": "hareket_defteri"}
+    try:
+        c = sqlite3.connect("file:%s?mode=ro" % yol, uri=True, timeout=5)
+        try:
+            y = c.execute("select count(*), coalesce(sum(girdi + cikti + onbellek_okuma + onbellek_yazma), 0) from yanit where zaman >= ?",
+                          (esik,)).fetchone()
+            g = c.execute("select count(*), coalesce(sum(eklenen + silinen), 0) from git_commit where zaman >= ?", (esik,)).fetchone()
+            out.update(yanit=int(y[0]), jeton=int(y[1]), cagri=int(c.execute("select count(*) from cagri where zaman >= ?", (esik,)).fetchone()[0]),
+                       git_commit=int(g[0]), git_satir=int(g[1]),
+                       eylem=int(c.execute("select count(*) from eylem where zaman >= ?", (esik,)).fetchone()[0]),
+                       akis_calismasi=int(c.execute("select count(*) from akis_calisma where zaman >= ?", (esik,)).fetchone()[0]))
+            son = c.execute("select max(zaman) from yanit").fetchone()[0]
+            if son:
+                out["son_kayit"] = int(dt.datetime.fromisoformat(son).replace(tzinfo=dt.timezone.utc).timestamp() * 1000)
+        finally:
+            c.close()
+    except (sqlite3.Error, ValueError, TypeError):
+        pass
+    return out
+
+
 def ozet(p):
     nb = p["nabiz"]
     ko, bg = nb["kosan"], nb["bugun"]["sayim"]
     return ("PANO %s: koşan %s · boşta %s · öteki hesap süreci %s · bugün araç çağrısı %d · yazılan mesaj %d · çip %d · fiş denetimi %d/%d"
             % (time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(nb["gonderim"] / 1000)),
                json.dumps(ko["sayim"], ensure_ascii=False), ko["bosta"], ko["oteki_hesap"]["surec"], nb["arac_bugun"],
-               bg["yazilan_mesaj"], bg["cip_tiklama"], bg["fis_denetimi"], bg["fis_ret"])) + " · sistem %d" % p["sistem"]["sayi"]
+               bg["yazilan_mesaj"], bg["cip_tiklama"], bg["fis_denetimi"], bg["fis_ret"])) + " · sistem %d" % p["sistem"]["sayi"] + (
+        " · son 24 saat: jeton %s · araç çağrısı %s · model yanıtı %s" % (p["son24"]["jeton"], p["son24"]["cagri"], p["son24"]["yanit"]))
 
 
 def main(argv=None):
@@ -73,7 +111,7 @@ def main(argv=None):
     p.add_argument("--hedef", default=os.environ.get("RECLA_HEDEF") or str(K.DEPO))
     a = p.parse_args(argv)
     try:
-        p = {"surum": 1, "nabiz": olc(), "sistem": sistem_olc()}
+        p = {"surum": 1, "nabiz": olc(), "sistem": sistem_olc(), "son24": son24_olc()}
     except (G.NabizDurdu, E.EnvanterDurdu) as e:
         print("pano: kapı durdu: %s" % e, file=sys.stderr)
         return 5

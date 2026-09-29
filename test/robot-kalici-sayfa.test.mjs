@@ -25,7 +25,8 @@ const bolum = () => {
   return i < 0 ? '' : g.slice(i, g.indexOf('</section>', i) + 10);
 };
 // kalici.py _SEF ile aynı: çıplak "şef" ve çekimleri; "şeffaf · şefkat · şeftali" değil
-const SEF = /(?<![\p{L}\p{N}_])[Şş](?:ef|EF)(?:ler|LER)?(?:in|e|i|ten|te|le|im|imiz|den|de|lerin|lere|leri|IN|E|I)?(?![\p{L}\p{N}_])/u;
+// Denetçi #119 E1: gövde + her ek ("şefinin" dahil); şeffaf · şefkat · şeftali hariç
+const SEF = /(?<![\p{L}\p{N}_])[Şş](?:ef|EF)(?![fFkKtT])[\p{L}]*/u;
 
 test('sayfa_test.py: kırmızı örnekler (sahte canlılık · maskesiz alan · kaynaksız sayı · kart kümesi · günlük beyaz listesi)', () => {
   const r = spawnSync('python3', [path.join(KOK, 'tools/robot/sayfa_test.py')], { cwd: KOK, encoding: 'utf8' });
@@ -129,14 +130,17 @@ test('gizlilik: yeni bölüm + 16 yeni günlük + site/satış günlüğü: yol 
 
 test('İ07: /robots · /robots/kadro · /robots/hareket · llms.txt · bütün günlükler: çıplak "şef" 0 (şeffaf/şefkat sayılmaz)', () => {
   assert.ok(!SEF.test('şeffaf ölçüm, şefkat, şeftali'));
-  assert.ok(SEF.test('şefin denetçisi') && SEF.test('Şef · denetçi'));
+  assert.ok(SEF.test('şefin denetçisi') && SEF.test('Şef · denetçi') && SEF.test('Recla şefinin ayrı denetçisi') && SEF.test('şeflerimizden'));
   const dosya = ['robots.html', 'robots/kadro/index.html', 'robots/hareket/index.html', 'llms.txt',
     ...KALICI.robotlar.map((r) => `robots/${r.yol}/log/index.html`),
     ...['organizasyon', 'kurulum', 'musteri-bulma'].map((g) => `robots/${g}/log/index.html`)];
   for (const f of dosya) {
     const s = oku(f);
     const tr = [...s.matchAll(/var TR=(\{.*?\}), EN=/gs)].map((x) => Object.values(JSON.parse(x[1])).join(' ')).join(' ');
-    const t = (f.endsWith('.txt') ? s : duz(s)) + ' ' + tr;
+    // görünür metin + sözlük + meta/og açıklaması + JSON-LD (denetçi E1: "Recla şefinin" og/meta/JSON-LD'de kaçmıştı)
+    const meta = [...s.matchAll(/<meta[^>]+content="([^"]*)"/g)].map((x) => x[1]).join(' ');
+    const ld = [...s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((x) => x[1]).join(' ');
+    const t = (f.endsWith('.txt') ? s : duz(s)) + ' ' + tr + ' ' + meta + ' ' + ld;
     const m = t.match(SEF);
     assert.ok(!m, `${f}: "${m && t.slice(Math.max(0, m.index - 40), m.index + 30)}"`);
   }

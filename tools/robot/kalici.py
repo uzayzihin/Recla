@@ -235,7 +235,8 @@ _KABUK = re.compile(r"(?<![\w-])(?:%s)(?![\w-])" % "|".join(sorted(KABUK, key=le
 _AT = re.compile(r"@[\w.-]+")                                              # kullanıcı adı / e-posta parçası
 # İç unvan (K59 · İ07 29 Eyl): müşterinin gördüğü sayfada 0. k59_metin.ICI_UNVAN + çıplak "şef" ve çekimleri. Gövde + açık ek listesi
 # (Python'da \w Türkçe harfi kapsar): "şeffaf · şefkat · şeftali" şef DEĞİL (sınamada yanlış pozitif örnekleri).
-_SEF = re.compile(r"(?<!\w)[Şş](?:ef|EF)(?:ler|LER)?(?:in|e|i|ten|te|le|im|imiz|den|de|lerin|lere|leri|IN|E|I)?(?!\w)")
+# Denetçi #119 E1 (29 Eyl): sabit ek listesi "şefinin"i kaçırdı → gövde + her ek; "şeffaf · şefkat · şeftali" (ff · fk · ft) hariç.
+_SEF = re.compile(r"(?<!\w)[Şş](?:ef|EF)(?![fFkKtT])\w*")
 _SAYI = re.compile(r"(?<![\w])[≥≤<>~]?\d[\d.,]*(?![\w])")
 _SATIR_NO = re.compile(r"(?<=████):\d+(?:-\d+)?")                         # maskelenmiş yolun ":satır" kuyruğu
 _EMDASH = re.compile(r"\s*[—–]\s*")

@@ -655,7 +655,7 @@ def _sayilar(ad, m, v):
                    ("The verdicts that did not pass are here too; none were filtered out. " + vekil[1]), ("XJUqWH34", "UlyZHxIs", "DruFs8PM")),
                   ("Kayıttaki dal adları, dosya yolları, kanıt metinleri ve kullanılan araç adı bu sayfaya basılmaz; yalnız saat, değişiklik numarası ve hüküm basılır.",
                    "Branch names, file paths, evidence text and the tool used are in the record but are not printed here; only the time, the change number and the verdict are.", ("GsM5Mjkk",))]
-        desc = ("Recla şefinin ayrı denetçisinin %d hükmünün tamamı, en yenisi üstte: saat, değişiklik numarası, hüküm. İşi yapan robot hüküm yazmaz; geçmeyenler de listede." % n)
+        desc = ("Lider robotun ayrı denetçisinin %d hükmünün tamamı, en yenisi üstte: saat, değişiklik numarası, hüküm. İşi yapan robot hüküm yazmaz; geçmeyenler de listede." % n)
     elif ad == "site":
         hk, t = sy["hukum"], sy["tur"]
         _kadroda(ad)
@@ -736,7 +736,7 @@ def _kalici_bolum(m, ad, gizli):
     if not x:
         return ""
     KS, v, rob = x
-    return KS.log_bolumu(m, KS.kosular(v["depo"], ad), rob, gizli)   # günlüğün gizli iğneleri koşu başlığında da ████
+    return KS.log_bolumu(m, KS.kosular(v["depo"], ad), rob, gizli, gomulu=True)   # iğneler başlıkta da ████; saatler <time> dışı
 
 
 def _kalici_css(ad):
