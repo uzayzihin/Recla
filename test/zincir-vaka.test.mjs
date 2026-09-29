@@ -85,6 +85,14 @@ test('1 · kırmızı örnek: ücretsiz ilk vaka ya da ücretsiz teşhis sözü 
   assert.equal(ucretsizSorunlari('cevap/x.html', '<p>İlk işi ücretsiz yapmak doğru mu?</p>').length, 0);
 });
 
+// Denetçi #120 E1 (29 Eyl 20:2x): /yatirimci gelir modelinde "Teşhis · 0 $." kalmıştı; sıfır fiyat da ücretsiz iddiasıdır.
+export const SIFIR = /(?<![\d.,])0\s*(?:\$|USD|TL|₺)|(?:\$|₺)\s*0(?![\d,]|\.\d)|Fiyat: 0|Price: 0|Teşhis sıfır|Diagnosis: zero/;
+test('2 · sıfır fiyat sözü kapsamdaki sayfalarda 0 (görünür metin + sözlük)', () => {
+  const bulunan = KAPSAM.filter((f) => SIFIR.test(coz(oku(f)))).map((f) => `${f}: ${coz(oku(f)).match(SIFIR)[0]}`);
+  assert.deepEqual(bulunan, []);
+  assert.ok(SIFIR.test('Teşhis · 0 $. Tek görüşme') && SIFIR.test('$0. One call') && !SIFIR.test('10 $ ve 20 $') && !SIFIR.test('0/19'));
+});
+
 test('2 · JSON-LD: teşhis teklifinde fiyat alanı yok, açıklamada ücretsiz yok', () => {
   const h = oku('index.html');
   const ld = JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
